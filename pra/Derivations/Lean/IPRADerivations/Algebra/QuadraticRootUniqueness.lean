@@ -1,4 +1,6 @@
 import IPRADerivations.Algebra.QuadraticIntegerOrder
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.RewriteTactics
 
 /-!
 # Nonnegative root uniqueness in the actual integer quadratic stage
@@ -11,7 +13,6 @@ outer codes or supplied root/order/domain conclusion is used.
 -/
 
 set_option autoImplicit false
-set_option linter.unnecessarySeqFocus false
 
 namespace LeanProofs.IPRA.Algebra.QuadraticRootUniqueness
 
@@ -37,22 +38,22 @@ theorem square_difference_factor (d x y : PTm n) : Γ ⊢[PRAAx]
 theorem nonnegative_zero_sum (d x y : PTm n) (hd : Γ ⊢[PRAAx] le one d)
     (hx : Γ ⊢[PRAAx] nonnegative d x) (hy : Γ ⊢[PRAAx] nonnegative d y)
     (hs : Γ ⊢[PRAAx] isZero d (add x y)) : Γ ⊢[PRAAx] isZero d x ⋏ isZero d y := by
-  refine .orE hx ?_ ?_
-  · refine .orE hy.wk ?_ ?_
-    · exact .botE _ (positive_zero_absurd _ _ (positive_add _ _ _ hd.wk.wk Prf.hyp1 Prf.hyp0) hs.wk.wk)
-    · exact .botE _ (positive_zero_absurd _ _ (positive_add_zero _ _ _ hd.wk.wk Prf.hyp1 Prf.hyp0) hs.wk.wk)
-  · refine .orE hy.wk ?_ (.andI Prf.hyp1 Prf.hyp0)
-    exact .botE _ (positive_zero_absurd _ _
-      (positive_value_congr _ _ _ hd.wk.wk (add_commute y x) (positive_add_zero _ _ _ hd.wk.wk Prf.hyp0 Prf.hyp1)) hs.wk.wk)
+  dsimp only [nonnegative] at hx hy
+  ipra_rcases hx as hx | hx with * <;> ipra_rcases hy as hy | hy with *
+  · exact .botE _ (positive_zero_absurd _ _ (positive_add _ _ _ hd hx hy) hs)
+  · exact .botE _ (positive_zero_absurd _ _ (positive_add_zero _ _ _ hd hx hy) hs)
+  · exact .botE _ (positive_zero_absurd _ _ (positive_value_congr _ _ _ hd (add_commute y x) (positive_add_zero _ _ _ hd hy hx)) hs)
+  · exact .andI hx hy
 
 theorem square_root_unique (d x y : PTm n) (hd : Γ ⊢[PRAAx] le one d)
     (hx : Γ ⊢[PRAAx] nonnegative d x) (hy : Γ ⊢[PRAAx] nonnegative d y)
     (hs : Γ ⊢[PRAAx] equivalent d (multiply d x x) (multiply d y y)) : Γ ⊢[PRAAx] equivalent d x y := by
   have zeroProduct := zero_value_congr d (difference (multiply d x x) (multiply d y y))
     (multiply d (difference x y) (add x y)) hd (equal_symm (square_difference_factor d x y)) hs
-  refine .orE (zero_product_reflect d (difference x y) (add x y) hd zeroProduct) Prf.hyp0 ?_
-  have both := nonnegative_zero_sum d x y hd.wk hx.wk hy.wk Prf.hyp0
-  exact QuadraticIntegerOrder.zero_add d x (negative y) hd.wk (.andE₁ both) (zero_negative d y hd.wk (.andE₂ both))
+  ipra_rcases (zero_product_reflect d (difference x y) (add x y) hd zeroProduct) as h | h with *
+  · exact h
+  · ipra_rcases (nonnegative_zero_sum d x y hd hx hy h) as ⟨hx0, hy0⟩
+    exact QuadraticIntegerOrder.zero_add d x (negative y) hd hx0 (zero_negative d y hd hy0)
 
 theorem unique_actual_root (d x : PTm n) (hd : Γ ⊢[PRAAx] le one d)
     (hx : Γ ⊢[PRAAx] nonnegative d x)
@@ -77,10 +78,7 @@ theorem returned_natural (d : PTm n) : Γ ⊢[PRAAx] sndT (sndT (run d)) ≐ nat
 
 theorem equivalent_code_congr {d x x' y y' : PTm n} (hx : Γ ⊢[PRAAx] x ≐ x') (hy : Γ ⊢[PRAAx] y ≐ y')
     (h : Γ ⊢[PRAAx] equivalent d x y) : Γ ⊢[PRAAx] equivalent d x' y' := by
-  simpa only [QuadraticIntegerOrder.subst_equivalent,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons] using
-    Prf.eqSubst (equivalent (var 0) (var 1) (var 2) : Fm PTm 3) ![d,x,y] ![d,x',y']
-      (fun i => by fin_cases i; exact .eqRefl _; exact hx; exact hy)
-      (by simpa only [QuadraticIntegerOrder.subst_equivalent,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons] using h)
+  ipra_transport h with [hx, hy] using [QuadraticIntegerOrder.subst_equivalent]
 theorem returned_unique (d x : PTm n) (hd : Γ ⊢[PRAAx] le one d)
     (hx : Γ ⊢[PRAAx] nonnegative d x)
     (hs : Γ ⊢[PRAAx] equivalent d (multiply d x x) (natural d)) : Γ ⊢[PRAAx] equivalent d x (fstT (run d)) :=

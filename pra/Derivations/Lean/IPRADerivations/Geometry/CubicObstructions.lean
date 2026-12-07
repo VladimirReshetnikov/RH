@@ -1,4 +1,5 @@
 import IPRADerivations.Geometry.ConwayAlgebra
+import IPRADerivations.Core.AlgebraTactics
 
 /-!
 # The cubics of the three classical impossibility results have no rational root
@@ -26,7 +27,7 @@ Not derived: the degree theorem `obs:degree` for towers of quadratic extensions,
 rational root into the impossibility of the construction.
 -/
 
-set_option linter.unusedSimpArgs false
+set_option autoImplicit false
 
 namespace LeanProofs.IPRA.Geometry.CubicObstructions
 
@@ -65,129 +66,73 @@ theorem parity_split (p q : PTm n) {φ : Fm PTm n}
 /-- `T³ − 2` has no rational root: `p³ = 2 q³` is contradictory. -/
 theorem cube_root_two {p q : PTm n} (h : Γ ⊢[PRAAx] p * p * p ≐ num 2 * (q * q * q))
     (hc : Γ ⊢[PRAAx] (par p ≐ one) ⋎ (par q ≐ one)) (φ : Fm PTm n) : Γ ⊢[PRAAx] φ := by
-  refine parity_split p q ?_ ?_ ?_ ?_
-  · exact both_even φ hyp1 Prf.hyp0 (wk2 hc)
-  · refine even_ne_odd (k := num 2 * (half p * half p * half p))
-      (m := num 4 * (half q * half q * half q) + num 6 * (half q * half q) + num 3 * (half q)) φ ?_
-    refine ConwayAlgebra.cancel_two_nat ?_
-    refine withEq (wk2 h) fun h₁ => withEq hyp1 fun h₂ => withEq Prf.hyp0 fun h₃ => ?_
-    apply deriveNat; ipra_simps; rw [h₂, h₃] at h₁; push_cast at h₁ ⊢
-    linear_combination h₁
-  · refine even_ne_odd (k := num 8 * (half q * half q * half q))
-      (m := num 4 * (half p * half p * half p) + num 6 * (half p * half p) + num 3 * (half p)) φ ?_
-    refine withEq (wk2 h) fun h₁ => withEq hyp1 fun h₂ => withEq Prf.hyp0 fun h₃ => ?_
-    apply deriveNat; ipra_simps; rw [h₂, h₃] at h₁; push_cast at h₁ ⊢
-    linear_combination -h₁
-  · refine even_ne_odd (k := num 8 * (half q * half q * half q) + num 12 * (half q * half q) + num 6 * (half q) +
-        num 1)
-      (m := num 4 * (half p * half p * half p) + num 6 * (half p * half p) + num 3 * (half p)) φ ?_
-    refine withEq (wk2 h) fun h₁ => withEq hyp1 fun h₂ => withEq Prf.hyp0 fun h₃ => ?_
-    apply deriveNat; ipra_simps; rw [h₂, h₃] at h₁; push_cast at h₁ ⊢
-    linear_combination -h₁
+  let a := half p; let b := half q
+  refine parity_split p q (both_even φ hyp1 Prf.hyp0 (wk2 hc)) ?_ ?_ ?_
+  · exact even_ne_odd (k := num 2 * (a * a * a))
+      (m := num 4 * (b * b * b) + num 6 * (b * b) + num 3 * b) φ (by ipra_alg)
+  · exact even_ne_odd (k := num 8 * (b * b * b))
+      (m := num 4 * (a * a * a) + num 6 * (a * a) + num 3 * a) φ (by ipra_alg)
+  · exact even_ne_odd (k := num 8 * (b * b * b) + num 12 * (b * b) + num 6 * b + num 1)
+      (m := num 4 * (a * a * a) + num 6 * (a * a) + num 3 * a) φ (by ipra_alg)
 
 /-- `t³ − 3t − 1` has no root `p / q`. -/
 theorem trisection_root_pos {p q : PTm n} (h : Γ ⊢[PRAAx] p * p * p ≐ num 3 * (p * q * q) + q * q * q)
     (hc : Γ ⊢[PRAAx] (par p ≐ one) ⋎ (par q ≐ one)) (φ : Fm PTm n) : Γ ⊢[PRAAx] φ := by
-  refine parity_split p q ?_ ?_ ?_ ?_
-  · exact both_even φ hyp1 Prf.hyp0 (wk2 hc)
-  · refine even_ne_odd (k := num 4 * (half p * half p * half p))
-      (m := num 12 * (half p * half q * half q) + num 12 * (half p * half q) + num 3 * (half p) +
-        num 4 * (half q * half q * half q) + num 6 * (half q * half q) + num 3 * (half q)) φ ?_
-    refine withEq (wk2 h) fun h₁ => withEq hyp1 fun h₂ => withEq Prf.hyp0 fun h₃ => ?_
-    apply deriveNat; ipra_simps; rw [h₂, h₃] at h₁; push_cast at h₁ ⊢
-    linear_combination h₁
-  · refine even_ne_odd (k := num 12 * (half p * half q * half q) + num 4 * (half q * half q * half q) +
-        num 6 * (half q * half q))
-      (m := num 4 * (half p * half p * half p) + num 6 * (half p * half p) + num 3 * (half p)) φ ?_
-    refine withEq (wk2 h) fun h₁ => withEq hyp1 fun h₂ => withEq Prf.hyp0 fun h₃ => ?_
-    apply deriveNat; ipra_simps; rw [h₂, h₃] at h₁; push_cast at h₁ ⊢
-    linear_combination -h₁
-  · refine even_ne_odd (k := num 12 * (half p * half q * half q) + num 12 * (half p * half q) + num 3 * (half p) +
-        num 4 * (half q * half q * half q) + num 12 * (half q * half q) + num 9 * (half q) + num 2)
-      (m := num 4 * (half p * half p * half p) + num 6 * (half p * half p) + num 3 * (half p)) φ ?_
-    refine withEq (wk2 h) fun h₁ => withEq hyp1 fun h₂ => withEq Prf.hyp0 fun h₃ => ?_
-    apply deriveNat; ipra_simps; rw [h₂, h₃] at h₁; push_cast at h₁ ⊢
-    linear_combination -h₁
+  let a := half p; let b := half q
+  refine parity_split p q (both_even φ hyp1 Prf.hyp0 (wk2 hc)) ?_ ?_ ?_
+  · exact even_ne_odd (k := num 4 * (a * a * a))
+      (m := num 12 * (a * b * b) + num 12 * (a * b) + num 3 * a + num 4 * (b * b * b) +
+        num 6 * (b * b) + num 3 * b) φ (by ipra_alg)
+  · exact even_ne_odd (k := num 12 * (a * b * b) + num 4 * (b * b * b) + num 6 * (b * b))
+      (m := num 4 * (a * a * a) + num 6 * (a * a) + num 3 * a) φ (by ipra_alg)
+  · exact even_ne_odd (k := num 12 * (a * b * b) + num 12 * (a * b) + num 3 * a +
+        num 4 * (b * b * b) + num 12 * (b * b) + num 9 * b + num 2)
+      (m := num 4 * (a * a * a) + num 6 * (a * a) + num 3 * a) φ (by ipra_alg)
 
 /-- `t³ − 3t − 1` has no root `−p / q`. -/
 theorem trisection_root_neg {p q : PTm n} (h : Γ ⊢[PRAAx] num 3 * (p * q * q) ≐ p * p * p + q * q * q)
     (hc : Γ ⊢[PRAAx] (par p ≐ one) ⋎ (par q ≐ one)) (φ : Fm PTm n) : Γ ⊢[PRAAx] φ := by
-  refine parity_split p q ?_ ?_ ?_ ?_
-  · exact both_even φ hyp1 Prf.hyp0 (wk2 hc)
-  · refine even_ne_odd (k := num 12 * (half p * half q * half q) + num 12 * (half p * half q) +
-        num 3 * (half p))
-      (m := num 4 * (half p * half p * half p) + num 4 * (half q * half q * half q) + num 6 * (half q * half q) +
-        num 3 * (half q)) φ ?_
-    refine withEq (wk2 h) fun h₁ => withEq hyp1 fun h₂ => withEq Prf.hyp0 fun h₃ => ?_
-    apply deriveNat; ipra_simps; rw [h₂, h₃] at h₁; push_cast at h₁ ⊢
-    linear_combination h₁
-  · refine even_ne_odd (k := num 12 * (half p * half q * half q) + num 6 * (half q * half q))
-      (m := num 4 * (half p * half p * half p) + num 6 * (half p * half p) + num 3 * (half p) +
-        num 4 * (half q * half q * half q)) φ ?_
-    refine withEq (wk2 h) fun h₁ => withEq hyp1 fun h₂ => withEq Prf.hyp0 fun h₃ => ?_
-    apply deriveNat; ipra_simps; rw [h₂, h₃] at h₁; push_cast at h₁ ⊢
-    linear_combination h₁
-  · refine even_ne_odd (k := num 4 * (half p * half p * half p) + num 6 * (half p * half p) + num 3 * (half p) +
-        num 4 * (half q * half q * half q) + num 6 * (half q * half q) + num 3 * (half q) + num 1)
-      (m := num 12 * (half p * half q * half q) + num 12 * (half p * half q) + num 3 * (half p) +
-        num 6 * (half q * half q) + num 6 * (half q) + num 1) φ ?_
-    refine withEq (wk2 h) fun h₁ => withEq hyp1 fun h₂ => withEq Prf.hyp0 fun h₃ => ?_
-    apply deriveNat; ipra_simps; rw [h₂, h₃] at h₁; push_cast at h₁ ⊢
-    linear_combination -h₁
+  let a := half p; let b := half q
+  refine parity_split p q (both_even φ hyp1 Prf.hyp0 (wk2 hc)) ?_ ?_ ?_
+  · exact even_ne_odd (k := num 12 * (a * b * b) + num 12 * (a * b) + num 3 * a)
+      (m := num 4 * (a * a * a) + num 4 * (b * b * b) + num 6 * (b * b) + num 3 * b) φ (by ipra_alg)
+  · exact even_ne_odd (k := num 12 * (a * b * b) + num 6 * (b * b))
+      (m := num 4 * (a * a * a) + num 6 * (a * a) + num 3 * a + num 4 * (b * b * b)) φ (by ipra_alg)
+  · exact even_ne_odd (k := num 4 * (a * a * a) + num 6 * (a * a) + num 3 * a + num 4 * (b * b * b) +
+        num 6 * (b * b) + num 3 * b + num 1)
+      (m := num 12 * (a * b * b) + num 12 * (a * b) + num 3 * a + num 6 * (b * b) + num 6 * b +
+        num 1) φ (by ipra_alg)
 
 /-- `t³ + t² − 2t − 1` has no root `p / q`. -/
 theorem heptagon_root_pos {p q : PTm n} (h : Γ ⊢[PRAAx] p * p * p + p * p * q ≐ num 2 * (p * q * q) + q * q * q)
     (hc : Γ ⊢[PRAAx] (par p ≐ one) ⋎ (par q ≐ one)) (φ : Fm PTm n) : Γ ⊢[PRAAx] φ := by
-  refine parity_split p q ?_ ?_ ?_ ?_
-  · exact both_even φ hyp1 Prf.hyp0 (wk2 hc)
-  · refine even_ne_odd (k := num 4 * (half p * half p * half p) + num 4 * (half p * half p * half q) +
-        num 2 * (half p * half p))
-      (m := num 8 * (half p * half q * half q) + num 8 * (half p * half q) + num 2 * (half p) +
-        num 4 * (half q * half q * half q) + num 6 * (half q * half q) + num 3 * (half q)) φ ?_
-    refine withEq (wk2 h) fun h₁ => withEq hyp1 fun h₂ => withEq Prf.hyp0 fun h₃ => ?_
-    apply deriveNat; ipra_simps; rw [h₂, h₃] at h₁; push_cast at h₁ ⊢
-    linear_combination h₁
-  · refine even_ne_odd (k := num 8 * (half p * half q * half q) + num 4 * (half q * half q * half q) +
-        num 4 * (half q * half q))
-      (m := num 4 * (half p * half p * half p) + num 4 * (half p * half p * half q) + num 6 * (half p * half p) +
-        num 4 * (half p * half q) + num 3 * (half p) + num 1 * (half q)) φ ?_
-    refine withEq (wk2 h) fun h₁ => withEq hyp1 fun h₂ => withEq Prf.hyp0 fun h₃ => ?_
-    apply deriveNat; ipra_simps; rw [h₂, h₃] at h₁; push_cast at h₁ ⊢
-    linear_combination -h₁
-  · refine even_ne_odd (k := num 4 * (half p * half p * half p) + num 4 * (half p * half p * half q) +
-        num 8 * (half p * half p) + num 4 * (half p * half q) + num 5 * (half p) + num 1 * (half q) + num 1)
-      (m := num 8 * (half p * half q * half q) + num 8 * (half p * half q) + num 2 * (half p) +
-        num 4 * (half q * half q * half q) + num 10 * (half q * half q) + num 7 * (half q) + num 1) φ ?_
-    refine withEq (wk2 h) fun h₁ => withEq hyp1 fun h₂ => withEq Prf.hyp0 fun h₃ => ?_
-    apply deriveNat; ipra_simps; rw [h₂, h₃] at h₁; push_cast at h₁ ⊢
-    linear_combination h₁
+  let a := half p; let b := half q
+  refine parity_split p q (both_even φ hyp1 Prf.hyp0 (wk2 hc)) ?_ ?_ ?_
+  · exact even_ne_odd (k := num 4 * (a * a * a) + num 4 * (a * a * b) + num 2 * (a * a))
+      (m := num 8 * (a * b * b) + num 8 * (a * b) + num 2 * a + num 4 * (b * b * b) +
+        num 6 * (b * b) + num 3 * b) φ (by ipra_alg)
+  · exact even_ne_odd (k := num 8 * (a * b * b) + num 4 * (b * b * b) + num 4 * (b * b))
+      (m := num 4 * (a * a * a) + num 4 * (a * a * b) + num 6 * (a * a) + num 4 * (a * b) +
+        num 3 * a + b) φ (by ipra_alg)
+  · exact even_ne_odd (k := num 4 * (a * a * a) + num 4 * (a * a * b) + num 8 * (a * a) +
+        num 4 * (a * b) + num 5 * a + b + num 1)
+      (m := num 8 * (a * b * b) + num 8 * (a * b) + num 2 * a + num 4 * (b * b * b) +
+        num 10 * (b * b) + num 7 * b + num 1) φ (by ipra_alg)
 
 /-- `t³ + t² − 2t − 1` has no root `−p / q`. -/
 theorem heptagon_root_neg {p q : PTm n} (h : Γ ⊢[PRAAx] p * p * q + num 2 * (p * q * q) ≐ p * p * p + q * q * q)
     (hc : Γ ⊢[PRAAx] (par p ≐ one) ⋎ (par q ≐ one)) (φ : Fm PTm n) : Γ ⊢[PRAAx] φ := by
-  refine parity_split p q ?_ ?_ ?_ ?_
-  · exact both_even φ hyp1 Prf.hyp0 (wk2 hc)
-  · refine even_ne_odd (k := num 4 * (half p * half p * half q) + num 2 * (half p * half p) +
-        num 8 * (half p * half q * half q) + num 8 * (half p * half q) + num 2 * (half p))
-      (m := num 4 * (half p * half p * half p) + num 4 * (half q * half q * half q) + num 6 * (half q * half q) +
-        num 3 * (half q)) φ ?_
-    refine withEq (wk2 h) fun h₁ => withEq hyp1 fun h₂ => withEq Prf.hyp0 fun h₃ => ?_
-    apply deriveNat; ipra_simps; rw [h₂, h₃] at h₁; push_cast at h₁ ⊢
-    linear_combination h₁
-  · refine even_ne_odd (k := num 4 * (half p * half p * half q) + num 8 * (half p * half q * half q) +
-        num 4 * (half p * half q) + num 4 * (half q * half q) + num 1 * (half q))
-      (m := num 4 * (half p * half p * half p) + num 6 * (half p * half p) + num 3 * (half p) +
-        num 4 * (half q * half q * half q)) φ ?_
-    refine withEq (wk2 h) fun h₁ => withEq hyp1 fun h₂ => withEq Prf.hyp0 fun h₃ => ?_
-    apply deriveNat; ipra_simps; rw [h₂, h₃] at h₁; push_cast at h₁ ⊢
-    linear_combination h₁
-  · refine even_ne_odd (k := num 4 * (half p * half p * half p) + num 6 * (half p * half p) + num 3 * (half p) +
-        num 4 * (half q * half q * half q) + num 6 * (half q * half q) + num 3 * (half q) + num 1)
-      (m := num 4 * (half p * half p * half q) + num 2 * (half p * half p) + num 8 * (half p * half q * half q) +
-        num 12 * (half p * half q) + num 4 * (half p) + num 4 * (half q * half q) + num 5 * (half q) +
-        num 1) φ ?_
-    refine withEq (wk2 h) fun h₁ => withEq hyp1 fun h₂ => withEq Prf.hyp0 fun h₃ => ?_
-    apply deriveNat; ipra_simps; rw [h₂, h₃] at h₁; push_cast at h₁ ⊢
-    linear_combination -h₁
+  let a := half p; let b := half q
+  refine parity_split p q (both_even φ hyp1 Prf.hyp0 (wk2 hc)) ?_ ?_ ?_
+  · exact even_ne_odd (k := num 4 * (a * a * b) + num 2 * (a * a) + num 8 * (a * b * b) +
+        num 8 * (a * b) + num 2 * a)
+      (m := num 4 * (a * a * a) + num 4 * (b * b * b) + num 6 * (b * b) + num 3 * b) φ (by ipra_alg)
+  · exact even_ne_odd (k := num 4 * (a * a * b) + num 8 * (a * b * b) + num 4 * (a * b) +
+        num 4 * (b * b) + b)
+      (m := num 4 * (a * a * a) + num 6 * (a * a) + num 3 * a + num 4 * (b * b * b)) φ (by ipra_alg)
+  · exact even_ne_odd (k := num 4 * (a * a * a) + num 6 * (a * a) + num 3 * a + num 4 * (b * b * b) +
+        num 6 * (b * b) + num 3 * b + num 1)
+      (m := num 4 * (a * a * b) + num 2 * (a * a) + num 8 * (a * b * b) + num 12 * (a * b) +
+        num 4 * a + num 4 * (b * b) + num 5 * b + num 1) φ (by ipra_alg)
 
 end LeanProofs.IPRA.Geometry.CubicObstructions
