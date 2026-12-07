@@ -1,4 +1,5 @@
 import IPRADerivations.Core.BoundedSums
+import IPRADerivations.Core.BinderTactics
 
 /-! Imported from the packet `analysis/constructive_computable_analysis_ipra_2026-11-20`, `lean/ReplayObject.lean`: the namespace is placed under `LeanProofs.IPRA.Analysis` and the `#print axioms` lines are dropped (the library audits axioms in `Checks/Axioms.lean`). -/
 
@@ -23,29 +24,13 @@ theorem replay (base : PTm 1) (step : PTm 3) (x y N : PTm n)
       (stepAt step (var 0) (ap2 (rec2 base step) (var 0) (Syn.shift x)) (Syn.shift x) ≐
        stepAt step (var 0) (ap2 (rec2 base step) (var 0) (Syn.shift x)) (Syn.shift y)))) :
     Γ ⊢[PRAAx] ap2 (rec2 base step) N x ≐ ap2 (rec2 base step) N y := by
-  have hall : Γ ⊢[PRAAx] Fm.all (le (var 0) (Syn.shift N) ⟶
-      (ap2 (rec2 base step) (var 0) (Syn.shift x) ≐
-       ap2 (rec2 base step) (var 0) (Syn.shift y))) := by
-    refine PRA.qfInd _ ⟨le_QF _ _, trivial⟩ ?_ ?_
-    · have hz := (rec2_zero (Γ := Γ) base step x).eqTrans
-        (initial.eqTrans (rec2_zero base step y).eqSymm)
-      simpa using Prf.impI (φ := le zero N) hz.wk
-    · simp only [Fm.subst_imp, Fm.subst_eq, subst_le, subst_ap2, Syn.subst_var,
-        Syn.repl_zero, subst_repl_shift]
-      refine .impI ?_
-      have hi : (le (succ (var 0)) (Syn.shift N) ::
-          (le (var 0) (Syn.shift N) ⟶ (ap2 (rec2 base step) (var 0) (Syn.shift x) ≐
-           ap2 (rec2 base step) (var 0) (Syn.shift y))) ::
-          Γ.map Fm.shift) ⊢[PRAAx] le (var 0) (Syn.shift N) :=
-        le_trans (le_succ_self _) Prf.hyp0
-      refine (rec2_succ base step (var 0) (Syn.shift x)).eqTrans ?_
-      refine (Prf.impE agree.allOpen.wk.wk Prf.hyp0).eqTrans ?_
-      exact (step_state_congr step (var 0) (Syn.shift y) (Prf.impE Prf.hyp1 hi)).eqTrans
-        (rec2_succ base step (var 0) (Syn.shift y)).eqSymm
-  have hn := Prf.allE N hall
-  simp only [Fm.subst_imp, Fm.subst_eq, subst_le, subst_ap2, Syn.subst_var, Syn.inst_zero,
-    Syn.subst_inst_shift] at hn
-  exact .impE hn (le_refl N)
+  ipra_qfind_upto N with
+    (ap2 (rec2 base step) (var 0) (Syn.shift x) ≐ ap2 (rec2 base step) (var 0) (Syn.shift y))
+  · exact (rec2_zero base step x).eqTrans (initial.eqTrans (rec2_zero base step y).eqSymm)
+  · ipra_step [ih, hlt]
+    exact (rec2_succ base step (var 0) _).eqTrans
+      ((agree.allOpen.wk.wk.impE hlt).eqTrans
+        ((step_state_congr step (var 0) _ ih).eqTrans (rec2_succ base step (var 0) _).eqSymm))
 
 /-- One adaptive slot: use the current state's query to read the input word,
 then pass the answer and the unchanged state to the shared update function. -/
@@ -71,9 +56,7 @@ theorem sparse_replay (base : PTm 1) (ask : PR 1) (readWord update : PR 2)
     Γ ⊢[PRAAx] ap2 (rec2 base (readerStep ask readWord update)) N x ≐
       ap2 (rec2 base (readerStep ask readWord update)) N y := by
   apply replay base _ x y N initial
-  apply Prf.allI
-  apply Prf.impI
-  simp only [readerStepAt]
-  exact congrAp2 update (.eqRefl _) (.impE agree.allOpen.wk Prf.hyp0)
+  ipra_enter [hlt] using [readerStepAt]
+  exact congrAp2 update (.eqRefl _) (agree.allOpen.wk.impE hlt)
 
 end LeanProofs.IPRA.Analysis.Observation.ReplayObject

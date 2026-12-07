@@ -1,6 +1,7 @@
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Probability.MedianCounts
 import IPRADerivations.Combinatorics.LegendreFact
+import IPRADerivations.Core.OrderCertificates
 
 /-!
 # The middle-interval theorem for sorted data, and the odd and even median formulas
@@ -63,8 +64,8 @@ theorem ge_lt_bits (i c : PTm n) : Γ ⊢[PRAAx] sg (monus (succ i) c) + sg (mon
 /-- `#{j < N : c ≤ j} + c = N` for `c ≤ N`. -/
 theorem count_ge {c N : PTm n} (h : Γ ⊢[PRAAx] le c N) : Γ ⊢[PRAAx] ap2 (sumF geB) N c + c ≐ N := by
   have e : Γ ⊢[PRAAx] ap2 (sumF (addBody geB ltB)) N c ≐ ap2 (sumF (one : PTm 2)) N c := by
-    refine sum_congr_bounded _ (one : PTm 2) c c N (.allI (.impI ?_))
-    rw [inst2_addBody, inst2_one2, inst2_geB, inst2_ltB]
+    refine sum_congr_bounded _ (one : PTm 2) c c N ?_
+    ipra_enter [_hi] using [inst2_addBody, inst2_one2, inst2_geB, inst2_ltB]
     exact ge_lt_bits _ _
   exact (congrAdd (.eqRefl _) (count_lt h).eqSymm).eqTrans
     ((sum_add geB ltB N c).eqSymm.eqTrans (e.eqTrans (sum_one N c)))
@@ -184,9 +185,8 @@ theorem below_ge {N p t u : PTm n} (hS : Γ ⊢[PRAAx] Sorted X N p) (hu : Γ �
 theorem between_med {N p t l u : PTm n} (hS : Γ ⊢[PRAAx] Sorted X N p) (hl : Γ ⊢[PRAAx] lt l N)
     (hu : Γ ⊢[PRAAx] lt u N) (F1 : Γ ⊢[PRAAx] le (two * u) N) (F2 : Γ ⊢[PRAAx] le N (two * l + two))
     (h₁ : Γ ⊢[PRAAx] le (inst2 X l p) t) (h₂ : Γ ⊢[PRAAx] le t (inst2 X u p)) : Γ ⊢[PRAAx] isMed X N t p := by
-  refine .andI (le_trans (le_mul_mono (le_refl two) (below_le X hS (le_of_lt hu) h₂)) F1) ?_
-  refine le_of_eq_add (d := monus (two * l + two) N + two * monus N (Ac X N t p + succ l)) ?_
-  ipra_lc 2 * natEq (eq_add_of_le (above_le X hS hl h₁)) + natEq (eq_add_of_le F2)
+  refine .andI (by ipra_le 2 * sl (below_le X hS (le_of_lt hu) h₂) + sl F1) ?_
+  ipra_le 2 * sl (above_le X hS hl h₁) + sl F2
 
 /-- `thm:middle-interval`, necessity: if `2ℓ < N < 2u + 2`, every balance median lies in `[y_ℓ, y_u]`. -/
 theorem med_between {N p t l u : PTm n} (hS : Γ ⊢[PRAAx] Sorted X N p) (hl : Γ ⊢[PRAAx] lt l N)
@@ -195,33 +195,23 @@ theorem med_between {N p t l u : PTm n} (hS : Γ ⊢[PRAAx] Sorted X N p) (hl : 
   refine .andI ?_ ?_
   · refine .orE (lt_or_le t (inst2 X l p)) ?_ Prf.hyp0
     ipra_branch ht with [hS, hl, hm, F3]
-    have g := above_ge X hS (le_of_lt hl) ht
-    refine not_succ_le_self N _ (le_of_eq_add (d := monus N (two * Ac X N t p) +
-      two * monus (Ac X N t p + l) N + monus N (succ (two * l))) ?_)
-    ipra_lc 2 * natEq (eq_add_of_le g) + natEq (eq_add_of_le hm.andE₂) + natEq (eq_add_of_le F3)
+    exact not_succ_le_self N _ (by ipra_le 2 * sl (above_ge X hS (le_of_lt hl) ht) + sl hm.andE₂ + sl F3)
   · refine .orE (lt_or_le (inst2 X u p) t) ?_ Prf.hyp0
     ipra_branch ht with [hS, hu, hm, F4]
-    have g := below_ge X hS hu ht
-    refine not_succ_le_self N _ (le_of_eq_add (d := monus (two * u + two) (succ N) +
-      two * monus (Bc X N t p) (succ u) + monus N (two * Bc X N t p)) ?_)
-    ipra_lc 2 * natEq (eq_add_of_le g) + natEq (eq_add_of_le hm.andE₁) + natEq (eq_add_of_le F4)
+    exact not_succ_le_self N _ (by ipra_le 2 * sl (below_ge X hS hu ht) + sl hm.andE₁ + sl F4)
 
 /-! ## The odd and even formulas -/
 
 /-- `cor:odd-even`, odd case: for `N = 2q + 1`, `y_q` is a balance median. -/
 theorem odd_med {q p : PTm n} (hS : Γ ⊢[PRAAx] Sorted X (succ (two * q)) p) :
     Γ ⊢[PRAAx] isMed X (succ (two * q)) (inst2 X q p) p :=
-  between_med X hS (le_of_eq_add (d := q) (by ipra_ring))
-    (le_of_eq_add (d := q) (by ipra_ring))
-    (le_of_eq_add (d := one) (by ipra_ring))
-    (le_of_eq_add (d := one) (by ipra_ring)) (le_refl _) (le_refl _)
+  between_med X hS (by ipra_le 𝔞 q) (by ipra_le 𝔞 q)
+    (by ipra_le 1) (by ipra_le 1) (le_refl _) (le_refl _)
 
 /-- `cor:odd-even`, odd case: for `N = 2q + 1` the balance median is unique, `t = y_q`. -/
 theorem odd_unique {q p t : PTm n} (hS : Γ ⊢[PRAAx] Sorted X (succ (two * q)) p)
     (hm : Γ ⊢[PRAAx] isMed X (succ (two * q)) t p) : Γ ⊢[PRAAx] t ≐ inst2 X q p := by
-  have h := med_between X hS (le_of_eq_add (d := q) (by ipra_ring))
-    (le_of_eq_add (d := q) (by ipra_ring)) (le_refl _)
-    (le_of_eq_add (d := zero) (by ipra_ring)) hm
+  have h := med_between X hS (by ipra_le 𝔞 q) (by ipra_le 𝔞 q) (le_refl _) (by ipra_le 0) hm
   exact le_antisymm (Prf.andE₂ h) (Prf.andE₁ h)
 
 /-- `cor:odd-even`, even case: for `N = 2q` (`q ≥ 1`), every `t ∈ [y_{q−1}, y_q]` is a balance median. -/
@@ -229,18 +219,17 @@ theorem even_med {q p t : PTm n} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (hS : 
     (h₁ : Γ ⊢[PRAAx] le (inst2 X (pred q) p) t) (h₂ : Γ ⊢[PRAAx] le t (inst2 X q p)) :
     Γ ⊢[PRAAx] isMed X (two * q) t p := by
   have e := natEq hq
-  exact between_med X hS (le_of_eq_add (d := q) (by apply deriveNat; ipra_simps; linear_combination e))
-    (le_of_eq_add (d := pred q) (by apply deriveNat; ipra_simps; linear_combination e))
-    (le_refl _) (le_of_eq_add (d := zero) (by apply deriveNat; ipra_simps; linear_combination -2 * e)) h₁ h₂
+  exact between_med X hS (by ipra_le 𝔞 q using linear_combination e)
+    (by ipra_le 𝔞 (pred q) using linear_combination e)
+    (le_refl _) (by ipra_le 0 using linear_combination -2 * e) h₁ h₂
 
 /-- `cor:odd-even`, even case: for `N = 2q` (`q ≥ 1`), every balance median lies in `[y_{q−1}, y_q]`. -/
 theorem even_between {q p t : PTm n} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (hS : Γ ⊢[PRAAx] Sorted X (two * q) p)
     (hm : Γ ⊢[PRAAx] isMed X (two * q) t p) : Γ ⊢[PRAAx] le (inst2 X (pred q) p) t ⋏ le t (inst2 X q p) := by
   have e := natEq hq
-  exact med_between X hS (le_of_eq_add (d := q) (by apply deriveNat; ipra_simps; linear_combination e))
-    (le_of_eq_add (d := pred q) (by apply deriveNat; ipra_simps; linear_combination e))
-    (le_of_eq_add (d := one) (by apply deriveNat; ipra_simps; linear_combination 2 * e))
-    (le_of_eq_add (d := one) (by ipra_ring)) hm
+  exact med_between X hS (by ipra_le 𝔞 q using linear_combination e)
+    (by ipra_le 𝔞 (pred q) using linear_combination e)
+    (by ipra_le 1 using linear_combination 2 * e) (by ipra_le 1) hm
 
 /-- The doubled conventional median `M = y_{q−1} + y_q` of an even sample lies in the doubled median
 interval: `2 y_{q−1} ≤ M ≤ 2 y_q`. -/
@@ -248,11 +237,9 @@ theorem doubled_median {q p : PTm n} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (h
     Γ ⊢[PRAAx] le (two * inst2 X (pred q) p) (inst2 X (pred q) p + inst2 X q p) ⋏
       le (inst2 X (pred q) p + inst2 X q p) (two * inst2 X q p) := by
   have e := natEq hq
-  have m := mono X (i := pred q) (j := q) hS (le_of_eq_add (d := one) (by apply deriveNat; ipra_simps; linear_combination e))
-    (le_of_eq_add (d := pred q) (by apply deriveNat; ipra_simps; linear_combination e))
-  refine .andI (le_of_eq_add (d := monus (inst2 X q p) (inst2 X (pred q) p)) ?_)
-    (le_of_eq_add (d := monus (inst2 X q p) (inst2 X (pred q) p)) ?_)
-  all_goals ipra_lc natEq (eq_add_of_le m)
+  have m := mono X (i := pred q) (j := q) hS (by ipra_le 1 using linear_combination e)
+    (by ipra_le 𝔞 (pred q) using linear_combination e)
+  exact .andI (by ipra_le sl m) (by ipra_le sl m)
 
 end Sorted
 

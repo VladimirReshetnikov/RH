@@ -3,6 +3,8 @@ import IPRADerivations.Analysis.Polynomials.RootFinding.Descent.Monic.GaussianMo
 import IPRADerivations.Analysis.Polynomials.Horner.Perturbation.GaussianRationalHornerLipschitz
 import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.PolynomialFactors.GaussianRationalLinearProduct
 import IPRADerivations.Foundations.LeastBoundedWitness
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.OrderCertificates
 
 /-!
 # Actual bounded square-grid search for a monic approximate root
@@ -73,13 +75,8 @@ theorem mesh_positive (N A q : PTm n) (hq : Γ ⊢[PRAAx] le one q) : Γ ⊢[PRA
 
 theorem mesh_budget (N A p q : PTm n) (hp : Γ ⊢[PRAAx] le one p) : Γ ⊢[PRAAx]
     le (slope N A*(two*q)) (p*mesh N A q) := by
-  have first := mul_le_mul_right (Γ := Γ) (two*q) (le_succ_self (slope N A))
-  have small : Γ ⊢[PRAAx] le two (four : PTm n) := le_of_eq_add (d := two) (by unfold four; ipra_ring)
-  have second : Γ ⊢[PRAAx] le (gain N A*(two*q)) (mesh N A q) :=
-    le_congr (by ipra_ring) (by unfold mesh; ipra_ring) (mul_le_mul_right (gain N A*q) small)
-  have third : Γ ⊢[PRAAx] le (mesh N A q) (p*mesh N A q) :=
-    le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (mesh N A q) hp)
-  exact le_trans first (le_trans second third)
+  unfold mesh gain four
+  ipra_le 4 * sl hp * (𝔞 (slope N A) + 1) * 𝔞 q + 2 * 𝔞 (slope N A) * 𝔞 q + 4 * 𝔞 q
 
 theorem witness_residual (C N A p q : PTm n) (h : Γ ⊢[PRAAx] input C N A p q) : Γ ⊢[PRAAx]
     bounded (evaluate C (witness C N p q)) p (two*q) := .andE₂
@@ -90,9 +87,8 @@ theorem witness_residual (C N A p q : PTm n) (h : Γ ⊢[PRAAx] input C N A p q)
 theorem witness_disk (C N A p q : PTm n) (h : Γ ⊢[PRAAx] input C N A p q) : Γ ⊢[PRAAx]
     bounded (witness C N p q) (radius A) one := by
   have hq := input_denominator C N A p q h
-  have small : Γ ⊢[PRAAx] le (p*one) (one*(two*q)) :=
-    le_congr (by ipra_ring) (one_mul _).eqSymm (le_trans (input_tolerance _ _ _ _ _ h)
-      (le_of_eq_add (d := q) (by ipra_ring)))
+  have small : Γ ⊢[PRAAx] le (p*one) (one*(two*q)) := by
+    ipra_le sl (input_tolerance C N A p q h) + 𝔞 q
   have residual := bounded_radius_mono _ _ _ _ _ (GaussianRationalHorner.positive_product _ _ (le_succ_self one) hq)
     (le_refl one) small (witness_residual C N A p q h)
   exact GaussianEuclideanResidualRadius.residual_radius C (witness C N p q) N A
@@ -209,8 +205,8 @@ theorem selected_bound (C N A p q : PTm n) (h : Γ ⊢[PRAAx] input C N A p q) :
 
 theorem least_rejects (C R M p q i : PTm n) (hi : Γ ⊢[PRAAx] lt i (selected C R M p q)) : Γ ⊢[PRAAx]
     neg (bounded (evaluate C (entry (grid R M) i)) p q) := by
-  refine .impI ?_
-  exact .impE (Search.search_minimal (f := scanBody) hi.wk) (scan_zero _ _ _ _ _ _ Prf.hyp0)
+  ipra_enter [h] with [hi]
+  exact (Search.search_minimal (f := scanBody) hi).impE (scan_zero _ _ _ _ _ _ h)
 
 theorem root_disk_of_residual (C N A p q z : PTm n) (h : Γ ⊢[PRAAx] input C N A p q)
     (hres : Γ ⊢[PRAAx] bounded (evaluate C z) p q) : Γ ⊢[PRAAx]
@@ -237,43 +233,33 @@ ipra_subst sourceInput
 
 theorem lower_at (C N A i : PTm n) (h : Γ ⊢[PRAAx] lowerBounds C N A) (hi : Γ ⊢[PRAAx] lt i N) : Γ ⊢[PRAAx]
     bounded (entry C (succ i)) A one := by
-  have rule : Γ ⊢[PRAAx] lt i N ⟶ bounded (entry C (succ i)) A one := by simpa [lowerBounds] using h.allE i
-  exact .impE rule hi
+  ipra_elim h at i with [hi] using [lowerBounds]
 
 theorem coefficient_of_lower (C N A i : PTm n) (hA : Γ ⊢[PRAAx] le one A)
     (hLen : Γ ⊢[PRAAx] length C ≐ succ N) (hMonic : Γ ⊢[PRAAx] entry C zero ≐ qone)
     (hLower : Γ ⊢[PRAAx] lowerBounds C N A) (hi : Γ ⊢[PRAAx] lt i (length C)) : Γ ⊢[PRAAx] bounded (entry C i) A one := by
   have oneBound : Γ ⊢[PRAAx] bounded qone A one := bounded_radius_mono_one hA GaussianRationalReciprocal.qone_bounded
   refine .orE (zero_or_succ i) ?_ ?_
-  · have value : (i ≐ zero)::Γ ⊢[PRAAx] entry C i ≐ qone :=
-      (Foundations.SequenceComposition.entry_congr (.eqRefl _) Prf.hyp0).eqTrans hMonic.wk
-    exact bound_congr value.eqSymm (.eqRefl _) (.eqRefl _) oneBound.wk
-  · let Δ := (i ≐ succ (PTm.pred i))::Γ
-    have degree : Δ ⊢[PRAAx] le i N := (succ_monus_succ i N).eqSymm.eqTrans
-      (lt_congr (.eqRefl _) hLen.wk hi.wk)
-    have tail : Δ ⊢[PRAAx] lt (PTm.pred i) N := le_congr Prf.hyp0 (.eqRefl _) degree
-    exact bound_congr (Foundations.SequenceComposition.entry_congr (.eqRefl _) Prf.hyp0.eqSymm) (.eqRefl _) (.eqRefl _)
-      (lower_at C N A (PTm.pred i) hLower.wk tail)
+  · ipra_branch hz with [hA, hMonic]
+    have value : _ ⊢[PRAAx] entry C i ≐ qone :=
+      (Foundations.SequenceComposition.entry_congr (.eqRefl _) hz).eqTrans hMonic
+    exact bound_congr value.eqSymm (.eqRefl _) (.eqRefl _) (bounded_radius_mono_one hA GaussianRationalReciprocal.qone_bounded)
+  · ipra_branch hs with [hLen, hLower, hi]
+    have degree : _ ⊢[PRAAx] le i N := (succ_monus_succ i N).eqSymm.eqTrans (lt_congr (.eqRefl _) hLen hi)
+    exact bound_congr (Foundations.SequenceComposition.entry_congr (.eqRefl _) hs.eqSymm) (.eqRefl _) (.eqRefl _)
+      (lower_at C N A (PTm.pred i) hLower (le_congr hs (.eqRefl _) degree))
 
 theorem coefficients_of_lower (C N A : PTm n) (hA : Γ ⊢[PRAAx] le one A)
     (hLen : Γ ⊢[PRAAx] length C ≐ succ N) (hMonic : Γ ⊢[PRAAx] entry C zero ≐ qone)
     (hLower : Γ ⊢[PRAAx] lowerBounds C N A) : Γ ⊢[PRAAx] coefficientBounds C A := by
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (length (Syn.shift C)) :: Γ.map Fm.shift
-  have aa : Δ ⊢[PRAAx] le one (Syn.shift A) := by simpa [Δ,Fm.shift,Syn.shift,one] using hA.shift.wk
-  have len : Δ ⊢[PRAAx] length (Syn.shift C) ≐ succ (Syn.shift N) := by simpa [Δ,Fm.shift,Syn.shift] using hLen.shift.wk
-  have monic : Δ ⊢[PRAAx] entry (Syn.shift C) zero ≐ qone := by simpa [Δ,Fm.shift,Syn.shift] using hMonic.shift.wk
-  have lower : Δ ⊢[PRAAx] lowerBounds (Syn.shift C) (Syn.shift N) (Syn.shift A) := by simpa [Δ,Fm.shift,Syn.shift] using hLower.shift.wk
-  exact coefficient_of_lower _ _ _ _ aa len monic lower Prf.hyp0
+  unfold coefficientBounds
+  ipra_enter [hi] with [hA, hLen, hMonic, hLower]
+  exact coefficient_of_lower _ _ _ _ hA hLen hMonic hLower hi
 
-theorem input_of_source (C N A p q : PTm n) (h : Γ ⊢[PRAAx] sourceInput C N A p q) : Γ ⊢[PRAAx] input C N A p q := by
-  have hN := Prf.andE₁ h
-  have hA := Prf.andE₁ (Prf.andE₂ h)
-  have len := Prf.andE₁ (Prf.andE₂ (Prf.andE₂ h))
-  have monic := Prf.andE₁ (Prf.andE₂ (Prf.andE₂ (Prf.andE₂ h)))
-  have lower := Prf.andE₁ (Prf.andE₂ (Prf.andE₂ (Prf.andE₂ (Prf.andE₂ h))))
-  have precision := Prf.andE₂ (Prf.andE₂ (Prf.andE₂ (Prf.andE₂ (Prf.andE₂ h))))
-  exact .andI hN (.andI hA (.andI len (.andI monic (.andI (coefficients_of_lower C N A hA len monic lower) precision))))
+theorem input_of_source (C N A p q : PTm n) (h : Γ ⊢[PRAAx] sourceInput C N A p q) : Γ ⊢[PRAAx] input C N A p q :=
+  .andI h.andE₁ (.andI h.andE₂.andE₁ (.andI h.andE₂.andE₂.andE₁ (.andI h.andE₂.andE₂.andE₂.andE₁
+    (.andI (coefficients_of_lower C N A h.andE₂.andE₁ h.andE₂.andE₂.andE₁ h.andE₂.andE₂.andE₂.andE₁
+      h.andE₂.andE₂.andE₂.andE₂.andE₁) h.andE₂.andE₂.andE₂.andE₂.andE₂))))
 
 def output (C N A p q : PTm n) : PTm n := pairT (root C N A p q)
   (pairT (selected C (radius A) (mesh N A q) p q)
