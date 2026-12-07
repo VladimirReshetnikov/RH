@@ -1,4 +1,6 @@
 import IPRADerivations.Analysis.Polynomials.Translation.GaussianInverseBinomialRows
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.OrderCertificates
 
 /-!
 # The literal inverse-binomial identity for the actual translated polynomial
@@ -66,8 +68,8 @@ theorem binomial_on_offset (k r : PTm n) : Γ ⊢[PRAAx] gb (k+r) k ≐ binom (k
   (congrMul (Combinatorics.Stirling.gle_of_le (le_add_right k r)) (.eqRefl _)).eqTrans (one_mul _)
 
 theorem offset_bound (N k r : PTm n) (hk : Γ ⊢[PRAAx] le k N)
-    (hr : Γ ⊢[PRAAx] le r (PTm.monus N k)) : Γ ⊢[PRAAx] le (k+r) N :=
-  le_congr (.eqRefl _) (eq_add_of_le hk).eqSymm (add_le_add₂ (le_refl k) hr)
+    (hr : Γ ⊢[PRAAx] le r (PTm.monus N k)) : Γ ⊢[PRAAx] le (k+r) N := by
+  ipra_le sl hr with natEq (eq_add_of_le hk)
 
 theorem actual_term_binding (C N z k r : PTm n) (hi : Γ ⊢[PRAAx] le (k+r) N) : Γ ⊢[PRAAx]
     GaussianInverseBinomialRows.term C N z zero k r ≐
@@ -81,26 +83,17 @@ theorem actual_term_binding (C N z k r : PTm n) (hi : Γ ⊢[PRAAx] le (k+r) N) 
 theorem actual_sum_binding (C N z k : PTm n) (hk : Γ ⊢[PRAAx] le k N) : Γ ⊢[PRAAx]
     GaussianInverseBinomialRows.R C N z zero k ≐
       sourceSum (GaussianRationalTranslation.translated C N z) N z k := by
-  have count := GaussianRationalFiniteSum.sum_index_congr GaussianInverseBinomialRows.termBody
-    (Γ := Γ) (x := GaussianInverseBinomialRows.data C N z zero k)
+  refine (GaussianRationalFiniteSum.sum_index_congr GaussianInverseBinomialRows.termBody
+    (x := GaussianInverseBinomialRows.data C N z zero k)
     (y := GaussianInverseBinomialRows.data C N z zero k)
-    (congrSucc (congrMonus (.eqRefl N) (zero_add k))) (.eqRefl _)
-  apply count.eqTrans
-  apply GaussianRationalFiniteSum.sum_congr_bounded
-  refine .allI (.impI ?_)
-  have hks : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift k) (Syn.shift N) := by
-    simpa only [Fm.shift,subst_le,Syn.shift] using hk.shift
-  have hr : (lt (var 0) (Syn.shift (succ (PTm.monus N k))) :: Γ.map Fm.shift) ⊢[PRAAx]
-      le (var 0) (PTm.monus (Syn.shift N) (Syn.shift k)) :=
-    (succ_monus_succ _ _).eqSymm.eqTrans (by
-      simpa only [Syn.shift,ConciseIPRA.PTm.subst_succ,PTm.subst_monus,lt,le] using Prf.hyp0)
+    (congrSucc (congrMonus (.eqRefl N) (zero_add k))) (.eqRefl _)).eqTrans
+    (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_)
+  ipra_enter [hlt] with [hk]
   have actual := actual_term_binding (Syn.shift C) (Syn.shift N) (Syn.shift z) (Syn.shift k) (var 0)
-    (offset_bound _ _ _ hks.wk hr)
-  simpa only [Syn.shift,GaussianInverseBinomialRows.subst_data,subst_data,
-    GaussianRationalTranslation.subst_translated,ConciseIPRA.PTm.subst_zero] using
-    (GaussianInverseBinomialRows.term_at (Syn.shift C) (Syn.shift N) (Syn.shift z) zero (Syn.shift k) (var 0)).eqTrans
-      (actual.eqTrans (source_body_at (GaussianRationalTranslation.translated (Syn.shift C) (Syn.shift N) (Syn.shift z))
-        (Syn.shift N) (Syn.shift z) (Syn.shift k) (var 0)).eqSymm)
+    (offset_bound _ _ _ hk (by dsimp only [Syn.shift]; ipra_le sl hlt))
+  exact (GaussianInverseBinomialRows.term_at (Syn.shift C) (Syn.shift N) (Syn.shift z) zero (Syn.shift k) (var 0)).eqTrans
+    (actual.eqTrans (source_body_at (GaussianRationalTranslation.translated (Syn.shift C) (Syn.shift N) (Syn.shift z))
+      (Syn.shift N) (Syn.shift z) (Syn.shift k) (var 0)).eqSymm)
 
 /-- The literal source inverse-translation sum, with ordinary binomial
 coefficients and actual B entries, from original length alone. -/
@@ -132,7 +125,7 @@ theorem returned_original (C N z k : PTm n) : Γ ⊢[PRAAx]
   (program_at C N z k).fstE
 theorem returned_sum (C N z k : PTm n) : Γ ⊢[PRAAx]
     fstT (sndT (run C N z k)) ≐ sourceSum (GaussianRationalTranslation.translated C N z) N z k :=
-  ((congrFst (congrSnd (program_at C N z k))).eqTrans (congrFst (snd_pair _ _))).eqTrans (fst_pair _ _)
+  (congrFst (congrSnd (program_at C N z k))).eqTrans (snd_pair _ _).fstE
 theorem returned_identity (C N z k : PTm n) (hLen : Γ ⊢[PRAAx] length C ≐ succ N)
     (hk : Γ ⊢[PRAAx] le k N) : Γ ⊢[PRAAx] fstT (run C N z k) ≐ fstT (sndT (run C N z k)) :=
   (returned_original C N z k).eqTrans ((inverse_binomial_translation C N z k hLen hk).eqTrans

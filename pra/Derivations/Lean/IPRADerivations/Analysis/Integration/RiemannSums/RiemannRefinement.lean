@@ -2,6 +2,7 @@ import IPRADerivations.Analysis.FiniteOperations.FiniteDifferences.FiniteCalculu
 import IPRADerivations.Core.SumSplit
 import IPRADerivations.Core.Fubini
 import IPRADerivations.Core.OrderCertificates
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # The refinement estimate for Riemann sums
@@ -71,17 +72,11 @@ theorem shift_StepDn (f : PTm 2) (x B D : PTm n) :
 /-- The hypothesis at a given index. -/
 theorem up_at {f : PTm 2} {x B D t : PTm n} (h : Γ ⊢[PRAAx] StepUp f x B D) (ht : Γ ⊢[PRAAx] lt t B) :
     Γ ⊢[PRAAx] le (inst2 f (succ t) x) (inst2 f t x + D) := by
-  have a := Prf.allE t h
-  simp only [Fm.subst_imp, subst_lt, subst_le, subst_inst2, PTm.subst_add, Syn.subst_var, Syn.inst_zero,
-    Syn.subst_inst_shift, ConciseIPRA.PTm.subst_succ] at a
-  exact Prf.impE a ht
+  ipra_elim h at t with [ht] using [StepUp]
 
 theorem dn_at {f : PTm 2} {x B D t : PTm n} (h : Γ ⊢[PRAAx] StepDn f x B D) (ht : Γ ⊢[PRAAx] lt t B) :
     Γ ⊢[PRAAx] le (inst2 f t x) (inst2 f (succ t) x + D) := by
-  have a := Prf.allE t h
-  simp only [Fm.subst_imp, subst_lt, subst_le, subst_inst2, PTm.subst_add, Syn.subst_var, Syn.inst_zero,
-    Syn.subst_inst_shift, ConciseIPRA.PTm.subst_succ] at a
-  exact Prf.impE a ht
+  ipra_elim h at t with [ht] using [StepDn]
 
 theorem shift_le' {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) :
     Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift a) (Syn.shift b) := by
@@ -100,43 +95,19 @@ theorem off_same (A x j : PTm n) : Γ ⊢[PRAAx] A + j ≐ fstT (pairT A x) + j 
 /-- The hypothesis on `[0, B)` gives the hypothesis for the cell `[A, A + r)`. -/
 theorem up_off {f : PTm 2} {x B D A r : PTm n} (h : Γ ⊢[PRAAx] StepUp f x B D)
     (hA : Γ ⊢[PRAAx] le (A + r) B) : Γ ⊢[PRAAx] StepUp (offB f) (pairT A x) r D := by
-  refine .allI (.impI ?_)
-  have h' : (lt (var 0) (Syn.shift r) :: Γ.map Fm.shift) ⊢[PRAAx]
-      StepUp f (Syn.shift x) (Syn.shift B) (Syn.shift D) := by
-    have a := h.shift
-    rw [shift_StepUp] at a
-    exact a.wk
-  have hA' := (shift_le' hA).wk (ψ := lt (var 0) (Syn.shift r))
-  have eA : Syn.shift (A + r) = Syn.shift A + Syn.shift r := by simp [Syn.shift]
-  rw [eA] at hA'
-  have hj : (lt (var 0) (Syn.shift r) :: Γ.map Fm.shift) ⊢[PRAAx] le (succ (var 0)) (Syn.shift r) := Prf.hyp0
-  have ht : (lt (var 0) (Syn.shift r) :: Γ.map Fm.shift) ⊢[PRAAx]
-      le (succ (Syn.shift A + var 0)) (Syn.shift B) := by
-    ipra_le sl hA' + sl hj
-  have s := up_at h' ht
-  rw [shift_pairT, inst2_offB, inst2_offB]
+  unfold StepUp
+  ipra_enter [hj] with [h, hA] using [shift_StepUp, subst_StepUp, inst2_offB]
   exact le_congr (congrInst2 f (off_succ _ _ _) (snd_pair _ _).eqSymm)
-    (congrAdd (congrInst2 f (off_same _ _ _) (snd_pair _ _).eqSymm) (.eqRefl _)) s
+    (congrAdd (congrInst2 f (off_same _ _ _) (snd_pair _ _).eqSymm) (.eqRefl _))
+    (up_at h (by ipra_le sl hA + sl hj))
 
 theorem dn_off {f : PTm 2} {x B D A r : PTm n} (h : Γ ⊢[PRAAx] StepDn f x B D)
     (hA : Γ ⊢[PRAAx] le (A + r) B) : Γ ⊢[PRAAx] StepDn (offB f) (pairT A x) r D := by
-  refine .allI (.impI ?_)
-  have h' : (lt (var 0) (Syn.shift r) :: Γ.map Fm.shift) ⊢[PRAAx]
-      StepDn f (Syn.shift x) (Syn.shift B) (Syn.shift D) := by
-    have a := h.shift
-    rw [shift_StepDn] at a
-    exact a.wk
-  have hA' := (shift_le' hA).wk (ψ := lt (var 0) (Syn.shift r))
-  have eA : Syn.shift (A + r) = Syn.shift A + Syn.shift r := by simp [Syn.shift]
-  rw [eA] at hA'
-  have hj : (lt (var 0) (Syn.shift r) :: Γ.map Fm.shift) ⊢[PRAAx] le (succ (var 0)) (Syn.shift r) := Prf.hyp0
-  have ht : (lt (var 0) (Syn.shift r) :: Γ.map Fm.shift) ⊢[PRAAx]
-      le (succ (Syn.shift A + var 0)) (Syn.shift B) := by
-    ipra_le sl hA' + sl hj
-  have s := dn_at h' ht
-  rw [shift_pairT, inst2_offB, inst2_offB]
+  unfold StepDn
+  ipra_enter [hj] with [h, hA] using [shift_StepDn, subst_StepDn, inst2_offB]
   exact le_congr (congrInst2 f (off_same _ _ _) (snd_pair _ _).eqSymm)
-    (congrAdd (congrInst2 f (off_succ _ _ _) (snd_pair _ _).eqSymm) (.eqRefl _)) s
+    (congrAdd (congrInst2 f (off_succ _ _ _) (snd_pair _ _).eqSymm) (.eqRefl _))
+    (dn_at h (by ipra_le sl hA + sl hj))
 
 /-! ## The coarse samples -/
 
@@ -196,9 +167,7 @@ theorem refUp_step {f : PTm 2} {k r x D : PTm n}
     (ih : Γ ⊢[PRAAx] RefUp f k r x D) : Γ ⊢[PRAAx] RefUp f (succ k) r x D := by
   have eS := natEq (fine_succ (Γ := Γ) f k r x)
   have eC := natEq (sum_succ' (Γ := Γ) (crsB f) k (pairT r x))
-  have eA := natEq (crs_at (Γ := Γ) f k r x)
-  have eO := natEq (off_zero (Γ := Γ) f (k * r) x)
-  ipra_le sl ih + sl c using rw [eS, eC, eA, eO]; ring
+  ipra_le sl ih + sl c using rw [eS, eC, natEq (crs_at (Γ := Γ) f k r x), natEq (off_zero (Γ := Γ) f (k * r) x)]; ring
 
 theorem refDn_step {f : PTm 2} {k r x D : PTm n}
     (c : Γ ⊢[PRAAx] le (two * (r * inst2 (offB f) zero (pairT (k * r) x)) + D * r)
@@ -212,44 +181,20 @@ theorem refDn_step {f : PTm 2} {k r x D : PTm n}
 `2 ∑_{i < N r} f(i) + D N r ≤ 2 r ∑_{k<N} f(k r) + D N r²`. -/
 theorem refine_upper (f : PTm 2) (x N r D : PTm n) (h : Γ ⊢[PRAAx] StepUp f x (N * r) D) :
     Γ ⊢[PRAAx] RefUp f N r x D := by
-  let P := RefUp f (var 0) (Syn.shift r) (Syn.shift x) (Syn.shift D)
-  have atBound : Γ ⊢[PRAAx] P.subst (Syn.inst N) := by
-    refine qfIndUpTo N (le_QF _ _) ?_ ?_
-    · simpa [P, RefUp] using refUp_base (Γ := Γ) f r x D
-    · ipra_ind_simp [P, RefUp, subst_le, subst_ap2, subst_pairT, subst_repl_shift]
-      refine .impI ?_
-      let Δ := lt (var 0) (Syn.shift N) :: P :: Γ.map Fm.shift
-      have hk : Δ ⊢[PRAAx] le (succ (var 0)) (Syn.shift N) := Prf.hyp0
-      have steps : Δ ⊢[PRAAx] StepUp f (Syn.shift x) (Syn.shift N * Syn.shift r) (Syn.shift D) := by
-        have shifted := h.shift
-        rw [shift_StepUp, show Syn.shift (N * r) = Syn.shift N * Syn.shift r by simp [Syn.shift]] at shifted
-        exact shifted.wk.wk
-      have block : Δ ⊢[PRAAx] le (var 0 * Syn.shift r + Syn.shift r) (Syn.shift N * Syn.shift r) := by
-        ipra_le sl hk * 𝔟 (Syn.shift r)
-      exact refUp_step (cell_upper (offB f) (pairT (var 0 * Syn.shift r) (Syn.shift x)) (Syn.shift r)
-        (Syn.shift D) (up_off steps block)) Prf.hyp1
-  simpa [P, RefUp] using atBound
+  ipra_qfind_upto N with (RefUp f (var 0) (Syn.shift r) (Syn.shift x) (Syn.shift D)) (le_QF _ _) [RefUp]
+  · exact refUp_base f r x D
+  · ipra_step [ih, hk] with [h] using [shift_StepUp, subst_StepUp]
+    exact refUp_step (cell_upper (offB f) _ _ _
+      (up_off h (le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_right _ hk)))) ih
 
 /-- `eq:refine`, lower half: if `f(j) ≤ f(j + 1) + D` for `j < N r`, then
 `2 r ∑_{k<N} f(k r) + D N r ≤ 2 ∑_{i < N r} f(i) + D N r²`. -/
 theorem refine_lower (f : PTm 2) (x N r D : PTm n) (h : Γ ⊢[PRAAx] StepDn f x (N * r) D) :
     Γ ⊢[PRAAx] RefDn f N r x D := by
-  let P := RefDn f (var 0) (Syn.shift r) (Syn.shift x) (Syn.shift D)
-  have atBound : Γ ⊢[PRAAx] P.subst (Syn.inst N) := by
-    refine qfIndUpTo N (le_QF _ _) ?_ ?_
-    · simpa [P, RefDn] using refDn_base (Γ := Γ) f r x D
-    · ipra_ind_simp [P, RefDn, subst_le, subst_ap2, subst_pairT, subst_repl_shift]
-      refine .impI ?_
-      let Δ := lt (var 0) (Syn.shift N) :: P :: Γ.map Fm.shift
-      have hk : Δ ⊢[PRAAx] le (succ (var 0)) (Syn.shift N) := Prf.hyp0
-      have steps : Δ ⊢[PRAAx] StepDn f (Syn.shift x) (Syn.shift N * Syn.shift r) (Syn.shift D) := by
-        have shifted := h.shift
-        rw [shift_StepDn, show Syn.shift (N * r) = Syn.shift N * Syn.shift r by simp [Syn.shift]] at shifted
-        exact shifted.wk.wk
-      have block : Δ ⊢[PRAAx] le (var 0 * Syn.shift r + Syn.shift r) (Syn.shift N * Syn.shift r) := by
-        ipra_le sl hk * 𝔟 (Syn.shift r)
-      exact refDn_step (cell_lower (offB f) (pairT (var 0 * Syn.shift r) (Syn.shift x)) (Syn.shift r)
-        (Syn.shift D) (dn_off steps block)) Prf.hyp1
-  simpa [P, RefDn] using atBound
+  ipra_qfind_upto N with (RefDn f (var 0) (Syn.shift r) (Syn.shift x) (Syn.shift D)) (le_QF _ _) [RefDn]
+  · exact refDn_base f r x D
+  · ipra_step [ih, hk] with [h] using [shift_StepDn, subst_StepDn]
+    exact refDn_step (cell_lower (offB f) _ _ _
+      (dn_off h (le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_right _ hk)))) ih
 
 end LeanProofs.IPRA.Analysis.RiemannRefinement

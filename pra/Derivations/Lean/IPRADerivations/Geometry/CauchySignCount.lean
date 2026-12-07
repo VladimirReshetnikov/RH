@@ -2,6 +2,8 @@ import IPRADerivations.Foundations.ProductSumDomination
 import IPRADerivations.Foundations.BoundedReflection
 import IPRADerivations.Combinatorics.CoefficientLogConcave
 import IPRADerivations.Probability.Variance
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.OrderCertificates
 
 /-!
 # The sign count of Cauchy's rigidity argument
@@ -58,9 +60,8 @@ abbrev four : PTm n := succ three
 /-- A term with `a² = a` is `0` or `1`. -/
 theorem bit_cases {a : PTm n} (h : Γ ⊢[PRAAx] a * a ≐ a) : Γ ⊢[PRAAx] (a ≐ zero) ⋎ (a ≐ one) := by
   refine .orE (zero_or_succ a) (.orI₁ Prf.hyp0) (.orI₂ ?_)
-  have z : ((a ≐ succ (pred a)) :: Γ) ⊢[PRAAx] pred a * a ≐ zero := by
-    ipra_lc natEq (h.wk (ψ := a ≐ succ (pred a))) - 𝔞 a * natEq (Prf.hyp0 (Γ := Γ) (φ := a ≐ succ (pred a)))
-  refine .orE (zero_or_zero_of_mul z) ?_ ?_
+  ipra_branch ha with [h]
+  refine .orE (zero_or_zero_of_mul (by ipra_lc natEq h - 𝔞 a * natEq ha : _ ⊢[PRAAx] pred a * a ≐ zero)) ?_ ?_
   · exact Prf.hyp1.eqTrans (congrSucc Prf.hyp0)
   · exact .botE _ (succ_ne_zero (Prf.hyp1.eqSymm.eqTrans Prf.hyp0))
 
@@ -142,22 +143,11 @@ abbrev pathF (x : PTm n) : Fm PTm (n + 1) :=
 theorem path_changes (k x : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF (cB f)) k x + sgn f zero x + sgn f k x +
       two * ap2 (sumF (mB f)) k x ≐ two * ap2 (sumF (sgB f)) (succ k) x := by
-  have hall : Γ ⊢[PRAAx] Fm.all (pathF f x) := by
-    refine PRA.qfInd _ trivial ?_ ?_
-    · have b : Γ ⊢[PRAAx] ap2 (sumF (cB f)) zero x + sgn f zero x + sgn f zero x +
-          two * ap2 (sumF (mB f)) zero x ≐ two * ap2 (sumF (sgB f)) (succ zero) x := by
-        ipra_lc natEq (sum_zero (Γ := Γ) (cB f) x) + 2 * natEq (sum_zero (Γ := Γ) (mB f) x) -
-          2 * natEq ((sum_succ' (Γ := Γ) (sgB f) zero x).eqTrans (congrAdd (sum_zero _ _) (.eqRefl _)))
-      simpa [subst_inst2] using b
-    · have st : (pathF f x :: Γ.map Fm.shift) ⊢[PRAAx]
-          ap2 (sumF (cB f)) (succ (var 0)) (Syn.shift x) + sgn f zero (Syn.shift x) +
-              sgn f (succ (var 0)) (Syn.shift x) +
-              two * ap2 (sumF (mB f)) (succ (var 0)) (Syn.shift x) ≐
-            two * ap2 (sumF (sgB f)) (succ (succ (var 0))) (Syn.shift x) :=
-        path_step f Prf.hyp0
-      simpa [subst_repl_shift, Syn.repl_zero, subst_inst2] using st
-  have h2 := Prf.allE k hall
-  simpa [Syn.subst_inst_shift, Syn.inst_zero, subst_inst2] using h2
+  ipra_qfind_at k with (pathF f x) (trivial) [pathF, subst_inst2]
+  · ipra_lc natEq (sum_zero (Γ := Γ) (cB f) x) + 2 * natEq (sum_zero (Γ := Γ) (mB f) x) -
+      2 * natEq ((sum_succ' (Γ := Γ) (sgB f) zero x).eqTrans (congrAdd (sum_zero _ _) (.eqRefl _)))
+  · ipra_step [ih]
+    exact path_step f ih
 
 /-- "A cyclic sign sequence has an even number of changes": for the signs `s_0, …, s_e`,
 `C + 2 M = 2 T` with `C` the number of cyclic changes, `M` the number of cyclically adjacent
@@ -178,20 +168,16 @@ theorem face_bound {c d M T : PTm n} (h3 : Γ ⊢[PRAAx] le three d) (hc : Γ �
     (hpar : Γ ⊢[PRAAx] c + two * M ≐ two * T) : Γ ⊢[PRAAx] le (c + four) (two * d) := by
   refine .orE (lt_or_eq_of_le h3) ?_ ?_
   · -- `d ≥ 4`
-    refine le_of_eq_add (d := monus d c + monus d (succ three)) ?_
-    ipra_lc natEq (eq_add_of_le (hc.wk (ψ := lt three d))) +
-      natEq (eq_add_of_le (Prf.hyp0 (Γ := Γ) (φ := lt three d)))
+    ipra_branch hgt with [hc]
+    ipra_le sl hc + sl hgt
   · -- `d = 3`
-    have hd : ((three ≐ d) :: Γ) ⊢[PRAAx] three ≐ d := Prf.hyp0
-    have hc3 : ((three ≐ d) :: Γ) ⊢[PRAAx] le c three := le_congr (.eqRefl _) hd.eqSymm hc.wk
-    refine .orE (lt_or_eq_of_le hc3) ?_ ?_
-    · have hc2 : (lt c three :: (three ≐ d) :: Γ) ⊢[PRAAx] le c two :=
-        (succ_monus_succ c two).eqSymm.eqTrans Prf.hyp0
-      refine le_of_eq_add (d := monus two c) ?_
-      ipra_lc natEq (eq_add_of_le hc2) - 2 * natEq (hd.wk (ψ := lt c three))
-    · have e₃ := natEq (Prf.hyp0 (Γ := (three ≐ d) :: Γ) (φ := c ≐ three))
+    ipra_branch hd with [hc, hpar]
+    refine .orE (lt_or_eq_of_le (le_congr (.eqRefl _) hd.eqSymm hc)) ?_ ?_
+    · ipra_branch hc3 with [hd]
+      ipra_le sl hc3 with -2 * natEq hd
+    · ipra_branch hc3 with [hpar]
       refine even_ne_odd (k := T) (m := succ M) _ ?_
-      ipra_lc -natEq ((hpar.wk (ψ := three ≐ d)).wk (ψ := c ≐ three)) + e₃
+      ipra_lc -natEq hpar + natEq hc3
 
 /-! ## The count -/
 
@@ -206,36 +192,18 @@ theorem sign_count (cF dF wV : PTm 2) {V E F x : PTm n} (φ : Fm PTm n)
     (hEuler : Γ ⊢[PRAAx] V + F ≐ E + two) : Γ ⊢[PRAAx] φ := by
   have s₁ : Γ ⊢[PRAAx] le (ap2 (sumF cF) F x * one + four * ap2 (sumF (one : PTm 2)) F x)
       (ap2 (sumF dF) F x * two + zero * ap2 (sumF (zero : PTm 2)) F x) := by
-    refine sum_lin_le cF (one : PTm 2) dF (zero : PTm 2) (.allI (.impI ?_))
-    refine le_congr ?_ ?_ (Prf.impE hf.allOpen.wk Prf.hyp0)
-    · simp only [inst2, Syn.shift]
-      simp
-      ipra_ring
-    · simp only [inst2, Syn.shift]
-      simp
-      ipra_ring
+    refine sum_lin_le cF (one : PTm 2) dF (zero : PTm 2) ?_
+    ipra_enter [hi]
+    refine le_congr ?_ ?_ (hf.allOpen.wk.impE hi) <;> (simp [inst2, Syn.shift]; ipra_ring)
   have s₂ : Γ ⊢[PRAAx] le (ap2 (sumF (one : PTm 2)) V x * four +
         zero * ap2 (sumF (zero : PTm 2)) V x)
       (ap2 (sumF wV) V x * one + zero * ap2 (sumF (zero : PTm 2)) V x) := by
-    refine sum_lin_le (one : PTm 2) (zero : PTm 2) wV (zero : PTm 2) (.allI (.impI ?_))
-    refine le_congr ?_ ?_ (Prf.impE hw.allOpen.wk Prf.hyp0)
-    · simp only [inst2, Syn.shift]
-      simp
-      ipra_ring
-    · simp only [inst2, Syn.shift]
-      simp
-      ipra_ring
-  have a₁ : Γ ⊢[PRAAx] le (ap2 (sumF cF) F x + four * F) (two * (two * E)) := by
-    refine le_congr ?_ ?_ s₁
-    · ipra_lc 4 * natEq (sum_one (Γ := Γ) F x)
-    · ipra_lc 2 * natEq hE
-  have a₂ : Γ ⊢[PRAAx] le (four * V) (ap2 (sumF cF) F x) := by
-    refine le_congr ?_ ?_ s₂
-    · ipra_lc 4 * natEq (sum_one (Γ := Γ) V x)
-    · ipra_lc natEq hcorner
-  have tot : Γ ⊢[PRAAx] le (four * V + four * F) (two * (two * E)) :=
-    le_trans (add_le_add_right (four * F) a₂) a₁
-  refine not_succ_le_self (two * (two * E)) φ (le_trans (le_of_eq_add (d := four + three) ?_) tot)
-  ipra_lc 4 * natEq hEuler
+    refine sum_lin_le (one : PTm 2) (zero : PTm 2) wV (zero : PTm 2) ?_
+    ipra_enter [hi]
+    refine le_congr ?_ ?_ (hw.allOpen.wk.impE hi) <;> (simp [inst2, Syn.shift]; ipra_ring)
+  refine not_succ_le_self (two * (two * E)) φ ?_
+  have eF := natEq (sum_one (Γ := Γ) F x); have eV := natEq (sum_one (Γ := Γ) V x)
+  have eE := natEq hE; have eC := natEq hcorner; have eU := natEq hEuler
+  ipra_le sl s₁ + sl s₂ + 7 using linear_combination -2 * eE + 4 * eF + 4 * eV - eC + 4 * eU
 
 end LeanProofs.IPRA.Geometry.CauchySignCount

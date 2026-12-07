@@ -1,5 +1,6 @@
 import IPRADerivations.Probability.WeakLaw
 import IPRADerivations.Foundations.BoundedReflection
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # The binomial law as Bernoulli trials
@@ -27,6 +28,8 @@ open LeanProofs.IPRA.Probability.Expectation (inst2_mul')
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
+local notation "𝔞" t:max => Groth.ι (Q.mk _ t)
+
 /-- Bernoulli weights `w(i, ⟨a, c⟩) = [i = 0] c + [i = 1] a`. -/
 abbrev bw : PTm 2 := eqb (var 0) zero * sndT (var 1) + eqb (var 0) one * fstT (var 1)
 /-- The success indicator `[i = 1]`. -/
@@ -41,16 +44,15 @@ theorem eqb_01 : Γ ⊢[PRAAx] eqb (zero : PTm n) one ≐ zero := eqb_zero_of_lt
 theorem eqb_10 : Γ ⊢[PRAAx] eqb (one : PTm n) zero ≐ zero := eqb_zero_of_gt (le_refl _)
 
 /-- `∑_{i<2} f(i) = f(0) + f(1)`. -/
-theorem sum_two (f : PTm 2) (x : PTm n) : Γ ⊢[PRAAx] ap2 (sumF f) two x ≐ inst2 f zero x + inst2 f one x :=
-  (sum_succ' _ _ _).eqTrans (congrAdd ((sum_succ' _ _ _).eqTrans ((congrAdd (sum_zero _ _) (.eqRefl _)).eqTrans
-    (zero_add _))) (.eqRefl _))
+theorem sum_two (f : PTm 2) (x : PTm n) : Γ ⊢[PRAAx] ap2 (sumF f) two x ≐ inst2 f zero x + inst2 f one x := by
+  ipra_lc natEq (sum_succ' (Γ := Γ) f one x) + natEq (sum_succ' (Γ := Γ) f zero x) + natEq (sum_zero (Γ := Γ) f x)
 
 theorem bern_total (a c : PTm n) : Γ ⊢[PRAAx] ap2 (sumF bw) two (pairT a c) ≐ c + a := by
   refine (sum_two _ _).eqTrans ?_
   rw [inst2_bw, inst2_bw]
-  refine (congrAdd (congrAdd (congrMul eqb_00 (snd_pair _ _)) (congrMul eqb_01 (.eqRefl _)))
-    (congrAdd (congrMul eqb_10 (.eqRefl _)) (congrMul eqb_11 (fst_pair _ _)))).eqTrans ?_
-  ipra_ring
+  ipra_lc 𝔞 (sndT (pairT a c)) * natEq (eqb_00 (Γ := Γ)) + natEq (snd_pair a c) +
+    𝔞 (fstT (pairT a c)) * natEq (eqb_01 (Γ := Γ)) + 𝔞 (sndT (pairT a c)) * natEq (eqb_10 (Γ := Γ)) +
+    𝔞 (fstT (pairT a c)) * natEq (eqb_11 (Γ := Γ)) + natEq (fst_pair a c)
 
 theorem bern_success (a c : PTm n) : Γ ⊢[PRAAx] ap2 (sumF (bw * bX)) two (pairT a c) ≐ a := by
   refine (sum_two _ _).eqTrans ?_
@@ -62,8 +64,7 @@ theorem bern_success (a c : PTm n) : Γ ⊢[PRAAx] ap2 (sumF (bw * bX)) two (pai
 theorem bX_idem (x : PTm n) :
     Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift two) ⟶
       (inst2 bX (var 0) (Syn.shift x) * inst2 bX (var 0) (Syn.shift x) ≐ inst2 bX (var 0) (Syn.shift x))) := by
-  refine .allI (.impI ?_)
-  rw [inst2_bX]
+  ipra_enter [_hlt] using [inst2_bX]
   exact Common.mul_self_eq_of_zero_or_one (Common.eqb_zero_or_one _ _)
 
 alias two_pos := Common.two_pos
@@ -73,9 +74,10 @@ theorem binomial_mean (a c r : PTm n) :
     Γ ⊢[PRAAx] ((c + a) * At bw bX r two (pairT a c) ≐ r * a * Tt bw r two (pairT a c)) ⋏
       (Tt bw r two (pairT a c) ≐ pw (c + a) r) := by
   have m := Prf.andE₁ (monte_carlo (Γ := Γ) bw bX (x := pairT a c) two_pos (bX_idem _) r)
-  have W := bern_total (Γ := Γ) a c; have S := bern_success (Γ := Γ) a c
-  refine .andI ((congrMul W.eqSymm (.eqRefl _)).eqTrans (m.eqTrans (congrMul (congrMul (.eqRefl _) S) (.eqRefl _)))) ?_
-  exact (total_pow bw two_pos r).eqTrans (congrAp2 powF (.eqRefl _) W)
+  have W := bern_total (Γ := Γ) a c
+  refine .andI ?_ ((total_pow bw two_pos r).eqTrans (congrAp2 powF (.eqRefl _) W))
+  ipra_lc natEq m - 𝔞 (At bw bX r two (pairT a c)) * natEq W +
+    𝔞 r * 𝔞 (Tt bw r two (pairT a c)) * natEq (bern_success a c)
 
 /-- `Var(S_r) = r p (1 − p)`: `(c + a)² T B + r a² T² = (c + a)² A² + r (c + a) a T²`. -/
 theorem binomial_variance (a c r : PTm n) :

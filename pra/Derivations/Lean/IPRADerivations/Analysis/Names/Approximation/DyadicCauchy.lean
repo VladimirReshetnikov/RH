@@ -1,4 +1,6 @@
 import IPRADerivations.Foundations.GapDecision
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.OrderCertificates
 
 /-!
 # Coherence of dyadic names from adjacent motion
@@ -73,17 +75,8 @@ theorem discrepancy_step (p q : PR 2) (x : PTm n) {N r : PTm n}
         ZT.toZ Γ (adjacent p q (N + r) x) := by
     simp only [difference, adjacent, ZT.toZ_sub, ZT.toZ_mul, ZT.toZ_ofNat, hP, hN]
     ring
-  have triangle := zabs_tri hd
-  have scale := abs_scale (Γ := Γ) two (difference p q N r x)
-  have bound : Γ ⊢[PRAAx] le (zabs (difference p q N (succ r) x))
-      (two * zabs (difference p q N r x) + one) :=
-    le_trans (le_congr (.eqRefl _) (congrAdd scale (.eqRefl _)) triangle)
-      (add_le_add₂ (le_refl _) motion)
-  have raised := le_congr (succ_eq_add_one _).eqSymm (succ_eq_add_one _).eqSymm
-    (add_le_add_right one bound)
-  have doubled := le_mul_mono (le_refl two) ih
-  exact le_trans raised (le_congr (by ipra_ring)
-    ((mul_comm _ _).eqTrans (pw_succ two r).eqSymm) doubled)
+  have hS := natEq (abs_scale (Γ := Γ) two (difference p q N r x))
+  ipra_le 2 * sl ih + sl (zabs_tri hd) + sl motion using linear_combination hP - hS
 
 /-- All adjacent pairs at the supplied runtime parameter meet the unit bound. -/
 def motion (p q : PR 2) (x : PTm n) : Fm PTm n :=
@@ -102,24 +95,20 @@ def motion (p q : PR 2) (x : PTm n) : Fm PTm n :=
 /-- The sharp discrepancy bound at any starting index. -/
 theorem discrepancy (p q : PR 2) (N r x : PTm n) (h : Γ ⊢[PRAAx] motion p q x) :
     Γ ⊢[PRAAx] le (succ (zabs (difference p q N r x))) (pw two r) := by
-  have all : Γ ⊢[PRAAx] .all
-      (le (succ (zabs (difference p q (Syn.shift N) (var 0) (Syn.shift x)))) (pw two (var 0))) := by
-    refine PRA.qfInd _ (le_QF _ _) ?_ ?_ <;>
-      simp only [subst_le, ConciseIPRA.PTm.subst_succ, subst_zabs, subst_difference, subst_ap2,
-        Syn.subst_var, Syn.inst_zero, Syn.repl_zero, Syn.subst_inst_shift, subst_repl_shift,
-        ConciseIPRA.PTm.subst_zero]
-    · exact le_congr (congrSucc (difference_zero p q N x)).eqSymm
-        (pw_zero two).eqSymm (le_refl one)
-    · apply discrepancy_step p q (Syn.shift x) Prf.hyp0
-      have shifted : Γ.map Fm.shift ⊢[PRAAx] (motion p q (Syn.shift x) : Fm PTm (n + 1)) := by
-        simpa only [shift_motion] using h.shift
-      have pair := Prf.allE (Syn.shift N + var 0) shifted
-      simpa only [motion, subst_le, subst_zabs, subst_adjacent, Syn.subst_var,
-        Syn.inst_zero, Syn.subst_inst_shift,
-        ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using pair.wk
-  simpa only [subst_le, ConciseIPRA.PTm.subst_succ, subst_zabs,
-    subst_difference, subst_ap2, Syn.subst_var, Syn.inst_zero,
-    Syn.subst_inst_shift, ConciseIPRA.PTm.subst_zero] using Prf.allE r all
+  refine qfInd_of_eq r
+    (le (succ (zabs (difference p q (Syn.shift N) (var 0) (Syn.shift x)))) (pw two (var 0)))
+    (le_QF _ _)
+    (by simp only [subst_le, ConciseIPRA.PTm.subst_succ, subst_zabs, subst_difference, subst_ap2,
+      Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift, ConciseIPRA.PTm.subst_zero]) ?_ ?_ <;>
+    simp only [subst_le, ConciseIPRA.PTm.subst_succ, subst_zabs, subst_difference, subst_ap2,
+      Syn.subst_var, Syn.inst_zero, Syn.repl_zero, Syn.subst_inst_shift, subst_repl_shift,
+      ConciseIPRA.PTm.subst_zero]
+  · exact le_congr (congrSucc (difference_zero p q N x)).eqSymm (pw_zero two).eqSymm (le_refl one)
+  · ipra_step [ih] with [h]
+    apply discrepancy_step p q _ ih
+    ipra_simpa_inst [motion, subst_le, subst_zabs, subst_adjacent,
+      ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using
+      Prf.allE (Syn.subst (fun i => var i.succ) N + var 0) h
 
 /-- The source form with endpoints `N ≤ M` and the canonical length `M ∸ N`. -/
 theorem discrepancy_between (p q : PR 2) (x : PTm n) {N M : PTm n}
@@ -174,10 +163,10 @@ theorem motion_of_certificates (C : Fm PTm 3) (p q : PR 2) (x : PTm n)
     Γ ⊢[PRAAx] motion p q x := by
   apply Prf.allI
   refine .exE coverage.allOpen ?_
-  have localBound := Prf.impE soundness.allOpen.allOpen.wk Prf.hyp0
   simpa only [Fm.shift, subst_le, subst_zabs, subst_adjacent,
     Syn.subst_var, Syn.shift_var, Fin.succ_zero_eq_one, Syn.shift,
-    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using localBound
+    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using
+    Prf.impE soundness.allOpen.allOpen.wk Prf.hyp0
 
 /-- Independent local certificates yield the sharp Cauchy bound. -/
 theorem certified_discrepancy (C : Fm PTm 3) (p q : PR 2) (N r x : PTm n)

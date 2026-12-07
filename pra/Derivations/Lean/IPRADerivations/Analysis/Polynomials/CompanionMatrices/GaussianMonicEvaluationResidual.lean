@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.Polynomials.CompanionMatrices.GaussianPolynomialMultiplicationMatrix
 import IPRADerivations.Analysis.Polynomials.Coefficients.GaussianRationalCoefficientScaling
 import IPRADerivations.Analysis.Polynomials.Horner.Perturbation.GaussianRationalVariableHornerBudget
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # The exact residual in a monic multiplication-matrix row evaluation
@@ -114,23 +115,16 @@ private theorem invariant_succ (F G m a c x y j : PTm n)
     (hm : Γ ⊢[PRAAx] le one m) (hf : Γ ⊢[PRAAx] rowShape F m c)
     (hg : Γ ⊢[PRAAx] rowShape G m a) (h : Γ ⊢[PRAAx] invariant F G m a c x y j) :
     Γ ⊢[PRAAx] invariant F G m a c x y (succ j) := by
-  refine .impI ?_
-  let H := stage F G m a c j
-  let f := evaluate (monicValues F m x) y
-  let q := quotientValue F G m a c x y j
-  let a₀ := evaluate (entry H zero) x
-  let u := stageValue F G m a c x y j
-  let v := stageValue F G m a c x y (succ j)
-  let Δ := lt j m :: Γ
-  have hj : Δ ⊢[PRAAx] lt j m := Prf.hyp0
-  have old : Δ ⊢[PRAAx] qmul (evaluate (values G m x) y) (power y j) ≐ qadd (qmul f q) u :=
-    .impE h.wk (le_trans (le_succ_self j) hj)
-  have step : Δ ⊢[PRAAx] qmul y u ≐ qadd (qmul f a₀) v :=
-    (companion_evaluation F H m (GaussianPolynomialMultiplicationMatrix.bound a c j) c x y
-      hm.wk hf.wk (stage_shape F G m a c j hg.wk)).eqTrans
-        (qadd_congr (.eqRefl _) (evaluation_congr (values_congr (stage_succ F G m a c j).eqSymm (.eqRefl _) (.eqRefl _)) (.eqRefl _)))
-  have next : Δ ⊢[PRAAx] quotientValue F G m a c x y (succ j) ≐ qadd (qmul q y) a₀ :=
-    (horner_succ _ _ _).eqTrans (qadd_congr (.eqRefl _) (lead_at F G m a c x j hj))
+  unfold invariant
+  ipra_enter [hj] with [hm, hf, hg, h]
+  let H := stage F G m a c j; let f := evaluate (monicValues F m x) y
+  let q := quotientValue F G m a c x y j; let a₀ := evaluate (entry H zero) x
+  let u := stageValue F G m a c x y j; let v := stageValue F G m a c x y (succ j)
+  have old := Prf.impE h (le_trans (le_succ_self j) hj)
+  have step := (companion_evaluation F H m (GaussianPolynomialMultiplicationMatrix.bound a c j) c x y
+    hm hf (stage_shape F G m a c j hg)).eqTrans
+      (qadd_congr (.eqRefl _) (evaluation_congr (values_congr (stage_succ F G m a c j).eqSymm (.eqRefl _) (.eqRefl _)) (.eqRefl _)))
+  have next := (horner_succ (leadSequence F G m a c x) y j).eqTrans (qadd_congr (.eqRefl _) (lead_at F G m a c x j hj))
   exact (multiply_power_step (evaluate (values G m x) y) y j).eqSymm.eqTrans
     ((qmul_congr (.eqRefl _) old).eqTrans ((qmul_add y (qmul f q) u).eqTrans
       ((qadd_congr (.eqRefl _) step).eqTrans
@@ -141,24 +135,13 @@ theorem matrix_pairing_residual (F G m a c x y j : PTm n)
     (hg : Γ ⊢[PRAAx] rowShape G m a) (hj : Γ ⊢[PRAAx] lt j m) : Γ ⊢[PRAAx]
     qsub (qmul (evaluate (values G m x) y) (power y j)) (matrixPairing F G m a c j x y) ≐
       qmul (evaluate (monicValues F m x) y) (quotientValue F G m a c x y j) := by
-  let F₁ := Syn.shift F
-  let G₁ := Syn.shift G
-  let m₁ := Syn.shift m
-  let a₁ := Syn.shift a
-  let c₁ := Syn.shift c
-  let x₁ := Syn.shift x
-  let y₁ := Syn.shift y
-  have mm : Γ.map Fm.shift ⊢[PRAAx] le one m₁ := Order.shift_one_le hm
-  have ff : Γ.map Fm.shift ⊢[PRAAx] rowShape F₁ m₁ c₁ := by
-    simpa only [F₁,m₁,c₁,Fm.shift,Syn.shift,subst_rowShape] using hf.shift
-  have gg : Γ.map Fm.shift ⊢[PRAAx] rowShape G₁ m₁ a₁ := by
-    simpa only [G₁,m₁,a₁,Fm.shift,Syn.shift,subst_rowShape] using hg.shift
-  have all : Γ ⊢[PRAAx] .all (invariant F₁ G₁ m₁ a₁ c₁ x₁ y₁ (var 0)) := by
-    ipra_qfind (⟨le_QF _ _,trivial⟩) [F₁,G₁,m₁,a₁,c₁,x₁,y₁,subst_invariant]
-    · exact invariant_zero F G m a c x y
-    · exact invariant_succ F₁ G₁ m₁ a₁ c₁ x₁ y₁ (var 0) mm.wk ff.wk gg.wk Prf.hyp0
   have h : Γ ⊢[PRAAx] invariant F G m a c x y j := by
-    simpa only [F₁,G₁,m₁,a₁,c₁,x₁,y₁,subst_invariant,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE j
+    let P : Fm PTm (n + 1) :=
+      invariant (Syn.shift F) (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift c) (Syn.shift x) (Syn.shift y) (var 0)
+    ipra_qfind_at j with P (⟨le_QF _ _, trivial⟩) [P, subst_invariant]
+    · exact invariant_zero F G m a c x y
+    · ipra_step [ih] with [hm, hf, hg]
+      exact invariant_succ _ _ _ _ _ _ _ (var 0) hm hf hg ih
   let v := stageValue F G m a c x y j
   let d := qmul (evaluate (monicValues F m x) y) (quotientValue F G m a c x y j)
   have comparison := (Prf.impE h (le_trans (le_succ_self _) hj)).eqTrans (qadd_commutative d v)

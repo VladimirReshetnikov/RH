@@ -1,4 +1,5 @@
 import IPRADerivations.Foundations.GapDecision
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Coherence from a summable adjacent-error bound
@@ -97,21 +98,19 @@ def motion (p q e : PR 2) (x : PTm n) : Fm PTm n :=
 parameter remain arbitrary during the quantifier-free induction. -/
 theorem discrepancy (p q e : PR 2) (N r x : PTm n) (h : Γ ⊢[PRAAx] motion p q e x) :
     Γ ⊢[PRAAx] le (zabs (difference p q N r x)) (intervalSum e N r x) := by
-  have all : Γ ⊢[PRAAx] .all
-      (le (zabs (difference p q (Syn.shift N) (var 0) (Syn.shift x)))
-        (intervalSum e (Syn.shift N) (var 0) (Syn.shift x))) := by
-    refine PRA.qfInd _ (le_QF _ _) ?_ ?_ <;>
-      simp only [subst_le, subst_zabs, subst_difference, subst_intervalSum, Syn.subst_var,
-        Syn.inst_zero, Syn.repl_zero, Syn.subst_inst_shift, subst_repl_shift, ConciseIPRA.PTm.subst_zero]
-    · exact le_congr (difference_zero p q N x).eqSymm
-        (intervalSum_zero e N x).eqSymm (le_refl zero)
-    · apply discrepancy_step p q e (Syn.shift x) Prf.hyp0
-      have shifted : Γ.map Fm.shift ⊢[PRAAx] (motion p q e (Syn.shift x) : Fm PTm (n + 1)) := by
-        simpa only [shift_motion] using h.shift
-      have pair := Prf.allE (Syn.shift N + var 0) shifted
-      simpa only [motion, subst_le, subst_zabs, subst_adjacent, subst_ap2,
-        Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using pair.wk
-  ipra_simpa_inst [subst_le, subst_zabs, subst_difference, subst_intervalSum] using Prf.allE r all
+  refine qfInd_of_eq r
+    (le (zabs (difference p q (Syn.shift N) (var 0) (Syn.shift x)))
+      (intervalSum e (Syn.shift N) (var 0) (Syn.shift x)))
+    (le_QF _ _)
+    (by simp only [subst_le, subst_zabs, subst_difference, subst_intervalSum,
+      Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]) ?_ ?_ <;>
+    simp only [subst_le, subst_zabs, subst_difference, subst_intervalSum, Syn.subst_var,
+      Syn.inst_zero, Syn.repl_zero, Syn.subst_inst_shift, subst_repl_shift, ConciseIPRA.PTm.subst_zero]
+  · exact le_congr (difference_zero p q N x).eqSymm (intervalSum_zero e N x).eqSymm (le_refl zero)
+  · ipra_step [ih] with [h]
+    apply discrepancy_step p q e _ ih
+    ipra_simpa_inst [motion, subst_le, subst_zabs, subst_adjacent, subst_ap2] using
+      Prf.allE (Syn.subst (fun i => var i.succ) N + var 0) h
 
 /-- A finite-sum tail certificate, uniform in the starting index and length,
 with the runtime parameter kept fixed beneath both binders. -/
@@ -123,10 +122,9 @@ def tail (e T : PR 2) (x : PTm n) : Fm PTm n :=
 theorem tail_bound (p q e T : PR 2) (N r x : PTm n)
     (hm : Γ ⊢[PRAAx] motion p q e x) (ht : Γ ⊢[PRAAx] tail e T x) :
     Γ ⊢[PRAAx] le (zabs (difference p q N r x)) (ap2 T N x) := by
-  have hs := Prf.allE r (Prf.allE N ht)
-  have hb : Γ ⊢[PRAAx] le (intervalSum e N r x) (ap2 T N x) := by
-    simpa [tail, Syn.subst_shift, Syn.up_succ, ← Syn.shift_subst, Syn.subst_subst] using hs
-  exact le_trans (discrepancy p q e N r x hm) hb
+  refine le_trans (discrepancy p q e N r x hm) ?_
+  simpa [tail, Syn.subst_shift, Syn.up_succ, ← Syn.shift_subst, Syn.subst_subst] using
+    Prf.allE r (Prf.allE N ht)
 
 /-- The source form with ordered endpoints and canonical length `M ∸ N`. -/
 theorem tail_between (p q e T : PR 2) (x : PTm n) {N M : PTm n}

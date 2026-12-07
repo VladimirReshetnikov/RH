@@ -1,4 +1,5 @@
 import IPRADerivations.Combinatorics.CatalanPowers
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Bézout witnesses for two coprime powers
@@ -54,37 +55,20 @@ abbrev gbody : PTm 2 :=
 theorem g_at (k M X Y a c : PTm n) :
     Γ ⊢[PRAAx] inst2 gbody k (pairT M (pairT X (pairT Y (pairT a c)))) ≐
       gb M (a + k) * pw X k * pw Y (monus c k) := by
-  have h : inst2 gbody k (pairT M (pairT X (pairT Y (pairT a c)))) =
-      gb (fstT (pairT M (pairT X (pairT Y (pairT a c)))))
-          (fstT (sndT (sndT (sndT (pairT M (pairT X (pairT Y (pairT a c))))))) + k) *
-        pw (fstT (sndT (pairT M (pairT X (pairT Y (pairT a c)))))) k *
-        pw (fstT (sndT (sndT (pairT M (pairT X (pairT Y (pairT a c)))))))
-          (monus (sndT (sndT (sndT (sndT (pairT M (pairT X (pairT Y (pairT a c)))))))) k) := by
-    simp [inst2]
-  rw [h]
-  have pM : Γ ⊢[PRAAx] fstT (pairT M (pairT X (pairT Y (pairT a c)))) ≐ M := fst_pair _ _
-  have s₁ : Γ ⊢[PRAAx] sndT (pairT M (pairT X (pairT Y (pairT a c)))) ≐
-      pairT X (pairT Y (pairT a c)) := snd_pair _ _
-  have pX := Prf.fstE s₁
-  have s₂ := Prf.sndE s₁
-  have pY := Prf.fstE s₂
-  have s₃ := Prf.sndE s₂
-  have pa := Prf.fstE s₃
-  have pc := Prf.sndE s₃
-  exact congrMul (congrMul (congrGb pM (congrAdd pa (.eqRefl _))) (congrPw pX (.eqRefl _)))
-    (congrPw pY (congrMonus pc (.eqRefl _)))
+  have s₁ := snd_pair (Γ := Γ) M (pairT X (pairT Y (pairT a c)))
+  have s₂ := s₁.sndE; have s₃ := s₂.sndE
+  simpa [inst2] using congrMul (congrMul (congrGb (fst_pair M _) (congrAdd s₃.fstE (.eqRefl k)))
+    (congrPw s₁.fstE (.eqRefl k))) (congrPw s₂.fstE (congrMonus s₃.sndE (.eqRefl k)))
 
 /-- A term with exponent of `x` below `r = r' + 1`: `y^s` factors out. -/
 theorem q_point {k r' s' X Y : PTm n} (hk : Γ ⊢[PRAAx] le k r') :
     Γ ⊢[PRAAx] gb (r' + succ s') k * pw X k * pw Y (monus (r' + succ s') k) ≐
       pw Y (succ s') * (gb (r' + succ s') (zero + k) * pw X k * pw Y (monus r' k)) := by
-  have m₁ : Γ ⊢[PRAAx] monus (r' + succ s') k ≐ succ s' + monus r' k := by
-    refine (congrMonus (b := (succ s' + monus r' k) + k) ?_ (.eqRefl _)).eqTrans (add_monus _ _)
-    ipra_lc natEq (eq_add_of_le hk)
-  have pwE := (congrPw (.eqRefl Y) m₁).eqTrans (pw_add Y (succ s') (monus r' k))
-  have gE : Γ ⊢[PRAAx] gb (r' + succ s') k ≐ gb (r' + succ s') (zero + k) :=
-    congrGb (.eqRefl _) (zero_add k).eqSymm
-  refine (congrMul (congrMul gE (.eqRefl _)) pwE).eqTrans ?_
+  have m₁ : Γ ⊢[PRAAx] monus (r' + succ s') k ≐ succ s' + monus r' k :=
+    (congrMonus (by ipra_lc natEq (eq_add_of_le hk) : Γ ⊢[PRAAx] r' + succ s' ≐ (succ s' + monus r' k) + k)
+      (.eqRefl _)).eqTrans (add_monus _ _)
+  refine (congrMul (congrMul (congrGb (.eqRefl _) (zero_add k).eqSymm) (.eqRefl _))
+    ((congrPw (.eqRefl Y) m₁).eqTrans (pw_add Y (succ s') (monus r' k)))).eqTrans ?_
   ipra_ring
 
 /-- A term with exponent of `x` at least `r = r' + 1`: `x^r` factors out. -/
@@ -92,11 +76,10 @@ theorem p_point {j r' s' X Y : PTm n} (hj : Γ ⊢[PRAAx] le j s') :
     Γ ⊢[PRAAx] gb (r' + succ s') (succ r' + j) * pw X (succ r' + j) *
         pw Y (monus (r' + succ s') (succ r' + j)) ≐
       pw X (succ r') * (gb (r' + succ s') (succ r' + j) * pw X j * pw Y (monus s' j)) := by
-  have m₂ : Γ ⊢[PRAAx] monus (r' + succ s') (succ r' + j) ≐ monus s' j := by
-    refine (congrMonus (b := monus s' j + (succ r' + j)) ?_ (.eqRefl _)).eqTrans (add_monus _ _)
-    ipra_lc natEq (eq_add_of_le hj)
-  have xE := pw_add (Γ := Γ) X (succ r') j
-  refine (congrMul (congrMul (.eqRefl _) xE) (congrPw (.eqRefl Y) m₂)).eqTrans ?_
+  have m₂ : Γ ⊢[PRAAx] monus (r' + succ s') (succ r' + j) ≐ monus s' j :=
+    (congrMonus (by ipra_lc natEq (eq_add_of_le hj) : Γ ⊢[PRAAx] r' + succ s' ≐ monus s' j + (succ r' + j))
+      (.eqRefl _)).eqTrans (add_monus _ _)
+  refine (congrMul (congrMul (.eqRefl _) (pw_add X (succ r') j)) (congrPw (.eqRefl Y) m₂)).eqTrans ?_
   ipra_ring
 
 /-- Bézout witnesses for `x^r` and `y^s`: `(x + y)^{r+s−1} = y^s Q + x^r P`. -/
@@ -106,30 +89,26 @@ theorem power_bezout (r' s' X Y : PTm n) :
           (pairT (r' + succ s') (pairT X (pairT Y (pairT zero r')))) +
         pw X (succ r') * ap2 (sumF gbody) (succ s')
           (pairT (r' + succ s') (pairT X (pairT Y (pairT (succ r') s')))) := by
-  have hM : Γ ⊢[PRAAx] succ (r' + succ s') ≐ succ r' + succ s' := by
-    ipra_ring
-  have B := (binomial_two (Γ := Γ) (r' + succ s') X Y).eqSymm
-  have E₀ : Γ ⊢[PRAAx] ap2 (sumF bt) (succ (r' + succ s')) (pairT (r' + succ s') (pairT X Y)) ≐
-      ap2 (sumF bt) (succ r' + succ s') (pairT (r' + succ s') (pairT X Y)) :=
-    congrAp2 _ hM (.eqRefl _)
-  have E₁ := sum_split (Γ := Γ) bt (succ r') (succ s') (pairT (r' + succ s') (pairT X Y))
   have part₁ : Γ ⊢[PRAAx] ap2 (sumF bt) (succ r') (pairT (r' + succ s') (pairT X Y)) ≐
       pw Y (succ s') * ap2 (sumF gbody) (succ r')
         (pairT (r' + succ s') (pairT X (pairT Y (pairT zero r')))) := by
-    refine sum_scale _ _ _ _ _ _ (.allI (.impI ?_))
-    simp only [shift_pair, shift_succ, shift_zero, shift_add, shift_pw]
-    exact (bt_at _ _ _ _).eqTrans ((q_point (le_of_lt_succ Prf.hyp0)).eqTrans
+    refine sum_scale _ _ _ _ _ _ ?_
+    ipra_enter [hlt]
+    exact (bt_at _ _ _ _).eqTrans ((q_point (le_of_lt_succ hlt)).eqTrans
       (congrMul (.eqRefl _) (g_at _ _ _ _ _ _).eqSymm))
   have part₂ : Γ ⊢[PRAAx] ap2 (sumF (offB bt)) (succ s')
         (pairT (succ r') (pairT (r' + succ s') (pairT X Y))) ≐
       pw X (succ r') * ap2 (sumF gbody) (succ s')
         (pairT (r' + succ s') (pairT X (pairT Y (pairT (succ r') s')))) := by
-    refine sum_scale _ _ _ _ _ _ (.allI (.impI ?_))
-    simp only [shift_pair, shift_succ, shift_add, shift_pw]
-    rw [inst2_offB]
+    refine sum_scale _ _ _ _ _ _ ?_
+    ipra_enter [hlt] using [inst2_offB]
     exact (congrInst2 bt (congrAdd (fst_pair _ _) (.eqRefl _)) (snd_pair _ _)).eqTrans
-      ((bt_at _ _ _ _).eqTrans ((p_point (le_of_lt_succ Prf.hyp0)).eqTrans
+      ((bt_at _ _ _ _).eqTrans ((p_point (le_of_lt_succ hlt)).eqTrans
         (congrMul (.eqRefl _) (g_at _ _ _ _ _ _).eqSymm)))
-  exact B.eqTrans (E₀.eqTrans (E₁.eqTrans (congrAdd part₁ part₂)))
+  ipra_lc -natEq (binomial_two (Γ := Γ) (r' + succ s') X Y) +
+    natEq (congrAp2 (sumF bt) (by ipra_ring : Γ ⊢[PRAAx] succ (r' + succ s') ≐ succ r' + succ s')
+      (.eqRefl (pairT (r' + succ s') (pairT X Y)))) +
+    natEq (sum_split (Γ := Γ) bt (succ r') (succ s') (pairT (r' + succ s') (pairT X Y))) +
+    natEq part₁ + natEq part₂
 
 end LeanProofs.IPRA.Foundations.PowerBezout
