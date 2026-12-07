@@ -1,0 +1,184 @@
+import IPRADerivations.Core.InductTactics
+
+/-!
+# Regression suite for `Core/InductTactics`
+
+Standalone positive and negative checks covering:
+* `ipra_induct` and `ipra_induct_upto` (auto-abstraction of `PTm n`, `ZT n`, `Fm PTm n`,
+  `N`-free `Fm.shift` subformulas, `PTm 2` bodies at `n = 2`, compound targets like `pred M`,
+  and `Syn.subst ![a, N] f` vector literals);
+* `ipra_sum_congr`, `ipra_sum_zero`, and `ipra_prod_congr`;
+* `ipra_cases` (`as [h1, h2]` and shared `as h` with carried hypotheses);
+* `ipra_elims` (multi-binder `.all` instantiation with `.imp` premises);
+* negative `fail_if_success` checks.
+-/
+
+set_option autoImplicit false
+
+namespace LeanProofs.IPRA.Checks.InductTacticsTests
+
+open_ipra
+open LeanProofs.ConciseIPRA
+
+section Helpers
+
+private def stepLaw {n : ℕ} (N a : PTm n) : Fm PTm n := N ≐ N ⋏ a ≐ a
+
+@[simp] private theorem subst_stepLaw {n m : ℕ} (σ : Fin n → PTm m) (N a : PTm n) :
+    (stepLaw N a).subst σ = stepLaw (Syn.subst σ N) (Syn.subst σ a) := by
+  simp [stepLaw]
+
+private def hiddenQF {n : ℕ} (a : PTm n) : Fm PTm n := a ≐ a
+
+private theorem hiddenQF_QF {n : ℕ} (a : PTm n) : (hiddenQF a).QF := True.intro
+
+@[simp] private theorem subst_hiddenQF {n m : ℕ} (σ : Fin n → PTm m) (a : PTm n) :
+    (hiddenQF a).subst σ = hiddenQF (Syn.subst σ a) := by
+  simp [hiddenQF]
+
+end Helpers
+
+/-! ## `ipra_induct` and `ipra_induct_upto` positive checks -/
+
+-- 1. Simple PTm equality (no `using`, auto-QF)
+private example {n : ℕ} {Γ : List (Fm PTm n)} (N : PTm n) :
+    Γ ⊢[PRAAx] (zero * N ≐ zero) := by
+  ipra_induct N
+  · exact zero_mul zero
+  · ipra_step [_ih]
+    exact zero_mul (succ (var 0))
+
+-- 2. Conjunction of `le`, `lt`, and `ZT.eq` (auto-QF + ZT shifting)
+private example {n : ℕ} {Γ : List (Fm PTm n)} (N a : PTm n) :
+    Γ ⊢[PRAAx] (le N N ⋏ lt N (succ N) ⋏ ZT.eq (ZT.ofNat N + ZT.ofNat a) (ZT.ofNat N + ZT.ofNat a)) := by
+  ipra_induct N
+  · refine .andI (le_refl zero) (.andI (le_refl (succ zero)) ?_)
+    exact ZT.derive rfl
+  · ipra_step [_ih]
+    refine .andI (le_refl _) (.andI (le_refl _) (ZT.derive rfl))
+
+-- 3. `ipra_induct_upto` on custom `def stepLaw` + `ipra_step [ih, hlt]`
+private example {n : ℕ} {Γ : List (Fm PTm n)} (N a : PTm n) (ha : Γ ⊢[PRAAx] a ≐ a) :
+    Γ ⊢[PRAAx] stepLaw N a := by
+  ipra_induct_upto N
+  · exact .andI (.eqRefl zero) ha
+  · ipra_step [_ih, _hlt] with [ha]
+    exact .andI (.eqRefl _) ha
+
+-- 4a. Formula with `N`-free `hiddenQF` subformula (shifted via `Fm.shift` so no `hiddenQF_QF` needed)
+private example {n : ℕ} {Γ : List (Fm PTm n)} (N a : PTm n) (ha : Γ ⊢[PRAAx] hiddenQF a) :
+    Γ ⊢[PRAAx] (N + zero ≐ N ⋏ hiddenQF a) := by
+  ipra_induct N
+  · exact .andI (zero_add zero) ha
+  · ipra_step [ih] with [ha]
+    exact .andI ((succ_add (var 0) zero).eqTrans (congrSucc ih.andE₁)) ha
+
+-- 4b. Formula at `n = 2` with `PTm 2` body inside `ap2 (sumF body) N x`
+private example {Γ : List (Fm PTm 2)} (body : PTm 2) (N x : PTm 2) :
+    Γ ⊢[PRAAx] (ap2 (sumF body) N x ≐ ap2 (sumF body) N x) := by
+  ipra_induct N
+  · exact .eqRefl _
+  · ipra_step [_ih]
+    exact .eqRefl _
+
+-- 4c. Formula where `hiddenQF` directly contains `N`, passing `.QF` lemma in `using [...]`
+private example {n : ℕ} {Γ : List (Fm PTm n)} (N : PTm n) :
+    Γ ⊢[PRAAx] hiddenQF N := by
+  ipra_induct N using [hiddenQF_QF]
+  · exact .eqRefl _
+  · ipra_step [_ih] using [subst_hiddenQF]
+    exact .eqRefl _
+
+-- 5a. Compound target term `pred M`
+private example {n : ℕ} {Γ : List (Fm PTm n)} (M : PTm n) :
+    Γ ⊢[PRAAx] (zero * pred M ≐ zero) := by
+  ipra_induct (pred M)
+  · exact zero_mul zero
+  · ipra_step [_ih]
+    exact zero_mul (succ (var 0))
+
+-- 5b. Abstracting inside `Syn.subst ![a, N] f`
+private example {n : ℕ} {Γ : List (Fm PTm n)} (f : PTm 2) (a N : PTm n) :
+    Γ ⊢[PRAAx] (Syn.subst ![a, N] f ≐ Syn.subst ![a, N] f) := by
+  ipra_induct N
+  · exact .eqRefl _
+  · ipra_step [_ih]
+    exact .eqRefl _
+
+/-! ## `ipra_sum_congr`, `ipra_sum_zero`, `ipra_prod_congr` checks -/
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (f : PTm 2) (N x : PTm n) :
+    Γ ⊢[PRAAx] ap2 (sumF f) N x ≐ ap2 (sumF f) N x := by
+  ipra_sum_congr [hlt] with [hr := (.eqRefl x : Γ ⊢[PRAAx] x ≐ x)]
+  exact congrInst2 f (.eqRefl _) hr
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (N x : PTm n) :
+    Γ ⊢[PRAAx] ap2 (sumF (zero : PTm 2)) N x ≐ zero := by
+  ipra_sum_zero
+  simp [inst2]
+  exact .eqRefl _
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (f : PTm 2) (N x : PTm n) :
+    Γ ⊢[PRAAx] ap2 (prodF f) N x ≐ ap2 (prodF f) N x := by
+  ipra_prod_congr
+  exact .eqRefl _
+
+/-! ## `ipra_cases` checks -/
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (a b : PTm n) (h : Γ ⊢[PRAAx] a ≐ b) :
+    Γ ⊢[PRAAx] a ≐ b := by
+  ipra_cases (zero_or_succ a) as [hz, hs] with [h]
+  · exact h
+  · exact h
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (a b : PTm n) (h : Γ ⊢[PRAAx] a ≐ b) :
+    Γ ⊢[PRAAx] a ≐ b := by
+  ipra_cases (zero_or_succ a) as ha with [h]
+  · exact h
+  · exact h
+
+/-! ## `ipra_elims` checks -/
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (t₁ t₂ a : PTm n)
+    (h : Γ ⊢[PRAAx] Fm.all (Fm.all (var 0 + var 1 ≐ Syn.shift (Syn.shift a)))) :
+    Γ ⊢[PRAAx] (t₂ + t₁ ≐ a) := by
+  ipra_elims h at [t₁, t₂]
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (t₁ t₂ t₃ a : PTm n)
+    (h : Γ ⊢[PRAAx] Fm.all (Fm.all (Fm.all (
+      (var 2 ≐ var 1) ⟶ (var 1 ≐ var 0) ⟶ (var 0 ≐ Syn.shift (Syn.shift (Syn.shift a))) ⟶
+      (var 2 ≐ Syn.shift (Syn.shift (Syn.shift a)))))))
+    (h12 : Γ ⊢[PRAAx] t₁ ≐ t₂) (h23 : Γ ⊢[PRAAx] t₂ ≐ t₃) (h3a : Γ ⊢[PRAAx] t₃ ≐ a) :
+    Γ ⊢[PRAAx] (t₁ ≐ a) := by
+  ipra_elims h at [t₁, t₂, t₃] with [h12, h23, h3a]
+
+/-! ## Negative checks -/
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (N a : PTm n) (ha : Γ ⊢[PRAAx] a ≐ a) :
+    Γ ⊢[PRAAx] (a ≐ a) := by
+  let _ := N
+  fail_if_success ipra_induct N
+  exact ha
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (N : PTm n)
+    (h : Γ ⊢[PRAAx] Fm.all (var 0 ≐ Syn.shift N)) :
+    Γ ⊢[PRAAx] Fm.all (var 0 ≐ Syn.shift N) := by
+  fail_if_success ipra_induct N
+  exact h
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (a t : PTm n)
+    (h : Γ ⊢[PRAAx] a ≐ a) :
+    Γ ⊢[PRAAx] a ≐ a := by
+  let _ := t
+  fail_if_success ipra_elims h at [t]
+  exact h
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (t₁ t₂ : PTm n)
+    (h : Γ ⊢[PRAAx] Fm.all (var 0 ≐ var 0)) :
+    Γ ⊢[PRAAx] t₁ ≐ t₁ := by
+  let _ := t₂
+  let _ := h
+  fail_if_success ipra_elims h at [t₁, t₂]
+  exact .eqRefl t₁
+
+end LeanProofs.IPRA.Checks.InductTacticsTests
