@@ -64,15 +64,15 @@ theorem word_spec {name : String} (dg : E (name :: ctx)) (ip : Fin ctx.length)
   have hPs : Γ.map Fm.shift ⊢[PRAAx] le (succ zero) (ws ip) := Order.shift_one_le hP
   have base : Γ ⊢[PRAAx] P.subst (Syn.inst zero) := by
     simp only [P, ws, wordAt, aggAt, bodyAt, coef, rem, quo, pw, Fm.subst_and, Fm.subst_imp,
-      Fm.subst_eq, subst_lt, subst_ap2, subst_cases_app, ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
+      Fm.subst_eq, subst_lt, subst_ap2, subst_cases_app, 
+      Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
     refine .andI ?_ (.impI (lt_zero_absurd _ Prf.hyp0))
     exact lt_congr (agg_zero_total (wordBody dg ip) w).eqSymm (pw_zero _).eqSymm (le_refl _)
   have step : P :: Γ.map Fm.shift ⊢[PRAAx]
       lt (var 0) (Syn.shift J) ⟶ P.subst (Syn.repl (succ (var 0))) := by
     simp only [P, ws, wordAt, aggAt, bodyAt, coef, rem, quo, pw, Fm.subst_and, Fm.subst_imp,
-      Fm.subst_eq, subst_lt, subst_ap2, subst_cases_app, ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
+      Fm.subst_eq, subst_lt, subst_ap2, subst_cases_app, 
+      Syn.subst_var, Syn.repl_zero, subst_repl_shift]
     ipra_enter [hin] with [hm := hPs.wk]
     let Δ : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift J) :: P :: Γ.map Fm.shift
     have ih : Δ ⊢[PRAAx] P := Prf.hyp1

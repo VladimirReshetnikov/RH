@@ -70,7 +70,7 @@ theorem inst2_convB (i y : PTm k) :
     inst2 convB i y =
       coef (fstT (fstT y)) (sndT (fstT y)) i * coef (fstT (fstT y)) (fstT (sndT y)) (monus (sndT (sndT y)) i) := by
   simp only [inst2, convB, coef, rem, quo, pw, PTm.subst_mul, PTm.subst_monus, subst_ap2, subst_fstT,
-    subst_sndT, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+    subst_sndT, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
 
 /-- The term `i` of the convolution. -/
 theorem conv_term (p a b j i : PTm k) :

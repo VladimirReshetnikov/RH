@@ -223,7 +223,7 @@ theorem res_x {p N a : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p) (ha : Γ ⊢[PR
   -- `rootOf + (X + a) = X`, coefficientwise.
   have hsplit : Γ ⊢[PRAAx] padd p N (rootOf p a) (linW p a) ≐ xw p (succ zero) := by
     refine word_ext hp (padd_lt _ _ _ _ hp) hXN ?_
-    simp only [shf_padd, shf_rootOf, shf_linW, shf_xw, shf_fullWord, shift_succ'', shf_zero]
+    simp only [shf_padd, shf_rootOf, shf_fullWord, shift_succ'', shf_zero]
     let Δ : List (Fm PTm (k + 1)) := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
     have hps : Δ ⊢[PRAAx] le (succ zero) (Syn.shift p) := (Order.shift_one_le hp).wk
     have hp2s : Δ ⊢[PRAAx] le (num 2) (Syn.shift p) := (shift_two_le hp2).wk
