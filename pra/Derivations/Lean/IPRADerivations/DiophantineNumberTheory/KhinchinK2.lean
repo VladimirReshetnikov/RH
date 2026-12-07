@@ -1,4 +1,7 @@
 import IPRADerivations.DiophantineNumberTheory.KhinchinK2Step
+import IPRADerivations.Core.RewriteTactics
+import IPRADerivations.Core.InductTactics
+import IPRADerivations.Core.OrderTactics
 
 /-!
 # The divergent Khinchin theorem (K2), end to end (`hurwitz_khinchin_ipra`)
@@ -37,7 +40,7 @@ namespace LeanProofs.IPRA.DiophantineNumberTheory.KhinchinK2
 open_ipra exports
 open LeanProofs.IPRA.Foundations.FiniteSetExponential (code dg_lt)
 open LeanProofs.IPRA.DiophantineNumberTheory.KhinchinAmplify (half_bound pow_amp)
-open LeanProofs.IPRA.DiophantineNumberTheory.KhinchinK2Widths (monoF kdF subst_monoF subst_kdF mono_shift sh
+open LeanProofs.IPRA.DiophantineNumberTheory.KhinchinK2Widths (monoF kdF subst_monoF subst_kdF mono_shift
   pos_of_one wbK)
 open LeanProofs.IPRA.DiophantineNumberTheory.KhinchinK2Step (rr xr tB evB inst2_evB two_pos round_step hr_r)
 
@@ -50,21 +53,16 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem monoF_congr (Ψ : PTm 2) {x x' : PTm n} (e : Γ ⊢[PRAAx] x' ≐ x) (h : Γ ⊢[PRAAx] monoF Ψ x) :
     Γ ⊢[PRAAx] monoF Ψ x' := by
   have a := mono_shift Ψ h (var 0)
-  have e' : Γ.map Fm.shift ⊢[PRAAx] Syn.shift x' ≐ Syn.shift x := by simpa [Fm.shift, Syn.shift] using e.shift
   unfold monoF
-  exact .allI (le_congr (congrInst2 Ψ (.eqRefl _) e'.eqSymm) (congrInst2 Ψ (.eqRefl _) e'.eqSymm) a)
+  ipra_enter with [e]
+  ipra_transport a with [e.eqSymm]
 
 theorem kdF_congr (Ψ Dm : PTm 2) {C C' x x' : PTm n} (eC : Γ ⊢[PRAAx] C' ≐ C) (ex : Γ ⊢[PRAAx] x' ≐ x)
     (h : Γ ⊢[PRAAx] kdF Ψ Dm C x) : Γ ⊢[PRAAx] kdF Ψ Dm C' x' := by
   unfold kdF at h ⊢
-  refine .allI (.impI ?_)
-  have a := Prf.impE (h.allOpen.wk (ψ := le one (var 0))) Prf.hyp0
-  have eC' : (le one (var 0) :: Γ.map Fm.shift) ⊢[PRAAx] Syn.shift C' ≐ Syn.shift C := by
-    simpa [Fm.shift, Syn.shift] using eC.shift.wk (ψ := le one (var 0))
-  have ex' : (le one (var 0) :: Γ.map Fm.shift) ⊢[PRAAx] Syn.shift x' ≐ Syn.shift x := by
-    simpa [Fm.shift, Syn.shift] using ex.shift.wk (ψ := le one (var 0))
-  exact le_congr (congrAdd eC'.eqSymm (congrAp2 (sumF Ψ) (.eqRefl _) ex'.eqSymm))
-    (congrAp2 (sumF Ψ) (congrSucc (congrInst2 Dm (.eqRefl _) ex'.eqSymm)) ex'.eqSymm) a
+  have a := h.allOpen
+  ipra_enter [hs] with [eC, ex]
+  ipra_transport (Prf.impE a.wk hs) with [eC.eqSymm, ex.eqSymm]
 
 /-! ## The construction -/
 
@@ -109,12 +107,7 @@ theorem S_zero (Ψ Dm : PTm 2) (P : PTm n) : Γ ⊢[PRAAx] Sk Ψ Dm zero P ≐ p
 theorem S_succ (Ψ Dm : PTm 2) (j P : PTm n) :
     Γ ⊢[PRAAx] Sk Ψ Dm (succ j) P ≐
       nextS Ψ Dm (fstT (Sk Ψ Dm j P)) (sndT (Sk Ψ Dm j P)) (fstT P) (fstT (sndT P)) (sndT (sndT P)) := by
-  have h := rec2_succ (Γ := Γ) baseB (stepB Ψ Dm) j P
-  have e : Syn.subst ![j, ap2 (rec2 baseB (stepB Ψ Dm)) j P, P] (stepB Ψ Dm) =
-      nextS Ψ Dm (fstT (Sk Ψ Dm j P)) (sndT (Sk Ψ Dm j P)) (fstT P) (fstT (sndT P)) (sndT (sndT P)) := by
-    simp [stepB, Sk]
-  rw [e] at h
-  exact h
+  simpa [stepB, Sk] using rec2_succ (Γ := Γ) baseB (stepB Ψ Dm) j P
 
 /-! ## The invariant -/
 
@@ -122,18 +115,14 @@ theorem S_succ (Ψ Dm : PTm 2) (j P : PTm n) :
 theorem base_ineq (Ψ Dm : PTm 2) {S : PTm n} (hS : Γ ⊢[PRAAx] S ≐ pairT zero one) :
     Γ ⊢[PRAAx] le (pw (succ (num 16383)) zero * ap2 (sumF evB) (succ (fstT S)) (sndT S))
       (pw (num 16383) zero * succ (fstT S)) := by
-  have ef0 : Γ ⊢[PRAAx] fstT S ≐ zero := hS.fstE
-  have es0 : Γ ⊢[PRAAx] sndT S ≐ one := hS.sndE
+  let _ := Ψ; let _ := Dm
+  have ef0 := hS.fstE
   have eA0 : Γ ⊢[PRAAx] ap2 (sumF evB) (succ (fstT S)) (sndT S) ≐ ap2 (sumF evB) zero one + inst2 evB zero one :=
-    (congrAp2 (sumF evB) (congrSucc ef0) es0).eqTrans (sum_succ evB zero one)
-  have hd : Γ ⊢[PRAAx] lt (inst2 evB zero one) two := by
-    rw [inst2_evB]; exact dg_lt two_pos zero one
-  have eZ := natEq (sum_zero (Γ := Γ) evB one)
-  have e1 := natEq (pw_zero (Γ := Γ) (succ (num 16383)))
-  have e2 := natEq (pw_zero (Γ := Γ) (num 16383))
-  have eG := natEq ef0
-  have eA := natEq eA0
-  ipra_le sl hd with (𝔞 (fstT S) + 1) * e2 + eG - 𝔞 (ap2 (sumF evB) (succ (fstT S)) (sndT S)) * e1 - eA - eZ
+    (congrAp2 (sumF evB) (congrSucc ef0) hS.sndE).eqTrans (sum_succ evB zero one)
+  have hd : Γ ⊢[PRAAx] lt (inst2 evB zero one) two := by rw [inst2_evB]; exact dg_lt two_pos zero one
+  ipra_le sl hd with (𝔞 (fstT S) + 1) * natEq (pw_zero (num 16383)) + natEq ef0 -
+    𝔞 (ap2 (sumF evB) (succ (fstT S)) (sndT S)) * natEq (pw_zero (succ (num 16383))) -
+    natEq eA0 - natEq (sum_zero (Γ := Γ) evB one)
 
 /-- One round of the invariant. -/
 theorem step_ineq (Ψ Dm : PTm 2) {j p c N C x S' : PTm n}
@@ -143,20 +132,15 @@ theorem step_ineq (Ψ Dm : PTm 2) {j p c N C x S' : PTm n}
     Γ ⊢[PRAAx] le (pw (succ (num 16383)) (succ j) * ap2 (sumF evB) (succ (fstT S')) (sndT S'))
       (pw (num 16383) (succ j) * succ (fstT S')) := by
   have RS := round_step Ψ Dm (p := p) (c := c) (N := N) hC hmono hKD
-  have ef : Γ ⊢[PRAAx] fstT S' ≐ pred (rr Dm p N C x * succ p) := Prf.fstE hS'
-  have es : Γ ⊢[PRAAx] sndT S' ≐ code (tB (wbK Ψ)) (rr Dm p N C x * succ p) two (pairT c (xr Dm p N C x)) :=
-    Prf.sndE hS'
-  have er := natEq (hr_r (Γ := Γ) Dm (p := p) (N := N) (x := x) hC)
-  have hN : Γ ⊢[PRAAx] rr Dm p N C x * succ p ≐ succ (pred (rr Dm p N C x * succ p)) := by
-    refine pos_of_one ?_
-    ipra_le 𝔞 (pred (rr Dm p N C x)) * 𝔞 p + 𝔞 (pred (rr Dm p N C x)) + 𝔞 p with (𝔞 p + 1) * er
-  have eR := natEq (congrAp2 (sumF evB) (congrSucc ef) es)
+  have ef := Prf.fstE hS'
+  have hN : Γ ⊢[PRAAx] rr Dm p N C x * succ p ≐ succ (pred (rr Dm p N C x * succ p)) :=
+    pos_of_one (by ipra_pos [hr_r (Γ := Γ) Dm (p := p) (N := N) (x := x) hC])
+  have eR := natEq (congrAp2 (sumF evB) (congrSucc ef) (Prf.sndE hS'))
   have eG := natEq ((congrSucc ef).eqTrans hN.eqSymm)
-  have pb := natEq (pw_succ (Γ := Γ) (succ (num 16383)) j)
-  have pc := natEq (pw_succ (Γ := Γ) (num 16383) j)
   ipra_le 𝔞 (pw (succ (num 16383)) j) * sl RS + 16383 * 𝔞 (rr Dm p N C x) * sl IH with
-    (𝔞 (fstT S') + 1) * pc + 16383 * 𝔞 (pw (num 16383) j) * eG -
-      𝔞 (ap2 (sumF evB) (succ (fstT S')) (sndT S')) * pb - 16384 * 𝔞 (pw (succ (num 16383)) j) * eR
+    (𝔞 (fstT S') + 1) * natEq (pw_succ (num 16383) j) + 16383 * 𝔞 (pw (num 16383) j) * eG -
+      𝔞 (ap2 (sumF evB) (succ (fstT S')) (sndT S')) * natEq (pw_succ (succ (num 16383)) j) -
+      16384 * 𝔞 (pw (succ (num 16383)) j) * eR
 
 /-- The invariant for every round, with the hypotheses on the decoded parameters. -/
 theorem inv_all (Ψ Dm : PTm 2) {P : PTm n} (hC : Γ ⊢[PRAAx] le one (fstT (sndT P)))
@@ -164,14 +148,8 @@ theorem inv_all (Ψ Dm : PTm 2) {P : PTm n} (hC : Γ ⊢[PRAAx] le one (fstT (sn
     Γ ⊢[PRAAx] Fm.all (invF Ψ Dm (var 0) (Syn.shift P)) := by
   ipra_qfind (le_QF _ _) [subst_invF]
   · exact base_ineq Ψ Dm (S_zero Ψ Dm P)
-  · let ψ0 : Fm PTm (n + 1) := invF Ψ Dm (var 0) (Syn.shift P)
-    have hC' : (ψ0 :: Γ.map Fm.shift) ⊢[PRAAx] le one (fstT (sndT (Syn.shift P))) := by
-      simpa [Fm.shift, Syn.shift] using sh ψ0 hC
-    have hm' : (ψ0 :: Γ.map Fm.shift) ⊢[PRAAx] monoF Ψ (sndT (sndT (Syn.shift P))) := by
-      simpa [Fm.shift, Syn.shift] using sh ψ0 hmono
-    have hk' : (ψ0 :: Γ.map Fm.shift) ⊢[PRAAx] kdF Ψ Dm (fstT (sndT (Syn.shift P))) (sndT (sndT (Syn.shift P))) := by
-      simpa [Fm.shift, Syn.shift] using sh ψ0 hKD
-    exact step_ineq Ψ Dm (S_succ Ψ Dm (var 0) (Syn.shift P)) hC' hm' hk' Prf.hyp0
+  · ipra_step [ih] with [hC, hmono, hKD] using [subst_monoF, subst_kdF]
+    exact step_ineq Ψ Dm (S_succ Ψ Dm (var 0) (Syn.shift P)) hC hmono hKD ih
 
 /-! ## (K2) -/
 
@@ -183,24 +161,20 @@ theorem khinchin_k2 (Ψ Dm : PTm 2) {N C x : PTm n} (m : PTm n) (hC : Γ ⊢[PRA
     Γ ⊢[PRAAx] le (pw two (succ m) * resK Ψ Dm (succ (num 16383) * succ m) (pairT N (pairT C x)))
       (gridK Ψ Dm (succ (num 16383) * succ m) (pairT N (pairT C x))) := by
   have e1 : Γ ⊢[PRAAx] sndT (pairT N (pairT C x)) ≐ pairT C x := snd_pair _ _
-  have eC : Γ ⊢[PRAAx] fstT (sndT (pairT N (pairT C x))) ≐ C := e1.fstE
-  have ex : Γ ⊢[PRAAx] sndT (sndT (pairT N (pairT C x))) ≐ x := e1.sndE
-  have inv := inv_all Ψ Dm (le_congr (.eqRefl _) eC.eqSymm hC) (monoF_congr Ψ ex hmono) (kdF_congr Ψ Dm eC ex hKD)
-  have hT := Prf.allE (succ (num 16383) * succ m) inv
-  simp only [subst_invF, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at hT
+  have inv := inv_all Ψ Dm (le_congr (.eqRefl _) e1.fstE.eqSymm hC) (monoF_congr Ψ e1.sndE hmono)
+    (kdF_congr Ψ Dm e1.fstE e1.sndE hKD)
+  have hT : Γ ⊢[PRAAx] invF Ψ Dm (succ (num 16383) * succ m) (pairT N (pairT C x)) := by
+    simpa [subst_invF] using Prf.allE (succ (num 16383) * succ m) inv
   unfold invF at hT
-  have pd0 := pow_amp (le_of_lt (half_bound (Γ := Γ) (num 16383))) (succ m)
-  have pd : Γ ⊢[PRAAx] le (pw two (succ m) * pw (num 16383) (succ (num 16383) * succ m))
-      (pw (succ (num 16383)) (succ (num 16383) * succ m)) :=
-    le_congr (congrMul (.eqRefl _) (AnalyticNumberTheory.RSA.pw_mul (num 16383) (succ (num 16383)) (succ m)))
-      (AnalyticNumberTheory.RSA.pw_mul (succ (num 16383)) (succ (num 16383)) (succ m)) pd0
+  have pd := le_congr (congrMul (.eqRefl _) (AnalyticNumberTheory.RSA.pw_mul (num 16383) (succ (num 16383)) (succ m)))
+    (AnalyticNumberTheory.RSA.pw_mul (succ (num 16383)) (succ (num 16383)) (succ m))
+    (pow_amp (le_of_lt (half_bound (Γ := Γ) (num 16383))) (succ m))
   have hB : Γ ⊢[PRAAx] le (pw (succ (num 16383)) (succ (num 16383) * succ m) *
         (pw two (succ m) * resK Ψ Dm (succ (num 16383) * succ m) (pairT N (pairT C x))))
       (pw (succ (num 16383)) (succ (num 16383) * succ m) *
         gridK Ψ Dm (succ (num 16383) * succ m) (pairT N (pairT C x))) := by
-    ipra_le 𝔞 (pw two (succ m)) * sl hT + 𝔞 (gridK Ψ Dm (succ (num 16383) * succ m) (pairT N (pairT C x))) * sl pd
-  have pos := DiophantineNumberTheory.FLTMultiples.pw_pos (Γ := Γ) (num 16383) (succ (num 16383) * succ m)
-  exact mul_le_cancel_at pos hB
+    ipra_le! with [hT, pd]
+  exact mul_le_cancel_at (DiophantineNumberTheory.FLTMultiples.pw_pos (Γ := Γ) (num 16383) _) hB
 
 /-- **(K2)** in the packet's form `|[0,1] ∖ U(N, m)| < 2^{−m}`: `2^m ρ_T < G_T`. -/
 theorem khinchin_k2_strict (Ψ Dm : PTm 2) {N C x : PTm n} (m : PTm n) (hC : Γ ⊢[PRAAx] le one C)
@@ -209,12 +183,11 @@ theorem khinchin_k2_strict (Ψ Dm : PTm 2) {N C x : PTm n} (m : PTm n) (hC : Γ 
       (gridK Ψ Dm (succ (num 16383) * succ m) (pairT N (pairT C x))) := by
   have h := khinchin_k2 Ψ Dm (N := N) m hC hmono hKD
   have hG : Γ ⊢[PRAAx] le one (gridK Ψ Dm (succ (num 16383) * succ m) (pairT N (pairT C x))) := by
-    unfold gridK; ipra_le 𝔞 (fstT (Sk Ψ Dm (succ (num 16383) * succ m) (pairT N (pairT C x))))
-  refine .orE (lt_or_le (pw two m * resK Ψ Dm (succ (num 16383) * succ m) (pairT N (pairT C x))) one) ?_ ?_
-  · exact lt_of_lt_of_le Prf.hyp0 hG.wk
-  · have h' := h.wk (ψ := le one (pw two m * resK Ψ Dm (succ (num 16383) * succ m) (pairT N (pairT C x))))
-    have e' := natEq (pw_succ (Γ := le one (pw two m * resK Ψ Dm (succ (num 16383) * succ m) (pairT N (pairT C x)))
-      :: Γ) two m)
-    ipra_le sl h' + sl Prf.hyp0 with 𝔞 (resK Ψ Dm (succ (num 16383) * succ m) (pairT N (pairT C x))) * e'
+    unfold gridK; ipra_pos
+  ipra_cases (lt_or_le (pw two m * resK Ψ Dm (succ (num 16383) * succ m) (pairT N (pairT C x))) one) as h0 with [h, hG]
+  · exact lt_of_lt_of_le h0 hG
+  · let Θ := le one (pw two m * resK Ψ Dm (succ (num 16383) * succ m) (pairT N (pairT C x))) :: Γ
+    have e' : Θ ⊢[PRAAx] pw two (succ m) ≐ pw two m * two := pw_succ two m
+    ipra_le! with [h, h0, e']
 
 end LeanProofs.IPRA.DiophantineNumberTheory.KhinchinK2

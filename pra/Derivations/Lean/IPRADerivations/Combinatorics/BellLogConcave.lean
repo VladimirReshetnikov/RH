@@ -5,6 +5,9 @@ import IPRADerivations.Combinatorics.CatalanBallot
 import IPRADerivations.Probability.Independence
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.OrderCertificates
+import IPRADerivations.Core.RewriteTactics
+import IPRADerivations.Core.InductTactics
+import IPRADerivations.Core.OrderTactics
 
 /-!
 # Normalized log-concavity of the Bell numbers
@@ -39,8 +42,6 @@ division),
   lower bound is `Combinatorics/BellSpivey.bell_product`.
 -/
 
-set_option linter.unusedSimpArgs false
-
 namespace LeanProofs.IPRA.Combinatorics.BellLogConcave
 
 open_ipra
@@ -71,7 +72,7 @@ def fq (i N : PTm n) : PTm n := binom N i * fact (monus N i)
 theorem congrFq {i i' N N' : PTm n} (hi : Γ ⊢[PRAAx] i ≐ i') (hN : Γ ⊢[PRAAx] N ≐ N') :
     Γ ⊢[PRAAx] fq i N ≐ fq i' N' := by
   unfold fq
-  exact congrMul (congrBinom hN hi) (congrAp2 factF (congrMonus hN hi) (.eqRefl _))
+  ipra_congr! with [hi, hN]
 
 theorem shift_fq (i N : PTm n) : Syn.shift (fq i N) = fq (Syn.shift i) (Syn.shift N) := by
   simp [Syn.shift, fq]
@@ -95,21 +96,19 @@ theorem fq_succ {i N : PTm n} (h : Γ ⊢[PRAAx] lt i N) :
 
 theorem fq_self (N : PTm n) : Γ ⊢[PRAAx] fq N N ≐ one := by
   unfold fq
-  exact (congrMul (binom_self' N) ((congrAp2 factF (monus_self N) (.eqRefl _)).eqTrans
-    (fact_zero _))).eqTrans (one_mul _)
+  ipra_rw! [binom_self' N, monus_self N, fact_zero zero]
 
 theorem fq_zero (N : PTm n) : Γ ⊢[PRAAx] fq zero N ≐ fact N := by
   unfold fq
-  exact (congrMul (binom_zero' N) (congrAp2 factF (monus_zero N) (.eqRefl _))).eqTrans
-    (one_mul _)
+  ipra_rw! [binom_zero' N, monus_zero N]
 
 /-- `N!/i! ≥ 1` for `i ≤ N`. -/
 theorem fq_pos {i N : PTm n} (h : Γ ⊢[PRAAx] le i N) :
     Γ ⊢[PRAAx] fq i N ≐ succ (pred (fq i N)) := by
-  refine .orE (zero_or_succ (fq i N)) ?_ Prf.hyp0
-  ipra_branch hz with [h]
-  exact succ_ne_zero' _ ((fact_pos N).eqSymm.eqTrans
-    ((fq_fact h).eqSymm.eqTrans ((congrMul hz (.eqRefl _)).eqTrans (zero_mul _))))
+  ipra_cases (zero_or_succ (fq i N)) as hz with [h]
+  · exact succ_ne_zero' _ ((fact_pos N).eqSymm.eqTrans
+      ((fq_fact h).eqSymm.eqTrans ((congrMul hz (.eqRefl _)).eqTrans (zero_mul _))))
+  · exact hz
 
 /-- `(N!/i!)(N!/(r − i)!) = N! · (N!/r!) · C(r, i)` for `i ≤ r ≤ N`. -/
 theorem fq_mul {i r N : PTm n} (hi : Γ ⊢[PRAAx] le i r) (hr : Γ ⊢[PRAAx] le r N) :
@@ -133,20 +132,17 @@ theorem inst2_XB (j y : PTm n) : inst2 XB j y = fq (pred j) y := by simp [inst2,
 theorem inst2_AB (r y : PTm n) : inst2 AB r y = bell r * fq r y := by simp [inst2, AB, fq]
 
 theorem X_zero (y : PTm n) : Γ ⊢[PRAAx] inst2 XB zero y ≐ fact y := by
-  rw [inst2_XB]
-  exact (congrFq pred_zero (.eqRefl _)).eqTrans (fq_zero y)
+  rw [inst2_XB]; exact (congrFq pred_zero (.eqRefl _)).eqTrans (fq_zero y)
 
 theorem X_succ (j y : PTm n) : Γ ⊢[PRAAx] inst2 XB (succ j) y ≐ fq j y := by
-  rw [inst2_XB]
-  exact congrFq (pred_succ j) (.eqRefl _)
+  rw [inst2_XB]; exact congrFq (pred_succ j) (.eqRefl _)
 
 /-- `x_i = i x_{i+1}` for `1 ≤ i < N`. -/
 theorem X_dec {i y : PTm n} (hi : Γ ⊢[PRAAx] i ≐ succ (pred i)) (h : Γ ⊢[PRAAx] lt i y) :
     Γ ⊢[PRAAx] inst2 XB i y ≐ i * inst2 XB (succ i) y := by
   rw [inst2_XB, inst2_XB]
-  have a := fq_succ (i := pred i) (N := y) (le_congr hi (.eqRefl _) (le_of_lt h))
-  exact a.eqTrans (congrMul hi.eqSymm
-    (congrFq (hi.eqSymm.eqTrans (pred_succ i).eqSymm) (.eqRefl _)))
+  have a := fq_succ (i := pred i) (N := y) (by ipra_le! with [hi, h])
+  exact a.eqTrans (congrMul hi.eqSymm (congrFq (hi.eqSymm.eqTrans (pred_succ i).eqSymm) (.eqRefl _)))
 
 /-! ## The hypotheses -/
 
@@ -171,9 +167,9 @@ theorem bell_recur {r y : PTm n} (h : Γ ⊢[PRAAx] lt r y) :
       ap2 (sumF (CoefficientLogConcave.recB XB AB)) (succ r) (pairT r y) := by
   have s : Γ ⊢[PRAAx] ap2 (sumF (CoefficientLogConcave.recB XB AB)) (succ r) (pairT r y) ≐
       (fact y * fq r y) * ap2 (sumF (rflBody Bell.recB)) (succ r) (pairT (succ r) r) := by
-    refine sum_scale _ _ _ _ _ _ (.allI (.impI ?_))
-    simp only [shift_pair, shift_succ, shift_mul, shift_fact, shift_fq]
-    exact rec_point (le_of_lt_succ Prf.hyp0) (le_of_lt (by simpa [Fm.shift, Syn.shift] using h.shift.wk))
+    refine sum_scale _ _ _ _ _ _ ?_
+    ipra_enter [hi] with [h]
+    simpa [Syn.shift, fq, fact] using rec_point (le_of_lt_succ hi) (le_of_lt h)
   rw [inst2_AB]
   ipra_lc ((𝔞 r + 1) * 𝔞 (bell (succ r)) * 𝔞 (fq (succ r) y)) * natEq (X_zero (Γ := Γ) y) - natEq s -
     (𝔞 (fact y) * 𝔞 (bell (succ r))) * natEq (fq_succ h) +
@@ -183,34 +179,20 @@ theorem bell_xlc {j k y : PTm n} (hjk : Γ ⊢[PRAAx] lt j k) (hk : Γ ⊢[PRAAx
     Γ ⊢[PRAAx] le (inst2 XB j y * inst2 XB (succ k) y) (inst2 XB (succ j) y * inst2 XB k y) := by
   have kpos : Γ ⊢[PRAAx] k ≐ succ (pred k) :=
     .orE (zero_or_succ k) (lt_zero_absurd _ (lt_congr (.eqRefl _) Prf.hyp0 hjk.wk)) Prf.hyp0
-  refine .orE (zero_or_succ j) ?_ ?_
-  · -- `x_0 = x_1`
-    ipra_branch hj with [kpos, hk]
-    have xj : ((j ≐ zero) :: Γ) ⊢[PRAAx] inst2 XB j y ≐ inst2 XB (succ j) y := by
+  ipra_cases (zero_or_succ j) as hj with [hjk, hk, kpos]
+  · have xj : ((j ≐ zero) :: Γ) ⊢[PRAAx] inst2 XB j y ≐ inst2 XB (succ j) y := by
       rw [inst2_XB, inst2_XB]
       exact congrFq ((congrPred hj).eqTrans (pred_zero.eqTrans ((pred_succ j).eqTrans hj).eqSymm)) (.eqRefl _)
-    have dk := natEq (X_dec kpos hk); have ek := natEq kpos; have ex := natEq xj
-    ipra_le 𝔞 (inst2 XB (succ j) y) * (𝔞 (pred k) * 𝔞 (inst2 XB (succ k) y)) using
-      linear_combination 𝔞 (inst2 XB (succ j) y) * dk +
-        (𝔞 (inst2 XB (succ j) y) * 𝔞 (inst2 XB (succ k) y)) * ek - 𝔞 (inst2 XB (succ k) y) * ex
-  · ipra_branch hj with [hjk, hk, kpos]
-    have dk := natEq (X_dec kpos hk)
-    have dj := natEq (X_dec hj (lt_of_lt_of_le hjk (le_of_lt hk)))
-    ipra_le (sl hjk + 1) * (𝔞 (inst2 XB (succ j) y) * 𝔞 (inst2 XB (succ k) y)) using
-      linear_combination 𝔞 (inst2 XB (succ j) y) * dk - 𝔞 (inst2 XB (succ k) y) * dj
+    ipra_rw [X_dec kpos hk, kpos, xj]
+    ipra_le!
+  · ipra_rw [X_dec kpos hk, X_dec hj (lt_of_lt_of_le hjk (le_of_lt hk))]
+    ipra_le! with [hjk]
 
 /-- The hypotheses of `lem:coefficient-logconcave` for `x_j = N!/(j − 1)!`, `a_r = B_r N!/r!`. -/
 theorem bell_hyp : Hyp XB AB NbB where
-  pos := by
-    intro n Γ y
-    have e1 := natEq (X_zero (Γ := Γ) y); have e2 := natEq (fact_pos (Γ := Γ) y)
-    ipra_le 𝔞 (pred (fact y)) using linear_combination e1 + e2
-  recur := by
-    intro n Γ r y h
-    exact bell_recur h
-  xlc := by
-    intro n Γ j k y hjk hk
-    exact bell_xlc hjk hk
+  pos := fun {_ _} y => by ipra_le! with [X_zero y, fact_pos y]
+  recur := fun {_ _ _ _} => bell_recur
+  xlc := fun {_ _ _ _ _} => bell_xlc
 
 /-! ## Log-concavity of `B_n/n!` -/
 
@@ -220,8 +202,7 @@ theorem bell_logconcave (μ δ : PTm n) :
       (succ (succ (μ + δ)) * (bell (succ μ) * bell (succ (μ + δ)))) := by
   have c := coefficient_logconcave (Γ := Γ) bell_hyp μ δ (succ (succ (μ + δ))) (le_refl _)
   simp only [inst2_AB] at c
-  have hμ : Γ ⊢[PRAAx] lt μ (succ (succ (μ + δ))) :=
-    le_of_eq_add (d := succ δ) (by ipra_ring)
+  have hμ : Γ ⊢[PRAAx] lt μ (succ (succ (μ + δ))) := by ipra_le!
   have hsμ : Γ ⊢[PRAAx] le (succ μ) (succ (succ (μ + δ))) := hμ
   have big : Γ ⊢[PRAAx]
       le (succ (pred (fq (succ μ) (succ (succ (μ + δ))))) *
@@ -240,12 +221,10 @@ theorem bell_logconcave (μ δ : PTm n) :
 /-- `eq:normalized-logconcavity`: `n B_{n−1} B_{n+1} ≤ (n + 1) B_n²` for `n = μ + 1 ≥ 1`. -/
 theorem bell_normalized (μ : PTm n) :
     Γ ⊢[PRAAx] le (succ μ * (bell μ * bell (succ (succ μ))))
-      (succ (succ μ) * (bell (succ μ) * bell (succ μ))) :=
-  le_congr
-    (congrMul (.eqRefl _) (congrMul (.eqRefl _) (congrBell (congrSucc (congrSucc (add_zero μ))))))
-    (congrMul (congrSucc (congrSucc (add_zero μ)))
-      (congrMul (.eqRefl _) (congrBell (congrSucc (add_zero μ)))))
-    (bell_logconcave μ zero)
+      (succ (succ μ) * (bell (succ μ) * bell (succ μ))) := by
+  have h := bell_logconcave (Γ := Γ) μ zero
+  ipra_rw [add_zero μ] at h
+  exact h
 
 /-- `eq:normalized-logconcavity` as a closed sentence; variable `0 = n − 1`. -/
 theorem bell_normalized_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 1
@@ -266,23 +245,19 @@ theorem upper_step {n' m : PTm n}
       (binom (succ n' + m) m * (bell (succ n') * bell m))) :
     Γ ⊢[PRAAx] le (bell (succ n' + succ m))
       (binom (succ n' + succ m) (succ m) * (bell (succ n') * bell (succ m))) := by
-  have hlt : Γ ⊢[PRAAx] lt m (succ n' + m) := by ipra_le 𝔞 n'
-  have eY := natEq (congrBell (Γ := Γ) (a := succ (m + n')) (b := succ n' + m) (by ipra_ring))
-  have eX := natEq (congrBell (Γ := Γ) (a := succ (succ (m + n'))) (b := succ n' + succ m) (by ipra_ring))
-  have eC := natEq (congrBinom (Γ := Γ) (a := succ n' + succ m) (a' := succ (succ n' + m))
-    (b := succ m) (b' := succ m) (by ipra_ring) (.eqRefl _))
-  have eB := natEq (eq_succ_pred ((eq_add_of_le (bell_pos (Γ := Γ) m)).eqTrans
-    (by ipra_ring : Γ ⊢[PRAAx] one + monus (bell m) one ≐ succ (monus (bell m) one))))
-  have eA := natEq (absorb hlt)
+  have hlt : Γ ⊢[PRAAx] lt m (succ n' + m) := by ipra_le!
+  have eY : Γ ⊢[PRAAx] bell (succ (m + n')) ≐ bell (succ n' + m) := by ipra_congr!
+  have eX : Γ ⊢[PRAAx] bell (succ (succ (m + n'))) ≐ bell (succ n' + succ m) := by ipra_congr!
+  have eC : Γ ⊢[PRAAx] binom (succ n' + succ m) (succ m) ≐ binom (succ (succ n' + m)) (succ m) := by ipra_congr!
+  have eB : Γ ⊢[PRAAx] bell m ≐ succ (pred (bell m)) := eq_succ_pred
+    ((eq_add_of_le (bell_pos (Γ := Γ) m)).eqTrans
+      (by ipra_ring : Γ ⊢[PRAAx] one + monus (bell m) one ≐ succ (monus (bell m) one)))
   have big : Γ ⊢[PRAAx] le (succ m * (succ (pred (bell m)) * bell (succ n' + succ m)))
       (succ m * (succ (pred (bell m)) *
         (binom (succ n' + succ m) (succ m) * (bell (succ n') * bell (succ m))))) := by
-    ipra_le sl (bell_logconcave (Γ := Γ) m n') + ((𝔞 n' + 1 + 𝔞 m + 1) * 𝔞 (bell (succ m))) * sl ih using
-      linear_combination -((𝔞 m + 1) * (𝔞 (binom (succ n' + succ m) (succ m)) *
-        (𝔞 (bell (succ n')) * 𝔞 (bell (succ m))) - 𝔞 (bell (succ n' + succ m)))) * eB +
-        ((𝔞 m + 1) * 𝔞 (bell m) * 𝔞 (bell (succ n')) * 𝔞 (bell (succ m))) * eC -
-        (𝔞 (bell m) * 𝔞 (bell (succ n')) * 𝔞 (bell (succ m))) * eA -
-        ((𝔞 n' + 1 + 𝔞 m + 1) * 𝔞 (bell (succ m))) * eY + ((𝔞 m + 1) * 𝔞 (bell m)) * eX
+    ipra_rw [← eB, ← eX, eC]
+    ipra_rw [← eY] at ih
+    ipra_le! with [bell_logconcave (Γ := Γ) m n', ih, absorb hlt]
   exact mul_le_cancel (mul_le_cancel big)
 
 /-- The induction formula of `bell_product_upper`; variable `0 = m`. -/
@@ -295,10 +270,8 @@ abbrev upF (n' : PTm n) : Fm PTm (n + 1) :=
 theorem bell_product_upper (n' m : PTm n) :
     Γ ⊢[PRAAx] le (bell (succ n' + m)) (binom (succ n' + m) m * (bell (succ n') * bell m)) := by
   ipra_qfind_at m with (upF n') (le_QF _ _) [upF]
-  · have e1 := natEq (binom_zero' (Γ := Γ) (succ n' + zero))
-    have e2 := natEq (bell_zero (Γ := Γ))
-    have e3 := natEq (congrBell (Γ := Γ) (add_zero (succ n')))
-    ipra_le 0 using linear_combination (𝔞 (bell (succ n')) * 𝔞 (bell zero)) * e1 + 𝔞 (bell (succ n')) * e2 - e3
+  · ipra_rw [binom_zero' (succ n' + zero), bell_zero, add_zero (succ n')]
+    ipra_le!
   · ipra_step [ih]
     exact upper_step ih
 
