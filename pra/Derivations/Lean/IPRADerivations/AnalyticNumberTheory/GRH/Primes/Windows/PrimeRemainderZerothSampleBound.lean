@@ -79,11 +79,10 @@ theorem normalized_sample_bound (o : Observation) (smoothing : SmoothingData) (x
       (qmul_roundtrip (radiusPoint one F) (naturalPoint F) V (inverse_radius F one hp (le_refl _)) (sum_canonical _ _ _))
   have hx : Γ ⊢[PRAAx] le X (unit B) := (binary_length_correct X).andE₁
   have rows : Γ ⊢[PRAAx] termsDistance f constantBody X x qzero (two*B) one := by
-    refine .allI (.impI ?_)
+    ipra_enter [hi]
     let sh (t : PTm n) := Syn.shift t
     let i : PTm (n+1) := var 0
     let Δ := lt i (sh X) :: Γ.map Fm.shift
-    have hi : Δ ⊢[PRAAx] lt i (sh X) := Prf.hyp0
     have hB : Δ ⊢[PRAAx] le (sh X) (unit (sh B)) := by
       simpa only [Δ,sh,Syn.shift,subst_unit] using (Order.shift_le hx).wk
     have order : Δ ⊢[PRAAx] scalarAt o.order (sh x) ≐ zero := by

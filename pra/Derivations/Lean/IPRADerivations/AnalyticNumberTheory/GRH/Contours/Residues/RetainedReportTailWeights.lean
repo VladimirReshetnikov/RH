@@ -81,9 +81,7 @@ theorem tail_weight_majorant (J H L r : PTm n) (hL : Γ ⊢[PRAAx] le one L)
   let j : PTm (n+1) := succ (s L+var 0)
   let K := (num 4*H)*weightDenominator J
   have majorant : Γ ⊢[PRAAx] ReciprocalSquareTail.majorant weightF one L K (pairT J H) := by
-    refine .allI ?_
-    have up : Γ.map Fm.shift ⊢[PRAAx] le (s H) (succ (s L)) := by
-      simpa only [s,Fm.shift,Syn.shift,subst_le,PTm.subst_succ] using above.shift
+    ipra_enter with [up := above] using [s, subst_le, PTm.subst_succ]
     have hj : Γ.map Fm.shift ⊢[PRAAx] le (s H) j :=
       le_trans up (Order.succ_le_succ (le_add_right (s L) (var 0)))
     have cap := point (s J) (s H) j (Common.one_le_succ _) hj

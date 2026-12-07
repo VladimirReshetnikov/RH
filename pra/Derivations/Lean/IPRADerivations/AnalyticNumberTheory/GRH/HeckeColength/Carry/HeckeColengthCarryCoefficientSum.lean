@@ -48,11 +48,10 @@ private theorem sum_delta_body (left : Bool) (x i a n : PTm k)
     Γ ⊢[PRAAx] ap2 (sumF (deltaBody left)) n x ≐ a := by
   have bridge : Γ ⊢[PRAAx] ap2 (sumF (deltaBody left)) n x ≐
       ap2 (sumF (dB (var 1 : PTm 2))) n (pairT i a) := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+    refine sum_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [hin] with [h' := h] using [Fm.subst_eq, subst_slotData, subst_pairT]
     let s : PTm (k+1) := var 0
     let Δ := lt s (Syn.shift n) :: Γ.map Fm.shift
-    have h' : Δ ⊢[PRAAx] slotData left (Syn.shift x) ≐ pairT (Syn.shift i) (Syn.shift a) := by
-      simpa only [Δ, Fm.shift, Fm.subst_eq, Syn.shift, subst_slotData, subst_pairT] using h.shift.wk
     simpa only [Δ, s, Syn.shift, subst_pairT] using
       delta_body_transport left s (Syn.shift x) (pairT (Syn.shift i) (Syn.shift a)) h'
   exact bridge.eqTrans (sum_delta (var 1 : PTm 2) (x := a) hi)
@@ -67,13 +66,10 @@ private theorem sum_two_delta (f : PTm 2) (x i j a b n : PTm k)
   have sndEq : Γ ⊢[PRAAx] slotData false data ≐ pairT j b := snd_pair ..
   have split : Γ ⊢[PRAAx] ap2 (sumF f) n x ≐
       ap2 (sumF (addBody (deltaBody true) (deltaBody false))) n data := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+    refine sum_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [hin] with [left := fstEq, right := sndEq] using [Fm.subst_eq, subst_pairT, subst_slotData]
     let s : PTm (k+1) := var 0
     let Δ := lt s (Syn.shift n) :: Γ.map Fm.shift
-    have left : Δ ⊢[PRAAx] slotData true (Syn.shift data) ≐ pairT (Syn.shift i) (Syn.shift a) := by
-      simpa only [Δ, Fm.shift, Fm.subst_eq, Syn.shift, subst_pairT, subst_slotData] using fstEq.shift.wk
-    have right : Δ ⊢[PRAAx] slotData false (Syn.shift data) ≐ pairT (Syn.shift j) (Syn.shift b) := by
-      simpa only [Δ, Fm.shift, Fm.subst_eq, Syn.shift, subst_pairT, subst_slotData] using sndEq.shift.wk
     rw [inst2_addBody]
     exact (atSupport.allOpen.wk.impE (Prf.hyp0 : Δ ⊢[PRAAx] lt s (Syn.shift n))).eqTrans
       ((congrAdd (delta_at true s (Syn.shift data) (Syn.shift i) (Syn.shift a) left)

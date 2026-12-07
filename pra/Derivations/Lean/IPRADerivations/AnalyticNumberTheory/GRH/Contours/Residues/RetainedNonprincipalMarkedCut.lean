@@ -286,11 +286,10 @@ theorem marked_cut_of_geometry (n₀ y q ordinal S X U : PTm n)
     (Γ ⊢[PRAAx] .all (lt i (length (s R)) ⟶ hit ⟶ realCut (s J) (s L) r)) := by
   intro J L k R s i r hit A H D V col row w bad Θ geom transportAt
   have hL : Γ ⊢[PRAAx] le one L := strictBinaryLength_positive (two*n₀)
-  refine .allI (.impI (.impI ?_))
+  ipra_enter [live, cross] with [ho' := ho, hX' := geom.andE₂.andE₁, hU' := geom.andE₂.andE₂.andE₁] using [s,
+    subst_lt, subst_count, subst_le, PTm.subst_mul, PTm.subst_num, PTm.subst_succ]
   let Live := lt i (length (s R))
   let Δ := hit :: Live :: Γ.map Fm.shift
-  have live : Δ ⊢[PRAAx] Live := Prf.hyp1
-  have cross : Δ ⊢[PRAAx] hit := Prf.hyp0
   let q' := s q
   let o' := s ordinal
   let J' := s J
@@ -302,15 +301,9 @@ theorem marked_cut_of_geometry (n₀ y q ordinal S X U : PTm n)
   have shR : s R = R' := by
     simp only [s,Syn.shift,R,subst_nonprincipalRoots,R',q',o',J',← shK]
   have hq' : Δ ⊢[PRAAx] le one q' := (Order.shift_one_le hq).wk.wk
-  have ho' : Δ ⊢[PRAAx] lt o' (count q') := by
-    simpa only [q',o',s,Syn.shift,Fm.shift,subst_lt,subst_count] using ho.shift.wk.wk
   have hL' : Δ ⊢[PRAAx] le one L' := (Order.shift_one_le hL).wk.wk
   have hk' := report_split_stage_paid q' J' L' hq' hL'
   have hS' : Δ ⊢[PRAAx] le one (s S) := (Order.shift_one_le geom.andE₁).wk.wk
-  have hX' : Δ ⊢[PRAAx] le (s S) (num 4*s X) := by
-    simpa only [s,Syn.shift,Fm.shift,subst_le,PTm.subst_mul,PTm.subst_num] using geom.andE₂.andE₁.shift.wk.wk
-  have hU' : Δ ⊢[PRAAx] le (s U) (s S*succ J') := by
-    simpa only [J',s,Syn.shift,Fm.shift,subst_le,PTm.subst_mul,PTm.subst_succ] using geom.andE₂.andE₂.andE₁.shift.wk.wk
   have strict : Δ ⊢[PRAAx] strictInterior J' (s S) (s X) (s U) r :=
     (geom.andE₂.andE₂.andE₂.allOpen.wk.wk.impE live).impE cross
   have atR : r = entry R' i := congrArg (fun T => entry T i) shR

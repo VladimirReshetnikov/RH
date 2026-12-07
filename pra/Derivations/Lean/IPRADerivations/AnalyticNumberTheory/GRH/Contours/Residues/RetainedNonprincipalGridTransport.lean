@@ -169,10 +169,8 @@ theorem scheduled_floor_transport (q ordinal J L S X U r : PTm n)
   have split (top : Bool) :
       Γ ⊢[PRAAx] (if top then le (imagNegative r) (imagPositive r) else le (imagPositive r) (imagNegative r)) ⟶
         distanceBounded (evaluate Q w) (evaluate Q r) one E := by
-    refine .impI ?_
+    ipra_enter [sgn]
     let Δ := (if top then le (imagNegative r) (imagPositive r) else le (imagPositive r) (imagNegative r)) :: Γ
-    have sgn : Δ ⊢[PRAAx] if top then le (imagNegative r) (imagPositive r) else le (imagPositive r) (imagNegative r) :=
-      Prf.hyp0
     let c := binCenter J b top
     let u := normalizedRoot c w
     let v := normalizedRoot c r

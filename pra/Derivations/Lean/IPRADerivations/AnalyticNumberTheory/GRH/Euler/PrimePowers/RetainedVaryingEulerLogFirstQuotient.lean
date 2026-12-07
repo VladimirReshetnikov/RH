@@ -133,11 +133,9 @@ theorem named_quotient_agreement (q o a b u v den floor : PTm n) (hs : Γ ⊢[PR
   apply equivalent_of_envelope _ _ _ _ (diagonalCost q o a b u v den)
     (RetainedVaryingEulerLogName.name_pointCN q o a b u v den floor zero hs)
     (quotient_pointCN q o a b u v den hs)
-  refine .allI ?_
+  ipra_enter with [h := hs] using [RawCharacterFractionalLogName.subst_source]
   let sh (t : PTm n) := Syn.shift t
   let Δ := Γ.map Fm.shift
-  have h : Δ ⊢[PRAAx] source (sh q) (sh o) (sh a) (sh b) (sh den) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,RawCharacterFractionalLogName.subst_source] using hs.shift
   simpa only [rawDiagonal,sh,Δ,Syn.shift,RetainedVaryingEulerLogName.subst_data,subst_diagonalCost,
     subst_quotientData,PTm.subst_zero] using
     diagonal_estimate (var 0) (sh q) (sh o) (sh a) (sh b) (sh u) (sh v) (sh den) (sh floor) h
