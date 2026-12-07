@@ -83,17 +83,12 @@ theorem representation_cross (A B C D : PTm n)
     Γ ⊢[PRAAx] crossEquivalent nameF nameF (data A B) (data C D) := by
   apply cross_of_diagonal_rate _ _ _ _ (one+one) (name_regular A B hB hA)
     (name_regular C D hD (other_endpoint_bound A B C D hB hA he))
-  refine .allI ?_
+  ipra_enter with [hb := hB, hd := hD, ha := hA, eq := he] using [Fm.subst_eq, PTm.subst_mul]
   let a := Syn.shift A
   let b := Syn.shift B
   let c := Syn.shift C
   let d := Syn.shift D
   let p : PTm (n+1) := var 0
-  have hb : Γ.map Fm.shift ⊢[PRAAx] le one b := by simpa [Fm.shift,Syn.shift,b] using hB.shift
-  have hd : Γ.map Fm.shift ⊢[PRAAx] le one d := by simpa [Fm.shift,Syn.shift,d] using hD.shift
-  have ha : Γ.map Fm.shift ⊢[PRAAx] le a b := by simpa [Fm.shift,Syn.shift,a,b] using hA.shift
-  have eq : Γ.map Fm.shift ⊢[PRAAx] a*d ≐ c*b := by
-    simpa only [Fm.shift,Fm.subst_eq,PTm.subst_mul,Syn.shift,a,b,c,d] using he.shift
   simpa only [diagonalRate,GaussianArctangentPartialQuadrature.subst_data,PTm.subst_add,
     PTm.subst_succ,PTm.subst_zero,Syn.shift,a,b,c,d,p] using
     distance_congr (sample_at p a b).eqSymm (sample_at p c d).eqSymm

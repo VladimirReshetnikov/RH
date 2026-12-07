@@ -49,12 +49,10 @@ theorem imaginary_cross_at (f g : PR 2) (x y p q : PTm n) (h : Γ ⊢[PRAAx] cro
 
 theorem imaginary_cross (f g : PR 2) (x y : PTm n) (h : Γ ⊢[PRAAx] crossEquivalent f g x y) :
     Γ ⊢[PRAAx] crossEquivalent (imaginaryF f) (imaginaryF g) x y := by
-  refine .allI (.allI ?_)
+  ipra_enter with [h' := h] using [GaussianNameEquivalence.subst_crossEquivalent]
   let Δ := (Γ.map Fm.shift).map Fm.shift
   let a := Syn.shift (Syn.shift x)
   let b := Syn.shift (Syn.shift y)
-  have h' : Δ ⊢[PRAAx] crossEquivalent f g a b := by
-    simpa only [Fm.shift, Syn.shift, GaussianNameEquivalence.subst_crossEquivalent, Δ, a, b] using h.shift.shift
   exact imaginary_cross_at f g a b (var 1) (var 0) h'
 
 private theorem cross_at_later (f g : PR 2) (x y p r s : PTm n) (h : Γ ⊢[PRAAx] crossEquivalent f g x y)
@@ -141,15 +139,10 @@ theorem sinc_proper (f g : PR 2) (R S x y : PTm n)
     (hf : Γ ⊢[PRAAx] input f R x) (hg : Γ ⊢[PRAAx] input g S y) (h : Γ ⊢[PRAAx] crossEquivalent f g x y) :
     Γ ⊢[PRAAx] crossEquivalent (nameF f) (nameF g) (data f R x) (data g S y) := by
   apply cross_of_diagonal_rate _ _ _ _ (budget f g R S x y) (name_regular f R x hf) (name_regular g S y hg)
-  refine .allI ?_
+  ipra_enter with [hf' := hf, hg' := hg, hh' := h] using [GaussianRadiusExponentialName.subst_input,
+    GaussianNameEquivalence.subst_crossEquivalent]
   let Δ := Γ.map Fm.shift
   let sh (t : PTm n) := Syn.shift t
-  have hf' : Δ ⊢[PRAAx] input f (sh R) (sh x) := by
-    simpa only [Fm.shift, Syn.shift, GaussianRadiusExponentialName.subst_input, Δ, sh] using hf.shift
-  have hg' : Δ ⊢[PRAAx] input g (sh S) (sh y) := by
-    simpa only [Fm.shift, Syn.shift, GaussianRadiusExponentialName.subst_input, Δ, sh] using hg.shift
-  have hh' : Δ ⊢[PRAAx] crossEquivalent f g (sh x) (sh y) := by
-    simpa only [Fm.shift, Syn.shift, GaussianNameEquivalence.subst_crossEquivalent, Δ, sh] using h.shift
   simpa only [diagonalRate, Syn.shift, subst_data, subst_budget, Δ, sh] using
     diagonal_error f g (sh R) (sh S) (sh x) (sh y) (var 0) hf' hg' hh'
 

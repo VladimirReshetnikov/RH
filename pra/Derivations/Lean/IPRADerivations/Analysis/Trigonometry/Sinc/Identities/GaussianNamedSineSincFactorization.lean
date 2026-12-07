@@ -73,12 +73,10 @@ theorem original_sine_factors (f : PR 2) (R x : PTm n) (h : Γ ⊢[PRAAx] input 
   apply GaussianNamedDiagonalRate.cross_of_diagonal_rate _ _ _ _ (factorBudget f R x)
     (sine_regular _ _ _ (imaginary_input f R x h))
     (multiply_fast f (nameF f) x (data f R x) h.andE₁ (name_regular f R x h))
-  refine .allI ?_
+  ipra_enter with [ht := h] using [GaussianRadiusExponentialName.subst_input]
   let C := Γ.map Fm.shift
   let Rt := Syn.shift R
   let xt := Syn.shift x
-  have ht : C ⊢[PRAAx] input f Rt xt := by
-    simpa only [Fm.shift, Syn.shift, GaussianRadiusExponentialName.subst_input, C, Rt, xt] using h.shift
   simpa only [GaussianNamedDiagonalRate.diagonalRate, Syn.shift, subst_factorBudget, subst_data,
     GaussianNameArithmetic.subst_multiplyData, GaussianNamedSineFromExponential.subst_sineData, C, Rt, xt] using
     diagonal_factorization f Rt xt (var 0) ht

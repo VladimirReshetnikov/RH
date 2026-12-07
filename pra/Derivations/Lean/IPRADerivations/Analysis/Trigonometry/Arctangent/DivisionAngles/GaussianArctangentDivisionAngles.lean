@@ -137,8 +137,7 @@ theorem sample_axis_at (k m z p : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
 
 theorem imaginary_samples (k m z : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
     Γ ⊢[PRAAx] imaginarySamples nameF (data k m z) := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift m) := by simpa [Fm.shift,Syn.shift] using hm.shift
+  ipra_enter with [hs := hm]
   simpa only [imaginarySamples, Syn.shift, subst_data] using
     sample_axis_at (Syn.shift k) (Syn.shift m) (Syn.shift z) (var 0) hs
 

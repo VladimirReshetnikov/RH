@@ -172,10 +172,8 @@ theorem imaginary_root_cross (k m x : PTm n) (h : Γ ⊢[PRAAx] GaussianArctange
     ((imaginary_input nameF (num 4*k) (realRootData k m x)
       (wide_input (scale k oneCode) k one m x (le_refl one) h.andE₁ (natural_code_bound k))).andE₁)
     (GaussianArctangentDivisionAngles.name_regular k m x h)
-  refine .allI ?_
+  ipra_enter with [hs := h]
   let Δ := Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] GaussianArctangentDivisionAngles.source (Syn.shift k) (Syn.shift m) := by
-    simpa [Fm.shift, Syn.shift, Δ] using h.shift
   simpa only [diagonalRate,Syn.shift,subst_realRootData,GaussianArctangentDivisionAngles.subst_data,
     two,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,Δ] using
     diagonal_imaginary_root (Syn.shift k) (Syn.shift m) (Syn.shift x) (var 0) hs

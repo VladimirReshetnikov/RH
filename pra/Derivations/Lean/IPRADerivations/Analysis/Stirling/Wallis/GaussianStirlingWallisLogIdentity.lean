@@ -139,9 +139,7 @@ private theorem denominator_exp (r : PTm n) : Γ ⊢[PRAAx] crossEquivalent (E d
   exact cross_trans _ _ _ _ _ _ (cross_symm _ _ _ _ e) conv
 
 private theorem axis_of_real (f : PR 2) (x : PTm n) (h : Γ ⊢[PRAAx] realSamples f x) : Γ ⊢[PRAAx] axisSamples f x := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] realSamples f (Syn.shift x) := by
-    simpa [Fm.shift,Syn.shift] using h.shift
+  ipra_enter with [hs := h]
   exact (real_sample_at f _ (var 0) hs).andE₂
 
 theorem logarithmic_identity (r x : PTm n) (hn : Γ ⊢[PRAAx] le (num 6) (succ r)) :

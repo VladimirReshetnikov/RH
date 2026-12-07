@@ -206,10 +206,8 @@ theorem independent_rate (A B C R : PTm n) (h : Γ ⊢[PRAAx] source A B C R) :
   apply GaussianNamedLipschitzRate.independent_rate incrementF weightedF (incrementData A B C R) (weightedData A B C R)
     ((C*C)*bound R) (B*B) (cost A B C R)
     (positive_product _ _ h.andE₁ h.andE₁) hi hw
-  refine .allI ?_
+  ipra_enter with [hs := h] using [subst_source]
   let s (t : PTm n) := Syn.shift t
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (s A) (s B) (s C) (s R) := by
-    simpa only [s, Fm.shift, Syn.shift, subst_source] using h.shift
   simpa only [diagonalEnvelope, Syn.shift, s, subst_incrementData, subst_weightedData, subst_cost, subst_bound, PTm.subst_mul]
     using diagonal_at (s A) (s B) (s C) (s R) (var 0) hs
 

@@ -90,8 +90,7 @@ theorem axis_at (p r m x : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
 
 theorem imaginary_samples (r m x : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
     Γ ⊢[PRAAx] imaginarySamples angleF (angleData r m x) := by
-  refine .allI ?_
-  have hm' : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift m) := by simpa [Fm.shift,Syn.shift] using hm.shift
+  ipra_enter with [hm' := hm]
   simpa only [imaginarySamples,Syn.shift,GaussianCyclicExponentialRoots.subst_angleData] using
     axis_at (var 0) (Syn.shift r) (Syn.shift m) (Syn.shift x) hm'
 

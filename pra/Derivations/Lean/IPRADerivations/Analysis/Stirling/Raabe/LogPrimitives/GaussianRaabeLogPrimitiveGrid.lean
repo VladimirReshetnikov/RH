@@ -143,13 +143,10 @@ theorem finite_grid (p N A C D : PTm n)
   have new := positive_product _ _ (positive_product _ _ (positive_product _ _ hD
     (positive_product _ _ hA hA)) hN) hu
   have rows : Γ ⊢[PRAAx] localRows f g N x x (weight C D N) (rowNumerator p N A C) (rowDenominator p N A D) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [sa := hA, sd := hD, sn := hN] using [one]
     let s (v : PTm n) := Syn.shift v
     let Δ := lt (var 0) (s N)::Γ.map Fm.shift
-    have sa : Δ ⊢[PRAAx] le one (s A) := by simpa [Δ,s,Fm.shift,Syn.shift,one] using hA.shift.wk
-    have sd : Δ ⊢[PRAAx] le one (s D) := by simpa [Δ,s,Fm.shift,Syn.shift,one] using hD.shift.wk
-    have sn : Δ ⊢[PRAAx] le one (s N) := by simpa [Δ,s,Fm.shift,Syn.shift,one] using hN.shift.wk
-    simpa only [f,g,x,s,Δ,Syn.shift,subst_pairT,GaussianCompactRiemannName.subst_sampleData,
+    simpa [f,g,x,s,Δ,Syn.shift,subst_pairT,GaussianCompactRiemannName.subst_sampleData,
       GaussianRationalRiemannRefinement.subst_weight,subst_rowNumerator,subst_rowDenominator,
       ConciseIPRA.PTm.subst_zero] using
       row_error (s p) (var 0) (s N) (s A) (s C) (s D) sa sd sn Prf.hyp0

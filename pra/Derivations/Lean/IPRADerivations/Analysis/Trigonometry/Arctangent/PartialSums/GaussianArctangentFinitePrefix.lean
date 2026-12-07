@@ -126,13 +126,12 @@ private theorem total_estimate (j M L : PTm n) (hs : Γ ⊢[PRAAx] source M L)
       have eq := congrMul (.eqRefl M) (sum_zero (Γ := le zero M :: Γ) Qb (pairT M L))
       exact le_congr ((mul_zero M).eqSymm.eqTrans eq.eqSymm) (zero_mul (fact L)).eqSymm (le_refl zero)
     · simp [Products.fact,subst_repl_shift]
-      refine .impI ?_
+      ipra_enter [guard]
       let IH := le (var 0) (Syn.shift M) ⟶
         le (Syn.shift M*total (var 0) (Syn.shift M) (Syn.shift L)) (var 0*fact (Syn.shift L))
       let Δ := le (succ (var 0)) (Syn.shift M) :: IH :: Γ.map Fm.shift
       have hshift : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift M) (Syn.shift L) := by
         simpa only [Fm.shift,subst_source,Syn.shift] using hs.shift
-      have guard : Δ ⊢[PRAAx] lt (var 0) (Syn.shift M) := Prf.hyp0
       have previous : Δ ⊢[PRAAx] le (Syn.shift M*total (var 0) (Syn.shift M) (Syn.shift L))
           (var 0*fact (Syn.shift L)) :=
         .impE Prf.hyp1 (le_of_lt guard)

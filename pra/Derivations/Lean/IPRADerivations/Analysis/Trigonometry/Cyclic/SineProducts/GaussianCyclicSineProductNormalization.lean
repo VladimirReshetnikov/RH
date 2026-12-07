@@ -97,7 +97,7 @@ private theorem reversed_index (N i : PTm n) (h : Γ ⊢[PRAAx] lt i N) :
 
 theorem nonnegative_rows (p N x : PTm n) (hf : Γ ⊢[PRAAx] fine p (succ N)) :
     Γ ⊢[PRAAx] nonnegativeRows sineF p N (data N x) := by
-  refine .allI (.impI ?_)
+  ipra_enter [h] with [hf' := hf] using [fine]
   let P := Syn.shift p
   let J := Syn.shift N
   let X := Syn.shift x
@@ -106,8 +106,6 @@ theorem nonnegative_rows (p N x : PTm n) (hf : Γ ⊢[PRAAx] fine p (succ N)) :
   let r := succ (index J i)
   let m := succ J
   let u := GaussianCyclicExponentialRoots.sample P r (two*m) X
-  have h : Δ ⊢[PRAAx] lt i J := Prf.hyp0
-  have hf' : Δ ⊢[PRAAx] fine P m := by simpa [fine,Fm.shift,Syn.shift,Δ,P,J,m] using hf.shift.wk
   have order : Δ ⊢[PRAAx] lt r m :=
     le_congr (succ_eq_add_one _).eqSymm (succ_eq_add_one _).eqSymm (add_le_add_right one (reversed_index J i h))
   have real : Δ ⊢[PRAAx] nonnegative (realSine P r m X) := .andI

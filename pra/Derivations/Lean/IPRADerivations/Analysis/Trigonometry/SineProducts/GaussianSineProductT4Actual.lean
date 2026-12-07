@@ -222,7 +222,7 @@ theorem head_row_errors (z R B K x p : PTm n) (hR : Γ ⊢[PRAAx] le one R)
     (hz : Γ ⊢[PRAAx] ComplexLogarithmRemainder.bounded z (R*B)) :
     Γ ⊢[PRAAx] rowErrors paddedRow GaussianGammaEulerReflectionHead.body (rowData z R B K x (cofinalClock z R B K x p))
       (pairT z B) (num 96*(R*R)) (R*R) (squareDenominator R K) K := by
-  refine .allI (.impI ?_)
+  ipra_enter [hi] with [hr := hR, hk := hK, hb := hB] using [one]
   let Z := Syn.shift z
   let A := Syn.shift R
   let B' := Syn.shift B
@@ -232,12 +232,8 @@ theorem head_row_errors (z R B K x p : PTm n) (hR : Γ ⊢[PRAAx] le one R)
   let i : PTm (n+1) := var 0
   let t := cofinalClock Z A B' N X P
   let Δ := lt i N :: Γ.map Fm.shift
-  have hr : Δ ⊢[PRAAx] le one A := by simpa [Δ,Fm.shift,Syn.shift,A,one] using hR.shift.wk
-  have hk : Δ ⊢[PRAAx] le one N := by simpa [Δ,Fm.shift,Syn.shift,N,one] using hK.shift.wk
-  have hb : Δ ⊢[PRAAx] le one B' := by simpa [Δ,Fm.shift,Syn.shift,B',one] using hB.shift.wk
   have hz' : Δ ⊢[PRAAx] ComplexLogarithmRemainder.bounded Z (A*B') :=
     by simpa [Δ,Fm.shift,Syn.shift,Z,A,B'] using hz.shift.wk
-  have hi : Δ ⊢[PRAAx] lt i N := Prf.hyp0
   have hi' : Δ ⊢[PRAAx] lt i (halfIndex A N) := le_trans hi (cutoff_le_half_index A N hr hk)
   have bound := actual_head_row Z A B' N i X t hr hk hb hi hz' (clock_head Z A B' N X i P hi)
   simpa [rowErrors,Syn.shift,Z,A,B',N,X,P,i,t,Δ] using distance_congr

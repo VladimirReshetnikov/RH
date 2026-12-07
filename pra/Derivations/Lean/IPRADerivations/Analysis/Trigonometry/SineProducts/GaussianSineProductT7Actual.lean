@@ -58,11 +58,9 @@ theorem prefix_at (z R B x p : PTm n) (hs : Γ ⊢[PRAAx] GaussianGammaCanonical
 
 theorem prefix_rate (z R B x : PTm n) (hs : Γ ⊢[PRAAx] GaussianGammaCanonicalExponent.source z R B) :
     Γ ⊢[PRAAx] prefixRate z R B x (two+(one+one)) := by
-  refine .allI ?_
+  ipra_enter with [h := hs]
   let Δ := Γ.map Fm.shift
   let sh (a : PTm n) := Syn.shift a
-  have h : Δ ⊢[PRAAx] GaussianGammaCanonicalExponent.source (sh z) (sh R) (sh B) := by
-    simpa [Fm.shift,Syn.shift,Δ,sh] using hs.shift
   simpa only [prefixRate,Syn.shift,sh,Δ,PTm.subst_add,two,one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
     prefix_at (sh z) (sh R) (sh B) (sh x) (var 0) h
 

@@ -59,11 +59,10 @@ theorem rows_from_recurrence (N a b : PTm n) (h : Γ ⊢[PRAAx] source a b)
     (recurrence : ∀ {l : ℕ} {Δ : List (Fm PTm l)} (a b : PTm l),
       (Δ ⊢[PRAAx] source a b) → (Δ ⊢[PRAAx] stepLaw a b)) :
     Γ ⊢[PRAAx] localRows N a b := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hs := h]
   let X := Syn.shift a
   let Y := Syn.shift b
   let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] source X Y := by simpa [Fm.shift,Syn.shift,Δ,X,Y] using h.shift.wk
   exact recurrence _ _ (shifted_source X Y (var 0) hs)
 
 def sampleData (p a b : PTm n) : PTm n := pairT p (pairT a b)
@@ -173,7 +172,7 @@ theorem local_error (p s a b : PTm n) (h : Γ ⊢[PRAAx] source a b) (step : Γ 
 theorem error_rows (p s N a b : PTm n) (h : Γ ⊢[PRAAx] source a b) (hs : Γ ⊢[PRAAx] localRows N a b) :
     Γ ⊢[PRAAx] termsDistance dBody (backward aBody) N (sampleData p a b) (sampleData s a b)
       (errorNumerator p s) (errorDenominator p s) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hsrc := h, hr := hs]
   let l := Syn.shift a
   let b' := Syn.shift b
   let J := Syn.shift N
@@ -182,8 +181,6 @@ theorem error_rows (p s N a b : PTm n) (h : Γ ⊢[PRAAx] source a b) (hs : Γ �
   let i : PTm (n+1) := var 0
   let Δ := lt i J :: Γ.map Fm.shift
   let c := shifted l b' i
-  have hsrc : Δ ⊢[PRAAx] source l b' := by simpa [Fm.shift,Syn.shift,Δ,l,b'] using h.shift.wk
-  have hr : Δ ⊢[PRAAx] localRows J l b' := by simpa [Fm.shift,Syn.shift,Δ,l,b',J] using hs.shift.wk
   have step : Δ ⊢[PRAAx] stepLaw c b' := rows_at J l b' i hr Prf.hyp0
   have face := local_error P S c b' (shifted_source l b' i hsrc) step
   have e : Δ ⊢[PRAAx] shifted l b' (succ i) ≐ c+b' := by

@@ -176,8 +176,7 @@ theorem cycle_input (r x : PTm n) :
 theorem multiple_cycle_cross (r m x : PTm n) (h : Γ ⊢[PRAAx] source r m) :
     Γ ⊢[PRAAx] crossEquivalent multipleF cycleF (multipleData r m x) (cycleData r x) := by
   apply cross_of_diagonal_rate _ _ _ _ (r*two) (multiple_input r m x h).andE₁ (cycle_input r x).andE₁
-  refine .allI ?_
-  have hm : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift m) := by simpa [Fm.shift,Syn.shift,one] using h.andE₁.shift
+  ipra_enter with [hm := h.andE₁] using [one]
   simpa only [diagonalRate,Syn.shift,subst_multipleData,subst_cycleData,PTm.subst_mul,two,
     ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
     multiple_diagonal (var 0) (Syn.shift r) (Syn.shift m) (Syn.shift x) hm

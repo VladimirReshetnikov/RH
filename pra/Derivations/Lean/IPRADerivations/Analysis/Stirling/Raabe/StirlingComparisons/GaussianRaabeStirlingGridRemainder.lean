@@ -119,12 +119,9 @@ theorem quadrature_error (p N A D w : PTm n) (hN : Γ ⊢[PRAAx] le one N)
   let V := numerator p N A D
   let B := denominator p A
   have rows : Γ ⊢[PRAAx] termsDistance (differenceBody f g) constantBody N (pairT x x) c V B := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [sn := hN, sd := hD, sa := hDA] using [one]
     let s (t : PTm n) := Syn.shift t
     let Δ := lt (var 0) (s N)::Γ.map Fm.shift
-    have sn : Δ ⊢[PRAAx] le one (s N) := by simpa [Δ,s,Fm.shift,Syn.shift,one] using hN.shift.wk
-    have sd : Δ ⊢[PRAAx] le one (s D) := by simpa [Δ,s,Fm.shift,Syn.shift,one] using hD.shift.wk
-    have sa : Δ ⊢[PRAAx] le (s D) (s A) := by simpa [Δ,s,Fm.shift,Syn.shift] using hDA.shift.wk
     have i : Δ ⊢[PRAAx] le (var 0) (s N) := le_of_lt Prf.hyp0
     simpa only [Δ,s,f,g,x,c,V,B,Syn.shift,subst_pairT,GaussianCompactRiemannName.subst_sampleData,
       ConciseIPRA.PTm.subst_zero,constant_entry,GaussianRaabeStirlingRemainder.subst_constantSample,subst_numerator,

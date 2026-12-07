@@ -141,13 +141,10 @@ theorem strip_quadrature_error (p N A W D : PTm n)
   let x := sampleData p N (A+D) W D zero
   let y := sampleData p N A W D zero
   have rows : Γ ⊢[PRAAx] termsDistance f (sampleBody logEvaluator) N (pairT x y) y (num 8) (unit p) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [sn := hN, sa := hA, sd := hD] using [one]
     let s (v : PTm n) := Syn.shift v
     let Δ := lt (var 0) (s N)::Γ.map Fm.shift
-    have sn : Δ ⊢[PRAAx] le one (s N) := by simpa [Δ,s,Fm.shift,Syn.shift,one] using hN.shift.wk
-    have sa : Δ ⊢[PRAAx] le one (s A) := by simpa [Δ,s,Fm.shift,Syn.shift,one] using hA.shift.wk
-    have sd : Δ ⊢[PRAAx] le one (s D) := by simpa [Δ,s,Fm.shift,Syn.shift,one] using hD.shift.wk
-    simpa only [f,g,x,y,s,Δ,Syn.shift,subst_pairT,GaussianCompactRiemannName.subst_sampleData,
+    simpa [f,g,x,y,s,Δ,Syn.shift,subst_pairT,GaussianCompactRiemannName.subst_sampleData,
       PTm.subst_add,ConciseIPRA.PTm.subst_zero,LeanProofs.IPRA.PTm.subst_num,
       GaussianCoefficientNameBounds.subst_unit] using
       cell_error (var 0) (s p) (s N) (s A) (s W) (s D) sn sa sd

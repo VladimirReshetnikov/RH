@@ -223,11 +223,9 @@ private theorem negated_sample (s : Bool) (A B R x p : PTm n) (hB : Γ ⊢[PRAAx
 theorem negation (s : Bool) (A B R x : PTm n) (hB : Γ ⊢[PRAAx] le one B) (h : Γ ⊢[PRAAx] le A (R*B)) :
     Γ ⊢[PRAAx] crossEquivalent (negativeF nameF) nameF (negativeData (data s A B R x)) (data (!s) A B R x) := by
   apply equivalent_of_envelope _ _ _ _ three (negative_fast _ _ (regular s A B R x hB h)) (regular (!s) A B R x hB h)
-  refine .allI ?_
+  ipra_enter with [bs := hB, hs := h] using [one]
   let Δ := Γ.map Fm.shift
   let sh (a : PTm n) := Syn.shift a
-  have bs : Δ ⊢[PRAAx] le one (sh B) := by simpa [Δ,sh,Fm.shift,Syn.shift,one] using hB.shift
-  have hs : Δ ⊢[PRAAx] le (sh A) (sh R*sh B) := by simpa [Δ,sh,Fm.shift,Syn.shift] using h.shift
   have q := negative_sample_error nameF (data s (sh A) (sh B) (sh R) (sh x)) (var 0)
     (regular s (sh A) (sh B) (sh R) (sh x) bs hs)
   simpa only [Δ, sh, Syn.shift, subst_data, GaussianNameRingLaws.subst_negativeData, three, one, two, PTm.subst_add,

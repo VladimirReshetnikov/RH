@@ -146,8 +146,7 @@ theorem doubled_input (d m x : PTm n) (h : Γ ⊢[PRAAx] source d m) :
 theorem doubled_cross (d m x : PTm n) (h : Γ ⊢[PRAAx] source d m) :
     Γ ⊢[PRAAx] crossEquivalent doubledF angleF (doubledData d m x) (angleData d m x) := by
   apply cross_of_diagonal_rate _ _ _ _ two (doubled_input d m x h).andE₁ (angle_input d m x (cyclic_source d m h)).andE₁
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift d) (Syn.shift m) := by simpa [Fm.shift,Syn.shift] using h.shift
+  ipra_enter with [hs := h]
   simpa only [diagonalRate,Syn.shift,subst_doubledData,GaussianCyclicExponentialRoots.subst_angleData,
     two,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
     diagonal (var 0) (Syn.shift d) (Syn.shift m) (Syn.shift x) hs

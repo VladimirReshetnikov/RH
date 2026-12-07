@@ -138,10 +138,8 @@ theorem independent_observations (f : PR 2) (p s x M w : PTm n) (hs : Γ ⊢[PRA
 theorem equivalent (f : PR 2) (x M w : PTm n) (hs : Γ ⊢[PRAAx] source f x M) :
     Γ ⊢[PRAAx] crossEquivalent (nameF f) (GaussianRaabeNamedRightSide.nameF f)
       (data x M) (GaussianRaabeNamedRightSide.data f x M w) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [guard := hs] using [GaussianNamedGammaPositiveLower.subst_source]
   let sh (t : PTm n) := Syn.shift (Syn.shift t)
-  have guard : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] source f (sh x) (sh M) := by
-    simpa only [sh,Fm.shift,Syn.shift,GaussianNamedGammaPositiveLower.subst_source] using hs.shift.shift
   simpa only [crossEquivalent, Syn.shift, sh, subst_data, GaussianRaabeNamedRightSide.subst_data] using
     independent_observations f (var 1) (var 0) (sh x) (sh M) (sh w) guard
 

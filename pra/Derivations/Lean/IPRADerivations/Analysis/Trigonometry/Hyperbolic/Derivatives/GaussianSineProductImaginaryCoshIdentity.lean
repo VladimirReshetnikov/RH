@@ -149,12 +149,10 @@ theorem derivative_as_pi_cosh (A B R x : PTm n) (hB : Γ ⊢[PRAAx] le one B) (h
   apply equivalent_of_envelope _ _ _ _ (derivCost A B R x+coshCost A B R x)
     (derivative_regular A B R x hB hA)
     (multiply_fast _ _ _ _ (GaussianGammaHalfPiName.name_regular x) (cosh_regular A B R x hB hA))
-  refine .allI ?_
+  ipra_enter with [bs := hB, hs := hA] using [one]
   let Δ := Γ.map Fm.shift
   let sh (t : PTm n) := Syn.shift t
   let p : PTm (n+1) := var 0
-  have bs : Δ ⊢[PRAAx] le one (sh B) := by simpa [Δ,sh,Fm.shift,Syn.shift,one] using hB.shift
-  have hs : Δ ⊢[PRAAx] le (sh A) (sh R*sh B) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hA.shift
   have v := through_identity _ _ _ _ _ _ _ (unit_positive p)
     (derivative_at (sh A) (sh B) (sh R) (sh x) p bs hs)
     (cosh_product_at (sh A) (sh B) (sh R) (sh x) p bs hs)

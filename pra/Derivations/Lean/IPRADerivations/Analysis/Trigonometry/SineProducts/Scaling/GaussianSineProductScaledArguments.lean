@@ -116,12 +116,8 @@ theorem observation_bound_at (z R B m x p : PTm n) (hB : Γ ⊢[PRAAx] le one B)
 theorem observation_bound (z R B m x : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hm : Γ ⊢[PRAAx] le one m)
     (hz : Γ ⊢[PRAAx] ComplexLogarithmRemainder.bounded z (R*B)) :
     Γ ⊢[PRAAx] observationBound nameF (data z R B m x) (num 4*R) m := by
-  refine .allI ?_
+  ipra_enter with [hB' := hB, hm' := hm, hz' := hz] using [one]
   let Δ := Γ.map Fm.shift
-  have hB' : Δ ⊢[PRAAx] le one (Syn.shift B) := by simpa [Fm.shift,Syn.shift,Δ,one] using hB.shift
-  have hm' : Δ ⊢[PRAAx] le one (Syn.shift m) := by simpa [Fm.shift,Syn.shift,Δ,one] using hm.shift
-  have hz' : Δ ⊢[PRAAx] ComplexLogarithmRemainder.bounded (Syn.shift z) (Syn.shift R*Syn.shift B) := by
-    simpa [Fm.shift,Syn.shift,Δ] using hz.shift
   simpa only [observationBound,Syn.shift,subst_data,PTm.subst_mul,PTm.subst_num,Δ] using
     observation_bound_at (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift m) (Syn.shift x) (var 0) hB' hm' hz'
 

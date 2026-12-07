@@ -69,13 +69,12 @@ theorem reference_factors (z R B : PTm n) (hB : Γ ⊢[PRAAx] le one B)
 
 private theorem shifted_factors (f : PTm 2) (x C K : PTm n)
     (h : Γ ⊢[PRAAx] factorBounds f x C zero) : Γ ⊢[PRAAx] factorBounds f x C K := by
-  refine .allI ?_
+  ipra_enter with [hs := h]
   let Δ := Γ.map Fm.shift
   let x' := Syn.shift x
   let C' := Syn.shift C
   let K' := Syn.shift K
   let j : PTm (n+1) := var 0
-  have hs : Δ ⊢[PRAAx] factorBounds f x' C' zero := by simpa [Fm.shift,Syn.shift,Δ,x',C'] using h.shift
   have e : Δ ⊢[PRAAx] zero+(K'+j) ≐ K'+j := zero_add _
   exact distance_congr (congrInst2 f e (.eqRefl _)) (.eqRefl _) (.eqRefl _)
     (congrMul (congrSucc e) (congrSucc e)) (factor_bound_at f x' C' zero (K'+j) hs)

@@ -131,8 +131,7 @@ theorem multiple_half_power_cross (k m z : PTm n) (h : Γ ⊢[PRAAx] source k m)
     Γ ⊢[PRAAx] crossEquivalent multipleF halfPowerF (multipleData k m z) (halfPowerData k z) := by
   apply GaussianNamedDiagonalRate.cross_of_diagonal_rate _ _ _ _ (num 4*k)
     (multiple_input k m z h).andE₁ (half_power_input k z).andE₁
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift m) := by simpa [Fm.shift,Syn.shift] using h.andE₁.shift
+  ipra_enter with [hs := h.andE₁]
   simpa only [GaussianNamedDiagonalRate.diagonalRate,Syn.shift,subst_multipleData,subst_halfPowerData,
     PTm.subst_mul,PTm.subst_num] using multiple_distance (var 0) (Syn.shift k) (Syn.shift m) (Syn.shift z) hs
 

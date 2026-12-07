@@ -155,14 +155,10 @@ theorem quarter_cross (z C : PTm n) (h : Γ ⊢[PRAAx] boundedArguments z)
     Γ ⊢[PRAAx] crossEquivalent exponentialF constantF (exponentialData z) imaginaryPoint := by
   apply GaussianNamedDiagonalRate.cross_of_diagonal_rate _ _ _ _ (pw (num 3) radius*two+one+C)
     (GaussianRadiusExponentialName.name_regular _ _ _ (quarter_input z h)) (constant_regular _)
-  refine .allI ?_
+  ipra_enter with [hb := h, he := hf]
   let x := Syn.shift z
   let E := Syn.shift C
   let p : PTm (n+1) := var 0
-  have hb : Γ.map Fm.shift ⊢[PRAAx] boundedArguments x := by
-    simpa [Fm.shift,x,Syn.shift] using h.shift
-  have he : Γ.map Fm.shift ⊢[PRAAx] finiteEstimate x E := by
-    simpa [Fm.shift,x,E,Syn.shift] using hf.shift
   have comparison := distance_triangle_same _ _ _ _ _ _ (unit_positive p)
     (scheduled_comparison p x hb) (finite_estimate_at x E p he)
   simpa only [diagonalRate,exponentialF,exponentialData,radius,imaginaryPoint,imaginaryCode,x,E,p,Syn.shift,

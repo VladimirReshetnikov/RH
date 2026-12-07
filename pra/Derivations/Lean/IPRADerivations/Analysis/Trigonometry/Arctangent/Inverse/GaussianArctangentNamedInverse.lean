@@ -111,11 +111,9 @@ theorem raw_pair_error (f : PR 2) (p q x z : PTm n) (h : Γ ⊢[PRAAx] input f x
 
 theorem raw_regular (f : PR 2) (x z : PTm n) (h : Γ ⊢[PRAAx] input f x z) :
     Γ ⊢[PRAAx] GaussianFastValueCut.regular (rawF f) modulus x := by
-  refine .allI (.allI ?_)
+  ipra_enter with [hs := h]
   let X := Syn.shift (Syn.shift x)
   let Z := Syn.shift (Syn.shift z)
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] input f X Z := by
-    simpa [Fm.shift,Syn.shift,X,Z] using h.shift.shift
   simpa only [GaussianFastValueCut.regular,Syn.shift,modulus,PTm.subst_num,X] using
     distance_congr (raw_at f (var 1) X).eqSymm (raw_at f (var 0) X).eqSymm (.eqRefl _) (.eqRefl _)
       (raw_pair_error f (var 1) (var 0) X Z hs)

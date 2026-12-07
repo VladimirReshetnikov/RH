@@ -141,11 +141,7 @@ theorem identity (f : PR 2) (E k R x : PTm n) (h : Γ ⊢[PRAAx] input f R x) (h
       (sineData (scaledF f) (radius E R) (stageData E (succ k) x)) (multipleData f k R x) := by
   apply GaussianNamedDiagonalRate.cross_of_diagonal_rate _ _ _ _ (identityRadius f E k R x)
     (sine_regular _ _ _ (stage_input f E (succ k) R x h hi)) (multiple_regular f k R x h)
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] input f (Syn.shift R) (Syn.shift x) := by
-    simpa [Fm.shift,Syn.shift] using h.shift
-  have his : Γ.map Fm.shift ⊢[PRAAx] le (succ (Syn.shift k)) (Syn.shift E) := by
-    simpa only [Fm.shift,subst_le,Syn.shift,ConciseIPRA.PTm.subst_succ] using hi.shift
+  ipra_enter with [hs := h, his := hi] using [subst_le, ConciseIPRA.PTm.subst_succ]
   simpa only [GaussianNamedDiagonalRate.diagonalRate,Syn.shift,subst_identityRadius,subst_multipleData,
     GaussianNamedSineFromExponential.subst_sineData,GaussianBoundedIntegerExponentialStages.subst_radius,
     GaussianBoundedIntegerExponentialStages.subst_stageData,ConciseIPRA.PTm.subst_succ] using

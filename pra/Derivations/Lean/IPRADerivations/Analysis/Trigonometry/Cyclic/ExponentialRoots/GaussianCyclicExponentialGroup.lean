@@ -95,11 +95,9 @@ theorem sum_equal_cross (r s u v m x : PTm n) (hr : Γ ⊢[PRAAx] source r m) (h
     (hu : Γ ⊢[PRAAx] source u m) (hv : Γ ⊢[PRAAx] source v m) (e : Γ ⊢[PRAAx] r+s ≐ u+v) :
     Γ ⊢[PRAAx] crossEquivalent sumF sumF (sumData r s m x) (sumData u v m x) := by
   apply cross_of_diagonal_rate _ _ _ _ zero (sum_input r s m x hr hs).andE₁ (sum_input u v m x hu hv).andE₁
-  refine .allI ?_
+  ipra_enter with [h' := hr.andE₁, e' := e]
   let Δ := Γ.map Fm.shift
   let sh (t : PTm n) := Syn.shift t
-  have h' : Δ ⊢[PRAAx] le one (sh m) := by simpa [Fm.shift,Syn.shift,Δ,sh] using hr.andE₁.shift
-  have e' : Δ ⊢[PRAAx] sh r+sh s ≐ sh u+sh v := by simpa [Fm.shift,Syn.shift,Δ,sh] using e.shift
   have close := distance_congr (sum_equal_at (var 0) (sh r) (sh s) (sh u) (sh v) (sh m) (sh x) h' e').eqSymm
     (.eqRefl _) (.eqRefl _) (.eqRefl _)
     (distance_refl_zero (ap2 sumF (var 0) (sumData (sh u) (sh v) (sh m) (sh x))) (unit (var 0)) (unit_positive (var 0)))
@@ -121,10 +119,9 @@ theorem sum_index_cross (r s m x : PTm n) (hr : Γ ⊢[PRAAx] source r m) (hs : 
     (ht : Γ ⊢[PRAAx] source (r+s) m) :
     Γ ⊢[PRAAx] crossEquivalent sumF angleF (sumData r s m x) (angleData (r+s) m x) := by
   apply cross_of_diagonal_rate _ _ _ _ two (sum_input r s m x hr hs).andE₁ (angle_regular (r+s) m x ht)
-  refine .allI ?_
+  ipra_enter with [ht' := ht]
   let Δ := Γ.map Fm.shift
   let sh (t : PTm n) := Syn.shift t
-  have ht' : Δ ⊢[PRAAx] source (sh r+sh s) (sh m) := by simpa [Fm.shift,Syn.shift,Δ,sh] using ht.shift
   simpa only [diagonalRate,Syn.shift,subst_sumData,GaussianCyclicExponentialRoots.subst_angleData,PTm.subst_add,
     two,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,Δ,sh] using
     sum_index_at (var 0) (sh r) (sh s) (sh m) (sh x) ht'
@@ -170,8 +167,7 @@ private theorem endpoint_angle_at (p m x : PTm n) (hm : Γ ⊢[PRAAx] le one m) 
 theorem endpoint_angle_cross (m x : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
     Γ ⊢[PRAAx] crossEquivalent angleF fullTurnF (angleData m m x) (fullTurnData x) := by
   apply cross_of_diagonal_rate _ _ _ _ two (angle_regular m m x (.andI hm (le_refl _))) (original_full_turn_input x).andE₁
-  refine .allI ?_
-  have hm' : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift m) := by simpa [Fm.shift,Syn.shift] using hm.shift
+  ipra_enter with [hm' := hm]
   simpa [diagonalRate,Syn.shift,fullTurnData,GaussianArctangentExponentialPeriod.twiceData] using
     endpoint_angle_at (var 0) (Syn.shift m) (Syn.shift x) hm'
 

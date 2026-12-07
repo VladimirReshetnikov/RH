@@ -92,14 +92,9 @@ theorem original_extension_injective (f g a b c d : PR 2) (x y : PTm n)
     (h : Γ ⊢[PRAAx] crossEquivalent (nameF f) (nameF g) x y) :
     Γ ⊢[PRAAx] crossEquivalent f g x y := by
   apply cross_of_diagonal_rate _ _ _ _ (num 12) hf hg
-  refine .allI ?_
+  ipra_enter with [hs := hf, ht := hg, hu := hF, hv := hG, e := h]
   let X := Syn.shift x
   let Y := Syn.shift y
-  have hs : Γ.map Fm.shift ⊢[PRAAx] pointCN f X := by simpa [Fm.shift,Syn.shift,X] using hf.shift
-  have ht : Γ.map Fm.shift ⊢[PRAAx] pointCN g Y := by simpa [Fm.shift,Syn.shift,Y] using hg.shift
-  have hu : Γ.map Fm.shift ⊢[PRAAx] selected f a b X := by simpa [Fm.shift,Syn.shift,X] using hF.shift
-  have hv : Γ.map Fm.shift ⊢[PRAAx] selected g c d Y := by simpa [Fm.shift,Syn.shift,Y] using hG.shift
-  have e : Γ.map Fm.shift ⊢[PRAAx] crossEquivalent (nameF f) (nameF g) X Y := by simpa [Fm.shift,Syn.shift,X,Y] using h.shift
   simpa only [diagonalRate,Syn.shift,PTm.subst_num,X,Y] using
     injectivity_bound f g a b c d (var 0) X Y hs ht hu hv e
 
@@ -145,12 +140,9 @@ theorem original_left_inverse (f a b : PR 2) (x z : PTm n)
     Γ ⊢[PRAAx] crossEquivalent (GaussianArctangentNamedInverse.nameF (nameF f)) f
       (GaussianArctangentNamedInverse.data x) x := by
   apply cross_of_diagonal_rate _ _ _ _ (num 14) (GaussianArctangentNamedInverse.name_regular _ _ _ hi) hf
-  refine .allI ?_
+  ipra_enter with [hf' := hf, hs' := hs, hi' := hi]
   let X := Syn.shift x
   let Z := Syn.shift z
-  have hf' : Γ.map Fm.shift ⊢[PRAAx] pointCN f X := by simpa [Fm.shift,Syn.shift,X] using hf.shift
-  have hs' : Γ.map Fm.shift ⊢[PRAAx] selected f a b X := by simpa [Fm.shift,Syn.shift,X] using hs.shift
-  have hi' : Γ.map Fm.shift ⊢[PRAAx] input (nameF f) X Z := by simpa [Fm.shift,Syn.shift,X,Z] using hi.shift
   simpa only [diagonalRate,Syn.shift,GaussianArctangentNamedInverse.subst_data,PTm.subst_num,X] using
     left_inverse_bound f a b (var 0) X Z hf' hs' hi'
 

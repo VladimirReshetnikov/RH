@@ -82,10 +82,9 @@ theorem weak_local_bounds (p a b : PTm n) (hs : Γ ⊢[PRAAx] source a b) : Γ �
     (weak_sample_upper p a b hs)
 
 theorem all_rows (a b : PTm n) (hs : Γ ⊢[PRAAx] source a b) : Γ ⊢[PRAAx] allRows a b := by
-  refine .allI (.allI ?_)
+  ipra_enter with [hs' := hs]
   let sh (u : PTm n) := Syn.shift (Syn.shift u)
   let Δ := (Γ.map Fm.shift).map Fm.shift
-  have hs' : Δ ⊢[PRAAx] source (sh a) (sh b) := by simpa [Fm.shift,Syn.shift,sh,Δ] using hs.shift.shift
   simpa [allRows,GaussianStirlingFiniteTelescopeBounds.rows,Syn.shift,sh,Δ] using
     weak_local_bounds (var 1) (shifted (sh a) (sh b) (var 0)) (sh b) (shifted_source _ _ _ hs')
 

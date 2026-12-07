@@ -52,9 +52,7 @@ theorem raw_regular_at (f : PR 2) (k p q x : PTm n) (h : Γ ⊢[PRAAx] pointCN f
 
 theorem raw_regular (f : PR 2) (k x : PTm n) (h : Γ ⊢[PRAAx] pointCN f x) :
     Γ ⊢[PRAAx] GaussianFastValueCut.regular (rawF f) (modulus f k x) (rawData k x) := by
-  refine .allI (.allI ?_)
-  have hs : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] pointCN f (Syn.shift (Syn.shift x)) := by
-    simpa only [Fm.shift,GaussianEuclideanDistanceName.subst_pointCN,Syn.shift] using h.shift.shift
+  ipra_enter with [hs := h] using [GaussianEuclideanDistanceName.subst_pointCN]
   simpa only [GaussianFastValueCut.regular,Syn.shift,subst_modulus,subst_rawData] using
     raw_regular_at f (Syn.shift (Syn.shift k)) (var 1) (var 0) (Syn.shift (Syn.shift x)) hs
 

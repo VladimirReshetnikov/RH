@@ -79,18 +79,13 @@ theorem extend_guard (z R B a d L : PTm n)
     (hz : Γ ⊢[PRAAx] ComplexLogarithmRemainder.bounded z (R*B))
     (ha : Γ ⊢[PRAAx] le a d) (h : Γ ⊢[PRAAx] poleGuard z B a d (guardCutoff R)) :
     Γ ⊢[PRAAx] poleGuard z B a d L := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hh := h, hd := hz, adj := ha] using [guardCutoff]
   let Δ := le (var 0) (Syn.shift L) :: Γ.map Fm.shift
   let z' := Syn.shift z
   let R' := Syn.shift R
   let B' := Syn.shift B
   let a' := Syn.shift a
   let d' := Syn.shift d
-  have hh : Δ ⊢[PRAAx] poleGuard z' B' a' d' (guardCutoff R') := by
-    simpa [Δ,z',R',B',a',d',guardCutoff,Fm.shift,Syn.shift] using h.shift.wk
-  have hd : Δ ⊢[PRAAx] ComplexLogarithmRemainder.bounded z' (R'*B') := by
-    simpa [Δ,z',R',B',Fm.shift,Syn.shift] using hz.shift.wk
-  have adj : Δ ⊢[PRAAx] le a' d' := by simpa [Δ,a',d',Fm.shift,Syn.shift] using ha.shift.wk
   have later : Δ ⊢[PRAAx] le (succ R') (guardCutoff R') := by
     apply le_of_eq_add (d := R')
     unfold guardCutoff

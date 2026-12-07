@@ -94,15 +94,13 @@ theorem root_gap_at (p k l J z : PTm n) (hk : Γ ⊢[PRAAx] le one k) (hkl : Γ 
 
 private theorem root_separation_from (p J z i : PTm n) (hf : Γ ⊢[PRAAx] fine p J) :
     Γ ⊢[PRAAx] separationFrom (roots p J z) (rootDenominator J) i := by
-  refine .allI (.impI (.impI ?_))
+  ipra_enter [hin, order] with [hf' := hf]
   let P := Syn.shift p
   let N := Syn.shift J
   let Z := Syn.shift z
   let I := Syn.shift i
   let j : PTm (n+1) := var 0
   let Δ := lt I j :: lt j (length (roots P N Z)) :: Γ.map Fm.shift
-  have hf' : Δ ⊢[PRAAx] fine P N := by simpa [Δ,Fm.shift,Syn.shift,P,N,Z,I,j] using hf.shift.wk.wk
-  have order : Δ ⊢[PRAAx] lt I j := Prf.hyp0
   have hj : Δ ⊢[PRAAx] lt j N := lt_congr (.eqRefl _) (roots_length P N Z) Prf.hyp1
   have hi := lt_of_lt_of_le order (le_of_lt hj)
   have succOrder : Δ ⊢[PRAAx] lt (succ I) (succ j) :=

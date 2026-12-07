@@ -121,7 +121,7 @@ private theorem shifted_fine (p N : PTm n) (hf : Γ ⊢[PRAAx] fine (succ N) p) 
 
 private theorem separation_from (p N x i : PTm n) (hf : Γ ⊢[PRAAx] fine (succ N) p) :
     Γ ⊢[PRAAx] separationFrom (roots p N x) (denominator (succ N)) i := by
-  refine .allI (.impI (.impI ?_))
+  ipra_enter [hin, hij]
   let P := Syn.shift p
   let J := Syn.shift N
   let X := Syn.shift x
@@ -129,7 +129,6 @@ private theorem separation_from (p N x i : PTm n) (hf : Γ ⊢[PRAAx] fine (succ
   let r : PTm (n+1) := var 0
   let Δ := lt I r :: lt r (length (roots P J X)) :: Γ.map Fm.shift
   have hr : Δ ⊢[PRAAx] lt r J := lt_congr (.eqRefl _) (roots_length P J X) Prf.hyp1
-  have hij : Δ ⊢[PRAAx] lt I r := Prf.hyp0
   have hi := lt_of_lt_of_le hij (le_of_lt hr)
   have hsep := pair_margin_at P (succ I) (succ r) (succ J) X
     (succ_lt_congr I r hij) (succ_lt_congr r J hr) (shifted_fine p N hf).wk.wk

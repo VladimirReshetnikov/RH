@@ -53,7 +53,7 @@ theorem raw_at (p N a b : PTm n) : Γ ⊢[PRAAx] ap2 rawF p (rawData N a b) ≐ 
 
 private theorem raw_rows (p q N a b : PTm n) (hs : Γ ⊢[PRAAx] source a b) :
     Γ ⊢[PRAAx] termsDistance dBody dBody N (sampleData p a b) (sampleData q a b) (unit p+unit q) (unit p*unit q) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [h := hs]
   let X := Syn.shift a
   let Y := Syn.shift b
   let P := Syn.shift p
@@ -61,7 +61,6 @@ private theorem raw_rows (p q N a b : PTm n) (hs : Γ ⊢[PRAAx] source a b) :
   let i : PTm (n+1) := var 0
   let Δ := lt i (Syn.shift N) :: Γ.map Fm.shift
   let t := shifted X Y i
-  have h : Δ ⊢[PRAAx] source X Y := by simpa [Fm.shift,Syn.shift,Δ,X,Y] using hs.shift.wk
   have g := shifted_source X Y i h
   have regularD := GaussianStirlingDifference.name_regular t Y g.andE₁ g.andE₂
   have d := point_at D (GaussianStirlingDifference.data t Y) P Q regularD
@@ -125,12 +124,11 @@ theorem telescope_cross (N a b : PTm n) (hs : Γ ⊢[PRAAx] source a b) :
     Γ ⊢[PRAAx] crossEquivalent nameF G (data N a b) (endpointData N a b) := by
   apply GaussianNameRingLaws.equivalent_of_envelope _ _ _ _ (num 9*N+num 7)
     (name_regular N a b hs) (endpoint_regular N a b hs)
-  refine .allI ?_
+  ipra_enter with [h := hs]
   let X := Syn.shift a
   let Y := Syn.shift b
   let J := Syn.shift N
   let Δ := Γ.map Fm.shift
-  have h : Δ ⊢[PRAAx] source X Y := by simpa [Fm.shift,Syn.shift,Δ,X,Y] using hs.shift
   simpa [rawDiagonal,Syn.shift,Δ,X,Y,J] using named_diagonal_error (var 0) J X Y h
 
 theorem actual_Stirling_named_telescope_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 3

@@ -48,11 +48,9 @@ theorem rescale (s : Bool) (A B k R x : PTm n) (hB : Γ ⊢[PRAAx] le one B)
   have hs : Γ ⊢[PRAAx] le (k*A) (R*(k*B)) :=
     le_congr (.eqRefl (k*A)) (by ipra_ring) (le_mul_mono (le_refl k) hA)
   apply equal_samples_cross _ _ _ _ (regular s _ _ R x (positive_product k B hk hB) hs) (regular s A B R x hB hA)
-  refine .allI ?_
+  ipra_enter with [bs := hB, ks := hk] using [one]
   let Δ := Γ.map Fm.shift
   let sh (t : PTm n) := Syn.shift t
-  have bs : Δ ⊢[PRAAx] le one (sh B) := by simpa [Δ,sh,Fm.shift,Syn.shift,one] using hB.shift
-  have ks : Δ ⊢[PRAAx] le one (sh k) := by simpa [Δ,sh,Fm.shift,Syn.shift,one] using hk.shift
   simpa only [GaussianNameConjugation.pointwiseEqual,GaussianPiRationalScale.subst_data,PTm.subst_mul,
     Δ,sh,Syn.shift] using sample_rescale s (sh A) (sh B) (sh k) (sh R) (sh x) (var 0) bs ks
 

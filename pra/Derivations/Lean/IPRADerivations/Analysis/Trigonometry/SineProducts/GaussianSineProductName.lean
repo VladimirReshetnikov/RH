@@ -160,11 +160,8 @@ theorem sample_pair (z R B p q : PTm n) (hB : Γ ⊢[PRAAx] le one B)
 theorem name_regular (z R B : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (hz : Γ ⊢[PRAAx] ComplexLogarithmRemainder.bounded z (R*B)) :
     Γ ⊢[PRAAx] pointCN nameF (data z R B) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [hb := hB, hd := hz]
   let t := fun x : PTm n => Syn.shift (Syn.shift x)
-  have hb : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] le one (t B) := by simpa [Fm.shift,Syn.shift,t] using hB.shift.shift
-  have hd : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx]
-      ComplexLogarithmRemainder.bounded (t z) (t R*t B) := by simpa [Fm.shift,Syn.shift,t] using hz.shift.shift
   simpa only [pointCN,data,Syn.shift,t,subst_pairT,GaussianEuclideanPointDistance.unit,unit] using
     sample_pair (t z) (t R) (t B) (var 1) (var 0) hb hd
 

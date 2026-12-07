@@ -66,9 +66,7 @@ theorem original_sine_bound (f : PR 2) (p R x : PTm n) (hf : Γ ⊢[PRAAx] input
 
 theorem original_sine_bounds (f : PR 2) (R x : PTm n) (hf : Γ ⊢[PRAAx] input f R x) :
     Γ ⊢[PRAAx] GaussianSineNormalizedSampleName.bound (sineF f) (sineDisk f R x) (sineData f R x) := by
-  refine .allI ?_
-  have h : Γ.map Fm.shift ⊢[PRAAx] input f (Syn.shift R) (Syn.shift x) := by
-    simpa [Fm.shift,Syn.shift] using hf.shift
+  ipra_enter with [h := hf]
   simpa only [GaussianRootApproximationWitness.pointBounds,Syn.shift,GaussianNamedSineFromExponential.subst_sineData,subst_sineDisk] using
     original_sine_bound f (var 0) (Syn.shift R) (Syn.shift x) h
 
@@ -164,9 +162,7 @@ theorem even_recurrence_cross (f : PR 2) (J R x z : PTm n) (hf : Γ ⊢[PRAAx] i
       (recurrenceData f (two*J) R x) (scaledPolynomialData f J R x z) := by
   apply GaussianNamedDiagonalRate.cross_of_diagonal_rate _ _ _ _ (bridgeRadius f J R x z)
     (recurrence_regular f (two*J) R x hf) (scaled_polynomial_regular f J R x z hf)
-  refine .allI ?_
-  have h : Γ.map Fm.shift ⊢[PRAAx] input f (Syn.shift R) (Syn.shift x) := by
-    simpa [Fm.shift,Syn.shift] using hf.shift
+  ipra_enter with [h := hf]
   simpa only [GaussianNamedDiagonalRate.diagonalRate,Syn.shift,GaussianNamedSineMultipleAngle.subst_recurrenceData,
     subst_scaledPolynomialData,subst_bridgeRadius,PTm.subst_mul,two,one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
     even_recurrence_at f (var 0) (Syn.shift J) (Syn.shift R) (Syn.shift x) (Syn.shift z) h

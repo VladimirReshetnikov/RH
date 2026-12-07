@@ -129,10 +129,7 @@ theorem zero_cross (z R B m x : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hm : Γ �
     Γ ⊢[PRAAx] crossEquivalent nameF constantF (data z R B m x) qzero := by
   have inside : Γ ⊢[PRAAx] ComplexLogarithmRemainder.bounded z (R*B) := le_congr hz.eqSymm (.eqRefl _) (zero_le _)
   apply equal_samples_cross _ _ _ _ (name_regular z R B m x hB hm inside) (constant_regular qzero)
-  refine .allI ?_
-  have hb' : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift B) := by simpa [Fm.shift,Syn.shift,one] using hB.shift
-  have hm' : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift m) := by simpa [Fm.shift,Syn.shift,one] using hm.shift
-  have hz' : Γ.map Fm.shift ⊢[PRAAx] normSq (Syn.shift z) ≐ zero := by simpa [Fm.shift,Syn.shift] using hz.shift
+  ipra_enter with [hb' := hB, hm' := hm, hz' := hz] using [one]
   simpa [pointwiseEqual,Syn.shift] using (zero_at (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift m)
     (Syn.shift x) (var 0) hb' hm' hz').eqTrans (constant_at (var 0) qzero).eqSymm
 

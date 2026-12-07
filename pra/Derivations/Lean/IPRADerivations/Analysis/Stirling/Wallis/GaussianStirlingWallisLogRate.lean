@@ -113,13 +113,12 @@ theorem wallis_lower (p r x : PTm n) (h : Γ ⊢[PRAAx] le (num 6) (succ r)) :
 theorem positive_wall (r x : PTm n) (h : Γ ⊢[PRAAx] le (num 6) (succ r)) :
     Γ ⊢[PRAAx] GaussianNamedRightHalfPlane.source wallisF (wallisData r x) two := by
   refine .andI (wallis_regular r x) (.andI (le_succ_self one) ?_)
-  refine .allI (.allI ?_)
+  ipra_enter with [hn := h]
   let R := Syn.shift (Syn.shift r)
   let X := Syn.shift (Syn.shift x)
   let Δ := (Γ.map Fm.shift).map Fm.shift
   let p : PTm (n+2) := var 1
   let q : PTm (n+2) := var 0
-  have hn : Δ ⊢[PRAAx] le (num 6) (succ R) := by simpa [Fm.shift,Syn.shift,R,Δ] using h.shift.shift
   have e := wallis_lower q R X hn
   have wide := RationalValueBounds.upper_one_error (D := unit p) (unit_positive q) (le_refl _) e
   have align := upper_congr (congrFst (constant_at p (marginPoint two))).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _) wide

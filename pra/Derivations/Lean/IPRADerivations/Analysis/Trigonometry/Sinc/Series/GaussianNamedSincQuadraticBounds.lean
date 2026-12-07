@@ -46,11 +46,7 @@ theorem bounded_samples_of_observation_bound (f : PR 2) (x A B R : PTm n)
     (hB : Γ ⊢[PRAAx] le one B) (hR : Γ ⊢[PRAAx] le A (R*B))
     (h : Γ ⊢[PRAAx] observationBound f x A B) :
     Γ ⊢[PRAAx] GaussianRadiusExponentialName.boundedSamples f R x := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] observationBound f (Syn.shift x) (Syn.shift A) (Syn.shift B) := by
-    simpa [Fm.shift,Syn.shift] using h.shift
-  have hr : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift A) (Syn.shift R*Syn.shift B) := by
-    simpa [Fm.shift,Syn.shift] using hR.shift
+  ipra_enter with [hs := h, hr := hR]
   exact bounded_radius_mono _ _ _ _ _ (Order.shift_one_le hB) (le_refl one)
     (le_congr (by ipra_ring) (.eqRefl _) hr) (observation_bound_at _ _ _ _ (var 0) hs)
 
@@ -109,13 +105,11 @@ theorem zero_is_one (f : PR 2) (R x : PTm n)
     (h : Γ ⊢[PRAAx] observationBound f x zero one) :
     Γ ⊢[PRAAx] crossEquivalent (nameF f) constantF (data f R x) qone := by
   apply cross_of_diagonal_rate _ _ _ _ zero (GaussianNamedSinc.name_regular f R x hf) (constant_regular _)
-  refine .allI ?_
+  ipra_enter with [ht := h] using [one]
   let C := Γ.map Fm.shift
   let Rt := Syn.shift R
   let xt := Syn.shift x
   let p : PTm (n+1) := var 0
-  have ht : C ⊢[PRAAx] observationBound f xt zero one := by
-    simpa [Fm.shift, Syn.shift, C, xt, one] using h.shift
   have hl := quadratic_bound f Rt xt zero one p (le_refl one) (zero_le one) ht
   have hD : C ⊢[PRAAx] le one (two*(one*one)) :=
     positive_product _ _ (le_succ_self one) (positive_product _ _ (le_refl one) (le_refl one))

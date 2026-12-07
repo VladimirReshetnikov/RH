@@ -111,13 +111,9 @@ theorem product_identification (z R B x A : PTm n) (hs : Γ ⊢[PRAAx] GaussianG
     Γ ⊢[PRAAx] productIdentification z R B x := by
   apply cross_of_diagonal_rate S T (GaussianSineProductName.data z R B) (sincData z B x) (one+A)
     (GaussianSineProductName.name_regular z R B hs.andE₂.andE₁ hs.andE₂.andE₂) (sinc_regular z B x)
-  refine .allI ?_
+  ipra_enter with [hsrc := hs, hr := hA] using [subst_prefixRate]
   let Δ := Γ.map Fm.shift
   let sh (a : PTm n) := Syn.shift a
-  have hsrc : Δ ⊢[PRAAx] GaussianGammaCanonicalExponent.source (sh z) (sh R) (sh B) := by
-    simpa [Fm.shift,Syn.shift,Δ,sh] using hs.shift
-  have hr : Δ ⊢[PRAAx] prefixRate (sh z) (sh R) (sh B) (sh x) (sh A) := by
-    simpa only [Fm.shift,Syn.shift,subst_prefixRate,Δ,sh] using hA.shift
   simpa only [diagonalRate,Syn.shift,subst_sincData,GaussianSineProductName.data,subst_pairT,
     PTm.subst_add,one,ConciseIPRA.PTm.subst_zero,ConciseIPRA.PTm.subst_succ,Δ,sh] using
     diagonal_at (sh z) (sh R) (sh B) (sh x) (sh A) (var 0) hsrc (rate_at _ _ _ _ _ _ hr)

@@ -112,14 +112,13 @@ private theorem prefix_zero (p J z s B D : PTm n) : Γ ⊢[PRAAx] prefixLaw p J 
 private theorem prefix_succ (p J z s B D k : PTm n) (hd : Γ ⊢[PRAAx] le one D)
     (hs : Γ ⊢[PRAAx] bounded s B one) (hm : Γ ⊢[PRAAx] sineMargins p J z D)
     (previous : Γ ⊢[PRAAx] prefixLaw p J z s B D k) : Γ ⊢[PRAAx] prefixLaw p J z s B D (succ k) := by
-  refine .impI ?_
+  ipra_enter [step]
   let Δ := le (succ k) J :: Γ
   let r := monus J (succ k)
   let a := sineSample p (succ r) J z
   let R := roots p J z
   let y := fromSine s
   let four := naturalPoint (num 4 : PTm n)
-  have step : Δ ⊢[PRAAx] lt k J := Prf.hyp0
   have rj : Δ ⊢[PRAAx] lt r J := le_of_eq_add (d := k) (AnalyticNumberTheory.Totatives.split_lt step)
   have root := roots_at p J z r rj
   have hm' := sine_margin_at p J z D r hm.wk rj

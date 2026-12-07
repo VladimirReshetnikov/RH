@@ -59,17 +59,11 @@ theorem imaginary_order_congr (f f' g' g : PR 2) (x x' y' y : PTm n)
     (hg : Γ ⊢[PRAAx] crossEquivalent g' g y' y)
     (hOrder : Γ ⊢[PRAAx] imaginaryOrder f' g' x' y') :
     Γ ⊢[PRAAx] imaginaryOrder f g x y := by
-  refine .allI (.allI ?_)
+  ipra_enter with [left := hf, right := hg, order := hOrder] using [subst_imaginaryOrder]
   let X := Syn.shift (Syn.shift x)
   let X' := Syn.shift (Syn.shift x')
   let Y' := Syn.shift (Syn.shift y')
   let Y := Syn.shift (Syn.shift y)
-  have left : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] crossEquivalent f f' X X' := by
-    simpa [Fm.shift,Syn.shift,X,X'] using hf.shift.shift
-  have right : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] crossEquivalent g' g Y' Y := by
-    simpa [Fm.shift,Syn.shift,Y',Y] using hg.shift.shift
-  have order : (Γ.map Fm.shift).map Fm.shift ⊢[PRAAx] imaginaryOrder f' g' X' Y' := by
-    simpa only [Fm.shift,subst_imaginaryOrder,Syn.shift,X',Y'] using hOrder.shift.shift
   exact imaginary_order_congr_at f f' g' g X X' Y' Y (var 1) (var 0) left right order
 
 theorem actual_named_arctangent_imaginary_order_transport_closed (f f' g' g : PR 2) :

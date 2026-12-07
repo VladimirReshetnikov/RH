@@ -53,13 +53,12 @@ theorem axis_disk (A B R : PTm n) (h : Γ ⊢[PRAAx] le A (R*B)) :
 theorem product_bound (A B R N : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hA : Γ ⊢[PRAAx] le A (R*B)) :
     Γ ⊢[PRAAx] bounded (product A B N) (productBound R) one := by
   apply GaussianInverseSquareProductGrowth.uniform_bound body (pairT (axisNumerator A) B) (R*R) N
-  refine .allI ?_
+  ipra_enter with [hs := hB] using [one]
   let Δ := Γ.map Fm.shift
   let s (t : PTm n) := Syn.shift t
   have hd : Δ ⊢[PRAAx] ComplexLogarithmRemainder.bounded (axisNumerator (s A)) (s R*s B) := by
     simpa only [Δ, s, Fm.shift, Syn.shift, ComplexLogarithmRemainder.subst_bounded,
       GaussianSineProductImaginaryLogDerivative.subst_axisNumerator, PTm.subst_mul] using (axis_disk A B R hA).shift
-  have hs : Δ ⊢[PRAAx] le one (s B) := by simpa [Δ, s, Fm.shift, Syn.shift, one] using hB.shift
   simpa only [factorBounds, Syn.shift, s, subst_pairT, GaussianSineProductImaginaryLogDerivative.subst_axisNumerator,
     PTm.subst_mul, ConciseIPRA.PTm.subst_zero, Δ] using
     distance_congr ((square_factor_at (var 0) (axisNumerator (s A)) (s B)).eqSymm.eqTrans

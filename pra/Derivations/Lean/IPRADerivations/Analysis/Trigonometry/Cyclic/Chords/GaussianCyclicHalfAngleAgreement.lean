@@ -166,8 +166,7 @@ theorem endpoint_angle_cross (m x : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
     Γ ⊢[PRAAx] crossEquivalent angleF twiceF (angleData m (two*m) x) (twiceData x) := by
   apply cross_of_diagonal_rate _ _ _ _ two
     (angle_input m (two*m) x (half_source m m (.andI hm (le_refl _)))).andE₁ (half_turn_input x).andE₁
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift m) := by simpa [Fm.shift,Syn.shift,one] using hm.shift
+  ipra_enter with [hs := hm] using [one]
   simpa [diagonalRate,twiceData,Syn.shift,two,one] using endpoint_diagonal (var 0) (Syn.shift m) (Syn.shift x) hs
 
 theorem endpoint_exp_cross (m x : PTm n) (hm : Γ ⊢[PRAAx] le one m) :

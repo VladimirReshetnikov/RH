@@ -64,21 +64,17 @@ theorem zero_observation_bound (f : PR 2) (x : PTm n) (h : Γ ⊢[PRAAx] zeroSam
 theorem scaled_zero_samples (z R B m x : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hm : Γ ⊢[PRAAx] le one m)
     (hz : Γ ⊢[PRAAx] normSq z ≐ zero) :
     Γ ⊢[PRAAx] zeroSamples nameF (data z R B m x) := by
-  refine .allI ?_
-  have hB' : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift B) := by simpa [Fm.shift,Syn.shift,one] using hB.shift
-  have hm' : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift m) := by simpa [Fm.shift,Syn.shift,one] using hm.shift
-  have hz' : Γ.map Fm.shift ⊢[PRAAx] normSq (Syn.shift z) ≐ zero := by simpa [Fm.shift,Syn.shift] using hz.shift
+  ipra_enter with [hB' := hB, hm' := hm, hz' := hz] using [one]
   simpa [zeroSamples,Syn.shift] using zero_at (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift m) (Syn.shift x)
     (var 0) hB' hm' hz'
 
 theorem natural_multiple_zero_samples (f : PR 2) (E m x : PTm n) (h : Γ ⊢[PRAAx] zeroSamples f x) :
     Γ ⊢[PRAAx] zeroSamples (GaussianNamedNaturalScale.nameF f) (GaussianNamedNaturalScale.data E m x) := by
-  refine .allI ?_
+  ipra_enter with [hs := h]
   let y := Syn.shift x
   let N := Syn.shift E
   let M := Syn.shift m
   let p : PTm (n+1) := var 0
-  have hs : Γ.map Fm.shift ⊢[PRAAx] zeroSamples f y := by simpa [y,Fm.shift,Syn.shift] using h.shift
   have e := zero_sample_at f y (GaussianNamedNaturalScale.clock p N) hs
   have q := (GaussianNamedNaturalScale.sample_at f p N M y).eqTrans
     ((natScale_congr (.eqRefl _) e).eqTrans ((natScale_as_product _ _).eqTrans (qmul_zero_right _)))
@@ -86,20 +82,18 @@ theorem natural_multiple_zero_samples (f : PR 2) (E m x : PTm n) (h : Γ ⊢[PRA
 
 theorem imaginary_zero_samples (f : PR 2) (x : PTm n) (h : Γ ⊢[PRAAx] zeroSamples f x) :
     Γ ⊢[PRAAx] zeroSamples (imaginaryF f) x := by
-  refine .allI ?_
+  ipra_enter with [hs := h]
   let y := Syn.shift x
-  have hs : Γ.map Fm.shift ⊢[PRAAx] zeroSamples f y := by simpa [y,Fm.shift,Syn.shift] using h.shift
   exact (imaginary_at f (var 0) y).eqTrans
     ((qmul_congr (.eqRefl _) (zero_sample_at f y (var 0) hs)).eqTrans (qmul_zero_right _))
 
 private theorem exponential_one (f : PR 2) (R x : PTm n) (hi : Γ ⊢[PRAAx] input f R x) (hz : Γ ⊢[PRAAx] zeroSamples f x) :
     Γ ⊢[PRAAx] crossEquivalent (GaussianRadiusExponentialName.nameF f) constantF (GaussianRadiusExponentialName.data R x) qone := by
   apply equal_samples_cross _ _ _ _ (GaussianRadiusExponentialName.name_regular f R x hi) (constant_regular qone)
-  refine .allI ?_
+  ipra_enter with [hz' := hz]
   let r := Syn.shift R
   let y := Syn.shift x
   let p : PTm (n+1) := var 0
-  have hz' : Γ.map Fm.shift ⊢[PRAAx] zeroSamples f y := by simpa [y,Fm.shift,Syn.shift] using hz.shift
   have atInput := zero_sample_at f y (GaussianRadiusExponentialName.inputPrecision r p) hz'
   have e := (GaussianRadiusExponentialName.sample_at f r p y).eqTrans
     ((GaussianRationalFiniteSum.sum_index_congr GaussianRationalPolynomialExponential.scalarBody (.eqRefl _) atInput).eqTrans

@@ -101,7 +101,7 @@ theorem root_bound (p k J z : PTm n) : Γ ⊢[PRAAx] bounded (rootSample p k J z
 
 theorem root_differences (p J z y B : PTm n) (hy : Γ ⊢[PRAAx] bounded y B one) :
     Γ ⊢[PRAAx] differencesBounded (roots p J z) y (B+num 8) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hy' := hy] using [one]
   let P := Syn.shift p
   let N := Syn.shift J
   let Z := Syn.shift z
@@ -110,7 +110,6 @@ theorem root_differences (p J z y B : PTm n) (hy : Γ ⊢[PRAAx] bounded y B one
   let j : PTm (n+1) := var 0
   let Δ := lt j (length (roots P N Z)) :: Γ.map Fm.shift
   have hj : Δ ⊢[PRAAx] lt j N := lt_congr (.eqRefl _) (roots_length P N Z) Prf.hyp0
-  have hy' : Δ ⊢[PRAAx] bounded Y A one := by simpa [Δ,Fm.shift,Syn.shift,P,N,Z,Y,A,j,one] using hy.shift.wk
   have hr := bound_congr (roots_at P N Z j hj).eqSymm (.eqRefl _) (.eqRefl _) (root_bound P (succ j) N Z)
   have h : Δ ⊢[PRAAx] bounded (qsub Y (entry (roots P N Z) j)) (A+num 8) one :=
     bounded_difference_one hy' hr
@@ -118,15 +117,13 @@ theorem root_differences (p J z y B : PTm n) (hy : Γ ⊢[PRAAx] bounded y B one
 
 theorem root_residuals (p J z D : PTm n) (hd : Γ ⊢[PRAAx] le one D) (hm : Γ ⊢[PRAAx] sineMargins p J z D) :
     Γ ⊢[PRAAx] laterResiduals (coefficients J) (roots p J z) zero (D*positiveBudget J) (unit p) := by
-  refine .allI (.impI (.impI ?_))
+  ipra_enter [hin, hin1] with [hd' := hd, hm' := hm] using [one]
   let P := Syn.shift p
   let N := Syn.shift J
   let Z := Syn.shift z
   let H := Syn.shift D
   let j : PTm (n+1) := var 0
   let Δ := le zero j :: lt j (length (roots P N Z)) :: Γ.map Fm.shift
-  have hd' : Δ ⊢[PRAAx] le one H := by simpa [Δ,Fm.shift,Syn.shift,P,N,Z,H,j,one] using hd.shift.wk.wk
-  have hm' : Δ ⊢[PRAAx] sineMargins P N Z H := by simpa [Δ,Fm.shift,Syn.shift,P,N,Z,H,j] using hm.shift.wk.wk
   have hj : Δ ⊢[PRAAx] lt j N := lt_congr (.eqRefl _) (roots_length P N Z) Prf.hyp1
   have sample := sampled_root_residual P (succ j) N Z H hj hd' (sine_margin_at P N Z H j hm' hj)
   have cast := GaussianRationalMonicReduction.evaluate_congr (.eqRefl (coefficients N)) (roots_at P N Z j hj).eqSymm

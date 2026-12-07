@@ -170,12 +170,10 @@ private theorem raw_regular_at (f : PR 2) (R x p q : PTm n) (hf : Γ ⊢[PRAAx] 
 
 theorem raw_regular (f : PR 2) (R x : PTm n) (hf : Γ ⊢[PRAAx] input f R x) :
     Γ ⊢[PRAAx] GaussianFastValueCut.regular (rawF f) (budget f R x+one) (rawData R x) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [h := hf] using [GaussianRadiusExponentialName.subst_input]
   let C := (Γ.map Fm.shift).map Fm.shift
   let Rt := Syn.shift (Syn.shift R)
   let xt := Syn.shift (Syn.shift x)
-  have h : C ⊢[PRAAx] input f Rt xt := by
-    simpa only [Fm.shift, Syn.shift, GaussianRadiusExponentialName.subst_input, C, Rt, xt] using hf.shift.shift
   simpa only [Syn.shift, GaussianFastValueCut.regular, subst_rawData, subst_budget, PTm.subst_add, one,
     ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, unit, GaussianEuclideanPointDistance.unit, C, Rt, xt] using
     raw_regular_at f Rt xt (var 1) (var 0) h
@@ -200,13 +198,11 @@ theorem original_sine_taylor_cross (f : PR 2) (R x : PTm n) (hf : Γ ⊢[PRAAx] 
     Γ ⊢[PRAAx] crossEquivalent (sineF (imaginaryF f)) (taylorF f) (sineData (imaginaryF f) R x) (taylorData f R x) := by
   apply GaussianNamedDiagonalRate.cross_of_diagonal_rate _ _ _ _ (two*budget f R x+two)
     (sine_regular _ _ _ (imaginary_input f R x hf)) (taylor_regular f R x hf)
-  refine .allI ?_
+  ipra_enter with [h := hf] using [GaussianRadiusExponentialName.subst_input]
   let C := Γ.map Fm.shift
   let Rt := Syn.shift R
   let xt := Syn.shift x
   let p : PTm (n+1) := var 0
-  have h : C ⊢[PRAAx] input f Rt xt := by
-    simpa only [Fm.shift, Syn.shift, GaussianRadiusExponentialName.subst_input, C, Rt, xt] using hf.shift
   have right := GaussianNameRingLaws.normalized_to_sample (rawF f) (budget f Rt xt+one) (rawData Rt xt) p
     (raw_regular f Rt xt h)
   have result := GaussianNameRingLaws.through_identity _ _ _ _ _ _ _ (unit_positive p)

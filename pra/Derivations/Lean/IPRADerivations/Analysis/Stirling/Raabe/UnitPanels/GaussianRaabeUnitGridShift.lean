@@ -135,12 +135,9 @@ theorem shift_error (p N A D J : PTm n) (hN : Γ ⊢[PRAAx] le one N)
   let W := denominator p N A D
   have hw := denominator_positive p N A D hN hA hD
   have rows : Γ ⊢[PRAAx] termsDistance (forward shiftBody) GaussianRationalRiemannRefinement.constantBody J x qzero B W := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [sn := hN, sa := hA, sd := hD] using [one]
     let s (v : PTm n) := Syn.shift v
     let Δ := lt (var 0) (s J)::Γ.map Fm.shift
-    have sn : Δ ⊢[PRAAx] le one (s N) := by simpa [Δ,s,Fm.shift,Syn.shift,one] using hN.shift.wk
-    have sa : Δ ⊢[PRAAx] le one (s A) := by simpa [Δ,s,Fm.shift,Syn.shift,one] using hA.shift.wk
-    have sd : Δ ⊢[PRAAx] le one (s D) := by simpa [Δ,s,Fm.shift,Syn.shift,one] using hD.shift.wk
     have hws := denominator_positive (s p) (s N) (s A) (s D) sn sa sd
     let i : PTm (n+1) := var 0
     let l := deviation (s p) (s N) (s A+succ i*s D) (s D)
@@ -156,7 +153,7 @@ theorem shift_error (p N A D J : PTm n) (hN : Γ ⊢[PRAAx] le one N)
         (denominator (s p) (s N) (s A) (s D)) := by
       rw [GaussianRationalParameterTelescope.forward_at]
       exact distance_congr hf.eqSymm (.eqRefl qzero) (.eqRefl _) (.eqRefl _) cell
-    simpa only [B,W,x,s,Δ,i,shiftData,Syn.shift,subst_pairT,subst_numerator,subst_denominator,
+    simpa [B,W,x,s,Δ,i,shiftData,Syn.shift,subst_pairT,subst_numerator,subst_denominator,
       GaussianRationalHorner.subst_qzero] using row
   have raw := GaussianRationalRiemannRefinement.sum_distance _ _ J x qzero B W hw rows
   have z : Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum GaussianRationalRiemannRefinement.constantBody J qzero ≐ qzero := by

@@ -101,10 +101,9 @@ theorem prefix_bound (p h K w : PTm n) (hK : Γ ⊢[PRAAx] le one K) :
   let f := sampleBody logGammaEvaluator
   let x := sampleData p K (unit h) one (unit h) zero
   have rows : Γ ⊢[PRAAx] termsDistance f constantBody K x qzero (cost w) one := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [hs := hK] using [one]
     let s (v : PTm n) := Syn.shift v
     let Δ := lt (var 0) (s K)::Γ.map Fm.shift
-    have hs : Δ ⊢[PRAAx] le one (s K) := by simpa [Δ,s,Fm.shift,Syn.shift,one] using hK.shift.wk
     have center : inst2 constantBody (var 0 : PTm (n+1)) qzero = qzero := rfl
     simpa only [x,f,Δ,s,Syn.shift,GaussianCompactRiemannName.subst_sampleData,
       GaussianCoefficientNameBounds.subst_unit,GaussianRaabeUnitStripBound.subst_cost,

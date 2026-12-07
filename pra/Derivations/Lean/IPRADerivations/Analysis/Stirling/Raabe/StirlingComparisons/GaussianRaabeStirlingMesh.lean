@@ -105,13 +105,10 @@ theorem quadrature_error (p N A D : PTm n) (hN : Γ ⊢[PRAAx] le one N)
   let y := data p N A D
   let g := GaussianRaabeAffineMean.body
   have rows : Γ ⊢[PRAAx] termsDistance (sampleBody evaluator) g N x y (coefficient p A D) (denominator p A D) := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [sn := hN, sd := hD, sda := hDA] using [one]
     let s (v : PTm n) := Syn.shift v
     let Δ := lt (var 0) (s N)::Γ.map Fm.shift
-    have sn : Δ ⊢[PRAAx] le one (s N) := by simpa [Δ,s,Fm.shift,Syn.shift,one] using hN.shift.wk
-    have sd : Δ ⊢[PRAAx] le one (s D) := by simpa [Δ,s,Fm.shift,Syn.shift,one] using hD.shift.wk
-    have sda : Δ ⊢[PRAAx] le (s D) (s A) := by simpa [Δ,s,Fm.shift,Syn.shift] using hDA.shift.wk
-    simpa only [x,y,g,s,Δ,Syn.shift,GaussianCompactRiemannName.subst_sampleData,
+    simpa [x,y,g,s,Δ,Syn.shift,GaussianCompactRiemannName.subst_sampleData,
       subst_data,ConciseIPRA.PTm.subst_zero,GaussianRaabeStirlingCell.coefficient,GaussianRaabeStirlingCell.denominator,
       PTm.subst_add,PTm.subst_mul,LeanProofs.IPRA.PTm.subst_num,GaussianCoefficientNameBounds.subst_unit] using
       cell_error (var 0) (s p) (s N) (s A) (s D) sn sd sda Prf.hyp0

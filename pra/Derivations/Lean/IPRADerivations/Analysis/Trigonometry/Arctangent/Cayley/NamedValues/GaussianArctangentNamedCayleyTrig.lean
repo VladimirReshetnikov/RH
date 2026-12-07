@@ -169,8 +169,7 @@ theorem sine_cross (f : PR 2) (x : PTm n) (hf : Γ ⊢[PRAAx] pointCN f x) :
   apply GaussianNamedDiagonalRate.cross_of_diagonal_rate _ _ _ _ (sineBudget f x)
     (sine_regular _ _ _ (GaussianArctangentNamedCayley.exp_input f x hf))
     (GaussianImaginaryCoordinateName.name_regular _ _ (GaussianArctangentNamedCayley.name_regular f x hf))
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] pointCN f (Syn.shift x) := by simpa [Fm.shift, Syn.shift] using hf.shift
+  ipra_enter with [hs := hf]
   simpa only [GaussianNamedDiagonalRate.diagonalRate, Syn.shift, subst_sineBudget, one, sineProjectionF,
     GaussianNamedSineFromExponential.subst_sineData, GaussianArctangentNamedCayley.subst_data, two,
     ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using
@@ -182,8 +181,7 @@ theorem cosine_cross (f : PR 2) (x : PTm n) (hf : Γ ⊢[PRAAx] pointCN f x) :
   apply GaussianNamedDiagonalRate.cross_of_diagonal_rate _ _ _ _ (cosineBudget f x)
     (cosine_regular _ _ _ (GaussianArctangentNamedCayley.exp_input f x hf))
     (GaussianGammaRealValues.axis_regular _ _ (GaussianArctangentNamedCayley.name_regular f x hf))
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx] pointCN f (Syn.shift x) := by simpa [Fm.shift, Syn.shift] using hf.shift
+  ipra_enter with [hs := hf]
   simpa only [GaussianNamedDiagonalRate.diagonalRate, Syn.shift, subst_cosineBudget, one, cosineProjectionF,
     GaussianArctangentPartialTrig.subst_cosineData, GaussianArctangentNamedCayley.subst_data, two,
     ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using

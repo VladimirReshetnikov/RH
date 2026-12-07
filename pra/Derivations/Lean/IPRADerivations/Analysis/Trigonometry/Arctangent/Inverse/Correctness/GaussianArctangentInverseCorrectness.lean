@@ -74,12 +74,10 @@ theorem right_inverse (f : PR 2) (x z : PTm n) (h : Γ ⊢[PRAAx] input f x z) :
   apply cross_of_diagonal_rate _ _ _ _ (num 12)
     (GaussianImaginaryCoordinateName.name_regular (roundTripF f) (data x) hTrip)
     (GaussianImaginaryCoordinateName.name_regular f x h.andE₁)
-  refine .allI ?_
+  ipra_enter with [hs := h] using [GaussianArctangentInverseForward.subst_input]
   let X := Syn.shift x
   let Z := Syn.shift z
   let p : PTm (n+1) := var 0
-  have hs : Γ.map Fm.shift ⊢[PRAAx] input f X Z := by
-    simpa only [Fm.shift,GaussianArctangentInverseForward.subst_input,Syn.shift,X,Z] using h.shift
   simpa only [diagonalRate,GaussianArctangentNamedInverse.subst_data,PTm.subst_num,Syn.shift,X,p] using
     distance_congr (GaussianImaginaryCoordinateName.sample_at (roundTripF f) p (data X)).eqSymm
       (GaussianImaginaryCoordinateName.sample_at f p X).eqSymm (.eqRefl _) (.eqRefl _)
@@ -90,14 +88,11 @@ theorem imaginary_right_inverse (f : PR 2) (x z : PTm n)
     Γ ⊢[PRAAx] crossEquivalent (roundTripF f) f (data x) x := by
   have ht := GaussianArctangentNamedExtension.name_regular _ _ (GaussianArctangentNamedInverse.name_regular f x z h)
   apply cross_of_diagonal_rate _ _ _ _ (num 12) ht h.andE₁
-  refine .allI ?_
+  ipra_enter with [hs := h, hi' := hi] using [GaussianArctangentInverseForward.subst_input,
+    subst_imaginarySamples]
   let X := Syn.shift x
   let Z := Syn.shift z
   let p : PTm (n+1) := var 0
-  have hs : Γ.map Fm.shift ⊢[PRAAx] input f X Z := by
-    simpa only [Fm.shift,GaussianArctangentInverseForward.subst_input,Syn.shift,X,Z] using h.shift
-  have hi' : Γ.map Fm.shift ⊢[PRAAx] imaginarySamples f X := by
-    simpa only [Fm.shift,subst_imaginarySamples,Syn.shift,X] using hi.shift
   simpa only [diagonalRate,GaussianArctangentNamedInverse.subst_data,PTm.subst_num,Syn.shift,X,p] using
     GaussianImaginaryAxisMetric.axis_distance_from_radius _ _ _ _ (unit_positive p)
       (GaussianArctangentExtensionAxis.extension_axis_at _ p (data X)) (imaginary_sample_at f p X hi')

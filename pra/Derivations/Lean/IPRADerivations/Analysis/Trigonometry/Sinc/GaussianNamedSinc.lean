@@ -160,12 +160,10 @@ theorem raw_at (f : PR 2) (R x p : PTm n) :
 
 theorem raw_regular (f : PR 2) (R x : PTm n) (hf : Γ ⊢[PRAAx] input f R x) :
     Γ ⊢[PRAAx] GaussianFastValueCut.regular (rawF f) (modulus f R x) (rawData R x) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [h := hf] using [GaussianRadiusExponentialName.subst_input]
   let C := (Γ.map Fm.shift).map Fm.shift
   let Rt := Syn.shift (Syn.shift R)
   let xt := Syn.shift (Syn.shift x)
-  have h : C ⊢[PRAAx] input f Rt xt := by
-    simpa only [Fm.shift, Syn.shift, GaussianRadiusExponentialName.subst_input, C, Rt, xt] using hf.shift.shift
   have hpair := distance_congr (raw_at f Rt xt (var 1)).eqSymm (raw_at f Rt xt (var 0)).eqSymm
     (.eqRefl _) (.eqRefl _) (sample_pair f Rt xt (var 1) (var 0) h)
   simpa only [Syn.shift, GaussianFastValueCut.regular, subst_rawData, subst_modulus, unit,

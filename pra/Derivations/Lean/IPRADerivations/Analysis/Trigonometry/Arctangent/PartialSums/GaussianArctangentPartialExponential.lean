@@ -91,11 +91,7 @@ theorem exponential_cross (A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hA : Γ �
     Γ ⊢[PRAAx] crossEquivalent exponentialF constantF (exponentialData A B) (value B A) := by
   apply GaussianNamedDiagonalRate.cross_of_diagonal_rate _ _ _ _ (num 130)
     (GaussianRadiusExponentialName.name_regular _ _ _ (exponential_input A B hB hA)) (constant_regular _)
-  refine .allI ?_
-  have hb : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift B) := by
-    simpa [Fm.shift,Syn.shift] using hB.shift
-  have ha : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift A) (Syn.shift B) := by
-    simpa [Fm.shift,Syn.shift] using hA.shift
+  ipra_enter with [hb := hB, ha := hA]
   have hd := exponential_distance (var 0) (Syn.shift A) (Syn.shift B) hb ha
   simpa [GaussianNamedDiagonalRate.diagonalRate,exponentialF,exponentialData,data,value,numerator,denominator,two,
     Syn.shift] using
