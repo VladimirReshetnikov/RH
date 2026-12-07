@@ -89,13 +89,10 @@ theorem center_index_bound (z R B m : PTm n) (hs : Γ ⊢[PRAAx] source z R B m)
 theorem before_nonzero (z B m : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (hm : Γ ⊢[PRAAx] le one m) (h : Γ ⊢[PRAAx] neighborhood z B m) :
     Γ ⊢[PRAAx] allNonzero z B zero (pred m) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hB' := hB, hm' := hm, h' := h] using [one]
   let sh (a : PTm n) := Syn.shift a
   let i : PTm (n+1) := var 0
   let Δ := lt i (pred (sh m)) :: Γ.map Fm.shift
-  have hB' : Δ ⊢[PRAAx] le one (sh B) := by simpa [Fm.shift,Syn.shift,one,sh,Δ] using hB.shift.wk
-  have hm' : Δ ⊢[PRAAx] le one (sh m) := by simpa [Fm.shift,Syn.shift,one,sh,Δ] using hm.shift.wk
-  have h' : Δ ⊢[PRAAx] neighborhood (sh z) (sh B) (sh m) := by simpa [Fm.shift,Syn.shift,sh,Δ] using h.shift.wk
   have e : Δ ⊢[PRAAx] sh m ≐ succ (pred (sh m)) := AnalyticNumberTheory.PNTStageStep.pos_of_one_le hm'
   have index : Δ ⊢[PRAAx] lt (succ (zero+i)) (sh m) :=
     le_congr ((succ_eq_add_one (succ i)).eqSymm.eqTrans (congrSucc (congrSucc (zero_add i))).eqSymm)
@@ -104,12 +101,10 @@ theorem before_nonzero (z B m : PTm n) (hB : Γ ⊢[PRAAx] le one B)
 
 theorem after_nonzero (z B m r : PTm n) (hB : Γ ⊢[PRAAx] le one B) (h : Γ ⊢[PRAAx] neighborhood z B m) :
     Γ ⊢[PRAAx] allNonzero z B m r := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hB' := hB, h' := h] using [one]
   let sh (a : PTm n) := Syn.shift a
   let i : PTm (n+1) := var 0
   let Δ := lt i (sh r) :: Γ.map Fm.shift
-  have hB' : Δ ⊢[PRAAx] le one (sh B) := by simpa [Fm.shift,Syn.shift,one,sh,Δ] using hB.shift.wk
-  have h' : Δ ⊢[PRAAx] neighborhood (sh z) (sh B) (sh m) := by simpa [Fm.shift,Syn.shift,sh,Δ] using h.shift.wk
   have index : Δ ⊢[PRAAx] lt (sh m) (succ (sh m+i)) :=
     le_congr (succ_eq_add_one _).eqSymm (succ_eq_add_one _).eqSymm
       (add_le_add_right one (le_add_right _ _))

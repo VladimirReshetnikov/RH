@@ -101,13 +101,11 @@ theorem rows_cross (z w R S B D N r : PTm n)
     (hz : Γ ⊢[PRAAx] source z R B) (hw : Γ ⊢[PRAAx] source w S D)
     (he : Γ ⊢[PRAAx] ofGaussian z B ≐ ofGaussian w D) :
     Γ ⊢[PRAAx] equalRows F F body body r (params z R B N) (params w S D N) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [l := hz, r' := hw]
   let sh (x : PTm n) := Syn.shift x
   let Δ := lt (var 0) (sh r) :: Γ.map Fm.shift
   let i : PTm (n+1) := var 0
   let k := succ (sh N+i)
-  have l : Δ ⊢[PRAAx] source (sh z) (sh R) (sh B) := by simpa [Fm.shift,Syn.shift,sh,Δ] using hz.shift.wk
-  have r' : Δ ⊢[PRAAx] source (sh w) (sh S) (sh D) := by simpa [Fm.shift,Syn.shift,sh,Δ] using hw.shift.wk
   have eq : Δ ⊢[PRAAx] ofGaussian (sh z) (sh B) ≐ ofGaussian (sh w) (sh D) :=
     by simpa [Fm.shift,Syn.shift,sh,Δ] using he.shift.wk
   have e := factor_cross (sh z) (sh w) (sh R) (sh S) (sh B) (sh D) k

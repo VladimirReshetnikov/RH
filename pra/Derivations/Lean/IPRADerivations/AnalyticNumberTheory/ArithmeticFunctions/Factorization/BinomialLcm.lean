@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.LcmUpto
 import IPRADerivations.Combinatorics.CentralBinomial
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # The central binomial coefficient divides `lcm(1, …, 2n)`
@@ -62,10 +63,7 @@ theorem R_dvd {a b N : PTm n}
     · simp only [P, subst_dvd, subst_ap2, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
       exact (congrAp2 remF (prod_zero _ _) (prod_zero _ _)).eqTrans (dvd_self' one_pos')
     · ipra_ind_simp [P, subst_dvd, subst_ap2, subst_repl_shift]
-      refine .impI ?_
-      let C := lt (var 0) (Syn.shift N) :: P :: Γ.map Fm.shift
-      have hb : C ⊢[PRAAx] lt (var 0) (Syn.shift N) ⟶ isP (var 0) ≐ one ⟶
-          le (val (var 0) (Syn.shift a)) (val (var 0) (Syn.shift b)) := h.allOpen.wk.wk
+      ipra_enter [hin] with [hb := h.allOpen.wk]
       exact (congrAp2 remF (R_succ _ _) (R_succ _ _)).eqTrans
         (Smooth.dvd_mul_mul (R_pos _ _) (f_pos _ _) Prf.hyp1 (f_dvd (.impE hb Prf.hyp0)))
   simpa [P] using atBound

@@ -174,10 +174,8 @@ theorem literal_cross (z R B N : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hz : Γ �
     Γ ⊢[PRAAx] crossEquivalent prefixF constantF (literalData z R B N) qone := by
   apply GaussianNameConjugation.equal_samples_cross prefixF constantF (literalData z R B N) qone
     (GaussianBarnesCanonicalProduct.literal_regular z R B N (source_at_zero z R B hB hz)) (constant_regular _)
-  refine .allI ?_
+  ipra_enter with [hB' := hB, hz' := hz] using [one]
   let Δ := Γ.map Fm.shift
-  have hB' : Δ ⊢[PRAAx] le one (Syn.shift B) := by simpa [Δ,Fm.shift,Syn.shift,one] using hB.shift
-  have hz' : Δ ⊢[PRAAx] normSq (Syn.shift z) ≐ zero := by simpa [Δ,Fm.shift,Syn.shift] using hz.shift
   simpa only [GaussianNameConjugation.pointwiseEqual,Syn.shift,GaussianBarnesCanonicalProduct.subst_literalData,
     GaussianRationalReciprocal.subst_qone] using
     (literal_sample (var 0) (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift N) hB' hz').eqTrans
@@ -188,7 +186,7 @@ theorem normalization (z R B : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hz : Γ ⊢
   let x := data z R B
   apply GaussianNameRingLaws.equivalent_of_envelope nameF constantF x qone (num 3)
     (GaussianBarnesCanonicalValue.regular z R B (source_at_zero z R B hB hz)) (constant_regular _)
-  refine .allI ?_
+  ipra_enter with [hD := hB, z0 := hz] using [one]
   let Δ := Γ.map Fm.shift
   let Z := Syn.shift z
   let R' := Syn.shift R
@@ -196,8 +194,6 @@ theorem normalization (z R B : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hz : Γ ⊢
   let p : PTm (n+1) := var 0
   let U := unit p
   let N := GaussianBarnesCanonicalProduct.cutoff p Z R' D
-  have hD : Δ ⊢[PRAAx] le one D := by simpa [Δ,D,Fm.shift,Syn.shift,one] using hB.shift
-  have z0 : Δ ⊢[PRAAx] normSq Z ≐ zero := by simpa [Δ,Z,Fm.shift,Syn.shift] using hz.shift
   have hu := unit_positive (Γ := Δ) p
   have hsq := positive_product _ _ hu hu
   have rate := GaussianNamedInverseRate.diagonal_rate prefixF nameF (literalData Z R' D N) (data Z R' D)

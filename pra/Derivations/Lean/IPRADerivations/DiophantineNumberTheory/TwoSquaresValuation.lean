@@ -50,8 +50,7 @@ theorem val_of_decomp {n x y t u w : PTm k} (en : Γ ⊢[PRAAx] x * x + y * y �
     (hn : Γ ⊢[PRAAx] n ≐ succ (pred n)) (ex : Γ ⊢[PRAAx] x ≐ pw q t * u) (ey : Γ ⊢[PRAAx] y ≐ pw q t * w)
     (hu : Γ ⊢[PRAAx] neg (dvd q u)) : Γ ⊢[PRAAx] val q n ≐ two * t := by
   refine val_unique (prime_two hq) hn (c := u * u + w * w) (decomp_alg en ex ey (pw_dbl q t)) ?_
-  refine .impI ?_
-  have d : (dvd q (u * u + w * w) :: Γ) ⊢[PRAAx] dvd q (u * u + w * w) := Prf.hyp0
+  ipra_enter [d]
   exact .impE hu.wk (Prf.andE₁ (two_obstruction hq.wk hodd.wk h3.wk d))
 
 /-- The same with `q ∤ w`. -/

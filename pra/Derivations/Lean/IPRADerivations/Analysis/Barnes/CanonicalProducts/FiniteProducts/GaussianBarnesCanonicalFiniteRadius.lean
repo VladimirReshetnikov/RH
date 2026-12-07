@@ -57,13 +57,11 @@ theorem factor_cross (z R S B k : PTm n)
 
 theorem rows_cross (z R S B N r : PTm n) (hR : Γ ⊢[PRAAx] source z R B) (hS : Γ ⊢[PRAAx] source z S B) :
     Γ ⊢[PRAAx] equalRows F F body body r (params z R B N) (params z S B N) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [l := hR, r' := hS]
   let sh (x : PTm n) := Syn.shift x
   let Δ := lt (var 0) (sh r) :: Γ.map Fm.shift
   let i : PTm (n+1) := var 0
   let k := succ (sh N+i)
-  have l : Δ ⊢[PRAAx] source (sh z) (sh R) (sh B) := by simpa [Fm.shift,Syn.shift,sh,Δ] using hR.shift.wk
-  have r' : Δ ⊢[PRAAx] source (sh z) (sh S) (sh B) := by simpa [Fm.shift,Syn.shift,sh,Δ] using hS.shift.wk
   have e := factor_cross (sh z) (sh R) (sh S) (sh B) k
     (.andI l.andE₁ (.andI (zero_lt_succ _) l.andE₂))
     (.andI r'.andE₁ (.andI (zero_lt_succ _) r'.andE₂))

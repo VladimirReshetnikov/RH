@@ -43,20 +43,16 @@ def gain (R N : PTm n) : PTm n := Hcap R zero N*Pgain R+Pcap R*Hgain R zero N
 
 private theorem prefactor_bound (z R B : PTm n) (h : Γ ⊢[PRAAx] source z R B) :
     Γ ⊢[PRAAx] sampleBound P (pd z B) (Pcap R) := by
-  refine .allI ?_
+  ipra_enter with [hs := h]
   let s (x : PTm n) := Syn.shift x
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (s z) (s R) (s B) := by
-    simpa [Fm.shift,Syn.shift,s] using h.shift
   simpa only [sampleBound,Syn.shift,s,GaussianBarnesCanonicalPrefactor.subst_data,
     GaussianBarnesCanonicalDiskBound.subst_prefactorBound] using
     GaussianBarnesCanonicalDiskBound.prefactor_sample_bound (var 0) (s z) (s R) (s B) hs
 
 private theorem head_bound (z R B N : PTm n) (h : Γ ⊢[PRAAx] source z R B) :
     Γ ⊢[PRAAx] sampleBound H (hd z R B zero N) (Hcap R zero N) := by
-  refine .allI ?_
+  ipra_enter with [hs := h]
   let s (x : PTm n) := Syn.shift x
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (s z) (s R) (s B) := by
-    simpa [Fm.shift,Syn.shift,s] using h.shift
   simpa only [sampleBound,Syn.shift,s,GaussianBarnesCanonicalHead.subst_data,
     GaussianBarnesCanonicalHead.subst_cap,ConciseIPRA.PTm.subst_zero] using
     GaussianBarnesCanonicalHead.sample_bound (var 0) (s z) (s R) (s B) zero (s N) hs

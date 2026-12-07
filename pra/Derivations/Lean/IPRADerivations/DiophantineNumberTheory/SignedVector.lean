@@ -252,8 +252,7 @@ theorem signed_vector_unique
     have m0 : E ⊢[PRAAx] inst2 MW (wit MV N x) x ≐ zero := Prf.hyp0
     have m0s := sh_zero (Γ := E) m0
     have az : E ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ inst2 MW (var 0) (Syn.shift x) ≐ zero) := by
-      refine .allI (.impI ?_)
-      have hiN : (lt (var 0) (Syn.shift N) :: E.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift N) := Prf.hyp0
+      ipra_enter [hiN]
       exact d_zero_c (sv0s.wk.wk : (lt (var 0) (Syn.shift N) :: E.map Fm.shift) ⊢[PRAAx] _)
         (pAs.wk.wk : (lt (var 0) (Syn.shift N) :: E.map Fm.shift) ⊢[PRAAx] _)
         (sw0s.wk.wk : (lt (var 0) (Syn.shift N) :: E.map Fm.shift) ⊢[PRAAx] _) m0s.wk

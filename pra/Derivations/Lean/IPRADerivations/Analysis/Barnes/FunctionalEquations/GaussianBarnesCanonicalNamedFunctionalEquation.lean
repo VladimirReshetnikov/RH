@@ -95,10 +95,9 @@ private theorem frozen_cap_at (F H : PR 2) (x y s i : PTm n) (hf : Γ ⊢[PRAAx]
 private theorem frozen_cap (F H : PR 2) (x y s : PTm n) (hf : Γ ⊢[PRAAx] pointCN F x)
     (h : Γ ⊢[PRAAx] independentRate F H x y one (unit s)) :
     Γ ⊢[PRAAx] sampleBound H y (U F x+num 3) := by
-  refine .allI ?_
+  ipra_enter with [r := hf]
   let sh (v : PTm n) := Syn.shift v
   let Δ := Γ.map Fm.shift
-  have r : Δ ⊢[PRAAx] pointCN F (sh x) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hf.shift
   have e : Δ ⊢[PRAAx] independentRate F H (sh x) (sh y) one (unit (sh s)) :=
     by simpa [Δ,sh,Fm.shift,Syn.shift,one] using h.shift
   simpa only [sampleBound,GaussianNameBounds.subst_U,PTm.subst_num,Syn.shift,sh,Δ,one,PTm.subst_add,

@@ -66,10 +66,8 @@ private theorem inverse_power_bound (m : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
 
 private theorem exponent_bounds (z R B m : PTm n) (h : Γ ⊢[PRAAx] source z R B m) :
     Γ ⊢[PRAAx] sampleBound exponentialF (exponentialData z R B m) (factor (exponentRadius R)) := by
-  refine .allI ?_
+  ipra_enter with [hs := h]
   let s (a : PTm n) := Syn.shift a
-  have hs : Γ.map Fm.shift ⊢[PRAAx] source (s z) (s R) (s B) (s m) := by
-    simpa [Fm.shift,Syn.shift,s] using h.shift
   have b := exponential_bound constantF (exponentRadius (s R)) (correction (s z) (s B) (s m)) (var 0)
     (GaussianBarnesCanonicalFactor.exponential_input (s z) (s R) (s B) (s m) hs)
   simpa only [sampleBound,GaussianBarnesCanonicalFactor.subst_exponentialData,GaussianRadiusExponentialLipschitzRate.subst_factor,
@@ -109,10 +107,8 @@ private theorem multiplier_rate (z w R B D m A N : PTm n)
 
 private theorem range_bound (z R B N r : PTm n) (h : Γ ⊢[PRAAx] GaussianBarnesCanonicalHead.source z R B) :
     Γ ⊢[PRAAx] sampleBound H (Hd z R B N r) (Hcap R N r) := by
-  refine .allI ?_
+  ipra_enter with [hs := h]
   let s (a : PTm n) := Syn.shift a
-  have hs : Γ.map Fm.shift ⊢[PRAAx] GaussianBarnesCanonicalHead.source (s z) (s R) (s B) := by
-    simpa [Fm.shift,Syn.shift,s] using h.shift
   simpa only [sampleBound,Syn.shift,s,GaussianBarnesCanonicalHead.subst_data,GaussianBarnesCanonicalHead.subst_cap] using
     GaussianBarnesCanonicalHead.sample_bound (var 0) (s z) (s R) (s B) (s N) (s r) hs
 

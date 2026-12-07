@@ -67,8 +67,7 @@ theorem isP_small {q : PTm n} (h : Γ ⊢[PRAAx] le q one) : Γ ⊢[PRAAx] isP q
 
 theorem pc_succ (x : PTm n) : Γ ⊢[PRAAx] pc (succ x) ≐ pc x + isP (succ x) := by
   have h := sum_succ' (Γ := Γ) piB (succ x) zero
-  rw [inst2_piB] at h
-  exact h
+  rwa [inst2_piB] at h
 
 theorem pc_zero : Γ ⊢[PRAAx] pc (zero : PTm n) ≐ zero := by
   have h := sum_succ' (Γ := Γ) piB zero zero
@@ -156,8 +155,7 @@ theorem E_zero : Γ ⊢[PRAAx] E (zero : PTm n) ≐ one := iter_zero _ _
 theorem E_succ (k : PTm n) : Γ ⊢[PRAAx] E (succ k) ≐ EN (E k) := by
   have h := iter_succ (Γ := Γ) stepE k one
   have e : app1 stepE (E k) = EN (E k) := by simp [app1, subst_ap2, PTm.subst_add, PTm.subst_mul]
-  rw [e] at h
-  exact h
+  rwa [e] at h
 
 /-- `k ≤ π(E(k))`; variable `0 = k`. -/
 abbrev rankF : Fm PTm 1 := le (var 0) (pc (E (var 0)))
@@ -183,8 +181,7 @@ theorem inst2_geB (i k : PTm n) : inst2 geB i k = monus (succ (pc i)) k := by
 
 theorem ge_ne {i k : PTm n} (h : Γ ⊢[PRAAx] le k (pc i)) : Γ ⊢[PRAAx] neg (inst2 geB i k ≐ zero) := by
   rw [inst2_geB]
-  refine .impI ?_
-  have hl : ((monus (succ (pc i)) k ≐ zero) :: Γ) ⊢[PRAAx] lt (pc i) k := Prf.hyp0
+  ipra_enter [hl]
   exact le_lt_absurd _ h.wk hl
 
 theorem ge_of_ne {i k : PTm n} (h : Γ ⊢[PRAAx] neg (inst2 geB i k ≐ zero)) : Γ ⊢[PRAAx] le k (pc i) := by
@@ -205,8 +202,7 @@ theorem pk_spec (k : PTm n) : Γ ⊢[PRAAx] le (pk k) (E k) ⋏ le k (pc (pk k))
 /-- Minimality: `π(j) < k` for `j < p_k`. -/
 theorem pk_min {j k : PTm n} (h : Γ ⊢[PRAAx] lt j (pk k)) : Γ ⊢[PRAAx] lt (pc j) k := by
   have m := ex_least geB h
-  rw [inst2_geB] at m
-  exact m
+  rwa [inst2_geB] at m
 
 /-- `p_k ≤ i` whenever `π(i) ≥ k`. -/
 theorem pk_le_of {i k : PTm n} (h : Γ ⊢[PRAAx] le k (pc i)) : Γ ⊢[PRAAx] le (pk k) i :=

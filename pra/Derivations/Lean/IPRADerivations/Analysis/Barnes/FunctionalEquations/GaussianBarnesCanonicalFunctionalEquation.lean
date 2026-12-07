@@ -102,10 +102,9 @@ theorem comparison_at (z R B p q : PTm n) (h : Γ ⊢[PRAAx] source z R B) : Γ 
 
 theorem functional_equation (z R B : PTm n) (h : Γ ⊢[PRAAx] source z R B) : Γ ⊢[PRAAx]
     crossEquivalent targetF nameF (targetData z (R+one) B) (data z R B) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [hs := h]
   let sh (t : PTm n) := Syn.shift (Syn.shift t)
   let Δ := (Γ.map Fm.shift).map Fm.shift
-  have hs : Δ ⊢[PRAAx] source (sh z) (sh R) (sh B) := by simpa [Fm.shift,Syn.shift,sh,Δ] using h.shift.shift
   simpa [crossEquivalent,GaussianBarnesCanonicalFiniteGaussRate.targetData,Syn.shift,sh,Δ,one] using
     comparison_at (sh z) (sh R) (sh B) (var 1) (var 0) hs
 

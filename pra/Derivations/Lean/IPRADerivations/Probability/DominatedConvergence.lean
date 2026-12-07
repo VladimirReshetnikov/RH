@@ -1,5 +1,6 @@
 import IPRADerivations.Probability.TruncationEstimate
 import IPRADerivations.Geometry.HypercubeSplit
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Effective dominated convergence: the modulus composition
@@ -92,7 +93,7 @@ theorem dct_modulus {η K s r M N x : PTm n}
     Γ ⊢[PRAAx] Fm.all (le (Syn.shift N) (var 0) ⟶
       le (pw two (Syn.shift r) * ap2 (sumF (w * d)) (Syn.shift M) (pairT (var 0) (Syn.shift x)))
         (Syn.shift s * ap2 (sumF w) (Syn.shift M) (pairT (var 0) (Syn.shift x)))) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hin] with [hη' := hη]
   let C : List (Fm PTm (n + 1)) := le (Syn.shift N) (var 0) :: Γ.map Fm.shift
   have e : Syn.shift (pairT (var 0) (Syn.shift x) : PTm (n + 1)) = pairT (var 1) (Syn.shift (Syn.shift x)) := by
     simp [Syn.shift]
@@ -108,8 +109,6 @@ theorem dct_modulus {η K s r M N x : PTm n}
       (lt (Syn.shift (Syn.shift K)) (inst2 G (var 0) (Syn.shift (pairT (var 0) (Syn.shift x)))) ⟶
         (inst2 e₂ (var 0) (Syn.shift (pairT (var 0) (Syn.shift x))) ≐ one))) := by
     rw [e]; exact h₂.allOpen.wk
-  have hη' : C ⊢[PRAAx] le (two * two * pw two (Syn.shift r) * Syn.shift η) (Syn.shift s) := by
-    simpa [Fm.shift, Syn.shift] using hη.shift.wk
   exact dct_at w d G e₁ e₂ hd' h₁' h₂' hη' (Prf.impE hP.allOpen.wk Prf.hyp0) hT.allOpen.wk
 
 end Modulus

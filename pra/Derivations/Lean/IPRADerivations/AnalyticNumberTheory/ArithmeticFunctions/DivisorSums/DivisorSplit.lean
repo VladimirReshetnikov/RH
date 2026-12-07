@@ -1,5 +1,6 @@
 import IPRADerivations.DiophantineNumberTheory.GcdList
 import IPRADerivations.Foundations.BoundedReflection
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Divisors of a coprime product (`robin_ipra_research_2026-11-19`, multiplicativity of `σ`)
@@ -130,8 +131,7 @@ theorem cnt_pt {d m N : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hm : Γ
   let lhs := all_one (eqb (rem m a) zero) (eqb (rem N b) zero) (eqb (a * b) d)
   let rhs := all_one (eqb (rem (m * N) d) zero) (eqb a (gcd d m)) (eqb b (quo d (gcd d m)))
   have forward : Γ ⊢[PRAAx] lhs ⟶ rhs := by
-    refine .impI ?_
-    have h : (lhs :: Γ) ⊢[PRAAx] lhs := Prf.hyp0
+    ipra_enter [h]
     have ha := eq_of_eqb h.andE₁
     have hb := eq_of_eqb h.andE₂.andE₁
     have hab := eq_of_eqb h.andE₂.andE₂
@@ -140,8 +140,7 @@ theorem cnt_pt {d m N : PTm n} (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hm : Γ
     obtain ⟨ea, eb⟩ := split_unique hm.wk hN.wk hc.wk ha hb ha₀ hb₀ (hab.eqTrans split)
     exact .andI (eqb_of_eq divisor) (.andI (eqb_of_eq ea) (eqb_of_eq eb))
   have backward : Γ ⊢[PRAAx] rhs ⟶ lhs := by
-    refine .impI ?_
-    have h : (rhs :: Γ) ⊢[PRAAx] rhs := Prf.hyp0
+    ipra_enter [h]
     obtain ⟨ha₀, hb₀, split⟩ := split_exists hd.wk hc.wk (eq_of_eqb h.andE₁)
     have ea := eq_of_eqb h.andE₂.andE₁
     have eb := eq_of_eqb h.andE₂.andE₂

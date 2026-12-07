@@ -71,10 +71,8 @@ def inputClock (R m p : PTm n) : PTm n :=
 
 private theorem prefactor_bound (z R B : PTm n) (h : Γ ⊢[PRAAx] GaussianBarnesCanonicalLogCofinal.source z R B) :
     Γ ⊢[PRAAx] sampleBound P (Pd z B) (Pc R) := by
-  refine .allI ?_
+  ipra_enter with [hs := h]
   let sh (v : PTm n) := Syn.shift v
-  have hs : Γ.map Fm.shift ⊢[PRAAx] GaussianBarnesCanonicalLogCofinal.source (sh z) (sh R) (sh B) := by
-    simpa [Fm.shift,Syn.shift,sh] using h.shift
   simpa only [sampleBound,Syn.shift,sh,GaussianBarnesCanonicalPrefactor.subst_data,
     GaussianBarnesCanonicalDiskBound.subst_prefactorBound] using
     GaussianBarnesCanonicalDiskBound.prefactor_sample_bound (var 0) (sh z) (sh R) (sh B) hs

@@ -172,11 +172,7 @@ theorem series_cross (A B R : PTm n) (hs : Γ ⊢[PRAAx] GaussianStirlingGammaLo
   let K := num 4+R*num 3+(multiplyModulus constantF unscaledF (coordinate A B) (unscaledData A B)+one)
   apply GaussianNamedDiagonalRate.cross_of_diagonal_rate _ _ _ _ K
     (series_regular A B R h) (scaled_regular A B hs)
-  refine .allI ?_
-  have hs' : (Γ.map Fm.shift) ⊢[PRAAx] GaussianStirlingGammaLogarithm.source (Syn.shift A) (Syn.shift B) := by
-    simpa [Fm.shift,Syn.shift] using hs.shift
-  have h' : (Γ.map Fm.shift) ⊢[PRAAx] disk (center (Syn.shift A) (Syn.shift B)) (Syn.shift R) (Syn.shift B) := by
-    simpa [Fm.shift,Syn.shift] using h.shift
+  ipra_enter with [hs' := hs, h' := h]
   simpa [GaussianNamedDiagonalRate.diagonalRate,Syn.shift,K,one] using
     diagonal_at (var 0) (Syn.shift A) (Syn.shift B) (Syn.shift R) hs' h'
 

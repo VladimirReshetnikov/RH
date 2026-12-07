@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.Primes.Counting.PrimorialLower
 import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Selberg.SymmetryPointwise
 import IPRADerivations.Analysis.FiniteOperations.FiniteProducts.WeierstrassProduct
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # The prime-power reciprocal loss of the lcm bridge: `Σ_{p≤m²} p^{−a_p−1} ≤ 2/m`
@@ -125,10 +126,8 @@ abbrev Phi (m N P : PTm n) : Fm PTm n := le m N ⟶ (le N P ⟶ J m N P)
 
 theorem phi_step {m N P : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (ih : Γ ⊢[PRAAx] Phi m N P) :
     Γ ⊢[PRAAx] Phi m (succ N) P := by
-  refine .impI (.impI ?_)
+  ipra_enter [hmN, hNP]
   let C : List (Fm PTm n) := le (succ N) P :: le m (succ N) :: Γ
-  have hNP : C ⊢[PRAAx] le (succ N) P := Prf.hyp0
-  have hmN : C ⊢[PRAAx] le m (succ N) := Prf.hyp1
   refine .orE (lt_or_eq_of_le hmN) ?_ (jbase Prf.hyp0)
   let C1 : List (Fm PTm n) := lt m (succ N) :: C
   have hmN' : C1 ⊢[PRAAx] le m N := Order.le_of_lt_succ Prf.hyp0

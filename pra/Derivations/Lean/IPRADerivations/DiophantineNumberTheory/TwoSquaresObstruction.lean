@@ -56,8 +56,7 @@ theorem no_root {q : PTm k} (hq : Γ ⊢[PRAAx] prime q) (hodd : Γ ⊢[PRAAx] p
   have sq : Γ ⊢[PRAAx] rem (rem z q * rem z q) q ≐ rem (z * z) q := rem_mul_congr2 hq1 rr rr
   have pq : Γ ⊢[PRAAx] rem (pred q + one) q ≐ zero :=
     (congrAp2 remF (pred_alg hq1) (.eqRefl _)).eqTrans ((rem_add_mul hq1 one zero).eqTrans (rem_zero q))
-  refine .impI ?_
-  have h : (dvd q (z * z + one) :: Γ) ⊢[PRAAx] rem (z * z + one) q ≐ zero := Prf.hyp0
+  ipra_enter [h]
   have c : (dvd q (z * z + one) :: Γ) ⊢[PRAAx] rem (z * z) q ≐ rem (pred q) q :=
     rem_cancel hq1.wk ((congrAp2 remF (add_comm _ _) (.eqRefl _)).eqTrans
       (h.eqTrans (pq.wk.eqSymm.eqTrans (congrAp2 remF (add_comm _ _) (.eqRefl _)))))

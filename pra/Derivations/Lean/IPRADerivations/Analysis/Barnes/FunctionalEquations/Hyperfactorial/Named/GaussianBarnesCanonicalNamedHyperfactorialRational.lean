@@ -89,11 +89,9 @@ private theorem log_observations (p q A B : PTm n) (hA : Γ ⊢[PRAAx] le one A)
 
 theorem log_cross (A B : PTm n) (hA : Γ ⊢[PRAAx] le one A) (hB : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] crossEquivalent (L constantF) F (ld (positivePoint A B) B (radius A B)) (GaussianBarnesCanonicalHyperfactorial.specialLogData A B) := by
-  refine .allI (.allI ?_)
+  ipra_enter with [a := hA, b := hB]
   let sh (u : PTm n) := Syn.shift (Syn.shift u)
   let Δ := (Γ.map Fm.shift).map Fm.shift
-  have a : Δ ⊢[PRAAx] le one (sh A) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hA.shift.shift
-  have b : Δ ⊢[PRAAx] le one (sh B) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hB.shift.shift
   simpa only [crossEquivalent,GaussianNamedRightHalfPlaneLift.subst_data,subst_positivePoint,
     subst_radius,GaussianBarnesCanonicalHyperfactorial.subst_specialLogData,Syn.shift,sh,Δ] using log_observations (var 1) (var 0) (sh A) (sh B) a b
 

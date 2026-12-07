@@ -138,16 +138,9 @@ theorem range_sample_lower (p z R B m N r : PTm n) (h : Γ ⊢[PRAAx] factorSour
     (positive_product _ _ (le_succ_self one) (zero_lt_succ _))
   have hclock : Γ ⊢[PRAAx] le (minimumClock R) s := le_trans hp (le_add_right _ _)
   have low : Γ ⊢[PRAAx] rowLowerAt rows s r D x := by
-    refine .allI (.impI ?_)
+    ipra_enter [hin] with [h' := h, hn' := hn, he' := he, hp' := hclock]
     let sh (a : PTm n) := Syn.shift a
     let Δ := lt (var 0) (sh r) :: Γ.map Fm.shift
-    have h' : Δ ⊢[PRAAx] factorSource (sh z) (sh R) (sh B) (sh m) := by
-      simpa [Fm.shift,Syn.shift,sh,Δ] using h.shift.wk
-    have hn' : Δ ⊢[PRAAx] neighborhood (sh z) (sh B) (sh m) := by
-      simpa [Fm.shift,Syn.shift,sh,Δ] using hn.shift.wk
-    have he' : Δ ⊢[PRAAx] avoids (sh m) (sh N) (sh r) := by simpa [Fm.shift,Syn.shift,sh,Δ] using he.shift.wk
-    have hp' : Δ ⊢[PRAAx] le (minimumClock (sh R)) (sh s) := by
-      simpa [Fm.shift,Syn.shift,sh,Δ] using hclock.shift.wk
     simpa only [Syn.shift,sh,Δ,x,D,subst_rowDenominator,GaussianBarnesCanonicalHead.subst_parameters] using
       range_row_lower (sh s) (sh z) (sh R) (sh B) (sh m) (sh N) (sh r) (var 0) h' hn' he' Prf.hyp0 hp'
   exact lower_congr (GaussianBarnesCanonicalHead.sample_at p z R B N r).eqSymm (.eqRefl _)

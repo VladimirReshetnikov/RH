@@ -48,9 +48,7 @@ theorem inst2_gB (i k : PTm n) : inst2 gB i k = monus (succ (i + two)) (k * pc (
 theorem g_ne {i k : PTm n} (h : Γ ⊢[PRAAx] le (k * pc (i + two)) (i + two)) :
     Γ ⊢[PRAAx] neg (inst2 gB i k ≐ zero) := by
   rw [inst2_gB]
-  refine .impI ?_
-  have hl : ((monus (succ (i + two)) (k * pc (i + two)) ≐ zero) :: Γ) ⊢[PRAAx]
-      lt (i + two) (k * pc (i + two)) := Prf.hyp0
+  ipra_enter [hl]
   exact le_lt_absurd _ h.wk hl
 
 theorem le_of_g_ne {i k : PTm n} (h : Γ ⊢[PRAAx] neg (inst2 gB i k ≐ zero)) :
