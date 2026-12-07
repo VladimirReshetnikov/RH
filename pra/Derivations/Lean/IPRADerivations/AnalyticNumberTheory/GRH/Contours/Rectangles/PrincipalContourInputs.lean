@@ -67,7 +67,6 @@ theorem principal_right_payment {n : ℕ} (J Y : PTm n) (e : Fin n → ℕ) {T :
     dsimp only [B]
     exact_mod_cast h
   have hT := mul_le_mul_of_nonneg_right hTJ (show 0 ≤ 2*B by positivity)
-  change (1/2 : ℝ)^(termValue s e)*B*(2*T) < 1
   rw [div_pow,one_pow,div_mul_eq_mul_div,MulOneClass.one_mul,div_mul_eq_mul_div]
   exact (div_lt_iff₀ (by positivity)).2 (by nlinarith only [hT,hB])
 

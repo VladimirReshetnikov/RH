@@ -70,7 +70,6 @@ theorem signed_centered_integral_budget {g : ℂ → ℂ} {f : ℝ → ℂ} {c T
       _ ≤ _ := norm_sub_le _ _
   have hfull : ‖(∫ t : ℝ, f t)-(C : ℂ)*main‖ ≤ ‖bulk-(C : ℂ)*main‖+‖tail₁‖+‖tail₂‖ := by
     rw [integral_line_split hf T]
-    change ‖bulk+tail₁+tail₂-(C : ℂ)*main‖ ≤ _
     rw [show bulk+tail₁+tail₂-(C : ℂ)*main =
       bulk-(C : ℂ)*main+tail₁+tail₂ by ring]
     linarith only [norm_add_le (bulk-(C : ℂ)*main) tail₁,

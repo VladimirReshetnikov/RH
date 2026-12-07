@@ -74,7 +74,6 @@ theorem norm_primePowerStep_sub_le {q : ℕ} (χ : DirichletCharacter ℂ q)
       have hnY : (n : ℝ) ≤ ((y+H : ℕ) : ℝ) := by exact_mod_cast hn'.2
       by_cases h : v ∈ Ici (n : ℝ)
       · rw [Set.indicator_of_mem h]
-        change ‖χ n*((ArithmeticFunction.vonMangoldt n : ℝ) : ℂ)‖ ≤ _
         rw [norm_mul,Complex.norm_real,Real.norm_of_nonneg ArithmeticFunction.vonMangoldt_nonneg]
         exact ((mul_le_of_le_one_left ArithmeticFunction.vonMangoldt_nonneg (χ.norm_le_one _)).trans
           ArithmeticFunction.vonMangoldt_le_log).trans (Real.log_le_log hn₀ hnY)

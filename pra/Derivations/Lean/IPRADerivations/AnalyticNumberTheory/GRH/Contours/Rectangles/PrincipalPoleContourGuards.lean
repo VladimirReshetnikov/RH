@@ -171,8 +171,6 @@ theorem pole_crosses (J S X U : PTm n) (hX : Γ ⊢[PRAAx] le X S) :
   have upper : Γ ⊢[PRAAx] le (S*y) (U*D+S*yn) :=
     le_congr (congrMul (.eqRefl S) hy.eqSymm) (.eqRefl _) (le_add_left (S*yn) (U*D))
   apply (crossing_bit_iff J S X U p).iffMpr
-  change Γ ⊢[PRAAx] le (X*D+S*xn) (S*x) ⋏ le x (two*D+xn) ⋏
-    le (S*yn) (U*D+S*y) ⋏ le (S*y) (U*D+S*yn)
   exact .andI left (.andI right (.andI lower upper))
 
 /-- The fixed pole never lies on the retained rectangle's right edge. -/
