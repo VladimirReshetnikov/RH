@@ -1,4 +1,5 @@
-import IPRADerivations.Core.IntCancel
+import IPRADerivations.Core.AlgebraTactics
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Power of a point (`docs/proofs/geometry/mollweide_circle_ipra`, Section 7–8)
@@ -18,7 +19,6 @@ For a circle with centre `O` and squared radius `ρ`, the power of `P` is
 Coordinates are integers (`ZT`); each theorem is the universal closure of an iPRA formula.
 -/
 
-set_option linter.unusedSimpArgs false
 
 namespace LeanProofs.IPRA.Geometry.PowerOfPoint
 
@@ -61,18 +61,14 @@ theorem signed_power {u w : ZT n}
     (hw : Γ ⊢[PRAAx] ZT.eq (pow (Px + w * Vx) (Py + w * Vy) Ox Oy ρ) (ZT.natLit 0))
     (huw : Γ ⊢[PRAAx] neg (ZT.eq u w)) :
     Γ ⊢[PRAAx] ZT.eq (pow Px Py Ox Oy ρ) (qq Vx Vy * u * w) := by
-  -- `(u − w)(2h + q(u + w)) = 0`.
-  have hK := zt_mul_cancel_sub (K := ZT.natLit 2 * hh Px Py Ox Oy Vx Vy + qq Vx Vy * (u + w)) huw (by
-    ipra_lc ZT.toZ_eq hu - ZT.toZ_eq hw - ZT.toZ_eq (line_power (Γ := Γ) Px Py Ox Oy ρ Vx Vy u) +
-      ZT.toZ_eq (line_power (Γ := Γ) Px Py Ox Oy ρ Vx Vy w))
-  ipra_lc ZT.toZ_eq hu - ZT.toZ_eq (line_power (Γ := Γ) Px Py Ox Oy ρ Vx Vy u) - ZT.toZ Γ u * ZT.toZ_eq hK
+  ipra_cancel (u - w) with [hu, hw, line_power Px Py Ox Oy ρ Vx Vy u, line_power Px Py Ox Oy ρ Vx Vy w]
 
 /-- At a tangency, `Pow(P) = q τ²`. -/
 theorem tangent_power {τ : ZT n}
     (hτ : Γ ⊢[PRAAx] ZT.eq (pow (Px + τ * Vx) (Py + τ * Vy) Ox Oy ρ) (ZT.natLit 0))
     (htan : Γ ⊢[PRAAx] ZT.eq (hh Px Py Ox Oy Vx Vy + qq Vx Vy * τ) (ZT.natLit 0)) :
     Γ ⊢[PRAAx] ZT.eq (pow Px Py Ox Oy ρ) (qq Vx Vy * (τ * τ)) := by
-  ipra_lc ZT.toZ_eq hτ - ZT.toZ_eq (line_power (Γ := Γ) Px Py Ox Oy ρ Vx Vy τ) - 2 * ZT.toZ Γ τ * ZT.toZ_eq htan
+  ipra_alg with [hτ, htan, line_power Px Py Ox Oy ρ Vx Vy τ]
 
 /-- `lem:secant-factor`, (7.6): with `f(t) = p + 2ht + qt²`, `w f(u) − u f(w) = (w − u)(p − q u w)`. -/
 theorem secant_factor (p h q u w : ZT n) :
@@ -92,14 +88,12 @@ theorem tangent_length (Vx Vy τ : ZT n) :
 abbrev zab (u : ZT n) : PTm n := PTm.monus u.pos u.neg + PTm.monus u.neg u.pos
 
 theorem zab_nonneg {u : ZT n} (h : Γ ⊢[PRAAx] le u.neg u.pos) : Γ ⊢[PRAAx] ZT.eq (ZT.ofNat (zab u)) u := by
-  have e := natEq (eq_add_of_le h); have z := natEq h
   show Γ ⊢[PRAAx] zab u + u.neg ≐ u.pos + ConciseIPRA.PTm.zero
-  ipra_lc z - e
+  ipra_lc natEq h - natEq (eq_add_of_le h)
 
 theorem zab_nonpos {u : ZT n} (h : Γ ⊢[PRAAx] le u.pos u.neg) : Γ ⊢[PRAAx] ZT.eq (ZT.ofNat (zab u)) (-u) := by
-  have e := natEq (eq_add_of_le h); have z := natEq h
   show Γ ⊢[PRAAx] zab u + u.pos ≐ u.neg + ConciseIPRA.PTm.zero
-  ipra_lc z - e
+  ipra_lc natEq h - natEq (eq_add_of_le h)
 
 variable {u w : ZT n}
   (hu : Γ ⊢[PRAAx] ZT.eq (pow (Px + u * Vx) (Py + u * Vy) Ox Oy ρ) (ZT.natLit 0))
@@ -111,24 +105,18 @@ include hu hw huw
 (`u, w ≥ 0`), and `Pow(P) = q |u| |w|`, the product of the two secant lengths `|u| ‖V‖` and `|w| ‖V‖`. -/
 theorem secant_lengths (su : Γ ⊢[PRAAx] le u.neg u.pos) (sw : Γ ⊢[PRAAx] le w.neg w.pos) :
     Γ ⊢[PRAAx] ZT.eq (pow Px Py Ox Oy ρ) (qq Vx Vy * ZT.ofNat (zab u) * ZT.ofNat (zab w)) := by
-  ipra_lc ZT.toZ_eq (signed_power hu hw huw) -
-    (ZT.toZ Γ (qq Vx Vy) * ZT.toZ Γ (ZT.ofNat (zab w))) * ZT.toZ_eq (zab_nonneg su) -
-    (ZT.toZ Γ (qq Vx Vy) * ZT.toZ Γ u) * ZT.toZ_eq (zab_nonneg sw)
+  ipra_alg with [signed_power hu hw huw, zab_nonneg su, zab_nonneg sw]
 
 /-- Part 2 with both intersections on the other side (`u, w ≤ 0`). -/
 theorem secant_lengths' (su : Γ ⊢[PRAAx] le u.pos u.neg) (sw : Γ ⊢[PRAAx] le w.pos w.neg) :
     Γ ⊢[PRAAx] ZT.eq (pow Px Py Ox Oy ρ) (qq Vx Vy * ZT.ofNat (zab u) * ZT.ofNat (zab w)) := by
-  ipra_lc ZT.toZ_eq (signed_power hu hw huw) -
-    (ZT.toZ Γ (qq Vx Vy) * ZT.toZ Γ (ZT.ofNat (zab w))) * ZT.toZ_eq (zab_nonpos su) +
-    (ZT.toZ Γ (qq Vx Vy) * ZT.toZ Γ u) * ZT.toZ_eq (zab_nonpos sw)
+  ipra_alg with [signed_power hu hw huw, zab_nonpos su, zab_nonpos sw]
 
 /-- `thm:power-final`, part 3: for an interior point the chord's intersections lie on opposite sides
 (`u ≤ 0 ≤ w`), and `−Pow(P) = q |u| |w|`, the product of the two chord pieces. -/
 theorem chord_lengths (su : Γ ⊢[PRAAx] le u.pos u.neg) (sw : Γ ⊢[PRAAx] le w.neg w.pos) :
     Γ ⊢[PRAAx] ZT.eq (pow Px Py Ox Oy ρ + qq Vx Vy * ZT.ofNat (zab u) * ZT.ofNat (zab w)) (ZT.natLit 0) := by
-  ipra_lc ZT.toZ_eq (signed_power hu hw huw) +
-    (ZT.toZ Γ (qq Vx Vy) * ZT.toZ Γ (ZT.ofNat (zab w))) * ZT.toZ_eq (zab_nonpos su) -
-    (ZT.toZ Γ (qq Vx Vy) * ZT.toZ Γ u) * ZT.toZ_eq (zab_nonneg sw)
+  ipra_alg with [signed_power hu hw huw, zab_nonpos su, zab_nonneg sw]
 
 end Generic
 
@@ -184,23 +172,9 @@ abbrev chordsFormula : Fm PTm 26 :=
     ZT.eq (qq V₁x V₁y * u₁ * w₁) (qq V₂x V₂y * u₂ * w₂)
 
 theorem chords_secants : ([] : List (Fm PTm 0)) ⊢[PRAAx] allN 26 chordsFormula := by
-  refine closeAll 26 (.impI (.impI (.impI (.impI (.impI (.impI ?_))))))
-  have h₁ := signed_power (Px := cPx) (Py := cPy) (Ox := cOx) (Oy := cOy) (ρ := cρ) (Vx := V₁x) (Vy := V₁y)
-    (u := u₁) (w := w₁) (Γ := [neg (ZT.eq u₂ w₂),
-      ZT.eq (pow (cPx + w₂ * V₂x) (cPy + w₂ * V₂y) cOx cOy cρ) (ZT.natLit 0),
-      ZT.eq (pow (cPx + u₂ * V₂x) (cPy + u₂ * V₂y) cOx cOy cρ) (ZT.natLit 0), neg (ZT.eq u₁ w₁),
-      ZT.eq (pow (cPx + w₁ * V₁x) (cPy + w₁ * V₁y) cOx cOy cρ) (ZT.natLit 0),
-      ZT.eq (pow (cPx + u₁ * V₁x) (cPy + u₁ * V₁y) cOx cOy cρ) (ZT.natLit 0)])
-    (Prf.hyp (by simp)) (Prf.hyp (by simp)) (Prf.hyp (by simp))
-  have h₂ := signed_power (Px := cPx) (Py := cPy) (Ox := cOx) (Oy := cOy) (ρ := cρ) (Vx := V₂x) (Vy := V₂y)
-    (u := u₂) (w := w₂) (Γ := [neg (ZT.eq u₂ w₂),
-      ZT.eq (pow (cPx + w₂ * V₂x) (cPy + w₂ * V₂y) cOx cOy cρ) (ZT.natLit 0),
-      ZT.eq (pow (cPx + u₂ * V₂x) (cPy + u₂ * V₂y) cOx cOy cρ) (ZT.natLit 0), neg (ZT.eq u₁ w₁),
-      ZT.eq (pow (cPx + w₁ * V₁x) (cPy + w₁ * V₁y) cOx cOy cρ) (ZT.natLit 0),
-      ZT.eq (pow (cPx + u₁ * V₁x) (cPy + u₁ * V₁y) cOx cOy cρ) (ZT.natLit 0)])
-    (Prf.hyp (by simp)) (Prf.hyp (by simp)) (Prf.hyp (by simp))
-  apply ZT.derive
-  exact (ZT.toZ_eq h₁).symm.trans (ZT.toZ_eq h₂)
+  refine closeAll 26 (by
+    ipra_enter [hu1, hw1, h1, hu2, hw2, h2]
+    ipra_alg with [signed_power hu1 hw1 h1, signed_power hu2 hw2 h2])
 
 end Chords
 
@@ -230,21 +204,9 @@ abbrev tangentSecantFormula : Fm PTm 24 :=
     ZT.eq (qq T₃x T₃y * (tτ * tτ)) (qq S₁x S₁y * su * sw)
 
 theorem tangent_secant : ([] : List (Fm PTm 0)) ⊢[PRAAx] allN 24 tangentSecantFormula := by
-  refine closeAll 24 (.impI (.impI (.impI (.impI (.impI ?_)))))
-  have h₁ := signed_power (Px := tPx) (Py := tPy) (Ox := tOx) (Oy := tOy) (ρ := tρ) (Vx := S₁x) (Vy := S₁y)
-    (u := su) (w := sw) (Γ := [ZT.eq (hh tPx tPy tOx tOy T₃x T₃y + qq T₃x T₃y * tτ) (ZT.natLit 0),
-      ZT.eq (pow (tPx + tτ * T₃x) (tPy + tτ * T₃y) tOx tOy tρ) (ZT.natLit 0), neg (ZT.eq su sw),
-      ZT.eq (pow (tPx + sw * S₁x) (tPy + sw * S₁y) tOx tOy tρ) (ZT.natLit 0),
-      ZT.eq (pow (tPx + su * S₁x) (tPy + su * S₁y) tOx tOy tρ) (ZT.natLit 0)])
-    (Prf.hyp (by simp)) (Prf.hyp (by simp)) (Prf.hyp (by simp))
-  have h₂ := tangent_power (Px := tPx) (Py := tPy) (Ox := tOx) (Oy := tOy) (ρ := tρ) (Vx := T₃x) (Vy := T₃y)
-    (τ := tτ) (Γ := [ZT.eq (hh tPx tPy tOx tOy T₃x T₃y + qq T₃x T₃y * tτ) (ZT.natLit 0),
-      ZT.eq (pow (tPx + tτ * T₃x) (tPy + tτ * T₃y) tOx tOy tρ) (ZT.natLit 0), neg (ZT.eq su sw),
-      ZT.eq (pow (tPx + sw * S₁x) (tPy + sw * S₁y) tOx tOy tρ) (ZT.natLit 0),
-      ZT.eq (pow (tPx + su * S₁x) (tPy + su * S₁y) tOx tOy tρ) (ZT.natLit 0)])
-    (Prf.hyp (by simp)) (Prf.hyp (by simp))
-  apply ZT.derive
-  exact (ZT.toZ_eq h₂).symm.trans (ZT.toZ_eq h₁)
+  refine closeAll 24 (by
+    ipra_enter [hu, hw, huw, hτ, htan]
+    ipra_alg with [signed_power hu hw huw, tangent_power hτ htan])
 
 end TangentSecant
 

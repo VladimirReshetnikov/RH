@@ -1,6 +1,7 @@
 import IPRADerivations.Combinatorics.BinomialIdentities
 import IPRADerivations.DiophantineNumberTheory.Coprime
 import IPRADerivations.Core.ProdLemmas
+import IPRADerivations.Core.AlgebraTactics
 
 /-!
 # The positive half-angle roots of a Ravi triangle
@@ -22,8 +23,6 @@ as natural numbers: Ravi parameters `x, y, z ≥ 1` with `s = x + y + z`, `a = y
 * `cot_A`, … (`lem:cot-basic`, i.e. `thm:cotangent-law` cleared): `r c_A = x s_A` for `r s = K`.
 -/
 
-set_option linter.unusedSimpArgs false
-
 namespace LeanProofs.IPRA.Geometry.MollweideRoots
 
 open_ipra
@@ -31,8 +30,6 @@ open LeanProofs.IPRA.Combinatorics.BinomialIdentities (mul_cancel)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (sq_inj)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk _ t)
 
 /-! ## Ring certificates -/
 
@@ -93,8 +90,7 @@ theorem pos_add_r {x : PTm n} (hx : Γ ⊢[PRAAx] x ≐ succ (pred x)) (z : PTm 
   AnalyticNumberTheory.Primes.eq_succ_pred (y := z + pred x) ((congrAdd (.eqRefl _) hx).eqTrans (by ipra_ring))
 
 theorem pos_add_l {x : PTm n} (hx : Γ ⊢[PRAAx] x ≐ succ (pred x)) (y : PTm n) : Γ ⊢[PRAAx] x + y ≐ succ (pred (x + y)) :=
-  (congrAdd (.eqRefl _) (.eqRefl _) : Γ ⊢[PRAAx] x + y ≐ x + y).eqTrans
-    ((add_comm _ _).eqTrans ((pos_add_r hx y).eqTrans (congrSucc (congrPred (add_comm _ _)))))
+  AnalyticNumberTheory.Primes.eq_succ_pred (y := pred x + y) (by ipra_alg with [hx])
 
 /-! ## The positive roots -/
 
@@ -109,18 +105,15 @@ variable {x y z sA cA sB cB sC cC : PTm n}
 include hx in
 /-- `lem:unit-equations` at `A`: `s_A² + c_A² = 1`. -/
 theorem unit_A (hs : Γ ⊢[PRAAx] (z + x) * (x + y) * (sA * sA) ≐ y * z)
-    (hc : Γ ⊢[PRAAx] (z + x) * (x + y) * (cA * cA) ≐ (x + y + z) * x) : Γ ⊢[PRAAx] sA * sA + cA * cA ≐ one := by
-  refine mul_cancel (D := (z + x) * (x + y)) (pos_mul' (pos_add_r hx z) (pos_add_l hx y)) ?_
-  have a := natEq hs; have b := natEq hc
-  apply deriveNat; ipra_simps
-  linear_combination unit_ring (x := 𝔞 x) (y := 𝔞 y) (z := 𝔞 z) (sA := 𝔞 sA) (cA := 𝔞 cA)
-    (by linear_combination a) (by linear_combination b)
+    (hc : Γ ⊢[PRAAx] (z + x) * (x + y) * (cA * cA) ≐ (x + y + z) * x) : Γ ⊢[PRAAx] sA * sA + cA * cA ≐ one :=
+  mul_cancel (D := (z + x) * (x + y)) (pos_mul' (pos_add_r hx z) (pos_add_l hx y)) (by ipra_alg with [hs, hc])
 
 include hx hy hz
 
 theorem D_pos : Γ ⊢[PRAAx] (z + x) * (x + y) * ((x + y) * (y + z)) * ((y + z) * (z + x)) ≐
-    succ (pred ((z + x) * (x + y) * ((x + y) * (y + z)) * ((y + z) * (z + x)))) :=
-  pos_mul' (pos_mul' (pos_mul' (pos_add_r hx z) (pos_add_l hx y)) (pos_mul' (pos_add_l hx y) (pos_add_l hy z)))
+    succ (pred ((z + x) * (x + y) * ((x + y) * (y + z)) * ((y + z) * (z + x)))) := by
+  let _ := hz
+  exact pos_mul' (pos_mul' (pos_mul' (pos_add_r hx z) (pos_add_l hx y)) (pos_mul' (pos_add_l hx y) (pos_add_l hy z)))
     (pos_mul' (pos_add_l hy z) (pos_add_r hx z))
 
 /-- `lem:four-products`, (3.8a): `c s_A c_B = y c_C`. -/
@@ -128,44 +121,48 @@ theorem prod1 (hsA : Γ ⊢[PRAAx] (z + x) * (x + y) * (sA * sA) ≐ y * z)
     (hcB : Γ ⊢[PRAAx] (x + y) * (y + z) * (cB * cB) ≐ (x + y + z) * y)
     (hcC : Γ ⊢[PRAAx] (y + z) * (z + x) * (cC * cC) ≐ (x + y + z) * z) :
     Γ ⊢[PRAAx] (x + y) * sA * cB ≐ y * cC := by
-  refine pos_root (mul_cancel (D_pos hx hy hz) ?_)
-  have a := natEq hsA; have b := natEq hcB; have c := natEq hcC
-  apply deriveNat; ipra_simps
-  linear_combination prod1_ring (x := 𝔞 x) (y := 𝔞 y) (z := 𝔞 z) (sA := 𝔞 sA) (cB := 𝔞 cB) (cC := 𝔞 cC)
-    (by linear_combination a) (by linear_combination b) (by linear_combination c)
+  refine pos_root (mul_cancel (D_pos hx hy hz) (deriveNat ?_))
+  ipra_simps
+  exact prod1_ring
+    (by simpa only [Q.mk_add, Q.mk_mul, map_add, map_mul] using natEq hsA)
+    (by simpa only [Q.mk_add, Q.mk_mul, map_add, map_mul] using natEq hcB)
+    (by simpa only [Q.mk_add, Q.mk_mul, map_add, map_mul] using natEq hcC)
 
 /-- (3.8a): `c c_A s_B = x c_C`. -/
 theorem prod2 (hcA : Γ ⊢[PRAAx] (z + x) * (x + y) * (cA * cA) ≐ (x + y + z) * x)
     (hsB : Γ ⊢[PRAAx] (x + y) * (y + z) * (sB * sB) ≐ z * x)
     (hcC : Γ ⊢[PRAAx] (y + z) * (z + x) * (cC * cC) ≐ (x + y + z) * z) :
     Γ ⊢[PRAAx] (x + y) * cA * sB ≐ x * cC := by
-  refine pos_root (mul_cancel (D_pos hx hy hz) ?_)
-  have a := natEq hcA; have b := natEq hsB; have c := natEq hcC
-  apply deriveNat; ipra_simps
-  linear_combination prod2_ring (x := 𝔞 x) (y := 𝔞 y) (z := 𝔞 z) (cA := 𝔞 cA) (sB := 𝔞 sB) (cC := 𝔞 cC)
-    (by linear_combination a) (by linear_combination b) (by linear_combination c)
+  refine pos_root (mul_cancel (D_pos hx hy hz) (deriveNat ?_))
+  ipra_simps
+  exact prod2_ring
+    (by simpa only [Q.mk_add, Q.mk_mul, map_add, map_mul] using natEq hcA)
+    (by simpa only [Q.mk_add, Q.mk_mul, map_add, map_mul] using natEq hsB)
+    (by simpa only [Q.mk_add, Q.mk_mul, map_add, map_mul] using natEq hcC)
 
 /-- (3.8b): `c c_A c_B = s s_C`. -/
 theorem prod3 (hcA : Γ ⊢[PRAAx] (z + x) * (x + y) * (cA * cA) ≐ (x + y + z) * x)
     (hcB : Γ ⊢[PRAAx] (x + y) * (y + z) * (cB * cB) ≐ (x + y + z) * y)
     (hsC : Γ ⊢[PRAAx] (y + z) * (z + x) * (sC * sC) ≐ x * y) :
     Γ ⊢[PRAAx] (x + y) * cA * cB ≐ (x + y + z) * sC := by
-  refine pos_root (mul_cancel (D_pos hx hy hz) ?_)
-  have a := natEq hcA; have b := natEq hcB; have c := natEq hsC
-  apply deriveNat; ipra_simps
-  linear_combination prod3_ring (x := 𝔞 x) (y := 𝔞 y) (z := 𝔞 z) (cA := 𝔞 cA) (cB := 𝔞 cB) (sC := 𝔞 sC)
-    (by linear_combination a) (by linear_combination b) (by linear_combination c)
+  refine pos_root (mul_cancel (D_pos hx hy hz) (deriveNat ?_))
+  ipra_simps
+  exact prod3_ring
+    (by simpa only [Q.mk_add, Q.mk_mul, map_add, map_mul] using natEq hcA)
+    (by simpa only [Q.mk_add, Q.mk_mul, map_add, map_mul] using natEq hcB)
+    (by simpa only [Q.mk_add, Q.mk_mul, map_add, map_mul] using natEq hsC)
 
 /-- (3.8b): `c s_A s_B = z s_C`. -/
 theorem prod4 (hsA : Γ ⊢[PRAAx] (z + x) * (x + y) * (sA * sA) ≐ y * z)
     (hsB : Γ ⊢[PRAAx] (x + y) * (y + z) * (sB * sB) ≐ z * x)
     (hsC : Γ ⊢[PRAAx] (y + z) * (z + x) * (sC * sC) ≐ x * y) :
     Γ ⊢[PRAAx] (x + y) * sA * sB ≐ z * sC := by
-  refine pos_root (mul_cancel (D_pos hx hy hz) ?_)
-  have a := natEq hsA; have b := natEq hsB; have c := natEq hsC
-  apply deriveNat; ipra_simps
-  linear_combination prod4_ring (x := 𝔞 x) (y := 𝔞 y) (z := 𝔞 z) (sA := 𝔞 sA) (sB := 𝔞 sB) (sC := 𝔞 sC)
-    (by linear_combination a) (by linear_combination b) (by linear_combination c)
+  refine pos_root (mul_cancel (D_pos hx hy hz) (deriveNat ?_))
+  ipra_simps
+  exact prod4_ring
+    (by simpa only [Q.mk_add, Q.mk_mul, map_add, map_mul] using natEq hsA)
+    (by simpa only [Q.mk_add, Q.mk_mul, map_add, map_mul] using natEq hsB)
+    (by simpa only [Q.mk_add, Q.mk_mul, map_add, map_mul] using natEq hsC)
 
 end Triangle
 
@@ -176,31 +173,23 @@ variable {x y z sA cA K d r : PTm n}
 /-- (3.7), (3.10): `b c s_A c_A = K` for `K² = s x y z`. -/
 theorem area_A (hs : Γ ⊢[PRAAx] (z + x) * (x + y) * (sA * sA) ≐ y * z)
     (hc : Γ ⊢[PRAAx] (z + x) * (x + y) * (cA * cA) ≐ (x + y + z) * x) (hK : Γ ⊢[PRAAx] K * K ≐ (x + y + z) * x * y * z) :
-    Γ ⊢[PRAAx] (z + x) * (x + y) * sA * cA ≐ K := by
-  refine pos_root ?_
-  have a := natEq hs; have b := natEq hc; have k := natEq hK
-  apply deriveNat; ipra_simps
-  linear_combination area_ring (x := 𝔞 x) (y := 𝔞 y) (z := 𝔞 z) (sA := 𝔞 sA) (cA := 𝔞 cA) (K := 𝔞 K)
-    (by linear_combination a) (by linear_combination b) (by linear_combination k)
+    Γ ⊢[PRAAx] (z + x) * (x + y) * sA * cA ≐ K :=
+  pos_root (by ipra_alg with [hs, hc, hK])
 
 /-- (3.12): `a = 2 d s_A c_A` from `b c s_A c_A = K` and `2 K d = a b c`. -/
 theorem side_A (hx : Γ ⊢[PRAAx] x ≐ succ (pred x)) (hA : Γ ⊢[PRAAx] (z + x) * (x + y) * sA * cA ≐ K)
     (hd : Γ ⊢[PRAAx] two * K * d ≐ (y + z) * (z + x) * (x + y)) :
-    Γ ⊢[PRAAx] y + z ≐ two * d * sA * cA := by
-  refine mul_cancel (D := (z + x) * (x + y)) (pos_mul' (pos_add_r hx z) (pos_add_l hx y)) ?_
-  ipra_lc -natEq hd - 2 * 𝔞 d * natEq hA
+    Γ ⊢[PRAAx] y + z ≐ two * d * sA * cA :=
+  mul_cancel (D := (z + x) * (x + y)) (pos_mul' (pos_add_r hx z) (pos_add_l hx y)) (by ipra_alg with [hA, hd])
 
 /-- `lem:cot-basic` (`thm:cotangent-law` cleared): `r c_A = x s_A` for `r s = K`. -/
 theorem cot_A (hx : Γ ⊢[PRAAx] x ≐ succ (pred x)) (hs : Γ ⊢[PRAAx] (z + x) * (x + y) * (sA * sA) ≐ y * z)
     (hc : Γ ⊢[PRAAx] (z + x) * (x + y) * (cA * cA) ≐ (x + y + z) * x) (hK : Γ ⊢[PRAAx] K * K ≐ (x + y + z) * x * y * z)
     (hr : Γ ⊢[PRAAx] r * (x + y + z) ≐ K) : Γ ⊢[PRAAx] r * cA ≐ x * sA := by
-  have hS : Γ ⊢[PRAAx] x + y + z ≐ succ (pred (x + y + z)) := pos_add_l (pos_add_l hx y) z
-  refine pos_root (mul_cancel (D := (z + x) * (x + y) * ((x + y + z) * (x + y + z)))
-    (pos_mul' (pos_mul' (pos_add_r hx z) (pos_add_l hx y)) (pos_mul' hS hS)) ?_)
-  have a := natEq hs; have b := natEq hc; have k := natEq hK; have e := natEq hr
-  apply deriveNat; ipra_simps
-  linear_combination cot_ring (x := 𝔞 x) (y := 𝔞 y) (z := 𝔞 z) (sA := 𝔞 sA) (cA := 𝔞 cA) (K := 𝔞 K) (r := 𝔞 r)
-    (by linear_combination a) (by linear_combination b) (by linear_combination k) (by linear_combination e)
+  have hS := pos_add_l (pos_add_l hx y) z
+  exact pos_root (mul_cancel (D := (z + x) * (x + y) * ((x + y + z) * (x + y + z)))
+    (pos_mul' (pos_mul' (pos_add_r hx z) (pos_add_l hx y)) (pos_mul' hS hS))
+    (by ipra_alg with [hs, hc, hK, hr]))
 
 /-- `lem:geometric-halfangles`, the cosine half: with `cos A = (b² + c² − a²)/(2bc)`,
 `c_A² − s_A² = cos A`, cleared as `2 b c c_A² + a² = b² + c² + 2 b c s_A²` (the sine half is `area_A`:
@@ -209,7 +198,7 @@ theorem halfangle_cos {x y z sA cA : PTm n} (hs : Γ ⊢[PRAAx] (z + x) * (x + y
     (hc : Γ ⊢[PRAAx] (z + x) * (x + y) * (cA * cA) ≐ (x + y + z) * x) :
     Γ ⊢[PRAAx] two * ((z + x) * (x + y)) * (cA * cA) + (y + z) * (y + z) ≐
       (z + x) * (z + x) + (x + y) * (x + y) + two * ((z + x) * (x + y)) * (sA * sA) := by
-  ipra_lc 2 * natEq hc - 2 * natEq hs
+  ipra_alg with [hs, hc]
 
 end Scale
 

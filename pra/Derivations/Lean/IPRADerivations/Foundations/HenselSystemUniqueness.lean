@@ -1,4 +1,5 @@
 import IPRADerivations.Foundations.HenselSystem
+import IPRADerivations.Core.AlgebraTactics
 
 /-!
 # Uniqueness of the filtered lift for polynomial systems over `ℤ`
@@ -59,7 +60,7 @@ theorem taylor_y (hx : ∀ i, ZT.toZ Γ (ev (P i) x) = 𝔞 (pw q Nt) * ZT.toZ �
   have eT := taylor_exact (Γ := Γ) (x := y) (v := dvec x y) (P i)
   have eV := dv_eq (Γ := Γ) (x := y) (v := dvec x y) (P i)
   have ec := toZ_ev_congr (Γ := Γ) (x := fun l => y l + dvec x y l) (y := x)
-    (fun l => by simp only [dvec, ZT.toZ_add, ZT.toZ_neg]; ring) (P i)
+    (fun l => by ipra_alg using [dvec]) (P i)
   simp only [Analysis.PolynomialRemainder.rem, ZT.toZ_sub] at eT
   rw [ec, hx i, hy i, eV] at eT
   simp only [jac]
@@ -128,44 +129,21 @@ theorem unique_step_system
     (hN : Γ ⊢[PRAAx] pw q Nt ≐ q * pw q (succ K') * qr) (p : Fin m) :
     Γ ⊢[PRAAx] ZT.eq (x p + -y p)
       (ZT.ofNat (pw q (succ (succ K'))) * omega'' P U E a x y σ ω sx sy (pw q K') qr p) := by
-  have hx' : ∀ i, ZT.toZ Γ (ev (P i) x) = 𝔞 (pw q Nt) * ZT.toZ Γ (sx i) := fun i => by
-    have h := ZT.toZ_eq (hx i); simpa only [ZT.toZ_mul, ZT.toZ_ofNat] using h
-  have hy' : ∀ i, ZT.toZ Γ (ev (P i) y) = 𝔞 (pw q Nt) * ZT.toZ Γ (sy i) := fun i => by
-    have h := ZT.toZ_eq (hy i); simpa only [ZT.toZ_mul, ZT.toZ_ofNat] using h
-  have hσ' : ∀ l, ZT.toZ Γ (y l) - ZT.toZ Γ (a l) = 𝔞 q * ZT.toZ Γ (σ l) := fun l => by
-    have h := ZT.toZ_eq (hσ l)
-    simp only [ZT.toZ_add, ZT.toZ_neg, ZT.toZ_mul, ZT.toZ_ofNat] at h
-    linear_combination h
+  have hx' : ∀ i, ZT.toZ Γ (ev (P i) x) = 𝔞 (pw q Nt) * ZT.toZ Γ (sx i) := fun i => by ipra_alg with [hx i]
+  have hy' : ∀ i, ZT.toZ Γ (ev (P i) y) = 𝔞 (pw q Nt) * ZT.toZ Γ (sy i) := fun i => by ipra_alg with [hy i]
+  have hσ' : ∀ l, ZT.toZ Γ (y l) - ZT.toZ Γ (a l) = 𝔞 q * ZT.toZ Γ (σ l) := fun l => by ipra_alg with [hσ l]
   have hE' : ∀ p l, ∑ i, ZT.toZ Γ (U p i) * ZT.toZ Γ (jac P a i l) =
       ZT.toZ Γ (kron (k := k) p l) - 𝔞 q * ZT.toZ Γ (E p l) := fun p l => by
-    have h := ZT.toZ_eq (hE p l)
-    simp only [toZ_zsum, ZT.toZ_add, ZT.toZ_neg, ZT.toZ_mul, ZT.toZ_ofNat] at h
-    rw [h]; ring
+    ipra_alg with [hE p l] using [toZ_zsum]
   have hd' : ∀ l, ZT.toZ Γ (dvec x y l) = 𝔞 (pw q (succ K')) * ZT.toZ Γ (ω l) := fun l => by
-    have h := ZT.toZ_eq (hdd l)
-    simpa only [dvec, ZT.toZ_mul, ZT.toZ_ofNat] using h
-  have hdp : ZT.toZ Γ (dvec x y p) = ZT.toZ Γ (x p) + -ZT.toZ Γ (y p) := by
-    simp only [dvec, ZT.toZ_add, ZT.toZ_neg]
+    ipra_alg with [hdd l] using [dvec]
   have L1 := sum_left (x := x) hσ' hE' p
   have L2 := sum_right (U := U) hx' hy' p
   have L3 := sum_lin_E (E := E) hd' p
   have L4 := sum_lin_g (P := P) (U := U) (a := a) (σ := σ) hd' p
   have L5 := sum_quad' (P := P) (U := U) hd' p
-  have eK := natEq (pw_succ (Γ := Γ) q K')
-  have eK1 := natEq (pw_succ (Γ := Γ) q (succ K'))
-  have eN := natEq hN
-  simp only [Q.mk_mul, map_mul] at eK eK1 eN
-  refine ZT.derive ?_
-  simp only [omega'', toZ_zsum, ZT.toZ_add, ZT.toZ_neg, ZT.toZ_mul, ZT.toZ_ofNat]
-  linear_combination -L1 + L2 + 𝔞 q * L3 - 𝔞 q * L4 - L5 -
-    𝔞 (pw q (succ K')) * (∑ i, ZT.toZ Γ (U p i) * ∑ j, ∑ l, ZT.toZ Γ (ω j) * ZT.toZ Γ (ω l) *
-      ZT.toZ Γ (tq (P i) y (dvec x y) j l)) * eK +
-    (∑ i, ZT.toZ Γ (U p i) * (ZT.toZ Γ (sx i) + -ZT.toZ Γ (sy i))) * eN +
-    (𝔞 (pw q K') * (∑ i, ZT.toZ Γ (U p i) * ∑ j, ∑ l, ZT.toZ Γ (ω j) * ZT.toZ Γ (ω l) *
-        ZT.toZ Γ (tq (P i) y (dvec x y) j l)) -
-      𝔞 qr * (∑ i, ZT.toZ Γ (U p i) * (ZT.toZ Γ (sx i) + -ZT.toZ Γ (sy i))) -
-      (∑ l, ZT.toZ Γ (E p l) * ZT.toZ Γ (ω l)) +
-      (∑ i, ZT.toZ Γ (U p i) * ∑ l, ZT.toZ Γ (g P a y σ i l) * ZT.toZ Γ (ω l))) * eK1 - hdp
+  ipra_alg with [L1, L2, L3, L4, L5, pw_succ (Γ := Γ) q K', pw_succ (Γ := Γ) q (succ K'), hN]
+    using [omega'', dvec, toZ_zsum, Q.mk_mul, map_mul]
 
 end Step
 
@@ -183,13 +161,7 @@ theorem unique_root_system {a x y σx σy sx sy : Fin m → ZT k} {E : Fin m →
   induction j with
   | zero =>
     intro _
-    refine ⟨fun l => σx l + -σy l, fun l => ZT.derive ?_⟩
-    have e1 := ZT.toZ_eq (hσx l)
-    have e2 := ZT.toZ_eq (hσy l)
-    have e3 := natEq (pw_one (Γ := Γ) q)
-    simp only [ZT.toZ_add, ZT.toZ_neg, ZT.toZ_mul, ZT.toZ_ofNat] at e1 e2 ⊢
-    change _ = 𝔞 (pw q one) * _
-    linear_combination e1 - e2 - (ZT.toZ Γ (σx l) - ZT.toZ Γ (σy l)) * e3
+    exact ⟨fun l => σx l + -σy l, fun l => by ipra_alg with [hσx l, hσy l, pw_one (Γ := Γ) q] using [num, one]⟩
   | succ j ih =>
     intro hj
     obtain ⟨δ, hδ⟩ := ih (by omega)

@@ -1,5 +1,7 @@
 import IPRADerivations.Geometry.ConwayAlgebra
-import IPRADerivations.Core.IntCancel
+import IPRADerivations.Core.AlgebraTactics
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.OrderTactics
 
 /-!
 # The period lattice of the Conway criterion
@@ -46,23 +48,14 @@ abbrev zpos (X : ZT n) : Fm PTm n := lt X.neg X.pos
 /-- Positivity respects integer equality. -/
 theorem zpos_congr {X Y : ZT n} (h : Γ ⊢[PRAAx] ZT.eq X Y) (hY : Γ ⊢[PRAAx] zpos Y) :
     Γ ⊢[PRAAx] zpos X := by
-  have a : Γ ⊢[PRAAx] le (succ Y.neg + X.neg) (Y.pos + X.neg) := add_le_add_right X.neg hY
-  have e₁ : Γ ⊢[PRAAx] succ Y.neg + X.neg ≐ succ X.neg + Y.neg := by
-    ipra_ring
   have h' : Γ ⊢[PRAAx] X.pos + Y.neg ≐ Y.pos + X.neg := h
-  exact le_of_add_le_add_right (le_congr e₁ h'.eqSymm a)
+  ipra_le! with [hY, h']
 
 /-- A positive integer term is nonzero. -/
 theorem zpos_ne {X : ZT n} (h : Γ ⊢[PRAAx] zpos X) :
     Γ ⊢[PRAAx] neg (ZT.eq X (ZT.natLit 0)) := by
-  refine .impI (lt_irrefl X.neg _ ?_)
-  have e : (ZT.eq X (ZT.natLit 0) :: Γ) ⊢[PRAAx] X.pos + zero ≐ num 0 + X.neg := Prf.hyp0
-  have e' : (ZT.eq X (ZT.natLit 0) :: Γ) ⊢[PRAAx] X.pos ≐ X.neg := by
-    have r := natEq e
-    apply deriveNat; ipra_simps
-    try simp only [Nat.cast_zero] at *
-    linear_combination r
-  exact lt_congr (.eqRefl _) e' h.wk
+  ipra_enter [he]
+  exact lt_irrefl X.neg _ (lt_congr (.eqRefl _) (by ipra_alg with [he]) h.wk)
 
 /-! ## Linear independence -/
 
@@ -74,21 +67,13 @@ theorem det_mul_left
     (h₁ : Γ ⊢[PRAAx] ZT.eq (α * t₁ + β * u₁) (ZT.natLit 0))
     (h₂ : Γ ⊢[PRAAx] ZT.eq (α * t₂ + β * u₂) (ZT.natLit 0)) :
     Γ ⊢[PRAAx] ZT.eq (det t₁ t₂ u₁ u₂ * α) (ZT.natLit 0) := by
-  have e₁ := ZT.toZ_eq h₁; have e₂ := ZT.toZ_eq h₂
-  apply ZT.derive
-  ipra_simps
-  try simp only [Nat.cast_zero] at *
-  linear_combination (ZT.toZ Γ u₂) * e₁ - (ZT.toZ Γ u₁) * e₂
+  ipra_alg with [h₁, h₂] using [det]
 
 theorem det_mul_right
     (h₁ : Γ ⊢[PRAAx] ZT.eq (α * t₁ + β * u₁) (ZT.natLit 0))
     (h₂ : Γ ⊢[PRAAx] ZT.eq (α * t₂ + β * u₂) (ZT.natLit 0)) :
     Γ ⊢[PRAAx] ZT.eq (det t₁ t₂ u₁ u₂ * β) (ZT.natLit 0) := by
-  have e₁ := ZT.toZ_eq h₁; have e₂ := ZT.toZ_eq h₂
-  apply ZT.derive
-  ipra_simps
-  try simp only [Nat.cast_zero] at *
-  linear_combination (ZT.toZ Γ t₁) * e₂ - (ZT.toZ Γ t₂) * e₁
+  ipra_alg with [h₁, h₂] using [det]
 
 /-- `cor:lattice`: with `det(t, u) ≠ 0`, the periods are linearly independent over the
 integers. -/
@@ -101,11 +86,7 @@ theorem lattice_indep (hD : Γ ⊢[PRAAx] neg (ZT.eq (det t₁ t₂ u₁ u₂) (
 /-- An integer term that vanishes after subtraction: `X − Y = 0` gives `X = Y`. -/
 theorem eq_of_sub_zero {X Y : ZT n} (h : Γ ⊢[PRAAx] ZT.eq (X - Y) (ZT.natLit 0)) :
     Γ ⊢[PRAAx] ZT.eq X Y := by
-  have e := ZT.toZ_eq h
-  apply ZT.derive
-  ipra_simps
-  try simp only [Nat.cast_zero] at *
-  linear_combination e
+  ipra_alg with [h]
 
 /-- The coefficients of a lattice vector in the basis `t, u` are unique. -/
 theorem coeff_unique {a b a' b' : ZT n}
@@ -113,19 +94,7 @@ theorem coeff_unique {a b a' b' : ZT n}
     (h₁ : Γ ⊢[PRAAx] ZT.eq (a * t₁ + b * u₁) (a' * t₁ + b' * u₁))
     (h₂ : Γ ⊢[PRAAx] ZT.eq (a * t₂ + b * u₂) (a' * t₂ + b' * u₂)) :
     Γ ⊢[PRAAx] ZT.eq a a' ⋏ ZT.eq b b' := by
-  have e₁ := ZT.toZ_eq h₁; have e₂ := ZT.toZ_eq h₂
-  have g₁ : Γ ⊢[PRAAx] ZT.eq ((a - a') * t₁ + (b - b') * u₁) (ZT.natLit 0) := by
-    apply ZT.derive
-    ipra_simps
-    try simp only [Nat.cast_zero] at *
-    linear_combination e₁
-  have g₂ : Γ ⊢[PRAAx] ZT.eq ((a - a') * t₂ + (b - b') * u₂) (ZT.natLit 0) := by
-    apply ZT.derive
-    ipra_simps
-    try simp only [Nat.cast_zero] at *
-    linear_combination e₂
-  have r := lattice_indep hD g₁ g₂
-  exact .andI (eq_of_sub_zero (Prf.andE₁ r)) (eq_of_sub_zero (Prf.andE₂ r))
+  refine .andI ?_ ?_ <;> ipra_cancel (det t₁ t₂ u₁ u₂) with [h₁, h₂] using [det]
 
 end Independence
 
@@ -148,20 +117,20 @@ theorem cramer₂ : Γ ⊢[PRAAx] ZT.eq (det t₁ t₂ u₁ u₂ * x₂)
 /-- Translating by `t` adds `det(t, u)` to the first cleared coordinate and fixes the second. -/
 theorem coord_shift_t :
     Γ ⊢[PRAAx] ZT.eq (det (x₁ + t₁) (x₂ + t₂) u₁ u₂) (det x₁ x₂ u₁ u₂ + det t₁ t₂ u₁ u₂) ⋏
-      ZT.eq (det t₁ t₂ (x₁ + t₁) (x₂ + t₂)) (det t₁ t₂ x₁ x₂) :=
-  .andI (by ipra_ring) (by ipra_ring)
+      ZT.eq (det t₁ t₂ (x₁ + t₁) (x₂ + t₂)) (det t₁ t₂ x₁ x₂) := by
+  ipra_alg using [det]
 
 /-- Translating by `u` fixes the first cleared coordinate and adds `det(t, u)` to the second. -/
 theorem coord_shift_u :
     Γ ⊢[PRAAx] ZT.eq (det (x₁ + u₁) (x₂ + u₂) u₁ u₂) (det x₁ x₂ u₁ u₂) ⋏
-      ZT.eq (det t₁ t₂ (x₁ + u₁) (x₂ + u₂)) (det t₁ t₂ x₁ x₂ + det t₁ t₂ u₁ u₂) :=
-  .andI (by ipra_ring) (by ipra_ring)
+      ZT.eq (det t₁ t₂ (x₁ + u₁) (x₂ + u₂)) (det t₁ t₂ x₁ x₂ + det t₁ t₂ u₁ u₂) := by
+  ipra_alg using [det]
 
 /-- The cleared coordinates of the half-turn image `s − x`. -/
 theorem coord_half (s₁ s₂ : ZT n) :
     Γ ⊢[PRAAx] ZT.eq (det (s₁ - x₁) (s₂ - x₂) u₁ u₂) (det s₁ s₂ u₁ u₂ - det x₁ x₂ u₁ u₂) ⋏
-      ZT.eq (det t₁ t₂ (s₁ - x₁) (s₂ - x₂)) (det t₁ t₂ s₁ s₂ - det t₁ t₂ x₁ x₂) :=
-  .andI (by ipra_ring) (by ipra_ring)
+      ZT.eq (det t₁ t₂ (s₁ - x₁) (s₂ - x₂)) (det t₁ t₂ s₁ s₂ - det t₁ t₂ x₁ x₂) := by
+  ipra_alg using [det]
 
 end Coordinates
 
@@ -174,10 +143,7 @@ theorem coords_of_mem
     (h₁ : Γ ⊢[PRAAx] ZT.eq x₁ (a * t₁ + b * u₁)) (h₂ : Γ ⊢[PRAAx] ZT.eq x₂ (a * t₂ + b * u₂)) :
     Γ ⊢[PRAAx] ZT.eq (det x₁ x₂ u₁ u₂) (a * det t₁ t₂ u₁ u₂) ⋏
       ZT.eq (det t₁ t₂ x₁ x₂) (b * det t₁ t₂ u₁ u₂) := by
-  have e₁ := ZT.toZ_eq h₁; have e₂ := ZT.toZ_eq h₂
-  refine .andI ?_ ?_
-  · ipra_lc (ZT.toZ Γ u₂) * e₁ - (ZT.toZ Γ u₁) * e₂
-  · ipra_lc (ZT.toZ Γ t₁) * e₂ - (ZT.toZ Γ t₂) * e₁
+  ipra_alg with [h₁, h₂] using [det]
 
 /-- If `det(t, u) ≠ 0` and the cleared coordinates of `x` are `a det(t, u)` and `b det(t, u)`,
 then `x = a t + b u`. -/
@@ -185,18 +151,7 @@ theorem mem_of_coords (hD : Γ ⊢[PRAAx] neg (ZT.eq (det t₁ t₂ u₁ u₂) (
     (ha : Γ ⊢[PRAAx] ZT.eq (det x₁ x₂ u₁ u₂) (a * det t₁ t₂ u₁ u₂))
     (hb : Γ ⊢[PRAAx] ZT.eq (det t₁ t₂ x₁ x₂) (b * det t₁ t₂ u₁ u₂)) :
     Γ ⊢[PRAAx] ZT.eq x₁ (a * t₁ + b * u₁) ⋏ ZT.eq x₂ (a * t₂ + b * u₂) := by
-  have ea := ZT.toZ_eq ha; have eb := ZT.toZ_eq hb
-  have g₁ : Γ ⊢[PRAAx] ZT.eq (det t₁ t₂ u₁ u₂ * (x₁ - (a * t₁ + b * u₁))) (ZT.natLit 0) := by
-    apply ZT.derive
-    ipra_simps
-    try simp only [Nat.cast_zero] at *
-    linear_combination (ZT.toZ Γ t₁) * ea + (ZT.toZ Γ u₁) * eb
-  have g₂ : Γ ⊢[PRAAx] ZT.eq (det t₁ t₂ u₁ u₂ * (x₂ - (a * t₂ + b * u₂))) (ZT.natLit 0) := by
-    apply ZT.derive
-    ipra_simps
-    try simp only [Nat.cast_zero] at *
-    linear_combination (ZT.toZ Γ t₂) * ea + (ZT.toZ Γ u₂) * eb
-  exact .andI (eq_of_sub_zero (zt_mul_cancel_left hD g₁)) (eq_of_sub_zero (zt_mul_cancel_left hD g₂))
+  refine .andI ?_ ?_ <;> ipra_cancel (det t₁ t₂ u₁ u₂) with [ha, hb] using [det]
 
 end Membership
 
@@ -215,8 +170,7 @@ theorem period_det_eq
     (hf : Γ ⊢[PRAAx] ZT.eq Jf (det S₁ S₂ P₁ P₂))
     (hA : Γ ⊢[PRAAx] ZT.eq (Ja + Jb + Jc + Jd + Je + Jf) A) :
     Γ ⊢[PRAAx] ZT.eq (det w₁ w₂ (P₁ + w₁ + S₁ - Q₁ - R₁) (P₂ + w₂ + S₂ - Q₂ - R₂)) A := by
-  apply ZT.derive
-  linear_combination ZT.toZ_eq hA - ZT.toZ_eq (period_area_paths had hb hc he hf)
+  ipra_alg with [hA, period_area_paths had hb hc he hf]
 
 /-- `cor:lattice`: the fundamental parallelogram is positively oriented, `det(t, u) > 0`. -/
 theorem period_det_pos

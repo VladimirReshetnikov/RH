@@ -1,4 +1,4 @@
-import IPRADerivations.Core.CertificateTactics
+import IPRADerivations.Core.AlgebraTactics
 
 /-!
 # Degree sums of the four graph products
@@ -45,13 +45,10 @@ theorem cartesian_degree_sum (d : Fin p → ZT n) (e : Fin q → ZT n) {m l : ZT
     (he : Γ ⊢[PRAAx] ZT.eq (ZT.sumFin e) (ZT.natLit 2 * l)) :
     Γ ⊢[PRAAx] ZT.eq (ZT.sumFin fun u => ZT.sumFin fun x => d u + e x)
       (ZT.natLit 2 * (m * ZT.natLit q + l * ZT.natLit p)) := by
-  have ed := ZT.toZ_eq hd
-  have ee := ZT.toZ_eq he
-  simp only [ZT.toZ_sumFin, ZT.toZ_mul, ZT.toZ_natLit, Nat.cast_ofNat] at ed ee
   apply ZT.derive
-  simp only [ZT.toZ_sumFin, ZT.toZ_add, ZT.toZ_mul, ZT.toZ_natLit, Nat.cast_ofNat]
-  rw [sum_add_grid (fun u => ZT.toZ Γ (d u)) (fun x => ZT.toZ Γ (e x))]
-  linear_combination (q : Groth (Q Γ)) * ed + (p : Groth (Q Γ)) * ee
+  simp only [ZT.toZ_sumFin, ZT.toZ_add, ZT.toZ_mul, ZT.toZ_natLit]
+  rw [sum_add_grid]
+  ipra_alg with [hd, he]
 
 /-- The tensor product: the degrees sum to `2 (2 m l)`. -/
 theorem tensor_degree_sum (d : Fin p → ZT n) (e : Fin q → ZT n) {m l : ZT n}
@@ -59,13 +56,10 @@ theorem tensor_degree_sum (d : Fin p → ZT n) (e : Fin q → ZT n) {m l : ZT n}
     (he : Γ ⊢[PRAAx] ZT.eq (ZT.sumFin e) (ZT.natLit 2 * l)) :
     Γ ⊢[PRAAx] ZT.eq (ZT.sumFin fun u => ZT.sumFin fun x => d u * e x)
       (ZT.natLit 2 * (ZT.natLit 2 * m * l)) := by
-  have ed := ZT.toZ_eq hd
-  have ee := ZT.toZ_eq he
-  simp only [ZT.toZ_sumFin, ZT.toZ_mul, ZT.toZ_natLit, Nat.cast_ofNat] at ed ee
   apply ZT.derive
-  simp only [ZT.toZ_sumFin, ZT.toZ_mul, ZT.toZ_natLit, Nat.cast_ofNat]
-  rw [sum_mul_grid (fun u => ZT.toZ Γ (d u)) (fun x => ZT.toZ Γ (e x))]
-  linear_combination (∑ x, ZT.toZ Γ (e x)) * ed + 2 * ZT.toZ Γ m * ee
+  simp only [ZT.toZ_sumFin, ZT.toZ_mul, ZT.toZ_natLit]
+  rw [sum_mul_grid]
+  ipra_alg with [hd, he]
 
 /-- The strong product: the degrees sum to `2 (m q + l p + 2 m l)`. -/
 theorem strong_degree_sum (d : Fin p → ZT n) (e : Fin q → ZT n) {m l : ZT n}
@@ -73,14 +67,10 @@ theorem strong_degree_sum (d : Fin p → ZT n) (e : Fin q → ZT n) {m l : ZT n}
     (he : Γ ⊢[PRAAx] ZT.eq (ZT.sumFin e) (ZT.natLit 2 * l)) :
     Γ ⊢[PRAAx] ZT.eq (ZT.sumFin fun u => ZT.sumFin fun x => d u + e x + d u * e x)
       (ZT.natLit 2 * (m * ZT.natLit q + l * ZT.natLit p + ZT.natLit 2 * m * l)) := by
-  have ed := ZT.toZ_eq hd
-  have ee := ZT.toZ_eq he
-  simp only [ZT.toZ_sumFin, ZT.toZ_mul, ZT.toZ_natLit, Nat.cast_ofNat] at ed ee
-  have s1 := sum_add_grid (fun u => ZT.toZ Γ (d u)) (fun x => ZT.toZ Γ (e x))
-  have s2 := sum_mul_grid (fun u => ZT.toZ Γ (d u)) (fun x => ZT.toZ Γ (e x))
-  beta_reduce at s1 s2
-  ipra_lc [Finset.sum_add_distrib] s1 + s2 + ((q : Groth (Q Γ)) + ∑ x, ZT.toZ Γ (e x)) * ed +
-    ((p : Groth (Q Γ)) + 2 * ZT.toZ Γ m) * ee
+  apply ZT.derive
+  simp only [ZT.toZ_sumFin, ZT.toZ_add, ZT.toZ_mul, ZT.toZ_natLit]
+  rw [Finset.sum_congr rfl fun _ _ => Finset.sum_add_distrib, Finset.sum_add_distrib, sum_add_grid, sum_mul_grid]
+  ipra_alg with [hd, he]
 
 /-- The lexicographic product: the degrees sum to `2 (m q² + p l)`. -/
 theorem lexicographic_degree_sum (d : Fin p → ZT n) (e : Fin q → ZT n) {m l : ZT n}
@@ -88,12 +78,9 @@ theorem lexicographic_degree_sum (d : Fin p → ZT n) (e : Fin q → ZT n) {m l 
     (he : Γ ⊢[PRAAx] ZT.eq (ZT.sumFin e) (ZT.natLit 2 * l)) :
     Γ ⊢[PRAAx] ZT.eq (ZT.sumFin fun u => ZT.sumFin fun x => ZT.natLit q * d u + e x)
       (ZT.natLit 2 * (m * (ZT.natLit q * ZT.natLit q) + ZT.natLit p * l)) := by
-  have ed := ZT.toZ_eq hd
-  have ee := ZT.toZ_eq he
-  simp only [ZT.toZ_sumFin, ZT.toZ_mul, ZT.toZ_natLit, Nat.cast_ofNat] at ed ee
   apply ZT.derive
-  simp only [ZT.toZ_sumFin, ZT.toZ_add, ZT.toZ_mul, ZT.toZ_natLit, Nat.cast_ofNat]
-  rw [sum_add_grid (fun u => (q : Groth (Q Γ)) * ZT.toZ Γ (d u)) (fun x => ZT.toZ Γ (e x)), ← Finset.mul_sum]
-  linear_combination (q : Groth (Q Γ)) * (q : Groth (Q Γ)) * ed + (p : Groth (Q Γ)) * ee
+  simp only [ZT.toZ_sumFin, ZT.toZ_add, ZT.toZ_mul, ZT.toZ_natLit]
+  rw [sum_add_grid (fun u => (q : Groth (Q Γ)) * ZT.toZ Γ (d u)), ← Finset.mul_sum]
+  ipra_alg with [hd, he]
 
 end LeanProofs.IPRA.Combinatorics.GraphProducts
