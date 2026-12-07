@@ -3,6 +3,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHori
 import IPRADerivations.Analysis.Series.ReciprocalSquares.GaussianScaledReciprocalSquareInterval
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalFiniteSumReversal
 import IPRADerivations.Analysis.Beta.EulerProducts.GaussianEulerBetaProductValue
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
 /-! Reciprocal-square decay of the original scalar Perron mesh away
 from ordinate zero, with a finite tail bound on its positive side. -/
@@ -15,17 +16,15 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedRightPerronTail
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Probability.Variance (ad)
-open GaussianRationalHorner (qadd positive_product)
+open GaussianRationalHorner (qadd)
 open GaussianRationalSyntheticDivision (qadd_congr qsub_congr)
 open GaussianRationalSumAlgebra (qadd_associative)
 open GaussianRationalMetric (bounded distanceBounded qsub)
-open GaussianRationalReciprocal (bounded_product bounded_product_one bound_congr)
+open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalLowerBounds (lower lower_congr product_lower inverse_bound)
-open GaussianRationalNaturalScale (naturalPoint natScale_as_product)
+open GaussianRationalNaturalScale (natScale_as_product)
 open GaussianNamedNaturalScale (natural_point_bound)
-open GaussianCoefficientNameBounds (unit_positive bounded_radius_mono)
 open GaussianRationalFiniteSum (sum sum_index_congr termsEqual)
-open GaussianRationalPowerDifference (bounded_sum_same)
 open GaussianScaledReciprocalSquareInterval (rows tail_bound)
 open GaussianReciprocalSquareInterval (scaledRowsBoundedOn scaled_tail_bound_on)
 open GaussianRationalFiniteSumReversal (reverseBody reverse_body_at sum_reverse)
@@ -46,24 +45,21 @@ theorem right_denominator_height_lower (h S H j : PTm n) (hS : Γ ⊢[PRAAx] le 
     Γ ⊢[PRAAx] lower (kernelDenominator h S H j) (h*(a*a)) (S*S) := by
   let a := ad j (S*H)
   let z := rightPoint S H j
-  let w := qadd z (naturalPoint one)
+  let w := qadd z (GaussianRationalNaturalScale.naturalPoint one)
   have hz : Γ ⊢[PRAAx] lower z a S := point_im_lower (two*S) S j (S*H) hS
   have hw : Γ ⊢[PRAAx] lower w a S :=
     lower_congr (mesh_point_succ two S H j hS).eqSymm (.eqRefl _) (.eqRefl _)
       (point_im_lower ((succ two)*S) S j (S*H) hS)
-  have x := product_lower _ z _ one _ S (le_refl one) hS
+  have x := product_lower _ z _ one _ S (by ipra_metric_pos) hS
     (GaussianEulerBetaProductValue.natural_point_lower h) hz
-  have y := product_lower _ w _ (one*S) _ S (positive_product _ _ (le_refl one) hS) hS x hw
-  exact lower_congr (.eqRefl _) (by dsimp only [a]; ipra_ring) (congrMul (one_mul S) (.eqRefl S)) y
+  have y := product_lower _ w _ (one*S) _ S (by ipra_metric_pos) hS x hw
+  exact lower_congr (.eqRefl _) (by dsimp only [a]; ipra_alg) (by ipra_alg) y
 
 private theorem negative_power_bound (s S H j N : PTm n)
     (hS : Γ ⊢[PRAAx] le one S) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] bounded (weightedPhase (clock s) (clock s) two one j (S*H) S N) (num 3) (pw N two) := by
-  have hw := RawCharacterRightStripTail.square_weight (clock s) two one N (le_refl one)
-    (le_congr (Common.mul_one_right two).eqSymm (.eqRefl _) (le_refl two)) hN
-  exact bounded_radius_mono _ _ _ _ _ (unit_positive _) (pw_one_le hN _)
-    (le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left (num 3) hw))
-    (weighted_phase_bound (clock s) (clock s) two one j (S*H) S N (.andI hN hS))
+  have hw := RawCharacterRightStripTail.square_weight (clock s) two one N (le_refl one) (by ipra_le!) hN
+  ipra_radius_mono (weighted_phase_bound (clock s) (clock s) two one j (S*H) S N (.andI hN hS)) with [hw]
 
 /-- The exact cell of a single-cutoff scalar observation decays with
 both the Euler index and the original absolute ordinate. -/
@@ -74,25 +70,14 @@ theorem cutoff_cell_height_bound (p s B h S H j N : PTm n)
     let a := ad j (S*H)
     Γ ⊢[PRAAx] bounded (cutoffCell p s B h S H j N)
       (num 9*pw B (num 3)*S) ((h*pw N two)*(a*a)) := by
-  let a := ad j (S*H)
-  let D := h*(a*a)
-  let P := pw N two
-  let G := pw B (num 3)
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ hh (positive_product _ _ ha ha)
-  have hSS := positive_product _ _ hS hS
-  have hP : Γ ⊢[PRAAx] le one P := pw_one_le hN _
-  have numer := bound_congr (natScale_as_product G _).eqSymm (.eqRefl _) (.eqRefl _)
-    (bounded_product_one (natural_point_bound G)
-      (ComplexPhaseMagnitude.sample_bound_three p B (S*H) j S (.andI hB hS)))
-  have inv := inverse_bound _ _ _ hD hSS (right_denominator_height_lower h S H j hS)
-  have wd : Γ ⊢[PRAAx] le one (S*(one*D)) := positive_product _ _ hS (positive_product _ _ (le_refl one) hD)
-  have ker := bounded_product _ _ _ _ _ _ (le_refl one) hD numer inv
-  have w := bounded_product _ _ _ _ _ _ hS (positive_product _ _ (le_refl one) hD) (contour_step_bound S hS) ker
-  have both := bounded_product _ _ _ _ _ _ wd hP w (negative_power_bound s S H j N hS hN)
-  have hTarget : Γ ⊢[PRAAx] le one ((h*P)*(a*a)) :=
-    positive_product _ _ (positive_product _ _ hh hP) (positive_product _ _ ha ha)
-  exact bounded_radius_mono _ _ _ _ _ (positive_product _ _ wd hP) hTarget
-    (le_of_eq_add (d := zero) (by dsimp only [D,G,P,a]; ipra_ring)) both
+  have inv := inverse_bound _ _ _ (by ipra_metric_pos) (by ipra_metric_pos)
+    (right_denominator_height_lower h S H j hS)
+  dsimp only [cutoffCell, RetainedRightPerronSeparation.scalarCell]
+  ipra_bound_arith
+    with [natScale_as_product (pw B (num 3)) (ComplexPhase.sample p B (S*H) j S),
+      natural_point_bound (pw B (num 3)),
+      ComplexPhaseMagnitude.sample_bound_three p B (S*H) j S (.andI hB hS),
+      inv, contour_step_bound S hS, negative_power_bound s S H j N hS hN]
 
 /-- Sum the actual single-cutoff cells from the first row strictly above
 height `T/S` on the positive ordinate axis. -/
@@ -118,7 +103,7 @@ theorem positive_tail_bound (p s B h S H T N r : PTm n)
   let C := num 9*pw B (num 3)*S
   let D := h*pw N two
   let x := cutoffData p s B h S H (S*H+succ T) N
-  refine tail_bound cutoffBody T r C D x hT (positive_product _ _ hh (pw_one_le hN _)) (.allI ?_)
+  refine tail_bound cutoffBody T r C D x hT (by ipra_metric_pos) (.allI ?_)
   let sh (z : PTm n) := Syn.shift z
   let Δ := Γ.map Fm.shift
   let i : PTm (n+1) := var 0
@@ -126,7 +111,7 @@ theorem positive_tail_bound (p s B h S H T N r : PTm n)
   let a := ad j (sh S*sh H)
   let k := succ (sh T+i)
   have e : Δ ⊢[PRAAx] a ≐ k := positive_offset (sh S) (sh H) (sh T) i
-  have ha : Δ ⊢[PRAAx] le one a := le_congr (.eqRefl _) e.eqSymm (Common.one_le_succ (sh T+i))
+  have ha : Δ ⊢[PRAAx] le one a := by ipra_metric_pos with [e]
   have row := cutoff_cell_height_bound (sh p) (sh s) (sh B) (sh h) (sh S) (sh H) j (sh N)
     (Order.shift_one_le hB) (Order.shift_one_le hh) (Order.shift_one_le hS) (Order.shift_one_le hN) ha
   have read := cutoff_body_at (Γ := Δ) (sh p) (sh s) (sh B) (sh h) (sh S) (sh H)
@@ -141,10 +126,7 @@ theorem positive_tail_at_height (p s B h S H T N r : PTm n)
     (hS : Γ ⊢[PRAAx] le one S) (hN : Γ ⊢[PRAAx] le one N) (hT : Γ ⊢[PRAAx] le one T) :
     Γ ⊢[PRAAx] bounded (positiveTail p s B h S H (S*T) N r)
       (num 9*pw B (num 3)) ((h*pw N two)*T) := by
-  have base := positive_product _ _ hh (pw_one_le hN two)
-  have st := positive_product _ _ hS hT
-  exact bounded_radius_mono _ _ _ _ _ (positive_product _ _ base st) (positive_product _ _ base hT)
-    (le_of_eq_add (d := zero) (by ipra_ring)) (positive_tail_bound p s B h S H (S*T) N r hB hh hS hN st)
+  ipra_radius_mono (positive_tail_bound p s B h S H (S*T) N r hB hh hS hN (by ipra_metric_pos))
 
 /-- The original increasing indices of cells below ordinate `-T/S`. -/
 def negativeTail (p s B h S H T N r : PTm n) : PTm n :=
@@ -180,8 +162,7 @@ theorem negative_tail_bound (p s B h S H T N r : PTm n)
   let x := cutoffData p s B h S H (monus (S*H) (T+r)) N
   let X := GaussianRationalFiniteSumReversal.data r x
   refine bound_congr (sum_reverse cutoffBody r x) (.eqRefl _) (.eqRefl _)
-    (scaled_tail_bound_on (reverseBody cutoffBody) T r C D X hT
-      (positive_product _ _ hh (pw_one_le hN _)) ?_)
+    (scaled_tail_bound_on (reverseBody cutoffBody) T r C D X hT (by ipra_metric_pos) ?_)
   ipra_enter [hin] with [hfit' := hfit] using [subst_le, PTm.subst_add, PTm.subst_mul]
   let sh (z : PTm n) := Syn.shift z
   let i : PTm (n+1) := var 0
@@ -192,7 +173,7 @@ theorem negative_tail_bound (p s B h S H T N r : PTm n)
   let a := ad j (sh S*sh H)
   let k := succ (sh T+i)
   have e : Δ ⊢[PRAAx] a ≐ k := negative_offset (sh S) (sh H) (sh T) (sh r) i hfit' Prf.hyp0
-  have ha : Δ ⊢[PRAAx] le one a := le_congr (.eqRefl _) e.eqSymm (Common.one_le_succ (sh T+i))
+  have ha : Δ ⊢[PRAAx] le one a := by ipra_metric_pos with [e]
   have row := cutoff_cell_height_bound (sh p) (sh s) (sh B) (sh h) (sh S) (sh H) j (sh N)
     (Order.shift_one_le hB).wk (Order.shift_one_le hh).wk (Order.shift_one_le hS).wk (Order.shift_one_le hN).wk ha
   let x' := cutoffData (sh p) (sh s) (sh B) (sh h) (sh S) (sh H) start (sh N)
@@ -286,22 +267,14 @@ theorem cutoff_window_truncation (p s B h S H U V N : PTm n)
   let r := monus V U
   let C := num 9*pw B (num 3)*S
   let D := h*pw N two
-  let L := negativeTail p s B h S H U N r
-  let R := positiveTail p s B h S H (pred U) N r
-  have h₁ := le_trans Common.one_le_two hU
-  have eU := Common.pos_of_one_le h₁
-  have hp : Γ ⊢[PRAAx] le one (pred U) := Order.le_of_lt_succ (le_congr (.eqRefl two) eU hU)
-  have ep : Γ ⊢[PRAAx] pred U+one ≐ U := (succ_eq_add_one (pred U)).eqSymm.eqTrans eU.eqSymm
-  have hi : Γ ⊢[PRAAx] le U (two*pred U) :=
-    le_congr ep (by ipra_ring) (add_le_add_left (pred U) hp)
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ hh (pw_one_le hN _)
-  have hDU := positive_product _ _ hD h₁
+  have h₁ : Γ ⊢[PRAAx] le one U := by ipra_metric_pos
+  have hp : Γ ⊢[PRAAx] le one (pred U) := Order.le_of_lt_succ (le_congr (.eqRefl two) (Common.pos_of_one_le h₁) hU)
+  have hi : Γ ⊢[PRAAx] le U (two*pred U) := by
+    have ep : Γ ⊢[PRAAx] pred U+one ≐ U := (succ_eq_add_one (pred U)).eqSymm.eqTrans (Common.pos_of_one_le h₁).eqSymm
+    ipra_le! with [ep, hp]
   have l := negative_tail_bound p s B h S H U N r hB hh hS hN h₁ (le_congr (eq_add_of_le hUV) (.eqRefl _) hV)
-  have high : Γ ⊢[PRAAx] bounded R (two*C) (D*U) :=
-    bounded_radius_mono _ _ _ _ _ (positive_product _ _ hD hp) hDU
-      (le_congr (by dsimp only [C,D]; ipra_ring) (by dsimp only [C,D]; ipra_ring) (mul_le_mul_left (C*D) hi))
-      (positive_tail_bound p s B h S H (pred U) N r hB hh hS hN hp)
-  exact bound_congr (cutoff_window_tail_split p s B h S H U V N hUV hV h₁).eqSymm
-    (by dsimp only [C]; ipra_ring) (.eqRefl _) (bounded_sum_same L R C (two*C) (D*U) hDU l high)
+  have high : Γ ⊢[PRAAx] bounded (positiveTail p s B h S H (pred U) N r) (two*C) (D*U) := by
+    ipra_radius_mono (positive_tail_bound p s B h S H (pred U) N r hB hh hS hN hp) with [hi]
+  ipra_bound_arith with [cutoff_window_tail_split p s B h S H U V N hUV hV h₁, l, high]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedRightPerronTail

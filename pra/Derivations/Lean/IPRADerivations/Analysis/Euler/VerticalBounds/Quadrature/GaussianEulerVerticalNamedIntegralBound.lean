@@ -1,4 +1,5 @@
 import IPRADerivations.Analysis.Gamma.Names.GaussianEulerVerticalNamedGammaBound
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
 /-!
 # Vertical domination for the original named improper Euler integral
@@ -19,7 +20,7 @@ open GaussianNamedRightHalfPlane (source)
 open GaussianGammaRealValues (axisF)
 open GaussianNamedGamma (data)
 open GaussianEulerVerticalRealRadius (gap)
-open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
+open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (bounded)
 open GaussianNameEquivalence (cross_at cross_symm)
@@ -43,7 +44,7 @@ def realBound (f : PR 2) (p q x A : PTm n) : PTm n :=
 
 private theorem nonnegative_radius_base (f : PR 2) (q x A : PTm n) (h : Γ ⊢[PRAAx] source f x A) : Γ ⊢[PRAAx]
     upper scalarZero (fstT (realPoint f q x A)) one (unit q) := by
-  have h18 : Γ ⊢[PRAAx] le one (num 18) := le_of_eq_add (d := num 17) (by ipra_ring)
+  have h18 : Γ ⊢[PRAAx] le one (num 18) := by ipra_metric_pos
   have low := GaussianNamedGammaPositiveLower.original_improper_positive_lower (axisF f) q x A
     (.andI (GaussianEulerVerticalProjection.projected_source f x A h) (GaussianEulerVerticalProjection.projected_real_samples f x))
   exact upper_zero_of_natural_lower h18 (fraction_represents one (num 18) h18) low
@@ -65,35 +66,30 @@ private theorem companion_coordinate (f : PR 2) (q t x A : PTm n) (h : Γ ⊢[PR
     upper (fstT (embed (GaussianEulerVerticalNamedGammaBound.realBound f t t x A)))
       (fstT (realPoint f q x A)) (num 3*unit q+unit t) (unit t*unit q) := by
   let E := GaussianEulerVerticalNamedGammaBound.realPoint f t x A
-  have projected := GaussianEulerVerticalProjection.projected_source f x A h
-  have equivalence := GaussianNamedEulerQuadrature.original_named_Euler_integral_is_Gamma (axisF f) x A projected
+  have equivalence := GaussianNamedEulerQuadrature.original_named_Euler_integral_is_Gamma (axisF f) x A
+    (GaussianEulerVerticalProjection.projected_source f x A h)
   have near := cross_at _ _ _ _ t q (cross_symm _ _ _ _ equivalence)
-  have d := positive_product (Γ := Γ) _ _ (unit_positive t) (unit_positive q)
+  have d : Γ ⊢[PRAAx] le one (unit t*unit q) := by ipra_metric_pos
   have coord := upper_of_radius _ _ _ _ (scalar_coordinate_distance _ _ _ _ d near)
   have shifted := upper_after_two_shifts E (fstT (realPoint f q x A)) (unit t) _ _ (unit_positive t) d coord
-  exact upper_mono _ _ _ _ _ _ (positive_product _ _ (unit_positive t) d) shifted
-    (le_congr (by ipra_ring) (.eqRefl _) (le_refl _))
+  exact upper_mono _ _ _ _ _ _ (by ipra_metric_pos) shifted (by ipra_le!)
 
 private theorem original_slack (f : PR 2) (p q t x A : PTm n) (h : Γ ⊢[PRAAx] source f x A) : Γ ⊢[PRAAx]
     slack (point f p x A) (radiusNumerator f p q x A) (radiusDenominator f p q x A) (num 4) t := by
   let y := realPoint f q x A
-  have margin := nonnegative_radius_base f q x A h
-  have rows := Gamma_radius_bound f t x A h
   have comp := GaussianEulerVerticalShiftedRadius.enlarged_norm_after_shift _ _ y (unit q) (num 3) (unit t)
-    (unit_positive q) (unit_positive t) rows margin (companion_coordinate f q t x A h)
+    (unit_positive q) (unit_positive t) (Gamma_radius_bound f t x A h)
+    (nonnegative_radius_base f q x A h) (companion_coordinate f q t x A h)
   have step := cross_at _ _ _ _ p t (GaussianNamedEulerQuadrature.original_named_Euler_integral_is_Gamma f x A h)
-  have den := positive_product (Γ := Γ) _ _ (unit_positive p) (unit_positive t)
-  have second := positive_product (Γ := Γ) _ _ (GaussianEulerVerticalRealRadius.denominator_positive y (unit q) (unit_positive q)) (unit_positive t)
-  have total := GaussianReconstructionRoots.norm_from_distance _ _ _ _ _ _ den second step comp
-  have goalDen := positive_product _ _
-    (positive_product (Γ := Γ) _ _ (GaussianEulerVerticalRealRadius.denominator_positive y (unit q) (unit_positive q)) (unit_positive p)) (unit_positive t)
-  exact bounded_radius_mono _ _ _ _ _ (positive_product _ _ den second) goalDen
-    (le_congr (by unfold radiusNumerator radiusDenominator unit; ipra_ring) (.eqRefl _) (le_refl _)) total
+  ipra_metric_chain [step, comp]
+    with [GaussianEulerVerticalRealRadius.denominator_positive y (unit q) (unit_positive q)]
+    using [radiusNumerator, radiusDenominator]
 
 theorem original_named_Euler_vertical_bound (f : PR 2) (p q x A : PTm n) (h : Γ ⊢[PRAAx] source f x A) : Γ ⊢[PRAAx]
     bounded (point f p x A) (radiusNumerator f p q x A) (radiusDenominator f p q x A) :=
-  slack_removal_at _ _ _ (num 4) (positive_product _ _
-    (GaussianEulerVerticalRealRadius.denominator_positive _ _ (unit_positive q)) (unit_positive p)) (original_slack f p q _ x A h)
+  slack_removal_at _ _ _ (num 4)
+    (by ipra_metric_pos with [GaussianEulerVerticalRealRadius.denominator_positive (realPoint f q x A) (unit q) (unit_positive q)] using [radiusDenominator])
+    (original_slack f p q _ x A h)
 
 theorem original_named_Euler_vertical_independent_queries_closed (f : PR 2) : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4
     (source f (var 2) (var 3) ⟶

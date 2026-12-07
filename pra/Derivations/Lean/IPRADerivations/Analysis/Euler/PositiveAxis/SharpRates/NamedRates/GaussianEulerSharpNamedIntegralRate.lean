@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Euler.PositiveAxis.SharpRates.Schedules.GaussianEulerSharpNamedSchedule
 import IPRADerivations.Analysis.Euler.Integration.Parameters.GaussianNamedEulerQuadrature
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
 /-!
 # The exact sharp rate to the original named improper Euler integral
@@ -36,12 +37,7 @@ theorem transfer_radius (a b c X Y P V U : PTm n)
     (hbc : Γ ⊢[PRAAx] distanceBounded b c (U+V) (U*V)) : Γ ⊢[PRAAx]
     distanceBounded a c (boundNumerator X Y P V*U+two*boundDenominator Y P V)
       (boundDenominator Y P V*U) := by
-  have h₁ := positive_product Y (P*U) hY (positive_product _ _ hP hU)
-  have h₂ := positive_product U V hU hV
-  have h₃ := positive_product Y (P*V) hY (positive_product _ _ hP hV)
-  have sum := GaussianReconstructionRoots.distance_triangle _ _ _ _ _ _ _ h₁ h₂ hab hbc
-  exact distance_radius_mono _ _ _ _ _ _ (positive_product _ _ h₁ h₂) (positive_product _ _ h₃ hU)
-    (le_congr (by dsimp only [boundNumerator,boundDenominator]; ipra_ring) (.eqRefl _) (le_refl _)) sum
+  ipra_metric_chain [hab, hbc] using [boundNumerator, boundDenominator]
 
 theorem original_sharp_bound (f : PR 2) (p v q0 x A N : PTm n) (h : Γ ⊢[PRAAx] source f x A N) : Γ ⊢[PRAAx]
     distanceBounded (finitePoint f p x A N) (improperPoint f v x A)
@@ -51,18 +47,19 @@ theorem original_sharp_bound (f : PR 2) (p v q0 x A N : PTm n) (h : Γ ⊢[PRAAx
   let X := numerator p v q0 (radius f x) N
   let Y := denominator p v q0 N
   let t := GaussianRationalSlackRemoval.precision (qsub a c) X Y two
-  have hN : Γ ⊢[PRAAx] le one N := le_trans (le_succ_self one) h.andE₂
-  have hD : Γ ⊢[PRAAx] le one (baseDenominator q0 N) :=
-    positive_product _ _ hN (GaussianBetaContiguousUpperTailBudget.fixed_denominator_positive q0 N)
-  have hY : Γ ⊢[PRAAx] le one Y := positive_product _ _ hD (positive_product _ _ (unit_positive p) (unit_positive v))
-  have equivalence := GaussianNameEquivalence.cross_symm _ _ _ _
-    (GaussianNamedEulerQuadrature.original_named_Euler_integral_is_Gamma f x A h.andE₁)
-  have middle := GaussianNameEquivalence.cross_at _ _ _ _ t v equivalence
-  have finite := GaussianEulerSharpNamedRate.original_sharp_bound f p t q0 x A N h
+  have hD : Γ ⊢[PRAAx] le one (baseDenominator q0 N) := by
+    ipra_metric_pos with [h.andE₂, GaussianBetaContiguousUpperTailBudget.fixed_denominator_positive q0 N] using [baseDenominator]
+  have hY : Γ ⊢[PRAAx] le one Y := by
+    ipra_metric_pos with [h.andE₂, GaussianBetaContiguousUpperTailBudget.fixed_denominator_positive q0 N]
+      using [denominator, boundDenominator]
+  have middle := GaussianNameEquivalence.cross_at _ _ _ _ t v
+    (GaussianNameEquivalence.cross_symm _ _ _ _
+      (GaussianNamedEulerQuadrature.original_named_Euler_integral_is_Gamma f x A h.andE₁))
   exact GaussianRationalSlackRemoval.slack_removal_at (qsub a c) X Y two hY
     (transfer_radius a (GaussianEulerSharpNamedRate.gammaPoint f t x A) c
       (baseNumerator q0 (radius f x) N) (baseDenominator q0 N) (unit p) (unit v) (unit t)
-      hD (unit_positive p) (unit_positive v) (unit_positive t) finite middle)
+      hD (unit_positive p) (unit_positive v) (unit_positive t)
+      (GaussianEulerSharpNamedRate.original_sharp_bound f p t q0 x A N h) middle)
 
 theorem original_grid_observations (f : PR 2) (p v q0 x A N : PTm n) (h : Γ ⊢[PRAAx] source f x A N) : Γ ⊢[PRAAx]
     distanceBounded (finitePoint f p x A N) (GaussianNamedEulerQuadrature.original f (GaussianNamedEulerQuadrature.retimed v) x A)
