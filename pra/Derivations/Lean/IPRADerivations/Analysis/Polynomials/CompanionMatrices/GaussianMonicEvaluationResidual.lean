@@ -1,7 +1,8 @@
 import IPRADerivations.Analysis.Polynomials.CompanionMatrices.GaussianPolynomialMultiplicationMatrix
 import IPRADerivations.Analysis.Polynomials.Coefficients.GaussianRationalCoefficientScaling
 import IPRADerivations.Analysis.Polynomials.Horner.Perturbation.GaussianRationalVariableHornerBudget
-import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.EvalTactics
+import IPRADerivations.Core.InductTactics
 
 /-!
 # The exact residual in a monic multiplication-matrix row evaluation
@@ -44,19 +45,6 @@ private def fields (p : PTm n) (i : Fin 6) : PTm n :=
   ![fstT p, fstT (sndT p), fstT (sndT (sndT p)), fstT (sndT (sndT (sndT p))),
     fstT (sndT (sndT (sndT (sndT p)))), sndT (sndT (sndT (sndT (sndT p))))] i
 
-@[simp] private theorem subst_fields {k : ℕ} (σ : Fin n → PTm k) (p : PTm n) (i : Fin 6) :
-    Syn.subst σ (fields p i) = fields (Syn.subst σ p) i := by fin_cases i <;> simp [fields]
-
-private theorem field_at (F G m a c x : PTm n) (i : Fin 6) : Γ ⊢[PRAAx]
-    fields (leadData F G m a c x) i ≐ ![F,G,m,a,c,x] i := by
-  fin_cases i
-  · exact fst_pair _ _
-  · exact (snd_pair _ _).fstE
-  · exact (snd_pair _ _).sndE.fstE
-  · exact (snd_pair _ _).sndE.sndE.fstE
-  · exact (snd_pair _ _).sndE.sndE.sndE.fstE
-  · exact (snd_pair _ _).sndE.sndE.sndE.sndE
-
 private def leadBody : PTm 2 := evaluate
   (entry (stage (fields (var 1) 0) (fields (var 1) 1) (fields (var 1) 2)
     (fields (var 1) 3) (fields (var 1) 4) (var 0)) zero) (fields (var 1) 5)
@@ -70,11 +58,7 @@ ipra_subst leadSequence
 private theorem lead_at (F G m a c x j : PTm n) (hj : Γ ⊢[PRAAx] lt j m) :
     Γ ⊢[PRAAx] entry (leadSequence F G m a c x) j ≐ evaluate (entry (stage F G m a c j) zero) x := by
   refine (sequence_decode leadBody hj).eqTrans ?_
-  simp only [leadBody,inst2,GaussianRationalHorner.subst_evaluate,subst_entry,subst_stage,subst_fields,
-    ConciseIPRA.PTm.subst_zero,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-  ipra_congr (evaluate (entry (stage (var 0) (var 1) (var 2) (var 3) (var 4) (var 6)) zero) (var 5) : PTm 7)
-    with [field_at F G m a c x 0,field_at F G m a c x 1,field_at F G m a c x 2,field_at F G m a c x 3,
-      field_at F G m a c x 4,field_at F G m a c x 5,.eqRefl j]
+  ipra_eval [leadBody, fields, leadData, GaussianRationalHorner.subst_evaluate, subst_entry, subst_stage]
 
 def quotientValue (F G m a c x y j : PTm n) : PTm n :=
   horner (leadSequence F G m a c x) y j
@@ -106,9 +90,9 @@ private theorem invariant_zero (F G m a c x y : PTm n) : Γ ⊢[PRAAx] invariant
   let Δ := le zero m :: Γ
   have v := (evaluation_congr (values_congr (stage_zero (Γ := Δ) F G m a c) (.eqRefl _) (.eqRefl _)) (.eqRefl _)).eqTrans
     (normalized_values_evaluation G m x y)
-  have zero := qmul_congr (.eqRefl (evaluate (monicValues F m x) y)) (horner_zero (Γ := Δ) (leadSequence F G m a c x) y)
+  have hz := qmul_congr (.eqRefl (evaluate (monicValues F m x) y)) (horner_zero (Γ := Δ) (leadSequence F G m a c x) y)
   exact ((qmul_congr (.eqRefl _) (power_zero y)).eqTrans (qmul_one_right _ (horner_canonical _ _ _))).eqTrans
-    (v.eqSymm.eqTrans ((qadd_congr (zero.eqTrans (qmul_zero_right _)) (.eqRefl _)).eqTrans
+    (v.eqSymm.eqTrans ((qadd_congr (hz.eqTrans (qmul_zero_right _)) (.eqRefl _)).eqTrans
       (qzero_add _ (horner_canonical _ _ _))).eqSymm)
 
 private theorem invariant_succ (F G m a c x y j : PTm n)
@@ -136,9 +120,7 @@ theorem matrix_pairing_residual (F G m a c x y j : PTm n)
     qsub (qmul (evaluate (values G m x) y) (power y j)) (matrixPairing F G m a c j x y) ≐
       qmul (evaluate (monicValues F m x) y) (quotientValue F G m a c x y j) := by
   have h : Γ ⊢[PRAAx] invariant F G m a c x y j := by
-    let P : Fm PTm (n + 1) :=
-      invariant (Syn.shift F) (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift c) (Syn.shift x) (Syn.shift y) (var 0)
-    ipra_qfind_at j with P (⟨le_QF _ _, trivial⟩) [P, subst_invariant]
+    ipra_induct j (⟨le_QF _ _, trivial⟩) using [subst_invariant]
     · exact invariant_zero F G m a c x y
     · ipra_step [ih] with [hm, hf, hg]
       exact invariant_succ _ _ _ _ _ _ _ (var 0) hm hf hg ih
@@ -162,15 +144,12 @@ theorem matrix_pairing_error (F G m a c x y j U P Q : PTm n)
     (hq : Γ ⊢[PRAAx] le one Q) (hu : Γ ⊢[PRAAx] bounded y U one)
     (hp : Γ ⊢[PRAAx] bounded (evaluate (monicValues F m x) y) P Q) : Γ ⊢[PRAAx]
     distanceBounded (qmul (evaluate (values G m x) y) (power y j)) (matrixPairing F G m a c j x y)
-      (P*residualBudget F G m a c x U j) (Q*residualDenominator F G m a c x) := by
-  let C := leadSequence F G m a c x
-  have len : Γ ⊢[PRAAx] length C ≐ m := sequence_length _ _ _
-  have quo := GaussianRationalVariableHornerBudget.size_prefix C U y j hu
-    (le_congr (.eqRefl _) len.eqSymm (le_trans (le_succ_self _) hj))
-  exact bound_congr (matrix_pairing_residual F G m a c x y j hm hf hg hj).eqSymm (.eqRefl _) (.eqRefl _)
-    (bounded_product (evaluate (monicValues F m x) y) (quotientValue F G m a c x y j)
-      P Q (residualBudget F G m a c x U j) (residualDenominator F G m a c x)
-      hq (GaussianRationalVariableHornerBudget.denominator_positive C) hp quo)
+      (P*residualBudget F G m a c x U j) (Q*residualDenominator F G m a c x) :=
+  bound_congr (matrix_pairing_residual F G m a c x y j hm hf hg hj).eqSymm (.eqRefl _) (.eqRefl _)
+    (bounded_product _ _ P Q (residualBudget F G m a c x U j) (residualDenominator F G m a c x)
+      hq (GaussianRationalVariableHornerBudget.denominator_positive _) hp
+      (GaussianRationalVariableHornerBudget.size_prefix (leadSequence F G m a c x) U y j hu
+        (le_congr (.eqRefl _) (sequence_length _ _ _).eqSymm (le_trans (le_succ_self _) hj))))
 
 theorem actual_matrix_pairing_residual_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 8
     (le one (var 2) ⟶ rowShape (var 0) (var 2) (var 4) ⟶ rowShape (var 1) (var 2) (var 3) ⟶ lt (var 7) (var 2) ⟶

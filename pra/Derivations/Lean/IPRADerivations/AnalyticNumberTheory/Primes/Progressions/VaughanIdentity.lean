@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.MangoldtMobius
-import IPRADerivations.Core.BinderTactics
-import IPRADerivations.Core.CongruenceTactic
+import IPRADerivations.Core.EvalTactics
+import IPRADerivations.Core.InductTactics
 import IPRADerivations.Core.Reindex
 
 /-!
@@ -47,10 +47,15 @@ alias monus_le_self' := Common.monus_le_self
 theorem ind_split (t : PTm n) : Γ ⊢[PRAAx] monus one t + monus one (monus one t) ≐ one :=
   (eq_add_of_le (monus_le_self' one t)).eqSymm
 
+private theorem sum_add_of {f g h : PTm 2} {x y N : PTm n}
+    (hp : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
+      (inst2 f (var 0) (Syn.shift x) ≐ inst2 g (var 0) (Syn.shift y) + inst2 h (var 0) (Syn.shift y)))) :
+    Γ ⊢[PRAAx] ap2 (sumF f) N x ≐ ap2 (sumF g) N y + ap2 (sumF h) N y :=
+  (sum_congr_bounded f (addBody g h) x y N (by simpa [inst2_addBody] using hp)).eqTrans (sum_add g h N y)
+
 /-- `X = [t = 0] X + [t > 0] X`. -/
-theorem split_term (t X : PTm n) : Γ ⊢[PRAAx] X ≐ monus one t * X + monus one (monus one t) * X :=
-  (one_mul X).eqSymm.eqTrans ((congrMul (ind_split t).eqSymm (.eqRefl X)).eqTrans
-    (by ipra_ring))
+theorem split_term (t X : PTm n) : Γ ⊢[PRAAx] X ≐ monus one t * X + monus one (monus one t) * X := by
+  ipra_lc -(Groth.ι (Q.mk Γ X) * natEq (ind_split t))
 
 section Outer
 
@@ -70,13 +75,11 @@ theorem inst2_hiB (d z : PTm n) :
 
 theorem lo_at (d U y : PTm n) :
     Γ ⊢[PRAAx] inst2 (loB B) d (pairT U y) ≐ monus one (monus d U) * inst2 B d y := by
-  ipra_congr (monus one (monus (var 0) (var 1)) * inst2 B (var 0) (var 2) : PTm 3)
-    with [.eqRefl d, fst_pair U y, snd_pair U y] using [inst2_loB, PTm.subst_monus]
+  rw [inst2_loB]; ipra_pair_simp
 
 theorem hi_at (d U y : PTm n) :
     Γ ⊢[PRAAx] inst2 (hiB B) d (pairT U y) ≐ monus one (monus one (monus d U)) * inst2 B d y := by
-  ipra_congr (monus one (monus one (monus (var 0) (var 1))) * inst2 B (var 0) (var 2) : PTm 3)
-    with [.eqRefl d, fst_pair U y, snd_pair U y] using [inst2_hiB, PTm.subst_monus]
+  rw [inst2_hiB]; ipra_pair_simp
 
 theorem split_pt (d U y : PTm n) :
     Γ ⊢[PRAAx] inst2 B d y ≐ inst2 (loB B) d (pairT U y) + inst2 (hiB B) d (pairT U y) :=
@@ -85,9 +88,9 @@ theorem split_pt (d U y : PTm n) :
 /-- `Σ_{d<M} B(d) = Σ_{d<M} [d ≤ U] B(d) + Σ_{d<M} [U < d] B(d)`. -/
 theorem sum_split (U y M : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF B) M y ≐ ap2 (sumF (loB B)) M (pairT U y) + ap2 (sumF (hiB B)) M (pairT U y) := by
-  refine (sum_congr_bounded B (addBody (loB B) (hiB B)) y (pairT U y) M ?_).eqTrans (sum_add _ _ _ _)
+  refine sum_add_of ?_
   ipra_enter [hi] using [shift_pairT]
-  rw [inst2_addBody]; exact split_pt B _ _ _
+  exact split_pt B _ _ _
 
 end Outer
 
@@ -102,21 +105,13 @@ def fle : PTm 2 := monus one (monus (var 0) (Syn.subst ![var 1] Vb)) * lamF w
 /-- `[V(N) < e] Λ_w(e)` over `0 = e`, `1 = N`. -/
 def fgt : PTm 2 := monus one (monus one (monus (var 0) (Syn.subst ![var 1] Vb))) * lamF w
 
-private theorem sub1_Vb (e N : PTm n) :
-    Syn.subst ![e, N] (Syn.subst ![var 1] Vb) = Syn.subst ![N] Vb := by
-  simp only [Syn.subst_subst]; congr 1; funext k; fin_cases k; rfl
-
 theorem inst2_fle (e N : PTm n) :
     inst2 (fle w Vb) e N = monus one (monus e (Syn.subst ![N] Vb)) * Lam w e zero := by
-  simp only [inst2, fle, one, PTm.subst_mul, PTm.subst_monus, ConciseIPRA.PTm.subst_succ,
-    ConciseIPRA.PTm.subst_zero, Syn.subst_var, Matrix.cons_val_zero, sub1_Vb]
-  exact congrArg (monus one (monus e (Syn.subst ![N] Vb)) * ·) (inst2_lamF w e N)
+  ipra_eval [fle, inst2_lamF]
 
 theorem inst2_fgt (e N : PTm n) :
     inst2 (fgt w Vb) e N = monus one (monus one (monus e (Syn.subst ![N] Vb))) * Lam w e zero := by
-  simp only [inst2, fgt, one, PTm.subst_mul, PTm.subst_monus, ConciseIPRA.PTm.subst_succ,
-    ConciseIPRA.PTm.subst_zero, Syn.subst_var, Matrix.cons_val_zero, sub1_Vb]
-  exact congrArg (monus one (monus one (monus e (Syn.subst ![N] Vb))) * ·) (inst2_lamF w e N)
+  ipra_eval [fgt, inst2_lamF]
 
 /-! ## `𝟏 * Λ_w = 𝟏 * Λ_{≤V} + 𝟏 * Λ_{>V}` in each row -/
 
@@ -124,33 +119,29 @@ theorem row_split_P (e z : PTm n) :
     Γ ⊢[PRAAx] inst2 (rowB (aP (lamF w))) e z ≐
       inst2 (rowB (aP (fle w Vb))) e z + inst2 (rowB (aP (fgt w Vb))) e z := by
   rw [inst2_rowB, inst2_rowB, inst2_rowB, inst3_aP, inst3_aP, inst3_aP, inst2_lamF, inst2_fle, inst2_fgt]
-  refine (congrMul (.eqRefl _) (congrMul (.eqRefl _)
-    (split_term (monus e (Syn.subst ![sndT z] Vb)) (Lam w e zero)))).eqTrans ?_
-  ipra_ring
+  exact (congrMul (.eqRefl _) (congrMul (.eqRefl _)
+    (split_term (monus e (Syn.subst ![sndT z] Vb)) (Lam w e zero)))).eqTrans (by ipra_ring)
 
 theorem row_split_N (e z : PTm n) :
     Γ ⊢[PRAAx] inst2 (rowB (aN (lamF w))) e z ≐
       inst2 (rowB (aN (fle w Vb))) e z + inst2 (rowB (aN (fgt w Vb))) e z := by
   rw [inst2_rowB, inst2_rowB, inst2_rowB, inst3_aN, inst3_aN, inst3_aN, inst2_lamF, inst2_fle, inst2_fgt]
-  refine (congrMul (.eqRefl _) (congrMul (.eqRefl _)
-    (split_term (monus e (Syn.subst ![sndT z] Vb)) (Lam w e zero)))).eqTrans ?_
-  ipra_ring
+  exact (congrMul (.eqRefl _) (congrMul (.eqRefl _)
+    (split_term (monus e (Syn.subst ![sndT z] Vb)) (Lam w e zero)))).eqTrans (by ipra_ring)
 
 theorem inner_split_P (d y : PTm n) :
     Γ ⊢[PRAAx] inst2 (oB (aP (lamF w))) d y ≐
       inst2 (oB (aP (fle w Vb))) d y + inst2 (oB (aP (fgt w Vb))) d y := by
   rw [inst2_oB, inst2_oB, inst2_oB]
-  refine (sum_congr_bounded _ (addBody (rowB (aP (fle w Vb))) (rowB (aP (fgt w Vb)))) _ _ _ ?_).eqTrans
-    (sum_add _ _ _ _)
-  ipra_enter [hi]; rw [inst2_addBody]; exact row_split_P w Vb _ _
+  refine sum_add_of ?_
+  ipra_enter [hi]; exact row_split_P w Vb _ _
 
 theorem inner_split_N (d y : PTm n) :
     Γ ⊢[PRAAx] inst2 (oB (aN (lamF w))) d y ≐
       inst2 (oB (aN (fle w Vb))) d y + inst2 (oB (aN (fgt w Vb))) d y := by
   rw [inst2_oB, inst2_oB, inst2_oB]
-  refine (sum_congr_bounded _ (addBody (rowB (aN (fle w Vb))) (rowB (aN (fgt w Vb)))) _ _ _ ?_).eqTrans
-    (sum_add _ _ _ _)
-  ipra_enter [hi]; rw [inst2_addBody]; exact row_split_N w Vb _ _
+  refine sum_add_of ?_
+  ipra_enter [hi]; exact row_split_N w Vb _ _
 
 /-! ## The tail `d > U` -/
 
@@ -160,19 +151,15 @@ abbrev Yv (N : PTm n) : PTm n := pairT (succ N) N
 theorem tail_pt_P {d U N : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) :
     Γ ⊢[PRAAx] inst2 (hiB (QLP w)) d (pairT U N) ≐
       inst2 (hiB (oB (aP (fle w Vb)))) d (pairT U (Yv N)) + inst2 (hiB (oB (aP (fgt w Vb)))) d (pairT U (Yv N)) := by
-  refine (hi_at _ _ _ _).eqTrans ?_
-  refine (congrMul (.eqRefl _) ((Prf.andE₁ (row_lam_mob w (d := d) hN)).eqSymm.eqTrans
-    (inner_split_P w Vb d _))).eqTrans ?_
-  refine Prf.eqTrans ?_ (congrAdd (hi_at _ _ _ _) (hi_at _ _ _ _)).eqSymm
+  ipra_rw [hi_at (QLP w) d U N, hi_at (oB (aP (fle w Vb))) d U (Yv N), hi_at (oB (aP (fgt w Vb))) d U (Yv N),
+    ← Prf.andE₁ (row_lam_mob w (d := d) hN), inner_split_P w Vb d (Yv N)]
   ipra_ring
 
 theorem tail_pt_N {d U N : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) :
     Γ ⊢[PRAAx] inst2 (hiB (QLN w)) d (pairT U N) ≐
       inst2 (hiB (oB (aN (fle w Vb)))) d (pairT U (Yv N)) + inst2 (hiB (oB (aN (fgt w Vb)))) d (pairT U (Yv N)) := by
-  refine (hi_at _ _ _ _).eqTrans ?_
-  refine (congrMul (.eqRefl _) ((Prf.andE₂ (row_lam_mob w (d := d) hN)).eqSymm.eqTrans
-    (inner_split_N w Vb d _))).eqTrans ?_
-  refine Prf.eqTrans ?_ (congrAdd (hi_at _ _ _ _) (hi_at _ _ _ _)).eqSymm
+  ipra_rw [hi_at (QLN w) d U N, hi_at (oB (aN (fle w Vb))) d U (Yv N), hi_at (oB (aN (fgt w Vb))) d U (Yv N),
+    ← Prf.andE₂ (row_lam_mob w (d := d) hN), inner_split_N w Vb d (Yv N)]
   ipra_ring
 
 /-- `μ⁺_{>U} * L_w = μ⁺_{>U} * 𝟏 * Λ_{≤V} + μ⁺_{>U} * 𝟏 * Λ_{>V}` at `N ≥ 1`. -/
@@ -180,20 +167,18 @@ theorem tail_sum_P {N : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) (U : PTm
     Γ ⊢[PRAAx] ap2 (sumF (hiB (QLP w))) (succ N) (pairT U N) ≐
       ap2 (sumF (hiB (oB (aP (fle w Vb))))) (succ N) (pairT U (Yv N)) +
         ap2 (sumF (hiB (oB (aP (fgt w Vb))))) (succ N) (pairT U (Yv N)) := by
-  refine (sum_congr_bounded _ (addBody (hiB (oB (aP (fle w Vb)))) (hiB (oB (aP (fgt w Vb))))) (pairT U N)
-    (pairT U (Yv N)) (succ N) ?_).eqTrans (sum_add _ _ _ _)
+  refine sum_add_of ?_
   ipra_enter [hi] with [hN] using [shift_pairT, PTm.subst_pred]
-  rw [inst2_addBody]; exact tail_pt_P w Vb hN
+  exact tail_pt_P w Vb hN
 
 /-- `μ⁻_{>U} * L_w = μ⁻_{>U} * 𝟏 * Λ_{≤V} + μ⁻_{>U} * 𝟏 * Λ_{>V}` at `N ≥ 1`. -/
 theorem tail_sum_N {N : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) (U : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF (hiB (QLN w))) (succ N) (pairT U N) ≐
       ap2 (sumF (hiB (oB (aN (fle w Vb))))) (succ N) (pairT U (Yv N)) +
         ap2 (sumF (hiB (oB (aN (fgt w Vb))))) (succ N) (pairT U (Yv N)) := by
-  refine (sum_congr_bounded _ (addBody (hiB (oB (aN (fle w Vb)))) (hiB (oB (aN (fgt w Vb))))) (pairT U N)
-    (pairT U (Yv N)) (succ N) ?_).eqTrans (sum_add _ _ _ _)
+  refine sum_add_of ?_
   ipra_enter [hi] with [hN] using [shift_pairT, PTm.subst_pred]
-  rw [inst2_addBody]; exact tail_pt_N w Vb hN
+  exact tail_pt_N w Vb hN
 
 /-! ## The identity -/
 

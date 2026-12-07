@@ -1,7 +1,8 @@
 import IPRADerivations.Combinatorics.BellDobinski
 import IPRADerivations.Combinatorics.BellTouchardPower
 import IPRADerivations.Probability.Lotus
-import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.EvalTactics
+import IPRADerivations.Core.InductTactics
 import IPRADerivations.Core.OrderCertificates
 
 /-!
@@ -58,11 +59,7 @@ abbrev aD : PTm 3 :=
 
 theorem aD_at (k j N M : PTm n) :
     Γ ⊢[PRAAx] inst3 aD k j (pairT N M) ≐ stir N j * (ff k j * ff M (monus M k)) := by
-  have h : inst3 aD k j (pairT N M) = stir (fstT (pairT N M)) j *
-      (ff k j * ff (sndT (pairT N M)) (monus (sndT (pairT N M)) k)) := by simp [inst3]
-  rw [h]
-  exact congrMul (congrStir (fst_pair _ _) (.eqRefl _))
-    (congrMul (.eqRefl _) (congrFF (snd_pair _ _) (congrMonus (snd_pair _ _) (.eqRefl _))))
+  ipra_eval
 
 /-- `k^N (M)_{M−k}`, over `0 = k`, `1 = ⟨N, M⟩`. -/
 abbrev lB : PTm 2 :=
@@ -70,11 +67,7 @@ abbrev lB : PTm 2 :=
 
 theorem l_at (k N M : PTm n) :
     Γ ⊢[PRAAx] inst2 lB k (pairT N M) ≐ pw k N * ff M (monus M k) := by
-  have h : inst2 lB k (pairT N M) = pw k (fstT (pairT N M)) *
-      ff (sndT (pairT N M)) (monus (sndT (pairT N M)) k) := by simp [inst2]
-  rw [h]
-  exact congrMul (congrPw (.eqRefl _) (fst_pair _ _))
-    (congrFF (snd_pair _ _) (congrMonus (snd_pair _ _) (.eqRefl _)))
+  ipra_eval
 
 /-- `(M)_{M−i}`, over `0 = i`, `1 = M`. -/
 abbrev eD : PTm 2 := ff (var 1) (monus (var 1) (var 0))
@@ -88,31 +81,23 @@ abbrev rD : PTm 2 :=
 
 theorem r_at (j N M : PTm n) :
     Γ ⊢[PRAAx] inst2 rD j (pairT N M) ≐ stir N j * ap2 (sumF eD) (succ (monus M j)) M := by
-  have h : inst2 rD j (pairT N M) = stir (fstT (pairT N M)) j *
-      ap2 (sumF eD) (succ (monus (sndT (pairT N M)) j)) (sndT (pairT N M)) := by simp [inst2]
-  rw [h]
-  exact congrMul (congrStir (fst_pair _ _) (.eqRefl _))
-    (congrAp2 _ (congrSucc (congrMonus (snd_pair _ _) (.eqRefl _))) (snd_pair _ _))
+  ipra_eval
 
 /-! ## Rows: `∑_j S(N, j) (k)_j = k^N` -/
 
 theorem row_cm {j k N M c : PTm n} (hc : Γ ⊢[PRAAx] c ≐ ff M (monus M k)) :
     Γ ⊢[PRAAx] inst2 (rowB aD) j (pairT k (pairT N M)) ≐
       inst2 (cmB tB) j (pairT c (pairT N k)) := by
-  rw [inst2_cmB]
-  have r : Γ ⊢[PRAAx] fstT (pairT c (pairT N k)) * inst2 tB j (sndT (pairT c (pairT N k))) ≐
-      ff M (monus M k) * (stir N j * ff k j) :=
-    congrMul ((fst_pair _ _).eqTrans hc)
-      ((congrInst2 tB (.eqRefl _) (snd_pair _ _)).eqTrans (tB_at j N k))
-  ipra_lc natEq ((row_at aD j k (pairT N M)).eqTrans (aD_at k j N M)) - natEq r
+  rw [inst2_cmB]; ipra_pair_simp
+  ipra_lc natEq ((row_at aD j k (pairT N M)).eqTrans (aD_at k j N M)) -
+    natEq (congrMul hc (tB_at j N k))
 
 theorem row_eval (k N M : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF (rowB aD)) (succ N) (pairT k (pairT N M)) ≐
       pw k N * ff M (monus M k) := by
   have h1 : Γ ⊢[PRAAx] ap2 (sumF (rowB aD)) (succ N) (pairT k (pairT N M)) ≐
       ap2 (sumF (cmB tB)) (succ N) (pairT (ff M (monus M k)) (pairT N k)) := by
-    refine sum_congr_bounded _ _ _ _ _ ?_
-    ipra_enter [_hlt] using [shift_pair]
+    ipra_sum_congr [_hlt] using [shift_pair]
     exact row_cm (.eqRefl _)
   ipra_lc natEq h1 + natEq (sum_const_mul tB (succ N) (ff M (monus M k)) (pairT N k)) +
     𝔞 (ff M (monus M k)) * natEq (stirling_powers (Γ := Γ) N k)
@@ -125,29 +110,20 @@ theorem ff_shift {i j M : PTm n} (hi : Γ ⊢[PRAAx] le (j + i) M) :
   have m2 : Γ ⊢[PRAAx] monus M i ≐ monus M (j + i) + j :=
     (congrMonus (by ipra_lc natEq (eq_add_of_le hi) : Γ ⊢[PRAAx] M ≐ i + (monus M (j + i) + j))
       (.eqRefl i)).eqTrans (add_monus' _ i)
-  have k1 : Γ ⊢[PRAAx] ff M (monus M i) ≐ ff M (monus M (j + i)) * ff (j + i) j :=
-    (congrFF (.eqRefl M) m2).eqTrans
-      ((ff_add M (monus M (j + i)) j).eqTrans (congrMul (.eqRefl _) (congrFF (monus_monus hi) (.eqRefl j))))
-  exact (mul_comm _ _).eqTrans k1.eqSymm
+  ipra_rw [m2, ff_add M (monus M (j + i)) j, monus_monus hi]
+  exact mul_comm _ _
 
 theorem col_zero {k j N M : PTm n} (h : Γ ⊢[PRAAx] lt k j) :
-    Γ ⊢[PRAAx] inst2 (colB aD) k (pairT j (pairT N M)) ≐ zero :=
-  ((col_at aD k j (pairT N M)).eqTrans (aD_at k j N M)).eqTrans
-    ((congrMul (.eqRefl _) ((congrMul (ff_zero_above h) (.eqRefl _)).eqTrans (zero_mul _))).eqTrans
-      (mul_zero _))
+    Γ ⊢[PRAAx] inst2 (colB aD) k (pairT j (pairT N M)) ≐ zero := by
+  ipra_rw [col_at aD k j (pairT N M), aD_at k j N M, ff_zero_above h]
+  ipra_ring
 
 theorem col_pt {i j N M s : PTm n} (hs : Γ ⊢[PRAAx] s ≐ stir N j)
     (hi : Γ ⊢[PRAAx] le (j + i) M) :
     Γ ⊢[PRAAx] inst2 (offB (colB aD)) i (pairT j (pairT j (pairT N M))) ≐
       inst2 (cmB eD) i (pairT s M) := by
-  rw [inst2_offB, inst2_cmB, inst2_eD]
-  have l : Γ ⊢[PRAAx] inst2 (colB aD) (fstT (pairT j (pairT j (pairT N M))) + i)
-      (sndT (pairT j (pairT j (pairT N M)))) ≐ stir N j * ff M (monus M i) :=
-    (congrInst2 (colB aD) (congrAdd (fst_pair _ _) (.eqRefl _)) (snd_pair _ _)).eqTrans
-      (((col_at aD (j + i) j (pairT N M)).eqTrans (aD_at (j + i) j N M)).eqTrans
-        (congrMul (.eqRefl _) (ff_shift hi)))
-  exact l.eqTrans (congrMul ((fst_pair _ _).eqTrans hs)
-    (congrFF (snd_pair _ _) (congrMonus (snd_pair _ _) (.eqRefl _)))).eqSymm
+  rw [inst2_offB, inst2_cmB, inst2_eD]; ipra_pair_simp
+  ipra_rw! [col_at aD (j + i) j (pairT N M), aD_at (j + i) j N M, ff_shift hi, hs]
 
 theorem add_le_of {i j M : PTm n} (hj : Γ ⊢[PRAAx] le j M)
     (hi : Γ ⊢[PRAAx] lt i (succ (monus M j))) : Γ ⊢[PRAAx] le (j + i) M := by
@@ -158,13 +134,11 @@ theorem col_eval {j N M : PTm n} (hj : Γ ⊢[PRAAx] le j M) :
       stir N j * ap2 (sumF eD) (succ (monus M j)) M := by
   have split : Γ ⊢[PRAAx] succ M ≐ j + succ (monus M j) := by ipra_lc natEq (eq_add_of_le hj)
   have hz : Γ ⊢[PRAAx] ap2 (sumF (colB aD)) j (pairT j (pairT N M)) ≐ zero := by
-    refine sum_zero_of_bounded _ _ _ ?_
-    ipra_enter [hlt] using [shift_pair]
+    ipra_sum_zero [hlt] using [shift_pair]
     exact col_zero hlt
   have hc : Γ ⊢[PRAAx] ap2 (sumF (offB (colB aD))) (succ (monus M j)) (pairT j (pairT j (pairT N M))) ≐
       ap2 (sumF (cmB eD)) (succ (monus M j)) (pairT (stir N j) M) := by
-    refine sum_congr_bounded _ _ _ _ _ ?_
-    ipra_enter [hlt] with [hj] using [shift_pair, shift_succ, shift_monus]
+    ipra_sum_congr [hlt] with [hj] using [shift_pair, shift_succ, shift_monus]
     exact col_pt (.eqRefl _) (add_le_of hj hlt)
   ipra_lc natEq (congrAp2 (sumF (colB aD)) split (.eqRefl (pairT j (pairT N M)))) +
     natEq (sum_split (colB aD) j (succ (monus M j)) (pairT j (pairT N M))) +
@@ -178,14 +152,12 @@ theorem finite_dobinski {N M : PTm n} (h : Γ ⊢[PRAAx] le N M) :
     Γ ⊢[PRAAx] ap2 (sumF lB) (succ M) (pairT N M) ≐ ap2 (sumF rD) (succ N) (pairT N M) := by
   have lhs : Γ ⊢[PRAAx] ap2 (sumF (oB aD)) (succ M) (pairT (succ N) (pairT N M)) ≐
       ap2 (sumF lB) (succ M) (pairT N M) := by
-    refine sum_congr_bounded _ _ _ _ _ ?_
-    ipra_enter [_hlt] using [shift_pair, shift_succ]
+    ipra_sum_congr [_hlt] using [shift_pair, shift_succ]
     exact (oB_at aD _ _ _).eqTrans ((row_eval _ _ _).eqTrans (l_at _ _ _).eqSymm)
   have rhs : Γ ⊢[PRAAx] ap2 (sumF (pB aD)) (succ N) (pairT (succ M) (pairT N M)) ≐
       ap2 (sumF rD) (succ N) (pairT N M) := by
-    refine sum_congr_bounded _ _ _ _ _ ?_
-    ipra_enter [hlt] with [h] using [shift_pair, shift_succ, inst2_pB]
-    refine (congrAp2 (sumF (colB aD)) (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _))).eqTrans ?_
+    ipra_sum_congr [hlt] with [h] using [shift_pair, shift_succ, inst2_pB]
+    ipra_pair_simp
     exact (col_eval (le_trans (le_of_lt_succ hlt) h)).eqTrans (r_at _ _ _).eqSymm
   exact lhs.eqSymm.eqTrans ((fubini aD (succ M) (succ N) (pairT N M)).eqTrans rhs)
 
