@@ -36,8 +36,8 @@ namespace LeanProofs.IPRA.Probability.SampleMedianPmf
 open_ipra
 open LeanProofs.IPRA.Combinatorics.Binomial (binom)
 open LeanProofs.IPRA.Combinatorics.BinomialIdentities (binom_zero' binom_self' pascal_at)
-open LeanProofs.IPRA.Probability.SampleMedian (ind_le ind_gt G G_congr G_zero G_succ_zero G_succ_succ)
-open LeanProofs.IPRA.Probability.ProductPower (TB SB Pr Sr TB_at SB_at pr_peel sr_peel peel_sum lin3 shift_mul'' shift_zero'
+open LeanProofs.IPRA.Probability.SampleMedian (ind_le ind_gt G G_zero G_succ_zero G_succ_succ)
+open LeanProofs.IPRA.Probability.ProductPower (TB SB Pr Sr TB_at SB_at pr_peel sr_peel peel_sum lin3
   shift_inst2' one_bound tb_zero)
 open LeanProofs.IPRA.Probability.Expectation (inst2_mul')
 open LeanProofs.IPRA.AnalyticNumberTheory.Euler (congrEqb)
