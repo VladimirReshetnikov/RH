@@ -179,24 +179,25 @@ needed for correctness.
 \toprule
 Change & Modules & Net lines \\
 \midrule
-Unused names removed from \code{open NS (…)} lists (library-wide) & 2,200 & $-1{,}030$ \\
-Hand-written binder entries converted to \code{ipra\_enter} (\code{GRH/}) & 258 & $-980$ \\
+Hand-written binder entries converted to \code{ipra\_enter} & 923 & $-3{,}310$ \\
+Unused names removed from \code{open NS (…)} lists & 3,035 & $-1{,}380$ \\
 Proof openings and closings: one \code{intro} for a re-declared telescope, \code{rwa},
-  redundant \code{change} & 179 & $-430$ \\
+  redundant \code{change} & 629 & $-1{,}320$ \\
 \code{Grid.subst\_scalarAt} shared instead of re-proved & 57 & $-370$ \\
-\code{let} lines never used again in their proof & 97 & $-110$ \\
+\code{let} lines never used again in their proof & 273 & $-330$ \\
 Sibling theorems sharing one named statement & 3 & $-80$ \\
 Report-input helpers reused in the Perron endpoint & 1 & $-60$ \\
 Unused \code{simp} arguments and needless \code{<;>} & 12 & 0 \\
 \midrule
-Total (36 commits) & & $-3{,}070$ \\
+Total (73 commits, 3,914 distinct files, 1,632 of them in \code{GRH/}) & & $-6{,}850$ \\
 \bottomrule
 \end{longtable}
 
 Two modules that no longer compiled after an upstream refactor (\code{cost} had been redefined
 through \code{costAtGap} without updating two \code{simp only} lists) were repaired on the way.
-About 200 binder-entry sites were tried and left alone because the rewritten proof did not compile;
-Section~\ref{sec-tactics} explains why and what would recover them.
+All passes ran over the whole library except the trial deletion of \code{change} lines, which ran on
+\code{GRH/} only. About 40\% of the binder-entry sites were tried and left alone because the rewritten
+proof did not compile; Section~\ref{sec-tactics} explains why and what would recover them.
 
 \section{Ranked targets}
 
@@ -230,10 +231,10 @@ All counts are measured in \code{GRH/}; the library-wide figure is given where i
 \end{longtable}
 
 Rows 1--3 are the largest and all need a small tactic; rows 4--8 are migrations to tactics that exist
-or nearly exist. Outside \code{GRH/} the same shapes are roughly twice as frequent again (for example
-1,440 further transport sites and 1,991 \code{deriveNat} blocks library-wide), and the passes of this
-round were only run on \code{GRH/}: re-running them on the rest of the library is routine work once
-its modules are compiled.
+or nearly exist. Outside \code{GRH/} the same shapes are roughly as frequent again (for example
+1,991 \code{deriveNat} blocks library-wide), so a tactic that pays in \code{GRH/} pays about twice
+over the whole library. The transport count in row 4 was measured before the library-wide
+\code{ipra\_enter} pass and is lower now.
 
 \section{Tactics worth adding}\label{sec-tactics}
 
