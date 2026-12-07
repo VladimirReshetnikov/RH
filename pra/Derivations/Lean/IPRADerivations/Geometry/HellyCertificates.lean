@@ -1,4 +1,4 @@
-import IPRADerivations.Core.CertificateTactics
+import IPRADerivations.Core.AlgebraTactics
 
 /-!
 # Finite rational Helly: the certificate identities
@@ -59,12 +59,9 @@ theorem elim_pivot (r V v : Fin s → ZT n) :
     Γ ⊢[PRAAx] ZT.eq
       (ZT.sumFin fun i => r i * ((ZT.sumFin fun k => r k * v k) * V i - (ZT.sumFin fun k => r k * V k) * v i))
       (ZT.natLit 0) := by
-  have e := lin (fun i => ZT.toZ Γ (r i)) (fun i => ZT.toZ Γ (V i)) (fun i => ZT.toZ Γ (v i))
-    (∑ k, ZT.toZ Γ (r k) * ZT.toZ Γ (v k)) (∑ k, ZT.toZ Γ (r k) * ZT.toZ Γ (V k))
-  beta_reduce at e
   apply ZT.derive
   zsimp
-  rw [e]
+  rw [lin (fun i => ZT.toZ Γ (r i)) (fun i => ZT.toZ Γ (V i)) (fun i => ZT.toZ Γ (v i))]
   ring
 
 /-- The new column still annihilates every previous row. -/
@@ -72,16 +69,10 @@ theorem elim_keep (r V v : Fin s → ZT n) (a b : ZT n)
     (hV : Γ ⊢[PRAAx] ZT.eq (ZT.sumFin fun i => r i * V i) (ZT.natLit 0))
     (hv : Γ ⊢[PRAAx] ZT.eq (ZT.sumFin fun i => r i * v i) (ZT.natLit 0)) :
     Γ ⊢[PRAAx] ZT.eq (ZT.sumFin fun i => r i * (a * V i - b * v i)) (ZT.natLit 0) := by
-  have e := lin (fun i => ZT.toZ Γ (r i)) (fun i => ZT.toZ Γ (V i)) (fun i => ZT.toZ Γ (v i)) (ZT.toZ Γ a)
-    (ZT.toZ Γ b)
-  beta_reduce at e
-  have e₁ := ZT.toZ_eq hV
-  have e₂ := ZT.toZ_eq hv
-  simp only [ZT.toZ_sumFin, ZT.toZ_mul, ZT.toZ_natLit, Nat.cast_zero] at e₁ e₂
   apply ZT.derive
   zsimp
-  rw [e, e₁, e₂]
-  ring
+  rw [lin (fun i => ZT.toZ Γ (r i)) (fun i => ZT.toZ Γ (V i)) (fun i => ZT.toZ Γ (v i))]
+  ipra_alg with [hV, hv]
 
 /-- The dual rows: `L · V = δ` and `L · v = 0` (a dual row other than the pivot's) give
 `L · (a V − b v) = a δ`, so `L/a` is dual to the new column. -/
@@ -89,16 +80,10 @@ theorem elim_dual (L V v : Fin s → ZT n) (a b δ : ZT n)
     (hV : Γ ⊢[PRAAx] ZT.eq (ZT.sumFin fun i => L i * V i) δ)
     (hv : Γ ⊢[PRAAx] ZT.eq (ZT.sumFin fun i => L i * v i) (ZT.natLit 0)) :
     Γ ⊢[PRAAx] ZT.eq (ZT.sumFin fun i => L i * (a * V i - b * v i)) (a * δ) := by
-  have e := lin (fun i => ZT.toZ Γ (L i)) (fun i => ZT.toZ Γ (V i)) (fun i => ZT.toZ Γ (v i)) (ZT.toZ Γ a)
-    (ZT.toZ Γ b)
-  beta_reduce at e
-  have e₁ := ZT.toZ_eq hV
-  have e₂ := ZT.toZ_eq hv
-  simp only [ZT.toZ_sumFin, ZT.toZ_mul, ZT.toZ_natLit, Nat.cast_zero] at e₁ e₂
   apply ZT.derive
   zsimp
-  rw [e, e₁, e₂]
-  ring
+  rw [lin (fun i => ZT.toZ Γ (L i)) (fun i => ZT.toZ Γ (V i)) (fun i => ZT.toZ Γ (v i))]
+  ipra_alg with [hV, hv]
 
 /-! ## The two convex combinations -/
 
@@ -118,13 +103,10 @@ theorem radon_moment (zp zn x : Fin s → ZT n)
 theorem part_zero (zp : Fin s → ZT n) (h0 : ∀ j, Γ ⊢[PRAAx] zle (ZT.natLit 0) (zp j))
     (hM : Γ ⊢[PRAAx] ZT.eq (ZT.sumFin zp) (ZT.natLit 0)) (j : Fin s) :
     Γ ⊢[PRAAx] zle (zp j) (ZT.natLit 0) := by
-  have e := ZT.toZ_eq hM
-  simp only [ZT.toZ_sumFin, ZT.toZ_natLit, Nat.cast_zero] at e
-  have e' : ∑ i ∈ Finset.univ.erase j, ZT.toZ Γ (zp i) = ∑ i, ZT.toZ Γ (zp i) - ZT.toZ Γ (zp j) :=
-    Finset.sum_erase_eq_sub (Finset.mem_univ j)
-  refine zle_of_comb (∑ i ∈ Finset.univ.erase j, zsl (h0 i)) ?_ (nn_sum _ _ fun i _ => nn_zsl _)
+  refine zle_of_comb (∑ i ∈ Finset.univ.erase j, zsl (h0 i)) ?_ (nn_sum _ _ fun _ _ => nn_zsl _)
   simp only [zsl_def, ZT.toZ_natLit, Nat.cast_zero, sub_zero]
-  linear_combination -e - e'
+  rw [Finset.sum_erase_eq_sub (Finset.mem_univ j)]
+  ipra_alg with [hM]
 
 /-! ## Gluing the local witnesses -/
 
@@ -132,15 +114,12 @@ theorem part_zero (zp : Fin s → ZT n) (h0 : ∀ j, Γ ⊢[PRAAx] zle (ZT.natLi
 theorem glue_mass (a : Fin s → ZT n) (w : Fin s → Fin t → ZT n) (m M : ZT n)
     (hw : ∀ j, Γ ⊢[PRAAx] ZT.eq (ZT.sumFin (w j)) m) (ha : Γ ⊢[PRAAx] ZT.eq (ZT.sumFin a) M) :
     Γ ⊢[PRAAx] ZT.eq (ZT.sumFin fun T => ZT.sumFin fun j => a j * w j T) (M * m) := by
-  have hw' : ∀ j, ∑ T, ZT.toZ Γ (w j T) = ZT.toZ Γ m := fun j => by
-    simpa only [ZT.toZ_sumFin] using ZT.toZ_eq (hw j)
-  have ha' := ZT.toZ_eq ha
-  simp only [ZT.toZ_sumFin] at ha'
+  have hw' : ∀ j, ∑ T, ZT.toZ Γ (w j T) = ZT.toZ Γ m := fun j => by ipra_alg with [hw j]
   apply ZT.derive
   simp only [ZT.toZ_sumFin, ZT.toZ_mul]
   rw [Finset.sum_comm]
-  simp only [← Finset.mul_sum, hw']
-  rw [← Finset.sum_mul, ha']
+  simp only [← Finset.mul_sum, hw', ← Finset.sum_mul]
+  ipra_alg with [ha]
 
 /-- `∑_T (∑_j a_j w_{jT}) p_T = m ∑_j a_j x_j` when child row `j` has barycentre `x_j` (cleared by its
 mass `m`): the glued row has barycentre `y_S = ∑ a_j x_j`. -/
@@ -149,17 +128,13 @@ theorem glue_bary (a x : Fin s → ZT n) (w : Fin s → Fin t → ZT n) (p : Fin
     Γ ⊢[PRAAx] ZT.eq (ZT.sumFin fun T => (ZT.sumFin fun j => a j * w j T) * p T)
       (m * ZT.sumFin fun j => a j * x j) := by
   have hb' : ∀ j, ∑ T, ZT.toZ Γ (w j T) * ZT.toZ Γ (p T) = ZT.toZ Γ m * ZT.toZ Γ (x j) := fun j => by
-    simpa only [ZT.toZ_sumFin, ZT.toZ_mul] using ZT.toZ_eq (hb j)
+    ipra_alg with [hb j]
   apply ZT.derive
   simp only [ZT.toZ_sumFin, ZT.toZ_mul, Finset.sum_mul, Finset.mul_sum]
   rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  have e : ∑ T, ZT.toZ Γ (a j) * ZT.toZ Γ (w j T) * ZT.toZ Γ (p T) =
-      ZT.toZ Γ (a j) * ∑ T, ZT.toZ Γ (w j T) * ZT.toZ Γ (p T) := by
-    rw [Finset.mul_sum]
-    exact Finset.sum_congr rfl fun T _ => _root_.mul_assoc _ _ _
-  rw [e, hb' j]
-  ring
+  simp only [_root_.mul_assoc, ← Finset.mul_sum, hb']
+  rw [Finset.mul_sum]
+  exact Finset.sum_congr rfl fun _ _ => by ring
 
 /-! ## Compressing a row -/
 
@@ -167,31 +142,21 @@ theorem glue_bary (a x : Fin s → ZT n) (w : Fin s → Fin t → ZT n) (p : Fin
 theorem compress_mass (w z : Fin t → ZT n) (z0 w0 m : ZT n) (hw : Γ ⊢[PRAAx] ZT.eq (ZT.sumFin w) m)
     (hz : Γ ⊢[PRAAx] ZT.eq (ZT.sumFin z) (ZT.natLit 0)) :
     Γ ⊢[PRAAx] ZT.eq (ZT.sumFin fun T => z0 * w T - w0 * z T) (z0 * m) := by
-  have e := lin_sum (fun T => ZT.toZ Γ (w T)) (fun T => ZT.toZ Γ (z T)) (ZT.toZ Γ z0) (ZT.toZ Γ w0)
-  beta_reduce at e
-  have e₁ := ZT.toZ_eq hw
-  have e₂ := ZT.toZ_eq hz
-  simp only [ZT.toZ_sumFin, ZT.toZ_natLit, Nat.cast_zero] at e₁ e₂
   apply ZT.derive
   zsimp
-  rw [e, e₁, e₂]
-  ring
+  rw [lin_sum (fun T => ZT.toZ Γ (w T)) (fun T => ZT.toZ Γ (z T)) (ZT.toZ Γ z0) (ZT.toZ Γ w0)]
+  ipra_alg with [hw, hz]
 
 /-- The compressed row has the same barycentre: the dependence `z` has zero moment (one coordinate `p`). -/
 theorem compress_moment (w z p : Fin t → ZT n) (z0 w0 Y : ZT n)
     (hw : Γ ⊢[PRAAx] ZT.eq (ZT.sumFin fun T => w T * p T) Y)
     (hz : Γ ⊢[PRAAx] ZT.eq (ZT.sumFin fun T => z T * p T) (ZT.natLit 0)) :
     Γ ⊢[PRAAx] ZT.eq (ZT.sumFin fun T => (z0 * w T - w0 * z T) * p T) (z0 * Y) := by
-  have e := lin_moment (fun T => ZT.toZ Γ (w T)) (fun T => ZT.toZ Γ (z T)) (fun T => ZT.toZ Γ (p T))
-    (ZT.toZ Γ z0) (ZT.toZ Γ w0)
-  beta_reduce at e
-  have e₁ := ZT.toZ_eq hw
-  have e₂ := ZT.toZ_eq hz
-  simp only [ZT.toZ_sumFin, ZT.toZ_mul, ZT.toZ_natLit, Nat.cast_zero] at e₁ e₂
   apply ZT.derive
   zsimp
-  rw [e, e₁, e₂]
-  ring
+  rw [lin_moment (fun T => ZT.toZ Γ (w T)) (fun T => ZT.toZ Γ (z T)) (fun T => ZT.toZ Γ (p T))
+    (ZT.toZ Γ z0) (ZT.toZ Γ w0)]
+  ipra_alg with [hw, hz]
 
 /-- An entry with `z_T ≤ 0` stays nonnegative: `0 ≤ z_0 w_T − w_0 z_T`. -/
 theorem compress_nonneg {z0 w0 wT zT : ZT n} (hz0 : Γ ⊢[PRAAx] zle (ZT.natLit 0) z0)

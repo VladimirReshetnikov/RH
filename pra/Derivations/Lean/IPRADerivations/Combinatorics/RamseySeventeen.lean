@@ -1,4 +1,5 @@
 import IPRADerivations.Combinatorics.Turan
+import IPRADerivations.Core.AlgebraTactics
 
 /-!
 # `R(3, 3, 3) ≤ 17`
@@ -29,7 +30,6 @@ distinction disappears:
 * the three colour degrees of a vertex sum to `16 > 5 + 5 + 5`.
 -/
 
-set_option linter.unusedSimpArgs false
 
 namespace LeanProofs.IPRA.Combinatorics.RamseySeventeen
 
@@ -324,24 +324,19 @@ theorem big_neighbourhood_absurd (a p q : Fin k → Fin k → ZT n) (v₀ : Fin 
     (h6 : Γ ⊢[PRAAx] zle (ZT.natLit 5 + ZT.natLit 1) (ZT.sumFin fun u => a v₀ u)) (φ : Fm PTm n) :
     Γ ⊢[PRAAx] φ := by
   -- the hypotheses as ring equations
-  have hx : ∀ u, nbX Γ a v₀ u * nbX Γ a v₀ u = nbX Γ a v₀ u := fun u => by
-    simpa only [nbX, ZT.toZ_mul] using ZT.toZ_eq (ha_bit u)
+  have hx : ∀ u, nbX Γ a v₀ u * nbX Γ a v₀ u = nbX Γ a v₀ u := fun u => by ipra_alg with [ha_bit u] using [nbX]
   have ps : ∀ u w, ZT.toZ Γ (p u w) = ZT.toZ Γ (p w u) := fun u w => ZT.toZ_eq (hp_sym u w)
-  have pb : ∀ u w, ZT.toZ Γ (p u w) * ZT.toZ Γ (p u w) = ZT.toZ Γ (p u w) := fun u w => by
-    simpa only [ZT.toZ_mul] using ZT.toZ_eq (hp_bit u w)
-  have pd : ∀ u, ZT.toZ Γ (p u u) = 0 := fun u => by
-    simpa only [ZT.toZ_natLit, Nat.cast_zero] using ZT.toZ_eq (hp_diag u)
-  have qd : ∀ u, ZT.toZ Γ (q u u) = 0 := fun u => by
-    simpa only [ZT.toZ_natLit, Nat.cast_zero] using ZT.toZ_eq (hq_diag u)
+  have pb : ∀ u w, ZT.toZ Γ (p u w) * ZT.toZ Γ (p u w) = ZT.toZ Γ (p u w) := fun u w => by ipra_alg with [hp_bit u w]
+  have pd : ∀ u, ZT.toZ Γ (p u u) = 0 := fun u => by ipra_alg with [hp_diag u]
+  have qd : ∀ u, ZT.toZ Γ (q u u) = 0 := fun u => by ipra_alg with [hq_diag u]
   have part : ∀ u w, u ≠ w → ZT.toZ Γ (a u w) + ZT.toZ Γ (p u w) + ZT.toZ Γ (q u w) = 1 :=
-    fun u w h => by
-      simpa only [ZT.toZ_add, ZT.toZ_natLit, Nat.cast_one] using ZT.toZ_eq (hpart u w h)
+    fun u w h => by ipra_alg with [hpart u w h]
   have atri : ∀ u w, nbX Γ a v₀ u * ZT.toZ Γ (a u w) * nbX Γ a v₀ w = 0 := fun u w => by
-    simpa only [nbX, ZT.toZ_mul, ZT.toZ_natLit, Nat.cast_zero] using ZT.toZ_eq (ha_tri u w)
+    ipra_alg with [ha_tri u w] using [nbX]
   have ptri : ∀ u v w, ZT.toZ Γ (p u v) * ZT.toZ Γ (p v w) * ZT.toZ Γ (p u w) = 0 := fun u v w => by
-    simpa only [ZT.toZ_mul, ZT.toZ_natLit, Nat.cast_zero] using ZT.toZ_eq (hp_tri u v w)
+    ipra_alg with [hp_tri u v w]
   have qtri : ∀ u v w, ZT.toZ Γ (q u v) * ZT.toZ Γ (q v w) * ZT.toZ Γ (q u w) = 0 := fun u v w => by
-    simpa only [ZT.toZ_mul, ZT.toZ_natLit, Nat.cast_zero] using ZT.toZ_eq (hq_tri u v w)
+    ipra_alg with [hq_tri u v w]
   -- the graph `p` on the neighbourhood
   have hs : ∀ u w, nbR Γ a p v₀ u w = nbR Γ a p v₀ w u := fun u w => by
     unfold nbR
@@ -430,17 +425,9 @@ theorem ramsey333 (C : Fin 3 → Fin 17 → Fin 17 → ZT n)
     (htri : ∀ c u v w, Γ ⊢[PRAAx] ZT.eq (C c u v * C c v w * C c u w) (ZT.natLit 0))
     (φ : Fm PTm n) : Γ ⊢[PRAAx] φ := by
   have part1 : ∀ u w, u ≠ w → (Γ ⊢[PRAAx] ZT.eq (C 1 u w + C 0 u w + C 2 u w) (ZT.natLit 1)) :=
-    fun u w h => by
-      have e := ZT.toZ_eq (hpart u w h)
-      apply ZT.derive
-      simp only [ZT.toZ_add, ZT.toZ_natLit, Nat.cast_one] at e ⊢
-      linear_combination e
+    fun u w h => by ipra_alg with [hpart u w h]
   have part2 : ∀ u w, u ≠ w → (Γ ⊢[PRAAx] ZT.eq (C 2 u w + C 0 u w + C 1 u w) (ZT.natLit 1)) :=
-    fun u w h => by
-      have e := ZT.toZ_eq (hpart u w h)
-      apply ZT.derive
-      simp only [ZT.toZ_add, ZT.toZ_natLit, Nat.cast_one] at e ⊢
-      linear_combination e
+    fun u w h => by ipra_alg with [hpart u w h]
   have h0 := neighbourhood_small (C 0) (C 1) (C 2) 0 (fun u => hbit 0 0 u) (hsym 1) (hbit 1) (hdiag 1)
     (hdiag 2) hpart (fun u w => htri 0 0 u w) (htri 1) (htri 2)
   have h1 := neighbourhood_small (C 1) (C 0) (C 2) 0 (fun u => hbit 1 0 u) (hsym 0) (hbit 0) (hdiag 0)
@@ -448,17 +435,14 @@ theorem ramsey333 (C : Fin 3 → Fin 17 → Fin 17 → ZT n)
   have h2 := neighbourhood_small (C 2) (C 0) (C 1) 0 (fun u => hbit 2 0 u) (hsym 0) (hbit 0) (hdiag 0)
     (hdiag 1) part2 (fun u w => htri 2 0 u w) (htri 0) (htri 1)
   -- the three colour degrees of the vertex `0` sum to sixteen
-  have d : ∀ c : Fin 3, ZT.toZ Γ (C c 0 0) = 0 := fun c => by
-    simpa only [ZT.toZ_natLit, Nat.cast_zero] using ZT.toZ_eq (hdiag c 0)
+  have d : ∀ c : Fin 3, ZT.toZ Γ (C c 0 0) = 0 := fun c => by ipra_alg with [hdiag c 0]
   have pt : ∀ u : Fin 17, ZT.toZ Γ (C 0 0 u) + ZT.toZ Γ (C 1 0 u) + ZT.toZ Γ (C 2 0 u) =
       1 - (if (0 : Fin 17) = u then 1 else 0) := fun u => by
     rcases _root_.eq_or_ne (0 : Fin 17) u with rfl | h
     · rw [if_pos rfl, d 0, d 1, d 2]
       ring
     · rw [if_neg h]
-      have e := ZT.toZ_eq (hpart 0 u h)
-      simp only [ZT.toZ_add, ZT.toZ_natLit, Nat.cast_one] at e
-      linear_combination e
+      ipra_alg with [hpart 0 u h]
   have E16 : ∑ u, ZT.toZ Γ (C 0 0 u) + ∑ u, ZT.toZ Γ (C 1 0 u) + ∑ u, ZT.toZ Γ (C 2 0 u) = 16 := by
     rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib, Finset.sum_congr rfl fun u _ => pt u,
       Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin, Finset.sum_ite_eq,

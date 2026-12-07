@@ -1,4 +1,4 @@
-import IPRADerivations.Core.CertificateTactics
+import IPRADerivations.Core.AlgebraTactics
 
 /-!
 # The eigenvectors of the Petersen graph in the Kneser model
@@ -20,7 +20,6 @@ have integer-term entries. As iPRA derivations:
 Not derived: the dimensions `4` and `5` of these two eigenspaces (the multiplicities), and the tree count.
 -/
 
-set_option linter.unusedSimpArgs false
 
 namespace LeanProofs.IPRA.Combinatorics.PetersenSpectrum
 
@@ -136,28 +135,18 @@ theorem kneser_gram (u v : Fin 10) :
     Γ ⊢[PRAAx] ZT.eq
       ((ZT.sumFin fun j => (ZT.natLit (mem u j) : ZT n) * ZT.natLit (mem v j)) + ZT.natLit (kadj u v))
       (ZT.natLit 1 + ZT.natLit (if u = v then 1 else 0)) := by
-  apply ZT.derive
-  simp only [ZT.toZ_sumFin, ZT.toZ_add, ZT.toZ_mul, ZT.toZ_natLit, Nat.cast_one]
-  have h := gram_cast (Γ := Γ) u v
-  push_cast
-  linear_combination h
+  ipra_alg using [gram_cast (Γ := Γ) u v]
 
 /-- `Cᵀ C = J + 3I`. -/
 theorem kneser_cogram (i j : Fin 5) :
     Γ ⊢[PRAAx] ZT.eq (ZT.sumFin fun v => (ZT.natLit (mem v i) : ZT n) * ZT.natLit (mem v j))
       (ZT.natLit 1 + ZT.natLit (if i = j then 3 else 0)) := by
-  apply ZT.derive
-  simp only [ZT.toZ_sumFin, ZT.toZ_add, ZT.toZ_mul, ZT.toZ_natLit, Nat.cast_one]
-  have h := cogram_cast (Γ := Γ) i j
-  push_cast
-  exact h
+  ipra_alg using [cogram_cast (Γ := Γ) i j]
 
 /-- Every label is in four pairs. -/
 theorem kneser_column (i : Fin 5) :
     Γ ⊢[PRAAx] ZT.eq (ZT.sumFin fun v => (ZT.natLit (mem v i) : ZT n)) (ZT.natLit 4) := by
-  apply ZT.derive
-  simp only [ZT.toZ_sumFin, ZT.toZ_natLit, Nat.cast_ofNat]
-  exact column_cast i
+  ipra_alg using [column_cast (Γ := Γ) i]
 
 /-- `A 1 = 3 · 1`: the constant vector has eigenvalue `3`. -/
 theorem kneser_degree (u : Fin 10) :
@@ -170,8 +159,7 @@ theorem petersen_neg_two (b : Fin 5 → ZT n) (hb : Γ ⊢[PRAAx] ZT.eq (ZT.sumF
     Γ ⊢[PRAAx] ZT.eq
       (ZT.sumFin fun v => ZT.natLit (kadj u v) * ZT.sumFin fun i => ZT.natLit (mem v i) * b i)
       (-(ZT.natLit 2) * ZT.sumFin fun i => ZT.natLit (mem u i) * b i) := by
-  have eb := ZT.toZ_eq hb
-  simp only [ZT.toZ_sumFin, ZT.toZ_natLit, Nat.cast_zero] at eb
+  have eb : ∑ i, ZT.toZ Γ (b i) = 0 := by ipra_alg with [hb]
   apply ZT.derive
   simp only [ZT.toZ_sumFin, ZT.toZ_mul, ZT.toZ_neg, ZT.toZ_natLit, Nat.cast_ofNat]
   exact eigen_neg_two (fun v i => ((mem v i : ℕ) : Groth (Q Γ))) (fun u v => ((kadj u v : ℕ) : Groth (Q Γ)))
@@ -181,10 +169,9 @@ theorem petersen_neg_two (b : Fin 5 → ZT n) (hb : Γ ⊢[PRAAx] ZT.eq (ZT.sumF
 theorem petersen_one (x : Fin 10 → ZT n) (hx : Γ ⊢[PRAAx] ZT.eq (ZT.sumFin x) (ZT.natLit 0))
     (hC : ∀ j, Γ ⊢[PRAAx] ZT.eq (ZT.sumFin fun v => ZT.natLit (mem v j) * x v) (ZT.natLit 0)) (u : Fin 10) :
     Γ ⊢[PRAAx] ZT.eq (ZT.sumFin fun v => ZT.natLit (kadj u v) * x v) (x u) := by
-  have ex := ZT.toZ_eq hx
-  simp only [ZT.toZ_sumFin, ZT.toZ_natLit, Nat.cast_zero] at ex
+  have ex : ∑ v, ZT.toZ Γ (x v) = 0 := by ipra_alg with [hx]
   have eC : ∀ j, ∑ v, ((mem v j : ℕ) : Groth (Q Γ)) * ZT.toZ Γ (x v) = 0 := fun j => by
-    simpa only [ZT.toZ_sumFin, ZT.toZ_mul, ZT.toZ_natLit, Nat.cast_zero] using ZT.toZ_eq (hC j)
+    ipra_alg with [hC j]
   apply ZT.derive
   simp only [ZT.toZ_sumFin, ZT.toZ_mul, ZT.toZ_natLit]
   exact eigen_one (fun v i => ((mem v i : ℕ) : Groth (Q Γ))) (fun u v => ((kadj u v : ℕ) : Groth (Q Γ)))
