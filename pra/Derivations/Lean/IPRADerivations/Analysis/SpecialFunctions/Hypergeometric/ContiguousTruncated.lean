@@ -1,4 +1,5 @@
 import IPRADerivations.Analysis.SpecialFunctions.Hypergeometric.ContiguousRelations
+import IPRADerivations.Core.SumTactics
 
 /-!
 # A truncated contiguous relation of the Gauss series
@@ -91,33 +92,18 @@ abbrev CInv (a b y N : PTm n) : Fm PTm n :=
     b * ap2 (sumF (TBB w)) N (pairT a (pairT b y)) + a * ap2 (sumF (T0B w)) N (pairT a (pairT b y))
 
 theorem contig_step {a b y N : PTm n} (ih : Γ ⊢[PRAAx] CInv w a b y N) : Γ ⊢[PRAAx] CInv w a b y (succ N) := by
-  have s1 := natEq (sum_succ' (Γ := Γ) (TAB w) N (pairT a (pairT b y)))
-  have s2 := natEq (sum_succ' (Γ := Γ) (T0B w) N (pairT a (pairT b y)))
-  have s3 := natEq (sum_succ' (Γ := Γ) (TBB w) N (pairT a (pairT b y)))
-  have t1 := natEq (TA_at (Γ := Γ) w N a b y)
-  have t2 := natEq (T0_at (Γ := Γ) w N a b y)
-  have t3 := natEq (TB_at (Γ := Γ) w N a b y)
-  have ca := natEq (contig_a_plus (Γ := Γ) a b N)
-  have cb := natEq (contig_b_plus (Γ := Γ) a b N)
-  have e := natEq ih
-  apply deriveNat
-  ipra_simps
-  rw [s1, s2, s3, t1, t2, t3]
-  linear_combination e + 𝔟 (inst2 w N y) * ca - 𝔟 (inst2 w N y) * cb
+  ipra_sum_unfold
+  ipra_rw [TA_at, T0_at, TB_at]
+  ipra_lc natEq ih + 𝔟 (inst2 w N y) * natEq (contig_a_plus (Γ := Γ) a b N) -
+    𝔟 (inst2 w N y) * natEq (contig_b_plus (Γ := Γ) a b N)
 
 /-- "Finite contiguous relation": `a S_N(a + 1, b) + b S_N(a, b) = b S_N(a, b + 1) + a S_N(a, b)`. -/
 theorem contig_truncated (a b y N : PTm n) : Γ ⊢[PRAAx] CInv w a b y N := by
-  have hall : Γ ⊢[PRAAx] Fm.all (CInv w (Syn.shift a) (Syn.shift b) (Syn.shift y) (Syn.var 0)) := by
-    ipra_qfind [subst_ap2, subst_pairT]
-    · have z1 := natEq (sum_zero (Γ := Γ) (TAB w) (pairT a (pairT b y)))
-      have z2 := natEq (sum_zero (Γ := Γ) (T0B w) (pairT a (pairT b y)))
-      have z3 := natEq (sum_zero (Γ := Γ) (TBB w) (pairT a (pairT b y)))
-      apply deriveNat
-      ipra_simps
-      rw [z1, z2, z3]; ring
-    · exact contig_step w Prf.hyp0
-  have h2 := Prf.allE N hall
-  simpa only [Fm.subst_eq, subst_ap2, subst_pairT, PTm.subst_add, PTm.subst_mul, Syn.subst_var,
-    Syn.inst_zero, Syn.subst_inst_shift] using h2
+  ipra_sum_lin [_hi]
+  ipra_rw [TA_at, T0_at, TB_at]
+  ipra_lc [Syn.shift] 𝔟 (inst2 w (var 0) (Syn.shift y)) *
+      natEq (contig_a_plus (Γ := _) (Syn.shift a) (Syn.shift b) (var 0)) -
+    𝔟 (inst2 w (var 0) (Syn.shift y)) *
+      natEq (contig_b_plus (Γ := _) (Syn.shift a) (Syn.shift b) (var 0))
 
 end LeanProofs.IPRA.Analysis.ContiguousTruncated

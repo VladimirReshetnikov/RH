@@ -1,6 +1,6 @@
 import IPRADerivations.Probability.ExpectationCorollaries
-import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.CongruenceTactic
+import IPRADerivations.Core.SumTactics
 
 /-!
 # The weighted Lagrange identity and equality in Cauchy–Schwarz
@@ -21,7 +21,6 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Probability.WeightedLagrange
 
 open_ipra
-open LeanProofs.IPRA.Probability.Expectation (inst2_mul')
 open LeanProofs.IPRA.Probability.Variance (ad ad_sq)
 open LeanProofs.IPRA.Probability.ExpectationCorollaries (zml)
 
@@ -71,48 +70,22 @@ theorem inst2_DB (j x : PTm n) :
 theorem row_identity (U V x M : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF (eB w u v)) M (pairT (pairT U V) x) + two * (U * V) * ap2 (sumF (Cb w u v)) M x ≐
       U * U * ap2 (sumF (Bb w v)) M x + V * V * ap2 (sumF (Ab w u)) M x := by
-  ipra_qfind_at M with
-    (ap2 (sumF (eB w u v)) (var 0) (pairT (pairT (Syn.shift U) (Syn.shift V)) (Syn.shift x)) +
-      two * (Syn.shift U * Syn.shift V) * ap2 (sumF (Cb w u v)) (var 0) (Syn.shift x) ≐
-      Syn.shift U * Syn.shift U * ap2 (sumF (Bb w v)) (var 0) (Syn.shift x) +
-        Syn.shift V * Syn.shift V * ap2 (sumF (Ab w u)) (var 0) (Syn.shift x))
-    (by trivial) [subst_pairT]
-  · ipra_lc natEq (sum_zero (Γ := Γ) (eB w u v) (pairT (pairT U V) x)) +
-      2 * 𝔞 U * 𝔞 V * natEq (sum_zero (Γ := Γ) (Cb w u v) x) -
-      𝔞 U * 𝔞 U * natEq (sum_zero (Γ := Γ) (Bb w v) x) -
-      𝔞 V * 𝔞 V * natEq (sum_zero (Γ := Γ) (Ab w u) x)
-  · ipra_lc [inst2_mul'] natEq Prf.hyp0 +
-      natEq ((sum_succ' (eB w u v) (var 0) (pairT (pairT (Syn.shift U) (Syn.shift V)) (Syn.shift x))).eqTrans
-        (congrAdd (.eqRefl _) (eB_at w u v _ _ _ _))) +
-      2 * 𝔞 (Syn.shift U) * 𝔞 (Syn.shift V) * natEq (sum_succ' (Cb w u v) (var 0) (Syn.shift x)) -
-      𝔞 (Syn.shift U) * 𝔞 (Syn.shift U) * natEq (sum_succ' (Bb w v) (var 0) (Syn.shift x)) -
-      𝔞 (Syn.shift V) * 𝔞 (Syn.shift V) * natEq (sum_succ' (Ab w u) (var 0) (Syn.shift x)) +
-      𝔞 (inst2 w (var 0) (Syn.shift x)) *
-        natEq (ad_sq (Syn.shift U * inst2 v (var 0) (Syn.shift x)) (Syn.shift V * inst2 u (var 0) (Syn.shift x)))
+  ipra_sum_lin [_hi] using [Ab, Bb, Cb]
+  ipra_rw [eB_at]
+  ipra_lc [Syn.shift] 𝔞 (inst2 w (var 0) (Syn.shift x)) *
+    natEq (ad_sq (Syn.shift U * inst2 v (var 0) (Syn.shift x)) (Syn.shift V * inst2 u (var 0) (Syn.shift x)))
 
 /-- `lem:lagrange`: `A B = C² + ∑_{j<M} w_j ∑_{i<j} w_i |u_j v_i − v_j u_i|²`. -/
 theorem lagrange (M x : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF (Ab w u)) M x * ap2 (sumF (Bb w v)) M x ≐
       ap2 (sumF (Cb w u v)) M x * ap2 (sumF (Cb w u v)) M x + ap2 (sumF (DB w u v)) M x := by
-  ipra_qfind_at M with
-    (ap2 (sumF (Ab w u)) (var 0) (Syn.shift x) * ap2 (sumF (Bb w v)) (var 0) (Syn.shift x) ≐
-      ap2 (sumF (Cb w u v)) (var 0) (Syn.shift x) * ap2 (sumF (Cb w u v)) (var 0) (Syn.shift x) +
-        ap2 (sumF (DB w u v)) (var 0) (Syn.shift x))
-  · ipra_lc 𝔞 (ap2 (sumF (Bb w v)) zero x) * natEq (sum_zero (Γ := Γ) (Ab w u) x) -
-      natEq (sum_zero (Γ := Γ) (DB w u v) x) -
-      (𝔞 (ap2 (sumF (Cb w u v)) zero x)) * natEq (sum_zero (Γ := Γ) (Cb w u v) x)
-  · ipra_lc [inst2_mul'] natEq Prf.hyp0 -
+  ipra_induct M
+  · ipra_sum_unfold!
+  · ipra_step [ih]
+    ipra_sum_unfold using [Ab, Bb, Cb, inst2_DB]
+    ipra_lc [Syn.shift] natEq ih -
       𝔞 (inst2 w (var 0) (Syn.shift x)) *
-        natEq (row_identity w u v (inst2 u (var 0) (Syn.shift x)) (inst2 v (var 0) (Syn.shift x)) (Syn.shift x) (var 0)) +
-      𝔞 (ap2 (sumF (Bb w v)) (succ (var 0)) (Syn.shift x)) * natEq (sum_succ' (Ab w u) (var 0) (Syn.shift x)) +
-      (𝔞 (ap2 (sumF (Ab w u)) (var 0) (Syn.shift x)) + 𝔞 (inst2 w (var 0) (Syn.shift x)) *
-        (𝔞 (inst2 u (var 0) (Syn.shift x)) * 𝔞 (inst2 u (var 0) (Syn.shift x)))) *
-        natEq (sum_succ' (Bb w v) (var 0) (Syn.shift x)) -
-      (𝔞 (ap2 (sumF (Cb w u v)) (succ (var 0)) (Syn.shift x)) + 𝔞 (ap2 (sumF (Cb w u v)) (var 0) (Syn.shift x)) +
-        𝔞 (inst2 w (var 0) (Syn.shift x)) * (𝔞 (inst2 u (var 0) (Syn.shift x)) * 𝔞 (inst2 v (var 0) (Syn.shift x)))) *
-        natEq (sum_succ' (Cb w u v) (var 0) (Syn.shift x)) -
-      natEq (sum_succ' (DB w u v) (var 0) (Syn.shift x)) -
-      congrArg (fun t => 𝔞 t) (inst2_DB w u v (var 0) (Syn.shift x))
+        natEq (row_identity w u v (inst2 u (var 0) (Syn.shift x)) (inst2 v (var 0) (Syn.shift x)) (Syn.shift x) (var 0))
 
 /-- `cor:cs-equality`, necessity: if `A B = C²` then `w_j w_i |u_j v_i − v_j u_i|² = 0` for `i < j < M`. -/
 theorem cs_equality {M x i j : PTm n}
@@ -122,13 +95,13 @@ theorem cs_equality {M x i j : PTm n}
     Γ ⊢[PRAAx] inst2 w j x * (inst2 w i x * (ad (inst2 u j x * inst2 v i x) (inst2 v j x * inst2 u i x) *
       ad (inst2 u j x * inst2 v i x) (inst2 v j x * inst2 u i x))) ≐ zero := by
   have d0 : Γ ⊢[PRAAx] ap2 (sumF (DB w u v)) M x ≐ zero := by
-    ipra_lc natEq h - natEq (lagrange (Γ := Γ) w u v M x)
-  have r := sum_zero_elim (DB w u v) d0 hj
-  rw [inst2_DB] at r
-  refine .orE (zero_or_zero_of_mul r) (zml Prf.hyp0 _) ?_
-  ipra_branch h0 with [hi]
-  exact (congrMul (.eqRefl _) ((eB_at w u v i (inst2 u j x) (inst2 v j x) x).eqSymm.eqTrans
-    (sum_zero_elim (eB w u v) h0 hi))).eqTrans (mul_zero _)
+    ipra_alg with [h, lagrange (Γ := Γ) w u v M x]
+  ipra_sum_elim d0 at j with [hj] as r using [inst2_DB]
+  ipra_cases (zero_or_zero_of_mul r) as h0 with [hi]
+  · exact zml h0 _
+  · ipra_sum_elim h0 at i with [hi] as r2
+    ipra_rw [eB_at] at r2
+    ipra_alg with [r2]
 
 /-- `cor:cs-equality`, sufficiency: if every row `w_j ∑_{i<j} w_i |u_j v_i − v_j u_i|²` vanishes,
 then `A B = C²`. -/

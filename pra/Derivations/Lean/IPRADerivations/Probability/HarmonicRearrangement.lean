@@ -1,5 +1,4 @@
-import IPRADerivations.Probability.Independence
-import IPRADerivations.Core.OrderCertificates
+import IPRADerivations.Core.SumTactics
 
 /-!
 # Finite harmonic identities behind the rearranged alternating series
@@ -34,11 +33,8 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Probability.HarmonicRearrangement
 
 open_ipra
-open LeanProofs.IPRA.Probability.Independence (sum_scale)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-local notation "𝔟" t:max => Groth.ι (IPRA.Q.mk _ t)
 
 section Harmonic
 
@@ -59,57 +55,31 @@ theorem inst2_odB (k x : PTm n) : inst2 (odB g) k x = inst2 g (succ (two * k)) x
 
 theorem split_base (x : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF (evB g)) zero x + ap2 (sumF (odB g)) zero x ≐ ap2 (sumF g) (two * zero) x := by
-  ipra_lc natEq (sum_zero (Γ := Γ) (evB g) x) + natEq (sum_zero (Γ := Γ) (odB g) x) -
-    natEq ((congrAp2 (sumF g) (mul_zero (Γ := Γ) (two : PTm n)) (.eqRefl x)).eqTrans (sum_zero g x))
+  ipra_sum_unfold!
 
 theorem split_step {M x : PTm n}
     (ih : Γ ⊢[PRAAx] ap2 (sumF (evB g)) M x + ap2 (sumF (odB g)) M x ≐ ap2 (sumF g) (two * M) x) :
     Γ ⊢[PRAAx] ap2 (sumF (evB g)) (succ M) x + ap2 (sumF (odB g)) (succ M) x ≐
       ap2 (sumF g) (two * succ M) x := by
-  have s₁ := sum_succ' (Γ := Γ) (evB g) M x
-  rw [inst2_evB] at s₁
-  have s₂ := sum_succ' (Γ := Γ) (odB g) M x
-  rw [inst2_odB] at s₂
-  have e₂ : Γ ⊢[PRAAx] two * succ M ≐ succ (succ (two * M)) := by
-    ipra_ring
-  ipra_lc natEq s₁ + natEq s₂ + natEq ih - natEq (congrAp2 (sumF g) e₂ (.eqRefl x)) -
-    natEq (sum_succ' (Γ := Γ) g (succ (two * M)) x) - natEq (sum_succ' (Γ := Γ) g (two * M) x)
-
-/-- Variables: `0 = M`, `1 = x`. -/
-private abbrev splitF : Fm PTm 2 :=
-  ap2 (sumF (evB g)) (var 0) (var 1) + ap2 (sumF (odB g)) (var 0) (var 1) ≐
-    ap2 (sumF g) (two * var 0) (var 1)
-
-private theorem split₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] splitF g := by
-  refine ind _ trivial ?_ ?_
-  · have e : (splitF g).subst (Syn.inst zero) =
-        (ap2 (sumF (evB g)) zero (var 0) + ap2 (sumF (odB g)) zero (var 0) ≐
-          ap2 (sumF g) (two * zero) (var 0) : Fm PTm 1) := by
-      simp
-    rw [e]
-    exact split_base g _
-  · have e : (splitF g).subst (repl (succ (var 0))) =
-        (ap2 (sumF (evB g)) (succ (var 0)) (var 1) + ap2 (sumF (odB g)) (succ (var 0)) (var 1) ≐
-          ap2 (sumF g) (two * succ (var 0)) (var 1) : Fm PTm 2) := by
-      simp
-    rw [e]
-    exact split_step g Prf.hyp0
+  have e₂ : Γ ⊢[PRAAx] two * succ M ≐ succ (succ (two * M)) := by ipra_ring
+  ipra_rw [e₂]
+  ipra_sum_unfold! with [ih] using [inst2_evB, inst2_odB]
 
 /-- `∑_{k<M} g(2k) + ∑_{k<M} g(2k + 1) = ∑_{k<2M} g(k)`. -/
 theorem parity_split (M x : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF (evB g)) M x + ap2 (sumF (odB g)) M x ≐ ap2 (sumF g) (two * M) x := by
-  have h := inst (Γ := Γ) (split₀ g) (![M, x] : Fin 2 → PTm n)
-  simpa using h
+  ipra_induct M
+  · exact split_base g _
+  · ipra_step [ih]
+    exact split_step g ih
 
 /-- If `g(k) = 2 g(2k + 1)` for `k < M`, then `∑_{k<M} g(k) = 2 ∑_{k<M} g(2k + 1)`. -/
 theorem halving {M x : PTm n}
     (hh : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift M) ⟶
       (inst2 g (var 0) (Syn.shift x) ≐ two * inst2 g (succ (two * var 0)) (Syn.shift x)))) :
     Γ ⊢[PRAAx] ap2 (sumF g) M x ≐ two * ap2 (sumF (odB g)) M x := by
-  refine sum_scale g (odB g) M two x x (.allI (.impI ?_))
-  have e : Syn.shift (two : PTm n) = two := by simp [Syn.shift]
-  rw [e, inst2_odB]
-  exact Prf.impE hh.allOpen.wk Prf.hyp0
+  ipra_sum_lin [hi] using [inst2_odB]
+  exact hh.allOpen.wk.impE hi
 
 /-- `A_{2N} = H_{2N} − H_N`:
 `∑_{k<N} g(2k) + ∑_{k<N} g(k) = ∑_{k<N} g(2k + 1) + ∑_{k<2N} g(k)`. -/
@@ -118,7 +88,7 @@ theorem alt_harmonic {N x : PTm n}
       (inst2 g (var 0) (Syn.shift x) ≐ two * inst2 g (succ (two * var 0)) (Syn.shift x)))) :
     Γ ⊢[PRAAx] ap2 (sumF (evB g)) N x + ap2 (sumF g) N x ≐
       ap2 (sumF (odB g)) N x + ap2 (sumF g) (two * N) x := by
-  ipra_lc natEq (parity_split (Γ := Γ) g N x) + natEq (halving g hh)
+  ipra_alg with [parity_split (Γ := Γ) g N x, halving g hh]
 
 /-- `∑_{k ≤ M} 1/(2k − 1) = H_{2M} − ½ H_M`:
 `2 ∑_{k<M} g(2k) + ∑_{k<M} g(k) = 2 ∑_{k<2M} g(k)`. -/
@@ -126,7 +96,7 @@ theorem odd_sum {M x : PTm n}
     (hh : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift M) ⟶
       (inst2 g (var 0) (Syn.shift x) ≐ two * inst2 g (succ (two * var 0)) (Syn.shift x)))) :
     Γ ⊢[PRAAx] two * ap2 (sumF (evB g)) M x + ap2 (sumF g) M x ≐ two * ap2 (sumF g) (two * M) x := by
-  ipra_lc 2 * natEq (parity_split (Γ := Γ) g M x) + natEq (halving g hh)
+  ipra_alg with [parity_split (Γ := Γ) g M x, halving g hh]
 
 end Harmonic
 

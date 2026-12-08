@@ -1,5 +1,4 @@
-import IPRADerivations.Core.OrderCertificates
-import IPRADerivations.Probability.Variance
+import IPRADerivations.Core.SumTactics
 
 /-!
 # The cylinder algebra: union, intersection and additivity as bounded sums
@@ -24,17 +23,14 @@ Monotonicity is `Analysis/PowerSums.sum_le`.
 namespace LeanProofs.IPRA.Probability.CylinderAlgebra
 
 open_ipra
-open LeanProofs.IPRA.Probability.Variance (sum_one)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-local notation "𝔟" t:max => Groth.ι (IPRA.Q.mk _ t)
 
 alias monus_le_self := Common.monus_le_self
 
 /-- The row identity `(A ∨ B) + (A ∧ B) = A + B`. -/
 theorem point_law (A B : PTm n) : Γ ⊢[PRAAx] A + monus B A + monus B (monus B A) ≐ A + B := by
-  ipra_lc -natEq (eq_add_of_le (monus_le_self (Γ := Γ) B A))
+  ipra_alg with [eq_add_of_le (monus_le_self (Γ := Γ) B A)]
 
 variable (a b : PTm 2)
 
@@ -55,13 +51,8 @@ theorem inst2_andB (i x : PTm n) :
 /-- `P(A ∪ B) + P(A ∩ B) = P(A) + P(B)`, cleared of the row count. -/
 theorem union_law (N x : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF (orB a b)) N x + ap2 (sumF (andB a b)) N x ≐ ap2 (sumF a) N x + ap2 (sumF b) N x := by
-  have h₁ := sum_add (Γ := Γ) (orB a b) (andB a b) N x
-  have h₂ := sum_add (Γ := Γ) a b N x
-  have h₃ : Γ ⊢[PRAAx] ap2 (sumF (addBody (orB a b) (andB a b))) N x ≐ ap2 (sumF (addBody a b)) N x := by
-    refine sum_congr_bounded _ _ x x N (.allI (.impI ?_))
-    rw [inst2_addBody, inst2_addBody, inst2_orB, inst2_andB]
-    exact point_law _ _
-  exact h₁.eqSymm.eqTrans (h₃.eqTrans h₂)
+  ipra_sum_lin [_hi] using [inst2_orB, inst2_andB]
+  exact point_law _ _
 
 /-- The union bound. -/
 theorem union_bound (N x : PTm n) :
@@ -71,7 +62,7 @@ theorem union_bound (N x : PTm n) :
 /-- Finite additivity: events whose intersection has mass zero. -/
 theorem additivity (N x : PTm n) (h0 : Γ ⊢[PRAAx] ap2 (sumF (andB a b)) N x ≐ zero) :
     Γ ⊢[PRAAx] ap2 (sumF (orB a b)) N x ≐ ap2 (sumF a) N x + ap2 (sumF b) N x := by
-  ipra_lc natEq (union_law (Γ := Γ) a b N x) - natEq h0
+  ipra_alg with [union_law (Γ := Γ) a b N x, h0]
 
 /-- The complement of an event. -/
 def notB : PTm 2 := monus one a
@@ -83,13 +74,7 @@ theorem inst2_notB (i x : PTm n) : inst2 (notB a) i x = monus one (inst2 a i x) 
 theorem complement_law (N x : PTm n)
     (h01 : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ le (inst2 a (var 0) (Syn.shift x)) one)) :
     Γ ⊢[PRAAx] ap2 (sumF (notB a)) N x + ap2 (sumF a) N x ≐ N := by
-  have h₁ := sum_add (Γ := Γ) (notB a) a N x
-  have h₃ : Γ ⊢[PRAAx] ap2 (sumF (addBody (notB a) a)) N x ≐ ap2 (sumF (one : PTm 2)) N x := by
-    refine sum_congr_bounded _ _ x x N (.allI (.impI ?_))
-    have e1 : inst2 (one : PTm 2) (var 0) (Syn.shift x) = one := by simp [inst2]
-    rw [inst2_addBody, inst2_notB, e1]
-    have hle := Prf.impE h01.allOpen.wk Prf.hyp0
-    ipra_lc -natEq (eq_add_of_le hle)
-  exact h₁.eqSymm.eqTrans (h₃.eqTrans (sum_one N x))
+  ipra_sum_lin [hi] using [inst2_notB]
+  ipra_alg with [eq_add_of_le (h01.allOpen.wk.impE hi)] using [Syn.shift]
 
 end LeanProofs.IPRA.Probability.CylinderAlgebra

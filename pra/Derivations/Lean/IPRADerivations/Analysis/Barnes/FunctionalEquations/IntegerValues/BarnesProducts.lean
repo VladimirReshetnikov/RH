@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Barnes.FunctionalEquations.IntegerValues.BarnesInteger
 import IPRADerivations.Analysis.RationalArithmetic.Powers.Pochhammer
+import IPRADerivations.Core.SumTactics
 
 /-!
 # Finite products in the Barnes functional equation
@@ -38,60 +39,32 @@ theorem lower_zero (z : PTm n) : Γ ⊢[PRAAx] lower zero z ≐ one := prod_zero
 
 theorem upper_succ (N z : PTm n) :
     Γ ⊢[PRAAx] upper (succ N) z ≐ upper N z * pw (succ (z + N)) (succ N) := by
-  simpa only [PTm.subst_add, subst_ap2, Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one, ConciseIPRA.PTm.subst_succ] using
-    (prod_succ (Γ := Γ) upperBody N z)
+  simpa [inst2] using (prod_succ (Γ := Γ) upperBody N z)
 
 theorem lower_succ (N z : PTm n) :
     Γ ⊢[PRAAx] lower (succ N) z ≐ lower N z * pw (z + N) (succ N) := by
-  simpa only [PTm.subst_add, subst_ap2, Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one, ConciseIPRA.PTm.subst_succ] using
-    (prod_succ (Γ := Γ) lowerBody N z)
-
-private theorem cancellation_base (z : PTm n) :
-    Γ ⊢[PRAAx] upper zero z * poch z zero ≐ pw (z + zero) zero * lower zero z := by
-  have u := natEq (upper_zero (Γ := Γ) z)
-  have l := natEq (lower_zero (Γ := Γ) z)
-  have p := natEq (poch_zero (Γ := Γ) z)
-  have e := natEq (pw_zero (Γ := Γ) (z + zero))
-  apply deriveNat
-  ipra_simps
-  rw [u, l, p, e]
-
-private theorem cancellation_step {N z : PTm n}
-    (ih : Γ ⊢[PRAAx] upper N z * poch z N ≐ pw (z + N) N * lower N z) :
-    Γ ⊢[PRAAx] upper (succ N) z * poch z (succ N) ≐
-      pw (z + succ N) (succ N) * lower (succ N) z := by
-  have u := natEq (upper_succ (Γ := Γ) N z)
-  have l := natEq (lower_succ (Γ := Γ) N z)
-  have p := natEq (poch_succ (Γ := Γ) z N)
-  have e := natEq (pw_succ (Γ := Γ) (z + N) N)
-  have s := natEq (congrAp2 (Γ := Γ) powF (.eqRefl (succ N)) (add_succ z N))
-  have h := natEq ih
-  apply deriveNat
-  ipra_simps
-  rw [u, l, p, e, s]
-  linear_combination 𝔞(pw (succ (z + N)) (succ N)) * (𝔞(z) + 𝔞(N)) * h
+  simpa [inst2] using (prod_succ (Γ := Γ) lowerBody N z)
 
 /-- Variables `0 = N`, `1 = z`. -/
 abbrev cancellationFormula : Fm PTm 2 :=
   upper (var 0) (var 1) * poch (var 1) (var 0) ≐
     pw (var 1 + var 0) (var 0) * lower (var 0) (var 1)
 
-private theorem cancellation_open : ([] : List (Fm PTm 2)) ⊢[PRAAx] cancellationFormula := by
-  ipra_ind [subst_ap2]
-  · exact cancellation_base _
-  · exact cancellation_step Prf.hyp0
-
 /-- The cleared monomial cancellation behind `eq:finite-ratio`, including
 the zero cutoff and zero argument. -/
 theorem finite_ratio (N z : PTm n) :
     Γ ⊢[PRAAx] upper N z * poch z N ≐ pw (z + N) N * lower N z := by
-  have h := inst (Γ := Γ) cancellation_open (![N, z] : Fin 2 → PTm n)
-  simpa using h
+  ipra_induct N using [subst_ap2]
+  · ipra_sum_unfold! with [poch_zero z, pw_zero (z + zero)]
+  · ipra_step [ih]
+    ipra_rw [upper_succ, lower_succ, poch_succ,
+      pw_succ (Syn.shift z + var 0) (var 0),
+      congrAp2 powF (.eqRefl (succ (var 0))) (add_succ (Syn.shift z) (var 0))]
+    ipra_lc [Syn.shift] 𝔞 (pw (succ (Syn.shift z + var 0)) (succ (var 0))) *
+      (𝔞 (Syn.shift z) + 𝔞 (var 0)) * natEq ih
 
 theorem finite_ratio_sentence : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 2 cancellationFormula :=
-  closeUniv 2 cancellation_open
+  closeUniv 2 (finite_ratio (var 0) (var 1))
 
 /-- The factors are `Γ(k + i + 1) = (k + i)!` at natural `k` and `i`. -/
 abbrev gammaBody : PTm 2 := fact (var 1 + var 0)
@@ -101,49 +74,23 @@ theorem gammaProduct_zero (k : PTm n) : Γ ⊢[PRAAx] gammaProduct zero k ≐ on
 
 theorem gammaProduct_succ (N k : PTm n) :
     Γ ⊢[PRAAx] gammaProduct (succ N) k ≐ gammaProduct N k * fact (k + N) := by
-  simpa only [PTm.subst_add, subst_ap2, Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one, ConciseIPRA.PTm.subst_zero] using
-    (prod_succ (Γ := Γ) gammaBody N k)
-
-private theorem gamma_base (k : PTm n) :
-    Γ ⊢[PRAAx] barnes (k + zero) ≐ barnes k * gammaProduct zero k := by
-  have b := natEq (congrAp2 (Γ := Γ) (prodF BarnesInteger.facB) (add_zero k) (.eqRefl zero))
-  have p := natEq (gammaProduct_zero (Γ := Γ) k)
-  apply deriveNat
-  ipra_simps
-  rw [b, p]
-  ring
-
-private theorem gamma_step {N k : PTm n}
-    (ih : Γ ⊢[PRAAx] barnes (k + N) ≐ barnes k * gammaProduct N k) :
-    Γ ⊢[PRAAx] barnes (k + succ N) ≐ barnes k * gammaProduct (succ N) k := by
-  have b := natEq ((congrAp2 (Γ := Γ) (prodF BarnesInteger.facB)
-    (add_succ k N) (.eqRefl zero)).eqTrans (barnes_succ (k + N)))
-  have p := natEq (gammaProduct_succ (Γ := Γ) N k)
-  have h := natEq ih
-  apply deriveNat
-  ipra_simps
-  rw [b, p, h]
-  ring
+  simpa [inst2] using (prod_succ (Γ := Γ) gammaBody N k)
 
 /-- Variables `0 = N`, `1 = k`. -/
 abbrev gammaFormula : Fm PTm 2 :=
   barnes (var 1 + var 0) ≐ barnes (var 1) * gammaProduct (var 0) (var 1)
 
-private theorem gamma_open : ([] : List (Fm PTm 2)) ⊢[PRAAx] gammaFormula := by
-  ipra_ind [subst_ap2]
-  · exact gamma_base _
-  · exact gamma_step Prf.hyp0
-
 /-- `eq:gamma-finite-product` at all positive integer arguments,
 `G(k + N + 1) = G(k + 1) ∏_{i<N} Γ(k + i + 1)`. -/
 theorem gamma_finite_product (N k : PTm n) :
     Γ ⊢[PRAAx] barnes (k + N) ≐ barnes k * gammaProduct N k := by
-  have h := inst (Γ := Γ) gamma_open (![N, k] : Fin 2 → PTm n)
-  simpa using h
+  ipra_induct N using [subst_ap2]
+  · ipra_rw [add_zero, gammaProduct_zero]; ipra_ring
+  · ipra_step [ih]
+    ipra_rw [add_succ, barnes_succ, gammaProduct_succ, ih]; ipra_ring
 
 theorem gamma_finite_product_sentence : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 2 gammaFormula :=
-  closeUniv 2 gamma_open
+  closeUniv 2 (gamma_finite_product (var 0) (var 1))
 
 /-- `eq:gamma-finite-quotient` at positive integers, with exact division. -/
 theorem gamma_finite_quotient (N k : PTm n) :
