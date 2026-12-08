@@ -1,8 +1,7 @@
 import IPRADerivations.Probability.Expectation
 import IPRADerivations.Probability.FirstCrossing
 import IPRADerivations.Core.EvalTactics
-import IPRADerivations.Core.InductTactics
-import IPRADerivations.Core.RewriteTactics
+import IPRADerivations.Core.SumTactics
 
 /-!
 # The bounded optional stopping theorem
@@ -35,38 +34,31 @@ open LeanProofs.IPRA.Probability.FirstCrossing (ge ge_of_le ge_of_lt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-local notation "𝔟" t:max => Groth.ι (IPRA.Q.mk _ t)
-
 /-! ## Substitution helpers -/
 
 theorem inst2_fs (f : PTm 2) (j y : PTm n) :
     inst2 (Syn.subst ![fstT (var 1), sndT (var 1)] f) j y = inst2 f (fstT y) (sndT y) := by
-  simp only [inst2, Syn.subst_subst]
-  congr 1; funext k; fin_cases k <;> simp
+  simp only [inst2, Syn.subst_subst]; congr 1; funext k; fin_cases k <;> simp
 
 theorem inst2_fs3 (M : PTm 3) (e : PTm 2) (j y : PTm n) :
     inst2 (Syn.subst ![e, fstT (var 1), sndT (var 1)] M) j y = inst3 M (inst2 e j y) (fstT y) (sndT y) := by
-  simp only [inst2, inst3, Syn.subst_subst]
-  congr 1; funext k; fin_cases k <;> simp
+  simp only [inst2, inst3, Syn.subst_subst]; congr 1; funext k; fin_cases k <;> simp
 
 theorem inst2_s3 (M : PTm 3) (e : PTm 2) (t x : PTm n) :
     inst2 (Syn.subst ![e, var 0, var 1] M) t x = inst3 M (inst2 e t x) t x := by
-  simp only [inst2, inst3, Syn.subst_subst]
-  congr 1; funext k; fin_cases k <;> simp
+  simp only [inst2, inst3, Syn.subst_subst]; congr 1; funext k; fin_cases k <;> simp
 
 /-- `f(i, snd y)`. -/
 def lw (f : PTm 2) : PTm 2 := Syn.subst ![var 0, sndT (var 1)] f
 
 theorem inst2_lw (f : PTm 2) (i y : PTm n) : inst2 (lw f) i y = inst2 f i (sndT y) := by
-  simp only [lw, inst2, Syn.subst_subst]
-  congr 1; funext k; fin_cases k <;> simp
+  simp only [lw, inst2, Syn.subst_subst]; congr 1; funext k; fin_cases k <;> simp
 
 /-- The three-variable body `f(j, ⟨t, x⟩)` at `(t, j, x)`. -/
 def lift (f : PTm 2) : PTm 3 := Syn.subst ![var 1, pairT (var 0) (var 2)] f
 
 theorem inst3_lift (f : PTm 2) (t j x : PTm n) : inst3 (lift f) t j x = inst2 f j (pairT t x) := by
-  simp only [inst3, inst2, lift, Syn.subst_subst]
-  congr 1; funext k; fin_cases k <;> simp
+  simp only [inst3, inst2, lift, Syn.subst_subst]; congr 1; funext k; fin_cases k <;> simp
 
 section Stopping
 
@@ -118,21 +110,22 @@ abbrev SInv (t N x : PTm n) : Fm PTm n :=
     ap2 (sumF (bR w τ M)) N (pairT t x) + inst2 w t x * inst3 M (mN N (inst2 τ t x)) t x
 
 theorem tele_base (t x : PTm n) : Γ ⊢[PRAAx] SInv w τ M t zero x := by
-  ipra_lc natEq (sum_zero (Γ := Γ) (aR w τ M) (pairT t x)) - natEq (sum_zero (Γ := Γ) (bR w τ M) (pairT t x)) -
-    𝔟 (inst2 w t x) * natEq (congrInst3 (Γ := Γ) M (zero_monus (monus zero (inst2 τ t x))) (.eqRefl t) (.eqRefl x))
+  dsimp only [SInv, mN]
+  ipra_rw [zero_monus]
+  ipra_sum_unfold!
 
 theorem tele_step {t N x : PTm n} (ih : Γ ⊢[PRAAx] SInv w τ M t N x) : Γ ⊢[PRAAx] SInv w τ M t (succ N) x := by
   dsimp only [SInv] at ih ⊢
   ipra_cases (lt_or_le N (inst2 τ t x)) as h with [ih]
   · ipra_rw [mN_of_le (le_of_lt h)] at ih
-    ipra_rw [sum_succ' (aR w τ M) N (pairT t x), sum_succ' (bR w τ M) N (pairT t x),
-      aR_at w τ M N t x, bR_at w τ M N t x, ge_of_le h, mN_of_le h]
-    ipra_lc natEq ih
+    ipra_sum_unfold
+    ipra_rw [aR_at, bR_at, ge_of_le h, mN_of_le h]
+    ipra_alg with [ih]
   · have hl := (succ_monus_succ _ _).eqTrans h
     ipra_rw [mN_of_ge h] at ih
-    ipra_rw [sum_succ' (aR w τ M) N (pairT t x), sum_succ' (bR w τ M) N (pairT t x),
-      aR_at w τ M N t x, bR_at w τ M N t x, ge_of_lt hl, mN_of_ge (le_trans h (le_succ_self N))]
-    ipra_lc natEq ih
+    ipra_sum_unfold
+    ipra_rw [aR_at, bR_at, ge_of_lt hl, mN_of_ge (le_trans h (le_succ_self N))]
+    ipra_alg with [ih]
 
 theorem tele_all (t x : PTm n) : Γ ⊢[PRAAx] Fm.all (SInv w τ M (Syn.shift t) (var 0) (Syn.shift x)) := by
   ipra_qfind (trivial) [SInv, mN, subst_ap2, subst_pairT, subst_inst2, subst_inst3]
@@ -203,16 +196,15 @@ theorem optional_stopping {T N x : PTm n}
   have hS : Γ ⊢[PRAAx] ap2 (sumF (addBody (oB (lift (aR w τ M))) (lw (wM0 w M)))) T (pairT N x) ≐
       ap2 (sumF (addBody (oB (lift (bR w τ M))) (lw (wMt w τ M)))) T (pairT N x) := by
     ipra_sum_congr [ht] with [hτ]
-    refine stop_pt w τ M ?_
-    ipra_elim hτ at (var 0) with [ht] using [Syn.subst_subst, Syn.up_succ, Syn.subst_inst_shift]
-  ipra_rw [sum_add, sum_add] at hS
+    exact stop_pt w τ M (by ipra_elims hτ at [var 0] with [ht])
+  ipra_sum_unfold at hS
   have hF : Γ ⊢[PRAAx] ap2 (sumF (oB (lift (aR w τ M)))) T (pairT N x) ≐
       ap2 (sumF (oB (lift (bR w τ M)))) T (pairT N x) := by
-    ipra_rw [fubini (lift (aR w τ M)), fubini (lift (bR w τ M))]
+    ipra_fubini
     ipra_sum_congr [hj] with [hm]
     ipra_rw [col_eq, col_eq]
-    ipra_elim hm at (var 0) with [hj] using [Syn.subst_subst, Syn.up_succ, Syn.subst_inst_shift]
-  ipra_lc natEq hF - natEq hS - natEq (lw_sum (Γ := Γ) (wMt w τ M) T N x) + natEq (lw_sum (Γ := Γ) (wM0 w M) T N x)
+    ipra_elims hm at [var 0] with [hj]
+  ipra_alg with [hF, hS, lw_sum (Γ := Γ) (wMt w τ M) T N x, lw_sum (Γ := Γ) (wM0 w M) T N x]
 
 end Stopping
 

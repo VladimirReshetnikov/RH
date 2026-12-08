@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.MangoldtMobius
 import IPRADerivations.Core.EvalTactics
-import IPRADerivations.Core.InductTactics
+import IPRADerivations.Core.SumTactics
 import IPRADerivations.Core.Reindex
 
 /-!
@@ -55,7 +55,7 @@ private theorem sum_add_of {f g h : PTm 2} {x y N : PTm n}
 
 /-- `X = [t = 0] X + [t > 0] X`. -/
 theorem split_term (t X : PTm n) : Γ ⊢[PRAAx] X ≐ monus one t * X + monus one (monus one t) * X := by
-  ipra_lc -(Groth.ι (Q.mk Γ X) * natEq (ind_split t))
+  ipra_alg with [ind_split t]
 
 section Outer
 
@@ -119,15 +119,13 @@ theorem row_split_P (e z : PTm n) :
     Γ ⊢[PRAAx] inst2 (rowB (aP (lamF w))) e z ≐
       inst2 (rowB (aP (fle w Vb))) e z + inst2 (rowB (aP (fgt w Vb))) e z := by
   rw [inst2_rowB, inst2_rowB, inst2_rowB, inst3_aP, inst3_aP, inst3_aP, inst2_lamF, inst2_fle, inst2_fgt]
-  exact (congrMul (.eqRefl _) (congrMul (.eqRefl _)
-    (split_term (monus e (Syn.subst ![sndT z] Vb)) (Lam w e zero)))).eqTrans (by ipra_ring)
+  ipra_alg with [split_term (monus e (Syn.subst ![sndT z] Vb)) (Lam w e zero)]
 
 theorem row_split_N (e z : PTm n) :
     Γ ⊢[PRAAx] inst2 (rowB (aN (lamF w))) e z ≐
       inst2 (rowB (aN (fle w Vb))) e z + inst2 (rowB (aN (fgt w Vb))) e z := by
   rw [inst2_rowB, inst2_rowB, inst2_rowB, inst3_aN, inst3_aN, inst3_aN, inst2_lamF, inst2_fle, inst2_fgt]
-  exact (congrMul (.eqRefl _) (congrMul (.eqRefl _)
-    (split_term (monus e (Syn.subst ![sndT z] Vb)) (Lam w e zero)))).eqTrans (by ipra_ring)
+  ipra_alg with [split_term (monus e (Syn.subst ![sndT z] Vb)) (Lam w e zero)]
 
 theorem inner_split_P (d y : PTm n) :
     Γ ⊢[PRAAx] inst2 (oB (aP (lamF w))) d y ≐
@@ -151,16 +149,14 @@ abbrev Yv (N : PTm n) : PTm n := pairT (succ N) N
 theorem tail_pt_P {d U N : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) :
     Γ ⊢[PRAAx] inst2 (hiB (QLP w)) d (pairT U N) ≐
       inst2 (hiB (oB (aP (fle w Vb)))) d (pairT U (Yv N)) + inst2 (hiB (oB (aP (fgt w Vb)))) d (pairT U (Yv N)) := by
-  ipra_rw [hi_at (QLP w) d U N, hi_at (oB (aP (fle w Vb))) d U (Yv N), hi_at (oB (aP (fgt w Vb))) d U (Yv N),
+  ipra_rw! [hi_at (QLP w) d U N, hi_at (oB (aP (fle w Vb))) d U (Yv N), hi_at (oB (aP (fgt w Vb))) d U (Yv N),
     ← Prf.andE₁ (row_lam_mob w (d := d) hN), inner_split_P w Vb d (Yv N)]
-  ipra_ring
 
 theorem tail_pt_N {d U N : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) :
     Γ ⊢[PRAAx] inst2 (hiB (QLN w)) d (pairT U N) ≐
       inst2 (hiB (oB (aN (fle w Vb)))) d (pairT U (Yv N)) + inst2 (hiB (oB (aN (fgt w Vb)))) d (pairT U (Yv N)) := by
-  ipra_rw [hi_at (QLN w) d U N, hi_at (oB (aN (fle w Vb))) d U (Yv N), hi_at (oB (aN (fgt w Vb))) d U (Yv N),
+  ipra_rw! [hi_at (QLN w) d U N, hi_at (oB (aN (fle w Vb))) d U (Yv N), hi_at (oB (aN (fgt w Vb))) d U (Yv N),
     ← Prf.andE₂ (row_lam_mob w (d := d) hN), inner_split_N w Vb d (Yv N)]
-  ipra_ring
 
 /-- `μ⁺_{>U} * L_w = μ⁺_{>U} * 𝟏 * Λ_{≤V} + μ⁺_{>U} * 𝟏 * Λ_{>V}` at `N ≥ 1`. -/
 theorem tail_sum_P {N : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) (U : PTm n) :
@@ -192,10 +188,9 @@ theorem vaughan {N : PTm n} (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) (U : PTm n)
       inst2 (fle w Vb) N N + ap2 (sumF (loB (QLP w))) (succ N) (pairT U N) +
         ap2 (sumF (loB (oB (aN (fle w Vb))))) (succ N) (pairT U (Yv N)) +
         ap2 (sumF (hiB (oB (aP (fgt w Vb))))) (succ N) (pairT U (Yv N)) := by
-  ipra_lc -natEq (lambda_mobius w hN) + natEq (sum_split (QLP w) U N (succ N)) -
-    natEq (sum_split (QLN w) U N (succ N)) + natEq (tail_sum_P w Vb hN U) - natEq (tail_sum_N w Vb hN U) +
-    natEq (mobius_inversion (fle w Vb) hN) - natEq (sum_split (oB (aP (fle w Vb))) U (Yv N) (succ N)) +
-    natEq (sum_split (oB (aN (fle w Vb))) U (Yv N) (succ N))
+  ipra_alg with [lambda_mobius w hN, sum_split (QLP w) U N (succ N), sum_split (QLN w) U N (succ N),
+    tail_sum_P w Vb hN U, tail_sum_N w Vb hN U, mobius_inversion (fle w Vb) hN,
+    sum_split (oB (aP (fle w Vb))) U (Yv N) (succ N), sum_split (oB (aN (fle w Vb))) U (Yv N) (succ N)]
 
 end Vaughan
 

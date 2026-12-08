@@ -2,8 +2,7 @@ import IPRADerivations.Foundations.ProductSumDomination
 import IPRADerivations.Foundations.BoundedReflection
 import IPRADerivations.Combinatorics.CoefficientLogConcave
 import IPRADerivations.Probability.Variance
-import IPRADerivations.Core.RewriteTactics
-import IPRADerivations.Core.InductTactics
+import IPRADerivations.Core.SumTactics
 import IPRADerivations.Core.OrderTactics
 
 /-!
@@ -42,12 +41,8 @@ namespace LeanProofs.IPRA.Geometry.CauchySignCount
 open_ipra
 open LeanProofs.IPRA.Combinatorics.CoefficientLogConcave (inst2_mul inst2_monus)
 open LeanProofs.IPRA.Foundations.BoundedReflection (sgB inst2_sgB sg_cases)
-open LeanProofs.IPRA.Foundations.ProductSumDomination (sum_lin_le)
-open LeanProofs.IPRA.Probability.Variance (sum_one)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk _ t)
 
 abbrev three : PTm n := succ two
 abbrev four : PTm n := succ three
@@ -58,9 +53,9 @@ abbrev four : PTm n := succ three
 theorem bit_cases {a : PTm n} (h : Γ ⊢[PRAAx] a * a ≐ a) : Γ ⊢[PRAAx] (a ≐ zero) ⋎ (a ≐ one) := by
   refine .orE (zero_or_succ a) (.orI₁ Prf.hyp0) (.orI₂ ?_)
   ipra_branch ha with [h]
-  refine .orE (zero_or_zero_of_mul (by ipra_lc natEq h - 𝔞 a * natEq ha : _ ⊢[PRAAx] pred a * a ≐ zero)) ?_ ?_
-  · exact Prf.hyp1.eqTrans (congrSucc Prf.hyp0)
-  · exact .botE _ (succ_ne_zero (Prf.hyp1.eqSymm.eqTrans Prf.hyp0))
+  ipra_cases (zero_or_zero_of_mul (by ipra_alg with [h, ha] : _ ⊢[PRAAx] pred a * a ≐ zero)) as h0 with [ha]
+  · exact ha.eqTrans (congrSucc h0)
+  · exact .botE _ (succ_ne_zero (ha.eqSymm.eqTrans h0))
 
 /-- The value of `[a ≠ b] + 2ab` from the values of `a` and `b`. -/
 theorem xor_val {a b α β v : PTm n} (ha : Γ ⊢[PRAAx] a ≐ α) (hb : Γ ⊢[PRAAx] b ≐ β)
@@ -98,10 +93,9 @@ abbrev sgn (i x : PTm n) : PTm n := inst2 (sgB f) i x
 
 theorem inst2_cB (i x : PTm n) :
     inst2 (cB f) i x = monus one (eqb (sgn f i x) (sgn f (succ i) x)) := by
-  have e : inst2 (eqb (sgB f) (shiftBody (sgB f))) i x =
-      eqb (inst2 (sgB f) i x) (inst2 (shiftBody (sgB f)) i x) := by simp [inst2]
-  have o : inst2 (one : PTm 2) i x = one := by simp [inst2]
-  rw [cB, inst2_monus, e, o, inst2_shiftBody]
+  dsimp only [sgn]
+  rw [← inst2_shiftBody (sgB f) i x]
+  simp [inst2, cB]
 
 theorem inst2_mB (i x : PTm n) : inst2 (mB f) i x = sgn f i x * sgn f (succ i) x := by
   rw [mB, inst2_mul, inst2_shiftBody]
@@ -115,12 +109,8 @@ theorem path_step {x k : PTm n}
       two * ap2 (sumF (mB f)) k x ≐ two * ap2 (sumF (sgB f)) (succ k) x) :
     Γ ⊢[PRAAx] ap2 (sumF (cB f)) (succ k) x + sgn f zero x + sgn f (succ k) x +
       two * ap2 (sumF (mB f)) (succ k) x ≐ two * ap2 (sumF (sgB f)) (succ (succ k)) x := by
-  have c₁ := sum_succ' (Γ := Γ) (cB f) k x
-  rw [inst2_cB] at c₁
-  have m₁ := sum_succ' (Γ := Γ) (mB f) k x
-  rw [inst2_mB] at m₁
-  ipra_lc natEq c₁ + 2 * natEq m₁ - 2 * natEq (sum_succ' (Γ := Γ) (sgB f) (succ k) x) + natEq ih +
-    natEq (xor_bit (sgn_bit (Γ := Γ) f k x) (sgn_bit f (succ k) x))
+  ipra_sum_unfold! with [ih, xor_bit (sgn_bit (Γ := Γ) f k x) (sgn_bit f (succ k) x)]
+    using [inst2_cB, inst2_mB]
 
 /-- The induction formula of `path_changes`; variable `0 = k`. -/
 abbrev pathF (x : PTm n) : Fm PTm (n + 1) :=
@@ -133,8 +123,7 @@ theorem path_changes (k x : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF (cB f)) k x + sgn f zero x + sgn f k x +
       two * ap2 (sumF (mB f)) k x ≐ two * ap2 (sumF (sgB f)) (succ k) x := by
   ipra_induct k using [subst_inst2]
-  · ipra_lc natEq (sum_zero (Γ := Γ) (cB f) x) + 2 * natEq (sum_zero (Γ := Γ) (mB f) x) -
-      2 * natEq ((sum_succ' (Γ := Γ) (sgB f) zero x).eqTrans (congrAdd (sum_zero _ _) (.eqRefl _)))
+  · ipra_sum_unfold!
   · ipra_step [ih]
     exact path_step f ih
 
@@ -146,7 +135,7 @@ theorem cyclic_changes_even (e x : PTm n) :
       (ap2 (sumF (cB f)) e x + monus one (eqb (sgn f e x) (sgn f zero x))) +
         two * (ap2 (sumF (mB f)) e x + sgn f e x * sgn f zero x) ≐
       two * ap2 (sumF (sgB f)) (succ e) x := by
-  ipra_lc natEq (path_changes (Γ := Γ) f e x) + natEq (xor_bit (sgn_bit (Γ := Γ) f e x) (sgn_bit f zero x))
+  ipra_alg with [path_changes (Γ := Γ) f e x, xor_bit (sgn_bit (Γ := Γ) f e x) (sgn_bit f zero x)]
 
 end Walk
 
@@ -161,7 +150,7 @@ theorem face_bound {c d M T : PTm n} (h3 : Γ ⊢[PRAAx] le three d) (hc : Γ �
     ipra_cases (lt_or_eq_of_le hc) as hc3 with [hd, hpar]
     · ipra_le! with [hc3, hd]
     · refine even_ne_odd (k := T) (m := succ M) _ ?_
-      ipra_lc -natEq hpar + natEq hc3
+      ipra_alg with [hpar, hc3]
 
 /-! ## The count -/
 
@@ -174,18 +163,13 @@ theorem sign_count (cF dF wV : PTm 2) {V E F x : PTm n} (φ : Fm PTm n)
       le four (inst2 wV (var 0) (Syn.shift x))))
     (hcorner : Γ ⊢[PRAAx] ap2 (sumF wV) V x ≐ ap2 (sumF cF) F x)
     (hEuler : Γ ⊢[PRAAx] V + F ≐ E + two) : Γ ⊢[PRAAx] φ := by
-  have s₁ : Γ ⊢[PRAAx] le (ap2 (sumF cF) F x * one + four * ap2 (sumF (one : PTm 2)) F x)
-      (ap2 (sumF dF) F x * two + zero * ap2 (sumF (zero : PTm 2)) F x) := by
-    refine sum_lin_le cF (one : PTm 2) dF (zero : PTm 2) ?_
-    ipra_enter [hi]
-    refine le_congr ?_ ?_ (hf.allOpen.wk.impE hi) <;> (simp [inst2, Syn.shift]; ipra_ring)
-  have s₂ : Γ ⊢[PRAAx] le (ap2 (sumF (one : PTm 2)) V x * four +
-        zero * ap2 (sumF (zero : PTm 2)) V x)
-      (ap2 (sumF wV) V x * one + zero * ap2 (sumF (zero : PTm 2)) V x) := by
-    refine sum_lin_le (one : PTm 2) (zero : PTm 2) wV (zero : PTm 2) ?_
-    ipra_enter [hi]
-    refine le_congr ?_ ?_ (hw.allOpen.wk.impE hi) <;> (simp [inst2, Syn.shift]; ipra_ring)
+  have s₁ : Γ ⊢[PRAAx] le (ap2 (sumF cF) F x + four * F) (two * ap2 (sumF dF) F x) := by
+    ipra_sum_lin [hi] with [hf]
+    ipra_elims hf at [var 0] with [hi]
+  have s₂ : Γ ⊢[PRAAx] le (four * V) (ap2 (sumF wV) V x) := by
+    ipra_sum_lin [hi] with [hw]
+    ipra_elims hw at [var 0] with [hi]
   refine not_succ_le_self (two * (two * E)) φ ?_
-  ipra_le! with [s₁, s₂, sum_one (Γ := Γ) F x, sum_one (Γ := Γ) V x, hE, hcorner, hEuler]
+  ipra_le! with [s₁, s₂, hE, hcorner, hEuler]
 
 end LeanProofs.IPRA.Geometry.CauchySignCount

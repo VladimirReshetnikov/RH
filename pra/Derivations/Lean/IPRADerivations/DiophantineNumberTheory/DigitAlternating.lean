@@ -1,5 +1,6 @@
 import IPRADerivations.DiophantineNumberTheory.ModularCertificate
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.ValuationMul
+import IPRADerivations.Core.SumTactics
 
 /-!
 # The alternating digit rule modulo `b + 1`
@@ -40,37 +41,27 @@ abbrev odQ : PTm 2 := par (var 0) * qB'
 
 theorem evD_at (j p m : PTm n) :
     Γ ⊢[PRAAx] inst2 evD j (pairT p m) ≐ monus one (par j) * rem (quo m (pw p j)) p := by
-  have e : inst2 evD j (pairT p m) = monus one (par j) * inst2 Combinatorics.LegendreDigits.dB j (pairT p m) := by simp [inst2]
-  rw [e]; exact congrMul (.eqRefl _) (dB_at j p m)
+  simpa [inst2] using congrMul (.eqRefl (monus one (par j))) (dB_at j p m)
 
 theorem odD_at (j p m : PTm n) :
     Γ ⊢[PRAAx] inst2 odD j (pairT p m) ≐ par j * rem (quo m (pw p j)) p := by
-  have e : inst2 odD j (pairT p m) = par j * inst2 Combinatorics.LegendreDigits.dB j (pairT p m) := by simp [inst2]
-  rw [e]; exact congrMul (.eqRefl _) (dB_at j p m)
+  simpa [inst2] using congrMul (.eqRefl (par j)) (dB_at j p m)
 
 theorem evQ_at (j p m : PTm n) :
     Γ ⊢[PRAAx] inst2 evQ j (pairT p m) ≐ monus one (par j) * quo m (pw p (succ j)) := by
-  have e : inst2 evQ j (pairT p m) = monus one (par j) * inst2 qB' j (pairT p m) := by simp [inst2]
-  rw [e]; exact congrMul (.eqRefl _) (qB'_at j p m)
+  simpa [inst2] using congrMul (.eqRefl (monus one (par j))) (qB'_at j p m)
 
 theorem odQ_at (j p m : PTm n) :
     Γ ⊢[PRAAx] inst2 odQ j (pairT p m) ≐ par j * quo m (pw p (succ j)) := by
-  have e : inst2 odQ j (pairT p m) = par j * inst2 qB' j (pairT p m) := by simp [inst2]
-  rw [e]; exact congrMul (.eqRefl _) (qB'_at j p m)
+  simpa [inst2] using congrMul (.eqRefl (par j)) (qB'_at j p m)
 
 /-! ## Parity -/
 
 /-- `1 ∸ par(K + 1) = par(K)`. -/
 theorem compl_par (K : PTm n) : Γ ⊢[PRAAx] monus one (par (succ K)) ≐ par K := by
-  refine .orE (par_cases K) ?_ ?_
-  · have h0 : ((par K ≐ zero) :: Γ) ⊢[PRAAx] par K ≐ zero := Prf.hyp0
-    have s : ((par K ≐ zero) :: Γ) ⊢[PRAAx] par (succ K) ≐ one :=
-      (par_succ K).eqTrans ((congrMonus (.eqRefl _) h0).eqTrans monus_one_zero)
-    exact ((congrMonus (.eqRefl _) s).eqTrans monus_one_one).eqTrans h0.eqSymm
-  · have h1 : ((par K ≐ one) :: Γ) ⊢[PRAAx] par K ≐ one := Prf.hyp0
-    have s : ((par K ≐ one) :: Γ) ⊢[PRAAx] par (succ K) ≐ zero :=
-      (par_succ K).eqTrans ((congrMonus (.eqRefl _) h1).eqTrans monus_one_one)
-    exact ((congrMonus (.eqRefl _) s).eqTrans monus_one_zero).eqTrans h1.eqSymm
+  ipra_cases (par_cases K) as h
+  · ipra_rw [par_succ K, h, monus_one_zero]; exact monus_one_one
+  · ipra_rw [par_succ K, h, monus_one_one]; exact monus_one_zero
 
 /-! ## The invariant -/
 
@@ -82,8 +73,7 @@ theorem step_alg {m p Oq Od Eq Ed Q Q' d π c π' c' Oq' Od' Eq' Ed' : PTm n}
     (se : Γ ⊢[PRAAx] Eq' ≐ Eq + c * Q') (sed : Γ ⊢[PRAAx] Ed' ≐ Ed + c * d)
     (pc : Γ ⊢[PRAAx] π' ≐ c) (cp : Γ ⊢[PRAAx] c' ≐ π) :
     Γ ⊢[PRAAx] m + succ p * Oq' + Od' + π' * Q' ≐ succ p * Eq' + Ed' + c' * Q' := by
-  ipra_lc natEq ih + (𝔞 p + 1) * natEq so + natEq sd - (𝔞 p + 1) * natEq se - natEq sed + 𝔞 Q' * natEq pc -
-    𝔞 Q' * natEq cp - (𝔞 π - 𝔞 c) * natEq ds
+  ipra_alg with [ih, ds, so, sd, se, sed, pc, cp]
 
 /-- The invariant at `K + 1` from the invariant at `K`. -/
 theorem alt_step {p m K : PTm n} (hp : Γ ⊢[PRAAx] p ≐ succ (pred p))
@@ -106,8 +96,7 @@ theorem base_alg {m p Oq Od Eq Ed π c Q : PTm n} (z1 : Γ ⊢[PRAAx] Oq ≐ zer
     (z3 : Γ ⊢[PRAAx] Eq ≐ zero) (z4 : Γ ⊢[PRAAx] Ed ≐ zero) (pz : Γ ⊢[PRAAx] π ≐ zero)
     (c1 : Γ ⊢[PRAAx] c ≐ one) (q0 : Γ ⊢[PRAAx] Q ≐ m) :
     Γ ⊢[PRAAx] m + succ p * Oq + Od + π * Q ≐ succ p * Eq + Ed + c * Q := by
-  ipra_lc (𝔞 p + 1) * natEq z1 + natEq z2 + 𝔞 Q * natEq pz - (𝔞 p + 1) * natEq z3 - natEq z4 - 𝔞 Q * natEq c1 -
-    natEq q0
+  ipra_alg with [z1, z2, z3, z4, pz, c1, q0]
 
 /-- The invariant at `K = 0`. -/
 theorem alt_base (p m : PTm n) :
@@ -148,16 +137,14 @@ theorem alt_telescope {p : PTm n} (hp : Γ ⊢[PRAAx] p ≐ succ (pred p)) (K m 
 theorem fin_alg {m S Oq Od Eq Ed π c Q : PTm n}
     (t : Γ ⊢[PRAAx] m + S * Oq + Od + π * Q ≐ S * Eq + Ed + c * Q) (z : Γ ⊢[PRAAx] Q ≐ zero) :
     Γ ⊢[PRAAx] S * Oq + (m + Od) ≐ S * Eq + Ed := by
-  ipra_lc natEq t - (𝔞 π - 𝔞 c) * natEq z
+  ipra_alg with [t, z]
 
 /-- **The alternating rule**: for a base `b ≥ 2`,
 `(n + ∑_{j odd} d_j) mod (b + 1) = (∑_{j even} d_j) mod (b + 1)`. -/
 theorem alternating_rule {b : PTm n} (hb : Γ ⊢[PRAAx] le two b) (m : PTm n) :
     Γ ⊢[PRAAx] rem (m + ap2 (sumF odD) m (pairT b m)) (succ b) ≐ rem (ap2 (sumF evD) m (pairT b m)) (succ b) := by
   have pos := p_pos hb
-  have t := alt_telescope pos m m
-  have z := quo_small (pw_pos' pos m) (lt_pw hb m)
-  have e := fin_alg t z
+  have e := fin_alg (alt_telescope pos m m) (quo_small (pw_pos' pos m) (lt_pw hb m))
   have hS : Γ ⊢[PRAAx] succ b ≐ succ (pred (succ b)) := Common.succ_pos _
   exact (rem_add_mul hS _ _).eqSymm.eqTrans ((congrAp2 remF e (.eqRefl _)).eqTrans (rem_add_mul hS _ _))
 

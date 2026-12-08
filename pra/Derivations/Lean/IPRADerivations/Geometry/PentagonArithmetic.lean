@@ -1,6 +1,6 @@
 import IPRADerivations.Core.Gcd
-import IPRADerivations.Core.BinderTactics
-import IPRADerivations.Core.OrderCertificates
+import IPRADerivations.Core.InductTactics
+import IPRADerivations.Core.OrderTactics
 
 /-!
 # Arithmetic of pentagonal tilings
@@ -40,57 +40,52 @@ section Obstruction
 variable {k K K₁ K₂ K₃ l l₁ l₂ : PTm n}
 
 theorem leaf_l2 (hk : Γ ⊢[PRAAx] k ≐ succ K) (hl : Γ ⊢[PRAAx] l ≐ succ (succ l₂))
-    (h : Γ ⊢[PRAAx] num 3 * k + num 5 * l ≐ num 10) : Γ ⊢[PRAAx] Fm.bot := by
-  refine absurd_of (a := num 10) (c := num 2 + num 3 * K + num 5 * l₂) ?_
-  ipra_lc natEq h - 3 * natEq hk - 5 * natEq hl
+    (h : Γ ⊢[PRAAx] num 3 * k + num 5 * l ≐ num 10) : Γ ⊢[PRAAx] Fm.bot :=
+  not_succ_le_self zero _ (by ipra_le! with [h, hk, hl])
 
 theorem leaf_3 (hk : Γ ⊢[PRAAx] k ≐ succ K) (hK : Γ ⊢[PRAAx] K ≐ zero) (hl : Γ ⊢[PRAAx] l ≐ zero)
-    (h : Γ ⊢[PRAAx] num 3 * k + num 5 * l ≐ num 10) : Γ ⊢[PRAAx] Fm.bot := by
-  refine absurd_of (a := num 3) (c := num 6) ?_
-  ipra_lc -natEq h + 3 * natEq hk + 3 * natEq hK + 5 * natEq hl
+    (h : Γ ⊢[PRAAx] num 3 * k + num 5 * l ≐ num 10) : Γ ⊢[PRAAx] Fm.bot :=
+  not_succ_le_self zero _ (by ipra_le! with [h, hk, hK, hl])
 
 theorem leaf_6 (hk : Γ ⊢[PRAAx] k ≐ succ K) (hK : Γ ⊢[PRAAx] K ≐ succ K₁) (hK₁ : Γ ⊢[PRAAx] K₁ ≐ zero)
-    (hl : Γ ⊢[PRAAx] l ≐ zero) (h : Γ ⊢[PRAAx] num 3 * k + num 5 * l ≐ num 10) : Γ ⊢[PRAAx] Fm.bot := by
-  refine absurd_of (a := num 6) (c := num 3) ?_
-  ipra_lc -natEq h + 3 * natEq hk + 3 * natEq hK + 3 * natEq hK₁ + 5 * natEq hl
+    (hl : Γ ⊢[PRAAx] l ≐ zero) (h : Γ ⊢[PRAAx] num 3 * k + num 5 * l ≐ num 10) : Γ ⊢[PRAAx] Fm.bot :=
+  not_succ_le_self zero _ (by ipra_le! with [h, hk, hK, hK₁, hl])
 
 theorem leaf_9 (hk : Γ ⊢[PRAAx] k ≐ succ K) (hK : Γ ⊢[PRAAx] K ≐ succ K₁) (hK₁ : Γ ⊢[PRAAx] K₁ ≐ succ K₂)
     (hK₂ : Γ ⊢[PRAAx] K₂ ≐ zero) (hl : Γ ⊢[PRAAx] l ≐ zero)
-    (h : Γ ⊢[PRAAx] num 3 * k + num 5 * l ≐ num 10) : Γ ⊢[PRAAx] Fm.bot := by
-  refine absurd_of (a := num 9) (c := zero) ?_
-  ipra_lc -natEq h + 3 * natEq hk + 3 * natEq hK + 3 * natEq hK₁ + 3 * natEq hK₂ + 5 * natEq hl
+    (h : Γ ⊢[PRAAx] num 3 * k + num 5 * l ≐ num 10) : Γ ⊢[PRAAx] Fm.bot :=
+  not_succ_le_self zero _ (by ipra_le! with [h, hk, hK, hK₁, hK₂, hl])
 
 theorem leaf_12 (hk : Γ ⊢[PRAAx] k ≐ succ K) (hK : Γ ⊢[PRAAx] K ≐ succ K₁) (hK₁ : Γ ⊢[PRAAx] K₁ ≐ succ K₂)
     (hK₂ : Γ ⊢[PRAAx] K₂ ≐ succ K₃) (hl : Γ ⊢[PRAAx] l ≐ zero)
-    (h : Γ ⊢[PRAAx] num 3 * k + num 5 * l ≐ num 10) : Γ ⊢[PRAAx] Fm.bot := by
-  refine absurd_of (a := num 10) (c := num 1 + num 3 * K₃) ?_
-  ipra_lc natEq h - 3 * natEq hk - 3 * natEq hK - 3 * natEq hK₁ - 3 * natEq hK₂ - 5 * natEq hl
+    (h : Γ ⊢[PRAAx] num 3 * k + num 5 * l ≐ num 10) : Γ ⊢[PRAAx] Fm.bot :=
+  not_succ_le_self zero _ (by ipra_le! with [h, hk, hK, hK₁, hK₂, hl])
 
 theorem leaf_8 (hk : Γ ⊢[PRAAx] k ≐ succ K) (hK : Γ ⊢[PRAAx] K ≐ zero) (hl : Γ ⊢[PRAAx] l ≐ succ l₁)
-    (hl₁ : Γ ⊢[PRAAx] l₁ ≐ zero) (h : Γ ⊢[PRAAx] num 3 * k + num 5 * l ≐ num 10) : Γ ⊢[PRAAx] Fm.bot := by
-  refine absurd_of (a := num 8) (c := num 1) ?_
-  ipra_lc -natEq h + 3 * natEq hk + 3 * natEq hK + 5 * natEq hl + 5 * natEq hl₁
+    (hl₁ : Γ ⊢[PRAAx] l₁ ≐ zero) (h : Γ ⊢[PRAAx] num 3 * k + num 5 * l ≐ num 10) : Γ ⊢[PRAAx] Fm.bot :=
+  not_succ_le_self zero _ (by ipra_le! with [h, hk, hK, hl, hl₁])
 
 theorem leaf_11 (hk : Γ ⊢[PRAAx] k ≐ succ K) (hK : Γ ⊢[PRAAx] K ≐ succ K₁) (hl : Γ ⊢[PRAAx] l ≐ succ l₁)
-    (hl₁ : Γ ⊢[PRAAx] l₁ ≐ zero) (h : Γ ⊢[PRAAx] num 3 * k + num 5 * l ≐ num 10) : Γ ⊢[PRAAx] Fm.bot := by
-  refine absurd_of (a := num 10) (c := num 3 * K₁) ?_
-  ipra_lc natEq h - 3 * natEq hk - 3 * natEq hK - 5 * natEq hl - 5 * natEq hl₁
+    (hl₁ : Γ ⊢[PRAAx] l₁ ≐ zero) (h : Γ ⊢[PRAAx] num 3 * k + num 5 * l ≐ num 10) : Γ ⊢[PRAAx] Fm.bot :=
+  not_succ_le_self zero _ (by ipra_le! with [h, hk, hK, hl, hl₁])
 
 /-- No straight angle: `3k = 10` with `k ≥ 1` is impossible. -/
 theorem obs_l0 (hk : Γ ⊢[PRAAx] k ≐ succ K) (hl : Γ ⊢[PRAAx] l ≐ zero)
     (h : Γ ⊢[PRAAx] num 3 * k + num 5 * l ≐ num 10) : Γ ⊢[PRAAx] Fm.bot := by
-  refine .orE (zero_or_succ K) (leaf_3 hk.wk Prf.hyp0 hl.wk h.wk) ?_
-  ipra_branch hK with [hk, hl, h]
-  refine .orE (zero_or_succ (pred K)) (leaf_6 hk.wk hK.wk Prf.hyp0 hl.wk h.wk) ?_
-  ipra_branch hK₁ with [hk, hK, hl, h]
-  exact .orE (zero_or_succ (pred (pred K)))
-    (leaf_9 hk.wk hK.wk hK₁.wk Prf.hyp0 hl.wk h.wk)
-    (leaf_12 hk.wk hK.wk hK₁.wk Prf.hyp0 hl.wk h.wk)
+  ipra_cases (zero_or_succ K) as hK with [hk, hl, h]
+  · exact leaf_3 hk hK hl h
+  · ipra_cases (zero_or_succ (pred K)) as hK₁ with [hk, hK, hl, h]
+    · exact leaf_6 hk hK hK₁ hl h
+    · ipra_cases (zero_or_succ (pred (pred K))) as hK₂ with [hk, hK, hK₁, hl, h]
+      · exact leaf_9 hk hK hK₁ hK₂ hl h
+      · exact leaf_12 hk hK hK₁ hK₂ hl h
 
 /-- One straight angle: `3k + 5 = 10` with `k ≥ 1` is impossible. -/
 theorem obs_l1 (hk : Γ ⊢[PRAAx] k ≐ succ K) (hl : Γ ⊢[PRAAx] l ≐ succ l₁) (hl₁ : Γ ⊢[PRAAx] l₁ ≐ zero)
-    (h : Γ ⊢[PRAAx] num 3 * k + num 5 * l ≐ num 10) : Γ ⊢[PRAAx] Fm.bot :=
-  .orE (zero_or_succ K) (leaf_8 hk.wk Prf.hyp0 hl.wk hl₁.wk h.wk) (leaf_11 hk.wk Prf.hyp0 hl.wk hl₁.wk h.wk)
+    (h : Γ ⊢[PRAAx] num 3 * k + num 5 * l ≐ num 10) : Γ ⊢[PRAAx] Fm.bot := by
+  ipra_cases (zero_or_succ K) as hK with [hk, hl, hl₁, h]
+  · exact leaf_8 hk hK hl hl₁ h
+  · exact leaf_11 hk hK hl hl₁ h
 
 end Obstruction
 
@@ -98,25 +93,27 @@ end Obstruction
 theorem local_obstruction {k l : PTm n} (hk : Γ ⊢[PRAAx] k ≐ succ (pred k)) :
     Γ ⊢[PRAAx] neg (num 3 * k + num 5 * l ≐ num 10) := by
   ipra_enter [h] with [hk]
-  refine .orE (zero_or_succ l) (obs_l0 hk.wk Prf.hyp0 h.wk) ?_
-  ipra_branch hl with [hk, h]
-  exact .orE (zero_or_succ (pred l)) (obs_l1 hk.wk hl.wk Prf.hyp0 h.wk)
-    (leaf_l2 hk.wk (hl.wk.eqTrans (congrSucc Prf.hyp0)) h.wk)
+  ipra_cases (zero_or_succ l) as hl with [hk, h]
+  · exact obs_l0 hk hl h
+  · ipra_cases (zero_or_succ (pred l)) as hl₁ with [hk, hl, h]
+    · exact obs_l1 hk hl hl₁ h
+    · exact leaf_l2 hk (hl.eqTrans (congrSucc hl₁)) h
 
 /-! ## The hyperbolic order criterion -/
 
 /-- `4 ≤ m` gives `10 < 3m`. -/
-theorem hyperbolic_of_le {m : PTm n} (h : Γ ⊢[PRAAx] le (num 4) m) : Γ ⊢[PRAAx] lt (num 10) (num 3 * m) := by
-  ipra_le 3 * sl h + 1
+theorem hyperbolic_of_le {m : PTm n} (h : Γ ⊢[PRAAx] le (num 4) m) : Γ ⊢[PRAAx] lt (num 10) (num 3 * m) := by ipra_le! with [h]
 
 /-- `m < 4` and `10 < 3m` are incompatible. -/
 theorem small_absurd {m : PTm n} (h₁ : Γ ⊢[PRAAx] lt m (num 4)) (h₂ : Γ ⊢[PRAAx] lt (num 10) (num 3 * m)) :
     Γ ⊢[PRAAx] Fm.bot :=
-  not_succ_le_self zero _ (by ipra_le sl h₂ + 3 * sl h₁ + 1)
+  not_succ_le_self zero _ (by ipra_le! with [h₁, h₂])
 
 /-- `10 < 3m` gives `4 ≤ m`. -/
-theorem le_of_hyperbolic {m : PTm n} (h : Γ ⊢[PRAAx] lt (num 10) (num 3 * m)) : Γ ⊢[PRAAx] le (num 4) m :=
-  .orE (lt_or_le m (num 4)) (.botE _ (small_absurd Prf.hyp0 h.wk)) Prf.hyp0
+theorem le_of_hyperbolic {m : PTm n} (h : Γ ⊢[PRAAx] lt (num 10) (num 3 * m)) : Γ ⊢[PRAAx] le (num 4) m := by
+  ipra_cases (lt_or_le m (num 4)) as hm with [h]
+  · exact .botE _ (small_absurd hm h)
+  · exact hm
 
 /-- H1: `10 < 3m ↔ 4 ≤ m`. -/
 theorem hyperbolic_order (m : PTm n) : Γ ⊢[PRAAx] Fm.iff (lt (num 10) (num 3 * m)) (le (num 4) m) :=
@@ -125,27 +122,26 @@ theorem hyperbolic_order (m : PTm n) : Γ ⊢[PRAAx] Fm.iff (lt (num 10) (num 3 
 /-! ## Angle sums and the Euler count -/
 
 /-- P10: the Type 15 angles `150, 60, 135, 105, 90` sum to `540`. -/
-theorem type15_angle_sum :
-    Γ ⊢[PRAAx] (num 150 + num 60 + num 135 + num 105 + num 90 : PTm n) ≐ num 540 := by
-  ipra_lc
+theorem type15_angle_sum : Γ ⊢[PRAAx] (num 150 + num 60 + num 135 + num 105 + num 90 : PTm n) ≐ num 540 := by ipra_ring
 
 /-- D3: the three dual uniform pentagons have angle sum `540`. -/
 theorem dual_angle_sums :
     Γ ⊢[PRAAx] ((num 120 + num 120 + num 120 + num 90 + num 90 : PTm n) ≐ num 540) ⋏
       (((num 120 + num 120 + num 90 + num 120 + num 90 : PTm n) ≐ num 540) ⋏
         ((num 120 + num 120 + num 120 + num 120 + num 60 : PTm n) ≐ num 540)) :=
-  .andI (by ipra_lc) (.andI (by ipra_lc) (by ipra_lc))
+  .andI (by ipra_ring) (.andI (by ipra_ring) (by ipra_ring))
 
 /-- S1: the dodecahedron has `V + F = E + 2` with `V = 20`, `E = 30`, `F = 12`. -/
-theorem dodecahedron_euler : Γ ⊢[PRAAx] (num 20 + num 12 : PTm n) ≐ num 30 + num 2 := by
-  ipra_lc
+theorem dodecahedron_euler : Γ ⊢[PRAAx] (num 20 + num 12 : PTm n) ≐ num 30 + num 2 := by ipra_ring
 
 /-- `thm:hyperbolic-order`, cleared: `1/2 + 1/5 + 1/m < 1` times `10m` is `7m + 10 < 10m`, and
 `7m + 10 < 10m ↔ 4 ≤ m`. -/
 theorem coxeter_hyperbolic (m : PTm n) :
     Γ ⊢[PRAAx] Fm.iff (lt (num 7 * m + num 10) (num 10 * m)) (le (num 4) m) := by
-  refine .andI (.impI (le_of_hyperbolic ?_)) (.impI ?_)
-  · ipra_le sl (Prf.hyp0 : (lt (num 7 * m + num 10) (num 10 * m) :: Γ) ⊢[PRAAx] _)
-  · ipra_le 3 * sl (Prf.hyp0 : (le (num 4) m :: Γ) ⊢[PRAAx] _) + 1
+  refine Prf.iffI ?_ ?_
+  · ipra_enter [h]
+    exact le_of_hyperbolic (by ipra_le! with [h])
+  · ipra_enter [h]
+    ipra_le! with [h]
 
 end LeanProofs.IPRA.Geometry.PentagonArithmetic
