@@ -37,7 +37,8 @@ open LeanProofs.IPRA.Analysis.GaussianCoefficientNameBounds
   (unit three unit_positive bounded_radius_mono bounded_radius_mono_same bounded_radius_mono_den)
 open LeanProofs.IPRA.Analysis.GaussianRationalDistanceOrder
   (distance_congr distance_symmetric distance_radius_mono distance_radius_mono_same
-    distance_radius_mono_den distance_triangle_same norm_from_distance_same)
+    distance_radius_mono_den distance_triangle_same distance_triangle_common_factor
+    distance_triangle_scaled_left norm_from_distance_same)
 open LeanProofs.IPRA.Analysis.GaussianReconstructionRoots
   (distance_triangle distance_zero_iff norm_from_distance)
 open LeanProofs.IPRA.Analysis.GaussianRootAlgebra (normSq_equal sub_self)
@@ -100,6 +101,16 @@ theorem distance_zero_of_bounded {z A B : PTm n} (hB : Γ ⊢[PRAAx] le one B)
     (h : Γ ⊢[PRAAx] bounded z A B) : Γ ⊢[PRAAx] distanceBounded z qzero A B :=
   (distance_zero_iff z A B hB).iffMpr h
 
+theorem bounded_power_one {q A k : PTm n} (hq : Γ ⊢[PRAAx] bounded q A one) :
+    Γ ⊢[PRAAx] bounded (power q k) (pw A k) one :=
+  bound_congr (.eqRefl _) (.eqRefl _) (LeanProofs.IPRA.pw_base_one k)
+    (bounded_power q A one k (le_refl one) hq)
+
+theorem bounded_power_one_one {q k : PTm n} (hq : Γ ⊢[PRAAx] bounded q one one) :
+    Γ ⊢[PRAAx] bounded (power q k) one one :=
+  bound_congr (.eqRefl _) (LeanProofs.IPRA.pw_base_one k) (.eqRefl _)
+    (bounded_power_one hq)
+
 /-! ## MetaM Combinator Adapters (Uniform `{n} {Γ}` Signatures) -/
 
 private theorem mt_le_refl_one : Γ ⊢[PRAAx] le one (one : PTm n) := le_refl one
@@ -160,6 +171,45 @@ private theorem mt_congr_ap2 (f : PR 2) {a a' b b' : PTm n} (h1 : Γ ⊢[PRAAx] 
 private theorem mt_congr_ap3 (f : PR 3) {a a' b b' c c' : PTm n} (h1 : Γ ⊢[PRAAx] a ≐ a')
     (h2 : Γ ⊢[PRAAx] b ≐ b') (h3 : Γ ⊢[PRAAx] c ≐ c') : Γ ⊢[PRAAx] ap3 f a b c ≐ ap3 f a' b' c' :=
   congrAp3 f h1 h2 h3
+
+private theorem mt_dist_triangle_scaled_left_r {x y z A B C D : PTm n}
+    (hB : Γ ⊢[PRAAx] le one B) (hD : Γ ⊢[PRAAx] le one D)
+    (left : Γ ⊢[PRAAx] distanceBounded x y A B)
+    (right : Γ ⊢[PRAAx] distanceBounded y z C (B * D)) :
+    Γ ⊢[PRAAx] distanceBounded x z (A * D + C) (B * D) :=
+  distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (by ipra_ring)
+    (distance_triangle_scaled_left hB hD left
+      (distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (by ipra_ring) right))
+
+private theorem mt_dist_triangle_scaled_right_l {x y z A B C D : PTm n}
+    (hB : Γ ⊢[PRAAx] le one B) (hD : Γ ⊢[PRAAx] le one D)
+    (left : Γ ⊢[PRAAx] distanceBounded x y A (D * B))
+    (right : Γ ⊢[PRAAx] distanceBounded y z C B) :
+    Γ ⊢[PRAAx] distanceBounded x z (A + C * D) (D * B) :=
+  distance_symmetric z x (A + C * D) (D * B) (mt_pos_prod hD hB)
+    (distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
+      (distance_triangle_scaled_left hB hD
+        (distance_symmetric y z C B hB right)
+        (distance_symmetric x y A (D * B) (mt_pos_prod hD hB) left)))
+
+private theorem mt_dist_triangle_scaled_right_r {x y z A B C D : PTm n}
+    (hB : Γ ⊢[PRAAx] le one B) (hD : Γ ⊢[PRAAx] le one D)
+    (left : Γ ⊢[PRAAx] distanceBounded x y A (B * D))
+    (right : Γ ⊢[PRAAx] distanceBounded y z C B) :
+    Γ ⊢[PRAAx] distanceBounded x z (A + C * D) (B * D) :=
+  distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (by ipra_ring)
+    (mt_dist_triangle_scaled_right_l hB hD
+      (distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (by ipra_ring) left) right)
+
+private theorem mt_dist_triangle_common_left {x y z A B C D S : PTm n}
+    (hB : Γ ⊢[PRAAx] le one B) (hD : Γ ⊢[PRAAx] le one D) (hS : Γ ⊢[PRAAx] le one S)
+    (left : Γ ⊢[PRAAx] distanceBounded x y A (S * B))
+    (right : Γ ⊢[PRAAx] distanceBounded y z C (S * D)) :
+    Γ ⊢[PRAAx] distanceBounded x z (A * D + C * B) (S * (B * D)) :=
+  distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (by ipra_ring)
+    (distance_triangle_common_factor x y z A B C D S hB hD hS
+      (distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (by ipra_ring) left)
+      (distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (by ipra_ring) right))
 
 /-! ## Section 2: MetaM Infrastructure (Opaque-Safe) -/
 
@@ -407,23 +457,50 @@ private def runSubgoalTactic (m : MVarId) (tac : TacticM Unit) : TacticM Bool :=
     restoreState st
     return false
 
+private partial def unpackAndHints (h hφ : Expr) (depth : Nat := 6) (budget : Nat := 16)
+    (acc : Array (Expr × Expr) := #[]) : MetaM (Array (Expr × Expr)) := do
+  let cur := acc.push (h, hφ)
+  if depth == 0 || cur.size >= budget then return cur
+  let w ← withTransparency .reducible (whnfCore hφ)
+  if w.isAppOfArity ``LeanProofs.ConciseIPRA.Fm.and 4 then
+    let args := w.getAppArgs
+    let h1 ← mkAppM ``LeanProofs.ConciseIPRA.Prf.andE₁ #[h]
+    let h2 ← mkAppM ``LeanProofs.ConciseIPRA.Prf.andE₂ #[h]
+    let cur1 ← unpackAndHints h1 args[2]! (depth - 1) budget cur
+    if cur1.size >= budget then return cur1
+    return ← unpackAndHints h2 args[3]! (depth - 1) budget cur1
+  return cur
+
 private def collectHints (n Γ : Expr) (withTerms? : Option (Array Term)) :
-    TacticM (Array (Expr × Expr) × Array Expr) := do
+    TacticM (Array (Expr × Expr) × Array (Expr × Expr) × Array Expr) := do
   let goal ← getMainGoal
   goal.withContext do
     let mut allHints : Array (Expr × Expr) := #[]
+    let mut explicitHints : Array (Expr × Expr) := #[]
     let mut extras : Array Expr := #[]
     let lctx ← getLCtx
     for ldecl in lctx do
       if !ldecl.isImplementationDetail then
         if let some hφ ← checkPrfExpr? ldecl.toExpr n Γ then
-          allHints := allHints.push (ldecl.toExpr, hφ)
+          let unpacked ← unpackAndHints ldecl.toExpr hφ
+          for (uh, uhφ) in unpacked do
+            allHints := allHints.push (uh, uhφ)
+            if uh != ldecl.toExpr then
+              if (matchLe? uhφ).isSome || (matchLt? uhφ).isSome || (matchFmEq? uhφ).isSome then
+                if extras.size < 16 then
+                  extras := extras.push uh
     if let some terms := withTerms? then
       for tStx in terms do
         let (h, hφ) ← elabPrfTerm m!"hypothesis `{tStx}`" tStx n Γ
-        allHints := allHints.push (h, hφ)
         extras := extras.push h
-    return (allHints, extras)
+        let unpacked ← unpackAndHints h hφ
+        for (uh, uhφ) in unpacked do
+          allHints := allHints.push (uh, uhφ)
+          explicitHints := explicitHints.push (uh, uhφ)
+          if uh != h then
+            if (matchLe? uhφ).isSome || (matchLt? uhφ).isSome || (matchFmEq? uhφ).isSome then
+              extras := extras.push uh
+    return (allHints, explicitHints, extras)
 
 /-! ## Tactic 1: `ipra_metric_pos` -/
 
@@ -477,6 +554,12 @@ private partial def proveMetricPos? (n Γ target : Expr) (hints : PosHints) (use
     return some (← mkAppOptM ``mt_one_le_succ #[some n, some Γ, some t.getAppArgs[1]!])
   if t.isAppOfArity ``LeanProofs.IPRA.Analysis.GaussianCoefficientNameBounds.unit 2 then
     return some (← mkAppOptM ``mt_unit_pos #[some n, some Γ, some t.getAppArgs[1]!])
+  if t.isApp && t.getAppNumArgs == 2 then
+    if let some (.str _ "unit") := t.getAppFn.constName? then
+      if let some t' ← Meta.unfoldDefinition? t then
+        if t'.isAppOfArity ``LeanProofs.IPRA.pw 3 then
+          if let some pf ← proveMetricPos? n Γ t' hints userSet vis (fuel - 1) then
+            return some pf
   if t.isAppOfArity ``LeanProofs.IPRA.Analysis.GaussianRationalL1.rawDen 2 then
     return some (← mkAppOptM ``mt_raw_den_pos #[some n, some Γ, some t.getAppArgs[1]!])
   if t.isAppOfArity ``LeanProofs.IPRA.Analysis.RationalSupMetric.denominatorOf 2 then
@@ -619,6 +702,7 @@ private structure MetricCtx where
   allHints : Array (Expr × Expr)
   posHints : PosHints
   eqHints : Array (Expr × Expr × Expr)
+  explicitEqHints : Array (Expr × Expr × Expr)
   extras : Array Expr
   userLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)
   userSet : NameSet
@@ -854,6 +938,9 @@ private def solveRadLeGoal (ctx : MetricCtx) (L R : Expr) : TacticM Expr := do
       if ← tryCloseBranch ctx.extras (evalAlg ctx.userLs u?) then return
       if hasLet then
         if ← tryCloseBranch ctx.extras (do zetaMain; evalAlg ctx.userLs u?) then return
+      if ← tryCloseBranch ctx.extras (evalTactic (← `(tactic| ipra_ring))) then return
+      if hasLet then
+        if ← tryCloseBranch ctx.extras (do zetaMain; evalTactic (← `(tactic| ipra_ring))) then return
       throwError "eq rad failed"
     if ok then return some m
     restoreState st
@@ -883,11 +970,11 @@ private def solveRadLeGoal (ctx : MetricCtx) (L R : Expr) : TacticM Expr := do
 private def mkMetricCtx (goal : MVarId) (n Γ : Expr) (withTerms? : Option (Array Term))
     (userLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) : TacticM MetricCtx := do
   let userSet ← userLsToSet userLs
-  let (allHints, extras) ← collectHints n Γ withTerms?
-  let (posHints, eqHints) ← goal.withContext do
-    pure (← buildPosHints allHints, ← extractEqHints allHints)
+  let (allHints, explicitHints, extras) ← collectHints n Γ withTerms?
+  let (posHints, eqHints, explicitEqHints) ← goal.withContext do
+    pure (← buildPosHints allHints, ← extractEqHints allHints, ← extractEqHints explicitHints)
   let subgoals ← IO.mkRef (#[] : Array MVarId)
-  return { n, Γ, allHints, posHints, eqHints, extras, userLs, userSet, subgoals }
+  return { n, Γ, allHints, posHints, eqHints, explicitEqHints, extras, userLs, userSet, subgoals }
 
 private partial def coerceFinish (ctx : MetricCtx) (gForm : MetricForm) (allowRadRelax : Bool)
     (curPf : Expr) (curForm : MetricForm) (fuel : Nat := 4) : TacticM Expr := do
@@ -967,7 +1054,9 @@ private partial def coerceFinish (ctx : MetricCtx) (gForm : MetricForm) (allowRa
     mkAppOptM ``bounded_radius_mono
       #[some n, some Γ, some z2, some A, some B, some C, some D, some hB, some hD, some hrad, some pfAligned]
 
-  | .dist z1 w1 A B, .bound z2 _ _ =>
+  | .dist z1 w1 A B, .bound z2 C D =>
+    if z2.isAppOfArity ``LeanProofs.IPRA.Analysis.GaussianRationalMetric.qsub 3 then
+      return ← coerceFinish ctx (.dist z2.getAppArgs[1]! z2.getAppArgs[2]! C D) allowRadRelax curPf curForm (fuel - 1)
     let qz := mkApp (mkConst ``LeanProofs.IPRA.Analysis.GaussianRationalHorner.qzero) n
     if ← matchTermFast w1 qz then
       let hB ← solvePosGoal ctx B
@@ -982,6 +1071,8 @@ private partial def coerceFinish (ctx : MetricCtx) (gForm : MetricForm) (allowRa
       throwError "cannot match `distanceBounded {z1} {w1}` to `bounded {z2}` (neither endpoint is `qzero`)"
 
   | .bound z1 A B, .dist z2 w2 _ _ =>
+    if z1.isAppOfArity ``LeanProofs.IPRA.Analysis.GaussianRationalMetric.qsub 3 then
+      return ← coerceFinish ctx gForm allowRadRelax curPf (.dist z1.getAppArgs[1]! z1.getAppArgs[2]! A B) (fuel - 1)
     let qz := mkApp (mkConst ``LeanProofs.IPRA.Analysis.GaussianRationalHorner.qzero) n
     if (← matchTermFast w2 qz) || (← matchTermFast z2 qz) then
       let hB ← solvePosGoal ctx B
@@ -1074,14 +1165,57 @@ private def alignDistTo (ctx : MetricCtx) (target z w A B pf : Expr) (strict : B
     throwError "ipra_metric_chain: distance link `{z} ↔ {w}` does not connect to frontier `{target}`"
   return (z, w, pf)
 
+private def matchMul? (e : Expr) : Option (Expr × Expr) :=
+  if e.isAppOfArity ``HMul.hMul 6 then
+    let a := e.getAppArgs; some (a[4]!, a[5]!)
+  else none
+
 private def combineDistLinks (ctx : MetricCtx) (z w wNew A B C D pf1 pf2 : Expr) :
     TacticM (MetricForm × Expr) := do
   let (n, Γ) := (ctx.n, ctx.Γ)
+  let tryPos (t : Expr) : MetaM (Option Expr) := proveMetricPos? n Γ t ctx.posHints ctx.userSet
   let hB ← solvePosGoal ctx B
   if ← isDefEqFast B D then
     let pf ← mkAppOptM ``distance_triangle_same
       #[some n, some Γ, some z, some w, some wNew, some A, some C, some B, some hB, some pf1, some pf2]
     return (.dist z wNew (← mkPAdd A C) B, pf)
+  if let some (X, Y) := matchMul? D then
+    if ← isDefEqFast Y B then
+      if let some hX ← tryPos X then
+        let pf ← mkAppOptM ``distance_triangle_scaled_left
+          #[some n, some Γ, some z, some w, some wNew, some A, some B, some C, some X, some hB, some hX, some pf1, some pf2]
+        return (.dist z wNew (← mkPAdd (← mkPMul A X) C) (← mkPMul X B), pf)
+    if ← isDefEqFast X B then
+      if let some hY ← tryPos Y then
+        let pf ← mkAppOptM ``mt_dist_triangle_scaled_left_r
+          #[some n, some Γ, some z, some w, some wNew, some A, some B, some C, some Y, some hB, some hY, some pf1, some pf2]
+        return (.dist z wNew (← mkPAdd (← mkPMul A Y) C) (← mkPMul B Y), pf)
+  if let some (X, Y) := matchMul? B then
+    if ← isDefEqFast Y D then
+      if let some hX ← tryPos X then
+        if let some hD ← tryPos D then
+          let pf ← mkAppOptM ``mt_dist_triangle_scaled_right_l
+            #[some n, some Γ, some z, some w, some wNew, some A, some D, some C, some X, some hD, some hX, some pf1, some pf2]
+          return (.dist z wNew (← mkPAdd A (← mkPMul C X)) (← mkPMul X D), pf)
+    if ← isDefEqFast X D then
+      if let some hY ← tryPos Y then
+        if let some hD ← tryPos D then
+          let pf ← mkAppOptM ``mt_dist_triangle_scaled_right_r
+            #[some n, some Γ, some z, some w, some wNew, some A, some D, some C, some Y, some hD, some hY, some pf1, some pf2]
+          return (.dist z wNew (← mkPAdd A (← mkPMul C Y)) (← mkPMul D Y), pf)
+  if let (some (B₁, B₂), some (D₁, D₂)) := (matchMul? B, matchMul? D) then
+    if ← isDefEqFast B₂ D₂ then
+      if let (some hB₁, some hD₁, some hB₂) := (← tryPos B₁, ← tryPos D₁, ← tryPos B₂) then
+        let pf ← mkAppOptM ``distance_triangle_common_factor
+          #[some n, some Γ, some z, some w, some wNew, some A, some B₁, some C, some D₁, some B₂,
+            some hB₁, some hD₁, some hB₂, some pf1, some pf2]
+        return (.dist z wNew (← mkPAdd (← mkPMul A D₁) (← mkPMul C B₁)) (← mkPMul (← mkPMul B₁ D₁) B₂), pf)
+    if ← isDefEqFast B₁ D₁ then
+      if let (some hB₂, some hD₂, some hB₁) := (← tryPos B₂, ← tryPos D₂, ← tryPos B₁) then
+        let pf ← mkAppOptM ``mt_dist_triangle_common_left
+          #[some n, some Γ, some z, some w, some wNew, some A, some B₂, some C, some D₂, some B₁,
+            some hB₂, some hD₂, some hB₁, some pf1, some pf2]
+        return (.dist z wNew (← mkPAdd (← mkPMul A D₂) (← mkPMul C B₂)) (← mkPMul B₁ (← mkPMul B₂ D₂)), pf)
   let hD ← solvePosGoal ctx D
   let pf ← mkAppOptM ``distance_triangle
     #[some n, some Γ, some z, some w, some wNew, some A, some B, some C, some D, some hB, some hD, some pf1, some pf2]
@@ -1172,7 +1306,10 @@ private def runMetricChain (goal : MVarId) (linkTerms : Array Term)
     let links ← linkTerms.mapM fun stx => do
       let (e, ty) ← elabPrfTerm m!"chain link `{stx}`" stx n Γ
       parseChainLink e ty ctx.userSet
-    let goalStart := match gForm with | .dist z _ _ _ => z | .bound z _ _ => z
+    let goalStart := match gForm with
+      | .dist z _ _ _ => z
+      | .bound z _ _ =>
+        if z.isAppOfArity ``LeanProofs.IPRA.Analysis.GaussianRationalMetric.qsub 3 then z.getAppArgs[1]! else z
     let mut leadEq? : Option (Expr × Expr × Expr) := none
     let mut state? : Option MetricForm := none
     let mut statePf : Expr := default
@@ -1194,7 +1331,12 @@ private structure SynthBound where
   pf : Expr
   A : Expr
   B : Expr
-  hB : Expr
+  hB : Option Expr := none
+
+private def SynthBound.getPos (ctx : MetricCtx) (s : SynthBound) : TacticM Expr :=
+  match s.hB with
+  | some pf => pure pf
+  | none => solvePosGoal ctx s.B
 
 private def synthMulBound (ctx : MetricCtx) (x y : Expr) (sx sy : SynthBound) : TacticM SynthBound := do
   let (n, Γ) := (ctx.n, ctx.Γ)
@@ -1204,45 +1346,57 @@ private def synthMulBound (ctx : MetricCtx) (x y : Expr) (sx sy : SynthBound) : 
   let b2 ← isDefEqFast sy.B p1
   if b1 && b2 then
     let pf ← mkAppOptM ``bounded_product_one #[some n, some Γ, some x, some y, some sx.A, some sy.A, some sx.pf, some sy.pf]
-    return { pf, A := AC, B := p1, hB := ← mkAppOptM ``mt_le_refl_one #[some n, some Γ] }
+    return { pf, A := AC, B := p1, hB := some (← mkAppOptM ``mt_le_refl_one #[some n, some Γ]) }
   if b1 then
-    let pf ← mkAppOptM ``bounded_product_one_left #[some n, some Γ, some x, some y, some sx.A, some sy.A, some sy.B, some sy.hB, some sx.pf, some sy.pf]
-    return { pf, A := AC, B := sy.B, hB := sy.hB }
+    let hyB ← sy.getPos ctx
+    let pf ← mkAppOptM ``bounded_product_one_left #[some n, some Γ, some x, some y, some sx.A, some sy.A, some sy.B, some hyB, some sx.pf, some sy.pf]
+    return { pf, A := AC, B := sy.B, hB := some hyB }
   if b2 then
-    let pf ← mkAppOptM ``bounded_product_one_right #[some n, some Γ, some x, some y, some sx.A, some sx.B, some sy.A, some sx.hB, some sx.pf, some sy.pf]
-    return { pf, A := AC, B := sx.B, hB := sx.hB }
-  let pf ← mkAppOptM ``bounded_product #[some n, some Γ, some x, some y, some sx.A, some sx.B, some sy.A, some sy.B, some sx.hB, some sy.hB, some sx.pf, some sy.pf]
-  let hBD ← mkAppOptM ``mt_pos_prod #[some n, some Γ, some sx.B, some sy.B, some sx.hB, some sy.hB]
-  return { pf, A := AC, B := ← mkPMul sx.B sy.B, hB := hBD }
+    let hxB ← sx.getPos ctx
+    let pf ← mkAppOptM ``bounded_product_one_right #[some n, some Γ, some x, some y, some sx.A, some sx.B, some sy.A, some hxB, some sx.pf, some sy.pf]
+    return { pf, A := AC, B := sx.B, hB := some hxB }
+  let hxB ← sx.getPos ctx
+  let hyB ← sy.getPos ctx
+  let pf ← mkAppOptM ``bounded_product #[some n, some Γ, some x, some y, some sx.A, some sx.B, some sy.A, some sy.B, some hxB, some hyB, some sx.pf, some sy.pf]
+  let hBD ← mkAppOptM ``mt_pos_prod #[some n, some Γ, some sx.B, some sy.B, some hxB, some hyB]
+  return { pf, A := AC, B := ← mkPMul sx.B sy.B, hB := some hBD }
 
 private def synthAddBound (ctx : MetricCtx) (x y : Expr) (sx sy : SynthBound) : TacticM SynthBound := do
   let (n, Γ) := (ctx.n, ctx.Γ)
   if ← isDefEqFast sx.B sy.B then
-    let pf ← mkAppOptM ``bounded_sum_same #[some n, some Γ, some x, some y, some sx.A, some sy.A, some sx.B, some sx.hB, some sx.pf, some sy.pf]
-    return { pf, A := ← mkPAdd sx.A sy.A, B := sx.B, hB := sx.hB }
-  let pf ← mkAppOptM ``bounded_sum #[some n, some Γ, some x, some y, some sx.A, some sx.B, some sy.A, some sy.B, some sx.hB, some sy.hB, some sx.pf, some sy.pf]
+    let hxB ← sx.getPos ctx
+    let pf ← mkAppOptM ``bounded_sum_same #[some n, some Γ, some x, some y, some sx.A, some sy.A, some sx.B, some hxB, some sx.pf, some sy.pf]
+    return { pf, A := ← mkPAdd sx.A sy.A, B := sx.B, hB := some hxB }
+  let hxB ← sx.getPos ctx
+  let hyB ← sy.getPos ctx
+  let pf ← mkAppOptM ``bounded_sum #[some n, some Γ, some x, some y, some sx.A, some sx.B, some sy.A, some sy.B, some hxB, some hyB, some sx.pf, some sy.pf]
   let numNew ← mkPAdd (← mkPMul sx.A sy.B) (← mkPMul sy.A sx.B)
-  let hBD ← mkAppOptM ``mt_pos_prod #[some n, some Γ, some sx.B, some sy.B, some sx.hB, some sy.hB]
-  return { pf, A := numNew, B := ← mkPMul sx.B sy.B, hB := hBD }
+  let hBD ← mkAppOptM ``mt_pos_prod #[some n, some Γ, some sx.B, some sy.B, some hxB, some hyB]
+  return { pf, A := numNew, B := ← mkPMul sx.B sy.B, hB := some hBD }
 
 private def synthSubBound (ctx : MetricCtx) (x y : Expr) (sx sy : SynthBound) : TacticM SynthBound := do
   let (n, Γ) := (ctx.n, ctx.Γ)
   let p1 := mkApp (mkConst ``LeanProofs.IPRA.one) n
   if (← isDefEqFast sx.B p1) && (← isDefEqFast sy.B p1) then
     let pf ← mkAppOptM ``bounded_difference_one #[some n, some Γ, some x, some y, some sx.A, some sy.A, some sx.pf, some sy.pf]
-    return { pf, A := ← mkPAdd sx.A sy.A, B := p1, hB := ← mkAppOptM ``mt_le_refl_one #[some n, some Γ] }
+    return { pf, A := ← mkPAdd sx.A sy.A, B := p1, hB := some (← mkAppOptM ``mt_le_refl_one #[some n, some Γ]) }
   if ← isDefEqFast sx.B sy.B then
-    let pf ← mkAppOptM ``bounded_difference_same #[some n, some Γ, some x, some y, some sx.A, some sy.A, some sx.B, some sx.hB, some sx.pf, some sy.pf]
-    return { pf, A := ← mkPAdd sx.A sy.A, B := sx.B, hB := sx.hB }
-  let pf ← mkAppOptM ``bounded_difference #[some n, some Γ, some x, some y, some sx.A, some sx.B, some sy.A, some sy.B, some sx.hB, some sy.hB, some sx.pf, some sy.pf]
+    let hxB ← sx.getPos ctx
+    let pf ← mkAppOptM ``bounded_difference_same #[some n, some Γ, some x, some y, some sx.A, some sy.A, some sx.B, some hxB, some sx.pf, some sy.pf]
+    return { pf, A := ← mkPAdd sx.A sy.A, B := sx.B, hB := some hxB }
+  let hxB ← sx.getPos ctx
+  let hyB ← sy.getPos ctx
+  let pf ← mkAppOptM ``bounded_difference #[some n, some Γ, some x, some y, some sx.A, some sx.B, some sy.A, some sy.B, some hxB, some hyB, some sx.pf, some sy.pf]
   let numNew ← mkPAdd (← mkPMul sx.A sy.B) (← mkPMul sy.A sx.B)
-  let hBD ← mkAppOptM ``mt_pos_prod #[some n, some Γ, some sx.B, some sy.B, some sx.hB, some sy.hB]
-  return { pf, A := numNew, B := ← mkPMul sx.B sy.B, hB := hBD }
+  let hBD ← mkAppOptM ``mt_pos_prod #[some n, some Γ, some sx.B, some sy.B, some hxB, some hyB]
+  return { pf, A := numNew, B := ← mkPMul sx.B sy.B, hB := some hBD }
 
-private partial def synthesizeBound? (ctx : MetricCtx) (e : Expr) (fuel : Nat := 24) :
-    TacticM (Option SynthBound) := do
+private partial def synthesizeBound? (ctx : MetricCtx) (e : Expr) (fuel : Nat := 24)
+    (visited : Array Expr := #[]) : TacticM (Option SynthBound) := do
   let cur ← instantiateMVars e
   if fuel == 0 then return none
+  if visited.any (· == cur) then return none
+  let vis := visited.push cur
   let (n, Γ) := (ctx.n, ctx.Γ)
   let qz := mkApp (mkConst ``LeanProofs.IPRA.Analysis.GaussianRationalHorner.qzero) n
 
@@ -1250,51 +1404,78 @@ private partial def synthesizeBound? (ctx : MetricCtx) (e : Expr) (fuel : Nat :=
     let peeled ← peelMetricDef hφ ctx.userSet
     if let some (z, A, B) := matchBounded? peeled then
       if ← matchTermFast z cur then
-        return some { pf := h, A, B, hB := ← solvePosGoal ctx B }
+        return some { pf := h, A, B, hB := none }
     if let some (z, w, A, B) := matchDistanceBounded? peeled then
       if (← matchTermFast z cur) && (← matchTermFast w qz) then
         let hB ← solvePosGoal ctx B
         let pfB ← mkAppOptM ``bounded_of_distance_zero #[some n, some Γ, some z, some A, some B, some hB, some h]
-        return some { pf := pfB, A, B, hB }
+        return some { pf := pfB, A, B, hB := some hB }
+      if (← matchTermFast z qz) && (← matchTermFast w cur) then
+        let hB ← solvePosGoal ctx B
+        let sym ← mkDistSymm n Γ z w A B hB h
+        let pfB ← mkAppOptM ``bounded_of_distance_zero #[some n, some Γ, some w, some A, some B, some hB, some sym]
+        return some { pf := pfB, A, B, hB := some hB }
+
+  for (u, v, eqPf) in ctx.explicitEqHints do
+    if ← matchTermFast u cur then
+      if !vis.any (· == v) then
+        if let some sv ← synthesizeBound? ctx v (fuel - 1) vis then
+          let pf' ← mkBoundCongrZ n Γ v cur sv.A sv.B (← mkEqSymm n Γ u v eqPf) sv.pf
+          return some { sv with pf := pf' }
+    if ← matchTermFast v cur then
+      if !vis.any (· == u) then
+        if let some su ← synthesizeBound? ctx u (fuel - 1) vis then
+          let pf' ← mkBoundCongrZ n Γ u cur su.A su.B eqPf su.pf
+          return some { su with pf := pf' }
 
   let p1 := mkApp (mkConst ``LeanProofs.IPRA.one) n
   let p0 := mkApp (mkConst ``LeanProofs.ConciseIPRA.PTm.zero) n
   if cur.isAppOfArity ``LeanProofs.IPRA.Analysis.GaussianRationalReciprocal.qone 1 then
     let pf ← mkAppOptM ``qone_bounded #[some n, some Γ]
     let hB ← mkAppOptM ``mt_le_refl_one #[some n, some Γ]
-    return some { pf, A := p1, B := p1, hB }
+    return some { pf, A := p1, B := p1, hB := some hB }
   if cur.isAppOfArity ``LeanProofs.IPRA.Analysis.GaussianRationalHorner.qzero 1 then
     let pf ← mkAppOptM ``bounded_qzero #[some n, some Γ]
     let hB ← mkAppOptM ``mt_le_refl_one #[some n, some Γ]
-    return some { pf, A := p0, B := p1, hB }
+    return some { pf, A := p0, B := p1, hB := some hB }
   if cur.isAppOfArity ``LeanProofs.IPRA.Analysis.GaussianRationalMetric.qnegative 2 then
     let x := cur.getAppArgs[1]!
-    if let some sx ← synthesizeBound? ctx x (fuel - 1) then
-      let pf ← mkAppOptM ``bounded_negative #[some n, some Γ, some x, some sx.A, some sx.B, some sx.hB, some sx.pf]
-      return some { pf, A := sx.A, B := sx.B, hB := sx.hB }
+    if let some sx ← synthesizeBound? ctx x (fuel - 1) vis then
+      let hxB ← sx.getPos ctx
+      let pf ← mkAppOptM ``bounded_negative #[some n, some Γ, some x, some sx.A, some sx.B, some hxB, some sx.pf]
+      return some { pf, A := sx.A, B := sx.B, hB := some hxB }
   if cur.isAppOfArity ``LeanProofs.IPRA.Analysis.GaussianRationalHorner.qmul 3 then
     let (x, y) := (cur.getAppArgs[1]!, cur.getAppArgs[2]!)
-    if let some sx ← synthesizeBound? ctx x (fuel - 1) then
-      if let some sy ← synthesizeBound? ctx y (fuel - 1) then
+    if let some sx ← synthesizeBound? ctx x (fuel - 1) vis then
+      if let some sy ← synthesizeBound? ctx y (fuel - 1) vis then
         return some (← synthMulBound ctx x y sx sy)
   if cur.isAppOfArity ``LeanProofs.IPRA.Analysis.GaussianRationalHorner.qadd 3 then
     let (x, y) := (cur.getAppArgs[1]!, cur.getAppArgs[2]!)
-    if let some sx ← synthesizeBound? ctx x (fuel - 1) then
-      if let some sy ← synthesizeBound? ctx y (fuel - 1) then
+    if let some sx ← synthesizeBound? ctx x (fuel - 1) vis then
+      if let some sy ← synthesizeBound? ctx y (fuel - 1) vis then
         return some (← synthAddBound ctx x y sx sy)
   if cur.isAppOfArity ``LeanProofs.IPRA.Analysis.GaussianRationalMetric.qsub 3 then
     let (x, y) := (cur.getAppArgs[1]!, cur.getAppArgs[2]!)
-    if let some sx ← synthesizeBound? ctx x (fuel - 1) then
-      if let some sy ← synthesizeBound? ctx y (fuel - 1) then
+    if let some sx ← synthesizeBound? ctx x (fuel - 1) vis then
+      if let some sy ← synthesizeBound? ctx y (fuel - 1) vis then
         return some (← synthSubBound ctx x y sx sy)
   if cur.isAppOfArity ``LeanProofs.IPRA.Analysis.GaussianRationalReciprocal.power 3 then
     let (x, k) := (cur.getAppArgs[1]!, cur.getAppArgs[2]!)
-    if let some sx ← synthesizeBound? ctx x (fuel - 1) then
-      let pf ← mkAppOptM ``bounded_power #[some n, some Γ, some x, some sx.A, some sx.B, some k, some sx.hB, some sx.pf]
+    if let some sx ← synthesizeBound? ctx x (fuel - 1) vis then
       let pwA ← mkAppOptM ``LeanProofs.IPRA.pw #[some n, some sx.A, some k]
+      if ← isDefEqFast sx.B p1 then
+        if ← isDefEqFast sx.A p1 then
+          let pf ← mkAppOptM ``bounded_power_one_one #[some n, some Γ, some x, some k, some sx.pf]
+          let hB' ← mkAppOptM ``mt_le_refl_one #[some n, some Γ]
+          return some { pf, A := p1, B := p1, hB := some hB' }
+        let pf ← mkAppOptM ``bounded_power_one #[some n, some Γ, some x, some sx.A, some k, some sx.pf]
+        let hB' ← mkAppOptM ``mt_le_refl_one #[some n, some Γ]
+        return some { pf, A := pwA, B := p1, hB := some hB' }
+      let hxB ← sx.getPos ctx
+      let pf ← mkAppOptM ``bounded_power #[some n, some Γ, some x, some sx.A, some sx.B, some k, some hxB, some sx.pf]
       let pwB ← mkAppOptM ``LeanProofs.IPRA.pw #[some n, some sx.B, some k]
-      let hB' ← mkAppOptM ``mt_pw_pos #[some n, some Γ, some sx.B, some k, some sx.hB]
-      return some { pf, A := pwA, B := pwB, hB := hB' }
+      let hB' ← mkAppOptM ``mt_pw_pos #[some n, some Γ, some sx.B, some k, some hxB]
+      return some { pf, A := pwA, B := pwB, hB := some hB' }
   if cur.isAppOfArity ``LeanProofs.IPRA.Analysis.GaussianRationalReciprocal.reciprocal 2 then
     let x := cur.getAppArgs[1]!
     for (h, hφ) in ctx.allHints do
@@ -1302,18 +1483,20 @@ private partial def synthesizeBound? (ctx : MetricCtx) (e : Expr) (fuel : Nat :=
         if ← matchTermFast q x then
           let hR ← solvePosGoal ctx R
           let pf ← mkAppOptM ``inverse_bound #[some n, some Γ, some x, some R, some hR, some h]
-          return some { pf, A := p1, B := R, hB := hR }
+          return some { pf, A := p1, B := R, hB := some hR }
   for (u, v, eqPf) in ctx.eqHints do
     if ← matchTermFast u cur then
-      if let some sv ← synthesizeBound? ctx v (fuel - 1) then
-        let pf' ← mkBoundCongrZ n Γ v cur sv.A sv.B (← mkEqSymm n Γ u v eqPf) sv.pf
-        return some { sv with pf := pf' }
+      if !vis.any (· == v) then
+        if let some sv ← synthesizeBound? ctx v (fuel - 1) vis then
+          let pf' ← mkBoundCongrZ n Γ v cur sv.A sv.B (← mkEqSymm n Γ u v eqPf) sv.pf
+          return some { sv with pf := pf' }
     if ← matchTermFast v cur then
-      if let some su ← synthesizeBound? ctx u (fuel - 1) then
-        let pf' ← mkBoundCongrZ n Γ u cur su.A su.B eqPf su.pf
-        return some { su with pf := pf' }
+      if !vis.any (· == u) then
+        if let some su ← synthesizeBound? ctx u (fuel - 1) vis then
+          let pf' ← mkBoundCongrZ n Γ u cur su.A su.B eqPf su.pf
+          return some { su with pf := pf' }
   if let some cur' ← unfoldStepUser? cur ctx.userSet then
-    return ← synthesizeBound? ctx cur' (fuel - 1)
+    return ← synthesizeBound? ctx cur' (fuel - 1) vis
   return none
 
 end LeanProofs.IPRA.Analysis.MetricTactics
@@ -1361,7 +1544,7 @@ elab_rules : tactic
     let userSet ← userLsToSet simpLs
     let goal :: rest ← getGoals | throwNoGoalsToBeSolved
     let (n, Γ, _) ← parsePrfGoal goal
-    let (allHints, extras) ← collectHints n Γ w
+    let (allHints, _, extras) ← collectHints n Γ w
     let posHints ← goal.withContext (buildPosHints allHints)
     let ok ← proveMetricPosWithFallback goal posHints extras simpLs userSet
     unless ok do
@@ -1374,7 +1557,7 @@ elab_rules : tactic
     let simpLs := match ls with | some ls => ls.getElems | none => #[]
     let goal :: rest ← getGoals | throwNoGoalsToBeSolved
     let (n, Γ, _) ← parsePrfGoal goal
-    let (allHints, extras) ← collectHints n Γ w
+    let (allHints, _, extras) ← collectHints n Γ w
     let eqHints ← goal.withContext (extractEqHints allHints)
     let rem ← runCongrGoal goal eqHints extras simpLs true
     setGoals (rem.toList ++ rest)
@@ -1446,6 +1629,10 @@ private def testPair {n : ℕ} (k q : PTm n) : PTm n × PTm n :=
 private def testSlack {n : ℕ} (z A B C m : PTm n) : Fm PTm n :=
   bounded z (A * pw two m + C * B) (B * pw two m)
 
+namespace LocalUnit
+private def unit {n : ℕ} (s : PTm n) : PTm n := pw two s
+end LocalUnit
+
 private theorem test_pos {n : ℕ} {Γ : List (Fm PTm n)} (k v a b₁ b₂ q : PTm n)
     (hk : Γ ⊢[PRAAx] le one k) (ha : Γ ⊢[PRAAx] le two a)
     (hlt : Γ ⊢[PRAAx] lt zero b₁) (hs : Γ ⊢[PRAAx] b₂ ≐ succ v) :
@@ -1453,7 +1640,15 @@ private theorem test_pos {n : ℕ} {Γ : List (Fm PTm n)} (k v a b₁ b₂ q : P
   let x := b₁
   have _hx : Γ ⊢[PRAAx] le one x := by ipra_metric_pos
   have _hraw : Γ ⊢[PRAAx] le one (rawDen q) := by ipra_metric_pos with [raw_den_positive q]
+  have _hlocUnit : Γ ⊢[PRAAx] le one (LocalUnit.unit v) := by ipra_metric_pos
   ipra_metric_pos using [testPair]
+
+private theorem test_pack_unpack {n : ℕ} {Γ : List (Fm PTm n)} (z w B V C : PTm n)
+    (hpack : Γ ⊢[PRAAx] le one B ⋏ (le V B ⋏ distanceBounded w z (V * C) B)) :
+    Γ ⊢[PRAAx] le one B ⋏ distanceBounded z w (B * C) B := by
+  refine .andI ?_ ?_
+  · ipra_metric_pos
+  · ipra_radius_mono hpack.andE₂.andE₂
 
 private theorem test_qcongr {n : ℕ} {Γ : List (Fm PTm n)} (a a' b b' c c' : PTm n)
     (ha : Γ ⊢[PRAAx] a ≐ a') (hb : Γ ⊢[PRAAx] b' ≐ b) (hc : Γ ⊢[PRAAx] c ≐ c') :
@@ -1500,6 +1695,24 @@ private theorem test_metric_chain {n : ℕ} {Γ : List (Fm PTm n)} (x x' y z r :
   · ipra_metric_chain [hxx, h1, h2]
   · ipra_metric_chain [hxx, h1, h2, h3, hr]
 
+private theorem test_chain_v12 {n : ℕ} {Γ : List (Fm PTm n)} (x y z w : PTm n)
+    (A B C D S m : PTm n)
+    (hB : Γ ⊢[PRAAx] le one B) (hD : Γ ⊢[PRAAx] le one D) (hS : Γ ⊢[PRAAx] le one S)
+    (hs1 : Γ ⊢[PRAAx] distanceBounded x y A (B * S))
+    (hs2 : Γ ⊢[PRAAx] distanceBounded y z C (D * S))
+    (hsc1 : Γ ⊢[PRAAx] distanceBounded x y A B)
+    (hsc2 : Γ ⊢[PRAAx] distanceBounded y w C (D * B))
+    (hsll : Γ ⊢[PRAAx] distanceBounded y z C (B * pw two m)) :
+    Γ ⊢[PRAAx] distanceBounded x z (A * D + C * B) ((B * D) * S) ⋏
+      (distanceBounded x w (A * D + C) (D * B) ⋏
+        testSlack (qsub x z) A B C m) := by
+  have _hxw : Γ ⊢[PRAAx] distanceBounded x w (A * D + C) (D * B) := by
+    ipra_metric_chain [hsc1, hsc2]
+  refine .andI ?_ (.andI ?_ ?_)
+  · ipra_metric_chain [hs1, hs2]
+  · exact _hxw
+  · ipra_metric_chain [hsc1, hsll] using [testSlack]
+
 private theorem test_bound_arith {n : ℕ} {Γ : List (Fm PTm n)} (s t u v R A B C D : PTm n)
     (hB : Γ ⊢[PRAAx] le one B) (hD : Γ ⊢[PRAAx] le one D) (hR : Γ ⊢[PRAAx] le one R)
     (hs : Γ ⊢[PRAAx] bounded s A B) (ht : Γ ⊢[PRAAx] bounded t C D)
@@ -1513,6 +1726,18 @@ private theorem test_bound_arith {n : ℕ} {Γ : List (Fm PTm n)} (s t u v R A B
   have _hd : Γ ⊢[PRAAx] distanceBounded s t (A * D + C * B) (B * D) := by ipra_bound_arith
   refine .andI ?_ ?_
   · ipra_bound_arith
+  · ipra_bound_arith
+
+private theorem test_bound_arith_v12 {n : ℕ} {Γ : List (Fm PTm n)} (s t₁ u v A B C D k : PTm n)
+    (hD : Γ ⊢[PRAAx] le one D)
+    (hs : Γ ⊢[PRAAx] bounded s A B)
+    (h0s : Γ ⊢[PRAAx] distanceBounded qzero v C D)
+    (hOne : Γ ⊢[PRAAx] bounded t₁ C one)
+    (heq : Γ ⊢[PRAAx] qsub (qmul s s) (qmul u u) ≐ s) :
+    Γ ⊢[PRAAx] bounded (qsub (qmul s s) (qmul u u)) A B ⋏
+      bounded (qadd v (power t₁ k)) (C + pw C k * D) D := by
+  refine .andI ?_ ?_
+  · ipra_bound_arith with [heq]
   · ipra_bound_arith
 
 end LeanProofs.IPRA.Analysis.MetricTactics.SelfTests
