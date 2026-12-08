@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadDecayLogBinomial
+import IPRADerivations.Foundations.PowerTactics
 
 /-!
 # The decay `1 - p/q` against the base `8/3`
@@ -38,44 +39,23 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem base_zero (r : PTm n) :
     Γ ⊢[PRAAx] le (pw r (r + zero) * pw (num 8) zero)
       (pw (r + zero) (r + zero) * pw (num 3) zero) := by
-  have e : Γ ⊢[PRAAx] r + zero ≐ r := add_zero r
-  have e1 : Γ ⊢[PRAAx] pw r (r + zero) * pw (num 8) zero ≐ pw r r :=
-    (congrMul (congrAp2 powF e (.eqRefl r)) (pw_zero (num 8))).eqTrans (Common.mul_one_right _)
-  have e2 : Γ ⊢[PRAAx] pw (r + zero) (r + zero) * pw (num 3) zero ≐ pw r r :=
-    (congrMul (congrAp2 powF e e) (pw_zero (num 3))).eqTrans (Common.mul_one_right _)
-  exact le_congr e1.eqSymm e2.eqSymm (le_refl (pw r r))
+  ipra_rw [add_zero r]
+  ipra_pow_le
 
 theorem base_step {r p : PTm n} (hr : Γ ⊢[PRAAx] le one r)
     (ih : Γ ⊢[PRAAx] le (pw r (r + p) * pw (num 8) p) (pw (r + p) (r + p) * pw (num 3) p)) :
     Γ ⊢[PRAAx] le (pw r (r + succ p) * pw (num 8) (succ p))
       (pw (r + succ p) (r + succ p) * pw (num 3) (succ p)) := by
-  have eN : Γ ⊢[PRAAx] r + succ p ≐ succ (r + p) := add_succ r p
-  have eA : Γ ⊢[PRAAx] pw r (r + succ p) ≐ pw r (r + p) * r :=
-    (congrAp2 powF eN (.eqRefl r)).eqTrans (pw_succ r (r + p))
-  have eD : Γ ⊢[PRAAx] pw (r + succ p) (r + succ p) ≐ pw (succ (r + p)) (r + p) * succ (r + p) :=
-    (congrAp2 powF eN eN).eqTrans (pw_succ (succ (r + p)) (r + p))
-  have e8 : Γ ⊢[PRAAx] pw (num 8) (succ p) ≐ pw (num 8) p * num 8 := pw_succ (num 8) p
-  have e3 : Γ ⊢[PRAAx] pw (num 3) (succ p) ≐ pw (num 3) p * num 3 := pw_succ (num 3) p
-  have hN : Γ ⊢[PRAAx] le one (r + p) := le_trans hr (le_add_right r p)
-  have bin : Γ ⊢[PRAAx] le
-      (pw (r + p) (r + p) * (num 6 * (r + p) * (r + p) * (r + p) +
-        num 6 * (r + p) * (r + p) * (r + p) + num 3 * (r + p) * (r + p) * (r + p) +
-        (r + p) * (r + p) * (r + p) + num 2 * (r + p)))
-      (pw (succ (r + p)) (r + p) * (num 6 * (r + p) * (r + p) * (r + p)) +
-        pw (r + p) (r + p) * (num 3 * (r + p) * (r + p) + num 3 * (r + p) * (r + p))) :=
-    binomial_third (r + p) (r + p)
-  have scaled : Γ ⊢[PRAAx] le
-      ((num 2 * (r + p) * (r + p) * (r + p)) * (pw r (r + p) * r * (pw (num 8) p * num 8)))
-      ((num 2 * (r + p) * (r + p) * (r + p)) *
-        (pw (succ (r + p)) (r + p) * succ (r + p) * (pw (num 3) p * num 3))) := by
-    ipra_le (𝔞 (r + p) + 1) * 𝔞 (pw (num 3) p) * sl bin
-      + (𝔞 (r + p) + 1) * 𝔞 (r + p) * (10 * 𝔞 (r + p) * 𝔞 (r + p) + 6 * 𝔞 (r + p) * sl hN + 2) * sl ih
-      + 𝔞 (pw r (r + p)) * 𝔞 (pw (num 8) p) *
-        (16 * 𝔞 (r + p) * 𝔞 (r + p) * 𝔞 (r + p) * 𝔞 p +
-          𝔞 (r + p) * (6 * 𝔞 (r + p) * 𝔞 (r + p) + 4 * 𝔞 (r + p) * sl hN + 2))
-  have pos : Γ ⊢[PRAAx] le one (num 2 * (r + p) * (r + p) * (r + p)) := by
-    ipra_le 1 + 6 * sl hN + 6 * sl hN * sl hN + 2 * sl hN * sl hN * sl hN
-  exact le_congr (congrMul eA e8).eqSymm (congrMul eD e3).eqSymm (Common.mul_cancel_le pos scaled)
+  ipra_rw [add_succ r p]
+  ipra_rw [pw_succ r (r + p), pw_succ (succ (r + p)) (r + p), pw_succ (num 8) p, pw_succ (num 3) p]
+  have hN : Γ ⊢[PRAAx] le one (r + p) := by ipra_le!
+  have bin := binomial_third (Γ := Γ) (r + p) (r + p)
+  ipra_cancel (num 2 * (r + p) * (r + p) * (r + p))
+  ipra_le (𝔞 (r + p) + 1) * 𝔞 (pw (num 3) p) * sl bin
+    + (𝔞 (r + p) + 1) * 𝔞 (r + p) * (10 * 𝔞 (r + p) * 𝔞 (r + p) + 6 * 𝔞 (r + p) * sl hN + 2) * sl ih
+    + 𝔞 (pw r (r + p)) * 𝔞 (pw (num 8) p) *
+      (16 * 𝔞 (r + p) * 𝔞 (r + p) * 𝔞 (r + p) * 𝔞 p +
+        𝔞 (r + p) * (6 * 𝔞 (r + p) * 𝔞 (r + p) + 4 * 𝔞 (r + p) * sl hN + 2))
 
 /-- Variables: `0 = p` (induction), `1 = r`. -/
 private abbrev baseF : Fm PTm 2 :=
@@ -92,10 +72,8 @@ private theorem base₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] baseF := by
 /-- **The decay against the base `8/3`, in the complementary variable.** For `1 ≤ r`,
 `r ^ (r + p) · 8 ^ p ≤ (r + p) ^ (r + p) · 3 ^ p`. -/
 theorem base_eight_thirds {r : PTm n} (p : PTm n) (hr : Γ ⊢[PRAAx] le one r) :
-    Γ ⊢[PRAAx] le (pw r (r + p) * pw (num 8) p) (pw (r + p) (r + p) * pw (num 3) p) := by
-  have i := inst (Γ := Γ) base₀ (![p, r] : Fin 2 → PTm n)
-  simp [PTm.subst_num] at i
-  exact .impE i hr
+    Γ ⊢[PRAAx] le (pw r (r + p) * pw (num 8) p) (pw (r + p) (r + p) * pw (num 3) p) :=
+  .impE (by simpa [PTm.subst_num] using inst (Γ := Γ) base₀ (![p, r] : Fin 2 → PTm n)) hr
 
 /-! ### The form with truncated subtraction -/
 
@@ -105,18 +83,11 @@ theorem monus_base (q p : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] le (pw (monus q p) q * pw (num 8) p) (pw q q * pw (num 3) p) := by
   refine .orE (lt_or_le p q) ?_ ?_
   · have h : (lt p q :: Γ) ⊢[PRAAx] lt p q := Prf.hyp0
-    have hr : (lt p q :: Γ) ⊢[PRAAx] le one (monus q p) := Common.one_le_monus_of_lt p q h
-    have e : (lt p q :: Γ) ⊢[PRAAx] monus q p + p ≐ q :=
-      ((eq_add_of_le (le_of_lt h)).eqTrans (add_comm p (monus q p))).eqSymm
-    have main : (lt p q :: Γ) ⊢[PRAAx]
-        le (pw (monus q p) (monus q p + p) * pw (num 8) p)
-          (pw (monus q p + p) (monus q p + p) * pw (num 3) p) := base_eight_thirds p hr
-    exact le_congr (congrMul (congrAp2 powF e (.eqRefl (monus q p))) (.eqRefl (pw (num 8) p)))
-      (congrMul (congrAp2 powF e e) (.eqRefl (pw (num 3) p))) main
-  · have h : (le q p :: Γ) ⊢[PRAAx] monus q p ≐ zero := Prf.hyp0
-    have vanishes : (le q p :: Γ) ⊢[PRAAx] pw (monus q p) q ≐ zero :=
-      (congrAp2 powF (.eqRefl q) h).eqTrans (pw_zero_base hq.wk)
-    exact Common.le_of_eq_zero
-      ((congrMul vanishes (.eqRefl (pw (num 8) p))).eqTrans (zero_mul (pw (num 8) p)))
+    have e : (lt p q :: Γ) ⊢[PRAAx] monus q p + p ≐ q := by ipra_alg
+    exact le_congr (by ipra_pow_eq with [e]) (by ipra_pow_eq with [e])
+      (base_eight_thirds p (Common.one_le_monus_of_lt p q h))
+  · have vanishes : (le q p :: Γ) ⊢[PRAAx] pw (monus q p) q ≐ zero :=
+      (congrAp2 powF (.eqRefl q) Prf.hyp0).eqTrans (pw_zero_base hq.wk)
+    exact Common.le_of_eq_zero ((congrMul vanishes (.eqRefl _)).eqTrans (zero_mul _))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadDecayLogBase

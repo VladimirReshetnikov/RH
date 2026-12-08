@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadDecayLogCore
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSelectionFamily
+import IPRADerivations.Foundations.PowerTactics
 
 /-!
 # The power inequality of the greedy selection from a logarithm inequality
@@ -73,7 +74,7 @@ def logEnough (E logB logDen : PTm n) : Fm PTm n :=
 /-- The rate guard from `dimR ≤ dim`. -/
 theorem rate_of_le (dim dimR : PTm n) (h : Γ ⊢[PRAAx] le dimR dim) :
     Γ ⊢[PRAAx] le (two * dimR) (num 5 * dim) := by
-  ipra_le 2 * sl h + 3 * 𝔞 dim
+  ipra_le!
 
 /-- Moving exponents: if `A + C = B + D` and `X · (8/3) ^ C ≤ (8/3) ^ B`, then
 `X ≤ (8/3) ^ A`. -/
@@ -81,20 +82,14 @@ theorem transfer (X A B C D : PTm n)
     (e : Γ ⊢[PRAAx] A + C ≐ B + D)
     (h : Γ ⊢[PRAAx] le (pw (num 8) C * X * pw (num 3) B) (pw (num 8) B * pw (num 3) C)) :
     Γ ⊢[PRAAx] le (X * pw (num 3) A) (pw (num 8) A) := by
-  have eq3 : Γ ⊢[PRAAx] pw (num 3) A * pw (num 3) C ≐ pw (num 3) B * pw (num 3) D :=
-    (pw_add (num 3) A C).eqSymm.eqTrans
-      ((congrAp2 powF e (.eqRefl (num 3))).eqTrans (pw_add (num 3) B D))
-  have eq8 : Γ ⊢[PRAAx] pw (num 8) A * pw (num 8) C ≐ pw (num 8) B * pw (num 8) D :=
-    (pw_add (num 8) A C).eqSymm.eqTrans
-      ((congrAp2 powF e (.eqRefl (num 8))).eqTrans (pw_add (num 8) B D))
-  have hd : Γ ⊢[PRAAx] le (pw (num 3) D) (pw (num 8) D) := pw_le_pw D three_le_eight
-  have scaled : Γ ⊢[PRAAx] le ((pw (num 8) C * pw (num 3) B) * (X * pw (num 3) A))
-      ((pw (num 8) C * pw (num 3) B) * pw (num 8) A) := by
-    ipra_le 𝔞 (pw (num 3) B) * 𝔞 (pw (num 8) B) * sl hd + 𝔞 (pw (num 3) A) * sl h with
-      𝔞 (pw (num 3) B) * natEq eq8 - 𝔞 (pw (num 8) B) * natEq eq3
-  exact Common.mul_cancel_le
-    (Common.one_le_mul (pw (num 8) C) (pw (num 3) B) (pw_one_le one_le_eight C)
-      (pw_one_le one_le_three B)) scaled
+  have eq3 : Γ ⊢[PRAAx] pw (num 3) A * pw (num 3) C ≐ pw (num 3) B * pw (num 3) D := by
+    ipra_pow_eq with [e]
+  have eq8 : Γ ⊢[PRAAx] pw (num 8) A * pw (num 8) C ≐ pw (num 8) B * pw (num 8) D := by
+    ipra_pow_eq with [e]
+  have hd : Γ ⊢[PRAAx] le (pw (num 3) D) (pw (num 8) D) := by ipra_pow_le
+  ipra_cancel (pw (num 8) C * pw (num 3) B)
+  ipra_le 𝔞 (pw (num 3) B) * 𝔞 (pw (num 8) B) * sl hd + 𝔞 (pw (num 3) A) * sl h with
+    𝔞 (pw (num 3) B) * natEq eq8 - 𝔞 (pw (num 8) B) * natEq eq3
 
 /-- **The power inequality from the logarithm inequality, for a number of steps above the count.**
 `K` is any number of steps with `3 · dim · logB ≤ (K + 1) · dimR · logDen`. -/
@@ -104,33 +99,12 @@ theorem decay_enough_of_count (E dim dimR logB logDen K : PTm n)
     (lower : Γ ⊢[PRAAx] le (num 3 * dim * logB) (K * dimR * logDen + dimR * logDen))
     (log : Γ ⊢[PRAAx] logEnough E logB logDen) :
     Γ ⊢[PRAAx] decayEnough E dim dimR K := by
-  have hq : Γ ⊢[PRAAx] le one (num 5 * dim) := by ipra_le 4 * 𝔞 dim + sl hdim
-  -- The logarithm inequality raised to the power `dim`.
-  have raised : Γ ⊢[PRAAx] le
-      (pw (pw (num 8 * (E + one)) (num 5 * logDen) * pw (num 3) (num 6 * logB)) dim)
-      (pw (pw (num 8) (num 6 * logB) * pw (num 3) (num 5 * logDen)) dim) := pw_le_pw dim log
-  have ex : Γ ⊢[PRAAx] num 5 * logDen * dim ≐ num 5 * dim * logDen := by ipra_ring
-  have el : Γ ⊢[PRAAx]
-      pw (pw (num 8 * (E + one)) (num 5 * logDen) * pw (num 3) (num 6 * logB)) dim ≐
-        pw (num 8) (num 5 * logDen * dim) * pw (E + one) (num 5 * dim * logDen) *
-          pw (num 3) (num 6 * logB * dim) :=
-    (pw_mul_bases (pw (num 8 * (E + one)) (num 5 * logDen)) (pw (num 3) (num 6 * logB)) dim).eqTrans
-      (congrMul
-        ((pw_pow (num 8 * (E + one)) (num 5 * logDen) dim).eqTrans
-          ((pw_mul_bases (num 8) (E + one) (num 5 * logDen * dim)).eqTrans
-            (congrMul (.eqRefl (pw (num 8) (num 5 * logDen * dim)))
-              (congrAp2 powF ex (.eqRefl (E + one))))))
-        (pw_pow (num 3) (num 6 * logB) dim))
-  have er : Γ ⊢[PRAAx]
-      pw (pw (num 8) (num 6 * logB) * pw (num 3) (num 5 * logDen)) dim ≐
-        pw (num 8) (num 6 * logB * dim) * pw (num 3) (num 5 * logDen * dim) :=
-    (pw_mul_bases (pw (num 8) (num 6 * logB)) (pw (num 3) (num 5 * logDen)) dim).eqTrans
-      (congrMul (pw_pow (num 8) (num 6 * logB) dim) (pw_pow (num 3) (num 5 * logDen) dim))
+  have hq : Γ ⊢[PRAAx] le one (num 5 * dim) := by ipra_le!
   have atDim : Γ ⊢[PRAAx] le
       (pw (num 8) (num 5 * logDen * dim) * pw (E + one) (num 5 * dim * logDen) *
         pw (num 3) (num 6 * logB * dim))
       (pw (num 8) (num 6 * logB * dim) * pw (num 3) (num 5 * logDen * dim)) :=
-    le_congr el er raised
+    le_congr (by ipra_pow_eq) (by ipra_pow_eq) (pw_le_pw dim log)
   -- The count and the rate guard.
   have fits : Γ ⊢[PRAAx] le (num 6 * logB * dim)
       (two * dimR * (K * logDen) + num 5 * logDen * dim) := by
@@ -153,11 +127,10 @@ theorem decay_enough_at_step_count (E dim dimR logB logDen : PTm n)
     Γ ⊢[PRAAx] decayEnough E dim dimR (stepCount dim dimR logB logDen) := by
   have above : Γ ⊢[PRAAx] lt (num 3 * dim * logB)
       ((dimR * logDen) * succ (quo (num 3 * dim * logB) (dimR * logDen))) :=
-    Division.lt_mul_succ_quo (Common.pos_of_one_le (Common.one_le_mul dimR logDen hR hD))
+    Division.lt_mul_succ_quo (Common.pos_of_one_le (by ipra_pos : Γ ⊢[PRAAx] le one (dimR * logDen)))
   have lower : Γ ⊢[PRAAx] le (num 3 * dim * logB)
       (stepCount dim dimR logB logDen * dimR * logDen + dimR * logDen) := by
-    unfold stepCount
-    exact le_congr (.eqRefl _) (by ipra_ring) (le_of_lt above)
+    unfold stepCount; ipra_le! with [above]
   exact decay_enough_of_count E dim dimR logB logDen (stepCount dim dimR logB logDen)
     hdim hD rate lower log
 

@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadDecayLogBridge
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderAdmissibleMultiple
+import IPRADerivations.Foundations.PowerTactics
 
 /-!
 # The level inequality at the weight base
@@ -45,18 +46,11 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- `8 ^ 20 · 2 ^ 21 = 2 ^ 81`. -/
 theorem eight_twenty :
     Γ ⊢[PRAAx] pw (num 8 : PTm n) (num 20) * pw two (num 21) ≐ pw two (num 81) := by
-  have e8 : Γ ⊢[PRAAx] pw (num 8 : PTm n) (num 20) ≐ pw two (num 3 * num 20) :=
-    (congrAp2 powF (.eqRefl (num 20)) (pw_numeral 2 3).eqSymm).eqTrans
-      (pw_pow two (num 3) (num 20))
-  have ex : Γ ⊢[PRAAx] (num 3 * num 20 + num 21 : PTm n) ≐ num 81 := by ipra_ring
-  exact (congrMul e8 (.eqRefl (pw two (num 21)))).eqTrans
-    ((pw_add two (num 3 * num 20) (num 21)).eqSymm.eqTrans (congrAp2 powF ex (.eqRefl two)))
+  ipra_pow_eq
 
 /-- `(N · N) ^ 20 = N ^ 40`. -/
-theorem square_twenty (N : PTm n) : Γ ⊢[PRAAx] pw (N * N) (num 20) ≐ pw N (num 40) :=
-  (congrAp2 powF (.eqRefl (num 20)) (Common.pw_two N).eqSymm).eqTrans
-    ((pw_pow N two (num 20)).eqTrans
-      (congrAp2 powF (by ipra_ring : Γ ⊢[PRAAx] two * num 20 ≐ num 40) (.eqRefl N)))
+theorem square_twenty (N : PTm n) : Γ ⊢[PRAAx] pw (N * N) (num 20) ≐ pw N (num 40) := by
+  ipra_pow_eq
 
 /-! ### The level inequality from a size guard -/
 
@@ -65,52 +59,26 @@ theorem level_enough_of_size (N M b : PTm n)
     (hN : Γ ⊢[PRAAx] le one N) (hM : Γ ⊢[PRAAx] le one M) (hb : Γ ⊢[PRAAx] le one b)
     (size : Γ ⊢[PRAAx] le (pw two (num 81) * pw N (num 40)) b) :
     Γ ⊢[PRAAx] levelEnough (rankFactor N b) (succ (M * b)) (succ M) := by
-  have hNNb : Γ ⊢[PRAAx] le one (N * N * b) :=
-    Common.one_le_mul (N * N) b (Common.one_le_mul N N hN hN) hb
-  -- `8 (2 N² b + 1) ≤ 8 · 3 N² b`, raised to the power `20`.
   have h2 : Γ ⊢[PRAAx] le (num 8 * (two * (N * N) * b + one)) (num 8 * (num 3 * (N * N) * b)) := by
-    ipra_le 8 * sl hNNb
-  have r1 : Γ ⊢[PRAAx] le (pw (num 8 * (two * (N * N) * b + one)) (num 20))
-      (pw (num 8 * (num 3 * (N * N) * b)) (num 20)) := pw_le_pw (num 20) h2
-  have e1 : Γ ⊢[PRAAx] pw (num 8 * (num 3 * (N * N) * b)) (num 20) ≐
-      pw (num 8) (num 20) * (pw (num 3) (num 20) * pw N (num 40) * pw b (num 20)) :=
-    (pw_mul_bases (num 8) (num 3 * (N * N) * b) (num 20)).eqTrans
-      (congrMul (.eqRefl (pw (num 8) (num 20)))
-        ((pw_mul_bases (num 3 * (N * N)) b (num 20)).eqTrans
-          (congrMul
-            ((pw_mul_bases (num 3) (N * N) (num 20)).eqTrans
-              (congrMul (.eqRefl (pw (num 3) (num 20))) (square_twenty N)))
-            (.eqRefl (pw b (num 20))))))
+    have hNNb : Γ ⊢[PRAAx] le one (N * N * b) := by ipra_pos
+    ipra_le! with [hNNb]
   have hX : Γ ⊢[PRAAx] le (pw (num 8 * (two * (N * N) * b + one)) (num 20))
       (pw (num 8) (num 20) * (pw (num 3) (num 20) * pw N (num 40) * pw b (num 20))) :=
-    le_congr (.eqRefl _) e1 r1
-  -- `b (M + 1) ≤ 2 (M b + 1)`, raised to the power `21`.
-  have h1 : Γ ⊢[PRAAx] le (b * succ M) (two * succ (M * b)) := by
-    ipra_le sl hM * 𝔞 b + 2
+    le_congr (.eqRefl _) (by ipra_pow_eq) (pw_le_pw (num 20) h2)
+  have h1 : Γ ⊢[PRAAx] le (b * succ M) (two * succ (M * b)) := by ipra_le!
   have hv : Γ ⊢[PRAAx] le (pw b (num 21) * pw (succ M) (num 21))
       (pw two (num 21) * pw (succ (M * b)) (num 21)) :=
-    le_congr (pw_mul_bases b (succ M) (num 21)) (pw_mul_bases two (succ (M * b)) (num 21))
-      (pw_le_pw (num 21) h1)
-  have eb : Γ ⊢[PRAAx] pw b (num 21) ≐ pw b (num 20) * b := pw_succ b (num 20)
-  have e81 : Γ ⊢[PRAAx] pw (num 8 : PTm n) (num 20) * pw two (num 21) ≐ pw two (num 81) :=
-    eight_twenty
-  have scaled : Γ ⊢[PRAAx] le
-      (pw b (num 21) *
-        (pw (num 8 * (two * (N * N) * b + one)) (num 20) * pw (succ M) (num 21)))
-      (pw b (num 21) * (pw (num 3) (num 20) * pw (succ (M * b)) (num 21))) := by
-    ipra_le 𝔞 (pw (succ M) (num 21)) * 𝔞 (pw b (num 21)) * sl hX
-      + 𝔞 (pw (num 8) (num 20)) * 𝔞 (pw (num 3) (num 20)) * 𝔞 (pw N (num 40)) *
-        𝔞 (pw b (num 20)) * sl hv
-      + 𝔞 (pw b (num 20)) * 𝔞 (pw (num 3) (num 20)) * 𝔞 (pw (succ (M * b)) (num 21)) * sl size
-      with 𝔞 (pw (num 3) (num 20)) * 𝔞 (pw (succ (M * b)) (num 21)) * natEq eb
-        - 𝔞 (pw (num 3) (num 20)) * 𝔞 (pw N (num 40)) * 𝔞 (pw b (num 20)) *
-          𝔞 (pw (succ (M * b)) (num 21)) * natEq e81
-  have goal : Γ ⊢[PRAAx] le
-      (pw (num 8 * (two * (N * N) * b + one)) (num 20) * pw (succ M) (num 21))
-      (pw (num 3) (num 20) * pw (succ (M * b)) (num 21)) :=
-    Common.mul_cancel_le (pw_one_le hb (num 21)) scaled
+    le_congr (by ipra_pow_eq) (by ipra_pow_eq) (pw_le_pw (num 21) h1)
+  have eb : Γ ⊢[PRAAx] pw b (num 21) ≐ pw b (num 20) * b := by ipra_pow_eq
   unfold levelEnough rankFactor
-  exact goal
+  ipra_cancel (pw b (num 21))
+  ipra_le 𝔞 (pw (succ M) (num 21)) * 𝔞 (pw b (num 21)) * sl hX
+    + 𝔞 (pw (num 8) (num 20)) * 𝔞 (pw (num 3) (num 20)) * 𝔞 (pw N (num 40)) *
+      𝔞 (pw b (num 20)) * sl hv
+    + 𝔞 (pw b (num 20)) * 𝔞 (pw (num 3) (num 20)) * 𝔞 (pw (succ (M * b)) (num 21)) * sl size
+    with 𝔞 (pw (num 3) (num 20)) * 𝔞 (pw (succ (M * b)) (num 21)) * natEq eb
+      - 𝔞 (pw (num 3) (num 20)) * 𝔞 (pw N (num 40)) * 𝔞 (pw b (num 20)) *
+        𝔞 (pw (succ (M * b)) (num 21)) * natEq (eight_twenty (n := n) (Γ := Γ))
 
 /-! ### The size guard at the weight base -/
 
@@ -118,27 +86,21 @@ theorem level_enough_of_size (N M b : PTm n)
 theorem weight_base_size (q N : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hN : Γ ⊢[PRAAx] le two N) (conductor : Γ ⊢[PRAAx] le q N) :
     Γ ⊢[PRAAx] le (pw two (num 81) * pw N (num 40)) (weightBase q N) := by
-  have hN1 : Γ ⊢[PRAAx] le one N := le_trans Common.one_le_two hN
-  have low : Γ ⊢[PRAAx] le (pw two one) N := le_congr (pw_one two).eqSymm (.eqRefl N) hN
   have hlog : Γ ⊢[PRAAx] le one (blog N) :=
-    le_of_pw_two_lt_succ (lt_of_le_of_lt low (lt_blog_all N))
+    le_of_pw_two_lt_succ (lt_of_le_of_lt (by ipra_pow_le : Γ ⊢[PRAAx] le (pw two one) N) (lt_blog_all N))
   have hj : Γ ⊢[PRAAx] le two (cutoffExponent N) := Common.succ_le_succ hlog
-  have h5 : Γ ⊢[PRAAx] le (num 32) (pw (cutoffExponent N) (num 5)) :=
-    le_congr (pw_numeral 2 5) (.eqRefl _) (pw_le_pw (num 5) hj)
-  have h6 : Γ ⊢[PRAAx] le (num 32 * cutoffExponent N) (pw (cutoffExponent N) (num 6)) :=
-    le_congr (.eqRefl _) (pw_succ (cutoffExponent N) (num 5)).eqSymm
-      (mul_le_mul_right (cutoffExponent N) h5)
+  have h5 : Γ ⊢[PRAAx] le (num 32) (pw (cutoffExponent N) (num 5)) := by ipra_pow_le with [hj]
+  have h6 : Γ ⊢[PRAAx] le (num 32 * cutoffExponent N) (pw (cutoffExponent N) (num 6)) := by
+    ipra_pow_chain with [h5]
   have he : Γ ⊢[PRAAx] le (num 81 + cutoffExponent N * num 40) (baseExponent N) := by
     unfold baseExponent
     ipra_le 4 * sl h6 + 88 * sl hj + 95
-  have cut : Γ ⊢[PRAAx] le N (pw two (cutoffExponent N)) := le_of_lt (lt_blog_all N)
-  have N40 : Γ ⊢[PRAAx] le (pw N (num 40)) (pw two (cutoffExponent N * num 40)) :=
-    le_congr (.eqRefl _) (pw_pow two (cutoffExponent N) (num 40)) (pw_le_pw (num 40) cut)
+  have N40 : Γ ⊢[PRAAx] le (pw N (num 40)) (pw two (cutoffExponent N * num 40)) := by
+    have cut := le_of_lt (lt_blog_all (Γ := Γ) N)
+    ipra_pow_chain with [cut] using [cutoffExponent]
   have fits : Γ ⊢[PRAAx] le (pw two (num 81) * pw N (num 40)) (pw two (baseExponent N)) :=
-    le_trans (mul_le_mul_left (pw two (num 81)) N40)
-      (le_congr (pw_add two (num 81) (cutoffExponent N * num 40)) (.eqRefl _)
-        (pw_le_pw_exp Common.one_le_two he))
-  exact le_trans fits (weight_base_window q N hq hN1 conductor).andE₂.andE₁
+    le_trans (mul_le_mul_left (pw two (num 81)) N40) (by ipra_pow_le with [he])
+  exact le_trans fits (weight_base_window q N hq (by ipra_le!) conductor).andE₂.andE₁
 
 /-- `1 ≤ weightBase q N`. -/
 theorem one_le_weight_base (q N : PTm n)
@@ -152,9 +114,8 @@ every denominator of the harmonic logarithm of the weight base. -/
 theorem weight_base_horizon (M q N : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hN : Γ ⊢[PRAAx] le one N) (conductor : Γ ⊢[PRAAx] le q N) :
     Γ ⊢[PRAAx] le (M * weightBase q N) (weightBaseHorizon M N) :=
-  le_trans
-    (mul_le_mul_left M (le_of_lt (weight_base_window q N hq hN conductor).andE₂.andE₂))
-    (le_succ_self (M * pw two (succ (baseExponent N))))
+  le_trans (mul_le_mul_left M (le_of_lt (weight_base_window q N hq hN conductor).andE₂.andE₂))
+    (le_succ_self _)
 
 /-- **The level inequality at the weight base**, from `1 ≤ M`, `1 ≤ q ≤ N` and `2 ≤ N`. -/
 theorem level_enough_at_weight_base (M q N : PTm n)

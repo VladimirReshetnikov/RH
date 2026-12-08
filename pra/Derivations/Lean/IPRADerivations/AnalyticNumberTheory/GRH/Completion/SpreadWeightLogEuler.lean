@@ -3,6 +3,7 @@ import IPRADerivations.Core.Powers
 import IPRADerivations.Core.CommonLemmas
 import IPRADerivations.Core.OrderCertificates
 import IPRADerivations.Core.InductionTactic
+import IPRADerivations.Foundations.PowerTactics
 
 /-!
 # The upper bound `(1 + 1/a) ^ a ≤ 3`
@@ -39,9 +40,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem quadratic_base (a : PTm n) :
     Γ ⊢[PRAAx] le (pw (succ a) zero * (a * a))
       (pw a zero * (a * a + zero * a + zero * zero)) := by
-  have e0 : Γ ⊢[PRAAx] pw a zero ≐ one := pw_zero a
-  have e1 : Γ ⊢[PRAAx] pw (succ a) zero ≐ one := pw_zero (succ a)
-  ipra_le 0 with 𝔞 a * 𝔞 a * natEq e0 - 𝔞 a * 𝔞 a * natEq e1
+  ipra_rw [pw_zero a, pw_zero (succ a)]
+  ipra_le!
 
 theorem quadratic_step {a m : PTm n} (hm : Γ ⊢[PRAAx] le (succ m) a)
     (ih : Γ ⊢[PRAAx] le (pw (succ a) m * (a * a)) (pw a m * (a * a + m * a + m * m))) :
@@ -77,24 +77,14 @@ theorem quadratic_upper (a m : PTm n) (hm : Γ ⊢[PRAAx] le m a) :
 /-- **`(a + 1) ^ a ≤ 3 · a ^ a`** for `1 ≤ a`. -/
 theorem succ_pw_le_three (a : PTm n) (ha : Γ ⊢[PRAAx] le one a) :
     Γ ⊢[PRAAx] le (pw (succ a) a) (num 3 * pw a a) := by
-  have h : Γ ⊢[PRAAx] le (pw (succ a) a * (a * a)) (pw a a * (a * a + a * a + a * a)) :=
-    quadratic_upper a a (le_refl a)
-  have scaled : Γ ⊢[PRAAx] le ((a * a) * pw (succ a) a) ((a * a) * (num 3 * pw a a)) :=
-    le_congr (by ipra_ring) (by ipra_ring) h
-  exact Common.mul_cancel_le (Common.one_le_mul a a ha ha) scaled
+  have _ := quadratic_upper (Γ := Γ) a a (le_refl a)
+  ipra_cancel (a * a)
 
 /-- **`(j + 1) ^ F ≤ 3 ^ c · j ^ F`** for `1 ≤ j` and `F = j · c`. -/
 theorem succ_pw_multiple (j c F : PTm n) (hj : Γ ⊢[PRAAx] le one j)
     (e : Γ ⊢[PRAAx] F ≐ j * c) :
-    Γ ⊢[PRAAx] le (pw (succ j) F) (pw (num 3) c * pw j F) := by
-  have r : Γ ⊢[PRAAx] le (pw (pw (succ j) j) c) (pw (num 3 * pw j j) c) :=
-    pw_le_pw c (succ_pw_le_three j hj)
-  have el : Γ ⊢[PRAAx] pw (pw (succ j) j) c ≐ pw (succ j) F :=
-    (pw_pow (succ j) j c).eqTrans (congrAp2 powF e.eqSymm (.eqRefl (succ j)))
-  have er : Γ ⊢[PRAAx] pw (num 3 * pw j j) c ≐ pw (num 3) c * pw j F :=
-    (pw_mul_bases (num 3) (pw j j) c).eqTrans
-      (congrMul (.eqRefl (pw (num 3) c))
-        ((pw_pow j j c).eqTrans (congrAp2 powF e.eqSymm (.eqRefl j))))
-  exact le_congr el er r
+    Γ ⊢[PRAAx] le (pw (succ j) F) (pw (num 3) c * pw j F) :=
+  le_congr (by ipra_pow_eq with [e]) (by ipra_pow_eq with [e])
+    (pw_le_pw c (succ_pw_le_three j hj))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadWeightLogEuler

@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadDecayLogBase
+import IPRADerivations.Foundations.PowerTactics
 
 /-!
 # A geometric decay from a logarithm inequality in the base `8/3`
@@ -51,47 +52,22 @@ theorem decay_of_scaled_power (q p K P s : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hs : Γ ⊢[PRAAx] le one s)
     (h : Γ ⊢[PRAAx] le (pw P (q * s) * pw (num 3) (p * (K * s))) (pw (num 8) (p * (K * s)))) :
     Γ ⊢[PRAAx] le (P * pw (monus q p) K) (pw q K) := by
-  -- The base inequality raised to the power `K · s`.
-  have raised : Γ ⊢[PRAAx] le (pw (pw (monus q p) q * pw (num 8) p) (K * s))
-      (pw (pw q q * pw (num 3) p) (K * s)) := pw_le_pw (K * s) (monus_base q p hq)
-  have el : Γ ⊢[PRAAx] pw (pw (monus q p) q * pw (num 8) p) (K * s) ≐
-      pw (monus q p) (q * (K * s)) * pw (num 8) (p * (K * s)) :=
-    (pw_mul_bases (pw (monus q p) q) (pw (num 8) p) (K * s)).eqTrans
-      (congrMul (pw_pow (monus q p) q (K * s)) (pw_pow (num 8) p (K * s)))
-  have er : Γ ⊢[PRAAx] pw (pw q q * pw (num 3) p) (K * s) ≐
-      pw q (q * (K * s)) * pw (num 3) (p * (K * s)) :=
-    (pw_mul_bases (pw q q) (pw (num 3) p) (K * s)).eqTrans
-      (congrMul (pw_pow q q (K * s)) (pw_pow (num 3) p (K * s)))
   have base : Γ ⊢[PRAAx] le (pw (monus q p) (q * (K * s)) * pw (num 8) (p * (K * s)))
-      (pw q (q * (K * s)) * pw (num 3) (p * (K * s))) := le_congr el er raised
-  -- Both sides of the goal raised to the power `q · s`.
-  have ex : Γ ⊢[PRAAx] K * (q * s) ≐ q * (K * s) := by ipra_ring
+      (pw q (q * (K * s)) * pw (num 3) (p * (K * s))) :=
+    le_congr (by ipra_pow_eq) (by ipra_pow_eq) (pw_le_pw (K * s) (monus_base q p hq))
+  ipra_pow_lift at (q * s)
   have tl : Γ ⊢[PRAAx] pw (P * pw (monus q p) K) (q * s) ≐
-      pw P (q * s) * pw (monus q p) (q * (K * s)) :=
-    (pw_mul_bases P (pw (monus q p) K) (q * s)).eqTrans
-      (congrMul (.eqRefl (pw P (q * s)))
-        ((pw_pow (monus q p) K (q * s)).eqTrans (congrAp2 powF ex (.eqRefl (monus q p)))))
-  have tr : Γ ⊢[PRAAx] pw (pw q K) (q * s) ≐ pw q (q * (K * s)) :=
-    (pw_pow q K (q * s)).eqTrans (congrAp2 powF ex (.eqRefl q))
-  have scaled : Γ ⊢[PRAAx] le
-      (pw (num 8) (p * (K * s)) * (pw P (q * s) * pw (monus q p) (q * (K * s))))
-      (pw (num 8) (p * (K * s)) * pw q (q * (K * s))) := by
-    ipra_le 𝔞 (pw q (q * (K * s))) * sl h + 𝔞 (pw P (q * s)) * sl base
-  have powers : Γ ⊢[PRAAx] le (pw (P * pw (monus q p) K) (q * s)) (pw (pw q K) (q * s)) :=
-    le_congr tl.eqSymm tr.eqSymm
-      (Common.mul_cancel_le (pw_one_le one_le_eight (p * (K * s))) scaled)
-  exact le_of_pw_le_pw (Common.one_le_mul q s hq hs) powers
+      pw P (q * s) * pw (monus q p) (q * (K * s)) := by ipra_pow_eq
+  have tr : Γ ⊢[PRAAx] pw (pw q K) (q * s) ≐ pw q (q * (K * s)) := by ipra_pow_eq
+  refine le_congr tl.eqSymm tr.eqSymm ?_
+  ipra_cancel (pw (num 8) (p * (K * s)))
 
 /-- **The geometric decay from a power inequality.** If `1 ≤ q` and
 `P ^ q · 3 ^ (K · p) ≤ 8 ^ (K · p)`, then `P · (q ∸ p) ^ K ≤ q ^ K`. -/
 theorem decay_of_power (q p K P : PTm n)
     (hq : Γ ⊢[PRAAx] le one q)
     (h : Γ ⊢[PRAAx] le (pw P q * pw (num 3) (K * p)) (pw (num 8) (K * p))) :
-    Γ ⊢[PRAAx] le (P * pw (monus q p) K) (pw q K) := by
-  have eq : Γ ⊢[PRAAx] q ≐ q * one := Common.mul_one_right' q
-  have ee : Γ ⊢[PRAAx] K * p ≐ p * (K * one) := by ipra_ring
-  exact decay_of_scaled_power q p K P one hq (le_refl one)
-    (le_congr (congrMul (congrAp2 powF eq (.eqRefl P)) (congrAp2 powF ee (.eqRefl (num 3))))
-      (congrAp2 powF ee (.eqRefl (num 8))) h)
+    Γ ⊢[PRAAx] le (P * pw (monus q p) K) (pw q K) :=
+  decay_of_scaled_power q p K P one hq (le_refl one) (by ipra_pow_chain with [h])
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadDecayLogCore
