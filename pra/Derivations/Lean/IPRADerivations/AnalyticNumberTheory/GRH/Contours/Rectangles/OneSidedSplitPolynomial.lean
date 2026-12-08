@@ -18,6 +18,18 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OneSidedSplitPolynomial
 open Filter Metric Polynomial Set
 open scoped BigOperators ComplexConjugate Topology
 
+/-- The logarithmic derivative of a product of two functions, with the product written pointwise. -/
+theorem logDeriv_pointwise_mul {f g : ℂ → ℂ} (z : ℂ) (hf : f z ≠ 0) (hg : g z ≠ 0)
+    (hdf : DifferentiableAt ℂ f z) (hdg : DifferentiableAt ℂ g z) :
+    logDeriv (fun w => f w*g w) z = logDeriv f z+logDeriv g z :=
+  logDeriv_mul z hf hg hdf hdg
+
+/-- The logarithmic derivative of a finite product, with the product written pointwise. -/
+theorem logDeriv_pointwise_prod {ι : Type*} {s : Finset ι} {f : ι → ℂ → ℂ} {z : ℂ}
+    (hf : ∀ i ∈ s, f i z ≠ 0) (hd : ∀ i ∈ s, DifferentiableAt ℂ (f i) z) :
+    logDeriv (fun w => ∏ i ∈ s, f i w) z = ∑ i ∈ s, logDeriv (f i) z := by
+  simpa only [Finset.prod_fn] using logDeriv_prod hf hd
+
 /-- The split approximant uses the supplied leading coefficient and indexed roots. -/
 noncomputable def splitPolynomial {ι : Type*} (s : Finset ι) (α : ι → ℂ) (leading : ℂ) : Polynomial ℂ :=
   C leading * ∏ i ∈ s, (X - C (α i))
@@ -33,7 +45,7 @@ theorem split_logDeriv {ι : Type*} (s : Finset ι) (α : ι → ℂ) (leading z
       ∑ i ∈ s, (z-α i)⁻¹ := by
   simp_rw [eval_splitPolynomial]
   rw [logDeriv_const_mul _ _ hlead]
-  rw [logDeriv_prod (fun i hi => sub_ne_zero.mpr (hz i hi)) (fun i _ => by fun_prop)]
+  rw [logDeriv_pointwise_prod (f := fun i w => w-α i) (fun i hi => sub_ne_zero.mpr (hz i hi)) (fun i _ => by fun_prop)]
   apply Finset.sum_congr rfl
   intro i _
   simp [logDeriv_apply,one_div]
@@ -103,7 +115,7 @@ theorem reflected_center_ge {ι : Type*} [DecidableEq ι] (s picked : Finset ι)
     ‖(splitPolynomial s α leading).eval c‖ ≤ ‖reflectedProduct s picked α leading c R c‖ := by
   rw [split_norm_partition s picked α leading c hsubset,reflected_norm]
   simp only [reflected_center c _ hR]
-  apply mul_le_mul_of_nonneg_left (Finset.prod_le_prod (fun _ _ => norm_nonneg _) hinside)
+  apply mul_le_mul_of_nonneg_left (by gcongr with i hi; exact hinside i hi)
   positivity
 
 /-- Translate the upper and lower bounds for the actual split polynomial to
@@ -135,7 +147,8 @@ theorem root_count_bound {ι : Type*} (s picked : Finset ι) (α : ι → ℂ) (
   have hsmall : L₀ ≤ M*(r/R)^picked.card := by
     have hrprod : (∏ i ∈ picked, ‖c-α i‖) ≤ r^picked.card := by
       rw [← Finset.prod_const]
-      exact Finset.prod_le_prod (fun _ _ => norm_nonneg _) hroot
+      gcongr with i hi
+      exact hroot i hi
     have hupper : v*R^picked.card ≤ M := by
       simpa only [hnorm,reflected_center c _ hR,Finset.prod_const,v] using hQc
     calc

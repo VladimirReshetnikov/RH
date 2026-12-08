@@ -69,15 +69,13 @@ theorem logDeriv_principal_euler_factors (q : ℕ) [NeZero q] {z : ℂ} (hz : 1 
     (hasDerivAt_principalEulerFactor (hP p hp) z).differentiableAt
   have hprod : E z ≠ 0 := Finset.prod_ne_zero_iff.mpr hzero
   have hD : DifferentiableAt ℂ E z := DifferentiableAt.fun_finsetProd hdiff
-  have hE (w : ℂ) : E w = (∏ p ∈ q.primeFactors, principalEulerFactor p ·) w := by
-    simp only [E]
   have hs : logDeriv E z = ∑ p ∈ q.primeFactors,
       ((p : ℂ)^(-z)*Complex.log (p : ℂ))/principalEulerFactor p z := by
-    rw [show E = _ from funext hE, logDeriv_prod hzero hdiff]
+    rw [OneSidedSplitPolynomial.logDeriv_pointwise_prod hzero hdiff]
     exact Finset.sum_congr rfl fun p hp => by
       rw [logDeriv_apply,(hasDerivAt_principalEulerFactor (hP p hp) z).deriv]
   conv_lhs => rw [logDeriv_apply, hR.deriv_eq, hR.eq_of_nhds]
-  rw [← logDeriv_apply, logDeriv_mul z hprod (riemannZeta_ne_zero_of_one_le_re hz.le)
+  rw [← logDeriv_apply, OneSidedSplitPolynomial.logDeriv_pointwise_mul z hprod (riemannZeta_ne_zero_of_one_le_re hz.le)
     hD (differentiableAt_riemannZeta hne), hs, _root_.add_comm]
 
 /-- Specialization of the imprimitive correction to the report's Euler line. -/

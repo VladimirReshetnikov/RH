@@ -21,7 +21,8 @@ private theorem norm_product_le {ι : Type*} (s : Finset ι) (f : ι → ℂ) {U
     (hU : ∀ i ∈ s, ‖f i‖ ≤ U) :
     ‖∏ i ∈ s, f i‖ ≤ U ^ s.card := by
   rw [Complex.norm_prod, ← Finset.prod_const]
-  exact Finset.prod_le_prod (fun _ _ => norm_nonneg _) hU
+  gcongr with i hi
+  exact hU i hi
 
 /-- Changing each factor by at most `ε` changes the finite product by
 at most `s.card * ε * U^s.card` when all factors have norm at most `U`. -/

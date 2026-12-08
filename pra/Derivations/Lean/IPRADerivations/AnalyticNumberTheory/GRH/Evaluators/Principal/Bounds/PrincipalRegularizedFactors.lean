@@ -40,8 +40,7 @@ theorem norm_principal_factor_product_le (q : ℕ) [NeZero q] {z : ℂ} (hz : 0 
     Nat.le_of_dvd (Nat.pos_of_ne_zero (NeZero.ne q)) (Nat.prod_primeFactors_dvd q)
   have hnorm : (∏ p ∈ q.primeFactors, ‖principalEulerFactor p z‖) ≤
       ∏ p ∈ q.primeFactors, (p : ℝ) := by
-    refine Finset.prod_le_prod (fun p _ => norm_nonneg (principalEulerFactor p z)) ?_
-    intro p hp
+    gcongr with p hp
     have hp₁ : (1 : ℝ) < p := by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).one_lt
     have hp₂ : (2 : ℝ) ≤ p := by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).two_le
     have hp₀ : (0 : ℝ) < p := zero_lt_one.trans hp₁

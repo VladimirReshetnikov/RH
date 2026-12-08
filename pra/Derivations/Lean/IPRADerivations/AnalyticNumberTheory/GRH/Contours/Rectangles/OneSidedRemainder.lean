@@ -160,7 +160,7 @@ theorem remainder_log_derivative_bound {ι : Type*} [DecidableEq ι]
     exact normalize_reflected s picked α leading c hR hsub houtside y
   have hld : logDeriv V z = ∑ i ∈ s, a i/(1+a i*(z-c)) := by
     rw [hprod,logDeriv_const_mul _ _ (norm_pos_iff.1 hcpos)]
-    rw [logDeriv_prod (fun i hi => hfNZ i hi (z-c) hw) (fun i _ => by fun_prop)]
+    rw [logDeriv_pointwise_prod (f := fun i y => 1+a i*(y-c)) (fun i hi => hfNZ i hi (z-c) hw) (fun i _ => by fun_prop)]
     refine Finset.sum_congr rfl fun i _ => ?_
     have ht := (((hasDerivAt_id z).sub_const c).const_mul (a i)).const_add 1
     simp only [mul_one,id_eq] at ht
@@ -232,11 +232,11 @@ private theorem split_logDeriv_partition {ι : Type*} [DecidableEq ι]
   have hBd : DifferentiableAt ℂ B z := .fun_finsetProd fun i _ =>
     (reflected_hasDerivAt c (α i) z R).differentiableAt
   have hBl : logDeriv B z = ∑ i ∈ picked, logDeriv (reflected c R (α i)) z :=
-    logDeriv_prod (fun i hi => reflected_ne_zero hR (hinside i hi) hz)
+    logDeriv_pointwise_prod (fun i hi => reflected_ne_zero hR (hinside i hi) hz)
       (fun i _ => (reflected_hasDerivAt c (α i) z R).differentiableAt)
   have hAl : logDeriv A z = ∑ i ∈ s \ picked, (z-α i)⁻¹ :=
     split_logDeriv (s \ picked) α leading z hlead (fun i hi => hno i (Finset.mem_sdiff.1 hi).1)
-  rw [split_logDeriv s α leading z hlead hno,eq,logDeriv_mul z hAno hBno hAd hBd,
+  rw [split_logDeriv s α leading z hlead hno,eq,logDeriv_pointwise_mul z hAno hBno hAd hBd,
     hAl,hBl,Finset.sum_sub_distrib,← Finset.sum_sdiff hsub]
   abel
 
