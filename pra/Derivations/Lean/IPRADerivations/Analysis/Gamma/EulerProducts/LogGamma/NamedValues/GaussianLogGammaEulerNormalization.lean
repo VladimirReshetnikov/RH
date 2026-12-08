@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.Gamma.EulerProducts.LogGamma.RationalCharts.GaussianLogGammaEulerRepresentation
 import IPRADerivations.Analysis.Stirling.GammaIncrements.GaussianStirlingGammaFractionalIncrementLogGap
 import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
+import IPRADerivations.Core.RewriteTactics
 
 /-!
 # Normalization of the cofinal Euler logarithm at one
@@ -65,42 +66,27 @@ private theorem unit_source : Γ ⊢[PRAAx] source (one : PTm n) one zero :=
 
 theorem argument_one : Γ ⊢[PRAAx] argument (one : PTm n) zero one zero ≐ qone := by
   change Γ ⊢[PRAAx] ofGaussian (code (ZT.ofNat one) ⟨select zero zero zero,select zero zero zero⟩) one ≐
-    ofGaussian oneCode one
-  unfold oneCode
-  simpa only [GaussianRationalHorner.subst_ofGaussian,ComplexLogarithmRemainder.subst_code,ZT.subst,ZT.ofNat,
-    Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,one,ConciseIPRA.PTm.subst_succ,
-    ConciseIPRA.PTm.subst_zero] using
-    Prf.eqCongr (Γ := Γ) (Ax := PRAAx)
-      (ofGaussian (code (ZT.ofNat one) ⟨var 0,var 1⟩) one : PTm 2)
-      (σ := ![select zero zero zero,select zero zero zero]) (σ' := ![zero,zero])
-      (fun i => by fin_cases i <;> exact select_zero zero zero zero (.eqRefl _))
+    ofGaussian (code (ZT.ofNat one) ⟨zero,zero⟩) one
+  ipra_congr! with [select_zero zero zero zero (.eqRefl _)]
 
 private theorem unit_product (N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] crossEquivalent productF logF (productData one zero one zero N) (L N one) := by
-  let a : PTm n := argument one zero one zero
-  let x := L N one
   have hx := GaussianPositiveRationalLogarithm.name_regular N one (.andI hN (le_refl one))
-  have constOne := GaussianArctangentExponentialPeriod.constant_one_cross (Γ := Γ) x
-  have eq := cross_data_congr constantF oneF qone a x x argument_one.eqSymm (.eqRefl _) constOne
-  exact GaussianNameRingLaws.multiply_unit_left constantF logF a x x (constant_regular a) hx eq
+  exact GaussianNameRingLaws.multiply_unit_left constantF logF _ (L N one) (L N one) (constant_regular _) hx
+    (cross_data_congr constantF oneF qone _ _ _ argument_one.eqSymm (.eqRefl _)
+      (GaussianArctangentExponentialPeriod.constant_one_cross (L N one)))
 
 private theorem unit_rows (N : PTm n) :
     Γ ⊢[PRAAx] equalRows G logF rowBody I (succ N) (rowData one zero one zero) zero := by
   refine .allI (.impI ?_)
   let Δ := lt (var 0) (succ (Syn.shift N)) :: Γ.map Fm.shift
-  let j : PTm (n+1) := var 0
-  let a : PTm (n+1) := one+j*one
-  have ej : Δ ⊢[PRAAx] a ≐ succ j := by dsimp only [a]; ipra_ring
-  have ha : Δ ⊢[PRAAx] le one a := le_add_right _ _
-  have hs : Δ ⊢[PRAAx] source a one zero :=
-    .andI (.andI ha (.orI₁ (.eqRefl _))) (le_refl _)
-  have ax := GaussianRightHalfPlaneLogarithm.positive_axis a one zero hs
-  have bound := row_at (Γ := Δ) j one zero one zero
-  have rhs : Δ ⊢[PRAAx] L a one ≐ inst2 I j zero := by
+  let a : PTm (n+1) := one+(var 0)*one
+  have rhs : Δ ⊢[PRAAx] L a one ≐ inst2 I (var 0) zero := by
     rw [GaussianLogGammaFactorialLogSum.logarithm_row]
-    exact add_data_congr _ _ _ _ ej (.eqRefl _)
-  have moved := cross_data_congr G logF _ _ _ _ bound.eqSymm rhs ax
-  simpa only [Δ,j,Syn.shift,GaussianLogGammaEulerHead.subst_rowData,ConciseIPRA.PTm.subst_zero,
+    exact add_data_congr _ _ _ _ (by dsimp only [a]; ipra_ring) (.eqRefl _)
+  have moved := cross_data_congr G logF _ _ _ _ (row_at (Γ := Δ) (var 0) one zero one zero).eqSymm rhs
+    (GaussianRightHalfPlaneLogarithm.positive_axis a one zero (.andI (.andI (le_add_right _ _) (.orI₁ (.eqRefl _))) (le_refl _)))
+  simpa only [Δ,Syn.shift,GaussianLogGammaEulerHead.subst_rowData,ConciseIPRA.PTm.subst_zero,
     ConciseIPRA.PTm.subst_succ,one] using moved
 
 private theorem unit_denominator (N : PTm n) :
@@ -113,54 +99,37 @@ private theorem unit_denominator (N : PTm n) :
 theorem factorial_successor (N : PTm n) : Γ ⊢[PRAAx]
     crossEquivalent logF (addF logF logF) (L (fact (succ N)) one)
       (addData (L (fact N) one) (L (succ N) one)) := by
-  let x : PTm n := zero
-  let a := L (fact N) one
-  let b := L (succ N) one
-  let s := finiteData N x
-  let t := finiteData (succ N) x
-  have hs := GaussianNamedFiniteSumFamily.regular (Γ := Γ) logF I N x (GaussianLogGammaFactorialLogSum.logarithm_rows N x)
-  have ha := GaussianPositiveRationalLogarithm.name_regular (fact N) one
-    (.andI (GammaEulerMesh.factorial_positive (Γ := Γ) N) (le_refl one))
+  have hs := GaussianNamedFiniteSumFamily.regular (Γ := Γ) logF I N zero (GaussianLogGammaFactorialLogSum.logarithm_rows N zero)
+  have ha := GaussianPositiveRationalLogarithm.name_regular (fact N) one (.andI (GammaEulerMesh.factorial_positive (Γ := Γ) N) (le_refl one))
   have hb := GaussianPositiveRationalLogarithm.name_regular (Γ := Γ) (succ N) one (.andI (zero_lt_succ N) (le_refl one))
-  have append := GaussianNamedFiniteSumFamilySplit.append_cross (Γ := Γ) logF I N x
-    (GaussianLogGammaFactorialLogSum.logarithm_rows (succ N) x)
+  have append := GaussianNamedFiniteSumFamilySplit.append_cross (Γ := Γ) logF I N zero (GaussianLogGammaFactorialLogSum.logarithm_rows (succ N) zero)
   rw [GaussianLogGammaFactorialLogSum.logarithm_row] at append
-  have replace := add_cross IF logF logF logF s a b b hs ha hb hb
-    (cross_symm logF IF _ _ (GaussianLogGammaFactorialLogSum.factorial_logarithm_cross N x))
-    (cross_refl _ _ hb)
-  exact cross_trans logF IF (addF logF logF) _ t _
-    (GaussianLogGammaFactorialLogSum.factorial_logarithm_cross (succ N) x)
-    (cross_trans IF (addF IF logF) (addF logF logF) _ _ _ append replace)
+  exact cross_trans logF IF (addF logF logF) _ _ _ (GaussianLogGammaFactorialLogSum.factorial_logarithm_cross (succ N) zero)
+    (cross_trans IF (addF IF logF) (addF logF logF) _ _ _ append (add_cross IF logF logF logF _ _ _ _ hs ha hb hb
+      (cross_symm logF IF _ _ (GaussianLogGammaFactorialLogSum.factorial_logarithm_cross N zero)) (cross_refl _ _ hb)))
 
 theorem original_head_at_one (N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] crossEquivalent F (diffF logF logF) (headData one zero one zero N)
       (diffData (L N one) (L (succ N) one)) := by
-  let a := L (fact N) one
-  let b := L N one
-  let c := L (succ N) one
-  let s := sumData one zero one zero N
-  let t := productData one zero one zero N
-  have hSource := unit_source (Γ := Γ)
-  have ha := GaussianPositiveRationalLogarithm.name_regular (fact N) one
-    (.andI (GammaEulerMesh.factorial_positive (Γ := Γ) N) (le_refl one))
+  have ha := GaussianPositiveRationalLogarithm.name_regular (fact N) one (.andI (GammaEulerMesh.factorial_positive (Γ := Γ) N) (le_refl one))
   have hb := GaussianPositiveRationalLogarithm.name_regular N one (.andI hN (le_refl one))
   have hc := GaussianPositiveRationalLogarithm.name_regular (Γ := Γ) (succ N) one (.andI (zero_lt_succ N) (le_refl one))
   have ht := GaussianLogGammaEulerNormalizedHead.product_regular one zero one zero N hN
-  have hs := GaussianLogGammaEulerHead.sum_regular one zero one zero N hSource
-  have first := add_cross logF logF productF logF a a t b ha ha ht hb (cross_refl _ _ ha) (unit_product N hN)
-  have second := cross_trans (Γ := Γ) denominatorF logF (addF logF logF) s _ _ (unit_denominator N) (factorial_successor N)
   have reduce := difference_proper (addF logF productF) (addF logF logF) denominatorF (addF logF logF)
-    (addData a t) (addData a b) s (addData a c) (add_fast _ _ _ _ ha ht) (add_fast _ _ _ _ ha hb)
-    hs (add_fast _ _ _ _ ha hc) first second
+    (addData (L (fact N) one) (productData one zero one zero N)) (addData (L (fact N) one) (L N one))
+    (sumData one zero one zero N) (addData (L (fact N) one) (L (succ N) one))
+    (add_fast _ _ _ _ ha ht) (add_fast _ _ _ _ ha hb) (GaussianLogGammaEulerHead.sum_regular one zero one zero N unit_source)
+    (add_fast _ _ _ _ ha hc) (add_cross logF logF productF logF _ _ _ _ ha ha ht hb (cross_refl _ _ ha) (unit_product N hN))
+    (cross_trans (Γ := Γ) denominatorF logF (addF logF logF) _ _ _ (unit_denominator N) (factorial_successor N))
   exact cross_trans F (diffF (addF logF logF) (addF logF logF)) (diffF logF logF) _ _ _
-    reduce (GaussianBohrMollerupDifference.cancel_common logF logF logF a b c ha hb hc)
+    reduce (GaussianBohrMollerupDifference.cancel_common logF logF logF _ _ _ ha hb hc)
 
 private theorem harmonic_gap (p N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] distanceBounded (qsub (ap2 H p (HL N one)) (ap2 H p (HL (succ N) one))) qzero one N := by
-  have hn : Γ ⊢[PRAAx] le two (succ N) := le_congr (by ipra_ring) (by ipra_ring) (add_le_add_right one hN)
   have gap : Γ ⊢[PRAAx] distanceBounded (ap2 H p (pairT (succ N) one))
       (ap2 H p (pairT (pred (succ N)) one)) one (pred (succ N)) :=
-    GaussianStirlingGammaFractionalIncrementLogGap.log_gap (succ N) p hn
+    GaussianStirlingGammaFractionalIncrementLogGap.log_gap (succ N) p
+      (le_congr (by ipra_ring) (by ipra_ring) (add_le_add_right one hN))
   have exactGap : Γ ⊢[PRAAx] distanceBounded (ap2 H p (pairT N one)) (ap2 H p (pairT (succ N) one)) one N := by
     ipra_metric_chain [gap] with [pred_succ (Γ := Γ) N]
   exact (GaussianReconstructionRoots.distance_zero_iff _ _ _ hN).iffMpr exactGap
@@ -168,22 +137,18 @@ private theorem harmonic_gap (p N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
 theorem original_head_error_at_one (p N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] distanceBounded (ap2 F p (headData one zero one zero N)) qzero
       (unit p+num 8*N) (N*unit p) := by
-  let B := HL N one
-  let D := HL (succ N) one
-  have hp := unit_positive (Γ := Γ) p
   have hOld : Γ ⊢[PRAAx] GaussianPositiveRationalLogarithm.source N one := .andI hN (le_refl one)
-  have hNew : Γ ⊢[PRAAx] GaussianPositiveRationalLogarithm.source (succ N) one :=
-    .andI (zero_lt_succ N) (le_refl one)
+  have hNew : Γ ⊢[PRAAx] GaussianPositiveRationalLogarithm.source (succ N) one := .andI (zero_lt_succ N) (le_refl one)
   have hb := GaussianHarmonicLogarithmName.name_regular N one hOld
   have hd := GaussianHarmonicLogarithmName.name_regular (succ N) one hNew
-  have left := GaussianHarmonicLogarithmName.cross_original N one hOld
-  have right := GaussianHarmonicLogarithmName.cross_original (succ N) one hNew
-  have translate := difference_proper logF H logF H (L N one) B (L (succ N) one) D
+  have translate := difference_proper logF H logF H (L N one) (HL N one) (L (succ N) one) (HL (succ N) one)
     (GaussianPositiveRationalLogarithm.name_regular N one hOld) hb
-    (GaussianPositiveRationalLogarithm.name_regular (succ N) one hNew) hd left right
-  have eq := cross_trans F (diffF logF logF) (diffF H H) _ _ _ (original_head_at_one N hN) translate
-  have cross := cross_at F (diffF H H) (headData one zero one zero N) (diffData B D) p p eq
-  ipra_metric_chain [cross, sample_error H H B D p hb hd, harmonic_gap p N hN] with [hp, hN]
+    (GaussianPositiveRationalLogarithm.name_regular (succ N) one hNew) hd
+    (GaussianHarmonicLogarithmName.cross_original N one hOld) (GaussianHarmonicLogarithmName.cross_original (succ N) one hNew)
+  have cross := cross_at F (diffF H H) (headData one zero one zero N) (diffData (HL N one) (HL (succ N) one)) p p
+    (cross_trans F (diffF logF logF) (diffF H H) _ _ _ (original_head_at_one N hN) translate)
+  ipra_metric_chain [cross, sample_error H H (HL N one) (HL (succ N) one) p hb hd, harmonic_gap p N hN]
+    with [unit_positive (Γ := Γ) p, hN]
 
 private theorem cofinal_at_one_diagonal (p : PTm n) :
     Γ ⊢[PRAAx] distanceBounded (ap2 C p oneData) (ap2 zeroF p zero) (num 13) (unit p) := by
@@ -191,27 +156,19 @@ private theorem cofinal_at_one_diagonal (p : PTm n) :
   let T := GaussianLogGammaEulerCofinal.cutoff R p
   let U := unit p
   let N := T+U
-  let x := ap2 C p oneData
-  let y := ap2 F p (headData one zero one zero N)
   have hT : Γ ⊢[PRAAx] le T N := le_add_right _ _
   have hp : Γ ⊢[PRAAx] le one U := unit_positive p
   have hN : Γ ⊢[PRAAx] le one N := le_trans (GaussianLogGammaEulerCofinal.cutoff_positive R p) hT
-  have hlarge := le_trans (GaussianLogGammaEulerCofinal.cutoff_large R p) hT
   have hU : Γ ⊢[PRAAx] le U N := le_add_left _ _
-  have cost : Γ ⊢[PRAAx] GaussianLogGammaEulerCofinal.cost R ≐ two := by
-    dsimp only [R,GaussianLogGammaEulerCofinal.cost,radius]
-    ipra_ring
+  have cost : Γ ⊢[PRAAx] GaussianLogGammaEulerCofinal.cost R ≐ two := by dsimp only [R,GaussianLogGammaEulerCofinal.cost,radius]; ipra_ring
   have left := GaussianLogGammaEulerCofinal.canonical_original_cutoff_distance p p one zero one zero N
-    unit_source hN hlarge
-  have leftSmall : Γ ⊢[PRAAx] distanceBounded x y (num 4) U := by
+    unit_source hN (le_trans (GaussianLogGammaEulerCofinal.cutoff_large R p) hT)
+  have leftSmall : Γ ⊢[PRAAx] distanceBounded (ap2 C p oneData) (ap2 F p (headData one zero one zero N)) (num 4) U := by
     ipra_radius_mono left with [hp]
     have ec := natEq cost
     dsimp only [R, U] at *
     ipra_le 2*𝔞(unit p)*𝔞(unit p)*sl hU using linear_combination -(𝔞(unit p))^3*ec
-  have right := original_head_error_at_one p N hN
-  have rightSmall : Γ ⊢[PRAAx] distanceBounded y qzero (num 9) U := by
-    ipra_radius_mono right with [hp]
-  ipra_metric_chain [leftSmall, rightSmall] with [zero_at p zero]
+  ipra_metric_chain [leftSmall, original_head_error_at_one p N hN] with [hp, hN, zero_at p zero]
 
 theorem cofinal_at_one : Γ ⊢[PRAAx] crossEquivalent C zeroF (oneData : PTm n) zero := by
   refine equivalent_of_envelope C zeroF oneData zero (num 13)

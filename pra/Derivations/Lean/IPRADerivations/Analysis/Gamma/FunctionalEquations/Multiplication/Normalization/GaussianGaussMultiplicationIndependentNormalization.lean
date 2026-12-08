@@ -40,27 +40,18 @@ def normalizedData (z R B N d x : PTm n) : PTm n :=
 theorem normalizer_cross (z R B N a d x : PTm n) (h : Γ ⊢[PRAAx] source z R B (succ N) a d) :
     Γ ⊢[PRAAx] crossEquivalent GaussianGaussMultiplicationNormalization.normalizerF normalizerF
       (GaussianGaussMultiplicationNormalization.normalizerData z R B N x) (normalizerData z R B N x) := by
-  let P := limitData z R B (succ N)
-  let v := GaussianGammaGaussPositiveReference.nameData N x
-  let w := GaussianGammaGaussIndependentSquareRoot.nameData N x
   have hP := limit_power_regular z R B (succ N) a d h
-  have hV := GaussianGammaGaussPositiveReference.name_regular (Γ := Γ) N x
   have e := GaussianGammaGaussIndependentSquareRoot.positive_reference_cross (Γ := Γ) N x
-  have hW : Γ ⊢[PRAAx] pointCN S w := cross_trans _ _ _ _ _ _ (cross_symm _ _ _ _ e) e
-  exact multiply_cross powerF powerF W S P P v w hP hP hV hW (cross_refl _ _ hP) e
+  exact multiply_cross powerF powerF W S _ _ _ _ hP hP (GaussianGammaGaussPositiveReference.name_regular N x)
+    (cross_trans _ _ _ _ _ _ (cross_symm _ _ _ _ e) e) (cross_refl _ _ hP) e
 
 theorem normalized_right (z R B N a d x : PTm n) (h : Γ ⊢[PRAAx] source z R B (succ N) a d) :
     Γ ⊢[PRAAx] crossEquivalent rightF normalizedF (rightData z R B (succ N) d) (normalizedData z R B N d x) := by
-  let F := GaussianGaussMultiplicationNormalization.normalizerF
-  let A := GaussianGaussMultiplicationNormalization.normalizerData z R B N x
-  let C := normalizerData z R B N x
-  let Z := scaledData z R B (succ N) d
   have e := normalizer_cross z R B N a d x h
-  have hF : Γ ⊢[PRAAx] pointCN F A := cross_trans _ _ _ _ _ _ e (cross_symm _ _ _ _ e)
-  have hC : Γ ⊢[PRAAx] pointCN normalizerF C := cross_trans _ _ _ _ _ _ (cross_symm _ _ _ _ e) e
   have hZ := scaled_regular z R B (succ N) a d h
   exact cross_trans _ _ _ _ _ _ (GaussianGaussMultiplicationNormalization.normalized_right z R B N a d x h)
-    (multiply_cross F normalizerF gammaF gammaF A C Z Z hF hC hZ hZ e (cross_refl _ _ hZ))
+    (multiply_cross _ normalizerF gammaF gammaF _ _ _ _ (cross_trans _ _ _ _ _ _ e (cross_symm _ _ _ _ e))
+      (cross_trans _ _ _ _ _ _ (cross_symm _ _ _ _ e) e) hZ hZ e (cross_refl _ _ hZ))
 
 theorem normalize_Gauss (z R B N a d x : PTm n) (h : Γ ⊢[PRAAx] source z R B (succ N) a d)
     (e : Γ ⊢[PRAAx] crossEquivalent leftF rightF (leftData z R B (succ N) d) (rightData z R B (succ N) d)) :

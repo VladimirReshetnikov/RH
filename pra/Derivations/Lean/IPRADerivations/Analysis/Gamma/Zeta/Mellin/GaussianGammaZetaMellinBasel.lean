@@ -48,42 +48,39 @@ private theorem mellin_regular : Γ ⊢[PRAAx] GaussianEuclideanDistanceName.poi
 theorem scaled_mellin_Basel : Γ ⊢[PRAAx] crossEquivalent sixMellinF piSquareF
     (sixMellinData : PTm n) piSquareData := by
   have hs := constant_regular (Γ := Γ) (six : PTm n)
-  have hz := GaussianGammaZetaDirichletCofinal.regular (Γ := Γ) oneCode one one one source_at_two
-  have prod := multiply_cross constantF constantF I Z six six mellinData dirichletData
-    hs hs mellin_regular hz (cross_refl _ _ hs)
-    GaussianGammaZetaMellinTwoDirichlet.original_mellin_two_is_dirichlet
   exact cross_trans sixMellinF sixDirichletF piSquareF sixMellinData (sixDirichletData one one) piSquareData
-    prod (GaussianGammaZetaDirichletSquareCofinal.original_dirichlet_Basel one one source_at_two)
+    (multiply_cross constantF constantF I Z six six mellinData dirichletData hs hs mellin_regular
+      (GaussianGammaZetaDirichletCofinal.regular (Γ := Γ) oneCode one one one source_at_two)
+      (cross_refl _ _ hs) GaussianGammaZetaMellinTwoDirichlet.original_mellin_two_is_dirichlet)
+    (GaussianGammaZetaDirichletSquareCofinal.original_dirichlet_Basel one one source_at_two)
 
 private theorem sixth_times_six (x : PTm n) :
     Γ ⊢[PRAAx] crossEquivalent (multiplyF constantF constantF) oneF
       (multiplyData constantF constantF sixth six) x := by
   have h6 : Γ ⊢[PRAAx] le one (num 6) := by ipra_le 5
-  have product : Γ ⊢[PRAAx] qmul sixth six ≐ qone :=
-    (qmul_congr (GaussianEulerDecayFactorBounds.fraction_is_radius_point one (num 6) h6)
-      (GaussianEulerDecayFactorBounds.fraction_is_radius_point (num 6) one (le_refl one))).eqTrans
-      (GaussianEulerWeightedHalfDecay.radius_reciprocal (num 6) one h6 (le_refl one))
   exact cross_trans _ _ _ _ _ _ (GaussianArctangentExponentialPeriod.constant_product sixth six)
-    (cross_trans _ _ _ _ _ _ (GaussianGammaWeierstrassApproximant.constant_data_cross _ _ product)
+    (cross_trans _ _ _ _ _ _ (GaussianGammaWeierstrassApproximant.constant_data_cross _ _
+      ((qmul_congr (GaussianEulerDecayFactorBounds.fraction_is_radius_point one (num 6) h6)
+        (GaussianEulerDecayFactorBounds.fraction_is_radius_point (num 6) one (le_refl one))).eqTrans
+        (GaussianEulerWeightedHalfDecay.radius_reciprocal (num 6) one h6 (le_refl one))))
       (GaussianArctangentExponentialPeriod.constant_one_cross x))
 
 theorem original_mellin_Basel : Γ ⊢[PRAAx] crossEquivalent I piOverSixF
     (mellinData : PTm n) piOverSixData := by
-  let x : PTm n := mellinData
-  let c : PTm n := multiplyData constantF constantF sixth six
   have hi := mellin_regular (Γ := Γ)
   have hs := constant_regular (Γ := Γ) (six : PTm n)
   have hd := constant_regular (Γ := Γ) (sixth : PTm n)
   have hpi := GaussianGammaHalfPiName.name_regular (Γ := Γ) (zero : PTm n)
-  have hsq := multiply_fast _ _ _ _ hpi hpi
-  have collapse := multiply_cross (multiplyF constantF constantF) oneF I I c x x x
-    (multiply_fast _ _ _ _ hd hs) (one_fast x) hi hi (sixth_times_six x) (cross_refl _ _ hi)
-  have remove := cross_trans _ _ _ _ _ _ collapse (multiply_one_left I x hi)
-  have regroup := multiply_associative constantF constantF I sixth six x hd hs hi
-  have scale := multiply_cross constantF constantF sixMellinF piSquareF sixth sixth sixMellinData piSquareData
-    hd hd (multiply_fast constantF I six x hs hi) hsq (cross_refl _ _ hd) scaled_mellin_Basel
-  exact cross_trans _ _ _ _ _ _ (cross_symm _ _ _ _ remove)
-    (cross_trans _ _ _ _ _ _ regroup scale)
+  have remove := cross_trans _ _ _ _ _ _
+    (multiply_cross (multiplyF constantF constantF) oneF I I (multiplyData constantF constantF sixth six) mellinData
+      mellinData mellinData (multiply_fast _ _ _ _ hd hs) (one_fast mellinData) hi hi (sixth_times_six mellinData)
+      (cross_refl _ _ hi))
+    (multiply_one_left I mellinData hi)
+  exact cross_trans _ _ _ _ _ _ (cross_symm _ _ _ _ remove) (cross_trans _ _ _ _ _ _
+    (multiply_associative constantF constantF I sixth six mellinData hd hs hi)
+    (multiply_cross constantF constantF sixMellinF piSquareF sixth sixth sixMellinData piSquareData
+      hd hd (multiply_fast constantF I six mellinData hs hi) (multiply_fast _ _ _ _ hpi hpi)
+      (cross_refl _ _ hd) scaled_mellin_Basel))
 
 theorem actual_original_Mellin_at_two_pi_squared_over_six_closed :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] crossEquivalent I piOverSixF mellinData piOverSixData :=
