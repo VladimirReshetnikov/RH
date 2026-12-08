@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.FinitePolePilotTransfer
+import IPRADerivations.Foundations.PowerTactics
 
 /-!
 # Coefficient caps of the short window from a germ cap on the disk of radius thirty-two
@@ -83,24 +84,13 @@ theorem disk_cap_mono (C R R' B : PTm n) (hR : Γ ⊢[PRAAx] le R' R)
 /-- The wide cap contains the cap of the pilot on the disk of radius four. -/
 theorem pilot_cap (C B : PTm n) (wide : Γ ⊢[PRAAx] diskCap C (num 32) one B one) :
     Γ ⊢[PRAAx] diskCap C (num 4) one B one :=
-  disk_cap_mono C (num 32) (num 4) B (le_of_eq_add (d := num 28) (by ipra_ring)) wide
+  disk_cap_mono C (num 32) (num 4) B (by ipra_le!) wide
 
 theorem canonical_at (C d J j : PTm n) (h : Γ ⊢[PRAAx] canonicalCoefficients C d J)
     (hj : Γ ⊢[PRAAx] lt j J) : Γ ⊢[PRAAx] canonical (coefficient C d j) := by
   ipra_elim h at j with [hj] using [canonicalCoefficients]
 
 /-! ### One coefficient -/
-
-private theorem two_pow_five : Γ ⊢[PRAAx] pw two (num 5) ≐ (num 32 : PTm n) := by
-  have four : Γ ⊢[PRAAx] pw two two ≐ num 4 := (Common.pw_two two).eqTrans (by ipra_ring)
-  have eight : Γ ⊢[PRAAx] pw two (num 3) ≐ num 8 :=
-    (pw_succ two two).eqTrans ((congrMul four (.eqRefl two)).eqTrans (by ipra_ring))
-  have sixteen : Γ ⊢[PRAAx] pw two (num 4) ≐ num 16 :=
-    (pw_succ two (num 3)).eqTrans ((congrMul eight (.eqRefl two)).eqTrans (by ipra_ring))
-  exact (pw_succ two (num 4)).eqTrans ((congrMul sixteen (.eqRefl two)).eqTrans (by ipra_ring))
-
-private theorem wide_power (j : PTm n) : Γ ⊢[PRAAx] pw (num 32) j ≐ unit (num 5*j) :=
-  (congrAp2 powF (.eqRefl _) two_pow_five.eqSymm).eqTrans (pw_pow two (num 5) j)
 
 /-- `0 ≤ c_j(M) ≤ B / 2^(5j) + 2^(3j) / 2^p`, written over the common denominator
 `2^p · 2^(5j)`. -/
@@ -119,34 +109,28 @@ theorem moment_cap (weight argument : PTm 2) (M N d y C B p j : PTm n)
   have hd := positive_product _ _ ht hs
   have out := coefficient_bound C d j (num 32) one B one hC hj hc (Common.one_le_succ (num 31))
     (le_refl one) (le_refl one) wide
-  have one_power : Γ ⊢[PRAAx] pw (one : PTm n) j ≐ one := Order.pw_one_base j
   have large0 : Γ ⊢[PRAAx] bounded (coefficient C d j) B (unit (num 5*j)) :=
-    bound_congr (.eqRefl _) ((congrMul one_power (.eqRefl B)).eqTrans (one_mul B))
-      ((Common.mul_one_right _).eqTrans (wide_power j)) out
-  have near : Γ ⊢[PRAAx] distanceBounded (column (matrix weight argument) j N y) (coefficient C d j)
-      (unit (num 3*j)*unit (num 5*j)) (unit p*unit (num 5*j)) := distance_radius_scale ht hs row
-  have large : Γ ⊢[PRAAx] bounded (coefficient C d j) (B*unit p) (unit p*unit (num 5*j)) :=
-    bounded_radius_mono _ B (unit (num 5*j)) (B*unit p) (unit p*unit (num 5*j)) hs hd
-      (le_of_eq_add (d := zero) (by ipra_ring)) large0
+    bound_congr (.eqRefl _) (by ipra_pow_eq) (by ipra_pow_eq using [unit]) out
+  have near := distance_radius_scale ht hs row
+  have large := bounded_radius_mono _ B (unit (num 5*j)) (B*unit p) (unit p*unit (num 5*j)) hs hd
+    (by ipra_le!) large0
   have full := norm_from_distance_same hd near large
-  have hwM := positive_terms_mono weight M N y hMN hw
-  have haM := positive_terms_mono argument M N y hMN ha
   have realN := (GaussianPositiveAxisBound.bounded_iff_scalar_le _ _ _ (sum_canonical _ _ _)
     (positive_moment weight argument j N y hw ha) hd).iffMp full
   have order := moment_cutoff_order weight argument j M N y hMN hw ha
   exact (GaussianPositiveAxisBound.bounded_iff_scalar_le _ _ _ (sum_canonical _ _ _)
-    (positive_moment weight argument j M y hwM haM) hd).iffMpr (transitive order realN)
+    (positive_moment weight argument j M y (positive_terms_mono weight M N y hMN hw)
+      (positive_terms_mono argument M N y hMN ha)) hd).iffMpr (transitive order realN)
 
 /-! ### Payments -/
 
 private theorem pay_low (E S B T : PTm n) (h : Γ ⊢[PRAAx] le (E*S) T) :
-    Γ ⊢[PRAAx] le ((E*S+B*T)*S) ((B+one)*(T*S)) :=
-  le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_right S (add_le_add₂ h (le_refl (B*T))))
+    Γ ⊢[PRAAx] le ((E*S+B*T)*S) ((B+one)*(T*S)) := by
+  ipra_le!
 
 private theorem pay_high (E S B T U : PTm n) (h₁ : Γ ⊢[PRAAx] le (E*U) T) (h₂ : Γ ⊢[PRAAx] le U S) :
-    Γ ⊢[PRAAx] le ((E*S+B*T)*U) ((B+one)*(T*S)) :=
-  le_congr (by ipra_ring) (by ipra_ring)
-    (add_le_add₂ (mul_le_mul_right S h₁) (mul_le_mul_left (B*T) h₂))
+    Γ ⊢[PRAAx] le ((E*S+B*T)*U) ((B+one)*(T*S)) := by
+  ipra_le!
 
 /-! ### The tables -/
 
@@ -182,13 +166,10 @@ private theorem low_row (weight argument : PTm 2) (M N d I y C B p j : PTm n)
     (obs : Γ ⊢[PRAAx] coefficientRows weight argument N d y C p)
     (hI : Γ ⊢[PRAAx] le I d) (h8 : Γ ⊢[PRAAx] le (num 8*I) p) (hj : Γ ⊢[PRAAx] lt j (succ I)) :
     Γ ⊢[PRAAx] bounded (column (matrix weight argument) j M y) (B+one) (unit (num 5*j)) := by
-  have hjd : Γ ⊢[PRAAx] lt j (succ d) := lt_of_lt_of_le hj (Common.lt_succ_of_le hI)
-  have h8j : Γ ⊢[PRAAx] le (num 8*j) p := le_trans (mul_le_mul_left (num 8) (Common.le_of_lt_succ hj)) h8
-  have raw := cap_row weight argument M N d y C B p j hMN hw ha hC hcan wide obs hjd
-  have e8 : Γ ⊢[PRAAx] unit (num 3*j)*unit (num 5*j) ≐ unit (num 8*j) :=
-    (pw_add two (num 3*j) (num 5*j)).eqSymm.eqTrans (congrAp2 powF (by ipra_ring) (.eqRefl two))
-  have small : Γ ⊢[PRAAx] le (unit (num 3*j)*unit (num 5*j)) (unit p) :=
-    le_congr e8.eqSymm (.eqRefl _) (pw_le_pw_exp Common.one_le_two h8j)
+  have h8j : Γ ⊢[PRAAx] le (num 8*j) p := by ipra_le!
+  have raw := cap_row weight argument M N d y C B p j hMN hw ha hC hcan wide obs (by ipra_le!)
+  have small : Γ ⊢[PRAAx] le (unit (num 3*j)*unit (num 5*j)) (unit p) := by
+    ipra_pow_le with [h8j] using [unit]
   exact bounded_radius_mono _ _ _ _ _ (positive_product _ _ (unit_positive p) (unit_positive (num 5*j)))
     (unit_positive (num 5*j)) (pay_low _ _ _ _ small) raw
 
@@ -200,19 +181,15 @@ private theorem high_row (weight argument : PTm 2) (M N d y C B p j : PTm n)
     (obs : Γ ⊢[PRAAx] coefficientRows weight argument N d y C p)
     (h4 : Γ ⊢[PRAAx] le (num 4*d) p) (hj : Γ ⊢[PRAAx] lt j (succ d)) :
     Γ ⊢[PRAAx] bounded (column (matrix weight argument) j M y) (B+one) (unit (one*j)) := by
-  have h4j : Γ ⊢[PRAAx] le (num 4*j) p := le_trans (mul_le_mul_left (num 4) (Common.le_of_lt_succ hj)) h4
+  have h4j : Γ ⊢[PRAAx] le (num 4*j) p := by ipra_le!
   have raw := cap_row weight argument M N d y C B p j hMN hw ha hC hcan wide obs hj
-  have e4 : Γ ⊢[PRAAx] unit (num 3*j)*unit j ≐ unit (num 4*j) :=
-    (pw_add two (num 3*j) j).eqSymm.eqTrans (congrAp2 powF (by ipra_ring) (.eqRefl two))
-  have small₁ : Γ ⊢[PRAAx] le (unit (num 3*j)*unit j) (unit p) :=
-    le_congr e4.eqSymm (.eqRefl _) (pw_le_pw_exp Common.one_le_two h4j)
-  have small₂ : Γ ⊢[PRAAx] le (unit j) (unit (num 5*j)) :=
-    pw_le_pw_exp Common.one_le_two
-      (le_congr (one_mul j) (.eqRefl _) (mul_le_mul_right j (Common.one_le_succ (num 4))))
-  have main : Γ ⊢[PRAAx] bounded (column (matrix weight argument) j M y) (B+one) (unit j) :=
-    bounded_radius_mono _ _ _ _ _ (positive_product _ _ (unit_positive p) (unit_positive (num 5*j)))
-      (unit_positive j) (pay_high _ _ _ _ _ small₁ small₂) raw
-  exact bound_congr (.eqRefl _) (.eqRefl _) (congrAp2 powF (one_mul j).eqSymm (.eqRefl two)) main
+  have small₁ : Γ ⊢[PRAAx] le (unit (num 3*j)*unit j) (unit p) := by
+    ipra_pow_le with [h4j] using [unit]
+  have small₂ : Γ ⊢[PRAAx] le (unit j) (unit (num 5*j)) := by
+    ipra_pow_le using [unit]
+  have main := bounded_radius_mono _ _ _ _ _ (positive_product _ _ (unit_positive p) (unit_positive (num 5*j)))
+    (unit_positive j) (pay_high _ _ _ _ _ small₁ small₂) raw
+  exact bound_congr (.eqRefl _) (.eqRefl _) (by ipra_pow_eq using [unit]) main
 
 /-- `c_j(M) ≤ (B+1) / 2^(5j)` for `j ≤ I`, if `I ≤ d` and `8 I ≤ p`. -/
 theorem low_caps (weight argument : PTm 2) (M N d I y C B p : PTm n)

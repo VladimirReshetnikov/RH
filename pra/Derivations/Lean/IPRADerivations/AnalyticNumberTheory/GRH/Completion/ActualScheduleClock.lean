@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ActualLaplaceStep
+import IPRADerivations.Foundations.PowerTactics
 
 /-!
 # A concrete demand, degree and cap schedule for the actual Laplace continuation
@@ -98,22 +99,15 @@ private theorem five_succ : Γ ⊢[PRAAx] (num 5 : PTm n) ≐ succ (num 4) := .e
 /-- `⌊10(4(s+1)+k+e)/5⌋ ∸ 1 + 1 = 2(4(s+1)+k+e)`. -/
 private theorem exact_division (s k e p : PTm n) (hp : Γ ⊢[PRAAx] p ≐ num 10*(num 4*(s+one)+k+e)) :
     Γ ⊢[PRAAx] succ (pred (quo p (num 5))) ≐ two*(num 4*(s+one)+k+e) := by
-  have hq : Γ ⊢[PRAAx] quo p (num 5) ≐ succ (two*(num 4*s+k+e)+num 7) :=
+  have qeq : Γ ⊢[PRAAx] quo p (num 5) ≐ succ (num 7+num 8*s+two*k+two*e) :=
     Division.quo_eq_mul five_succ (hp.eqTrans (by ipra_ring))
-  exact (congrSucc ((congrPred hq).eqTrans (pred_succ _))).eqTrans (by ipra_ring)
-
-/-- The demand, with the tail exponent written as `s + 1`. -/
-private theorem demand_expanded (cap : PTm 2) (extra : PTm 3) (t k x : PTm n) :
-    Γ ⊢[PRAAx] ap3 (demand cap extra) t k x ≐
-      num 10*(num 4*(stepClock (inst2 cap t x) (k+two)+binaryLength (two*(two*(inst2 cap t x+one)))+one)+k+
-        inst3 extra t k x) :=
-  demand_at cap extra t k x
+  exact (congrSucc ((congrPred qeq).eqTrans (pred_succ _))).eqTrans (by ipra_ring)
 
 /-- At the demand of the schedule the germ has `2m` coefficients. -/
 theorem degree_succ (cap : PTm 2) (extra : PTm 3) (t k x : PTm n) :
     Γ ⊢[PRAAx] succ (inst3 degreeProgram t (ap3 (demand cap extra) t k x) x) ≐ two*halfDegree cap extra t k x := by
   rw [degree_at]
-  exact exact_division _ k _ _ (demand_expanded cap extra t k x)
+  exact exact_division _ k _ _ (demand_at cap extra t k x)
 
 /-! ### The three clock guards -/
 
@@ -122,17 +116,17 @@ theorem degree_guard (cap : PTm 2) (extra : PTm 3) (t k x : PTm n) :
     Γ ⊢[PRAAx] le (two*stepTail (inst3 (capProgram cap) t (ap3 (demand cap extra) t k x) x) (k+two))
       (succ (inst3 degreeProgram t (ap3 (demand cap extra) t k x) x)) := by
   rw [cap_at]
-  have below : Γ ⊢[PRAAx] le (two*tail cap t k x) (two*halfDegree cap extra t k x) :=
-    le_of_eq_add (d := num 6*tail cap t k x+two*k+two*inst3 extra t k x) (by unfold halfDegree; ipra_ring)
-  exact le_congr (.eqRefl _) (degree_succ cap extra t k x).eqSymm below
+  have hd := degree_succ (Γ := Γ) cap extra t k x
+  unfold halfDegree tail at hd
+  ipra_le! with [hd]
 
 /-- `5(d+1) ≤ p`. -/
 theorem payment_guard (cap : PTm 2) (extra : PTm 3) (t k x : PTm n) :
     Γ ⊢[PRAAx] le (num 5*succ (inst3 degreeProgram t (ap3 (demand cap extra) t k x) x))
       (ap3 (demand cap extra) t k x) := by
-  have exact : Γ ⊢[PRAAx] le (num 5*(two*halfDegree cap extra t k x)) (num 10*halfDegree cap extra t k x) :=
-    le_of_eq_add (d := zero) (by ipra_ring)
-  exact le_congr (congrMul (.eqRefl _) (degree_succ cap extra t k x).eqSymm) (demand_at cap extra t k x).eqSymm exact
+  have hd := degree_succ (Γ := Γ) cap extra t k x
+  have hp := demand_at (Γ := Γ) cap extra t k x
+  ipra_le! with [hd, hp]
 
 /-- `stepClock B (k+2) + 1 + (d+1) ≤ p`. -/
 theorem precision_guard (cap : PTm 2) (extra : PTm 3) (t k x : PTm n) :
@@ -140,31 +134,25 @@ theorem precision_guard (cap : PTm 2) (extra : PTm 3) (t k x : PTm n) :
         succ (inst3 degreeProgram t (ap3 (demand cap extra) t k x) x))
       (ap3 (demand cap extra) t k x) := by
   rw [cap_at]
-  let B := inst2 cap t x
-  let s := stepClock B (k+two)
-  let b := binaryLength (two*(two*(B+one)))
-  let e := inst3 extra t k x
-  have below : Γ ⊢[PRAAx] le (succ s+two*(num 4*(s+b+one)+k+e)) (num 10*(num 4*(s+b+one)+k+e)) :=
-    le_of_eq_add (d := num 31*s+num 32*b+num 31+num 8*k+num 8*e) (by ipra_ring)
-  exact le_congr (congrAdd (.eqRefl _) (degree_succ cap extra t k x).eqSymm)
-    (demand_expanded cap extra t k x).eqSymm below
+  have hd := degree_succ (Γ := Γ) cap extra t k x
+  have hp := demand_at (Γ := Γ) cap extra t k x
+  unfold halfDegree tail stepTail at hd hp
+  ipra_le! with [hd, hp]
 
 /-- The demand of the stage `t` is at least the argument floor `32 τ + k` of the stage `t+1`. -/
 theorem demand_lower (cap : PTm 2) (extra : PTm 3) (t k x : PTm n) :
     Γ ⊢[PRAAx] le (num 32*tail cap t k x+k) (ap3 (demand cap extra) t k x) := by
-  have below : Γ ⊢[PRAAx] le (num 32*tail cap t k x+k) (num 10*halfDegree cap extra t k x) :=
-    le_of_eq_add (d := num 8*tail cap t k x+num 9*k+num 10*inst3 extra t k x) (by unfold halfDegree; ipra_ring)
-  exact le_congr (.eqRefl _) (demand_at cap extra t k x).eqSymm below
+  have hp := demand_at (Γ := Γ) cap extra t k x
+  unfold halfDegree at hp
+  ipra_le! with [hp]
 
 /-- At a final demand `P ≥ 5` the degree `⌊P/5⌋ ∸ 1` satisfies `5(d+1) ≤ P`. -/
 theorem final_payment (T P x : PTm n) (hP : Γ ⊢[PRAAx] le (num 5) P) :
     Γ ⊢[PRAAx] le (num 5*succ (inst3 degreeProgram T P x)) P := by
   rw [degree_at]
   let q := quo P (num 5)
-  have positive : Γ ⊢[PRAAx] le one q :=
-    Division.le_quo_of_mul_le five_succ (le_congr (Common.mul_one_right _).eqSymm (.eqRefl _) hP)
-  have split : Γ ⊢[PRAAx] q ≐ succ (monus q one) :=
-    (eq_add_of_le positive).eqTrans (by ipra_ring)
+  have pos : Γ ⊢[PRAAx] le one q := Division.le_quo_of_mul_le five_succ (by ipra_le!)
+  have split : Γ ⊢[PRAAx] q ≐ succ (monus q one) := (eq_add_of_le pos).eqTrans (by ipra_ring)
   have back : Γ ⊢[PRAAx] succ (pred q) ≐ q :=
     (congrSucc ((congrPred split).eqTrans (pred_succ _))).eqTrans split.eqSymm
   exact le_congr (congrMul (.eqRefl _) back.eqSymm) (.eqRefl _) (Division.mul_quo_le five_succ)

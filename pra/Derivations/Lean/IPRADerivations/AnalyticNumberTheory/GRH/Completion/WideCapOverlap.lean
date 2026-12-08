@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WideCapTruncation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ActualScheduleAssembly
+import IPRADerivations.Foundations.PowerTactics
 
 /-!
 # The quadrature overlap of consecutive stages from the recentring and the truncation
@@ -128,13 +129,10 @@ private theorem overlap_point (X T Y k : PTm n) (hTc : Γ ⊢[PRAAx] canonical T
   have eq : Γ ⊢[PRAAx] GaussianRationalMetric.qsub (qadd X T) X ≐ T :=
     (GaussianRationalSyntheticDivision.qsub_congr (GaussianReciprocalHorner.qadd_commutative X T) (.eqRefl X)).eqTrans
       (GaussianReciprocalHorner.qsub_add_cancel T X hTc)
-  have d1 : Γ ⊢[PRAAx] distanceBounded (qadd X T) X one (unit (succ (k+two))) :=
-    bound_congr eq.eqSymm (.eqRefl _) (.eqRefl _) hT
+  have d1 := bound_congr eq.eqSymm (.eqRefl _) (.eqRefl _) hT
   have tri := distance_triangle_same _ _ _ one one (unit (succ (k+two))) hpos
     (distance_symmetric _ _ _ _ hpos d1) hr
-  have e : Γ ⊢[PRAAx] unit (succ (k+two)) ≐ unit (k+two)*two := pw_succ two (k+two)
-  exact bounded_radius_mono _ _ _ _ _ hpos (unit_positive _)
-    (le_congr (by ipra_ring) ((one_mul _).eqTrans e).eqSymm (le_refl (unit (k+two)*two))) tri
+  exact bounded_radius_mono _ _ _ _ _ hpos (unit_positive _) (by ipra_pow_le using [unit]) tri
 
 private theorem overlap_from_caps (weight argument : PTm 2) (M d d' I y y' B k v : PTm n)
     (low : Γ ⊢[PRAAx] columnCaps weight argument M (succ I) y (B+one) (num 5))
@@ -146,10 +144,8 @@ private theorem overlap_from_caps (weight argument : PTm 2) (M d d' I y y' B k v
     Γ ⊢[PRAAx] distanceBounded (evaluate (buffer weight argument d' M y') (qmul (radiusPoint one (num 8)) v))
       (evaluate (buffer weight argument d M y) (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v)))
       one (unit (k+two)) := by
-  have tb := tail_bound weight argument M d I y B (succ d') v low high h5 hv
-  have small : Γ ⊢[PRAAx] bounded (tailValue weight argument M d (succ d') y v) one (unit (succ (k+two))) :=
-    bounded_radius_mono _ _ _ _ _ (unit_positive _) (unit_positive _)
-      (le_congr (.eqRefl _) (one_mul _).eqSymm guard) tb
+  have small := bounded_radius_mono _ _ _ _ _ (unit_positive _) (unit_positive _)
+    (le_congr (.eqRefl _) (one_mul _).eqSymm guard) (tail_bound weight argument M d I y B (succ d') v low high h5 hv)
   exact overlap_point _ _ _ k (sum_canonical _ _ _) small (recentring_at weight argument M d d' y y' k v rec hv)
 
 /-- The overlap of the quadrature charts of consecutive stages, from the wide germ cap and the
@@ -181,8 +177,8 @@ private theorem five_succ : Γ ⊢[PRAAx] (num 5 : PTm n) ≐ succ (num 4) := .e
 private theorem succ_pred_le (q : PTm n) : Γ ⊢[PRAAx] le (succ (pred q)) (succ q) := by
   refine .orE (zero_or_succ q) ?_ ?_
   · have h : ((q ≐ zero) :: Γ) ⊢[PRAAx] q ≐ zero := Prf.hyp0
-    exact le_congr (congrSucc ((congrPred h).eqTrans pred_zero)).eqSymm (congrSucc h).eqSymm
-      (le_refl (succ zero))
+    ipra_rw [h, pred_zero]
+    exact le_refl (succ zero)
   · exact le_congr Prf.hyp0 (.eqRefl _) (le_succ_self q)
 
 /-- On the concrete schedule, with `m` the half degree, `p = D(t,k,x)`, `d = Dg(t,p,x)` and
@@ -194,38 +190,19 @@ theorem schedule_orders (cap : PTm 2) (extra : PTm 3) (t k x : PTm n) :
     let d' := inst3 degreeProgram (succ t) k x
     Γ ⊢[PRAAx] le m d ⋏ le (num 8*m) p ⋏ le (num 4*d) p ⋏ le (num 5*succ d') (succ m) := by
   intro m p d d'
-  let B := inst2 cap t x
-  let S := stepClock B (k+two)+binaryLength (two*(two*(B+one)))
-  let e := inst3 extra t k x
-  have hm : Γ ⊢[PRAAx] m ≐ num 4*(S+one)+k+e := .eqRefl _
   have hd : Γ ⊢[PRAAx] succ d ≐ two*m := degree_succ cap extra t k x
   have hp : Γ ⊢[PRAAx] p ≐ num 10*m := demand_at cap extra t k x
-  have md : Γ ⊢[PRAAx] le m d := by
-    have h1 : Γ ⊢[PRAAx] two*m ≐ two*(num 4*(S+one)+k+e) := congrMul (.eqRefl two) hm
-    have h2 : Γ ⊢[PRAAx] succ m+(num 4*S+num 3+k+e) ≐ succ (num 4*(S+one)+k+e)+(num 4*S+num 3+k+e) :=
-      congrAdd (congrSucc hm) (.eqRefl _)
-    have below : Γ ⊢[PRAAx] le (succ m) (two*m) :=
-      le_of_eq_add (d := num 4*S+num 3+k+e) (h1.eqTrans ((by ipra_ring : Γ ⊢[PRAAx]
-        two*(num 4*(S+one)+k+e) ≐ succ (num 4*(S+one)+k+e)+(num 4*S+num 3+k+e)).eqTrans h2.eqSymm))
-    exact Common.le_of_lt_succ (le_congr (.eqRefl _) hd.eqSymm below)
-  have m8 : Γ ⊢[PRAAx] le (num 8*m) p := le_of_eq_add (d := two*m) (hp.eqTrans (by ipra_ring))
-  have d4 : Γ ⊢[PRAAx] le (num 4*d) p := by
-    have a : Γ ⊢[PRAAx] le (num 4*d) (num 4*succ d) := mul_le_mul_left (num 4) (le_succ_self d)
-    have b : Γ ⊢[PRAAx] le (num 4*succ d) p :=
-      le_of_eq_add (d := two*m) (hp.eqTrans ((by ipra_ring : Γ ⊢[PRAAx] num 10*m ≐ num 4*(two*m)+two*m).eqTrans
-        (congrAdd (congrMul (.eqRefl _) hd.eqSymm) (.eqRefl _))))
-    exact le_trans a b
+  have hm1 : Γ ⊢[PRAAx] le one m := by dsimp only [m]; unfold halfDegree tail ActualLaplaceStep.stepTail; ipra_le!
+  have md : Γ ⊢[PRAAx] le m d := Common.le_of_lt_succ (by ipra_le! with [hd, hm1])
+  have m8 : Γ ⊢[PRAAx] le (num 8*m) p := by ipra_le! with [hp]
+  have d4 : Γ ⊢[PRAAx] le (num 4*d) p := by ipra_le! with [hd, hp]
   have h5 : Γ ⊢[PRAAx] le (num 5*succ d') (succ m) := by
     show Γ ⊢[PRAAx] le (num 5*succ (inst3 degreeProgram (succ t) k x)) (succ m)
     rw [degree_at]
-    let q := quo k (num 5)
-    have a : Γ ⊢[PRAAx] le (num 5*succ (pred q)) (num 5*succ q) := mul_le_mul_left (num 5) (succ_pred_le q)
-    have b : Γ ⊢[PRAAx] le (num 5*q) k := Division.mul_quo_le five_succ
-    have c : Γ ⊢[PRAAx] le (num 5*succ q) (k+num 5) :=
-      le_congr (by ipra_ring) (.eqRefl _) (Common.add_le_add b (le_refl (num 5)))
-    have f : Γ ⊢[PRAAx] le (k+num 5) (succ m) :=
-      le_of_eq_add (d := num 4*S+e) ((congrSucc hm).eqTrans (by ipra_ring))
-    exact le_trans a (le_trans c f)
+    have ha := succ_pred_le (Γ := Γ) (quo k (num 5))
+    have hb := Division.mul_quo_le (Γ := Γ) (x := k) five_succ
+    dsimp only [m]; unfold halfDegree tail ActualLaplaceStep.stepTail
+    ipra_le! with [ha, hb]
   exact .andI md (.andI m8 (.andI d4 h5))
 
 /-! ### The overlap on the concrete schedule -/

@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WideCapCoefficients
 import IPRADerivations.Combinatorics.BinomialTwo
 import IPRADerivations.Analysis.Exponential.FiniteSeries.Products.GaussianScalarExponentialProductTail
+import IPRADerivations.Foundations.PowerTactics
 
 /-!
 # The truncated part of the recentred short window
@@ -79,42 +80,24 @@ theorem binom_term {k M : PTm n} (X Y : PTm n) (hk : Γ ⊢[PRAAx] le k M) :
 def chartNumerator (e i : PTm n) : PTm n := gb e i*pw (num 4) (monus e i)
 ipra_subst chartNumerator
 
-private theorem four_power (i : PTm n) : Γ ⊢[PRAAx] pw (num 4) i ≐ unit (two*i) := by
-  have four : Γ ⊢[PRAAx] pw two two ≐ num 4 := (Common.pw_two two).eqTrans (by ipra_ring)
-  exact (congrAp2 powF (.eqRefl i) four.eqSymm).eqTrans (pw_pow two two i)
-
 /-- `C(e,i) 4^(e-i) · 4^i ≤ 8^e` for `i ≤ e`. -/
 theorem numerator_cap (e i : PTm n) (hi : Γ ⊢[PRAAx] le i e) :
     Γ ⊢[PRAAx] le (chartNumerator e i*pw (num 4) i) (pw (num 8) e) :=
-  le_congr (by unfold chartNumerator; ipra_ring) (congrAp2 powF (.eqRefl e) (by ipra_ring))
-    (binom_term (num 4) (num 4) hi)
+  le_congr (by unfold chartNumerator; ipra_ring) (by ipra_pow_eq) (binom_term (num 4) (num 4) hi)
 
 /-- `l < S ∸ i` gives `i + l < S`. -/
 theorem offset_range {l S i : PTm n} (hl : Γ ⊢[PRAAx] lt l (monus S i)) : Γ ⊢[PRAAx] lt (i+l) S := by
   refine .orE (le_total i S) ?_ ?_
   · have split : (le i S :: Γ) ⊢[PRAAx] S ≐ i+monus S i := eq_add_of_le Prf.hyp0
-    have step : (le i S :: Γ) ⊢[PRAAx] le (i+succ l) (i+monus S i) :=
-      Common.add_le_add (le_refl i) hl.wk
-    exact le_congr (by ipra_ring) split.eqSymm step
-  · have split : (le S i :: Γ) ⊢[PRAAx] i ≐ S+monus i S := eq_add_of_le Prf.hyp0
-    have zero' : (le S i :: Γ) ⊢[PRAAx] monus S i ≐ zero :=
-      (congrMonus (.eqRefl S) split).eqTrans (monus_add S _)
-    have bad : (le S i :: Γ) ⊢[PRAAx] le (succ l) zero := le_congr (.eqRefl _) zero' hl.wk
-    have e := eq_add_of_le bad
-    exact succ_ne_zero' _ (show (le S i :: Γ) ⊢[PRAAx] succ (l+monus zero (succ l)) ≐ zero from
-      (by ipra_ring : (le S i :: Γ) ⊢[PRAAx] succ (l+monus zero (succ l)) ≐ succ l+monus zero (succ l)).eqTrans e.eqSymm)
+    ipra_le! with [split, hl.wk]
+  · have bad : (le S i :: Γ) ⊢[PRAAx] le (succ l) zero :=
+      le_congr (.eqRefl _) (Prf.hyp0 : (le S i :: Γ) ⊢[PRAAx] monus S i ≐ zero) hl.wk
+    exact succ_ne_zero' _ ((monus_zero (succ l)).eqSymm.eqTrans bad)
 
 /-- The payment shape `A·G·X ≤ A·(U·E)` from `G·F ≤ E` and `X ≤ F·U`. -/
 private theorem pay (A G F E X U : PTm n) (key : Γ ⊢[PRAAx] le (G*F) E) (hx : Γ ⊢[PRAAx] le X (F*U)) :
-    Γ ⊢[PRAAx] le (A*G*X) (A*(U*E)) :=
-  le_trans (mul_le_mul_left (A*G) hx)
-    (le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_left (A*U) key))
-
-/-- `2^a ≤ 4^i · 2^b` from `a ≤ 2i + b`. -/
-private theorem exponent_pay (a i b : PTm n) (h : Γ ⊢[PRAAx] le a (two*i+b)) :
-    Γ ⊢[PRAAx] le (unit a) (pw (num 4) i*unit b) :=
-  le_congr (.eqRefl _) ((pw_add two (two*i) b).eqTrans (congrMul (four_power i).eqSymm (.eqRefl _)))
-    (pw_le_pw_exp Common.one_le_two h)
+    Γ ⊢[PRAAx] le (A*G*X) (A*(U*E)) := by
+  ipra_le!
 
 /-! ### The recentred coefficients -/
 
@@ -151,40 +134,31 @@ private theorem recentred_term (weight argument : PTm 2) (M d I y B h i l : PTm 
     (h5 : Γ ⊢[PRAAx] le (num 5*h) (succ I)) (hhi : Γ ⊢[PRAAx] le h i)
     (hl : Γ ⊢[PRAAx] lt l (monus (succ d) i)) :
     Γ ⊢[PRAAx] bounded (inst2 (recentredBody weight argument) l (recentredData i M y)) (B+one) (unit (num 7*h)) := by
-  let e := i+l
-  let G := chartNumerator e i
-  have he : Γ ⊢[PRAAx] lt e (succ d) := offset_range hl
-  have h8 : Γ ⊢[PRAAx] le one (pw (num 8) e) :=
-    GaussianPolynomialPerturbation.power_positive (num 8) e (le_of_eq_add (d := num 7) (by ipra_ring))
-  have rp : Γ ⊢[PRAAx] bounded (radiusPoint G (pw (num 8) e)) G (pw (num 8) e) := radius_bounded G _ h8
-  have key : Γ ⊢[PRAAx] le (G*pw (num 4) i) (pw (num 8) e) := numerator_cap e i (le_add_right i l)
+  let G := chartNumerator (i+l) i
+  have he : Γ ⊢[PRAAx] lt (i+l) (succ d) := offset_range hl
+  have h8 : Γ ⊢[PRAAx] le one (pw (num 8) (i+l)) := by ipra_pow_le
+  have rp := radius_bounded G _ h8
+  have key := numerator_cap (i+l) i (le_add_right (Γ := Γ) i l)
   refine bound_congr (recentred_body_at weight argument i M y l).eqSymm (.eqRefl _) (.eqRefl _) ?_
-  refine .orE (lt_or_le I e) ?_ ?_
-  · -- `e > I`: the cap `(B+1)/2^e`
-    let Δ := lt I e :: Γ
-    have ce : Δ ⊢[PRAAx] bounded (column (matrix weight argument) e M y) (B+one) (unit (one*e)) :=
-      caps_at weight argument M (succ d) y (B+one) one e high.wk he.wk
+  refine .orE (lt_or_le I (i+l)) ?_ ?_
+  · have ce : (lt I (i+l) :: Γ) ⊢[PRAAx] _ :=
+      caps_at weight argument M (succ d) y (B+one) one (i+l) high.wk he.wk
     have prod := bounded_product _ _ _ _ _ _ (unit_positive _) h8.wk ce rp.wk
-    have linear : Δ ⊢[PRAAx] le (num 7*h) (two*i+one*e) := by
-      have a : Δ ⊢[PRAAx] le (two*h) (two*i) := mul_le_mul_left two hhi.wk
-      have b : Δ ⊢[PRAAx] le (num 5*h) (one*e) :=
-        le_trans h5.wk (le_congr (.eqRefl _) (one_mul e).eqSymm (Prf.hyp0 : Δ ⊢[PRAAx] lt I e))
-      exact le_congr (by ipra_ring) (.eqRefl _) (Common.add_le_add a b)
+    have h5' : (lt I (i+l) :: Γ) ⊢[PRAAx] le (num 5*h) (succ I) := h5.wk
+    have hhi' : (lt I (i+l) :: Γ) ⊢[PRAAx] le h i := hhi.wk
+    have hlt : (lt I (i+l) :: Γ) ⊢[PRAAx] lt I (i+l) := Prf.hyp0
+    have hexp : (lt I (i+l) :: Γ) ⊢[PRAAx] le (unit (num 7*h)) (pw (num 4) i*unit (one*(i+l))) := by
+      ipra_pow_le with [h5', hhi', hlt] using [unit]
     exact bounded_radius_mono _ _ _ _ _ (positive_product _ _ (unit_positive _) h8.wk) (unit_positive _)
-      (pay (B+one) G (pw (num 4) i) (pw (num 8) e) (unit (num 7*h)) (unit (one*e)) key.wk
-        (exponent_pay _ _ _ linear)) prod
-  · -- `e ≤ I`: the cap `(B+1)/2^(5e)`
-    let Δ := le e I :: Γ
-    have ce : Δ ⊢[PRAAx] bounded (column (matrix weight argument) e M y) (B+one) (unit (num 5*e)) :=
-      caps_at weight argument M (succ I) y (B+one) (num 5) e low.wk (Common.lt_succ_of_le Prf.hyp0)
+      (pay (B+one) G (pw (num 4) i) (pw (num 8) (i+l)) (unit (num 7*h)) (unit (one*(i+l))) key.wk hexp) prod
+  · have ce : (le (i+l) I :: Γ) ⊢[PRAAx] _ :=
+      caps_at weight argument M (succ I) y (B+one) (num 5) (i+l) low.wk (Common.lt_succ_of_le Prf.hyp0)
     have prod := bounded_product _ _ _ _ _ _ (unit_positive _) h8.wk ce rp.wk
-    have linear : Δ ⊢[PRAAx] le (num 7*h) (two*i+num 5*e) := by
-      have a : Δ ⊢[PRAAx] le (two*h) (two*i) := mul_le_mul_left two hhi.wk
-      have b : Δ ⊢[PRAAx] le (num 5*h) (num 5*e) := mul_le_mul_left (num 5) (le_trans hhi.wk (le_add_right i l))
-      exact le_congr (by ipra_ring) (.eqRefl _) (Common.add_le_add a b)
+    have hhi' : (le (i+l) I :: Γ) ⊢[PRAAx] le h i := hhi.wk
+    have hexp : (le (i+l) I :: Γ) ⊢[PRAAx] le (unit (num 7*h)) (pw (num 4) i*unit (num 5*(i+l))) := by
+      ipra_pow_le with [hhi'] using [unit]
     exact bounded_radius_mono _ _ _ _ _ (positive_product _ _ (unit_positive _) h8.wk) (unit_positive _)
-      (pay (B+one) G (pw (num 4) i) (pw (num 8) e) (unit (num 7*h)) (unit (num 5*e)) key.wk
-        (exponent_pay _ _ _ linear)) prod
+      (pay (B+one) G (pw (num 4) i) (pw (num 8) (i+l)) (unit (num 7*h)) (unit (num 5*(i+l))) key.wk hexp) prod
 
 /-- `|r_i| ≤ (d+1)(B+1)/2^(7h)` for `i ≥ h`. -/
 theorem recentred_bound (weight argument : PTm 2) (M d I y B h i : PTm n)
@@ -280,7 +254,7 @@ theorem truncation_bound (weight argument : PTm 2) (M N d I h y C B p s v : PTm 
   have low := low_caps weight argument M N d I y C B p hMN hw ha hC hcan circle obs hI h8
   have high := high_caps weight argument M N d y C B p hMN hw ha hC hcan circle obs h4
   exact bounded_radius_mono _ _ _ _ _ (unit_positive _) (unit_positive _)
-    (le_congr (.eqRefl _) (one_mul _).eqSymm guard) (tail_bound weight argument M d I y B h v low high h5 hv)
+    (by ipra_le! with [guard]) (tail_bound weight argument M d I y B h v low high h5 hv)
 
 #print axioms recentred_bound
 #print axioms tail_bound
