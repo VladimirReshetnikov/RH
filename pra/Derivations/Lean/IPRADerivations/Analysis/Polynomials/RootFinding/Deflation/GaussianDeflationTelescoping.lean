@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Polynomials.RootFinding.Deflation.GaussianRationalDeflation
 import IPRADerivations.Analysis.Polynomials.Elimination.Vandermonde.GaussianVandermondeNewtonPolynomials
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # The exact residual sum of the computed deflation loop
@@ -49,19 +50,11 @@ theorem residual_body_at (step : PR 3) (C N e f i : PTm n) :
     Γ ⊢[PRAAx] inst2 (residualBody step) i (data C N e f) ≐ residual step C N e f i := by
   have tail := snd_pair (Γ := Γ) N (pairT C (pairT e f))
   have rest := (congrSnd tail).eqTrans (snd_pair C (pairT e f))
+  dsimp only [data]
   simp only [residualBody, inst2, subst_residual, subst_fstT, subst_sndT, Syn.subst_var,
     Matrix.cons_val_zero, Matrix.cons_val_one]
-  simpa only [subst_residual, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-    Matrix.cons_val_three, Matrix.cons_val_four, Matrix.head_cons, Matrix.tail_cons] using
-    Prf.eqCongr (Γ := Γ) (residual step (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-      (σ := ![fstT (sndT (data C N e f)), fstT (data C N e f), fstT (sndT (sndT (data C N e f))),
-        sndT (sndT (sndT (data C N e f))), i]) (σ' := ![C, N, e, f, i]) (fun r => by
-          fin_cases r
-          · exact tail.fstE
-          · exact fst_pair _ _
-          · exact rest.fstE
-          · exact rest.sndE
-          · exact .eqRefl _)
+  ipra_congr (residual step (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
+    with [tail.fstE, fst_pair _ _, rest.fstE, rest.sndE, .eqRefl _] using [subst_residual]
 
 theorem residuals_length (step : PR 3) (C N e f : PTm n) :
     Γ ⊢[PRAAx] length (residuals step C N e f) ≐ N := sequence_length _ _ _
@@ -81,14 +74,11 @@ ipra_subst residualSum
 theorem sum_body_at (S R y i : PTm n) :
     Γ ⊢[PRAAx] inst2 sumBody i (sumData S R y) ≐ qmul (entry R i) (differenceProduct S y i) := by
   have tail := snd_pair (Γ := Γ) S (pairT R y)
-  have productEq : Γ ⊢[PRAAx] differenceProduct (fstT (sumData S R y)) (sndT (sndT (sumData S R y))) i ≐
-      differenceProduct S y i := by
-    ipra_congr (differenceProduct (var 0) (var 1) (var 2) : PTm 3) with
-      [(show _ ⊢[PRAAx] fstT (sumData S R y) ≐ S from fst_pair _ _),
-        (show _ ⊢[PRAAx] sndT (sndT (sumData S R y)) ≐ y from tail.sndE), .eqRefl i]
+  dsimp only [sumData]
   simp only [sumBody, inst2, GaussianRationalHorner.subst_qmul, GaussianVandermondeNewtonPolynomials.subst_differenceProduct,
     Foundations.MasterCertificate.subst_entry, subst_fstT, subst_sndT, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  exact qmul_congr (Foundations.SequenceComposition.entry_congr tail.fstE (.eqRefl i)) productEq
+  refine qmul_congr (Foundations.SequenceComposition.entry_congr tail.fstE (.eqRefl i)) ?_
+  ipra_congr (differenceProduct (var 0) (var 1) (var 2) : PTm 3) with [fst_pair _ _, tail.sndE, .eqRefl i]
 
 theorem residual_sum_zero (S R y : PTm n) : Γ ⊢[PRAAx] residualSum S R zero y ≐ qzero := GaussianRationalFiniteSum.sum_zero _ _
 theorem residual_sum_succ (S R j y : PTm n) :
@@ -106,46 +96,40 @@ ipra_subst invariant
 theorem invariant_base (step : PR 3) (C N e f y : PTm n) :
     Γ ⊢[PRAAx] invariant step C N e f zero y := by
   refine .impI ?_
-  let Δ := le zero N :: Γ
-  have p := evaluate_congr (Γ := Δ) (polynomial_zero step C N e f) (.eqRefl y)
-  have unit := GaussianRationalFiniteProduct.raw_one_left (Γ := Δ) (evaluate C y)
-  exact ((qadd_congr (residual_sum_zero _ _ _)
-    ((qmul_congr (difference_zero _ _) p).eqTrans (unit.eqTrans (recode_eq _ (horner_canonical _ _ _))))).eqTrans
+  exact ((qadd_congr (residual_sum_zero _ _ _) ((qmul_congr (difference_zero _ _) (evaluate_congr (polynomial_zero step C N e f) (.eqRefl y))).eqTrans
+    ((GaussianRationalFiniteProduct.raw_one_left (evaluate C y)).eqTrans (recode_eq _ (horner_canonical _ _ _))))).eqTrans
       (qzero_add (evaluate C y) (horner_canonical _ _ _))).eqSymm
 
 theorem invariant_step (step : PR 3) (C N e f j y : PTm n)
     (hC : Γ ⊢[PRAAx] length C ≐ succ N) (hM : Γ ⊢[PRAAx] entry C zero ≐ qone)
     (ih : Γ ⊢[PRAAx] invariant step C N e f j y) :
     Γ ⊢[PRAAx] invariant step C N e f (succ j) y := by
-  let S := roots step C N e f N
-  let R := residuals step C N e f
-  let B := differenceProduct S y j
-  let L := residualSum S R j y
-  let Z := qsub y (rootAt step C N e f j)
-  let V := evaluate (polynomial step C N e f (succ j)) y
-  let E := residual step C N e f j
   ipra_enter [hj]
-  have split := stage_division step C N e f j y hC.wk hM.wk hj
-  have fac : lt j N :: Γ ⊢[PRAAx] differenceProduct S y (succ j) ≐ qmul B Z :=
-    (difference_succ S y j).eqTrans (qmul_congr (.eqRefl _) (qsub_congr (.eqRefl _) (roots_lookup step C N e f N j hj)))
-  have term : lt j N :: Γ ⊢[PRAAx] residualSum S R (succ j) y ≐ qadd L (qmul E B) :=
-    (residual_sum_succ S R j y).eqTrans (qadd_congr (.eqRefl _) (qmul_congr (residuals_lookup step C N e f j hj) (.eqRefl _)))
-  have expansion : lt j N :: Γ ⊢[PRAAx] qadd L (qmul B (qadd (qmul Z V) E)) ≐
-      qadd (qadd L (qmul E B)) (qmul (qmul B Z) V) :=
-    (qadd_congr (.eqRefl _) ((qmul_add B (qmul Z V) E).eqTrans
-      ((qadd_congr (qmul_associative _ _ _).eqSymm (qmul_commutative _ _)).eqTrans
-        (qadd_commutative _ _)))).eqTrans (qadd_associative _ _ _).eqSymm
+  have fac : lt j N :: Γ ⊢[PRAAx] differenceProduct (roots step C N e f N) y (succ j) ≐
+      qmul (differenceProduct (roots step C N e f N) y j) (qsub y (rootAt step C N e f j)) :=
+    (difference_succ _ y j).eqTrans (qmul_congr (.eqRefl _) (qsub_congr (.eqRefl _) (roots_lookup step C N e f N j hj)))
+  have term : lt j N :: Γ ⊢[PRAAx] residualSum (roots step C N e f N) (residuals step C N e f) (succ j) y ≐
+      qadd (residualSum (roots step C N e f N) (residuals step C N e f) j y)
+        (qmul (residual step C N e f j) (differenceProduct (roots step C N e f N) y j)) :=
+    (residual_sum_succ _ _ j y).eqTrans (qadd_congr (.eqRefl _) (qmul_congr (residuals_lookup step C N e f j hj) (.eqRefl _)))
+  have exp : lt j N :: Γ ⊢[PRAAx] qadd (residualSum (roots step C N e f N) (residuals step C N e f) j y)
+        (qmul (differenceProduct (roots step C N e f N) y j)
+          (qadd (qmul (qsub y (rootAt step C N e f j)) (evaluate (polynomial step C N e f (succ j)) y)) (residual step C N e f j))) ≐
+      qadd (qadd (residualSum (roots step C N e f N) (residuals step C N e f) j y)
+          (qmul (residual step C N e f j) (differenceProduct (roots step C N e f N) y j)))
+        (qmul (qmul (differenceProduct (roots step C N e f N) y j) (qsub y (rootAt step C N e f j)))
+          (evaluate (polynomial step C N e f (succ j)) y)) :=
+    (qadd_congr (.eqRefl _) ((qmul_add _ _ _).eqTrans ((qadd_congr (qmul_associative _ _ _).eqSymm (qmul_commutative _ _)).eqTrans
+      (qadd_commutative _ _)))).eqTrans (qadd_associative _ _ _).eqSymm
   exact (.impE ih.wk (le_of_lt hj) : _ ⊢[PRAAx] _).eqTrans
-    ((qadd_congr (.eqRefl _) (qmul_congr (.eqRefl _) split)).eqTrans
-      (expansion.eqTrans (qadd_congr term.eqSymm (qmul_congr fac.eqSymm (.eqRefl _)))))
+    ((qadd_congr (.eqRefl _) (qmul_congr (.eqRefl _) (stage_division step C N e f j y hC.wk hM.wk hj))).eqTrans
+      (exp.eqTrans (qadd_congr term.eqSymm (qmul_congr fac.eqSymm (.eqRefl _)))))
 
 theorem prefix_identity (step : PR 3) (C N e f j y : PTm n)
     (hC : Γ ⊢[PRAAx] length C ≐ succ N) (hM : Γ ⊢[PRAAx] entry C zero ≐ qone) :
     Γ ⊢[PRAAx] invariant step C N e f j y := by
-  have cs : Γ.map Fm.shift ⊢[PRAAx] length (Syn.shift C) ≐ succ (Syn.shift N) := by
-    simpa [Fm.shift, Syn.shift] using hC.shift
-  have ms : Γ.map Fm.shift ⊢[PRAAx] entry (Syn.shift C) zero ≐ qone := by
-    simpa [Fm.shift, Syn.shift] using hM.shift
+  have cs : Γ.map Fm.shift ⊢[PRAAx] length (Syn.shift C) ≐ succ (Syn.shift N) := by simpa [Fm.shift, Syn.shift] using hC.shift
+  have ms : Γ.map Fm.shift ⊢[PRAAx] entry (Syn.shift C) zero ≐ qone := by simpa [Fm.shift, Syn.shift] using hM.shift
   have all : Γ ⊢[PRAAx] .all (invariant step (Syn.shift C) (Syn.shift N) (Syn.shift e)
       (Syn.shift f) (var 0) (Syn.shift y)) := by
     ipra_qfind (⟨le_QF _ _, trivial⟩) [subst_invariant]
@@ -156,12 +140,10 @@ theorem prefix_identity (step : PR 3) (C N e f j y : PTm n)
 theorem final_evaluation (step : PR 3) (C N e f y : PTm n)
     (hC : Γ ⊢[PRAAx] length C ≐ succ N) (hM : Γ ⊢[PRAAx] entry C zero ≐ qone) :
     Γ ⊢[PRAAx] evaluate (polynomial step C N e f N) y ≐ qone := by
-  let P := polynomial step C N e f N
   have h := polynomial_invariant step C N e f N hC hM (le_refl N)
-  have len : Γ ⊢[PRAAx] length P ≐ one := (.andE₁ h : Γ ⊢[PRAAx] _).eqTrans (congrSucc (monus_self N))
-  exact (congrAp3 hornerF len (.eqRefl P) (.eqRefl y)).eqTrans
-    ((horner_succ P y zero).eqTrans
-      ((qadd_congr ((qmul_congr (horner_zero P y) (.eqRefl _)).eqTrans (qmul_zero_left _)) (.andE₂ h)).eqTrans
+  exact (congrAp3 hornerF ((.andE₁ h : Γ ⊢[PRAAx] _).eqTrans (congrSucc (monus_self N))) (.eqRefl _) (.eqRefl y)).eqTrans
+    ((horner_succ _ y zero).eqTrans
+      ((qadd_congr ((qmul_congr (horner_zero _ y) (.eqRefl _)).eqTrans (qmul_zero_left _)) (.andE₂ h)).eqTrans
         (qzero_add _ qone_canonical)))
 
 theorem telescoping_evaluation (step : PR 3) (C N e f y : PTm n)
@@ -169,15 +151,12 @@ theorem telescoping_evaluation (step : PR 3) (C N e f y : PTm n)
     Γ ⊢[PRAAx] qsub (evaluate C y)
       (evaluate (GaussianVandermondeNewtonPolynomials.polynomial (roots step C N e f N) N) y) ≐
       residualSum (roots step C N e f N) (residuals step C N e f) N y := by
-  let S := roots step C N e f N
-  let L := residualSum S (residuals step C N e f) N y
-  have eq := Prf.impE (prefix_identity step C N e f N y hC hM) (le_refl N)
-  let prod := differenceProduct S y N
-  have last := (qmul_congr (.eqRefl prod) (final_evaluation step C N e f y hC hM)).eqTrans
+  have last := (qmul_congr (.eqRefl _) (final_evaluation step C N e f y hC hM)).eqTrans
     (qmul_one_right _ (GaussianRationalFiniteProduct.product_canonical GaussianVandermondeNewtonPolynomials.differenceBody N
-      (GaussianVandermondeNewtonPolynomials.differenceData S y)))
-  exact (qsub_congr (eq.eqTrans (qadd_congr (.eqRefl L) last)) (evaluation_product S N y)).eqTrans
-    (qsub_add_cancel L prod (GaussianRationalFiniteSum.sum_canonical _ _ _))
+      (GaussianVandermondeNewtonPolynomials.differenceData (roots step C N e f N) y)))
+  exact (qsub_congr ((Prf.impE (prefix_identity step C N e f N y hC hM) (le_refl N)).eqTrans
+    (qadd_congr (.eqRefl _) last)) (evaluation_product _ N y)).eqTrans
+    (qsub_add_cancel _ _ (GaussianRationalFiniteSum.sum_canonical _ _ _))
 
 theorem actual_deflation_residual_sum_evaluation_closed (step : PR 3) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 5

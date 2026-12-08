@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Polynomials.Horner.GaussianRationalHornerPrefixTaylor
 import IPRADerivations.Analysis.Gamma.EulerProducts.OriginalPrefixes.GaussianGammaDeflatedPrefixTaylor
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # A scale-sensitive all-order tail for the actual deflated P polynomials
@@ -53,40 +54,32 @@ ipra_subst numerator
 ipra_subst denominator
 
 theorem original_degree (q R d : PTm n) : Γ ⊢[PRAAx] totalDegree q R (succ d) ≐ succ (degree q R d) := by
-  unfold totalDegree GaussianGammaFiniteCoefficientPolynomial.totalDegree degree
-  ipra_ring
+  unfold totalDegree GaussianGammaFiniteCoefficientPolynomial.totalDegree degree; ipra_ring
 
 theorem degree_guard (q R d : PTm n) : Γ ⊢[PRAAx] le d (degree q R d) :=
-  (succ_monus_succ _ _).eqSymm.eqTrans
-    (le_congr (.eqRefl _) (original_degree q R d) (degree_dominates q R (succ d)))
+  (succ_monus_succ _ _).eqSymm.eqTrans (le_congr (.eqRefl _) (original_degree q R d) (degree_dominates q R (succ d)))
 
 theorem original_length (q R d : PTm n) : Γ ⊢[PRAAx] length (coefficients q R d) ≐ succ (succ (degree q R d)) :=
-  (GaussianGammaFiniteCoefficientPolynomial.polynomial_length
-    (GaussianGammaCofinalCoefficientName.coefficientPrecision (stage q (succ d)) (two*R)) (two*R)
-    (GaussianGammaCofinalCoefficientName.degreeCutoff (stage q (succ d)) (two*R))
-    (GaussianGammaCofinalCoefficientName.exponentialCutoff (stage q (succ d)) (two*R))).eqTrans
-      (congrSucc (original_degree q R d))
+  (GaussianGammaFiniteCoefficientPolynomial.polynomial_length _ (two*R) _ _).eqTrans (congrSucc (original_degree q R d))
 
 theorem shifted_reader (q R d e : PTm n) (he : Γ ⊢[PRAAx] le e d) : Γ ⊢[PRAAx]
     reader q R (succ d) (succ e) ≐ GaussianBalancedRadiusSyntax.coefficient (coefficients q R d) (degree q R d) e :=
   (GaussianRationalLowCoefficientConvolution.exponent_inside _ _ _
     (le_trans ((succ_monus_succ _ _).eqTrans he) (degree_dominates q R (succ d)))).eqTrans
-      (Foundations.SequenceComposition.entry_congr (.eqRefl _)
-        ((congrMonus (original_degree q R d) (.eqRefl _)).eqTrans (succ_monus_succ _ _)))
+      (Foundations.SequenceComposition.entry_congr (.eqRefl _) ((congrMonus (original_degree q R d) (.eqRefl _)).eqTrans (succ_monus_succ _ _)))
 
 theorem original_term_error (q r R d w e : PTm n) (hR : Γ ⊢[PRAAx] le one R)
     (he : Γ ⊢[PRAAx] le e d) (hw : Γ ⊢[PRAAx] bounded w one one) : Γ ⊢[PRAAx]
     distanceBounded (term (coefficients q R d) (degree q R d) w e) (GaussianGammaDeflatedPrefixTaylor.term r w e)
-      (rowNumerator q r R d) (rowDenominator q r) := by
-  have raw := GaussianNamedDifferenceQuotient.scale_distance (GaussianRationalReciprocal.power w e)
-    (reader q R (succ d) (succ e)) (GaussianGammaHigherCoefficientName.sample r (succ e))
-    one (rowNumerator q r R d) (rowDenominator q r)
-    (positive_product _ _ (unit_positive q) (unit_positive r)) (GaussianGammaCanonicalPrefixTaylor.unit_power_bound w e hw)
-    (original_reader_to_canonical q r R (succ d) (succ e) hR ((succ_monus_succ _ _).eqTrans he))
-  exact distance_congr
-    ((GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans
+      (rowNumerator q r R d) (rowDenominator q r) :=
+  distance_congr ((GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans
       (GaussianRationalSyntheticDivision.qmul_congr (shifted_reader q R d e he) (.eqRefl _)))
-    (GaussianRationalPowerAlgebra.qmul_commutative _ _) (one_mul _) (.eqRefl _) raw
+    (GaussianRationalPowerAlgebra.qmul_commutative _ _) (one_mul _) (.eqRefl _)
+    (GaussianNamedDifferenceQuotient.scale_distance (GaussianRationalReciprocal.power w e)
+      (reader q R (succ d) (succ e)) (GaussianGammaHigherCoefficientName.sample r (succ e))
+      one (rowNumerator q r R d) (rowDenominator q r) (positive_product _ _ (unit_positive q) (unit_positive r))
+      (GaussianGammaCanonicalPrefixTaylor.unit_power_bound w e hw)
+      (original_reader_to_canonical q r R (succ d) (succ e) hR ((succ_monus_succ _ _).eqTrans he)))
 
 theorem prefix_step (q r R d w k : PTm n) (hR : Γ ⊢[PRAAx] le one R)
     (hw : Γ ⊢[PRAAx] bounded w one one) (hk : Γ ⊢[PRAAx] le k d)
@@ -105,7 +98,8 @@ theorem original_prefix_error (q r R d w : PTm n) (hR : Γ ⊢[PRAAx] le one R)
       (succ d*rowNumerator q r R d) (rowDenominator q r) := by
   have rs : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift R) := by simpa [Fm.shift,Syn.shift] using hR.shift
   have ws : Γ.map Fm.shift ⊢[PRAAx] bounded (Syn.shift w) one one := by simpa [Fm.shift,Syn.shift] using hw.shift
-  refine GaussianGammaCanonicalPrefixTaylor.power_prefix_distance GaussianGammaDeflatedPrefixTaylor.body (coefficients q R d) (degree q R d) w (succ d) (GaussianGammaDeflatedPrefixTaylor.data r w)
+  refine GaussianGammaCanonicalPrefixTaylor.power_prefix_distance GaussianGammaDeflatedPrefixTaylor.body
+    (coefficients q R d) (degree q R d) w (succ d) (GaussianGammaDeflatedPrefixTaylor.data r w)
     (rowNumerator q r R d) (rowDenominator q r) ((succ_monus_succ _ _).eqTrans (degree_guard q R d))
     (positive_product _ _ (unit_positive q) (unit_positive r)) ?_
   let Δ := lt (var 0) (succ (Syn.shift d)) :: Γ.map Fm.shift
@@ -125,19 +119,16 @@ theorem original_finite_taylor (q r R d w a b : PTm n) (hR : Γ ⊢[PRAAx] le on
     (GaussianGammaCofinalCoefficientName.degreeCutoff (stage q (succ d)) (two*R))
     (GaussianGammaCofinalCoefficientName.exponentialCutoff (stage q (succ d)) (two*R))
     (GaussianGammaExponentCoefficientPolynomial.original_cutoff_positive R hR)
-  have count : Γ ⊢[PRAAx] le (succ (degree q R d)) (length (coefficients q R d)) :=
-    le_congr (.eqRefl _) (original_length q R d).eqSymm (le_succ_self _)
   have tail := GaussianRationalHornerPrefixTaylor.original_prefix_tail (coefficients q R d) (degree q R d) d w
-    (GaussianGammaUnitCoefficientMass.budget (two*R)) one a b count (degree_guard q R d) (le_refl one) hb hab mass hw
+    (GaussianGammaUnitCoefficientMass.budget (two*R)) one a b
+    (le_congr (.eqRefl _) (original_length q R d).eqSymm (le_succ_self _)) (degree_guard q R d) (le_refl one) hb hab mass hw
   have actual := distance_congr (congrAp3 GaussianRationalHorner.hornerF (original_degree q R d).eqSymm (.eqRefl _) (.eqRefl _))
     (.eqRefl _) (.eqRefl _) (.eqRefl _) tail
-  have lastBound := original_prefix_error q r R d w hR (GaussianShrinkingPolynomialTail.shrinking_disk_unit w a b hb hab hw)
-  have hd := positive_product (Γ := Γ) _ _ (unit_positive q) (unit_positive r)
-  have hp := GaussianFactorBudget.power_positive b (succ d) hb
   have joined := GaussianReconstructionRoots.distance_triangle _ _ _ _ _ _ _
-    (positive_product _ _ (le_refl one) hp) hd actual lastBound
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by unfold numerator; ipra_ring)
-    (congrMul (one_mul _) (.eqRefl _)) joined
+    (positive_product _ _ (le_refl one) (GaussianFactorBudget.power_positive b (succ d) hb))
+    (positive_product _ _ (unit_positive q) (unit_positive r))
+    actual (original_prefix_error q r R d w hR (GaussianShrinkingPolynomialTail.shrinking_disk_unit w a b hb hab hw))
+  exact distance_congr (.eqRefl _) (.eqRefl _) (by unfold numerator; ipra_ring) (congrMul (one_mul _) (.eqRefl _)) joined
 
 theorem actual_original_deflated_polynomial_shrinking_taylor_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 7
     ((le one (var 2) ⋏ (le one (var 6) ⋏ (le (var 5) (var 6) ⋏ bounded (var 4) (var 5) (var 6)))) ⟶

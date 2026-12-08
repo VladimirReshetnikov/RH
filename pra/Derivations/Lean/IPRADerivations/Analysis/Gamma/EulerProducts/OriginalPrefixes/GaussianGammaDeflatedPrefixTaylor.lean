@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.Gamma.EulerProducts.CanonicalProducts.Coefficients.GaussianGammaCanonicalPrefixTaylor
 import IPRADerivations.Analysis.Gamma.EulerProducts.CanonicalProducts.Coefficients.GaussianGammaCanonicalCoefficientRecurrence
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalPowerNonzero
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
 
 /-!
 # Branchless finite cancellation of the leading P factor
@@ -47,22 +48,20 @@ theorem prefix_succ (r w k : PTm n) : Γ ⊢[PRAAx]
     prefixValue r w (succ k) ≐ qadd (prefixValue r w k) (term r w k) :=
   (GaussianRationalFiniteSum.sum_succ body k _).eqTrans (qadd_congr (.eqRefl _) (body_at r w k))
 
+private theorem canonical_zero_body (r w : PTm n) : Γ ⊢[PRAAx]
+    inst2 GaussianGammaCanonicalPrefixTaylor.body zero (GaussianGammaCanonicalPrefixTaylor.data r w) ≐ qzero :=
+  (GaussianGammaCanonicalPrefixTaylor.body_at r w zero).eqTrans
+    ((qmul_congr (GaussianGammaCanonicalCoefficientRecurrence.canonical_zero r) (.eqRefl _)).eqTrans (qmul_zero_left _))
+
 theorem canonical_prefix_zero (r w : PTm n) : Γ ⊢[PRAAx] canonicalPrefix r w one ≐ qzero := by
-  have row : Γ ⊢[PRAAx] canonicalTerm r w zero ≐ qzero :=
-    (qmul_congr (GaussianGammaCanonicalCoefficientRecurrence.canonical_zero r) (.eqRefl _)).eqTrans (qmul_zero_left _)
-  exact (GaussianRationalFiniteSum.sum_succ GaussianGammaCanonicalPrefixTaylor.body zero
-    (GaussianGammaCanonicalPrefixTaylor.data r w)).eqTrans
-      ((qadd_congr (GaussianRationalFiniteSum.sum_zero _ _) ((GaussianGammaCanonicalPrefixTaylor.body_at r w zero).eqTrans row)).eqTrans
-        (qzero_add qzero GaussianRationalSyntheticDivision.qzero_canonical))
+  unfold canonicalPrefix one; ipra_qsum_shift with [canonical_zero_body (Γ := Γ) r w]; ipra_qsum_unfold
 
 theorem shifted_term (r w e : PTm n) : Γ ⊢[PRAAx] canonicalTerm r w (succ e) ≐ qmul w (term r w e) :=
   (qmul_congr (.eqRefl _) (power_succ w e)).eqTrans
-    ((GaussianReciprocalHorner.qmul_associative _ _ _).eqSymm.eqTrans
-      (GaussianRationalPowerAlgebra.qmul_commutative _ _))
+    ((GaussianReciprocalHorner.qmul_associative _ _ _).eqSymm.eqTrans (GaussianRationalPowerAlgebra.qmul_commutative _ _))
 
 theorem factor_zero (r w : PTm n) : Γ ⊢[PRAAx] factorLaw r w zero :=
-  (canonical_prefix_zero r w).eqTrans
-    ((qmul_congr (.eqRefl _) (prefix_zero r w)).eqTrans (qmul_zero_right w)).eqSymm
+  (canonical_prefix_zero r w).eqTrans ((qmul_congr (.eqRefl _) (prefix_zero r w)).eqTrans (qmul_zero_right w)).eqSymm
 
 theorem factor_step (r w k : PTm n) (ih : Γ ⊢[PRAAx] factorLaw r w k) : Γ ⊢[PRAAx] factorLaw r w (succ k) := by
   have next := (GaussianRationalFiniteSum.sum_succ GaussianGammaCanonicalPrefixTaylor.body (succ k)
@@ -74,12 +73,10 @@ theorem factor_step (r w k : PTm n) (ih : Γ ⊢[PRAAx] factorLaw r w k) : Γ �
 /-- Exact normalized finite cancellation, with no nonzero input premise. -/
 theorem original_factor (r d w : PTm n) : Γ ⊢[PRAAx]
     taylor r (succ d) w ≐ qmul w (deflatedTaylor r d w) := by
-  have all : Γ ⊢[PRAAx] .all (factorLaw (Syn.shift r) (Syn.shift w) (var 0)) := by
-    ipra_qfind [subst_factorLaw]
-    · exact factor_zero r w
-    · exact factor_step _ _ _ Prf.hyp0
-  change Γ ⊢[PRAAx] factorLaw r w (succ d)
-  simpa only [subst_factorLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE (succ d)
+  ipra_qsum_shift with [canonical_zero_body (Γ := Γ) r w] using [taylor, canonicalPrefix]
+  ipra_qsum_congr using [deflatedTaylor, prefixValue]
+  exact (GaussianGammaCanonicalPrefixTaylor.body_at _ _ _).eqTrans ((shifted_term _ _ _).eqTrans
+    (qmul_congr (.eqRefl _) (body_at _ _ _).eqSymm))
 
 theorem fixed_linear (q R : PTm n) : Γ ⊢[PRAAx] GaussianGammaFiniteCoefficientStability.fixedCoefficient q R one ≐ qone :=
   (GaussianRationalLowCoefficientConvolution.exponent_inside _ _ one
@@ -99,15 +96,13 @@ def zeroLaw (r k : PTm n) : Fm PTm n := prefixValue r qzero (succ k) ≐ qone
 ipra_subst zeroLaw
 
 theorem at_zero (r d : PTm n) : Γ ⊢[PRAAx] deflatedTaylor r d qzero ≐ qone := by
-  have all : Γ ⊢[PRAAx] .all (zeroLaw (Syn.shift r) (var 0)) := by
-    ipra_qfind [subst_zeroLaw]
-    · exact (prefix_succ r qzero zero).eqTrans
-        ((qadd_congr (prefix_zero r qzero) (zero_term r)).eqTrans (qzero_add qone GaussianRationalSyntheticDivision.qone_canonical))
-    · exact (prefix_succ _ qzero _).eqTrans
-        ((qadd_congr Prf.hyp0 (positive_zero_term _ _)).eqTrans
-          (GaussianReciprocalHorner.qadd_zero_right qone GaussianRationalSyntheticDivision.qone_canonical))
-  change Γ ⊢[PRAAx] zeroLaw r d
-  simpa only [subst_zeroLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE d
+  have hTail : Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum (shiftBody body) d (data r qzero) ≐ qzero := by
+    ipra_qsum_zero
+    exact (body_at _ _ _).eqTrans (positive_zero_term _ _)
+  unfold deflatedTaylor prefixValue
+  ipra_qsum_shift
+  exact (qadd_congr ((body_at r qzero zero).eqTrans (zero_term r)) hTail).eqTrans
+    (GaussianReciprocalHorner.qadd_zero_right qone GaussianRationalSyntheticDivision.qone_canonical)
 
 def deflatedF : PR 3 := PTm.toPR (deflatedTaylor (var 0) (var 1) (var 2))
 theorem program_at (r d w : PTm n) : Γ ⊢[PRAAx] ap3 deflatedF r d w ≐ deflatedTaylor r d w := by

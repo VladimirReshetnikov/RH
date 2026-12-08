@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.LinearAlgebra.Cofactors.Vectors.RationalCofactorDotProduct
 import IPRADerivations.Analysis.LinearAlgebra.Cofactors.Minors.RationalCofactorOriginalClearing
 import IPRADerivations.Analysis.RationalArithmetic.Spans.RankAndAnnihilators.RationalOriginalAnnihilator
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
 
 /-!
 # The bounded integer annihilator of the original rational rows
@@ -36,7 +37,6 @@ open GaussianRationalRowElimination (dotData subst_dotData)
 open GaussianPolynomialDeterminantTerms (cell)
 open GaussianRationalHorner (qmul)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianRationalFiniteSum (termsEqual multiplyBody multiply_body_at sum_multiply)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode sequence_length)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
@@ -61,58 +61,34 @@ theorem rational_vector_lookup (P d j : PTm n) (hj : Γ ⊢[PRAAx] lt j d) :
 private theorem embed_dot_term (P d i j : PTm n) (hj : Γ ⊢[PRAAx] lt j d) :
     Γ ⊢[PRAAx] inst2 (embedBody dotBody) j (dotData P (rationalVector P d) i) ≐
       qmul (embed (coefficientValue P d j)) (embed (cell P i j)) := by
-  let v := rationalVector P d
-  let a := cell P i j
-  have h := (dot_body_at (Γ := Γ) P v i j).eqTrans
-    (RationalAlgebra.multiply_congr (rational_vector_lookup P d j hj) (.eqRefl a))
+  have h := (dot_body_at (Γ := Γ) P (rationalVector P d) i j).eqTrans
+    (RationalAlgebra.multiply_congr (rational_vector_lookup P d j hj) (.eqRefl (cell P i j)))
   simpa only [embedBody,inst2,RationalGaussianEmbedding.subst_embed] using
-    (embed_congr h).eqTrans (embed_multiply (coefficientValue P d j) a)
-
-private theorem clearing_term (P d i j : PTm n) (hi : Γ ⊢[PRAAx] lt i (length P))
-    (hj : Γ ⊢[PRAAx] lt j d) : Γ ⊢[PRAAx] inst2 clearedBody j (data P d i) ≐
-      inst2 (multiplyBody (embedBody dotBody)) j (pairT (scale P d) (dotData P (rationalVector P d) i)) := by
-  let a := embed (coefficientValue P d j)
-  let b := embed (cell P i j)
-  let D := scale P d
-  have rearrange : Γ ⊢[PRAAx] qmul a (qmul D b) ≐ qmul D (qmul a b) :=
-    GaussianRationalPowerAlgebra.commute_nested a D b
-  exact (cleared_body_at P d i j).eqTrans
-    ((qmul_congr (.eqRefl a) (cleared_cell_scale P d i j hi hj)).eqTrans
-      (rearrange.eqTrans ((multiply_body_at _ _ _ _).eqTrans
-        (qmul_congr (.eqRefl D) (embed_dot_term P d i j hj))).eqSymm))
+    (embed_congr h).eqTrans (embed_multiply (coefficientValue P d j) (cell P i j))
 
 theorem cleared_eq_scaled_original (P d i : PTm n) (hi : Γ ⊢[PRAAx] lt i (length P)) :
     Γ ⊢[PRAAx] clearedDot P d i ≐ qmul (scale P d) (embed (rowDot P d (rationalVector P d) i)) := by
-  let x := data P d i
-  let y := dotData P (rationalVector P d) i
-  let D := scale P d
-  let g := embedBody dotBody
+  refine .eqTrans ?_ (qmul_congr (.eqRefl _) (embed_sum dotBody d (dotData P (rationalVector P d) i)).eqSymm)
   have hi' : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift i) (length (Syn.shift P)) := by
     simpa only [Fm.shift,Syn.shift,subst_lt,Foundations.SequenceComposition.subst_length] using hi.shift
-  have ht : Γ ⊢[PRAAx] termsEqual clearedBody (multiplyBody g) d x (pairT D y) := by
-    refine .allI (.impI ?_)
-    simpa only [x,y,D,g,Syn.shift,subst_data,subst_pairT,subst_scale,subst_dotData,subst_rationalVector] using
-      clearing_term (Syn.shift P) (Syn.shift d) (Syn.shift i) (var 0) hi'.wk Prf.hyp0
-  exact (GaussianRationalFiniteSum.sum_congr_bounded clearedBody (multiplyBody g) d x (pairT D y) ht).eqTrans
-    ((sum_multiply g D d y).eqTrans (qmul_congr (.eqRefl D) (embed_sum dotBody d y).eqSymm))
+  ipra_qsum_congr [hj] using [clearedDot]
+  exact (cleared_body_at _ _ _ _).eqTrans ((qmul_congr (.eqRefl _) (cleared_cell_scale _ _ _ _ hi'.wk hj)).eqTrans
+    ((GaussianRationalPowerAlgebra.commute_nested _ _ _).eqTrans
+      (qmul_congr (.eqRefl _) (embed_dot_term _ _ _ _ hj).eqSymm)))
 
 theorem original_row_zero (P d i : PTm n) (h : Γ ⊢[PRAAx] lt (rank P d) d)
     (hi : Γ ⊢[PRAAx] lt i (length P)) : Γ ⊢[PRAAx] rowDot P d (rationalVector P d) i ≐ scalarZero := by
-  let y := dotData P (rationalVector P d) i
   let q := rowDot P d (rationalVector P d) i
-  have hq : Γ ⊢[PRAAx] RationalNormalForm.wellFormed q := RationalFiniteSum.sum_well_formed dotBody d y
-  have z := cancel_embedded_zero P d q
-    ((cleared_eq_scaled_original P d i hi).eqSymm.eqTrans (cleared_dot_zero P d i h hi))
-  exact (RationalNormalForm.normalize_fixed_point q hq).eqSymm.eqTrans
+  have z := cancel_embedded_zero P d q ((cleared_eq_scaled_original P d i hi).eqSymm.eqTrans (cleared_dot_zero P d i h hi))
+  exact (RationalNormalForm.normalize_fixed_point q (RationalFiniteSum.sum_well_formed _ _ _)).eqSymm.eqTrans
     ((fst_pair (RationalArithmetic.recode q) scalarZero).eqSymm.eqTrans ((congrFst z).eqTrans real_zero))
 
 theorem original_null_rows (P d : PTm n) (h : Γ ⊢[PRAAx] lt (rank P d) d) :
     Γ ⊢[PRAAx] nullRows P (length P) d (rationalVector P d) := by
-  have h' : Γ.map Fm.shift ⊢[PRAAx] lt (rank (Syn.shift P) (Syn.shift d)) (Syn.shift d) := by
-    simpa only [Fm.shift,Syn.shift,subst_lt,RationalMaximalMinors.subst_rank] using h.shift
-  refine .allI (.impI ?_)
-  simpa only [Syn.shift,Foundations.SequenceComposition.subst_length,subst_rationalVector] using
-    original_row_zero (Syn.shift P) (Syn.shift d) (var 0) h'.wk Prf.hyp0
+  unfold nullRows
+  ipra_enter [hi] with [h] using [Foundations.SequenceComposition.subst_length, subst_rationalVector,
+    RationalMaximalMinors.subst_rank]
+  exact original_row_zero _ _ (var 0) h hi
 
 /-- The source uniform bound concerns the integer entries of the returned vector. -/
 def coefficientBounds (P d H w : PTm n) : Fm PTm n := .all
@@ -122,15 +98,10 @@ def coefficientBounds (P d H w : PTm n) : Fm PTm n := .all
 theorem coefficient_bounds (P d H : PTm n) (h : Γ ⊢[PRAAx] lt (rank P d) d)
     (hH : Γ ⊢[PRAAx] le one H) (hP : Γ ⊢[PRAAx] inputMatrix P d H) :
     Γ ⊢[PRAAx] coefficientBounds P d H (vector P d) := by
-  have h' : Γ.map Fm.shift ⊢[PRAAx] lt (rank (Syn.shift P) (Syn.shift d)) (Syn.shift d) := by
-    simpa only [Fm.shift,Syn.shift,subst_lt,RationalMaximalMinors.subst_rank] using h.shift
-  have hH' : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift H) := by
-    simpa [Fm.shift,Syn.shift] using hH.shift
-  have hP' : Γ.map Fm.shift ⊢[PRAAx] inputMatrix (Syn.shift P) (Syn.shift d) (Syn.shift H) := by
-    simpa only [Fm.shift,Syn.shift,RationalMatrixClearingBounds.subst_inputMatrix] using hP.shift
-  refine .allI (.impI ?_)
-  simpa only [Syn.shift,RationalCofactorVector.subst_vector] using
-    vector_bound (Syn.shift P) (Syn.shift d) (Syn.shift H) (var 0) h'.wk Prf.hyp0 hH'.wk hP'.wk
+  unfold coefficientBounds
+  ipra_enter [hj] with [h, hH, hP] using [RationalMaximalMinors.subst_rank,
+    RationalMatrixClearingBounds.subst_inputMatrix, RationalCofactorVector.subst_vector]
+  exact vector_bound _ _ _ (var 0) h hj hH hP
 
 /-- The integer result, its exact rational interpretation and its source bound. -/
 def certificate (P d : PTm n) : Fm PTm n :=

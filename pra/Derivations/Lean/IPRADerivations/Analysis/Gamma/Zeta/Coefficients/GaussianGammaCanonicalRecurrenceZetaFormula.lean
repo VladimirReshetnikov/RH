@@ -1,4 +1,5 @@
 import IPRADerivations.Analysis.Gamma.EulerProducts.CanonicalProducts.Coefficients.GaussianGammaCanonicalCoefficientRecurrence
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
 
 /-!
 # The literal original gamma plus signed-zeta recurrence formula
@@ -41,15 +42,12 @@ theorem zeta_term_congr {p q e f j k : PTm n} (hp : Γ ⊢[PRAAx] p ≐ q)
   ipra_congr (zetaTerm (var 0) (var 1) (var 2) : PTm 3) with [hp, he, hj]
 
 theorem zeta_term_at (p e j : PTm n) : Γ ⊢[PRAAx] inst2 zetaBody j (data p e) ≐ zetaTerm p e j := by
-  simp only [zetaBody,inst2,subst_zetaTerm,
-    subst_fstT,subst_sndT,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
+  simp only [zetaBody,inst2,subst_zetaTerm,subst_fstT,subst_sndT,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
   exact zeta_term_congr (fst_pair _ _) (snd_pair _ _) (.eqRefl _)
 
-theorem index_high (s j : PTm n) (hj : Γ ⊢[PRAAx] lt j s) : Γ ⊢[PRAAx] le two (monus (succ s) j) := by
-  have form : Γ ⊢[PRAAx] monus (succ s) j ≐ succ (succ (monus s (succ j))) :=
-    (congrMonus (congrSucc (AnalyticNumberTheory.Totatives.split_lt hj)) (.eqRefl _)).eqTrans
-      ((congrMonus (by ipra_ring) (.eqRefl _)).eqTrans (add_monus _ _))
-  exact le_congr (.eqRefl _) form.eqSymm
+theorem index_high (s j : PTm n) (hj : Γ ⊢[PRAAx] lt j s) : Γ ⊢[PRAAx] le two (monus (succ s) j) :=
+  le_congr (.eqRefl _) ((congrMonus (congrSucc (AnalyticNumberTheory.Totatives.split_lt hj)) (.eqRefl _)).eqTrans
+    ((congrMonus (by ipra_ring) (.eqRefl _)).eqTrans (add_monus _ _))).eqSymm
     ((succ_monus_succ _ _).eqTrans ((succ_monus_succ _ _).eqTrans (zero_le _)))
 
 theorem original_high_term (p s j : PTm n) (hj : Γ ⊢[PRAAx] lt j s) : Γ ⊢[PRAAx]
@@ -65,13 +63,9 @@ theorem original_gamma_last_term (p s : PTm n) : Γ ⊢[PRAAx]
 theorem original_high_prefix (p s : PTm n) : Γ ⊢[PRAAx]
     GaussianRationalFiniteSum.sum body s (data p (succ s)) ≐
       GaussianRationalFiniteSum.sum zetaBody s (data p (succ s)) := by
-  apply GaussianRationalFiniteSum.sum_congr_bounded
-  refine .allI (.impI ?_)
-  have h := (GaussianGammaCanonicalRecurrenceTerms.canonical_term_at (Γ := lt (var 0) (Syn.shift s) :: Γ.map Fm.shift)
-    (Syn.shift p) (succ (Syn.shift s)) (var 0)).eqTrans
-      ((original_high_term _ _ _ Prf.hyp0).eqTrans (zeta_term_at _ _ _).eqSymm)
-  simpa only [GaussianRationalFiniteSum.termsEqual,GaussianGammaCanonicalRecurrenceTerms.subst_data,
-    PTm.subst_succ,Syn.shift] using h
+  ipra_qsum_congr [hj]
+  exact (GaussianGammaCanonicalRecurrenceTerms.canonical_term_at _ _ _).eqTrans
+    ((original_high_term _ _ _ hj).eqTrans (zeta_term_at _ _ _).eqSymm)
 
 theorem original_zeta_zero_term (p e : PTm n) : Γ ⊢[PRAAx] zetaTerm p e zero ≐ qzero :=
   (qmul_congr (.eqRefl _) (GaussianGammaCanonicalCoefficientRecurrence.canonical_zero p)).eqTrans
@@ -79,17 +73,15 @@ theorem original_zeta_zero_term (p e : PTm n) : Γ ⊢[PRAAx] zetaTerm p e zero 
 
 theorem original_zeta_prefix_without_zero (p s e : PTm n) : Γ ⊢[PRAAx]
     GaussianRationalFiniteSum.sum zetaBody (succ s) (data p e) ≐
-      GaussianRationalFiniteSum.sum (shiftBody zetaBody) s (data p e) :=
-  (GaussianRationalFiniteSum.sum_shift_first _ _ _).eqTrans
-    ((qadd_congr ((zeta_term_at _ _ _).eqTrans (original_zeta_zero_term _ _)) (.eqRefl _)).eqTrans
-      (GaussianRationalSyntheticDivision.qzero_add _ (GaussianRationalFiniteSum.sum_canonical _ _ _)))
+      GaussianRationalFiniteSum.sum (shiftBody zetaBody) s (data p e) := by
+  ipra_qsum_shift with [(zeta_term_at (Γ := Γ) p e zero).eqTrans (original_zeta_zero_term p e)]
 
 theorem original_literal_C42_formula (p s : PTm n) : Γ ⊢[PRAAx]
-    canonicalSum p (succ (succ s)) ≐ formula p s :=
-  (GaussianRationalFiniteSum.sum_succ body (succ s) (data p (succ (succ s)))).eqTrans
-    ((qadd_congr ((original_high_prefix p (succ s)).eqTrans (original_zeta_prefix_without_zero _ _ _))
-      ((GaussianGammaCanonicalRecurrenceTerms.canonical_term_at _ _ _).eqTrans (original_gamma_last_term _ _))).eqTrans
-        (GaussianRationalLinearProduct.qadd_commutative _ _))
+    canonicalSum p (succ (succ s)) ≐ formula p s := by
+  ipra_qsum_unfold using [canonicalSum, formula]
+  exact (qadd_congr ((original_high_prefix p (succ s)).eqTrans (original_zeta_prefix_without_zero _ _ _))
+    ((GaussianGammaCanonicalRecurrenceTerms.canonical_term_at _ _ _).eqTrans (original_gamma_last_term _ _))).eqTrans
+      (GaussianRationalLinearProduct.qadd_commutative _ _)
 
 theorem original_named_sample_formula (p s : PTm n) : Γ ⊢[PRAAx]
     GaussianGammaCanonicalRecurrenceName.sumSample p (succ s) ≐
