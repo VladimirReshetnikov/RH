@@ -73,7 +73,9 @@ the horizontal report. The count is obtained here from the circle cap instead.
 
 Not proved here: `RetainedRootGuard` and `RetainedSourceCircleCap` are hypotheses (in the other two
 forms: `RetainedRootGuard` with `RetainedCircleCap`, or `RetainedRootGuard` with
-`RetainedRootCount` and `RetainedRemainderLower`).
+`RetainedRootCount` and `RetainedRemainderLower`). The circle cap, and with it the root count and
+the remainder floor, are proved in `RetainedVertexCapCircle` and `RetainedVertexCapGoal`, which
+import this module. The root guard has no producer.
 -/
 
 set_option autoImplicit false
@@ -210,9 +212,10 @@ on the ordinate of the vertex. The hypothesis is the derivation, in that context
 
 In words: the computed approximant of the retained L-function is bounded by the report majorant
 (less one unit in 256) on the circle of radius `15/8` about `2 + i·(ordinate of the vertex)`. It
-implies `RetainedCircleCap` (`circle_cap_of_source_cap`). No existing module produces it; the
-existing bound `CountedDiskRetainedTaylorChart.uniform_chart_cap` on the same circle has the
-larger constant `magnitude q J · outerNumerator J`. -/
+implies `RetainedCircleCap` (`circle_cap_of_source_cap`). It is proved in
+`RetainedVertexCapCircle.source_cap`, which imports this module; the bound
+`CountedDiskRetainedTaylorChart.uniform_chart_cap` on the same circle has the larger constant
+`magnitude q J · outerNumerator J` and does not suffice. -/
 def RetainedSourceCircleCap (Γ : List (Fm PTm n)) (N y q : PTm n) : Prop :=
   let Q := lift q
   let J := reportJT Q (lift y)

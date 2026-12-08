@@ -60,7 +60,8 @@ bound at `(k_i, x)` implies the grid bound at `k_i`.
 the moving mesh, horizon and centres are computed from one scale value. If the grid is built from
 the configuration of that block, `retiming` is the bookkeeping statement
 `NearRowsRetiming.agreement` (six equations between field values and one between exponents) and
-`NearRowsRetiming.retiming_of_agreement` closes it. Those equations are not derived anywhere: they
+`NearRowsRetiming.retiming_of_agreement` closes it. Those equations are derived in
+`NearRowsBlockGrid.agreement_rows_on_block`, which imports this module, and not here: they
 need the configuration tower of `originalSource` to commute with substitution of the packed input
 and to respect a provable equality of scales. The readback lemmas that exist
 (`PrimeRemainderSharedSourceStages.later_coarse_at`,
