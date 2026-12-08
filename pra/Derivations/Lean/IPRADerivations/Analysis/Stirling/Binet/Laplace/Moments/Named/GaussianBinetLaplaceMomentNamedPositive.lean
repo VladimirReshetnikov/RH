@@ -4,6 +4,7 @@ import IPRADerivations.Analysis.Gamma.EulerProducts.Weierstrass.GaussianGammaWei
 import IPRADerivations.Analysis.Names.Differences.GaussianNamedStrictOrderDifference
 import IPRADerivations.Analysis.Stirling.Bounds.Multiplicative.GaussianStirlingMultiplicativeBoundsCaps
 import IPRADerivations.Analysis.Stirling.Bounds.Multiplicative.GaussianStirlingMultiplicativeBoundsLog
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.ValueBoundTactics
 
 /-!
 # Strict positivity of the actual improper Binet moments on positive names
@@ -21,7 +22,6 @@ set_option maxHeartbeats 950000
 namespace LeanProofs.IPRA.Analysis.GaussianBinetLaplaceMomentNamedPositive
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open GaussianBinetLaplaceMomentNamed (clock data nameF sample_at frozenData name_regular)
 open GaussianBinetLaplaceMomentPositive (marginPoint)
 open GaussianCoefficientNameBounds (unit unit_positive)
@@ -31,12 +31,11 @@ open GaussianNamedRealOrderEnvelope (envelope order_from_envelope)
 open GaussianNamedRightHalfPlane (source radius)
 open GaussianNamedRightHalfPlaneSigned (certificate realNumerator imagNumerator denominator sign)
 open GaussianPositiveRationalLogarithm (fraction)
-open GaussianRationalHorner (qzero positive_product)
+open GaussianRationalHorner (qzero)
 open GaussianStirlingMultiplicativeBoundsStrictOrder (strictOrder strict_transport)
-open RationalValueBounds (upper upper_congr upper_mono)
+open RationalValueBounds (upper)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (LeanProofs.IPRA.Q.mk Γ t)
 local notation "J" => GaussianBinetLaplaceMomentImproper.nameF
 local notation "floorDenominator" => GaussianBinetLaplaceRealFloor.floorDenominator
 
@@ -46,49 +45,34 @@ theorem margin_denominator_value (S : PTm n) : Γ ⊢[PRAAx]
   exact congrMul (.eqRefl _) (by unfold GaussianBinetKernelRows.lowerDenominator; ipra_ring)
 
 theorem certified_real_cap (q S K : PTm n) (h : Γ ⊢[PRAAx] certificate q S K) :
-    Γ ⊢[PRAAx] le (realNumerator q) (S*denominator q) := by
-  let X := realNumerator q
-  let B := imagNumerator q
-  have raw := GaussianLogGammaEulerResidualRadius.native_norm X B (sign q) h.andE₁.andE₁.andE₁.andE₂
-  exact nat_sqrt_mono
-    (le_trans (le_add_right (X*X) (B*B)) (le_congr raw (.eqRefl _) h.andE₁.andE₂))
+    Γ ⊢[PRAAx] le (realNumerator q) (S*denominator q) :=
+  nat_sqrt_mono (le_trans (le_add_right _ (imagNumerator q*imagNumerator q))
+    (le_congr (GaussianLogGammaEulerResidualRadius.native_norm (realNumerator q) (imagNumerator q) (sign q)
+      h.andE₁.andE₁.andE₁.andE₂) (.eqRefl _) h.andE₁.andE₂))
 
 theorem observations_floor (f : PR 2) (p x M j : PTm n) (h : Γ ⊢[PRAAx] source f x M) :
     Γ ⊢[PRAAx] upper (fstT (ap2 constantF p (marginPoint (radius f x))))
       (fstT (ap2 (nameF f) p (data x M j))) two (unit p) := by
-  let k := clock p M j
-  let q := ap2 f k x
+  let q := ap2 f (clock p M j) x
   let S := radius f x
-  let X := realNumerator q
-  let D := denominator q
-  let y := frozenData f k x j
-  let m := marginPoint S
-  have hc := GaussianNamedRightHalfPlaneSigned.actual_late f x M k h
+  have hc := GaussianNamedRightHalfPlaneSigned.actual_late f x M (clock p M j) h
     (GaussianBinetLaplaceMomentNamed.clock_margin p M j)
-  have cap := certified_real_cap q S (two*M) hc
-  have axis := GaussianBinetLaplaceMomentSignedVariation.projected_source q S (two*M) hc
-  have order : Γ ⊢[PRAAx] realOrder constantF J m y :=
-    GaussianBinetLaplaceMomentPositive.improper_order_with_cap j X D _ S axis cap
-  have raw := real_order_at constantF J m y p (succ p) order
-  have hp := unit_positive (Γ := Γ) p
-  have hq := unit_positive (Γ := Γ) (succ p)
-  have monotone := GaussianExponentialReference.unit_monotone (Γ := Γ) (le_succ_self p)
-  have budget : Γ ⊢[PRAAx] le ((unit p+unit (succ p))*unit p) (two*(unit p*unit (succ p))) := by
-    ipra_le 𝔞(unit p)*sl monotone
-  exact upper_mono _ _ _ _ _ _ (positive_product _ _ hp hq)
-    (upper_congr (.eqRefl _) (congrFst (sample_at f p x M j)).eqSymm (.eqRefl _) (.eqRefl _) raw) budget
+  have ord := real_order_at constantF J (marginPoint S) (frozenData f (clock p M j) x j) p (succ p)
+    (GaussianBinetLaplaceMomentPositive.improper_order_with_cap j (realNumerator q) (denominator q) _ S
+      (GaussianBinetLaplaceMomentSignedVariation.projected_source q S (two*M) hc) (certified_real_cap q S (two*M) hc))
+  ipra_val_mono (RationalValueBounds.upper_congr (.eqRefl _) (congrFst (sample_at f p x M j)).eqSymm (.eqRefl _) (.eqRefl _) ord)
+    with [unit_positive (Γ := Γ) p, unit_positive (Γ := Γ) (succ p),
+      GaussianExponentialReference.unit_monotone (Γ := Γ) (le_succ_self p)]
 
 theorem named_floor (f : PR 2) (x M j : PTm n) (h : Γ ⊢[PRAAx] source f x M) :
     Γ ⊢[PRAAx] realOrder constantF (nameF f) (marginPoint (radius f x)) (data x M j) := by
   apply order_from_envelope constantF (nameF f) (marginPoint (radius f x)) (data x M j) two
     (constant_regular _) (name_regular f x M j h)
   ipra_enter with [hs := h] using [GaussianNamedRightHalfPlane.subst_source]
-  let s (v : PTm n) := Syn.shift v
-  let Δ := Γ.map Fm.shift
-  simpa only [envelope,Syn.shift,Δ,s,GaussianBinetLaplaceMomentPositive.subst_marginPoint,
+  simpa only [envelope,Syn.shift,GaussianBinetLaplaceMomentPositive.subst_marginPoint,
     GaussianNamedRightHalfPlane.subst_radius,GaussianBinetLaplaceMomentNamed.subst_data,
     two,one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
-    observations_floor f (var 0) (s x) (s M) (s j) hs
+    observations_floor f (var 0) (Syn.shift x) (Syn.shift M) (Syn.shift j) hs
 
 theorem margin_strict (S : PTm n) : Γ ⊢[PRAAx] strictOrder constantF constantF qzero (marginPoint S) := by
   let D := floorDenominator S two
@@ -121,25 +105,22 @@ theorem actual_named_Binet_moment_uniform_strict_positive_closed (f : PR 2) :
 theorem late_sample_floor (f : PR 2) (p x M j : PTm n) (h : Γ ⊢[PRAAx] source f x M)
     (hp : Γ ⊢[PRAAx] le (two*floorDenominator (radius f x) two) (unit p)) : Γ ⊢[PRAAx]
     RationalArgmin.rationalLE (GaussianEuclideanDistanceName.fraction one (floorDenominator (radius f x) two))
-      (fstT (ap2 (nameF f) p (data x M j))) := by
-  let S := radius f x
-  have read := (congrFst (constant_at (Γ := Γ) p (marginPoint S))).eqTrans
-    (GaussianBinetLaplaceMomentPositive.margin_scalar S)
-  exact GaussianBinetLaplaceMomentFloor.fraction_half_lower_at p _ two _
-    (GaussianBinetLaplaceRealFloor.floor_denominator_positive S two) hp
-    (upper_congr read (.eqRefl _) (.eqRefl _) (.eqRefl _) (observations_floor f p x M j h))
+      (fstT (ap2 (nameF f) p (data x M j))) :=
+  GaussianBinetLaplaceMomentFloor.fraction_half_lower_at p _ two _
+    (GaussianBinetLaplaceRealFloor.floor_denominator_positive _ two) hp
+    (RationalValueBounds.upper_congr ((congrFst (constant_at (Γ := Γ) p (marginPoint (radius f x)))).eqTrans
+      (GaussianBinetLaplaceMomentPositive.margin_scalar _)) (.eqRefl _) (.eqRefl _) (.eqRefl _)
+      (observations_floor f p x M j h))
 
 def floorClock (f : PR 2) (x : PTm n) : PTm n :=
   GaussianFastValueCut.exponent (two*floorDenominator (radius f x) two) zero
 
 theorem positive_observation (f : PR 2) (x M j : PTm n) (h : Γ ⊢[PRAAx] source f x M) : Γ ⊢[PRAAx]
     RationalArgmin.rationalLE (GaussianEuclideanDistanceName.fraction one (floorDenominator (radius f x) two))
-      (fstT (ap2 (nameF f) (floorClock f x) (data x M j))) := by
-  let D := two*floorDenominator (radius f x) two
-  have hD : Γ ⊢[PRAAx] le D (D*unit zero) :=
-    le_congr (by ipra_ring) (.eqRefl _) (le_mul_mono (le_refl D) (unit_positive zero))
-  exact late_sample_floor f (floorClock f x) x M j h
-    (le_trans hD (GaussianFastValueCut.query_budget D zero))
+      (fstT (ap2 (nameF f) (floorClock f x) (data x M j))) :=
+  late_sample_floor f (floorClock f x) x M j h
+    (le_trans (by ipra_le! with [unit_positive (Γ := Γ) zero])
+      (GaussianFastValueCut.query_budget (two*floorDenominator (radius f x) two) zero))
 
 theorem actual_named_Binet_moment_positive_observation_closed (f : PR 2) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 3

@@ -2,6 +2,7 @@ import IPRADerivations.Analysis.Trigonometry.Arctangent.Extension.GaussianArctan
 import IPRADerivations.Analysis.Trigonometry.Arctangent.Inverse.Correctness.GaussianArctangentInverseUniqueness
 import IPRADerivations.Analysis.Trigonometry.Arctangent.Extension.GaussianArctangentExtensionRange
 import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.ValueBoundTactics
 
 /-!
 # Injectivity and the left inverse of the named arctangent
@@ -32,7 +33,7 @@ open GaussianNameEquivalence (crossEquivalent cross_at)
 open GaussianNamedDiagonalRate (diagonalRate cross_of_diagonal_rate)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (distanceBounded)
-open RationalValueBounds (radius radius_mono radius_symmetric)
+open RationalValueBounds (radius)
 open GaussianRobinMeshLogDecomposition renaming later_sample → observation_retime
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -45,10 +46,9 @@ private theorem selected_phase_radius (f a b : PR 2) (p x : PTm n)
     radius (GaussianArctangentInverseSampler.ordinate (nameF f) p x)
       (ordinate (clock p) (ap2 a (clock p) x) (ap2 b (clock p) x)) two (unit p) := by
   have s := selected_at f a b (clock p) x h
-  have rep := parameter_represents_of_embedding f p x _ _ s.andE₁ s.andE₂.andE₂
-  have d := partial_distance f p x _ _ s.andE₁ s.andE₂.andE₁ rep
-  exact imaginary_coordinate_radius _ _ _ _ (unit_positive p)
-    (dyadic_weaken _ _ _ p (clock p) (clock_later p) d)
+  have d := partial_distance f p x _ _ s.andE₁ s.andE₂.andE₁
+    (parameter_represents_of_embedding f p x _ _ s.andE₁ s.andE₂.andE₂)
+  exact imaginary_coordinate_radius _ _ _ _ (unit_positive p) (dyadic_weaken _ _ _ p (clock p) (clock_later p) d)
 
 private theorem injectivity_bound (f g a b c d : PR 2) (p x y : PTm n)
     (hf : Γ ⊢[PRAAx] pointCN f x) (hg : Γ ⊢[PRAAx] pointCN g y)
@@ -56,30 +56,18 @@ private theorem injectivity_bound (f g a b c d : PR 2) (p x y : PTm n)
     (he : Γ ⊢[PRAAx] crossEquivalent (nameF f) (nameF g) x y) :
     Γ ⊢[PRAAx] distanceBounded (ap2 f p x) (ap2 g p y) (num 12) (unit p) := by
   let r := clock p
-  let A := ap2 a r x
-  let B := ap2 b r x
-  let C := ap2 c r y
-  let D := ap2 d r y
-  let u := ordinate r A B
-  let v := ordinate r C D
-  let i := GaussianArctangentInverseSampler.ordinate (nameF f) p x
-  let j := GaussianArctangentInverseSampler.ordinate (nameF g) p y
-  let U := unit p
   have hU := unit_positive (Γ := Γ) p
   have s := selected_at f a b r x hF
   have t := selected_at g c d r y hG
-  have mid : Γ ⊢[PRAAx] radius i j two U :=
-    radius_mono _ _ _ _ _ _ (positive_product _ _ hU hU)
-      (imaginary_coordinate_radius _ _ _ _ (positive_product _ _ hU hU) (cross_at _ _ _ _ p p he))
-      (le_of_eq_add (d := zero) (by dsimp only [U]; ipra_ring))
-  have ru := radius_symmetric i u two U (selected_phase_radius f a b p x hF)
-  have rv := selected_phase_radius g c d p y hG
-  have ruv : Γ ⊢[PRAAx] radius u v (num 6) U := by
-    have h := RationalValueBounds.radius_triangle_same hU (RationalValueBounds.radius_triangle_same hU ru mid) rv
-    exact RationalValueBounds.radius_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _) h
-  have slide := retimed_parameter_distance p r A B C D (num 6) (clock_later p)
-    s.andE₁ t.andE₁ s.andE₂.andE₁ t.andE₂.andE₁ ruv
-  have shifted_pair : Γ ⊢[PRAAx] distanceBounded (ap2 f r x) (ap2 g r y) (num 8) U := by
+  have mid : Γ ⊢[PRAAx] radius (GaussianArctangentInverseSampler.ordinate (nameF f) p x)
+      (GaussianArctangentInverseSampler.ordinate (nameF g) p y) two (unit p) := by
+    ipra_val_mono imaginary_coordinate_radius _ _ _ _ (positive_product _ _ hU hU) (cross_at _ _ _ _ p p he) with [hU]
+  have ruv : Γ ⊢[PRAAx] radius (ordinate r (ap2 a r x) (ap2 b r x)) (ordinate r (ap2 c r y) (ap2 d r y))
+      (num 6) (unit p) := by
+    ipra_val_chain [selected_phase_radius f a b p x hF, mid, selected_phase_radius g c d p y hG] with [hU]
+  have slide := retimed_parameter_distance p r (ap2 a r x) (ap2 b r x) (ap2 c r y) (ap2 d r y)
+    (num 6) (clock_later p) s.andE₁ t.andE₁ s.andE₂.andE₁ t.andE₂.andE₁ ruv
+  have shifted_pair : Γ ⊢[PRAAx] distanceBounded (ap2 f r x) (ap2 g r y) (num 8) (unit p) := by
     ipra_dist_congr slide with [s.andE₂.andE₂, t.andE₂.andE₂]
   ipra_metric_chain [observation_retime f p r x hf (clock_later p), shifted_pair,
     observation_retime g p r y hg (clock_later p)]
@@ -91,31 +79,20 @@ theorem original_extension_injective (f g a b c d : PR 2) (x y : PTm n)
     Γ ⊢[PRAAx] crossEquivalent f g x y := by
   apply cross_of_diagonal_rate _ _ _ _ (num 12) hf hg
   ipra_enter with [hs := hf, ht := hg, hu := hF, hv := hG, e := h]
-  let X := Syn.shift x
-  let Y := Syn.shift y
-  simpa only [diagonalRate,Syn.shift,PTm.subst_num,X,Y] using
-    injectivity_bound f g a b c d (var 0) X Y hs ht hu hv e
+  simpa only [diagonalRate,Syn.shift,PTm.subst_num] using
+    injectivity_bound f g a b c d (var 0) (Syn.shift x) (Syn.shift y) hs ht hu hv e
 
 private theorem raw_left_inverse_error (f a b : PR 2) (p x z : PTm n)
     (hs : Γ ⊢[PRAAx] selected f a b x) (hi : Γ ⊢[PRAAx] input (nameF f) x z) :
     Γ ⊢[PRAAx] distanceBounded (raw (nameF f) p x) (ap2 f (clock p) x) (num 12) (unit p) := by
   let r := clock p
-  let U := unit p
-  let F := nameF f
-  let A := index F p x
-  let B := mesh p
-  let C := ap2 a r x
-  let D := ap2 b r x
-  let u := ordinate r A B
-  let v := ordinate r C D
   have s := selected_at f a b r x hs
-  have first := forward_sample_error F r p x z hi
-  have second := selected_phase_radius f a b p x hs
-  have summed : Γ ⊢[PRAAx] radius u v (num 10) U :=
-    RationalValueBounds.radius_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-      (RationalValueBounds.radius_triangle_same (unit_positive p) first second)
-  have d := retimed_parameter_distance p r A B C D (num 10) (clock_later p)
-    (mesh_positive p) s.andE₁ (index_le F p x) s.andE₂.andE₁ summed
+  have summed : Γ ⊢[PRAAx] radius (ordinate r (index (nameF f) p x) (mesh p))
+      (ordinate r (ap2 a r x) (ap2 b r x)) (num 10) (unit p) := by
+    ipra_val_chain [forward_sample_error (nameF f) r p x z hi, selected_phase_radius f a b p x hs]
+      with [unit_positive (Γ := Γ) p]
+  have d := retimed_parameter_distance p r (index (nameF f) p x) (mesh p) (ap2 a r x) (ap2 b r x)
+    (num 10) (clock_later p) (mesh_positive p) s.andE₁ (index_le (nameF f) p x) s.andE₂.andE₁ summed
   dsimp only [raw]
   ipra_dist_congr d with [s.andE₂.andE₂]
 
@@ -125,11 +102,9 @@ private theorem left_inverse_bound (f a b : PR 2) (p x z : PTm n)
       (ap2 (GaussianArctangentNamedInverse.nameF (nameF f)) p (GaussianArctangentNamedInverse.data x))
       (ap2 f p x) (num 14) (unit p) := by
   let q := GaussianArctangentNamedInverse.precision p
-  let r := clock q
   have hq : Γ ⊢[PRAAx] le p q := le_add_right _ _
-  have hr := le_trans hq (clock_later q)
-  have first := dyadic_weaken _ _ _ p q hq (raw_left_inverse_error f a b q x z hs hi)
-  ipra_metric_chain [first, observation_retime f p r x hf hr] with
+  ipra_metric_chain [dyadic_weaken _ _ _ p q hq (raw_left_inverse_error f a b q x z hs hi),
+      observation_retime f p (clock q) x hf (le_trans hq (clock_later q))] with
     [GaussianArctangentNamedInverse.name_at (nameF f) p x]
 
 theorem original_left_inverse (f a b : PR 2) (x z : PTm n)
@@ -138,10 +113,8 @@ theorem original_left_inverse (f a b : PR 2) (x z : PTm n)
       (GaussianArctangentNamedInverse.data x) x := by
   apply cross_of_diagonal_rate _ _ _ _ (num 14) (GaussianArctangentNamedInverse.name_regular _ _ _ hi) hf
   ipra_enter with [hf' := hf, hs' := hs, hi' := hi]
-  let X := Syn.shift x
-  let Z := Syn.shift z
-  simpa only [diagonalRate,Syn.shift,GaussianArctangentNamedInverse.subst_data,PTm.subst_num,X] using
-    left_inverse_bound f a b (var 0) X Z hf' hs' hi'
+  simpa only [diagonalRate,Syn.shift,GaussianArctangentNamedInverse.subst_data,PTm.subst_num] using
+    left_inverse_bound f a b (var 0) (Syn.shift x) (Syn.shift z) hf' hs' hi'
 
 theorem original_extension_left_inverse (f a b : PR 2) (x : PTm n)
     (hf : Γ ⊢[PRAAx] pointCN f x) (hs : Γ ⊢[PRAAx] selected f a b x) :

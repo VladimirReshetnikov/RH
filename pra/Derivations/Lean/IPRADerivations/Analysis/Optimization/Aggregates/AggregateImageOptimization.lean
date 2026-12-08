@@ -33,25 +33,25 @@ def liftObjective (g : PR 3) : PR 3 := PTm.toPR (evaluate g (var 0) (var 1) (snd
 
 theorem lifted_at (g : PR 3) (q p c x : PTm n) : Γ ⊢[PRAAx]
     evaluate (liftObjective g) q p (data c x) ≐ evaluate g q p x := by
+  have h := toPR_eq (Γ := Γ) (evaluate g (var 0) (var 1) (sndT (var 2)) : PTm 3) ![q,p,data c x]
+  change Γ ⊢[PRAAx] evaluate (liftObjective g) q p (data c x) ≐
+    Syn.subst ![q,p,data c x] (evaluate g (var 0) (var 1) (sndT (var 2)) : PTm 3) at h
   have code : Γ ⊢[PRAAx] evaluate (liftObjective g) q p (data c x) ≐ evaluate g q p (sndT (data c x)) := by
-    let b : PTm 3 := evaluate g (var 0) (var 1) (sndT (var 2))
-    change Γ ⊢[PRAAx] PTm.app (PTm.toPR b) ![q,p,data c x] ≐ evaluate g q p (sndT (data c x))
-    simpa only [b,AggregateOptimization.subst_evaluate,subst_sndT,Syn.subst_var,
-      Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons] using
-      toPR_eq (Γ := Γ) b ![q,p,data c x]
+    simpa only [AggregateOptimization.subst_evaluate,subst_sndT,Syn.subst_var,
+      Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons] using h
   exact code.eqTrans (congrAp3 g (.eqRefl q) (.eqRefl p) (snd_pair _ _))
 
 theorem lifted_contract (g : PR 3) (e C D c x : PTm n)
     (h : Γ ⊢[PRAAx] AggregateOptimization.mapContract g e C D x) : Γ ⊢[PRAAx]
     AggregateOptimization.mapContract (liftObjective g) e C D (data c x) := by
   ipra_enter [hpt] with [h]
-  have actual := AggregateOptimization.mapContract_at g (Syn.shift e) (Syn.shift C) (Syn.shift D) (Syn.shift x)
-    (AggregateOptimization.argument 0 (var 0)) (AggregateOptimization.argument 1 (var 0))
-    (AggregateOptimization.argument 2 (var 0)) (AggregateOptimization.argument 3 (var 0))
-    (AggregateOptimization.argument 4 (var 0)) (AggregateOptimization.argument 5 (var 0)) h hpt
   simpa [Syn.shift] using RationalValueBounds.radius_congr
     (lifted_at g _ _ (Syn.shift c) (Syn.shift x)).eqSymm
-    (lifted_at g _ _ (Syn.shift c) (Syn.shift x)).eqSymm (.eqRefl _) (.eqRefl _) actual
+    (lifted_at g _ _ (Syn.shift c) (Syn.shift x)).eqSymm (.eqRefl _) (.eqRefl _)
+    (AggregateOptimization.mapContract_at g (Syn.shift e) (Syn.shift C) (Syn.shift D) (Syn.shift x)
+      (AggregateOptimization.argument 0 (var 0)) (AggregateOptimization.argument 1 (var 0))
+      (AggregateOptimization.argument 2 (var 0)) (AggregateOptimization.argument 3 (var 0))
+      (AggregateOptimization.argument 4 (var 0)) (AggregateOptimization.argument 5 (var 0)) h hpt)
 
 /-- Bounded individual code equality is enough for the actual least argmin
 scans to agree, even with ties and independently denominated raw values. -/
@@ -71,13 +71,13 @@ theorem selected_transport (v w : PR 2) (K x y : PTm n) (h : Γ ⊢[PRAAx] value
   have hj := RationalArgmin.selected_spec (Γ := Γ) w K y
   have ei := agree_at v w K x y i h hi
   have ej := agree_at v w K x y j h hj
-  have vij := RationalArgmin.selected_minimal v K j x hj
-  have wji := RationalArgmin.selected_minimal w K i y hi
-  have vji := RationalArgmin.rationalLE_congr ej.eqSymm ei.eqSymm wji
-  have wij := RationalArgmin.rationalLE_congr ei ej vij
   exact le_antisymm
-    (RationalArgmin.selected_least v K j x (RationalArgmin.antisymm vji vij))
-    (RationalArgmin.selected_least w K i y (RationalArgmin.antisymm wij wji))
+    (RationalArgmin.selected_least v K j x (RationalArgmin.antisymm
+      (RationalArgmin.rationalLE_congr ej.eqSymm ei.eqSymm (RationalArgmin.selected_minimal w K i y hi))
+      (RationalArgmin.selected_minimal v K j x hj)))
+    (RationalArgmin.selected_least w K i y (RationalArgmin.antisymm
+      (RationalArgmin.rationalLE_congr ei ej (RationalArgmin.selected_minimal v K j x hj))
+      (RationalArgmin.selected_minimal w K i y hi)))
 
 def pullbackData (s c x : PTm n) : PTm n := pairT s (pairT c x)
 def pullbackValue (S : PR 2) (f g : PR 3) (i s c x : PTm n) : PTm n :=
@@ -98,11 +98,10 @@ theorem pullback_at (S : PR 2) (f g : PR 3) (i s c x : PTm n) : Γ ⊢[PRAAx]
       pullbackValue S f g i (fstT (pullbackData s c x)) (fstT (sndT (pullbackData s c x))) (sndT (sndT (pullbackData s c x))) := by
     simpa [RationalArgmin.value,ap2,pullbackF,pullbackBody] using
       toPR_eq (Γ := Γ) (pullbackBody S f g) ![i,pullbackData s c x]
-  have ss := fst_pair (Γ := Γ) s (pairT c x)
-  have cc : Γ ⊢[PRAAx] fstT (sndT (pullbackData s c x)) ≐ c := (snd_pair s (pairT c x)).fstE
-  have xx : Γ ⊢[PRAAx] sndT (sndT (pullbackData s c x)) ≐ x := (snd_pair s (pairT c x)).sndE
-  exact raw.eqTrans (congrAp3 g
-    (congrAp3 f (entry_congr (congrAp2 S (congrAdd ss cc) xx) (.eqRefl i)) (congrAdd ss cc) xx) ss xx)
+  refine raw.eqTrans ?_
+  dsimp only [pullbackData]
+  ipra_congr (pullbackValue S f g (var 0) (var 1) (var 2) (var 3) : PTm 4) with
+    [.eqRefl i, fst_pair s (pairT c x), (snd_pair s (pairT c x)).fstE, (snd_pair s (pairT c x)).sndE]
 
 theorem image_length (S : PR 2) (f : PR 3) (s c x : PTm n) : Γ ⊢[PRAAx]
     length (sample (nameF S f) s (data c x)) ≐ length (sample S (s+c) x) :=
@@ -112,11 +111,11 @@ theorem image_stage_value (S : PR 2) (f g : PR 3) (s c x i : PTm n)
     (hi : Γ ⊢[PRAAx] lt i (length (sample S (s+c) x))) : Γ ⊢[PRAAx]
     RationalArgmin.value (AggregateOptimization.stageValues (nameF S f) (liftObjective g)) i (pairT s (data c x)) ≐
       pullbackValue S f g i s c x := by
-  have actual := AggregateOptimization.stageValues_at (Γ := Γ) (nameF S f) (liftObjective g) s i (data c x)
   have point : Γ ⊢[PRAAx] entry (sample (nameF S f) s (data c x)) i ≐ evaluate f (entry (sample S (s+c) x) i) (s+c) x :=
     (entry_congr (AggregateApproximateImage.name_at S f s c x) (.eqRefl i)).eqTrans
       (AggregateApproximateImage.name_lookup S f s c x i hi)
-  exact actual.eqTrans ((lifted_at g _ s c x).eqTrans (congrAp3 g point (.eqRefl _) (.eqRefl _)))
+  exact (AggregateOptimization.stageValues_at (Γ := Γ) (nameF S f) (liftObjective g) s i (data c x)).eqTrans
+    ((lifted_at g _ s c x).eqTrans (congrAp3 g point (.eqRefl _) (.eqRefl _)))
 
 theorem image_minimum_index (S : PR 2) (f g : PR 3) (s c x : PTm n)
     (hS : Γ ⊢[PRAAx] nonempty S x) : Γ ⊢[PRAAx]
@@ -133,9 +132,8 @@ theorem image_minimum_index (S : PR 2) (f g : PR 3) (s c x : PTm n)
     have hi := le_congr (.eqRefl _) len.eqSymm ((succ_monus_succ _ _).eqTrans hk')
     simpa [K,Syn.shift] using (image_stage_value S f g (Syn.shift s) (Syn.shift c) (Syn.shift x) (var 0) hi).eqTrans
       (pullback_at S f g (var 0) (Syn.shift s) (Syn.shift c) (Syn.shift x)).eqSymm
-  have horizon := congrPred (image_length (Γ := Γ) S f s c x)
-  exact (congrAp2 (RationalArgmin.selectedF (AggregateOptimization.stageValues (nameF S f) (liftObjective g))) horizon (.eqRefl _)).eqTrans
-    (selected_transport _ _ K _ _ agree)
+  exact (congrAp2 (RationalArgmin.selectedF (AggregateOptimization.stageValues (nameF S f) (liftObjective g)))
+    (congrPred (image_length (Γ := Γ) S f s c x)) (.eqRefl _)).eqTrans (selected_transport _ _ K _ _ agree)
 
 theorem image_minimum_value (S : PR 2) (f g : PR 3) (s c x : PTm n)
     (hS : Γ ⊢[PRAAx] nonempty S x) : Γ ⊢[PRAAx]
@@ -146,9 +144,8 @@ theorem image_minimum_value (S : PR 2) (f g : PR 3) (s c x : PTm n)
     lt_congr (.eqRefl _) (image_length S f s c x)
       (AggregateOptimization.minimum_index_range (nameF S f) (liftObjective g) s (data c x)
         (AggregateApproximateImage.name_nonempty S f c x hS))
-  have a := (AggregateOptimization.stageValues_at (Γ := Γ) (nameF S f) (liftObjective g) s i (data c x)).eqSymm.eqTrans
-    (image_stage_value S f g s c x i hi)
-  exact a.eqTrans (congrAp3 g (congrAp3 f
+  exact ((AggregateOptimization.stageValues_at (Γ := Γ) (nameF S f) (liftObjective g) s i (data c x)).eqSymm.eqTrans
+    (image_stage_value S f g s c x i hi)).eqTrans (congrAp3 g (congrAp3 f
     (entry_congr (.eqRefl _) (image_minimum_index S f g s c x hS)) (.eqRefl _) (.eqRefl _)) (.eqRefl _) (.eqRefl _))
 
 def input (S : PR 2) (f g : PR 3) (d e A B C D x : PTm n) : Fm PTm n :=
@@ -159,11 +156,10 @@ ipra_subst input
 theorem image_optimization (S : PR 2) (f g : PR 3) (d e A B C D x : PTm n)
     (h : Γ ⊢[PRAAx] input S f g d e A B C D x) : Γ ⊢[PRAAx]
     AggregateOptimization.optimizationResult (nameF S f) (liftObjective g)
-      (AggregateOptimization.coarseWitnessShift C D) (AggregateOptimization.coarseValueShift C D) e (data (clock A B) x) := by
-  have image := AggregateApproximateImage.input_certificate S f d e A B x (.andE₁ h)
-  exact AggregateOptimization.aggregate_optimization_coarse (nameF S f) (liftObjective g) e C D _
-    (.andE₁ (.andE₂ h)) (.andE₁ image) (.andE₂ image)
-    (lifted_contract g e C D _ x (.andE₂ (.andE₂ h)))
+      (AggregateOptimization.coarseWitnessShift C D) (AggregateOptimization.coarseValueShift C D) e (data (clock A B) x) :=
+  let image := AggregateApproximateImage.input_certificate S f d e A B x h.andE₁
+  AggregateOptimization.aggregate_optimization_coarse (nameF S f) (liftObjective g) e C D _
+    h.andE₂.andE₁ image.andE₁ image.andE₂ (lifted_contract g e C D _ x h.andE₂.andE₂)
 
 /-- Every original represented support point supplies a genuine competitor
 for the actual image optimization. Both bounds use the original scalar map. -/
@@ -173,16 +169,13 @@ theorem mapped_named_bounds (U S : PR 2) (f g : PR 3) (d e A B C D x : PTm n)
     AggregateOptimization.namedLower (AggregateApproximatePointMap.pointF U f) (nameF S f) (liftObjective g)
       (AggregateOptimization.coarseValueShift C D) (data (clock A B) x) ⋏
     AggregateOptimization.namedUpper (AggregateApproximatePointMap.pointF U f) (nameF S f) (liftObjective g)
-      (AggregateOptimization.coarseValueShift C D) (data (clock A B) x) := by
-  have image := AggregateApproximateImage.input_certificate S f d e A B x (.andE₁ h)
-  have point := AggregateApproximatePointMap.computed_certificate U S f d e A B x (.andE₁ h) hU hs
-  have Dp : Γ ⊢[PRAAx] le one D := .andE₁ (.andE₂ h)
-  have budget := AggregateOptimization.coarse_shift_bound (C+D) D Dp
-  have objective := lifted_contract g e C D (clock A B) x (.andE₂ (.andE₂ h))
-  exact .andI (AggregateOptimization.named_lower _ _ _ _ e C D _ Dp budget (.andE₁ image) (.andE₂ image)
-      objective (.andE₁ point) (.andE₁ (.andE₂ point)))
-    (AggregateOptimization.named_upper _ _ _ _ e C D _ Dp budget (.andE₁ image) (.andE₂ image)
-      objective (.andE₁ point) (.andE₁ (.andE₂ point)))
+      (AggregateOptimization.coarseValueShift C D) (data (clock A B) x) :=
+  let image := AggregateApproximateImage.input_certificate S f d e A B x h.andE₁
+  let point := AggregateApproximatePointMap.computed_certificate U S f d e A B x h.andE₁ hU hs
+  let budget := AggregateOptimization.coarse_shift_bound (C+D) D h.andE₂.andE₁
+  let obj := lifted_contract g e C D (clock A B) x h.andE₂.andE₂
+  .andI (AggregateOptimization.named_lower _ _ _ _ e C D _ h.andE₂.andE₁ budget image.andE₁ image.andE₂ obj point.andE₁ point.andE₂.andE₁)
+    (AggregateOptimization.named_upper _ _ _ _ e C D _ h.andE₂.andE₁ budget image.andE₁ image.andE₂ obj point.andE₁ point.andE₂.andE₁)
 
 def value (S : PR 2) (f g : PR 3) (k A B C D x : PTm n) : PTm n :=
   AggregateOptimization.valueName (nameF S f) (liftObjective g) k (AggregateOptimization.coarseValueShift C D) (data (clock A B) x)
@@ -208,12 +201,11 @@ theorem point_observation_at (U : PR 2) (f g : PR 3) (t A B C D x : PTm n) : Γ 
 theorem value_regular (S : PR 2) (f g : PR 3) (d e A B C D x k l : PTm n)
     (h : Γ ⊢[PRAAx] input S f g d e A B C D x) : Γ ⊢[PRAAx]
     RationalValueBounds.radius (value S f g k A B C D x) (value S f g l A B C D x)
-      (unit k+unit l) (unit k*unit l) := by
-  have image := AggregateApproximateImage.input_certificate S f d e A B x (.andE₁ h)
-  have Dp : Γ ⊢[PRAAx] le one D := .andE₁ (.andE₂ h)
-  exact AggregateOptimization.value_name_regular (nameF S f) (liftObjective g) k l _ e C D _ Dp
-    (AggregateOptimization.coarse_shift_bound (C+D) D Dp) (.andE₁ image) (.andE₂ image)
-    (lifted_contract g e C D _ x (.andE₂ (.andE₂ h)))
+      (unit k+unit l) (unit k*unit l) :=
+  let image := AggregateApproximateImage.input_certificate S f d e A B x h.andE₁
+  AggregateOptimization.value_name_regular (nameF S f) (liftObjective g) k l _ e C D _ h.andE₂.andE₁
+    (AggregateOptimization.coarse_shift_bound (C+D) D h.andE₂.andE₁) image.andE₁ image.andE₂
+    (lifted_contract g e C D _ x h.andE₂.andE₂)
 
 /-- Literal finite name inequality for the two actual programs at arbitrary
 independent observation indices; the auxiliary optimization slack is gone. -/
@@ -221,15 +213,14 @@ theorem mapped_point_lower (U S : PR 2) (f g : PR 3) (d e A B C D x k t : PTm n)
     (h : Γ ⊢[PRAAx] input S f g d e A B C D x)
     (hU : Γ ⊢[PRAAx] pointRegular U d x) (hs : Γ ⊢[PRAAx] supportZero U S d x) : Γ ⊢[PRAAx]
     RationalValueBounds.upper (value S f g k A B C D x) (pointObservation U f g t A B C D x)
-      (unit k+unit t) (unit k*unit t) := by
-  have image := AggregateApproximateImage.input_certificate S f d e A B x (.andE₁ h)
-  have point := AggregateApproximatePointMap.computed_certificate U S f d e A B x (.andE₁ h) hU hs
-  have Dp : Γ ⊢[PRAAx] le one D := .andE₁ (.andE₂ h)
-  have result := AggregateOptimization.support_lower_exact (AggregateApproximatePointMap.pointF U f) (nameF S f)
-    (liftObjective g) t k (AggregateOptimization.coarseValueShift C D) e C D _ Dp
-    (AggregateOptimization.coarse_shift_bound (C+D) D Dp) (.andE₁ image) (.andE₂ image)
-    (lifted_contract g e C D _ x (.andE₂ (.andE₂ h))) (.andE₁ point) (.andE₁ (.andE₂ point))
-  exact RationalValueBounds.upper_congr (.eqRefl _) (point_observation_at U f g t A B C D x) (add_comm _ _) (mul_comm _ _) result
+      (unit k+unit t) (unit k*unit t) :=
+  let image := AggregateApproximateImage.input_certificate S f d e A B x h.andE₁
+  let point := AggregateApproximatePointMap.computed_certificate U S f d e A B x h.andE₁ hU hs
+  RationalValueBounds.upper_congr (.eqRefl _) (point_observation_at U f g t A B C D x) (add_comm _ _) (mul_comm _ _)
+    (AggregateOptimization.support_lower_exact (AggregateApproximatePointMap.pointF U f) (nameF S f)
+      (liftObjective g) t k (AggregateOptimization.coarseValueShift C D) e C D _ h.andE₂.andE₁
+      (AggregateOptimization.coarse_shift_bound (C+D) D h.andE₂.andE₁) image.andE₁ image.andE₂
+      (lifted_contract g e C D _ x h.andE₂.andE₂) point.andE₁ point.andE₂.andE₁)
 
 def output (U S : PR 2) (f g : PR 3) (k t A B C D x : PTm n) : PTm n :=
   pairT (value S f g k A B C D x) (pairT (pointObservation U f g t A B C D x)
