@@ -225,4 +225,23 @@ private theorem eval_dist_partial_reduction {n : ℕ} {Γ : List (Fm PTm n)}
   have hx := hxy (by ipra_alg)
   exact Common.mul_le_mul hx hx
 
+/-! ## 6. v1.1 Regressions (`withContext`, `normSq` positivity, wrapper peeling, explicit hints) -/
+
+private theorem v1_1_regressions {n : ℕ} {Γ : List (Fm PTm n)}
+    (A D p a q₁ E : PTm n) (hA : Γ ⊢[PRAAx] le one A) (hD : Γ ⊢[PRAAx] le one D)
+    (hp : Γ ⊢[PRAAx] le one p)
+    (mkE : (Γ ⊢[PRAAx] equal zero zero) → (Γ ⊢[PRAAx] le one E))
+    (mkRep : (Γ ⊢[PRAAx] equal zero zero) → (Γ ⊢[PRAAx] represents q₁ oneCode E)) :
+    (Γ ⊢[PRAAx] reciprocal (ofGaussian (scale A oneCode) D) ≐ ofGaussian (scale D oneCode) A) ∧
+    (Γ ⊢[PRAAx] reciprocal GaussianRationalReciprocal.qone ≐ GaussianRationalReciprocal.qone) ∧
+    (Γ ⊢[PRAAx] bounded (myRadPt one (pw p a)) one one) ∧
+    (Γ ⊢[PRAAx] bounded q₁ one one) := by
+  have _hA' : Γ ⊢[PRAAx] le one A := hA
+  let _z := ofGaussian (scale A oneCode) D
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · ipra_gauss_eq
+  · ipra_gauss_eq
+  · ipra_gauss_bound
+  · ipra_gauss_bound with [mkE (by ipra_alg), mkRep (by ipra_alg)]
+
 end LeanProofs.IPRA.Analysis.GaussianFieldTactics.Tests

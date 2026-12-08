@@ -852,7 +852,7 @@ private def buildGFTContext (goal : MVarId) (withTerms? : Option (Array Term))
     if !ldecl.isImplementationDetail then
       let matched? ← goal.withContext (collectHypProofs? ldecl.toExpr n Γ)
       if let some mh := matched? then
-        let some (_, _, mhφ) ← goal.withContext (parsePrfExpr? (← inferType mh)) | pure ()
+        let some (_, _, mhφ) ← goal.withContext do parsePrfExpr? (← inferType mh) | pure ()
         let unpacked ← goal.withContext (unpackAndHints mh mhφ)
         for (uh, uhφ) in unpacked do
           ctx ← goal.withContext (registerHint ctx uh uhφ false)
@@ -1040,6 +1040,189 @@ private partial def peelFormula (φ : Expr) (userSet : NameSet) (fuel : Nat := 6
       return ← peelFormula u userSet (fuel - 1)
   return cur
 
+private def mkPMul (a b : Expr) : MetaM Expr := mkAppM ``HMul.hMul #[a, b]
+private def mkPAdd (a b : Expr) : MetaM Expr := mkAppM ``HAdd.hAdd #[a, b]
+
+private def gaussIntStopList : List Name := [
+  ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.add,
+  ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.mul,
+  ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.neg,
+  ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.scale,
+  ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.zeroCode,
+  ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.oneCode,
+  ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.code,
+  ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.normSq,
+  ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.power,
+  ``LeanProofs.IPRA.Analysis.GaussianRootAlgebra.sub,
+  ``LeanProofs.IPRA.Analysis.GaussianRationalReciprocal.conjugate,
+  ``LeanProofs.IPRA.Analysis.GaussianRationalL1.rawGaussian,
+  ``LeanProofs.IPRA.Analysis.GaussianRationalL1.rawDen,
+  ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.re,
+  ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.im,
+  ``LeanProofs.IPRA.ZT.toZ,
+  ``LeanProofs.IPRA.Groth.ι,
+  ``LeanProofs.IPRA.ZT.ofNat,
+  ``LeanProofs.IPRA.ZT.natLit,
+  ``LeanProofs.IPRA.pairT,
+  ``LeanProofs.IPRA.fstT,
+  ``LeanProofs.IPRA.sndT,
+  ``LeanProofs.IPRA.ap1,
+  ``LeanProofs.IPRA.ap2,
+  ``LeanProofs.IPRA.ap3,
+  ``LeanProofs.ConciseIPRA.PTm.zero,
+  ``LeanProofs.ConciseIPRA.PTm.succ,
+  ``LeanProofs.IPRA.PTm.num
+]
+
+private def gaussIntStopSet : NameSet :=
+  gaussIntStopList.foldl (·.insert ·) {}
+
+private def gaussIntTargetHeads : NameSet :=
+  [
+    ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.add,
+    ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.mul,
+    ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.neg,
+    ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.scale,
+    ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.zeroCode,
+    ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.oneCode,
+    ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.code,
+    ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.normSq,
+    ``LeanProofs.IPRA.Analysis.GaussianRootAlgebra.sub,
+    ``LeanProofs.IPRA.Analysis.GaussianRationalReciprocal.conjugate
+  ].foldl (·.insert ·) {}
+
+/-- Recursively simplify clean `normSq` subterms using kernel `normSq_*` identities without expanding `normSq`. -/
+private partial def simplifyNormSqTerm? (ctx : GFTContext) (e : Expr) (fuel : Nat := 8) :
+    TacticM (Option (Expr × Expr)) := do
+  if fuel == 0 then return none
+  let e ← instantiateMVars e
+  let (n, Γ) := (ctx.n, ctx.Γ)
+  let mkR (e' pf : Expr) : Option (Expr × Expr) := some (e', pf)
+  if e.isAppOfArity ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.normSq 2 then
+    let a := e.getAppArgs[1]!
+    if a.isAppOfArity ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.zeroCode 1 then
+      let z := mkApp (mkConst ``LeanProofs.ConciseIPRA.PTm.zero) n
+      let pf ← mkAppOptM ``normSq_zero #[some n, some Γ]
+      return mkR z pf
+    if a.isAppOfArity ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.oneCode 1 then
+      let p1 := mkApp (mkConst ``LeanProofs.IPRA.one) n
+      let pf ← mkAppOptM ``normSq_one #[some n, some Γ]
+      return mkR p1 pf
+    if a.isAppOfArity ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.neg 2 then
+      let b := a.getAppArgs[1]!
+      let pf0 ← mkAppOptM ``normSq_neg #[some n, some Γ, some b]
+      let inner := mkAppN (mkConst ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.normSq) #[n, b]
+      if let some (e', pf1) ← simplifyNormSqTerm? ctx inner (fuel - 1) then
+        let pf ← mkAppOptM ``gft_eq_trans #[some n, some Γ, some e, some inner, some e', some pf0, some pf1]
+        return mkR e' pf
+      return mkR inner pf0
+    if a.isAppOfArity ``LeanProofs.IPRA.Analysis.GaussianRationalReciprocal.conjugate 2 then
+      let b := a.getAppArgs[1]!
+      let pf0 ← mkAppOptM ``norm_conjugate #[some n, some Γ, some b]
+      let inner := mkAppN (mkConst ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.normSq) #[n, b]
+      if let some (e', pf1) ← simplifyNormSqTerm? ctx inner (fuel - 1) then
+        let pf ← mkAppOptM ``gft_eq_trans #[some n, some Γ, some e, some inner, some e', some pf0, some pf1]
+        return mkR e' pf
+      return mkR inner pf0
+    if a.isAppOfArity ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.scale 3 then
+      let (t, b) := (a.getAppArgs[1]!, a.getAppArgs[2]!)
+      if b.isAppOfArity ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.oneCode 1 then
+        let tt ← mkPMul t t
+        let pf ← mkAppOptM ``normSq_scale_oneCode #[some n, some Γ, some t]
+        return mkR tt pf
+      let pf0 ← mkAppOptM ``normSq_scale #[some n, some Γ, some t, some b]
+      let inner := mkAppN (mkConst ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.normSq) #[n, b]
+      let tt ← mkPMul t t
+      if let some (b', pf1) ← simplifyNormSqTerm? ctx inner (fuel - 1) then
+        let rhs ← mkPMul tt b'
+        let c1 ← mkAppOptM ``gft_eq_refl #[some n, some Γ, some tt]
+        let pfMul ← mkAppOptM ``gft_congr_mul #[some n, some Γ, some tt, some tt, some inner, some b', some c1, some pf1]
+        let pf ← mkAppOptM ``gft_eq_trans #[some n, some Γ, some e, some (← mkPMul tt inner), some rhs, some pf0, some pfMul]
+        return mkR rhs pf
+      return mkR (← mkPMul tt inner) pf0
+    if a.isAppOfArity ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.mul 3 then
+      let (b1, b2) := (a.getAppArgs[1]!, a.getAppArgs[2]!)
+      let pf0 ← mkAppOptM ``normSq_mul #[some n, some Γ, some b1, some b2]
+      let i1 := mkAppN (mkConst ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.normSq) #[n, b1]
+      let i2 := mkAppN (mkConst ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.normSq) #[n, b2]
+      let (r1, p1) ← match ← simplifyNormSqTerm? ctx i1 (fuel - 1) with
+        | some res => pure res
+        | none => pure (i1, ← mkAppOptM ``gft_eq_refl #[some n, some Γ, some i1])
+      let (r2, p2) ← match ← simplifyNormSqTerm? ctx i2 (fuel - 1) with
+        | some res => pure res
+        | none => pure (i2, ← mkAppOptM ``gft_eq_refl #[some n, some Γ, some i2])
+      let rhs ← mkPMul r1 r2
+      let pfMul ← mkAppOptM ``gft_congr_mul #[some n, some Γ, some i1, some r1, some i2, some r2, some p1, some p2]
+      let pf ← mkAppOptM ``gft_eq_trans #[some n, some Γ, some e, some (← mkPMul i1 i2), some rhs, some pf0, some pfMul]
+      return mkR rhs pf
+    if a.isAppOfArity ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.code 3 then
+      let (x, y) := (a.getAppArgs[1]!, a.getAppArgs[2]!)
+      if x.isAppOfArity ``LeanProofs.IPRA.ZT.ofNat 2 && y.isAppOfArity ``LeanProofs.IPRA.ZT.ofNat 2 then
+        let rx := x.getAppArgs[1]!
+        let ry := y.getAppArgs[1]!
+        if ry.isAppOfArity ``LeanProofs.ConciseIPRA.PTm.zero 1 then
+          let pf ← mkAppOptM ``normSq_code_ofNat_re #[some n, some Γ, some rx]
+          return mkR (← mkPMul rx rx) pf
+        if rx.isAppOfArity ``LeanProofs.ConciseIPRA.PTm.zero 1 then
+          let pf ← mkAppOptM ``normSq_code_ofNat_im #[some n, some Γ, some ry]
+          return mkR (← mkPMul ry ry) pf
+        let rhs ← mkPAdd (← mkPMul rx rx) (← mkPMul ry ry)
+        let pf ← mkAppOptM ``normSq_code_ofNat #[some n, some Γ, some rx, some ry]
+        return mkR rhs pf
+    if a.isAppOfArity ``LeanProofs.IPRA.Analysis.GaussianRootAlgebra.sub 3 then
+      let (b1, b2) := (a.getAppArgs[1]!, a.getAppArgs[2]!)
+      let tryZeroDrop (keep : Expr) (pf0 : Expr) : TacticM (Option (Expr × Expr)) := do
+        let inner := mkAppN (mkConst ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.normSq) #[n, keep]
+        if let some (e', pf1) ← simplifyNormSqTerm? ctx inner (fuel - 1) then
+          let pf ← mkAppOptM ``gft_eq_trans #[some n, some Γ, some e, some inner, some e', some pf0, some pf1]
+          return mkR e' pf
+        return mkR inner pf0
+      if b2.isAppOfArity ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.zeroCode 1 then
+        let pf0 ← mkAppOptM ``normSq_sub_zero_right #[some n, some Γ, some b1]
+        return ← tryZeroDrop b1 pf0
+      if b1.isAppOfArity ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.zeroCode 1 then
+        let pf0 ← mkAppOptM ``normSq_sub_zero_left #[some n, some Γ, some b2]
+        return ← tryZeroDrop b2 pf0
+      if b2.isAppOfArity ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.scale 3 then
+        if b2.getAppArgs[2]!.isAppOfArity ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.zeroCode 1 then
+          let pf0 ← mkAppOptM ``normSq_sub_scale_zero_right #[some n, some Γ, some b1, some b2.getAppArgs[1]!]
+          return ← tryZeroDrop b1 pf0
+      if b1.isAppOfArity ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.scale 3 then
+        if b1.getAppArgs[2]!.isAppOfArity ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.zeroCode 1 then
+          let pf0 ← mkAppOptM ``normSq_sub_scale_zero_left #[some n, some Γ, some b2, some b1.getAppArgs[1]!]
+          return ← tryZeroDrop b2 pf0
+    let canPeel : Bool :=
+      match a.getAppFn.constName? with
+      | some c => !gaussIntStopSet.contains c
+      | none => a.isLet || a.isFVar
+    if canPeel then
+      if let some a' ← unfoldNonRecStep? a then
+        let inner := mkAppN (mkConst ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.normSq) #[n, a']
+        if let some (e', pf) ← simplifyNormSqTerm? ctx inner (fuel - 1) then
+          return mkR e' pf
+    return none
+  if e.isAppOfArity ``HMul.hMul 6 then
+    let (a, b) := (e.getAppArgs[4]!, e.getAppArgs[5]!)
+    let sa? ← simplifyNormSqTerm? ctx a (fuel - 1)
+    let sb? ← simplifyNormSqTerm? ctx b (fuel - 1)
+    if sa?.isNone && sb?.isNone then return none
+    let (a', pa) := sa?.getD (a, ← mkAppOptM ``gft_eq_refl #[some n, some Γ, some a])
+    let (b', pb) := sb?.getD (b, ← mkAppOptM ``gft_eq_refl #[some n, some Γ, some b])
+    let rhs ← mkPMul a' b'
+    let pf ← mkAppOptM ``gft_congr_mul #[some n, some Γ, some a, some a', some b, some b', some pa, some pb]
+    return mkR rhs pf
+  if e.isAppOfArity ``HAdd.hAdd 6 then
+    let (a, b) := (e.getAppArgs[4]!, e.getAppArgs[5]!)
+    let sa? ← simplifyNormSqTerm? ctx a (fuel - 1)
+    let sb? ← simplifyNormSqTerm? ctx b (fuel - 1)
+    if sa?.isNone && sb?.isNone then return none
+    let (a', pa) := sa?.getD (a, ← mkAppOptM ``gft_eq_refl #[some n, some Γ, some a])
+    let (b', pb) := sb?.getD (b, ← mkAppOptM ``gft_eq_refl #[some n, some Γ, some b])
+    let rhs ← mkPAdd a' b'
+    let pf ← mkAppOptM ``gft_congr_add #[some n, some Γ, some a, some a', some b, some b', some pa, some pb]
+    return mkR rhs pf
+  return none
+
 /-! ### Positivity Solver (`provePos?`) -/
 
 private def mkPosProd (n Γ a b pa pb : Expr) : MetaM Expr :=
@@ -1095,6 +1278,13 @@ private partial def provePos? (ctx : GFTContext) (target : Expr)
       if ← matchTermFast q q' then
         if let some hR ← provePos? ctx R vis (fuel - 1) then
           return some (← mkAppOptM ``gft_pos_norm_of_lower #[some n, some Γ, some q', some R, some hR, some hnl])
+
+  -- 3b. `normSq a`: simplify via `simplifyNormSqTerm?` and recurse on the simplified RHS.
+  if t.isAppOfArity ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.normSq 2 then
+    if let some (rhs, hEq) ← simplifyNormSqTerm? ctx t then
+      if !vis.any (· == rhs) then
+        if let some hRhs ← provePos? ctx rhs vis (fuel - 1) then
+          return some (← mkAppOptM ``gft_pos_of_eq #[some n, some Γ, some t, some rhs, some hEq, some hRhs])
 
   -- 4. Indirect hints.
   for (a, b, pf) in ctx.ltAny do
@@ -1302,9 +1492,6 @@ private def mkEqual (n a b : Expr) : MetaM Expr :=
 
 private def mkRepresents (n q a E : Expr) : MetaM Expr :=
   mkAppOptM ``LeanProofs.IPRA.Analysis.GaussianRationalHorner.represents #[some n, some q, some a, some E]
-
-private def mkPMul (a b : Expr) : MetaM Expr := mkAppM ``HMul.hMul #[a, b]
-private def mkPAdd (a b : Expr) : MetaM Expr := mkAppM ``HAdd.hAdd #[a, b]
 
 private def mkRawRep (n Γ q : Expr) : MetaM SynthRep := do
   let a ← mkAppOptM ``LeanProofs.IPRA.Analysis.GaussianRationalL1.rawGaussian #[some n, some q]
@@ -1584,54 +1771,6 @@ private partial def synthesizeRep? (ctx : GFTContext) (q : Expr) (fuel : Nat := 
 
 /-! ### Gaussian-Integer Value Equality Engine (`solveGaussValEq`) -/
 
-private def gaussIntStopList : List Name := [
-  ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.add,
-  ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.mul,
-  ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.neg,
-  ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.scale,
-  ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.zeroCode,
-  ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.oneCode,
-  ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.code,
-  ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.normSq,
-  ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.power,
-  ``LeanProofs.IPRA.Analysis.GaussianRootAlgebra.sub,
-  ``LeanProofs.IPRA.Analysis.GaussianRationalReciprocal.conjugate,
-  ``LeanProofs.IPRA.Analysis.GaussianRationalL1.rawGaussian,
-  ``LeanProofs.IPRA.Analysis.GaussianRationalL1.rawDen,
-  ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.re,
-  ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.im,
-  ``LeanProofs.IPRA.ZT.toZ,
-  ``LeanProofs.IPRA.Groth.ι,
-  ``LeanProofs.IPRA.ZT.ofNat,
-  ``LeanProofs.IPRA.ZT.natLit,
-  ``LeanProofs.IPRA.pairT,
-  ``LeanProofs.IPRA.fstT,
-  ``LeanProofs.IPRA.sndT,
-  ``LeanProofs.IPRA.ap1,
-  ``LeanProofs.IPRA.ap2,
-  ``LeanProofs.IPRA.ap3,
-  ``LeanProofs.ConciseIPRA.PTm.zero,
-  ``LeanProofs.ConciseIPRA.PTm.succ,
-  ``LeanProofs.IPRA.PTm.num
-]
-
-private def gaussIntStopSet : NameSet :=
-  gaussIntStopList.foldl (·.insert ·) {}
-
-private def gaussIntTargetHeads : NameSet :=
-  [
-    ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.add,
-    ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.mul,
-    ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.neg,
-    ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.scale,
-    ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.zeroCode,
-    ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.oneCode,
-    ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.code,
-    ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.normSq,
-    ``LeanProofs.IPRA.Analysis.GaussianRootAlgebra.sub,
-    ``LeanProofs.IPRA.Analysis.GaussianRationalReciprocal.conjugate
-  ].foldl (·.insert ·) {}
-
 private partial def collectGaussIntWrappers (exprs : Array Expr) : MetaM (Array Name) := do
   let env ← getEnv
   let hintsReducible (h : ReducibilityHints) : Bool :=
@@ -1790,15 +1929,26 @@ private def collectGrothEqs (ctx : GFTContext) (targetExprs : Array Expr)
 
   return eqs
 
+private def gftEqIdentsOf (eqNames : Array Name) : TacticM (Array Ident) := do
+  if (← getGoals).isEmpty then return #[]
+  let g ← getMainGoal
+  g.withContext do
+    let lctx ← getLCtx
+    let mut idents : Array Ident := #[]
+    for nm in eqNames do
+      if (lctx.findFromUserName? nm).isSome then
+        idents := idents.push (mkIdent nm)
+    return idents
+
 private def closeScalarGrothGoal (ctx : GFTContext) (extraEqs : Array Expr) : TacticM Unit := do
   let g :: _ ← getGoals | return
-  let tgt ← g.withContext (instantiateMVars (← g.getType))
+  let tgt ← g.withContext do instantiateMVars (← g.getType)
   let mut allExprs := #[tgt]
-  let mut eqIds : Array Ident := #[]
+  let mut eqNames : Array Name := #[]
   let mut curG := g
   let mut idx : Nat := 0
   for eqPf in extraEqs do
-    let ty ← curG.withContext (instantiateMVars (← inferType eqPf))
+    let ty ← curG.withContext do instantiateMVars (← inferType eqPf)
     allExprs := allExprs.push ty
     let lctx ← curG.withContext getLCtx
     let mut nm := Name.mkSimple s!"_gft_eq_{idx}"
@@ -1809,7 +1959,7 @@ private def closeScalarGrothGoal (ctx : GFTContext) (extraEqs : Array Expr) : Ta
     let g1 ← curG.assert nm ty eqPf
     let (_, g2) ← g1.intro1P
     curG := g2
-    eqIds := eqIds.push (mkIdent nm)
+    eqNames := eqNames.push nm
   setGoals [curG]
   let wrappers ← curG.withContext (collectGaussIntWrappers allExprs)
   let needNormSq := allExprs.any fun ex =>
@@ -1866,35 +2016,47 @@ private def closeScalarGrothGoal (ctx : GFTContext) (extraEqs : Array Expr) : Ta
       pure #[← `(Lean.Parser.Tactic.simpLemma| LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.normSq_eval)]
     else pure #[]
   let allSimps := baseSimps ++ normSqLs ++ wrapIds ++ ctx.userLs
+  let eqIds ← gftEqIdentsOf eqNames
   withOptions (fun o => o.setBool `linter.unusedSimpArgs false) do
     if eqIds.isEmpty then
       try evalTactic (← `(tactic| simp (config := { zetaDelta := true }) only [$allSimps,*])) catch _ => pure ()
     else
       try evalTactic (← `(tactic| simp (config := { zetaDelta := true }) only [$allSimps,*] at $eqIds* ⊢)) catch _ => pure ()
   if (← getGoals).isEmpty then return
-  try evalTactic (← `(tactic| rfl)) catch _ => pure ()
-  if (← getGoals).isEmpty then return
-  try evalTactic (← `(tactic| ring1)) catch _ => pure ()
-  if (← getGoals).isEmpty then return
+  let stRfl ← saveState
+  try
+    evalTactic (← `(tactic| with_reducible rfl))
+    if (← getGoals).isEmpty then return
+  catch _ => pure ()
+  restoreState stRfl
+  let stRing ← saveState
+  try
+    evalTactic (← `(tactic| ring1))
+    if (← getGoals).isEmpty then return
+  catch _ => pure ()
+  restoreState stRing
+  let stAlg ← saveState
   try
     if ctx.userLs.isEmpty then
       evalTactic (← `(tactic| ipra_alg with [*]))
     else
       let ls := ctx.userLs
       evalTactic (← `(tactic| ipra_alg with [*] using [$ls,*]))
+    if (← getGoals).isEmpty then return
   catch _ => pure ()
-  if (← getGoals).isEmpty then return
+  restoreState stAlg
   -- Fallback: unfold `toZ_def`, `re`, `im` in case explicit `fstT`/`sndT`/`rawGaussian` equalities connect atoms.
   let fbSimps : Array (TSyntax ``Lean.Parser.Tactic.simpLemma) := #[
     ← `(Lean.Parser.Tactic.simpLemma| LeanProofs.IPRA.toZ_def),
     ← `(Lean.Parser.Tactic.simpLemma| LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.re),
     ← `(Lean.Parser.Tactic.simpLemma| LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.im)
   ] ++ allSimps
+  let eqIds2 ← gftEqIdentsOf eqNames
   withOptions (fun o => o.setBool `linter.unusedSimpArgs false) do
-    if eqIds.isEmpty then
+    if eqIds2.isEmpty then
       try evalTactic (← `(tactic| simp (config := { zetaDelta := true }) only [$fbSimps,*])) catch _ => pure ()
     else
-      try evalTactic (← `(tactic| simp (config := { zetaDelta := true }) only [$fbSimps,*] at $eqIds* ⊢)) catch _ => pure ()
+      try evalTactic (← `(tactic| simp (config := { zetaDelta := true }) only [$fbSimps,*] at $eqIds2* ⊢)) catch _ => pure ()
   if (← getGoals).isEmpty then return
   if ctx.userLs.isEmpty then
     evalTactic (← `(tactic| ipra_alg with [*]))
@@ -1997,7 +2159,7 @@ private def solveRepGoal (ctx : GFTContext) (goal : MVarId) : TacticM Unit := do
     if ← goal.withContext (matchTermFast sr.a a) then
       goal.assign sr.rep
       return
-    let eqM ← goal.withContext (mkFreshExprMVar (← mkPrfTy n Γ (← mkEqual n sr.a a)))
+    let eqM ← goal.withContext do mkFreshExprMVar (← mkPrfTy n Γ (← mkEqual n sr.a a))
     let origGoals ← getGoals
     setGoals [eqM.mvarId!]
     solveGaussValEq ctx eqM.mvarId! sr.a a extraEqs
@@ -2010,7 +2172,7 @@ private def solveRepGoal (ctx : GFTContext) (goal : MVarId) : TacticM Unit := do
   else
     let lhs ← goal.withContext (mkScale n D sr.a)
     let rhs ← goal.withContext (mkScale n sr.E a)
-    let eqM ← goal.withContext (mkFreshExprMVar (← mkPrfTy n Γ (← mkEqual n lhs rhs)))
+    let eqM ← goal.withContext do mkFreshExprMVar (← mkPrfTy n Γ (← mkEqual n lhs rhs))
     let origGoals ← getGoals
     setGoals [eqM.mvarId!]
     solveGaussValEq ctx eqM.mvarId! lhs rhs extraEqs
@@ -2044,7 +2206,7 @@ private partial def solveGaussEqGoal (ctx : GFTContext) (goal : MVarId) : Tactic
     | goal.withContext do throwError "ipra_gauss_eq: could not prove `canonical` for RHS `{rhs}`"
   let extraEqs ← goal.withContext (collectGrothEqs ctx #[lhs, rhs, sl.a, sr.a, sl.E, sr.E] true)
   if ← goal.withContext (matchTermFast sl.E sr.E) then
-    let eqM ← goal.withContext (mkFreshExprMVar (← mkPrfTy n Γ (← mkEqual n sl.a sr.a)))
+    let eqM ← goal.withContext do mkFreshExprMVar (← mkPrfTy n Γ (← mkEqual n sl.a sr.a))
     let origGoals ← getGoals
     setGoals [eqM.mvarId!]
     solveGaussValEq ctx eqM.mvarId! sl.a sr.a extraEqs
@@ -2055,7 +2217,7 @@ private partial def solveGaussEqGoal (ctx : GFTContext) (goal : MVarId) : Tactic
   else
     let scaledL ← goal.withContext (mkScale n sr.E sl.a)
     let scaledR ← goal.withContext (mkScale n sl.E sr.a)
-    let eqM ← goal.withContext (mkFreshExprMVar (← mkPrfTy n Γ (← mkEqual n scaledL scaledR)))
+    let eqM ← goal.withContext do mkFreshExprMVar (← mkPrfTy n Γ (← mkEqual n scaledL scaledR))
     let origGoals ← getGoals
     setGoals [eqM.mvarId!]
     solveGaussValEq ctx eqM.mvarId! scaledL scaledR extraEqs
@@ -2064,136 +2226,28 @@ private partial def solveGaussEqGoal (ctx : GFTContext) (goal : MVarId) : Tactic
       #[some n, some Γ, some lhs, some rhs, some sl.a, some sr.a, some sl.E, some sr.E,
         some lCan, some rCan, some sl.pos, some sr.pos, some sl.rep, some sr.rep, some eqM])
 
-/-- Recursively simplify clean `normSq` subterms using kernel `normSq_*` identities without expanding `normSq`. -/
-private partial def simplifyNormSqTerm? (ctx : GFTContext) (e : Expr) :
-    TacticM (Option (Expr × Expr)) := do
-  let e ← instantiateMVars e
-  let (n, Γ) := (ctx.n, ctx.Γ)
-  let mkR (e' pf : Expr) : Option (Expr × Expr) := some (e', pf)
-  if e.isAppOfArity ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.normSq 2 then
-    let a := e.getAppArgs[1]!
-    if a.isAppOfArity ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.zeroCode 1 then
-      let z := mkApp (mkConst ``LeanProofs.ConciseIPRA.PTm.zero) n
-      let pf ← mkAppOptM ``normSq_zero #[some n, some Γ]
-      return mkR z pf
-    if a.isAppOfArity ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.oneCode 1 then
-      let p1 := mkApp (mkConst ``LeanProofs.IPRA.one) n
-      let pf ← mkAppOptM ``normSq_one #[some n, some Γ]
-      return mkR p1 pf
-    if a.isAppOfArity ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.neg 2 then
-      let b := a.getAppArgs[1]!
-      let pf0 ← mkAppOptM ``normSq_neg #[some n, some Γ, some b]
-      let inner := mkAppN (mkConst ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.normSq) #[n, b]
-      if let some (e', pf1) ← simplifyNormSqTerm? ctx inner then
-        let pf ← mkAppOptM ``gft_eq_trans #[some n, some Γ, some e, some inner, some e', some pf0, some pf1]
-        return mkR e' pf
-      return mkR inner pf0
-    if a.isAppOfArity ``LeanProofs.IPRA.Analysis.GaussianRationalReciprocal.conjugate 2 then
-      let b := a.getAppArgs[1]!
-      let pf0 ← mkAppOptM ``norm_conjugate #[some n, some Γ, some b]
-      let inner := mkAppN (mkConst ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.normSq) #[n, b]
-      if let some (e', pf1) ← simplifyNormSqTerm? ctx inner then
-        let pf ← mkAppOptM ``gft_eq_trans #[some n, some Γ, some e, some inner, some e', some pf0, some pf1]
-        return mkR e' pf
-      return mkR inner pf0
-    if a.isAppOfArity ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.scale 3 then
-      let (t, b) := (a.getAppArgs[1]!, a.getAppArgs[2]!)
-      if b.isAppOfArity ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.oneCode 1 then
-        let tt ← mkPMul t t
-        let pf ← mkAppOptM ``normSq_scale_oneCode #[some n, some Γ, some t]
-        return mkR tt pf
-      let pf0 ← mkAppOptM ``normSq_scale #[some n, some Γ, some t, some b]
-      let inner := mkAppN (mkConst ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.normSq) #[n, b]
-      let tt ← mkPMul t t
-      if let some (b', pf1) ← simplifyNormSqTerm? ctx inner then
-        let rhs ← mkPMul tt b'
-        let c1 ← mkAppOptM ``gft_eq_refl #[some n, some Γ, some tt]
-        let pfMul ← mkAppOptM ``gft_congr_mul #[some n, some Γ, some tt, some tt, some inner, some b', some c1, some pf1]
-        let pf ← mkAppOptM ``gft_eq_trans #[some n, some Γ, some e, some (← mkPMul tt inner), some rhs, some pf0, some pfMul]
-        return mkR rhs pf
-      return mkR (← mkPMul tt inner) pf0
-    if a.isAppOfArity ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.mul 3 then
-      let (b1, b2) := (a.getAppArgs[1]!, a.getAppArgs[2]!)
-      let pf0 ← mkAppOptM ``normSq_mul #[some n, some Γ, some b1, some b2]
-      let i1 := mkAppN (mkConst ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.normSq) #[n, b1]
-      let i2 := mkAppN (mkConst ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.normSq) #[n, b2]
-      let (r1, p1) ← match ← simplifyNormSqTerm? ctx i1 with
-        | some res => pure res
-        | none => pure (i1, ← mkAppOptM ``gft_eq_refl #[some n, some Γ, some i1])
-      let (r2, p2) ← match ← simplifyNormSqTerm? ctx i2 with
-        | some res => pure res
-        | none => pure (i2, ← mkAppOptM ``gft_eq_refl #[some n, some Γ, some i2])
-      let rhs ← mkPMul r1 r2
-      let pfMul ← mkAppOptM ``gft_congr_mul #[some n, some Γ, some i1, some r1, some i2, some r2, some p1, some p2]
-      let pf ← mkAppOptM ``gft_eq_trans #[some n, some Γ, some e, some (← mkPMul i1 i2), some rhs, some pf0, some pfMul]
-      return mkR rhs pf
-    if a.isAppOfArity ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.code 3 then
-      let (x, y) := (a.getAppArgs[1]!, a.getAppArgs[2]!)
-      if x.isAppOfArity ``LeanProofs.IPRA.ZT.ofNat 2 && y.isAppOfArity ``LeanProofs.IPRA.ZT.ofNat 2 then
-        let rx := x.getAppArgs[1]!
-        let ry := y.getAppArgs[1]!
-        if ry.isAppOfArity ``LeanProofs.ConciseIPRA.PTm.zero 1 then
-          let pf ← mkAppOptM ``normSq_code_ofNat_re #[some n, some Γ, some rx]
-          return mkR (← mkPMul rx rx) pf
-        if rx.isAppOfArity ``LeanProofs.ConciseIPRA.PTm.zero 1 then
-          let pf ← mkAppOptM ``normSq_code_ofNat_im #[some n, some Γ, some ry]
-          return mkR (← mkPMul ry ry) pf
-        let rhs ← mkPAdd (← mkPMul rx rx) (← mkPMul ry ry)
-        let pf ← mkAppOptM ``normSq_code_ofNat #[some n, some Γ, some rx, some ry]
-        return mkR rhs pf
-    if a.isAppOfArity ``LeanProofs.IPRA.Analysis.GaussianRootAlgebra.sub 3 then
-      let (b1, b2) := (a.getAppArgs[1]!, a.getAppArgs[2]!)
-      let tryZeroDrop (keep : Expr) (pf0 : Expr) : TacticM (Option (Expr × Expr)) := do
-        let inner := mkAppN (mkConst ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.normSq) #[n, keep]
-        if let some (e', pf1) ← simplifyNormSqTerm? ctx inner then
-          let pf ← mkAppOptM ``gft_eq_trans #[some n, some Γ, some e, some inner, some e', some pf0, some pf1]
-          return mkR e' pf
-        return mkR inner pf0
-      if b2.isAppOfArity ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.zeroCode 1 then
-        let pf0 ← mkAppOptM ``normSq_sub_zero_right #[some n, some Γ, some b1]
-        return ← tryZeroDrop b1 pf0
-      if b1.isAppOfArity ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.zeroCode 1 then
-        let pf0 ← mkAppOptM ``normSq_sub_zero_left #[some n, some Γ, some b2]
-        return ← tryZeroDrop b2 pf0
-      if b2.isAppOfArity ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.scale 3 then
-        if b2.getAppArgs[2]!.isAppOfArity ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.zeroCode 1 then
-          let pf0 ← mkAppOptM ``normSq_sub_scale_zero_right #[some n, some Γ, some b1, some b2.getAppArgs[1]!]
-          return ← tryZeroDrop b1 pf0
-      if b1.isAppOfArity ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.scale 3 then
-        if b1.getAppArgs[2]!.isAppOfArity ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.zeroCode 1 then
-          let pf0 ← mkAppOptM ``normSq_sub_scale_zero_left #[some n, some Γ, some b2, some b1.getAppArgs[1]!]
-          return ← tryZeroDrop b2 pf0
-    return none
-  if e.isAppOfArity ``HMul.hMul 6 then
-    let (a, b) := (e.getAppArgs[4]!, e.getAppArgs[5]!)
-    let sa? ← simplifyNormSqTerm? ctx a
-    let sb? ← simplifyNormSqTerm? ctx b
-    if sa?.isNone && sb?.isNone then return none
-    let (a', pa) := sa?.getD (a, ← mkAppOptM ``gft_eq_refl #[some n, some Γ, some a])
-    let (b', pb) := sb?.getD (b, ← mkAppOptM ``gft_eq_refl #[some n, some Γ, some b])
-    let rhs ← mkPMul a' b'
-    let pf ← mkAppOptM ``gft_congr_mul #[some n, some Γ, some a, some a', some b, some b', some pa, some pb]
-    return mkR rhs pf
-  if e.isAppOfArity ``HAdd.hAdd 6 then
-    let (a, b) := (e.getAppArgs[4]!, e.getAppArgs[5]!)
-    let sa? ← simplifyNormSqTerm? ctx a
-    let sb? ← simplifyNormSqTerm? ctx b
-    if sa?.isNone && sb?.isNone then return none
-    let (a', pa) := sa?.getD (a, ← mkAppOptM ``gft_eq_refl #[some n, some Γ, some a])
-    let (b', pb) := sb?.getD (b, ← mkAppOptM ``gft_eq_refl #[some n, some Γ, some b])
-    let rhs ← mkPAdd a' b'
-    let pf ← mkAppOptM ``gft_congr_add #[some n, some Γ, some a, some a', some b, some b', some pa, some pb]
-    return mkR rhs pf
-  return none
-
-private def tryAutoCloseClearedLe (ctx : GFTContext) (mg : MVarId) : TacticM Bool := do
+private def tryAutoCloseClearedLe (ctx : GFTContext) (mg : MVarId)
+    (extraPos : Array Expr := #[]) : TacticM Bool := do
   let (n, Γ, φ) ← parsePrfGoal mg
   let some (lhs, rhs) := matchLe? φ | return false
   let origGoals ← getGoals
   let st ← saveState
-  -- 1. Try `ipra_le!`.
+  -- 1. Try `ipra_le!` with `extraPos`, `ctx.explicitHints`, and `ctx.userLs`.
   try
-    setGoals [mg]
+    let mut curMg := mg
+    let mut idx : Nat := 0
+    for pf in extraPos ++ ctx.explicitHints.map Prod.fst do
+      let ty ← curMg.withContext do instantiateMVars (← inferType pf)
+      let lctx ← curMg.withContext getLCtx
+      let mut nm := Name.mkSimple s!"_gft_le_{idx}"
+      idx := idx + 1
+      while (lctx.findFromUserName? nm).isSome do
+        nm := Name.mkSimple s!"_gft_le_{idx}"
+        idx := idx + 1
+      let g1 ← curMg.assert nm ty pf
+      let (_, g2) ← g1.intro1P
+      curMg := g2
+    setGoals [curMg]
     if ctx.userLs.isEmpty then
       evalTactic (← `(tactic| ipra_le!))
     else
@@ -2208,7 +2262,7 @@ private def tryAutoCloseClearedLe (ctx : GFTContext) (mg : MVarId) : TacticM Boo
   try
     setGoals [mg]
     let eqPhi ← mg.withContext (mkAppOptM ``LeanProofs.ConciseIPRA.Fm.eq #[some (mkConst ``LeanProofs.ConciseIPRA.PTm), some n, some lhs, some rhs])
-    let eqM ← mg.withContext (mkFreshExprMVar (← mkPrfTy n Γ eqPhi))
+    let eqM ← mg.withContext do mkFreshExprMVar (← mkPrfTy n Γ eqPhi)
     let grothEqTy ← mg.withContext do
       let qL ← mkAppOptM ``LeanProofs.IPRA.Q.mk #[some n, some Γ, some lhs]
       let qR ← mkAppOptM ``LeanProofs.IPRA.Q.mk #[some n, some Γ, some rhs]
@@ -2246,7 +2300,7 @@ private def solveEvalDistGoal (ctx : GFTContext) (goal : MVarId) : TacticM (Arra
     let stFast ← saveState
     try
       if ← goal.withContext (matchTermFast sq.E sr.E) then
-        let eqM ← goal.withContext (mkFreshExprMVar (← mkPrfTy n Γ (← mkEqual n sq.a sr.a)))
+        let eqM ← goal.withContext do mkFreshExprMVar (← mkPrfTy n Γ (← mkEqual n sq.a sr.a))
         setGoals [eqM.mvarId!]
         solveGaussValEq ctx eqM.mvarId! sq.a sr.a extraEqs
         setGoals origGoals
@@ -2257,7 +2311,7 @@ private def solveEvalDistGoal (ctx : GFTContext) (goal : MVarId) : TacticM (Arra
       else
         let sL ← goal.withContext (mkScale n sr.E sq.a)
         let sR ← goal.withContext (mkScale n sq.E sr.a)
-        let eqM ← goal.withContext (mkFreshExprMVar (← mkPrfTy n Γ (← mkEqual n sL sR)))
+        let eqM ← goal.withContext do mkFreshExprMVar (← mkPrfTy n Γ (← mkEqual n sL sR))
         setGoals [eqM.mvarId!]
         solveGaussValEq ctx eqM.mvarId! sL sR extraEqs
         setGoals origGoals
@@ -2298,7 +2352,7 @@ private def solveEvalDistGoal (ctx : GFTContext) (goal : MVarId) : TacticM (Arra
           #[some n, some Γ, some lL', some lL, some lR, some lR, some hLsym, some hRrefl, some mg'])
         return mg'.mvarId!
       return leGoal
-    if ← tryAutoCloseClearedLe ctx cleanMg then
+    if ← tryAutoCloseClearedLe ctx cleanMg #[sd.pos, hB] then
       return #[]
     return #[cleanMg]
 
@@ -2312,7 +2366,7 @@ private def solveEvalDistGoal (ctx : GFTContext) (goal : MVarId) : TacticM (Arra
     let origGoals ← getGoals
     let stFast ← saveState
     try
-      let eqM ← goal.withContext (mkFreshExprMVar (← mkPrfTy n Γ (← mkEqual n sq.a zeroC)))
+      let eqM ← goal.withContext do mkFreshExprMVar (← mkPrfTy n Γ (← mkEqual n sq.a zeroC))
       setGoals [eqM.mvarId!]
       solveGaussValEq ctx eqM.mvarId! sq.a zeroC extraEqs
       setGoals origGoals
@@ -2349,7 +2403,7 @@ private def solveEvalDistGoal (ctx : GFTContext) (goal : MVarId) : TacticM (Arra
           #[some n, some Γ, some lL', some lL, some lR, some lR, some hLsym, some hRrefl, some mg'])
         return mg'.mvarId!
       return leGoal
-    if ← tryAutoCloseClearedLe ctx cleanMg then
+    if ← tryAutoCloseClearedLe ctx cleanMg #[sq.pos, hB] then
       return #[]
     return #[cleanMg]
 
@@ -2395,7 +2449,8 @@ syntax "ipra_gauss_eval_dist" (" with " "[" term,* "]")? (" using " "[" Lean.Par
 syntax "ipra_gauss_bound" (" with " "[" term,* "]")? (" using " "[" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
 
 private partial def splitMetaAndGoals (goal : MVarId) : MetaM (Array MVarId) := do
-  let ty ← goal.withContext (instantiateMVars (← withTransparency .reducible (whnf (← goal.getType))))
+  let ty ← goal.withContext do
+    instantiateMVars (← withTransparency .reducible (whnf (← goal.getType)))
   if ty.isAppOfArity ``And 2 then
     let args := ty.getAppArgs
     let g1 ← goal.withContext (mkFreshExprMVar args[0]!)
