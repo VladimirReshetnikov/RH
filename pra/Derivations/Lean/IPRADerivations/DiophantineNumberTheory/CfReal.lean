@@ -1,5 +1,9 @@
 import IPRADerivations.DiophantineNumberTheory.HurwitzLoop
-import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.AlgebraTactics
+import IPRADerivations.Core.InductTactics
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Core.RewriteTactics
 
 /-!
 # A primitive recursive continued-fraction real
@@ -73,14 +77,7 @@ theorem lin_alg {c x1 x2 x3 x4 y1 y2 y3 y4 u v u' v' U V U' V' P Q P' Q' : PTm n
     (g3 : Γ ⊢[PRAAx] U' ≐ u) (g4 : Γ ⊢[PRAAx] V' ≐ v) :
     Γ ⊢[PRAAx] ((y1 ≐ U * P + V * P') ⋏ (y2 ≐ U * Q + V * Q')) ⋏
       ((y3 ≐ U' * P + V' * P') ⋏ (y4 ≐ U' * Q + V' * Q')) := by
-  have j1 := natEq i1; have j2 := natEq i2; have j3 := natEq i3; have j4 := natEq i4
-  have e1 := natEq h1; have e2 := natEq h2; have e3 := natEq h3; have e4 := natEq h4
-  have f1 := natEq g1; have f2 := natEq g2; have f3 := natEq g3; have f4 := natEq g4
-  refine .andI (.andI ?_ ?_) (.andI ?_ ?_)
-  · ipra_lc e1 + 𝔞 c * j1 + j3 - 𝔞 P * f1 - 𝔞 P' * f2
-  · ipra_lc e2 + 𝔞 c * j2 + j4 - 𝔞 Q * f1 - 𝔞 Q' * f2
-  · ipra_lc e3 + j1 - 𝔞 P * f3 - 𝔞 P' * f4
-  · ipra_lc e4 + j2 - 𝔞 Q * f3 - 𝔞 Q' * f4
+  ipra_alg with [i1, i2, i3, i4, h1, h2, h3, h4, g1, g2, g3, g4]
 
 theorem lin_base_alg {x1 x2 x3 x4 u v u' v' P Q P' Q' : PTm n}
     (s1 : Γ ⊢[PRAAx] x1 ≐ P) (s2 : Γ ⊢[PRAAx] x2 ≐ Q) (s3 : Γ ⊢[PRAAx] x3 ≐ P') (s4 : Γ ⊢[PRAAx] x4 ≐ Q')
@@ -88,21 +85,14 @@ theorem lin_base_alg {x1 x2 x3 x4 u v u' v' P Q P' Q' : PTm n}
     (u4 : Γ ⊢[PRAAx] v' ≐ one) :
     Γ ⊢[PRAAx] ((x1 ≐ u * P + v * P') ⋏ (x2 ≐ u * Q + v * Q')) ⋏
       ((x3 ≐ u' * P + v' * P') ⋏ (x4 ≐ u' * Q + v' * Q')) := by
-  have t1 := natEq s1; have t2 := natEq s2; have t3 := natEq s3; have t4 := natEq s4
-  have w1 := natEq u1; have w2 := natEq u2; have w3 := natEq u3; have w4 := natEq u4
-  refine .andI (.andI ?_ ?_) (.andI ?_ ?_)
-  · ipra_lc t1 - 𝔞 P * w1 - 𝔞 P' * w2
-  · ipra_lc t2 - 𝔞 Q * w1 - 𝔞 Q' * w2
-  · ipra_lc t3 - 𝔞 P * w3 - 𝔞 P' * w4
-  · ipra_lc t4 - 𝔞 Q * w3 - 𝔞 Q' * w4
+  ipra_alg with [s1, s2, s3, s4, u1, u2, u3, u4]
 
 theorem lin_step {c s s' C w w' : PTm n} (hs : Γ ⊢[PRAAx] s' ≐ nx c s) (hw : Γ ⊢[PRAAx] w' ≐ nx c w)
     (ih : Γ ⊢[PRAAx] Lin4 s C w) : Γ ⊢[PRAAx] Lin4 s' C w' := by
   obtain ⟨h1, h2, h3, h4⟩ := proj_nx hs
   obtain ⟨g1, g2, g3, g4⟩ := proj_nx hw
   unfold Lin4 at ih ⊢
-  exact lin_alg (Prf.andE₁ (Prf.andE₁ ih)) (Prf.andE₂ (Prf.andE₁ ih)) (Prf.andE₁ (Prf.andE₂ ih))
-    (Prf.andE₂ (Prf.andE₂ ih)) h1 h2 h3 h4 g1 g2 g3 g4
+  exact lin_alg ih.andE₁.andE₁ ih.andE₁.andE₂ ih.andE₂.andE₁ ih.andE₂.andE₂ h1 h2 h3 h4 g1 g2 g3 g4
 
 /-- The unit determinant, with either sign. -/
 def Det (s : PTm n) : Fm PTm n :=
@@ -117,27 +107,26 @@ theorem det_pos {c P Q P' Q' P1 Q1 P1' Q1' : PTm n}
     (h1 : Γ ⊢[PRAAx] P1 ≐ c * P + P') (h2 : Γ ⊢[PRAAx] Q1 ≐ c * Q + Q') (h3 : Γ ⊢[PRAAx] P1' ≐ P)
     (h4 : Γ ⊢[PRAAx] Q1' ≐ Q) (d : Γ ⊢[PRAAx] P' * Q ≐ P * Q' + one) :
     Γ ⊢[PRAAx] P1 * Q1' ≐ P1' * Q1 + one := by
-  ipra_lc 𝔞 Q1' * natEq h1 + (𝔞 c * 𝔞 P + 𝔞 P') * natEq h4 - 𝔞 Q1 * natEq h3 - 𝔞 P * natEq h2 + natEq d
+  ipra_alg with [h1, h2, h3, h4, d]
 
 theorem det_neg {c P Q P' Q' P1 Q1 P1' Q1' : PTm n}
     (h1 : Γ ⊢[PRAAx] P1 ≐ c * P + P') (h2 : Γ ⊢[PRAAx] Q1 ≐ c * Q + Q') (h3 : Γ ⊢[PRAAx] P1' ≐ P)
     (h4 : Γ ⊢[PRAAx] Q1' ≐ Q) (d : Γ ⊢[PRAAx] P * Q' ≐ P' * Q + one) :
     Γ ⊢[PRAAx] P1' * Q1 ≐ P1 * Q1' + one := by
-  ipra_lc 𝔞 Q1 * natEq h3 + 𝔞 P * natEq h2 - 𝔞 Q1' * natEq h1 - (𝔞 c * 𝔞 P + 𝔞 P') * natEq h4 + natEq d
+  ipra_alg with [h1, h2, h3, h4, d]
 
 theorem det_step {c s s' : PTm n} (hs : Γ ⊢[PRAAx] s' ≐ nx c s) (hd : Γ ⊢[PRAAx] Det s) :
     Γ ⊢[PRAAx] Det s' := by
   obtain ⟨h1, h2, h3, h4⟩ := proj_nx hs
   unfold Det at hd ⊢
-  refine .orE hd ?_ ?_
-  · exact .orI₂ (det_pos h1.wk h2.wk h3.wk h4.wk Prf.hyp0)
-  · exact .orI₁ (det_neg h1.wk h2.wk h3.wk h4.wk Prf.hyp0)
+  ipra_cases hd as d with [h1, h2, h3, h4]
+  · exact .orI₂ (det_pos h1 h2 h3 h4 d)
+  · exact .orI₁ (det_neg h1 h2 h3 h4 d)
 
 theorem det_base {P Q P' Q' : PTm n} (p2 : Γ ⊢[PRAAx] Q ≐ one) (p3 : Γ ⊢[PRAAx] P' ≐ one)
     (p4 : Γ ⊢[PRAAx] Q' ≐ zero) : Γ ⊢[PRAAx] (P' * Q ≐ P * Q' + one) ⋎ (P * Q' ≐ P' * Q + one) := by
-  have f2 := natEq p2; have f3 := natEq p3; have f4 := natEq p4
   refine .orI₁ ?_
-  ipra_lc 𝔞 Q * f3 + f2 - 𝔞 P * f4
+  ipra_alg with [p2, p3, p4]
 
 /-- `v ≤ u` and `v + v' ≤ u + u'` for `w = ⟨u, v, u', v'⟩`. -/
 def Jf (w : PTm n) : Fm PTm n := le (sQ w) (sP w) ⋏ le (sQ w + sQ' w) (sP w + sP' w)
@@ -145,7 +134,7 @@ def Jf (w : PTm n) : Fm PTm n := le (sQ w) (sP w) ⋏ le (sQ w + sQ' w) (sP w + 
 ipra_subst Jf
 
 theorem jf_QF (w : PTm n) : (Jf w).QF := by
-  simp [Jf, Fm.QF, le_QF]
+  simp [Jf, le_QF]
 
 theorem j_alg {c0 u v u' v' U V U' V' : PTm n}
     (g1 : Γ ⊢[PRAAx] U ≐ succ c0 * u + u') (g2 : Γ ⊢[PRAAx] V ≐ succ c0 * v + v')
@@ -160,11 +149,8 @@ theorem j_alg {c0 u v u' v' U V U' V' : PTm n}
 
 theorem j_base {u v u' v' : PTm n} (u1 : Γ ⊢[PRAAx] u ≐ one) (u2 : Γ ⊢[PRAAx] v ≐ zero)
     (u3 : Γ ⊢[PRAAx] u' ≐ zero) (u4 : Γ ⊢[PRAAx] v' ≐ one) :
-    Γ ⊢[PRAAx] le v u ⋏ le (v + v') (u + u') := by
-  have w1 := natEq u1; have w2 := natEq u2; have w3 := natEq u3; have w4 := natEq u4
-  refine .andI ?_ ?_
-  · ipra_le 1 with w1 - w2
-  · ipra_le 0 with w1 + w3 - w2 - w4
+    Γ ⊢[PRAAx] le v u ⋏ le (v + v') (u + u') :=
+  .andI (by ipra_le! with [u1, u2]) (by ipra_le! with [u1, u2, u3, u4])
 
 /-! ## The bound, algebraically -/
 
@@ -213,13 +199,11 @@ theorem two_alg {c0 c1 Q Q' Q1 Q1' Q2 : PTm n} (a1 : Γ ⊢[PRAAx] Q1 ≐ succ c
 
 theorem pow_base_alg {G G0 Q0 Q2 : PTm n} (g1 : Γ ⊢[PRAAx] G ≐ G0 * two) (g0 : Γ ⊢[PRAAx] G0 ≐ one)
     (h : Γ ⊢[PRAAx] le (two * Q0) Q2) (q : Γ ⊢[PRAAx] Q0 ≐ one) : Γ ⊢[PRAAx] le G Q2 := by
-  have e1 := natEq g1; have e0 := natEq g0; have eq := natEq q
-  ipra_le sl h with 2 * eq - e1 - 2 * e0
+  ipra_le! with [g1, g0, h, q]
 
 theorem pow_step_alg {G G' Q Q2 Q2' : PTm n} (ih : Γ ⊢[PRAAx] le G Q) (g : Γ ⊢[PRAAx] G' ≐ G * two)
     (h : Γ ⊢[PRAAx] le (two * Q) Q2) (e : Γ ⊢[PRAAx] Q2' ≐ Q2) : Γ ⊢[PRAAx] le G' Q2' := by
-  have eg := natEq g; have ee := natEq e
-  ipra_le 2 * sl ih + sl h with ee - eg
+  ipra_le! with [ih, g, h, e]
 
 /-! ## The convergents -/
 
@@ -289,38 +273,35 @@ theorem lin_base (N : PTm n) : Γ ⊢[PRAAx] Lin4 (cv a' (N + zero)) (cv a' N) (
 
 /-- **`p_{N+k} = u_k p_N + v_k p_{N−1}`, `q_{N+k} = u_k q_N + v_k q_{N−1}`**, and one row down. -/
 theorem lin (N k : PTm n) : Γ ⊢[PRAAx] Lin4 (cv a' (N + k)) (cv a' N) (uv a' k N) := by
-  ipra_qfind_at k with (Lin4 (cv a' (Syn.shift N + var 0)) (cv a' (Syn.shift N)) (uv a' (var 0) (Syn.shift N)))
-    (lin4_QF _ _ _)
+  ipra_induct k (lin4_QF _ _ _)
   · exact lin_base N
-  · exact lin_step ((congrAp2 _ (add_succ _ _) (.eqRefl _)).eqTrans (cv_succ _)) (uv_succ _ _) Prf.hyp0
+  · ipra_step [ih] using [subst_Lin4, subst_cv, subst_uv]
+    exact lin_step ((congrAp2 _ (add_succ _ _) (.eqRefl _)).eqTrans (cv_succ _)) (uv_succ _ _) ih
 
 /-- The tail matrix at origin zero acts on the initial convergent. -/
 theorem lin_origin (m : PTm n) : Γ ⊢[PRAAx] Lin4 (cv a' m) (cv a' zero) (uv a' m zero) := by
   have h := lin (Γ := Γ) (a' := a') zero m
-  have e : Γ ⊢[PRAAx] cv a' m ≐ cv a' (zero + m) :=
-    congrAp2 _ (zero_add m).eqSymm (.eqRefl _)
+  have e : Γ ⊢[PRAAx] cv a' m ≐ cv a' (zero + m) := congrAp2 _ (zero_add m).eqSymm (.eqRefl _)
   unfold Lin4 at h ⊢
-  exact .andI (.andI ((congrFst e).eqTrans h.andE₁.andE₁)
-      ((congrFst (congrSnd e)).eqTrans h.andE₁.andE₂))
-    (.andI ((congrFst (congrSnd (congrSnd e))).eqTrans h.andE₂.andE₁)
-      ((congrSnd (congrSnd (congrSnd e))).eqTrans h.andE₂.andE₂))
+  ipra_alg with [congrFst e, congrFst (congrSnd e), congrFst (congrSnd (congrSnd e)),
+    congrSnd (congrSnd (congrSnd e)), h.andE₁.andE₁, h.andE₁.andE₂, h.andE₂.andE₁, h.andE₂.andE₂]
 
 /-- **The unit determinant** `p_{m−1} q_m − p_m q_{m−1} = ±1`. -/
 theorem det (m : PTm n) : Γ ⊢[PRAAx] Det (cv a' m) := by
-  ipra_qfind_at m with (Det (cv a' (var 0))) (det_QF _)
+  ipra_induct m (det_QF _)
   · obtain ⟨_, p2, p3, p4⟩ := proj_matrix (cv_zero (Γ := Γ) (a' := a'))
-    unfold Det
     exact det_base p2 p3 p4
-  · exact det_step (cv_succ _) Prf.hyp0
+  · ipra_step [ih] using [subst_Det, subst_cv]
+    exact det_step (cv_succ _) ih
 
 /-- **The tail is at least one**: `v_k ≤ u_k` (and `v_k + v_{k−1} ≤ u_k + u_{k−1}`). -/
 theorem jinv (k N : PTm n) : Γ ⊢[PRAAx] Jf (uv a' k N) := by
-  ipra_qfind_at k with (Jf (uv a' (var 0) (Syn.shift N))) (jf_QF _)
+  ipra_induct k (jf_QF _)
   · obtain ⟨p1, p2, p3, p4⟩ := proj_matrix (uv_zero (Γ := Γ) (a' := a') N)
-    unfold Jf
     exact j_base p1 p2 p3 p4
-  · exact let p := proj_nx (uv_succ (a' := a') (var 0) (Syn.shift N))
-      j_alg p.1 p.2.1 p.2.2.1 p.2.2.2 Prf.hyp0
+  · ipra_step [ih] using [subst_Jf, subst_uv]
+    obtain ⟨h1, h2, h3, h4⟩ := proj_nx (uv_succ (a' := a') (var 0) (Syn.shift N))
+    exact j_alg h1 h2 h3 h4 ih
 
 /-! ## The bounds -/
 
@@ -333,14 +314,9 @@ theorem cf_bound {N M : PTm n} (h : Γ ⊢[PRAAx] le N M) :
         (sP (cv a' M) * sQ (cv a' N) * sQ (cv a' N) + sQ (cv a' M)) := by
   have e : Γ ⊢[PRAAx] cv a' (N + monus M N) ≐ cv a' M := congrAp2 _ (eq_add_of_le h).eqSymm (.eqRefl _)
   have L := lin (Γ := Γ) (a' := a') N (monus M N)
-  unfold Lin4 at L
-  have i1 := (congrFst e).eqSymm.eqTrans (Prf.andE₁ (Prf.andE₁ L))
-  have i2 := (congrFst (congrSnd e)).eqSymm.eqTrans (Prf.andE₂ (Prf.andE₁ L))
   have J := jinv (Γ := Γ) (a' := a') (monus M N) N
-  unfold Jf at J
   have D := det (Γ := Γ) (a' := a') N
-  unfold Det at D
-  exact bound_alg i1 i2 (Prf.andE₁ J) D
+  exact bound_alg ((congrFst e).eqSymm.eqTrans L.andE₁.andE₁) ((congrFst (congrSnd e)).eqSymm.eqTrans L.andE₁.andE₂) J.andE₁ D
 
 theorem two_step (m : PTm n) : Γ ⊢[PRAAx] le (two * sQ (cv a' m)) (sQ (cv a' (succ (succ m)))) := by
   obtain ⟨_, b2, _, b4⟩ := proj_nx (cv_succ (Γ := Γ) (a' := a') m)
@@ -349,12 +325,11 @@ theorem two_step (m : PTm n) : Γ ⊢[PRAAx] le (two * sQ (cv a' m)) (sQ (cv a' 
 
 /-- **`q_{2k+2} ≥ 2^{k+1}`.** -/
 theorem q_pow (k : PTm n) : Γ ⊢[PRAAx] le (pw two (succ k)) (sQ (cv a' (idx k))) := by
-  ipra_qfind_at k with (le (pw two (succ (var 0))) (sQ (cv a' (idx (var 0))))) (le_QF _ _)
-  · have q0 : Γ ⊢[PRAAx] sQ (cv a' (zero + zero)) ≐ one :=
-      (congrFst (congrSnd (congrAp2 _ (add_zero zero) (.eqRefl _)))).eqTrans (proj_matrix (cv_zero (Γ := Γ) (a' := a'))).2.1
+  ipra_induct k
+  · have q0 := (congrFst (congrSnd (congrAp2 _ (add_zero zero) (.eqRefl _)))).eqTrans (proj_matrix (cv_zero (Γ := Γ) (a' := a'))).2.1
     exact pow_base_alg (pw_succ two zero) (pw_zero two) (two_step (zero + zero)) q0
-  · exact pow_step_alg Prf.hyp0 (pw_succ two _) (two_step _)
-      (congrFst (congrSnd (congrAp2 _ (by ipra_ring) (.eqRefl _))))
+  · ipra_step [ih]
+    exact pow_step_alg ih (pw_succ two _) (two_step _) (congrFst (congrSnd (congrAp2 _ (by ipra_alg) (.eqRefl _))))
 
 /-! ## Growth of the denominators (`dio:continuants`) -/
 
@@ -377,9 +352,10 @@ theorem q_le_succ (m : PTm n) : Γ ⊢[PRAAx] le (sQ (cv a' m)) (sQ (cv a' (succ
 
 /-- `q_m ≥ 1`. -/
 theorem q_pos (m : PTm n) : Γ ⊢[PRAAx] le one (sQ (cv a' m)) := by
-  ipra_qfind_at m with (le one (sQ (cv a' (var 0)))) (le_QF _ _)
+  ipra_induct m
   · exact le_congr (.eqRefl _) (q_zero (a' := a')).eqSymm (le_refl _)
-  · exact le_trans Prf.hyp0 (q_le_succ _)
+  · ipra_step [ih]
+    exact le_trans ih (q_le_succ _)
 
 /-- **`q_{m+1} < q_{m+2}`**: the denominators strictly increase after `q_1`. -/
 theorem q_lt_succ (m : PTm n) : Γ ⊢[PRAAx] lt (sQ (cv a' (succ m))) (sQ (cv a' (succ (succ m)))) := by
@@ -389,12 +365,12 @@ theorem q_lt_succ (m : PTm n) : Γ ⊢[PRAAx] lt (sQ (cv a' (succ m))) (sQ (cv a
 
 /-- **`q_{2k} ≥ 2^k`.** -/
 theorem q_pow_even (k : PTm n) : Γ ⊢[PRAAx] le (pw two k) (sQ (cv a' (k + k))) := by
-  ipra_qfind_at k with (le (pw two (var 0)) (sQ (cv a' (var 0 + var 0)))) (le_QF _ _)
+  ipra_induct k
   · have q0 : Γ ⊢[PRAAx] sQ (cv a' (zero + zero)) ≐ one :=
       (congrFst (congrSnd (congrAp2 _ (add_zero zero) (.eqRefl _)))).eqTrans (q_zero (a' := a'))
     exact le_congr (pw_zero two).eqSymm q0.eqSymm (le_refl _)
-  · exact pow_step_alg Prf.hyp0 (pw_succ two _) (two_step _)
-      (congrFst (congrSnd (congrAp2 _ (by ipra_ring) (.eqRefl _))))
+  · ipra_step [ih]
+    exact pow_step_alg ih (pw_succ two _) (two_step _) (congrFst (congrSnd (congrAp2 _ (by ipra_alg) (.eqRefl _))))
 
 /-- **`dio:cf-real`, the rational name**: for `k ≤ l` and `r_k = p_{2k+2}/q_{2k+2}`,
 `|r_l − r_k| ≤ 2^{−2k−2}`, cleared of denominators with `F = (2^{k+1})²`. -/
@@ -406,10 +382,9 @@ theorem cf_real {k l : PTm n} (h : Γ ⊢[PRAAx] le k l) :
       le (sP (cv a' (idx k)) * sQ (cv a' (idx l)) * (pw two (succ k) * pw two (succ k)))
         (sP (cv a' (idx l)) * sQ (cv a' (idx k)) * (pw two (succ k) * pw two (succ k)) +
           sQ (cv a' (idx l)) * sQ (cv a' (idx k))) := by
-  have hI : Γ ⊢[PRAAx] le (idx k) (idx l) := by ipra_le 2 * sl h
-  have b := cf_bound (a' := a') hI
+  have b := cf_bound (a' := a') (by ipra_le! with [h] : Γ ⊢[PRAAx] le (idx k) (idx l))
   have hF : Γ ⊢[PRAAx] le (pw two (succ k) * pw two (succ k)) (sQ (cv a' (idx k)) * sQ (cv a' (idx k))) :=
     le_mul_mono (q_pow k) (q_pow k)
-  exact .andI (scale_alg (Prf.andE₁ b) hF) (scale_alg (Prf.andE₂ b) hF)
+  exact .andI (scale_alg b.andE₁ hF) (scale_alg b.andE₂ hF)
 
 end LeanProofs.IPRA.DiophantineNumberTheory.CfReal

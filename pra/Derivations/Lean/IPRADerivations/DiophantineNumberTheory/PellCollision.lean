@@ -1,5 +1,8 @@
 import IPRADerivations.Combinatorics.LegendreDigits
 import IPRADerivations.Core.OrderCertificates
+import IPRADerivations.Core.AlgebraTactics
+import IPRADerivations.Core.InductTactics
+import IPRADerivations.Core.OrderTactics
 
 /-!
 # Two pairs of equal norm give a Pell solution
@@ -42,10 +45,8 @@ theorem dvd_of_cert {a N k₁ k₂ : PTm n} (ha : Γ ⊢[PRAAx] a ≐ succ (pred
 /-- From `N₁ = a x`, `N₂ = a y` and `N₁² = D N₂² + a²`: `x² = D y² + 1`. -/
 theorem norm_one {a N₁ N₂ D x y : PTm n} (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) (e1 : Γ ⊢[PRAAx] N₁ ≐ a * x)
     (e2 : Γ ⊢[PRAAx] N₂ ≐ a * y) (h : Γ ⊢[PRAAx] N₁ * N₁ ≐ D * (N₂ * N₂) + a * a) :
-    Γ ⊢[PRAAx] x * x ≐ D * (y * y) + one := by
-  have x1 := natEq e1; have x2 := natEq e2; have x3 := natEq h
-  refine mul_cancel (pos_mul ha ha) ?_
-  ipra_lc x3 - (𝔞 N₁ + 𝔞 a * 𝔞 x) * x1 + 𝔞 D * (𝔞 N₂ + 𝔞 a * 𝔞 y) * x2
+    Γ ⊢[PRAAx] x * x ≐ D * (y * y) + one :=
+  mul_cancel (pos_mul ha ha) (by ipra_alg with [e1, e2, h])
 
 /-- `y ≥ 1` once `N₂ = a y` is nonzero. -/
 theorem y_pos {a N y : PTm n} (e : Γ ⊢[PRAAx] N ≐ a * y) (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) :
@@ -55,8 +56,7 @@ theorem y_pos {a N y : PTm n} (e : Γ ⊢[PRAAx] N ≐ a * y) (hN : Γ ⊢[PRAAx
 /-- `x ≤ N` when `N = a x`, `a ≥ 1`. -/
 theorem le_of_mul {a N x : PTm n} (ha : Γ ⊢[PRAAx] a ≐ succ (pred a)) (e : Γ ⊢[PRAAx] N ≐ a * x) :
     Γ ⊢[PRAAx] le x N := by
-  have x1 := natEq e; have x2 := natEq ha
-  ipra_le 𝔞 (pred a) * 𝔞 x with x1 + 𝔞 x * x2
+  ipra_le! with [ha, e]
 
 alias monus_le' := Common.monus_le_self
 
@@ -78,8 +78,10 @@ theorem collision_end {D a qi qj c N₁ N₂ U₁ U₂ : PTm n} (ha : Γ ⊢[PRA
       (le one (quo N₂ a) ⋏ (le (quo N₁ a) U₁ ⋏ le (quo N₂ a) U₂)) := by
   have f1 := eq_of_dvd' ha d1
   have f2 := eq_of_dvd' ha d2
-  have hN2 : Γ ⊢[PRAAx] N₂ ≐ succ (pred N₂) := .orE (zero_or_succ N₂) (.botE _ (lt_zero_absurd _
-    (q_absurd ha.wk hlt.wk W.wk (mul_eq_zero_of_right Prf.hyp0)))) Prf.hyp0
+  have hN2 : Γ ⊢[PRAAx] N₂ ≐ succ (pred N₂) := by
+    ipra_cases (zero_or_succ N₂) as h0 with [ha, hlt, W]
+    · exact .botE _ (lt_zero_absurd _ (q_absurd ha hlt W (mul_eq_zero_of_right h0)))
+    · exact h0
   exact .andI (norm_one ha f1 f2 hB) (.andI (y_pos f2 hN2)
     (.andI (le_trans (le_of_mul ha f1) b1) (le_trans (le_of_mul ha f2) b2)))
 
@@ -114,30 +116,27 @@ theorem collision_pos {D a pi pj qi qj : PTm n} (ha : Γ ⊢[PRAAx] a ≐ succ (
         D * (quo (N2p pi pj qi qj) a * quo (N2p pi pj qi qj) a) + one) ⋏
       (le one (quo (N2p pi pj qi qj) a) ⋏
         (le (quo (N1p D pi pj qi qj) a) (pi * pj) ⋏ le (quo (N2p pi pj qi qj) a) (pi * qj))) := by
-  have o1 := pos_order1 hi hj
-  have o2 := pos_order2 hi hj (le_trans (le_succ_self _) hlt)
-  have E1 := eq_add_of_le o1
-  have E2 := eq_add_of_le o2
+  have E1 := eq_add_of_le (pos_order1 hi hj)
+  have E2 := eq_add_of_le (pos_order2 hi hj (le_trans (le_succ_self _) hlt))
   have e1 := natEq E1; have e2 := natEq E2; have xi := natEq hi; have xj := natEq hj
-  have Pi := natEq (Prf.andE₁ (dm ha pi)); have Pj := natEq (Prf.andE₁ (dm ha pj))
-  have Qi := natEq (Prf.andE₁ (dm ha qi)); have Qj := natEq (Prf.andE₁ (dm ha qj))
-  have R := natEq hp; have T := natEq hq
-  have d1 : Γ ⊢[PRAAx] dvd a (N1p D pi pj qi qj) :=
-    dvd_of_cert ha (k₁ := pi * quo pi a + D * (qi * quo qj a)) (k₂ := one + pi * quo pj a + D * (qi * quo qi a)) (by
-      ipra_lc -e1 + 𝔞 pi * Pj - 𝔞 pi * R - 𝔞 pi * Pi - 𝔞 D * 𝔞 qi * Qj + 𝔞 D * 𝔞 qi * T + 𝔞 D * 𝔞 qi * Qi + xi)
+  have ep := natEq hp; have eq := natEq hq
+  have Pi := natEq (dm ha pi).andE₁; have Pj := natEq (dm ha pj).andE₁
+  have Qi := natEq (dm ha qi).andE₁; have Qj := natEq (dm ha qj).andE₁
+  have d1 : Γ ⊢[PRAAx] dvd a (N1p D pi pj qi qj) := by
+    refine dvd_of_cert ha (k₁ := pi * quo pi a + D * (qi * quo qj a)) (k₂ := one + pi * quo pj a + D * (qi * quo qi a)) ?_
+    ipra_lc xi - e1 - 𝔞 pi * Pi + 𝔞 pi * Pj - 𝔞 pi * ep + 𝔞 D * 𝔞 qi * Qi - 𝔞 D * 𝔞 qi * Qj + 𝔞 D * 𝔞 qi * eq
   have d2 : Γ ⊢[PRAAx] dvd a (N2p pi pj qi qj) :=
     dvd_of_cert ha (k₁ := a * (quo pj a * quo qi a) + rem pi a * quo qi a + rem qi a * quo pj a)
-      (k₂ := a * (quo pi a * quo qj a) + rem pi a * quo qj a + rem qi a * quo pi a) (by
-      ipra_lc -e2 + 𝔞 qj * Pi + (𝔞 a * 𝔞 (quo pi a) + 𝔞 (rem pi a)) * (Qj - T) - 𝔞 qi * (Pj - R) -
-        (𝔞 a * 𝔞 (quo pj a) + 𝔞 (rem pi a)) * Qi)
+      (k₂ := a * (quo pi a * quo qj a) + rem pi a * quo qj a + rem qi a * quo pi a)
+      (by ipra_alg with [E2, (dm ha pi).andE₁, (dm ha pj).andE₁, (dm ha qi).andE₁, (dm ha qj).andE₁, hp, hq])
   have hB : Γ ⊢[PRAAx] N1p D pi pj qi qj * N1p D pi pj qi qj ≐
       D * (N2p pi pj qi qj * N2p pi pj qi qj) + a * a := by
     ipra_lc (𝔞 pi * 𝔞 pi - 𝔞 D * 𝔞 qi * 𝔞 qi - 𝔞 a) * xj + 𝔞 a * xi + 𝔞 a * xj -
       2 * (𝔞 pi * 𝔞 pj - 𝔞 D * (𝔞 qi * 𝔞 qj)) * e1 +
       (𝔞 pi * 𝔞 pj - 𝔞 D * (𝔞 qi * 𝔞 qj) - 𝔞 (N1p D pi pj qi qj)) * e1 + 2 * 𝔞 D * (𝔞 pi * 𝔞 qj - 𝔞 pj * 𝔞 qi) * e2 -
       𝔞 D * (𝔞 pi * 𝔞 qj - 𝔞 pj * 𝔞 qi - 𝔞 (N2p pi pj qi qj)) * e2
-  exact collision_end ha hlt d1 d2 hB (monus_le' _ _) (monus_le' _ _) (c := pi * qj + pj * qi) (by
-    ipra_lc (𝔞 pi * 𝔞 qj + 𝔞 pj * 𝔞 qi) * e2 - 𝔞 qj * 𝔞 qj * xi + 𝔞 qi * 𝔞 qi * xj)
+  exact collision_end ha hlt d1 d2 hB (monus_le' _ _) (monus_le' _ _) (c := pi * qj + pj * qi)
+    (by ipra_alg with [E2, hi, hj])
 
 /-! ## Negative common norm -/
 
@@ -170,29 +169,26 @@ theorem collision_neg {D a pi pj qi qj : PTm n} (ha : Γ ⊢[PRAAx] a ≐ succ (
         D * (quo (N2n pi pj qi qj) a * quo (N2n pi pj qi qj) a) + one) ⋏
       (le one (quo (N2n pi pj qi qj) a) ⋏
         (le (quo (N1n D pi pj qi qj) a) (D * (qi * qj)) ⋏ le (quo (N2n pi pj qi qj) a) (pj * qi))) := by
-  have o1 := neg_order1 hi hj
-  have o2 := neg_order2 hi hj (le_trans (le_succ_self _) hlt)
-  have E1 := eq_add_of_le o1
-  have E2 := eq_add_of_le o2
+  have E1 := eq_add_of_le (neg_order1 hi hj)
+  have E2 := eq_add_of_le (neg_order2 hi hj (le_trans (le_succ_self _) hlt))
   have e1 := natEq E1; have e2 := natEq E2; have xi := natEq hi; have xj := natEq hj
-  have Pi := natEq (Prf.andE₁ (dm ha pi)); have Pj := natEq (Prf.andE₁ (dm ha pj))
-  have Qi := natEq (Prf.andE₁ (dm ha qi)); have Qj := natEq (Prf.andE₁ (dm ha qj))
-  have R := natEq hp; have T := natEq hq
-  have d1 : Γ ⊢[PRAAx] dvd a (N1n D pi pj qi qj) :=
-    dvd_of_cert ha (k₁ := pi * quo pj a + D * (qi * quo qi a)) (k₂ := one + pi * quo pi a + D * (qi * quo qj a)) (by
-      ipra_lc -e1 + 𝔞 D * 𝔞 qi * (Qj - T - Qi) + 𝔞 pi * (R + Pi - Pj) + xi)
+  have ep := natEq hp; have eq := natEq hq
+  have Pi := natEq (dm ha pi).andE₁; have Pj := natEq (dm ha pj).andE₁
+  have Qi := natEq (dm ha qi).andE₁; have Qj := natEq (dm ha qj).andE₁
+  have d1 : Γ ⊢[PRAAx] dvd a (N1n D pi pj qi qj) := by
+    refine dvd_of_cert ha (k₁ := pi * quo pj a + D * (qi * quo qi a)) (k₂ := one + pi * quo pi a + D * (qi * quo qj a)) ?_
+    ipra_lc xi - e1 - 𝔞 D * 𝔞 qi * Qi + 𝔞 D * 𝔞 qi * Qj - 𝔞 D * 𝔞 qi * eq + 𝔞 pi * Pi - 𝔞 pi * Pj + 𝔞 pi * ep
   have d2 : Γ ⊢[PRAAx] dvd a (N2n pi pj qi qj) :=
     dvd_of_cert ha (k₁ := a * (quo pi a * quo qj a) + rem pi a * quo qj a + rem qi a * quo pi a)
-      (k₂ := a * (quo pj a * quo qi a) + rem pi a * quo qi a + rem qi a * quo pj a) (by
-      ipra_lc -e2 -
-        (𝔞 qj * Pi + (𝔞 a * 𝔞 (quo pi a) + 𝔞 (rem pi a)) * (Qj - T) - 𝔞 qi * (Pj - R) - (𝔞 a * 𝔞 (quo pj a) + 𝔞 (rem pi a)) * Qi))
+      (k₂ := a * (quo pj a * quo qi a) + rem pi a * quo qi a + rem qi a * quo pj a)
+      (by ipra_alg with [E2, (dm ha pi).andE₁, (dm ha pj).andE₁, (dm ha qi).andE₁, (dm ha qj).andE₁, hp, hq])
   have hB : Γ ⊢[PRAAx] N1n D pi pj qi qj * N1n D pi pj qi qj ≐
       D * (N2n pi pj qi qj * N2n pi pj qi qj) + a * a := by
     ipra_lc (𝔞 D * 𝔞 qi * 𝔞 qi - 𝔞 pi * 𝔞 pi - 𝔞 a) * xj + 𝔞 a * xi + 𝔞 a * xj +
       2 * (𝔞 pi * 𝔞 pj - 𝔞 D * (𝔞 qi * 𝔞 qj)) * e1 +
       (𝔞 D * (𝔞 qi * 𝔞 qj) - 𝔞 pi * 𝔞 pj - 𝔞 (N1n D pi pj qi qj)) * e1 - 2 * 𝔞 D * (𝔞 pi * 𝔞 qj - 𝔞 pj * 𝔞 qi) * e2 -
       𝔞 D * (𝔞 pj * 𝔞 qi - 𝔞 pi * 𝔞 qj - 𝔞 (N2n pi pj qi qj)) * e2
-  exact collision_end ha hlt d1 d2 hB (monus_le' _ _) (monus_le' _ _) (c := pi * qj + pj * qi) (by
-    ipra_lc (𝔞 pi * 𝔞 qj + 𝔞 pj * 𝔞 qi) * e2 - 𝔞 qj * 𝔞 qj * xi + 𝔞 qi * 𝔞 qi * xj)
+  exact collision_end ha hlt d1 d2 hB (monus_le' _ _) (monus_le' _ _) (c := pi * qj + pj * qi)
+    (by ipra_alg with [E2, hi, hj])
 
 end LeanProofs.IPRA.DiophantineNumberTheory.PellCollision
