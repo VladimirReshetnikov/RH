@@ -1,5 +1,7 @@
 import IPRADerivations.Analysis.Stirling.Wallis.WallisFinite
 import IPRADerivations.Probability.Variance
+import IPRADerivations.Core.SumTactics
+import IPRADerivations.Core.OrderTactics
 
 /-!
 # The integrals of `(1 − t²)^j` by finite sums
@@ -126,59 +128,36 @@ abbrev LInv (k j₀ M : PTm n) : Fm PTm n :=
       two * succ j₀ * (M * M) * pw (M * M) j₀)
 
 theorem u_base (j₀ M : PTm n) : Γ ⊢[PRAAx] UInv zero j₀ M := by
-  have z1 := natEq (sum_zero (Γ := Γ) Pb (pairT (succ j₀) M))
-  have z2 := natEq (sum_zero (Γ := Γ) Pb (pairT j₀ M))
-  ipra_le 0 using rw [z1, z2, natEq (congrAp2 powF (.eqRefl (succ j₀)) (x0_eq (Γ := Γ) M))]; ring
+  dsimp only [UInv]; ipra_sum_unfold; ipra_rw [x0_eq]; ipra_le!
 
 theorem l_base (j₀ M : PTm n) : Γ ⊢[PRAAx] LInv zero j₀ M := by
-  have z1 := natEq (sum_zero (Γ := Γ) Pb (pairT (succ j₀) M))
-  have z2 := natEq (sum_zero (Γ := Γ) Pb (pairT j₀ M))
-  have e0 := natEq (congrAp2 powF (.eqRefl (succ j₀)) (x0_eq (Γ := Γ) M))
-  have e1 := natEq (congrAp2 powF (.eqRefl j₀) (x0_eq (Γ := Γ) M))
-  ipra_le 0 using rw [z1, z2, e0, e1]; ring
+  dsimp only [LInv]; ipra_sum_unfold; ipra_rw [x0_eq]; ipra_le!
 
 theorem u_step {k j₀ M : PTm n} (hk : Γ ⊢[PRAAx] le (succ k) M) (ih : Γ ⊢[PRAAx] UInv k j₀ M) :
     Γ ⊢[PRAAx] UInv (succ k) j₀ M := by
   have hk0 : Γ ⊢[PRAAx] le k M := le_trans (le_succ_self k) hk
-  have c := cell_up (j₀ := j₀) hk
   have hb := le_mul_mono hk0 (pw_le_pw j₀ (x_le_sq hk0))
-  have e1 := natEq (sum_succ' (Γ := Γ) Pb k (pairT (succ j₀) M))
-  have e2 := natEq (inst_Pb (Γ := Γ) k (succ j₀) M)
-  have e3 := natEq (sum_succ' (Γ := Γ) Pb k (pairT j₀ M))
-  have e4 := natEq (inst_Pb (Γ := Γ) k j₀ M)
-  ipra_le sl ih + sl c + (𝔞 j₀ + 1) * sl hb using rw [e1, e2, e3, e4]; ring
+  dsimp only [UInv] at ih ⊢; ipra_sum_unfold; ipra_rw [inst_Pb, inst_Pb]
+  ipra_le sl ih + sl (cell_up (j₀ := j₀) hk) + (𝔞 j₀ + 1) * sl hb
 
 theorem l_step {k j₀ M : PTm n} (hk : Γ ⊢[PRAAx] le (succ k) M) (ih : Γ ⊢[PRAAx] LInv k j₀ M) :
     Γ ⊢[PRAAx] LInv (succ k) j₀ M := by
-  have c := cell_lo (j₀ := j₀) hk
-  have e1 := natEq (sum_succ' (Γ := Γ) Pb k (pairT (succ j₀) M))
-  have e2 := natEq (inst_Pb (Γ := Γ) k (succ j₀) M)
-  have e3 := natEq (sum_succ' (Γ := Γ) Pb k (pairT j₀ M))
-  ipra_le sl ih + sl c using rw [e1, e2, e3, natEq (inst_Pb (Γ := Γ) k j₀ M)]; ring
-
-/-- Variables: `0 = k` (induction), `1 = j₀`, `2 = M`. -/
-private abbrev uF : Fm PTm 3 := le (var 0) (var 2) ⟶ UInv (var 0) (var 1) (var 2)
-private abbrev lF : Fm PTm 3 := le (var 0) (var 2) ⟶ LInv (var 0) (var 1) (var 2)
-
-private theorem u₀ : ([] : List (Fm PTm 3)) ⊢[PRAAx] uF := by
-  ipra_ind (⟨le_QF _ _, le_QF _ _⟩) [subst_le, subst_ap2, subst_pairT]
-  · exact .impI (u_base _ _)
-  · exact .impI (u_step Prf.hyp0 (Prf.impE Prf.hyp1 (le_trans (le_succ_self _) Prf.hyp0)))
-
-private theorem l₀ : ([] : List (Fm PTm 3)) ⊢[PRAAx] lF := by
-  ipra_ind (⟨le_QF _ _, le_QF _ _⟩) [subst_le, subst_ap2, subst_pairT]
-  · exact .impI (l_base _ _)
-  · exact .impI (l_step Prf.hyp0 (Prf.impE Prf.hyp1 (le_trans (le_succ_self _) Prf.hyp0)))
+  dsimp only [LInv] at ih ⊢; ipra_sum_unfold; ipra_rw [inst_Pb, inst_Pb]
+  ipra_le! with [ih, cell_lo (j₀ := j₀) hk]
 
 theorem u_all {k M : PTm n} (j₀ : PTm n) (hk : Γ ⊢[PRAAx] le k M) : Γ ⊢[PRAAx] UInv k j₀ M := by
-  have h := inst (Γ := Γ) u₀ (![k, j₀, M] : Fin 3 → PTm n)
-  simp at h
-  exact Prf.impE h hk
+  refine Prf.impE ?_ hk
+  ipra_induct k
+  · ipra_enter [hk0]; exact u_base j₀ M
+  · ipra_step [ih]; ipra_enter [hkS] with [ih]
+    exact u_step hkS (Prf.impE ih (le_trans (le_succ_self _) hkS))
 
 theorem l_all {k M : PTm n} (j₀ : PTm n) (hk : Γ ⊢[PRAAx] le k M) : Γ ⊢[PRAAx] LInv k j₀ M := by
-  have h := inst (Γ := Γ) l₀ (![k, j₀, M] : Fin 3 → PTm n)
-  simp at h
-  exact Prf.impE h hk
+  refine Prf.impE ?_ hk
+  ipra_induct k
+  · ipra_enter [hk0]; exact l_base j₀ M
+  · ipra_step [ih]; ipra_enter [hkS] with [ih]
+    exact l_step hkS (Prf.impE ih (le_trans (le_succ_self _) hkS))
 
 /-! ## The recurrence (`eq:Jrec`) -/
 
@@ -187,10 +166,10 @@ theorem rec_up (j₀ M : PTm n) :
     Γ ⊢[PRAAx] le (succ (two * succ j₀) * Ps (succ j₀) M M)
       (two * succ j₀ * (M * M) * Ps j₀ M M + (succ j₀ + one) * pw (M * M) (succ j₀)) := by
   have u := u_all (Γ := Γ) (k := M) j₀ (le_refl M)
-  have ex := natEq (pw_succ (Γ := Γ) (xs M M) j₀)
-  have em := natEq (monus_self (Γ := Γ) (M * M))
-  have ps := natEq (pw_succ (Γ := Γ) (M * M) j₀)
-  ipra_le sl u using rw [ex, em, ps]; ring
+  dsimp only [UInv] at u
+  ipra_rw [pw_succ (xs M M) j₀, monus_self (M * M), pw_succ (M * M) j₀] at u
+  ipra_rw [pw_succ (M * M) j₀]
+  ipra_le sl u
 
 /-- `2j M² P_{j−1} + M^{2j} ≤ (2j + 1) P_j + 2j M^{2j}` for `j = j₀ + 1`. -/
 theorem rec_lo (j₀ M : PTm n) :
@@ -208,11 +187,7 @@ open LeanProofs.IPRA.Analysis.WallisFinite (da db da_zero db_zero da_succ db_suc
 
 /-- `P_0 = M`. -/
 theorem P_zero (M : PTm n) : Γ ⊢[PRAAx] Ps zero M M ≐ M * one := by
-  refine LeanProofs.IPRA.Probability.Variance.sum_const_of Pb M one (pairT zero M) (.allI (.impI ?_))
-  simp only [shift_pairT]
-  have e0 : Syn.shift (zero : PTm n) = zero := by simp [Syn.shift]
-  have e1 : Syn.shift (one : PTm n) = one := by simp [Syn.shift]
-  rw [e0, e1]
+  ipra_sum_const
   exact (inst_Pb _ _ _).eqTrans (pw_zero _)
 
 /-- `|P_j/M^{2j+1} − (2j)!!/(2j+1)!!| ≤ 2j/M`, cleared by `(2j+1)!! = da (j+1)`:
@@ -223,12 +198,9 @@ abbrev QInv (j M : PTm n) : Fm PTm n :=
     le (db j * (M * pw (M * M) j)) (da (succ j) * Ps j M M + two * j * (da (succ j) * pw (M * M) j))
 
 theorem q_base (M : PTm n) : Γ ⊢[PRAAx] QInv zero M := by
-  have a1 := natEq (da_succ (Γ := Γ) zero)
-  have a0 := natEq (da_zero (Γ := Γ)); have b0 := natEq (db_zero (Γ := Γ))
-  have p0 := natEq (P_zero (Γ := Γ) M); have pz := natEq (pw_zero (Γ := Γ) (M * M))
-  refine .andI ?_ ?_
-  · ipra_le 1 using rw [a1, a0, b0, p0, pz]; ring
-  · ipra_le 0 using rw [a1, a0, b0, p0, pz]; ring
+  dsimp only [QInv]
+  ipra_rw [da_succ zero, da_zero, db_zero, P_zero M, pw_zero (M * M)]
+  exact .andI (by ipra_le!) (by ipra_le!)
 
 theorem q_step {j M : PTm n} (ih : Γ ⊢[PRAAx] QInv j M) : Γ ⊢[PRAAx] QInv (succ j) M := by
   have ihU := Prf.andE₁ ih; have ihL := Prf.andE₂ ih
@@ -254,9 +226,9 @@ private theorem q₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] qF := by
 /-- `eq:piapprox`/`eq:Jrec` in closed form: the left Riemann sum of `(1 − t²)^j` on `M` cells is within
 `2j/M` of `(2j)!!/(2j+1)!!`. -/
 theorem even_power_integral (j M : PTm n) : Γ ⊢[PRAAx] QInv j M := by
-  have h := inst (Γ := Γ) q₀ (![j, M] : Fin 2 → PTm n)
-  simp at h
-  exact h
+  ipra_induct j
+  · exact q_base M
+  · ipra_step [ih]; exact q_step ih
 
 /-- Variables: `0 = j`, `1 = M`. The closed sentence. -/
 theorem even_power_integral_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 2 qF :=

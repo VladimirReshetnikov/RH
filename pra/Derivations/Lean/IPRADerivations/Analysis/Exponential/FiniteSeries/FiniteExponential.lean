@@ -1,4 +1,6 @@
 import IPRADerivations.Analysis.Exponential.Polynomials.LogarithmExponentialCoefficients
+import IPRADerivations.Core.SumTactics
+import IPRADerivations.Core.OrderTactics
 
 /-!
 # Literal finite exponential polynomials and their differential residual
@@ -29,8 +31,6 @@ open LeanProofs.IPRA.Combinatorics.BinomialIdentities (binom_eq mul_cancel)
 open LeanProofs.IPRA.Probability.Independence (sum_scale)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk _ t)
 
 /-! ## Actual signed powers -/
 
@@ -66,18 +66,15 @@ ipra_subst weight [fact, binom]
 
 theorem weight_exact (N k : PTm n) (hk : Γ ⊢[PRAAx] le k N) :
     Γ ⊢[PRAAx] fact k*weight N k ≐ fact N := by
-  have e : Γ ⊢[PRAAx] fact k*weight N k ≐ (fact k*fact (monus N k))*binom N k := by unfold weight; ipra_ring
-  exact e.eqTrans (binom_eq hk).eqSymm
+  unfold weight; ipra_alg with [binom_eq hk]
 
-theorem weight_self (N : PTm n) : Γ ⊢[PRAAx] weight N N ≐ one := by
-  refine mul_cancel (fact_pos N) ?_
-  exact (weight_exact N N (le_refl N)).eqTrans (by ipra_ring)
+theorem weight_self (N : PTm n) : Γ ⊢[PRAAx] weight N N ≐ one :=
+  mul_cancel (fact_pos N) (by ipra_alg with [weight_exact N N (le_refl N)])
 
 theorem weight_step (N k : PTm n) (hk : Γ ⊢[PRAAx] le k N) :
     Γ ⊢[PRAAx] weight (succ N) k ≐ succ N*weight N k := by
   refine mul_cancel (fact_pos k) ?_
-  ipra_lc natEq (weight_exact (succ N) k (le_trans hk (le_succ_self N)))+natEq (fact_succ (Γ := Γ) N zero)-
-    (𝔞(N)+1)*natEq (weight_exact N k hk)
+  ipra_alg with [weight_exact (succ N) k (le_trans hk (le_succ_self N)), fact_succ N zero, weight_exact N k hk]
 
 theorem weight_quotient (N k : PTm n) (hk : Γ ⊢[PRAAx] le k N) :
     Γ ⊢[PRAAx] quo (fact N) (fact k) ≐ weight N k :=
@@ -115,10 +112,8 @@ theorem scalar_self (N D : PTm n) : Γ ⊢[PRAAx] scalar N N D ≐ one :=
 
 theorem scalar_step (N k D : PTm n) (hk : Γ ⊢[PRAAx] le k N) :
     Γ ⊢[PRAAx] scalar (succ N) k D ≐ (succ N*D)*scalar N k D := by
-  have w := natEq (weight_step N k hk)
-  have p := natEq ((congrAp2 powF (monus_succ_le hk) (.eqRefl D)).eqTrans (pw_succ D (monus N k)))
-  apply deriveNat; unfold scalar; ipra_simps
-  rw [w,p]; ring
+  have p := (congrAp2 powF (monus_succ_le hk) (.eqRefl D)).eqTrans (pw_succ D (monus N k))
+  ipra_alg with [weight_step N k hk, p] using [scalar]
 
 theorem scalar_congr {N N' k k' D D' : PTm n}
     (hN : Γ ⊢[PRAAx] N ≐ N') (hk : Γ ⊢[PRAAx] k ≐ k') (hD : Γ ⊢[PRAAx] D ≐ D') :
@@ -131,10 +126,8 @@ theorem body_at (k N x D : PTm n) :
     Γ ⊢[PRAAx] (inst2 pBody k (data N x D) ≐ scalar N k D*(power x k).pos) ⋏
       (inst2 mBody k (data N x D) ≐ scalar N k D*(power x k).neg) := by
   have hn : Γ ⊢[PRAAx] fstT (data N x D) ≐ N := fst_pair _ _
-  have hx : Γ ⊢[PRAAx] fstT (sndT (data N x D)) ≐ x :=
-    (snd_pair _ _).fstE
-  have hd : Γ ⊢[PRAAx] sndT (sndT (data N x D)) ≐ D :=
-    (snd_pair _ _).sndE
+  have hx : Γ ⊢[PRAAx] fstT (sndT (data N x D)) ≐ x := (snd_pair _ _).fstE
+  have hd : Γ ⊢[PRAAx] sndT (sndT (data N x D)) ≐ D := (snd_pair _ _).sndE
   have p : inst2 pBody k (data N x D) =
       scalar (fstT (data N x D)) k (sndT (sndT (data N x D)))*
         (power (fstT (sndT (data N x D))) k).pos := by simp [inst2,pBody,power,value]
@@ -153,10 +146,8 @@ theorem dbody_at (k N x D : PTm n) :
     Γ ⊢[PRAAx] (inst2 dpBody k (data N x D) ≐ dscalar N k D*(power x k).pos) ⋏
       (inst2 dmBody k (data N x D) ≐ dscalar N k D*(power x k).neg) := by
   have hn : Γ ⊢[PRAAx] fstT (data N x D) ≐ N := fst_pair _ _
-  have hx : Γ ⊢[PRAAx] fstT (sndT (data N x D)) ≐ x :=
-    (snd_pair _ _).fstE
-  have hd : Γ ⊢[PRAAx] sndT (sndT (data N x D)) ≐ D :=
-    (snd_pair _ _).sndE
+  have hx : Γ ⊢[PRAAx] fstT (sndT (data N x D)) ≐ x := (snd_pair _ _).fstE
+  have hd : Γ ⊢[PRAAx] sndT (sndT (data N x D)) ≐ D := (snd_pair _ _).sndE
   have p : inst2 dpBody k (data N x D) =
       dscalar (fstT (data N x D)) k (sndT (sndT (data N x D)))*
         (power (fstT (sndT (data N x D))) k).pos := by simp [inst2,dpBody,power,value]
@@ -182,33 +173,21 @@ theorem body_step (d p : Bool) (k N x D : PTm n)
     (hk : Γ ⊢[PRAAx] le (if d then succ k else k) N) :
     Γ ⊢[PRAAx] inst2 (body d p) k (data (succ N) x D) ≐
       (succ N*D)*inst2 (body d p) k (data N x D) := by
-  have a := natEq (body_at_component (Γ := Γ) d p k (succ N) x D)
-  have b := natEq (body_at_component (Γ := Γ) d p k N x D)
+  have a := body_at_component (Γ := Γ) d p k (succ N) x D
+  have b := body_at_component (Γ := Γ) d p k N x D
   cases d
-  · have w := natEq (scalar_step N k D hk)
-    apply deriveNat
-    simp only [Bool.false_eq_true,if_false] at a b
-    ipra_simps
-    linear_combination a-(𝔞(N)+1)*𝔞(D)*b+𝔞(component p (power x k))*w
-  · have w := natEq (scalar_step N (succ k) D hk)
-    apply deriveNat
-    simp only [if_true,dscalar,Q.mk_mul,map_mul,Q.mk_succ] at a b
-    ipra_simps
-    linear_combination a-(𝔞(N)+1)*𝔞(D)*b+(𝔞(k)+1)*𝔞(component p (power x k))*w
+  · ipra_alg with [a, b, scalar_step N k D hk]
+  · simp only [if_true] at a b
+    ipra_alg with [a, b, scalar_step N (succ k) D hk] using [dscalar]
 
 theorem prefix_step (d p : Bool) (N x D : PTm n) :
     Γ ⊢[PRAAx] sum (body d p) (if d then N else succ N) (succ N) x D ≐
       (succ N*D)*sum (body d p) (if d then N else succ N) N x D := by
   apply sum_scale
-  refine .allI (.impI ?_)
-  rw [show Syn.shift (data (succ N) x D) =
-    data (succ (Syn.shift N)) (Syn.shift x) (Syn.shift D) by simp [Syn.shift]]
-  rw [show Syn.shift (data N x D) = data (Syn.shift N) (Syn.shift x) (Syn.shift D) by simp [Syn.shift]]
-  simp only [Syn.shift,PTm.subst_mul,ConciseIPRA.PTm.subst_succ]
-  apply body_step
+  ipra_enter [hk]
   cases d
-  · exact (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
-  · exact Prf.hyp0
+  · exact body_step false p (var 0) (Syn.shift N) (Syn.shift x) (Syn.shift D) ((succ_monus_succ _ _).eqSymm.eqTrans hk)
+  · exact body_step true p (var 0) (Syn.shift N) (Syn.shift x) (Syn.shift D) hk
 
 theorem endpoint (d p : Bool) (N x D : PTm n) :
     Γ ⊢[PRAAx] inst2 (body d p) (if d then N else succ N) (data (succ N) x D) ≐
@@ -282,26 +261,26 @@ ipra_subst differentialFormula
 /-- The literal finite exponential's derivative differs from itself by
 exactly its last homogeneous term. This holds even at the totalized `D=0`. -/
 theorem differential_residual (x D N : PTm n) : Γ ⊢[PRAAx] differentialFormula x D N := by
-  have all : Γ ⊢[PRAAx] .all (differentialFormula (Syn.shift x) (Syn.shift D) (var 0)) := by
-    ipra_qfind [subst_differentialFormula]
-    · have a := ZT.toZ_eq (exponential_zero (Γ := Γ) x D)
-      have b := ZT.toZ_eq (derivative_zero (Γ := Γ) x D)
-      have c := ZT.toZ_eq (power_zero (Γ := Γ) x)
-      apply ZT.derive
-      simp only [ZT.toZ_add,ZT.toZ_mul,ZT.toZ_ofNat]
-      simp only [ZT.toZ_natLit] at a b c
-      linear_combination 𝔞(D)*b+c-a
-    · let Δ : List (Fm PTm (n+1)) :=
-        differentialFormula (Syn.shift x) (Syn.shift D) (var 0) :: Γ.map Fm.shift
-      change Δ ⊢[PRAAx] differentialFormula (Syn.shift x) (Syn.shift D) (succ (var 0))
-      have ih := ZT.toZ_eq (Γ := Δ) (Prf.hyp0 : Δ ⊢[PRAAx] differentialFormula (Syn.shift x) (Syn.shift D) (var 0))
-      have a := ZT.toZ_eq (exponential_recurrence (Γ := Δ) (Syn.shift x) (Syn.shift D) (var 0))
-      have b := ZT.toZ_eq (derivative_recurrence (Γ := Δ) (Syn.shift x) (Syn.shift D) (var 0))
-      apply ZT.derive
-      simp only [differentialFormula,ZT.toZ_add,ZT.toZ_mul,ZT.toZ_ofNat] at ih a b ⊢
-      ipra_simps
-      linear_combination 𝔞(Syn.shift D)*b-a+(𝔞(var 0)+1)*𝔞(Syn.shift D)*ih
-  simpa only [subst_differentialFormula,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using Prf.allE N all
+  ipra_induct N using [subst_differentialFormula]
+  · have a := ZT.toZ_eq (exponential_zero (Γ := Γ) x D)
+    have b := ZT.toZ_eq (derivative_zero (Γ := Γ) x D)
+    have c := ZT.toZ_eq (power_zero (Γ := Γ) x)
+    apply ZT.derive
+    simp only [ZT.toZ_add,ZT.toZ_mul,ZT.toZ_ofNat]
+    simp only [ZT.toZ_natLit] at a b c
+    linear_combination Groth.ι (Q.mk Γ D)*b+c-a
+  · ipra_step [ih]
+    let Δ : List (Fm PTm (n+1)) :=
+      differentialFormula (Syn.shift x) (Syn.shift D) (var 0) :: Γ.map Fm.shift
+    change Δ ⊢[PRAAx] differentialFormula (Syn.shift x) (Syn.shift D) (succ (var 0))
+    have ihz := ZT.toZ_eq (Γ := Δ) ih
+    have a := ZT.toZ_eq (exponential_recurrence (Γ := Δ) (Syn.shift x) (Syn.shift D) (var 0))
+    have b := ZT.toZ_eq (derivative_recurrence (Γ := Δ) (Syn.shift x) (Syn.shift D) (var 0))
+    apply ZT.derive
+    simp only [differentialFormula,ZT.toZ_add,ZT.toZ_mul,ZT.toZ_ofNat,Syn.shift] at ihz a b ⊢
+    ipra_simps
+    linear_combination Groth.ι (Q.mk Δ (subst (fun i => var i.succ) D))*b-a+
+      (Groth.ι (Q.mk Δ (var 0))+1)*Groth.ι (Q.mk Δ (subst (fun i => var i.succ) D))*ihz
 
 /-! ## Exact rational term interpretation and executable certificate -/
 
@@ -314,21 +293,15 @@ ipra_subst denominator [fact]
 through a differential recurrence. -/
 theorem coefficient_clearing (N k D : PTm n) (hk : Γ ⊢[PRAAx] le k N) :
     Γ ⊢[PRAAx] (fact k*pw D k)*scalar N k D ≐ denominator D N := by
-  have w := natEq (weight_exact N k hk)
-  have p := natEq ((congrAp2 powF (eq_add_of_le hk) (.eqRefl D)).eqTrans
-    (pw_add D k (monus N k)))
-  apply deriveNat
-  unfold scalar denominator
-  ipra_simps
-  linear_combination 𝔞(pw D k)*𝔞(pw D (monus N k))*w-𝔞(fact N)*p
+  have p := (congrAp2 powF (eq_add_of_le hk) (.eqRefl D)).eqTrans (pw_add D k (monus N k))
+  ipra_alg with [weight_exact N k hk, p] using [scalar, denominator]
 
 theorem denominator_positive (D N : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
     Γ ⊢[PRAAx] le one (denominator D N) := by
   have d : Γ ⊢[PRAAx] D ≐ succ (pred D) :=
     LeanProofs.IPRA.AnalyticNumberTheory.Primes.eq_succ_pred ((eq_add_of_le hD).eqTrans (by ipra_ring))
   have p := pos_mul (fact_pos N) (LeanProofs.IPRA.AnalyticNumberTheory.Valuation.pw_pos' d N)
-  change Γ ⊢[PRAAx] denominator D N ≐ succ (pred (denominator D N)) at p
-  exact le_of_eq_add (d := pred (denominator D N)) (p.eqTrans (by ipra_ring))
+  ipra_le! with [p] using [denominator]
 
 /-- Actual output: `(signed numerator,(signed formal derivative,positive denominator))`. -/
 def program (x D N : PTm n) : PTm n :=

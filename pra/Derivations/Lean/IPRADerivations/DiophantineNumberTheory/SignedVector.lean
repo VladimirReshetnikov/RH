@@ -1,5 +1,9 @@
 import IPRADerivations.DiophantineNumberTheory.SignedLine
 import IPRADerivations.DiophantineNumberTheory.NorthcottLocus
+import IPRADerivations.Core.AlgebraTactics
+import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Core.InductTactics
+import IPRADerivations.Core.RewriteTactics
 
 /-!
 # Signed primitive representatives in every dimension
@@ -40,24 +44,16 @@ variable {sa ma sb mb sc mc sd md : PTm k}
 theorem sum_01 (ha : Γ ⊢[PRAAx] sa ≐ zero) (hc : Γ ⊢[PRAAx] sc ≐ zero)
     (hb : Γ ⊢[PRAAx] sb ≐ zero) (hd : Γ ⊢[PRAAx] sd ≐ one)
     (h : Γ ⊢[PRAAx] crossF sa ma sb mb sc mc sd md) : Γ ⊢[PRAAx] ma * md + mb * mc ≐ zero := by
-  ipra_lc -natEq (cross_nat h) - 𝔞 ma * 𝔞 md * (𝔞 (monus one sd) - 𝔞 sd) * natEq ha +
-    𝔞 mb * 𝔞 mc * (𝔞 (monus one sb) - 𝔞 sb) * natEq hc +
-    𝔞 ma * 𝔞 md * (𝔞 (monus one sd) - 𝔞 sd) * natEq ((congrMonus (.eqRefl one) ha).eqTrans (monus_zero (Γ := Γ) one)) -
-    𝔞 mb * 𝔞 mc * (𝔞 (monus one sb) - 𝔞 sb) * natEq ((congrMonus (.eqRefl one) hc).eqTrans (monus_zero (Γ := Γ) one)) +
-    𝔞 mb * 𝔞 mc * natEq hb - 𝔞 ma * 𝔞 md * natEq hd -
-    𝔞 mb * 𝔞 mc * natEq ((congrMonus (.eqRefl one) hb).eqTrans (monus_zero (Γ := Γ) one)) +
-    𝔞 ma * 𝔞 md * natEq ((congrMonus (.eqRefl one) hd).eqTrans (monus_self (Γ := Γ) one))
+  have e := cross_nat h
+  ipra_rw [ha, hc, hb, hd, monus_zero one, monus_self one] at e
+  ipra_alg with [e]
 
 theorem sum_10 (ha : Γ ⊢[PRAAx] sa ≐ zero) (hc : Γ ⊢[PRAAx] sc ≐ zero)
     (hb : Γ ⊢[PRAAx] sb ≐ one) (hd : Γ ⊢[PRAAx] sd ≐ zero)
     (h : Γ ⊢[PRAAx] crossF sa ma sb mb sc mc sd md) : Γ ⊢[PRAAx] ma * md + mb * mc ≐ zero := by
-  ipra_lc natEq (cross_nat h) + 𝔞 ma * 𝔞 md * (𝔞 (monus one sd) - 𝔞 sd) * natEq ha -
-    𝔞 mb * 𝔞 mc * (𝔞 (monus one sb) - 𝔞 sb) * natEq hc -
-    𝔞 ma * 𝔞 md * (𝔞 (monus one sd) - 𝔞 sd) * natEq ((congrMonus (.eqRefl one) ha).eqTrans (monus_zero (Γ := Γ) one)) +
-    𝔞 mb * 𝔞 mc * (𝔞 (monus one sb) - 𝔞 sb) * natEq ((congrMonus (.eqRefl one) hc).eqTrans (monus_zero (Γ := Γ) one)) -
-    𝔞 mb * 𝔞 mc * natEq hb + 𝔞 ma * 𝔞 md * natEq hd +
-    𝔞 mb * 𝔞 mc * natEq ((congrMonus (.eqRefl one) hb).eqTrans (monus_self (Γ := Γ) one)) -
-    𝔞 ma * 𝔞 md * natEq ((congrMonus (.eqRefl one) hd).eqTrans (monus_zero (Γ := Γ) one))
+  have e := cross_nat h
+  ipra_rw [ha, hc, hb, hd, monus_zero one, monus_self one] at e
+  ipra_alg with [e]
 
 alias left_zero := Common.add_eq_zero_left
 
@@ -65,8 +61,8 @@ alias right_zero := Common.add_eq_zero_right
 
 /-- `p ≥ 1` and `p q = 0` give `q = 0`. -/
 theorem zero_of_mul {p q : PTm k} (hp : Γ ⊢[PRAAx] p ≐ succ (pred p)) (h : Γ ⊢[PRAAx] p * q ≐ zero) :
-    Γ ⊢[PRAAx] q ≐ zero := by
-  exact mul_cancel hp (by ipra_lc natEq h)
+    Γ ⊢[PRAAx] q ≐ zero :=
+  mul_cancel hp (by ipra_alg with [h])
 
 theorem not_one_le_zero {x : PTm k} (h1 : Γ ⊢[PRAAx] le one x) (h0 : Γ ⊢[PRAAx] x ≐ zero) {φ : Fm PTm k} :
     Γ ⊢[PRAAx] φ :=
@@ -79,74 +75,41 @@ theorem index_rel (ha : Γ ⊢[PRAAx] sa ≐ zero) (hc : Γ ⊢[PRAAx] sc ≐ ze
     (lbb : Γ ⊢[PRAAx] le sb mb) (ldd : Γ ⊢[PRAAx] le sd md)
     (h : Γ ⊢[PRAAx] crossF sa ma sb mb sc mc sd md) :
     Γ ⊢[PRAAx] (ma * md ≐ mb * mc) ⋏ (sb ≐ sd) := by
-  refine .orE bb ?_ ?_
-  · refine .orE bd.wk ?_ ?_
-    · exact .andI (case_00 ha.wk.wk hc.wk.wk Prf.hyp1 Prf.hyp0 h.wk.wk) (Prf.hyp1.eqTrans Prf.hyp0.eqSymm)
-    · have s := sum_01 ha.wk.wk hc.wk.wk Prf.hyp1 Prf.hyp0 h.wk.wk
-      have d0 := zero_of_mul pa.wk.wk (left_zero s)
-      exact not_one_le_zero (le_congr Prf.hyp0 (.eqRefl _) ldd.wk.wk) d0
-  · refine .orE bd.wk ?_ ?_
-    · have s := sum_10 ha.wk.wk hc.wk.wk Prf.hyp1 Prf.hyp0 h.wk.wk
-      have b0 := zero_of_mul (q := mb) pc.wk.wk (by ipra_lc natEq (right_zero s))
-      exact not_one_le_zero (le_congr Prf.hyp1 (.eqRefl _) lbb.wk.wk) b0
-    · exact .andI (case_11 ha.wk.wk hc.wk.wk Prf.hyp1 Prf.hyp0 h.wk.wk) (Prf.hyp1.eqTrans Prf.hyp0.eqSymm)
+  ipra_cases bb as hsb with [ha, hc, pa, pc, bd, lbb, ldd, h]
+  · ipra_cases bd as hsd with [ha, hc, pa, hsb, ldd, h]
+    · exact .andI (case_00 ha hc hsb hsd h) (hsb.eqTrans hsd.eqSymm)
+    · have d0 := zero_of_mul pa (left_zero (sum_01 ha hc hsb hsd h))
+      exact not_one_le_zero (le_congr hsd (.eqRefl _) ldd) d0
+  · ipra_cases bd as hsd with [ha, hc, pc, hsb, lbb, h]
+    · have b0 := zero_of_mul (q := mb) pc (by ipra_alg with [right_zero (sum_10 ha hc hsb hsd h)])
+      exact not_one_le_zero (le_congr hsb (.eqRefl _) lbb) b0
+    · exact .andI (case_11 ha hc hsb hsd h) (hsb.eqTrans hsd.eqSymm)
 
 /-- With `a` positive of sign `0` and `b = 0`: `d = 0`. -/
 theorem d_zero_b (ha : Γ ⊢[PRAAx] sa ≐ zero) (pa : Γ ⊢[PRAAx] ma ≐ succ (pred ma))
     (hb : Γ ⊢[PRAAx] sb ≐ zero) (mb0 : Γ ⊢[PRAAx] mb ≐ zero) (bd : Γ ⊢[PRAAx] (sd ≐ zero) ⋎ (sd ≐ one))
     (h : Γ ⊢[PRAAx] crossF sa ma sb mb sc mc sd md) : Γ ⊢[PRAAx] md ≐ zero := by
-  have za := natEq ha; have zb := natEq hb; have m0 := natEq mb0
-  refine zero_of_mul pa (.orE bd ?_ ?_)
-  · have zd := natEq (Prf.hyp0 : ((sd ≐ zero) :: Γ) ⊢[PRAAx] sd ≐ zero)
-    have ud := natEq ((congrMonus (.eqRefl one) (Prf.hyp0 : ((sd ≐ zero) :: Γ) ⊢[PRAAx] sd ≐ zero)).eqTrans
-      (monus_zero one))
-    have e' := natEq ((cross_nat h).wk : ((sd ≐ zero) :: Γ) ⊢[PRAAx] _)
-    have za' := natEq (ha.wk : ((sd ≐ zero) :: Γ) ⊢[PRAAx] _); have zb' := natEq (hb.wk : ((sd ≐ zero) :: Γ) ⊢[PRAAx] _)
-    have m0' := natEq (mb0.wk : ((sd ≐ zero) :: Γ) ⊢[PRAAx] _)
-    have ua' := natEq (((congrMonus (.eqRefl one) ha).eqTrans (monus_zero one)).wk : ((sd ≐ zero) :: Γ) ⊢[PRAAx] _)
-    apply deriveNat; ipra_simps
-    linear_combination e' + 𝔞 ma * 𝔞 md * (𝔞 (monus one sd) - 𝔞 sd) * za' -
-      𝔞 mb * 𝔞 mc * (𝔞 (monus one sc) - 𝔞 sc) * zb' + 𝔞 (monus one sb) * 𝔞 mc * (𝔞 (monus one sc) - 𝔞 sc) * m0' +
-      𝔞 (monus one sa) * 𝔞 ma * 𝔞 md * zd - 𝔞 (monus one sd) * 𝔞 ma * 𝔞 md * ua' - 𝔞 ma * 𝔞 md * ud
-  · have zd := natEq (Prf.hyp0 : ((sd ≐ one) :: Γ) ⊢[PRAAx] sd ≐ one)
-    have ud := natEq ((congrMonus (.eqRefl one) (Prf.hyp0 : ((sd ≐ one) :: Γ) ⊢[PRAAx] sd ≐ one)).eqTrans
-      (monus_self one))
-    have e' := natEq ((cross_nat h).wk : ((sd ≐ one) :: Γ) ⊢[PRAAx] _)
-    have za' := natEq (ha.wk : ((sd ≐ one) :: Γ) ⊢[PRAAx] _); have zb' := natEq (hb.wk : ((sd ≐ one) :: Γ) ⊢[PRAAx] _)
-    have m0' := natEq (mb0.wk : ((sd ≐ one) :: Γ) ⊢[PRAAx] _)
-    have ua' := natEq (((congrMonus (.eqRefl one) ha).eqTrans (monus_zero one)).wk : ((sd ≐ one) :: Γ) ⊢[PRAAx] _)
-    apply deriveNat; ipra_simps
-    linear_combination -e' - 𝔞 ma * 𝔞 md * (𝔞 (monus one sd) - 𝔞 sd) * za' +
-      𝔞 mb * 𝔞 mc * (𝔞 (monus one sc) - 𝔞 sc) * zb' - 𝔞 (monus one sb) * 𝔞 mc * (𝔞 (monus one sc) - 𝔞 sc) * m0' -
-      𝔞 (monus one sa) * 𝔞 ma * 𝔞 md * zd + 𝔞 ma * 𝔞 md * (𝔞 (monus one sd) - 1) * ua' + 𝔞 ma * 𝔞 md * ud
+  refine zero_of_mul pa ?_
+  ipra_cases bd as zd with [ha, hb, mb0, h]
+  · have e := cross_nat h
+    ipra_rw [ha, hb, zd, mb0, monus_zero one] at e
+    ipra_alg with [e]
+  · have e := cross_nat h
+    ipra_rw [ha, hb, zd, mb0, monus_zero one, monus_self one] at e
+    ipra_alg with [e]
 
 /-- With `a` positive of sign `0` and `c = 0` of sign `0`: `d = 0`. -/
 theorem d_zero_c (ha : Γ ⊢[PRAAx] sa ≐ zero) (pa : Γ ⊢[PRAAx] ma ≐ succ (pred ma))
     (hc : Γ ⊢[PRAAx] sc ≐ zero) (mc0 : Γ ⊢[PRAAx] mc ≐ zero) (bd : Γ ⊢[PRAAx] (sd ≐ zero) ⋎ (sd ≐ one))
     (h : Γ ⊢[PRAAx] crossF sa ma sb mb sc mc sd md) : Γ ⊢[PRAAx] md ≐ zero := by
-  refine zero_of_mul pa (.orE bd ?_ ?_)
-  · have zd := natEq (Prf.hyp0 : ((sd ≐ zero) :: Γ) ⊢[PRAAx] sd ≐ zero)
-    have ud := natEq ((congrMonus (.eqRefl one) (Prf.hyp0 : ((sd ≐ zero) :: Γ) ⊢[PRAAx] sd ≐ zero)).eqTrans
-      (monus_zero one))
-    have e' := natEq ((cross_nat h).wk : ((sd ≐ zero) :: Γ) ⊢[PRAAx] _)
-    have za' := natEq (ha.wk : ((sd ≐ zero) :: Γ) ⊢[PRAAx] _); have zc' := natEq (hc.wk : ((sd ≐ zero) :: Γ) ⊢[PRAAx] _)
-    have m0' := natEq (mc0.wk : ((sd ≐ zero) :: Γ) ⊢[PRAAx] _)
-    have ua' := natEq (((congrMonus (.eqRefl one) ha).eqTrans (monus_zero one)).wk : ((sd ≐ zero) :: Γ) ⊢[PRAAx] _)
-    apply deriveNat; ipra_simps
-    linear_combination e' + 𝔞 ma * 𝔞 md * (𝔞 (monus one sd) - 𝔞 sd) * za' -
-      𝔞 mb * 𝔞 mc * (𝔞 (monus one sb) - 𝔞 sb) * zc' + 𝔞 (monus one sc) * 𝔞 mb * (𝔞 (monus one sb) - 𝔞 sb) * m0' +
-      𝔞 (monus one sa) * 𝔞 ma * 𝔞 md * zd - 𝔞 (monus one sd) * 𝔞 ma * 𝔞 md * ua' - 𝔞 ma * 𝔞 md * ud
-  · have zd := natEq (Prf.hyp0 : ((sd ≐ one) :: Γ) ⊢[PRAAx] sd ≐ one)
-    have ud := natEq ((congrMonus (.eqRefl one) (Prf.hyp0 : ((sd ≐ one) :: Γ) ⊢[PRAAx] sd ≐ one)).eqTrans
-      (monus_self one))
-    have e' := natEq ((cross_nat h).wk : ((sd ≐ one) :: Γ) ⊢[PRAAx] _)
-    have za' := natEq (ha.wk : ((sd ≐ one) :: Γ) ⊢[PRAAx] _); have zc' := natEq (hc.wk : ((sd ≐ one) :: Γ) ⊢[PRAAx] _)
-    have m0' := natEq (mc0.wk : ((sd ≐ one) :: Γ) ⊢[PRAAx] _)
-    have ua' := natEq (((congrMonus (.eqRefl one) ha).eqTrans (monus_zero one)).wk : ((sd ≐ one) :: Γ) ⊢[PRAAx] _)
-    apply deriveNat; ipra_simps
-    linear_combination -e' - 𝔞 ma * 𝔞 md * (𝔞 (monus one sd) - 𝔞 sd) * za' +
-      𝔞 mb * 𝔞 mc * (𝔞 (monus one sb) - 𝔞 sb) * zc' - 𝔞 (monus one sc) * 𝔞 mb * (𝔞 (monus one sb) - 𝔞 sb) * m0' -
-      𝔞 (monus one sa) * 𝔞 ma * 𝔞 md * zd + 𝔞 ma * 𝔞 md * (𝔞 (monus one sd) - 1) * ua' + 𝔞 ma * 𝔞 md * ud
+  refine zero_of_mul pa ?_
+  ipra_cases bd as zd with [ha, hc, mc0, h]
+  · have e := cross_nat h
+    ipra_rw [ha, hc, zd, mc0, monus_zero one] at e
+    ipra_alg with [e]
+  · have e := cross_nat h
+    ipra_rw [ha, hc, zd, mc0, monus_zero one, monus_self one] at e
+    ipra_alg with [e]
 
 end Pairs
 
@@ -209,55 +172,37 @@ theorem signed_vector_unique
   have pA := pos_of_ne (Prf.andE₂ el)
   -- (C) `v` vanishes below `i_0`, so `s_{v, i_0} = 0`
   have pzv : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift (wit MV N x)) ⟶ inst2 MV (var 0) (Syn.shift x) ≐ zero) := by
-    refine .allI (.impI ?_)
-    have eqw : (lt (var 0) (Syn.shift (wit MV N x)) :: Γ.map Fm.shift) ⊢[PRAAx]
-        Syn.shift (wit MV N x) ≐ wit MV (Syn.shift N) (Syn.shift x) := by
-      rw [shift_wit]; exact .eqRefl _
-    have hj := lt_congr (.eqRefl _) eqw (Prf.hyp0 : (lt (var 0) (Syn.shift (wit MV N x)) :: Γ.map Fm.shift) ⊢[PRAAx] _)
+    ipra_enter [hj]
     exact ex_least MV hj
   have gvz : Γ ⊢[PRAAx] gv MV (wit MV N x) x ≐ zero := gv_all_zero MV pzv
   have atv : Γ ⊢[PRAAx] le (inst2 SV (wit MV N x) x) (gv MV (wit MV N x) x) := by
-    have h2 := Prf.allE (wit MV N x) fV
-    simp only [Fm.subst_imp, subst_lt, subst_le, subst_inst2, subst_ap2, Syn.subst_var, Syn.inst_zero,
-      Syn.subst_inst_shift] at h2
-    exact Prf.impE h2 hi0
+    ipra_elims fV at [wit MV N x] with [hi0]
   have sv0 : Γ ⊢[PRAAx] inst2 SV (wit MV N x) x ≐ zero := le_zero_eq (le_congr (.eqRefl _) gvz atv)
-  -- shifted facts about `i_0`
-  have sv0s := sh_zero (Γ := Γ) sv0
-  have pAs := sh_pos (Γ := Γ) pA
+  have sv0s := sh_zero (Γ := Γ) sv0; have pAs := sh_pos (Γ := Γ) pA
   have hi0s : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift (wit MV N x)) (Syn.shift N) := by
     have e := hi0.shift; simpa [Fm.shift, Syn.shift] using e
   -- (D) `w` vanishes below `i_0`, so `s_{w, i_0} = 0`
   have pzw : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift (wit MV N x)) ⟶ inst2 MW (var 0) (Syn.shift x) ≐ zero) := by
     refine .allI (.impI ?_)
-    have hj : (lt (var 0) (Syn.shift (wit MV N x)) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift (wit MV N x)) :=
-      Prf.hyp0
-    have hjN : (lt (var 0) (Syn.shift (wit MV N x)) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift N) :=
-      le_trans hj (le_trans (le_succ_self _) hi0s.wk)
-    have mvj := Prf.impE pzv.allOpen.wk hj
+    have hjN : _ ⊢[PRAAx] lt (var 0) (Syn.shift N) := le_trans Prf.hyp0 (le_trans (le_succ_self _) hi0s.wk)
+    have mvj := Prf.impE pzv.allOpen.wk Prf.hyp0
     have svj := le_zero_eq (le_congr (.eqRefl _) mvj (Prf.impE zV.allOpen.wk hjN))
     exact d_zero_b sv0s.wk pAs.wk svj mvj (Prf.impE bW.allOpen.wk hjN) (Prf.impE hp.allOpen.wk hjN)
   have gwz : Γ ⊢[PRAAx] gv MW (wit MV N x) x ≐ zero := gv_all_zero MW pzw
   have atw : Γ ⊢[PRAAx] le (inst2 SW (wit MV N x) x) (gv MW (wit MV N x) x) := by
-    have h2 := Prf.allE (wit MV N x) fW
-    simp only [Fm.subst_imp, subst_lt, subst_le, subst_inst2, subst_ap2, Syn.subst_var, Syn.inst_zero,
-      Syn.subst_inst_shift] at h2
-    exact Prf.impE h2 hi0
+    ipra_elims fW at [wit MV N x] with [hi0]
   have sw0 : Γ ⊢[PRAAx] inst2 SW (wit MV N x) x ≐ zero := le_zero_eq (le_congr (.eqRefl _) gwz atw)
   have sw0s := sh_zero (Γ := Γ) sw0
   -- (E) `w_{i_0} ≠ 0`
   have pB : Γ ⊢[PRAAx] inst2 MW (wit MV N x) x ≐ succ (pred (inst2 MW (wit MV N x) x)) := by
-    refine .orE (zero_or_succ (inst2 MW (wit MV N x) x)) ?_ Prf.hyp0
-    let E := (inst2 MW (wit MV N x) x ≐ zero) :: Γ
-    have m0 : E ⊢[PRAAx] inst2 MW (wit MV N x) x ≐ zero := Prf.hyp0
-    have m0s := sh_zero (Γ := E) m0
-    have az : E ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ inst2 MW (var 0) (Syn.shift x) ≐ zero) := by
-      ipra_enter [hiN]
-      exact d_zero_c (sv0s.wk.wk : (lt (var 0) (Syn.shift N) :: E.map Fm.shift) ⊢[PRAAx] _)
-        (pAs.wk.wk : (lt (var 0) (Syn.shift N) :: E.map Fm.shift) ⊢[PRAAx] _)
-        (sw0s.wk.wk : (lt (var 0) (Syn.shift N) :: E.map Fm.shift) ⊢[PRAAx] _) m0s.wk
-        (Prf.impE (bW.wk : E ⊢[PRAAx] _).allOpen.wk hiN) (Prf.impE (hp.wk : E ⊢[PRAAx] _).allOpen.wk hiN)
-    exact succ_ne_zero' _ (hw1.wk.eqSymm.eqTrans (gv_all_zero MW az))
+    ipra_cases (zero_or_succ (inst2 MW (wit MV N x) x)) as m0 with [hw1, sv0, pA, sw0, bW, hp]
+    · let E := (inst2 MW (wit MV N x) x ≐ zero) :: Γ
+      have m0s := sh_zero m0; have sv0E := sh_zero sv0; have pAE := sh_pos pA; have sw0E := sh_zero sw0
+      have az : E ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ inst2 MW (var 0) (Syn.shift x) ≐ zero) := by
+        refine .allI (.impI ?_)
+        exact d_zero_c sv0E.wk pAE.wk sw0E.wk m0s.wk (Prf.impE bW.allOpen.wk Prf.hyp0) (Prf.impE hp.allOpen.wk Prf.hyp0)
+      exact succ_ne_zero' _ (hw1.eqSymm.eqTrans (gv_all_zero MW az))
+    · exact m0
   have pBs := sh_pos (Γ := Γ) pB
   -- (F) the per-entry relations
   have rel : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
