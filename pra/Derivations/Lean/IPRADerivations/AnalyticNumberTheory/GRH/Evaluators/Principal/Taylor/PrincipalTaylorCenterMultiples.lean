@@ -32,19 +32,11 @@ by a positive number coprime to its modulus. -/
 theorem unit_bit_multiple (q p m : PTm n)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (hp : Γ ⊢[PRAAx] p ≐ succ (pred p))
     (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (hcop : Γ ⊢[PRAAx] gcd p q ≐ one) :
-    Γ ⊢[PRAAx] eqb (gcd (p*m) q) one ≐ eqb (gcd m q) one := by
-  have hmDvd : Γ ⊢[PRAAx] dvd m (p*m) := dvd_of_eq' hm (mul_comm p m)
-  have hpm : Γ ⊢[PRAAx] p*m ≐ succ (pred (p*m)) :=
-    Common.pos_of_one_le (Common.one_le_mul _ _ (Common.one_le_of_pos hp) (Common.one_le_of_pos hm))
-  refine .orE (Common.eqb_zero_or_one (gcd m q) one) ?_ ?_
-  · have e : (eqb (gcd m q) one ≐ zero) :: Γ ⊢[PRAAx] eqb (gcd m q) one ≐ zero := Prf.hyp0
-    have no : (eqb (gcd m q) one ≐ zero) :: Γ ⊢[PRAAx] neg (gcd (p*m) q ≐ one) :=
-      .impI (succ_ne_zero' _ ((eqb_of_eq (coprime_dvd_left hm.wk.wk hmDvd.wk.wk Prf.hyp0)).eqSymm.eqTrans e.wk))
-    exact (eqb_of_ne no).eqTrans e.eqSymm
-  · have e : (eqb (gcd m q) one ≐ one) :: Γ ⊢[PRAAx] eqb (gcd m q) one ≐ one := Prf.hyp0
-    have cop := coprime_mul hq.wk (gcd_comm_one hq.wk hcop.wk)
-      (gcd_comm_one hq.wk (Common.eq_of_eqb e))
-    exact (eqb_of_eq (gcd_comm_one hpm.wk cop)).eqTrans e.eqSymm
+    Γ ⊢[PRAAx] eqb (gcd (p*m) q) one ≐ eqb (gcd m q) one :=
+  .orE (Common.eqb_zero_or_one (gcd m q) one)
+    ((eqb_of_ne (.impI (succ_ne_zero' _ ((eqb_of_eq (coprime_dvd_left hm.wk.wk (dvd_of_eq' hm (mul_comm p m)).wk.wk Prf.hyp0)).eqSymm.eqTrans Prf.hyp1)))).eqTrans Prf.hyp0.eqSymm)
+    ((eqb_of_eq (gcd_comm_one (Common.pos_of_one_le (Common.one_le_mul _ _ (Common.one_le_of_pos hp) (Common.one_le_of_pos hm))).wk
+      (coprime_mul hq.wk (gcd_comm_one hq.wk hcop.wk) (gcd_comm_one hq.wk (Common.eq_of_eqb Prf.hyp0))))).eqTrans Prf.hyp0.eqSymm)
 
 def reciprocalPower (p a : PTm n) : PTm n := radiusPoint one (pw p a)
 
@@ -53,15 +45,11 @@ ipra_subst reciprocalPower
 theorem term_at_multiple (q p a m : PTm n)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (hp : Γ ⊢[PRAAx] p ≐ succ (pred p))
     (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (hcop : Γ ⊢[PRAAx] gcd p q ≐ one) :
-    Γ ⊢[PRAAx] headTerm q a (p*m) ≐ qmul (reciprocalPower p a) (headTerm q a m) := by
-  let M := eqb (gcd m q) one
-  let B := pw p a
-  let D := pw m a
-  have hB := pw_one_le (Common.one_le_of_pos hp) a
-  have hD := pw_one_le (Common.one_le_of_pos hm) a
-  have e : Γ ⊢[PRAAx] headTerm q a (p*m) ≐ radiusPoint M (B*D) :=
-    radius_congr (unit_bit_multiple q p m hq hp hm hcop) (pw_mul_bases p m a)
-  exact e.eqTrans ((radius_congr (one_mul M).eqSymm (.eqRefl _)).eqTrans (radius_multiply one B M D hB hD).eqSymm)
+    Γ ⊢[PRAAx] headTerm q a (p*m) ≐ qmul (reciprocalPower p a) (headTerm q a m) :=
+  (radius_congr (unit_bit_multiple q p m hq hp hm hcop) (pw_mul_bases p m a)).eqTrans
+    ((radius_congr (one_mul _).eqSymm (.eqRefl _)).eqTrans
+      (radius_multiply one (pw p a) (eqb (gcd m q) one) (pw m a)
+        (pw_one_le (Common.one_le_of_pos hp) a) (pw_one_le (Common.one_le_of_pos hm) a)).eqSymm)
 
 private theorem stride_row (q p a i : PTm n)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (hp : Γ ⊢[PRAAx] p ≐ succ (pred p))
@@ -102,12 +90,10 @@ theorem aligned_head_multiples (q p a L : PTm n)
 
 private theorem nonunit_term (q a m : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     (h : Γ ⊢[PRAAx] neg (gcd m q ≐ one)) :
-    Γ ⊢[PRAAx] headTerm q a m ≐ qzero := by
-  let D := pw m a
-  have e : Γ ⊢[PRAAx] qmul qzero (radiusPoint one D) ≐ radiusPoint zero D :=
-    (radius_multiply zero one one D (le_refl _) (pw_one_le hm a)).eqTrans
-      (radius_congr (zero_mul _) (one_mul _))
-  exact (radius_congr (eqb_of_ne h) (.eqRefl D)).eqTrans (e.eqSymm.eqTrans (qmul_zero_left _))
+    Γ ⊢[PRAAx] headTerm q a m ≐ qzero :=
+  (radius_congr (eqb_of_ne h) (.eqRefl _)).eqTrans
+    (((radius_multiply zero one one (pw m a) (le_refl _) (pw_one_le hm a)).eqTrans
+      (radius_congr (zero_mul _) (one_mul _))).eqSymm.eqTrans (qmul_zero_left _))
 
 private theorem principal_row_split (q p a i : PTm n)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (hp : Γ ⊢[PRAAx] prime p) :
@@ -118,7 +104,6 @@ private theorem principal_row_split (q p a i : PTm n)
   have he := head_body_at (Γ := Γ) q a i
   have he' := head_body_at (Γ := Γ) (q*p) a i
   have hm : Γ ⊢[PRAAx] le one m := Common.one_le_succ i
-  have hmp : Γ ⊢[PRAAx] m ≐ succ (pred m) := Common.pos_of_one_le hm
   have hcanon := canonical_congr he (ofGaussian_canonical _ _ (pw_one_le hm a))
   have primePositive := prime_eq_succ_pred hp
   refine .orE (eq_or_ne (rem m p) zero) ?_ ?_
@@ -127,27 +112,20 @@ private theorem principal_row_split (q p a i : PTm n)
     have e : Δ ⊢[PRAAx] inst2 multipleBit i p ≐ one := by rw [bit_at]; exact eqb_of_eq hn
     have on : Δ ⊢[PRAAx] neg (inst2 multipleBit i p ≐ zero) :=
       .impI (succ_ne_zero' _ (e.wk.eqSymm.eqTrans Prf.hyp0))
-    have off : Δ ⊢[PRAAx] neg (gcd m (q*p) ≐ one) := by
-      refine .impI ?_
-      have cop : (gcd m (q*p) ≐ one) :: Δ ⊢[PRAAx] gcd m p ≐ one :=
-        cop_right primePositive.wk.wk Prf.hyp0
-      have oneP := eq_one_of_coprime_dvd primePositive.wk.wk
-        (gcd_comm_one primePositive.wk.wk cop) hn.wk
-      exact lt_irrefl one _ (lt_congr (.eqRefl _) oneP hp.andE₁.wk.wk)
+    have off : Δ ⊢[PRAAx] neg (gcd m (q*p) ≐ one) :=
+      .impI (lt_irrefl one _ (lt_congr (.eqRefl _)
+        (eq_one_of_coprime_dvd primePositive.wk.wk (gcd_comm_one primePositive.wk.wk (cop_right primePositive.wk.wk Prf.hyp0)) hn.wk)
+        hp.andE₁.wk.wk))
     exact ((qadd_congr (he'.wk.eqTrans (nonunit_term (q*p) a m hm.wk off))
       (mask_kept multipleBit headBody p (pairT q a) i on)).eqTrans (qzero_add _ hcanon.wk)).eqSymm
   · let Δ := neg (rem m p ≐ zero) :: Γ
     have hn : Δ ⊢[PRAAx] neg (dvd p m) := Prf.hyp0
     have off : Δ ⊢[PRAAx] inst2 multipleBit i p ≐ zero := by rw [bit_at]; exact eqb_of_ne hn
-    have cop : Δ ⊢[PRAAx] gcd m p ≐ one := gcd_comm_one hmp.wk (gcd_prime hp.wk hn)
-    have eqMask : Δ ⊢[PRAAx] eqb (gcd m (q*p)) one ≐ eqb (gcd m q) one := by
-      refine .orE (eq_or_ne (gcd m q) one) ?_ ?_
-      · exact (eqb_of_eq (coprime_mul hmp.wk.wk Prf.hyp0 cop.wk)).eqTrans (eqb_of_eq Prf.hyp0).eqSymm
-      · have nd : neg (gcd m q ≐ one) :: Δ ⊢[PRAAx] neg (gcd m (q*p) ≐ one) :=
-          .impI (.impE Prf.hyp1 (cop_left hq.wk.wk.wk Prf.hyp0))
-        exact (eqb_of_ne nd).eqTrans (eqb_of_ne Prf.hyp0).eqSymm
-    have same : Δ ⊢[PRAAx] headTerm (q*p) a m ≐ headTerm q a m := radius_congr eqMask (.eqRefl _)
-    exact ((qadd_congr (he'.wk.eqTrans (same.eqTrans he.wk.eqSymm))
+    have cop : Δ ⊢[PRAAx] gcd m p ≐ one := gcd_comm_one (Common.pos_of_one_le hm).wk (gcd_prime hp.wk hn)
+    have eqMask : Δ ⊢[PRAAx] eqb (gcd m (q*p)) one ≐ eqb (gcd m q) one := .orE (eq_or_ne (gcd m q) one)
+      ((eqb_of_eq (coprime_mul (Common.pos_of_one_le hm).wk.wk Prf.hyp0 cop.wk)).eqTrans (eqb_of_eq Prf.hyp0).eqSymm)
+      ((eqb_of_ne (.impI (.impE Prf.hyp1 (cop_left hq.wk.wk.wk Prf.hyp0)))).eqTrans (eqb_of_ne Prf.hyp0).eqSymm)
+    exact ((qadd_congr (he'.wk.eqTrans ((radius_congr eqMask (.eqRefl _)).eqTrans he.wk.eqSymm))
       (mask_zero multipleBit headBody p (pairT q a) i off)).eqTrans (qadd_zero_right _ hcanon.wk)).eqSymm
 
 private def partition (q p a L : PTm n) : Fm PTm n := head L q a ≐
@@ -157,10 +135,9 @@ ipra_subst partition
 
 private theorem partition_step (q p a L : PTm n)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (hp : Γ ⊢[PRAAx] prime p)
-    (ih : Γ ⊢[PRAAx] partition q p a L) : Γ ⊢[PRAAx] partition q p a (succ L) := by
-  have row := principal_row_split q p a L hq hp
-  exact (GaussianRationalFiniteSum.sum_succ headBody L (pairT q a)).eqTrans
-    ((qadd_congr ih row).eqTrans ((add_shuffle _ _ _ _).eqTrans
+    (ih : Γ ⊢[PRAAx] partition q p a L) : Γ ⊢[PRAAx] partition q p a (succ L) :=
+  (GaussianRationalFiniteSum.sum_succ headBody L (pairT q a)).eqTrans
+    ((qadd_congr ih (principal_row_split q p a L hq hp)).eqTrans ((add_shuffle _ _ _ _).eqTrans
       (qadd_congr (GaussianRationalFiniteSum.sum_succ headBody L (pairT (q*p) a)).eqSymm
         (GaussianRationalFiniteSum.sum_succ (multipleBody headBody) L (pairT p (pairT q a))).eqSymm)))
 

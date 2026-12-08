@@ -98,12 +98,10 @@ private theorem cutoff_to_atom (g : Grid) (p z B : PTm 1) (R E W N j x : PTm n)
   have read : Γ ⊢[PRAAx] cutoffColumn g p z B T j x ≐ qadd (qmul F (qmul M K)) (qmul F (qmul M A)) :=
     (GaussianRationalSyntheticDivision.qmul_congr (.eqRefl F) (GaussianRationalCoefficientScaling.qmul_add M K A)).eqTrans
       (GaussianRationalCoefficientScaling.qmul_add F (qmul M K) (qmul M A))
-  have difference : Γ ⊢[PRAAx] GaussianRationalMetric.qsub (cutoffColumn g p z B T j x)
-      (dirichletColumn g p z B T j x) ≐ qmul F (qmul M K) :=
-    (qsub_congr read (.eqRefl _)).eqTrans
-      (GaussianReciprocalHorner.qsub_add_cancel (qmul F (qmul M K)) (qmul F (qmul M A)) (qmul_canonical _ _))
   exact GaussianRationalDistanceOrder.distance_symmetric _ _ _ _ hSE
-    (bound_congr difference.eqSymm (.eqRefl _) (.eqRefl _) lifted)
+    (bound_congr ((qsub_congr read (.eqRefl _)).eqTrans
+      (GaussianReciprocalHorner.qsub_add_cancel (qmul F (qmul M K)) (qmul F (qmul M A)) (qmul_canonical _ _))).eqSymm
+      (.eqRefl _) (.eqRefl _) lifted)
 
 /-- Remove both upper endpoint terms with the sum of the literal
 prime row masses as the error multiplier. -/
@@ -120,21 +118,18 @@ theorem cutoff_without_endpoints (g : Grid) (p z B : PTm 1) (R E W N x : PTm n)
   let T := pw E W
   let C := (num 8)*scalarAt B x
   let D := sourceMass g.source x*E
-  have hd : Γ ⊢[PRAAx] le one D := positive_product _ _ (source_mass_positive g.source x) hE
-  have rows : Γ ⊢[PRAAx] weightedTerms f e (massBody g) k (pairT T x) (pairT T x) x C D := by
-    unfold weightedTerms
-    ipra_enter [live] with [hE,hW,hR,paid,hg,h] using
-      [subst_ready,subst_gap,subst_scalarAt,GaussianCoefficientNameBounds.subst_unit]
-    let j : PTm (n+1) := var 0
-    let y := Syn.shift x
-    let Δ := lt j (Syn.shift k) :: Γ.map Fm.shift
-    let T' := pw (Syn.shift E) (Syn.shift W)
-    have raw := cutoff_to_atom (Γ := Δ) g p z B (Syn.shift R) (Syn.shift E) (Syn.shift W) (Syn.shift N) j y
-      hE hW hR paid hg h
-    have read := distance_congr (dirichlet_body_at g p z B T' j y).eqSymm
-      (cutoff_body_at g p z B T' j y).eqSymm (.eqRefl _) (.eqRefl _) raw
-    simpa [Δ,f,e,k,T,T',C,D,j,y,Syn.shift,subst_scalarAt,sourceMass,pw] using read
-  exact weighted_sum_distance f e (massBody g) k (pairT T x) (pairT T x) x C D hd rows
+  refine weighted_sum_distance f e (massBody g) k (pairT T x) (pairT T x) x C D
+    (positive_product _ _ (source_mass_positive g.source x) hE) ?_
+  unfold weightedTerms
+  ipra_enter [live] with [hE,hW,hR,paid,hg,h] using
+    [subst_ready,subst_gap,subst_scalarAt,GaussianCoefficientNameBounds.subst_unit]
+  let j : PTm (n+1) := var 0
+  let y := Syn.shift x
+  let Δ := lt j (Syn.shift k) :: Γ.map Fm.shift
+  simpa [Δ,f,e,k,T,C,D,j,y,Syn.shift,subst_scalarAt,sourceMass,pw] using
+    distance_congr (dirichlet_body_at g p z B (pw (Syn.shift E) (Syn.shift W)) j y).eqSymm
+      (cutoff_body_at g p z B (pw (Syn.shift E) (Syn.shift W)) j y).eqSymm (.eqRefl _) (.eqRefl _)
+      (cutoff_to_atom (Γ := Δ) g p z B (Syn.shift R) (Syn.shift E) (Syn.shift W) (Syn.shift N) j y hE hW hR paid hg h)
 
 /-- At cutoff E^W and a paid original mesh, the complete finite
 prime quadrature approximates the cutoff Dirichlet prefix. -/
@@ -150,21 +145,19 @@ theorem finite_strict_right_dirichlet (g : Grid) (p z B : PTm 1) (R E W x : PTm 
     Γ ⊢[PRAAx] distanceBounded (dirichletSum g p z B (pw E W) x) (sum (nodeBody g p z B) (panels g (pw E W) x) x)
       (mass g x*((num 8)*scalarAt B x+one)) (sourceMass g.source x*E) := by
   let T := pw E W
-  let N := panels g T x
   let S := sourceMass g.source x
-  let b := nodeDen g x
   let A := mass g x
-  let C := primitiveCost R (scalarAt B x) T+cost (scalarAt B x) T
   have hs : Γ ⊢[PRAAx] le one S := source_mass_positive g.source x
-  have hb := positive_product (Γ := Γ) _ _ hs (unit_positive (scalarAt g.gridClock x))
   have hD := positive_product (Γ := Γ) _ _ hs hE
-  have first := cutoff_without_endpoints g p z B R E W N x hE hW hR paid hg h
-  have last := finite_cutoff_dirichlet g p z B R T N x h cover (mesh_starts_at_one g x zeroOffset)
-    (mesh_ends_at_cutoff g T x (pw_one_le hE W))
-  have paidRatio : Γ ⊢[PRAAx] le ((A*C)*(S*E)) (A*(S*b)) :=
-    le_congr (by dsimp only [C,T]; ipra_ring) (by ipra_ring) (mul_le_mul_right (A*S) gridPaid)
-  have second := distance_radius_mono _ _ _ _ A (S*E) hb hD paidRatio last
+  have paidRatio : Γ ⊢[PRAAx] le ((A*(primitiveCost R (scalarAt B x) T+cost (scalarAt B x) T))*(S*E))
+      (A*(S*nodeDen g x)) :=
+    le_congr (by dsimp only [T]; ipra_ring) (by ipra_ring) (mul_le_mul_right (A*S) gridPaid)
   exact distance_congr (.eqRefl _) (.eqRefl _) (by dsimp only [A]; ipra_ring) (.eqRefl _)
-    (distance_triangle_same _ _ _ _ _ _ hD first second)
+    (distance_triangle_same _ _ _ _ _ _ hD
+      (cutoff_without_endpoints g p z B R E W (panels g T x) x hE hW hR paid hg h)
+      (distance_radius_mono _ _ _ _ A (S*E) (positive_product (Γ := Γ) _ _ hs (unit_positive (scalarAt g.gridClock x))) hD
+        paidRatio
+        (finite_cutoff_dirichlet g p z B R T (panels g T x) x h cover (mesh_starts_at_one g x zeroOffset)
+          (mesh_ends_at_cutoff g T x (pw_one_le hE W)))))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderMellinFiniteDirichlet

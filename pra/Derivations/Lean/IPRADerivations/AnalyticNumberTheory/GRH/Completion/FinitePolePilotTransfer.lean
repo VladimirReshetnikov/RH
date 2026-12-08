@@ -78,11 +78,10 @@ theorem rows_at (weight argument : PTm 2) (N d y C p j : PTm n)
 
 private theorem eight_positive : Γ ⊢[PRAAx] le one (num 8 : PTm n) := le_of_eq_add (d := num 7) (by ipra_ring)
 
-private theorem eight_power (j : PTm n) : Γ ⊢[PRAAx] pw (num 8) j ≐ unit (num 3*j) := by
-  have four : Γ ⊢[PRAAx] pw two two ≐ num 4 := (Common.pw_two two).eqTrans (by ipra_ring)
-  have eight : Γ ⊢[PRAAx] pw two (num 3) ≐ num 8 :=
-    (pw_succ two two).eqTrans ((congrMul four (.eqRefl two)).eqTrans (by ipra_ring))
-  exact (congrAp2 powF (.eqRefl _) eight.eqSymm).eqTrans (pw_pow two (num 3) j)
+private theorem eight_power (j : PTm n) : Γ ⊢[PRAAx] pw (num 8) j ≐ unit (num 3*j) :=
+  (congrAp2 powF (.eqRefl _) ((pw_succ two two).eqTrans
+    ((congrMul ((Common.pw_two two).eqTrans (by ipra_ring : Γ ⊢[PRAAx] two*two ≐ num 4)) (.eqRefl two)).eqTrans
+      (by ipra_ring))).eqSymm).eqTrans (pw_pow two (num 3) j)
 
 /-! ### From the coefficient table to the inner disk -/
 
@@ -98,19 +97,17 @@ private theorem expansion_term (weight argument : PTm 2) (N d y C p z j : PTm n)
       coefficient E d j :=
     (qsub_congr (coefficient_at weight argument d N y j hj).eqSymm (.eqRefl _)).eqTrans
       (difference_coefficient F C d j).eqSymm
-  have cj : Γ ⊢[PRAAx] bounded (coefficient E d j) (unit (num 3*j)) (unit p) :=
-    bound_congr read (.eqRefl _) (.eqRefl _) o
-  have pj := GaussianRationalReciprocal.bounded_power z one (num 8) j eight_positive hz
   have hden := GaussianPolynomialPerturbation.power_positive (Γ := Γ) (num 8) j eight_positive
-  have prod := bounded_product _ _ (unit (num 3*j)) (unit p) (pw one j) (pw (num 8) j) (unit_positive p) hden cj pj
-  have pay : Γ ⊢[PRAAx] le (unit (num 3*j)*pw one j*unit p) (unit j*(unit p*pw (num 8) j)) :=
-    le_congr ((show Γ ⊢[PRAAx] one*(unit p*unit (num 3*j)) ≐ unit (num 3*j)*one*unit p by ipra_ring).eqTrans
-        (congrMul (congrMul (.eqRefl _) (Order.pw_one_base j).eqSymm) (.eqRefl _)))
-      (congrMul (.eqRefl _) (congrMul (.eqRefl _) (eight_power j).eqSymm))
-      (mul_le_mul_right (unit p*unit (num 3*j)) (unit_positive j))
   exact bound_congr (term_body_at E d z j).eqSymm (.eqRefl _) (.eqRefl _)
     (bounded_radius_mono _ _ _ _ _ (GaussianRationalHorner.positive_product _ _ (unit_positive p) hden)
-      (unit_positive p) pay prod)
+      (unit_positive p)
+      (le_congr ((show Γ ⊢[PRAAx] one*(unit p*unit (num 3*j)) ≐ unit (num 3*j)*one*unit p by ipra_ring).eqTrans
+          (congrMul (congrMul (.eqRefl _) (Order.pw_one_base j).eqSymm) (.eqRefl _)))
+        (congrMul (.eqRefl _) (congrMul (.eqRefl _) (eight_power j).eqSymm))
+        (mul_le_mul_right (unit p*unit (num 3*j)) (unit_positive j)))
+      (bounded_product _ _ (unit (num 3*j)) (unit p) (pw one j) (pw (num 8) j) (unit_positive p) hden
+        (bound_congr read (.eqRefl _) (.eqRefl _) o)
+        (GaussianRationalReciprocal.bounded_power z one (num 8) j eight_positive hz)))
 
 private theorem disk_point (weight argument : PTm 2) (N d y C p u : PTm n)
     (hC : Γ ⊢[PRAAx] length C ≐ succ d) (hp : Γ ⊢[PRAAx] le (succ d) p)
@@ -126,21 +123,18 @@ private theorem disk_point (weight argument : PTm 2) (N d y C p u : PTm n)
   have rows : Γ ⊢[PRAAx] growingRows termBody (succ d) (GaussianRationalPowerExpansion.data E d z) p := by
     refine .allI (.impI ?_)
     let Δ := lt (var 0) (Syn.shift (succ d)) :: Γ.map Fm.shift
-    have hj : Δ ⊢[PRAAx] lt (var 0) (succ (Syn.shift d)) := Prf.hyp0
-    have hz' : Δ ⊢[PRAAx] bounded (Syn.shift z) one (num 8) := by
-      simpa [Δ,Fm.shift,Syn.shift,one] using hz.shift.wk
-    have o := obs.allOpen.wk.impE hj
-    have term := expansion_term weight argument (Syn.shift N) (Syn.shift d) (Syn.shift y) (Syn.shift C) (Syn.shift p)
-      (Syn.shift z) (var 0) hj hz' o
-    simpa [Δ,E,F,Syn.shift,GaussianRationalPowerExpansion.subst_data,subst_subCoefficients,subst_buffer] using term
-  have total := growing_sum termBody (succ d) (GaussianRationalPowerExpansion.data E d z) p rows
-  have value := evaluate_power_sum (Γ := Γ) E d z (difference_length F C d)
-  have diffv := difference_evaluation (Γ := Γ) F C d z (buffer_length weight argument d N y) hC
+    simpa [Δ,E,F,Syn.shift,GaussianRationalPowerExpansion.subst_data,subst_subCoefficients,subst_buffer] using
+      expansion_term weight argument (Syn.shift N) (Syn.shift d) (Syn.shift y) (Syn.shift C) (Syn.shift p)
+        (Syn.shift z) (var 0) Prf.hyp0 (by simpa [Δ,Fm.shift,Syn.shift,one] using hz.shift.wk)
+        (obs.allOpen.wk.impE Prf.hyp0)
   have pay : Γ ⊢[PRAAx] le (unit (succ d)*unit (monus p (succ d))) (one*unit p) :=
     le_of_eq_add (d := zero) ((one_mul _).eqTrans ((congrAp2 powF (eq_add_of_le hp) (.eqRefl two)).eqTrans
       ((pw_add two (succ d) (monus p (succ d))).eqTrans (add_zero _).eqSymm)))
-  exact bound_congr (value.eqSymm.eqTrans diffv) (.eqRefl _) (.eqRefl _)
-    (bounded_radius_mono _ _ _ _ _ (unit_positive p) (unit_positive _) pay total)
+  exact bound_congr ((evaluate_power_sum (Γ := Γ) E d z (difference_length F C d)).eqSymm.eqTrans
+      (difference_evaluation (Γ := Γ) F C d z (buffer_length weight argument d N y) hC))
+    (.eqRefl _) (.eqRefl _)
+    (bounded_radius_mono _ _ _ _ _ (unit_positive p) (unit_positive _) pay
+      (growing_sum termBody (succ d) (GaussianRationalPowerExpansion.data E d z) p rows))
 
 /-- The coefficient table at precision `p ≥ d+1` gives the agreement `2^-(p ∸ (d+1))` on the
 inner disk. -/
@@ -158,19 +152,10 @@ private theorem difference_circle (F C d t A B : PTm n) (hF : Γ ⊢[PRAAx] leng
     (hC : Γ ⊢[PRAAx] length C ≐ succ d) (h : Γ ⊢[PRAAx] defectCircle F C t A B) :
     Γ ⊢[PRAAx] evaluatedCircle (subCoefficients F C (succ d)) t A B := by
   ipra_enter [hin] with [df := hF, dc := hC]
-  let z : PTm (n+1) := var 0
-  let Δ := unitCircle z :: Γ.map Fm.shift
-  let U := Syn.shift F
-  let V := Syn.shift C
-  let D := Syn.shift d
-  let w := qmul (Syn.shift t) z
-  let A' := Syn.shift A
-  let B' := Syn.shift B
-  have hdist : Δ ⊢[PRAAx] distanceBounded (evaluate U w) (evaluate V w) A' B' :=
-    h.allOpen.wk.impE Prf.hyp0
-  have cap : Δ ⊢[PRAAx] bounded (evaluate (subCoefficients U V (succ D)) w) A' B' :=
-    bound_congr (difference_evaluation U V D w df dc).eqSymm (.eqRefl _) (.eqRefl _) hdist
-  simpa only [Δ,z,U,V,D,w,A',B',Syn.shift,GaussianCoefficientL1.subst_subCoefficients,PTm.subst_succ] using cap
+  simpa only [Syn.shift,GaussianCoefficientL1.subst_subCoefficients,PTm.subst_succ] using
+    bound_congr (difference_evaluation (Syn.shift F) (Syn.shift C) (Syn.shift d)
+        (qmul (Syn.shift t) (var 0)) df dc).eqSymm
+      (.eqRefl _) (.eqRefl _) (h.allOpen.wk.impE Prf.hyp0)
 
 private theorem cauchy_row (weight argument : PTm 2) (N d y C k j : PTm n)
     (hC : Γ ⊢[PRAAx] length C ≐ succ d) (hj : Γ ⊢[PRAAx] lt j (succ d))
@@ -178,16 +163,14 @@ private theorem cauchy_row (weight argument : PTm 2) (N d y C k j : PTm n)
     Γ ⊢[PRAAx] distanceBounded (column (matrix weight argument) j N y) (coefficient C d j)
       (unit (num 3*j)) (unit k) := by
   let F := buffer weight argument d N y
-  let E := subCoefficients F C (succ d)
-  have hF := buffer_length (Γ := Γ) weight argument d N y
   have dRead := difference_coefficient (Γ := Γ) F C d j
-  have can := GaussianRationalHorner.canonical_congr dRead (qsub_canonical (coefficient F d j) (coefficient C d j))
-  have inside := coefficient_bound E d j one (num 8) one (unit k) (difference_length F C d) hj can
-    (le_refl one) eight_positive (unit_positive k) (difference_circle F C d _ _ _ hF hC small)
-  have result : Γ ⊢[PRAAx] distanceBounded (coefficient F d j) (coefficient C d j) (unit (num 3*j)) (unit k) :=
-    bound_congr dRead ((Common.mul_one_right _).eqTrans (eight_power j))
-      ((congrMul (Order.pw_one_base j) (.eqRefl _)).eqTrans (one_mul _)) inside
-  exact distance_congr (coefficient_at weight argument d N y j hj) (.eqRefl _) (.eqRefl _) (.eqRefl _) result
+  exact distance_congr (coefficient_at weight argument d N y j hj) (.eqRefl _) (.eqRefl _) (.eqRefl _)
+    (bound_congr dRead ((Common.mul_one_right _).eqTrans (eight_power j))
+      ((congrMul (Order.pw_one_base j) (.eqRefl _)).eqTrans (one_mul _))
+      (coefficient_bound (subCoefficients F C (succ d)) d j one (num 8) one (unit k) (difference_length F C d) hj
+        (GaussianRationalHorner.canonical_congr dRead (qsub_canonical (coefficient F d j) (coefficient C d j)))
+        (le_refl one) eight_positive (unit_positive k)
+        (difference_circle F C d _ _ _ (buffer_length weight argument d N y) hC small)))
 
 /-- An agreement `2^-k` on the inner disk gives the coefficient table at precision `k`. -/
 theorem coefficients_of_disk (weight argument : PTm 2) (N d y C k : PTm n)
@@ -236,17 +219,16 @@ private theorem next_point (weight argument : PTm 2) (M K d y C B P1 d' y' C' k 
       (evaluate C' (qmul (radiusPoint one (num 8)) v)) one (unit k)) := by
   intro Mo q t floor hdeg hpay hprec
   have hpos := unit_positive (Γ := Γ) (k+two)
-  have near := disk_agreement_at weight argument M K d y C B P1 (k+two) v hw ha hC hcan germ initial hv
-    floor hdeg hpay hprec
-  have a := overlap_at _ _ (k+two) v ovF hv
-  have b := distance_symmetric _ _ _ _ hpos (overlap_at C' C (k+two) v ovC hv)
-  have first := distance_triangle_same _ _ _ one one (unit (k+two)) hpos a near
-  have second := distance_triangle_same _ _ _ (one+one) one (unit (k+two)) hpos first b
-  have e : Γ ⊢[PRAAx] unit (k+two) ≐ unit k*(two*two) :=
-    (pw_add two k two).eqTrans (congrMul (.eqRefl _) (Common.pw_two two))
-  have pay : Γ ⊢[PRAAx] le ((one+one+one)*unit k) (one*unit (k+two)) :=
-    le_of_eq_add (d := unit k) ((congrMul (.eqRefl one) e).eqTrans (by ipra_ring))
-  exact bounded_radius_mono _ _ _ _ _ hpos (unit_positive k) pay second
+  exact bounded_radius_mono _ _ _ _ _ hpos (unit_positive k)
+    (le_of_eq_add (d := unit k) ((congrMul (.eqRefl one)
+      ((pw_add two k two).eqTrans (congrMul (.eqRefl _) (Common.pw_two two)) :
+        Γ ⊢[PRAAx] unit (k+two) ≐ unit k*(two*two))).eqTrans (by ipra_ring)))
+    (distance_triangle_same _ _ _ (one+one) one (unit (k+two)) hpos
+      (distance_triangle_same _ _ _ one one (unit (k+two)) hpos
+        (overlap_at _ _ (k+two) v ovF hv)
+        (disk_agreement_at weight argument M K d y C B P1 (k+two) v hw ha hC hcan germ initial hv
+          floor hdeg hpay hprec))
+      (distance_symmetric _ _ _ _ hpos (overlap_at C' C (k+two) v ovC hv)))
 
 /-- The local transfer law. The coefficient table of the long window `M+K` at the current
 center (stage datum `y`, degree `d`, germ `C` with cap `B` on the disk of radius four), at
@@ -271,15 +253,14 @@ theorem local_transfer (weight argument : PTm 2) (M K d y C B p d' y' C' k : PTm
     (Γ ⊢[PRAAx] coefficientRows weight argument M d' y' C' k) := by
   intro Mo q t floor hdeg hpay hprec
   have initial := disk_of_coefficients weight argument (M+K) d y C p hC hp obs
-  have next : Γ ⊢[PRAAx] innerAgreement (buffer weight argument d' M y') C' k := by
-    unfold innerAgreement
-    ipra_enter [hv] with [hw,ha,hC,hcan,germ,initial,ovF,ovC,floor,hdeg,hpay,hprec] using [subst_positiveTerms,
-      subst_length,subst_canonicalCoefficients,subst_diskCap,subst_innerAgreement,subst_argumentFloor,
-      subst_chartOverlap,subst_buffer,subst_radiusPoint,subst_unit,subst_inputPrecision,subst_clock,
-      subst_binaryLength,Mo,q,t]
-    exact next_point weight argument _ _ _ _ _ (Syn.shift B) _ _ _ _ (Syn.shift k) (var 0) hw ha hC hcan germ initial
-      ovF ovC hv floor hdeg hpay hprec
-  exact coefficients_of_disk weight argument M d' y' C' k hC' next
+  refine coefficients_of_disk weight argument M d' y' C' k hC' ?_
+  unfold innerAgreement
+  ipra_enter [hv] with [hw,ha,hC,hcan,germ,initial,ovF,ovC,floor,hdeg,hpay,hprec] using [subst_positiveTerms,
+    subst_length,subst_canonicalCoefficients,subst_diskCap,subst_innerAgreement,subst_argumentFloor,
+    subst_chartOverlap,subst_buffer,subst_radiusPoint,subst_unit,subst_inputPrecision,subst_clock,
+    subst_binaryLength,Mo,q,t]
+  exact next_point weight argument _ _ _ _ _ (Syn.shift B) _ _ _ _ (Syn.shift k) (var 0) hw ha hC hcan germ initial
+    ovF ovC hv floor hdeg hpay hprec
 
 #print axioms disk_of_coefficients
 #print axioms coefficients_of_disk

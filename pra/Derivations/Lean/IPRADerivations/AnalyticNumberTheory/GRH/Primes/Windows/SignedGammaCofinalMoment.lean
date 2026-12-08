@@ -108,26 +108,9 @@ theorem named_moment_at_precision (grid : Grid) (H : PTm 1) (fpos fneg : PTm 2)
   let V := power (negativeLogSample S a b) K
   let F := fineFloor+requiredDenominator a t
   let B := unit (succ r)
-  let G := budget (one+pw a (num 3)) one K
   have paid := denominator_bounds (Γ := Γ) grid H fpos fneg x E F (succ r)
-  have hQ : Γ ⊢[PRAAx] le one Q := paid.andE₁
-  have hFine : Γ ⊢[PRAAx] le (requiredDenominator a t) Q :=
-    le_trans (le_add_left _ _) paid.andE₂.andE₂.andE₁
-  have lClock : Γ ⊢[PRAAx] le (harmonicClock grid H fpos fneg x Q) l := le_add_right _ _
-  have lSlope : Γ ⊢[PRAAx] le (slopeClock a t) l := le_add_left _ _
-  have bSlope : Γ ⊢[PRAAx] le (slopeClock a t) b := le_add_right _ _
   have hB : Γ ⊢[PRAAx] le one B := unit_positive _
   have hT : Γ ⊢[PRAAx] le one (unit t) := unit_positive _
-  have rate := rate_power_against_log S a Q N l L J b t K hS ha hQ (le_refl _) hFine lSlope bSlope
-  have iBound : Γ ⊢[PRAAx] bounded I (P+M) one :=
-    bounded_difference_one (radius_bounded P one (le_refl one)) (radius_bounded M one (le_refl one))
-  have powerChange := distance_mul_left_one hT iBound rate
-  have price : Γ ⊢[PRAAx] le (((P+M)*G)*B) (one*unit t) :=
-    le_congr (.eqRefl _) (one_mul _).eqSymm (binary_length_correct (((P+M)*G)*B)).andE₁
-  have renamed : Γ ⊢[PRAAx] distanceBounded (qmul U I) (qmul V I) one B :=
-    distance_radius_mono _ _ _ _ _ _ hT hB price
-      (distance_congr (qmul_commutative I U) (qmul_commutative I V) (.eqRefl _) (.eqRefl _) powerChange)
-  have orig := moment_at_precision_at grid H fpos fneg x C E F (succ r) l hS ha hC lClock chart
   have inputEq : Γ ⊢[PRAAx] fstT p ≐ x := mesh_pair_at_input grid H fpos fneg x Q l
   have kEq : Γ ⊢[PRAAx] scalarAt grid.order (fstT p) ≐ K := Prf.eqCongr grid.order (fun _ => inputEq)
   have signedEq : Γ ⊢[PRAAx] signedInteger grid H fpos fneg (fstT p) ≐ I :=
@@ -140,15 +123,23 @@ theorem named_moment_at_precision (grid : Grid) (H : PTm 1) (fpos fneg : PTm 2)
       using [quotient]
   have coeff : Γ ⊢[PRAAx] fact (scalarAt grid.order (fstT p)) ≐ fact K := by
     ipra_congr (fact (var 0) : PTm 1) with [kEq] using [fact]
-  have near : Γ ⊢[PRAAx] distanceBounded (qmul U I) (natScale (fact K) (entry C zero)) one B :=
-    distance_congr (qmul_congr (congrAp2 powerF kEq rateEq) signedEq)
-      (natScale_congr coeff (.eqRefl _)) (.eqRefl _) (.eqRefl _) orig
-  have both := distance_triangle_same _ _ _ _ _ B hB
-    (distance_symmetric _ _ _ B hB renamed) near
-  have totalPay : Γ ⊢[PRAAx] (one+one)*unit r ≐ one*B :=
-    (by ipra_ring : Γ ⊢[PRAAx] (one+one)*unit r ≐ two*unit r).eqTrans
-      ((AggregateChain.unit_succ r).eqSymm.eqTrans (one_mul B).eqSymm)
   exact distance_radius_mono _ _ _ _ _ _ hB (unit_positive r)
-    (le_congr (.eqRefl _) totalPay (le_refl _)) both
+    (le_congr (.eqRefl _)
+      ((by ipra_ring : Γ ⊢[PRAAx] (one+one)*unit r ≐ two*unit r).eqTrans
+        ((AggregateChain.unit_succ r).eqSymm.eqTrans (one_mul B).eqSymm))
+      (le_refl _))
+    (distance_triangle_same _ _ _ _ _ B hB
+      (distance_symmetric _ _ _ B hB
+        (distance_radius_mono _ _ _ _ _ _ hT hB
+          (le_congr (.eqRefl _) (one_mul _).eqSymm
+            (binary_length_correct (((P+M)*budget (one+pw a (num 3)) one K)*B)).andE₁)
+          (distance_congr (qmul_commutative I U) (qmul_commutative I V) (.eqRefl _) (.eqRefl _)
+            (distance_mul_left_one hT
+              (bounded_difference_one (radius_bounded P one (le_refl one)) (radius_bounded M one (le_refl one)))
+              (rate_power_against_log S a Q N l L J b t K hS ha paid.andE₁ (le_refl _)
+                (le_trans (le_add_left _ _) paid.andE₂.andE₂.andE₁) (le_add_left _ _) (le_add_right _ _))))))
+      (distance_congr (qmul_congr (congrAp2 powerF kEq rateEq) signedEq)
+        (natScale_congr coeff (.eqRefl _)) (.eqRefl _) (.eqRefl _)
+        (moment_at_precision_at grid H fpos fneg x C E F (succ r) l hS ha hC (le_add_right _ _) chart)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SignedGammaCofinalMoment

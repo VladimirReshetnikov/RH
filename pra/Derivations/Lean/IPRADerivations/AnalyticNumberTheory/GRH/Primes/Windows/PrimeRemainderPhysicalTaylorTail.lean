@@ -37,13 +37,13 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 private theorem unshifted_constant (C d : PTm n) (hl : Γ ⊢[PRAAx] length C ≐ succ d)
     (hc : Γ ⊢[PRAAx] canonicalCoefficients C) :
-    Γ ⊢[PRAAx] exponentCoefficient C d zero ≐ evaluate C qzero := by
-  have atD : Γ ⊢[PRAAx] lt d (length C) := lt_congr (.eqRefl _) hl.eqSymm (le_refl _)
-  have raw := (congrAp3 hornerF hl (.eqRefl C) (.eqRefl qzero)).eqTrans (horner_succ C qzero d)
-  have e := (qadd_congr (GaussianRationalSyntheticDivision.qmul_zero_right (horner C qzero d)) (.eqRefl _)).eqTrans
-    (GaussianRationalSyntheticDivision.qzero_add (entry C d) (canonical_coefficient_at C d hc atD))
-  exact (exponent_inside C d zero (zero_le _)).eqTrans
-    ((entry_congr (.eqRefl _) (monus_zero d)).eqTrans (raw.eqTrans e).eqSymm)
+    Γ ⊢[PRAAx] exponentCoefficient C d zero ≐ evaluate C qzero :=
+  (exponent_inside C d zero (zero_le _)).eqTrans
+    ((entry_congr (.eqRefl _) (monus_zero d)).eqTrans
+      (((congrAp3 hornerF hl (.eqRefl C) (.eqRefl qzero)).eqTrans (horner_succ C qzero d)).eqTrans
+        ((qadd_congr (GaussianRationalSyntheticDivision.qmul_zero_right (horner C qzero d)) (.eqRefl _)).eqTrans
+          (GaussianRationalSyntheticDivision.qzero_add (entry C d)
+            (canonical_coefficient_at C d hc (lt_congr (.eqRefl _) hl.eqSymm (le_refl _)))))).eqSymm)
 
 private theorem input_cap (Q d B M : PTm n) (lq : Γ ⊢[PRAAx] length Q ≐ succ d)
     (hq : Γ ⊢[PRAAx] coefficientBounds Q M) (hB : Γ ⊢[PRAAx] le one B) :
@@ -98,47 +98,38 @@ theorem physical_sample_tail (P Q dP dQ B a g M D K : PTm n)
   have hL := pw_one_le ha (num 3)
   have hTwo : Γ ⊢[PRAAx] le one two := Common.one_le_succ one
   have hD0 := positive_product D D hD hD
-  have hD' := positive_product two D0 hTwo hD0
-  have twoEight : Γ ⊢[PRAAx] le two (num 8) := le_of_eq_add (d := num 6) (by ipra_ring)
   have twoR : Γ ⊢[PRAAx] le two R :=
-    le_congr (by ipra_ring) (.eqRefl _) (Common.mul_le_mul (Common.mul_le_mul twoEight hD0) (Common.one_le_succ N))
-  have hR := le_trans hTwo twoR
-  have spend : Γ ⊢[PRAAx] le ((g*B)*R) (one*L) :=
-    le_congr (mul_assoc g B R).eqSymm (one_mul L).eqSymm ht
-  have small : Γ ⊢[PRAAx] bounded u one R := bounded_radius_mono _ _ _ _ _ hL hR spend (radius_bounded (g*B) L hL)
-  have canonicalU : Γ ⊢[PRAAx] canonical u := GaussianRationalHorner.ofGaussian_canonical _ _ hL
-  have lenX : Γ ⊢[PRAAx] length X ≐ succ (succ dP) := linear_factor_length _ _ _
+    le_congr (by ipra_ring) (.eqRefl _)
+      (Common.mul_le_mul (Common.mul_le_mul (le_of_eq_add (d := num 6) (by ipra_ring) : Γ ⊢[PRAAx] le two (num 8)) hD0)
+        (Common.one_le_succ N))
+  have small : Γ ⊢[PRAAx] bounded u one R := bounded_radius_mono _ _ _ _ _ hL (le_trans hTwo twoR)
+    (le_congr (mul_assoc g B R).eqSymm (one_mul L).eqSymm ht) (radius_bounded (g*B) L hL)
   have lenY : Γ ⊢[PRAAx] length Y ≐ succ (succ dQ) := linear_factor_length _ _ _
-  have lenP : Γ ⊢[PRAAx] length p ≐ succ pD := PrimeRemainderGermPolynomial.numerator_length _ _ _ _
   have lenQ : Γ ⊢[PRAAx] length q ≐ succ qD := PrimeRemainderGermPolynomial.denominator_length _ _
-  have hcP : Γ ⊢[PRAAx] canonicalCoefficients p := PrimeRemainderGermPolynomial.numerator_canonical _ _ _ _
-  have hcQ : Γ ⊢[PRAAx] canonicalCoefficients q := PrimeRemainderGermPolynomial.denominator_canonical _ _
-  have bX : Γ ⊢[PRAAx] coefficientBounds X (M+M) :=
-    linear_factor_coefficients P dP GaussianRationalReciprocal.qone M lp hp GaussianRationalReciprocal.qone_bounded
   have bY := input_cap Q dQ B M lq hq hB
-  have bP : Γ ⊢[PRAAx] coefficientBounds p N := numerator_coefficients X Y _ _ _ lenX lenY bX bY
-  have bQ : Γ ⊢[PRAAx] coefficientBounds q N := denominator_coefficients Y _ _ lenY bY
-  have y0 : Γ ⊢[PRAAx] lower (evaluate Y qzero) one D :=
-    lower_congr (linear_factor_center Q dQ (radiusPoint one B) lq).eqSymm (.eqRefl _) (.eqRefl _) h₀
   have q0 : Γ ⊢[PRAAx] lower (evaluate q qzero) one D0 :=
-    PrimeRemainderGermPolynomial.denominator_floor_at_zero Y (succ dQ) D lenY hD y0
-  have floor : Γ ⊢[PRAAx] lower (exponentCoefficient q qD zero) one D0 :=
-    lower_congr (unshifted_constant q qD lenQ hcQ).eqSymm (.eqRefl _) (.eqRefl _) q0
-  have qAt := shifted_denominator_lower q qD u N D0 lenQ bQ hD0 q0 canonicalU small
-  have qAtEval : Γ ⊢[PRAAx] lower (evaluate q u) one (two*D0) :=
-    lower_congr ((exponent_inside (translated q qD u) qD zero (zero_le _)).eqTrans (ascending_constant q qD u))
-      (.eqRefl _) (.eqRefl _) qAt
-  have actual := computed_quotient_tail p q pD qD K u N D0 (two*D0) (g*B) L lenP lenQ bP bQ hcP kp kq
-    hD0 hD' floor qAtEval hL (bounded_radius_mono_den hTwo twoR small) (radius_bounded (g*B) L hL)
-  have lenH : Γ ⊢[PRAAx] length H ≐ succ (pred (succ K)) := quotient_table_length _ _ _ _ _
-  have query : Γ ⊢[PRAAx] qmul scale t ≐ u :=
-    (radius_multiply B one g L (le_refl one) hL).eqTrans (radius_congr (mul_comm B g) (one_mul L))
-  have read : Γ ⊢[PRAAx] evaluate (physicalTruncation P Q dP dQ B K) t ≐ qmul scale (evaluate H u) :=
-    (evaluation_linearity (dilated H (pred (succ K)) scale) scale t).eqTrans
-      (qmul_congr (.eqRefl scale) ((dilation_evaluation H (pred (succ K)) scale t lenH).eqTrans
-        (evaluate_congr (.eqRefl H) query)))
-  exact distance_congr (.eqRefl _) read.eqSymm (.eqRefl _) (.eqRefl _)
-    (GaussianRationalRoundedPower.distance_mul_left_one (pw_one_le hL (succ K)) (radius_bounded B one (le_refl _)) actual)
+    PrimeRemainderGermPolynomial.denominator_floor_at_zero Y (succ dQ) D lenY hD
+      (lower_congr (linear_factor_center Q dQ (radiusPoint one B) lq).eqSymm (.eqRefl _) (.eqRefl _) h₀)
+  exact distance_congr (.eqRefl _)
+    ((evaluation_linearity (dilated H (pred (succ K)) scale) scale t).eqTrans
+      (qmul_congr (.eqRefl scale) ((dilation_evaluation H (pred (succ K)) scale t (quotient_table_length _ _ _ _ _)).eqTrans
+        (evaluate_congr (.eqRefl H)
+          ((radius_multiply B one g L (le_refl one) hL).eqTrans (radius_congr (mul_comm B g) (one_mul L))))))).eqSymm
+    (.eqRefl _) (.eqRefl _)
+    (GaussianRationalRoundedPower.distance_mul_left_one (pw_one_le hL (succ K)) (radius_bounded B one (le_refl _))
+      (computed_quotient_tail p q pD qD K u N D0 (two*D0) (g*B) L
+        (PrimeRemainderGermPolynomial.numerator_length _ _ _ _) lenQ
+        (numerator_coefficients X Y _ _ _ (linear_factor_length _ _ _) lenY
+          (linear_factor_coefficients P dP GaussianRationalReciprocal.qone M lp hp GaussianRationalReciprocal.qone_bounded) bY)
+        (denominator_coefficients Y _ _ lenY bY)
+        (PrimeRemainderGermPolynomial.numerator_canonical _ _ _ _) kp kq hD0
+        (positive_product two D0 hTwo hD0)
+        (lower_congr (unshifted_constant q qD lenQ (PrimeRemainderGermPolynomial.denominator_canonical _ _)).eqSymm (.eqRefl _) (.eqRefl _) q0)
+        (lower_congr ((exponent_inside (translated q qD u) qD zero (zero_le _)).eqTrans (ascending_constant q qD u))
+          (.eqRefl _) (.eqRefl _)
+          (shifted_denominator_lower q qD u N D0 lenQ (denominator_coefficients Y _ _ lenY bY) hD0 q0
+            (GaussianRationalHorner.ofGaussian_canonical _ _ hL) small))
+        hL (bounded_radius_mono_den hTwo twoR small) (radius_bounded (g*B) L hL)))
 
 /-- The same physical Taylor polynomial approximates the actual computed
 zeroth-row samples of the named finite jet. -/
@@ -177,10 +168,10 @@ theorem physical_jet_sample_tail_block (P Q dP dQ B a g G M D K : PTm n)
     let u := normalizedSample B a g
     let t := radiusPoint g (pw a (num 3))
     Γ ⊢[PRAAx] distanceBounded (scaledJetAt P Q dP dQ B u K zero) (evaluate (physicalTruncation P Q dP dQ B K) t)
-      (physicalTailCap M D B G K) (pw (pw a (num 3)) (succ K)) := by
-  have hg' := le_trans (Common.mul_le_mul hg (le_refl (meshThreshold M D B))) ht
-  exact GaussianRationalDistanceOrder.distance_radius_mono_same (pw_one_le (pw_one_le ha (num 3)) (succ K))
+      (physicalTailCap M D B G K) (pw (pw a (num 3)) (succ K)) :=
+  GaussianRationalDistanceOrder.distance_radius_mono_same (pw_one_le (pw_one_le ha (num 3)) (succ K))
     (physical_tail_cap_mono M D B K hg)
-    (physical_jet_sample_tail P Q dP dQ B a g M D K lp lq hp hq hB ha hD h₀ kp kq hg')
+    (physical_jet_sample_tail P Q dP dQ B a g M D K lp lq hp hq hB ha hD h₀ kp kq
+      (le_trans (Common.mul_le_mul hg (le_refl (meshThreshold M D B))) ht))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderPhysicalTaylorTail
