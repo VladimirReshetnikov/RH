@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Barnes.Taylor.FirstDerivative.GaussianBarnesCanonicalDerivativeBinding
 import IPRADerivations.Analysis.Gamma.Ratios.GaussianGammaRationalRatioBinding
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
 /-!
 # Exact named Taylor remainder of a Barnes logarithm row
@@ -28,12 +29,12 @@ open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
 open GaussianNameArithmetic (addF addData add_fast sum_distance)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
 open GaussianNamedInverseRate (independentRate)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same)
+open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianRationalHorner (qzero qmul qadd_canonical)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianRationalReciprocal (bound_congr)
-open GaussianRationalSyntheticDivision (qadd_congr qadd_sub_cancel qsub_congr qmul_congr)
+open GaussianRationalSyntheticDivision (qadd_congr qadd_sub_cancel qmul_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "Cubic" => GaussianBarnesCanonicalCubicName.nameF
@@ -80,24 +81,22 @@ theorem analytic_finite_error (p z h R B k H : PTm n) (hs : Γ ⊢[PRAAx] source
   let x := ld a T E
   let C := quadraticError z h B k
   let A := radiusPoint k one
-  let u := unit t
   let w := GaussianBarnesCanonicalLogRow.roundedCubic t a T E
-  have hs' := local_admission z h R B k H hs
-  have record : Γ ⊢[PRAAx] ap2 (Scale Cubic) s (sd k k x) ≐ qmul A w := by
-    have read := GaussianNamedNaturalScale.sample_at (Γ := Γ) Cubic s k k x
-    exact read.eqTrans ((natScale_at_radius k (ap2 Cubic t x)).eqTrans
-      (qmul_congr (.eqRefl _) (GaussianBarnesCanonicalCubicName.sample_at t a T E)))
+  have record : Γ ⊢[PRAAx] ap2 (Scale Cubic) s (sd k k x) ≐ qmul A w :=
+    (GaussianNamedNaturalScale.sample_at (Γ := Γ) Cubic s k k x).eqTrans
+      ((natScale_at_radius k (ap2 Cubic t x)).eqTrans
+        (qmul_congr (.eqRefl _) (GaussianBarnesCanonicalCubicName.sample_at t a T E)))
   have read := (GaussianExponentialReference.add_sample (Γ := Γ) (Scale Cubic) constantF (sd k k x) C p).eqTrans
     (qadd_congr record (constant_at s C))
-  have raw := GaussianBarnesCanonicalLogRow.rounding_distance t a T E hs'.andE₁
-  have budget : Γ ⊢[PRAAx] le (two*u) (one*DyadicComplexLogarithm.unit t) := by
-    have grow : Γ ⊢[PRAAx] le (two*u) (u*num 16) := le_of_eq_add (d := num 14*u) (by ipra_ring)
-    exact le_congr (.eqRefl _) ((GaussianLocalLogarithmName.unit_factor t).eqSymm.eqTrans (one_mul _).eqSymm) grow
-  have close := distance_radius_mono _ _ _ _ one u (GaussianLocalLogarithmName.unit_positive t) (unit_positive t) budget raw
-  have scaled := GaussianNamedDifferenceQuotient.scale_distance A _ _ k one u (unit_positive t)
+  have raw := GaussianBarnesCanonicalLogRow.rounding_distance t a T E (local_admission z h R B k H hs).andE₁
+  have budget : Γ ⊢[PRAAx] le (two*unit t) (one*DyadicComplexLogarithm.unit t) :=
+    le_congr (.eqRefl _) ((GaussianLocalLogarithmName.unit_factor t).eqSymm.eqTrans (one_mul _).eqSymm)
+      (le_of_eq_add (d := num 14*unit t) (by ipra_ring))
+  have close := distance_radius_mono _ _ _ _ one (unit t) (GaussianLocalLogarithmName.unit_positive t) (unit_positive t) budget raw
+  have scaled := GaussianNamedDifferenceQuotient.scale_distance A _ _ k one (unit t) (unit_positive t)
     (radius_bounded k one (le_refl one)) close
-  have later : Γ ⊢[PRAAx] le p t := le_trans (le_add_right p _) (GaussianNamedNaturalScale.clock_later s k)
-  have weak := GaussianExponentialReference.dyadic_weaken _ _ _ p t later scaled
+  have weak := GaussianExponentialReference.dyadic_weaken _ _ _ p t
+    (le_trans (le_add_right p _) (GaussianNamedNaturalScale.clock_later s k)) scaled
   have near := sum_distance _ _ _ _ _ _ _ (unit_positive p) weak (distance_refl_zero C (unit p) (unit_positive p))
   exact distance_congr read.eqSymm (.eqRefl _) (by ipra_ring) (.eqRefl _) near
 
@@ -107,16 +106,12 @@ theorem remainder_finite_error (p z h R B k H : PTm n) (hs : Γ ⊢[PRAAx] sourc
   let x := id z h R B k
   let a := linearTerm z h B k
   let b := finiteRemainder p z h B k
-  let U := unit p
-  have hU := unit_positive (Γ := Γ) p
-  have point := GaussianBarnesCanonicalDerivativeBinding.regular z h R B k H hs
-  have first := GaussianNamedDifference.sample_error I constantF x a p point (constant_regular a)
+  have first := GaussianNamedDifference.sample_error I constantF x a p
+    (GaussianBarnesCanonicalDerivativeBinding.regular z h R B k H hs) (constant_regular a)
   have raw := GaussianBarnesCanonicalDerivativeBinding.sample_finite_error p z h R B k H hs
-  have second := GaussianNamedDifference.difference_distance _ _ _ _ _ _ _ hU raw (distance_refl_zero a U hU)
-  have aligned := distance_congr (.eqRefl _) (qadd_sub_cancel a b (qadd_canonical _ _))
-    (add_zero _) (.eqRefl _) second
-  exact distance_triangle_same _ _ _ _ _ _ hU
-    (distance_congr (.eqRefl _) (qsub_congr (.eqRefl _) (constant_at p a)) (.eqRefl _) (.eqRefl _) first) aligned
+  have second := GaussianNamedDifference.difference_distance _ _ _ _ _ _ _ (unit_positive p) raw
+    (distance_refl_zero a (unit p) (unit_positive p))
+  ipra_metric_chain [first, second] with [constant_at p a, qadd_sub_cancel a b (qadd_canonical _ _)] using [sampleCost]
 
 theorem remainder_cross (z h R B k H : PTm n) (hs : Γ ⊢[PRAAx] source z h R B k H) :
     Γ ⊢[PRAAx] crossEquivalent remainderF nameF (remainderData z h R B k) (data z h B k H) := by
@@ -127,9 +122,8 @@ theorem remainder_cross (z h R B k H : PTm n) (hs : Γ ⊢[PRAAx] source z h R B
   let p : PTm (n+1) := var 0
   have near := remainder_finite_error p (sh z) (sh h) (sh R) (sh B) (sh k) (sh H) h'
   have other := analytic_finite_error p (sh z) (sh h) (sh R) (sh B) (sh k) (sh H) h'
-  simpa only [GaussianValueNormalizerExtensionality.rawDiagonal,Syn.shift,sh,p,subst_data,subst_sampleCost,
-    GaussianBarnesCanonicalDerivativeBinding.subst_remainderData,PTm.subst_add] using
-    distance_triangle_same _ _ _ _ _ _ (unit_positive p) near (distance_symmetric _ _ _ _ (unit_positive p) other)
+  dsimp only [sh, Syn.shift] at near other
+  ipra_metric_chain [near, other]
 
 theorem increment_decomposition (z h R B k H : PTm n) (hs : Γ ⊢[PRAAx] source z h R B k H) :
     Γ ⊢[PRAAx] crossEquivalent I (addF constantF nameF) (id z h R B k)
@@ -154,25 +148,15 @@ private theorem remainder_slack (z h R B k H : PTm n) (hs : Γ ⊢[PRAAx] source
       (boundNumerator R H) (boundDenominator B k) (sampleCost k) := by
   ipra_enter with [h' := hs, hH' := hH]
   let sh (v : PTm n) := Syn.shift v
-  let Δ := Γ.map Fm.shift
   let p : PTm (n+1) := var 0
-  let nameSample := ap2 remainderF p (remainderData (sh z) (sh h) (sh R) (sh B) (sh k))
-  let finite := finiteRemainder p (sh z) (sh h) (sh B) (sh k)
-  let A := boundNumerator (sh R) (sh H)
-  let D := boundDenominator (sh B) (sh k)
   have first := remainder_finite_error p (sh z) (sh h) (sh R) (sh B) (sh k) (sh H) h'
-  have second : Δ ⊢[PRAAx] distanceBounded finite qzero A D :=
-    bound_congr (GaussianRationalReconstruction.qsub_zero_right finite (qadd_canonical _ _)).eqSymm (.eqRefl _) (.eqRefl _)
+  have second : _ ⊢[PRAAx] distanceBounded (finiteRemainder p (sh z) (sh h) (sh B) (sh k)) qzero
+      (boundNumerator (sh R) (sh H)) (boundDenominator (sh B) (sh k)) :=
+    bound_congr (GaussianRationalReconstruction.qsub_zero_right _ (qadd_canonical _ _)).eqSymm (.eqRefl _) (.eqRefl _)
       (GaussianBarnesCanonicalDerivativeBinding.finite_remainder_bound p (sh z) (sh h) (sh R) (sh B) (sh k) (sh H) h' hH')
-  have joined : Δ ⊢[PRAAx] distanceBounded nameSample qzero (sampleCost (sh k)*D+A*unit p) (unit p*D) :=
-    GaussianRationalPanelTailDistance.triangle _ _ _ _ _ _ _ (unit_positive p)
-      (denominator_positive (sh z) (sh h) (sh R) (sh B) (sh k) (sh H) h') first second
-  simpa only [GaussianNamedConstantRateFromSlack.sampleSlack,GaussianRationalSlackRemoval.slack,
-    distanceBounded,unit,p,nameSample,A,D,sh,Syn.shift,GaussianRationalHorner.subst_qzero,
-    GaussianBarnesCanonicalDerivativeBinding.subst_remainderData,
-    GaussianBarnesCanonicalDerivativeBinding.subst_boundNumerator,
-    GaussianBarnesCanonicalDerivativeBinding.subst_boundDenominator,subst_sampleCost] using
-    distance_congr (.eqRefl _) (.eqRefl _) (add_comm _ _) (mul_comm _ _) joined
+  have hden := denominator_positive (sh z) (sh h) (sh R) (sh B) (sh k) (sh H) h'
+  dsimp only [sh, Syn.shift] at first second hden
+  ipra_metric_chain [first, second] with [hden] using [GaussianRationalSlackRemoval.slack, unit]
 
 theorem remainder_observation_bound (p z h R B k H : PTm n) (hs : Γ ⊢[PRAAx] source z h R B k H)
     (hH : Γ ⊢[PRAAx] le H B) :
@@ -181,9 +165,7 @@ theorem remainder_observation_bound (p z h R B k H : PTm n) (hs : Γ ⊢[PRAAx] 
   have b := GaussianNamedConstantRateFromSlack.observation_bound remainderF (remainderData z h R B k) qzero
     (boundNumerator R H) (boundDenominator B k) (sampleCost k) p
     (remainder_regular z h R B k H hs) (denominator_positive z h R B k H hs) (remainder_slack z h R B k H hs hH)
-  have canonical := GaussianNameArithmetic.add_canonical (Γ := Γ) I (GaussianNameRingLaws.negativeF constantF)
-    (id z h R B k) (GaussianNameRingLaws.negativeData (linearTerm z h B k)) p
-  exact bound_congr (GaussianRationalReconstruction.qsub_zero_right _ canonical) (.eqRefl _) (.eqRefl _) b
+  ipra_metric_congr b with [denominator_positive z h R B k H hs]
 
 theorem remainder_rate (z h R B k H : PTm n) (hs : Γ ⊢[PRAAx] source z h R B k H) (hH : Γ ⊢[PRAAx] le H B) :
     Γ ⊢[PRAAx] independentRate remainderF constantF (remainderData z h R B k) qzero (boundNumerator R H) (boundDenominator B k) :=

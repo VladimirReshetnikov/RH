@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Gamma.Digamma.Polygamma.GaussianGammaPolygammaPrefix
 import IPRADerivations.Analysis.Gamma.FunctionalEquations.ReciprocalGamma.GaussianGammaReciprocalInverse
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
 /-!
 # A regular name for the signed polygamma series
@@ -21,7 +22,7 @@ open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaEulerHeadLower (pole_at translated)
 open GaussianGammaPolygammaPrefix (partialSum partial_sum_gap)
 open GaussianGammaPolygammaTailRows (argument argument_lower)
-open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_radius_mono)
+open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianRationalHorner (positive_product ofGaussian_represents)
 open GaussianRationalMetric (distanceBounded)
 open Products (fact)
@@ -61,25 +62,21 @@ theorem row_norm_positive (z R B E k : PTm n) (h : Γ ⊢[PRAAx] source z R B E)
         (ofGaussian_represents w B hb.wk) (le_congr (by ipra_ring) (.eqRefl _) point)
     exact GaussianNameReciprocal.lower_norm_positive q E he.wk bound
   · have later : (le (two*R) k::Γ) ⊢[PRAAx] le (two*R) k := Prf.hyp0
-    have hn : (le (two*R) k::Γ) ⊢[PRAAx] le one k :=
-      le_trans (positive_product _ _ (le_succ_self one) h.andE₁.andE₁.wk) later
+    have hn : (le (two*R) k::Γ) ⊢[PRAAx] le one k := by ipra_metric_pos with [h.andE₁.andE₁.wk]
     have lower := argument_lower z R B k hb.wk h.andE₁.andE₂.andE₂.wk later
-    have ht : (le (two*R) k::Γ) ⊢[PRAAx] le one (two : PTm n) := le_succ_self one
-    exact GaussianNameReciprocal.lower_norm_positive q two ht
-      (GaussianRationalLowerBounds.name_lower q k two hn ht lower)
+    exact GaussianNameReciprocal.lower_norm_positive q two (le_succ_self one)
+      (GaussianRationalLowerBounds.name_lower q k two hn (le_succ_self one) lower)
 
 theorem clock_radius (p R m : PTm n) : Γ ⊢[PRAAx] le (two*R) (clock p R m) :=
   le_add_right _ _
 
 theorem clock_positive (p R m : PTm n) : Γ ⊢[PRAAx] le one (clock p R m) := by
-  refine le_trans (unit_positive p) (le_trans ?_ (le_add_left _ _))
-  exact le_congr (one_mul _ ) (.eqRefl _) (mul_le_mul_right (unit p) (le_add_right one (weight m)))
+  ipra_metric_pos using [clock]
 
 theorem clock_monotone (p q R m : PTm n) (h : Γ ⊢[PRAAx] le p q) :
     Γ ⊢[PRAAx] le (clock p R m) (clock q R m) := by
-  have grow := GaussianExponentialReference.unit_monotone h
-  unfold clock
-  exact add_le_add₂ (le_refl _) (le_congr (mul_comm _ _) (mul_comm _ _) (mul_le_mul_right _ grow))
+  have := GaussianExponentialReference.unit_monotone h
+  ipra_le! using [clock]
 
 theorem clock_paid (p R m : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
     Γ ⊢[PRAAx] le (weight m*unit p) (pw (clock p R m) m) := by
@@ -106,21 +103,19 @@ private theorem observations_of_le (p q z R B E m : PTm n) (h : Γ ⊢[PRAAx] so
     (hm : Γ ⊢[PRAAx] le one m) (hpq : Γ ⊢[PRAAx] le p q) : Γ ⊢[PRAAx]
     distanceBounded (observation q z R B m) (observation p z R B m) (unit p+unit q) (unit p*unit q) := by
   let N := clock p R m
-  let K := clock q R m
   let D := pw N m
   have hN := clock_positive (Γ := Γ) p R m
   have hD := GaussianFactorBudget.power_positive N m hN
-  have a := ordered_gap z R B E m N K h hm hN (clock_radius p R m) (clock_monotone p q R m hpq)
+  have a := ordered_gap z R B E m N (clock q R m) h hm hN (clock_radius p R m) (clock_monotone p q R m hpq)
   have paid := clock_paid p R m hm
-  exact distance_radius_mono _ _ _ _ _ _ hD (positive_product _ _ (unit_positive p) (unit_positive q))
+  exact distance_radius_mono _ _ _ _ _ _ hD (by ipra_metric_pos)
     (by ipra_le 𝔞(unit q)*sl paid+𝔞(unit p)*𝔞(D)) a
 
 theorem observations (p q z R B E m : PTm n) (h : Γ ⊢[PRAAx] source z R B E)
     (hm : Γ ⊢[PRAAx] le one m) : Γ ⊢[PRAAx]
     distanceBounded (observation p z R B m) (observation q z R B m) (unit p+unit q) (unit p*unit q) := by
   refine .orE (le_total p q) ?_ ?_
-  · exact distance_symmetric _ _ _ _ (positive_product _ _ (unit_positive p) (unit_positive q))
-      (observations_of_le p q z R B E m h.wk hm.wk Prf.hyp0)
+  · ipra_dist_congr (observations_of_le p q z R B E m h.wk hm.wk Prf.hyp0)
   · exact distance_congr (.eqRefl _) (.eqRefl _) (add_comm _ _) (mul_comm _ _)
       (observations_of_le q p z R B E m h.wk hm.wk Prf.hyp0)
 
@@ -150,23 +145,17 @@ theorem cutoff_error (p z R B E m N : PTm n) (h : Γ ⊢[PRAAx] source z R B E)
   let U := unit p
   let W := weight m
   have hD := GaussianFactorBudget.power_positive N m hn
-  have hU : Γ ⊢[PRAAx] le one U := unit_positive p
   have hK := clock_positive (Γ := Γ) p R m
   have hF := GaussianFactorBudget.power_positive K m hK
-  have hDU := positive_product D U hD hU
   have hpaid := clock_paid p R m hm
-  have narrow : Γ ⊢[PRAAx] le (W*(D*U)) ((W*U+D)*D) := by
-    ipra_le 𝔞(D)^2
-  have wide : Γ ⊢[PRAAx] le (W*(D*U)) ((W*U+D)*F) := by
-    ipra_le 𝔞(D)*sl hpaid+𝔞(W)*𝔞(U)*𝔞(F)
+  have narrow : Γ ⊢[PRAAx] le (W*(D*U)) ((W*U+D)*D) := by ipra_le 𝔞(D)^2
+  have wide : Γ ⊢[PRAAx] le (W*(D*U)) ((W*U+D)*F) := by ipra_le 𝔞(D)*sl hpaid+𝔞(W)*𝔞(U)*𝔞(F)
   apply distance_congr (name_at p z R B m).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
+  dsimp only [observation]
   refine .orE (le_total N K) ?_ ?_
-  · exact distance_radius_mono _ _ _ _ _ _ hD.wk hDU.wk
-      narrow.wk (ordered_gap z R B E m N K h.wk hm.wk hn.wk hr.wk Prf.hyp0)
-  · have other := ordered_gap z R B E m K N h.wk hm.wk hK.wk (clock_radius p R m) Prf.hyp0
-    exact distance_radius_mono _ _ _ _ _ _ hF.wk hDU.wk
-      wide.wk
-      (distance_symmetric _ _ _ _ hF.wk other)
+  · ipra_radius_mono (ordered_gap z R B E m N K h.wk hm.wk hn.wk hr.wk Prf.hyp0) with [hD.wk, narrow.wk]
+  · ipra_radius_mono (ordered_gap z R B E m K N h.wk hm.wk hK.wk (clock_radius p R m) Prf.hyp0) with
+      [hD.wk, hF.wk, wide.wk]
 
 theorem actual_original_polygamma_C29_series_regular_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 5
     (source (var 0) (var 1) (var 2) (var 3) ⟶ le one (var 4) ⟶

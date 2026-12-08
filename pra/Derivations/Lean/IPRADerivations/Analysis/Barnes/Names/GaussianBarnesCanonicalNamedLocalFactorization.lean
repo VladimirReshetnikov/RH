@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Barnes.Names.GaussianBarnesCanonicalNamedTranslatedPower
 import IPRADerivations.Analysis.Barnes.Names.GaussianBarnesCanonicalNamedFrozen
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
 /-!
 # Exact local factorization on regular named Barnes inputs
@@ -27,7 +28,7 @@ open GaussianNameEquivalence (crossEquivalent cross_refl cross_to_diagonal diago
 open GaussianNamedBoundedProductObservation (sample_bounds sample_error)
 open GaussianNamedInverseRate (rateNumerator rateDenominator rate_at denominator_positive)
 open GaussianNamedMultiplyRate (sampleBound)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same distance_radius_mono_den)
+open GaussianRationalDistanceOrder (distance_radius_mono_den)
 open GaussianRationalL1 (rawGaussian rawDen)
 open GaussianRationalMetric (distanceBounded)
 open GaussianExponentialReference (unit_monotone)
@@ -90,24 +91,17 @@ theorem regular (f : PR 2) (x R m : PTm n) (h : Γ ⊢[PRAAx] source f x R m)
     (GaussianBarnesCanonicalNamedTranslatedPower.regular f x m h.andE₁.andE₁ hn)
     (GaussianBarnesCanonicalDeflatedNamed.regular f x R m h)
 
-private theorem later_to_earlier (a b A p q : PTm n) (hpq : Γ ⊢[PRAAx] le p q)
-    (h : Γ ⊢[PRAAx] distanceBounded a b A (unit q)) : Γ ⊢[PRAAx] distanceBounded a b A (unit p) :=
-  distance_radius_mono_den (unit_positive p) (unit_monotone hpq) h
-
 private theorem value_readback (f : PR 2) (p k x R : PTm n)
     (h : Γ ⊢[PRAAx] GaussianBarnesCanonicalNamedDemand.source f x R)
     (hk : Γ ⊢[PRAAx] le (GaussianBarnesCanonicalNamed.clock p R) k) :
     Γ ⊢[PRAAx] distanceBounded (ap2 (F f) p (Fd x R))
       (ap2 V (succ p) (GaussianBarnesCanonicalNamedDemand.frozenData f k x R)) (num 3) (unit p) := by
   let A := unit p
-  let B := unit (succ p)
-  have grow : Γ ⊢[PRAAx] le A B := unit_monotone (le_succ_self p)
-  have guard : Γ ⊢[PRAAx] le (rateNumerator one A p (succ p)*A)
-      (num 3*rateDenominator A p (succ p)) := by
-    change Γ ⊢[PRAAx] le ((one*A*B+A*(A+B))*A) (num 3*(A*A*B))
-    ipra_le 𝔞 A^2*sl grow
-  exact distance_radius_mono _ _ _ _ _ _ (denominator_positive _ _ _ (unit_positive p)) (unit_positive p) guard
-    (rate_at _ _ _ _ _ _ p (succ p) (GaussianBarnesCanonicalNamedFrozen.frozen_rate f p k x R h hk))
+  have grow : Γ ⊢[PRAAx] le A (unit (succ p)) := unit_monotone (le_succ_self p)
+  ipra_radius_mono (rate_at _ _ _ _ _ _ p (succ p) (GaussianBarnesCanonicalNamedFrozen.frozen_rate f p k x R h hk)) with
+    [denominator_positive _ _ _ (unit_positive p)]
+  dsimp only [rateNumerator, rateDenominator]
+  ipra_le 𝔞 A^2*sl grow
 
 private theorem coefficient_readback (f : PR 2) (p k x R m : PTm n) (h : Γ ⊢[PRAAx] source f x R m)
     (hk : Γ ⊢[PRAAx] le (GaussianBarnesCanonicalDeflatedNamed.clock p R m) k) :
@@ -116,10 +110,11 @@ private theorem coefficient_readback (f : PR 2) (p k x R m : PTm n) (h : Γ ⊢[
   let t := GaussianBarnesCanonicalDeflatedNamed.clock p R m
   have obs := GaussianBarnesCanonicalDeflatedNamed.late_observations f f p p k t x x R m h h
     (cross_refl _ _ h.andE₁.andE₁) hk (le_refl _)
-  have pay := distance_radius_mono _ _ _ _ two (unit p)
-    (GaussianRationalHorner.positive_product _ _ (unit_positive p) (unit_positive p)) (unit_positive p)
-    (le_of_eq_add (d := ConciseIPRA.PTm.zero) (by ipra_ring)) obs
-  exact distance_congr (.eqRefl _) (GaussianBarnesCanonicalDeflatedNamed.sample_at f p x R m).eqSymm (.eqRefl _) (.eqRefl _) pay
+  have obs' : Γ ⊢[PRAAx] distanceBounded (ap2 W (succ p) (GaussianBarnesCanonicalDeflatedNamed.frozenData f k x R m))
+      (ap2 (U f) p (Ud x R m)) (unit p+unit p) (unit p*unit p) :=
+    GaussianRationalDistanceOrder.distance_congr (.eqRefl _)
+      (GaussianBarnesCanonicalDeflatedNamed.sample_at f p x R m).eqSymm (.eqRefl _) (.eqRefl _) obs
+  ipra_radius_mono obs'
 
 private theorem observation (f : PR 2) (p x R m : PTm n) (h : Γ ⊢[PRAAx] source f x R m)
     (hn : Γ ⊢[PRAAx] neighborhood f x m) : Γ ⊢[PRAAx]
@@ -137,38 +132,28 @@ private theorem observation (f : PR 2) (p x R m : PTm n) (h : Γ ⊢[PRAAx] sour
   let y := Wd z R B m
   let l := Qd x m
   let r := Ud x R m
-  have hA := unit_positive (Γ := Γ) p
   have hB := rational_source f k x R m h
-  have hNear := neighborhood_at f k x m hn
   have first := value_readback f p k x R h.andE₁ (le_add_right _ _)
   have regularW := GaussianBarnesCanonicalDeflatedValue.regular z R B m hB
-  have regularQ : Γ ⊢[PRAAx] pointCN constantF w := constant_regular w
-  have fact := GaussianBarnesCanonicalDeflatedValue.original_factorization z R B m hB hNear
-  have second := later_to_earlier _ _ two p s (le_succ_self p)
+  have fact := GaussianBarnesCanonicalDeflatedValue.original_factorization z R B m hB (neighborhood_at f k x m hn)
+  have second := distance_radius_mono_den (unit_positive p) (unit_monotone (le_succ_self p))
     (diagonal_at _ _ _ _ s (cross_to_diagonal _ _ _ _ fact))
   have bounds := coefficient_bound z R B m hB
-  have twoFactors := sample_error constantF W s w y one c regularQ regularW
+  have twoFactors := sample_error constantF W s w y one c (constant_regular w) regularW
     (GaussianEulerNamedPowerScalingPowerFrozen.constant_bound w one
       (GaussianBarnesCanonicalNamedTranslatedPower.frozen_bound f k x m hn)) bounds
-  have sampleEq := constant_at (Γ := Γ) s w
-  have third := later_to_earlier _ _ _ p s (le_succ_self p)
-    (distance_congr (.eqRefl _) (GaussianRationalSyntheticDivision.qmul_congr sampleEq (.eqRefl _))
-      (.eqRefl _) (.eqRefl _) twoFactors)
+  have third := distance_radius_mono_den (unit_positive p) (unit_monotone (le_succ_self p)) twoFactors
   have hPow := GaussianBarnesCanonicalNamedTranslatedPower.late_observation f p k x m h.andE₁.andE₁ hn
     (le_trans (le_add_left _ _) (le_add_left _ _))
   have hCoeff := coefficient_readback f p k x R m h (le_trans (le_add_right _ _) (le_add_left _ _))
-  have leftBounds := GaussianNamedMultiplyRate.sample_bound_at W y c s bounds
-  have rightBounds := GaussianNamedMultiplyRate.sample_bound_at (Q f) l one p
-    (GaussianBarnesCanonicalNamedTranslatedPower.name_bound f x m hn)
-  have fourth := product_distance w (ap2 (Q f) p l) (ap2 W s y) (ap2 (U f) p r) two two A c one hA
-    (distance_symmetric _ _ _ _ hA hPow) hCoeff leftBounds rightBounds
-  have fifth := distance_symmetric _ _ _ _ hA
-    (GaussianNameRingLaws.multiply_sample_error (Q f) (U f) l r p
-      (GaussianBarnesCanonicalNamedTranslatedPower.regular f x m h.andE₁.andE₁ hn)
-      (GaussianBarnesCanonicalDeflatedNamed.regular f x R m h))
-  exact distance_triangle_same _ _ _ _ _ _ hA
-    (distance_triangle_same _ _ _ _ _ _ hA
-      (distance_triangle_same _ _ _ _ _ _ hA (distance_triangle_same _ _ _ _ _ _ hA first second) third) fourth) fifth
+  have fourth := product_distance w (ap2 (Q f) p l) (ap2 W s y) (ap2 (U f) p r) two two A c one (unit_positive p)
+    (GaussianRationalDistanceOrder.distance_symmetric _ _ _ _ (unit_positive p) hPow) hCoeff
+    (GaussianNamedMultiplyRate.sample_bound_at W y c s bounds)
+    (GaussianNamedMultiplyRate.sample_bound_at (Q f) l one p (GaussianBarnesCanonicalNamedTranslatedPower.name_bound f x m hn))
+  have fifth := GaussianNameRingLaws.multiply_sample_error (Q f) (U f) l r p
+    (GaussianBarnesCanonicalNamedTranslatedPower.regular f x m h.andE₁.andE₁ hn)
+    (GaussianBarnesCanonicalDeflatedNamed.regular f x R m h)
+  ipra_metric_chain [first, second, third, fourth, fifth] with [constant_at (Γ := Γ) s w] using [cost]
 
 theorem original_factorization (f : PR 2) (x R m : PTm n) (h : Γ ⊢[PRAAx] source f x R m)
     (hn : Γ ⊢[PRAAx] neighborhood f x m) :

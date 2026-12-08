@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Euler.PositiveAxis.UnitSubstitution.GaussianEulerUnitSubstitutionProjectedGap
 import IPRADerivations.Analysis.Euler.PositiveAxis.UnitKernel.GaussianEulerUnitKernelObservedTail
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
 /-!
 # Arbitrary rational endpoint exhaustion of the ordinary Gamma integral
@@ -27,9 +28,8 @@ open GaussianEulerUnitSubstitutionCompactName (stage_budget)
 open GaussianEulerUnitKernelCompactName (nameF data name_regular)
 open GaussianGammaReciprocalInverse (gammaF gammaData)
 open GaussianRationalMetric (distanceBounded qsub)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same)
+open GaussianRationalDistanceOrder (distance_radius_mono distance_symmetric)
 open GaussianNamedInverseRate (rateNumerator rateDenominator denominator_positive)
-open GaussianRationalHorner (positive_product)
 open GaussianCoefficientNameBounds (unit unit_positive)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -53,35 +53,26 @@ private theorem observation_slack (p q s u z R B A a C E G : PTm n)
   let y := panelData (containmentIndex u E) z R B A
   let g := gammaData z R B A
   let Iu := I*U
-  have hV := unit_positive (Γ := Γ) s
-  have hU := unit_positive (Γ := Γ) u
-  have hP := unit_positive (Γ := Γ) p
-  have hQ := unit_positive (Γ := Γ) q
-  have hI := unit_positive (Γ := Γ) (innerIndex s)
-  have hIu : Γ ⊢[PRAAx] le one Iu := positive_product _ _ hI hU
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ (positive_product _ _ (positive_product _ _ hV hP) hQ) hU
-  have original := GaussianNameEquivalence.point_at nameF x p u (name_regular z R B a C E G h.andE₂.andE₁)
-  have first : Γ ⊢[PRAAx] distanceBounded (ap2 nameF p x) (ap2 nameF u x) ((U+P)*(V*Q)) D :=
-    distance_radius_mono _ _ _ _ _ _ (positive_product _ _ hP hU) hD
-      (le_of_eq_add (d := zero) (by dsimp only [D,P,U]; ipra_ring)) original
-  have gap := original_projected_gap s u z R B A a C E G h
+  have hIu : Γ ⊢[PRAAx] le one Iu := by ipra_metric_pos
+  have hD : Γ ⊢[PRAAx] le one D := by ipra_metric_pos
+  have first : Γ ⊢[PRAAx] distanceBounded (ap2 nameF p x) (ap2 nameF u x) ((U+P)*(V*Q)) D := by
+    ipra_radius_mono (GaussianNameEquivalence.point_at nameF x p u (name_regular z R B a C E G h.andE₂.andE₁))
   have tail : Γ ⊢[PRAAx] distanceBounded (ap2 nameF u y) (ap2 nameF u x)
       ((two*U+num 12*I)*U+num 12*Iu) (Iu*U) :=
     GaussianEulerUnitKernelObservedTail.original_tail_bound u z R B _ _ _ _ a C E G _ _
-      (surrounding_sources s u z R B A a C E G h).andE₂ hIu gap
-  have ht := positive_product (Γ := Γ) _ _ hIu hU
+      (surrounding_sources s u z R B A a C E G h).andE₂ hIu (original_projected_gap s u z R B A a C E G h)
+  have ht : Γ ⊢[PRAAx] le one (Iu*U) := by ipra_metric_pos
   have grow : Γ ⊢[PRAAx] le (two*V) I := inner_accuracy s
   have second : Γ ⊢[PRAAx] distanceBounded (ap2 nameF u x) (ap2 nameF u y) (P*Q*U+num 24*V*P*Q) D :=
     distance_radius_mono _ _ _ _ _ _ ht hD
       (by dsimp only [Iu,D]; ipra_le 𝔞 P*𝔞 Q*(𝔞 U)^3*sl grow)
       (distance_symmetric _ _ _ _ ht tail)
-  have later := late_cofinal_observations u q u (containmentIndex u E) z R B A h.andE₁ (containment_index_later u E)
-  have third : Γ ⊢[PRAAx] distanceBounded (ap2 nameF u y) (ap2 gammaF q g) ((num 3*Q+U)*(V*P)) D :=
-    distance_radius_mono _ _ _ _ _ _ (denominator_positive _ _ _ hU) hD
-      (le_of_eq_add (d := zero) (by unfold rateNumerator rateDenominator; dsimp only [D,U,Q]; ipra_ring)) later
-  exact distance_congr (.eqRefl _) (.eqRefl _)
-    (by unfold rateNumerator rateDenominator; dsimp only [V,P,Q,U,unit]; ipra_ring) (.eqRefl _)
-    (distance_triangle_same _ _ _ _ _ _ hD (distance_triangle_same _ _ _ _ _ _ hD first second) third)
+  have third : Γ ⊢[PRAAx] distanceBounded (ap2 nameF u y) (ap2 gammaF q g) ((num 3*Q+U)*(V*P)) D := by
+    ipra_radius_mono (late_cofinal_observations u q u (containmentIndex u E) z R B A h.andE₁
+      (containment_index_later u E)) with [denominator_positive _ _ _ (unit_positive u)]
+      using [rateNumerator, rateDenominator]
+  ipra_metric_chain [first, second, third] with [hD]
+    using [GaussianRationalSlackRemoval.slack, rateNumerator, rateDenominator, unit]
 
 theorem original_observations (p q s z R B A a C E G : PTm n)
     (h : Γ ⊢[PRAAx] exhaustionSource s z R B A a C E G) : Γ ⊢[PRAAx]

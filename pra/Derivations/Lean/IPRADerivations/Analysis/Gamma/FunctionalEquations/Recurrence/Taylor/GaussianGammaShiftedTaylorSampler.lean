@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Gamma.Taylor.FinitePolynomials.GaussianGammaDeflatedFiniteTaylor
 import IPRADerivations.Analysis.Gamma.FunctionalEquations.Recurrence.Taylor.GaussianGammaShiftedDeflatedIdentification
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
 /-!
 # All-order shrinking Taylor remainder for the original shifted P sampler
@@ -18,10 +19,10 @@ open_ipra
 open GaussianGammaDeflatedPrefixTaylor (deflatedTaylor)
 open GaussianGammaOriginalPrefixCoefficientVariation (cap)
 open GaussianGammaUnitCoefficientMass (budget)
-open GaussianRationalHorner (ofGaussian positive_product)
+open GaussianRationalHorner (ofGaussian)
 open GaussianRationalMetric (bounded distanceBounded qsub)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianRationalDistanceOrder (distance_congr)
+open GaussianCoefficientNameBounds (unit)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
@@ -39,8 +40,8 @@ ipra_subst numerator
 ipra_subst denominator
 ipra_subst auxiliaryCost
 
-theorem denominator_positive (p r d b : PTm n) (hb : Γ ⊢[PRAAx] le one b) : Γ ⊢[PRAAx] le one (denominator p r d b) :=
-  positive_product _ _ (positive_product _ _ (GaussianFactorBudget.power_positive b (succ d) hb) (unit_positive p)) (unit_positive r)
+theorem denominator_positive (p r d b : PTm n) (hb : Γ ⊢[PRAAx] le one b) : Γ ⊢[PRAAx] le one (denominator p r d b) := by
+  ipra_metric_pos using [denominator]
 
 /-- This is the exact original normalized deflated program at its true clock. -/
 theorem deflated_name_error (q r z R B d a b : PTm n) (h : Γ ⊢[PRAAx] source z R B a b) : Γ ⊢[PRAAx]
@@ -49,42 +50,29 @@ theorem deflated_name_error (q r z R B d a b : PTm n) (h : Γ ⊢[PRAAx] source 
   let t := GaussianGammaShiftedDeflatedName.clock q B
   have raw := GaussianGammaDeflatedFiniteTaylor.original_finite_taylor t r R d (ofGaussian z B) a b
     h.andE₁.andE₁ h.andE₂.andE₁ h.andE₂.andE₂.andE₁ h.andE₂.andE₂.andE₂
-  have later : Γ ⊢[PRAAx] le q t := le_add_right _ _
-  have grow : Γ ⊢[PRAAx] le (unit q) (unit t) := GaussianExponentialReference.unit_monotone later
-  have hp := GaussianFactorBudget.power_positive b (succ d) h.andE₂.andE₁
-  have oldDen := positive_product _ _ hp (positive_product _ _ (unit_positive t) (unit_positive r))
-  have newDen := positive_product _ _ hp (positive_product _ _ (unit_positive q) (unit_positive r))
-  have coarse := distance_radius_mono _ _ _ _ (GaussianGammaDeflatedFiniteTaylor.numerator q r R d a b)
-    (GaussianGammaDeflatedFiniteTaylor.denominator q r d b) oldDen newDen (by
-      dsimp only [GaussianGammaDeflatedFiniteTaylor.numerator,GaussianGammaDeflatedFiniteTaylor.denominator,
-        GaussianGammaDeflatedFiniteTaylor.rowNumerator,t,GaussianGammaShiftedDeflatedName.clock] at grow ⊢
-      ipra_le (𝔞 (succ d)*𝔞 (pw b (succ d))^2*𝔞 (unit r)^2*𝔞 (cap R (succ d)))*sl grow) raw
-  exact distance_congr (GaussianGammaShiftedDeflatedName.name_at q z R B d).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _) coarse
+  have grow : Γ ⊢[PRAAx] le (unit q) (unit t) := GaussianExponentialReference.unit_monotone (le_add_right _ _)
+  have mono : Γ ⊢[PRAAx]
+      le (GaussianGammaDeflatedFiniteTaylor.numerator t r R d a b * GaussianGammaDeflatedFiniteTaylor.denominator q r d b)
+         (GaussianGammaDeflatedFiniteTaylor.numerator q r R d a b * GaussianGammaDeflatedFiniteTaylor.denominator t r d b) := by
+    dsimp only [GaussianGammaDeflatedFiniteTaylor.numerator, GaussianGammaDeflatedFiniteTaylor.denominator,
+      GaussianGammaDeflatedFiniteTaylor.rowNumerator, t, GaussianGammaShiftedDeflatedName.clock] at grow ⊢
+    ipra_le (𝔞 (succ d)*𝔞 (pw b (succ d))^2*𝔞 (unit r)^2*𝔞 (cap R (succ d)))*sl grow
+  apply distance_congr (GaussianGammaShiftedDeflatedName.name_at q z R B d).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
+  ipra_radius_mono raw with [h.andE₂.andE₁, mono] using [GaussianGammaDeflatedFiniteTaylor.denominator]
 
 theorem original_auxiliary_error (p r q z R B d a b : PTm n) (h : Γ ⊢[PRAAx] source z R B a b) : Γ ⊢[PRAAx]
     GaussianRationalSlackRemoval.slack
       (qsub (GaussianGammaShiftedDeflatedPolynomial.shiftedSample p z R B) (deflatedTaylor r d (ofGaussian z B)))
       (numerator p r R d a b) (denominator p r d b) (auxiliaryCost R d) q := by
-  let D := denominator p r d b*unit q
-  have hp := unit_positive (Γ := Γ) p
-  have hr := unit_positive (Γ := Γ) r
-  have hq := unit_positive (Γ := Γ) q
-  have hb := h.andE₂.andE₁
-  have reordered := distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _)
-    (show Γ ⊢[PRAAx] GaussianGammaDeflatedFiniteTaylor.denominator q r d b ≐ (pw b (succ d)*unit r)*unit q by
-      unfold GaussianGammaDeflatedFiniteTaylor.denominator; ipra_ring) (deflated_name_error q r z R B d a b h)
-  have joined := GaussianRationalDistanceOrder.distance_triangle_common_factor _ _ _ _ _ _ _ _
-    hp (positive_product _ _ (GaussianFactorBudget.power_positive b (succ d) hb) hr) hq (GaussianGammaShiftedDeflatedIdentification.original_observations p q z R B d h.andE₁) reordered
-  have arithmetic : Γ ⊢[PRAAx]
-      (unit p+unit q)*(pw b (succ d)*unit r)+GaussianGammaDeflatedFiniteTaylor.numerator q r R d a b*unit p ≐
-        numerator p r R d a b*unit q+auxiliaryCost R d*denominator p r d b := by
-    dsimp only [numerator,auxiliaryCost,denominator,GaussianGammaDeflatedFiniteTaylor.numerator,
-      GaussianGammaDeflatedFiniteTaylor.rowNumerator]
-    ipra_ring
-  have actual : Γ ⊢[PRAAx] distanceBounded _ _
-      (numerator p r R d a b*unit q+auxiliaryCost R d*denominator p r d b) D :=
-    distance_congr (.eqRefl _) (.eqRefl _) arithmetic (by dsimp only [D,denominator]; ipra_ring) joined
-  simpa only [GaussianRationalSlackRemoval.slack,GaussianRationalMetric.distanceBounded,unit,D] using actual
+  have reordered : Γ ⊢[PRAAx] distanceBounded (ap2 DName q (GaussianGammaShiftedDeflatedName.nameData z R B d))
+      (deflatedTaylor r d (ofGaussian z B)) (GaussianGammaDeflatedFiniteTaylor.numerator q r R d a b)
+      ((pw b (succ d)*unit r)*unit q) :=
+    distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _)
+      (by unfold GaussianGammaDeflatedFiniteTaylor.denominator; ipra_ring) (deflated_name_error q r z R B d a b h)
+  ipra_metric_chain [GaussianGammaShiftedDeflatedIdentification.original_observations p q z R B d h.andE₁, reordered]
+    with [h.andE₂.andE₁]
+    using [GaussianRationalSlackRemoval.slack, numerator, auxiliaryCost, denominator,
+      GaussianGammaDeflatedFiniteTaylor.numerator, GaussianGammaDeflatedFiniteTaylor.rowNumerator, unit]
 
 def gapQuery (p r z R B d a b : PTm n) : PTm n := GaussianRationalSlackRemoval.precision
   (qsub (GaussianGammaShiftedDeflatedPolynomial.shiftedSample p z R B) (deflatedTaylor r d (ofGaussian z B)))
