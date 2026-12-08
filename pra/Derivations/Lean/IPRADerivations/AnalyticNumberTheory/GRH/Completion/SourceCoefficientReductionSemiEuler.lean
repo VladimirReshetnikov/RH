@@ -130,17 +130,16 @@ For arbitrary terms in an arbitrary context:
 `rowVanishes (columnDerived C N b Rc τ k q) N`), `SourceCoefficientReductionSemiLinear` (linearity,
 which is statement 2 for condition (R)) and `SourceCoefficientReductionSemiFold` (the step from a
 prefix of a filling to the next column) are proved for arbitrary terms. Statement 1 for a filling
-`F` of a cell is reduced by them to two statements that are not proved:
+`F` of a cell is reduced by them to two statements, which later modules prove:
 
-* the minor of every column is killed: for every column `c = entry F j` of the filling,
-  `rowVanishes (columnDerived (columnMinor c b) (columnDegree c b) b Rc τ k q) (columnDegree c b)`;
-* the digit hypothesis `SourceCoefficientReductionSemiFold.foldSplits` for every prefix, which
-  follows from `digit_split_of_counts` once the supports of the prefix and of the minor are
-  represented by label multiplicities (`SourceCoefficientReductionPivotDigits.supported_counts`,
-  `address_counts`).
+* the minor of every column is killed (`SourceCoefficientReductionSemiMinor.column_raising_kills_column`);
+* the digit hypothesis `SourceCoefficientReductionSemiFold.foldSplits` for every prefix
+  (`SourceCoefficientReductionSemiFillingSplits.fold_splits_of_layout`).
 
-The induction on the number of columns that combines the step with these two statements, the
-statements 4 (a), 4 (b) and 5, and the conclusion 6 are not proved.
+The induction on the number of columns is `SourceCoefficientReductionSemiFilling.
+column_raising_kills_filling`, and `SourceCoefficientReductionSemiPivotReduction.
+search_result_of_pivot_uniqueness` is the conclusion 6 from uniqueness on the pivot degrees. That
+uniqueness, with the statements 4 (a) and 4 (b) it needs, is not proved.
 -/
 
 set_option autoImplicit false
