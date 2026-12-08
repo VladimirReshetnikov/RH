@@ -49,6 +49,10 @@ private def opaqueWrapperData {n : ℕ} (x : PTm n) : PTm n := addData x zero
 private def crossPairFormula {n : ℕ} (f g : PR 2) (x y : PTm n) : Fm PTm n :=
   crossEquivalent f g x y
 
+private def aliasConstF : PR 2 := PTm.toPR (var 1 : PTm 2)
+private abbrev opaqueProdF (f g : PR 2) : PR 2 := multiplyF f g
+private def opaqueProdData {n : ℕ} (f g : PR 2) (x y : PTm n) : PTm n := multiplyData f g x y
+
 end Fixtures
 
 /-! ## 1. `ipra_name_regular` Tests -/
@@ -199,6 +203,23 @@ theorem test_ring_asym_and_non_const_and_partial_opaque_and_formula_wrapper
     (pointCN g xg :: Γ) ⊢[PRAAx]
       crossEquivalent (addF (asymSumF f g) (opaqueWrapperF nonConstParamF)) (addF nonConstParamF f)
         (addData (asymSumData xf xg) (opaqueWrapperData anc)) (addData anc xf) := by
+  ipra_name_ring
+
+theorem test_ring_alias_constF_minus_one (f : PR 2) (x : PTm n)
+    (hf : Γ ⊢[PRAAx] pointCN f x) :
+    Γ ⊢[PRAAx]
+      crossEquivalent (multiplyF f f) (addF (multiplyF f (addF f aliasConstF)) f)
+        (multiplyData f f x x)
+        (addData (multiplyData f (addF f aliasConstF) x (addData x (qsub qzero GaussianRationalReciprocal.qone))) x) := by
+  ipra_name_ring
+
+theorem test_ring_opaque_abbrev_prod_atom (f g h : PR 2) (x y z : PTm n)
+    (hp : Γ ⊢[PRAAx] pointCN (opaqueProdF f g) (opaqueProdData f g x y))
+    (hq : Γ ⊢[PRAAx] pointCN h z) :
+    Γ ⊢[PRAAx]
+      crossEquivalent (multiplyF (opaqueProdF f g) h) (multiplyF h (opaqueProdF f g))
+        (multiplyData (opaqueProdF f g) h (opaqueProdData f g x y) z)
+        (multiplyData h (opaqueProdF f g) z (opaqueProdData f g x y)) := by
   ipra_name_ring
 
 end RingTests

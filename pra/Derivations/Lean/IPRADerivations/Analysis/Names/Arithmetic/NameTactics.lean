@@ -649,6 +649,7 @@ private partial def natLitVal? : Expr → Option Nat
   | .app (.const ``Nat.succ _) k => (natLitVal? k).map (· + 1)
   | e =>
     if e.isAppOfArity ``OfNat.ofNat 3 then natLitVal? e.getAppArgs[1]!
+    else if e.isAppOfArity ``Fin.mk 3 then natLitVal? e.getAppArgs[1]!
     else none
 
 private def matchTermFast (a b : Expr) : MetaM Bool := do
@@ -753,6 +754,54 @@ private partial def peelToHeadWith (stop : NameSet) (userSet : NameSet) (allowDe
       return ← peelToHeadWith stop userSet allowDef u (fuel - 1)
   return e
 
+private def matchTermWithUser (userSet : NameSet) (a b : Expr) : MetaM Bool := do
+  if ← matchTermFast a b then return true
+  if userSet.isEmpty then return false
+  let a' ← peelToHeadWith dataStopSet userSet false a 2
+  let b' ← peelToHeadWith dataStopSet userSet false b 2
+  matchTermFast a' b'
+
+private def isVarOneFin2? (e : Expr) : MetaM Bool := do
+  let eW ← withTransparency .reducible (whnfCore (← instantiateMVars e))
+  if eW.isAppOfArity ``LeanProofs.ConciseIPRA.Syn.var 4 then
+    let args := eW.getAppArgs
+    if natLitVal? args[2]! == some 2 && natLitVal? args[3]! == some 1 then
+      return true
+  if eW.isAppOfArity ``LeanProofs.ConciseIPRA.PTm.var 2 then
+    let args := eW.getAppArgs
+    if natLitVal? args[0]! == some 2 && natLitVal? args[1]! == some 1 then
+      return true
+  return false
+
+private partial def isConstParamF (userSet : NameSet) (f : Expr) (fuel : Nat := 2) : MetaM Bool := do
+  let f ← instantiateMVars f
+  if f.isConstOf ``LeanProofs.IPRA.Analysis.NameTactics.constParamF then
+    return true
+  if f.isAppOfArity ``LeanProofs.IPRA.PTm.toPR 2 then
+    let args := f.getAppArgs
+    if natLitVal? args[0]! == some 2 then
+      if ← isVarOneFin2? args[1]! then return true
+    return false
+  if fuel == 0 then return false
+  match f with
+  | .const c _ =>
+    if prStopSet.contains c && !userSet.contains c then return false
+    let env ← getEnv
+    if let some (.defnInfo d) := env.find? c then
+      let ok := match d.hints with | .opaque => false | _ => true
+      if d.all.length == 1 && ok then
+        let v := peelLetE d.value
+        if v.isConst || v.isAppOfArity ``LeanProofs.IPRA.PTm.toPR 2 then
+          return ← isConstParamF userSet v (fuel - 1)
+    return false
+  | .fvar fv =>
+    if let some val ← fv.getValue? then
+      return ← isConstParamF userSet val (fuel - 1)
+    return false
+  | .letE _ _ val body _ =>
+    return ← isConstParamF userSet (body.instantiate1 val) (fuel - 1)
+  | _ => return false
+
 private partial def matchPRFast (a b : Expr) (fuel : Nat := 3) : MetaM Bool := do
   if ← isDefEqFast a b then return true
   if fuel == 0 then return false
@@ -780,38 +829,8 @@ private partial def matchPRFast (a b : Expr) (fuel : Nat := 3) : MetaM Bool := d
     let aa := a'.getAppArgs; let ba := b'.getAppArgs
     return (← matchPRFast aa[0]! ba[0]! (fuel - 1)) &&
            (← matchPRFast aa[1]! ba[1]! (fuel - 1))
-  if a'.isConstOf ``LeanProofs.IPRA.Analysis.NameTactics.constParamF ||
-     b'.isConstOf ``LeanProofs.IPRA.Analysis.NameTactics.constParamF then
-    return ← isDefEqFast a' b'
-  return false
-
-private def isVarOneFin2? (e : Expr) : MetaM Bool := do
-  let eW ← withTransparency .reducible (whnfCore (← instantiateMVars e))
-  if eW.isAppOfArity ``LeanProofs.ConciseIPRA.Syn.var 4 then
-    let args := eW.getAppArgs
-    if natLitVal? args[1]! == some 2 && natLitVal? args[3]! == some 1 then
-      return true
-  if eW.isAppOfArity ``LeanProofs.ConciseIPRA.PTm.var 2 then
-    let args := eW.getAppArgs
-    if natLitVal? args[0]! == some 2 && natLitVal? args[1]! == some 1 then
-      return true
-  return false
-
-private partial def isConstParamF (userSet : NameSet) (f : Expr) (fuel : Nat := 3) : MetaM Bool := do
-  let f ← instantiateMVars f
-  let fW ← withTransparency .reducible (whnfCore f)
-  if fW.isConstOf ``LeanProofs.IPRA.Analysis.NameTactics.constParamF then
+  if (← isConstParamF {} a') && (← isConstParamF {} b') then
     return true
-  if fW.isAppOfArity ``LeanProofs.IPRA.PTm.toPR 2 then
-    let args := fW.getAppArgs
-    if natLitVal? args[0]! == some 2 then
-      if ← isVarOneFin2? args[1]! then return true
-    return false
-  if fuel == 0 then return false
-  if let some c := fW.getAppFn.constName? then
-    if prStopSet.contains c && !userSet.contains c then return false
-  if let some u ← unfoldNonStopStep? prStopSet userSet fW then
-    return ← isConstParamF userSet u (fuel - 1)
   return false
 
 private partial def matchVarZero (e : Expr) : MetaM Bool := do
@@ -1254,13 +1273,15 @@ private def buildNTContext (goal : MVarId) (withTerms? : Option (Array Term))
 /-! ### PTm Equality Solver (`tryProvePtEq?`) -/
 
 private def tryProvePtEq? (ctx : NTContext) (a b : Expr) : TacticM (Option Expr) := do
-  if ← matchTermFast a b then
+  if ← matchTermWithUser ctx.userSet a b then
     return some (← mkAppOptM ``nt_eq_refl #[some ctx.n, some ctx.Γ, some a])
+  if ctx.eqHints.isEmpty && ctx.explicitEqHints.isEmpty then
+    return none
   -- Collect nodes in `eqHints` and run BFS.
   let mut nodes : Array Expr := #[a, b]
   let intern (ns : Array Expr) (t : Expr) : MetaM (Array Expr × Nat) := do
     for i in [:ns.size] do
-      if ← matchTermFast ns[i]! t then return (ns, i)
+      if ← matchTermWithUser ctx.userSet ns[i]! t then return (ns, i)
     return (ns.push t, ns.size)
   let mut adj : Array (Array (Nat × Bool × Expr)) := #[#[], #[]]
   for (s, t, pf) in ctx.eqHints do
@@ -1304,9 +1325,19 @@ private def tryProvePtEq? (ctx : NTContext) (a b : Expr) : TacticM (Option Expr)
         let (_, nxt, stepPf) := fwd[idx]!
         accPf ← mkAppOptM ``nt_eq_trans #[some ctx.n, some ctx.Γ, some a, some curEnd, some nxt, some accPf, some stepPf]
         curEnd := nxt
-      if ← matchTermFast curEnd b then
+      if ← matchTermWithUser ctx.userSet curEnd b then
         return some accPf
-  -- Fallback: try closing `Γ ⊢[PRAAx] a ≐ b` via `ipra_congr!`.
+  -- Fallback: only try closing `Γ ⊢[PRAAx] a ≐ b` via `ipra_congr!` on matching safe heads or with explicit hints.
+  let aP ← peelToHeadWith dataStopSet ctx.userSet false a 2
+  let bP ← peelToHeadWith dataStopSet ctx.userSet false b 2
+  let inDataStop := match aP.getAppFn.constName? with
+    | some c => dataStopSet.contains c
+    | none => false
+  let sameSafeHead :=
+    aP.isApp && bP.isApp && aP.getAppFn == bP.getAppFn && aP.getAppNumArgs == bP.getAppNumArgs &&
+    (!ctx.explicitEqHints.isEmpty || inDataStop)
+  if !sameSafeHead then
+    return none
   let st ← saveState
   let origGoals ← getGoals
   try
@@ -1357,7 +1388,7 @@ private inductive NameNodeKind where
   | cut (f L x : Expr)
 
 private partial def dataMatchesFn? (fnKind : Name) (data : Expr) (userSet : NameSet)
-    (allowDef : Bool) (fuel : Nat := 4) : MetaM (Option Expr) := do
+    (allowDef : Bool) (fuel : Nat := 1) : MetaM (Option Expr) := do
   let d ← peelToHeadWith dataStopSet userSet false data 2
   let ok : Bool :=
     if fnKind == ``addF then
@@ -1372,11 +1403,10 @@ private partial def dataMatchesFn? (fnKind : Name) (data : Expr) (userSet : Name
       d.isAppOfArity ``LeanProofs.IPRA.Analysis.GaussianFastValueCut.nameData 3
     else false
   if ok then return some d
-  if fuel == 0 then return none
-  -- Asymmetric `abbrev` program + `def` datum: unfold `data` 1 step when not in `dataStopSet`.
+  if !allowDef || fuel == 0 then return none
   let d1? ← unfoldNonStopStep? dataStopSet userSet d
   if let some d1 := d1? then
-    return ← dataMatchesFn? fnKind d1 userSet allowDef (fuel - 1)
+    return ← dataMatchesFn? fnKind d1 userSet false (fuel - 1)
   return none
 
 private partial def classifyNamePair? (userSet : NameSet) (allowExtraDelta : Bool)
@@ -1429,7 +1459,7 @@ private partial def synthPointCN? (ctx : NTContext) (f x : Expr)
   -- 1. Direct hint match in `pointHints`.
   for (hf, hx, pf) in ctx.pointHints do
     if ← matchPRFast hf f then
-      if ← matchTermFast hx x then
+      if ← matchTermWithUser ctx.userSet hx x then
         return some pf
   -- 2. Data congruence from `pointHints`.
   for (hf, hx, pf) in ctx.pointHints do
@@ -1448,22 +1478,22 @@ private partial def synthPointCN? (ctx : NTContext) (f x : Expr)
     | .constParam =>
       return some (← mkAppOptM ``constant_parameter_regular #[some ctx.n, some ctx.Γ, some x])
     | .add a b xa xb =>
-      let some ha ← synthPointCN? ctx a xa allowExtraDelta (depth - 1) | return none
-      let some hb ← synthPointCN? ctx b xb allowExtraDelta (depth - 1) | return none
+      let some ha ← synthPointCN? ctx a xa extra (depth - 1) | return none
+      let some hb ← synthPointCN? ctx b xb extra (depth - 1) | return none
       return some (← mkAppOptM ``add_fast
         #[some ctx.n, some ctx.Γ, some a, some b, some xa, some xb, some ha, some hb])
     | .mul a b xa xb =>
-      let some ha ← synthPointCN? ctx a xa allowExtraDelta (depth - 1) | return none
-      let some hb ← synthPointCN? ctx b xb allowExtraDelta (depth - 1) | return none
+      let some ha ← synthPointCN? ctx a xa extra (depth - 1) | return none
+      let some hb ← synthPointCN? ctx b xb extra (depth - 1) | return none
       return some (← mkAppOptM ``multiply_fast
         #[some ctx.n, some ctx.Γ, some a, some b, some xa, some xb, some ha, some hb])
     | .neg a xa =>
-      let some ha ← synthPointCN? ctx a xa allowExtraDelta (depth - 1) | return none
+      let some ha ← synthPointCN? ctx a xa extra (depth - 1) | return none
       return some (← mkAppOptM ``negative_fast
         #[some ctx.n, some ctx.Γ, some a, some xa, some ha])
     | .diff a b xa xb =>
-      let some ha ← synthPointCN? ctx a xa allowExtraDelta (depth - 1) | return none
-      let some hb ← synthPointCN? ctx b xb allowExtraDelta (depth - 1) | return none
+      let some ha ← synthPointCN? ctx a xa extra (depth - 1) | return none
+      let some hb ← synthPointCN? ctx b xb extra (depth - 1) | return none
       let hneg ← mkAppOptM ``negative_fast
         #[some ctx.n, some ctx.Γ, some b, some xb, some hb]
       let negB := mkApp (mkConst ``LeanProofs.IPRA.Analysis.GaussianNameRingLaws.negativeF) b
@@ -1557,13 +1587,13 @@ private partial def proveChain? (ctx : NTContext) (f g x y : Expr)
     (nodes : Array ChainNode) (adj : Array (Array (Nat × TacticM Expr)))
     (depth : Nat := 8) : TacticM (Option Expr) := do
   -- 1. Reflexive fast path.
-  if (← matchPRFast f g) && (← matchTermFast x y) then
+  if (← matchPRFast f g) && (← matchTermWithUser ctx.userSet x y) then
     if let some hf ← synthPointCN? ctx f x true then
       return some (← mkAppOptM ``nt_cross_refl #[some ctx.n, some ctx.Γ, some f, some x, some hf])
   -- 2. Locate source and target nodes, adding data-congruence edges if needed.
   let findNode? (ns : Array ChainNode) (f0 x0 : Expr) : MetaM (Option (Nat × Option Expr)) := do
     for i in [:ns.size] do
-      if (← matchPRFast ns[i]!.f f0) && (← matchTermFast ns[i]!.x x0) then
+      if (← matchPRFast ns[i]!.f f0) && (← matchTermWithUser ctx.userSet ns[i]!.x x0) then
         return some (i, none)
     return none
   let mut srcIdx? : Option (Nat × Option Expr) := none
@@ -1788,7 +1818,7 @@ private def buildChainGraph (ctx : NTContext) (extraPairs : Array (Expr × Expr)
       (zn on_ : Array Nat) (fn dx : Expr) :
       MetaM (Array ChainNode × Array (Array (Nat × TacticM Expr)) × Array Nat × Array Nat × Nat) := do
     for i in [:ns.size] do
-      if (← matchPRFast ns[i]!.f fn) && (← matchTermFast ns[i]!.x dx) then
+      if (← matchPRFast ns[i]!.f fn) && (← matchTermWithUser ctx.userSet ns[i]!.x dx) then
         return (ns, ad, zn, on_, i)
     let idx := ns.size
     let ns' := ns.push { f := fn, x := dx }
@@ -1899,7 +1929,7 @@ private def solveChainGoal (ctx : NTContext) (goal : MVarId) : TacticM Unit := d
       else lg.withContext do
         throwError "ipra_name_chain: expected `crossEquivalent` or `diagonalEquivalent` goal, got `{φ}`"
     lg.withContext do
-      if isDiag && (← matchPRFast f g) && (← matchTermFast x y) then
+      if isDiag && (← matchPRFast f g) && (← matchTermWithUser ctx.userSet x y) then
         lg.assign (← mkAppOptM ``nt_diag_refl #[some ctx.n, some ctx.Γ, some f, some x])
       else
         let (nodes, adj) ← buildChainGraph ctx #[(f, x), (g, y)]
@@ -1949,7 +1979,7 @@ private def internAtom (ctx : NTContext) (atoms : Array AtomEntry) (nameQTy : Ex
   -- 1. Check matching `(fn, data)` directly.
   for i in [:atoms.size] do
     let a := atoms[i]!
-    if (← matchPRFast a.fn f) && (← matchTermFast a.data x) then
+    if (← matchPRFast a.fn f) && (← matchTermWithUser ctx.userSet a.data x) then
       let lhsTerm := mkNameQMk ctx.n ctx.Γ f x reg
       let pf ← mkAppOptM ``Eq.refl #[some nameQTy, some lhsTerm]
       return (atoms, .atom i, pf)
@@ -2107,7 +2137,7 @@ private def isRatOrKnownConst (ctx : NTContext) (atoms : Array AtomEntry) (t : E
     return true
   let cpf := mkConst ``LeanProofs.IPRA.Analysis.NameTactics.constParamF
   for a in atoms do
-    if (← matchPRFast a.fn cpf) && (← matchTermFast a.data tP) then
+    if (← matchPRFast a.fn cpf) && (← matchTermWithUser ctx.userSet a.data tP) then
       return true
   return false
 
@@ -2272,11 +2302,11 @@ private def solveNameRingGoal (ctx : NTContext) (goal : MVarId) : TacticM Unit :
       else lg.withContext do
         throwError "ipra_name_ring: expected `crossEquivalent` or `diagonalEquivalent` goal, got `{φ}`"
     lg.withContext do
-      if isDiag && (← matchPRFast F G) && (← matchTermFast x y) then
+      if isDiag && (← matchPRFast F G) && (← matchTermWithUser ctx.userSet x y) then
         lg.assign (← mkAppOptM ``nt_diag_refl #[some ctx.n, some ctx.Γ, some F, some x])
       else
         let mut solvedSame := false
-        if (← matchPRFast F G) && (← matchTermFast x y) then
+        if (← matchPRFast F G) && (← matchTermWithUser ctx.userSet x y) then
           if let some hf ← synthPointCN? ctx F x true then
             lg.assign (← mkAppOptM ``nt_cross_refl #[some ctx.n, some ctx.Γ, some F, some x, some hf])
             solvedSame := true
