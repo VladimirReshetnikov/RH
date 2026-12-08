@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.Gamma.Distributions.GaussianGammaDensityMomentName
 import IPRADerivations.Analysis.Names.Rates.DifferenceQuotients.EndpointRates.GaussianNamedDifferenceQuotientProperness
 import IPRADerivations.Analysis.Names.FiniteOperations.Sums.GaussianNamedSumDifference
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 
 /-!
 # Normalization, mean and variance of the actual Gamma-density moment names
@@ -21,7 +22,7 @@ open GaussianGammaRepeatedShift (risingProduct prefix_zero prefix_succ)
 open GaussianGammaEulerHeadShift (linear)
 open GaussianRationalHorner (qmul qadd ofGaussian)
 open GaussianRationalMetric (qsub)
-open GaussianRationalSyntheticDivision (qmul_congr qsub_congr qadd_congr qadd_sub_cancel qone)
+open GaussianRationalSyntheticDivision (qone)
 open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianNameArithmetic (multiplyF multiplyData multiply_fast)
 open GaussianNameEquivalence (crossEquivalent cross_trans)
@@ -30,45 +31,24 @@ open GaussianEuclideanDistanceName (pointCN)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "M" => GaussianGammaDensityMomentName.nameF
 
-theorem linear_zero (z B : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PRAAx] linear z B zero ≐ ofGaussian z B :=
-  GaussianRationalHorner.canonical_unique _ _ _ _ (GaussianRationalHorner.ofGaussian_canonical _ _ hB)
-    (GaussianRationalHorner.ofGaussian_canonical _ _ hB) hB
-    (GaussianRationalHorner.represents_congr (.eqRefl _) (GaussianGammaEulerHeadLower.translated_zero z B) (.eqRefl _)
-      (GaussianRationalHorner.ofGaussian_represents _ _ hB)) (GaussianRationalHorner.ofGaussian_represents _ _ hB)
+theorem linear_zero (z B : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PRAAx] linear z B zero ≐ ofGaussian z B := by
+  ipra_gauss_eq with [GaussianGammaEulerHeadLower.translated_zero z B]
 
 theorem linear_one (z B : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PRAAx]
     linear z B one ≐ qadd (ofGaussian z B) qone := by
-  have right := GaussianRationalHorner.qadd_represents _ _ _ _ _ hB
-    (GaussianRationalHorner.ofGaussian_represents z B hB) (GaussianRationalReciprocal.qone_represents_scaled B)
-  have native : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (GaussianGammaEulerHeadLower.translated z B one)
-      (ComplexLogarithmRemainder.add z (ComplexLogarithmRemainder.scale B ComplexLogarithmRemainder.oneCode)) := by
-    apply GaussianRootAlgebra.equal_of_values <;>
-      simp only [GaussianGammaEulerHeadLower.translated,GaussianRootAlgebra.re_add,GaussianRootAlgebra.im_add,
-        GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale]
-    all_goals (ipra_simps; ring)
-  exact GaussianRationalHorner.canonical_unique _ _ _ _ (GaussianRationalHorner.ofGaussian_canonical _ _ hB)
-    (GaussianRationalHorner.qadd_canonical _ _) hB
-    (GaussianRationalHorner.represents_congr (.eqRefl _) native (.eqRefl _)
-      (GaussianRationalHorner.ofGaussian_represents _ _ hB)) right
+  ipra_gauss_eq using [GaussianGammaEulerHeadLower.translated]
 
 theorem prefix_one (z B : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PRAAx]
-    risingProduct z B one ≐ ofGaussian z B :=
-  (prefix_succ z B zero).eqTrans ((qmul_congr (prefix_zero z B) (linear_zero z B hB)).eqTrans
-    ((GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans
-      (GaussianReciprocalHorner.qmul_one_right _ (GaussianRationalHorner.ofGaussian_canonical _ _ hB))))
+    risingProduct z B one ≐ ofGaussian z B := by
+  ipra_gauss_eq with [prefix_succ z B zero, prefix_zero z B, linear_zero z B hB]
+
 theorem prefix_two (z B : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PRAAx]
-    risingProduct z B two ≐ qmul (ofGaussian z B) (qadd (ofGaussian z B) qone) :=
-  (prefix_succ z B one).eqTrans (qmul_congr (prefix_one z B hB) (linear_one z B hB))
+    risingProduct z B two ≐ qmul (ofGaussian z B) (qadd (ofGaussian z B) qone) := by
+  ipra_gauss_eq with [prefix_succ z B one, prefix_one z B hB, linear_one z B hB]
 
 theorem variance_literal (z B : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PRAAx]
     qsub (risingProduct z B two) (qmul (risingProduct z B one) (risingProduct z B one)) ≐ ofGaussian z B := by
-  let x := ofGaussian z B
-  have hx := GaussianRationalHorner.ofGaussian_canonical (Γ := Γ) z B hB
-  have expand : Γ ⊢[PRAAx] qmul x (qadd x qone) ≐ qadd (qmul x x) x :=
-    (GaussianRationalCoefficientScaling.qmul_add x x qone).eqTrans
-      (qadd_congr (.eqRefl _) (GaussianReciprocalHorner.qmul_one_right x hx))
-  exact (qsub_congr (prefix_two z B hB) (qmul_congr (prefix_one z B hB) (prefix_one z B hB))).eqTrans
-    ((qsub_congr expand (.eqRefl _)).eqTrans (qadd_sub_cancel (qmul x x) x hx))
+  ipra_gauss_eq with [prefix_two z B hB, prefix_one z B hB]
 
 theorem normalization (z R B A : PTm n) (h : Γ ⊢[PRAAx] source z R B A) : Γ ⊢[PRAAx]
     crossEquivalent M constantF (GaussianGammaDensityMomentName.data z R B A zero) qone :=
