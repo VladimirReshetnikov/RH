@@ -57,17 +57,11 @@ theorem first_quotient_at_cutoff (s q o a b u v den floor X p : PTm n)
     let V := ap2 nameF s (data q o a b u v den zero)
     Γ ⊢[PRAAx] distanceBounded (eulerHead zero X p x) (quotient U V) (recurrenceError b zero) (unit s) := by
   intro x U V
-  let z := pairT X (pairT (cutoffData p zero x) (nameData s q o a b u v den))
-  let S := sum namedOrderBody zero z
-  have value : Γ ⊢[PRAAx] canonical (RawCharacterFractionalLogName.sample s q o a b u v den one) := by
-    unfold RawCharacterFractionalLogName.sample
-    exact sum_canonical _ _ _
-  have canon : Γ ⊢[PRAAx] canonical U := canonical_congr (sample_at s q o a b u v den one) value
-  have empty : Γ ⊢[PRAAx] S ≐ qzero := GaussianRationalFiniteSum.sum_zero _ _
-  have numer : Γ ⊢[PRAAx] qsub U S ≐ U :=
-    (qsub_congr (.eqRefl U) empty).eqTrans (qsub_zero_right U canon)
-  have step := euler_moment_against_refined_quotient s q o a b u v den floor X zero p hs hX hp hPrec
-  exact distance_congr (.eqRefl _) (qmul_congr numer (.eqRefl _)) (.eqRefl _) (.eqRefl _) step
+  have canon : Γ ⊢[PRAAx] canonical U := canonical_congr (sample_at s q o a b u v den one)
+    (by unfold RawCharacterFractionalLogName.sample; exact sum_canonical _ _ _)
+  exact distance_congr (.eqRefl _)
+    (qmul_congr ((qsub_congr (.eqRefl U) (GaussianRationalFiniteSum.sum_zero _ _)).eqTrans (qsub_zero_right U canon)) (.eqRefl _))
+    (.eqRefl _) (.eqRefl _) (euler_moment_against_refined_quotient s q o a b u v den floor X zero p hs hX hp hPrec)
 
 private theorem subst_boundDenominator {m : ℕ} (σ : Fin n → PTm m) (b : PTm n) :
     Syn.subst σ (denominatorLinear b) = denominatorLinear (Syn.subst σ b) := by
@@ -108,22 +102,20 @@ theorem diagonal_estimate (s q o a b u v den floor : PTm n) (hs : Γ ⊢[PRAAx] 
   let r := observationIndex s b zero
   let X := cutoff s b zero
   let p := clock s X b zero
-  let A := pw (allowance b zero) (succ zero)
   let B := two*denominatorLinear b
-  let g := binaryLength (A+B)
   have hrs : Γ ⊢[PRAAx] le s r := le_add_right _ _
-  have hB : Γ ⊢[PRAAx] le B (unit r) :=
-    le_trans (le_add_left B A)
-      (le_trans (binary_length_correct (A+B)).andE₁ (unit_monotone (le_add_left g s)))
-  have hX : Γ ⊢[PRAAx] le (namedCutoff r b zero) X := le_trans (named_cutoff_le_joint r b zero zero (le_refl _)) (cutoff_pays s s b zero (le_refl _))
-  have hp : Γ ⊢[PRAAx] le (namedClock r X b zero) p := le_trans (named_clock_le_joint r X b zero zero (le_refl _)) (clock_pays s s X b zero (le_refl _))
-  have raw := first_quotient_at_cutoff r q o a b u v den floor X p hs hX hp hB
-  have compare := distance_triangle_same _ _ _ _ _ _ (unit_positive r) raw (sampled_quotient r q o a b u v den hs hB)
-  have weakened := distance_radius_mono_den (unit_positive s) (unit_monotone hrs) compare
-  have late := point_at_later quotientF y s r (quotient_pointCN q o a b u v den hs) hrs
+  have hB : Γ ⊢[PRAAx] le B (unit r) := le_trans (le_add_left B _)
+    (le_trans (binary_length_correct (pw (allowance b zero) (succ zero)+B)).andE₁ (unit_monotone (le_add_left _ s)))
+  have compare := distance_triangle_same _ _ _ _ _ _ (unit_positive r)
+    (first_quotient_at_cutoff r q o a b u v den floor X p hs
+      (le_trans (named_cutoff_le_joint r b zero zero (le_refl _)) (cutoff_pays s s b zero (le_refl _)))
+      (le_trans (named_clock_le_joint r X b zero zero (le_refl _)) (clock_pays s s X b zero (le_refl _))) hB)
+    (sampled_quotient r q o a b u v den hs hB)
   exact distance_congr (RetainedVaryingEulerLogName.sample_at s q o a b u v den floor zero).eqSymm
     (.eqRefl _) (.eqRefl _) (.eqRefl _)
-    (distance_triangle_same _ _ _ _ _ _ (unit_positive s) weakened late)
+    (distance_triangle_same _ _ _ _ _ _ (unit_positive s)
+      (distance_radius_mono_den (unit_positive s) (unit_monotone hrs) compare)
+      (point_at_later quotientF y s r (quotient_pointCN q o a b u v den hs) hrs))
 
 /-- The actual zeroth Euler name is the same Gaussian value as the
 original strict-right named logarithmic quotient. -/
@@ -134,10 +126,9 @@ theorem named_quotient_agreement (q o a b u v den floor : PTm n) (hs : Γ ⊢[PR
     (RetainedVaryingEulerLogName.name_pointCN q o a b u v den floor zero hs)
     (quotient_pointCN q o a b u v den hs)
   ipra_enter with [h := hs] using [RawCharacterFractionalLogName.subst_source]
-  let sh (t : PTm n) := Syn.shift t
-  let Δ := Γ.map Fm.shift
-  simpa only [rawDiagonal,sh,Δ,Syn.shift,RetainedVaryingEulerLogName.subst_data,subst_diagonalCost,
+  simpa only [rawDiagonal,Syn.shift,RetainedVaryingEulerLogName.subst_data,subst_diagonalCost,
     subst_quotientData,PTm.subst_zero] using
-    diagonal_estimate (var 0) (sh q) (sh o) (sh a) (sh b) (sh u) (sh v) (sh den) (sh floor) h
+    diagonal_estimate (var 0) (Syn.shift q) (Syn.shift o) (Syn.shift a) (Syn.shift b)
+      (Syn.shift u) (Syn.shift v) (Syn.shift den) (Syn.shift floor) h
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedVaryingEulerLogFirstQuotient

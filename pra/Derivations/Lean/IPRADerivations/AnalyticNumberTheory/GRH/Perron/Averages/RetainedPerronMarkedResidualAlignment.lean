@@ -144,33 +144,26 @@ theorem computed_marked_right_and_residual (v y h q o z : PTm n)
       (sampledAverage c.observation y h q o) one (unit v))
   unfold usingMarkedContourSchedule
   intro v' b s J H r k O R N M leftScore top bottom leftData leftBudget a mark S L U D V B C Q pRes pPerron G T F P P' A K tPerron t
-  have hJ : Γ ⊢[PRAAx] le one J :=
-    le_trans Common.one_le_two (closing_geometry_guards (Γ := Γ) b s v').andE₁
-  have hH : Γ ⊢[PRAAx] le H (J+num 8) :=
-    le_congr (by dsimp only [H]; ipra_ring) (.eqRefl _)
-      (add_le_add_left J (le_of_eq_add (d := num 7) (by ipra_ring) : Γ ⊢[PRAAx] le one (num 8)))
-  have hk := original_split_floor r q J k (le_succ_self (Γ := Γ) k)
-  have budget : Γ ⊢[PRAAx] le one F :=
-    common_refinement_budget_at_height_positive pPerron y h G J J S U H T (dyadic (shell s))
-      (unit_positive (two*shell s))
-  have mesh : Γ ⊢[PRAAx] le one P := refinement_positive _ _ _ _ _ _
-  have alignment := common_refinement_for_root_mesh J J S U F P Q budget mesh (common_denominator_positive R)
+  have alignment := common_refinement_for_root_mesh (Γ := Γ) J J S U F P Q
+    (common_refinement_budget_at_height_positive pPerron y h G J J S U H T (dyadic (shell s))
+      (unit_positive (two*shell s)))
+    (refinement_positive _ _ _ _ _ _) (common_denominator_positive R)
   have residual := computed_report_residual_at y h q o J k H D P' K t z hy hh hq ho
-    hJ (le_refl H) hH hk (unit_positive v) alignment.andE₂.andE₁ (le_add_left _ _) (le_add_left _ _)
-  have right := computed_marked_right_average_with_clocks v y h q o z K ((F*P)*Q) t
-    hq ho hy hh (le_add_right _ _) alignment.andE₁ (le_add_right _ _)
-  let A' := commonClosureRefinement J J S U ((F*P)*Q)
-  have edge : Γ ⊢[PRAAx] quotientSample K y h q o J k (A'*S) H (A'*U) ≐
-      quotientSample K y h q o J k (A*S) H (A*U) := by
+    (le_trans Common.one_le_two (closing_geometry_guards (Γ := Γ) b s v').andE₁) (le_refl H)
+    (le_congr (by dsimp only [H]; ipra_ring) (.eqRefl _)
+      (add_le_add_left J (le_of_eq_add (d := num 7) (by ipra_ring) : Γ ⊢[PRAAx] le one (num 8))))
+    (original_split_floor r q J k (le_succ_self (Γ := Γ) k))
+    (unit_positive v) alignment.andE₂.andE₁ (le_add_left _ _) (le_add_left _ _)
+  have edge : Γ ⊢[PRAAx] quotientSample K y h q o J k (commonClosureRefinement J J S U ((F*P)*Q)*S) H
+      (commonClosureRefinement J J S U ((F*P)*Q)*U) ≐ quotientSample K y h q o J k (A*S) H (A*U) := by
     ipra_congr (quotientSample (var 0) (var 1) (var 2) (var 3) (var 4) (var 5)
       (var 6) (var 7) (var 8) (var 9) : PTm 10)
       with [.eqRefl K, .eqRefl y, .eqRefl h, .eqRefl q, .eqRefl o, .eqRefl J, .eqRefl k,
         congrMul alignment.andE₂.andE₂ (.eqRefl S), .eqRefl H, congrMul alignment.andE₂.andE₂ (.eqRefl U)]
-  have normalized : Γ ⊢[PRAAx] normalizeContour t z (quotientSample K y h q o J k (A'*S) H (A'*U)) ≐
-      normalizeContour t z (quotientSample K y h q o J k (A*S) H (A*U)) :=
-    qmul_congr (.eqRefl _) (negative_congr edge)
   exact .andI residual.andE₂.andE₂.andE₂.andE₂
-    (distance_congr normalized (.eqRefl _) (.eqRefl _) (.eqRefl _) right)
+    (distance_congr (qmul_congr (.eqRefl _) (negative_congr edge)) (.eqRefl _) (.eqRefl _) (.eqRefl _)
+      (computed_marked_right_average_with_clocks v y h q o z K ((F*P)*Q) t
+        hq ho hy hh (le_add_right _ _) alignment.andE₁ (le_add_right _ _)))
 
 /-- The original signed side combination after the right edge is removed.
 The remaining three edges carry their original orientation. -/
@@ -190,17 +183,12 @@ theorem sampled_average_against_signed_residue (t z s K y h q o J k H S L U E F 
       (normalizeContour t z (quotientSample K y h q o J k S H U)) (sampledAverage s y h q o) F D) :
     Γ ⊢[PRAAx] distanceBounded (sampledAverage s y h q o)
       (signedResidueAverage t z K y h q o J k S L U) (F+E) D := by
-  let bottom := horizontalSample K y h q o J k S L zero U
-  let top := horizontalSample K y h q o J k S L U zero
-  let left := RetainedLeftContourFold.quotientSample K y h q o J k S L U
-  let R := residues K y h q o J k S L U
-  let Q := quotientSample K y h q o J k S H U
-  have canonicalResidues : Γ ⊢[PRAAx] canonical R := by
-    unfold R residues RetainedRectangleResidueSampling.residueFold
+  have canonicalResidues : Γ ⊢[PRAAx] canonical (residues K y h q o J k S L U) := by
+    unfold residues RetainedRectangleResidueSampling.residueFold
     exact GaussianRationalFiniteSum.sum_canonical _ _ _
-  have formula := normalize_contour_residue_formula t z bottom top Q left R E D hD canonicalResidues residual
-  exact distance_triangle_same (sampledAverage s y h q o) (normalizeContour t z Q)
-    (signedResidueAverage t z K y h q o J k S L U) F E D hD (distance_symmetric _ _ _ _ hD right) formula
+  exact distance_triangle_same (sampledAverage s y h q o) (normalizeContour t z (quotientSample K y h q o J k S H U))
+    (signedResidueAverage t z K y h q o J k S L U) F E D hD (distance_symmetric _ _ _ _ hD right)
+    (normalize_contour_residue_formula t z _ _ _ _ _ E D hD canonicalResidues residual)
 
 /-- The actual marked schedule gives the residue and side-edge formula with
 error at most two over the requested dyadic denominator. -/
@@ -213,9 +201,9 @@ theorem computed_marked_signed_residue_average (v y h q o z : PTm n)
         c.denominator c.leftNumerator c.heightNumerator) two (unit v) := by
   intro c
   have estimates := computed_marked_right_and_residual v y h q o z hq ho hy hh
-  have formula := sampled_average_against_signed_residue c.turnClock z c.observation c.rowClock y h q o
-    c.splitHeight c.splitStage c.windowHeight c.denominator c.leftNumerator c.heightNumerator
-    one one (unit v) (unit_positive v) estimates.andE₁ estimates.andE₂
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _) formula
+  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
+    (sampled_average_against_signed_residue c.turnClock z c.observation c.rowClock y h q o
+      c.splitHeight c.splitStage c.windowHeight c.denominator c.leftNumerator c.heightNumerator
+      one one (unit v) (unit_positive v) estimates.andE₁ estimates.andE₂)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedPerronMarkedResidualAlignment

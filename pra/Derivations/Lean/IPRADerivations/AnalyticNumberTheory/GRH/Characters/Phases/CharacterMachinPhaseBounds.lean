@@ -25,7 +25,6 @@ open GaussianRationalMetric (bounded distanceBounded bounded_difference_iff qsub
 open GaussianRationalDistanceOrder (distance_symmetric distance_radius_mono distance_triangle_same)
 open GaussianRootAlgebra (equal_of_values equal_refl sub re_sub im_sub re_add im_add re_scale im_scale)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
-open LeanProofs.IPRA.Foundations.FiniteHausdorff (sum_mono)
 
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN)
@@ -41,14 +40,14 @@ def RayBound (Γ : List (Fm PTm n)) (B q A : PTm n) : Prop :=
     (Γ ⊢[PRAAx] le (B*a) (A*d))
 
 theorem rayBound_congr {B q r A : PTm n} (e : Γ ⊢[PRAAx] q ≐ r) (h : RayBound Γ B q A) :
-    RayBound Γ B r A := by
-  obtain ⟨a,d,hd,hq,hA⟩ := h
-  exact ⟨a,d,hd,represents_congr e (equal_refl _) (.eqRefl _) hq,hA⟩
+    RayBound Γ B r A :=
+  let ⟨a,d,hd,hq,hA⟩ := h
+  ⟨a,d,hd,represents_congr e (equal_refl _) (.eqRefl _) hq,hA⟩
 
 theorem rayBound_mono {B q A C : PTm n} (e : Γ ⊢[PRAAx] le A C) (h : RayBound Γ B q A) :
-    RayBound Γ B q C := by
-  obtain ⟨a,d,hd,hq,hA⟩ := h
-  exact ⟨a,d,hd,hq,le_trans hA (le_mul_mono e (le_refl d))⟩
+    RayBound Γ B q C :=
+  let ⟨a,d,hd,hq,hA⟩ := h
+  ⟨a,d,hd,hq,le_trans hA (le_mul_mono e (le_refl d))⟩
 
 private theorem rescale_ray {q a d e : PTm n}
     (h : Γ ⊢[PRAAx] represents q (scale a imaginaryCode) d) :
@@ -61,10 +60,9 @@ theorem rayBound_add {B q r A C : PTm n} (hq : RayBound Γ B q A) (hr : RayBound
   obtain ⟨a,d,hd,hqa,hA⟩ := hq
   obtain ⟨c,e,he,hrc,hC⟩ := hr
   have hden := positive_product d e hd he
-  have lhs := rescale_ray (e := e) hqa
-  have rhs := represents_congr (.eqRefl _) (equal_refl _) (mul_comm e d) (rescale_ray (e := d) hrc)
   refine ⟨a*e+c*d,d*e,hden,represents_congr (.eqRefl _) ?_ (.eqRefl _)
-    (qadd_represents _ _ _ _ _ hden lhs rhs),?_⟩
+    (qadd_represents _ _ _ _ _ hden (rescale_ray hqa)
+      (represents_congr (.eqRefl _) (equal_refl _) (mul_comm e d) (rescale_ray hrc))),?_⟩
   · apply equal_of_values <;> simp only [re_add,im_add,re_scale,im_scale] <;> ipra_simps <;> ring
   · ipra_le 𝔞 e * sl hA + 𝔞 d * sl hC
 
@@ -74,15 +72,14 @@ private theorem ray_distance_of_le (q r a c d A B : PTm n) (hd : Γ ⊢[PRAAx] l
     (hr : Γ ⊢[PRAAx] represents r (scale c imaginaryCode) d)
     (hle : Γ ⊢[PRAAx] le c a) (hA : Γ ⊢[PRAAx] le (B*a) (A*d)) :
     Γ ⊢[PRAAx] distanceBounded q r A B := by
-  let k := monus a c
-  have hk : Γ ⊢[PRAAx] a ≐ c+k := eq_add_of_le hle
-  have hn : Γ ⊢[PRAAx] normSq (sub (scale a imaginaryCode) (scale c imaginaryCode)) ≐ k*k := by
+  have hk : Γ ⊢[PRAAx] a ≐ c+monus a c := eq_add_of_le hle
+  have hn : Γ ⊢[PRAAx] normSq (sub (scale a imaginaryCode) (scale c imaginaryCode)) ≐ monus a c*monus a c := by
     apply deriveNat; rw [normSq_eval]
     simp only [re_sub,im_sub,re_scale,im_scale,imaginaryCode,eval_re_code,eval_im_code,ZT.toZ_ofNat]
     ipra_simps; rw [natEq hk]; ipra_simps; ring
   apply (bounded_difference_iff q r _ _ d A B hd hB hq hr).iffMpr
-  have hBk : Γ ⊢[PRAAx] le (B*k) (A*d) := by ipra_le sl hA + 𝔞 B * 𝔞 c with -𝔞 B * natEq hk
-  ipra_le sl hBk * (𝔞 (A*d) + 𝔞 (B*k)) with -𝔞 (B*B) * natEq hn
+  have hBk : Γ ⊢[PRAAx] le (B*monus a c) (A*d) := by ipra_le sl hA + 𝔞 B * 𝔞 c with -𝔞 B * natEq hk
+  ipra_le sl hBk * (𝔞 (A*d) + 𝔞 (B*monus a c)) with -𝔞 (B*B) * natEq hn
 
 theorem rayBound_distance {B q r A : PTm n} (hB : Γ ⊢[PRAAx] le one B)
     (hq : RayBound Γ B q A) (hr : RayBound Γ B r A) :
@@ -109,22 +106,16 @@ theorem normalized_difference_radius (f g : PR 2) (x y p : PTm n)
     (hy : RayBound Γ (num 5) (ap2 g p y) (num 12)) :
     Γ ⊢[PRAAx] bounded (ap2 (GaussianNamedDifference.nameF f g) p
       (GaussianNamedDifference.data x y)) (num 3) one := by
-  let u := unit p
-  let q := ap2 (GaussianNamedDifference.nameF f g) p (GaussianNamedDifference.data x y)
-  let r := qsub (ap2 f p x) (ap2 g p y)
-  have hU := unit_positive (Γ := Γ) p
-  have hden := positive_product (num 5) u one_le_five hU
-  have hn : Γ ⊢[PRAAx] distanceBounded q r (num 6) u :=
-    GaussianNamedDifference.sample_error f g x y p hf hg
-  have hzero := (distance_zero_iff r (num 12) (num 5) one_le_five).iffMpr (rayBound_distance one_le_five hx hy)
-  have hq : Γ ⊢[PRAAx] distanceBounded q r (num 30) (num 5*u) :=
-    distance_radius_mono _ _ _ _ _ _ hU hden (by ipra_le 0) hn
-  have hr : Γ ⊢[PRAAx] distanceBounded r qzero (num 12*u) (num 5*u) :=
-    distance_radius_mono _ _ _ _ _ _ one_le_five hden (by ipra_le 0) hzero
+  have hden := positive_product (num 5) (unit p) one_le_five (unit_positive (Γ := Γ) p)
   have h16 : Γ ⊢[PRAAx] unit (num 4) ≐ num 16 := pw_numeral 2 4
-  have hbudget : Γ ⊢[PRAAx] le ((num 30+num 12*u)*one) (num 3*(num 5*u)) := by
-    dsimp only [u]; ipra_le 3 * sl (unit_monotone hp) + 18 with 3 * natEq h16
-  exact (distance_zero_iff q (num 3) one (le_refl _)).iffMp
-    (distance_radius_mono _ _ _ _ _ _ hden (le_refl _) hbudget (distance_triangle_same _ _ _ _ _ _ hden hq hr))
+  have hbudget : Γ ⊢[PRAAx] le ((num 30+num 12*unit p)*one) (num 3*(num 5*unit p)) := by
+    ipra_le 3 * sl (unit_monotone hp) + 18 with 3 * natEq h16
+  exact (distance_zero_iff _ (num 3) one (le_refl _)).iffMp
+    (distance_radius_mono _ _ _ _ _ _ hden (le_refl _) hbudget
+      (distance_triangle_same _ _ _ _ _ _ hden
+        (distance_radius_mono _ _ _ _ _ _ (unit_positive p) hden (by ipra_le 0)
+          (GaussianNamedDifference.sample_error f g x y p hf hg))
+        (distance_radius_mono _ _ _ _ _ _ one_le_five hden (by ipra_le 0)
+          ((distance_zero_iff _ (num 12) (num 5) one_le_five).iffMpr (rayBound_distance one_le_five hx hy)))))
 
 end LeanProofs.IPRA.Analysis.CharacterMachinPhaseBounds
