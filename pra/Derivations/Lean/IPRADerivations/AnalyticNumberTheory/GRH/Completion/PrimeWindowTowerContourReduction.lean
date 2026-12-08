@@ -6,6 +6,12 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.PrimeWindowNea
 /-!
 # The tower statement from a bound for a circle mean of the model times a kernel
 
+Note. The mean bound assumed here is for the model alone. On the right half circle the kernel is
+large and the model is of size one, so that bound cannot be obtained from pointwise bounds at the
+sample points. The usable form subtracts the head of the class sum:
+`PrimeWindowTowerContourCorrected.correctedModel` and
+`PrimeWindowTowerContourNewman.tower_supply_of_newman_bound`.
+
 The polynomial model `newmanModel M e J k k' K` of the function of Newman's method has the value
 `1` at the pole `c`. For an inverse radius `X` and a kernel table `Q` of length `dq+1` in the
 variable `w` of the unit disk,

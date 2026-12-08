@@ -57,7 +57,7 @@ private theorem growth_radius_lower (q : PTm n) : Γ ⊢[PRAAx] le two (growthRa
 
 /-- A rational point on the half-radius circle about a query in the
 half disk stays inside the full near-one disk. -/
-private theorem circle_point (z w a L : PTm n)
+theorem circle_point (z w a L : PTm n)
     (hL : Γ ⊢[PRAAx] le one L)
     (hz : Γ ⊢[PRAAx] distanceBounded z a one (two*L))
     (hw : Γ ⊢[PRAAx] unitCircle w) :
