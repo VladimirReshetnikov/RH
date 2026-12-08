@@ -1,7 +1,6 @@
-import IPRADerivations.Analysis.Integration.RiemannSums.RiemannRefinement
 import IPRADerivations.Foundations.AuxiliaryEnvelope
 import IPRADerivations.Core.BlockSum
-import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.SumTactics
 
 /-!
 # The finite-grid integral under a uniform continuity modulus
@@ -31,7 +30,6 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GridIntegral
 
 open_ipra
-open LeanProofs.IPRA.Analysis.RiemannRefinement (fine_succ fine_zero)
 open LeanProofs.IPRA.Foundations.AuxiliaryEnvelope (sum_le_const)
 open LeanProofs.IPRA.BlockSum (qr_block)
 
@@ -104,8 +102,7 @@ theorem cell_dn {F C : PTm 2} {x N R e c : PTm n} (h : Γ ⊢[PRAAx] CellDn F C 
   ipra_qfind_upto R with
     (DnInv F C (Syn.shift c) (Syn.shift R) (Syn.shift x) (Syn.shift e) (var 0))
     (le_QF _ _) [DnInv]
-  · have z := natEq (sum_zero (Γ := Γ) (offB F) (pairT (c * R) x))
-    ipra_le 0 using rw [z]; ring
+  · ipra_sum_unfold!
   · ipra_step [ih, hj] with [h, hR, hc] using [subst_CellDn]
     have s := dn_at h (fine_lt hc hj)
     have q := natEq (congrInst2 C (qr_block (i := Syn.subst (fun i => var i.succ) c) hR hj).andE₁
@@ -126,25 +123,14 @@ abbrev LoInv (F C : PTm 2) (x R e k : PTm n) : Fm PTm n :=
 /-- `thm:integral` (`d = 1`), upper half: `∑_{i<NR} F(i) ≤ R ∑_{c<N} C(c) + N R e`. -/
 theorem grid_upper {F C : PTm 2} {x N R e : PTm n} (h : Γ ⊢[PRAAx] CellUp F C x N R e)
     (hR : Γ ⊢[PRAAx] R ≐ succ (pred R)) : Γ ⊢[PRAAx] UpInv F C x R e N := by
-  ipra_qfind_upto N with
-    (UpInv F C (Syn.shift x) (Syn.shift R) (Syn.shift e) (var 0)) (le_QF _ _) [UpInv]
-  · have z1 := natEq (fine_zero (Γ := Γ) F R x); have z2 := natEq (sum_zero (Γ := Γ) C x)
-    ipra_le 0 using rw [z1, z2]; ring
-  · ipra_step [ih, hk] with [h, hR] using [subst_CellUp]
-    have c := cell_up h hR (c := var 0) hk
-    ipra_le sl ih + sl c using
-      rw [natEq (fine_succ F (var 0) _ _), natEq (sum_succ' C (var 0) _)]; ipra_simps; ring
+  ipra_sum_lin [hk] with [h, hR] using [subst_CellUp]
+  have c := cell_up h hR (c := var 0) hk
+  ipra_le! with [c]
 
 /-- `thm:integral` (`d = 1`), lower half: `R ∑_{c<N} C(c) ≤ ∑_{i<NR} F(i) + N R e`. -/
 theorem grid_lower {F C : PTm 2} {x N R e : PTm n} (h : Γ ⊢[PRAAx] CellDn F C x N R e)
     (hR : Γ ⊢[PRAAx] R ≐ succ (pred R)) : Γ ⊢[PRAAx] LoInv F C x R e N := by
-  ipra_qfind_upto N with
-    (LoInv F C (Syn.shift x) (Syn.shift R) (Syn.shift e) (var 0)) (le_QF _ _) [LoInv]
-  · have z1 := natEq (fine_zero (Γ := Γ) F R x); have z2 := natEq (sum_zero (Γ := Γ) C x)
-    ipra_le 0 using rw [z1, z2]; ring
-  · ipra_step [ih, hk] with [h, hR] using [subst_CellDn]
-    have c := cell_dn h hR (c := var 0) hk
-    ipra_le sl ih + sl c using
-      rw [natEq (fine_succ F (var 0) _ _), natEq (sum_succ' C (var 0) _)]; ipra_simps; ring
+  ipra_sum_lin [hk] with [h, hR] using [subst_CellDn]
+  exact cell_dn h hR (c := var 0) hk
 
 end LeanProofs.IPRA.Analysis.GridIntegral

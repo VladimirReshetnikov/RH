@@ -1,5 +1,6 @@
 import IPRADerivations.Combinatorics.Fibonacci
 import IPRADerivations.Combinatorics.HockeyStick
+import IPRADerivations.Core.SumTactics
 
 /-!
 # Fibonacci numbers as diagonal sums of Pascal's triangle
@@ -65,25 +66,23 @@ theorem pt_two {j m : PTm n} (h : Γ ⊢[PRAAx] lt j (succ m)) :
 /-! ## The diagonal sums -/
 
 theorem diag_zero : Γ ⊢[PRAAx] diag (zero : PTm n) ≐ one := by
-  refine (sum_singleton dB zero).eqTrans ?_
-  rw [inst2_d]
+  ipra_sum_unfold using [inst2_d]
   exact gb_zero _
 
 theorem offd_zero : Γ ⊢[PRAAx] offd (zero : PTm n) ≐ zero := by
-  refine (sum_singleton eB zero).eqTrans ?_
-  rw [inst2_e]
+  ipra_sum_unfold using [inst2_e]
   exact (congrGb (monus_self _) (.eqRefl _)).eqTrans (gb_above (le_refl _))
 
 /-- `diag (m + 1) = 1 + offd m`. -/
 theorem diag_succ (m : PTm n) : Γ ⊢[PRAAx] diag (succ m) ≐ one + offd m := by
-  have s := sum_shift (Γ := Γ) dB (succ m) (succ m)
-  rw [inst2_d] at s
-  have c : Γ ⊢[PRAAx] ap2 (sumF (shiftBody dB)) (succ m) (succ m) ≐ ap2 (sumF eB) (succ m) m := by
-    refine sum_congr_bounded (shiftBody dB) eB (succ m) m (succ m) (.allI (.impI ?_))
-    have es : Syn.shift (succ m) = succ (Syn.shift m) := by simp [Syn.shift]
-    rw [es]
+  have s : Γ ⊢[PRAAx] diag (succ m) ≐ one + ap2 (sumF (shiftBody dB)) (succ m) (succ m) := by
+    ipra_sum_shift using [inst2_d]
+    ipra_rw [gb_zero _]
+  have c : Γ ⊢[PRAAx] ap2 (sumF (shiftBody dB)) (succ m) (succ m) ≐ offd m := by
+    refine sum_congr_bounded (shiftBody dB) eB (succ m) m (succ m) ?_
+    ipra_enter [_hi]
     exact pt_one _ _
-  exact s.eqTrans (congrAdd (gb_zero _) c)
+  exact s.eqTrans (congrAdd (.eqRefl _) c)
 
 theorem diag_one : Γ ⊢[PRAAx] diag (succ (zero : PTm n)) ≐ one :=
   (diag_succ zero).eqTrans ((congrAdd (.eqRefl _) offd_zero).eqTrans (add_zero _))
@@ -91,24 +90,20 @@ theorem diag_one : Γ ⊢[PRAAx] diag (succ (zero : PTm n)) ≐ one :=
 /-- `diag (m + 2) = 1 + (offd m + diag m)`. -/
 theorem diag_succ_succ (m : PTm n) :
     Γ ⊢[PRAAx] diag (succ (succ m)) ≐ one + (offd m + diag m) := by
-  have s := sum_shift (Γ := Γ) dB (succ (succ m)) (succ (succ m))
-  rw [inst2_d] at s
+  have s : Γ ⊢[PRAAx] diag (succ (succ m)) ≐
+      one + ap2 (sumF (shiftBody dB)) (succ (succ m)) (succ (succ m)) := by
+    ipra_sum_shift using [inst2_d]
+    ipra_rw [gb_zero _]
   have l := sum_succ' (Γ := Γ) (shiftBody dB) (succ m) (succ (succ m))
   rw [inst2_shiftBody, inst2_d] at l
-  have hk : Γ ⊢[PRAAx] le (succ zero) (succ (succ m)) :=
-    le_of_eq_add (d := succ m) (by ipra_ring)
   have z : Γ ⊢[PRAAx] gb (monus (succ (succ m)) (succ (succ m))) (succ (succ m)) ≐ zero :=
-    (congrGb (monus_self _) (.eqRefl _)).eqTrans (gb_above hk)
+    (congrGb (monus_self _) (.eqRefl _)).eqTrans (gb_above (by ipra_le!))
   have c : Γ ⊢[PRAAx] ap2 (sumF (shiftBody dB)) (succ m) (succ (succ m)) ≐
       ap2 (sumF (addBody eB dB)) (succ m) m := by
-    refine sum_congr_bounded (shiftBody dB) (addBody eB dB) (succ (succ m)) m (succ m) (.allI (.impI ?_))
-    have es : Syn.shift (succ m) = succ (Syn.shift m) := by simp [Syn.shift]
-    have es2 : Syn.shift (succ (succ m)) = succ (succ (Syn.shift m)) := by simp [Syn.shift]
-    rw [es2, es]
-    exact pt_two Prf.hyp0
-  have a := sum_add (Γ := Γ) eB dB (succ m) m
-  refine s.eqTrans (congrAdd (gb_zero _) ?_)
-  exact l.eqTrans ((congrAdd (c.eqTrans a) z).eqTrans (add_zero _))
+    refine sum_congr_bounded (shiftBody dB) (addBody eB dB) (succ (succ m)) m (succ m) ?_
+    ipra_enter [hi]
+    exact pt_two hi
+  ipra_alg with [s, l, z, c, sum_add (Γ := Γ) eB dB (succ m) m]
 
 /-- `diag (m + 2) = diag (m + 1) + diag m`. -/
 theorem diag_rec (m : PTm n) : Γ ⊢[PRAAx] diag (succ (succ m)) ≐ diag (succ m) + diag m := by

@@ -1,5 +1,5 @@
 import IPRADerivations.Probability.TruncationEstimate
-import IPRADerivations.Core.Fubini
+import IPRADerivations.Core.SumTactics
 
 /-!
 # The Vitali truncation estimate and bounded convergence
@@ -30,7 +30,6 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Probability.VitaliEstimate
 
 open_ipra
-open LeanProofs.IPRA.Probability.Expectation (inst2_mul')
 open LeanProofs.IPRA.Probability.TruncationEstimate (le_cap_add_tail)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -65,12 +64,7 @@ abbrev VInv (η K J x : PTm n) : Fm PTm n :=
       ap2 (sumF (w * (b * e₃))) J x)
 
 theorem vitali_base (η K x : PTm n) : Γ ⊢[PRAAx] VInv w d a b e₁ e₂ e₃ η K zero x := by
-  have z₀ := natEq (sum_zero (Γ := Γ) (w * d) x)
-  have z₁ := natEq (sum_zero (Γ := Γ) w x)
-  have z₂ := natEq (sum_zero (Γ := Γ) (w * e₁) x)
-  have z₃ := natEq (sum_zero (Γ := Γ) (w * (a * e₂)) x)
-  have z₄ := natEq (sum_zero (Γ := Γ) (w * (b * e₃)) x)
-  ipra_le 0 using linear_combination 𝔟 η * z₁ + 2 * 𝔟 K * z₂ + z₃ + z₄ - z₀
+  ipra_sum_unfold!
 
 theorem vitali_step {η K J x : PTm n}
     (hpt : Γ ⊢[PRAAx] le (inst2 w J x * inst2 d J x)
@@ -78,20 +72,7 @@ theorem vitali_step {η K J x : PTm n}
         inst2 w J x * (inst2 a J x * inst2 e₂ J x) + inst2 w J x * (inst2 b J x * inst2 e₃ J x)))
     (ih : Γ ⊢[PRAAx] VInv w d a b e₁ e₂ e₃ η K J x) :
     Γ ⊢[PRAAx] VInv w d a b e₁ e₂ e₃ η K (succ J) x := by
-  have s₀ := sum_succ' (Γ := Γ) (w * d) J x
-  rw [inst2_mul'] at s₀
-  have s₂ := sum_succ' (Γ := Γ) (w * e₁) J x
-  rw [inst2_mul'] at s₂
-  have s₃ := sum_succ' (Γ := Γ) (w * (a * e₂)) J x
-  rw [inst2_mul', inst2_mul'] at s₃
-  have s₄ := sum_succ' (Γ := Γ) (w * (b * e₃)) J x
-  rw [inst2_mul', inst2_mul'] at s₄
-  have a₀ := natEq s₀
-  have a₁ := natEq (sum_succ' (Γ := Γ) w J x)
-  have a₂ := natEq s₂
-  have a₃ := natEq s₃
-  have a₄ := natEq s₄
-  ipra_le sl ih + sl hpt using linear_combination 𝔟 η * a₁ + 2 * 𝔟 K * a₂ + a₃ + a₄ - a₀
+  ipra_sum_unfold! with [ih, hpt]
 
 theorem vitali_guard {η K J N x : PTm n}
     (hJ : Γ ⊢[PRAAx] le (succ J) N)
@@ -149,22 +130,11 @@ theorem bounded_convergence (w d a b e₁ : PTm 2) {η M N x : PTm n}
     (ha : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ le (inst2 a (var 0) (Syn.shift x)) (Syn.shift M)))
     (hb : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ le (inst2 b (var 0) (Syn.shift x)) (Syn.shift M))) :
     Γ ⊢[PRAAx] le (ap2 (sumF (w * d)) N x) (η * ap2 (sumF w) N x + two * M * ap2 (sumF (w * e₁)) N x) := by
-  -- with `K = M` the tail events are empty, so the tail bodies can be the constant `0`
-  have t₂ : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
-      (lt (Syn.shift M) (inst2 a (var 0) (Syn.shift x)) ⟶ (inst2 (zero : PTm 2) (var 0) (Syn.shift x) ≐ one))) :=
-    .allI (.impI (.impI (le_lt_absurd _ (Prf.impE ha.allOpen.wk.wk Prf.hyp1) Prf.hyp0)))
-  have t₃ : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
-      (lt (Syn.shift M) (inst2 b (var 0) (Syn.shift x)) ⟶ (inst2 (zero : PTm 2) (var 0) (Syn.shift x) ≐ one))) :=
-    .allI (.impI (.impI (le_lt_absurd _ (Prf.impE hb.allOpen.wk.wk Prf.hyp1) Prf.hyp0)))
-  have v := vitali w d a b e₁ zero zero hd h₁ t₂ t₃
-  -- the two tail sums vanish
-  have z : ∀ c : PTm 2, Γ ⊢[PRAAx] ap2 (sumF (w * (c * zero))) N x ≐ zero := fun c => by
-    refine (sum_congr_bounded (w * (c * zero)) (zero : PTm 2) x x N (.allI (.impI ?_))).eqTrans (sum_zeroB _ _)
-    have e : inst2 (zero : PTm 2) (var 0 : PTm (n + 1)) (Syn.shift x) = zero := by simp [inst2]
-    rw [inst2_mul', inst2_mul', e]
-    exact (congrMul (.eqRefl _) (mul_zero _)).eqTrans (mul_zero _)
-  have z₂ := natEq (z a)
-  have z₃ := natEq (z b)
-  ipra_le sl v using linear_combination -z₂ - z₃
+  ipra_sum_lin [hi]
+  have v := vitali_pt (w := inst2 w (var 0) (Syn.shift x)) (e₂ := zero) (e₃ := zero)
+    (hd.allOpen.wk.impE hi) (h₁.allOpen.wk.impE hi)
+    (.impI (le_lt_absurd _ (ha.allOpen.wk.impE hi).wk Prf.hyp0))
+    (.impI (le_lt_absurd _ (hb.allOpen.wk.impE hi).wk Prf.hyp0))
+  ipra_le! with [v] using [Syn.shift]
 
 end LeanProofs.IPRA.Probability.VitaliEstimate

@@ -1,5 +1,4 @@
-import IPRADerivations.Core.SumSplit
-import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.SumTactics
 
 /-!
 # Finite orthogonality by pairing (`isoperimetric_ipra`, `lem:ortho`)
@@ -37,8 +36,6 @@ namespace LeanProofs.IPRA.Geometry.RootOrthogonality
 open_ipra
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk _ t)
 
 /-! ## A universal hypothesis under a binder -/
 
@@ -79,14 +76,8 @@ theorem sum_pair_congr (f₁ f₂ g₁ g₂ : PTm 2) {N x₁ x₂ y₁ y₂ : PT
         inst2 g₁ (var 0) (Syn.shift y₁) + inst2 g₂ (var 0) (Syn.shift y₂)))) :
     Γ ⊢[PRAAx] ap2 (sumF f₁) N x₁ + ap2 (sumF f₂) N x₂ ≐
       ap2 (sumF g₁) N y₁ + ap2 (sumF g₂) N y₂ := by
-  ipra_qfind_upto N with (ap2 (sumF f₁) (var 0) (Syn.shift x₁) + ap2 (sumF f₂) (var 0) (Syn.shift x₂) ≐
-      ap2 (sumF g₁) (var 0) (Syn.shift y₁) + ap2 (sumF g₂) (var 0) (Syn.shift y₂))
-  · ipra_lc natEq (sum_zero (Γ := Γ) f₁ x₁) + natEq (sum_zero (Γ := Γ) f₂ x₂) -
-      natEq (sum_zero (Γ := Γ) g₁ y₁) - natEq (sum_zero (Γ := Γ) g₂ y₂)
-  · ipra_step [ih, hlt]
-    ipra_lc [Syn.shift] natEq (sum_succ' f₁ (var 0) (Syn.shift x₁)) + natEq (sum_succ' f₂ (var 0) (Syn.shift x₂)) -
-      natEq (sum_succ' g₁ (var 0) (Syn.shift y₁)) - natEq (sum_succ' g₂ (var 0) (Syn.shift y₂)) +
-      natEq ih + natEq (Prf.impE H.allOpen.wk2 hlt)
+  ipra_sum_lin [hlt]
+  exact H.allOpen.wk.impE hlt
 
 /-! ## One block -/
 
@@ -136,8 +127,8 @@ theorem block_cancel {M x : PTm n} (B : PTm n) (H : Γ ⊢[PRAAx] antiF p q M x)
       have h' := allE_under H (Syn.shift B + var 0)
       simp [subst_repl_shift, Syn.repl_zero] at h'
       exact h'.wk)
-  refine (sum_split (offB p) M M (pairT B x)).eqTrans (.eqTrans ?_ (sum_split (offB q) M M (pairT B x)).eqSymm)
-  ipra_lc natEq key
+  ipra_sum_split
+  ipra_alg with [key]
 
 end Blocks
 
@@ -148,11 +139,8 @@ theorem blocks_step (p q : PTm 2) {M x K : PTm n}
     (ih : Γ ⊢[PRAAx] ap2 (sumF p) (K * (M + M)) x ≐ ap2 (sumF q) (K * (M + M)) x)
     (H : Γ ⊢[PRAAx] antiF p q M x) :
     Γ ⊢[PRAAx] ap2 (sumF p) (succ K * (M + M)) x ≐ ap2 (sumF q) (succ K * (M + M)) x := by
-  have eb : Γ ⊢[PRAAx] succ K * (M + M) ≐ K * (M + M) + (M + M) := by
-    ipra_ring
-  have sp := (congrAp2 (sumF p) eb (.eqRefl x)).eqTrans (sum_split p (K * (M + M)) (M + M) x)
-  have sq := (congrAp2 (sumF q) eb (.eqRefl x)).eqTrans (sum_split q (K * (M + M)) (M + M) x)
-  exact sp.eqTrans ((congrAdd ih (block_cancel p q (K * (M + M)) H)).eqTrans sq.eqSymm)
+  ipra_sum_split (K * (M + M)) (M + M)
+  ipra_alg with [ih, block_cancel p q (K * (M + M)) H]
 
 /-- The induction formula; variable `0` is the number of blocks. -/
 abbrev blocksF (p q : PTm 2) (M x : PTm n) : Fm PTm (n + 1) :=
@@ -163,10 +151,7 @@ abbrev blocksF (p q : PTm 2) (M x : PTm n) : Fm PTm (n + 1) :=
 positive and the negative parts have equal sums, `∑_{j < K·2M} z(j) = 0`. -/
 theorem blocks_cancel (p q : PTm 2) {M x : PTm n} (K : PTm n) (H : Γ ⊢[PRAAx] antiF p q M x) :
     Γ ⊢[PRAAx] ap2 (sumF p) (K * (M + M)) x ≐ ap2 (sumF q) (K * (M + M)) x := by
-  ipra_qfind_at K with (blocksF p q M x)
-  · exact (congrAp2 (sumF p) (zero_mul _) (.eqRefl x)).eqTrans ((sum_zero p x).eqTrans
-      ((sum_zero q x).eqSymm.eqTrans (congrAp2 (sumF q) (zero_mul _) (.eqRefl x)).eqSymm))
-  · ipra_step [ih]
-    exact blocks_step p q ih (shift_anti p q M x ▸ H.shift).wk
+  ipra_sum_lin on K [_hi]
+  exact block_cancel p q (var 0 * _) (shift_anti p q M x ▸ H.shift).wk
 
 end LeanProofs.IPRA.Geometry.RootOrthogonality

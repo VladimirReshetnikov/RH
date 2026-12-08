@@ -1,5 +1,4 @@
-import IPRADerivations.Core.SumLemmas
-import IPRADerivations.Core.OrderCertificates
+import IPRADerivations.Core.SumTactics
 
 /-!
 # The Bernstein coefficient certificate
@@ -32,17 +31,13 @@ open_ipra
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-local notation "𝔟" t:max => Groth.ι (IPRA.Q.mk _ t)
-
 /-! ## Weighted sums -/
 
 theorem weighted_step {h w : PTm 2} {k x K : PTm n}
     (hk : Γ ⊢[PRAAx] le (inst2 h k x) (K * inst2 w k x))
     (ih : Γ ⊢[PRAAx] le (ap2 (sumF h) k x) (K * ap2 (sumF w) k x)) :
     Γ ⊢[PRAAx] le (ap2 (sumF h) (succ k) x) (K * ap2 (sumF w) (succ k) x) := by
-  have e₁ := natEq (sum_succ' (Γ := Γ) h k x)
-  have e₂ := natEq (sum_succ' (Γ := Γ) w k x)
-  ipra_le sl ih + sl hk using rw [e₁, e₂]; ring
+  ipra_sum_unfold! with [ih, hk]
 
 theorem weighted_guard {h w : PTm 2} {k x K N : PTm n} (hkN : Γ ⊢[PRAAx] le (succ k) N)
     (hk : Γ ⊢[PRAAx] le (inst2 h k x) (K * inst2 w k x))
@@ -55,18 +50,8 @@ theorem weighted_bound {h w : PTm 2} {N x K : PTm n}
     (hp : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       le (inst2 h (var 0) (Syn.shift x)) (Syn.shift K * inst2 w (var 0) (Syn.shift x)))) :
     Γ ⊢[PRAAx] le (ap2 (sumF h) N x) (K * ap2 (sumF w) N x) := by
-  have hall : Γ ⊢[PRAAx] Fm.all (le (var 0) (Syn.shift N) ⟶
-      le (ap2 (sumF h) (var 0) (Syn.shift x)) (Syn.shift K * ap2 (sumF w) (var 0) (Syn.shift x))) := by
-    ipra_qfind (⟨le_QF _ _, le_QF _ _⟩) [subst_le, subst_ap2]
-    · refine .impI ?_
-      have z₁ := natEq (sum_zero (Γ := le zero N :: Γ) h x)
-      have z₂ := natEq (sum_zero (Γ := le zero N :: Γ) w x)
-      ipra_le 0 using rw [z₁, z₂]; ring
-    · exact .impI (weighted_guard Prf.hyp0 (Prf.impE hp.allOpen.wk.wk Prf.hyp0) Prf.hyp1)
-  have a := Prf.allE N hall
-  simp only [Fm.subst_imp, subst_le, subst_ap2, PTm.subst_mul, Syn.subst_var, Syn.inst_zero,
-    Syn.subst_inst_shift, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] at a
-  exact .impE a (le_refl N)
+  ipra_sum_lin [hlt]
+  exact hp.allOpen.wk.impE hlt
 
 /-- The evaluation bound: with weights of total `W` (partition of unity), `h_i ≤ K w_i` gives
 `∑ h ≤ K W`. -/
@@ -74,18 +59,15 @@ theorem convex_bound {h w : PTm 2} {N x K W : PTm n}
     (hp : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       le (inst2 h (var 0) (Syn.shift x)) (Syn.shift K * inst2 w (var 0) (Syn.shift x))))
     (hW : Γ ⊢[PRAAx] ap2 (sumF w) N x ≐ W) :
-    Γ ⊢[PRAAx] le (ap2 (sumF h) N x) (K * W) := by
-  have h₁ := weighted_bound hp
-  have e := natEq hW
-  ipra_le sl h₁ using rw [e]
+    Γ ⊢[PRAAx] le (ap2 (sumF h) N x) (K * W) :=
+  le_congr (.eqRefl _) (congrMul (.eqRefl _) hW) (weighted_bound hp)
 
 /-! ## Ramp weights and the Bernstein contraction -/
 
 theorem ramp_step {h : PTm 2} {k x K : PTm n} (hk : Γ ⊢[PRAAx] le (inst2 h k x) (K * succ k))
     (ih : Γ ⊢[PRAAx] le (two * ap2 (sumF h) k x) (K * (k * succ k))) :
     Γ ⊢[PRAAx] le (two * ap2 (sumF h) (succ k) x) (K * (succ k * succ (succ k))) := by
-  have e₁ := natEq (sum_succ' (Γ := Γ) h k x)
-  ipra_le sl ih + 2 * sl hk using rw [e₁]; ring
+  ipra_sum_unfold! with [ih, hk]
 
 theorem ramp_guard {h : PTm 2} {k x K N : PTm n} (hkN : Γ ⊢[PRAAx] le (succ k) N)
     (hk : Γ ⊢[PRAAx] le (inst2 h k x) (K * succ k))
@@ -98,17 +80,9 @@ theorem ramp_bound {h : PTm 2} {N x K : PTm n}
     (hp : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       le (inst2 h (var 0) (Syn.shift x)) (Syn.shift K * succ (var 0)))) :
     Γ ⊢[PRAAx] le (two * ap2 (sumF h) N x) (K * (N * succ N)) := by
-  have hall : Γ ⊢[PRAAx] Fm.all (le (var 0) (Syn.shift N) ⟶
-      le (two * ap2 (sumF h) (var 0) (Syn.shift x)) (Syn.shift K * (var 0 * succ (var 0)))) := by
-    ipra_qfind (⟨le_QF _ _, le_QF _ _⟩) [subst_le, subst_ap2]
-    · refine .impI ?_
-      have z₁ := natEq (sum_zero (Γ := le zero N :: Γ) h x)
-      ipra_le 0 using rw [z₁]; ring
-    · exact .impI (ramp_guard Prf.hyp0 (Prf.impE hp.allOpen.wk.wk Prf.hyp0) Prf.hyp1)
-  have a := Prf.allE N hall
-  simp only [Fm.subst_imp, subst_le, subst_ap2, PTm.subst_mul, Syn.subst_var, Syn.inst_zero,
-    Syn.subst_inst_shift, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] at a
-  exact .impE a (le_refl N)
+  ipra_sum_lin [hlt]
+  have h1 := hp.allOpen.wk.impE hlt
+  ipra_le! with [h1] using [Syn.shift]
 
 /-- The contraction of `eq:Bernsteinrec`: for the lower block `h_i ≤ K (i + 1)`, `i < j`, and the reflected
 upper block `g_i ≤ K (i + 1)`, `i < m`, the numerator satisfies `2 (∑ h + ∑ g) ≤ K (j + m)(j + m + 1)`. -/
@@ -118,8 +92,6 @@ theorem bernstein_contraction {h g : PTm 2} {j m x y K : PTm n}
     (hg : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift m) ⟶
       le (inst2 g (var 0) (Syn.shift y)) (Syn.shift K * succ (var 0)))) :
     Γ ⊢[PRAAx] le (two * (ap2 (sumF h) j x + ap2 (sumF g) m y)) (K * ((j + m) * succ (j + m))) := by
-  have r₁ := ramp_bound hh
-  have r₂ := ramp_bound hg
-  ipra_le sl r₁ + sl r₂ + 2 * 𝔟 K * 𝔟 j * 𝔟 m
+  ipra_le! with [ramp_bound hh, ramp_bound hg]
 
 end LeanProofs.IPRA.Analysis.BernsteinContraction
