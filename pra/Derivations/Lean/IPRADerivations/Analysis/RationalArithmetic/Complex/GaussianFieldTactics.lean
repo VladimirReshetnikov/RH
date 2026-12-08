@@ -435,6 +435,18 @@ theorem normSq_code_ofNat_im (y : PTm n) :
     map_zero, map_mul]
   ring
 
+theorem normSq_code_neg_re (x y : ZT n) :
+    Γ ⊢[PRAAx] normSq (code (-x) y) ≐ normSq (code x y) := by
+  apply deriveNat
+  simp only [ComplexLogarithmRemainder.normSq_code, ZT.toZ_neg]
+  ring
+
+theorem normSq_code_neg_im (x y : ZT n) :
+    Γ ⊢[PRAAx] normSq (code x (-y)) ≐ normSq (code x y) := by
+  apply deriveNat
+  simp only [ComplexLogarithmRemainder.normSq_code, ZT.toZ_neg]
+  ring
+
 theorem normSq_scale_oneCode (t : PTm n) :
     Γ ⊢[PRAAx] normSq (scale t oneCode) ≐ t * t :=
   (normSq_scale t oneCode).eqTrans ((congrMul (.eqRefl _) normSq_one).eqTrans (Common.mul_one_right (t * t)))
@@ -474,6 +486,8 @@ private theorem gft_wk_nil {φ : Fm PTm n} :
     ∀ {Δ : List (Fm PTm n)}, (([] : List (Fm PTm n)) ⊢[PRAAx] φ) → (Δ ⊢[PRAAx] φ)
   | [], h => h
   | _ :: _, h => (gft_wk_nil h).wk
+private theorem gft_wk {φ : Fm PTm n} (ψ : Fm PTm n) (h : Γ ⊢[PRAAx] φ) :
+    (ψ :: Γ) ⊢[PRAAx] φ := h.wk
 private theorem gft_eq_refl {a : PTm n} : Γ ⊢[PRAAx] a ≐ a := .eqRefl a
 private theorem gft_eq_symm {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) : Γ ⊢[PRAAx] b ≐ a := h.eqSymm
 private theorem gft_eq_trans {a b c : PTm n} (h1 : Γ ⊢[PRAAx] a ≐ b) (h2 : Γ ⊢[PRAAx] b ≐ c) :
@@ -691,9 +705,11 @@ private partial def weakenSuffix? (e Γ' curΓ : Expr) (fuel : Nat := 12) :
   if fuel == 0 then return none
   let ΓW ← withTransparency .reducible (whnf curΓ)
   if ΓW.isAppOfArity ``List.cons 3 then
-    let tl := ΓW.getAppArgs[2]!
+    let args := ΓW.getAppArgs
+    let ψ := args[1]!
+    let tl := args[2]!
     if let some inner ← weakenSuffix? e Γ' tl (fuel - 1) then
-      return some (← mkAppM ``LeanProofs.ConciseIPRA.Prf.wk #[inner])
+      return some (← mkAppM ``gft_wk #[ψ, inner])
   return none
 
 private def collectHypProofs? (e : Expr) (n Γ : Expr) : MetaM (Option Expr) := do
@@ -781,11 +797,52 @@ private partial def harvestSequentHints (n Γ : Expr) (curΓ : Expr) (wrapWk : E
     let pf ← wrapWk hyp0
     let acc1 := acc.push (pf, ← instantiateMVars φ)
     let wrapNext : Expr → MetaM Expr := fun e => do
-      let e' ← mkAppM ``LeanProofs.ConciseIPRA.Prf.wk #[e]
+      let e' ← mkAppM ``gft_wk #[φ, e]
       wrapWk e'
     harvestSequentHints n Γ tl wrapNext (fuel - 1) acc1
   else
     return acc
+
+private def isKnownFormulaHead (φ : Expr) : Bool :=
+  (matchLe? φ).isSome || (matchLt? φ).isSome || (matchFmEq? φ).isSome ||
+  (matchCanonical? φ).isSome || (matchWellFormed? φ).isSome ||
+  (matchRepresents? φ).isSome || (matchScalarRepresents? φ).isSome ||
+  (matchEqual? φ).isSome || (matchZTEq? φ).isSome ||
+  (matchBounded? φ).isSome || (matchDistanceBounded? φ).isSome ||
+  (matchNormLower? φ).isSome
+
+private def isFormulaConnective (φ : Expr) : Bool :=
+  φ.isAppOfArity ``LeanProofs.ConciseIPRA.Fm.and 4 ||
+  φ.isAppOfArity ``LeanProofs.ConciseIPRA.Fm.imp 4 ||
+  φ.isAppOfArity ``LeanProofs.ConciseIPRA.Fm.or 4 ||
+  φ.isAppOfArity ``LeanProofs.ConciseIPRA.Fm.all 3 ||
+  φ.isAppOfArity ``LeanProofs.ConciseIPRA.Fm.ex 3 ||
+  φ.isAppOfArity ``LeanProofs.ConciseIPRA.Fm.bot 2 ||
+  φ.isAppOfArity ``LeanProofs.IPRA.neg 3
+
+private partial def peelKnownFormula? (φ : Expr) (fuel : Nat := 3) : MetaM (Option Expr) := do
+  let cur ← instantiateMVars φ
+  if isKnownFormulaHead cur then return some cur
+  if fuel == 0 || isFormulaConnective cur then return none
+  let curW ← withTransparency .reducible (whnfCore cur)
+  if curW != cur then
+    return ← peelKnownFormula? curW (fuel - 1)
+  if cur.isLet || cur.isFVar then
+    let next? ← match cur with
+      | .letE _ _ val body _ => pure (some (peelLetE (body.instantiate1 val)))
+      | .fvar fv => fv.getValue?
+      | _ => pure none
+    if let some u := next? then
+      return ← peelKnownFormula? u (fuel - 1)
+    return none
+  if let some c := cur.getAppFn.constName? then
+    let env ← getEnv
+    if let some (.defnInfo d) := env.find? c then
+      let ok := match d.hints with | .opaque => false | _ => true
+      if d.all.length == 1 && ok then
+        if let some u ← Meta.unfoldDefinition? cur then
+          return ← peelKnownFormula? (peelLetE u) (fuel - 1)
+  return none
 
 private def registerHint (ctx : GFTContext) (h hφ : Expr) (isExplicit : Bool) :
     MetaM GFTContext := do
@@ -793,37 +850,42 @@ private def registerHint (ctx : GFTContext) (h hφ : Expr) (isExplicit : Bool) :
   c := { c with allHints := c.allHints.push (h, hφ) }
   if isExplicit then
     c := { c with explicitHints := c.explicitHints.push (h, hφ) }
-  if let some (a, b) := matchLe? hφ then
+  let hφEff ←
+    if isKnownFormulaHead hφ || isFormulaConnective hφ then
+      pure hφ
+    else
+      pure ((← peelKnownFormula? hφ 3).getD hφ)
+  if let some (a, b) := matchLe? hφEff then
     if ptmNumVal? a == some 1 then
       c := { c with leOne := c.leOne.push (b, h) }
     else
       c := { c with leAny := c.leAny.push (a, b, h) }
-  else if let some (a, b) := matchLt? hφ then
+  else if let some (a, b) := matchLt? hφEff then
     c := { c with ltAny := c.ltAny.push (a, b, h) }
-  else if let some (a, b) := matchFmEq? hφ then
+  else if let some (a, b) := matchFmEq? hφEff then
     c := { c with eqHints := c.eqHints.push (a, b, h) }
     if isExplicit then
       c := { c with explicitEqHints := c.explicitEqHints.push (a, b, h) }
     if b.isAppOfArity ``LeanProofs.ConciseIPRA.PTm.succ 2 then
       c := { c with eqSucc := c.eqSucc.push (a, b.getAppArgs[1]!, h) }
-  else if let some q := matchCanonical? hφ then
+  else if let some q := matchCanonical? hφEff then
     let hfst ← mkAppOptM ``gft_wf_fst_of_can #[some ctx.n, some ctx.Γ, some q, some h]
     let hsnd ← mkAppOptM ``gft_wf_snd_of_can #[some ctx.n, some ctx.Γ, some q, some h]
     c := { c with
       canonHints := c.canonHints.push (q, h)
       wfHints := c.wfHints.push (← mkAppM ``LeanProofs.IPRA.fstT #[q], hfst)
         |>.push (← mkAppM ``LeanProofs.IPRA.sndT #[q], hsnd) }
-  else if let some x := matchWellFormed? hφ then
+  else if let some x := matchWellFormed? hφEff then
     c := { c with wfHints := c.wfHints.push (x, h) }
-  else if let some (q, a, E) := matchRepresents? hφ then
+  else if let some (q, a, E) := matchRepresents? hφEff then
     c := { c with repHints := c.repHints.push (q, a, E, h) }
-  else if let some (ch, a, A) := matchScalarRepresents? hφ then
+  else if let some (ch, a, A) := matchScalarRepresents? hφEff then
     c := { c with scalarRepHints := c.scalarRepHints.push (ch, a, A, h) }
-  else if let some (a, b) := matchEqual? hφ then
+  else if let some (a, b) := matchEqual? hφEff then
     c := { c with equalHints := c.equalHints.push (a, b, h) }
-  else if let some (u, v) := matchZTEq? hφ then
+  else if let some (u, v) := matchZTEq? hφEff then
     c := { c with ztEqHints := c.ztEqHints.push (u, v, h) }
-  else if let some (q, R) := matchNormLower? hφ then
+  else if let some (q, R) := matchNormLower? hφEff then
     c := { c with normLower := c.normLower.push (q, R, h) }
   return c
 
@@ -1038,6 +1100,9 @@ private partial def peelFormula (φ : Expr) (userSet : NameSet) (fuel : Nat := 6
   if cur.isLet || cur.isFVar then
     if let some u ← unfoldNonRecStep? cur then
       return ← peelFormula u userSet (fuel - 1)
+  if !isKnownFormulaHead cur && !isFormulaConnective cur then
+    if let some u ← peelKnownFormula? cur 3 then
+      return u
   return cur
 
 private def mkPMul (a b : Expr) : MetaM Expr := mkAppM ``HMul.hMul #[a, b]
@@ -1090,6 +1155,21 @@ private def gaussIntTargetHeads : NameSet :=
     ``LeanProofs.IPRA.Analysis.GaussianRootAlgebra.sub,
     ``LeanProofs.IPRA.Analysis.GaussianRationalReciprocal.conjugate
   ].foldl (·.insert ·) {}
+
+private partial def ztAbsMag? (z : Expr) : Option (Bool × Expr) :=
+  if z.isAppOfArity ``LeanProofs.IPRA.ZT.ofNat 2 then
+    some (false, z.getAppArgs[1]!)
+  else if z.isAppOfArity ``LeanProofs.IPRA.ZT.mk 3 then
+    let p := z.getAppArgs[1]!
+    let q := z.getAppArgs[2]!
+    if q.isAppOfArity ``LeanProofs.ConciseIPRA.PTm.zero 1 then
+      some (false, p)
+    else if p.isAppOfArity ``LeanProofs.ConciseIPRA.PTm.zero 1 then
+      some (true, q)
+    else none
+  else if z.isAppOfArity ``Neg.neg 3 then
+    (ztAbsMag? z.getAppArgs[2]!).map fun (neg, t) => (!neg, t)
+  else none
 
 /-- Recursively simplify clean `normSq` subterms using kernel `normSq_*` identities without expanding `normSq`. -/
 private partial def simplifyNormSqTerm? (ctx : GFTContext) (e : Expr) (fuel : Nat := 8) :
@@ -1157,18 +1237,47 @@ private partial def simplifyNormSqTerm? (ctx : GFTContext) (e : Expr) (fuel : Na
       return mkR rhs pf
     if a.isAppOfArity ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.code 3 then
       let (x, y) := (a.getAppArgs[1]!, a.getAppArgs[2]!)
-      if x.isAppOfArity ``LeanProofs.IPRA.ZT.ofNat 2 && y.isAppOfArity ``LeanProofs.IPRA.ZT.ofNat 2 then
-        let rx := x.getAppArgs[1]!
-        let ry := y.getAppArgs[1]!
-        if ry.isAppOfArity ``LeanProofs.ConciseIPRA.PTm.zero 1 then
-          let pf ← mkAppOptM ``normSq_code_ofNat_re #[some n, some Γ, some rx]
-          return mkR (← mkPMul rx rx) pf
-        if rx.isAppOfArity ``LeanProofs.ConciseIPRA.PTm.zero 1 then
-          let pf ← mkAppOptM ``normSq_code_ofNat_im #[some n, some Γ, some ry]
-          return mkR (← mkPMul ry ry) pf
-        let rhs ← mkPAdd (← mkPMul rx rx) (← mkPMul ry ry)
-        let pf ← mkAppOptM ``normSq_code_ofNat #[some n, some Γ, some rx, some ry]
-        return mkR rhs pf
+      if let (some (xNeg, rx), some (yNeg, ry)) := (ztAbsMag? x, ztAbsMag? y) then
+        let xPos := mkAppN (mkConst ``LeanProofs.IPRA.ZT.ofNat) #[n, rx]
+        let yPos := mkAppN (mkConst ``LeanProofs.IPRA.ZT.ofNat) #[n, ry]
+        let (rhs, pfBase) ←
+          if ry.isAppOfArity ``LeanProofs.ConciseIPRA.PTm.zero 1 then
+            pure (← mkPMul rx rx, ← mkAppOptM ``normSq_code_ofNat_re #[some n, some Γ, some rx])
+          else if rx.isAppOfArity ``LeanProofs.ConciseIPRA.PTm.zero 1 then
+            pure (← mkPMul ry ry, ← mkAppOptM ``normSq_code_ofNat_im #[some n, some Γ, some ry])
+          else
+            pure (← mkPAdd (← mkPMul rx rx) (← mkPMul ry ry),
+              ← mkAppOptM ``normSq_code_ofNat #[some n, some Γ, some rx, some ry])
+        let baseNorm := mkAppN (mkConst ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.normSq)
+          #[n, mkAppN (mkConst ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.code) #[n, xPos, yPos]]
+        if !xNeg && !yNeg then
+          return mkR rhs pfBase
+        else if !xNeg && yNeg then
+          let negY ← mkAppM ``Neg.neg #[yPos]
+          let midNorm := mkAppN (mkConst ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.normSq)
+            #[n, mkAppN (mkConst ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.code) #[n, xPos, negY]]
+          let pfNegY ← mkAppOptM ``normSq_code_neg_im #[some n, some Γ, some xPos, some yPos]
+          let pf ← mkAppOptM ``gft_eq_trans #[some n, some Γ, some midNorm, some baseNorm, some rhs, some pfNegY, some pfBase]
+          return mkR rhs pf
+        else if xNeg && !yNeg then
+          let negX ← mkAppM ``Neg.neg #[xPos]
+          let midNorm := mkAppN (mkConst ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.normSq)
+            #[n, mkAppN (mkConst ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.code) #[n, negX, yPos]]
+          let pfNegX ← mkAppOptM ``normSq_code_neg_re #[some n, some Γ, some xPos, some yPos]
+          let pf ← mkAppOptM ``gft_eq_trans #[some n, some Γ, some midNorm, some baseNorm, some rhs, some pfNegX, some pfBase]
+          return mkR rhs pf
+        else
+          let negX ← mkAppM ``Neg.neg #[xPos]
+          let negY ← mkAppM ``Neg.neg #[yPos]
+          let midNorm := mkAppN (mkConst ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.normSq)
+            #[n, mkAppN (mkConst ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.code) #[n, xPos, negY]]
+          let topNorm := mkAppN (mkConst ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.normSq)
+            #[n, mkAppN (mkConst ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.code) #[n, negX, negY]]
+          let pfNegY ← mkAppOptM ``normSq_code_neg_im #[some n, some Γ, some xPos, some yPos]
+          let pfNegX ← mkAppOptM ``normSq_code_neg_re #[some n, some Γ, some xPos, some negY]
+          let pf1 ← mkAppOptM ``gft_eq_trans #[some n, some Γ, some topNorm, some midNorm, some baseNorm, some pfNegX, some pfNegY]
+          let pf ← mkAppOptM ``gft_eq_trans #[some n, some Γ, some topNorm, some baseNorm, some rhs, some pf1, some pfBase]
+          return mkR rhs pf
     if a.isAppOfArity ``LeanProofs.IPRA.Analysis.GaussianRootAlgebra.sub 3 then
       let (b1, b2) := (a.getAppArgs[1]!, a.getAppArgs[2]!)
       let tryZeroDrop (keep : Expr) (pf0 : Expr) : TacticM (Option (Expr × Expr)) := do
@@ -2068,19 +2177,21 @@ private partial def solveEqualGoal (ctx : GFTContext) (goal : MVarId)
     (extraEqs : Array Expr) : TacticM Unit := do
   let (n, Γ, φ) ← parsePrfGoal goal
   let peeled ← goal.withContext (peelFormula φ ctx.userSet)
-  let w ← withTransparency .reducible (whnfCore peeled)
+  let w ← goal.withContext do withTransparency .reducible (whnfCore peeled)
   if w.isAppOfArity ``LeanProofs.ConciseIPRA.Fm.and 4 then
     let args := w.getAppArgs
     let (g1, g2) ← goal.withContext do
-      pure (← mkFreshExprMVar (← mkPrfTy n Γ args[2]!), ← mkFreshExprMVar (← mkPrfTy n Γ args[3]!))
-    goal.assign (← mkAppOptM ``gft_and_i #[some n, some Γ, some args[2]!, some args[3]!, some g1, some g2])
+      let g1 ← mkFreshExprMVar (← mkPrfTy n Γ args[2]!)
+      let g2 ← mkFreshExprMVar (← mkPrfTy n Γ args[3]!)
+      goal.assign (← mkAppOptM ``gft_and_i #[some n, some Γ, some args[2]!, some args[3]!, some g1, some g2])
+      pure (g1, g2)
     solveEqualGoal ctx g1.mvarId! extraEqs
     solveEqualGoal ctx g2.mvarId! extraEqs
     return
   let some (a, b) := matchEqual? peeled
-    | throwError "ipra_gauss_val_eq: expected `GaussianRootAlgebra.equal` goal, got `{φ}`"
+    | goal.withContext do throwError "ipra_gauss_val_eq: expected `GaussianRootAlgebra.equal` goal, got `{φ}`"
   if ← goal.withContext (matchTermFast a b) then
-    goal.assign (← mkAppOptM ``gft_equal_refl #[some n, some Γ, some a])
+    goal.withContext do goal.assign (← mkAppOptM ``gft_equal_refl #[some n, some Γ, some a])
     return
   for (a', b', pf) in ctx.equalHints do
     if (← goal.withContext (matchTermFast a' a)) && (← goal.withContext (matchTermFast b' b)) then
@@ -2095,8 +2206,10 @@ private partial def solveEqualGoal (ctx : GFTContext) (goal : MVarId)
     let ib ← mkAppOptM ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.im #[some n, some b]
     let grothImTy ← mkEq (← mkAppOptM ``LeanProofs.IPRA.ZT.toZ #[some n, some Γ, some ia])
       (← mkAppOptM ``LeanProofs.IPRA.ZT.toZ #[some n, some Γ, some ib])
-    pure (← mkFreshExprMVar grothReTy, ← mkFreshExprMVar grothImTy)
-  goal.assign (← mkAppOptM ``equal_of_values #[some n, some Γ, some a, some b, some mRe, some mIm])
+    let mRe ← mkFreshExprMVar grothReTy
+    let mIm ← mkFreshExprMVar grothImTy
+    goal.assign (← mkAppOptM ``equal_of_values #[some n, some Γ, some a, some b, some mRe, some mIm])
+    pure (mRe, mIm)
   let origGoals ← getGoals
   setGoals [mRe.mvarId!]
   closeScalarGrothGoal ctx extraEqs
@@ -2108,7 +2221,7 @@ private def solveGaussValEq (ctx : GFTContext) (goal : MVarId) (a b : Expr)
     (extraEqs : Array Expr) : TacticM Unit := do
   let (n, Γ, _) ← parsePrfGoal goal
   if ← goal.withContext (matchTermFast a b) then
-    goal.assign (← mkAppOptM ``gft_equal_refl #[some n, some Γ, some a])
+    goal.withContext do goal.assign (← mkAppOptM ``gft_equal_refl #[some n, some Γ, some a])
     return
   let (mRe, mIm) ← goal.withContext do
     let ra ← mkAppOptM ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.re #[some n, some a]
@@ -2119,8 +2232,10 @@ private def solveGaussValEq (ctx : GFTContext) (goal : MVarId) (a b : Expr)
     let ib ← mkAppOptM ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.im #[some n, some b]
     let grothImTy ← mkEq (← mkAppOptM ``LeanProofs.IPRA.ZT.toZ #[some n, some Γ, some ia])
       (← mkAppOptM ``LeanProofs.IPRA.ZT.toZ #[some n, some Γ, some ib])
-    pure (← mkFreshExprMVar grothReTy, ← mkFreshExprMVar grothImTy)
-  goal.assign (← mkAppOptM ``equal_of_values #[some n, some Γ, some a, some b, some mRe, some mIm])
+    let mRe ← mkFreshExprMVar grothReTy
+    let mIm ← mkFreshExprMVar grothImTy
+    goal.assign (← mkAppOptM ``equal_of_values #[some n, some Γ, some a, some b, some mRe, some mIm])
+    pure (mRe, mIm)
   let origGoals ← getGoals
   setGoals [mRe.mvarId!]
   closeScalarGrothGoal ctx extraEqs
@@ -2133,17 +2248,19 @@ private def solveGaussValEq (ctx : GFTContext) (goal : MVarId) (a b : Expr)
 private partial def solveCanonGoal (ctx : GFTContext) (goal : MVarId) : TacticM Unit := do
   let (n, Γ, φ) ← parsePrfGoal goal
   let peeled ← goal.withContext (peelFormula φ ctx.userSet)
-  let w ← withTransparency .reducible (whnfCore peeled)
+  let w ← goal.withContext do withTransparency .reducible (whnfCore peeled)
   if w.isAppOfArity ``LeanProofs.ConciseIPRA.Fm.and 4 then
     let args := w.getAppArgs
     let (g1, g2) ← goal.withContext do
-      pure (← mkFreshExprMVar (← mkPrfTy n Γ args[2]!), ← mkFreshExprMVar (← mkPrfTy n Γ args[3]!))
-    goal.assign (← mkAppOptM ``gft_and_i #[some n, some Γ, some args[2]!, some args[3]!, some g1, some g2])
+      let g1 ← mkFreshExprMVar (← mkPrfTy n Γ args[2]!)
+      let g2 ← mkFreshExprMVar (← mkPrfTy n Γ args[3]!)
+      goal.assign (← mkAppOptM ``gft_and_i #[some n, some Γ, some args[2]!, some args[3]!, some g1, some g2])
+      pure (g1, g2)
     solveCanonGoal ctx g1.mvarId!
     solveCanonGoal ctx g2.mvarId!
     return
   let some q := matchCanonical? peeled
-    | throwError "ipra_gauss_canon: expected `canonical _` goal, got `{φ}`"
+    | goal.withContext do throwError "ipra_gauss_canon: expected `canonical _` goal, got `{φ}`"
   let some pf ← goal.withContext (proveCanonical? ctx q)
     | goal.withContext do throwError "ipra_gauss_canon: could not prove canonicality for `{q}`"
   goal.assign pf
@@ -2152,7 +2269,7 @@ private def solveRepGoal (ctx : GFTContext) (goal : MVarId) : TacticM Unit := do
   let (n, Γ, φ) ← parsePrfGoal goal
   let peeled ← goal.withContext (peelFormula φ ctx.userSet)
   let some (q, a, D) := matchRepresents? peeled
-    | throwError "ipra_gauss_rep: expected `represents _ _ _` goal, got `{φ}`"
+    | goal.withContext do throwError "ipra_gauss_rep: expected `represents _ _ _` goal, got `{φ}`"
   let sr ← goal.withContext (synthesizeRep? ctx q)
   let extraEqs ← goal.withContext (collectGrothEqs ctx #[q, a, D, sr.a, sr.E] true)
   if ← goal.withContext (matchTermFast sr.E D) then
@@ -2164,11 +2281,12 @@ private def solveRepGoal (ctx : GFTContext) (goal : MVarId) : TacticM Unit := do
     setGoals [eqM.mvarId!]
     solveGaussValEq ctx eqM.mvarId! sr.a a extraEqs
     setGoals origGoals
-    let eqRef ← mkAppOptM ``gft_eq_refl #[some n, some Γ, some q]
-    let eqD ← mkAppOptM ``gft_eq_refl #[some n, some Γ, some D]
-    goal.assign (← mkAppOptM ``represents_congr
-      #[some n, some Γ, some q, some q, some sr.a, some a, some sr.E, some D,
-        some eqRef, some eqM, some eqD, some sr.rep])
+    goal.withContext do
+      let eqRef ← mkAppOptM ``gft_eq_refl #[some n, some Γ, some q]
+      let eqD ← mkAppOptM ``gft_eq_refl #[some n, some Γ, some D]
+      goal.assign (← mkAppOptM ``represents_congr
+        #[some n, some Γ, some q, some q, some sr.a, some a, some sr.E, some D,
+          some eqRef, some eqM, some eqD, some sr.rep])
   else
     let lhs ← goal.withContext (mkScale n D sr.a)
     let rhs ← goal.withContext (mkScale n sr.E a)
@@ -2177,26 +2295,29 @@ private def solveRepGoal (ctx : GFTContext) (goal : MVarId) : TacticM Unit := do
     setGoals [eqM.mvarId!]
     solveGaussValEq ctx eqM.mvarId! lhs rhs extraEqs
     setGoals origGoals
-    goal.assign (← mkAppOptM ``represents_of_cross
-      #[some n, some Γ, some q, some sr.a, some sr.E, some a, some D,
-        some sr.pos, some sr.rep, some eqM])
+    goal.withContext do
+      goal.assign (← mkAppOptM ``represents_of_cross
+        #[some n, some Γ, some q, some sr.a, some sr.E, some a, some D,
+          some sr.pos, some sr.rep, some eqM])
 
 private partial def solveGaussEqGoal (ctx : GFTContext) (goal : MVarId) : TacticM Unit := do
   let (n, Γ, φ) ← parsePrfGoal goal
   let peeled ← goal.withContext (peelFormula φ ctx.userSet)
-  let w ← withTransparency .reducible (whnfCore peeled)
+  let w ← goal.withContext do withTransparency .reducible (whnfCore peeled)
   if w.isAppOfArity ``LeanProofs.ConciseIPRA.Fm.and 4 then
     let args := w.getAppArgs
     let (g1, g2) ← goal.withContext do
-      pure (← mkFreshExprMVar (← mkPrfTy n Γ args[2]!), ← mkFreshExprMVar (← mkPrfTy n Γ args[3]!))
-    goal.assign (← mkAppOptM ``gft_and_i #[some n, some Γ, some args[2]!, some args[3]!, some g1, some g2])
+      let g1 ← mkFreshExprMVar (← mkPrfTy n Γ args[2]!)
+      let g2 ← mkFreshExprMVar (← mkPrfTy n Γ args[3]!)
+      goal.assign (← mkAppOptM ``gft_and_i #[some n, some Γ, some args[2]!, some args[3]!, some g1, some g2])
+      pure (g1, g2)
     solveGaussEqGoal ctx g1.mvarId!
     solveGaussEqGoal ctx g2.mvarId!
     return
   let some (lhs, rhs) := matchFmEq? peeled
-    | throwError "ipra_gauss_eq: expected `lhs ≐ rhs` goal, got `{φ}`"
+    | goal.withContext do throwError "ipra_gauss_eq: expected `lhs ≐ rhs` goal, got `{φ}`"
   if ← goal.withContext (matchTermFast lhs rhs) then
-    goal.assign (← mkAppOptM ``gft_eq_refl #[some n, some Γ, some lhs])
+    goal.withContext do goal.assign (← mkAppOptM ``gft_eq_refl #[some n, some Γ, some lhs])
     return
   let sl ← goal.withContext (synthesizeRep? ctx lhs)
   let sr ← goal.withContext (synthesizeRep? ctx rhs)
@@ -2211,9 +2332,10 @@ private partial def solveGaussEqGoal (ctx : GFTContext) (goal : MVarId) : Tactic
     setGoals [eqM.mvarId!]
     solveGaussValEq ctx eqM.mvarId! sl.a sr.a extraEqs
     setGoals origGoals
-    goal.assign (← mkAppOptM ``eq_of_reps_same
-      #[some n, some Γ, some lhs, some rhs, some sl.a, some sr.a, some sl.E,
-        some lCan, some rCan, some sl.pos, some sl.rep, some sr.rep, some eqM])
+    goal.withContext do
+      goal.assign (← mkAppOptM ``eq_of_reps_same
+        #[some n, some Γ, some lhs, some rhs, some sl.a, some sr.a, some sl.E,
+          some lCan, some rCan, some sl.pos, some sl.rep, some sr.rep, some eqM])
   else
     let scaledL ← goal.withContext (mkScale n sr.E sl.a)
     let scaledR ← goal.withContext (mkScale n sl.E sr.a)
@@ -2222,9 +2344,10 @@ private partial def solveGaussEqGoal (ctx : GFTContext) (goal : MVarId) : Tactic
     setGoals [eqM.mvarId!]
     solveGaussValEq ctx eqM.mvarId! scaledL scaledR extraEqs
     setGoals origGoals
-    goal.assign (← mkAppOptM ``eq_of_reps
-      #[some n, some Γ, some lhs, some rhs, some sl.a, some sr.a, some sl.E, some sr.E,
-        some lCan, some rCan, some sl.pos, some sr.pos, some sl.rep, some sr.rep, some eqM])
+    goal.withContext do
+      goal.assign (← mkAppOptM ``eq_of_reps
+        #[some n, some Γ, some lhs, some rhs, some sl.a, some sr.a, some sl.E, some sr.E,
+          some lCan, some rCan, some sl.pos, some sr.pos, some sl.rep, some sr.rep, some eqM])
 
 private def tryAutoCloseClearedLe (ctx : GFTContext) (mg : MVarId)
     (extraPos : Array Expr := #[]) : TacticM Bool := do
@@ -2272,12 +2395,13 @@ private def tryAutoCloseClearedLe (ctx : GFTContext) (mg : MVarId)
     let extraEqs ← mg.withContext (collectGrothEqs ctx #[lhs, rhs] true)
     setGoals [gM.mvarId!]
     closeScalarGrothGoal ctx extraEqs
-    eqM.mvarId!.assign (← mkAppOptM ``LeanProofs.IPRA.deriveNat #[some n, some Γ, some lhs, some rhs, some gM])
-    let hReflR ← mg.withContext (mkAppOptM ``LeanProofs.IPRA.le_refl #[some n, some Γ, some rhs])
-    let hReflR2 ← mg.withContext (mkAppOptM ``gft_eq_refl #[some n, some Γ, some rhs])
-    let symEq ← mg.withContext (mkAppOptM ``gft_eq_symm #[some n, some Γ, some lhs, some rhs, some eqM])
-    mg.assign (← mkAppOptM ``LeanProofs.IPRA.le_congr
-      #[some n, some Γ, some rhs, some lhs, some rhs, some rhs, some symEq, some hReflR2, some hReflR])
+    mg.withContext do
+      eqM.mvarId!.assign (← mkAppOptM ``LeanProofs.IPRA.deriveNat #[some n, some Γ, some lhs, some rhs, some gM])
+      let hReflR ← mkAppOptM ``LeanProofs.IPRA.le_refl #[some n, some Γ, some rhs]
+      let hReflR2 ← mkAppOptM ``gft_eq_refl #[some n, some Γ, some rhs]
+      let symEq ← mkAppOptM ``gft_eq_symm #[some n, some Γ, some lhs, some rhs, some eqM]
+      mg.assign (← mkAppOptM ``LeanProofs.IPRA.le_congr
+        #[some n, some Γ, some rhs, some lhs, some rhs, some rhs, some symEq, some hReflR2, some hReflR])
     setGoals origGoals
     return true
   catch _ =>
@@ -2304,9 +2428,10 @@ private def solveEvalDistGoal (ctx : GFTContext) (goal : MVarId) : TacticM (Arra
         setGoals [eqM.mvarId!]
         solveGaussValEq ctx eqM.mvarId! sq.a sr.a extraEqs
         setGoals origGoals
-        goal.assign (← mkAppOptM ``distanceBounded_of_same_rep
-          #[some n, some Γ, some q, some r, some sq.a, some sr.a, some sq.E, some A, some B,
-            some sq.pos, some hB, some sq.rep, some sr.rep, some eqM])
+        goal.withContext do
+          goal.assign (← mkAppOptM ``distanceBounded_of_same_rep
+            #[some n, some Γ, some q, some r, some sq.a, some sr.a, some sq.E, some A, some B,
+              some sq.pos, some hB, some sq.rep, some sr.rep, some eqM])
         return #[]
       else
         let sL ← goal.withContext (mkScale n sr.E sq.a)
@@ -2315,9 +2440,10 @@ private def solveEvalDistGoal (ctx : GFTContext) (goal : MVarId) : TacticM (Arra
         setGoals [eqM.mvarId!]
         solveGaussValEq ctx eqM.mvarId! sL sR extraEqs
         setGoals origGoals
-        goal.assign (← mkAppOptM ``distanceBounded_of_cross_eq
-          #[some n, some Γ, some q, some r, some sq.a, some sr.a, some sq.E, some sr.E, some A, some B,
-            some sq.pos, some sr.pos, some hB, some sq.rep, some sr.rep, some eqM])
+        goal.withContext do
+          goal.assign (← mkAppOptM ``distanceBounded_of_cross_eq
+            #[some n, some Γ, some q, some r, some sq.a, some sr.a, some sq.E, some sr.E, some A, some B,
+              some sq.pos, some sr.pos, some hB, some sq.rep, some sr.rep, some eqM])
         return #[]
     catch _ =>
       restoreState stFast
@@ -2370,9 +2496,10 @@ private def solveEvalDistGoal (ctx : GFTContext) (goal : MVarId) : TacticM (Arra
       setGoals [eqM.mvarId!]
       solveGaussValEq ctx eqM.mvarId! sq.a zeroC extraEqs
       setGoals origGoals
-      goal.assign (← mkAppOptM ``bounded_of_zero_rep
-        #[some n, some Γ, some q, some sq.a, some sq.E, some A, some B,
-          some sq.pos, some hB, some sq.rep, some eqM])
+      goal.withContext do
+        goal.assign (← mkAppOptM ``bounded_of_zero_rep
+          #[some n, some Γ, some q, some sq.a, some sq.E, some A, some B,
+            some sq.pos, some hB, some sq.rep, some eqM])
       return #[]
     catch _ =>
       restoreState stFast
@@ -2407,7 +2534,7 @@ private def solveEvalDistGoal (ctx : GFTContext) (goal : MVarId) : TacticM (Arra
       return #[]
     return #[cleanMg]
 
-  throwError "ipra_gauss_eval_dist: expected `distanceBounded` or `bounded` goal, got `{φ}`"
+  goal.withContext do throwError "ipra_gauss_eval_dist: expected `distanceBounded` or `bounded` goal, got `{φ}`"
 
 end MetaEngine
 
@@ -2453,9 +2580,11 @@ private partial def splitMetaAndGoals (goal : MVarId) : MetaM (Array MVarId) := 
     instantiateMVars (← withTransparency .reducible (whnf (← goal.getType)))
   if ty.isAppOfArity ``And 2 then
     let args := ty.getAppArgs
-    let g1 ← goal.withContext (mkFreshExprMVar args[0]!)
-    let g2 ← goal.withContext (mkFreshExprMVar args[1]!)
-    goal.assign (← mkAppOptM ``And.intro #[some args[0]!, some args[1]!, some g1, some g2])
+    let (g1, g2) ← goal.withContext do
+      let g1 ← mkFreshExprMVar args[0]!
+      let g2 ← mkFreshExprMVar args[1]!
+      goal.assign (← mkAppOptM ``And.intro #[some args[0]!, some args[1]!, some g1, some g2])
+      pure (g1, g2)
     return (← splitMetaAndGoals g1.mvarId!) ++ (← splitMetaAndGoals g2.mvarId!)
   return #[goal]
 

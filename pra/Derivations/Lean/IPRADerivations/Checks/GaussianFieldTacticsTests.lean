@@ -244,4 +244,29 @@ private theorem v1_1_regressions {n : ℕ} {Γ : List (Fm PTm n)}
   · ipra_gauss_bound
   · ipra_gauss_bound with [mkE (by ipra_alg), mkRep (by ipra_alg)]
 
+/-! ## 7. v1.2 Regressions (`withContext`, `gft_wk`, formula-wrapper hints, `ZT.mk` `normSq`) -/
+
+private def myValEqLaw {n : ℕ} (a b : PTm n) : Fm PTm n := equal a b
+
+private theorem v1_2_regressions {n : ℕ} {Γ : List (Fm PTm n)}
+    (A D E a q₁ : PTm n) (hD : Γ ⊢[PRAAx] le one D)
+    (hQ : (r : PTm n) → Γ ⊢[PRAAx] q₁ ≐ ofGaussian (scale r oneCode) D)
+    (hLaw : Γ ⊢[PRAAx] myValEqLaw (code (ZT.ofNat a) (ZT.ofNat one)) (code (ZT.ofNat D) (ZT.ofNat one))) :
+    (Γ ⊢[PRAAx] q₁ ≐ ofGaussian (scale (A + D) oneCode) D) ∧
+    (Γ ⊢[PRAAx] (le one E ⟶ reciprocal (ofGaussian (scale E oneCode) D) ≐ ofGaussian (scale D oneCode) E)) ∧
+    (Γ ⊢[PRAAx] myValEqLaw (scale A oneCode) (code (ZT.ofNat A) (ZT.ofNat zero))) ∧
+    (Γ ⊢[PRAAx] myValEqLaw (add (code (ZT.ofNat a) (ZT.ofNat one)) zeroCode) (code (ZT.ofNat D) (ZT.ofNat one))) ∧
+    (Γ ⊢[PRAAx] bounded (ofGaussian (code (ZT.ofNat zero) ⟨one, zero⟩) D) one D) ∧
+    (Γ ⊢[PRAAx] bounded (ofGaussian (code (ZT.ofNat zero) ⟨zero, one⟩) D) one D) := by
+  let r := A + D
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · ipra_gauss_eq with [hQ r]
+  · refine .impI ?_
+    have hD' := hD
+    ipra_gauss_eq
+  · ipra_gauss_val_eq
+  · ipra_gauss_val_eq with [hLaw]
+  · ipra_gauss_bound
+  · ipra_gauss_bound
+
 end LeanProofs.IPRA.Analysis.GaussianFieldTactics.Tests
