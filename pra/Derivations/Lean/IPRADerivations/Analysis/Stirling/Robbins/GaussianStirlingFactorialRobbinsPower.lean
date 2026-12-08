@@ -1,5 +1,7 @@
 import IPRADerivations.Analysis.Stirling.Robbins.GaussianStirlingFactorialRobbinsExponential
 import IPRADerivations.Analysis.Euler.HarmonicLogarithms.Algebra.GaussianHarmonicIntegerExponential
+import IPRADerivations.Analysis.Names.Arithmetic.NameTactics
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 
 /-!
 # Splitting the integer Stirling power
@@ -20,12 +22,10 @@ open GaussianGammaFiniteApproximantName (exponential_input exponentialInputData)
 open GaussianNameArithmetic (addF addData add_fast multiplyF multiplyData multiply_fast)
 open GaussianNameBounds (U)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
-open GaussianNameRingLaws (oneF one_fast multiply_one_left right_distributive distributive)
-open GaussianNamedGammaHalfShift (add_cross constant_sum)
+open GaussianNamedGammaHalfShift (constant_sum)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalHorner (qadd)
-open GaussianRationalMetric (qsub qnegative)
-open GaussianRationalSyntheticDivision (qone qadd_congr)
+open GaussianRationalSyntheticDivision (qone)
 open GaussianStirlingLogDuplication (exponential_sum exponential_regular)
 open GaussianStirlingMultiplicative (powerF powerData)
 open GaussianStirlingNames (logXF logXData log_x_regular productF productData product_regular offset source)
@@ -82,13 +82,14 @@ theorem sqrt_integer_square (i : PTm n) (hi : Γ ⊢[PRAAx] le one i) :
   let Z := addData Y Y
   have h := log_x_regular i one (.andI hi (le_refl one))
   have r := half_log_regular i hi
-  have group := distributive constantF H H (half : PTm n) X X (constant_regular _) h h
-  have eq := cross_trans _ _ _ _ _ _ (cross_symm _ _ _ _ group)
-    (GaussianStirlingDuplicationConstant.scale_half_double H X h)
+  have eq : Γ ⊢[PRAAx] crossEquivalent F H Z X := by
+    dsimp only [F, Z, Y, productF, halfLogData, GaussianEulerSquareFactorInverse.half]
+    ipra_name_ring with [h, GaussianStirlingDuplicationConstant.scale_half_double H X h]
   have expEq := GaussianExponentialRadiusIndependence.independent_radii_proper F H (U F Z) (U H X) Z X
     (exponential_input _ _ (add_fast _ _ _ _ r r)) (exponential_input _ _ h) eq
-  exact cross_trans _ _ _ _ _ _ (exponential_sum P P Y Y r r)
-    (cross_trans _ _ _ _ _ _ expEq (integer_exponential i hi))
+  dsimp only [sqrtIntegerData]
+  ipra_name_chain with [exponential_sum P P Y Y r r, expEq, integer_exponential i hi]
+    using [exponentialInputData]
 
 private theorem power_code (i : PTm n) :
     Γ ⊢[PRAAx] GaussianHarmonicIntegerExponential.rationalPower i one i ≐ naturalPower i := by
@@ -105,7 +106,6 @@ theorem integer_power_exponential (i : PTm n) (hi : Γ ⊢[PRAAx] le one i) :
     Γ ⊢[PRAAx] crossEquivalent (E P) constantF (ed P (naturalLogData i)) (naturalPower i) := by
   let L := GaussianPositiveRationalLogarithm.logF
   let N := GaussianHarmonicIntegerExponential.originalExponentF
-  let X := hd i one
   let Y := GaussianPositiveRationalLogarithm.data i one
   let c := fraction i one
   let v := naturalLogData i
@@ -114,65 +114,32 @@ theorem integer_power_exponential (i : PTm n) (hi : Γ ⊢[PRAAx] le one i) :
   have hx := log_x_regular i one s.andE₂.andE₁
   have hy := GaussianPositiveRationalLogarithm.name_regular i one s.andE₂.andE₁
   have heat := GaussianHarmonicLogarithmName.cross_original i one s.andE₂.andE₁
-  have eq := multiply_cross constantF constantF H L c c X Y (constant_regular _) (constant_regular _) hx hy
+  have eq := multiply_cross constantF constantF H L c c (hd i one) Y (constant_regular _) (constant_regular _) hx hy
     (cross_refl _ _ (constant_regular c)) (cross_symm _ _ _ _ heat)
   have c₁ := GaussianExponentialRadiusIndependence.independent_radii_proper P N (U P v) (U N w) v w
     (exponential_input _ _ (multiply_fast _ _ _ _ (constant_regular c) hx))
     (exponential_input _ _ (GaussianHarmonicIntegerExponential.original_exponent_regular i i one one i s)) eq
-  exact cross_trans _ _ _ _ _ _ c₁ (cross_trans _ _ _ _ _ _
-    (GaussianHarmonicIntegerExponential.original_integer_exponential i i one one i s)
-    (GaussianSignedNameExponentialOrder.constant_equal_cross _ _ (power_code i)))
+  have orig := GaussianHarmonicIntegerExponential.original_integer_exponential i i one one i s
+  dsimp only [GaussianHarmonicIntegerExponential.originalExpF,
+    GaussianHarmonicIntegerExponential.originalData] at orig
+  ipra_name_chain with [c₁, orig,
+    GaussianSignedNameExponentialOrder.constant_equal_cross _ _ (power_code i)]
+    using [exponentialInputData]
 
 private theorem coefficient_split (i : PTm n) : Γ ⊢[PRAAx]
     qadd qone (offset i one) ≐ qadd half (fraction i one) := by
-  let c := fraction i one
-  let h : PTm n := half
-  have ch : Γ ⊢[PRAAx] GaussianRationalHorner.canonical c :=
-    GaussianRationalHorner.ofGaussian_canonical _ _ (le_refl one)
-  have canc := (GaussianReciprocalHorner.qadd_commutative (Γ := Γ) h (qsub c h)).eqTrans
-    ((GaussianRationalSumAlgebra.qadd_associative c (qnegative h) h).eqTrans
-      ((qadd_congr (.eqRefl c) ((GaussianReciprocalHorner.qadd_commutative (qnegative h) h).eqTrans
-        (GaussianCoefficientNormOrder.qsub_self h))).eqTrans
-        (GaussianReciprocalHorner.qadd_zero_right c ch)))
-  exact (qadd_congr GaussianEvenMomentWholeLineValue.half_sum.eqSymm (.eqRefl _)).eqTrans
-    ((GaussianRationalSumAlgebra.qadd_associative h h (qsub c h)).eqTrans (qadd_congr (.eqRefl h) canc))
+  ipra_gauss_eq using [offset, GaussianEulerSquareFactorInverse.half,
+    GaussianPositiveRationalLogarithm.fraction, qone, GaussianRationalReciprocal.qone]
 
-set_option maxHeartbeats 800000 in
 private theorem log_split (i : PTm n) (hi : Γ ⊢[PRAAx] le one i) :
     Γ ⊢[PRAAx] crossEquivalent (addF H P) (addF P P)
       (addData (hd i one) (productData i one)) (addData (halfLogData i) (naturalLogData i)) := by
-  let L := hd i one
-  let s := offset i one
-  let k : PTm n := qone
-  let h : PTm n := half
-  let c := fraction i one
-  let on := multiplyData constantF H k L
-  let left := addData k s
-  let right := addData h c
   have hs : Γ ⊢[PRAAx] source i one := .andI hi (le_refl one)
-  have hr := log_x_regular _ _ hs
-  have kp := constant_regular (Γ := Γ) k
-  have sp := constant_regular (Γ := Γ) s
-  have hp := constant_regular (Γ := Γ) h
-  have cp := constant_regular (Γ := Γ) c
-  have x := multiply_cross constantF oneF H H k L L L kp (one_fast L) hr hr
-    (GaussianArctangentExponentialPeriod.constant_one_cross L) (cross_refl _ _ hr)
-  have ones := cross_trans _ _ _ _ _ _ x (multiply_one_left H L hr)
-  have p := product_regular _ _ hs
-  have a := add_cross H P P P L on (productData i one) (productData i one)
-    hr (multiply_fast _ _ _ _ kp hr) p p (cross_symm _ _ _ _ ones) (cross_refl _ _ p)
-  have b := right_distributive constantF constantF H k s L kp sp hr
-  let cL := qadd k s
-  have leq := constant_sum (Γ := Γ) k s cL (.eqRefl _)
-  have req := constant_sum h c cL (coefficient_split (Γ := Γ) i).eqSymm
-  have mid := cross_trans _ _ _ _ _ _ leq (cross_symm _ _ _ _ req)
-  have eq := multiply_cross (addF constantF constantF) (addF constantF constantF) H H left right L L
-    (add_fast _ _ _ _ kp sp) (add_fast _ _ _ _ hp cp) hr hr mid (cross_refl _ _ hr)
-  have r := right_distributive constantF constantF H h c L hp cp hr
-  exact cross_trans _ _ _ _ _ _ a (cross_trans _ _ _ _ _ _ (cross_symm _ _ _ _ b)
-    (cross_trans _ _ _ _ _ _ eq r))
+  have h1 := constant_sum (Γ := Γ) (qone : PTm n) (offset i one) _ (.eqRefl _)
+  have h2 := constant_sum (Γ := Γ) (half : PTm n) (fraction i one) _ (coefficient_split i).eqSymm
+  dsimp only [productF, productData, halfLogData, naturalLogData]
+  ipra_name_ring with [log_x_regular _ _ hs, h1, h2]
 
-set_option maxHeartbeats 800000 in
 theorem scaled_power_split (i : PTm n) (hi : Γ ⊢[PRAAx] le one i) :
     Γ ⊢[PRAAx] crossEquivalent (multiplyF constantF powerF) (multiplyF sqrtIntegerF constantF)
       (multiplyData constantF powerF (fraction i one) (powerData i one))
@@ -186,18 +153,15 @@ theorem scaled_power_split (i : PTm n) (hi : Γ ⊢[PRAAx] le one i) :
   have hy := product_regular _ _ hs
   have hv := half_log_regular i hi
   have hw : Γ ⊢[PRAAx] pointCN P w := multiply_fast _ _ _ _ (constant_regular _) hx
-  have inX := exponential_regular _ _ hx
-  have inY := exponential_regular _ _ hy
-  have inV := exponential_regular _ _ hv
-  have inW := exponential_regular _ _ hw
-  have left := multiply_cross constantF (E H) powerF powerF (fraction i one) (ed H x) (powerData i one) (powerData i one)
-    (constant_regular _) inX inY inY (cross_symm _ _ _ _ (integer_exponential i hi)) (cross_refl _ _ inY)
-  have right := multiply_cross sqrtIntegerF sqrtIntegerF (E P) constantF (sqrtIntegerData i) (sqrtIntegerData i)
-    (ed P w) (naturalPower i) inV inV inW (constant_regular _) (cross_refl _ _ inV) (integer_power_exponential i hi)
   have middle := GaussianExponentialRadiusIndependence.independent_radii_proper (addF H P) (addF P P)
     (U (addF H P) (addData x y)) (U (addF P P) (addData v w)) (addData x y) (addData v w)
     (exponential_input _ _ (add_fast _ _ _ _ hx hy)) (exponential_input _ _ (add_fast _ _ _ _ hv hw)) (log_split i hi)
-  exact cross_trans _ _ _ _ _ _ left (cross_trans _ _ _ _ _ _ (exponential_sum H P x y hx hy)
-    (cross_trans _ _ _ _ _ _ middle (cross_trans _ _ _ _ _ _ (cross_symm _ _ _ _ (exponential_sum P P v w hv hw)) right)))
+  dsimp only [powerData, sqrtIntegerData]
+  ipra_name_ring with [integer_exponential i hi, integer_power_exponential i hi,
+    exponential_sum H P x y hx hy, middle, exponential_sum P P v w hv hw,
+    exponential_regular H x hx, exponential_regular P y hy,
+    exponential_regular P v hv, exponential_regular P w hw,
+    constant_regular (fraction i one), constant_regular (naturalPower i)]
+    using [exponentialInputData]
 
 end LeanProofs.IPRA.Analysis.GaussianStirlingFactorialRobbinsPower

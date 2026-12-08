@@ -2,6 +2,7 @@ import IPRADerivations.Analysis.Barnes.FunctionalEquations.IntegerValues.Gaussia
 import IPRADerivations.Analysis.Barnes.FunctionalEquations.Glaisher.GaussianBarnesGlaisherLimitName
 import IPRADerivations.Analysis.Names.Rates.Scaling.GaussianBoundedConstantRationalRate
 import IPRADerivations.Analysis.Names.FiniteOperations.Sums.GaussianNamedSumDifference
+import IPRADerivations.Analysis.Names.Arithmetic.NameTactics
 
 /-!
 # The original integer Barnes logarithm and the leading asymptotic
@@ -13,7 +14,6 @@ The leading error is bounded by `3/N^2` at every encoded integer
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1350000
 
 namespace LeanProofs.IPRA.Analysis.GaussianBarnesCanonicalIntegerAsymptotic
 
@@ -25,9 +25,8 @@ open GaussianBarnesGlaisherQuartic (negativeWeight)
 open GaussianBarnesGlaisherInterval (square square_positive)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaCanonicalExponent (constantF constant_regular)
-open GaussianGammaRationalWendelBoundary (difference_cross)
-open GaussianNameArithmetic (addF addData add_fast multiply_fast)
-open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
+open GaussianNameArithmetic (multiply_fast)
+open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm)
 open GaussianNamedInverseRate (independentRate)
 open GaussianNamedDifference (name_regular)
 open GaussianNaturalScaleProductName (productF productData)
@@ -64,28 +63,12 @@ def approximateWeightedFactorialData (N : PTm n) : PTm n := productData F N (fd 
 abbrev approximationF : PR 2 := Diff approximateWeightedFactorialF approximatePrefixF
 def approximationData (N : PTm n) : PTm n := dd (approximateWeightedFactorialData N) (approximatePrefixData N)
 
-private theorem subtract_right (f g : PR 2) (x y : PTm n)
-    (hf : Γ ⊢[PRAAx] pointCN f x) (hg : Γ ⊢[PRAAx] pointCN g y) :
-    Γ ⊢[PRAAx] crossEquivalent (Diff (addF f g) g) f (dd (addData x y) y) x := by
-  have commuting := GaussianNameRingLaws.add_commutative f g x y hf hg
-  have diff := difference_cross (addF f g) (addF g f) g g (addData x y) (addData y x) y y
-    (add_fast _ _ _ _ hf hg) (add_fast _ _ _ _ hg hf) hg hg commuting (cross_refl _ _ hg)
-  exact cross_trans _ _ _ _ _ _ diff (GaussianNamedSumDifference.cancel_added g f y x hg hf)
-
 theorem recovered_prefix (N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] crossEquivalent recoveredPrefixF S (recoveredPrefixData N) (sd N) := by
-  let x := sd N
-  let y := logarithmicWeight N
-  let z := squareQuarter N
-  have hx := GaussianBarnesGlaisherFinite.sum_regular (Γ := Γ) N
-  have hy := GaussianBarnesGlaisherFinite.weighted_regular (negativeWeight N) N hN
-  have hz := constant_regular (Γ := Γ) z
-  have joined := add_fast _ _ _ _ hx hy
-  have first := subtract_right (addF S W) constantF (addData x y) z joined hz
-  have carry := difference_cross (Diff A constantF) (addF S W) W W (dd (ad N) z) (addData x y) y y
-    (name_regular _ _ _ _ (GaussianBarnesGlaisherFinite.regular N hN) hz) joined hy hy
-    first (cross_refl _ _ hy)
-  exact cross_trans _ _ _ _ _ _ carry (subtract_right S W x y hx hy)
+  dsimp only [recoveredPrefixData, logarithmicWeight,
+    GaussianBarnesGlaisherFinite.nameF, GaussianBarnesGlaisherFinite.data]
+  ipra_name_ring with [GaussianBarnesGlaisherFinite.sum_regular (Γ := Γ) N,
+    GaussianBarnesGlaisherFinite.weighted_regular (negativeWeight N) N hN]
 
 theorem approximate_prefix_regular (N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] pointCN approximatePrefixF (approximatePrefixData N) :=
@@ -159,8 +142,6 @@ theorem integer_asymptotic_rate (N : PTm n) (hN : Γ ⊢[PRAAx] le two N) :
   let y := approximatePrefixData N
   let z := barnesLogData N
   let F' := Diff weightedF S
-  let K := GaussianBarnesCanonicalIntegerLogarithm.prefixSumF
-  let k := GaussianBarnesCanonicalIntegerLogarithm.prefixSumData N
   have h1 := le_trans (le_succ_self one) hN
   have hd := square_positive N h1
   have hu := weighted_regular (Γ := Γ) N
@@ -176,9 +157,11 @@ theorem integer_asymptotic_rate (N : PTm n) (hN : Γ ⊢[PRAAx] le two N) :
     (num 3) D (positive_product _ _ hd hd) hd
     (le_of_eq_add (d := zero) (by unfold GaussianNamedDifferenceRate.leadingNumerator GaussianNamedDifferenceRate.leadingDenominator; ipra_ring))
     hs
-  have rel := difference_cross K weightedF S S k u v v (add_fast _ _ _ _ hz hv) hu hv hv
-    (original_prefix_sum N) (cross_refl _ _ hv)
-  have eq := cross_trans _ _ _ _ _ _ (cross_symm _ _ _ _ (subtract_right L S z v hz hv)) rel
+  have eq : Γ ⊢[PRAAx] crossEquivalent L F' z (dd u v) := by
+    have hpre := original_prefix_sum (Γ := Γ) N
+    dsimp only [GaussianBarnesCanonicalIntegerLogarithm.prefixSumF,
+      GaussianBarnesCanonicalIntegerLogarithm.prefixSumData] at hpre
+    ipra_name_ring with [hz, hv, hpre]
   exact GaussianNamedRateTransport.transport F' approximationF L approximationF (dd u v) (approximationData N)
     z (approximationData N) (num 3) D hd norm eq (cross_refl _ _ (approximation_regular N h1))
 
