@@ -2241,10 +2241,10 @@ private def runPowLiftGoal (st : EnvState) (expStx? : Option Term) (φ : Expr) :
       let mvSub ← mkFreshExprSyntheticOpaqueMVar subGoal
       let pfRoot ← mkAppOptM ``pt_lt_of_pw_lt_pw #[some st.n, some st.Γ, some lhs, some rhs, some d, some mvSub]
       goal.assign pfRoot
-      setGoals [mvSub.mvarId!]
+      replaceMainGoal [mvSub.mvarId!]
       if let some pfAuto ← solveLtDirect st (← mkPTmPw lhs d) (← mkPTmPw rhs d) then
         mvSub.mvarId!.assign pfAuto
-        setGoals []
+        replaceMainGoal []
       return true
     else
       let some hd ← callPosOrAlg st d | do
@@ -2255,10 +2255,10 @@ private def runPowLiftGoal (st : EnvState) (expStx? : Option Term) (φ : Expr) :
       let pfRoot ← mkAppOptM ``pt_le_of_pw_le_pw
         #[some st.n, some st.Γ, some lhs, some rhs, some d, some hd, some mvSub]
       goal.assign pfRoot
-      setGoals [mvSub.mvarId!]
+      replaceMainGoal [mvSub.mvarId!]
       if let some pfAuto ← solveChainAuto st (← mkPTmPw lhs d) (← mkPTmPw rhs d) then
         mvSub.mvarId!.assign pfAuto
-        setGoals []
+        replaceMainGoal []
       return true
   | none =>
     -- Candidate exponents from goal `lhs`/`rhs` (when comparing lifted hyps) and from harvested hyps
@@ -2314,7 +2314,6 @@ private def runOptionalUsingDsimp (simpLs : Array (TSyntax ``Lean.Parser.Tactic.
 private def mkEnvState (w? : Option (TSyntax `ipraWithClause))
     (simpLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) :
     TacticM (MVarId × EnvState × Expr) := do
-  runOptionalUsingDsimp simpLs
   let goal ← getMainGoal
   let (n, Γ, φ) ← parsePrfGoal goal
   let (withTerms?, includeCtx, hyps) ← collectHypotheses n Γ w?
@@ -2355,62 +2354,70 @@ syntax "ipra_pow_chain" (" [" term,* "]")? (ipraWithClause)?
 elab_rules : tactic
   | `(tactic| ipra_pow_eq $[$w?:ipraWithClause]? $[using [$ls,*]]?) => do
     let simpLs := match ls with | some ls => ls.getElems | none => #[]
-    let (goal, st, φ) ← mkEnvState w? simpLs
-    let some pf ← runPowEqGoal st φ
-      | throwError "ipra_pow_eq: could not prove power equality `{φ}`"
-    goal.assign pf
-    replaceMainGoal []
+    runOptionalUsingDsimp simpLs
+    withMainContext do
+      let (goal, st, φ) ← mkEnvState w? simpLs
+      let some pf ← runPowEqGoal st φ
+        | throwError "ipra_pow_eq: could not prove power equality `{φ}`"
+      goal.assign pf
+      replaceMainGoal []
   | `(tactic| ipra_pow_le $[$w?:ipraWithClause]? $[using [$ls,*]]?) => do
     let simpLs := match ls with | some ls => ls.getElems | none => #[]
-    let (goal, st, φ) ← mkEnvState w? simpLs
-    let some pf ← runPowLeGoal st φ
-      | throwError "ipra_pow_le: could not prove power inequality `{φ}`"
-    goal.assign pf
-    replaceMainGoal []
+    runOptionalUsingDsimp simpLs
+    withMainContext do
+      let (goal, st, φ) ← mkEnvState w? simpLs
+      let some pf ← runPowLeGoal st φ
+        | throwError "ipra_pow_le: could not prove power inequality `{φ}`"
+      goal.assign pf
+      replaceMainGoal []
   | `(tactic| ipra_pow_lift $[at $d?:term]? $[$w?:ipraWithClause]? $[using [$ls,*]]?) => do
     let simpLs := match ls with | some ls => ls.getElems | none => #[]
-    let (_, st, φ) ← mkEnvState w? simpLs
-    let ok ← runPowLiftGoal st d? φ
-    unless ok do
-      throwError "ipra_pow_lift: could not lift or extract root for `{φ}`"
+    runOptionalUsingDsimp simpLs
+    withMainContext do
+      let (_, st, φ) ← mkEnvState w? simpLs
+      let ok ← runPowLiftGoal st d? φ
+      unless ok do
+        throwError "ipra_pow_lift: could not lift or extract root for `{φ}`"
   | `(tactic| ipra_pow_chain $[[$ps,*]]? $[$w?:ipraWithClause]? $[using [$ls,*]]?) => do
     let simpLs := match ls with | some ls => ls.getElems | none => #[]
-    let (goal, st, φ) ← mkEnvState w? simpLs
-    match ps with
-    | some pElems =>
-      if let some (lhs, rhs) := matchLe? φ then
-        let some pf ← runChainPivots st false lhs rhs pElems.getElems
-          | throwError "ipra_pow_chain: explicit chain failed on `{φ}`"
-        goal.assign pf
-        replaceMainGoal []
-      else if let some (lhs, rhs) := matchLt? φ then
-        let some pf ← runChainPivots st true lhs rhs pElems.getElems
-          | throwError "ipra_pow_chain: explicit chain failed on `{φ}`"
-        goal.assign pf
-        replaceMainGoal []
-      else
-        throwError "ipra_pow_chain: expected `le` or `lt` goal, got `{φ}`"
-    | none =>
-      if let some (φ1, φ2) := matchFmAnd? φ then
-        let some p1 ← runPowLeGoal st φ1 <|>
-          (match matchLe? φ1 with | some (a, b) => solveChainAuto st a b | none => pure none)
-          | throwError "ipra_pow_chain: failed on `{φ1}`"
-        let some p2 ← runPowLeGoal st φ2 <|>
-          (match matchLe? φ2 with | some (a, b) => solveChainAuto st a b | none => pure none)
-          | throwError "ipra_pow_chain: failed on `{φ2}`"
-        goal.assign (← mkAppM ``pt_andI #[p1, p2])
-        replaceMainGoal []
-      else if let some (lhs, rhs) := matchLe? φ then
-        let some pf ← solveChainAuto st lhs rhs
-          | throwError "ipra_pow_chain: could not find multi-hop power chain for `{φ}`"
-        goal.assign pf
-        replaceMainGoal []
-      else if let some (lhs, rhs) := matchLt? φ then
-        let some pf ← solveLtDirect st lhs rhs
-          | throwError "ipra_pow_chain: could not prove strict power inequality `{φ}`"
-        goal.assign pf
-        replaceMainGoal []
-      else
-        throwError "ipra_pow_chain: expected `le` or `lt` goal, got `{φ}`"
+    runOptionalUsingDsimp simpLs
+    withMainContext do
+      let (goal, st, φ) ← mkEnvState w? simpLs
+      match ps with
+      | some pElems =>
+        if let some (lhs, rhs) := matchLe? φ then
+          let some pf ← runChainPivots st false lhs rhs pElems.getElems
+            | throwError "ipra_pow_chain: explicit chain failed on `{φ}`"
+          goal.assign pf
+          replaceMainGoal []
+        else if let some (lhs, rhs) := matchLt? φ then
+          let some pf ← runChainPivots st true lhs rhs pElems.getElems
+            | throwError "ipra_pow_chain: explicit chain failed on `{φ}`"
+          goal.assign pf
+          replaceMainGoal []
+        else
+          throwError "ipra_pow_chain: expected `le` or `lt` goal, got `{φ}`"
+      | none =>
+        if let some (φ1, φ2) := matchFmAnd? φ then
+          let some p1 ← runPowLeGoal st φ1 <|>
+            (match matchLe? φ1 with | some (a, b) => solveChainAuto st a b | none => pure none)
+            | throwError "ipra_pow_chain: failed on `{φ1}`"
+          let some p2 ← runPowLeGoal st φ2 <|>
+            (match matchLe? φ2 with | some (a, b) => solveChainAuto st a b | none => pure none)
+            | throwError "ipra_pow_chain: failed on `{φ2}`"
+          goal.assign (← mkAppM ``pt_andI #[p1, p2])
+          replaceMainGoal []
+        else if let some (lhs, rhs) := matchLe? φ then
+          let some pf ← solveChainAuto st lhs rhs
+            | throwError "ipra_pow_chain: could not find multi-hop power chain for `{φ}`"
+          goal.assign pf
+          replaceMainGoal []
+        else if let some (lhs, rhs) := matchLt? φ then
+          let some pf ← solveLtDirect st lhs rhs
+            | throwError "ipra_pow_chain: could not prove strict power inequality `{φ}`"
+          goal.assign pf
+          replaceMainGoal []
+        else
+          throwError "ipra_pow_chain: expected `le` or `lt` goal, got `{φ}`"
 
 end LeanProofs.IPRA.PowerTactics

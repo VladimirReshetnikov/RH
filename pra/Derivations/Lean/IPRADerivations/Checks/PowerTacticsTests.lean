@@ -122,11 +122,11 @@ private example {n : ℕ} {Γ : List (Fm PTm n)} (a b d : PTm n)
 private example {n : ℕ} {Γ : List (Fm PTm n)} (a b d : PTm n)
     (hd : Γ ⊢[PRAAx] le one d) (hpw : Γ ⊢[PRAAx] le (pw a d) (pw b d)) :
     Γ ⊢[PRAAx] le a b ⋏ le a b := by
-  have _ := hd; have _ := hpw
+  have _ := hd; have hloc := hpw
   refine .andI ?_ ?_
   · ipra_pow_lift
   · ipra_pow_lift at d with [hd]
-    exact hpw
+    exact hloc
 
 private example {n : ℕ} {Γ : List (Fm PTm n)} (a b d : PTm n)
     (hpw : Γ ⊢[PRAAx] lt (pw a d) (pw b d)) :
