@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Barnes.FunctionalEquations.Hyperfactorial.Named.GaussianBarnesCanonicalNamedHyperfactorialBarnesStep
 import IPRADerivations.Analysis.Barnes.FunctionalEquations.Hyperfactorial.Recurrence.GaussianBarnesCanonicalHyperfactorialRecurrence
+import IPRADerivations.Analysis.Names.Arithmetic.NameTactics
 
 /-!
 # The original named hyperfactorial unit recurrence on certified charts
@@ -12,7 +13,6 @@ Euler logarithm of Gamma. Cancelling the shifted Barnes value gives
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1500000
 
 namespace LeanProofs.IPRA.Analysis.GaussianBarnesCanonicalNamedHyperfactorialRecurrence
 
@@ -20,14 +20,12 @@ open_ipra
 open GaussianBarnesCanonicalNamedHyperfactorial
   (source nameF data regular cleared_relation powerF powerData power_regular barnes_regular)
 open GaussianBarnesCanonicalNamedHyperfactorialPowerStep
-  (stepPowerF stepPowerData step_power_regular gammaPowerF gammaPowerData pairF pairData numerator_step)
+  (stepPowerF stepPowerData step_power_regular gammaPowerF gammaPowerData pairData numerator_step)
 open GaussianBarnesCanonicalNamedHyperfactorialBarnesStep (gammaSource denominatorF denominatorData denominator_step)
 open GaussianBarnesCanonicalOrdinaryUpperGrowth (valueData)
 open GaussianEulerNamedShiftInput (shiftF shiftData)
-open GaussianNameArithmetic (multiplyF multiplyData multiply_fast)
-open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
-open GaussianGammaAdjacentCutoff (multiply_cross)
-open GaussianBarnesCanonicalHyperfactorialRecurrence (regroup cancel_right)
+open GaussianNameArithmetic (multiplyF multiplyData)
+open GaussianNameEquivalence (crossEquivalent)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -46,35 +44,22 @@ theorem recurrence (f : PR 2) (x m R S h k E : PTm n) (hf : Γ ⊢[PRAAx] source
       (stepData f x m R h) := by
   let sf := shiftF f
   let sx := shiftData x
-  let a := data f x m R h
-  let b := stepPowerData f x m R
-  let c := valueData x R
-  let d := gammaPowerData f x m R
-  let e := stepData f x m R h
-  let u := valueData sx S
-  have ha := regular f x m R h hf
-  have hb := step_power_regular f x m R hf.andE₁
-  have hc := barnes_regular f x m R hf.andE₁
-  have hd := GaussianLogGammaEulerNamedExponential.name_regular f x m R hf.andE₁
-  have he := multiply_fast (nameF f) (stepPowerF f) a b ha hb
   have hu := barnes_regular sf sx m S hs.andE₁
-  have hp := multiply_fast (gammaPowerF f) (stepPowerF f) d b hd hb
-  have start := multiply_cross (stepF f) (stepF f) (G sf) (denominatorF f)
-    e e u (denominatorData f x m R) he he hu
-    (multiply_fast (G f) (gammaPowerF f) c d hc hd) (cross_refl _ _ he)
-    (denominator_step f x m R S E hf.andE₁ hs.andE₁ hg)
-  have reorder := regroup (nameF f) (stepPowerF f) (G f) (gammaPowerF f) a b c d ha hb hc hd
-  have toNumerator := multiply_cross (M (nameF f) (G f)) (powerF f) (pairF f) (pairF f)
-    (Md (nameF f) (G f) a c) (powerData f x m R) (pairData f x m R) (pairData f x m R)
-    (multiply_fast _ _ _ _ ha hc) (power_regular f x m R hf.andE₁) hp hp
-    (cleared_relation f x m R h hf) (cross_refl _ _ hp)
-  have right := cross_trans _ _ _ _ _ _ start
-    (cross_trans _ _ _ _ _ _ reorder
-      (cross_trans _ _ _ _ _ _ toNumerator (cross_symm _ _ _ _ (numerator_step f x m R S hf.andE₁ hs.andE₁.andE₂))))
-  have left := cleared_relation sf sx m S k hs
-  exact cancel_right (nameF sf) (stepF f) (G sf) (data sf sx m S k) e u k
-    (regular sf sx m S k hs) he hu hs.andE₂
-    (cross_trans _ _ _ _ _ _ left (cross_symm _ _ _ _ right))
+  have hClear := cleared_relation f x m R h hf
+  have hClearNext := cleared_relation sf sx m S k hs
+  have hDen := denominator_step f x m R S E hf.andE₁ hs.andE₁ hg
+  have hNum := numerator_step f x m R S hf.andE₁ hs.andE₁.andE₂
+  have hInv := GaussianNameReciprocal.product_one (G sf) k (valueData sx S) hu hs.andE₂
+  dsimp only [GaussianBarnesCanonicalNamedHyperfactorial.productData] at hClear hClearNext
+  dsimp only [denominatorF, denominatorData] at hDen
+  dsimp only [GaussianBarnesCanonicalNamedHyperfactorialPowerStep.shiftedPowerData, pairData] at hNum
+  dsimp only [stepF, stepData]
+  ipra_name_ring with [regular f x m R h hf, regular sf sx m S k hs,
+    step_power_regular f x m R hf.andE₁, barnes_regular f x m R hf.andE₁, hu,
+    GaussianLogGammaEulerNamedExponential.name_regular f x m R hf.andE₁,
+    power_regular f x m R hf.andE₁,
+    GaussianNameReciprocal.name_fast (G sf) k (valueData sx S) hu hs.andE₂,
+    hClear, hClearNext, hDen, hNum, hInv]
 
 theorem actual_original_named_Barnes_hyperfactorial_unit_recurrence_closed (f : PR 2) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 7

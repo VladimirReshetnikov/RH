@@ -1,11 +1,11 @@
 import IPRADerivations.Analysis.Barnes.FunctionalEquations.Hyperfactorial.Named.GaussianBarnesCanonicalNamedHyperfactorialPowerStep
 import IPRADerivations.Analysis.Barnes.FunctionalEquations.GaussianBarnesCanonicalNamedPoleFreeRecurrence
 import IPRADerivations.Analysis.Gamma.Names.PoleFree.Regularity.GaussianGammaNamedPoleFreeProperness
+import IPRADerivations.Analysis.Names.Arithmetic.NameTactics
 
 /-! # Matching the actual shifted Barnes denominator on named inputs -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1500000
 
 namespace LeanProofs.IPRA.Analysis.GaussianBarnesCanonicalNamedHyperfactorialBarnesStep
 
@@ -16,10 +16,9 @@ open GaussianBarnesCanonicalNamedHyperfactorialPowerStep (gammaPowerF gammaPower
 open GaussianBarnesCanonicalOrdinaryUpperGrowth (minusOne valueData)
 open GaussianEulerNamedShiftInput (shiftF shiftData)
 open GaussianNameArithmetic (addF addData multiplyF multiplyData)
-open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
+open GaussianNameEquivalence (crossEquivalent)
 open GaussianGammaCanonicalExponent (constantF)
 open GaussianLogGammaEulerNamed (source)
-open GaussianGammaAdjacentCutoff (multiply_cross)
 open ComplexLogarithmRemainder (bounded normSq_neg normSq_one oneCode)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -58,7 +57,7 @@ theorem gamma_matches (f : PR 2) (x M R E : PTm n) (h : Γ ⊢[PRAAx] source f x
   have move := GaussianGammaNamedPoleFree.proper g f y x S E hG.andE₂ hG.andE₁
     (restored_center f x h.andE₁.andE₁)
   have first := GaussianLogGammaEulerNamedExponential.pole_free_equivalent f x M R S E h hG.andE₁
-  exact cross_trans _ _ _ _ _ _ first (cross_symm _ _ _ _ move)
+  ipra_name_chain with [first, move]
 
 theorem denominator_step (f : PR 2) (x M R S E : PTm n) (h : Γ ⊢[PRAAx] source f x M R)
     (hNext : Γ ⊢[PRAAx] source (shiftF f) (shiftData x) M S) (hG : Γ ⊢[PRAAx] gammaSource f x R E) :
@@ -72,25 +71,22 @@ theorem denominator_step (f : PR 2) (x M R S E : PTm n) (h : Γ ⊢[PRAAx] sourc
   let y := shiftData cx
   let U := R+one
   let V := U+one
-  let d := valueData x R
-  let a := Pd y V E
-  let b := gammaPowerData f x M R
   have hc := centered_source f x M R h
   have ht := GaussianBarnesCanonicalNamedFunctionalEquation.shifted_source cf cx U hc
   have hq := centered_source sf sx M S hNext
-  have center := cross_trans (centerF sf) f t (centerData sx) x y
-    (shifted_center_is_input f x h.andE₁.andE₁)
-    (cross_symm t f y x (restored_center f x h.andE₁.andE₁))
+  have center : Γ ⊢[PRAAx] crossEquivalent (centerF sf) t (centerData sx) y := by
+    dsimp only [t, y, cf, cx, sf, sx, centerF, centerData]
+    ipra_name_chain with [shifted_center_is_input f x h.andE₁.andE₁, restored_center f x h.andE₁.andE₁]
   have moved := GaussianBarnesCanonicalNamedFrozen.proper (centerF sf) t (centerData sx) y (S+one) V hq ht center
-  have shiftedGamma : Γ ⊢[PRAAx] GaussianGammaNamedPoleFree.source t y V E := hG.andE₂
-  have step := GaussianBarnesCanonicalNamedPoleFreeRecurrence.recurrence cf cx U E hc shiftedGamma
+  have step := GaussianBarnesCanonicalNamedPoleFreeRecurrence.recurrence cf cx U E hc hG.andE₂
   have gReg := barnes_regular f x M R h
-  have pReg := GaussianGammaNamedPoleFree.name_regular t y V E shiftedGamma
-  have expReg := GaussianLogGammaEulerNamedExponential.name_regular f x M R h
-  have changeGamma := multiply_cross (G f) (G f) (P t) (gammaPowerF f) d d a b
-    gReg gReg pReg expReg (cross_refl _ _ gReg)
-    (cross_symm (gammaPowerF f) (P t) b a (gamma_matches f x M R E h hG))
-  exact cross_trans _ _ _ _ _ _ moved (cross_trans _ _ _ _ _ _ step changeGamma)
+  have gm := gamma_matches f x M R E h hG
+  have hP := GaussianGammaNamedPoleFree.name_regular t y V E hG.andE₂
+  dsimp only [GaussianBarnesCanonicalOrdinaryUpperGrowth.nameF, valueData] at gReg
+  dsimp only [t, y, cf, cx, sf, sx, U, V, centerF, centerData,
+    GaussianBarnesCanonicalNamedPoleFreeRecurrence.resultData] at moved step gm hP
+  dsimp only [GaussianBarnesCanonicalOrdinaryUpperGrowth.nameF, valueData, denominatorF, denominatorData]
+  ipra_name_ring with [gReg, hP, GaussianLogGammaEulerNamedExponential.name_regular f x M R h, moved, step, gm]
 
 theorem actual_original_named_Barnes_hyperfactorial_denominator_step_closed (f : PR 2) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 5

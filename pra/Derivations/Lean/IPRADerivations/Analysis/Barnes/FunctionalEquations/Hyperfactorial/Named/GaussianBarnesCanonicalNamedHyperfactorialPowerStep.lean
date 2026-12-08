@@ -1,11 +1,11 @@
 import IPRADerivations.Analysis.Barnes.FunctionalEquations.Hyperfactorial.Named.GaussianBarnesCanonicalNamedHyperfactorialExponentStep
 import IPRADerivations.Analysis.Barnes.FunctionalEquations.Hyperfactorial.Recurrence.GaussianBarnesCanonicalHyperfactorialPowerStep
 import IPRADerivations.Analysis.Gamma.EulerProducts.LogGamma.Exponentiation.GaussianLogGammaEulerNamedExponential
+import IPRADerivations.Analysis.Names.Arithmetic.NameTactics
 
 /-! # The unit step of the original named hyperfactorial numerator -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1500000
 
 namespace LeanProofs.IPRA.Analysis.GaussianBarnesCanonicalNamedHyperfactorialPowerStep
 
@@ -17,11 +17,10 @@ open GaussianBarnesCanonicalNamedHyperfactorialExponentStep
 open GaussianBarnesCanonicalHyperfactorialPowerStep (exponentialData exponential_input exponential_regular)
 open GaussianLogGammaEulerNamed (source)
 open GaussianEulerNamedShiftInput (shiftF shiftData)
-open GaussianNameArithmetic (addF addData add_fast multiplyF multiplyData multiply_fast)
-open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
+open GaussianNameArithmetic (addF addData add_fast multiplyF multiplyData)
+open GaussianNameEquivalence (crossEquivalent)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianNameBounds (U)
-open GaussianGammaAdjacentCutoff (multiply_cross)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -48,20 +47,19 @@ private theorem exp_add (f g : PR 2) (r s t x y : PTm n)
     Γ ⊢[PRAAx] crossEquivalent (multiplyF (E f) (E g)) (E (addF f g))
       (multiplyData (E f) (E g) (Ed r x) (Ed s y)) (Ed t (addData x y)) := by
   let R := succ (r+s)
-  have left := le_trans (le_add_right (Γ := Γ) r s) (le_succ_self (r+s))
-  have right := le_trans (le_add_left (Γ := Γ) s r) (le_succ_self (r+s))
   have hR : Γ ⊢[PRAAx] le one R := LeanProofs.IPRA.Common.one_le_succ (r+s)
-  have wx := GaussianExponentialRadiusIndependence.input_widen f r R x hx left
-  have wy := GaussianExponentialRadiusIndependence.input_widen g s R y hy right
-  have adjust := multiply_cross (E f) (E f) (E g) (E g) (Ed r x) (Ed R x) (Ed s y) (Ed R y)
-    (GaussianRadiusExponentialName.name_regular f r x hx) (GaussianRadiusExponentialName.name_regular f R x wx)
-    (GaussianRadiusExponentialName.name_regular g s y hy) (GaussianRadiusExponentialName.name_regular g R y wy)
-    (GaussianExponentialRadiusIndependence.same_input_cross f r R x hx wx)
-    (GaussianExponentialRadiusIndependence.same_input_cross g s R y hy wy)
-  have combined := GaussianExponentialAddition.exponential_add_cross f g R x y hR wx wy
-  have last := GaussianExponentialRadiusIndependence.same_input_cross (addF f g) (R+R) t (addData x y)
-    (GaussianExponentialReference.add_input f g R x y wx wy) ha
-  exact cross_trans _ _ _ _ _ _ adjust (cross_trans _ _ _ _ _ _ combined last)
+  have wx := GaussianExponentialRadiusIndependence.input_widen f r R x hx
+    (le_trans (le_add_right r s) (le_succ_self (r+s)))
+  have wy := GaussianExponentialRadiusIndependence.input_widen g s R y hy
+    (le_trans (le_add_left s r) (le_succ_self (r+s)))
+  have hcomb := GaussianExponentialAddition.exponential_add_cross f g R x y hR wx wy
+  dsimp only [GaussianExponentialAddition.productF, GaussianExponentialAddition.productData,
+    GaussianExponentialAddition.sumF, GaussianExponentialAddition.sumData] at hcomb
+  ipra_name_ring with [GaussianExponentialRadiusIndependence.same_input_cross f r R x hx wx,
+    GaussianExponentialRadiusIndependence.same_input_cross g s R y hy wy,
+    hcomb,
+    GaussianExponentialRadiusIndependence.same_input_cross (addF f g) (R+R) t (addData x y)
+      (GaussianExponentialReference.add_input f g R x y wx wy) ha]
 
 theorem step_power_regular (f : PR 2) (x M R : PTm n) (h : Γ ⊢[PRAAx] source f x M R) :
     Γ ⊢[PRAAx] pointCN (stepPowerF f) (stepPowerData f x M R) :=
@@ -94,12 +92,18 @@ theorem numerator_step (f : PR 2) (x M R S : PTm n) (h : Γ ⊢[PRAAx] source f 
     (GaussianNamedRadiusExponentialFreeze.original_input _ _ hl) (exponential_input _ _ ht)
     (exponential_input _ _ hi)
   have hp := power_regular f x M R h
-  have pair := multiply_fast (gammaPowerF f) (stepPowerF f) (gammaPowerData f x M R) (stepPowerData f x M R)
-    (GaussianLogGammaEulerNamedExponential.name_regular f x M R h) (step_power_regular f x M R h)
-  have expanded := multiply_cross (powerF f) (powerF f) (E (incrementF f)) (pairF f)
-    (powerData f x M R) (powerData f x M R) (exponentialData (incrementF f) s) (pairData f x M R)
-    hp hp (exponential_regular _ _ hi) pair (cross_refl _ _ hp) (cross_symm _ _ _ _ inner)
-  exact cross_trans _ _ _ _ _ _ mapped (cross_trans _ _ _ _ _ _ (cross_symm _ _ _ _ outer) expanded)
+  have hgam := GaussianLogGammaEulerNamedExponential.name_regular f x M R h
+  have hstep := step_power_regular f x M R h
+  have hinc := exponential_regular _ _ hi
+  dsimp only [g, y, w, totalF, totalData] at mapped outer
+  dsimp only [d, l, t, s, incrementF, incrementData] at mapped outer inner hinc
+  dsimp only [powerData] at hp
+  dsimp only [GaussianLogGammaEulerNamedExponential.nameF, GaussianLogGammaEulerNamedExponential.data] at hgam
+  dsimp only [stepPowerData, exponentialData] at hstep hinc
+  dsimp only [shiftedPowerF, pairF, shiftedPowerData, pairData, gammaPowerF, gammaPowerData,
+    powerData, stepPowerData, exponentialData,
+    GaussianLogGammaEulerNamedExponential.nameF, GaussianLogGammaEulerNamedExponential.data]
+  ipra_name_ring with [hp, hgam, hstep, hinc, mapped, outer, inner]
 
 theorem actual_original_named_Barnes_hyperfactorial_numerator_step_closed (f : PR 2) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4
