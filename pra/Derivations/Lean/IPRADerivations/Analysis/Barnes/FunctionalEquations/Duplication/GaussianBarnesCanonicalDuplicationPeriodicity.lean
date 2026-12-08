@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Barnes.FunctionalEquations.Duplication.GaussianBarnesCanonicalDuplicationGamma
 import IPRADerivations.Analysis.Barnes.FunctionalEquations.Duplication.GaussianBarnesCanonicalDuplicationNormalizer
+import IPRADerivations.Analysis.Names.Arithmetic.NameTactics
 
 /-!
 # The cleared half-period of the original Barnes duplication quotient
@@ -10,23 +11,19 @@ cross-product identity is the periodicity part of duplication.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1500000
 
 namespace LeanProofs.IPRA.Analysis.GaussianBarnesCanonicalDuplicationPeriodicity
 
 open_ipra
 open GaussianBarnesCanonicalHyperfactorial (barnesData barnes_regular)
 open GaussianBarnesCanonicalHyperfactorialBarnesStep (denominator_step)
-open GaussianBarnesCanonicalHyperfactorialPowerStep (gammaPowerF gammaPowerData gamma_power_regular)
-open GaussianBarnesCanonicalHyperfactorialRecurrence (regroup)
+open GaussianBarnesCanonicalHyperfactorialPowerStep (gamma_power_regular)
 open GaussianBarnesCanonicalDuplicationShift (half_step gammaPairF gammaPairData)
 open GaussianBarnesCanonicalDuplicationGamma (duplication_multiplier canonical_gamma)
 open GaussianBarnesCanonicalDuplicationNormalizer (factorF factorData factor_regular correction_step)
-open GaussianGammaAdjacentCutoff (multiply_cross)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianNameArithmetic (multiplyF multiplyData multiply_fast)
-open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
-open GaussianNameRingLaws (multiply_associative multiply_commutative)
+open GaussianNameEquivalence (crossEquivalent)
 open GaussianRationalHorner (positive_product)
 open GaussianStirlingGammaLogarithm (source gammaData gamma_regular)
 
@@ -59,77 +56,37 @@ theorem regular (A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
 
 theorem normalized_half_step (A B : PTm n) (h : Γ ⊢[PRAAx] source A B) :
     Γ ⊢[PRAAx] crossEquivalent nameF stepF (data (A+B) B) (stepData A B) := by
-  let a := Nd (A+B) B
-  let b := Pd A B
-  let c := factorData A B
-  let d := gammaFactorData A B
-  let w := gammaPairData A B
-  let u := Md factorF T c d
-  have ha := GaussianBarnesCanonicalDuplicationNormalizer.regular (Γ := Γ) (A+B) B
-  have hb := GaussianBarnesCanonicalDuplicationShift.regular A B h.andE₂
-  have hc := factor_regular A B h
-  have hd := gamma_factor_regular A B h
-  have hw := multiply_fast _ _ _ _
-    (gamma_power_regular A (two*B) h.andE₁ (positive_product two B (le_succ_self one) h.andE₂))
-    (gamma_power_regular (A+B) (two*B) (le_trans h.andE₁ (le_add_right _ _))
-      (positive_product two B (le_succ_self one) h.andE₂))
-  have hu := multiply_fast factorF T c d hc hd
-  have left := multiply_cross N N P (M P gammaPairF) a a (Pd (A+B) B) (Md P gammaPairF b w)
-    ha ha (GaussianBarnesCanonicalDuplicationShift.regular (A+B) B h.andE₂)
-    (multiply_fast _ _ _ _ hb hw) (cross_refl _ _ ha) (half_step A B h.andE₁ h.andE₂)
-  have replace := multiply_cross P P gammaPairF (M factorF T) b b w u hb hb hw hu
-    (cross_refl _ _ hb) (duplication_multiplier A B h)
-  have move := multiply_cross N N (M P gammaPairF) (M P (M factorF T)) a a (Md P gammaPairF b w) (Md P (M factorF T) b u)
-    ha ha (multiply_fast _ _ _ _ hb hw) (multiply_fast _ _ _ _ hb hu) (cross_refl _ _ ha) replace
-  have assoc := cross_symm _ _ _ _ (multiply_associative N P (M factorF T) a b u ha hb hu)
-  have turn := regroup N P factorF T a b c d ha hb hc hd
-  have hN := GaussianBarnesCanonicalDuplicationNormalizer.regular (Γ := Γ) A B
-  have toOrdered := multiply_cross (M N factorF) N (M T P) (M P T) (Md N factorF a c) (Nd A B)
-    (Md T P d b) (Md P T b d) (multiply_fast _ _ _ _ ha hc) hN
-    (multiply_fast _ _ _ _ hd hb) (multiply_fast _ _ _ _ hb hd)
-    (correction_step A B h) (multiply_commutative T P d b hd hb)
-  have last := cross_symm _ _ _ _ (multiply_associative N P T (Nd A B) b d hN hb hd)
-  exact cross_trans _ _ _ _ _ _ left (cross_trans _ _ _ _ _ _ move
-    (cross_trans _ _ _ _ _ _ assoc (cross_trans _ _ _ _ _ _ turn (cross_trans _ _ _ _ _ _ toOrdered last))))
+  have _ha := GaussianBarnesCanonicalDuplicationNormalizer.regular (Γ := Γ) (A+B) B
+  have _hb := GaussianBarnesCanonicalDuplicationShift.regular A B h.andE₂
+  have _hc := factor_regular A B h
+  have _hd := gamma_factor_regular A B h
+  have _hStep : Γ ⊢[PRAAx] crossEquivalent P (M P gammaPairF) (Pd (A+B) B)
+      (Md P gammaPairF (Pd A B) (gammaPairData A B)) := half_step A B h.andE₁ h.andE₂
+  have _hMult : Γ ⊢[PRAAx] crossEquivalent gammaPairF (M factorF T) (gammaPairData A B)
+      (Md factorF T (factorData A B) (gammaFactorData A B)) := duplication_multiplier A B h
+  have _hCorr := correction_step A B h
+  ipra_name_ring using [data, stepData]
 
 private theorem numerator_half_step (A B : PTm n) (h : Γ ⊢[PRAAx] source A B) :
     Γ ⊢[PRAAx] crossEquivalent G (M G T) (barnesData (A+B) B)
       (Md G T (barnesData A B) (gammaFactorData A B)) := by
-  let x := barnesData A B
-  let y := gammaPowerData A B
-  let w := gammaFactorData A B
-  have hG := barnes_regular A B h.andE₂
-  have hY := gamma_power_regular A B h.andE₁ h.andE₂
-  have e := cross_trans _ _ _ _ _ _ (canonical_gamma A B h)
-    (cross_symm _ _ _ _ (GaussianStirlingNativeDuplication.gamma_rescale A B two h (le_succ_self one)))
-  have move := multiply_cross G G gammaPowerF T x x y w hG hG hY (gamma_factor_regular A B h)
-    (cross_refl _ _ hG) e
-  exact cross_trans _ _ _ _ _ _ (denominator_step A B h.andE₁ h.andE₂) move
+  have _hG := barnes_regular A B h.andE₂
+  have _hY := gamma_power_regular A B h.andE₁ h.andE₂
+  have _h1 := canonical_gamma A B h
+  have _h2 := GaussianStirlingNativeDuplication.gamma_rescale A B two h (le_succ_self one)
+  have _h3 := denominator_step A B h.andE₁ h.andE₂
+  ipra_name_ring using [gammaFactorData, GaussianBarnesCanonicalHyperfactorialBarnesStep.denominatorData]
 
 theorem periodicity_cleared (A B : PTm n) (h : Γ ⊢[PRAAx] source A B) :
     Γ ⊢[PRAAx] crossEquivalent (M G nameF) (M G nameF)
       (Md G nameF (barnesData (A+B) B) (data A B))
       (Md G nameF (barnesData A B) (data (A+B) B)) := by
-  let a := barnesData A B
-  let c := barnesData (A+B) B
-  let b := data A B
-  let d := data (A+B) B
-  let t := gammaFactorData A B
-  have ha := barnes_regular A B h.andE₂
-  have hc := barnes_regular (A+B) B h.andE₂
-  have hb := regular A B h.andE₂
-  have hd := regular (A+B) B h.andE₂
-  have ht := gamma_factor_regular A B h
-  have left := multiply_cross G (M G T) nameF nameF c (Md G T a t) b b hc
-    (multiply_fast _ _ _ _ ha ht) hb hb (numerator_half_step A B h) (cross_refl _ _ hb)
-  have group := multiply_associative G T nameF a t b ha ht hb
-  have permute := multiply_cross G G (M T nameF) stepF a a (Md T nameF t b) (stepData A B) ha ha
-    (multiply_fast _ _ _ _ ht hb) (multiply_fast _ _ _ _ hb ht) (cross_refl _ _ ha)
-    (multiply_commutative T nameF t b ht hb)
-  have replace := multiply_cross G G stepF nameF a a (stepData A B) d ha ha
-    (multiply_fast _ _ _ _ hb ht) hd (cross_refl _ _ ha)
-    (cross_symm _ _ _ _ (normalized_half_step A B h))
-  exact cross_trans _ _ _ _ _ _ left (cross_trans _ _ _ _ _ _ group (cross_trans _ _ _ _ _ _ permute replace))
+  have _ha := barnes_regular A B h.andE₂
+  have _hb := regular A B h.andE₂
+  have _ht := gamma_factor_regular A B h
+  have _hNum := numerator_half_step A B h
+  have _hNorm := normalized_half_step A B h
+  ipra_name_ring using [stepData]
 
 theorem actual_Barnes_duplication_half_period_cleared_closed :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 2

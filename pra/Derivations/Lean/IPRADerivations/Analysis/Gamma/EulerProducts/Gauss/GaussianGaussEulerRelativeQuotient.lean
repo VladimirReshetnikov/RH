@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.Gamma.EulerProducts.Gauss.GaussianGaussEulerFiniteIdentity
 import IPRADerivations.Analysis.Gamma.EulerProducts.Gauss.Cutoffs.GaussianGaussEulerFiniteApartness
 import IPRADerivations.Analysis.Gamma.FunctionalEquations.Reflection.GaussianGammaReflectionQuotient
+import IPRADerivations.Analysis.Names.Arithmetic.NameTactics
 
 /-!
 # Gauss's exact finite quotient of quotients
@@ -18,16 +19,14 @@ namespace LeanProofs.IPRA.Analysis.GaussianGaussEulerRelativeQuotient
 
 open_ipra
 open ComplexLogarithmRemainder (oneCode scale)
-open GaussianBoundedInverseApartness (bounded_inverse_input height ones_equivalent)
+open GaussianBoundedInverseApartness (bounded_inverse_input height)
 open GaussianEuclideanDistanceName (pointCN subst_pointCN)
 open GaussianExponentialSmallPerturbation (smallSamples)
-open GaussianGammaAdjacentCutoff (multiply_cross)
 open GaussianGammaEulerReciprocalInverse (eulerF)
 open GaussianGammaFiniteApproximantName (qF qData)
 open GaussianGammaGaussDomain (scaledRadius)
 open GaussianGammaGaussEulerHeads (cutoff)
 open GaussianGammaGaussShiftedProduct (source)
-open GaussianGammaReciprocalInverse (inverse_pairs named_product_exchange)
 open GaussianGaussEulerFiniteApartness (inverseApartClock euler_apart referenceApartClock reference_input)
 open GaussianGaussEulerFiniteIdentity (finiteCutoffs finite_identity)
 open GaussianGaussMultiplicationFixedFactors (scaledEulerData unitEulerData power_regular)
@@ -36,9 +35,9 @@ open GaussianGaussMultiplicationPowerRate (powerF)
 open GaussianGaussMultiplicationPowerPerturbation (rowData)
 open GaussianNameArithmetic (multiplyF multiplyData multiply_fast)
 open GaussianNameBounds (U U_positive sample_bound)
-open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
+open GaussianNameEquivalence (crossEquivalent cross_symm)
 open GaussianNameReciprocal (apart input nameF nameData name_fast product_one product_one_left)
-open GaussianNameRingLaws (oneF one_fast multiply_associative multiply_commutative multiply_one)
+open GaussianNameRingLaws (oneF)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "needed" => GaussianGammaEulerInverseApproximationName.cutoff
@@ -103,21 +102,13 @@ theorem reference_quotient_input (s m N : PTm n)
   have hy' : Γ ⊢[PRAAx] pointCN inverseEulerF v := name_fast eulerF b y hy ay
   have fx : Γ ⊢[PRAAx] pointCN referenceUF X := multiply_fast referenceF inverseEulerF x v hx hy'
   have fy : Γ ⊢[PRAAx] pointCN referenceInverseCandidateF Y := multiply_fast _ _ _ _ hx' hy
-  have cx := cross_trans _ _ _ _ _ _ (product_one referenceF c x hx ax) (ones_equivalent x X)
-  have cy := cross_trans _ _ _ _ _ _ (product_one_left eulerF b y hy ay) (ones_equivalent y X)
-  have e := inverse_pairs referenceF inverseEulerF (nameF referenceF) eulerF x v u y X hx hy' hx' hy cx cy
+  have _h1 := product_one referenceF c x hx ax
+  have _h2 := product_one_left eulerF b y hy ay
+  have e : Γ ⊢[PRAAx] crossEquivalent (multiplyF referenceUF referenceInverseCandidateF) oneF
+      (multiplyData referenceUF referenceInverseCandidateF X Y) X := by
+    ipra_name_ring using [referenceUData, referenceInverseCandidateData, refInverseData, unitInverseData]
   exact bounded_inverse_input referenceUF referenceInverseCandidateF X Y (U referenceInverseCandidateF Y) one
     (U_positive _ _) (le_refl one) fx fy (bounded_samples _ _ fy) e
-
-private theorem cancel_product (F G I : PR 2) (x y v : PTm n)
-    (hf : Γ ⊢[PRAAx] pointCN F x) (hg : Γ ⊢[PRAAx] pointCN G y) (hi : Γ ⊢[PRAAx] pointCN I v)
-    (e : Γ ⊢[PRAAx] crossEquivalent (multiplyF G I) oneF (multiplyData G I y v) y) :
-    Γ ⊢[PRAAx] crossEquivalent (multiplyF F (multiplyF G I)) F
-      (multiplyData F (multiplyF G I) x (multiplyData G I y v)) x := by
-  have unit := cross_trans _ _ _ _ _ _ e (ones_equivalent y x)
-  have gone := multiply_cross F F (multiplyF G I) oneF x x (multiplyData G I y v) x hf hf
-    (multiply_fast G I y v hg hi) (one_fast x) (cross_refl _ _ hf) unit
-  exact cross_trans _ _ _ _ _ _ gone (multiply_one F x hf)
 
 theorem relative_quotient (s z R B m a d N : PTm n)
     (h : Γ ⊢[PRAAx] source z R B m a d) (hn : Γ ⊢[PRAAx] finiteCutoffs s R m a d N) :
@@ -131,11 +122,8 @@ theorem relative_quotient (s z R B m a d N : PTm n)
   let w := rowData z R B m N
   let iy := unitInverseData m N
   let iu := scaledInverseData z R B m d N
-  let t := multiplyData J J iu iy
   let Au := argumentUData z R B m d N
   let Ru := referenceUData m N
-  let P := multiplyF powerF eulerF
-  let px := multiplyData powerF eulerF w u
   have nS := hn.andE₂.andE₁
   have nR := hn.andE₂.andE₂.andE₁
   have nU := hn.andE₂.andE₂.andE₂.andE₁
@@ -155,31 +143,16 @@ theorem relative_quotient (s z R B m a d N : PTm n)
   have hiu : Γ ⊢[PRAAx] pointCN J iu := name_fast _ _ _ hu du
   have hAu : Γ ⊢[PRAAx] pointCN argumentUF Au := multiply_fast shiftedF J x iu hx hiu
   have hRu : Γ ⊢[PRAAx] pointCN referenceUF Ru := multiply_fast referenceF J v iy hv hiy
-  have hp : Γ ⊢[PRAAx] pointCN P px := multiply_fast powerF eulerF w u hw hu
-  have ht : Γ ⊢[PRAAx] pointCN (multiplyF J J) t := multiply_fast J J iu iy hiu hiy
-  have finiteEq := finite_identity s z R B m a d N h hn
-  have scaleBoth := multiply_cross (multiplyF shiftedF eulerF) (multiplyF P referenceF)
-    (multiplyF J J) (multiplyF J J) (multiplyData shiftedF eulerF x y)
-    (multiplyData P referenceF px v) t t (multiply_fast _ _ _ _ hx hy) (multiply_fast _ _ _ _ hp hv)
-    ht ht finiteEq (cross_refl _ _ ht)
-
-  have leftExchange := named_product_exchange shiftedF eulerF J J x y iu iy hx hy hiu hiy
-  have leftCancel := cancel_product argumentUF eulerF J Au y iy hAu hy hiy (product_one _ _ _ hy dy)
-  have leftSimple := cross_trans _ _ _ _ _ _ leftExchange leftCancel
-
-  have rightExchange := named_product_exchange P referenceF J J px v iu iy hp hv hiu hiy
-  have pAssoc := multiply_associative powerF eulerF J w u iu hw hu hiu
-  have pCancel := cancel_product powerF eulerF J w u iu hw hu hiu (product_one _ _ _ hu du)
-  have pSimple := cross_trans _ _ _ _ _ _ pAssoc pCancel
-  have rightCancel := multiply_cross (multiplyF P J) powerF referenceUF referenceUF
-    (multiplyData P J px iu) w Ru Ru (multiply_fast _ _ _ _ hp hiu) hw hRu hRu pSimple (cross_refl _ _ hRu)
-  have rightComm := multiply_commutative powerF referenceUF w Ru hw hRu
-  have rightSimple := cross_trans _ _ _ _ _ _ rightExchange (cross_trans _ _ _ _ _ _ rightCancel rightComm)
+  have _finiteEq : Γ ⊢[PRAAx] crossEquivalent (multiplyF shiftedF eulerF)
+      (multiplyF (multiplyF powerF eulerF) referenceF)
+      (multiplyData shiftedF eulerF x y)
+      (multiplyData (multiplyF powerF eulerF) referenceF (multiplyData powerF eulerF w u) v) :=
+    finite_identity s z R B m a d N h hn
+  have _hInvY := product_one _ _ _ hy dy
+  have _hInvU := product_one _ _ _ hu du
   have uIdentity : Γ ⊢[PRAAx] crossEquivalent (multiplyF referenceUF powerF) argumentUF
-      (multiplyData referenceUF powerF Ru w) Au :=
-    cross_symm _ _ _ _ (cross_trans _ _ _ _ _ _ (cross_symm _ _ _ _ leftSimple)
-      (cross_trans _ _ _ _ _ _ scaleBoth rightSimple))
-
+      (multiplyData referenceUF powerF Ru w) Au := by
+    ipra_name_ring using [argumentUData, referenceUData, unitInverseData, scaledInverseData]
   have hRecip := reference_quotient_input s m N nR nU
   exact cross_symm _ _ _ _ (GaussianGammaReflectionQuotient.divide_cleared referenceUF powerF argumentUF
     Ru w Au (relativeHeight m N) hRu hw hAu hRecip.andE₂ uIdentity)
