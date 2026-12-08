@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.Beta.CompactKernels.Factors.GaussianBetaKernelLogarithm
 import IPRADerivations.Analysis.Exponential.PositiveAxis.NamedValues.GaussianNamedPositiveExponentialOrder
 import IPRADerivations.Analysis.Optimization.CubeInfimum.RationalCubeInfimumIntervals
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 
 /-!
 # Signed remainder of the unchanged beta logarithm
@@ -19,7 +20,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianBetaKernelSignedLogarithm
 open_ipra
 open GaussianBetaKernelLogarithm (negativeNumerator target source observation)
 open ComplexLogarithmRemainder (re scale oneCode series)
-open GaussianRootAlgebra (equal equal_of_values equal_re equal_im values_of_code re_scale im_scale re_one im_one re_zero im_zero re_neg im_neg re_mul im_mul re_add im_add)
+open GaussianRootAlgebra (equal equal_re re_scale re_one re_neg re_add)
 open GaussianRationalHorner (ofGaussian_represents positive_product)
 open GaussianRationalNaturalScale (natScale)
 open GaussianCoefficientNameBounds (unit unit_positive)
@@ -35,23 +36,15 @@ def positivePowerLaw (a j : PTm n) : Fm PTm n :=
 ipra_subst positivePowerLaw
 
 theorem positive_power_zero (a : PTm n) : Γ ⊢[PRAAx] positivePowerLaw a zero := by
-  have h := values_of_code (ComplexLogarithmRemainder.power_zero (Γ := Γ) (ComplexLogarithmRemainder.neg (negativeNumerator a)))
-  apply equal_of_values
-  · rw [h.1]; simp only [re_scale,re_one,natEq (pw_zero (Γ := Γ) a),Q.mk_one,map_one]; ring
-  · rw [h.2]; simp only [im_scale,im_one]; ring
+  unfold positivePowerLaw
+  ipra_gauss_val_eq with
+    [ComplexLogarithmRemainder.power_zero (ComplexLogarithmRemainder.neg (negativeNumerator a)), pw_zero a]
 
 theorem positive_power_step (a j : PTm n) (ih : Γ ⊢[PRAAx] positivePowerLaw a j) : Γ ⊢[PRAAx]
     positivePowerLaw a (succ j) := by
-  have h := values_of_code (ComplexLogarithmRemainder.power_succ (Γ := Γ) (ComplexLogarithmRemainder.neg (negativeNumerator a)) j)
-  have hr := equal_re ih
-  have hi := equal_im ih
-  apply equal_of_values
-  · rw [h.1,re_mul,hr,hi]
-    simp only [negativeNumerator,re_neg,im_neg,re_scale,im_scale,re_one,im_one]
-    rw [natEq (pw_succ (Γ := Γ) a j)]; ipra_simps; ring
-  · rw [h.2,im_mul,hr,hi]
-    simp only [negativeNumerator,re_neg,im_neg,re_scale,im_scale,re_one,im_one]
-    ring
+  unfold positivePowerLaw at ih ⊢
+  ipra_gauss_val_eq with
+    [ComplexLogarithmRemainder.power_succ (ComplexLogarithmRemainder.neg (negativeNumerator a)) j, pw_succ a j]
 
 theorem positive_power (a j : PTm n) : Γ ⊢[PRAAx] positivePowerLaw a j := by
   have all : Γ ⊢[PRAAx] .all (positivePowerLaw (Syn.shift a) (var 0)) := by
@@ -65,25 +58,15 @@ def seriesLaw (a D L : PTm n) : Fm PTm n :=
 ipra_subst seriesLaw
 
 theorem series_zero (a D : PTm n) : Γ ⊢[PRAAx] seriesLaw a D zero := by
-  have h := values_of_code (ComplexLogarithmRemainder.series_zero (Γ := Γ) (negativeNumerator a) D)
-  have e := natEq (LogarithmRemainder.numerator_zero (Γ := Γ) a D)
-  apply equal_of_values
-  · rw [h.1,re_zero]; simp only [negativeNumerator,re_neg,re_scale,re_one,e,Q.mk_zero,map_zero]; ring
-  · rw [h.2,im_zero]; simp only [negativeNumerator,im_neg,im_scale,im_one]; ring
+  unfold seriesLaw
+  ipra_gauss_val_eq with
+    [ComplexLogarithmRemainder.series_zero (negativeNumerator a) D, LogarithmRemainder.numerator_zero a D]
 
 theorem series_step (a D L : PTm n) (ih : Γ ⊢[PRAAx] seriesLaw a D L) : Γ ⊢[PRAAx]
     seriesLaw a D (succ L) := by
-  have h := values_of_code (ComplexLogarithmRemainder.series_succ (Γ := Γ) (negativeNumerator a) D L)
-  have hr := equal_re ih
-  have hi := equal_im ih
-  have pr := equal_re (positive_power (Γ := Γ) a (L+LogarithmRemainder.three))
-  have pi := equal_im (positive_power (Γ := Γ) a (L+LogarithmRemainder.three))
-  apply equal_of_values
-  · rw [h.1,re_add,re_scale,re_neg,re_scale,hr,pr]
-    simp only [negativeNumerator,re_neg,re_scale,re_one]
-    rw [natEq (LogarithmRemainder.numerator_succ (Γ := Γ) a D L)]; ipra_simps; ring
-  · rw [h.2,im_add,im_scale,im_neg,im_scale,hi,pi]
-    simp only [negativeNumerator,im_neg,im_scale,im_one]; ring
+  unfold seriesLaw at ih ⊢
+  ipra_gauss_val_eq with [ComplexLogarithmRemainder.series_succ (negativeNumerator a) D L,
+    positive_power a (L+LogarithmRemainder.three), LogarithmRemainder.numerator_succ a D L]
 
 theorem negative_series (a D L : PTm n) : Γ ⊢[PRAAx] seriesLaw a D L := by
   have all : Γ ⊢[PRAAx] .all (seriesLaw (Syn.shift a) (Syn.shift D) (var 0)) := by
@@ -97,16 +80,7 @@ including its quadratic term and every internal Taylor cutoff. -/
 theorem negative_factor (a D L : PTm n) : Γ ⊢[PRAAx]
     equal (GammaCanonicalFactors.factorNumerator (negativeNumerator a) D L)
       (negativeNumerator (GammaCanonicalFactors.factorRadius a D L)) := by
-  have hr := equal_re (negative_series (Γ := Γ) a D L)
-  have hi := equal_im (negative_series (Γ := Γ) a D L)
-  apply equal_of_values
-  · simp only [GammaCanonicalFactors.factorNumerator,re_add,re_neg,re_scale,re_mul]
-    rw [hr]
-    simp only [negativeNumerator,re_neg,im_neg,re_scale,im_scale,re_one,im_one]
-    unfold GammaCanonicalFactors.factorRadius; ipra_simps; ring
-  · simp only [GammaCanonicalFactors.factorNumerator,im_add,im_neg,im_scale,im_mul]
-    rw [hi]
-    simp only [negativeNumerator,re_neg,im_neg,re_scale,im_scale,re_one,im_one]; ring
+  ipra_gauss_val_eq with [negative_series a D L] using [GammaCanonicalFactors.factorRadius]
 
 /-- Exact order of the SAME actual finite scaled logarithm. No disk
 or approximation law is required for this finite signed comparison. -/
@@ -145,22 +119,16 @@ theorem observation_finite_distance (p a b N : PTm n) (h : Γ ⊢[PRAAx] source 
   let s := GaussianFiniteLogarithmSampler.sample (negativeNumerator a) (b*N) (DyadicComplexLogarithm.precision r)
   have hs := GaussianBetaKernelLogarithm.local_source a b N h
   have raw := GaussianLocalLogarithmName.point_rounding_distance r (negativeNumerator a) a (b*N) hs.andE₁
-  have coarsen : Γ ⊢[PRAAx] le (num 4*unit r) (one*DyadicComplexLogarithm.unit r) :=
-    le_congr (.eqRefl _) ((one_mul _).eqTrans (GaussianLocalLogarithmName.unit_factor r)).eqSymm
-      (le_of_eq_add (d := num 12*unit r) (by ipra_ring))
-  have round := distance_radius_mono _ _ _ _ one (unit r) (GaussianLocalLogarithmName.unit_positive r) (unit_positive r) coarsen raw
-  have finiteBound : Γ ⊢[PRAAx] bounded s (num 3) one :=
-    GaussianCoefficientNameBounds.bounded_radius_mono _ (num 3) (num 4) (num 3) one
-      GaussianLocalLogarithmName.four_positive (le_refl one)
-      (le_of_eq_add (d := num 9) (by ipra_ring))
-      (GaussianLocalLogarithmName.finite_sample_bound _ _ _ _ hs)
+  have round : Γ ⊢[PRAAx] distanceBounded (GaussianLocalLogarithmName.point r (negativeNumerator a) a (b*N)) s one (unit r) := by
+    ipra_radius_mono raw with [GaussianLocalLogarithmName.unit_positive r, GaussianLocalLogarithmName.unit_factor r]
+  have finiteBound : Γ ⊢[PRAAx] bounded s (num 3) one := by
+    ipra_radius_mono (GaussianLocalLogarithmName.finite_sample_bound _ _ _ _ hs) with [GaussianLocalLogarithmName.four_positive]
   have scaled := GaussianNamedNaturalScale.scaled_distance N _ s one (unit r) (num 3) (unit_positive r) round finiteBound
   have clockBudget : Γ ⊢[PRAAx] le (N*unit p) (unit r) :=
     le_congr (.eqRefl _) ((mul_comm _ _).eqTrans (GaussianNamedNaturalScale.clock_unit p N).eqSymm)
       (mul_le_mul_right (unit p) (GaussianNamedNaturalScale.cap_budget N N (le_refl N)))
-  exact distance_congr (GaussianBetaKernelLogarithm.actual_sample p a b N).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
-    (distance_radius_mono _ _ _ _ one (unit p) (unit_positive r) (unit_positive p)
-      (le_congr (by ipra_ring) (one_mul _).eqSymm clockBudget) scaled)
+  dsimp only [finiteObservation]
+  ipra_metric_chain [GaussianBetaKernelLogarithm.actual_sample p a b N, scaled] with [clockBudget]
 
 /-- N log(1-a/(bN)) is below -a/b, with only the requested
 observation allowance. Equivalently the signed remainder is >=-eps_p. -/

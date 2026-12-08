@@ -1,4 +1,5 @@
 import IPRADerivations.Analysis.Gamma.Names.PositiveAxis.GaussianNamedGammaSecondCrossingProduct
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 
 /-!
 # The golden-ratio name is an admitted second crossing
@@ -16,18 +17,13 @@ namespace LeanProofs.IPRA.Analysis.GaussianNamedGammaSecondCrossingWitness
 
 open_ipra
 open GaussianNamedGoldenRatio (nameF nameData numerator denominator sample sample_at denominator_positive name_regular)
-open GaussianNamedGammaBackwardShift (minusOneF minusOneData negativeOne minus_one_at)
+open GaussianNamedGammaBackwardShift (minusOneF minusOneData minus_one_at)
 open GaussianNamedRightHalfPlane (marginPoint certificate)
 open GaussianNamedPositiveExponentialOrder (realOrder)
 open GaussianSignedNameExponentialOrder (realSamples)
 open GaussianNamedGammaSecondCrossingProduct (source crossing)
 open GaussianGammaCanonicalExponent (constantF constant_at)
-open GaussianPositiveRationalLogarithm (fraction)
-open GaussianRationalHorner (canonical ofGaussian_represents ofGaussian_canonical scalar_congr scalar_same_value qzero qadd)
-open GaussianRationalMetric (qsub qsub_represents)
-open GaussianRationalReciprocal (qone qone_represents_scaled)
-open GaussianRationalSyntheticDivision (qadd_congr)
-open GaussianRationalSumAlgebra (qadd_associative)
+open GaussianRationalHorner (canonical ofGaussian_represents ofGaussian_canonical scalar_congr scalar_same_value)
 open GaussianRootAlgebra (sub)
 open ComplexLogarithmRemainder (scale oneCode)
 open GaussianNameReciprocal (anchor lower apart)
@@ -102,21 +98,7 @@ private theorem shifted_fraction_at (p : PTm n) :
     Γ ⊢[PRAAx] ap2 (minusOneF nameF) p (minusOneData nameData) ≐ GaussianRationalHorner.ofGaussian W B := by
   dsimp only
   let r := GaussianEulerNamedShiftInput.clock p
-  let B := denominator r
-  let Z := numerator r
-  let W := sub (scale Z oneCode) (scale B oneCode)
-  let q := fraction Z B
-  have hB := denominator_positive (Γ := Γ) r
-  have canon : Γ ⊢[PRAAx] canonical q := ofGaussian_canonical (scale Z oneCode) B hB
-  have read := minus_one_at (Γ := Γ) nameF p (nameData : PTm n)
-  have rewrite : Γ ⊢[PRAAx] qadd q negativeOne ≐ qsub q qone :=
-    (qadd_associative q qzero (GaussianRationalMetric.qnegative qone)).eqSymm.eqTrans
-      (qadd_congr (GaussianReciprocalHorner.qadd_zero_right q canon) (.eqRefl _))
-  have h := qsub_represents q qone (scale Z oneCode) (scale B oneCode) B hB
-    (ofGaussian_represents _ _ hB) (qone_represents_scaled B)
-  have e := GaussianRationalHorner.canonical_unique _ _ W B
-    (GaussianRationalMetric.qsub_canonical _ _) (ofGaussian_canonical _ _ hB) hB h (ofGaussian_represents _ _ hB)
-  exact read.eqTrans ((qadd_congr (sample_at r nameData) (.eqRefl _)).eqTrans (rewrite.eqTrans e))
+  ipra_gauss_eq with [denominator_positive r, minus_one_at nameF p (nameData : PTm n), sample_at r nameData]
 
 theorem away_from_one : Γ ⊢[PRAAx] apart (minusOneF nameF) one (minusOneData (nameData : PTm n)) := by
   let p := anchor (one : PTm n)

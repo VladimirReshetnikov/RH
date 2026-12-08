@@ -3,6 +3,7 @@ import IPRADerivations.Analysis.Polynomials.Coefficients.GaussianRationalCoeffic
 import IPRADerivations.Analysis.Polynomials.Horner.Perturbation.GaussianRationalVariableHornerBudget
 import IPRADerivations.Core.EvalTactics
 import IPRADerivations.Core.InductTactics
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 
 /-!
 # The exact residual in a monic multiplication-matrix row evaluation
@@ -18,16 +19,11 @@ namespace LeanProofs.IPRA.Analysis.GaussianMonicEvaluationResidual
 open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode sequence_length subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianRationalHorner (qmul qadd evaluate horner horner_zero horner_succ horner_canonical)
-open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr qmul_zero_right qzero_add)
-open GaussianRationalSyntheticCoefficientValues (qadd_sub_recode)
+open GaussianRationalHorner (qmul qadd evaluate horner horner_zero horner_succ)
+open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
+open GaussianRationalCoefficientScaling (qmul_add)
 open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalReciprocal (power power_zero bound_congr bounded_product)
-open GaussianReciprocalHorner (qmul_one_right qmul_associative qadd_commutative)
-open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianRationalSumAlgebra (qadd_associative)
-open GaussianRationalCoefficientScaling (qmul_add)
-open GaussianTranslatedNonconstant (recode_eq)
 open GaussianPolynomialMonicCompanion (rowShape subst_rowShape values values_congr evaluation_congr monicValues companion_evaluation)
 open GaussianPolynomialMultiplicationMatrix
   (stage subst_stage stage_zero stage_succ stage_shape normalized_values_evaluation
@@ -77,23 +73,13 @@ private def invariant (F G m a c x y j : PTm n) : Fm PTm n :=
 
 ipra_subst invariant
 
-private theorem advance_error (y F a q u : PTm n) :
-    Γ ⊢[PRAAx] qadd (qmul y (qmul F q)) (qadd (qmul F a) u) ≐
-      qadd (qmul F (qadd (qmul q y) a)) u := by
-  have rotate : Γ ⊢[PRAAx] qmul y (qmul F q) ≐ qmul F (qmul q y) :=
-    (qmul_commutative y (qmul F q)).eqTrans (qmul_associative F q y)
-  exact (qadd_congr rotate (.eqRefl _)).eqTrans
-    ((qadd_associative _ _ _).eqSymm.eqTrans (qadd_congr (qmul_add F (qmul q y) a).eqSymm (.eqRefl _)))
-
 private theorem invariant_zero (F G m a c x y : PTm n) : Γ ⊢[PRAAx] invariant F G m a c x y zero := by
   refine .impI ?_
   let Δ := le zero m :: Γ
   have v := (evaluation_congr (values_congr (stage_zero (Γ := Δ) F G m a c) (.eqRefl _) (.eqRefl _)) (.eqRefl _)).eqTrans
     (normalized_values_evaluation G m x y)
-  have hz := qmul_congr (.eqRefl (evaluate (monicValues F m x) y)) (horner_zero (Γ := Δ) (leadSequence F G m a c x) y)
-  exact ((qmul_congr (.eqRefl _) (power_zero y)).eqTrans (qmul_one_right _ (horner_canonical _ _ _))).eqTrans
-    (v.eqSymm.eqTrans ((qadd_congr (hz.eqTrans (qmul_zero_right _)) (.eqRefl _)).eqTrans
-      (qzero_add _ (horner_canonical _ _ _))).eqSymm)
+  dsimp only [quotientValue, stageValue]
+  ipra_gauss_eq with [v, horner_zero (Γ := Δ) (leadSequence F G m a c x) y, power_zero (Γ := Δ) y]
 
 private theorem invariant_succ (F G m a c x y j : PTm n)
     (hm : Γ ⊢[PRAAx] le one m) (hf : Γ ⊢[PRAAx] rowShape F m c)
@@ -101,18 +87,19 @@ private theorem invariant_succ (F G m a c x y j : PTm n)
     Γ ⊢[PRAAx] invariant F G m a c x y (succ j) := by
   unfold invariant
   ipra_enter [hj] with [hm, hf, hg, h]
-  let H := stage F G m a c j; let f := evaluate (monicValues F m x) y
-  let q := quotientValue F G m a c x y j; let a₀ := evaluate (entry H zero) x
-  let u := stageValue F G m a c x y j; let v := stageValue F G m a c x y (succ j)
+  let H := stage F G m a c j
   have old := Prf.impE h (le_trans (le_succ_self j) hj)
   have step := (companion_evaluation F H m (GaussianPolynomialMultiplicationMatrix.bound a c j) c x y
     hm hf (stage_shape F G m a c j hg)).eqTrans
       (qadd_congr (.eqRefl _) (evaluation_congr (values_congr (stage_succ F G m a c j).eqSymm (.eqRefl _) (.eqRefl _)) (.eqRefl _)))
   have next := (horner_succ (leadSequence F G m a c x) y j).eqTrans (qadd_congr (.eqRefl _) (lead_at F G m a c x j hj))
-  exact (multiply_power_step (evaluate (values G m x) y) y j).eqSymm.eqTrans
-    ((qmul_congr (.eqRefl _) old).eqTrans ((qmul_add y (qmul f q) u).eqTrans
-      ((qadd_congr (.eqRefl _) step).eqTrans
-        ((advance_error y f a₀ q v).eqTrans (qadd_congr (qmul_congr (.eqRefl _) next.eqSymm) (.eqRefl _))))))
+  dsimp only [quotientValue, stageValue] at old ⊢
+  have lhs1 := (multiply_power_step (evaluate (values G m x) y) y j).eqSymm.eqTrans
+    ((qmul_congr (.eqRefl y) old).eqTrans ((qmul_add y _ _).eqTrans (qadd_congr (.eqRefl _) step)))
+  have rhs1 := qadd_congr (qmul_congr (.eqRefl (evaluate (monicValues F m x) y)) next)
+    (.eqRefl (evaluate (values (stage F G m a c (succ j)) m x) y))
+  refine lhs1.eqTrans (Prf.eqTrans ?_ rhs1.eqSymm)
+  ipra_gauss_eq
 
 theorem matrix_pairing_residual (F G m a c x y j : PTm n)
     (hm : Γ ⊢[PRAAx] le one m) (hf : Γ ⊢[PRAAx] rowShape F m c)
@@ -124,11 +111,9 @@ theorem matrix_pairing_residual (F G m a c x y j : PTm n)
     · exact invariant_zero F G m a c x y
     · ipra_step [ih] with [hm, hf, hg]
       exact invariant_succ _ _ _ _ _ _ _ (var 0) hm hf hg ih
-  let v := stageValue F G m a c x y j
-  let d := qmul (evaluate (monicValues F m x) y) (quotientValue F G m a c x y j)
-  have comparison := (Prf.impE h (le_trans (le_succ_self _) hj)).eqTrans (qadd_commutative d v)
-  exact (qsub_congr comparison (pairing_stage_evaluation _ _ _ _ _ _ _ _ hm hj)).eqTrans
-    ((qadd_sub_recode v d).eqTrans (recode_eq d (GaussianRationalHorner.qmul_canonical _ _)))
+  have h' := (Prf.impE h (le_trans (le_succ_self _) hj)).eqTrans
+    (qadd_congr (.eqRefl _) (pairing_stage_evaluation _ _ _ _ _ _ _ _ hm hj).eqSymm)
+  ipra_gauss_eq with [h']
 
 /-- The quotient magnitude is evaluated from the actual discarded
 coefficients and the radius of the query point. -/

@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderMellinFiniteDirichlet
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawCharacterWeightedPhaseAgreement
 import IPRADerivations.Analysis.Beta.Endpoints.Upper.GaussianBetaUpperPowerCancellation
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 
 /-! The original pure complex power in the Mellin Dirichlet atom
 is the original weighted Euler phase at the same complex parameter. -/
@@ -14,15 +15,14 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open ComplexLogarithmRemainder (add scale)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianDominantPairAlgebra (radiusNumerator radius_represents)
+open GaussianDominantPairAlgebra (radiusNumerator)
 open GaussianEulerIntegrandName (coefficient powerExponentF powerExponentData powerRadius powerF powerData power_input)
 open GaussianEulerPowerIncrement (point)
 open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianGammaEulerHeadShift (shifted)
 open GaussianGammaFiniteApproximantName (logF logExponentF logExponentData exponential_input)
 open GaussianNameEquivalence (crossEquivalent cross_symm cross_trans cross_diagonal_at)
-open GaussianRationalHorner (ofGaussian canonical_unique ofGaussian_canonical ofGaussian_represents
-  positive_product)
+open GaussianRationalHorner (ofGaussian positive_product)
 open GaussianRationalMetric (distanceBounded qnegative)
 open GaussianRationalDistanceOrder (distance_triangle_same)
 open RawCharacterWeightedPhaseAgreement (coordinate rowCost weighted_phase_against_anchor)
@@ -37,28 +37,14 @@ ipra_subst spectralNumerator
 theorem coordinate_at_common_denominator (a b u v den : PTm n)
     (hb : Γ ⊢[PRAAx] le one b) (hd : Γ ⊢[PRAAx] le one den) :
     Γ ⊢[PRAAx] coordinate a b u v den ≐ ofGaussian (spectralNumerator a b u v den) (b*den) := by
-  let A := radiusNumerator a
-  let C := ComplexPhase.numerator u v
-  let D := b*den
-  let x := RawCharacterNamedRationalPower.weightCoordinate a b
-  let y := RawCharacterWeightedPhaseAgreement.ordinate u v den
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ hb hd
-  have l := GaussianRationalSyntheticDivision.rescale_to x A b den D (radius_represents a b hb) (.eqRefl _)
-  have r := GaussianRationalSyntheticDivision.rescale_to y C den b D (ofGaussian_represents _ _ hd) (mul_comm _ _)
-  exact canonical_unique _ _ _ _ (GaussianRationalHorner.qadd_canonical x y) (ofGaussian_canonical _ _ hD) hD
-    (GaussianRationalHorner.qadd_represents _ _ _ _ _ hD l r) (ofGaussian_represents _ _ hD)
-
-private theorem negated_fraction (z B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
-    Γ ⊢[PRAAx] ofGaussian (ComplexLogarithmRemainder.neg z) B ≐ qnegative (ofGaussian z B) :=
-  canonical_unique _ _ _ _ (ofGaussian_canonical _ _ hB) (GaussianRationalMetric.qnegative_canonical _) hB
-    (ofGaussian_represents _ _ hB) (GaussianRationalMetric.qnegative_represents _ _ _ (ofGaussian_represents z B hB))
+  ipra_gauss_eq
 
 /-- The shifted coefficient of the Mellin primitive is exactly −s. -/
 theorem mellin_power_exponent (z B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
-    Γ ⊢[PRAAx] coefficient (shifted (ComplexLogarithmRemainder.neg z) B) B ≐ qnegative (ofGaussian z B) :=
-  (GaussianEulerIntegrationByPartsParameterShift.shifted_coefficient (ComplexLogarithmRemainder.neg z) B hB).eqTrans
-    ((GaussianRationalLinearProduct.qadd_commutative _ _).eqTrans
-      ((GaussianEulerIntegrationByPartsLinear.coefficient_plus_one (ComplexLogarithmRemainder.neg z) B hB).eqTrans (negated_fraction z B hB)))
+    Γ ⊢[PRAAx] coefficient (shifted (ComplexLogarithmRemainder.neg z) B) B ≐ qnegative (ofGaussian z B) := by
+  ipra_gauss_eq with
+    [GaussianEulerIntegrationByPartsParameterShift.shifted_coefficient (ComplexLogarithmRemainder.neg z) B hB,
+      GaussianEulerIntegrationByPartsLinear.coefficient_plus_one (ComplexLogarithmRemainder.neg z) B hB]
 
 /-- The named original Mellin power uses the same integer logarithm and
 complex exponent as the original character evaluator. -/

@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.CenteredGeometricPrimeNormalizedMoment
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.SignedGammaMomentDirection
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 
 /-! Recover the original moment directions from a normalized chart.
 The divided physical step has size 1/S, so cancel its S-scaled power
@@ -21,9 +22,8 @@ open CenteredGeometricPrimeNormalizedMoment (original_moment_against_normalized_
 open CenteredGeometricPrimeSource (sourcePos sourceNeg)
 open ComplexLogarithmRemainder (normSq normSq_mul)
 open GaussianBarnesCanonicalFactorApartness (power_lower)
-open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_congr radius_multiply radius_numerator_norm
+open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_numerator_norm
   radiusNumerator radius_power radius_represents)
-open GaussianEulerIncompleteFactorialDenominator (radius_rescale)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
 open GaussianRationalHorner (positive_product qmul qmul_represents)
 open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
@@ -33,11 +33,8 @@ open GaussianRationalNaturalScale (natScale)
 open GaussianRationalPowerAlgebra (qmul_commutative power_product)
 open GaussianRationalQuotientPerturbation (quotient)
 open GaussianRationalReciprocal (bound_congr power qone)
-open GaussianRationalRoundedPower (distance_mul_left_one multiplication_difference)
-open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianReciprocalHorner (qmul_associative)
+open GaussianRationalRoundedPower (distance_mul_left_one)
 open PrimeRemainderHarmonicEntryReadback (mesh)
-open PrimeRemainderZerothPoleComparison (radius_reciprocal)
 open SignedGammaComputedMesh (harmonicClock meshPairAt namedNodes precision)
 open SignedGammaGeometricTotalAmplitude (totalAmplitude)
 open SignedGammaLiteralBaseRows (meshRate physicalBody)
@@ -72,17 +69,10 @@ theorem coarse_divided_step_lower (u S Q : PTm n)
     Γ ⊢[PRAAx] lower (qmul (radiusPoint S one) (quotient (qsub u qone) (radiusPoint one Q))) one (two*two) := by
   let t := qsub u qone
   let B := S*Q
-  let q := radiusPoint Q one
   let s := radiusPoint S one
-  have h2 : Γ ⊢[PRAAx] le one (two : PTm n) := Common.one_le_succ one
-  have h4 := positive_product _ _ h2 h2
+  have h4 : Γ ⊢[PRAAx] le one (two*two : PTm n) := by ipra_metric_pos
   have factor : Γ ⊢[PRAAx] qmul s (quotient t (radiusPoint one Q)) ≐ qmul (radiusPoint B one) t := by
-    have recover : Γ ⊢[PRAAx] quotient t (radiusPoint one Q) ≐ qmul t q :=
-      qmul_congr (.eqRefl _) (radius_reciprocal one Q (le_refl one) hQ)
-    have prod : Γ ⊢[PRAAx] qmul s q ≐ radiusPoint B one :=
-      (radius_multiply S one Q one (le_refl one) (le_refl one)).eqTrans (radius_congr (.eqRefl _) (one_mul one))
-    exact (qmul_congr (.eqRefl s) (recover.eqTrans (qmul_commutative t q))).eqTrans
-      ((qmul_associative s q t).eqSymm.eqTrans (qmul_congr prod (.eqRefl t)))
+    ipra_gauss_eq
   exact lower_congr factor.eqSymm (.eqRefl _) (.eqRefl _)
     (stretch_lower t B (two*two) (positive_product _ _ hS hQ) h4 hgap)
 
@@ -96,38 +86,19 @@ theorem normalized_difference_readback (p m U V S K r : PTm n)
       qmul (power (qmul (radiusPoint S one) r) K)
         (qsub (radiusPoint (U*p) D) (radiusPoint (U*m) D)) := by
   intro D
-  let W := pw S K
-  let s := radiusPoint W one
-  let v := radiusPoint U D
-  let w := power r K
-  let d := qsub (radiusPoint p one) (radiusPoint m one)
-  have hW : Γ ⊢[PRAAx] le one W := pw_one_le hS K
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ hV hW
-  have pow : Γ ⊢[PRAAx] power (qmul (radiusPoint S one) r) K ≐ qmul s w :=
-    (power_product (radiusPoint S one) r K).eqTrans (qmul_congr
-      ((radius_power S one K (le_refl one)).eqTrans (radius_congr (.eqRefl _) (pw_base_one K))) (.eqRefl _))
-  have mass : Γ ⊢[PRAAx] qmul s v ≐ radiusPoint U V :=
-    (radius_multiply W one U D (le_refl one) hD).eqTrans
-      ((radius_congr (mul_comm W U) (one_mul D)).eqTrans (radius_rescale U V W hV hW))
-  have col (c : PTm n) : Γ ⊢[PRAAx] qmul v (radiusPoint c one) ≐ radiusPoint (U*c) D :=
-    (radius_multiply U D c one hD (le_refl one)).eqTrans
-      (radius_congr (.eqRefl _) (Common.mul_one_right D))
-  have diff : Γ ⊢[PRAAx] qsub (radiusPoint (U*p) D) (radiusPoint (U*m) D) ≐ qmul v d :=
-    (GaussianRationalSyntheticDivision.qsub_congr (col p).eqSymm (col m).eqSymm).eqTrans
-      (multiplication_difference v (radiusPoint p one) (radiusPoint m one))
-  have gathered : Γ ⊢[PRAAx] qmul (qmul s w) (qmul v d) ≐ qmul (qmul (radiusPoint U V) w) d :=
-    (GaussianRationalPowerAlgebra.qmul_shuffle s w v d).eqTrans
-      ((qmul_congr mass (.eqRefl _)).eqTrans (qmul_associative (radiusPoint U V) w d).eqSymm)
-  exact ((qmul_congr pow diff).eqTrans gathered).eqSymm
+  let s := radiusPoint (pw S K) one
+  have pow : Γ ⊢[PRAAx] power (qmul (radiusPoint S one) r) K ≐ qmul s (power r K) :=
+    (power_product (radiusPoint S one) r K).eqTrans (GaussianRationalSyntheticDivision.qmul_congr
+      ((radius_power S one K (le_refl one)).eqTrans (GaussianDominantPairAlgebra.radius_congr (.eqRefl _) (pw_base_one K))) (.eqRefl _))
+  ipra_gauss_eq with [pow, pw_one_le hS K]
 
 private theorem integer_direction_at_scale (p m D E Q : PTm n)
     (hD : Γ ⊢[PRAAx] le one D) (hQ : Γ ⊢[PRAAx] le one Q)
     (h : Γ ⊢[PRAAx] distanceBounded (radiusPoint p D) (radiusPoint m D) E Q) :
     Γ ⊢[PRAAx] le (Q*p) (Q*m+D*E) := by
   have scaled := distance_mul_left_one hQ (radius_bounded D one (le_refl one)) h
-  have col (c : PTm n) : Γ ⊢[PRAAx] qmul (radiusPoint D one) (radiusPoint c D) ≐ radiusPoint c one :=
-    (radius_multiply D one c D (le_refl one) hD).eqTrans
-      ((radius_congr (mul_comm D c) (.eqRefl _)).eqTrans (radius_rescale c one D (le_refl one) hD))
+  have col (c : PTm n) : Γ ⊢[PRAAx] qmul (radiusPoint D one) (radiusPoint c D) ≐ radiusPoint c one := by
+    ipra_gauss_eq
   exact integer_direction p m (D*E) Q hQ
     (distance_congr (col p) (col m) (.eqRefl _) (.eqRefl _) scaled)
 

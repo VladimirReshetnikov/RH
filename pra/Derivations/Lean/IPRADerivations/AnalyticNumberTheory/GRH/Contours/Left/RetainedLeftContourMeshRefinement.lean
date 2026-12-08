@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftKernelMesh
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftContourClearance
-import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 
 /-! # Object mesh refinement for the exact upward retained left quotient -/
 
@@ -12,14 +12,13 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open GaussianRationalMetric (bounded qsub distanceBounded bounded_of_same_denominator)
-open GaussianRationalHorner (qmul qmul_represents ofGaussian_represents ofGaussian_canonical
-  qmul_canonical canonical_unique represents_congr)
+open GaussianRationalMetric (bounded qsub distanceBounded)
+open GaussianRationalHorner (qmul)
 open GaussianRationalLowerBounds (inverse_bound)
 open GaussianRationalReciprocal (reciprocal)
 open GaussianRationalRoundedPower (distance_mul_left)
 open GaussianRationalDistanceOrder (distance_congr)
-open GaussianRationalNaturalScale (naturalPoint natural_point_represents)
+open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalFiniteSum (sum multiplyBody multiply_body_at sum_multiply sum_congr_bounded sum_index_congr)
 open GaussianRationalFubini (columnBody columnSumBody column_entry column_sum_at)
@@ -74,35 +73,12 @@ private theorem cell_body_at (p y h J S L U r j : PTm n) :
 
 private theorem step_bound (S : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
     Γ ⊢[PRAAx] bounded (contourStep S) one S := by
-  let I := ComplexPhase.numerator (one : PTm n) zero
-  have e : Γ ⊢[PRAAx] ComplexLogarithmRemainder.normSq I ≐ one := by
-    apply deriveNat
-    rw [ComplexLogarithmRemainder.normSq_eval]
-    dsimp only [I,ComplexPhase.numerator]
-    rw [ComplexLogarithmRemainder.eval_re_code,ComplexLogarithmRemainder.eval_im_code]
-    simp only [ZT.toZ,ZT.ofNat]
-    ipra_simps
-    ring
-  exact bounded_of_same_denominator hS (ofGaussian_represents I S hS)
-    (le_congr e.eqSymm (one_mul one).eqSymm (le_refl one))
+  ipra_gauss_bound
 
 private theorem step_scaled (S K : PTm n)
     (hS : Γ ⊢[PRAAx] le one S) (hK : Γ ⊢[PRAAx] le one K) :
     Γ ⊢[PRAAx] qmul (contourStep (K*S)) (naturalPoint K) ≐ contourStep S := by
-  let I := ComplexPhase.numerator (one : PTm n) zero
-  let X := ComplexLogarithmRemainder.scale K I
-  let Y := ComplexLogarithmRemainder.scale K ComplexLogarithmRemainder.oneCode
-  have hKS : Γ ⊢[PRAAx] le one (K*S) := by ipra_metric_pos
-  have rp := qmul_represents (contourStep (K*S)) (naturalPoint K) I Y (K*S) one hKS (le_refl _)
-    (ofGaussian_represents _ _ hKS) (natural_point_represents K)
-  have target := GaussianRationalSyntheticDivision.rescale_to (contourStep S) I S K (K*S)
-    (ofGaussian_represents _ _ hS) (mul_comm _ _)
-  have eq : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (ComplexLogarithmRemainder.mul I Y) X := by
-    apply GaussianRootAlgebra.equal_of_values <;>
-    simp only [X,Y,GaussianRootAlgebra.re_mul,GaussianRootAlgebra.im_mul,GaussianRootAlgebra.re_scale,
-      GaussianRootAlgebra.im_scale,GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one] <;> ring
-  exact canonical_unique _ _ X (K*S) (qmul_canonical _ _) (ofGaussian_canonical _ _ hS) hKS
-    (represents_congr (.eqRefl _) eq (Common.mul_one_right _) rp) target
+  ipra_gauss_eq
 
 private theorem contribution_exact (p y h J S L U R i : PTm n) :
     let V := queryRows J S L U
