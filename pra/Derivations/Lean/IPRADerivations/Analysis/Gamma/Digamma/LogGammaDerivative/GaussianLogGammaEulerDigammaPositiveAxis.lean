@@ -5,6 +5,7 @@ import IPRADerivations.Analysis.Gamma.Digamma.GaussianGammaDigammaSeries
 import IPRADerivations.Analysis.Beta.EulerProducts.GaussianEulerBetaProductPascal
 import IPRADerivations.Analysis.Names.FiniteOperations.Sums.GaussianNamedAddRate
 import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 
 /-!
 # The two digamma series on the positive rational axis
@@ -20,7 +21,7 @@ set_option maxHeartbeats 400000
 namespace LeanProofs.IPRA.Analysis.GaussianLogGammaEulerDigammaPositiveAxis
 
 open_ipra
-open ComplexLogarithmRemainder (scale oneCode normSq normSq_scale normSq_one)
+open ComplexLogarithmRemainder (scale oneCode)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianGammaCanonicalExponent (constantF harmonicPoint)
 open GaussianGammaDerivativeAtOne (negativeGammaF negativeGammaData negativeGamma_regular)
@@ -33,13 +34,12 @@ open GaussianLogGammaEulerResidualRadius (radius)
 open GaussianNameEquivalence (crossEquivalent cross_symm cross_trans)
 open GaussianNamedInverseRate (rateNumerator rateDenominator rate_at denominator_positive)
 open GaussianPositiveRationalLogarithm (fraction)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same)
+open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
 open GaussianRationalFiniteSum (termsEqual)
-open GaussianRationalHorner
-  (ofGaussian_canonical ofGaussian_represents canonical_unique positive_product qadd qmul)
+open GaussianRationalHorner (positive_product qadd qmul)
 open GaussianRationalMetric (qsub distanceBounded)
-open GaussianRationalReciprocal (qone qone_represents_scaled reciprocal reciprocal_canonical reciprocal_identity)
-open GaussianRationalSyntheticDivision (qadd_congr qsub_congr qone_canonical)
+open GaussianRationalReciprocal (qone reciprocal)
+open GaussianRationalSyntheticDivision (qadd_congr qsub_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "realSource" => GaussianStirlingGammaLogarithm.source
@@ -69,26 +69,7 @@ private theorem argument_axis (A D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
 
 private theorem fraction_reciprocal (A D : PTm n) (hA : Γ ⊢[PRAAx] le one A)
     (hD : Γ ⊢[PRAAx] le one D) : Γ ⊢[PRAAx] reciprocal (fraction A D) ≐ fraction D A := by
-  let z := fraction A D
-  let v := fraction D A
-  let a := scale A oneCode
-  have hDD := positive_product _ _ hD hD
-  have nn : Γ ⊢[PRAAx] normSq a ≐ A*A :=
-    (normSq_scale A oneCode).eqTrans ((congrMul (.eqRefl _) normSq_one).eqTrans (by ipra_ring))
-  have low : Γ ⊢[PRAAx] GaussianNameReciprocal.lower z D := by
-    apply GaussianRationalMetric.comparison_of_cleared _ _ (one*one) (normSq a) (D*D) (D*D) hDD hDD
-      (GaussianRationalMetric.squared_tolerance_represents one D hD)
-      (GaussianRationalMetric.qnormSq_represents z a D hD (ofGaussian_represents a D hD))
-    exact le_congr (by ipra_ring) (congrMul nn (.eqRefl _)).eqSymm
-      (mul_le_mul_right (D*D) (positive_product _ _ hA hA))
-  have hp := GaussianNameReciprocal.lower_norm_positive z D hD low
-  have prod : Γ ⊢[PRAAx] qmul z v ≐ qone :=
-    (GaussianEulerDampedTimeRate.fraction_product A D D A hD hA).eqTrans
-      ((GaussianCompactRiemannName.fraction_congr _ _ _ _ (mul_comm A D) (.eqRefl _)).eqTrans
-        (canonical_unique _ _ _ (D*A) (ofGaussian_canonical _ _ (positive_product _ _ hD hA)) qone_canonical
-          (positive_product _ _ hD hA) (ofGaussian_represents _ _ (positive_product _ _ hD hA)) (qone_represents_scaled _)))
-  exact GaussianEulerBetaProductPascal.inverse_unique z (reciprocal z) v (reciprocal_canonical z)
-    (ofGaussian_canonical _ _ hA) (reciprocal_identity z hp) prod
+  ipra_gauss_eq
 
 theorem row_agrees (A D k : PTm n) (h : Γ ⊢[PRAAx] realSource A D) :
     Γ ⊢[PRAAx] inst2 rowBody k (argument A zero D zero) ≐ inst2 realBody k (pairT A D) := by
@@ -124,11 +105,8 @@ theorem correction_distance (A D N : PTm n) (h : Γ ⊢[PRAAx] realSource A D)
   let x := realPart A D N
   let z := shiftedPoint (argument A zero D zero) N
   let w := reciprocal z
-  have hx := GaussianRationalMetric.qsub_canonical (Γ := Γ) (harmonicPoint N) (realSum A D N)
-  have recover : Γ ⊢[PRAAx] qsub x c ≐ w :=
-    (qsub_congr (.eqRefl x) (correction_endpoint A D N h)).eqTrans
-      ((qsub_congr (GaussianRationalLinearProduct.add_sub_right w x hx).eqSymm (.eqRefl _)).eqTrans
-        (GaussianReciprocalHorner.qsub_add_cancel w (qsub x w) (reciprocal_canonical z)))
+  have recover : Γ ⊢[PRAAx] qsub x c ≐ w := by
+    ipra_gauss_eq with [correction_endpoint A D N h]
   have bound := GaussianRationalReciprocal.inverse_bound z N hN
     (GaussianLogGammaEulerReciprocalSlope.shifted_lower A zero D zero N (half_plane A D h))
   exact distance_symmetric x c one N hN
@@ -165,22 +143,15 @@ private theorem slope_observations (A D p q : PTm n) (h : Γ ⊢[PRAAx] realSour
   let N := unit t
   let W := (P*Q)*N
   have ht := unit_positive (Γ := Γ) t
-  have hw := positive_product _ _ hpq ht
-  have a₀ := GaussianLogGammaEulerDigammaFractionsRate.canonical_fraction_rate A zero D zero N (half_plane A D h) ht
-  have a₁ := rate_at slopeF finiteF (slopeData A zero D zero) (finiteData A zero D zero N) L N p t a₀
-  have a := distance_radius_mono _ _ _ _ ((L+one)*(P*Q)+Q*N) W (denominator_positive N p t ht) hw
-    (le_of_eq_add (d := zero) (by dsimp only [rateNumerator,rateDenominator,W,P,Q,N]; ipra_ring)) a₁
+  have a₁ := rate_at slopeF finiteF (slopeData A zero D zero) (finiteData A zero D zero N) L N p t
+    (GaussianLogGammaEulerDigammaFractionsRate.canonical_fraction_rate A zero D zero N (half_plane A D h) ht)
   have b₀ := finite_observations A D N t t h ht
-  have b := distance_radius_mono _ _ _ _ (num 3*(P*Q)) W (denominator_positive N t t ht) hw
-    (le_of_eq_add (d := zero) (by dsimp only [rateNumerator,rateDenominator,W,P,Q,N]; ipra_ring)) b₀
-  have c₀ := GaussianGammaDigammaSeries.original_rate A D N h ht
-  have c₁ := rate_at realF realFiniteF (realData A D) (realFiniteData A D N) A N q t c₀
-  have c := distance_radius_mono _ _ _ _ ((A+one)*(P*Q)+P*N) W (denominator_positive N q t ht) hw
-    (le_of_eq_add (d := zero) (by dsimp only [rateNumerator,rateDenominator,W,P,Q,N]; ipra_ring))
-    (distance_symmetric _ _ _ _ (denominator_positive N q t ht) c₁)
+  have c₁ := rate_at realF realFiniteF (realData A D) (realFiniteData A D N) A N q t
+    (GaussianGammaDigammaSeries.original_rate A D N h ht)
   change Γ ⊢[PRAAx] distanceBounded X Y ((P+Q)*N+C*(P*Q)) W
-  exact distance_congr (.eqRefl X) (.eqRefl Y) (by dsimp only [C]; ipra_ring) (.eqRefl W)
-    (distance_triangle_same _ _ _ _ _ _ hw (distance_triangle_same _ _ _ _ _ _ hw a b) c)
+  ipra_metric_chain [a₁, b₀, c₁]
+    with [denominator_positive N p t ht, denominator_positive N t t ht, denominator_positive N q t ht]
+    using [rateNumerator, rateDenominator]
 
 theorem original_gamma_derivative_over_gamma (A D : PTm n) (h : Γ ⊢[PRAAx] realSource A D) :
     Γ ⊢[PRAAx] crossEquivalent complexF realF (complexData A zero D zero) (realData A D) := by

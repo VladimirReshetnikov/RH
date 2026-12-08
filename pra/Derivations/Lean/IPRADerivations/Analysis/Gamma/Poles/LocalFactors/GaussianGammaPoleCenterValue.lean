@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.Gamma.Poles.LocalFactors.GaussianGammaLocalPoleFormula
 import IPRADerivations.Analysis.Exponential.IntegerPowers.GaussianRobinMeshExponential
 import IPRADerivations.Analysis.Gamma.Names.Input.GaussianGammaInputProperness
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 
 /-!
 # Exact center value of the original local Gamma regular part
@@ -21,41 +22,20 @@ open_ipra
 open GaussianGammaPoleMultiplier (inverseFactorProduct inverseFactorBody signedInverseFactorial)
 open GaussianGammaLocalPoleFormula (regularMultiplier regularData resultF)
 open GaussianGammaLocalPoleGuards (terminal)
-open GaussianRationalHorner (qmul positive_product)
+open GaussianRationalHorner (qmul)
 open GaussianRationalSyntheticDivision (qone qone_canonical qmul_congr)
 open GaussianRationalReciprocal (reciprocal)
-open GaussianRootAlgebra (equal equal_of_values equal_trans)
+open GaussianRootAlgebra (equal)
 open ComplexLogarithmRemainder (zeroCode oneCode scale normSq)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem factor_at_zero (B k : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hk : Γ ⊢[PRAAx] le one k) : Γ ⊢[PRAAx]
     GaussianGammaPoleFiniteFactors.factor zeroCode B k ≐ qone := by
-  let E := B*k
-  have hE := positive_product _ _ hB hk
-  have same : Γ ⊢[PRAAx] equal (ComplexLogarithmRemainder.neg (GaussianGammaLocalPoleGuards.center zeroCode B k))
-      (scale E oneCode) := by
-    apply equal_of_values <;>
-      simp only [GaussianGammaLocalPoleGuards.center,GaussianGammaPoleZeros.poleNumerator,
-        GaussianRootAlgebra.re_add,GaussianRootAlgebra.im_add,GaussianRootAlgebra.re_neg,GaussianRootAlgebra.im_neg,
-        GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale,GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one,
-        GaussianRootAlgebra.re_zero,GaussianRootAlgebra.im_zero] <;> ring
-  exact GaussianRationalHorner.canonical_unique _ _ _ E (GaussianRationalHorner.ofGaussian_canonical _ _ hE) qone_canonical hE
-    (GaussianRationalHorner.represents_congr (.eqRefl _) same (.eqRefl _)
-      (GaussianRationalHorner.ofGaussian_represents _ _ hE)) (GaussianRationalReciprocal.qone_represents_scaled E)
+  ipra_gauss_eq
 
 theorem reciprocal_one : Γ ⊢[PRAAx] reciprocal (qone : PTm n) ≐ qone := by
-  have low : Γ ⊢[PRAAx] GaussianRationalLowerBounds.lower (qone : PTm n) one one :=
-    GaussianRationalLowerBounds.lower_from_representation qone oneCode one one one (le_refl _) (le_refl _)
-      (GaussianRationalHorner.ofGaussian_represents _ _ (le_refl _))
-      (le_congr (by ipra_ring) ((congrMul (one_mul one) ComplexLogarithmRemainder.normSq_one).eqTrans (one_mul _)).eqSymm (le_refl one))
-  have positive := GaussianNameReciprocal.lower_norm_positive (qone : PTm n) one (le_refl _)
-    (GaussianRationalLowerBounds.name_lower qone one one (le_refl _) (le_refl _) low)
-  have old := GaussianRationalReciprocal.reciprocal_identity (qone : PTm n) positive
-  have unit : Γ ⊢[PRAAx] qmul qone (reciprocal (qone : PTm n)) ≐ reciprocal qone :=
-    (GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans
-      (GaussianReciprocalHorner.qmul_one_right _ (GaussianRationalReciprocal.reciprocal_canonical _))
-  exact unit.eqSymm.eqTrans old
+  ipra_gauss_eq
 
 theorem reciprocal_congr {q r : PTm n} (e : Γ ⊢[PRAAx] q ≐ r) : Γ ⊢[PRAAx] reciprocal q ≐ reciprocal r := by
   ipra_congr (reciprocal (var 0) : PTm 1) with [e]
@@ -79,11 +59,7 @@ theorem regular_multiplier_at_zero (B j : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
     (GaussianReciprocalHorner.qmul_one_right _ (GaussianRationalHorner.qmul_canonical _ _))
 
 theorem terminal_at_zero (j : PTm n) : Γ ⊢[PRAAx] equal (terminal zeroCode one j) oneCode := by
-  apply equal_trans (GaussianGammaLocalPoleGuards.terminal_native zeroCode one j)
-  apply equal_of_values <;>
-    simp only [GaussianGammaEulerHeadLower.translated,GaussianRootAlgebra.re_add,GaussianRootAlgebra.im_add,
-      GaussianRootAlgebra.re_zero,GaussianRootAlgebra.im_zero,GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale,
-      GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one] <;> ipra_simps <;> ring
+  ipra_gauss_val_eq with [GaussianGammaLocalPoleGuards.terminal_native zeroCode one j]
 def centerData (j D : PTm n) : PTm n := regularData zeroCode one j D
 def centerValue (j : PTm n) : PTm n := signedInverseFactorial j
 ipra_subst centerData [regularData, regularMultiplier, signedInverseFactorial, GaussianGammaReciprocalInverse.gammaData, GaussianGammaReciprocalInverse.gammaHeight, terminal]

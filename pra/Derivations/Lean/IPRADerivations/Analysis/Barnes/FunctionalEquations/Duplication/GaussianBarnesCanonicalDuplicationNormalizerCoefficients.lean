@@ -1,4 +1,5 @@
 import IPRADerivations.Analysis.Stirling.Duplication.GaussianStirlingLogDuplication
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 
 /-!
 # Exact rational coefficients of the Barnes duplication normalizer
@@ -15,13 +16,10 @@ set_option maxHeartbeats 1000000
 namespace LeanProofs.IPRA.Analysis.GaussianBarnesCanonicalDuplicationNormalizerCoefficients
 
 open_ipra
-open ComplexLogarithmRemainder (add scale oneCode)
-open GaussianRootAlgebra (sub equal equal_of_values re_add im_add re_sub im_sub re_scale im_scale re_neg im_neg re_one im_one)
-open GaussianRationalHorner (ofGaussian qadd qadd_represents qadd_canonical ofGaussian_represents
-  positive_product represents represents_congr)
-open GaussianRationalMetric (qsub_represents)
-open GaussianRationalReciprocal (qone_represents_scaled)
-open GaussianRationalSyntheticDivision (qone rescale_to)
+open ComplexLogarithmRemainder (scale oneCode)
+open GaussianRootAlgebra (sub)
+open GaussianRationalHorner (ofGaussian qadd)
+open GaussianRationalSyntheticDivision (qone)
 open GaussianGaussMultiplicationPowerRate (multiplier)
 open GaussianStirlingGammaLogarithm (arg)
 
@@ -35,40 +33,11 @@ def linearWeight (A B : PTm n) : PTm n := ofGaussian (linearNumerator A) B
 
 theorem quadratic_weight_step (A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] qadd (quadraticWeight (A+B) B) (multiplier (arg A) (two*B) two) ≐ quadraticWeight A B := by
-  let D := two*B
-  let E := quadraticDenominator B
-  let u := quadraticNumerator (A+B) B
-  let v := quadraticNumerator A B
-  let w := scale B (scale two (arg A))
-  let t := scale E oneCode
-  let g := multiplier (arg A) D two
-  have hD : Γ ⊢[PRAAx] le one D := positive_product two B (le_succ_self one) hB
-  have hE : Γ ⊢[PRAAx] le one E := positive_product D B hD hB
-  have hq : Γ ⊢[PRAAx] represents (ofGaussian (scale two (arg A)) D) w E :=
-    rescale_to _ _ D B E (ofGaussian_represents _ _ hD) (.eqRefl _)
-  have hg : Γ ⊢[PRAAx] represents g (sub w t) E :=
-    qsub_represents _ _ w t E hE hq (qone_represents_scaled E)
-  have sum := qadd_represents (quadraticWeight (A+B) B) g u (sub w t) E hE (ofGaussian_represents _ _ hE) hg
-  have nativeEq : Γ ⊢[PRAAx] equal (add u (sub w t)) v := by
-    apply equal_of_values <;>
-      simp only [u,v,w,t,E,quadraticNumerator,quadraticDenominator,arg,re_add,im_add,
-        re_sub,im_sub,re_scale,im_scale,re_one,im_one] <;> ipra_simps <;> ring
-  exact GaussianRationalHorner.cleared_input_exact _ v E (qadd_canonical _ _) hE
-    (represents_congr (.eqRefl _) nativeEq (.eqRefl _) sum)
+  ipra_gauss_eq using [quadraticDenominator]
 
 theorem linear_weight_step (A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] qadd (linearWeight (A+B) B) qone ≐ linearWeight A B := by
-  let u := linearNumerator (A+B)
-  let v := linearNumerator A
-  let t := scale B oneCode
-  have sum := qadd_represents (linearWeight (A+B) B) qone u t B hB (ofGaussian_represents _ _ hB)
-    (qone_represents_scaled B)
-  have nativeEq : Γ ⊢[PRAAx] equal (add u t) v := by
-    apply equal_of_values <;>
-      simp only [u,v,t,linearNumerator,re_add,im_add,re_neg,im_neg,re_scale,im_scale,re_one,im_one] <;>
-      ipra_simps <;> ring
-  exact GaussianRationalHorner.cleared_input_exact _ v B (qadd_canonical _ _) hB
-    (represents_congr (.eqRefl _) nativeEq (.eqRefl _) sum)
+  ipra_gauss_eq
 
 theorem actual_Barnes_duplication_normalizer_coefficients_closed :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 2

@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.Trigonometry.Arctangent.Turns.GaussianArctangentExponentialPeriod
 import IPRADerivations.Analysis.Names.RightHalfPlane.GaussianNamedRightHalfPlane
 import IPRADerivations.Analysis.Names.Scaling.GaussianNaturalScaleProductName
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 
 /-!
 # Natural and quarter arguments of the literal full turn
@@ -15,7 +16,6 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianArctangentNamedPhase
 
 open_ipra
-open ComplexLogarithmRemainder (oneCode add mul scale)
 open GaussianArctangentQuarterExponential (quarterF quarter_regular)
 open GaussianArctangentExponentialPeriod (twiceF twiceData fullTurnF fullTurnData fullTurnRadius original_full_turn_input)
 open GaussianCoefficientNameBounds (unit)
@@ -24,16 +24,12 @@ open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
 open GaussianNameArithmetic (addF addData add_at multiplyF multiplyData multiplyModulus multiply_at multiply_fast recode_congr)
 open GaussianNameEquivalence (crossEquivalent cross_symm point_at)
 open GaussianRationalDistanceOrder (distance_congr distance_at_earlier_precisions)
-open GaussianRationalHorner (qadd qmul positive_product canonical canonical_unique qadd_represents qmul_represents
-  qadd_canonical ofGaussian_represents represents_congr represents_rescale)
-open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
+open GaussianRationalHorner (qadd qmul canonical qadd_canonical)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
-open GaussianRootAlgebra (equal equal_of_values re_add im_add re_mul im_mul re_scale im_scale re_one im_one)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 
 def angleF (f : PR 2) : PR 2 := multiplyF fullTurnF f
 def angleData (f : PR 2) (z x : PTm n) : PTm n := multiplyData fullTurnF f (fullTurnData z) x
@@ -61,26 +57,6 @@ private theorem quarter_canonical (p z : PTm n) :
   GaussianRationalHorner.canonical_congr (GaussianArctangentQuarterExponential.sample_at p z)
     (GaussianRationalHorner.qmul_canonical _ _)
 
-private theorem fourfold_over_four (q : PTm n) (hq : Γ ⊢[PRAAx] canonical q) :
-    Γ ⊢[PRAAx] qmul (qadd (qadd q q) (qadd q q)) quarterPoint ≐ q := by
-  let a := rawGaussian q
-  let d := rawDen q
-  let b := add a a
-  let c := add b b
-  have hd := raw_den_positive (Γ := Γ) q
-  have h4 : Γ ⊢[PRAAx] le one (num 4 : PTm n) := by ipra_le 3
-  have hb := qadd_represents q q a a d hd (raw_represents q) (raw_represents q)
-  have hc := qadd_represents (qadd q q) (qadd q q) b b d hd hb hb
-  have rep := qmul_represents _ quarterPoint c oneCode d (num 4) hd h4 hc (ofGaussian_represents _ _ h4)
-  have e : Γ ⊢[PRAAx] equal (mul c oneCode) (scale (num 4) a) := by
-    dsimp only [c, b]
-    apply equal_of_values <;>
-      simp only [re_add, im_add, re_mul, im_mul, re_scale, im_scale, re_one, im_one] <;>
-      ipra_simps <;> ring
-  exact canonical_unique _ _ _ (d*num 4) (GaussianRationalHorner.qmul_canonical _ _) hq
-    (positive_product _ _ hd h4) (represents_congr (.eqRefl _) e (.eqRefl _) rep)
-    (represents_rescale _ _ _ _ (raw_represents q))
-
 private theorem double_at (f : PR 2) (p x : PTm n) :
     Γ ⊢[PRAAx] ap2 (addF f f) p (addData x x) ≐
       qadd (ap2 f (GaussianFastValueCut.exponent two p) x) (ap2 f (GaussianFastValueCut.exponent two p) x) :=
@@ -99,8 +75,9 @@ private theorem quarter_angle_at (p z : PTm n) :
       qadd (ap2 twiceF s (twiceData z)) (ap2 twiceF s (twiceData z)) :=
     double_at twiceF t (twiceData z)
   have ds : Γ ⊢[PRAAx] ap2 twiceF s (twiceData z) ≐ qadd q q := double_at quarterF s z
-  have eq := (qmul_congr (dt.eqTrans (qadd_congr ds ds)) (constant_at t quarterPoint)).eqTrans
-    (fourfold_over_four q (quarter_canonical _ _))
+  have four : Γ ⊢[PRAAx] qmul (qadd (qadd q q) (qadd q q)) quarterPoint ≐ q := by
+    ipra_gauss_eq with [quarter_canonical (quarterClock p z) z]
+  have eq := (qmul_congr (dt.eqTrans (qadd_congr ds ds)) (constant_at t quarterPoint)).eqTrans four
   exact (multiply_at fullTurnF constantF (fullTurnData z) quarterPoint p).eqTrans
     ((recode_congr eq).eqTrans (GaussianExponentialReference.recode_fixed _ (quarter_canonical _ _)))
 
