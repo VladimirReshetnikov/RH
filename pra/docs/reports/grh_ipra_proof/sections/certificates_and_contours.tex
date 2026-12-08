@@ -273,6 +273,14 @@ Under the same positive-parameter and height conditions, the lower margin also s
 \]
 The dependence on a lower margin is explicit. A small absolute approximation error alone would not control a logarithmic derivative near a zero. This theorem is the reason the finite grid is relevant to the contour and prime-sum pipeline, rather than being an isolated numerical test.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Principal/RightLine/PrincipalRightRationalGrid.lean}{88}{98}
 
+When controlling logarithmic derivatives directly from an upper bound without dividing by a tiny modulus \(2^{-K}\), the development instead uses the sharp Schwarz--Cayley derivative estimate for nonnegative real part: \code{PositiveRealDerivative.derivative_of_nonneg_re} proves \(\|f'(z)\|\le 2R\Re f(0)/(R-\|z\|)^2\) on the open disk of radius \(R\)
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Shared/PositiveRealDerivative.lean}{224}{287}.
+Applying this to the reflected Blaschke remainder yields \code{OneSidedRemainder.remainder_log_derivative_bound}, \(\|(\log g)'(z)\|\le 2R\log(M/L_0)/(R-\|z-c\|)^2\)
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Contours/Rectangles/OneSidedRemainder.lean}{101}{170},
+with an object-level horizontal-contour counterpart in \code{RetainedHorizontalSelectedDiskLogDerivativeCap}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Contours/Horizontal/RetainedHorizontalSelectedDiskLogDerivativeCap.lean}{1}{60};
+on the wider box \([1/2+\delta,2]+i[-H,H]\) with \(N\le 11\beta\) nearby zeros, the same method gives the paper estimate \(|F'_\chi(s)/F_\chi(s)|\le (78+22/\delta)\beta\) without ever dividing by \(2^{-K}\).
+
 \subsection{Computing a sufficient resolution from a wider zero-free box}
 
 The development supplies a semantic completeness direction for the finite test. Its wider rectangle has left boundary \(1/2+1/(32L)\), right boundary \(7/2\), and height \(H+2\). Its common magnitude majorant is
@@ -282,12 +290,24 @@ The development supplies a semantic completeness direction for the finite test. 
 The basic Harnack route assumes qualitative zero exclusion on that wider box and obtains a dyadic margin with exponent
 \(96L\lceil\log_2(2M)\rceil\). The hypotheses include differentiability, the magnitude majorant, and a lower bound on the line of real part two. Those facts are separately supplied for the principal regularization and the nonprincipal character functions.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/WiderBoxMargin.lean}{20}{37}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/WiderBoxMargin.lean}{63}{70}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/WiderBoxGridPrecision.lean}{39}{52}
 
-A sharper implemented route first counts nearby zeros with multiplicity and factors them off using a finite Blaschke product. It pays a Harnack loss for the remaining zero-free factor and a clearance loss for each nearby zero. The resulting exponent is
+A sharper implemented route first counts nearby zeros with multiplicity and factors them off using a finite Blaschke product on concentric disks about \(a = 2 + i\Im s\) of outer radius \(R = 15/8\) (reaching \(\Re s = 1/8\)) and inner radius \(r = 7/4\) (normalized radii \(14/15\) and \(4/5\)). Removing the \(N\) zeros in \(|v|\le r\) by Blaschke factors \(b_\alpha(v)=R(v-\alpha)/(R^2-\bar\alpha v)\) gives \(1/2\le |f(0)|\le M(r/R)^N\); since \((15/14)^{11} > 2\) (\code{WiderBoxJensenCount.log_two_le}, \code{CountedDiskRootCountArithmetic.eleven_block} proving \(2\cdot 14^{11}\le 15^{11}\)), one obtains \(N\le 11\beta\) where \(\beta = \lceil\log_2(2M)\rceil\)
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/WiderBoxJensenCount.lean}{16}{51}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Disk/Certificates/CountedDiskRootCountArithmetic.lean}{18}{65}.
+On the remaining zero-free factor \(g=f/\prod b_\alpha\), the disk Harnack ratio \((r+|z|)/(r-|z|)\le 13\) gives \(|g(z)|\ge 2^{-13\beta}\), while clearance \(|z-\alpha|\ge \delta/2\) gives \(|b_\alpha(z)|\ge |z-\alpha|/(2R)\ge \delta/8\) (\code{BlaschkeDiskFactorization.distance_div_le_norm_factor})
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Disk/Counting/BlaschkeDiskFactorization.lean}{20}{77}.
+At \(\delta = 1/(16L)\), the resulting exponent is
 \[
  E(q,L,H)=\left\lceil\log_2(2M(q,H))\right\rceil
  \left(13+11\left\lceil\log_2(128L)\right\rceil\right),
 \]
-and the chosen resolution is \(D=2^{E+1}\). The constants have structural roles: the zero-free remainder contributes the factor thirteen, while the zero-count and clearance estimate contribute eleven times the second binary precision. \code{resolution_lt_harnack} proves a strict improvement over the earlier Harnack resolution for positive \(L\). These are existing estimates in the repository, not a proposed optimization of the completion plan.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/WiderBoxCountedMargin.lean}{24}{34}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/WiderBoxCountedMargin.lean}{94}{146}
+and the chosen resolution is \(D=2^{E+1}\). \code{resolution_lt_harnack} proves a strict improvement over the earlier Harnack resolution for positive \(L\)
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/WiderBoxCountedMargin.lean}{24}{34}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/WiderBoxCountedMargin.lean}{94}{159}.
+Crucially, the entire counted-disk chain is also formalized directly inside object \IPRA{} under \code{GRH/Disk/}: rational Blaschke bounds (\code{CountedDiskRationalBlaschke.factor_lower}), finite root counting (\code{CountedDiskBlaschkeCount}), Mercator--Poisson Harnack bounds (\code{CountedDiskMercatorHarnack}, \code{CountedDiskAffineLogHarnack}), and principal-report margins (\code{CountedDiskPrincipalRootCount}, \code{CountedDiskPrincipalReportMargin})
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Disk/Certificates/CountedDiskRationalBlaschke.lean}{32}{87}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Disk/Counting/CountedDiskBlaschkeCount.lean}{29}{118}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Disk/Mercator/CountedDiskMercatorHarnack.lean}{35}{95}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Disk/Principal/CountedDiskPrincipalReportMargin.lean}{39}{110}.
 
 The factor of two in \(D=2^{E+1}\) is purposeful. A true-function margin \(2^{-E}=2/D\), together with the scheduled approximation error, is more than enough to establish the checked polynomial margin \(1/D\). On the part of the box with real part at least two, a separate Euler-region lower bound provides the margin; the more delicate dyadic estimate is only needed to its left. \code{WiderBoxCountedGridPrecision} applies the sharper exponent to the same literal principal and nonprincipal grid formulas. It does not invent a new checker for the analytic estimate.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/WiderBoxGridPrecision.lean}{62}{107}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/WiderBoxCountedGridPrecision.lean}{35}{71}
 
@@ -374,7 +394,61 @@ The earlier group-algebra certificate provides a compact worked example of the s
 \]
 Multiply the first inequality by \(D\), combine it with the third, cancel the common residual term \(DR\), and cancel the positive factor \(V\). \code{CertificateTest.cert_test} implements exactly these steps as an object derivation. The positivity assumption on \(V\) is retained explicitly so that the final cancellation is justified constructively.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/CertificateTest.lean}{58}{66}
 
-The group-algebra instantiation takes \(U\) to be the absolute value of a character evaluation, \(V\) to be an \(\ell^1\) norm of an approximate inverse, and \(R\) to be the \(\ell^1\) norm of its residual from a scaled identity. \code{ga_certificate_scaled} supplies the first inequality using evaluation of a convolution, evaluation of the identity, and the bound of evaluation by the coefficient norm. \code{ga_cert_test} then reduces the lower-bound conclusion to the finite residual test. The real-character hypotheses are spelled out as multiplicativity, bounded coefficient magnitude, and the value at the identity. The Gaussian quartic module extends the same idea with the submultiplicative \(\ell^1\) norm on Gaussian integers. These modules are useful foundational certificate mechanisms, but their stated real or quartic scope should not be read as the later arbitrary-character exponent-table theorem.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/CertificateTest.lean}{132}{178}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Gaussian/GaussianEval.lean}{31}{47}
+The group-algebra instantiation takes \(U\) to be the absolute value of a character evaluation, \(V\) to be an \(\ell^1\) norm of an approximate inverse, and \(R\) to be the \(\ell^1\) norm of its residual from a scaled identity. \code{ga_certificate_scaled} supplies the first inequality using evaluation of a convolution, evaluation of the identity, and the bound of evaluation by the coefficient norm. \code{ga_cert_test} then reduces the lower-bound conclusion to the finite residual test. The real-character hypotheses are spelled out as multiplicativity, bounded coefficient magnitude, and the value at the identity. The Gaussian quartic module extends the same idea with the submultiplicative \(\ell^1\) norm on Gaussian integers.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/CertificateTest.lean}{132}{178}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Gaussian/GaussianEval.lean}{31}{47}
+
+This group-algebra layer is paired with two complete object-level rational evaluators in \code{Prf PRAAx}:
+\begin{itemize}
+\item \textbf{Untwisted regularized evaluator:} For \(u=a/b\in[1/2,2]\), \code{RootWeight.rootWeight} computes integer-root weights \(w_n = 2^{-k}\lfloor 2^k n^{-u}\rfloor\) via the largest \(j\le 2^k\) with \(j^b n^a\le 2^{kb}\)
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Bounds/RootWeight.lean}{148}{255}.
+\code{EvaluatorTable} forms the cleared integer-scaled regularized vector \(\tilde U^\pm\) (incorporating the principal correction \(\mu N w_N\) scaled by \(bqv\)), \code{AbelBound} and \code{EvaluatorTail} prove the periodic Abel tail \(\le 2q w_{N+1}\), and \code{CertifiedLowerBound.quad_certified_lower} turns a finite residual test into a uniform lower bound for every \(M\ge N\)
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Bounds/AbelBound.lean}{120}{170}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Shared/EvaluatorTail.lean}{168}{326}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/CertifiedLowerBound.lean}{98}{170}.
+\item \textbf{Twisted \(\varphi(Q)\)-dimensional vector:} For an odd prime \(d\nmid Q\) and \(\kappa(n)=(\frac{n}{d})\), \code{CrtTwist} proves mean-zero cancellation over \(Qd\) by CRT, so the \(\varphi(Q)\)-dimensional twisted vector \(U_N^\kappa(s)=\sum_{n\le N,(n,Q)=1}\kappa(n)n^{-s}[n\bmod Q]\) needs no principal correction; \code{TwistVector}, \code{TwistTail}, and \code{TwistCertifiedLower.twist_certified_lower} derive the tail bound \(2dQ w_{N+1}\) and certified lower bound directly in \code{Prf PRAAx}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Characters/Arithmetic/TwistVector.lean}{71}{176}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Characters/Arithmetic/TwistTail.lean}{125}{313}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Characters/Arithmetic/TwistCertifiedLower.lean}{91}{157}.
+\end{itemize}
+
+\subsection{Point-one lower bounds and the $\Re s = 1$ collars in \IPRA{}}
+\label{sec:point-one-collars}
+
+Both nonvanishing at \(s=1\) and uniform collars along \(\Re s=1\) are proved unconditionally inside object \IPRA{} (\code{Prf PRAAx}) by two complementary finite mechanisms that drive both the report collars (Section~\ref{sec:finite-analytic-spine}) and the unconditional prime-window tower (Section~\ref{sec:paired-terminal-existing}):
+
+\paragraph{Real nonprincipal characters via quadratic smoothing.}
+For any real nonprincipal character \(\chi\bmod q\) (primitive or imprimitive) and \(Y\ge 4q^2\), the smoothed partial sum \(T_Y = \sum_{b=1}^Y \chi(b)/b\) satisfies
+\[
+ T_Y \ge \frac{3}{8q}
+ \qquad\Longleftrightarrow\qquad
+ 3\,Y! + 8q\,T_Y^- \le 8q\,T_Y^+.
+\]
+The object derivation uses the quadratic weight \(f(t)=(1-t)_+^2\), whose divisor kernel \(K(t)=\sum_{a\le 1/t}(1-at)^2\) satisfies \(H(t)=K(t)-1/(3t)\in[-1/2,-1/3]\) and is increasing on \((0,1]\) via a cubic AM--GM secant inequality (\code{QuadraticSmoothingKernel}, \code{QuadraticSmoothingMonotone})
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Quadratic/QuadraticSmoothingKernel.lean}{49}{73}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Quadratic/QuadraticSmoothingMonotone.lean}{40}{53}.
+\code{QuadraticSmoothingMass} proves the exact square-divisor identity \(30\sum_{k=1}^N (N^2-k^2)^2 = 16N^5-15N^4-N \ge 15N^4(N-1)\), and \code{QuadraticSmoothingReciprocal.real_char_finite_reciprocal_margin} combines period cancellation with signed Abel summation to derive the cleared inequality \(3\,Y! + 8q\,T_Y^- \le 8q\,T_Y^+\)
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Quadratic/QuadraticSmoothingMass.lean}{51}{80}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Quadratic/QuadraticSmoothingReciprocal.lean}{194}{247}.
+\code{GeneratedRealCharacterMargin} instantiates this bound on the actual generated character tables and dyadic Machin evaluator (\code{reciprocal_margin}, \code{rounded_margin}: \(23\cdot 2^K + 64q U^-\le 64q U^+\), \code{exact_value_lower})
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Characters/Tables/GeneratedRealCharacterMargin.lean}{23}{88},
+\code{TwistedReciprocalMargin} extends it to twisted real characters
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Characters/Arithmetic/TwistedReciprocalMargin.lean}{38}{80},
+and for prime-power tower levels \(q=M^e\) (\(4\mid M, e\ge 2\)), \code{PrimeWindowRealReciprocalMargin.restrict_margin} descends the bound to the fixed-base lower bound \(3/(8M^2)\) independent of \(e\), yielding the uniform Newman guard \code{PrimeWindowRealNewmanGuard.uniform_guard}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Finite/PrimeWindowRealReciprocalMargin.lean}{60}{92}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Finite/PrimeWindowRealNewmanGuard.lean}{48}{73}.
+
+\paragraph{Nonreal characters via a unified 3--4--1 Euler sum-of-squares certificate.}
+For nonreal characters (and at arbitrary ordinates \(1+it\)), the classical local inequality \((1-r)^6|1-rz|^8|1-rz^2|^2\le 1\) is formalized in \IPRA{} without any sign-case split: parameterizing \(r=T/(T+V)\) and \(\Re z=(U-W)/(U+W)\), \code{NonrealEulerFactorProduct.factor_product_nonnegative} expresses the cleared degree-\((16,6)\) defect as \(79\) positive monomials plus the explicit square \((U-W)^2 W^4(8T^2V^{14}+112T^3V^{13}+620T^4V^{12}+1616T^5V^{11}+1192T^6V^{10})\)
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Euler/Reciprocal/NonrealEulerFactorProduct.lean}{53}{99},
+while \code{NonrealEulerPositivity.factor_numerator_nonnegative} gives the companion log-derivative real-part certificate using \((2W-5U)^2\)
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Euler/Reciprocal/NonrealEulerPositivity.lean}{53}{83}.
+\code{NonrealEulerDiskFactor} extends the bound to the closed unit disk to accommodate approximate Machin root samples
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Euler/Reciprocal/NonrealEulerDiskFactor.lean}{90}{132},
+and \code{NonrealEulerCenterPayment.center_lower} (with \code{requiredDenominator L M = 128 L^4 M}) plus \code{NonrealEulerDirectShift.center_lower} pay the shift from \(\Re s = 1+1/E\) back to \(\Re s = 1\)
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Euler/Reciprocal/NonrealEulerCenterPayment.lean}{27}{79}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Euler/Reciprocal/NonrealEulerDirectShift.lean}{22}{37}.
+Instantiation covers both the real axis (\code{RetainedNonrealAxisCenter}) and \emph{every} report ordinate \(1+it\) (\code{RetainedNonrealOrdinateCenter.center_lower_with}), as well as the logarithmic \(A^{21}\) threshold for the prime-window tower (\code{PrimeWindowNonrealNewmanGuard}, \code{PrimeWindowNonrealNewmanScale.threshold_power_bound})
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Euler/Reciprocal/RetainedNonrealOrdinateCenter.lean}{65}{113}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Finite/PrimeWindowNonrealNewmanScale.lean}{24}{84}.
 
 \subsection{What is already established at this interface}
 

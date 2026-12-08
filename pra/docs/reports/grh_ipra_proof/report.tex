@@ -27,8 +27,8 @@
 \urlstyle{tt}
 
 \newcommand{\code}[1]{\ifmmode\text{\small\expandafter\nolinkurl\expandafter{\detokenize{#1}}}\else{\small\expandafter\nolinkurl\expandafter{\detokenize{#1}}}\fi}
-\newcommand{\RepoPin}{1a695e29f7581c7c845a57098698dd6c35c78c0a}
-\newcommand{\RepoShortPin}{1a695e29f}
+\newcommand{\RepoPin}{22f696fb31ca5f396fe728952001dacb638a5bd5}
+\newcommand{\RepoShortPin}{22f696fb3}
 \newcommand{\CompletionURL}{https://github.com/VladimirReshetnikov/RH/blob/\RepoPin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion}
 \newcommand{\cmod}[1]{\href{\CompletionURL/#1.lean}{\code{#1}}}
 \newcommand{\cdecl}[2]{\href{\CompletionURL/#1.lean}{\code{#1.#2}}}
@@ -62,6 +62,14 @@
     { Search } { \__src_with_parent: }
     { Evaluation } { \__src_with_parent: }
     { Semiring } { \__src_with_parent: }
+    { Defs } { \__src_with_parent: }
+    { Count } { \__src_with_parent: }
+    { Descent } { \__src_with_parent: }
+    { Line } { \__src_with_parent: }
+    { Mirror } { \__src_with_parent: }
+    { Heights } { \__src_with_parent: }
+    { Moments } { \__src_with_parent: }
+    { Weights } { \__src_with_parent: }
     { lakefile.toml } { \__src_with_parent: }
     { README.md } { \__src_with_parent: }
    }
@@ -79,11 +87,13 @@
     \tl_set:Nx \l__src_disp_tl { \l__src_prev_tl / \l__src_last_tl }
    }
  }
+\cs_new_protected:Npn \srcafter
+ {
+  \peek_meaning:NTF \src { \, } { }
+ }
 \ExplSyntaxOff
 
-\makeatletter
-\newcommand{\src}[3]{\unskip~{\scriptsize\ttfamily\color{muted}[\href{https://github.com/VladimirReshetnikov/RH/blob/\RepoPin/#1\#L#2-L#3}{\color{teal}\shortsrc{#1}:#2--#3}]}\@ifnextchar\src{\,}{}}
-\makeatother
+\newcommand{\src}[3]{\unskip~{\scriptsize\ttfamily\color{muted}[\href{https://github.com/VladimirReshetnikov/RH/blob/\RepoPin/#1\#L#2-L#3}{\color{teal}\shortsrc{#1}:#2--#3}]}\srcafter}
 
 \newcommand{\N}{\ensuremath{\mathbb N}}
 \newcommand{\Z}{\ensuremath{\mathbb Z}}
@@ -99,6 +109,8 @@
 
 \newtheorem{proposition}{Proposition}[section]
 \newtheorem{theorem}[proposition]{Theorem}
+\newtheorem{lemma}[proposition]{Lemma}
+\newtheorem{corollary}[proposition]{Corollary}
 \newtheorem{planlemma}[proposition]{Proposed bridge lemma}
 \theoremstyle{definition}
 \newtheorem{definition}[proposition]{Definition}
@@ -116,6 +128,7 @@
 \setcounter{secnumdepth}{2}
 
 \makeatletter
+\renewcommand\@pnumwidth{2.4em}
 \renewcommand\section{\@startsection{section}{1}{\z@}{-3.5ex\@plus-1ex\@minus-.2ex}{2.3ex\@plus.2ex}{\normalfont\Large\sffamily\bfseries\raggedright\color{ink}}}
 \renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-3.25ex\@plus-1ex\@minus-.2ex}{1.5ex\@plus.2ex}{\normalfont\large\sffamily\bfseries\raggedright\color{ink}}}
 \renewcommand*\l@section[2]{\ifnum\c@tocdepth>\z@\addpenalty\@secpenalty\addvspace{1em\@plus\p@}\setlength\@tempdima{2.5em}\begingroup\parindent\z@\rightskip\@pnumwidth\parfillskip-\@pnumwidth\leavevmode\bfseries\advance\leftskip\@tempdima\hskip-\leftskip #1\nobreak\hfil\nobreak\hb@xt@\@pnumwidth{\hss #2}\par\endgroup\fi}

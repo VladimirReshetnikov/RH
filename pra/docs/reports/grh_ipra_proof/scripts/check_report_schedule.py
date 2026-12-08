@@ -2,7 +2,7 @@
 """Exact report-schedule diagnostic; neither a GRH proof nor a report checker.
 
 The formulas are read from OneSidedReportScaleTerms and
-CountedGridResolutionTerm at RH commit 1a695e29f7581c7c845a57098698dd6c35c78c0a.
+CountedGridResolutionTerm at RH commit 22f696fb31ca5f396fe728952001dacb638a5bd5.
 Only the clocks' small integer descriptions are calculated: no grid or D is
 materialized and no analytic sample is evaluated.
 """
@@ -38,7 +38,7 @@ def diagnostic():
                      'earlier_harnack_exponent': old,
                      'resolution_log2': E+1})
     return {
-        'repository_commit': '1a695e29f7581c7c845a57098698dd6c35c78c0a',
+        'repository_commit': '22f696fb31ca5f396fe728952001dacb638a5bd5',
         'purpose': 'Exact schedule and outer-guard diagnostic only',
         'N': str(N), 'm': m, 'q': q, 'guards': guards, 'rows': rows,
         'limitations': ['No grid materialized', 'No analytic value computed',

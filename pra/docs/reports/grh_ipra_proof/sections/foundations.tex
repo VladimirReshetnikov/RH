@@ -287,6 +287,11 @@ Combining the same reflection theorem with the bounded-search program produces a
 Failure is characterized just as concretely. The theorem \code{least_none_of} shows that a proof of failure at every index below the cutoff forces the search to return the cutoff. The converse \code{none_of_least} derives failure at every earlier index from that returned value. Thus successful search, leastness, and exhaustive failure all have proved interfaces. A finite certificate consumer can use the same numerical search result in each branch, with the source hypotheses specifying which contract applies. The result is a reusable constructive selection mechanism for bounded arithmetic predicates, rather than an appeal to a general choice principle.
 \src{pra/Derivations/Lean/IPRADerivations/Foundations/BooleanizationCorollaries.lean}{72}{95}
 
+Two closely related utilities extend this reflection layer to induction and generic primitive-recursive verifiers. First, \code{BoundedSyntaxInduction.induction} (and its closed form \code{bounded_induction_closed}) recovers induction on any fixed bounded formula \(A \in \mathrm{BFm}(n+1)\) by running quantifier-free PRA induction on the compiled bit equation \(\operatorname{bit}_A(\bar x, y) \doteq 1\) and reflecting back via \code{bounded_reflection}
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/BoundedSyntaxInduction.lean}{22}{59}.
+Second, \code{BoundedSelection.least} applies directly to an arbitrary binary verifier \(v : \mathrm{PR}\,2\): given object derivations of bit-valuedness (\(\forall c,\, v(q,c)=0 \lor v(q,c)=1\)) and bounded existence (\(\exists i < B,\, v(q,i)=1\)), it returns the least accepted index \(\mu(v,q,B) < B\) with \(v(q,\mu)=1\) and \(\forall i < \mu,\, v(q,i)=0\)
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/BoundedSelection.lean}{19}{60}.
+
 \subsection{Closed computation and uniform proof are separate operations}
 
 The file \code{Core/Evaluation.lean} defines the ordinary Lean evaluators \code{PR.ev} and \code{PTm.ev}. More significantly, it proves \code{eval_app}: a symbol applied to numerals is derivably equal to the numeral of its evaluated result. The proof proceeds by structural recursion on the symbol, with the recursion case unrolled at its numerical input. \code{eval_term}, \code{eval_eq}, \code{eval_closed}, and \code{eval_ground} extend the result to closed terms and numeral substitutions.
@@ -426,6 +431,23 @@ The GRH endpoint uses this support in an exact and limited way. \code{SignedEndp
 The generic semantic layer defines a \code{TermModel} with an evaluation and substitution law. Formula truth is then defined recursively, and \code{TermModel.sound} shows that a derivable formula holds in every such model satisfying the theory's axioms and the context. This is a useful semantic reading of an existing derivation. Its direction is from derivability to truth, with validity of the axioms an explicit premise. It does not automatically turn an arbitrary semantic theorem into an object derivation, nor does it identify every arithmetic sentence named \code{GRH} with a particular analytic formulation without the requisite interpretation theorem.
 \src{pra/ConciseIPRA/Lean/ConciseIPRA/Semantics.lean}{12}{31}
 \src{pra/ConciseIPRA/Lean/ConciseIPRA/Semantics.lean}{63}{97}
+
+Three proof-theoretic boundaries govern what an ambient Lean proof licenses:
+\begin{itemize}
+\item \textbf{Arithmetic complexity does not imply object derivability.} Even though \code{RiemannIPRA.GRH} is a \(\Pi^0_1\) universal sentence, low syntactic complexity never transports an ambient Lean/Mathlib proof into \code{Prf PRAAx [] RiemannIPRA.GRH} (consistency statements of strong theories are themselves \(\Pi^0_1\)).
+\item \textbf{Ambient axiom audits measure metatheory, not object strength.} Checking \code{#print axioms} or universe levels on a Lean theorem reports the metatheoretic axioms used to construct the proof object, not whether the proof lies inside \code{PRAAx}.
+\item \textbf{External numeral families do not close a universal quantifier.} A Lean family producing a derivation at every standard numeral \((m,n)\) does not yield the universally quantified object sentence without an \(\omega\)-rule.
+\end{itemize}
+
+For composing open derivations cleanly across modules, \code{Foundations/OpenContracts.lean} defines \code{Contract A φ} as \(\forall \Delta,\,(\forall \psi\in A,\,\Delta\vdash\psi)\to \Delta\vdash\varphi\), proves \code{contract_iff_sequent} (\(\mathrm{Contract}\,A\,\varphi \leftrightarrow (A\vdash_{\mathrm{PRAAx}}\varphi)\)), and supplies \code{substitution}, \code{compose}, \code{residual_discharge}, and \code{full_discharge}
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/OpenContracts.lean}{48}{80}.
+A crucial uniformity boundary appears whenever linear algebra is formalized: metatheoretically dimension-indexed theorems (such as \code{Foundations/VandermondeDeterminant.lean} indexed by an external Lean \code{Fin k}) yield an external family of proofs for each fixed \(k\), not a single object derivation quantifying over a growing dimension variable; growing lattice ranks in work packages A1--C4 therefore require coded matrices and internal induction.
+
+Finally, two inter-presentation bridges connect \code{ConciseIPRA} to neighboring calculi: \code{IPRABridge.conciseToStandard} (with equivalence \code{conciseProvable_iff}) transports closed \code{Prf PRAAx [] φ} to the standard-presentation iPRA theory
+\src{pra/Bridge/Lean/IPRABridge/Standard.lean}{78}{97},
+and \code{ConciseIPRA.pra_iff_native} proves bi-interpretability with the equational scalar core \code{NPrf}
+\src{pra/ConciseIPRA/Lean/ConciseIPRA/NativeBiInterpretation.lean}{35}{44}.
+Because \code{Prf} lives in \code{Prop}, these provability equivalences do not automatically serialize a byte-level certificate for an external checker; portable replay requires keeping proof syntax in a computational \code{Type} or exporting an explicit trace (optional work package V3).
 
 The architecture consequently provides several different kinds of completed work. There are primitive-recursive programs with defining equations; uniform embedded proofs about finite computations; reflection theorems for bounded formulas; quantitative name operations with proved contracts; finite replacements for some limiting arguments; and adapters that assemble the final arithmetic judgment once their stated input derivations exist. These results are useful independently and compose through precise types. Assessing the existing GRH development means following those types through the module interfaces: which data are computed, which properties are proved, which properties remain explicit premises, and which final assertion is actually returned.
 

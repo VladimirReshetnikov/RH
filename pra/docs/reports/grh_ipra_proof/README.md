@@ -8,11 +8,11 @@ Back to [`pra/docs/reports/README.md`](../README.md).
 
 This unified document describes both the existing Lean formalization under [`pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/README.md) and the remaining work needed to construct a closed, unconditional derivation `Prf PRAAx [] RiemannIPRA.GRH`. Each mathematical subsystem is covered once — presenting what is proved, by which methods, and what remains open — so new Lean commits update a single place.
 
-- **Pinned revision:** `1a695e29f758` (8 December 2026; 2,911 Lean files in the GRH subtree, including 296 in `GRH/Completion`).
+- **Pinned revision:** `22f696fb31ca` (8 December 2026; 2,928 Lean files in the GRH subtree, including 313 in `GRH/Completion`).
 - **Key checked frontiers:**
   - *Report branch:* `RetainedMeshFloorGoal.grh_of_mesh_floors` derives `Prf PRAAx [] RiemannIPRA.GRH` from four finite-mesh polynomial floors (`SourceNodeFloor` and `RetainedMeshFloor` at $N$ and $2N$).
-  - *Determinant / cofinal branch:* `TerminalScalarReduction.near_bound_of_scalar` reduces the cofinal prime-remainder estimate to one scalar inequality `T ≤ W + 10 U`; the uniform source basis (`SourceCoefficientReductionUniqueSource`), fixed-base prime supply (`PrimeWindowTowerFinalSupply`), and monic-divisor discriminant rows (`CyclotomicRowsDivisorLevel`) are proved.
-  - *Zero-exclusion continuation:* `BlockCoverPole.block_pole_contradiction` connects the cofinal estimate into staged continuation on a scale block, and `WideCapAssembly.wide_pole_contradiction` derives chart overlap from a radius-32 germ cap.
+  - *Determinant / cofinal branch:* `TerminalScalarReduction.near_bound_of_scalar` reduces the cofinal prime-remainder estimate to one scalar inequality `T ≤ W + 10 U`; the uniform source basis (`SourceCoefficientReductionUniqueSource`), fixed-base prime supply (`PrimeWindowTowerFinalSupply`), and course-of-values cyclotomic program discriminant rows (`CyclotomicProgramCyclotomicLevel`) are proved.
+  - *Zero-exclusion continuation:* `BlockGridPole.chosen_pole_contradiction` discharges all six base-datum guards of `BlockCoverPole`, `WideCapAssembly.wide_pole_contradiction` derives chart overlap from a radius-32 germ cap, and `ChartRecentringGuard` + `ChartRecentringCoefficients.coefficient_pole_contradiction` discharge the truncation guard and reduce `chartRecentring` to `coefficientRecentring`.
   - *Semantic equivalence:* `SemanticForward.literal_grh_iff_dirichlet_grh` proves the biconditional with conventional Dirichlet GRH in the standard model, independently of `grh/Lean/grh`.
 - **Work packages:** 37 packages tracked in [`artifacts/work_packages.csv`](artifacts/work_packages.csv) and [`artifacts/work_packages.json`](artifacts/work_packages.json) (14 done, 3 partly done, 10 reduced to named hypotheses, 10 open).
 

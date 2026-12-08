@@ -8,7 +8,7 @@ import csv
 import json
 
 ROOT = Path(__file__).resolve().parents[1]
-STATUS_COMMIT = "1a695e29f7581c7c845a57098698dd6c35c78c0a"
+STATUS_COMMIT = "22f696fb31ca5f396fe728952001dacb638a5bd5"
 
 TASKS = [
  ("G0", "Baseline", "Pin and build both projects", "", "Record both toolchains/manifests, build logs, and axiom reports at the pinned commit.", "Repository root and grh/Lean/grh", "Engineering"),
@@ -68,13 +68,13 @@ STATUS = {
  "C3": ("reduced", "`TerminalJoinComparison.terminal_at_short_halves`, `TerminalJoinNamedCovolume.near_bound_of_named_covolume`: both routes reach the literal formula. Open: one named real with both a floor and a cap."),
  "C4": ("reduced", "`TerminalScalarReduction`: `terminalComparisons` is equivalent to one scalar inequality `T <= W + 10 U` (`terminal_of_scalar`, `scalar_of_terminal`). Open: that inequality."),
  "P1": ("done", "`PrimeWindowTowerFinalSupply.tower_supply` (no hypothesis) and `principal_norm_above_cutoff`."),
- "P2": ("done", "`SelectedLevelFinalPrime.selected_level_at_pi_bracket` removes supply hypotheses; `CyclotomicRowsDivisorLevel.selected_level_at_integer_divisor` computes the discriminant rows from any monic integer divisor `F | X^{q1} - 1`. Remaining: forcing `F = Phi_{q1}`."),
+ "P2": ("done", "`SelectedLevelFinalPrime.selected_level_at_pi_bracket` removes supply hypotheses; `CyclotomicProgramTable.cyclotomicRow` computes `Phi_{q1}` by course-of-values recursion, `CyclotomicProgramDivisorLevel` removes the cofactor hypothesis, and `CyclotomicProgramCyclotomicLevel.selected_level_at_cyclotomic_program` leaves only two exactness hypotheses (`cyclotomicDegree` and `zeroRemainder`)."),
  "P3": ("done", "Present in the tree: `paired_integer_window` at the original sources with the computed places."),
  "P4": ("reduced", "`TerminalScalarReduction.near_bound_of_scalar`: only the scalar inequality of C4 remains."),
  "M0": ("partly", "`PrincipalSourceFloor` matches the comparator's exact threshold; `RetainedCountedMarginStored.stored_margin` pays the counted resolution for retained characters; `RetainedMeshFloorLipschitz` provides a fine mesh via coefficient caps (a Cauchy estimate would shrink it)."),
  "ZP": ("done", "`ActualLaplaceStep.clocked_disk_agreement`, `ActualLaplacePole.actual_pole_contradiction` at the actual quadrature; every remaining input is a named hypothesis."),
  "Z0": ("open", "Nothing in iPRA beyond table arithmetic. The reference proof has two non-effective steps."),
- "Z1": ("partly", "`BlockCoverPole.block_pole_contradiction` feeds the cofinal estimate into staged continuation on a scale block; `WideCapAssembly.wide_pole_contradiction` derives chart overlap from a radius-32 germ cap. Open: `chartRecentring`, truncation guard, germ inputs, pole test, cross-block windows, P4, Z0."),
+ "Z1": ("partly", "`BlockGridPole.chosen_pole_contradiction` discharges all six base-datum guards of `BlockCoverPole`; `WideCapAssembly.wide_pole_contradiction` derives chart overlap from a radius-32 germ cap; `ChartRecentringGuard.truncation_on_schedule` discharges `truncationGuard` and `ChartRecentringCoefficients.coefficient_pole_contradiction` reduces `chartRecentring` to `coefficientRecentring`. Open: `coefficientRecentring`, germ inputs, pole test, cross-block windows, P4, Z0."),
  "Z2": ("open", "`RetainedVertexCapGoal.root_count` and `remainder_lower` hold without hypothesis; the root clearance itself has no producer."),
  "Z3": ("open", "`PrincipalSourceFloor` and `RetainedMeshFloorNode` fix the exact finite-mesh floor targets at displaced chart nodes."),
  "R1": ("reduced", "`PrincipalSourceFloor.principal_goals_of_source_floor`. Open: `SourceNodeFloor` at `N` and `2N`."),

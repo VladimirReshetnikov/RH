@@ -121,7 +121,13 @@ accepts the sufficient integer inequalities
  A_m(n)^2\le A_m(2n)\,2^{hB}.
 \]
 The leading factor $2$ in the forward inequality accounts for the strict
-side of the floor-logarithm bounds. The implemented backward premise is
+side of the floor-logarithm bounds, and it cannot be dropped:
+$A_m(2n)=1, A_m(n)=1, e=0$ (and $A_m(2n)=3, A_m(n)=1, e=1$) satisfy
+$|b(A_m(2n))-2b(A_m(n))|\le e$ while failing $2A_m(2n)\le A_m(n)^2 2^e$.
+Conversely, entering \code{ratioForward} and \code{ratioBackward} from
+bit-logarithm bounds costs two spare binary units ($a+2\le 2b_0+e$ and
+$2b_0+2\le a+e$), which are separately sharp (witnessed by $(3,1,2)$ and
+$(2,3,2)$). The implemented backward premise is
 the weaker expression displayed above, without an extra leading $2$.
 \code{bits_forward} and \code{bits_backward} establish the corresponding
 signed bounds, and \code{grh_of_ratio_bounds} calls the preceding endpoint.
@@ -142,8 +148,18 @@ The formula \code{exactWindow} is
  2^{k\mathbin{\dot-}T}\le A_m(2n)<2^{k+T+1}.
 \end{equation}
 The radius here is the integer square root of the entire squared budget,
-not merely $hB$. The upper endpoint is strict. Both details matter if the
-equivalence is used as a specification for a new arithmetic argument.
+not merely $hB$. The lower endpoint $2^{k\monus T}$ is inclusive (and
+saturates to $1$ when $T\ge k$), while the upper endpoint $2^{k+T+1}$ is
+strictly excluded even when it is a power of $2$. Both details matter if
+the equivalence is used as a specification for a new arithmetic argument:
+for example, at $n=101$, $B=100$, and $A_m(n)=8$ ($k=6$), one has
+$T=\lfloor\sqrt{101\cdot 100^2}\rfloor=1004$ against $hB=1000$, so
+$A_m(2n)=2^{1010}$ passes \eqref{eq:exact-product-window-existing} while
+failing the $hB$-radius signed bound, and $2^{1011}$ fails both. For
+independent positive integer enclosures $A_m(2n)\in[u_0,u_1]$ and
+$A_m(n)\in[v_0,v_1]$, every enclosed pair satisfies
+\eqref{eq:exact-product-window-existing} if and only if
+$u_0\ge 2^{2b(v_1)\monus T}$ and $u_1 < 2^{2b(v_0)+T+1}$.
 \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/WindowEndpoint.lean}{54}{67}
 
 The module first proves that the literal nested prime product is at least
@@ -160,19 +176,61 @@ are stronger documentation of the target than a big-$O$ summary.
 
 The result \code{exact_window_equiv} packages the two directions as one
 closed iPRA derivation. Later variants reduce the domain on which the
-window must be supplied. The elementary product bound already settles
-the range
+window must be supplied by deriving two unconditional elementary ranges
+inside \code{Prf PRAAx}:
+\begin{itemize}
+\item \textbf{Wide elementary range (\code{WideRange}).} From
+\code{degree_bound_closed}, \code{TrivialRange} and \code{HigherBound}
+derive $A_m(x)\le ((x^m)^{b(x)})^{x+1}$ and
+$b(A_m(x))\le (b(x)+1)\,m\,b(x)(x+1)$
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Bounds/TrivialRange.lean}{237}{278}.
+Using $n<(h+1)^2\implies n+1\le 4h^2$ and $h\le 500(m+1)^3$,
+\code{wide_allowance} gives $2m(n+1)\le 4000\,h(m+1)^4$, unconditionally
+settling every input with
 \[
- n\le250000(m+1)^6.
+ n\le\bigl(500(m+1)^3\bigr)^2 = 250{,}000\,(m+1)^6
 \]
-The sieve-conductor refinement settles a further range depending on
-$m$ and $b(2n)$. The final \code{sieveWindowSentence} requires the window
-only under both \code{largeRange} and \code{sieveLargeRange}.
+(which already covers $m>n$), leaving \code{largeRange}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Bounds/WideRange.lean}{68}{110}.
+\item \textbf{Finite Selberg sieve conductor range (\code{SieveConductor}).}
+\code{SievePrimeProduct} bridges \code{apProd} to the sieve prime count
+$\pi(x;r,1)$ via $P(x;r)\le 2^{(1+b(x))\pi(x;r,1)}$
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Bounds/SievePrimeProduct.lean}{104}{120}.
+Taking dyadic sieve level $z=2^{\lfloor b(x)/8\rfloor}$ and clearing by
+$D=z!$, \code{SieveWeightedCount} combines
+\code{DenominatorBound.finite_sieve_second} with the dyadic harmonic
+normalization $(b(x)+1)D\le 16 H_z$ to bound the main term by $17x$ and
+the error by $8x$ (for $x\ge 16$, $1\le r\le\lfloor\sqrt x\rfloor$),
+deriving in \code{Prf PRAAx}
+\[
+ \varphi(r)\bigl(b(x)+1\bigr)\pi(x;r,1)\le 25x,
+ \qquad
+ P(x;r)^{\varphi(r)}\le 2^{25x}
+\]
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Bounds/SieveWeightedCount.lean}{152}{167}.
+Summing over $r\mid m$ gives $F_m(x)\le 2^{25x\tau(m)}$
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Bounds/SieveProductBound.lean}{63}{101},
+and the divisor involution in \code{DivisorRootBound.tau_le_twice_isqrt}
+proves $\tau(m)\le 2\lfloor\sqrt m\rfloor$
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Bounds/DivisorRootBound.lean}{80}{114}.
+Combining $50n\tau(m)\le 3800\,hF$ (from $\tau(m)^2\le 4(m+1)$,
+$n\le 4h^2$, and $50^2\cdot 4\cdot 1444=3800^2$ with $1444=4\cdot 361$)
+with the higher-layer reserve $\le 3hF$ proves
+\code{sieve_conductor_excess_zero}:
+\[
+ n\le 361\,(m+1)^7\bigl(1+b(2n)\bigr)^4
+ \;\Longrightarrow\;
+ \operatorname{excess}(d,0,0,1,t)=0
+\]
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Bounds/SieveConductor.lean}{34}{69}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Bounds/SieveConductor.lean}{156}{193}.
+\end{itemize}
+The final \code{sieveWindowSentence} requires the window only under both
+\code{largeRange} and \code{sieveLargeRange}.
 \code{exact_sieve_window_equiv} is a genuine closed equivalence with the
 original sentence. Its reverse direction restores omitted inputs by
 object-language order case splits and the existing elementary derivations.
 \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/WindowEndpoint.lean}{111}{143}
-\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Bounds/WideRange.lean}{68}{110}
 \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Bounds/SieveWindowEndpoint.lean}{21}{51}
 
 The logical form of range restoration is reusable throughout the project.
@@ -204,22 +262,55 @@ end, the invariant yields $c\le e$.
 Specializing to $X^m-1$ uses the exact lower word $p\mathbin{\dot-}1$.
 The theorem \code{factor_word_bound} proves the guarded formula in an
 empty context, and \code{degree_bound_closed} transports it to the
-compiled \code{rootDegree}. The prime guard is part of the proved result:
-the residual argument relies on polynomial arithmetic over the accepted
-prime modulus. Its presence is harmless for the target product, whose
-outer scan ignores every rejected modulus.
+compiled \code{rootDegree}. The prime guard is genuinely necessary, not
+merely a convenience: over the composite modulus $\Z/8\Z$ at
+$(p,k,d,w)=(8,1,2,7)$, $X^2-1\equiv X^2+7$ has four distinct monic linear
+divisors $X+1, X+3, X+5, X+7$ (since $(X+1)(X+7)=(X+3)(X+5)=X^2+7$ and
+every odd residue satisfies $a^2\equiv 1\pmod 8$), giving
+$\operatorname{factorSum}(8,1,2,7)=4>2=d$
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Bounds/TrivialRange.lean}{162}{165}.
+Its presence is harmless for the target product, whose outer scan ignores
+every rejected modulus.
 \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Polynomials/FactorBudget.lean}{238}{259}
 \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Bounds/HigherBound.lean}{46}{61}
+
+\begin{lemma}[Finite-field meaning of \code{rootDegree}]
+For every prime $p$ and integers $m,k\ge 1$, the sum of degrees of all
+distinct monic irreducible factors $f\in\mathbb{F}_p[X]$ of $X^m-1$ with
+$\deg f\mid k$ equals $\deg\gcd(X^m-1, X^{p^k}-X) = \gcd(m, p^k-1)$
+(including $p\mid m$ and $m=1$, since $(X^{p^k}-X)'=-1$ is squarefree and
+$X$ is a unit modulo $X^m-1$).
+\end{lemma}
+
+Crucially, the object-level endpoint does \emph{not} need the exact
+higher-layer identity $c_{m,p,k}=\gcd(m,p^k-1)$ for $k\ge 2$: any two
+exponent tables in $[0,m]$ agreeing at $k=1$ differ in dyadic log-gap by
+at most $m\lfloor\sqrt{2n}\rfloor L + 2$, and the Lean development uses
+only $k=1$ exactness together with the uniform upper bound
+$c_{m,p,k}\le m$ via the object-level sandwich
+$F_m(y)\le A_m(y)\le F_m(y)E_m(y)$ below.
 
 The first prime-power layer is known exactly, rather than merely bounded.
 \code{first_layer_gcd} proves that the accepted degree-one count equals
 $\gcd(m,p-1)$, and \code{root_degree_one} transfers that identity into
-the literal packet. The proof reduces the root count from $m$ to
-$g=\gcd(m,p-1)$, obtains the upper bound from the degree theorem, and
-obtains the lower bound from a complementary-factor covering argument.
-The closing code explicitly combines the two inequalities by
-antisymmetry. This route keeps the result in finite polynomial and modular
-arithmetic.
+the literal packet. The object derivation proceeds in five elementary
+steps: (1) \code{FirstLayerRead.first_layer_count} reduces
+$\operatorname{factorSum}(p,1,d,w)$ to the linear-divisor sum
+$S(d,w)=\sum_{a<p}\operatorname{divides}(p,1,a,d,w)$
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Shared/FirstLayerRead.lean}{1}{50};
+(2) \code{LinearRoots.res_cyclo} and its divisibility equivalences show
+$\operatorname{divides}(p,1,a,n,p-1)=1 \iff (-a)^n\equiv 1\pmod p$
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Polynomials/LinearRoots.lean}{1}{50};
+(3) \code{RootCount.count_eq_gcd} uses signed B\'ezout ($g+sA=tB$) and
+Fermat's little theorem to equate $S(m)=S(g)$ where $g=\gcd(m,p-1)$;
+(4) \code{FactorBudget.factor_budget} gives the upper bound $S(g)\le g$;
+and (5) \code{cyc_cofactor} constructs the monic cofactor
+$J(X)=\sum_{i=0}^{(p-1)/g-1} X^{ig}$ of degree $u=p-1-g$ with
+$X^{p-1}-1 = J(X)(X^g-1)$, whence \code{count_pair_lower} gives
+$S(g)+S(u,J)\ge p-1$ and \code{factor_budget} on $J$ forces $S(u,J)\le u$,
+so $S(g)\ge g$. Combining both inequalities by antisymmetry keeps the
+entire proof in finite modular polynomial arithmetic without primitive
+roots.
 \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Polynomials/RootCount.lean}{520}{565}
 
 The identity
@@ -278,22 +369,23 @@ The result is an explicit certificate equation in the coefficient-word arithmeti
 
 Let \(e=\deg H\).  For a multiplier word \(n<p^e\), form \(A(n)=nG\bmod H\).  If this nonzero residue has degree \(s>0\), invert its leading scalar coefficient using primality of \(p\), normalize it to a monic polynomial, and divide \(H\) by that polynomial.  The new remainder has smaller degree.  Residue identities show that it is again \(A(n')\) for an explicitly computed multiplier \(n'<p^e\).  It cannot vanish, because that would exhibit a proper monic factor forbidden by the accepted irreducibility test for \(H\).  At degree zero the normalization already gives residue one.  \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Residue/InverseStep.lean}{10}{24}
 
-The primitive recursion \code{idxAt} repeats this step.  Its quantifier-free invariant records the multiplier bound, nonvanishing of the residue, and the alternative that the degree is zero or is at most \(e-1-t\) after \(t\) steps.  After \(e\) steps the second alternative is impossible.  Scaling the final multiplier yields \(U\); taking the negative quotient in the division of \(UG\) by \(H\) yields \(V\).  The common-width hypothesis \(N\ge e+(e+1)+(g+1)\) ensures that the products and divisions used in this certificate share a sufficiently large window.  \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Residue/InverseSearch.lean}{210}{213} \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Residue/InverseSearch.lean}{239}{315} \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Residue/InverseSearch.lean}{329}{368}
+The primitive recursion \code{idxAt} repeats this step.  Its quantifier-free invariant records the multiplier bound, nonvanishing of the residue, and the alternative that the degree is zero or is at most \(e-1-t\) after \(t\) steps.  After \(e\) steps the second alternative is impossible.  Scaling the final multiplier yields \(U<p^e\); taking the negative quotient in the division of \(UG\) by \(H\) yields \(V<p^{g+1}\) (\code{bezout_rows}, \code{bezV_lt}).  The common-width hypothesis \(N\ge e+(e+1)+(g+1)\) ensures that the products and divisions used in this certificate share a sufficiently large window.  \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Residue/InverseSearch.lean}{6}{10} \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Residue/InverseSearch.lean}{210}{213} \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Residue/InverseSearch.lean}{239}{315} \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Residue/InverseSearch.lean}{329}{368}
 
 
 \subsection{A residual scan pays the total factor degree}
 
-The factor budget combines an accounting invariant with a survival argument.  The scan visits the labels \((e,a)\) in increasing degree and then increasing lower word.  Its state contains the current monic residual \((r,D)\) and the charged degree \(c\).  A bit \(\chi\) tests whether the label is irreducible and divides the current residual.  On success the scan replaces the residual by the packet quotient, decreases \(r\) by \(e\), and increases \(c\) by \(e\); otherwise it keeps the residual.  The accounting invariant is
+The factor budget combines an accounting invariant with a survival argument.  The scan visits the labels \((e,a)\) in increasing degree and then increasing lower word.  Its state contains the current monic residual \((r,w_R)\) and the charged degree \(c\).  With indicator bit \(\chi = \operatorname{irred}(p,e,a)\cdot\operatorname{divides}(p,e,a,r,w_R)\), each step updates
 \[
-                          r+c=d,\qquad D<p^r.
+ (r,\,w_R,\,c) \;\longmapsto\;
+ \bigl(r\monus\chi e,\;\chi Q + (1\monus\chi)w_R,\;c+\chi e\bigr),
 \]
-Two primitive recursions implement the nested scan.  \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/ScanState.lean}{6}{23} \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/ScanState.lean}{92}{129} \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/ScanState.lean}{164}{180}
+preserving the accounting invariant \(r+c=d,\; w_R<p^r\).  Two primitive recursions implement the nested scan.  \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/ScanState.lean}{6}{23} \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/ScanState.lean}{92}{129} \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/ScanState.lean}{164}{180}
 
-Accounting alone would not prove that every factor counted by the original input test is charged.  The separate transfer lemma addresses this.  Suppose distinct accepted labels \(G,L\) divide the current residual \(R\), with \(R=GQ=LW\).  From \(UG+VL=1\), it obtains
+Accounting alone would not prove that every factor counted by the original input test is charged.  The separate transfer lemma addresses this at any working width \(N\ge 3(r+1)\).  Suppose distinct accepted labels \(G,L\) divide the current residual \(R\), with \(R=GQ=LW\).  From \(UG+VL=1\), it obtains
 \[
  Q=(UG+VL)Q=L(UW+VQ).
 \]
-Degree and monicity lemmas turn the displayed cofactor into a valid bounded packet witness.  Therefore the same label \(L\) still passes the divisor test after \(G\) has been removed.  \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/ScanTransfer.lean}{103}{117} \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/ScanTransfer.lean}{137}{174}
+Degree and monicity lemmas turn the displayed cofactor into a valid bounded packet witness.  Therefore the same label \(L\) still passes the divisor test after \(G\) has been removed.  \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/ScanTransfer.lean}{6}{25} \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/ScanTransfer.lean}{103}{117} \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/ScanTransfer.lean}{137}{174}
 
 \code{ScanSurvival} fixes one future accepted label as a parameter and adds its divisor-bit equation to the accounting invariant.  Nested quantifier-free inductions show that it survives every earlier scan position.  At its own position it is therefore charged.  This avoids needing an induction invariant that quantifies over all future labels at once.  \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/ScanSurvival.lean}{46}{87} \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/ScanSurvival.lean}{99}{181}
 

@@ -124,6 +124,43 @@ term that must cancel at the two cutoffs.
 
 \subsection{Worked trace III: four accepted reports yield the harmonic gap}
 
+The constants in the report pipeline come directly from the one-sided
+contour theorem on the rectangle built from the report scales
+\[
+ L = 1+\lfloor\log_2(2n)\rfloor,\qquad
+ H = h = \lceil\sqrt y\rceil,\qquad
+ Y = y+h,\qquad
+ \tau = \frac{1}{16L},
+\]
+\[
+ J(q,y) = H + 10 + 10^6(q+20)^2(Y+1)^3
+\]
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Contours/Rectangles/OneSidedReportScale.lean}{17}{22}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Contours/Rectangles/OneSidedReportScaleTerms.lean}{30}{40}.
+On disks centered at \(s_j = 2\pm i(j+1/2)\) (\(0\le j\le J\)) with
+\(d_j = \log(1600 q(j+8)^2)\), the split polynomial \(P\) of the
+scheduled Taylor table satisfies the uniform Blaschke local majorant
+\(|P'(s)/P(s)|\le 850 d_j + \sum_\alpha |s-\alpha|^{-1}\) with at most
+\(45 d_j\) roots per disk and at most \(14 d_j\) roots per unit bin
+\([1/4,2]\times[j,j+1]\) (inscribed in radius \(233/128\))
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Contours/Rectangles/OneSidedLocalMajorant.lean}{22}{74}.
+Averaging against the smoothing kernel
+\(K(s)=(Y^{s+1}-y^{s+1})/(h s(s+1))\) with bin weights \(w_0=8\),
+\(w_j=2/j\) (\(1\le j<H\)), and \(w_j=4H/j^2\) (\(j\ge H\)) gives total
+weighted charge \(\sum_{j=0}^J w_j d_j\le \frac{41}{4}L^2\) and
+selected horizontal integral \(\le 7200 d_J\)
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Contours/Rectangles/OneSidedWeightBudget.lean}{21}{80}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Contours/Rectangles/OneSidedSelectedAverage.lean}{25}{45}.
+In the standard-model semantic route, this yields
+\(|\psi(y,\chi)-\delta_\chi y|\le 6500\sqrt y\,L^2\) and dyadic
+comparator bound \(45501\,m\sqrt n\,L^2\)
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Contours/Rectangles/OneSidedDyadicTransfer.lean}{66}{80};
+in the tightened object-level retained report route below, the
+per-character budgets sharpen to \(5637\,g(N,y)\) (nonprincipal: \(5310\)
+side + \(323\) residues + \(4\) right) and \(5638\,g(N,y)\) (principal:
+\(5635\) contour + \(3\) Perron), yielding the \(45500\,\operatorname{reportScale}(n)\)
+allowance.
+
 The top of this analytic-to-arithmetic chain can be read without following
 every contour subdivision. At base cutoff $n$, divisor $q$ and harmonic
 precision $D$, suppose the original principal left certificate is
@@ -220,22 +257,40 @@ remains the consumer.
 \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/RetainedCharacterPerronGRHEndpoint.lean}{103}{167}
 
 For retained nonprincipal reports, the existing strict-left reduction
-accounts for columns at or to the right of one, then successively omits
-the paid axis, low-height and special-modulus bands. The final residual
-predicate is \code{RetainedStrictLeftReport.remainingOutsideWideOrdinate}.
-The public reconstruction theorem
-\code{report_accepted_of_wide_ordinate} derives acceptance of the complete
-original scan from this residual predicate. The widened signed band has
-dispatch for moduli $3,4,5,6,8,10,12$; it is a concrete finite collection
-of proved cases, with a residual predicate for all other required nodes.
+accounts for columns at or to the right of one via the object-level
+point-one and \(\Re s=1\) collar derivations of Section~\ref{sec:point-one-collars}
+(\code{RetainedNonrealReportCollar} for nonprincipal-square ordinates and
+\code{RetainedOriginalUniformCollar} for real-axis and uniform collars)
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/RetainedNonrealReportCollar.lean}{39}{100}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/RetainedOriginalUniformCollar.lean}{41}{115},
+then successively omits the paid axis, low-height, and special-modulus
+bands. The final residual predicate is
+\code{RetainedStrictLeftReport.remainingOutsideWideOrdinate}. The public
+reconstruction theorem \code{report_accepted_of_wide_ordinate} derives
+acceptance of the complete original scan from this residual predicate.
+The widened signed band natively dispatches the seven small moduli
+\(q\in\{3,4,5,6,8,10,12\}\) on an ordinate band of width \(2^{-70}\) via
+\code{SmallOrdinateBandDispatch.minimum_of_outside_wide}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/SmallOrdinateBandDispatch.lean}{19}{113}
 \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/RetainedStrictLeftReport.lean}{113}{160}
 \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/RetainedStrictLeftReport.lean}{366}{392}
-\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/RetainedCharacterPerronGRHEndpoint.lean}{437}{455}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/RetainedCharacterPerronGRHEndpoint.lean}{437}{455}.
 
 The strongest displayed principal specialization uses
-\code{CountedDiskPrincipalAllModuliRealReport.computedPowerReport}.
+\code{CountedDiskPrincipalAllModuliRealReport.computedPowerReport},
+backed by the object-level pole collar \code{CountedDiskPrincipalPoleCollar}
+(\(3/(8q)\) at \(s=1\) on collar denominator \(8q(1+\mathrm{lip})\)) and
+the all-moduli real-band floor \code{CountedDiskPrincipalAllModuliRealBand}
+(\(1/(16q^3)\) on a vertical neighborhood of \([1/2,1)\) for every \(q\ge 1\))
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Disk/Principal/CountedDiskPrincipalPoleCollar.lean}{57}{115}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Disk/Principal/CountedDiskPrincipalAllModuliRealBand.lean}{34}{92}.
 It recognizes a prime-power modulus by the actual arithmetic test and
-uses the stronger available principal band in that case. At the final
+uses the stronger available principal band in that case. Under the
+remaining sieve range \(n > 361(m+1)^7 L^4\) and small-divisor guard
+\(q\le\lfloor\sqrt n\rfloor\), the unresolved contour height still grows
+unboundedly as \(J(q,2n)+8 \le 11\cdot 10^9 n^3 (n/(361 L^4))^{2/7}\),
+so fixed-height bands leave an unbounded analytic tail for work packages
+R1--R2 and Z1--Z3. At the final
 interface the residual conjunction is
 \[
 \begin{split}
@@ -340,5 +395,7 @@ Because \cmod{RetainedMeshFloorLipschitz} bounds the Lipschitz constant from raw
 Two quantitative constraints govern any producer for the report branch:
 \begin{enumerate}
 \item \textbf{Original-clock compatibility.} Every producer must pay the exact counted resolution $D$ of the report receiver (or else supply a new downstream receiver whose phase, factorial, and contour errors are all repaid). Both \cmod{PrincipalSourceFloor} and \cmod{RetainedMeshFloorGoal} keep the original counted schedule unchanged.
-\item \textbf{Obstruction to coarse character-product margins.} Recovering an individual character margin by bounding the product $\prod_{\chi\in\mathcal{R}} L(s,\chi)$ from below and dividing by individual upper caps incurs a loss proportional to $|\mathcal{R}|\log(\text{height})$. For prime moduli $q$, the number of retained characters grows linearly with $q$, causing that product loss to exceed the counted resolution exponent. The per-character counted-disk route adopted in \cmod{RetainedCountedMarginGoal} and \cmod{RetainedMeshFloorGoal} avoids this obstruction completely.
+\item \textbf{Obstruction to coarse character-product margins.} Recovering an individual character margin by bounding the product $\prod_{\chi\in\mathcal{R}} L(s,\chi)$ from below and dividing by individual upper caps incurs a loss proportional to $|\mathcal{R}|\log(\text{height})$. On the standard-model semantic side, \code{InflatedReportBoxMargin} formalizes this inflated-box descent at $Q=18480(d+1)$ via \code{regularizedFactor_changeLevel}, \code{norm_levelFactors_le} ($\le Q$), and \code{factor_margin_of_inflated_product} ($\mu/(Q\,M(Q,H)^{\varphi(Q)-1})$), because qualitative zero exclusion (\code{widerBoxesZeroFree_of_common_product}) immediately re-invokes per-character Jensen/Blaschke counting
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/InflatedReportBoxMargin.lean}{39}{184}.
+Inside the object-level counted schedule, however, for prime moduli $q$ the number of retained characters grows linearly with $q$, causing the product loss $\varphi(Q)\log M$ to exceed the counted resolution exponent $E(q,L,H)$. The per-character counted-disk route adopted in \cmod{RetainedCountedMarginGoal} and \cmod{RetainedMeshFloorGoal} avoids this obstruction completely.
 \end{enumerate}

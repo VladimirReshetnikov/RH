@@ -195,7 +195,7 @@
     "starting_interfaces": "PrimeRemainderCofinalPrincipalLevel; BehrendSelectedOriginalPlaces",
     "risk": "High",
     "status": "done",
-    "status_note": "`SelectedLevelFinalPrime.selected_level_at_pi_bracket` removes supply hypotheses; `CyclotomicRowsDivisorLevel.selected_level_at_integer_divisor` computes the discriminant rows from any monic integer divisor `F | X^{q1} - 1`. Remaining: forcing `F = Phi_{q1}`."
+    "status_note": "`SelectedLevelFinalPrime.selected_level_at_pi_bracket` removes supply hypotheses; `CyclotomicProgramTable.cyclotomicRow` computes `Phi_{q1}` by course-of-values recursion, `CyclotomicProgramDivisorLevel` removes the cofactor hypothesis, and `CyclotomicProgramCyclotomicLevel.selected_level_at_cyclotomic_program` leaves only two exactness hypotheses (`cyclotomicDegree` and `zeroRemainder`)."
   },
   {
     "id": "P3",
@@ -261,7 +261,7 @@
     "starting_interfaces": "source OneSidedBound; finite Disk/Euler/Contours",
     "risk": "Very high",
     "status": "partly",
-    "status_note": "`BlockCoverPole.block_pole_contradiction` feeds the cofinal estimate into staged continuation on a scale block; `WideCapAssembly.wide_pole_contradiction` derives chart overlap from a radius-32 germ cap. Open: `chartRecentring`, truncation guard, germ inputs, pole test, cross-block windows, P4, Z0."
+    "status_note": "`BlockGridPole.chosen_pole_contradiction` discharges all six base-datum guards of `BlockCoverPole`; `WideCapAssembly.wide_pole_contradiction` derives chart overlap from a radius-32 germ cap; `ChartRecentringGuard.truncation_on_schedule` discharges `truncationGuard` and `ChartRecentringCoefficients.coefficient_pole_contradiction` reduces `chartRecentring` to `coefficientRecentring`. Open: `coefficientRecentring`, germ inputs, pole test, cross-block windows, P4, Z0."
   },
   {
     "id": "Z2",

@@ -10,39 +10,25 @@ Both directions of the standard-model equivalence are now proved in the nine \co
 theorem literal_grh_iff_dirichlet_grh :
     NaturalSentenceHolds RiemannIPRA.GRH <-> UsualDirichletGRH
 \end{codeblock}
-Here \code{UsualDirichletGRH} is the half-plane statement in Mathlib's terms: $L(s,\chi)\neq 0$ for $\operatorname{Re}s > 1/2$, for every modulus $q\ge 1$ and every Dirichlet character $\chi\bmod q$, except at the simple pole $s=1$ of the principal character (\cdecl{SemanticForward}{literal_grh_iff_dirichlet_grh}).
+Here \code{UsualDirichletGRH} is the half-plane statement in Mathlib's terms: $L(s,\chi)\neq 0$ for $\operatorname{Re}s > 1/2$, for every modulus $q\ge 1$ and every Dirichlet character $\chi\bmod q$ (primitive or imprimitive), except at the simple pole $s=1$ of the principal character (\cdecl{SemanticForward}{literal_grh_iff_dirichlet_grh}). This matches the exact public type of the upstream analytic export \code{LFunction_ne_zero_of_half_lt_re}, whereas \code{RiemannIPRA.ERH}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/Riemann/Hypotheses.lean}{40}{50} quantifies over general extension-field packets $(d,H,u,v)$ and lies outside this equivalence. Separately, inside the object calculus itself, \code{RiemannIPRA.grh_iff_no_counterexample} proves \code{Prf PRAAx [] (Fm.iff GRH (neg (counter GRH)))}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/Riemann/RiemannIPRA.lean}{25}{35}, a syntactic equivalence distinct from the standard-model interpretation theorem.
 
 \subsection{Forward direction: from the literal sentence to Dirichlet GRH}
 
 The forward theorem \cdecl{SemanticForward}{dirichlet_grh_of_literal_grh} proves that standard-model truth of \code{RiemannIPRA.GRH} excludes all zeros of Dirichlet $L$-functions in the strip $1/2 < \operatorname{Re}s < 1$ (and hence, by the functional equation and boundary nonvanishing, settles \code{UsualDirichletGRH}) in three steps:
 
 \begin{enumerate}
-\item \textbf{From binary-log prime products to dyadic Chebyshev gaps (\cmod{SemanticForwardChebyshev}).}
-By the finite-field factor count and higher-power bounds\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Polynomials/RootCount.lean}{120}{170}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Polynomials/FactorBudget.lean}{120}{165}, the first-layer logarithmic prime product is
+\item \textbf{From binary-log prime products to dyadic Chebyshev gaps (\cmod{SemanticForwardProgram}, \cmod{SemanticForwardLogGaps}, \cmod{SemanticForwardChebyshev}).}
+Using \emph{only} $k=1$ exactness and the $k\ge 2$ upper bound $c_{m,p,k}\le m$\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Polynomials/RootCount.lean}{120}{170}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Polynomials/FactorBudget.lean}{120}{165}, \cmod{SemanticForwardChebyshev} proves $|\log A_m(N) - \mathrm{chebyshev}(m,N)| \le m\sqrt{N}\log_2(N)\log N$ and converts the literal excess equation (\cdecl{SemanticForwardLogGaps}{log_gap_bound}) into the real-cutoff bound
 \[
- \sum_{p\le x}\gcd(m,p-1)\log p
- = \sum_{q\mid m}\varphi(q)\sum_{p\le x,\,p\equiv 1\bmod q}\log p,
+ \bigl|\mathrm{chebyshev}(m,K) - 2\,\mathrm{chebyshev}(m,K/2)\bigr| \le 40000\,(m+1)^4\sqrt{K}\log^2 K \qquad (K \ge 200)
 \]
-and the higher prime-power layers contribute at most $O_m(\sqrt x\log^2 x)$. \cdecl{SemanticForwardChebyshev}{dyadic_gap_bound} converts the literal excess equation into the real-cutoff bound
-\[
- \bigl|A_m(K) - 2 A_m(K/2)\bigr| \le 40000\,(m+1)^4\sqrt{K}\log^2 K \qquad (K \ge 200)
-\]
-for the summatory function $A_m(x) = \sum_{n\le x} \gcd(m, n-1)\Lambda(n)$.
+(\cdecl{SemanticForwardChebyshev}{dyadic_gap_bound}), where $\mathrm{chebyshev}(m,x) = \sum_{n\le x}\gcd(m,n-1)\Lambda(n)$.
 
-\item \textbf{Dyadic Mellin transform and pole exclusion (\cmod{SemanticForwardMellin}).}
-For a function $S(x)$ with dyadic gaps $S(2x)-2S(x) = O(\sqrt x\log^2 x)$, the Mellin transform
-\[
- \int_1^\infty \bigl(S(2x) - 2S(x)\bigr) x^{-s-1}\,dx
-\]
-converges absolutely and defines a holomorphic function for $\operatorname{Re}s > 1/2$. In the region of absolute convergence $\operatorname{Re}s > 1$, substituting $u=2x$ yields
-\[
- \int_1^\infty \bigl(S(2x) - 2S(x)\bigr) x^{-s-1}\,dx
- = (2^s - 2)\int_1^\infty S(x)x^{-s-1}\,dx - 2^s \int_1^2 S(x)x^{-s-1}\,dx.
-\]
-Crucially, the multiplier $2^s - 2$ vanishes only on the line $\operatorname{Re}s = 1$; it has \emph{no zero} in the open strip $1/2 < \operatorname{Re}s < 1$. Since the Mellin transform of $A_m$ equals $-\frac{1}{s}\frac{F_m'(s)}{F_m(s)}$ for the finite character product $F_m(s) = \prod_{q\mid m}\prod_{\chi\bmod q} L(s,\chi)$ (up to elementary finite-prime Euler corrections), every zero of $F_m$ in $1/2 < \operatorname{Re}s < 1$ has strictly positive multiplicity and therefore produces a genuine simple pole of $-F_m'/F_m$ with no possibility of cancellation. \cdecl{SemanticForwardMellin}{lProduct_ne_zero_of_dyadic_isBigO} proves that no such zero exists.
+\item \textbf{Dyadic Mellin transform and order-of-vanishing exclusion (\cmod{SemanticForwardDirichlet}, \cmod{SemanticForwardDyadic}, \cmod{SemanticForwardMellin}).}
+\cmod{SemanticForwardDirichlet} defines the exact product $Z(s) = \mathrm{lProduct}(m,s) = \prod_{d\mid m}\prod_{\chi\bmod d} L(s,\chi)$ over \emph{all} characters (primitive and imprimitive) of every divisor $d\mid m$, so its Dirichlet series equals $-Z'(s)/Z(s)$ identically with \emph{zero} Euler-factor corrections. Forming the dyadic difference $b_n = a_n - [2\mid n]\cdot 2 a_{n/2}$ (\cmod{SemanticForwardDyadic}) gives partial sums $A(K)-2A(K/2) = O(K^r)$ for every $r>1/2$ and Dirichlet series $(1 - 2^{1-s})L(a,s) = s\cdot\mathrm{transform}(b,s)$, where the Mellin integral $H(s)=\int_{t>0} t^{-s-1} B(\lfloor t\rfloor)\,dt$ is holomorphic on $\operatorname{Re}s > 1/2$. On the connected open domain $U = \{1/2 < \operatorname{Re}s < 1\} \cup \{1/2 < \operatorname{Re}s \land 0 < \operatorname{Im}s\}$ (avoiding the pole at $s=1$), the multiplier $M(s)=1-2^{1-s}$ never vanishes on $\operatorname{Re}s < 1$ (\cdecl{SemanticForwardMellin}{multiplier_ne_zero}), and analytic continuation gives $M(s) Z'(s) + s H(s) Z(s) = 0$. \cdecl{SemanticForwardMellin}{ne_zero_of_multiplier_identity} rules out any zero $\rho\in U$ purely by \code{analyticOrderAt} (a zero of order $n+1$ gives $MZ'$ order $n$ against $sHZ$ order $\ge n+1$, a contradiction), yielding \cdecl{SemanticForwardMellin}{lProduct_ne_zero_of_dyadic_isBigO}. Working directly on $U$ with Mathlib's boundary nonvanishing streamlines the earlier finite-prefix Mellin ODE approach, eliminating both any dyadic-resonance collar across $2^s-2=0$ at $\operatorname{Re}s=1$ and finite-prefix ODE propagation.
 
-\item \textbf{Covering every character (\cmod{SemanticForward}).}
-Taking $m = q$ covers every Dirichlet character $\chi\bmod q$ (primitive or imprimitive). Combining the strip exclusion with classical nonvanishing on $\operatorname{Re}s \ge 1$ yields \cdecl{SemanticForward}{dirichlet_grh_of_literal_grh}.
+\item \textbf{Covering every character (\cmod{SemanticForwardCharacters}, \cmod{SemanticForward}).}
+Taking $m = q$ directly covers every Dirichlet character $\chi\bmod q$ (with no reduction to primitive characters). Combining strip exclusion on $U$ with Mathlib's \code{DirichletCharacter.LFunction_ne_zero_of_one_le_re} on $\operatorname{Re}s \ge 1$ yields \cdecl{SemanticForward}{dirichlet_grh_of_literal_grh}.
 \end{enumerate}
 
 \subsection{Converse direction: from Dirichlet GRH to the literal sentence}
@@ -51,8 +37,8 @@ Taking $m = q$ covers every Dirichlet character $\chi\bmod q$ (primitive or impr
 The converse \cdecl{SemanticConverse}{literal_grh_of_dirichlet_grh} avoids rederiving external explicit-formula constants by reusing the repository's own zero-free-box and numeral endpoints:
 
 \begin{enumerate}
-\item From \code{UsualDirichletGRH}, prove the regularized report-box nonvanishing predicate \code{LiteralCharacterBoundsOfZeroFree.ReportBoxesZeroFree(m,n)} for every $0 < m \le n$, $n\ge 100$ (handling the principal character's pole at $s=1$ via its regularized factor).
-\item Apply \code{LiteralCharacterBoundsOfZeroFree.prove_grh_matrix_at_numerals_of_zero_free}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/LiteralCharacterBoundsOfZeroFree.lean}{29}{36}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/LiteralCharacterBoundsOfZeroFree.lean}{54}{103} in the main range $m\le n$, and the elementary trivial-range branch for $m > n$, obtaining for each external pair $(d,t)\in\N^2$ a closed \IPRA{} derivation of the instantiated excess atom.
+\item From \code{UsualDirichletGRH}, \cdecl{SemanticConverse}{regularized_principal_ne_zero_of_dirichlet_grh} (using the removable value $\prod_{p\mid q}(1-1/p)\ne 0$ at $z=1$) and \cdecl{SemanticConverse}{report_boxes_zero_free_of_dirichlet_grh} establish \code{LiteralCharacterBoundsOfZeroFree.ReportBoxesZeroFree(m,n)} for every $0 < m \le n$, $n\ge 100$.
+\item In the main range $m\le n$, \code{LiteralCharacterBoundsOfZeroFree.hasCharacterBounds_of_zero_free} supplies the one-sided bound with constant $6500$ (dyadic comparator gap $6500(2+\sqrt{2})m\sqrt{n}L^2$), and \code{prove_grh_matrix_at_numerals_of_zero_free}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/LiteralCharacterBoundsOfZeroFree.lean}{29}{36}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/LiteralCharacterBoundsOfZeroFree.lean}{54}{103} returns a closed \IPRA{} derivation of the instantiated excess atom; for $m > n$, \code{LiteralCharacterNumeralEndpoint.prove_grh_matrix_at_numerals_of_cutoff_lt_degree} closes the trivial range directly.
 \item Apply standard-model soundness (\code{naturalTerms_sound}) and \code{grh_reading} at each $(d,t)\in\N^2$ to conclude \code{NaturalSentenceHolds RiemannIPRA.GRH}.
 \end{enumerate}
 

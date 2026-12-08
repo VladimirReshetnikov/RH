@@ -3,7 +3,7 @@
 # Default: verify the checkout and print the plan. --execute runs the commands.
 set -euo pipefail
 
-readonly GRH_AUDIT_PIN=1a695e29f7581c7c845a57098698dd6c35c78c0a
+readonly GRH_AUDIT_PIN=22f696fb31ca5f396fe728952001dacb638a5bd5
 readonly GRH_ROOT_TOOLCHAIN=leanprover/lean4:v4.32.0
 readonly GRH_SOURCE_TOOLCHAIN=leanprover/lean4:v4.35.0
 

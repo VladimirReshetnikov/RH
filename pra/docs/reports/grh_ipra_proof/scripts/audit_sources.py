@@ -14,7 +14,7 @@ import re
 import subprocess
 from pathlib import Path
 
-PIN = '1a695e29f7581c7c845a57098698dd6c35c78c0a'
+PIN = '22f696fb31ca5f396fe728952001dacb638a5bd5'
 GRH = 'IPRADerivations.AnalyticNumberTheory.GRH.'
 ENDPOINTS = {
     'report_receiver': GRH + 'Primes.Progressions.RetainedCharacterPerronGRHEndpoint',

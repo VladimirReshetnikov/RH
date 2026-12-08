@@ -1,7 +1,13 @@
 \section{The determinant branch and cofinal prime-remainder estimate}
 \label{sec:determinant-branch}
 
+Throughout this section we keep three proof tiers explicitly separated:
+(a) \emph{object derivations in \IPRA{}} (\code{Prf PRAAx} inside \code{IPRADerivations}),
+(b) \emph{reference Lean theorems} in the standalone analytic proof under \code{grh/Lean/grh/src/}, and
+(c) \emph{paper-level finite reductions} that specify concrete algorithms and bounds for the open work packages A1--A2, B1--B2, and C0--C2 without yet being formalized in \IPRA{}.
+
 \subsection{The terminal comparison is one scalar inequality}
+\label{sec:det-scalar}
 
 The cofinal estimate \code{near_bound_with_computed_places} derives the one-sided prime-remainder power bound
 \[
@@ -20,23 +26,209 @@ where $T$, $W$, and $U$ are built from the near and far prime remainders ($T$ co
 \[
  T\le W+10\,U \;\Longrightarrow\; \code{terminalComparisons} \;\Longrightarrow\; T\le W+11\,U
 \]
-(\cdecl{TerminalScalarReduction}{terminal_of_scalar}, \cdecl{TerminalScalarReduction}{scalar_of_terminal}). Consequently, \cdecl{TerminalScalarReduction}{near_bound_of_scalar} derives the cofinal estimate directly from the public guards and $T\le W+10\,U$ at the computed places and selected far cutoff. The lattice, its covolume, the selected family, and the global height are therefore a proof method for this single inequality—the main inequality of the reference proof—rather than a rigid requirement of the cofinal interface.
+(\cdecl{TerminalScalarReduction}{terminal_of_scalar}, \cdecl{TerminalScalarReduction}{scalar_of_terminal}). Consequently, \cdecl{TerminalScalarReduction}{near_bound_of_scalar} derives the cofinal estimate directly from the public guards and $T\le W+10\,U$ at the computed places and selected far cutoff. The lattice, its covolume, the selected family, and the global height are therefore a proof method for this single inequality---the main inequality of the reference proof\src{grh/Lean/grh/src/New/Reduction/MainInequality.lean}{85}{147}---rather than a rigid requirement of the cofinal interface.
 
-\subsection{The lattice route: three branches and their named leaves}
+\paragraph{Exact rounding reserve and pre-coarsened budget.}
+In the two-row signed cancellation of \code{TerminalSignedComparison}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Comparison/TerminalSignedComparison.lean}{19}{83}, the exact permissible rounding sum $e_u+e_l$ preserving $T\le W+11\,U$ is
+\[
+ J = (v-r)(H+U) + (11r - 10v)U,
+ \qquad
+ 10J = 10(v-r)H + 9(11r-10v)U + rU \ge \frac{rU}{10}.
+\]
+This budget is sharp: at $r=10, v=11, H=0, U=10, g=0, V=-990, e_l=0$, error $e_u=10$ yields $T=110$ while $e_u=20$ yields $T=111$. In common-representative enclosures of radius $\eta\le U_-/200$, the total error $(2+18r)\eta\le 20r\eta\le rU_-/10$ fits inside the reserve. Before coarsening the rank loss, the retained inequality captured structurally in \cdecl{TerminalJoinRows}{retainedBudget} reads
+\[
+ rT \le (r+v)U + vb + j + (v-r)(C-H) + e,
+ \qquad C = 2x_1^2 b^2 + b,
+\]
+where $j$ is the doubled index bill. On paper, whenever $j\le 6vU$, $(v-r)C\le vb$, $H\ge 7U+2b$, and $e\le r\xi$, this sharpens the constant $11$ to $T\le 8U+2b+\xi$ (while the formalized \IPRA{} chain retains the simpler constant $11U$).
 
-Proving $T\le W+10\,U$ via the reference proof's common-covolume comparison passes through \code{terminalComparisons} at an actual selected rank $r$ and target dimension $v$. Three branches feed that comparison:
+\subsection{Quantifier order and shared-column discipline}
+\label{sec:det-quantifiers}
 
-\paragraph{Short columns and effective local index (A1--A2).}
-\cdecl{ShortSideCapClass}{cap_of_class_caps} and \cdecl{ShortSideCapProjected}{cap_of_projected_caps} connect the existing short-covolume theorems to the exponential route (\cmod{TerminalJoinNamedCovolume}), while \cdecl{ShortSideCapBudget}{short_budget_of_identification} isolates the four comparisons (\code{columnIdentification}) tying the short exponent's remainder argument to the near and far prime remainders. \cdecl{EffectiveIndexBound}{effective_product_le} bounds the effective index product by a power of two, and \cdecl{EffectiveIndexPayment}{index_charge_pay} pays the index charge of the lower volume row from the translate count. \emph{Open:} the lifted-column caps (\code{classCaps}, \code{chainCaps}, and packet bounds), \code{columnIdentification}, and the bound showing the actual lattice index is at most the effective product.
+Any uniform realization of the lattice route must respect a strict dependency order:
+\begin{enumerate}
+\item Fix the modulus $q$, target zero-free box, inflated modulus $Q=18480q$, admissible auxiliary prime $d\equiv Q/2-1\pmod Q$, and the finite continuation horizon.
+\item At each scale $x$ in the horizon, freeze the CM field and the Behrend place ratio $0 < c = \#\Phi_a/\#\Phi_b \le W_0^6$ \emph{before} choosing the far cutoff $W=\log x_1\in[W_0, W_0^2]$ and scale $b$ with $W^6\le\log b\le W^6+1$ and $m\ge\sqrt x$.
+\item Construct the levels $M, N$, the definite unitary source/target spaces, and one shared labelled list of short columns spanning $r\ge (1-U_0^{-1})v$ dimensions.
+\item Choose local coefficient-place twists \emph{only after} the labelled columns are fixed.
+\end{enumerate}
 
-\paragraph{Greedy translate selection as arithmetic on a rank sequence (B1--B2).}
+Two structural cautions govern this discipline:
+\begin{itemize}
+\item \textbf{Two uses of the same labelled columns.} One labelled column tuple must simultaneously feed the short-side upper covolume (Branch~A) and the long-side lower covolume or short-span height (Branch~C). Independent dimension-matching witnesses on the two sides cannot cancel $2r\Gamma$ or $H$.
+\item \textbf{Where the quantifier remains.} Deciding or certifying a finite instance at fixed $(q,x)$ is strictly weaker than a uniform $\forall$-quantified existence theorem in \code{Prf PRAAx}. Every open blueprint below removes an infinite/non-effective step from the reference proof, leaving the uniform internal derivation inside \code{Prf PRAAx} as the formalization obligation.
+\end{itemize}
+
+\subsection{Branch A: Short columns, definite unitary classes, and exact ramified dimension (A1--A2)}
+\label{sec:det-branch-a}
+
+\paragraph{Checked \IPRA{} harnesses.}
+\cdecl{ShortSideCapClass}{cap_of_class_caps} and \cdecl{ShortSideCapProjected}{cap_of_projected_caps} connect the existing short-covolume theorems (\code{TerminalStagedShortCovolumeComparison}, \code{TerminalSourceMixedCompletionCovolume}) to the exponential route (\cmod{TerminalJoinNamedCovolume}), where \cdecl{ShortSideCapClass}{stackedDet} computes the Gram determinant of stacked filling rows \code{stackedRows F X c b N r}. \cdecl{ShortSideCapNative}{projected_volume_order} transfers staged class caps, and \cdecl{ShortSideCapBudget}{short_budget_of_identification} isolates the four comparisons (\code{columnIdentification}) tying the short exponent's remainder argument to the near and far prime remainders. On the index side, \cdecl{EffectiveIndexBound}{effective_product_le} bounds the effective index product by a power of two in empty-context \IPRA{}, and \cdecl{EffectiveIndexPayment}{index_charge_pay} pays the lower-volume index charge $t\cdot\dim_R\cdot\mathrm{errorUnit}\le 3vU$ directly from the cleared translate count $t\cdot\dim_R\cdot\mathrm{logDen}\le 3v\,\mathrm{logB}$. \emph{Open:} lifted-column caps (\code{classCaps}, \code{chainCaps}, packet bounds), \code{columnIdentification}, and bounding the actual lattice index by \code{effectiveProduct}.
+
+\paragraph{Definite unitary classes and local Hensel gauges (paper blueprint for A1, A2, C0).}
+To instantiate the abstract \code{classCount}, \code{groupScale}, and local-gauge harnesses (\code{TerminalThetaLocalGauge}) on actual definite unitary lattices\src{grh/Lean/grh/src/New/Reduction/IntegralTargetForms.lean}{64}{114}, three finite constructions replace compactness and class-finiteness:
+\begin{itemize}
+\item \textbf{Finite ambient bound and local isometry lifting.} For a definite lattice $L_0$ of $\Z$-rank $s=el$ and Gram determinant $\Delta=\det G_0$, set $H=(s+1)2^{s(s-1)/2}\Delta$, $J=(1+U)s!(H+1)^s$, and $C=a^{s^2}(2H+1)^{s(s+1)/2}(2J+1)^{es^2}$; then the ambient target dimension obeys $v\le wC$. Two lattices $L,L'$ are locally isometric at $p$ iff they match modulo $p^k$ at lifting depth $k = v_p(\Delta)+u+3$ in $\operatorname{Hom}_{\mathcal{O}_E}(L,L')$: writing $D = G^{-1}F^{\mathsf{T}} G' F - I \equiv 0 \pmod{p^{u+3}}$, the Hensel square root
+\[
+ S = (I+D)^{-1/2} = \sum_{j\ge 0}(-1)^j\binom{2j}{j}4^{-j} D^j
+\]
+converges even at $p=2$, with its $j$-th term divisible by $p^{j(u+1)}$.
+\item \textbf{Bounded rational isometry test.} Over a full order of rank $d$ with coordinate norm $|\cdot|_c$ and multiplication constant $M=d^2\max(1,\max|m_{ij}^k|)$, a Hermitian form $B$ with $H=\max(1,|B|_c)$ and $T=2+3n^2M^3H$ has a nonzero isotropic vector iff it has one with $0<|x|_c\le 2T^{nd}$ (via pigeonhole and reflection $z=Q(y)x-2B(x,y)y$). Iterating Hermitian Gram--Schmidt via $h_W(x,x)-at^2=0$ and unitary reflections $y\mapsto y - d_0 h(d_0,y)/h(d_0,u)$ decides rational isometry in bounded arithmetic.
+\item \textbf{Exact double-class table.} Combining the ambient bound, rational isometry test, and local Hensel gauges $F_0 S$ at $p\mid ab$ ($bL_0\subset L\subset b^{-1}L_0$) yields exact double-class representatives, finite stabilizers $\operatorname{Aut}(L)$, and ambient dimensions $\sum \dim W^{\operatorname{Stab}}$ ($w\cdot\#\text{classes}$ at free level).
+\end{itemize}
+
+\paragraph{Short spanning lists and exact ramified dimension (paper blueprint for A1, A2, B1--B2).}
+In the reference proof\src{grh/Lean/grh/src/New/UpperBound/Size/ShortColumns.lean}{281}{369}, short columns span the target via an infinite root-of-unity appeal and a union-bound kernel estimate. Both admit exact finite replacements:
+\begin{itemize}
+\item \textbf{Finite root-of-unity grid for short frames.} With $f=[E:\Q]/2$, $s=2fn$, and $N\in\mathfrak{D}_E\cap\Z_{>0}$, finite rational transference ($\lambda_1\lambda_1^*\le 2k$ via dyadic diagonalization) produces short frames $Y(g)\in\mathrm{GL}_n(E)$ with $|\sigma Y(g)_{ij}|\le R=6N(fn)^2$. Evaluating the Schur map $A_g = (\prod_\tau \tau\det Y(g^{e_\tau}))\operatorname{Schur}_\kappa((\tau Y(g))_\tau)$ on the finite root-of-unity grid $y\in\mu_D^{fn^2}$ ($D=d_0+1$) spans the full space with squared norm $\le R^{6M}$ ($M\ge fn+d_0$), and the ramified operator $\prod_{w\mid\pi}(1-T_w)$ multiplies the squared norm by at most $4^f$, giving $4^f R^{6M}\le\exp(\mathrm{errorUnit})$ (bridging to \code{TerminalFillingCyclotomicBounds} and \code{TerminalWeylCoefficientSplit}).
+\item \textbf{Exact ramified dimension and pointwise-short basis.} Two-prime arithmetic freeness (any torsion matrix congruent to $I$ modulo two distinct odd primes is $I$) makes $K^+/K\simeq(\Z/l\Z)^f$ ($l=N-1$) act freely, yielding the exact dimension identity
+\[
+ l^f\dim S_{\mathrm{ram}} = (l-1)^f\dim S_0
+\]
+(sharpening the reference union bound $1-f/l$\src{grh/Lean/grh/src/New/UpperBound/Size/ShortColumns.lean}{568}{749} and directly discharging the $\dim\le 2\dim_R$ guard of \cdecl{EffectiveIndexBound}{effective_product_le_budget}). The difference basis $\bigotimes_{i=1}^f(e_{j_i}-e_{j_i+1})\otimes v$ retains the exact unramified pointwise shortness bound, with full grid frame lower bound $l^{-2f}\min_{g\bmod K^+}\eta_g$ where $\eta_g = D^q\det H_g/((\operatorname{tr}H_g)^{w-1}(\operatorname{tr}CC^{\mathsf{T}})^{w-1})>0$ and orbit Gram determinant $l^{f(l-1)^{f-1}}$.
+\end{itemize}
+
+\subsection{Normalized CM theta jets, midpoint transport, period unit, and paired divisibility}
+\label{sec:det-cm-jets}
+
+No CM curves, theta jets, Chowla--Selberg units, or paired-jet normal forms are yet formalized in \code{IPRADerivations}. In the standalone reference library, five finite-field modules under \code{grh/Lean/grh/src/Lib/CM/} (\code{FiniteCurveJetOrbit}, \code{FiniteCurveJetLocalField}, \code{FiniteTorsionJetOrbit}, \code{FiniteTorsionJetField}, \code{FiniteChowlaSelbergField}) establish bounded-degree fields over $K=\Q(\sqrt{-d})$ for the curve, torsion translates (degree $\le 12h(2N^2)^2$), and Chowla--Selberg unit (degree $\le h(12h)^{h+2}$)\src{grh/Lean/grh/src/Lib/CM/FiniteTorsionJetField.lean}{23}{31}\src{grh/Lean/grh/src/Lib/CM/FiniteChowlaSelbergField.lean}{25}{33}. The following paper-level finite constructions specify how to construct and bound every CM jet object algebraically for work packages A1--A2 and C0--C1:
+
+\begin{enumerate}
+\item \textbf{Explicit uniform vacuum bound and height separation.} For an $\omega$-stable lattice $\Lambda$ with $\theta(0)=1$ and sign semicharacter, reduced-basis theta estimates ($\sqrt{3}/2\le y\le\sqrt{d}/2$, $q=e^{-\pi y}<1/8$) replace the compactness choice in \code{FiniteLattices}\src{grh/Lean/grh/src/Lib/CM/FiniteLattices.lean}{59}{66} by the explicit bound
+\[
+ e^{-\pi|u|^2/(2A_\Lambda)}|\theta(u)| \le M_d := 6\exp(\pi\sqrt{d}/8) \le 6\cdot 4^d,
+ \qquad
+ \bigl|[z^j](T_v\theta)(z)\bigr| \le M_d\left(\frac{\pi e}{jA_\Lambda}\right)^{j/2},
+\]
+with explicit vacuum constant $C_{\mathrm{vac}} = 6\cdot 4^d+2$. Distinct algebraic candidates $z,z'$ in a degree-$D$ field with common denominator $a$ and conjugate bound $B\ge 1$ satisfy $|z-z'|\ge [a(2aB)^{D-1}]^{-1}$, certifying exact algebraic identification of truncated jets from complex samples to $<1/3$ of the separation.
+
+\item \textbf{Normalized curve from a finite Landen isogeny cycle.} On the good-reduction model $E: Y^2+a_1XY=X^3+X$ with invariant differential $\delta=dX/(2Y+a_1X)$ and discriminant $\Delta=a_1^4-64$\src{grh/Lean/grh/src/Lib/CM/GoodReduction.lean}{573}{670}, the Landen cycle $x_i/x_{i+1}-x_{i+1}=48+4096/x_i$, $\Delta_{i+1}=-x_i/x_{i+1}$ produces an explicit resultant annihilator $P_h(X,X)\not\equiv 0$ ($\deg\le 2^{h+1}$) and $V(\Delta_i)=0$, proving ultrametrically that $\Delta_i$ is a unit and $a_1$ is integral; V\'elu quotients on $E[(d+1)/4]$ locate $[\omega]$, and $|\vartheta_1(\pi z)|\ge r^{1/4}/N$ certifies $N$-torsion labels.
+
+\item \textbf{Midpoint normalization and all-prime torsion integrality.} For a general CM curve, pulling back $\operatorname{div}(H)=2[\alpha]^*[t]-2n[t]$ recovers $[Z^j]\log\theta(Z)=[Z^j]\log H(Z)/(2(\alpha^j-n))$ algebraically, while $m$-torsion translates carry a $2m^2$-th root ambiguity. On the normalized model, choosing the midpoint $W=-u/(2m)\bmod\Lambda\in E[2m^2]$ and the function $H_W$ with $\operatorname{div}(H_W)=[m]^*([t-U]-[t])$ and $H_W(W)=\pm 1$ yields
+\[
+ F_u(mz) = H_W(z\bmod\Lambda),
+\]
+eliminating analytic phase choices completely. One point $W_0=-\Omega/(2m^2)$ transports any finite list $u_i=\Omega a_i/m$ in relative degree $\le 4m^4$; the involution $\iota(P)=2W-P$ forces $H_W(P)H_W(\iota P)=1$, vanishing vertical order at \emph{every} prime (including $p\mid m$ and $p=2$), so $F_u(0)$ and $m^j F_u^{(j)}(0)$ are integral everywhere and the integral-vacuum bound is $(q_1^2)^f(6\cdot 4^d)^{q_1^2}$ (applying directly to \code{zetaCoord}\src{grh/Lean/grh/src/New/Derivatives/Vacuum/IntegralVacuum.lean}{104}{228}). Moreover, for $X=(\Z/m)^2$, Fourier families $C_\psi=\sum_{x\in X}b_x\psi(x)L_x$ have identical unordered family, generated lattice, and rank over any local ring across all coherent branch choices.
+
+\item \textbf{Common CM period unit.} With class ideals $I_c=B_{c^2}/B_c$ ($\prod_c I_c=\mathcal{O}_K$), $J_c=r_c I_c^{-1}$, and $D_c=E/E[J_c]$, the product $P_E=\prod_c\Delta(D_c)/r_c^{12}\in F^\times$ defines the common CM period unit $u$ via $u^{12h}=P_E$ in relative degree $\le 12h$ (sharper than the generic $h(12h)^{h+2}$ bound in \code{FiniteChowlaSelbergField}). It is a unit at all finite places and satisfies $A_\sigma|\sigma u|^2 = \frac{2\pi^2}{\sqrt{d}}\exp(\gamma - L'(1,\chi_{-d})/L(1,\chi_{-d}))$ with Bessel tail $\le 10^4(B+1)2^{-3B}$.
+
+\item \textbf{All-prime rank-one jet recursion.} On $Y^2+a_1XY=X^3+X$ with $\epsilon=\sqrt{-d}$ and $T=(0,0)$, the fibre-trace identity $\epsilon c_2 = S_{\bar\omega}-S_\omega$ ($S_\alpha=\sum_{[\alpha]Q=T}X(Q)\in\mathcal{O}_F$) and the differential equation $b''=6b^2+a_1^2 b+2$ ($b_{j+2}=6\sum\binom{j}{i}b_i b_{j-i}+a_1^2 b_j+2\mathbf{1}_{j=0}\in\mathcal{O}_F$, $c_1=0$, $c_j=-b_{j-2}$ for $j\ge 3$, $D_{j+1}=\sum\binom{j}{i}c_{i+1}D_{j-i}$) prove sharp \emph{all-prime} integrality:
+\[
+ \epsilon^{\lfloor j/2\rfloor} D_j \in \mathcal{O}_F,
+ \qquad
+ m^j \epsilon^{\lfloor j/2\rfloor} (T_u\theta)^{(j)}(0) \in \mathcal{O}
+\]
+(zero denominator loss at every $p\nmid md$, including inert primes and $p=2$, strictly improving the generic odd-good bound $v_p(D_j)\ge -\lfloor j/(p+1)\rfloor$).
+
+\item \textbf{Critical-pair label enumeration.} Enumerating $T/(T_{\mathrm{int}}T_{\mathrm{rat}})$ via ideals $J/\bar J$ with $N(J)\le C_E=(d_E U_E)^{d_E}$ and norm-one scans $|b_j|^2\le d_E(G^{-1})_{jj}$ yields all critical-pair labels $(z,c,\psi)$ ($0$ or $h$ extensions each via $X^r=\mu_{\mathrm{old}}(g^r)$, total count bounded by $t(1+\lfloor 4b\rfloor)^{d_E/2}h\prod_w(|k_w|-1)$ with $h\le(2C_E+1)^{d_E^2}$)\src{grh/Lean/grh/src/New/Derivatives/Field/ChosenPlaces.lean}{272}{307}.
+
+\item \textbf{Paired divisibility and exact \code{predictedDivisibility}.} Under the normal form $F(\varpi z)=W(z)\exp(c\sum\lambda_{ej}\Gamma_e^{p^j})$ ($\rho=1/(p^2-1)$ inert, $1/(2p-2)$ ramified)\src{grh/Lean/grh/src/New/Derivatives/Divisibility/NormalForm.lean}{37}{53}, the \emph{Finite valuation theorem} gives the sharp lower bound
+\[
+ V(P) = \min_{B_{\beta k}\ne 0}\Bigl\{v(B_{\beta k}) - J\rho + K\bigl((p+1)\rho-1\bigr) - \sum_u v_p(k_u!)\Bigr\},
+\]
+decidable over $\mathcal{K}$ by scanning $\mathcal{O}_{\mathcal{K}}/\pi^T$ ($T=\lceil e_\pi(C+J\eta)\rceil$, $\eta=1$ inert, $1/2$ ramified). At separated fibres ($\nexists$ odd $e$ with $p^e\equiv -1\bmod Q_0$, automatic for $p\equiv 1\bmod 4$), height-one long rows obey $v((P(\partial)F)(0))\ge \frac{pH}{p^2-1}-\sum\frac{s_p(h_{\tau r})}{p-1}-\rho(J-H)-b$. Moreover, the infinite \code{predictedDivisibility} sum\src{grh/Lean/grh/src/New/Derivatives/Divisibility/Count.lean}{119}{160} evaluates in closed rational form via tail periodicity $L=\mathrm{lcm}(2,\mathrm{ord}_{q_1}(p))$ after $p^{E_0}>\max(a_\tau,b_\tau)$.
+
+\item \textbf{Bounded local-field descent and wild-ramification warning.} Any $\C_p$-witness for \code{exists_hasNormalForm_jetSeries}\src{grh/Lean/grh/src/New/Derivatives/Vacuum/Divisibility.lean}{201}{240} descends to a local extension of degree at most $B=h D_{\mathrm{jet}}$, where $D_{\mathrm{jet}}=\min\{g^r,\lfloor J^r/\prod_u d_u\rfloor\}$ and $h=\min\{i\ge 1 : q^i>(\mu+2)D_{\mathrm{jet}}\}$, decidable by a finite-ring scan over unramified and Eisenstein rings of degree $fe\le B$ modulo $\pi^{\max(2,T_s)}$, and simultaneously realizable globally in degree $\le n^2$ ($n=\mathrm{lcm}(1,\dots,B)$). \emph{Warning:} testing over the base field alone is insufficient, because $G_0 = 1 - \frac{(-1)^p\pi}{p!}H^p$ (degree $J=p(p+1)$) forces \emph{wild ramification of exact degree $p$}.
+\end{enumerate}
+
+\begin{remark}[External arithmetic benchmarks]
+Outside \IPRA{}, these algebraic formulas have been checked on concrete fixtures: the class tables of $\Z[i]^2$ at inert level $3$ ($1$ unmarked class, $|\operatorname{Aut}|=32$, $3$ marked classes) and $\Q(\sqrt{-9239})$ at inert level $19$ ($h=139$, $1390$ marked classes); the CM curve at $d=7$ ($y^2=x^3-35x-98$, $\log\theta(Z)=-4Z^2-\frac{28}{3}Z^4+O(Z^6)$); the nonprincipal $h=3$ curve at $d=23$ ($\Delta^3-22\Delta^2+853\Delta+1=0$, $u^{108}-1222u^{72}+727653u^{36}+1=0$); and the first inflated-progression discriminant $d=Q/2-1=9239$ ($h=139$, $A_0|u|^2\approx 2.4381859528729$).
+\end{remark}
+
+\subsection{Branch B: Greedy translate selection, rank certificates, and evaluation schedules (B1--B2)}
+\label{sec:det-branch-b}
+
+\paragraph{Checked \IPRA{} harnesses.}
 The lattice route requires a family of translates spanning all but a fraction $1/(E+1)$ of the target ($E = 2N^2\ell$) with at most $3\dim\log b/\dim_R$ translates. \cmod{SpreadSelectionDecay} formalizes greedy selection without linear algebra in the object calculus by representing the rank after $k$ steps as a program $\rho(k)$. By quantifier-free induction, \cdecl{SpreadSelectionDecay}{geometric_decay} proves
 \[
  E\dim \le (E+1)\rho(k) \quad\lor\quad b^k\dim \le a^k\dim + b^k\rho(k)
 \]
-($b=5\dim$, $c=2\dim_R$, $a=b\monus c$). To compare $(1-p/q)^q$ sharply enough for the constant $3$ without real numbers, \cdecl{SpreadDecayLogBinomial}{binomial_third} uses the first four binomial terms to derive $(q\monus p)^q 8^p \le q^q 3^p$ (\cdecl{SpreadDecayLogBase}{monus_base}), comparing against the rational base $8/3$. At the actual weight base, \cdecl{SpreadWeightLogTelescope}{base_three_lower_weight} telescopes the factorial-denominator harmonic logarithm to prove $(Mb+1)^F \le 3^\lambda(M+1)^F$, and \cdecl{SpreadWeightLogNear}{near_selection_of_first_step} derives the rank fraction, $1\le r\le\dim$, and the translate count together (with $2\dim_R\le 5\dim$ discharged by \cdecl{SpreadWeightLogRate}{rate_of_first_step}). \emph{Open:} constructing the actual translate enumeration and rank program \code{rankSequence} (B1), and proving its per-step spread inequality \code{spreadShare} (the second-moment theorem, B2).
+($b=5\dim$, $c=2\dim_R$, $a=b\monus c$). \cdecl{SpreadSelectionShare}{spread_decay_of_share} encodes the literal cleared form of \code{New.IsSpread}\src{grh/Lean/grh/src/New/Spanning/SecondMoment/FewTranslates.lean}{41}{60}:
+\[
+ 32(E+1)\dim(\rho(k)+\dim_R) \le 32(E+1)\dim\rho(k+1) + \bigl(16(E+1)(\dim+\rho(k))+3\dim\bigr)\dim_R.
+\]
+To compare $(1-p/q)^q$ sharply enough for the constant $3$ without real numbers, \cdecl{SpreadDecayLogBinomial}{binomial_third} uses the first four binomial terms to derive $(q\monus p)^q 8^p \le q^q 3^p$ (\cdecl{SpreadDecayLogBase}{monus_base}), comparing against the rational base $8/3$. At the actual weight base, \cdecl{SpreadWeightLogTelescope}{base_three_lower_weight} telescopes the factorial-denominator harmonic logarithm to prove $(Mb+1)^F \le 3^\lambda(M+1)^F$, and \cdecl{SpreadWeightLogNear}{near_selection_of_first_step} derives the rank fraction, $1\le r\le\dim$, and the translate count together (with $2\dim_R\le 5\dim$ discharged by \cdecl{SpreadWeightLogRate}{rate_of_first_step}). \emph{Open:} constructing the actual translate enumeration and rank program \code{rankSequence} (B1), and proving its per-step spread inequality \code{spreadShare} (the second-moment theorem, B2).
 
-\paragraph{Long completion, algebraicity gate, and global height (C0--C3).}
-\cmod{TerminalJoinRows} and \cmod{TerminalJoinComparison} assemble \code{terminalComparisons} from the rank fraction, error reserve, translate count, and height budget of \code{TerminalLongFormBudget} (with the loss unit matching by \code{rfl}). \cdecl{TerminalJoinCeiling}{near_bound_of_completion_ceiling} replaces the height budget by the seven named leaves of the completion ceiling (\code{scalarFullRank}, \code{denominatorCoverage}, \code{primeCertificates}, \code{finiteCapsPositive}, \code{archimedeanRootCap}, \code{finitePlaceBudget}, plus three precision payments); alternatively, \cdecl{TerminalJoinNamedCovolume}{near_bound_of_named_covolume} takes a matching \code{covolumeFloor} on the same named real that carries the short-side cap.
+\paragraph{Finite rank certificates and generator-word selection (paper blueprint for B1--B2).}
+Five finite reductions from the second-moment argument\src{grh/Lean/grh/src/New/Spanning/SecondMoment/SpanningTheorem.lean}{309}{356} show how to supply \code{rankSequence} and \code{spreadShare}:
+\begin{itemize}
+\item \textbf{Minor lower bound and single trace test.} Given first and second moments $\|ET\operatorname{pr}_J\|_{\mathrm{HS}}^2 \ge \dim J - \delta_1 S_0$ and $v|G|^{-1}\sum_{g\in G}\|T^* gT\|_{\mathrm{HS}}^2\le (1+\delta_2)S_0^2$ satisfying $(1+\delta_2)/\xi^2 - 1 + 2\delta_1/\xi \le 1/(16U_0)$ ($\xi=s/S_0$), at every uncovered codimension $k>v/U_0$ some translate $gY$ gains $l=\lceil 2sk/(5v)\rceil$ columns with projected Gram determinant $\ge (16U_0)^{-l}/\binom{s}{l}$ (total cost $|\mathcal{T}|s\le(5v/2)(1+\log U_0)\le 3v\log b$). Equivalently, for range projectors $R_g$ and $M=(v/s)\sum_g w_g R_g$, the single trace inequality $\operatorname{tr}((M-I)^2)\le 9v/(25U_0)$ implies the same $2s/(5v)$ contraction independently of scalar normalizations.
+\item \textbf{Direct correlation rank test and relaxed rank budget.} Evaluating correlations $H(t)_{xy}=\langle P e_x,\rho(t) P e_y\rangle = \overline{A(x,t,y)/\nu}$ forms the Gram matrix $C_{ij}=z_i^*(\sum_u a_u H(u g_i^{-1}g_j))z_j$; given a certified upper bound $V\ge v$, $\det C\ne 0$ with $r\ge (1-U_0^{-1})V$ and $ts\le 3r\log b$ certifies B2 (note that correlations cannot see orthogonal summands, so $V$ must come from an auxiliary spanning list). In the pre-coarsened retained budget, $ts\le 3v\log b$ relaxes the missing-rank ratio from $1/U_0 = b/C$ to $(v-r)/v \le \eta_* := (3U-b)/(C+10U)$ (a factor $\sim 3U/b$ relaxation), and a one-sided spectral certificate ($M$ having $\le d_0$ eigenvalues below $\alpha>0$) gives uncovered dimension $\le d_0 + (v-d_0)(1-\alpha s/v)^{t_0}$ with no upper-eigenvalue penalty.
+\item \textbf{Constructive generator-word walk.} Setting $C=A(A^*A+\lambda I)^{-1}A^*$, lazy average $T(X)=\frac12 X+\frac{1}{2r}\sum_a aXa^*$, $M_L=(v/s)T^L(C)$, $k_0=\lfloor v/K\rfloor+1$, and $\delta=1/(40vs)$, a positive semidefinite lower-tail certificate $E\ge 0$, $M_L+E\ge wI$, $k_0 w - \operatorname{tr} E \ge (2/5-\delta)k_0$ drives a greedy letter walk of length $L=2rD^2\lceil\log_2(80v^3)\rceil$ (where $\mathrm{GL}_n(\mathbb{F}_q)$ has explicit word diameter $D = n + n\lceil\log_2 q\rceil + n(n-1)f\lceil\log_2 p\rceil$), producing $h=\lceil 2sk/(5v)\rceil$ original labelled columns with block Schur-complement minor ratio $\ge (\lambda/(20v))^h/\binom{t}{h}$. Alternatively, exterior-power reachability $\mathcal{S}_{c+1,j}=\sum_{h=0}^{\min(j,t)}\mathcal{S}_{c,j-h}\wedge M_h$ over $\bigwedge^\bullet E$ decides rank and pivot-price thresholds simultaneously in word length $\le\max_h\binom{v}{h}$.
+\end{itemize}
 
-The decisive upstream gate is \textbf{C0}: in the reference proof, algebraicity of the global scalar is proved by quantifying over all complex embeddings. Inside \IPRA{}, one must either supply a finite code for the actual scalar with proved degree, nonzero norm, and finite denominator support, or prove an internal elimination theorem delivering the same sharp height inequality without quantifying over embeddings. All of C0--C2 remain open, and no module yet ties the arbitrary terms of \cmod{TerminalJoinCeiling} to an actual lattice or completion.
+\paragraph{Finite evaluation schedules for Poincar\'e correlations and Bessel periods.}
+Evaluating the automorphic correlations in B2 without unquantified integrals uses three explicit truncation schedules (matching \code{PoincareSeries}, \code{FlenstedJensen/Defs}, and \code{Bessel/Basic}\src{grh/Lean/grh/src/Lib/DiscreteSeries/FlenstedJensen/Defs.lean}{155}{194}):
+\begin{itemize}
+\item \textbf{Poincar\'e partition and tail.} Replacing the counting cutoff by the locally finite continuous partition $\beta_c = k_c/\sum k_c(u_\infty y)$ ($k_c=(2m_c-h)_+$) keeps matrix entries bounded by $K=\lceil\|B_E^{-1}\|_{\infty\to\infty} a_c a_d D H\rceil$; a filtration-adapted nilpotent log basis controls unipotent support, giving tail error $\le A_0 T^{-2j}$ ($j=r^3 f$, $A_0=2b^{12n^3 r f+400 r^2 f} d_I$) and surviving matrices $h(\gamma_\infty)\le 4B^2$, integrated on $r+1$ Cayley charts with $|\det(Y+\xi I)|>1/2$ and density $|\det(1-X)|^{-2r}/\operatorname{vol} U(r)$.
+\item \textbf{Flensted--Jensen coefficient evaluator.} Using uniform principal-minor gap $H^{-2\min(p_S,q_S)}\le\det(k^* Z k)_{S,S}\le 1$, normalization $d_\Lambda^{-1}\le c_0\le 1$ ($d_\Lambda=\prod_{S\in\Lambda}\binom{r}{|S|}$), exact conditional unitary Haar moments $\mathcal{H}(\prod x_{i_t}\overline{x_{m_t}}\mid u_{<j}) = \sum_{\sigma\in S_s}\prod E_{i_t,m_{\sigma(t)}}/(d)_s$, and Gauss--Legendre sphere quadrature ($\le [(D+1)(D+r+1)]^{r(r+1)/2}$ nodes), geometric-series truncation achieves $|c_l(g)-C_N(g)|\le d_\Lambda M(1-v)^N/v$.
+\item \textbf{Real Bessel period.} On the all-ranks sublevel box $[-B_R,B_R]^d\times H$ ($B_R=2C(K_0 R)^{\varrho+3}$, $D=(\varrho+3)d$, $E=D+2$), the Bessel tail is $\le 2^{E+D+1} A R^{-2}$, yielding a correlation tail $\le 4C_3 4^{-I}$ via joint Haar moments on $[-1,1]^d\times H\times K$.
+\end{itemize}
+
+\subsection{Branch C (completed-basis route): Monic norm, projection costs, and Selmer descent (C0--C3)}
+\label{sec:det-branch-c}
+
+\paragraph{Checked \IPRA{} harnesses.}
+\cmod{TerminalJoinRows} and \cmod{TerminalJoinComparison} assemble \code{terminalComparisons} from the rank fraction, error reserve, translate count, and height budget of \code{TerminalLongFormBudget} (with the loss unit matching by \code{rfl}). Behind this sits the rational product formula in a monic algebra $\Q[x]/(F)$ of degree $m$, formalized in \code{RationalMonicFiniteHeight}\src{pra/Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicFiniteHeight.lean}{52}{90} and \code{RationalMonicHeightFromRootProducts}\src{pra/Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicHeightFromRootProducts.lean}{28}{39}: for $z,h\in K^\times$ with $\log|\sigma h|\le A_\infty$, $\log|\sigma z|\le B_\infty$, and finite-place denominator support $S$ with $-d^{-1}v_p(N_{K/\Q}(hz))\log p\le b_p$, the product formula gives $0\le A_\infty+B_\infty+\sum_{p\in S} b_p$. \cdecl{TerminalJoinCeiling}{near_bound_of_completion_ceiling} replaces the height budget by seven named leaves (\code{scalarFullRank}, \code{denominatorCoverage}, \code{primeCertificates}, \code{finiteCapsPositive}, \code{archimedeanRootCap}, \code{finitePlaceBudget}, plus three precision payments \code{ceilingPrecision}, \code{readingPrecision}, \code{errorPrecision}); alternatively, \cdecl{TerminalJoinNamedCovolume}{near_bound_of_named_covolume} takes a matching \code{covolumeFloor} on the same named real that carries the short-side cap. All of C0--C2 remain open, and no module yet ties the arbitrary terms of \cmod{TerminalJoinCeiling} to an actual lattice or completion.
+
+\paragraph{Local projection costs and finite trivial-twist support (paper blueprint for C1).}
+In the reference proof\src{grh/Lean/grh/src/New/Congruences/FitTwistsExist.lean}{51}{120}, regular twists pay denominator bounds across all primes. Five finite lattice lemmas eliminate all but a computable finite support $S$:
+\begin{itemize}
+\item \textbf{Conjugate pairing and least clearing cost.} For $M_*=\bigcap_{w\mid p} M_w$, $h(M_*,z)\subset R_v \iff h(M_{\bar v},z)\subset R_v$. With $T=M_v\cap F^\perp$, $J=P(T)$, and $N=Z\cap M_v\cap\{z: h(M_*,z)\subset R_v\}\subset J$, the minimal clearing valuation is $\min_{AJ\subset N} v_v(\det A)=\operatorname{length}_{R_v}(J/N)$ (per-dimension allowance $\operatorname{length}(J/N)\log p/(e_v s_Z r_0)$; over $\Q$ with $N=\Z^{s_Z}$ and $B=[D I_{s_Z}\mid DC]$, $[J:N]=D^{s_Z}/\gcd_{|I|=s_Z}|\det B_I|$). For a main line $Ku$ ($\nu=h(u,u)\ne 0$, $a_w=\min_{x\in T_*} v_w(h(u,x))$), the exact minimum is $\min_{x,y\in T_*} v_v(h(Px,Py)) = a_{\bar v}+a_v-v_v(\nu)$.
+\item \textbf{Base-change invariance and trivial-twist support.} With $L=M\cap Z$ and $B=T\cap Z^\perp$, the gluing index $\lambda_w = \operatorname{length}_{R_w}(T/(L+B)) + \operatorname{length}_{R_w}(L/N)$ satisfies $\lambda_w/e_w$ invariant under every valuation-ring extension. Setting
+\[
+ b_{j,p} = \max_{w\mid p}\max\biggl\{0,\; \frac{\lambda_{j,w}}{e_w s_j r},\; \max_{i\text{ main at }j}\frac{v_w(\nu_i)-a_{i,\bar w}-a_{i,w}}{e_w}\biggr\},
+\]
+every $b_{j,p}=0$ outside an effectively computable finite set $S$; outside $S$, the trivial twist passes with zero charge, leaving total trivial-twist cost $D^{-1}\log B_j$ ($B_j=\prod_{p\in S} p^{D b_{j,p}}$) against $\mathrm{denominatorBudget}=fa(\log b)^3/(mk)$. Combining $a$ operators on $t$ eigenlines over an infinite residue field is replaced by scanning $(t+1)^a$ tuples in an unramified extension of degree $u=\min\{u\ge 1 : q_0^u > t\}$.
+\end{itemize}
+
+\paragraph{Global multipliers and finite elimination of \code{HeightLe} (paper blueprint for C1--C2).}
+Over a finite menu $T$ of local twists on $K$ ($[K:\Q]=d$, integral basis bound $B_K$), the reference proof's \code{HeightLe}\src{grh/Lean/grh/src/New/Reduction/Lattices/Heights.lean}{41}{70} admits exact finite elimination:
+\begin{itemize}
+\item \textbf{Common multiplier at mean local cost.} Given rational valuations $t_w$ at finitely many places $w$ with $c_K = d^{-1}\sum_w t_w\log N\mathfrak{p}_w$, for every rational $\epsilon>0$ pigeonhole in $[0,\lfloor m_J^{1/d}\rfloor]^d$ constructs a radical extension $L=K(z_0^{1/n_0})$ ($n_0=D(1+\lceil dB_K/\epsilon\rceil)$) and $h\in L^\times$ with $v_{w'}^{(w)}(h)\ge t_w$ everywhere and $\log|\sigma h|\le c_K+\epsilon$, while every such $h$ obeys $\max_\sigma\log|\sigma h|\ge c_K$.
+\item \textbf{Exact signed price, CM boundary, and rational mixtures.} For $I=\prod_w w^{-v_w(y_w)}$, the exact infimum of $c$ in \code{HeightLe c y} is $A = d^{-1}\log N(I)$. For CM $K$ and $J_0=I\bar I$, exact attainment \code{HeightLe A y} holds iff $v_w(J_0)/e_w$ is constant over $w\mid p$ for every $p$ ($\iff J_0^D=(r)$ for $r\in\Q_{>0}$, decidable in $\le(2(dB_K)^d+1)^{d^2}+1$ Hermite steps). Over a finite twist menu with denominator charges $a_{jtw}$ and ratio rows $y_{it}$, rational weights $\lambda_{wt}\ge 0$ ($\sum_t\lambda_{wt}=1$) satisfying $\sum_{p\in S}\max_{w\mid p,\lambda_{wt}>0} a_{jtw}\log p \le B_j$ and $A_i(\lambda) = -d^{-1}\sum_{p,w} f_w\log p\sum_t\lambda_{wt}v_w(y_{it}) < c_i$ are necessary and sufficient (with strict slack) for a full-embedding selector (realized by an Eisenstein-at-$\ell$ extension splitting over $S$ via Hensel modulus $k_p=2v_p((L-1)!)+1$); symmetric joint frequencies $\rho_w(t,t')=\rho_{\bar w}(t',t)$ characterize exact CM boundary attainment.
+\end{itemize}
+
+\paragraph{Selmer descent and twist precision (paper blueprint for C1).}
+In the reference proof, constructing regular twists rests on Selmer-group descent and $p$-adic Hodge theory\src{grh/Lean/grh/src/New/Congruences/Selmer/TwistingTheorem.lean}{340}{390}. Six finite reductions bound every step of that descent:
+\begin{enumerate}
+\item \textbf{Degree-independent cyclotomic specialization cap.} Given $\le s$ variables, $m\ge 1$, rational $r,\epsilon>0$, $\kappa_i\ge 0$ with $v(x_{iu})\ge r$ and $v(P_i(x_i))\le\kappa_i$ (integral $P_i$, $v(p)=1$), setting $B=m\sum_i\kappa_i$, $\rho=r/m$, $\delta=\min(1,\epsilon)/(s+2)$, $L=1+\lceil 1/\rho\rceil$, $t=1+\lfloor 2(B+1)/\delta\rfloor$, and $H=L 2^t$, there exist roots of unity $\zeta_u$ of order dividing $p^H$ with $v(\zeta_u-1)\le\rho$ and $v(P_i((\zeta_u^j-1)_u))\le v(P_i(x_i))+\epsilon$ for all $i$ and $1\le j\le m$, independent of polynomial degrees (scanning $\le(p^H)^s$ tuples mod $\pi^{1+\lfloor e(\kappa_{\max}+\epsilon)\rfloor}$)\src{grh/Lean/grh/src/New/Congruences/Selmer/RootsOfUnity.lean}{300}{340}.
+\item \textbf{Strict cocycle precision and pre-twist variable cap.} For any $\pi$-primary torsion module $M$ over DVR $R$ ($v_\pi(p)=e$) and $a=1+\lfloor e\kappa\rfloor$, $\operatorname{length}_R M \le e\kappa \iff \operatorname{length}_R M[\pi^a]\le e\kappa$ (invariant under finite base change). Any mod-$\pi^a$ cocycle on $(R/\pi^a)^{d_0}$ has fixed-field degree $\le D=[E:\Q]q_0^{a(d_0+d_0^2)}$, discriminant $\le \Delta=\prod_{p\in S} p^{D(1+D)}$, and Minkowski polynomial height $\le B = 2^D(1+D^3 2^{D+1}\Delta)^D$, bounding initial cocycle length $L_i=a d_i A_i$ ($A_i=D_i^{D_i^2(2B_i+1)^{D_i}}$), auxiliary-prime cap $s_1=1+\sum_i((a+1)L_i+a)$, variable cap $s_0=2c_0(1+s_1)$, and twist level $N_\tau\ge\max(H,M+1,\max(M,M')/r)$ before polynomials are formed.
+\item \textbf{Explicit auxiliary-prime search.} Adjoining primes of norm $\le(d^2 B M H)^d$ ($M=2^d\delta_E$) kills $\mathrm{Pic}(\mathcal{O}_{E,T})$ without computing unit regulators; the compositum $K$ of all Galois $D'/E$ of degree $\le q^2$ unramified outside $T$ contains every Kummer field $E(\mu_q, u^{1/q})$. Classically, Kadiri--Wong's effective Chebotarev theorem on $L=FK^{\mathrm{n}}(\sqrt{2B'})$ ($n_*=2[F:\Q](D!)^{A_0}$) supplies an auxiliary prime $p\le |\operatorname{disc}(L)|^{310}\le P_*^{310 n_*(n_*+1)}$\src{grh/Lean/grh/src/New/Congruences/Selmer/AuxiliaryPrimes.lean}{310}{340} (conservative internalization of Chebotarev/CFT remains open).
+\item \textbf{Finitely many new primes per descent step.} On the ray class field $F$ of $K_0$ for $\mathrm{Cl}_{\mathfrak{m}}/\mathrm{Cl}_{\mathfrak{m}}^{\ell^M}$, with $k=\dim_{\mathbb{F}_\ell} D/\ell D$ ($D=H_F/[H_F,H_F]H_F^{\ell^M}$), testing just $k(k+1)/2$ Frobenius words $h_i$ and $h_i h_j$ forces antisymmetry and Sah-element vanishing, proving $\operatorname{length} Y \le \operatorname{length}\operatorname{Hom}_G(V,V^{\vee c})$ or locating a shortening prime\src{grh/Lean/grh/src/New/Congruences/Selmer/Mirror.lean}{650}{690}. Given a rational basis of $Z_w$ with $d$-minor valuation $\le s$, integral local relations mod $\varpi^j$ reduce to a linear system mod $\varpi^{j+s}$.
+\item \textbf{Simultaneous twist certificate across stages.} Defining Fitting demand ideals $I_{tj}=\operatorname{Fitt}_0(T/(L+B))\operatorname{Fitt}_0(L/N)$, rank-one pairing ideals $J_{ti}=(\nu)(\overline{\mathfrak{a}}\mathfrak{a})^{-1}$, $A_{tj}=\mathcal{O}\cap I_{tj}^{D/(s_{tj}r)}\cap\bigcap_i J_{ti}^D$, and $B_t=(m_t)\cap\bigcap_j (A_{tj}:b_j)$, an allowed twist per place paying all stage budgets exists iff $\sum_t B_t = \mathcal{O}$ ($\iff\exists u_t\in m_t\mathcal{O}$ with $\sum_t u_t=1$ and $b_j u_t\in A_{tj}$), decidable mod $L=\mathrm{lcm}(m_t, |\det M_{tj}|)$.
+\item \textbf{Twisted Selmer length without a crystalline basis and exact zero-jump relations.} On an ambient finite $R$-module $U\supseteq Z_j$ ($R=\mathcal{O}/\pi^j$) with coboundary image $B_w$ and rank cap $d_w$, $\lambda Z_j \le \max\{\lambda C : C\le U,\;\mu(B_w+r_w(C))\le d_w\;\forall w\mid\ell\}$ requires neither a crystalline basis nor shortening primes. When there are zero negative Hodge jumps ($\nu_w=0$), splitting $T=U\oplus W$ ($U=T^I$) and forming $M=\binom{((\rho(h_i)-1)|_W)_i}{p(\rho(F)-1)|_W}$ with row saturation $\pi^s\mathcal{O}^{t-u}\subseteq\operatorname{row}(M)$ characterizes integral crystalline relations mod $\pi^j$ exactly by $MB\equiv \pi^s v\pmod{\pi^{j+s}}$; at places with $\nu_w>0$, quotienting by the rank-$t$ saturated summand gives $\operatorname{length} C \le \operatorname{length}\ker Q_J + \min\{\operatorname{length}\operatorname{im} Q_J,\sum_{w\in J}\sum_{i=1}^{\nu_w} a_{w,i}\}$.
+\end{enumerate}
+
+\subsection{Alternative Branch C: Untwisted short-span route and Decision B for Gate C0}
+\label{sec:det-short-span}
+
+The decisive upstream gate is \textbf{C0} (\emph{Decision B}): in the reference proof, algebraicity of the global scalar is proved by quantifying over all complex embeddings. Inside \IPRA{}, two distinct strategies confront Gate~C0:
+
+\paragraph{Option 1: Monic scalar presentation via exterior descent.}
+By Cauchy--Binet, $\Delta=\det(X^* G X)=\sum_{I,J}\overline{P_I}\,\mathcal{U}_{IJ}\,P_J$ ($\mathcal{U}_{IJ}=\det G_{I,J}$), with $|P_I|^2\le(\mathcal{U}^{-1})_{II}\Delta$. If $X(s)$ varies polynomially on a complex algebraic locus $S$ with $\det(X(s)^* G X(s))\le B$, ACF quantifier elimination on $s\in S\land P_I(s)=T$ produces a nonzero univariate integer annihilator of $P_I$ (root separation $|a|^{-(m-1)}(2R)^{-(\binom{m}{2}-1)}$), descending $\Delta$ without algebraicizing individual matrix entries (whereas mere boundedness at all embeddings gives no uniform degree bound: $X=(1+\zeta_\ell)$ has $0<\Delta\le 4$ everywhere and degree $(\ell-1)/2\to\infty$). For the primitive minimal polynomial $f(T)=a_d T^d+\dots+a_0$ of $\Delta$, the single norm test $d^{-1}\log|a_0/a_d|\ge 2rg - 2\delta - (v-r)b_{\mathrm{denom}} - b_{\mathrm{volume}}$ feeds \cdecl{TerminalJoinCeiling}{scalarFullRank} directly.
+
+\paragraph{Option 2: Bypassing completion and twisting via untwisted short-span lower bounds.}
+Rescaling $Z = a^{-r} P$ ($a=\prod_p p^{k_p}$, $g\le\log a$) eliminates the signed gain $g$: $m\mathcal{R}>11U$ forces $H_\infty(Z) = \max_\sigma D_\sigma(Z) < \exp\{r(H-10U) + 2r(g-\log a)\}$. Two partial building blocks already exist in \IPRA{}: \code{TerminalHeightMean.normalized_column_prices} formalizes the finite H\"older/AM--GM row-normalized sum step\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Bordering/TerminalHeightMean.lean}{40}{75}, and \code{TerminalMinorGaussianHeight} formalizes Gaussian-minor prime-charge heights\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Bordering/TerminalMinorGaussianHeight.lean}{37}{85}. Seven paper-level finite lower-bound criteria show what is required to close Branch~C directly on the short span without twists:
+\begin{enumerate}
+\item \textbf{Short-span ideal bound, untwisted Weyl gauge, and dual linear forms.} For $\mathcal{U}-\operatorname{diag}(u_I)\succeq 0$, $\mathfrak{a}=\sum_I P_I\mathcal{O}_K$, $J_I=(P_I)\mathfrak{a}^{-1}$, and $B=\sum_{P_I\ne 0} u_I N(J_I)^{2/d}$, finite H\"older gives $d^{-1}\sum_\sigma\log D_\sigma \ge \frac{2}{d}\log N\mathfrak{a}+\log B$; under the untwisted Weyl gauge, $\log B - D_{\mathrm{loc}} - 2\delta \ge r(H-10U)$ suffices. More generally, compatible global dual rows $l_i\in K^{1\times h}$ with $s_{wi}\le\min_j v_w((l_i^{\iota_w}A_w^{-1})_j)$ and $\mathcal{U}_\sigma-\sum_i c_{\sigma i}(l_i^\sigma)^* l_i^\sigma\succeq 0$ give $(\prod_\sigma D_\sigma)^{1/d}\ge e^{2rg-2\delta} B_*$, where $B_* = \sum_i b_i - \max_{\operatorname{rank}((l_i|_V)_{i\in I})<k}\sum_{i\in I} b_i$. \emph{Critical obstruction:} at source scales, $H/U\ge(\log b)^{396}$, so rank and integrality alone cannot pay $r(H-10U)$.
+\item \textbf{Fixed-field profile minimum vs.\ extension-stable projective price.} Over a fixed field $K$ under index budget $\prod_p p^{E t_p(Z)}\le W$, eliminating unramified primes yields $\inf_{Z\in\mathcal{V}\setminus\{0\}} H_\infty(Z) = \min_{\mathbf{j}} \mu_{\mathbf{j}}/c_{\mathbf{j}}^2$, decidable via a trace-dual integer box. Over \emph{all} scalar extensions $L/K$, the exact infimum along a ray $v\in K^h\setminus\{0\}$ is $\inf_{L/K,\lambda\in L^\times} H(\lambda v) = P_K(v)/B^2$ where
+\[
+ P_K(v) = \Bigl(\prod_\sigma H_\sigma\Bigr)^{1/d}\prod_p p^{-\frac{2}{d}\sum_{w\mid p} e_w f_w s_w}.
+\]
+Scalar extensions strictly matter: over $K=\Q(\sqrt{2})$ with ideal $(3+\sqrt{2})$, the fixed-field minimum is $(1+2\sqrt{2})^2=9+4\sqrt{2}>14$, whereas $\lambda^2=(3+\sqrt{2})^2(\sqrt{2}-1)=1+5\sqrt{2}<9$ and the infimum over all extensions is $7$ (unattained). Homogeneous degree-$k$ polynomial certificates $f$ with $|f^\sigma(z)|\le C_\sigma D_\sigma(z)^{k/2}$ and $v_p(\text{coeffs of } f(A_w^{-1}X))\ge b_w$ certify $P_L(z)\ge [(\prod_\sigma C_\sigma)^{-1/d}\prod_p p^{\sum e_w f_w b_w/d}]^{2/k}$ over all extensions $L/K$ whenever $f(z)\ne 0$.
+\item \textbf{Flag and rank-interval lower bounds.} The flag grades
+\[
+ L_j = \Bigl(\prod_\sigma \frac{d_{\sigma,j}}{d_{\sigma,j-1}}\Bigr)^{1/d}
+       \prod_p p^{-\frac{2}{d}\sum_{w\mid p} e_w f_w(a_{w,j}-a_{w,j-1})}
+\]
+yield $\mathcal{P}_F(z)\ge\prod_{i=1}^r L_{(i)}$ over every extension $F/K$, refined in $O(vr)$ time by dynamic programming over suffix rank intervals $l_j\le q_j\le u_j$.
+\item \textbf{Adelic slope, symmetry, and invariant filtrations.} Submodularity $h(V\cap W)+h(V+W)\le h(V)+h(W)$ and duality $h(W)=h(E)+h^\vee(W^\circ)$ imply that an invariant-subspace floor $h(Z)\ge\mu\dim Z$ with generator distortion $h(sX)\le h(X)+j\epsilon$ forces $h(W)\ge r(\mu-\epsilon r(2v-r-1)/2)$ (and $h(W)\ge (r/v)h(E)$ in the absolutely irreducible isometric case; for reducible Hecke targets, an invariant filtration with absolutely irreducible quotients $Q_i$ gives $h(W)\ge\sum_i r_i h(Q_i)/v_i$).
+\item \textbf{Frame-invariant codimension price $\mathcal{L}_k$.} With $U_{\sigma,k}\ge\prod_{i=1}^k s_i(G_\sigma)$ and $V_{w,k}\ge\max_{|I|=|J|=k}|\det A_w[I,J]|_w$, every $(v-k)$-plane over every extension obeys
+\[
+ h(W) \ge \mathcal{L}_k := \frac{1}{d}\sum_\sigma \log\frac{\det G_\sigma}{U_{\sigma,k}} + \frac{2}{d}\sum_{p,w\mid p} d_w \log\frac{|\det A_w|_w}{V_{w,k}},
+\]
+invariant under $\mathrm{GL}_v(K)$ frame changes; $\mathcal{L}_{v-r}\ge r(H-10U)+2\delta$ suffices.
+\item \textbf{Harder--Narasimhan affine descent to the base field.} By submodularity and Galois descent of the maximal-dimension minimizer of $h(X)-a\dim X$, any affine lower bound $h(W)\ge a\dim W+b$ holds over all finite extensions $L/K$ iff it holds on $K$-subspaces, so $h(W)\ge\Pi(r)$ (lower convex envelope of rank minima over $K$).
+\item \textbf{Native Weyl filling-matrix value-row tests.} For full-column-rank row forms $B_i$ with $G_\sigma\succeq B_\sigma^*\operatorname{diag}(a_{\sigma i})B_\sigma$, $|B_i x|_w\le C_{wi}\|A_w x\|_\infty$, and $\omega_i=(\prod_\sigma a_{\sigma i}\prod_w C_{wi}^{-2[K_w:\Q_p]})^{1/d}$, one obtains $e^{h(W)}\ge\sum_{f_I\ne 0}\prod_{i\in I}\omega_i \ge (r!)^{-1}\prod_{q=1}^r \Omega_q$. Specializing to the integral \code{fillingMatrix} $\Phi$ ($G_{\mathrm{Weyl}}=\Phi^{\mathsf{T}}\Phi$, matching \cdecl{ShortSideCapClass}{stackedDet} and \code{WeylKernel.lean}\src{grh/Lean/grh/src/Lib/GLn/SchurModule/WeylKernel.lean}{1}{50}) with orbit multiplicities $M_T=\prod_{\tau,h}\kappa_{\tau h}!/\prod_A m_{\tau h A}!$ gives the native row-sum budget $\sum_{f_I\ne 0}\exp(-\sum_{i\in I}\lambda_i)\ge\exp(r(H-10U)+2\delta)$ and ambient Weyl-matrix test $r\log\vartheta_0+\sum_{j=1}^s(r-e_j)_+\log(\vartheta_j/\vartheta_{j-1})\ge r(H-10U)+2\delta$.
+\end{enumerate}

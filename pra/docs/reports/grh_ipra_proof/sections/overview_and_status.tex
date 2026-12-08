@@ -29,9 +29,9 @@ At commit {\small\ttfamily\RepoShortPin}, the Lean source scopes have the follow
 Source scope & Lean files & Physical lines \\
 \midrule
 \code{ConciseIPRA} & 113 & 29,110 \\
-\code{IPRADerivations} (total) & 8,094 & 1,339,499 \\
-\code{AnalyticNumberTheory/GRH} (subset of above) & 2,911 & 482,333 \\
-\quad of which \code{GRH/Completion} & 296 & 64,592 \\
+\code{IPRADerivations} (total) & 8,111 & 1,342,947 \\
+\code{AnalyticNumberTheory/GRH} (subset of above) & 2,928 & 485,781 \\
+\quad of which \code{GRH/Completion} & 313 & 68,097 \\
 Standalone analytic reference \code{grh/Lean/grh/src/} & 953 & 481,501 \\
 \bottomrule
 \end{tabularx}
@@ -48,7 +48,7 @@ Family & Files & Mathematical responsibility \\
 \code{Certificates} & 29 & Arithmetic target receivers, accepted-report and zero-free-box interfaces, and explicit standard-model margin theorems. \\
 \code{ChangedLevel} & 61 & Generated character transport between dividing moduli, literal Euler corrections, common meshes and resolutions, and report-margin transfer. \\
 \code{Characters} & 128 & Finite character tables, exact exponent codes, generated retained ordinals, Machin phase arithmetic, sampled roots, and quantitative separation. \\
-\code{Completion} & 296 & Completion-frontier modules: semantic biconditional, unconditional prime supply, uniform source basis, monic-divisor discriminant rows, report mesh-floor reductions, terminal scalar reduction, greedy spread selection, and block-covered / wide-cap finite continuation. \\
+\code{Completion} & 313 & Completion-frontier modules: semantic biconditional, unconditional prime supply, uniform source basis, cyclotomic-program discriminant rows, report mesh-floor reductions, terminal scalar reduction, greedy spread selection, block-grid / wide-cap / chart-recentring finite continuation. \\
 \code{Contours} & 379 & Finite rational grids, side and rectangle decompositions, logarithmic-derivative integrals, pole and winding contributions, report schedules, and aggregate error bounds. \\
 \code{Disk} & 134 & Finite root-count and margin arithmetic, Poisson and Mercator components, counted-disk certificates, and principal-character real-region reports. \\
 \code{Euler} & 137 & Finite prime-power tables, reciprocal and Euler-factor estimates, sample comparisons, and scheduled right-line bounds. \\
@@ -76,7 +76,7 @@ Two major conditional assemblies anchor the development, now connected on a scal
 \begin{itemize}
 \item \textbf{Report branch:} \cdecl{RetainedMeshFloorGoal}{grh_of_mesh_floors} (built atop \code{RetainedCharacterPerronGRHEndpoint.grh_of_reports_with_computed_principal}) derives \code{Prf PRAAx [] RiemannIPRA.GRH} from four finite-mesh polynomial floors (\cdecl{PrincipalSourceFloor}{SourceNodeFloor} and \cdecl{RetainedMeshFloorGoal}{RetainedMeshFloor} at $N$ and $2N$).
 \item \textbf{Determinant / cofinal branch:} \cdecl{TerminalScalarReduction}{near_bound_of_scalar} derives the cofinal prime-remainder bound $n^t E^{2t}\le D^{2t} n$ from the public guards and one scalar inequality $T\le W+10\,U$.
-\item \textbf{Continuation link:} \cdecl{BlockCoverPole}{block_pole_contradiction} feeds that cofinal bound into the staged finite continuation on a scale block, and \cdecl{WideCapAssembly}{wide_pole_contradiction} removes the chart-overlap hypothesis under a radius-$32$ germ cap.
+\item \textbf{Continuation link:} \cdecl{BlockGridPole}{chosen_pole_contradiction} feeds that cofinal bound into staged finite continuation on an explicit scale block (discharging all six base-datum guards of \cmod{BlockCoverPole}), \cdecl{WideCapAssembly}{wide_pole_contradiction} removes chart overlap under a radius-$32$ germ cap, and \cdecl{ChartRecentringGuard}{truncation_on_schedule} with \cdecl{ChartRecentringCoefficients}{coefficient_pole_contradiction} discharges the truncation guard and reduces chart recentring to \code{coefficientRecentring}.
 \end{itemize}
 
 Figure~\ref{fig:status} summarizes the status of the 37 work packages across all branches: \textbf{14 done, 3 partly done, 10 reduced to named hypotheses, and 10 open}. ``Reduced'' means a checked theorem derives the package's acceptance criterion from explicitly named open hypotheses, never hidden in an added axiom.
@@ -146,9 +146,9 @@ Because these hypotheses take arbitrary terms, none is yet tied to an actual lat
 \paragraph{Zero exclusion (Z0--Z3).}
 \begin{itemize}
 \item The good auxiliary quadratic twist (Z0), where nothing exists in \IPRA{} beyond table arithmetic.
-\item For staged finite continuation (\cmod{BlockCoverPole}, \cmod{WideCapAssembly}): the wide-disk germ inputs (coefficient table, cap on $|z|\le 32$, agreement to the right of $1$), \code{chartRecentring} (exact recentred expansion and consecutive-stage kernel comparison), the truncation guard, the pole test, base-datum guards (\code{sourceReady}, factorial room, cutoff cap, block guards), and a cross-block comparison of smoothed remainders at two meshes.
+\item For staged finite continuation (\cmod{BlockGridPole}, \cmod{WideCapAssembly}, \cmod{ChartRecentringCoefficients}): the wide-disk germ inputs (coefficient table, constant-in-stage cap on $|z|\le 32$, agreement to the right of $1$), \code{coefficientRecentring} (node-by-node kernel comparison between consecutive stages), the pole test, positivity/size bounds for the chosen grid, and a cross-block comparison of smoothed remainders at two meshes.
 \item Producing root clearance and routing it to the four finite-mesh floors (Z2--Z3).
 \end{itemize}
 
 \paragraph{Final principal level discriminant (P2).}
-\cdecl{CyclotomicRowsDivisorLevel}{selected_level_at_integer_divisor} computes the discriminant rows from any monic integer row $F$ of degree $f$ dividing $X^{q_1}-1$ (with supplied integral cofactor rows); forcing $F$ to be the $q_1$-th cyclotomic polynomial $\Phi_{q_1}$ so that $D$ equals the discriminant of $\Q(\sqrt{-d},\zeta_{q_1})$ remains open.
+\cdecl{CyclotomicProgramTable}{cyclotomicRow} computes $\Phi_{q_1}$ by course-of-values recursion, \cdecl{CyclotomicProgramDivisorLevel}{selected_level_at_monic_divisor} eliminates the cofactor hypothesis via \code{cofactorProgram}, and \cdecl{CyclotomicProgramCyclotomicLevel}{selected_level_at_cyclotomic_program} reduces P2 to just two remaining exactness hypotheses (\code{cyclotomicDegree q1 = phi(q1)} and \code{zeroRemainder}), both consequences of exactness of the recursion divisions $\Phi_n = (X^n-1)/\prod_{d\mid n,\,d<n}\Phi_d$.
