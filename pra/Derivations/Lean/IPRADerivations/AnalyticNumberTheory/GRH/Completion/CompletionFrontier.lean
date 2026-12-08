@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrincipalSourceFloor
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RetainedCountedMarginGoal
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RetainedVertexCapGoal
 
 /-!
 # The closed judgment from the named inputs of the report side
@@ -19,14 +20,19 @@ about the polynomials that the reports are computed from:
   of the vertex chart.
 
 `grh_of_frontier` composes the two: the closed judgment follows from these three statements at the
-two cutoffs `N` and `2N` of the divisor context. All six are properties of explicit primitive
-recursive programs at free object variables (the degree, the cutoff, the divisor and the indices of
-the node or vertex), with no reference to a prime remainder or to a lattice.
+two cutoffs `N` and `2N` of the divisor context.
 
-None of the six is proved here. The two source floors and the two root guards are the quantitative
-form of the absence of zeros of the Dirichlet L-functions to the right of the critical line, at the
-resolution of the reports: this is the content of the hypothesis itself. The two circle caps are
-upper bounds on a half-plane of absolute convergence.
+The circle cap is now a theorem: `RetainedVertexCapGoal.source_caps_at_cutoffs` proves it at both
+cutoffs from the public guards, through the raw cap of the retained evaluator on the half-plane of
+real part at least `1/32`. `grh_of_floors_and_guards` therefore derives the closed judgment from four
+inputs: the source floor of the principal character and the root guard of the retained characters,
+each at `N` and `2N`. All four are properties of explicit primitive recursive programs at free object
+variables (the degree, the cutoff, the divisor and the indices of the node or vertex), with no
+reference to a prime remainder or to a lattice.
+
+None of the four is proved. They are the quantitative form of the absence of zeros of the Dirichlet
+L-functions to the right of the critical line, at the resolution of the reports: this is the content
+of the hypothesis itself.
 -/
 
 set_option autoImplicit false
@@ -53,5 +59,17 @@ theorem grh_of_frontier
     ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.GRH :=
   grh_of_retained_guards_and_caps (principal_goals_of_source_floor floorN floor2N).1
     (principal_goals_of_source_floor floorN floor2N).2 guardN capN guard2N cap2N
+
+/-- **The closed judgment from the four inputs of the report side.** The source floor of the
+principal character and the root guard of the retained characters, each at the cutoffs `N` and `2N`,
+give `[] ⊢ RiemannIPRA.GRH`. -/
+theorem grh_of_floors_and_guards
+    (floorN : SourceNodeFloor divisorContext reportCutoff reportCutoff divisor)
+    (floor2N : SourceNodeFloor divisorContext reportCutoff (two*reportCutoff) divisor)
+    (guardN : RetainedRootGuard divisorContext reportCutoff reportCutoff divisor)
+    (guard2N : RetainedRootGuard divisorContext reportCutoff (two*reportCutoff) divisor) :
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.GRH :=
+  grh_of_frontier floorN floor2N guardN RetainedVertexCapGoal.source_caps_at_cutoffs.1 guard2N
+    RetainedVertexCapGoal.source_caps_at_cutoffs.2
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CompletionFrontier
