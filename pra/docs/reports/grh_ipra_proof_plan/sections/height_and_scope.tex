@@ -55,6 +55,8 @@ unrelated determinant. The current lower-volume theorem remains a consumer
 of that input.
 \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Comparison/TerminalLongFormBudget.lean}{20}{64}
 
+\update{Not started. The gate appears as the hypothesis \code{scalarFullRank} of \cdecl{TerminalJoinCeiling}{near_bound_of_completion_ceiling}; no presentation of the actual scalar has been written, and neither form of the gate has been chosen.}
+
 \paragraph{One global scalar, with complete local support.}
 The product-formula computation must concern one presented scalar, or several
 scalars placed in one justified common extension with exact norm identities.
@@ -119,6 +121,8 @@ families.
 \src{grh/Lean/grh/src/New/Reduction/EffectiveProjectedIndex.lean}{24}{34}
 \src{grh/Lean/grh/src/New/Reduction/EffectiveProjectedIndex.lean}{56}{67}
 \src{grh/Lean/grh/src/New/Reduction/EffectiveProjectedIndex.lean}{90}{114}
+
+\update{The natural cap is implemented. \cdecl{EffectiveIndexBound}{effective_product_le} bounds the effective index product (the level exponent at the level prime, the divided numerator at the other primes of the support) by a power of two, unconditionally, and \cmod{EffectiveIndexPayment} converts it into the index charge of the lower volume row. That the lattice index is at most this product is not proved.}
 
 \paragraph{The carrying matrix and the omitted-prime theorem.}
 \code{ProjectedIndexCertificate} retains the actual local matrix $u$ acting
@@ -210,3 +214,5 @@ without using the unfinished GRH estimate. The separate good quadratic-twist
 theorem used for zero exclusion has its own density and coverage obligations
 and cannot be substituted for this principal-level supply theorem.
 \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderCofinalPrincipalLevel.lean}{137}{151}
+
+\update{Discharged, in the first of the two legitimate forms: the threshold is the explicit term \code{supplyThreshold} in the base and the exponent, and the supply statement is a derivation with the base free (\cdecl{PrimeWindowTowerFinalSupply}{tower_supply_at}). No eventual statement remains.}

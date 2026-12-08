@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Build the task registry and dependency figure. Uses Python's stdlib and Graphviz."""
+"""Build the task registry, its status table and the dependency figure.
+
+Uses Python's standard library. Graphviz is used for the figure when it is installed.
+"""
 from pathlib import Path
 import csv
 import json
@@ -53,21 +56,82 @@ def tex(s: str) -> str:
     return "".join(replacements.get(c,c) for c in s)
 
 
+# Status of each package at the update of 8 December 2026 (commit a04172cb4a8f). The first field is one
+# of: done, partly, reduced, open. "reduced" means that a checked theorem derives the acceptance
+# criterion from explicitly named hypotheses, none of which is proved. Text between backticks is
+# typeset as code. Module names are files of GRH/Completion.
+STATUS_COMMIT = "a04172cb4a8ffb9183c4ab1af4dadf3da7fad8ba"
+STATUS = {
+ "G0": ("partly", "Every completion module was compiled on its own with the root toolchain and the axioms of its main theorems were printed. No full library build was recorded. The reference project is used as a blueprint and was not built."),
+ "G1": ("done", "`CompletionInput.uniformReportInput_iff` (by `Iff.rfl`) and the four local goals; `CompletionPointwise` opens their bounded scans."),
+ "G2": ("done", "The power and cofinal wrappers take an independent `familyRank` with `1 <= familyRank <= dim` (`near_bound_with_computed_places`); the old specialization is the corollary `near_bound_at_auxiliary_rank`."),
+ "F1": ("done", "`CompletionPointwise.retained_of_vertices`, `principal_of_nodes`; `PrincipalSourceFloorNode.computed_power_node_eq` reads the principal node test as thirteen guards ending in `nodeFloor`."),
+ "F2": ("done", "`SourceCoefficientReductionInputs`: the bounded validity predicate `sourceInputsValid`; `SourceCoefficientReductionCellDiagram` gives the diagram and fibres of a table cell as terms."),
+ "F3": ("done", "`SourceCoefficientReductionPivotProduct.product_top_coefficient` and the uniqueness chain `SourceCoefficientReductionUniqueClass.class_uniqueness`."),
+ "F4": ("done", "`SourceCoefficientReductionUniqueSource.source_search_result_closed`: one closed derivation, all six inputs quantified in the object language."),
+ "A1": ("reduced", "`ShortSideCapClass.cap_of_class_caps`, `ShortSideCapProjected.cap_of_projected_caps`. Open: the caps on the lifted columns (`classCaps`, `chainCaps`, packet bounds)."),
+ "A2": ("reduced", "`ShortSideCapBudget.short_budget_of_identification`; `EffectiveIndexBound.effective_product_le`. Open: `columnIdentification`, and that the lattice index is at most the effective product."),
+ "B1": ("reduced", "`SpreadSelectionDecay` treats the selected ranks as a program `rho(k)`. Open: no enumeration of translates and no such program is constructed (`rankSequence`)."),
+ "B2": ("reduced", "`SpreadWeightLogNear.near_selection_of_first_step`: rank fraction, `1 <= r <= dim` and translate count; the logarithm inequality is proved (`near_log_enough`). Open: `spreadShare`, the second-moment theorem."),
+ "C0": ("open", "Named as `scalarFullRank` in `TerminalJoinCeiling`. No presentation of the actual scalar exists."),
+ "C1": ("open", "Named as `denominatorCoverage`, `primeCertificates`, `finiteCapsPositive`. In the reference the regular twists rest on Selmer groups and Galois representations."),
+ "C2": ("open", "Named as `archimedeanRootCap`, `finitePlaceBudget`. `EffectiveIndexPayment.index_charge_pay` pays the index charge from the translate count."),
+ "C3": ("reduced", "`TerminalJoinComparison.terminal_at_short_halves`, `TerminalJoinNamedCovolume.near_bound_of_named_covolume`: both routes reach the literal formula. Open: one named real with both a floor and a cap."),
+ "C4": ("reduced", "`TerminalScalarReduction`: the formula is equivalent to one scalar inequality `T <= W + 10 U` (`terminal_of_scalar`, `scalar_of_terminal`). Open: that inequality."),
+ "P1": ("done", "`PrimeWindowTowerFinalSupply.tower_supply` (no hypothesis) and `principal_norm_above_cutoff`."),
+ "P2": ("done", "`SelectedLevelFinalPrime.selected_level_at_pi_bracket`: no supply hypothesis. The discriminant term is not yet the actual discriminant (`SelectedLevelDiscriminant`)."),
+ "P3": ("done", "Present in the tree: `paired_integer_window` at the original sources with the computed places."),
+ "P4": ("reduced", "`TerminalScalarReduction.near_bound_of_scalar`: only the scalar inequality of C4 remains."),
+ "M0": ("partly", "No separate module. `PrincipalSourceFloor`: the principal threshold is exactly what the comparator needs. `RetainedCountedMarginStored.stored_margin` pays the counted resolution for retained characters."),
+ "ZP": ("done", "`ActualLaplaceStep.clocked_disk_agreement`, `tight_witness_contradiction`, `ActualLaplacePole.actual_pole_contradiction` at the actual quadrature; every remaining input is a named hypothesis."),
+ "Z0": ("open", "Nothing in iPRA beyond table arithmetic. The reference proof has two non-effective steps."),
+ "Z1": ("partly", "`NearRowsBlockGrid.near_rows_of_block`, `ActualScheduleAssembly.concrete_pole_contradiction`. Open: germ inputs, `quadratureOverlap`, the pole test, windows across scale blocks, and P4, Z0."),
+ "Z2": ("open", "`RetainedVertexCapGoal.root_count` and `remainder_lower` hold without hypothesis; the root clearance itself has no producer."),
+ "Z3": ("open", "`PrincipalSourceFloor` shows what the routing must deliver: a floor at chart nodes displaced from the vertex."),
+ "R1": ("reduced", "`PrincipalSourceFloor.principal_goals_of_source_floor`. Open: `SourceNodeFloor` at `N` and `2N`."),
+ "R2": ("reduced", "`RetainedVertexCapGoal.vertex_goal_of_guard`. Open: `RetainedRootGuard` at `N` and `2N`."),
+ "R3": ("reduced", "`CompletionFrontier.grh_of_floors_and_guards`: the closed judgment from the four inputs of R1 and R2."),
+ "R4": ("open", "No declaration of type `Prf PRAAx [] RiemannIPRA.GRH` without hypotheses exists."),
+ "S1": ("done", "`SemanticForwardChebyshev.dyadic_gap_bound`."),
+ "S2": ("done", "`SemanticForwardMellin.lProduct_ne_zero_of_dyadic_isBigO`."),
+ "S3": ("done", "`SemanticForward.dirichlet_grh_of_literal_grh`."),
+ "S4": ("done", "`SemanticConverse.literal_grh_of_dirichlet_grh`; `SemanticForward.literal_grh_iff_dirichlet_grh` is the equivalence."),
+ "V1": ("open", "Waits for R4."),
+ "V2": ("open", "No kernel replay. The two semantic directions were checked by compilation only."),
+ "V3": ("open", "Not started."),
+}
+STATUS_LABEL = {"done": "Done", "partly": "Partly", "reduced": "Reduced", "open": "Open"}
+
+
+def tex_note(s: str) -> str:
+    """Escape prose and typeset backtick spans as code."""
+    parts = s.split("`")
+    out = []
+    for i, part in enumerate(parts):
+        out.append("\\code{" + part + "}" if i % 2 else tex(part))
+    return "".join(out)
+
+
 def main():
     (ROOT / "artifacts").mkdir(exist_ok=True)
     (ROOT / "figures").mkdir(exist_ok=True)
     (ROOT / "generated").mkdir(exist_ok=True)
     columns = ["id","stream","task","depends_on","starting_status","acceptance","starting_interfaces","risk"]
     records = [dict(zip(columns, row)) for row in TASKS]
-    with (ROOT / "artifacts/work_packages.csv").open("w",newline="") as f:
+    missing = [r["id"] for r in records if r["id"] not in STATUS]
+    assert not missing and len(STATUS) == len(records), missing
+    for rec in records:
+        rec["status_at_update"], rec["status_note"] = STATUS[rec["id"]]
+    columns = columns + ["status_at_update","status_note"]
+    with (ROOT / "artifacts/work_packages.csv").open("w",newline="",encoding="utf-8") as f:
         w=csv.DictWriter(f,fieldnames=columns); w.writeheader(); w.writerows(records)
-    (ROOT / "artifacts/work_packages.json").write_text(json.dumps(records,indent=2)+"\n")
+    (ROOT / "artifacts/work_packages.json").write_text(json.dumps(records,indent=2)+"\n", encoding="utf-8", newline="\n")
     row_end = chr(92) * 2
     lines = [r"\small",r"\begin{longtable}{P{0.055\textwidth}P{0.18\textwidth}P{0.12\textwidth}P{0.52\textwidth}}",r"\toprule", "ID & Work package & Depends on & Acceptance criterion " + row_end, r"\midrule\endfirsthead",r"\toprule", "ID & Work package & Depends on & Acceptance criterion " + row_end, r"\midrule\endhead",r"\bottomrule\endfoot"]
     for rec in records:
         lines.append(tex(rec["id"])+" & "+tex(rec["task"])+" & "+tex(rec["depends_on"] or "--")+" & "+tex(rec["acceptance"])+" "+row_end)
     lines += [r"\end{longtable}",r"\normalsize"]
-    (ROOT / "generated/work_packages.tex").write_text("\n".join(lines)+"\n")
+    (ROOT / "generated/work_packages.tex").write_text("\n".join(lines)+"\n", encoding="utf-8", newline="\n")
     dot = '''digraph Completion {
  graph [rankdir=TB, bgcolor="white", pad="0.16", nodesep="0.20", ranksep="0.25", fontname="DejaVu Sans", fontsize=11];
  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, margin="0.12,0.09", color="#D6A863", fillcolor="#FFF2D9", fontcolor="#19364C"];
@@ -95,11 +159,24 @@ def main():
  literal -> usual; semantic -> usual;
  {rank=same; algebra; places;} {rank=same; principal; retained;} {rank=same; literal; semantic;}
 }'''
+    status_lines = [r"\small",r"\begin{longtable}{P{0.05\textwidth}P{0.19\textwidth}P{0.10\textwidth}P{0.56\textwidth}}",r"\toprule",
+                    "ID & Work package & Status & Checked result and what remains " + row_end, r"\midrule\endfirsthead",r"\toprule",
+                    "ID & Work package & Status & Checked result and what remains " + row_end, r"\midrule\endhead",r"\bottomrule\endfoot"]
+    for rec in records:
+        status_lines.append(tex(rec["id"])+" & "+tex(rec["task"])+" & \\status{"+STATUS_LABEL[rec["status_at_update"]]+"} & "+tex_note(rec["status_note"])+" "+row_end)
+    status_lines += [r"\end{longtable}",r"\normalsize"]
+    (ROOT / "generated/work_package_status.tex").write_text("\n".join(status_lines)+"\n", encoding="utf-8", newline="\n")
+    counts = {k: sum(1 for r in records if r["status_at_update"] == k) for k in STATUS_LABEL}
     dotpath = ROOT / "figures/completion_dependencies.dot"
-    dotpath.write_text(dot)
-    for ext in ("pdf","svg","png"):
-        subprocess.run(["dot",f"-T{ext}",str(dotpath),"-o",str(ROOT / f"figures/completion_dependencies.{ext}")],check=True)
-    print(json.dumps({"work_packages":len(records),"figure":"figures/completion_dependencies.pdf"}))
+    dotpath.write_text(dot, encoding="utf-8", newline="\n")
+    # The dependency figure shows the baseline plan and needs Graphviz. Without it the existing
+    # rendered figure is kept; the status tables do not depend on it.
+    import shutil
+    rendered = shutil.which("dot") is not None
+    if rendered:
+        for ext in ("pdf","svg","png"):
+            subprocess.run(["dot",f"-T{ext}",str(dotpath),"-o",str(ROOT / f"figures/completion_dependencies.{ext}")],check=True)
+    print(json.dumps({"work_packages":len(records),"status_commit":STATUS_COMMIT,"status_counts":counts,"figure_rendered":rendered}))
 
 
 if __name__ == "__main__": main()

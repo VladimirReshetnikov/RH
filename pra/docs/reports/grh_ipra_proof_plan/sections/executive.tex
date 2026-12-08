@@ -3,6 +3,8 @@
 
 \textbf{The strongest practical route is to finish the existing finite arithmetic development at its actual residual interfaces.} The repository already contains the object logic, a large arithmetic and finite-analysis library, exact reductions of the submitted GRH sentence, finite contour and evaluator machinery, a shared-cutoff prime-window selector, and a conditional cofinal prime-remainder estimate. A new general compiler from Lean mathematics into iPRA would add an unnecessary foundational research project. The mathematical work that remains is more specific: produce the uniform arithmetic certificates needed by the existing receivers, while preserving the source proof's common determinant, selected rank, signed cutoff, and quantitative losses.
 
+\update{Section~\ref{sec:status} records the state of the source two days after this plan was written. Fourteen of the 37 work packages are done and ten are reduced to named hypotheses. The interface layer, the uniform source basis, the unconditional prime supply and the interpretation in both directions are finished. The closed judgment follows from four named inputs on the report side (\cdecl{CompletionFrontier}{grh_of_floors_and_guards}), and the cofinal estimate from one scalar inequality (\cdecl{TerminalScalarReduction}{near_bound_of_scalar}). Those inputs and that inequality are not proved. They are the mathematical core, and the closed derivation does not exist.}
+
 The exact final interface to freeze is
 \code{RetainedCharacterPerronGRHEndpoint.grh_of_reports_with_computed_principal}. It consumes one derivation with two free numerical variables and returns
 \[
@@ -25,6 +27,8 @@ This small interface does not imply that little mathematics remains. The residua
 \item \textbf{Close the existing receiver and certify its meaning.} Assemble the uniform report input, apply the endpoint, audit the resulting declaration, and separately prove that the literal arithmetic sentence implies the usual Dirichlet GRH. The report gives a concrete Mellin-transform route that uses the already available first-layer root count and higher-layer bounds.
 \end{enumerate}
 
+\update{Steps 1 and 2 are done. In step 3 the uniform source basis is done; the short-column, translated-family and long-form producers are reduced to named hypotheses or open. Step 4 is reduced to one scalar inequality. Steps 5 and 6 are partly reduced: the finite continuation is stated on the actual quadrature and both report contracts follow from four named inputs. In step 7 the interpretation is done in both directions and the closed derivation is open.}
+
 \subsection*{What should count as completion}
 
 Three deliverables have different logical roles. The \emph{arithmetic theorem} is a closed, hypothesis-free derivation in \code{Prf PRAAx} of the literal target. The \emph{interpretation theorem} relates that target's standard-model meaning to nontrivial zeros of Dirichlet $L$-functions. The \emph{validation record} fixes the source, statement, dependency closure, and kernel checks. The existing \code{grh_reading} theorem supplies an exact interpretation of the arithmetic program on natural numbers; it explicitly does not supply the complex-analysis interpretation.
@@ -33,8 +37,12 @@ Three deliverables have different logical roles. The \emph{arithmetic theorem} i
 
 The project should therefore publish two theorem names with explicit roles: a closed arithmetic derivation and a semantic implication into an independently stated analytic GRH. A full biconditional is desirable. The amendment from D5 gives a concrete reverse route through the already available zero-free-box and numeral endpoints, followed by standard-model soundness. Those endpoints preserve the exact allowance. The new semantic adapter must still be implemented and checked, but a separate reconstruction of an external explicit-formula constant need not be on its critical path.
 
+\update{The interpretation theorem now exists as a biconditional, \cdecl{SemanticForward}{literal_grh_iff_dirichlet_grh}: the literal sentence holds in the standard natural numbers if and only if every Dirichlet $L$-function is free of zeros in $\operatorname{Re}s>1/2$ apart from the pole of the principal character at $1$. It imports no proof of GRH and gives no derivation of the sentence.}
+
 \subsection*{What this review establishes}
 
 At the pinned snapshot, the audited GRH subtree contains 2,615 Lean files and 419,381 physical lines; the standalone analytic source contains 953 Lean files and 481,501 physical lines. These are reproducible inventory measurements, not percentages of a proof completed. The audit stripped nested comments and strings before scanning trust-related tokens. It found no \code{sorry}, \code{sorryAx}, \code{native_decide}, or \code{axiom} token in the three audited source scopes. Five \code{admit} occurrences in the broader derivation library are ordinary local hypothesis names with explicit proofs, not tactic holes. This source-level observation is useful, but it is not a substitute for elaboration or an axiom report.
+
+\update{At the update commit the GRH subtree has 2,886 Lean files and 477,517 physical lines. The 271 new files are the directory \code{GRH/Completion}. A scan of those files with comments removed finds no \code{sorry}, \code{sorryAx}, \code{native_decide}, \code{axiom}, \code{unsafe} or \code{implemented_by}; unlike the baseline review, each of them was also compiled.}
 
 The plan is deliberately milestone-based. No credible completion date follows from file counts or the number of residual arguments. The finite algebra and interface work is reasonably decomposable; the common-covolume producers and the finite zero-exclusion-to-margin argument remain the main mathematical risks. Every proposed milestone below ends in a named proof obligation or a precise acceptance condition, so progress can be measured by discharged assumptions rather than by additional code volume.

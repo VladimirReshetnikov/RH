@@ -9,15 +9,26 @@
 \usepackage{graphicx,xcolor,booktabs,longtable,array,tabularx}
 \usepackage{enumitem,fancyhdr,fvextra,xurl,hyperref}
 \usepackage{microtype}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
 \definecolor{ink}{HTML}{15334D}
 \definecolor{teal}{HTML}{176C75}
 \definecolor{muted}{HTML}{52606D}
+\definecolor{updrule}{HTML}{3F7D5A}
+\definecolor{updbg}{HTML}{F1F7F2}
 \hypersetup{colorlinks=true,linkcolor=ink,urlcolor=teal,citecolor=teal,
   pdftitle={Completing Dirichlet GRH in iPRA: consolidated plan and six-draft review},
   pdfauthor={OpenAI ChatGPT},pdfsubject={Formal arithmetic, finite analysis, and a staged completion plan}}
 \urlstyle{tt}
 \newcommand{\code}[1]{\ifmmode\text{\small\expandafter\nolinkurl\expandafter{\detokenize{#1}}}\else{\small\expandafter\nolinkurl\expandafter{\detokenize{#1}}}\fi}
 \newcommand{\RepoPin}{bb340eabd4a6273da7729533fa1e95d1bfc8a0c9}
+% The update of 8 December 2026 describes the source at this second commit. Citations made with \src
+% keep the baseline pin above; \cmod and \cdecl link to completion modules at the update pin.
+\newcommand{\UpdatePin}{a04172cb4a8ffb9183c4ab1af4dadf3da7fad8ba}
+\newcommand{\CompletionURL}{https://github.com/VladimirReshetnikov/RH/blob/\UpdatePin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion}
+\newcommand{\cmod}[1]{\href{\CompletionURL/#1.lean}{\code{#1}}}
+\newcommand{\cdecl}[2]{\href{\CompletionURL/#1.lean}{\code{#1.#2}}}
+\newcommand{\update}[1]{\par\smallskip\noindent\fcolorbox{updrule}{updbg}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\small\textsf{\textbf{\color{updrule}Update, 8 December 2026.}} #1}}\par\smallskip}
 \newcommand{\src}[3]{\footnote{\href{https://github.com/VladimirReshetnikov/RH/blob/bb340eabd4a6273da7729533fa1e95d1bfc8a0c9/#1\#L#2-L#3}{\nolinkurl{#1}}, lines #2--#3. All repository citations use the pinned commit.}}
 \newcommand{\IPRA}{\mathrm{iPRA}}
 \newcommand{\PRA}{\mathrm{PRA}}
@@ -48,7 +59,7 @@
 \fancyhf{}
 \fancyhead[L]{\small\sffamily\color{muted}Completing GRH in iPRA}
 \fancyhead[R]{\small\sffamily\color{muted}Source-based completion plan}
-\fancyfoot[L]{\scriptsize\sffamily\color{muted}Snapshot: bb340eabd4a6 \quad | \quad 6 December 2026}
+\fancyfoot[L]{\scriptsize\sffamily\color{muted}Baseline: bb340eabd4a6, 6 December 2026 \quad | \quad Updated: a04172cb4a8f, 8 December 2026}
 \fancyfoot[R]{\small\thepage}
 \renewcommand{\headrulewidth}{0.3pt}
 \DefineVerbatimEnvironment{codeblock}{Verbatim}{fontsize=\small,breaklines=true,breakanywhere=true,frame=single,rulecolor=\color{muted}}
@@ -71,10 +82,14 @@
 \textbf{Pinned source}\par
 \code{bb340eabd4a6273da7729533fa1e95d1bfc8a0c9}\par
 Commit timestamp: 6 December 2026, 17:58:05 Pacific time\par
+\textbf{Updated to} \code{a04172cb4a8f}, 8 December 2026, 11:25:21 Pacific time\par
 Primary draft: \code{grh_ipra_completion_plan(3).zip} (D6)\par
 \vfill
 \begin{minipage}{0.94\textwidth}
 \textbf{Scope and status.} This is a completion plan, not a claimed completed proof. It identifies an exact existing receiver for the closed arithmetic sentence, traces the remaining uniform producers, and proposes a quantitative route from the source proof to those producers. Repository declarations were inspected and inventoried at the stated commit. Lean compilation and kernel replay were not performed in this review. Proposed mathematical bridges and new theorem interfaces are distinguished from existing source declarations throughout.
+
+\smallskip
+\textbf{Update of 8 December 2026.} The plan is kept as written. Section~\ref{sec:status} and the marked notes record the source at the update commit: which work packages are done, reduced to named hypotheses, or open. The closed derivation does not exist. The new modules were compiled one by one; no full build or kernel replay was run.
 \end{minipage}
 \end{titlepage}
 \hypersetup{pageanchor=true}
@@ -82,6 +97,7 @@ Primary draft: \code{grh_ipra_completion_plan(3).zip} (D6)\par
 \newpage
 \tableofcontents
 \newpage
+\input{sections/status}
 \input{sections/draft_selection}
 \input{sections/snapshot}
 \input{sections/foundations}

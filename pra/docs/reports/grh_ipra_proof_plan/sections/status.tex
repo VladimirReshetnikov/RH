@@ -1,0 +1,163 @@
+\section{Status at the update of 8 December 2026}
+\label{sec:status}
+
+\subsection{What this update records}
+
+The plan was written against commit \code{bb340eabd4a6}. This section records the source at commit \code{a04172cb4a8f}, 165 commits later. The analysis in the following sections is unchanged apart from marked notes of the form ``Update, 8 December 2026''. Citations made with footnotes still point to the baseline commit, where their line ranges are exact; names of completion modules link to the update commit.
+
+\begin{center}
+\begin{tabularx}{0.92\textwidth}{>{\raggedright\arraybackslash}Xrr}
+\toprule
+Scope & Baseline & Update \\
+\midrule
+Lean files in the GRH subtree & 2,615 & 2,886 \\
+Physical lines in the GRH subtree & 419,381 & 477,517 \\
+Modules in \code{GRH/Completion} & 0 & 271 \\
+Physical lines in \code{GRH/Completion} & 0 & 59,650 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+All 271 new files are in the new directory \code{GRH/Completion}. A further 541 files of the subtree changed, mostly through a separate effort that shortens proofs. As before, these counts measure the size of the source and say nothing about how much of the proof is complete.
+
+\paragraph{What was checked.} Each completion module was compiled on its own with the root toolchain (Lean 4.32.0) against the built library. The modules contain no \code{sorry}, \code{axiom} or \code{native_decide}, and the main theorems of each family depend on \code{propext}, \code{Classical.choice} and \code{Quot.sound} only. No build of the whole library was run after these additions, and no kernel replay was performed. The reference project under \code{grh/Lean/grh} was read as a blueprint and was not built.
+
+\paragraph{What has not happened.} No declaration of type \code{Prf PRAAx [] RiemannIPRA.GRH} without hypotheses exists. Ten of the 37 work packages are open, and they include the mathematical core of both branches.
+
+\subsection{The frontier as two checked theorems}
+
+Two theorems now state exactly what the two branches of the plan have to deliver. Both are conditional, and their hypotheses are named definitions.
+
+\paragraph{The report side.} \cdecl{CompletionFrontier}{grh_of_floors_and_guards} derives the closed judgment from four inputs:
+\begin{codeblock}
+theorem grh_of_floors_and_guards
+    (floorN  : SourceNodeFloor   divisorContext reportCutoff reportCutoff divisor)
+    (floor2N : SourceNodeFloor   divisorContext reportCutoff (two*reportCutoff) divisor)
+    (guardN  : RetainedRootGuard divisorContext reportCutoff reportCutoff divisor)
+    (guard2N : RetainedRootGuard divisorContext reportCutoff (two*reportCutoff) divisor) :
+    Prf PRAAx [] Riemann.RiemannIPRA.GRH
+\end{codeblock}
+\code{SourceNodeFloor} says that the stored source polynomial $P$ of the principal character satisfies $|P(z)|\ge 3/2^{m+2}$, with $m$ the mesh exponent, at every listed chart sample of an active left column outside the thirteen regions already paid. \code{RetainedRootGuard} says that no selected root of the counted reference polynomial of a retained character lies within $2^{-(\gamma-1)}$ of the chart coordinate of an unresolved vertex. Each is a derivation with the column, the row and the list index as free object variables, at the cutoffs $N$ and $2N$.
+
+These four inputs are the absence of zeros of the Dirichlet $L$-functions to the right of the critical line, stated at the resolution of the reports for the finite programs that compute them. They are the content of the hypothesis. Everything between them and the literal sentence is now checked.
+
+\paragraph{The determinant side.} The formula \code{terminalComparisons} is the only mathematical hypothesis of the cofinal estimate \code{near_bound_with_computed_places}. Its arguments for the selected rank, the target dimension, the main amount, the volume, the gain and the rounding errors are arbitrary terms. \cmod{TerminalScalarReduction} shows that the formula is therefore one inequality. Write $T$, $W$, $U$ for the three terms it builds from the near and far prime remainders: $T$ collects the positive near remainder with the negative far remainders, $W$ has the opposite signs, and $U$ is the loss unit. Then
+\[
+  T\le W+10\,U\ \Longrightarrow\ \code{terminalComparisons}\ \Longrightarrow\ T\le W+11\,U ,
+\]
+where the first implication takes rank and dimension one and the second holds at any arguments with $1\le r\le\dim$ (\cdecl{TerminalScalarReduction}{terminal_of_scalar}, \cdecl{TerminalScalarReduction}{scalar_of_terminal}). \cdecl{TerminalScalarReduction}{near_bound_of_scalar} is the cofinal estimate $n^tE^{2t}\le D^{2t}n$ from the public guards and $T\le W+10\,U$ at the computed places and the selected far cutoff.
+
+So the common-determinant branch (packages A1 to C4, and with them P4) has to deliver one inequality between explicit terms. The lattice, its covolume, the selected family and the height are a method of proving it. That inequality is the main inequality of the source proof.
+
+\paragraph{Between the two.} The cofinal estimate bounds a prime remainder; the report side needs lower bounds on polynomials. The zero-exclusion packages Z0 to Z3 connect them, and that connection is still broken in several places (Section~\ref{sec:status-open}).
+
+\subsection{Status of the dependency graph}
+
+Figure~\ref{fig:status} shows the nodes of Figure~\ref{fig:dependencies} with their status at the update. ``Reduced'' means that a checked theorem derives the node from named hypotheses that are not proved.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  font=\sffamily\footnotesize,
+  box/.style={draw, rounded corners=2pt, align=center, text width=4.6cm, inner sep=4pt, minimum height=1.05cm},
+  done/.style={box, fill=green!12!white, draw=green!45!black},
+  reduced/.style={box, fill=orange!16!white, draw=orange!70!black},
+  open/.style={box, fill=red!10!white, draw=red!55!black},
+  arr/.style={-{Stealth[length=5pt]}, draw=muted, line width=0.5pt},
+  node distance=0.55cm and 0.5cm]
+ \node[done] (basis) {Uniform source basis\\F2--F4: done};
+ \node[done, right=of basis] (supply) {Prime supply, places, level\\P1--P3: done};
+ \node[done, right=of supply] (sem) {Interpretation, both directions\\S1--S4: done};
+ \node[reduced, below=of basis] (short) {Short columns, local index\\A1, A2: reduced};
+ \node[reduced, right=of short] (family) {Selected family: rank, count\\B1, B2: reduced};
+ \node[open, right=of family] (long) {Scalar, twists, completion\\C0--C2: open};
+ \node[reduced, below=of family] (scalar) {Terminal comparison:\\one scalar inequality\\C3, C4, P4: reduced};
+ \node[reduced, below=of scalar] (cont) {Finite continuation\\ZP done, Z1 partly};
+ \node[open, left=of cont] (twist) {Good quadratic twist\\Z0: open};
+ \node[open, right=of cont] (clear) {Root clearance, routing\\Z2, Z3: open};
+ \node[reduced, below=of cont] (reports) {Principal, retained reports\\R1--R3: four inputs left};
+ \node[open, below=of reports] (closed) {Closed derivation, audit\\R4, V1--V3: open};
+ \draw[arr] (basis) -- (short);
+ \draw[arr] (short) -- (scalar);
+ \draw[arr] (family) -- (scalar);
+ \draw[arr] (long) -- (scalar);
+ \draw[arr] (supply) -- (family);
+ \draw[arr] (scalar) -- (cont);
+ \draw[arr] (twist) -- (cont);
+ \draw[arr] (cont) -- (clear);
+ \draw[arr] (clear) |- (reports);
+ \draw[arr] (reports) -- (closed);
+ \draw[arr] (sem) -- ++(0,-0.95) -| ([xshift=2.62cm]long.south) |- (closed);
+\end{tikzpicture}
+\caption{Status at the update. Green: proved. Orange: reduced to named hypotheses, or partly done. Red: open. Arrows are the dependencies of Figure~\ref{fig:dependencies}; the interpretation is independent of the arithmetic chain and meets it only in the final statement.}
+\label{fig:status}
+\end{figure}
+
+\subsection{Status of every work package}
+
+Fourteen packages are done, three are partly done, ten are reduced to named hypotheses and ten are open. The table is generated from the registry in \code{scripts/build_plan_artifacts.py}; module names are files of \code{GRH/Completion}.
+
+\input{generated/work_package_status}
+
+\subsection{What remains, as named hypotheses}
+\label{sec:status-open}
+
+The following statements are hypotheses of checked theorems. None is proved. Together with the open packages they are the remaining work.
+
+\paragraph{Report side.} \code{SourceNodeFloor} and \code{RetainedRootGuard}, each at $N$ and $2N$ (\cmod{PrincipalSourceFloor}, \cmod{RetainedCountedMarginGoal}). The circle cap of the retained Taylor tables, which the retained margin also needs, is proved (\cdecl{RetainedVertexCapCircle}{source_cap}), and with it the root count and the remainder floor.
+
+\paragraph{Determinant side.} The scalar inequality. On the lattice route its proof owes:
+\begin{itemize}
+\item the caps on the lifted columns, \code{classCaps} or \code{chainCaps} with the packet bounds (\cmod{ShortSideCapClass}, \cmod{ShortSideCapNative}): the seesaw and size estimates of the source;
+\item \code{columnIdentification}, four comparisons that identify the remainder argument of the short exponent with the near and far prime remainders (\cmod{ShortSideCapBudget});
+\item a rank sequence of the selected translates and its spread inequality, \code{rankSequence} and \code{spreadShare} (\cmod{SpreadSelectionDecay}, \cmod{SpreadSelectionShare}): the second-moment theorem of the source. The rest of the selection is proved, including the translate count and the logarithm inequality at the actual weight base (\cdecl{SpreadWeightLogNear}{near_selection_of_first_step});
+\item for the long completion either \code{scalarFullRank}, \code{denominatorCoverage}, \code{primeCertificates}, \code{finiteCapsPositive}, \code{archimedeanRootCap}, \code{finitePlaceBudget} and three precision payments (\cmod{TerminalJoinCeiling}), or a floor \code{covolumeFloor} on the same named real that carries the cap (\cmod{TerminalJoinNamedCovolume}). The two are alternatives for the same row of the comparison.
+\end{itemize}
+The terms in these hypotheses are arbitrary. Nothing identifies them with an actual lattice, completion or scalar.
+
+\paragraph{Zero exclusion.}
+\begin{itemize}
+\item The good auxiliary quadratic twist (Z0). Nothing exists beyond table arithmetic for real characters.
+\item For the finite continuation on the actual quadrature (\cmod{ActualLaplacePole}, \cmod{ActualScheduleAssembly}): the germ inputs (coefficient table, cap on the disk of radius four, agreement to the right of one, overlap of consecutive germs); \code{quadratureOverlap}, the overlap of the quadrature charts at consecutive stages; the pole test, a lower bound on a phase-modulated sum of the shifted body; and a horizon guard on the grid.
+\item The near rows of the quadrature follow from the cofinal estimate inside one scale block (\cdecl{NearRowsBlockGrid}{near_rows_of_block}). A window that crosses a block boundary needs a comparison of the smoothed remainders at two meshes, which does not exist.
+\item The production of root clearance from zero exclusion, and the routing to the stored samples (Z2, Z3).
+\end{itemize}
+
+\paragraph{The final level.} The discriminant term of the level is constrained only by two bounds, which hold at $D=1$. Its identification with the discriminant of $\mathbb Q(\sqrt{-d},\zeta_{q_1})$ needs a program for the cyclotomic rows at a term order (\cmod{SelectedLevelDiscriminant}).
+
+\subsection{Corrections to the plan found in the source}
+
+Working against the source changed the plan in the following respects. Each item is recorded again at the relevant place below.
+
+\begin{enumerate}
+\item \textbf{The rank mismatch is resolved} (Section~\ref{sec:analytic-route}). The wrappers already take an independent \code{familyRank}. With the terminal comparison reduced to a scalar inequality, the rank is a parameter of one method of proof and no longer of the interface.
+\item \textbf{The cofinal estimate was already closed up to the terminal comparison.} The original sources, the computed places and the paired window are discharged in \code{near_bound_with_computed_places}. Package P4 is therefore the same task as C4.
+\item \textbf{The prime supply needs no eventual statement.} The threshold of the fixed-base tower is an explicit term in the base and the exponent (\cdecl{PrimeWindowTowerFinalSupply}{tower_supply}), so the concern of Section~\ref{sec:existence-conductor-scope} about a free conductor is settled.
+\item \textbf{The principal contract ends in the node floor.} The node test is, by definitional unfolding, thirteen guards followed by \code{nodeFloor}. The source floor $3/2^{m+2}$ is exactly what the comparator needs. The contract is stronger than the certificate bit requires (that bit uses only $3/\code{clearanceDenominator}$), but no public receiver accepts the weaker margin.
+\item \textbf{Root clearance at the vertex does not give the certificate bit.} The warning of Section~\ref{sec:first-tranche} is confirmed, with a quantitative reason: the guard keeps roots at distance $1/B$ from the vertex query, while the bit tests chart nodes up to $1/B+1/M$ away.
+\item \textbf{The retained characters had no margin chain.} It now exists. The evaluator error was already paid by an existing lemma, and \code{disk_count_le_charge} is not a producer of the root count; the count comes from the circle cap.
+\item \textbf{The finite pole pilot does not close with its constants.} A germ cap on radius four gives coefficient decay $28^{-j}$ after recentring, against a precision payment of $5(d+1)$ bits, and $\log_2 28<5$. A cap on a radius of about $8.5$, or a separate truncation hypothesis, is needed. In addition, the stage inputs cannot hold at every demand for a fixed datum; the iteration is now stated along the backward demand schedule (\cmod{ActualScheduleOnSchedule}).
+\item \textbf{The cofinal estimate is about a moving configuration.} At cutoff $n$ it concerns the source configured for $n$: the scale, the mesh, the factorial horizon and the centres move with $n$. A Laplace grid fixes them. The scale is constant on $[2^{eJ},2^{e(J+1)})$, which is not the interval suggested by the existing scale bounds.
+\item \textbf{The greedy selection needs a rate guard.} The power inequality of the selection is false when $2\dim_R\ge5\dim$. The decay is compared with the rational base $8/3$, so the resulting hypothesis is the source hypothesis $\log(E+1)\le\tfrac65\log b-1$ with the constant $\log(8/3)\approx0.98$ in place of $1$; at the actual weight base it is proved.
+\item \textbf{The depth of the determinant branch.} In the reference, the lower covolume bound uses \code{exists_isRegularFamily}; the import closure of its module is 724 of the 807 files behind \code{Main}. It includes Galois representations, Selmer groups and class field theory. The short side uses the seesaw identity and a CM formal-group argument, and the spread property a second-moment theorem. None of these has a counterpart in iPRA, and it is not known that the scalar inequality has a derivation in PRA at all.
+\item \textbf{The good twist is not effective in the reference.} Its proof is about 1{,}700 self-contained lines (three-lines theorem, theta functional equation, P\'olya--Vinogradov, Dirichlet's theorem), but it uses a compactness lower bound with no explicit threshold and a divergence argument.
+\end{enumerate}
+
+\subsection{Order of work from here}
+
+\paragraph{Decisions needed first.}
+\begin{itemize}
+\item The route for the long side (C2): the arithmetic height budget, or the exponential floor on a named covolume. The short-side adapters feed only the second, and its two variants bound different named reals.
+\item The constants of the finite continuation: a larger cap radius or a truncation hypothesis.
+\item The form in which a future consumer needs the discriminant of the level.
+\end{itemize}
+
+\paragraph{Work of moderate size that needs no new idea.}
+\begin{itemize}
+\item A retained analogue of the principal mesh certificate, so that the root guard becomes a floor at displaced nodes, as on the principal side.
+\item The recentring lemma for the exponential kernel and, with the constants fixed, the quadrature overlap.
+\item The application of the positive quadrature block by block.
+\item A program for the cyclotomic rows.
+\end{itemize}
+
+\paragraph{The open mathematics.} The scalar inequality; the good auxiliary twist with an explicit bound; the pole test and the germ inputs; the passage from zero exclusion to the four inputs of the report side. The plan's remark that no completion date follows from counts applies unchanged.

@@ -13,6 +13,8 @@ The following route is a proposed mathematical bridge, not a claim that these Le
 \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Polynomials/RootCount.lean}{533}{560}
 \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Polynomials/FactorBudget.lean}{226}{253}
 
+\update{The route is implemented. \cdecl{SemanticForwardChebyshev}{dyadic_gap_bound}: the sentence bounds the dyadic gaps $A(K)-2A(K/2)$ of the summatory function of $\gcd(m,n-1)\Lambda(n)$ by $40000\,(m+1)^4\sqrt K\log^2K$ for $K\ge200$. \cdecl{SemanticForwardMellin}{lProduct_ne_zero_of_dyadic_isBigO}: such a bound excludes zeros with $1/2<\operatorname{Re}s<1$ of the product of $L(s,\chi)$ over the characters modulo the divisors of $m$. \cdecl{SemanticForward}{dirichlet_grh_of_literal_grh} concludes the half-plane statement for every modulus and character. The modules import no proof of GRH.}
+
 \subsection{From binary-log gaps to genuine logarithmic gaps}
 
 Fix $m\ge1$ and put
@@ -158,6 +160,8 @@ Here \code{UsualDirichletGRH} is a separately reviewed definition using standard
 
 \subsection{The exact reverse implication can reuse the existing numeral endpoints}
 \label{sec:semantic-converse}
+
+\update{Implemented as \cdecl{SemanticConverse}{literal_grh_of_dirichlet_grh}, through \code{report_boxes_zero_free_of_dirichlet_grh}, the two numeral endpoints and soundness. With the forward direction it gives \cdecl{SemanticForward}{literal_grh_iff_dirichlet_grh}.}
 
 The reverse semantic implication has a shorter route than a new explicit-formula
 proof with independently reconstructed constants. The repository already proves

@@ -10,7 +10,7 @@ The main dependency structure is shown in Figure~\ref{fig:dependencies}. Green n
 \begin{figure}[p]
 \centering
 \includegraphics[width=0.98\textwidth,height=0.86\textheight,keepaspectratio]{figures/completion_dependencies.pdf}
-\caption{Completion dependencies. The interpretation theorem can be developed in parallel with the arithmetic proof. The existing cofinal estimate and final receiver become unconditional only after their respective producer obligations have been discharged.}
+\caption{Completion dependencies at the baseline of the plan; Figure~\ref{fig:status} shows the same nodes with their status at the update. The interpretation theorem can be developed in parallel with the arithmetic proof. The existing cofinal estimate and final receiver become unconditional only after their respective producer obligations have been discharged.}
 \label{fig:dependencies}
 \end{figure}
 
@@ -22,6 +22,8 @@ Create one final-input module that defines the uniform report proposition exactl
 
 This milestone is accepted when an independently reviewed formula agrees with the actual receiver by definitional equality or an explicitly proved equivalence. It should also record that the residual report premise is sufficient for GRH, whereas the exact sieve-window theorem is an equivalence. No stronger logical status should be assigned to the report premise merely because the receiver accepts it.
 
+\update{Milestone 0 is met for the formula: \cdecl{CompletionInput}{uniformReportInput_iff} holds by \code{Iff.rfl}. No build of the whole library and no build of the reference project was recorded.}
+
 \subsection{Milestone 1: compatible source data and rank parameters}
 
 Run G2 and F2 before the expensive determinant construction. The deliverable is a parameter map covering source space rank, target dimension, selected family length, translate count, modulus, twist, near cutoff, selected far cutoff, source center, coefficient horizon, and common denominator. Every field should have one canonical producer and one explicit readback to its consumers.
@@ -29,6 +31,8 @@ Run G2 and F2 before the expensive determinant construction. The deliverable is 
 Resolve the potential rank specialization by either proving the needed source identification or generalizing the finite wrappers. The generic-rank route should preserve the old theorem as a corollary if doing so is inexpensive. Verify that the new wrapper still uses the original \code{nearRank} for the square-root scale and the original \code{auxiliaryRank} for its genuine geometric role. Its selected-family argument should be supplied by the actual independent-family program.
 
 Acceptance requires an end-to-end type sketch that connects the original source selected rows to \code{terminalComparisons} without an unexplained rank equality. This sketch is not the final proof, but it detects a structural mismatch before months of local producer work accumulate behind an unusable interface.
+
+\update{Milestone 1 is met in a stronger form than a sketch. The rank parameter is separate in the source, and \cdecl{TerminalJoinNearBound}{near_bound_of_height_budget} is a checked chain from the rank fraction, the translate count, the reserve and a height budget to the cofinal estimate, with no rank equality.}
 
 \subsection{Milestone 2: one uniform finite algebra theorem}
 
@@ -40,6 +44,8 @@ Acceptance is one instantiation of the existing search receiver in which the for
 
 This milestone is particularly valuable because it tests the project's proposed translation discipline on an important finite component before the hardest analytic steps. A failure to obtain the intended bounded invariant or coefficient bound will be visible at a narrow interface and can be corrected without changing the final GRH target.
 
+\update{Milestone 2 is done (85 modules, \cmod{SourceCoefficientReductionUniqueSource}). The discipline held: the invariant is a fixed bounded formula, the witness codes have computed bounds, and the result is one closed derivation with every input quantified in the object language.}
+
 \subsection{Milestone 3: unconditional arithmetic supply for the source}
 
 In parallel with the uniform source algebra, develop P1 and P2. Prove the literal \code{allAvailable} predicate for the fixed-base prime windows used by the cofinal principal-level construction. Keep the dependence on the fixed base, exponent, class count, and window length explicit. The proof must use unconditional prime-distribution machinery already appropriate to this source construction, not an estimate whose proof depends on the unfinished GRH argument.
@@ -48,6 +54,8 @@ Use the existing cofinal place constructors to freeze the finite place list, cou
 
 Acceptance includes a uniform arithmetic theorem for the literal \code{allAvailable} inputs, including dependence on a free conductor rather than only an externally fixed base, the source-valid inputs and fixed-place inequalities used by the paired selector, and the resulting \code{normData}/principal-level construction at the selected cutoff. Selector validity alone does not complete this milestone. These results remove a real mathematical existence assumption and also check that the arithmetic and analytic teams have compatible parameter conventions.
 
+\update{Milestone 3 is done (\cmod{PrimeWindowTowerFinalSupply}, \cmod{SelectedLevelFinalPrime}), with one reservation: the discriminant term of the level is constrained only by bounds that hold at $1$, and its identification with the field discriminant is open (\cmod{SelectedLevelDiscriminant}).}
+
 \subsection{Milestone 4: the actual common determinant}
 
 Carry out A1--A2, B1--B2, and C0--C4 on the shared source representation. C0 explicitly addresses the algebraicity or elimination question before the finite norm and support argument is treated as available. These are three parallel branches with a mandatory common-object join. The short-form branch produces exact integral projected columns and local index losses. The rank branch produces the inexpensive family of translates and a selected independent subfamily satisfying the source rank fraction. The long-form branch supplies the auxiliary completion, good twists, finite local support, global height, and lower covolume estimate.
@@ -55,6 +63,8 @@ Carry out A1--A2, B1--B2, and C0--C4 on the shared source representation. C0 exp
 The join is a theorem that both exponential-order bounds concern the same named squared covolume. It should expose the exact equations identifying the column list, coefficient field norm, source center, and determinant normalization. The rounding reserve must be proved after choosing a common observation scale. The main-amount and gain coefficients must match the terminal formula exactly.
 
 Acceptance is the uniform \code{terminalComparisons} producer at the actual selected far cutoff, with only the intended arithmetic range and source-validity guards. The generic scalar comparison and the existence of a nonzero determinant are not substitutes for this producer. If the long-form construction yields a weaker height bound, calculate its effect on the terminal inequality immediately; do not postpone that check until the final assembly.
+
+\update{Milestone 4 is open in substance. It is reduced to the scalar inequality of \cmod{TerminalScalarReduction}, and the hypotheses of a lattice proof are named in \cmod{TerminalJoinCeiling}, \cmod{ShortSideCapProjected} and \cmod{SpreadWeightLogNear}. Of the three branches, the arithmetic of the rank branch is proved; the short and long branches have only their interfaces.}
 
 \subsection{Milestone 5: a closed cofinal estimate with explicit slack}
 
@@ -68,6 +78,8 @@ This theorem is a major intermediate result and should be released as such. Its 
 
 Acceptance requires a producer-to-consumer trace showing that every source and terminal argument has been discharged. The remaining hypotheses should be the public input guards and the explicit computed threshold, not unnamed analytic hypotheses hidden in a configuration record.
 
+\update{The trace exists, and it ends in one hypothesis: \cdecl{TerminalScalarReduction}{near_bound_of_scalar} has the two source guards, the cutoff floor, $1\le M$ and the scalar inequality. Milestone 5 therefore coincides with Milestone 4.}
+
 \subsection{Milestone 6: finite zero exclusion and paid margins}
 
 Complete Z0--Z3. This is the highest-risk analytic milestone. The good auxiliary quadratic-twist supply Z0 is a separate density/zero-exclusion task and must not be confused with the principal-level prime supply P1. It can be investigated in parallel with the determinant construction. Start by specifying the finite bad-box witness and the inequality that contradicts the closed cofinal remainder bound. Choose an exponent between $1/2$ and the alleged zero's rationally separated real part. Bound every finite approximation, truncation, and auxiliary-prime search needed by that contradiction. Keep changed-level Euler factors and the principal pole in explicit separate cases.
@@ -79,6 +91,8 @@ After exclusion, produce the original root-clearance inputs and use the existing
 
 If the original counted resolution cannot pay the newly obtained bound, decide at this milestone whether to sharpen the mathematics or use the alternate observation receiver. A revised schedule is a legitimate research choice only after all dependent phase, factorial, and comparator errors have been recomputed. Record which exact final target remains unchanged and which intermediate report contract has been replaced by a proved sufficient alternative.
 
+\update{Milestone 6 is open. Done within it: the finite continuation on the actual quadrature with a concrete schedule, and its positivity from the cofinal estimate inside a scale block. The original counted resolution is used unchanged by both report-side reductions, and the retained counted payment is checked (\cdecl{RetainedCountedMarginStored}{stored_margin}). Open: the auxiliary twist, the germ inputs and the pole test, and the production of root clearance.}
+
 \subsection{Milestone 7: uniform reports and the final arithmetic judgment}
 
 Develop the principal and retained producers independently once they share the margin theorem. For the principal branch, prove the exact raw node floor or the selected-root clearance needed by the report constructor. For the retained branch, derive every live stored squared-norm floor and apply the minimum equivalence. Retain the already paid pole, axis, collar, and small-modulus regions instead of proving them again.
@@ -87,11 +101,15 @@ Assemble both branches at $N$ and $2N$. The two calls share the original base bi
 
 Acceptance is a theorem whose full elaborated type is exactly the closed \code{Prf PRAAx [] RiemannIPRA.GRH}, with no mathematical section variables, typeclass hypotheses, or hidden supplied certificate producers. The theorem body should be short because it calls the completed producers; the earlier proof work is where its mathematical content resides.
 
+\update{The assembly exists in conditional form: \cdecl{CompletionFrontier}{grh_of_floors_and_guards} has the closed judgment as its conclusion and four named hypotheses. Milestone 7 is met when those four are derived.}
+
 \subsection{Milestone 8: interpretation and release evidence}
 
 Develop S1--S3 in parallel with the main arithmetic chain. Use the forward semantic bridge in Section~\ref{sec:semantic-bridge} or another equally explicit route. Its imports must remain independent of the source GRH theorem. Compose it with standard-model soundness and the final object derivation only in a final presentation module. Develop S4 independently of S1--S3 using the zero-free-box, two numeral branches, and soundness adapter in Section~\ref{sec:semantic-converse}. The existing numeral endpoint already pays the literal constants. Join both semantic directions only when stating the desired biconditional.
 
 After the final arithmetic and interpretation theorems are fixed, perform V1 and V2. Optional portable native export belongs to V3 and should not be confused with the already proved abstract transfer theorem. The final release should identify the two mathematical theorem statements, their source revision, and their validation evidence in one concise status document.
+
+\update{S1 to S4 are done (\cmod{SemanticForward}, \cmod{SemanticConverse}). V1 to V3 wait for the closed derivation.}
 
 \subsection{Parallel work and ownership of shared interfaces}
 

@@ -40,6 +40,8 @@ Standalone analytic \code{src/} & 953 & 481,501 & 304,498 \\
 
 The scale of the GRH subtree is partly a consequence of its representation discipline. A mathematical quantity can need a code, substitution equations, primitive-recursive defining equations, a canonical-form proof, a standard interpretation, and a quantitative comparison with another representation. Source-specific instances then specialize that reusable interface. The result is many short modules with narrowly defined contracts, together with larger assembly modules.
 
+\update{At the update commit the GRH subtree has 2,886 files and 477,517 physical lines, and the derivation library 8,070 files. The increase of 271 files is the directory \code{Completion}; the file counts of the twelve families below are unchanged.}
+
 The inventory is deliberately not a progress metric. An interface with a large body of completed transport lemmas can still accept a mathematically substantial proof argument. Conversely, a relatively short theorem can close a long chain because its inputs have already been constructed elsewhere. To judge a result, inspect the type and the source of each argument; the worked traces below do that explicitly.
 
 \subsection{Two major assemblies visible in the import graph}
@@ -76,6 +78,7 @@ Family & Files & Mathematical responsibility \\
 \code{Perron} & 73 & Finite scalar kernels, paired closures, averaged sums, literal common meshes, residue contributions, and prescribed schedules. \\
 \code{Primes} & 514 & Prime-product and progression reductions, harmonic comparators, report-to-GRH assembly, paired windows, cofinal scales, and source remainder estimates. \\
 \code{Terminal} & 259 & Original finite source families, rows and fillings, local-to-global carrying constructions, rank/height/covolume comparisons, and exact terminal arithmetic. \\
+\code{Completion} & 271 & Added after the pinned revision. The interpretation of the sentence, the prime supply, the uniform source basis, and reductions of the report and terminal interfaces to named hypotheses; Section~\ref{sec:completion}. \\
 \bottomrule
 \end{longtable}
 
@@ -84,7 +87,7 @@ The families are not independent packages. For example, \code{ChangedLevel} comb
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.95\textwidth]{figures/family_imports.pdf}
-\caption{Direct module-import counts within the GRH subtree. Rows are consuming families; columns are dependencies. Counts were obtained from the pinned source. The logarithmic colour scale makes smaller cross-family links visible.}
+\caption{Direct module-import counts within the GRH subtree. Rows are consuming families; columns are dependencies. Counts were obtained from the pinned source. The logarithmic colour scale makes smaller cross-family links visible. The figure predates the family \code{Completion}, which imports from the others and is imported by none.}
 \label{fig:family-imports}
 \end{figure}
 
@@ -110,10 +113,12 @@ When all three concern the same object, the result is reusable without a new inf
 
 Figure~\ref{fig:assemblies} shows the two large conditional assemblies discussed above. The report route ends in the literal arithmetic GRH judgment. The common-cutoff route ends in a quantitative positive-remainder bound after consuming the terminal comparisons. The source-algebra work supplies constructions and reading theorems pertinent to the latter premises. The figure does not assert an already implemented bridge from the cofinal estimate to the uniform residual reports.
 
+\update{The statement about the missing bridge still holds. The completion modules shorten both assemblies at their upper ends: the report route now starts from a floor on the principal source polynomial and a root guard for the retained characters, and the common-cutoff route from one scalar inequality. They also state the finite continuation that would lead from the second route toward the first, with its analytic inputs as hypotheses (Section~\ref{sec:completion-continuation}).}
+
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/existing_assemblies.pdf}
-\caption{Two existing theorem assemblies. Boxes at the top are the respective supplied proof arguments; arrows describe theorem composition within the assemblies. Source details and exact hypotheses are developed in the main text.}
+\caption{Two existing theorem assemblies. Boxes at the top are the respective supplied proof arguments; arrows describe theorem composition within the assemblies. Source details and exact hypotheses are developed in the main text. At the update the supplied argument of the report route is reduced to four named inputs and that of the common-cutoff route to one scalar inequality (Section~\ref{sec:completion}).}
 \label{fig:assemblies}
 \end{figure}
 

@@ -8,11 +8,15 @@ The current source-family program already computes a recurrence and supports sem
 
 The experiment should begin with one canonical family profile. Construct explicit reduction coefficients through the bordering step, prove the pivot and coefficient-horizon invariants, and compare the resulting proof with the existing search receiver. Continue only if the construction yields the original certificate equations and retains all empty and duplicate-code cases. A faster algorithm for a different basis would not resolve the original source connection.
 
+\update{Answered. The uniform source basis was proved along this line: \cdecl{SourceCoefficientReductionTriangularIdentity}{triangular_right_inverse_bounded} constructs the bounded integer right inverse of a pivot-triangular table, and the search result follows from the validity predicate with no witness hypothesis.}
+
 \subsection{Can the common-covolume interface carry less analytic structure?}
 
 The same-covolume comparison already avoids directly evaluating a determinant logarithm. Investigate whether the short and long bounds can both be expressed through a smaller fixed family of rational inequalities, exponential-order witnesses, and exact norms. If so, one might eliminate intermediate named-real equality obligations that contribute implementation cost without entering the final cancellation.
 
 The criterion is preservation of the source coefficients and rank fraction. Any simplification that changes the loss unit or replaces the sharp height estimate by a large generic bound may make the final theorem unusable. A promising simplification therefore removes representational overhead while retaining the exact upper and lower exponent formulas.
+
+\update{The interface carries less than was thought: as a formula the terminal comparison is one scalar inequality (\cmod{TerminalScalarReduction}). This removes no mathematics. The sharp coefficients must still be proved, by whatever method.}
 
 \subsection{Can the auxiliary quadratic twist be avoided at the finite level?}
 
@@ -37,6 +41,8 @@ The main proof-theoretic question is whether the resulting common demand can be 
 The exact numeral endpoints make the reverse interpretation a useful early parallel task. Prove that an independently assumed analytic Dirichlet GRH supplies the original report boxes, handle the regularized principal value at one, apply the two numeral branches, and use standard-model soundness. This avoids reconstructing constants already paid by the project. The proposed route is detailed in Section~\ref{sec:semantic-converse}.
 
 The remaining research question is whether this adapter and the first-layer Mellin implication can be packaged with a small, independently reviewed dependency boundary. Such a package would certify the exact meaning of the arithmetic target before the uniform report producers are complete. It would not prove the target in iPRA, but it would remove ambiguity about what a future closed derivation establishes. Keep an external explicit-formula comparison as an alternative if a concrete obstacle is found in the numeral route.
+
+\update{Done, in both directions, with the dependency boundary asked for here: the nine modules \code{Semantic*} import the reading of the sentence and Mathlib, and no proof of GRH.}
 
 \subsection{Can a small internal proof trace make the final result easier to audit?}
 

@@ -20,6 +20,8 @@ up to the bounded higher-layer contribution. A dyadic gap of size $O(\sqrt x\log
 
 An interpretation theorem should be independent of the standalone project's claimed final GRH theorem, lest it become circular. For the reverse implication, the already available zero-free-box fixed-numeral endpoint and standard soundness provide a route to the natural-number truth assertion. The missing analytic adapter must still establish exactly the required box zero-freeness from a separately stated ordinary GRH, including principal regularization and imprimitive factors. These two directions are logically distinct from the internal construction of the closed proof.
 
+\update{Both adapters are implemented, independently of the standalone project. \cdecl{SemanticConverse}{literal_grh_of_dirichlet_grh} supplies the box zero-freeness from the conventional statement and concludes the truth of the sentence; \cdecl{SemanticForward}{dirichlet_grh_of_literal_grh} follows the Mellin route sketched above, with the dyadic gap bound \cdecl{SemanticForwardChebyshev}{dyadic_gap_bound} and the exclusion of zeros \cdecl{SemanticForwardMellin}{lProduct_ne_zero_of_dyadic_isBigO}.}
+
 
 \subsection{Three separate deliverables}
 \begin{tabularx}{\textwidth}{P{0.24\textwidth}Y}\toprule
@@ -29,3 +31,5 @@ Semantic theorem & A checked implication from the literal program's standard-mod
 Verification record & Pinned source and dependencies, build logs, declaration-level axiom closure, and independent proof checking if required.\\\bottomrule
 \end{tabularx}
 The inspected source already supplies substantial infrastructure for all three, but this report does not assert completion of any missing boundary by the mere presence of a target name.
+
+\update{Of the three, the semantic theorem now exists as a biconditional (\cdecl{SemanticForward}{literal_grh_iff_dirichlet_grh}). The internal proof does not exist. The verification record does not exist either: the completion modules were compiled one by one, without a build of the whole library or a kernel replay.}

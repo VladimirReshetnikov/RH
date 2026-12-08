@@ -4,6 +4,8 @@ The following registry is the operational version of the plan. All entries descr
 
 \input{generated/work_packages}
 
+\update{The registry above is the plan as written. The status of each package at the update commit, with the checked result and what remains, is the table of Section~\ref{sec:status}; it is generated from the same script, and the two machine-readable files carry it in the columns \code{status_at_update} and \code{status_note}.}
+
 \section{Companion artifacts and reproduction}
 
 The archive contains the complete LaTeX source, the compiled PDF, the section sources, the dependency diagram in PDF/SVG/PNG form, the work registry, an exact endpoint interface file, the lexical source inventory, source anchors, and reproducible analysis scripts. The repository itself and its external dependencies are not copied into the archive. Each cited source is identified by its pinned GitHub URL and SHA-256 hash.
@@ -26,7 +28,7 @@ python3 scripts/build_plan_artifacts.py
 python3 scripts/check_source_anchors.py /path/to/RH
 python3 scripts/check_expository_arithmetic.py
 \end{codeblock}
-These commands do not modify the repository. The plan-artifact builder uses Graphviz for the dependency figure. The audit and arithmetic checks use the Python standard library. The source-anchor checker also verifies that every work-package dependency names an existing task and that the proposed dependency graph is acyclic.
+These commands do not modify the repository. The plan-artifact builder writes the registry and the status table with the Python standard library, and uses Graphviz for the dependency figure when it is installed; without it the rendered figure is kept. \code{scripts/check_completion_refs.py} checks that every completion module and declaration named in the report exists in a checkout. The audit and arithmetic checks use the Python standard library. The source-anchor checker also verifies that every work-package dependency names an existing task and that the proposed dependency graph is acyclic.
 
 \section{A concise final acceptance specification}
 

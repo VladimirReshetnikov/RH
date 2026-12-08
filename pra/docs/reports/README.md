@@ -7,6 +7,8 @@ its source references.
 The reports are reviews and plans. None of them is a proof, and none replaces the status ledgers next to the
 Lean sources (`pra/Derivations/*-CLAIMS.md`), which are updated with the code. Every report is pinned to the
 commit printed on its title page; line references and counts describe that commit, not the current tree.
+The two GRH reports carry a second pin: they were updated on 8 December 2026 to commit `a04172cb4a8f`, and
+mark what was added or changed at that update.
 
 ## Which report to read
 
@@ -60,6 +62,10 @@ sentence, the report and certificate machinery, the contour comparison, the chan
 constructions and the semantic reading, and for each chain says whether it is a uniform object derivation, a
 conditional constructor, a proof generated for fixed inputs, or a statement about the standard model.
 
+Updated on 8 December 2026: a new section, *The completion modules*, describes the 271 modules of
+`GRH/Completion` added after the report's pinned revision (what they prove, by which methods, and what they
+leave as named hypotheses), and marked notes in the older sections say where a statement has been overtaken.
+
 Contents: `report.tex` with `sections/`, `report.pdf`, `figures/` (the assembly and import diagrams),
 `scripts/` (source audit, anchor and PDF checks, figure build) and `build.sh`.
 
@@ -77,13 +83,19 @@ arithmetic sentence to zeros of Dirichlet L-functions.
 
 It is a plan and says so: several packages are open mathematics, and the report gives no completion date.
 
-Contents: `report.tex` with `sections/` and `generated/`, `report.pdf`, `figures/`, `scripts/` (repository
-audit, artifact build and the arithmetic checks behind the report's numerical claims), `verification/` (a
-recipe for printing the types and axioms of the existing endpoints; a recipe, not a record of a run) and
-`build.sh`.
+Updated on 8 December 2026: the first section, *Status at the update*, gives the status of all 37 packages
+(14 done, 3 partly done, 10 reduced to named hypotheses, 10 open), the two checked theorems that now state the
+frontier, the list of remaining inputs with their Lean names, and the corrections to the plan found while
+working against the source. The plan itself is kept as written, with marked notes.
 
-Progress against the plan is recorded in the `GRH/Completion/...` rows of
-[`pra/Derivations/GRH-CLAIMS.md`](../../Derivations/GRH-CLAIMS.md), not in this directory.
+Contents: `report.tex` with `sections/` and `generated/`, `report.pdf`, `figures/`, `scripts/` (repository
+audit, artifact build and the arithmetic checks behind the report's numerical claims), `artifacts/` (the
+package registry with its status columns, as CSV and JSON), `verification/` (a recipe for printing the types
+and axioms of the existing endpoints; a recipe, not a record of a run) and `build.sh`.
+
+The status section is a snapshot at its update commit. Progress after it is recorded in the
+`GRH/Completion/...` rows of [`pra/Derivations/GRH-CLAIMS.md`](../../Derivations/GRH-CLAIMS.md), which are
+kept current with the code.
 
 ### `ipra_derivations_simplification_2026-12-05/`
 
@@ -104,8 +116,10 @@ Contents: `guide.tex`, `guide.pdf`, `next-targets.tex`, `next-targets.pdf`.
 - **Pinned commits.** A source reference in a report points at the reviewed commit. Files have since moved
   and grown; check the current tree before relying on a line number.
 - **What was run.** The two GRH reports and the source guide were prepared without elaborating Lean; their
-  statements about declarations come from reading the source. The simplification guide's later revisions
-  were compiled and axiom-audited, as its header states.
+  statements about declarations come from reading the source. The exception is what the two GRH reports say
+  about the modules of `GRH/Completion` at their update: each of those modules was compiled on its own and
+  the axioms of its main theorems were printed, though no build of the whole library and no kernel replay
+  was run. The simplification guide's later revisions were compiled and axiom-audited, as its header states.
 - **Checked versus conditional.** A theorem whose conclusion is `Prf PRAAx Γ A` may still take mathematical
   hypotheses as arguments. The reports and the ledgers mark such results as conditional; a closed derivation
   of the GRH sentence does not exist until a declaration of type `Prf PRAAx [] RiemannIPRA.GRH` with no
@@ -117,6 +131,11 @@ Contents: `guide.tex`, `guide.pdf`, `next-targets.tex`, `next-targets.pdf`.
 plan also accepts Tectonic) and optionally check source anchors against a checkout passed as the first
 argument. `ipra_source_guide/scripts/build_pdf.py` does the same for the source guide. The other two reports
 are single LaTeX files. None of these builds runs Lean.
+
+In the two GRH reports, `scripts/check_completion_refs.py /path/to/RH` checks that every completion module
+and declaration named in the report exists in the checkout. The plan's
+`scripts/build_plan_artifacts.py` regenerates the package registry and its status table; it uses Graphviz
+for the dependency figure when it is installed and otherwise keeps the rendered figure.
 
 ## Related directories
 

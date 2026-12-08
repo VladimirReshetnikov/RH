@@ -8,16 +8,27 @@
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{graphicx,xcolor,booktabs,longtable,array,tabularx}
 \usepackage{enumitem,fancyhdr,fvextra,xurl,hyperref,microtype}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
 \definecolor{ink}{HTML}{17364C}
 \definecolor{teal}{HTML}{156A73}
 \definecolor{muted}{HTML}{526575}
 \definecolor{pale}{HTML}{EEF4F5}
+\definecolor{updrule}{HTML}{3F7D5A}
+\definecolor{updbg}{HTML}{F1F7F2}
 \hypersetup{colorlinks=true,linkcolor=ink,urlcolor=teal,citecolor=teal,
  pdftitle={GRH in iPRA: Proof Guide},
  pdfauthor={OpenAI ChatGPT},pdfsubject={Source companion to the GRH-in-iPRA completion plan}}
 \urlstyle{tt}
 \newcommand{\code}[1]{\ifmmode\text{\small\expandafter\nolinkurl\expandafter{\detokenize{#1}}}\else{\small\expandafter\nolinkurl\expandafter{\detokenize{#1}}}\fi}
 \newcommand{\RepoPin}{271d0b9af80783ab251706afd6f1cf5042346819}
+% The update of 8 December 2026 describes the source at this second commit. Citations made with \src
+% keep the pin above; \cmod and \cdecl link to completion modules at the update pin.
+\newcommand{\UpdatePin}{a04172cb4a8ffb9183c4ab1af4dadf3da7fad8ba}
+\newcommand{\CompletionURL}{https://github.com/VladimirReshetnikov/RH/blob/\UpdatePin/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion}
+\newcommand{\cmod}[1]{\href{\CompletionURL/#1.lean}{\code{#1}}}
+\newcommand{\cdecl}[2]{\href{\CompletionURL/#1.lean}{\code{#1.#2}}}
+\newcommand{\update}[1]{\par\smallskip\noindent\fcolorbox{updrule}{updbg}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\small\textsf{\textbf{\color{updrule}Update, 8 December 2026.}} #1}}\par\smallskip}
 \ExplSyntaxOn
 \cs_new_protected:Npn \sourcepath #1 {
  \tl_set:Nn \l_tmpa_tl {#1}
@@ -67,7 +78,7 @@
 \fancyhf{}
 \fancyhead[L]{\small\sffamily\color{muted}GRH in iPRA | Proof Guide}
 \fancyhead[R]{\small\sffamily\color{muted}Architecture and proof methods}
-\fancyfoot[L]{\scriptsize\sffamily\color{muted}Source: 271d0b9af807 \quad | \quad 6 December 2026}
+\fancyfoot[L]{\scriptsize\sffamily\color{muted}Source: 271d0b9af807, 6 December 2026 \quad | \quad Updated: a04172cb4a8f, 8 December 2026}
 \fancyfoot[R]{\small\thepage}
 \renewcommand{\headrulewidth}{0.3pt}
 \DefineVerbatimEnvironment{codeblock}{Verbatim}{fontsize=\small,breaklines=true,breakanywhere=true,frame=single,rulecolor=\color{muted}}
@@ -90,11 +101,15 @@
 \textbf{Pinned source revision}\par
 \code{271d0b9af80783ab251706afd6f1cf5042346819}\par
 6 December 2026, 19:09:30 Pacific time\par
+\textbf{Updated to} \code{a04172cb4a8f}, 8 December 2026, 11:25:21 Pacific time\par
 \vspace{0.2in}
 Prepared for Vladimir Reshetnikov\par
 \vfill
 \begin{minipage}{0.95\textwidth}
 \textbf{Purpose.} Explain the work already present: the embedded arithmetic calculus, finite programs, proof-producing methods, exact GRH reductions, report and contour machinery, and source-preserving algebraic constructions. The account follows definitions and theorem signatures in the pinned source. It distinguishes uniform object derivations, conditional constructors, fixed-input proof generation, and semantic reading theorems. The source census and anchors are inherited from the pinned draft audits; this consolidated edition checks the draft evidence and selected GitHub endpoints, and compiles the manuscript. Lean elaboration and kernel replay were not performed.
+
+\smallskip
+\textbf{Update of 8 December 2026.} Section~\ref{sec:completion} describes \code{GRH/Completion}, 271 modules added after the pinned revision; marked notes elsewhere say where a statement has been overtaken. Those modules were compiled one by one. The rest of the guide keeps its pin.
 \end{minipage}
 \end{titlepage}
 \hypersetup{pageanchor=true}
@@ -113,6 +128,7 @@ Prepared for Vladimir Reshetnikov\par
 \input{sections/changed_level}
 \input{sections/hecke}
 \input{sections/semantic_detail}
+\input{sections/completion}
 \input{sections/synthesis}
 \appendix
 \input{sections/evidence}

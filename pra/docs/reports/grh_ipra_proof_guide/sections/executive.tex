@@ -3,6 +3,8 @@
 
 \textbf{The existing GRH development is a collection of explicit arithmetic constructions joined by proved interfaces.} Its central technique is to replace the finite content of an analytic or algebraic argument by primitive-recursive terms, express its required correctness as formulas of an embedded intuitionistic arithmetic, and construct derivations of those formulas. The resulting library includes exact target reductions, arithmetic on finite representations of analytic quantities, certificate generation and checking, quantitative contour arguments, local determinant and Smith calculations, and substantial constructions tied to the source proof's original data.
 
+\update{A fifth part was added after the pinned revision: the directory \code{GRH/Completion}, 271 modules written against the completion plan. It is described in Section~\ref{sec:completion}. In brief, the interpretation of the sentence is proved in both directions, the prime supply and the uniform source basis are proved, the closed judgment follows from four named inputs about the report polynomials (\cdecl{CompletionFrontier}{grh_of_floors_and_guards}), and the terminal comparison is one scalar inequality (\cmod{TerminalScalarReduction}). The four inputs and the inequality are not proved, so the development remains conditional at its final assembly.}
+
 The most useful high-level division has four parts.
 \begin{enumerate}
 \item \textbf{The proof calculus and reusable arithmetic.} \code{ConciseIPRA} defines primitive-recursive syntax, formulas, arithmetic axioms, natural deduction, and semantics. \code{IPRADerivations/Core} and related foundations turn those rules into arithmetic, bounded iteration, search, sums, products, proof-producing algebraic automation, and quantitative representations.
@@ -12,6 +14,8 @@ The most useful high-level division has four parts.
 \end{enumerate}
 
 This organization explains both the size of the project and the characteristic shape of its proofs. The current GRH subtree contains \textbf{2,615 Lean files and 418,868 physical lines}. A mathematical step often has separate modules for its term definition, substitution law, object derivation, standard-model reading, clock estimate, and application to the original source. The split is meaningful: it allows a proved fact about one concrete program to be transported without losing its representation, precision, or source identity. The counts measure source organization, not a percentage of GRH completed.
+
+\update{At the update commit the GRH subtree has 2,886 Lean files and 477,517 physical lines. The other figures of this guide are those of the pinned revision.}
 
 \subsection*{The principal implemented chains}
 
@@ -30,6 +34,8 @@ The report consistently states which role is present. In particular, the final r
 \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/Riemann/StandardReading.lean}{9}{10}
 \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/Riemann/StandardReading.lean}{56}{64}
 \src{grh/Lean/grh/src/Statements.lean}{6}{16}
+
+\update{The two meanings are now connected by a checked theorem of the standard model, \cdecl{SemanticForward}{literal_grh_iff_dirichlet_grh}. It is a semantic theorem in the sense above and gives no derivation of the sentence.}
 
 \subsection*{Relation to the completion plan}
 

@@ -777,6 +777,8 @@ constructed level's arithmetic guards while retaining
 \code{allAvailable} as a distribution premise.
 \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderCofinalPrincipalLevel.lean}{137}{189}
 
+\update{That premise is now supplied. \cdecl{PrimeWindowTowerFinalSupply}{principal_norm_above_cutoff} is the same conclusion with no distribution premise, from a statement about primes in the dyadic windows of a fixed-base tower that is derived in the empty context (\cdecl{PrimeWindowTowerFinalSupply}{tower_supply}).}
+
 \subsection{Worked trace IV: the signed terminal cancellation}
 
 \code{TerminalSignedComparison} isolates the central algebra of the
@@ -914,6 +916,8 @@ explicit.
 \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderNearPowerBound.lean}{84}{114}
 \src{grh/Lean/grh/src/New/Reduction/MainInequality.lean}{89}{110}
 
+\update{The wrappers were generalized after the pinned revision: \code{paired_near_power_bound}, \code{cofinal_near_bound} and \code{near_bound_with_computed_places} take an independent \code{familyRank} with $1\le\code{familyRank}\le\dim$, and the former statement is the corollary \code{near_bound_at_auxiliary_rank}. Section~\ref{sec:completion-scalar} shows that the terminal comparison is equivalent to one scalar inequality, so the rank is a parameter of a method of proof.}
+
 \subsection{Cofinal wrappers and an explicit one-sided power bound}
 
 The cofinal modules turn the preceding configurable comparison into
@@ -1004,6 +1008,8 @@ congruence and scale arithmetic.
 
 The principal-level constructor offers another useful example of partial assembly already completed. \code{principal_norm_at_cofinal_base} derives the norm-data conclusion on the computed cofinal scales once it receives the exact \code{allAvailable} prime-window supply formula. Its other hypotheses are explicit arithmetic guards concerning the sources, the cutoff, a divisibility condition by sixteen, and the twist congruence. \code{cofinal_window_range} proves the bounds for the actual requested windows in powers of two. Thus the implementation has already fixed and verified much of the selection context; the remaining supply premise is a particular bounded statement about those windows.
 \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderCofinalPrincipalLevel.lean}{135}{189}
+
+\update{This boundary is closed. The windows of \code{cofinal_window_range} are among those covered by \cdecl{PrimeWindowTowerFinalSupply}{tower_supply}, whose threshold is an explicit term, and \cdecl{SelectedLevelFinalPrime}{selected_level_at_pi_bracket} carries the same supply to the final level.}
 
 Taken together, the window modules demonstrate three established techniques: replacing kernel arguments by exact finite moment recurrences, constructing a shared favorable cutoff by bounded selection, and making the order of scale and precision choices explicit in primitive-recursive programs. Their interfaces are detailed enough to show which numerical objects and estimates the determinant construction must use. They are an existing part of the proof architecture, with their own supplied conclusions and precisely stated input boundaries.
 
@@ -1110,6 +1116,8 @@ Still needed for this route & A single internal proof, with a free code for the 
 \end{tabularx}
 \end{center}
 The last row is not asserted to be impossible. It records the exact transition that the host construction alone does not supply. It also shows why replacing the host basis by a more convenient abstract existence lemma would be counterproductive unless that lemma produced a witness in the required finite representation.
+
+\update{The last row is now supplied. \cdecl{SourceCoefficientReductionUniqueSource}{source_search_result_closed} is a single closed derivation, with the diagram code, the fibre table, the shape and the profile quantified in the object language, that the marking search succeeds on every valid input. It does not use the host basis: it constructs the integer inverse of a pivot-triangular table and proves the expansion by a uniqueness argument inside the calculus (Section~\ref{sec:completion}).}
 
 
 \subsection{Local colength and change-of-level transport}
@@ -1253,3 +1261,5 @@ receiver still has its uniform report-production premise. This is the
 precise sense in which the already existing proof is both extensive and
 still conditional at the final assembly boundary.
 \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/RetainedCharacterPerronGRHEndpoint.lean}{479}{495}
+
+\update{At the update the receiver's premise is reduced further and is still not supplied. One open derivation uniform in the original parameters is needed for each of four statements: the floor on the principal source polynomial and the root guard of the retained characters, at the cutoffs $N$ and $2N$ (\cdecl{CompletionFrontier}{grh_of_floors_and_guards}). To the first category of this subsection one can now add the prime supply in the windows of a fixed-base tower, the success of the marking search on every valid input, and the circle cap of the retained Taylor tables; to the third, the equivalence of the sentence with the conventional statement about zeros.}
