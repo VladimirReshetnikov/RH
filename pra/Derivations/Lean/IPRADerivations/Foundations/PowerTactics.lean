@@ -798,6 +798,12 @@ private def runSubTactic (goalTy : Expr) (tac : TacticM Unit) : TacticM (Option 
 private def callIpraAlg? (st : EnvState) (a b : Expr) : TacticM (Option Expr) := do
   if ← isDefEqFast a b then
     return some (← mkEqReflPTm st.n st.Γ a)
+  for (h, φ) in st.hyps do
+    if let some (a', b') := matchFmEq? φ then
+      if (← isDefEqFast a' a) && (← isDefEqFast b' b) then
+        return some h
+      if (← isDefEqFast a' b) && (← isDefEqFast b' a) then
+        return some (← mkAppM ``pt_eq_symm #[h])
   let cA? ← closedNatEval? st.n st.Γ st.extraUnfold a 100_000_000
   let cB? ← closedNatEval? st.n st.Γ st.extraUnfold b 100_000_000
   if let (some (va, pfa), some (vb, pfb)) := (cA?, cB?) then
@@ -839,6 +845,18 @@ private def callIpraLe? (st : EnvState) (isLt : Bool) (a b : Expr) : TacticM (Op
   if !isLt then
     if ← isDefEqFast a b then
       return some (← mkLeReflPTm st.n st.Γ a)
+  for (h, φ) in st.hyps do
+    if !isLt then
+      if let some (a', b') := matchLe? φ then
+        if (← isDefEqFast a' a) && (← isDefEqFast b' b) then
+          return some h
+      else if let some (a', b') := matchLt? φ then
+        if (← isDefEqFast a' a) && (← isDefEqFast b' b) then
+          return some (← mkAppM ``LeanProofs.IPRA.le_of_lt #[h])
+    else
+      if let some (a', b') := matchLt? φ then
+        if (← isDefEqFast a' a) && (← isDefEqFast b' b) then
+          return some h
   let cA? ← closedNatEval? st.n st.Γ st.extraUnfold a 100_000_000
   let cB? ← closedNatEval? st.n st.Γ st.extraUnfold b 100_000_000
   if let (some (va, pfa), some (vb, pfb)) := (cA?, cB?) then
@@ -1427,9 +1445,8 @@ private def proveSingleFactorLe? (st : EnvState) (fL fR : PowFactor) : TacticM (
   let ftL ← factorExpr fL
   let ftR ← factorExpr fR
   if ← isDefEqFast fL.base fR.base then
-    if let some eqE ← callIpraAlg? st fL.exp fR.exp then
-      let pf ← mkAppM ``pt_congr_pw #[← mkEqReflPTm st.n st.Γ fL.base, eqE]
-      return some (← mkAppM ``pt_le_of_eq #[pf])
+    if ← isDefEqFast fL.exp fR.exp then
+      return some (← mkLeReflPTm st.n st.Γ ftL)
     if matchPTmOne? fL.exp then
       if let some he1 ← callIpraLe? st false (← mkPTmOne st.n) fR.exp then
         let pf1 ← mkAppOptM ``pt_pw_one_left #[some st.n, some st.Γ, some fL.base]
@@ -1438,6 +1455,9 @@ private def proveSingleFactorLe? (st : EnvState) (fL fR : PowFactor) : TacticM (
     if let some hPos ← callPosOrAlg st fL.base then
       if let some he ← callIpraLe? st false fL.exp fR.exp then
         return some (← mkAppM ``pt_pw_le_pw_exp #[hPos, he])
+    if let some eqE ← callIpraAlg? st fL.exp fR.exp then
+      let pf ← mkAppM ``pt_congr_pw #[← mkEqReflPTm st.n st.Γ fL.base, eqE]
+      return some (← mkAppM ``pt_le_of_eq #[pf])
     return none
   -- Distinct bases: fast-path numerals vs general `le fL.base fR.base`
   let baseLeOpt? ← do
