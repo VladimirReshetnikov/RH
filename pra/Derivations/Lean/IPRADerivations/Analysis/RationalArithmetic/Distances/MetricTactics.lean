@@ -754,7 +754,8 @@ private def matchAp3? (e : Expr) : Option (Expr × Expr × Expr × Expr) :=
 
 private partial def congrGo (eqHints : Array (Expr × Expr × Expr))
     (extras : Array Expr) (userLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma))
-    (emitLeafSubgoal : Bool) (g : MVarId) (fuel : Nat := 16) : TacticM (Array MVarId) := do
+    (emitLeafSubgoal : Bool) (g : MVarId) (fuel : Nat := 16)
+    (useAlgFallback : Bool := true) : TacticM (Array MVarId) := do
   let some (n, Γ, φ) ← parsePrfExpr? (← g.getType) | return #[g]
   let some (lhs, rhs) := matchFmEq? φ | return #[g]
   let lhs ← instantiateMVars lhs
@@ -776,14 +777,14 @@ private partial def congrGo (eqHints : Array (Expr × Expr × Expr))
     let g1 ← mkEqMVar n Γ l1 r1
     let g2 ← mkEqMVar n Γ l2 r2
     g.assign (← mkAppOptM thm #[some n, some Γ, some l1, some r1, some l2, some r2, some g1, some g2])
-    let s1 ← congrGo eqHints extras userLs emitLeafSubgoal g1.mvarId! (fuel - 1)
-    let s2 ← congrGo eqHints extras userLs emitLeafSubgoal g2.mvarId! (fuel - 1)
+    let s1 ← congrGo eqHints extras userLs emitLeafSubgoal g1.mvarId! (fuel - 1) useAlgFallback
+    let s2 ← congrGo eqHints extras userLs emitLeafSubgoal g2.mvarId! (fuel - 1) useAlgFallback
     return s1 ++ s2
 
   let split1 (thm : Name) (l1 r1 : Expr) : TacticM (Array MVarId) := do
     let g1 ← mkEqMVar n Γ l1 r1
     g.assign (← mkAppOptM thm #[some n, some Γ, some l1, some r1, some g1])
-    congrGo eqHints extras userLs emitLeafSubgoal g1.mvarId! (fuel - 1)
+    congrGo eqHints extras userLs emitLeafSubgoal g1.mvarId! (fuel - 1) useAlgFallback
 
   -- Metric & rational binary operators
   if lhs.isAppOfArity ``LeanProofs.IPRA.Analysis.GaussianRationalHorner.qadd 3 &&
@@ -836,15 +837,15 @@ private partial def congrGo (eqHints : Array (Expr × Expr × Expr))
       if ← isDefEqFast f1 f2 then
         let g1 ← mkEqMVar n Γ a1 a2
         g.assign (← mkAppOptM ``mt_congr_ap1 #[some n, some Γ, some f1, some a1, some a2, some g1])
-        return ← congrGo eqHints extras userLs emitLeafSubgoal g1.mvarId! (fuel - 1)
+        return ← congrGo eqHints extras userLs emitLeafSubgoal g1.mvarId! (fuel - 1) useAlgFallback
   if let some (f1, a1, b1) := matchAp2? lhs then
     if let some (f2, a2, b2) := matchAp2? rhs then
       if ← isDefEqFast f1 f2 then
         let g1 ← mkEqMVar n Γ a1 a2
         let g2 ← mkEqMVar n Γ b1 b2
         g.assign (← mkAppOptM ``mt_congr_ap2 #[some n, some Γ, some f1, some a1, some a2, some b1, some b2, some g1, some g2])
-        return (← congrGo eqHints extras userLs emitLeafSubgoal g1.mvarId! (fuel - 1)) ++
-          (← congrGo eqHints extras userLs emitLeafSubgoal g2.mvarId! (fuel - 1))
+        return (← congrGo eqHints extras userLs emitLeafSubgoal g1.mvarId! (fuel - 1) useAlgFallback) ++
+          (← congrGo eqHints extras userLs emitLeafSubgoal g2.mvarId! (fuel - 1) useAlgFallback)
   if let some (f1, a1, b1, c1) := matchAp3? lhs then
     if let some (f2, a2, b2, c2) := matchAp3? rhs then
       if ← isDefEqFast f1 f2 then
@@ -852,15 +853,16 @@ private partial def congrGo (eqHints : Array (Expr × Expr × Expr))
         let g2 ← mkEqMVar n Γ b1 b2
         let g3 ← mkEqMVar n Γ c1 c2
         g.assign (← mkAppOptM ``mt_congr_ap3 #[some n, some Γ, some f1, some a1, some a2, some b1, some b2, some c1, some c2, some g1, some g2, some g3])
-        return (← congrGo eqHints extras userLs emitLeafSubgoal g1.mvarId! (fuel - 1)) ++
-          (← congrGo eqHints extras userLs emitLeafSubgoal g2.mvarId! (fuel - 1)) ++
-          (← congrGo eqHints extras userLs emitLeafSubgoal g3.mvarId! (fuel - 1))
+        return (← congrGo eqHints extras userLs emitLeafSubgoal g1.mvarId! (fuel - 1) useAlgFallback) ++
+          (← congrGo eqHints extras userLs emitLeafSubgoal g2.mvarId! (fuel - 1) useAlgFallback) ++
+          (← congrGo eqHints extras userLs emitLeafSubgoal g3.mvarId! (fuel - 1) useAlgFallback)
 
   -- Algebraic fallback via `ipra_alg`
-  let closed ← runSubgoalTactic g do
-    let ok ← tryCloseBranch extras (evalAlg userLs)
-    unless ok do throwError "ipra_alg failed on leaf"
-  if closed then return #[]
+  if useAlgFallback then
+    let closed ← runSubgoalTactic g do
+      let ok ← tryCloseBranch extras (evalAlg userLs)
+      unless ok do throwError "ipra_alg failed on leaf"
+    if closed then return #[]
   if emitLeafSubgoal then return #[g]
   throwError "ipra_qcongr: could not prove `{lhs} ≐ {rhs}`"
 
@@ -880,13 +882,13 @@ private def extractEqHints (allHints : Array (Expr × Expr)) : MetaM (Array (Exp
       eqs := eqs.push (u, v, h)
   return eqs
 
-private def proveEqPure? (ctx : MetricCtx) (a b : Expr) : TacticM (Option Expr) := do
+private def proveEqPure? (ctx : MetricCtx) (a b : Expr) (useAlgFallback : Bool := true) : TacticM (Option Expr) := do
   if ← isDefEqFast a b then
     return some (← mkEqRefl ctx.n ctx.Γ a)
   let m ← mkEqMVar ctx.n ctx.Γ a b
   let st ← saveState
   try
-    let rem ← congrGo ctx.eqHints ctx.extras ctx.userLs false m.mvarId! 16
+    let rem ← congrGo ctx.eqHints ctx.extras ctx.userLs false m.mvarId! 16 useAlgFallback
     if rem.isEmpty then
       return some (← instantiateMVars m)
     restoreState st
@@ -902,6 +904,18 @@ private def solveSideEqGoal (ctx : MetricCtx) (a b : Expr) : TacticM Expr := do
   let rem ← congrGo ctx.eqHints ctx.extras ctx.userLs true m.mvarId! 16
   for r in rem do ctx.subgoals.modify (·.push r)
   return m
+
+private def solveRadEqGoal (ctx : MetricCtx) (a b : Expr) : TacticM Expr := do
+  if ← isDefEqFast a b then return ← mkEqRefl ctx.n ctx.Γ a
+  let m ← mkEqMVar ctx.n ctx.Γ a b
+  let st ← saveState
+  let ok ← runSubgoalTactic m.mvarId! do
+    if ← tryCloseBranch ctx.extras (evalTactic (← `(tactic| ipra_ring))) then return
+    if ← tryCloseBranch ctx.extras (evalAlg ctx.userLs) then return
+    throwError "rad eq fast failed"
+  if ok then return ← instantiateMVars m
+  restoreState st
+  solveSideEqGoal ctx a b
 
 private def solvePosGoal (ctx : MetricCtx) (target : Expr) : TacticM Expr := do
   if let some pf ← proveMetricPos? ctx.n ctx.Γ target ctx.posHints ctx.userSet then
@@ -993,23 +1007,52 @@ private partial def coerceFinish (ctx : MetricCtx) (gForm : MetricForm) (allowRa
     let pfAligned ← do
       if dirFwd && dirFwdW then pure curPf
       else
-        let eqRev1 ← proveEqPure? ctx w1 z2
-        let eqRev2 ← proveEqPure? ctx z1 w2
-        if eqRev1.isSome && eqRev2.isSome then
-          let hB ← solvePosGoal ctx B
-          let sym ← mkDistSymm n Γ z1 w1 A B hB curPf
-          mkDistCongr n Γ w1 z2 z1 w2 A A B B eqRev1.get! eqRev2.get!
-            (← mkEqRefl n Γ A) (← mkEqRefl n Γ B) sym
-        else
-          let ez ← solveSideEqGoal ctx z1 z2
-          let ew ← solveSideEqGoal ctx w1 w2
-          mkDistCongr n Γ z1 z2 w1 w2 A A B B ez ew
+        let eqFwd1 ←
+          if dirFwd then pure (some (← mkEqRefl n Γ z1))
+          else proveEqPure? ctx z1 z2 false
+        let eqFwd2 ←
+          if dirFwdW then pure (some (← mkEqRefl n Γ w1))
+          else proveEqPure? ctx w1 w2 false
+        if eqFwd1.isSome && eqFwd2.isSome then
+          mkDistCongr n Γ z1 z2 w1 w2 A A B B eqFwd1.get! eqFwd2.get!
             (← mkEqRefl n Γ A) (← mkEqRefl n Γ B) curPf
+        else
+          let eqRev1 ←
+            if rev1 then pure (some (← mkEqRefl n Γ w1))
+            else proveEqPure? ctx w1 z2 false
+          let eqRev2 ←
+            if revW then pure (some (← mkEqRefl n Γ z1))
+            else proveEqPure? ctx z1 w2 false
+          if eqRev1.isSome && eqRev2.isSome then
+            let hB ← solvePosGoal ctx B
+            let sym ← mkDistSymm n Γ z1 w1 A B hB curPf
+            mkDistCongr n Γ w1 z2 z1 w2 A A B B eqRev1.get! eqRev2.get!
+              (← mkEqRefl n Γ A) (← mkEqRefl n Γ B) sym
+          else
+            let revAlg? ←
+              if !dirFwd && !dirFwdW then
+                match ← proveEqPure? ctx w1 z2 true with
+                | some e1 =>
+                  match ← proveEqPure? ctx z1 w2 true with
+                  | some e2 => pure (some (e1, e2))
+                  | none => pure none
+                | none => pure none
+              else pure none
+            if let some (e1, e2) := revAlg? then
+              let hB ← solvePosGoal ctx B
+              let sym ← mkDistSymm n Γ z1 w1 A B hB curPf
+              mkDistCongr n Γ w1 z2 z1 w2 A A B B e1 e2
+                (← mkEqRefl n Γ A) (← mkEqRefl n Γ B) sym
+            else
+              let ez ← solveSideEqGoal ctx z1 z2
+              let ew ← solveSideEqGoal ctx w1 w2
+              mkDistCongr n Γ z1 z2 w1 w2 A A B B ez ew
+                (← mkEqRefl n Γ A) (← mkEqRefl n Γ B) curPf
     if (← isDefEqFast A C) && (← isDefEqFast B D) then
       return pfAligned
     unless allowRadRelax do
-      let eA ← solveSideEqGoal ctx A C
-      let eB ← solveSideEqGoal ctx B D
+      let eA ← solveRadEqGoal ctx A C
+      let eB ← solveRadEqGoal ctx B D
       return ← mkDistCongr n Γ z2 z2 w2 w2 A C B D
         (← mkEqRefl n Γ z2) (← mkEqRefl n Γ w2) eA eB pfAligned
     if ← isDefEqFast B D then
@@ -1035,8 +1078,8 @@ private partial def coerceFinish (ctx : MetricCtx) (gForm : MetricForm) (allowRa
     if (← isDefEqFast A C) && (← isDefEqFast B D) then
       return pfAligned
     unless allowRadRelax do
-      let eA ← solveSideEqGoal ctx A C
-      let eB ← solveSideEqGoal ctx B D
+      let eA ← solveRadEqGoal ctx A C
+      let eB ← solveRadEqGoal ctx B D
       return ← mkBoundCongr n Γ z2 z2 A C B D (← mkEqRefl n Γ z2) eA eB pfAligned
     if ← isDefEqFast B D then
       let hB ← solvePosGoal ctx B
@@ -1739,5 +1782,17 @@ private theorem test_bound_arith_v12 {n : ℕ} {Γ : List (Fm PTm n)} (s t₁ u 
   refine .andI ?_ ?_
   · ipra_bound_arith with [heq]
   · ipra_bound_arith
+
+private theorem test_v121 {n : ℕ} {Γ : List (Fm PTm n)} (x z z' V C A B : PTm n)
+    (hB : Γ ⊢[PRAAx] le one B) (hV : Γ ⊢[PRAAx] le V B)
+    (hz : Γ ⊢[PRAAx] z ≐ z')
+    (hcomm : Γ ⊢[PRAAx] distanceBounded x z (B + A) (B * A))
+    (hd : Γ ⊢[PRAAx] distanceBounded z x (V * C) B) :
+    Γ ⊢[PRAAx] distanceBounded x z (A + B) (A * B) ⋏ distanceBounded z' x (B * C) B := by
+  let x' := x
+  have _hx' : Γ ⊢[PRAAx] distanceBounded z' x' (B * C) B := by ipra_radius_mono hd with [hz]
+  refine .andI ?_ ?_
+  · ipra_dist_congr hcomm
+  · exact _hx'
 
 end LeanProofs.IPRA.Analysis.MetricTactics.SelfTests
