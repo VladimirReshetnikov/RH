@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawCharacterFractionalBlock
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarticDyadicTail
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRationalMatrixFiniteSums
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
 /-! Uniform finite tails of the actual retained Dirichlet sampler at a
 rational real part strictly above one, with an explicit dyadic cutoff. -/
@@ -14,10 +15,8 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive subst_unit bounded_radius_mono)
 open GaussianRationalMetric (distanceBounded)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_radius_mono_same)
 open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianRationalFiniteSum (sum sum_index_congr sum_canonical)
-open GaussianRationalHorner (positive_product)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalSyntheticDivision (qadd_sub_cancel qsub_congr)
 open GeneratedExponentTables (count subst_count)
@@ -79,8 +78,7 @@ private theorem path_step (q o c K p a b u v den M t : PTm n)
   · let Δ := le M S :: Γ
     have before := sum_index_congr body (clipped_end M b t (Prf.hyp0 : Δ ⊢[PRAAx] _)) (.eqRefl x)
     have after := sum_index_congr body (clipped_end M b (succ t) (le_trans Prf.hyp0 step.wk)) (.eqRefl x)
-    exact distance_congr after.eqSymm before.eqSymm (.eqRefl _) (.eqRefl _)
-      (distance_radius_mono_same (unit_positive _) (zero_le _) (distance_refl_zero _ _ (unit_positive _)))
+    ipra_radius_mono (distance_refl_zero (sum body M x) (unit t) (by ipra_metric_pos)) with [after, before]
   · let Δ := le S M :: Γ
     have hm : Δ ⊢[PRAAx] le S M := Prf.hyp0
     have hs : Δ ⊢[PRAAx] le S T := by
@@ -94,7 +92,7 @@ private theorem path_step (q o c K p a b u v den M t : PTm n)
     have rng := RawCharacterFractionalBlock.scaled_block_bound q o c K p a b u v den S L t (unit b)
       hq.wk ho.wk hc.wk hp.wk hb.wk ha.wk hd.wk (le_refl _) hL
     have widened := bounded_radius_mono _ _ _ (two*unit b) (unit t)
-      (positive_product _ _ (Common.one_le_succ (num 15)) (unit_positive _)) (unit_positive _)
+      (by ipra_metric_pos) (by ipra_metric_pos)
       (le_congr (by ipra_ring) (by ipra_ring)
         (mul_le_mul_right (unit b*unit t) (le_of_eq_add (d := num 15) (by ipra_ring) :
           Δ ⊢[PRAAx] le (num 17) (two*num 16)))) rng
@@ -134,8 +132,9 @@ theorem finite_tail (q o c K p a b u v den M t : PTm n)
     have advance := congrInst2 (Γ := Δ) path (add_succ (sh t) j) (.eqRefl (pairT (sh M) (pairT (sh b) z)))
     have prev := path_at (Γ := Δ) (sh M) (sh b) k z
     have next := advance.eqTrans (path_at (sh M) (sh b) (succ k) z)
-    simpa only [Δ,k,j,z,sh,Syn.shift,y,x,C,subst_pairT,subst_prefixData,subst_unit,PTm.subst_mul,two,one,PTm.subst_succ,PTm.subst_zero]
-      using distance_congr next.eqSymm prev.eqSymm (.eqRefl _) (.eqRefl _) h
+    simp only [Syn.shift,y,x,C,subst_pairT,subst_prefixData,subst_unit,PTm.subst_mul,two,one,PTm.subst_succ,PTm.subst_zero]
+    dsimp only [Δ, j, k, z, sh, Syn.shift] at h next prev
+    ipra_dist_congr h with [next, prev]
   have dist := geometric_path_bound path y t M C rows
   have hmend : Γ ⊢[PRAAx] le M (cutoff b (t+M)) := by
     have l := le_trans (le_add_left M t) (le_congr (Common.mul_one_right (t+M)) (.eqRefl _) (mul_le_mul_left (t+M) hb))
@@ -143,14 +142,11 @@ theorem finite_tail (q o c K p a b u v den M t : PTm n)
       (pw_le_pw_exp (Common.one_le_succ one) l)
   have left := (path_at M b (t+M) x).eqTrans (sum_index_congr body (clipped_end M b (t+M) hmend) (.eqRefl x))
   have right := (path_at M b t x).eqTrans (sum_index_congr body (clipped_at M b t hm) (.eqRefl x))
-  have sharp := distance_congr left right (.eqRefl _) (.eqRefl _) dist
   have before : Γ ⊢[PRAAx] le (pred (unit M)) (unit M) :=
     le_congr (.eqRefl _) (Common.pos_of_one_le (unit_positive M)).eqSymm (le_succ_self _)
-  apply distance_radius_mono _ _ _ _ (num 4*unit b) (unit t) (unit_positive (t+M)) (unit_positive t) _ sharp
   have pay := mul_le_mul_left (num 4*unit b*unit t) before
-  have l : Γ ⊢[PRAAx] num 4*unit b*unit t*pred (unit M) ≐ (two*C*pred (unit M))*unit t := by
-    dsimp only [C]; ipra_ring
-  have r : Γ ⊢[PRAAx] num 4*unit b*unit t*unit M ≐ (num 4*unit b)*(unit t*unit M) := by ipra_ring
-  exact le_congr l (r.eqTrans (congrMul (.eqRefl _) (pw_add two t M).eqSymm)) pay
+  have hpow : Γ ⊢[PRAAx] unit (t+M) ≐ unit t * unit M := pw_add two t M
+  dsimp only [C] at dist
+  ipra_radius_mono dist with [left, right, pay, hpow]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RawCharacterFractionalTail

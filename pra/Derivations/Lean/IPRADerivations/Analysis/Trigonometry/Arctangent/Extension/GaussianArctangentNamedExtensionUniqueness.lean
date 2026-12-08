@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.Trigonometry.Arctangent.Extension.GaussianArctangentNamedExtension
 import IPRADerivations.Analysis.Trigonometry.Arctangent.Inverse.Correctness.GaussianArctangentInverseUniqueness
 import IPRADerivations.Analysis.Trigonometry.Arctangent.Extension.GaussianArctangentExtensionRange
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
 /-!
 # Injectivity and the left inverse of the named arctangent
@@ -29,7 +30,6 @@ open GaussianEuclideanDistanceName (pointCN)
 open GaussianExponentialReference (dyadic_weaken)
 open GaussianNameEquivalence (crossEquivalent cross_at)
 open GaussianNamedDiagonalRate (diagonalRate cross_of_diagonal_rate)
-open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_triangle_same)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (distanceBounded)
 open RationalValueBounds (radius radius_mono radius_symmetric)
@@ -79,12 +79,10 @@ private theorem injectivity_bound (f g a b c d : PR 2) (p x y : PTm n)
     exact RationalValueBounds.radius_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _) h
   have slide := retimed_parameter_distance p r A B C D (num 6) (clock_later p)
     s.andE₁ t.andE₁ s.andE₂.andE₁ t.andE₂.andE₁ ruv
-  have shifted_pair : Γ ⊢[PRAAx] distanceBounded (ap2 f r x) (ap2 g r y) (num 8) U :=
-    distance_congr s.andE₂.andE₂.eqSymm t.andE₂.andE₂.eqSymm (by ipra_ring) (.eqRefl _) slide
-  have left := observation_retime f p r x hf (clock_later p)
-  have right := distance_symmetric _ _ _ _ hU (observation_retime g p r y hg (clock_later p))
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-    (distance_triangle_same _ _ _ _ _ _ hU (distance_triangle_same _ _ _ _ _ _ hU left shifted_pair) right)
+  have shifted_pair : Γ ⊢[PRAAx] distanceBounded (ap2 f r x) (ap2 g r y) (num 8) U := by
+    ipra_dist_congr slide with [s.andE₂.andE₂, t.andE₂.andE₂]
+  ipra_metric_chain [observation_retime f p r x hf (clock_later p), shifted_pair,
+    observation_retime g p r y hg (clock_later p)]
 
 theorem original_extension_injective (f g a b c d : PR 2) (x y : PTm n)
     (hf : Γ ⊢[PRAAx] pointCN f x) (hg : Γ ⊢[PRAAx] pointCN g y)
@@ -118,7 +116,8 @@ private theorem raw_left_inverse_error (f a b : PR 2) (p x z : PTm n)
       (RationalValueBounds.radius_triangle_same (unit_positive p) first second)
   have d := retimed_parameter_distance p r A B C D (num 10) (clock_later p)
     (mesh_positive p) s.andE₁ (index_le F p x) s.andE₂.andE₁ summed
-  exact distance_congr (.eqRefl _) s.andE₂.andE₂.eqSymm (by ipra_ring) (.eqRefl _) d
+  dsimp only [raw]
+  ipra_dist_congr d with [s.andE₂.andE₂]
 
 private theorem left_inverse_bound (f a b : PR 2) (p x z : PTm n)
     (hf : Γ ⊢[PRAAx] pointCN f x) (hs : Γ ⊢[PRAAx] selected f a b x) (hi : Γ ⊢[PRAAx] input (nameF f) x z) :
@@ -129,11 +128,9 @@ private theorem left_inverse_bound (f a b : PR 2) (p x z : PTm n)
   let r := clock q
   have hq : Γ ⊢[PRAAx] le p q := le_add_right _ _
   have hr := le_trans hq (clock_later q)
-  have hU := unit_positive (Γ := Γ) p
   have first := dyadic_weaken _ _ _ p q hq (raw_left_inverse_error f a b q x z hs hi)
-  have second := distance_symmetric _ _ _ _ hU (observation_retime f p r x hf hr)
-  exact distance_congr (GaussianArctangentNamedInverse.name_at (nameF f) p x).eqSymm
-    (.eqRefl _) (by ipra_ring) (.eqRefl _) (distance_triangle_same _ _ _ _ _ _ hU first second)
+  ipra_metric_chain [first, observation_retime f p r x hf hr] with
+    [GaussianArctangentNamedInverse.name_at (nameF f) p x]
 
 theorem original_left_inverse (f a b : PR 2) (x z : PTm n)
     (hf : Γ ⊢[PRAAx] pointCN f x) (hs : Γ ⊢[PRAAx] selected f a b x) (hi : Γ ⊢[PRAAx] input (nameF f) x z) :

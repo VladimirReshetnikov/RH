@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderPositiveLaplaceBarrierPower
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderPositiveLaplaceExponentialRepresentative
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianNonnegativePowerDistance
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
 /-! Independent cofinal comparison of the finite positive barrier and
 twice the original rational logarithm's exponential. -/
@@ -17,7 +18,6 @@ open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_multiply radiu
 open GaussianFastValueCut (exponent query_budget)
 open GaussianPositiveExponentialTermBound (actual_positive_fraction)
 open GaussianPositiveRealArithmetic (positive_multiply)
-open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_radius_mono distance_triangle_same)
 open GaussianRationalHorner (qmul ofGaussian_canonical)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalPowerDifference (budget power_distance_bound)
@@ -68,8 +68,8 @@ theorem doubled_power_against_target (a b j w q : PTm n) (ha : Γ ⊢[PRAAx] le 
   have near := GaussianNameEquivalence.cross_diagonal_at q eq
   have powNear := power_distance_bound u v R two (unit q) w pD uB vB near
   have powOrig := PrimeRemainderPositiveLaplaceRationalExponential.sample_power_error q a b j w ha hb hw
-  have joined : Γ ⊢[PRAAx] distanceBounded (power u w) W C (unit q) :=
-    distance_triangle_same _ _ _ _ _ _ pD powNear powOrig
+  have joined : Γ ⊢[PRAAx] distanceBounded (power u w) W C (unit q) := by
+    ipra_metric_chain [powNear, powOrig]
   have scaled := distance_mul_left_one pD (radius_bounded H one (le_refl one)) joined
   have hA := pw_one_le ha j
   have l : Γ ⊢[PRAAx] qmul (radiusPoint H one) (power u w) ≐ power (doubledExponential a b j w q) w :=
@@ -79,7 +79,8 @@ theorem doubled_power_against_target (a b j w q : PTm n) (ha : Γ ⊢[PRAAx] le 
   have r : Γ ⊢[PRAAx] qmul (radiusPoint H one) W ≐ PrimeRemainderPositiveLaplaceBarrierPower.target a b j w :=
     (radius_multiply H one (pw b j) (pw a j) (le_refl one) hA).eqTrans
       (radius_congr (mul_comm _ _) (one_mul _))
-  exact distance_congr l r (.eqRefl _) (.eqRefl _) scaled
+  dsimp only [exponentialCost]
+  ipra_dist_congr scaled with [l, r]
 
 def powerPrecision (k r : PTm n) : PTm n := r*succ k+one
 
@@ -111,23 +112,16 @@ theorem observations_agree (a b j k r p q : PTm n)
   let D := unit (powerPrecision k r)
   let B := pw (unit r) w
   let T := PrimeRemainderPositiveLaplaceBarrierPower.target a b j w
-  have hD := unit_positive (Γ := Γ) (powerPrecision k r)
   have hB := pw_one_le (unit_positive (Γ := Γ) r) w
   have hW := Common.one_le_succ (Γ := Γ) k
   have raw := sample_power_against_target a b j k p ha hb
   have signed := doubled_power_against_target a b j w q (le_trans hb ha) hb hW
-  have P : Γ ⊢[PRAAx] distanceBounded (power U w) T one D :=
-    distance_radius_mono _ _ _ _ _ _ (unit_positive p) hD
-      (le_congr (.eqRefl _) (one_mul _).eqSymm
-        (all_later_paid (PrimeRemainderPositiveLaplaceBarrierPower.powerCost k) (powerPrecision k r) p hp)) raw
-  have Q : Γ ⊢[PRAAx] distanceBounded (power V w) T one D :=
-    distance_radius_mono _ _ _ _ _ _ (unit_positive q) hD
-      (le_congr (.eqRefl _) (one_mul _).eqSymm
-        (all_later_paid (exponentialCost a b j w) (powerPrecision k r) q hq)) signed
-  have powerNear := distance_triangle_same _ _ _ _ _ _ hD P (distance_symmetric _ _ _ _ hD Q)
-  have pay : Γ ⊢[PRAAx] le ((one+one)*B) (one*D) :=
-    le_congr (by ipra_ring) ((precision_read k r).eqSymm.eqTrans (one_mul D).eqSymm) (le_refl (two*B))
-  have bound := distance_radius_mono _ _ _ _ _ _ hD hB pay powerNear
+  have P : Γ ⊢[PRAAx] distanceBounded (power U w) T one D := by
+    ipra_radius_mono raw with [all_later_paid (PrimeRemainderPositiveLaplaceBarrierPower.powerCost k) (powerPrecision k r) p hp]
+  have Q : Γ ⊢[PRAAx] distanceBounded (power V w) T one D := by
+    ipra_radius_mono signed with [all_later_paid (exponentialCost a b j w) (powerPrecision k r) q hq]
+  have bound : Γ ⊢[PRAAx] distanceBounded (power U w) (power V w) one B := by
+    ipra_metric_chain [P, Q] with [hB, precision_read k r]
   exact GaussianNonnegativePowerDistance.inverse_unit_power_distance U V w (unit r)
     (ofGaussian_canonical _ _ (unit_positive p)) (GaussianRationalHorner.qmul_canonical _ _)
     (actual_positive_fraction (barrier a b j w (unit p)) (unit p) (unit_positive p))

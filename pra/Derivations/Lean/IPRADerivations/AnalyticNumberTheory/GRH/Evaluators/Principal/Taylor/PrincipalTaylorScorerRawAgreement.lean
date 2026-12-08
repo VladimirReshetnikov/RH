@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Taylor.PrincipalTaylorVertexAgreement
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.RightLine.PrincipalRightGridFormula
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
 /-! Compare the original principal scorer with one raw sampling schedule
 at every active vertex. The resolution pays the original sampling stage. -/
@@ -15,8 +16,6 @@ open LeanProofs.IPRA.Foundations.DemandClosure (maximum maximum_left maximum_rig
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianExponentialReference (unit_monotone)
-open GaussianRationalDistanceOrder
-  (distance_congr distance_radius_mono distance_radius_mono_den distance_symmetric distance_triangle_same)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open GeneratedVertexNormSamples (principalValue subst_principalValue vertexValues values_zero)
@@ -112,19 +111,19 @@ theorem against_stage (q J s S H i j k : PTm n)
       (var 8) (var 9) (var 10) : PTm 11) with [.eqRefl _,.eqRefl _,.eqRefl _,.eqRefl _,.eqRefl _,
         .eqRefl _,.eqRefl _,.eqRefl _,.eqRefl _,.eqRefl _,e] using [subst_rawCorrected]
   have ht : Γ ⊢[PRAAx] le t u := le_trans (le_add_right _ _) (le_succ_self _)
-  have hU := unit_positive (Γ := Γ) t
-  have raw := distance_radius_mono_den hU (unit_monotone ht)
-    (distance_congr raw_eq read (.eqRefl _) (.eqRefl _) start)
+  let start' : Γ ⊢[PRAAx] distanceBounded (rawCorrected N q K P i S j (S*H) S (anchor J) z)
+      (principalValue q J r z) (comparisonCost q (anchor J)) (unit u) := start
+  have raw : Γ ⊢[PRAAx] distanceBounded (rawSample q J s S H i j)
+      (entry (vertexValues q J r S H i j) zero) (comparisonCost q (anchor J)) (unit t) := by
+    ipra_radius_mono start' with [raw_eq, read, unit_monotone ht]
   have floor := retiming_stage_paid (Γ := Γ) q J s H
   have reference := principal_slot q J t S H i j r hq hS hl hr hj hH floor
   have stored := principal_slot q J t S H i j k hq hS hl hr hj hH (le_trans floor hk)
-  have cross := distance_triangle_same _ _ _ _ _ _ hU raw
-    (distance_triangle_same _ _ _ _ _ _ hU reference (distance_symmetric _ _ _ _ hU stored))
-  have paid : Γ ⊢[PRAAx] le (C*unit s) (one*unit t) :=
-    le_congr (.eqRefl _) (((mul_comm _ _).eqTrans (pw_add two s (binaryLength C)).eqSymm).eqTrans (one_mul _).eqSymm)
+  have paid : Γ ⊢[PRAAx] le (C*unit s) (unit t) :=
+    le_congr (.eqRefl _) ((mul_comm _ _).eqTrans (pw_add two s (binaryLength C)).eqSymm)
       (mul_le_mul_right (unit s) (binary_length_correct C).andE₁)
-  exact distance_radius_mono _ _ _ _ _ _ hU (unit_positive s) paid
-    (distance_congr (.eqRefl _) (.eqRefl _) (by unfold C budget; ipra_ring) (.eqRefl _) cross)
+  dsimp only [C, budget] at paid
+  ipra_metric_chain [raw, reference, stored] with [paid]
 
 /-- The original prescribed resolution can be used whenever its
 unchanged stage already reaches the required raw comparison floor. -/
@@ -145,8 +144,9 @@ theorem against_scorer (q J s L H D i j : PTm n)
     le_trans (denominator_le_of_active q L H D i hl)
       (mul_le_mul_right i (le_of_eq_add (d := num 30) (by ipra_ring)))
   have top : Γ ⊢[PRAAx] le j (two*(S*H)) := le_congr (.eqRefl _) (by ipra_ring) hj
-  exact distance_congr (.eqRefl _) (values_zero q J k (centeredVertex J S H i j)) (.eqRefl _) (.eqRefl _)
-    (against_stage q J s S H i j k hq hS left hr top hH hstage)
+  have stage := against_stage q J s S H i j k hq hS left hr top hH hstage
+  dsimp only [GeneratedVertexNormSamples.vertexValues] at stage
+  ipra_dist_congr stage with [values_zero q J k (centeredVertex J S H i j)]
 
 /-- Any resolution meeting the explicit dyadic floor pays the exact
 sampling stage used by the original scorer. -/

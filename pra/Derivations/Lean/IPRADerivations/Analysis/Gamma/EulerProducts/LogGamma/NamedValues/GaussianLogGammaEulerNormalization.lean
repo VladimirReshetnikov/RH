@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Gamma.EulerProducts.LogGamma.RationalCharts.GaussianLogGammaEulerRepresentation
 import IPRADerivations.Analysis.Stirling.GammaIncrements.GaussianStirlingGammaFractionalIncrementLogGap
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
 /-!
 # Normalization of the cofinal Euler logarithm at one
@@ -31,9 +32,8 @@ open GaussianNamedDifferenceQuotientProperness (difference_proper)
 open GaussianNamedFiniteProductFamilyCongruence (equalRows)
 open GaussianNamedGammaHalfShift (add_cross)
 open GaussianPositiveRationalLogarithm (logF)
-open GaussianRationalHorner (ofGaussian positive_product qzero)
+open GaussianRationalHorner (ofGaussian qzero)
 open GaussianRationalMetric (distanceBounded qsub)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same)
 open GaussianRationalSyntheticDivision (qone)
 open GaussianRightHalfPlaneLogarithm (source)
 open Products (fact)
@@ -157,25 +157,19 @@ theorem original_head_at_one (N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
 
 private theorem harmonic_gap (p N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] distanceBounded (qsub (ap2 H p (HL N one)) (ap2 H p (HL (succ N) one))) qzero one N := by
-  let u := ap2 H p (HL N one)
-  let v := ap2 H p (HL (succ N) one)
-  have hn : Γ ⊢[PRAAx] le two (succ N) :=
-    le_congr (by ipra_ring) (by ipra_ring) (add_le_add_right one hN)
-  have gap := GaussianStirlingGammaFractionalIncrementLogGap.log_gap (succ N) p hn
-  have pred := pred_succ (Γ := Γ) N
-  have exactGap : Γ ⊢[PRAAx] distanceBounded v u one N :=
-    distance_congr (.eqRefl _) (congrAp2 H (.eqRefl _) (congrPairT pred (.eqRefl _))) (.eqRefl _) pred gap
-  exact (GaussianReconstructionRoots.distance_zero_iff _ _ _ hN).iffMpr (distance_symmetric _ _ _ _ hN exactGap)
+  have hn : Γ ⊢[PRAAx] le two (succ N) := le_congr (by ipra_ring) (by ipra_ring) (add_le_add_right one hN)
+  have gap : Γ ⊢[PRAAx] distanceBounded (ap2 H p (pairT (succ N) one))
+      (ap2 H p (pairT (pred (succ N)) one)) one (pred (succ N)) :=
+    GaussianStirlingGammaFractionalIncrementLogGap.log_gap (succ N) p hn
+  have exactGap : Γ ⊢[PRAAx] distanceBounded (ap2 H p (pairT N one)) (ap2 H p (pairT (succ N) one)) one N := by
+    ipra_metric_chain [gap] with [pred_succ (Γ := Γ) N]
+  exact (GaussianReconstructionRoots.distance_zero_iff _ _ _ hN).iffMpr exactGap
 
 theorem original_head_error_at_one (p N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] distanceBounded (ap2 F p (headData one zero one zero N)) qzero
       (unit p+num 8*N) (N*unit p) := by
-  let U := unit p
   let B := HL N one
   let D := HL (succ N) one
-  let x := ap2 F p (headData one zero one zero N)
-  let y := ap2 (diffF H H) p (diffData B D)
-  let z := qsub (ap2 H p B) (ap2 H p D)
   have hp := unit_positive (Γ := Γ) p
   have hOld : Γ ⊢[PRAAx] GaussianPositiveRationalLogarithm.source N one := .andI hN (le_refl one)
   have hNew : Γ ⊢[PRAAx] GaussianPositiveRationalLogarithm.source (succ N) one :=
@@ -189,13 +183,7 @@ theorem original_head_error_at_one (p N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     (GaussianPositiveRationalLogarithm.name_regular (succ N) one hNew) hd left right
   have eq := cross_trans F (diffF logF logF) (diffF H H) _ _ _ (original_head_at_one N hN) translate
   have cross := cross_at F (diffF H H) (headData one zero one zero N) (diffData B D) p p eq
-  have small := distance_radius_mono x y _ _ two U (positive_product _ _ hp hp) hp
-    (le_of_eq_add (d := zero) (by dsimp only [U]; ipra_ring)) cross
-  have raw := distance_triangle_same x y z two (num 6) U hp small (sample_error H H B D p hb hd)
-  have both := GaussianRationalPanelTailDistance.triangle x z qzero (two+num 6) U one N hp hN
-    raw (harmonic_gap p N hN)
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by dsimp only [U]; ipra_ring)
-    (by dsimp only [U]; ipra_ring) both
+  ipra_metric_chain [cross, sample_error H H B D p hb hd, harmonic_gap p N hN] with [hp, hN]
 
 private theorem cofinal_at_one_diagonal (p : PTm n) :
     Γ ⊢[PRAAx] distanceBounded (ap2 C p oneData) (ap2 zeroF p zero) (num 13) (unit p) := by
@@ -215,17 +203,15 @@ private theorem cofinal_at_one_diagonal (p : PTm n) :
     ipra_ring
   have left := GaussianLogGammaEulerCofinal.canonical_original_cutoff_distance p p one zero one zero N
     unit_source hN hlarge
-  have leftSmall := distance_radius_mono x y _ _ (num 4) U
-    (positive_product _ _ (positive_product _ _ hN hp) hp) hp
-    (by
-      dsimp only [R,U] at *
-      have ec := natEq cost
-      ipra_le 2*𝔞(unit p)*𝔞(unit p)*sl hU using linear_combination -(𝔞(unit p))^3*ec) left
+  have leftSmall : Γ ⊢[PRAAx] distanceBounded x y (num 4) U := by
+    ipra_radius_mono left with [hp]
+    have ec := natEq cost
+    dsimp only [R, U] at *
+    ipra_le 2*𝔞(unit p)*𝔞(unit p)*sl hU using linear_combination -(𝔞(unit p))^3*ec
   have right := original_head_error_at_one p N hN
-  have rightSmall := distance_radius_mono y qzero _ _ (num 9) U (positive_product _ _ hN hp) hp
-    (by dsimp only [U] at *; ipra_le 𝔞(unit p)*sl hU) right
-  exact distance_congr (.eqRefl _) (zero_at p zero).eqSymm (by ipra_ring) (.eqRefl _)
-    (distance_triangle_same x y qzero (num 4) (num 9) U hp leftSmall rightSmall)
+  have rightSmall : Γ ⊢[PRAAx] distanceBounded y qzero (num 9) U := by
+    ipra_radius_mono right with [hp]
+  ipra_metric_chain [leftSmall, rightSmall] with [zero_at p zero]
 
 theorem cofinal_at_one : Γ ⊢[PRAAx] crossEquivalent C zeroF (oneData : PTm n) zero := by
   refine equivalent_of_envelope C zeroF oneData zero (num 13)

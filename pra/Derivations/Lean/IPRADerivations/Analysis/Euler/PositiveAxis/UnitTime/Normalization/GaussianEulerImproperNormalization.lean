@@ -3,6 +3,7 @@ import IPRADerivations.Analysis.Euler.PositiveAxis.UnitTime.Bounds.GaussianEuler
 import IPRADerivations.Analysis.Euler.CompactExhaustion.Names.GaussianEulerImproperName
 import IPRADerivations.Analysis.Euler.Integration.Decay.CompactBounds.GaussianEulerDecayCompactAntiderivative
 import IPRADerivations.Analysis.Exponential.IntegerPowers.GaussianRobinMeshExponential
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
 /-!
 # Unit normalization of the original improper Euler integral
@@ -26,15 +27,14 @@ open GaussianEulerImproperName (data nameF source)
 open GaussianEulerIntegrandName (coefficient fixedData)
 open GaussianEulerDecayCompactAntiderivative (endpointF endpointData endpoint_at compact_observations mesh_covers_step)
 open GaussianEulerUnitIntegrand (unit_coefficient exact_quadrature)
-open GaussianRationalHorner (qzero positive_product)
+open GaussianRationalHorner (qzero)
 open GaussianRationalSyntheticDivision (qone)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianGammaIntegralCutoffs (etaDen top)
 open GaussianGammaCompactQuadratureBoundary (width width_bound)
 open GaussianGammaEulerCompactQuadrature (localFactor)
 open GaussianCompactRiemannName (mesh precision)
 open GaussianRationalMetric (distanceBounded)
-open GaussianRationalDistanceOrder (distance_congr distance_two_errors distance_triangle_same distance_radius_mono_den)
 open GaussianNameEquivalence (crossEquivalent)
 open GaussianNamedLipschitzRate (diagonalEnvelope diagonalNumerator diagonalDenominator)
 open GaussianNamedInverseRate (rateNumerator rateDenominator)
@@ -42,13 +42,9 @@ open GaussianNamedInverseRate (rateNumerator rateDenominator)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 private theorem local_factor_positive (p A R : PTm n) : Γ ⊢[PRAAx] le one (localFactor p A R) := by
-  unfold localFactor GaussianEulerCompactModulus.lipschitz
-  apply positive_product
-  · unfold GaussianRadiusExponentialLipschitzRate.factor
-    exact GaussianFactorBudget.power_positive _ _
-      (le_trans (le_succ_self one) (le_succ_self two))
-  · unfold GaussianEulerExponentCompactBounds.factor
-    exact le_add_left one _
+  unfold localFactor GaussianEulerCompactModulus.lipschitz GaussianRadiusExponentialLipschitzRate.factor
+    GaussianEulerExponentCompactBounds.factor
+  ipra_metric_pos with [GaussianFactorBudget.power_positive _ _ (le_trans (le_succ_self one) (le_succ_self two))]
 
 theorem compact_decay_sample (p q z R B A : PTm n) (h : Γ ⊢[PRAAx] coefficient z B ≐ qzero) :
     Γ ⊢[PRAAx] ap2 GaussianGammaEulerCompactQuadrature.nameF q (GaussianGammaEulerCompactQuadrature.data z R B p A) ≐
@@ -78,12 +74,6 @@ theorem diagonal_at_one (p z R B A : PTm n) (ha : Γ ⊢[PRAAx] le one A)
   let Y := endpointData one C E
   let W := ap2 endpointF p Y
   let X := ap2 nameF p (data z R B A)
-  let U := unit p
-  let V := unit (p+num 4)
-  have hu : Γ ⊢[PRAAx] le one U := unit_positive p
-  have hv : Γ ⊢[PRAAx] le one V := unit_positive _
-  have later : Γ ⊢[PRAAx] le U V :=
-    GaussianExponentialReference.unit_monotone (le_add_right p (num 4))
   have bound := compact_observations (Γ := Γ) (p+num 4) p one C E L T (fixedData z B) (le_refl _)
     (GaussianGammaCompactCutoffGeometry.width_positive p A R) (GaussianGammaIntegralCutoffs.eta_den_positive p A R)
     (local_factor_positive p A R) (width_bound p A R)
@@ -92,15 +82,12 @@ theorem diagonal_at_one (p z R B A : PTm n) (ha : Γ ⊢[PRAAx] le one A)
       (p+num 4) (GaussianCompactRiemannName.data one C E L T (fixedData z B)) :=
     (GaussianEulerImproperName.original_observation p z R B A).eqTrans
       (compact_decay_sample p (p+num 4) z R B A hcoef)
-  have first : Γ ⊢[PRAAx] distanceBounded X W two U :=
-    distance_two_errors _ _ V U U hv hu hu later (le_refl _)
-      (distance_congr equal.eqSymm (.eqRefl W) (.eqRefl _) (.eqRefl _) bound)
+  have first : Γ ⊢[PRAAx] distanceBounded X W two (unit p) := by
+    ipra_radius_mono bound with [equal, GaussianExponentialReference.unit_monotone (le_add_right p (num 4))]
   have endpoints := GaussianEulerUnitEndpointDecay.cutoff_endpoint_difference p (p+one) A R ha (le_refl _)
-  have second : Γ ⊢[PRAAx] distanceBounded W qone (num 7) U :=
-    distance_radius_mono_den hu (GaussianExponentialReference.unit_monotone (le_add_right p one))
-      (distance_congr (endpoint_at p one C E).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _) endpoints)
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-    (distance_triangle_same X W qone two (num 7) U hu first second)
+  have second : Γ ⊢[PRAAx] distanceBounded W qone (num 7) (unit p) := by
+    ipra_radius_mono endpoints with [endpoint_at p one C E, GaussianExponentialReference.unit_monotone (le_add_right p one)]
+  ipra_metric_chain [first, second]
 
 theorem original_unit_observations (p q z R B A : PTm n) (h : Γ ⊢[PRAAx] source z R B A)
     (hcoef : Γ ⊢[PRAAx] coefficient z B ≐ qzero) :
@@ -113,15 +100,14 @@ theorem original_unit_observations (p q z R B A : PTm n) (h : Γ ⊢[PRAAx] sour
       simpa [Fm.shift, Syn.shift] using hcoef.shift
     refine .allI ?_
     have atp := diagonal_at_one (var 0) (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift A) hs hc
-    simpa only [diagonalEnvelope, x, GaussianEulerImproperName.subst_data, Syn.shift,
-      GaussianRationalSyntheticDivision.subst_qone, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ] using
-        distance_congr (.eqRefl _) (constant_at (var 0) qone).eqSymm
-          (by unfold diagonalNumerator; simp only [LeanProofs.IPRA.PTm.subst_num]; ipra_ring)
-          (by unfold diagonalDenominator; ipra_ring) atp
+    simp only [x, GaussianEulerImproperName.subst_data, Syn.shift,
+      GaussianRationalSyntheticDivision.subst_qone, ConciseIPRA.PTm.subst_succ,
+      diagonalNumerator, diagonalDenominator]
+    ipra_dist_congr atp with [constant_at (var 0) qone]
   have rate := GaussianNamedLipschitzRate.independent_at nameF constantF x qone zero one (num 9) p q (le_refl _)
     (GaussianEulerImproperName.name_regular z R B A h) (constant_regular _) diagonal
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by unfold rateNumerator; ipra_ring)
-    (by unfold rateDenominator; ipra_ring) rate
+  dsimp only [rateNumerator, rateDenominator] at rate
+  ipra_dist_congr rate
 
 theorem original_unit_normalization (z R B A : PTm n) (h : Γ ⊢[PRAAx] source z R B A)
     (hcoef : Γ ⊢[PRAAx] coefficient z B ≐ qzero) :
