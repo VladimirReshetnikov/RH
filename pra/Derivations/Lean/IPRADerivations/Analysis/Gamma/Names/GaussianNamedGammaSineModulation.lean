@@ -3,6 +3,7 @@ import IPRADerivations.Analysis.Euler.Integration.Parts.Recurrences.GaussianEule
 import IPRADerivations.Analysis.Gamma.EulerProducts.Factorials.GaussianGammaFactorialValues
 import IPRADerivations.Analysis.Gamma.Names.PositiveAxis.GaussianNamedGammaFirstCrossing
 import IPRADerivations.Analysis.Exponential.PositiveAxis.NamedValues.GaussianRealNameExponentialInjectivity
+import IPRADerivations.Analysis.Names.Arithmetic.NameTactics
 
 /-!
 # Modulating the original named Gamma by an exponential
@@ -14,8 +15,6 @@ sine values give the factorial and nonuniqueness conclusions.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 800000
-set_option linter.unusedSimpArgs false
 
 namespace LeanProofs.IPRA.Analysis.GaussianNamedGammaSineModulation
 
@@ -24,11 +23,11 @@ open GaussianEuclideanDistanceName (pointCN)
 open GaussianEulerNamedShiftInput (shiftF shiftData)
 open GaussianExponentialRadiusIndependence (independent_radii_proper)
 open GaussianGammaAdjacentCutoff (multiply_cross)
-open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
+open GaussianGammaCanonicalExponent (constantF constant_regular)
 open GaussianGammaFiniteApproximantName (exponential_input)
 open GaussianNameArithmetic (multiplyF multiplyData multiply_fast)
-open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
-open GaussianNameRingLaws (oneF zeroF one_fast zero_fast zero_at multiply_one multiply_one_left multiply_associative multiply_commutative)
+open GaussianNameEquivalence (crossEquivalent cross_refl cross_trans)
+open GaussianNameRingLaws (oneF zeroF zero_at)
 open GaussianRationalHorner (qzero)
 open GaussianRationalReciprocal (qone)
 
@@ -66,9 +65,8 @@ theorem factor_proper (c s t : PR 2) (a y z : PTm n) (hc : Γ ⊢[PRAAx] pointCN
     (multiply_cross c c s t a a y z hc hc hs ht (cross_refl _ _ hc) he)
 
 theorem product_constant_one (f : PR 2) (x : PTm n) (hx : Γ ⊢[PRAAx] pointCN f x) :
-    Γ ⊢[PRAAx] crossEquivalent (multiplyF f constantF) f (multiplyData f constantF x qone) x :=
-  GaussianNameRingLaws.multiply_unit_right f constantF x qone x hx (constant_regular _)
-    (GaussianNameRingLaws.constant_one_cross x)
+    Γ ⊢[PRAAx] crossEquivalent (multiplyF f constantF) f (multiplyData f constantF x qone) x := by
+  ipra_name_ring with [hx]
 
 theorem factor_at_zero (c s : PR 2) (a y x : PTm n)
     (hc : Γ ⊢[PRAAx] pointCN c a) (hs : Γ ⊢[PRAAx] pointCN s y)
@@ -96,11 +94,9 @@ theorem factor_at_one (c s : PR 2) (a y R : PTm n)
 theorem value_at_zero (g c s : PR 2) (x a y : PTm n)
     (hg : Γ ⊢[PRAAx] pointCN g x) (hc : Γ ⊢[PRAAx] pointCN c a) (hs : Γ ⊢[PRAAx] pointCN s y)
     (he : Γ ⊢[PRAAx] crossEquivalent s constantF y qzero) :
-    Γ ⊢[PRAAx] crossEquivalent (valueF g c s) g (valueData g c s x a y) x :=
-  cross_trans _ _ _ _ _ _
-    (multiply_cross g g (factorF c s) oneF x x _ x hg hg (factor_regular c s a y hc hs) (one_fast x)
-      (cross_refl _ _ hg) (factor_at_zero c s a y x hc hs he))
-    (multiply_one g x hg)
+    Γ ⊢[PRAAx] crossEquivalent (valueF g c s) g (valueData g c s x a y) x := by
+  dsimp only [valueF, valueData]
+  ipra_name_ring with [hg, factor_at_zero c s a y x hc hs he]
 
 /-- The original recurrence persists whenever the two sine values agree. -/
 theorem recurrence_of_sine_period (f c s t : PR 2) (x A a y z : PTm n)
@@ -113,21 +109,13 @@ theorem recurrence_of_sine_period (f c s t : PR 2) (x A a y z : PTm n)
       (valueData (GaussianNamedGamma.nameF (shiftF f)) c t (GaussianNamedGamma.data (shiftData x) A) a z)
       (multiplyData f (valueF (GaussianNamedGamma.nameF f) c s) x
         (valueData (GaussianNamedGamma.nameF f) c s (GaussianNamedGamma.data x A) a y)) := by
-  let G := GaussianNamedGamma.nameF f
-  let g := GaussianNamedGamma.data x A
-  let G' := GaussianNamedGamma.nameF (shiftF f)
-  let g' := GaussianNamedGamma.data (shiftData x) A
-  let P := GaussianEulerNamedIBPRecurrence.productF f
-  let p := GaussianEulerNamedIBPRecurrence.productData f x A
-  have regular := GaussianNamedGamma.name_regular f x A hg
-  have shifted := GaussianNamedGamma.name_regular _ _ _ (GaussianEulerNamedShiftInput.original_source f x A hg)
-  have rf := factor_regular c s a y hc hs
-  have first := multiply_cross G' P (factorF c t) (factorF c s) g' p _ _ shifted
-    (multiply_fast f G x g hg.andE₁ regular) (factor_regular c t a z hc ht) rf
-    (GaussianEulerNamedIBPRecurrence.original_named_Gamma_IBP_recurrence f x A hg)
-    (factor_proper c t s a z y hc ht hs he)
-  exact cross_trans _ _ _ _ _ _ first
-    (multiply_associative f G (factorF c s) x g (factorData c s a y) hg.andE₁ regular rf)
+  have hrec := GaussianEulerNamedIBPRecurrence.original_named_Gamma_IBP_recurrence f x A hg
+  dsimp only [GaussianEulerNamedIBPRecurrence.productData] at hrec
+  dsimp only [valueF, valueData]
+  ipra_name_ring with [hg.andE₁, GaussianNamedGamma.name_regular f x A hg,
+    GaussianNamedGamma.name_regular _ _ _ (GaussianEulerNamedShiftInput.original_source f x A hg),
+    factor_regular c s a y hc hs, factor_regular c t a z hc ht,
+    hrec, factor_proper c t s a z y hc ht hs he]
 
 theorem factorial_of_sine_zero (c s : PR 2) (i a y : PTm n)
     (hc : Γ ⊢[PRAAx] pointCN c a) (hs : Γ ⊢[PRAAx] pointCN s y)
@@ -145,15 +133,6 @@ private theorem zero_axis (x : PTm n) :
   exact RationalGaussianEmbedding.axis_congr (zero_at (var 0) (Syn.shift x)).eqSymm
     RationalGaussianEmbedding.axis_zero
 
-private theorem zero_constant (x : PTm n) : Γ ⊢[PRAAx] crossEquivalent zeroF constantF x qzero := by
-  apply GaussianNameConjugation.equal_samples_cross _ _ _ _ (zero_fast x) (constant_regular _)
-  refine .allI ?_
-  simpa only [GaussianNameConjugation.pointwiseEqual,Syn.shift,GaussianRationalHorner.subst_qzero] using
-    (zero_at (Γ := Γ.map Fm.shift) (var 0) (Syn.shift x)).eqTrans
-      (constant_at (var 0) (qzero : PTm (n+1))).eqSymm
-
-/-- At a unit sine value, equality with a nonzero original Gamma would force
-the real modulation coefficient to vanish. -/
 theorem coefficient_zero_of_value_agreement (g c s : PR 2) (x a y R A : PTm n)
     (hg : Γ ⊢[PRAAx] pointCN g x) (ha : Γ ⊢[PRAAx] GaussianNameReciprocal.apart g A x)
     (hc : Γ ⊢[PRAAx] GaussianRadiusExponentialName.input c R a)
@@ -164,18 +143,17 @@ theorem coefficient_zero_of_value_agreement (g c s : PR 2) (x a y R A : PTm n)
   let e := GaussianRadiusExponentialName.data R a
   let E := GaussianRadiusExponentialName.nameF c
   have heReg := GaussianRadiusExponentialName.name_regular c R a hc
-  have scaled := multiply_cross g g (factorF c s) E x x _ e hg hg
-    (factor_regular c s a y hc.andE₁ hs) heReg (cross_refl _ _ hg) (factor_at_one c s a y R hc hs he)
-  have reverse := multiply_commutative E g e x heReg hg
-  have remove := cross_symm _ _ _ _ (multiply_one_left g x hg)
-  have productEqual := cross_trans _ _ _ _ _ _ (cross_trans _ _ _ _ _ _ reverse (cross_symm _ _ _ _ scaled))
-    (cross_trans _ _ _ _ _ _ h remove)
-  have expOne := GaussianNamedGammaFirstCrossing.cancel_right E oneF g e x x A heReg (one_fast x) hg ha productEqual
   have hz := GaussianExponentialInverse.zero_input (Γ := Γ) R x
-  have equalExp := cross_trans _ _ _ _ _ _ expOne
-    (cross_symm _ _ _ _ (GaussianExponentialInverse.zero_exponential_cross R x))
-  exact cross_trans _ _ _ _ _ _
-    (GaussianRealNameExponentialInjectivity.original_injective c zeroF R a x
-      (.andI (.andI hc hz) (.andI hr (zero_axis x))) equalExp) (zero_constant x)
+  have equalExp : Γ ⊢[PRAAx] crossEquivalent E (GaussianRadiusExponentialName.nameF zeroF) e
+      (GaussianRadiusExponentialName.data R x) := by
+    dsimp only [valueF, valueData] at h
+    ipra_name_ring with [hg, heReg, factor_regular c s a y hc.andE₁ hs,
+      GaussianNameReciprocal.name_fast g A x hg ha,
+      GaussianNameReciprocal.product_one g A x hg ha,
+      factor_at_one c s a y R hc hs he, h,
+      GaussianExponentialInverse.zero_exponential_cross R x]
+  have hcz := GaussianRealNameExponentialInjectivity.original_injective c zeroF R a x
+    (.andI (.andI hc hz) (.andI hr (zero_axis x))) equalExp
+  ipra_name_ring with [hc.andE₁, hcz]
 
 end LeanProofs.IPRA.Analysis.GaussianNamedGammaSineModulation

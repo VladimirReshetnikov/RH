@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.Gamma.FunctionalEquations.Multiplication.Limits.GaussianGaussMultiplicationCofinalProducts
 import IPRADerivations.Analysis.Gamma.FunctionalEquations.Multiplication.ReferenceProduct.GaussianGammaGaussReferencePrefix
 import IPRADerivations.Analysis.Gamma.Integrals.CompactQuadrature.GaussianGammaCompactCutoffAlignment
+import IPRADerivations.Analysis.Names.Arithmetic.NameTactics
 
 /-!
 # Gauss multiplication in its divided form
@@ -18,23 +19,22 @@ namespace LeanProofs.IPRA.Analysis.GaussianGaussMultiplicationQuotient
 
 open_ipra
 open ComplexLogarithmRemainder (scale)
-open GaussianBoundedInverseApartness (bounded_inverse_correct height ones_equivalent)
+open GaussianBoundedInverseApartness (bounded_inverse_correct height)
 open GaussianEuclideanDistanceName (pointCN subst_pointCN)
 open GaussianExponentialSmallPerturbation (smallSamples)
-open GaussianGammaAdjacentCutoff (multiply_cross)
 open GaussianGammaCompactCutoffAlignment (cross_data_congr)
 open GaussianGammaGaussDomain (scaledRadius)
 open GaussianGammaGaussShiftedProduct (source)
-open GaussianGammaReciprocalInverse (gammaF gamma_product named_product_exchange)
+open GaussianGammaReciprocalInverse (gammaF gamma_product)
 open GaussianGaussMultiplicationCofinalProducts
-  (leftF leftData left_regular rightF rightData right_regular innerF innerData referenceF referenceData)
+  (leftF leftData left_regular rightF rightData referenceF referenceData)
 open GaussianGaussMultiplicationCofinalRows (scaledData scaled_regular limit_power_regular)
 open GaussianGaussMultiplicationPowerRate (powerF)
 open GaussianGaussMultiplicationPowerPerturbation (limitData)
-open GaussianNameArithmetic (multiplyF multiplyData multiply_fast)
+open GaussianNameArithmetic (multiplyF multiplyData)
 open GaussianNameBounds (U U_positive sample_bound)
-open GaussianNameEquivalence (crossEquivalent cross_refl cross_trans)
-open GaussianNameRingLaws (oneF one_fast multiply_associative multiply_commutative multiply_one)
+open GaussianNameEquivalence (crossEquivalent)
+open GaussianNameRingLaws (oneF)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "reciprocalGammaF" => GaussianGammaC7Name.nameF
@@ -65,12 +65,10 @@ theorem scaled_reciprocal (z R B m a d : PTm n) (h : Γ ⊢[PRAAx] source z R B 
     simpa only [smallSamples,Syn.shift,GaussianNameBounds.subst_U,one,
       ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
       sample_bound reciprocalGammaF (Syn.shift y) (var 0) ys
-  have comm := multiply_commutative gammaF reciprocalGammaF x y gx gy
-  have prod : Γ ⊢[PRAAx] crossEquivalent (multiplyF reciprocalGammaF gammaF) oneF
-      (multiplyData reciprocalGammaF gammaF y x) y := gamma_product v S B a d h.andE₂
   have unit : Γ ⊢[PRAAx] crossEquivalent (multiplyF gammaF reciprocalGammaF) oneF
-      (multiplyData gammaF reciprocalGammaF x y) x :=
-    cross_trans _ _ _ _ _ _ comm (cross_trans _ _ _ _ _ _ prod (ones_equivalent y x))
+      (multiplyData gammaF reciprocalGammaF x y) x := by
+    dsimp only [x, GaussianGaussMultiplicationCofinalRows.scaledData] at gx ⊢
+    ipra_name_ring with [gx, gy, gamma_product v S B a d h.andE₂]
   exact bounded_inverse_correct gammaF reciprocalGammaF x y (U reciprocalGammaF y) one
     (U_positive _ _) (le_refl one) gx gy hb unit
 
@@ -99,37 +97,19 @@ theorem quotient_from_cleared (z R B m a d : PTm n) (h : Γ ⊢[PRAAx] source z 
     (hc : Γ ⊢[PRAAx] crossEquivalent leftF rightF (leftData z R B m d) (rightData z R B m d)) :
     Γ ⊢[PRAAx] crossEquivalent leftQuotientF rightQuotientF
       (leftQuotientData z R B m d) (rightQuotientData z R B m) := by
-  let x := leftData z R B m d
-  let y := rightData z R B m d
-  let w := limitData z R B m
   let s := scaledData z R B m d
-  let r := referenceData m
-  let I := scaledReciprocalF
-  let v := scaledReciprocalData z R B m d
-  have hf := left_regular z R B m a d h
-  have hg := right_regular z R B m a d h
-  have hp := limit_power_regular z R B m a d h
-  have hs := scaled_regular z R B m a d h
-  have hr := GaussianGammaGaussReferenceProduct.name_regular (Γ := Γ) m
   have hi := (scaled_reciprocal z R B m a d h).andE₁
-  have hv : Γ ⊢[PRAAx] pointCN I v := GaussianNameReciprocal.name_fast _ _ _ hi.andE₁ hi.andE₂
-  have first := multiply_cross leftF rightF I I x y v v hf hg hv hv hc (cross_refl _ _ hv)
-  have assoc := multiply_associative innerF referenceF I (innerData z R B m d) r v
-    (multiply_fast powerF gammaF w s hp hs) hr hv
-  have exchange := named_product_exchange powerF gammaF referenceF I w s r v hp hs hr hv
-  have cancel := GaussianNameReciprocal.product_one gammaF (scaledReciprocalHeight z R B m d) s hi.andE₁ hi.andE₂
-  let D := multiplyData powerF referenceF w r
-  have hD : Γ ⊢[PRAAx] pointCN rightQuotientF D := multiply_fast _ _ _ _ hp hr
-  have unit := cross_trans _ _ _ _ _ _ cancel (ones_equivalent s D)
-  have replace := multiply_cross rightQuotientF rightQuotientF (multiplyF gammaF I) oneF D D
-    (multiplyData gammaF I s v) D hD hD (multiply_fast _ _ _ _ hs hv) (one_fast D)
-    (cross_refl _ _ hD) unit
-  have pref := multiply_cross powerF powerF referenceF referenceF w w r (prefixData m) hp hp hr
-    (GaussianGammaGaussReferencePrefix.name_regular (pred m)) (cross_refl _ _ hp)
-    (reference_prefix m h.andE₁.andE₁)
-  exact cross_trans _ _ _ _ _ _ first (cross_trans _ _ _ _ _ _ assoc
-    (cross_trans _ _ _ _ _ _ exchange (cross_trans _ _ _ _ _ _ replace
-      (cross_trans _ _ _ _ _ _ (multiply_one _ _ hD) pref))))
+  have hr : Γ ⊢[PRAAx] pointCN referenceF (referenceData m) :=
+    GaussianGammaGaussReferenceProduct.name_regular (Γ := Γ) m
+  have hPref : Γ ⊢[PRAAx] pointCN referenceF (prefixData m) :=
+    GaussianGammaGaussReferencePrefix.name_regular (pred m)
+  dsimp only [rightData, GaussianGaussMultiplicationCofinalProducts.innerData] at hc
+  dsimp only [leftQuotientData, rightQuotientData, scaledReciprocalData]
+  ipra_name_ring with [left_regular z R B m a d h, limit_power_regular z R B m a d h,
+    scaled_regular z R B m a d h, hr, hPref,
+    GaussianNameReciprocal.name_fast _ _ _ hi.andE₁ hi.andE₂,
+    hc, GaussianNameReciprocal.product_one gammaF (scaledReciprocalHeight z R B m d) s hi.andE₁ hi.andE₂,
+    reference_prefix m h.andE₁.andE₁]
 
 theorem actual_divided_Gauss_from_cleared_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 6
     (source (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) ⟶
