@@ -1,5 +1,5 @@
-import IPRADerivations.Core.BinderTactics
-import IPRADerivations.Core.CongruenceTactic
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.ValueBoundTactics
+import IPRADerivations.Core.InductTactics
 import IPRADerivations.Analysis.Optimization.CubeInfimum.RationalCubeStrongConvexity
 import IPRADerivations.Analysis.RationalArithmetic.Grids.Minimization.RationalCubeMinimizerUniqueness
 
@@ -81,52 +81,31 @@ theorem evaluation_regular_later (A : PR 3) (mu : PR 2) (d c p q x : PTm n) (hc 
     RationalValueBounds.radius (evaluation A mu d c p x) (evaluation A mu d c q x) (scale p+scale q) (scale p*scale q) := by
   have h := RationalCubeMinimum.continuity_at A mu d x _ _ (precision p) (precision p) (precision q) ht
     (point_presented _ _ _ _ _ _) (point_presented _ _ _ _ _ _) (evaluation_distance A mu d c p q x hc ht hu hpq)
-  apply RationalValueBounds.radius_mono _ _ _ _ _ _ (RationalCubeMinimum.error_denominator_positive _ _ _) h
-  refine le_of_eq_add (d := ((two*two)*(two*two))*scale p*scale p*scale q*((succ two)*scale p+two*scale q)) ?_
-  apply deriveNat
-  simp only [RationalCubeMinimum.errorNumerator,RationalCubeMinimum.errorDenominator]
-  ipra_simps
-  rw [natEq (RationalCubeCoherentMinimizer.scale_precision_exact (Γ := Γ) p),natEq (RationalCubeCoherentMinimizer.scale_precision_exact (Γ := Γ) q)]
-  ipra_simps
-  ring
+  ipra_val_mono h with [RationalCubeCoherentMinimizer.scale_precision_exact (Γ := Γ) p,
+    RationalCubeCoherentMinimizer.scale_precision_exact (Γ := Γ) q,
+    RationalCubeMinimum.error_denominator_positive (precision p) (precision p) (precision q)]
+    using [RationalCubeMinimum.errorNumerator, RationalCubeMinimum.errorDenominator]
 
 theorem evaluation_regular (A : PR 3) (mu : PR 2) (d c p q x : PTm n) (hc : Γ ⊢[PRAAx] coherence A d x)
     (ht : Γ ⊢[PRAAx] continuity A mu d x) (hu : Γ ⊢[PRAAx] linearUniqueness A mu d x c) : Γ ⊢[PRAAx]
     RationalValueBounds.radius (evaluation A mu d c p x) (evaluation A mu d c q x) (scale p+scale q) (scale p*scale q) := by
-  refine .orE (le_total p q) (evaluation_regular_later A mu d c p q x hc.wk ht.wk hu.wk Prf.hyp0) ?_
-  exact RationalValueBounds.radius_congr (.eqRefl _) (.eqRefl _) (add_comm _ _) (mul_comm _ _)
-    (RationalValueBounds.radius_symmetric _ _ _ _ (evaluation_regular_later A mu d c q p x hc.wk ht.wk hu.wk Prf.hyp0))
+  ipra_cases le_total p q as [h1, h2] with [hc, ht, hu]
+  · exact evaluation_regular_later A mu d c p q x hc ht hu h1
+  · ipra_val_congr (evaluation_regular_later A mu d c q p x hc ht hu h2)
 
 theorem evaluation_value (A : PR 3) (mu : PR 2) (d c p q x : PTm n) (hc : Γ ⊢[PRAAx] coherence A d x)
     (ht : Γ ⊢[PRAAx] continuity A mu d x) : Γ ⊢[PRAAx]
     RationalValueBounds.radius (evaluation A mu d c p x) (value A mu d q x) (scale q+two*scale p) (two*scale p*scale q) := by
-  let f := two*scale (precision p)
   have h := RationalCubeCoherentMinimizer.selected_near_at A mu d (linearIndex (evaluationIndex mu p x) c) (precision p) x (precision p) q hc ht
     (le_trans (RationalCubeCoherentMinimizer.evaluation_index_ge mu p x) (linear_index_ge _ _))
-  have upper : Γ ⊢[PRAAx] RationalValueBounds.upper (evaluation A mu d c p x) (value A mu d q x)
+  have up : Γ ⊢[PRAAx] RationalValueBounds.upper (evaluation A mu d c p x) (value A mu d q x)
       (scale q+two*scale p) (two*scale p*scale q) := by
-    apply RationalValueBounds.upper_cancel _ _ _ _ f
-      (RationalAlgebra.positive_product (le_of_eq_add (d := one) (by ipra_ring)) (RationalCubeGrid.scale_positive _))
-    apply RationalValueBounds.upper_congr (.eqRefl _) (.eqRefl _) _ _ h
-    all_goals
-      apply deriveNat
-      dsimp [f]
-      ipra_simps
-      rw [natEq (RationalCubeCoherentMinimizer.scale_precision_exact (Γ := Γ) p)]
-      ipra_simps
-      ring
-  have lower : Γ ⊢[PRAAx] RationalValueBounds.upper (value A mu d q x) (evaluation A mu d c p x)
+    ipra_val_mono h with [RationalCubeCoherentMinimizer.scale_precision_exact (Γ := Γ) p]
+  have low : Γ ⊢[PRAAx] RationalValueBounds.upper (value A mu d q x) (evaluation A mu d c p x)
       (scale q+two*scale p) (two*scale p*scale q) := by
-    apply RationalValueBounds.upper_mono _ _ _ _ _ _
-      (RationalAlgebra.positive_product (RationalCubeGrid.scale_positive q) (RationalCubeGrid.scale_positive (precision p)))
-      (RationalCubeInfimumName.value_lower_bound A mu d q x _ (precision p) hc ht (point_presented _ _ _ _ _ _))
-    refine le_of_eq_add (d := two*scale p*scale q*scale q) ?_
-    apply deriveNat
-    ipra_simps
-    rw [natEq (RationalCubeCoherentMinimizer.scale_precision_exact (Γ := Γ) p)]
-    ipra_simps
-    ring
-  exact RationalValueBounds.radius_of_upper _ _ _ _ upper lower
+    ipra_val_mono (RationalCubeInfimumName.value_lower_bound A mu d q x _ (precision p) hc ht (point_presented _ _ _ _ _ _))
+      with [RationalCubeCoherentMinimizer.scale_precision_exact (Γ := Γ) p]
+  ipra_val_bound with [up, low]
 
 def pointBody (A : PR 3) (mu : PR 2) : PTm 2 := point A mu (fstT (var 1)) (fstT (sndT (var 1))) (var 0) (sndT (sndT (var 1)))
 def pointF (A : PR 3) (mu : PR 2) : PR 2 := PTm.toPR (pointBody A mu)
@@ -184,12 +163,8 @@ theorem source_same_value (A : PR 3) (mu : PR 2) (d c x : PTm n) (hc : Γ ⊢[PR
     (ht : Γ ⊢[PRAAx] continuity A mu d x) : Γ ⊢[PRAAx] sameValue A mu (pointF A mu) d x (data d c x) := by
   unfold sameValue
   ipra_enter [] with [hc, ht]
-  have h := RationalValueBounds.radius_congr (selected_evaluation_at A mu (Syn.shift d) (Syn.shift c) (var 0) (Syn.shift x)).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
-    (evaluation_value A mu (Syn.shift d) (Syn.shift c) (var 0) (var 0) (Syn.shift x) hc ht)
-  apply RationalValueBounds.radius_mono _ _ _ _ _ _
-    (RationalAlgebra.positive_product (RationalAlgebra.positive_product
-      (le_of_eq_add (d := one) (by ipra_ring)) (RationalCubeGrid.scale_positive _)) (RationalCubeGrid.scale_positive _)) h
-  exact le_of_eq_add (d := scale (var 0)*scale (var 0)) (by ipra_ring)
+  ipra_val_mono (evaluation_value A mu (Syn.shift d) (Syn.shift c) (var 0) (var 0) (Syn.shift x) hc ht)
+    with [selected_evaluation_at A mu (Syn.shift d) (Syn.shift c) (var 0) (Syn.shift x)]
 
 /-- Only actual finite tails are compared before removing their explicit slack. -/
 theorem approximate_cross_radius (A : PR 3) (mu b : PR 2) (d c x z q t k : PTm n)

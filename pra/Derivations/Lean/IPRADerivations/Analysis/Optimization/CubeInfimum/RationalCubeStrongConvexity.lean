@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.ValueBoundTactics
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Analysis.RationalArithmetic.Grids.RationalCubeMidpoint
 import IPRADerivations.Analysis.RationalArithmetic.Grids.Minimization.RationalCubeCoherentMinimizer
@@ -125,27 +126,20 @@ theorem finite_penalty (v a b c N B L M e t : PTm n)
     ipra_simps
     linear_combination (2*𝔞(denominatorOf v)*𝔞(scale e))*eq
   have actual := Foundations.StrongConvexity.penalty_bound lower middle left right weight penalty eta low leftBound rightBound convex
-  have hQ : Γ ⊢[PRAAx] le one Q :=
-    RationalAlgebra.positive_product (RationalAlgebra.positive_product (RationalAlgebra.positive_product
-      (RationalArgmin.denominator_positive v) (RationalArgmin.denominator_positive a))
-      (RationalArgmin.denominator_positive b)) (RationalArgmin.denominator_positive c)
+  have hQ : Γ ⊢[PRAAx] le one Q := by ipra_val_pos
   apply RationalValueBounds.positive_cancel hQ
   exact le_congr (by dsimp [penalty]; ipra_ring) (by dsimp [weight,eta,E,S]; ipra_ring) actual
 
 
 theorem near_same (A : PR 3) (mu : PR 2) (d x y e t : PTm n) (h : Γ ⊢[PRAAx] near A mu d x y e) : Γ ⊢[PRAAx]
     RationalValueBounds.upper (sample A y t x) (RationalCubeInfimumName.value A mu d t x)
-      (scale t+two*scale e) (scale e*scale t) :=
-  RationalValueBounds.upper_cancel _ _ _ _ (scale t) (RationalCubeGrid.scale_positive t)
-    (RationalValueBounds.upper_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (by ipra_ring)
-      (RationalCubeCoherentMinimizer.near_at A mu d x y e t t h))
+      (scale t+two*scale e) (scale e*scale t) := by
+  ipra_val_congr (RationalCubeCoherentMinimizer.near_at A mu d x y e t t h)
 
 theorem lower_same (A : PR 3) (mu : PR 2) (d x y t : PTm n) (hc : Γ ⊢[PRAAx] coherence A d x)
     (ht : Γ ⊢[PRAAx] continuity A mu d x) (hy : Γ ⊢[PRAAx] presentedCube y d) : Γ ⊢[PRAAx]
-    RationalValueBounds.upper (RationalCubeInfimumName.value A mu d t x) (sample A y t x) two (scale t) :=
-  RationalValueBounds.upper_cancel _ _ _ _ (scale t) (RationalCubeGrid.scale_positive t)
-    (RationalValueBounds.upper_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-      (RationalCubeInfimumName.value_lower_bound A mu d t x y t hc ht hy))
+    RationalValueBounds.upper (RationalCubeInfimumName.value A mu d t x) (sample A y t x) two (scale t) := by
+  ipra_val_congr (RationalCubeInfimumName.value_lower_bound A mu d t x y t hc ht hy)
 
 /-- The real source predicates derive the squared strong-convexity gap
 bound at one explicitly computed sampling precision. -/
@@ -186,16 +180,12 @@ theorem linear_radius (A : PR 3) (mu : PR 2) (L M d x c k y z : PTm n)
   have squared := source_squared A mu L M d x y z (linearIndex k c) hc ht hd hy hz hn hm
   have schedule := mul_le_mul_right ((scale k*scale k)*(N*N)) hBudget
   have first : Γ ⊢[PRAAx] le ((num 8*M)*((scale k*N)*(scale k*N))) (L*scale (linearIndex k c)*N*N) := by
-    apply le_congr (by ipra_ring) _ schedule
-    apply deriveNat
-    ipra_simps
-    rw [natEq (scale_linear (Γ := Γ) k c)]
-    ipra_simps
-    ring
+    have e := scale_linear (Γ := Γ) k c
+    dsimp only [N]
+    ipra_le! with [schedule, e]
   have final : Γ ⊢[PRAAx] le ((num 8*M)*((scale k*N)*(scale k*N))) ((num 8*M)*(B*B)) :=
     le_trans first (le_congr (.eqRefl _) (by ipra_ring) squared)
-  have hp : Γ ⊢[PRAAx] le one (num 8*M) := RationalAlgebra.positive_product
-    (le_of_eq_add (d := num 7) (by ipra_ring)) hM
+  have hp : Γ ⊢[PRAAx] le one (num 8*M) := by ipra_val_pos
   have radius := nat_sqrt_mono (RationalValueBounds.positive_cancel hp final)
   exact RationalPointDistanceVariation.point_radius_of_bound _ _ _ _ _
     (le_congr (.eqRefl _) (one_mul _).eqSymm radius)
@@ -221,10 +211,7 @@ theorem source_linear_uniqueness (A : PR 3) (mu : PR 2) (L M d x c : PTm n)
 def cutoff (M : PTm n) : PTm n := num 8*M
 ipra_subst cutoff
 theorem cutoff_budget (L M : PTm n) (hL : Γ ⊢[PRAAx] le one L) : Γ ⊢[PRAAx] le (num 8*M) (L*scale (cutoff M)) := by
-  have p : Γ ⊢[PRAAx] le (cutoff M) (scale (cutoff M)) := le_of_lt (AnalyticNumberTheory.Valuation.lt_pw (le_refl two) (cutoff M))
-  have m : Γ ⊢[PRAAx] le (scale (cutoff M)) (L*scale (cutoff M)) :=
-    le_congr (one_mul _) (.eqRefl _) (AnalyticNumberTheory.PhiLower.le_mul_mono hL (le_refl _))
-  exact le_trans p m
+  exact le_trans (le_of_lt (AnalyticNumberTheory.Valuation.lt_pw (le_refl two) (cutoff M))) (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right _ hL))
 
 theorem computed_linear_uniqueness (A : PR 3) (mu : PR 2) (L M d x : PTm n)
     (hc : Γ ⊢[PRAAx] coherence A d x) (ht : Γ ⊢[PRAAx] continuity A mu d x)

@@ -1,6 +1,5 @@
-import IPRADerivations.Core.RewriteTactics
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.ValueBoundTactics
 import IPRADerivations.Core.InductTactics
-import IPRADerivations.Core.OrderTactics
 import IPRADerivations.Analysis.Optimization.Convexity.Moduli.RationalConvexScheduledModulus
 import IPRADerivations.Analysis.Optimization.Convexity.Moduli.RationalConvexCoarseIntervalBudget
 import IPRADerivations.Analysis.Series.Telescoping.SignedTelescope
@@ -64,8 +63,7 @@ theorem exact_rational_secant (r t δ A B C M : PTm n)
   let U := naturalNumerator A*(b*c)
   let V := naturalNumerator B*(a*c)
   let W := naturalNumerator C*(a*b)
-  have hJ : Γ ⊢[PRAAx] le one J := by
-    ipra_pos [denominator_positive A, denominator_positive B, denominator_positive C]
+  have hJ : Γ ⊢[PRAAx] le one J := by ipra_val_pos
   have hU := rescaled_representation A (b*c) J ha (by dsimp only [J,a]; ipra_ring)
   have hV := rescaled_representation B (a*c) J hb (by dsimp only [J,b]; ipra_ring)
   have hW := rescaled_representation C (a*b) J hc (by dsimp only [J,c]; ipra_ring)
@@ -105,8 +103,6 @@ theorem exact_named_secant (L U : PR 3) (W : PR 2) (A B C r t δ M i j x : PTm n
   let o := schedule (sourceSchedule U W) A B C r t x
   let p := o+i+j
   have hop : Γ ⊢[PRAAx] le o p := by ipra_le! using [p]
-  have hip : Γ ⊢[PRAAx] le i p := by ipra_le! using [p]
-  have hjp : Γ ⊢[PRAAx] le j p := by ipra_le! using [p]
   have hl := cutoff_le_schedule (Γ := Γ) U W A B C r t x
   ipra_obtain ⟨a, b, c⟩ := h
   ipra_obtain ⟨bA, bB, bC⟩ := cutoff_bounds (Γ := Γ) W A B C x
@@ -118,8 +114,10 @@ theorem exact_named_secant (L U : PR 3) (W : PR 2) (A B C r t δ M i j x : PTm n
     (witnessExponent W B x) (witnessExponent W C x) x a.andE₁ b.andE₁ c.andE₁ wA wB wC hop hc
   have proof := exact_rational_secant r t δ (read U A p x) (read U B p x) (read L C p x) M hδ
     apos bpos cpos hm (multiplicative_to_ordinary _ _ _ _ _ hr apos bpos cpos mul)
-  exact RationalValueBounds.upper_order_left _ _ _ _ _ (RationalNestedIntervals.nesting L U C i p x c.andE₁ hip).andE₁
-    (RationalValueBounds.upper_order_right _ _ _ _ _ proof (RationalNestedIntervals.nesting L U A j p x a.andE₁ hjp).andE₂)
+  exact RationalValueBounds.upper_order_left _ _ _ _ _
+    (RationalNestedIntervals.nesting L U C i p x c.andE₁ (by ipra_le! using [p])).andE₁
+    (RationalValueBounds.upper_order_right _ _ _ _ _ proof
+      (RationalNestedIntervals.nesting L U A j p x a.andE₁ (by ipra_le! using [p])).andE₂)
 
 /-- The absolute argument difference has the common scale of the secants. -/
 def distanceWord (a b u v : PTm n) : PTm n :=
@@ -137,8 +135,8 @@ def crossBounds (L U : PR 3) (a b u v i j x : PTm n) : Fm PTm n :=
 
 theorem ordered_distance_word (a b u v : PTm n)
     (h : Γ ⊢[PRAAx] le (interiorNumerator a b u v) (interiorNumerator a b v u)) :
-    Γ ⊢[PRAAx] shiftWeightFor a b u v ≐ distanceWord a b u v := by
-  exact congrMul (.eqRefl _) ((add_zero _).eqSymm.eqTrans ((congrAdd (.eqRefl _) h.eqSymm).eqTrans (add_comm _ _)))
+    Γ ⊢[PRAAx] shiftWeightFor a b u v ≐ distanceWord a b u v :=
+  congrMul (.eqRefl _) ((add_zero _).eqSymm.eqTrans ((congrAdd (.eqRefl _) h.eqSymm).eqTrans (add_comm _ _)))
 
 theorem distance_word_on_original_codes (a b u v : PTm n)
     (hu : Γ ⊢[PRAAx] nonnegative u) (hv : Γ ⊢[PRAAx] nonnegative v) :
@@ -202,26 +200,22 @@ theorem original_ordered_lipschitz (L U : PR 3) (W : PR 2) (a b u v i j x : PTm 
   have hX := le_trans hP hPX
   have hY := le_trans hX hXY
   have hQ := le_trans hY hYQ
-  have pa := presentation_at L U W A x hp (positive_fraction P (two*D) A hP (by ipra_pos [hD]) eqA)
+  have pa := presentation_at L U W A x hp (positive_fraction P (two*D) A hP (by ipra_val_pos) eqA)
   have pb := presentation_at L U W B x hp (positive_fraction (Q+D) D B (le_trans hQ (le_add_right _ _)) hD eqB)
   have pc := presentation_at L U W C x hp (positive_fraction X D C hX hD eqC)
   have pe := presentation_at L U W E x hp (positive_fraction Y D E hY hD eqE)
   have hna : Γ ⊢[PRAAx] nonnegative a := le_of_lt ha0
   have hnb : Γ ⊢[PRAAx] nonnegative b := transitive hna (transitive hab (transitive huv hvb))
   have cap_at (p : PTm _) := original_two_upper_endpoint_bounds L U a b p x hna hnb pa.andE₁ pb.andE₁
-  have li := (cap_at (schedule S E A C r t x+i+j)).andE₁
-  have ri := (cap_at (schedule S C B E s t x+j+i)).andE₂
   have dl : Γ ⊢[PRAAx] le (margin D P) (r+t) :=
-    le_congr (.eqRefl _) ((left_width P X Y hPX hXY).eqTrans (add_comm _ _))
-      (left_margin D P Y (le_trans hPX hXY))
+    le_congr (.eqRefl _) ((left_width P X Y hPX hXY).eqTrans (add_comm _ _)) (left_margin D P Y (le_trans hPX hXY))
   have dr : Γ ⊢[PRAAx] le (margin D P) (s+t) :=
-    le_congr (.eqRefl _) ((right_width D Q X Y hXY hYQ).eqTrans (add_comm _ _))
-      (right_margin D P Q X (le_trans hXY hYQ))
+    le_congr (.eqRefl _) ((right_width D Q X Y hXY hYQ).eqTrans (add_comm _ _)) (right_margin D P Q X (le_trans hXY hYQ))
   ipra_obtain ⟨r1, r2⟩ := source_secants L U S a b u v x h hc
   have l := exact_named_secant L U W E A C r t (margin D P) cap i j x (.andI pe (.andI pa pc))
-    (left_weight_positive P X hP hPX) dl li r1
+    (left_weight_positive P X hP hPX) dl (cap_at (schedule S E A C r t x+i+j)).andE₁ r1
   have r' := exact_named_secant L U W C B E s t (margin D P) cap j i x (.andI pc (.andI pb pe))
-    (right_weight_positive D Q Y hD hYQ) dr ri r2
+    (right_weight_positive D Q Y hD hYQ) dr (cap_at (schedule S C B E s t x+j+i)).andE₂ r2
   have eb := congrMul (.eqRefl cap) (ordered_distance_word a b u v hXY)
   have em := RationalConvexClockRescale.margin_rescale (Γ := Γ) (endpointDen a b) (firstNumerator a b) (endpointDen u v)
   exact .andI (RationalValueBounds.upper_congr (.eqRefl _) (.eqRefl _) eb em l)
@@ -233,18 +227,12 @@ theorem original_lipschitz (L U : PR 3) (W : PR 2) (a b u v i j x : PTm n)
     Γ ⊢[PRAAx] crossBounds L U a b u v i j x := by
   ipra_cases RationalArgmin.total u v as [huv, hvu] with [h, hp, hc]
   · ipra_obtain ⟨h1, h2, _, _, h5⟩ := h
-    exact original_ordered_lipschitz L U W a b u v i j x
-      (.andI h1 (.andI h2 (.andI huv h5))) hp hc
+    exact original_ordered_lipschitz L U W a b u v i j x (.andI h1 (.andI h2 (.andI huv h5))) hp hc
   · ipra_obtain ⟨h1, _, h3, h4, _⟩ := h
-    have bound := original_ordered_lipschitz L U W a b v u j i x
+    ipra_obtain ⟨b1, b2⟩ := original_ordered_lipschitz L U W a b v u j i x
       (.andI h1 (.andI h3 (.andI hvu h4))) hp hc
-    ipra_obtain ⟨b1, b2⟩ := bound
-    have eb : (rationalLE v u :: Γ) ⊢[PRAAx] distanceBudget L U a b v u x ≐ distanceBudget L U a b u v x :=
-      congrMul (.eqRefl _) (congrMul (.eqRefl _) (add_comm _ _))
-    have em : (rationalLE v u :: Γ) ⊢[PRAAx] marginWord a b v u ≐ marginWord a b u v :=
-      congrMul (.eqRefl _) (mul_comm _ _)
-    exact .andI (RationalValueBounds.upper_congr (.eqRefl _) (.eqRefl _) eb em b2)
-      (RationalValueBounds.upper_congr (.eqRefl _) (.eqRefl _) eb em b1)
+    exact .andI (by ipra_val_congr b2 using [distanceBudget, distanceWord, marginWord, endpointDen])
+      (by ipra_val_congr b1 using [distanceBudget, distanceWord, marginWord, endpointDen])
 
 theorem original_rational_lipschitz_closed (L U : PR 3) (W : PR 2) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 7

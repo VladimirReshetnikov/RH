@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.ValueBoundTactics
 import IPRADerivations.Analysis.Optimization.CubeInfimum.RationalCubeInfimumName
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.CongruenceTactic
@@ -74,27 +75,15 @@ theorem lower_le_attained_at (A : PR 3) (f g b : PR 2) (d x z u y q t : PTm n)
   let C := ((two*two)*D)*denominatorOf a*denominatorOf v
   let S := scale C
   have hfirst := lower_bound_at A f d x z (ap2 b C y) C q hL (cube_points_at b d y C hP)
-  have hsecond := attainment_at A g b x u y C t C hA
   have relaxed : Γ ⊢[PRAAx] RationalValueBounds.upper (sample A (ap2 b C y) C x) v
       ((succ two)*scale t+S) (scale t*S) := by
-    apply RationalValueBounds.upper_mono _ _ _ _ _ _
-      (RationalAlgebra.positive_product
-        (RationalAlgebra.positive_product (RationalAlgebra.positive_product
-          (le_of_eq_add (d := succ two) (by ipra_ring)) (RationalCubeGrid.scale_positive C)) (RationalCubeGrid.scale_positive t))
-        (RationalCubeGrid.scale_positive C)) hsecond
-    exact le_of_eq_add (d := (succ (two*two))*scale t*scale t*S*S) (by dsimp [S]; ipra_ring)
-  have combined := RationalValueBounds.upper_triangle _ _ _ _ _ _ _ hfirst relaxed
-  have rescaled : Γ ⊢[PRAAx] RationalValueBounds.upper a v (S*(E*S+(two*two)*D)) (S*(D*S)) :=
-    RationalValueBounds.upper_congr (.eqRefl _) (.eqRefl _) (by dsimp [S,D,E]; ipra_ring) (by dsimp [S,D]; ipra_ring) combined
-  have bound : Γ ⊢[PRAAx] RationalValueBounds.upper a v (E*S+(two*two)*D) (D*S) :=
-    RationalValueBounds.upper_cancel _ _ _ _ S (RationalCubeGrid.scale_positive C) rescaled
+    ipra_val_mono (attainment_at A g b x u y C t C hA)
+  have bound : Γ ⊢[PRAAx] RationalValueBounds.upper a v (E*S+(two*two)*D) (D*S) := by
+    ipra_val_chain [hfirst, relaxed]
   have native : Γ ⊢[PRAAx] le (S*(D*RationalValueBounds.crossLeft a v))
       (S*(D*RationalValueBounds.crossLeft v a+E*denominatorOf a*denominatorOf v)+C) :=
     le_congr (by ipra_ring) (by dsimp [C]; ipra_ring) bound
-  have result : Γ ⊢[PRAAx] le (D*RationalValueBounds.crossLeft a v)
-      (D*RationalValueBounds.crossLeft v a+E*denominatorOf a*denominatorOf v) :=
-    GapRemoval.gap (C := C) (le_congr (by dsimp [S,scale]; ipra_ring) (by dsimp [S,scale]; ipra_ring) native)
-  exact result
+  exact GapRemoval.gap (C := C) (le_congr (by dsimp [S, D, E, a, v, scale]; ipra_ring) (by dsimp [S, D, E, a, v, scale]; ipra_ring) native)
 
 theorem lower_le_attained (A : PR 3) (f g b : PR 2) (d x z u y : PTm n)
     (hL : Γ ⊢[PRAAx] lowerBound A f d x z) (hP : Γ ⊢[PRAAx] cubePoints b d y)
@@ -199,10 +188,8 @@ theorem named_le_at (f g : PR 2) (z u q t : PTm n) (h : Γ ⊢[PRAAx] namedLE f 
 /-- The uniqueness conclusion is actual scalar-name metric equality at
 every pair of independent query precisions. -/
 theorem equivalent_radius (f g : PR 2) (z u q t : PTm n) (h : Γ ⊢[PRAAx] equivalent f g z u) : Γ ⊢[PRAAx]
-    RationalValueBounds.radius (ap2 f q z) (ap2 g t u) (scale q+scale t) (scale q*scale t) :=
-  RationalValueBounds.radius_of_upper _ _ _ _ (named_le_at f g z u q t (.andE₁ h))
-    (RationalValueBounds.upper_congr (.eqRefl _) (.eqRefl _) (add_comm _ _) (mul_comm _ _)
-      (named_le_at g f u z t q (.andE₂ h)))
+    RationalValueBounds.radius (ap2 f q z) (ap2 g t u) (scale q+scale t) (scale q*scale t) := by
+  ipra_val_bound with [named_le_at f g z u q t h.andE₁, named_le_at g f u z t q h.andE₂]
 
 theorem source_unique_radius (A : PR 3) (mu : PR 2) (g b : PR 2) (d x z y q t : PTm n)
     (hc : Γ ⊢[PRAAx] coherence A d x) (ht : Γ ⊢[PRAAx] continuity A mu d x)

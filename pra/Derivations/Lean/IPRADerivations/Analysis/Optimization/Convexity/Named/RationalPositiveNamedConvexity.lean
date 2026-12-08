@@ -1,3 +1,5 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.ValueBoundTactics
+import IPRADerivations.Core.InductTactics
 import IPRADerivations.Analysis.Optimization.Convexity.Moduli.RationalConvexScheduledModulus
 
 /-!
@@ -51,19 +53,16 @@ theorem weighted_positive (A B r t : PTm n)
   let D := a*b
   let U := naturalNumerator A*b
   let V := naturalNumerator B*a
-  have aPos := positive_natural_representative A (naturalNumerator A) a (denominator_positive A)
-    (nonnegative_representation A (le_of_lt ha)) ha
-  have bPos := positive_natural_representative B (naturalNumerator B) b (denominator_positive B)
-    (nonnegative_representation B (le_of_lt hb)) hb
-  have up : Γ ⊢[PRAAx] le one U := RationalAlgebra.positive_product aPos (denominator_positive B)
-  have vp : Γ ⊢[PRAAx] le one V := RationalAlgebra.positive_product bPos (denominator_positive A)
-  have dp : Γ ⊢[PRAAx] le one D := RationalAlgebra.positive_product (denominator_positive A) (denominator_positive B)
-  have hN : Γ ⊢[PRAAx] le one (r*U+t*V) := by
-    ipra_le sl hw+𝔟 r*sl up+𝔟 t*sl vp
+  have up : Γ ⊢[PRAAx] le one U := by
+    ipra_val_pos with [positive_natural_representative A (naturalNumerator A) a (denominator_positive A)
+      (nonnegative_representation A (le_of_lt ha)) ha]
+  have vp : Γ ⊢[PRAAx] le one V := by
+    ipra_val_pos with [positive_natural_representative B (naturalNumerator B) b (denominator_positive B)
+      (nonnegative_representation B (le_of_lt hb)) hb]
   have ru := rescaled_representation A b D (le_of_lt ha) (.eqRefl _)
   have rv := rescaled_representation B a D (le_of_lt hb) (mul_comm _ _)
-  exact positive_of_natural_representation _ (r*U+t*V) D hN
-    (add_natural_representation _ _ _ _ D dp
+  exact positive_of_natural_representation _ (r*U+t*V) D (by ipra_le! with [hw, up, vp])
+    (add_natural_representation _ _ _ _ D (by ipra_val_pos)
       (multiply_natural_representation r A U D ru) (multiply_natural_representation t B V D rv))
 
 /-- No separate positivity premise for the barycenter is needed. -/
@@ -93,30 +92,25 @@ theorem named_convexity_first_positive (L U : PR 3) (W : PR 2) (A B C r t i j k 
     Γ ⊢[PRAAx] weightedComparison L U A B C r t i j k x := by
   let o := schedule (sourceSchedule U W) A B C r t x
   let p := o+i+j+k
-  have hop : Γ ⊢[PRAAx] le o p := by dsimp only [p]; ipra_le 𝔟 i+𝔟 j+𝔟 k
-  have hip : Γ ⊢[PRAAx] le i p := by dsimp only [p]; ipra_le 𝔟 o+𝔟 j+𝔟 k
-  have hjp : Γ ⊢[PRAAx] le j p := by dsimp only [p]; ipra_le 𝔟 o+𝔟 i+𝔟 k
-  have hkp : Γ ⊢[PRAAx] le k p := by dsimp only [p]; ipra_le 𝔟 o+𝔟 i+𝔟 j
+  have hop : Γ ⊢[PRAAx] le o p := by ipra_le! using [p]
   have a := presentation_at L U W A x hp h.andE₁
   have b := presentation_at L U W B x hp h.andE₂.andE₁
   have c := presentation_at L U W C x hp (barycenter_positive A B C r t h)
-  have pts := Prf.andI a (.andI b c)
   have hl := cutoff_le_schedule (Γ := Γ) U W A B C r t x
-  have bounds := cutoff_bounds (Γ := Γ) W A B C x
-  have wit := witnesses_at L U W A B C x o pts hl
-  have apos := upper_nonnegative L U W A p x a (le_trans (le_trans bounds.andE₁ hl) hop)
-  have bpos := upper_nonnegative L U W B p x b (le_trans (le_trans bounds.andE₂.andE₁ hl) hop)
-  have cpos := lower_nonnegative L U W C p x c (le_trans (le_trans bounds.andE₂.andE₂ hl) hop)
-  have co := Prf.impE (instance_at L U (sourceSchedule U W) A B C r t x hc) h
+  ipra_obtain ⟨bA, bB, bC⟩ := cutoff_bounds (Γ := Γ) W A B C x
+  ipra_obtain ⟨_, _, _, wA, wB, wC⟩ := witnesses_at L U W A B C x o (.andI a (.andI b c)) hl
+  have apos := upper_nonnegative L U W A p x a (by ipra_le! with [bA, hl, hop])
+  have bpos := upper_nonnegative L U W B p x b (by ipra_le! with [bB, hl, hop])
+  have cpos := lower_nonnegative L U W C p x c (by ipra_le! with [bC, hl, hop])
   have mul := RationalIntervalPowerComparison.multiplicative_of_center_order L U A B C r t o p
-    (witnessExponent W A x) (witnessExponent W B x) (witnessExponent W C x) x
-    a.andE₁ b.andE₁ c.andE₁ wit.andE₂.andE₂.andE₂.andE₁
-    wit.andE₂.andE₂.andE₂.andE₂.andE₁ wit.andE₂.andE₂.andE₂.andE₂.andE₂ hop co
+    (witnessExponent W A x) (witnessExponent W B x) (witnessExponent W C x) x a.andE₁ b.andE₁ c.andE₁ wA wB wC
+    hop (Prf.impE (instance_at L U (sourceSchedule U W) A B C r t x hc) h)
   have convex := multiplicative_to_ordinary r t _ _ _ hr apos bpos cpos mul
-  have output := RationalConvexIntervalBounds.scale_monotone (r+t) _ _ (nesting L U C i p x c.andE₁ hip).andE₁
+  have output := RationalConvexIntervalBounds.scale_monotone (r+t) _ _
+    (nesting L U C i p x c.andE₁ (by ipra_le! using [p])).andE₁
   have inputs := add_monotone _ _ _ _
-    (RationalConvexIntervalBounds.scale_monotone r _ _ (nesting L U A j p x a.andE₁ hjp).andE₂)
-    (RationalConvexIntervalBounds.scale_monotone t _ _ (nesting L U B k p x b.andE₁ hkp).andE₂)
+    (RationalConvexIntervalBounds.scale_monotone r _ _ (nesting L U A j p x a.andE₁ (by ipra_le! using [p])).andE₂)
+    (RationalConvexIntervalBounds.scale_monotone t _ _ (nesting L U B k p x b.andE₁ (by ipra_le! using [p])).andE₂)
   exact transitive output (transitive convex inputs)
 
 theorem original_named_convexity (L U : PR 3) (W : PR 2) (A B C r t i j k x : PTm n)
