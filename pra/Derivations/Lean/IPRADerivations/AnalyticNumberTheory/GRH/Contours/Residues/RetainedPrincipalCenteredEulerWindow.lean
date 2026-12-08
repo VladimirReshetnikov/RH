@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedPrincipalCenteredContour
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.RightLine.PrincipalRightPaidBareEulerWindow
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.RightLine.PrincipalRightCofinalBareEulerWindow
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
 /-! The principal contour and the literal Euler window evaluated at one original report. -/
 
@@ -13,11 +14,11 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianRationalHorner (qmul qzero positive_product)
+open GaussianRationalHorner (qmul qzero)
 open GaussianRationalMetric (qsub qnegative distanceBounded)
 open GaussianRationalReciprocal (reciprocal)
 open GaussianRationalDistanceOrder (distance_symmetric)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianDominantPairAlgebra (radiusPoint)
 open RetainedRegularContourColumns (windowWeights)
 open RetainedRightContourPrecision (windowQueries)
@@ -106,24 +107,20 @@ theorem centered_euler_window_at_later_report (v z K y h q J L S X U F H E D b M
   let right := correction (windowQueries J S' H U') (windowWeights K y h S' H U') (two*U')
   let euler := refinedWindow K y h q S' H U' m cutoff p
   let centered := qsub side (qsub (residueFold K y h J S X U R) (center y h))
-  have hS' : Γ ⊢[PRAAx] le one S' := positive_product _ _ hF hS
+  have hS' : Γ ⊢[PRAAx] le one S' := by ipra_metric_pos
   have hU' : Γ ⊢[PRAAx] le U' (S'*H) :=
     le_congr (.eqRefl _) (mul_assoc F S H).eqSymm (mul_le_mul_left F hU)
   have hmesh : Γ ⊢[PRAAx] le one mesh := (refined_cutoff_fits S' b hS').andE₂.andE₁
-  have hB : Γ ⊢[PRAAx] le one B :=
-    positive_product _ _ (positive_product _ _ (Common.one_le_succ (num 5)) hh) (unit_positive _)
-  have hDr : Γ ⊢[PRAAx] le one dr :=
-    positive_product _ _ (weight_denominator_positive h S' hh hS')
-      (refined_row_denominator_positive q J L mesh cutoff p mesh hmesh (Common.one_le_succ _) hmesh)
-  have hDc : Γ ⊢[PRAAx] le one dc := positive_product _ _ hB hDr
-  have hd : Γ ⊢[PRAAx] le one d := positive_product _ _ (positive_product _ _ (Common.one_le_succ one) hh) (unit_positive K)
+  have hDc : Γ ⊢[PRAAx] le one dc := by
+    ipra_metric_pos with [weight_denominator_positive h S' hh hS',
+      refined_row_denominator_positive q J L mesh cutoff p mesh hmesh (by ipra_metric_pos) hmesh]
   have paid := returned_refined_window_at_later_report K y h q J L S' H U' b M f hy hh hq hS' hU' hH hPay
   have raw : Γ ⊢[PRAAx] distanceBounded right euler ec dc := paid.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂
   have first : Γ ⊢[PRAAx] distanceBounded (normalizeContour v z euler) (normalizeContour v z right) ec dc :=
     normalized_distance v z euler right ec dc hDc (distance_symmetric right euler ec dc hDc raw)
   have second : Γ ⊢[PRAAx] distanceBounded (normalizeContour v z right) centered (E*d+phaseBudget y h*D) (D*d) :=
     normalized_right_against_center v z K y h J S X U F H R E D hy hh hF hD hit near
-  exact GaussianReconstructionRoots.distance_triangle _ _ _ _ _ _ _ hDc (positive_product _ _ hD hd) first second
+  exact GaussianReconstructionRoots.distance_triangle _ _ _ _ _ _ _ hDc (by ipra_metric_pos) first second
 
 /-- With the original contour chosen at L, the later clock is computed on its
 fixed right mesh. This preserves the original side folds and crossed-root sum. -/
@@ -173,23 +170,19 @@ theorem centered_euler_window_at_cofinal_report (v z K y h q J L S X U F H E D b
   let right := correction (windowQueries J S' H U') (windowWeights K y h S' H U') (two*U')
   let euler := refinedWindow K y h q S' H U' m cutoff p
   let centered := qsub side (qsub (residueFold K y h J S X U R) (center y h))
-  have hS' : Γ ⊢[PRAAx] le one S' := positive_product _ _ hF hS
+  have hS' : Γ ⊢[PRAAx] le one S' := by ipra_metric_pos
   have hU' : Γ ⊢[PRAAx] le U' (S'*H) :=
     le_congr (.eqRefl _) (mul_assoc F S H).eqSymm (mul_le_mul_left F hU)
   have hmesh : Γ ⊢[PRAAx] le one mesh := (refined_cutoff_fits S' b hS').andE₂.andE₁
-  have hB : Γ ⊢[PRAAx] le one B :=
-    positive_product _ _ (positive_product _ _ (Common.one_le_succ (num 5)) hh) (unit_positive r)
-  have hDr : Γ ⊢[PRAAx] le one dr :=
-    positive_product _ _ (weight_denominator_positive h S' hh hS')
-      (refined_row_denominator_positive q J L' mesh cutoff p mesh hmesh (Common.one_le_succ _) hmesh)
-  have hDc : Γ ⊢[PRAAx] le one dc := positive_product _ _ hB hDr
-  have hd : Γ ⊢[PRAAx] le one d := positive_product _ _ (positive_product _ _ (Common.one_le_succ one) hh) (unit_positive K)
+  have hDc : Γ ⊢[PRAAx] le one dc := by
+    ipra_metric_pos with [weight_denominator_positive h S' hh hS',
+      refined_row_denominator_positive q J L' mesh cutoff p mesh hmesh (by ipra_metric_pos) hmesh]
   have paid := corrected_window_against_cofinal_bare K y h q J L S' H U' b M f r hy hh hq hS' hU' hH hL
   have raw : Γ ⊢[PRAAx] distanceBounded right euler ec dc := paid.andE₂
   have first : Γ ⊢[PRAAx] distanceBounded (normalizeContour v z euler) (normalizeContour v z right) ec dc :=
     normalized_distance v z euler right ec dc hDc (distance_symmetric right euler ec dc hDc raw)
   have second : Γ ⊢[PRAAx] distanceBounded (normalizeContour v z right) centered (E*d+phaseBudget y h*D) (D*d) :=
     normalized_right_against_center v z K y h J S X U F H R E D hy hh hF hD hit near
-  exact GaussianReconstructionRoots.distance_triangle _ _ _ _ _ _ _ hDc (positive_product _ _ hD hd) first second
+  exact GaussianReconstructionRoots.distance_triangle _ _ _ _ _ _ _ hDc (by ipra_metric_pos) first second
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedPrincipalCenteredEulerWindow

@@ -2,6 +2,7 @@ import IPRADerivations.Analysis.Euler.ExponentialSubstitution.LogarithmicGrids.G
 import IPRADerivations.Analysis.Euler.CompactExhaustion.Cutoffs.GaussianEulerLaterCutoffObservation
 import IPRADerivations.Analysis.Gamma.Integrals.GaussianEulerIntegralGammaIdentification
 import IPRADerivations.Analysis.Euler.PositiveAxis.PositiveScaling.GaussianEulerPositiveScalingCutoffGeometry
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
 /-!
 # The original Gamma name and the cofinal exponential image sampler
@@ -20,10 +21,8 @@ open_ipra
 open GaussianEulerIntegralGammaIdentification (source)
 open GaussianGammaIntegralCutoffs (etaDen height top tailCoefficient)
 open GaussianGammaCompactQuadratureBoundary (width)
-open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianRationalHorner (positive_product)
+open GaussianCoefficientNameBounds (unit)
 open GaussianRationalMetric (distanceBounded)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same)
 open GaussianNameEquivalence (crossEquivalent cross_symm cross_trans cross_at)
 open GaussianEuclideanDistanceName (pointCN)
 
@@ -71,33 +70,14 @@ theorem original_Euler_observations (p q z R B A : PTm n) (h : Γ ⊢[PRAAx] sou
     Γ ⊢[PRAAx] distanceBounded (ap2 nameF p (data z R B A)) (ap2 GaussianEulerImproperName.nameF q (data z R B A))
       (unit p+unit q) (unit p*unit q) := by
   let k := succ p
-  let P := unit p
-  let Q := unit q
-  let U := unit k
-  let V := unit (succ k)
-  have hP := unit_positive (Γ := Γ) p
-  have hQ := unit_positive (Γ := Γ) q
-  have hU := unit_positive (Γ := Γ) k
-  have hD := positive_product _ _ hU hQ
   have original := GaussianEulerIntegralGammaIdentification.improper_source z R B A h
   have hs := GaussianEulerPositiveScalingCutoffGeometry.cutoff_interval k A z R B original.andE₁
   have obs := GaussianEulerExponentialLogCompact.original_observations (succ k) (succ k) z R B one
     (width k A R) (etaDen k A R) (top k A R) hs
-  have grow : Γ ⊢[PRAAx] V ≐ U*two := pw_succ two k
-  have changed := distance_congr (.eqRefl _) (.eqRefl _) (congrAdd grow grow) (congrMul grow grow) obs
-  have first := distance_radius_mono _ _ _ _ Q (U*Q)
-    (positive_product _ _ (positive_product _ _ hU (le_succ_self one)) (positive_product _ _ hU (le_succ_self one))) hD
-    (le_of_eq_add (d := zero) (by ipra_ring)) changed
-  have tail := distance_congr (.eqRefl _) (.eqRefl _) (add_comm Q U) (mul_comm Q U)
-    (distance_symmetric _ _ _ _ (positive_product _ _ hQ hU)
-      (GaussianEulerLaterCutoffObservation.successor_precision_observations q k z R B A k original (le_refl k)))
-  have both := distance_triangle_same _ _ _ _ _ _ hD first tail
-  have twice : Γ ⊢[PRAAx] U ≐ P*two := pw_succ two p
-  have bound := distance_congr (.eqRefl _) (.eqRefl _) (congrAdd (.eqRefl Q) (congrAdd twice (.eqRefl Q)))
-    (congrMul twice (.eqRefl Q)) both
-  exact distance_congr (name_at p z R B A).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
-    (distance_radius_mono _ _ _ _ _ _ (positive_product _ _ (positive_product _ _ hP (le_succ_self one)) hQ)
-      (positive_product _ _ hP hQ) (le_of_eq_add (d := zero) (by ipra_ring)) bound)
+  have tail := GaussianEulerLaterCutoffObservation.successor_precision_observations q k z R B A k original (le_refl k)
+  have hV : Γ ⊢[PRAAx] unit (succ k) ≐ unit k*two := pw_succ two k
+  have hU : Γ ⊢[PRAAx] unit k ≐ unit p*two := pw_succ two p
+  ipra_metric_chain [name_at p z R B A, obs, tail] with [hV, hU]
 
 theorem original_Euler_cross (z R B A : PTm n) (h : Γ ⊢[PRAAx] source z R B A) : Γ ⊢[PRAAx]
     crossEquivalent nameF GaussianEulerImproperName.nameF (data z R B A) (data z R B A) := by

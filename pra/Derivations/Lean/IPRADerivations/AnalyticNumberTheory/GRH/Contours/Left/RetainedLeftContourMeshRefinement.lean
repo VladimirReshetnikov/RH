@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftKernelMesh
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftContourClearance
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
 /-! # Object mesh refinement for the exact upward retained left quotient -/
 
@@ -12,18 +13,18 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open GaussianRationalMetric (bounded qsub distanceBounded bounded_of_same_denominator)
-open GaussianRationalHorner (qmul positive_product qmul_represents ofGaussian_represents ofGaussian_canonical
+open GaussianRationalHorner (qmul qmul_represents ofGaussian_represents ofGaussian_canonical
   qmul_canonical canonical_unique represents_congr)
 open GaussianRationalLowerBounds (inverse_bound)
-open GaussianRationalReciprocal (reciprocal bounded_product bound_congr)
+open GaussianRationalReciprocal (reciprocal)
 open GaussianRationalRoundedPower (distance_mul_left)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_radius_scale)
+open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalNaturalScale (naturalPoint natural_point_represents)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalFiniteSum (sum multiplyBody multiply_body_at sum_multiply sum_congr_bounded sum_index_congr)
 open GaussianRationalFubini (columnBody columnSumBody column_entry column_sum_at)
 open GaussianRationalRiemannRefinement (termsDistance cellDistances fine_coarse_sum sum_distance)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianGammaFiniteApproximantName (logF)
 open RetainedHorizontalContourGeometry (centered)
 open RetainedHorizontalContourKernel (kernel)
@@ -91,7 +92,7 @@ private theorem step_scaled (S K : PTm n)
   let I := ComplexPhase.numerator (one : PTm n) zero
   let X := ComplexLogarithmRemainder.scale K I
   let Y := ComplexLogarithmRemainder.scale K ComplexLogarithmRemainder.oneCode
-  have hKS := positive_product _ _ hK hS
+  have hKS : Γ ⊢[PRAAx] le one (K*S) := by ipra_metric_pos
   have rp := qmul_represents (contourStep (K*S)) (naturalPoint K) I Y (K*S) one hKS (le_refl _)
     (ofGaussian_represents _ _ hKS) (natural_point_represents K)
   have target := GaussianRationalSyntheticDivision.rescale_to (contourStep S) I S K (K*S)
@@ -150,8 +151,8 @@ ipra_subst cellDenominator [RetainedLeftContourPowerMesh.errorDenominator,Gaussi
 
 private theorem cell_denominator_positive (p S A : PTm n)
     (hS : Γ ⊢[PRAAx] le one S) (hA : Γ ⊢[PRAAx] le one A) :
-    Γ ⊢[PRAAx] le one (cellDenominator p S A) :=
-  positive_product _ _ (positive_product _ _ hA hA) (error_denominator_positive p S hS)
+    Γ ⊢[PRAAx] le one (cellDenominator p S A) := by
+  ipra_metric_pos with [error_denominator_positive p S hS] using [cellDenominator]
 
 private theorem cell_distance (p y h J S L U K H r j A B : PTm n)
     (hy : Γ ⊢[PRAAx] le one y) (hh : Γ ⊢[PRAAx] le one h)
@@ -169,32 +170,19 @@ private theorem cell_distance (p y h J S L U K H r j A B : PTm n)
   let c := kernel p y h L S (quo j K) U
   let u := reciprocal (qsub (centered J (K*L) (K*S) j (K*U)) r)
   let v := reciprocal (qsub (centered J L S (quo j K) U) r)
-  let E := cellDenominator p S A
-  let D := errorDenominator p S
-  let P := B*B*unit p*unit p
-  let X := kernelCost p y h S H
-  have hD := error_denominator_positive p S hS
-  have hE := cell_denominator_positive p S A hS hA
-  have kd := kernel_cell_distance p y h L S U K j H hy hh hS hK hL hquarter hU hj hylog hYlog
-  have pd := pole_distance J L S U K j r A B hS hK hA hB gap
+  have kd : Γ ⊢[PRAAx] bounded (qsub f c) (kernelCost p y h S H) (errorDenominator p S) :=
+    kernel_cell_distance p y h L S U K j H hy hh hS hK hL hquarter hU hj hylog hYlog
+  have pd : Γ ⊢[PRAAx] bounded (qsub u v) (B*B) (A*A*S) :=
+    pole_distance J L S U K j r A B hS hK hA hB gap
   have up : Γ ⊢[PRAAx] bounded u B A :=
     inverse_bound _ _ _ hA hB (factor_real_lower J (K*L) (K*S) j (K*U) r A B
-      (positive_product _ _ hK hS) hB (scale_real_gap J L S r K A B gap))
-  have rawFirst : Γ ⊢[PRAAx] bounded (qmul (qsub f c) u) (X*B) (D*A) :=
-    bounded_product _ _ _ _ _ _ hD hA kd up
-  have first : Γ ⊢[PRAAx] bounded (qmul (qsub f c) u) (X*B*A) E :=
-    GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _ (positive_product _ _ hD hA) hE
-      (le_of_eq_add (d := zero) (by dsimp only [E,cellDenominator,D]; ipra_ring)) rawFirst
-  have rawSecond := distance_radius_scale (positive_product _ _ (positive_product _ _ hA hA) hS) (unit_positive p) pd
-  have pd' : Γ ⊢[PRAAx] distanceBounded u v P E :=
-    distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (by dsimp only [E,cellDenominator,errorDenominator]; ipra_ring)
-      (distance_radius_scale (positive_product _ _ (positive_product _ _ (positive_product _ _ hA hA) hS)
-        (unit_positive p)) (unit_positive p) rawSecond)
+      (by ipra_metric_pos) hB (scale_real_gap J L S r K A B gap))
   have cb := kernel_bound p y h L S (quo j K) U hy hh hS hquarter
-  have second := GaussianRationalReciprocal.bounded_product_one_left hE cb pd'
-  exact bound_congr (GaussianRationalPowerDifference.product_difference f c u v).eqSymm
-    (.eqRefl _) (.eqRefl _)
-    (GaussianRationalPowerDifference.bounded_sum_same _ _ _ _ _ hE first second)
+  dsimp only [cell]
+  ipra_bound_arith
+    with [GaussianRationalPowerDifference.product_difference f c u v, kd, up, cb, pd,
+      error_denominator_positive p S hS]
+    using [cellCost, cellDenominator, errorDenominator]
 
 private theorem contribution_distance (p y h J S L U K H R i A B : PTm n)
     (hy : Γ ⊢[PRAAx] le one y) (hh : Γ ⊢[PRAAx] le one h)
@@ -215,30 +203,18 @@ private theorem contribution_distance (p y h J S L U K H R i A B : PTm n)
   let X := cellData p y h J (K*S) (K*L) (K*U) r
   let Y := cellData p y h J S L U r
   have hE := cell_denominator_positive p S A hS hA
-  have hKS := positive_product _ _ hK hS
+  have hKS : Γ ⊢[PRAAx] le one (K*S) := by ipra_metric_pos
   have cells : Γ ⊢[PRAAx] cellDistances cellBody cellBody M K X Y C E := by
-    refine .allI (.impI ?_)
+    dsimp only [M]
+    ipra_enter [hj] with [hL' := hL, hq' := hquarter, hU' := hU, yl := hylog, Yl := hYlog, g := hg, hi' := hi]
+      using [subst_le, subst_lt, subst_length, subst_realGuard, GaussianNameBounds.subst_U,
+        PTm.subst_mul, PTm.subst_add, PTm.subst_num, two, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
     let s (z : PTm n) := Syn.shift z
     let j : PTm (n+1) := var 0
     let Δ := lt j (s K*(two*s U)) :: Γ.map Fm.shift
-    have hL' : Δ ⊢[PRAAx] le (s L) (two*s S) := by
-      simpa only [Δ,s,Fm.shift,Syn.shift,subst_le,PTm.subst_mul,two,ConciseIPRA.PTm.subst_succ,
-        ConciseIPRA.PTm.subst_zero] using hL.shift.wk
-    have hq' : Δ ⊢[PRAAx] le (s S) (num 4*s L) := by
-      simpa only [Δ,s,Fm.shift,Syn.shift,subst_le,PTm.subst_mul,PTm.subst_num] using hquarter.shift.wk
-    have hU' : Δ ⊢[PRAAx] le (s U) (s S*s H) := by
-      simpa only [Δ,s,Fm.shift,Syn.shift,subst_le,PTm.subst_mul] using hU.shift.wk
-    have yl : Δ ⊢[PRAAx] le (GaussianNameBounds.U logF (s y)) (s S) := by
-      simpa only [Δ,s,Fm.shift,Syn.shift,subst_le,GaussianNameBounds.subst_U] using hylog.shift.wk
-    have Yl : Δ ⊢[PRAAx] le (GaussianNameBounds.U logF (s y+s h)) (s S) := by
-      simpa only [Δ,s,Fm.shift,Syn.shift,subst_le,GaussianNameBounds.subst_U,PTm.subst_add] using hYlog.shift.wk
-    have g : Δ ⊢[PRAAx] realGuard (s R) (s J) (s L) (s S) (s A) (s B) := by
-      simpa only [Δ,s,Fm.shift,Syn.shift,subst_realGuard] using hg.shift.wk
-    have hi' : Δ ⊢[PRAAx] lt (s i) (length (s R)) := by
-      simpa only [Δ,s,Fm.shift,Syn.shift,subst_lt,subst_length] using hi.shift.wk
     have d := cell_distance (s p) (s y) (s h) (s J) (s S) (s L) (s U) (s K) (s H) (entry (s R) (s i)) j (s A) (s B)
       (Order.shift_one_le hy).wk (Order.shift_one_le hh).wk (Order.shift_one_le hS).wk (Order.shift_one_le hK).wk
-      hL' hq' hU' Prf.hyp0 yl Yl (Order.shift_one_le hA).wk (Order.shift_one_le hB).wk
+      hL' hq' hU' hj yl Yl (Order.shift_one_le hA).wk (Order.shift_one_le hB).wk
       (real_guard_at _ _ _ _ _ _ (s i) g hi')
     have f := cell_body_at (Γ := Δ) (s p) (s y) (s h) (s J) (s K*s S) (s K*s L) (s K*s U) (entry (s R) (s i)) j
     have c := cell_body_at (Γ := Δ) (s p) (s y) (s h) (s J) (s S) (s L) (s U) (entry (s R) (s i)) (quo j (s K))
@@ -253,9 +229,7 @@ private theorem contribution_distance (p y h J S L U K H R i A B : PTm n)
   have f := e₀.eqTrans (qmul_congr (.eqRefl _) (sum_index_congr cellBody m.eqSymm (.eqRefl X)))
   have c := (GaussianReciprocalHorner.qmul_associative (contourStep (K*S)) (naturalPoint K) (sum cellBody M Y)).eqSymm.eqTrans
     ((qmul_congr (step_scaled S K hS hK) (.eqRefl _)).eqTrans e₁.eqSymm)
-  have out := distance_congr f.eqSymm c (one_mul _) (.eqRefl _) weighted
-  exact distance_radius_mono _ _ _ _ _ _ (positive_product _ _ hKS hE) (positive_product _ _ hS hE)
-    (le_of_eq_add (d := zero) (by dsimp only [M,C,E]; ipra_ring)) out
+  ipra_metric_chain [f, weighted, c] with [hE]
 
 theorem real_guard_scale (R J S L K A B : PTm n) (h : Γ ⊢[PRAAx] realGuard R J L S A B) :
     Γ ⊢[PRAAx] realGuard R J (K*L) (K*S) A B := by
@@ -282,7 +256,7 @@ private theorem fold_distance (p y h J S L U K H R A B : PTm n)
   let Y := pairT (two*U) (foldData R (queryRows J S L U) (weightRows p y h S L U))
   have hE := cell_denominator_positive p S A hS hA
   refine sum_distance (columnSumBody rootCell) (columnSumBody rootCell) (length R) X Y _ _
-    (positive_product _ _ hS hE) ?_
+    (by ipra_metric_pos with [hE]) ?_
   ipra_enter [hin] with [hL' := hL, hq' := hq, hU' := hU, yl := hylog, Yl := hYlog, g := hg] using [subst_le,
     PTm.subst_mul, two, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, PTm.subst_num,
     GaussianNameBounds.subst_U, PTm.subst_add, subst_realGuard]
@@ -323,7 +297,7 @@ theorem left_quotient_refines (p y h q ordinal J k S L U K H A B : PTm n)
   have d := fold_distance p y h J S L U K H R A B hy hh hS hK hL hq hU hylog hYlog hA hB hg
   have hc := left_denominator_guard q ordinal J k S L U A B hS hA hB hs hg
   have hf := left_denominator_guard q ordinal J k (K*S) (K*L) (K*U) A B
-    (positive_product _ _ hK hS) hA hB hs (real_guard_scale R J S L K A B hg)
+    (by ipra_metric_pos) hA hB hs (real_guard_scale R J S L K A B hg)
   have f := retained_fold_eq_of_guard q ordinal J k _ (weightRows p y h (K*S) (K*L) (K*U)) _ hs hf
   have c := retained_fold_eq_of_guard q ordinal J k _ (weightRows p y h S L U) _ hs hc
   exact distance_congr f.eqSymm c.eqSymm (.eqRefl _) (.eqRefl _) d

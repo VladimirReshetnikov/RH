@@ -5,6 +5,7 @@ import IPRADerivations.Analysis.Names.FiniteOperations.Products.Bounds.GaussianN
 import IPRADerivations.Analysis.Names.Rates.DifferenceQuotients.GaussianNamedDifferenceQuotient
 import IPRADerivations.Analysis.Euler.PowerScaling.Named.Parameters.GaussianEulerNamedPowerScalingPowerFrozen
 import IPRADerivations.Analysis.Names.Rates.DifferenceQuotients.DerivativeRates.GaussianNativeDerivativeQuotientRate
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
 /-!
 # Differentiate the original cofinal Barnes first-derivative name
@@ -26,14 +27,14 @@ open GaussianBarnesCanonicalLogCofinal (data source)
 open GaussianBarnesCanonicalLogCofinalRate (initial_source)
 open GaussianBarnesCanonicalLogSchedule (initial initial_positive)
 open GaussianBarnesCanonicalSecondDerivativeStep (errorNumerator)
-open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
+open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
 open GaussianNameArithmetic (multiplyF multiplyData multiply_fast)
 open GaussianNamedInverseRate (independentRate)
 open GaussianNamedLipschitzRate (diagonalEnvelope diagonalNumerator diagonalDenominator)
-open GaussianRationalDistanceOrder (distance_congr distance_from_model_comparison distance_symmetric distance_triangle_same)
-open GaussianRationalHorner (ofGaussian ofGaussian_represents positive_product)
+open GaussianRationalDistanceOrder (distance_from_model_comparison)
+open GaussianRationalHorner (ofGaussian ofGaussian_represents)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalSyntheticDivision (qmul_congr)
 
@@ -74,44 +75,35 @@ def observationCost (R H : PTm n) : PTm n := num 8+(two*(H+secondCap R)+H)
     Syn.subst σ (observationCost R H) = observationCost (Syn.subst σ R) (Syn.subst σ H) := by simp [observationCost,two]
 
 theorem denominator_positive (R B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
-    Γ ⊢[PRAAx] le one (denominator R B) :=
-  positive_product _ _ (positive_product _ _ hB hB) (initial_positive R)
+    Γ ⊢[PRAAx] le one (denominator R B) := by
+  ipra_metric_pos with [initial_positive R] using [denominator, GaussianBarnesCanonicalSecondDerivativeInterval.errorDenominator]
 
 private theorem step_bound (h B H : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (hh : Γ ⊢[PRAAx] ComplexLogarithmRemainder.bounded h H) : Γ ⊢[PRAAx] bounded (ofGaussian h B) H one := by
-  have raw : Γ ⊢[PRAAx] bounded (ofGaussian h B) H B :=
-    GaussianRationalMetric.bounded_of_same_denominator hB (ofGaussian_represents h B hB) hh
-  have fit : Γ ⊢[PRAAx] le (H*one) (H*B) :=
-    le_congr (mul_comm one H) (mul_comm B H) (mul_le_mul_right H hB)
-  exact bounded_radius_mono _ _ _ _ _ hB (le_refl one) fit raw
+  ipra_radius_mono (GaussianRationalMetric.bounded_of_same_denominator hB (ofGaussian_represents h B hB) hh)
 
 private theorem first_late (p z R B r : PTm n) (hz : Γ ⊢[PRAAx] source z R B)
     (hr : Γ ⊢[PRAAx] le (fLength p R) r) : Γ ⊢[PRAAx]
-    distanceBounded (ap2 F p (data z R B)) (rawF z B (initial R) r) one (unit p) :=
-  distance_symmetric _ _ _ _ (unit_positive p)
-    (distance_congr (.eqRefl _) (GaussianBarnesCanonicalDerivativeCofinal.sample_at p z R B).eqSymm (.eqRefl _) (.eqRefl _)
-      (GaussianBarnesCanonicalDerivativeCofinal.late_prefix_error p z R B r hz hr))
+    distanceBounded (ap2 F p (data z R B)) (rawF z B (initial R) r) one (unit p) := by
+  ipra_metric_congr (GaussianBarnesCanonicalDerivativeCofinal.late_prefix_error p z R B r hz hr)
+    with [GaussianBarnesCanonicalDerivativeCofinal.sample_at p z R B]
 
 private theorem second_late (p z R B r : PTm n) (hz : Γ ⊢[PRAAx] source z R B)
     (hr : Γ ⊢[PRAAx] le (sLength p R) r) : Γ ⊢[PRAAx]
-    distanceBounded (ap2 S p (data z R B)) (rawS z B (initial R) r) one (unit p) :=
-  distance_symmetric _ _ _ _ (unit_positive p)
-    (distance_congr (.eqRefl _) (GaussianBarnesCanonicalSecondDerivativeCofinal.sample_at p z R B).eqSymm (.eqRefl _) (.eqRefl _)
-      (GaussianBarnesCanonicalSecondDerivativeCofinal.late_prefix_error p z R B r hz hr))
+    distanceBounded (ap2 S p (data z R B)) (rawS z B (initial R) r) one (unit p) := by
+  ipra_metric_congr (GaussianBarnesCanonicalSecondDerivativeCofinal.late_prefix_error p z R B r hz hr)
+    with [GaussianBarnesCanonicalSecondDerivativeCofinal.sample_at p z R B]
 
 private theorem difference_observation (p z h R B r : PTm n) (hz : Γ ⊢[PRAAx] source z R B)
     (hw : Γ ⊢[PRAAx] source (add z h) R B) (hr : Γ ⊢[PRAAx] le (fLength p R) r) :
     Γ ⊢[PRAAx] distanceBounded (ap2 incrementF p (incrementData z h R B))
       (GaussianBarnesCanonicalSecondDerivativeInterval.increment z h B (initial R) r) (num 8) (unit p) := by
   let w := add z h
-  let y := data z R B
-  let x := data w R B
-  have raw := GaussianNamedDifference.sample_error F F x y p
+  have raw := GaussianNamedDifference.sample_error F F (data w R B) (data z R B) p
     (GaussianBarnesCanonicalDerivativeCofinal.regular w R B hw) (GaussianBarnesCanonicalDerivativeCofinal.regular z R B hz)
   have finite := GaussianNamedDifference.difference_distance _ _ _ _ _ _ _ (unit_positive p)
     (first_late p w R B r hw hr) (first_late p z R B r hz hr)
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-    (distance_triangle_same _ _ _ _ _ _ (unit_positive p) raw finite)
+  ipra_metric_chain [raw, finite] using [GaussianBarnesCanonicalSecondDerivativeInterval.increment]
 
 private theorem linear_observation (p z h R B r H : PTm n) (hz : Γ ⊢[PRAAx] source z R B)
     (hh : Γ ⊢[PRAAx] ComplexLogarithmRemainder.bounded h H) (hr : Γ ⊢[PRAAx] le (sLength p R) r) :
@@ -124,11 +116,10 @@ private theorem linear_observation (p z h R B r H : PTm n) (hz : Γ ⊢[PRAAx] s
     (constant_regular a) (GaussianBarnesCanonicalSecondDerivativeCofinal.regular z R B hz)
     (GaussianEulerNamedPowerScalingPowerFrozen.constant_bound a H ha)
     (GaussianBarnesCanonicalSecondDerivativeCofinal.samples_bound z R B hz)
-  have left := distance_congr (.eqRefl _) (qmul_congr (constant_at p a) (.eqRefl _)) (.eqRefl _) (.eqRefl _) raw
   have right := GaussianNamedDifferenceQuotient.scale_distance a _ _ H one (unit p) (unit_positive p) ha
     (second_late p z R B r hz hr)
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-    (distance_triangle_same _ _ _ _ _ _ (unit_positive p) left right)
+  ipra_metric_chain [raw, qmul_congr (constant_at p a) (.eqRefl _), right]
+    using [GaussianBarnesCanonicalSecondDerivativeInterval.linear]
 
 theorem observation (p z h R B H : PTm n) (hs : Γ ⊢[PRAAx] input z h R B H) : Γ ⊢[PRAAx]
     distanceBounded (ap2 incrementF p (incrementData z h R B)) (ap2 linearF p (linearData z h R B))
@@ -169,10 +160,6 @@ theorem rate (z h R B H : PTm n) (hs : Γ ⊢[PRAAx] input z h R B H) :
   exact GaussianNamedLipschitzRate.independent_rate incrementF linearF (incrementData z h R B) (linearData z h R B)
     (errorNumerator H) (denominator R B) (observationCost R H) (denominator_positive R B hz.andE₁) x y env
 
-private theorem quotient_budget (B N H : PTm n) : Γ ⊢[PRAAx]
-    le (((two*B)*errorNumerator H)*(B*N)) ((num 16*H)*(H*((B*B)*N))) :=
-  le_of_eq_add (d := zero) (by unfold errorNumerator; ipra_ring)
-
 theorem quotient_rate (z h R B : PTm n)
     (hz : Γ ⊢[PRAAx] source z R B) (hw : Γ ⊢[PRAAx] source (add z h) R B)
     (hh : Γ ⊢[PRAAx] le one (normSq h)) :
@@ -193,7 +180,8 @@ theorem quotient_rate (z h R B : PTm n)
       (GaussianBarnesCanonicalSecondDerivativeCofinal.regular _ _ _ hz) (.andI hz.andE₁ hh) hD
       (rate z h R B H (.andI hz (.andI hw (GaussianL1.normSq_le_norm1_square h))))
   exact GaussianNamedRateRadius.weaken J S j y _ _ (num 16*H) (B*N)
-    (positive_product _ _ hn hD) (positive_product _ _ hz.andE₁ (initial_positive R)) (quotient_budget B N H) hr
+    (by ipra_metric_pos) (by ipra_metric_pos with [hz.andE₁, initial_positive R])
+    (le_of_eq_add (d := zero) (by dsimp only [N, denominator, GaussianBarnesCanonicalSecondDerivativeInterval.errorDenominator]; unfold errorNumerator; ipra_ring)) hr
 
 theorem actual_Barnes_cofinal_first_derivative_second_order_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 5
     (let z := var 0

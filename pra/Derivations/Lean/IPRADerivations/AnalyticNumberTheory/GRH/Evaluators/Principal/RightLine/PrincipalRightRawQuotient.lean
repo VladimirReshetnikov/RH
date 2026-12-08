@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.RightLine.PrincipalRightRawDerivative
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.RightLine.PrincipalRightScheduledQuotient
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRationalLowerWithError
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
 /-! The original principal raw observations give a pole-corrected right-strip quotient. -/
 
@@ -14,10 +15,10 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open CountedDiskPrincipalSplitChart (reportSplitStage)
 open CountedGridResolutionTerm (resolutionT)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianFastValueCut (distance_difference_same)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_radius_scale distance_symmetric)
-open GaussianRationalHorner (evaluate positive_product)
+open GaussianRationalDistanceOrder (distance_congr distance_radius_scale)
+open GaussianRationalHorner (evaluate)
 open GaussianRationalLowerBounds (lower)
 open GaussianRationalLowerWithError (lower_after_error)
 open GaussianRationalMetric (comparison_of_cleared distanceBounded qsub squaredTolerance squared_tolerance_represents)
@@ -26,7 +27,6 @@ open GaussianRationalQuotientPerturbation (quotient_distance)
 open GaussianRationalReciprocal (reciprocal)
 open GaussianRationalSyntheticDivision (quotient)
 open GaussianRationalVariableHornerBudget (denominator variation)
-open GaussianReconstructionRoots (distance_triangle)
 open PrincipalPoleContourGuards (pole)
 open PrincipalRawRightStripReport (original_precision)
 open PrincipalRightContourRootSum (principalRow)
@@ -72,25 +72,17 @@ private theorem raw_lower (q J L r u : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (hsource : Γ ⊢[PRAAx] lower u one (num 8))
     (hvalue : Γ ⊢[PRAAx] distanceBounded r u (num 7) (valueErrorDenominator q J L)) :
     Γ ⊢[PRAAx] lower r one (num 16) := by
-  let D := resolutionT q L (J+num 8)
-  let B := valueErrorDenominator q J L
-  have h8 : Γ ⊢[PRAAx] le one (num 8) := Common.one_le_succ (num 7)
-  have h16 : Γ ⊢[PRAAx] le one (num 16) := Common.one_le_succ (num 15)
-  have hB : Γ ⊢[PRAAx] le one B := positive_product _ _ h16 (unit_positive _)
+  have h16 : Γ ⊢[PRAAx] le one (num 16) := by ipra_metric_pos
   have equivalent : Γ ⊢[PRAAx] RationalArgmin.rationalLE
       (squaredTolerance (one+one) (num 16)) (squaredTolerance one (num 8)) :=
-    comparison_of_cleared _ _ _ _ _ _ (positive_product _ _ h16 h16) (positive_product _ _ h8 h8)
+    comparison_of_cleared _ _ _ _ _ _ (by ipra_metric_pos) (by ipra_metric_pos)
       (squared_tolerance_represents (one+one) (num 16) h16)
-      (squared_tolerance_represents one (num 8) h8)
-      (le_of_eq_add (d := zero) (by ipra_ring))
-  have enough : Γ ⊢[PRAAx] le (num 7) D :=
-    le_trans (le_of_eq_add (d := num 5) (by ipra_ring)) (original_precision q J L hq).andE₂
-  have paid : Γ ⊢[PRAAx] distanceBounded r u one (num 16) :=
-    distance_radius_mono _ _ _ _ _ _ hB h16
-      (le_congr (by ipra_ring) (by unfold B valueErrorDenominator; ipra_ring)
-        (mul_le_mul_left (num 16) enough)) hvalue
+      (squared_tolerance_represents one (num 8) (by ipra_metric_pos))
+      (by ipra_le!)
+  have paid : Γ ⊢[PRAAx] distanceBounded u r one (num 16) := by
+    ipra_radius_mono hvalue with [(original_precision q J L hq).andE₂] using [valueErrorDenominator]
   exact lower_after_error u r one one (num 16) (le_refl one) h16
-    (RationalArgmin.transitive equivalent hsource) (distance_symmetric _ _ _ _ h16 paid)
+    (RationalArgmin.transitive equivalent hsource) paid
 
 /-- The original raw quotient and scheduled Horner quotient differ by
 the paid derivative and value errors. The same pole term is removed
@@ -114,19 +106,20 @@ theorem raw_right_quotient_error (q J L S H i j : PTm n)
   let A := S*(num 7+num 7)*E+variation Q (anchor J) (length Q)*B
   let M := derivativeCap C (anchor J)
   let p := reciprocal (qsub z (pole J))
-  have h8 : Γ ⊢[PRAAx] le one (num 8) := Common.one_le_succ (num 7)
-  have h16 : Γ ⊢[PRAAx] le one (num 16) := Common.one_le_succ (num 15)
-  have hB : Γ ⊢[PRAAx] le one B := positive_product _ _ h16 (unit_positive _)
-  have hE : Γ ⊢[PRAAx] le one E := positive_product _ _ (GaussianRationalVariableHornerBudget.denominator_positive Q) hS
-  have hK : Γ ⊢[PRAAx] le one K := positive_product _ _ hB hE
+  have hK : Γ ⊢[PRAAx] le one K := by
+    ipra_metric_pos with [GaussianRationalVariableHornerBudget.denominator_positive Q]
+      using [valueErrorDenominator]
   have inputs := strip_evaluator_data q J L S H i j hq hL hS hleft
     (le_trans (le_succ_self i) hright) hj hH
   have hlo := raw_lower q J L r (evaluate C z) hq inputs.andE₂.andE₂.andE₁ inputs.andE₁
+  have hB : Γ ⊢[PRAAx] le one B := by ipra_metric_pos using [valueErrorDenominator]
+  have hE : Γ ⊢[PRAAx] le one E := by ipra_metric_pos with [GaussianRationalVariableHornerBudget.denominator_positive Q]
   have hval := distance_radius_scale hB hE inputs.andE₁
   have hder : Γ ⊢[PRAAx] distanceBounded (adjacentQuotient r s S)
       (GaussianRationalHornerDerivative.evaluate C z) A K :=
     raw_adjacent_derivative_error q J L S H i j hq hL hS hleft hright hj hH
-  have ht := quotient_distance _ _ _ _ A (num 7*E) (num 16) (num 8) M K h16 h8 hK
+  have ht := quotient_distance _ _ _ _ A (num 7*E) (num 16) (num 8) M K
+    (by ipra_metric_pos) (by ipra_metric_pos) hK
     hlo inputs.andE₂.andE₂.andE₁ (derivative_bounded C (anchor J) z inputs.andE₂.andE₁) hder hval
   exact distance_congr (.eqRefl _) (.eqRefl _) (add_zero _) (.eqRefl _)
     (distance_difference_same _ p _ p _ zero K hK ht (distance_refl_zero p K hK))
@@ -146,14 +139,11 @@ theorem raw_right_returned_row_error (q J L S H i j : PTm n)
     Γ ⊢[PRAAx] distanceBounded (rawPrincipalRow q J L S H i j) (principalRow q J L z)
       (A*D+M*B) (B*D) := by
   intro z A B M D
-  have hD : Γ ⊢[PRAAx] le one D := unit_positive _
-  have hB : Γ ⊢[PRAAx] le one B := positive_product _ _
-    (positive_product _ _ (Common.one_le_succ (num 15)) (unit_positive _))
-    (positive_product _ _ (GaussianRationalVariableHornerBudget.denominator_positive _) hS)
-  have split := right_strip_quotient_error q J L S H i j hq hL hS hleft
-    (le_trans (le_succ_self i) hright) hj hH
-  exact distance_triangle _ _ _ A B M D hB hD
-    (raw_right_quotient_error q J L S H i j hq hL hS hleft hright hj hH)
-    (distance_symmetric _ _ _ _ hD split)
+  dsimp only [A, B, M, D, sourceAtReport]
+  ipra_metric_chain
+    [raw_right_quotient_error q J L S H i j hq hL hS hleft hright hj hH,
+     right_strip_quotient_error q J L S H i j hq hL hS hleft (le_trans (le_succ_self i) hright) hj hH]
+    with [GaussianRationalVariableHornerBudget.denominator_positive (syntheticAtVertex q J L S H i j)]
+    using [rawQuotientErrorDenominator, valueErrorDenominator]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalRightRawQuotient
