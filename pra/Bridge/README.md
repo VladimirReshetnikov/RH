@@ -50,7 +50,7 @@ lake env lean --run .lake/packages/RH/Logic/PrimitiveRecursiveArithmetic/Bridge/
 
 The closure check path follows the RH revision pinned by ProveIt.
 
-The [Lean entry point](Lean/IPRABridge.lean) exposes closed and open transports.
+The [Lean entry point](Lean/IPRABridge.lean) (see [`Lean/README.md`](Lean/README.md)) exposes closed and open transports.
 The [symbol table](SYMBOLS.md) gives checked comparisons for existing Foundation
 arithmetic codes and their shared Concise counterparts.
 

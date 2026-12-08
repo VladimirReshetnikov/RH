@@ -1,0 +1,27 @@
+# `Foundations` (reflection, frameworks, and transport)
+
+Back to [`IPRADerivations/README.md`](../README.md).
+
+This directory contains **341 Lean modules** (326 at the top level plus 4 subdirectories) providing cross-domain iPRA infrastructure above `Core/`:
+
+## Main themes
+
+- **Bounded logic and induction:** bounded Boolean reflection (`BoundedReflection`, `BoundedSyntax`, `BoundedSyntaxInduction`), strong induction (`StrongInduction`), bounded descent (`BoundedDescent`, `LeastBoundedWitness`), guarded loops (`GuardedLoop`), and negative translation (`NegativeTranslation`).
+- **Signed sums, products, and arithmetic infrastructure:** `SignedSums`, `DoubleSumScale`, `ProductPowers`, `InvolutionPairing`, `NumeralPrimes`, and general Chinese Remainder Theorem (`ChineseRemainder`, `CrtGeneral`, `CrtLcm`, `CrtCoprime`).
+- **Proof frameworks & compilers:** finite-demand scheduling and backward demand (`BackwardDemand`), FIBER/contract/module calculi (`FiberCompiler`, `TermCompiler`), setoid interpretations (`SetoidInterpretation`), and realizer graphs (`RealizerGraph`).
+- **Representation obstructions (metatheorems):** e.g., `UniversalEvaluatorObstruction`, `FiniteUseSignObstruction`.
+
+## Subdirectories
+
+| Subdirectory | Files | Focus |
+|---|---:|---|
+| `Category/` | 3 | Finite categorical density, local Yoneda, and representability (`Density`, `LocalYoneda`, `Representability`). |
+| `FiniteObservations/` | 4 | Complex/metric/topological finite-observation objects and uniform minima. |
+| `ObservationCut/` | 4 | Observation-cut closure, merging, nerve polarity, and path derivations. |
+| `Transport/` | 4 | Affine carry, object rewriting, pair bounds, and resonance transport. |
+
+## Catalog and ledgers
+
+- [`MODULES.md`](MODULES.md) — detailed module catalog (334 entries).
+- [`FIBER-CLAIMS.md`](../../../FIBER-CLAIMS.md) — claim-by-claim audit for the FIBER packet.
+- [`FINITE-DEMAND-CLAIMS.md`](../../../FINITE-DEMAND-CLAIMS.md) — claim-by-claim audit for the finite-demand packet.

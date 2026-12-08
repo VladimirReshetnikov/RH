@@ -1,0 +1,28 @@
+# `Analysis/Names`
+
+Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
+
+This directory contains **149 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Regular Cauchy/rational names infrastructure: approximation, apartness, arithmetic, branches, differences, finite sums/products, order, rates, right-half-plane certificates, and scaling.
+
+## Subdirectories
+
+| Subdirectory | Lean files | Focus |
+|---|---:|---|
+| `Aggregation/` | 4 | Aggregating families of regular names. |
+| `Apartness/` | 4 | Quantitative apartness certificates for regular names. |
+| `Approximation/` | 9 | Approximation and readback lemmas. |
+| `Arithmetic/` | 11 | Field/ring operations and equivalence of Gaussian/rational regular names. |
+| `Branches/` | 2 | Branch selection and continuity for regular names. |
+| `Differences/` | 8 | Difference bounds for regular names. |
+| `FiniteOperations/` | 35 | Finite sums and finite products of regular names. |
+| `GoldenRatio/` | 6 | Regular-name constructions for the golden ratio. |
+| `ImaginaryParts/` | 4 | Imaginary-part extraction and bounds. |
+| `Order/` | 5 | Order comparisons on regular names. |
+| `Rates/` | 49 | Scaling, moduli, transport, order, perturbations, and difference quotients. |
+| `RightHalfPlane/` | 8 | Right-half-plane regular-name certificates. |
+| `Scaling/` | 3 | Rate and magnitude scaling. |
+
+## Catalog and related ledgers
+
+- [`MODULES.md`](MODULES.md) — module-by-module descriptions extracted from the library index.
+- [`Analysis/README.md`](../README.md) — full topic and proof-family map across `Analysis/`.

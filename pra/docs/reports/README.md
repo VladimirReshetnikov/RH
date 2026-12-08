@@ -14,11 +14,11 @@ mark what was added or changed at that update.
 
 | If you want to know | Read |
 |---|---|
-| how a theorem is stated and proved inside iPRA, with worked examples | [`ipra_proofs_structure`](ipra_proofs_structure/) |
-| what the whole `IPRADerivations` library contains, area by area | [`ipra_source_guide`](ipra_source_guide/) |
-| what the GRH part of the library already proves, and how | [`grh_ipra_proof_guide`](grh_ipra_proof_guide/) |
-| what is still missing for a closed derivation of GRH in iPRA | [`grh_ipra_proof_plan`](grh_ipra_proof_plan/) |
-| how to shorten existing proofs without changing their statements | [`ipra_derivations_simplification_2026-12-05`](ipra_derivations_simplification_2026-12-05/) |
+| how a theorem is stated and proved inside iPRA, with worked examples | [`ipra_proofs_structure`](ipra_proofs_structure/README.md) |
+| what the whole `IPRADerivations` library contains, area by area | [`ipra_source_guide`](ipra_source_guide/README.md) |
+| what the GRH part of the library already proves, and how | [`grh_ipra_proof_guide`](grh_ipra_proof_guide/README.md) |
+| what is still missing for a closed derivation of GRH in iPRA | [`grh_ipra_proof_plan`](grh_ipra_proof_plan/README.md) |
+| how to shorten existing proofs without changing their statements | [`ipra_derivations_simplification_2026-12-05`](ipra_derivations_simplification_2026-12-05/README.md) |
 
 A reasonable order for a new reader is the first three rows from top to bottom, then the plan.
 
@@ -139,6 +139,6 @@ for the dependency figure when it is installed and otherwise keeps the rendered 
 
 ## Related directories
 
-- [`../archived/`](../archived/) holds earlier reports, including the translation report that the plan cites.
-- [`../../Derivations/`](../../Derivations/) holds the ledgers (`GRH-CLAIMS.md` and the other `*-CLAIMS.md`
+- [`../archived/`](../archived/README.md) holds earlier reports, including the translation report that the plan cites.
+- [`../../Derivations/`](../../Derivations/README.md) holds the ledgers (`GRH-CLAIMS.md` and the other `*-CLAIMS.md`
   files) and `PROGRESS.md`.

@@ -1,0 +1,19 @@
+# `Core` (reusable iPRA arithmetic & tactics)
+
+Back to [`IPRADerivations/README.md`](../README.md).
+
+This directory contains **65 Lean modules** forming the foundational arithmetic and proof-automation layer of `IPRADerivations`. Every higher subject area builds on `Core`.
+
+## Layers
+
+- **Calculus helpers & headers:** `Basic.lean`, `Header.lean` (`open_ipra`, `export_ipra`), `CommonLemmas.lean`, `Definitions.lean` (`toPR`, primitive recursion, sums, products, powers, factorials), `Evaluation.lean` (numeral completeness).
+- **Algebraic reflection:** `Semiring.lean`, `Quotient.lean` (`Q Γ`), `Integers.lean` (`ZT`, `Groth (Q Γ)`), `IntCancel.lean`, `Tactic.lean` (`ipra_ring`), `LinearAlgebra.lean`, `PolynomialImplications.lean` (`ipra_poly`), `PolynomialInequalities.lean` (`ipra_cone`).
+- **Order, arithmetic, and number-theoretic primitives:** `Monus.lean`, `Signum.lean`, `Order.lean`, `IntOrder.lean`, `Pairing.lean` (`isqrt`, pairing, simultaneous recursion), `Powers.lean`, `Parity.lean`, `ParityArith.lean`, `Division.lean`, `Gcd.lean`, `Bezout.lean`, `EuclidLemma.lean`, `Search.lean`, `SearchParameters.lean`, `Pigeonhole.lean`, `Permutation.lean`.
+- **Bounded sums, products, and descent:** `Sums.lean`, `BoundedSums.lean`, `MultiSums.lean`, `SumLemmas.lean`, `SumReflect.lean`, `Fubini.lean`, `SquareLayers.lean`, `BlockSum.lean`, `BlockRepeat.lean`, `ProdLemmas.lean`, `SumOrder.lean`, `Telescoping.lean`, `SumSplit.lean`, `SumPalindrome.lean`, `Reindex.lean`, `Descent.lean`, `DescentEx.lean`, `ClockedDescent.lean`, `SelectedProductMargin.lean`, `SelectedRatioProductMargin.lean`.
+- **Certificates and proof-producing tactics:** `OrderCertificates.lean` (`ipra_le`), `IntCertificates.lean` (`ipra_zle`), `CertificateAttr.lean` (`ipra_defs`), `LinearCombination.lean` (`ipra_lc`), `CertificateTactics.lean`, `CongruenceTactic.lean` (`ipra_congr`), `SubstCommand.lean` (`ipra_subst`), `InductionTactic.lean` (`ipra_ind`, `ipra_qfind`), `AlgebraTactics.lean`, `BinderTactics.lean`, `EvalTactics.lean`, `InductTactics.lean`, `LogicTactics.lean`, `OrderTactics.lean`, `RewriteTactics.lean`, `SumTactics.lean`.
+
+## Catalog and guides
+
+- [`MODULES.md`](MODULES.md) — module-by-module descriptions of all `Core` files.
+- [`PATTERNS.md`](../../../PATTERNS.md) — working patterns for the ring tool, bounded sums, and signed quantities.
+- [`ipra_proofs_structure`](../../../../docs/reports/ipra_proofs_structure/README.md) — narrative guide to these proof methods.

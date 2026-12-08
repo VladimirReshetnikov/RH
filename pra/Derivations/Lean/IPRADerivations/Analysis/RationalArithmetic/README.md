@@ -1,0 +1,33 @@
+# `Analysis/RationalArithmetic`
+
+Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
+
+This directory contains **260 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Rational and Gaussian-rational arithmetic infrastructure: complex arguments/circles, covers, directions, distances, embeddings, fibers, finite sums/products, grids, intervals, norms, order bounds, powers, representations, scaling, row spans, and translations.
+
+## Subdirectories
+
+| Subdirectory | Lean files | Focus |
+|---|---:|---|
+| `Complex/` | 19 | Right-half-plane arguments and circle parametrizations. |
+| `Covers/` | 11 | φ-covers, finite span covers, and subspace searches. |
+| `Directions/` | 7 | Unit/rational direction selections. |
+| `Distances/` | 16 | Scalar and Gaussian rational metrics and sup distances. |
+| `Embeddings/` | 3 | Natural/integer/rational/Gaussian embeddings. |
+| `Fibers/` | 4 | Completed-fiber right inverses and fiber arithmetic. |
+| `FiniteProducts/` | 20 | Factor operations, polynomial factors, and product estimates. |
+| `FiniteSums/` | 29 | Rational identities, Gaussian reindexing/Fubini, and weighted sums. |
+| `GoldenRatio/` | 9 | Rational approximations to the golden ratio. |
+| `Grids/` | 12 | Finite rational grids and cube minimization. |
+| `Intervals/` | 7 | Interval arithmetic and enclosures. |
+| `Norms/` | 20 | Polynomial norms and Gaussian-rational norm bounds. |
+| `OrderBounds/` | 19 | Slack removal and Gaussian term/division budgets. |
+| `Powers/` | 25 | Pochhammer symbols, power sums, Gaussian powers, and rational power tails. |
+| `Representations/` | 13 | Canonical rational/Gaussian encodings. |
+| `Scaling/` | 3 | Dyadic and rational scaling lemmas. |
+| `Spans/` | 37 | Row-span pivoting, membership, minors, rank, and annihilators. |
+| `Translations/` | 4 | Translation invariance and shift lemmas. |
+
+## Catalog and related ledgers
+
+- [`MODULES.md`](MODULES.md) — module-by-module descriptions extracted from the library index.
+- [`Analysis/README.md`](../README.md) — full topic and proof-family map across `Analysis/`.

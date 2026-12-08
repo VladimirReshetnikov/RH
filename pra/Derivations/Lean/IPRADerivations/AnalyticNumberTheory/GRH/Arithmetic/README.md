@@ -1,0 +1,20 @@
+# `GRH/Arithmetic`
+
+Back to [`GRH/README.md`](../README.md) and [`AnalyticNumberTheory/README.md`](../../README.md).
+
+This family contains **138 Lean modules**. Finite counting and algebra, polynomial factor budgets, residue words, Gaussian arithmetic, and exact identities supporting the literal GRH target and finite analysis.
+
+## Subdirectories
+
+| Subdirectory | Lean files | Focus |
+|---|---:|---|
+| `Finite/` | 88 | Aggregate compiler reading (`AggregateReading`), finite sums/products, and bounded arithmetic helpers. |
+| `Gaussian/` | 22 | Gaussian-integer and Gaussian-rational arithmetic specialized for GRH bounds. |
+| `Polynomials/` | 16 | Finite-field polynomial factor budgets (`FactorBudget`, `DegreeReduction`) establishing the algebraic degree bound. |
+| `Residue/` | 12 | Base-p residue word representations (`ResidueWord`) and modular polynomial arithmetic. |
+
+## Catalog and status
+
+- [`MODULES.md`](MODULES.md) — module-by-module descriptions extracted from the library index.
+- [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md) — live obligation and module status ledger.
+- [`grh_ipra_proof_guide`](../../../../../../docs/reports/grh_ipra_proof_guide/README.md) — architectural narrative of existing GRH chains.

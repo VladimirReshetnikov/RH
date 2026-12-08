@@ -1,18 +1,20 @@
 # Analysis in iPRA
 
-The Lean modules in this directory construct derivations in the object theory. Their module paths follow the topic directories, and their declarations use the `LeanProofs.IPRA.Analysis` namespace.
+Back to [`IPRADerivations/README.md`](../README.md).
+
+The **3,651 Lean modules** in this directory construct derivations in the object theory. Their module paths follow the 22 topic directories below (each with its own `README.md` and `MODULES.md` catalog), and their declarations use the `LeanProofs.IPRA.Analysis` namespace.
 
 | Directory | Contents |
 | --- | --- |
-| [Barnes](Barnes/), [Beta](Beta/), [Euler](Euler/), [Gamma](Gamma/), [Stirling](Stirling/) | Classical special functions and their constructive evaluators, functional equations, and error bounds. Binet formulas sit under Stirling and Bohr–Mollerup under Gamma. |
-| [Exponential](Exponential/), [Logarithm](Logarithm/), [Trigonometry](Trigonometry/) | Elementary transcendental functions, series, and estimates. |
-| [Series](Series/), [SpecialFunctions](SpecialFunctions/) | Summation estimates and functions such as Lambert W. |
-| [Integration](Integration/), [DifferentialEquations](DifferentialEquations/) | Quadrature, integral constructions, and ODE certificates including [Euler polygons](DifferentialEquations/EulerPolygons/). |
-| [Polynomials](Polynomials/), [LinearAlgebra](LinearAlgebra/) | Coefficient operations, root finding, elimination, determinants, and matrix estimates. |
-| [Geometry](Geometry/), [Optimization](Optimization/), [Inequalities](Inequalities/) | Geometric estimates, convexity, and optimization. |
-| [RationalArithmetic](RationalArithmetic/), [FiniteOperations](FiniteOperations/) | Rational and Gaussian arithmetic and finite algebraic operations. |
-| [Names](Names/), [Observation](Observation/) | Regular names, rate transport, and finite observation certificates. |
-| [Quantum](Quantum/) | Constructive quantum identities and estimates. |
+| [Barnes](Barnes/README.md), [Beta](Beta/README.md), [Euler](Euler/README.md), [Gamma](Gamma/README.md), [Stirling](Stirling/README.md) | Classical special functions and their constructive evaluators, functional equations, and error bounds. Binet formulas sit under Stirling and Bohr–Mollerup under Gamma (see also [`GAMMA-CLAIMS.md`](../../../GAMMA-CLAIMS.md)). |
+| [Exponential](Exponential/README.md), [Logarithm](Logarithm/README.md), [Trigonometry](Trigonometry/README.md) | Elementary transcendental functions, series, and estimates. |
+| [Series](Series/README.md), [SpecialFunctions](SpecialFunctions/README.md) | Summation estimates and functions such as Lambert W. |
+| [Integration](Integration/README.md), [DifferentialEquations](DifferentialEquations/README.md) | Quadrature, integral constructions, and ODE certificates including [Euler polygons](DifferentialEquations/EulerPolygons/). |
+| [Polynomials](Polynomials/README.md), [LinearAlgebra](LinearAlgebra/README.md) | Coefficient operations, root finding, elimination, determinants, and matrix estimates. |
+| [Geometry](Geometry/README.md), [Optimization](Optimization/README.md), [Inequalities](Inequalities/README.md) | Geometric estimates, convexity, and optimization. |
+| [RationalArithmetic](RationalArithmetic/README.md), [FiniteOperations](FiniteOperations/README.md) | Rational and Gaussian arithmetic and finite algebraic operations. |
+| [Names](Names/README.md), [Observation](Observation/README.md) | Regular names, rate transport, and finite observation certificates. |
+| [Quantum](Quantum/README.md) | Constructive quantum identities and estimates. |
 
 ## Larger collections
 

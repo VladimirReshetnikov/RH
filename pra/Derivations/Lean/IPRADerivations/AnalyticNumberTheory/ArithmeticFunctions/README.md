@@ -1,0 +1,20 @@
+# `AnalyticNumberTheory/ArithmeticFunctions`
+
+Back to [`AnalyticNumberTheory/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
+
+This directory contains **76 Lean modules** across 6 subdirectories. Classical arithmetic functions in iPRA: Dirichlet convolution algebra, divisor sums, prime-power factorization and valuations, von Mangoldt's function, Möbius/Mertens/Liouville identities, and Euler's totient.
+
+## Subdirectories
+
+| Subdirectory | Lean files | Focus |
+|---|---:|---|
+| `Convolution/` | 9 | Dirichlet convolution commutativity, associativity, multiplicativity, signed algebra, and summatory identities. |
+| `DivisorSums/` | 14 | Divisor hyperbola identities, multiplicativity and prime-power formulas for τ, σ, and σ_r, and parity of τ. |
+| `Factorization/` | 10 | Prime-power valuations, gcd/lcm valuation laws, radical, binomial lcm, and factor traces. |
+| `Mangoldt/` | 6 | Von Mangoldt Λ identities, factorial/harmonic Λ sums, and Möbius–Mangoldt relations. |
+| `Mobius/` | 13 | Möbius cancellation and inversion, multiplicativity, Mertens recursions/bounds, and Liouville λ. |
+| `Totient/` | 24 | Euler's totient φ: Euler product, divisor sum ∑ φ(d) = n, totatives, and gcd-fiber sums. |
+
+## Catalog
+
+- [`../MODULES.md`](../MODULES.md) — module-by-module descriptions for all non-GRH directories under `AnalyticNumberTheory/`.

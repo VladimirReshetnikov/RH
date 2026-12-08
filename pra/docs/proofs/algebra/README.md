@@ -1,0 +1,23 @@
+# Algebra (delivered proof packets)
+
+Back to [Delivered iPRA proof packets](../README.md).
+
+Roots of polynomials, their expansions, and field-theoretic impossibility.
+
+**Verification status:** All packets in this directory are filed as delivered and have not been rerun, compiled, or verified. Summaries repeat what each packet states about itself. For kernel-checked iPRA derivations, see [`pra/Derivations/`](../../../Derivations/README.md) and [`PROGRESS.md`](../../../Derivations/PROGRESS.md).
+
+## Packets (9)
+
+In the table below, **P** is the number of placed files and **O** is the number of omitted members (recorded in [`../OMITTED.tsv`](../OMITTED.tsv)).
+
+| Directory | Arrival | Wrapper in the archive | What the packet states | P | O |
+|---|---|---|---|---:|---:|
+| [`bring_quintic_ipra_2026-11-16`](bring_quintic_ipra_2026-11-16/) | `f444b76e84` 2026-11-16 | `bring_quintic_ipra_2026-11-16` | Bring radicals and quintic equations: the real Bring radical by exact rational bisection with its monotonicity, Lipschitz and asymptotic bounds, its Lagrange-inversion series, hypergeometric form, branch points and differential resolvent, the depression and Tschirnhaus reductions of a general quintic with a resultant certificate for the Bring–Jerrard step, the Abel–Ruffini obstruction with explicit `S5` certificates, and the de Moivre and solvable quintics. It comes with an exact SymPy verifier. The Hermite theta-function formula and Klein's icosahedral continuation are stated as interfaces only. Its Lean file is an uncompiled blueprint; no kernel-checked derivation is claimed. | 30 | 2 |
+| [`FTA_iPRA`](FTA_iPRA/) | `ea3f6066cf` 2026-11-14 | `FTA_iPRA` | An arithmetized constructive fundamental theorem of algebra, with a Lean formalization blueprint and exact rational reference programs. | 12 | 1 |
+| [`cayley_hamilton_ipra`](cayley_hamilton_ipra/) | *not committed* 2026-11-15 | `cayley_hamilton_ipra` | The Cayley–Hamilton theorem as the uniform primitive recursive identity for the generic n×n matrix, specialized to any commutative ring, with trace identities, minimal polynomials, integrality and quaternionic extensions. Its Lean files are uncompiled specifications and an outline. | 23 | 1 |
+| [`ipra_observation_algebra_2026-11-16`](ipra_observation_algebra_2026-11-16/) | `899b536832` 2026-11-16 | `ipra_observation_algebra` | Branch-free finite observation algebra: a monic finite-algebra normal form, matrix observations and their resultant representation, functoriality under substitution and quotients, Newton identities without division, conditional stability, and a branch-free workaround for Puiseux families. Its Lean file is an uncompiled blueprint, not a `Prf PRAAx` formalization; no general Puiseux branch selection or Faltings/Siegel height bound is claimed. | 7 | 0 |
+| [`ipra_polynomial_formulas_abel_ruffini`](ipra_polynomial_formulas_abel_ruffini/) | `6800f2d21a` 2026-11-15 | `ipra_polynomial_formulas_abel_ruffini` | Radical formulae for polynomials through degree four, and the Abel–Ruffini theorem for the generic quintic, with an iPRA arithmetization plan. Its Lean file is a blueprint whose `opaque` declarations are not yet defined. | 27 | 1 |
+| [`ipra_stable_observables`](ipra_stable_observables/) | *not committed* 2026-11-15 | `ipra_stable_observables` | Stable observables from finite witnesses, applied to rational spectral theory uniform in dimension: Jacobi rotations with explicit fuel, stable ordered eigenvalue names through collisions, principal square roots and gap-dependent spectral projectors. It states that five Lean combinators return the `Prf PRAAx` type. Its `lean/lakefile.toml` needs `lean/ConciseIPRA/`, omitted here as copies from `ipra_coherent_methods_2026-11-15`. | 42 | 5 |
+| [`lagrange_inversion_ipra`](lagrange_inversion_ipra/) | *not committed* 2026-11-15 | `lagrange_inversion_ipra` | Lagrange inversion coefficientwise in truncated power series: the Lagrange–Bürmann formulas, Bell-polynomial and Good's multivariate forms, Puiseux-type inversion, explicit inverse radii, Lambert W and Catalan expansions. Its Lean file is a blueprint, not a kernel-checked proof. | 17 | 1 |
+| [`puiseux_ipra`](puiseux_ipra/) | `8c135f6f2a` 2026-11-15 | `puiseux_ipra` | Puiseux expansions for exactly presented algebraic coefficients, with explicit convergence radii and tail bounds. It bundles the FTA packet as a dependency. | 17 | 14 |
+| [`three_impossibilities_ipra`](three_impossibilities_ipra/) | `a28886c88e` 2026-11-15 | `three_impossibilities_ipra` | The impossibility of doubling the cube, trisecting 60° and squaring the circle by straightedge and compass. It is stated as a proof architecture. | 12 | 1 |
