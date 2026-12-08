@@ -60,16 +60,11 @@ theorem base_modulus (z R B p q k N : PTm n) (h : Γ ⊢[PRAAx] GaussianEulerLow
     (hpq : Γ ⊢[PRAAx] le p q) (hN : Γ ⊢[PRAAx] le one N) : Γ ⊢[PRAAx]
     sampledModulus evaluatorF one (lowerWidth p q (succ k)) (etaDen q (succ k) R) (lipschitz q k R) (sampleDataBeta z B N) := by
   let A := succ k
-  let E := etaDen q A R
-  have ratioBound : Γ ⊢[PRAAx] le (ratio p q A) E :=
-    le_congr (one_mul _) ((mul_comm _ _).eqTrans (GaussianGammaCompactCutoffGeometry.eta_den_refinement p q A R hpq).eqSymm)
-      (mul_le_mul_right (ratio p q A) (eta_den_positive p A R))
-  have endBound : Γ ⊢[PRAAx] le (one+lowerWidth p q A) (E*one) :=
-    le_congr (lower_endpoint p q A).eqSymm (by ipra_ring) ratioBound
-  have oldSource : Γ ⊢[PRAAx] GaussianBetaKernelCompactModulus.compactSource z R B E one one (lowerWidth p q A) N :=
-    .andI (.andI h.andE₂.andE₁.andE₁ (.andI (eta_den_positive q A R) h.andE₂.andE₁.andE₂))
-      (.andI (.andI hN hN) (.andI (le_refl one) endBound))
-  exact GaussianBetaKernelCompactModulus.sampled_modulus z R B E one one (lowerWidth p q A) N oldSource
+  exact GaussianBetaKernelCompactModulus.sampled_modulus z R B (etaDen q A R) one one (lowerWidth p q A) N
+    (.andI (.andI h.andE₂.andE₁.andE₁ (.andI (eta_den_positive q A R) h.andE₂.andE₁.andE₂))
+      (.andI (.andI hN hN) (.andI (le_refl one) (le_congr (lower_endpoint p q A).eqSymm (by ipra_ring)
+        (le_congr (one_mul _) ((mul_comm _ _).eqTrans (GaussianGammaCompactCutoffGeometry.eta_den_refinement p q A R hpq).eqSymm)
+          (mul_le_mul_right (ratio p q A) (eta_den_positive p A R)))))))
 
 /-- Exact positive rescaling keeps the original fixed-interval modulus;
 it does not replace it by a mesh-dependent compact constant. -/
@@ -78,18 +73,15 @@ theorem root_modulus (z R B H p q k N : PTm n) (h : Γ ⊢[PRAAx] GaussianEulerL
     sampledModulus evaluatorF (timeNumerator zero H p q (succ k)) (totalWidth H p q (succ k))
       (timeDenominator H q (succ k) R) (lipschitz q k R) (sampleDataBeta z B N) := by
   let A := succ k
-  let E := etaDen q A R
-  let C := lowerWidth p q A
   let K := pw H A
-  have hK := GaussianPolynomialPerturbation.power_positive H A hH
-  have mod := GaussianCompactIntervalRescaling.rescaled_modulus evaluatorF K one C E (lipschitz q k R) (sampleDataBeta z B N) hK (base_modulus z R B p q k N h hpq hN)
-  have ha : Γ ⊢[PRAAx] K*one ≐ timeNumerator zero H p q A :=
-    (by ipra_ring : Γ ⊢[PRAAx] K*one ≐ K).eqTrans (GaussianEulerLowerTailRootGrid.time_first H p q A).eqSymm
-  have hc : Γ ⊢[PRAAx] K*C ≐ totalWidth H p q A :=
-    (mul_comm _ _).eqTrans (GaussianEulerLowerTailRootGrid.time_width H p q A).eqSymm
-  have he : Γ ⊢[PRAAx] K*E ≐ timeDenominator H q A R :=
-    (mul_comm _ _).eqTrans (GaussianEulerLowerTailRootGrid.time_denominator H q A R).eqSymm
-  exact sampled_modulus_congr ha hc he (.eqRefl _) (.eqRefl _) mod
+  exact sampled_modulus_congr
+    ((by ipra_ring : Γ ⊢[PRAAx] K*one ≐ K).eqTrans (GaussianEulerLowerTailRootGrid.time_first H p q A).eqSymm)
+    ((mul_comm _ _).eqTrans (GaussianEulerLowerTailRootGrid.time_width H p q A).eqSymm)
+    ((mul_comm _ _).eqTrans (GaussianEulerLowerTailRootGrid.time_denominator H q A R).eqSymm)
+    (.eqRefl _) (.eqRefl _)
+    (GaussianCompactIntervalRescaling.rescaled_modulus evaluatorF K one (lowerWidth p q A) (etaDen q A R)
+      (lipschitz q k R) (sampleDataBeta z B N) (GaussianPolynomialPerturbation.power_positive H A hH)
+      (base_modulus z R B p q k N h hpq hN))
 
 theorem right_sample_norm (i s H p q k z R B N : PTm n) (hH : Γ ⊢[PRAAx] le one H)
     (hpq : Γ ⊢[PRAAx] le p q) (hi : Γ ⊢[PRAAx] lt i H)
@@ -101,13 +93,13 @@ theorem right_sample_norm (i s H p q k z R B N : PTm n) (hH : Γ ⊢[PRAAx] le o
   let a := rootNumerator (succ i) H p q
   let b := rootDenominator H q A R
   have pos := root_right_guard i H p q A R hH hpq hi
-  have hd := positive_product (Γ := Γ) _ _ (unit_positive (GaussianGammaIntegralCutoffs.height q A R)) hH
-  have hs : Γ ⊢[PRAAx] GaussianEulerLowerPowerOrder.source z R B A a b := .andI h (.andI (.andI pos.andE₁ hd) pos.andE₂)
-  have obs := GaussianBetaKernelGridComparison.row_at (Γ := Γ) s z B (pw a A) (pw b A) N
   have e := pred_succ (Γ := Γ) k
-  have numEq := congrAdd (congrMul (congrAp2 powF e (.eqRefl b)) (.eqRefl (unit s))) (congrAp2 powF e (.eqRefl a))
-  have denEq := congrMul (congrAp2 powF e (.eqRefl a)) (.eqRefl (unit s))
-  exact bound_congr obs.eqSymm numEq denEq (GaussianBetaKernelLowerTransformedPower.original_transformed_beta_row s z R B A a b N hs hN)
+  exact bound_congr (GaussianBetaKernelGridComparison.row_at (Γ := Γ) s z B (pw a A) (pw b A) N).eqSymm
+    (congrAdd (congrMul (congrAp2 powF e (.eqRefl b)) (.eqRefl (unit s))) (congrAp2 powF e (.eqRefl a)))
+    (congrMul (congrAp2 powF e (.eqRefl a)) (.eqRefl (unit s)))
+    (GaussianBetaKernelLowerTransformedPower.original_transformed_beta_row s z R B A a b N
+      (.andI h (.andI (.andI pos.andE₁ (positive_product (Γ := Γ) _ _
+        (unit_positive (GaussianGammaIntegralCutoffs.height q A R)) hH)) pos.andE₂)) hN)
 
 theorem actual_row_norm_bound (i j s H p q k z R B N : PTm n)
     (hH : Γ ⊢[PRAAx] le one H) (hpq : Γ ⊢[PRAAx] le p q) (hi : Γ ⊢[PRAAx] lt i H)
@@ -118,22 +110,21 @@ theorem actual_row_norm_bound (i j s H p q k z R B N : PTm n)
         (pw (rootNumerator (succ i) H p q) k) (stepScale p q k) (lipschitz q k R) (unit s))
       (GaussianEulerLowerBlockWeight.rowDenominator (rootDenominator H q (succ k) R) (pw (rootNumerator (succ i) H p q) k) (unit s)) := by
   let D := rootDenominator H q (succ k) R
-  let U := pw D k
   let V := pw (rootNumerator (succ i) H p q) k
-  let S := stepScale p q k
   let P := unit s
   have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ (unit_positive _) hH
   have hV : Γ ⊢[PRAAx] le one V := GaussianPolynomialPerturbation.power_positive _ _ (root_right_guard i H p q (succ k) R hH hpq hi).andE₁
   have hP := unit_positive (Γ := Γ) s
   have hDP := positive_product _ _ hD hP
   have hVP := positive_product _ _ hV hP
-  have est := GaussianEulerLowerTailLocalComparison.original_row_distance evaluatorF i j H p q k R (lipschitz q k R)
-    (sampleDataBeta z B N) s s hH hpq hi hj hW (root_modulus z R B H p q k N h hH hpq hN)
-  have near := GaussianEulerLowerTailRowBound.scale_local_budget _ _ s H p q k R (lipschitz q k R) hH est
-  have raw := GaussianReconstructionRoots.norm_from_distance _ _ _ _ _ _ hDP hVP near (right_sample_norm i s H p q k z R B N hH hpq hi h hN)
-  apply bounded_radius_mono _ _ _ _ _ (positive_product _ _ hDP hVP)
-    (GaussianEulerLowerBlockWeight.row_denominator_positive D V P hD hV hP) _ raw
-  exact le_of_eq_add (d := zero) (by unfold GaussianEulerLowerBlockWeight.rowNumerator GaussianEulerLowerBlockWeight.rowDenominator; dsimp only [D,U,V,S,P]; ipra_ring)
+  exact bounded_radius_mono _ _ _ _ _ (positive_product _ _ hDP hVP)
+    (GaussianEulerLowerBlockWeight.row_denominator_positive D V P hD hV hP)
+    (le_of_eq_add (d := zero) (by unfold GaussianEulerLowerBlockWeight.rowNumerator GaussianEulerLowerBlockWeight.rowDenominator; dsimp only [D,V,P]; ipra_ring))
+    (GaussianReconstructionRoots.norm_from_distance _ _ _ _ _ _ hDP hVP
+      (GaussianEulerLowerTailRowBound.scale_local_budget _ _ s H p q k R (lipschitz q k R) hH
+        (GaussianEulerLowerTailLocalComparison.original_row_distance evaluatorF i j H p q k R (lipschitz q k R)
+          (sampleDataBeta z B N) s s hH hpq hi hj hW (root_modulus z R B H p q k N h hH hpq hN)))
+      (right_sample_norm i s H p q k z R B N hH hpq hi h hN))
 
 theorem width_positive (H p q k : PTm n) (hH : Γ ⊢[PRAAx] le one H) (hpq : Γ ⊢[PRAAx] lt p q) : Γ ⊢[PRAAx]
     le one (totalWidth H p q (succ k)) :=
@@ -153,24 +144,20 @@ theorem original_panel_rows (i s z R B H p q k N : PTm n) (hi : Γ ⊢[PRAAx] lt
   ipra_enter [hj] with [hi, h]
   have hH := h.andE₂.andE₁
   have hpq := h.andE₂.andE₂.andE₁
-  have hN := h.andE₂.andE₂.andE₂
-  have hW := width_positive (Syn.shift H) (Syn.shift p) (Syn.shift q) (Syn.shift k) hH hpq
-  have rowBound := actual_row_norm_bound (Syn.shift i) (var 0) (Syn.shift s) (Syn.shift H) (Syn.shift p) (Syn.shift q) (Syn.shift k)
-    (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift N) hH (le_of_lt hpq) hi
-    (by simpa [Syn.shift,panelWidth] using hj) hW h.andE₁ hN
   simpa [GaussianUniformFiniteSumBound.summandsBounded,panelWidth,stepScale,Syn.shift] using
     bound_congr (GaussianLowerRootQuadratureBound.literal_panel_row evaluatorF (Syn.shift i) (var 0) (Syn.shift s) (Syn.shift H)
       (Syn.shift p) (Syn.shift q) (Syn.shift k) (Syn.shift R) (sampleDataBeta (Syn.shift z) (Syn.shift B) (Syn.shift N))).eqSymm
-      (.eqRefl _) (.eqRefl _) rowBound
+      (.eqRefl _) (.eqRefl _)
+      (actual_row_norm_bound (Syn.shift i) (var 0) (Syn.shift s) (Syn.shift H) (Syn.shift p) (Syn.shift q) (Syn.shift k)
+        (Syn.shift z) (Syn.shift R) (Syn.shift B) (Syn.shift N) hH (le_of_lt hpq) hi
+        (by simpa [Syn.shift,panelWidth] using hj) (width_positive _ _ _ _ hH hpq) h.andE₁ h.andE₂.andE₂.andE₂)
 
 theorem generic_source (s z R B H p q k N : PTm n) (h : Γ ⊢[PRAAx] source z R B H p q k N) : Γ ⊢[PRAAx]
-    GaussianLowerRootQuadratureBound.source evaluatorF s H p q k R (lipschitz q k R) (sampleDataBeta z B N) := by
-  have rows : Γ ⊢[PRAAx] GaussianLowerRootQuadratureBound.panelRows evaluatorF s H p q k R (lipschitz q k R) (sampleDataBeta z B N) := by
-    ipra_enter [hi] with [h]
-    simpa [GaussianLowerRootQuadratureBound.panelRows,Syn.shift] using
-      original_panel_rows (var 0) (Syn.shift s) _ _ _ _ _ _ _ _ hi h
-  exact .andI h.andE₂.andE₁ (.andI (le_of_lt h.andE₂.andE₂.andE₁)
-    (.andI (width_positive H p q k h.andE₂.andE₁ h.andE₂.andE₂.andE₁) rows))
+    GaussianLowerRootQuadratureBound.source evaluatorF s H p q k R (lipschitz q k R) (sampleDataBeta z B N) :=
+  .andI h.andE₂.andE₁ (.andI (le_of_lt h.andE₂.andE₂.andE₁)
+    (.andI (width_positive H p q k h.andE₂.andE₁ h.andE₂.andE₂.andE₁)
+      (by ipra_enter [hi] with [h]; simpa [GaussianLowerRootQuadratureBound.panelRows,Syn.shift] using
+        original_panel_rows (var 0) (Syn.shift s) _ _ _ _ _ _ _ _ hi h)))
 
 /-- Exact finite lower-tail quadrature bound. The only beta-degree guard
 is N>=1; the original transformed geometry and all constants ignore N. -/
@@ -185,14 +172,11 @@ A/2^height(p)+a fixed error constant/2^t. It is uniform in beta degree. -/
 theorem converted_finite_bound (s t z R B H p q k N : PTm n) (h : Γ ⊢[PRAAx] source z R B H p q k N)
     (hMesh : Γ ⊢[PRAAx] le (unit t) H) (hPrecision : Γ ⊢[PRAAx] le (unit t) (unit s)) : Γ ⊢[PRAAx]
     bounded (originalQuadrature s z R B H p q k N)
-      (GaussianEulerLowerTailFiniteBudget.numerator t p q k R (lipschitz q k R)) (GaussianEulerLowerTailFiniteBudget.denominator t p k R) := by
-  have matched : Γ ⊢[PRAAx] bounded (originalQuadrature s z R B H p q k N)
-      (GaussianEulerLowerTailFiniteBudget.oldNumerator H (rootDenominator H q (succ k) R) (GaussianEulerLowerTailFiniteBudget.scale p q k) (lipschitz q k R) (unit s))
-      (GaussianEulerLowerTailFiniteBudget.oldDenominator (rootDenominator H q (succ k) R) (unit s)) :=
-    bound_congr (.eqRefl _) (by unfold GaussianEulerLowerTailFiniteBudget.oldNumerator GaussianEulerLowerTailFiniteBudget.scale GaussianEulerLowerBlockWeight.numerator stepScale; ipra_ring)
-      (.eqRefl _) (original_finite_beta_lower_tail_bound s z R B H p q k N h)
-  exact GaussianEulerLowerTailFiniteBudget.original_radius_conversion _ s t H p q k R (lipschitz q k R)
-    (le_of_lt h.andE₂.andE₂.andE₁) hMesh hPrecision matched
+      (GaussianEulerLowerTailFiniteBudget.numerator t p q k R (lipschitz q k R)) (GaussianEulerLowerTailFiniteBudget.denominator t p k R) :=
+  GaussianEulerLowerTailFiniteBudget.original_radius_conversion _ s t H p q k R (lipschitz q k R)
+    (le_of_lt h.andE₂.andE₂.andE₁) hMesh hPrecision
+    (bound_congr (.eqRefl _) (by unfold GaussianEulerLowerTailFiniteBudget.oldNumerator GaussianEulerLowerTailFiniteBudget.scale GaussianEulerLowerBlockWeight.numerator stepScale; ipra_ring)
+      (.eqRefl _) (original_finite_beta_lower_tail_bound s z R B H p q k N h))
 
 theorem original_beta_lower_root_fixed_modulus_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 8
     (source (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) ⟶

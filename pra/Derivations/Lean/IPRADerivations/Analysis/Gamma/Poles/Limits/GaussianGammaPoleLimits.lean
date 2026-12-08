@@ -48,11 +48,9 @@ def closeIncrement (h B j s : PTm n) : Fm PTm n :=
   bounded (scale (unit (inputClock j s)) h) B
 
 private theorem smaller_scale (h B D E : PTm n) (hd : Γ ⊢[PRAAx] le D E)
-    (hE : Γ ⊢[PRAAx] bounded (scale E h) B) : Γ ⊢[PRAAx] bounded (scale D h) B := by
-  have smaller : Γ ⊢[PRAAx] le (normSq (scale D h)) (normSq (scale E h)) :=
-    le_congr (normSq_scale D h).eqSymm (normSq_scale E h).eqSymm
-      (mul_le_mul_right (normSq h) (sq_le_sq hd))
-  exact le_trans smaller hE
+    (hE : Γ ⊢[PRAAx] bounded (scale E h) B) : Γ ⊢[PRAAx] bounded (scale D h) B :=
+  le_trans (le_congr (normSq_scale D h).eqSymm (normSq_scale E h).eqSymm
+    (mul_le_mul_right (normSq h) (sq_le_sq hd))) hE
 
 theorem half_from_clock (h B j s : PTm n) (hnear : Γ ⊢[PRAAx] closeIncrement h B j s) :
     Γ ⊢[PRAAx] halfDisk h B :=
@@ -64,8 +62,7 @@ theorem positive_increment_at_clock (j s : PTm n) :
       closeIncrement oneCode (unit (inputClock j s)) j s := by
   let B := unit (inputClock j s)
   have hb : Γ ⊢[PRAAx] le one B := unit_positive _
-  have large : Γ ⊢[PRAAx] le two B :=
-    le_trans (half_clock j s) (unit_monotone (le_add_right _ _))
+  have large : Γ ⊢[PRAAx] le two B := le_trans (half_clock j s) (unit_monotone (le_add_right _ _))
   have nb := ComplexLogarithmRemainder.normSq_one (Γ := Γ)
   have norm : Γ ⊢[PRAAx] normSq (scale B oneCode) ≐ B*B :=
     (normSq_scale _ _).eqTrans ((congrMul (.eqRefl _) nb).eqTrans (by ipra_ring))
@@ -80,36 +77,29 @@ theorem terminal_rate_from_clock (h B j s : PTm n)
     Γ ⊢[PRAAx] terminalRate h B j one (unit (clock j s)) := by
   let k := clock j s
   let z := terminal h B j
-  let w := encodedOne B
   let P := GaussianGammaC7Name.nameF
-  let x := GaussianGammaC7Name.data z two B
-  let y := GaussianGammaC7Name.data w two B
+  let y := GaussianGammaC7Name.data (encodedOne B) two B
   have rpos : Γ ⊢[PRAAx] le one two := zero_lt_succ one
-  have half := half_from_clock h B j s hnear
-  have hz := (uniform_terminal_domain h B j hB half).andE₁
-  have hw := GaussianGammaEncodingRescaling.encoded_one_radius_source two B rpos hB
-  have smaller := smaller_scale h B (unit (modulus k two)) (unit (inputClock j s))
-    (unit_monotone (le_add_left (modulus k two) k)) hnear
+  have hz := (uniform_terminal_domain h B j hB (half_from_clock h B j s hnear)).andE₁
   have hd := terminal_input_distance h B j one (unit (modulus k two)) hB (unit_positive _)
-    (le_congr (.eqRefl _) (by ipra_ring) smaller)
-  have rate := original_C7_independent_rate k z w two B hz hw hd
-  have oneEq := GaussianGammaEncodingRescaling.original_encoded_one_at_radius two B rpos hB
-  exact GaussianNamedRateTransport.transport P P P oneF x y x zero one (unit k)
-    (unit_positive k) rate (cross_refl P x (GaussianGammaC7Name.name_regular z two B hz))
-    (cross_symm P oneF y zero oneEq)
+    (le_congr (.eqRefl _) (by ipra_ring)
+      (smaller_scale h B (unit (modulus k two)) (unit (inputClock j s))
+        (unit_monotone (le_add_left (modulus k two) k)) hnear))
+  exact GaussianNamedRateTransport.transport P P P oneF _ y _ zero one (unit k) (unit_positive k)
+    (original_C7_independent_rate k z (encodedOne B) two B hz
+      (GaussianGammaEncodingRescaling.encoded_one_radius_source two B rpos hB) hd)
+    (cross_refl P _ (GaussianGammaC7Name.name_regular z two B hz))
+    (cross_symm P oneF y zero (GaussianGammaEncodingRescaling.original_encoded_one_at_radius two B rpos hB))
 
 theorem regularized_limits (h B j s p : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (hnear : Γ ⊢[PRAAx] closeIncrement h B j s) (hp : Γ ⊢[PRAAx] le (clock j s) p) :
     Γ ⊢[PRAAx] distanceBounded (ap2 quotientF p (quotientData h B j)) (signedFactorial j) one (unit s) ⋏
       distanceBounded (ap2 resultF p (regularData h B j two)) (signedInverseFactorial j) one (unit s) := by
   let k := clock j s
-  have smaller := smaller_scale h B (unit k) (unit (inputClock j s))
-    (unit_monotone (le_add_right _ _)) hnear
   have hk := unit_positive (Γ := Γ) k
-  have hi : Γ ⊢[PRAAx] GaussianGammaPoleFactorContinuity.input h B one (unit k) :=
-    .andI hB (.andI hk (.andI hk (le_congr (.eqRefl _) (by ipra_ring) smaller)))
-  exact pole_observations_at_clock h B j s p hi (half_from_clock h B j s hnear) hp
-    (terminal_rate_from_clock h B j s hB hnear)
+  have smaller := smaller_scale h B (unit k) (unit (inputClock j s)) (unit_monotone (le_add_right _ _)) hnear
+  exact pole_observations_at_clock h B j s p (.andI hB (.andI hk (.andI hk (le_congr (.eqRefl _) (by ipra_ring) smaller))))
+    (half_from_clock h B j s hnear) hp (terminal_rate_from_clock h B j s hB hnear)
 
 theorem cleared_certificate_comparison (h B j : PTm n)
     (hp : Γ ⊢[PRAAx] GaussianGammaPoleDifferenceQuotient.input h B)
@@ -118,20 +108,17 @@ theorem cleared_certificate_comparison (h B j : PTm n)
   let d := punctureDenominator B
   let w := terminal h B j
   let m := regularMultiplier h B j
-  let y := gammaData w two B d
-  let z := gammaData w two B two
   have hB := hp.andE₁
   have hd := puncture_denominator_positive B hB
   have hm := actual_puncture_certificate h B hB hp.andE₂.andE₁ hp.andE₂.andE₂
-  have first := original_cleared_local_formula h B one (punctureUpper B) d j hB (le_refl one) hd hm
-  have hy := terminal_Gamma_domain h B one (punctureUpper B) d j hB (le_refl one)
-    hd hm.andE₁ hm.andE₂.andE₁
+  have hy := terminal_Gamma_domain h B one (punctureUpper B) d j hB (le_refl one) hd hm.andE₁ hm.andE₂.andE₁
   have hz := uniform_terminal_domain h B j hB half
-  have eq := GaussianGammaRadiusOverlap.original_Gamma_overlap w two two B one d one two hy hz
   have reg := constant_regular (Γ := Γ) m
-  have product := GaussianGammaAdjacentCutoff.multiply_cross constantF constantF gammaF gammaF m m y z reg reg
-    (gamma_regular w two B one d hy) (gamma_regular w two B one two hz) (cross_refl constantF m reg) eq
-  exact cross_trans resultF resultF resultF _ _ _ first product
+  exact cross_trans resultF resultF resultF _ _ _
+    (original_cleared_local_formula h B one (punctureUpper B) d j hB (le_refl one) hd hm)
+    (GaussianGammaAdjacentCutoff.multiply_cross constantF constantF gammaF gammaF m m _ _ reg reg
+      (gamma_regular w two B one d hy) (gamma_regular w two B one two hz) (cross_refl constantF m reg)
+      (GaussianGammaRadiusOverlap.original_Gamma_overlap w two two B one d one two hy hz))
 
 private theorem transport_limit_observation (F G : PR 2) (x y c j s p : PTm n)
     (hp : Γ ⊢[PRAAx] le (clock j (succ s)) p)
@@ -140,25 +127,16 @@ private theorem transport_limit_observation (F G : PR 2) (x y c j s p : PTm n)
     Γ ⊢[PRAAx] distanceBounded (ap2 F p x) c one (unit s) := by
   let a := unit (succ s)
   let b := unit p
-  have earlier : Γ ⊢[PRAAx] le (succ (succ s)) (clock j (succ s)) :=
-    (succ_monus_succ _ _).eqTrans (le_add_right _ _)
-  have later := le_trans earlier hp
-  have gain : Γ ⊢[PRAAx] le (a*two) b :=
-    le_congr (pw_succ two (succ s)) (.eqRefl _) (unit_monotone later)
+  have gain : Γ ⊢[PRAAx] le (a*two) b := le_congr (pw_succ two (succ s)) (.eqRefl _)
+    (unit_monotone (le_trans ((succ_monus_succ _ _).eqTrans (le_add_right _ _)) hp))
   have posA : Γ ⊢[PRAAx] le one a := unit_positive _
   have posB : Γ ⊢[PRAAx] le one b := unit_positive _
   have near : Γ ⊢[PRAAx] distanceBounded (ap2 F p x) (ap2 G p y) one a :=
     distance_radius_mono _ _ _ _ _ _ (positive_product _ _ posB posB) posA
       (le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right b gain)) (cross_at F G x y p p he)
-  have joined := distance_triangle_same _ _ _ _ _ _ posA near h
-  exact distance_radius_mono _ _ _ _ _ _ posA (unit_positive s)
-    (le_of_eq_add (d := zero) (by
-      have e := natEq (pw_succ (Γ := Γ) two s)
-      apply deriveNat
-      unfold a unit
-      ipra_simps
-      rw [e]
-      ring)) joined
+  have hs : Γ ⊢[PRAAx] a ≐ unit s*two := pw_succ two s
+  exact distance_radius_mono _ _ _ _ _ _ posA (unit_positive s) (by ipra_le 0 with natEq hs)
+    (distance_triangle_same _ _ _ _ _ _ posA near h)
 
 theorem original_punctured_limits (h B j s p : PTm n)
     (hpole : Γ ⊢[PRAAx] GaussianGammaPoleDifferenceQuotient.input h B)

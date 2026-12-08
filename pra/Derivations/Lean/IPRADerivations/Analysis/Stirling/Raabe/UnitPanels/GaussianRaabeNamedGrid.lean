@@ -37,33 +37,25 @@ private theorem match_observations (x y z p s q K C : PTm n)
     (grid : Γ ⊢[PRAAx] distanceBounded x y (num 14) (unit (p+num 4)))
     (rhs : Γ ⊢[PRAAx] distanceBounded z y (rateNumerator C K s q) (rateDenominator K s q)) :
     Γ ⊢[PRAAx] distanceBounded x z (unit p+unit s) (unit p*unit s) := by
-  let h := p+num 4
   let U := unit p
   let V := unit s
-  let Q := unit q
-  let W := unit h
-  have hw := unit_positive (Γ := Γ) h
+  let W := unit (p+num 4)
+  have hw := unit_positive (Γ := Γ) (p+num 4)
   have hv := unit_positive (Γ := Γ) s
-  have hu := unit_positive (Γ := Γ) p
   have hwv := positive_product _ _ hw hv
+  have rhden := denominator_positive K s q hK
+  have room : Γ ⊢[PRAAx] le (num 16*U) W := le_congr (.eqRefl _)
+    (((pw_add two p (num 4)).eqTrans (congrMul (.eqRefl U) (LeanProofs.IPRA.DiophantineNumberTheory.AperyMultibound.pw_num 2 4))).eqTrans
+      (mul_comm _ _)).eqSymm (le_refl _)
   have left : Γ ⊢[PRAAx] distanceBounded x y (num 14*V) (W*V) :=
     distance_radius_mono _ _ _ _ _ _ hw hwv (le_of_eq_add (d := zero) (by ipra_ring)) grid
-  have rhden := denominator_positive K s q hK
   have right : Γ ⊢[PRAAx] distanceBounded y z (two*V+W) (W*V) :=
     distance_radius_mono _ _ _ _ _ _ rhden hwv
-      (by
-        change Γ ⊢[PRAAx] le ((C*V*Q+K*(V+Q))*(W*V)) ((two*V+W)*(K*V*Q))
-        ipra_le 𝔞(V*V*Q)*sl hbase+𝔞(V*V*K)*sl hclock)
+      (by change Γ ⊢[PRAAx] le ((C*V*unit q+K*(V+unit q))*(W*V)) ((two*V+W)*(K*V*unit q))
+          ipra_le 𝔞(V*V*unit q)*sl hbase+𝔞(V*V*K)*sl hclock)
       (distance_symmetric _ _ _ _ rhden rhs)
-  have padding : Γ ⊢[PRAAx] W ≐ num 16*U := by
-    have pad : Γ ⊢[PRAAx] unit (num 4) ≐ num 16 :=
-      LeanProofs.IPRA.DiophantineNumberTheory.AperyMultibound.pw_num 2 4
-    exact ((pw_add two p (num 4)).eqTrans (congrMul (.eqRefl U) pad)).eqTrans (mul_comm _ _)
-  have room : Γ ⊢[PRAAx] le (num 16*U) W :=
-    le_congr (.eqRefl _) padding.eqSymm (le_refl _)
-  have radius : Γ ⊢[PRAAx] le ((num 14*V+(two*V+W))*(U*V)) ((U+V)*(W*V)) := by
-    ipra_le 𝔞(V*V)*sl room
-  exact distance_radius_mono _ _ _ _ _ _ hwv (positive_product _ _ hu hv) radius
+  have radius : Γ ⊢[PRAAx] le ((num 14*V+(two*V+W))*(U*V)) ((U+V)*(W*V)) := by ipra_le 𝔞(V*V)*sl room
+  exact distance_radius_mono _ _ _ _ _ _ hwv (positive_product _ _ (unit_positive p) hv) radius
     (distance_triangle_same x y z _ _ _ hwv left right)
 
 
@@ -106,50 +98,36 @@ theorem frozen_grid_error (f : PR 2) (p s k x M w N : PTm n)
   let A := numerator f k x M
   let D := denominator f k x M
   let q := GaussianRaabeCofinalSchedule.clockFor h N A D
-  let F := GaussianRaabeNamedRightSide.nameF f
-  let X := GaussianRaabeNamedRightSide.data f x M w
-  let G := GaussianRaabeRightSide.nameF
-  let Y := GaussianRaabeRightSide.data A D w
   let C := cost f x M
-  let r := GaussianRaabePositiveComparison.valueFor h N A D
-  have guard : Γ ⊢[PRAAx] GaussianPositiveRationalLogarithm.source A D :=
-    GaussianRaabeNamedRightSide.frozen_source f k x M hs
-  have grid : Γ ⊢[PRAAx] distanceBounded r (ap2 G q Y) (num 14) (unit h) :=
-    GaussianRaabePositiveComparison.observation_for h N A D w guard mesh
-  have late : Γ ⊢[PRAAx] le (unit h) (unit q) :=
-    GaussianExponentialReference.unit_monotone (GaussianRaabeCofinalSchedule.clockFor_later h N A D)
-  have budget : Γ ⊢[PRAAx] le (C*unit h) (unit k) :=
-    le_trans (GaussianFastValueCut.query_budget C h) (GaussianExponentialReference.unit_monotone hk)
-  have rhs : Γ ⊢[PRAAx] distanceBounded (ap2 F s X) (ap2 G q Y)
-      (rateNumerator C (unit k) s q) (rateDenominator (unit k) s q) :=
-    rate_at F G X Y C (unit k) s q (GaussianRaabeNamedRightSide.frozen_rate f k x M w hs)
-  exact match_observations r (ap2 G q Y) (ap2 F s X) p s q (unit k) C (unit_positive k) late budget grid rhs
+  exact match_observations (GaussianRaabePositiveComparison.valueFor h N A D)
+    (ap2 GaussianRaabeRightSide.nameF q (GaussianRaabeRightSide.data A D w))
+    (ap2 (GaussianRaabeNamedRightSide.nameF f) s (GaussianRaabeNamedRightSide.data f x M w))
+    p s q (unit k) C (unit_positive k)
+    (GaussianExponentialReference.unit_monotone (GaussianRaabeCofinalSchedule.clockFor_later h N A D))
+    (le_trans (GaussianFastValueCut.query_budget C h) (GaussianExponentialReference.unit_monotone hk))
+    (GaussianRaabePositiveComparison.observation_for h N A D w
+      (GaussianRaabeNamedRightSide.frozen_source f k x M hs) mesh)
+    (rate_at _ GaussianRaabeRightSide.nameF _ _ C (unit k) s q
+      (GaussianRaabeNamedRightSide.frozen_rate f k x M w hs))
 
 theorem independent_observations (f : PR 2) (p s x M w : PTm n) (hs : Γ ⊢[PRAAx] source f x M) :
     Γ ⊢[PRAAx] distanceBounded (ap2 (nameF f) p (data x M))
       (ap2 (GaussianRaabeNamedRightSide.nameF f) s (GaussianRaabeNamedRightSide.data f x M w))
-      (unit p+unit s) (unit p*unit s) := by
-  let k := freezeClock f p x M
-  let N := GaussianRaabeCofinalSchedule.count (p+num 4) (numerator f k x M) (denominator f k x M)
-  have estimate := frozen_grid_error f p s k x M w N hs (le_refl k) (le_refl N)
-  exact distance_congr (sample_at f p x M).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _) estimate
+      (unit p+unit s) (unit p*unit s) :=
+  distance_congr (sample_at f p x M).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
+    (frozen_grid_error f p s (freezeClock f p x M) x M w _ hs (le_refl _) (le_refl _))
 
 theorem equivalent (f : PR 2) (x M w : PTm n) (hs : Γ ⊢[PRAAx] source f x M) :
     Γ ⊢[PRAAx] crossEquivalent (nameF f) (GaussianRaabeNamedRightSide.nameF f)
       (data x M) (GaussianRaabeNamedRightSide.data f x M w) := by
   ipra_enter with [guard := hs] using [GaussianNamedGammaPositiveLower.subst_source]
-  let sh (t : PTm n) := Syn.shift (Syn.shift t)
-  simpa only [crossEquivalent, Syn.shift, sh, subst_data, GaussianRaabeNamedRightSide.subst_data] using
-    independent_observations f (var 1) (var 0) (sh x) (sh M) (sh w) guard
+  simpa only [crossEquivalent, Syn.shift, subst_data, GaussianRaabeNamedRightSide.subst_data] using
+    independent_observations f (var 1) (var 0) (Syn.shift (Syn.shift x)) (Syn.shift (Syn.shift M)) (Syn.shift (Syn.shift w)) guard
 
 theorem regular (f : PR 2) (x M : PTm n) (hs : Γ ⊢[PRAAx] source f x M) :
-    Γ ⊢[PRAAx] pointCN (nameF f) (data x M) := by
-  let G := GaussianRaabeNamedRightSide.nameF f
-  let w : PTm n := zero
-  let y := GaussianRaabeNamedRightSide.data f x M w
-  have e := equivalent f x M w hs
-  exact cross_trans (nameF f) G (nameF f) (data x M) y (data x M) e
-    (cross_symm (nameF f) G (data x M) y e)
+    Γ ⊢[PRAAx] pointCN (nameF f) (data x M) :=
+  let e := equivalent f x M zero hs
+  cross_trans _ _ (nameF f) (data x M) _ (data x M) e (cross_symm _ _ (data x M) _ e)
 
 theorem actual_Raabe_named_frozen_grid_formula_closed (f : PR 2) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 3

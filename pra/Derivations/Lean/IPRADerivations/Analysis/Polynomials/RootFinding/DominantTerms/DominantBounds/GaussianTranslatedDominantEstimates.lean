@@ -73,24 +73,23 @@ theorem translated_split (C N z delta k : PTm n) (hLen : Γ ⊢[PRAAx] length C 
       (qadd_congr (qadd_congr (GaussianTranslatedBalancedRadius.constant_coefficient C N z) (.eqRefl _)) (.eqRefl _)))
 
 theorem original_decomposition (C N z delta : PTm n) (hInput : Γ ⊢[PRAAx] inputContract C N)
-    (hPositive : Γ ⊢[PRAAx] le one (residual C z)) : Γ ⊢[PRAAx] decomposition C N z delta := by
-  have shape := GaussianTranslatedDominantPlateau.positive_input C N z hInput hPositive
-  have bounds := GaussianDominantPlateau.winner_bounds (translated C N z) N shape
-  exact translated_split C N z delta (winner (translated C N z) N) (Prf.andE₁ hInput) (Prf.andE₁ bounds) (Prf.andE₂ bounds)
+    (hPositive : Γ ⊢[PRAAx] le one (residual C z)) : Γ ⊢[PRAAx] decomposition C N z delta :=
+  let bounds := GaussianDominantPlateau.winner_bounds (translated C N z) N
+    (GaussianTranslatedDominantPlateau.positive_input C N z hInput hPositive)
+  translated_split C N z delta _ (Prf.andE₁ hInput) (Prf.andE₁ bounds) (Prf.andE₂ bounds)
 
 theorem constant_score_identity (C N z : PTm n) : Γ ⊢[PRAAx]
     GaussianDominantMagnitude.constantScore (translated C N z) N ≐ GaussianRationalMetric.qnormSq (evaluate C z) :=
   GaussianRationalProductWitness.qnormSq_congr (GaussianTranslatedBalancedRadius.constant_coefficient C N z)
 
 theorem original_magnitude (C N z : PTm n) (hInput : Γ ⊢[PRAAx] inputContract C N)
-    (hPositive : Γ ⊢[PRAAx] le one (residual C z)) : Γ ⊢[PRAAx] magnitude C N z := by
-  have shape := GaussianTranslatedDominantPlateau.positive_input C N z hInput hPositive
-  have identity := constant_score_identity (Γ := Γ) C N z
-  refine .andI (GaussianDominantMagnitude.selected_positive _ _ shape) (.andI ?_ ?_)
-  · exact RationalArgmin.rationalLE_congr (.eqRefl _) identity (GaussianDominantMagnitude.dominant_upper _ _ shape)
-  · refine .impI ?_
-    exact .impE (GaussianDominantMagnitude.dominant_lower _ _ shape).wk
-      (RationalArgmin.rationalLE_congr (.eqRefl _) identity.wk.eqSymm Prf.hyp0)
+    (hPositive : Γ ⊢[PRAAx] le one (residual C z)) : Γ ⊢[PRAAx] magnitude C N z :=
+  let shape := GaussianTranslatedDominantPlateau.positive_input C N z hInput hPositive
+  let identity := constant_score_identity (Γ := Γ) C N z
+  .andI (GaussianDominantMagnitude.selected_positive _ _ shape)
+    (.andI (RationalArgmin.rationalLE_congr (.eqRefl _) identity (GaussianDominantMagnitude.dominant_upper _ _ shape))
+      (.impI (.impE (GaussianDominantMagnitude.dominant_lower _ _ shape).wk
+        (RationalArgmin.rationalLE_congr (.eqRefl _) identity.wk.eqSymm Prf.hyp0))))
 
 theorem original_estimates (C N z delta : PTm n) (hInput : Γ ⊢[PRAAx] inputContract C N)
     (hPositive : Γ ⊢[PRAAx] le one (residual C z)) : Γ ⊢[PRAAx] certificate C N z delta :=

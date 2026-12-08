@@ -81,53 +81,37 @@ theorem sample_envelope (p a c b M W : PTm n) (ha : Γ ⊢[PRAAx] le one a)
     (haM : Γ ⊢[PRAAx] le a (M*b)) (hcM : Γ ⊢[PRAAx] le c (M*b)) (hW : Γ ⊢[PRAAx] le two W) :
     Γ ⊢[PRAAx] upper (fstT (ap2 lowerF p (lowerData a c b M W)))
       (fstT (ap2 differenceF p (targetDifferenceData a c b))) (budget a c b W) (unit p) := by
-  let P := unit p
   let m := margin a c b M
   let z := centerDifferenceData a c b W
-  let S := ap2 scaledDifferenceF p (productData differenceF W z)
-  let D := ap2 differenceF p z
-  let L := ap2 lowerF p (lowerData a c b M W)
   let Q := qsub (ap2 G p (centerData a c b W)) (ap2 G p (lg a b))
   have hP := unit_positive (Γ := Γ) p
   have hx := log_gamma_regular a b (.andI ha hb)
-  have hy := log_gamma_regular c b (.andI hc hb)
-  have hz := log_gamma_regular _ _ (center_source a c b W hc hb hW)
   have hD := center_regular a c b W ha hc hb hW
-  have scaled := GaussianNamedNaturalScaleOrder.sample_error differenceF W z p hD
-  have delta : Γ ⊢[PRAAx] distanceBounded D Q (num 6) P :=
-    GaussianNamedDifference.sample_error G G (centerData a c b W) (lg a b) p hz hx
-  have scaleDelta : Γ ⊢[PRAAx] distanceBounded (natScale W D) (natScale W Q) (W*num 6) P :=
-    distance_congr (natScale_as_product W D).eqSymm (natScale_as_product W Q).eqSymm (.eqRefl _) (.eqRefl _)
-      (GaussianNamedDifferenceQuotient.scale_distance _ _ _ _ _ _ hP (GaussianNamedNaturalScale.natural_point_bound W) delta)
-  have scaleError : Γ ⊢[PRAAx] distanceBounded S (natScale W Q) (cost differenceF W z+W*num 6) P :=
-    distance_triangle_same _ _ _ _ _ _ hP scaled scaleDelta
-  have addError : Γ ⊢[PRAAx] distanceBounded L (qadd m S) three P :=
-    distance_congr (.eqRefl _) (qadd_congr (constant_at p m) (.eqRefl _)) (.eqRefl _) (.eqRefl _)
-      (add_sample_error C scaledDifferenceF m (productData differenceF W z) p (constant_regular m)
-        (GaussianNamedNaturalScaleOrder.regular differenceF W z hD))
-  have left := distance_triangle_same _ _ _ _ _ _ hP addError (sum_right_error m _ _ _ _ hP scaleError)
-  have right := GaussianNamedDifference.sample_error G G (lg c b) (lg a b) p hy hx
-  have raw := difference_at p a c b M W ha hc hb haM hcM hW
-  have front := upper_of_radius _ _ _ _ (scalar_coordinate_distance _ _ _ _ hP left)
-  have back := upper_of_radius _ _ _ _ (scalar_coordinate_distance _ _ _ _ hP (distance_symmetric _ _ _ _ hP right))
+  have scaleError := distance_triangle_same _ _ _ _ _ _ hP
+    (GaussianNamedNaturalScaleOrder.sample_error differenceF W z p hD)
+    (distance_congr (natScale_as_product W _).eqSymm (natScale_as_product W Q).eqSymm (.eqRefl _) (.eqRefl _)
+      (GaussianNamedDifferenceQuotient.scale_distance _ _ _ _ _ _ hP (GaussianNamedNaturalScale.natural_point_bound W)
+        (GaussianNamedDifference.sample_error G G (centerData a c b W) (lg a b) p
+          (log_gamma_regular _ _ (center_source a c b W hc hb hW)) hx)))
+  have addError := distance_congr (.eqRefl _) (qadd_congr (constant_at p m) (.eqRefl _)) (.eqRefl _) (.eqRefl _)
+    (add_sample_error C scaledDifferenceF m (productData differenceF W z) p (constant_regular m)
+      (GaussianNamedNaturalScaleOrder.regular differenceF W z hD))
+  have front := upper_of_radius _ _ _ _ (scalar_coordinate_distance _ _ _ _ hP
+    (distance_triangle_same _ _ _ _ _ _ hP addError (sum_right_error m _ _ _ _ hP scaleError)))
+  have back := upper_of_radius _ _ _ _ (scalar_coordinate_distance _ _ _ _ hP
+    (distance_symmetric _ _ _ _ hP (GaussianNamedDifference.sample_error G G (lg c b) (lg a b) p
+      (log_gamma_regular c b (.andI hc hb)) hx)))
   exact upper_congr (.eqRefl _) (.eqRefl _) (by unfold budget three; ipra_ring) (.eqRefl _)
-    (small_join _ _ _ _ _ p (small_join _ _ _ _ _ p front raw) back)
+    (small_join _ _ _ _ _ p (small_join _ _ _ _ _ p front (difference_at p a c b M W ha hc hb haM hcM hW)) back)
 
 theorem difference_order (a c b M W : PTm n) (ha : Γ ⊢[PRAAx] le one a)
     (hc : Γ ⊢[PRAAx] le one c) (hb : Γ ⊢[PRAAx] le one b)
     (haM : Γ ⊢[PRAAx] le a (M*b)) (hcM : Γ ⊢[PRAAx] le c (M*b)) (hW : Γ ⊢[PRAAx] le two W) :
     Γ ⊢[PRAAx] realOrder lowerF differenceF (lowerData a c b M W) (targetDifferenceData a c b) := by
   refine order_from_envelope _ _ _ _ (budget a c b W)
-    (lower_regular a c b M W ha hc hb hW) (target_regular a c b ha hc hb) (.allI ?_)
-  let Δ := Γ.map Fm.shift
-  let sh (t : PTm n) := Syn.shift t
-  have hsa : Δ ⊢[PRAAx] le one (sh a) := by simpa [Δ,sh,Fm.shift,Syn.shift,one] using ha.shift
-  have hsc : Δ ⊢[PRAAx] le one (sh c) := by simpa [Δ,sh,Fm.shift,Syn.shift,one] using hc.shift
-  have hsb : Δ ⊢[PRAAx] le one (sh b) := by simpa [Δ,sh,Fm.shift,Syn.shift,one] using hb.shift
-  have hsaM : Δ ⊢[PRAAx] le (sh a) (sh M*sh b) := by simpa [Δ,sh,Fm.shift,Syn.shift] using haM.shift
-  have hscM : Δ ⊢[PRAAx] le (sh c) (sh M*sh b) := by simpa [Δ,sh,Fm.shift,Syn.shift] using hcM.shift
-  have hsW : Δ ⊢[PRAAx] le two (sh W) := by simpa [Δ,sh,Fm.shift,Syn.shift,two,one] using hW.shift
-  simpa [envelope,sh,Δ,Syn.shift] using sample_envelope (var 0) (sh a) (sh c) (sh b) (sh M) (sh W)
-    hsa hsc hsb hsaM hscM hsW
+    (lower_regular a c b M W ha hc hb hW) (target_regular a c b ha hc hb) ?_
+  ipra_enter with [hsa := ha, hsc := hc, hsb := hb, hsaM := haM, hscM := hcM, hsW := hW] using [one, two]
+  simpa [envelope,Syn.shift] using sample_envelope (var 0) (Syn.shift a) (Syn.shift c) (Syn.shift b)
+    (Syn.shift M) (Syn.shift W) hsa hsc hsb hsaM hscM hsW
 
 end LeanProofs.IPRA.Analysis.GaussianGammaMinimumChordDifference
