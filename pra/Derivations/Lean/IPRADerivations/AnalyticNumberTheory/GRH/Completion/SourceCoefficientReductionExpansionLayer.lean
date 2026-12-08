@@ -147,11 +147,11 @@ theorem top_layer_low (A A' R p w u N T e : PTm n) (layout : Γ ⊢[PRAAx] borde
     (radix : Γ ⊢[PRAAx] le (heightPrefix p (columnCount p)) T)
     (top : Γ ⊢[PRAAx] rowProjection p u N T e ≐ upperRowCode p w)
     (low : Γ ⊢[PRAAx] lt e (topPrefix (succ T) p w u (columnCount p))) :
-    Γ ⊢[PRAAx] prefixCoefficient A (succ T) (columnCount p) e ≐ qzero := by
-  refine .orE (eq_or_ne (prefixCoefficient A (succ T) (columnCount p) e) qzero) Prf.hyp0 ?_
-  have split := parent_top_coefficient A A' R p w u N T (columnCount p) e layout.wk radix.wk (le_refl _) Prf.hyp0
-    (top.wk.eqTrans (upper_prefix_full p w).eqSymm)
-  exact .botE _ (lt_irrefl _ _ (lt_of_lt_of_le low.wk split.andE₁))
+    Γ ⊢[PRAAx] prefixCoefficient A (succ T) (columnCount p) e ≐ qzero :=
+  .orE (eq_or_ne (prefixCoefficient A (succ T) (columnCount p) e) qzero) Prf.hyp0
+    (.botE _ (lt_irrefl _ _ (lt_of_lt_of_le low.wk
+      (parent_top_coefficient A A' R p w u N T (columnCount p) e layout.wk radix.wk (le_refl _) Prf.hyp0
+        (top.wk.eqTrans (upper_prefix_full p w).eqSymm)).andE₁)))
 
 /-! ## The combination of a list of bordered fillings on and above the top layer -/
 
@@ -234,16 +234,14 @@ theorem bordered_layer_combination (A A' R a Fs Fs' Rs p w u N T K e : PTm n)
   refine .orE (lt_or_eq_of_le layer) ?_ ?_
   · exact (product_above_zero A A' R p w u N T e layout.wk radix.wk Prf.hyp0).eqTrans
       (combination_above_zero a Fs Fs' Rs p w u N T K e layouts.wk radix.wk Prf.hyp0).eqSymm
-  · let Δ₁ := (upperRowCode p w ≐ rowProjection p u N T e) :: Γ
-    have code : Δ₁ ⊢[PRAAx] rowProjection p u N T e ≐ upperRowCode p w := Prf.hyp0.eqSymm
+  · have code : (upperRowCode p w ≐ rowProjection p u N T e) :: Γ ⊢[PRAAx] rowProjection p u N T e ≐ upperRowCode p w :=
+      Prf.hyp0.eqSymm
     refine .orE (lt_or_le e top) ?_ ?_
     · exact (top_layer_low A A' R p w u N T e layout.wk.wk radix.wk.wk code.wk Prf.hyp0).eqTrans
         (combination_low_zero a Fs Fs' Rs p w u N T K e layouts.wk.wk radix.wk.wk code.wk Prf.hyp0).eqSymm
-    · let Δ₂ := le top e :: Δ₁
-      have ge : Δ₂ ⊢[PRAAx] le top e := Prf.hyp0
-      have degree : Δ₂ ⊢[PRAAx] e ≐ monus e top + top := (eq_add_of_le ge).eqTrans (add_comm _ _)
-      have top' : Δ₂ ⊢[PRAAx] rowProjection p u N T (monus e top + top) ≐ upperRowCode p w :=
-        (projection_congr (succ T) N u (exponentRadix p) degree.eqSymm).eqTrans code.wk
+    · have degree : le top e :: (upperRowCode p w ≐ rowProjection p u N T e) :: Γ ⊢[PRAAx] e ≐ monus e top + top :=
+        (eq_add_of_le Prf.hyp0).eqTrans (add_comm _ _)
+      have top' := (projection_congr (succ T) N u (exponentRadix p) degree.eqSymm).eqTrans code.wk
       exact (prefix_coefficient_congr A (succ T) d degree).eqTrans
         ((product_top_coefficient A A' R p w u N T (monus e top) layout.wk.wk radix.wk.wk top').eqTrans
           (child.wk.wk.eqTrans

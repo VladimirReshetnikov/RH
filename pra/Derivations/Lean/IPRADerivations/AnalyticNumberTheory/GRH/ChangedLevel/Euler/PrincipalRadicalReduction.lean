@@ -44,19 +44,16 @@ theorem bit (q k : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
       (coprime_dvd_left (rad_pos q) (rad_dvd q) (gcd_comm_one qpos.wk Prf.hyp0)))
   · refine .impI ((eq_or_ne (gcd k q) one).orE Prf.hyp0 ?_)
     let g := gcd k q
-    let d := lpf g
     let Δ := neg (g ≐ one) :: (gcd k (rad q) ≐ one) :: Γ
     have hgp : Δ ⊢[PRAAx] g ≐ succ (pred g) := gcd_pos_right qpos.wk.wk
     have hg := two_le_of_ne (Common.one_le_of_pos hgp) Prf.hyp0
-    have hp : Δ ⊢[PRAAx] prime d := lpf_prime' hg
+    have hp : Δ ⊢[PRAAx] prime (lpf g) := lpf_prime' hg
     have hdp := Common.pos_of_one_le (le_trans Common.one_le_two hp.andE₁)
     have hdg := lpf_dvd' hg
     have ddiv := gcd_dvd_at hgp
-    have hdk := dvd_trans' hdp hgp hdg ddiv.andE₁
-    have hdq := dvd_trans' hdp hgp hdg ddiv.andE₂
-    have her1 := eq_one_of_dvd_one hdp (dvd_congr Prf.hyp1
-      (gcd_greatest' hdp hdk (prime_divides hq.wk.wk hp hdq)))
-    exact not_succ_le_self one _ (le_congr (.eqRefl _) her1 hp.andE₁)
+    exact not_succ_le_self one _ (le_congr (.eqRefl _) (eq_one_of_dvd_one hdp (dvd_congr Prf.hyp1
+      (gcd_greatest' hdp (dvd_trans' hdp hgp hdg ddiv.andE₁)
+        (prime_divides hq.wk.wk hp (dvd_trans' hdp hgp hdg ddiv.andE₂))))) hp.andE₁)
 
 /-- Numerator and denominator determine the same normalized pole weight. -/
 theorem mean_at (q : PTm n) (hq : Γ ⊢[PRAAx] le one q) : Γ ⊢[PRAAx] mean q ≐ mean (rad q) := by
@@ -82,18 +79,15 @@ theorem mass_at (q K a b H : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
 theorem head_at (q H K p a b tp tn den : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] rawHead H q K p a b tp tn den ≐ rawHead H (rad q) K p a b tp tn den := by
   let sh (u : PTm n) := Syn.shift u
-  let f := CorrectedCharacterWeightedTail.body
-  apply GaussianRationalFiniteSum.sum_congr_bounded f f H (PrincipalPrimePrefix.data q K p a b tp tn den)
-    (PrincipalPrimePrefix.data (rad q) K p a b tp tn den)
+  apply GaussianRationalFiniteSum.sum_congr_bounded CorrectedCharacterWeightedTail.body CorrectedCharacterWeightedTail.body H
+    (PrincipalPrimePrefix.data q K p a b tp tn den) (PrincipalPrimePrefix.data (rad q) K p a b tp tn den)
   refine .allI (.impI ?_)
-  let i : PTm (n+1) := var 0
-  let Δ := lt i (sh H) :: Γ.map Fm.shift
-  have hqs : Δ ⊢[PRAAx] le one (sh q) := (Order.shift_one_le hq).wk
-  have hrs := Common.one_le_of_pos (rad_pos (Γ := Δ) (sh q))
-  have hi := PrincipalPrimePrefix.row_at (sh q) (sh K) (sh p) (sh a) (sh b) (sh tp) (sh tn) (sh den) i hqs
-  have hj := PrincipalPrimePrefix.row_at (rad (sh q)) (sh K) (sh p) (sh a) (sh b) (sh tp) (sh tn) (sh den) i hrs
-  have row := hi.eqTrans ((qmul_congr (radius_congr (bit (sh q) (succ i) hqs) (.eqRefl one)) (.eqRefl _)).eqTrans hj.eqSymm)
-  simpa only [Δ,sh,f,i,Syn.shift,PrincipalPrimePrefix.subst_data,rad,AnalyticNumberTheory.EulerProduct.PP,PTm.subst_succ,subst_ap2] using row
+  have hqs : lt (var 0) (sh H) :: Γ.map Fm.shift ⊢[PRAAx] le one (sh q) := (Order.shift_one_le hq).wk
+  simpa only [sh,Syn.shift,PrincipalPrimePrefix.subst_data,rad,AnalyticNumberTheory.EulerProduct.PP,PTm.subst_succ,subst_ap2] using
+    (PrincipalPrimePrefix.row_at (sh q) (sh K) (sh p) (sh a) (sh b) (sh tp) (sh tn) (sh den) (var 0) hqs).eqTrans
+      ((qmul_congr (radius_congr (bit (sh q) (succ (var 0)) hqs) (.eqRefl one)) (.eqRefl _)).eqTrans
+        (PrincipalPrimePrefix.row_at (rad (sh q)) (sh K) (sh p) (sh a) (sh b) (sh tp) (sh tn) (sh den) (var 0)
+          (Common.one_le_of_pos (rad_pos (sh q)))).eqSymm)
 
 /-- The true pole-corrected observation is identical at every common
 cutoff and stage, with no restriction on the abscissa or ordinate. -/

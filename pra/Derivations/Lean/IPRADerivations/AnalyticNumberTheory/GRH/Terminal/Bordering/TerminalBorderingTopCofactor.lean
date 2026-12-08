@@ -41,11 +41,10 @@ ipra_subst earlier_row_zero [Syn.subst_shift, Syn.shift_subst, subst_cell, subst
 
 private theorem earlier_entry_at (A m j : PTm n) (h : Γ ⊢[PRAAx] earlier_row_zero A m)
     (hj : Γ ⊢[PRAAx] lt j m) : Γ ⊢[PRAAx] cell A m j ≐ qzero := by
-  unfold earlier_row_zero at h
-  exact .impE (by ipra_simpa_inst [Fm.subst_imp, Fm.subst_eq, subst_lt, subst_cell, subst_qzero] using h.allE j) hj
+  ipra_elim h at j with [hj] using [earlier_row_zero, subst_cell, subst_qzero]
 
-private theorem last_unit_sign (m : PTm n) : Γ ⊢[PRAAx] unitSign (m + m) ≐ qone := by
-  exact sign_bit_even _ ((congrAp1 parF (by ipra_ring)).eqTrans (par_double m))
+private theorem last_unit_sign (m : PTm n) : Γ ⊢[PRAAx] unitSign (m + m) ≐ qone :=
+  sign_bit_even _ ((congrAp1 parF (by ipra_ring)).eqTrans (par_double m))
 
 /-- This cofactor is the literal unchanged prefix block. -/
 theorem last_cofactor_at (A m i j : PTm n)
@@ -61,29 +60,16 @@ theorem last_position_cofactor_specialization (A m : PTm n)
     Γ ⊢[PRAAx] scalarDet A (succ m) ≐ qmul (cell A m m) (scalarDet (minorTable A m m) m) := by
   let K := qmul (cell A m m) (scalarDet (minorTable A m m) m)
   have old : Γ ⊢[PRAAx] zeroTerms expansionBody m (pairT A m) := by
-    refine .allI (.impI ?_)
-    let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-    let A' := Syn.shift A
-    let m' := Syn.shift m
-    have hs : Γ.map Fm.shift ⊢[PRAAx] earlier_row_zero A' m' := by
-      simpa only [A', m', Fm.shift, Syn.shift, subst_earlier_row_zero] using earlier.shift
-    have cellZero : Δ ⊢[PRAAx] cell A' m' (var 0) ≐ qzero :=
-      earlier_entry_at A' m' (var 0) hs.wk Prf.hyp0
-    have factorZero : Δ ⊢[PRAAx] rowWeight A' m' (var 0) ≐ qzero :=
-      (qmul_congr (.eqRefl _) cellZero).eqTrans (qmul_zero_right _)
-    have termZero : Δ ⊢[PRAAx] summand A' m' (var 0) ≐ qzero :=
-      (qmul_congr factorZero (.eqRefl _)).eqTrans (qmul_zero_left _)
-    simpa only [Δ, A', m', Syn.shift, subst_pairT] using
-      (expansion_body_at A' m' (var 0)).eqTrans termZero
-  have weight : Γ ⊢[PRAAx] rowWeight A m m ≐ cell A m m := by
-    refine (qmul_congr (last_unit_sign m) (.eqRefl _)).eqTrans ?_
-    exact (qmul_commutative _ _).eqTrans (qmul_one_right _ last)
-  have actual : Γ ⊢[PRAAx] inst2 expansionBody m (pairT A m) ≐ K :=
-    (expansion_body_at A m m).eqTrans (qmul_congr weight (.eqRefl _))
+    unfold zeroTerms
+    ipra_enter [hi] with [earlier] using [subst_earlier_row_zero, subst_pairT]
+    exact (expansion_body_at _ _ (var 0)).eqTrans
+      ((qmul_congr ((qmul_congr (.eqRefl _) (earlier_entry_at _ _ (var 0) earlier hi)).eqTrans (qmul_zero_right _)) (.eqRefl _)).eqTrans (qmul_zero_left _))
   refine (last_row_expansion A m).eqTrans ?_
   unfold expansion
   exact (GaussianRationalFiniteSum.sum_succ expansionBody m (pairT A m)).eqTrans
-      ((qadd_congr (sum_zero_of_terms _ _ _ old) actual).eqTrans
-        ((qadd_commutative qzero K).eqTrans (qadd_zero_right K (qmul_canonical _ _))))
+    ((qadd_congr (sum_zero_of_terms _ _ _ old)
+      ((expansion_body_at A m m).eqTrans (qmul_congr ((qmul_congr (last_unit_sign m) (.eqRefl _)).eqTrans
+        ((qmul_commutative _ _).eqTrans (qmul_one_right _ last))) (.eqRefl _)))).eqTrans
+      ((qadd_commutative qzero K).eqTrans (qadd_zero_right K (qmul_canonical _ _))))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalBorderingTopCofactor

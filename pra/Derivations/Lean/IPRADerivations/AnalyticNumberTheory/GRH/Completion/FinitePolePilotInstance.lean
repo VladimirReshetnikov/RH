@@ -58,29 +58,26 @@ def germ (d N x : PTm n) : PTm n := buffer weightBody argumentBody d N x
 private theorem cap_term (j N x z : PTm n) (hz : Γ ⊢[PRAAx] bounded z (num 4) one) :
     Γ ⊢[PRAAx] bounded (inst2 (diskBody weightBody argumentBody) j (diskData z N x)) one (one*unit j) := by
   have four : Γ ⊢[PRAAx] pw two two ≐ num 4 := (Common.pw_two two).eqTrans (by ipra_ring)
-  have fourPower : Γ ⊢[PRAAx] pw (num 4) j ≐ unit (two*j) :=
-    (congrAp2 powF (.eqRefl _) four.eqSymm).eqTrans (pw_pow two two j)
-  have hp : Γ ⊢[PRAAx] bounded (power z j) (pw (num 4) j) one :=
-    GaussianRationalPowerDifference.bounded_power_integer z (num 4) j hz
-  have prod := bounded_product (power z j) _ (pw (num 4) j) one one (unit (num 3*j)) (le_refl one)
-    (unit_positive _) hp (moment_bound j N x)
   have pay : Γ ⊢[PRAAx] le (pw (num 4) j*one*(one*unit j)) (one*(one*unit (num 3*j))) :=
     le_of_eq_add (d := zero) ((show Γ ⊢[PRAAx] one*(one*unit (num 3*j)) ≐ unit (num 3*j) by ipra_ring).eqTrans
       ((congrAp2 powF (show Γ ⊢[PRAAx] num 3*j ≐ two*j+j by ipra_ring) (.eqRefl two)).eqTrans
-        ((pw_add two (two*j) j).eqTrans ((congrMul fourPower.eqSymm (.eqRefl _)).eqTrans (by unfold unit; ipra_ring)))))
+        ((pw_add two (two*j) j).eqTrans
+          ((congrMul ((congrAp2 powF (.eqRefl _) four.eqSymm).eqTrans (pw_pow two two j)).eqSymm (.eqRefl _)).eqTrans
+            (by unfold unit; ipra_ring)))))
   exact bound_congr (disk_body_at weightBody argumentBody j N x z).eqSymm (.eqRefl _) (.eqRefl _)
     (bounded_radius_mono _ _ _ _ _ (positive_product _ _ (le_refl one) (unit_positive _))
-      (positive_product _ _ (le_refl one) (unit_positive _)) pay prod)
+      (positive_product _ _ (le_refl one) (unit_positive _)) pay
+      (bounded_product (power z j) _ (pw (num 4) j) one one (unit (num 3*j)) (le_refl one)
+        (unit_positive _) (GaussianRationalPowerDifference.bounded_power_integer z (num 4) j hz) (moment_bound j N x)))
 
 private theorem cap_point (d N x z : PTm n) (hz : Γ ⊢[PRAAx] bounded z (num 4) one) :
     Γ ⊢[PRAAx] bounded (evaluate (germ d N x) z) two one := by
   have rows : Γ ⊢[PRAAx] decayingRows (diskBody weightBody argumentBody) (succ d) (diskData z N x) one one := by
     refine .allI (.impI ?_)
-    have hz' : lt (var 0) (Syn.shift (succ d)) :: Γ.map Fm.shift ⊢[PRAAx] bounded (Syn.shift z) (num 4) one := by
-      simpa [Fm.shift,Syn.shift,one] using hz.shift.wk
-    simpa [Syn.shift,subst_diskData,one] using cap_term (var 0) (Syn.shift N) (Syn.shift x) (Syn.shift z) hz'
-  have total := decaying_sum _ (succ d) (diskData z N x) one one (le_refl one) rows
-  exact bound_congr (evaluate_at weightBody argumentBody d N x z).eqSymm (Common.mul_one_right two) (.eqRefl _) total
+    simpa [Syn.shift,subst_diskData,one] using cap_term (var 0) (Syn.shift N) (Syn.shift x) (Syn.shift z)
+      (by simpa [Fm.shift,Syn.shift,one] using hz.shift.wk)
+  exact bound_congr (evaluate_at weightBody argumentBody d N x z).eqSymm (Common.mul_one_right two) (.eqRefl _)
+    (decaying_sum _ (succ d) (diskData z N x) one one (le_refl one) rows)
 
 /-- The germ of the pilot is bounded by `2` on the disk of radius four. -/
 theorem germ_cap (d N x : PTm n) : Γ ⊢[PRAAx] diskCap (germ d N x) (num 4) one two one := by

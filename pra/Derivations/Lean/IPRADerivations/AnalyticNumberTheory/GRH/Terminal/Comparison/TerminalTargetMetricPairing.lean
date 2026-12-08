@@ -75,12 +75,10 @@ theorem read_target_metric_pairing (f : ℂ →+* K) (G : Matrix (Fin s) (Fin s)
   let W := rationalWeylMetric (k := k) G
   have code : ([] : List (Fm PTm k)) ⊢[PRAAx] inst2 blockBody (num p.val) (blockPairList T D W U V c s) ≐
       metricBlockPair T D W U V s p := by
-    unfold blockPairList
-    simpa only [blockBody, inst2, subst_entry, Syn.subst_var, Matrix.cons_val_one, Matrix.cons_val_zero] using
+    simpa only [blockBody, blockPairList, inst2, subst_entry, Syn.subst_var, Matrix.cons_val_one, Matrix.cons_val_zero] using
       vector_entry (fun q : Fin c => metricBlockPair T D W U V s q) p
-  have oneWeight : readGaussian (inst2 (qone : PTm 2) (num p.val) (blockPairList T D W U V c s)) e = 1 := by
-    simp only [inst2, subst_qone, read_qone]
-  rw [oneWeight, map_one, _root_.one_mul]
+  rw [(by simp only [inst2, subst_qone, read_qone] : readGaussian (inst2 (qone : PTm 2) (num p.val) (blockPairList T D W U V c s)) e = 1),
+    map_one, _root_.one_mul]
   have block := read_basis_vector_of_value_eq f D e basis (StandardArithmetic.eval_eq e code)
   change readBasisVector f (inst2 blockBody (num p.val) (blockPairList T D W U V c s)) D e basis = _ at block
   rw [block, metricBlockPair, basis_dot_reads_sum_mul f _ _ _ _ _ e basis h]
@@ -91,13 +89,10 @@ theorem read_target_metric_pairing (f : ℂ →+* K) (G : Matrix (Fin s) (Fin s)
   have hi : (ix.symm i).val = i.val := rfl
   have metricCode : ([] : List (Fm PTm k)) ⊢[PRAAx]
       entry (metricBlock W V D p s) (num i.val) ≐
-        targetMetricCoordinate W V D (num s) (num p.val) (num i.val) := by
-    unfold metricBlock
-    exact vector_entry _ i
+        targetMetricCoordinate W V D (num s) (num p.val) (num i.val) := vector_entry _ i
   rw [hi, read_basis_vector_of_value_eq f D e basis (StandardArithmetic.eval_eq e metricCode),
     read_target_metric_coordinate f G V D (num p.val) e basis i]
-  change readBasisVector f (cell U (num p.val) (num i.val)) D e basis * _ = _
-  rw [hU]
+  exact congrArg (· * _) (hU p i)
 
 /-- The same computed pairing written as the original Kronecker metric on
 pairs of class and Weyl indices. -/
