@@ -1,4 +1,5 @@
 import IPRADerivations.Analysis.Integration.Moments.Odd.GaussianOddMomentWholeAbsolute
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
 /-!
 # Independent reflected cutoffs for the odd Gaussian integral
@@ -15,11 +16,10 @@ namespace LeanProofs.IPRA.Analysis.GaussianOddMomentIndependentCuts
 open_ipra
 open GaussianOddMomentSignedGrid (evaluatorF)
 open GaussianOddMomentWholeLine (gridWith query count span lowerDenominator halfData)
-open GaussianRationalHorner (qadd qzero qadd_canonical positive_product)
+open GaussianRationalHorner (qadd qzero qadd_canonical)
 open GaussianRationalMetric (distanceBounded)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same)
 open GaussianRationalSyntheticDivision (qadd_congr)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianNameEquivalence (point_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -28,26 +28,15 @@ def signedSample (p r N c d : PTm n) : PTm n := qadd (gridWith (evaluatorF false
 
 theorem signed_separate_cutoffs (p r N c d : PTm n) (hc : Γ ⊢[PRAAx] le one c) (hd : Γ ⊢[PRAAx] le one d) :
     Γ ⊢[PRAAx] distanceBounded (signedSample p r N c d) qzero (two*(unit p+unit r)) (unit p*unit r) := by
-  let P := unit p
-  let R := unit r
-  let A := gridWith (evaluatorF false) p N c d
-  let B := gridWith (evaluatorF false) r N c d
   let X := halfData N c d
-  let D := P*R
-  have hP : Γ ⊢[PRAAx] le one P := unit_positive p
-  have hR : Γ ⊢[PRAAx] le one R := unit_positive r
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ hP hR
-  have ep := distance_symmetric _ _ _ _ hP (GaussianOddMomentWholeLine.finite_half_error p N c d hc hd)
-  have er := GaussianOddMomentWholeLine.finite_half_error r N c d hc hd
-  have pNear := distance_radius_mono _ _ _ _ R D hP hD (le_of_eq_add (d := zero) (by dsimp [D]; ipra_ring)) ep
-  have rNear := distance_radius_mono _ _ _ _ P D hR hD (le_of_eq_add (d := zero) (by dsimp [D]; ipra_ring)) er
-  have between := point_at GaussianOddMomentWholeAbsolute.positiveHalfF X p r (GaussianOddMomentWholeAbsolute.half_regular N c d hc hd)
-  have diff : Γ ⊢[PRAAx] distanceBounded A B (two*(P+R)) D :=
-    distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-      (distance_triangle_same A (ap2 GaussianOddMomentWholeAbsolute.positiveHalfF p X) B R (P+R+P) D hD pNear
-        (distance_triangle_same (ap2 GaussianOddMomentWholeAbsolute.positiveHalfF p X) (ap2 GaussianOddMomentWholeAbsolute.positiveHalfF r X) B (P+R) P D hD between rNear))
   let S := signedSample p r N c d
-  have reflected : Γ ⊢[PRAAx] S ≐ GaussianRationalMetric.qsub A B :=
+  have diff : Γ ⊢[PRAAx] distanceBounded (gridWith (evaluatorF false) p N c d)
+      (gridWith (evaluatorF false) r N c d) (two*(unit p+unit r)) (unit p*unit r) := by
+    ipra_metric_chain [GaussianOddMomentWholeLine.finite_half_error p N c d hc hd,
+      point_at GaussianOddMomentWholeAbsolute.positiveHalfF X p r (GaussianOddMomentWholeAbsolute.half_regular N c d hc hd),
+      GaussianOddMomentWholeLine.finite_half_error r N c d hc hd]
+  have reflected : Γ ⊢[PRAAx] S ≐ GaussianRationalMetric.qsub (gridWith (evaluatorF false) p N c d)
+      (gridWith (evaluatorF false) r N c d) :=
     qadd_congr (.eqRefl _) (GaussianOddMomentSignedGrid.reflected_quadrature
       (query r N c d) (count r N c d) one (span r N c d) (lowerDenominator r N c d)
       (GaussianOddSymmetricQuadrature.fixedData N c d))

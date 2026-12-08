@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.RetainedScheduledContourResidual
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.RightLine.RetainedRightReturnedEulerFold
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
 /-! The selected nonprincipal contour residual with its finite Perron right side. -/
 
@@ -16,8 +17,7 @@ open CharacterPiObservation (piSample)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianNameArithmetic (sum_distance)
 open GaussianNamedDifference (difference_distance)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_radius_mono_den distance_symmetric distance_triangle_same)
-open GaussianRationalHorner (positive_product qadd qmul qzero)
+open GaussianRationalHorner (qadd qmul qzero)
 open GaussianRationalMetric (distanceBounded qsub)
 open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianRootSchedule (binaryLength binary_length_correct)
@@ -66,12 +66,14 @@ private theorem replace_right_side (r v p y h q o J k H S L U : PTm n)
   let left := RetainedLeftContourFold.quotientSample p y h q o J k S L U
   let corrected := qmul (residues p y h q o J k S L U) (qmul twiceImaginary (piSample r))
   have hD := unit_positive (Γ := Γ) v
-  have right := distance_congr (.eqRefl _) (euler_window_prime_power_fold p s y h q o S H U hU)
-    (.eqRefl _) (.eqRefl _) (returned_euler_window_error v p y h q o J k S H U hy hh hq ho hS hH hU hs hk)
+  have right : Γ ⊢[PRAAx] distanceBounded (RetainedRightContourIntegration.quotientSample p y h q o J k S H U)
+      (primePowerPerronFold p s y h q o S H U) one D := by
+    ipra_dist_congr (returned_euler_window_error v p y h q o J k S H U hy hh hq ho hS hH hU hs hk) with
+      [euler_window_prime_power_fold p s y h q o S H U hU]
   have join := sum_distance _ _ _ _ _ _ _ hD (distance_refl_zero start D hD) right
   have dropLeft := difference_distance _ _ _ _ _ _ _ hD join (distance_refl_zero left D hD)
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-    (difference_distance _ _ _ _ _ _ _ hD dropLeft (distance_refl_zero corrected D hD))
+  dsimp only [RetainedSignedGaussianResidual.value, value]
+  ipra_dist_congr (difference_distance _ _ _ _ _ _ _ hD dropLeft (distance_refl_zero corrected D hD))
 
 /-- Put the finite Perron right side into the actual scheduled residual at its
 original refined mesh and phase clock. The split stage only pays the desired
@@ -103,19 +105,20 @@ theorem scheduled_perron_residual_of_three_guards (y h q o J k H S L U E D z : P
   intro O R B C V W p A K s hb ht hl
   let D₂ := two*D
   let v := binaryLength D₂
-  have hD₂ := positive_product two D Common.one_le_two hD
+  let lhs := RetainedSignedGaussianResidual.value (clock C V+num 3) K y h q o J k H (A*S) (A*L) (A*U)
+  have hD₂ : Γ ⊢[PRAAx] le one D₂ := by ipra_metric_pos
   have stage := original_split_floor (valueClock v y h H) q J k hk
-  have actual := scheduled_residual_of_three_guards y h q o J k H S L U E D₂ z
-    hy hh hq ho hJ stage hS hL hlo hU hE hD₂ hs hb ht hl
+  have actual : Γ ⊢[PRAAx] distanceBounded lhs qzero one D₂ :=
+    scheduled_residual_of_three_guards y h q o J k H S L U E D₂ z
+      hy hh hq ho hJ stage hS hL hlo hU hE hD₂ hs hb ht hl
   have hA : Γ ⊢[PRAAx] le one A := scale_factor_positive C p B H J y h V R
   have refinedHeight : Γ ⊢[PRAAx] le (A*U) ((A*S)*H) :=
     le_congr (.eqRefl _) (mul_assoc A S H).eqSymm (mul_le_mul_left A hU)
   have near := replace_right_side (clock C V+num 3) v K y h q o J k H (A*S) (A*L) (A*U)
-    hy hh hq ho (positive_product A S hA hS) hJ refinedHeight hs hk
-  have pay := (binary_length_correct (Γ := Γ) D₂).andE₁
-  have reversed := distance_radius_mono_den hD₂ pay
-    (distance_symmetric _ _ _ _ (unit_positive v) near)
-  exact distance_radius_mono _ _ _ _ _ _ hD₂ hD (le_of_eq_add (d := zero) (by ipra_ring))
-    (distance_triangle_same _ _ _ _ _ _ hD₂ reversed actual)
+    hy hh hq ho (by ipra_metric_pos) hJ refinedHeight hs hk
+  have nearD2 : Γ ⊢[PRAAx] distanceBounded lhs (value (clock C V+num 3) K s y h q o J k H (A*S) (A*L) (A*U))
+      one D₂ := by
+    ipra_radius_mono near with [hD₂, (binary_length_correct (Γ := Γ) D₂).andE₁]
+  ipra_metric_chain [nearD2, actual] with [hD]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedPerronSignedResidual

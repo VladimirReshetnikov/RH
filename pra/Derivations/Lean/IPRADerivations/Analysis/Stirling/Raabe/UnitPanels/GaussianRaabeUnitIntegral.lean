@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Stirling.Raabe.Origin.GaussianRaabeOriginComparison
 import IPRADerivations.DiophantineNumberTheory.AperyMultibound
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
 /-!
 # The improper log-Gamma integral on the unit interval
@@ -15,15 +16,13 @@ set_option maxHeartbeats 1000000
 namespace LeanProofs.IPRA.Analysis.GaussianRaabeUnitIntegral
 
 open_ipra
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianNameEquivalence (crossEquivalent cross_symm cross_trans point_at)
 open GaussianRaabeOriginComparison (value)
 open GaussianRaabeOriginSchedule (clock)
-open GaussianRaabeStirlingRemainder (constantSample)
 open GaussianRaabeUnitStripBound (cost)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
-open GaussianRationalHorner (positive_product)
+open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalMetric (distanceBounded)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -55,38 +54,22 @@ theorem independent_observations (p s w : PTm n) :
   let V := unit s
   let W := unit h
   let K := unit k
-  let r := value h w
-  let f := constantSample k w
-  let g := constantSample s w
-  have hu := unit_positive (Γ := Γ) p
-  have hv := unit_positive (Γ := Γ) s
-  have hw := unit_positive (Γ := Γ) h
-  have hk := unit_positive (Γ := Γ) k
-  have hwv := positive_product _ _ hw hv
   have later : Γ ⊢[PRAAx] le W K :=
     GaussianExponentialReference.unit_monotone (GaussianRaabeCofinalSchedule.clockFor_later h N E E)
-  have left : Γ ⊢[PRAAx] distanceBounded r f (num 39*V) (W*V) :=
-    distance_radius_mono _ _ _ _ _ _ hw hwv (le_of_eq_add (d := zero) (by ipra_ring))
-      (GaussianRaabeOriginComparison.observation_error h w)
-  have right : Γ ⊢[PRAAx] distanceBounded f g (W+V) (W*V) :=
-    distance_radius_mono _ _ _ _ _ _ (positive_product _ _ hk hv) hwv
-      (by
-        change Γ ⊢[PRAAx] le ((K+V)*(W*V)) ((W+V)*(K*V))
-        ipra_le 𝔞(V*V)*sl later)
-      (point_at F (fd w) k s (GaussianStirlingConstant.name_regular w))
+  have obs : Γ ⊢[PRAAx] distanceBounded (value h w) (ap2 F k (fd w)) (num 39) W :=
+    GaussianRaabeOriginComparison.observation_error h w
+  have right : Γ ⊢[PRAAx] distanceBounded (ap2 F k (fd w)) (ap2 F s (fd w)) (W+V) (W*V) := by
+    ipra_radius_mono (point_at F (fd w) k s (GaussianStirlingConstant.name_regular w)) with
+      [show Γ ⊢[PRAAx] le ((K+V)*(W*V)) ((W+V)*(K*V)) by ipra_le 𝔞(V*V)*sl later]
   have padding : Γ ⊢[PRAAx] W ≐ num 64*U := by
     have pad : Γ ⊢[PRAAx] unit (num 6) ≐ num 64 :=
       LeanProofs.IPRA.DiophantineNumberTheory.AperyMultibound.pw_num 2 6
     exact ((pw_add two p (num 6)).eqTrans (congrMul (.eqRefl U) pad)).eqTrans (mul_comm _ _)
   have room : Γ ⊢[PRAAx] le (num 40*U) W :=
     le_congr (.eqRefl _) padding.eqSymm (by ipra_le 24*𝔞(U))
-  have out : Γ ⊢[PRAAx] distanceBounded r g (U+V) (U*V) :=
-    distance_radius_mono _ _ _ _ _ _ hwv (positive_product _ _ hu hv)
-      (by
-        change Γ ⊢[PRAAx] le ((num 39*V+(W+V))*(U*V)) ((U+V)*(W*V))
-        ipra_le 𝔞(V*V)*sl room)
-      (distance_triangle_same r f g _ _ _ hwv left right)
-  exact distance_congr (sample_at p w).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _) out
+  apply distance_congr (sample_at p w).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
+  ipra_metric_chain [obs, right] with
+    [show Γ ⊢[PRAAx] le ((num 39*V+(W+V))*(U*V)) ((U+V)*(W*V)) by ipra_le 𝔞(V*V)*sl room]
 
 theorem equivalent (w : PTm n) : Γ ⊢[PRAAx] crossEquivalent nameF F w (fd w) := by
   refine .allI (.allI ?_)

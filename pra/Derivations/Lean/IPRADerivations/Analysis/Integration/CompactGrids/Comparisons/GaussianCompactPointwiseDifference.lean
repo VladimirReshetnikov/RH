@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.Integration.CompactGrids.GaussianCompactClientIndependence
 import IPRADerivations.Analysis.Names.Differences.GaussianNamedDifference
 import IPRADerivations.Analysis.Integration.Quadrature.GaussianRationalQuadratureDifference
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
 /-!
 # Shared-grid quadrature of a named pointwise difference
@@ -22,7 +23,6 @@ open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianNamedDifference (nameF data sample_error)
 open GaussianNameEquivalence (crossEquivalent cross_diagonal_at)
-open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_triangle_same distance_radius_mono)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (distanceBounded qsub)
 open GaussianRationalQuadratureDifference (differenceBody difference_body_at weighted_difference)
@@ -49,11 +49,7 @@ theorem raw_at (F G H : PR 3) (p x y z t : PTm n)
   have first := sample_error (evaluatorName F) (evaluatorName G) (nameData t x) (nameData t y) p
     h.andE₁ h.andE₂.andE₁
   have second := cross_diagonal_at p h.andE₂.andE₂
-  exact distance_congr
-    (GaussianRationalSyntheticDivision.qsub_congr (evaluator_at F p t x) (evaluator_at G p t y))
-    (evaluator_at H p t z) (by ipra_ring) (.eqRefl _)
-    (distance_triangle_same _ _ _ _ _ _ (unit_positive p)
-      (distance_symmetric _ _ _ _ (unit_positive p) first) second)
+  ipra_metric_chain [first, second] with [evaluator_at F p t x, evaluator_at G p t y, evaluator_at H p t z]
 
 theorem cell (F G H : PR 3) (i p N a C E x y z : PTm n)
     (h : Γ ⊢[PRAAx] pointwise F G H a C E x y z) (ha : Γ ⊢[PRAAx] le one a)
@@ -68,8 +64,8 @@ theorem cell (F G H : PR 3) (i p N a C E x y z : PTm n)
   have lhs := (difference_body_at (Γ := Γ) (sampleBody F) (sampleBody G) i
     (sampleData p N a C E x) (sampleData p N a C E y)).eqTrans
     (GaussianRationalSyntheticDivision.qsub_congr (sample_body_at F i p N a C E x) (sample_body_at G i p N a C E y))
-  exact distance_congr lhs.eqSymm (sample_body_at H i p N a C E z).eqSymm (.eqRefl _) (.eqRefl _)
-    (raw_at F G H p x y z t (rule.impE (grid_inside i N a C E ha hE hN (le_of_lt hi))))
+  ipra_dist_congr (raw_at F G H p x y z t (rule.impE (grid_inside i N a C E ha hE hN (le_of_lt hi)))) with
+    [lhs, sample_body_at H i p N a C E z]
 
 theorem grid_difference (F G H : PR 3) (p N a C E x y z : PTm n)
     (h : Γ ⊢[PRAAx] pointwise F G H a C E x y z) (ha : Γ ⊢[PRAAx] le one a)
@@ -105,9 +101,8 @@ theorem grid_difference (F G H : PR 3) (p N a C E x y z : PTm n)
       (.eqRefl _) (.eqRefl _) raw
   have exactDiff := weighted_difference (Γ := Γ) (sampleBody F) (sampleBody G) N
     (sampleData p N a C E x) (sampleData p N a C E y) C E
-  exact distance_radius_mono _ _ _ _ _ _ (positive_product _ _ en up) (positive_product _ _ hE up)
-    (le_of_eq_add (d := zero) (by ipra_ring))
-    (distance_congr exactDiff.eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _) sums)
+  dsimp only [quadrature]
+  ipra_radius_mono sums with [hE, hN, exactDiff]
 
 theorem actual_pointwise_difference_on_shared_compact_grid_closed (F G H : PR 3) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 8

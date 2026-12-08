@@ -3,6 +3,7 @@ import IPRADerivations.Analysis.Euler.PositiveAxis.PowerCharts.ImageGrids.Lattic
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianCompactScalarMajorant
 import IPRADerivations.Analysis.Trigonometry.Pi.GaussianPiRationalScaleRepresentation
 import IPRADerivations.Analysis.Polynomials.Products.LinearFactors.GaussianPolynomialLinearFactorCoefficients
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
 /-!
 # Uniform finite midpoint readback of the weighted Binet quadrature
@@ -21,11 +22,11 @@ open_ipra
 open GaussianBinetWeightedExponentialGrid (evaluatorF rowValue primitiveData subst_primitiveData cell_at)
 open GaussianBinetWeightedExponentialRowRate (gain row_error numerator subst_numerator)
 open GaussianBinetWeightedExponentialUniform (readBudget finite_readback)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianCompactRiemannName (sampleBody sampleData)
 open GaussianNamedInverseRate (rateDenominator subst_rateDenominator)
 open GaussianPositiveRationalLogarithm (fraction)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same)
+open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalRiemannRefinement (leftSum termsDistance)
@@ -93,8 +94,7 @@ theorem midpoint_left_error (p M a b T : PTm n)
   let y := sampleData p M one one one (pairT a b)
   let A := numerator p p T one (two*M)
   let D := rateDenominator (two*M) p p
-  have hD := GaussianNamedInverseRate.denominator_positive (two*M) p p
-    (positive_product _ _ (le_succ_self one) hM)
+  have hD : Γ ⊢[PRAAx] le one D := by ipra_metric_pos with [hM] using [rateDenominator]
   have rows : Γ ⊢[PRAAx] termsDistance midpointBody f M x y A D := by
     ipra_enter [hin] with [hT := ht]
     let s (v : PTm n) := Syn.shift v
@@ -102,11 +102,9 @@ theorem midpoint_left_error (p M a b T : PTm n)
     have hm : Δ ⊢[PRAAx] le one (s M) := (Order.shift_one_le hM).wk
     have hB : Δ ⊢[PRAAx] le one (s b) := (Order.shift_one_le hb).wk
     have hi : Δ ⊢[PRAAx] lt (var 0) (s M) := Prf.hyp0
-    have hm2 : Δ ⊢[PRAAx] le one (two*s M) := positive_product _ _ (le_succ_self one) hm
+    have hm2 : Δ ⊢[PRAAx] le one (two*s M) := by ipra_metric_pos with [hm]
     have top : Δ ⊢[PRAAx] le (succ (two*var 0)) (two*s M) :=
-      le_trans (le_succ_self _) (by
-        have cap := mul_le_mul_right two hi
-        exact le_congr (by ipra_ring) (by ipra_ring) cap)
+      le_trans (le_succ_self _) (le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right two hi))
     have d := row_error (s p) (s p) (s a) (s b) (succ (two*var 0)) (two*s M) (var 0) (s M)
       (s T) one (two*s M) hB hT hm2 top hm (le_of_lt hi) hm2 (midpoint_tag_distance (var 0) (s M) hm)
     simpa only [s,Δ,f,x,y,A,D,Syn.shift,subst_primitiveData,GaussianCompactRiemannName.subst_sampleData,subst_pairT,
@@ -115,21 +113,19 @@ theorem midpoint_left_error (p M a b T : PTm n)
         (cell_at _ _ _ _ _).eqSymm (.eqRefl _) (.eqRefl _) d
   have raw := GaussianCompactScalarMajorant.common_mesh_distance midpointBody f M x y one one A D
     hM (le_refl one) hD rows
-  have d := distance_congr (.eqRefl _) (.eqRefl _) (one_mul A) (one_mul D) raw
-  apply distance_radius_mono _ _ _ _ _ _ hD (positive_product _ _ hM (unit_positive p)) ?_ d
-  apply le_of_eq_add (d := gain T*M*unit p*unit p*unit p)
-  dsimp only [A,D,numerator,rateDenominator]
-  ipra_ring
+  have fit : Γ ⊢[PRAAx] le ((one*A)*(M*unit p)) ((gain T*unit p+num 4*M)*(one*D)) := by
+    apply le_of_eq_add (d := gain T*M*unit p*unit p*unit p)
+    dsimp only [A,D,numerator,rateDenominator]; ipra_ring
+  dsimp only [midpointValue,GaussianBinetWeightedExponentialGrid.value,GaussianCompactRiemannName.quadrature]
+  ipra_radius_mono raw with [hM, hD, fit]
 
 theorem finite_readback_midpoint (p M a b T : PTm n)
     (hM : Γ ⊢[PRAAx] le one M) (hb : Γ ⊢[PRAAx] le one b) (ht : Γ ⊢[PRAAx] le a (T*b)) :
     Γ ⊢[PRAAx] distanceBounded
       (ap2 GaussianBinetWeightedExponential.nameF p (GaussianBinetWeightedExponential.data a b))
       (midpointValue p M a b) (midpointBudget p M T) (M*unit p) := by
-  have hd := positive_product _ _ hM (unit_positive p)
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by dsimp only [readBudget,midpointBudget]; ipra_ring) (.eqRefl _)
-    (distance_triangle_same _ _ _ _ _ _ hd (finite_readback p M a b T hM hb ht)
-      (distance_symmetric _ _ _ _ hd (midpoint_left_error p M a b T hM hb ht)))
+  ipra_metric_chain [finite_readback p M a b T hM hb ht, midpoint_left_error p M a b T hM hb ht]
+    with [hM] using [readBudget, midpointBudget]
 
 theorem actual_weighted_Binet_midpoint_readback_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 5
     (le one (var 1) ⟶ le one (var 3) ⟶ le (var 2) (var 4*var 3) ⟶
