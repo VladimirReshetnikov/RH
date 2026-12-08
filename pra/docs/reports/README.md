@@ -1,0 +1,125 @@
+# Reports
+
+Long-form reports about the iPRA development in this repository. Each subdirectory holds one report as
+LaTeX source with its compiled PDF, and in some cases the scripts that produced its inventories and checked
+its source references.
+
+The reports are reviews and plans. None of them is a proof, and none replaces the status ledgers next to the
+Lean sources (`pra/Derivations/*-CLAIMS.md`), which are updated with the code. Every report is pinned to the
+commit printed on its title page; line references and counts describe that commit, not the current tree.
+
+## Which report to read
+
+| If you want to know | Read |
+|---|---|
+| how a theorem is stated and proved inside iPRA, with worked examples | [`ipra_proofs_structure`](ipra_proofs_structure/) |
+| what the whole `IPRADerivations` library contains, area by area | [`ipra_source_guide`](ipra_source_guide/) |
+| what the GRH part of the library already proves, and how | [`grh_ipra_proof_guide`](grh_ipra_proof_guide/) |
+| what is still missing for a closed derivation of GRH in iPRA | [`grh_ipra_proof_plan`](grh_ipra_proof_plan/) |
+| how to shorten existing proofs without changing their statements | [`ipra_derivations_simplification_2026-12-05`](ipra_derivations_simplification_2026-12-05/) |
+
+A reasonable order for a new reader is the first three rows from top to bottom, then the plan.
+
+## The subdirectories
+
+### `ipra_proofs_structure/`
+
+*How IPRADerivations proves theorems in iPRA: structure, proof methods, and mathematical results.*
+
+The general architecture of iPRA proofs. It starts from the deduction rules and the arithmetic axiom family,
+then follows the methods the library uses to get mathematics into that calculus: pairing and bounded search,
+bounded reflection, ring and inequality certificates, evaluation of primitive recursive programs at numerals,
+the compilers for finite observations, and transport between presentations. Examples run from commutativity
+of addition through Cayley–Hamilton, polynomial roots and the prime number theorem.
+
+Its central distinction is used by every other report here: a numerical input quantified *inside* iPRA, a
+Lean parameter that generates a *family* of proofs, and a mathematical premise the caller must still supply
+are three different things, and a theorem's type shows which is which.
+
+Contents: `report.tex`, `report.pdf` (single file, no scripts).
+
+### `ipra_source_guide/`
+
+*Architecture, Mathematical Results, and Proof Construction in iPRA.*
+
+A survey of the whole `pra/Derivations/Lean/IPRADerivations` tree: orientation, the embedded calculus,
+then the subject libraries (algebra, arithmetic, combinatorics, geometry, topology, represented analysis,
+analytic number theory, probability), followed by workflow, an assessment and reference tables. Every Lean
+file at its pinned commit was inventoried; selected mechanisms and endpoints were read in depth.
+
+Contents: `report.tex` with `chapters/`, `report.pdf`, and `scripts/` (inventory, reference check, PDF build
+and a Lean file that prints selected endpoints).
+
+### `grh_ipra_proof_guide/`
+
+*Existing derivations, organization, proof methods, and implemented theorem chains.*
+
+The companion to the completion plan: what already exists under
+`pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH`. It covers the exact reductions of the GRH
+sentence, the report and certificate machinery, the contour comparison, the changed-level and Hecke
+constructions and the semantic reading, and for each chain says whether it is a uniform object derivation, a
+conditional constructor, a proof generated for fixed inputs, or a statement about the standard model.
+
+Contents: `report.tex` with `sections/`, `report.pdf`, `figures/` (the assembly and import diagrams),
+`scripts/` (source audit, anchor and PDF checks, figure build) and `build.sh`.
+
+### `grh_ipra_proof_plan/`
+
+*Completing the GRH proof in iPRA: a consolidated research and implementation plan.*
+
+The remaining work. It fixes the final interface
+(`RetainedCharacterPerronGRHEndpoint.grh_of_reports_with_computed_principal`, which turns one uniform
+derivation of four report obligations into `Prf PRAAx [] RiemannIPRA.GRH`), describes the frontier in terms
+of the literal programs and thresholds, and divides the rest into 37 work packages with dependencies and
+acceptance criteria (`generated/work_packages.tex`, drawn in `figures/completion_dependencies.*`). It also
+records obstructions and early decision points, and a route for the interpretation theorem relating the
+arithmetic sentence to zeros of Dirichlet L-functions.
+
+It is a plan and says so: several packages are open mathematics, and the report gives no completion date.
+
+Contents: `report.tex` with `sections/` and `generated/`, `report.pdf`, `figures/`, `scripts/` (repository
+audit, artifact build and the arithmetic checks behind the report's numerical claims), `verification/` (a
+recipe for printing the types and axioms of the existing endpoints; a recipe, not a record of a run) and
+`build.sh`.
+
+Progress against the plan is recorded in the `GRH/Completion/...` rows of
+[`pra/Derivations/GRH-CLAIMS.md`](../../Derivations/GRH-CLAIMS.md), not in this directory.
+
+### `ipra_derivations_simplification_2026-12-05/`
+
+*Shortening and Simplifying IPRADerivations*, with the companion *Next targets for IPRADerivations*.
+
+Guidance for making existing proofs shorter while preserving every statement. `guide.tex` consolidates six
+independent reviews into ground rules, an inventory of helpers that already exist, corrections found while
+merging, and tiered work packages; it is revised as batches land, and its header lists the revisions.
+`next-targets.tex` records what a mechanical round changed, how to validate one file at a time, and a ranked
+list of what is left.
+
+This report is about proof engineering. It does not bear on what remains to be proved.
+
+Contents: `guide.tex`, `guide.pdf`, `next-targets.tex`, `next-targets.pdf`.
+
+## Reading the status claims
+
+- **Pinned commits.** A source reference in a report points at the reviewed commit. Files have since moved
+  and grown; check the current tree before relying on a line number.
+- **What was run.** The two GRH reports and the source guide were prepared without elaborating Lean; their
+  statements about declarations come from reading the source. The simplification guide's later revisions
+  were compiled and axiom-audited, as its header states.
+- **Checked versus conditional.** A theorem whose conclusion is `Prf PRAAx Γ A` may still take mathematical
+  hypotheses as arguments. The reports and the ledgers mark such results as conditional; a closed derivation
+  of the GRH sentence does not exist until a declaration of type `Prf PRAAx [] RiemannIPRA.GRH` with no
+  hypotheses is in the tree and its axioms have been printed.
+
+## Rebuilding a PDF
+
+`grh_ipra_proof_guide/build.sh` and `grh_ipra_proof_plan/build.sh` rebuild their reports with XeLaTeX (the
+plan also accepts Tectonic) and optionally check source anchors against a checkout passed as the first
+argument. `ipra_source_guide/scripts/build_pdf.py` does the same for the source guide. The other two reports
+are single LaTeX files. None of these builds runs Lean.
+
+## Related directories
+
+- [`../archived/`](../archived/) holds earlier reports, including the translation report that the plan cites.
+- [`../../Derivations/`](../../Derivations/) holds the ledgers (`GRH-CLAIMS.md` and the other `*-CLAIMS.md`
+  files) and `PROGRESS.md`.
