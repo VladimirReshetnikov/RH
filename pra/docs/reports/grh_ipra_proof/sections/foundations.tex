@@ -1,0 +1,463 @@
+\section{The embedded arithmetic in which the GRH argument is expressed}
+\label{sec:fdn-calculus}
+
+The existing development is organized around an explicit first-order proof judgment. Its central assertion has the form
+\[
+  \Gamma\vdash_{\IPRA}\varphi,
+\]
+written in Lean as \code{Γ ⊢[PRAAx] φ}. Here \code{φ} is syntax for an arithmetic formula, \code{Γ} is a finite list of formulas, and \code{PRAAx} specifies the permitted arithmetic axioms. This notation expands to \code{Prf PRAAx Γ φ}. The inductive family \code{Prf} lives in Lean's \code{Prop}; its constructors are the inference rules of intuitionistic natural deduction with equality. Consequently, an existing theorem whose result is this judgment is a Lean proof of derivability in the embedded calculus. It is a stronger and more specific claim than proving the corresponding statement about Lean's natural numbers. It is also a different artifact from a separately serialized derivation tree accepted by an external checker. The definition itself makes no assertion that such a serialization has already been produced.
+\src{pra/ConciseIPRA/Lean/ConciseIPRA/Deduction.lean}{26}{61}
+
+This distinction is essential when reading the GRH modules. A theorem can be a genuine embedded-arithmetic derivation and still have substantial mathematical premises. For example, a Lean function taking two derivability proofs and returning a third is a proved composition rule. Its output becomes an unconditional derivation only after its inputs have been supplied. Conversely, using Lean's algebraic infrastructure to construct that output does not change the object theory from \IPRA{} to the whole of Mathlib: the declared output remains \code{Prf PRAAx Γ φ}. The sections below explain the mechanisms that make this combination possible.
+
+\subsection{Three layers of syntax}
+
+The lowest layer is the inductive family \code{PR k} of primitive-recursive function symbols of arity \code{k}. Its constructors are zero, successor, projections, composition, and primitive recursion. The recursion argument is first. Thus, if \code{f : PR k} and \code{g : PR (k+2)}, the symbol \code{PR.prec f g : PR (k+1)} represents
+\[
+  h(0,\vec x)=f(\vec x),\qquad
+  h(y+1,\vec x)=g\bigl(y,h(y,\vec x),\vec x\bigr).
+\]
+The next layer, \code{PTm n}, contains variables from \code{Fin n} and applications of these symbols to tuples of terms. A term therefore records a particular primitive-recursive computation, with all its numerical inputs visible as object-language arguments. The third layer, \code{Fm PTm n}, builds formulas from equality, falsity, conjunction, disjunction, implication, and the two first-order quantifiers.
+\src{pra/ConciseIPRA/Lean/ConciseIPRA/PR.lean}{25}{59}
+\src{pra/ConciseIPRA/Lean/ConciseIPRA/Syntax.lean}{101}{144}
+
+The index \code{n} measures the number of available free variables; it does not count hypotheses. This gives four useful distinctions:
+
+\begin{center}
+\begin{tabular}{p{0.29\textwidth}p{0.63\textwidth}}
+\hline
+Expression & Meaning \\
+\hline
+\code{φ : Fm PTm 0} & A sentence with no free variables. \\
+\code{φ : Fm PTm n} & An open formula with \code{n} available variables. \\
+\code{[] ⊢[PRAAx] φ} & Derivability without object-language hypotheses; \code{φ} may still be open. \\
+\code{Γ ⊢[PRAAx] φ} & Derivability using the listed hypotheses in \code{Γ}. \\
+\hline
+\end{tabular}
+\end{center}
+
+Accordingly, an empty context and a closed formula are separate properties. Many local arithmetic theorems first prove an open formula with empty context, instantiate it at arbitrary terms, and only later universally close the remaining variables. The helpers \code{closeAll} and \code{closeUniv} perform this final step by repeated applications of the actual universal-introduction rule. They do not infer a universal object theorem from a collection of numerical tests.
+\src{pra/Derivations/Lean/IPRADerivations/Core/Tactic.lean}{23}{45}
+
+\subsection{Scopes, binders, and substitution}
+
+Variables use finite de Bruijn indices. A new bound variable occupies index zero, and the old variables move one position upward. The generic \code{Syn} class specifies variables and simultaneous substitution together with its three laws: substitution on variables, identity substitution, and composition of substitutions. For the concrete arithmetic syntax, these laws are proved by recursion on terms. The operations \code{shift}, \code{up}, \code{inst}, and \code{repl} then handle weakening, substitution under a binder, removal of a binder by instantiation, and replacement of the current induction variable.
+\src{pra/ConciseIPRA/Lean/ConciseIPRA/Syntax.lean}{20}{67}
+
+This design expresses eigenvariable conditions structurally. Universal introduction has premise
+\[
+  \Gamma\!\uparrow\;\vdash_{\IPRA}\varphi
+\]
+and conclusion \(\Gamma\vdash_{\IPRA}\forall\varphi\), where \(\Gamma\!\uparrow\) shifts every outer hypothesis. The newly introduced variable is therefore absent from those hypotheses. Existential elimination similarly places the witness at the fresh variable and shifts the outer context and target. Scope management is part of the type of each rule; it is not left to informal naming conventions.
+\src{pra/ConciseIPRA/Lean/ConciseIPRA/Deduction.lean}{48}{59}
+
+The project proves structural closure once in \code{Prf.substWeaken}, by induction on derivations. Substitution, weakening, shifting, and simultaneous cut are derived from it or from the logical rules. The local helper \code{inst} specializes an empty-context open theorem by an arbitrary tuple of terms and then weakens it to the caller's context. This accounts for the characteristic organization of arithmetic modules: a compact induction over generic variables, followed by a short universally reusable theorem at arbitrary terms.
+\src{pra/ConciseIPRA/Lean/ConciseIPRA/Deduction.lean}{88}{159}
+\src{pra/Derivations/Lean/IPRADerivations/Core/Basic.lean}{159}{177}
+
+There are also two distinct equalities in typical scripts. An ordinary Lean equality such as \code{φ.subst σ = ψ} identifies two pieces of syntax. An object equality \code{Γ ⊢[PRAAx] s ≐ t} is a derivability assertion whose conclusion is an arithmetic equation. Simplifying the first kind is useful bookkeeping. Transporting the second kind through a term or formula requires a proved congruence or substitution rule. A source review should preserve that distinction even when both kinds are abbreviated to a one-line \code{simpa} in the final script.
+
+\subsection{The induction principle actually available}
+
+The theory \code{PRAAx} contains the defining equations of the primitive-recursive symbols, successor injectivity, nonzero successor, and induction restricted to quantifier-free formulas. The predicate \code{Fm.QF} accepts equations, falsity, and their propositional combinations, but rejects both quantifiers. The induction axiom for a formula \(\varphi(y,\vec x)\) has the form
+\[
+ \varphi(0,\vec x)\to
+ \bigl[\forall y\,\bigl(\varphi(y,\vec x)\to\varphi(y+1,\vec x)\bigr)\bigr]
+ \to \forall y\,\varphi(y,\vec x).
+\]
+The quantifiers in this axiom do not make its induction predicate quantified: the separately checked premise is that \(\varphi\) itself is quantifier-free.
+\src{pra/ConciseIPRA/Lean/ConciseIPRA/PR.lean}{87}{101}
+\src{pra/ConciseIPRA/Lean/ConciseIPRA/Syntax.lean}{136}{144}
+
+The helper \code{PRA.qfInd} constructs the derivation from a base proof and a step proof. The convenience theorem \code{ind} uses it for an open theorem with empty context. The tactics \code{ipra_ind} and \code{ipra_qfind} insert these helpers and simplify the resulting substitutions. Their convenience does not enlarge the induction schema: each still requires evidence that the proposed invariant is quantifier-free. Bounded induction adapters also retain an explicit \code{P.QF} argument. This is why large finite computations are generally proved through equations and inequalities about accumulators, with arbitrary indices carried as parameters.
+\src{pra/ConciseIPRA/Lean/ConciseIPRA/PR.lean}{143}{147}
+\src{pra/Derivations/Lean/IPRADerivations/Core/InductionTactic.lean}{63}{86}
+\src{pra/Derivations/Lean/IPRADerivations/Core/BinderTactics.lean}{58}{73}
+
+\subsection{Worked trace: building the algebra before using algebraic automation}
+
+The proof of addition commutativity illustrates the foundational construction. Addition is the symbol obtained by recursion on its first argument, so its defining equations directly give \(0+b=b\) and \(S(a)+b=S(a+b)\). The file \code{Core/Semiring.lean} first derives the equations \(a+0=a\) and \(a+S(b)=S(a+b)\) by quantifier-free induction. It then proves the open formula
+\[
+  x+y=y+x
+\]
+by induction on \(x\). The base case combines \(0+y=y\) with \(y+0=y\). In the step, the left side becomes \(S(x+y)\), successor congruence applies the induction hypothesis, and the already proved right-successor equation converts \(S(y+x)\) into \(y+S(x)\). These are explicit uses of \code{eqTrans}, \code{eqSymm}, and \code{congrSucc} in the embedded calculus.
+\src{pra/Derivations/Lean/IPRADerivations/Core/Basic.lean}{36}{48}
+\src{pra/Derivations/Lean/IPRADerivations/Core/Semiring.lean}{38}{70}
+
+The private theorem over two variables is then instantiated by \code{inst} to obtain \code{add_comm (a b : PTm n)} in an arbitrary context. Multiplication commutativity, associativity, distributivity, and additive cancellation follow the same construction pattern. Their importance extends far beyond elementary arithmetic: they justify the algebraic structures used by all subsequent polynomial reflection. The development first obtains the needed semiring laws as object derivations, and only then uses the corresponding host-side algebraic interface to automate larger calculations.
+\src{pra/Derivations/Lean/IPRADerivations/Core/Semiring.lean}{138}{184}
+\src{pra/Derivations/Lean/IPRADerivations/Core/Semiring.lean}{196}{215}
+
+\section{How algebraic automation returns iPRA derivations}
+\label{sec:fdn-reflection}
+
+\subsection{The quotient by provable equality}
+
+For every context \(\Gamma\), \code{Core/Quotient.lean} defines a relation on arithmetic terms by
+\[
+ s\sim_\Gamma t\quad\Longleftrightarrow\quad
+ \Gamma\vdash_{\IPRA}s=t.
+\]
+Reflexivity, symmetry, and transitivity of derivable equality make this a setoid. The type \code{Q Γ} is its quotient. Its two central bridge theorems are \code{Q.sound}, taking a derivable equality to equality in the quotient, and \code{Q.exact}, taking quotient equality back to an embedded derivation. The resulting equivalence is a definitionally targeted algebraic reflection principle: equality in this quotient means precisely provability of equality under the chosen context.
+\src{pra/Derivations/Lean/IPRADerivations/Core/Quotient.lean}{28}{47}
+
+This quotient is not the standard natural-number model. Two terms are identified because their equality is derivable, not because a semantic oracle declares their values equal. The proved congruence rules allow addition and multiplication to descend to the quotient. The semiring laws and cancellation proved in \code{Core/Semiring.lean} then supply a \code{CommSemiring} instance and an \code{IsCancelAdd} instance for \code{Q Γ}. When Mathlib's \code{ring} proves an identity in that structure, \code{Q.exact} converts it into the required \code{Prf PRAAx} judgment.
+\src{pra/Derivations/Lean/IPRADerivations/Core/Quotient.lean}{52}{103}
+
+The role of the context is particularly useful. A hypothesis available as an object derivation can be converted to a quotient equality and used in a larger polynomial calculation. Since the quotient itself is indexed by \(\Gamma\), the reflected conclusion returns to the same assumptions. There is no accidental discharge of an analytic premise when the proof enters the algebraic calculation.
+
+\subsection{Formal differences and signed arithmetic}
+
+The object language has natural numbers. Signed quantities are represented by \code{ZT n}, a pair of natural-number terms \((p,q)\), read as \(p-q\). Addition and multiplication use the usual pair formulas; negation swaps the components. Integer equality is the quantifier-free arithmetic equation
+\[
+  (p,q)=(r,s)\quad\Longleftrightarrow\quad p+s=r+q.
+\]
+Thus signed calculations never require adding an integer sort or a new first-order axiom to the target theory.
+\src{pra/Derivations/Lean/IPRADerivations/Core/Integers.lean}{179}{210}
+
+For automation, the cancellative commutative semiring \code{Q Γ} is embedded into its ring of formal differences \code{Groth (Q Γ)}. The embedding \code{Groth.ι} is injective. The interpretation \code{ZT.toZ} sends a signed pair to the difference of the two embedded term classes. Its addition, multiplication, and negation laws are proved, and \code{ZT.derive} converts equality of these interpretations back to the cross-sum object equation. This is the precise bridge behind many concise uses of \code{ring} and \code{linear_combination} in the analytic modules.
+\src{pra/Derivations/Lean/IPRADerivations/Core/Integers.lean}{160}{175}
+\src{pra/Derivations/Lean/IPRADerivations/Core/Integers.lean}{236}{281}
+
+For natural-number equations the equivalent entry points are \code{natEq} and \code{deriveNat}. The first maps an object equality into \code{Groth (Q Γ)}; the second applies injectivity and \code{Q.exact} in reverse. The \code{ipra_ring} macro first chooses the appropriate natural or signed reflection theorem, simplifies interpretations of the term operations, and invokes \code{ring}. The proof the tactic generates is checked as an ordinary Lean term, and its final type is the embedded arithmetic judgment.
+\src{pra/Derivations/Lean/IPRADerivations/Core/Tactic.lean}{49}{89}
+
+This architecture has a specific assurance profile. It establishes embedded derivability through Lean's quotient and algebraic reasoning. It does not, solely from the definition of the quotient, furnish a separate primitive-recursive exporter for all such derivations. Claims about independent replay, byte encodings of proof trees, or the complexity of extracting a serialized proof would need their own artifacts. They should not be conflated with the existing proof of \code{Prf PRAAx Γ φ}.
+
+\subsection{Order is carried by explicit arithmetic slack}
+
+The formula \code{le a b} is defined as \(a\mathbin{\dot-}b=0\), where \(\dot-\) denotes truncated subtraction; strict order is \(S(a)\le b\). Both are quantifier-free. The basic order bridge is
+\[
+  b=a+d\ \Longrightarrow\ a\le b,
+  \qquad
+  a\le b\ \Longrightarrow\ b=a+(b\mathbin{\dot-}a).
+\]
+The second implication supplies an explicit slack term. This makes inequalities accessible to the same equation-based engine as polynomial identities.
+\src{pra/Derivations/Lean/IPRADerivations/Core/Order.lean}{31}{43}
+\src{pra/Derivations/Lean/IPRADerivations/Core/Order.lean}{78}{87}
+
+To keep those slack terms manageable, \code{Core/OrderCertificates.lean} defines \code{Nonneg Γ z} for a ring element \(z\) to mean that it is the image of some arithmetic term. This is an existential representability statement in the Lean metatheory, not an assumed linear order on the quotient ring. It is closed under addition, multiplication, and natural powers. The slack \code{sl h} of an object inequality \(h:a\le b\) is the ring difference \(\iota[b]-\iota[a]\); \code{nn_sl} proves it is represented by \(b\mathbin{\dot-}a\). Finally, \code{le_of_comb} derives \(a\le b\) when the difference \(\iota[b]-\iota[a]\) equals a representably nonnegative certificate.
+\src{pra/Derivations/Lean/IPRADerivations/Core/OrderCertificates.lean}{41}{95}
+
+This is more informative than an opaque call to an ordered-field decision procedure. The certificate exposes where nonnegativity comes from. A coefficient may be the image of a natural-number term, a previous inequality may contribute its slack, and products combine those witnesses. The remaining obligation is a polynomial identity checked by the ring machinery. Signed versions extend the same idea to differences of \code{ZT} values, including square certificates and contradiction certificates equal to \(-1\).
+\src{pra/Derivations/Lean/IPRADerivations/Core/CertificateTactics.lean}{4}{22}
+
+\subsection{Worked trace: a multiplicative bound from a certificate}
+
+Suppose the current context derives \(a\le b\) and \(c\le d\). Write the corresponding ring slacks as
+\[
+  \delta_1=\iota[b]-\iota[a],\qquad
+  \delta_2=\iota[d]-\iota[c].
+\]
+The source contains the certificate
+\[
+  z=\delta_1\delta_2+\iota[a]\delta_2+\iota[c]\delta_1.
+\]
+Each summand is representably nonnegative: both slacks come from already derived inequalities, and \(a,c\) are natural-number terms. A ring expansion shows
+\[
+  z=\iota[bd]-\iota[ac].
+\]
+The tactic \code{ipra_le} therefore obtains the object derivation \(ac\le bd\) by \code{le_of_comb}. The corresponding source example is one line, but its justification is the full chain: previously derived order facts, explicit slack witnesses, closure of the representable cone, a polynomial identity, and return to the object order predicate.
+\src{pra/Derivations/Lean/IPRADerivations/Core/OrderCertificates.lean}{114}{160}
+
+The same pattern scales to error budgets. If one bound accounts for a finite truncation error, another for a sampling error, and another for a denominator conversion, their slacks can be added with natural coefficients. The resulting proof is an exact arithmetic verification of a budget identity. The certificate says which estimates pay for which terms; it does not itself establish the analytic input estimates. This division is visible in the types of the corresponding helper theorems and is central to the way GRH modules compose.
+
+\subsection{The script language follows the proof structure}
+
+Several short commands standardize repetitive proof steps. \code{open_ipra} opens the syntax and arithmetic namespaces and the notation for ring atoms. \code{ipra_enter} introduces object universal quantifiers and implications while shifting and weakening carried derivations. \code{ipra_elim} instantiates an object universal theorem and supplies its premises. The induction tactics expose the base case and successor case; the congruence and substitution tactics transport actual object equalities through a specified template. These commands are interfaces to existing proof lemmas, with the context changes recorded in their result types.
+\src{pra/Derivations/Lean/IPRADerivations/Core/Header.lean}{5}{27}
+\src{pra/Derivations/Lean/IPRADerivations/Core/BinderTactics.lean}{5}{32}
+
+A practical reading method is to expand a short script conceptually into three questions. Which object rule or proved adapter is being applied? What formula is the resulting goal? Which hypotheses survive in the context? This is particularly effective for proofs that combine \code{ipra_enter}, \code{ipra_lc}, and a final application of a named transport theorem. Much of the apparent density comes from avoiding repeated scope calculations; the mathematical dependency is usually located in the explicit argument to the final theorem or in the certificate expression.
+
+\section{Primitive-recursive programs, finite invariants, and Boolean reflection}
+\label{sec:fdn-programs}
+
+\subsection{Definitions have proved readback equations}
+
+The basic programming interface is \code{PTm.toPR}. Given an open term \(e\) with \(k\) variables, it constructs a \(k\)-ary primitive-recursive symbol by replacing variables with projections and applications with compositions. The theorem \code{toPR_eq} derives, at arbitrary arguments,
+\[
+  \operatorname{app}(\operatorname{toPR}(e),\vec t)=e[\vec t].
+\]
+The compilation is therefore accompanied by an object proof connecting the compiled symbol to the readable expression. The related \code{recDef} compiles a base term and step term into a primitive recursion, with \code{rec_zero} and \code{rec_succ} providing its two defining equations in the embedded calculus.
+\src{pra/Derivations/Lean/IPRADerivations/Core/Definitions.lean}{27}{55}
+
+This is the source of a common pattern in the GRH directory: a readable expression, a definition whose name ends in \code{F}, an application of that symbol to numerical data, and an \code{..._at} or readback theorem. The compilation theorem is substantive because it prevents two descriptions of a computation from drifting apart. A later bound can be proved about the readable term and transported to the exact symbol that appears in a checker or the final arithmetic sentence.
+
+Finite sums and products are actual recursive symbols. For a body depending on an index and a packed parameter, the recursion step adds or multiplies the current body value into an accumulator. Powers and factorials specialize these folds. Their zero and successor equations are object theorems. Thus the notation for a finite sum is not an implicit appeal to an external finite-set library: a variable cutoff is an ordinary natural-number argument to a fixed primitive-recursive symbol.
+\src{pra/Derivations/Lean/IPRADerivations/Core/Definitions.lean}{137}{193}
+
+\subsection{Coding multiple values inside one number}
+
+The arithmetic representation of pairs is
+\[
+  \langle a,b\rangle=(a+b)^2+a.
+\]
+Its projections use the primitive-recursive integer square root. The square-root program starts at zero and increments exactly when the next input is the next square. A joint quantifier-free invariant proves
+\[
+  r(z)^2\le z<(r(z)+1)^2.
+\]
+This yields the projection laws for values actually constructed by \code{pairT}. Pairing supports simultaneous recursion and the packing of persistent data, coefficient tables, points, bounds, and auxiliary parameters. The representation is chosen for proved arithmetic decoding laws; consumers of arbitrary input codes still need the relevant validity or interpretation contracts.
+\src{pra/Derivations/Lean/IPRADerivations/Core/Pairing.lean}{62}{135}
+\src{pra/Derivations/Lean/IPRADerivations/Core/Pairing.lean}{159}{201}
+
+The square root has a second role in the GRH endpoint itself. The same theorem \code{isqrt_le} supplies the exact object inequality \(\lfloor\sqrt N\rfloor^2\le N\) used when signed bounds are squared. This illustrates reuse across layers: a small arithmetic program introduced for coding also provides a numerical estimate in the final assembly.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/SignedEndpoint.lean}{48}{75}
+
+\subsection{Worked trace: bounded search with a quantifier-free invariant}
+
+The generic bounded search program \code{Search.mu} searches for the first zero of a fixed term \(f(i,x)\) below a cutoff \(N\), returning \(N\) when no zero has been found. It is defined by
+\[
+\begin{aligned}
+ \mu(0,x)&=0,\\
+ \mu(N+1,x)&=\mu(N,x)
+   +\operatorname{eqb}(\mu(N,x),N)\operatorname{sg}(f(N,x)).
+\end{aligned}
+\]
+The equality bit is one exactly at equality, and signum is zero at zero and one at positive values. Once a zero has been found, \(\mu(N,x)<N\), so the equality bit vanishes and the witness is retained. If no zero has been found, the state equals \(N\). A zero at the new position keeps the state at \(N\); a nonzero value advances it to \(N+1\).
+\src{pra/Derivations/Lean/IPRADerivations/Core/Search.lean}{35}{52}
+
+The proof does not induct on the statement ``all earlier values are nonzero,'' because a literal universal quantifier in that predicate would exceed the permitted induction form. Instead, \code{specF} is the joint open invariant, with \(i\) an additional free parameter:
+\[
+\begin{split}
+ \mu(N,x)\le N\quad\wedge\quad
+ \bigl(\mu(N,x)<N\to f(\mu(N,x),x)=0\bigr)\\
+ {}\wedge\quad
+ \bigl(i<\mu(N,x)\to f(i,x)\ne0\bigr).
+\end{split}
+\]
+All comparisons and equalities are quantifier-free. The implementation proves this conjunction by one induction on \(N\), keeping \(i,x\) as parameters. In the successor step it splits into the already-found and not-yet-found cases, then into the zero and nonzero cases for the newly inspected entry. The final theorem \code{search_spec} instantiates the open result at arbitrary object terms.
+\src{pra/Derivations/Lean/IPRADerivations/Core/Search.lean}{54}{122}
+
+The derived theorem \code{search_found} turns an explicitly supplied witness \(i<N\), with \(f(i,x)=0\), into the conclusion that the computed search result is below \(N\), is itself a zero, and is at most \(i\). Its proof compares \(\mu\) with \(i\); if \(i<\mu\), the minimality part of the invariant contradicts the supplied zero. This is a finite, constructive witness-selection method. It needs neither unbounded minimization nor a principle that extracts a witness from a merely negated universal statement.
+\src{pra/Derivations/Lean/IPRADerivations/Core/Search.lean}{124}{137}
+
+For a reader of the GRH modules, this pattern explains how a variable-length certificate table can be searched, a first failed test can be identified, or a finite residue witness can be selected without strengthening the induction theory. The critical ingredient is an explicit cutoff and a quantifier-free invariant whose extra free variables carry the pointwise information.
+
+\subsection{A checked compiler for bounded formulas}
+
+There are two bounded-formula interfaces. The backend \code{BoundedFormulas.BF} uses one packed parameter; a bounded quantifier extends that parameter by pairing the fresh index with the old data. The frontend \code{BoundedSyntax.BFm n} exposes ordinary scoped arithmetic terms and bounded quantifiers directly at their original arities. Its \code{formula} interpretation is literal first-order syntax: for example, a bounded universal becomes \(\forall i\,(i<b\to A(i))\). Its compiler translates this syntax to the packed backend and proves the correctness of every variable projection and binder extension.
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/BoundedSyntax.lean}{25}{97}
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/BoundedSyntax.lean}{111}{126}
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/BoundedSyntax.lean}{174}{220}
+
+The backend Boolean program implements equality by \code{eqb}, conjunction by multiplication, disjunction by signum of a sum, and negation by truncated subtraction from one. Bounded quantifiers use proved finite aggregators. The proof \code{reflect} simultaneously carries the forward implication, reverse implication, and the fact that the result is a bit. Its recursion is external recursion on a fixed finite formula. The numerical folds inside the resulting object program are justified by the previously proved quantifier-free arithmetic lemmas.
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/BoundedFormulas.lean}{39}{77}
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/BoundedFormulas.lean}{169}{210}
+
+At the frontend, \code{bitF A : PR n} is the actual compiled symbol for a fixed \code{A : BFm n}. The theorems \code{bounded_reflection} and \code{program_correct} connect three objects: the original formula in its original variables, the intermediate bit term, and the final primitive-recursive symbol. The universally closed theorem \code{boolean_reflection_closed} derives the equivalence between the source formula and acceptance of that exact symbol. This is an important existing achievement: clients do not have to assume that their checker computes the formula they intend to check.
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/BoundedSyntax.lean}{247}{272}
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/BoundedSyntax.lean}{298}{331}
+
+There is no internal universal evaluator hidden in this construction. The formula \code{A} and the choice of primitive-recursive symbols are metalevel parameters. For each such fixed formula, the compiler produces a fixed object-language symbol and a correctness theorem over numerical inputs. This is compatible with first-order primitive-recursive arithmetic and should be distinguished from claiming that a single primitive-recursive program evaluates every primitive-recursive program given an arbitrary code.
+
+\subsection{Worked trace: preserving a bounded binder during compilation}
+
+The bounded-universal case of \code{compile_correct} shows how an apparently administrative part of the architecture carries mathematical content. Suppose the source formula is
+\[
+ A(\vec x)=\forall i<b(\vec x)\;C(i,\vec x).
+\]
+The compiler represents the current tuple by one number \(y\). An embedding \(\rho\) gives a one-variable projection term for each original free variable. The induction statement does not simply assume that these projections have their intended informal meaning: its premise supplies an object derivation of each equation
+\[
+ \rho_j(y)=\sigma_j,
+\]
+where \(\sigma\) is the desired substitution of original variables by current object terms. Its conclusion is an object equivalence between the compiled formula at \(y\) and the source formula after substitution by \(\sigma\). The premise is a Lean family of object equality proofs indexed by the finite set of original variables; it is not an unproved semantic assertion about decoding.
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/BoundedSyntax.lean}{193}{202}
+
+On entering the bounded quantifier, the packed data become \(\langle i,y\rangle\). The new projection at index zero is \code{fstT}; each old projection is composed with \code{sndT}. The lemma \code{extend_correct} proves the necessary equations in the shifted context. Its new-variable case applies \code{fst_pair}. Its old-variable case first applies \code{snd_pair}, then the shifted copy of the original projection agreement. The source body can therefore be compared with the compiled body at the extended parameter using the recursive hypothesis for the fixed formula \(C\).
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/BoundedSyntax.lean}{174}{191}
+
+One further obligation remains: the two versions of the bound \(b\) must agree. The proof uses term congruence on the projection equalities to derive that agreement, shifts it under the new binder, and transports strict order through the resulting object equality. It then combines the equivalence of the guards \(i<b\) with the equivalence of the bodies, using implication congruence and universal congruence. The existential case follows the same projection and bound calculation, but combines its guard and body by conjunction and existential congruence. These are applications of the ordinary object rules for quantifiers, separate from the quantifier-free inductions that justified the backend's numerical folds.
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/BoundedSyntax.lean}{216}{245}
+
+At the top level, \code{projections_pack} discharges all the embedding premises for the actual tuple \code{pack xs}. Thus the client supplies a bounded formula, not an additional correctness proof for its representation. The final \code{program_correct} identifies the compiled primitive-recursive symbol with the intermediate bit term; \code{boolean_reflection_closed} combines this equality with formula reflection and closes the original variables. The result concerns precisely the original formula, with its original bound and free-variable order. This trace explains why the source separates packing, projection agreement, formula equivalence, program readback, and universal closure even though they eventually form one reusable checker theorem.
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/BoundedSyntax.lean}{111}{126}
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/BoundedSyntax.lean}{259}{262}
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/BoundedSyntax.lean}{303}{319}
+
+\subsection{Bounded decisions and least witnesses are derived consequences}
+
+The Boolean compiler also explains the controlled use of case distinctions in the arithmetic proofs. For each bounded formula \(A\), the object theory proves that its bit is zero or one. Reflection identifies the one case with \(A\), while the zero case is equivalent to \(\neg A\). Combining the cases yields the embedded disjunction \(A\lor\neg A\). This is a theorem for the particular bounded syntax class, built from explicit computation. It is not an excluded-middle axiom for arbitrary formulas. Likewise, the backend implements implication by \(\neg A\lor B\); its equivalence with \(A\to B\) uses the already derived decidability of \(A\). That qualification is essential in an intuitionistic calculus.
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/BooleanizationCorollaries.lean}{31}{52}
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/BoundedSyntax.lean}{264}{301}
+
+Combining the same reflection theorem with the bounded-search program produces a concrete least-witness operation. The term \code{bfWit B P x} is fixed by the bounded predicate and cutoff. If the context proves \(\exists i<B(x)\,P(i,x)\), the theorem \code{least_spec} proves that this very computed term satisfies \(P\), lies below the cutoff, and has no smaller successful index. The universal minimality statement is obtained by introducing an arbitrary index after using the pointwise minimality theorem. No induction on that universally quantified minimality formula is required.
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/BooleanizationCorollaries.lean}{58}{70}
+
+Failure is characterized just as concretely. The theorem \code{least_none_of} shows that a proof of failure at every index below the cutoff forces the search to return the cutoff. The converse \code{none_of_least} derives failure at every earlier index from that returned value. Thus successful search, leastness, and exhaustive failure all have proved interfaces. A finite certificate consumer can use the same numerical search result in each branch, with the source hypotheses specifying which contract applies. The result is a reusable constructive selection mechanism for bounded arithmetic predicates, rather than an appeal to a general choice principle.
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/BooleanizationCorollaries.lean}{72}{95}
+
+\subsection{Closed computation and uniform proof are separate operations}
+
+The file \code{Core/Evaluation.lean} defines the ordinary Lean evaluators \code{PR.ev} and \code{PTm.ev}. More significantly, it proves \code{eval_app}: a symbol applied to numerals is derivably equal to the numeral of its evaluated result. The proof proceeds by structural recursion on the symbol, with the recursion case unrolled at its numerical input. \code{eval_term}, \code{eval_eq}, \code{eval_closed}, and \code{eval_ground} extend the result to closed terms and numeral substitutions.
+\src{pra/Derivations/Lean/IPRADerivations/Core/Evaluation.lean}{25}{42}
+\src{pra/Derivations/Lean/IPRADerivations/Core/Evaluation.lean}{58}{133}
+
+This supports rigorous finite verification. A computed equality, together with the evaluation theorem, yields an object derivation for that numerical instance. The distinction from uniform verification remains exact: proving \(P(0),P(1),\ldots,P(M)\) by evaluation establishes the selected finite instances. An embedded theorem \(\forall x\,P(x)\) needs an open derivation or another applicable object rule. Even a Lean family indexed by every standard numeral is not converted into an object universal theorem by any rule displayed here; the system has no omega rule. The GRH endpoint is therefore sensitive to the difference between accepting a finite report and proving, inside the object theory, the uniform hypotheses used by a receiver.
+
+\section{How quantitative analysis is represented by arithmetic}
+\label{sec:fdn-names}
+
+\subsection{Exact numerical codes before limits}
+
+The analytic layer retains the same natural-number language. Signed values use pairs; scalar rationals use coded numerators and denominators with proved normalization and positivity properties; Gaussian rationals pair scalar rational codes. Arithmetic operations are actual programs. For example, \code{RationalArithmetic.add} and \code{multiply} form the relevant cross numerators and product denominators and then normalize. Their value equations and well-formedness theorems are embedded derivations. Comparison between independently represented rationals is transported through these value equations, with positivity proved for every denominator being cancelled.
+\src{pra/Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/RationalArithmetic.lean}{32}{110}
+
+The Gaussian metric is also arithmetic. The program \code{qnormSq} computes the sum of the squares of the two rational coordinates. The predicate \code{bounded q A B} compares this rational squared norm with \((A/B)^2\), and \code{distanceBounded q r A B} applies the same predicate to the computed difference. Readback theorems convert the rational comparison to the appropriate cleared integer inequality. Thus a familiar statement such as \(|z-w|\le A/B\) is ultimately a formula involving natural-number programs and exact integer comparisons.
+\src{pra/Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/Distances/GaussianRationalMetric.lean}{35}{43}
+\src{pra/Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/Distances/GaussianRationalMetric.lean}{85}{120}
+
+Several representations coexist because they serve different operations. A raw code need not be canonical; a canonical recoding can preserve its value without preserving its code. A signed pair can represent zero even when both components are nonzero. Separate rational coordinates can have different denominators. The existing machinery records these distinctions through representation predicates, canonicality lemmas, and congruence theorems. It therefore permits exact computations on the original data while obtaining a normal form where a later comparison requires one.
+
+\subsection{Names are fixed sample programs with numerical data}
+
+A complex-valued name is represented by a fixed binary primitive-recursive observation program \(f\), together with numerical data \(x\). The sample at precision \(s\) is \(f(s,x)\), a Gaussian-rational code. The standard fast-name predicate \code{pointCN f x} says, in object syntax,
+\[
+  \forall s\,\forall t\qquad
+  |f(s,x)-f(t,x)|\le 2^{-s}+2^{-t}.
+\]
+The actual formula uses \code{distanceBounded} with numerator \(2^s+2^t\) and denominator \(2^s2^t\). The two precision parameters are object-language variables. The program \(f\) is a fixed \code{PR 2} parameter of the Lean theorem, not a second-order variable quantified by the first-order object formula.
+\src{pra/Derivations/Lean/IPRADerivations/Analysis/Geometry/Distances/GaussianEuclideanDistanceName.lean}{34}{48}
+
+The theorem \code{point_cn_at} instantiates this two-quantifier formula at arbitrary object terms \(s,t\). No induction on \code{pointCN} is needed to use the contract. This organization is pervasive: a universal name property is available as an object hypothesis, its finitely many required instances are obtained by universal elimination, and the finite arithmetic argument is performed on the resulting samples.
+\src{pra/Derivations/Lean/IPRADerivations/Analysis/Geometry/Distances/GaussianEuclideanDistanceName.lean}{89}{97}
+
+The uniform magnitude bound \code{GaussianNameBounds.U f x} is computed from the zeroth sample:
+\[
+  U(f,x)=\left\lceil\|f(0,x)\|_1\right\rceil+2.
+\]
+From the fast-name condition, every sample is within two of the initial sample. A rational ceiling bound and the Euclidean triangle inequality then give \(|f(s,x)|\le U(f,x)\). This is an existing constructor of a numerical bound, with an actual unary radius program and a binary program returning a sample together with that bound. The output bound is derived from the input name contract; it is not an additional global boundedness hypothesis.
+\src{pra/Derivations/Lean/IPRADerivations/Analysis/Names/Approximation/GaussianNameBounds.lean}{30}{35}
+\src{pra/Derivations/Lean/IPRADerivations/Analysis/Names/Approximation/GaussianNameBounds.lean}{44}{79}
+\src{pra/Derivations/Lean/IPRADerivations/Analysis/Names/Approximation/GaussianNameBounds.lean}{86}{125}
+
+\subsection{Normalizing a quantitative rate}
+
+Raw arithmetic on names need not preserve the standard unit fast rate. The predicate \code{GaussianFastValueCut.regular f L x} allows
+\[
+ |f(s,x)-f(t,x)|\le L\bigl(2^{-s}+2^{-t}\bigr),
+\]
+with the numerical modulus \(L\) explicitly supplied. The normalizer chooses the precision shift
+\[
+  h(L)=\operatorname{binaryLength}(L)+2,
+  \qquad e(L,k)=k+h(L),
+\]
+and canonically recodes the sample \(f(e(L,k),x)\). The proved budget \(L\le2^{h(L)}\) pays for the change in rate. The construction thereby returns a standard fast name whose data packages both \(L\) and \(x\).
+\src{pra/Derivations/Lean/IPRADerivations/Analysis/Names/Order/GaussianFastValueCut.lean}{34}{46}
+\src{pra/Derivations/Lean/IPRADerivations/Analysis/Names/Order/GaussianFastValueCut.lean}{102}{149}
+\src{pra/Derivations/Lean/IPRADerivations/Analysis/Names/Order/GaussianFastValueCut.lean}{278}{307}
+
+This pattern explains many explicit precision schedules in the GRH code. A precision is an argument chosen by a primitive-recursive expression whose adequacy is proved by an inequality. Replacing a sample at one precision by a sample at another requires a rate theorem or an exact readback. The indices cannot be silently identified because their represented limits are informally the same.
+
+For addition, the raw sum of two fast names has modulus two. For multiplication, the raw product has modulus \(U(f,x)+U(g,y)\), obtained from the computed sample bounds. The actual programs \code{addRawF} and \code{multiplyRawF} operate on separately packed input data. Their readback equations are proved, their raw regularity is derived, and the generic normalizer produces the final programs. The file also exports closed theorems for the sample equations, fast-name conditions, canonicality, and transport under equivalence of the input names. These are constructive closure results for represented arithmetic with the numerical moduli kept visible.
+\src{pra/Derivations/Lean/IPRADerivations/Analysis/Names/Arithmetic/GaussianNameArithmetic.lean}{35}{71}
+\src{pra/Derivations/Lean/IPRADerivations/Analysis/Names/Arithmetic/GaussianNameArithmetic.lean}{122}{170}
+\src{pra/Derivations/Lean/IPRADerivations/Analysis/Names/Arithmetic/GaussianNameArithmetic.lean}{266}{301}
+
+\subsection{Worked trace: an exact conclusion from a finite precision query}
+
+One of the most useful existing methods is finite removal of a dyadic slack. Suppose a fixed Gaussian rational \(z\), represented using its actual raw denominator \(D\), satisfies
+\[
+ |z|\le\frac AB+C2^{-m},\qquad B\ge1.
+\]
+The source defines natural terms
+\[
+\begin{aligned}
+ U&=B^2\operatorname{normSq}(\operatorname{rawGaussian}(z)),\\
+ V&=A^2D^2,\\
+ W&=2ACBD^2,\qquad X=C^2B^2D^2,\\
+ p&=W+X.
+\end{aligned}
+\]
+These definitions retain the original point and its computed denominator; no abstract real value is substituted for them.
+\src{pra/Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/SlackRemoval/GaussianRationalSlackRemoval.lean}{28}{35}
+
+Clearing the actual rational denominators and expanding the square gives
+\[
+  2^{2m}U\le 2^{2m}V+2^mW+X.
+\]
+Since \(2^m\ge1\), one may increase the last term to \(2^mX\) and cancel one positive power. The result is
+\[
+  2^mU\le 2^mV+p.
+\]
+This algebra is proved inside the object arithmetic by \code{slack_linear}; denominator cancellation is justified by explicit positivity derivations.
+\src{pra/Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/SlackRemoval/GaussianRationalSlackRemoval.lean}{46}{72}
+
+Now query the hypothesis only at the explicitly computed precision \(m=p\). If \(U>V\), integrality gives \(U\ge V+1\), so the last display would imply \(2^p\le p\), contradicting the previously proved elementary estimate \(2^p\ge p+1\). Hence \(U\le V\), which is converted back to \(|z|\le A/B\). This is \code{slack_removal_at}. The theorem \code{slack_removal}, whose premise supplies all precisions, simply instantiates that universal premise at \code{precision z A B C} and applies the finite theorem.
+\src{pra/Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/SlackRemoval/GaussianRationalSlackRemoval.lean}{74}{90}
+
+This proof is a concrete explanation of how a familiar limiting inference is implemented without a real-completeness principle or induction on a quantified formula. The argument fixes a rational quantity, uses its integer separation gap, computes one sufficiently fine query, and obtains a contradiction if the desired exact inequality fails. Zero radius and zero slack are included; the denominator positivity condition is retained. The same file compiles the precision term to \code{precisionF : PR 4} and exports universally closed versions of both the finite and all-precision statements.
+\src{pra/Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/SlackRemoval/GaussianRationalSlackRemoval.lean}{111}{134}
+
+\subsection{Equivalence of names uses the same finite mechanism}
+
+The name-equivalence module distinguishes diagonal comparison,
+\[
+ |f(m,x)-g(m,y)|\le2\cdot2^{-m},
+\]
+from the stronger two-precision comparison
+\[
+ |f(s,x)-g(t,y)|\le2^{-s}+2^{-t}.
+\]
+For genuine fast names, the diagonal comparison implies the two-precision comparison. Fix \(s,t\), compare each fixed sample to an auxiliary precision \(m\), and use the diagonal estimate there. The triangle inequality leaves the desired bound plus four auxiliary dyadic errors. The fixed rational difference of the two original samples now satisfies the hypotheses of finite slack removal. Applying that theorem eliminates the auxiliary precision and produces the exact two-precision conclusion.
+\src{pra/Derivations/Lean/IPRADerivations/Analysis/Names/Arithmetic/GaussianNameEquivalence.lean}{32}{38}
+\src{pra/Derivations/Lean/IPRADerivations/Analysis/Names/Arithmetic/GaussianNameEquivalence.lean}{102}{145}
+
+This gives a disciplined way to replace one numerical representation by another. Exact code equality, equality of a decoded rational value, and equivalence of two observation programs are different interfaces. The existing proofs provide transport theorems for those interfaces. In the GRH argument, such transport is what connects independently compiled evaluator programs, normalized observations, local approximations, and the comparisons accepted by certificate consumers.
+
+\section{Translation support and the meaning of the existing proof boundary}
+\label{sec:fdn-translation}
+
+\subsection{A proved negative translation for the embedded theory}
+
+The file \code{Foundations/NegativeTranslation.lean} implements an atom-preserving negative translation of classical primitive-recursive arithmetic. Equations and falsity remain unchanged; conjunction, implication, and universal quantification commute with the translation. Disjunction and existence are translated using negations. Equality of natural-number terms is decidable in the embedded theory, so atoms need no extra double negation. The module proves stability of translated formulas, quantifier-free decidability, recovery of quantifier-free formulas, and preservation of quantifier-freeness.
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/NegativeTranslation.lean}{32}{69}
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/NegativeTranslation.lean}{90}{164}
+
+Classical PRA is defined explicitly as the axioms \code{PRAAx} together with excluded-middle instances. The theorem \code{proof_translation} recursively transforms a derivation in that embedded classical theory into an \IPRA{} derivation of the translated formula, translating the context at the same time. The induction-axiom case works because the translation preserves quantifier-freeness. A further \code{Retained} class contains quantifier-free formulas and is closed under conjunction, implication, and universal quantification; \code{retained_transfer} proves the corresponding classical-to-intuitionistic transfer for retained sequents.
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/NegativeTranslation.lean}{168}{233}
+\src{pra/Derivations/Lean/IPRADerivations/Foundations/NegativeTranslation.lean}{238}{290}
+
+The GRH endpoint uses this support in an exact and limited way. \code{SignedEndpoint.trN_GRH} proves by reflexivity that the existing closed arithmetic sentence is its own translation. Therefore \code{grh_of_classical} takes a supplied \code{Prf CPRAAx [] RiemannIPRA.GRH} and returns \code{Prf PRAAx [] RiemannIPRA.GRH}. Similarly, classical-PRA proofs of the two quantifier-free signed inequalities can be transferred and passed to the signed-bound receiver. These are already existing composition results. Their inputs are proofs in the explicitly encoded classical first-order calculus. An arbitrary Lean proof using complex analysis, choice, or other Mathlib infrastructure is not an input of that type.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/SignedEndpoint.lean}{77}{91}
+
+\subsection{Semantic soundness is a separate direction}
+
+The generic semantic layer defines a \code{TermModel} with an evaluation and substitution law. Formula truth is then defined recursively, and \code{TermModel.sound} shows that a derivable formula holds in every such model satisfying the theory's axioms and the context. This is a useful semantic reading of an existing derivation. Its direction is from derivability to truth, with validity of the axioms an explicit premise. It does not automatically turn an arbitrary semantic theorem into an object derivation, nor does it identify every arithmetic sentence named \code{GRH} with a particular analytic formulation without the requisite interpretation theorem.
+\src{pra/ConciseIPRA/Lean/ConciseIPRA/Semantics.lean}{12}{31}
+\src{pra/ConciseIPRA/Lean/ConciseIPRA/Semantics.lean}{63}{97}
+
+The architecture consequently provides several different kinds of completed work. There are primitive-recursive programs with defining equations; uniform embedded proofs about finite computations; reflection theorems for bounded formulas; quantitative name operations with proved contracts; finite replacements for some limiting arguments; and adapters that assemble the final arithmetic judgment once their stated input derivations exist. These results are useful independently and compose through precise types. Assessing the existing GRH development means following those types through the module interfaces: which data are computed, which properties are proved, which properties remain explicit premises, and which final assertion is actually returned.
+
+\subsection{A compact checklist for reading a theorem declaration}
+
+For each theorem used in the GRH argument, the following questions locate its contribution precisely:
+
+\begin{enumerate}
+\item Is the result an ordinary Lean proposition, an equality of syntax, or \code{Prf PRAAx Γ φ}?
+\item Which symbols are fixed \code{PR k} parameters, and which quantities are object-language numerical inputs?
+\item Is the object context empty? Is the formula closed, or is universal closure performed later?
+\item Does the theorem construct the program or witness it uses, prove a property of an existing program, or consume that property as a premise?
+\item If a finite iteration is involved, which quantifier-free invariant justifies it?
+\item If an approximation is replaced, which readback, denominator, precision, or name-equivalence theorem validates the replacement?
+\end{enumerate}
+
+These questions are a guide to the existing organization, not an additional completion program. They explain why the source contains so many small modules with names such as \code{Readback}, \code{Agreement}, \code{Bounds}, \code{Clock}, \code{Transfer}, and \code{Endpoint}. Each records one change of representation or one composition step while preserving the embedded arithmetic judgment and its assumptions.
+
+\subsection{Universal-evaluator obstruction and fixed program slices}
+
+The object language \code{PR k} represents fixed primitive-recursive programs, not an internal universal evaluator for arbitrary unbounded programs. The library formalizes this boundary directly: \code{UniversalEvaluatorObstruction} constructs a diagonal against any proposed binary \code{PR} evaluator, proving that no fixed primitive-recursive program enumerates the standard values of all unary primitive-recursive programs\src{pra/Derivations/Lean/IPRADerivations/Foundations/UniversalEvaluatorObstruction.lean}{32}{49}. Accordingly, the GRH development compiles the finitely many algorithms in its dependency slice to fixed \code{PR} symbols (or bounded-clock interpreters with proved adequacy) rather than appealing to a generic internal evaluator.
+
+\subsection{Five recurring methods and the finite-certificate workflow}
+\label{sec:five-methods}
+
+Across the GRH development, five patterns account for the majority of object-level proofs:
+\begin{enumerate}
+\item \textbf{Finite invariants replace unbounded narratives.} Residual polynomial scans preserve charged plus remaining degree; Smith elimination preserves $V_s \det A_s$; bounded search tracks the least passing index. All are expressible via quantifier-free induction over object-language bounds.
+\item \textbf{Finite tests expose bounded quantification.} Canonicality, character validity, vector divisibility, and grid acceptance are compiled to primitive-recursive bits with proved equivalences to their bounded formulas.
+\item \textbf{Algebraic reflection uses provable equality.} Working in \code{Q Gamma} and \code{Groth (Q Gamma)} allows Mathlib's \code{ring} and \code{linear_combination} to discharge cleared rational estimates and signed terminal cancellations while returning genuine \code{Prf PRAAx Gamma} derivations.
+\item \textbf{Precision is numerical data with its own correctness theorem.} Taylor lengths, coefficient precisions, grid resolutions, and cofinal cutoffs are explicit \code{PR} functions whose error payments are proved rather than left asymptotic.
+\item \textbf{A common object is maintained across estimates.} Upper and lower covolume bounds concern one named scalar; paired signed windows use one computed far cutoff; stored-sample bounds and selected-factor margins read the same generated array.
+\end{enumerate}
+
+When formalizing a new finite analytic certificate in this style, five steps recur: (1) freeze the total \code{PR} programs and input codings; (2) state all guards and tests as bounded formulas with proved lookup equations; (3) allocate explicit rational error reserves and prove positive-denominator and precision inequalities; (4) derive the local transition by quantifier-free or compiled bounded induction (using \code{Foundations/BackwardDemand} when earlier stages require higher precision\src{pra/Derivations/Lean/IPRADerivations/Foundations/BackwardDemand.lean}{157}{193}); and (5) close the open-term derivation before applying universal introduction.

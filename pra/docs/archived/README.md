@@ -6,4 +6,4 @@ This directory preserves earlier research reports that have been superseded as l
 
 | Subdirectory | Contents |
 |---|---|
-| [`grh_ipra_translation/`](grh_ipra_translation/README.md) | The original research report (plus eleven continuation bundles) studying how to translate the ProveIt proof of Dirichlet GRH into `Prf PRAAx [] RiemannIPRA.GRH`. Kept for historical reference and bundle replay; for current Lean status, see [`../reports/grh_ipra_proof_guide/`](../reports/grh_ipra_proof_guide/README.md), [`../reports/grh_ipra_proof_plan/`](../reports/grh_ipra_proof_plan/README.md), and [`../../Derivations/GRH-CLAIMS.md`](../../Derivations/GRH-CLAIMS.md). |
+| [`grh_ipra_translation/`](grh_ipra_translation/README.md) | The original research report (plus eleven continuation bundles) studying how to translate the ProveIt proof of Dirichlet GRH into `Prf PRAAx [] RiemannIPRA.GRH`. Kept for historical reference and bundle replay; for current Lean status, see [`../reports/grh_ipra_proof/`](../reports/grh_ipra_proof/README.md) and [`../../Derivations/GRH-CLAIMS.md`](../../Derivations/GRH-CLAIMS.md). |

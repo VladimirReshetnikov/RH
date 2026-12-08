@@ -16,4 +16,4 @@ This family contains **61 Lean modules**. Generated character transport between 
 
 - [`MODULES.md`](MODULES.md) — module-by-module descriptions extracted from the library index.
 - [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md) — live obligation and module status ledger.
-- [`grh_ipra_proof_guide`](../../../../../../docs/reports/grh_ipra_proof_guide/README.md) — architectural narrative of existing GRH chains.
+- [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md) — architectural narrative of existing GRH chains.

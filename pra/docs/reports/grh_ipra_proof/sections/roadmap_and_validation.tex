@@ -1,0 +1,89 @@
+\section{Completion roadmap, open research questions, and validation}
+\label{sec:roadmap}
+
+\subsection{Milestone status and recommended order of work}
+
+Organizing progress around discharged hypotheses rather than file counts separates completed infrastructure from the remaining mathematical core:
+
+\begin{enumerate}
+\item \textbf{Milestones 0--3 (Interfaces, rank separation, uniform source basis, prime supply) --- Done,} with two minor residual items: (a) a fresh full-library build and kernel replay (G0, V2) wait until final closure; and (b) in P2, \cdecl{CyclotomicRowsDivisorLevel}{selected_level_at_integer_divisor} computes the discriminant rows from any monic integer divisor $F\mid X^{q_1}-1$, leaving the identification $F = \Phi_{q_1}$ open.
+\item \textbf{Milestone 4--5 (Determinant branch and cofinal estimate) --- Open at one scalar inequality.} Because \cdecl{TerminalScalarReduction}{near_bound_of_scalar} reduces the entire cofinal power bound to $T\le W+10\,U$ (with independent \code{familyRank}), Milestones 4 and 5 now coincide. On the lattice route, the rank-selection arithmetic is proved (\cdecl{SpreadWeightLogNear}{near_selection_of_first_step}); the open mathematical tasks are the lifted-column caps (A1--A2), the translate enumeration and second-moment spread inequality (B1--B2), and the actual scalar/twist/completion height bounds (C0--C2).
+\item \textbf{Milestone 6 (Finite zero exclusion and paid margins) --- Partly reduced, core open.} Staged continuation on the actual Laplace quadrature is proved (\cmod{ActualLaplacePole}, \cmod{ActualScheduleAssembly}), the cofinal estimate feeds into it on a scale block (\cdecl{BlockCoverPole}{block_pole_contradiction}), and chart overlap follows from a radius-$32$ germ cap (\cdecl{WideCapAssembly}{wide_pole_contradiction}). The remaining open steps are the good auxiliary quadratic twist (Z0), \code{chartRecentring} and the truncation guard, the wide-disk germ inputs and pole test, cross-block window comparison, and the routing from zero exclusion to the four finite-mesh floors (Z2--Z3).
+\item \textbf{Milestone 7 (Uniform reports and closed GRH judgment) --- Reduced to four finite-mesh floors.} \cdecl{RetainedMeshFloorGoal}{grh_of_mesh_floors} closes \code{Prf PRAAx [] RiemannIPRA.GRH} from \cdecl{PrincipalSourceFloor}{SourceNodeFloor} and \cdecl{RetainedMeshFloorGoal}{RetainedMeshFloor} at $N$ and $2N$.
+\item \textbf{Milestone 8 (Semantic interpretation and release validation) --- Semantic biconditional done; release validation waits for R4.} \cdecl{SemanticForward}{literal_grh_iff_dirichlet_grh} completes S1--S4; V1--V3 run once R4 closes.
+\end{enumerate}
+
+\paragraph{Recommended next steps.}
+Three parallel fronts carry the highest leverage:
+(i) on the continuation side, discharge \code{chartRecentring} (purely algebraic recentring plus grid-clock comparison) and the truncation guard, and investigate whether a Cauchy bound from the proved retained circle cap can shrink the Lipschitz mesh of \cmod{RetainedMeshFloorLipschitz};
+(ii) on the determinant side, decide Decision B (finite presentation of the global scalar in C0 versus an internal elimination theorem) before building C1--C2; and
+(iii) on the zero-exclusion side, determine whether the non-effective auxiliary-twist step in Z0 can be replaced by a bounded averaging or finite-disjunction argument in \IPRA{}.
+
+\subsection{Cross-module parameter dictionary}
+
+Many integration hazards stem from identically named parameters that play different roles. Every cross-module handoff should preserve the distinctions in Table~\ref{tab:param-dict} via an explicit proved equality or implication.
+
+\begin{longtable}{P{0.20\textwidth}P{0.35\textwidth}P{0.37\textwidth}}
+\caption{Shared parameter conventions across the GRH development.}\label{tab:param-dict}\\
+\toprule
+Role & What must be fixed & What must not be silently identified \\
+\midrule\endfirsthead
+\toprule Role & What must be fixed & What must not be silently identified \\\midrule\endhead
+Degree and cutoff & $m=d_0+1$, $N=t+100$ & A source modulus or level prime denoted by another $N$ \\
+Report parameters & $L$ from base $N$; $J$ from $(q,y)$ with $y\in\{N,2N\}$ & A fresh $L$ recomputed from $2N$ \\
+Rank roles & Geometric rank, target dimension, selected family length, translate count & Auxiliary rank and selected-family cardinality \\
+Resolution roles & $D_{\mathrm{grid}}$, $D_{\mathrm{harm}}$, $D_{\mathrm{cov}}$ & Denominators shared only by notation \\
+Window data & Near source, fixed place ratio, one selected far cutoff & Two independently favorable far cutoffs \\
+Analytic data & Character code, coefficient field, principal regularization, source center & A host-isomorphic object without a finite readback identity \\
+Matrix data & Selected columns, norms, local carrying matrices, common covolume & Independently normalized upper and lower determinants \\
+Proof data & Object arity, context, explicit assumptions, witness scope & Host quantification over numerals vs.\ object $\forall$-introduction \\
+\bottomrule
+\end{longtable}
+
+\subsection{Open research questions with direct completion value}
+
+Four research questions directly govern the difficulty of the remaining open work packages:
+
+\begin{enumerate}
+\item \textbf{Can the auxiliary quadratic twist (Z0) be avoided or averaged at the finite level?} In the reference proof, the zero-exclusion criterion selects a prime $d \equiv q_0/2 - 1 \pmod{q_0}$ ($q_0 = 18480q$) whose quadratic twists of all original characters are nonvanishing on a bounded half-strip\src{grh/Lean/grh/src/New/Reduction/OneSidedBound.lean}{230}{255}. A finite averaging or bounded-disjunction argument over a bounded collection of twists could avoid selecting a single globally good twist, provided the quantitative density and bounded search are proved internally.
+\item \textbf{Can a Cauchy bound from the proved circle cap shrink the retained mesh?} \cmod{RetainedMeshFloorLipschitz} currently bounds the Lipschitz constant of the retained Taylor table from raw coefficient caps, which grows exponentially in the Taylor degree. Deriving a sharper Lipschitz constant directly from the already proved circle cap \cdecl{RetainedVertexCapCircle}{source_cap} would make the finite mesh far coarser without changing the endpoint \cdecl{RetainedMeshFloorGoal}{grh_of_mesh_floors}.
+\item \textbf{Can finite zero exclusion target only the demanded report boxes?} The endpoint asks for finitely many grid nodes at each $(m,N)$, not a global description of the zero set. A demand-driven zero-exclusion theorem sharing an auxiliary prime and analytic majorant across the demanded boxes could reduce precision overhead, provided the common demand remains bounded by a fixed primitive-recursive term.
+\item \textbf{Can a compact internal proof trace be exported after closure (V3)?} \code{ConciseIPRA.pra_iff_native} proves existence of a native scalar derivation, not a serializer. Extracting and replaying a compressed proof trace for the relevant dependency slice is a worthwhile post-closure engineering goal once R4 is proved.
+\end{enumerate}
+
+\subsection{Validation gates, axiom auditing, and risk register}
+\label{sec:validation}
+
+\paragraph{Axiom auditing.}
+The library contains an automated, module-based axiom audit in \code{IPRADerivations/Checks/Axioms.lean}\src{pra/Derivations/Lean/IPRADerivations/Checks/Axioms.lean}{1}{42}. It imports the library, collects every constant by declaring module, and fails if any declaration depends on anything outside Lean's three standard metatheoretic axioms \code{propext}, \code{Quot.sound}, and \code{Classical.choice}. (Those are metatheory axioms; the object theory remains \code{PRAAx}.)
+
+Each module of \code{GRH/Completion} was compiled individually with Lean 4.32.0 against the built library, scanned with comments removed for \code{sorry}, \code{sorryAx}, \code{native_decide}, \code{axiom}, \code{unsafe}, and \code{implemented_by} (none found), and checked with \code{#print axioms} on its main theorems (reporting only \code{propext}, \code{Classical.choice}, and \code{Quot.sound}). A full-library build after all additions, a fresh run of \code{Checks/Axioms.lean}, and an independent kernel replay remain required for final release (V1--V2).
+
+\paragraph{Risk register.}
+
+\begin{longtable}{P{0.21\textwidth}P{0.33\textwidth}P{0.38\textwidth}}
+\toprule
+Risk & Symptom & Required response \\
+\midrule\endfirsthead
+\toprule Risk & Symptom & Required response \\\midrule\endhead
+Numeral uniformity gap & Producer proves substituted numerals while consumer expects open terms & Prove a bounded invariant and open-variable derivation; keep numeral evaluation as a test aid. \\
+Different determinants & Upper and lower bounds use differently normalized tables or fields & Prove exact source identities on one named squared covolume. \\
+Circular prime supply & Auxiliary-prime bound imports unfinished GRH & Keep unconditional fixed-base supply (P1) strictly independent of GRH. \\
+Threshold depends on slack & Limit fixes $n$ while sending exponent $t\to\infty$ & Use a finite zero-exclusion contradiction at a fixed rational separation with its computed threshold. \\
+Character-count loss & Product-to-minimum cap grows faster than grid budget & Use per-character counted-disk margins (already adopted in R2). \\
+Weaker source height & Valid bound destroys $T\le W+10\,U$ cancellation & Rework source height estimate; do not weaken the scalar comparison. \\
+Cross-block retiming & Laplace window crosses a scale-block boundary $[2^{eJ}, 2^{e(J+1)})$ & Prove a smoothed-remainder comparison between consecutive meshes. \\
+Build evidence drift & Logs refer to an older commit or toolchain & Rebuild, run \code{Checks/Axioms.lean}, and kernel-replay the exact final snapshot. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Final acceptance specification}
+
+The formalization is complete when all five conditions hold together:
+\begin{enumerate}
+\item A closed, hypothesis-free Lean declaration of exact type \code{Prf PRAAx [] RiemannIPRA.GRH} (with no residual section variables, typeclass assumptions, or unproved hypotheses).
+\item The checked standard-model biconditional \cdecl{SemanticForward}{literal_grh_iff_dirichlet_grh} connecting \code{RiemannIPRA.GRH} to conventional Dirichlet \GRH{}, verified to import no proof of GRH.
+\item Explicit identification of all compiled programs, constants, ranges, character conventions, and the principal-pole exception.
+\item Fresh builds of the complete library at the final commit, \code{Checks/Axioms.lean} and \code{#print axioms} output, and independent kernel replay of the final dependency closure.
+\item Clear separation of any optional native-certificate export (V3) with its own replay log.
+\end{enumerate}

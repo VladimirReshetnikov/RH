@@ -1,0 +1,154 @@
+\section{Scope, architecture, and current status}
+\label{sec:overview-status}
+
+\subsection{Repository components and build environments}
+\label{sec:scope}
+
+The GRH formalization in \IPRA{} sits inside four interacting repository areas:
+\begin{itemize}
+\item \code{pra/ConciseIPRA/Lean} defines scoped primitive-recursive syntax, intuitionistic natural deduction with equality, \code{PRAAx}, and bi-interpretations with compact scalar calculi.
+\item \code{pra/Derivations/Lean/IPRADerivations} provides reusable arithmetic (\code{Core}, \code{Foundations}), represented analysis (\code{Analysis}), and analytic number theory (\code{AnalyticNumberTheory}).
+\item \code{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH} holds the finite GRH reconstruction, report and determinant assemblies, and the \code{Completion} modules. The literal target sentence \code{RiemannIPRA.GRH} and its natural-model reading live in the neighboring \code{Riemann} directory.
+\item \code{grh/Lean/grh} is a standalone, read-only Lean 4 + Mathlib proof of RH and Dirichlet GRH. It serves as a mathematical blueprint and is never imported by the \IPRA{} development.
+\end{itemize}
+
+The root Lake workspace pins Lean \code{v4.32.0} and Mathlib \code{81a5d257c8e410db227a6665ed08f64fea08e997}, with default targets \code{ConciseIPRA}, \code{IPRADerivations}, and \code{GRHArticle}\src{lakefile.toml}{1}{19}. The standalone reference project under \code{grh/Lean/grh} has its own Lake project pinning Lean \code{v4.35.0} and Mathlib \code{56a005855ea17e0b0958f73ec801ae140b0a1679}\src{grh/Lean/grh/lakefile.toml}{1}{32}.
+
+Most object derivations live in namespaces under \code{LeanProofs.IPRA}, while Lean module import paths begin with \code{IPRADerivations}. A declaration's namespace and its file path are related conventions, not identical strings: for example, \code{GRH.RetainedCharacterPerronGRHEndpoint} lives in \code{GRH/Primes/Progressions/RetainedCharacterPerronGRHEndpoint.lean}.
+
+\paragraph{Citation convention.} Every inline code badge of the form \code{[Module:a--b]} and every hyperlinked completion module or declaration name in this document points to the repository commit pinned on the title page ({\small\ttfamily\RepoShortPin}).
+
+\subsection{Source census and the thirteen GRH families}
+\label{sec:atlas}
+
+At commit {\small\ttfamily\RepoShortPin}, the Lean source scopes have the following sizes (excluding top-level umbrella files):
+
+\begin{center}
+\begin{tabularx}{0.88\textwidth}{Yrr}
+\toprule
+Source scope & Lean files & Physical lines \\
+\midrule
+\code{ConciseIPRA} & 113 & 29,110 \\
+\code{IPRADerivations} (total) & 8,094 & 1,339,499 \\
+\code{AnalyticNumberTheory/GRH} (subset of above) & 2,911 & 482,333 \\
+\quad of which \code{GRH/Completion} & 296 & 64,592 \\
+Standalone analytic reference \code{grh/Lean/grh/src/} & 953 & 481,501 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The scale of the GRH subtree reflects representation discipline: a single mathematical object often has separate modules for its primitive-recursive code, substitution laws, defining equations, canonicality, standard-model reading, precision clock, and source-specific specialization. The thirteen top-level directories under \code{GRH/} divide the development by mathematical responsibility:
+
+\begin{longtable}{P{0.17\textwidth}rP{0.67\textwidth}}
+\toprule
+Family & Files & Mathematical responsibility \\
+\midrule\endfirsthead
+\toprule Family & Files & Mathematical responsibility \\\midrule\endhead
+\code{Arithmetic} & 138 & Finite counting and algebra, polynomial factor budgets, residue words, Gaussian arithmetic, and exact identities supporting the target and finite analysis. \\
+\code{Certificates} & 29 & Arithmetic target receivers, accepted-report and zero-free-box interfaces, and explicit standard-model margin theorems. \\
+\code{ChangedLevel} & 61 & Generated character transport between dividing moduli, literal Euler corrections, common meshes and resolutions, and report-margin transfer. \\
+\code{Characters} & 128 & Finite character tables, exact exponent codes, generated retained ordinals, Machin phase arithmetic, sampled roots, and quantitative separation. \\
+\code{Completion} & 296 & Completion-frontier modules: semantic biconditional, unconditional prime supply, uniform source basis, monic-divisor discriminant rows, report mesh-floor reductions, terminal scalar reduction, greedy spread selection, and block-covered / wide-cap finite continuation. \\
+\code{Contours} & 379 & Finite rational grids, side and rectangle decompositions, logarithmic-derivative integrals, pole and winding contributions, report schedules, and aggregate error bounds. \\
+\code{Disk} & 134 & Finite root-count and margin arithmetic, Poisson and Mercator components, counted-disk certificates, and principal-character real-region reports. \\
+\code{Euler} & 137 & Finite prime-power tables, reciprocal and Euler-factor estimates, sample comparisons, and scheduled right-line bounds. \\
+\code{Evaluators} & 452 & Primitive-recursive principal, nonprincipal, quadratic, and quartic observations, Taylor coefficients and tails, Horner samples, clocks, and analytic readings. \\
+\code{HeckeColength} & 311 & Local residue algebras, source coordinates, carrying matrices, bounded Smith elimination, determinant and exponent invariants, and realized factorizations. \\
+\code{Perron} & 73 & Finite scalar kernels, paired closures, averaged sums, literal common meshes, residue contributions, and prescribed schedules. \\
+\code{Primes} & 514 & Prime-product and progression reductions, harmonic comparators, report-to-GRH assembly, paired windows, cofinal scales, and source remainder estimates. \\
+\code{Terminal} & 259 & Finite source families, rows and fillings, local-to-global carrying constructions, rank/height/covolume comparisons, and exact terminal arithmetic. \\
+\bottomrule
+\end{longtable}
+
+Figure~\ref{fig:family-imports} shows direct module-import counts among the twelve core families; \code{Completion} sits above them, importing from the other twelve and imported by none.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/family_imports.pdf}
+\caption{Direct module-import counts among the twelve core GRH families (rows are consumers, columns are dependencies, logarithmic color scale). \code{Completion} imports from these families and is imported by none.}
+\label{fig:family-imports}
+\end{figure}
+
+\subsection{Two assemblies and the current dependency graph}
+\label{sec:status}
+
+Two major conditional assemblies anchor the development, now connected on a scale block by staged finite continuation:
+\begin{itemize}
+\item \textbf{Report branch:} \cdecl{RetainedMeshFloorGoal}{grh_of_mesh_floors} (built atop \code{RetainedCharacterPerronGRHEndpoint.grh_of_reports_with_computed_principal}) derives \code{Prf PRAAx [] RiemannIPRA.GRH} from four finite-mesh polynomial floors (\cdecl{PrincipalSourceFloor}{SourceNodeFloor} and \cdecl{RetainedMeshFloorGoal}{RetainedMeshFloor} at $N$ and $2N$).
+\item \textbf{Determinant / cofinal branch:} \cdecl{TerminalScalarReduction}{near_bound_of_scalar} derives the cofinal prime-remainder bound $n^t E^{2t}\le D^{2t} n$ from the public guards and one scalar inequality $T\le W+10\,U$.
+\item \textbf{Continuation link:} \cdecl{BlockCoverPole}{block_pole_contradiction} feeds that cofinal bound into the staged finite continuation on a scale block, and \cdecl{WideCapAssembly}{wide_pole_contradiction} removes the chart-overlap hypothesis under a radius-$32$ germ cap.
+\end{itemize}
+
+Figure~\ref{fig:status} summarizes the status of the 37 work packages across all branches: \textbf{14 done, 3 partly done, 10 reduced to named hypotheses, and 10 open}. ``Reduced'' means a checked theorem derives the package's acceptance criterion from explicitly named open hypotheses, never hidden in an added axiom.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  font=\sffamily\footnotesize,
+  box/.style={draw, rounded corners=2pt, align=center, text width=4.6cm, inner sep=4pt, minimum height=1.05cm},
+  done/.style={box, fill=green!12!white, draw=green!45!black},
+  reduced/.style={box, fill=orange!16!white, draw=orange!70!black},
+  open/.style={box, fill=red!10!white, draw=red!55!black},
+  arr/.style={-{Stealth[length=5pt]}, draw=muted, line width=0.55pt},
+  node distance=0.52cm and 0.45cm]
+ \node[done] (basis) {Uniform source basis\\F2--F4: done};
+ \node[done, right=of basis] (supply) {Prime supply, places, level\\P1--P3: done (monic divisor rows)};
+ \node[done, right=of supply] (sem) {Semantic biconditional\\S1--S4: done};
+ \node[reduced, below=of basis] (short) {Short columns, local index\\A1, A2: reduced};
+ \node[reduced, right=of short] (family) {Selected family: rank, count\\B1, B2: reduced};
+ \node[open, right=of family] (long) {Scalar, twists, completion\\C0--C2: open};
+ \node[reduced, below=of family] (scalar) {Terminal comparison:\\one scalar inequality\\C3, C4, P4: reduced};
+ \node[reduced, below=of scalar] (cont) {Staged continuation\\ZP done; Z1 block-fed \& wide-cap};
+ \node[open, left=of cont] (twist) {Good quadratic twist\\Z0: open};
+ \node[open, right=of cont] (clear) {Root clearance, routing\\Z2, Z3: open};
+ \node[reduced, below=of cont] (reports) {Principal \& retained reports\\R1--R3: four mesh floors left};
+ \node[open, below=of reports] (closed) {Closed derivation \& audit\\R4, V1--V3: open};
+ \draw[arr] (basis) -- (short);
+ \draw[arr] (short) -- (scalar);
+ \draw[arr] (family) -- (scalar);
+ \draw[arr] (long) -- (scalar);
+ \draw[arr] (supply) -- (family);
+ \draw[arr] (scalar) -- (cont);
+ \draw[arr] (twist) -- (cont);
+ \draw[arr] (cont) -- (clear);
+ \draw[arr] (clear) |- (reports);
+ \draw[arr] (reports) -- (closed);
+ \draw[arr] (sem) -- ++(0,-0.95) -| ([xshift=2.62cm]long.south) |- (closed);
+\end{tikzpicture}
+\caption{Status of the 37 work packages at commit {\small\ttfamily\RepoShortPin}. Green: proved. Orange: reduced to named hypotheses, or partly done. Red: open. The semantic biconditional is independent of the arithmetic chain and joins it only in the final statement.}
+\label{fig:status}
+\end{figure}
+
+\subsection{Status of every work package}
+
+Table~\ref{tab:wp-status} records the checked result and remaining open obligations for all 37 work packages (module names without a prefix belong to \code{GRH/Completion}). Full acceptance criteria appear in Appendix~\ref{sec:appendix-registry}.
+
+\label{tab:wp-status}
+\input{generated/work_package_status}
+
+\subsection{Remaining open hypotheses}
+\label{sec:status-open}
+
+Every open mathematical input is carried as an explicit, named Lean hypothesis. Together with the open packages, the remaining obligations fall into four groups:
+
+\paragraph{Report side (R1--R3).}
+\cdecl{PrincipalSourceFloor}{SourceNodeFloor} and \cdecl{RetainedMeshFloorGoal}{RetainedMeshFloor}, each at the cutoffs $N$ and $2N$. All four are finite-mesh polynomial lower bounds at explicitly listed chart nodes; the retained circle cap (\cdecl{RetainedVertexCapCircle}{source_cap}), root count, remainder floor, and Lipschitz mesh reduction are proved.
+
+\paragraph{Determinant side (A1--C4, P4).}
+The single scalar inequality $T\le W+10\,U$. On the lattice route, its proof requires:
+\begin{itemize}
+\item lifted-column caps (\code{classCaps} or \code{chainCaps} with packet bounds in \cmod{ShortSideCapClass}, \cmod{ShortSideCapProjected}) and \code{columnIdentification} (\cmod{ShortSideCapBudget}) identifying the short exponent's remainder argument with the prime remainders;
+\item a translate-rank program \code{rankSequence} and its second-moment spread inequality \code{spreadShare} (\cmod{SpreadSelectionDecay}, \cmod{SpreadSelectionShare});
+\item for the long completion, either the seven named leaves \code{scalarFullRank}, \code{denominatorCoverage}, \code{primeCertificates}, \code{finiteCapsPositive}, \code{archimedeanRootCap}, \code{finitePlaceBudget} plus three precision payments (\cmod{TerminalJoinCeiling}), or a matching \code{covolumeFloor} on the same named real (\cmod{TerminalJoinNamedCovolume}).
+\end{itemize}
+Because these hypotheses take arbitrary terms, none is yet tied to an actual lattice, completion, or global scalar.
+
+\paragraph{Zero exclusion (Z0--Z3).}
+\begin{itemize}
+\item The good auxiliary quadratic twist (Z0), where nothing exists in \IPRA{} beyond table arithmetic.
+\item For staged finite continuation (\cmod{BlockCoverPole}, \cmod{WideCapAssembly}): the wide-disk germ inputs (coefficient table, cap on $|z|\le 32$, agreement to the right of $1$), \code{chartRecentring} (exact recentred expansion and consecutive-stage kernel comparison), the truncation guard, the pole test, base-datum guards (\code{sourceReady}, factorial room, cutoff cap, block guards), and a cross-block comparison of smoothed remainders at two meshes.
+\item Producing root clearance and routing it to the four finite-mesh floors (Z2--Z3).
+\end{itemize}
+
+\paragraph{Final principal level discriminant (P2).}
+\cdecl{CyclotomicRowsDivisorLevel}{selected_level_at_integer_divisor} computes the discriminant rows from any monic integer row $F$ of degree $f$ dividing $X^{q_1}-1$ (with supplied integral cofactor rows); forcing $F$ to be the $q_1$-th cyclotomic polynomial $\Phi_{q_1}$ so that $D$ equals the discriminant of $\Q(\sqrt{-d},\zeta_{q_1})$ remains open.

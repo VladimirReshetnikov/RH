@@ -1,0 +1,871 @@
+\section{The paired prime-window and determinant-comparison development}
+\label{sec:paired-terminal-existing}
+
+\subsection{Why there is a second large branch beside the report receiver}
+
+The report pipeline explains how suitable finite margins imply the
+arithmetic sentence. A further substantial part of the repository
+develops finite versions of the source argument that is intended to
+produce the needed one-sided information. Its main components are the
+\code{Primes/Windows}, \code{Terminal}, \code{HeckeColength} and
+\code{ChangedLevel} families. They should be read as explicit finite
+construction and transport results, with their actual hypotheses, rather
+than as a second spelling of the final report-acceptance theorem.
+
+The analytic source compares upper and lower bounds for a single
+covolume. Short integral forms provide one bound, enough translated
+images provide a large independent family, and a global height argument
+provides the other bound. The common main term and local gains cancel,
+leaving a one-sided inequality for a signed prime remainder. The iPRA
+development has already expressed much of the cancellation, scale
+selection and favorable-cutoff selection as programs and object
+derivations. The remaining source-specific data and inequalities are
+visible at the boundaries of the corresponding theorems.
+\src{grh/Lean/grh/src/New/Reduction/MainInequality.lean}{7}{65}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderPairedNearBound.lean}{49}{90}
+
+\subsection{A computed common cutoff for two signed remainders}
+
+The paired-window theorem is a particularly substantial existing
+result. Its two inputs are the repository's configured original source
+programs, not arbitrary functions supplied with an assumed desired
+estimate. The predicate \code{PrimeRemainderCenterName.source q d} means
+\[
+ q\ge1,\qquad d\ \text{prime},\qquad d\ \text{odd},\qquad
+ \gcd(q,d)=1.
+\]
+The center module turns the normalized prime-window center into a regular
+Gaussian name, using a monotone clock and a proved comparison between
+later finite samples. This gives an explicit represented center to carry
+through the subsequent signed differences.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderCenterName.lean}{32}{33}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderCenterName.lean}{50}{115}
+
+\code{PrimeRemainderPairedIntegerWindow.paired_integer_window} accepts
+the two source predicates, an explicit lower bound for a physical scale
+$a$, a positive denominator $u$, and the signed weight condition
+\[
+ cq\le ua^{12}.
+\]
+Its output is an object proof of \code{integerWindow} at one computed
+ordinary integer cutoff for both sources. The cutoff is obtained from a
+bounded selected index in a common scan; the construction retains the
+same centers, source parameters and normalization denominators in both
+terms of the signed expression. This shared choice is essential when
+the useful quantity is a difference such as $R_q-cR_1$.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderPairedIntegerWindow.lean}{202}{223}
+
+The proof is organized in two levels. The preliminary
+\code{integer_window_from_rows} receives projected chart rows for the
+two sources. It proves the scale guards, selects the common fine clock,
+pays the integer-floor comparisons, supplies the finite moment
+inequalities for both sources, and applies
+\code{integer_window_of_paid_moments}. The final
+\code{paired_integer_window} derives those projected rows through
+\code{paired_projected_rows} and then calls the preliminary theorem.
+Thus the projected rows are an intermediate interface that the final
+theorem already discharges; listing them as another open input would
+understate what the current source establishes.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderPairedIntegerWindow.lean}{135}{200}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderPairedIntegerWindow.lean}{204}{223}
+
+The physical-scale/fine-clock separation is one of the more informative
+proof-engineering choices. \code{SignedGammaPhysicalWindowClock}
+uses a leading-coefficient bound to choose the physical scale, then
+chooses the finer clock to pay the remaining chart error and any extra
+previously requested threshold. Its definition is
+\[
+ Q=1+\operatorname{fineFloor}(a,T)
+       +36\,4^K E+\operatorname{extra}.
+\]
+The guards prove that $Q$ dominates each component, and
+\code{pay_physical_window_after_leading_bound} proves the cleared
+payment inequality. Neither leading nor fine budget depends on the
+coarse denominator. This avoids a circular selection in which making
+the physical scale large enough would itself enlarge an unpaid
+precision-dependent leading term.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/SignedGammaPhysicalWindowClock.lean}{3}{5}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/SignedGammaPhysicalWindowClock.lean}{17}{69}
+
+\subsection{Finite moments replace the analytic kernel calculation}
+
+The finite moment modules work with geometric suffixes and cleared natural-number sums. A useful low-level example is \code{GeometricMomentRecurrence}. For a fixed geometry, it forms a matrix whose row index is a suffix position and whose column index is a lower power. A matrix cell has the shape
+\[
+              \binom{m}{k}(j+i)^k w_i.
+\]
+Summing over $k<m$ gives the forward difference of $(j+i)^m$, multiplied by the same weight. Summing in the other order gives a binomial-weighted combination of lower moments. The theorem \code{forward_charge_as_lower_moments} proves this exchange by the library's exact finite Fubini theorem. The final \code{prime_column_recurrence} retains both finite endpoint terms in the geometric recurrence.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/GeometricMomentRecurrence.lean}{33}{67}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/GeometricMomentRecurrence.lean}{113}{157}
+
+This illustrates how the apparently analytic language of moments is realized. There is a finite array, an exact sum identity, an explicit horizon, and separate boundary charges. No convergence theorem is needed to establish that array identity. Later moment and tail bounds control which finite horizon and precision are sufficient for the intended window. Preserving the endpoint terms is part of the method: discarding them as negligible before paying a quantitative bound would invalidate the finite statement.
+
+The row selector is also explicit. \code{SignedGammaWindowSelection.index} uses bounded minimization to find a row where the target column beats the paid column. The first lemma derives such a row from a strict inequality between the corresponding finite sums. The grid carries positive and negative source columns, a kernel weight, a growth bound, a tolerance, and two outer multipliers. The favorable-row proof uses the growth bound to rule out the two tails and then extracts both the location of the row and the desired signed inequality. The theorem \code{favorable_cutoff_of_moment_gap} packages this for the grid's actual \code{favorableIndex}.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/SignedGammaWindowSelection.lean}{4}{43}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/SignedGammaWindowSelection.lean}{80}{151}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/SignedGammaWindowSelection.lean}{153}{232}
+
+
+\subsection{Cross multiplication preserves the intended signed mixture}
+
+Suppose the two original finite source remainders have denominators $F$ and $G$. The grid's two outer weights use $uG$ and $cF$, with an additional power of the physical scale. Consequently the cleared expression represents $u f-c g$ at the original denominators. The code does not replace both denominators by unrelated upper bounds before constructing the mixture. \code{withPhysicalWeights} and \code{physical_weight_parameters} give the exact definitions and their readback.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/CenteredGeometricPrimeWindowWeights.lean}{65}{98}
+
+The denominator comparison is itself formalized. When the source cutoffs and arithmetic factorial agree, the two denominator factors differ only in their totients. The elementary inequality $\varphi(q)\le q$ bounds their ratio, and one additional power of the physical scale absorbs this ratio into the tolerance. These are modest arithmetic facts, but they are exactly what makes the finite moment estimate refer to the intended normalized source combination.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/CenteredGeometricPrimeWindowWeights.lean}{28}{63}
+
+
+\subsection{The physical scale and the fine clock are different choices}
+
+\code{SignedGammaPhysicalWindowClock} makes a useful dependence separation. Its cost term is
+\[
+                       \mathrm{splitCost}(K,X)=36\cdot4^KX,
+\]
+and its fine clock is
+\[
+ Q=1+\mathrm{fineFloor}(a,T)+\mathrm{splitCost}(K,E)+\mathrm{extra}.
+\]
+The theorem \code{fine_clock_guards} proves positivity and domination of each summand. A bound on the leading numerator $F$ fixes a sufficient physical scale $a$, while the remaining chart error $E$ is paid by the later fine denominator $Q$. Neither of those two cost expressions takes the coarse denominator as an argument.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/SignedGammaPhysicalWindowClock.lean}{3}{35}
+
+The payment theorem states the exact inequality. With
+\[
+ L=a^3(a^2)^K,\qquad R=4^K,
+\]
+the two assumptions $36RF\le a$ and $36RE\le Q$, together with $a\ge1$ and positivity of the additional denominator factors $H,G$, give
+\[
+                 18(EH+FQ)R\le(QH)L G.
+\]
+The proof enlarges $a$ to $L$, multiplies the two payments by the appropriate factors, adds them, and cancels two. Its purpose is not simply to show that a sufficiently large clock exists. It gives a concrete order of choices in which increasing the fine clock does not force the earlier physical scale to be chosen again.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/SignedGammaPhysicalWindowClock.lean}{35}{71}
+
+This dependence discipline is one of the strongest recurring methods in the existing proof. An error estimate usually has several inputs that can be enlarged, but not all of them can be enlarged independently. Giving them different names and different payment theorems makes the quantifier order visible in code. The source construction can freeze its place ratio and its physical window before increasing observation precision.
+
+
+\subsection{Literal ranks, place lists and their quantitative invariants}
+
+Several existence choices in the source argument have concrete arithmetic
+producers. The least-exponent search defines
+\code{nearRank}, \code{auxiliaryRank} and \code{fieldExponent}.
+For $x\ge1$, \code{admissible_rank_bounds} derives
+\[
+ x\le m^2\le4x,\qquad x^5\le r\le3x^5,
+ \qquad 2^s=m^{22},
+\]
+for those exact selected terms. The code proves minimality lemmas as
+well, so these ranks have both coverage and cost control.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderAdmissibleRanks.lean}{73}{114}
+
+The Behrend-based place construction returns a coded finite list.
+\code{selected_place_count} proves its cardinality payment and the
+radix-room bound; \code{selected_place_member} reads each live entry as
+an actual unit marking in the required residue class; and
+\code{selected_places_distinct} proves that two ordered live indices
+have distinct entries. These are separate properties because counting
+encoded labels, identifying their arithmetic meaning, and proving their
+distinctness have different uses downstream.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Finite/BehrendSelectedOriginalPlaces.lean}{22}{68}
+
+The derived \code{selected_place_ratio} proves that the list length
+$U$ is positive and satisfies a sixth-power ratio payment
+$C\le UW^6$. The later \code{place_ratio_payment} combines this bound,
+a scale comparison $W\le a$, and a modulus bound $q\le a^6$ to obtain
+$Cq\le Ua^{12}$, exactly the form required by the paired window.
+This small calculation connects a combinatorial place-selection theorem
+to an analytic-window theorem without leaving an implicit real ratio or
+a nonzero-denominator assumption between them.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Finite/BehrendSelectedOriginalPlaces.lean}{70}{90}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderAdmissibleRanks.lean}{116}{127}
+
+These producers account for a meaningful part of the translation. They
+also clarify what an existence result means here. A list is not merely
+asserted to exist in Lean; the development identifies the program
+returning it and proves the numerical properties of its live entries in
+the object calculus. At the principal-level boundary, the earlier theorem
+\code{principal_norm_at_cofinal_base} discharged the constructed level's
+arithmetic guards while retaining \code{allAvailable} as a distribution
+premise; \cdecl{PrimeWindowTowerFinalSupply}{principal_norm_above_cutoff}
+now delivers the same conclusion with no distribution premise, using the
+empty-context prime supply \cdecl{PrimeWindowTowerFinalSupply}{tower_supply}.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderCofinalPrincipalLevel.lean}{133}{185}
+
+
+
+\subsection{Worked trace IV: the signed terminal cancellation}
+
+\code{TerminalSignedComparison} isolates the central algebra of the
+source comparison. All variables are natural-number codes at one common
+positive denominator. Let $r$ be the selected independent-column count,
+$v$ the target dimension, $H$ the main amount, $U$ the loss unit,
+$v_+,v_-$ the signed volume components and $g_+,g_-$ the signed gains.
+The two input rows are
+\begin{align*}
+ v_+ +rt+2rg_-&\le v_-+rH+rs+rU+2rg_+ +e_u,\\
+ vH+2rg_+ +v_-&\le v_+ +9vU+2rg_- +e_l.
+\end{align*}
+They are the exact formulas \code{upperVolume} and \code{lowerVolume}.
+The theorem \code{retained} adds them and cancels the common signed
+volume and gains, yielding
+\[
+ rt+vH\le rs+rH+rU+9vU+e_u+e_l.
+\]
+The cancellation is performed by the object arithmetic certificate
+machinery, so a host-language subtraction of inequalities is not being
+silently substituted for an iPRA derivation.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Comparison/TerminalSignedComparison.lean}{19}{33}
+
+The main theorem requires
+\[
+ 1\le r\le v,\qquad 10v\le11r,\qquad
+ 10(e_u+e_l)\le rU.
+\]
+The middle condition expresses that the selected family occupies at
+least ten elevenths of the target dimension. The last condition reserves
+enough room for the two rounded volume rows. The code multiplies the
+necessary inequalities by ten, proves the combined reserve, cancels
+that positive factor, adds the reserve to the retained comparison and
+finally cancels the positive factor $r$. Its conclusion is
+\[
+ t\le s+11U.
+\]
+The constant eleven is therefore explained by exact rank and error
+arithmetic. It is not an unspecified constant hidden in an asymptotic
+bound.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Comparison/TerminalSignedComparison.lean}{48}{70}
+
+The source rank condition is kept in a more precise form in
+\code{original_rank_budget}:
+\[
+ (2x_1^2b)v\le(2x_1^2b+1)r.
+\]
+Under $x_1\ge1$, $b\ge5$ and $r\le v$, this implies $10v\le11r$.
+\code{main_inequality_from_original_rank} is the resulting receiver for
+the original rank fraction. This preserves a useful distinction between
+the geometrically produced rank estimate and the simpler arithmetic
+fraction needed at the very last cancellation.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Comparison/TerminalSignedComparison.lean}{35}{46}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Comparison/TerminalSignedComparison.lean}{72}{83}
+
+The theorem \code{main_inequality_of_named_covolume} connects this
+natural-number calculation with represented analysis. It accepts a lower
+and an upper exponential-order bound on the same fixed primitive-recursive
+name $f$, at the same input $x$, with the same positive rational
+denominator $D$. Transitivity compares the two exponentials; the signed
+exponential's order-reflection theorem recovers rational order between
+their exponents; a denominator-clearing lemma produces the two terminal
+rows. This avoids evaluating a logarithm of a determinant that might be
+small. The shared name is what ensures that the upper and lower
+estimates truly constrain one covolume.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Comparison/TerminalNamedCovolumeComparison.lean}{32}{83}
+
+The short-form side has an additional adapter from the original finite
+coordinate observations. In
+\code{TerminalStagedShortCovolumeComparison.short_volume_order_of_class_caps},
+the rows are the class-summed Weyl observations together with the
+integral filling data. Their weighted Gram matrix and its literal
+determinant are constructed in the conclusion. The inputs are
+class-wise coordinate caps, a cleared projection/loss inequality and
+the source exponent budget. The proof first bounds the represented
+covolume at an intermediate exponential stage and then transports that
+stage to the final signed exponential bound. This records exactly which
+finite matrix is bounded by the source shortness argument.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Comparison/TerminalStagedShortCovolumeComparison.lean}{128}{144}
+
+The companion \code{terminal_volumes_of_staged_short_covolume} accepts
+an upper staged bound and a lower exponential bound on one regular name.
+It calls the same-covolume comparison after paying the stage-to-limit
+error. The repeated insistence on one name and one input prevents an
+upper estimate on a finite approximant and a lower estimate on a
+different scalar from being combined merely because both are informally
+called a determinant. It also localizes the analytic work: the caller
+must establish the source caps and the lower bound, while the adapter
+already supplies the represented-order transport and terminal rows.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Comparison/TerminalStagedShortCovolumeComparison.lean}{146}{160}
+
+The lower-volume budget is likewise factored into a reusable arithmetic
+theorem. \code{lower_volume_of_height_and_index} combines the rank
+fraction, the auxiliary completion cost, the index charge, the level
+payment and a height-bound formula. The height-bound formula is an
+argument of the theorem. This is an implemented implication explaining
+how the source lower bound will be used; it should not be counted as an
+unconditional production of that lower bound.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Comparison/TerminalLongFormBudget.lean}{20}{64}
+
+\subsection{Joining the terminal comparison to the chosen far cutoff}
+
+The theorem \code{PrimeRemainderPairedNearBound.paired_near_bound} joins
+the preceding two developments. Its \code{selectedCutoff} is the actual
+ordinary integer returned by the paired scan. Its \code{nearSource}
+reuses the original left modulus, center, mesh and factorial data, with
+only the cutoff changed. The formula \code{terminalComparisons} expands
+the near and far remainder numerators, their denominators and the
+signed center corrections, then conjoins the exact rank fraction, the
+rounding reserve and the two terminal-volume bounds.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderPairedNearBound.lean}{28}{76}
+
+Its proof first invokes \code{paired_integer_window}, obtains positivity
+of the selected cutoff, reads the positive moduli from the source
+predicates and calls \code{near_remainder_of_terminal_volumes}. The
+conclusion is a directed inequality for the original near remainder,
+with a separate finite-window error visible in the numerator. This
+organization prevents the near/far identity from being hidden behind a
+change of notation: the terminal input must concern the same selected
+cutoff and the same stored center data that the paired window produced.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderPairedNearBound.lean}{78}{115}
+
+The distinction among ranks also belongs to the description of the
+existing code. The generic terminal theorem keeps selected-column count
+and target dimension separate. The admissible-rank producer constructs
+a power of three of size approximately $x^5$ for a geometric role.
+The power and cofinal wrappers \code{paired_near_power_bound},
+\code{cofinal_near_bound}, and \code{near_bound_with_computed_places}
+take an independent \code{familyRank} satisfying
+$1\le\code{familyRank}\le\dim$, keeping the geometric
+\code{auxiliaryRank} separate (with the old specialization preserved as
+the corollary \code{near_bound_at_auxiliary_rank}). Moreover, as
+Section~\ref{sec:determinant-branch} shows, \code{terminalComparisons} is
+equivalent to a single scalar inequality, so the rank is a parameter of a
+proof method rather than of the final cofinal interface.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderNearPowerBound.lean}{86}{117}
+\src{grh/Lean/grh/src/New/Reduction/MainInequality.lean}{89}{110}
+
+
+
+\subsection{Cofinal wrappers and an explicit one-sided power bound}
+
+The cofinal modules turn the preceding configurable comparison into
+statements above explicit arithmetic thresholds. They replace an
+analytic phrase such as ``take the near cutoff sufficiently large'' by
+a term whose size pays the required guards. In
+\code{PrimeRemainderCofinalNearScale}, the near exponent is
+\[
+ k(t)=62501+214t,
+\]
+and the tolerance exponent is $k(t)+15$. The canonical physical scale
+is selected from the near cutoff and $k(t)$. A single
+\code{cutoffFloor} is a power of two with a cost exponent that contains
+the source-pair threshold, the modulus and loss contributions, and the
+additional scale separation. The theorem \code{cofinal_guards} proves
+the complete collection of inequalities consumed by the power-bound
+receiver, including
+\[
+ a^{k(t)}\le n<a^{k(t)+1},\qquad
+ q\le a^6,\qquad a^{2500}\le n.
+\]
+These guard packages are a characteristic feature of the code:
+downstream proofs receive the comparisons they actually need, rather
+than repeatedly unpacking an informal sufficiently-large convention.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderCofinalNearScale.lean}{26}{73}
+
+The conclusion of \code{cofinal_near_bound} is an entirely arithmetic
+one-sided power estimate. If $E$ is the positive part of the original
+near remainder's signed numerator and $D$ its represented denominator,
+the conclusion is
+\[
+ n^tE^{2t}\le D^{2t}n.
+\]
+For positive $n,D$ and $t\ge1$, its standard numerical interpretation is
+$E/D\le n^{-1/2+1/(2t)}$. The object statement avoids roots and real
+powers; increasing the integer $t$ expresses progressively finer
+one-sided exponents approaching $-1/2$. This interpretation is a
+description of the displayed inequality, not an extra theorem claimed
+to have been imported into the object language.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderCofinalNearScale.lean}{75}{103}
+
+The theorem remains conditional on its terminal input. Besides the
+source predicates and the explicit cutoff bound, it requires the fixed
+place-ratio payment, the logarithm numerator/denominator comparison, a
+dimension bound and the exact \code{terminalComparisons} formula.
+Its achievement is to remove the surrounding scale-selection and
+rounding work from that input. It should be described as a derived
+cofinal power-bound receiver, with an explicit remaining geometric
+comparison, rather than either as an unproved asymptotic slogan or as
+the final unconditional one-sided theorem.
+
+The fixed-place wrappers make the required order of choices concrete.
+\code{fixedPlaces s n t} is constructed from the near data and its
+computed field exponent. \code{totalPlaceCount n} retains the original
+count numerator. The theorem \code{field_fit} proves that the same
+physical scale fits the field-order box; \code{fixed_place_ratio}
+then supplies the ratio payment for that literal list. A larger
+\code{cutoffWithPlaces} pays the remaining radix-room inequality once
+and for all. The subsequent far-window selection therefore uses an
+already chosen list and ratio, rather than changing the place data
+after seeing which far cutoff works.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderCofinalPlaces.lean}{32}{45}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderCofinalPlaces.lean}{74}{95}
+
+The same actual list has a sparsity theorem.
+\code{fixed_places_sparse} excludes a simultaneous pair of signed
+prime-ratio relations for its live entries under explicit prime, order
+and cutoff guards. This is stronger evidence of identity preservation
+than a separate assertion that some sparse set with the right
+cardinality exists: the count, ratio, residue class and sparsity facts
+all apply to \code{fixedPlaces}. The current source thus contains
+usable finite producers for several pieces of admissible data, with
+their compatibility already proved.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderCofinalPlaceSparsity.lean}{106}{138}
+
+At the principal-level boundary, \code{cofinal_window_range} reads each
+original supply window between explicit powers of two, from $2^W$ up
+to $2^{W^{13}}$. Its theorem is about the literal lower and upper
+endpoints of the requested windows. Combined with
+\code{principal_norm_at_cofinal_base}, it shows precisely what the
+remaining \code{allAvailable} input must supply: primes in these
+particular bounded progression windows, in the number requested by
+the computed class count. The source has already done the surrounding
+congruence and scale arithmetic.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderCofinalPrincipalLevel.lean}{131}{183}
+
+\subsection{Unconditional prime supply and the final principal level}
+
+The principal-level constructor offers another useful example of partial assembly already completed. \code{principal_norm_at_cofinal_base} derives the norm-data conclusion on the computed cofinal scales once it receives the exact \code{allAvailable} prime-window supply formula. Its other hypotheses are explicit arithmetic guards concerning the sources, the cutoff, a divisibility condition by sixteen, and the twist congruence. \code{cofinal_window_range} proves the bounds for the actual requested windows in powers of two. Thus the implementation has already fixed and verified much of the selection context; that supply premise is now discharged unconditionally: \cdecl{PrimeWindowTowerFinalSupply}{tower_supply} proves in the empty context, with an explicit threshold depending only on the base $M$ and exponent $A$ (not on the tower exponent $e$), that every dyadic window $[L, 2^W L]$ with $2^W \le L \le 2^{W^A}$ contains a prime $p\equiv 1\pmod{M^e}$ (via a finite Newman contour argument on \cmod{PrimeWindowTowerModelNewman}). \cdecl{SelectedLevelFinalPrime}{selected_level_at_pi_bracket} carries this supply to the final principal level with no distribution hypothesis. Furthermore, the nine \code{CyclotomicRows*} modules (\cdecl{CyclotomicRowsDivisorLevel}{selected_level_at_integer_divisor}) compute the rows of $X F'$ and the cofactor explicitly from any monic integer divisor $F$ of $X^{q_1}-1$ of degree $f$, proving their integrality and the constant-remainder bridge (\cdecl{CyclotomicRowsConstantBridge}{constant_of_cyclotomic_rows}); only forcing $F$ to be the $q_1$-th cyclotomic polynomial $\Phi_{q_1}$ (so that the discriminant term equals the discriminant of $\Q(\sqrt{-d},\zeta_{q_1})$) remains open.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderCofinalPrincipalLevel.lean}{131}{185}
+
+
+
+Taken together, the window modules demonstrate three established techniques: replacing kernel arguments by exact finite moment recurrences, constructing a shared favorable cutoff by bounded selection, and making the order of scale and precision choices explicit in primitive-recursive programs. Their interfaces are detailed enough to show which numerical objects and estimates the determinant construction must use. They are an existing part of the proof architecture, with their own supplied conclusions and precisely stated input boundaries.
+
+
+\section{Source geometry, arithmetic transport and the precise current status}
+\label{sec:geometry-status-existing}
+
+\subsection{What the source-family construction has already established}
+
+The terminal finite-algebra work does more than provide arbitrary matrix
+utilities. It represents products of original source minors, keeps their
+row and column labels, constructs a recursive family by shortening a
+profile, and reads its leading coefficients under a bordering operation.
+The theorem \code{recursive_family_independent} proves linear
+independence of the actual recursively defined products over the
+ambient coefficient ring. Its proof is a Lean mathematical induction on
+the recursion depth; in the step it separates branches by their leading
+exponents and applies the induction hypothesis to shorter profiles.
+This is a semantic algebra theorem about the coded source family.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/FiniteAlgebra/TerminalRecursiveSourceProducts.lean}{143}{207}
+
+The generic spanning theorem is parameterized by
+\code{SourceCoefficientReduction}. That structure specifies the source
+spaces, a base case, membership of constructed products and a
+highest-coefficient reduction into the appropriate shorter source
+space. \code{recursive_family_spans} turns these facts into spanning
+by the exact recursive family. The interface expresses the mathematical
+reason that the recursion is complete: every nonzero source element has
+a leading term whose coefficient is accounted for by a child family.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/FiniteAlgebra/TerminalRecursiveSourceProducts.lean}{208}{239}
+
+At the reviewed revision, this source-specific reduction has an existing
+instantiation. \code{TerminalSourceBorelCoefficient.sourceCoefficientReduction}
+uses the original Borel semi-invariant spaces and proves the required
+coefficient descent. The theorem
+\code{compiled_family_spans_source_space} then states that the actual
+compiled family spans the original source space for every certified
+profile, and \code{compiled_family_span_eq_source_space} gives equality
+of the span and that space. The latter statement uses ordinary Lean
+\code{Submodule.span}, \code{MvPolynomial} and a host-level
+\code{ProfileValid} hypothesis. It is real progress in identifying the
+computed family's mathematical meaning, while remaining distinct from
+a uniform \code{Prf PRAAx} theorem about all encoded profiles.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Geometry/TerminalSourceBorelCoefficient.lean}{150}{210}
+
+The certificate branch provides a route from coefficient facts to
+object arithmetic. An integral right inverse for the marked coefficient
+table and an integral forward expansion for the original rows form a
+finite certificate. \code{accepts_signed_witnesses} reads these exact
+matrix equations in the standard model and proves acceptance of the
+coded witness tables. The search program in
+\code{TerminalIntegralCertificateSearch} searches bounded pairs of
+witness codes against the original diagram certificate and returns an
+explicit sentinel if no bounded certificate passes. Thus the original
+coefficient horizon and original diagram remain visible on both sides
+of the semantic/object boundary.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/FiniteAlgebra/TerminalIntegralCertificateAcceptance.lean}{132}{153}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/FiniteAlgebra/TerminalIntegralCertificateSearch.lean}{4}{10}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/FiniteAlgebra/TerminalIntegralCertificateSearch.lean}{59}{72}
+
+This division explains why the project contains many closely related
+files with names ending in \code{Reading}, \code{Bounds},
+\code{Search}, \code{Acceptance} and \code{Numerals}. A reading identifies
+the computed table with its mathematical object. Bounds make a finite
+search space explicit. Search chooses a candidate without an unbounded
+choice. Acceptance proves what the candidate's verified equations imply.
+A numeral bridge packages a particular closed computation as an object
+proof. Each stage preserves different information needed by the next;
+the names describe proof boundaries, not merely file-management choices.
+
+\subsection{Two matrix equations certify two different properties}
+
+The certificate interface exposes the finite linear algebra that the source construction must provide. Let $B$ be an $N\times L$ table of marked coefficient rows and $M$ an $R\times L$ table of the original increasing rows. Two signed-integer witness tables have different shapes and different purposes:
+\[
+ U\in\mathbb Z^{L\times N},\qquad Z\in\mathbb Z^{R\times N},
+ \qquad BU=I_N,\qquad ZB=M.
+\]
+The first equality certifies full row rank of the marked table. The second supplies integral expansion coefficients for the original rows. A rational spanning statement alone would not establish the second equality with integral $Z$; a full-rank statement alone would not identify the expansions. The verifier deliberately checks both.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/FiniteAlgebra/TerminalIntegralCoefficientCertificate.lean}{6}{10}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/FiniteAlgebra/TerminalIntegralCoefficientCertificate.lean}{64}{96}
+
+Each integer entry is represented as a pair of natural numbers, then embedded canonically into the Gaussian rational scalar domain. The two finite matrix equations are expressed as bounded formulas. The generic bounded-reflection theorem gives the equivalence between \code{certificateBit = one} and those formulas. \code{certificate_rank} consumes the first conjunct to prove the computed rank equation. \code{certificate_coordinate} combines rank with the second conjunct to show that the actual coordinate procedure returns exactly the signed integer stored in the corresponding cell of $Z$.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/FiniteAlgebra/TerminalIntegralCoefficientCertificate.lean}{44}{61}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/FiniteAlgebra/TerminalIntegralCoefficientCertificate.lean}{81}{115}
+
+The diagram wrapper supplies the actual coefficient tables. It derives both from the original diagram, the proposed marking, and a shared coefficient horizon. The shared horizon prevents a spurious comparison in which the two polynomials are sampled at incompatible truncations. At the public interface, \code{diagram_marked_rank_closed} and \code{diagram_coordinate_closed} universally close the corresponding implications inside iPRA. Their universal quantifiers range over the numerical diagram and witness data. Certificate acceptance remains the antecedent, exactly as expected for a verified checker.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/FiniteAlgebra/TerminalIntegralCoefficientCertificate.lean}{117}{166}
+
+
+\subsection{Diagram marking: a precise example of the uniformity boundary}
+The diagram-only construction in \href{https://github.com/VladimirReshetnikov/RH/blob/1a695e29f7581c7c845a57098698dd6c35c78c0a/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Geometry/TerminalSourceDiagramComputedSearch.lean}{\code{Terminal/Source/Geometry/TerminalSourceDiagramComputedSearch}} defines \code{originalCertifiedProfile} from the given finite prefix diagram. Its \code{prove_original_prefix_diagram_marking_search_at_numerals} takes an externally specified diagram and derives a successful closed search formula after numeral substitution. The basis is computed from the diagram: it is not an extra basis supplied by the caller. This is a strong verification of the relationship between the actual algorithm and the finite host construction.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Source/Geometry/TerminalSourceDiagramComputedSearch.lean}{117}{135}
+
+The object-level search itself is already available in \href{https://github.com/VladimirReshetnikov/RH/blob/1a695e29f7581c7c845a57098698dd6c35c78c0a/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/FiniteAlgebra/TerminalIntegralCertificateSearch.lean}{\code{Terminal/FiniteAlgebra/TerminalIntegralCertificateSearch}}. The program \code{diagramSearch} has explicit bounds and a success predicate. The module proves that a successful returned value supplies a bounded certificate, and \code{diagram_search_success_iff} characterizes success by the existence of the required bounded witness. The direction from bounded witness to success is exactly what a future uniform source theorem can use.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/FiniteAlgebra/TerminalIntegralCertificateSearch.lean}{60}{113}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/FiniteAlgebra/TerminalIntegralCertificateSearch.lean}{148}{162}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{P{.27\linewidth}Y}
+\toprule
+\textbf{Established interface} & \textbf{Meaning of the result}\\\midrule
+Computed source profile & Actual source words and finite diagram readback.\\
+Computed basis & Host proof of properties of the family associated with a given diagram.\\
+Diagram search specification & Uniform internal implication/equivalence relating a bounded witness to the returned success bit.\\
+Numeral success & Closed object proof for each externally supplied, admissible finite instance treated by the theorem.\\
+Uniform closed search & \cdecl{SourceCoefficientReductionUniqueSource}{source_search_result_closed}: one closed derivation, with all six inputs quantified in the object language, that the marking search succeeds on every valid input.\\\bottomrule
+\end{tabularx}
+\end{center}
+The 85 modules of \code{SourceCoefficientReduction*} supply this uniform closed derivation directly inside the object calculus, without quantifying over arbitrary rings or modules: the computed family has no repeated word (\cdecl{SourceCoefficientReductionSeparation}{family_no_repeats_closed}) and a bounded count (\cdecl{SourceCoefficientReductionCount}{family_count_bound}), its coefficient table is integral and pivot-triangular with an explicit bounded integer right inverse (\cdecl{SourceCoefficientReductionTriangularIdentity}{triangular_right_inverse_bounded}), and column-raising derivations prove every increasing-filling row lies in its span by uniqueness (\cdecl{SourceCoefficientReductionUniqueClass}{class_uniqueness}).
+
+
+
+
+\subsection{Local colength and change-of-level transport}
+
+The \code{HeckeColength} hierarchy develops local arithmetic for the
+source construction. Its families separate residue computations, carries,
+Smith-style matrix information and original source readback. A
+representative late theorem,
+\code{HeckeColengthAverageCandidateReading.average_orbit_candidate_det_reads},
+identifies the actually searched determinant with the selected entries
+of the original generated orbit table. This addresses the identity of
+the matrix being tested, which is indispensable before a valuation
+bound can be interpreted as a bound for the intended local object.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Source/HeckeColengthAverageCandidateReading.lean}{3}{4}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Source/HeckeColengthAverageCandidateReading.lean}{36}{60}
+
+\code{HeckeColengthAverageTraceHeadroom} gives another characteristic
+example. Its proofs lower a working-modulus comparison to the precision
+actually consumed by the quotient. A bounded signed determinant balance
+gives a valuation estimate through literal remainder arithmetic; the
+subsequent trace theorems apply this to the computed average. The
+distinction between a sufficiently large working modulus and the
+smaller precision read by a quotient prevents modular wraparound from
+being mistaken for an exact integer identity. These results are local
+components of the eventual geometric index calculation; their precise
+residue and size hypotheses remain visible in their signatures.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Source/HeckeColengthAverageTraceHeadroom.lean}{3}{8}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Source/HeckeColengthAverageTraceHeadroom.lean}{56}{123}
+
+The \code{ChangedLevel} family proves that character and evaluator
+information can be moved between levels while paying the finite Euler
+correction and preserving the stored samples. The representative
+\code{ChangedLevelCommonGridAcceptance.packet_accepts} transfers a
+common larger-level grid input to the actual retained divisor-character
+bit at a single computed resolution. Its counted version,
+\code{counted_packet_accepts}, additionally asks that the common
+resolution fit the original report's prescribed counted resolution.
+That extra comparison matters: existence of a fine enough grid somewhere
+does not establish acceptance of the exact grid the final report uses.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/ChangedLevel/Reports/ChangedLevelCommonGridAcceptance.lean}{119}{143}
+
+The module also has \code{packet_accepts_closed}, a closed object theorem
+with eleven universal binders. It universally closes a conditional
+acceptance theorem: the grid-input and size hypotheses remain inside
+the closed formula. This is a useful example of why ``closed theorem''
+and ``unconditional report production'' are different classifications.
+A closed implication is already an iPRA result, even though its
+antecedent still has to be established for an application.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/ChangedLevel/Reports/ChangedLevelCommonGridAcceptance.lean}{145}{166}
+
+\subsection{How the sibling analytic proof explains these constructions}
+
+The sibling \code{grh/Lean/grh} development states the conventional
+analytic conclusions explicitly. The half-plane version quantifies over
+every positive modulus and every Dirichlet character, and excludes the
+principal pole at $s=1$. Its critical-strip version says that a zero with
+$0<\Re s<1$ has real part $1/2$. These are Dirichlet GRH statements; the
+scope is given by their displayed Lean types. \code{Main.lean} obtains
+the half-plane theorem from \code{New.grh} and obtains the zero-on-line
+forms through the corresponding reflection/normalization results.
+\src{grh/Lean/grh/src/Statements.lean}{3}{16}
+\src{grh/Lean/grh/src/Main.lean}{4}{22}
+
+The source main inequality makes the structural correspondence with the
+arithmetic work unusually transparent. It chooses enough translated
+images of short integral forms, extracts an independent family,
+estimates the squared covolume from above by a norm bound, estimates its
+local index, and applies the long-form lower bound to the same family.
+The loss contributions are one, six and three units per target
+dimension; a rank fraction converts their sum of ten into the final
+constant eleven. \code{TerminalSignedComparison} retains exactly this
+cancellation pattern with signed natural numerators and an explicit
+rounding reserve.
+\src{grh/Lean/grh/src/New/Reduction/MainInequality.lean}{28}{65}
+\src{grh/Lean/grh/src/New/Reduction/MainInequality.lean}{85}{146}
+
+The final source theorem then makes further analytic moves. It changes
+the original modulus $q$ to $18480q$, chooses an exponent between
+$1/2$ and the real part of a hypothetical zero, obtains the required
+one-sided prime-remainder bounds, applies a zero-exclusion criterion at
+the changed level, and removes the introduced finite Euler factors.
+This explains the presence of the paired near/far remainder branch and
+the change-of-level branch in the iPRA code. Those source steps are not
+automatically performed by importing a closed arithmetic report
+receiver; their finite counterparts have their own data and
+uniformity contracts.
+\src{grh/Lean/grh/src/New/Reduction/OneSidedBound.lean}{228}{258}
+
+The correspondence is therefore mathematical and modular. The source
+proof supplies the design of a covolume comparison and one-sided
+criterion. The iPRA development supplies literal finite counterparts,
+object arithmetic for their cancellation, represented names, explicit
+cutoff and precision programs, and checked report consumers. A statement
+about the source theorem and a statement about the object-level iPRA
+judgment have different types and different proof dependencies. The
+report's role is to show how much of the bridge is implemented and where
+the current interfaces still expose input assertions.
+
+\subsection{A precise account of completed and conditional results}
+
+Several important achievements are unconditional object results, apart
+from their explicit arithmetic domain guards: the factor-degree budget;
+the exact first-layer gcd formula; the prime-product/progression
+factorization; the higher-layer bound; the exact window equivalence;
+the restoration of the elementary ranges; the finite count for large
+divisor progressions; the admissible-rank and selected-place invariants;
+and the paired integer window under its concrete source and scale
+conditions. Each proves something about the actual compiled programs,
+and each can be used without assuming the desired GRH conclusion.
+
+Other completed results are proof transformers with a remaining
+mathematical input. The terminal comparison consumes a near-full-rank
+family and upper/lower volume bounds. The named-covolume theorem
+consumes two orders on the same represented scalar. The report endpoint
+consumes four accepted report conditions, or their reduced residual
+versions. These are valuable established links, because they fix the
+precise input needed and derive all intervening comparisons. Their
+conditional status is part of their mathematical statement.
+
+A third category comprises ordinary Lean mathematics identifying or
+constructing the finite objects: natural-model readings, the semantic
+independence and spanning of source products, and analytic
+nonvanishing-to-certificate completeness results. Such theorems can
+justify a closed numeral instance. For example,
+\code{prove_grh_matrix_at_numerals_of_gridEvidence_in_range} accepts
+principal and nonprincipal character evidence for fixed Lean naturals
+$d,t$ and derives the corresponding closed matrix; when
+$t+100<d+1$, its elementary branch derives the matrix directly.
+The source explicitly quantifies those numerical inputs in Lean, while
+the result is a formula with no free object variables.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/LiteralCharacterNumeralEndpoint.lean}{24}{50}
+
+That distinction locates the present endpoint accurately. The theorem
+\code{grh_of_reports_with_computed_principal} requires a single open
+object derivation uniform in the original parameters, not a collection
+of separately closed numeral proofs. The existing code supplies the
+consumer of that derivation and a large collection of its finite
+ingredients. It also supplies semantic evidence and fixed-input bridges
+for several families. With the report-side reductions of Section~\ref{sec:report-frontier}, that uniform premise is narrowed to four finite-mesh polynomial floors (\cdecl{RetainedMeshFloorGoal}{grh_of_mesh_floors}), while the prime supply, uniform source basis, retained circle cap, and semantic biconditional are all proved unconditionally. This is the precise sense in which the development is both extensive and still conditional at its remaining open leaves.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/RetainedCharacterPerronGRHEndpoint.lean}{479}{495}
+
+\section{Finite local algebra: the Hecke-colength and Smith pipeline}
+\label{sec:hecke}
+
+The report-checking route is only one large assembly in the existing development. A second assembly constructs exact finite algebraic objects used by the source argument. The \code{HeckeColength} directory is especially instructive: its 311 modules include local residue arithmetic, source-coordinate compilation, determinant identities, a bounded Smith-style elimination, the reconstruction of the corresponding basis transformations, and carrying matrices with controlled determinant and column divisibility. These are substantial implemented mathematical components. Their organization also gives a particularly clear example of how an algorithm with variable-size data is proved correct inside iPRA.
+
+The crucial invariant throughout this family is the identity of the data being manipulated. A source matrix, its packed residue representation, its chosen pivot, its ordered list of surviving columns, and its eventual determinant must remain connected by explicit equations. An existential assertion that some matrix has a desired property would be too weak for the next consumer. This chapter follows the concrete programs and the proofs attached to them.
+
+\subsection{The finite algebra is part of the input specification}
+
+The local computation uses a prime parameter $p$, a degree parameter $D$, and a finite precision. In the paid elimination the coefficient modulus is
+\[
+ q=p^{H+1}.
+\]
+The extra unit in the exponent is essential: the determinant is paid at exponent $H$, while arithmetic takes place at the strictly larger modulus $p^{H+1}$. The code forms a prescribed monic word, its multiplication tensor \code{monicProductWord}, and the associated residue packet \code{rawPacketFromTensor}. The packet fixes the coefficient modulus, the width of the residue basis, its product table, and its distinguished unit vector. The computation therefore proceeds in a specific finite algebra, with a specific coefficient representation.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Smith/Elimination/HeckeColengthSmithEliminationDeterminant.lean}{97}{107}
+
+One recurring hypothesis is
+\[
+ \code{firstMonicIrreducibleWord}(p,D)<p^D.
+\]
+It is the success condition of the bounded search for the monic word. The parameter $D\geq 1$ and the positive packet prime-test condition are also explicit proof arguments. Theorems in this family should be read with those arguments attached. A calculation in an abstract field does not silently replace the bounded word search, and a proof for fixed numerals does not silently supply a uniform proof of search success for every object variable.
+
+The representation is flexible about its eventual mathematical realization. The final reading theorem is stated for an arbitrary commutative ring $K$, a ring homomorphism from the residue coefficient ring, and an element satisfying the prescribed monic relation. It does not require that every ambient ring used in the proof is a field. This is useful because exact finite calculations, their standard-model meanings, and their eventual application to source coefficient spaces can be organized separately while retaining the same multiplication tensor.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Smith/Projection/HeckeColengthSmithPaidQuotientFactorization.lean}{50}{78}
+
+\subsection{An explicit four-register elimination state}
+
+The program \code{smithState A n e V} is a packed tuple with four fields:
+\begin{center}
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+Field & Meaning \\
+\midrule
+$A$ & The current packed square residue matrix. \\
+$n$ & Its live width. \\
+$e$ & The accumulated sum of the extracted pivot valuations. \\
+$V$ & The signed product of the original, unnormalized pivot cells. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Field-reading and field-congruence theorems are object derivations, so later proofs can substitute equal states and read their components inside the arithmetic calculus.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Smith/Elimination/HeckeColengthSmithElimination.lean}{26}{44}
+
+For a live width $n=m+1$, \code{smithAdvance} performs the following concrete computation. It flattens the matrix, selects a position of minimum capped valuation, recovers the row and column by quotient and remainder, applies the prescribed two-sided clearing operation, and deletes that row and column in the original order. It increments the exponent register by the selected minimum. It multiplies the pivot-product register by the original pivot cell, with the cofactor sign determined by the parity of the pivot row plus pivot column. The next width is $m$.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Smith/Elimination/HeckeColengthSmithElimination.lean}{55}{78}
+
+In explanatory notation, the update has the form
+\[
+ (A,m+1,e,V)\longmapsto
+ \bigl(A',m,e+\nu,\ V\cdot(-1)^{r+c}A_{r,c}\bigr),
+\]
+where every operation on the right is the specified residue program. This is a mathematical description of the stored terms; it should not be read as an invitation to substitute another pivot strategy or an arbitrary smaller matrix. The proof later depends on this exact choice, including the original column addresses and the sign.
+
+The outer iteration \code{smithElimination} is built with the library's primitive-recursion constructor \code{rec2}. Its zero equation supplies the initial matrix, original width, zero exponent, and supplied initial unit. Its successor equation is precisely the application of \code{smithAdvance} to the previously computed state. These two equations are proved in \code{Prf PRAAx}; they are the induction interface for all subsequent invariants.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Smith/Elimination/HeckeColengthSmithElimination.lean}{80}{122}
+
+\subsection{Why the determinant invariant includes the remaining matrix}
+
+The central term is \code{smithStateDeterminant}. It multiplies the current pivot-product register by the determinant of the current live matrix, using the same residue multiplication table and unit:
+\[
+ I_s=V_s\det(A_s).
+\]
+Keeping this product, rather than only a determinant or only the pivot product, makes the one-step Laplace identity fit the bounded recurrence. Initially it represents the supplied unit times the original determinant. At the last live stage the remaining matrix has width zero; its determinant is the unit, leaving the accumulated signed pivot product.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Smith/Elimination/HeckeColengthSmithEliminationDeterminant.lean}{41}{51}
+
+There are two useful forms of the determinant theorem. The first consumes a live-prefix condition: every selected minimum before the chosen stage is strictly below the precision cap. The second consumes a payment equation for the original determinant. The payment itself supplies the strictness needed at every pivot. Both forms preserve the same invariant at each stage $N\leq n$.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Smith/Elimination/HeckeColengthSmithEliminationDeterminant.lean}{63}{86}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Smith/Elimination/HeckeColengthSmithEliminationDeterminant.lean}{160}{188}
+
+The payment predicate \code{smithDeterminantPaid P C p H det W} is the residue equation
+\[
+ \mathrm{det}\cdot W=p^H\,1
+ \quad\text{in the specified algebra modulo }p^{H+1}.
+\]
+The right side is a literal scalar multiple of the constant-basis unit. It is not an unspecified nonzero element and not a real-valued lower bound. This particular equation is strong enough to rule out a pivot whose valuation is capped at the larger precision. In the proof of the induction step, the old invariant first transports the original payment to the current determinant product. The paid-pivot lemma then proves that the selected minimum is strict. Only then is the exact one-step determinant identity applied.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Smith/Elimination/HeckeColengthSmithEliminationDeterminant.lean}{128}{158}
+
+This is an instructive proof design. The algorithm is total as a primitive-recursive term, including degenerate inputs. Its useful mathematical behavior is proved under explicit canonical-input and payment hypotheses. The proof does not make termination depend on an informal assertion that a good pivot will eventually be found. Its iteration bound is supplied in advance, while the payment controls the validity of each live step.
+
+\subsection{The quantifier-free invariant behind the exponent budget}
+
+The exponent proof strengthens its induction hypothesis. It maintains both
+\[
+ e_s\leq H
+ \qquad\text{and}\qquad
+ \forall l<d:\quad (V_s)_l<Q\ \text{ and }\ p^{e_s}\mid(V_s)_l.
+\]
+The second clause includes both canonical coordinate bounds and divisibility. It is represented by the equality of \code{residueFactorBit} to one. Consequently the whole state invariant is a quantifier-free formula, even though its intended reading refers to all coordinates in a finite vector. The reflection theorem for the bit gives access to individual coordinate divisibility when the proof needs it. This is a concrete use of finite testing to fit the induction restriction of iPRA.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Smith/Elimination/HeckeColengthSmithEliminationExponent.lean}{40}{75}
+
+The successor proof combines the current determinant payment, the coordinate factor already extracted from the previous pivot product, and the exact selected pivot. The resulting bound concerns the program's actual register. A separate theorem identifies the literal sum of the emitted exponent word with that register. The exported \code{monic_smith_paid_exponent_word_sum} then derives
+\[
+ \sum_{i<n} e_i\leq H
+\]
+for the entire computed elimination, under the prime, positive-degree, search-success, canonical-input, and determinant-payment hypotheses.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Smith/Elimination/HeckeColengthSmithEliminationExponent.lean}{83}{101}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Smith/Elimination/HeckeColengthSmithEliminationExponent.lean}{129}{171}
+
+Several logically different achievements meet here: a primitive-recursive exponent generator; a uniform arithmetic invariant for that generator; a readback identity between its output word and its accumulated register; and a numerical budget controlled by the supplied determinant payment. Counting all four as one generic ``Smith normal form lemma'' would hide most of the work that makes the result usable downstream.
+
+\subsection{Finishing the determinant readback at the original coordinates}
+
+The theorem \code{monic_smith_final_product_reads_determinant_at} is an endpoint with a particularly transparent proof. At exactly $n$ steps, the width theorem gives $n\monus n=0$. The determinant of the empty matrix is the unit. The preserved state determinant therefore equates the final pivot product times the unit with the original determinant times the unit. The proof then removes these unit factors using the actual residue-coordinate bounds and the verified unit laws.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Smith/Elimination/HeckeColengthSmithFinalDeterminant.lean}{43}{98}
+
+The conclusion is stated at each live coordinate $l$ of the same residue basis:
+\[
+ \operatorname{entry}(V_n,l)
+ =\operatorname{entry}(\det(A_0),l).
+\]
+This coordinate form is deliberate. Packed words and residue vectors can have different syntactic presentations; the exact coordinate equation is the appropriate interface for later readings. The proof includes the canonical-remainder facts needed to turn equality in the arithmetic of residues into equality of the stored digits.
+
+The method can be read as a four-stage derivation trace:
+\begin{enumerate}
+\item The recurrence computes the same state used by the induction theorem.
+\item The width invariant identifies the terminal residual matrix as empty.
+\item The determinant invariant identifies the full product before any interpretation in another ring.
+\item Coordinate reduction and unit identities yield the exact output digits.
+\end{enumerate}
+Every stage is already an object-level theorem. The remaining caller responsibilities are the explicit assumptions of the endpoint, especially the original determinant payment and the prescribed-word search condition.
+
+\subsection{Reconstructing the factorization of the original matrix}
+
+The elimination is accompanied by substantial reconstruction machinery. The \code{Projection} subdirectory tracks the original column addresses through deletion, proves that deleted addresses do not reappear, constructs their emitted order as a permutation, and relates the evolving matrix to a left transformation of the original source. The \code{Inverse} subdirectory runs a backward reconstruction with the corresponding inverse shears. These are the ingredients that allow the final certificate to describe the original matrix, rather than merely a sequence of reduced matrices.
+
+The most compact statement of the outcome is the standard-model theorem
+\code{read_paid_smith_factorization_in_prescribed_quotient}. In one realization of the prescribed monic quotient, it produces a column permutation $\sigma$, a realized emitted basis matrix $G$, and a realized normalized matrix $B$ such that
+\[
+ (GA)_{\mathrm{id},\sigma}
+ =\operatorname{diag}(p^{e_0},\ldots,p^{e_{n-1}})B.
+\]
+Both $\det G$ and $\det B$ are units. The permutation is identified with the original emitted-column program. The exponents are read from the same emitted exponent word, and all matrices use the same specified power family. This is an exact factorization with provenance for every factor.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Smith/Projection/HeckeColengthSmithPaidQuotientFactorization.lean}{54}{78}
+
+The direction of the semantic bridge matters. This theorem takes object proofs of primality, degree, search success, canonical form, and payment, together with a valuation satisfying the object context. It applies \code{naturalTerms_sound} and the proved reading lemmas to obtain a matrix theorem in $K$. The body verifies that the prescribed multiplication tensor really is multiplication in the chosen power family, identifies the unit, and then invokes the three established reading results for the permutation, determinants, and normalized projection.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Smith/Projection/HeckeColengthSmithPaidQuotientFactorization.lean}{79}{144}
+
+Here the power family $1,a,\ldots,a^{d-1}$ need not be linearly independent in the chosen ring $K$. The reading theorem only assumes its monic relation and the specified coefficient homomorphism. A genuine module basis enters the closed-input bridge below, where recovering coordinate equality from a semantic equality needs that stronger information.
+
+Thus the algebraic interpretation is already organized around the actual arithmetic computation. It is not simply an invocation of an unrelated abstract Smith theorem followed by a claim that the program must behave similarly. Conversely, the conclusion of this particular theorem is a Lean matrix theorem; it should not be relabeled as a new universally quantified object derivation. Its role is to certify the meaning of the previously constructed arithmetic objects.
+
+\subsection{A complete fixed-input bridge back into iPRA}
+
+The module \code{HeckeColengthMarkedSmithNumerals} combines the preceding components for closed terms. Its theorem \code{prove_marked_smith_at_numerals} takes the concrete source matrix and payment word, a basis for a realization of the finite algebra, and equations identifying the packed entries with that source. From the semantic source equality
+\[
+ \det(\text{source})\cdot\text{multiplier}=p^H
+\]
+in that realization, it produces two object-level conclusions: the computed exponent-word sum is at most $H$, and each final pivot-product coordinate equals the corresponding original determinant coordinate.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Smith/Elimination/HeckeColengthMarkedSmithNumerals.lean}{50}{80}
+
+The proof first establishes positivity of the coefficient modulus from the supplied prime proof. It then calls the numeral payment theorem, which uses the exact closed representation to obtain the arithmetic payment. The initial-state payment lemma and the automatically proved canonical form of the packed source matrix supply the remaining computational invariants. Finally the generic exponent and determinant theorems are instantiated on those same closed inputs.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Smith/Elimination/HeckeColengthMarkedSmithNumerals.lean}{81}{93}
+
+This is real integration across the representation boundary: the conclusion contains empty-context iPRA proofs, not just truth of a residue equation. Its exact scope is also visible in the type. All arithmetic arguments here are \code{PTm 0}; the result is a constructor for fixed closed inputs. A theorem returning such a proof for every externally supplied source matrix is not thereby a single iPRA proof universally quantifying over arbitrary encoded source matrices. Both forms are valuable, and the existing module states which one it provides.
+
+\subsection{Carrying a rectangular family with the same determinant}
+
+The \code{Carry} family addresses a related but different task. A computed coefficient matrix must impose prescribed prime-power restrictions on a rectangular source family while controlling its own determinant. The theorem
+\code{monic_rectangular_coefficient_certificate_at} concerns the literal matrix \code{rectangularCoefficientPrefix}, not a separately selected witness.
+
+If the prescribed exponent sum is at most $H$, it proves, at a live residue coordinate, both that the determinant of the carrying matrix is the scalar $p^{\sum e_j}$ and that column $j$ of its product with the original source matrix is divisible by $p^{e_j}$. Again the coefficient arithmetic uses precision $p^{H+1}$. The theorem combines the already established determinant calculation and column-restriction theorem, with the same input matrix, product table, and exponent word.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Carry/HeckeColengthRectangularCertificate.lean}{32}{56}
+
+This pairing of conclusions is important for the global argument. Divisibility constraints alone would not control the cost of imposing them. A determinant estimate alone would not ensure that the chosen matrix carries the required family. The implemented certificate keeps the restrictions and determinant on one constructed object. The source/terminal branch can therefore use the local arithmetic without inventing an identification between independently chosen witnesses.
+
+\subsection{An explicit inverse for the normalized projection determinant}
+
+The projection layer also proves an invertibility result with a concrete inverse term. \code{monic_smith_paid_normalized_suffix_inverse} treats the trailing square determined by a backward suffix length. Its inductive step uses the proved clearing of that suffix and the unit property of its normalized diagonal entry. The base case is the empty determinant. At full length, \code{monic_smith_paid_normalized_determinant_inverse} identifies the suffix determinant with the full residue determinant and obtains
+\[
+                   \det(N)\cdot\mathrm{inverse}(N)=\mathbf1
+\]
+in the packet's residue algebra.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Smith/Projection/HeckeColengthSmithNormalizedDeterminant.lean}{43}{82}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Smith/Projection/HeckeColengthSmithNormalizedDeterminant.lean}{82}{112}
+
+The same canonical-input, paid-determinant and monic-field conditions remain in the theorem. Its value is the explicit connection among the emitted basis, the normalized projection, the original row and column addresses, and the finite inverse program. An approximate numerical determinant estimate would not supply this residue inverse identity. The local arithmetic here is exact even though other branches of the GRH development work with approximating Gaussian names.
+
+
+\subsection{Retained exponent words identify the original source entries}
+
+The \code{Source} modules are largely concerned with readback: showing that a packed local matrix computes the intended source expression. The exponent enumeration provides a clean example. An exponent array has one block for each Frobenius letter and one coordinate for each variable in that block. Its lower-level encoding uses radix $n+2$ for total degree $n$ and letter-major address $b+Ks$. The acceptance formula requires each block's digit sum to be exactly the specified degree. A filtered enumeration retains precisely those valid words, in increasing numerical order, and proves length, live-entry bounds and validity.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Source/HeckeColengthExponentWords.lean}{5}{11}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Source/HeckeColengthExponentWords.lean}{36}{68}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Source/HeckeColengthExponentWords.lean}{122}{190}
+
+The semantic reading identifies this retained order with the finite type of homogeneous exponent arrays. The original depth weight is then computed from the same digits, the parity of the letter, an initial parity bit, and a prescribed cut. In \code{read_generated_retained_source_entry}, both left and right letter slices use the same equivalence between retained words and exponent arrays. The conclusion reads the packed entry as an exact nested sum over the original edges and exponent arrays, with the factor $p^{\mathrm{depth}}$ on each term.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Source/HeckeColengthRetainedSourceReadback.lean}{36}{87}
+
+The theorem retains source-specific hypotheses for the coefficient-basis multiplication table, edge enumeration, class labels, transitions, and both letter slices. It eliminates separate exponent-word and depth-readback hypotheses by deriving them from the actual retained enumeration. This is a useful way of measuring existing progress: a generic readback theorem requires many identifications, and a more specialized theorem discharges a particular set of them while keeping the others visible. The result is an ordinary Lean equality in a supplied commutative ring; its statement should not be relabeled as a universal iPRA source-realization theorem.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Source/HeckeColengthSourceReadback.lean}{34}{91}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Source/HeckeColengthRetainedSourceReadback.lean}{80}{90}
+
+
+\subsection{What this family contributes to the existing proof}
+
+The Hecke-colength development provides a concrete local-algebra toolkit with three layers of outputs. Its first layer is executable arithmetic: bounded searches, monic tensors, residue words, pivot selection, ordered deletion, iteration, emitted exponents, and carrying matrices. Its second layer is uniform object derivations for these programs, including determinant preservation, exponent budgets, canonical coordinates, and divisibility. Its third layer reads the same programs as finite algebra and matrix constructions, and in selected closed-input situations transfers semantic source equations back into object proofs.
+
+The value of the family lies in these explicit connections. It supplies precisely the kind of finite, source-preserving algebra that a reconstruction of the analytic proof needs. Its statements retain the source hypotheses needed by each construction, and the later terminal/volume chapters explain where those local outputs are assembled. The appropriate unit of progress is a completed constructor together with its proved equations and reading theorem; neither the directory's size nor a theorem's use of the word ``Smith'' captures that structure.

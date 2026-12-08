@@ -1,0 +1,48 @@
+\section{Zero exclusion and staged finite continuation}
+\label{sec:zero-exclusion}
+
+The cofinal estimate bounds the positive part of a centred prime remainder, whereas the report branch requires lower bounds on finite-mesh polynomial values. In the reference proof, Landau's theorem bridges the two: the Laplace transform of a positive density continues analytically along the real axis as long as it remains bounded, so an off-line zero produces a pole contradiction. The completion modules formalize this continuation mechanism in \IPRA{} and connect it to the cofinal estimate on a scale block.
+
+\subsection{Abstract and concrete finite continuation}
+
+\paragraph{Abstract step and iteration (\cmod{FinitePolePilotDisk}, \cmod{FinitePolePilotIteration}, \cmod{FinitePolePilotBox}).}
+For arbitrary positive weight and argument programs, \cdecl{FinitePolePilotDisk}{disk_agreement_at} proves one continuation step: a germ polynomial bounded on $|z|\le 4$ that agrees to $2^{-p}$ with the long window on $|z|\le 1/8$ agrees to $2^{-k}$ with the short window on $|z-1/2|\le 1/8$, given positivity and a floor on the far arguments. \cdecl{FinitePolePilotIteration}{continuation_iteration} iterates this step over an object-quantified number of stages, computing the required earlier accuracies backwards via \code{Foundations/BackwardDemand}. \cdecl{FinitePolePilotBox}{witness_contradiction} bounds the finite transform with unit phases by $2(B+1)$, turning any larger lower bound into a contradiction.
+
+\paragraph{Instantiation on the prime-remainder Laplace quadrature (\cmod{ActualLaplaceStep}, \cmod{ActualLaplaceIteration}, \cmod{ActualLaplacePole}, \cmod{ActualScheduleAssembly}).}
+These modules instantiate the abstract continuation at the actual dyadic Laplace quadrature of the prime remainder. Positivity comes from the existing \code{positive_grid}; the far-argument floor uses a new lower bound on the floor-quotient harmonic sum (\cdecl{ActualLaplaceFarNode}{harmonic_doublings}). \cmod{ActualScheduleClock} and \cmod{ActualScheduleWindow} supply a concrete schedule (demand $10m$, degree $2m-1$, cap independent of demand) satisfying the clock guards by construction. Because a far-node guard and a near-row cap cannot hold simultaneously at \emph{every} demand for a fixed datum, \cmod{ActualScheduleOnSchedule} restates the iteration so stage inputs are required only along the backward demand schedule.
+
+\subsection{Connecting the cofinal estimate into staged continuation on a scale block}
+
+Positivity (\code{positive_grid}) requires \code{nearRows}: the near power bound at every node cutoff of a grid. Two subtleties separate this from the cofinal estimate: (1) the node cutoffs vary with a bound index while the cofinal bound is stated in one variable, resolved by packing the cutoff into the input (\cdecl{NearRowsCofinal}{moving_power_at}); and (2) the cofinal estimate at cutoff $n$ refers to the source configured for $n$ (whose scale, mesh, factorial horizon, and centres move with $n$), whereas a Laplace grid freezes them.
+
+Inside one scale block $[2^{eJ}, 2^{e(J+1)})$, this retiming gap closes with no new analysis: \cdecl{NearRowsBlockScale}{quotient_log_unique} proves that $\lfloor b(k)/e\rfloor = J$ throughout the block, so all cutoffs share the same chosen scale, and \cmod{NearRowsBlockTower} carries equal scales through \code{originalSource} to equal mesh, horizon, and centres. \cdecl{NearRowsBlockGrid}{near_rows_of_block} derives \code{nearRows} for a frozen block grid with no retiming hypothesis.
+
+The five \code{BlockCover*} modules then feed this directly into the staged continuation:
+\begin{itemize}
+\item \cdecl{BlockCoverStage}{near_rows_stage} transfers the near rows of the base grid to every stage grid (whose node cutoffs, source, centres, and near order agree with the base grid).
+\item \cdecl{BlockCoverFloor}{final_window_le} and \cdecl{BlockCoverFloor}{stage_guards} show that the schedule's argument floors decrease with the stage, so every stage window lies inside the first window and all stage grid guards follow from one room condition at the base datum.
+\item \cdecl{BlockCoverGuard}{block_high} and \cdecl{BlockCoverGuard}{first_cutoff_low} establish the block bounds from $2 k_0 < 2^{e(J+1)}$ and $d+1 \le e(J+1)$.
+\item \cdecl{BlockCoverPole}{block_pole_contradiction} (and \cdecl{BlockCoverPole}{first_block_pole_contradiction}) yields the pole contradiction for the stage family of a frozen block grid with the near rows supplied directly by the hypotheses of the cofinal bound—chiefly the scalar inequality $T\le W+10\,U$—at the node cutoffs.
+\end{itemize}
+This is the first theorem in which the determinant branch directly drives the zero-exclusion mechanism.
+
+\subsection{Deriving chart overlap from a wider-disk germ cap}
+
+In the initial pilot, consecutive chart overlap (\code{quadratureOverlap}) could not be derived with a germ cap on $|z|\le 4$: after recentring, the coefficients decay like $28^{-j}$ against a precision payment of $5(d+1)$ bits, and $\log_2 28 < 5$. The four \code{WideCap*} modules resolve this quantitative obstruction by taking the germ cap on the disk of radius $32$, which gives $2^{-7}$ decay per degree:
+\begin{itemize}
+\item \cmod{WideCapCoefficients} derives coefficient caps for the quadrature window (\cdecl{WideCapCoefficients}{moment_cap}, \cdecl{WideCapCoefficients}{low_caps}, \cdecl{WideCapCoefficients}{high_caps}) and recovers the radius-$4$ cap (\cdecl{WideCapCoefficients}{pilot_cap}).
+\item \cmod{WideCapTruncation} bounds the recentred coefficients and tail $T_h(v) = \sum_{h\le i\le d} r_i v^i$ via $\binom{e}{i}4^{e-i}4^i \le 8^e$, giving $|T_h(v)|\le 2^{-s}$ on the unit disk whenever $(d+1)^2(B+1)2^s \le 2^{7h}$ (\cdecl{WideCapTruncation}{truncation_bound}).
+\item \cmod{WideCapOverlap} proves the schedule degree relations (\cdecl{WideCapOverlap}{schedule_orders}) and derives consecutive overlap from truncation, a truncation guard, and \cdecl{WideCapOverlap}{chartRecentring} (\cdecl{WideCapOverlap}{concrete_overlap}).
+\item \cmod{WideCapAssembly} restates the iteration so stage inputs are assumed only where the stage observation holds (\cdecl{WideCapAssembly}{observed_continuation_iteration}), yielding \cdecl{WideCapAssembly}{wide_pole_contradiction} without the \code{quadratureOverlap} hypothesis.
+\end{itemize}
+
+\subsection{Remaining open zero-exclusion obligations}
+
+Five substantial obligations remain to close the bridge from the cofinal estimate to the four report mesh floors:
+\begin{enumerate}
+\item \textbf{Good auxiliary quadratic twist (Z0).} Nothing exists in \IPRA{} beyond table arithmetic for real characters; the reference proof selects a prime $d \equiv q_0/2 - 1 \pmod{q_0}$ ($q_0 = 18480q$) whose twists of all original characters are nonvanishing on a half-strip\src{grh/Lean/grh/src/New/Reduction/OneSidedBound.lean}{230}{255}, using two non-effective steps.
+\item \textbf{Wide-disk germ inputs and pole test.} The germ coefficient table, its cap on $|z|\le 32$, agreement to the right of $1$, and the lower bound on the phase-modulated shifted sum (the pole test) remain hypotheses.
+\item \textbf{Recentring and truncation guards.} \cdecl{WideCapOverlap}{chartRecentring} (algebraic expansion of the recentred chart plus consecutive-stage kernel comparison) and \cdecl{WideCapOverlap}{truncationGuard} at every stage remain open, together with the base-datum guards of \cmod{BlockCoverPole}.
+\item \textbf{Cross-block windows.} A Laplace window that crosses a scale-block boundary $[2^{eJ}, 2^{e(J+1)})$ needs a comparison of smoothed prime remainders at two different meshes.
+\item \textbf{Root clearance and mesh-floor routing (Z2--Z3).} Turning the zero-exclusion contradiction into \cdecl{PrincipalSourceFloor}{SourceNodeFloor} and \cdecl{RetainedMeshFloorGoal}{RetainedMeshFloor} at the cutoffs $N$ and $2N$ remains open.
+\end{enumerate}

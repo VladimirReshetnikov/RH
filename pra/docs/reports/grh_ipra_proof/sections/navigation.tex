@@ -1,0 +1,55 @@
+\section{Source navigation and glossary}
+\label{sec:navigation}
+
+\subsection{Practical reading sequence}
+
+The paths below omit the prefix \code{pra/Derivations/Lean/IPRADerivations/} unless another root is noted.
+
+\begin{longtable}{P{0.46\textwidth}P{0.46\textwidth}}
+\toprule
+Starting file & What to inspect first \\
+\midrule\endfirsthead
+\toprule Starting file & What to inspect first \\\midrule\endhead
+\code{ConciseIPRA/Deduction.lean} (in \code{pra/ConciseIPRA/Lean/}) & Constructors of \code{Prf}, quantifier rules, equality, and \code{substWeaken}. \\
+\code{ConciseIPRA/PR.lean} (in \code{pra/ConciseIPRA/Lean/}) & Primitive-recursive symbols, defining axioms, and quantifier-free induction. \\
+\code{Core/Quotient.lean}, \code{Core/Integers.lean} & Quotient \code{Q Gamma}, ring of differences \code{Groth (Q Gamma)}, and \code{ZT}. \\
+\code{Core/OrderCertificates.lean}, \code{Core/Search.lean} & Slack certificates, bounded witnesses, and proof-producing tactics. \\
+\code{Foundations/BoundedSyntax.lean} & Bounded formula syntax \code{BFm} and binder-preserving Boolean reflection. \\
+\code{AnalyticNumberTheory/Riemann/Hypotheses.lean} & Literal definitions of \code{RiemannIPRA.RH}, \code{GRH}, and \code{ERH}. \\
+\code{AnalyticNumberTheory/Riemann/StandardReading.lean} & Natural-term model, \code{grh_reading}, and standard-model soundness. \\
+\code{GRH/Primes/Bounds/SieveWindowEndpoint.lean} & Internal equivalence \code{exact_sieve_window_equiv} and guarded window receiver. \\
+\code{GRH/Primes/Progressions/RetainedCharacterPerronGRHEndpoint.lean} & Four residual report predicates and \code{grh_of_reports_with_computed_principal}. \\
+\code{GRH/Completion/RetainedMeshFloorGoal.lean} & Report-side frontier \code{grh_of_mesh_floors} from four finite-mesh polynomial floors. \\
+\code{GRH/Completion/CompletionFrontier.lean} & Earlier report-side frontier \code{grh_of_floors_and_guards}. \\
+\code{GRH/Characters/Tables/GeneratedExponentTables.lean} & Generated character packets, validity tests, and semantic character bridge. \\
+\code{GRH/Evaluators/Principal/Taylor/PrincipalTaylorScheduledTable.lean} & Scheduled Taylor table, lookup, canonicality, and complex readback. \\
+\code{GRH/Certificates/Reports/RightGridVertexMargin.lean} & Exact budget and error hypotheses producing literal vertex guards. \\
+\code{GRH/Primes/Windows/PrimeRemainderPairedIntegerWindow.lean} & Single computed far cutoff for paired signed remainders. \\
+\code{GRH/Primes/Windows/PrimeRemainderCofinalNearScale.lean} & Explicit cutoff selection and conditional cofinal power bound. \\
+\code{GRH/Terminal/Comparison/TerminalSignedComparison.lean} & Common-volume cancellation, rank fraction, and constant-11 reserve. \\
+\code{GRH/Completion/TerminalScalarReduction.lean} & Equivalence of \code{terminalComparisons} with $T\le W+10\,U$ and \code{near_bound_of_scalar}. \\
+\code{GRH/Completion/PrimeWindowTowerFinalSupply.lean} & Unconditional fixed-base prime supply \code{tower_supply}. \\
+\code{GRH/Completion/CyclotomicRowsDivisorLevel.lean} & Final principal level with discriminant rows computed from a monic integer divisor. \\
+\code{GRH/Completion/SourceCoefficientReductionUniqueSource.lean} & Closed uniform marking-search success \code{source_search_result_closed}. \\
+\code{GRH/HeckeColength/Smith/Elimination/HeckeColengthSmithElimination.lean} & Packed four-field Smith state and bounded transition. \\
+\code{GRH/Completion/BlockCoverPole.lean} & Cofinal estimate feeding staged continuation on a scale block (\code{block_pole_contradiction}). \\
+\code{GRH/Completion/WideCapAssembly.lean} & Staged continuation deriving chart overlap from a radius-$32$ germ cap (\code{wide_pole_contradiction}). \\
+\code{GRH/Completion/SemanticForward.lean} & Standard-model biconditional \code{literal_grh_iff_dirichlet_grh}. \\
+\code{Checks/Axioms.lean} & Automated module-based metatheoretic axiom audit. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Compact glossary}
+
+\begin{description}[style=nextline,leftmargin=1em,labelindent=0pt]
+\item[Object theory.] The embedded first-order arithmetic calculus \code{Prf PRAAx}.
+\item[Metatheory.] Lean mathematics used to define syntax, construct proof-producing functions, and state standard-model theorems.
+\item[Open formula / closed formula.] A formula with free object variables (\code{Fm PTm n}, $n>0$) versus a sentence (\code{Fm PTm 0}). An empty context \code{[] |- phi} can still contain an open formula or a conditional implication.
+\item[Conditional constructor.] A Lean theorem accepting proof arguments and returning an object derivation; every unproved input stays visible in its type.
+\item[Reading theorem.] A standard-model theorem identifying a compiled term, word, sample, or matrix with its intended mathematical object.
+\item[Name.] A fixed primitive-recursive observation program with numerical data and a proved approximation contract.
+\item[Clock or schedule.] An explicit primitive-recursive choice of precision, Taylor length, denominator, or cutoff together with a proof that it pays the required error.
+\item[Retained ordinal.] An index in the generated character list surviving the finite validity filter.
+\item[Payment.] An arithmetic inequality or residue equation proved sufficient to absorb a designated approximation error or determinant cost.
+\item[Source identity.] A proved equality tying an encoded object used by a consumer back to the exact mathematical data produced upstream.
+\end{description}

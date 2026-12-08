@@ -1,0 +1,32 @@
+# Dirichlet GRH in iPRA: Architecture, Existing Derivations, and Completion Roadmap
+
+Back to [`pra/docs/reports/README.md`](../README.md).
+
+**PDF:** [`report.pdf`](report.pdf) | **Source:** [`report.tex`](report.tex)
+
+## What this report covers
+
+This unified document describes both the existing Lean formalization under [`pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/README.md) and the remaining work needed to construct a closed, unconditional derivation `Prf PRAAx [] RiemannIPRA.GRH`. Each mathematical subsystem is covered once — presenting what is proved, by which methods, and what remains open — so new Lean commits update a single place.
+
+- **Pinned revision:** `1a695e29f758` (8 December 2026; 2,911 Lean files in the GRH subtree, including 296 in `GRH/Completion`).
+- **Key checked frontiers:**
+  - *Report branch:* `RetainedMeshFloorGoal.grh_of_mesh_floors` derives `Prf PRAAx [] RiemannIPRA.GRH` from four finite-mesh polynomial floors (`SourceNodeFloor` and `RetainedMeshFloor` at $N$ and $2N$).
+  - *Determinant / cofinal branch:* `TerminalScalarReduction.near_bound_of_scalar` reduces the cofinal prime-remainder estimate to one scalar inequality `T ≤ W + 10 U`; the uniform source basis (`SourceCoefficientReductionUniqueSource`), fixed-base prime supply (`PrimeWindowTowerFinalSupply`), and monic-divisor discriminant rows (`CyclotomicRowsDivisorLevel`) are proved.
+  - *Zero-exclusion continuation:* `BlockCoverPole.block_pole_contradiction` connects the cofinal estimate into staged continuation on a scale block, and `WideCapAssembly.wide_pole_contradiction` derives chart overlap from a radius-32 germ cap.
+  - *Semantic equivalence:* `SemanticForward.literal_grh_iff_dirichlet_grh` proves the biconditional with conventional Dirichlet GRH in the standard model, independently of `grh/Lean/grh`.
+- **Work packages:** 37 packages tracked in [`artifacts/work_packages.csv`](artifacts/work_packages.csv) and [`artifacts/work_packages.json`](artifacts/work_packages.json) (14 done, 3 partly done, 10 reduced to named hypotheses, 10 open).
+
+For live progress beyond the pinned revision, see [`pra/Derivations/GRH-CLAIMS.md`](../../../Derivations/GRH-CLAIMS.md).
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| [`report.tex`](report.tex), [`report.pdf`](report.pdf) | Main XeLaTeX driver and compiled PDF. |
+| `sections/` | 12 unified section files covering executive overview, status, foundations, arithmetic target, certificates/contours, report branch, source/Hecke, determinant branch, zero exclusion, semantic equivalence, roadmap/validation, and appendices. |
+| `generated/` | Generated LaTeX tables (`work_package_status.tex`, `work_packages.tex`). |
+| `artifacts/` | Machine-readable work-package registry (`work_packages.csv`, `work_packages.json`) and anchor check records. |
+| `figures/` | Family import heatmap (`family_imports.*`); architectural and status diagrams are rendered natively via TikZ in the LaTeX source. |
+| `scripts/` | Registry builder (`build_plan_artifacts.py`), anchor and completion-reference verifiers (`check_source_anchors.py`, `check_completion_refs.py`), source census (`audit_sources.py`), and expository arithmetic checks. |
+| [`verification/`](verification/README.md) | Recipe (`CheckExistingEndpoints.lean`, `reproduce_lean_checks.sh`) for printing endpoint types and axioms in Lean. |
+| `build.sh` | Regenerates tables, optionally checks source anchors and completion refs against a checkout, and compiles `report.pdf` with XeLaTeX. |

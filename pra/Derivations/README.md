@@ -35,8 +35,7 @@ lake build IPRADerivations
 | [`NUMBER-THEORY-CLAIMS.md`](NUMBER-THEORY-CLAIMS.md) | Audit of all 106 theorem environments in the number theory survey packet. |
 | [`../docs/reports/ipra_proofs_structure/`](../docs/reports/ipra_proofs_structure/README.md) | Report on the general architecture of iPRA proofs in this library. |
 | [`../docs/reports/ipra_source_guide/`](../docs/reports/ipra_source_guide/README.md) | Area-by-area architectural survey of `IPRADerivations`. |
-| [`../docs/reports/grh_ipra_proof_guide/`](../docs/reports/grh_ipra_proof_guide/README.md) | Guide to the existing parts of the GRH-in-iPRA proof. |
-| [`../docs/reports/grh_ipra_proof_plan/`](../docs/reports/grh_ipra_proof_plan/README.md) | Remaining work, 37 work packages, and current frontier for GRH in iPRA. |
+| [`../docs/reports/grh_ipra_proof/`](../docs/reports/grh_ipra_proof/README.md) | Unified guide and completion roadmap for the GRH-in-iPRA proof (existing derivations, 37 work packages, and current frontier). |
 | [`../docs/reports/ipra_derivations_simplification_2026-12-05/`](../docs/reports/ipra_derivations_simplification_2026-12-05/README.md) | Proof-engineering guide for shortening existing derivations without changing statements. |
 
 ## Library layout

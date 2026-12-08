@@ -1,0 +1,19 @@
+{
+  "scope": "Expository arithmetic only; not Lean verification or GRH computation.",
+  "modulus_three_character_code": {
+    "digits": [
+      0,
+      1,
+      2
+    ],
+    "radix": 3,
+    "code": 21,
+    "bound": 27
+  },
+  "quarter_margin_cases": 256,
+  "terminal_reserve_cases": 3704,
+  "terminal_reserve_identity": "10(B-A)=10(v-r)H+9(11r-10v)U+(rU-10e)",
+  "exact_floor_window_cases": 336128,
+  "harmonic_allowance": 45500,
+  "status": "all illustration checks passed"
+}

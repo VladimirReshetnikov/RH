@@ -1,0 +1,16 @@
+{
+  "scope": "finite exact sanity checks for the exposition; not Lean compilation, proof checking, or evidence proving GRH",
+  "checks": {
+    "divisor_identity_underlying_character_orthogonality": 8192,
+    "binary_floor_dyadic_ratio_intervals": 16384,
+    "higher_prime_power_pair_count_bound": 1023,
+    "terminal_rank_and_rounding_budget": 14208,
+    "common_volume_cancellation_examples": 12
+  },
+  "result": "all assertions passed",
+  "limitations": [
+    "Does not evaluate the repository's root-degree or report programs.",
+    "Does not enumerate characters or prove analytic identities.",
+    "Finite cases are illustrations, not universal proofs."
+  ]
+}

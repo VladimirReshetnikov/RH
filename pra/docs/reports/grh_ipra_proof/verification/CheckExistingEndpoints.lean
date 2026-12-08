@@ -1,0 +1,67 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderPairedIntegerWindow
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderNearPowerBound
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderCofinalNearScale
+import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalAcceptance
+import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalGridCertificate
+import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalUniformBoundary
+import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.LiteralCharacterBoundsOfZeroFree
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedCharacterPerronGRHEndpoint
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.SieveWindowEndpoint
+import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Geometry.TerminalSourceDiagramComputedSearch
+import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalSourceNativeProjectedCovolume
+import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalSignedComparison
+import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.WiderBoxCountedMargin
+import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalRemainderUpperTransfer
+import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalActualRemainder
+import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedNonprincipalCircleCap
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CompletionFrontier
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RetainedSourceClearanceFrontier
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RetainedMeshFloorGoal
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalScalarReduction
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerFinalSupply
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionUniqueSource
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicRowsDivisorLevel
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.BlockCoverPole
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WideCapAssembly
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SemanticForward
+
+/-!
+Inspection commands for key declarations at
+VladimirReshetnikov/RH@1a695e29f7581c7c845a57098698dd6c35c78c0a.
+
+Run in the REPOSITORY ROOT Lake project (Lean 4.32.0) after building these
+imports. This file introduces no new theorem and discharges no residual premise.
+-/
+
+-- Report-side receivers and reduced finite-mesh frontier.
+#check LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCharacterPerronGRHEndpoint.remainingReportInputsWithComputedPrincipal
+#check LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCharacterPerronGRHEndpoint.grh_of_reports_with_computed_principal
+#check LeanProofs.IPRA.AnalyticNumberTheory.GRH.CompletionFrontier.grh_of_floors_and_guards
+#check LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedSourceClearanceFrontier.grh_of_four_floors
+#check LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedMeshFloorGoal.grh_of_mesh_floors
+#print axioms LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedMeshFloorGoal.grh_of_mesh_floors
+
+-- Exact object equivalence and its open-formula receiver.
+#check LeanProofs.IPRA.AnalyticNumberTheory.GRH.exact_sieve_window_equiv
+#check LeanProofs.IPRA.AnalyticNumberTheory.GRH.grh_of_sieve_window
+#print axioms LeanProofs.IPRA.AnalyticNumberTheory.GRH.exact_sieve_window_equiv
+
+-- Uniform source basis, prime supply, and monic-divisor discriminant level.
+#check LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionUniqueSource.source_search_result_closed
+#print axioms LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionUniqueSource.source_search_result_closed
+#check LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerFinalSupply.tower_supply
+#print axioms LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerFinalSupply.tower_supply
+#check LeanProofs.IPRA.AnalyticNumberTheory.GRH.CyclotomicRowsDivisorLevel.selected_level_at_integer_divisor
+#print axioms LeanProofs.IPRA.AnalyticNumberTheory.GRH.CyclotomicRowsDivisorLevel.selected_level_at_integer_divisor
+
+-- Determinant/cofinal scalar frontier and zero-exclusion continuation.
+#check LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalScalarReduction.near_bound_of_scalar
+#print axioms LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalScalarReduction.near_bound_of_scalar
+#check LeanProofs.IPRA.AnalyticNumberTheory.GRH.BlockCoverPole.block_pole_contradiction
+#print axioms LeanProofs.IPRA.AnalyticNumberTheory.GRH.BlockCoverPole.block_pole_contradiction
+#check LeanProofs.IPRA.AnalyticNumberTheory.GRH.WideCapAssembly.wide_pole_contradiction
+#print axioms LeanProofs.IPRA.AnalyticNumberTheory.GRH.WideCapAssembly.wide_pole_contradiction
+
+-- Standard-model semantic biconditional.
+#check LeanProofs.IPRA.AnalyticNumberTheory.GRH.SemanticForward.literal_grh_iff_dirichlet_grh
+#print axioms LeanProofs.IPRA.AnalyticNumberTheory.GRH.SemanticForward.literal_grh_iff_dirichlet_grh

@@ -1,0 +1,25 @@
+\section{Work-package registry and reproduction scripts}
+\label{sec:appendix-registry}
+
+\subsection{Full work-package acceptance registry}
+
+The table below lists all 37 work packages with their dependencies and acceptance criteria. Current status for every row appears in Section~\ref{sec:overview-status} (Table~\ref{tab:wp-status}); both tables and the machine-readable files \code{artifacts/work_packages.csv} and \code{artifacts/work_packages.json} are generated from \code{scripts/build_plan_artifacts.py}.
+
+\input{generated/work_packages}
+
+\subsection{Companion scripts and reproduction}
+
+All scripts use Python's standard library (no shell escape and no network downloads):
+\begin{itemize}
+\item \code{scripts/build_plan_artifacts.py} — regenerates \code{artifacts/work_packages.{csv,json}} and \code{generated/work_package*.tex}.
+\item \code{scripts/check_source_anchors.py --repo /path/to/RH} — verifies that every inline \code{\textbackslash src\{file\}\{a\}\{b\}} citation in \code{sections/*.tex} points to an existing file and valid line range, recording excerpt hashes in \code{artifacts/source_citations.csv} and \code{artifacts/source_anchor_check.json}.
+\item \code{scripts/check_completion_refs.py /path/to/RH} — verifies that every \code{GRH/Completion} module and declaration named via \code{\textbackslash cmod}, \code{\textbackslash cdecl}, or \code{\textbackslash code\{Module.name\}} exists in the checkout.
+\item \code{scripts/audit_sources.py} — reproduces the lexical source inventory and import graph.
+\item \code{scripts/check_expository_arithmetic.py}, \code{scripts/check_illustrations.py}, \code{scripts/check_integer_windows.py}, and \code{scripts/check_report_schedule.py} — independently check the numerical illustrations in the prose (these check the exposition, not Lean proofs).
+\item \code{verification/CheckExistingEndpoints.lean} and \code{verification/reproduce_lean_checks.sh} — Lean inspection commands for printing the elaborated types and axioms of the key endpoints in a provisioned Lean 4.32.0 environment.
+\end{itemize}
+
+To rebuild \code{report.pdf} with XeLaTeX and verify all source anchors and completion references against a checkout:
+\begin{codeblock}
+bash build.sh /path/to/RH
+\end{codeblock}

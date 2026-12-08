@@ -16,4 +16,4 @@ This family contains **514 Lean modules**. Prime-product and progression reducti
 
 - [`MODULES.md`](MODULES.md) — module-by-module descriptions extracted from the library index.
 - [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md) — live obligation and module status ledger.
-- [`grh_ipra_proof_guide`](../../../../../../docs/reports/grh_ipra_proof_guide/README.md) — architectural narrative of existing GRH chains.
+- [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md) — architectural narrative of existing GRH chains.

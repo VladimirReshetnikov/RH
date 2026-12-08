@@ -1,0 +1,42 @@
+\section{The determinant branch and cofinal prime-remainder estimate}
+\label{sec:determinant-branch}
+
+\subsection{The terminal comparison is one scalar inequality}
+
+The cofinal estimate \code{near_bound_with_computed_places} derives the one-sided prime-remainder power bound
+\[
+ n^t E^{2t} \le D^{2t} n
+\]
+above its explicit cutoff floor from the public guards and a single mathematical hypothesis, \code{terminalComparisons}:
+\begin{align*}
+ (2N^2\ell)\,v &\le (2N^2\ell+1)\,r, &
+ 10(e_u+e_l) &\le rU, \\
+ v_+ + rT + 2r g_- &\le v_- + rH + rW + rU + 2r g_+ + e_u, \\
+ vH + 2r g_+ + v_- &\le v_+ + 9vU + 2r g_- + e_l,
+\end{align*}
+where $T$, $W$, and $U$ are built from the near and far prime remainders ($T$ collects the positive near remainder with the negative far remainders, $W$ has the opposite signs, and $U$ is the loss unit), while $r$, $v$, $H$, $v_\pm$, $g_\pm$, $e_u$, and $e_l$ are arbitrary object terms.
+
+\cmod{TerminalScalarReduction} draws the structural consequence: setting $r=v=1$, $H=g_\pm=e_u=e_l=0$, $v_-=T$, and $v_+=W+U$ satisfies the first three inequalities identically and reduces the fourth to $T\le W+10\,U$. Conversely, the existing signed cancellation returns $T\le W+11\,U$ for any arguments with $1\le r\le v$:
+\[
+ T\le W+10\,U \;\Longrightarrow\; \code{terminalComparisons} \;\Longrightarrow\; T\le W+11\,U
+\]
+(\cdecl{TerminalScalarReduction}{terminal_of_scalar}, \cdecl{TerminalScalarReduction}{scalar_of_terminal}). Consequently, \cdecl{TerminalScalarReduction}{near_bound_of_scalar} derives the cofinal estimate directly from the public guards and $T\le W+10\,U$ at the computed places and selected far cutoff. The lattice, its covolume, the selected family, and the global height are therefore a proof method for this single inequality—the main inequality of the reference proof—rather than a rigid requirement of the cofinal interface.
+
+\subsection{The lattice route: three branches and their named leaves}
+
+Proving $T\le W+10\,U$ via the reference proof's common-covolume comparison passes through \code{terminalComparisons} at an actual selected rank $r$ and target dimension $v$. Three branches feed that comparison:
+
+\paragraph{Short columns and effective local index (A1--A2).}
+\cdecl{ShortSideCapClass}{cap_of_class_caps} and \cdecl{ShortSideCapProjected}{cap_of_projected_caps} connect the existing short-covolume theorems to the exponential route (\cmod{TerminalJoinNamedCovolume}), while \cdecl{ShortSideCapBudget}{short_budget_of_identification} isolates the four comparisons (\code{columnIdentification}) tying the short exponent's remainder argument to the near and far prime remainders. \cdecl{EffectiveIndexBound}{effective_product_le} bounds the effective index product by a power of two, and \cdecl{EffectiveIndexPayment}{index_charge_pay} pays the index charge of the lower volume row from the translate count. \emph{Open:} the lifted-column caps (\code{classCaps}, \code{chainCaps}, and packet bounds), \code{columnIdentification}, and the bound showing the actual lattice index is at most the effective product.
+
+\paragraph{Greedy translate selection as arithmetic on a rank sequence (B1--B2).}
+The lattice route requires a family of translates spanning all but a fraction $1/(E+1)$ of the target ($E = 2N^2\ell$) with at most $3\dim\log b/\dim_R$ translates. \cmod{SpreadSelectionDecay} formalizes greedy selection without linear algebra in the object calculus by representing the rank after $k$ steps as a program $\rho(k)$. By quantifier-free induction, \cdecl{SpreadSelectionDecay}{geometric_decay} proves
+\[
+ E\dim \le (E+1)\rho(k) \quad\lor\quad b^k\dim \le a^k\dim + b^k\rho(k)
+\]
+($b=5\dim$, $c=2\dim_R$, $a=b\monus c$). To compare $(1-p/q)^q$ sharply enough for the constant $3$ without real numbers, \cdecl{SpreadDecayLogBinomial}{binomial_third} uses the first four binomial terms to derive $(q\monus p)^q 8^p \le q^q 3^p$ (\cdecl{SpreadDecayLogBase}{monus_base}), comparing against the rational base $8/3$. At the actual weight base, \cdecl{SpreadWeightLogTelescope}{base_three_lower_weight} telescopes the factorial-denominator harmonic logarithm to prove $(Mb+1)^F \le 3^\lambda(M+1)^F$, and \cdecl{SpreadWeightLogNear}{near_selection_of_first_step} derives the rank fraction, $1\le r\le\dim$, and the translate count together (with $2\dim_R\le 5\dim$ discharged by \cdecl{SpreadWeightLogRate}{rate_of_first_step}). \emph{Open:} constructing the actual translate enumeration and rank program \code{rankSequence} (B1), and proving its per-step spread inequality \code{spreadShare} (the second-moment theorem, B2).
+
+\paragraph{Long completion, algebraicity gate, and global height (C0--C3).}
+\cmod{TerminalJoinRows} and \cmod{TerminalJoinComparison} assemble \code{terminalComparisons} from the rank fraction, error reserve, translate count, and height budget of \code{TerminalLongFormBudget} (with the loss unit matching by \code{rfl}). \cdecl{TerminalJoinCeiling}{near_bound_of_completion_ceiling} replaces the height budget by the seven named leaves of the completion ceiling (\code{scalarFullRank}, \code{denominatorCoverage}, \code{primeCertificates}, \code{finiteCapsPositive}, \code{archimedeanRootCap}, \code{finitePlaceBudget}, plus three precision payments); alternatively, \cdecl{TerminalJoinNamedCovolume}{near_bound_of_named_covolume} takes a matching \code{covolumeFloor} on the same named real that carries the short-side cap.
+
+The decisive upstream gate is \textbf{C0}: in the reference proof, algebraicity of the global scalar is proved by quantifying over all complex embeddings. Inside \IPRA{}, one must either supply a finite code for the actual scalar with proved degree, nonzero norm, and finite denominator support, or prove an internal elimination theorem delivering the same sharp height inequality without quantifying over embeddings. All of C0--C2 remain open, and no module yet ties the arbitrary terms of \cmod{TerminalJoinCeiling} to an actual lattice or completion.

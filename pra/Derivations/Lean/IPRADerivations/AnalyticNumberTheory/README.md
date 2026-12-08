@@ -8,7 +8,7 @@ This directory contains **3,261 Lean modules** covering analytic number theory i
 
 | Directory | Lean files | Scope |
 |---|---:|---|
-| **[`GRH/`](GRH/README.md)** | **2,895** | **WIP proof of Dirichlet GRH embedded in iPRA**, targeting `Prf PRAAx [] RiemannIPRA.GRH`. Tracked live in [`GRH-CLAIMS.md`](../../../GRH-CLAIMS.md) and documented in [`grh_ipra_proof_guide`](../../../../docs/reports/grh_ipra_proof_guide/README.md) & [`grh_ipra_proof_plan`](../../../../docs/reports/grh_ipra_proof_plan/README.md). |
+| **[`GRH/`](GRH/README.md)** | **2,911** | **WIP proof of Dirichlet GRH embedded in iPRA**, targeting `Prf PRAAx [] RiemannIPRA.GRH`. Tracked live in [`GRH-CLAIMS.md`](../../../GRH-CLAIMS.md) and documented in [`grh_ipra_proof`](../../../../docs/reports/grh_ipra_proof/README.md). |
 | [`Riemann/`](Riemann/README.md) | 79 | Literal iPRA statements `RiemannIPRA.RH`, `GRH`, `ERH` (`Hypotheses.lean`), `StandardReading.lean`, internal equivalences, and prime criteria. |
 | [`ArithmeticFunctions/`](ArithmeticFunctions/README.md) | 76 | Dirichlet convolution, divisor sums (`τ`, `σ`, `σ_r`), prime-power factorization/valuations, von Mangoldt `Λ`, Möbius `μ` / Mertens / Liouville, and Euler's totient `φ`. |
 | [`PrimeNumberTheorem/`](PrimeNumberTheorem/README.md) | 74 | Effective elementary Prime Number Theorem in iPRA: Selberg's symmetry formula, contraction blocks, and explicit moduli (`Moduli/FinalPNT.lean`). |

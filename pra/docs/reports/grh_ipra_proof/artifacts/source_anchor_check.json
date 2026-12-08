@@ -1,0 +1,7 @@
+{
+  "pin": "1a695e29f7581c7c845a57098698dd6c35c78c0a",
+  "citations": 385,
+  "distinct_source_files": 153,
+  "errors": [],
+  "scope": "All explicit \\src citations in sections/*.tex; path/range/hash validation."
+}

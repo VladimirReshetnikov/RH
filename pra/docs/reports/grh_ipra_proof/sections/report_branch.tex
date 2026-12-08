@@ -1,0 +1,344 @@
+\section{How the finite analytic estimates feed the arithmetic endpoint}
+\label{sec:finite-analytic-spine}
+
+\subsection{Retained rows, harmonic weights and the shared denominator}
+
+The later interfaces work closer to the original prime-power computation.
+The retained table lists the accepted prime-power rows below a cutoff.
+Its entries preserve both a prime base and the corresponding power, so
+the weight can depend on the base while the residue condition depends on
+the power. The dyadic comparator uses these same rows and their exact gcd
+exponents. This arrangement makes a theorem about weighted finite sums
+applicable to the literal product without a further informal
+identification of multiplicities.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/ComparatorDyadicWeights.lean}{7}{12}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/ComparatorDyadicWeights.lean}{148}{191}
+
+The harmonic comparator replaces a logarithm by a finite rational
+numerator. In \code{harmonicBody}, each row contributes the compiled
+\code{harmonicLogNumerator} of the prime base, multiplied by the bit
+testing whether the power is congruent to one modulo the divisor.
+\code{harmonicWeight} sums exactly these terms over \code{retainedCount}.
+The mesh and the factorial denominator are chosen at the larger cutoff
+$X=2n$ and are used at both $n$ and $2n$. This common choice is essential:
+it makes subtraction and the two-cutoff cancellation operations on
+integers with one known denominator.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/ComparatorHarmonicProgressions.lean}{29}{42}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/ComparatorHarmonicProgressions.lean}{77}{83}
+
+Let $U$ be the common harmonic numerator representing $\log 2$, and let
+$A$ and $B'$ be the harmonic progression numerators at $n$ and $2n$.
+The formula \code{harmonicProgressionGap D n q C} consists of
+\[
+ B'\le2A+CU,\qquad 2A\le B'+CU.
+\]
+These are again two directed natural-number inequalities. The parameter
+$D$ controls the comparator precision; it should be distinguished from
+the contour resolution that is also called $D$ in other modules.
+\code{progression_floor_gap_of_harmonic} transports the comparison to
+the dyadic floor weights, reserving four units for each retained row
+across both cutoffs:
+\[
+ DC+4\bigl(\operatorname{retainedCount}(n)
+              +\operatorname{retainedCount}(2n)\bigr).
+\]
+The finite error allocation is part of the theorem, not an asymptotic
+qualification attached to it afterwards.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/ComparatorHarmonicProgressions.lean}{217}{244}
+
+Only small divisors need the analytic comparison. For a larger divisor
+$q>\lfloor\sqrt n\rfloor$, the exact retained powers in residue one
+inject into a short interval through their quotients after subtracting
+one. The code proves distinctness of these labels and bounds their count,
+then uses that count to bound the progression weight. This yields
+\code{progression_gap_of_isqrt_lt} and the small-divisor receiver.
+\code{grh_of_small_divisor_harmonic_gaps} therefore asks for the harmonic
+estimate only when $q\mid m$ and $q\le\lfloor\sqrt n\rfloor$, in the
+remaining large range.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/ComparatorProgressionCount.lean}{7}{11}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/ComparatorProgressionCount.lean}{196}{214}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/ComparatorProgressionCount.lean}{328}{402}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/ComparatorHarmonicSmallDivisors.lean}{19}{35}
+
+\subsection{The finite character interchange and Perron averages}
+
+The character route uses a finite matrix whose two indices are retained
+prime-power rows and augmented character slots. The source theorem
+\code{RetainedCharacterHarmonicFubini.character_first_eq} changes the
+order of summation while preserving the original cell program. It then
+compares the character-first expression with the progression numerator.
+This is the concrete point at which character orthogonality can influence
+the arithmetic progression estimate: the character table is connected
+to the original residue test, not merely to a separate analytic
+description of that test.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/RetainedCharacterHarmonicFubini.lean}{37}{49}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/RetainedCharacterHarmonicFubini.lean}{105}{152}
+
+\code{RetainedCharacterPerronAggregate} assembles one principal row with
+the complete list of retained nonprincipal averages. Its ordinary and
+retained variants record slightly different finite error budgets; the
+later endpoint uses the retained versions. The theorem
+\code{average_sum_against_character_first_retained} supplies a rational
+distance bound from the sampled Perron aggregate to the actual
+character-first finite sum. The companion progression comparison
+continues from that sum to the harmonic progression numerator.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/RetainedCharacterPerronAggregate.lean}{98}{118}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/RetainedCharacterPerronAggregate.lean}{200}{282}
+
+The principal contribution is kept separate because the pole has its own
+correction. For the nonprincipal terms, the predicate
+\code{reportOrdinalsAccepted} scans the original retained ordinals. The
+observation clock is computed from the requested cutoff and contour
+height. The theorem \code{certified_nonprincipal_average_sum} assembles
+the individual accepted reports, and
+\code{certified_report_literal_average_retained} combines the accepted
+principal report with this nonprincipal sum at the exact finite
+observations. Each interface names the rows, clocks and errors that the
+next interface is allowed to use.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/RetainedCharacterPerronAggregate.lean}{283}{321}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/RetainedCharacterPerronAggregate.lean}{493}{538}
+
+The underlying contour route is also concrete. On the nonprincipal side,
+\code{reportContour} computes a marked rectangle from the selected roots,
+the left and height marks, and a common refined mesh.
+\code{computed_report_average_against_signed_residues} compares the
+sampled average with the signed contour residue expression, using the
+computed Euler-side and residual-side bounds.
+\code{report_contour_native_residue} then bounds the native residue
+term, and \code{certified_report_average_bound} packages the resulting
+estimate under the report acceptance assumptions.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Nonprincipal/Bounds/RetainedNonprincipalReportAverageAlignment.lean}{150}{174}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Nonprincipal/Bounds/RetainedNonprincipalReportAverageAlignment.lean}{226}{264}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Nonprincipal/Bounds/RetainedNonprincipalReportAverageAlignment.lean}{391}{452}
+
+For the principal term,
+\code{RetainedPrincipalJointReportBound} uses a single refinement that
+covers the relevant selected roots together with the appended pole. Its
+\code{principal_report_average_against_center} and paid-Perron variant
+feed \code{certified_principal_report_average_bound}. The two branches
+have analogous roles but distinct centers and residues. Treating them as
+one uncorrected $L'/L$ estimate would lose precisely the principal main
+term that must cancel at the two cutoffs.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Principal/Bounds/RetainedPrincipalJointReportBound.lean}{84}{118}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Principal/Bounds/RetainedPrincipalJointReportBound.lean}{193}{249}
+
+\subsection{Worked trace III: four accepted reports yield the harmonic gap}
+
+The top of this analytic-to-arithmetic chain can be read without following
+every contour subdivision. At base cutoff $n$, divisor $q$ and harmonic
+precision $D$, suppose the original principal left certificate is
+accepted at $n$ and $2n$, and every retained nonprincipal ordinal report is
+accepted at both cutoffs. The theorem
+\code{harmonic_gap_of_accepted_retained_reports} derives
+\[
+ \operatorname{harmonicProgressionGap}
+       (D,n,q,45500\operatorname{reportScale}(n)).
+\]
+Its other assumptions are explicit size and precision guards:
+$n\ge100$, $1\le q\le n$, $D\ge1$, and $D$ at least each retained-row
+count. The two optional observation parameters are bounded by their
+majorant bits. The final GRH receiver sets them both to zero.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/RetainedCharacterPerronReportEndpoint.lean}{120}{150}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/RetainedCharacterPerronGRHEndpoint.lean}{94}{101}
+
+The proof contains an instructive separation between a theorem with
+user-supplied payments and one that derives those payments. The lower
+interface
+\code{harmonic_gap_of_accepted_retained_reports_with_payments} receives
+principal row payments $P_1,P_2$, nonprincipal row payments $W_1,W_2$,
+and the reserve inequality
+\[
+ 4P_1+2P_2+2W_1+W_2+1
+       \le6033\operatorname{reportScale}(n).
+\]
+The remaining analytic contribution is
+$39467\operatorname{reportScale}(n)$, so the combined allowance is
+exactly $45500\operatorname{reportScale}(n)$. The proof applies the
+certified two-cutoff pair, transports each finite row sum by its paid
+distance bound, and combines these estimates in the same harmonic
+denominator.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/RetainedCharacterPerronReportEndpoint.lean}{62}{116}
+
+The higher interface explicitly selects
+\[
+\begin{split}
+ P_1&=2(1+\lfloor\sqrt n\rfloor)L^2+3,\\
+ P_2&=2(1+\lfloor\sqrt{2n}\rfloor)L^2+3,\\
+ W_1&=W_2=18\operatorname{reportScale}(n),
+\end{split}
+\]
+where $L=\operatorname{reportLT}(n)$. It proves the two principal payments,
+the retained-row payments and the final reserve from its stated size and
+precision assumptions. Therefore these numerical payments are existing
+results of the development. The remaining report acceptance hypotheses
+should not be described as if they also included an unproved generic
+Perron error estimate: the source already derives the required estimate
+from them.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/RetainedCharacterPerronReportEndpoint.lean}{135}{150}
+
+The final closure theorem supplies the precision guards itself.
+\code{shifted_report_precision} proves that the comparator precision
+covers the retained counts at both cutoffs; the expression is a successor
+of twice the degree times their sum.
+\code{shifted_report_modulus} proves that a divisor of the positive
+degree, bounded by the integer square root of the cutoff, is a valid
+positive modulus not exceeding that cutoff. These small supporting proofs
+are important because they show that the user-facing input of the final
+receiver has already been reduced to the intended mathematical reports.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/RetainedCharacterPerronGRHEndpoint.lean}{28}{69}
+
+\subsection{The final receiver and the regions already handled}
+
+The formula \code{acceptedReports n q} is the conjunction of the four
+acceptance conditions just described. The theorem
+\code{grh_of_shifted_report_certificates} consumes a uniform open-variable
+derivation
+\[
+\begin{aligned}
+ []\vdash_{\IPRA}\quad &
+ (\operatorname{largeRange}\wedge\operatorname{sieveLargeRange})
+ \longrightarrow{}\\
+ &\forall q\bigl(q\mid m\longrightarrow
+ q\le\lfloor\sqrt n\rfloor\longrightarrow
+ \operatorname{acceptedReports}(n,q)\bigr).
+\end{aligned}
+\]
+It passes the harmonic gap to the small-divisor comparator and returns
+\code{Prf PRAAx [] Riemann.RiemannIPRA.GRH}. The theorem is an implemented
+proof constructor whose one input is the displayed derivation.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/RetainedCharacterPerronGRHEndpoint.lean}{71}{101}
+
+The same file contains a sequence of more specialized input formulas.
+Each removes a region whose margin is already supplied by earlier code
+and proves that the reduced input reconstructs the original four reports.
+The reusable private transformer \code{grh_of_report_inputs} handles the
+common binder and context manipulation; the public endpoints provide
+concrete reduction functions. This organization isolates the analytic
+improvement from the final arithmetic proof. A strengthened local band
+theorem changes the input contract while the original harmonic receiver
+remains the consumer.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/RetainedCharacterPerronGRHEndpoint.lean}{103}{167}
+
+For retained nonprincipal reports, the existing strict-left reduction
+accounts for columns at or to the right of one, then successively omits
+the paid axis, low-height and special-modulus bands. The final residual
+predicate is \code{RetainedStrictLeftReport.remainingOutsideWideOrdinate}.
+The public reconstruction theorem
+\code{report_accepted_of_wide_ordinate} derives acceptance of the complete
+original scan from this residual predicate. The widened signed band has
+dispatch for moduli $3,4,5,6,8,10,12$; it is a concrete finite collection
+of proved cases, with a residual predicate for all other required nodes.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/RetainedStrictLeftReport.lean}{113}{160}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/RetainedStrictLeftReport.lean}{366}{392}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/RetainedCharacterPerronGRHEndpoint.lean}{437}{455}
+
+The strongest displayed principal specialization uses
+\code{CountedDiskPrincipalAllModuliRealReport.computedPowerReport}.
+It recognizes a prime-power modulus by the actual arithmetic test and
+uses the stronger available principal band in that case. At the final
+interface the residual conjunction is
+\[
+\begin{split}
+ &\operatorname{computedPowerReport}(q,n,n)\ \wedge
+  \operatorname{computedPowerReport}(q,n,2n),\\
+ &\operatorname{remainingOutsideWideOrdinate}(n,n,q)\ \wedge
+  \operatorname{remainingOutsideWideOrdinate}(n,2n,q).
+\end{split}
+\]
+The different argument orders are part of the literal declarations. The
+base cutoff $n$ continues to determine shared scales in both reports.
+\code{grh_of_reports_with_computed_principal} reconstructs the principal
+certificate pair and the two retained reports, then calls the common
+receiver. This is the exact existing endpoint corresponding to the
+completion plan's narrowest report contract.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/RetainedCharacterPerronGRHEndpoint.lean}{477}{495}
+
+This report contract is sufficient for the closed arithmetic target. The
+file does not claim an equivalence between the residual analytic reports
+and that target. The exact equivalence remains the product-window
+theorem. Keeping those two roles separate makes the current organization
+clear: the window is an exact arithmetic specification, while the report
+pipeline is a quantitatively controlled route to that specification.
+
+\subsection{The retained prime-power comparator and its rounding precision}
+
+The later arithmetic suffix works with a finite table of retained prime-power rows. A row stores the prime base $p$ and its power $p^a$. The progression test acts on the power: its residue indicator is the equality of $(p^a-1)\bmod q$ with zero. Its weight is attached to the prime base. This is why replacing the table by a list of primes alone would change the interface.
+
+For a precision $D$, the lower dyadic row weight uses $b(p^D)$; the upper weight uses its successor. Multiplication by the exact gcd weight produces lower and upper integer sums whose powers of two enclose the corresponding power of the comparator product. The pointwise floor error is at most one unit before multiplication by the degree weight. Summing it requires the actual number of retained rows at both cutoffs.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/ComparatorDyadicWeights.lean}{29}{105}
+
+The receiver chooses
+\begin{equation}
+ D_{\mathrm{harm}}=1+2m\bigl(K(N)+K(2N)\bigr),
+ \label{eq:harmonic-precision}
+\end{equation}
+where $K(y)=\mathsf{retainedCount}(y)$. This is an executable object term. It is positive, dominates the row counts, and pays the rounding reserve in the final comparisons. The precision is not a free unspecified ``sufficiently large'' integer. Its exact formula is used again in the report endpoint when the finite analytic payments are instantiated.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/ComparatorDyadicWeights.lean}{245}{264}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/RetainedCharacterPerronGRHEndpoint.lean}{28}{55}
+
+The divisor split removes another substantial class of analytic obligations. For $q>\lfloor\sqrt N\rfloor$, distinct retained prime-power rows in the residue class $1\pmod q$ receive distinct quotient labels. A finite counting bound controls their number and therefore their total dyadic weight. \code{grh_of_comparator_small_divisor_gaps} performs the split internally: it invokes this elementary count on the large-divisor side and uses its supplied hypothesis only on the small-divisor side.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/ComparatorProgressionCount.lean}{114}{137}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/ComparatorProgressionCount.lean}{387}{408}
+
+Thus the shape of the existing arithmetic suffix is quite precise. It consumes estimates only for divisors $q\mid m$ with $q\le\lfloor\sqrt N\rfloor$, above both elementary cutoffs, and at two explicitly related cutoffs $N$ and $2N$. It then restores the omitted divisors and ranges, transfers finite rounding bounds to the original prime product, and closes the original two object quantifiers. The following sections explain the established finite analytic machinery that feeds this suffix.
+
+\subsection{Reducing the final receiver to four finite-mesh polynomial floors}
+\label{sec:report-frontier}
+
+The receiver \code{grh_of_reports_with_computed_principal} accepts one derivation with two free variables. \cmod{CompletionInput} names that hypothesis \code{UniformReportInput}, proves its definitional identity with the receiver's expanded formula by \code{Iff.rfl} (\cdecl{CompletionInput}{uniformReportInput_iff}), and splits it into four local goals in the divisor context: the computed principal report and the retained nonprincipal report, each at cutoffs $N$ and $2N$. \cmod{CompletionPointwise} opens the bounded scans into pointwise obligations (\code{PrincipalNodeGoal}, \code{RetainedVertexGoal}, \code{RetainedSlotGoal}) and reassembles them in \cdecl{CompletionPointwise}{grh_of_pointwise_reports}.
+
+Both branches have been reduced all the way to explicit finite-mesh lower bounds on the computed polynomials (Figure~\ref{fig:report-branch}):
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  font=\sffamily\footnotesize,
+  box/.style={draw, rounded corners=2pt, align=center, text width=5.1cm, inner sep=4pt, minimum height=0.92cm},
+  done/.style={box, fill=green!12!white, draw=green!45!black},
+  open/.style={box, fill=red!10!white, draw=red!55!black},
+  arr/.style={-{Stealth[length=5pt]}, draw=muted, line width=0.55pt},
+  node distance=0.45cm and 0.45cm]
+ \node[done] (grh) {Closed judgment\\$[\,]\vdash_{\mathsf{PRAAx}}\mathrm{RiemannIPRA.GRH}$};
+ \node[done, below=of grh] (four) {Four report goals at $N,2N$\\(\code{CompletionInput}, \code{CompletionPointwise})};
+ \node[done, below left=0.48cm and -1.8cm of four] (pn) {Principal node goal\\13 guards $\Rightarrow$ \code{nodeFloor}};
+ \node[done, below right=0.48cm and -1.8cm of four] (rv) {Retained vertex goal\\every live slot $\ge 1/D^2$};
+ \node[open, below=of pn] (pfloor) {\code{SourceNodeFloor} at $N,2N$\\$|P(z)|\ge 3/2^{m+2}$ on finite nodes (open)};
+ \node[done, below=of rv] (margin) {Stored margin $1/D$\\from \code{RetainedRootGuard} + proved circle cap};
+ \node[done, below=of margin] (disk) {Disk floor \code{RetainedSourceFloor}\\$|T|\ge 1/(4D)$ on chart disk ($\Rightarrow$ root guard)};
+ \node[open, below=of disk] (rmesh) {\code{RetainedMeshFloor} at $N,2N$\\$|T|\ge 3/(8D)$ on finite mesh nodes (open)};
+ \draw[arr] (four) -- (grh);
+ \draw[arr] (pn) -- (four);
+ \draw[arr] (rv) -- (four);
+ \draw[arr] (pfloor) -- (pn);
+ \draw[arr] (margin) -- (rv);
+ \draw[arr] (disk) -- (margin);
+ \draw[arr] (rmesh) -- (disk);
+\end{tikzpicture}
+\caption{The report branch at commit {\small\ttfamily\RepoShortPin}. Green boxes are checked object derivations; the two red leaves are the four remaining finite-mesh polynomial floor inputs (at cutoffs $N$ and $2N$) consumed by \cdecl{RetainedMeshFloorGoal}{grh_of_mesh_floors}.}
+\label{fig:report-branch}
+\end{figure}
+
+\paragraph{Principal branch (\cmod{PrincipalSourceFloor}).}
+\cdecl{PrincipalSourceFloorNode}{computed_power_node_eq} shows by \code{rfl} that \code{computedPowerNode} is a chain of thirteen outside-region guards ending directly in \code{nodeFloor}. \cdecl{PrincipalSourceFloorEligible}{eligible_at_node} derives the nine eligibility guards of \code{paysNodeFloor} from $1\le q$ and $100\le N$, turning a floor $|P(z)|\ge 3/2^{m+2}$ (where $m$ is the mesh exponent) on the stored source polynomial into \code{nodeFloor} (which asks $1/2^{m+1}$ of the raw sample, with comparison error $2/2^{m+3}$). The sole remaining principal input is \cdecl{PrincipalSourceFloor}{SourceNodeFloor} at $N$ and $2N$.
+
+\paragraph{Retained branch: circle cap, disk floor, and finite mesh reduction.}
+\cmod{RetainedCountedMarginReference} defines the counted reference of a retained packet on the chart $w\mapsto c+\frac{15}{8}w$ ($c = 2 + i y_{\mathrm{vert}}$), splits its scheduled Taylor table into selected roots and a Blaschke remainder, and proves the factorization. \cdecl{RetainedCountedMarginStored}{stored_margin} turns a root guard, root count $\le 11\beta$, and remainder floor $2^{-13\beta}$ into the stored margin $|T|\ge 1/D$ with $D = 2^{\beta(13+11\gamma)+1}$ (the evaluator error is paid by the existing \code{scheduled_error} lemma). \cdecl{RetainedVertexCapCircle}{source_cap} proves the unit-circle cap $|T(c+\frac{15}{8}u)| \le 255(q+1)(J+16)^2$ unconditionally from $1\le q$, $100\le N$, $100\le y$, discharging both the root count (\cdecl{RetainedVertexCapGoal}{root_count}) and the remainder lower bound (\cdecl{RetainedVertexCapGoal}{remainder_lower}) with no hypothesis.
+
+Next, \cmod{RetainedSourceClearancePoint} and \cmod{RetainedSourceClearanceGoal} convert the root-position guard into a value lower bound: every selected root is an exact zero of the counted reference $P$ (\cdecl{RetainedSourceClearancePoint}{selected_reference_zero}), and the stored Taylor value $T$ stays within $2^{-(t+1)} = 1/(8D)$ of $P$ on the chart disk (\cdecl{RetainedSourceClearancePoint}{stored_reference_error}), so a floor $|T|\ge 1/(4D)$ on the disk of chart radius $2^{-(\gamma-1)}$ (\cdecl{RetainedSourceClearanceGoal}{RetainedSourceFloor}) excludes any root there (\cdecl{RetainedSourceClearanceFrontier}{grh_of_four_floors}).
+
+Finally, \cmod{RetainedMeshFloorLipschitz}, \cmod{RetainedMeshFloorNode}, and \cmod{RetainedMeshFloorGoal} replace the unbounded quantifier over rational points of the disk by finitely many mesh nodes, matching the principal side:
+\begin{itemize}
+\item \cdecl{RetainedMeshFloorLipschitz}{coefficient_bounds} and \cdecl{RetainedMeshFloorLipschitz}{chart_lipschitz} derive a hypothesis-free Lipschitz bound for the stored Horner values on the chart disk from the coefficient caps of the scheduled Taylor table.
+\item \cdecl{RetainedMeshFloorNode}{meshFloor} instantiates the principal grid certificate at the retained table with mesh $M = 16\cdot 2^{t+1}(\mathrm{lip}+1)$ and node floor $3\cdot 2^{-(t+1)} = 3/(8D)$ (a factor $8/3$ below the $1/D$ margin it yields); the Lipschitz loss between a node and a root is at most $2^{-(t+1)}$, giving \cdecl{RetainedMeshFloorNode}{root_floor_of_mesh}.
+\item \cdecl{RetainedMeshFloorGoal}{grh_of_mesh_floors} derives \code{Prf PRAAx [] RiemannIPRA.GRH} from \cdecl{PrincipalSourceFloor}{SourceNodeFloor} and \cdecl{RetainedMeshFloorGoal}{RetainedMeshFloor} at $N$ and $2N$ (strictly refining \cdecl{CompletionFrontier}{grh_of_floors_and_guards} and \cdecl{RetainedSourceClearanceFrontier}{grh_of_four_floors}).
+\end{itemize}
+
+Because \cmod{RetainedMeshFloorLipschitz} bounds the Lipschitz constant from raw coefficient caps (which grow exponentially in the Taylor degree), the resulting mesh $M$ is very fine; deriving a Cauchy Lipschitz bound from the already proved circle cap \cdecl{RetainedVertexCapCircle}{source_cap} would shrink $M$ substantially while keeping the same endpoint.
+
+\subsection{Schedule discipline and the character-product obstruction}
+
+Two quantitative constraints govern any producer for the report branch:
+\begin{enumerate}
+\item \textbf{Original-clock compatibility.} Every producer must pay the exact counted resolution $D$ of the report receiver (or else supply a new downstream receiver whose phase, factorial, and contour errors are all repaid). Both \cmod{PrincipalSourceFloor} and \cmod{RetainedMeshFloorGoal} keep the original counted schedule unchanged.
+\item \textbf{Obstruction to coarse character-product margins.} Recovering an individual character margin by bounding the product $\prod_{\chi\in\mathcal{R}} L(s,\chi)$ from below and dividing by individual upper caps incurs a loss proportional to $|\mathcal{R}|\log(\text{height})$. For prime moduli $q$, the number of retained characters grows linearly with $q$, causing that product loss to exceed the counted resolution exponent. The per-character counted-disk route adopted in \cmod{RetainedCountedMarginGoal} and \cmod{RetainedMeshFloorGoal} avoids this obstruction completely.
+\end{enumerate}

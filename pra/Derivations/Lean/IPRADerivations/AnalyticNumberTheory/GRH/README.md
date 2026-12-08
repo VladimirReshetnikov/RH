@@ -2,7 +2,7 @@
 
 Back to [`AnalyticNumberTheory/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains the **work-in-progress formalization of Dirichlet's Generalized Riemann Hypothesis inside intuitionistic primitive recursive arithmetic (iPRA)** (**2,895 Lean modules**, namespace `LeanProofs.IPRA.AnalyticNumberTheory.GRH`).
+This directory contains the **work-in-progress formalization of Dirichlet's Generalized Riemann Hypothesis inside intuitionistic primitive recursive arithmetic (iPRA)** (**2,911 Lean modules**, namespace `LeanProofs.IPRA.AnalyticNumberTheory.GRH`).
 
 The target is an unconditional, closed object-theory derivation:
 
@@ -16,19 +16,19 @@ for the literal arithmetic sentence `RiemannIPRA.GRH` defined in [`../Riemann/Hy
 
 | Document | Role |
 |---|---|
-| [`grh_ipra_proof_guide`](../../../../../docs/reports/grh_ipra_proof_guide/README.md) | Explains what already exists in this subtree, how the main theorem chains compose, and the 271+ `Completion` modules. |
-| [`grh_ipra_proof_plan`](../../../../../docs/reports/grh_ipra_proof_plan/README.md) | Outlines remaining work across 37 work packages, obstructions, and the Dec 8, 2026 frontier status. |
+| [`grh_ipra_proof`](../../../../../docs/reports/grh_ipra_proof/README.md) | Unified architecture guide and completion roadmap covering existing derivations, the 296 `Completion` modules, all 37 work packages, and the current frontier. |
 | [`GRH-CLAIMS.md`](../../../../GRH-CLAIMS.md) | Live obligation-by-obligation and module-by-module status ledger, kept current with the code. |
 | [`grh/Lean/grh/GUIDE.md`](../../../../../../grh/Lean/grh/GUIDE.md) | Reading guide to the complete classical Lean 4 + Mathlib GRH proof (read-only reference). |
 
 ## Current architecture and frontier
 
-No closed, hypothesis-free declaration of type `Prf PRAAx [] RiemannIPRA.GRH` exists yet. The development is organized around two major conditional assemblies plus a standard-model equivalence (all details in `grh_ipra_proof_guide` and `grh_ipra_proof_plan`):
+No closed, hypothesis-free declaration of type `Prf PRAAx [] RiemannIPRA.GRH` exists yet. The development is organized around two major conditional assemblies, a staged continuation link, and a standard-model equivalence (full details in [`grh_ipra_proof`](../../../../../docs/reports/grh_ipra_proof/README.md)):
 
-1. **Report branch (report receiver → literal GRH):** `CompletionFrontier.grh_of_floors_and_guards` (factoring through `RetainedCharacterPerronGRHEndpoint.grh_of_reports_with_computed_principal`) derives `Prf PRAAx [] RiemannIPRA.GRH` from **four named inputs**: `SourceNodeFloor` and `RetainedRootGuard` at cutoffs $N$ and $2N$. Everything between those four polynomial/root-clearance inputs and the literal GRH sentence is checked.
-2. **Determinant / cofinal branch (main inequality → prime-remainder estimate):** `TerminalScalarReduction.near_bound_of_scalar` reduces the cofinal prime-remainder estimate (`near_bound_with_computed_places`) to **one scalar inequality** `T ≤ W + 10 U`, while the prime supply (`PrimeWindowTowerFinalSupply.tower_supply`) and uniform source basis (`SourceCoefficientReductionUniqueSource.source_search_result_closed`) are proved unconditionally.
-3. **Semantic equivalence (standard model):** `SemanticForward.literal_grh_iff_dirichlet_grh` proves in ordinary Lean mathematics that `RiemannIPRA.GRH` holds in $\mathbb{N}$ if and only if Mathlib's Dirichlet L-functions have no zeros with $\operatorname{Re}(s) > 1/2$ (this is a semantic theorem, not an object derivation of GRH).
-4. **Open mathematical core:** proving the four report inputs, proving the scalar determinant inequality (via lifted-column caps, second-moment spread selection, and long-completion/covolume bounds), and closing the zero-exclusion bridge connecting the cofinal estimate to the report polynomials (good quadratic twist, continuation germ/overlap inputs, and root-clearance routing).
+1. **Report branch (report receiver → literal GRH):** `RetainedMeshFloorGoal.grh_of_mesh_floors` (factoring through `RetainedCharacterPerronGRHEndpoint.grh_of_reports_with_computed_principal`) derives `Prf PRAAx [] RiemannIPRA.GRH` from **four finite-mesh polynomial floors** (`SourceNodeFloor` and `RetainedMeshFloor` at cutoffs $N$ and $2N$). Everything between those four finite-node bounds and the literal GRH sentence is checked.
+2. **Determinant / cofinal branch (main inequality → prime-remainder estimate):** `TerminalScalarReduction.near_bound_of_scalar` reduces the cofinal prime-remainder estimate (`near_bound_with_computed_places`) to **one scalar inequality** `T ≤ W + 10 U`, while the prime supply (`PrimeWindowTowerFinalSupply.tower_supply`), uniform source basis (`SourceCoefficientReductionUniqueSource.source_search_result_closed`), and monic-divisor discriminant rows (`CyclotomicRowsDivisorLevel.selected_level_at_integer_divisor`) are proved.
+3. **Zero-exclusion continuation:** `BlockCoverPole.block_pole_contradiction` connects the cofinal estimate (through `T ≤ W + 10 U`) into staged continuation on a scale block, and `WideCapAssembly.wide_pole_contradiction` derives consecutive chart overlap from a germ cap on the disk of radius 32.
+4. **Semantic equivalence (standard model):** `SemanticForward.literal_grh_iff_dirichlet_grh` proves in ordinary Lean mathematics that `RiemannIPRA.GRH` holds in $\mathbb{N}$ if and only if Mathlib's Dirichlet L-functions have no zeros with $\operatorname{Re}(s) > 1/2$ (this is a semantic theorem, not an object derivation of GRH).
+5. **Open mathematical core:** proving the four finite-mesh floors, proving the scalar determinant inequality (lifted-column caps, second-moment spread selection, and long-completion/height bounds), and closing the remaining zero-exclusion obligations (good quadratic twist, `chartRecentring`, truncation guard, germ inputs, pole test, cross-block windows, and root-clearance routing).
 
 ## The 13 subdirectories (families)
 
@@ -38,7 +38,7 @@ No closed, hypothesis-free declaration of type `Prf PRAAx [] RiemannIPRA.GRH` ex
 | [`Certificates/`](Certificates/README.md) | 29 | Arithmetic target receivers, accepted-report and zero-free-box interfaces, and explicit standard-model margin theorems. |
 | [`ChangedLevel/`](ChangedLevel/README.md) | 61 | Generated character transport between dividing moduli, literal Euler corrections, common meshes/resolutions, and report-margin transfer. |
 | [`Characters/`](Characters/README.md) | 128 | Finite character tables, exact exponent codes, generated retained ordinals, Machin phase arithmetic, sampled roots, and quantitative separation. |
-| [`Completion/`](Completion/README.md) | 280 | Modules built against the completion plan: semantic equivalence, unconditional prime supply, uniform source basis, report/terminal frontier reductions, spread selection, and finite continuation. |
+| [`Completion/`](Completion/README.md) | 296 | Completion-frontier modules: semantic equivalence, unconditional prime supply, uniform source basis, monic-divisor discriminant rows, report mesh-floor reductions, terminal scalar reduction, spread selection, and block-covered / wide-cap finite continuation. |
 | [`Contours/`](Contours/README.md) | 379 | Finite rational grids, side and rectangle decompositions, logarithmic-derivative integrals, pole/winding contributions, report schedules, and error bounds. |
 | [`Disk/`](Disk/README.md) | 134 | Finite root-count and margin arithmetic, Poisson and Mercator components, counted-disk certificates, and principal-character real-region reports. |
 | [`Euler/`](Euler/README.md) | 137 | Finite prime-power tables, reciprocal and Euler-factor estimates, sample comparisons, and scheduled right-line bounds. |

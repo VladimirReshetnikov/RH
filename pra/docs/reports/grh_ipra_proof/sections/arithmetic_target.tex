@@ -1,0 +1,304 @@
+\section{The arithmetic statement and its established reductions}
+\label{sec:arithmetic-spine}
+
+\subsection{What the name GRH denotes in this development}
+
+The mathematical development has a precise destination: an empty-context
+derivation of the closed formula \code{Riemann.RiemannIPRA.GRH}. Its matrix is
+an equation between natural-number terms. Understanding that equation is the
+best way to understand the rest of the project: every character table,
+contour estimate and determinant comparison must eventually control this
+particular finite computation. The relevant definitions are in the sibling
+\code{Riemann} directory, while the large \code{GRH} directory proves facts
+about them.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/Riemann/Hypotheses.lean}{14}{44}
+
+Let $d,t$ be the two unbounded arithmetic inputs, and put
+\[
+ m=d+1,\qquad n=t+100.
+\]
+The polynomial specialization is the packet $(m,0,0,1)$, representing the
+cyclotomic-type input $X^m-1$. Write $c_{p,j}(m)$ for the compiled
+\code{rootDegree} at this packet, prime $p$ and positive integer $j$. The
+program \code{primeProduct} computes
+\[
+ A_m(y)=\prod_{\substack{p\le y\\p\ \text{accepted prime}}}
+          \prod_{\substack{j\ge1\\p^j\le y}}
+          p^{c_{p,j}(m)}.
+\]
+Both products are bounded scans; the inner scan is bounded by the compiled
+binary logarithm of $y$. The exponent is itself a finite polynomial-factor
+computation. This is why the arithmetic-polynomial modules are a structural
+part of the GRH argument rather than an unrelated preliminary development.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/Riemann/Hypotheses.lean}{14}{23}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Polynomials/FactorBudget.lean}{5}{22}
+
+Write $b(x)$ for the program's floor binary logarithm, and define
+\[
+ a=b(A_m(2n)),\qquad b_0=b(A_m(n)),\qquad
+ \Delta=|a-2b_0|.
+\]
+At $H=0$ the allowance in the literal program is
+\[
+ B(m,n)=4000(m+1)^4\bigl(1+b(2n)\bigr)^2.
+\]
+The matrix says
+\[
+ \Delta^2\mathbin{\dot-}nB(m,n)^2=0,
+\]
+where $\dot-$ is truncated subtraction on naturals. Equivalently, its
+standard numerical meaning is $\Delta^2\le nB(m,n)^2$. The absolute
+difference is represented by the sum of its two truncated directed
+differences. No signed integer, real logarithm or square root occurs in the
+submitted matrix.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/Riemann/Hypotheses.lean}{25}{40}
+
+There are three separate assertions here. First, the programs and the
+closed formula exist as syntax. Second,
+\code{grh_reading} in \code{StandardReading.lean}, in the namespace
+\code{RiemannIPRA}, identifies truth of this syntax in the defined natural
+term model with the universal vanishing of the exact compiled excess.
+Third, the project seeks an object derivation of that closed formula.
+The reading theorem proves the second assertion; its source explicitly says
+that this interpretation does not itself interpret complex analysis or
+choose zeros. Thus the arithmetic target has a fully specified numerical
+meaning even before its relationship with conventional Dirichlet
+$L$-function statements has been completely internalized.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/Riemann/StandardReading.lean}{9}{29}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/Riemann/StandardReading.lean}{53}{69}
+
+The surrounding hierarchy already has object derivations
+\code{erh_implies_grh}, \code{grh_implies_rh} and
+\code{erh_implies_rh}. These are specialization theorems for the encoded
+sentences. Their role is to preserve the literal parameterization and
+binder order; they do not supply a proof of the strongest sentence as an
+extra premise.\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/Riemann/Hypotheses.lean}{42}{53}
+
+\subsection{Worked trace I: a pair of signed inequalities closes the sentence}
+
+The shortest complete proof path through the arithmetic endpoint starts
+with two object derivations in two free variables. Put
+$h=\lfloor\sqrt n\rfloor$. The inputs are
+\[
+ a\le2b_0+hB,\qquad 2b_0\le a+hB.
+\]
+They are the formulas \code{forwardBound} and \code{backwardBound}.
+The proof \code{grh_of_signed_bounds} takes these as Lean arguments of type
+\code{Prf PRAAx [] ...}; it does not assume that arbitrary host-language
+proofs of the numerical inequalities are automatically object derivations.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/SignedEndpoint.lean}{55}{75}
+
+The actual body has four mathematical steps. The already proved
+\code{AbsDiff.absd_le} combines the two directed inequalities to give
+$\Delta\le hB$. Monotonicity of squaring gives
+$\Delta^2\le h^2B^2$. The integer-square-root specification supplies
+$h^2\le n$. Finally \code{readExcess} rewrites the original compiled
+symbol into the resulting truncated subtraction. The helper
+\code{excess_zero_of_gap} packages the middle calculation and works in an
+arbitrary object context. Two uses of \code{Prf.allI} then bind $t$ and
+$d$, producing precisely the closed sentence.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/SignedEndpoint.lean}{48}{75}
+
+This trace illustrates a general design principle. The endpoint keeps the
+literal compiled symbol intact until a checked reading theorem exposes its
+arithmetic content. It then uses ordinary derived arithmetic rules and
+returns to that same symbol. Consequently an upstream estimate need not
+know the compiler implementation, while the final proof cannot silently
+substitute a different prime-product program.
+
+The same module contains an existing classical-to-intuitionistic adapter.
+The equation matrix makes this GRH sentence its own negative translation,
+as witnessed by \code{trN_GRH}. A proof of that sentence in the encoded
+classical PRA calculus therefore yields an iPRA proof by
+\code{grh_of_classical}. For the two signed inputs the narrower theorem
+\code{grh_of_classical_signed_bounds} uses quantifier-free conservation.
+These are checked translations between two object calculi. Their inputs
+are still object derivations in the stated classical calculus.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/SignedEndpoint.lean}{77}{91}
+
+The next receiver removes floor logarithms from the mathematical input. It
+accepts the sufficient integer inequalities
+\[
+ 2A_m(2n)\le A_m(n)^2\,2^{hB},\qquad
+ A_m(n)^2\le A_m(2n)\,2^{hB}.
+\]
+The leading factor $2$ in the forward inequality accounts for the strict
+side of the floor-logarithm bounds. The implemented backward premise is
+the weaker expression displayed above, without an extra leading $2$.
+\code{bits_forward} and \code{bits_backward} establish the corresponding
+signed bounds, and \code{grh_of_ratio_bounds} calls the preceding endpoint.
+Because these sufficient inequalities have deliberately allocated
+rounding slack, they should not be described as the exact arithmetic
+equivalent of GRH. The exact equivalence is a different theorem.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/RatioEndpoint.lean}{72}{132}
+
+\subsection{The exact product window and elementary range restoration}
+
+\code{WindowEndpoint} identifies the exact equivalent interval. Set
+\[
+ k=2b(A_m(n)),\qquad T=\bigl\lfloor\sqrt{nB(m,n)^2}\bigr\rfloor.
+\]
+The formula \code{exactWindow} is
+\begin{equation}
+\label{eq:exact-product-window-existing}
+ 2^{k\mathbin{\dot-}T}\le A_m(2n)<2^{k+T+1}.
+\end{equation}
+The radius here is the integer square root of the entire squared budget,
+not merely $hB$. The upper endpoint is strict. Both details matter if the
+equivalence is used as a specification for a new arithmetic argument.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/WindowEndpoint.lean}{54}{67}
+
+The module first proves that the literal nested prime product is at least
+one. This supplies the positivity required by the floor-logarithm reading.
+\code{window_of_excess} turns the square inequality into a bound on the
+absolute difference, then uses the two floor bounds to obtain
+\eqref{eq:exact-product-window-existing}. Conversely,
+\code{excess_of_window} compares powers of two to recover both directed
+logarithmic inequalities, combines them into an absolute difference, and
+uses $T^2\le nB^2$. The two proofs preserve endpoint equality cases; they
+are stronger documentation of the target than a big-$O$ summary.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/WindowEndpoint.lean}{32}{52}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/WindowEndpoint.lean}{69}{109}
+
+The result \code{exact_window_equiv} packages the two directions as one
+closed iPRA derivation. Later variants reduce the domain on which the
+window must be supplied. The elementary product bound already settles
+the range
+\[
+ n\le250000(m+1)^6.
+\]
+The sieve-conductor refinement settles a further range depending on
+$m$ and $b(2n)$. The final \code{sieveWindowSentence} requires the window
+only under both \code{largeRange} and \code{sieveLargeRange}.
+\code{exact_sieve_window_equiv} is a genuine closed equivalence with the
+original sentence. Its reverse direction restores omitted inputs by
+object-language order case splits and the existing elementary derivations.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/WindowEndpoint.lean}{111}{143}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Bounds/WideRange.lean}{68}{110}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Bounds/SieveWindowEndpoint.lean}{21}{51}
+
+The logical form of range restoration is reusable throughout the project.
+For arbitrary arithmetic parameters, either the hard-range guard holds,
+in which case the supplied proof is applied, or it fails, in which case an
+already derived bound proves the desired matrix. Universal introduction
+occurs only after this finite case split. Thus narrowing the analytic
+obligation does not narrow the scope of the final sentence.
+
+\subsection{Worked trace II: finite polynomial factors become progression products}
+
+The arithmetic route has already discharged an initially substantial
+algebraic premise. For every monic polynomial represented by a degree
+$e$ and a lower-coefficient word $w<p^e$, \code{factor_budget} proves
+\[
+ \operatorname{factorSum}(p,j,e,w)\le e
+\]
+under the literal prime-test and size guards. The summation enumerates
+monic irreducible factors satisfying the degree filter. Its proof uses a
+residual polynomial scan. The invariant records the residual degree $r$
+and the charged degree $c$, with $r+c=e$; the partial factor sum is bounded
+by $c$. An accepted label still divides the residual when it is reached,
+so charging it decreases the residual by the matching degree. The mask
+for divisibility of the factor degree into $j$ is bounded by one. At the
+end, the invariant yields $c\le e$.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Polynomials/FactorBudget.lean}{5}{22}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Polynomials/FactorBudget.lean}{193}{236}
+
+Specializing to $X^m-1$ uses the exact lower word $p\mathbin{\dot-}1$.
+The theorem \code{factor_word_bound} proves the guarded formula in an
+empty context, and \code{degree_bound_closed} transports it to the
+compiled \code{rootDegree}. The prime guard is part of the proved result:
+the residual argument relies on polynomial arithmetic over the accepted
+prime modulus. Its presence is harmless for the target product, whose
+outer scan ignores every rejected modulus.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Polynomials/FactorBudget.lean}{238}{259}
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Bounds/HigherBound.lean}{46}{61}
+
+The first prime-power layer is known exactly, rather than merely bounded.
+\code{first_layer_gcd} proves that the accepted degree-one count equals
+$\gcd(m,p-1)$, and \code{root_degree_one} transfers that identity into
+the literal packet. The proof reduces the root count from $m$ to
+$g=\gcd(m,p-1)$, obtains the upper bound from the degree theorem, and
+obtains the lower bound from a complementary-factor covering argument.
+The closing code explicitly combines the two inequalities by
+antisymmetry. This route keeps the result in finite polynomial and modular
+arithmetic.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Polynomials/RootCount.lean}{520}{565}
+
+The identity
+\[
+ \gcd(m,p-1)=\sum_{\substack{r\mid m\\r\mid p-1}}\varphi(r)
+\]
+then reorganizes the first layer. If $P(y;r)$ is the product of primes
+$p\le y$ with $p\equiv1\pmod r$, the established object equation is
+\[
+ A_m(y)=F_m(y)H_m(y),\qquad
+ F_m(y)=\prod_{r\mid m}P(y;r)^{\varphi(r)}.
+\]
+Here $H_m(y)$ consists of the higher prime-power layers.
+\code{prime_product_phi} is the bridge between the polynomial packet and
+the progression interpretation. It composes the literal first-layer
+split with the totient-weighted factorization; it does not replace the
+target by a newly defined analytic sum.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Bounds/ProductPhi.lean}{5}{36}
+
+The higher layers have a derived elementary bound
+\[
+ 1\le H_m(y)\le E_m(y),\qquad
+ E_m(y)=\bigl((y^m)^{b(y)}\bigr)^{\lfloor\sqrt y\rfloor+1}.
+\]
+Only primes up to $\lfloor\sqrt y\rfloor$ can contribute a prime power
+of exponent at least two. The general degree budget bounds every
+remaining exponent by $m$. A prefix-product invariant then gives the
+stated bound with its exact cutoff. This turns a theorem about all
+polynomial factor degrees into a concrete reserve for the analytic part
+of the argument.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Bounds/HigherBound.lean}{13}{27}
+
+Consequently the two sufficient progression inequalities are
+\[
+\begin{split}
+ 2F_m(2n)E_m(2n)&\le F_m(n)^2\,2^{hB},\\
+ F_m(n)^2E_m(n)^2&\le F_m(2n)\,2^{hB}.
+\end{split}
+\]
+\code{progression_product_bounds} proves
+$F_m(y)\le A_m(y)\le F_m(y)E_m(y)$.
+\code{ratio_forward_of_prog} and \code{ratio_backward_of_prog} substitute
+these bounds in the appropriate directions. Finally,
+\code{grh_of_progression_bounds} restores the elementary range and calls
+the ratio receiver. The complete algebraic path from encoded polynomial
+factors to progression products is therefore already present.
+\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/ProgressionEndpoint.lean}{132}{194}
+
+\subsection{A bounded degree descent produces inverse certificates}
+
+For distinct accepted irreducible monic labels \(H,G\), the development constructs words \(U,V\) satisfying
+\[
+                             UG+VH=1.
+\]
+The result is an explicit certificate equation in the coefficient-word arithmetic.  Its proof provides the field-like operation actually needed by the factor scan: inversion of the nonzero residue of \(G\) modulo \(H\).  The more general interface \code{residue_inverse_of_initial_residue} requires acceptance of \(H\)'s irreducibility test and a proof that the initial residue of the supplied monic \(G\) is nonzero.  It does not assume an abstract field structure as an extra object axiom.  \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Residue/InverseSearch.lean}{321}{368}
+
+Let \(e=\deg H\).  For a multiplier word \(n<p^e\), form \(A(n)=nG\bmod H\).  If this nonzero residue has degree \(s>0\), invert its leading scalar coefficient using primality of \(p\), normalize it to a monic polynomial, and divide \(H\) by that polynomial.  The new remainder has smaller degree.  Residue identities show that it is again \(A(n')\) for an explicitly computed multiplier \(n'<p^e\).  It cannot vanish, because that would exhibit a proper monic factor forbidden by the accepted irreducibility test for \(H\).  At degree zero the normalization already gives residue one.  \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Residue/InverseStep.lean}{10}{24}
+
+The primitive recursion \code{idxAt} repeats this step.  Its quantifier-free invariant records the multiplier bound, nonvanishing of the residue, and the alternative that the degree is zero or is at most \(e-1-t\) after \(t\) steps.  After \(e\) steps the second alternative is impossible.  Scaling the final multiplier yields \(U\); taking the negative quotient in the division of \(UG\) by \(H\) yields \(V\).  The common-width hypothesis \(N\ge e+(e+1)+(g+1)\) ensures that the products and divisions used in this certificate share a sufficiently large window.  \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Residue/InverseSearch.lean}{210}{213} \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Residue/InverseSearch.lean}{239}{315} \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Residue/InverseSearch.lean}{329}{368}
+
+
+\subsection{A residual scan pays the total factor degree}
+
+The factor budget combines an accounting invariant with a survival argument.  The scan visits the labels \((e,a)\) in increasing degree and then increasing lower word.  Its state contains the current monic residual \((r,D)\) and the charged degree \(c\).  A bit \(\chi\) tests whether the label is irreducible and divides the current residual.  On success the scan replaces the residual by the packet quotient, decreases \(r\) by \(e\), and increases \(c\) by \(e\); otherwise it keeps the residual.  The accounting invariant is
+\[
+                          r+c=d,\qquad D<p^r.
+\]
+Two primitive recursions implement the nested scan.  \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/ScanState.lean}{6}{23} \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/ScanState.lean}{92}{129} \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/ScanState.lean}{164}{180}
+
+Accounting alone would not prove that every factor counted by the original input test is charged.  The separate transfer lemma addresses this.  Suppose distinct accepted labels \(G,L\) divide the current residual \(R\), with \(R=GQ=LW\).  From \(UG+VL=1\), it obtains
+\[
+ Q=(UG+VL)Q=L(UW+VQ).
+\]
+Degree and monicity lemmas turn the displayed cofactor into a valid bounded packet witness.  Therefore the same label \(L\) still passes the divisor test after \(G\) has been removed.  \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/ScanTransfer.lean}{103}{117} \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/ScanTransfer.lean}{137}{174}
+
+\code{ScanSurvival} fixes one future accepted label as a parameter and adds its divisor-bit equation to the accounting invariant.  Nested quantifier-free inductions show that it survives every earlier scan position.  At its own position it is therefore charged.  This avoids needing an induction invariant that quantifies over all future labels at once.  \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/ScanSurvival.lean}{46}{87} \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/ScanSurvival.lean}{99}{181}
+
+Finally, \code{factorSum} includes only degrees selected by the divisibility mask \([e\mid j]\).  That mask is at most one.  The inner and outer budget inductions bound its partial sums by the charged degree, and accounting bounds that degree by \(d\).  The resulting \code{factor_budget} proves \(\operatorname{factorSum}(p,j,d,w)\le d\); its specialization \code{factor_word_bound} is already derived in the empty context.  Thus the degree premise used by elementary product bounds has been discharged by this finite scan.  The argument counts distinct accepted labels and needs no multiplicity decomposition of the entire input polynomial.  \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Polynomials/FactorBudget.lean}{43}{97} \src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Polynomials/FactorBudget.lean}{187}{250}
+
+For an illustrative instance, over an odd prime take \(F=(X-1)^2(X+1)\).  The two distinct linear labels are each visited once.  Removing one copy of each leaves a linear residual, so the final accounting can read \(r=1,c=2,d=3\).  The factor budget needs exactly this inequality \(c\le d\); it does not need the residual to be one.  This example clarifies why repeated roots cause no problem for the stated upper bound.  The operational proof removes enough degree to pay for each distinct label counted by the packet, without claiming that the scan records the multiplicity of every irreducible factor.
+
+

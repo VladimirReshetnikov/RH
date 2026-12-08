@@ -23,8 +23,7 @@ This repository combines two related Lean 4 formalization efforts around the Gen
 |---|---|
 | Understand the general architecture of iPRA proofs in this repo | [`pra/docs/reports/ipra_proofs_structure/`](pra/docs/reports/ipra_proofs_structure/README.md) |
 | Survey what the whole `IPRADerivations` library proves, area by area | [`pra/docs/reports/ipra_source_guide/`](pra/docs/reports/ipra_source_guide/README.md) |
-| Understand the existing parts of the WIP GRH proof in iPRA | [`pra/docs/reports/grh_ipra_proof_guide/`](pra/docs/reports/grh_ipra_proof_guide/README.md) & [`AnalyticNumberTheory/GRH/`](pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/README.md) |
-| See the remaining work and current frontier for GRH in iPRA | [`pra/docs/reports/grh_ipra_proof_plan/`](pra/docs/reports/grh_ipra_proof_plan/README.md) & [`pra/Derivations/GRH-CLAIMS.md`](pra/Derivations/GRH-CLAIMS.md) |
+| Understand the WIP GRH proof in iPRA (existing derivations & remaining roadmap) | [`pra/docs/reports/grh_ipra_proof/`](pra/docs/reports/grh_ipra_proof/README.md), [`AnalyticNumberTheory/GRH/`](pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/README.md), & [`pra/Derivations/GRH-CLAIMS.md`](pra/Derivations/GRH-CLAIMS.md) |
 | Read the standalone classical/Mathlib GRH proof (read-only reference) | [`grh/Lean/grh/GUIDE.md`](grh/Lean/grh/GUIDE.md) & [`grh/Lean/grh/README.md`](grh/Lean/grh/README.md) |
 | Learn proof-engineering patterns for writing/shortening iPRA derivations | [`pra/Derivations/PATTERNS.md`](pra/Derivations/PATTERNS.md) & [`pra/docs/reports/ipra_derivations_simplification_2026-12-05/`](pra/docs/reports/ipra_derivations_simplification_2026-12-05/README.md) |
 
