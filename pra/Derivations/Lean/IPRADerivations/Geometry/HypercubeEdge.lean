@@ -2,11 +2,7 @@ import IPRADerivations.Geometry.HypercubeSplit
 import IPRADerivations.Combinatorics.IndependentSets
 import IPRADerivations.DiophantineNumberTheory.FLTMultiples
 import IPRADerivations.Combinatorics.BinomialTwo
-import IPRADerivations.Core.BinderTactics
-import IPRADerivations.Core.InductTactics
-import IPRADerivations.Core.OrderTactics
-import IPRADerivations.Core.RewriteTactics
-import IPRADerivations.Core.OrderCertificates
+import IPRADerivations.Core.SumTactics
 
 /-!
 # The hypercube edge inequality
@@ -47,8 +43,6 @@ open LeanProofs.IPRA.AnalyticNumberTheory.GcdFiber (div_eq)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk _ t)
-
 /-! ## Bits -/
 
 /-- Bit `i` of `v`. -/
@@ -79,26 +73,8 @@ theorem sum_lin3 (f g h k : PTm 2) (x y z u N : PTm n)
     (hp : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ (inst2 f (var 0) (Syn.shift x) ≐
       inst2 g (var 0) (Syn.shift y) + inst2 h (var 0) (Syn.shift z) + inst2 k (var 0) (Syn.shift u)))) :
     Γ ⊢[PRAAx] ap2 (sumF f) N x ≐ ap2 (sumF g) N y + ap2 (sumF h) N z + ap2 (sumF k) N u := by
-  let g' : PTm 2 := Syn.subst ![var 0, fstT (var 1)] g
-  let h' : PTm 2 := Syn.subst ![var 0, fstT (sndT (var 1))] h
-  let k' : PTm 2 := Syn.subst ![var 0, sndT (sndT (var 1))] k
-  have ig : ∀ (i q : PTm (n + 1)), inst2 g' i q = inst2 g i (fstT q) := fun i q => by
-    rw [inst2_sub]; simp [inst2]
-  have ih : ∀ (i q : PTm (n + 1)), inst2 h' i q = inst2 h i (fstT (sndT q)) := fun i q => by
-    rw [inst2_sub]; simp [inst2]
-  have ik : ∀ (i q : PTm (n + 1)), inst2 k' i q = inst2 k i (sndT (sndT q)) := fun i q => by
-    rw [inst2_sub]; simp [inst2]
-  have e₀ : Γ ⊢[PRAAx] ap2 (sumF f) N x ≐ ap2 (sumF (addBody (addBody g' h') k')) N (pairT y (pairT z u)) := by
-    ipra_sum_congr [hi] using [inst2_addBody, ig, ih, ik]
-    ipra_rw [Prf.impE hp.allOpen.wk hi]
-    ipra_congr! with [(fM _ _ _).eqSymm, (fX _ _ _).eqSymm, (fY _ _ _).eqSymm]
-  have eg : Γ ⊢[PRAAx] ap2 (sumF g') N (pairT y (pairT z u)) ≐ ap2 (sumF g) N y := by
-    ipra_sum_congr [_hi] using [ig]; exact congrInst2 g (.eqRefl _) (fM _ _ _)
-  have eh : Γ ⊢[PRAAx] ap2 (sumF h') N (pairT y (pairT z u)) ≐ ap2 (sumF h) N z := by
-    ipra_sum_congr [_hi] using [ih]; exact congrInst2 h (.eqRefl _) (fX _ _ _)
-  have ek : Γ ⊢[PRAAx] ap2 (sumF k') N (pairT y (pairT z u)) ≐ ap2 (sumF k) N u := by
-    ipra_sum_congr [_hi] using [ik]; exact congrInst2 k (.eqRefl _) (fY _ _ _)
-  ipra_rw! [e₀, sum_add (addBody g' h') k', sum_add g' h', eg, eh, ek]
+  ipra_sum_lin [hi]
+  exact hp.allOpen.wk.impE hi
 
 /-! ## The sets `S_{m,r}` -/
 
@@ -218,21 +194,21 @@ private theorem odd_pw (w i : PTm n) :
 
 theorem EI_even (d w m r x : PTm n) :
     Γ ⊢[PRAAx] EI χ (succ d) (two * w) m r x ≐ Mv χ (two * w) m r x * Mv χ (two * w + one) m r x + EI χ d w (two * m) r x := by
-  refine (sum_shift _ _ _).eqTrans (congrAdd ?_ ?_)
-  · ipra_rw! [ei_at χ zero (two * w) m r x, pw_zero two, nb_of_zero ((bit_zero _).eqTrans (par_double w))]
-  · ipra_sum_congr [_hi] using [inst2_shiftBody]
-    refine (ei_at _ _ _ _ _ _).eqTrans (.eqTrans ?_ (ei_at _ _ _ _ _ _).eqSymm)
-    exact congrMul (congrMul (Mv_even _ _ _ _ _) ((congrMv χ _ _ _ (even_pw _ _)).eqTrans (Mv_even _ _ _ _ _)))
-      (congrMonus (.eqRefl _) (bit_double _ _))
+  ipra_sum_shift
+  refine congrAdd (by ipra_rw! [ei_at χ zero (two * w) m r x, pw_zero two, nb_of_zero ((bit_zero _).eqTrans (par_double w))]) ?_
+  ipra_sum_congr [_hi] using [inst2_shiftBody]
+  refine (ei_at _ _ _ _ _ _).eqTrans (.eqTrans ?_ (ei_at _ _ _ _ _ _).eqSymm)
+  exact congrMul (congrMul (Mv_even _ _ _ _ _) ((congrMv χ _ _ _ (even_pw _ _)).eqTrans (Mv_even _ _ _ _ _)))
+    (congrMonus (.eqRefl _) (bit_double _ _))
 
 theorem EI_odd (d w m r x : PTm n) :
     Γ ⊢[PRAAx] EI χ (succ d) (two * w + one) m r x ≐ EI χ d w (two * m) (m + r) x := by
-  refine (sum_shift _ _ _).eqTrans ((congrAdd ?_ ?_).eqTrans (zero_add _))
-  · ipra_rw! [ei_at χ zero (two * w + one) m r x, nb_of_one ((bit_zero _).eqTrans (par_double_succ w))]
-  · ipra_sum_congr [_hi] using [inst2_shiftBody]
-    refine (ei_at _ _ _ _ _ _).eqTrans (.eqTrans ?_ (ei_at _ _ _ _ _ _).eqSymm)
-    exact congrMul (congrMul (Mv_odd _ _ _ _ _) ((congrMv χ _ _ _ (odd_pw _ _)).eqTrans (Mv_odd _ _ _ _ _)))
-      (congrMonus (.eqRefl _) (bit_succ (le_refl one)))
+  ipra_sum_shift
+  ipra_rw [ei_at χ zero (two * w + one) m r x, nb_of_one ((bit_zero _).eqTrans (par_double_succ w)), mul_zero, zero_add]
+  ipra_sum_congr [_hi] using [inst2_shiftBody]
+  refine (ei_at _ _ _ _ _ _).eqTrans (.eqTrans ?_ (ei_at _ _ _ _ _ _).eqSymm)
+  exact congrMul (congrMul (Mv_odd _ _ _ _ _) ((congrMv χ _ _ _ (odd_pw _ _)).eqTrans (Mv_odd _ _ _ _ _)))
+    (congrMonus (.eqRefl _) (bit_succ (le_refl one)))
 
 /-- `e(S_{m,r}) = c + e(S_{2m,r}) + e(S_{2m,m+r})`. -/
 theorem E_split (d m r x : PTm n) :
@@ -281,11 +257,15 @@ theorem P_succ {d m r x : PTm n} (h₀ : Γ ⊢[PRAAx] Pd χ d (two * m) r x) (h
 theorem P_zero (m r x : PTm n) : Γ ⊢[PRAAx] Pd χ zero m r x := by
   have eE : Γ ⊢[PRAAx] E χ zero m r x ≐ zero := by
     dsimp only [E]
-    ipra_rw! [pw_zero two, sum_succ' (eoB χ) zero _, sum_zero (eoB χ) _,
-      eo_at χ zero zero m r x, sum_zero (eiB χ) (pairT zero (Y m r x))]
+    ipra_rw [pw_zero two]
+    ipra_sum_unfold
+    ipra_rw [eo_at]
+    ipra_sum_unfold
   have eK : Γ ⊢[PRAAx] K χ zero m r x ≐ Mv χ zero m r x := by
     dsimp only [K]
-    ipra_rw! [pw_zero two, sum_succ' (mB χ) zero _, sum_zero (mB χ) _, m_at χ zero m r x]
+    ipra_rw [pw_zero two]
+    ipra_sum_unfold
+    exact m_at χ zero m r x
   have l : Γ ⊢[PRAAx] pw two (two * E χ zero m r x) ≐ one := by ipra_rw! [eE, mul_zero two, pw_zero two]
   have r' : Γ ⊢[PRAAx] pw (K χ zero m r x) (K χ zero m r x) ≐ one := by
     ipra_rw [eK]; dsimp only [Mv]
@@ -344,11 +324,10 @@ theorem psi_step {d D x : PTm n}
   have ih' := Prf.impE ih (le_trans (le_succ_self d) hle)
   -- `2^{D−d} = 2 · 2^{D−(d+1)}`.
   have eD : (le (succ d) D :: Γ) ⊢[PRAAx] pw two (monus D d) ≐ two * pw two (monus D (succ d)) := by
-    have e₀ : (le (succ d) D :: Γ) ⊢[PRAAx] D ≐ succ (monus D (succ d)) + d := by ipra_lc natEq (eq_add_of_le hle)
+    have e₀ : (le (succ d) D :: Γ) ⊢[PRAAx] D ≐ succ (monus D (succ d)) + d := by ipra_alg with [eq_add_of_le hle]
     exact (congrPw (.eqRefl _) ((congrMonus e₀ (.eqRefl _)).eqTrans (add_monus _ _))).eqTrans (pw_two_succ _)
-  refine (sum_congr_bounded (vB χ) LeanProofs.IPRA.Combinatorics.Vandermonde.zB _
-    (pairT (succ d) (pairT D x)) _ ?_).eqTrans (LeanProofs.IPRA.Combinatorics.Vandermonde.zsum _ _)
-  ipra_enter [ht] with [ih', eD] using [LeanProofs.IPRA.Combinatorics.Vandermonde.inst2_z]
+  refine sum_zero_of_bounded (vB χ) _ _ ?_
+  ipra_enter [ht] with [ih', eD]
   refine (v_at _ _ _ _ _).eqTrans (viol_of_P χ ?_)
   -- In the binder: `t < m'`, `2^{D'−d'} = 2m'`.
   refine P_succ χ
@@ -371,7 +350,7 @@ theorem cube_edge (D x : PTm n) : Γ ⊢[PRAAx] Pd χ D one zero x := by
   have h' : Γ ⊢[PRAAx] le D D ⟶ (ap2 (sumF (vB χ)) (pw two (monus D D)) (pairT D (pairT D x)) ≐ zero) := by simpa using h
   have s := Prf.impE h' (le_refl D)
   have e1 : Γ ⊢[PRAAx] pw two (monus D D) ≐ one := by ipra_rw! [monus_self D, pw_zero two]
-  have v := sum_zero_elim (vB χ) s (le_congr (.eqRefl _) e1.eqSymm (le_refl one))
+  ipra_sum_elim s at zero with [e1] as v
   exact congrPd χ e1 (.eqRefl _) (P_of_viol χ ((v_at _ _ _ _ _).eqSymm.eqTrans v))
 
 end Ineq

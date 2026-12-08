@@ -1,12 +1,7 @@
 import IPRADerivations.Foundations.FiniteAMGM
 import IPRADerivations.Combinatorics.CoefficientLogConcave
-import IPRADerivations.Probability.Variance
-import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.EvalTactics
-import IPRADerivations.Core.InductTactics
-import IPRADerivations.Core.OrderCertificates
-import IPRADerivations.Core.OrderTactics
-import IPRADerivations.Core.RewriteTactics
+import IPRADerivations.Core.SumTactics
 
 /-!
 # The box inequality of the rational Brunn–Minkowski theorem
@@ -50,7 +45,6 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Euler (congrEqb)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (pw_pos')
 open LeanProofs.IPRA.AnalyticNumberTheory.LocalFactor (pw_mul_base)
 open LeanProofs.IPRA.Foundations.FiniteAMGM (finite_amgm prod_succ'')
-open LeanProofs.IPRA.Probability.Variance (sum_const_of)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (eq_succ_pred)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -68,9 +62,8 @@ theorem prod_mul_step (f g : PTm 2) {N x : PTm n}
     (ih : Γ ⊢[PRAAx] ap2 (prodF (f * g)) N x ≐ ap2 (prodF f) N x * ap2 (prodF g) N x) :
     Γ ⊢[PRAAx] ap2 (prodF (f * g)) (succ N) x ≐
       ap2 (prodF f) (succ N) x * ap2 (prodF g) (succ N) x := by
-  have pointwise := prod_succ'' (Γ := Γ) (f * g) N x
-  rw [inst2_mul] at pointwise
-  ipra_rw! [pointwise, ih, prod_succ'' f N x, prod_succ'' g N x]
+  ipra_sum_unfold
+  ipra_rw! [ih]
 
 /-- `∏_{i<N} f g = ∏_{i<N} f · ∏_{i<N} g`. -/
 theorem prod_mul (f g : PTm 2) (N x : PTm n) :
@@ -113,14 +106,16 @@ theorem lo_step {N i x : PTm n}
       (lt i (succ N) ⟶ (LO c (succ N) i x * inst2 c i x ≐ ap2 (prodF c) (succ N) x)) := by
   refine .andI ?_ ?_
   · ipra_enter [hlt] with [ihA]
-    ipra_rw! [prod_succ'' (lB c) N (pairT i x), l_keep c (eqb_zero_of_gt hlt),
-      prod_succ'' c N x, Prf.impE ihA (le_trans (le_succ_self N) hlt)]
+    ipra_sum_unfold
+    ipra_rw! [l_keep c (eqb_zero_of_gt hlt), Prf.impE ihA (le_trans (le_succ_self N) hlt)]
   · ipra_enter [hle] with [ihA, ihB]
     ipra_cases (lt_or_eq_of_le (le_of_lt_succ hle)) as [hlt, hi] with [ihA, ihB]
-    · ipra_rw [prod_succ'' (lB c) N (pairT i x), l_keep c (eqb_zero_of_lt hlt), prod_succ'' c N x]
+    · ipra_sum_unfold
+      ipra_rw [l_keep c (eqb_zero_of_lt hlt)]
       ipra_lc natEq (Prf.impE ihB hlt) * 𝔞 (inst2 c N x)
-    · ipra_rw! [prod_succ'' (lB c) N (pairT i x), l_drop c hi, prod_succ'' c N x,
-        Prf.impE ihA (le_congr (.eqRefl _) hi.eqSymm (le_refl N)), congrInst2 c hi (.eqRefl x)]
+    · ipra_sum_unfold
+      ipra_rw! [l_drop c hi, Prf.impE ihA (le_congr (.eqRefl _) hi.eqSymm (le_refl N)),
+        congrInst2 c hi (.eqRefl x)]
 
 /-- The induction formula of `lo_all`; variable `0` is the upper limit. -/
 abbrev loF (i x : PTm n) : Fm PTm (n + 1) :=
@@ -134,7 +129,7 @@ theorem lo_all (N i x : PTm n) :
     Γ ⊢[PRAAx] (le N i ⟶ (LO c N i x ≐ ap2 (prodF c) N x)) ⋏
       (lt i N ⟶ (LO c N i x * inst2 c i x ≐ ap2 (prodF c) N x)) := by
   ipra_induct N (⟨⟨le_QF _ _, trivial⟩, ⟨lt_QF _ _, trivial⟩⟩) using [subst_inst2, shift_pair]
-  · exact .andI (.impI (by ipra_rw [prod_zero, prod_zero])) (.impI (lt_zero_absurd _ Prf.hyp0))
+  · exact .andI (.impI (by ipra_sum_unfold!)) (.impI (lt_zero_absurd _ Prf.hyp0))
   · rw [show Syn.shift (inst2 c i x) = inst2 c (Syn.shift i) (Syn.shift x) by simp [Syn.shift, subst_inst2]]
     exact lo_step c (Prf.andE₁ Prf.hyp0) (Prf.andE₂ Prf.hyp0)
 
@@ -195,8 +190,7 @@ theorem prod_fam (m x : PTm n) :
   have E₅ : Γ ⊢[PRAAx] ap2 (prodF (gP g)) m (pairT m x) ≐ ap2 (prodF g) m x := by
     ipra_prod_congr; exact gP_at g _ _ _
   have E₆ : Γ ⊢[PRAAx] ap2 (prodF (PB c)) m (pairT m x) ≐ pw (ap2 (prodF c) m x) m := by
-    refine prod_const_of _ _ _ _ ?_
-    ipra_enter [hg] using [shift_pair, shift_prod]
+    ipra_prod_const [_hg] using [shift_pair, shift_prod]
     exact PB_at c _ _ _
   have e₂ := congrMul (.eqRefl (ap2 (prodF (fam c g)) m (pairT m x))) E₂.eqSymm
   ipra_rw [e₂, (prod_mul (fam c g) (gP c) m (pairT m x)).eqSymm, E₃,
@@ -213,13 +207,11 @@ theorem sum_fam (m x : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF (fam (addBody a b) a)) m (pairT m x) +
         ap2 (sumF (fam (addBody a b) b)) m (pairT m x) ≐
       m * ap2 (prodF (addBody a b)) m x := by
-  refine (sum_add _ _ m (pairT m x)).eqSymm.eqTrans (sum_const_of _ _ _ _ ?_)
-  ipra_enter [hi] using [shift_pair, shift_prod, inst2_addBody]
+  refine (sum_add _ _ m (pairT m x)).eqSymm.eqTrans ?_
+  ipra_sum_const [hi] using [shift_pair, shift_prod, inst2_addBody]
   have l := lo_mul (addBody a b) hi (x := Syn.shift x)
-  rw [inst2_addBody] at l
-  simp only [Syn.shift] at l
-  ipra_rw! [fam_at _ a (var 0 : PTm (n + 1)) _ _, fam_at _ b (var 0 : PTm (n + 1)) _ _]
-  ipra_lc natEq l
+  rw [inst2_addBody] at l; simp only [Syn.shift] at l
+  ipra_rw! [fam_at _ a (var 0 : PTm (n + 1)) _ _, fam_at _ b (var 0 : PTm (n + 1)) _ _, ← l]
 
 end Sum
 
@@ -355,8 +347,7 @@ theorem box_product {N x D Q : PTm n} (hD : Γ ⊢[PRAAx] D ≐ succ (pred D))
     Γ ⊢[PRAAx] le (pw (D + Q) (succ N))
       (ap2 (prodF (addBody dB (tB t))) (succ N) (pairT D x)) := by
   have pa : Γ ⊢[PRAAx] ap2 (prodF dB) (succ N) (pairT D x) ≐ pw D (succ N) := by
-    refine prod_const_of _ _ _ _ ?_
-    ipra_enter [hg] using [shift_pair]
+    ipra_prod_const [_hg] using [shift_pair]
     exact d_at _ _ _
   have pb : Γ ⊢[PRAAx] ap2 (prodF (tB t)) (succ N) (pairT D x) ≐ ap2 (prodF t) (succ N) x := by
     ipra_prod_congr; exact t_at t _ _ _

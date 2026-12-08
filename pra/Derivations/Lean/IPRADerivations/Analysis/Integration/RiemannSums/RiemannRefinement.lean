@@ -1,8 +1,5 @@
 import IPRADerivations.Analysis.FiniteOperations.FiniteDifferences.FiniteCalculus
-import IPRADerivations.Core.SumSplit
-import IPRADerivations.Core.Fubini
-import IPRADerivations.Core.OrderCertificates
-import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.SumTactics
 
 /-!
 # The refinement estimate for Riemann sums
@@ -38,8 +35,6 @@ open_ipra
 open LeanProofs.IPRA.Analysis.FiniteCalculus (cell_upper cell_lower)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-local notation "𝔟" t:max => Groth.ι (IPRA.Q.mk _ t)
 
 /-! ## Increment hypotheses as formulas -/
 
@@ -133,11 +128,10 @@ theorem off_zero (f : PTm 2) (A x : PTm n) : Γ ⊢[PRAAx] inst2 (offB f) zero (
 theorem fine_succ (f : PTm 2) (k r x : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF f) (succ k * r) x ≐
       ap2 (sumF f) (k * r) x + ap2 (sumF (offB f)) r (pairT (k * r) x) :=
-  (congrAp2 (sumF f) (by ipra_ring : Γ ⊢[PRAAx] succ k * r ≐ k * r + r)
-    (.eqRefl x)).eqTrans (sum_split f (k * r) r x)
+  SumTactics.sum_succ_mul_left f k r x
 
 theorem fine_zero (f : PTm 2) (r x : PTm n) : Γ ⊢[PRAAx] ap2 (sumF f) (zero * r) x ≐ zero :=
-  (congrAp2 (sumF f) (zero_mul r) (.eqRefl x)).eqTrans (sum_zero f x)
+  SumTactics.sum_zero_mul_left f r x
 
 /-! ## The refinement estimate -/
 
@@ -152,49 +146,51 @@ abbrev RefDn (f : PTm 2) (k r x D : PTm n) : Fm PTm n :=
     (two * ap2 (sumF f) (k * r) x + D * (k * (r * r)))
 
 theorem refUp_base (f : PTm 2) (r x D : PTm n) : Γ ⊢[PRAAx] RefUp f zero r x D := by
-  have z1 := natEq (fine_zero (Γ := Γ) f r x)
-  have z2 := natEq (sum_zero (Γ := Γ) (crsB f) (pairT r x))
-  ipra_le 0 using rw [z1, z2]; ring
+  ipra_sum_unfold!
 
 theorem refDn_base (f : PTm 2) (r x D : PTm n) : Γ ⊢[PRAAx] RefDn f zero r x D := by
-  have z1 := natEq (fine_zero (Γ := Γ) f r x)
-  have z2 := natEq (sum_zero (Γ := Γ) (crsB f) (pairT r x))
-  ipra_le 0 using rw [z1, z2]; ring
+  ipra_sum_unfold!
 
 theorem refUp_step {f : PTm 2} {k r x D : PTm n}
     (c : Γ ⊢[PRAAx] le (two * ap2 (sumF (offB f)) r (pairT (k * r) x) + D * r)
       (two * (r * inst2 (offB f) zero (pairT (k * r) x)) + D * (r * r)))
     (ih : Γ ⊢[PRAAx] RefUp f k r x D) : Γ ⊢[PRAAx] RefUp f (succ k) r x D := by
-  have eS := natEq (fine_succ (Γ := Γ) f k r x)
-  have eC := natEq (sum_succ' (Γ := Γ) (crsB f) k (pairT r x))
-  ipra_le sl ih + sl c using rw [eS, eC, natEq (crs_at (Γ := Γ) f k r x), natEq (off_zero (Γ := Γ) f (k * r) x)]; ring
+  dsimp only [RefUp] at ih ⊢
+  ipra_rw [fine_succ, sum_succ' (crsB f) k (pairT r x), crs_at]
+  ipra_rw [off_zero] at c
+  ipra_le! with [ih, c]
 
 theorem refDn_step {f : PTm 2} {k r x D : PTm n}
     (c : Γ ⊢[PRAAx] le (two * (r * inst2 (offB f) zero (pairT (k * r) x)) + D * r)
       (two * ap2 (sumF (offB f)) r (pairT (k * r) x) + D * (r * r)))
     (ih : Γ ⊢[PRAAx] RefDn f k r x D) : Γ ⊢[PRAAx] RefDn f (succ k) r x D := by
-  have eS := natEq (fine_succ (Γ := Γ) f k r x)
-  have eC := natEq (sum_succ' (Γ := Γ) (crsB f) k (pairT r x))
-  ipra_le sl ih + sl c using rw [eS, eC, natEq (crs_at (Γ := Γ) f k r x), natEq (off_zero (Γ := Γ) f (k * r) x)]; ring
+  dsimp only [RefDn] at ih ⊢
+  ipra_rw [fine_succ, sum_succ' (crsB f) k (pairT r x), crs_at]
+  ipra_rw [off_zero] at c
+  ipra_le! with [ih, c]
 
 /-- `eq:refine`, upper half: if `f(j + 1) ≤ f(j) + D` for `j < N r`, then
 `2 ∑_{i < N r} f(i) + D N r ≤ 2 r ∑_{k<N} f(k r) + D N r²`. -/
 theorem refine_upper (f : PTm 2) (x N r D : PTm n) (h : Γ ⊢[PRAAx] StepUp f x (N * r) D) :
     Γ ⊢[PRAAx] RefUp f N r x D := by
-  ipra_qfind_upto N with (RefUp f (var 0) (Syn.shift r) (Syn.shift x) (Syn.shift D)) (le_QF _ _) [RefUp]
-  · exact refUp_base f r x D
-  · ipra_step [ih, hk] with [h] using [shift_StepUp, subst_StepUp]
-    exact refUp_step (cell_upper (offB f) _ _ _
-      (up_off h (le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_right _ hk)))) ih
+  ipra_sum_lin [hk] with [h] using [shift_StepUp, subst_StepUp]
+  have c := cell_upper (offB f) (pairT (var 0 * Syn.shift r) (Syn.shift x)) (Syn.shift r) (Syn.shift D)
+    (up_off (A := var 0 * Syn.shift r) (r := Syn.shift r) h
+      (le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_right (Syn.shift r) hk)))
+  ipra_rw [crs_at]
+  ipra_rw [off_zero] at c
+  ipra_le! with [c] using [Syn.shift]
 
 /-- `eq:refine`, lower half: if `f(j) ≤ f(j + 1) + D` for `j < N r`, then
 `2 r ∑_{k<N} f(k r) + D N r ≤ 2 ∑_{i < N r} f(i) + D N r²`. -/
 theorem refine_lower (f : PTm 2) (x N r D : PTm n) (h : Γ ⊢[PRAAx] StepDn f x (N * r) D) :
     Γ ⊢[PRAAx] RefDn f N r x D := by
-  ipra_qfind_upto N with (RefDn f (var 0) (Syn.shift r) (Syn.shift x) (Syn.shift D)) (le_QF _ _) [RefDn]
-  · exact refDn_base f r x D
-  · ipra_step [ih, hk] with [h] using [shift_StepDn, subst_StepDn]
-    exact refDn_step (cell_lower (offB f) _ _ _
-      (dn_off h (le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_right _ hk)))) ih
+  ipra_sum_lin [hk] with [h] using [shift_StepDn, subst_StepDn]
+  have c := cell_lower (offB f) (pairT (var 0 * Syn.shift r) (Syn.shift x)) (Syn.shift r) (Syn.shift D)
+    (dn_off (A := var 0 * Syn.shift r) (r := Syn.shift r) h
+      (le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_right (Syn.shift r) hk)))
+  ipra_rw [crs_at]
+  ipra_rw [off_zero] at c
+  ipra_le! with [c] using [Syn.shift]
 
 end LeanProofs.IPRA.Analysis.RiemannRefinement

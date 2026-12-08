@@ -1,5 +1,6 @@
 import IPRADerivations.Foundations.WindowStability
 import IPRADerivations.Foundations.ApproximateWitness
+import IPRADerivations.Core.SumTactics
 
 /-!
 # A common window from additive finite budgets: the two counting steps
@@ -45,16 +46,12 @@ abbrev CInv (ε J x : PTm n) : Fm PTm n :=
   le (ap2 (sumF β) J x * succ ε) (ap2 (sumF c) J x)
 
 theorem count_base (ε x : PTm n) : Γ ⊢[PRAAx] CInv β c ε zero x := by
-  have zb := natEq (sum_zero (Γ := Γ) β x)
-  have zc := natEq (sum_zero (Γ := Γ) c x)
-  ipra_le 0 using linear_combination zc - (𝔟 ε + 1) * zb
+  ipra_sum_unfold!
 
 theorem count_step {ε J x : PTm n}
     (hp : Γ ⊢[PRAAx] le (inst2 β J x * succ ε) (inst2 c J x))
     (ih : Γ ⊢[PRAAx] CInv β c ε J x) : Γ ⊢[PRAAx] CInv β c ε (succ J) x := by
-  have ab := natEq (sum_succ' (Γ := Γ) β J x)
-  have ac := natEq (sum_succ' (Γ := Γ) c J x)
-  ipra_le sl ih + sl hp using linear_combination ac - (𝔟 ε + 1) * ab
+  ipra_sum_unfold! with [ih, hp]
 
 theorem count_guard {ε J N x : PTm n} (hJ : Γ ⊢[PRAAx] le (succ J) N)
     (hp : Γ ⊢[PRAAx] lt J N ⟶ le (inst2 β J x * succ ε) (inst2 c J x))
@@ -66,13 +63,8 @@ theorem bad_count {ε N x : PTm n}
     (hp : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       le (inst2 β (var 0) (Syn.shift x) * succ (Syn.shift ε)) (inst2 c (var 0) (Syn.shift x)))) :
     Γ ⊢[PRAAx] CInv β c ε N x := by
-  let P := CInv β c (Syn.shift ε) (var 0) (Syn.shift x)
-  have atBound : Γ ⊢[PRAAx] P.subst (Syn.inst N) := by
-    refine qfIndUpTo N (le_QF _ _) ?_ ?_
-    · simpa [P] using count_base (Γ := Γ) β c ε x
-    · simp [P]
-      exact .impI (count_step β c (.impE hp.allOpen.wk.wk Prf.hyp0) Prf.hyp1)
-  simpa [P] using atBound
+  ipra_sum_lin [hlt]
+  exact hp.allOpen.wk.impE hlt
 
 end Count
 
@@ -90,13 +82,10 @@ theorem good_window {b : PTm 2} {K x : PTm n}
     exact mn_le b (le_of_lt_succ' Prf.hyp0)
   have hch : Γ ⊢[PRAAx] le (succ K * Mn b K x) K := le_trans hlow h
   have hM : Γ ⊢[PRAAx] Mn b K x ≐ zero := by
-    refine .orE (zero_or_succ (Mn b K x)) Prf.hyp0 ?_
-    have hs := natEq (Prf.hyp0 : ((Mn b K x ≐ succ (pred (Mn b K x))) :: Γ) ⊢[PRAAx]
-      Mn b K x ≐ succ (pred (Mn b K x)))
-    have hch' := hch.wk (ψ := Mn b K x ≐ succ (pred (Mn b K x)))
-    have abs : ((Mn b K x ≐ succ (pred (Mn b K x))) :: Γ) ⊢[PRAAx] le (succ K) K := by
-      ipra_le sl hch' + (𝔟 K + 1) * 𝔟(pred (Mn b K x)) using linear_combination (𝔟 K + 1) * hs
-    exact not_succ_le_self K _ abs
+    ipra_cases (zero_or_succ (Mn b K x)) as [h0, hs] with [hch]
+    · exact h0
+    · ipra_rw [hs] at hch
+      exact not_succ_le_self K _ (by ipra_le! with [hch])
   have sp := argmin_spec (Γ := Γ) b K x
   exact .andI (Prf.andE₁ sp) ((Prf.andE₂ sp).eqTrans hM)
 

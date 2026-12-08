@@ -1,6 +1,5 @@
 import IPRADerivations.Combinatorics.CatalanTouchard
-import IPRADerivations.Core.InductTactics
-import IPRADerivations.Core.RewriteTactics
+import IPRADerivations.Core.SumTactics
 
 /-!
 # The alternating binomial transform of `C(k, ⌊k/2⌋)`
@@ -199,24 +198,23 @@ abbrev phiLo {n : ℕ} (N K : PTm n) : PTm n :=
 abbrev phiRo {n : ℕ} (N K : PTm n) : PTm n := two * succ N * (two * N + one) * ap2 (sumF oB) K N
 
 theorem phie_base (N : PTm n) : Γ ⊢[PRAAx] phiLe N zero ≐ phiRe N zero := by
-  ipra_lc (𝔞 N + 1) ^ 2 * natEq (sum_zero (Γ := Γ) eB (succ N)) -
-    2 * (𝔞 N + 1) * (2 * 𝔞 N + 1) * natEq (sum_zero (Γ := Γ) eB N)
+  dsimp only [phiLe, phiRe]
+  ipra_sum_unfold!
 
 theorem phie_step {N K : PTm n} (ih : Γ ⊢[PRAAx] phiLe N K ≐ phiRe N K) :
     Γ ⊢[PRAAx] phiLe N (succ K) ≐ phiRe N (succ K) := by
-  have s₁ := sum_succ' (Γ := Γ) eB K (succ N); have s₂ := sum_succ' (Γ := Γ) eB K N
-  rw [inst2_e] at s₁ s₂
-  ipra_lc natEq ih + (𝔞 N + 1) ^ 2 * natEq s₁ - 2 * (𝔞 N + 1) * (2 * 𝔞 N + 1) * natEq s₂ + natEq (ept (Γ := Γ) N K)
+  dsimp only [phiLe, phiRe] at ih ⊢
+  ipra_sum_unfold! with [ih, ept (Γ := Γ) N K] using [inst2_e]
 
 theorem phio_base (N : PTm n) : Γ ⊢[PRAAx] phiLo N zero ≐ phiRo N zero := by
-  ipra_lc 𝔞 N * (𝔞 N + 2) * natEq (sum_zero (Γ := Γ) oB (succ N)) -
-    2 * (𝔞 N + 1) * (2 * 𝔞 N + 1) * natEq (sum_zero (Γ := Γ) oB N)
+  dsimp only [phiLo, phiRo]
+  ipra_sum_unfold!
 
 theorem phio_step {N K : PTm n} (ih : Γ ⊢[PRAAx] phiLo N K ≐ phiRo N K) :
     Γ ⊢[PRAAx] phiLo N (succ K) ≐ phiRo N (succ K) := by
-  have s₁ := sum_succ' (Γ := Γ) oB K (succ N); have s₂ := sum_succ' (Γ := Γ) oB K N
-  rw [inst2_o] at s₁ s₂
-  ipra_lc natEq ih + 𝔞 N * (𝔞 N + 2) * natEq s₁ - 2 * (𝔞 N + 1) * (2 * 𝔞 N + 1) * natEq s₂ + natEq (opt (Γ := Γ) N K)
+  dsimp only [phiLo, phiRo] at ih ⊢
+  ipra_sum_unfold using [inst2_o]
+  ipra_lc natEq ih + natEq (opt (Γ := Γ) N K)
 
 theorem phie (N K : PTm n) : Γ ⊢[PRAAx] phiLe N K ≐ phiRe N K := by
   ipra_induct K
@@ -240,20 +238,17 @@ abbrev Os {n : ℕ} (N : PTm n) : PTm n := ap2 (sumF oB) (succ N) N
 /-- `(n + 1) E(n + 1) = 2(2n + 1) E(n)`. -/
 theorem even_rec (N : PTm n) : Γ ⊢[PRAAx] succ N * Es (succ N) ≐ two * succ (two * N) * Es N := by
   refine mul_cancel (succ_pos N) ?_
-  have s := sum_succ' (Γ := Γ) eB (succ N) N
-  rw [inst2_e] at s
-  ipra_lc natEq (phie (Γ := Γ) N (succ (succ N))) -
-    4 * (𝔞 N + 2) ^ 2 * natEq (et_zero (Γ := Γ) (le_add_right (succ (succ N)) (succ (succ N)))) +
-    2 * (𝔞 N + 1) * (2 * 𝔞 N + 1) * natEq s +
-    2 * (𝔞 N + 1) * (2 * 𝔞 N + 1) * natEq (et_zero (Γ := Γ) (le_add_right (succ N) (succ N)))
+  have p := phie (Γ := Γ) N (succ (succ N))
+  dsimp only [phiLe, phiRe] at p
+  have s := sum_succ' (Γ := Γ) eB (succ N) N; rw [inst2_e] at s
+  ipra_rw [s, et_zero (le_add_right (succ (succ N)) (succ (succ N))),
+    et_zero (le_add_right (succ N) (succ N))] at p
+  ipra_alg with [p]
 
 theorem Es_zero : Γ ⊢[PRAAx] Es (zero : PTm n) ≐ cb zero := by
-  have g : Γ ⊢[PRAAx] _ := (congrGb (.eqRefl (zero : PTm n)) (add_zero zero)).eqTrans (gb_zero zero)
-  have p : Γ ⊢[PRAAx] _ := (congrAp2 powF (zero_monus (zero + zero)) (.eqRefl two)).eqTrans (pw_zero two)
-  refine (sum_singleton eB zero).eqTrans ?_
-  rw [inst2_e]
+  ipra_sum_unfold using [inst2_e]
   dsimp only [et]
-  ipra_rw! [g, p, cb_zero]
+  ipra_rw! [add_zero zero, gb_zero zero, zero_monus zero, pw_zero two, cb_zero]
 
 theorem Es_step {N : PTm n} (ih : Γ ⊢[PRAAx] Es N ≐ cb N) : Γ ⊢[PRAAx] Es (succ N) ≐ cb (succ N) := by
   refine mul_cancel (succ_pos N) ?_
@@ -270,32 +265,26 @@ theorem even_sum (N : PTm n) : Γ ⊢[PRAAx] Es N ≐ cb N := by
 
 /-- `n(n + 2) O(n + 1) = 2(n + 1)(2n + 1) O(n)`. -/
 theorem odd_rec (N : PTm n) : Γ ⊢[PRAAx] N * (N + two) * Os (succ N) ≐ two * succ N * (two * N + one) * Os N := by
-  have z := natEq (ot_zero (Γ := Γ) (le_trans (le_add_right (succ (succ N)) (succ (succ N))) (le_succ_self _)))
-  have s := sum_succ' (Γ := Γ) oB (succ N) N
-  rw [inst2_o] at s
-  have z' := natEq (ot_zero (Γ := Γ) (le_trans (le_add_right (succ N) (succ N)) (le_succ_self _)))
-  ipra_lc natEq (phio (Γ := Γ) N (succ (succ N))) - 4 * (𝔞 N + 2) * (𝔞 N + 3) * z +
-    2 * (𝔞 N + 1) * (2 * 𝔞 N + 1) * natEq s + 2 * (𝔞 N + 1) * (2 * 𝔞 N + 1) * z'
+  have p := phio (Γ := Γ) N (succ (succ N))
+  dsimp only [phiLo, phiRo] at p
+  have s := sum_succ' (Γ := Γ) oB (succ N) N; rw [inst2_o] at s
+  ipra_rw [s, ot_zero (le_trans (le_add_right (succ (succ N)) (succ (succ N))) (le_succ_self _)),
+    ot_zero (le_trans (le_add_right (succ N) (succ N)) (le_succ_self _))] at p
+  ipra_alg with [p]
 
 theorem ot_00 : Γ ⊢[PRAAx] ot (zero : PTm n) zero ≐ zero :=
   ot_zero (le_congr (.eqRefl _) (congrSucc (add_zero _)).eqSymm (le_refl _))
 
 theorem Os_zero : Γ ⊢[PRAAx] Os (zero : PTm n) ≐ zero := by
-  have s := sum_succ' (Γ := Γ) oB zero (zero : PTm n)
-  rw [inst2_o] at s
-  ipra_rw! [s, sum_zero oB zero, ot_00]
+  ipra_sum_unfold using [inst2_o]
+  exact ot_00
 
 theorem Os_one : Γ ⊢[PRAAx] Os (succ (zero : PTm n)) ≐ succ zero * cat (succ zero) := by
-  have s₁ := sum_succ' (Γ := Γ) oB (succ zero) (succ (zero : PTm n))
-  have s₀ := sum_succ' (Γ := Γ) oB zero (succ (zero : PTm n))
-  rw [inst2_o] at s₁ s₀
-  have z₁ : Γ ⊢[PRAAx] ot (succ (zero : PTm n)) (succ zero) ≐ zero :=
-    ot_zero (le_congr (.eqRefl _) (by ipra_ring) (le_add_right (succ (succ (zero : PTm n))) one))
-  have g : Γ ⊢[PRAAx] _ := (congrGb (.eqRefl (succ (zero : PTm n))) (congrSucc (add_zero zero))).eqTrans (gb_self one)
-  have p : Γ ⊢[PRAAx] _ := (congrAp2 powF ((congrMonus (.eqRefl (succ (zero : PTm n))) (congrSucc (add_zero zero))).eqTrans (monus_self _)) (.eqRefl two)).eqTrans (pw_zero two)
-  ipra_lc natEq s₁ + natEq s₀ + natEq (sum_zero (Γ := Γ) oB (succ (zero : PTm n))) + natEq z₁ +
-    𝔞 (pw two (monus (succ (zero : PTm n)) (succ (zero + zero)))) * 𝔞 (cat (zero : PTm n)) * natEq g +
-    𝔞 (cat (zero : PTm n)) * natEq p + natEq (cat_zero (Γ := Γ)) - natEq (cat_one (Γ := Γ))
+  ipra_sum_unfold using [inst2_o]
+  have z₁ : Γ ⊢[PRAAx] ot (succ (zero : PTm n)) (succ zero) ≐ zero := ot_zero (by ipra_le!)
+  ipra_rw [z₁]
+  dsimp only [ot]
+  ipra_rw! [add_zero zero, gb_self one, monus_self one, pw_zero two, cat_zero, cat_one]
 
 theorem Os_step {N : PTm n} (ih : Γ ⊢[PRAAx] Os (succ N) ≐ succ N * cat (succ N)) :
     Γ ⊢[PRAAx] Os (succ (succ N)) ≐ succ (succ N) * cat (succ (succ N)) := by
@@ -343,7 +332,6 @@ theorem odd_binom (N : PTm n) : Γ ⊢[PRAAx] ap2 (sumF oB) (succ N) N ≐ ap2 (
 `∑_{k even} 2^{n − k} C(n, k) a_k = Cat_n + ∑_{k odd} 2^{n − k} C(n, k) a_k`. -/
 theorem alternating (N : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF eB) (succ N) N ≐ cat N + ap2 (sumF obB) (succ N) N := by
-  ipra_lc natEq (even_sum (Γ := Γ) N : Γ ⊢[PRAAx] ap2 (sumF eB) (succ N) N ≐ cb N) -
-    natEq ((odd_binom (Γ := Γ) N).eqSymm.eqTrans (odd_sum N)) - natEq (cat_spec (Γ := Γ) N)
+  ipra_alg with [even_sum (Γ := Γ) N, odd_binom (Γ := Γ) N, odd_sum (Γ := Γ) N, cat_spec (Γ := Γ) N]
 
 end LeanProofs.IPRA.Combinatorics.CatalanAlternating
