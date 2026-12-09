@@ -88,12 +88,10 @@ theorem cap_shrink (P R S R' S' M D : PTm n) (hS : Γ ⊢[PRAAx] le one S)
 /-- `R/S ≤ 2R/1` for `S ≥ 1`. -/
 theorem radius_fit (R S : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
     Γ ⊢[PRAAx] le (R*one) ((two*R)*S) := by
-  have hX : Γ ⊢[PRAAx] le one (two*S) := positive_product _ _ Common.one_le_two hS
-  exact le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right R hX)
+  ipra_le! with [mul_le_mul_right R (positive_product two S Common.one_le_two hS)]
 
 /-- `Rp/(S(p+1)) ≤ R/S`. -/
-theorem point_fit (R S p : PTm n) : Γ ⊢[PRAAx] le ((R*p)*S) (R*(S*succ p)) :=
-  le_congr (.eqRefl _) (by ipra_ring) (le_add_right (R*p*S) (R*S))
+theorem point_fit (R S p : PTm n) : Γ ⊢[PRAAx] le ((R*p)*S) (R*(S*succ p)) := by ipra_le!
 
 /-- The precision of the germ: `M·(v·(c+2)^N)` geometric terms. -/
 def germPrecision (M v c N : PTm n) : PTm n := M*(v*pw (succ (succ c)) N)
@@ -140,23 +138,20 @@ theorem large_germ_of_cap (table deg R S thr z0 h : PTm 1) (M p a b c u v N e f 
             (segPoint (inst1 z0 x) (inst1 h x)
               (largeIndex (capTable table deg R S) thr (segment z0 h) N x)))
             (inst1 R x*p) (inst1 S x*succ p))) := by
-  have smallCap : Γ ⊢[PRAAx] diskCap (inst1 table x) (inst1 R x) (inst1 S x) M one :=
-    cap_shrink _ _ _ _ _ _ _ hS (le_refl one) (radius_fit _ _ hS) cap
   have res := large_log_deriv_of_cap table deg R S thr z0 h M p a b c u v N e f r s x hP hR hS
-    smallCap hu hv hc hb hf hs hρ inside0 insideN hh start small gap slopePay remainderPay
-  have hc₂ : Γ ⊢[PRAAx] le one (succ (succ c)) := Common.one_le_succ (succ c)
-  have hE : Γ ⊢[PRAAx] le one (inst1 S x*succ p) :=
-    positive_product _ _ hS (Common.one_le_succ p)
-  have near : Γ ⊢[PRAAx] bounded (qmul (radiusPoint (inst1 R x) (inst1 S x))
-      (segPoint (inst1 z0 x) (inst1 h x)
-        (largeIndex (capTable table deg R S) thr (segment z0 h) N x))) (inst1 R x) (inst1 S x) :=
-    bounded_radius_mono _ _ _ _ _ hE hS (point_fit _ _ _) res.andE₂.andE₂.andE₂
-  have slope := disk_slope _ _ _ _ M _ hP hd hR hS cap near
-  have big := lower_weaken _ (A+one) one _ _ (le_refl one)
-    (positive_product _ _ hR (le_refl one)) thrPay res.andE₂.andE₂.andE₁
-  have germ := germ_large_at _ _ (germPrecision M v c N) _ (u*pw c N) (v*pw (succ (succ c)) N)
-    M A hP hd (positive_product _ _ hu (pw_one_le hc N)) (positive_product _ _ hv (pw_one_le hc₂ N))
-    res.andE₂.andE₁ slope big (precision_pays _)
-  exact .andI res.andE₁ (.andI germ (.andI res.andE₂.andE₁ res.andE₂.andE₂.andE₂))
+    (cap_shrink _ _ _ _ _ _ _ hS (le_refl one) (radius_fit _ _ hS) cap)
+    hu hv hc hb hf hs hρ inside0 insideN hh start small gap slopePay remainderPay
+  have slope := disk_slope _ _ _ _ M _ hP hd hR hS cap
+    (bounded_radius_mono _ _ _ _ _ (positive_product _ _ hS (Common.one_le_succ p)) hS
+      (point_fit _ _ _) res.andE₂.andE₂.andE₂)
+  exact .andI res.andE₁ (.andI
+    (germ_large_at _ _ (germPrecision M v c N) _ (u*pw c N) (v*pw (succ (succ c)) N)
+      M A hP hd (positive_product _ _ hu (pw_one_le hc N))
+      (positive_product _ _ hv (pw_one_le (Common.one_le_succ (succ c)) N))
+      res.andE₂.andE₁ slope
+      (lower_weaken _ (A+one) one _ _ (le_refl one) (positive_product _ _ hR (le_refl one))
+        thrPay res.andE₂.andE₂.andE₁)
+      (precision_pays _))
+    (.andI res.andE₂.andE₁ res.andE₂.andE₂.andE₂))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.ValueGermCap

@@ -79,29 +79,21 @@ theorem segment_disk (z0 h r s p N k : PTm n) (hs : Γ ⊢[PRAAx] le one s)
     (start : Γ ⊢[PRAAx] bounded (segPoint z0 h zero) r s)
     (finish : Γ ⊢[PRAAx] bounded (segPoint z0 h N) r s) :
     Γ ⊢[PRAAx] bounded (segPoint z0 h k) p (succ p) := by
-  have hs1 : Γ ⊢[PRAAx] le one (one*s) := le_congr (.eqRefl _) (one_mul s).eqSymm hs
+  have hs1 : Γ ⊢[PRAAx] le one (one*s) := by ipra_pos
   have eN : Γ ⊢[PRAAx] N ≐ monus N k+k := (eq_add_of_le hk).eqTrans (add_comm _ _)
-  have bj := bounded_product (radiusPoint (monus N k) one) (segPoint z0 h zero) (monus N k) one r s
-    (le_refl one) hs (radius_bounded (monus N k) one (le_refl one)) start
-  have bk := bounded_product (radiusPoint k one) (segPoint z0 h N) k one r s
-    (le_refl one) hs (radius_bounded k one (le_refl one)) finish
-  have sum := GaussianRationalPowerDifference.bounded_sum_same _ _ _ _ _ hs1 bj bk
   have scaled : Γ ⊢[PRAAx] bounded (qmul (radiusPoint N one) (segPoint z0 h k))
       (monus N k*r+k*r) (one*s) :=
-    bound_congr (segment_combination z0 h (monus N k) k N eN).eqSymm (.eqRefl _) (.eqRefl _) sum
-  have back := bounded_product (radiusPoint one N) _ one N _ _ hN hs1 (radius_bounded one N hN) scaled
-  have inv : Γ ⊢[PRAAx] qmul (radiusPoint one N) (radiusPoint N one) ≐
-      GaussianRationalReciprocal.qone :=
-    GaussianRationalTravelScaling.inverse_radius N one hN (le_refl one)
-  have round := GaussianRationalInvertibleNorm.qmul_roundtrip (radiusPoint one N) (radiusPoint N one)
-    (segPoint z0 h k) inv (qadd_canonical _ _)
-  have atk := bound_congr round (.eqRefl _) (.eqRefl _) back
-  refine bounded_radius_mono _ _ _ _ _ (positive_product _ _ hN hs1) (Common.one_le_succ p) ?_ atk
-  have m := mul_le_mul_left N hρ
-  exact le_congr
-    ((congrMul eN (.eqRefl _)).eqTrans
-      (by ipra_ring : Γ ⊢[PRAAx] (monus N k+k)*(r*succ p) ≐ one*(monus N k*r+k*r)*succ p))
-    (by ipra_ring) m
+    bound_congr (segment_combination z0 h (monus N k) k N eN).eqSymm (.eqRefl _) (.eqRefl _)
+      (GaussianRationalPowerDifference.bounded_sum_same _ _ _ _ _ hs1
+        (bounded_product _ _ (monus N k) one r s (le_refl one) hs (radius_bounded _ one (le_refl one)) start)
+        (bounded_product _ _ k one r s (le_refl one) hs (radius_bounded k one (le_refl one)) finish))
+  refine bounded_radius_mono _ _ _ _ _ ?_ (Common.one_le_succ p) ?_
+    (bound_congr (GaussianRationalInvertibleNorm.qmul_roundtrip (radiusPoint one N) (radiusPoint N one)
+      (segPoint z0 h k) (GaussianRationalTravelScaling.inverse_radius N one hN (le_refl one))
+      (qadd_canonical _ _)) (.eqRefl _) (.eqRefl _)
+      (bounded_product (radiusPoint one N) _ one N _ _ hN hs1 (radius_bounded one N hN) scaled))
+  · ipra_pos
+  · exact le_congr ((congrMul eN (.eqRefl _)).eqTrans (by ipra_ring)) (by ipra_ring) (mul_le_mul_left N hρ)
 
 /-- **The step.** `|h| ≤ a/b` gives `|z_{k+1} - z_k| ≤ a/b`. -/
 theorem segment_step (z0 h a b k : PTm n) (hb : Γ ⊢[PRAAx] le one b)
@@ -126,10 +118,9 @@ theorem segment_chain (z0 h : PTm 1) (p a b r s N x : PTm n)
   ipra_enter [hk] with [hs, hb, hρ, start, finish, step]
     using [GaussianRationalMetric.subst_bounded, subst_segPoint, subst_inst1]
   simp only [segment_at]
-  have hk' : _ ⊢[PRAAx] le (succ (var 0)) (Syn.shift N) := hk
-  have hN : _ ⊢[PRAAx] le one (Syn.shift N) := le_trans (Common.one_le_succ _) hk'
+  have hN : _ ⊢[PRAAx] le one (Syn.shift N) := le_trans (Common.one_le_succ (var 0)) hk
   exact .andI (segment_disk _ _ _ _ _ _ _ hs hN (le_of_lt hk) hρ start finish)
-    (.andI (segment_disk _ _ _ _ _ _ _ hs hN hk' hρ start finish) (segment_step _ _ _ _ _ hb step))
+    (.andI (segment_disk _ _ _ _ _ _ _ hs hN hk hρ start finish) (segment_step _ _ _ _ _ hb step))
 
 #print axioms segment_disk
 #print axioms segment_chain

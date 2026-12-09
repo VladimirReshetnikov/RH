@@ -94,22 +94,17 @@ theorem derivative_dilation (P d R S u : PTm n) (hP : Γ ⊢[PRAAx] length P ≐
     Γ ⊢[PRAAx] GaussianRationalHornerDerivative.evaluate P (qmul (radiusPoint R S) u) ≐
       qmul (radiusPoint S R)
         (GaussianRationalHornerDerivative.evaluate (dilated P d (radiusPoint R S)) u) := by
-  have inv : Γ ⊢[PRAAx] qmul (radiusPoint S R) (radiusPoint R S) ≐ GaussianRationalReciprocal.qone :=
-    GaussianRationalTravelScaling.inverse_radius R S hR hS
-  have back : Γ ⊢[PRAAx] qmul (radiusPoint S R) (qmul (radiusPoint R S) u) ≐ u :=
-    GaussianRationalInvertibleNorm.qmul_roundtrip _ _ u inv hu
-  have der : Γ ⊢[PRAAx] qmul (radiusPoint S R)
-      (GaussianRationalHornerDerivative.evaluate (dilated P d (radiusPoint R S))
-        (qmul (radiusPoint S R) (qmul (radiusPoint R S) u))) ≐
-      GaussianRationalHornerDerivative.evaluate P (qmul (radiusPoint R S) u) :=
-    GaussianRationalHornerDerivativeDilation.derivative_unscaled P d R S _ hP hR hS
   have at_u : Γ ⊢[PRAAx]
       GaussianRationalHornerDerivative.evaluate (dilated P d (radiusPoint R S))
         (qmul (radiusPoint S R) (qmul (radiusPoint R S) u)) ≐
       GaussianRationalHornerDerivative.evaluate (dilated P d (radiusPoint R S)) u := by
-    ipra_congr (GaussianRationalHornerDerivative.evaluate (var 0) (var 1) : PTm 2)
-      with [Prf.eqRefl (dilated P d (radiusPoint R S)), back]
-  exact der.eqSymm.eqTrans (qmul_congr (.eqRefl _) at_u)
+    ipra_congr (GaussianRationalHornerDerivative.evaluate (var 0) (var 1) : PTm 2) with
+      [Prf.eqRefl (dilated P d (radiusPoint R S)),
+       (show Γ ⊢[PRAAx] qmul (radiusPoint S R) (qmul (radiusPoint R S) u) ≐ u from
+         GaussianRationalInvertibleNorm.qmul_roundtrip _ _ u
+           (GaussianRationalTravelScaling.inverse_radius R S hR hS) hu)]
+  exact (GaussianRationalHornerDerivativeDilation.derivative_unscaled P d R S _ hP hR hS).eqSymm.eqTrans
+    (qmul_congr (.eqRefl _) at_u)
 
 /-- **The logarithmic derivative under the dilation.** For canonical `u`,
 `P'/P((R/S)·u) = (S/R)·(Q'/Q)(u)`. -/
@@ -117,16 +112,10 @@ theorem logDeriv_dilation (P d R S u : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ s
     (hR : Γ ⊢[PRAAx] le one R) (hS : Γ ⊢[PRAAx] le one S) (hu : Γ ⊢[PRAAx] canonical u) :
     Γ ⊢[PRAAx] logDeriv P (qmul (radiusPoint R S) u) ≐
       qmul (radiusPoint S R) (logDeriv (dilated P d (radiusPoint R S)) u) := by
-  have hD := derivative_dilation P d R S u hP hR hS hu
-  have hV := (value_dilation P d R S u hP).eqSymm
-  have step : Γ ⊢[PRAAx]
-      quotient (GaussianRationalHornerDerivative.evaluate P (qmul (radiusPoint R S) u))
-        (evaluate P (qmul (radiusPoint R S) u)) ≐
-      quotient (qmul (radiusPoint S R)
-          (GaussianRationalHornerDerivative.evaluate (dilated P d (radiusPoint R S)) u))
-        (evaluate (dilated P d (radiusPoint R S)) u) := by
-    ipra_congr (quotient (var 0) (var 1) : PTm 2) with [hD, hV]
-  exact step.eqTrans (GaussianReciprocalHorner.qmul_associative _ _ _)
+  refine Prf.eqTrans ?_ (GaussianReciprocalHorner.qmul_associative _ _ _)
+  change Γ ⊢[PRAAx] quotient _ _ ≐ quotient _ _
+  ipra_congr (quotient (var 0) (var 1) : PTm 2) with
+    [derivative_dilation P d R S u hP hR hS hu, (value_dilation P d R S u hP).eqSymm]
 
 /-- `|S/R| ≥ S/R`. -/
 theorem radius_lower (S R : PTm n) (hR : Γ ⊢[PRAAx] le one R) :

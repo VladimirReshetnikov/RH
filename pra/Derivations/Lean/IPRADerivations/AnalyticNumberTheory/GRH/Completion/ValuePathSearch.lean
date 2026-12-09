@@ -98,31 +98,19 @@ theorem large_log_deriv_of_cap (table deg R S thr z0 h : PTm 1) (M p a b c u v N
           bounded (qmul (radiusPoint (inst1 R x) (inst1 S x))
             (segPoint (inst1 z0 x) (inst1 h x) (largeIndex (capTable table deg R S) thr (segment z0 h) N x)))
             (inst1 R x*p) (inst1 S x*succ p))) := by
-  have hQ : Γ ⊢[PRAAx] coefficientBounds (inst1 (capTable table deg R S) x) M := by
-    rw [capTable_at table deg R S x]
-    exact coefficients_of_cap _ _ _ _ _ hP hS cap
-  have chain := segment_chain z0 h p a b r s N x hs hb hρ inside0 insideN hh
-  have start' : Γ ⊢[PRAAx] lower (evaluate (inst1 (capTable table deg R S) x)
-      (inst2 (segment z0 h) zero x)) u v := by
-    rw [capTable_at table deg R S x, segment_at z0 h zero x]
-    exact lower_congr (value_dilation _ _ _ _ _ hP).eqSymm (.eqRefl _) (.eqRefl _) start
-  have small' : Γ ⊢[PRAAx] bounded (evaluate (inst1 (capTable table deg R S) x)
-      (inst2 (segment z0 h) N x)) e f := by
-    rw [capTable_at table deg R S x, segment_at z0 h N x]
-    exact bound_congr (value_dilation _ _ _ _ _ hP).eqSymm (.eqRefl _) (.eqRefl _) small
-  have res := large_log_deriv (capTable table deg R S) thr (segment z0 h) M p a b c u v N e f x hQ
-    hu hv hc hb hf chain start' small' gap slopePay remainderPay
-  rw [capTable_at table deg R S x,
-    segment_at z0 h (largeIndex (capTable table deg R S) thr (segment z0 h) N x) x] at res
-  have hk := res.andE₁
-  have hk' : Γ ⊢[PRAAx] le (succ (largeIndex (capTable table deg R S) thr (segment z0 h) N x)) N := hk
-  have hN : Γ ⊢[PRAAx] le one N := le_trans (Common.one_le_succ _) hk'
-  have disk := segment_disk _ _ _ _ _ _ _ hs hN (le_of_lt hk) hρ inside0 insideN
-  exact .andI hk
+  have res := large_log_deriv (capTable table deg R S) thr (segment z0 h) M p a b c u v N e f x
+    (by rw [capTable_at]; exact coefficients_of_cap _ _ _ _ _ hP hS cap)
+    hu hv hc hb hf (segment_chain z0 h p a b r s N x hs hb hρ inside0 insideN hh)
+    (by rw [capTable_at, segment_at]; exact lower_congr (value_dilation _ _ _ _ _ hP).eqSymm (.eqRefl _) (.eqRefl _) start)
+    (by rw [capTable_at, segment_at]; exact bound_congr (value_dilation _ _ _ _ _ hP).eqSymm (.eqRefl _) (.eqRefl _) small)
+    gap slopePay remainderPay
+  rw [capTable_at, segment_at] at res
+  exact .andI res.andE₁
     (.andI (lower_congr (value_dilation _ _ _ _ _ hP) (.eqRefl _) (.eqRefl _) res.andE₂.andE₁)
-      (.andI (large_after_dilation _ _ _ _ _ _ _ hP hR hS (le_refl one) (qadd_canonical _ _)
-          res.andE₂.andE₂)
-        (bounded_product _ _ _ _ _ _ hS (Common.one_le_succ p) (radius_bounded _ _ hS) disk)))
+      (.andI (large_after_dilation _ _ _ _ _ _ _ hP hR hS (le_refl one) (qadd_canonical _ _) res.andE₂.andE₂)
+        (bounded_product _ _ _ _ _ _ hS (Common.one_le_succ p) (radius_bounded _ _ hS)
+          (segment_disk _ _ _ _ _ _ _ hs (le_trans (Common.one_le_succ _) res.andE₁)
+            (le_of_lt res.andE₁) hρ inside0 insideN))))
 
 #print axioms large_log_deriv_of_cap
 
