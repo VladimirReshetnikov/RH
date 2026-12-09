@@ -78,18 +78,14 @@ theorem weight_cap (gd gk : Grid) (i M L y K : PTm n) (hi : Γ ⊢[PRAAx] lt i M
     Γ ⊢[PRAAx] bounded (splitWeight gd gk i y) ((two+L+scalarAt gd.centerPos y)*K) (nodeDen gd y) := by
   let a := nodeNum gd i y
   let b := nodeDen gd y
-  let C := two+L+scalarAt gd.centerPos y
   have hb : Γ ⊢[PRAAx] le one b := unit_positive _
   have ha1 : Γ ⊢[PRAAx] le one a := le_trans hb (le_add_right _ _)
-  have hai : Γ ⊢[PRAAx] le a (pw two L*b) :=
-    le_trans (add_le_add_left b (add_le_add_left (scalarAt gd.offset y) (le_of_lt hi))) hr
-  have hρ := density_cap gd i y L hs hai
-  have hJ : Γ ⊢[PRAAx] bounded (radiusPoint one a) one a := radius_bounded one a ha1
-  have hJκ := bounded_product _ _ one a K one ha1 (le_refl one) hJ hk
   have ha1' : Γ ⊢[PRAAx] le one (a*one) := Common.one_le_mul _ _ ha1 (le_refl one)
-  have hw := bounded_product _ _ (a*C) b (one*K) (a*one) hb ha1' hρ hJκ
-  have e : Γ ⊢[PRAAx] (a*C*(one*K))*b ≐ (C*K)*(b*(a*one)) := by ipra_ring
-  exact bounded_rescale _ _ _ _ _ (Common.one_le_mul _ _ hb ha1') hb hw (le_congr (.eqRefl _) e (le_refl _))
+  exact bounded_rescale _ _ _ _ _ (Common.one_le_mul _ _ hb ha1') hb
+    (bounded_product _ _ (a*(two+L+scalarAt gd.centerPos y)) b (one*K) (a*one) hb ha1'
+      (density_cap gd i y L hs (le_trans (add_le_add_left b (add_le_add_left (scalarAt gd.offset y) (le_of_lt hi))) hr))
+      (bounded_product _ _ one a K one ha1 (le_refl one) (radius_bounded one a ha1) hk))
+    (le_congr (.eqRefl _) (by ipra_ring) (le_refl _))
 
 /-- **One normalised weight**: `|w̃_i| ≤ (2 + L + c₊) K / (b 2^ν)`. -/
 theorem norm_weight_cap (ν : PTm 1) (gd gk : Grid) (i M L y K : PTm n) (hi : Γ ⊢[PRAAx] lt i M)
@@ -112,15 +108,12 @@ theorem norm_mass_cap (ν : PTm 1) (gd gk : Grid) (M L y K : PTm n)
     (kcap : Γ ⊢[PRAAx] kernelCap gk M y K) :
     Γ ⊢[PRAAx] bounded (sum (normWeight ν gd gk) M y) (M*((two+L+scalarAt gd.centerPos y)*K*one))
       (nodeDen gd y*pw two (scalarAt ν (sndT y))) := by
-  have hB : Γ ⊢[PRAAx] le one (nodeDen gd y*pw two (scalarAt ν (sndT y))) :=
-    Common.one_le_mul _ _ (unit_positive _) (pw_one_le Common.one_le_two _)
-  refine sum_bound _ M y _ _ hB ?_
+  refine sum_bound _ M y _ _ (Common.one_le_mul _ _ (unit_positive _) (pw_one_le Common.one_le_two _)) ?_
   unfold termsBounded
   ipra_enter [hi] with [hs, hr, kcap] using [subst_sourceReady, subst_nodeRange, subst_termsBounded]
-  have hk := term_bound_at _ _ _ _ _ (var 0) kcap hi
-  rw [kernel_body_at] at hk
   simpa [Syn.shift, subst_scalarAt, nodeDen] using
-    norm_weight_cap ν gd gk (var 0) (Syn.shift M) (Syn.shift L) (Syn.shift y) (Syn.shift K) hi hs hr hk
+    norm_weight_cap ν gd gk (var 0) (Syn.shift M) (Syn.shift L) (Syn.shift y) (Syn.shift K) hi hs hr
+      (by rw [← kernel_body_at]; exact term_bound_at _ _ _ _ _ (var 0) kcap hi)
 
 #print axioms weight_cap
 #print axioms norm_weight_cap

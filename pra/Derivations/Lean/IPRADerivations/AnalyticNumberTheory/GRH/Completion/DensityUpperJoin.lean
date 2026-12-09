@@ -84,29 +84,17 @@ theorem range_arith (b o E Pd : PTm n) (hroom : Γ ⊢[PRAAx] le (o+b) (two*E)) 
 /-- `2^(R+D+1) 2^v = 2 · 2^D · 2^(v+R)`. -/
 theorem exponent_arith (v R D : PTm n) :
     Γ ⊢[PRAAx] two*pw two D*pw two (v+R) ≐ pw two (succ (R+D))*pw two v := by
-  have e1 : Γ ⊢[PRAAx] pw two (succ (R+D))*pw two v ≐ pw two R*pw two D*two*pw two v :=
-    congrMul ((pw_succ two (R+D)).eqTrans (congrMul (pw_add two R D) (.eqRefl two))) (.eqRefl _)
-  have e2 : Γ ⊢[PRAAx] two*pw two D*pw two (v+R) ≐ two*pw two D*(pw two v*pw two R) :=
-    congrMul (.eqRefl _) (pw_add two v R)
-  exact e2.eqTrans ((by ipra_ring : Γ ⊢[PRAAx] two*pw two D*(pw two v*pw two R) ≐
-    pw two R*pw two D*two*pw two v).eqTrans e1.eqSymm)
+  ipra_rw! [pw_add two v R, pw_succ two (R+D), pw_add two R D]
 
 /-- `N₀ (CK) ≤ b 2^V` from `N₀ = 2^D 2^(v+R)`, `b = 2^v`, `CK ≤ 2^Λ` and `R + D + Λ ≤ V`. -/
 theorem mass_arith (N₀ b CK v R D Λ V : PTm n) (eN : Γ ⊢[PRAAx] N₀ ≐ pw two D*pw two (v+R))
     (eb : Γ ⊢[PRAAx] b ≐ pw two v) (hΛ : Γ ⊢[PRAAx] le CK (pw two Λ)) (hV : Γ ⊢[PRAAx] le (R+D+Λ) V) :
     Γ ⊢[PRAAx] le ((N₀*(CK*one))*one) (one*(b*pw two V)) := by
-  have e0 : Γ ⊢[PRAAx] (N₀*(CK*one))*one ≐ N₀*CK := by ipra_ring
-  have e1 : Γ ⊢[PRAAx] N₀*pw two Λ ≐ pw two v*pw two (R+D+Λ) :=
-    (congrMul eN (.eqRefl _)).eqTrans
-      ((congrMul (congrMul (.eqRefl _) (pw_add two v R)) (.eqRefl _)).eqTrans
-        ((by ipra_ring : Γ ⊢[PRAAx] pw two D*(pw two v*pw two R)*pw two Λ ≐
-            pw two v*(pw two R*pw two D*pw two Λ)).eqTrans
-          (congrMul (.eqRefl _) ((congrMul (pw_add two R D).eqSymm (.eqRefl _)).eqTrans
-            (pw_add two (R+D) Λ).eqSymm))))
-  have e2 : Γ ⊢[PRAAx] pw two v*pw two V ≐ one*(b*pw two V) :=
-    (congrMul eb.eqSymm (.eqRefl _)).eqTrans (one_mul _).eqSymm
-  exact le_congr e0.eqSymm e2
-    (le_trans (le_congr (.eqRefl _) e1 (mul_le_mul_left N₀ hΛ))
+  have e : Γ ⊢[PRAAx] N₀*pw two Λ ≐ pw two v*pw two (R+D+Λ) := by
+    ipra_rw! [eN, pw_add two v R, pw_add two (R+D) Λ, pw_add two R D]
+  ipra_rw [eb]
+  exact le_congr (by ipra_ring) (by ipra_ring)
+    (le_trans (le_congr (.eqRefl _) e (mul_le_mul_left N₀ hΛ))
       (mul_le_mul_left _ (pw_le_pw_exp Common.one_le_two hV)))
 
 /-! ### The window of the stage zero -/
@@ -136,35 +124,24 @@ theorem join_window_eq (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (x : PTm n) :
     Γ ⊢[PRAAx] stageWindow g s₀ c T P x ≐
       pw two (stageDoublings g s₀ c T P x)*
         pw two (scalarAt (joinGrid g s₀ c T P).gridClock x+scalarAt (joinAnchor g s₀ c T P) x) := by
-  have hden : Γ ⊢[PRAAx] nodeDen (joinStage g s₀ c T P) (pairT zero x) ≐
-      pw two (scalarAt (joinGrid g s₀ c T P).gridClock x+scalarAt (joinAnchor g s₀ c T P) x) := by
-    have h := node_den_stage (Γ := Γ) (anchorGrid (joinGrid g s₀ c T P) (joinAnchor g s₀ c T P)) zero x
-    rw [anchor_den_at] at h
-    exact h
-  show Γ ⊢[PRAAx] inst3 (ActualScheduleWindow.windowProgram (joinStage g s₀ c T P) (constantCap c)) zero
-    (firstDemand g c T P x) x ≐ _
+  dsimp only [stageWindow, joinWindowProgram]
   rw [window_at]
-  exact congrMul (.eqRefl _) hden
+  refine congrMul (.eqRefl _) ?_
+  simpa only [anchor_den_at] using
+    node_den_stage (Γ := Γ) (anchorGrid (joinGrid g s₀ c T P) (joinAnchor g s₀ c T P)) zero x
 
 /-- **The node range of the stage zero**: `b + o + N₀ ≤ 2^(r+D+1) b`. -/
 theorem join_node_range (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (x : PTm n) :
     Γ ⊢[PRAAx] nodeRange (stageGrid (joinGrid g s₀ c T P)) (stageWindow g s₀ c T P x)
       (logRange g s₀ c T P x) (pairT zero x) := by
-  let G₀ := joinGrid g s₀ c T P
-  let v := scalarAt G₀.gridClock x
-  let R := scalarAt (joinAnchor g s₀ c T P) x
-  let D := stageDoublings g s₀ c T P x
-  have room := OneBlockJoinClock.clock_anchor_room (Γ := Γ) (saturatedGrid g T) s₀ (joinBound g c T P) x
-  have hd : Γ ⊢[PRAAx] le one D := le_trans Common.one_le_two (le_add_right _ _)
-  have hPd : Γ ⊢[PRAAx] le two (pw two D) := le_base_pw hd
-  have ar := range_arith (pw two v) (scalarAt G₀.offset x) (pw two (v+R)) (pw two D) room.andE₂ hPd
-  have eb : Γ ⊢[PRAAx] nodeDen (stageGrid G₀) (pairT zero x) ≐ pw two v := node_den_stage G₀ zero x
-  have eo : Γ ⊢[PRAAx] scalarAt (stageGrid G₀).offset (pairT zero x) ≐ scalarAt G₀.offset x :=
-    at_stage G₀.offset zero x
-  have eN := join_window_eq (Γ := Γ) g s₀ c T P x
-  unfold nodeRange
-  exact le_congr (congrAdd eb.eqSymm (congrAdd eo.eqSymm eN.eqSymm))
-    ((exponent_arith v R D).eqTrans (congrMul (.eqRefl _) eb.eqSymm)) ar
+  unfold nodeRange; dsimp only [logRange]
+  ipra_rw [node_den_stage (joinGrid g s₀ c T P) zero x,
+    at_stage (joinGrid g s₀ c T P).offset zero x, join_window_eq g s₀ c T P x,
+    ← exponent_arith (scalarAt (joinGrid g s₀ c T P).gridClock x)
+      (scalarAt (joinAnchor g s₀ c T P) x) (stageDoublings g s₀ c T P x)] using [stageGrid]
+  exact range_arith _ _ _ _
+    (OneBlockJoinClock.clock_anchor_room (saturatedGrid g T) s₀ (joinBound g c T P) x).andE₂
+    (le_base_pw (le_trans Common.one_le_two (le_add_right _ _)))
 
 /-! ### The mass -/
 
@@ -184,19 +161,19 @@ theorem norm_mass_upper (ν : PTm 1) (g : Grid) (s₀ : Inputs) (M c T P : PTm 1
     (hν : Γ ⊢[PRAAx] le (normExponent g s₀ c T P x K) (scalarAt ν x)) :
     Γ ⊢[PRAAx] bounded (sum (normJoinWeight ν g s₀ c T P) (stageWindow g s₀ c T P x) (pairT zero x)) one one := by
   let G₀ := joinGrid g s₀ c T P
-  let y := pairT zero x
-  have inputs := one_block_inputs (saturatedGrid g T) (joinInputs g s₀ c T P) (joinBound g c T P) M x
-    srcF srcG unitAtNodes scalar hv
-  have sready : Γ ⊢[PRAAx] sourceReady (stageGrid G₀) y := source_ready_stage G₀ zero x inputs.andE₁
-  have mass := norm_mass_cap ν (stageGrid G₀) (joinStage g s₀ c T P) (stageWindow g s₀ c T P x)
-    (logRange g s₀ c T P x) y K sready (join_node_range g s₀ c T P x) kcap
-  have eν : Γ ⊢[PRAAx] scalarAt ν x ≐ scalarAt ν (sndT y) := Prf.eqCongr ν fun _ => (snd_pair _ _).eqSymm
-  have hB : Γ ⊢[PRAAx] le one (nodeDen (stageGrid G₀) y*pw two (scalarAt ν (sndT y))) :=
-    Common.one_le_mul _ _ (GaussianCoefficientNameBounds.unit_positive _) (pw_one_le Common.one_le_two _)
-  exact bounded_rescale _ _ _ one one hB (le_refl one) mass
+  exact bounded_rescale _ _ _ one one
+    (Common.one_le_mul _ _ (GaussianCoefficientNameBounds.unit_positive _) (pw_one_le Common.one_le_two _))
+    (le_refl one)
+    (norm_mass_cap ν (stageGrid G₀) (joinStage g s₀ c T P) (stageWindow g s₀ c T P x)
+      (logRange g s₀ c T P x) (pairT zero x) K
+      (source_ready_stage G₀ zero x
+        (one_block_inputs (saturatedGrid g T) (joinInputs g s₀ c T P) (joinBound g c T P) M x
+          srcF srcG unitAtNodes scalar hv).andE₁)
+      (join_node_range g s₀ c T P x) kcap)
     (mass_arith _ _ _ (scalarAt G₀.gridClock x) (scalarAt (joinAnchor g s₀ c T P) x) (stageDoublings g s₀ c T P x)
       _ _ (join_window_eq g s₀ c T P x) (node_den_stage G₀ zero x)
-      (binary_length_correct (massConstant g s₀ c T P x K)).andE₁ (le_congr (.eqRefl _) eν hν))
+      (binary_length_correct (massConstant g s₀ c T P x K)).andE₁
+      (le_congr (.eqRefl _) (Prf.eqCongr ν fun _ => (snd_pair _ _).eqSymm) hν))
 
 /-! ### The explicit normalisation -/
 
