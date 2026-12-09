@@ -119,20 +119,17 @@ theorem stage_log_guard (g₀ : Grid) (c : PTm 1) (t T P x : PTm n) (ht : Γ ⊢
     (hH : Γ ⊢[PRAAx] horizonRoom g₀ (stageM g₀ c T P t x) x)
     (logClock : Γ ⊢[PRAAx] le (windowLogClock g₀ c T P x) (monus (scalarAt g₀.logClock x) (scalarAt g₀.gridClock x))) :
     Γ ⊢[PRAAx] logGuard g₀ (stageM g₀ c T P t x) (stageR g₀ c T P t x) (stageS g₀ c T P t x) x := by
-  have hR : Γ ⊢[PRAAx] le (stageR g₀ c T P t x) (topRadius g₀ c T P x) :=
-    radius_le_top (constantCap c) (taylorSlack (constantCap c) (stageGrid g₀) (capLength c)) (stageGrid g₀) t T P x ht
-  have hkH := horizon_le_top (Γ := Γ) (constantCap c) (taylorSlack (constantCap c) (stageGrid g₀) (capLength c)) T P (succ t) x
-  have hs := precision_le_top (Γ := Γ) (capLength c) t _ _ x hkH
+  have hs := precision_le_top (Γ := Γ) (capLength c) t _ _ x
+    (horizon_le_top (Γ := Γ) (constantCap c) (taylorSlack (constantCap c) (stageGrid g₀) (capLength c)) T P (succ t) x)
   have hS : Γ ⊢[PRAAx] le (stageS g₀ c T P t x) (topPrecision g₀ c T P x+one) := by
-    unfold topPrecision
-    dsimp only [stageS, stageK, stageDemand]
-    ipra_le sl hs
-  have hR1 : Γ ⊢[PRAAx] le (stageR g₀ c T P t x) (topRadius g₀ c T P x+one) := le_trans hR (le_add_right _ _)
-  have lc := log_clock_guard g₀ (stageR g₀ c T P t x) (stageS g₀ c T P t x) x _ _ hR1 hS hv logClock
+    unfold topPrecision; dsimp only [stageS, stageK, stageDemand]; ipra_le sl hs
+  have lc := log_clock_guard g₀ (stageR g₀ c T P t x) (stageS g₀ c T P t x) x _ _
+    (le_trans (radius_le_top (constantCap c) (taylorSlack (constantCap c) (stageGrid g₀) (capLength c))
+      (stageGrid g₀) t T P x ht) (le_add_right _ _)) hS hv logClock
   unfold WindowLogNode.logClockGuard at lc
-  have lc' := le_congr (congrMul (.eqRefl _) (unit_four (Γ := Γ) (stageS g₀ c T P t x))) (.eqRefl _) lc
   unfold logGuard
-  exact .andI hv (.andI hH (guard_scale _ _ _ _ _ lc'))
+  exact .andI hv (.andI hH (guard_scale _ _ _ _ _
+    (le_congr (congrMul (.eqRefl _) (unit_four (Γ := Γ) (stageS g₀ c T P t x))) (.eqRefl _) lc)))
 
 /-- **The log guard and the node comparison of the stage `t`.** -/
 theorem stage_nodes (G : Grid) (r c : PTm 1) (t T P x : PTm n) (ht : Γ ⊢[PRAAx] lt t T)
@@ -150,19 +147,14 @@ theorem stage_nodes (G : Grid) (r c : PTm 1) (t T P x : PTm n) (ht : Γ ⊢[PRAA
         (stageS (anchorGrid G r) c T P t x) x ⋏
       windowLog (anchorGrid G r) (stageM (anchorGrid G r) c T P t x) t (stageD (anchorGrid G r) c T P t x)
         (stageS (anchorGrid G r) c T P t x) x := by
-  have guard := stage_log_guard (anchorGrid G r) c t T P x ht hv hH logClock
-  have half := half_bounded_anchored G r (constantCap c) t (stageK (anchorGrid G r) c T P t x) x hs hc room hu
-  have half₀ := half_bounded_base (anchorGrid G r) _ t x _ half
-  have hl := half_log (anchorGrid G r) _ _ (stageS (anchorGrid G r) c T P t x) x half₀ guard
-  have huw : Γ ⊢[PRAAx] le one (scalarAt G.shiftNumerator x*scalarAt G.kernelDenominator x) := positive_product _ _ hu hw
-  have hK : Γ ⊢[PRAAx] le (scalarAt (anchorGrid G r).kernelNumerator x*(two*scalarAt (anchorGrid G r).shiftDenominator x)+
-        scalarAt (anchorGrid G r).shiftNumerator x*scalarAt (anchorGrid G r).kernelDenominator x)
-      (windowBound (anchorGrid G r) x*(scalarAt (anchorGrid G r).shiftNumerator x*scalarAt (anchorGrid G r).kernelDenominator x)) := by
-    unfold windowBound
-    exact bound_room _ _ huw
-  have win := stage_window_guards (anchorGrid G r) c t T P x (windowBound (anchorGrid G r) x) ht hu hv hw hK h45
-    logClock kernelClock
-  exact .andI guard (window_log (anchorGrid G r) _ t _ _ x _ _ hl win.andE₁ win.andE₂.andE₁ win.andE₂.andE₂)
+  let g₀ := anchorGrid G r
+  have guard := stage_log_guard g₀ c t T P x ht hv hH logClock
+  have hl := half_log g₀ _ _ (stageS g₀ c T P t x) x
+    (half_bounded_base g₀ _ t x _ (half_bounded_anchored G r (constantCap c) t (stageK g₀ c T P t x) x hs hc room hu))
+    guard
+  have win := stage_window_guards g₀ c t T P x (windowBound g₀ x) ht hu hv hw
+    (by unfold windowBound; exact bound_room _ _ (positive_product _ _ hu hw)) h45 logClock kernelClock
+  exact .andI guard (window_log g₀ _ t _ _ x _ _ hl win.andE₁ win.andE₂.andE₁ win.andE₂.andE₂)
 
 /-! ### The schedule -/
 
@@ -187,34 +179,11 @@ theorem schedule_nodes (G : Grid) (r c : PTm 1) (T P x : PTm n)
         windowLog (anchorGrid G r) (stageM (anchorGrid G r) c (Syn.shift T) (Syn.shift P) (var 0) (Syn.shift x))
           (var 0) (stageD (anchorGrid G r) c (Syn.shift T) (Syn.shift P) (var 0) (Syn.shift x))
           (stageS (anchorGrid G r) c (Syn.shift T) (Syn.shift P) (var 0) (Syn.shift x)) (Syn.shift x)) := by
-  have hs' : Γ.map Fm.shift ⊢[PRAAx] sourceReady G (Syn.shift x) := by
-    simpa only [Fm.shift, subst_sourceReady, Syn.shift] using hs.shift
-  have hc' : Γ.map Fm.shift ⊢[PRAAx] clockRoom G r (Syn.shift x) := by
-    simpa only [Fm.shift, subst_clockRoom, Syn.shift] using hc.shift
-  have room' : Γ.map Fm.shift ⊢[PRAAx] anchorRoom G r (Syn.shift x) := by
-    simpa only [Fm.shift, subst_anchorRoom, Syn.shift] using room.shift
-  have hu' : Γ.map Fm.shift ⊢[PRAAx] le one (scalarAt G.shiftNumerator (Syn.shift x)) := by
-    simpa only [Fm.shift, subst_le, Syn.shift, subst_scalarAt, ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero] using hu.shift
-  have hv' : Γ.map Fm.shift ⊢[PRAAx] le one (scalarAt G.shiftDenominator (Syn.shift x)) := by
-    simpa only [Fm.shift, subst_le, Syn.shift, subst_scalarAt, ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero] using hv.shift
-  have hw' : Γ.map Fm.shift ⊢[PRAAx] le one (scalarAt G.kernelDenominator (Syn.shift x)) := by
-    simpa only [Fm.shift, subst_le, Syn.shift, subst_scalarAt, ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero] using hw.shift
-  have h45' : Γ.map Fm.shift ⊢[PRAAx] le (num 45) (Syn.shift P) := by
-    simpa only [Fm.shift, subst_le, Syn.shift, LeanProofs.IPRA.PTm.subst_num] using h45.shift
-  have logClock' : Γ.map Fm.shift ⊢[PRAAx] le (windowLogClock (anchorGrid G r) c (Syn.shift T) (Syn.shift P) (Syn.shift x))
-      (monus (scalarAt (anchorGrid G r).logClock (Syn.shift x)) (scalarAt (anchorGrid G r).gridClock (Syn.shift x))) := by
-    simpa only [Fm.shift, subst_le, Syn.shift, subst_scalarAt, subst_windowLogClock,
-      LeanProofs.IPRA.PTm.subst_monus] using logClock.shift
-  have kernelClock' : Γ.map Fm.shift ⊢[PRAAx] le (windowKernelClock (anchorGrid G r) c (Syn.shift T) (Syn.shift P)
-      (windowBound (anchorGrid G r) (Syn.shift x)) (Syn.shift x)) (scalarAt (anchorGrid G r).kernelClock (Syn.shift x)) := by
-    simpa only [Fm.shift, subst_le, Syn.shift, subst_scalarAt, subst_windowKernelClock, subst_windowBound]
-      using kernelClock.shift
-  refine .allI (.impI ?_)
-  exact stage_nodes G r c (var 0) (Syn.shift T) (Syn.shift P) (Syn.shift x) Prf.hyp0 hs'.wk hc'.wk room'.wk
-    hu'.wk hv'.wk hw'.wk h45'.wk (hH.allOpen.wk.impE Prf.hyp0) logClock'.wk kernelClock'.wk
+  ipra_enter_only [ht] with [hs, hc, room, hu, hv, hw, h45, logClock, kernelClock]
+    using [subst_sourceReady, subst_clockRoom, subst_anchorRoom, subst_scalarAt,
+      subst_windowLogClock, subst_windowKernelClock, subst_windowBound]
+  exact stage_nodes G r c (var 0) (Syn.shift T) (Syn.shift P) (Syn.shift x) ht hs hc room hu hv hw h45
+    (hH.allOpen.wk.impE ht) logClock kernelClock
 
 #print axioms stage_log_guard
 #print axioms stage_nodes

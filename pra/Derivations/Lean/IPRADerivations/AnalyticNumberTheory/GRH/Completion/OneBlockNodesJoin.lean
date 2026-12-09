@@ -142,25 +142,20 @@ theorem one_block_nodes_contradiction (g : Grid) (s₀ : Inputs) (M c T P : PTm 
     (final : Γ ⊢[PRAAx] le (num 5*(num 52+num 4*lengthSum (capAt c x)+slackOffset (stageGrid g) (capLength c) x))
       (scalarAt P x)) :
     Γ ⊢[PRAAx] φ := by
-  have inputs := one_block_inputs (saturatedGrid (kernelGrid g c T P) T) (joinInputs (kernelGrid g c T P) (logInputs g s₀ c T P) c T P)
-    (joinBound (kernelGrid g c T P) c T P) M x srcF srcG unitAtNodes scalar hv
-  have ready : Γ ⊢[PRAAx] sourceReady (joinGrid (kernelGrid g c T P) (logInputs g s₀ c T P) c T P) x := inputs.andE₁
-  have hF := demand_floor (Γ := Γ) (constantCap c) (contSlack (kernelGrid g c T P) c) T P x
-  have horizon := schedule_horizon (saturatedGrid (kernelGrid g c T P) T) (logInputs g s₀ c T P)
-    (joinBound (kernelGrid g c T P) c T P) (constantCap c)
-    (taylorSlack (constantCap c) (stageGrid (joinAnchored (kernelGrid g c T P) (logInputs g s₀ c T P) c T P)) (capLength c))
-    (scalarAt T x) (scalarAt P x) x hF
-  have both := schedule_nodes (joinGrid (kernelGrid g c T P) (logInputs g s₀ c T P) c T P)
-    (joinAnchor (kernelGrid g c T P) (logInputs g s₀ c T P) c T P) c (scalarAt T x) (scalarAt P x) x ready
-    (clock_room (saturatedGrid (kernelGrid g c T P) T) (logInputs g s₀ c T P) (joinBound (kernelGrid g c T P) c T P) x)
-    (clock_anchor_room (saturatedGrid (kernelGrid g c T P) T) (logInputs g s₀ c T P) (joinBound (kernelGrid g c T P) c T P) x)
-    hu hv hw (final_large g c (scalarAt P x) x final) horizon
-    (log_clock_paid g s₀ c T P x) (kernel_clock_paid g s₀ c T P x)
-  exact one_block_contradiction (kernelGrid g c T P) (logInputs g s₀ c T P) M c T P phase G x B φ
-    srcF srcG unitAtNodes scalar germs hC₀ initial hC hcan germ
-    (.allI (.impI (.impI (.impI (both.allOpen.wk.wk.wk.impE Prf.hyp2).andE₂))))
-    (.allI (.impI (both.allOpen.wk.impE Prf.hyp0).andE₁))
-    hc witness hu hv final
+  let g' := kernelGrid g c T P
+  let s' := logInputs g s₀ c T P
+  let gs := saturatedGrid g' T
+  let F := joinBound g' c T P
+  have horizon := schedule_horizon gs s' F (constantCap c)
+    (taylorSlack (constantCap c) (stageGrid (joinAnchored g' s' c T P)) (capLength c)) (scalarAt T x) (scalarAt P x) x
+    (demand_floor (Γ := Γ) (constantCap c) (contSlack g' c) T P x)
+  have both := schedule_nodes (joinGrid g' s' c T P) (joinAnchor g' s' c T P) c (scalarAt T x) (scalarAt P x) x
+    (one_block_inputs gs (joinInputs g' s' c T P) F M x srcF srcG unitAtNodes scalar hv).andE₁
+    (clock_room gs s' F x) (clock_anchor_room gs s' F x) hu hv hw
+    (final_large g c (scalarAt P x) x final) horizon (log_clock_paid g s₀ c T P x) (kernel_clock_paid g s₀ c T P x)
+  exact one_block_contradiction g' s' M c T P phase G x B φ srcF srcG unitAtNodes scalar germs hC₀ initial hC hcan germ
+    (.allI (.impI (.impI (.impI (both.allOpen.wk3.impE Prf.hyp2).andE₂))))
+    (.allI (.impI (both.allOpen.wk.impE Prf.hyp0).andE₁)) hc witness hu hv final
 
 #print axioms one_block_nodes_contradiction
 

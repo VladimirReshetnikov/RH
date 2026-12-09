@@ -92,36 +92,20 @@ theorem anchored_horizon_of (G : Grid) (r : PTm 1) (A N x S : PTm n)
   let D2 := pw two dA
   have ea : nodeDen (anchorGrid G r) x = a := anchor_den_at G r x
   have hmesh : Γ ⊢[PRAAx] GammaEulerConstantName.mesh p ≐ a*meshScale (anchorGrid G r) x := by
-    have h := (dyadic_mesh_factor (Γ := Γ) p (scalarAt G.gridClock x+scalarAt r x) hc).andE₂
-    show Γ ⊢[PRAAx] GammaEulerConstantName.mesh p ≐
-      a*meshFactor (scalarAt (anchorGrid G r).logClock x) (scalarAt (anchorGrid G r).gridClock x)
-    rw [anchor_clock_at]
-    exact h
-  have hb : Γ ⊢[PRAAx] nodeDen (anchoredStage G r) (pairT zero x) ≐ a := by
-    have h := node_den_stage (Γ := Γ) (anchorGrid G r) zero x
-    rw [ea] at h
-    exact h
-  have hd : Γ ⊢[PRAAx] ActualScheduleWindow.doublings (anchoredStage G r) A x ≐ dA := doublings_stage _ A x
-  have hW : Γ ⊢[PRAAx] windowAt (anchoredStage G r) A x ≐ D2*a := congrMul (congrAp2 powF hd (.eqRefl two)) hb
-  have hNa : Γ ⊢[PRAAx] le N (D2*a) := le_congr (.eqRefl _) hW hN
-  have ha : Γ ⊢[PRAAx] le a (D2*a) := le_congr (one_mul a) (.eqRefl _) (mul_le_mul_right a (unit_positive dA))
+    dsimp only [meshScale]; rw [anchor_clock_at]
+    exact (dyadic_mesh_factor (Γ := Γ) p (scalarAt G.gridClock x+scalarAt r x) hc).andE₂
+  have hW : Γ ⊢[PRAAx] windowAt (anchoredStage G r) A x ≐ D2*a :=
+    congrMul (congrAp2 powF (doublings_stage _ A x) (.eqRefl two)) (ea ▸ node_den_stage (anchorGrid G r) zero x)
   have hoff : Γ ⊢[PRAAx] le (scalarAt (anchorGrid G r).offset x) a := by
-    have h := anchor_offset_room G r x room
-    unfold offsetRoom at h
-    rw [ea] at h
-    exact h
+    have h := anchor_offset_room G r x room; unfold offsetRoom at h; exact ea ▸ h
   have hsum : Γ ⊢[PRAAx] le (nodeNum (anchorGrid G r) N x+nodeDen (anchorGrid G r) x) (num 4*(D2*a)) := by
     show Γ ⊢[PRAAx] le (nodeDen (anchorGrid G r) x+(scalarAt (anchorGrid G r).offset x+N)+nodeDen (anchorGrid G r) x) _
     rw [ea]
-    exact sum_bound _ _ _ _ hoff hNa ha
-  have hm := mul_le_mul_left (meshScale (anchorGrid G r) x) hsum
-  have e2 : Γ ⊢[PRAAx] meshScale (anchorGrid G r) x*(num 4*(D2*a)) ≐ (num 4*D2)*GammaEulerConstantName.mesh p :=
-    (rearrange _ D2 a).eqTrans (congrMul (.eqRefl _) hmesh.eqSymm)
-  have h3 : Γ ⊢[PRAAx] le ((num 4*D2)*GammaEulerConstantName.mesh p) (succ S*GammaEulerConstantName.mesh p) :=
-    mul_le_mul_right _ hP
-  have h4 : Γ ⊢[PRAAx] le (succ S*GammaEulerConstantName.mesh p) (scalarAt G.source.horizon x) :=
-    le_congr (mul_comm _ _) (.eqRefl _) hH
-  exact le_trans (le_congr (.eqRefl _) e2 hm) (le_trans h3 h4)
+    exact sum_bound _ _ _ _ hoff (le_congr (.eqRefl _) hW hN)
+      (le_congr (one_mul a) (.eqRefl _) (mul_le_mul_right a (unit_positive dA)))
+  have e2 := (rearrange (meshScale (anchorGrid G r) x) D2 a).eqTrans (congrMul (.eqRefl _) hmesh.eqSymm)
+  exact le_trans (le_congr (.eqRefl _) e2 (mul_le_mul_left (meshScale (anchorGrid G r) x) hsum))
+    (le_trans (mul_le_mul_right _ hP) (le_congr (mul_comm _ _) (.eqRefl _) hH))
 
 /-! ### The anchored one-block grid -/
 
@@ -141,23 +125,16 @@ theorem clock_log_horizon (g : Grid) (s₀ : Inputs) (F : PTm 1) (N x : PTm n)
   have hH : Γ ⊢[PRAAx] le (GammaEulerConstantName.mesh (scalarAt (clockGrid g s₀ F).logClock x)*succ S)
       (scalarAt (clockGrid g s₀ F).source.horizon x) :=
     le_trans (source_horizon_floor s s.leftModulus x) (harmonic_horizons_paid s x).andE₁
-  have hS0 : Γ ⊢[PRAAx] le (pw (scalarAt s.geometry.scale x) (num 3)) S :=
-    le_trans (coarse_floor_ge _ _ _ _ _) (coarse_grid_paid s x).andE₂.andE₂
   have hS : Γ ⊢[PRAAx] le (pw (pw two Mb) (num 3)) S :=
-    le_congr (congrAp2 powF (.eqRefl _) (frozen_scale_eq g₁ s₁ F L₁ x)) (.eqRefl _) hS0
-  have hMeq : Γ ⊢[PRAAx] Mb ≐ succ (D+Lx) := by
-    show Γ ⊢[PRAAx] scalarAt (blockNumber g₁ F L₁) x ≐ _
-    rw [block_number_at]; exact .eqRefl _
-  have hle : Γ ⊢[PRAAx] le (succ (succ D)) (Mb*num 3) :=
-    le_congr (.eqRefl _) (congrMul hMeq.eqSymm (.eqRefl _)) (three_room D Lx)
-  have hpow : Γ ⊢[PRAAx] le (pw two (succ (succ D))) (pw two (Mb*num 3)) := pw_le_pw_exp Common.one_le_two hle
-  have e4 : Γ ⊢[PRAAx] pw two (succ (succ D)) ≐ pw two D*two*two :=
-    (pw_succ two _).eqTrans (congrMul (pw_succ two D) (.eqRefl two))
-  have eY : Γ ⊢[PRAAx] pw (pw two Mb) (num 3) ≐ pw two (Mb*num 3) := pw_pow two Mb (num 3)
-  have h1 : Γ ⊢[PRAAx] le (pw two D*two*two) S := le_congr e4 (.eqRefl _) (le_trans hpow (le_congr eY (.eqRefl _) hS))
-  have hP : Γ ⊢[PRAAx] le (num 4*pw two D) (succ S) := four_room _ _ h1
+    le_congr (congrAp2 powF (.eqRefl _) (frozen_scale_eq g₁ s₁ F L₁ x)) (.eqRefl _)
+      (le_trans (coarse_floor_ge _ _ _ _ _) (coarse_grid_paid s x).andE₂.andE₂)
+  have hle : Γ ⊢[PRAAx] le (succ (succ D)) (Mb*num 3) := by
+    dsimp only [Mb]; rw [block_number_at]; exact three_room D Lx
+  have hpow := pw_le_pw_exp Common.one_le_two hle
+  ipra_rw [pw_succ two (succ D), pw_succ two D] at hpow
+  have h1 := le_trans hpow (le_congr (pw_pow two Mb (num 3)) (.eqRefl _) hS)
   exact anchored_horizon_of (clockGrid g s₀ F) (clockAnchor g s₀ F) (scalarAt F x) N x S (clock_room g s₀ F x)
-    (clock_anchor_room g s₀ F x) hN hH hP
+    (clock_anchor_room g s₀ F x) hN hH (four_room _ _ h1)
 
 /-- **The horizon inequality of every stage of the schedule**, at the window of the next stage. -/
 theorem schedule_horizon (g : Grid) (s₀ : Inputs) (F : PTm 1) (cap : PTm 2) (extra : PTm 3) (T P x : PTm n)
@@ -166,13 +143,10 @@ theorem schedule_horizon (g : Grid) (s₀ : Inputs) (F : PTm 1) (cap : PTm 2) (e
       (inst3 (windowProgram (anchoredStage (clockGrid g s₀ F) (clockAnchor g s₀ F)) cap) (succ (var 0))
         (horizon (demand cap extra) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x))
       (Syn.shift x)) := by
-  have hF' : Γ.map Fm.shift ⊢[PRAAx]
-      le (scheduleFloor cap extra (Syn.shift T) (Syn.shift P) zero (Syn.shift x)) (scalarAt F (Syn.shift x)) := by
-    simpa only [Fm.shift, subst_le, subst_scheduleFloor, PTm.subst_zero, Syn.shift, subst_scalarAt] using hF.shift
-  refine .allI (.impI ?_)
+  ipra_enter_only [ht] with [hF] using [subst_scheduleFloor, subst_scalarAt]
   exact clock_log_horizon g s₀ F _ (Syn.shift x)
     (anchored_window_le (clockGrid g s₀ F) (clockAnchor g s₀ F) cap extra (Syn.shift T) (Syn.shift P) (succ (var 0))
-      (Syn.shift x) (scalarAt F (Syn.shift x)) Prf.hyp0 hF'.wk)
+      (Syn.shift x) (scalarAt F (Syn.shift x)) ht hF)
 
 #print axioms anchored_horizon_of
 #print axioms clock_log_horizon
