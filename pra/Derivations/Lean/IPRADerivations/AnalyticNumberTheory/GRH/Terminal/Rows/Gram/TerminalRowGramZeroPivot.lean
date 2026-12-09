@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.Gram.TerminalRowGramDiagonal
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalFirstBlockDeterminant
+import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianFirstBlockDeterminant
 import IPRADerivations.Analysis.Polynomials.RootFinding.Reconstruction.RootProducts.GaussianRationalFiniteRoots
 
 /-!

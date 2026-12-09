@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Kernel.RetainedKernelGeometricBuffer
+import IPRADerivations.Analysis.Polynomials.Products.GaussianKernelGeometricBuffer
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Kernel.RetainedKernelNumeratorBuffer
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Kernel.RetainedKernelPolynomialComparison
 

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalFirstBlockDeterminant
+import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianFirstBlockDeterminant
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.Gram.TerminalRowGramPivotBlock
 
 /-!

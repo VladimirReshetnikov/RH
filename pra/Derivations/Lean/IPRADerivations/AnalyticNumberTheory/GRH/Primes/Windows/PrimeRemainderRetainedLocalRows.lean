@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderLocalChartSubstitution
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderLocalPolynomialFold
+import IPRADerivations.Analysis.Polynomials.Evaluation.GaussianLocalPolynomialFold
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderSignedLocalPolynomial
 import IPRADerivations.Analysis.Integration.RiemannSums.GaussianRationalRiemannRefinement
 

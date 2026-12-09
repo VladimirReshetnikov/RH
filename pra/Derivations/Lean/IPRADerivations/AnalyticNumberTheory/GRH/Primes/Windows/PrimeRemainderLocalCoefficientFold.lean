@@ -1,5 +1,5 @@
 import IPRADerivations.Core.BinderTactics
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderLocalPolynomialFold
+import IPRADerivations.Analysis.Polynomials.Evaluation.GaussianLocalPolynomialFold
 import IPRADerivations.Analysis.Exponential.FiniteSeries.Products.GaussianScalarExponentialProductTail
 
 /-! Fold coefficient bounds over the actual fixed-width chart rows. -/

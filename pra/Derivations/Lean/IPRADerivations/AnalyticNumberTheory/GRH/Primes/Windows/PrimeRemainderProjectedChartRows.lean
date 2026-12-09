@@ -1,5 +1,5 @@
 import IPRADerivations.Core.BinderTactics
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRealPolynomial
+import IPRADerivations.Analysis.Polynomials.Evaluation.GaussianRealPolynomial
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.SignedGammaNormalizedPhysicalRows
 import IPRADerivations.Analysis.RationalArithmetic.Representations.GaussianRationalReconstruction
 

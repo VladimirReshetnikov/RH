@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderCauchyScaledCircle
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderLaplaceCauchyMomentCaps
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderCauchyPolynomialDifference
+import IPRADerivations.Analysis.Polynomials.Evaluation.GaussianCauchyPolynomialDifference
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderLaplaceCoefficientBuffer
 
 /-! The radius-four germ bound and radius-one-eighth defect bound give

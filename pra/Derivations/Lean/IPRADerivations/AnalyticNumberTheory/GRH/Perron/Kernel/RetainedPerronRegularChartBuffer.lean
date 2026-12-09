@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Closure.RetainedPerronTwoPoleAlgebra
+import IPRADerivations.Analysis.Polynomials.Products.GaussianTwoPoleAlgebra
 import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Closure.RetainedPerronRationalWinding
 import IPRADerivations.Analysis.RationalArithmetic.Translations.GaussianRationalTranslation
 import IPRADerivations.Analysis.Polynomials.Representation.GaussianRationalPolynomialDilation

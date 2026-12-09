@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.Gram.TerminalRowGramPivotOrder
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.Gram.TerminalRowGramZeroPivot
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Bordering.TerminalHadamardScalar
+import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianHadamardScalar
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.SpecialMatrices.GaussianScalarIdentityDeterminant
 
 /-!

@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRationalFullRowInverse
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingValueRows
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianValueRows
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarDeterminant
 
 /-!

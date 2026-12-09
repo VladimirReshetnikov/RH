@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Families.TerminalSourceRawGridReal
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.FiniteAlgebra.TerminalRealGridPullback
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Bordering.TerminalPivotTransposeCoordinates
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianPivotTransposeCoordinates
 
 /-!
 # Full column rank of the exact restricted source grid

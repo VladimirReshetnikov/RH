@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerGuard
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerPrincipalGuard
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerModelReciprocal
+import IPRADerivations.Analysis.Polynomials.Products.GaussianModelReciprocal
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.Reciprocal.GaussianDirichletInverseLower
 
 /-!

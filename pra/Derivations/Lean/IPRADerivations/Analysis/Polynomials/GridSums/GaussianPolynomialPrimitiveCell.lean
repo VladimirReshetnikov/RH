@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Kernel.RetainedPolynomialPrimitive
+import IPRADerivations.Analysis.Polynomials.GridSums.GaussianPolynomialPrimitive
 
 /-! # Quadratic mesh error for the finite polynomial primitive -/
 

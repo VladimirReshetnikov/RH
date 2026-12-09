@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerModelQuotient
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerModelTableSum
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerModelCombine
+import IPRADerivations.Analysis.Polynomials.Products.GaussianModelCombine
 
 /-!
 # A polynomial model of the function of Newman's method on a disk about the pole

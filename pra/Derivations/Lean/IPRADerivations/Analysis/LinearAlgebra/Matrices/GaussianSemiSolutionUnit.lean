@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionTriangularSolve
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianTriangularSolve
 import IPRADerivations.Foundations.BoundedSyntaxInduction
 
 /-!

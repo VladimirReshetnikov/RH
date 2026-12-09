@@ -1,7 +1,7 @@
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.CenteredGeometricPrimeNormalizedMoment
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalPhysicalEntryFold
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRealPolynomial
+import IPRADerivations.Analysis.Polynomials.Evaluation.GaussianRealPolynomial
 
 /-! Read the original finite-difference samples at their literal
 rational bases and compare directly against the projected chart. -/

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.GaussianTaylorSplitCore
+import IPRADerivations.Analysis.Polynomials.Taylor.GaussianTaylorSplitCore
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHorizontalDiskCountFromFullProduct
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHorizontalWideChart
 import IPRADerivations.Analysis.Names.Arithmetic.GaussianNameArithmetic
