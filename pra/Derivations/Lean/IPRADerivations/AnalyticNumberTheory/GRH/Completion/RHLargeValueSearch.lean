@@ -135,8 +135,7 @@ theorem half_fits : Γ ⊢[PRAAx] le ((num 24*num 5)*two) (one*(num 40*succ (num
 /-- `3/(E·G) ≤ (3X)/(E·Y)` when `Y ≤ G·X`. -/
 theorem value_fit (E G X Y : PTm n) (hY : Γ ⊢[PRAAx] le Y (G*X)) :
     Γ ⊢[PRAAx] le (num 3*(E*Y)) ((num 3*X)*(E*G)) := by
-  have h := mul_le_mul_left (num 3*E) hY
-  ipra_le! with [h]
+  ipra_le! with [mul_le_mul_left (num 3*E) hY]
 
 end Walk
 
@@ -225,86 +224,60 @@ theorem failed_floor_large (q J L S H j u τ : PTm (k+1))
     (room : Δ ⊢[PRAAx] lt (marginDen q J H*unit (num 5*τ)) (unit (meshExponent q J L+two))) :
     Δ ⊢[PRAAx] largeValueAt q J L S H j u τ := by
   unfold largeValueAt
-  let z := chartPoint (vertexCenter J S H j) u
-  let kk := succ (reportSplitStage q J L)
-  let m := marginPoint J H z
-  let T := recentredTable q J kk m
-  let E₀ := marginDen q J H
-  let M := normCap q J
-  let K := blockLength M E₀ τ
-  let N := K*(num 5*τ)
-  let c := num 4*K
-  let G := pw two (num 5*τ)
-  let X := pw c N
-  let Y := pw (succ (succ c)) N
-  let dd := qsub z m
-  let ee := qmul (radiusPoint (num 40) (num 24)) dd
-  let hs := qmul (radiusPoint one N) ee
+  let z := chartPoint (vertexCenter J S H j) u; let kk := succ (reportSplitStage q J L)
+  let m := marginPoint J H z; let T := recentredTable q J kk m; let E₀ := marginDen q J H
+  let M := normCap q J; let K := blockLength M E₀ τ; let N := K*(num 5*τ); let c := num 4*K
+  let G := pw two (num 5*τ); let X := pw c N; let Y := pw (succ (succ c)) N; let dd := qsub z m
+  let ee := qmul (radiusPoint (num 40) (num 24)) dd; let hs := qmul (radiusPoint one N) ee
   let F := unit (meshExponent q J L+two)
-  have box := chart_height J S H j u hS hH hj hu
-  have hz := chart_query_radius J S H j u hS hH hj hu
-  have cz : Δ ⊢[PRAAx] canonical z := qadd_canonical _ _
-  have hK : Δ ⊢[PRAAx] le one K := block_positive M E₀ τ
-  have hN : Δ ⊢[PRAAx] le one N := walk_count_positive q J H τ hτ
+  have box := chart_height J S H j u hS hH hj hu; have hz := chart_query_radius J S H j u hS hH hj hu
+  have hK : Δ ⊢[PRAAx] le one K := block_positive M E₀ τ; have hN : Δ ⊢[PRAAx] le one N := walk_count_positive q J H τ hτ
   have h24 : Δ ⊢[PRAAx] le one (num 24) := Common.one_le_succ (num 23)
   have h40 : Δ ⊢[PRAAx] le one (num 40) := Common.one_le_succ (num 39)
   have h6 : Δ ⊢[PRAAx] le one (num 6) := Common.one_le_succ (num 5)
-  have h3 : Δ ⊢[PRAAx] le one (num 3) := Common.one_le_succ (num 2)
-  have h48 : Δ ⊢[PRAAx] le one (num 24*two) := Common.one_le_mul _ _ h24 Common.one_le_two
-  have hb : Δ ⊢[PRAAx] le one (N*(num 24*two)) := Common.one_le_mul _ _ hN h48
-  have hc : Δ ⊢[PRAAx] le one c := Common.one_le_mul _ _ (Common.one_le_succ (num 3)) hK
   have hE₀ : Δ ⊢[PRAAx] le one E₀ := le_trans (Common.one_le_succ _) (le_add_right _ _)
   have hG : Δ ⊢[PRAAx] le one G := unit_positive _
-  have hd : Δ ⊢[PRAAx] bounded dd one two := node_half J H z hz box hhalf hab
+  have h48 : Δ ⊢[PRAAx] le one (num 24*two) := Common.one_le_mul _ _ h24 Common.one_le_two
+  have hc : Δ ⊢[PRAAx] le one c := Common.one_le_mul _ _ (Common.one_le_succ (num 3)) hK
   have he : Δ ⊢[PRAAx] bounded ee (num 40*one) (num 24*two) :=
-    bounded_product _ _ _ _ _ _ h24 Common.one_le_two (radius_bounded _ _ h24) hd
-  have hh : Δ ⊢[PRAAx] bounded hs (one*(num 40*one)) (N*(num 24*two)) :=
-    bounded_product _ _ _ _ _ _ hN h48 (radius_bounded one N hN) he
+    bounded_product _ _ _ _ _ _ h24 Common.one_le_two (radius_bounded _ _ h24)
+      (node_half J H z hz box hhalf hab)
   have eEnd : Δ ⊢[PRAAx] segPoint qzero hs N ≐ ee := seg_end N ee hN (qmul_canonical _ _)
-  have inside0 : Δ ⊢[PRAAx] bounded (segPoint qzero hs zero) (num 5) (num 6) :=
-    bound_congr (seg_start hs).eqSymm (.eqRefl _) (.eqRefl _)
-      (bounded_radius_mono _ zero one (num 5) (num 6) (le_refl one) h6
-        (le_congr (zero_mul _).eqSymm (.eqRefl _) (zero_le _)) MetricTactics.bounded_qzero)
-  have insideN : Δ ⊢[PRAAx] bounded (segPoint qzero hs N) (num 5) (num 6) :=
-    bound_congr eEnd.eqSymm (.eqRefl _) (.eqRefl _)
-      (bounded_radius_mono ee (num 40*one) (num 24*two) (num 5) (num 6) h48 h6 end_fits he)
-  have eStart : Δ ⊢[PRAAx] walkPoint (num 24) (num 40) qzero hs zero ≐ qzero :=
-    (qmul_congr (.eqRefl _) (seg_start hs)).eqTrans (qmul_zero_right _)
-  have eFinish : Δ ⊢[PRAAx] walkPoint (num 24) (num 40) qzero hs N ≐ dd :=
-    (qmul_congr (.eqRefl _) eEnd).eqTrans (scale_back dd (qsub_canonical z m))
-  have floor := margin_lower q J L H z hq hL hH box pay
   have start : Δ ⊢[PRAAx] lower (evaluate T (walkPoint (num 24) (num 40) qzero hs zero)) (num 3) E₀ :=
-    lower_congr ((evaluate_congr (.eqRefl T) eStart).eqTrans
+    lower_congr ((evaluate_congr (.eqRefl T)
+        ((qmul_congr (.eqRefl _) (seg_start hs)).eqTrans (qmul_zero_right _))).eqTrans
       ((recentred_evaluation q J kk m qzero).eqTrans (evaluate_congr (.eqRefl _)
         (GaussianReciprocalHorner.qadd_zero_right m (margin_canonical J H z))))).eqSymm
-      (.eqRefl _) (.eqRefl _) floor
+      (.eqRefl _) (.eqRefl _) (margin_lower q J L H z hq hL hH box pay)
   have small : Δ ⊢[PRAAx] bounded (evaluate T (walkPoint (num 24) (num 40) qzero hs N)) (num 3) F :=
-    bound_congr ((evaluate_congr (.eqRefl T) eFinish).eqTrans
+    bound_congr ((evaluate_congr (.eqRefl T)
+        ((qmul_congr (.eqRefl _) eEnd).eqTrans (scale_back dd (qsub_canonical z m)))).eqTrans
       ((recentred_evaluation q J kk m dd).eqTrans (evaluate_congr (.eqRefl _)
-        (node_readback J H z cz)))).eqSymm (.eqRefl _) (.eqRefl _) (failed_bounded failed)
-  have hY : Δ ⊢[PRAAx] le Y (G*X) := walk_gain K τ
-  have hX : Δ ⊢[PRAAx] le one X := pw_one_le hc N
+        (node_readback J H z (qadd_canonical _ _))))).eqSymm (.eqRefl _) (.eqRefl _) (failed_bounded failed)
+  have hY : Δ ⊢[PRAAx] le Y (G*X) := walk_gain K τ; have hX : Δ ⊢[PRAAx] le one X := pw_one_le hc N
   have res := large_log_deriv_terms T (horizon q J kk) (num 24) (num 40) τ qzero hs M (num 5)
     (one*(num 40*one)) (N*(num 24*two)) c (num 3) E₀ N (num 3) F (num 5) (num 6)
     (recentred_length q J kk m) h24 h40 (margin_cap q J H z kk hq hH box)
-    h3 hE₀ hc hb (unit_positive _) h6 five_sixths inside0 insideN hh start small
-    (gap_arith E₀ F G X Y hY hX room) (slope_arith K τ hK)
+    (Common.one_le_succ (num 2)) hE₀ hc (Common.one_le_mul _ _ hN h48) (unit_positive _) h6 five_sixths
+    (bound_congr (seg_start hs).eqSymm (.eqRefl _) (.eqRefl _)
+      (bounded_radius_mono _ zero one (num 5) (num 6) (le_refl one) h6
+        (le_congr (zero_mul _).eqSymm (.eqRefl _) (zero_le _)) MetricTactics.bounded_qzero))
+    (bound_congr eEnd.eqSymm (.eqRefl _) (.eqRefl _)
+      (bounded_radius_mono ee (num 40*one) (num 24*two) (num 5) (num 6) h48 h6 end_fits he))
+    (bounded_product _ _ _ _ _ _ hN h48 (radius_bounded one N hN) he)
+    start small (gap_arith E₀ F G X Y hY hX room) (slope_arith K τ hK)
     (remainder_arith M E₀ G K τ X Y hY (block_pays M E₀ τ) hK hτ)
   let i := foundIndex T (horizon q J kk) (num 24) (num 40) τ qzero hs N
   let w' := walkPoint (num 24) (num 40) qzero hs i
-  have val : Δ ⊢[PRAAx] lower (evaluate (source q J kk) (qadd m w')) (num 3*X) (E₀*Y) :=
-    lower_congr (recentred_evaluation q J kk m w') (.eqRefl _) (.eqRefl _) res.andE₂.andE₁
-  have val' : Δ ⊢[PRAAx] lower (evaluate (source q J kk) (qadd m w')) (num 3) (E₀*G) :=
-    lower_weaken _ (num 3) (E₀*G) (num 3*X) (E₀*Y) (Common.one_le_mul _ _ hE₀ hG)
+  exact .andI res.andE₁ (.andI
+    (lower_weaken _ (num 3) (E₀*G) (num 3*X) (E₀*Y) (Common.one_le_mul _ _ hE₀ hG)
       (Common.one_le_mul _ _ hE₀ (pw_one_le (Common.one_le_succ (succ c)) N))
-      (value_fit E₀ G X Y hY) val
-  have ld : Δ ⊢[PRAAx] lower (logDeriv (source q J kk) (qadd m w')) (num 40*τ) (num 24*one) :=
-    lower_congr (recentred_log_deriv q J kk m w') (.eqRefl _) (.eqRefl _) res.andE₂.andE₂.andE₁
-  have off : Δ ⊢[PRAAx] bounded w' one two :=
-    bounded_radius_mono w' (num 24*num 5) (num 40*succ (num 5)) one two
-      (Common.one_le_mul _ _ h40 (Common.one_le_succ (num 5))) Common.one_le_two half_fits
-      res.andE₂.andE₂.andE₂
-  exact .andI res.andE₁ (.andI val' (.andI ld off))
+      (value_fit E₀ G X Y hY)
+      (lower_congr (recentred_evaluation q J kk m w') (.eqRefl _) (.eqRefl _) res.andE₂.andE₁))
+    (.andI (lower_congr (recentred_log_deriv q J kk m w') (.eqRefl _) (.eqRefl _) res.andE₂.andE₂.andE₁)
+      (bounded_radius_mono w' (num 24*num 5) (num 40*succ (num 5)) one two
+        (Common.one_le_mul _ _ h40 (Common.one_le_succ (num 5))) Common.one_le_two half_fits
+        res.andE₂.andE₂.andE₂)))
 
 /-! ### The room, from the stage payment -/
 
@@ -316,8 +289,7 @@ theorem double_room (E U : PTm (k+1)) (hE : Δ ⊢[PRAAx] le one E)
 /-- `(E₀ G) < 2 U G` from `E₀ < 2U`, `1 ≤ G`. -/
 theorem scaled_room (E₀ U G : PTm (k+1)) (hG : Δ ⊢[PRAAx] le one G)
     (h : Δ ⊢[PRAAx] lt E₀ (two*U)) : Δ ⊢[PRAAx] lt (E₀*G) (U*G*two) := by
-  have h₁ : Δ ⊢[PRAAx] le (succ E₀*G) ((two*U)*G) := mul_le_mul_right G h
-  ipra_le! with [h₁, hG]
+  ipra_le! with [(mul_le_mul_right G h : Δ ⊢[PRAAx] le (succ E₀*G) ((two*U)*G)), hG]
 
 /-- The exponents: `stage + 5τ + 1 ≤ μ + 2` when `5τ + 3 ≤ 55·majorantBits`. -/
 theorem exponent_room (m g τ : PTm (k+1)) (hτ : Δ ⊢[PRAAx] le (num 5*τ+num 3) (num 55*m)) :
@@ -332,33 +304,23 @@ theorem room_of_payment (J L H τ : PTm (k+1))
       denominator one J (H+num 4) (rate one J)) (unit (prescribedStage one J L))) :
     Δ ⊢[PRAAx] lt (marginDen one J H*unit (num 5*τ)) (unit (meshExponent one J L+two)) := by
   let E := denominator one J (H+num 4) (rate one J)
-  let st := prescribedStage one J L
-  let U := unit st
-  let G := unit (num 5*τ)
-  have hE : Δ ⊢[PRAAx] le one E := Common.one_le_succ _
+  let st := prescribedStage one J L; let U := unit st; let G := unit (num 5*τ)
   have hc : Δ ⊢[PRAAx] le (num 7) (PrincipalPrescribedCofinalComparison.cost one J) :=
     le_trans (le_add_left _ _) (le_add_left _ _)
-  have h7 : Δ ⊢[PRAAx] le (num 7*E) U := le_trans (mul_le_mul_right E hc) pay
-  have r₁ : Δ ⊢[PRAAx] lt (E+num 12) (two*U) := double_room E U hE h7
-  have r₂ : Δ ⊢[PRAAx] lt (E+num 12*one) (two*U) :=
-    le_congr (congrSucc (congrAdd (.eqRefl E) (Common.mul_one_right (num 12)).eqSymm)) (.eqRefl _) r₁
-  have r₃ : Δ ⊢[PRAAx] lt ((E+num 12*one)*G) (U*G*two) := scaled_room _ U G (unit_positive _) r₂
-  have eU : Δ ⊢[PRAAx] unit (succ (st+num 5*τ)) ≐ U*G*two :=
-    (pw_succ two (st+num 5*τ)).eqTrans (congrMul (pw_add two st (num 5*τ)) (.eqRefl two))
-  have ex : Δ ⊢[PRAAx] le (succ (st+num 5*τ)) (meshExponent one J L+two) :=
-    le_congr (congrSucc (congrAdd (prescribed_stage_eq one J L).eqSymm (.eqRefl _))) (.eqRefl _)
-      (exponent_room (majorantBits one J) _ τ hτ)
-  exact le_trans r₃ (le_congr eU (.eqRefl _) (unit_monotone ex))
+  have r₂ : Δ ⊢[PRAAx] lt (E+num 12*one) (two*U) := by
+    ipra_le! with [double_room E U (Common.one_le_succ _) (le_trans (mul_le_mul_right E hc) pay)]
+  exact le_trans (scaled_room _ U G (unit_positive _) r₂)
+    (le_congr ((pw_succ two (st+num 5*τ)).eqTrans (congrMul (pw_add two st (num 5*τ)) (.eqRefl two)))
+      (.eqRefl _) (unit_monotone (le_congr (congrSucc (congrAdd (prescribed_stage_eq one J L).eqSymm
+        (.eqRefl _))) (.eqRefl _) (exponent_room (majorantBits one J) _ τ hτ))))
 
 /-- **The room for the fixed threshold `τ = 197`.** -/
 theorem room_fixed (J L H : PTm (k+1))
     (pay : Δ ⊢[PRAAx] le (PrincipalPrescribedCofinalComparison.cost one J*
       denominator one J (H+num 4) (rate one J)) (unit (prescribedStage one J L))) :
-    Δ ⊢[PRAAx] lt (marginDen one J H*unit (num 5*num 197)) (unit (meshExponent one J L+two)) := by
-  have hm : Δ ⊢[PRAAx] le (num 18) (majorantBits one J) := (majorant_caps one J (le_refl one)).andE₁
-  have hτ : Δ ⊢[PRAAx] le (num 5*num 197+num 3) (num 55*majorantBits one J) :=
-    le_trans (le_of_eq_add (d := two) (by ipra_ring)) (mul_le_mul_left (num 55) hm)
-  exact room_of_payment J L H (num 197) hτ pay
+    Δ ⊢[PRAAx] lt (marginDen one J H*unit (num 5*num 197)) (unit (meshExponent one J L+two)) :=
+  room_of_payment J L H (num 197)
+    (by ipra_le! with [(majorant_caps (Γ := Δ) one J (le_refl one)).andE₁]) pay
 
 #print axioms found_on_segment
 #print axioms failed_floor_large

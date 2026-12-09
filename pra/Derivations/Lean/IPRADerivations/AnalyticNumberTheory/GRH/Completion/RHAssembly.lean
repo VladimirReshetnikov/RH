@@ -143,15 +143,13 @@ variable {k : ℕ} {Γ : List (Fm PTm (k+1))}
 
 /-- Reading a program at a datum is the instance of the program. -/
 theorem scalar_at_eq_inst1 {n : ℕ} (t : PTm 1) (x : PTm n) : scalarAt t x = inst1 t x := by
-  have h : (fun _ => x : Fin 1 → PTm n) = ![x] :=
-    funext fun i => (Matrix.cons_val_fin_one x ![] i).symm
-  simp only [scalarAt, inst1, h]
+  simp only [scalarAt, inst1, show (fun _ => x : Fin 1 → PTm n) = ![x] from
+    funext fun i => (Matrix.cons_val_fin_one x ![] i).symm]
 
 /-- **Every term of the context is a field at the packed datum**: `packed t` read at `datum k`
 is `t`. -/
-theorem scalar_at_packed (t : PTm (k+1)) : Γ ⊢[PRAAx] scalarAt (packed t) (datum k) ≐ t := by
-  rw [scalar_at_eq_inst1]
-  exact packed_at t
+theorem scalar_at_packed (t : PTm (k+1)) : Γ ⊢[PRAAx] scalarAt (packed t) (datum k) ≐ t :=
+  scalar_at_eq_inst1 _ _ ▸ packed_at t
 
 end Datum
 
@@ -323,13 +321,13 @@ theorem rh_of_continuation
       le (two*(num 32*scalarAt (g o).shiftNumerator (x o)+two)*scalarAt (g o).kernelDenominator (x o))
         (scalarAt (g o).kernelNumerator (x o)))
     (hc1 : ∀ o, rhNode o ⊢[PRAAx] le one (inst2 (constantCap (c o)) zero (x o))) :
-    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH := by
-  have refute : ∀ o, rhNode o ⊢[PRAAx] Fm.bot := fun o =>
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH :=
+  let refute (o : Ordinate) : rhNode o ⊢[PRAAx] Fm.bot :=
     node_join_contradiction_germ (g o) (s₀ o) (M o) (c o) (T o) (P o) (phase o) (G' o) (x o) (B o)
       (Q o) (z o) Fm.bot (srcF o) (srcG o) (clock o) (unitAtNodes o) (scalar o) (germsPos o) (hC₁ o)
       (overlap o) (hC o) (hcan o) (germ o) (hc o) (test o) (hu o) (hv o) (hw o) (final o) (room o)
       (hT o) (margin o) (hc1 o)
-  exact rh_of_refutation (refute .single) (refute .double)
+  rh_of_refutation (refute .single) (refute .double)
 
 #print axioms scalar_at_packed
 #print axioms exclusion_of_continuation

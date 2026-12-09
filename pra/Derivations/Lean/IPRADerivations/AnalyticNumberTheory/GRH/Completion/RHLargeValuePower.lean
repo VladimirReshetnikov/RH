@@ -48,30 +48,19 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem reverse_base (c : PTm n) :
     Γ ⊢[PRAAx] le (pw (succ (succ c)) (succ zero))
       (pw c zero*succ (succ c)+(zero+zero)*pw (succ (succ c)) zero) := by
-  have e₁ : Γ ⊢[PRAAx] pw c zero*succ (succ c)+(zero+zero)*pw (succ (succ c)) zero ≐
-      one*succ (succ c)+zero*pw (succ (succ c)) zero :=
-    congrAdd (congrMul (pw_zero c) (.eqRefl _)) (congrMul (add_zero zero) (.eqRefl _))
-  have e₂ : Γ ⊢[PRAAx] one*succ (succ c)+zero*pw (succ (succ c)) zero ≐ succ (succ c) := by
-    ipra_ring
-  exact le_congr (pw_one (succ (succ c))).eqSymm (e₁.eqTrans e₂).eqSymm (le_refl _)
+  ipra_le! with [pw_one (Γ := Γ) (succ (succ c)),
+    congrMul (pw_zero (Γ := Γ) c) (.eqRefl (succ (succ c)))]
 
 theorem reverse_step {c j : PTm n}
     (ih : Γ ⊢[PRAAx] le (pw (succ (succ c)) (succ j))
       (pw c j*succ (succ c)+(j+j)*pw (succ (succ c)) j)) :
     Γ ⊢[PRAAx] le (pw (succ (succ c)) (succ (succ j)))
       (pw c (succ j)*succ (succ c)+(succ j+succ j)*pw (succ (succ c)) (succ j)) := by
-  have base : Γ ⊢[PRAAx] le c (succ (succ c)) := le_trans (le_succ_self c) (le_succ_self (succ c))
-  have mono : Γ ⊢[PRAAx] le (pw c j) (pw (succ (succ c)) j) := pw_le_pw j base
-  have step1 := mul_le_mul_right (succ (succ c)) ih
-  have mono2 := mul_le_mul_left (two*succ (succ c)) mono
-  have e₂ : Γ ⊢[PRAAx] (succ j+succ j)*pw (succ (succ c)) (succ j) ≐
-      (succ j+succ j)*(pw (succ (succ c)) j*succ (succ c)) :=
-    congrMul (.eqRefl _) (pw_succ (succ (succ c)) j)
-  have clean : Γ ⊢[PRAAx] le (pw (succ (succ c)) (succ j)*succ (succ c))
-      (pw c j*c*succ (succ c)+(succ j+succ j)*pw (succ (succ c)) (succ j)) := by
-    ipra_le! with [step1, mono2, e₂]
-  exact le_congr (pw_succ _ _).eqSymm
-    (congrAdd (congrMul (pw_succ c j).eqSymm (.eqRefl _)) (.eqRefl _)) clean
+  ipra_le! with [mul_le_mul_right (succ (succ c)) ih,
+    mul_le_mul_left (two*succ (succ c)) (pw_le_pw j (le_trans (le_succ_self c) (le_succ_self _))),
+    pw_succ (Γ := Γ) (succ (succ c)) (succ j),
+    congrMul (pw_succ (Γ := Γ) c j) (.eqRefl (succ (succ c))),
+    congrMul (.eqRefl (succ j+succ j)) (pw_succ (Γ := Γ) (succ (succ c)) j)]
 
 /-- Variables: `0 = j` (induction), `1 = c`. -/
 private abbrev reverseF : Fm PTm 2 :=
@@ -80,10 +69,8 @@ private abbrev reverseF : Fm PTm 2 :=
 
 private theorem reverse₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] reverseF := by
   refine ind _ (le_QF _ _) ?_ ?_
-  · pw_subst
-    exact reverse_base _
-  · pw_subst
-    exact reverse_step Prf.hyp0
+  · pw_subst; exact reverse_base _
+  · pw_subst; exact reverse_step Prf.hyp0
 
 /-- **Reverse Bernoulli.** `(c+2)^(j+1) ≤ c^j (c+2) + 2j (c+2)^j`. -/
 theorem reverse_bernoulli (c j : PTm n) :
@@ -94,12 +81,9 @@ theorem reverse_bernoulli (c j : PTm n) :
 /-- If `4K ≤ c + 2` then `(c+2)^K ≤ 2 c^K`. -/
 theorem double_of_quadruple (c K : PTm n) (hK : Γ ⊢[PRAAx] le (num 4*K) (succ (succ c))) :
     Γ ⊢[PRAAx] le (pw (succ (succ c)) K) (two*pw c K) := by
-  have claim := reverse_bernoulli (Γ := Γ) c K
-  have e := pw_succ (Γ := Γ) (succ (succ c)) K
-  have m := mul_le_mul_right (pw (succ (succ c)) K) hK
-  have hs : Γ ⊢[PRAAx] le one (succ (succ c)) := Common.one_le_succ _
-  refine Common.mul_cancel_le hs ?_
-  ipra_le! with [claim, e, m]
+  refine Common.mul_cancel_le (Common.one_le_succ (succ c)) ?_
+  ipra_le! with [reverse_bernoulli (Γ := Γ) c K, pw_succ (Γ := Γ) (succ (succ c)) K,
+    mul_le_mul_right (pw (succ (succ c)) K) hK]
 
 /-- **The power gain.** If `4K ≤ c + 2` then `(c+2)^(K g) ≤ 2^g c^(K g)`. -/
 theorem power_gain (c K g : PTm n) (hK : Γ ⊢[PRAAx] le (num 4*K) (succ (succ c))) :
@@ -136,15 +120,13 @@ theorem walk_gain (K τ : PTm n) :
 theorem gap_arith (E F G X Y : PTm n) (hY : Γ ⊢[PRAAx] le Y (G*X)) (hX : Γ ⊢[PRAAx] le one X)
     (hgap : Γ ⊢[PRAAx] lt (E*G) F) :
     Γ ⊢[PRAAx] lt (num 3*(E*Y)) (num 3*X*F) := by
-  have h₁ := mul_le_mul_left E hY
-  have h₂ : Γ ⊢[PRAAx] le (succ (E*G)*X) (F*X) := mul_le_mul_right X hgap
-  ipra_le! with [h₁, h₂, hX]
+  ipra_le! with [mul_le_mul_left E hY,
+    (mul_le_mul_right X hgap : Γ ⊢[PRAAx] le (succ (E*G)*X) (F*X)), hX]
 
 /-- **The slope payment.** `40·τ·(4K+2) ≤ 48·K·5τ` for `K ≥ 1`. -/
 theorem slope_arith (K τ : PTm n) (hK : Γ ⊢[PRAAx] le one K) :
     Γ ⊢[PRAAx] le ((one*(num 40*one))*τ*succ (succ (num 4*K))) ((K*(num 5*τ))*(num 24*two)) := by
-  have h := mul_le_mul_right τ hK
-  ipra_le! with [h]
+  ipra_le! with [mul_le_mul_right τ hK]
 
 /-- **The remainder payment.** -/
 theorem remainder_arith (M E G K τ X Y : PTm n) (hY : Γ ⊢[PRAAx] le Y (G*X))
@@ -154,12 +136,11 @@ theorem remainder_arith (M E G K τ X Y : PTm n) (hY : Γ ⊢[PRAAx] le Y (G*X))
       ((one*(num 40*one))*(M*succ (num 5)*succ (num 5)*(one*(num 40*one))*succ (num 5))*
         (E*succ (succ (num 4*K)))*Y)
       (num 3*(((K*(num 5*τ))*(num 24*two))*((K*(num 5*τ))*(num 24*two)))*X) := by
-  have h46 : Γ ⊢[PRAAx] le (succ (succ (num 4*K))) (num 6*K) := by ipra_le! with [hK]
-  have h₁ := mul_le_mul_left (M*E) (Common.mul_le_mul h46 hY)
-  have h₂ := mul_le_mul_right (K*X) hQ
-  have hττ : Γ ⊢[PRAAx] le one (τ*τ) := Common.one_le_mul _ _ hτ hτ
-  have h₃ := mul_le_mul_left (K*K*X) hττ
-  ipra_le! with [h₁, h₂, h₃]
+  ipra_le! with [
+    mul_le_mul_left (M*E) (Common.mul_le_mul
+      (by ipra_le! with [hK] : Γ ⊢[PRAAx] le (succ (succ (num 4*K))) (num 6*K)) hY),
+    mul_le_mul_right (K*X) hQ,
+    mul_le_mul_left (K*K*X) (Common.one_le_mul _ _ hτ hτ)]
 
 #print axioms power_gain
 #print axioms gap_arith

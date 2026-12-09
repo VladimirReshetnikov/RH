@@ -78,21 +78,14 @@ theorem large_value_of_guards {k : ℕ} {Δ : List (Fm PTm (k+1))} (y N S H i j 
     (e : Eligible Δ one (reportJT one y) (reportLT N) S H i j u)
     (guards : ∀ φ ∈ remainingGuards one (reportJT one y) (reportLT N) S H j u, Δ ⊢[PRAAx] φ)
     (failed : Δ ⊢[PRAAx] failedFloorAt one (reportJT one y) (reportLT N) S H j u) :
-    Δ ⊢[PRAAx] largeValueAt one (reportJT one y) (reportLT N) S H j u (num 197) := by
-  let J := reportJT one y
-  let L := reportLT N
-  let z := chartPoint (vertexCenter J S H j) u
-  let a := realNumerator (anchor J) z
-  let b := rawDen z
-  have pay := center_payment one y N H (le_refl one) e.hH
-  have hL1 : Δ ⊢[PRAAx] le one L := le_trans (Common.one_le_succ (num 7)) e.hL
-  have r1 : Δ ⊢[PRAAx] le ((num 512*L+num 33)*b) ((num 1024*L)*a) := guards _ (List.Mem.head _)
-  have r2 : Δ ⊢[PRAAx] lt (stripDenominator one J H*a+b) (stripDenominator one J H*b) :=
-    guards _ (List.Mem.tail _ (List.Mem.head _))
-  have hab : Δ ⊢[PRAAx] le a b := le_of_lt (real_lt_of_strip _ a b r2)
-  have hhalf : Δ ⊢[PRAAx] le b (two*a) := half_of_active L a b hL1 r1
-  exact failed_floor_large one J L S H j u (num 197) (le_refl one) e.hL e.hS e.hH e.hj e.hu
-    (Common.one_le_succ (num 196)) pay hhalf hab failed (room_fixed J L H pay)
+    Δ ⊢[PRAAx] largeValueAt one (reportJT one y) (reportLT N) S H j u (num 197) :=
+  let J := reportJT one y; let L := reportLT N
+  let pay := center_payment one y N H (le_refl one) e.hH
+  failed_floor_large one J L S H j u (num 197) (le_refl one) e.hL e.hS e.hH e.hj e.hu
+    (Common.one_le_succ (num 196)) pay
+    (half_of_active L _ _ (le_trans (Common.one_le_succ (num 7)) e.hL) (guards _ (List.Mem.head _)))
+    (le_of_lt (real_lt_of_strip _ _ _ (guards _ (List.Mem.tail _ (List.Mem.head _)))))
+    failed (room_fixed J L H pay)
 
 /-! ### The nodes of the exclusion context -/
 
@@ -102,10 +95,9 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem lift_J (y : PTm n) :
     Syn.shift (liftGrid (reportJT one y)) = reportJT one (Syn.shift (liftGrid y)) := by
-  have h : Syn.shift (liftGrid (reportJT (one : PTm n) y)) =
-      reportJT (Syn.shift (liftGrid one)) (Syn.shift (liftGrid y)) := by
-    simp only [liftGrid, Syn.shift, subst_reportJT]
-  rw [h, shift_lift_one]
+  rw [show Syn.shift (liftGrid (reportJT (one : PTm n) y)) =
+    reportJT (Syn.shift (liftGrid one)) (Syn.shift (liftGrid y)) by
+      simp only [liftGrid, Syn.shift, subst_reportJT], shift_lift_one]
 
 theorem lift_L (N : PTm n) :
     Syn.shift (liftGrid (reportLT N)) = reportLT (Syn.shift (liftGrid N)) := by
@@ -131,9 +123,7 @@ theorem large_value_at_node (N y : PTm n) (hN : Γ ⊢[PRAAx] le (num 100) N) :
     exclusionContext Γ N y one ⊢[PRAAx] largeValueNode N y := by
   have e := eligible_at_node (Γ := Γ) N y one (le_refl one) hN
   unfold exclusionContext largeValueNode
-  dsimp only at e ⊢
-  rw [shift_lift_one] at e ⊢
-  rw [lift_J, lift_L] at e ⊢
+  dsimp only at e ⊢; rw [shift_lift_one, lift_J, lift_L] at e ⊢
   exact large_value_of_guards _ _ _ _ _ _ _
     (e.weaken (fun φ hφ => List.mem_cons_of_mem _ (List.mem_append_right _ hφ)))
     (fun φ hφ => .hyp (List.mem_cons_of_mem _ (List.mem_append_left _ hφ))) Prf.hyp0

@@ -67,15 +67,11 @@ def packed (t : PTm (k+1)) : PTm 1 := Syn.subst (pairVectorField k (var 0)) t
 
 /-- The packed program at the datum is the term. -/
 theorem packed_at (t : PTm (k+1)) : Γ ⊢[PRAAx] inst1 (packed t) (datum k) ≐ t := by
-  have h : Γ ⊢[PRAAx] Syn.subst (fun i => Syn.subst ![datum k] (pairVectorField k (var 0) i)) t ≐
-      Syn.subst (fun i => (var i : PTm (k+1))) t :=
-    Prf.eqCongr t fun i => by
-      rw [subst_pairVectorField]
-      simp only [Syn.subst_var, Matrix.cons_val_zero]
+  simpa only [inst1, packed, Syn.subst_subst, Syn.subst_id] using
+    Prf.eqCongr (Γ := Γ) (σ := fun i => Syn.subst ![datum k] (pairVectorField k (var 0) i))
+      (σ' := var) t fun i => by
+      rw [subst_pairVectorField]; simp only [Syn.subst_var, Matrix.cons_val_zero]
       exact pairVectorField_eq k (fun i => var i) (.eqRefl _) i
-  have e : Syn.subst (fun i => (var i : PTm (k+1))) t = t := Syn.subst_id t
-  rw [e] at h
-  simpa only [inst1, packed, Syn.subst_subst] using h
 
 end Packing
 
@@ -110,8 +106,7 @@ theorem log_deriv_congr {P P' w w' : PTm n} (hP : Γ ⊢[PRAAx] P ≐ P') (hw : 
 theorem cap_congr {P P' R R' S S' M D : PTm n} (hP : Γ ⊢[PRAAx] P ≐ P') (hR : Γ ⊢[PRAAx] R ≐ R')
     (hS : Γ ⊢[PRAAx] S ≐ S') (cap : Γ ⊢[PRAAx] diskCap P R S M D) :
     Γ ⊢[PRAAx] diskCap P' R' S' M D := by
-  unfold diskCap
-  ipra_enter [hw] with [hP, hR, hS, cap] using [subst_diskCap]
+  unfold diskCap; ipra_enter [hw] with [hP, hR, hS, cap] using [subst_diskCap]
   exact bound_congr (evaluate_congr hP (.eqRefl _)) (.eqRefl _) (.eqRefl _)
     (disk_cap_at _ _ _ _ _ _ cap (bound_congr (.eqRefl _) hR.eqSymm hS.eqSymm hw))
 
@@ -151,12 +146,8 @@ theorem large_log_deriv_terms (T d R S thr z0 h M p a b c u v N e f r s : PTm (k
           (u*pw c N) (v*pw (succ (succ c)) N) ⋏
         (lower (logDeriv T (walkPoint R S z0 h (foundIndex T d R S thr z0 h N))) (S*thr) (R*one) ⋏
           bounded (walkPoint R S z0 h (foundIndex T d R S thr z0 h N)) (R*p) (S*succ p))) := by
-  have eT := packed_at (Γ := Γ) T
-  have ed := packed_at (Γ := Γ) d
-  have eR := packed_at (Γ := Γ) R
-  have eS := packed_at (Γ := Γ) S
-  have et := packed_at (Γ := Γ) thr
-  have ez := packed_at (Γ := Γ) z0
+  have eT := packed_at (Γ := Γ) T; have ed := packed_at (Γ := Γ) d; have eR := packed_at (Γ := Γ) R
+  have eS := packed_at (Γ := Γ) S; have et := packed_at (Γ := Γ) thr; have ez := packed_at (Γ := Γ) z0
   have eh := packed_at (Γ := Γ) h
   have res := large_log_deriv_of_cap (packed T) (packed d) (packed R) (packed S) (packed thr)
     (packed z0) (packed h) M p a b c u v N e f r s (datum k)
