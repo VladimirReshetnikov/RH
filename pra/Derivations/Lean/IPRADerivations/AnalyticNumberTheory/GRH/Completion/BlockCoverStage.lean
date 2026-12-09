@@ -79,63 +79,44 @@ theorem node_den_stage (g₀ : Grid) (t x : PTm n) :
 
 /-- The node cutoffs of the stage grid at `(t, x)` are those of the base grid at `x`. -/
 theorem integer_cutoff_stage (g₀ : Grid) (i t x : PTm n) :
-    Γ ⊢[PRAAx] integerCutoff (stageGrid g₀) i (pairT t x) ≐ integerCutoff g₀ i x := by
-  have den := node_den_stage (Γ := Γ) g₀ t x
-  have off : Γ ⊢[PRAAx] scalarAt (stageGrid g₀).offset (pairT t x) ≐ scalarAt g₀.offset x :=
-    at_stage g₀.offset t x
-  have numer : Γ ⊢[PRAAx] nodeNum (stageGrid g₀) i (pairT t x) ≐ nodeNum g₀ i x :=
-    congrAdd den (congrAdd off (.eqRefl i))
-  exact congrSucc (congrAp2 quoF numer den)
+    Γ ⊢[PRAAx] integerCutoff (stageGrid g₀) i (pairT t x) ≐ integerCutoff g₀ i x :=
+  let den := node_den_stage (Γ := Γ) g₀ t x
+  congrSucc (congrAp2 quoF (congrAdd den (congrAdd (at_stage g₀.offset t x) (.eqRefl i))) den)
 
 /-! ### The near rows -/
 
 /-- **One near row of the stage grid.** The row of the base grid at the datum `x` gives the row of
 the stage grid at the stage datum `(t, x)`. -/
 theorem near_at_stage (g₀ : Grid) (i t x : PTm n) (h : Γ ⊢[PRAAx] nearAt g₀ i x) :
-    Γ ⊢[PRAAx] nearAt (stageGrid g₀) i (pairT t x) := by
-  let y := pairT t x
-  let k := integerCutoff g₀ i x
+    Γ ⊢[PRAAx] nearAt (stageGrid g₀) i (pairT t x) :=
+  let y := pairT t x; let k := integerCutoff g₀ i x
   let k' := integerCutoff (stageGrid g₀) i y
-  have hk : Γ ⊢[PRAAx] k ≐ k' := (integer_cutoff_stage g₀ i t x).eqSymm
-  have field (f : PTm 1) : Γ ⊢[PRAAx] scalarAt (scalarAt f (sndT (var 0))) (pairT k x) ≐
+  let hk : Γ ⊢[PRAAx] k ≐ k' := (integer_cutoff_stage g₀ i t x).eqSymm
+  let field (f : PTm 1) : Γ ⊢[PRAAx] scalarAt (scalarAt f (sndT (var 0))) (pairT k x) ≐
       scalarAt (scalarAt (atDatum f) (sndT (var 0))) (pairT k' y) :=
     (at_cutoff_field f k x).eqTrans
       ((at_cutoff_field (atDatum f) k' y).eqTrans (at_stage f t x)).eqSymm
-  have cut : Γ ⊢[PRAAx] scalarAt (atCutoff g₀.source).cutoff (pairT k x) ≐
-      scalarAt (atCutoff (stageGrid g₀).source).cutoff (pairT k' y) :=
-    (at_cutoff_value g₀.source k x).eqTrans
-      (hk.eqTrans (at_cutoff_value (stageGrid g₀).source k' y).eqSymm)
-  have cap : Γ ⊢[PRAAx] le k' (scalarAt (stageGrid g₀).source.cutoff y) :=
-    le_congr hk (at_stage g₀.source.cutoff t x).eqSymm h.andE₁
-  have base : Γ ⊢[PRAAx] nearPower (atCutoff g₀.source) k (succ (scalarAt g₀.nearOrder x))
-      (pairT k x) (scalarAt g₀.centerNeg x) (scalarAt g₀.centerPos x) := h.andE₂
-  have power : Γ ⊢[PRAAx] nearPower (atCutoff (stageGrid g₀).source) k'
-      (succ (scalarAt (stageGrid g₀).nearOrder y)) (pairT k' y)
-      (scalarAt (stageGrid g₀).centerNeg y) (scalarAt (stageGrid g₀).centerPos y) :=
-    near_power_congr (atCutoff g₀.source) (atCutoff (stageGrid g₀).source) k k'
+  .andI (le_congr hk (at_stage g₀.source.cutoff t x).eqSymm h.andE₁)
+    (near_power_congr (atCutoff g₀.source) (atCutoff (stageGrid g₀).source) k k'
       (succ (scalarAt g₀.nearOrder x)) (succ (scalarAt (stageGrid g₀).nearOrder y))
       (pairT k x) (pairT k' y)
       (scalarAt g₀.centerNeg x) (scalarAt (stageGrid g₀).centerNeg y)
       (scalarAt g₀.centerPos x) (scalarAt (stageGrid g₀).centerPos y)
-      (field g₀.source.twist) (field g₀.source.modulus) cut (field g₀.source.mesh)
-      (field g₀.source.horizon) hk (congrSucc (at_stage g₀.nearOrder t x).eqSymm)
-      (at_stage g₀.centerNeg t x).eqSymm (at_stage g₀.centerPos t x).eqSymm base
-  exact .andI cap power
+      (field g₀.source.twist) (field g₀.source.modulus)
+      ((at_cutoff_value g₀.source k x).eqTrans
+        (hk.eqTrans (at_cutoff_value (stageGrid g₀).source k' y).eqSymm))
+      (field g₀.source.mesh) (field g₀.source.horizon) hk
+      (congrSucc (at_stage g₀.nearOrder t x).eqSymm)
+      (at_stage g₀.centerNeg t x).eqSymm (at_stage g₀.centerPos t x).eqSymm h.andE₂)
 
 /-- **The near rows of the stage grid.** The near rows of the base grid `g₀` at the datum `x` are
 the near rows of `stageGrid g₀` at every stage datum `(t, x)`, for the same window. -/
 theorem near_rows_stage (g₀ : Grid) (N t x : PTm n) (h : Γ ⊢[PRAAx] nearRows g₀ N x) :
     Γ ⊢[PRAAx] nearRows (stageGrid g₀) N (pairT t x) := by
-  have index : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift N) :=
-    Prf.hyp0
-  have row := near_at_stage g₀ (var 0) (Syn.shift t) (Syn.shift x) (h.allOpen.wk.impE index)
-  have read : Syn.shift (pairT t x) = pairT (Syn.shift t) (Syn.shift x) := by
-    simp only [Syn.shift, subst_pairT]
-  have moved : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
-      nearAt (stageGrid g₀) (var 0) (Syn.shift (pairT t x)) := by
-    rw [read]
-    exact row
-  exact .allI (.impI moved)
+  refine .allI (.impI ?_)
+  rw [show Syn.shift (pairT t x) = pairT (Syn.shift t) (Syn.shift x) by
+    simp only [Syn.shift, subst_pairT]]
+  exact near_at_stage g₀ (var 0) (Syn.shift t) (Syn.shift x) (h.allOpen.wk.impE Prf.hyp0)
 
 #print axioms near_at_stage
 #print axioms near_rows_stage

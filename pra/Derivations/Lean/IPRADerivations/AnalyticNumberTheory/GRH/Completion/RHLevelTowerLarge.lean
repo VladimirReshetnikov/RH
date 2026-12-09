@@ -92,19 +92,16 @@ theorem failed_floor_small (J L S H j u : PTm n)
     (failed : Γ ⊢[PRAAx] failedFloorAt one J L S H j u) :
     Γ ⊢[PRAAx] bounded (evaluate (source towerLevel J (succ (reportSplitStage towerLevel J L)))
       (chartPoint (vertexCenter J S H j) u))
-      (num 4779*costCap towerLevel J) (unit (prescribedStage one J L)) := by
-  have hQ : Γ ⊢[PRAAx] le one (towerLevel : PTm n) := tower_positive
-  have start : Γ ⊢[PRAAx] bounded (evaluate (source one J (succ (reportSplitStage one J L)))
-      (chartPoint (vertexCenter J S H j) u))
-      (num 3*costCap towerLevel J) (unit (prescribedStage one J L)) :=
-    bounded_radius_mono _ (num 3) (unit (meshExponent one J L+two)) _ _ (unit_positive _)
+      (num 4779*costCap towerLevel J) (unit (prescribedStage one J L)) :=
+  let hQ : Γ ⊢[PRAAx] le one (towerLevel : PTm n) := tower_positive
+  tower_small J S H j u L (costCap towerLevel J) (unit (prescribedStage one J L)) hL hS hH
+    hj hu hhalf hab (unit_positive _) (fun q hq => cost_cap towerLevel J q hQ hq)
+    (fun q hq => stage_mono q J L hq)
+    (bounded_radius_mono _ (num 3) (unit (meshExponent one J L+two)) _ _ (unit_positive _)
       (unit_positive _)
       (start_arith (costCap towerLevel J) (unit (prescribedStage one J L))
         (unit (meshExponent one J L+two)) (cost_cap_positive towerLevel J hQ) (stage_le_mesh J L))
-      (failed_bounded failed)
-  exact tower_small J S H j u L (costCap towerLevel J) (unit (prescribedStage one J L)) hL hS hH
-    hj hu hhalf hab (unit_positive _) (fun q hq => cost_cap towerLevel J q hQ hq)
-    (fun q hq => stage_mono q J L hq) start
+      (failed_bounded failed))
 
 /-! ### The payments at the level 18480 -/
 
@@ -113,17 +110,13 @@ theorem tower_pay (J L H τ : PTm n) (hL : Γ ⊢[PRAAx] le (num 8) L)
     (hH : Γ ⊢[PRAAx] le H (J+num 8))
     (hroom : Γ ⊢[PRAAx] le (num 5*τ+num 1753) (num 56*majorantBits one J)) :
     Γ ⊢[PRAAx] le (cost towerLevel J*denominator towerLevel J (H+num 4) (rate towerLevel J))
-      (unit (prescribedStage towerLevel J L)) := by
-  have hQ : Γ ⊢[PRAAx] le one (towerLevel : PTm n) := tower_positive
-  have M := master towerLevel J L H τ hQ tower_cap hL hH hroom
-  have below : Γ ⊢[PRAAx] le (costCap towerLevel J*
-      (denominator towerLevel J (H+num 4) (rate towerLevel J)+num 12*towerLevel))
-      (unit (prescribedStage one J L)) :=
-    drop_factors (unit (num 12)) _ (unit (num 5*τ)) _ (unit_positive _) (unit_positive _) M
-  exact le_trans
+      (unit (prescribedStage towerLevel J L)) :=
+  let hQ : Γ ⊢[PRAAx] le one (towerLevel : PTm n) := tower_positive
+  le_trans
     (Common.mul_le_mul (le_trans (le_succ_self _) (cost_cap towerLevel J towerLevel hQ (le_refl _)))
       (le_add_right (denominator towerLevel J (H+num 4) (rate towerLevel J)) (num 12*towerLevel)))
-    (le_trans below (stage_mono towerLevel J L hQ))
+    (le_trans (drop_factors (unit (num 12)) _ (unit (num 5*τ)) _ (unit_positive _) (unit_positive _)
+      (master towerLevel J L H τ hQ tower_cap hL hH hroom)) (stage_mono towerLevel J L hQ))
 
 /-- **The accumulated error fits under the room of the search at the level 18480**:
 `4779·costCap/2^(k_1) ≤ 3/(E₀·2^(5τ) + 1)`. -/
@@ -133,21 +126,17 @@ theorem tower_fit (J L H τ : PTm n) (hL : Γ ⊢[PRAAx] le (num 8) L)
     Γ ⊢[PRAAx] le ((num 4779*costCap towerLevel J)*
         succ ((denominator towerLevel J (H+num 4) (rate towerLevel J)+num 12*towerLevel)*
           unit (num 5*τ)))
-      (num 3*unit (prescribedStage one J L)) := by
-  have hQ : Γ ⊢[PRAAx] le one (towerLevel : PTm n) := tower_positive
-  have M := master towerLevel J L H τ hQ tower_cap hL hH hroom
-  have hD : Γ ⊢[PRAAx] le one (denominator towerLevel J (H+num 4) (rate towerLevel J)) :=
-    Common.one_le_succ _
-  have hE : Γ ⊢[PRAAx] le one
-      (denominator towerLevel J (H+num 4) (rate towerLevel J)+num 12*towerLevel) :=
-    le_trans hD (le_add_right _ _)
-  have M' : Γ ⊢[PRAAx] le (num 4096*((costCap towerLevel J*
-      (denominator towerLevel J (H+num 4) (rate towerLevel J)+num 12*towerLevel))*
-        unit (num 5*τ))) (unit (prescribedStage one J L)) :=
-    le_congr (congrMul (pw_numeral 2 12) (.eqRefl _)) (.eqRefl _) M
-  exact fit_arith (costCap towerLevel J)
+      (num 3*unit (prescribedStage one J L)) :=
+  let hQ : Γ ⊢[PRAAx] le one (towerLevel : PTm n) := tower_positive
+  fit_arith (costCap towerLevel J)
     (denominator towerLevel J (H+num 4) (rate towerLevel J)+num 12*towerLevel) (unit (num 5*τ))
-    (unit (prescribedStage one J L)) (positive_product _ _ hE (unit_positive _)) M'
+    (unit (prescribedStage one J L))
+    (positive_product _ _
+      (le_trans (Common.one_le_succ _ : Γ ⊢[PRAAx] le one (denominator towerLevel J (H+num 4) (rate towerLevel J)))
+        (le_add_right _ _))
+      (unit_positive _))
+    (le_congr (congrMul (pw_numeral 2 12) (.eqRefl _)) (.eqRefl _)
+      (master towerLevel J L H τ hQ tower_cap hL hH hroom))
 
 end Small
 
@@ -169,19 +158,14 @@ theorem failed_floor_at_18480 (J L S H j u τ : PTm (k+1))
     (hab : Δ ⊢[PRAAx] le (realNumerator (anchor J) (chartPoint (vertexCenter J S H j) u))
       (rawDen (chartPoint (vertexCenter J S H j) u)))
     (failed : Δ ⊢[PRAAx] failedFloorAt one J L S H j u) :
-    Δ ⊢[PRAAx] largeValueAt towerLevel J L S H j u τ := by
-  have hQ : Δ ⊢[PRAAx] le one (towerLevel : PTm (k+1)) := tower_positive
-  have pay := tower_pay J L H τ hL hH hroom
-  have fit : Δ ⊢[PRAAx] le ((num 4779*costCap towerLevel J)*
-      succ (marginDen towerLevel J H*unit (num 5*τ))) (num 3*unit (prescribedStage one J L)) :=
-    tower_fit J L H τ hL hH hroom
-  have small := failed_floor_small J L S H j u hL hS hH hj hu hhalf hab failed
-  have small' := bounded_radius_mono _ _ _ (num 3)
-    (succ (marginDen towerLevel J H*unit (num 5*τ))) (unit_positive _) (Common.one_le_succ _) fit
-    small
-  exact small_value_large towerLevel J L S H j u τ
-    (succ (marginDen towerLevel J H*unit (num 5*τ))) hQ hL hS hH hj hu hτ pay hhalf hab
-    (Common.one_le_succ _) small' (le_refl (succ (marginDen towerLevel J H*unit (num 5*τ))))
+    Δ ⊢[PRAAx] largeValueAt towerLevel J L S H j u τ :=
+  small_value_large towerLevel J L S H j u τ (succ (marginDen towerLevel J H*unit (num 5*τ)))
+    tower_positive hL hS hH hj hu hτ (tower_pay J L H τ hL hH hroom) hhalf hab
+    (Common.one_le_succ _)
+    (bounded_radius_mono _ _ _ (num 3) (succ (marginDen towerLevel J H*unit (num 5*τ)))
+      (unit_positive _) (Common.one_le_succ _) (tower_fit J L H τ hL hH hroom)
+      (failed_floor_small J L S H j u hL hS hH hj hu hhalf hab failed))
+    (le_refl (succ (marginDen towerLevel J H*unit (num 5*τ))))
 
 /-- **The large value at the level 18480 at the report height of the modulus one**, for the
 threshold `τ = 332`. -/

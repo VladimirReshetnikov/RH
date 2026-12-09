@@ -80,25 +80,21 @@ def observedStageInputs (g : Grid) (Nw Dg G Bc : PTm 3) (D : PR 3) (T K x : PTm 
 theorem observed_continuation_iteration (g : Grid) (Nw Dg G Bc : PTm 3) (D : PR 3) (T K x : PTm n)
     (inputs : Γ ⊢[PRAAx] observedStageInputs g Nw Dg G Bc D T K x)
     (base : Γ ⊢[PRAAx] stageObservation (weightBody g) (argumentBody g) Nw Dg G zero (horizon D T K zero x) x) :
-    Γ ⊢[PRAAx] stageObservation (weightBody g) (argumentBody g) Nw Dg G T K x := by
-  let f := weightBody g
-  let h := argumentBody g
-  let A := obsCode f h Nw Dg G
-  have step : Γ ⊢[PRAAx] scheduleStep A D T K x := by
-    refine .allI (.impI (.impI ?_))
-    let X : PTm (n+1) := Syn.shift x
-    let k : PTm (n+1) := horizon D (Syn.shift T) (Syn.shift K) (succ (var 0)) X
-    let p : PTm (n+1) := ap3 D (var 0) k X
-    let Δ : List (Fm PTm (n+1)) := observation A (var 0) p X :: lt (var 0) (Syn.shift T) :: Γ.map Fm.shift
-    have held : Δ ⊢[PRAAx] observation A (var 0) p X := Prf.hyp0
-    have obs := (obs_correct f h Nw Dg G (var 0) p X).iffMp held
-    have body : Δ ⊢[PRAAx] actualStageBody g Nw Dg G Bc D (var 0) k X :=
-      (inputs.allOpen.wk.wk.impE Prf.hyp1).impE obs
-    have inp := stage_body g Nw Dg G Bc D (var 0) k X body
-    exact (obs_correct f h Nw Dg G (succ (var 0)) k X).iffMpr
-      (stage_step f h Nw Dg G Bc (excess Nw D) D (var 0) k X inp obs)
-  exact (obs_correct f h Nw Dg G T K x).iffMp
-    (transfer_on_schedule A D T K x ((obs_correct f h Nw Dg G _ _ _).iffMpr base) step)
+    Γ ⊢[PRAAx] stageObservation (weightBody g) (argumentBody g) Nw Dg G T K x :=
+  let f := weightBody g; let h := argumentBody g; let A := obsCode f h Nw Dg G
+  (obs_correct f h Nw Dg G T K x).iffMp
+    (transfer_on_schedule A D T K x ((obs_correct f h Nw Dg G _ _ _).iffMpr base)
+      (.allI (.impI (.impI
+        (let X : PTm (n+1) := Syn.shift x
+        let k : PTm (n+1) := horizon D (Syn.shift T) (Syn.shift K) (succ (var 0)) X
+        let p : PTm (n+1) := ap3 D (var 0) k X
+        let obs := (obs_correct f h Nw Dg G (var 0) p X).iffMp
+          (Prf.hyp0 : (observation A (var 0) p X :: lt (var 0) (Syn.shift T) :: Γ.map Fm.shift)
+            ⊢[PRAAx] observation A (var 0) p X)
+        (obs_correct f h Nw Dg G (succ (var 0)) k X).iffMpr
+          (stage_step f h Nw Dg G Bc (excess Nw D) D (var 0) k X
+            (stage_body g Nw Dg G Bc D (var 0) k X ((inputs.allOpen.wk.wk.impE Prf.hyp1).impE obs))
+            obs))))))
 
 /-- The finite pole argument from the stage inputs under the observation of their stage. -/
 theorem observed_pole_contradiction (g : Grid) (phase : PTm 2) (Nw Dg G Bc : PTm 3) (D : PR 3)
@@ -121,21 +117,17 @@ theorem observed_pole_contradiction (g : Grid) (phase : PTm 2) (Nw Dg G Bc : PTm
       (sum (phaseBody phase (weightBody g) (argumentBody g)) (inst3 Nw T P x)
         (pairT (succ (inst3 Dg T P x)) (pairT T x)))
       (succ (two*(B+one))) one) :
-    Γ ⊢[PRAAx] φ := by
-  let N := inst3 Nw T P x
-  let d := inst3 Dg T P x
-  let C := inst3 G T P x
-  let y := pairT T x
-  have pay := five_payment (succ d) P hpay
-  have base := base_of_disk g Nw Dg G (horizon D T P zero x) x hC₀ initial
-  have obs : Γ ⊢[PRAAx] coefficientRows (weightBody g) (argumentBody g) N d y C P :=
-    observed_continuation_iteration g Nw Dg G Bc D T P x inputs base
-  have obs' : Γ ⊢[PRAAx] coefficientRows (weightBody g) (argumentBody g) (N+zero) d y C P :=
-    rows_window_congr (weightBody g) (argumentBody g) d y C P (add_zero N).eqSymm obs
-  have agreement := disk_of_coefficients (weightBody g) (argumentBody g) (N+zero) d y C P hC pay.andE₁ obs'
-  have near : Γ ⊢[PRAAx] nearRows g (N+zero) y :=
-    near_prefix g (N+zero) N y (le_congr (add_zero N).eqSymm (.eqRefl _) (le_refl N)) hn
-  exact actual_witness_contradiction g phase N zero d y C B (monus P (succ d)) φ hs near hC hcan germ agreement
+    Γ ⊢[PRAAx] φ :=
+  let N := inst3 Nw T P x; let d := inst3 Dg T P x
+  let C := inst3 G T P x; let y := pairT T x
+  let pay := five_payment (succ d) P hpay
+  actual_witness_contradiction g phase N zero d y C B (monus P (succ d)) φ hs
+    (near_prefix g (N+zero) N y (le_congr (add_zero N).eqSymm (.eqRefl _) (le_refl N)) hn)
+    hC hcan germ
+    (disk_of_coefficients (weightBody g) (argumentBody g) (N+zero) d y C P hC pay.andE₁
+      (rows_window_congr (weightBody g) (argumentBody g) d y C P (add_zero N).eqSymm
+        (observed_continuation_iteration g Nw Dg G Bc D T P x inputs
+          (base_of_disk g Nw Dg G (horizon D T P zero x) x hC₀ initial))))
     pay.andE₂ hc witness
 
 /-! ### The concrete schedule -/
@@ -153,12 +145,8 @@ def wideGermInputs (G : PTm 3) (cap : PTm 2) (D : PR 3) (t k x : PTm n) : Fm PTm
 theorem germ_inputs (G : PTm 3) (cap : PTm 2) (extra : PTm 3) (t k x : PTm n)
     (h : Γ ⊢[PRAAx] wideGermInputs G cap (demand cap extra) t k x) :
     Γ ⊢[PRAAx] germInputs degreeProgram G (capProgram cap) (demand cap extra) t k x := by
-  have g1 := h.andE₂
-  have g2 := g1.andE₂
-  have g3 := g2.andE₂
-  have narrow := pilot_cap _ _ g2.andE₁
   simp only [germInputs, cap_at]
-  exact .andI h.andE₁ (.andI g1.andE₁ (.andI narrow g3))
+  exact .andI h.andE₁ (.andI h.andE₂.andE₁ (.andI (pilot_cap _ _ h.andE₂.andE₂.andE₁) h.andE₂.andE₂.andE₂))
 
 /-- The stage inputs of the stage `t` under its observation, on the concrete schedule. -/
 theorem wide_stage_body (g : Grid) (cap : PTm 2) (extra G : PTm 3) (t k x : PTm n)
@@ -235,16 +223,14 @@ theorem wide_pole_contradiction (g : Grid) (phase cap : PTm 2) (extra G : PTm 3)
       (sum (phaseBody phase (weightBody g) (argumentBody g)) (inst3 (windowProgram g cap) T P x)
         (pairT (succ (inst3 degreeProgram T P x)) (pairT T x)))
       (succ (two*(B+one))) one) :
-    Γ ⊢[PRAAx] φ := by
-  have inputs : Γ ⊢[PRAAx] observedStageInputs g (windowProgram g cap) degreeProgram G (capProgram cap)
-      (demand cap extra) T P x := by
-    refine .allI (.impI (.impI ?_))
-    exact wide_stage_body g cap extra G (var 0) _ _
+    Γ ⊢[PRAAx] φ :=
+  observed_pole_contradiction g phase (windowProgram g cap) degreeProgram G (capProgram cap) (demand cap extra)
+    T P x B φ
+    (.allI (.impI (.impI (wide_stage_body g cap extra G (var 0) _ _
       (density.allOpen.wk.wk.impE Prf.hyp1) (germs.allOpen.wk.wk.impE Prf.hyp1)
       (guards.allOpen.wk.wk.impE Prf.hyp1) (truncation.allOpen.wk.wk.impE Prf.hyp1)
-      (recentring.allOpen.wk.wk.impE Prf.hyp1) Prf.hyp0
-  exact observed_pole_contradiction g phase (windowProgram g cap) degreeProgram G (capProgram cap) (demand cap extra)
-    T P x B φ inputs hC₀ initial hs hn hC hcan germ (final_payment T P x hP) hc witness
+      (recentring.allOpen.wk.wk.impE Prf.hyp1) Prf.hyp0))))
+    hC₀ initial hs hn hC hcan germ (final_payment T P x hP) hc witness
 
 #print axioms observed_continuation_iteration
 #print axioms wide_pole_contradiction

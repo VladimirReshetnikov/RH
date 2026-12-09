@@ -64,22 +64,19 @@ theorem embedded_rows_evaluation (P Q m c z y : PTm n)
     ipra_enter [hi] with [ps := hP, qs := hQ,
       es := hE] using [GaussianPolynomialMonicCompanion.subst_rowShape,
       RationalPolynomialMonicCompanionGaussianEmbedding.subst_rowsEmbedded]
-    let P' := Syn.shift P
-    let Q' := Syn.shift Q
-    let m' := Syn.shift m
-    let c' := Syn.shift c
-    let z' := Syn.shift z
-    let i : PTm (n+1) := var 0
-    let Δ := lt i m' :: Γ.map Fm.shift
-    have first := RationalBivariateGaussianEmbedding.row_evaluation P' m' c' z' i ps hi
-    have second := RationalPolynomialBuffersGaussianEmbedding.evaluation_transport (entry P' i) (entry Q' i)
-      (succ c') z' (GaussianPolynomialMonicCompanion.row_shape_at _ _ _ _ ps hi)
-      (GaussianPolynomialMonicCompanion.row_shape_at _ _ _ _ qs hi) (row_embedded_at _ _ _ _ _ es hi)
-    have e := (values_lookup (embedRows P' m' (succ c')) m' (embed z') i hi).eqTrans
-      (first.eqSymm.eqTrans (second.eqTrans (values_lookup Q' m' (embed z') i hi).eqSymm))
-    simpa only [Δ,P',Q',m',c',z',i,C,D,Syn.shift,GaussianPolynomialMonicCompanion.subst_values,
+    let P' := Syn.shift P; let Q' := Syn.shift Q; let m' := Syn.shift m
+    let c' := Syn.shift c; let z' := Syn.shift z
+    simpa only [P',Q',m',c',z',C,D,Syn.shift,GaussianPolynomialMonicCompanion.subst_values,
       RationalRowSpanGaussianEmbedding.subst_matrix,ConciseIPRA.PTm.subst_succ,
-      RationalGaussianEmbedding.subst_embed] using e
+      RationalGaussianEmbedding.subst_embed] using
+      (values_lookup (embedRows P' m' (succ c')) m' (embed z') (var 0) hi).eqTrans
+        ((RationalBivariateGaussianEmbedding.row_evaluation P' m' c' z' (var 0) ps hi).eqSymm.eqTrans
+          ((RationalPolynomialBuffersGaussianEmbedding.evaluation_transport (entry P' (var 0))
+            (entry Q' (var 0)) (succ c') z'
+            (GaussianPolynomialMonicCompanion.row_shape_at _ _ _ _ ps hi)
+            (GaussianPolynomialMonicCompanion.row_shape_at _ _ _ _ qs hi)
+            (row_embedded_at _ _ _ _ _ es hi)).eqTrans
+            (values_lookup Q' m' (embed z') (var 0) hi).eqSymm))
   exact (congrAp3 hornerF (values_length _ _ _) (.eqRefl _) (.eqRefl _)).eqTrans
     ((GaussianRationalLinearProduct.horner_ext C D y m m entries (le_refl _)).eqTrans
       (congrAp3 hornerF (values_length _ _ _).eqSymm (.eqRefl _) (.eqRefl _)))
@@ -110,24 +107,22 @@ theorem remainder_decomposition (F E m N y : PTm n) (h : Γ ⊢[PRAAx] input F E
     Γ ⊢[PRAAx] evaluate (values (embedRows E (succ N) one) (succ N) atZero) y ≐
       qadd (qmul (evaluate (monicValues (embedRows F m one) m atZero) y)
           (evaluate (remainderQuotient F E m N) y))
-        (evaluate (values (embedRows (remainder F E m zero zero N) m one) m atZero) y) := by
-  let F' := embedRows F m one
-  let E' := embedRows E (succ N) one
+        (evaluate (values (embedRows (remainder F E m zero zero N) m one) m atZero) y) :=
+  let F' := embedRows F m one; let E' := embedRows E (succ N) one
   let C := remainder F E m zero zero N
-  let C' := GaussianPolynomialMonicHornerReduction.stage F' E' m zero zero (succ N)
-  let w := width zero zero (succ N)
-  have hm := Prf.andE₁ h
-  have widthZero : Γ ⊢[PRAAx] w ≐ zero := by
-    dsimp [w, width]; ipra_ring
-  have transport := embedded_rows_evaluation C C' m w scalarZero y
-    (RationalPolynomialMonicHornerReductionGaussianEmbedding.remainder_shape _ _ _ _ _ _ h)
-    (GaussianPolynomialMonicHornerReduction.stage_shape _ _ _ _ _ _)
-    (RationalPolynomialMonicHornerReductionGaussianEmbedding.remainder_rows_embedded _ _ _ _ _ _ h)
-  have dec := CyclotomicRowsHornerQuotient.full_decomposition F' E' m zero zero (succ N) atZero y hm
-    (RationalBivariateGaussianEmbedding.embedded_row_shape F m zero)
-    (RationalBivariateGaussianEmbedding.embedded_row_shape E (succ N) zero)
-  exact dec.eqTrans (qadd_congr (.eqRefl _)
-    ((embedded_evaluation_congr y (.eqRefl C) (.eqRefl m) widthZero.eqSymm).eqTrans transport).eqSymm)
+  (CyclotomicRowsHornerQuotient.full_decomposition F' E' m zero zero (succ N) atZero y
+    (Prf.andE₁ h) (RationalBivariateGaussianEmbedding.embedded_row_shape F m zero)
+    (RationalBivariateGaussianEmbedding.embedded_row_shape E (succ N) zero)).eqTrans
+    (qadd_congr (.eqRefl _)
+      ((embedded_evaluation_congr y (.eqRefl C) (.eqRefl m)
+          (by dsimp [width]; ipra_ring : Γ ⊢[PRAAx] width zero zero (succ N) ≐ zero).eqSymm).eqTrans
+        (embedded_rows_evaluation C
+          (GaussianPolynomialMonicHornerReduction.stage F' E' m zero zero (succ N)) m
+          (width zero zero (succ N)) scalarZero y
+          (RationalPolynomialMonicHornerReductionGaussianEmbedding.remainder_shape _ _ _ _ _ _ h)
+          (GaussianPolynomialMonicHornerReduction.stage_shape _ _ _ _ _ _)
+          (RationalPolynomialMonicHornerReductionGaussianEmbedding.remainder_rows_embedded
+            _ _ _ _ _ _ h))).eqSymm)
 
 /-! ### The product rows -/
 
@@ -155,27 +150,24 @@ theorem product_evaluation (G H m y : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
     Γ ⊢[PRAAx] evaluate (values (embedRows (productRows G H m) (productCount m) one)
       (productCount m) atZero) y ≐
       qmul (evaluate (values (embedRows G m one) m atZero) y)
-        (evaluate (values (embedRows H m one) m atZero) y) := by
-  let p := pred m
-  let N := productCount m
-  let G' := embedRows G (succ p) one
-  let H' := embedRows H (succ p) one
-  let P := GaussianBivariatePolynomialProduct.product G' H' p p zero zero
-  have pos := Common.pos_of_one_le hm
-  have hG := RationalBivariateGaussianEmbedding.embedded_row_shape (Γ := Γ) G (succ p) zero
-  have hH := RationalBivariateGaussianEmbedding.embedded_row_shape (Γ := Γ) H (succ p) zero
-  have hp := RationalBivariatePolynomialProductGaussianEmbedding.product_rows_embedded (Γ := Γ) G G' H H'
-    p p zero zero
-    (RationalPolynomialMonicCompanionGaussianEmbedding.original_rows_embedded _ _ _)
-    (RationalPolynomialMonicCompanionGaussianEmbedding.original_rows_embedded _ _ _)
-  have trans := embedded_rows_evaluation (productRows G H m) P N (zero+zero) scalarZero y
-    (RationalBivariatePolynomialProductGaussianEmbedding.product_shape _ _ _ _ _ _)
-    (GaussianBivariatePolynomialProduct.product_stored G' H' p p zero zero).andE₂.andE₁ hp
-  exact (embedded_evaluation_congr y (.eqRefl _) (.eqRefl _) (add_zero zero).eqSymm).eqTrans
-    (trans.eqTrans ((GaussianBivariatePolynomialProduct.product_evaluation G' H' p p zero zero atZero y
-      hG hH).eqTrans
-      (qmul_congr (embedded_evaluation_congr y (.eqRefl G) pos.eqSymm (.eqRefl zero))
-        (embedded_evaluation_congr y (.eqRefl H) pos.eqSymm (.eqRefl zero)))))
+        (evaluate (values (embedRows H m one) m atZero) y) :=
+  let p := pred m; let G' := embedRows G (succ p) one; let H' := embedRows H (succ p) one
+  let pos := Common.pos_of_one_le hm
+  (embedded_evaluation_congr y (.eqRefl _) (.eqRefl _) (add_zero zero).eqSymm).eqTrans
+    ((embedded_rows_evaluation (productRows G H m)
+        (GaussianBivariatePolynomialProduct.product G' H' p p zero zero) (productCount m)
+        (zero+zero) scalarZero y
+        (RationalBivariatePolynomialProductGaussianEmbedding.product_shape _ _ _ _ _ _)
+        (GaussianBivariatePolynomialProduct.product_stored G' H' p p zero zero).andE₂.andE₁
+        (RationalBivariatePolynomialProductGaussianEmbedding.product_rows_embedded (Γ := Γ) G G' H H'
+          p p zero zero
+          (RationalPolynomialMonicCompanionGaussianEmbedding.original_rows_embedded _ _ _)
+          (RationalPolynomialMonicCompanionGaussianEmbedding.original_rows_embedded _ _ _))).eqTrans
+      ((GaussianBivariatePolynomialProduct.product_evaluation G' H' p p zero zero atZero y
+          (RationalBivariateGaussianEmbedding.embedded_row_shape (Γ := Γ) G (succ p) zero)
+          (RationalBivariateGaussianEmbedding.embedded_row_shape (Γ := Γ) H (succ p) zero)).eqTrans
+        (qmul_congr (embedded_evaluation_congr y (.eqRefl G) pos.eqSymm (.eqRefl zero))
+          (embedded_evaluation_congr y (.eqRefl H) pos.eqSymm (.eqRefl zero)))))
 
 /-! ### The product remainder -/
 
@@ -197,10 +189,9 @@ theorem product_remainder_decomposition (F G H m y : PTm n) (hm : Γ ⊢[PRAAx] 
         (evaluate (values (embedRows H m one) m atZero) y) ≐
       qadd (qmul (evaluate (monicValues (embedRows F m one) m atZero) y)
           (evaluate (productQuotient F G H m) y))
-        (evaluate (values (embedRows (productRemainder F G H m) m one) m atZero) y) := by
-  have given : Γ ⊢[PRAAx] input F (productRows G H m) m zero zero (pred m+pred m) :=
-    .andI hm (.andI hF (.andI Fs (.andI (product_rows_length G H m) (product_shape G H m))))
-  exact (product_evaluation G H m y hm).eqSymm.eqTrans
-    (remainder_decomposition F (productRows G H m) m (pred m+pred m) y given)
+        (evaluate (values (embedRows (productRemainder F G H m) m one) m atZero) y) :=
+  (product_evaluation G H m y hm).eqSymm.eqTrans
+    (remainder_decomposition F (productRows G H m) m (pred m+pred m) y
+      (.andI hm (.andI hF (.andI Fs (.andI (product_rows_length G H m) (product_shape G H m))))))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CyclotomicRowsProductDecomposition

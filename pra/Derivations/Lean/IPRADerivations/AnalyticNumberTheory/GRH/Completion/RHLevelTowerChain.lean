@@ -88,20 +88,14 @@ theorem tower_level_eq :
     Γ ⊢[PRAAx] (one*two*num 3*num 5*num 7*num 11*num 8 : PTm n) ≐ num 18480 := by ipra_ring
 
 /-- `18480 + 1 ≤ 2^15`. -/
-theorem tower_cap : Γ ⊢[PRAAx] le (succ (towerLevel : PTm n)) (unit (num 15)) := by
-  have h : Γ ⊢[PRAAx] le (succ (one*two*num 3*num 5*num 7*num 11*num 8 : PTm n)) (num 32768) :=
-    le_of_eq_add (d := num 14287) (by ipra_ring)
-  exact le_congr (.eqRefl _) (pw_numeral 2 15).eqSymm h
+theorem tower_cap : Γ ⊢[PRAAx] le (succ (towerLevel : PTm n)) (unit (num 15)) :=
+  le_congr (.eqRefl _) (pw_numeral 2 15).eqSymm (by ipra_le! : Γ ⊢[PRAAx] le _ (num 32768))
 
 /-- `q ≤ q·d` for `d ≥ 1`. -/
 theorem le_mul_pos (q d : PTm n) (hd : Γ ⊢[PRAAx] le one d) : Γ ⊢[PRAAx] le q (q*d) :=
   le_congr (Common.mul_one_right q) (.eqRefl _) (mul_le_mul_left q hd)
 
-theorem tower_positive : Γ ⊢[PRAAx] le one (towerLevel : PTm n) :=
-  positive_product _ _ (positive_product _ _ (positive_product _ _ (positive_product _ _
-    (positive_product _ _ (positive_product _ _ (le_refl one) Common.one_le_two)
-      (Common.one_le_succ (num 2))) (Common.one_le_succ (num 4))) (Common.one_le_succ (num 6)))
-    (Common.one_le_succ (num 10))) (Common.one_le_succ (num 7))
+theorem tower_positive : Γ ⊢[PRAAx] le one (towerLevel : PTm n) := by ipra_pos
 
 /-- A numeral `j` with `p mod j ≠ 0` does not divide a term equal to the numeral `p`. -/
 theorem not_dvd_level (p j : ℕ) (x : PTm n) (hj : 1 ≤ j) (hr : p % j ≠ 0)
@@ -115,12 +109,10 @@ theorem pw_three (x : PTm n) : Γ ⊢[PRAAx] pw x (num 3) ≐ (x*x)*x :=
     (congrMul ((pw_succ x one).eqTrans (congrMul (pw_one x) (.eqRefl x))) (.eqRefl x))
 
 /-- `8 ∣ 2310^3`. -/
-theorem eight_dvd : Γ ⊢[PRAAx] dvd (num 8) (pw (level2310 : PTm n) (num 3)) := by
-  have er : Γ ⊢[PRAAx]
-      ((one*two*num 3*num 5*num 7*num 11)*(one*two*num 3*num 5*num 7*num 11))*
-        (one*two*num 3*num 5*num 7*num 11 : PTm n) ≐
-      succ (num 7)*(num 1155*num 1155*num 1155) := by ipra_ring
-  exact dvd_of_eq (d' := num 7) ((pw_three _).eqTrans er)
+theorem eight_dvd : Γ ⊢[PRAAx] dvd (num 8) (pw (level2310 : PTm n) (num 3)) :=
+  dvd_of_eq (d' := num 7) ((pw_three _).eqTrans
+    (by ipra_ring : Γ ⊢[PRAAx] ((level2310 : PTm n)*level2310)*level2310 ≐
+      succ (num 7)*(num 1155*num 1155*num 1155)))
 
 /-! ### The uniform accuracies -/
 
@@ -130,18 +122,16 @@ theorem prime_step_arith (c c' U U' W C a : PTm n)
     (hU : Γ ⊢[PRAAx] le W U) (hU' : Γ ⊢[PRAAx] le W U') :
     Γ ⊢[PRAAx] le (((c'*U+(one+((one+c)+num 3*c))*U')*W+(num 4*(a*C))*(U'*U))*W)
       (((num 5+num 4*a)*C)*((U'*U)*W)) := by
-  have g1 := mul_le_mul_left (U*W) (Common.mul_le_mul hc' hU')
-  have g2 := mul_le_mul_left (U'*W) (Common.mul_le_mul hc hU)
-  ipra_le sl g1 + 4*sl g2 + 2*sl (zero_le (U'*W*W))
+  ipra_le sl (mul_le_mul_left (U*W) (Common.mul_le_mul hc' hU')) +
+    4*sl (mul_le_mul_left (U'*W) (Common.mul_le_mul hc hU)) + 2*sl (zero_le (U'*W*W))
 
 /-- The accuracy of a step to a multiple is at most `2C/W`. -/
 theorem multiple_step_arith (c c' U U' W C a : PTm n)
     (hc : Γ ⊢[PRAAx] le (succ c) C) (hc' : Γ ⊢[PRAAx] le c' C)
     (hU : Γ ⊢[PRAAx] le W U) (hU' : Γ ⊢[PRAAx] le W U') :
     Γ ⊢[PRAAx] le (((c'*U+(one+c)*U')*W+(a*C)*(U'*U))*W) (((two+a)*C)*((U'*U)*W)) := by
-  have g1 := mul_le_mul_left (U*W) (Common.mul_le_mul hc' hU')
-  have g2 := mul_le_mul_left (U'*W) (Common.mul_le_mul hc hU)
-  ipra_le sl g1 + sl g2
+  ipra_le sl (mul_le_mul_left (U*W) (Common.mul_le_mul hc' hU')) +
+    sl (mul_le_mul_left (U'*W) (Common.mul_le_mul hc hU))
 
 section Node
 
@@ -165,15 +155,11 @@ theorem prime_step_uniform (q d L a C W : PTm n)
     (small : Γ ⊢[PRAAx] bounded (evaluate (source q J (succ (reportSplitStage q J L)))
       (chartPoint (vertexCenter J S H j) w)) (a*C) W) :
     Γ ⊢[PRAAx] bounded (evaluate (source (q*d) J (succ (reportSplitStage (q*d) J L)))
-      (chartPoint (vertexCenter J S H j) w)) ((num 5+num 4*a)*C) W := by
-  have above := node_small_step J S H j w q d L (a*C) W hq hd hnew hL hS hH hj hw hhalf hab hW
-    small
-  have fit : Γ ⊢[PRAAx] le ((stepError q d J L*W+(num 4*(a*C))*stepScale q d J L)*W)
-      (((num 5+num 4*a)*C)*(stepScale q d J L*W)) :=
-    prime_step_arith (cost q J) (cost (q*d) J) (unit (prescribedStage q J L))
-      (unit (prescribedStage (q*d) J L)) W C a hc (le_trans (le_succ_self _) hc') hU hU'
-  exact bounded_radius_mono _ _ _ _ W (positive_product _ _ (step_scale_positive q d J L) hW) hW
-    fit above
+      (chartPoint (vertexCenter J S H j) w)) ((num 5+num 4*a)*C) W :=
+  bounded_radius_mono _ _ _ _ W (positive_product _ _ (step_scale_positive q d J L) hW) hW
+    (prime_step_arith (cost q J) (cost (q*d) J) (unit (prescribedStage q J L))
+      (unit (prescribedStage (q*d) J L)) W C a hc (le_trans (le_succ_self _) hc') hU hU')
+    (node_small_step J S H j w q d L (a*C) W hq hd hnew hL hS hH hj hw hhalf hab hW small)
 
 /-- **A multiple with the same primes, with uniform accuracy**: `|P_r(z)| ≤ a·C/W` gives
 `|P_{rm}(z)| ≤ (2 + a)·C/W` when `m ∣ r^t`. -/
@@ -193,15 +179,11 @@ theorem multiple_step_uniform (r m t L a C W : PTm n)
     (small : Γ ⊢[PRAAx] bounded (evaluate (source r J (succ (reportSplitStage r J L)))
       (chartPoint (vertexCenter J S H j) w)) (a*C) W) :
     Γ ⊢[PRAAx] bounded (evaluate (source (r*m) J (succ (reportSplitStage (r*m) J L)))
-      (chartPoint (vertexCenter J S H j) w)) ((two+a)*C) W := by
-  have above := node_small_multiple J S H j w r m t L (a*C) W hr hm hdiv hL hS hH hj hw hhalf hab
-    hW small
-  have fit : Γ ⊢[PRAAx] le ((multipleError r m J L*W+(a*C)*stepScale r m J L)*W)
-      (((two+a)*C)*(stepScale r m J L*W)) :=
-    multiple_step_arith (cost r J) (cost (r*m) J) (unit (prescribedStage r J L))
-      (unit (prescribedStage (r*m) J L)) W C a hc (le_trans (le_succ_self _) hc') hU hU'
-  exact bounded_radius_mono _ _ _ _ W (positive_product _ _ (step_scale_positive r m J L) hW) hW
-    fit above
+      (chartPoint (vertexCenter J S H j) w)) ((two+a)*C) W :=
+  bounded_radius_mono _ _ _ _ W (positive_product _ _ (step_scale_positive r m J L) hW) hW
+    (multiple_step_arith (cost r J) (cost (r*m) J) (unit (prescribedStage r J L))
+      (unit (prescribedStage (r*m) J L)) W C a hc (le_trans (le_succ_self _) hc') hU hU')
+    (node_small_multiple J S H j w r m t L (a*C) W hr hm hdiv hL hS hH hj hw hhalf hab hW small)
 
 /-- **The small value at the level 18480.** `|P_1(z)| ≤ 3C/W` at a node with `1/2 ≤ Re s ≤ 1`
 gives `|P_18480(z)| ≤ 4779·C/W` at the same node, when `cost q J + 1 ≤ C` and `W ≤ 2^(k_q)` at
@@ -220,64 +202,33 @@ theorem tower_small (L C W : PTm n)
     (small : Γ ⊢[PRAAx] bounded (evaluate (source one J (succ (reportSplitStage one J L)))
       (chartPoint (vertexCenter J S H j) w)) (num 3*C) W) :
     Γ ⊢[PRAAx] bounded (evaluate (source towerLevel J (succ (reportSplitStage towerLevel J L)))
-      (chartPoint (vertexCenter J S H j) w)) (num 4779*C) W := by
-  have p2 : Γ ⊢[PRAAx] prime (two : PTm n) := prime_num 2 1 (by norm_num) (by norm_num) (by decide)
-  have p3 : Γ ⊢[PRAAx] prime (num 3 : PTm n) :=
-    prime_num 3 1 (by norm_num) (by norm_num) (by decide)
-  have p5 : Γ ⊢[PRAAx] prime (num 5 : PTm n) :=
-    prime_num 5 2 (by norm_num) (by norm_num) (by decide)
-  have p7 : Γ ⊢[PRAAx] prime (num 7 : PTm n) :=
-    prime_num 7 2 (by norm_num) (by norm_num) (by decide)
-  have p11 : Γ ⊢[PRAAx] prime (num 11 : PTm n) :=
-    prime_num 11 3 (by norm_num) (by norm_num) (by decide)
-  have nd2 : Γ ⊢[PRAAx] neg (dvd (two : PTm n) one) :=
-    not_dvd_level 1 2 one (by norm_num) (by decide) (.eqRefl _)
-  have nd3 : Γ ⊢[PRAAx] neg (dvd (num 3 : PTm n) level2) :=
-    not_dvd_level 2 3 _ (by norm_num) (by decide) level2_eq
-  have nd5 : Γ ⊢[PRAAx] neg (dvd (num 5 : PTm n) level6) :=
-    not_dvd_level 6 5 _ (by norm_num) (by decide) level6_eq
-  have nd7 : Γ ⊢[PRAAx] neg (dvd (num 7 : PTm n) level30) :=
-    not_dvd_level 30 7 _ (by norm_num) (by decide) level30_eq
-  have nd11 : Γ ⊢[PRAAx] neg (dvd (num 11 : PTm n) level210) :=
-    not_dvd_level 210 11 _ (by norm_num) (by decide) level210_eq
-  have h0 : Γ ⊢[PRAAx] le one (one : PTm n) := le_refl one
-  have h1 : Γ ⊢[PRAAx] le one (level2 : PTm n) := positive_product _ _ h0 Common.one_le_two
-  have h2 : Γ ⊢[PRAAx] le one (level6 : PTm n) :=
-    positive_product _ _ h1 (Common.one_le_succ (num 2))
-  have h3 : Γ ⊢[PRAAx] le one (level30 : PTm n) :=
-    positive_product _ _ h2 (Common.one_le_succ (num 4))
-  have h4 : Γ ⊢[PRAAx] le one (level210 : PTm n) :=
-    positive_product _ _ h3 (Common.one_le_succ (num 6))
-  have h5 : Γ ⊢[PRAAx] le one (level2310 : PTm n) :=
-    positive_product _ _ h4 (Common.one_le_succ (num 10))
-  have h6 : Γ ⊢[PRAAx] le one (towerLevel : PTm n) :=
-    positive_product _ _ h5 (Common.one_le_succ (num 7))
-  have l5 : Γ ⊢[PRAAx] le (level2310 : PTm n) towerLevel :=
-    le_mul_pos _ (num 8) (Common.one_le_succ (num 7))
-  have l4 : Γ ⊢[PRAAx] le (level210 : PTm n) towerLevel :=
-    le_trans (le_mul_pos _ (num 11) (Common.one_le_succ (num 10))) l5
-  have l3 : Γ ⊢[PRAAx] le (level30 : PTm n) towerLevel :=
-    le_trans (le_mul_pos _ (num 7) (Common.one_le_succ (num 6))) l4
-  have l2 : Γ ⊢[PRAAx] le (level6 : PTm n) towerLevel :=
-    le_trans (le_mul_pos _ (num 5) (Common.one_le_succ (num 4))) l3
-  have l1 : Γ ⊢[PRAAx] le (level2 : PTm n) towerLevel :=
-    le_trans (le_mul_pos _ (num 3) (Common.one_le_succ (num 2))) l2
-  have l0 : Γ ⊢[PRAAx] le (one : PTm n) towerLevel :=
-    le_trans (le_mul_pos one two Common.one_le_two) l1
-  have s1 := prime_step_uniform J S H j w one two L (num 3) C W h0 p2 nd2 hL hS hH hj hw hhalf
-    hab hW (hc one l0) (hc level2 l1) (hU one h0) (hU level2 h1) small
-  have s2 := prime_step_uniform J S H j w level2 (num 3) L _ C W h1 p3 nd3 hL hS hH hj hw hhalf
-    hab hW (hc level2 l1) (hc level6 l2) (hU level2 h1) (hU level6 h2) s1
-  have s3 := prime_step_uniform J S H j w level6 (num 5) L _ C W h2 p5 nd5 hL hS hH hj hw hhalf
-    hab hW (hc level6 l2) (hc level30 l3) (hU level6 h2) (hU level30 h3) s2
-  have s4 := prime_step_uniform J S H j w level30 (num 7) L _ C W h3 p7 nd7 hL hS hH hj hw hhalf
-    hab hW (hc level30 l3) (hc level210 l4) (hU level30 h3) (hU level210 h4) s3
-  have s5 := prime_step_uniform J S H j w level210 (num 11) L _ C W h4 p11 nd11 hL hS hH hj hw
-    hhalf hab hW (hc level210 l4) (hc level2310 l5) (hU level210 h4) (hU level2310 h5) s4
-  have s6 := multiple_step_uniform J S H j w level2310 (num 8) (num 3) L _ C W h5
-    (Common.one_le_succ (num 7)) eight_dvd hL hS hH hj hw hhalf hab hW (hc level2310 l5)
-    (hc towerLevel (le_refl _)) (hU level2310 h5) (hU towerLevel h6) s5
-  exact bound_congr (.eqRefl _) (by ipra_ring) (.eqRefl _) s6
+      (chartPoint (vertexCenter J S H j) w)) (num 4779*C) W :=
+  let step (q d a : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hqd : Γ ⊢[PRAAx] le one (q*d))
+      (lq : Γ ⊢[PRAAx] le q towerLevel) (lqd : Γ ⊢[PRAAx] le (q*d) towerLevel)
+      (pd : Γ ⊢[PRAAx] prime d) (nd : Γ ⊢[PRAAx] neg (dvd d q))
+      (s : Γ ⊢[PRAAx] bounded (evaluate (source q J (succ (reportSplitStage q J L)))
+        (chartPoint (vertexCenter J S H j) w)) (a*C) W) :=
+    prime_step_uniform J S H j w q d L a C W hq pd nd hL hS hH hj hw hhalf hab hW
+      (hc q lq) (hc (q*d) lqd) (hU q hq) (hU (q*d) hqd) s
+  let s1 := step one two (num 3) (by ipra_pos) (by ipra_pos) (by ipra_le!) (by ipra_le!)
+    (prime_num 2 1 (by norm_num) (by norm_num) (by decide))
+    (not_dvd_level 1 2 one (by norm_num) (by decide) (.eqRefl _)) small
+  let s2 := step level2 (num 3) _ (by ipra_pos) (by ipra_pos) (by ipra_le!) (by ipra_le!)
+    (prime_num 3 1 (by norm_num) (by norm_num) (by decide))
+    (not_dvd_level 2 3 _ (by norm_num) (by decide) level2_eq) s1
+  let s3 := step level6 (num 5) _ (by ipra_pos) (by ipra_pos) (by ipra_le!) (by ipra_le!)
+    (prime_num 5 2 (by norm_num) (by norm_num) (by decide))
+    (not_dvd_level 6 5 _ (by norm_num) (by decide) level6_eq) s2
+  let s4 := step level30 (num 7) _ (by ipra_pos) (by ipra_pos) (by ipra_le!) (by ipra_le!)
+    (prime_num 7 2 (by norm_num) (by norm_num) (by decide))
+    (not_dvd_level 30 7 _ (by norm_num) (by decide) level30_eq) s3
+  let s5 := step level210 (num 11) _ (by ipra_pos) (by ipra_pos) (by ipra_le!) (by ipra_le!)
+    (prime_num 11 3 (by norm_num) (by norm_num) (by decide))
+    (not_dvd_level 210 11 _ (by norm_num) (by decide) level210_eq) s4
+  bound_congr (.eqRefl _) (by ipra_ring) (.eqRefl _)
+    (multiple_step_uniform J S H j w level2310 (num 8) (num 3) L _ C W (by ipra_pos) (by ipra_pos)
+      eight_dvd hL hS hH hj hw hhalf hab hW (hc level2310 (by ipra_le!))
+      (hc towerLevel (le_refl _)) (hU level2310 (by ipra_pos)) (hU towerLevel tower_positive) s5)
 
 end Node
 
