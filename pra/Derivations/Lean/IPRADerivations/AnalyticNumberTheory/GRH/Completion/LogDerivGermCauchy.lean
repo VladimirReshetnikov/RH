@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.PrimeWindowNearOneVariation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.FinitePolePilotChain
+import IPRADerivations.Core.OrderTactics
 
 /-!
 # Increment and slope of a table from a cap on a larger disk
@@ -65,15 +66,13 @@ theorem slope_point (P d L E M z w : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ suc
     (hw : Γ ⊢[PRAAx] unitCircle w) :
     Γ ⊢[PRAAx] bounded (evaluate (translated P d z) (qmul (radiusPoint one one) w)) M one := by
   let t := qmul (radiusPoint one one) w
-  have hz1 : Γ ⊢[PRAAx] bounded z L one := bounded_radius_mono_den (le_refl one) hE hz
-  have sum := bounded_sum z t L one one one (le_refl one) (le_refl one) hz1 (unit_step w hw)
-  have room : Γ ⊢[PRAAx] le ((L*one+one*one)*one) ((two*L)*(one*one)) :=
-    le_congr (by ipra_ring) (by ipra_ring) (add_le_add_left L hL)
-  have pt : Γ ⊢[PRAAx] bounded (qadd z t) (two*L) one :=
-    bounded_radius_mono _ _ _ _ _ (positive_product one one (le_refl one) (le_refl one))
-      (le_refl one) room sum
-  exact bound_congr (translation_evaluation P d z t hP).eqSymm (.eqRefl _) (.eqRefl _)
-    (disk_cap_at _ _ _ _ _ _ cap pt)
+  refine bound_congr (translation_evaluation P d z t hP).eqSymm (.eqRefl _) (.eqRefl _)
+    (disk_cap_at _ _ _ _ _ _ cap ?_)
+  refine bounded_radius_mono _ _ _ _ _ ?_ (le_refl one) ?_
+    (bounded_sum z t L one one one (le_refl one) (le_refl one)
+      (bounded_radius_mono_den (le_refl one) hE hz) (unit_step w hw))
+  · ipra_pos
+  · ipra_le!
 
 theorem slope_circle (P d L E M z : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ d)
     (hL : Γ ⊢[PRAAx] le one L) (hE : Γ ⊢[PRAAx] le one E)
@@ -101,19 +100,13 @@ theorem dilated_point (P d L M w : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ 
       (qmul (radiusPoint one one) w)) M one := by
   let r := radiusPoint L one
   let t := qmul (radiusPoint one one) w
-  have e1 := translation_evaluation (Γ := Γ) (dilated P d r) d qzero t (dilated_length P d r)
-  have e2 := dilation_evaluation P d r (qadd qzero t) hP
-  have b0 := bounded_sum qzero t zero one one one (le_refl one) (le_refl one)
-    (zero_bounded zero one (le_refl one)) (unit_step w hw)
-  have b1 := bounded_product r (qadd qzero t) L one _ _ (le_refl one)
-    (positive_product one one (le_refl one) (le_refl one)) (radius_bounded L one (le_refl one)) b0
-  have room : Γ ⊢[PRAAx] le ((L*(zero*one+one*one))*one) ((two*L)*(one*(one*one))) :=
-    le_congr (by ipra_ring) (by ipra_ring) (le_add_right L L)
-  have pt : Γ ⊢[PRAAx] bounded (qmul r (qadd qzero t)) (two*L) one :=
-    bounded_radius_mono _ _ _ _ _
-      (positive_product one _ (le_refl one) (positive_product one one (le_refl one) (le_refl one)))
-      (le_refl one) room b1
-  exact bound_congr (e1.eqTrans e2).eqSymm (.eqRefl _) (.eqRefl _) (disk_cap_at _ _ _ _ _ _ cap pt)
+  refine bound_congr ((translation_evaluation (dilated P d r) d qzero t (dilated_length P d r)).eqTrans
+    (dilation_evaluation P d r (qadd qzero t) hP)).eqSymm (.eqRefl _) (.eqRefl _) (disk_cap_at _ _ _ _ _ _ cap ?_)
+  refine bounded_radius_mono _ _ _ _ _ ?_ (le_refl one) ?_
+    (bounded_product r (qadd qzero t) L one _ _ (le_refl one) ?_ (radius_bounded L one (le_refl one))
+      (bounded_sum qzero t zero one one one (le_refl one) (le_refl one)
+        (zero_bounded zero one (le_refl one)) (unit_step w hw)))
+  all_goals first | ipra_pos | ipra_le!
 
 theorem dilated_circle (P d L M : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ d)
     (hL : Γ ⊢[PRAAx] le one L) (cap : Γ ⊢[PRAAx] diskCap P (two*L) one M one) :
@@ -136,22 +129,20 @@ theorem disk_increment (P d L E M z : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ su
   let u := qmul s z
   let Ps := dilated P d r
   have hE1 : Γ ⊢[PRAAx] le one E := le_trans Common.one_le_two hE
-  have hu : Γ ⊢[PRAAx] bounded u (one*L) (L*E) :=
-    bounded_product s z one L L E hL hE1 (radius_bounded one L hL) hz
-  have hu' : Γ ⊢[PRAAx] bounded u one E :=
-    bounded_radius_mono _ _ _ _ _ (positive_product L E hL hE1) hE1
-      (le_congr (by ipra_ring) (by ipra_ring) (le_refl (L*E))) hu
-  have step : Γ ⊢[PRAAx] distanceBounded u qzero one E :=
-    bound_congr (qsub_zero_right u (qmul_canonical s z)).eqSymm (.eqRefl _) (.eqRefl _) hu'
-  have half : Γ ⊢[PRAAx] le (two*(one*one)) E := le_congr (by ipra_ring) (.eqRefl _) hE
+  have hu' : Γ ⊢[PRAAx] bounded u one E := by
+    refine bounded_radius_mono _ _ _ _ _ ?_ hE1 ?_
+      (bounded_product s z one L L E hL hE1 (radius_bounded one L hL) hz)
+    · ipra_pos
+    · ipra_le!
   have diff := difference_from_circle Ps d qzero u one one E M (dilated_length P d r)
-    qzero_canonical (qmul_canonical s z) (le_refl one) hE1 step half (dilated_circle P d L M hP hL cap)
-  have inv : Γ ⊢[PRAAx] qmul r s ≐ GaussianRationalSyntheticDivision.qone := inverse_radius one L (le_refl one) hL
-  have atU : Γ ⊢[PRAAx] evaluate Ps u ≐ evaluate P z :=
-    (dilation_evaluation P d r u hP).eqTrans (evaluate_congr (.eqRefl P) (qmul_roundtrip r s z inv hzc))
-  have atZero : Γ ⊢[PRAAx] evaluate Ps qzero ≐ evaluate P qzero :=
-    (dilation_evaluation P d r qzero hP).eqTrans (evaluate_congr (.eqRefl P) (qmul_zero_right r))
-  exact distance_congr atU atZero (by ipra_ring) (.eqRefl _) diff
+    qzero_canonical (qmul_canonical s z) (le_refl one) hE1
+    (bound_congr (qsub_zero_right u (qmul_canonical s z)).eqSymm (.eqRefl _) (.eqRefl _) hu')
+    (by ipra_le!) (dilated_circle P d L M hP hL cap)
+  exact distance_congr
+    ((dilation_evaluation P d r u hP).eqTrans (evaluate_congr (.eqRefl P)
+      (qmul_roundtrip r s z (inverse_radius one L (le_refl one) hL) hzc)))
+    ((dilation_evaluation P d r qzero hP).eqTrans (evaluate_congr (.eqRefl P) (qmul_zero_right r)))
+    (by ipra_ring) (.eqRefl _) diff
 
 #print axioms disk_slope
 #print axioms disk_increment

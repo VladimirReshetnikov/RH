@@ -110,12 +110,10 @@ theorem germ_point (P d K L E M D k z : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ 
       (quotient (GaussianRationalHornerDerivative.evaluate P z) (evaluate P z))
       (evaluate (logGerm P d K) z) one (unit k) := by
   have hE1 : Γ ⊢[PRAAx] le one E := le_trans Common.one_le_two hE
-  have inc := disk_increment P d L E M z hP hL hE cap hz hc
-  have slope := disk_slope P d L E M z hP hd hL hE1 cap hz
-  have pay : Γ ⊢[PRAAx] le (two*((num 8*M)*D)) E := le_congr (by ipra_ring) (.eqRefl _) room
-  have err := centred_error P d K z D (num 8*M) E M hP hd hD hE1 margin inc pay slope
-  exact distance_radius_mono _ _ _ _ _ _ (unit_positive _) (unit_positive _)
-    (le_congr (.eqRefl _) (one_mul _).eqSymm prec) err
+  refine distance_radius_mono _ _ _ _ _ _ (unit_positive _) (unit_positive _) ?_
+    (centred_error P d K z D (num 8*M) E M hP hd hD hE1 margin
+      (disk_increment P d L E M z hP hL hE cap hz hc) (by ipra_le!)
+      (disk_slope P d L E M z hP hd hL hE1 cap hz)); ipra_le!
 
 /-- The guard on the disk: `|P(z)| ≥ 1/(2D)`. -/
 theorem guard_point (P d L E M D z : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ d)
@@ -135,17 +133,13 @@ theorem germ_cap_point (P d K L E M D k z : PTm n) (hP : Γ ⊢[PRAAx] length P 
     (prec : Γ ⊢[PRAAx] le (M*(two*D)*unit k) (unit (succ K)))
     (hc : Γ ⊢[PRAAx] canonical z) (hz : Γ ⊢[PRAAx] bounded z L E) :
     Γ ⊢[PRAAx] bounded (evaluate (logGerm P d K) z) (one+M*(two*D)) one := by
-  have hE1 : Γ ⊢[PRAAx] le one E := le_trans Common.one_le_two hE
-  have h2D := positive_product two D Common.one_le_two hD
-  have near := germ_point P d K L E M D k z hP hd hL hD hE cap margin room prec hc hz
-  have near1 := distance_radius_mono _ _ _ _ one one (unit_positive k) (le_refl one)
-    (le_congr (one_mul one).eqSymm (one_mul _).eqSymm (unit_positive k)) near
-  have value : Γ ⊢[PRAAx] bounded (quotient (GaussianRationalHornerDerivative.evaluate P z)
-      (evaluate P z)) (M*(two*D)) one :=
-    bounded_product_one (disk_slope P d L E M z hP hd hL hE1 cap hz)
-      (inverse_bound _ one (two*D) (le_refl one) h2D
-        (guard_point P d L E M D z hP hL hD hE cap margin room hc hz))
-  exact norm_from_distance_same (le_refl one) (distance_symmetric _ _ _ _ (le_refl one) near1) value
+  refine norm_from_distance_same (le_refl one) (distance_symmetric _ _ _ _ (le_refl one) ?_)
+    (bounded_product_one (disk_slope P d L E M z hP hd hL (le_trans Common.one_le_two hE) cap hz)
+      (inverse_bound _ one (two*D) (le_refl one) (positive_product two D Common.one_le_two hD)
+        (guard_point P d L E M D z hP hL hD hE cap margin room hc hz)))
+  refine distance_radius_mono _ _ _ _ one one (unit_positive k) (le_refl one) ?_
+    (germ_point P d K L E M D k z hP hd hL hD hE cap margin room prec hc hz)
+  ipra_le! with [unit_positive (Γ := Γ) k]
 
 /-! ## The disk -/
 
@@ -172,14 +166,12 @@ theorem germ_cap_any (P d K L E M D k w : PTm n) (hP : Γ ⊢[PRAAx] length P �
   have hE1 : Γ ⊢[PRAAx] le one E := le_trans Common.one_le_two hE
   let w' := qadd qzero w
   have cw : Γ ⊢[PRAAx] canonical w' := qadd_canonical qzero w
-  have bw : Γ ⊢[PRAAx] bounded w' L E :=
-    bounded_radius_mono _ _ _ _ _ (positive_product one E (le_refl one) hE1) hE1
-      (le_congr (by ipra_ring) (by ipra_ring) (le_refl (L*E)))
-      (bounded_sum qzero w zero one L E (le_refl one) hE1 (zero_bounded zero one (le_refl one)) hw)
-  have same : Γ ⊢[PRAAx] evaluate (logGerm P d K) w ≐ evaluate (logGerm P d K) w' :=
-    GaussianRationalValueEquality.evaluation_query_proper _ w w' (qzero_add w' cw).eqSymm
-  exact bound_congr same.eqSymm (.eqRefl _) (.eqRefl _)
-    (germ_cap_point P d K L E M D k w' hP hd hL hD hE cap margin room prec cw bw)
+  refine bound_congr (GaussianRationalValueEquality.evaluation_query_proper _ w w' (qzero_add w' cw).eqSymm).eqSymm
+    (.eqRefl _) (.eqRefl _) (germ_cap_point P d K L E M D k w' hP hd hL hD hE cap margin room prec cw ?_)
+  refine bounded_radius_mono _ _ _ _ _ ?_ hE1 ?_
+    (bounded_sum qzero w zero one L E (le_refl one) hE1 (zero_bounded zero one (le_refl one)) hw)
+  · ipra_pos
+  · ipra_le!
 
 theorem germ_disk_cap (P d K L E M D k : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ d)
     (hd : Γ ⊢[PRAAx] le one d) (hL : Γ ⊢[PRAAx] le one L) (hD : Γ ⊢[PRAAx] le one D)

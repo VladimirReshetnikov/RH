@@ -107,11 +107,9 @@ theorem germ_coefficients (P d K r₀ : PTm n) :
 theorem germ_evaluation (P d K r₀ z : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ d)
     (hd : Γ ⊢[PRAAx] le one d) :
     Γ ⊢[PRAAx] evaluate (germTable P d K r₀) z ≐
-      qmul (GaussianRationalHornerDerivative.evaluate P z) (evaluate (reciprocalTable P d K r₀) z) := by
-  have hDT : Γ ⊢[PRAAx] length (derivativeTable P d) ≐ succ (pred d) :=
-    (derivative_table_length P d).eqTrans (Common.pos_of_one_le hd)
-  exact (product_evaluation _ _ (pred d) (K*d) z hDT (reciprocal_table_length P d K r₀)).eqTrans
-    (qmul_congr (derivative_table_evaluation P d z hP) (.eqRefl _))
+      qmul (GaussianRationalHornerDerivative.evaluate P z) (evaluate (reciprocalTable P d K r₀) z) :=
+  (product_evaluation _ _ (pred d) (K*d) z ((derivative_table_length P d).eqTrans (Common.pos_of_one_le hd))
+    (reciprocal_table_length P d K r₀)).eqTrans (qmul_congr (derivative_table_evaluation P d z hP) (.eqRefl _))
 
 /-! ## The error at one point -/
 

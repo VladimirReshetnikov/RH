@@ -97,13 +97,11 @@ theorem cap_shrink (P L M : PTm n) (cap : Γ ⊢[PRAAx] diskCap P (two*L+one) on
 theorem next_cap_point (P d L M w : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ d)
     (cap : Γ ⊢[PRAAx] diskCap P (two*L+one) one M one) (hw : Γ ⊢[PRAAx] bounded w (two*L) one) :
     Γ ⊢[PRAAx] bounded (evaluate (nextTable P d) w) M one := by
-  have pt0 := bounded_sum half w one two (two*L) one two_positive (le_refl one)
-    (radius_bounded one two two_positive) hw
-  have pt : Γ ⊢[PRAAx] bounded (qadd half w) (two*L+one) one :=
-    bounded_radius_mono _ _ _ _ _ (positive_product two one two_positive (le_refl one)) (le_refl one)
-      (le_of_eq_add (d := one) (by ipra_ring)) pt0
-  exact bound_congr (translation_evaluation P d half w hP).eqSymm (.eqRefl _) (.eqRefl _)
-    (disk_cap_at _ _ _ _ _ _ cap pt)
+  refine bound_congr (translation_evaluation P d half w hP).eqSymm (.eqRefl _) (.eqRefl _)
+    (disk_cap_at _ _ _ _ _ _ cap ?_)
+  refine bounded_radius_mono _ _ _ _ _ ?_ (le_refl one) ?_
+    (bounded_sum half w one two (two*L) one two_positive (le_refl one) (radius_bounded one two two_positive) hw)
+  all_goals first | ipra_pos | ipra_le!
 
 theorem next_cap (P d L M : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ d)
     (cap : Γ ⊢[PRAAx] diskCap P (two*L+one) one M one) :
@@ -123,33 +121,27 @@ theorem next_margin (P d D : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ d)
 /-- `1/2 + v/8 = (4+v)/8`. -/
 theorem point_identity (v : PTm n) :
     Γ ⊢[PRAAx] qadd half (qmul (radiusPoint one (num 8)) v) ≐
-      qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v) := by
-  have scalar : Γ ⊢[PRAAx] qmul (radiusPoint one (num 8)) (radiusPoint (num 8) two) ≐ half :=
-    (radius_multiply one (num 8) (num 8) two eight_positive two_positive).eqTrans
+      qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v) :=
+  ((qmul_add _ _ _).eqTrans (qadd_congr
+    ((radius_multiply one (num 8) (num 8) two eight_positive two_positive).eqTrans
       ((radius_congr (.eqRefl _) (mul_comm (num 8) two)).eqTrans
-        (GaussianEulerIncompleteFactorialDenominator.radius_rescale one two (num 8) two_positive
-          eight_positive))
-  exact ((qmul_add _ _ _).eqTrans (qadd_congr scalar (.eqRefl _))).eqSymm
+        (GaussianEulerIncompleteFactorialDenominator.radius_rescale one two (num 8) two_positive eight_positive)))
+    (.eqRefl _))).eqSymm
 
 theorem new_point_bound (v : PTm n) (hv : Γ ⊢[PRAAx] bounded v one one) :
-    Γ ⊢[PRAAx] bounded (qmul (radiusPoint one (num 8)) v) (num 10) (num 16) :=
-  bounded_radius_mono _ _ _ _ _ (positive_product _ one eight_positive (le_refl one))
-    (le_of_eq_add (d := num 15) (by ipra_ring))
-    (le_of_eq_add (d := num 64) (by ipra_ring))
-    (bounded_product _ v one (num 8) one one eight_positive (le_refl one)
-      (radius_bounded one (num 8) eight_positive) hv)
+    Γ ⊢[PRAAx] bounded (qmul (radiusPoint one (num 8)) v) (num 10) (num 16) := by
+  refine bounded_radius_mono _ _ _ _ _ ?_ ?_ ?_ (bounded_product _ v one (num 8) one one eight_positive
+    (le_refl one) (radius_bounded one (num 8) eight_positive) hv)
+  all_goals first | ipra_pos | ipra_le!
 
 theorem old_point_bound (v : PTm n) (hv : Γ ⊢[PRAAx] bounded v one one) :
     Γ ⊢[PRAAx] bounded (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v))
       (num 10) (num 16) := by
-  have s := bounded_sum (radiusPoint (num 8) two) v (num 8) two one one two_positive (le_refl one)
-    (radius_bounded (num 8) two two_positive) hv
-  have p := bounded_product _ _ one (num 8) _ _ eight_positive
-    (positive_product two one two_positive (le_refl one)) (radius_bounded one (num 8) eight_positive) s
-  exact bounded_radius_mono _ _ _ _ _
-    (positive_product _ _ eight_positive (positive_product two one two_positive (le_refl one)))
-    (le_of_eq_add (d := num 15) (by ipra_ring))
-    (le_of_eq_add (d := zero) (by ipra_ring)) p
+  refine bounded_radius_mono _ _ _ _ _ ?_ ?_ ?_
+    (bounded_product _ _ one (num 8) _ _ eight_positive ?_ (radius_bounded one (num 8) eight_positive)
+      (bounded_sum (radiusPoint (num 8) two) v (num 8) two one one two_positive (le_refl one)
+        (radius_bounded (num 8) two two_positive) hv))
+  all_goals first | ipra_pos | ipra_le!
 
 /-! ## The overlap -/
 
@@ -168,26 +160,24 @@ theorem overlap_point (P d K L E e v : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ s
   let a := qmul (radiusPoint one (num 8)) v
   let b := qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v)
   have h16 : Γ ⊢[PRAAx] le one (num 16 : PTm n) := le_of_eq_add (d := num 15) (by ipra_ring)
-  have ha : Γ ⊢[PRAAx] bounded a L E := bounded_radius_mono _ _ _ _ _ h16 hE reach (new_point_bound v hv)
-  have hb : Γ ⊢[PRAAx] bounded b L E := bounded_radius_mono _ _ _ _ _ h16 hE reach (old_point_bound v hv)
-  have ea := approximation_at _ _ _ _ _ a approxQ (qmul_canonical _ _) ha
-  have eb := approximation_at _ _ _ _ _ b approxP (qmul_canonical _ _) hb
+  have ea := approximation_at _ _ _ _ _ a approxQ (qmul_canonical _ _)
+    (bounded_radius_mono _ _ _ _ _ h16 hE reach (new_point_bound v hv))
+  have eb := approximation_at _ _ _ _ _ b approxP (qmul_canonical _ _)
+    (bounded_radius_mono _ _ _ _ _ h16 hE reach (old_point_bound v hv))
   have hpt : Γ ⊢[PRAAx] qadd half a ≐ b := point_identity v
-  have dQ : Γ ⊢[PRAAx] GaussianRationalHornerDerivative.evaluate Q a ≐
-      GaussianRationalHornerDerivative.evaluate P b :=
-    (translated_derivative P d half a hP hd).eqTrans
-      (congrAp3 GaussianRationalHornerDerivative.prefixF (.eqRefl _) (.eqRefl _) hpt)
-  have vQ : Γ ⊢[PRAAx] evaluate Q a ≐ evaluate P b :=
-    (translation_evaluation P d half a hP).eqTrans (evaluate_congr (.eqRefl P) hpt)
   have tQ : Γ ⊢[PRAAx] quotient (GaussianRationalHornerDerivative.evaluate Q a) (evaluate Q a) ≐
       quotient (GaussianRationalHornerDerivative.evaluate P b) (evaluate P b) := by
-    ipra_congr (quotient (var 0) (var 1) : PTm 2) with [dQ, vQ]
-  have s1 := distance_congr (.eqRefl _) tQ (.eqRefl _) (.eqRefl _)
-    (distance_symmetric _ _ _ _ (unit_positive _) ea)
-  have tri := distance_triangle_same _ _ _ one one (unit (succ e)) (unit_positive _) s1 eb
-  have double : Γ ⊢[PRAAx] pw two e*two ≐ (one+one)*pw two e+zero := by ipra_ring
-  exact distance_radius_mono _ _ _ _ _ _ (unit_positive _) (unit_positive _)
-    (le_of_eq_add (d := zero) ((one_mul _).eqTrans ((pw_succ two e).eqTrans double))) tri
+    ipra_congr (quotient (var 0) (var 1) : PTm 2) with
+      [(show Γ ⊢[PRAAx] GaussianRationalHornerDerivative.evaluate Q a ≐
+          GaussianRationalHornerDerivative.evaluate P b from
+        (translated_derivative P d half a hP hd).eqTrans
+          (congrAp3 GaussianRationalHornerDerivative.prefixF (.eqRefl _) (.eqRefl _) hpt)),
+       (show Γ ⊢[PRAAx] evaluate Q a ≐ evaluate P b from
+        (translation_evaluation P d half a hP).eqTrans (evaluate_congr (.eqRefl P) hpt))]
+  refine distance_radius_mono _ _ _ _ _ _ (unit_positive _) (unit_positive _) ?_
+    (distance_triangle_same _ _ _ one one (unit (succ e)) (unit_positive _)
+      (distance_congr (.eqRefl _) tQ (.eqRefl _) (.eqRefl _) (distance_symmetric _ _ _ _ (unit_positive _) ea)) eb)
+  exact le_of_eq_add (d := zero) ((one_mul _).eqTrans ((pw_succ two e).eqTrans (by dsimp only [unit]; ipra_ring)))
 
 /-- **The chart overlap of the logarithmic-derivative germs.** -/
 theorem log_deriv_overlap (P d K L E M D e : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ d)
@@ -217,12 +207,10 @@ theorem log_deriv_overlap_of_margin (P d K L E M D e : PTm n) (hP : Γ ⊢[PRAAx
     (room : Γ ⊢[PRAAx] le (num 16*(M*D)) E) (reach : Γ ⊢[PRAAx] le (num 10*E) (L*num 16))
     (prec : Γ ⊢[PRAAx] le (M*(two*D)*unit (succ e)) (unit (succ K))) :
     Γ ⊢[PRAAx] chartOverlap (logGerm (nextTable P d) d K) (logGerm P d K) e := by
-  have atHalf : Γ ⊢[PRAAx] bounded (half : PTm n) (two*L+one) one :=
-    bounded_radius_mono _ _ _ _ _ two_positive (le_refl one)
-      (le_of_eq_add (d := num 4*L+one) (by ipra_ring)) (radius_bounded one two two_positive)
-  exact log_deriv_overlap P d K L E M D e hP hd hL hD hE cap
+  refine log_deriv_overlap P d K L E M D e hP hd hL hD hE cap
     (centre_margin P (two*L+one) one D (le_refl one) margin)
-    (margin_at P (two*L+one) one D half margin atHalf) room reach prec
+    (margin_at P (two*L+one) one D half margin ?_) room reach prec
+  refine bounded_radius_mono _ _ _ _ _ two_positive (le_refl one) ?_ (radius_bounded one two two_positive); ipra_le!
 
 #print axioms log_deriv_overlap
 #print axioms log_deriv_overlap_of_margin
