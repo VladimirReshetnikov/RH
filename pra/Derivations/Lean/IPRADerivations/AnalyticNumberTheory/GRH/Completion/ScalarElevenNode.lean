@@ -74,14 +74,13 @@ theorem node_guard_fixed11 (gd : Grid) (s₀ : Inputs) (M : PTm 1) (i x : PTm n)
       (fun _ => pairT (integerCutoff gd i x) x)) :
     Γ ⊢[PRAAx] (cofinalGuard11 gd s₀ M).subst (fun _ => pairT (integerCutoff gd i x) x) := by
   let k := integerCutoff gd i x
-  have large' : Γ ⊢[PRAAx]
-      (le (cutoffWithPlaces (liftInputs s₀) (lift (blockOrder gd))) cutoffCoordinate).subst
-        (fun _ => pairT k x) := by
-    simpa only [subst_le, scalarAt] using
-      le_congr (floor_at_packed subst_pair_scale_floor s₀ (blockOrder gd) k x).eqSymm
-        (cutoff_coordinate_at k x).eqSymm (le_trans floor (integer_cutoff_mono gd zero i x (zero_le i)))
   exact .andI (source_at_packed s₀.leftModulus s₀.twist k x srcF)
-    (.andI (source_at_packed s₀.rightModulus s₀.twist k x srcG) (.andI large' (.andI hM scalar)))
+    (.andI (source_at_packed s₀.rightModulus s₀.twist k x srcG)
+      (.andI (by
+        simpa only [subst_le, scalarAt] using
+          le_congr (floor_at_packed subst_pair_scale_floor s₀ (blockOrder gd) k x).eqSymm
+            (cutoff_coordinate_at k x).eqSymm (le_trans floor (integer_cutoff_mono gd zero i x (zero_le i))))
+        (.andI hM scalar)))
 
 /-- **The cofinal near bound at a node above the fixed floor**, from the eleven-version. -/
 theorem node_power_fixed11 (gd : Grid) (s₀ : Inputs) (M : PTm 1) (i x : PTm n)
@@ -112,13 +111,12 @@ theorem node_positive_window11 (gd gk : Grid) (s₀ : Inputs) (M : PTm 1) (N x :
     (unitAtNodes : Γ ⊢[PRAAx] guardRows gd (le one M) N x)
     (scalar : Γ ⊢[PRAAx] guardRows gd (scalarAtCutoff11 (liftInputs s₀) (lift (blockOrder gd)) M) N x) :
     Γ ⊢[PRAAx] positiveTerms (nodeWeights gd gk s₀) N x ⋏ positiveTerms (argumentBody gk) N x := by
-  have hq : Γ ⊢[PRAAx] le one (scalarAt s₀.leftModulus x) := srcF.andE₁
   refine .andI ?_ ?_
   · unfold positiveTerms
-    ipra_enter [hi] with [srcF, srcG, floor, clock, hq]
+    ipra_enter [hi] with [srcF, srcG, floor, clock]
       using [subst_source, subst_scalarAt, subst_integerCutoff, PTm.subst_zero]
     rw [node_weight_body_at]
-    exact node_weight_positive gd gk _ _ (var 0) _ (node_ready_at gd s₀ (var 0) _ clock hq)
+    exact node_weight_positive gd gk _ _ (var 0) _ (node_ready_at gd s₀ (var 0) _ clock srcF.andE₁)
       (node_power_fixed11 gd s₀ M (var 0) _ srcF srcG floor (unitAtNodes.allOpen.wk.impE hi)
         (scalar.allOpen.wk.impE hi))
   · unfold positiveTerms
@@ -136,12 +134,11 @@ theorem node_density_window11 (g : Grid) (s₀ : Inputs) (M : PTm 1) (N x : PTm 
     (unitAtNodes : Γ ⊢[PRAAx] guardRows g (le one M) N x)
     (scalar : Γ ⊢[PRAAx] guardRows g (scalarAtCutoff11 (liftInputs s₀) (lift (blockOrder g)) M) N x) :
     Γ ⊢[PRAAx] positiveTerms (nodeDensityBody g s₀) N x := by
-  have hq : Γ ⊢[PRAAx] le one (scalarAt s₀.leftModulus x) := srcF.andE₁
   unfold positiveTerms
-  ipra_enter [hi] with [srcF, srcG, floor, clock, hq]
+  ipra_enter [hi] with [srcF, srcG, floor, clock]
     using [subst_source, subst_scalarAt, subst_integerCutoff, PTm.subst_zero]
   rw [node_density_body_at]
-  exact (node_density_positive g _ _ (var 0) _ (node_ready_at g s₀ (var 0) _ clock hq)
+  exact (node_density_positive g _ _ (var 0) _ (node_ready_at g s₀ (var 0) _ clock srcF.andE₁)
     (node_power_fixed11 g s₀ M (var 0) _ srcF srcG floor (unitAtNodes.allOpen.wk.impE hi)
       (scalar.allOpen.wk.impE hi))).andE₁
 

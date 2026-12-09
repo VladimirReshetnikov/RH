@@ -118,10 +118,10 @@ theorem phase_sum_eq (phase weight argument : PTm 2) (N J x : PTm n) :
   unfold shiftedPrefix
   apply GaussianRationalFiniteSum.sum_congr_bounded
   unfold termsEqual
-  refine .allI (.impI ?_)
-  simpa only [Syn.shift,subst_pairT] using
-    phase_entry (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) phase weight argument (var 0)
-      (Syn.shift J) (Syn.shift x)
+  exact .allI (.impI (by
+    simpa only [Syn.shift, subst_pairT] using
+      phase_entry (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) phase weight argument (var 0)
+        (Syn.shift J) (Syn.shift x)))
 
 /-! ### A lower bound from a nearby large value -/
 
@@ -129,13 +129,13 @@ theorem phase_sum_eq (phase weight argument : PTm 2) (N J x : PTm n) :
 `E + C < A`, then `|X| ≥ C`. -/
 theorem lower_of_near (X Q A E C : PTm n) (big : Γ ⊢[PRAAx] lower Q A one)
     (near : Γ ⊢[PRAAx] distanceBounded X Q E one) (gap : Γ ⊢[PRAAx] lt (E+C) A) :
-    Γ ⊢[PRAAx] lower X C one := by
-  refine .orE (RationalArgmin.total (GaussianRationalMetric.qnormSq X)
-    (GaussianRationalMetric.squaredTolerance C one)) ?_ Prf.hyp0
-  have small : (GaussianRationalMetric.bounded X C one :: Γ) ⊢[PRAAx] bounded X C one := Prf.hyp0
-  have hQ : (GaussianRationalMetric.bounded X C one :: Γ) ⊢[PRAAx] bounded Q (E+C) one :=
-    norm_from_distance_same (le_refl one) (distance_symmetric X Q E one (le_refl one) near.wk) small
-  exact bound_against_witness Q (E+C) A _ hQ big.wk gap.wk
+    Γ ⊢[PRAAx] lower X C one :=
+  .orE (RationalArgmin.total (GaussianRationalMetric.qnormSq X)
+    (GaussianRationalMetric.squaredTolerance C one))
+    (bound_against_witness Q (E+C) A _
+      (norm_from_distance_same (le_refl one) (distance_symmetric X Q E one (le_refl one) near.wk) Prf.hyp0)
+      big.wk gap.wk)
+    Prf.hyp0
 
 /-! ### The off-axis test -/
 
@@ -153,14 +153,10 @@ def germTest (phase weight argument : PTm 2) (N J x Q z B : PTm n) : Fm PTm n :=
 theorem witness_of_germ_test (phase weight argument : PTm 2) (N J x Q z B : PTm n)
     (test : Γ ⊢[PRAAx] germTest phase weight argument N J x Q z B) :
     Γ ⊢[PRAAx] lower (sum (phaseBody phase weight argument) N (pairT J x)) (succ (two*(B+one))) one := by
-  have near : Γ ⊢[PRAAx] distanceBounded (sum (phaseBody phase weight argument) N (pairT J x))
-      (evaluate Q z) one one :=
-    distance_congr (phase_sum_eq phase weight argument N J x).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
-      test.andE₂
-  have gap : Γ ⊢[PRAAx] le (succ (one+succ (two*(B+one)))) (testLevel B) := by
-    unfold testLevel
-    exact le_congr (.eqRefl _) (by ipra_ring) (le_refl (succ (one+succ (two*(B+one)))))
-  exact lower_of_near _ (evaluate Q z) (testLevel B) one (succ (two*(B+one))) test.andE₁ near gap
+  exact lower_of_near _ (evaluate Q z) (testLevel B) one (succ (two*(B+one))) test.andE₁
+    (distance_congr (phase_sum_eq phase weight argument N J x).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
+      test.andE₂)
+    (by unfold testLevel; ipra_le 0)
 
 /-- **The off-axis test is refuted by the finite continuation step.** Under the hypotheses of
 `FinitePolePilotBox.witness_contradiction` (positivity of the long window, the germ cap `B` on

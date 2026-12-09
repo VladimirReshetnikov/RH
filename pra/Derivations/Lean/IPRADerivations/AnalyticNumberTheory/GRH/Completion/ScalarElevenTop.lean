@@ -80,13 +80,10 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- A node-wise hypothesis passes along a derivation `[G] ⊢ G'` in the packed input. -/
 theorem guard_rows_mono (g : Grid) (G G' : Fm PTm 1) (N x : PTm n) (imp : [G] ⊢[PRAAx] G')
-    (h : Γ ⊢[PRAAx] guardRows g G N x) : Γ ⊢[PRAAx] guardRows g G' N x := by
-  refine .allI (.impI ?_)
-  have index : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift N) :=
-    Prf.hyp0
-  have moved := imp.subst
-    (fun _ => pairT (PrimeRemainderDyadicLaplaceQuadrature.integerCutoff g (var 0) (Syn.shift x)) (Syn.shift x))
-  exact (Prf.impI moved).ofNil.impE (h.allOpen.wk.impE index)
+    (h : Γ ⊢[PRAAx] guardRows g G N x) : Γ ⊢[PRAAx] guardRows g G' N x :=
+  .allI (.impI ((Prf.impI (imp.subst (fun _ =>
+    pairT (PrimeRemainderDyadicLaplaceQuadrature.integerCutoff g (var 0) (Syn.shift x)) (Syn.shift x)))).ofNil.impE
+    (h.allOpen.wk.impE Prf.hyp0)))
 
 /-- **The scalar inequality with ten at the nodes gives the one with eleven.** -/
 theorem scalar_rows11_of_scalar_rows (g : Grid) (S : Inputs) (t M : PTm 1) (N x : PTm n)
@@ -147,12 +144,6 @@ theorem node_join_contradiction11 (g : Grid) (s₀ : Inputs) (M c T P : PTm 1) (
     (hc1 : Γ ⊢[PRAAx] le one (inst2 (constantCap c) zero x)) :
     Γ ⊢[PRAAx] φ := by
   have hsx := node_source_ready g s₀ c T P x srcF hv
-  have hρ := node_density_window11 (nodeGrid g s₀ c T P) s₀ M _ x srcF srcG (node_grid_floor g s₀ c T P x) clock
-    unitAtNodes scalar
-  have hF := demand_floor (Γ := Γ) (constantCap c) (contSlack g c) T P x
-  have zero₀ := node_zero_germ_inputs g s₀ c T P G' (nodeStageOne g c T P x) x srcF clock hv hw margin hc1
-    (first_demand_step g c T P x hT) hC₁ overlap
-  have germs := schedule_from_zero _ (constantCap c) (contDemand g c) (scalarAt T x) (scalarAt P x) x zero₀ germsPos
   have both := schedule_nodes (nodeGrid g s₀ c T P) (nodeExp g s₀) c (scalarAt T x) (scalarAt P x) x hsx
     (node_clock_room g s₀ c T P x) (node_anchor_room g s₀ c T P x) hu hv hw (final_large g c (scalarAt P x) x final)
     (node_schedule_horizon g s₀ c T P x) (node_log_clock_paid g s₀ c T P x) (node_kernel_clock_paid g s₀ c T P x)
@@ -160,7 +151,15 @@ theorem node_join_contradiction11 (g : Grid) (s₀ : Inputs) (M c T P : PTm 1) (
     (nodeGrid g s₀ c T P) (nodeExp g s₀) phase c (nodeSelfGerm g s₀ c T P G') (scalarAt T x) (scalarAt P x) x B
     (scalarAt (joinBound g c T P) x) φ
   rw [node_slack_eq, node_slack_offset_eq] at main
-  exact main hρ hF hsx germs (node_schedule_guards g s₀ c T P x hu)
+  exact main
+    (node_density_window11 (nodeGrid g s₀ c T P) s₀ M _ x srcF srcG (node_grid_floor g s₀ c T P x) clock
+      unitAtNodes scalar)
+    (demand_floor (Γ := Γ) (constantCap c) (contSlack g c) T P x) hsx
+    (schedule_from_zero _ (constantCap c) (contDemand g c) (scalarAt T x) (scalarAt P x) x
+      (node_zero_germ_inputs g s₀ c T P G' (nodeStageOne g c T P x) x srcF clock hv hw margin hc1
+        (first_demand_step g c T P x hT) hC₁ overlap)
+      germsPos)
+    (node_schedule_guards g s₀ c T P x hu)
     (.allI (.impI (.impI (both.allOpen.wk.wk.impE Prf.hyp1).andE₂)))
     (.allI (.impI (both.allOpen.wk.impE Prf.hyp0).andE₁))
     (node_anchor_room g s₀ c T P x) (node_clock_room g s₀ c T P x) room

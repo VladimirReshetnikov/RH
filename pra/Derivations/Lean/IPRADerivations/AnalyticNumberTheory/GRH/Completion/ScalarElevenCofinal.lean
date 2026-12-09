@@ -184,14 +184,7 @@ theorem moving_power_at11 {n : ℕ} {Δ : List (Fm PTm n)} (s : Inputs) (t M : P
     (k x : PTm n) (guard : Δ ⊢[PRAAx] G.subst (fun _ => pairT k x)) :
     Δ ⊢[PRAAx] movingPower s t k x := by
   have moved := (packed_near_bound11 s t M G srcF srcG large hM scalar).subst (fun _ => pairT k x)
-  simp only [subst_nearPower,subst_scalarAt,Syn.subst_var,cutoffCoordinate,subst_fstT] at moved
-  have packed : [G.subst (fun _ => pairT k x)] ⊢[PRAAx]
-      nearPower (movingSource s t) (fstT (pairT k x)) (scalarAt t (pairT k x)) (pairT k x)
-        (scalarAt (movingNeg s t) (pairT k x)) (scalarAt (movingPos s t) (pairT k x)) := moved
-  have opened : Δ ⊢[PRAAx] (G.subst (fun _ => pairT k x) ⟶
-      nearPower (movingSource s t) (fstT (pairT k x)) (scalarAt t (pairT k x)) (pairT k x)
-        (scalarAt (movingNeg s t) (pairT k x)) (scalarAt (movingPos s t) (pairT k x))) :=
-    (Prf.impI packed).ofNil
-  exact near_power_cutoff_congr _ _ _ _ _ _ _ (fst_pair k x) (opened.impE guard)
+  simp only [List.map, subst_nearPower, subst_scalarAt, Syn.subst_var, cutoffCoordinate, subst_fstT] at moved
+  exact near_power_cutoff_congr _ _ _ _ _ _ _ (fst_pair k x) ((Prf.impI moved).ofNil.impE guard)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.ScalarElevenCofinal
