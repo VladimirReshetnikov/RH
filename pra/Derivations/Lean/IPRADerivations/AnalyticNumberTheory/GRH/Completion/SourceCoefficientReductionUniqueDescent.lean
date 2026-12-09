@@ -63,15 +63,12 @@ private theorem natural_congr {p p' : PTm n} (h : Γ ⊢[PRAAx] p ≐ p') :
 
 /-- The code of a natural number is the natural point of the Gaussian rationals. -/
 theorem signed_natural (p : PTm n) : Γ ⊢[PRAAx] signed p zero ≐ naturalPoint p := by
-  ipra_qfind_at p with (signed (var 0) zero ≐ naturalPoint (var 0)) [subst_signed, subst_naturalPoint]
+  ipra_induct p using [subst_signed, subst_naturalPoint, ConciseIPRA.PTm.subst_zero]
   · exact signed_zero.eqTrans natural_point_zero.eqSymm
   · ipra_step [ih]
-    have up : Γ.map Fm.shift ⊢[PRAAx] naturalPoint (one : PTm (n + 1)) ≐ qone := natural_point_one
-    have split : (signed (var 0) zero ≐ naturalPoint (var 0)) :: Γ.map Fm.shift ⊢[PRAAx]
-        signed (succ (var 0)) zero ≐ qadd (signed (var 0) zero) (signed one zero) :=
-      ((signed_add (var 0) zero one zero).eqTrans (signed_congr (by ipra_ring))).eqSymm
-    exact split.eqTrans ((qadd_congr ih (signed_one.eqTrans up.wk.eqSymm)).eqTrans
-      ((natural_point_add _ _).eqTrans (natural_congr (succ_eq_add_one _).eqSymm)))
+    exact (((signed_add (var 0) zero one zero).eqTrans (signed_congr (by ipra_ring))).eqSymm).eqTrans
+      ((qadd_congr ih (signed_one.eqTrans natural_point_one.eqSymm)).eqTrans
+        ((natural_point_add _ _).eqTrans (natural_congr (succ_eq_add_one _).eqSymm)))
 
 /-- A positive multiple of a canonical code is zero only for the zero code. -/
 theorem multiple_zero (p V : PTm n) (hp : Γ ⊢[PRAAx] lt zero p) (hV : Γ ⊢[PRAAx] canonical V)
@@ -106,11 +103,11 @@ ipra_subst canonicalRow [subst_up_shift', subst_lt, GaussianRationalHorner.subst
 
 theorem canonical_row_at (X H e : PTm n) (h : Γ ⊢[PRAAx] canonicalRow X H) :
     Γ ⊢[PRAAx] canonical (exponentCoefficient X H e) := by
-  refine .orE (lt_or_le H e) (canonical_congr (exponent_outside X H e Prf.hyp0) qzero_canonical) ?_
-  have inside : le e H :: Γ ⊢[PRAAx] lt e (succ H) := Order.lt_succ_of_le Prf.hyp0
-  have h' : le e H :: Γ ⊢[PRAAx] canonicalRow X H := h.wk
-  ipra_elim h' at e with [inside] using [canonicalRow, GaussianRationalHorner.subst_canonical,
-    subst_exponentCoefficient, ConciseIPRA.PTm.subst_succ]
+  ipra_cases lt_or_le H e as [far, near] with [h]
+  · exact canonical_congr (exponent_outside X H e far) qzero_canonical
+  · have inside := Order.lt_succ_of_le near
+    ipra_elim h at e with [inside] using [canonicalRow, GaussianRationalHorner.subst_canonical,
+      subst_exponentCoefficient, ConciseIPRA.PTm.subst_succ]
 
 section Null
 
@@ -125,11 +122,11 @@ private theorem coefficient_index (e : PTm n) {m m' : PTm n} (h : Γ ⊢[PRAAx] 
 /-- The coefficients of the iterates are canonical. -/
 theorem iterate_canonical (m e : PTm n) (shifts : Γ ⊢[PRAAx] shiftsBounded s b k q)
     (canon : Γ ⊢[PRAAx] canonicalRow X H) : Γ ⊢[PRAAx] canonical (iterateCoefficient X H s b Rc τ k q m e) := by
-  refine .orE (zero_or_succ m) ?_ ?_
-  · exact canonical_congr ((coefficient_index X H s b Rc τ k q e Prf.hyp0).eqTrans
-      (iterate_coefficient_zero X H s b Rc τ k q e)) (canonical_row_at X H e canon.wk)
-  · exact canonical_congr ((coefficient_index X H s b Rc τ k q e Prf.hyp0).eqTrans
-      (iterate_coefficient_succ X H s b Rc τ k q (pred m) e shifts.wk))
+  ipra_cases zero_or_succ m as h with [shifts, canon]
+  · exact canonical_congr ((coefficient_index X H s b Rc τ k q e h).eqTrans
+      (iterate_coefficient_zero X H s b Rc τ k q e)) (canonical_row_at X H e canon)
+  · exact canonical_congr ((coefficient_index X H s b Rc τ k q e h).eqTrans
+      (iterate_coefficient_succ X H s b Rc τ k q (pred m) e shifts))
       (GaussianRationalFiniteSum.sum_canonical loweringBody q _)
 
 /-! ## The descent -/
@@ -157,14 +154,11 @@ private theorem null_step_at (m d : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred 
     (killed : Γ ⊢[PRAAx] rowVanishes (columnDerived X H b Rc τ k q) H) (hm : Γ ⊢[PRAAx] lt lam (mu + m))
     (next : Γ ⊢[PRAAx] iterateNull X H s b Rc τ k q (succ m)) :
     Γ ⊢[PRAAx] iterateCoefficient X H s b Rc τ k q m d ≐ qzero := by
-  have law := iterate_identity X H s b Rc τ k q lam mu m d hb shifts room level killed
-  have equal : Γ ⊢[PRAAx] multiple (succ m * succ m + succ m * mu) (iterateCoefficient X H s b Rc τ k q m d) ≐
-      multiple (succ m * succ lam) (iterateCoefficient X H s b Rc τ k q m d) :=
-    (qzero_add _ (qmul_canonical _ _)).eqSymm.eqTrans
-      ((qadd_congr (derived_null b Rc τ k q _ _ d next).eqSymm (.eqRefl _)).eqTrans law)
-  refine multiple_cancel _ _ _ ?_ (iterate_canonical X H s b Rc τ k q m d shifts canon) equal
-  have smaller : Γ ⊢[PRAAx] lt (succ lam) (succ m + mu) :=
-    le_congr (.eqRefl _) (by ipra_ring) (Common.succ_le_succ hm)
+  refine multiple_cancel _ _ _ ?_ (iterate_canonical X H s b Rc τ k q m d shifts canon)
+    ((qzero_add _ (qmul_canonical _ _)).eqSymm.eqTrans
+      ((qadd_congr (derived_null b Rc τ k q _ _ d next).eqSymm (.eqRefl _)).eqTrans
+        (iterate_identity X H s b Rc τ k q lam mu m d hb shifts room level killed)))
+  have smaller : Γ ⊢[PRAAx] lt (succ lam) (succ m + mu) := by ipra_le! with [hm]
   exact lt_congr (.eqRefl _) (by ipra_ring : Γ ⊢[PRAAx] succ m * (succ m + mu) ≐ succ m * succ m + succ m * mu)
     (Order.mul_lt_mul_left (Common.one_le_succ m) smaller)
 
@@ -221,12 +215,11 @@ private theorem descent_step_at (j m : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pr
     (ih : Γ ⊢[PRAAx] descentLaw X H s b Rc τ k q lam mu j)
     (h2 : Γ ⊢[PRAAx] lt lam (m + succ j)) (h3 : Γ ⊢[PRAAx] lt lam (mu + m)) :
     Γ ⊢[PRAAx] iterateNull X H s b Rc τ k q m := by
-  refine .orE (lt_or_le lam m) (null_top X H s b Rc τ k q lam mu m hb.wk level.wk Prf.hyp0) ?_
-  have small : le m lam :: Γ ⊢[PRAAx] le m lam := Prf.hyp0
-  refine null_step X H s b Rc τ k q lam mu m hb.wk shifts.wk room.wk canon.wk level.wk killed.wk h3.wk
-    (descent_at X H s b Rc τ k q lam mu j (succ m) ih.wk
-      (Common.succ_le_succ (Common.succ_le_succ small)) (lt_congr (.eqRefl _) (by ipra_ring) h2.wk)
-      (lt_of_lt_of_le h3.wk (add_le_add_left mu (le_succ_self m))))
+  ipra_cases lt_or_le lam m as [above, small] with [hb, shifts, room, canon, level, killed, ih, h2, h3]
+  · exact null_top X H s b Rc τ k q lam mu m hb level above
+  · exact null_step X H s b Rc τ k q lam mu m hb shifts room canon level killed h3
+      (descent_at X H s b Rc τ k q lam mu j (succ m) ih (by ipra_le! with [small]) (by ipra_le! with [h2])
+        (by ipra_le! with [h3]))
 
 private theorem descent_step (j : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
     (shifts : Γ ⊢[PRAAx] shiftsBounded s b k q) (room : Γ ⊢[PRAAx] lt (succ (lam + mu)) b)
@@ -272,13 +265,12 @@ theorem iterate_null (m d : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
     (canon : Γ ⊢[PRAAx] canonicalRow X H) (level : Γ ⊢[PRAAx] leveled X H b Rc τ k q zero lam mu)
     (killed : Γ ⊢[PRAAx] rowVanishes (columnDerived X H b Rc τ k q) H) (hm : Γ ⊢[PRAAx] lt lam (mu + m)) :
     Γ ⊢[PRAAx] iterateCoefficient X H s b Rc τ k q m d ≐ qzero := by
-  have null : Γ ⊢[PRAAx] iterateNull X H s b Rc τ k q m := by
-    refine .orE (lt_or_le lam m) (null_top X H s b Rc τ k q lam mu m hb.wk level.wk Prf.hyp0) ?_
-    have small : le m lam :: Γ ⊢[PRAAx] le m lam := Prf.hyp0
-    exact descent_at X H s b Rc τ k q lam mu (succ lam) m
-      (descent_all X H s b Rc τ k q lam mu (succ lam) hb shifts room canon level killed).wk
-      (Order.lt_succ_of_le (le_trans small (le_succ_self lam))) (le_add_left (succ lam) m) hm.wk
-  exact vanishes_at _ _ d null
+  refine vanishes_at _ _ d ?_
+  ipra_cases lt_or_le lam m as [above, small] with [hb, shifts, room, canon, level, killed, hm]
+  · exact null_top X H s b Rc τ k q lam mu m hb level above
+  · exact descent_at X H s b Rc τ k q lam mu (succ lam) m
+      (descent_all X H s b Rc τ k q lam mu (succ lam) hb shifts room canon level killed)
+      (by ipra_le! with [small]) (le_add_left (succ lam) m) hm
 
 end Null
 

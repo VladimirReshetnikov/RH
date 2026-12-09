@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionUniqueCommutator
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionUniqueLoweredWeight
 import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Core.InductTactics
 
 /-!
 # The iterates of the column-lowering operator on a buffer killed by the raising derivation
@@ -162,14 +163,12 @@ theorem relation_at (A N B M α β x : PTm n) (hMN : Γ ⊢[PRAAx] le M N)
     (h : Γ ⊢[PRAAx] relationRow A N B M α β) :
     Γ ⊢[PRAAx] qadd (exponentCoefficient A N x) (multiple α (exponentCoefficient B M x)) ≐
       multiple β (exponentCoefficient B M x) := by
-  refine .orE (lt_or_le N x) ?_ ?_
-  · have hB : lt N x :: Γ ⊢[PRAAx] exponentCoefficient B M x ≐ qzero :=
-      exponent_outside B M x (lt_of_le_of_lt hMN.wk Prf.hyp0)
-    exact (qadd_congr (exponent_outside A N x Prf.hyp0) (multiple_null hB)).eqTrans
+  ipra_cases lt_or_le N x as [far, near] with [hMN, h]
+  · have hB := exponent_outside B M x (lt_of_le_of_lt hMN far)
+    exact (qadd_congr (exponent_outside A N x far) (multiple_null hB)).eqTrans
       (zero_sum.eqTrans (multiple_null hB).eqSymm)
-  · have inside : le x N :: Γ ⊢[PRAAx] lt x (succ N) := Order.lt_succ_of_le Prf.hyp0
-    have h' : le x N :: Γ ⊢[PRAAx] relationRow A N B M α β := h.wk
-    ipra_elim h' at x with [inside] using [relationRow, subst_exponentCoefficient,
+  · have inside := Order.lt_succ_of_le near
+    ipra_elim h at x with [inside] using [relationRow, subst_exponentCoefficient,
       GaussianRationalHorner.subst_qadd, subst_multiple, ConciseIPRA.PTm.subst_succ]
 
 private theorem scale_left (c u e : PTm n) : Γ ⊢[PRAAx] qmul c (qmul u e) ≐ qmul u (qmul c e) :=
@@ -212,19 +211,14 @@ theorem lowering_sum_relation (A N B M b Rc τ k q d α β : PTm n) (hMN : Γ �
     (h : Γ ⊢[PRAAx] relationRow A N B M α β) :
     Γ ⊢[PRAAx] qadd (loweringSum A N b Rc τ k q d) (multiple α (loweringSum B M b Rc τ k q d)) ≐
       multiple β (loweringSum B M b Rc τ k q d) := by
-  have terms : Γ ⊢[PRAAx] termsEqual
-      (GaussianRationalFiniteSum.addBody (leftData loweringBody) (rightData (multiplyBody loweringBody)))
-      (multiplyBody loweringBody) q
-      (pairT (loweringData A N b Rc τ k d) (pairT (signed α zero) (loweringData B M b Rc τ k d)))
-      (pairT (signed β zero) (loweringData B M b Rc τ k d)) := by
-    unfold termsEqual
-    ipra_enter [ha] with [hMN, h] using [subst_relationRow, subst_loweringData, subst_pairT, subst_signed,
-      subst_le, ConciseIPRA.PTm.subst_zero]
-    exact term_relation_body _ _ _ _ _ _ _ _ _ _ _ (var 0) hMN h
-  exact (qadd_congr (.eqRefl _) (GaussianRationalFiniteSum.sum_multiply loweringBody _ q _).eqSymm).eqTrans
+  refine (qadd_congr (.eqRefl _) (GaussianRationalFiniteSum.sum_multiply loweringBody _ q _).eqSymm).eqTrans
     ((sum_pair_add loweringBody (multiplyBody loweringBody) q _ _).eqTrans
-      ((GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ terms).eqTrans
+      ((GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_).eqTrans
         (GaussianRationalFiniteSum.sum_multiply loweringBody _ q _)))
+  unfold termsEqual
+  ipra_enter [ha] with [hMN, h] using [subst_relationRow, subst_loweringData, subst_pairT, subst_signed,
+    subst_le, ConciseIPRA.PTm.subst_zero]
+  exact term_relation_body _ _ _ _ _ _ _ _ _ _ _ (var 0) hMN h
 
 /-- The lowering sum of a buffer without coefficients is zero. -/
 theorem lowering_sum_null (Z N b Rc τ k q d : PTm n) (h : Γ ⊢[PRAAx] rowVanishes Z N) :
@@ -399,16 +393,9 @@ private theorem free_at (Y N b Rc τ k q m lam mu e a : PTm n)
     (hc : Γ ⊢[PRAAx] entry Rc a ≐ τ) :
     Γ ⊢[PRAAx] lt (succ (dg b (pairT a k) e)) b ⋏ lt (succ (dg b (pairT a (succ k)) e)) b := by
   have weight := leveled_at Y N b Rc τ k q m lam mu e level hx
-  have w1 := weight.andE₁
-  have w2 := weight.andE₂
   have d1 := digit_le_colour_digits b Rc τ k q e a ha hc
   have d2 := digit_le_colour_digits b Rc τ (succ k) q e a ha hc
-  have m1 : Γ ⊢[PRAAx] le m lam := le_congr (.eqRefl m) w1 (le_add_left m _)
-  refine .andI ?_ ?_
-  · exact lt_of_le_of_lt (Common.succ_le_succ
-      (le_trans d1 (le_trans (le_congr (.eqRefl _) w1 (le_add_right _ m)) (le_add_right lam mu)))) room
-  · exact lt_of_le_of_lt (Common.succ_le_succ
-      (le_trans d2 (le_congr w2.eqSymm (add_comm mu lam) (add_le_add_left mu m1)))) room
+  exact .andI (by ipra_le! with [d1, weight.andE₁, room]) (by ipra_le! with [d2, weight.andE₁, weight.andE₂, room])
 
 /-- A leveled buffer whose two weights add up to less than `b - 1` satisfies the digit bound of the
 commutator. -/
@@ -477,33 +464,20 @@ private theorem law_at (X H s b Rc τ k q lam mu m q' j p d : PTm n) (hb : Γ �
         (multiple (leftScalar mu m) (iterateCoefficient X H s b Rc τ k q m d)) ≐
       multiple (rightScalar lam m) (iterateCoefficient X H s b Rc τ k q m d) := by
   have levelM := iterate_leveled X H s b Rc τ k q lam mu m hb level
-  have comm := commutator (iterate X H s b Rc τ k q m) (iterateHorizon H s m) (iterateHorizon H s (succ m)) b Rc τ
-    k q d hb (leveled_free _ _ _ _ _ _ _ _ _ _ levelM room) (iterate_covered H s b k q m shifts)
-  have same := coefficient_buffer (Γ := Γ) (iterateHorizon H s (succ m)) d
-    (derived_buffer (iterateHorizon H s (succ m)) b Rc τ k q (iterate_succ X H s b Rc τ k q m))
-  have comm' : Γ ⊢[PRAAx] qadd
-        (exponentCoefficient (columnDerived (iterate X H s b Rc τ k q (succ m)) (iterateHorizon H s (succ m)) b Rc
-          τ k q) (iterateHorizon H s (succ m)) d)
-        (multiple (colourDigits b Rc τ (succ k) q d) (iterateCoefficient X H s b Rc τ k q m d)) ≐
-      qadd (loweringSum (columnDerived (iterate X H s b Rc τ k q m) (iterateHorizon H s m) b Rc τ k q)
-          (iterateHorizon H s m) b Rc τ k q d)
-        (multiple (colourDigits b Rc τ k q d) (iterateCoefficient X H s b Rc τ k q m d)) :=
-    (qadd_congr same (.eqRefl _)).eqTrans comm
-  refine .orE (eq_or_ne (iterateCoefficient X H s b Rc τ k q m d) qzero) ?_ ?_
-  · have h0 : (iterateCoefficient X H s b Rc τ k q m d ≐ qzero) :: Γ ⊢[PRAAx]
-        iterateCoefficient X H s b Rc τ k q m d ≐ qzero := Prf.hyp0
-    have out (t : PTm n) := multiple_null (p := t) h0
-    have l1 := (qadd_congr (.eqRefl _) (out p)).eqSymm.eqTrans (lowered.wk.eqTrans (out q'))
+  have comm' := (qadd_congr (coefficient_buffer (Γ := Γ) (iterateHorizon H s (succ m)) d
+    (derived_buffer (iterateHorizon H s (succ m)) b Rc τ k q (iterate_succ X H s b Rc τ k q m))) (.eqRefl _)).eqTrans
+    (commutator (iterate X H s b Rc τ k q m) (iterateHorizon H s m) (iterateHorizon H s (succ m)) b Rc τ
+      k q d hb (leveled_free _ _ _ _ _ _ _ _ _ _ levelM room) (iterate_covered H s b k q m shifts))
+  ipra_cases eq_or_ne (iterateCoefficient X H s b Rc τ k q m d) qzero as [h0, live]
+    with [lowered, hP, hQ, levelM, comm']
+  · have out (t : PTm n) := multiple_null (p := t) h0
+    have l1 := (qadd_congr (.eqRefl _) (out p)).eqSymm.eqTrans (lowered.eqTrans (out q'))
     exact (qadd_congr (.eqRefl _) ((out _).eqTrans (out _).eqSymm)).eqTrans
-      (comm'.wk.eqTrans ((qadd_congr (.eqRefl _) (out _)).eqTrans (l1.eqTrans (out _).eqSymm)))
-  · have live : neg (iterateCoefficient X H s b Rc τ k q m d ≐ qzero) :: Γ ⊢[PRAAx]
-        neg (exponentCoefficient (iterate X H s b Rc τ k q m) (iterateHorizon H s m) d ≐ qzero) := Prf.hyp0
-    have weight := leveled_at _ _ b Rc τ k q m lam mu d levelM.wk live
-    have w1 := weight.andE₁
-    have w2 := weight.andE₂
-    refine combine _ _ _ _ _ _ _ j _ _ comm'.wk lowered.wk (hP.wk.eqTrans (congrAdd w2.eqSymm (.eqRefl _))) ?_
-    refine add_right_cancel (c := m) (hQ.wk.eqTrans ?_)
-    ipra_lc -natEq w1
+      (comm'.eqTrans ((qadd_congr (.eqRefl _) (out _)).eqTrans (l1.eqTrans (out _).eqSymm)))
+  · have weight := leveled_at _ _ b Rc τ k q m lam mu d levelM live
+    refine combine _ _ _ _ _ _ _ j _ _ comm' lowered (hP.eqTrans (congrAdd weight.andE₂.eqSymm (.eqRefl _))) ?_
+    refine add_right_cancel (c := m) (hQ.eqTrans ?_)
+    ipra_lc -natEq weight.andE₁
 
 private theorem law_zero (X H s b Rc τ k q lam mu : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
     (shifts : Γ ⊢[PRAAx] shiftsBounded s b k q) (room : Γ ⊢[PRAAx] lt (succ (lam + mu)) b)
