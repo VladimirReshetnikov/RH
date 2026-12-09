@@ -199,7 +199,7 @@ private theorem read_weighted_window_at (f : ℕ) (q H p J j L : PTm n) :
     let x := packet (s q) (s H) (s p) (s J) (s j)
     have left : Δ ⊢[PRAAx] inst2 (productBody windowBody (weightsAt f)) i x ≐ qmul V W := by
       change Δ ⊢[PRAAx] Syn.subst ![i,x] (productBody windowBody (weightsAt f)) ≐ _
-      simp only [productBody,subst_qmul]
+      simp only [productBody,GaussianRationalAbel.productBody,subst_qmul]
       exact qmul_congr (term_centered_at _ _ _ _ _ _) (weights_at_at f _ _ _ _ _ _)
     have right := (GaussianRationalFiniteProduct.offset_at (Γ := Δ) g (s H) i
       (scaledDataAt f (s q) (s p) (s J) (s j))).eqTrans (scaled_row_at f (s q) (s p) (s J) (s j) (s H+i))

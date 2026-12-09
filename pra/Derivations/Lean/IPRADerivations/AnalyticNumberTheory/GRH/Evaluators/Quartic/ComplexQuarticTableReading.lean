@@ -24,7 +24,6 @@ open StandardGaussianDistance (readGaussianInteger read_represented_div distance
 open ComplexLogarithmRemainder (code re im scale)
 open ComplexQuarticEvaluator (finiteValue weightedClass summand classCode prefixF data)
 open QuarticCharacterReading (character character_natCast coefficient residueValue eval_qchP)
-open ComplexPhaseReading (read_qadd read_qmul)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open scoped BigOperators
 open Filter

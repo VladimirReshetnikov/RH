@@ -116,7 +116,7 @@ theorem body_at (T q K p a b tpos tneg den i : PTm n) : Γ ⊢[PRAAx]
       (ComplexQuarticShellTail.phase_at i K p zero a b tpos tneg den)
   rw [row_body_at] at hc
   change Γ ⊢[PRAAx] Syn.subst ![i,x] body ≐ _
-  simp only [body, productBody, GaussianRationalHorner.subst_qmul]
+  simp only [body, productBody, GaussianRationalAbel.productBody, GaussianRationalHorner.subst_qmul]
   exact GaussianRationalSyntheticDivision.qmul_congr hc hg
 
 theorem weight_bounded_three (K p a b tpos tneg den i : PTm n)

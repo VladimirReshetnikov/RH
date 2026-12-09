@@ -83,7 +83,7 @@ private theorem cutoff_eq (q start N K p a b tpos tneg den : PTm n) :
       GaussianRationalHorner.qmul (entry C (rem (succ (s start+i)) (s q)))
         (weightedPhase (s K) (s p) (s a) (s b) (s tpos) (s tneg) (s den) (succ (s start+i))) := by
     change Δ ⊢[PRAAx] Syn.subst ![i,windowData (s q) (succ (s start)) G] (productBody windowBody weightBody) ≐ _
-    simp only [productBody,GaussianRationalHorner.subst_qmul]
+    simp only [productBody,GaussianRationalAbel.productBody,GaussianRationalHorner.subst_qmul]
     exact qmul_congr cc ww
   simpa only [Δ,s,i,C,G,X,f,x,Syn.shift,subst_pairT,subst_centeredTable,subst_tableData,subst_phaseData,
     subst_windowData,ConciseIPRA.PTm.subst_succ,CharacterMeanZeroTable.row_body_at] using row.eqTrans rhs.eqSymm

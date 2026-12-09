@@ -122,7 +122,7 @@ private theorem read_weighted_fold (C q h t p J j N : PTm n) :
       (right_side_at weightBody i x y).eqTrans (weight_at (s p) (s J) (s j) i)
     have prod : Δ ⊢[PRAAx] inst2 (productBody characterSide weightSide) i (pairT x y) ≐ qmul (entry V k) w := by
       change Δ ⊢[PRAAx] Syn.subst ![i,pairT x y] (productBody characterSide weightSide) ≐ _
-      simp only [productBody,subst_qmul]
+      simp only [productBody,GaussianRationalAbel.productBody,subst_qmul]
       exact qmul_congr c g
     simpa only [s,i,Δ,U,V,x,y,Syn.shift,subst_packet,subst_scaledData,subst_correctedTable,packet,subst_pairT,
       CorrectedCharacterAbel.subst_data,subst_weightData,ConciseIPRA.PTm.subst_succ,
@@ -236,7 +236,7 @@ private theorem read_weighted_window (C q h t p J j H N : PTm n) :
       (right_side_at windowWeightBody i x y).eqTrans (window_weight_at (s p) (s J) (s j) (s H) i)
     have prod : Δ ⊢[PRAAx] inst2 (productBody characterSide windowSide) i (pairT x y) ≐ qmul (entry V k) w := by
       change Δ ⊢[PRAAx] Syn.subst ![i,pairT x y] (productBody characterSide windowSide) ≐ _
-      simp only [productBody,subst_qmul]
+      simp only [productBody,GaussianRationalAbel.productBody,subst_qmul]
       exact qmul_congr c gread
     have right := (GaussianRationalFiniteProduct.offset_at (Γ := Δ) g (s H) i (scaledData V (s p) (s q) (s J) (s j))).eqTrans
       (scaled_row_at V (s p) (s q) (s J) (s j) (s H+i))
