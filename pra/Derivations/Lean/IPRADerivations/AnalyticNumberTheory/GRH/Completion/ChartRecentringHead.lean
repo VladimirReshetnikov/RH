@@ -70,15 +70,13 @@ theorem tail_shift_entry (weight argument : PTm 2) (M d d' y v j : PTm n) :
 theorem chart_split (weight argument : PTm 2) (M d d' y v : PTm n) (h : Γ ⊢[PRAAx] le d' d) :
     Γ ⊢[PRAAx] tailValue weight argument M d zero y v ≐
       qadd (headValue weight argument M d d' y v) (tailValue weight argument M d (succ d') y v) := by
-  let K := monus (succ d) (succ d')
-  have entries : Γ ⊢[PRAAx] termsEqual (offB (tailBody weight argument)) (tailBody weight argument) K
-      (pairT (succ d') (tailData zero v d M y)) (tailData (succ d') v d M y) := by
-    unfold termsEqual
-    ipra_enter [hj] using [subst_pairT,subst_tailData,Syn.subst_shift,Syn.shift_subst]
+  have entries : Γ ⊢[PRAAx] termsEqual (offB (tailBody weight argument)) (tailBody weight argument)
+      (monus (succ d) (succ d')) (pairT (succ d') (tailData zero v d M y)) (tailData (succ d') v d M y) := by
+    unfold termsEqual; ipra_enter [hj] using [subst_pairT,subst_tailData,Syn.subst_shift,Syn.shift_subst]
     exact tail_shift_entry weight argument _ _ _ _ _ (var 0)
-  have hs : Γ ⊢[PRAAx] le (succ d') (succ d) := Common.lt_succ_of_le h
-  exact (GaussianRationalFiniteSum.sum_index_congr _ ((monus_zero _).eqTrans (eq_add_of_le hs)) (.eqRefl _)).eqTrans
-    ((GaussianRationalMatrixFiniteSums.sum_split _ (succ d') K _).eqTrans
+  exact (GaussianRationalFiniteSum.sum_index_congr _
+    ((monus_zero _).eqTrans (eq_add_of_le (Common.lt_succ_of_le h))) (.eqRefl _)).eqTrans
+    ((GaussianRationalMatrixFiniteSums.sum_split _ (succ d') (monus (succ d) (succ d')) _).eqTrans
       (qadd_congr (.eqRefl _) (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ entries)))
 
 /-- `F_M((4+v)/8) = H_(d')(v) + T_(d'+1)(v)` for `d' ≤ d`. -/
@@ -90,23 +88,7 @@ theorem chart_head_tail (weight argument : PTm 2) (M d d' y v : PTm n) (h : Γ �
 /-! ### The recentring from the head -/
 
 /-- `(X + T) - (H + T) = X - H`. -/
-theorem qsub_add_right (X H T : PTm n) : Γ ⊢[PRAAx] qsub (qadd X T) (qadd H T) ≐ qsub X H := by
-  let E := rawDen X*rawDen H*rawDen T
-  have d : Γ ⊢[PRAAx] le one E := GaussianRationalHorner.positive_product _ _
-    (GaussianRationalHorner.positive_product _ _ (raw_den_positive X) (raw_den_positive H)) (raw_den_positive T)
-  have hX := rescale_to X (rawGaussian X) (rawDen X) (rawDen H*rawDen T) E (raw_represents (Γ := Γ) X)
-    (by unfold E; ipra_ring)
-  have hH := rescale_to H (rawGaussian H) (rawDen H) (rawDen X*rawDen T) E (raw_represents (Γ := Γ) H)
-    (by unfold E; ipra_ring)
-  have hT := rescale_to T (rawGaussian T) (rawDen T) (rawDen X*rawDen H) E (raw_represents (Γ := Γ) T)
-    (by unfold E; ipra_ring)
-  have left := qsub_represents _ _ _ _ E d (qadd_represents _ _ _ _ E d hX hT) (qadd_represents _ _ _ _ E d hH hT)
-  have right := qsub_represents _ _ _ _ E d hX hH
-  apply canonical_unique _ _ _ _ (qsub_canonical _ _) (qsub_canonical _ _) d (hrv := right)
-  apply represents_congr (.eqRefl _) (hAB := .eqRefl _) (h := left)
-  apply GaussianRootAlgebra.equal_of_values
-  all_goals simp only [GaussianRootAlgebra.re_sub,GaussianRootAlgebra.im_sub,GaussianRootAlgebra.re_add,
-    GaussianRootAlgebra.im_add]; ring
+theorem qsub_add_right (X H T : PTm n) : Γ ⊢[PRAAx] qsub (qadd X T) (qadd H T) ≐ qsub X H := by ipra_gauss_eq
 
 /-- The kernel recentring (named statement): for every `v` with `|v| ≤ 1`,
 `|F'_M(v/8) - H_(d')(v)| ≤ 2^-(k+3)`, where `F'_M` is the Taylor polynomial of degree `d'` of the
@@ -133,15 +115,9 @@ theorem recentring_point (weight argument : PTm 2) (M d d' y y' k v : PTm n) (h 
       (qadd (evaluate (buffer weight argument d' M y') (qmul (radiusPoint one (num 8)) v))
         (tailValue weight argument M d (succ d') y v))
       (evaluate (buffer weight argument d M y) (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v)))
-      one (unit (succ (k+two))) := by
-  have split := chart_head_tail weight argument M d d' y v h
-  have e : Γ ⊢[PRAAx] qsub (evaluate (buffer weight argument d' M y') (qmul (radiusPoint one (num 8)) v))
-        (headValue weight argument M d d' y v) ≐
-      qsub (qadd (evaluate (buffer weight argument d' M y') (qmul (radiusPoint one (num 8)) v))
-          (tailValue weight argument M d (succ d') y v))
-        (evaluate (buffer weight argument d M y) (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v))) :=
-    (qsub_add_right _ _ _).eqSymm.eqTrans (qsub_congr (.eqRefl _) split.eqSymm)
-  exact bound_congr e (.eqRefl _) (.eqRefl _) kernel
+      one (unit (succ (k+two))) :=
+  bound_congr ((qsub_add_right _ _ _).eqSymm.eqTrans
+    (qsub_congr (.eqRefl _) (chart_head_tail weight argument M d d' y v h).eqSymm)) (.eqRefl _) (.eqRefl _) kernel
 
 /-- The recentring of `WideCapOverlap` from the kernel recentring, for `d' ≤ d`. -/
 theorem recentring_of_kernel (weight argument : PTm 2) (M d d' y y' k : PTm n) (h : Γ ⊢[PRAAx] le d' d)

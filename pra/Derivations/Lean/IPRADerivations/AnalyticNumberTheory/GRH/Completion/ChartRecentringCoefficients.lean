@@ -105,23 +105,7 @@ theorem coefficients_at (weight argument : PTm 2) (M d d' y y' s j : PTm n)
 /-! ### One summand -/
 
 /-- `X V - Y V = (X - Y) V`. -/
-theorem qsub_mul_right (X Y V : PTm n) : Γ ⊢[PRAAx] qsub (qmul X V) (qmul Y V) ≐ qmul (qsub X Y) V := by
-  let E := rawDen X*rawDen Y
-  let F := rawDen V
-  have dE : Γ ⊢[PRAAx] le one E := GaussianRationalHorner.positive_product _ _ (raw_den_positive X) (raw_den_positive Y)
-  have dF : Γ ⊢[PRAAx] le one F := raw_den_positive V
-  have dEF := GaussianRationalHorner.positive_product _ _ dE dF
-  have hX := rescale_to X (rawGaussian X) (rawDen X) (rawDen Y) E (raw_represents (Γ := Γ) X) (.eqRefl _)
-  have hY := rescale_to Y (rawGaussian Y) (rawDen Y) (rawDen X) E (raw_represents (Γ := Γ) Y) (by unfold E; ipra_ring)
-  have hV := raw_represents (Γ := Γ) V
-  have left := qsub_represents _ _ _ _ (E*F) dEF (qmul_represents _ _ _ _ _ _ dE dF hX hV)
-    (qmul_represents _ _ _ _ _ _ dE dF hY hV)
-  have right := qmul_represents _ _ _ _ _ _ dE dF (qsub_represents _ _ _ _ E dE hX hY) hV
-  apply canonical_unique _ _ _ _ (qsub_canonical _ _) (qmul_canonical _ _) dEF (hrv := right)
-  apply represents_congr (.eqRefl _) (hAB := .eqRefl _) (h := left)
-  apply GaussianRootAlgebra.equal_of_values
-  all_goals simp only [GaussianRootAlgebra.re_sub,GaussianRootAlgebra.im_sub,GaussianRootAlgebra.re_mul,
-    GaussianRootAlgebra.im_mul]; ring
+theorem qsub_mul_right (X Y V : PTm n) : Γ ⊢[PRAAx] qsub (qmul X V) (qmul Y V) ≐ qmul (qsub X Y) V := by ipra_gauss_eq
 
 theorem unit_power (v j : PTm n) (hv : Γ ⊢[PRAAx] bounded v one one) : Γ ⊢[PRAAx] bounded (power v j) one one :=
   bound_congr (.eqRefl _) (Order.pw_one_base _) (Order.pw_one_base _) (bounded_power v one one j (le_refl one) hv)
@@ -138,9 +122,8 @@ theorem summand_distance (weight argument : PTm 2) (M d d' y y' s v j : PTm n) (
   let V := power v j
   let R := radiusPoint one (pw (num 8) j)
   let c := column (matrix weight argument) j M y'
-  have h8 : Γ ⊢[PRAAx] le one (num 8 : PTm n) := le_of_eq_add (d := num 7) (by ipra_ring)
   have pu : Γ ⊢[PRAAx] power (qmul (radiusPoint one (num 8)) v) j ≐ qmul R V :=
-    (power_product _ _ j).eqTrans (qmul_congr ((radius_power one (num 8) j h8).eqTrans
+    (power_product _ _ j).eqTrans (qmul_congr ((radius_power one (num 8) j (by ipra_le!)).eqTrans
       (radius_congr (Order.pw_one_base j) (.eqRefl _))) (.eqRefl _))
   have left : Γ ⊢[PRAAx] inst2 GaussianRationalPowerExpansion.termBody j
         (GaussianRationalPowerExpansion.data (buffer weight argument d' M y') d' (qmul (radiusPoint one (num 8)) v)) ≐
@@ -149,13 +132,10 @@ theorem summand_distance (weight argument : PTm 2) (M d d' y y' s v j : PTm n) (
     unfold GaussianOffDominantTerms.term
     exact (qmul_congr (PrimeRemainderLaplaceCoefficientBuffer.coefficient_at weight argument d' M y' j hj) pu).eqTrans
       ((qmul_associative c R V).eqSymm.eqTrans (qmul_congr (qmul_commutative c R) (.eqRefl V)))
-  have right : Γ ⊢[PRAAx] inst2 (tailBody weight argument) j (tailData zero v d M y) ≐
-      qmul (recentred weight argument M d y j) V :=
-    (tail_body_at weight argument zero v d M y j).eqTrans (tail_term_congr weight argument M d y v (zero_add j))
-  have prod := bounded_product_one_right (unit_positive s) hc (unit_power v j hv)
-  have moved : Γ ⊢[PRAAx] distanceBounded (qmul (qmul R c) V) (qmul (recentred weight argument M d y j) V) one (unit s) :=
-    bound_congr (qsub_mul_right _ _ _).eqSymm (Common.mul_one_right _) (.eqRefl _) prod
-  exact distance_congr left.eqSymm right.eqSymm (.eqRefl _) (.eqRefl _) moved
+  exact distance_congr left.eqSymm
+    ((tail_body_at weight argument zero v d M y j).eqTrans (tail_term_congr weight argument M d y v (zero_add j))).eqSymm
+    (.eqRefl _) (.eqRefl _) (bound_congr (qsub_mul_right _ _ _).eqSymm (Common.mul_one_right _) (.eqRefl _)
+      (bounded_product_one_right (unit_positive s) hc (unit_power v j hv)))
 
 /-! ### The kernel recentring from the coefficients -/
 
@@ -177,22 +157,17 @@ theorem kernel_point (weight argument : PTm 2) (M d d' y y' k v : PTm n) (hv : �
       (succ (Syn.shift k+two)+succ (Syn.shift d')) (Syn.shift v) (var 0) hv hj
       (coefficients_at weight argument (Syn.shift M) (Syn.shift d) (Syn.shift d') (Syn.shift y) (Syn.shift y')
         (succ (Syn.shift k+two)+succ (Syn.shift d')) (var 0) h hj)
-  have total := sum_distance GaussianRationalPowerExpansion.termBody (tailBody weight argument) (succ d')
-    (GaussianRationalPowerExpansion.data (buffer weight argument d' M y') d' (qmul (radiusPoint one (num 8)) v))
-    (tailData zero v d M y) one (unit (succ (k+two)+succ d')) (unit_positive _) terms
-  have read : Γ ⊢[PRAAx] sum GaussianRationalPowerExpansion.termBody (succ d')
-      (GaussianRationalPowerExpansion.data (buffer weight argument d' M y') d' (qmul (radiusPoint one (num 8)) v)) ≐
-      evaluate (buffer weight argument d' M y') (qmul (radiusPoint one (num 8)) v) :=
-    (GaussianBivariatePowerExpansion.evaluate_power_sum _ d' _ (buffer_length weight argument d' M y')).eqSymm
-  have moved : Γ ⊢[PRAAx] distanceBounded (evaluate (buffer weight argument d' M y') (qmul (radiusPoint one (num 8)) v))
-      (headValue weight argument M d d' y v) (succ d'*one) (unit (succ (k+two)+succ d')) :=
-    distance_congr read (.eqRefl _) (.eqRefl _) (.eqRefl _) total
-  have small : Γ ⊢[PRAAx] le (succ d'*one*unit (succ (k+two))) (one*unit (succ (k+two)+succ d')) := by
-    have base : Γ ⊢[PRAAx] le (unit (succ (k+two))*succ d') (unit (succ (k+two))*pw two (succ d')) :=
-      mul_le_mul_left (unit (succ (k+two))) (self_le_power (succ d'))
-    have e : Γ ⊢[PRAAx] unit (succ (k+two)+succ d') ≐ unit (succ (k+two))*pw two (succ d') := pw_add two _ _
-    exact le_congr (by ipra_ring) (e.eqSymm.eqTrans (one_mul _).eqSymm) base
-  exact bounded_radius_mono _ _ _ _ _ (unit_positive _) (unit_positive _) small moved
+  have small : Γ ⊢[PRAAx] le (succ d'*one*unit (succ (k+two))) (one*unit (succ (k+two)+succ d')) :=
+    le_congr (by ipra_ring : Γ ⊢[PRAAx] unit (succ (k+two))*succ d' ≐ succ d'*one*unit (succ (k+two)))
+      (by unfold unit; ipra_pow_eq :
+        Γ ⊢[PRAAx] unit (succ (k+two))*pw two (succ d') ≐ one*unit (succ (k+two)+succ d'))
+      (mul_le_mul_left _ (self_le_power (succ d')))
+  exact bounded_radius_mono _ _ _ _ _ (unit_positive _) (unit_positive _) small
+    (distance_congr (GaussianBivariatePowerExpansion.evaluate_power_sum _ d' _
+      (buffer_length weight argument d' M y')).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
+      (sum_distance GaussianRationalPowerExpansion.termBody (tailBody weight argument) (succ d')
+        (GaussianRationalPowerExpansion.data (buffer weight argument d' M y') d' (qmul (radiusPoint one (num 8)) v))
+        (tailData zero v d M y) one (unit (succ (k+two)+succ d')) (unit_positive _) terms))
 
 /-- The kernel recentring from the coefficient recentring at the precision `(k+3) + (d'+1)`. -/
 theorem kernel_of_coefficients (weight argument : PTm 2) (M d d' y y' k : PTm n)

@@ -59,10 +59,8 @@ local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
 /-- On the schedule the degree of the stage `t+1` is at most the degree of the stage `t`. -/
 theorem degree_order (cap : PTm 2) (extra : PTm 3) (t k x : PTm n) :
     Γ ⊢[PRAAx] le (inst3 degreeProgram (succ t) k x) (inst3 degreeProgram t (ap3 (demand cap extra) t k x) x) := by
-  have orders := schedule_orders (Γ := Γ) cap extra t k x
-  have hmd := orders.andE₁
-  have h5 := orders.andE₂.andE₂.andE₂
-  ipra_le sl hmd+sl h5+4*𝔞 (inst3 degreeProgram (succ t) k x)+4
+  have o := schedule_orders (Γ := Γ) cap extra t k x
+  ipra_le! with [o.andE₁, o.andE₂.andE₂.andE₂]
 
 /-- The finite pole argument on the schedule with the constant cap `c(x)` and no slack. With
 `Nw = windowProgram g (constantCap c)`, `Dg = degreeProgram`, `D = demand (constantCap c) noSlack`,
@@ -121,26 +119,12 @@ theorem chart_pole_contradiction (g : Grid) (phase : PTm 2) (c : PTm 1) (G : PTm
       (sum (phaseBody phase (weightBody g) (argumentBody g)) (inst3 (windowProgram g (constantCap c)) T P x)
         (pairT (succ (inst3 degreeProgram T P x)) (pairT T x)))
       (succ (two*(B+one))) one) :
-    Γ ⊢[PRAAx] φ := by
-  have hP : Γ ⊢[PRAAx] le (num 5) P := le_trans (by ipra_le 255+20*𝔞 (lengthSum (capAt c x))) final
-  have recentring : Γ ⊢[PRAAx] onSchedule T
-      (chartRecentring (weightBody g) (argumentBody g)
-        (inst3 (windowProgram g (constantCap c)) (succ (var 0))
-          (horizon (demand (constantCap c) noSlack) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x))
-          (Syn.shift x))
-        (inst3 degreeProgram (var 0) (ap3 (demand (constantCap c) noSlack) (var 0)
-          (horizon (demand (constantCap c) noSlack) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x))
-          (Syn.shift x)) (Syn.shift x))
-        (inst3 degreeProgram (succ (var 0))
-          (horizon (demand (constantCap c) noSlack) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x))
-          (Syn.shift x))
-        (pairT (var 0) (Syn.shift x)) (pairT (succ (var 0)) (Syn.shift x))
-        (horizon (demand (constantCap c) noSlack) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x))) := by
-    refine .allI (.impI ?_)
-    exact recentring_of_kernel _ _ _ _ _ _ _ _
-      (degree_order (constantCap c) noSlack (var 0) _ (Syn.shift x)) (kernel.allOpen.wk.impE Prf.hyp0)
-  exact wide_pole_contradiction g phase (constantCap c) noSlack G T P x B φ density germs guards
-    (truncation_on_schedule c T P x final) recentring hC₀ initial hs hn hC hcan germ hP hc witness
+    Γ ⊢[PRAAx] φ :=
+  wide_pole_contradiction g phase (constantCap c) noSlack G T P x B φ density germs guards
+    (truncation_on_schedule c T P x final)
+    (.allI (.impI (recentring_of_kernel _ _ _ _ _ _ _ _
+      (degree_order (constantCap c) noSlack (var 0) _ (Syn.shift x)) (kernel.allOpen.wk.impE Prf.hyp0))))
+    hC₀ initial hs hn hC hcan germ (by ipra_le! with [final]) hc witness
 
 #print axioms chart_pole_contradiction
 
