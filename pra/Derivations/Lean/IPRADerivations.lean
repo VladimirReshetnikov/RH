@@ -2376,6 +2376,9 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WindowLogFactor
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WindowLogSlack
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WindowLogNode
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WindowLogPole
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OneBlockChoice
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OneBlockRoom
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OneBlockRows
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedReportVertexMinimum
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedReportVertexLogFloor
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedReportRightStripFloor
