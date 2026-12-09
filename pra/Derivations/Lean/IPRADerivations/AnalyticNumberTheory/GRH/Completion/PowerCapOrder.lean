@@ -86,37 +86,34 @@ ipra_subst rightData
 /-- `Re(c + c̄) ≤ 2R` from `Re c ≤ R`. -/
 theorem multiplier_order (z R B : PTm n)
     (hre : Γ ⊢[PRAAx] RationalArgmin.rationalLE (fstT (coefficient z B)) (natCode R)) : Γ ⊢[PRAAx]
-    RationalArgmin.rationalLE (fstT (realMultiplier z B)) (fstT (upperMultiplier R)) := by
-  have sum := GaussianRationalSyntheticBounds.add_monotone _ _ _ _ hre hre
-  have rhs := (GaussianRationalSyntheticBounds.natCode_add (Γ := Γ) R R).eqTrans
-    (GaussianPositiveExponentialMajorant.natCode_congr (by ipra_ring : Γ ⊢[PRAAx] R+R ≐ two*R))
-  exact RationalArgmin.rationalLE_congr (GaussianEulerUpperPowerCoefficients.real_multiplier_scalar z B).eqSymm
-    (rhs.eqTrans (GaussianEulerUpperPowerCoefficients.upper_multiplier_scalar R).eqSymm) sum
+    RationalArgmin.rationalLE (fstT (realMultiplier z B)) (fstT (upperMultiplier R)) :=
+  RationalArgmin.rationalLE_congr (GaussianEulerUpperPowerCoefficients.real_multiplier_scalar z B).eqSymm
+    (((GaussianRationalSyntheticBounds.natCode_add (Γ := Γ) R R).eqTrans
+      (GaussianPositiveExponentialMajorant.natCode_congr (by ipra_ring : Γ ⊢[PRAAx] R+R ≐ two*R))).eqTrans
+      (GaussianEulerUpperPowerCoefficients.upper_multiplier_scalar R).eqSymm)
+    (GaussianRationalSyntheticBounds.add_monotone _ _ _ _ hre hre)
 
 theorem sample_order_at (p z M R B a b : PTm n) (h : Γ ⊢[PRAAx] capSource z M R B a b) : Γ ⊢[PRAAx]
     RationalArgmin.rationalLE (fstT (ap2 inputF p (leftData M z B a b))) (fstT (ap2 inputF p (rightData M R a b))) := by
   let s := GaussianBoundedConstantProductName.clock p M
-  let l := GaussianHarmonicLogarithmName.sample s a b
   have hr := (GaussianHarmonicLogarithmName.sample_real (Γ := Γ) s a b).andE₂
-  have order := RationalArithmetic.multiply_monotone (fstT l) (fstT (realMultiplier z B)) (fstT (upperMultiplier R))
-    (GaussianEulerUpperPowerCoefficients.harmonic_sample_nonnegative s a b h.andE₂.andE₂.andE₂).andE₂
-    (multiplier_order z R B h.andE₂.andE₁.andE₁)
   have left := (congrFst (GaussianBoundedConstantProductName.sample_at (Γ := Γ) GaussianEulerUpperPowerOrder.logarithmF p M
       (realMultiplier z B) (GaussianHarmonicLogarithmName.data a b))).eqTrans
     ((GaussianPositiveExponentialProduct.real_product _ _ hr).eqTrans (RationalAlgebra.multiply_commutative _ _))
   have right := (congrFst (GaussianBoundedConstantProductName.sample_at (Γ := Γ) GaussianEulerUpperPowerOrder.logarithmF p M
       (upperMultiplier R) (GaussianHarmonicLogarithmName.data a b))).eqTrans
     ((GaussianPositiveExponentialProduct.real_product _ _ hr).eqTrans (RationalAlgebra.multiply_commutative _ _))
-  exact RationalArgmin.rationalLE_congr left.eqSymm right.eqSymm order
+  exact RationalArgmin.rationalLE_congr left.eqSymm right.eqSymm
+    (RationalArithmetic.multiply_monotone (fstT (GaussianHarmonicLogarithmName.sample s a b))
+      (fstT (realMultiplier z B)) (fstT (upperMultiplier R))
+      (GaussianEulerUpperPowerCoefficients.harmonic_sample_nonnegative s a b h.andE₂.andE₂.andE₂).andE₂
+      (multiplier_order z R B h.andE₂.andE₁.andE₁))
 
 theorem sample_order (z M R B a b : PTm n) (h : Γ ⊢[PRAAx] capSource z M R B a b) : Γ ⊢[PRAAx]
     sampleOrder inputF inputF (leftData M z B a b) (rightData M R a b) := by
-  refine .allI ?_
-  have hs : Γ.map Fm.shift ⊢[PRAAx]
-      capSource (Syn.shift z) (Syn.shift M) (Syn.shift R) (Syn.shift B) (Syn.shift a) (Syn.shift b) :=
-    by simpa [Fm.shift,Syn.shift] using h.shift
-  simpa only [sampleOrder,Syn.shift,subst_leftData,subst_rightData] using
-    sample_order_at (var 0) (Syn.shift z) (Syn.shift M) (Syn.shift R) (Syn.shift B) (Syn.shift a) (Syn.shift b) hs
+  unfold sampleOrder
+  ipra_enter with [hs := h] using [subst_capSource, subst_leftData, subst_rightData]
+  exact sample_order_at (var 0) _ _ _ _ _ _ hs
 
 /-- `exp((c + c̄) L_h) ≤ exp(2R L_h)` as real names at the common radius. -/
 theorem ordered_exponentials (z M R B a b : PTm n) (h : Γ ⊢[PRAAx] capSource z M R B a b) : Γ ⊢[PRAAx]
@@ -142,39 +139,39 @@ theorem right_integer_input (M R a b : PTm n)
     (ht : Γ ⊢[PRAAx] GaussianPositiveRationalLogarithm.source a b ⋏ le b a)
     (hU : Γ ⊢[PRAAx] bounded (upperMultiplier R) M one) : Γ ⊢[PRAAx]
     crossEquivalent inputF GaussianHarmonicIntegerExponential.originalExponentF (rightData M R a b)
-      (GaussianHarmonicIntegerExponential.originalExponentData (two*R) a b) := by
+      (GaussianHarmonicIntegerExponential.originalExponentData (two*R) a b) :=
   let C := upperMultiplier R
-  let H := GaussianHarmonicLogarithmName.nameF
-  let X := GaussianHarmonicLogarithmName.data a b
-  let Y := GaussianPositiveRationalLogarithm.data a b
-  have first := GaussianBoundedConstantProductName.ordinary_product_identity H M C X
-    (.andI (GaussianHarmonicLogarithmName.name_regular a b ht.andE₁) hU)
-  have second := GaussianNameArithmetic.multiply_equivalent GaussianGammaCanonicalExponent.constantF
-    GaussianGammaCanonicalExponent.constantF H GaussianPositiveRationalLogarithm.logF C C X Y
-    (GaussianGammaCanonicalExponent.constant_regular C) (GaussianGammaCanonicalExponent.constant_regular C)
-    (GaussianHarmonicLogarithmName.name_regular a b ht.andE₁) (GaussianPositiveRationalLogarithm.name_regular a b ht.andE₁)
-    (GaussianNameEquivalence.diagonal_refl _ C)
-    (GaussianNameEquivalence.cross_to_diagonal _ _ _ _
-      (cross_symm _ _ _ _ (GaussianHarmonicLogarithmName.cross_original a b ht.andE₁)))
-  exact cross_trans _ _ _ _ _ _ first second
+  have hH := GaussianHarmonicLogarithmName.name_regular a b ht.andE₁
+  cross_trans _ _ _ _ _ _
+    (GaussianBoundedConstantProductName.ordinary_product_identity GaussianHarmonicLogarithmName.nameF M C
+      (GaussianHarmonicLogarithmName.data a b) (.andI hH hU))
+    (GaussianNameArithmetic.multiply_equivalent GaussianGammaCanonicalExponent.constantF
+      GaussianGammaCanonicalExponent.constantF GaussianHarmonicLogarithmName.nameF GaussianPositiveRationalLogarithm.logF
+      C C (GaussianHarmonicLogarithmName.data a b) (GaussianPositiveRationalLogarithm.data a b)
+      (GaussianGammaCanonicalExponent.constant_regular C) (GaussianGammaCanonicalExponent.constant_regular C)
+      hH (GaussianPositiveRationalLogarithm.name_regular a b ht.andE₁)
+      (GaussianNameEquivalence.diagonal_refl _ C)
+      (GaussianNameEquivalence.cross_to_diagonal _ _ _ _
+        (cross_symm _ _ _ _ (GaussianHarmonicLogarithmName.cross_original a b ht.andE₁))))
 
 /-- The comparison exponential is the rational power `(a/b)^(2R)`. -/
 theorem rational_power (M R a b : PTm n)
     (ht : Γ ⊢[PRAAx] GaussianPositiveRationalLogarithm.source a b ⋏ le b a)
     (hU : Γ ⊢[PRAAx] bounded (upperMultiplier R) M one) : Γ ⊢[PRAAx]
     crossEquivalent expF GaussianGammaCanonicalExponent.constantF (rightExpData M R a b)
-      (GaussianHarmonicIntegerExponential.rationalPower a b (two*R)) := by
+      (GaussianHarmonicIntegerExponential.rationalPower a b (two*R)) :=
   have time : Γ ⊢[PRAAx] GaussianHarmonicIntegerExponential.source a b one a :=
     .andI (le_refl one) (GaussianEulerUpperPowerOrder.actual_time_domain a b ht)
-  have target := GaussianGammaFiniteApproximantName.exponential_input GaussianHarmonicIntegerExponential.originalExponentF
-    (GaussianHarmonicIntegerExponential.originalExponentData (two*R) a b)
-    (GaussianHarmonicIntegerExponential.original_exponent_regular (two*R) a b one a time)
-  have proper := GaussianExponentialRadiusIndependence.independent_radii_proper inputF
-    GaussianHarmonicIntegerExponential.originalExponentF (radius M a)
-    (GaussianHarmonicIntegerExponential.originalRadius (two*R) a b) (rightData M R a b)
-    (GaussianHarmonicIntegerExponential.originalExponentData (two*R) a b)
-    (GaussianEulerUpperPowerOrder.product_input _ _ _ _ ht hU) target (right_integer_input M R a b ht hU)
-  exact cross_trans _ _ _ _ _ _ proper
+  cross_trans _ _ _ _ _ _
+    (GaussianExponentialRadiusIndependence.independent_radii_proper inputF
+      GaussianHarmonicIntegerExponential.originalExponentF (radius M a)
+      (GaussianHarmonicIntegerExponential.originalRadius (two*R) a b) (rightData M R a b)
+      (GaussianHarmonicIntegerExponential.originalExponentData (two*R) a b)
+      (GaussianEulerUpperPowerOrder.product_input _ _ _ _ ht hU)
+      (GaussianGammaFiniteApproximantName.exponential_input GaussianHarmonicIntegerExponential.originalExponentF
+        (GaussianHarmonicIntegerExponential.originalExponentData (two*R) a b)
+        (GaussianHarmonicIntegerExponential.original_exponent_regular (two*R) a b one a time))
+      (right_integer_input M R a b ht hU))
     (GaussianHarmonicIntegerExponential.original_integer_exponential (two*R) a b one a time)
 
 theorem square_order (z M R B a b : PTm n) (h : Γ ⊢[PRAAx] capSource z M R B a b) : Γ ⊢[PRAAx]
@@ -185,13 +182,14 @@ theorem square_order (z M R B a b : PTm n) (h : Γ ⊢[PRAAx] capSource z M R B 
 
 theorem upper_budget (p t z M R B a b : PTm n) (h : Γ ⊢[PRAAx] capSource z M R B a b) : Γ ⊢[PRAAx]
     GaussianNamedRealOrderTransport.upperSlack (fstT (ap2 squareF p (squareData z B a b)))
-      (RationalNonnegativePowers.power a b (two*R)) one (unit p) one t := by
-  have order := GaussianNamedPositiveExponentialOrder.real_order_at _ _ _ _ p t (square_order z M R B a b h)
-  have right := (congrFst (GaussianGammaCanonicalExponent.constant_at (Γ := Γ) t
-    (GaussianHarmonicIntegerExponential.rationalPower a b (two*R)))).eqTrans
-      ((fst_pair _ _).eqTrans (RationalNormalForm.normalize_fixed_point _
-        (RationalNonnegativePowers.power_canonical a b (two*R) h.andE₂.andE₂.andE₁.andE₂)))
-  exact RationalValueBounds.upper_congr (.eqRefl _) right (by ipra_ring) (.eqRefl _) order
+      (RationalNonnegativePowers.power a b (two*R)) one (unit p) one t :=
+  RationalValueBounds.upper_congr (.eqRefl _)
+    ((congrFst (GaussianGammaCanonicalExponent.constant_at (Γ := Γ) t
+      (GaussianHarmonicIntegerExponential.rationalPower a b (two*R)))).eqTrans
+        ((fst_pair _ _).eqTrans (RationalNormalForm.normalize_fixed_point _
+          (RationalNonnegativePowers.power_canonical a b (two*R) h.andE₂.andE₂.andE₁.andE₂))))
+    (by ipra_ring) (.eqRefl _)
+    (GaussianNamedPositiveExponentialOrder.real_order_at _ _ _ _ p t (square_order z M R B a b h))
 
 theorem square_observation_upper (p z M R B a b : PTm n) (h : Γ ⊢[PRAAx] capSource z M R B a b) : Γ ⊢[PRAAx]
     RationalValueBounds.upper (fstT (ap2 squareF p (squareData z B a b)))
@@ -218,32 +216,32 @@ theorem cofinal_bound (t z M R B a b : PTm n) (h : Γ ⊢[PRAAx] capSource z M R
 
 theorem original_to_cofinal (p t z M R B a b : PTm n) (h : Γ ⊢[PRAAx] capSource z M R B a b) : Γ ⊢[PRAAx]
     distanceBounded (observation p z B a b) (observation (query t z B a b) z B a b)
-      (unit p+unit t) (unit p*unit t) := by
+      (unit p+unit t) (unit p*unit t) :=
   let s := query t z B a b
-  have growth := GaussianExponentialReference.unit_monotone (query_later (Γ := Γ) t z B a b)
-  have old := GaussianNameEquivalence.point_at powerF (powerData z B a b) p s
-    (GaussianEulerIntegrandName.power_regular z B a b (.andI h.andE₁.andE₁ h.andE₂.andE₂.andE₁))
-  have budget : Γ ⊢[PRAAx] le ((unit p+unit s)*(unit p*unit t)) ((unit p+unit t)*(unit p*unit s)) :=
-    le_congr (by ipra_ring) (by ipra_ring)
-      (add_le_add_right (unit p*unit s*unit t) (mul_le_mul_right (unit p*unit p) growth))
-  exact distance_radius_mono _ _ _ _ _ _ (GaussianRationalHorner.positive_product _ _ (unit_positive p) (unit_positive s))
-    (GaussianRationalHorner.positive_product _ _ (unit_positive p) (unit_positive t)) budget old
+  distance_radius_mono _ _ _ _ _ _ (GaussianRationalHorner.positive_product _ _ (unit_positive p) (unit_positive s))
+    (GaussianRationalHorner.positive_product _ _ (unit_positive p) (unit_positive t))
+    (le_congr (by ipra_ring) (by ipra_ring)
+      (add_le_add_right (unit p*unit s*unit t)
+        (mul_le_mul_right (unit p*unit p) (GaussianExponentialReference.unit_monotone (query_later (Γ := Γ) t z B a b)))))
+    (GaussianNameEquivalence.point_at powerF (powerData z B a b) p s
+      (GaussianEulerIntegrandName.power_regular z B a b (.andI h.andE₁.andE₁ h.andE₂.andE₂.andE₁)))
 
 theorem actual_sample_slack (p t z M R B a b : PTm n) (h : Γ ⊢[PRAAx] capSource z M R B a b) : Γ ⊢[PRAAx]
-    GaussianRationalSlackRemoval.slack (observation p z B a b) (numerator p R a b) (denominator p R b) two t := by
+    GaussianRationalSlackRemoval.slack (observation p z B a b) (numerator p R a b) (denominator p R b) two t :=
   have hb := h.andE₂.andE₂.andE₁.andE₂
   have den := denominator_positive t R b hb
   have metricden := GaussianRationalHorner.positive_product (Γ := Γ) _ _ (unit_positive p) (unit_positive t)
-  have sum := GaussianRationalReciprocal.bounded_sum _ _ _ _ _ _ den metricden
-    (cofinal_bound t z M R B a b h) (original_to_cofinal p t z M R B a b h)
-  have e := GaussianRationalLinearProduct.add_sub_right (Γ := Γ) (observation (query t z B a b) z B a b)
-    (observation p z B a b)
-    (GaussianRadiusExponentialName.sample_canonical powerExponentF (powerRadius z B a b) p (powerExponentData z B a b))
-  apply GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _
+  GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _
     (GaussianRationalHorner.positive_product _ _ den metricden)
-    (GaussianRationalHorner.positive_product _ _ (denominator_positive p R b hb) (unit_positive t)) _
-    (bound_congr e (.eqRefl _) (.eqRefl _) sum)
-  exact le_of_eq_add (d := zero) (by unfold numerator denominator unit; ipra_ring)
+    (GaussianRationalHorner.positive_product _ _ (denominator_positive p R b hb) (unit_positive t))
+    (le_of_eq_add (d := zero) (by unfold numerator denominator unit; ipra_ring))
+    (bound_congr
+      (GaussianRationalLinearProduct.add_sub_right (Γ := Γ) (observation (query t z B a b) z B a b)
+        (observation p z B a b)
+        (GaussianRadiusExponentialName.sample_canonical powerExponentF (powerRadius z B a b) p (powerExponentData z B a b)))
+      (.eqRefl _) (.eqRefl _)
+      (GaussianRationalReciprocal.bounded_sum _ _ _ _ _ _ den metricden
+        (cofinal_bound t z M R B a b h) (original_to_cofinal p t z M R B a b h)))
 
 /-- **The power bound**: `|point(p, z, B, a, b)| ≤ (a^R 2^p + b^R)/(b^R 2^p)` under `capSource`. -/
 theorem power_bound (p z M R B a b : PTm n) (h : Γ ⊢[PRAAx] capSource z M R B a b) : Γ ⊢[PRAAx]

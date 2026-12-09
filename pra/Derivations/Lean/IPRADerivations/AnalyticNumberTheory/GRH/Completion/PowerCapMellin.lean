@@ -77,25 +77,21 @@ def multiplierBound (z B : PTm n) : PTm n :=
 
 ipra_subst leftHalf
 
-theorem left_half_zle (z : PTm n) (h : Γ ⊢[PRAAx] leftHalf z) : Γ ⊢[PRAAx] zle (re z) (ZT.ofNat zero) := by
-  show Γ ⊢[PRAAx] le (fstT (fstT z)+zero) (zero+sndT (fstT z))
-  exact le_congr (by ipra_ring) (by ipra_ring) h
+theorem left_half_zle (z : PTm n) (h : Γ ⊢[PRAAx] leftHalf z) : Γ ⊢[PRAAx] zle (re z) (ZT.ofNat zero) :=
+  le_congr (add_zero _).eqSymm (zero_add _).eqSymm h
 
 /-- `Re(coefficient(z/B + 1)) ≤ 0` from `Re z ≤ 0`. -/
 theorem coefficient_nonpositive (z B : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hz : Γ ⊢[PRAAx] leftHalf z) :
     Γ ⊢[PRAAx] RationalArgmin.rationalLE (fstT (coefficient (shifted z B) B)) (natCode zero) := by
-  let s := re (GaussianRootAlgebra.sub (shifted z B) (scale B oneCode))
-  apply RationalArithmetic.order_of_representations _ _ s (ZT.ofNat zero) B one
+  apply RationalArithmetic.order_of_representations _ _ (re (GaussianRootAlgebra.sub (shifted z B) (scale B oneCode)))
+    (ZT.ofNat zero) B one
     (GaussianEulerIntegrandName.coefficient_represents (shifted z B) B hB).andE₁
     (GaussianRationalSyntheticBounds.natCode_represents zero) hB (le_refl one)
   apply PolynomialBisection.zle_congr _ _ (left_half_zle z hz)
-  · simp only [s, shifted, GaussianGammaEulerHeadLower.translated, ZT.toZ_mul, ZT.toZ_ofNat,
+  · simp only [shifted, GaussianGammaEulerHeadLower.translated, ZT.toZ_mul, ZT.toZ_ofNat,
       GaussianRootAlgebra.re_sub, GaussianRootAlgebra.re_add, GaussianRootAlgebra.re_scale, GaussianRootAlgebra.re_one]
-    try ipra_simps
-    ring
-  · simp only [ZT.toZ_mul, ZT.toZ_ofNat]
-    try ipra_simps
-    try ring
+    ipra_simps; ring
+  · simp [ZT.toZ_mul, ZT.toZ_ofNat]
 
 /-- `|c + c̄| ≤ U(constantF, c + c̄)`. -/
 theorem multiplier_bound (z B : PTm n) : Γ ⊢[PRAAx] bounded (realMultiplier z B) (multiplierBound z B) one :=
@@ -106,7 +102,7 @@ theorem multiplier_bound (z B : PTm n) : Γ ⊢[PRAAx] bounded (realMultiplier z
 /-- `|2 · 0| ≤ M` for every `M`. -/
 theorem zero_multiplier_bound (M : PTm n) : Γ ⊢[PRAAx] bounded (upperMultiplier zero) M one :=
   GaussianCoefficientNameBounds.bounded_radius_mono _ (two*zero) one M one (le_refl one) (le_refl one)
-    (le_of_eq_add (d := M*one) (by ipra_ring)) (GaussianNamedNaturalScale.natural_point_bound _)
+    (by ipra_le!) (GaussianNamedNaturalScale.natural_point_bound _)
 
 /-- The hypotheses of `PowerCapOrder.power_bound` for the Mellin power, with `R = 0`. -/
 theorem mellin_source (z B a b : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hb : Γ ⊢[PRAAx] le one b)
@@ -127,10 +123,9 @@ theorem power_cap_exact (p z B a b : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hb : 
 /-- **The Mellin cap**: `|point(p, z/B + 1, a/b)| ≤ 2` for `1 ≤ B`, `1 ≤ b ≤ a`, `Re z ≤ 0`. -/
 theorem mellin_power_cap (p z B a b : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hb : Γ ⊢[PRAAx] le one b)
     (hba : Γ ⊢[PRAAx] le b a) (hz : Γ ⊢[PRAAx] leftHalf z) :
-    Γ ⊢[PRAAx] bounded (point p (shifted z B) B a b) two one := by
-  have hU : Γ ⊢[PRAAx] le one (unit p) := unit_positive p
-  exact GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _ hU (le_refl one) (by ipra_le! with [hU])
-    (power_cap_exact p z B a b hB hb hba hz)
+    Γ ⊢[PRAAx] bounded (point p (shifted z B) B a b) two one :=
+  GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _ (unit_positive p) (le_refl one)
+    (by ipra_le! with [unit_positive (Γ := Γ) p]) (power_cap_exact p z B a b hB hb hba hz)
 
 /-! ### The window -/
 
@@ -144,7 +139,7 @@ theorem node_power_cap (g : Grid) (p z B : PTm 1) (i x : PTm n) (hB : Γ ⊢[PRA
 theorem window_power_cap (g : Grid) (p z B : PTm 1) (N x : PTm n) (hB : Γ ⊢[PRAAx] le one (scalarAt B x))
     (hz : Γ ⊢[PRAAx] leftHalf (scalarAt z x)) : Γ ⊢[PRAAx] termsBounded (mellinBody g p z B) N x two one := by
   unfold termsBounded
-  ipra_enter [hi] with [hB, hz] using [subst_scalarAt]
+  ipra_enter [_hi] with [hB, hz] using [subst_scalarAt]
   rw [mellin_body_at]
   simpa [Syn.shift] using node_power_cap g p z B (var 0) (Syn.shift x) hB hz
 

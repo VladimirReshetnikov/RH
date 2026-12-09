@@ -56,11 +56,10 @@ theorem harmonic_zero (b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
     Γ ⊢[PRAAx] crossEquivalent GaussianHarmonicLogarithmName.nameF constantF (GaussianHarmonicLogarithmName.data b b) qzero := by
   apply GaussianNameConjugation.equal_samples_cross _ _ _ _
     (GaussianHarmonicLogarithmName.name_regular b b (.andI hb hb)) (constant_regular _)
-  refine .allI ?_
-  have e := ((GaussianHarmonicLogarithmName.sample_at (Γ := Γ.map Fm.shift) (var 0) (Syn.shift b) (Syn.shift b)).eqTrans
+  unfold GaussianNameConjugation.pointwiseEqual
+  ipra_enter using [GaussianHarmonicLogarithmName.subst_data, GaussianRationalHorner.subst_qzero]
+  exact ((GaussianHarmonicLogarithmName.sample_at (var 0) (Syn.shift b) (Syn.shift b)).eqTrans
     (GaussianHarmonicIntervalPower.interval_self_zero (Syn.shift b) _)).eqTrans (constant_at (var 0) qzero).eqSymm
-  simpa only [Syn.shift, GaussianHarmonicLogarithmName.subst_data, GaussianRationalHorner.subst_qzero,
-    GaussianHarmonicLogarithmName.sample] using e
 
 /-- `L(b/b) ≡ 0`. -/
 theorem log_zero (b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
@@ -69,35 +68,33 @@ theorem log_zero (b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
 
 /-- `c · L(b/b) ≡ 0`. -/
 theorem exponent_zero (Z B b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
-    Γ ⊢[PRAAx] crossEquivalent powerExponentF constantF (powerExponentData Z B b b) qzero := by
-  let c := coefficient Z B
-  have m1 := GaussianNameArithmetic.multiply_equivalent constantF constantF logF constantF c c
-    (GaussianPositiveRationalLogarithm.data b b) qzero (constant_regular c) (constant_regular c)
-    (GaussianPositiveRationalLogarithm.name_regular b b (.andI hb hb)) (constant_regular qzero)
-    (diagonal_refl _ c) (cross_to_diagonal _ _ _ _ (log_zero b hb))
-  exact cross_trans _ _ _ _ _ _ m1 (cross_trans _ _ _ _ _ _ (constant_product_cross c qzero)
-    (constant_data_cross _ _ (GaussianRationalSyntheticDivision.qmul_zero_right c)))
+    Γ ⊢[PRAAx] crossEquivalent powerExponentF constantF (powerExponentData Z B b b) qzero :=
+  cross_trans _ _ _ _ _ _
+    (GaussianNameArithmetic.multiply_equivalent constantF constantF logF constantF (coefficient Z B) (coefficient Z B)
+      (GaussianPositiveRationalLogarithm.data b b) qzero (constant_regular (coefficient Z B))
+      (constant_regular (coefficient Z B))
+      (GaussianPositiveRationalLogarithm.name_regular b b (.andI hb hb)) (constant_regular qzero)
+      (diagonal_refl _ (coefficient Z B)) (cross_to_diagonal _ _ _ _ (log_zero b hb)))
+    (cross_trans _ _ _ _ _ _ (constant_product_cross (coefficient Z B) qzero)
+      (constant_data_cross _ _ (GaussianRationalSyntheticDivision.qmul_zero_right (coefficient Z B))))
 
 /-- `b/b = 1` as canonical Gaussian rationals. -/
 theorem fraction_self (b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
-    Γ ⊢[PRAAx] GaussianPositiveRationalLogarithm.fraction b b ≐ qone :=
-  GaussianRationalHorner.canonical_unique _ _ _ b (GaussianRationalHorner.ofGaussian_canonical _ _ hb)
-    GaussianRationalSyntheticDivision.qone_canonical hb (GaussianRationalHorner.ofGaussian_represents _ _ hb)
-    (GaussianRationalReciprocal.qone_represents_scaled b)
+    Γ ⊢[PRAAx] GaussianPositiveRationalLogarithm.fraction b b ≐ qone := by
+  ipra_gauss_eq with [hb] using [GaussianPositiveRationalLogarithm.fraction]
 
 /-- **The power name at `y = 1` is the constant `1`.** -/
 theorem power_name_one (Z B b : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hb : Γ ⊢[PRAAx] le one b) :
-    Γ ⊢[PRAAx] crossEquivalent powerF constantF (powerData Z B b b) qone := by
+    Γ ⊢[PRAAx] crossEquivalent powerF constantF (powerData Z B b b) qone :=
   have hs : Γ ⊢[PRAAx] GaussianPositiveRationalLogarithm.source b b := .andI hb hb
-  have toLog : Γ ⊢[PRAAx] crossEquivalent powerExponentF logF (powerExponentData Z B b b)
-      (GaussianPositiveRationalLogarithm.data b b) :=
-    cross_trans _ _ _ _ _ _ (exponent_zero Z B b hb) (cross_symm _ _ _ _ (log_zero b hb))
-  have expCross := GaussianExponentialRadiusIndependence.independent_radii_proper powerExponentF logF
-    (powerRadius Z B b b) (GaussianPositiveRationalLogarithm.radius b b) (powerExponentData Z B b b)
-    (GaussianPositiveRationalLogarithm.data b b) (GaussianEulerIntegrandName.power_input Z B b b (.andI hB hs))
-    (GaussianPositiveRationalLogarithm.exponential_input b b hs) toLog
-  exact cross_trans _ _ _ _ _ _ expCross (cross_trans _ _ _ _ _ _
-    (GaussianPositiveRationalLogarithm.exponential_fraction b b hs) (constant_data_cross _ _ (fraction_self b hb)))
+  cross_trans _ _ _ _ _ _
+    (GaussianExponentialRadiusIndependence.independent_radii_proper powerExponentF logF
+      (powerRadius Z B b b) (GaussianPositiveRationalLogarithm.radius b b) (powerExponentData Z B b b)
+      (GaussianPositiveRationalLogarithm.data b b) (GaussianEulerIntegrandName.power_input Z B b b (.andI hB hs))
+      (GaussianPositiveRationalLogarithm.exponential_input b b hs)
+      (cross_trans _ _ _ _ _ _ (exponent_zero Z B b hb) (cross_symm _ _ _ _ (log_zero b hb))))
+    (cross_trans _ _ _ _ _ _
+      (GaussianPositiveRationalLogarithm.exponential_fraction b b hs) (constant_data_cross _ _ (fraction_self b hb)))
 
 /-- **The sampled power at `y = 1`**: `|point(p, Z, B, b, b) − 1| ≤ 2/2^m` for `m ≤ p`. -/
 theorem mellin_power_one (p m Z B b : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hb : Γ ⊢[PRAAx] le one b)
@@ -116,15 +113,12 @@ theorem centre_head_one (g : Grid) (p z B : PTm 1) (x m : PTm n)
     Γ ⊢[PRAAx] distanceBounded
       (point (scalarAt p x) (shifted z' (scalarAt B x)) (scalarAt B x) (lowNode g x) (nodeDen g x)) qone two (unit m) := by
   intro z'
-  let px := scalarAt p x
-  let Z := shifted z' (scalarAt B x)
-  let Bx := scalarAt B x
-  let b := nodeDen g x
-  have time : Γ ⊢[PRAAx] lowNode g x ≐ b := (congrAdd (.eqRefl b) ho).eqTrans (add_zero b)
-  have eP : Γ ⊢[PRAAx] point px Z Bx (lowNode g x) b ≐ point px Z Bx b b := by
+  have eP : Γ ⊢[PRAAx] point (scalarAt p x) (shifted z' (scalarAt B x)) (scalarAt B x) (lowNode g x) (nodeDen g x) ≐
+      point (scalarAt p x) (shifted z' (scalarAt B x)) (scalarAt B x) (nodeDen g x) (nodeDen g x) := by
     ipra_congr (point (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5) with
-      [.eqRefl px, .eqRefl Z, .eqRefl Bx, time, .eqRefl b] using [point]
+      [.eqRefl _, .eqRefl _, .eqRefl _, (congrAdd (.eqRefl _) ho).eqTrans (add_zero _), .eqRefl _]
+      using [point, lowNode]
   exact distance_congr eP.eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
-    (mellin_power_one px m Z Bx b hB (unit_positive _) hm)
+    (mellin_power_one (scalarAt p x) m (shifted z' (scalarAt B x)) (scalarAt B x) (nodeDen g x) hB (unit_positive _) hm)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PowerCapOne
