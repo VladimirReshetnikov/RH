@@ -218,30 +218,24 @@ theorem free_norm_one_block_contradiction (ν : PTm 1) (g : Grid) (s₀ : Inputs
     Γ ⊢[PRAAx] φ := by
   have inputs := one_block_inputs g (freeInputs g s₀ c T P) (joinBound g c T P) M x
     srcF srcG unitAtNodes scalar hv
-  have ready : Γ ⊢[PRAAx] sourceReady (freeGrid g s₀ c T P) x := inputs.andE₁
   have rowsW : Γ ⊢[PRAAx] nearRows (freeGrid g s₀ c T P) (freeWindow g s₀ c T P x) x := inputs.andE₂.andE₁
   have hF : Γ ⊢[PRAAx] le (BlockCoverFloor.scheduleFloor (constantCap c) (contSlack g c) (scalarAt T x)
       (scalarAt P x) zero x) (scalarAt (joinBound g c T P) x) := demand_floor _ _ T P x
-  have rowsA : Γ ⊢[PRAAx] nearRows (freeGrid g s₀ c T P)
-      (ActualScheduleWindow.windowAt (freeStage g s₀ c T P) (scalarAt (joinBound g c T P) x) x) x :=
-    ActualLaplaceFloor.near_prefix _ _ _ x
-      (anchored_window_top g s₀ (joinBound g c T P) _ x (le_refl _)) rowsW
-  have density := anchored_schedule_density (freeGrid g s₀ c T P) (freeAnchor g s₀ c T P) (constantCap c)
-    (contSlack g c) (scalarAt T x) (scalarAt P x) x _ ready rowsA hF
+  have rowsA := ActualLaplaceFloor.near_prefix _ _ _ x
+    (anchored_window_top g s₀ (joinBound g c T P) _ x (le_refl _)) rowsW
   have last := anchored_final_density (freeGrid g s₀ c T P) (freeAnchor g s₀ c T P) (constantCap c)
-    (contSlack g c) (scalarAt T x) (scalarAt P x) x _ ready rowsA hF
-  have rowsL : Γ ⊢[PRAAx] nearRows (freeGrid g s₀ c T P)
-      (BlockCoverDensity.largestWindow (freeGrid g s₀ c T P) (constantCap c) (contSlack g c) (scalarAt T x)
-        (scalarAt P x) x) x :=
-    ActualLaplaceFloor.near_prefix _ _ _ x (first_window_top g s₀ (joinBound g c T P) _ x hF) rowsW
-  have guards := schedule_guards (freeGrid g s₀ c T P) (constantCap c) (contSlack g c) (scalarAt T x)
-    (scalarAt P x) x ready rowsL (clock_grid_room g s₀ (joinBound g c T P) _ x hu hF)
+    (contSlack g c) (scalarAt T x) (scalarAt P x) x _ inputs.andE₁ rowsA hF
   have main := norm_anchored_pole_contradiction (Γ := Γ) ν (freeGrid g s₀ c T P) (freeAnchor g s₀ c T P) phase c G
     (scalarAt T x) (scalarAt P x) x B φ
   rw [free_slack_eq] at main
-  exact main density germs guards nodes logGuards
-    (clock_anchor_room g s₀ (joinBound g c T P) x)
-    (clock_room g s₀ (joinBound g c T P) x)
+  exact main
+    (anchored_schedule_density (freeGrid g s₀ c T P) (freeAnchor g s₀ c T P) (constantCap c)
+      (contSlack g c) (scalarAt T x) (scalarAt P x) x _ inputs.andE₁ rowsA hF)
+    germs
+    (schedule_guards (freeGrid g s₀ c T P) (constantCap c) (contSlack g c) (scalarAt T x) (scalarAt P x) x
+      inputs.andE₁ (ActualLaplaceFloor.near_prefix _ _ _ x (first_window_top g s₀ (joinBound g c T P) _ x hF) rowsW)
+      (clock_grid_room g s₀ (joinBound g c T P) _ x hu hF))
+    nodes logGuards (clock_anchor_room g s₀ (joinBound g c T P) x) (clock_room g s₀ (joinBound g c T P) x)
     room hC₀ initial last.andE₁ last.andE₂ hC hcan germ final hc witness
 
 #print axioms free_kernel_numerator

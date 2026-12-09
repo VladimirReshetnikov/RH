@@ -134,18 +134,13 @@ theorem free_block_cap₀ (g : Grid) (s₀ : Inputs) (M c T P : PTm 1) (k x : PT
   let G := freeConsGrid g s₀ c T P
   let s₁ := freeConsInputs g s₀ c T P
   let W := freeWindowProgram G s₁ c T P
-  let p := ap3 (contDemand (freeDecayGrid g s₀ c T P) c) zero k x
-  let p₀ := firstDemand G c T P x
-  have hs := free_stage_ready G s₁ M c T P x srcF srcG unitAtNodes scalar hv
   have paid := free_decay_guard_paid (Γ := Γ) g s₀ c T P x
-  have eW : Γ ⊢[PRAAx] inst3 W zero p₀ x ≐ inst3 W zero p x := congrInst3 W (.eqRefl zero) hk.eqSymm (.eqRefl x)
-  have e := Prf.eqSubst (decayGuard (freeStage G s₁ c T P) (var 0) (var 1) : Fm PTm 2)
-    ![inst3 W zero p₀ x, pairT zero x] ![inst3 W zero p x, pairT zero x]
-    (fun i => by fin_cases i <;> first | exact (eW : Γ ⊢[PRAAx] _ ≐ _) | exact (Prf.eqRefl _ : Γ ⊢[PRAAx] _ ≐ _))
-    (by simpa [subst_decayGuard] using paid)
-  have guard : Γ ⊢[PRAAx] decayGuard (freeStage G s₁ c T P) (inst3 W zero p x) (pairT zero x) := by
-    simpa [subst_decayGuard] using e
-  exact free_block_cap_window G s₁ c T P _ x _ _ hs hw hv margin guard hc1
+  have eW : Γ ⊢[PRAAx] inst3 W zero (firstDemand G c T P x) x ≐
+      inst3 W zero (ap3 (contDemand (freeDecayGrid g s₀ c T P) c) zero k x) x :=
+    congrInst3 W (.eqRefl zero) hk.eqSymm (.eqRefl x)
+  ipra_rw [eW] at paid using [subst_decayGuard]
+  exact free_block_cap_window G s₁ c T P _ x _ _ (free_stage_ready G s₁ M c T P x srcF srcG unitAtNodes scalar hv)
+    hw hv margin paid hc1
 
 /-- **The stage-zero germ inputs with `cap₀` discharged** on the free grid, from the stage-one length
 `hC₁` and overlap. -/
@@ -187,26 +182,11 @@ theorem schedule_from_zero (G : PTm 3) (cap : PTm 2) (D : PR 3) (Tx Px x : PTm n
       wideGermInputs G cap D (var 0) (horizon D (Syn.shift Tx) (Syn.shift Px) (succ (var 0)) (Syn.shift x)) (Syn.shift x))) :
     Γ ⊢[PRAAx] onSchedule Tx
       (wideGermInputs G cap D (var 0) (horizon D (Syn.shift Tx) (Syn.shift Px) (succ (var 0)) (Syn.shift x)) (Syn.shift x)) := by
-  have h0' : Γ.map Fm.shift ⊢[PRAAx] wideGermInputs G cap D zero
-      (horizon D (Syn.shift Tx) (Syn.shift Px) (succ zero) (Syn.shift x)) (Syn.shift x) := by
-    simpa only [Fm.shift, subst_wideGerm, subst_horizon, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ,
-      Syn.shift] using h0.shift
-  refine .allI (.impI ?_)
-  refine .orE (zero_or_succ (var 0)) ?_ ?_
-  · have hz : ((var 0 ≐ zero) :: lt (var 0) (Syn.shift Tx) :: Γ.map Fm.shift) ⊢[PRAAx] (zero : PTm (n+1)) ≐ var 0 :=
-      Prf.hyp0.eqSymm
-    exact LeanProofs.IPRA.eqSubst1_of_eq
-      (wideGermInputs G cap D (var 0) (horizon D (Syn.shift (Syn.shift Tx)) (Syn.shift (Syn.shift Px)) (succ (var 0))
-        (Syn.shift (Syn.shift x))) (Syn.shift (Syn.shift x)))
-      (by simp only [subst_wideGerm, subst_horizon, Syn.subst_inst_shift, Syn.subst_var, Syn.inst_zero,
-        ConciseIPRA.PTm.subst_succ])
-      (by simp only [subst_wideGerm, subst_horizon, Syn.subst_inst_shift, Syn.subst_var, Syn.inst_zero,
-        ConciseIPRA.PTm.subst_succ])
-      hz h0'.wk.wk
-  · have hl : ((var 0 ≐ succ (pred (var 0))) :: lt (var 0) (Syn.shift Tx) :: Γ.map Fm.shift) ⊢[PRAAx]
-        lt zero (var 0) :=
-      lt_congr (.eqRefl _) Prf.hyp0.eqSymm (LeanProofs.IPRA.zero_lt_succ (pred (var 0)))
-    exact ((hpos.allOpen.wk.wk.impE Prf.hyp1).impE hl)
+  ipra_enter [hlt] with [h0] using [subst_wideGerm, subst_horizon, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+  ipra_cases (zero_or_succ (var 0)) as [hz, hs] with [h0, hlt]
+  · ipra_rw [hz] using [subst_wideGerm, subst_horizon, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+    exact h0
+  · exact (hpos.allOpen.wk.wk.impE hlt).impE (lt_congr (.eqRefl _) hs.eqSymm (LeanProofs.IPRA.zero_lt_succ (pred (var 0))))
 
 /-! ### The top theorem on the free-numerator grid -/
 
@@ -270,13 +250,14 @@ theorem free_decay_contradiction (g : Grid) (s₀ : Inputs) (M c T P : PTm 1) (p
     (margin : Γ ⊢[PRAAx] le (two*(num 32*scalarAt g.shiftNumerator x+two)*scalarAt g.kernelDenominator x)
       (scalarAt g.kernelNumerator x))
     (hc1 : Γ ⊢[PRAAx] le one (inst2 (constantCap c) zero x)) :
-    Γ ⊢[PRAAx] φ := by
-  have zero₀ := free_block_zero_germ_inputs g s₀ M c T P G' (freeStageOne g s₀ c T P x) x srcF srcG unitAtNodes scalar
-    hv hw margin hc1 (free_demand_identity g s₀ c T P x hT) hC₁ overlap
-  have germs := schedule_from_zero _ (constantCap c) (contDemand (freeDecayGrid g s₀ c T P) c)
-    (scalarAt T x) (scalarAt P x) x zero₀ germsPos
-  exact free_self_germ_contradiction (freeConsNorm g s₀ c T P) (freeDecayGrid g s₀ c T P) s₀ M c T P phase G' x B φ
-    srcF srcG unitAtNodes scalar germs hC hcan germ hc witness hu hv hw final room
+    Γ ⊢[PRAAx] φ :=
+  free_self_germ_contradiction (freeConsNorm g s₀ c T P) (freeDecayGrid g s₀ c T P) s₀ M c T P phase G' x B φ
+    srcF srcG unitAtNodes scalar
+    (schedule_from_zero _ (constantCap c) (contDemand (freeDecayGrid g s₀ c T P) c) (scalarAt T x) (scalarAt P x) x
+      (free_block_zero_germ_inputs g s₀ M c T P G' (freeStageOne g s₀ c T P x) x srcF srcG unitAtNodes scalar
+        hv hw margin hc1 (free_demand_identity g s₀ c T P x hT) hC₁ overlap)
+      germsPos)
+    hC hcan germ hc witness hu hv hw final room
 
 #print axioms free_block_cap₀
 #print axioms free_block_zero_germ_inputs

@@ -87,11 +87,9 @@ theorem free_final_exponent (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (x : PTm 
     (room : Γ ⊢[PRAAx] kernelRoom g (scalarAt T x) x) :
     Γ ⊢[PRAAx] scalarAt (freeStage g s₀ c T P).kernelNumerator (pairT (scalarAt T x) x)+
         scalarAt T x*(scalarAt g.shiftNumerator x*scalarAt g.kernelDenominator x) ≐
-      scalarAt g.kernelNumerator x*(two*scalarAt g.shiftDenominator x) := by
-  have hJ := free_kernel_numerator (Γ := Γ) g s₀ c T P (scalarAt T x) x
-  have hA : Γ ⊢[PRAAx] le (scalarAt T x*(scalarAt g.shiftNumerator x*scalarAt g.kernelDenominator x))
-      (scalarAt g.kernelNumerator x*(two*scalarAt g.shiftDenominator x)) := room
-  exact (congrAdd hJ (.eqRefl _)).eqTrans ((add_comm _ _).eqTrans (eq_add_of_le hA).eqSymm)
+      scalarAt g.kernelNumerator x*(two*scalarAt g.shiftDenominator x) :=
+  (congrAdd (free_kernel_numerator g s₀ c T P (scalarAt T x) x) (.eqRefl _)).eqTrans
+    ((add_comm _ _).eqTrans (eq_add_of_le (room : Γ ⊢[PRAAx] le _ _)).eqSymm)
 
 /-- **Cap margin, non-saturation and a witness in the strip, simultaneously**: for `u = 1`, `v = 2`,
 `w = 1`, `j = 68`, `T = 267`: `2(32u + 2) w ≤ j`, `T u w ≤ j · 2v`, `0 < T`, and
@@ -112,44 +110,28 @@ theorem strip_example (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (x : PTm n)
       le (succ (scalarAt (freeStage g s₀ c T P).kernelNumerator (pairT (scalarAt T x) x)*scalarAt g.shiftDenominator x))
         (scalarAt (freeStage g s₀ c T P).kernelDenominator (pairT (scalarAt T x) x)*scalarAt g.shiftDenominator x+
           scalarAt g.shiftNumerator x*scalarAt (freeStage g s₀ c T P).kernelDenominator (pairT (scalarAt T x) x)) := by
-  let J := scalarAt (freeStage g s₀ c T P).kernelNumerator (pairT (scalarAt T x) x)
-  let W := scalarAt (freeStage g s₀ c T P).kernelDenominator (pairT (scalarAt T x) x)
   -- the margin
   have margin : Γ ⊢[PRAAx] le (two*(num 32*scalarAt g.shiftNumerator x+two)*scalarAt g.kernelDenominator x)
       (scalarAt g.kernelNumerator x) := by
-    have h : Γ ⊢[PRAAx] le (two*(num 32*one+two)*one) (num 68) :=
-      le_congr (by ipra_ring) (.eqRefl _) (le_refl (num 68))
-    exact le_congr (congrMul (congrMul (.eqRefl two) (congrAdd (congrMul (.eqRefl _) hu1.eqSymm) (.eqRefl two)))
-      hw1.eqSymm) hj.eqSymm h
+    ipra_rw [hu1, hw1, hj]; ipra_le 0
   -- the non-saturation
   have room : Γ ⊢[PRAAx] kernelRoom g (scalarAt T x) x := by
-    have h : Γ ⊢[PRAAx] le (num 267*(one*one)) (num 68*(two*two)) := by ipra_le 5
-    exact le_congr (congrMul hT.eqSymm (congrMul hu1.eqSymm hw1.eqSymm)) (congrMul hj.eqSymm (congrMul (.eqRefl two) hv2.eqSymm)) h
+    show Γ ⊢[PRAAx] le _ _; ipra_rw [hT, hu1, hw1, hj, hv2]; ipra_le 5
   -- `0 < T`
   have hT0 : Γ ⊢[PRAAx] lt zero (scalarAt T x) := by
-    have h : Γ ⊢[PRAAx] lt zero (num 267) := by
-      show Γ ⊢[PRAAx] le (succ zero) (num 267)
-      ipra_le 266
-    exact lt_congr (.eqRefl _) hT.eqSymm h
+    ipra_rw [hT]; show Γ ⊢[PRAAx] le (succ zero) (num 267); ipra_le 266
   -- the last stage, in numerals
-  have e := free_final_exponent g s₀ c T P x room
-  have e' : Γ ⊢[PRAAx] J+num 267*(one*one) ≐ num 68*(two*two) :=
-    (congrAdd (.eqRefl J) (congrMul hT.eqSymm (congrMul hu1.eqSymm hw1.eqSymm))).eqTrans
-      (e.eqTrans (congrMul hj (congrMul (.eqRefl two) hv2)))
-  have eW : Γ ⊢[PRAAx] W ≐ one*(two*two) :=
-    (free_kernel_denominator g s₀ c T P (scalarAt T x) x).eqTrans (congrMul hw1 (congrMul (.eqRefl two) hv2))
+  have e' := free_final_exponent g s₀ c T P x room
+  ipra_rw [congrMul hT (congrMul hu1 hw1), congrMul hj (congrMul (.eqRefl two) hv2)] at e'
+  have eW := free_kernel_denominator (Γ := Γ) g s₀ c T P (scalarAt T x) x
+  ipra_rw [hw1, hv2] at eW
+  refine .andI margin (.andI room (.andI hT0 (.andI ?_ ?_)))
   -- above one half
-  have half : Γ ⊢[PRAAx] le (succ ((one*(two*two))*two+two*(one*(one*(two*two))))) (two*(J*two)) := by
+  · ipra_rw [eW, hv2, hu1]
     ipra_le 3 with 4*natEq e'
-  have half' := le_congr
-    (congrSucc (congrAdd (congrMul eW hv2) (congrMul (.eqRefl two) (congrMul hu1 eW)))).eqSymm
-    (congrMul (.eqRefl two) (congrMul (.eqRefl J) hv2)).eqSymm half
   -- below one
-  have below : Γ ⊢[PRAAx] le (succ (J*two)) ((one*(two*two))*two+one*(one*(two*two))) := by
+  · ipra_rw [eW, hv2, hu1]
     ipra_le 1 with -2*natEq e'
-  have below' := le_congr (congrSucc (congrMul (.eqRefl J) hv2)).eqSymm
-    (congrAdd (congrMul eW hv2) (congrMul hu1 eW)).eqSymm below
-  exact .andI margin (.andI room (.andI hT0 (.andI half' below')))
 
 /-- The base grid `g₀` with `u = 1`, `v = 2`, `w = 1`, `j = 68`. -/
 def exampleGrid (g₀ : Grid) : Grid :=
@@ -173,19 +155,13 @@ theorem example_strip (g₀ : Grid) (s₀ : Inputs) (c P : PTm 1) (x : PTm n) :
         (scalarAt (freeStage (exampleGrid g₀) s₀ c (num 267) P).kernelDenominator (pairT (scalarAt (num 267) x) x)*
             scalarAt (exampleGrid g₀).shiftDenominator x+
           scalarAt (exampleGrid g₀).shiftNumerator x*
-            scalarAt (freeStage (exampleGrid g₀) s₀ c (num 267) P).kernelDenominator (pairT (scalarAt (num 267) x) x)) := by
-  have e68 : scalarAt (num 68 : PTm 1) x = num 68 := by simp only [scalarAt, LeanProofs.IPRA.PTm.subst_num]
-  have e267 : scalarAt (num 267 : PTm 1) x = num 267 := by simp only [scalarAt, LeanProofs.IPRA.PTm.subst_num]
-  have e1 : scalarAt (one : PTm 1) x = one := by
-    simp only [scalarAt, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
-  have e2 : scalarAt (two : PTm 1) x = two := by
-    simp only [scalarAt, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
-  exact strip_example (exampleGrid g₀) s₀ c (num 267) P x
-    (by show Γ ⊢[PRAAx] scalarAt (one : PTm 1) x ≐ one; rw [e1]; exact .eqRefl _)
-    (by show Γ ⊢[PRAAx] scalarAt (two : PTm 1) x ≐ two; rw [e2]; exact .eqRefl _)
-    (by show Γ ⊢[PRAAx] scalarAt (one : PTm 1) x ≐ one; rw [e1]; exact .eqRefl _)
-    (by show Γ ⊢[PRAAx] scalarAt (num 68 : PTm 1) x ≐ num 68; rw [e68]; exact .eqRefl _)
-    (by rw [e267]; exact .eqRefl _)
+            scalarAt (freeStage (exampleGrid g₀) s₀ c (num 267) P).kernelDenominator (pairT (scalarAt (num 267) x) x)) :=
+  strip_example (exampleGrid g₀) s₀ c (num 267) P x
+    (by simpa only [exampleGrid, scalarAt, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using .eqRefl (one : PTm n))
+    (by simpa only [exampleGrid, scalarAt, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using .eqRefl (two : PTm n))
+    (by simpa only [exampleGrid, scalarAt, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using .eqRefl (one : PTm n))
+    (by simpa only [exampleGrid, scalarAt, LeanProofs.IPRA.PTm.subst_num] using .eqRefl (num 68 : PTm n))
+    (by simpa only [scalarAt, LeanProofs.IPRA.PTm.subst_num] using .eqRefl (num 267 : PTm n))
 
 #print axioms reach_arith
 #print axioms saturated_no_reach

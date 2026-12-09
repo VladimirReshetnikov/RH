@@ -70,16 +70,12 @@ ipra_subst freeCapEnvelope [subst_freeBaseConst, subst_scalarAt]
 /-- `2 X = 32 Y 2^(64u) ≤ 2^(binaryLength …)`. -/
 theorem free_cap_constant_le (G : Grid) (s₀ : Inputs) (c T P : PTm 1) (x : PTm n) :
     Γ ⊢[PRAAx] le (two*freeCapEnvelope G s₀ c T P x) (pw two (binaryLength (freeLogConst G s₀ c T P x))) := by
-  let Y := freeBaseConst G s₀ c T P x
   let u := scalarAt G.shiftNumerator x
-  let E := pw two (num 64*u)
-  have e22 : Γ ⊢[PRAAx] pw two two ≐ two*two := (pw_succ two one).eqTrans (congrMul (pw_one two) (.eqRefl two))
-  have eP : Γ ⊢[PRAAx] pw two (two*(num 32*u+one)) ≐ E*(two*two) :=
-    (congrAp2 powF (by ipra_ring : Γ ⊢[PRAAx] two*(num 32*u+one) ≐ num 64*u+two) (.eqRefl two)).eqTrans
-      ((pw_add two (num 64*u) two).eqTrans (congrMul (.eqRefl _) e22))
-  have e : Γ ⊢[PRAAx] two*freeCapEnvelope G s₀ c T P x ≐ num 32*Y*E :=
-    (congrMul (.eqRefl two) (congrMul (.eqRefl _) eP)).eqTrans (by ipra_ring)
-  exact le_congr e.eqSymm (.eqRefl _) (binary_length_correct (freeLogConst G s₀ c T P x)).andE₁
+  have eP : Γ ⊢[PRAAx] pw two (two*(num 32*u+one)) ≐ pw two (num 64*u)*(two*two) :=
+    (congrAp2 powF (by dsimp only [u]; ipra_ring : Γ ⊢[PRAAx] two*(num 32*u+one) ≐ num 64*u+two) (.eqRefl two)).eqTrans
+      ((pw_add two (num 64*u) two).eqTrans (congrMul (.eqRefl _) ((pw_succ two one).eqTrans (congrMul (pw_one two) (.eqRefl two)))))
+  exact le_congr ((congrMul (.eqRefl two) (congrMul (.eqRefl _) eP)).eqTrans (by dsimp only [u, freeLogConst]; ipra_ring)).eqSymm
+    (.eqRefl _) (binary_length_correct (freeLogConst G s₀ c T P x)).andE₁
 
 /-- **The inverse-square envelope of one node term** `w̃_i E_(d+1)(z α_i)` on `|z| ≤ 32`
 (decay exponent `m = 32u + 2`, free margin `2(32u + 2) w ≤ j`). -/
@@ -99,6 +95,7 @@ theorem free_cap_node (ν : PTm 1) (G : Grid) (s₀ : Inputs) (c T P : PTm 1) (i
   let gk := freeStage G s₀ c T P
   let y := pairT zero x
   let u := scalarAt G.shiftNumerator x
+  let m₁ := num 32*u+one
   let b' := nodeDen gk y
   let a := nodeNum gk i y
   let L := freeNodeIndex G s₀ c T P i x
@@ -107,57 +104,31 @@ theorem free_cap_node (ν : PTm 1) (G : Grid) (s₀ : Inputs) (c T P : PTm 1) (i
   let bd := nodeDen (stageGrid (freeGrid G s₀ c T P)) y
   let N2 := pw two (scalarAt ν (sndT y))
   -- the weight
-  have m2 : Γ ⊢[PRAAx] le (two*succ (num 32*scalarAt G.shiftNumerator x+one)*scalarAt G.kernelDenominator x)
-      (scalarAt G.kernelNumerator x) := le_congr (by ipra_ring) (.eqRefl _) margin
-  have hk := free_stage_weight_decay ν G s₀ c T P i x (succ (num 32*scalarAt G.shiftNumerator x+one)) hs hw hv m2 guard
-  have eQ : Γ ⊢[PRAAx] pw b' (succ (num 32*scalarAt G.shiftNumerator x+one)) ≐
-      pw b' (num 32*scalarAt G.shiftNumerator x+one)*b' := pw_succ b' (num 32*scalarAt G.shiftNumerator x+one)
-  have eA : Γ ⊢[PRAAx] pw a (succ (num 32*scalarAt G.shiftNumerator x+one)) ≐
-      pw a (num 32*scalarAt G.shiftNumerator x+one)*a := pw_succ a (num 32*scalarAt G.shiftNumerator x+one)
-  have hk' := bound_congr (.eqRefl _)
-    (congrMul (congrMul (.eqRefl _) (congrMul (congrMul (.eqRefl two) eQ) (congrMul (.eqRefl two) eQ))) (.eqRefl one))
-    (congrMul (congrMul (.eqRefl _) (congrMul eA eA)) (.eqRefl _)) hk
+  have hk := free_stage_weight_decay ν G s₀ c T P i x (succ m₁) hs hw hv
+    (le_congr (by dsimp only [u, m₁]; ipra_ring) (.eqRefl _) margin) guard
+  ipra_rw [pw_succ b' m₁, pw_succ a m₁] at hk using [subst_bounded]
   -- the argument and the exponential
-  have hv' : Γ ⊢[PRAAx] le one (scalarAt gk.shiftDenominator y) := hs.andE₂.andE₂.andE₁
-  have eu : Γ ⊢[PRAAx] scalarAt gk.shiftNumerator y ≐ scalarAt G.shiftNumerator x := ActualScheduleFamily.at_stage _ zero x
-  have hα0 := argument_cap gk i y L hv' (free_stage_node_range G s₀ c T P i x).andE₁
-  have hα : Γ ⊢[PRAAx] bounded (inst2 (freeArgument G s₀ c T P) i y) (scalarAt G.shiftNumerator x*L) one := by
-    show Γ ⊢[PRAAx] bounded (inst2 (PrimeRemainderDyadicLaplaceQuadrature.argumentBody gk) i y)
-      (scalarAt G.shiftNumerator x*L) one
+  have hα : Γ ⊢[PRAAx] bounded (inst2 (freeArgument G s₀ c T P) i y) (u*L) one := by
+    show Γ ⊢[PRAAx] bounded (inst2 (PrimeRemainderDyadicLaplaceQuadrature.argumentBody gk) i y) (u*L) one
     rw [argument_body_at]
-    exact bound_congr (.eqRefl _) (congrMul eu (.eqRefl L)) (.eqRefl _) hα0
-  have hzα : Γ ⊢[PRAAx] bounded (qmul z (inst2 (freeArgument G s₀ c T P) i y))
-      (num 32*(scalarAt G.shiftNumerator x*L)) one :=
-    bound_congr (.eqRefl _) (.eqRefl _) (one_mul one)
-      (bounded_product _ _ (num 32) one (scalarAt G.shiftNumerator x*L) one (le_refl one) (le_refl one) hz hα)
-  have hE := GaussianPositiveExponentialMajorant.disk_bound _ (num 32*(scalarAt G.shiftNumerator x*L)) d hzα
+    exact bound_congr (.eqRefl _) (congrMul (ActualScheduleFamily.at_stage _ zero x) (.eqRefl L)) (.eqRefl _)
+      (argument_cap gk i y L hs.andE₂.andE₂.andE₁ (free_stage_node_range G s₀ c T P i x).andE₁)
+  have hE := GaussianPositiveExponentialMajorant.disk_bound _ (num 32*(u*L)) d
+    (bound_congr (.eqRefl _) (.eqRefl _) (one_mul one)
+      (bounded_product _ _ (num 32) one (u*L) one (le_refl one) (le_refl one) hz hα))
   -- the product
   have ha : Γ ⊢[PRAAx] le one a := le_trans (unit_positive _) (le_add_right _ _)
   have hb : Γ ⊢[PRAAx] le one bd := unit_positive _
-  have hN : Γ ⊢[PRAAx] le one N2 := pw_one_le Common.one_le_two _
-  have hAa : Γ ⊢[PRAAx] le one (pw a (num 32*scalarAt G.shiftNumerator x+one)*a) :=
-    Common.one_le_mul _ _ (pw_one_le ha (num 32*scalarAt G.shiftNumerator x+one)) ha
-  have hB : Γ ⊢[PRAAx] le one ((bd*((pw a (num 32*scalarAt G.shiftNumerator x+one)*a)*
-      (pw a (num 32*scalarAt G.shiftNumerator x+one)*a)))*N2) :=
-    Common.one_le_mul _ _ (Common.one_le_mul _ _ hb (Common.one_le_mul _ _ hAa hAa)) hN
-  have hprod := bounded_product _ _ _ _ _ one hB (le_refl one) hk' hE
+  have hB : Γ ⊢[PRAAx] le one ((bd*((pw a m₁*a)*(pw a m₁*a)))*N2) := by ipra_pos [ha, hb]
   have hterm := bound_congr (node_at (freeNormWeight ν G s₀ c T P) (freeArgument G s₀ c T P) i (succ d) z y).eqSymm
-    (.eqRefl _) (.eqRefl _) hprod
+    (.eqRefl _) (.eqRefl _) (bounded_product _ _ _ _ _ one hB (le_refl one) hk hE)
   -- the arithmetic
-  have hY : Γ ⊢[PRAAx] le one (two+r+cp) := by ipra_le 1+𝔞 r+𝔞 cp
-  have he : Γ ⊢[PRAAx] le (succ (num 64*scalarAt G.shiftNumerator x)) (two*(num 32*scalarAt G.shiftNumerator x+one)) := by
-    ipra_le 1
-  have hs' : Γ ⊢[PRAAx] le (b'+i) a := add_le_add_left b' (le_add_left i _)
-  have core := node_core (two+r+cp) L (pw (num 3) (num 32*(scalarAt G.shiftNumerator x*L))) (num 64*scalarAt G.shiftNumerator x)
-    (num 32*scalarAt G.shiftNumerator x+one) b' a (b'+i) hY (exp_cap (scalarAt G.shiftNumerator x) L) he
-    (free_stage_node_range G s₀ c T P i x).andE₂ hs'
+  have core := node_core (Γ := Γ) (two+r+cp) L (pw (num 3) (num 32*(u*L))) (num 64*u) m₁ b' a (b'+i) (by ipra_pos)
+    (exp_cap u L) (by dsimp only [m₁]; ipra_le 1) (free_stage_node_range G s₀ c T P i x).andE₂ (add_le_add_left b' (le_add_left i _))
   have hs1 : Γ ⊢[PRAAx] le one (b'+i) := le_trans (unit_positive _) (le_add_right _ _)
-  have hB' : Γ ⊢[PRAAx] le one ((b'+i)*(b'+i)*(bd*N2)) :=
-    Common.one_le_mul _ _ (Common.one_le_mul _ _ hs1 hs1) (Common.one_le_mul _ _ hb hN)
-  exact bounded_rescale _ _ _ _ _ (Common.one_le_mul _ _ hB (le_refl one)) hB' hterm
-    (cap_envelope_arith L r cp (pw (num 3) (num 32*(scalarAt G.shiftNumerator x*L)))
-      (pw b' (num 32*scalarAt G.shiftNumerator x+one)) b' (b'+i) (pw a (num 32*scalarAt G.shiftNumerator x+one)) a
-      (pw two (two*(num 32*scalarAt G.shiftNumerator x+one))) bd N2 core)
+  have hB' : Γ ⊢[PRAAx] le one ((b'+i)*(b'+i)*(bd*N2)) := by ipra_pos [hs1, hb]
+  exact bounded_rescale _ _ _ _ _ (by ipra_pos [hB]) hB' hterm
+    (cap_envelope_arith L r cp (pw (num 3) (num 32*(u*L))) (pw b' m₁) b' (b'+i) (pw a m₁) a (pw two (two*m₁)) bd N2 core)
 
 /-- **The window**: `|F(z)| ≤ 2 X b'/B` for every degree, every window under the decay guard and
 every `|z| ≤ 32`. -/
@@ -171,42 +142,13 @@ theorem free_window_cap (ν : PTm 1) (G : Grid) (s₀ : Inputs) (c T P : PTm 1) 
     (hz : Γ ⊢[PRAAx] bounded z (num 32) one) :
     Γ ⊢[PRAAx] bounded (evaluate (buffer (freeNormWeight ν G s₀ c T P) (freeArgument G s₀ c T P) d N (pairT zero x)) z)
       (two*freeCapEnvelope G s₀ c T P x*freeKDen G s₀ c T P x) (freeNormDen ν G s₀ c T P x) := by
-  have hb : Γ ⊢[PRAAx] le one (freeKDen G s₀ c T P x) := unit_positive _
-  have hB : Γ ⊢[PRAAx] le one (freeNormDen ν G s₀ c T P x) :=
-    Common.one_le_mul _ _ (unit_positive _) (pw_one_le Common.one_le_two _)
   refine bound_congr (buffer_as_nodes _ _ d N (pairT zero x) z).eqSymm (.eqRefl _) (.eqRefl _) ?_
-  refine square_sum _ N _ _ _ _ hb hB ?_
+  refine square_sum _ N _ _ _ _ (unit_positive _) (Common.one_le_mul _ _ (unit_positive _) (pw_one_le Common.one_le_two _)) ?_
   unfold squareTerms
-  refine .allI (.impI ?_)
-  have hs' : Γ.map Fm.shift ⊢[PRAAx] sourceReady (stageGrid (freeGrid G s₀ c T P)) (pairT zero (Syn.shift x)) := by
-    simpa only [Fm.shift, subst_sourceReady, subst_pairT, ConciseIPRA.PTm.subst_zero, Syn.shift] using hs.shift
-  have hw' : Γ.map Fm.shift ⊢[PRAAx] le one (scalarAt G.kernelDenominator (Syn.shift x)) := by
-    simpa only [Fm.shift, subst_le, subst_scalarAt, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ,
-      Syn.shift] using hw.shift
-  have hv' : Γ.map Fm.shift ⊢[PRAAx] le one (scalarAt G.shiftDenominator (Syn.shift x)) := by
-    simpa only [Fm.shift, subst_le, subst_scalarAt, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ,
-      Syn.shift] using hv.shift
-  have m' : Γ.map Fm.shift ⊢[PRAAx] le (two*(num 32*scalarAt G.shiftNumerator (Syn.shift x)+two)*
-      scalarAt G.kernelDenominator (Syn.shift x)) (scalarAt G.kernelNumerator (Syn.shift x)) := by
-    simpa only [Fm.shift, subst_le, subst_scalarAt, PTm.subst_mul, PTm.subst_add, LeanProofs.IPRA.PTm.subst_num,
-      ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ, Syn.shift] using margin.shift
-  have hz' : Γ.map Fm.shift ⊢[PRAAx] bounded (Syn.shift z) (num 32) one := by
-    simpa only [Fm.shift, subst_bounded, LeanProofs.IPRA.PTm.subst_num, ConciseIPRA.PTm.subst_zero,
-      ConciseIPRA.PTm.subst_succ, Syn.shift] using hz.shift
-  have e1 : (Syn.shift (nodeData (succ d) z (pairT zero x)) : PTm (n+1)) =
-      nodeData (succ (Syn.shift d)) (Syn.shift z) (pairT zero (Syn.shift x)) := by
-    simp only [Syn.shift, subst_nodeData, subst_pairT, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
-  have e0 : (Syn.shift (pairT zero x) : PTm (n+1)) = pairT zero (Syn.shift x) := by simp [Syn.shift]
-  have e2 : (Syn.shift (freeKDen G s₀ c T P x) : PTm (n+1)) = freeKDen G s₀ c T P (Syn.shift x) := by
-    simp only [Syn.shift, subst_freeKDen]
-  have e3 : (Syn.shift (freeNormDen ν G s₀ c T P x) : PTm (n+1)) = freeNormDen ν G s₀ c T P (Syn.shift x) := by
-    simp only [Syn.shift, subst_freeNormDen]
-  have e4 : (Syn.shift (freeCapEnvelope G s₀ c T P x) : PTm (n+1)) = freeCapEnvelope G s₀ c T P (Syn.shift x) := by
-    simp only [Syn.shift, subst_freeCapEnvelope]
-  have hk := guard.allOpen.wk.impE Prf.hyp0
-  rw [e0] at hk
-  rw [e1, e2, e3, e4]
-  exact free_cap_node ν G s₀ c T P (var 0) (Syn.shift x) (Syn.shift z) (Syn.shift d) hs'.wk hw'.wk hv'.wk m'.wk hk hz'.wk
+  ipra_enter [hi] with [hs, hw, hv, margin, hz] using
+    [subst_sourceReady, subst_scalarAt, subst_bounded, subst_nodeData, subst_freeKDen, subst_freeNormDen, subst_freeCapEnvelope, LeanProofs.IPRA.PTm.subst_num]
+  exact free_cap_node ν G s₀ c T P (var 0) (Syn.shift x) (Syn.shift z) (Syn.shift d) hs hw hv margin
+    (by simpa only [Syn.shift, subst_pairT, ConciseIPRA.PTm.subst_zero] using guard.allOpen.wk.impE hi) hz
 
 /-- **One point of the disk**: `|F(z)| ≤ K` for `ν = freeLogNorm`, `|z| ≤ 32` and `1 ≤ K`. -/
 theorem free_disk_point (G : Grid) (s₀ : Inputs) (c T P : PTm 1) (N x z d K : PTm n)
@@ -219,14 +161,12 @@ theorem free_disk_point (G : Grid) (s₀ : Inputs) (c T P : PTm 1) (N x z d K : 
     (hc1 : Γ ⊢[PRAAx] le one K)
     (hz : Γ ⊢[PRAAx] bounded z (num 32) one) :
     Γ ⊢[PRAAx] bounded (evaluate (buffer (freeNormWeight (freeLogNorm G s₀ c T P) G s₀ c T P) (freeArgument G s₀ c T P)
-      d N (pairT zero x)) z) K one := by
-  have h := free_window_cap (freeLogNorm G s₀ c T P) G s₀ c T P N x z d hs hw hv margin guard hz
-  have hB : Γ ⊢[PRAAx] le one (freeNormDen (freeLogNorm G s₀ c T P) G s₀ c T P x) :=
-    Common.one_le_mul _ _ (unit_positive _) (pw_one_le Common.one_le_two _)
-  have a1 := norm_arith (Γ := Γ) _ _ _ _ (scalarAt (freeGrid G s₀ c T P).gridClock x) (scalarAt (freeAnchor G s₀ c T P) x) _
-    (free_stage_den_gk G s₀ c T P x) (node_den_stage _ zero x) (free_log_norm_pow G s₀ c T P x)
-    (free_cap_constant_le G s₀ c T P x)
-  exact bounded_rescale _ _ _ _ _ hB (le_refl one) h (le_trans a1 (mul_le_mul_right _ hc1))
+      d N (pairT zero x)) z) K one :=
+  bounded_rescale _ _ _ _ _ (Common.one_le_mul _ _ (unit_positive _) (pw_one_le Common.one_le_two _))
+    (le_refl one) (free_window_cap _ G s₀ c T P N x z d hs hw hv margin guard hz)
+    (le_trans (norm_arith _ _ _ _ _ (scalarAt (freeAnchor G s₀ c T P) x) _ (free_stage_den_gk G s₀ c T P x)
+      (node_den_stage _ zero x) (free_log_norm_pow G s₀ c T P x) (free_cap_constant_le G s₀ c T P x))
+      (mul_le_mul_right _ hc1))
 
 /-- **`cap₀` on every window**: `diskCap F 32 1 K 1` for `ν = freeLogNorm`, every degree `d` and every
 window `N` under the decay guard, on the free grid under the free margin. -/
@@ -241,31 +181,9 @@ theorem free_block_cap_window (G : Grid) (s₀ : Inputs) (c T P : PTm 1) (N x d 
     Γ ⊢[PRAAx] diskCap (buffer (freeNormWeight (freeLogNorm G s₀ c T P) G s₀ c T P) (freeArgument G s₀ c T P)
       d N (pairT zero x)) (num 32) one K one := by
   unfold diskCap
-  refine .allI (.impI ?_)
-  have hs' : Γ.map Fm.shift ⊢[PRAAx] sourceReady (stageGrid (freeGrid G s₀ c T P)) (pairT zero (Syn.shift x)) := by
-    simpa only [Fm.shift, subst_sourceReady, subst_pairT, ConciseIPRA.PTm.subst_zero, Syn.shift] using hs.shift
-  have hw' : Γ.map Fm.shift ⊢[PRAAx] le one (scalarAt G.kernelDenominator (Syn.shift x)) := by
-    simpa only [Fm.shift, subst_le, subst_scalarAt, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ,
-      Syn.shift] using hw.shift
-  have hv' : Γ.map Fm.shift ⊢[PRAAx] le one (scalarAt G.shiftDenominator (Syn.shift x)) := by
-    simpa only [Fm.shift, subst_le, subst_scalarAt, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ,
-      Syn.shift] using hv.shift
-  have m' : Γ.map Fm.shift ⊢[PRAAx] le (two*(num 32*scalarAt G.shiftNumerator (Syn.shift x)+two)*
-      scalarAt G.kernelDenominator (Syn.shift x)) (scalarAt G.kernelNumerator (Syn.shift x)) := by
-    simpa only [Fm.shift, subst_le, subst_scalarAt, PTm.subst_mul, PTm.subst_add, LeanProofs.IPRA.PTm.subst_num,
-      ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ, Syn.shift] using margin.shift
-  have g' : Γ.map Fm.shift ⊢[PRAAx] decayGuard (freeStage G s₀ c T P) (Syn.shift N) (pairT zero (Syn.shift x)) := by
-    simpa only [Fm.shift, subst_decayGuard, subst_pairT, ConciseIPRA.PTm.subst_zero, Syn.shift] using guard.shift
-  have hc' : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift K) := by
-    simpa only [Fm.shift, subst_le, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ, Syn.shift] using hc1.shift
-  have e32 : (Syn.shift (num 32 : PTm n) : PTm (n+1)) = num 32 := by simp [Syn.shift]
-  have e1 : (Syn.shift (one : PTm n) : PTm (n+1)) = one := by simp [Syn.shift]
-  have eB : (Syn.shift (buffer (freeNormWeight (freeLogNorm G s₀ c T P) G s₀ c T P) (freeArgument G s₀ c T P)
-      d N (pairT zero x)) : PTm (n+1)) = buffer (freeNormWeight (freeLogNorm G s₀ c T P) G s₀ c T P)
-      (freeArgument G s₀ c T P) (Syn.shift d) (Syn.shift N) (pairT zero (Syn.shift x)) := by
-    simp only [Syn.shift, subst_buffer, subst_pairT, ConciseIPRA.PTm.subst_zero]
-  rw [eB, e1, e32]
-  exact free_disk_point G s₀ c T P _ _ (var 0) _ _ hs'.wk hw'.wk hv'.wk m'.wk g'.wk hc'.wk Prf.hyp0
+  ipra_enter [hz] with [hs, hw, hv, margin, guard, hc1] using
+    [subst_sourceReady, subst_scalarAt, subst_decayGuard, subst_buffer, LeanProofs.IPRA.PTm.subst_num]
+  exact free_disk_point G s₀ c T P _ _ (var 0) _ _ hs hw hv margin guard hc1 hz
 
 #print axioms free_cap_constant_le
 #print axioms free_cap_node

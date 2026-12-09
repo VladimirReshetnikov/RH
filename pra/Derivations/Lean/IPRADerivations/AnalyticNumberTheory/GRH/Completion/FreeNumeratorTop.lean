@@ -114,16 +114,13 @@ theorem free_log_clock_paid (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (x : PTm 
         (scalarAt T x) (scalarAt P x) x)
       (monus (scalarAt (freeAnchored (freeKernelGrid g c T P) (freeLogInputs g s₀ c T P) c T P).logClock x)
         (scalarAt (freeAnchored (freeKernelGrid g c T P) (freeLogInputs g s₀ c T P) c T P).gridClock x)) := by
-  have gap := log_gap (Γ := Γ) (freeKernelGrid g c T P) (freeLogInputs g s₀ c T P)
-    (joinBound (freeKernelGrid g c T P) c T P) x
   have hm : scalarAt (freeLogInputs g s₀ c T P).logMin x =
       scalarAt s₀.logMin x+windowLogClock g c (scalarAt T x) (scalarAt P x) x := by
-    show scalarAt (s₀.logMin+freeLogRaise g c T P) x = _
-    rw [← free_log_raise_at g c T P x]
-    simp only [scalarAt, PTm.subst_add]
-  rw [hm] at gap
-  rw [anchor_clock_at]
-  show Γ ⊢[PRAAx] le (windowLogClock g c (scalarAt T x) (scalarAt P x) x) _
+    change scalarAt (s₀.logMin+freeLogRaise g c T P) x = _
+    rw [← free_log_raise_at g c T P x]; simp only [scalarAt, PTm.subst_add]
+  have gap := log_gap (Γ := Γ) (freeKernelGrid g c T P) (freeLogInputs g s₀ c T P)
+    (joinBound (freeKernelGrid g c T P) c T P) x
+  rw [hm] at gap; rw [anchor_clock_at]
   exact le_trans (le_trans (le_add_left (windowLogClock g c (scalarAt T x) (scalarAt P x) x) (scalarAt s₀.logMin x))
     (le_succ_self _)) gap
 
@@ -132,14 +129,11 @@ theorem free_kernel_clock_paid (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (x : P
     Γ ⊢[PRAAx] le (windowKernelClock (freeAnchored (freeKernelGrid g c T P) (freeLogInputs g s₀ c T P) c T P) c
         (scalarAt T x) (scalarAt P x) (windowBound (freeAnchored (freeKernelGrid g c T P) (freeLogInputs g s₀ c T P) c T P) x) x)
       (scalarAt (freeAnchored (freeKernelGrid g c T P) (freeLogInputs g s₀ c T P) c T P).kernelClock x) := by
-  have hk : scalarAt (freeKernelGrid g c T P).kernelClock x =
-      scalarAt g.kernelClock x+windowKernelClock g c (scalarAt T x) (scalarAt P x) (windowBound g x) x := by
-    show scalarAt (g.kernelClock+freeKernelRaise g c T P) x = _
-    rw [← free_kernel_raise_at g c T P x]
-    simp only [scalarAt, PTm.subst_add]
   show Γ ⊢[PRAAx] le (windowKernelClock g c (scalarAt T x) (scalarAt P x) (windowBound g x) x)
-    (scalarAt (freeKernelGrid g c T P).kernelClock x)
-  rw [hk]
+    (scalarAt (g.kernelClock+freeKernelRaise g c T P) x)
+  rw [show scalarAt (g.kernelClock+freeKernelRaise g c T P) x =
+      scalarAt g.kernelClock x+windowKernelClock g c (scalarAt T x) (scalarAt P x) (windowBound g x) x by
+    rw [← free_kernel_raise_at g c T P x]; simp only [scalarAt, PTm.subst_add]]
   exact le_add_left _ _
 
 /-! ### The normalised joined continuation with the node inputs discharged -/
@@ -194,21 +188,17 @@ theorem free_normalised_contradiction (ν : PTm 1) (g : Grid) (s₀ : Inputs) (M
     -- the non-saturation
     (room : Γ ⊢[PRAAx] kernelRoom g (scalarAt T x) x) :
     Γ ⊢[PRAAx] φ := by
-  have inputs := one_block_inputs (freeKernelGrid g c T P) (freeInputs (freeKernelGrid g c T P) (freeLogInputs g s₀ c T P) c T P)
-    (joinBound (freeKernelGrid g c T P) c T P) M x srcF srcG unitAtNodes scalar hv
-  have ready : Γ ⊢[PRAAx] sourceReady (freeGrid (freeKernelGrid g c T P) (freeLogInputs g s₀ c T P) c T P) x :=
-    inputs.andE₁
   have hF := demand_floor (Γ := Γ) (constantCap c) (contSlack (freeKernelGrid g c T P) c) T P x
-  have horizon := schedule_horizon (freeKernelGrid g c T P) (freeLogInputs g s₀ c T P)
-    (joinBound (freeKernelGrid g c T P) c T P) (constantCap c)
-    (taylorSlack (constantCap c) (stageGrid (freeAnchored (freeKernelGrid g c T P) (freeLogInputs g s₀ c T P) c T P))
-      (capLength c))
-    (scalarAt T x) (scalarAt P x) x hF
   have both := schedule_nodes (freeGrid (freeKernelGrid g c T P) (freeLogInputs g s₀ c T P) c T P)
-    (freeAnchor (freeKernelGrid g c T P) (freeLogInputs g s₀ c T P) c T P) c (scalarAt T x) (scalarAt P x) x ready
+    (freeAnchor (freeKernelGrid g c T P) (freeLogInputs g s₀ c T P) c T P) c (scalarAt T x) (scalarAt P x) x
+    (one_block_inputs (freeKernelGrid g c T P) (freeInputs (freeKernelGrid g c T P) (freeLogInputs g s₀ c T P) c T P)
+      (joinBound (freeKernelGrid g c T P) c T P) M x srcF srcG unitAtNodes scalar hv).andE₁
     (clock_room (freeKernelGrid g c T P) (freeLogInputs g s₀ c T P) (joinBound (freeKernelGrid g c T P) c T P) x)
     (clock_anchor_room (freeKernelGrid g c T P) (freeLogInputs g s₀ c T P) (joinBound (freeKernelGrid g c T P) c T P) x)
-    hu hv hw (final_large g c (scalarAt P x) x final) horizon
+    hu hv hw (final_large g c (scalarAt P x) x final)
+    (schedule_horizon (freeKernelGrid g c T P) (freeLogInputs g s₀ c T P) (joinBound (freeKernelGrid g c T P) c T P)
+      (constantCap c) (taylorSlack (constantCap c) (stageGrid (freeAnchored (freeKernelGrid g c T P)
+        (freeLogInputs g s₀ c T P) c T P)) (capLength c)) (scalarAt T x) (scalarAt P x) x hF)
     (free_log_clock_paid g s₀ c T P x) (free_kernel_clock_paid g s₀ c T P x)
   exact free_norm_one_block_contradiction ν (freeKernelGrid g c T P) (freeLogInputs g s₀ c T P) M c T P phase G x B φ
     srcF srcG unitAtNodes scalar germs hC₀ initial hC hcan germ

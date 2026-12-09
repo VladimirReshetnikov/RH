@@ -75,13 +75,8 @@ theorem free_stage_margin (G : Grid) (s₀ : Inputs) (c T P : PTm 1) (x m : PTm 
     (margin : Γ ⊢[PRAAx] le (two*m*scalarAt G.kernelDenominator x) (scalarAt G.kernelNumerator x)) :
     Γ ⊢[PRAAx] le (m*(two*scalarAt (freeStage G s₀ c T P).kernelDenominator (pairT zero x)))
       (scalarAt (freeStage G s₀ c T P).kernelNumerator (pairT zero x)) := by
-  let w := scalarAt G.kernelDenominator x
-  let v := scalarAt G.shiftDenominator x
-  have eW := free_kernel_denominator (Γ := Γ) G s₀ c T P zero x
-  have eJ := free_initial_numerator (Γ := Γ) G s₀ c T P x
-  have h : Γ ⊢[PRAAx] le (m*(two*(w*(two*v)))) (scalarAt G.kernelNumerator x*(two*v)) :=
-    le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_right (two*v) margin)
-  exact le_congr (congrMul (.eqRefl m) (congrMul (.eqRefl two) eW.eqSymm)) eJ.eqSymm h
+  ipra_rw [free_kernel_denominator G s₀ c T P zero x, free_initial_numerator G s₀ c T P x]
+  exact le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_right _ margin)
 
 /-- `1 ≤ W₀` on the free stage zero. -/
 theorem free_stage_kernel_den (G : Grid) (s₀ : Inputs) (c T P : PTm 1) (x : PTm n)
@@ -111,19 +106,17 @@ theorem free_stage_node_decay (G : Grid) (s₀ : Inputs) (c T P : PTm 1) (i x m 
 theorem free_stage_den_gk (G : Grid) (s₀ : Inputs) (c T P : PTm 1) (x : PTm n) :
     Γ ⊢[PRAAx] nodeDen (freeStage G s₀ c T P) (pairT zero x) ≐
       pw two (scalarAt (freeGrid G s₀ c T P).gridClock x+scalarAt (freeAnchor G s₀ c T P) x) := by
-  have h := node_den_stage (Γ := Γ) (anchorGrid (freeGrid G s₀ c T P) (freeAnchor G s₀ c T P)) zero x
-  rw [anchor_den_at] at h
-  exact h
+  simpa only [anchor_den_at] using node_den_stage (Γ := Γ) (anchorGrid (freeGrid G s₀ c T P) (freeAnchor G s₀ c T P)) zero x
 
 /-- The kernel grid and the density grid of the free stage zero have the same nodes. -/
 theorem free_stage_node_eq (G : Grid) (s₀ : Inputs) (c T P : PTm 1) (i x : PTm n) :
     Γ ⊢[PRAAx] nodeNum (freeStage G s₀ c T P) i (pairT zero x) ≐
       nodeNum (stageGrid (freeGrid G s₀ c T P)) i (pairT zero x) := by
-  have room := OneBlockJoinClock.clock_anchor_room (Γ := Γ) G s₀ (joinBound G c T P) x
-  have e1 := anchor_node_num (Γ := Γ) (freeGrid G s₀ c T P) (freeAnchor G s₀ c T P) i x room.andE₁
   rw [stage_node_num, stage_node_num]
   exact (node_num_congr _ i (snd_pair zero x)).eqTrans
-    (e1.eqTrans (node_num_congr _ i (snd_pair zero x)).eqSymm)
+    ((anchor_node_num (Γ := Γ) (freeGrid G s₀ c T P) (freeAnchor G s₀ c T P) i x
+      (OneBlockJoinClock.clock_anchor_room (Γ := Γ) G s₀ (joinBound G c T P) x).andE₁).eqTrans
+      (node_num_congr _ i (snd_pair zero x)).eqSymm)
 
 /-- The dyadic index of the node `i` of the free stage zero. -/
 abbrev freeNodeIndex (G : Grid) (s₀ : Inputs) (c T P : PTm 1) (i x : PTm n) : PTm n :=
@@ -142,19 +135,10 @@ theorem free_stage_density_range (G : Grid) (s₀ : Inputs) (c T P : PTm 1) (i x
     Γ ⊢[PRAAx] le (nodeNum (stageGrid (freeGrid G s₀ c T P)) i (pairT zero x))
       (pw two (freeNodeIndex G s₀ c T P i x+scalarAt (freeAnchor G s₀ c T P) x)*
         nodeDen (stageGrid (freeGrid G s₀ c T P)) (pairT zero x)) := by
-  let L := freeNodeIndex G s₀ c T P i x
-  let v := scalarAt (freeGrid G s₀ c T P).gridClock x
-  let r := scalarAt (freeAnchor G s₀ c T P) x
+  ipra_rw [← free_stage_node_eq G s₀ c T P i x, node_den_stage (freeGrid G s₀ c T P) zero x]
   have h1 := (free_stage_node_range (Γ := Γ) G s₀ c T P i x).andE₁
-  have eb' := free_stage_den_gk (Γ := Γ) G s₀ c T P x
-  have eb : Γ ⊢[PRAAx] nodeDen (stageGrid (freeGrid G s₀ c T P)) (pairT zero x) ≐ pw two v :=
-    node_den_stage _ zero x
-  have e : Γ ⊢[PRAAx] pw two L*pw two (v+r) ≐ pw two (L+r)*pw two v :=
-    (congrMul (.eqRefl _) (pw_add two v r)).eqTrans
-      ((by ipra_ring : Γ ⊢[PRAAx] pw two L*(pw two v*pw two r) ≐ (pw two L*pw two r)*pw two v).eqTrans
-        (congrMul (pw_add two L r).eqSymm (.eqRefl _)))
-  exact le_congr (free_stage_node_eq G s₀ c T P i x)
-    ((congrMul (.eqRefl _) eb').eqTrans (e.eqTrans (congrMul (.eqRefl _) eb.eqSymm))) h1
+  ipra_rw [free_stage_den_gk G s₀ c T P x] at h1
+  exact le_congr (.eqRefl _) (by dsimp only [nodeDen, unit]; ipra_rw! [pw_add two _ _, pw_add two _ _]) h1
 
 /-- **One normalised weight of the free stage zero under the decay**: with `m = m₁ + 1`,
 `|w̃_i| ≤ (2 + (L_i + r) + c₊)(2 b'^m)²/(b (a_i^m)² 2^ν)`. -/
@@ -176,16 +160,17 @@ theorem free_stage_weight_decay (ν : PTm 1) (G : Grid) (s₀ : Inputs) (c T P :
   let gd := stageGrid (freeGrid G s₀ c T P)
   let gk := freeStage G s₀ c T P
   let y := pairT zero x
-  have hk := free_stage_node_decay G s₀ c T P i x m hw hv margin guard
-  have ha : Γ ⊢[PRAAx] le one (nodeNum gk i y) := le_trans (unit_positive _) (le_add_right _ _)
   have hK' : Γ ⊢[PRAAx] le one (pw (nodeNum gk i y) m*pw (nodeNum gk i y) m) :=
-    Common.one_le_mul _ _ (pw_one_le ha m) (pw_one_le ha m)
-  have hwgt := weight_decay gd gk i y _ _ _ hs (free_stage_density_range G s₀ c T P i x) hK' hk
+    Common.one_le_mul _ _ (pw_one_le (le_trans (unit_positive _) (le_add_right _ _)) m)
+      (pw_one_le (le_trans (unit_positive _) (le_add_right _ _)) m)
   show Γ ⊢[PRAAx] bounded (inst2 (NormalisedJoinStep.scaledBody ν
     (AnchoredChainGrid.splitWeightBody gd gk)) i y) _ _
   rw [scaled_body_at, split_weight_body_at, scale_body_at]
   have h2 : Γ ⊢[PRAAx] le one (pw two (scalarAt ν (sndT y))) := pw_one_le Common.one_le_two _
-  exact bounded_product _ _ _ _ one _ (Common.one_le_mul _ _ (unit_positive _) hK') h2 hwgt (radius_bounded one _ h2)
+  exact bounded_product _ _ _ _ one _ (Common.one_le_mul _ _ (unit_positive _) hK') h2
+    (weight_decay gd gk i y _ _ _ hs (free_stage_density_range G s₀ c T P i x) hK'
+      (free_stage_node_decay G s₀ c T P i x m hw hv margin guard))
+    (radius_bounded one _ h2)
 
 /-! ### The payment -/
 
@@ -233,28 +218,18 @@ theorem free_decay_node_paid (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (i x : P
   let q := scalarAt g.kernelClock x
   let kr := scalarAt (freeKernelRaise (freeDecayGrid g s₀ c T P) c T P) x
   have h1 : Γ ⊢[PRAAx] le (decayCost (freePayStage g s₀ c T P) i (pairT zero x)) S := by
-    have h := term_le_sum (freeDecayBody g s₀ c T P) (x := x) hi
-    rw [free_decay_body_at] at h
-    exact h
-  have h2 : Γ ⊢[PRAAx] le S (unit (q+S+kr)) :=
-    le_trans (le_trans (le_succ_self _) (RationalClosure.succ_le_two_pow _))
-      (GaussianExponentialReference.unit_monotone (by ipra_le 𝔞 q+𝔞 kr))
-  have eq : scalarAt ((g.kernelClock+freeDecayRaise g s₀ c T P)+freeKernelRaise (freeDecayGrid g s₀ c T P) c T P) x =
-      scalarAt g.kernelClock x+freeDecaySum g s₀ c T P x+scalarAt (freeKernelRaise (freeDecayGrid g s₀ c T P) c T P) x := by
-    rw [← free_decay_raise_at]
-    simp only [scalarAt, PTm.subst_add]
-  have e : Γ ⊢[PRAAx] scalarAt (freePayStage (freeDecayGrid g s₀ c T P) s₀ c T P).kernelClock (pairT zero x) ≐
-      scalarAt ((g.kernelClock+freeDecayRaise g s₀ c T P)+freeKernelRaise (freeDecayGrid g s₀ c T P) c T P) x :=
-    ActualScheduleFamily.at_stage _ zero x
-  rw [eq] at e
-  have h3 : Γ ⊢[PRAAx] le (decayCost (freePayStage (freeDecayGrid g s₀ c T P) s₀ c T P) i (pairT zero x)) S := h1
-  have hbJ : Γ ⊢[PRAAx] le one (pw (nodeDen (freePayStage (freeDecayGrid g s₀ c T P) s₀ c T P) (pairT zero x))
-      (scalarAt (freePayStage (freeDecayGrid g s₀ c T P) s₀ c T P).kernelNumerator (pairT zero x))) :=
-    pw_one_le (unit_positive _) _
-  have h4 : Γ ⊢[PRAAx] le S (unit (scalarAt (freePayStage (freeDecayGrid g s₀ c T P) s₀ c T P).kernelClock (pairT zero x))) :=
-    le_trans h2 (GaussianExponentialReference.unit_monotone (le_congr (.eqRefl _) e.eqSymm (le_refl _)))
+    rw [← free_decay_body_at]; exact term_le_sum (freeDecayBody g s₀ c T P) (x := x) hi
+  have eq : scalarAt ((g.kernelClock+freeDecayRaise g s₀ c T P)+freeKernelRaise (freeDecayGrid g s₀ c T P) c T P) x = q+S+kr := by
+    dsimp only [S, q, kr]; rw [← free_decay_raise_at]; simp only [scalarAt, PTm.subst_add]
+  have e : Γ ⊢[PRAAx] scalarAt (freePayStage (freeDecayGrid g s₀ c T P) s₀ c T P).kernelClock (pairT zero x) ≐ q+S+kr :=
+    eq ▸ ActualScheduleFamily.at_stage _ zero x
   unfold decayRoom
-  exact le_trans h3 (le_trans h4 (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left _ hbJ)))
+  exact le_trans (h1 : Γ ⊢[PRAAx] le (decayCost (freePayStage (freeDecayGrid g s₀ c T P) s₀ c T P) i (pairT zero x)) S)
+    (le_trans
+      (le_trans (le_trans (le_succ_self _) (RationalClosure.succ_le_two_pow _))
+        (GaussianExponentialReference.unit_monotone (by ipra_le 𝔞 q+𝔞 kr)))
+      (le_trans (GaussianExponentialReference.unit_monotone (le_congr (.eqRefl _) e.eqSymm (le_refl _)))
+        (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left _ (pw_one_le (unit_positive _) _)))))
 
 /-- **The decay guard is paid** on the window of the raised consumer stage. -/
 theorem free_decay_guard_paid (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (x : PTm n) :
@@ -264,16 +239,10 @@ theorem free_decay_guard_paid (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (x : PT
     (pairT zero x)
   unfold decayGuard
   refine .allI (.impI ?_)
-  have hi : (lt (var 0) (Syn.shift (freePayWindow g s₀ c T P x)) :: Γ.map Fm.shift) ⊢[PRAAx]
-      lt (var 0) (freePayWindow g s₀ c T P (Syn.shift x)) := by
-    have e : (Syn.shift (freePayWindow g s₀ c T P x) : PTm (n+1)) = freePayWindow g s₀ c T P (Syn.shift x) := by
-      simp only [Syn.shift, subst_freePayWindow]
-    rw [← e]
-    exact Prf.hyp0
-  have h := free_decay_node_paid g s₀ c T P (var 0) (Syn.shift x) hi
-  have e2 : (Syn.shift (pairT zero x) : PTm (n+1)) = pairT zero (Syn.shift x) := by simp [Syn.shift]
-  rw [e2]
-  exact h
+  rw [show (Syn.shift (freePayWindow g s₀ c T P x) : PTm (n+1)) = freePayWindow g s₀ c T P (Syn.shift x) by
+      simp only [Syn.shift, subst_freePayWindow],
+    show (Syn.shift (pairT zero x) : PTm (n+1)) = pairT zero (Syn.shift x) by simp [Syn.shift]]
+  exact free_decay_node_paid g s₀ c T P (var 0) (Syn.shift x) Prf.hyp0
 
 #print axioms free_stage_margin
 #print axioms free_stage_node_decay

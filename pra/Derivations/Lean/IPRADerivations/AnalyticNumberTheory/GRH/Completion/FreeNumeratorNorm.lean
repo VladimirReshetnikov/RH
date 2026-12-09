@@ -80,11 +80,8 @@ theorem free_log_norm_at (G : Grid) (s₀ : Inputs) (c T P : PTm 1) (x : PTm n) 
 /-- `2^ν = 2^(r + Λ)` at the stage datum for `ν = freeLogNorm`. -/
 theorem free_log_norm_pow (G : Grid) (s₀ : Inputs) (c T P : PTm 1) (x : PTm n) :
     Γ ⊢[PRAAx] pw two (scalarAt (freeLogNorm G s₀ c T P) (sndT (pairT zero x))) ≐
-      pw two (scalarAt (freeAnchor G s₀ c T P) x+binaryLength (freeLogConst G s₀ c T P x)) := by
-  have e : Γ ⊢[PRAAx] scalarAt (freeLogNorm G s₀ c T P) (sndT (pairT zero x)) ≐ scalarAt (freeLogNorm G s₀ c T P) x :=
-    Prf.eqCongr (freeLogNorm G s₀ c T P) fun _ => snd_pair _ _
-  rw [free_log_norm_at G s₀ c T P x] at e
-  exact congrAp2 powF e (.eqRefl two)
+      pw two (scalarAt (freeAnchor G s₀ c T P) x+binaryLength (freeLogConst G s₀ c T P x)) :=
+  congrAp2 powF (by change Γ ⊢[PRAAx] _ ≐ freeLogExponent G s₀ c T P x; rw [← free_log_norm_at G s₀ c T P x]; exact Prf.eqCongr _ fun _ => snd_pair zero x) (.eqRefl two)
 
 /-- `sourceReady` of the density grid of the free stage zero from the source hypotheses (i). -/
 theorem free_stage_ready (G : Grid) (s₀ : Inputs) (M c T P : PTm 1) (x : PTm n)
@@ -95,10 +92,9 @@ theorem free_stage_ready (G : Grid) (s₀ : Inputs) (M c T P : PTm 1) (x : PTm n
       (scalarAtCutoff (liftInputs (freeInputs G s₀ c T P)) (lift (oneOrder G (joinBound G c T P))) M)
       (freeWindow G s₀ c T P x) x)
     (hv : Γ ⊢[PRAAx] le one (scalarAt G.shiftDenominator x)) :
-    Γ ⊢[PRAAx] sourceReady (stageGrid (freeGrid G s₀ c T P)) (pairT zero x) := by
-  have inputs := one_block_inputs G (freeInputs G s₀ c T P) (joinBound G c T P) M x
-    srcF srcG unitAtNodes scalar hv
-  exact source_ready_stage (freeGrid G s₀ c T P) zero x inputs.andE₁
+    Γ ⊢[PRAAx] sourceReady (stageGrid (freeGrid G s₀ c T P)) (pairT zero x) :=
+  source_ready_stage _ zero x (one_block_inputs G (freeInputs G s₀ c T P) (joinBound G c T P) M x
+    srcF srcG unitAtNodes scalar hv).andE₁
 
 #print axioms free_log_norm_pow
 #print axioms free_stage_ready
