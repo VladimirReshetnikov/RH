@@ -61,38 +61,31 @@ theorem pole_split (x W M F G Z : PTm n)
   let w := reciprocal W
   let z := qmul x W
   let P := qmul v w
-  let m := qnegative M
   have vw : Γ ⊢[PRAAx] qmul W w ≐ qone := reciprocal_identity_of_lower W one F (le_refl _) hF hW
   have xv : Γ ⊢[PRAAx] qmul x v ≐ qone := reciprocal_identity_of_lower x one G (le_refl _) hG hx
-  have wz : Γ ⊢[PRAAx] qmul (reciprocal z) z ≐ qone :=
-    (qmul_commutative (reciprocal z) z).eqTrans
-      (reciprocal_identity_of_lower z one Z (le_refl _) hZ hxW)
   have inv : Γ ⊢[PRAAx] qmul z P ≐ qone :=
     (qmul_shuffle x W v w).eqTrans ((qmul_congr xv vw).eqTrans
       (qmul_one_right _ GaussianRationalSyntheticDivision.qone_canonical))
   have zInv : Γ ⊢[PRAAx] reciprocal z ≐ P :=
     ((qmul_one_right (reciprocal z) (reciprocal_canonical z)).eqSymm.eqTrans
       (qmul_congr (.eqRefl _) inv.eqSymm)).eqTrans
-      (qmul_roundtrip _ _ _ wz (qmul_canonical _ _))
-  have first : Γ ⊢[PRAAx] qmul P W ≐ v :=
-    (qmul_commutative P W).eqTrans ((qmul_congr (.eqRefl _) (qmul_commutative v w)).eqTrans
-      (qmul_roundtrip W w v vw (reciprocal_canonical x)))
-  have second : Γ ⊢[PRAAx] qmul P (qmul x m) ≐ qnegative (quotient M W) := by
-    refine ((qmul_commutative P (qmul x m)).eqTrans ((qmul_shuffle x m v w).eqTrans
-      (qmul_congr xv (.eqRefl _)))).eqTrans ?_
-    exact ((qmul_commutative qone (qmul m w)).eqTrans
-      (qmul_one_right _ (qmul_canonical _ _))).eqTrans (negative_product M w).eqSymm
+      (qmul_roundtrip _ _ _ ((qmul_commutative (reciprocal z) z).eqTrans
+        (reciprocal_identity_of_lower z one Z (le_refl _) hZ hxW)) (qmul_canonical _ _))
   exact ((qmul_congr (.eqRefl _) zInv).eqTrans
-    ((qmul_commutative (qadd W (qmul x m)) P).eqTrans (qmul_add P W (qmul x m)))).eqTrans
-    (qadd_congr first second)
+    ((qmul_commutative (qadd W (qmul x (qnegative M))) P).eqTrans
+      (qmul_add P W (qmul x (qnegative M))))).eqTrans
+    (qadd_congr ((qmul_commutative P W).eqTrans ((qmul_congr (.eqRefl _) (qmul_commutative v w)).eqTrans
+        (qmul_roundtrip W w v vw (reciprocal_canonical x))))
+      (((qmul_commutative P (qmul x (qnegative M))).eqTrans ((qmul_shuffle x (qnegative M) v w).eqTrans
+        (qmul_congr xv (.eqRefl _)))).eqTrans
+        (((qmul_commutative qone (qmul (qnegative M) w)).eqTrans
+          (qmul_one_right _ (qmul_canonical _ _))).eqTrans (negative_product M w).eqSymm)))
 
 /-- `v - (v - E) = E` for canonical `v` and `E`. -/
 theorem sub_sub_cancel (v E : PTm n) (hv : Γ ⊢[PRAAx] canonical v)
-    (hE : Γ ⊢[PRAAx] canonical E) : Γ ⊢[PRAAx] qsub v (qsub v E) ≐ E := by
-  let d := qsub v E
-  have sum : Γ ⊢[PRAAx] v ≐ qadd d E :=
-    (add_sub_right E v hv).eqSymm.eqTrans (qadd_commutative E d)
-  exact (qsub_congr sum (.eqRefl d)).eqTrans (qadd_sub_cancel d E hE)
+    (hE : Γ ⊢[PRAAx] canonical E) : Γ ⊢[PRAAx] qsub v (qsub v E) ≐ E :=
+  (qsub_congr ((add_sub_right E v hv).eqSymm.eqTrans (qadd_commutative E (qsub v E)))
+    (.eqRefl _)).eqTrans (qadd_sub_cancel (qsub v E) E hE)
 
 /-- **The Euler operand against the pole model.** From the comparisons of a value with `x·W` and
 of a derivative with `W - x·M`, a lower bound for the value, an upper bound for the derivative,
@@ -111,40 +104,32 @@ theorem euler_against_pole_model (Gv Gd x W M E B Cap g Av Ad U Ae De : PTm n)
       ((Ad*(two*B)+Cap*((two*B)*B*Av))*De+((two*B)*Ae)*U) (U*De) := by
   let F := two*B
   let v := reciprocal x
-  let Y := qmul x W
-  let Z := qsub W (qmul x M)
-  let Q := quotient M W
-  let L := quotient Gd Gv
   have hF : Γ ⊢[PRAAx] le one F := positive_product _ _ Common.one_le_two hB
-  have model : Γ ⊢[PRAAx] lower Y one F :=
-    lower_after_relative_error Gv Y one B one hB (le_refl one) hGv
-      (distance_radius_mono Gv Y Av U (one*one) F hU hF
+  have hUD : Γ ⊢[PRAAx] le one (U*De) := positive_product _ _ hU hDe
+  have model : Γ ⊢[PRAAx] lower (qmul x W) one F :=
+    lower_after_relative_error Gv (qmul x W) one B one hB (le_refl one) hGv
+      (distance_radius_mono Gv (qmul x W) Av U (one*one) F hU hF
         (le_congr (.eqRefl _) (by ipra_ring) payV) val)
   have wFloor : Γ ⊢[PRAAx] lower W one F :=
     lower_congr (.eqRefl _) (.eqRefl _) (Common.mul_one_right F)
       (factor_lower W x one F one hF (le_refl one)
         (lower_congr (qmul_commutative x W) (.eqRefl _) (.eqRefl _) model) hx1)
-  have numerator : Γ ⊢[PRAAx] Z ≐ qadd W (qmul x (qnegative M)) :=
-    qadd_congr (.eqRefl W) ((negative_congr (qmul_commutative x M)).eqTrans
-      ((negative_product M x).eqTrans (qmul_commutative (qnegative M) x)))
-  have modelRead : Γ ⊢[PRAAx] quotient Z Y ≐ qsub v Q :=
-    (qmul_congr numerator (.eqRefl _)).eqTrans (pole_split x W M F g F hF hg hF wFloor hx model)
-  have close := quotient_distance Z Gd Y Gv Ad Av F B Cap U hF hB hU model hGv hGd
-    (distance_symmetric _ _ _ _ hU der) (distance_symmetric _ _ _ _ hU val)
-  have chart : Γ ⊢[PRAAx] distanceBounded L (qsub v Q) (Ad*F+Cap*(F*B*Av)) U :=
-    distance_symmetric _ _ _ _ hU
-      (distance_congr modelRead (.eqRefl _) (.eqRefl _) (.eqRefl _) close)
-  have compare := cancel_finite_factor M W E Ae De F hDe hF hE wFloor euler
-  have shift : Γ ⊢[PRAAx] distanceBounded (qsub v Q) (qsub v E) (zero+F*Ae) De :=
-    difference_distance v v Q E zero (F*Ae) De hDe (distance_refl_zero v De hDe) compare
-  have both := distance_triangle _ _ _ _ _ _ _ hU hDe chart shift
-  have flipped : Γ ⊢[PRAAx] distanceBounded (qsub v L) (qsub v (qsub v E))
-      (zero+((Ad*F+Cap*(F*B*Av))*De+(zero+F*Ae)*U)) (U*De) :=
-    difference_distance v v L (qsub v E) zero _ (U*De) (positive_product _ _ hU hDe)
-      (distance_refl_zero v (U*De) (positive_product _ _ hU hDe)) both
-  exact distance_symmetric _ _ _ _ (positive_product _ _ hU hDe)
+  have modelRead : Γ ⊢[PRAAx] quotient (qsub W (qmul x M)) (qmul x W) ≐ qsub v (quotient M W) :=
+    (qmul_congr (qadd_congr (.eqRefl W) ((negative_congr (qmul_commutative x M)).eqTrans
+      ((negative_product M x).eqTrans (qmul_commutative (qnegative M) x)))) (.eqRefl _)).eqTrans
+      (pole_split x W M F g F hF hg hF wFloor hx model)
+  have chart := distance_symmetric _ _ _ _ hU
+    (distance_congr modelRead (.eqRefl _) (.eqRefl _) (.eqRefl _)
+      (quotient_distance (qsub W (qmul x M)) Gd (qmul x W) Gv Ad Av F B Cap U hF hB hU model
+        hGv hGd (distance_symmetric _ _ _ _ hU der) (distance_symmetric _ _ _ _ hU val)))
+  have both := distance_triangle _ _ _ _ _ _ _ hU hDe chart
+    (difference_distance v v (quotient M W) E zero (F*Ae) De hDe (distance_refl_zero v De hDe)
+      (cancel_finite_factor M W E Ae De F hDe hF hE wFloor euler))
+  exact distance_symmetric _ _ _ _ hUD
     (distance_congr (.eqRefl _) (sub_sub_cancel v E (reciprocal_canonical x) hE)
       (show Γ ⊢[PRAAx] zero+((Ad*(two*B)+Cap*((two*B)*B*Av))*De+(zero+(two*B)*Ae)*U) ≐
-        (Ad*(two*B)+Cap*((two*B)*B*Av))*De+((two*B)*Ae)*U by ipra_ring) (.eqRefl _) flipped)
+        (Ad*(two*B)+Cap*((two*B)*B*Av))*De+((two*B)*Ae)*U by ipra_ring) (.eqRefl _)
+      (difference_distance v v (quotient Gd Gv) (qsub v E) zero _ (U*De) hUD
+        (distance_refl_zero v (U*De) hUD) both))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerPrincipalQuotient

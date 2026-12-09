@@ -86,14 +86,10 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- **The regularizing factor is the displacement from the pole.** -/
 theorem regularizing_factor_at (J z : PTm n) (hz : Γ ⊢[PRAAx] canonical z) :
-    Γ ⊢[PRAAx] regularizingFactor (anchor J) z ≐ qsub z (polePoint J) := by
-  let E := radiusPoint (monus (anchor J) one) one
-  let c := polePoint J
-  have split : Γ ⊢[PRAAx] qadd c (qsub z c) ≐ z := add_sub_right c z hz
-  exact (qadd_congr (.eqRefl E) split.eqSymm).eqTrans
-    ((qadd_associative E c (qsub z c)).eqSymm.eqTrans
-      ((qadd_congr (pole_factor_zero J) (.eqRefl (qsub z c))).eqTrans
-        (qzero_add _ (qsub_canonical z c))))
+    Γ ⊢[PRAAx] regularizingFactor (anchor J) z ≐ qsub z (polePoint J) :=
+  (qadd_congr (.eqRefl _) (add_sub_right (polePoint J) z hz).eqSymm).eqTrans
+    ((qadd_associative (radiusPoint (monus (anchor J) one) one) (polePoint J) (qsub z (polePoint J))).eqSymm.eqTrans
+      ((qadd_congr (pole_factor_zero J) (.eqRefl _)).eqTrans (qzero_add _ (qsub_canonical z _))))
 
 /-- The pole-corrected raw prefix is the displacement from the pole times the raw prefix, plus
 the boundary value. -/
@@ -103,12 +99,9 @@ theorem corrected_prefix_at (q J N K p a b u v den z : PTm n) (hz : Γ ⊢[PRAAx
         (boundaryValue q N (weightedPhase K p a b u v den N)) := by
   let W := rawHead N q K p a b u v den
   let E := radiusPoint (monus (anchor J) one) one
-  let B := boundaryValue q N (weightedPhase K p a b u v den N)
-  have add : Γ ⊢[PRAAx] qadd (qmul E W) (qmul z W) ≐ qmul (qadd E z) W :=
-    (qadd_congr (qmul_commutative E W) (qmul_commutative z W)).eqTrans
-      ((qmul_add W E z).eqSymm.eqTrans (qmul_commutative W (qadd E z)))
-  exact qadd_congr (add.eqTrans (qmul_congr (regularizing_factor_at J z hz) (.eqRefl W)))
-    (.eqRefl B)
+  exact qadd_congr (((qadd_congr (qmul_commutative E W) (qmul_commutative z W)).eqTrans
+    ((qmul_add W E z).eqSymm.eqTrans (qmul_commutative W (qadd E z)))).eqTrans
+      (qmul_congr (regularizing_factor_at J z hz) (.eqRefl W))) (.eqRefl _)
 
 private theorem query_canonical (J b H a j : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
     Γ ⊢[PRAAx] canonical (centeredQuery J a b j (b*H) b) :=
@@ -123,31 +116,24 @@ private theorem guards (J b H a j : PTm n) (hb : Γ ⊢[PRAAx] le one b) (ha : �
       bounded (centeredQuery J a b j (b*H) b)
         (NonprincipalTaylorWideWeight.radiusNumeratorAt 3
           (succ (succ (RetainedTaylorWideCutoffTail.reducedAnchor J)))) (num 4) := by
-  have hA := anchor_at_least_1024 (Γ := Γ) J
   have h12 : Γ ⊢[PRAAx] le (num 4+H) (anchor J) :=
     le_trans (add_le_add_left (num 4) hH)
-      (le_trans (le_of_eq_add (d := num 1012) (by ipra_ring)) hA)
-  have hHA : Γ ⊢[PRAAx] le H (anchor J) := le_trans (le_add_left H (num 4)) h12
+      (le_trans (le_of_eq_add (d := num 1012) (by ipra_ring)) (anchor_at_least_1024 J))
   have phase : Γ ⊢[PRAAx] bounded (ComplexPhase.coefficient j (b*H) b) H one :=
     vertex_ordinate_bound b H j hb hj
-  have can := GaussianRationalHorner.ofGaussian_canonical (Γ := Γ) (ComplexPhase.numerator j (b*H))
-    b hb
-  have imag := bound_congr
-    (GaussianDeterminantSignTransport.negative_involution (ordinate j (b*H) b) can)
-    (.eqRefl _) (.eqRefl _) (bounded_negative _ _ _ (le_refl one) phase)
-  have real : Γ ⊢[PRAAx] bounded (radiusPoint a b) (num 4) one :=
-    bounded_radius_mono _ _ _ _ _ hb (le_refl _)
-      (le_congr (Common.mul_one_right a).eqSymm (.eqRefl _) h4) (radius_bounded a b hb)
   have coord : Γ ⊢[PRAAx] bounded (coordinate a b j (b*H) b) (anchor J) one :=
-    bounded_radius_mono_one h12 (bounded_sum_one real imag)
+    bounded_radius_mono_one h12 (bounded_sum_one
+      (bounded_radius_mono _ _ _ _ _ hb (le_refl _)
+        (le_congr (Common.mul_one_right a).eqSymm (.eqRefl _) h4) (radius_bounded a b hb))
+      (bound_congr (GaussianDeterminantSignTransport.negative_involution (ordinate j (b*H) b)
+        (GaussianRationalHorner.ofGaussian_canonical _ b hb))
+        (.eqRefl _) (.eqRefl _) (bounded_negative _ _ _ (le_refl one) phase)))
   have half : Γ ⊢[PRAAx] le b (two*a) :=
     le_trans ha (le_congr (one_mul a) (.eqRefl _) (mul_le_mul_right a Common.one_le_two))
-  have hV := centered_vertex_quarter_gap_extended J b H a j hb half h4
-    (le_congr (.eqRefl _) (by ipra_ring) hj)
-    (le_trans hH (le_trans (le_of_eq_add (d := num 4) (by ipra_ring)) (le_add_left (num 12) J)))
   have inner := bound_congr (query_eq_vertex J b H a j hb).eqSymm (quarter_numerator J) (.eqRefl _)
-    hV
-  exact .andI (bounded_radius_mono_one hHA phase) (.andI coord inner)
+    (centered_vertex_quarter_gap_extended J b H a j hb half h4 (le_congr (.eqRefl _) (by ipra_ring) hj)
+      (le_trans hH (le_trans (le_of_eq_add (d := num 4) (by ipra_ring)) (le_add_left (num 12) J))))
+  exact .andI (bounded_radius_mono_one (le_trans (le_add_left H (num 4)) h12) phase) (.andI coord inner)
 
 /-- **Stage agreement at a vertex.** The source values at two late stages are within `2 / 2^v`
 of each other. -/
@@ -159,17 +145,14 @@ theorem vertex_values_at_later_stages (v q J b H a j k l : PTm n)
     (hl : Γ ⊢[PRAAx] le (queryStage q J v a j (b*H)) l) :
     Γ ⊢[PRAAx] distanceBounded (evaluate (source q J k) (centeredVertex J b H a j))
       (evaluate (source q J l) (centeredVertex J b H a j)) two (unit v) := by
-  let x := centeredQuery J a b j (b*H) b
   have eq := query_eq_vertex (Γ := Γ) J b H a j hb
   have left : Γ ⊢[PRAAx] le b (num 32*a) :=
-    le_trans ha (le_congr (one_mul a) (.eqRefl _)
-      (mul_le_mul_right a (Common.one_le_succ (num 31))))
-  have inner : Γ ⊢[PRAAx] bounded x (RetainedTaylorDegreeBudget.innerNumerator J) (num 128) :=
-    bound_congr eq.eqSymm (.eqRefl _) (.eqRefl _) (equivalent_inner_radius J _
-      (centered_vertex_inner_disk J b H a j hb left h4 (le_congr (.eqRefl _) (by ipra_ring) hj) hH))
+    le_trans ha (le_congr (one_mul a) (.eqRefl _) (mul_le_mul_right a (Common.one_le_succ (num 31))))
   have obs (r : PTm n) (hr : Γ ⊢[PRAAx] le (queryStage q J v a j (b*H)) r) :=
-    later_at_query q J v a b j (b*H) b r hq hb hb left inner hr
-  have read (r : PTm n) : Γ ⊢[PRAAx] principalValue q J r x ≐
+    later_at_query q J v a b j (b*H) b r hq hb hb left
+      (bound_congr eq.eqSymm (.eqRefl _) (.eqRefl _) (equivalent_inner_radius J _
+        (centered_vertex_inner_disk J b H a j hb left h4 (le_congr (.eqRefl _) (by ipra_ring) hj) hH))) hr
+  have read (r : PTm n) : Γ ⊢[PRAAx] principalValue q J r (centeredQuery J a b j (b*H) b) ≐
       evaluate (source q J r) (centeredVertex J b H a j) :=
     evaluate_congr (scheduled_table_at q J r) eq
   have hU := unit_positive (Γ := Γ) v
@@ -192,11 +175,10 @@ theorem prescribed_vertex_value (q J u steps K p b H a j : PTm n)
       (unit (prescribedStage q J L)) := by
   intro L x
   have admits := guards J b H a j hb ha h4 hj hH
-  have d := against_prescribed q J L steps K p a b j (b*H) b hq (report_length_large u) hb hb ha
-    admits.andE₁ admits.andE₂.andE₁ admits.andE₂.andE₂ hp hK
-  have read := (source_value q J L x).eqSymm.eqTrans
-    (evaluate_congr (.eqRefl _) (query_eq_vertex J b H a j hb))
-  exact distance_congr (.eqRefl _) read (.eqRefl _) (.eqRefl _) d
+  exact distance_congr (.eqRefl _) ((source_value q J L x).eqSymm.eqTrans
+    (evaluate_congr (.eqRefl _) (query_eq_vertex J b H a j hb))) (.eqRefl _) (.eqRefl _)
+    (against_prescribed q J L steps K p a b j (b*H) b hq (report_length_large u) hb hb ha
+      admits.andE₁ admits.andE₂.andE₁ admits.andE₂.andE₂ hp hK)
 
 /-- The cost of replacing a late length by the gap cutoff and removing the boundary value, for a
 displacement from the pole of size at most `C`. -/
@@ -213,20 +195,16 @@ theorem corrected_against_raw_product_at (q J K p b H a j R N t C : PTm n)
       (qmul (qsub x (polePoint J)) (rawHead (cutoff R t) q K p a b j (b*H) b)) (tailCost C R)
       (unit t) := by
   intro x
-  let D := qsub x (polePoint J)
-  let U := unit t
-  let W := rawHead (cutoff R t) q K p a b j (b*H) b
-  let E := boundaryValue q N (weightedPhase K p a b j (b*H) b N)
   have ht := unit_positive (Γ := Γ) t
-  have raw := PrincipalWeightedDyadicRows.raw_tail q K p a b j (b*H) b R N t hq hP hb hg hb hR hN
-  have prod := distance_mul_left_one ht hC raw
-  have boundary : Γ ⊢[PRAAx] distanceBounded E qzero two U :=
-    (distance_zero_iff E two U ht).iffMpr
-      (boundary_at_rate q K p a b j (b*H) b R N t hq hP hb hb hg hN)
   exact distance_congr (corrected_prefix_at q J N K p a b j (b*H) b x
     (query_canonical J b H a j hb)).eqSymm
-    (qadd_zero_right (qmul D W) (qmul_canonical _ _)) (.eqRefl _) (.eqRefl _)
-    (sum_distance _ _ _ _ _ _ _ ht prod boundary)
+    (qadd_zero_right (qmul _ (rawHead (cutoff R t) q K p a b j (b*H) b)) (qmul_canonical _ _))
+    (.eqRefl _) (.eqRefl _)
+    (sum_distance _ _ _ _ _ _ _ ht
+      (distance_mul_left_one ht hC
+        (PrincipalWeightedDyadicRows.raw_tail q K p a b j (b*H) b R N t hq hP hb hg hb hR hN))
+      ((distance_zero_iff _ two (unit t) ht).iffMpr
+        (boundary_at_rate q K p a b j (b*H) b R N t hq hP hb hb hg hN)))
 
 /-- The stage of the auxiliary report whose prescribed length carries the comparison. -/
 def referenceIndex (r q J a tpos tneg : PTm n) : PTm n :=
@@ -238,12 +216,10 @@ def witnessLength (r q J a tpos tneg : PTm n) : PTm n :=
 
 private theorem reference_late (r q J a tpos tneg : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] le (referenceIndex r q J a tpos tneg)
-      (prescribedStage q J (witnessLength r q J a tpos tneg)) := by
-  let v := referenceIndex r q J a tpos tneg
-  let L := witnessLength r q J a tpos tneg
-  have h : Γ ⊢[PRAAx] le one (prescribedStage q J L) :=
-    le_trans Common.one_le_two (le_add_right two _)
-  exact le_congr (.eqRefl _) (Common.pos_of_one_le h).eqSymm (report_stage_late q J v hq)
+      (prescribedStage q J (witnessLength r q J a tpos tneg)) :=
+  le_congr (.eqRefl _) (Common.pos_of_one_le (le_trans Common.one_le_two (le_add_right two _) :
+    Γ ⊢[PRAAx] le one (prescribedStage q J (witnessLength r q J a tpos tneg)))).eqSymm
+    (report_stage_late q J _ hq)
 
 /-- **The source value against the raw prefix at a complex vertex.** At a vertex
 `z = centeredVertex J b H a j` with `1 ≤ a/b ≤ 4`, `H ≤ 8`, a gap `R` and `|z - c| ≤ C`, the value
@@ -268,44 +244,37 @@ theorem report_against_raw_product_at (r q J u steps K p b H a j R t C : PTm n)
       (qmul (qsub z (centeredVertex J one zero one zero))
         (rawHead (cutoff R t) q K p a b j (b*H) b)) (num 4) (unit r) := by
   intro z
-  let x := centeredQuery J a b j (b*H) b
-  let c := centeredVertex J one zero one zero
   let v := referenceIndex r q J a j (b*H)
-  let L := witnessLength r q J a j (b*H)
-  let P := unit (prescribedStage q J L)
+  let P := unit (prescribedStage q J (witnessLength r q J a j (b*H)))
   let Q := unit t
   let U := unit r
-  let C₀ := cost q J
-  let W := rawHead (cutoff R t) q K p a b j (b*H) b
   have hP' : Γ ⊢[PRAAx] le one P := unit_positive _
   have hQ : Γ ⊢[PRAAx] le one Q := unit_positive t
   have hU : Γ ⊢[PRAAx] le one U := unit_positive r
-  have xz := query_eq_vertex (Γ := Γ) J b H a j hb
-  have displacement : Γ ⊢[PRAAx] qsub x (polePoint J) ≐ qsub z c :=
-    qsub_congr xz (pole_point_eq_vertex J)
+  have displacement : Γ ⊢[PRAAx] qsub (centeredQuery J a b j (b*H) b) (polePoint J) ≐
+      qsub z (centeredVertex J one zero one zero) :=
+    qsub_congr (query_eq_vertex J b H a j hb) (pole_point_eq_vertex J)
   have hH' : Γ ⊢[PRAAx] le H (J+num 8) := le_trans hH (le_add_left (num 8) J)
-  have kLate : Γ ⊢[PRAAx] le (queryStage q J r a j (b*H)) (reportStage q J u) :=
-    le_trans hu (report_stage_late q J u hq)
-  have lLate : Γ ⊢[PRAAx] le (queryStage q J r a j (b*H)) (reportStage q J v) :=
-    le_trans (le_add_right _ _) (report_stage_late q J v hq)
-  have agree := vertex_values_at_later_stages r q J b H a j (reportStage q J u)
-    (reportStage q J v) hq hb ha h4 hj hH' kLate lLate
-  have first := prescribed_vertex_value q J v steps K p b H a j hq hb ha h4 hj hH hp hK
-  have second := corrected_against_raw_product_at q J K p b H a j R _ t C hq hb hP hR hg hN
-    (bound_congr displacement.eqSymm (.eqRefl _) (.eqRefl _) hC)
   have raw : Γ ⊢[PRAAx] distanceBounded (evaluate (source q J (reportStage q J v)) z)
-      (qmul (qsub z c) W) (C₀*Q+tailCost C R*P) (P*Q) :=
-    distance_congr (.eqRefl _) (qmul_congr displacement (.eqRefl W)) (.eqRefl _) (.eqRefl _)
-      (distance_triangle _ _ _ _ _ _ _ hP' hQ (distance_symmetric _ _ _ _ hP' first) second)
-  have payC : Γ ⊢[PRAAx] le (C₀*U) P :=
-    le_trans (le_congr (mul_comm _ _) (pw_add two r (binaryLength C₀)).eqSymm
-      (mul_le_mul_left U (binary_length_correct C₀).andE₁))
+      (qmul (qsub z (centeredVertex J one zero one zero)) (rawHead (cutoff R t) q K p a b j (b*H) b))
+      (cost q J*Q+tailCost C R*P) (P*Q) :=
+    distance_congr (.eqRefl _) (qmul_congr displacement (.eqRefl _)) (.eqRefl _) (.eqRefl _)
+      (distance_triangle _ _ _ _ _ _ _ hP' hQ
+        (distance_symmetric _ _ _ _ hP' (prescribed_vertex_value q J v steps K p b H a j hq hb ha h4 hj hH hp hK))
+        (corrected_against_raw_product_at q J K p b H a j R _ t C hq hb hP hR hg hN
+          (bound_congr displacement.eqSymm (.eqRefl _) (.eqRefl _) hC)))
+  have payC : Γ ⊢[PRAAx] le (cost q J*U) P :=
+    le_trans (le_congr (mul_comm _ _) (pw_add two r (binaryLength (cost q J))).eqSymm
+      (mul_le_mul_left U (binary_length_correct (cost q J)).andE₁))
       (unit_monotone (le_trans (le_add_left _ _) (reference_late r q J a j (b*H) hq)))
-  have paid : Γ ⊢[PRAAx] le ((C₀*Q+tailCost C R*P)*U) (two*(P*Q)) :=
+  have paid : Γ ⊢[PRAAx] le ((cost q J*Q+tailCost C R*P)*U) (two*(P*Q)) :=
     le_congr (by ipra_ring) (by ipra_ring)
       (Common.add_le_add (mul_le_mul_right Q payC) (mul_le_mul_left P hshell))
-  have cut := distance_radius_mono _ _ _ _ two U (positive_product _ _ hP' hQ) hU paid raw
   exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-    (distance_triangle_same _ _ _ _ _ _ hU agree cut)
+    (distance_triangle_same _ _ _ _ _ _ hU
+      (vertex_values_at_later_stages r q J b H a j (reportStage q J u) (reportStage q J v)
+        hq hb ha h4 hj hH' (le_trans hu (report_stage_late q J u hq))
+        (le_trans (le_add_right _ _) (report_stage_late q J v hq)))
+      (distance_radius_mono _ _ _ _ two U (positive_product _ _ hP' hQ) hU paid raw))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerPrincipalValue

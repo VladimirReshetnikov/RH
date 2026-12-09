@@ -103,32 +103,17 @@ theorem displacement_represents (J S H i j : PTm n) (hS : Γ ⊢[PRAAx] le one S
     Γ ⊢[PRAAx] represents
       (qsub (centeredVertex J S H i j) (centeredVertex J one zero one zero))
       (axisDisplacement S H i j) S := by
-  let z := centeredVertex J one zero one zero
-  let w := centeredVertex J S H i j
-  let a := vertexNumerator J S H i j
-  let b := scale S (vertexNumerator J one zero one zero)
-  let r := axisDisplacement S H i j
-  have bz : Γ ⊢[PRAAx] represents z b S :=
-    represents_congr (.eqRefl _) (GaussianRootAlgebra.equal_refl _) (one_mul _)
-      (represents_rescale _ _ _ S (centered_vertex_represents J one zero one zero (le_refl _)))
-  have same : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (GaussianRootAlgebra.sub a b) r := by
+  have same : Γ ⊢[PRAAx] GaussianRootAlgebra.equal
+      (GaussianRootAlgebra.sub (vertexNumerator J S H i j)
+        (scale S (vertexNumerator J one zero one zero)))
+      (axisDisplacement S H i j) := by
     apply equal_of_values
-    · dsimp only [b]
-      rw [re_sub,re_scale]
-      dsimp only [a,r,axisDisplacement,vertexNumerator]
-      rw [eval_re_code,eval_re_code,eval_re_code]
-      simp only [ZT.toZ]
-      ipra_simps
-      ring
-    · dsimp only [b]
-      rw [im_sub,im_scale]
-      dsimp only [a,r,axisDisplacement,vertexNumerator]
-      rw [eval_im_code,eval_im_code,eval_im_code]
-      simp only [ZT.toZ]
-      ipra_simps
-      ring
-  exact represents_congr (.eqRefl _) same (.eqRefl _) (qsub_represents w z a b S hS
-    (centered_vertex_represents J S H i j hS) bz)
+    · rw [re_sub, re_scale]; simp only [axisDisplacement, vertexNumerator]; rw [eval_re_code, eval_re_code, eval_re_code]; simp only [ZT.toZ]; ipra_simps; ring
+    · rw [im_sub, im_scale]; simp only [axisDisplacement, vertexNumerator]; rw [eval_im_code, eval_im_code, eval_im_code]; simp only [ZT.toZ]; ipra_simps; ring
+  exact represents_congr (.eqRefl _) same (.eqRefl _) (qsub_represents _ _ _ _ S hS
+    (centered_vertex_represents J S H i j hS)
+    (represents_congr (.eqRefl _) (GaussianRootAlgebra.equal_refl _) (one_mul _)
+      (represents_rescale _ _ _ S (centered_vertex_represents J one zero one zero (le_refl _)))))
 
 /-- A vertex outside the disk of radius `1/g` has displacement at least `1/g` from the pole. -/
 theorem displacement_lower (J S H i j g : PTm n) (hS : Γ ⊢[PRAAx] le one S)
@@ -184,18 +169,10 @@ theorem principal_column_at_vertex (q J u steps K p b H a j R t D B s l r N g : 
         ((two*poleDenominator q)*num 3)*unit l)
       (unit l*unit r) := by
   intro X z
-  let c := centeredVertex J one zero one zero
-  let k := reportStage q J u
   let T := b*D
-  let z' := forwardVertex J b H a j D
-  let x := qsub z c
-  let h := radiusPoint one D
-  let W := rawHead X q K p a b j (b*H) b
-  let M := logHead X q K p a b j (b*H) b
-  let E := eulerPrefix q p K p a b j (b*H) b X zero
+  let x := qsub z (centeredVertex J one zero one zero)
   let B₀ := poleDenominator q
   have hB₀ : Γ ⊢[PRAAx] le one B₀ := positive_product _ _ (Common.one_le_succ (num 7)) hq
-  have hT : Γ ⊢[PRAAx] le one T := positive_product _ _ hb hD
   have hba : Γ ⊢[PRAAx] le b a := le_of_lt ha
   have a4 : Γ ⊢[PRAAx] le a (num 4*b) := le_trans h3 (mul_le_mul_right b (le_succ_self (num 3)))
   have half : Γ ⊢[PRAAx] le b (two*a) :=
@@ -205,47 +182,40 @@ theorem principal_column_at_vertex (q J u steps K p b H a j R t D B s l r N g : 
     le_trans (positive_product _ _ hB₀ (Common.one_le_succ _)) hN
   have hx1 : Γ ⊢[PRAAx] bounded x one one :=
     bounded_radius_mono_den (le_refl one) hNpos (distance_to_axis J b H a j N hb hNpos near)
-  have hx : Γ ⊢[PRAAx] lower x one g := displacement_lower J b H a j g hb hg apart
-  have hC₀ : Γ ⊢[PRAAx] bounded x (one+one) one :=
-    bounded_radius_mono_one (le_add_right one one) hx1
-  have shift : Γ ⊢[PRAAx] qsub z' c ≐ qadd x h :=
-    (difference_chain z' z c).eqSymm.eqTrans
+  have hC₁ : Γ ⊢[PRAAx] bounded (qsub (forwardVertex J b H a j D) (centeredVertex J one zero one zero))
+      (one+one) one :=
+    bound_congr ((difference_chain (forwardVertex J b H a j D) z _).eqSymm.eqTrans
       ((qadd_congr (forward_increment_at J b H a j D hb hD) (.eqRefl x)).eqTrans
-        (qadd_commutative h x))
-  have hh : Γ ⊢[PRAAx] bounded h one one :=
-    bounded_radius_mono_den (le_refl one) hD (radius_bounded one D hD)
-  have hC₁ : Γ ⊢[PRAAx] bounded (qsub z' c) (one+one) one :=
-    bound_congr shift.eqSymm (.eqRefl _) (.eqRefl _) (bounded_sum_one hx1 hh)
-  have futureGap : Γ ⊢[PRAAx] gap R (a*D+b) T := by
-    have step := mul_le_mul_right D hgap.andE₂
-    exact .andI (le_trans (mul_le_mul_right D hba) (le_add_right (a*D) b))
+        (qadd_commutative _ x))).eqSymm (.eqRefl _) (.eqRefl _)
+      (bounded_sum_one hx1 (bounded_radius_mono_den (le_refl one) hD (radius_bounded one D hD)))
+  have futureGap : Γ ⊢[PRAAx] gap R (a*D+b) T :=
+    .andI (le_trans (mul_le_mul_right D hba) (le_add_right (a*D) b))
       (le_trans (le_congr (show Γ ⊢[PRAAx] succ R*b*D ≐ succ R*(b*D) by ipra_ring) (.eqRefl _)
-        step)
+        (mul_le_mul_right D hgap.andE₂))
         (le_congr (.eqRefl _) (show Γ ⊢[PRAAx] R*a*D+R*b ≐ R*(a*D+b) by ipra_ring)
           (le_add_right (R*a*D) (R*b))))
   have chart0 := report_against_raw_product_at s q J u steps K p b H a j R t (one+one) hq hb hba
-    a4 hj hH hP hR hgap hC₀ hu₀ hshell hN₀ hp₀ hK₀
+    a4 hj hH hP hR hgap (bounded_radius_mono_one (le_add_right one one) hx1) hu₀ hshell hN₀ hp₀ hK₀
   have chart1 := report_against_raw_product_at s q J u steps K p T H (a*D+b) (j*D) R t (one+one)
-    hq hT (le_trans (mul_le_mul_right D hba) (le_add_right (a*D) b))
+    hq (positive_product _ _ hb hD) (le_trans (mul_le_mul_right D hba) (le_add_right (a*D) b))
     (forward_chart_guard a b D h3 hD)
     (le_congr (.eqRefl _) (show Γ ⊢[PRAAx] two*(b*H)*D ≐ two*((b*D)*H) by ipra_ring)
       (mul_le_mul_right D hj))
     hH hP hR futureGap hC₁ hu₁ hshell hN₁ hp₁ hK₁
-  have xCap : Γ ⊢[PRAAx] bounded x (num 3) one :=
-    bounded_radius_mono_one (Common.one_le_succ two) hx1
-  have der := derivative_against_raw_slope_at q J k K p b H a j D B X s l hq hb hba h3 hj hH' hD
-    hP hXB hBD hKstep xCap chart0 chart1 payValue payDelta logPay meshPay
+  have der := derivative_against_raw_slope_at q J (reportStage q J u) K p b H a j D B X s l
+    hq hb hba h3 hj hH' hD hP hXB hBD hKstep
+    (bounded_radius_mono_one (Common.one_le_succ two) hx1) chart0 chart1 payValue payDelta logPay meshPay
   have guard := principal_guard q J u b H a j N hq hb hH' half a4 hj hN near
-  have zIn : Γ ⊢[PRAAx] bounded z (PrincipalRightUniformDerivative.innerNumerator J) (num 8) :=
-    centered_vertex_three_eighths_gap J b H a j hb half a4
-      (le_congr (.eqRefl _) (by ipra_ring) hj) hH'
-  have capD := scheduled_derivative_bounded q J k z hq zIn
+  have capD := scheduled_derivative_bounded q J (reportStage q J u) z hq
+    (centered_vertex_three_eighths_gap J b H a j hb half a4 (le_congr (.eqRefl _) (by ipra_ring) hj) hH')
   have val := distance_radius_mono_den (unit_positive l) (unit_monotone hls) chart0
   have euler := prefix_product_against_logHead r q K p a b j (b*H) b X hq hb ha hb hXe hpe hKe
-  have hE : Γ ⊢[PRAAx] canonical E := sum_canonical _ _ _
-  exact euler_against_pole_model (evaluate (source q J k) z)
-    (GaussianRationalHornerDerivative.evaluate (source q J k) z) x W M E B₀ (derivativeCap q J) g
+  exact euler_against_pole_model (evaluate (source q J (reportStage q J u)) z)
+    (GaussianRationalHornerDerivative.evaluate (source q J (reportStage q J u)) z) x
+    (rawHead X q K p a b j (b*H) b) (logHead X q K p a b j (b*H) b)
+    (eulerPrefix q p K p a b j (b*H) b X zero) B₀ (derivativeCap q J) g
     (num 4) (num 12) (unit l) (num 3) (unit r) hB₀ hg (unit_positive l) (unit_positive r)
-    guard.andE₁ capD hx hx1 hE val der payFloor euler
+    guard.andE₁ capD (displacement_lower J b H a j g hb hg apart) hx1 (sum_canonical _ _ _)
+    val der payFloor euler
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerPrincipalColumn

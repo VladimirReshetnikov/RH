@@ -74,38 +74,25 @@ def forwardVertex (J b H a j D : PTm n) : PTm n := centeredVertex J (b*D) H (a*D
 private theorem same_mesh_increment (J T H i j g : PTm n) (hT : Γ ⊢[PRAAx] le one T) :
     Γ ⊢[PRAAx] qsub (centeredVertex J T H (i+g) j) (centeredVertex J T H i j) ≐
       radiusPoint g T := by
-  let z := centeredVertex J T H i j
-  let w := centeredVertex J T H (i+g) j
-  have rep := qsub_represents _ _ _ _ T hT
-    (centered_vertex_represents J T H (i+g) j hT) (centered_vertex_represents J T H i j hT)
   have e : Γ ⊢[PRAAx] GaussianRootAlgebra.equal
       (GaussianRootAlgebra.sub (vertexNumerator J T H (i+g) j) (vertexNumerator J T H i j))
       (radiusNumerator g) := by
     apply equal_of_values
-    · rw [re_sub]
-      simp only [vertexNumerator,radiusNumerator,eval_re_code]
-      simp only [ZT.toZ,ZT.ofNat]
-      try ipra_simps
-      ring
-    · rw [im_sub]
-      simp only [vertexNumerator,radiusNumerator,eval_im_code]
-      simp only [ZT.toZ,ZT.ofNat]
-      try ipra_simps
-      ring
-  exact canonical_unique _ _ _ _ (qsub_canonical w z) (ofGaussian_canonical _ _ hT) hT
-    (represents_congr (.eqRefl _) e (.eqRefl _) rep) (radius_represents g T hT)
+    · rw [re_sub]; simp only [vertexNumerator,radiusNumerator,eval_re_code]; simp only [ZT.toZ,ZT.ofNat]; try ipra_simps; ring
+    · rw [im_sub]; simp only [vertexNumerator,radiusNumerator,eval_im_code]; simp only [ZT.toZ,ZT.ofNat]; try ipra_simps; ring
+  exact canonical_unique _ _ _ _ (qsub_canonical _ _) (ofGaussian_canonical _ _ hT) hT
+    (represents_congr (.eqRefl _) e (.eqRefl _)
+      (qsub_represents _ _ _ _ T hT (centered_vertex_represents J T H (i+g) j hT)
+        (centered_vertex_represents J T H i j hT)))
+    (radius_represents g T hT)
 
 /-- **The forward vertex is `1/D` to the right of the vertex.** -/
 theorem forward_increment_at (J b H a j D : PTm n) (hb : Γ ⊢[PRAAx] le one b)
     (hD : Γ ⊢[PRAAx] le one D) :
-    Γ ⊢[PRAAx] qsub (forwardVertex J b H a j D) (centeredVertex J b H a j) ≐ radiusPoint one D := by
-  have hT := positive_product (Γ := Γ) b D hb hD
-  have scaled : Γ ⊢[PRAAx] centeredVertex J b H a j ≐ centeredVertex J (b*D) H (a*D) (j*D) :=
-    centered_vertex_scale J b H a j D hb hD
-  have radius : Γ ⊢[PRAAx] radiusPoint b (b*D) ≐ radiusPoint one D :=
-    (radius_congr (one_mul b).eqSymm (mul_comm b D)).eqTrans (radius_rescale one D b hD hb)
-  exact (qsub_congr (.eqRefl _) scaled).eqTrans
-    ((same_mesh_increment J (b*D) H (a*D) (j*D) b hT).eqTrans radius)
+    Γ ⊢[PRAAx] qsub (forwardVertex J b H a j D) (centeredVertex J b H a j) ≐ radiusPoint one D :=
+  (qsub_congr (.eqRefl _) (centered_vertex_scale J b H a j D hb hD)).eqTrans
+    ((same_mesh_increment J (b*D) H (a*D) (j*D) b (positive_product _ _ hb hD)).eqTrans
+      ((radius_congr (one_mul b).eqSymm (mul_comm b D)).eqTrans (radius_rescale one D b hD hb)))
 
 /-- **Rescaling the ordinate of the raw prefix.** -/
 theorem raw_head_scaled (X q K p a b u v den D : PTm n)
@@ -114,16 +101,15 @@ theorem raw_head_scaled (X q K p a b u v den D : PTm n)
   unfold rawHead
   refine GaussianRationalFiniteSum.sum_congr_bounded _ _ X _ _ (.allI (.impI ?_))
   let sh (z : PTm n) := Syn.shift z
-  let i : PTm (n+1) := var 0
-  let Δ := lt i (sh X)::Γ.map Fm.shift
-  have first := body_at (Γ := Δ) (unitTable (sh q)) (sh q) (sh K) (sh p) (sh a) (sh b) (sh u)
-    (sh v) (sh den) i
-  have last := body_at (Γ := Δ) (unitTable (sh q)) (sh q) (sh K) (sh p) (sh a) (sh b)
-    (sh u*sh D) (sh v*sh D) (sh den*sh D) i
-  have scaled := weighted_phase_scaled (Γ := Δ) (sh K) (sh p) (sh a) (sh b) (sh u) (sh v) (sh den)
-    (sh D) (succ i) (Order.shift_one_le hden).wk (Order.shift_one_le hD).wk
-  simpa only [sh,Δ,i,Syn.shift,subst_tableData,subst_unitTable,PTm.subst_mul]
-    using first.eqTrans ((qmul_congr (.eqRefl _) scaled).eqTrans last.eqSymm)
+  let Δ := lt (var (n := n+1) 0) (sh X)::Γ.map Fm.shift
+  simpa only [sh,Δ,Syn.shift,subst_tableData,subst_unitTable,PTm.subst_mul] using
+    (body_at (Γ := Δ) (unitTable (sh q)) (sh q) (sh K) (sh p) (sh a) (sh b) (sh u) (sh v)
+      (sh den) (var 0)).eqTrans
+      ((qmul_congr (.eqRefl _) (weighted_phase_scaled (Γ := Δ) (sh K) (sh p) (sh a) (sh b) (sh u)
+        (sh v) (sh den) (sh D) (succ (var 0)) (Order.shift_one_le hden).wk
+        (Order.shift_one_le hD).wk)).eqTrans
+        (body_at (Γ := Δ) (unitTable (sh q)) (sh q) (sh K) (sh p) (sh a) (sh b) (sh u*sh D)
+          (sh v*sh D) (sh den*sh D) (var 0)).eqSymm)
 
 /-- **The derivative of the principal source against the pole-corrected slope of the raw
 prefix.** At a vertex `z` with `1 ≤ a/b ≤ 3`, `|z - c| ≤ 3`, from the two value comparisons at
@@ -154,67 +140,55 @@ theorem derivative_against_raw_slope_at (q J k K p b H a j D B X s l : PTm n)
       (qsub (rawHead X q K p a b j (b*H) b) (qmul (qsub z c) (logHead X q K p a b j (b*H) b)))
       (num 12) (unit l) := by
   intro z c
-  let C := source q J k
   let T := b*D
   let z' := forwardVertex J b H a j D
-  let x := qsub z c
-  let h := radiusPoint one D
   let U := unit l
-  let W := rawHead X q K p a b j (b*H) b
-  let W' := rawHead X q K p (a*D+b) T j (b*H) b
-  let M := logHead X q K p a b j (b*H) b
   have hT : Γ ⊢[PRAAx] le one T := positive_product _ _ hb hD
   have hU : Γ ⊢[PRAAx] le one U := unit_positive l
   have hs : Γ ⊢[PRAAx] le one (unit s) := unit_positive s
   have step := forward_increment_at (Γ := Γ) J b H a j D hb hD
-  have shift : Γ ⊢[PRAAx] qsub z' c ≐ qadd x h :=
-    (difference_chain z' z c).eqSymm.eqTrans
-      ((qadd_congr step (.eqRefl x)).eqTrans (qadd_commutative h x))
-  have headEq : Γ ⊢[PRAAx] rawHead X q K p (a*D+b) T (j*D) (T*H) T ≐ W' := by
-    have e : Γ ⊢[PRAAx] rawHead X q K p (a*D+b) T (j*D) (T*H) T ≐
-        rawHead X q K p (a*D+b) T (j*D) ((b*H)*D) (b*D) := by
+  have headEq : Γ ⊢[PRAAx] rawHead X q K p (a*D+b) T (j*D) (T*H) T ≐
+      rawHead X q K p (a*D+b) T j (b*H) b :=
+    ((by
       ipra_congr (rawHead (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7)
         (var 8) : PTm 9)
         with [.eqRefl _,.eqRefl _,.eqRefl _,.eqRefl _,.eqRefl _,.eqRefl _,.eqRefl _,
           (show Γ ⊢[PRAAx] (b*D)*H ≐ (b*H)*D by ipra_ring),.eqRefl _]
-        using [PrincipalTaylorCommonRowError.subst_rawHead]
-    exact e.eqTrans (raw_head_scaled X q K p (a*D+b) T j (b*H) b D hb hD).eqSymm
-  have chart1' : Γ ⊢[PRAAx] distanceBounded (evaluate C z') (qmul (qadd x h) W') (num 4) (unit s) :=
-    distance_congr (.eqRefl _) (qmul_congr shift headEq) (.eqRefl _) (.eqRefl _) chart1
-  have divided := distance_mul_left_one hs (radius_bounded D one (le_refl _))
-    (difference_distance _ _ _ _ (num 4) (num 4) (unit s) hs chart1' chart0)
-  have valueErr := distance_radius_mono _ _ _ _ two U hs hU payValue divided
-  have bare := principal_prefix_step q K p a b j (b*H) b D B X hq hP hb ha hb hD hXB hBD hK
-  have bareErr := distance_radius_mono _ _ _ _ two U
-    (positive_product _ _ hD (unit_positive p)) hU payDelta bare
-  have logBound := log_head_bound X q K p a b j (b*H) b B hq hP hb ha hb hXB
-  have wCan : Γ ⊢[PRAAx] canonical W' := sum_canonical _ _ _
-  have raw := corrected_slope_step D x W W' M (two*B*(one+B)) U hD hU wCan xCap logBound logPay
-    bareErr
+        using [PrincipalTaylorCommonRowError.subst_rawHead] :
+      Γ ⊢[PRAAx] rawHead X q K p (a*D+b) T (j*D) (T*H) T ≐
+        rawHead X q K p (a*D+b) T (j*D) ((b*H)*D) (b*D))).eqTrans
+      (raw_head_scaled X q K p (a*D+b) T j (b*H) b D hb hD).eqSymm
+  have valueErr := distance_radius_mono _ _ _ _ two U hs hU payValue
+    (distance_mul_left_one hs (radius_bounded D one (le_refl _))
+      (difference_distance _ _ _ _ (num 4) (num 4) (unit s) hs
+        (distance_congr (.eqRefl _) (qmul_congr ((difference_chain z' z c).eqSymm.eqTrans
+          ((qadd_congr step (.eqRefl _)).eqTrans (qadd_commutative _ (qsub z c)))) headEq)
+          (.eqRefl _) (.eqRefl _) chart1) chart0))
+  have raw := corrected_slope_step D (qsub z c) (rawHead X q K p a b j (b*H) b)
+    (rawHead X q K p (a*D+b) T j (b*H) b) (logHead X q K p a b j (b*H) b)
+    (two*B*(one+B)) U hD hU (sum_canonical _ _ _) xCap
+    (log_head_bound X q K p a b j (b*H) b B hq hP hb ha hb hXB) logPay
+    (distance_radius_mono _ _ _ _ two U (positive_product _ _ hD (unit_positive p)) hU payDelta
+      (principal_prefix_step q K p a b j (b*H) b D B X hq hP hb ha hb hD hXB hBD hK))
   have half : Γ ⊢[PRAAx] le b (two*a) :=
     le_trans ha (le_congr (one_mul a) (.eqRefl _) (mul_le_mul_right a Common.one_le_two))
-  have a4 : Γ ⊢[PRAAx] le a (num 4*b) := le_trans h3 (mul_le_mul_right b (le_succ_self (num 3)))
-  have zIn : Γ ⊢[PRAAx] bounded z (innerNumerator J) (num 8) :=
-    centered_vertex_three_eighths_gap J b H a j hb half a4
-      (le_congr (.eqRefl _) (by ipra_ring) hj) hH
   have halfT : Γ ⊢[PRAAx] le T (two*(a*D+b)) :=
-    le_trans (mul_le_mul_right D ha)
-      (le_trans (le_add_right (a*D) b)
-        (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (a*D+b) Common.one_le_two)))
-  have zIn' : Γ ⊢[PRAAx] bounded z' (innerNumerator J) (num 8) :=
-    centered_vertex_three_eighths_gap J T H (a*D+b) (j*D) hT halfT
+    le_trans (mul_le_mul_right D ha) (le_trans (le_add_right (a*D) b)
+      (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (a*D+b) Common.one_le_two)))
+  have chart := scheduled_adjacent_derivative_error q J k z z' D hq hD
+    (centered_vertex_three_eighths_gap J b H a j hb half
+      (le_trans h3 (mul_le_mul_right b (le_succ_self (num 3))))
+      (le_congr (.eqRefl _) (by ipra_ring) hj) hH)
+    (centered_vertex_three_eighths_gap J T H (a*D+b) (j*D) hT halfT
       (forward_chart_guard a b D h3 hD)
       (le_congr (.eqRefl _) (show Γ ⊢[PRAAx] two*(b*H)*D ≐ two*(H*(b*D)) by ipra_ring)
-        (mul_le_mul_right D hj)) hH
-  have zCan : Γ ⊢[PRAAx] canonical z :=
-    canonical_pair _ _ (normalize_well_formed _ _ hb) (normalize_well_formed _ _ hb)
-  have zCan' : Γ ⊢[PRAAx] canonical z' :=
-    canonical_pair _ _ (normalize_well_formed _ _ hT) (normalize_well_formed _ _ hT)
-  have chart := scheduled_adjacent_derivative_error q J k z z' D hq hD zIn zIn' zCan zCan' step
-  have first := distance_symmetric _ _ _ _ hU (distance_radius_mono _ _ _ _ one U hD hU
-    (le_congr (.eqRefl _) (one_mul D).eqSymm meshPay) chart)
-  have total := distance_triangle_same _ _ _ _ _ _ hU first
-    (distance_triangle_same _ _ _ _ _ _ hU valueErr raw)
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _) total
+        (mul_le_mul_right D hj)) hH)
+    (canonical_pair _ _ (normalize_well_formed _ _ hb) (normalize_well_formed _ _ hb))
+    (canonical_pair _ _ (normalize_well_formed _ _ hT) (normalize_well_formed _ _ hT)) step
+  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
+    (distance_triangle_same _ _ _ _ _ _ hU
+      (distance_symmetric _ _ _ _ hU
+        (distance_radius_mono _ _ _ _ one U hD hU (le_congr (.eqRefl _) (one_mul D).eqSymm meshPay) chart))
+      (distance_triangle_same _ _ _ _ _ _ hU valueErr raw))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerPrincipalSlope
