@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.NodeArgumentsReduction
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.KernelNodesStage
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SlackScheduleStage
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 
 /-!
 # The node weights of the stage family: from the weight comparison to the kernel
@@ -210,22 +211,13 @@ theorem stage_row_congr (g₀ : Grid) (j c a a' b b' y y' : PTm n) (ha : Γ ⊢[
 theorem stage_sum_congr (g₀ : Grid) (i y y' : PTm n) (h : Γ ⊢[PRAAx] sndT y ≐ sndT y') :
     Γ ⊢[PRAAx] stageSum g₀ i y ≐ stageSum g₀ i y' := by
   let B := body (arithmeticCoefficient (stageGrid g₀).source)
-  let a := nodeNum g₀ i (sndT y)
-  let a' := nodeNum g₀ i (sndT y')
-  let b := nodeDen g₀ (sndT y)
-  let b' := nodeDen g₀ (sndT y')
-  have hK : Γ ⊢[PRAAx] succ (integerCutoff g₀ i (sndT y)) ≐ succ (integerCutoff g₀ i (sndT y')) :=
-    congrSucc (integer_cutoff_congr g₀ i h)
-  have ha : Γ ⊢[PRAAx] a ≐ a' := node_num_congr g₀ i h
-  have hb : Γ ⊢[PRAAx] b ≐ b' := node_den_congr g₀ h
-  have ha' : Γ.map Fm.shift ⊢[PRAAx] Syn.shift a ≐ Syn.shift a' := ha.shift
-  have hb' : Γ.map Fm.shift ⊢[PRAAx] Syn.shift b ≐ Syn.shift b' := hb.shift
-  have hy' : Γ.map Fm.shift ⊢[PRAAx] sndT (Syn.shift y) ≐ sndT (Syn.shift y') := by
-    simpa [Fm.shift,Syn.shift] using h.shift
+  have ha := node_num_congr g₀ i h
+  have hb := node_den_congr g₀ h
   unfold stageSum numerator
-  refine (congrAp2 (sumF B) hK (.eqRefl _)).eqTrans (sum_congr_bounded B B _ _ _ (.allI (.impI ?_)))
-  rw [shift_parameters,shift_parameters]
-  exact stage_row_congr g₀ (var 0) _ _ _ _ _ _ _ ha'.wk hb'.wk hy'.wk
+  refine (congrAp2 (sumF B) (congrSucc (integer_cutoff_congr g₀ i h)) (.eqRefl _)).eqTrans
+    (sum_congr_bounded B B _ _ _ ?_)
+  ipra_enter [_hi] with [ha, hb, h] using [subst_sndT]
+  exact stage_row_congr g₀ (var 0) _ _ _ _ _ _ _ ha hb h
 
 /-- The density of the stage family does not move with the stage. -/
 theorem density_step (g₀ : Grid) (i t x : PTm n) :
@@ -252,15 +244,13 @@ theorem density_positive (g : Grid) (i x : PTm n) (hs : Γ ⊢[PRAAx] sourceRead
 /-! ### One node -/
 
 /-- `D (R κ) = κ (D R)`. -/
-theorem regroup_weight (D R κ : PTm n) : Γ ⊢[PRAAx] qmul D (qmul R κ) ≐ qmul κ (qmul D R) :=
-  (qmul_associative D R κ).eqSymm.eqTrans (qmul_commutative _ _)
+theorem regroup_weight (D R κ : PTm n) : Γ ⊢[PRAAx] qmul D (qmul R κ) ≐ qmul κ (qmul D R) := by
+  ipra_gauss_eq
 
 /-- `(D (R κ)) E = (κ E) (D R)`. -/
 theorem regroup_exp (D R κ E : PTm n) :
-    Γ ⊢[PRAAx] qmul (qmul D (qmul R κ)) E ≐ qmul (qmul κ E) (qmul D R) :=
-  (qmul_congr (regroup_weight D R κ) (.eqRefl E)).eqTrans
-    ((qmul_associative κ (qmul D R) E).eqTrans
-      ((qmul_congr (.eqRefl κ) (qmul_commutative (qmul D R) E)).eqTrans (qmul_associative κ E (qmul D R)).eqSymm))
+    Γ ⊢[PRAAx] qmul (qmul D (qmul R κ)) E ≐ qmul (qmul κ E) (qmul D R) := by
+  ipra_gauss_eq
 
 /-- One node of the stage family: the weight comparison between the stages `t+1` and `t` from the
 comparison of the representative at the node. -/
@@ -313,21 +303,12 @@ theorem node_weight_exp (g₀ : Grid) (i t x K s : PTm n)
   have hD : Γ ⊢[PRAAx] positive D := density_positive (stageGrid g₀) i (pairT t x) hs hn
   have hN : Γ ⊢[PRAAx] le one N := le_trans (unit_positive _) (le_add_right _ _)
   have hR : Γ ⊢[PRAAx] positive R := actual_positive_fraction one N hN
-  have sh : Γ ⊢[PRAAx] relative κ₁ (qmul κ₀ E) κ₀ (radiusPoint one (unit s)) := shift
-  have scaled := relative_scale _ _ _ _ (qmul D R) sh (positive_multiply _ _ hD hR)
-  have w0 : Γ ⊢[PRAAx] qmul κ₀ (qmul D R) ≐
-      qmul D (qmul (radiusPoint one (nodeNum (stageGrid g₀) i (pairT t x))) (kernel (stageGrid g₀) i (pairT t x))) :=
-    (regroup_weight D R κ₀).eqSymm.eqTrans (qmul_congr (.eqRefl D) (qmul_congr r0.eqSymm k0.eqSymm))
-  have w1 : Γ ⊢[PRAAx] qmul κ₁ (qmul D R) ≐
-      qmul (density (stageGrid g₀) i (pairT (succ t) x))
-        (qmul (radiusPoint one (nodeNum (stageGrid g₀) i (pairT (succ t) x))) (kernel (stageGrid g₀) i (pairT (succ t) x))) :=
-    (regroup_weight D R κ₁).eqSymm.eqTrans (qmul_congr d1.eqSymm (qmul_congr r1.eqSymm k1.eqSymm))
-  have wE : Γ ⊢[PRAAx] qmul (qmul κ₀ E) (qmul D R) ≐
-      qmul (qmul D (qmul (radiusPoint one (nodeNum (stageGrid g₀) i (pairT t x))) (kernel (stageGrid g₀) i (pairT t x))))
-        (truncatedExp (halfPoint (argument (stageGrid g₀) i (pairT t x))) K) :=
-    (regroup_exp D R κ₀ E).eqSymm.eqTrans
-      (qmul_congr (qmul_congr (.eqRefl D) (qmul_congr r0.eqSymm k0.eqSymm)) eE.eqSymm)
-  exact relative_congr w1 wE w0 (.eqRefl _) scaled
+  exact relative_congr
+    ((regroup_weight D R κ₁).eqSymm.eqTrans (qmul_congr d1.eqSymm (qmul_congr r1.eqSymm k1.eqSymm)))
+    ((regroup_exp D R κ₀ E).eqSymm.eqTrans
+      (qmul_congr (qmul_congr (.eqRefl D) (qmul_congr r0.eqSymm k0.eqSymm)) eE.eqSymm))
+    ((regroup_weight D R κ₀).eqSymm.eqTrans (qmul_congr (.eqRefl D) (qmul_congr r0.eqSymm k0.eqSymm)))
+    (.eqRefl _) (relative_scale _ _ _ _ (qmul D R) shift (positive_multiply _ _ hD hR))
 
 /-! ### The window -/
 
@@ -340,19 +321,14 @@ theorem stage_kernel_exp (g₀ : Grid) (M t K s x : PTm n)
     (shift : Γ ⊢[PRAAx] windowShift g₀ M t K s x) :
     Γ ⊢[PRAAx] nodeKernelExp (weightBody (stageGrid g₀)) (argumentBody (stageGrid g₀)) M K
       (pairT t x) (pairT (succ t) x) s := by
-  have hs' : Γ.map Fm.shift ⊢[PRAAx] sourceReady (stageGrid g₀) (pairT (Syn.shift t) (Syn.shift x)) := by
-    simpa only [Fm.shift,subst_sourceReady,Syn.shift,subst_pairT] using hs.shift
-  have room' : Γ.map Fm.shift ⊢[PRAAx] kernelUnsaturated g₀ (Syn.shift t) (Syn.shift x) := by
-    simpa only [Fm.shift,kernelUnsaturated,subst_kernelRoom,Syn.shift,ConciseIPRA.PTm.subst_succ] using room.shift
   unfold nodeKernelExp
-  refine .allI (.impI ?_)
-  have near : (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) ⊢[PRAAx]
-      nearAt (stageGrid g₀) (var 0) (pairT (Syn.shift t) (Syn.shift x)) := by
-    have h := hn.allOpen.wk.impE Prf.hyp0
-    simpa only [Syn.shift,subst_pairT] using h
-  have row := node_weight_exp g₀ (var 0) (Syn.shift t) (Syn.shift x) (Syn.shift K) (Syn.shift s) hs'.wk near room'.wk
-    (shift.allOpen.wk.impE Prf.hyp0)
-  simpa only [Syn.shift,subst_pairT,ConciseIPRA.PTm.subst_succ] using row
+  ipra_enter [hi] with [hs, room] using [subst_sourceReady, subst_pairT, kernelUnsaturated,
+    subst_kernelRoom, ConciseIPRA.PTm.subst_succ]
+  have near := hn.allOpen.wk.impE hi
+  simp only [Syn.shift, subst_pairT] at near
+  simpa only [Syn.shift, subst_pairT, ConciseIPRA.PTm.subst_succ] using
+    node_weight_exp g₀ (var 0) (Syn.shift t) (Syn.shift x) (Syn.shift K) (Syn.shift s) hs near room
+      (shift.allOpen.wk.impE hi)
 
 #print axioms density_step
 #print axioms node_weight_exp

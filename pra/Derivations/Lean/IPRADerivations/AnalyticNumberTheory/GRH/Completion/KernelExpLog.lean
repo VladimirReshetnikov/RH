@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.KernelExpWeights
+import IPRADerivations.Core.InductTactics
 import IPRADerivations.Analysis.Exponential.Estimates.Lipschitz.GaussianRationalUniformExponentialLipschitz
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianRationalFiniteSumAxis
 import IPRADerivations.Analysis.Exponential.Names.Identities.GaussianExponentialAddition
@@ -92,38 +93,13 @@ theorem slack_right_from (a w E E' e A W X Y Z D : PTm n) (hD : Γ ⊢[PRAAx] le
     (he : Γ ⊢[PRAAx] represents e Z D) :
     Γ ⊢[PRAAx] qsub (qadd a (qmul (qadd e e) w)) (qmul w E) ≐
       qadd (qsub (qadd a (qmul e w)) (qmul w E')) (qmul w (qsub e (qsub E E'))) := by
-  have hDD := positive_product _ _ hD hD
-  have ha2 := represents_rescale a A D D ha
-  have lhs := qsub_represents _ _ _ _ _ hDD
-    (qadd_represents _ _ _ _ _ hDD ha2
-      (qmul_represents _ _ _ _ _ _ hD hD (qadd_represents _ _ _ _ _ hD he he) hw))
-    (qmul_represents _ _ _ _ _ _ hD hD hw hE)
-  have rhs := qadd_represents _ _ _ _ _ hDD
-    (qsub_represents _ _ _ _ _ hDD
-      (qadd_represents _ _ _ _ _ hDD ha2 (qmul_represents _ _ _ _ _ _ hD hD he hw))
-      (qmul_represents _ _ _ _ _ _ hD hD hw hE'))
-    (qmul_represents _ _ _ _ _ _ hD hD hw
-      (qsub_represents _ _ _ _ _ hD he (qsub_represents _ _ _ _ _ hD hE hE')))
-  apply canonical_unique _ _ _ _ (qsub_canonical _ _) (qadd_canonical _ _) hDD lhs
-  apply represents_congr (.eqRefl _) ?_ (.eqRefl _) rhs
-  apply equal_of_values <;> simp only [re_add,im_add,re_sub,im_sub,re_mul,im_mul,re_scale,im_scale] <;> ring
-
-private theorem common_den (a w E E' e : PTm n) :
-    Γ ⊢[PRAAx] le one (rawDen a*rawDen w*rawDen E*rawDen E'*rawDen e) :=
-  positive_product _ _ (positive_product _ _ (positive_product _ _
-    (positive_product _ _ (raw_den_positive a) (raw_den_positive w)) (raw_den_positive E))
-    (raw_den_positive E')) (raw_den_positive e)
+  ipra_gauss_eq with [hD, ha, hw, hE, hE', he]
 
 /-- `a + 2e w - wE = (a + e w - wE') + w (e - (E - E'))`. -/
 theorem slack_right_close (a w E E' e : PTm n) :
     Γ ⊢[PRAAx] qsub (qadd a (qmul (qadd e e) w)) (qmul w E) ≐
-      qadd (qsub (qadd a (qmul e w)) (qmul w E')) (qmul w (qsub e (qsub E E'))) :=
-  slack_right_from a w E E' e _ _ _ _ _ _ (common_den a w E E' e)
-    (rescale_to a _ _ (rawDen w*rawDen E*rawDen E'*rawDen e) _ (raw_represents a) (by ipra_ring))
-    (rescale_to w _ _ (rawDen a*rawDen E*rawDen E'*rawDen e) _ (raw_represents w) (by ipra_ring))
-    (rescale_to E _ _ (rawDen a*rawDen w*rawDen E'*rawDen e) _ (raw_represents E) (by ipra_ring))
-    (rescale_to E' _ _ (rawDen a*rawDen w*rawDen E*rawDen e) _ (raw_represents E') (by ipra_ring))
-    (rescale_to e _ _ (rawDen a*rawDen w*rawDen E*rawDen E') _ (raw_represents e) (by ipra_ring))
+      qadd (qsub (qadd a (qmul e w)) (qmul w E')) (qmul w (qsub e (qsub E E'))) := by
+  ipra_gauss_eq
 
 /-- `|a - w E'| ≤ w/2^(s+1)`, `w ≥ 0`, `E' - E` real with `|E' - E| ≤ 1/2^(s+1)` give
 `|a - w E| ≤ w/2^s` (two-sided, on the real axis). -/
@@ -141,25 +117,22 @@ theorem relative_of_close (a w E E' s : PTm n) (hw : Γ ⊢[PRAAx] positive w)
   have rY : Γ ⊢[PRAAx] qnegative Y ≐ X := reversed_difference E E'
   have hbY : Γ ⊢[PRAAx] distanceBounded E E' one (unit (succ s)) := distance_symmetric E' E one _ hU hb
   have slacks : Γ ⊢[PRAAx] positive (qsub e X) ⋏ positive (qsub e Y) := by
-    refine .orE (le_total (numeratorOf (fstT X)).neg (numeratorOf (fstT X)).pos) ?_ ?_
-    · have hX : (le (numeratorOf (fstT X)).neg (numeratorOf (fstT X)).pos :: Γ) ⊢[PRAAx] positive X :=
-        .andI hax.wk Prf.hyp0
-      exact .andI (slack_of_bounded X _ hU.wk (qsub_canonical _ _) hX hb.wk)
-        (positive_congr (qadd_congr (.eqRefl _) rY.wk.eqSymm) (positive_add _ _ he.wk hX))
-    · have axY : (le (numeratorOf (fstT X)).pos (numeratorOf (fstT X)).neg :: Γ) ⊢[PRAAx] axis Y :=
-        axis_congr rX.wk (axis_negative _ hax.wk)
-      have sY : (le (numeratorOf (fstT X)).pos (numeratorOf (fstT X)).neg :: Γ) ⊢[PRAAx] sign (fstT Y) :=
-        sign_congr ((fst_pair _ _).eqSymm.eqTrans (congrFst rX.wk)) (sign_negative _ Prf.hyp0)
-      have hY : (le (numeratorOf (fstT X)).pos (numeratorOf (fstT X)).neg :: Γ) ⊢[PRAAx] positive Y := .andI axY sY
-      exact .andI (positive_congr (qadd_congr (.eqRefl _) rX.wk.eqSymm) (positive_add _ _ he.wk hY))
-        (slack_of_bounded Y _ hU.wk (qsub_canonical _ _) hY hbY.wk)
+    ipra_cases le_total (numeratorOf (fstT X)).neg (numeratorOf (fstT X)).pos as [hle, hge]
+        with [hax, hU, he, rX, rY, hb, hbY]
+    · have hX : _ ⊢[PRAAx] positive X := .andI hax hle
+      exact .andI (slack_of_bounded X _ hU (qsub_canonical _ _) hX hb)
+        (positive_congr (qadd_congr (.eqRefl _) rY.eqSymm) (positive_add _ _ he hX))
+    · have axY := axis_congr rX (axis_negative _ hax)
+      have sY := sign_congr ((fst_pair _ _).eqSymm.eqTrans (congrFst rX)) (sign_negative _ hge)
+      have hY : _ ⊢[PRAAx] positive Y := .andI axY sY
+      exact .andI (positive_congr (qadd_congr (.eqRefl _) rX.eqSymm) (positive_add _ _ he hY))
+        (slack_of_bounded Y _ hU (qsub_canonical _ _) hY hbY)
   have left : Γ ⊢[PRAAx] positive (qsub (qadd (qmul w E) (qmul (qadd e e) w)) a) :=
     positive_congr (slack_left a w E E' e).eqSymm (positive_add _ _ row.andE₁ (positive_multiply _ _ hw slacks.andE₁))
   have right : Γ ⊢[PRAAx] positive (qsub (qadd a (qmul (qadd e e) w)) (qmul w E)) :=
     positive_congr (slack_right_close a w E E' e).eqSymm
       (positive_add _ _ row.andE₂ (positive_multiply _ _ hw slacks.andE₂))
-  have both : Γ ⊢[PRAAx] relative a (qmul w E) w (qadd e e) := .andI left right
-  exact relative_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (half_precision s).eqSymm both
+  exact relative_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (half_precision s).eqSymm (.andI left right)
 
 /-! ### Real truncated exponentials -/
 
@@ -169,19 +142,17 @@ theorem power_axis (q k : PTm n) (hq : Γ ⊢[PRAAx] axis q) : Γ ⊢[PRAAx] axi
   let motive : Fm PTm (n+1) := axis (power x (var 0))
   have hx : Δ ⊢[PRAAx] axis x := by simpa [Fm.shift,Syn.shift,x,Δ] using hq.shift
   have all : Γ ⊢[PRAAx] .all motive := by
-    ipra_qfind (by simp [motive,axis,RationalArgmin.rationalEq,Fm.QF]) [motive, x, subst_axis, subst_power]
+    ipra_qfind (by simp [motive,axis,RationalArgmin.rationalEq]) [motive, x, subst_axis, subst_power]
     · exact axis_congr (GaussianRationalReciprocal.power_zero q).eqSymm axis_one
     · exact axis_congr (GaussianRationalReciprocal.power_succ x (var 0)).eqSymm (axis_multiply _ _ Prf.hyp0 hx.wk)
   ipra_simpa_inst [motive,x,subst_axis,subst_power] using all.allE k
 
 /-- The truncated exponential of a real rational is real. -/
 theorem exp_axis (h K : PTm n) (hh : Γ ⊢[PRAAx] axis h) : Γ ⊢[PRAAx] axis (truncatedExp h K) := by
-  have hh' : Γ.map Fm.shift ⊢[PRAAx] axis (Syn.shift h) := by simpa [Fm.shift,Syn.shift] using hh.shift
-  have rows : Γ ⊢[PRAAx] rowAxes scalarBody h := by
-    refine .allI ?_
-    rw [scalar_body_at]
-    exact axis_multiply _ _ (positive_inverse_factorial _).andE₁ (power_axis _ _ hh')
-  exact sum_axis scalarBody K h rows
+  refine sum_axis scalarBody K h ?_
+  unfold rowAxes; ipra_enter with [hh] using [subst_axis]
+  rw [scalar_body_at]
+  exact axis_multiply _ _ (positive_inverse_factorial _).andE₁ (power_axis _ _ hh)
 
 /-! ### One node -/
 
@@ -220,31 +191,26 @@ theorem shift_of_log (q N b J c W u v L l R d s A B : PTm n)
   have hQ : Γ ⊢[PRAAx] le one Q := positive_product _ _ hB (positive_product _ _ Common.one_le_two hv)
   have hU : Γ ⊢[PRAAx] le one U := unit_positive _
   have close : Γ ⊢[PRAAx] distanceBounded h h' D Q := half_close u v L l A B hv hB hd
-  have p3 : Γ ⊢[PRAAx] le one P3 := pw_one_le (by ipra_le 2) _
+  have p3 : Γ ⊢[PRAAx] le one P3 := by unfold P3; ipra_pow_le
   have grow : Γ ⊢[PRAAx] le (D*U) (P3*D*U) :=
     le_congr (one_mul _) (by ipra_ring) (mul_le_mul_right (D*U) p3)
   have r1 : Γ ⊢[PRAAx] le (D*U) (one*Q) := le_congr (.eqRefl _) (one_mul _).eqSymm (le_trans grow guard)
   have d1 : Γ ⊢[PRAAx] distanceBounded h' h one U :=
     bounded_radius_mono _ _ _ _ _ hQ hU r1 (distance_symmetric h h' D Q hQ close)
-  have hc' : Γ ⊢[PRAAx] canonical h' := qmul_canonical _ _
-  have hR' : Γ ⊢[PRAAx] bounded h' (R+one) one := unit_near_bound h' h R (succ s) hc' hR d1
+  have hR' := unit_near_bound h' h R (succ s) (qmul_canonical _ _) hR d1
   have hR1 : Γ ⊢[PRAAx] bounded h (R+one) one :=
     bounded_radius_mono _ _ _ _ _ (le_refl one) (le_refl one) (mul_le_mul_right one (le_add_right R one)) hR
-  have lip : Γ ⊢[PRAAx] distanceBounded (truncatedExp h (succ d)) (truncatedExp h' (succ d)) (P3*D) Q :=
-    scalar_sum_lipschitz h h' (R+one) D Q d hQ hR1 hR' close
-  have r2 : Γ ⊢[PRAAx] le (P3*D*U) (one*Q) := le_congr (.eqRefl _) (one_mul _).eqSymm guard
+  have lip := scalar_sum_lipschitz h h' (R+one) D Q d hQ hR1 hR' close
   have dE : Γ ⊢[PRAAx] distanceBounded (truncatedExp h' (succ d)) (truncatedExp h (succ d)) one U :=
-    bounded_radius_mono _ _ _ _ _ hQ hU r2 (distance_symmetric _ _ _ _ hQ lip)
-  have hhalf : Γ ⊢[PRAAx] positive (radiusPoint one two) := actual_positive_fraction one two Common.one_le_two
-  have hc : Γ ⊢[PRAAx] positive (radiusPoint u v) := actual_positive_fraction u v hv
-  have ah : Γ ⊢[PRAAx] axis h := axis_multiply _ _ hhalf.andE₁ (axis_multiply _ _ hc.andE₁ hL)
-  have ah' : Γ ⊢[PRAAx] axis h' := axis_multiply _ _ hhalf.andE₁ (axis_multiply _ _ hc.andE₁ hl)
-  have hax : Γ ⊢[PRAAx] axis (qsub (truncatedExp h' (succ d)) (truncatedExp h (succ d))) :=
-    axis_add _ _ (exp_axis h' _ ah') (axis_negative _ (exp_axis h _ ah))
-  have hw := PrimeRemainderPositiveLaplaceExponentialRepresentative.sample_positive (Γ := Γ) q N b (J+c) W
-  exact relative_of_close (PrimeRemainderPositiveLaplaceExponentialRepresentative.sample q N b J W)
-    (PrimeRemainderPositiveLaplaceExponentialRepresentative.sample q N b (J+c) W)
-    (truncatedExp h (succ d)) (truncatedExp h' (succ d)) s hw shift hax dE
+    bounded_radius_mono _ _ _ _ _ hQ hU (le_congr (.eqRefl _) (one_mul _).eqSymm guard)
+      (distance_symmetric _ _ _ _ hQ lip)
+  have ah := axis_multiply _ _ (actual_positive_fraction one two Common.one_le_two).andE₁
+    (axis_multiply _ _ (actual_positive_fraction u v hv).andE₁ hL)
+  have ah' := axis_multiply _ _ (actual_positive_fraction one two Common.one_le_two).andE₁
+    (axis_multiply _ _ (actual_positive_fraction u v hv).andE₁ hl)
+  have hax := axis_add _ _ (exp_axis h' (succ d) ah') (axis_negative _ (exp_axis h (succ d) ah))
+  exact relative_of_close _ _ (truncatedExp h (succ d)) (truncatedExp h' (succ d)) s
+    (PrimeRemainderPositiveLaplaceExponentialRepresentative.sample_positive (Γ := Γ) q N b (J+c) W) shift hax dE
 
 /-! ### The window -/
 
@@ -304,16 +270,13 @@ theorem window_shift_of_log (g₀ : Grid) (M t d s R x : PTm n)
     (guard : Γ ⊢[PRAAx] logGuard g₀ M R s x)
     (log : Γ ⊢[PRAAx] windowLog g₀ M t d s x) :
     Γ ⊢[PRAAx] windowShift g₀ M t (succ d) s x := by
-  have guard' : Γ.map Fm.shift ⊢[PRAAx] logGuard g₀ (Syn.shift M) (Syn.shift R) (Syn.shift s) (Syn.shift x) := by
-    simpa only [Fm.shift,subst_logGuard,Syn.shift] using guard.shift
   unfold windowShift
-  refine .allI (.impI ?_)
-  have half' := half.allOpen.wk.impE Prf.hyp0
+  ipra_enter [hi] with [guard] using [subst_logGuard]
+  have half' := half.allOpen.wk.impE hi
   rw [argument_body_at] at half'
-  have row := log.allOpen.wk.impE Prf.hyp0
   have out := node_shift_of_log g₀ (var 0) (Syn.shift M) (Syn.shift t) (Syn.shift d) (Syn.shift s) (Syn.shift R)
-    (Syn.shift x) Prf.hyp0 guard'.wk half' row
-  simpa only [Syn.shift,ConciseIPRA.PTm.subst_succ] using out
+    (Syn.shift x) hi guard half' (log.allOpen.wk.impE hi)
+  simpa only [Syn.shift, ConciseIPRA.PTm.subst_succ] using out
 
 #print axioms relative_of_close
 #print axioms shift_of_log
