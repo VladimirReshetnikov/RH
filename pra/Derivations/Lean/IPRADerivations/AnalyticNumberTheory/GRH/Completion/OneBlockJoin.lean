@@ -118,7 +118,6 @@ open OneBlockJoinWindows (anchored_schedule_density anchored_final_density)
 open SignedGammaWindowSelection.Grid (scalarAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
 
 /-! ### The grid -/
 
@@ -171,13 +170,9 @@ theorem join_slack_eq (g : Grid) (s₀ : Inputs) (c T P : PTm 1) :
 theorem join_saturation (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (x : PTm n)
     (hv : Γ ⊢[PRAAx] le one (scalarAt g.shiftDenominator x)) :
     Γ ⊢[PRAAx] kernelRoom (joinGrid g s₀ c T P) (scalarAt T x) x := by
-  have e : scalarAt (T*(g.shiftNumerator*g.kernelDenominator)) x =
-      scalarAt T x*(scalarAt g.shiftNumerator x*scalarAt g.kernelDenominator x) := by
-    simp only [scalarAt, PTm.subst_mul]
   show Γ ⊢[PRAAx] le (scalarAt T x*(scalarAt g.shiftNumerator x*scalarAt g.kernelDenominator x))
     (scalarAt (T*(g.shiftNumerator*g.kernelDenominator)) x*(two*scalarAt g.shiftDenominator x))
-  rw [e]
-  ipra_le 𝔞 (scalarAt T x*(scalarAt g.shiftNumerator x*scalarAt g.kernelDenominator x))*(2*sl hv+1)
+  simp only [scalarAt, PTm.subst_mul] at hv ⊢; ipra_le! with [hv]
 
 /-- **The log clock exceeds the clock of the anchor by more than `logMin(s₀)`**:
 `logMin(s₀) + 1 ≤ p ∸ (c + r)`. -/
@@ -185,35 +180,24 @@ theorem log_gap (g : Grid) (s₀ : Inputs) (F : PTm 1) (x : PTm n) :
     Γ ⊢[PRAAx] le (succ (scalarAt s₀.logMin x))
       (monus (scalarAt (clockGrid g s₀ F).logClock x)
         (scalarAt (clockGrid g s₀ F).gridClock x+scalarAt (clockAnchor g s₀ F) x)) := by
-  let s₁ := clockInputs g s₀ F
-  let g₁ := orderGrid g F
-  let L₁ := oneFloor g s₁ F
-  let p := scalarAt (BlockGridChoice.frozenLog g₁ s₁ F L₁) x
-  let cg := scalarAt g₁.gridClock x
+  let s₁ := clockInputs g s₀ F; let g₁ := orderGrid g F; let L₁ := oneFloor g s₁ F
+  let p := scalarAt (BlockGridChoice.frozenLog g₁ s₁ F L₁) x; let cg := scalarAt g₁.gridClock x
   let E := scalarAt (BlockGridChoice.scaleExponent g₁) x*scalarAt (BlockGridChoice.blockNumber g₁ F L₁) x
   let m := scalarAt s₀.logMin x
   show Γ ⊢[PRAAx] le (succ m)
     (monus p (scalarAt (BlockGridChoice.chosenClock g₁ s₁ F L₁) x+scalarAt (AnchoredChainFrozen.frozenAnchor g₁ F L₁) x))
   rw [BlockGridRoom.clock_at, AnchoredChainFrozen.frozen_anchor_at]
-  have log : Γ ⊢[PRAAx] le (scalarAt (s₀.logMin+(g₁.gridClock+BlockGridChoice.scaleExponent g₁*
-      BlockGridChoice.blockNumber g₁ F L₁)) x) p :=
-    log_min_le (PrimeRemainderCofinalNearScale.atNear s₁ (BlockGridChoice.representative g₁ F L₁)
-      (succ g₁.nearOrder)) s₁.leftModulus x
-  have hY : scalarAt (s₀.logMin+(g₁.gridClock+BlockGridChoice.scaleExponent g₁*
-      BlockGridChoice.blockNumber g₁ F L₁)) x = m+(cg+E) := by
-    simp only [m, cg, E, scalarAt, PTm.subst_add, PTm.subst_mul]
   have key : Γ ⊢[PRAAx] le (m+(cg+E)) p := by
-    rw [hY] at log
-    exact log
-  have hcp : Γ ⊢[PRAAx] le cg p := le_trans (le_trans (le_add_right cg E) (le_add_left _ m)) key
-  have hc : Γ ⊢[PRAAx] monus p (monus p cg) ≐ cg := Common.monus_monus_of_le hcp
-  have hE1 : Γ ⊢[PRAAx] le one E := exponent_block_positive g₁ F L₁ x
-  have hE : Γ ⊢[PRAAx] E ≐ succ (pred E) := (ActualScheduleWindow.succ_pred hE1).eqSymm
-  have re : Γ ⊢[PRAAx] m+(cg+E) ≐ succ m+(cg+pred E) :=
-    (congrAdd (.eqRefl m) (congrAdd (.eqRefl cg) hE)).eqTrans (by ipra_ring)
-  have gap : Γ ⊢[PRAAx] le (succ m) (monus p (cg+pred E)) :=
-    SlackScheduleProgram.le_monus_of_add_le (le_congr re (.eqRefl _) key)
-  exact le_congr (.eqRefl _) (congrMonus (.eqRefl p) (congrAdd hc.eqSymm (.eqRefl _))) gap
+    have h : Γ ⊢[PRAAx] le (scalarAt (s₀.logMin+(g₁.gridClock+BlockGridChoice.scaleExponent g₁*
+        BlockGridChoice.blockNumber g₁ F L₁)) x) p :=
+      log_min_le (PrimeRemainderCofinalNearScale.atNear s₁ (BlockGridChoice.representative g₁ F L₁)
+        (succ g₁.nearOrder)) s₁.leftModulus x
+    simp only [m, cg, E, scalarAt, PTm.subst_add, PTm.subst_mul] at h ⊢; exact h
+  dsimp only [E] at key
+  have hcp : Γ ⊢[PRAAx] le cg p := by ipra_le! with [key]
+  exact le_congr (.eqRefl _) (congrMonus (.eqRefl p) (congrAdd (Common.monus_monus_of_le hcp).eqSymm (.eqRefl _)))
+    (SlackScheduleProgram.le_monus_of_add_le (by
+      ipra_le! with [key, ActualScheduleWindow.succ_pred (exponent_block_positive g₁ F L₁ x)]))
 
 /-! ### The anchored continuation on the one-block grid -/
 
@@ -284,31 +268,23 @@ theorem one_block_contradiction (g : Grid) (s₀ : Inputs) (M c T P : PTm 1) (ph
     Γ ⊢[PRAAx] φ := by
   have inputs := one_block_inputs (saturatedGrid g T) (joinInputs g s₀ c T P) (joinBound g c T P) M x
     srcF srcG unitAtNodes scalar hv
-  have ready : Γ ⊢[PRAAx] PrimeRemainderDyadicLaplaceQuadrature.sourceReady (joinGrid g s₀ c T P) x :=
-    inputs.andE₁
-  have rowsW : Γ ⊢[PRAAx] PrimeRemainderDyadicLaplaceQuadrature.nearRows (joinGrid g s₀ c T P)
-      (joinWindow g s₀ c T P x) x := inputs.andE₂.andE₁
-  have hF : Γ ⊢[PRAAx] le (BlockCoverFloor.scheduleFloor (constantCap c) (contSlack g c) (scalarAt T x)
-      (scalarAt P x) zero x) (scalarAt (joinBound g c T P) x) := demand_floor _ _ T P x
-  have rowsA : Γ ⊢[PRAAx] PrimeRemainderDyadicLaplaceQuadrature.nearRows (joinGrid g s₀ c T P)
-      (ActualScheduleWindow.windowAt (joinStage g s₀ c T P) (scalarAt (joinBound g c T P) x) x) x :=
-    ActualLaplaceFloor.near_prefix _ _ _ x
-      (anchored_window_top (saturatedGrid g T) s₀ (joinBound g c T P) _ x (le_refl _)) rowsW
-  have density := anchored_schedule_density (joinGrid g s₀ c T P) (joinAnchor g s₀ c T P) (constantCap c)
-    (contSlack g c) (scalarAt T x) (scalarAt P x) x _ ready rowsA hF
+  have hF := demand_floor (Γ := Γ) (constantCap c) (contSlack g c) T P x
+  have rowsA := ActualLaplaceFloor.near_prefix _ _ _ x
+    (anchored_window_top (saturatedGrid g T) s₀ (joinBound g c T P) _ x (le_refl _)) inputs.andE₂.andE₁
   have last := anchored_final_density (joinGrid g s₀ c T P) (joinAnchor g s₀ c T P) (constantCap c)
-    (contSlack g c) (scalarAt T x) (scalarAt P x) x _ ready rowsA hF
-  have rowsL : Γ ⊢[PRAAx] PrimeRemainderDyadicLaplaceQuadrature.nearRows (joinGrid g s₀ c T P)
-      (BlockCoverDensity.largestWindow (joinGrid g s₀ c T P) (constantCap c) (contSlack g c) (scalarAt T x)
-        (scalarAt P x) x) x :=
-    ActualLaplaceFloor.near_prefix _ _ _ x (first_window_top (saturatedGrid g T) s₀ (joinBound g c T P) _ x hF)
-      rowsW
-  have guards := schedule_guards (joinGrid g s₀ c T P) (constantCap c) (contSlack g c) (scalarAt T x)
-    (scalarAt P x) x ready rowsL (clock_grid_room (saturatedGrid g T) s₀ (joinBound g c T P) _ x hu hF)
+    (contSlack g c) (scalarAt T x) (scalarAt P x) x _ inputs.andE₁ rowsA hF
   have main := anchored_pole_contradiction (Γ := Γ) (joinGrid g s₀ c T P) (joinAnchor g s₀ c T P) phase c G
     (scalarAt T x) (scalarAt P x) x B φ
   rw [join_slack_eq] at main
-  exact main density germs guards nodes logGuards
+  exact main
+    (anchored_schedule_density (joinGrid g s₀ c T P) (joinAnchor g s₀ c T P) (constantCap c)
+      (contSlack g c) (scalarAt T x) (scalarAt P x) x _ inputs.andE₁ rowsA hF)
+    germs
+    (schedule_guards (joinGrid g s₀ c T P) (constantCap c) (contSlack g c) (scalarAt T x) (scalarAt P x) x
+      inputs.andE₁ (ActualLaplaceFloor.near_prefix _ _ _ x
+        (first_window_top (saturatedGrid g T) s₀ (joinBound g c T P) _ x hF) inputs.andE₂.andE₁)
+      (clock_grid_room (saturatedGrid g T) s₀ (joinBound g c T P) _ x hu hF))
+    nodes logGuards
     (clock_anchor_room (saturatedGrid g T) s₀ (joinBound g c T P) x)
     (clock_room (saturatedGrid g T) s₀ (joinBound g c T P) x)
     (join_saturation g s₀ c T P x hv) hC₀ initial last.andE₁ last.andE₂ hC hcan germ final hc witness

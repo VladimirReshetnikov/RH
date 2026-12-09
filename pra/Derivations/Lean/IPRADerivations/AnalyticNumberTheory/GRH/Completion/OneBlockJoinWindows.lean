@@ -58,8 +58,7 @@ theorem anchored_window_le (G : Grid) (r : PTm 1) (cap : PTm 2) (extra : PTm 3) 
     (ht : Γ ⊢[PRAAx] le t T) (hF : Γ ⊢[PRAAx] le (scheduleFloor cap extra T P zero x) A) :
     Γ ⊢[PRAAx] le (inst3 (windowProgram (anchoredStage G r) cap) t (horizon (demand cap extra) T P t x) x)
       (windowAt (anchoredStage G r) A x) := by
-  rw [window_at]
-  exact window_mono (anchoredStage G r) _ _ x (floor_below cap extra T P t x A ht hF)
+  rw [window_at]; exact window_mono (anchoredStage G r) _ _ x (floor_below cap extra T P t x A ht hF)
 
 /-- **The density inputs of one stage `t < T` on the anchored window.** -/
 theorem anchored_stage_density (G : Grid) (r : PTm 1) (cap : PTm 2) (extra : PTm 3) (T P t x A : PTm n)
@@ -98,16 +97,9 @@ theorem anchored_schedule_density (G : Grid) (r : PTm 1) (cap : PTm 2) (extra : 
       (densityInputs (stageGrid G) (windowProgram (anchoredStage G r) cap) (demand cap extra) (var 0)
         (horizon (demand cap extra) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x))
         (Syn.shift x)) := by
-  have ready' : (lt (var 0) (Syn.shift T) :: Γ.map Fm.shift) ⊢[PRAAx] sourceReady G (Syn.shift x) := by
-    simpa only [Fm.shift, subst_sourceReady, Syn.shift] using ready.shift.wk
-  have rows' : (lt (var 0) (Syn.shift T) :: Γ.map Fm.shift) ⊢[PRAAx]
-      nearRows G (windowAt (anchoredStage G r) (Syn.shift A) (Syn.shift x)) (Syn.shift x) := by
-    simpa only [Fm.shift, subst_nearRows, subst_windowAt, Syn.shift] using rows.shift.wk
-  have hF' : (lt (var 0) (Syn.shift T) :: Γ.map Fm.shift) ⊢[PRAAx]
-      le (scheduleFloor cap extra (Syn.shift T) (Syn.shift P) zero (Syn.shift x)) (Syn.shift A) := by
-    simpa only [Fm.shift, subst_le, subst_scheduleFloor, PTm.subst_zero, Syn.shift] using hF.shift.wk
-  exact .allI (.impI (anchored_stage_density G r cap extra (Syn.shift T) (Syn.shift P) (var 0) (Syn.shift x)
-    (Syn.shift A) Prf.hyp0 ready' rows' hF'))
+  unfold onSchedule
+  ipra_enter [ht] with [ready, rows, hF] using [subst_sourceReady, subst_nearRows, subst_windowAt, subst_scheduleFloor]
+  exact anchored_stage_density G r cap extra _ _ (var 0) _ _ ht ready rows hF
 
 #print axioms anchored_window_le
 #print axioms anchored_stage_density

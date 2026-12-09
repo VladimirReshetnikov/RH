@@ -78,12 +78,9 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- **The log clock of a source stage is at least the field `logMin` of the configuration.** -/
 theorem log_min_le (s : Inputs) (q : PTm 1) (x : PTm n) :
-    Γ ⊢[PRAAx] le (scalarAt s.logMin x) (scalarAt (sourceStages s q).log x) := by
-  have h : ∀ a b c d e : PTm 1, Γ ⊢[PRAAx] le (scalarAt d x) (scalarAt (a+(b+(c+(d+e)))) x) := by
-    intro a b c d e
-    simp only [scalarAt, PTm.subst_add]
-    exact le_trans (le_add_right _ _) (le_trans (le_add_left _ _) (le_trans (le_add_left _ _) (le_add_left _ _)))
-  exact h _ _ _ _ _
+    Γ ⊢[PRAAx] le (scalarAt s.logMin x) (scalarAt (sourceStages s q).log x) :=
+  (show ∀ a b c d e : PTm 1, Γ ⊢[PRAAx] le (scalarAt d x) (scalarAt (a+(b+(c+(d+e)))) x) from fun _ _ _ _ _ => by
+    simp only [scalarAt, PTm.subst_add]; ipra_le!) _ _ _ _ _
 
 /-! ### The programs -/
 
@@ -112,31 +109,18 @@ theorem exponent_block_positive (g : Grid) (F L : PTm 1) (x : PTm n) :
 /-- **The clock guard** `c + E - 1 ≤ p`. -/
 theorem clock_room (g : Grid) (s₀ : Inputs) (F : PTm 1) (x : PTm n) :
     Γ ⊢[PRAAx] clockRoom (clockGrid g s₀ F) (clockAnchor g s₀ F) x := by
-  let s₁ := clockInputs g s₀ F
-  let g₁ := orderGrid g F
-  let L₁ := oneFloor g s₁ F
-  let p := scalarAt (frozenLog g₁ s₁ F L₁) x
-  let cg := scalarAt g₁.gridClock x
+  let s₁ := clockInputs g s₀ F; let g₁ := orderGrid g F; let L₁ := oneFloor g s₁ F
+  let p := scalarAt (frozenLog g₁ s₁ F L₁) x; let cg := scalarAt g₁.gridClock x
   let E := scalarAt (scaleExponent g₁) x*scalarAt (blockNumber g₁ F L₁) x
   show Γ ⊢[PRAAx] le (scalarAt (chosenClock g₁ s₁ F L₁) x+scalarAt (frozenAnchor g₁ F L₁) x) p
   rw [clock_at, frozen_anchor_at]
-  have step : Γ ⊢[PRAAx] le (scalarAt (g₁.gridClock+scaleExponent g₁*blockNumber g₁ F L₁) x)
-      (scalarAt (s₀.logMin+(g₁.gridClock+scaleExponent g₁*blockNumber g₁ F L₁)) x) := by
-    simp only [scalarAt, PTm.subst_add]
-    exact le_add_left _ _
-  have log : Γ ⊢[PRAAx] le (scalarAt (s₀.logMin+(g₁.gridClock+scaleExponent g₁*blockNumber g₁ F L₁)) x) p :=
-    log_min_le (atNear s₁ (BlockGridChoice.representative g₁ F L₁) (succ g₁.nearOrder)) s₁.leftModulus x
-  have hY : scalarAt (g₁.gridClock+scaleExponent g₁*blockNumber g₁ F L₁) x = cg+E := by
-    simp only [cg, E, scalarAt, PTm.subst_add, PTm.subst_mul]
-  have key : Γ ⊢[PRAAx] le (cg+E) p := by
-    have h := le_trans step log
-    rw [hY] at h
-    exact h
-  have hcp : Γ ⊢[PRAAx] le cg p := le_trans (le_add_right _ _) key
-  have hc : Γ ⊢[PRAAx] monus p (monus p cg) ≐ cg := Common.monus_monus_of_le hcp
-  have hE1 : Γ ⊢[PRAAx] le one E := exponent_block_positive g₁ F L₁ x
-  have hpred : Γ ⊢[PRAAx] le (pred E) E := le_congr (.eqRefl _) (succ_pred hE1) (le_succ_self (pred E))
-  exact le_congr (congrAdd hc.eqSymm (.eqRefl _)) (.eqRefl _) (le_trans (add_le_add_left cg hpred) key)
+  have log : Γ ⊢[PRAAx] le (scalarAt s₀.logMin x+(cg+E)) p := by
+    have h : Γ ⊢[PRAAx] le (scalarAt (s₀.logMin+(g₁.gridClock+scaleExponent g₁*blockNumber g₁ F L₁)) x) p :=
+      log_min_le (atNear s₁ (BlockGridChoice.representative g₁ F L₁) (succ g₁.nearOrder)) s₁.leftModulus x
+    simp only [cg, E, scalarAt, PTm.subst_add, PTm.subst_mul] at h ⊢; exact h
+  dsimp only [E] at log
+  have hcp : Γ ⊢[PRAAx] le cg p := by ipra_le! with [log]
+  ipra_le! with [log, Common.monus_monus_of_le hcp, succ_pred (exponent_block_positive g₁ F L₁ x)]
 
 /-- **The anchor guard** `2^(E-1) b ≤ b + o ≤ 2 · 2^(E-1) b`. -/
 theorem clock_anchor_room (g : Grid) (s₀ : Inputs) (F : PTm 1) (x : PTm n) :
@@ -150,65 +134,41 @@ theorem anchored_window_top (g : Grid) (s₀ : Inputs) (F : PTm 1) (A x : PTm n)
     (hA : Γ ⊢[PRAAx] le A (scalarAt F x)) :
     Γ ⊢[PRAAx] le (windowAt (anchoredStage (clockGrid g s₀ F) (clockAnchor g s₀ F)) A x)
       (oneWindow g (clockInputs g s₀ F) F x) := by
-  let s₁ := clockInputs g s₀ F
-  let g₁ := orderGrid g F
-  let L₁ := oneFloor g s₁ F
-  let G₀ := clockGrid g s₀ F
-  let R₀ := clockAnchor g s₀ F
+  let s₁ := clockInputs g s₀ F; let g₁ := orderGrid g F; let L₁ := oneFloor g s₁ F
+  let G₀ := clockGrid g s₀ F; let R₀ := clockAnchor g s₀ F
   let c := scalarAt G₀.gridClock x
   let E := scalarAt (scaleExponent g₁) x*scalarAt (blockNumber g₁ F L₁) x
-  let D := baseDoublings g₁ (scalarAt F x) x
-  let dA := baseDoublings (anchorGrid G₀ R₀) A x
-  have hd : Γ ⊢[PRAAx] ActualScheduleWindow.doublings (anchoredStage G₀ R₀) A x ≐ dA := doublings_stage _ A x
-  have hmono : Γ ⊢[PRAAx] le dA D := base_doublings_mono (anchorGrid G₀ R₀) A (scalarAt F x) x hA
-  have hR : scalarAt R₀ x = pred E := frozen_anchor_at g₁ F L₁ x
   have hb : Γ ⊢[PRAAx] nodeDen (anchoredStage G₀ R₀) (pairT zero x) ≐ pw two (c+pred E) := by
     have h := node_den_stage (Γ := Γ) (anchorGrid G₀ R₀) zero x
-    rw [anchor_den_at, hR] at h
-    exact h
-  have hE1 : Γ ⊢[PRAAx] le one E := exponent_block_positive g₁ F L₁ x
-  have hpred : Γ ⊢[PRAAx] le (pred E) E := le_congr (.eqRefl _) (succ_pred hE1) (le_succ_self (pred E))
-  have h1 : Γ ⊢[PRAAx] le (pw two dA) (pw two D) := pw_le_pw_exp Common.one_le_two hmono
-  have h2 : Γ ⊢[PRAAx] le (pw two (c+pred E)) (pw two E*pw two c) :=
-    le_congr (.eqRefl _) ((pw_add two c E).eqTrans (mul_comm _ _))
-      (pw_le_pw_exp Common.one_le_two (add_le_add_left c hpred))
-  have hN : Γ ⊢[PRAAx] scalarAt (oneRep g s₁ F) x ≐ pw two E := representative_eq g₁ F L₁ x
-  show Γ ⊢[PRAAx] le (pw two (ActualScheduleWindow.doublings (anchoredStage G₀ R₀) A x)*
-      nodeDen (anchoredStage G₀ R₀) (pairT zero x)) (pw two D*(scalarAt (oneRep g s₁ F) x*pw two c))
-  exact le_congr (congrMul (congrAp2 powF hd (.eqRefl two)) hb).eqSymm
-    (congrMul (.eqRefl _) (congrMul hN.eqSymm (.eqRefl _)))
-    (le_trans (mul_le_mul_right _ h1) (mul_le_mul_left _ h2))
+    rw [anchor_den_at, show scalarAt R₀ x = pred E from frozen_anchor_at g₁ F L₁ x] at h; exact h
+  have h1 : Γ ⊢[PRAAx] le (pw two (ActualScheduleWindow.doublings (anchoredStage G₀ R₀) A x))
+      (pw two (baseDoublings g₁ (scalarAt F x) x)) :=
+    le_congr (congrAp2 powF (doublings_stage _ A x) (.eqRefl two)).eqSymm (.eqRefl _)
+      (pw_le_pw_exp Common.one_le_two (base_doublings_mono (anchorGrid G₀ R₀) A (scalarAt F x) x hA))
+  have h2 : Γ ⊢[PRAAx] le (nodeDen (anchoredStage G₀ R₀) (pairT zero x)) (scalarAt (oneRep g s₁ F) x*pw two c) :=
+    le_congr hb.eqSymm (((pw_add two c E).eqTrans (mul_comm _ _)).eqTrans
+        (congrMul (representative_eq g₁ F L₁ x).eqSymm (.eqRefl _)))
+      (pw_le_pw_exp Common.one_le_two
+        (by dsimp only [E]; ipra_le! with [succ_pred (exponent_block_positive g₁ F L₁ x)] : Γ ⊢[PRAAx] le (c+pred E) (c+E)))
+  exact Common.mul_le_mul h1 h2
 
 /-- **The unanchored window of every argument floor `A ≤ F(x)` lies inside the one-block window.** -/
 theorem first_window_top (g : Grid) (s₀ : Inputs) (F : PTm 1) (A x : PTm n)
     (hA : Γ ⊢[PRAAx] le A (scalarAt F x)) :
     Γ ⊢[PRAAx] le (firstWindow (clockGrid g s₀ F) A x) (oneWindow g (clockInputs g s₀ F) F x) := by
-  let s₁ := clockInputs g s₀ F
-  let G₀ := clockGrid g s₀ F
-  let b := nodeDen G₀ x
-  let N := scalarAt (oneRep g s₁ F) x
-  let D := baseDoublings (orderGrid g F) (scalarAt F x) x
-  have h1 : Γ ⊢[PRAAx] le (pw two (baseDoublings G₀ A x)) (pw two D) :=
-    pw_le_pw_exp Common.one_le_two (base_doublings_mono G₀ A (scalarAt F x) x hA)
-  have hN : Γ ⊢[PRAAx] le one N := le_trans Common.one_le_two (rep_two g s₁ F x)
-  have hb : Γ ⊢[PRAAx] le b (N*b) := le_congr (one_mul b) (.eqRefl _) (mul_le_mul_right b hN)
-  show Γ ⊢[PRAAx] le (pw two (baseDoublings G₀ A x)*b) (pw two D*(N*b))
-  exact le_trans (mul_le_mul_right b h1) (mul_le_mul_left _ hb)
+  show Γ ⊢[PRAAx] le (pw two (baseDoublings (clockGrid g s₀ F) A x)*nodeDen (clockGrid g s₀ F) x)
+    (pw two (baseDoublings (clockGrid g s₀ F) (scalarAt F x) x)*(scalarAt (oneRep g (clockInputs g s₀ F) F) x*nodeDen (clockGrid g s₀ F) x))
+  ipra_le! with [pw_le_pw_exp Common.one_le_two (base_doublings_mono (clockGrid g s₀ F) A (scalarAt F x) x hA),
+    rep_two g (clockInputs g s₀ F) F x]
 
 /-- **The horizon guard of the base grid** at every argument floor `A ≤ F(x)`. -/
 theorem clock_grid_room (g : Grid) (s₀ : Inputs) (F : PTm 1) (A x : PTm n)
     (hu : Γ ⊢[PRAAx] le one (scalarAt g.shiftNumerator x)) (hA : Γ ⊢[PRAAx] le A (scalarAt F x)) :
     Γ ⊢[PRAAx] gridRoom (clockGrid g s₀ F) A x := by
-  let s₁ := clockInputs g s₀ F
-  let G₀ := clockGrid g s₀ F
-  let X := pw two (baseDoublings G₀ A x)
-  let b := nodeDen G₀ x
-  let m := meshScale G₀ x
-  let W := oneWindow g s₁ F x
-  have fw : Γ ⊢[PRAAx] le (X*b) W := first_window_top g s₀ F A x hA
-  have big : Γ ⊢[PRAAx] le (two*((X*b)*m)) (two*(W*m)) := mul_le_mul_left two (mul_le_mul_right m fw)
-  have e : Γ ⊢[PRAAx] two*((X*b)*m) ≐ two*(X*(b*m)) := by ipra_ring
-  exact .andI hu (le_trans (le_congr e (.eqRefl _) big) (one_room g s₁ F x))
+  refine .andI hu ?_
+  have fw : Γ ⊢[PRAAx] le (pw two (baseDoublings (clockGrid g s₀ F) A x)*nodeDen (clockGrid g s₀ F) x)
+      (oneWindow g (clockInputs g s₀ F) F x) := first_window_top g s₀ F A x hA
+  ipra_le! with [fw, one_room g (clockInputs g s₀ F) F x]
 
 #print axioms log_min_le
 #print axioms clock_room

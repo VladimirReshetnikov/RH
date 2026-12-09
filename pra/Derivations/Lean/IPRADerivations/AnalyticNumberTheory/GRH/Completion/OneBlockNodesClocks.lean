@@ -95,26 +95,21 @@ theorem log_clock_paid (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (x : PTm n) :
         (scalarAt (joinAnchored (kernelGrid g c T P) (logInputs g s₀ c T P) c T P).gridClock x)) := by
   have gap := log_gap (Γ := Γ) (saturatedGrid (kernelGrid g c T P) T) (logInputs g s₀ c T P)
     (joinBound (kernelGrid g c T P) c T P) x
-  have hm : scalarAt (logInputs g s₀ c T P).logMin x = scalarAt s₀.logMin x+windowLogClock (saturatedGrid g T) c (scalarAt T x) (scalarAt P x) x := by
-    show scalarAt (s₀.logMin+logRaise g c T P) x = _
-    rw [← log_raise_at g c T P x]
-    simp only [scalarAt, PTm.subst_add]
-  rw [hm] at gap
+  rw [show scalarAt (logInputs g s₀ c T P).logMin x = scalarAt s₀.logMin x+scalarAt (logRaise g c T P) x by
+    simp only [logInputs, scalarAt, PTm.subst_add], log_raise_at] at gap
   rw [anchor_clock_at]
   show Γ ⊢[PRAAx] le (windowLogClock (saturatedGrid g T) c (scalarAt T x) (scalarAt P x) x) _
-  exact le_trans (le_trans (le_add_left (windowLogClock (saturatedGrid g T) c (scalarAt T x) (scalarAt P x) x) (scalarAt s₀.logMin x)) (le_succ_self _)) gap
+  exact le_trans (by ipra_le!) gap
 
 /-- **The kernel clock pays the window programs** on the anchored grid of the raised grid. -/
 theorem kernel_clock_paid (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (x : PTm n) :
     Γ ⊢[PRAAx] le (windowKernelClock (joinAnchored (kernelGrid g c T P) (logInputs g s₀ c T P) c T P) c
         (scalarAt T x) (scalarAt P x) (windowBound (joinAnchored (kernelGrid g c T P) (logInputs g s₀ c T P) c T P) x) x)
       (scalarAt (joinAnchored (kernelGrid g c T P) (logInputs g s₀ c T P) c T P).kernelClock x) := by
-  have hk : scalarAt (kernelGrid g c T P).kernelClock x = scalarAt g.kernelClock x+windowKernelClock (saturatedGrid g T) c (scalarAt T x) (scalarAt P x) (windowBound (saturatedGrid g T) x) x := by
-    show scalarAt (g.kernelClock+kernelRaise g c T P) x = _
-    rw [← kernel_raise_at g c T P x]
-    simp only [scalarAt, PTm.subst_add]
-  show Γ ⊢[PRAAx] le (windowKernelClock (saturatedGrid g T) c (scalarAt T x) (scalarAt P x) (windowBound (saturatedGrid g T) x) x) (scalarAt (kernelGrid g c T P).kernelClock x)
-  rw [hk]
+  show Γ ⊢[PRAAx] le (windowKernelClock (saturatedGrid g T) c (scalarAt T x) (scalarAt P x) (windowBound (saturatedGrid g T) x) x)
+    (scalarAt (kernelGrid g c T P).kernelClock x)
+  rw [show scalarAt (kernelGrid g c T P).kernelClock x = scalarAt g.kernelClock x+scalarAt (kernelRaise g c T P) x by
+    simp only [kernelGrid, scalarAt, PTm.subst_add], kernel_raise_at]
   exact le_add_left _ _
 
 #print axioms log_clock_paid
