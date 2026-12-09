@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionUniqueColumnSums
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionUniqueWeight
+import IPRADerivations.Core.InductTactics
 
 /-!
 # The chain of cells of a monomial
@@ -260,8 +261,7 @@ theorem colours_below_at (Rc Q M u : PTm n) (h : Γ ⊢[PRAAx] coloursBelow Rc Q
 /-! ## One step of the chain -/
 
 theorem height_count_le (p h J : PTm n) : Γ ⊢[PRAAx] le (heightCount p h J) J := by
-  ipra_qfind_at J with (le (heightCount (Syn.shift p) (Syn.shift h) (var 0)) (var 0)) (le_QF _ _)
-    [subst_le, subst_heightCount]
+  ipra_induct J using [subst_le, subst_heightCount]
   · exact le_congr (height_count_zero p h).eqSymm (.eqRefl _) (le_refl zero)
   · ipra_step [ih]
     exact le_congr (height_count_succ _ _ _).eqSymm (succ_eq_add_one _).eqSymm
@@ -307,15 +307,14 @@ theorem row_word_interlacing (weights : Γ ⊢[PRAAx] weightsMatch S c b (succ u
     (inter : Γ ⊢[PRAAx] interlaced b (rowColours S) Q (horizon S) e) (colours : Γ ⊢[PRAAx] coloursBelow (rowColours S) Q M)
     (hu : Γ ⊢[PRAAx] lt u Q) : Γ ⊢[PRAAx] interlacingFormula (profile S u c) (rowWord S b u e) := by
   have small := row_small S b Q e M u c weights inter colours hu
-  have limits : Γ ⊢[PRAAx] digitsCapped (profile S u c) (rowWord S b u e) := by
-    unfold digitsCapped
-    ipra_enter [hk] with [weights, inter, colours, hu, small] using [subst_weightsMatch, subst_interlaced,
-      subst_coloursBelow, subst_rowSmall, subst_rowColours, subst_horizon, subst_columns, subst_lt,
-      subst_profile, subst_rowWord, subst_heightBound, subst_columnCount, ConciseIPRA.PTm.subst_succ]
-    have hk' := lt_congr (.eqRefl (var 0)) (input_height_bound _ _ _ _ _) hk
-    exact le_congr (row_word_digit _ _ _ _ _ _ (var 0) small hk').eqSymm (.eqRefl _)
-      (digit_count _ _ _ _ _ _ _ (var 0) weights inter colours hu hk')
-  exact limits
+  show Γ ⊢[PRAAx] digitsCapped (profile S u c) (rowWord S b u e)
+  unfold digitsCapped
+  ipra_enter [hk] with [weights, inter, colours, hu, small] using [subst_weightsMatch, subst_interlaced,
+    subst_coloursBelow, subst_rowSmall, subst_rowColours, subst_horizon, subst_columns, subst_lt,
+    subst_profile, subst_rowWord, subst_heightBound, subst_columnCount, ConciseIPRA.PTm.subst_succ]
+  have hk' := lt_congr (.eqRefl (var 0)) (input_height_bound _ _ _ _ _) hk
+  exact le_congr (row_word_digit _ _ _ _ _ _ (var 0) small hk').eqSymm (.eqRefl _)
+    (digit_count _ _ _ _ _ _ _ (var 0) weights inter colours hu hk')
 
 private theorem next_weight (τ k : PTm n) (weights : Γ ⊢[PRAAx] weightsMatch S c b (succ u) e M)
     (inter : Γ ⊢[PRAAx] interlaced b (rowColours S) Q (horizon S) e) (colours : Γ ⊢[PRAAx] coloursBelow (rowColours S) Q M)
@@ -323,18 +322,15 @@ private theorem next_weight (τ k : PTm n) (weights : Γ ⊢[PRAAx] weightsMatch
     Γ ⊢[PRAAx] tableWeight S (nextCell S b e u c) τ k ≐ colourDigits b (rowColours S) τ k u e := by
   have old := weights_match_at S c b (succ u) e M τ k weights hτ hk
   have split := colour_digits_succ (Γ := Γ) b (rowColours S) τ k u e
-  refine .orE (lt_or_le k (horizon S)) ?_ ?_
-  · have low : lt k (horizon S) :: Γ ⊢[PRAAx] lt k (horizon S) := Prf.hyp0
-    have small := (row_small S b Q e M u c weights inter colours hu).wk (ψ := lt k (horizon S))
+  ipra_cases lt_or_le k (horizon S) as [low, high] with [weights, inter, colours, hu, old, split]
+  · have small := row_small S b Q e M u c weights inter colours hu
     have child := table_weight_child S u c (rowWord S b u e) τ k
-      (row_word_interlacing S b Q e M u c weights inter colours hu).wk (row_word_bound S b u e u c small)
+      (row_word_interlacing S b Q e M u c weights inter colours hu) (row_word_bound S b u e u c small)
       (lt_congr (.eqRefl k) (input_height_bound _ _ _ _ _).eqSymm low)
-    have digit := congrMul (Prf.eqRefl (Ax := PRAAx) (eqb (entry (rowColours S) u) τ))
-      (row_word_digit S b u e u c k small low)
+    have digit := congrMul (.eqRefl (eqb (entry (rowColours S) u) τ)) (row_word_digit S b u e u c k small low)
     refine add_right_cancel (c := eqb (entry (rowColours S) u) τ * dg b (pairT u k) e) ?_
-    exact (congrAdd (.eqRefl _) digit.eqSymm).eqTrans (child.eqSymm.eqTrans (old.wk.eqTrans split.wk))
-  · have high : le (horizon S) k :: Γ ⊢[PRAAx] le (horizon S) k := Prf.hyp0
-    have none := (split.wk.eqSymm.eqTrans old.wk.eqSymm).eqTrans (table_weight_high S c τ k high)
+    exact (congrAdd (.eqRefl _) digit.eqSymm).eqTrans (child.eqSymm.eqTrans (old.eqTrans split))
+  · have none := (split.eqSymm.eqTrans old.eqSymm).eqTrans (table_weight_high S c τ k high)
     exact (table_weight_high S _ τ k high).eqTrans (Common.add_eq_zero_left none).eqSymm
 
 /-- If the weights match at the row count `u + 1`, the weights of the child cell match at `u`. -/
@@ -380,14 +376,10 @@ private theorem chain_zero (S b Q e c M : PTm n) (hc : Γ ⊢[PRAAx] lt c (table
 private theorem chain_succ (S b Q e c M v : PTm n)
     (inter : Γ ⊢[PRAAx] interlaced b (rowColours S) Q (horizon S) e) (colours : Γ ⊢[PRAAx] coloursBelow (rowColours S) Q M)
     (ih : Γ ⊢[PRAAx] chainLaw S b Q e c M v) : Γ ⊢[PRAAx] chainLaw S b Q e c M (succ v) := by
-  refine .impI ?_
-  have hv : le (succ v) Q :: Γ ⊢[PRAAx] lt v Q := Prf.hyp0
-  have prev := Prf.impE ih.wk (le_of_lt hv)
-  have index := Common.monus_succ_of_lt hv
-  have hu : le (succ v) Q :: Γ ⊢[PRAAx] lt (monus Q (succ v)) Q :=
-    Common.monus_succ_lt Q v hv
+  ipra_enter [hv] with [inter, colours, ih]
+  have prev := Prf.impE ih (le_of_lt hv)
   have weights := next_weights S b Q e M (monus Q (succ v)) (cellChain S b Q e c v)
-    (weights_congr S b e M (.eqRefl _) index prev.andE₂) inter.wk colours.wk hu
+    (weights_congr S b e M (.eqRefl _) (Common.monus_succ_of_lt hv) prev.andE₂) inter colours (Common.monus_succ_lt Q v hv)
   exact .andI (lt_congr (cell_chain_succ S b Q e c v).eqSymm (.eqRefl _) (child_address_bounded S _ _ _))
     (weights_congr S b e M (cell_chain_succ S b Q e c v).eqSymm (.eqRefl _) weights)
 

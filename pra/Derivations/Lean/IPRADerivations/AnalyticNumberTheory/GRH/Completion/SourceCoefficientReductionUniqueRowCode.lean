@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionUniqueMoveCells
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionSemiLowAddress
 import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Core.InductTactics
 
 /-!
 # The order of the monomials that compares the last row first
@@ -86,8 +87,7 @@ theorem row_code_succ (b L u e : PTm n) :
 /-- The code of a row is below `b ^ L`. -/
 theorem row_code_lt (b L u e : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) :
     Γ ⊢[PRAAx] lt (rowCode b L u e) (pw b L) := by
-  ipra_qfind_at L with (lt (rowCode (Syn.shift b) (var 0) (Syn.shift u) (Syn.shift e)) (pw (Syn.shift b) (var 0)))
-    (lt_QF _ _) [subst_lt, subst_rowCode, pw, subst_ap2]
+  ipra_induct L using [subst_lt, subst_rowCode, pw, subst_ap2]
   · exact lt_congr (row_code_zero b u e).eqSymm (pw_zero b).eqSymm (le_refl one)
   · ipra_step [ih] with [hb] using [PTm.subst_pred, ConciseIPRA.PTm.subst_succ]
     exact lt_congr ((row_code_succ _ _ _ _).eqTrans (add_comm _ _)).eqSymm
@@ -170,8 +170,7 @@ theorem row_code_other (b L u a k x : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pre
     (hne : Γ ⊢[PRAAx] neg (u ≐ a)) :
     Γ ⊢[PRAAx] rowCode b L u (x + shiftOf b k a) ≐ rowCode b L u x := by
   unfold rowCode
-  refine sum_congr_bounded _ _ _ _ _ ?_
-  ipra_enter [hj] with [hb, hlo, hhi, hne] using [subst_rowData, subst_lt, subst_neg, PTm.subst_add, subst_moveShift,
+  ipra_sum_congr [hj] with [hb, hlo, hhi, hne] using [subst_rowData, subst_lt, subst_neg, PTm.subst_add, subst_moveShift,
     dg, pw, subst_ap2, subst_pairT, PTm.subst_pred, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
   exact (row_body_at _ _ _ (var 0)).eqTrans
     ((congrMul (plus_move_other _ _ _ _ _ hb (label_lt _ _) hlo hhi (label_ne _ _ _ _ hne) (label_ne _ _ _ _ hne))
@@ -219,8 +218,7 @@ theorem order_key_succ (b L Q e : PTm n) :
 /-- The key is below `(b ^ L) ^ Q`. -/
 theorem order_key_lt (b L Q e : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) :
     Γ ⊢[PRAAx] lt (orderKey b L Q e) (pw (pw b L) Q) := by
-  ipra_qfind_at Q with (lt (orderKey (Syn.shift b) (Syn.shift L) (var 0) (Syn.shift e))
-    (pw (pw (Syn.shift b) (Syn.shift L)) (var 0))) (lt_QF _ _) [subst_lt, subst_orderKey, pw, subst_ap2]
+  ipra_induct Q using [subst_lt, subst_orderKey, pw, subst_ap2]
   · exact lt_congr (order_key_zero b L e).eqSymm (pw_zero _).eqSymm (le_refl one)
   · ipra_step [ih] with [hb] using [PTm.subst_pred, ConciseIPRA.PTm.subst_succ]
     exact lt_congr ((order_key_succ _ _ _ _).eqTrans (add_comm _ _)).eqSymm
@@ -280,8 +278,7 @@ theorem same_above_at (b L Q u d e a : PTm n) (h : Γ ⊢[PRAAx] sameAbove b L Q
 theorem row_code_same (b L a d e : PTm n) (h : Γ ⊢[PRAAx] sameRow b L a d e) :
     Γ ⊢[PRAAx] rowCode b L a d ≐ rowCode b L a e := by
   unfold rowCode
-  refine sum_congr_bounded _ _ _ _ _ ?_
-  ipra_enter [hk] with [h] using [subst_sameRow, subst_rowData]
+  ipra_sum_congr [hk] with [h] using [subst_sameRow, subst_rowData]
   exact (row_body_at _ _ _ (var 0)).eqTrans
     ((congrMul (same_row_at _ _ _ _ _ (var 0) h hk) (.eqRefl _)).eqTrans (row_body_at _ _ _ (var 0)).eqSymm)
 
@@ -309,8 +306,7 @@ theorem sum_same_tail (f : PTm 2) (x y Q J : PTm n) (hJ : Γ ⊢[PRAAx] le J Q)
     (congrAp2 (sumF f) (eq_add_of_le hJ) (.eqRefl z)).eqTrans (sum_split f J (monus Q J) z)
   have tails : Γ ⊢[PRAAx] ap2 (sumF (offB f)) (monus Q J) (pairT J x) ≐
       ap2 (sumF (offB f)) (monus Q J) (pairT J y) := by
-    refine sum_congr_bounded _ _ _ _ _ ?_
-    ipra_enter [hi] with [hJ, h] using [subst_tailAgree, subst_le, subst_pairT, PTm.subst_monus]
+    ipra_sum_congr [hi] with [hJ, h] using [subst_tailAgree, subst_le, subst_pairT, PTm.subst_monus]
     exact (inst2_offB_pair f (var 0) _ _).eqTrans
       ((tail_agree_at f _ _ _ _ _ h (tail_index _ _ (var 0) hJ hi) (le_add_right _ _)).eqTrans
         (inst2_offB_pair f (var 0) _ _).eqSymm)
@@ -335,17 +331,13 @@ theorem row_code_le_of_key (b L Q u d e : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ 
     (h : Γ ⊢[PRAAx] sameAbove b L Q u d e) (key : Γ ⊢[PRAAx] le (orderKey b L Q d) (orderKey b L Q e)) :
     Γ ⊢[PRAAx] le (rowCode b L u d) (rowCode b L u e) := by
   have tail := order_key_tail b L Q u d e hu h
-  have low : Γ ⊢[PRAAx] le (orderKey b L (succ u) d) (orderKey b L (succ u) e) := by
-    refine le_of_add_le_add_right (c := orderKey b L Q e) ?_
-    refine le_congr ((add_comm _ _).eqTrans tail.eqSymm).eqSymm (add_comm _ _) (add_le_add_right _ key)
-  refine .orE (lt_or_le (rowCode b L u e) (rowCode b L u d)) ?_ Prf.hyp0
-  have above : lt (rowCode b L u e) (rowCode b L u d) :: Γ ⊢[PRAAx]
-      lt (orderKey b L (succ u) e) (rowCode b L u d * pw (pw b L) u) :=
-    lt_congr ((add_comm _ _).eqTrans (order_key_succ b L u e).eqSymm) (.eqRefl _)
-      (Order.mul_add_lt_mul Prf.hyp0 (order_key_lt b L u e hb.wk))
-  have below : Γ ⊢[PRAAx] le (rowCode b L u d * pw (pw b L) u) (orderKey b L (succ u) d) :=
-    le_congr (.eqRefl _) (order_key_succ b L u d).eqSymm (le_add_left _ _)
-  exact lt_irrefl _ _ (lt_of_lt_of_le above (le_trans below.wk low.wk))
+  have low : Γ ⊢[PRAAx] le (orderKey b L (succ u) d) (orderKey b L (succ u) e) := by ipra_le! with [tail, key]
+  ipra_cases lt_or_le (rowCode b L u e) (rowCode b L u d) as [hlt, hle] with [hb, low]
+  · have above := lt_congr ((add_comm _ _).eqTrans (order_key_succ b L u e).eqSymm) (.eqRefl _)
+      (Order.mul_add_lt_mul hlt (order_key_lt b L u e hb))
+    exact lt_irrefl _ _ (lt_of_lt_of_le above
+      (le_trans (le_congr (.eqRefl _) (order_key_succ b L u d).eqSymm (le_add_left _ _)) low))
+  · exact hle
 
 /-- If `d` and `e` agree in the rows above `u`, a legitimate move of a row `a > u` at `d` gives a degree
 whose key is above the key of `e`. -/
@@ -360,10 +352,9 @@ theorem key_above_of_move (b L Q u d e a k : PTm n) (hb : Γ ⊢[PRAAx] le two b
     lt_of_lt_of_le (order_key_lt b L (succ u) e hb1)
       (pw_le_pw_exp (Common.one_le_of_pos (Common.pos_pw hb1 L)) hua)
   have step : Γ ⊢[PRAAx] le (succ (pw b k)) (pw b (succ k)) := by
-    have one_le : Γ ⊢[PRAAx] le one (pw b k) := Common.one_le_of_pos (Common.pos_pw hb1 k)
-    have double := mul_le_mul_left (pw b k) hb
-    refine le_trans ?_ (le_congr (.eqRefl _) (pw_succ b k).eqSymm double)
-    exact le_congr (succ_eq_add_one _).eqSymm (by ipra_ring) (add_le_add_left (pw b k) one_le)
+    have one_le := Common.one_le_of_pos (Common.pos_pw hb1 k)
+    have double := le_congr (.eqRefl _) (pw_succ b k).eqSymm (mul_le_mul_left (pw b k) hb)
+    ipra_le! with [one_le, double]
   have gain := mul_le_mul_right (pw (pw b L) a) step
   ipra_le! with [raised, tail, small, gain]
 

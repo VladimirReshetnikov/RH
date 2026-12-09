@@ -112,8 +112,7 @@ private theorem power_body_at (b u I : PTm n) :
 private theorem top_as_shortened (b p w u : PTm n) :
     Γ ⊢[PRAAx] topPrefix b p w u (columnCount p) ≐ shortenedSum powerBody p w (pairT b u) (columnCount p) := by
   unfold topPrefix shortenedSum
-  refine sum_congr_bounded _ _ _ _ _ ?_
-  ipra_enter [hj] using [subst_pairT, subst_columnCount]
+  ipra_sum_congr [hj] using [subst_pairT, subst_columnCount]
   exact (top_body_at _ _ _ _ (var 0)).eqTrans (Prf.eqSymm ((shortened_at powerBody _ _ _ (var 0)).eqTrans
     (congrMul (.eqRefl _) (power_body_at _ _ _))))
 
@@ -123,12 +122,10 @@ theorem top_prefix_row (S b u e c : PTm n) (small : Γ ⊢[PRAAx] rowSmall b (ho
     (bound : Γ ⊢[PRAAx] lt (rowWord S b u e) (wordBound (profile S u c))) :
     Γ ⊢[PRAAx] topPrefix b (profile S u c) (rowWord S b u e) u (columnCount (profile S u c)) ≐
       rowDegree b (horizon S) u e := by
-  refine (top_as_shortened b _ _ u).eqTrans ((removed_sum powerBody _ _ _ adm bound).eqTrans ?_)
-  have limit : Γ ⊢[PRAAx] heightBound (profile S u c) ≐ horizon S := input_height_bound _ _ _ _ _
-  refine (congrAp2 (sumF (digitProductBody powerBody)) limit (.eqRefl _)).eqTrans ?_
+  refine (top_as_shortened b _ _ u).eqTrans ((removed_sum powerBody _ _ _ adm bound).eqTrans
+    ((congrAp2 (sumF (digitProductBody powerBody)) (input_height_bound _ _ _ _ _) (.eqRefl _)).eqTrans ?_))
   unfold rowDegree
-  refine sum_congr_bounded _ _ _ _ _ ?_
-  ipra_enter [hk] with [small] using [subst_rowSmall, subst_pairT, subst_profile, subst_rowWord, subst_horizon,
+  ipra_sum_congr [hk] with [small] using [subst_rowSmall, subst_pairT, subst_profile, subst_rowWord, subst_horizon,
     subst_columns]
   exact (digit_product_at powerBody _ _ _ (var 0)).eqTrans
     ((congrMul (row_word_digit _ _ _ _ _ _ (var 0) small hk) (power_body_at _ _ _)).eqTrans
@@ -270,20 +267,13 @@ private theorem member_succ (u : PTm n)
         (interlacingFormula (profile S u (chainCell S b Q e c (succ u))) (rowWord S b u e) ⋏
           lt (rowWord S b u e) (wordBound (profile S u (chainCell S b Q e c (succ u))))))))
     (ih : Γ ⊢[PRAAx] memberLaw S b Q e c u) : Γ ⊢[PRAAx] memberLaw S b Q e c (succ u) := by
-  refine .impI ?_
-  have hu : le (succ u) Q :: Γ ⊢[PRAAx] lt u Q := Prf.hyp0
-  have step := Prf.impE facts.wk hu
-  have prev := member_congr S b u (chain_cell_step S b Q e c u hu) (.eqRefl _) (Prf.impE ih.wk (le_of_lt hu))
-  have hc := step.andE₁
-  have small := step.andE₂.andE₁
-  have adm := step.andE₂.andE₂.andE₁
-  have bound := step.andE₂.andE₂.andE₂
-  have target : le (succ u) Q :: Γ ⊢[PRAAx] lowDegree b (horizon S) u e +
-      topPrefix b (profile S u (chainCell S b Q e c (succ u))) (rowWord S b u e) u
-        (columnCount (profile S u (chainCell S b Q e c (succ u)))) ≐ lowDegree b (horizon S) (succ u) e :=
-    (congrAdd (.eqRefl _) (top_prefix_row S b u e _ small adm bound)).eqTrans
-      (low_degree_succ b (horizon S) u e).eqSymm
-  exact member_congr S b (succ u) (.eqRefl _) target (bordered_member_of S b u _ _ _ hc adm bound prev)
+  ipra_enter [hu] with [facts, ih]
+  ipra_obtain ⟨hc, small, adm, bound⟩ := Prf.impE facts hu
+  have prev := member_congr S b u (chain_cell_step S b Q e c u hu) (.eqRefl _) (Prf.impE ih (le_of_lt hu))
+  exact member_congr S b (succ u) (.eqRefl _)
+    ((congrAdd (.eqRefl _) (top_prefix_row S b u e _ small adm bound)).eqTrans
+      (low_degree_succ b (horizon S) u e).eqSymm)
+    (bordered_member_of S b u _ _ _ hc adm bound prev)
 
 /-- Every monomial that is interlaced and has the weight of the cell `c` is, in the rows below `Q`, the pivot degree of a
 member of the family of the cell `(Q, c)`. -/
@@ -301,9 +291,10 @@ theorem interlaced_member (M : PTm n) (hc : Γ ⊢[PRAAx] lt c (tableSize S))
     simp only [P, subst_memberLaw, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
     ipra_enter [ih] with [hc, weights, inter, colours] using [subst_tableSize, subst_weightsMatch, subst_interlaced,
       subst_coloursBelow, subst_rowColours, subst_horizon, subst_lt]
-    refine member_succ _ _ _ _ _ (var 0) (.impI ?_) ih
-    have below := (chain_weights _ _ _ _ _ _ (succ (var 0)) hc.wk weights.wk inter.wk colours.wk Prf.hyp0).andE₁
-    exact .andI below (chain_word _ _ _ _ _ _ (var 0) hc.wk weights.wk inter.wk colours.wk Prf.hyp0)
+    refine member_succ _ _ _ _ _ (var 0) ?_ ih
+    ipra_enter [hu] with [hc, weights, inter, colours]
+    exact .andI (chain_weights _ _ _ _ _ _ (succ (var 0)) hc weights inter colours hu).andE₁
+      (chain_word _ _ _ _ _ _ (var 0) hc weights inter colours hu)
   have all : Γ ⊢[PRAAx] .all P := induction_of_formula _ (member_formula _ _ _ _ _ _) h0 (step1_of_all step)
   have top : Γ ⊢[PRAAx] memberLaw S b Q e c Q := by
     simpa only [P, subst_memberLaw, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using all.allE Q
