@@ -133,21 +133,14 @@ theorem row_shift (g : Grid) (p z B : PTm 1) (i x m L K K' : PTm n)
     Γ ⊢[PRAAx] distanceBounded (qmul (mellinPower g p z B i x) (weight g i x))
       (qmul (mellinPower g p (shiftedZ g z B) (shiftedB g B) i x) (windowShare g i x))
       ((two+L+scalarAt g.centerPos x)*powerError K K') (nodeDen g x*unit m) := by
-  let a := nodeNum g i x
-  let b := nodeDen g x
+  let a := nodeNum g i x; let b := nodeDen g x
   have hb : Γ ⊢[PRAAx] le one b := unit_positive _
-  have ha : Γ ⊢[PRAAx] le one a := le_trans hb (le_add_right _ _)
-  have kp := kernel_mellin_power (scalarAt g.kernelClock x) (scalarAt p x) m a b (scalarAt g.kernelNumerator x)
-    (scalarAt g.kernelDenominator x) (scalarAt z x) (scalarAt B x) K K' ha hb hW hB hq hm hκ hP
-  have eP : mellinPower g p (shiftedZ g z B) (shiftedB g B) i x =
-      point (scalarAt p x) (shifted (shiftNumerator (scalarAt z x) (scalarAt B x) (scalarAt g.kernelNumerator x)
-        (scalarAt g.kernelDenominator x)) (scalarAt B x*scalarAt g.kernelDenominator x))
-        (scalarAt B x*scalarAt g.kernelDenominator x) (nodeNum g i x) (nodeDen g x) := by
-    simp only [mellinPower, scalar_shifted_z, scalar_shifted_b]
-  rw [eP]
-  have dm := distance_mul_left hb (unit_positive m) (share_cap g i x L hs hr) kp
-  exact distance_congr (regroup _ _ _ _).eqSymm (GaussianRationalPowerAlgebra.qmul_commutative _ _)
-    (.eqRefl _) (.eqRefl _) dm
+  simp only [mellinPower, scalar_shifted_z, scalar_shifted_b]
+  exact distance_congr (regroup _ _ _ _).eqSymm (GaussianRationalPowerAlgebra.qmul_commutative _ _) (.eqRefl _) (.eqRefl _)
+    (distance_mul_left hb (unit_positive m) (share_cap g i x L hs hr)
+      (kernel_mellin_power (scalarAt g.kernelClock x) (scalarAt p x) m a b (scalarAt g.kernelNumerator x)
+        (scalarAt g.kernelDenominator x) (scalarAt z x) (scalarAt B x) K K' (le_trans hb (le_add_right _ _))
+        hb hW hB hq hm hκ hP))
 
 /-! ### The window -/
 
@@ -164,39 +157,24 @@ theorem window_shifted_bridge (g : Grid) (p z B : PTm 1) (N x m L K K' : PTm n)
         (qadd (sum (nodeBody g p (shiftedZ g z B) (shiftedB g B)) N x)
           (sum (times (mellinBody g p (shiftedZ g z B) (shiftedB g B)) (centreBody g)) N x)))
       (N*((two+L+scalarAt g.centerPos x)*powerError K K')) (nodeDen g x*unit m) := by
-  have kcap' : Γ ⊢[PRAAx] termsBounded (kernelBody g) N x K one := kcap
-  have rows : Γ ⊢[PRAAx] termsDistance (times (mellinBody g p z B) (weightBody g))
-      (times (mellinBody g p (shiftedZ g z B) (shiftedB g B)) (windowBody g)) N x x
-      ((two+L+scalarAt g.centerPos x)*powerError K K') (nodeDen g x*unit m) := by
-    unfold termsDistance
-    ipra_enter [hi] with [hs, hr, hB, hW, hm, hq, kcap', pcap]
-      using [subst_sourceReady, subst_nodeRange, subst_scalarAt, subst_termsBounded]
-    have hk : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] bounded (kernel g (var 0) (Syn.shift x)) (Syn.shift K) one := by
-      rw [← kernel_body_at]; exact term_bound_at _ _ _ _ _ (var 0) kcap' hi
-    have hP : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] bounded (mellinPower g p z B (var 0) (Syn.shift x)) (Syn.shift K') one := by
-      rw [← mellin_body_at]; exact term_bound_at _ _ _ _ _ (var 0) pcap hi
-    have hnode : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] le (nodeNum g (var 0) (Syn.shift x)) (pw two (Syn.shift L)*nodeDen g (Syn.shift x)) :=
-      le_trans (add_le_add_left _ (add_le_add_left _ (le_of_lt hi))) hr
-    rw [times_at, times_at, weight_body_at, window_body_at, mellin_body_at, mellin_body_at]
-    simpa [Syn.shift, powerError, nodeDen, subst_scalarAt, GaussianCoefficientNameBounds.subst_unit] using
-      row_shift g p z B (var 0) (Syn.shift x) (Syn.shift m) (Syn.shift L) (Syn.shift K) (Syn.shift K')
-        hs hnode hB hW hm hq hk hP
-  let Z' := shiftedZ g z B
-  let B' := shiftedB g B
-  let M' := mellinBody g p Z' B'
-  have hD : Γ ⊢[PRAAx] le one (nodeDen g x*unit m) := positive_product _ _ (unit_positive _) (unit_positive _)
-  have total := sum_distance _ _ N x x _ _ hD rows
-  let SW := sum (times M' (windowBody g)) N x
-  let SP := sum (nodeBody g p Z' B') N x
+  let Z' := shiftedZ g z B; let B' := shiftedB g B; let M' := mellinBody g p Z' B'
+  let SW := sum (times M' (windowBody g)) N x; let SP := sum (nodeBody g p Z' B') N x
   let SC := sum (times M' (centreBody g)) N x
-  let SB := sum (times M' (barrierBody g)) N x
-  let SL := sum (times M' (WindowBridgeSum.logBody g)) N x
-  have bridge : Γ ⊢[PRAAx] qadd (qadd SW SP) SC ≐ qadd SB SL := window_mellin_bridge g p Z' B' N x hs hn
-  have solve : Γ ⊢[PRAAx] qsub (qadd SB SL) (qadd SP SC) ≐ SW :=
-    (qsub_congr (((GaussianRationalSumAlgebra.qadd_associative SW SP SC).eqSymm.eqTrans bridge).eqSymm.eqTrans
+  refine distance_congr (.eqRefl _)
+    ((qsub_congr (((GaussianRationalSumAlgebra.qadd_associative SW SP SC).eqSymm.eqTrans
+        (window_mellin_bridge g p Z' B' N x hs hn)).eqSymm.eqTrans
       (GaussianReciprocalHorner.qadd_commutative SW (qadd SP SC))) (.eqRefl _)).eqTrans
-      (qadd_sub_cancel (qadd SP SC) SW (sum_canonical _ _ _))
-  exact distance_congr (.eqRefl _) solve.eqSymm (.eqRefl _) (.eqRefl _) total
+      (qadd_sub_cancel (qadd SP SC) SW (sum_canonical _ _ _))).eqSymm (.eqRefl _) (.eqRefl _)
+    (sum_distance _ _ N x x _ _ (positive_product _ _ (unit_positive _) (unit_positive _)) ?_)
+  unfold termsDistance
+  ipra_enter [hi] with [hs, hr, hB, hW, hm, hq, kcap' := (kcap : Γ ⊢[PRAAx] termsBounded (kernelBody g) N x K one), pcap]
+    using [subst_sourceReady, subst_nodeRange, subst_scalarAt, subst_termsBounded]
+  rw [times_at, times_at, weight_body_at, window_body_at, mellin_body_at, mellin_body_at]
+  simpa [Syn.shift, powerError, nodeDen, subst_scalarAt, GaussianCoefficientNameBounds.subst_unit] using
+    row_shift g p z B (var 0) (Syn.shift x) (Syn.shift m) (Syn.shift L) (Syn.shift K) (Syn.shift K')
+      hs (le_trans (add_le_add_left _ (add_le_add_left _ (le_of_lt hi))) hr) hB hW hm hq
+      (by rw [← kernel_body_at]; exact term_bound_at _ _ _ _ _ (var 0) kcap' hi)
+      (by rw [← mellin_body_at]; exact term_bound_at _ _ _ _ _ (var 0) pcap hi)
 
 /-- **The capped form**: `K = 4` from the kernel guard `cost_i ≤ 2^q` on the window. -/
 theorem window_shifted_bridge_capped (g : Grid) (p z B : PTm 1) (N x m L K' : PTm n)

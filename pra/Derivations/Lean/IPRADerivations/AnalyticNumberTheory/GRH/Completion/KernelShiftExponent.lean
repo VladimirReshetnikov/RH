@@ -62,7 +62,6 @@ open GaussianPositiveRationalLogarithm (logF sample)
 open PrimeRemainderPositiveLaplaceRationalExponential (exponentF exponentData)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
 
 /-! ### Cross-equivalence from a diagonal bound with an arbitrary constant -/
 
@@ -128,16 +127,9 @@ theorem exponent_close (a b J W z B Z D Kr Kc m : PTm n) (ha : Γ ⊢[PRAAx] le 
     Γ ⊢[PRAAx] distanceBounded
       (ap2 (addF exponentF exponentF) m (addData (exponentData a b J W) (powerExponentData z B a b)))
       (ap2 exponentF m (powerExponentData Z D a b)) (Kr*num 14+Kc*two) (unit m) := by
-  let e := GaussianFastValueCut.exponent two m
-  let r := radiusPoint J W
-  let c' := coefficient Z D
-  let t₁ := WindowLogProduct.logClock a b r e
-  let t₂ := powerClock e z B a b
-  let t₃ := powerClock m Z D a b
-  let l₁ := sample t₁ b a
-  let l₂ := sample t₂ a b
-  let l₃ := sample t₃ a b
-  let M := unit m
+  let e := GaussianFastValueCut.exponent two m; let r := radiusPoint J W; let c' := coefficient Z D
+  let t₁ := WindowLogProduct.logClock a b r e; let t₂ := powerClock e z B a b; let t₃ := powerClock m Z D a b
+  let l₁ := sample t₁ b a; let l₂ := sample t₂ a b; let l₃ := sample t₃ a b; let M := unit m
   have hM : Γ ⊢[PRAAx] le one M := unit_positive m
   have me : Γ ⊢[PRAAx] le m e := le_add_right _ _
   have m1 : Γ ⊢[PRAAx] le M (unit t₁) := unit_monotone (le_trans me (le_add_right _ _))
@@ -148,25 +140,19 @@ theorem exponent_close (a b J W z B Z D Kr Kc m : PTm n) (ha : Γ ⊢[PRAAx] le 
         qadd (qmul r l₁) (qmul (qadd c' r) l₂) :=
     (add_sample exponentF exponentF _ _ m).eqTrans (qadd_congr (WindowLogProduct.query_at a b r e)
       ((power_exponent_at e z B a b).eqTrans (qmul_congr hc.eqSymm (.eqRefl _))))
-  have right : Γ ⊢[PRAAx] ap2 exponentF m (powerExponentData Z D a b) ≐ qmul c' l₃ :=
-    power_exponent_at m Z D a b
-  have anti := WindowLogAntisymmetry.log_antisymmetry a b t₂ t₁ ha hb
   have d1 : Γ ⊢[PRAAx] bounded (qsub l₂ (qsub qzero l₁)) (num 14) M :=
     distance_radius_mono _ _ _ _ _ _ (positive_product _ _ (unit_positive t₂) (unit_positive t₁)) hM
-      (by ipra_le 7*𝔞 (unit t₂)*sl m1+7*𝔞 (unit t₁)*sl m2) anti
-  have reg := point_at logF (GaussianPositiveRationalLogarithm.data a b) t₂ t₃
-    (GaussianPositiveRationalLogarithm.name_regular a b (.andI ha hb))
+      (by dsimp only [M] at m1 m2 ⊢; ipra_le! with [m1, m2])
+      (WindowLogAntisymmetry.log_antisymmetry a b t₂ t₁ ha hb)
   have d2 : Γ ⊢[PRAAx] bounded (qsub l₂ l₃) two M :=
-    GaussianRationalDistanceOrder.distance_two_errors _ _ _ _ _ (unit_positive t₂) (unit_positive t₃) hM m2 m3 reg
-  have b1 : Γ ⊢[PRAAx] bounded (qmul r (qsub l₂ (qsub qzero l₁))) (Kr*num 14) M :=
-    bound_congr (.eqRefl _) (.eqRefl _) (one_mul M)
-      (bounded_product r _ Kr one (num 14) M (le_refl one) hM hr d1)
-  have b2 : Γ ⊢[PRAAx] bounded (qmul c' (qsub l₂ l₃)) (Kc*two) M :=
-    bound_congr (.eqRefl _) (.eqRefl _) (one_mul M)
-      (bounded_product c' _ Kc one two M (le_refl one) hM hc' d2)
-  have total := GaussianRationalPowerDifference.bounded_sum_same _ _ _ _ M hM b1 b2
-  exact bound_congr ((qsub_congr left right).eqTrans (shift_identity r c' l₁ l₂ l₃)).eqSymm
-    (.eqRefl _) (.eqRefl _) total
+    GaussianRationalDistanceOrder.distance_two_errors _ _ _ _ _ (unit_positive t₂) (unit_positive t₃) hM m2 m3
+      (point_at logF (GaussianPositiveRationalLogarithm.data a b) t₂ t₃
+        (GaussianPositiveRationalLogarithm.name_regular a b (.andI ha hb)))
+  exact bound_congr ((qsub_congr left (power_exponent_at m Z D a b)).eqTrans (shift_identity r c' l₁ l₂ l₃)).eqSymm
+    (.eqRefl _) (.eqRefl _)
+    (GaussianRationalPowerDifference.bounded_sum_same _ _ _ _ M hM
+      (bound_congr (.eqRefl _) (.eqRefl _) (one_mul M) (bounded_product r _ Kr one (num 14) M (le_refl one) hM hr d1))
+      (bound_congr (.eqRefl _) (.eqRefl _) (one_mul M) (bounded_product c' _ Kc one two M (le_refl one) hM hc' d2)))
 
 /-- **The exponent of the kernel plus the exponent of the Mellin power is the shifted exponent**:
 `x₁ + y_z ~ y_Z` as names, for `c' + J/W = c`. -/

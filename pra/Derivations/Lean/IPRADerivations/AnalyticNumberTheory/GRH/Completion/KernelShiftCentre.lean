@@ -85,20 +85,13 @@ theorem centre_row (g : Grid) (p z B : PTm 1) (i x : PTm n) :
     Γ ⊢[PRAAx] qmul (mellinPower g p z B i x) (centreShare g x) ≐
       qmul (centreConstant g x)
         (panel (scalarAt p x) (shifted (scalarAt z x) (scalarAt B x)) (scalarAt B x) (lowNode g x+i) (nodeDen g x)) := by
-  let b := nodeDen g x
-  let o := scalarAt g.offset x
-  let F := fact (scalarAt g.source.horizon x)
-  let c := scalarAt g.centerNeg x
-  let px := scalarAt p x
-  let zx := shifted (scalarAt z x) (scalarAt B x)
-  let Bx := scalarAt B x
-  let P := point px zx Bx (b+o+i) b
-  have hb : Γ ⊢[PRAAx] le one b := unit_positive _
-  have hF : Γ ⊢[PRAAx] le one F := GammaEulerMesh.factorial_positive _
-  have time : Γ ⊢[PRAAx] b+(o+i) ≐ b+o+i := by ipra_ring
+  let b := nodeDen g x; let o := scalarAt g.offset x; let F := fact (scalarAt g.source.horizon x)
+  let c := scalarAt g.centerNeg x; let px := scalarAt p x
+  let zx := shifted (scalarAt z x) (scalarAt B x); let Bx := scalarAt B x; let P := point px zx Bx (b+o+i) b
+  have hb : Γ ⊢[PRAAx] le one b := unit_positive _; have hF : Γ ⊢[PRAAx] le one F := GammaEulerMesh.factorial_positive _
   have eP : Γ ⊢[PRAAx] point px zx Bx (b+(o+i)) b ≐ point px zx Bx (b+o+i) b := by
     ipra_congr (point (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5) with
-      [.eqRefl px, .eqRefl zx, .eqRefl Bx, time, .eqRefl b] using [point]
+      [.eqRefl px, .eqRefl zx, .eqRefl Bx, (by ipra_ring : Γ ⊢[PRAAx] b+(o+i) ≐ b+o+i), .eqRefl b] using [point]
   have alg : Γ ⊢[PRAAx] qmul P (radiusPoint c (b*F)) ≐ qmul (radiusPoint c F) (qmul (radiusPoint one b) P) := by
     ipra_gauss_eq with [hb, hF] using [radiusPoint, GaussianDominantPairAlgebra.radiusNumerator]
   exact (qmul_congr eP (.eqRefl _)).eqTrans alg
@@ -108,23 +101,20 @@ theorem centre_sum (g : Grid) (p z B : PTm 1) (N x : PTm n) :
     Γ ⊢[PRAAx] sum (times (mellinBody g p z B) (centreBody g)) N x ≐
       qmul (centreConstant g x)
         (quadrature (scalarAt p x) (shifted (scalarAt z x) (scalarAt B x)) (scalarAt B x) (lowNode g x) (nodeDen g x) N) := by
-  have rows : Γ ⊢[PRAAx] termsEqual (times (mellinBody g p z B) (centreBody g)) (multiplyBody panelBody) N x
-      (pairT (centreConstant g x) (PrimeRemainderMellinPowerSum.data (scalarAt p x)
-        (shifted (scalarAt z x) (scalarAt B x)) (scalarAt B x) (lowNode g x) (nodeDen g x))) := by
-    unfold termsEqual
-    refine .allI (.impI ?_)
-    let x' : PTm (n+1) := Syn.shift x
-    let D := PrimeRemainderMellinPowerSum.data (scalarAt p x') (shifted (scalarAt z x') (scalarAt B x'))
-      (scalarAt B x') (lowNode g x') (nodeDen g x')
-    have row := centre_row (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) g p z B (var 0) x'
-    have rhs := (multiply_body_at (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) panelBody
-      (centreConstant g x') (var 0) D).eqTrans
-      (qmul_congr (.eqRefl _) (panel_body_at _ _ _ _ _ (var 0)))
-    simp only [times_at, mellin_body_at, centre_body_at]
-    simpa [x', D, Syn.shift, centreConstant, lowNode, nodeDen, subst_scalarAt, GaussianCoefficientNameBounds.subst_unit,
-      PrimeRemainderMellinPowerSum.subst_data, GaussianDominantPairAlgebra.subst_radiusPoint] using row.eqTrans rhs.eqSymm
-  exact (GaussianRationalFiniteSum.sum_congr_bounded _ _ N x _ rows).eqTrans
+  refine (GaussianRationalFiniteSum.sum_congr_bounded _ _ N x _ ?_).eqTrans
     (GaussianRationalFiniteSum.sum_multiply panelBody _ N _)
+  unfold termsEqual
+  refine .allI (.impI ?_)
+  let x' : PTm (n+1) := Syn.shift x
+  let D := PrimeRemainderMellinPowerSum.data (scalarAt p x') (shifted (scalarAt z x') (scalarAt B x'))
+    (scalarAt B x') (lowNode g x') (nodeDen g x')
+  have row := centre_row (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) g p z B (var 0) x'
+  have rhs := (multiply_body_at (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) panelBody
+    (centreConstant g x') (var 0) D).eqTrans
+    (qmul_congr (.eqRefl _) (panel_body_at _ _ _ _ _ (var 0)))
+  simp only [times_at, mellin_body_at, centre_body_at]
+  simpa [x', D, Syn.shift, centreConstant, lowNode, nodeDen, subst_scalarAt, GaussianCoefficientNameBounds.subst_unit,
+    PrimeRemainderMellinPowerSum.subst_data, GaussianDominantPairAlgebra.subst_radiusPoint] using row.eqTrans rhs.eqSymm
 
 /-- **The centre quadrature in closed form**, within `c₋ · cost/(F 2^v)`. -/
 theorem centre_closed_form (g : Grid) (p z B : PTm 1) (N x R T : PTm n)
@@ -140,11 +130,11 @@ theorem centre_closed_form (g : Grid) (p z B : PTm 1) (N x R T : PTm n)
       (scalarAt g.centerNeg x*cost R (scalarAt B x) T) (fact (scalarAt g.source.horizon x)*nodeDen g x) := by
   have hF : Γ ⊢[PRAAx] le one (fact (scalarAt g.source.horizon x)) := GammaEulerMesh.factorial_positive _
   have hb : Γ ⊢[PRAAx] le one (nodeDen g x) := unit_positive _
-  have dm := dyadic_mellin_power (scalarAt p x) (shifted (scalarAt z x) (scalarAt B x)) R (scalarAt B x) T
-    (lowNode g x) (scalarAt g.gridClock x) N sep hc (le_add_right _ _) ht small clock
-  have sc := distance_mul_left hF hb (radius_bounded (scalarAt g.centerNeg x) _ hF) dm
   exact distance_congr (centre_sum g p z B N x).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
-    (distance_symmetric _ _ _ _ (positive_product _ _ hF hb) sc)
+    (distance_symmetric _ _ _ _ (positive_product _ _ hF hb)
+      (distance_mul_left hF hb (radius_bounded (scalarAt g.centerNeg x) _ hF)
+        (dyadic_mellin_power (scalarAt p x) (shifted (scalarAt z x) (scalarAt B x)) R (scalarAt B x) T
+          (lowNode g x) (scalarAt g.gridClock x) N sep hc (le_add_right _ _) ht small clock)))
 
 /-- `C (I (X - Y)) = (C I) X - (C I) Y`. -/
 theorem centre_split (C I X Y : PTm n) :
@@ -163,9 +153,8 @@ theorem centre_closed_form_split (g : Grid) (p z B : PTm 1) (N x R T : PTm n)
     Γ ⊢[PRAAx] distanceBounded (sum (times (mellinBody g p z B) (centreBody g)) N x)
       (qsub (qmul K (point (scalarAt p x) (shifted z' (scalarAt B x)) (scalarAt B x) (lowNode g x+N) (nodeDen g x)))
         (qmul K (point (scalarAt p x) (shifted z' (scalarAt B x)) (scalarAt B x) (lowNode g x) (nodeDen g x))))
-      (scalarAt g.centerNeg x*cost R (scalarAt B x) T) (fact (scalarAt g.source.horizon x)*nodeDen g x) := by
-  intro z' K
-  exact distance_congr (.eqRefl _) (centre_split _ _ _ _) (.eqRefl _) (.eqRefl _)
+      (scalarAt g.centerNeg x*cost R (scalarAt B x) T) (fact (scalarAt g.source.horizon x)*nodeDen g x) :=
+  distance_congr (.eqRefl _) (centre_split _ _ _ _) (.eqRefl _) (.eqRefl _)
     (centre_closed_form g p z B N x R T sep hc ht small clock)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.KernelShiftCentre
