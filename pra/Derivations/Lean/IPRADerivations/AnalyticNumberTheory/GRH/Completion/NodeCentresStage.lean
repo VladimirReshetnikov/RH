@@ -48,7 +48,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.NodeCentresStage
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianRootSchedule (binaryLength subst_binaryLength)
 open GaussianRootScheduleOrder (binary_length_mono)
 open GeneratedExponentTables (count subst_count)
@@ -75,23 +75,16 @@ theorem fine_denominator_above (q m d J a K ext extra : PTm n) (ha : Γ ⊢[PRAA
     Γ ⊢[PRAAx] le one (pairFineDenominator q m d J a K ext extra) ⋏
       le (binaryLength ext) (pairFineDenominator q m d J a K ext extra) := by
   have paid := pair_fine_clock (Γ := Γ) q m d J a K ext extra ha
-  let A := pw a (num 3)
-  let Q := pairFineDenominator q m d J a K ext extra
+  let A := pw a (num 3); let Q := pairFineDenominator q m d J a K ext extra
   let W := PrimeRemainderUniformCenterCap.cap q d J+PrimeRemainderUniformCenterCap.cap m d J
   let X := PrimeRemainderPairFineClock.cutoffDemand q m a Q K ext
-  let D := pw Q (succ K)
-  let R := sharedRatio A W D X
-  have hX : Γ ⊢[PRAAx] le ext (sharedTarget A W D X) :=
-    le_trans (le_add_right ext _) (le_add_left X _)
+  let D := pw Q (succ K); let R := sharedRatio A W D X
   have hR : Γ ⊢[PRAAx] le (binaryLength (sharedTarget A W D X)) R := by
-    show Γ ⊢[PRAAx] le _ (two*(_+_+binaryLength (sharedTarget A W D X)))
-    exact le_trans (le_add_left _ _) (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right _ Common.one_le_two))
-  have hA : Γ ⊢[PRAAx] le one (two*A) := Common.one_le_two_mul A (pw_one_le ha (num 3))
-  have hT : Γ ⊢[PRAAx] le (succ R) (SignedGammaSharpPhysicalStep.fineFloor a (succ R)) := by
-    show Γ ⊢[PRAAx] le (succ R) ((num 3*A*A)*(two*two)+succ R*(two*A))
-    exact le_trans (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left (succ R) hA)) (le_add_left _ _)
-  exact .andI paid.andE₁ (le_trans (binary_length_mono hX)
-    (le_trans hR (le_trans (le_succ_self R) (le_trans hT paid.andE₂.andE₁))))
+    ipra_le! using [R, sharedRatio, PrimeRemainderZerothGridSchedule.horizonRatio]
+  have hT : Γ ⊢[PRAAx] le R (SignedGammaSharpPhysicalStep.fineFloor a (succ R)) := by
+    ipra_le! with [pw_one_le ha (num 3)] using [SignedGammaSharpPhysicalStep.fineFloor]
+  exact .andI paid.andE₁ (le_trans (binary_length_mono (le_trans (le_add_right ext _) (le_add_left X _)))
+    (le_trans hR (le_trans hT paid.andE₂.andE₁)))
 
 /-- **The centre stage of a configuration is beyond the precision-`r` floor** once the free field
 `externalCutoff` is at least `2^{2^r}`. -/
@@ -100,12 +93,8 @@ theorem config_centre_stage (s : Inputs) (q : PTm 1) (y r : PTm n)
     (hExt : Γ ⊢[PRAAx] le (unit (unit r)) (scalarAt s.externalCutoff y)) :
     Γ ⊢[PRAAx] le (PrimeRemainderCenterCofinality.centerClock r (scalarAt q y) (scalarAt s.length y))
       (scalarAt (centerStage s q) y) := by
-  let a := scalarAt s.geometry.scale y
-  let K := scalarAt (orderedGrid s).order y
+  let a := scalarAt s.geometry.scale y; let K := scalarAt (orderedGrid s).order y
   let Q := scalarAt (fineDenominator s) y
-  have readS : scalarAt (centerStage s q) y =
-      PrimeRemainderChosenMeshChart.centerClock (scalarAt q y) (scalarAt s.length y) a Q K := by
-    simp only [centerStage, a, K, Q, scalarAt, subst_chosenCenterClock]
   have readQ : Q = pairFineDenominator (scalarAt s.leftModulus y) (scalarAt s.rightModulus y)
       (scalarAt s.twist y) (scalarAt s.length y) a K (scalarAt s.externalCutoff y)
       (scalarAt (pairFineExtra s.leftModulus s.rightModulus s.twist s.length s.geometry.scale
@@ -116,15 +105,10 @@ theorem config_centre_stage (s : Inputs) (q : PTm 1) (y r : PTm n)
     (scalarAt (pairFineExtra s.leftModulus s.rightModulus s.twist s.length s.geometry.scale
       (orderedGrid s).order) y) ha
   rw [← readQ] at above
-  have hQ : Γ ⊢[PRAAx] le one Q := above.andE₁
-  have hr : Γ ⊢[PRAAx] le (unit r) Q :=
-    le_trans (binary_length_ge_of_unit _ _ hExt) above.andE₂
-  have hP : Γ ⊢[PRAAx] le Q (pw Q (succ K)) :=
-    le_congr (one_mul Q) (pw_succ Q K).eqSymm (mul_le_mul_right Q (pw_one_le hQ K))
-  have hA : Γ ⊢[PRAAx] le (pw Q (succ K)) (pw a (num 3)*pw Q (succ K)) :=
-    le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right _ (pw_one_le ha (num 3)))
-  rw [readS]
-  exact centre_stage_paid r (scalarAt q y) (scalarAt s.length y) a Q K (le_trans hr (le_trans hP hA))
+  simp only [centerStage, scalarAt, subst_chosenCenterClock]
+  refine centre_stage_paid r (scalarAt q y) (scalarAt s.length y) a Q K ?_
+  ipra_le! with [le_trans (binary_length_ge_of_unit _ _ hExt) above.andE₂,
+    pw_succ Q K, pw_one_le above.andE₁ K, pw_one_le ha (num 3)]
 
 /-- **Every node pays the requested centre precision**: the moving configuration read at `(k, x)`
 stores its centre beyond `centerClock r q(x) J(x)` once `2^{2^r} ≤ externalCutoff(s₀)(x)`. -/
@@ -132,24 +116,20 @@ theorem node_centre_stage (s₀ : Inputs) (t : PTm 1) (k x r : PTm n)
     (hExt : Γ ⊢[PRAAx] le (unit (unit r)) (scalarAt s₀.externalCutoff x)) :
     Γ ⊢[PRAAx] le (PrimeRemainderCenterCofinality.centerClock r (scalarAt s₀.leftModulus x) (scalarAt s₀.length x))
       (scalarAt (centerStage (movingConfig (liftInputs s₀) t) (liftInputs s₀).leftModulus) (pairT k x)) := by
-  let c := movingConfig (liftInputs s₀) t
-  let X := pairT k x
+  let c := movingConfig (liftInputs s₀) t; let X := pairT k x
   have ha : Γ ⊢[PRAAx] le one (scalarAt c.geometry.scale X) := by
     show Γ ⊢[PRAAx] le one (scalarAt (PrimeRemainderAdmissibleScale.chosenNearScale NearRowsCofinal.cutoffCoordinate
       (PrimeRemainderCofinalNearScale.nearExponent t)) X)
     simp only [PrimeRemainderAdmissibleScale.chosenNearScale, scalarAt, pw, subst_ap2, two, one,
       ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
     exact pw_one_le Common.one_le_two _
-  have hE : Γ ⊢[PRAAx] le (unit (unit r)) (scalarAt c.externalCutoff X) :=
-    le_congr (.eqRefl _) (at_cutoff_field s₀.externalCutoff k x).eqSymm hExt
-  have stage := config_centre_stage c (liftInputs s₀).leftModulus X r ha hE
-  have eq : Γ ⊢[PRAAx] PrimeRemainderCenterCofinality.centerClock r
-      (scalarAt (scalarAt s₀.leftModulus (sndT (var 0))) X) (scalarAt (scalarAt s₀.length (sndT (var 0))) X) ≐
-      PrimeRemainderCenterCofinality.centerClock r (scalarAt s₀.leftModulus x) (scalarAt s₀.length x) := by
-    ipra_congr (PrimeRemainderCenterCofinality.centerClock (var 0) (var 1) (var 2) : PTm 3)
-      with [(Prf.eqRefl r : Γ ⊢[PRAAx] r ≐ r), at_cutoff_field s₀.leftModulus k x, at_cutoff_field s₀.length k x]
-      using [subst_centerClock]
-  exact le_congr eq (.eqRefl _) stage
+  refine le_congr ?_ (.eqRefl _) (config_centre_stage c (liftInputs s₀).leftModulus X r ha
+    (le_congr (.eqRefl _) (at_cutoff_field s₀.externalCutoff k x).eqSymm hExt))
+  show Γ ⊢[PRAAx] PrimeRemainderCenterCofinality.centerClock r
+      (scalarAt (scalarAt s₀.leftModulus (sndT (var 0))) X) (scalarAt (scalarAt s₀.length (sndT (var 0))) X) ≐ _
+  ipra_congr (PrimeRemainderCenterCofinality.centerClock (var 0) (var 1) (var 2) : PTm 3)
+    with [(Prf.eqRefl r : Γ ⊢[PRAAx] r ≐ r), at_cutoff_field s₀.leftModulus k x, at_cutoff_field s₀.length k x]
+    using [subst_centerClock]
 
 #print axioms fine_denominator_above
 #print axioms config_centre_stage

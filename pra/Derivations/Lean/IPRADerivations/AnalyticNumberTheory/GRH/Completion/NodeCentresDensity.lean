@@ -52,7 +52,7 @@ open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
 open GaussianNamedDifference (difference_distance)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_radius_scale)
-open GaussianRationalHorner (qmul positive_product)
+open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalRoundedPower (distance_mul_left_one)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeNum nodeDen integerCutoff)
@@ -98,11 +98,8 @@ private theorem prime_den_positive (g : Grid) (s₀ : Inputs) (τ : SmoothingDat
     Γ ⊢[PRAAx] le one (primeDen g s₀ τ i x Y) := by
   have hb : Γ ⊢[PRAAx] le one (nodeDen g x) := unit_positive (scalarAt g.gridClock x)
   have ha : Γ ⊢[PRAAx] le one (nodeNum g i x) := le_trans hb (le_add_right _ _)
-  have hM : Γ ⊢[PRAAx] le one (scalarAt (nodeSource g s₀).mesh (nodeInput g i x)) :=
-    le_trans (GammaEulerConstantName.mesh_positive _) (node_mesh_floor g s₀ i x)
-  have f (H : PTm n) : Γ ⊢[PRAAx] le one (fact H) := GammaEulerMesh.factorial_positive H
-  exact positive_product _ _ (positive_product _ _ (positive_product _ _ (positive_product _ _
-    (positive_product _ _ (positive_product _ _ (positive_product _ _ hM hM') (f _)) (f _)) (f _)) (f _)) ha) hb
+  ipra_pos [le_trans (GammaEulerConstantName.mesh_positive _) (node_mesh_floor g s₀ i x), hM', ha, hb]
+    using [primeDen, fact]
 
 private theorem inverse_den_bounded (b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
     Γ ⊢[PRAAx] bounded (radiusPoint one b) one one :=
@@ -138,21 +135,14 @@ theorem node_density_close (g : Grid) (s₀ : Inputs) (τ : SmoothingData) (i x 
       (primeCentre (normalizedPrefix τ a b k Y) (centerSample (withCenterObservation data' z') y) b)
       (W*Dc+one*Nc*B) (B*Dc) := by
   intro X k a b W B F F' U Nc Dc
-  have hb : Γ ⊢[PRAAx] le one b := unit_positive (scalarAt g.gridClock x)
   have hB : Γ ⊢[PRAAx] le one B := prime_den_positive g s₀ τ i x Y hM'
-  have hDc : Γ ⊢[PRAAx] le one Dc :=
-    positive_product _ _ (positive_product _ _ (GammaEulerMesh.factorial_positive _) (unit_positive r))
-      (GammaEulerMesh.factorial_positive _)
-  have prime : Γ ⊢[PRAAx] distanceBounded (normalizedPrefix (nodeSource g s₀) a b k X)
-      (normalizedPrefix τ a b k Y) W B := node_prime_part_close g s₀ τ i x Y hd hq hM' cap
-  have centre : Γ ⊢[PRAAx] distanceBounded (nodeCentre g s₀ i x)
-      (centerSample (withCenterObservation data' z') y) Nc Dc :=
-    node_centre_close g s₀ i x r data' z' y t srcF hExt ht hRead'
-  have scaled := distance_mul_left_one hDc (inverse_den_bounded b hb) centre
-  have p2 := distance_radius_scale hB hDc prime
-  have c2 := distance_radius_scale hDc hB scaled
-  have c3 := distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (mul_comm Dc B) c2
-  exact difference_distance _ _ _ _ _ _ _ (positive_product _ _ hB hDc) p2 c3
+  have hDc : Γ ⊢[PRAAx] le one Dc := by ipra_pos using [Dc, F, F', U, fact, unit]
+  have p2 := distance_radius_scale hB hDc (node_prime_part_close g s₀ τ i x Y hd hq hM' cap)
+  have c2 := distance_radius_scale hDc hB (distance_mul_left_one hDc
+    (inverse_den_bounded b (unit_positive (scalarAt g.gridClock x)))
+    (node_centre_close g s₀ i x r data' z' y t srcF hExt ht hRead'))
+  exact difference_distance _ _ _ _ _ _ (B*Dc) (by ipra_pos [hB, hDc]) p2
+    (distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (mul_comm Dc B) c2)
 
 /-- **The prime-and-centre part at a node, small**: `≤ 4·2^{-ρ}` when the prime error is at most
 `2^{-ρ}`, `ρ ≤ r`, `ρ ≤ logMin(s₀)(x)` and `2^ρ ≤ F'`. -/
@@ -179,22 +169,13 @@ theorem node_density_small (g : Grid) (s₀ : Inputs) (τ : SmoothingData) (i x 
       (primeCentre (normalizedPrefix τ a b k Y) (centerSample (withCenterObservation data' z') y) b)
       (num 4) (unit ρ) := by
   intro X k a b
-  let V := unit ρ
-  have hV : Γ ⊢[PRAAx] le one V := unit_positive ρ
-  have hb : Γ ⊢[PRAAx] le one b := unit_positive (scalarAt g.gridClock x)
-  have hB : Γ ⊢[PRAAx] le one (primeDen g s₀ τ i x Y) := prime_den_positive g s₀ τ i x Y hM'
-  have prime : Γ ⊢[PRAAx] distanceBounded (normalizedPrefix (nodeSource g s₀) a b k X)
-      (normalizedPrefix τ a b k Y) (primeError g s₀ τ i x Y) (primeDen g s₀ τ i x Y) :=
-    node_prime_part_close g s₀ τ i x Y hd hq hM' cap
-  have prime' : Γ ⊢[PRAAx] distanceBounded (normalizedPrefix (nodeSource g s₀) a b k X)
-      (normalizedPrefix τ a b k Y) one V :=
-    distance_radius_mono _ _ _ _ _ _ hB hV (le_congr (.eqRefl _) (one_mul _).eqSymm primeSmall) prime
-  have centre : Γ ⊢[PRAAx] distanceBounded (nodeCentre g s₀ i x)
-      (centerSample (withCenterObservation data' z') y) (num 3) V :=
-    node_centre_small g s₀ i x r ρ data' z' y t srcF hExt ht hRead' hρr hρL hF'
-  have scaled := distance_mul_left_one hV (inverse_den_bounded b hb) centre
-  have total := difference_distance _ _ _ _ _ _ _ hV prime' scaled
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _) total
+  have hV : Γ ⊢[PRAAx] le one (unit ρ) := unit_positive ρ
+  have prime' := distance_radius_mono _ _ _ _ one (unit ρ) (prime_den_positive g s₀ τ i x Y hM') hV
+    (le_congr (.eqRefl _) (one_mul _).eqSymm primeSmall) (node_prime_part_close g s₀ τ i x Y hd hq hM' cap)
+  have scaled := distance_mul_left_one hV (inverse_den_bounded b (unit_positive (scalarAt g.gridClock x)))
+    (node_centre_small g s₀ i x r ρ data' z' y t srcF hExt ht hRead' hρr hρL hF')
+  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
+    (difference_distance _ _ _ _ _ _ _ hV prime' scaled)
 
 #print axioms node_density_close
 #print axioms node_density_small
