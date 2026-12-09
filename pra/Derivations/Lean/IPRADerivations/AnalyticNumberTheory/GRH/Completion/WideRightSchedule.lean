@@ -163,72 +163,59 @@ theorem mellin_against_names_wide_small (g : Grid) (pM zM BM : PTm 1)
     le_trans (level_decay S q d b E W (succ m) r₀ v) hr
   have hrt : Γ ⊢[PRAAx] le (twistPrecisionLevel q d b E W (succ m) r₀) r :=
     le_trans (level_twisted q d b E W (succ m) r₀ v) hrd
-  have lB := le_trans (level_wide_bridge S q d b E W (succ m) r₀ v) hr
-  have lC := le_trans (level_column q d b E W (succ m) r₀) hrt
-  have lT : Γ ⊢[PRAAx] le t r := le_trans (level_tail q d b E W (succ m) r₀) hrt
   have lTw := le_trans (level_twist q d b E W (succ m) r₀) hrt
-  have lRel := le_trans (level_relative q d b E W (succ m) r₀) hrt
-  have lMc := le_trans (level_moment_cutoff q d b E W (succ m) r₀) hrt
-  have lMk := le_trans (level_moment_clock q d b E W (succ m) r₀) hrt
-  have lO : Γ ⊢[PRAAx] le (binaryLength (T*E)) r := le_trans (level_observation q d b E W (succ m) r₀ v) hrd
-  have lG : Γ ⊢[PRAAx] le (v+v) r := le_trans (level_grid q d b E W (succ m) r₀ v) hrd
   -- the derived hypotheses of `mellin_against_names_decay`
   have hE : Γ ⊢[PRAAx] le one E := le_trans (unit_positive _) hEt
-  have hW : Γ ⊢[PRAAx] le one W := le_trans hb hWb
-  have hU : Γ ⊢[PRAAx] unit p ≐ unit (scalarAt pM x) := congrAp2 powF hP.eqSymm (.eqRefl two)
-  have paid : Γ ⊢[PRAAx] le (T*E) (unit (scalarAt pM x)) :=
-    le_congr (.eqRefl _) hU (le_trans (binary_length_correct _).andE₁ (unit_monotone (le_trans lO hpr)))
   have hN : Γ ⊢[PRAAx] le one N := le_trans (pw_one_le hE W) hT
-  have hMh : Γ ⊢[PRAAx] le one Mh := positive_product _ _ (Common.one_le_succ (num 3)) (unit_positive p)
-  have hM : Γ ⊢[PRAAx] le one (scalarAt g.source.mesh x) := le_congr (.eqRefl _) mesh.eqSymm hMh
-  have h4N : Γ ⊢[PRAAx] le N (two*(two*N)) := by ipra_le!
+  have hM : Γ ⊢[PRAAx] le one (scalarAt g.source.mesh x) :=
+    le_congr (.eqRefl _) mesh.eqSymm (positive_product _ _ (Common.one_le_succ (num 3)) (unit_positive p))
   have hN4 : Γ ⊢[PRAAx] le N (pw two (two*(two*N))) :=
-    le_trans (le_succ_self N) (le_trans (RationalClosure.succ_le_two_pow N) (unit_monotone h4N))
+    le_trans (le_succ_self N) (le_trans (RationalClosure.succ_le_two_pow N)
+      (unit_monotone (show Γ ⊢[PRAAx] le N (two*(two*N)) by ipra_le!)))
   have hCheb' : Γ ⊢[PRAAx] le (scalarAt g.source.mesh x*pw two (two*(two*N))) Hz :=
     le_congr (congrMul mesh.eqSymm (.eqRefl _)) (.eqRefl _) hCheb
   have hL : Γ ⊢[PRAAx] le (scalarAt g.source.mesh x*N) Hz := le_trans (mul_le_mul_left _ hN4) hCheb'
-  have horizon : Γ ⊢[PRAAx] le (Mh*T) Hz :=
-    le_trans (mul_le_mul_left Mh (le_trans hT hN4)) hCheb
-  have htw := twist_phase_fits q d r b (succ m) hb lTw
-  have hrel := relative_column_fits q d r b (succ m) hb lTw lRel
-  have hXm := principal_cutoff r r₀ b hb lMc
-  have hlm := principal_clock r r₀ b lMk
-  have hTt : Γ ⊢[PRAAx] le (cutoff (RawCharacterFractionalLogWeight.stride one b) t) T :=
-    power_cutoff_large E W b t hWb hEt
-  have hXt : Γ ⊢[PRAAx] le (cutoff (RawCharacterFractionalLogWeight.stride one b) t) X :=
-    head_cutoff_large r b t hb lT
   -- the clocks of the grid
-  have hvp : Γ ⊢[PRAAx] le (scalarAt g.gridClock x+scalarAt g.gridClock x) (scalarAt pM x) :=
-    le_congr (congrAdd hv hv).eqSymm hP.eqSymm (le_trans lG hpr)
-  have hready := ready_of_point g pM zM BM R E W N l x hE hN hpoint zeroOffset hv hvp
-  have gridC : Γ ⊢[PRAAx] le (E*(mass g x*quadratureCost R B T)) (Sm*nodeDen g x) :=
-    grid_paid_of_level g l E (quadratureCost R B T) x hN hM hL hCheb' hl (le_congr (.eqRefl _) hv.eqSymm (le_refl _))
-  have gridPaid : Γ ⊢[PRAAx] le (E*(mass g x*(primitiveCost R B T+cost B T))) (Sm*nodeDen g x) :=
-    le_trans (mul_le_mul_left E (mul_le_mul_left _ (le_add_right _ _))) gridC
   have main := mellin_against_names_decay g pM zM BM r r₀ s₀ q d a b H j s' R E W Sm x t hq hd ho hc hb ha
-    htw hrel hrs hXm hlm hE hW hR paid zeroOffset hready cover gridPaid hP hZ hB hWb twist
-    modulus mesh horizon hT hTt hXt
+    (twist_phase_fits q d r b (succ m) hb lTw)
+    (relative_column_fits q d r b (succ m) hb lTw (le_trans (level_relative q d b E W (succ m) r₀) hrt))
+    hrs
+    (principal_cutoff r r₀ b hb (le_trans (level_moment_cutoff q d b E W (succ m) r₀) hrt))
+    (principal_clock r r₀ b (le_trans (level_moment_clock q d b E W (succ m) r₀) hrt))
+    hE (le_trans hb hWb) hR
+    (le_congr (.eqRefl _) (congrAp2 powF hP.eqSymm (.eqRefl two))
+      (le_trans (binary_length_correct (T*E)).andE₁
+        (unit_monotone (le_trans (le_trans (level_observation q d b E W (succ m) r₀ v) hrd) hpr))))
+    zeroOffset
+    (ready_of_point g pM zM BM R E W N l x hE hN hpoint zeroOffset hv
+      (le_congr (congrAdd hv hv).eqSymm hP.eqSymm
+        (le_trans (le_trans (level_grid q d b E W (succ m) r₀ v) hrd) hpr)))
+    cover
+    (le_trans (mul_le_mul_left E (mul_le_mul_left _ (le_add_right _ _)))
+      (grid_paid_of_level g l E (quadratureCost R B T) x hN hM hL hCheb' hl (le_congr (.eqRefl _) hv.eqSymm (le_refl _))))
+    hP hZ hB hWb twist modulus mesh (le_trans (mul_le_mul_left Mh (le_trans hT hN4)) hCheb) hT
+    (power_cutoff_large E W b t hWb hEt)
+    (head_cutoff_large r b t hb (le_trans (level_tail q d b E W (succ m) r₀) hrt))
   -- the four errors of the chain, at `m + 1`
-  have eB : Γ ⊢[PRAAx] (succ (count q)*((two*(l+num 4))*((num 12)*(b*b))+one))*unit (succ m+two) ≐
-      (succ (count q)*((two*(l+num 4))*((num 12)*B)+one))*unit (succ m+two) :=
-    congrMul (congrMul (.eqRefl _) (congrAdd (congrMul (.eqRefl _) (congrMul (.eqRefl _) hB.eqSymm)) (.eqRefl _)))
-      (.eqRefl _)
-  have h₁ : Γ ⊢[PRAAx] le ((succ (count q)*decayError g BM Sm x)*unit (succ m+two)) (Sm*E) :=
-    decay_error_small_cutoff g BM l Sm (succ (count q)) (succ m+two) E x hN hM hL hCheb' hl (le_refl _)
-      (le_congr eB (.eqRefl _) hEd)
-  have h₂ : Γ ⊢[PRAAx] le (twistBridgeError q a b j H T*unit (succ m+two)) (unit p) :=
-    twist_bridge_small_wide S q a b j H T (succ m) p hb hσ (le_trans lB hpr)
-  have h₃ : Γ ⊢[PRAAx] le (twistTailError q b*unit (succ m+two)) (unit t) := pays _ _
-  have h₄ : Γ ⊢[PRAAx] le (twistClassError q b X r s'*unit (succ m+two)) (unit s'*unit r) :=
-    twist_class_small q b r (succ m) lC
-  have chain := chain_small (succ m) _ _ _ _ _ _ _ _ h₁ h₂ h₃ h₄
-  have prin := principal_small b (succ m) r₀ hr₀
-  have hS1 : Γ ⊢[PRAAx] le one (Sm*E) := positive_product _ _ (source_mass_positive _ x) hE
-  have hD : Γ ⊢[PRAAx] le one (chainDen (Sm*E) (unit p) (unit t) (unit s'*unit r)) :=
-    positive_product _ _ (positive_product _ _ (positive_product _ _ hS1 (unit_positive p)) (unit_positive t))
-      (positive_product _ _ (unit_positive s') (unit_positive r))
-  exact distance_radius_mono _ _ _ _ _ _ (positive_product _ _ hD (unit_positive r₀)) (unit_positive m)
-    (combine_small chain prin) main
+  exact distance_radius_mono _ _ _ _ _ _
+    (positive_product _ _
+      (positive_product _ _
+        (positive_product _ _ (positive_product _ _ (positive_product _ _ (source_mass_positive _ x) hE) (unit_positive p))
+          (unit_positive t))
+        (positive_product _ _ (unit_positive s') (unit_positive r)))
+      (unit_positive r₀))
+    (unit_positive m)
+    (combine_small
+      (chain_small (succ m) _ _ _ _ _ _ _ _
+        (decay_error_small_cutoff g BM l Sm (succ (count q)) (succ m+two) E x hN hM hL hCheb' hl (le_refl _)
+          (le_congr (congrMul (congrMul (.eqRefl _) (congrAdd (congrMul (.eqRefl _) (congrMul (.eqRefl _) hB.eqSymm)) (.eqRefl _))) (.eqRefl _))
+            (.eqRefl _) hEd))
+        (twist_bridge_small_wide S q a b j H T (succ m) p hb hσ
+          (le_trans (le_trans (level_wide_bridge S q d b E W (succ m) r₀ v) hr) hpr))
+        (pays (twistTailError q b) (succ m+two))
+        (twist_class_small q b r (succ m) (le_trans (level_column q d b E W (succ m) r₀) hrt)))
+      (principal_small b (succ m) r₀ hr₀))
+    main
 
 /-! ### The scheduled identity -/
 
@@ -280,15 +267,10 @@ theorem mellin_against_names_wide_scheduled (g : Grid) (pM zM BM : PTm 1)
       one (unit m) := by
   intro E r₀ r s I
   let l := decayLog q b W m
-  let v := gridLevel E (scalarAt g.source.cutoff x) l (quadratureCost R (scalarAt BM x) (pw E W))
-  have hr : Γ ⊢[PRAAx] le (widePrecisionLevel S q d b E W (succ m) r₀ v) r :=
-    le_congr (congrAdd (congrAdd (.eqRefl _) (congrAdd (.eqRefl _) (congrAdd hv hv))) (.eqRefl _)) (.eqRefl _)
-      (le_refl _)
-  have hT : Γ ⊢[PRAAx] le (pw E W) (scalarAt g.source.cutoff x) := le_congr (.eqRefl _) cutoff.eqSymm (le_refl _)
-  have hl : Γ ⊢[PRAAx] le (scalarAt g.source.cutoff x) (pw two l) :=
-    le_congr cutoff.eqSymm (cutoff_power q b W m) (le_refl _)
   exact mellin_against_names_wide_small g pM zM BM S r r₀ r₀ q d a b H j R E W l x m hq hd ho hc hb ha hσ
-    (decay_cutoff_large q b W m) (decay_cutoff_tail q b W m) hWb (le_refl _) (le_refl _) hr hR hpoint
-    zeroOffset cover hv hP hZ hB twist modulus mesh hCheb hT hl
+    (decay_cutoff_large q b W m) (decay_cutoff_tail q b W m) hWb (le_refl _) (le_refl _)
+    (le_congr (congrAdd (congrAdd (.eqRefl _) (congrAdd (.eqRefl _) (congrAdd hv hv))) (.eqRefl _)) (.eqRefl _) (le_refl _))
+    hR hpoint zeroOffset cover hv hP hZ hB twist modulus mesh hCheb
+    (le_congr (.eqRefl _) cutoff.eqSymm (le_refl _)) (le_congr cutoff.eqSymm (cutoff_power q b W m) (le_refl _))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.WideRightSchedule

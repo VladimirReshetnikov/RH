@@ -96,17 +96,14 @@ theorem weight_radius_wide (S N a b : PTm n) (hN : Γ ⊢[PRAAx] le one N) (hb :
 theorem row_cost_wide (S N a b u v den : PTm n) (hN : Γ ⊢[PRAAx] le one N) (hb : Γ ⊢[PRAAx] le one b)
     (hd : Γ ⊢[PRAAx] le one den) (hS : Γ ⊢[PRAAx] le a (S*b)) :
     Γ ⊢[PRAAx] le (rowCost N a b u v den) (rowBoundW S N) := by
-  have hph := phase_radius_le N u v den hN hd
-  exact le_congr (.eqRefl _) (by unfold rowBoundW; ipra_ring)
-    (add_le_add_right two (add_le_add₂ (mul_le_mul_left (num 3) hph)
-      (add_le_add_right one (add_le_add₂ (weight_radius_wide S N a b hN hb hS) hph))))
+  dsimp only [rowCost, rowBoundW, GaussianNameArithmetic.multiplyModulus]
+  ipra_le! with [phase_radius_le N u v den hN hd, weight_radius_wide S N a b hN hb hS]
 
 /-- `rowBoundW S` is monotone. -/
 theorem row_bound_wide_mono (S : PTm n) {N M : PTm n} (h : Γ ⊢[PRAAx] le N M) :
-    Γ ⊢[PRAAx] le (rowBoundW S N) (rowBoundW S M) :=
-  add_le_add_right (num 37) (mul_le_mul_left two (pw_le_pw_exp (Common.one_le_succ (num 2))
-    (add_le_add_right two (mul_le_mul_left two (mul_le_mul_left S
-      (GaussianRootScheduleOrder.binary_length_mono h))))))
+    Γ ⊢[PRAAx] le (rowBoundW S N) (rowBoundW S M) := by
+  unfold rowBoundW weightCapW exponentCapW
+  ipra_le! with [mul_le_mul_left S (GaussianRootScheduleOrder.binary_length_mono h)]
 
 /-- One summand of `costSum`. -/
 theorem cost_body_wide (S T a b u v den i : PTm n) (hb : Γ ⊢[PRAAx] le one b) (hd : Γ ⊢[PRAAx] le one den)
@@ -119,8 +116,7 @@ theorem cost_body_wide (S T a b u v den i : PTm n) (hb : Γ ⊢[PRAAx] le one b)
 theorem cost_sum_bound_wide (S T a b u v den : PTm n) (hb : Γ ⊢[PRAAx] le one b) (hd : Γ ⊢[PRAAx] le one den)
     (hS : Γ ⊢[PRAAx] le a (S*b)) :
     Γ ⊢[PRAAx] le (costSum T a b u v den) (T*rowBoundW S T) := by
-  unfold costSum
-  apply sum_le_uniform_bound
+  unfold costSum; apply sum_le_uniform_bound
   ipra_enter [hi] with [hb, hd, hS] using [costData, subst_pairT, subst_rowBoundW]
   exact cost_body_wide _ _ _ _ _ _ _ (var 0) hb hd hS hi
 

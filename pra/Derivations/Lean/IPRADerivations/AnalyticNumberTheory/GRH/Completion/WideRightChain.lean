@@ -136,9 +136,11 @@ theorem mellin_against_names_decay (g : Grid) (pM zM BM : PTm 1)
   let Cn := StandardGaussianFiniteFolds.naturalPoint (succ (count q))
   let zz := mellinPoint a b j (b*H) b
   let P := parameters q d (characterClock p) (weightData p K p a b j (b*H) b)
-  let model := twistedNameModel q d s a b j (b*H) (eulerPrefix q p K p a b j (b*H) b X zero)
   have hS1 : Γ ⊢[PRAAx] le one (sourceMass g.source x*E) := positive_product _ _ (source_mass_positive _ x) hE
   have hSR : Γ ⊢[PRAAx] le one (unit s'*unit r) := positive_product _ _ (unit_positive s') (unit_positive r)
+  have h12 := positive_product _ _ hS1 (unit_positive p)
+  have h123 := positive_product _ _ h12 (unit_positive t)
+  have hU : Γ ⊢[PRAAx] le one (unit r₀) := unit_positive r₀
   -- separation of the Mellin point, from the quadrature
   have sep : Γ ⊢[PRAAx] separated zz (b*b) := by
     ipra_eqSubsts (separated (var 0) (var 1) : Fm PTm 2) with [hZ,hB] from hready.andE₁
@@ -152,47 +154,29 @@ theorem mellin_against_names_decay (g : Grid) (pM zM BM : PTm 1)
     ipra_eqSubsts (PrimeRemainderMellinStrictRight.gap (var 0) (var 1) (var 2) : Fm PTm 3)
       with [hZ.eqSymm,hB.eqSymm,.eqRefl W] from point_gap a b j (b*H) b W ha hWb
       using [PrimeRemainderMellinStrictRight.subst_gap]
-  have quad := finite_strict_right_dirichlet_decay g pM zM BM R E W G x hE hW hR paid gap zeroOffset hready cover
-    gridPaid
-  have step₁ : Γ ⊢[PRAAx] distanceBounded (qmul Cn (sum (nodeBody g pM zM BM) (panels g T x) x))
-      (qmul Cn (dirichletSum g pM zM BM T x)) (succ (count q)*decayError g BM G x) (sourceMass g.source x*E) :=
-    distance_symmetric _ _ _ _ hS1
-      (distance_mul_left_one hS1 (CharacterPiRadius.natural_point_bounded _) quad)
-  -- 2. the Dirichlet prefix against the residue sum at T
-  have hX1 : Γ ⊢[PRAAx] le one X := le_trans (unit_positive _) hXt
-  have step₂ : Γ ⊢[PRAAx] distanceBounded (qmul Cn (dirichletSum g pM zM BM T x))
-      (qmul I (sum (residueBody weightBody) T P)) (twistBridgeError q a b j H T) (unit p) :=
-    dirichlet_against_residue g pM zM BM q d (characterClock p) p K p a b j (b*H) b T x hb hb hP hZ hB
-      twist modulus mesh horizon hT (raw_clock_paid X p a b j (b*H) b hX1) sep sep'
-  -- 3. the tail between the cutoffs T and X
-  have h7 : Γ ⊢[PRAAx] le (num 7) p := le_add_right _ _
-  have step₃ : Γ ⊢[PRAAx] distanceBounded (qmul I (sum (residueBody weightBody) T P))
-      (qmul I (sum (residueBody weightBody) X P)) (twistTailError q b) (unit t) :=
-    distance_mul_left_one (unit_positive t) Ibound
-      (residue_tail q d (characterClock p) p K p a b j (b*H) b T X t hb ha h7 hb hTt hXt)
-  -- 4. the residue sum at X against the name model
-  have step₄ : Γ ⊢[PRAAx] distanceBounded (qmul I (sum (residueBody weightBody) X P)) (qmul I model)
-      (twistClassError q b X r s') (unit s'*unit r) :=
-    distance_mul_left_one hSR Ibound
-      (residue_against_name_model r q d a b H j s' hq hd ho hc hb ha htw hrel)
-  have chain : Γ ⊢[PRAAx] distanceBounded (qmul Cn (sum (nodeBody g pM zM BM) (panels g T x) x)) (qmul I model)
-      e D :=
-    MellinBridgeClassSum.triangle (positive_product _ _ (positive_product _ _ hS1 (unit_positive p)) (unit_positive t))
-      hSR (MellinBridgeClassSum.triangle (positive_product _ _ hS1 (unit_positive p)) (unit_positive t)
-        (MellinBridgeClassSum.triangle hS1 (unit_positive p) step₁ step₂) step₃) step₄
-  -- the name model, split
-  have main := distance_congr (.eqRefl _) (qmul_congr (.eqRefl I) (name_model_split q d s a b j (b*H) _)) (.eqRefl _)
-    (.eqRefl _) chain
-  -- the principal prefix against its name
-  have hU : Γ ⊢[PRAAx] le one (unit r₀) := unit_positive r₀
-  let cs := characterNames q d s a b j (b*H)
-  let tw := twistedNames q d s a b j (b*H)
-  have prin := principal_prefix_against_name r r₀ s₀ q a b H j hb ha hrs hXm hlm
-  have pair := GaussianNameArithmetic.sum_distance _ _ _ _ _ _ _ hU (distance_refl_zero cs _ hU) prin
-  have diff := distance_difference_same _ _ _ _ _ _ _ hU pair (distance_refl_zero tw _ hU)
-  have scaled := distance_mul_left_one hU Ibound diff
-  have hD : Γ ⊢[PRAAx] le one D :=
-    positive_product _ _ (positive_product _ _ (positive_product _ _ hS1 (unit_positive _)) (unit_positive _)) hSR
-  exact MellinBridgeClassSum.triangle hD hU main scaled
+  exact MellinBridgeClassSum.triangle (positive_product _ _ h123 hSR) hU
+    -- the name model, split
+    (distance_congr (.eqRefl _)
+      (qmul_congr (.eqRefl I) (name_model_split q d s a b j (b*H) (eulerPrefix q p K p a b j (b*H) b X zero)))
+      (.eqRefl _) (.eqRefl _)
+      (MellinBridgeClassSum.triangle h123 hSR
+        (MellinBridgeClassSum.triangle h12 (unit_positive t)
+          (MellinBridgeClassSum.triangle hS1 (unit_positive p)
+            (distance_symmetric _ _ _ _ hS1 (distance_mul_left_one hS1 (CharacterPiRadius.natural_point_bounded _)
+              (finite_strict_right_dirichlet_decay g pM zM BM R E W G x hE hW hR paid gap zeroOffset hready cover gridPaid)))
+            -- 2. the Dirichlet prefix against the residue sum at T
+            (dirichlet_against_residue g pM zM BM q d (characterClock p) p K p a b j (b*H) b T x hb hb hP hZ hB
+              twist modulus mesh horizon hT (raw_clock_paid X p a b j (b*H) b (le_trans (unit_positive _) hXt)) sep sep'))
+          -- 3. the tail between the cutoffs T and X
+          (distance_mul_left_one (unit_positive t) Ibound
+            (residue_tail q d (characterClock p) p K p a b j (b*H) b T X t hb ha (le_add_right _ _) hb hTt hXt)))
+        -- 4. the residue sum at X against the name model
+        (distance_mul_left_one hSR Ibound (residue_against_name_model r q d a b H j s' hq hd ho hc hb ha htw hrel))))
+    -- the principal prefix against its name
+    (distance_mul_left_one hU Ibound (distance_difference_same _ _ _ _ _ _ _ hU
+      (GaussianNameArithmetic.sum_distance _ _ _ _ _ _ _ hU
+        (distance_refl_zero (characterNames q d s a b j (b*H)) _ hU)
+        (principal_prefix_against_name r r₀ s₀ q a b H j hb ha hrs hXm hlm))
+      (distance_refl_zero (twistedNames q d s a b j (b*H)) _ hU)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.WideRightChain

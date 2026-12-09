@@ -119,25 +119,17 @@ theorem euler_head_against_name (r q o a b H j : PTm n)
   let s := nameClock r b
   have hs : Γ ⊢[PRAAx] source q o a b b := .andI hq (.andI ho (.andI hb (.andI ha hb)))
   have hU := unit_positive (Γ := Γ) r
-  have hS := unit_positive (Γ := Γ) s
-  have late : Γ ⊢[PRAAx] le (progressionPrecision r b) s :=
-    RetainedEulerQuotientSchedule.observation_later _ _ _
-  have gap : Γ ⊢[PRAAx] RawCharacterDyadicRate.gap b a b :=
-    .andI (by ipra_le!) (by ipra_le! with [mul_le_mul_left b ha])
-  have big : Γ ⊢[PRAAx] le (comparisonCost b) (unit s) := by
-    ipra_le! with [mul_le_mul_left (comparisonCost b) hU, paid r b s late]
-  have named : Γ ⊢[PRAAx] distanceBounded
-      (quotient (ap2 nameF s (data q o a b j (b*H) b one)) (ap2 nameF s (data q o a b j (b*H) b zero)))
-      (ap2 quotientF s (quotientData q o a b j (b*H) b)) one (unit r) :=
-    distance_radius_mono _ _ _ _ one (unit r) hS hU
-      (le_congr (.eqRefl _) (one_mul _).eqSymm
-        (le_trans (mul_le_mul_right (unit r) (le_trans (cost_le_cap q o a b b j (b*H) b hs hb gap) (cap_le b)))
-          (paid r b s late)))
-      (sampled_quotient s q o a b j (b*H) b hs (le_trans (divisor_le b) big))
-  exact distance_radius_mono_same hU (show Γ ⊢[PRAAx] le (one+one) (num 3) by ipra_le!)
+  have late : Γ ⊢[PRAAx] le (progressionPrecision r b) s := RetainedEulerQuotientSchedule.observation_later _ _ _
+  refine distance_radius_mono_same hU ?_
     (distance_triangle_same _ _ _ _ _ _ hU
       (RetainedEulerQuotientSchedule.approximation q o a b j (b*H) b (progressionPrecision r b) (unit r) hs hU)
-      named)
+      (distance_radius_mono _ _ _ _ one (unit r) (unit_positive s) hU ?_
+        (sampled_quotient s q o a b j (b*H) b hs ?_)))
+  · ipra_le!
+  · exact le_congr (.eqRefl _) (one_mul (unit s)).eqSymm
+      (le_trans (mul_le_mul_right (unit r) (le_trans (cost_le_cap q o a b b j (b*H) b hs hb
+        (.andI (by ipra_le!) (by ipra_le! with [mul_le_mul_left b ha]))) (cap_le b))) (paid r b s late))
+  · ipra_le! with [divisor_le b, mul_le_mul_left (comparisonCost b) hU, paid r b s late]
 
 /-! ### The model bodies -/
 
@@ -184,29 +176,28 @@ private theorem projections (q d s a b j u : PTm n) :
 theorem own_name_at (o q d s a b j u : PTm n) :
     Γ ⊢[PRAAx] inst2 ownNameBody o (nameModelData q d s a b j u) ≐ charName q o s a b j u := by
   obtain ⟨eq,-,es,ea,eb,ej,eu⟩ := projections (Γ := Γ) q d s a b j u
-  have read := (show Γ ⊢[PRAAx] _ by
-    ipra_congr (charName (var 0) (var 6) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 7)
-      with [eq,es,ea,eb,ej,eu,.eqRefl o] using [subst_charName])
   simpa only [ownNameBody,inst2,subst_charName,subst_fstT,subst_sndT,Syn.subst_var,
-    Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.head_cons] using read
+    Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.head_cons] using (show Γ ⊢[PRAAx] _ by
+      ipra_congr (charName (var 0) (var 6) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 7)
+        with [eq,es,ea,eb,ej,eu,.eqRefl o] using [subst_charName])
 
 theorem twist_name_at (o q d s a b j u : PTm n) :
     Γ ⊢[PRAAx] inst2 twistNameBody o (nameModelData q d s a b j u) ≐
       charName (q*d) (entry (table q d) o) s a b j u := by
   obtain ⟨eq,ed,es,ea,eb,ej,eu⟩ := projections (Γ := Γ) q d s a b j u
-  have read := (show Γ ⊢[PRAAx] _ by
-    ipra_congr (charName (var 0*var 1) (entry (table (var 0) (var 1)) (var 7)) (var 2) (var 3) (var 4) (var 5)
-        (var 6) : PTm 8)
-      with [eq,ed,es,ea,eb,ej,eu,.eqRefl o]
-      using [subst_charName,subst_entry,PrimeRemainderRealMeanRows.subst_table,PTm.subst_mul])
   simpa only [twistNameBody,inst2,subst_charName,subst_entry,PrimeRemainderRealMeanRows.subst_table,PTm.subst_mul,
-    subst_fstT,subst_sndT,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.head_cons] using read
+    subst_fstT,subst_sndT,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.head_cons] using
+    (show Γ ⊢[PRAAx] _ by
+      ipra_congr (charName (var 0*var 1) (entry (table (var 0) (var 1)) (var 7)) (var 2) (var 3) (var 4) (var 5)
+          (var 6) : PTm 8)
+        with [eq,ed,es,ea,eb,ej,eu,.eqRefl o]
+        using [subst_charName,subst_entry,PrimeRemainderRealMeanRows.subst_table,PTm.subst_mul])
 
 theorem name_model_at (o q d s a b j u : PTm n) :
     Γ ⊢[PRAAx] inst2 nameModelBody o (nameModelData q d s a b j u) ≐
       qsub (charName q o s a b j u) (charName (q*d) (entry (table q d) o) s a b j u) := by
-  have h := qsub_congr (own_name_at (Γ := Γ) o q d s a b j u) (twist_name_at (Γ := Γ) o q d s a b j u)
-  simpa only [nameModelBody,inst2,subst_qsub] using h
+  simpa only [nameModelBody,inst2,subst_qsub] using
+    qsub_congr (own_name_at (Γ := Γ) o q d s a b j u) (twist_name_at (Γ := Γ) o q d s a b j u)
 
 /-! ### The model and its split -/
 
@@ -224,26 +215,19 @@ def characterNames (q d s a b j u : PTm n) : PTm n :=
 def twistedNames (q d s a b j u : PTm n) : PTm n :=
   sum twistNameBody (succ (count q)) (nameModelData q d s a b j u)
 
-private theorem regroup (A P B L : PTm n) :
-    Γ ⊢[PRAAx] qadd (qsub A B) (qsub P L) ≐ qsub (qadd A P) (qadd B L) :=
-  Prf.eqSymm (GaussianNameArithmetic.sum_difference A B P L)
-
 /-- **Regrouping.** The name model is the untwisted names plus `P` minus the twisted names. -/
 theorem name_model_split (q d s a b j u P : PTm n) :
     Γ ⊢[PRAAx] twistedNameModel q d s a b j u P ≐
       qsub (qadd (characterNames q d s a b j u) P) (twistedNames q d s a b j u) := by
-  let y := nameModelData q d s a b j u
-  let C0 := count q
-  let So := sum ownNameBody C0 y
-  let St := sum twistNameBody C0 y
+  let y := nameModelData q d s a b j u; let C0 := count q
   exact (qadd_congr
       ((GaussianRationalFiniteSum.sum_add ownNameBody (negativeBody twistNameBody) C0 y).eqTrans
-        (qadd_congr (.eqRefl So) (sum_negative twistNameBody C0 y)))
+        (qadd_congr (.eqRefl _) (sum_negative twistNameBody C0 y)))
       (.eqRefl _)).eqTrans
-    ((regroup So P St (charName (q*d) (entry (table q d) C0) s a b j u)).eqTrans
+    ((Prf.eqSymm (GaussianNameArithmetic.sum_difference _ _ _ _)).eqTrans
       (qsub_congr (.eqRefl _)
         ((GaussianRationalFiniteSum.sum_succ twistNameBody C0 y).eqTrans
-          (qadd_congr (.eqRefl St) (twist_name_at C0 q d s a b j u))).eqSymm))
+          (qadd_congr (.eqRefl _) (twist_name_at C0 q d s a b j u))).eqSymm))
 
 /-! ### The paired columns and the residue sum -/
 
@@ -271,30 +255,25 @@ theorem signed_against_name_model (r q d a b H j : PTm n)
   have hU : Γ ⊢[PRAAx] le one (unit r) := unit_positive r
   have hqd : Γ ⊢[PRAAx] le one (q*d) :=
     positive_product _ _ hq (le_trans Common.one_le_two (LeanProofs.IPRA.AnalyticNumberTheory.Mobius.prime_two hd))
-  -- the nonprincipal columns
-  have heads : Γ ⊢[PRAAx] distanceBounded (sum f C0 (pairT X P)) (sum nameModelBody C0 y) (C0*(num 3+num 3)) (unit r) := by
+  refine distance_congr (GaussianRationalFiniteSum.sum_succ f C0 (pairT X P)).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
+    (GaussianNameArithmetic.sum_distance _ _ _ _ (C0*(num 3+num 3)) (zero+num 3) _ hU ?_ ?_)
+  · -- the nonprincipal columns
     refine sum_distance_of_counterexample f nameModelBody C0 (pairT X P) y (num 3+num 3) (unit r) hU ?_
     let w := counterexample f nameModelBody C0 (pairT X P) y (num 3+num 3) (unit r)
-    let Δ := lt w C0 :: Γ
-    have hw : Δ ⊢[PRAAx] lt w C0 := Prf.hyp0
+    have hw : lt w C0 :: Γ ⊢[PRAAx] lt w C0 := Prf.hyp0
     exact distance_congr ((column_sum_at M w X P).eqTrans
         (PrimeRemainderComplexFiniteEuler.retained_column_readback q d c p K p a b j (b*H) b X w hw)).eqSymm
       (name_model_at w q d s a b j (b*H)).eqSymm (.eqRefl _) (.eqRefl _) (distance_difference_same _ _ _ _ _ _ _ hU.wk
         (euler_head_against_name r q w a b H j hq.wk hw hb.wk ha.wk)
         (euler_head_against_name r (q*d) (entry (table q d) w) a b H j hqd.wk
-          (twist_table_live q d w hq.wk hd.wk ho.wk hc.wk (le_trans hw (le_succ_self _))).andE₁
-          hb.wk ha.wk))
-  -- the principal column
-  have last : Γ ⊢[PRAAx] distanceBounded (inst2 f C0 (pairT X P))
-      (qsub E (charName (q*d) (entry (table q d) (count q)) s a b j (b*H))) (zero+num 3) (unit r) :=
-    distance_congr ((column_sum_at M C0 X P).eqTrans
+          (twist_table_live q d w hq.wk hd.wk ho.wk hc.wk (le_trans hw (le_succ_self _))).andE₁ hb.wk ha.wk))
+  · -- the principal column
+    exact distance_congr ((column_sum_at M C0 X P).eqTrans
         (PrimeRemainderComplexFiniteEuler.principal_column_readback q d c p K p a b j (b*H) b X)).eqSymm
       (.eqRefl _) (.eqRefl _) (.eqRefl _)
       (distance_difference_same _ _ _ _ _ _ _ hU (distance_refl_zero E (unit r) hU)
         (euler_head_against_name r (q*d) (entry (table q d) (count q)) a b H j hqd
           (twist_table_live q d (count q) hq hd ho hc (le_refl _)).andE₁ hb ha))
-  exact distance_congr (GaussianRationalFiniteSum.sum_succ f C0 (pairT X P)).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
-    (GaussianNameArithmetic.sum_distance _ _ _ _ _ _ _ hU heads last)
 
 /-- **The twisted class sum against the names, for every `b < a`.** -/
 theorem residue_against_name_model (r q d a b H j s' : PTm n)
