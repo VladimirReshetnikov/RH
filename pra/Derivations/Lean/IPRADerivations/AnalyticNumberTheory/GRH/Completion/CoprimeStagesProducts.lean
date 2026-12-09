@@ -84,7 +84,7 @@ theorem step_program (a e A : PTm n) : Γ ⊢[PRAAx] app gaussStepF ![a, e, A] �
 theorem gauss_succ (a j : PTm n) : Γ ⊢[PRAAx] gauss a (succ j) ≐ gaussStep a j (gauss a j) := by
   have e : Γ ⊢[PRAAx] gauss a (succ j) ≐ app gaussStepF ![a, j, gauss a j] :=
     rec2_succ_app gaussInitial gaussStepF ![var 2, var 0, var 1] j a _
-      (by funext i; fin_cases i <;> simp <;> rfl)
+      (by funext i; fin_cases i <;> simp; rfl)
   exact e.eqTrans (step_program _ _ _)
 
 theorem gauss_skip (a j : PTm n) (h : Γ ⊢[PRAAx] j ≐ zero) : Γ ⊢[PRAAx] gauss a (succ j) ≐ gauss a j :=
@@ -118,95 +118,71 @@ def stageLaw (N z j : PTm n) : Fm PTm n :=
 ipra_subst stageLaw
 
 theorem stage_base (N z : PTm n) : Γ ⊢[PRAAx] stageLaw N z zero := by
-  refine .impI (.andI ?_ ?_)
-  · exact (RationalGaussianEmbedding.embed_congr ((entry_congr (stage_zero _ _) (.eqRefl _)).eqTrans
+  refine .impI ?_
+  let Δ := le zero (succ N) :: Γ
+  let S := divisorStage (table N) (succ N) zero
+  have hS1 : Δ ⊢[PRAAx] length S ≐ one := (congrFst (stage_zero _ _)).eqTrans (singleton_length _)
+  have hS : Δ ⊢[PRAAx] length S ≐ succ (pred (length S)) :=
+    hS1.eqTrans (congrSucc ((congrPred hS1).eqTrans (pred_succ _)).eqSymm)
+  have leadS : Δ ⊢[PRAAx] embed (entry S zero) ≐ qone :=
+    (RationalGaussianEmbedding.embed_congr ((entry_congr (stage_zero _ _) (.eqRefl _)).eqTrans
       (singleton_lookup _))).eqTrans RationalGaussianEmbedding.embed_one
-  · let S := divisorStage (table N) (succ N) zero
-    have hS1 : le zero (succ N) :: Γ ⊢[PRAAx] length S ≐ one :=
-      (congrFst (stage_zero _ _)).eqTrans (singleton_length _)
-    have hS : le zero (succ N) :: Γ ⊢[PRAAx] length S ≐ succ (pred (length S)) :=
-      hS1.eqTrans (congrSucc ((congrPred hS1).eqTrans (pred_succ _)).eqSymm)
-    have leadS : le zero (succ N) :: Γ ⊢[PRAAx] embed (entry S zero) ≐ qone :=
-      (RationalGaussianEmbedding.embed_congr ((entry_congr (stage_zero _ _) (.eqRefl _)).eqTrans
-        (singleton_lookup _))).eqTrans RationalGaussianEmbedding.embed_one
-    have vS : le zero (succ N) :: Γ ⊢[PRAAx] evaluate (monicOf S) z ≐ qone :=
-      (monic_value S (singleton qone) z hS leadS ((singleton_length _).eqTrans hS1.eqSymm)
-        (unit_embedded S hS1 leadS)).eqTrans
-          ((singleton_evaluation qone z).eqTrans (GaussianTranslatedNonconstant.recode_eq _ qone_canonical))
-    exact vS.eqTrans ((unit_value z).eqSymm.eqTrans (evaluate_congr (gauss_zero _) (.eqRefl z)).eqSymm)
+  have vS : Δ ⊢[PRAAx] evaluate (monicOf S) z ≐ qone :=
+    (monic_value S unit z hS leadS ((singleton_length _).eqTrans hS1.eqSymm)
+      (unit_embedded S hS1 leadS)).eqTrans (unit_value z)
+  exact .andI leadS (vS.eqTrans ((unit_value z).eqSymm.eqTrans (evaluate_congr (gauss_zero _) (.eqRefl z)).eqSymm))
+
+private theorem prod_eq {A B B' n1 n2 n2' : PTm n} (hB : Γ ⊢[PRAAx] B ≐ B') (hn2 : Γ ⊢[PRAAx] n2 ≐ n2') :
+    Γ ⊢[PRAAx] product A B n1 n2 ≐ product A B' n1 n2' := by
+  ipra_congr (product (var 0) (var 1) (var 2) (var 3) : PTm 4) with [Prf.eqRefl A, hB, Prf.eqRefl n1, hn2]
+
+private theorem cyclotomicList_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
+    Γ ⊢[PRAAx] cyclotomicList a ≐ cyclotomicList b := by
+  ipra_congr (cyclotomicList (var 0) : PTm 1) with [h]
 
 theorem stage_step (N z j : PTm n) (hExact : Γ ⊢[PRAAx] cyclotomicExact N)
     (ih : Γ ⊢[PRAAx] stageLaw N z j) : Γ ⊢[PRAAx] stageLaw N z (succ j) := by
-  refine .impI ?_
+  unfold stageLaw
+  ipra_enter [hle] with [hExact, ih]
   let T := table N
   let a := succ N
-  let Δ := le (succ j) a :: Γ
-  have below : Δ ⊢[PRAAx] le j a := le_trans (le_succ_self _) Prf.hyp0
-  have prev := Prf.impE ih.wk below
-  have leadS : Δ ⊢[PRAAx] embed (entry (divisorStage T a j) zero) ≐ qone := prev.andE₁
-  have valS : Δ ⊢[PRAAx] evaluate (monicOf (divisorStage T a j)) z ≐ evaluate (gauss a j) z := prev.andE₂
-  have hjN : Δ ⊢[PRAAx] le j N := (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
-  refine .orE (zero_or_succ j) ?_ ?_
-  · let Θ := (j ≐ zero) :: Δ
-    have keepS : Θ ⊢[PRAAx] divisorStage T a (succ j) ≐ divisorStage T a j :=
-      (stage_succ _ _ _).eqTrans (RationalArithmetic.select_zero _ _ _
-        ((Common.congrSg Prf.hyp0).eqTrans Signum.sg_zero))
-    have keepG : Θ ⊢[PRAAx] gauss a (succ j) ≐ gauss a j := gauss_skip a j Prf.hyp0
-    exact .andI (lead_congr keepS.eqSymm leadS.wk)
+  have below := le_trans (le_succ_self _) hle
+  have prev := Prf.impE ih below
+  have hjN : _ ⊢[PRAAx] le j N := (succ_monus_succ _ _).eqSymm.eqTrans hle
+  ipra_cases zero_or_succ j as [hj, hjs] with [hExact, below, prev, hjN]
+  · have keepS := (stage_succ T a j).eqTrans (RationalArithmetic.select_zero _ _ _
+      ((Common.congrSg hj).eqTrans Signum.sg_zero))
+    have keepG := gauss_skip a j hj
+    exact .andI (lead_congr keepS.eqSymm prev.andE₁)
       ((evaluate_congr (CyclotomicCompositeDivides.monic_congr keepS) (.eqRefl z)).eqTrans
-        (valS.wk.eqTrans (evaluate_congr keepG.eqSymm (.eqRefl z))))
-  · let Θ := (j ≐ succ (pred j)) :: Δ
-    have hjs : Θ ⊢[PRAAx] j ≐ succ (pred j) := Prf.hyp0
-    refine .orE (zero_or_succ (rem a j)) ?_ ?_
-    · let Λ := (rem a j ≐ zero) :: Θ
-      have hrem : Λ ⊢[PRAAx] rem a j ≐ zero := Prf.hyp0
-      have hT : Λ ⊢[PRAAx] entry T j ≐ cyclotomicList j := table_entry N j hjN.wk.wk
-      have hl : Λ ⊢[PRAAx] pred (length (entry T j)) ≐ pred (length (cyclotomicList j)) :=
-        congrPred (congrFst hT)
-      have prod : Λ ⊢[PRAAx] product (divisorStage T a j) (entry T j) (pred (length (divisorStage T a j)))
-          (pred (length (entry T j))) ≐ product (divisorStage T a j) (cyclotomicList j)
-            (pred (length (divisorStage T a j))) (pred (length (cyclotomicList j))) := by
-        ipra_congr (product (var 0) (var 1) (var 2) (var 3) : PTm 4)
-          with [Prf.eqRefl (divisorStage T a j), hT, Prf.eqRefl (pred (length (divisorStage T a j))), hl]
-      have hstep : Λ ⊢[PRAAx] divisorStage T a (succ j) ≐ productOf (divisorStage T a j) (cyclotomicList j) :=
-        (stage_succ _ _ _).eqTrans ((RationalArithmetic.select_one _ _ _
-          ((Common.congrSg hjs.wk).eqTrans (Signum.sg_succ _))).eqTrans
-            ((RationalArithmetic.select_zero _ _ _ ((Common.congrSg hrem).eqTrans Signum.sg_zero)).eqTrans prod))
-      have below' : Λ ⊢[PRAAx] lt (pred j) N := le_congr hjs.wk (.eqRefl _) hjN.wk.wk
-      have exactPrev : Λ ⊢[PRAAx] exactAt (pred j) := exact_at_of N (pred j) hExact.wk.wk.wk below'
-      have hΦj : Λ ⊢[PRAAx] cyclotomicList (succ (pred j)) ≐ cyclotomicList j := by
-        ipra_congr (cyclotomicList (var 0) : PTm 1) with [hjs.wk.eqSymm]
-      have leadP : Λ ⊢[PRAAx] embed (entry (cyclotomicList j) zero) ≐ qone :=
-        lead_congr hΦj (phi_lead (pred j) exactPrev)
-      have hS : Λ ⊢[PRAAx] length (divisorStage T a j) ≐ succ (pred (length (divisorStage T a j))) :=
-        Common.pos_of_one_le (CyclotomicProgramDivisorProduct.stage_good T a j (table_good N) below.wk.wk).andE₁
-      have hP : Λ ⊢[PRAAx] length (cyclotomicList j) ≐ succ (pred (length (cyclotomicList j))) :=
-        phi_positive j
-      have takeG : Λ ⊢[PRAAx] gauss a (succ j) ≐ mul (gauss a j) (phi j) := gauss_take a j hjs.wk hrem
-      refine .andI (lead_congr hstep.eqSymm (product_lead _ _ leadS.wk.wk leadP)) ?_
+        (prev.andE₂.eqTrans (evaluate_congr keepG.eqSymm (.eqRefl z))))
+  · ipra_cases zero_or_succ (rem a j) as [hrem, hrem] with [hExact, below, prev, hjN, hjs]
+    · have hT := table_entry N j hjN
+      have hstep := (stage_succ T a j).eqTrans ((RationalArithmetic.select_one _ _ _
+        ((Common.congrSg hjs).eqTrans (Signum.sg_succ _))).eqTrans
+          ((RationalArithmetic.select_zero _ _ _ ((Common.congrSg hrem).eqTrans Signum.sg_zero)).eqTrans
+            (prod_eq hT (congrPred (congrFst hT)))))
+      have exactPrev := exact_at_of N (pred j) hExact (le_congr hjs (.eqRefl _) hjN)
+      have leadP := lead_congr (cyclotomicList_congr hjs.eqSymm) (phi_lead (pred j) exactPrev)
+      have hS := Common.pos_of_one_le (CyclotomicProgramDivisorProduct.stage_good T a j (table_good N) below).andE₁
+      have takeG := gauss_take a j hjs hrem
+      refine .andI (lead_congr hstep.eqSymm (product_lead _ _ prev.andE₁ leadP)) ?_
       exact (evaluate_congr (CyclotomicCompositeDivides.monic_congr hstep) (.eqRefl z)).eqTrans
-        ((product_value _ _ z hS hP leadS.wk.wk leadP).eqTrans
-          ((qmul_congr valS.wk.wk (.eqRefl _)).eqTrans
+        ((product_value _ _ z hS (phi_positive j) prev.andE₁ leadP).eqTrans
+          ((qmul_congr prev.andE₂ (.eqRefl _)).eqTrans
             ((mul_value _ _ z).eqSymm.eqTrans (evaluate_congr takeG.eqSymm (.eqRefl z)))))
-    · let Λ := (rem a j ≐ succ (pred (rem a j))) :: Θ
-      have hrem : Λ ⊢[PRAAx] rem a j ≐ succ (pred (rem a j)) := Prf.hyp0
-      have keepS : Λ ⊢[PRAAx] divisorStage T a (succ j) ≐ divisorStage T a j :=
-        (stage_succ _ _ _).eqTrans (CyclotomicFactorPrimeDivisor.step_keep _ _ _ _
-          ((Common.congrSg hjs.wk).eqTrans (Signum.sg_succ _)) ((Common.congrSg hrem).eqTrans (Signum.sg_succ _)))
-      have keepG : Λ ⊢[PRAAx] gauss a (succ j) ≐ gauss a j := gauss_keep a j hjs.wk hrem
-      exact .andI (lead_congr keepS.eqSymm leadS.wk.wk)
+    · have keepS := (stage_succ T a j).eqTrans (CyclotomicFactorPrimeDivisor.step_keep _ _ _ _
+        ((Common.congrSg hjs).eqTrans (Signum.sg_succ _)) ((Common.congrSg hrem).eqTrans (Signum.sg_succ _)))
+      have keepG := gauss_keep a j hjs hrem
+      exact .andI (lead_congr keepS.eqSymm prev.andE₁)
         ((evaluate_congr (CyclotomicCompositeDivides.monic_congr keepS) (.eqRefl z)).eqTrans
-          (valS.wk.wk.eqTrans (evaluate_congr keepG.eqSymm (.eqRefl z))))
+          (prev.andE₂.eqTrans (evaluate_congr keepG.eqSymm (.eqRefl z))))
 
 theorem stage_law (N z j : PTm n) (hExact : Γ ⊢[PRAAx] cyclotomicExact N) : Γ ⊢[PRAAx] stageLaw N z j := by
-  have te : Γ.map Fm.shift ⊢[PRAAx] cyclotomicExact (Syn.shift N) := by
-    simpa only [Fm.shift, CyclotomicExactDivides.subst_cyclotomicExact, Syn.shift] using hExact.shift
-  have all : Γ ⊢[PRAAx] .all (stageLaw (Syn.shift N) (Syn.shift z) (var 0)) := by
-    ipra_qfind (⟨le_QF _ _, trivial, trivial⟩) [subst_stageLaw]
-    · exact stage_base N z
-    · exact stage_step (Γ := stageLaw (Syn.shift N) (Syn.shift z) (var 0) :: Γ.map Fm.shift)
-        (Syn.shift N) (Syn.shift z) (var 0) te.wk Prf.hyp0
-  ipra_simpa_inst [subst_stageLaw] using all.allE j
+  ipra_induct j (⟨le_QF _ _, trivial, trivial⟩) using [subst_stageLaw]
+  · exact stage_base N z
+  · ipra_step [ih] with [hExact] using [CyclotomicExactDivides.subst_cyclotomicExact]
+    exact stage_step (Syn.shift N) (Syn.shift z) (var 0) hExact ih
 
 /-- **The values of a stage.** -/
 theorem stage_value (N z j : PTm n) (hExact : Γ ⊢[PRAAx] cyclotomicExact N) (hj : Γ ⊢[PRAAx] le j (succ N)) :
@@ -228,30 +204,22 @@ theorem divisor_value (N z : PTm n) (hExact : Γ ⊢[PRAAx] cyclotomicExact N) :
 theorem binomial_split (k z : PTm n) (hExact : Γ ⊢[PRAAx] cyclotomicExact (succ k)) :
     Γ ⊢[PRAAx] evaluate (binomial (succ k)) z ≐
       qmul (evaluate (phi (succ k)) z) (evaluate (gauss (succ k) (succ k)) z) := by
-  have hk : Γ ⊢[PRAAx] exactAt k := exact_at_of (succ k) k hExact (le_refl _)
-  have hbelow : Γ ⊢[PRAAx] cyclotomicExact k := exact_mono (succ k) k hExact (le_succ_self _)
-  have pv : Γ ⊢[PRAAx] evaluate (divisorMonic k) z ≐ evaluate (gauss (succ k) (succ k)) z :=
-    divisor_value k z hbelow
-  refine .orE (zero_or_succ (divisorDegree k)) ?_ ?_
-  · let Δ := (divisorDegree k ≐ zero) :: Γ
-    let S := divisorStage (table k) (succ k) (succ k)
-    have hpos : Δ ⊢[PRAAx] length S ≐ succ (pred (length S)) :=
-      Common.pos_of_one_le (CyclotomicProgramDivisorProduct.stage_good (table k) (succ k) (succ k)
-        (table_good k) (le_refl _)).andE₁
-    have hS1 : Δ ⊢[PRAAx] length S ≐ one := hpos.eqTrans (congrSucc Prf.hyp0)
-    have leadS : Δ ⊢[PRAAx] embed (entry S zero) ≐ qone := stage_lead k z (succ k) hbelow.wk (le_refl _)
-    have vS : Δ ⊢[PRAAx] evaluate (monicOf S) z ≐ qone :=
-      (monic_value S (singleton qone) z hpos leadS ((singleton_length _).eqTrans hS1.eqSymm)
-        (unit_embedded S hS1 leadS)).eqTrans
-          ((singleton_evaluation qone z).eqTrans (GaussianTranslatedNonconstant.recode_eq _ qone_canonical))
-    have one' : Δ ⊢[PRAAx] evaluate (singleton qone) z ≐ evaluate (gauss (succ k) (succ k)) z :=
-      ((singleton_evaluation qone z).eqTrans (GaussianTranslatedNonconstant.recode_eq _ qone_canonical)).eqTrans
-        (vS.eqSymm.eqTrans pv.wk)
-    exact (CyclotomicExactDivides.zero_case_factor k z Prf.hyp0).eqTrans (qmul_congr (.eqRefl _) one')
-  · let Δ := (divisorDegree k ≐ succ (pred (divisorDegree k))) :: Γ
-    have he : Δ ⊢[PRAAx] le one (CyclotomicProgramTable.cyclotomicDegree (succ k)) :=
-      phi_degree_positive (succ k) (zero_lt_succ _)
-    exact (CyclotomicExactDivides.positive_factor k hk.wk he Prf.hyp0 z).eqTrans
-      (qmul_congr (.eqRefl _) pv.wk)
+  have hk := exact_at_of (succ k) k hExact (le_refl _)
+  have hbelow := exact_mono (succ k) k hExact (le_succ_self _)
+  have pv := divisor_value k z hbelow
+  let S := divisorStage (table k) (succ k) (succ k)
+  have hpos : Γ ⊢[PRAAx] length S ≐ succ (pred (length S)) :=
+    Common.pos_of_one_le (CyclotomicProgramDivisorProduct.stage_good (table k) (succ k) (succ k)
+      (table_good k) (le_refl _)).andE₁
+  have he : Γ ⊢[PRAAx] le one (CyclotomicProgramTable.cyclotomicDegree (succ k)) :=
+    phi_degree_positive (succ k) (zero_lt_succ _)
+  ipra_cases zero_or_succ (divisorDegree k) as [h0, hd] with [hk, hbelow, pv, hpos, he]
+  · have hS1 := hpos.eqTrans (congrSucc h0)
+    have leadS := stage_lead k z (succ k) hbelow (le_refl _)
+    have vS := (monic_value S unit z hpos leadS ((singleton_length _).eqTrans hS1.eqSymm)
+      (unit_embedded S hS1 leadS)).eqTrans (unit_value z)
+    have one' := (unit_value z).eqTrans (vS.eqSymm.eqTrans pv)
+    exact (CyclotomicExactDivides.zero_case_factor k z h0).eqTrans (qmul_congr (.eqRefl _) one')
+  · exact (CyclotomicExactDivides.positive_factor k hk he hd z).eqTrans (qmul_congr (.eqRefl _) pv)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CoprimeStagesProducts

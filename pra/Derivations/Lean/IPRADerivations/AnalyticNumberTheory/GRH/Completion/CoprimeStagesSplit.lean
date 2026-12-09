@@ -73,7 +73,7 @@ theorem split_succ (a b j : PTm n) : Γ ⊢[PRAAx] split a b (succ j) ≐ splitS
   have e : Γ ⊢[PRAAx] split a b (succ j) ≐
       app splitStepF ![fstT (pairT a b), sndT (pairT a b), j, split a b j] :=
     rec2_succ_app splitInitial splitStepF ![fstT (var 2), sndT (var 2), var 0, var 1] j (pairT a b) _
-      (by funext i; fin_cases i <;> simp <;> rfl)
+      (by funext i; fin_cases i <;> simp; rfl)
   refine e.eqTrans ((step_program _ _ _ _).eqTrans ?_)
   ipra_congr (splitStep (var 0) (var 1) (var 2) (var 3) : PTm 4)
     with [fst_pair a b, snd_pair a b, Prf.eqRefl j, Prf.eqRefl (split a b j)]
@@ -104,77 +104,52 @@ theorem split_base (a b z : PTm n) : Γ ⊢[PRAAx] splitLaw a b z zero := by
   unfold splitLaw
   have u : ∀ c : PTm n, Γ ⊢[PRAAx] evaluate (gauss c zero) z ≐ qone := fun c =>
     (evaluate_congr (gauss_zero c) (.eqRefl z)).eqTrans (unit_value z)
-  exact (u a).eqTrans ((qmul_one_right qone qone_canonical).eqSymm.eqTrans (qmul_congr (u b).eqSymm
-    ((evaluate_congr (split_zero a b) (.eqRefl z)).eqTrans (unit_value z)).eqSymm))
+  have s0 : Γ ⊢[PRAAx] evaluate (split a b zero) z ≐ qone :=
+    (evaluate_congr (split_zero a b) (.eqRefl z)).eqTrans (unit_value z)
+  ipra_gauss_eq with [u a, u b, s0]
 
 theorem split_step (a b z j : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (hab : Γ ⊢[PRAAx] rem a b ≐ zero)
     (ih : Γ ⊢[PRAAx] splitLaw a b z j) : Γ ⊢[PRAAx] splitLaw a b z (succ j) := by
   unfold splitLaw at ih ⊢
-  refine .orE (zero_or_succ j) ?_ ?_
-  · let Δ := (j ≐ zero) :: Γ
-    have kW : Δ ⊢[PRAAx] split a b (succ j) ≐ split a b j :=
-      (split_succ a b j).eqTrans (RationalArithmetic.select_zero _ _ _ (sg_zero_of Prf.hyp0))
-    exact (evaluate_congr (gauss_skip a j Prf.hyp0) (.eqRefl z)).eqTrans (ih.wk.eqTrans
-      (qmul_congr (evaluate_congr (gauss_skip b j Prf.hyp0) (.eqRefl z)).eqSymm
+  ipra_cases zero_or_succ j as [hj, hjs] with [hb, hab, ih]
+  · have kW := (split_succ a b j).eqTrans (RationalArithmetic.select_zero _ _ _ (sg_zero_of hj))
+    exact (evaluate_congr (gauss_skip a j hj) (.eqRefl z)).eqTrans (ih.eqTrans
+      (qmul_congr (evaluate_congr (gauss_skip b j hj) (.eqRefl z)).eqSymm
         (evaluate_congr kW (.eqRefl z)).eqSymm))
-  · let Δ := (j ≐ succ (pred j)) :: Γ
-    have hj : Δ ⊢[PRAAx] j ≐ succ (pred j) := Prf.hyp0
-    refine .orE (zero_or_succ (rem b j)) ?_ ?_
+  · ipra_cases zero_or_succ (rem b j) as [hbj, hbj] with [hb, hab, ih, hjs]
     · -- `j ∣ b`: both products move, the split does not
-      let Θ := (rem b j ≐ zero) :: Δ
-      have hbj : Θ ⊢[PRAAx] rem b j ≐ zero := Prf.hyp0
-      have haj : Θ ⊢[PRAAx] rem a j ≐ zero := rem_trans hb.wk.wk hj.wk hab.wk.wk hbj
-      have kW : Θ ⊢[PRAAx] split a b (succ j) ≐ split a b j :=
-        (split_succ a b j).eqTrans ((RationalArithmetic.select_one _ _ _ (sg_one_of hj.wk)).eqTrans
-          ((RationalArithmetic.select_zero _ _ _ (sg_zero_of haj)).eqTrans
-            (RationalArithmetic.select_zero _ _ _ (sg_zero_of hbj))))
-      have va : Θ ⊢[PRAAx] evaluate (gauss a (succ j)) z ≐
-          qmul (evaluate (gauss a j) z) (evaluate (phi j) z) :=
-        (evaluate_congr (gauss_take a j hj.wk haj) (.eqRefl z)).eqTrans (mul_value _ _ z)
-      have vb : Θ ⊢[PRAAx] evaluate (gauss b (succ j)) z ≐
-          qmul (evaluate (gauss b j) z) (evaluate (phi j) z) :=
-        (evaluate_congr (gauss_take b j hj.wk hbj) (.eqRefl z)).eqTrans (mul_value _ _ z)
-      refine va.eqTrans ((qmul_congr ih.wk.wk (.eqRefl _)).eqTrans ?_)
-      exact (qmul_associative _ _ _).eqTrans ((qmul_congr (.eqRefl _) (qmul_commutative _ _)).eqTrans
-        ((qmul_associative _ _ _).eqSymm.eqTrans (qmul_congr vb.eqSymm (evaluate_congr kW (.eqRefl z)).eqSymm)))
-    · let Θ := (rem b j ≐ succ (pred (rem b j))) :: Δ
-      have hbj : Θ ⊢[PRAAx] rem b j ≐ succ (pred (rem b j)) := Prf.hyp0
-      have kb : Θ ⊢[PRAAx] gauss b (succ j) ≐ gauss b j := gauss_keep b j hj.wk hbj
-      refine .orE (zero_or_succ (rem a j)) ?_ ?_
+      have haj := rem_trans hb hjs hab hbj
+      have kW := (split_succ a b j).eqTrans ((RationalArithmetic.select_one _ _ _ (sg_one_of hjs)).eqTrans
+        ((RationalArithmetic.select_zero _ _ _ (sg_zero_of haj)).eqTrans
+          (RationalArithmetic.select_zero _ _ _ (sg_zero_of hbj))))
+      have va := (evaluate_congr (gauss_take a j hjs haj) (.eqRefl z)).eqTrans (mul_value _ _ z)
+      have vb := (evaluate_congr (gauss_take b j hjs hbj) (.eqRefl z)).eqTrans (mul_value _ _ z)
+      refine va.eqTrans ((qmul_congr ih (.eqRefl _)).eqTrans (Prf.eqTrans ?_
+        (qmul_congr vb.eqSymm (evaluate_congr kW (.eqRefl z)).eqSymm)))
+      ipra_gauss_eq
+    · have kb := gauss_keep b j hjs hbj
+      ipra_cases zero_or_succ (rem a j) as [haj, haj] with [ih, hjs, hbj, kb]
       · -- `j ∣ a`, `j ∤ b`: the split moves
-        let Λ := (rem a j ≐ zero) :: Θ
-        have haj : Λ ⊢[PRAAx] rem a j ≐ zero := Prf.hyp0
-        have tW : Λ ⊢[PRAAx] split a b (succ j) ≐ mul (split a b j) (phi j) :=
-          (split_succ a b j).eqTrans ((RationalArithmetic.select_one _ _ _ (sg_one_of hj.wk.wk)).eqTrans
-            ((RationalArithmetic.select_zero _ _ _ (sg_zero_of haj)).eqTrans
-              (RationalArithmetic.select_one _ _ _ (sg_one_of hbj.wk))))
-        have va : Λ ⊢[PRAAx] evaluate (gauss a (succ j)) z ≐
-            qmul (evaluate (gauss a j) z) (evaluate (phi j) z) :=
-          (evaluate_congr (gauss_take a j hj.wk.wk haj) (.eqRefl z)).eqTrans (mul_value _ _ z)
-        refine va.eqTrans ((qmul_congr ih.wk.wk.wk (.eqRefl _)).eqTrans ((qmul_associative _ _ _).eqTrans ?_))
-        exact qmul_congr (evaluate_congr kb.wk (.eqRefl z)).eqSymm
-          ((mul_value _ _ z).eqSymm.eqTrans (evaluate_congr tW.eqSymm (.eqRefl z)))
-      · let Λ := (rem a j ≐ succ (pred (rem a j))) :: Θ
-        have haj : Λ ⊢[PRAAx] rem a j ≐ succ (pred (rem a j)) := Prf.hyp0
-        have kW : Λ ⊢[PRAAx] split a b (succ j) ≐ split a b j :=
-          (split_succ a b j).eqTrans ((RationalArithmetic.select_one _ _ _ (sg_one_of hj.wk.wk)).eqTrans
-            (RationalArithmetic.select_one _ _ _ (sg_one_of haj)))
-        exact (evaluate_congr (gauss_keep a j hj.wk.wk haj) (.eqRefl z)).eqTrans (ih.wk.wk.wk.eqTrans
-          (qmul_congr (evaluate_congr kb.wk (.eqRefl z)).eqSymm (evaluate_congr kW (.eqRefl z)).eqSymm))
+        have tW := (split_succ a b j).eqTrans ((RationalArithmetic.select_one _ _ _ (sg_one_of hjs)).eqTrans
+          ((RationalArithmetic.select_zero _ _ _ (sg_zero_of haj)).eqTrans
+            (RationalArithmetic.select_one _ _ _ (sg_one_of hbj))))
+        have va := (evaluate_congr (gauss_take a j hjs haj) (.eqRefl z)).eqTrans (mul_value _ _ z)
+        exact va.eqTrans ((qmul_congr ih (.eqRefl _)).eqTrans ((qmul_associative _ _ _).eqTrans
+          (qmul_congr (evaluate_congr kb (.eqRefl z)).eqSymm
+            ((mul_value _ _ z).eqSymm.eqTrans (evaluate_congr tW.eqSymm (.eqRefl z))))))
+      · have kW := (split_succ a b j).eqTrans ((RationalArithmetic.select_one _ _ _ (sg_one_of hjs)).eqTrans
+          (RationalArithmetic.select_one _ _ _ (sg_one_of haj)))
+        exact (evaluate_congr (gauss_keep a j hjs haj) (.eqRefl z)).eqTrans (ih.eqTrans
+          (qmul_congr (evaluate_congr kb (.eqRefl z)).eqSymm (evaluate_congr kW (.eqRefl z)).eqSymm))
 
 /-- **The split law.** -/
 theorem split_law (a b z j : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (hab : Γ ⊢[PRAAx] rem a b ≐ zero) :
     Γ ⊢[PRAAx] splitLaw a b z j := by
-  have tb : Γ.map Fm.shift ⊢[PRAAx] Syn.shift b ≐ succ (pred (Syn.shift b)) := by
-    simpa only [Fm.shift, Fm.subst_eq, Syn.shift, ConciseIPRA.PTm.subst_succ, PTm.subst_pred] using hb.shift
-  have tab : Γ.map Fm.shift ⊢[PRAAx] rem (Syn.shift a) (Syn.shift b) ≐ zero := by
-    simpa only [Fm.shift, Fm.subst_eq, Syn.shift, subst_ap2, ConciseIPRA.PTm.subst_zero] using hab.shift
-  have all : Γ ⊢[PRAAx] .all (splitLaw (Syn.shift a) (Syn.shift b) (Syn.shift z) (var 0)) := by
-    ipra_qfind (trivial) [subst_splitLaw]
-    · exact split_base a b z
-    · exact split_step (Γ := splitLaw (Syn.shift a) (Syn.shift b) (Syn.shift z) (var 0) :: Γ.map Fm.shift)
-        (Syn.shift a) (Syn.shift b) (Syn.shift z) (var 0) tb.wk tab.wk Prf.hyp0
-  ipra_simpa_inst [subst_splitLaw] using all.allE j
+  ipra_induct j (trivial) using [subst_splitLaw]
+  · exact split_base a b z
+  · ipra_step [ih] with [hb, hab] using [ConciseIPRA.PTm.subst_succ, PTm.subst_pred, subst_ap2,
+      ConciseIPRA.PTm.subst_zero]
+    exact split_step (Syn.shift a) (Syn.shift b) (Syn.shift z) (var 0) hb hab ih
 
 /-! ### No divisor of `b` above `b` -/
 
@@ -184,33 +159,24 @@ ipra_subst constantLaw
 
 theorem constant_step (b j : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (ih : Γ ⊢[PRAAx] constantLaw b j) :
     Γ ⊢[PRAAx] constantLaw b (succ j) := by
-  refine .impI ?_
-  let Δ := le (succ b) (succ j) :: Γ
-  have hbj : Δ ⊢[PRAAx] le b j := (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
-  refine .orE (lt_or_le b j) ?_ ?_
-  · let Θ := lt b j :: Δ
-    have hlt : Θ ⊢[PRAAx] le (succ b) j := Prf.hyp0
-    have hjpos : Θ ⊢[PRAAx] j ≐ succ (pred j) :=
-      Common.pos_of_one_le (le_trans (Common.succ_le_succ (zero_le b)) hlt)
-    have hr : Θ ⊢[PRAAx] rem b j ≐ b := (Division.div_mod_of_lt hjpos hlt).andE₂
-    have hrs : Θ ⊢[PRAAx] rem b j ≐ succ (pred (rem b j)) :=
-      hr.eqTrans (hb.wk.wk.eqTrans (congrSucc (congrPred hr).eqSymm))
-    exact (gauss_keep b j hjpos hrs).eqTrans (Prf.impE ih.wk.wk hlt)
-  · have same : le j b :: Δ ⊢[PRAAx] j ≐ b := le_antisymm Prf.hyp0 hbj.wk
-    ipra_congr (gauss (var 0) (succ (var 1)) : PTm 2) with [Prf.eqRefl b, same]
+  unfold constantLaw
+  ipra_enter [hle] with [hb, ih]
+  have hbj := (succ_monus_succ _ _).eqSymm.eqTrans hle
+  ipra_cases lt_or_le b j as [hlt, hge] with [hb, ih, hbj]
+  · have hjpos := Common.pos_of_one_le (le_trans (Common.succ_le_succ (zero_le b)) hlt)
+    have hr := (Division.div_mod_of_lt hjpos hlt).andE₂
+    have hrs := hr.eqTrans (hb.eqTrans (congrSucc (congrPred hr).eqSymm))
+    exact (gauss_keep b j hjpos hrs).eqTrans (Prf.impE ih hlt)
+  · ipra_congr (gauss (var 0) (succ (var 1)) : PTm 2) with [Prf.eqRefl b, le_antisymm hge hbj]
 
 /-- **No divisor of `b` above `b`**: `gauss b j = gauss b (b+1)` for `j ≥ b+1`. -/
 theorem gauss_constant (b j : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (hj : Γ ⊢[PRAAx] le (succ b) j) :
     Γ ⊢[PRAAx] gauss b j ≐ gauss b (succ b) := by
-  have tb : Γ.map Fm.shift ⊢[PRAAx] Syn.shift b ≐ succ (pred (Syn.shift b)) := by
-    simpa only [Fm.shift, Fm.subst_eq, Syn.shift, ConciseIPRA.PTm.subst_succ, PTm.subst_pred] using hb.shift
-  have all : Γ ⊢[PRAAx] .all (constantLaw (Syn.shift b) (var 0)) := by
-    ipra_qfind (⟨le_QF _ _, trivial⟩) [subst_constantLaw]
-    · exact .impI (lt_zero_absurd _ Prf.hyp0)
-    · exact constant_step (Γ := constantLaw (Syn.shift b) (var 0) :: Γ.map Fm.shift) (Syn.shift b) (var 0)
-        tb.wk Prf.hyp0
-  have rule : Γ ⊢[PRAAx] constantLaw b j := by ipra_simpa_inst [subst_constantLaw] using all.allE j
-  exact Prf.impE rule hj
+  refine Prf.impE ?_ hj
+  ipra_induct j (⟨le_QF _ _, trivial⟩) using [subst_constantLaw]
+  · exact .impI (lt_zero_absurd _ Prf.hyp0)
+  · ipra_step [ih] with [hb] using [ConciseIPRA.PTm.subst_succ, PTm.subst_pred]
+    exact constant_step (Syn.shift b) (var 0) hb ih
 
 /-! ### `P_d = (X^g − 1) · split d g d` -/
 
