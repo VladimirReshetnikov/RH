@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.FinitePolePilotBox
 import IPRADerivations.Core.InductTactics
+import IPRADerivations.Core.OrderTactics
 
 /-!
 # Lower bounds for nonnegative real Gaussian rationals and their finite sums
@@ -41,7 +42,6 @@ open GaussianRationalFiniteSum (sum sum_canonical sum_shift_first)
 open GaussianRationalPolynomialExponential (scalarBody scalar_body_at inverseFactorial inverse_factorial_zero)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
 
 /-! ### Natural representations on the nonnegative axis -/
 
@@ -64,8 +64,8 @@ theorem axis_represents (x S D : PTm n) (hc : Γ ⊢[PRAAx] canonical x) (hax : 
 theorem lower_of_scalar (x S D A B : PTm n) (hc : Γ ⊢[PRAAx] canonical x) (hax : Γ ⊢[PRAAx] axis x)
     (hD : Γ ⊢[PRAAx] le one D) (hB : Γ ⊢[PRAAx] le one B)
     (hr : Γ ⊢[PRAAx] RationalArithmetic.represents (fstT x) (ZT.ofNat S) D)
-    (h : Γ ⊢[PRAAx] le (A*D) (B*S)) : Γ ⊢[PRAAx] lower x A B := by
-  exact lower_from_representation x _ D A B hD hB (axis_represents x S D hc hax hr)
+    (h : Γ ⊢[PRAAx] le (A*D) (B*S)) : Γ ⊢[PRAAx] lower x A B :=
+  lower_from_representation x _ D A B hD hB (axis_represents x S D hc hax hr)
     (le_congr (by ipra_ring) ((by ipra_ring : Γ ⊢[PRAAx] (B*S)*(B*S) ≐ B*B*(S*S)).eqTrans
       (congrMul (.eqRefl _) (native_norm S)).eqSymm) (Common.mul_le_mul h h))
 
@@ -86,47 +86,38 @@ theorem lower_add (q r A C B : PTm n) (hq : Γ ⊢[PRAAx] canonical q) (hr : Γ 
     (pq : Γ ⊢[PRAAx] positive q) (pr : Γ ⊢[PRAAx] positive r) (hB : Γ ⊢[PRAAx] le one B)
     (lq : Γ ⊢[PRAAx] lower q A B) (lr : Γ ⊢[PRAAx] lower r C B) :
     Γ ⊢[PRAAx] lower (qadd q r) (A+C) B := by
-  let a := fstT q
-  let b := fstT r
-  let Na := numerator a
-  let Nb := numerator b
-  let Da := denominatorOf a
-  let Db := denominatorOf b
+  let a := fstT q; let b := fstT r; let Na := numerator a; let Nb := numerator b
+  let Da := denominatorOf a; let Db := denominatorOf b
   have ca : Γ ⊢[PRAAx] le (A*Da) (B*Na) := cleared_of_lower q A B hq pq hB lq
   have cb : Γ ⊢[PRAAx] le (C*Db) (B*Nb) := cleared_of_lower r C B hr pr hB lr
-  have radd := RationalRepresentations.represents_add a b _ _ Da Db
-    (natural_representation a pq.andE₂) (natural_representation b pr.andE₂)
   have rep : Γ ⊢[PRAAx] RationalArithmetic.represents (fstT (qadd q r)) (ZT.ofNat (Na*Db+Nb*Da)) (Da*Db) := by
-    apply GaussianRationalHorner.scalar_congr (fst_pair _ _).eqSymm _ (.eqRefl _) radd
+    apply GaussianRationalHorner.scalar_congr (fst_pair _ _).eqSymm _ (.eqRefl _)
+      (RationalRepresentations.represents_add a b _ _ Da Db
+        (natural_representation a pq.andE₂) (natural_representation b pr.andE₂))
     apply ZT.derive
     simp only [ZT.toZ_add,ZT.toZ_mul,ZT.toZ_ofNat,Q.mk_add,Q.mk_mul,map_add,map_mul]
     rfl
-  have hDa : Γ ⊢[PRAAx] le one Da := RationalArgmin.denominator_positive _
-  have hDb : Γ ⊢[PRAAx] le one Db := RationalArgmin.denominator_positive _
   exact lower_of_scalar (qadd q r) (Na*Db+Nb*Da) (Da*Db) (A+C) B (qadd_canonical q r)
-    (positive_add q r pq pr).andE₁ (Common.one_le_mul _ _ hDa hDb) hB rep
-    (by ipra_le 𝔞 Db*sl ca+𝔞 Da*sl cb)
+    (positive_add q r pq pr).andE₁
+    (Common.one_le_mul _ _ (RationalArgmin.denominator_positive _) (RationalArgmin.denominator_positive _))
+    hB rep (by dsimp only [Na, Nb, Da, Db, a, b] at ca cb ⊢; ipra_le! with [ca, cb])
 
 /-- **Weakening a lower bound**: `A'/B' ≤ A/B`. -/
 theorem lower_mono (q A B A' B' : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hB' : Γ ⊢[PRAAx] le one B')
     (h : Γ ⊢[PRAAx] lower q A B) (hAB : Γ ⊢[PRAAx] le (A'*B) (A*B')) : Γ ⊢[PRAAx] lower q A' B' := by
-  let E := rawDen q
-  let N := ComplexLogarithmRemainder.normSq (rawGaussian q)
+  let E := rawDen q; let N := ComplexLogarithmRemainder.normSq (rawGaussian q)
   have hE : Γ ⊢[PRAAx] le one E := raw_den_positive q
   have c : Γ ⊢[PRAAx] le (A*A*(E*E)) (B*B*N) := lower_to_cleared q _ E A B hE hB (raw_represents q) h
-  have sq := Common.mul_le_mul hAB hAB
-  have step : Γ ⊢[PRAAx] le ((B*B)*(A'*A'*(E*E))) ((B*B)*(B'*B'*N)) := by
-    ipra_le sl sq*(𝔞 E*𝔞 E)+𝔞 B'*𝔞 B'*sl c
   exact lower_from_representation q _ E A' B' hE hB' (raw_represents q)
-    (Common.mul_cancel_le (Common.one_le_mul _ _ hB hB) step)
+    (Common.mul_cancel_le (Common.one_le_mul _ _ hB hB)
+      (by dsimp only [E, N] at c ⊢; ipra_le! with [Common.mul_le_mul hAB hAB, c]))
 
 /-- The rational point `X/Y` is at least `A/B` when `A Y ≤ B X`. -/
 theorem lower_radius (X Y A B : PTm n) (hY : Γ ⊢[PRAAx] le one Y) (hB : Γ ⊢[PRAAx] le one B)
-    (h : Γ ⊢[PRAAx] le (A*Y) (B*X)) : Γ ⊢[PRAAx] lower (radiusPoint X Y) A B := by
-  have sq := Common.mul_le_mul h h
-  exact lower_from_representation _ _ Y A B hY hB (radius_represents X Y hY)
+    (h : Γ ⊢[PRAAx] le (A*Y) (B*X)) : Γ ⊢[PRAAx] lower (radiusPoint X Y) A B :=
+  lower_from_representation _ _ Y A B hY hB (radius_represents X Y hY)
     (le_congr (by ipra_ring) ((by ipra_ring : Γ ⊢[PRAAx] (B*X)*(B*X) ≐ B*B*(X*X)).eqTrans
-      (congrMul (.eqRefl _) (radius_numerator_norm X)).eqSymm) sq)
+      (congrMul (.eqRefl _) (radius_numerator_norm X)).eqSymm) (Common.mul_le_mul h h))
 
 /-- Every value is at least `0`. -/
 theorem lower_zero (q B : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PRAAx] lower q zero B :=
