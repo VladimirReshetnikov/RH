@@ -72,13 +72,10 @@ def primitiveBody : PTm 2 :=
 
 theorem primitive_at (p Z B t a b i : PTm n) :
     Γ ⊢[PRAAx] inst2 primitiveBody i (logDatum p Z B t a b) ≐ logPrimitive p Z B t (a+i) b := by
-  let X := logDatum p Z B t a b
   have t1 := snd_pair (Γ := Γ) p (pairT Z (pairT B (pairT t (pairT a b))))
-  have t2 := t1.sndE
-  have t3 := t2.sndE
-  have t4 := t3.sndE
+  have t2 := t1.sndE; have t3 := t2.sndE; have t4 := t3.sndE
   ipra_congr (logPrimitive (var 1) (var 2) (var 3) (var 4) (var 5+var 0) (var 6) : PTm 7) with
-    [.eqRefl i,(fst_pair _ _ : Γ ⊢[PRAAx] fstT X ≐ p),t1.fstE,t2.fstE,t3.fstE,t4.fstE,t4.sndE]
+    [.eqRefl i,fst_pair _ _,t1.fstE,t2.fstE,t3.fstE,t4.fstE,t4.sndE]
     using [primitiveBody,logDatum,inst2,logPrimitive,point,GaussianPositiveRationalLogarithm.sample]
 
 theorem primitive_congr (p Z B t b : PTm n) {a c : PTm n} (h : Γ ⊢[PRAAx] a ≐ c) :
@@ -103,16 +100,15 @@ theorem row_at (p t Z R B T a b N i : PTm n) (h : Γ ⊢[PRAAx] cellGuards Z R B
     Γ ⊢[PRAAx] distanceBounded (inst2 (forward primitiveBody) i (logDatum p Z B t a b))
       (inst2 namedBody i (logDatum p Z B t a b)) (cellNumerator p t R B T b) (cellDenominator p t b) := by
   have next : Γ ⊢[PRAAx] a+succ i ≐ a+i+one := by ipra_ring
-  have right : Γ ⊢[PRAAx] le (a+i+one) (T*b) :=
-    le_trans (le_congr next (.eqRefl _) (add_le_add_left a hi)) h.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
-  have cell := log_primitive_cell p t Z R B T (a+i) b h.andE₁ h.andE₂.andE₁ h.andE₂.andE₂.andE₁
-    h.andE₂.andE₂.andE₂.andE₁ (le_trans h.andE₂.andE₂.andE₂.andE₂.andE₁ (le_add_right a i)) right
-    (le_trans h.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂ (le_add_right a i))
   rw [forward_at]
   exact distance_congr
     (qsub_congr ((primitive_at p Z B t a b (succ i)).eqTrans (primitive_congr p Z B t b next))
       (primitive_at p Z B t a b i)).eqSymm
-    (named_at p Z B t a b i).eqSymm (.eqRefl _) (.eqRefl _) cell
+    (named_at p Z B t a b i).eqSymm (.eqRefl _) (.eqRefl _)
+    (log_primitive_cell p t Z R B T (a+i) b h.andE₁ h.andE₂.andE₁ h.andE₂.andE₂.andE₁
+      h.andE₂.andE₂.andE₂.andE₁ (le_trans h.andE₂.andE₂.andE₂.andE₂.andE₁ (le_add_right a i))
+      (by ipra_le! with [hi, h.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁])
+      (le_trans h.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂ (le_add_right a i)))
 
 theorem rows (p t Z R B T a b N : PTm n) (h : Γ ⊢[PRAAx] cellGuards Z R B T a b N) :
     Γ ⊢[PRAAx] termsDistance (forward primitiveBody) namedBody N (logDatum p Z B t a b)
@@ -121,10 +117,10 @@ theorem rows (p t Z R B T a b N : PTm n) (h : Γ ⊢[PRAAx] cellGuards Z R B T a
   refine .allI (.impI ?_)
   have h' : Γ.map Fm.shift ⊢[PRAAx] cellGuards (Syn.shift Z) (Syn.shift R) (Syn.shift B) (Syn.shift T)
       (Syn.shift a) (Syn.shift b) (Syn.shift N) := by
-    simpa [Fm.shift,Syn.shift] using h.shift
-  have node := row_at (Syn.shift p) (Syn.shift t) (Syn.shift Z) (Syn.shift R) (Syn.shift B) (Syn.shift T)
-    (Syn.shift a) (Syn.shift b) (Syn.shift N) (var 0) h'.wk Prf.hyp0
-  simpa only [Syn.shift,subst_logDatum,subst_cellNumerator,subst_cellDenominator] using node
+    simpa only [Fm.shift, Syn.shift, subst_cellGuards] using h.shift
+  simpa only [Syn.shift, subst_logDatum, subst_cellNumerator, subst_cellDenominator] using
+    row_at (Syn.shift p) (Syn.shift t) (Syn.shift Z) (Syn.shift R) (Syn.shift B) (Syn.shift T)
+      (Syn.shift a) (Syn.shift b) (Syn.shift N) (var 0) h'.wk Prf.hyp0
 
 /-! ### The quadrature -/
 
@@ -136,17 +132,17 @@ theorem log_quadrature (p t Z R B T a b N : PTm n)
     (hc : Γ ⊢[PRAAx] GaussianEulerExponentCompactBounds.source (shifted Z B) R B one)
     (hb : Γ ⊢[PRAAx] le one b) (hab : Γ ⊢[PRAAx] le b a)
     (ht : Γ ⊢[PRAAx] le (a+N) (T*b)) (small : Γ ⊢[PRAAx] le (R+one) a) :
-    Γ ⊢[PRAAx] logQuadrature p Z B t a b N (N*cellNumerator p t R B T b) (cellDenominator p t b) := by
+    Γ ⊢[PRAAx] logQuadrature p Z B t a b N (N*cellNumerator p t R B T b) (cellDenominator p t b) :=
   let X := logDatum p Z B t a b
   have hD := cell_denominator_positive (Γ := Γ) p t b hb
-  have raw := GaussianRationalRiemannRefinement.sum_distance (forward primitiveBody) namedBody N X X _ _ hD
-    (rows p t Z R B T a b N (.andI sep (.andI hz (.andI hc (.andI hb (.andI hab (.andI ht small)))))))
-  have ends : Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum (forward primitiveBody) N X ≐
-      logPrimitiveDiff p Z B t a b N :=
-    (forward_sum primitiveBody N X).eqTrans
-      (qsub_congr (primitive_at p Z B t a b N)
-        ((primitive_at p Z B t a b zero).eqTrans (primitive_congr p Z B t b (add_zero a))))
-  exact distance_symmetric _ _ _ _ hD (distance_congr ends (.eqRefl _) (.eqRefl _) (.eqRefl _) raw)
+  distance_symmetric _ _ _ _ hD
+    (distance_congr
+      ((forward_sum primitiveBody N X).eqTrans
+        (qsub_congr (primitive_at p Z B t a b N)
+          ((primitive_at p Z B t a b zero).eqTrans (primitive_congr p Z B t b (add_zero a)))))
+      (.eqRefl _) (.eqRefl _) (.eqRefl _)
+      (GaussianRationalRiemannRefinement.sum_distance (forward primitiveBody) namedBody N X X _ _ hD
+        (rows p t Z R B T a b N (.andI sep (.andI hz (.andI hc (.andI hb (.andI hab (.andI ht small)))))))))
 
 /-! ### The logarithm closed form of the window -/
 
@@ -176,12 +172,11 @@ theorem log_window_closed (g : Grid) (p z B : PTm 1) (R T K N x : PTm n)
           (PrimeRemainderMellinPowerSum.primitiveDiff (scalarAt p x) (panelZ z B x) (scalarAt B x) (start g x) (nodeDen g x) N)))
       ((N*logBudget K*windowLogDen g p x+one*windowLogError g p B R T N x*logScale g x)*(horizonFact g x*nodeDen g x)+
         scalarAt g.centerPos x*PrimeRemainderMellinPowerSum.cost R (scalarAt B x) T*(logScale g x*windowLogDen g p x))
-      ((logScale g x*windowLogDen g p x)*(horizonFact g x*nodeDen g x)) := by
+      ((logScale g x*windowLogDen g p x)*(horizonFact g x*nodeDen g x)) :=
   have hb : Γ ⊢[PRAAx] le one (nodeDen g x) := unit_positive _
-  have hab : Γ ⊢[PRAAx] le (nodeDen g x) (start g x) := le_add_right _ _
-  have quad := log_quadrature (scalarAt p x) (logClockOf g x) (panelZ z B x) R (scalarAt B x) T (start g x)
-    (nodeDen g x) N sep hz hc hb hab ht small
-  exact ClosedFormsLogSum.log_window g p z B R T K N x _ _ hq guards quad
+  ClosedFormsLogSum.log_window g p z B R T K N x _ _ hq guards
+    (log_quadrature (scalarAt p x) (logClockOf g x) (panelZ z B x) R (scalarAt B x) T (start g x)
+      (nodeDen g x) N sep hz hc hb (le_add_right _ _) ht small)
     (cell_denominator_positive _ _ _ hb) sep hc ht small clock
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.LogQuadratureSum
