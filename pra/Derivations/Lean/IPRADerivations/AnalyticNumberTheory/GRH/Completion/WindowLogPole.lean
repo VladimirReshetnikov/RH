@@ -113,16 +113,11 @@ theorem half_log_node (g₀ : Grid) (i M R s x : PTm n) (hi : Γ ⊢[PRAAx] lt i
   have hlog := log_against_name N (scalarAt g₀.gridClock x) (scalarAt g₀.logClock x) H (le_add_right _ _) hH
   have close := half_close u v (logPoint N b (meshScale g₀ x) H) (logSample g₀ i x) (num 8) (unit P) hv
     (unit_positive _) hlog
-  have hQ : Γ ⊢[PRAAx] le one (unit P*(two*v)) :=
-    GaussianRationalHorner.positive_product _ _ (unit_positive _)
-      (GaussianRationalHorner.positive_product _ _ Common.one_le_two hv)
-  have hU : Γ ⊢[PRAAx] le one (unit (succ s)) := unit_positive _
+  have hQ : Γ ⊢[PRAAx] le one (unit P*(two*v)) := by ipra_pos [unit_positive P, hv]
   have p3 : Γ ⊢[PRAAx] le one (pw (num 3) (R+one)) := pw_one_le (by ipra_le 2) _
-  have grow : Γ ⊢[PRAAx] le (num 8*(one*u)*unit (succ s)) (pw (num 3) (R+one)*(num 8*(one*u))*unit (succ s)) :=
-    le_congr (one_mul _) (by ipra_ring) (mul_le_mul_right (num 8*(one*u)*unit (succ s)) p3)
-  have r1 : Γ ⊢[PRAAx] le (num 8*(one*u)*unit (succ s)) (one*(unit P*(two*v))) :=
-    le_congr (.eqRefl _) (one_mul _).eqSymm (le_trans grow guard.andE₂.andE₂)
-  have d1 := bounded_radius_mono _ _ _ _ _ hQ hU r1 (distance_symmetric _ _ _ _ hQ close)
+  have r1 : Γ ⊢[PRAAx] le (num 8*(one*u)*unit (succ s)) (one*(unit P*(two*v))) := by
+    ipra_le sl guard.andE₂.andE₂+8*Groth.ι (Q.mk Γ u)*Groth.ι (Q.mk Γ (unit (succ s)))*sl p3
+  have d1 := bounded_radius_mono _ _ _ _ _ hQ (unit_positive _) r1 (distance_symmetric _ _ _ _ hQ close)
   exact unit_near_bound _ _ R (succ s) (qmul_canonical _ _) half d1
 
 /-- `|a_i/2| ≤ R` at every node `i < M` and the log guard give `halfLog g₀ M (R+1) x`. -/
@@ -130,14 +125,11 @@ theorem half_log (g₀ : Grid) (M R s x : PTm n)
     (half : Γ ⊢[PRAAx] halfBounded (argumentBody g₀) M x R)
     (guard : Γ ⊢[PRAAx] logGuard g₀ M R s x) :
     Γ ⊢[PRAAx] halfLog g₀ M (R+one) x := by
-  have guard' : Γ.map Fm.shift ⊢[PRAAx] logGuard g₀ (Syn.shift M) (Syn.shift R) (Syn.shift s) (Syn.shift x) := by
-    simpa only [Fm.shift,subst_logGuard,Syn.shift] using guard.shift
-  unfold halfLog
-  refine .allI (.impI ?_)
-  have half' := half.allOpen.wk.impE Prf.hyp0
+  ipra_enter_only [hi] with [guard] using [subst_logGuard]
+  have half' := half.allOpen.wk.impE hi
   rw [argument_body_at] at half'
-  have out := half_log_node g₀ (var 0) (Syn.shift M) (Syn.shift R) (Syn.shift s) (Syn.shift x) Prf.hyp0 guard'.wk half'
-  simpa only [Syn.shift,LeanProofs.IPRA.PTm.subst_add,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using out
+  simpa only [Syn.shift, LeanProofs.IPRA.PTm.subst_add, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using
+    half_log_node g₀ (var 0) (Syn.shift M) (Syn.shift R) (Syn.shift s) (Syn.shift x) hi guard half'
 
 /-! ### One stage -/
 
@@ -225,15 +217,12 @@ theorem window_stage_pole_contradiction (g₀ : Grid) (phase : PTm 2) (c : PTm 1
         (pairT (succ (inst3 degreeProgram T P x)) (pairT T x)))
       (succ (two*(B+one))) one) :
     Γ ⊢[PRAAx] φ := by
-  have offset' : Γ.map Fm.shift ⊢[PRAAx] offsetRoom g₀ (Syn.shift x) := by
-    simpa only [Fm.shift,subst_offsetRoom,Syn.shift] using offset.shift
   refine representative_stage_pole_contradiction g₀ phase c G T P x B φ density germs guards ?_ logGuards offset
     saturation hC₀ initial hs hn hC hcan germ final hc witness
-  refine .allI (.impI (.impI (.impI ?_)))
+  ipra_enter_only [ht, _hsat, _hobs] with [offset] using [subst_offsetRoom]
   exact stage_window_log g₀ (constantCap c) (taylorSlack (constantCap c) (stageGrid g₀) (capLength c)) (var 0) _
-    (Syn.shift x) _ _ _ (Syn.shift K)
-    (density.allOpen.wk.wk.wk.impE Prf.hyp2) (guards.allOpen.wk.wk.wk.impE Prf.hyp2) offset'.wk.wk.wk
-    (logGuards.allOpen.wk.wk.wk.impE Prf.hyp2) (windowGuards.allOpen.wk.wk.wk.impE Prf.hyp2)
+    (Syn.shift x) _ _ _ (Syn.shift K) (density.allOpen.wk3.impE ht) (guards.allOpen.wk3.impE ht) offset
+    (logGuards.allOpen.wk3.impE ht) (windowGuards.allOpen.wk3.impE ht)
 
 #print axioms half_log
 #print axioms stage_window_log

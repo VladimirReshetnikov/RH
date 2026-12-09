@@ -68,25 +68,11 @@ theorem backward_step_le (cap : PTm 2) (extra : PTm 3) (N K j x : PTm n) :
 /-- `backward j ≤ backward (j + i)`. -/
 theorem backward_add (cap : PTm 2) (extra : PTm 3) (N K j x i : PTm n) :
     Γ ⊢[PRAAx] le (backward (demand cap extra) N K j x) (backward (demand cap extra) N K (j+i) x) := by
-  let P : Fm PTm (n+1) :=
-    le (backward (demand cap extra) (Syn.shift N) (Syn.shift K) (Syn.shift j) (Syn.shift x))
-      (backward (demand cap extra) (Syn.shift N) (Syn.shift K) (Syn.shift j+var 0) (Syn.shift x))
-  have base : Γ ⊢[PRAAx] P.subst (Syn.inst zero) := by
-    simp only [P, subst_le, subst_backward, LeanProofs.IPRA.PTm.subst_add, Syn.subst_var, Syn.inst_zero,
-      Syn.subst_inst_shift]
-    exact le_congr (.eqRefl _) (backward_index_congr _ N K x (add_zero j).eqSymm) (le_refl _)
-  have step : P :: Γ.map Fm.shift ⊢[PRAAx] lt (var 0) (Syn.shift i) ⟶ P.subst (Syn.repl (succ (var 0))) := by
-    simp only [P, subst_le, subst_backward, LeanProofs.IPRA.PTm.subst_add, Syn.subst_var, Syn.repl_zero,
-      subst_repl_shift]
-    refine .impI ?_
-    have ih : (lt (var 0) (Syn.shift i) :: P :: Γ.map Fm.shift) ⊢[PRAAx]
-        le (backward (demand cap extra) (Syn.shift N) (Syn.shift K) (Syn.shift j) (Syn.shift x))
-          (backward (demand cap extra) (Syn.shift N) (Syn.shift K) (Syn.shift j+var 0) (Syn.shift x)) := Prf.hyp1
+  ipra_induct_upto i
+  · exact le_congr (.eqRefl _) (backward_index_congr _ N K x (add_zero j).eqSymm) (le_refl _)
+  · ipra_step [ih, _hlt]
     exact le_trans ih (le_congr (.eqRefl _) (backward_index_congr _ _ _ _ (add_succ _ _).eqSymm)
       (backward_step_le cap extra _ _ _ _))
-  have h := qfIndUpTo (P := P) i (le_QF _ _) base step
-  simpa only [P, subst_le, subst_backward, LeanProofs.IPRA.PTm.subst_add, Syn.subst_var, Syn.inst_zero,
-    Syn.subst_inst_shift] using h
 
 /-- The backward array is nondecreasing in its offset. -/
 theorem backward_mono (cap : PTm 2) (extra : PTm 3) (N K x : PTm n) {j j' : PTm n}
@@ -114,11 +100,9 @@ theorem radius_le_top (cap : PTm 2) (extra : PTm 3) (g : Grid) (t T P x : PTm n)
     (ht : Γ ⊢[PRAAx] lt t T) :
     Γ ⊢[PRAAx] le (taylorRadius cap g t (horizon (demand cap extra) T P (succ t) x) x)
       (horizon (demand cap extra) T P zero x+two*shiftCeil g x) := by
-  have hl := demand_lower (Γ := Γ) cap extra t (horizon (demand cap extra) T P (succ t) x) x
-  have hs := horizon_step (Γ := Γ) (demand cap extra) T P t x ht
-  have htop := horizon_le_top (Γ := Γ) cap extra T P t x
   unfold taylorRadius
-  exact add_le_add_right _ (le_trans (le_congr (.eqRefl _) hs.eqSymm hl) htop)
+  exact add_le_add_right _ (le_trans (le_congr (.eqRefl _) (horizon_step (demand cap extra) T P t x ht).eqSymm
+    (demand_lower cap extra t _ x)) (horizon_le_top cap extra T P t x))
 
 private theorem five_succ : Γ ⊢[PRAAx] (num 5 : PTm n) ≐ succ (num 4) := .eqRefl _
 

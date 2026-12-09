@@ -92,19 +92,15 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem half_bounded_base (g₀ : Grid) (M t x R : PTm n)
     (h : Γ ⊢[PRAAx] halfBounded (argumentBody (stageGrid g₀)) M (pairT t x) R) :
     Γ ⊢[PRAAx] halfBounded (argumentBody g₀) M x R := by
-  have e : Syn.shift (pairT t x) = pairT (Syn.shift t) (Syn.shift x) := by simp [Syn.shift]
-  unfold halfBounded
-  refine .allI (.impI ?_)
-  have h' := h.allOpen.wk.impE Prf.hyp0
-  rw [e] at h'
-  have arg : (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) ⊢[PRAAx]
-      inst2 (argumentBody (stageGrid g₀)) (var 0) (pairT (Syn.shift t) (Syn.shift x)) ≐
-        inst2 (argumentBody g₀) (var 0) (Syn.shift x) := by
-    have e2 := congrInst2 (Γ := lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) (argumentBody g₀) (.eqRefl (var 0))
-      (snd_pair (Syn.shift t) (Syn.shift x))
-    rw [argument_body_at,argument_body_at,stage_argument]
-    simpa only [argument_body_at] using e2
-  exact bound_congr (qmul_congr (.eqRefl _) arg) (.eqRefl _) (.eqRefl _) h'
+  ipra_enter_only [hi]
+  have h' := h.allOpen.wk.impE hi
+  rw [show Syn.shift (pairT t x) = pairT (Syn.shift t) (Syn.shift x) from subst_pairT _ t x,
+    argument_body_at, stage_argument] at h'
+  rw [argument_body_at]
+  exact bound_congr (qmul_congr (.eqRefl _) (by
+    simpa only [argument_body_at] using
+      congrInst2 (Γ := lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) (argumentBody g₀) (.eqRefl (var 0))
+        (snd_pair (Syn.shift t) (Syn.shift x)))) (.eqRefl _) (.eqRefl _) h'
 
 /-- One stage: the weight comparison with the long truncation from the comparison of the
 representative with the named-log argument. -/
@@ -120,14 +116,10 @@ theorem stage_exp_of_log (g₀ : Grid) (cap : PTm 2) (extra : PTm 3) (t k x A d 
       (inst3 (windowProgram (stageGrid g₀) cap) (succ t) k x) (succ d) (pairT t x) (pairT (succ t) x) (succ s) := by
   let g := stageGrid g₀
   let M := inst3 (windowProgram g cap) (succ t) k x
-  let N := inst3 (windowProgram g cap) t (ap3 (demand cap extra) t k x) x
-  have hs : Γ ⊢[PRAAx] sourceReady g (pairT t x) := density.andE₁
-  have hn : Γ ⊢[PRAAx] nearRows g N (pairT t x) := density.andE₂
-  have hn' : Γ ⊢[PRAAx] nearRows g M (pairT t x) := near_rows_mono g M N (pairT t x) (window_guard g cap extra t k x) hn
-  have half := stage_half_bounded g₀ cap t k x hs guards.andE₂.andE₁ offset
-  have half₀ := half_bounded_base g₀ M t x _ half
-  have shift := window_shift_of_log g₀ M t d (succ s) _ x half₀ guard log
-  exact stage_kernel_exp g₀ M t (succ d) (succ s) x hs hn' room shift
+  have half₀ := half_bounded_base g₀ M t x _ (stage_half_bounded g₀ cap t k x density.andE₁ guards.andE₂.andE₁ offset)
+  exact stage_kernel_exp g₀ M t (succ d) (succ s) x density.andE₁
+    (near_rows_mono g M _ (pairT t x) (window_guard g cap extra t k x) density.andE₂) room
+    (window_shift_of_log g₀ M t d (succ s) _ x half₀ guard log)
 
 /-- `exp_stage_pole_contradiction` with the node input reduced to the comparison of the exponential
 representative with the named-log argument (under the non-saturation and the observation of the
@@ -186,16 +178,12 @@ theorem representative_stage_pole_contradiction (g₀ : Grid) (phase : PTm 2) (c
         (pairT (succ (inst3 degreeProgram T P x)) (pairT T x)))
       (succ (two*(B+one))) one) :
     Γ ⊢[PRAAx] φ := by
-  have offset' : Γ.map Fm.shift ⊢[PRAAx] offsetRoom g₀ (Syn.shift x) := by
-    simpa only [Fm.shift,subst_offsetRoom,Syn.shift] using offset.shift
   refine exp_stage_pole_contradiction g₀ phase c G T P x B φ density germs guards ?_ offset saturation hC₀ initial
     hs hn hC hcan germ final hc witness
-  refine .allI (.impI (.impI (.impI ?_)))
+  ipra_enter_only [ht, hsat, hobs] with [offset] using [subst_offsetRoom]
   exact stage_exp_of_log g₀ (constantCap c) (taylorSlack (constantCap c) (stageGrid g₀) (capLength c)) (var 0) _
-    (Syn.shift x) _ _ _
-    (density.allOpen.wk.wk.wk.impE Prf.hyp2) (guards.allOpen.wk.wk.wk.impE Prf.hyp2) offset'.wk.wk.wk Prf.hyp1
-    (logGuards.allOpen.wk.wk.wk.impE Prf.hyp2)
-    (((nodes.allOpen.wk.wk.wk.impE Prf.hyp2).impE Prf.hyp1).impE Prf.hyp0)
+    (Syn.shift x) _ _ _ (density.allOpen.wk3.impE ht) (guards.allOpen.wk3.impE ht) offset hsat
+    (logGuards.allOpen.wk3.impE ht) (((nodes.allOpen.wk3.impE ht).impE hsat).impE hobs)
 
 #print axioms half_bounded_base
 #print axioms stage_exp_of_log

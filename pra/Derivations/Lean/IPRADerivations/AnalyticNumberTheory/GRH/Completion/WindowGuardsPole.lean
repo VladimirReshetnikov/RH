@@ -157,32 +157,18 @@ theorem stage_window_guards (g₀ : Grid) (c : PTm 1) (t T P x K : PTm n)
             (inst3 degreeProgram (succ t) (horizon (demand (constantCap c) (taylorSlack (constantCap c) (stageGrid g₀) (capLength c))) T P (succ t) x) x)
             x))
           x := by
+  let D := demand (constantCap c) (taylorSlack (constantCap c) (stageGrid g₀) (capLength c))
+  let k := horizon D T P (succ t) x
   have hk := le_trans hP (horizon_ge_final (Γ := Γ) (constantCap c) (taylorSlack (constantCap c) (stageGrid g₀) (capLength c)) T P (succ t) x)
-  have hR := radius_le_top (Γ := Γ) (constantCap c) (taylorSlack (constantCap c) (stageGrid g₀) (capLength c)) (stageGrid g₀) t T P x ht
-  have hkH := horizon_le_top (Γ := Γ) (constantCap c) (taylorSlack (constantCap c) (stageGrid g₀) (capLength c)) T P (succ t) x
-  have hs := precision_le_top (Γ := Γ) (capLength c) t _ _ x hkH
-  have hU : Γ ⊢[PRAAx] le (taylorRadius (constantCap c) (stageGrid g₀) t (horizon (demand (constantCap c) (taylorSlack (constantCap c) (stageGrid g₀) (capLength c))) T P (succ t) x) x+one)
-      (topRadius g₀ c T P x+one) := add_le_add_right one hR
-  have hS : Γ ⊢[PRAAx] le (succ (nodePrecision (capLength c) (horizon (demand (constantCap c) (taylorSlack (constantCap c) (stageGrid g₀) (capLength c))) T P (succ t) x)
-        (inst3 degreeProgram (succ t) (horizon (demand (constantCap c) (taylorSlack (constantCap c) (stageGrid g₀) (capLength c))) T P (succ t) x) x) x))
-      (topPrecision g₀ c T P x+one) := by
-    unfold topPrecision
-    ipra_le sl hs
+  have hU := add_le_add_right one (radius_le_top (Γ := Γ) (constantCap c) (taylorSlack (constantCap c) (stageGrid g₀) (capLength c)) (stageGrid g₀) t T P x ht)
+  have hs := precision_le_top (Γ := Γ) (capLength c) t _ _ x (horizon_le_top (constantCap c) (taylorSlack (constantCap c) (stageGrid g₀) (capLength c)) T P (succ t) x)
+  have hS : Γ ⊢[PRAAx] le (succ (nodePrecision (capLength c) k (inst3 degreeProgram (succ t) k x) x)) (topPrecision g₀ c T P x+one) := by
+    unfold topPrecision; ipra_le sl hs
   have hJ : Γ ⊢[PRAAx] le (stepNumerator g₀ t x+stepShift g₀ x) (K*stepShift g₀ x) := by
-    unfold stepNumerator stepShift
-    exact le_trans (add_le_add_right _ (Common.monus_le_self _ _)) hK
-  have node : Γ ⊢[PRAAx] nodeGuard g₀ t
-      (taylorRadius (constantCap c) (stageGrid g₀) t (horizon (demand (constantCap c) (taylorSlack (constantCap c) (stageGrid g₀) (capLength c))) T P (succ t) x) x+one)
-      K
-      (succ (nodePrecision (capLength c) (horizon (demand (constantCap c) (taylorSlack (constantCap c) (stageGrid g₀) (capLength c))) T P (succ t) x)
-        (inst3 degreeProgram (succ t) (horizon (demand (constantCap c) (taylorSlack (constantCap c) (stageGrid g₀) (capLength c))) T P (succ t) x) x)
-        x))
-      (inst3 degreeProgram t (ap3 (demand (constantCap c) (taylorSlack (constantCap c) (stageGrid g₀) (capLength c))) t (horizon (demand (constantCap c) (taylorSlack (constantCap c) (stageGrid g₀) (capLength c))) T P (succ t) x) x) x)
-      x := by
-    unfold nodeGuard
-    exact .andI hu (.andI hv (.andI hw (.andI hJ (order_guard (constantCap c) (stageGrid g₀) (capLength c) t _ x hk))))
-  exact .andI node (.andI (log_clock_guard g₀ _ _ x _ _ hU hS hv logClock)
-    (kernel_clock_guard g₀ _ K _ x _ _ hU hS hv kernelClock))
+    unfold stepNumerator stepShift; exact le_trans (add_le_add_right _ (Common.monus_le_self _ _)) hK
+  exact .andI (.andI hu (.andI hv (.andI hw (.andI hJ (order_guard (constantCap c) (stageGrid g₀) (capLength c) t _ x hk)))))
+    (.andI (log_clock_guard g₀ _ _ x _ _ hU hS hv logClock)
+      (kernel_clock_guard g₀ _ K _ x _ _ hU hS hv kernelClock))
 
 /-! ### The pole contradiction -/
 
@@ -242,34 +228,13 @@ theorem window_guards_pole_contradiction (g₀ : Grid) (phase : PTm 2) (c : PTm 
     (kernelClock : Γ ⊢[PRAAx] le (windowKernelClock g₀ c T P K x) (scalarAt g₀.kernelClock x)) :
     Γ ⊢[PRAAx] φ := by
   have h45 := final_large g₀ c P x final
-  have hw' : Γ.map Fm.shift ⊢[PRAAx] le one (scalarAt g₀.kernelDenominator (Syn.shift x)) := by
-    simpa only [Fm.shift, subst_le, Syn.shift, subst_scalarAt, ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero] using hw.shift
-  have hK' : Γ.map Fm.shift ⊢[PRAAx] le (scalarAt g₀.kernelNumerator (Syn.shift x)*(two*scalarAt g₀.shiftDenominator (Syn.shift x))+
-        scalarAt g₀.shiftNumerator (Syn.shift x)*scalarAt g₀.kernelDenominator (Syn.shift x))
-      (Syn.shift K*(scalarAt g₀.shiftNumerator (Syn.shift x)*scalarAt g₀.kernelDenominator (Syn.shift x))) := by
-    simpa only [Fm.shift, subst_le, Syn.shift, subst_scalarAt, LeanProofs.IPRA.PTm.subst_add,
-      LeanProofs.IPRA.PTm.subst_mul, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using hK.shift
-  have h45' : Γ.map Fm.shift ⊢[PRAAx] le (num 45) (Syn.shift P) := by
-    simpa only [Fm.shift, subst_le, Syn.shift, LeanProofs.IPRA.PTm.subst_num] using h45.shift
-  have logClock' : Γ.map Fm.shift ⊢[PRAAx] le (windowLogClock g₀ c (Syn.shift T) (Syn.shift P) (Syn.shift x))
-      (monus (scalarAt g₀.logClock (Syn.shift x)) (scalarAt g₀.gridClock (Syn.shift x))) := by
-    simpa only [Fm.shift, subst_le, Syn.shift, subst_scalarAt, subst_windowLogClock,
-      LeanProofs.IPRA.PTm.subst_monus] using logClock.shift
-  have kernelClock' : Γ.map Fm.shift ⊢[PRAAx] le (windowKernelClock g₀ c (Syn.shift T) (Syn.shift P) (Syn.shift K) (Syn.shift x))
-      (scalarAt g₀.kernelClock (Syn.shift x)) := by
-    simpa only [Fm.shift, subst_le, Syn.shift, subst_scalarAt, subst_windowKernelClock] using kernelClock.shift
   refine window_stage_pole_contradiction g₀ phase c G T P x B K φ density germs guards ?_ logGuards offset
     saturation hC₀ initial hs hn hC hcan germ final hc witness
-  refine .allI (.impI ?_)
-  have hu : (lt (var 0) (Syn.shift T) :: Γ.map Fm.shift) ⊢[PRAAx]
-      le one (scalarAt (atDatum g₀.shiftNumerator) (pairT (var 0) (Syn.shift x))) :=
-    (guards.allOpen.wk.impE Prf.hyp0).andE₂.andE₁
-  have hv : (lt (var 0) (Syn.shift T) :: Γ.map Fm.shift) ⊢[PRAAx] le one (scalarAt g₀.shiftDenominator (Syn.shift x)) :=
-    (logGuards.allOpen.wk.impE Prf.hyp0).andE₁
-  exact stage_window_guards g₀ c (var 0) (Syn.shift T) (Syn.shift P) (Syn.shift x) (Syn.shift K) Prf.hyp0
-    (le_congr (.eqRefl _) (at_stage g₀.shiftNumerator (var 0) (Syn.shift x)) hu) hv hw'.wk hK'.wk h45'.wk
-    logClock'.wk kernelClock'.wk
+  ipra_enter_only [ht] with [hw, hK, h45, logClock, kernelClock]
+    using [subst_scalarAt, subst_windowLogClock, subst_windowKernelClock]
+  exact stage_window_guards g₀ c (var 0) (Syn.shift T) (Syn.shift P) (Syn.shift x) (Syn.shift K) ht
+    (le_congr (.eqRefl _) (at_stage g₀.shiftNumerator (var 0) (Syn.shift x)) (guards.allOpen.wk.impE ht).andE₂.andE₁)
+    (logGuards.allOpen.wk.impE ht).andE₁ hw hK h45 logClock kernelClock
 
 /-- `J + c ≤ (J + 1) c` for `c ≥ 1`. -/
 theorem bound_room (J c : PTm n) (hc : Γ ⊢[PRAAx] le one c) : Γ ⊢[PRAAx] le (J+c) ((J+one)*c) := by
@@ -323,43 +288,15 @@ theorem window_bound_pole_contradiction (g₀ : Grid) (phase : PTm 2) (c : PTm 1
     (kernelClock : Γ ⊢[PRAAx] le (windowKernelClock g₀ c T P (windowBound g₀ x) x) (scalarAt g₀.kernelClock x)) :
     Γ ⊢[PRAAx] φ := by
   have h45 := final_large g₀ c P x final
-  have hw' : Γ.map Fm.shift ⊢[PRAAx] le one (scalarAt g₀.kernelDenominator (Syn.shift x)) := by
-    simpa only [Fm.shift, subst_le, Syn.shift, subst_scalarAt, ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero] using hw.shift
-  have h45' : Γ.map Fm.shift ⊢[PRAAx] le (num 45) (Syn.shift P) := by
-    simpa only [Fm.shift, subst_le, Syn.shift, LeanProofs.IPRA.PTm.subst_num] using h45.shift
-  have logClock' : Γ.map Fm.shift ⊢[PRAAx] le (windowLogClock g₀ c (Syn.shift T) (Syn.shift P) (Syn.shift x))
-      (monus (scalarAt g₀.logClock (Syn.shift x)) (scalarAt g₀.gridClock (Syn.shift x))) := by
-    simpa only [Fm.shift, subst_le, Syn.shift, subst_scalarAt, subst_windowLogClock,
-      LeanProofs.IPRA.PTm.subst_monus] using logClock.shift
-  have kernelClock' : Γ.map Fm.shift ⊢[PRAAx] le (windowKernelClock g₀ c (Syn.shift T) (Syn.shift P) (windowBound g₀ (Syn.shift x)) (Syn.shift x))
-      (scalarAt g₀.kernelClock (Syn.shift x)) := by
-    simpa only [Fm.shift, subst_le, Syn.shift, subst_scalarAt, subst_windowKernelClock, subst_windowBound] using kernelClock.shift
   refine window_stage_pole_contradiction g₀ phase c G T P x B (windowBound g₀ x) φ density germs guards ?_ logGuards offset
     saturation hC₀ initial hs hn hC hcan germ final hc witness
-  refine .allI (.impI ?_)
-  have hu0 : (lt (var 0) (Syn.shift T) :: Γ.map Fm.shift) ⊢[PRAAx]
-      le one (scalarAt (atDatum g₀.shiftNumerator) (pairT (var 0) (Syn.shift x))) :=
-    (guards.allOpen.wk.impE Prf.hyp0).andE₂.andE₁
-  have hu : (lt (var 0) (Syn.shift T) :: Γ.map Fm.shift) ⊢[PRAAx] le one (scalarAt g₀.shiftNumerator (Syn.shift x)) :=
-    le_congr (.eqRefl _) (at_stage g₀.shiftNumerator (var 0) (Syn.shift x)) hu0
-  have hv : (lt (var 0) (Syn.shift T) :: Γ.map Fm.shift) ⊢[PRAAx] le one (scalarAt g₀.shiftDenominator (Syn.shift x)) :=
-    (logGuards.allOpen.wk.impE Prf.hyp0).andE₁
-  have huw := positive_product _ _ hu hw'.wk
-  have hK : (lt (var 0) (Syn.shift T) :: Γ.map Fm.shift) ⊢[PRAAx]
-      le (scalarAt g₀.kernelNumerator (Syn.shift x)*(two*scalarAt g₀.shiftDenominator (Syn.shift x))+
-          scalarAt g₀.shiftNumerator (Syn.shift x)*scalarAt g₀.kernelDenominator (Syn.shift x))
-        (windowBound g₀ (Syn.shift x)*(scalarAt g₀.shiftNumerator (Syn.shift x)*scalarAt g₀.kernelDenominator (Syn.shift x))) := by
-    unfold windowBound
-    exact bound_room _ _ huw
-  have hK' : (lt (var 0) (Syn.shift T) :: Γ.map Fm.shift) ⊢[PRAAx]
-      le (scalarAt g₀.kernelNumerator (Syn.shift x)*(two*scalarAt g₀.shiftDenominator (Syn.shift x))+
-          scalarAt g₀.shiftNumerator (Syn.shift x)*scalarAt g₀.kernelDenominator (Syn.shift x))
-        (Syn.shift (windowBound g₀ x)*(scalarAt g₀.shiftNumerator (Syn.shift x)*scalarAt g₀.kernelDenominator (Syn.shift x))) := by
-    simpa only [Syn.shift, subst_windowBound] using hK
-  exact stage_window_guards g₀ c (var 0) (Syn.shift T) (Syn.shift P) (Syn.shift x) (Syn.shift (windowBound g₀ x)) Prf.hyp0
-    hu hv hw'.wk hK' h45'.wk logClock'.wk
-    (by simpa only [Syn.shift, subst_windowBound] using kernelClock'.wk)
+  ipra_enter_only [ht] with [hw, h45, logClock, kernelClock]
+    using [subst_scalarAt, subst_windowLogClock, subst_windowKernelClock, subst_windowBound]
+  have hu := le_congr (.eqRefl _) (at_stage g₀.shiftNumerator (var 0) (Syn.shift x)) (guards.allOpen.wk.impE ht).andE₂.andE₁
+  have hv := (logGuards.allOpen.wk.impE ht).andE₁
+  rw [show Syn.shift (windowBound g₀ x) = windowBound g₀ (Syn.shift x) from subst_windowBound _ g₀ x]
+  exact stage_window_guards g₀ c (var 0) (Syn.shift T) (Syn.shift P) (Syn.shift x) (windowBound g₀ (Syn.shift x)) ht
+    hu hv hw (bound_room _ _ (positive_product _ _ hu hw)) h45 logClock kernelClock
 
 #print axioms stage_window_guards
 #print axioms window_guards_pole_contradiction

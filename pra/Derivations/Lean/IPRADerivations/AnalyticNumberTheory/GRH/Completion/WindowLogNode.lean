@@ -100,29 +100,23 @@ theorem node_comparison (q N b J u v w P U T s d : PTm n)
   have hB' : Γ ⊢[PRAAx] le one B' := le_add_right _ _
   have h2B' : Γ ⊢[PRAAx] le one (two*B') := positive_product _ _ Common.one_le_two hB'
   have hq := unit_positive (Γ := Γ) q
-  have h4 : Γ ⊢[PRAAx] le one (num 4) := by ipra_le 3
   -- the factor `Z` against `E_(d+1)(h)`, and the product law at `J`
   have fc := factor_close N b u v (J+c) W P q U (succ (succ s)) d hN hb hv hh gP gq gm gd
   have pl := product_law q N b J (J+c) W (qnegative ρ) B hN hb hW (rate_step J u v w hv hw) fc.andE₂.andE₂
   -- the lower bound of `κ(J+c)`
   have hγ : Γ ⊢[PRAAx] bounded γ T one :=
     bounded_radius_mono _ _ _ _ _ hc (le_refl one) (le_congr (Common.mul_one_right' _) (.eqRefl _) hT) (radius_bounded _ _ hc)
-  have aγ : Γ ⊢[PRAAx] axis γ := (actual_positive_fraction _ _ hc).andE₁
-  have lf := low_factor N b u v (J+c) W γ T P q U (succ (succ s)) hN hb hv hγ aγ hh gP gq
+  have lf := low_factor N b u v (J+c) W γ T P q U (succ (succ s)) hN hb hv hγ
+    (actual_positive_fraction _ _ hc).andE₁ hh gP gq
   have pl0 := product_law q N b zero (J+c) W (qnegative (qmul γ ρ)) B' hN hb hW (rate_zero J u v w hu hv hw) lf.andE₁
   have z0 := rep_zero q N b W hN hb hW
   have a₀ : Γ ⊢[PRAAx] axis κ₀ := (sample_positive q N b zero W).andE₁
   have a₁ : Γ ⊢[PRAAx] axis κ₁ := (sample_positive q N b (J+c) W).andE₁
   have aJ : Γ ⊢[PRAAx] axis κJ := (sample_positive q N b J W).andE₁
   have d0 : Γ ⊢[PRAAx] distanceBounded κ₀ (qmul κ₁ Z') one (num 4) :=
-    distance_radius_mono _ _ _ _ _ _ hq h4
-      (le_congr (show Γ ⊢[PRAAx] num 8*(one+pw (num 3) (T*(U+one))*(T*(U+one))+one) ≐
-        two*(one+pw (num 3) (T*(U+one))*(T*(U+one))+one)*num 4 by ipra_ring) (one_mul _).eqSymm g8) pl0
+    distance_radius_mono _ _ _ _ _ _ hq (by ipra_le 3) (by dsimp only [B']; ipra_le sl g8) pl0
   have d1 : Γ ⊢[PRAAx] distanceBounded κ₀ GaussianRationalSyntheticDivision.qone one (num 4) :=
-    distance_radius_mono _ _ _ _ _ _ hq h4
-      (le_congr (show Γ ⊢[PRAAx] (num 8 : PTm n) ≐ two*num 4 by ipra_ring) (one_mul _).eqSymm
-        (le_trans (show Γ ⊢[PRAAx] le (num 8) (num 8*(one+pw (num 3) (T*(U+one))*(T*(U+one))+one)) by
-          ipra_le 8*𝔞 (pw (num 3) (T*(U+one))*(T*(U+one)))+8) g8)) z0
+    distance_radius_mono _ _ _ _ _ _ hq (by ipra_le 3) (by ipra_le sl g8+8*𝔞 (pw (num 3) (T*(U+one))*(T*(U+one)))+8) z0
   have low := lower_of_product κ₁ κ₀ Z' B' hB' (sample_positive q N b (J+c) W) lf.andE₂.andE₁ lf.andE₂.andE₂ lf.andE₁
     (axis_add _ _ a₀ (axis_negative _ (axis_multiply _ _ a₁ lf.andE₂.andE₁))) d0
     (axis_add _ _ a₀ (axis_negative _ axis_one)) d1
@@ -130,16 +124,15 @@ theorem node_comparison (q N b J u v w P U T s d : PTm n)
   have ah : Γ ⊢[PRAAx] axis h :=
     axis_multiply _ _ (actual_positive_fraction one two Common.one_le_two).andE₁
       (axis_multiply _ _ (actual_positive_fraction u v hv).andE₁ (GaussianPositiveRationalLogarithm.sample_axis _ _ _))
-  have aE : Γ ⊢[PRAAx] axis (truncatedExp h (succ d)) := exp_axis h _ ah
   have aZ : Γ ⊢[PRAAx] axis Z :=
     axis_congr (GaussianRationalLinearProduct.add_sub_right _ _ (factor_canonical _ _ _ _ _))
-      (axis_add _ _ aE fc.andE₂.andE₁)
-  have hΘ : Γ ⊢[PRAAx] le one (unit (succ (succ s))*(two*B')) := positive_product _ _ (unit_positive _) h2B'
+      (axis_add _ _ (exp_axis h _ ah) fc.andE₂.andE₁)
   have dJ : Γ ⊢[PRAAx] distanceBounded κJ (qmul κ₁ Z) one (unit (succ (succ s))*(two*B')) :=
-    distance_radius_mono _ _ _ _ _ _ hq hΘ (le_congr (.eqRefl _) (one_mul _).eqSymm gK) pl
-  have rel := relative_of_absolute κJ κ₁ Z (succ (succ s)) (two*B') h2B' low
-    (axis_add _ _ aJ (axis_negative _ (axis_multiply _ _ a₁ aZ))) dJ
-  exact relative_of_close κJ κ₁ (truncatedExp h (succ d)) Z (succ s) (sample_positive q N b (J+c) W) rel
+    distance_radius_mono _ _ _ _ _ _ hq (positive_product _ _ (unit_positive _) h2B')
+      (by dsimp only [B, B']; ipra_le sl gK) pl
+  exact relative_of_close κJ κ₁ (truncatedExp h (succ d)) Z (succ s) (sample_positive q N b (J+c) W)
+    (relative_of_absolute κJ κ₁ Z (succ (succ s)) (two*B') h2B' low
+      (axis_add _ _ aJ (axis_negative _ (axis_multiply _ _ a₁ aZ))) dJ)
     fc.andE₂.andE₁ fc.andE₁
 
 /-! ### The window -/
@@ -183,24 +176,14 @@ theorem window_log (g₀ : Grid) (M t d s x U T : PTm n)
     (logG : Γ ⊢[PRAAx] logClockGuard g₀ U s x)
     (kern : Γ ⊢[PRAAx] kernelGuard g₀ U T s x) :
     Γ ⊢[PRAAx] windowLog g₀ M t d s x := by
-  have node' : Γ.map Fm.shift ⊢[PRAAx]
-      nodeGuard g₀ (Syn.shift t) (Syn.shift U) (Syn.shift T) (Syn.shift s) (Syn.shift d) (Syn.shift x) := by
-    simpa only [Fm.shift,subst_nodeGuard,Syn.shift] using node.shift
-  have logG' : Γ.map Fm.shift ⊢[PRAAx] logClockGuard g₀ (Syn.shift U) (Syn.shift s) (Syn.shift x) := by
-    simpa only [Fm.shift,subst_logClockGuard,Syn.shift] using logG.shift
-  have kern' : Γ.map Fm.shift ⊢[PRAAx] kernelGuard g₀ (Syn.shift U) (Syn.shift T) (Syn.shift s) (Syn.shift x) := by
-    simpa only [Fm.shift,subst_kernelGuard,Syn.shift] using kern.shift
-  unfold windowLog
-  refine .allI (.impI ?_)
-  have hh := half.allOpen.wk.impE Prf.hyp0
-  have hb : (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) ⊢[PRAAx] le one (nodeDen g₀ (Syn.shift x)) := unit_positive _
-  have hN : (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) ⊢[PRAAx] le one (nodeNum g₀ (var 0) (Syn.shift x)) :=
-    le_trans hb (le_add_right _ _)
-  have nd := node'.wk (ψ := lt (var 0) (Syn.shift M))
-  have kn := kern'.wk (ψ := lt (var 0) (Syn.shift M))
-  exact node_comparison _ _ _ _ _ _ _ _ _ _ _ _ hN hb nd.andE₁ nd.andE₂.andE₁ nd.andE₂.andE₂.andE₁ hh
-    nd.andE₂.andE₂.andE₂.andE₁ nd.andE₂.andE₂.andE₂.andE₂ (logG'.wk (ψ := lt (var 0) (Syn.shift M))) kn.andE₁
-    kn.andE₂.andE₁ kn.andE₂.andE₂.andE₁ kn.andE₂.andE₂.andE₂
+  ipra_enter_only [hi] with [node, logG, kern]
+    using [subst_nodeGuard, subst_logClockGuard, subst_kernelGuard]
+  unfold nodeGuard at node
+  unfold kernelGuard at kern
+  ipra_rcases node as ⟨hu, hv, hw, hT, gd⟩
+  ipra_rcases kern as ⟨gq, gm, g8, gK⟩
+  exact node_comparison _ _ _ _ _ _ _ _ _ _ _ _ (le_trans (unit_positive _) (le_add_right _ _))
+    (unit_positive _) hu hv hw (half.allOpen.wk.impE hi) hT gd logG gq gm g8 gK
 
 #print axioms node_comparison
 #print axioms window_log
