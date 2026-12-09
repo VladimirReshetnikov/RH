@@ -97,14 +97,12 @@ theorem plus_left_length (A B : PTm n) :
 theorem plus_right_length (A B : PTm n) :
     Γ ⊢[PRAAx] length (leftPad B (monus (length A) (length B))) ≐ plusLength A B := by
   refine (pad_length _ _).eqTrans ?_
-  refine .orE (le_total (length A) (length B)) ?_ ?_
+  ipra_cases le_total (length A) (length B) as [h, h]
   · -- `|A| ≤ |B|`: the right summand is not padded
-    have h0 : le (length A) (length B) :: Γ ⊢[PRAAx] monus (length A) (length B) ≐ zero := Prf.hyp0
-    exact (congrAdd h0 (.eqRefl _)).eqTrans ((zero_add _).eqTrans (eq_add_of_le Prf.hyp0))
+    exact (congrAdd h (.eqRefl _)).eqTrans ((zero_add _).eqTrans (eq_add_of_le h))
   · -- `|B| ≤ |A|`: the left summand is not padded
-    have h0 : le (length B) (length A) :: Γ ⊢[PRAAx] monus (length B) (length A) ≐ zero := Prf.hyp0
-    exact (add_comm _ _).eqTrans ((eq_add_of_le Prf.hyp0).eqSymm.eqTrans
-      ((add_zero _).eqSymm.eqTrans (congrAdd (.eqRefl _) h0.eqSymm)))
+    exact (add_comm _ _).eqTrans ((eq_add_of_le h).eqSymm.eqTrans
+      ((add_zero _).eqSymm.eqTrans (congrAdd (.eqRefl _) h.eqSymm)))
 
 theorem plus_value (A B z : PTm n) :
     Γ ⊢[PRAAx] evaluate (plus A B) z ≐ qadd (evaluate A z) (evaluate B z) :=
@@ -124,21 +122,18 @@ theorem value_canonical (A z : PTm n) : Γ ⊢[PRAAx] canonical (evaluate A z) :
 /-! ### Ring rearrangements -/
 
 theorem mul_right_distrib (a b c : PTm n) :
-    Γ ⊢[PRAAx] qmul (qadd a b) c ≐ qadd (qmul a c) (qmul b c) :=
-  (qmul_commutative _ _).eqTrans ((qmul_add c a b).eqTrans
-    (qadd_congr (qmul_commutative _ _) (qmul_commutative _ _)))
+    Γ ⊢[PRAAx] qmul (qadd a b) c ≐ qadd (qmul a c) (qmul b c) := by
+  ipra_gauss_eq
 
-theorem mul_left_comm (a b c : PTm n) : Γ ⊢[PRAAx] qmul a (qmul b c) ≐ qmul b (qmul a c) :=
-  (qmul_associative a b c).eqSymm.eqTrans
-    ((qmul_congr (qmul_commutative a b) (.eqRefl _)).eqTrans (qmul_associative b a c))
+theorem mul_left_comm (a b c : PTm n) : Γ ⊢[PRAAx] qmul a (qmul b c) ≐ qmul b (qmul a c) := by
+  ipra_gauss_eq
 
 /-- `(a·b)·c = a·(c·b)`. -/
 theorem mul_assoc_swap (a b c : PTm n) : Γ ⊢[PRAAx] qmul (qmul a b) c ≐ qmul a (qmul c b) :=
   (qmul_associative a b c).eqTrans (qmul_congr (.eqRefl _) (qmul_commutative b c))
 
-theorem mul_negative (h w : PTm n) : Γ ⊢[PRAAx] qmul h (qnegative w) ≐ qnegative (qmul h w) :=
-  (qmul_congr (.eqRefl _) (GaussianRationalMatrixFiniteSums.negative_as_minusOne w)).eqTrans
-    ((mul_left_comm _ _ _).eqTrans (GaussianRationalMatrixFiniteSums.negative_as_minusOne _).eqSymm)
+theorem mul_negative (h w : PTm n) : Γ ⊢[PRAAx] qmul h (qnegative w) ≐ qnegative (qmul h w) := by
+  ipra_gauss_eq
 
 theorem add_negative_self (x : PTm n) : Γ ⊢[PRAAx] qadd x (qnegative x) ≐ qzero :=
   GaussianCoefficientNormOrder.qsub_self x
@@ -146,27 +141,18 @@ theorem add_negative_self (x : PTm n) : Γ ⊢[PRAAx] qadd x (qnegative x) ≐ q
 /-- `p(r − 1) + (p − 1) = pr − 1`. -/
 theorem step_identity (p r : PTm n) (hp : Γ ⊢[PRAAx] canonical p) :
     Γ ⊢[PRAAx] qadd (qmul p (qsub r qone)) (qsub p qone) ≐ qsub (qmul p r) qone := by
-  have h1 : Γ ⊢[PRAAx] qmul p (qsub r qone) ≐ qadd (qmul p r) (qnegative p) :=
-    (GaussianRationalRoundedPower.multiplication_difference p r qone).eqSymm.eqTrans
-      (qsub_congr (.eqRefl _) (qmul_one_right p hp))
-  have inner : Γ ⊢[PRAAx] qadd (qnegative p) (qadd p (qnegative qone)) ≐ qnegative qone :=
-    (qadd_associative _ _ _).eqSymm.eqTrans
-      ((qadd_congr ((qadd_commutative _ _).eqTrans (add_negative_self p)) (.eqRefl _)).eqTrans
-        (qzero_add _ (qnegative_canonical _)))
-  exact (qadd_congr h1 (.eqRefl _)).eqTrans ((qadd_associative _ _ _).eqTrans (qadd_congr (.eqRefl _) inner))
+  have _ := hp; ipra_gauss_eq
 
 /-- `(pq − 1) − p(q − 1) = p − 1`. -/
 theorem peel_identity (p q : PTm n) (hp : Γ ⊢[PRAAx] canonical p) :
-    Γ ⊢[PRAAx] qadd (qsub (qmul p q) qone) (qnegative (qmul p (qsub q qone))) ≐ qsub p qone :=
-  (qadd_congr (step_identity p q hp).eqSymm (.eqRefl _)).eqTrans
-    (GaussianRationalSyntheticDivision.qadd_sub_cancel _ _ (qsub_canonical _ _))
+    Γ ⊢[PRAAx] qadd (qsub (qmul p q) qone) (qnegative (qmul p (qsub q qone))) ≐ qsub p qone := by
+  have _ := hp; ipra_gauss_eq
 
 /-- `(p − 1)·(p·S + 1) = p·r − 1` from `(p − 1)·S = r − 1`. -/
 theorem geometric_step (p r S : PTm n) (hp : Γ ⊢[PRAAx] canonical p)
     (hS : Γ ⊢[PRAAx] qmul (qsub p qone) S ≐ qsub r qone) :
-    Γ ⊢[PRAAx] qmul (qsub p qone) (qadd (qmul p S) qone) ≐ qsub (qmul p r) qone :=
-  (qmul_add _ _ _).eqTrans ((qadd_congr ((mul_left_comm _ _ _).eqTrans (qmul_congr (.eqRefl _) hS))
-    (qmul_one_right _ (qsub_canonical _ _))).eqTrans (step_identity p r hp))
+    Γ ⊢[PRAAx] qmul (qsub p qone) (qadd (qmul p S) qone) ≐ qsub (qmul p r) qone := by
+  have _ := hp; ipra_gauss_eq with [hS]
 
 /-! ### Bezout combinations -/
 
@@ -174,24 +160,17 @@ theorem geometric_step (p r S : PTm n) (hp : Γ ⊢[PRAAx] canonical p)
 theorem bezout_transfer {a b f G h x y : PTm n} (h1 : Γ ⊢[PRAAx] qadd (qmul a f) (qmul b G) ≐ qone)
     (h2 : Γ ⊢[PRAAx] G ≐ qadd (qmul f x) (qmul h y)) :
     Γ ⊢[PRAAx] qadd (qmul (qadd a (qmul b x)) f) (qmul (qmul b y) h) ≐ qone := by
-  have s1 : Γ ⊢[PRAAx] qmul (qadd a (qmul b x)) f ≐ qadd (qmul a f) (qmul b (qmul f x)) :=
-    (mul_right_distrib _ _ _).eqTrans (qadd_congr (.eqRefl _) (mul_assoc_swap _ _ _))
-  have s2 : Γ ⊢[PRAAx] qmul (qmul b y) h ≐ qmul b (qmul h y) := mul_assoc_swap _ _ _
-  exact (qadd_congr s1 s2).eqTrans ((qadd_associative _ _ _).eqTrans
-    ((qadd_congr (.eqRefl _) ((qmul_add _ _ _).eqSymm.eqTrans (qmul_congr (.eqRefl _) h2.eqSymm))).eqTrans h1))
+  refine (?_ : Γ ⊢[PRAAx] _ ≐ qadd (qmul a f) (qmul b (qadd (qmul f x) (qmul h y)))).eqTrans
+    ((qadd_congr (.eqRefl _) (qmul_congr (.eqRefl _) h2.eqSymm)).eqTrans h1)
+  ipra_gauss_eq
 
 /-- **Product.** From `u·f + v·s = 1` and `a·f + b·p = 1`: `(u + (v·s)·a)·f + (v·b)·(s·p) = 1`. -/
 theorem bezout_product {u v f s a b p : PTm n} (h1 : Γ ⊢[PRAAx] qadd (qmul u f) (qmul v s) ≐ qone)
     (h2 : Γ ⊢[PRAAx] qadd (qmul a f) (qmul b p) ≐ qone) :
     Γ ⊢[PRAAx] qadd (qmul (qadd u (qmul (qmul v s) a)) f) (qmul (qmul v b) (qmul s p)) ≐ qone := by
-  have s1 : Γ ⊢[PRAAx] qmul (qadd u (qmul (qmul v s) a)) f ≐
-      qadd (qmul u f) (qmul (qmul v s) (qmul a f)) :=
-    (mul_right_distrib _ _ _).eqTrans (qadd_congr (.eqRefl _) (qmul_associative _ _ _))
-  have s2 : Γ ⊢[PRAAx] qmul (qmul v b) (qmul s p) ≐ qmul (qmul v s) (qmul b p) := qmul_shuffle _ _ _ _
-  have s3 : Γ ⊢[PRAAx] qadd (qmul (qmul v s) (qmul a f)) (qmul (qmul v s) (qmul b p)) ≐ qmul v s :=
-    (qmul_add _ _ _).eqSymm.eqTrans ((qmul_congr (.eqRefl _) h2).eqTrans (qmul_one_right _ (qmul_canonical _ _)))
-  exact (qadd_congr s1 s2).eqTrans ((qadd_associative _ _ _).eqTrans
-    ((qadd_congr (.eqRefl _) s3).eqTrans h1))
+  refine (?_ : Γ ⊢[PRAAx] _ ≐ qadd (qmul u f) (qmul (qmul v s) (qadd (qmul a f) (qmul b p)))).eqTrans
+    ((qadd_congr (.eqRefl _) ((qmul_congr (.eqRefl _) h2).eqTrans (qmul_one_right _ (qmul_canonical _ _)))).eqTrans h1)
+  ipra_gauss_eq
 
 /-- **Cofactor.** From `u·f + v·s = 1` and `s·c = f·h`: `c = f·(c·u + v·h)`. -/
 theorem bezout_cofactor {u v f s c h : PTm n} (h1 : Γ ⊢[PRAAx] qadd (qmul u f) (qmul v s) ≐ qone)
@@ -213,10 +192,8 @@ theorem decomposition_point (W C S e M z : PTm n) (he : Γ ⊢[PRAAx] le one e)
     (factor : Γ ⊢[PRAAx] evaluate S z ≐ qmul (evaluate W z) (evaluate C z)) :
     Γ ⊢[PRAAx] qadd (qmul (evaluate W z) (evaluate (reducedQuotient W S e M) z))
         (evaluate (reducedRemainder W S e M) z) ≐
-      qadd (qmul (evaluate W z) (evaluate C z)) (evaluate (zeros e) z) :=
-  (reduction_evaluation W S e M z he hW lead hS).eqSymm.eqTrans
-    (factor.eqTrans ((GaussianReciprocalHorner.qadd_zero_right _ (qmul_canonical _ _)).eqSymm.eqTrans
-      (qadd_congr (.eqRefl _) (zeros_evaluation e z).eqSymm)))
+      qadd (qmul (evaluate W z) (evaluate C z)) (evaluate (zeros e) z) := by
+  ipra_gauss_eq with [reduction_evaluation W S e M z he hW lead hS, factor, zeros_evaluation e z]
 
 theorem same_decomposition (W C S e M : PTm n) (he : Γ ⊢[PRAAx] le one e)
     (hW : Γ ⊢[PRAAx] length W ≐ succ e) (lead : Γ ⊢[PRAAx] entry W zero ≐ qone)

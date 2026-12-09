@@ -72,7 +72,7 @@ theorem step_program (a S : PTm n) : Γ ⊢[PRAAx] app spreadStepF ![a, S] ≐ s
 theorem spread_succ (a c : PTm n) : Γ ⊢[PRAAx] spread a (succ c) ≐ spreadStep a (spread a c) := by
   have e : Γ ⊢[PRAAx] spread a (succ c) ≐ app spreadStepF ![a, spread a c] :=
     rec2_succ_app spreadInitial spreadStepF ![var 2, var 1] c a _
-      (by funext i; fin_cases i <;> simp <;> rfl)
+      (by funext i; fin_cases i <;> simp; rfl)
   exact e.eqTrans (step_program _ _)
 
 /-- The factorization law at step `c`. -/
@@ -87,33 +87,29 @@ theorem spread_base (a z : PTm n) : Γ ⊢[PRAAx] spreadLaw a z zero := by
   unfold spreadLaw
   have v : Γ ⊢[PRAAx] evaluate (spread a zero) z ≐ qzero :=
     (GaussianRationalMonicReduction.evaluate_congr (spread_zero a) (.eqRefl z)).eqTrans (nil_value z)
-  have r : Γ ⊢[PRAAx] qsub (power z (a*zero)) qone ≐ qzero :=
-    (qsub_congr ((power_exponent z (mul_zero a)).eqTrans (power_zero z))
-      (.eqRefl _)).eqTrans (GaussianCoefficientNormOrder.qsub_self _)
-  exact (qmul_congr (.eqRefl _) v).eqTrans
-    ((GaussianRationalSyntheticDivision.qmul_zero_right _).eqTrans r.eqSymm)
+  have p0 : Γ ⊢[PRAAx] power z (a*zero) ≐ qone :=
+    (power_exponent z (mul_zero a)).eqTrans (power_zero z)
+  ipra_gauss_eq with [v, p0]
 
 theorem spread_step (a z c : PTm n) (ih : Γ ⊢[PRAAx] spreadLaw a z c) : Γ ⊢[PRAAx] spreadLaw a z (succ c) := by
   unfold spreadLaw at ih ⊢
-  let p := power z a
-  let S := evaluate (spread a c) z
-  have v : Γ ⊢[PRAAx] evaluate (spread a (succ c)) z ≐ qadd (qmul p S) qone :=
+  have v : Γ ⊢[PRAAx] evaluate (spread a (succ c)) z ≐
+      qadd (qmul (power z a) (evaluate (spread a c) z)) qone :=
     (GaussianRationalMonicReduction.evaluate_congr (spread_succ a c) (.eqRefl z)).eqTrans
       ((plus_value _ _ z).eqTrans (qadd_congr ((mul_value _ _ z).eqTrans
         (qmul_congr (monomial_value a z) (.eqRefl _))) (unit_value z)))
-  have g := geometric_step p (power z (a*c)) S (power_canonical _ _) ih
-  have e : Γ ⊢[PRAAx] qmul p (power z (a*c)) ≐ power z (a * succ c) :=
+  have e : Γ ⊢[PRAAx] qmul (power z a) (power z (a*c)) ≐ power z (a * succ c) :=
     (qmul_commutative _ _).eqTrans ((power_add z (a*c) a).eqSymm.eqTrans
       (power_exponent z (mul_succ a c).eqSymm))
-  exact (qmul_congr (.eqRefl _) v).eqTrans (g.eqTrans (qsub_congr e (.eqRefl _)))
+  exact (qmul_congr (.eqRefl _) v).eqTrans
+    ((geometric_step (power z a) (power z (a*c)) (evaluate (spread a c) z) (power_canonical _ _) ih).eqTrans
+      (qsub_congr e (.eqRefl _)))
 
 theorem spread_law (a z c : PTm n) : Γ ⊢[PRAAx] spreadLaw a z c := by
-  have all : Γ ⊢[PRAAx] .all (spreadLaw (Syn.shift a) (Syn.shift z) (var 0)) := by
-    ipra_qfind (trivial) [subst_spreadLaw]
-    · exact spread_base a z
-    · exact spread_step (Γ := spreadLaw (Syn.shift a) (Syn.shift z) (var 0) :: Γ.map Fm.shift)
-        (Syn.shift a) (Syn.shift z) (var 0) Prf.hyp0
-  ipra_simpa_inst [subst_spreadLaw] using all.allE c
+  ipra_induct c (trivial) using [subst_spreadLaw]
+  · exact spread_base a z
+  · ipra_step [ih]
+    exact spread_step (Syn.shift a) (Syn.shift z) (var 0) ih
 
 /-- **The spread factorization**: `(X^a − 1)·(1 + X^a + … + X^((c−1)a)) = X^(a·c) − 1`. -/
 theorem spread_factor (a c z : PTm n) :
@@ -129,10 +125,9 @@ theorem binomial_case_one (g u v d j z F x H w : PTm n) (hB : Γ ⊢[PRAAx] g + 
     Γ ⊢[PRAAx] qsub (power z g) qone ≐ qadd (qmul F x) (qmul H (qnegative (qmul (power z g) w))) := by
   have top : Γ ⊢[PRAAx] power z (u*d) ≐ qmul (power z g) (power z (v*j)) :=
     (power_exponent z hB.eqSymm).eqTrans (power_add z g (v*j))
-  have second : Γ ⊢[PRAAx] qmul H (qnegative (qmul (power z g) w)) ≐
-      qnegative (qmul (power z g) (qsub (power z (v*j)) qone)) :=
-    (mul_negative _ _).eqTrans (GaussianInverseBinomialRows.negative_congr
-      ((CoprimeStagesLists.mul_left_comm _ _ _).eqTrans (qmul_congr (.eqRefl _) hHw)))
+  have neg_eq : Γ ⊢[PRAAx] qmul H (qnegative (qmul (power z g) w)) ≐ qnegative (qmul (power z g) (qmul H w)) := by
+    ipra_gauss_eq
+  have second := neg_eq.eqTrans (GaussianInverseBinomialRows.negative_congr (qmul_congr (.eqRefl _) hHw))
   exact (peel_identity (power z g) (power z (v*j)) (power_canonical _ _)).eqSymm.eqTrans
     (qadd_congr (hFx.eqTrans (qsub_congr top (.eqRefl _))).eqSymm second.eqSymm)
 
