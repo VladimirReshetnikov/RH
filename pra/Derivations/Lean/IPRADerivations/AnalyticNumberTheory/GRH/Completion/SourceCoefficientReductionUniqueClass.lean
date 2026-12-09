@@ -77,10 +77,7 @@ ipra_subst cellLaw [subst_up_shift', subst_weightAt, subst_tableWeight, subst_ro
 
 theorem cell_law_at (X H b S c q τ k : PTm n) (h : Γ ⊢[PRAAx] cellLaw X H b S c q) :
     Γ ⊢[PRAAx] weightAt X H b (rowColours S) τ k q (tableWeight S c τ k) := by
-  have row : Γ ⊢[PRAAx] .all (weightAt (Syn.shift X) (Syn.shift H) (Syn.shift b) (Syn.shift (rowColours S)) (Syn.shift τ)
-      (var 0) (Syn.shift q) (tableWeight (Syn.shift S) (Syn.shift c) (Syn.shift τ) (var 0))) := by
-    ipra_elim h at τ using [cellLaw, subst_up_shift', subst_weightAt, subst_tableWeight]
-  ipra_elim row at k using [subst_weightAt, subst_tableWeight]
+  ipra_elims h at [τ, k] using [cellLaw, subst_weightAt, subst_tableWeight, subst_rowColours]
 
 /-- For all colours `τ` and all `k` the two weights `tableWeight S c τ k` and `tableWeight S c τ (k + 1)` add up to less than
 `b - 1`. -/
@@ -93,11 +90,7 @@ ipra_subst roomLaw [subst_up_shift', subst_lt, subst_tableWeight, PTm.subst_add,
 
 theorem room_law_at (b S c τ k : PTm n) (h : Γ ⊢[PRAAx] roomLaw b S c) :
     Γ ⊢[PRAAx] lt (succ (tableWeight S c τ k + tableWeight S c τ (succ k))) b := by
-  have row : Γ ⊢[PRAAx] .all (lt (succ (tableWeight (Syn.shift S) (Syn.shift c) (Syn.shift τ) (var 0) +
-      tableWeight (Syn.shift S) (Syn.shift c) (Syn.shift τ) (succ (var 0)))) (Syn.shift b)) := by
-    ipra_elim h at τ using [roomLaw, subst_up_shift', subst_lt, subst_tableWeight, PTm.subst_add,
-      ConciseIPRA.PTm.subst_succ]
-  ipra_elim row at k using [subst_lt, subst_tableWeight, PTm.subst_add, ConciseIPRA.PTm.subst_succ]
+  ipra_elims h at [τ, k] using [roomLaw, subst_lt, subst_tableWeight, PTm.subst_add, ConciseIPRA.PTm.subst_succ]
 
 /-- Every live degree of `X` is its part in the rows below `q` and the columns below `L`. -/
 def monomialLaw (X H b L q : PTm n) : Fm PTm n :=
@@ -138,14 +131,9 @@ theorem digit_law_of_cell (X H b S c q : PTm n) (cells : Γ ⊢[PRAAx] cellLaw X
   unfold digitLaw
   ipra_enter [hd, ha] with [cells, room] using [subst_cellLaw, subst_roomLaw, subst_neg, subst_recode,
     subst_exponentCoefficient, subst_qzero, subst_horizon, subst_digitBound, subst_lt]
-  refine .allI ?_
-  have cells' := cells.shift
-  have room' := room.shift
-  have hd' := hd.shift
-  have ha' := ha.shift
-  simp [Fm.shift, subst_cellLaw, subst_roomLaw, subst_neg, subst_recode, subst_exponentCoefficient, subst_qzero,
-    subst_lt] at cells' room' hd' ha' ⊢
-  exact digit_bound_at _ _ _ _ _ _ _ _ (var 0) cells' room' hd' ha'
+  ipra_enter with [cells, room, hd, ha] using [subst_cellLaw, subst_roomLaw, subst_neg, subst_recode,
+    subst_exponentCoefficient, subst_qzero, subst_lt, subst_horizon, subst_digitBound]
+  exact digit_bound_at _ _ _ _ _ _ _ _ (var 0) cells room hd ha
 
 /-! ## A common bound of the colours -/
 
@@ -266,12 +254,9 @@ private theorem later_key (X H b L q B j e d : PTm n) (ih : Γ ⊢[PRAAx] keysNu
     (hk : Γ ⊢[PRAAx] le B (orderKey b L q e + succ j))
     (hd : Γ ⊢[PRAAx] neg (recode (exponentCoefficient X H d) ≐ qzero)) :
     Γ ⊢[PRAAx] le (orderKey b L q d) (orderKey b L q e) := by
-  refine .orE (lt_or_le (orderKey b L q e) (orderKey b L q d)) ?_ Prf.hyp0
-  have above : lt (orderKey b L q e) (orderKey b L q d) :: Γ ⊢[PRAAx]
-      le (succ (orderKey b L q e)) (orderKey b L q d) := Prf.hyp0
-  have far : lt (orderKey b L q e) (orderKey b L q d) :: Γ ⊢[PRAAx] le B (orderKey b L q d + j) :=
-    le_trans hk.wk (le_congr (by ipra_ring) (.eqRefl _) (add_le_add_right j above))
-  exact .botE _ (.impE hd.wk (keys_null_at X H b L q B j d ih.wk (live_inside X H d hd).wk far))
+  ipra_cases lt_or_le (orderKey b L q e) (orderKey b L q d) as [above, hle] with [ih, hk, hd]
+  · exact .botE _ (.impE hd (keys_null_at X H b L q B j d ih (live_inside X H d hd) (by ipra_le! with [hk, above])))
+  · exact hle
 
 private theorem top_of_keys (X H b L q B j e : PTm n) (ih : Γ ⊢[PRAAx] keysNull X H b L q B j)
     (hk : Γ ⊢[PRAAx] le B (orderKey b L q e + succ j)) : Γ ⊢[PRAAx] keyTop X H b L q e := by
@@ -291,10 +276,11 @@ private theorem keys_step_at (B j e : PTm n) (hb : Γ ⊢[PRAAx] le two b) (hc :
     (ih : Γ ⊢[PRAAx] keysNull X H b (horizon S) q B j)
     (hk : Γ ⊢[PRAAx] le B (orderKey b (horizon S) q e + succ j)) :
     Γ ⊢[PRAAx] recode (exponentCoefficient X H e) ≐ qzero := by
-  refine .orE (eq_or_ne (recode (exponentCoefficient X H e)) qzero) Prf.hyp0 ?_
-  exact null_at_member X H b S c q e null.wk
-    (leading_pivot X H b S c q e hb.wk hc.wk cells.wk room.wk raised.wk mono.wk
-      (top_of_keys X H b (horizon S) q B j e ih hk).wk Prf.hyp0)
+  ipra_cases eq_or_ne (recode (exponentCoefficient X H e)) qzero as [hz, live]
+    with [hb, hc, cells, room, raised, mono, null, ih, hk]
+  · exact hz
+  · exact null_at_member X H b S c q e null
+      (leading_pivot X H b S c q e hb hc cells room raised mono (top_of_keys X H b (horizon S) q B j e ih hk) live)
 
 private theorem keys_step (B j : PTm n) (hb : Γ ⊢[PRAAx] le two b) (hc : Γ ⊢[PRAAx] lt c (tableSize S))
     (cells : Γ ⊢[PRAAx] cellLaw X H b S c q) (room : Γ ⊢[PRAAx] roomLaw b S c)

@@ -98,28 +98,23 @@ theorem cell_weight_table (D U S r c τ k : PTm n) (shape : Γ ⊢[PRAAx] tableD
     Γ ⊢[PRAAx] cellWeight D (columnColours S) τ k (columnCount (profile S r c)) ≐ tableWeight S c τ k := by
   refine (congrAp2 (sumF cellBody) (input_column_count _ _ _ _ _) (.eqRefl _)).eqTrans ?_
   unfold tableWeight
-  refine sum_congr_bounded _ _ _ _ _ ?_
-  ipra_enter [hj] with [shape] using [subst_tableDiagramShape, subst_profile, subst_columns, subst_columnColours,
+  ipra_sum_congr [hj] with [shape] using [subst_tableDiagramShape, subst_profile, subst_columns, subst_columnColours,
     SourceCoefficientReductionUniqueWeight.subst_weightData, SourceCoefficientReductionUniqueColumnSums.subst_weightData]
   exact (cell_body_at _ _ _ _ (var 0)).eqTrans
     ((congrMul (.eqRefl _) (Common.congrSg (congrMonus (diagram_height _ _ _ _ _ (var 0) shape hj) (.eqRefl _)))).eqTrans
       (weight_body_at _ _ _ _ (var 0)).eqSymm)
 
 private theorem sign_pair_le (h k : PTm n) : Γ ⊢[PRAAx] le (sg (monus h k) + sg (monus h (succ k))) h := by
-  refine .orE (lt_or_le k h) ?_ ?_
-  · have first : lt k h :: Γ ⊢[PRAAx] le (succ k) h := Prf.hyp0
-    refine .orE (lt_or_eq_of_le first) ?_ ?_
-    · have second : lt (succ k) h :: lt k h :: Γ ⊢[PRAAx] le (succ (succ k)) h := Prf.hyp0
-      exact le_trans (Common.add_le_add (Common.sg_le_one _) (Common.sg_le_one _))
-        (le_trans (le_congr (by ipra_ring) (by ipra_ring) (add_le_add_left two (zero_le k))) second)
-    · have none : (succ k ≐ h) :: lt k h :: Γ ⊢[PRAAx] sg (monus h (succ k)) ≐ zero :=
-        (Common.congrSg (monus_eq_zero_of_eq Prf.hyp0)).eqTrans sg_zero
-      exact le_congr ((congrAdd (.eqRefl _) none).eqTrans (add_zero _)).eqSymm (.eqRefl _)
-        (le_trans (Common.sg_le_one _) (le_trans (Common.one_le_succ k) first.wk))
-  · have low : le h k :: Γ ⊢[PRAAx] le h k := Prf.hyp0
-    exact le_congr ((congrAdd ((Common.congrSg low).eqTrans sg_zero)
-      ((Common.congrSg (le_trans low (le_succ_self k))).eqTrans sg_zero)).eqTrans (add_zero zero)).eqSymm (.eqRefl _)
-      (zero_le h)
+  have s1 := Common.sg_le_one (Γ := Γ) (monus h k)
+  have s2 := Common.sg_le_one (Γ := Γ) (monus h (succ k))
+  ipra_cases lt_or_le k h as [first, low] with [s1, s2]
+  · ipra_cases lt_or_eq_of_le first as [second, eq] with [first, s1, s2]
+    · ipra_le! with [s1, s2, second]
+    · have none := (Common.congrSg (monus_eq_zero_of_eq eq)).eqTrans sg_zero
+      ipra_le! with [none, s1, first]
+  · have z1 := (Common.congrSg low).eqTrans sg_zero
+    have z2 := (Common.congrSg (le_trans low (le_succ_self k))).eqTrans sg_zero
+    ipra_le! with [z1, z2]
 
 private theorem cell_pair_le (D κs τ k j : PTm n) :
     Γ ⊢[PRAAx] le (cellTerm D κs τ k j + cellTerm D κs τ (succ k) j) (height (entry D j)) := by
@@ -146,10 +141,7 @@ private theorem pair_next (D κs τ k J : PTm n)
 /-- The weights of one colour at `k` and at `k + 1` add up to at most the total height of the diagram. -/
 theorem weight_pair_le (D κs τ k J : PTm n) :
     Γ ⊢[PRAAx] le (cellWeight D κs τ k J + cellWeight D κs τ (succ k) J) (diagramDegree D J) := by
-  ipra_qfind_at J with (le (cellWeight (Syn.shift D) (Syn.shift κs) (Syn.shift τ) (Syn.shift k) (var 0) +
-      cellWeight (Syn.shift D) (Syn.shift κs) (Syn.shift τ) (succ (Syn.shift k)) (var 0))
-      (diagramDegree (Syn.shift D) (var 0))) (le_QF _ _)
-    [subst_le, PTm.subst_add, subst_cellWeight, subst_diagramDegree]
+  ipra_induct J using [subst_le, PTm.subst_add, subst_cellWeight, subst_diagramDegree, ConciseIPRA.PTm.subst_succ]
   · exact le_congr ((congrAdd (sum_zero _ _) (sum_zero _ _)).eqTrans (add_zero zero)).eqSymm (.eqRefl _) (zero_le _)
   · ipra_step [ih]
     exact pair_next _ _ _ _ (var 0) ih
@@ -200,8 +192,7 @@ private theorem count_term_zero (A R H b L q e i : PTm n) (h : Γ ⊢[PRAAx] tab
 private theorem count_zero (A R H b L q e : PTm n) (h : Γ ⊢[PRAAx] tableMonomial A R H b L q)
     (he : Γ ⊢[PRAAx] lt e (succ H)) (hne : Γ ⊢[PRAAx] neg (lowDegree b L q e ≐ e)) :
     Γ ⊢[PRAAx] rowCount A R e ≐ zero := by
-  refine sum_zero_of_bounded _ _ _ ?_
-  ipra_enter [hi] with [h, he, hne] using [subst_tableMonomial, subst_lt, subst_neg, subst_lowDegree, subst_pairT,
+  ipra_sum_zero [hi] with [h, he, hne] using [subst_tableMonomial, subst_lt, subst_neg, subst_lowDegree, subst_pairT,
     ConciseIPRA.PTm.subst_succ]
   exact count_term_zero _ _ _ _ _ _ _ (var 0) h he hne hi
 
@@ -209,12 +200,11 @@ private theorem monomial_of_support_at (X H M B R N b L q e : PTm n) (support : 
     (left : Γ ⊢[PRAAx] tableMonomial M R H b L q) (right : Γ ⊢[PRAAx] tableMonomial B N H b L q)
     (hx : Γ ⊢[PRAAx] neg (recode (exponentCoefficient X H e) ≐ qzero)) : Γ ⊢[PRAAx] lowDegree b L q e ≐ e := by
   have he := live_inside X H e hx
-  refine .orE (eq_or_ne (lowDegree b L q e) e) Prf.hyp0 ?_
-  have hne : neg (lowDegree b L q e ≐ e) :: Γ ⊢[PRAAx] neg (lowDegree b L q e ≐ e) := Prf.hyp0
-  have none : neg (lowDegree b L q e ≐ e) :: Γ ⊢[PRAAx] supportCount M B R N e ≐ zero :=
-    (congrAdd (count_zero M R H b L q e left.wk he.wk hne) (count_zero B N H b L q e right.wk he.wk hne)).eqTrans
+  ipra_cases eq_or_ne (lowDegree b L q e) e as [eq, hne] with [support, left, right, hx, he]
+  · exact eq
+  · have none := (congrAdd (count_zero M R H b L q e left he hne) (count_zero B N H b L q e right he hne)).eqTrans
       (add_zero zero)
-  exact .botE _ (.impE (support_within_at X H M B R N e support.wk he.wk hx.wk) none)
+    exact .botE _ (.impE (support_within_at X H M B R N e support he hx) none)
 
 /-- If the live degrees of the rows of two tables are monomials in the rows below `q`, so are the live degrees of a buffer
 whose support lies in the union of their supports. -/
@@ -244,28 +234,18 @@ private theorem marking_cell_monomial (D U S r c q P C H i e : PTm n)
     (hx : Γ ⊢[PRAAx] neg (recode (cell (coefficientTable (diagramPolynomials D P (columnCount (profile S r c)) C)
       (diagramRadix D (columnCount (profile S r c))) (columnCount (profile S r c)) C H) i e) ≐ qzero)) :
     Γ ⊢[PRAAx] lowDegree (diagramRadix D (columnCount (profile S r c))) (horizon S) q e ≐ e := by
-  have read : Γ ⊢[PRAAx] cell (coefficientTable (diagramPolynomials D P (columnCount (profile S r c)) C)
-      (diagramRadix D (columnCount (profile S r c))) (columnCount (profile S r c)) C H) i e ≐
-      exponentCoefficient
-        (fillingPolynomial (entry (diagramPolynomials D P (columnCount (profile S r c)) C) i)
-          (diagramRadix D (columnCount (profile S r c))) (columnCount (profile S r c)))
-        (fillingHorizon (entry (diagramPolynomials D P (columnCount (profile S r c)) C) i)
-          (diagramRadix D (columnCount (profile S r c))) (columnCount (profile S r c))) e :=
-    coefficient_table_at _ _ _ C H i e hi (Order.le_of_lt_succ he)
-  have support : Γ ⊢[PRAAx] neg (exponentCoefficient
-      (fillingPolynomial (entry (diagramPolynomials D P (columnCount (profile S r c)) C) i)
-        (diagramRadix D (columnCount (profile S r c))) (columnCount (profile S r c)))
-      (fillingHorizon (entry (diagramPolynomials D P (columnCount (profile S r c)) C) i)
-        (diagramRadix D (columnCount (profile S r c))) (columnCount (profile S r c))) e ≐ qzero) :=
+  let d := columnCount (profile S r c)
+  let b := diagramRadix D d
+  let F := entry (diagramPolynomials D P d C) i
+  have read := coefficient_table_at (diagramPolynomials D P d C) b d C H i e hi (Order.le_of_lt_succ he)
+  have support : Γ ⊢[PRAAx] neg (exponentCoefficient (fillingPolynomial F b d) (fillingHorizon F b d) e ≐ qzero) :=
     .impI (.impE hx.wk ((recode_congr (read.wk.eqTrans Prf.hyp0)).eqTrans (recode_eq qzero qzero_canonical)))
-  exact filling_monomial (entry (diagramPolynomials D P (columnCount (profile S r c)) C) i)
-    (TerminalFillingMarkedPairedRows.markedSourceRows D P U (columnCount (profile S r c)) i) (rowColours S)
-    (columnColours S) q (columnCount (profile S r c)) (succ (diagramDegree D (columnCount (profile S r c))))
-    (horizon S) (columnCount (profile S r c)) e
+  exact filling_monomial F (TerminalFillingMarkedPairedRows.markedSourceRows D P U d i) (rowColours S)
+    (columnColours S) q d (succ (diagramDegree D d)) (horizon S) d e
     (diagram_row_coloured D P U S r c q C i valid.andE₂.andE₁ valid.andE₂.andE₂.andE₁ valid.andE₂.andE₂.andE₂.andE₂
       marking hi)
-    (diagram_row_heights D P (columnCount (profile S r c)) C i hi)
-    (marking_heights D U S r c P C i valid.andE₂.andE₂.andE₁ hi) (le_refl _) support
+    (diagram_row_heights D P d C i hi) (marking_heights D U S r c P C i valid.andE₂.andE₂.andE₁ hi) (le_refl _)
+    support
 
 private theorem marking_row_monomial (D U S r c q P C H i : PTm n)
     (valid : Γ ⊢[PRAAx] sourceInputsValid D U S r c q)
