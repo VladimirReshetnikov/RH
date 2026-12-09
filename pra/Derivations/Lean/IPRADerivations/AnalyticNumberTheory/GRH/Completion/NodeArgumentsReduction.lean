@@ -107,15 +107,9 @@ theorem half_at (argument : PTm 2) (M y R i : PTm n) (h : Γ ⊢[PRAAx] halfBoun
 
 theorem tail_positive (q N k : PTm n) (hq : Γ ⊢[PRAAx] positive q) : Γ ⊢[PRAAx] positive (tail q N k) := by
   apply positive_sum
-  have hq' : Γ.map Fm.shift ⊢[PRAAx] positive (Syn.shift q) := by
-    simpa only [Fm.shift,subst_positive,Syn.shift] using hq.shift
-  have e : Syn.shift (GaussianRationalExponentialTail.data q N) =
-      GaussianRationalExponentialTail.data (Syn.shift q) (Syn.shift N) := by
-    simp [Syn.shift,GaussianRationalExponentialTail.data]
-  refine .allI (.impI ?_)
-  rw [e]
+  ipra_enter [_hi] with [hq] using [subst_positive]
   exact positive_congr (body_at (Syn.shift q) (Syn.shift N) (var 0)).eqSymm
-    (positive_multiply _ _ (positive_inverse_factorial _) (positive_power _ _ hq'.wk))
+    (positive_multiply _ _ (positive_inverse_factorial _) (positive_power _ _ hq))
 
 /-! ### One node, one degree -/
 
@@ -139,14 +133,10 @@ theorem row_of_exp (weight argument : PTm 2) (M d d' y y' s R i j : PTm n)
   have hjK : Γ ⊢[PRAAx] le j (succ d) := le_trans hjd (le_trans (le_add_left d' (num 16*R+s+one)) gap)
   have split : Γ ⊢[PRAAx] K+j ≐ succ d :=
     (by ipra_ring : Γ ⊢[PRAAx] K+j ≐ j+K).eqTrans (eq_add_of_le hjK).eqSymm
-  have t2 : Γ ⊢[PRAAx] distanceBounded (truncatedExp q (K+j)) (truncatedExp q K) two (pw two K) :=
-    taylor_tail q R K j hqb (le_trans (by ipra_le 𝔞 s+1) hK)
-  have r : Γ ⊢[PRAAx] le (pw two (succ (succ s))) (pw two K) :=
-    pw_le_pw_exp Common.one_le_two (le_trans (by ipra_le 16*sl hR1+15) hK)
-  have radius : Γ ⊢[PRAAx] le (two*unit (succ s)) (one*pw two K) :=
-    le_congr ((pw_succ two (succ s)).eqTrans (mul_comm _ _)) (one_mul _).eqSymm r
+  have hK' : Γ ⊢[PRAAx] le (succ (succ s)) K := le_trans (by ipra_le 16*sl hR1+15) hK
   have t1 : Γ ⊢[PRAAx] distanceBounded (truncatedExp q (K+j)) (truncatedExp q K) one (unit (succ s)) :=
-    bounded_radius_mono _ _ _ _ _ (pw_one_le Common.one_le_two K) (unit_positive _) radius t2
+    bounded_radius_mono _ _ _ _ _ (pw_one_le Common.one_le_two K) (unit_positive _)
+      (by unfold unit; ipra_pow_le with [hK']) (taylor_tail q R K j hqb (le_trans (by ipra_le 𝔞 s+1) hK))
   have eK : Γ ⊢[PRAAx] truncatedExp q (K+j) ≐ truncatedExp q (succ d) := by
     ipra_congr (truncatedExp (var 0) (var 1) : PTm 2) with [Prf.eqRefl q, split]
   have hb : Γ ⊢[PRAAx] bounded (qsub (truncatedExp q (succ d)) (truncatedExp q K)) one (unit (succ s)) :=
@@ -163,24 +153,10 @@ theorem node_row_of_exp (weight argument : PTm 2) (M d d' y y' s R j : PTm n)
     (exp : Γ ⊢[PRAAx] nodeKernelExp weight argument M (succ d) y y' (succ s))
     (hj : Γ ⊢[PRAAx] lt j (succ d')) :
     Γ ⊢[PRAAx] nodeRow weight argument M d y y' s j := by
-  have hw' : Γ.map Fm.shift ⊢[PRAAx] positiveTerms weight (Syn.shift M) (Syn.shift y) := by
-    simpa only [Fm.shift,subst_positiveTerms,Syn.shift] using hw.shift
-  have ha' : Γ.map Fm.shift ⊢[PRAAx] positiveTerms argument (Syn.shift M) (Syn.shift y) := by
-    simpa only [Fm.shift,subst_positiveTerms,Syn.shift] using ha.shift
-  have hR' : Γ.map Fm.shift ⊢[PRAAx] halfBounded argument (Syn.shift M) (Syn.shift y) (Syn.shift R) := by
-    simpa only [Fm.shift,subst_halfBounded,Syn.shift] using hR.shift
-  have exp' : Γ.map Fm.shift ⊢[PRAAx] nodeKernelExp weight argument (Syn.shift M) (succ (Syn.shift d))
-      (Syn.shift y) (Syn.shift y') (succ (Syn.shift s)) := by
-    simpa only [Fm.shift,subst_nodeKernelExp,Syn.shift,ConciseIPRA.PTm.subst_succ] using exp.shift
-  have hR1' : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift R) := by
-    simpa [Fm.shift,Syn.shift,one] using hR1.shift
-  have gap' : Γ.map Fm.shift ⊢[PRAAx] le (num 16*Syn.shift R+Syn.shift s+one+Syn.shift d') (succ (Syn.shift d)) := by
-    simpa [Fm.shift,Syn.shift,one] using gap.shift
-  have hj' : Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift j) (succ (Syn.shift d')) := by
-    simpa [Fm.shift,Syn.shift,one] using hj.shift
-  refine .allI (.impI ?_)
-  exact row_of_exp weight argument (Syn.shift M) (Syn.shift d) (Syn.shift d') (Syn.shift y) (Syn.shift y')
-    (Syn.shift s) (Syn.shift R) (var 0) (Syn.shift j) hw'.wk ha'.wk hR'.wk hR1'.wk gap'.wk exp'.wk Prf.hyp0 hj'.wk
+  unfold nodeRow
+  ipra_enter [hi] with [hw, ha, hR, hR1, gap, exp, hj] using [subst_positiveTerms, subst_halfBounded,
+    subst_nodeKernelExp, ConciseIPRA.PTm.subst_succ, one]
+  exact row_of_exp weight argument _ _ _ _ _ _ _ (var 0) _ hw ha hR hR1 gap exp hi hj
 
 /-- `nodeKernelRecentring … s` from the comparison with the long truncation `E_(d+1)` at the
 precision `s+1`, positivity at `y`, `|a_i/2| ≤ R`, `1 ≤ R` and the degree gap. -/
@@ -190,41 +166,25 @@ theorem recentring_of_exp (weight argument : PTm 2) (M d d' y y' s R : PTm n)
     (gap : Γ ⊢[PRAAx] le (num 16*R+s+one+d') (succ d))
     (exp : Γ ⊢[PRAAx] nodeKernelExp weight argument M (succ d) y y' (succ s)) :
     Γ ⊢[PRAAx] nodeKernelRecentring weight argument M d d' y y' s := by
-  have hw' : Γ.map Fm.shift ⊢[PRAAx] positiveTerms weight (Syn.shift M) (Syn.shift y) := by
-    simpa only [Fm.shift,subst_positiveTerms,Syn.shift] using hw.shift
-  have ha' : Γ.map Fm.shift ⊢[PRAAx] positiveTerms argument (Syn.shift M) (Syn.shift y) := by
-    simpa only [Fm.shift,subst_positiveTerms,Syn.shift] using ha.shift
-  have hR' : Γ.map Fm.shift ⊢[PRAAx] halfBounded argument (Syn.shift M) (Syn.shift y) (Syn.shift R) := by
-    simpa only [Fm.shift,subst_halfBounded,Syn.shift] using hR.shift
-  have exp' : Γ.map Fm.shift ⊢[PRAAx] nodeKernelExp weight argument (Syn.shift M) (succ (Syn.shift d))
-      (Syn.shift y) (Syn.shift y') (succ (Syn.shift s)) := by
-    simpa only [Fm.shift,subst_nodeKernelExp,Syn.shift,ConciseIPRA.PTm.subst_succ] using exp.shift
-  have hR1' : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift R) := by
-    simpa [Fm.shift,Syn.shift,one] using hR1.shift
-  have gap' : Γ.map Fm.shift ⊢[PRAAx] le (num 16*Syn.shift R+Syn.shift s+one+Syn.shift d') (succ (Syn.shift d)) := by
-    simpa [Fm.shift,Syn.shift,one] using gap.shift
-  refine .allI (.impI ?_)
-  exact node_row_of_exp weight argument (Syn.shift M) (Syn.shift d) (Syn.shift d') (Syn.shift y) (Syn.shift y')
-    (Syn.shift s) (Syn.shift R) (var 0) hw'.wk ha'.wk hR'.wk hR1'.wk gap'.wk exp'.wk Prf.hyp0
+  unfold nodeKernelRecentring
+  ipra_enter [hj] with [hw, ha, hR, hR1, gap, exp] using [subst_positiveTerms, subst_halfBounded,
+    subst_nodeKernelExp, ConciseIPRA.PTm.subst_succ, one]
+  exact node_row_of_exp weight argument _ _ _ _ _ _ _ (var 0) hw ha hR hR1 gap exp hj
 
 /-! ### On the slack schedule of the stage family -/
 
 theorem near_rows_mono (g : Grid) (M N x : PTm n) (h : Γ ⊢[PRAAx] le M N) (hn : Γ ⊢[PRAAx] nearRows g N x) :
     Γ ⊢[PRAAx] nearRows g M x := by
-  have h' : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift M) (Syn.shift N) := by
-    simpa [Fm.shift,Syn.shift,one] using h.shift
-  refine .allI (.impI ?_)
-  exact hn.allOpen.wk.impE (lt_of_lt_of_le Prf.hyp0 h'.wk)
+  unfold nearRows
+  ipra_enter [hi] with [h] using [one]
+  exact hn.allOpen.wk.impE (lt_of_lt_of_le hi h)
 
 /-- `1 ≤ R`: the tail exponent `τ` is at least `3068`. -/
 theorem radius_positive (cap : PTm 2) (g : Grid) (t k x : PTm n) :
     Γ ⊢[PRAAx] le one (taylorRadius cap g t k x) := by
   have c := tail_closed (Γ := Γ) (inst2 cap t x) k
-  have h0 : Γ ⊢[PRAAx] le one (num 3068 : PTm n) := by ipra_le 3067
-  have h : Γ ⊢[PRAAx] le one (ActualScheduleClock.tail cap t k x) := le_congr (.eqRefl _) c.eqSymm (le_trans h0 (le_add_left _ _))
-  have h2 : Γ ⊢[PRAAx] le (ActualScheduleClock.tail cap t k x) (num 32*ActualScheduleClock.tail cap t k x+k+two*shiftCeil g x) := by
-    ipra_le 31*𝔞 (ActualScheduleClock.tail cap t k x)+𝔞 k+2*𝔞 (shiftCeil g x)
-  exact le_trans h h2
+  unfold taylorRadius ActualScheduleClock.tail
+  ipra_rw [c]; ipra_le!
 
 /-- On the slack schedule of the stage family: the per-node kernel recentring of the stage `t`
 from the comparison with the long truncation `E_(d+1)` at the precision `s+1`. -/

@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.KernelNodesWeighted
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 
 /-!
 # Replacing a long truncation by a shorter one inside a relative bound
@@ -97,19 +98,10 @@ theorem slack_of_bounded (T L : PTm n) (hL : Γ ⊢[PRAAx] le one L) (hc : Γ �
 theorem half_precision (s : PTm n) :
     Γ ⊢[PRAAx] radiusPoint one (unit s) ≐
       qadd (radiusPoint one (unit (succ s))) (radiusPoint one (unit (succ s))) := by
-  have h1 := unit_positive (Γ := Γ) (succ s)
   have h0 := unit_positive (Γ := Γ) s
-  have he := radius_represents (Γ := Γ) one (unit (succ s)) h1
-  have rhs := qadd_represents _ _ _ _ _ h1 he he
-  have lhs := rescale_to _ _ _ two (unit (succ s)) (radius_represents (Γ := Γ) one (unit s) h0)
-    (pw_succ two s).eqSymm
-  apply canonical_unique _ _ _ _ (ofGaussian_canonical _ _ h0) (qadd_canonical _ _) h1 lhs
-  apply represents_congr (.eqRefl _) ?_ (.eqRefl _) rhs
-  apply equal_of_values
-  all_goals simp only [re_add, im_add, re_scale, im_scale, radiusNumerator, ComplexLogarithmRemainder.eval_re_code,
-    ComplexLogarithmRemainder.eval_im_code, ZT.toZ_ofNat]
-  all_goals ipra_simps
-  all_goals ring
+  have h1 := unit_positive (Γ := Γ) (succ s)
+  have hp := pw_succ (Γ := Γ) two s
+  ipra_gauss_eq with [h0, h1, hp] using [radiusPoint, radiusNumerator, unit]
 
 /-! ### The slack identities -/
 
@@ -119,20 +111,7 @@ theorem slack_left_from (a w E E' e A W X Y Z D : PTm n) (hD : Γ ⊢[PRAAx] le 
     (he : Γ ⊢[PRAAx] represents e Z D) :
     Γ ⊢[PRAAx] qsub (qadd (qmul w E) (qmul (qadd e e) w)) a ≐
       qadd (qsub (qadd (qmul w E') (qmul e w)) a) (qmul w (qsub e (qsub E' E))) := by
-  have hDD := positive_product _ _ hD hD
-  have ha2 := represents_rescale a A D D ha
-  have lhs := qsub_represents _ _ _ _ _ hDD
-    (qadd_represents _ _ _ _ _ hDD (qmul_represents _ _ _ _ _ _ hD hD hw hE)
-      (qmul_represents _ _ _ _ _ _ hD hD (qadd_represents _ _ _ _ _ hD he he) hw)) ha2
-  have rhs := qadd_represents _ _ _ _ _ hDD
-    (qsub_represents _ _ _ _ _ hDD
-      (qadd_represents _ _ _ _ _ hDD (qmul_represents _ _ _ _ _ _ hD hD hw hE')
-        (qmul_represents _ _ _ _ _ _ hD hD he hw)) ha2)
-    (qmul_represents _ _ _ _ _ _ hD hD hw
-      (qsub_represents _ _ _ _ _ hD he (qsub_represents _ _ _ _ _ hD hE' hE)))
-  apply canonical_unique _ _ _ _ (qsub_canonical _ _) (qadd_canonical _ _) hDD lhs
-  apply represents_congr (.eqRefl _) ?_ (.eqRefl _) rhs
-  apply equal_of_values <;> simp only [re_add,im_add,re_sub,im_sub,re_mul,im_mul,re_scale,im_scale] <;> ring
+  ipra_gauss_eq with [hD, ha, hw, hE, hE', he]
 
 theorem slack_right_from (a w E E' e A W X Y Z D : PTm n) (hD : Γ ⊢[PRAAx] le one D)
     (ha : Γ ⊢[PRAAx] represents a A D) (hw : Γ ⊢[PRAAx] represents w W D)
@@ -140,49 +119,19 @@ theorem slack_right_from (a w E E' e A W X Y Z D : PTm n) (hD : Γ ⊢[PRAAx] le
     (he : Γ ⊢[PRAAx] represents e Z D) :
     Γ ⊢[PRAAx] qsub (qadd a (qmul (qadd e e) w)) (qmul w E) ≐
       qadd (qsub (qadd a (qmul e w)) (qmul w E')) (qmul w (qadd (qsub E' E) e)) := by
-  have hDD := positive_product _ _ hD hD
-  have ha2 := represents_rescale a A D D ha
-  have lhs := qsub_represents _ _ _ _ _ hDD
-    (qadd_represents _ _ _ _ _ hDD ha2
-      (qmul_represents _ _ _ _ _ _ hD hD (qadd_represents _ _ _ _ _ hD he he) hw))
-    (qmul_represents _ _ _ _ _ _ hD hD hw hE)
-  have rhs := qadd_represents _ _ _ _ _ hDD
-    (qsub_represents _ _ _ _ _ hDD
-      (qadd_represents _ _ _ _ _ hDD ha2 (qmul_represents _ _ _ _ _ _ hD hD he hw))
-      (qmul_represents _ _ _ _ _ _ hD hD hw hE'))
-    (qmul_represents _ _ _ _ _ _ hD hD hw
-      (qadd_represents _ _ _ _ _ hD (qsub_represents _ _ _ _ _ hD hE' hE) he))
-  apply canonical_unique _ _ _ _ (qsub_canonical _ _) (qadd_canonical _ _) hDD lhs
-  apply represents_congr (.eqRefl _) ?_ (.eqRefl _) rhs
-  apply equal_of_values <;> simp only [re_add,im_add,re_sub,im_sub,re_mul,im_mul,re_scale,im_scale] <;> ring
-
-private theorem common_den (a w E E' e : PTm n) :
-    Γ ⊢[PRAAx] le one (rawDen a*rawDen w*rawDen E*rawDen E'*rawDen e) :=
-  positive_product _ _ (positive_product _ _ (positive_product _ _
-    (positive_product _ _ (raw_den_positive a) (raw_den_positive w)) (raw_den_positive E))
-    (raw_den_positive E')) (raw_den_positive e)
+  ipra_gauss_eq with [hD, ha, hw, hE, hE', he]
 
 /-- `wE + 2e w - a = (wE' + e w - a) + w (e - (E' - E))`. -/
 theorem slack_left (a w E E' e : PTm n) :
     Γ ⊢[PRAAx] qsub (qadd (qmul w E) (qmul (qadd e e) w)) a ≐
-      qadd (qsub (qadd (qmul w E') (qmul e w)) a) (qmul w (qsub e (qsub E' E))) :=
-  slack_left_from a w E E' e _ _ _ _ _ _ (common_den a w E E' e)
-    (rescale_to a _ _ (rawDen w*rawDen E*rawDen E'*rawDen e) _ (raw_represents a) (by ipra_ring))
-    (rescale_to w _ _ (rawDen a*rawDen E*rawDen E'*rawDen e) _ (raw_represents w) (by ipra_ring))
-    (rescale_to E _ _ (rawDen a*rawDen w*rawDen E'*rawDen e) _ (raw_represents E) (by ipra_ring))
-    (rescale_to E' _ _ (rawDen a*rawDen w*rawDen E*rawDen e) _ (raw_represents E') (by ipra_ring))
-    (rescale_to e _ _ (rawDen a*rawDen w*rawDen E*rawDen E') _ (raw_represents e) (by ipra_ring))
+      qadd (qsub (qadd (qmul w E') (qmul e w)) a) (qmul w (qsub e (qsub E' E))) := by
+  ipra_gauss_eq
 
 /-- `a + 2e w - wE = (a + e w - wE') + w ((E' - E) + e)`. -/
 theorem slack_right (a w E E' e : PTm n) :
     Γ ⊢[PRAAx] qsub (qadd a (qmul (qadd e e) w)) (qmul w E) ≐
-      qadd (qsub (qadd a (qmul e w)) (qmul w E')) (qmul w (qadd (qsub E' E) e)) :=
-  slack_right_from a w E E' e _ _ _ _ _ _ (common_den a w E E' e)
-    (rescale_to a _ _ (rawDen w*rawDen E*rawDen E'*rawDen e) _ (raw_represents a) (by ipra_ring))
-    (rescale_to w _ _ (rawDen a*rawDen E*rawDen E'*rawDen e) _ (raw_represents w) (by ipra_ring))
-    (rescale_to E _ _ (rawDen a*rawDen w*rawDen E'*rawDen e) _ (raw_represents E) (by ipra_ring))
-    (rescale_to E' _ _ (rawDen a*rawDen w*rawDen E*rawDen e) _ (raw_represents E') (by ipra_ring))
-    (rescale_to e _ _ (rawDen a*rawDen w*rawDen E*rawDen E') _ (raw_represents e) (by ipra_ring))
+      qadd (qsub (qadd a (qmul e w)) (qmul w E')) (qmul w (qadd (qsub E' E) e)) := by
+  ipra_gauss_eq
 
 /-! ### The shorter truncation -/
 
