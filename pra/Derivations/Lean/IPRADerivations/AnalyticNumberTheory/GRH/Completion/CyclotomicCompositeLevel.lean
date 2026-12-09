@@ -72,9 +72,7 @@ theorem exact_formula (N : PTm n) : formula (exactSyntax N) = cyclotomicExact N 
 
 theorem exact_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) (ha : Γ ⊢[PRAAx] exactAt a) :
     Γ ⊢[PRAAx] exactAt b := by
-  have out := Prf.eqSubst (Ax := PRAAx) (Γ := Γ) (exactAt (var 0) : Fm PTm 1) ![a] ![b]
-    (fun i => by fin_cases i; exact h) (by simpa using ha)
-  simpa using out
+  ipra_eqSubst (exactAt (var 0)) using h, ha
 
 theorem exact_base : Γ ⊢[PRAAx] cyclotomicExact (zero : PTm n) := by
   unfold cyclotomicExact
@@ -86,10 +84,9 @@ theorem exact_succ (N : PTm n) (hCop : Γ ⊢[PRAAx] coprimeStages) (ih : Γ ⊢
   have top := exact_step N ih hCop
   unfold cyclotomicExact
   ipra_enter [hd] with [ih, top]
-  refine .orE (lt_or_le (var 0) (Syn.shift N)) ?_ ?_
-  · exact exact_at_of _ _ ih.wk Prf.hyp0
-  · have same := le_antisymm ((succ_monus_succ _ _).eqSymm.eqTrans hd.wk) Prf.hyp0
-    exact exact_congr same.eqSymm top.wk
+  ipra_cases lt_or_le (var 0) (Syn.shift N) as [hlt, hge] with [ih, top, hd]
+  · exact exact_at_of _ _ ih hlt
+  · exact exact_congr (le_antisymm ((succ_monus_succ _ _).eqSymm.eqTrans hd) hge).eqSymm top
 
 /-- **Every division up to `N` is exact**, from the coprimality step. -/
 theorem cyclotomic_exact (N : PTm n) (hCop : Γ ⊢[PRAAx] coprimeStages) :

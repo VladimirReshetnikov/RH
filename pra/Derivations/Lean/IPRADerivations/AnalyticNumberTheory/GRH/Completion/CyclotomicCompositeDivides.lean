@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicCompositeValues
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 
 /-!
 # Moving one more factor into a divisor of `X^(k+1) − 1`
@@ -84,9 +85,7 @@ theorem lead_congr {S S' : PTm n} (h : Γ ⊢[PRAAx] S ≐ S') (hS : Γ ⊢[PRAA
 
 theorem divides_congr {S S' k : PTm n} (h : Γ ⊢[PRAAx] S ≐ S') (hS : Γ ⊢[PRAAx] dividesBinomial S k) :
     Γ ⊢[PRAAx] dividesBinomial S' k := by
-  have out := Prf.eqSubst (Ax := PRAAx) (Γ := Γ) (dividesBinomial (var 0) (var 1) : Fm PTm 2)
-    ![S, k] ![S', k] (fun i => by fin_cases i; exact h; exact .eqRefl _) (by simpa using hS)
-  simpa using out
+  ipra_eqSubst (dividesBinomial (var 0) (Syn.shift k)) using h, hS
 
 theorem monic_congr {S S' : PTm n} (h : Γ ⊢[PRAAx] S ≐ S') : Γ ⊢[PRAAx] monicOf S ≐ monicOf S' := by
   ipra_congr (monicOf (var 0) : PTm 1) with [h]
@@ -115,12 +114,7 @@ theorem divisor_point (S P k z : PTm n) (hS : Γ ⊢[PRAAx] length S ≐ succ (p
     (monic_list_lead _ _) (cofactor_length F D k)
   have r0 : Γ ⊢[PRAAx] evaluate (reducedRemainder Φ Cof e (succ (succ k))) z ≐ qzero :=
     (evaluate_congr hR (.eqRefl z)).eqTrans (GaussianRationalPolynomialBuffers.zeros_evaluation e z)
-  have cof : Γ ⊢[PRAAx] evaluate Cof z ≐ qmul (evaluate Φ z) (evaluate (quotientOf S P k) z) :=
-    r.eqTrans ((qadd_congr (.eqRefl _) r0).eqTrans
-      (GaussianReciprocalHorner.qadd_zero_right _ (GaussianRationalHorner.qmul_canonical _ _)))
-  exact p1.eqSymm.eqTrans (p2.eqTrans ((qmul_congr (.eqRefl _) cof).eqTrans
-    ((GaussianReciprocalHorner.qmul_associative _ _ _).eqSymm.eqTrans
-      (qmul_congr (product_value S P z hS hP leadS leadP).eqSymm (.eqRefl _)))))
+  ipra_gauss_eq with [p1, p2, r, r0, product_value S P z hS hP leadS leadP] using [quotientOf]
 
 theorem product_degree_positive (S P : PTm n) (he : Γ ⊢[PRAAx] le one (degreeOf P)) :
     Γ ⊢[PRAAx] le one (degreeOf (productOf S P)) :=
@@ -171,13 +165,8 @@ theorem first_point (S P k z : PTm n) (hS1 : Γ ⊢[PRAAx] length S ≐ one)
   have vP : Γ ⊢[PRAAx] evaluate (monicOf P) z ≐ qsub z qone :=
     (evaluate_congr (monic_congr hP1) (.eqRefl z)).eqTrans
       ((zero_case_value zero z divisor_degree_one).eqTrans (linear_value z))
-  have vR : Γ ⊢[PRAAx] evaluate (monicOf (productOf S P)) z ≐ qsub z qone :=
-    (product_value S P z hS hP leadS leadP).eqTrans ((qmul_congr vS vP).eqTrans
-      ((GaussianRationalFiniteProduct.raw_one_left _).eqTrans
-        (recode_eq _ (GaussianRationalMetric.qsub_canonical _ _))))
-  exact (binomial_value (succ k) z).eqTrans
-    ((GaussianCyclicGeometricPolynomial.geometric_factorization (succ k) z).eqSymm.eqTrans
-      (qmul_congr vR.eqSymm (.eqRefl _)))
+  ipra_gauss_eq with [vS, vP, product_value S P z hS hP leadS leadP, binomial_value (succ k) z,
+    GaussianCyclicGeometricPolynomial.geometric_factorization (succ k) z]
 
 /-- **The first divisor.** The constant list one times the computed `Φ_1` divides `X^(k+1) − 1`. -/
 theorem first_divides (S P k : PTm n) (hS1 : Γ ⊢[PRAAx] length S ≐ one)

@@ -1,5 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicFactorPrimeExact
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Order
+import IPRADerivations.Core.RewriteTactics
+import IPRADerivations.Core.OrderTactics
 
 /-!
 # Values of products of monic rational lists, and the lead of the computed `Φ_m`
@@ -72,41 +74,27 @@ ipra_subst productOf
 
 theorem embedded_at {C G L : PTm n} (i : PTm n) (h : Γ ⊢[PRAAx] embeddedEntries C G L)
     (hi : Γ ⊢[PRAAx] lt i L) : Γ ⊢[PRAAx] embed (entry C i) ≐ entry G i := by
-  have rule : Γ ⊢[PRAAx] lt i L ⟶ embed (entry C i) ≐ entry G i := by
-    simpa [embeddedEntries] using h.allE i
-  exact .impE rule hi
+  ipra_elim h at i with [hi] using [embeddedEntries]
 
 theorem embedded_congr {C G L L' : PTm n} (hL : Γ ⊢[PRAAx] L ≐ L')
     (h : Γ ⊢[PRAAx] embeddedEntries C G L) : Γ ⊢[PRAAx] embeddedEntries C G L' := by
-  have out := Prf.eqSubst (Ax := PRAAx) (Γ := Γ) (embeddedEntries (var 0) (var 1) (var 2) : Fm PTm 3)
-    ![C, G, L] ![C, G, L'] (fun i => by fin_cases i; exact .eqRefl _; exact .eqRefl _; exact hL)
-    (by simpa using h)
-  simpa using out
+  ipra_eqSubst (embeddedEntries (Syn.shift C) (Syn.shift G) (var 0)) using hL, h
 
 theorem coefficients_embedded (C N : PTm n) : Γ ⊢[PRAAx] embeddedEntries C (coefficients C N) N := by
-  refine .allI (.impI ?_)
-  simpa only [Syn.shift, RationalPolynomialGaussianEmbedding.subst_coefficients] using
-    (coefficient_lookup (Syn.shift C) (Syn.shift N) (var 0) Prf.hyp0).eqSymm
+  unfold embeddedEntries; ipra_enter [hi] using [RationalPolynomialGaussianEmbedding.subst_coefficients]
+  exact (coefficient_lookup _ _ (var 0) hi).eqSymm
 
 /-! ### The monic list of a list with leading one -/
 
 theorem monic_entry (C G i : PTm n) (hpos : Γ ⊢[PRAAx] length C ≐ succ (pred (length C)))
     (lead : Γ ⊢[PRAAx] embed (entry C zero) ≐ qone) (hE : Γ ⊢[PRAAx] embeddedEntries C G (length C))
     (hi : Γ ⊢[PRAAx] lt i (length C)) : Γ ⊢[PRAAx] entry (monicOf C) i ≐ entry G i := by
-  refine .orE (zero_or_succ i) ?_ ?_
-  · have at0 : (i ≐ zero) :: Γ ⊢[PRAAx] embed (entry C zero) ≐ entry G zero :=
-      embedded_at zero hE.wk (lt_congr Prf.hyp0 (.eqRefl _) hi.wk)
-    exact (entry_congr (.eqRefl _) Prf.hyp0).eqTrans ((monic_list_lead _ _).eqTrans (lead.wk.eqSymm.eqTrans
-      (at0.eqTrans (entry_congr (.eqRefl _) Prf.hyp0.eqSymm))))
-  · let Δ := (i ≐ succ (pred i)) :: Γ
-    have hi' : Δ ⊢[PRAAx] lt (succ (pred i)) (succ (pred (length C))) := lt_congr Prf.hyp0 hpos.wk hi.wk
-    have hr : Δ ⊢[PRAAx] lt (pred i) (pred (length C)) := (succ_monus_succ _ _).eqSymm.eqTrans hi'
-    have tail : Δ ⊢[PRAAx] entry (monicOf C) (succ (pred i)) ≐ embed (entry C (succ (pred i))) :=
-      monic_entry_succ C (pred i) hr
-    have at1 : Δ ⊢[PRAAx] embed (entry C (succ (pred i))) ≐ entry G (succ (pred i)) :=
-      embedded_at _ hE.wk (lt_congr Prf.hyp0 (.eqRefl _) hi.wk)
-    exact (entry_congr (.eqRefl _) Prf.hyp0).eqTrans (tail.eqTrans (at1.eqTrans
-      (entry_congr (.eqRefl _) Prf.hyp0.eqSymm)))
+  ipra_cases zero_or_succ i as [hi0, his] with [hpos, lead, hE, hi]
+  · unfold monicOf
+    ipra_rw [hi0, monic_list_lead (tailRows C) (degreeOf C), ← lead,
+      embedded_at zero hE (lt_congr hi0 (.eqRefl _) hi)]
+  · ipra_rw [his, monic_entry_succ C (pred i) ((succ_monus_succ _ _).eqSymm.eqTrans (lt_congr his hpos hi)),
+      embedded_at (succ (pred i)) hE (lt_congr his (.eqRefl _) hi)]
 
 /-- **The monic list of a list with leading one has the values of its embedded coefficients.** -/
 theorem monic_value (C G z : PTm n) (hpos : Γ ⊢[PRAAx] length C ≐ succ (pred (length C)))
@@ -147,20 +135,13 @@ theorem product_lead (S P : PTm n) (leadS : Γ ⊢[PRAAx] embed (entry S zero) �
   let b := degreeOf P
   let cS := coefficients S (succ a)
   let cP := coefficients P (succ b)
-  have E := product_embedded_entries (Γ := Γ) S P a b
-  have at0 : Γ ⊢[PRAAx] embed (entry (productOf S P) zero) ≐
-      entry (GaussianRationalPolynomialProduct.product cS cP a b) zero :=
-    embedded_at zero E (zero_lt_succ _)
-  have leadC : Γ ⊢[PRAAx] entry cS zero ≐ qone :=
-    (coefficient_lookup S (succ a) zero (zero_lt_succ _)).eqTrans leadS
   have zp : Γ ⊢[PRAAx] zeroPrefix cP zero := by
-    unfold zeroPrefix
-    refine .allI (.impI ?_)
-    simp only [Syn.shift, PTm.subst_zero]
-    exact lt_zero_absurd _ Prf.hyp0
-  have front := CyclotomicExactQuotient.product_front cS cP a b zero leadC zp (zero_le _)
-  exact at0.eqTrans (front.eqTrans ((recode_congr ((coefficient_lookup P (succ b) zero
-    (zero_lt_succ _)).eqTrans leadP)).eqTrans (recode_eq _ qone_canonical)))
+    unfold zeroPrefix; ipra_enter [hi]; exact lt_zero_absurd _ hi
+  have front := CyclotomicExactQuotient.product_front cS cP a b zero
+    ((coefficient_lookup S (succ a) zero (zero_lt_succ _)).eqTrans leadS) zp (zero_le _)
+  exact (embedded_at zero (product_embedded_entries (Γ := Γ) S P a b) (zero_lt_succ _)).eqTrans
+    (front.eqTrans ((recode_congr ((coefficient_lookup P (succ b) zero
+      (zero_lt_succ _)).eqTrans leadP)).eqTrans (recode_eq _ qone_canonical)))
 
 /-- **The value of the monic list of a product** is the product of the values. -/
 theorem product_value (S P z : PTm n) (hS : Γ ⊢[PRAAx] length S ≐ succ (pred (length S)))
@@ -187,39 +168,28 @@ theorem product_value (S P z : PTm n) (hS : Γ ⊢[PRAAx] length S ≐ succ (pre
 /-- **The leading coefficient of the computed `Φ_(k+1)` is one** when the division at `k+1` is exact. -/
 theorem phi_lead (k : PTm n) (hExact : Γ ⊢[PRAAx] exactAt k) :
     Γ ⊢[PRAAx] embed (entry (cyclotomicList (succ k)) zero) ≐ qone := by
-  refine .orE (zero_or_succ (divisorDegree k)) ?_ ?_
-  · have h0 : (divisorDegree k ≐ zero) :: Γ ⊢[PRAAx] lt zero (succ (succ k)) := zero_lt_succ _
-    exact (RationalGaussianEmbedding.embed_congr ((entry_congr (zero_case_list k Prf.hyp0) (.eqRefl _)).eqTrans
-      (binomial_full_lookup k zero h0))).eqTrans
-        ((binomial_entry_value k zero h0).eqSymm.eqTrans (binomial_lead k))
+  ipra_cases zero_or_succ (divisorDegree k) as [hD0, hDs] with [hExact]
+  · exact (RationalGaussianEmbedding.embed_congr ((entry_congr (zero_case_list k hD0) (.eqRefl _)).eqTrans
+      (binomial_full_lookup k zero (zero_lt_succ _)))).eqTrans
+      ((binomial_entry_value k zero (zero_lt_succ _)).eqSymm.eqTrans (binomial_lead k))
   · let Δ := (divisorDegree k ≐ succ (pred (divisorDegree k))) :: Γ
-    let P := divisorList k
-    let D := divisorDegree k
-    let Q := quotientDigits P k
-    have hDs : Δ ⊢[PRAAx] D ≐ succ (pred D) := Prf.hyp0
-    have hD : Δ ⊢[PRAAx] le one D := positive_divisor k hDs
-    have room0 : Δ ⊢[PRAAx] le D (succ k) :=
-      le_congr (.eqRefl _) (CyclotomicExactDegree.divisor_degree k) (le_add_right _ _)
-    have room : Δ ⊢[PRAAx] le (succ D) (succ (succ k)) := Common.succ_le_succ room0
-    have one : Δ ⊢[PRAAx] entry (exactQuotient k) (succ D) ≐ qone :=
-      quotient_entry_lead (CyclotomicExactDivides.divisorMonic k) D k hD (monic_list_length _ _)
-        (monic_list_lead _ _) hExact.wk room
+    let P := divisorList k; let D := divisorDegree k; let Q := quotientDigits P k
+    have hD := positive_divisor k hDs
+    have room : Δ ⊢[PRAAx] le (succ D) (succ (succ k)) :=
+      Common.succ_le_succ (le_congr (.eqRefl _) (CyclotomicExactDegree.divisor_degree k) (le_add_right _ _))
+    have one := quotient_entry_lead (CyclotomicExactDivides.divisorMonic k) D k hD (monic_list_length _ _)
+      (monic_list_lead _ _) hExact room
     let i := zero + succ D
-    have hiD : Δ ⊢[PRAAx] i ≐ succ D := zero_add _
-    have bound : Δ ⊢[PRAAx] le i (succ (succ k)) := le_congr hiD.eqSymm (.eqRefl _) room
+    have bound : Δ ⊢[PRAAx] le i (succ (succ k)) := le_congr (zero_add _).eqSymm (.eqRefl _) room
     have kept : Δ ⊢[PRAAx] keptIndex D k zero ≐ i :=
       RationalArithmetic.select_zero _ _ _ ((Common.congrSg bound).eqTrans Signum.sg_zero)
     have hi : Δ ⊢[PRAAx] lt i (succ (succ (succ k))) := Common.lt_succ_of_le bound
-    have hs0 : Δ ⊢[PRAAx] lt zero (succ (monus (succ k) D)) := zero_lt_succ _
-    have a : Δ ⊢[PRAAx] entry (cyclotomicList (succ k)) zero ≐ entry (entry Q i) zero :=
-      (entry_congr (positive_list k hDs) (.eqRefl _)).eqTrans ((strip_lookup Q D k zero hs0).eqTrans
-        (entry_congr (entry_congr (.eqRefl _) kept) (.eqRefl _)))
-    have d : Δ ⊢[PRAAx] entry (rowList Q (succ (succ (succ k)))) i ≐ embed (entry (entry Q i) zero) :=
-      CyclotomicProgramBinomialRows.row_list_entry Q _ i hi
-    have f : Δ ⊢[PRAAx] entry (rowList Q (succ (succ (succ k)))) i ≐ entry (exactQuotient k) i :=
-      program_entry_match (tailRows P) D k i hD (tail_rows_length P) (tail_rows_shape P) hi
-    exact (RationalGaussianEmbedding.embed_congr a).eqTrans (d.eqSymm.eqTrans
-      (f.eqTrans ((entry_congr (.eqRefl _) hiD).eqTrans one)))
+    have a := (entry_congr (positive_list k hDs) (.eqRefl _)).eqTrans
+      ((strip_lookup Q D k zero (zero_lt_succ _)).eqTrans (entry_congr (entry_congr (.eqRefl _) kept) (.eqRefl _)))
+    have f := program_entry_match (tailRows P) D k i hD (tail_rows_length P) (tail_rows_shape P) hi
+    exact (RationalGaussianEmbedding.embed_congr a).eqTrans
+      ((CyclotomicProgramBinomialRows.row_list_entry Q _ i hi).eqSymm.eqTrans
+        (f.eqTrans ((entry_congr (.eqRefl _) (zero_add _)).eqTrans one)))
 
 /-- `deg Φ_d ≥ 1` for every `d ≥ 1`. -/
 theorem phi_degree_positive (d : PTm n) (hd : Γ ⊢[PRAAx] le one d) :
