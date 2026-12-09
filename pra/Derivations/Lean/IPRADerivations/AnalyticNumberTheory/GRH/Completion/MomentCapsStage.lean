@@ -81,13 +81,12 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem cap_of_high (weight argument : PTm 2) (M d d' y B L j : PTm n)
     (high : Γ ⊢[PRAAx] columnCaps weight argument M (succ d) y (B+one) one)
     (hdd : Γ ⊢[PRAAx] le d' d) (room : Γ ⊢[PRAAx] le (succ B) (unit L)) (hj : Γ ⊢[PRAAx] lt j (succ d')) :
-    Γ ⊢[PRAAx] bounded (column (matrix weight argument) j M y) (unit L) one := by
-  have c := WideCapCoefficients.caps_at weight argument M (succ d) y (B+one) one j high
-    (lt_of_lt_of_le hj (Common.succ_le_succ hdd))
-  have rad : Γ ⊢[PRAAx] le ((B+one)*one) (unit L*unit (one*j)) :=
-    le_trans (le_congr (by ipra_ring : Γ ⊢[PRAAx] succ B ≐ (B+one)*one) (Common.mul_one_right' (unit L)) room)
-      (mul_le_mul_left (unit L) (unit_positive (one*j)))
-  exact bounded_radius_mono _ _ _ _ _ (unit_positive _) (le_refl one) rad c
+    Γ ⊢[PRAAx] bounded (column (matrix weight argument) j M y) (unit L) one :=
+  bounded_radius_mono _ _ _ _ _ (unit_positive _) (le_refl one)
+    (le_trans (le_congr (by ipra_ring : Γ ⊢[PRAAx] succ B ≐ (B+one)*one) (Common.mul_one_right' (unit L)) room)
+      (mul_le_mul_left (unit L) (unit_positive (one*j))))
+    (WideCapCoefficients.caps_at weight argument M (succ d) y (B+one) one j high
+      (lt_of_lt_of_le hj (Common.succ_le_succ hdd)))
 
 /-- `momentCaps … L` from the table `c_j(M) ≤ (B+1)/2^j` for `j ≤ d`, `d' ≤ d` and `B+1 ≤ 2^L`. -/
 theorem caps_of_high (weight argument : PTm 2) (M d d' y B L : PTm n)
@@ -111,11 +110,11 @@ theorem stage_moment_caps (g : Grid) (cap : PTm 2) (extra G : PTm 3) (t k x L : 
     Γ ⊢[PRAAx] momentCaps (weightBody g) (argumentBody g) (inst3 (windowProgram g cap) (succ t) k x)
       (inst3 degreeProgram (succ t) k x) (pairT t x) L := by
   have positive := positive_grid g _ (pairT t x) density.andE₁ density.andE₂
-  have orders := schedule_orders (Γ := Γ) cap extra t k x
-  have high := high_caps (weightBody g) (argumentBody g) (inst3 (windowProgram g cap) (succ t) k x) _ _ (pairT t x) _
-    (inst2 cap t x) _ (window_guard g cap extra t k x) positive.andE₁ positive.andE₂ germs.andE₁ germs.andE₂.andE₁
-    (disk_circle _ _ _ germs.andE₂.andE₂.andE₁) obs orders.andE₂.andE₂.andE₁
-  exact caps_of_high _ _ _ _ _ _ _ _ high (degree_order cap extra t k x) room
+  exact caps_of_high _ _ _ _ _ _ _ _
+    (high_caps (weightBody g) (argumentBody g) (inst3 (windowProgram g cap) (succ t) k x) _ _ (pairT t x) _
+      (inst2 cap t x) _ (window_guard g cap extra t k x) positive.andE₁ positive.andE₂ germs.andE₁ germs.andE₂.andE₁
+      (disk_circle _ _ _ germs.andE₂.andE₂.andE₁) obs (schedule_orders (Γ := Γ) cap extra t k x).andE₂.andE₂.andE₁)
+    (degree_order cap extra t k x) room
 
 /-- The recentring of the stage `t` from the density and the wide germ inputs of the stage `t`, the
 room `cap(t,x)+1 ≤ 2^L`, the observation of the stage `t`, the agreement of the Taylor arguments and
@@ -201,16 +200,14 @@ theorem observed_wide_pole_contradiction (g : Grid) (phase cap : PTm 2) (extra G
       (sum (phaseBody phase (weightBody g) (argumentBody g)) (inst3 (windowProgram g cap) T P x)
         (pairT (succ (inst3 degreeProgram T P x)) (pairT T x)))
       (succ (two*(B+one))) one) :
-    Γ ⊢[PRAAx] φ := by
-  have inputs : Γ ⊢[PRAAx] observedStageInputs g (windowProgram g cap) degreeProgram G (capProgram cap)
-      (demand cap extra) T P x := by
-    refine .allI (.impI (.impI ?_))
-    exact wide_stage_body g cap extra G (var 0) _ _
+    Γ ⊢[PRAAx] φ :=
+  observed_pole_contradiction g phase (windowProgram g cap) degreeProgram G (capProgram cap) (demand cap extra)
+    T P x B φ
+    (.allI (.impI (.impI (wide_stage_body g cap extra G (var 0) _ _
       (density.allOpen.wk.wk.impE Prf.hyp1) (germs.allOpen.wk.wk.impE Prf.hyp1)
       (guards.allOpen.wk.wk.impE Prf.hyp1) (truncation.allOpen.wk.wk.impE Prf.hyp1)
-      ((recentring.allOpen.wk.wk.impE Prf.hyp1).impE Prf.hyp0) Prf.hyp0
-  exact observed_pole_contradiction g phase (windowProgram g cap) degreeProgram G (capProgram cap) (demand cap extra)
-    T P x B φ inputs hC₀ initial hs hn hC hcan germ (final_payment T P x hP) hc witness
+      ((recentring.allOpen.wk.wk.impE Prf.hyp1).impE Prf.hyp0) Prf.hyp0))))
+    hC₀ initial hs hn hC hcan germ (final_payment T P x hP) hc witness
 
 #print axioms caps_of_high
 #print axioms stage_moment_caps

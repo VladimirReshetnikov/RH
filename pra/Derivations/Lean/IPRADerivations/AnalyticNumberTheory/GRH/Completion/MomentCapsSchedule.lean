@@ -88,9 +88,7 @@ theorem cap_length_at (c : PTm 1) (x : PTm n) : capAt (capLength c) x = binaryLe
 
 /-- `c(x)+1 ≤ 2^binaryLength(c(x)+1)`. -/
 theorem cap_length_room (c : PTm 1) (x : PTm n) : Γ ⊢[PRAAx] capRoom c (capLength c) x := by
-  unfold capRoom
-  rw [cap_length_at]
-  exact (binary_length_correct (succ (capAt c x))).andE₁
+  unfold capRoom; rw [cap_length_at]; exact (binary_length_correct (succ (capAt c x))).andE₁
 
 /-! ### The stage family -/
 
@@ -145,10 +143,8 @@ theorem capped_stage_pole_contradiction (g₀ : Grid) (phase : PTm 2) (c : PTm 1
     (.allI (.impI ?_)) (.allI (.impI (stage_arguments_agree g₀ _ _ _))) (cap_length_room c x) hC₀ initial hs hn hC
     hcan germ final hc witness
   have sat : Γ.map Fm.shift ⊢[PRAAx] kernelRoom g₀ (Syn.shift T) (Syn.shift x) := by
-    simpa only [Fm.shift,subst_kernelRoom,Syn.shift] using saturation.shift
-  have unsat : (lt (var 0) (Syn.shift T) :: Γ.map Fm.shift) ⊢[PRAAx] kernelUnsaturated g₀ (var 0) (Syn.shift x) :=
-    le_trans (mul_le_mul_right _ Prf.hyp0) sat.wk
-  exact (nodes.allOpen.wk.impE Prf.hyp0).impE unsat
+    simpa only [Fm.shift, subst_kernelRoom, Syn.shift] using saturation.shift
+  exact (nodes.allOpen.wk.impE Prf.hyp0).impE (le_trans (mul_le_mul_right _ Prf.hyp0) sat.wk)
 
 #print axioms cap_length_room
 #print axioms capped_stage_pole_contradiction

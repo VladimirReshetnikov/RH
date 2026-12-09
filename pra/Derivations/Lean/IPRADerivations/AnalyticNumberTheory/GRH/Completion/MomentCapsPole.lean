@@ -71,7 +71,6 @@ open SlackScheduleGuard (slack_truncation_on_schedule)
 open MomentCapsStage (stage_recentring observed_wide_pole_contradiction)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
 
 /-- The room of the moment caps for the constant cap: `c(x)+1 ≤ 2^ℓ(x)`. -/
 def capRoom (c ℓ : PTm 1) (x : PTm n) : Fm PTm n := le (succ (capAt c x)) (unit (capAt ℓ x))
@@ -132,23 +131,12 @@ theorem slack_observed_pole_contradiction (g : Grid) (phase cap : PTm 2) (extra 
       (sum (phaseBody phase (weightBody g) (argumentBody g)) (inst3 (windowProgram g cap) T P x)
         (pairT (succ (inst3 degreeProgram T P x)) (pairT T x)))
       (succ (two*(B+one))) one) :
-    Γ ⊢[PRAAx] φ := by
-  have recentring : Γ ⊢[PRAAx] onSchedule T
-      (stageObservation (weightBody g) (argumentBody g) (windowProgram g cap) degreeProgram G (var 0)
-          (ap3 (demand cap extra) (var 0) (horizon (demand cap extra) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x))
-          (Syn.shift x) ⟶
-        chartRecentring (weightBody g) (argumentBody g)
-          (inst3 (windowProgram g cap) (succ (var 0)) (horizon (demand cap extra) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x))
-          (inst3 degreeProgram (var 0) (ap3 (demand cap extra) (var 0) (horizon (demand cap extra) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x)) (Syn.shift x))
-          (inst3 degreeProgram (succ (var 0)) (horizon (demand cap extra) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x))
-          (pairT (var 0) (Syn.shift x)) (pairT (succ (var 0)) (Syn.shift x))
-          (horizon (demand cap extra) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x))) := by
-    refine .allI (.impI (.impI ?_))
-    exact stage_recentring g cap extra G (var 0) _ (Syn.shift x) (Syn.shift L)
+    Γ ⊢[PRAAx] φ :=
+  observed_wide_pole_contradiction g phase cap extra G T P x B φ density germs guards truncation
+    (.allI (.impI (.impI (stage_recentring g cap extra G (var 0) _ (Syn.shift x) (Syn.shift L)
       (density.allOpen.wk.wk.impE Prf.hyp1) (germs.allOpen.wk.wk.impE Prf.hyp1)
       (room.allOpen.wk.wk.impE Prf.hyp1) Prf.hyp0 (agree.allOpen.wk.wk.impE Prf.hyp1)
-      ((nodes.allOpen.wk.wk.impE Prf.hyp1).impE Prf.hyp0)
-  exact observed_wide_pole_contradiction g phase cap extra G T P x B φ density germs guards truncation recentring
+      ((nodes.allOpen.wk.wk.impE Prf.hyp1).impE Prf.hyp0)))))
     hC₀ initial hs hn hC hcan germ hP hc witness
 
 /-- The finite pole argument on the schedule with the constant cap `c(x)` and the Taylor slack
@@ -201,19 +189,13 @@ theorem taylor_observed_pole_contradiction (g : Grid) (phase : PTm 2) (c ℓ : P
         (pairT (succ (inst3 degreeProgram T P x)) (pairT T x)))
       (succ (two*(B+one))) one) :
     Γ ⊢[PRAAx] φ := by
-  have hP : Γ ⊢[PRAAx] le (num 5) P :=
-    le_trans (by ipra_le 255+20*𝔞 (lengthSum (capAt c x))+5*𝔞 (slackOffset g ℓ x)) final
-  have rooms : Γ ⊢[PRAAx] onSchedule T
-      (le (succ (inst2 (constantCap c) (var 0) (Syn.shift x))) (unit (Syn.shift (capAt ℓ x)))) := by
-    refine .allI (.impI ?_)
-    have r : Γ.map Fm.shift ⊢[PRAAx] capRoom c ℓ (Syn.shift x) := by
-      simpa only [Fm.shift,subst_capRoom,Syn.shift] using room.shift
-    have e : Syn.shift (capAt ℓ x) = capAt ℓ (Syn.shift x) := subst_capAt _ ℓ x
-    rw [constant_cap_at,e]
-    exact r.wk
-  exact slack_observed_pole_contradiction g phase (constantCap c) (taylorSlack (constantCap c) g ℓ) G T P x B
-    (capAt ℓ x) φ density germs guards (slack_truncation_on_schedule c g ℓ T P x final) nodes agree rooms hC₀
-    initial hs hn hC hcan germ hP hc witness
+  refine slack_observed_pole_contradiction g phase (constantCap c) (taylorSlack (constantCap c) g ℓ) G T P x B
+    (capAt ℓ x) φ density germs guards (slack_truncation_on_schedule c g ℓ T P x final) nodes agree
+    (.allI (.impI ?_)) hC₀ initial hs hn hC hcan germ (by ipra_le! with [final] : Γ ⊢[PRAAx] le (num 5) P) hc witness
+  have r : Γ.map Fm.shift ⊢[PRAAx] capRoom c ℓ (Syn.shift x) := by
+    simpa only [Fm.shift, subst_capRoom, Syn.shift] using room.shift
+  rw [constant_cap_at, show Syn.shift (capAt ℓ x) = capAt ℓ (Syn.shift x) from subst_capAt _ ℓ x]
+  exact r.wk
 
 #print axioms slack_observed_pole_contradiction
 #print axioms taylor_observed_pole_contradiction
