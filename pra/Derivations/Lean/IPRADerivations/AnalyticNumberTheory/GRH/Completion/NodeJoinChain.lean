@@ -95,16 +95,12 @@ theorem pos_scheduled_stage_body (f : PTm 2) (gk : Grid) (cap : PTm 2) (extra G 
     Γ ⊢[PRAAx] posStageBody f gk (windowProgram gk cap) degreeProgram G (capProgram cap) (demand cap extra)
       t k x := by
   unfold germInputs at germs
-  have g0 := germs.andE₁
-  have g1 := germs.andE₂.andE₁
-  have g2 := germs.andE₂.andE₂.andE₁
-  have g3 := germs.andE₂.andE₂.andE₂.andE₁
-  have g4 := germs.andE₂.andE₂.andE₂.andE₂
-  exact .andI positive.andE₁ (.andI positive.andE₂ (.andI ready (.andI g0 (.andI g1
-    (.andI g2 (.andI g3 (.andI g4 (.andI overlap (.andI (window_guard gk cap extra t k x)
-      (.andI (by rw [cap_at]; exact scheduled_far_node gk cap t k x ready guards)
-        (.andI (degree_guard cap extra t k x) (.andI (payment_guard cap extra t k x)
-          (precision_guard cap extra t k x)))))))))))))
+  exact .andI positive.andE₁ (.andI positive.andE₂ (.andI ready (.andI germs.andE₁ (.andI germs.andE₂.andE₁
+    (.andI germs.andE₂.andE₂.andE₁ (.andI germs.andE₂.andE₂.andE₂.andE₁ (.andI germs.andE₂.andE₂.andE₂.andE₂
+      (.andI overlap (.andI (window_guard gk cap extra t k x)
+        (.andI (by rw [cap_at]; exact scheduled_far_node gk cap t k x ready guards)
+          (.andI (degree_guard cap extra t k x) (.andI (payment_guard cap extra t k x)
+            (precision_guard cap extra t k x)))))))))))))
 
 /-- The overlap of consecutive stages on the concrete schedule. -/
 theorem pos_concrete_overlap (f : PTm 2) (gk : Grid) (cap : PTm 2) (extra G : PTm 3) (t k x : PTm n)
@@ -127,9 +123,9 @@ theorem pos_concrete_overlap (f : PTm 2) (gk : Grid) (cap : PTm 2) (extra G : PT
         (inst3 (windowProgram gk cap) (succ t) k x) (pairT (succ t) x))
       (buffer f (argumentBody gk) (inst3 degreeProgram t (ap3 (demand cap extra) t k x) x)
         (inst3 (windowProgram gk cap) (succ t) k x) (pairT t x))
-      (k+two) := by
-  have orders := schedule_orders (Γ := Γ) cap extra t k x
-  exact stage_overlap f (argumentBody gk) _ _ _ _ (halfDegree cap extra t k x) _ _ _ _ _ k
+      (k+two) :=
+  let orders := schedule_orders (Γ := Γ) cap extra t k x
+  stage_overlap f (argumentBody gk) _ _ _ _ (halfDegree cap extra t k x) _ _ _ _ _ k
     (window_guard gk cap extra t k x) positive.andE₁ positive.andE₂ hC hcan wide obs orders.andE₁
     orders.andE₂.andE₁ orders.andE₂.andE₂.andE₁ orders.andE₂.andE₂.andE₂ guard rec
 
@@ -215,11 +211,10 @@ theorem pos_observed_wide_pole_contradiction (f : PTm 2) (gk : Grid) (phase cap 
   refine pos_observed_pole_contradiction f gk phase (windowProgram gk cap) degreeProgram G (capProgram cap)
     (demand cap extra) T P x B φ ?_ hC₀ initial positiveT hC hcan germ (final_payment T P x hP) hc witness
   unfold posObservedInputs
-  refine .allI (.impI (.impI ?_))
-  exact pos_wide_stage_body f gk cap extra G (var 0) _ (Syn.shift x)
+  exact .allI (.impI (.impI (pos_wide_stage_body f gk cap extra G (var 0) _ (Syn.shift x)
     (positive.allOpen.wk.wk.impE Prf.hyp1) (ready.allOpen.wk.wk.impE Prf.hyp1)
     (germs.allOpen.wk.wk.impE Prf.hyp1) (guards.allOpen.wk.wk.impE Prf.hyp1)
-    (truncation.allOpen.wk.wk.impE Prf.hyp1) ((recentring.allOpen.wk.wk.impE Prf.hyp1).impE Prf.hyp0) Prf.hyp0
+    (truncation.allOpen.wk.wk.impE Prf.hyp1) ((recentring.allOpen.wk.wk.impE Prf.hyp1).impE Prf.hyp0) Prf.hyp0)))
 
 /-! ### The moment caps -/
 
@@ -321,11 +316,10 @@ theorem pos_slack_observed_pole_contradiction (f : PTm 2) (gk : Grid) (phase cap
   refine pos_observed_wide_pole_contradiction f gk phase cap extra G T P x B φ positive ready germs guards
     truncation ?_ hC₀ initial positiveT hC hcan germ hP hc witness
   unfold onSchedule
-  refine .allI (.impI (.impI ?_))
-  exact pos_stage_recentring f gk cap extra G (var 0) _ (Syn.shift x) (Syn.shift L)
+  exact .allI (.impI (.impI (pos_stage_recentring f gk cap extra G (var 0) _ (Syn.shift x) (Syn.shift L)
     (positive.allOpen.wk.wk.impE Prf.hyp1) (germs.allOpen.wk.wk.impE Prf.hyp1)
     (room.allOpen.wk.wk.impE Prf.hyp1) Prf.hyp0 (agree.allOpen.wk.wk.impE Prf.hyp1)
-    ((nodes.allOpen.wk.wk.impE Prf.hyp1).impE Prf.hyp0)
+    ((nodes.allOpen.wk.wk.impE Prf.hyp1).impE Prf.hyp0))))
 
 /-- **The pole argument on the schedule with the constant cap `c(x)` and the Taylor slack**, for a
 weight read through positivity only. -/

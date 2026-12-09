@@ -100,16 +100,9 @@ theorem rho_positive_row (ρ : PTm 2) (G : Grid) (r : PTm 1) (i t x : PTm n)
     (hD : Γ ⊢[PRAAx] positive (inst2 ρ i x)) :
     Γ ⊢[PRAAx] positive (inst2 (rhoWeight ρ G r) i (pairT t x)) := by
   rw [rho_weight_at]
-  have hD' : Γ ⊢[PRAAx] positive (inst2 ρ i (sndT (pairT t x))) :=
-    positive_congr (congrInst2 ρ (.eqRefl i) (snd_pair t x)).eqSymm hD
-  have ha : Γ ⊢[PRAAx] le one (nodeNum (stageGrid G) i (pairT t x)) := le_trans (unit_positive _) (le_add_right _ _)
-  have jac := actual_positive_fraction one (nodeNum (stageGrid G) i (pairT t x)) ha
-  have exp : Γ ⊢[PRAAx] positive (kernel (anchoredStage G r) i (pairT t x)) :=
-    PrimeRemainderPositiveLaplaceExponentialRepresentative.sample_positive
-      (scalarAt (anchoredStage G r).kernelClock (pairT t x)) (nodeNum (anchoredStage G r) i (pairT t x))
-      (nodeDen (anchoredStage G r) (pairT t x)) (scalarAt (anchoredStage G r).kernelNumerator (pairT t x))
-      (scalarAt (anchoredStage G r).kernelDenominator (pairT t x))
-  exact positive_multiply _ _ hD' (positive_multiply _ _ jac exp)
+  exact positive_multiply _ _ (positive_congr (congrInst2 ρ (.eqRefl i) (snd_pair t x)).eqSymm hD)
+    (positive_multiply _ _ (actual_positive_fraction one _ (le_trans (unit_positive _) (le_add_right _ _)))
+      (PrimeRemainderPositiveLaplaceExponentialRepresentative.sample_positive _ _ _ _ _))
 
 /-- **Positivity of the anchored weights and arguments at `(t, x)`** on the window `N` from the
 positivity of `ρ` on `N` at `x` and `1 ≤ v'`. -/
@@ -144,50 +137,39 @@ theorem rho_node_weight_exp (ρ : PTm 2) (G : Grid) (r : PTm 1) (i t x K s : PTm
       (inst2 (rhoWeight ρ G r) i (pairT t x)) (radiusPoint one (unit s)) := by
   rw [rho_weight_at, rho_weight_at, argument_body_at]
   let gk := anchorGrid G r
-  let q := scalarAt gk.kernelClock x
-  let N := nodeNum gk i x
-  let b := nodeDen gk x
-  let J := stepNumerator gk t x
-  let c := stepShift gk x
-  let W := stepDenominator gk x
-  let κ₁ := sample q N b J W
-  let κ₀ := sample q N b (J+c) W
-  let E := truncatedExp (halfPoint (argument gk i x)) K
   let D := inst2 ρ i x
   let R := radiusPoint one (nodeNum G i x)
   have h1 : Γ ⊢[PRAAx] sndT (pairT (succ t) x) ≐ x := snd_pair _ _
   have h0 : Γ ⊢[PRAAx] sndT (pairT t x) ≐ x := snd_pair _ _
-  have k1 : Γ ⊢[PRAAx] kernel (stageGrid gk) i (pairT (succ t) x) ≐ κ₁ := by
+  have k1 : Γ ⊢[PRAAx] kernel (stageGrid gk) i (pairT (succ t) x) ≐ sample (scalarAt gk.kernelClock x)
+      (nodeNum gk i x) (nodeDen gk x) (stepNumerator gk t x) (stepDenominator gk x) := by
     rw [stage_kernel]
     exact sample_congr (scalar_congr _ h1) (node_num_congr gk i h1) (node_den_congr gk h1)
       (kernel_numerator_at gk (succ t) x) (kernel_denominator_at gk (succ t) x)
-  have k0 : Γ ⊢[PRAAx] kernel (stageGrid gk) i (pairT t x) ≐ κ₀ := by
+  have k0 : Γ ⊢[PRAAx] kernel (stageGrid gk) i (pairT t x) ≐ sample (scalarAt gk.kernelClock x)
+      (nodeNum gk i x) (nodeDen gk x) (stepNumerator gk t x+stepShift gk x) (stepDenominator gk x) := by
     rw [stage_kernel]
     exact sample_congr (scalar_congr _ h0) (node_num_congr gk i h0) (node_den_congr gk h0)
       ((kernel_step gk t x room).eqTrans (congrAdd (kernel_numerator_at gk (succ t) x) (.eqRefl _)))
       (kernel_denominator_at gk t x)
-  have r1 : Γ ⊢[PRAAx] radiusPoint one (nodeNum (stageGrid G) i (pairT (succ t) x)) ≐ R := by
-    rw [stage_node_num]
-    exact radius_congr (.eqRefl one) (node_num_congr G i h1)
-  have r0 : Γ ⊢[PRAAx] radiusPoint one (nodeNum (stageGrid G) i (pairT t x)) ≐ R := by
-    rw [stage_node_num]
-    exact radius_congr (.eqRefl one) (node_num_congr G i h0)
-  have d1 : Γ ⊢[PRAAx] inst2 ρ i (sndT (pairT (succ t) x)) ≐ D := congrInst2 ρ (.eqRefl i) h1
-  have d0 : Γ ⊢[PRAAx] inst2 ρ i (sndT (pairT t x)) ≐ D := congrInst2 ρ (.eqRefl i) h0
   have a0 : Γ ⊢[PRAAx] argument (stageGrid gk) i (pairT t x) ≐ argument gk i x := by
     rw [stage_argument]
-    have e := congrInst2 (Γ := Γ) (argumentBody gk) (.eqRefl i) h0
-    simpa only [argument_body_at] using e
-  have eE : Γ ⊢[PRAAx] truncatedExp (halfPoint (argument (stageGrid gk) i (pairT t x))) K ≐ E := by
+    simpa only [argument_body_at] using congrInst2 (Γ := Γ) (argumentBody gk) (.eqRefl i) h0
+  have eE : Γ ⊢[PRAAx] truncatedExp (halfPoint (argument (stageGrid gk) i (pairT t x))) K ≐
+      truncatedExp (halfPoint (argument gk i x)) K := by
     ipra_congr (truncatedExp (halfPoint (var 0)) (var 1) : PTm 2) with [a0, Prf.eqRefl K]
-  have hN : Γ ⊢[PRAAx] le one (nodeNum G i x) := le_trans (unit_positive _) (le_add_right _ _)
-  have hR : Γ ⊢[PRAAx] positive R := actual_positive_fraction one _ hN
+  have r0 : Γ ⊢[PRAAx] radiusPoint one (nodeNum (stageGrid G) i (pairT t x)) ≐ R := by
+    rw [stage_node_num]; exact radius_congr (.eqRefl one) (node_num_congr G i h0)
   exact relative_congr
-    ((regroup_weight D R κ₁).eqSymm.eqTrans (qmul_congr d1.eqSymm (qmul_congr r1.eqSymm k1.eqSymm)))
-    ((regroup_exp D R κ₀ E).eqSymm.eqTrans
-      (qmul_congr (qmul_congr d0.eqSymm (qmul_congr r0.eqSymm k0.eqSymm)) eE.eqSymm))
-    ((regroup_weight D R κ₀).eqSymm.eqTrans (qmul_congr d0.eqSymm (qmul_congr r0.eqSymm k0.eqSymm)))
-    (.eqRefl _) (relative_scale _ _ _ _ (qmul D R) shift (positive_multiply _ _ hD hR))
+    ((regroup_weight D R _).eqSymm.eqTrans (qmul_congr (congrInst2 ρ (.eqRefl i) h1).eqSymm
+      (qmul_congr (Prf.eqSymm (by rw [stage_node_num]; exact radius_congr (.eqRefl one) (node_num_congr G i h1)))
+        k1.eqSymm)))
+    ((regroup_exp D R _ _).eqSymm.eqTrans (qmul_congr (qmul_congr (congrInst2 ρ (.eqRefl i) h0).eqSymm
+      (qmul_congr r0.eqSymm k0.eqSymm)) eE.eqSymm))
+    ((regroup_weight D R _).eqSymm.eqTrans (qmul_congr (congrInst2 ρ (.eqRefl i) h0).eqSymm
+      (qmul_congr r0.eqSymm k0.eqSymm)))
+    (.eqRefl _) (relative_scale _ _ _ _ (qmul D R) shift
+      (positive_multiply _ _ hD (actual_positive_fraction one _ (le_trans (unit_positive _) (le_add_right _ _)))))
 
 /-- `nodeKernelExp` for the anchored weights between `(t,x)` and `(t+1,x)` on the window `M`. -/
 theorem rho_stage_kernel_exp (ρ : PTm 2) (G : Grid) (r : PTm 1) (M t K s x : PTm n)
@@ -199,10 +181,9 @@ theorem rho_stage_kernel_exp (ρ : PTm 2) (G : Grid) (r : PTm 1) (M t K s x : PT
   unfold nodeKernelExp
   ipra_enter [hi] with [hρ, room] using [subst_positiveTerms, subst_pairT, kernelUnsaturated,
     subst_kernelRoom, ConciseIPRA.PTm.subst_succ]
-  have hD := positive_term ρ _ _ (var 0) hρ hi
   simpa only [Syn.shift, subst_pairT, ConciseIPRA.PTm.subst_succ] using
-    rho_node_weight_exp ρ G r (var 0) (Syn.shift t) (Syn.shift x) (Syn.shift K) (Syn.shift s) hD room
-      (shift.allOpen.wk.impE hi)
+    rho_node_weight_exp ρ G r (var 0) (Syn.shift t) (Syn.shift x) (Syn.shift K) (Syn.shift s)
+      (positive_term ρ _ _ (var 0) hρ hi) room (shift.allOpen.wk.impE hi)
 
 /-- **The node input of one anchored stage** for the weights `rhoWeight ρ G r`. -/
 theorem rho_stage_exp_of_log (ρ : PTm 2) (G : Grid) (r : PTm 1) (cap : PTm 2) (t k x d s : PTm n)

@@ -80,14 +80,12 @@ theorem rho_stage_positive (ν : PTm 1) (ρ : PTm 2) (G : Grid) (r : PTm 1) (cap
     (hv : Γ ⊢[PRAAx] le one (scalarAt G.shiftDenominator x))
     (hF : Γ ⊢[PRAAx] le (scheduleFloor cap extra T P zero x) A) :
     Γ ⊢[PRAAx] stagePositive (scaledBody ν (rhoWeight ρ G r)) (anchoredStage G r)
-      (windowProgram (anchoredStage G r) cap) (demand cap extra) t (horizon (demand cap extra) T P (succ t) x) x := by
-  have hN : Γ ⊢[PRAAx] le (inst3 (windowProgram (anchoredStage G r) cap) t
-      (ap3 (demand cap extra) t (horizon (demand cap extra) T P (succ t) x) x) x) (windowAt (anchoredStage G r) A x) :=
-    le_congr (congrInst3 (windowProgram (anchoredStage G r) cap) (.eqRefl t)
-        (horizon_step (demand cap extra) T P t x ht) (.eqRefl x)) (.eqRefl _)
-      (anchored_window_le G r cap extra T P t x A (le_of_lt ht) hF)
-  have p := rho_positive ρ G r _ t x (positive_terms_prefix ρ _ _ x hN hρ) hv
-  exact .andI (scaled_positive_terms ν _ _ _ p.andE₁) p.andE₂
+      (windowProgram (anchoredStage G r) cap) (demand cap extra) t (horizon (demand cap extra) T P (succ t) x) x :=
+  let p := rho_positive ρ G r _ t x (positive_terms_prefix ρ _ _ x
+    (le_congr (congrInst3 (windowProgram (anchoredStage G r) cap) (.eqRefl t)
+      (horizon_step (demand cap extra) T P t x ht) (.eqRefl x)) (.eqRefl _)
+      (anchored_window_le G r cap extra T P t x A (le_of_lt ht) hF)) hρ) hv
+  .andI (scaled_positive_terms ν _ _ _ p.andE₁) p.andE₂
 
 /-- **Positivity of the stage `T`** at the final demand `P`. -/
 theorem rho_final_positive (ν : PTm 1) (ρ : PTm 2) (G : Grid) (r : PTm 1) (cap : PTm 2) (extra : PTm 3)
@@ -98,13 +96,12 @@ theorem rho_final_positive (ν : PTm 1) (ρ : PTm 2) (G : Grid) (r : PTm 1) (cap
     Γ ⊢[PRAAx] positiveTerms (scaledBody ν (rhoWeight ρ G r)) (inst3 (windowProgram (anchoredStage G r) cap) T P x)
         (pairT T x) ⋏
       positiveTerms (argumentBody (anchoredStage G r)) (inst3 (windowProgram (anchoredStage G r) cap) T P x)
-        (pairT T x) := by
-  have hN : Γ ⊢[PRAAx] le (inst3 (windowProgram (anchoredStage G r) cap) T P x) (windowAt (anchoredStage G r) A x) :=
-    le_congr (congrInst3 (windowProgram (anchoredStage G r) cap) (.eqRefl T)
-        (horizon_final (demand cap extra) T P x) (.eqRefl x)) (.eqRefl _)
-      (anchored_window_le G r cap extra T P T x A (le_refl T) hF)
-  have p := rho_positive ρ G r _ T x (positive_terms_prefix ρ _ _ x hN hρ) hv
-  exact .andI (scaled_positive_terms ν _ _ _ p.andE₁) p.andE₂
+        (pairT T x) :=
+  let p := rho_positive ρ G r _ T x (positive_terms_prefix ρ _ _ x
+    (le_congr (congrInst3 (windowProgram (anchoredStage G r) cap) (.eqRefl T)
+      (horizon_final (demand cap extra) T P x) (.eqRefl x)) (.eqRefl _)
+      (anchored_window_le G r cap extra T P T x A (le_refl T) hF)) hρ) hv
+  .andI (scaled_positive_terms ν _ _ _ p.andE₁) p.andE₂
 
 /-! ### The pole contradiction -/
 
@@ -183,14 +180,12 @@ theorem rho_anchored_pole_contradiction (ν : PTm 1) (ρ : PTm 2) (G : Grid) (r 
       using [subst_positiveTerms, subst_windowAt, subst_scalarAt, subst_scheduleFloor, PTm.subst_zero,
         subst_sourceReady, subst_clockRoom, subst_anchorRoom, subst_kernelRoom]
     have hunsat := le_trans (mul_le_mul_right _ hlt) saturation
-    have hM := anchored_window_le G r (constantCap c) _ _ _ (succ (var 0)) _ _ hlt hF
-    have pos : _ ⊢[PRAAx] le one (scalarAt G.shiftNumerator (Syn.shift x)) :=
-      le_congr (.eqRefl _) (at_stage G.shiftNumerator (var 0) (Syn.shift x))
-        (guards.allOpen.wk.wk.impE hlt).andE₂.andE₁
     exact scaled_nodes ν _ _ _ _ _ _ _ _ ((snd_pair _ _).eqTrans (snd_pair _ _).eqSymm)
       (rho_recentring_of_log ρ G r (constantCap c) (capLength c) (var 0) _ (Syn.shift x)
-        (positive_terms_prefix ρ _ _ _ hM hρ) hsx pos clock room hunsat
-        (logGuards.allOpen.wk.wk.impE hlt) ((nodes.allOpen.wk.wk.impE hlt).impE hunsat))
+        (positive_terms_prefix ρ _ _ _ (anchored_window_le G r (constantCap c) _ _ _ (succ (var 0)) _ _ hlt hF) hρ)
+        hsx (le_congr (.eqRefl _) (at_stage G.shiftNumerator (var 0) (Syn.shift x))
+          (guards.allOpen.wk.wk.impE hlt).andE₂.andE₁)
+        clock room hunsat (logGuards.allOpen.wk.wk.impE hlt) ((nodes.allOpen.wk.wk.impE hlt).impE hunsat))
 
 #print axioms rho_stage_positive
 #print axioms rho_final_positive

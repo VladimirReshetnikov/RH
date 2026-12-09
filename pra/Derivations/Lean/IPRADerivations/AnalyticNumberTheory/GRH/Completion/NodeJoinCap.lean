@@ -103,36 +103,27 @@ theorem moving_centre_cap (S : Inputs) (t : PTm 1) (X : PTm n)
         cap (scalarAt S.leftModulus X) (scalarAt S.twist X) (scalarAt S.length X)) := by
   let c := movingConfig S t
   let data := configuredSource c S.leftModulus
-  let q := scalarAt S.leftModulus X
-  let d := scalarAt S.twist X
-  let J := scalarAt S.length X
-  let a := scalarAt c.geometry.scale X
-  let Q := scalarAt (fineDenominator c) X
-  let K := scalarAt (orderedGrid c).order X
-  let z := center (centerStage c S.leftModulus) data.arithmetic.modulus data.arithmetic.twist c.length
-    (table data.arithmetic.modulus data.arithmetic.twist)
-  let s := PrimeRemainderChosenMeshChart.centerClock q J a Q K
-  have readS : scalarAt (centerStage c S.leftModulus) X = s := by
+  have readS : scalarAt (centerStage c S.leftModulus) X = PrimeRemainderChosenMeshChart.centerClock
+      (scalarAt S.leftModulus X) (scalarAt S.length X) (scalarAt c.geometry.scale X)
+      (scalarAt (fineDenominator c) X) (scalarAt (orderedGrid c).order X) := by
     simp only [centerStage, scalarAt, subst_chosenCenterClock]
     rfl
-  have read : Γ ⊢[PRAAx] scalarAt z X ≐ center s q d J (table q d) := by
-    show Γ ⊢[PRAAx] scalarAt (center (centerStage c S.leftModulus) data.arithmetic.modulus data.arithmetic.twist
-      c.length (table data.arithmetic.modulus data.arithmetic.twist)) X ≐ _
-    rw [original_center_at, readS]
-    exact .eqRefl _
-  have ha : Γ ⊢[PRAAx] le one a := by
+  have ha : Γ ⊢[PRAAx] le one (scalarAt c.geometry.scale X) := by
     show Γ ⊢[PRAAx] le one (scalarAt (PrimeRemainderAdmissibleScale.chosenNearScale NearRowsCofinal.cutoffCoordinate
       (PrimeRemainderCofinalNearScale.nearExponent t)) X)
     simp only [PrimeRemainderAdmissibleScale.chosenNearScale, scalarAt, pw, subst_ap2, two, one,
       ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
     exact pw_one_le Common.one_le_two _
-  have hQ : Γ ⊢[PRAAx] le one Q := by
+  have hQ : Γ ⊢[PRAAx] le one (scalarAt (fineDenominator c) X) := by
     show Γ ⊢[PRAAx] le one (scalarAt (PrimeRemainderPairFineClock.pairFineDenominator _ _ _ _ _ _ _ _) X)
     simp only [PrimeRemainderPairFineClock.pairFineDenominator, scalarAt, unit, pw, subst_ap2, two, one, ConciseIPRA.PTm.subst_succ,
       ConciseIPRA.PTm.subst_zero]
     exact pw_one_le Common.one_le_two _
-  have raw := center_column_bound data z X q d J s hSrc (center_floor_le_chosen q J a Q K ha hQ) read
-  exact le_trans (le_add_right _ _) raw
+  exact le_trans (le_add_right _ _) (center_column_bound data _ X _ _ _ _ hSrc
+    (center_floor_le_chosen _ _ _ _ _ ha hQ)
+    (by show Γ ⊢[PRAAx] scalarAt (center (centerStage c S.leftModulus) data.arithmetic.modulus data.arithmetic.twist
+          c.length (table data.arithmetic.modulus data.arithmetic.twist)) X ≐ _
+        rw [original_center_at, readS]; exact .eqRefl _))
 
 /-- **The positive centre at a node** is at most `F_i · C(x)`. -/
 theorem node_centre_cap (g : Grid) (s₀ : Inputs) (i x : PTm n)
@@ -141,19 +132,15 @@ theorem node_centre_cap (g : Grid) (s₀ : Inputs) (i x : PTm n)
       (fact (scalarAt (movingSource (liftInputs s₀) (lift (blockOrder g))).horizon (nodeInput g i x))*
         centreCap s₀ x) := by
   let k := integerCutoff g i x
-  have src : Γ ⊢[PRAAx] source (scalarAt (lift s₀.leftModulus) (pairT k x)) (scalarAt (lift s₀.twist) (pairT k x)) := by
-    simpa only [subst_source, scalarAt] using source_at_packed s₀.leftModulus s₀.twist k x srcF
-  have h := moving_centre_cap (liftInputs s₀) (lift (blockOrder g)) (pairT k x) src
   have eC : Γ ⊢[PRAAx] cap (scalarAt (lift s₀.leftModulus) (pairT k x)) (scalarAt (lift s₀.twist) (pairT k x))
       (scalarAt (lift s₀.length) (pairT k x)) ≐ centreCap s₀ x := by
-    unfold centreCap
-    show Γ ⊢[PRAAx] cap (scalarAt (scalarAt s₀.leftModulus (sndT (var 0))) (pairT k x))
-      (scalarAt (scalarAt s₀.twist (sndT (var 0))) (pairT k x))
-      (scalarAt (scalarAt s₀.length (sndT (var 0))) (pairT k x)) ≐ _
+    unfold centreCap lift
     ipra_congr (cap (var 0) (var 1) (var 2) : PTm 3)
       with [at_cutoff_field s₀.leftModulus k x, at_cutoff_field s₀.twist k x, at_cutoff_field s₀.length k x]
       using [subst_uniformCenterCap]
-  exact le_congr (.eqRefl _) (congrMul (.eqRefl _) eC) h
+  exact le_congr (.eqRefl _) (congrMul (.eqRefl _) eC)
+    (moving_centre_cap (liftInputs s₀) (lift (blockOrder g)) (pairT k x)
+      (by simpa only [subst_source, scalarAt, liftInputs] using source_at_packed s₀.leftModulus s₀.twist k x srcF))
 
 /-! ### The uniform density cap -/
 
@@ -165,22 +152,20 @@ theorem uniform_node_density_cap (g : Grid) (s₀ : Inputs) (i x L : PTm n)
     (hL : Γ ⊢[PRAAx] le (nodeNum g i x) (pw two L*nodeDen g x)) :
     Γ ⊢[PRAAx] bounded (nodeDensity g (liftInputs s₀) (lift (blockOrder g)) i x)
       (nodeNum g i x*(two+L+centreCap s₀ x)) (nodeDen g x) := by
-  let S := liftInputs s₀
-  let t := lift (blockOrder g)
   have ready := node_ready_at (Γ := Γ) g s₀ i x clock srcF.andE₁
-  let data := movingSource S t
+  let data := movingSource (liftInputs s₀) (lift (blockOrder g))
   let X := nodeInput g i x
   let a := nodeNum g i x
   let v := scalarAt g.gridClock x
   let b := nodeDen g x
   let j := scalarAt g.nearOrder x
   let Db := unit (scalarAt g.barrierClock x)
-  let cpos := scalarAt (movingPos S t) X
-  let m := meshFactor (scalarAt (nodeLog S t) X) v
+  let cpos := scalarAt (movingPos (liftInputs s₀) (lift (blockOrder g))) X
+  let m := meshFactor (scalarAt (nodeLog (liftInputs s₀) (lift (blockOrder g))) X) v
   let N := fractionalNeg data a b m X cpos
   let Q := fractionalDen data a X
   let G := monus (Q*barrier a b j (succ (j+succ j)) Db+Db*N)
-    (Db*fractionalPos data a b (rightCutoff a b) X (scalarAt (movingNeg S t) X))
+    (Db*fractionalPos data a b (rightCutoff a b) X (scalarAt (movingNeg (liftInputs s₀) (lift (blockOrder g))) X))
   let h := phi (scalarAt data.modulus X)
   let F := fact (scalarAt data.horizon X)
   let Cx := centreCap s₀ x
@@ -188,18 +173,13 @@ theorem uniform_node_density_cap (g : Grid) (s₀ : Inputs) (i x L : PTm n)
   have ha : Γ ⊢[PRAAx] le b a := le_add_right _ _
   have hb : Γ ⊢[PRAAx] le one b := unit_positive v
   have hh : Γ ⊢[PRAAx] le one h := totient_positive _ ready.andE₂.andE₁
-  have hF : Γ ⊢[PRAAx] le one F := GammaEulerMesh.factorial_positive _
-  have hQ : Γ ⊢[PRAAx] le one Q :=
-    positive_product _ _ (positive_product _ _
-      (positive_product _ _ hh (le_trans hb ha)) (GammaEulerMesh.factorial_positive _)) hF
-  have hc : Γ ⊢[PRAAx] le cpos (F*Cx) := node_centre_cap g s₀ i x srcF
   -- `ℓ + φ c₊ ≤ φ F (L + C)`
   have inner : Γ ⊢[PRAAx] le (fractionalLog a b m F+h*cpos) (h*F*(L+Cx)) := by
     ipra_le sl (fractional_log_cap a b m F L hb (dyadic_mesh_factor _ v ready.andE₁).andE₁ hL)+
-      𝔞 L*𝔞 F*sl hh+𝔞 h*sl hc
+      𝔞 L*𝔞 F*sl hh+𝔞 h*sl (node_centre_cap g s₀ i x srcF)
   -- `N ≤ Q (L + C)`
   have hN : Γ ⊢[PRAAx] le N (Q*(L+Cx)) :=
-    le_congr (.eqRefl _) (by dsimp only [Q]; unfold fractionalDen; dsimp only [h, F]; ipra_ring)
+    le_congr (.eqRefl _) (by dsimp only [Q, fractionalDen, h, F]; ipra_ring)
       (mul_le_mul_left (a*fact (scalarAt data.cutoff X)) inner)
   -- `G ≤ D Q (2 + L + C)`
   have hG : Γ ⊢[PRAAx] le G (Db*Q*C) :=
@@ -207,7 +187,8 @@ theorem uniform_node_density_cap (g : Grid) (s₀ : Inputs) (i x L : PTm n)
       (le_congr (.eqRefl _) (by dsimp only [C]; ipra_ring)
         (add_le_add₂ (mul_le_mul_left Q (barrier_bounds a b j _ Db ha).andE₁) (mul_le_mul_left Db hN)))
   exact radius_cap (a*G) (b*Db*Q) (a*C) b
-    (Common.one_le_mul _ _ (Common.one_le_mul _ _ hb (unit_positive _)) hQ) hb (by ipra_le 𝔞 a*𝔞 b*sl hG)
+    (by dsimp only [Q, fractionalDen]; ipra_pos [hb, unit_positive _, hh, le_trans hb ha]) hb
+    (by ipra_le 𝔞 a*𝔞 b*sl hG)
 
 /-! ### The node density as a row program -/
 
@@ -234,12 +215,11 @@ theorem node_density_window (g : Grid) (s₀ : Inputs) (M : PTm 1) (N x : PTm n)
     (unitAtNodes : Γ ⊢[PRAAx] guardRows g (le one M) N x)
     (scalar : Γ ⊢[PRAAx] guardRows g (scalarAtCutoff (liftInputs s₀) (lift (blockOrder g)) M) N x) :
     Γ ⊢[PRAAx] positiveTerms (nodeDensityBody g s₀) N x := by
-  have hq : Γ ⊢[PRAAx] le one (scalarAt s₀.leftModulus x) := srcF.andE₁
   unfold positiveTerms
-  ipra_enter [hi] with [srcF, srcG, floor, clock, hq]
+  ipra_enter [hi] with [srcF, srcG, floor, clock]
     using [subst_source, subst_scalarAt, subst_integerCutoff, PTm.subst_zero]
   rw [node_density_body_at]
-  exact (node_density_positive g _ _ (var 0) _ (node_ready_at g s₀ (var 0) _ clock hq)
+  exact (node_density_positive g _ _ (var 0) _ (node_ready_at g s₀ (var 0) _ clock srcF.andE₁)
     (node_power_fixed g s₀ M (var 0) _ srcF srcG floor (unitAtNodes.allOpen.wk.impE hi)
       (scalar.allOpen.wk.impE hi))).andE₁
 

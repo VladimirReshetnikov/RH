@@ -104,32 +104,17 @@ theorem node_exp_at (g : Grid) (s₀ : Inputs) (x : PTm n) :
 /-- `2^(⌈log₂ m⌉ ∸ 1) ≤ m ≤ 2 · 2^(⌈log₂ m⌉ ∸ 1)` for `m ≥ 1`. -/
 theorem dyadic_anchor (m : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
     Γ ⊢[PRAAx] le (pw two (pred (binaryLength m))) m ⋏ le m (two*pw two (pred (binaryLength m))) := by
-  have hc := binary_length_correct (Γ := Γ) m
-  refine .orE (zero_or_succ (binaryLength m)) ?_ ?_
-  · have h : ((binaryLength m ≐ zero) :: Γ) ⊢[PRAAx] binaryLength m ≐ zero := Prf.hyp0
-    have e0 : ((binaryLength m ≐ zero) :: Γ) ⊢[PRAAx] pw two (pred (binaryLength m)) ≐ one :=
-      (congrAp2 powF ((congrPred h).eqTrans pred_zero) (.eqRefl two)).eqTrans (pw_zero two)
-    have e1 : ((binaryLength m ≐ zero) :: Γ) ⊢[PRAAx] pw two (binaryLength m) ≐ one :=
-      (congrAp2 powF h (.eqRefl two)).eqTrans (pw_zero two)
-    have up : ((binaryLength m ≐ zero) :: Γ) ⊢[PRAAx] le m one := le_congr (.eqRefl _) e1 hc.andE₁.wk
-    have two1 : ((binaryLength m ≐ zero) :: Γ) ⊢[PRAAx] le one (two*one) := by ipra_le 1
-    exact .andI (le_congr e0.eqSymm (.eqRefl _) hm.wk)
-      (le_congr (.eqRefl _) (congrMul (.eqRefl two) e0.eqSymm) (le_trans up two1))
-  · have h : ((binaryLength m ≐ succ (pred (binaryLength m))) :: Γ) ⊢[PRAAx]
-        binaryLength m ≐ succ (pred (binaryLength m)) := Prf.hyp0
-    have e1 : ((binaryLength m ≐ succ (pred (binaryLength m))) :: Γ) ⊢[PRAAx]
-        pw two (binaryLength m) ≐ two*pw two (pred (binaryLength m)) :=
-      (congrAp2 powF h (.eqRefl two)).eqTrans ((pw_succ two _).eqTrans (mul_comm _ _))
-    have up := le_congr (.eqRefl _) e1 hc.andE₁.wk
-    have hq : ((binaryLength m ≐ succ (pred (binaryLength m))) :: Γ) ⊢[PRAAx]
-        lt (pred (binaryLength m)) (binaryLength m) :=
-      lt_congr (.eqRefl _) h.eqSymm (le_refl (succ (pred (binaryLength m))))
-    have minimal := binary_length_minimal m _ hq
-    have low : ((binaryLength m ≐ succ (pred (binaryLength m))) :: Γ) ⊢[PRAAx]
-        le (pw two (pred (binaryLength m))) m := by
-      refine .orE (lt_or_le (pw two (pred (binaryLength m))) m) (le_of_lt Prf.hyp0) ?_
-      exact .botE _ (minimal.wk.impE Prf.hyp0)
-    exact .andI low up
+  have hc := (binary_length_correct (Γ := Γ) m).andE₁
+  ipra_cases (zero_or_succ (binaryLength m)) as [h, h] with [hm, hc]
+  · ipra_rw [h, pred_zero, pw_zero two]
+    ipra_rw [h, pw_zero two] at hc
+    exact .andI hm (le_trans hc (by ipra_le 1))
+  · ipra_rw [h, pw_succ two _] at hc
+    refine .andI ?_ (le_congr (.eqRefl _) (by ipra_ring) hc)
+    ipra_cases (lt_or_le (pw two (pred (binaryLength m))) m) as [hlt, hle] with [h]
+    · exact le_of_lt hlt
+    · exact .botE _ ((binary_length_minimal m _
+        (lt_congr (.eqRefl _) h.eqSymm (le_refl (succ (pred (binaryLength m)))))).impE hle)
 
 /-! ### The grid -/
 
@@ -210,27 +195,21 @@ theorem node_anchor_room (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (x : PTm n) 
     Γ ⊢[PRAAx] anchorRoom (nodeGrid g s₀ c T P) (nodeExp g s₀) x := by
   have da := dyadic_anchor (Γ := Γ) (succ (scalarAt (blockFloor g s₀) x)) (Common.one_le_succ _)
   rw [← node_exp_at g s₀ x] at da
-  have em : Γ ⊢[PRAAx] monus (succ (succ (scalarAt (blockFloor g s₀) x))) two ≐ scalarAt (blockFloor g s₀) x :=
-    (congrMonus (by ipra_ring : Γ ⊢[PRAAx] succ (succ (scalarAt (blockFloor g s₀) x)) ≐
-      scalarAt (blockFloor g s₀) x+two) (.eqRefl two)).eqTrans (add_monus _ _)
   have eo : Γ ⊢[PRAAx] scalarAt (nodeGrid g s₀ c T P).offset x+pw two (scalarAt g.gridClock x) ≐
       pw two (scalarAt g.gridClock x)*succ (scalarAt (blockFloor g s₀) x) := by
     show Γ ⊢[PRAAx] scalarAt (fixedGrid g s₀).offset x+pw two (scalarAt g.gridClock x) ≐ _
     rw [fixed_offset_at, fixed_anchor_at]
-    exact (congrAdd (congrMul (.eqRefl _) em) (.eqRefl _)).eqTrans (by ipra_ring)
-  have ep : Γ ⊢[PRAAx] pw two (scalarAt g.gridClock x+scalarAt (nodeExp g s₀) x) ≐
-      pw two (scalarAt g.gridClock x)*pw two (scalarAt (nodeExp g s₀) x) := pw_add two _ _
+    exact (congrAdd (congrMul (.eqRefl _)
+      ((congrMonus (by ipra_ring : Γ ⊢[PRAAx] succ (succ (scalarAt (blockFloor g s₀) x)) ≐
+        scalarAt (blockFloor g s₀) x+two) (.eqRefl two)).eqTrans (add_monus _ _))) (.eqRefl _)).eqTrans
+      (by ipra_ring)
   unfold anchorRoom
   show Γ ⊢[PRAAx] le (pw two (scalarAt g.gridClock x+scalarAt (nodeExp g s₀) x))
       (scalarAt (nodeGrid g s₀ c T P).offset x+pw two (scalarAt g.gridClock x)) ⋏
     le (scalarAt (nodeGrid g s₀ c T P).offset x+pw two (scalarAt g.gridClock x))
       (two*pw two (scalarAt g.gridClock x+scalarAt (nodeExp g s₀) x))
-  refine .andI (le_congr ep.eqSymm eo.eqSymm (mul_le_mul_left _ da.andE₁)) ?_
-  exact le_congr eo.eqSymm
-    ((by ipra_ring : Γ ⊢[PRAAx] pw two (scalarAt g.gridClock x)*(two*pw two (scalarAt (nodeExp g s₀) x)) ≐
-      two*(pw two (scalarAt g.gridClock x)*pw two (scalarAt (nodeExp g s₀) x))).eqTrans
-      (congrMul (.eqRefl two) ep.eqSymm))
-    (mul_le_mul_left _ da.andE₂)
+  exact .andI (le_congr (pw_add two _ _).eqSymm eo.eqSymm (mul_le_mul_left _ da.andE₁))
+    (le_congr eo.eqSymm (by ipra_rw [pw_add two _ _]; ipra_ring) (mul_le_mul_left _ da.andE₂))
 
 /-- **The clock guard** `v + r ≤ p`. -/
 theorem node_clock_room (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (x : PTm n) :
@@ -247,10 +226,10 @@ theorem node_source_ready (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (x : PTm n)
     Γ ⊢[PRAAx] sourceReady (nodeGrid g s₀ c T P) x := by
   have clock := node_clock_room (Γ := Γ) g s₀ c T P x
   unfold clockRoom at clock
-  have mesh : Γ ⊢[PRAAx] scalarAt (GammaEulerConstantName.mesh (nodeLogClock g s₀ c T P)) x ≐
-      GammaEulerConstantName.mesh (scalarAt (nodeLogClock g s₀ c T P) x) := by
-    simp only [scalarAt, GammaEulerConstantName.subst_mesh]; exact .eqRefl _
-  exact .andI (le_trans (le_add_right _ _) clock) (.andI srcF.andE₁ (.andI hv mesh))
+  refine .andI (le_trans (le_add_right _ _) clock) (.andI srcF.andE₁ (.andI hv ?_))
+  show Γ ⊢[PRAAx] scalarAt (GammaEulerConstantName.mesh (nodeLogClock g s₀ c T P)) x ≐
+    GammaEulerConstantName.mesh (scalarAt (nodeLogClock g s₀ c T P) x)
+  simp only [scalarAt, GammaEulerConstantName.subst_mesh]; exact .eqRefl _
 
 /-! ### The clocks of the node comparison -/
 
@@ -270,14 +249,12 @@ theorem node_kernel_clock_paid (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (x : P
     Γ ⊢[PRAAx] le (windowKernelClock (anchorGrid (nodeGrid g s₀ c T P) (nodeExp g s₀)) c (scalarAt T x) (scalarAt P x)
         (windowBound (anchorGrid (nodeGrid g s₀ c T P) (nodeExp g s₀)) x) x)
       (scalarAt (anchorGrid (nodeGrid g s₀ c T P) (nodeExp g s₀)).kernelClock x) := by
-  have hk : scalarAt (g.kernelClock+freeKernelRaise g c T P+nodeDecayRaise g s₀ c T P) x =
-      scalarAt g.kernelClock x+windowKernelClock g c (scalarAt T x) (scalarAt P x) (windowBound g x) x+
-        scalarAt (nodeDecayRaise g s₀ c T P) x := by
-    rw [← free_kernel_raise_at g c T P x]
-    simp only [scalarAt, PTm.subst_add]
   show Γ ⊢[PRAAx] le (windowKernelClock g c (scalarAt T x) (scalarAt P x) (windowBound g x) x)
     (scalarAt (g.kernelClock+freeKernelRaise g c T P+nodeDecayRaise g s₀ c T P) x)
-  rw [hk]
+  rw [show scalarAt (g.kernelClock+freeKernelRaise g c T P+nodeDecayRaise g s₀ c T P) x =
+      scalarAt g.kernelClock x+windowKernelClock g c (scalarAt T x) (scalarAt P x) (windowBound g x) x+
+        scalarAt (nodeDecayRaise g s₀ c T P) x by
+    rw [← free_kernel_raise_at g c T P x]; simp only [scalarAt, PTm.subst_add]]
   exact le_trans (le_add_left _ _) (le_add_right _ _)
 
 /-! ### The horizon -/
@@ -287,20 +264,14 @@ theorem node_grid_room (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (x : PTm n)
     (hu : Γ ⊢[PRAAx] le one (scalarAt g.shiftNumerator x)) :
     Γ ⊢[PRAAx] gridRoom (nodeGrid g s₀ c T P)
       (scheduleFloor (constantCap c) (contSlack g c) (scalarAt T x) (scalarAt P x) zero x) x := by
-  have hF := demand_floor (Γ := Γ) (constantCap c) (contSlack g c) T P x
-  have hd : Γ ⊢[PRAAx] le (pw two (baseDoublings g (scheduleFloor (constantCap c) (contSlack g c) (scalarAt T x)
-      (scalarAt P x) zero x) x)) (pw two (baseDoublings g (scalarAt (joinBound g c T P) x) x)) :=
-    pw_le_pw_exp Common.one_le_two (base_doublings_mono g _ _ x hF)
-  have big := mul_le_mul_left two (mul_le_mul_right
-    (nodeDen g x*meshFactor (scalarAt (nodeLogClock g s₀ c T P) x) (scalarAt g.gridClock x)) hd)
-  have hH : Γ ⊢[PRAAx] le (two*(pw two (baseDoublings g (scalarAt (joinBound g c T P) x) x)*
-      (nodeDen g x*meshFactor (scalarAt (nodeLogClock g s₀ c T P) x) (scalarAt g.gridClock x))))
-      (nodeHorizonAt g s₀ c T P x) := le_add_left _ _
   have hH' : Γ ⊢[PRAAx] le (nodeHorizonAt g s₀ c T P x) (fact (scalarAt (nodeGrid g s₀ c T P).source.horizon x)) := by
     show Γ ⊢[PRAAx] le _ (fact (scalarAt (nodeHorizonAt g s₀ c T P (var 0)) x))
     rw [node_horizon_at]
     exact le_fact _
-  exact .andI hu (le_trans big (le_trans hH hH'))
+  exact .andI hu (le_trans (mul_le_mul_left two (mul_le_mul_right _
+    (pw_le_pw_exp Common.one_le_two (base_doublings_mono g _ _ x
+      (demand_floor (Γ := Γ) (constantCap c) (contSlack g c) T P x)))))
+    (le_trans (le_add_left _ _) hH'))
 
 /-- **The grid guards on the schedule**, from `1 ≤ u`. -/
 theorem node_schedule_guards (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (x : PTm n)
@@ -312,12 +283,9 @@ theorem node_schedule_guards (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (x : PTm
             (succ (var 0)) (Syn.shift x)) (Syn.shift x))
         (var 0) (Syn.shift x)) := by
   have room := node_grid_room g s₀ c T P x hu
-  have room' : (lt (var 0) (Syn.shift (scalarAt T x)) :: Γ.map Fm.shift) ⊢[PRAAx]
-      gridRoom (nodeGrid g s₀ c T P) (scheduleFloor (constantCap c) (contSlack g c) (Syn.shift (scalarAt T x))
-        (Syn.shift (scalarAt P x)) zero (Syn.shift x)) (Syn.shift x) := by
-    simpa only [Fm.shift, subst_gridRoom, subst_scheduleFloor, PTm.subst_zero, Syn.shift] using room.shift.wk
-  exact .allI (.impI (stage_guards (nodeGrid g s₀ c T P) (constantCap c) (contSlack g c) _ _ (var 0) (Syn.shift x)
-    Prf.hyp0 room'))
+  unfold onSchedule
+  ipra_enter [hlt] with [room] using [subst_gridRoom, subst_scheduleFloor, PTm.subst_zero]
+  exact stage_guards (nodeGrid g s₀ c T P) (constantCap c) (contSlack g c) _ _ (var 0) (Syn.shift x) hlt room
 
 /-- **The horizon inequality of the log guard** at every window of a stage `t ≤ T` of the schedule. -/
 theorem node_horizon_room (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (Tn Pn t x : PTm n)
@@ -326,16 +294,13 @@ theorem node_horizon_room (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (Tn Pn t x 
     Γ ⊢[PRAAx] horizonRoom (anchorGrid (nodeGrid g s₀ c T P) (nodeExp g s₀))
       (inst3 (windowProgram (anchoredStage (nodeGrid g s₀ c T P) (nodeExp g s₀)) (constantCap c)) t
         (horizon (demand (constantCap c) (contSlack g c)) Tn Pn t x) x) x := by
-  have hN := anchored_window_le (nodeGrid g s₀ c T P) (nodeExp g s₀) (constantCap c) (contSlack g c) Tn Pn t x
-    (scalarAt (joinBound g c T P) x) ht hF
-  have hH : Γ ⊢[PRAAx] le (GammaEulerConstantName.mesh (scalarAt (nodeGrid g s₀ c T P).logClock x)*
-      succ (num 4*pw two (baseDoublings g (scalarAt (joinBound g c T P) x) x)))
-      (scalarAt (nodeGrid g s₀ c T P).source.horizon x) := by
-    show Γ ⊢[PRAAx] le _ (scalarAt (nodeHorizonAt g s₀ c T P (var 0)) x)
-    rw [node_horizon_at]
-    exact le_add_right _ _
-  exact anchored_horizon_of (nodeGrid g s₀ c T P) (nodeExp g s₀) (scalarAt (joinBound g c T P) x) _ x _
-    (node_clock_room g s₀ c T P x) (node_anchor_room g s₀ c T P x) hN hH (le_succ_self _)
+  refine anchored_horizon_of (nodeGrid g s₀ c T P) (nodeExp g s₀) (scalarAt (joinBound g c T P) x) _ x _
+    (node_clock_room g s₀ c T P x) (node_anchor_room g s₀ c T P x)
+    (anchored_window_le (nodeGrid g s₀ c T P) (nodeExp g s₀) (constantCap c) (contSlack g c) Tn Pn t x
+      (scalarAt (joinBound g c T P) x) ht hF) ?_ (le_succ_self _)
+  show Γ ⊢[PRAAx] le _ (scalarAt (nodeHorizonAt g s₀ c T P (var 0)) x)
+  rw [node_horizon_at]
+  exact le_add_right _ _
 
 /-- **The horizon inequality on the schedule** (the hypothesis `hH` of `schedule_nodes`). -/
 theorem node_schedule_horizon (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (x : PTm n) :
@@ -345,11 +310,9 @@ theorem node_schedule_horizon (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (x : PT
           (Syn.shift (scalarAt P x)) (var 0) (Syn.shift x))
         (Syn.shift x)) := by
   have hF := demand_floor (Γ := Γ) (constantCap c) (contSlack g c) T P x
-  have hF' : (lt (var 0) (Syn.shift (scalarAt T x)) :: Γ.map Fm.shift) ⊢[PRAAx]
-      le (scheduleFloor (constantCap c) (contSlack g c) (Syn.shift (scalarAt T x)) (Syn.shift (scalarAt P x)) zero
-        (Syn.shift x)) (scalarAt (joinBound g c T P) (Syn.shift x)) := by
-    simpa only [Fm.shift, subst_le, subst_scheduleFloor, subst_scalarAt, PTm.subst_zero, Syn.shift] using hF.shift.wk
-  exact .allI (.impI (node_horizon_room g s₀ c T P _ _ (succ (var 0)) (Syn.shift x) Prf.hyp0 hF'))
+  unfold onSchedule
+  ipra_enter [hlt] with [hF] using [subst_scheduleFloor, subst_scalarAt, PTm.subst_zero]
+  exact node_horizon_room g s₀ c T P _ _ (succ (var 0)) (Syn.shift x) hlt hF
 
 #print axioms dyadic_anchor
 #print axioms node_anchor_room
