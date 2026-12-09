@@ -75,7 +75,6 @@ open SlackScheduleProgram (le_monus_of_add_le)
 open SubstPairLemmas (subst_pair_scale_floor)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
 
 /-- **The three statements on the frozen block grid at the datum**: its source is ready, it has the
 near rows on the largest window of the schedule, and the factorial horizon pays the largest
@@ -93,41 +92,23 @@ theorem nodes_base_inputs (g : Grid) (s₀ : Inputs) (M : PTm 1) (cap : PTm 2) (
       (Γ ⊢[PRAAx] nearRows (nodesGrid g s₀ cap extra T P) (nodesWindow g s₀ cap extra T P x) x) ∧
       (Γ ⊢[PRAAx] gridRoom (nodesGrid g s₀ cap extra T P)
         (scheduleFloor cap extra (scalarAt T x) (scalarAt P x) zero x) x) := by
-  have all : [cofinalGuard g s₀ M] ⊢[PRAAx]
-      (source (liftInputs s₀).leftModulus (liftInputs s₀).twist ⋏
-        source (liftInputs s₀).rightModulus (liftInputs s₀).twist ⋏
-        le (cutoffWithPlaces (liftInputs s₀) (lift (blockOrder g))) cutoffCoordinate ⋏
-        le one M ⋏ scalarAtCutoff (liftInputs s₀) (lift (blockOrder g)) M) := Prf.hyp0
-  have guard := node_guards subst_pair_scale_floor g s₀ (demandProgram cap extra T P) M
-    (nodesWindow g s₀ cap extra T P x) x srcF srcG unitAtNodes scalar
-  have hd : Γ ⊢[PRAAx] le
-      (largestDoublings (chosenGrid g s₀ (demandProgram cap extra T P) (blockFloor g s₀)) s₀
-        (representative g (demandProgram cap extra T P) (blockFloor g s₀)) cap extra
-        (scalarAt T x) (scalarAt P x) x)
-      (baseDoublings g (scalarAt (demandProgram cap extra T P) x) x) :=
-    base_doublings_mono (frozenGrid g s₀ (demandProgram cap extra T P) (blockFloor g s₀)) _ _ x
-      (demand_floor cap extra T P x)
-  have below : Γ ⊢[PRAAx] le
-      (succ (largestDoublings (chosenGrid g s₀ (demandProgram cap extra T P) (blockFloor g s₀)) s₀
-        (representative g (demandProgram cap extra T P) (blockFloor g s₀)) cap extra
-        (scalarAt T x) (scalarAt P x) x))
-      (scalarAt (blockNumber g (demandProgram cap extra T P) (blockFloor g s₀)) x) := by
-    rw [block_number_at]; exact Order.succ_le_succ (le_trans hd (le_add_right _ _))
-  refine ⟨?_, ?_, ?_⟩
-  · exact frozen_ready g s₀ (demandProgram cap extra T P) (blockFloor g s₀) x
-      (left_modulus_of_guard (frozenGrid g s₀ (demandProgram cap extra T P) (blockFloor g s₀)) s₀
-        (cofinalGuard g s₀ M) _ x all.andE₁ guard
-        (Common.one_le_mul _ _ (pw_one_le Common.one_le_two _) (pw_one_le Common.one_le_two _))) hv
-  · exact block_largest_rows (chosenGrid g s₀ (demandProgram cap extra T P) (blockFloor g s₀)) s₀
-      (representative g (demandProgram cap extra T P) (blockFloor g s₀)) M (cofinalGuard g s₀ M)
+  let F := demandProgram cap extra T P; let L := blockFloor g s₀
+  have all : [cofinalGuard g s₀ M] ⊢[PRAAx] cofinalGuard g s₀ M := Prf.hyp0
+  unfold cofinalGuard NearRowsBlockGrid.nodeGuard at all
+  have guard := node_guards subst_pair_scale_floor g s₀ F M (nodesWindow g s₀ cap extra T P x) x srcF srcG unitAtNodes scalar
+  have hd : Γ ⊢[PRAAx] le (largestDoublings (chosenGrid g s₀ F L) s₀ (representative g F L) cap extra
+      (scalarAt T x) (scalarAt P x) x) (baseDoublings g (scalarAt F x) x) :=
+    base_doublings_mono (frozenGrid g s₀ F L) _ _ x (demand_floor cap extra T P x)
+  exact ⟨frozen_ready g s₀ F L x
+      (left_modulus_of_guard (frozenGrid g s₀ F L) s₀ (cofinalGuard g s₀ M) _ x all.andE₁ guard
+        (Common.one_le_mul _ _ (pw_one_le Common.one_le_two _) (pw_one_le Common.one_le_two _))) hv,
+    block_largest_rows (chosenGrid g s₀ F L) s₀ (representative g F L) M (cofinalGuard g s₀ M)
       cap extra (scalarAt T x) (scalarAt P x) x
       all.andE₁ all.andE₂.andE₁ all.andE₂.andE₂.andE₁ all.andE₂.andE₂.andE₂.andE₁
       all.andE₂.andE₂.andE₂.andE₂ guard
-      (chosen_cutoff_cap g s₀ (demandProgram cap extra T P) (blockFloor g s₀) _ x hd)
-      (chosen_low g s₀ (demandProgram cap extra T P) (blockFloor g s₀) x)
-      (chosen_start_room g s₀ (demandProgram cap extra T P) (blockFloor g s₀) x)
-      (chosen_demand_room g s₀ (demandProgram cap extra T P) (blockFloor g s₀) _ x hd)
-  · exact frozen_room g s₀ (demandProgram cap extra T P) (blockFloor g s₀) _ x hu below
+      (chosen_cutoff_cap g s₀ F L _ x hd) (chosen_low g s₀ F L x)
+      (chosen_start_room g s₀ F L x) (chosen_demand_room g s₀ F L _ x hd),
+    frozen_room g s₀ F L _ x hu (by rw [block_number_at]; exact Order.succ_le_succ (le_trans hd (le_add_right _ _)))⟩
 
 /-- **The schedule inputs of the continuation chain on the frozen block grid**: the density inputs
 of every stage `t < T(x)`, the grid guards of every stage `t < T(x)`, and the source and the near
@@ -171,30 +152,21 @@ dyadic denominator `b₀`, and `offsetRoom` (`o₀ ≤ b₀`) derives every form
 theorem nodes_offset_room_false (g : Grid) (s₀ : Inputs) (cap : PTm 2) (extra : PTm 3)
     (T P : PTm 1) (x : PTm n) (φ : Fm PTm n)
     (h : Γ ⊢[PRAAx] offsetRoom (nodesGrid g s₀ cap extra T P) x) : Γ ⊢[PRAAx] φ := by
-  have h' : Γ ⊢[PRAAx] le
-      (pw two (scalarAt (chosenClock g s₀ (demandProgram cap extra T P) (blockFloor g s₀)) x)*
-        monus (scalarAt (representative g (demandProgram cap extra T P) (blockFloor g s₀)) x) two)
-      (pw two (scalarAt (chosenClock g s₀ (demandProgram cap extra T P) (blockFloor g s₀)) x)) := by
-    rw [← offset_at g s₀ (demandProgram cap extra T P) (blockFloor g s₀) x]; exact h
-  have hE : Γ ⊢[PRAAx] le two (scalarAt (scaleExponent g) x) := exponent_two g x
-  have hM : Γ ⊢[PRAAx] le one (scalarAt (blockNumber g (demandProgram cap extra T P) (blockFloor g s₀)) x) := by
-    rw [block_number_at]; exact Common.one_le_succ _
-  have hexp : Γ ⊢[PRAAx] le two (scalarAt (scaleExponent g) x*
-      scalarAt (blockNumber g (demandProgram cap extra T P) (blockFloor g s₀)) x) := by
-    ipra_le sl hE*𝔞 (scalarAt (blockNumber g (demandProgram cap extra T P) (blockFloor g s₀)) x)+2*sl hM
-  have four : Γ ⊢[PRAAx] pw two two ≐ two+two :=
-    ((pw_succ two one).eqTrans (congrMul (pw_one two) (.eqRefl two))).eqTrans (by ipra_ring)
-  have h4 : Γ ⊢[PRAAx] le (two+two)
-      (scalarAt (representative g (demandProgram cap extra T P) (blockFloor g s₀)) x) := by
+  let F := demandProgram cap extra T P; let L := blockFloor g s₀
+  let b := pw two (scalarAt (chosenClock g s₀ F L) x)
+  have h' : Γ ⊢[PRAAx] le (b*monus (scalarAt (representative g F L) x) two) b := by
+    rw [← offset_at g s₀ F L x]; exact h
+  have hM : Γ ⊢[PRAAx] le one (scalarAt (blockNumber g F L) x) := by rw [block_number_at]; exact Common.one_le_succ _
+  have hexp : Γ ⊢[PRAAx] le two (scalarAt (scaleExponent g) x*scalarAt (blockNumber g F L) x) := by
+    ipra_le! with [exponent_two g x, hM]
+  have h4 : Γ ⊢[PRAAx] le (two+two) (scalarAt (representative g F L) x) := by
     rw [representative_at]
-    exact le_congr four (.eqRefl _) (pw_le_pw_exp Common.one_le_two hexp)
-  have hm := le_monus_of_add_le h4
-  have hb : Γ ⊢[PRAAx] le one
-      (pw two (scalarAt (chosenClock g s₀ (demandProgram cap extra T P) (blockFloor g s₀)) x)) :=
-    pw_one_le Common.one_le_two _
-  exact not_succ_le_self
-    (pw two (scalarAt (chosenClock g s₀ (demandProgram cap extra T P) (blockFloor g s₀)) x)) φ
-    (by ipra_le sl h'+𝔞 (pw two (scalarAt (chosenClock g s₀ (demandProgram cap extra T P) (blockFloor g s₀)) x))*sl hm+sl hb)
+    exact le_congr (((pw_succ two one).eqTrans (congrMul (pw_one two) (.eqRefl two))).eqTrans (by ipra_ring))
+      (.eqRefl _) (pw_le_pw_exp Common.one_le_two hexp)
+  have hb : Γ ⊢[PRAAx] le one b := pw_one_le Common.one_le_two _
+  dsimp only [b] at h' hb
+  exact not_succ_le_self (pw two (scalarAt (chosenClock g s₀ F L) x)) φ
+    (by ipra_le! with [h', le_monus_of_add_le h4, hb])
 
 #print axioms nodes_base_inputs
 #print axioms nodes_schedule_inputs

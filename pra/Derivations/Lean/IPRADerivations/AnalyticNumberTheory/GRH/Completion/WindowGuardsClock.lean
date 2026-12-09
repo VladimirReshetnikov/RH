@@ -46,7 +46,6 @@ open SignedGammaWindowSelection.Grid (scalarAt)
 open WindowLogNode (logClockGuard kernelGuard)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
 
 /-! ### Powers of two -/
 
@@ -64,10 +63,9 @@ theorem unit_le_mul (a : PTm n) {v : PTm n} (hv : Γ ⊢[PRAAx] le one v) : Γ �
 theorem unit_five : Γ ⊢[PRAAx] unit (num 5 : PTm n) ≐ num 32 := pw_numeral 2 5
 
 /-- `3^a ≤ 2^(2a)`. -/
-theorem three_pow_le (a : PTm n) : Γ ⊢[PRAAx] le (pw (num 3) a) (unit (two*a)) := by
-  have h34 : Γ ⊢[PRAAx] le (num 3) (pw two two) :=
-    le_congr (.eqRefl _) (Common.pw_two two).eqSymm (by ipra_le 1)
-  exact le_congr (.eqRefl _) (pw_pow two two a) (pw_le_pw a h34)
+theorem three_pow_le (a : PTm n) : Γ ⊢[PRAAx] le (pw (num 3) a) (unit (two*a)) :=
+  le_congr (.eqRefl _) (pw_pow two two a)
+    (pw_le_pw a (le_congr (.eqRefl _) (Common.pw_two two).eqSymm (by ipra_le!)))
 
 /-- `a ≤ 2^a`. -/
 theorem le_unit_self (a : PTm n) : Γ ⊢[PRAAx] le a (unit a) :=
@@ -79,12 +77,9 @@ theorem three_pow_mul_le (a : PTm n) : Γ ⊢[PRAAx] le (pw (num 3) a*a) (unit (
     (Common.mul_le_mul (three_pow_le a) (le_unit_self a))
 
 /-- `7u ≤ 2^(u+3)`. -/
-theorem seven_le (u : PTm n) : Γ ⊢[PRAAx] le (num 7*u) (unit (u+num 3)) := by
-  have e : Γ ⊢[PRAAx] unit (u+num 3) ≐ unit u*num 8 :=
-    (unit_add u (num 3)).eqTrans (congrMul (.eqRefl _) (pw_numeral 2 3))
-  have h := le_unit_self (Γ := Γ) u
-  have r : Γ ⊢[PRAAx] le (num 7*u) (unit u*num 8) := by ipra_le 8*sl h+𝔞 u
-  exact le_congr (.eqRefl _) e.eqSymm r
+theorem seven_le (u : PTm n) : Γ ⊢[PRAAx] le (num 7*u) (unit (u+num 3)) :=
+  le_congr (.eqRefl _) ((unit_add u (num 3)).eqTrans (congrMul (.eqRefl _) (pw_numeral 2 3))).eqSymm
+    (by ipra_le! with [le_unit_self (Γ := Γ) u] : Γ ⊢[PRAAx] le (num 7*u) (unit u*num 8))
 
 /-- `3^V · 7u · 2^(S+4) ≤ 2^(2V + (u+3) + (S+4))`. -/
 theorem base_le (V u S : PTm n) :
@@ -103,10 +98,7 @@ theorem log_clock_guard (g₀ : Grid) (U S x Ub Sb : PTm n)
       (monus (scalarAt g₀.logClock x) (scalarAt g₀.gridClock x))) :
     Γ ⊢[PRAAx] logClockGuard g₀ U S x := by
   unfold logClockGuard
-  have hexp : Γ ⊢[PRAAx] le (two*(U+one)+(scalarAt g₀.shiftNumerator x+num 3)+succ (succ (succ (succ S))))
-      (monus (scalarAt g₀.logClock x) (scalarAt g₀.gridClock x)) := by
-    ipra_le sl hL+2*sl hU+sl hS
-  exact le_trans (base_le (U+one) _ S) (le_trans (unit_mono hexp) (unit_le_mul _ hv))
+  exact le_trans (base_le (U+one) _ S) (le_trans (unit_mono (by ipra_le! with [hL, hU, hS])) (unit_le_mul _ hv))
 
 /-! ### The kernel clock guard -/
 
@@ -119,36 +111,32 @@ theorem kernel_clock_guard (g₀ : Grid) (U K S x Ub Sb : PTm n)
     Γ ⊢[PRAAx] kernelGuard g₀ U K S x := by
   unfold kernelGuard
   -- `3^V · 7u · 2^(S+4) ≤ 2^q v'`
-  have e1 : Γ ⊢[PRAAx] le (two*(U+one)+(scalarAt g₀.shiftNumerator x+num 3)+succ (succ (succ (succ S))))
-      (scalarAt g₀.kernelClock x) := by
-    ipra_le sl hq+3*𝔞 K*(𝔞 Ub+1)+𝔞 Ub+1+2*sl hU+sl hS
   have g1 := le_trans (base_le (Γ := Γ) (U+one) (scalarAt g₀.shiftNumerator x) S)
-    (le_trans (unit_mono e1) (unit_le_mul _ hv))
+    (le_trans (unit_mono (by ipra_le! with [hq, hU, hS] : Γ ⊢[PRAAx] le _ (scalarAt g₀.kernelClock x)))
+      (unit_le_mul _ hv))
   -- `S + 4 ≤ q`
-  have g2 : Γ ⊢[PRAAx] le (succ (succ (succ (succ S)))) (scalarAt g₀.kernelClock x) := by
-    ipra_le sl hq+3*(𝔞 K+1)*(𝔞 Ub+1)+𝔞 (scalarAt g₀.shiftNumerator x)+sl hS+3
+  have g2 : Γ ⊢[PRAAx] le (succ (succ (succ (succ S)))) (scalarAt g₀.kernelClock x) := by ipra_le! with [hq, hS]
   -- `8(B'+1) ≤ 2^q`
   have hB := three_pow_mul_le (Γ := Γ) (K*(U+one))
   have hX := unit_positive (Γ := Γ) (num 3*(K*(U+one)))
-  have e3 : Γ ⊢[PRAAx] le (num 3*(K*(U+one))+num 5) (scalarAt g₀.kernelClock x) := by
-    ipra_le sl hq+3*𝔞 K*sl hU+3*(𝔞 Ub+1)+𝔞 (scalarAt g₀.shiftNumerator x)+𝔞 Sb+2
   have hW3 : Γ ⊢[PRAAx] le (unit (num 3*(K*(U+one)))*num 32) (unit (scalarAt g₀.kernelClock x)) :=
-    le_congr ((unit_add _ _).eqTrans (congrMul (.eqRefl _) unit_five)) (.eqRefl _) (unit_mono e3)
+    le_congr ((unit_add _ _).eqTrans (congrMul (.eqRefl _) unit_five)) (.eqRefl _)
+      (unit_mono (by ipra_le! with [hq, hU]))
   have g3 : Γ ⊢[PRAAx] le (num 8*(one+pw (num 3) (K*(U+one))*(K*(U+one))+one)) (unit (scalarAt g₀.kernelClock x)) := by
-    ipra_le sl hW3+8*sl hB+24*sl hX+8
+    ipra_le! with [hW3, hB, hX]
   -- `2(B+1) · 2^(S+2) · 2B' ≤ 2^q`
-  have hA := three_pow_mul_le (Γ := Γ) (U+one)
-  have hZ := unit_positive (Γ := Γ) (num 3*(U+one))
-  have e4 : Γ ⊢[PRAAx] le (num 3*(U+one)+num 3*(K*(U+one))+succ (succ S)+num 5) (scalarAt g₀.kernelClock x) := by
-    ipra_le sl hq+3*(𝔞 K+1)*sl hU+𝔞 (scalarAt g₀.shiftNumerator x)+sl hS
   have hW4 : Γ ⊢[PRAAx] le (unit (num 3*(U+one))*unit (num 3*(K*(U+one)))*unit (succ (succ S))*num 32)
       (unit (scalarAt g₀.kernelClock x)) :=
     le_congr ((unit_add _ _).eqTrans (congrMul ((unit_add _ _).eqTrans (congrMul (unit_add _ _) (.eqRefl _))) unit_five))
-      (.eqRefl _) (unit_mono e4)
+      (.eqRefl _) (unit_mono (by ipra_le! with [hq, hU, hS]))
+  have hAB := Common.mul_le_mul
+    (by ipra_le! with [three_pow_mul_le (Γ := Γ) (U+one), unit_positive (Γ := Γ) (num 3*(U+one))] :
+      Γ ⊢[PRAAx] le (one+pw (num 3) (U+one)*(U+one)+one) (num 3*unit (num 3*(U+one))))
+    (by ipra_le! with [hB, hX] :
+      Γ ⊢[PRAAx] le (one+pw (num 3) (K*(U+one))*(K*(U+one))) (two*unit (num 3*(K*(U+one)))))
   have g4 : Γ ⊢[PRAAx] le (two*(one+pw (num 3) (U+one)*(U+one)+one)*
       (unit (succ (succ S))*(two*(one+pw (num 3) (K*(U+one))*(K*(U+one)))))) (unit (scalarAt g₀.kernelClock x)) := by
-    ipra_le sl hW4+𝔞 (unit (succ (succ S)))*(8+24*sl hZ+20*sl hX+28*sl hZ*sl hX+
-      4*(2+𝔞 (unit (num 3*(U+one))))*sl hB+4*sl hA*(1+𝔞 (pw (num 3) (K*(U+one))*(K*(U+one)))))
+    ipra_le! with [hW4, hAB]
   exact .andI g1 (.andI g2 (.andI g3 g4))
 
 #print axioms log_clock_guard

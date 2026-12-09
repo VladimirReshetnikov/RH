@@ -121,7 +121,6 @@ open ContinuationAssemblyInputs (nodes_offset_room_false nodes_schedule_inputs)
 open SignedGammaWindowSelection.Grid (scalarAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
 
 /-! ### The grid and the schedule -/
 
@@ -177,13 +176,10 @@ theorem cont_radius_eq (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (cap : PTm 2) 
 theorem cont_saturation (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (x : PTm n)
     (hv : Γ ⊢[PRAAx] le one (scalarAt g.shiftDenominator x)) :
     Γ ⊢[PRAAx] kernelRoom (contGrid g s₀ c T P) (scalarAt T x) x := by
-  have e : scalarAt (T*(g.shiftNumerator*g.kernelDenominator)) x =
-      scalarAt T x*(scalarAt g.shiftNumerator x*scalarAt g.kernelDenominator x) := by
-    simp only [scalarAt, PTm.subst_mul]
   show Γ ⊢[PRAAx] le (scalarAt T x*(scalarAt g.shiftNumerator x*scalarAt g.kernelDenominator x))
     (scalarAt (T*(g.shiftNumerator*g.kernelDenominator)) x*(two*scalarAt g.shiftDenominator x))
-  rw [e]
-  ipra_le 𝔞 (scalarAt T x*(scalarAt g.shiftNumerator x*scalarAt g.kernelDenominator x))*(2*sl hv+1)
+  simp only [scalarAt, PTm.subst_mul] at hv ⊢
+  ipra_le! with [hv]
 
 /-- **The offset guard is false on the grid of the continuation.** -/
 theorem offset_room_false (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (x : PTm n) (φ : Fm PTm n)
@@ -258,11 +254,9 @@ theorem continuation_contradiction (g : Grid) (s₀ : Inputs) (M c T P : PTm 1) 
     Γ ⊢[PRAAx] φ := by
   obtain ⟨density, guards, last⟩ := nodes_schedule_inputs (saturatedGrid g T) s₀ M (constantCap c)
     (contSlack g c) T P x srcF srcG unitAtNodes scalar hu hv
-  have main := representative_stage_pole_contradiction (Γ := Γ) (contGrid g s₀ c T P) phase c G
-    (scalarAt T x) (scalarAt P x) x B φ
-  rw [cont_slack_eq] at main
-  exact main density germs guards nodes logGuards offset (cont_saturation g s₀ c T P x hv) hC₀ initial
-    last.andE₁ last.andE₂ hC hcan germ final hc witness
+  exact representative_stage_pole_contradiction (Γ := Γ) (contGrid g s₀ c T P) phase c G
+    (scalarAt T x) (scalarAt P x) x B φ density germs guards nodes logGuards offset
+    (cont_saturation g s₀ c T P x hv) hC₀ initial last.andE₁ last.andE₂ hC hcan germ final hc witness
 
 #print axioms cont_saturation
 #print axioms offset_room_false
