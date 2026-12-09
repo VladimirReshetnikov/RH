@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadDecayLogBase
+import IPRADerivations.Analysis.Inequalities.NonnegativeArithmetic.GeometricDecayBase
 import IPRADerivations.Foundations.PowerTactics
 
 /-!

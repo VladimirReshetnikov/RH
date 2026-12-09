@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadWeightLogEuler
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.BinomialThreeMultiple
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadDecayLogBridge
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderHarmonicBound
 import IPRADerivations.Foundations.PowerTactics
@@ -19,7 +19,7 @@ Write `S(K, F) = ∑_{1 ≤ j ≤ K} ⌊F / j⌋` (`Harmonic.S`) and `F = H!`. F
   `SpreadDecayLogBridge.baseThreeLower (M · b + 1) (M + 1) (logNum M F b) F`: the harmonic logarithm
   `L = logNum M F b / F` of `b` at the mesh `M` satisfies `(M b + 1) / (M + 1) ≤ 3 ^ L`.
 
-Proof. `term_bound` is `SpreadWeightLogEuler.succ_pw_multiple` with `F = j · (F / j)`
+Proof. `term_bound` is `BinomialThreeMultiple.succ_pw_multiple` with `F = j · (F / j)`
 (`dvd_fact`). `telescope` is a quantifier-free induction on `d` with `M`, `H` fixed; the guard
 `M + d ≤ H` is part of the formula. The step multiplies the left side by
 `((j + 1) / j) ^ F` and the right side by `3 ^ (F / j)`, with `j = M + d + 1`. For the range, write
@@ -44,7 +44,7 @@ open LeanProofs.IPRA.Analysis.Products (fact)
 open PrimeRemainderHarmonicBound (logNum)
 open SpreadDecayLogCore (one_le_three)
 open SpreadDecayLogBridge (baseThreeLower)
-open SpreadWeightLogEuler (succ_pw_multiple)
+open LeanProofs.IPRA.AnalyticNumberTheory.BinomialThreeMultiple (succ_pw_multiple)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -54,7 +54,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem term_bound (d' H : PTm n) (h : Γ ⊢[PRAAx] le (succ d') H) :
     Γ ⊢[PRAAx] le (pw (succ (succ d')) (fact H))
       (pw (num 3) (quo (fact H) (succ d')) * pw (succ d') (fact H)) :=
-  succ_pw_multiple (succ d') (quo (fact H) (succ d')) (fact H) (Common.one_le_succ d')
+  succ_pw_multiple (succ d') (quo (fact H) (succ d')) (fact H)
     (eq_of_dvd' (Common.succ_pos d') (dvd_fact h))
 
 /-! ### The telescoping induction -/

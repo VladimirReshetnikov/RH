@@ -3,6 +3,7 @@ import IPRADerivations.Core.Powers
 import IPRADerivations.Core.CommonLemmas
 import IPRADerivations.Core.OrderCertificates
 import IPRADerivations.Core.InductionTactic
+import IPRADerivations.Analysis.Inequalities.NonnegativeArithmetic.RationalNonnegativePowerOrder
 
 /-!
 # Elementary power inequalities: the cubic binomial bound and roots
@@ -114,25 +115,12 @@ theorem pw_zero_base {d : PTm n} (hd : Γ ⊢[PRAAx] le one d) : Γ ⊢[PRAAx] p
 
 /-- Powers with a positive exponent are strictly increasing in the base: `b ^ d < (b + 1) ^ d`. -/
 theorem pw_lt_pw_succ {d : PTm n} (b : PTm n) (hd : Γ ⊢[PRAAx] le one d) :
-    Γ ⊢[PRAAx] lt (pw b d) (pw (succ b) d) := by
-  have hd' : Γ ⊢[PRAAx] d ≐ succ (pred d) := Common.pos_of_one_le hd
-  have e1 : Γ ⊢[PRAAx] pw (succ b) d ≐ pw (succ b) (pred d) * succ b :=
-    (congrAp2 powF hd' (.eqRefl (succ b))).eqTrans (pw_succ (succ b) (pred d))
-  have e2 : Γ ⊢[PRAAx] pw b d ≐ pw b (pred d) * b :=
-    (congrAp2 powF hd' (.eqRefl b)).eqTrans (pw_succ b (pred d))
-  have h1 : Γ ⊢[PRAAx] le (pw b (pred d)) (pw (succ b) (pred d)) :=
-    pw_le_pw (pred d) (le_succ_self b)
-  have h2 : Γ ⊢[PRAAx] le one (pw (succ b) (pred d)) := pw_one_le (Common.one_le_succ b) (pred d)
-  have strict : Γ ⊢[PRAAx] le (succ (pw b d)) (pw (succ b) d) := by
-    ipra_le sl h1 * 𝔞 b + sl h2 with natEq e1 - natEq e2
-  exact strict
+    Γ ⊢[PRAAx] lt (pw b d) (pw (succ b) d) :=
+  Analysis.RationalNonnegativePowerOrder.natural_power_strict b (succ b) d (le_refl (succ b)) hd
 
 /-- **Roots.** `a ^ d ≤ b ^ d` with `1 ≤ d` gives `a ≤ b`. -/
 theorem le_of_pw_le_pw {a b d : PTm n} (hd : Γ ⊢[PRAAx] le one d)
-    (h : Γ ⊢[PRAAx] le (pw a d) (pw b d)) : Γ ⊢[PRAAx] le a b := by
-  refine .orE (lt_or_le b a) ?_ Prf.hyp0
-  have above : (lt b a :: Γ) ⊢[PRAAx] le (succ b) a := Prf.hyp0
-  have strict : (lt b a :: Γ) ⊢[PRAAx] lt (pw b d) (pw (succ b) d) := pw_lt_pw_succ b hd.wk
-  exact le_lt_absurd _ h.wk (lt_of_lt_of_le strict (pw_le_pw d above))
+    (h : Γ ⊢[PRAAx] le (pw a d) (pw b d)) : Γ ⊢[PRAAx] le a b :=
+  Analysis.RationalNonnegativePowerOrder.natural_power_order_reflect a b d hd h
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadDecayLogBinomial

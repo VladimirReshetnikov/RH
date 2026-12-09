@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.AggregateReading
+import IPRADerivations.AnalyticNumberTheory.Primes.Progressions.BrunElementary
 
 /-!
 # GRH in iPRA, step 4: the compiled binary logarithm
@@ -79,12 +80,8 @@ theorem le_one_two : Γ ⊢[PRAAx] le (succ zero) (num 2 : PTm k) :=
   Order.succ_le_succ (zero_le _)
 
 /-- `x < 2^x` for `x = x' + 1`. -/
-theorem lt_pw_two_self (x' : PTm k) : Γ ⊢[PRAAx] lt (succ x') (pw (num 2) (succ x')) := by
-  have b := pw_bernoulli_unit (Γ := Γ) (succ zero) x'
-  have e : Γ ⊢[PRAAx] pw (succ zero) (succ x') + succ x' * pw (succ zero) x' ≐ succ (succ x') := by
-    refine (congrAdd (pw_base_one _) (congrMul (.eqRefl _) (pw_base_one _))).eqTrans ?_
-    ipra_ring
-  exact le_congr e (.eqRefl _) b
+theorem lt_pw_two_self (x' : PTm k) : Γ ⊢[PRAAx] lt (succ x') (pw (num 2) (succ x')) :=
+  BrunElementary.succ_le_two_pow (succ x')
 
 /-! ## The invariant -/
 

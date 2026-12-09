@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadDecayLogBinomial
+import IPRADerivations.Analysis.Inequalities.NonnegativeArithmetic.BinomialCubicLower
 import IPRADerivations.Foundations.PowerTactics
 
 /-!
