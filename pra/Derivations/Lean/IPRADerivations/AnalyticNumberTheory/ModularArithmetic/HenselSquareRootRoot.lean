@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.PrimeWindowPolynomialLift
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.HenselSquareRootLift
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Euler
 
 /-! Compute unit square roots in the kernel of reduction from (M^k) to (M^2). -/

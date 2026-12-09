@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Characters.ChangedLevelExponentPacketValidity
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.ModArith
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ModArith
 
 /-! Compute and verify the exact exponent packet for the square of a
 generated character when the square has a nonprincipal witness. -/

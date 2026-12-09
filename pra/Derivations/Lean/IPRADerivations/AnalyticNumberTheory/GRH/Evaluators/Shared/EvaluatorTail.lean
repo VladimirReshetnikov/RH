@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.AbelBound
+import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Selberg.AbelBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CharPartialSums
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.RootWeight
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.EvaluatorTable

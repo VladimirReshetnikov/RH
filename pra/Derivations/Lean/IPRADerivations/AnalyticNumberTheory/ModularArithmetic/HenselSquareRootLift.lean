@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.PrimeWindowSquareStep
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.HenselSquareRootStep
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.DiophantineNumberTheory.ModularCertificate
 

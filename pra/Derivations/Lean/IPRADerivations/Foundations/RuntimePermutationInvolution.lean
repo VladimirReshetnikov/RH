@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.ModArith
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ModArith
 import IPRADerivations.Foundations.RuntimePermutationSums
 import IPRADerivations.Core.BinderTactics
 

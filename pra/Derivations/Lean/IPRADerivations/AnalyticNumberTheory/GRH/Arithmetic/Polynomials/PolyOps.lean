@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.ModArith
+import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.Convolution
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ModArith
 
 /-!
 # GRH in iPRA, step 22: the ring operations on coefficient words

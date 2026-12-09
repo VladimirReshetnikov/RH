@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueDeterminant
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthFiniteInvolution
+import IPRADerivations.Foundations.RuntimePermutationInvolution
 import IPRADerivations.Foundations.RuntimePermutationInverseParity
 
 /-!

@@ -2,7 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.FiniteAlgebra.TerminalF
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.RuntimeDeterminantPermutationReading
 import IPRADerivations.Core.Fubini
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.PolyStep
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.ModArith
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ModArith
 import Mathlib.Data.ZMod.Basic
 
 /-!

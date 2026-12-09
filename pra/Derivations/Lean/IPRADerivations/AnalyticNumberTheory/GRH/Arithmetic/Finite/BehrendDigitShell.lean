@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.FiniteLargestFiber
+import IPRADerivations.Foundations.FiniteLargestFiber
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.WeightedDigitSphere
 import IPRADerivations.Foundations.MixedRadixExpansion
 import IPRADerivations.Core.Division

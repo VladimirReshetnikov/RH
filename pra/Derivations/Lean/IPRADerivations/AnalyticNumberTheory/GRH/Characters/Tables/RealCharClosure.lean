@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.QuadraticCharacter
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.ModArith
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ModArith
 
 /-!
 # GRH in iPRA, step 60: lifting and multiplying real characters

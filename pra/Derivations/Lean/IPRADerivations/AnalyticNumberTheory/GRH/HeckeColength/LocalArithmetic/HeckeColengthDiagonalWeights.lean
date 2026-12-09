@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.Valuation
 import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeCriteria.PowerResidue
 import IPRADerivations.Foundations.ChineseRemainder
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.ModArith
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ModArith
 
 /-! Compute the scaled reciprocal of the original pairing
 denominator at any prime-power precision. -/

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.DivisorRootBound
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.DivisorSums.DivisorRootBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.SieveProductBound
 
 /-!

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthComputedEdge
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthMatrixWord
+import IPRADerivations.Foundations.MatrixWordPacking
 
 /-!
 # Generate the original packed edge matrix from its filtered schedules

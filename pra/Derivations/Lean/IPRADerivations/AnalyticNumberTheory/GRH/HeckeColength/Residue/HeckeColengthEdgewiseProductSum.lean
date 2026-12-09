@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthEdgewiseBlock
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthEdgeSliceSum
+import IPRADerivations.Foundations.MixedRadixSliceSum
 
 /-! Collapse an exact packed edge product to the double contraction
 over the single common edge. -/

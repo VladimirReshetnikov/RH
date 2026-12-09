@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthBinomialValuation
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.BinomialValuationBound
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthExponentReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.PrimePowerComparator
 import Mathlib.Data.Nat.Choose.Multinomial

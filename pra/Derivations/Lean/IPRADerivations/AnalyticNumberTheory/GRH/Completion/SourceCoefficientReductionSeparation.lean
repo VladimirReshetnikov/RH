@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionDistinct
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionRadix
+import IPRADerivations.Foundations.RadixUniqueness
 
 /-!
 # Different branches remove the eliminated row from different columns

@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.ModArith
+import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.Convolution
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ModArith
 import IPRADerivations.Foundations.EigenvalueBound
 import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeCriteria.PowerResidue
 

@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.QuadraticSmoothingMonotone
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RealCharPeriod
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.AbelBound
+import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Selberg.AbelBound
 
 /-!
 # The Abel budget for quadratic smoothing

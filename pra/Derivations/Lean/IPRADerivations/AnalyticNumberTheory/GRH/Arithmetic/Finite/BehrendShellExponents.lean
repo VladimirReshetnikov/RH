@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendPlaceCongruence
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.FiniteLargestFiber
+import IPRADerivations.Foundations.FiniteLargestFiber
 
 /-! Enumerate the original selected Behrend exponents explicitly and
 transport its size and sparsity to the indexed output sequence. -/

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.PrimeWindowSquareLift
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.HenselSquareRootRoot
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.GeneratedRealCharacterDigits
 
 /-! Exact identity digits on the conductor reduction kernel. -/

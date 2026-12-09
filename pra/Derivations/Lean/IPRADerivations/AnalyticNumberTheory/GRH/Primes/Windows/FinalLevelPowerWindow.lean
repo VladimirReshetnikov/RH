@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.FinalLevelRationalCutoff
+import IPRADerivations.Foundations.RationalRootCutoff
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.FinalLevelPrime
 
 /-! Attach the original final norm certificate to a prime in the

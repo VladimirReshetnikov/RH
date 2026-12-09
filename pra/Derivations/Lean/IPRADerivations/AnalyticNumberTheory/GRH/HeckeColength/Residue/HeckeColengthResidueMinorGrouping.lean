@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthFiniteInvolution
+import IPRADerivations.Foundations.RuntimePermutationInvolution
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.Expansions.GaussianScalarDeterminantLastRowGrouping
 import IPRADerivations.Foundations.SumLocal
 

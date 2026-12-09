@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Characters.ChangedLevelExponentPacketBounds
 import IPRADerivations.Foundations.CrtCoprime
-import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Reports.ChangedLevelUnitLift
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.UnitLift
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.UnitModulusProducts
 
 /-!

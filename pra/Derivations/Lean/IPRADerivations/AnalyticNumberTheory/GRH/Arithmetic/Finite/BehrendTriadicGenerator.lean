@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendPrimePowerOrder
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.PrimePowerOrder
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiTwo
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.CrtBijection
 import IPRADerivations.Core.BinderTactics

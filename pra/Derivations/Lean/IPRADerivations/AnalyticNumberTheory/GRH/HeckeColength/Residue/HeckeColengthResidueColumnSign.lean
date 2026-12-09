@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueLaplace
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueFoldExchange
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthFiniteInvolution
+import IPRADerivations.Foundations.RuntimePermutationInvolution
 import IPRADerivations.Core.BinderTactics
 
 /-! Adjacent column exchange in the literal scalar residue determinant. -/

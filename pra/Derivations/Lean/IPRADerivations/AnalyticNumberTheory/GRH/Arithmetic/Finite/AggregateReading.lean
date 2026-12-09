@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.ExcessReading
+import IPRADerivations.AnalyticNumberTheory.Riemann.ExcessReading
 import IPRADerivations.Core.Signum
 import IPRADerivations.Core.Powers
 import IPRADerivations.Core.BoundedSums

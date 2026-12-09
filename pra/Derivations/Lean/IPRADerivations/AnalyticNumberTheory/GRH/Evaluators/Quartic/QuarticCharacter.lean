@@ -1,7 +1,7 @@
 import IPRADerivations.DiophantineNumberTheory.HalfFactorialRoot
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.RSA
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.Valuation
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.ModArith
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ModArith
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.QuadraticCharacter
 import IPRADerivations.Core.BinderTactics
 

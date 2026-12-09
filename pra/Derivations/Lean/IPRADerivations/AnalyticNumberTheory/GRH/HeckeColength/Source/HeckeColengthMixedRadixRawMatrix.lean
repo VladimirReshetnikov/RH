@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthMixedRadixRawEdge
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthMatrixWord
+import IPRADerivations.Foundations.MatrixWordPacking
 
 /-!
 # Form the original packed matrix directly from its raw residue word

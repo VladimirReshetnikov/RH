@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Smith.Elimination.HeckeColengthCappedValuation
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.CappedValuation
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Smith.Projection.HeckeColengthNormalizedColumn
 import IPRADerivations.Foundations.ApproximateWitness
 
