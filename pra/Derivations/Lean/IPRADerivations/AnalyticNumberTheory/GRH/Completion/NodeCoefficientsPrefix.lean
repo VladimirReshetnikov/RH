@@ -60,7 +60,6 @@ open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (Lam)
 open GaussianDominantPairAlgebra (radiusPoint radius_congr)
 open GaussianEulerIncompleteFactorialDenominator (radius_rescale)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
-open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (distanceBounded)
 open GeometricPrimeCoefficientMass (coefficient_at)
 open PrimeRemainderGeometricHinge (arithmeticCoefficient)
@@ -75,7 +74,6 @@ open NodeCoefficientsRounding (weight)
 open NodeCoefficientsMesh (meshError weight_close)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
 
 /-! ### Definitions -/
 
@@ -110,34 +108,26 @@ theorem row_algebra (r A A' Q Q' KF KF' h M M' F F' E : PTm n)
     (hG : Γ ⊢[PRAAx] Q * KF' ≐ Q' * KF) :
     Γ ⊢[PRAAx] le (M * M' * F' * KF' * (r * A * Q * h)) (M * M' * F * KF * (r * A' * Q' * h) + two * KF' * E * (Q * h)) ⋏
       le (M * M' * F * KF * (r * A' * Q' * h)) (M * M' * F' * KF' * (r * A * Q * h) + two * KF' * E * (Q * h)) :=
-  .andI
-    (by ipra_le 𝔞 r * 𝔞 h * 𝔞 KF' * 𝔞 Q * sl hw + 𝔞 KF' * 𝔞 E * 𝔞 Q * 𝔞 h * sl hr with
-      𝔞 M * 𝔞 M' * 𝔞 F * 𝔞 r * 𝔞 A' * 𝔞 h * natEq hG)
-    (by ipra_le 𝔞 r * 𝔞 h * 𝔞 KF' * 𝔞 Q * sl hw' + 𝔞 KF' * 𝔞 E * 𝔞 Q * 𝔞 h * sl hr with
-      𝔞 M * 𝔞 M' * 𝔞 F * 𝔞 r * 𝔞 A' * 𝔞 h * natEq hG)
+  .andI (by ipra_le! with [hw, hr, hG]) (by ipra_le! with [hw', hr, hG])
 
 theorem row_zero (cL cR cE r A A' Q Q' h : PTm n) (hA : Γ ⊢[PRAAx] A ≐ zero) (hA' : Γ ⊢[PRAAx] A' ≐ zero) :
     Γ ⊢[PRAAx] le (cL * (r * A * Q * h)) (cR * (r * A' * Q' * h) + cE * (Q * h)) ⋏
       le (cR * (r * A' * Q' * h)) (cL * (r * A * Q * h) + cE * (Q * h)) :=
-  .andI (by ipra_le 𝔞 cR * 𝔞 r * 𝔞 A' * 𝔞 Q' * 𝔞 h + 𝔞 cE * 𝔞 Q * 𝔞 h with 𝔞 cL * 𝔞 r * 𝔞 Q * 𝔞 h * natEq hA)
-    (by ipra_le 𝔞 cL * 𝔞 r * 𝔞 A * 𝔞 Q * 𝔞 h + 𝔞 cE * 𝔞 Q * 𝔞 h with 𝔞 cR * 𝔞 r * 𝔞 Q' * 𝔞 h * natEq hA')
+  .andI (by ipra_le! with [hA]) (by ipra_le! with [hA'])
 
 theorem close_of_zero (A A' M M' F F' E : PTm n) (h : Γ ⊢[PRAAx] A ≐ zero) (h' : Γ ⊢[PRAAx] A' ≐ zero) :
     Γ ⊢[PRAAx] le (M * M' * (A * F')) (M * M' * (A' * F) + E) ⋏ le (M * M' * (A' * F)) (M * M' * (A * F') + E) :=
-  .andI (by ipra_le 𝔞 M * 𝔞 M' * 𝔞 A' * 𝔞 F + 𝔞 E with 𝔞 M * 𝔞 M' * 𝔞 F' * natEq h)
-    (by ipra_le 𝔞 M * 𝔞 M' * 𝔞 A * 𝔞 F' + 𝔞 E with 𝔞 M * 𝔞 M' * 𝔞 F * natEq h')
+  .andI (by ipra_le! with [h]) (by ipra_le! with [h'])
 
 theorem close_of_weight (A A' w w' M M' F F' E : PTm n) (h : Γ ⊢[PRAAx] A ≐ w) (h' : Γ ⊢[PRAAx] A' ≐ w')
     (hw : Γ ⊢[PRAAx] le (M * M' * (w * F')) (M * M' * (w' * F) + E))
     (hw' : Γ ⊢[PRAAx] le (M * M' * (w' * F)) (M * M' * (w * F') + E)) :
     Γ ⊢[PRAAx] le (M * M' * (A * F')) (M * M' * (A' * F) + E) ⋏ le (M * M' * (A' * F)) (M * M' * (A * F') + E) :=
-  .andI (by ipra_le sl hw with 𝔞 M * 𝔞 M' * 𝔞 F * natEq h' - 𝔞 M * 𝔞 M' * 𝔞 F' * natEq h)
-    (by ipra_le sl hw' with 𝔞 M * 𝔞 M' * 𝔞 F' * natEq h - 𝔞 M * 𝔞 M' * 𝔞 F * natEq h')
+  .andI (by ipra_le! with [hw, h, h']) (by ipra_le! with [hw', h, h'])
 
 theorem cancel_eq {c a b : PTm n} (hc : Γ ⊢[PRAAx] le one c) (h : Γ ⊢[PRAAx] c * a ≐ c * b) :
-    Γ ⊢[PRAAx] a ≐ b :=
-  le_antisymm (Common.mul_cancel_le hc (le_congr (.eqRefl _) h (le_refl _)))
-    (Common.mul_cancel_le hc (le_congr (.eqRefl _) h.eqSymm (le_refl _)))
+    Γ ⊢[PRAAx] a ≐ b := by
+  ipra_cancel c with [h]
 
 /-! ### The Mangoldt coefficient at one row -/
 
@@ -151,22 +141,19 @@ theorem lam_close (M M' H H' j k : PTm n) (hM : Γ ⊢[PRAAx] le one M) (hM' : �
   have wm := weighted_mangoldt_at (Γ := Γ) wt j (pairT M (fact H))
   have wm' := weighted_mangoldt_at (Γ := Γ) wt j (pairT M' (fact H'))
   have cases : Γ ⊢[PRAAx] (indicator j ≐ zero) ⋎ (indicator j ≐ one) := by
-    unfold indicator
-    exact LeanProofs.IPRA.Foundations.BoundedSyntax.bit_cases _ _
-  refine .orE cases ?_ ?_
-  · exact close_of_zero _ _ _ _ _ _ _ (wm.wk.eqTrans (mul_eq_zero_of_left Prf.hyp0))
-      (wm'.wk.eqTrans (mul_eq_zero_of_left Prf.hyp0))
-  · have sup := indicator_support (Γ := (indicator j ≐ one) :: Γ) j Prf.hyp0
-    have hp1 : (indicator j ≐ one) :: Γ ⊢[PRAAx] le one (base j) := le_trans Common.one_le_two sup.andE₁.andE₁
-    have hpj : (indicator j ≐ one) :: Γ ⊢[PRAAx] le (base j) j :=
-      le_congr (pw_one _) sup.andE₂.andE₂
-        (PowerCleared.pw_le_exp (Common.pos_of_one_le hp1) sup.andE₂.andE₁)
-    have w1 : (indicator j ≐ one) :: Γ ⊢[PRAAx] Lam wt j (pairT M (fact H)) ≐ weight M (fact H) (base j) :=
-      wm.wk.eqTrans ((congrMul Prf.hyp0 (.eqRefl _)).eqTrans ((one_mul _).eqTrans (wt_at _ _ _)))
-    have w2 : (indicator j ≐ one) :: Γ ⊢[PRAAx] Lam wt j (pairT M' (fact H')) ≐ weight M' (fact H') (base j) :=
-      wm'.wk.eqTrans ((congrMul Prf.hyp0 (.eqRefl _)).eqTrans ((one_mul _).eqTrans (wt_at _ _ _)))
-    have close := weight_close M M' H H' (base j) k hM.wk hM'.wk hp1 (le_trans hpj hj.wk)
-    exact close_of_weight _ _ _ _ _ _ _ _ _ w1 w2 close.andE₁ close.andE₂
+    unfold indicator; exact LeanProofs.IPRA.Foundations.BoundedSyntax.bit_cases _ _
+  refine .orE cases
+    (close_of_zero _ _ _ _ _ _ _ (wm.wk.eqTrans (mul_eq_zero_of_left Prf.hyp0))
+      (wm'.wk.eqTrans (mul_eq_zero_of_left Prf.hyp0))) ?_
+  have sup := indicator_support (Γ := (indicator j ≐ one) :: Γ) j Prf.hyp0
+  have hp1 : (indicator j ≐ one) :: Γ ⊢[PRAAx] le one (base j) := le_trans Common.one_le_two sup.andE₁.andE₁
+  have close := weight_close M M' H H' (base j) k hM.wk hM'.wk hp1
+    (le_trans (le_congr (pw_one _) sup.andE₂.andE₂ (PowerCleared.pw_le_exp (Common.pos_of_one_le hp1) sup.andE₂.andE₁))
+      hj.wk)
+  exact close_of_weight _ _ _ _ _ _ _ _ _
+    (wm.wk.eqTrans ((congrMul Prf.hyp0 (.eqRefl _)).eqTrans ((one_mul _).eqTrans (wt_at _ _ _))))
+    (wm'.wk.eqTrans ((congrMul Prf.hyp0 (.eqRefl _)).eqTrans ((one_mul _).eqTrans (wt_at _ _ _))))
+    close.andE₁ close.andE₂
 
 /-! ### One row -/
 
@@ -178,13 +165,12 @@ theorem row_pos (r M M' H H' K K' j k a b : PTm n) (hr : Γ ⊢[PRAAx] le r two)
           two * fact K' * meshError M M' (fact H) (fact H') k * (quo (fact K) j * monus a (b * j))) ⋏
       le (M * M' * fact H * fact K * (r * Lam wt j (pairT M' (fact H')) * quo (fact K') j * monus a (b * j)))
         (M * M' * fact H' * fact K' * (r * Lam wt j (pairT M (fact H)) * quo (fact K) j * monus a (b * j)) +
-          two * fact K' * meshError M M' (fact H) (fact H') k * (quo (fact K) j * monus a (b * j))) := by
-  have fq := GammaEulerMesh.factorial_quotient j K hj1 (le_trans hj hK)
-  have fq' := GammaEulerMesh.factorial_quotient j K' hj1 (le_trans hj hK')
-  have hG : Γ ⊢[PRAAx] quo (fact K) j * fact K' ≐ quo (fact K') j * fact K :=
-    cancel_eq hj1 (by ipra_lc 𝔞 (fact K') * natEq fq - 𝔞 (fact K) * natEq fq')
+          two * fact K' * meshError M M' (fact H) (fact H') k * (quo (fact K) j * monus a (b * j))) :=
+  have hG : Γ ⊢[PRAAx] quo (fact K) j * fact K' ≐ quo (fact K') j * fact K := by
+    ipra_cancel j with [GammaEulerMesh.factorial_quotient j K hj1 (le_trans hj hK),
+      GammaEulerMesh.factorial_quotient j K' hj1 (le_trans hj hK')]
   have lam := lam_close M M' H H' j k hM hM' hj
-  exact row_algebra r _ _ (quo (fact K) j) (quo (fact K') j) (fact K) (fact K') (monus a (b * j)) M M'
+  row_algebra r _ _ (quo (fact K) j) (quo (fact K') j) (fact K) (fact K') (monus a (b * j)) M M'
     (fact H) (fact H') _ hr lam.andE₁ lam.andE₂ hG
 
 /-- **One row of the two cleared prefixes**, with the twisted residue `r ≤ 2` of either source. -/
@@ -196,14 +182,14 @@ theorem row_core (r M M' H H' K K' j k a b : PTm n) (hr : Γ ⊢[PRAAx] le r two
           two * fact K' * meshError M M' (fact H) (fact H') k * (quo (fact K) j * monus a (b * j))) ⋏
       le (M * M' * fact H * fact K * (r * Lam wt j (pairT M' (fact H')) * quo (fact K') j * monus a (b * j)))
         (M * M' * fact H' * fact K' * (r * Lam wt j (pairT M (fact H)) * quo (fact K) j * monus a (b * j)) +
-          two * fact K' * meshError M M' (fact H) (fact H') k * (quo (fact K) j * monus a (b * j))) := by
-  refine .orE (zero_or_succ j) ?_ ?_
-  · have lam0 (y : PTm n) : (j ≐ zero) :: Γ ⊢[PRAAx] Lam wt j y ≐ zero :=
+          two * fact K' * meshError M M' (fact H) (fact H') k * (quo (fact K) j * monus a (b * j))) :=
+  .orE (zero_or_succ j)
+    (have lam0 (y : PTm n) : (j ≐ zero) :: Γ ⊢[PRAAx] Lam wt j y ≐ zero :=
       (congrAp2 (sumF _) (congrSucc Prf.hyp0) (congrPairT Prf.hyp0 (.eqRefl _))).eqTrans
         (FactorialLambda.lam_zero wt y)
-    exact row_zero _ _ _ _ _ _ _ _ _ (lam0 _) (lam0 _)
-  · exact row_pos r M M' H H' K K' j k a b hr.wk hM.wk hM'.wk hK.wk hK'.wk hj.wk
-      (Common.one_le_of_pos Prf.hyp0)
+    row_zero _ _ _ _ _ _ _ _ _ (lam0 _) (lam0 _))
+    (row_pos r M M' H H' K K' j k a b hr.wk hM.wk hM'.wk hK.wk hK'.wk hj.wk
+      (Common.one_le_of_pos Prf.hyp0))
 
 /-- **One row of the two prefixes, read from the sources.** -/
 theorem row_close (s₁ s₂ : SmoothingData) (X Y a b k j : PTm n)
@@ -253,35 +239,30 @@ theorem prefix_cleared (s₁ s₂ : SmoothingData) (X Y a b k : PTm n)
   have SL := scaled_sum (Γ := Γ) (arithmeticCoefficient s₁) (succ k) (leftScale s₁ s₂ X Y) a b X
   have SR := scaled_sum (Γ := Γ) (arithmeticCoefficient s₂) (succ k) (rightScale s₁ s₂ X Y) a b Y
   have SE := scaled_sum (Γ := Γ) hingeWeight (succ k) (errorScale s₁ s₂ X Y k) a b (fact (scalarAt s₁.cutoff X))
-  have mix1 := PairedSum.sum_mix (Γ := Γ) (body (arithmeticCoefficient s₂)) (body hingeWeight) (succ k)
-    (parameters (rightScale s₁ s₂ X Y) a b Y) (parameters (errorScale s₁ s₂ X Y k) a b (fact (scalarAt s₁.cutoff X)))
-  have mix2 := PairedSum.sum_mix (Γ := Γ) (body (arithmeticCoefficient s₁)) (body hingeWeight) (succ k)
-    (parameters (leftScale s₁ s₂ X Y) a b X) (parameters (errorScale s₁ s₂ X Y k) a b (fact (scalarAt s₁.cutoff X)))
-  have rows1 : Γ ⊢[PRAAx] le (ap2 (sumF (body (arithmeticCoefficient s₁))) (succ k) (parameters (leftScale s₁ s₂ X Y) a b X))
-      (ap2 (sumF (PairedSum.mixB (body (arithmeticCoefficient s₂)) (body hingeWeight))) (succ k)
-        (pairT (parameters (rightScale s₁ s₂ X Y) a b Y) (parameters (errorScale s₁ s₂ X Y k) a b (fact (scalarAt s₁.cutoff X))))) := by
-    apply sum_le_params
+  refine .andI
+    (le_congr SL ((PairedSum.sum_mix (Γ := Γ) (body (arithmeticCoefficient s₂)) (body hingeWeight) (succ k)
+      (parameters (rightScale s₁ s₂ X Y) a b Y) (parameters (errorScale s₁ s₂ X Y k) a b (fact (scalarAt s₁.cutoff X)))).eqTrans
+        (congrAdd SR SE)) ?_)
+    (le_congr SR ((PairedSum.sum_mix (Γ := Γ) (body (arithmeticCoefficient s₁)) (body hingeWeight) (succ k)
+      (parameters (leftScale s₁ s₂ X Y) a b X) (parameters (errorScale s₁ s₂ X Y k) a b (fact (scalarAt s₁.cutoff X)))).eqTrans
+        (congrAdd SL SE)) ?_)
+  · apply sum_le_params
     ipra_enter [i] with [hd, hq, hM, hM', hK, hK']
       using [subst_inst2, subst_parameters, subst_scalarAt, subst_pairT, subst_ap2, PTm.subst_mul,
         PTm.subst_succ, PTm.subst_zero, leftScale, rightScale, errorScale, meshError]
     exact le_congr (.eqRefl _) (PairedSum.mix_at _ _ _ _ _).eqSymm
       (row_close s₁ s₂ _ _ _ _ _ (var 0) hd hq hM hM' hK hK' (Order.le_of_lt_succ i)).andE₁
-  have rows2 : Γ ⊢[PRAAx] le (ap2 (sumF (body (arithmeticCoefficient s₂))) (succ k) (parameters (rightScale s₁ s₂ X Y) a b Y))
-      (ap2 (sumF (PairedSum.mixB (body (arithmeticCoefficient s₁)) (body hingeWeight))) (succ k)
-        (pairT (parameters (leftScale s₁ s₂ X Y) a b X) (parameters (errorScale s₁ s₂ X Y k) a b (fact (scalarAt s₁.cutoff X))))) := by
-    apply sum_le_params
+  · apply sum_le_params
     ipra_enter [i] with [hd, hq, hM, hM', hK, hK']
       using [subst_inst2, subst_parameters, subst_scalarAt, subst_pairT, subst_ap2, PTm.subst_mul,
         PTm.subst_succ, PTm.subst_zero, leftScale, rightScale, errorScale, meshError]
     exact le_congr (.eqRefl _) (PairedSum.mix_at _ _ _ _ _).eqSymm
       (row_close s₁ s₂ _ _ _ _ _ (var 0) hd hq hM hM' hK hK' (Order.le_of_lt_succ i)).andE₂
-  exact .andI (le_congr SL (mix1.eqTrans (congrAdd SR SE)) rows1)
-    (le_congr SR (mix2.eqTrans (congrAdd SL SE)) rows2)
 
 /-- The ordered gap of a cleared one-sided bound. -/
 theorem gap_of {B P₁ P₂ W D : PTm n} (h : Γ ⊢[PRAAx] le (B * P₁) (B * P₂ + W * D))
     (hc : Γ ⊢[PRAAx] le P₂ P₁) : Γ ⊢[PRAAx] le (B * monus P₁ P₂) (W * D) := by
-  ipra_le sl h with 𝔞 B * natEq (eq_add_of_le hc)
+  ipra_le! with [h, eq_add_of_le hc]
 
 /-- **Distance of two cleared fractions** from the two cleared one-sided bounds. -/
 theorem cleared_distance (P P' KF F KF' F' a b M M' W : PTm n)
@@ -292,30 +273,16 @@ theorem cleared_distance (P P' KF F KF' F' a b M M' W : PTm n)
     (dir2 : Γ ⊢[PRAAx] le (M * M' * F * KF * P') (M * M' * F' * KF' * P + W)) :
     Γ ⊢[PRAAx] distanceBounded (radiusPoint P (KF * F * a * b)) (radiusPoint P' (KF' * F' * a * b)) W
       (M * M' * KF * F * KF' * F' * a * b) := by
-  have pp := @positive_product n Γ
-  have hD : Γ ⊢[PRAAx] le one (KF * F * a * b) := pp _ _ (pp _ _ (pp _ _ hKF hF) ha) hb
-  have hD' : Γ ⊢[PRAAx] le one (KF' * F' * a * b) := pp _ _ (pp _ _ (pp _ _ hKF' hF') ha) hb
-  have hB : Γ ⊢[PRAAx] le one (M * M' * KF * F * KF' * F' * a * b) :=
-    pp _ _ (pp _ _ (pp _ _ (pp _ _ (pp _ _ (pp _ _ (pp _ _ hM hM') hKF) hF) hKF') hF') ha) hb
-  have hDD : Γ ⊢[PRAAx] le one ((KF * F * a * b) * (KF' * F' * a * b)) := positive_product _ _ hD hD'
-  have h1 : Γ ⊢[PRAAx] le ((M * M' * KF * F * KF' * F' * a * b) * (P * (KF' * F' * a * b)))
-      ((M * M' * KF * F * KF' * F' * a * b) * (P' * (KF * F * a * b)) +
-        W * ((KF * F * a * b) * (KF' * F' * a * b))) := by
-    ipra_le 𝔞 KF * 𝔞 F * 𝔞 KF' * 𝔞 F' * 𝔞 a * 𝔞 b * 𝔞 a * 𝔞 b * sl dir1
-  have h2 : Γ ⊢[PRAAx] le ((M * M' * KF * F * KF' * F' * a * b) * (P' * (KF * F * a * b)))
-      ((M * M' * KF * F * KF' * F' * a * b) * (P * (KF' * F' * a * b)) +
-        W * ((KF * F * a * b) * (KF' * F' * a * b))) := by
-    ipra_le 𝔞 KF * 𝔞 F * 𝔞 KF' * 𝔞 F' * 𝔞 a * 𝔞 b * 𝔞 a * 𝔞 b * sl dir2
-  have e1 : Γ ⊢[PRAAx] radiusPoint (P * (KF' * F' * a * b)) ((KF * F * a * b) * (KF' * F' * a * b)) ≐
-      radiusPoint P (KF * F * a * b) := radius_rescale _ _ _ hD hD'
-  have e2 : Γ ⊢[PRAAx] radiusPoint (P' * (KF * F * a * b)) ((KF * F * a * b) * (KF' * F' * a * b)) ≐
-      radiusPoint P' (KF' * F' * a * b) :=
-    (radius_congr (.eqRefl _) (mul_comm _ _)).eqTrans (radius_rescale _ _ _ hD' hD)
-  refine distance_congr e1 e2 (.eqRefl _) (.eqRefl _) ?_
+  have hD : Γ ⊢[PRAAx] le one (KF * F * a * b) := by ipra_pos
+  have hD' : Γ ⊢[PRAAx] le one (KF' * F' * a * b) := by ipra_pos
+  have hB : Γ ⊢[PRAAx] le one (M * M' * KF * F * KF' * F' * a * b) := by ipra_pos
+  have hDD : Γ ⊢[PRAAx] le one ((KF * F * a * b) * (KF' * F' * a * b)) := by ipra_pos
+  refine distance_congr (radius_rescale _ _ _ hD hD')
+    ((radius_congr (.eqRefl _) (mul_comm _ _)).eqTrans (radius_rescale _ _ _ hD' hD)) (.eqRefl _) (.eqRefl _) ?_
   refine .orE (le_total (P' * (KF * F * a * b)) (P * (KF' * F' * a * b))) ?_ ?_
-  · exact same_denominator_distance _ _ _ _ _ hDD.wk hB.wk Prf.hyp0 (gap_of h1.wk Prf.hyp0)
+  · exact same_denominator_distance _ _ _ _ _ hDD.wk hB.wk Prf.hyp0 (gap_of (by ipra_le! with [dir1.wk]) Prf.hyp0)
   · exact distance_symmetric _ _ _ _ hB.wk
-      (same_denominator_distance _ _ _ _ _ hDD.wk hB.wk Prf.hyp0 (gap_of h2.wk Prf.hyp0))
+      (same_denominator_distance _ _ _ _ _ hDD.wk hB.wk Prf.hyp0 (gap_of (by ipra_le! with [dir2.wk]) Prf.hyp0))
 
 /-- **The Mellin prime prefixes of two sources.** For equal twist and modulus values, meshes
 `M, M' ≥ 1` and cutoffs `K, K' ≥ k`, at `1 ≤ a, b`:
@@ -329,9 +296,9 @@ theorem prefix_close (s₁ s₂ : SmoothingData) (X Y a b k : PTm n)
     Γ ⊢[PRAAx] distanceBounded (normalizedPrefix s₁ a b k X) (normalizedPrefix s₂ a b k Y)
       (errorScale s₁ s₂ X Y k * hingeMass a b k (fact (scalarAt s₁.cutoff X)))
       (scalarAt s₁.mesh X * scalarAt s₂.mesh Y * fact (scalarAt s₁.cutoff X) * fact (scalarAt s₁.horizon X) *
-        fact (scalarAt s₂.cutoff Y) * fact (scalarAt s₂.horizon Y) * a * b) := by
+        fact (scalarAt s₂.cutoff Y) * fact (scalarAt s₂.horizon Y) * a * b) :=
   have c := prefix_cleared s₁ s₂ X Y a b k hd hq hM hM' hK hK'
-  exact cleared_distance _ _ _ _ _ _ a b _ _ _
+  cleared_distance _ _ _ _ _ _ a b _ _ _
     (GammaEulerMesh.factorial_positive _) (GammaEulerMesh.factorial_positive _)
     (GammaEulerMesh.factorial_positive _) (GammaEulerMesh.factorial_positive _) ha hb hM hM' c.andE₁ c.andE₂
 

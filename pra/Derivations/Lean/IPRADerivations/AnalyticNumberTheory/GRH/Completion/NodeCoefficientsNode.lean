@@ -80,14 +80,11 @@ abbrev nodeSource (g : Grid) (s₀ : Inputs) : SmoothingData :=
 /-- **The node mesh is at least the mesh of the log floor**: `M_i ≥ 4·2^{logMin(s₀)(x)}`. -/
 theorem node_mesh_floor (g : Grid) (s₀ : Inputs) (i x : PTm n) :
     Γ ⊢[PRAAx] le (GammaEulerConstantName.mesh (scalarAt s₀.logMin x))
-      (scalarAt (nodeSource g s₀).mesh (nodeInput g i x)) := by
-  let k := integerCutoff g i x
-  have floor : Γ ⊢[PRAAx] le (scalarAt s₀.logMin x)
-      (scalarAt (nodeLog (liftInputs s₀) (lift (blockOrder g))) (pairT k x)) :=
-    le_congr (at_cutoff_field s₀.logMin k x) (.eqRefl _)
-      (log_floor (liftInputs s₀) (lift (blockOrder g)) (pairT k x))
-  exact le_congr (.eqRefl _) (node_mesh (liftInputs s₀) (lift (blockOrder g)) (pairT k x)).eqSymm
-    (mul_le_mul_left (num 4) (GaussianFactorBudget.power_monotone_length two _ _ (le_succ_self one) floor))
+      (scalarAt (nodeSource g s₀).mesh (nodeInput g i x)) :=
+  le_congr (.eqRefl _) (node_mesh (liftInputs s₀) (lift (blockOrder g)) (pairT (integerCutoff g i x) x)).eqSymm
+    (mul_le_mul_left (num 4) (GaussianFactorBudget.power_monotone_length two _ _ (le_succ_self one)
+      (le_congr (at_cutoff_field s₀.logMin (integerCutoff g i x) x) (.eqRefl _)
+        (log_floor (liftInputs s₀) (lift (blockOrder g)) (pairT (integerCutoff g i x) x)))))
 
 /-- **The prime part at a node against a fixed source.** -/
 theorem node_prime_part_close (g : Grid) (s₀ : Inputs) (τ : SmoothingData) (i x Y : PTm n)
@@ -106,21 +103,17 @@ theorem node_prime_part_close (g : Grid) (s₀ : Inputs) (τ : SmoothingData) (i
         fact (scalarAt τ.cutoff Y) * fact (scalarAt τ.horizon Y) * a * b) := by
   intro σ X k a b
   have hb : Γ ⊢[PRAAx] le one b := unit_positive (scalarAt g.gridClock x)
-  have ha : Γ ⊢[PRAAx] le one a := le_trans hb (le_add_right _ _)
-  have tw : Γ ⊢[PRAAx] scalarAt σ.twist X ≐ scalarAt τ.twist Y := (at_cutoff_field s₀.twist k x).eqTrans hd.eqSymm
-  have md : Γ ⊢[PRAAx] scalarAt σ.modulus X ≐ scalarAt τ.modulus Y :=
-    (at_cutoff_field s₀.leftModulus k x).eqTrans hq.eqSymm
-  have hM : Γ ⊢[PRAAx] le one (scalarAt σ.mesh X) :=
-    le_trans (GammaEulerConstantName.mesh_positive _) (node_mesh_floor g s₀ i x)
   have cut : Γ ⊢[PRAAx] scalarAt σ.cutoff X ≐ k := cutoff_coordinate_at k x
-  have hK : Γ ⊢[PRAAx] le k (scalarAt σ.cutoff X) := le_congr (.eqRefl k) cut.eqSymm (le_refl k)
-  have close := prefix_close σ τ X Y a b k tw md hM hM' hK cap ha hb
   have eK : Γ ⊢[PRAAx] fact (scalarAt σ.cutoff X) ≐ fact k := congrAp2 factF cut (.eqRefl zero)
-  have eH : Γ ⊢[PRAAx] hingeMass a b k (fact (scalarAt σ.cutoff X)) ≐ hingeMass a b k (fact k) :=
-    congrAp2 (sumF _) (.eqRefl _) (congrPairT (.eqRefl _) eK)
-  exact distance_congr (.eqRefl _) (.eqRefl _) (congrMul (.eqRefl _) eH)
-    (congrMul (congrMul (congrMul (congrMul (congrMul (congrMul (.eqRefl _) eK) (.eqRefl _)) (.eqRefl _))
-      (.eqRefl _)) (.eqRefl _)) (.eqRefl _)) close
+  exact distance_congr (.eqRefl _) (.eqRefl _)
+    (congrMul (.eqRefl _) (congrAp2 (sumF _) (.eqRefl _) (congrPairT (.eqRefl _) eK)))
+    (by ipra_alg with [eK])
+    (prefix_close σ τ X Y a b k
+      ((at_cutoff_field s₀.twist k x).eqTrans hd.eqSymm)
+      ((at_cutoff_field s₀.leftModulus k x).eqTrans hq.eqSymm)
+      (le_trans (GammaEulerConstantName.mesh_positive _) (node_mesh_floor g s₀ i x))
+      hM' (le_congr (.eqRefl k) cut.eqSymm (le_refl k)) cap
+      (le_trans hb (le_add_right _ _)) hb)
 
 #print axioms node_mesh_floor
 #print axioms node_prime_part_close
