@@ -62,17 +62,13 @@ def integerRows (F m c : PTm n) : Fm PTm n :=
 ipra_subst integerRows [Syn.subst_shift, Syn.shift_subst]
 
 theorem integer_row_at (F m c r : PTm n) (h : Γ ⊢[PRAAx] integerRows F m c)
-    (hr : Γ ⊢[PRAAx] lt r m) : Γ ⊢[PRAAx] integerEntries (entry F r) (succ c) := by
-  have rule : Γ ⊢[PRAAx] lt r m ⟶ integerEntries (entry F r) (succ c) := by
-    simpa [integerRows] using h.allE r
-  exact .impE rule hr
+    (hr : Γ ⊢[PRAAx] lt r m) : Γ ⊢[PRAAx] integerEntries (entry F r) (succ c) :=
+  .impE (by simpa [integerRows] using h.allE r) hr
 
 theorem rows_congr {F F' m b b' : PTm n} (hF : Γ ⊢[PRAAx] F ≐ F') (hb : Γ ⊢[PRAAx] b ≐ b')
     (h : Γ ⊢[PRAAx] integerRows F m b) : Γ ⊢[PRAAx] integerRows F' m b' := by
-  have out := Prf.eqSubst (Γ := Γ) (integerRows (var 0) (var 1) (var 2) : Fm PTm 3)
-    ![F,m,b] ![F',m,b'] (fun i => by fin_cases i; exact hF; exact .eqRefl _; exact hb)
-    (by simpa using h)
-  simpa using out
+  simpa using Prf.eqSubst (Γ := Γ) (integerRows (var 0) (var 1) (var 2) : Fm PTm 3)
+    ![F,m,b] ![F',m,b'] (fun i => by fin_cases i; exact hF; exact .eqRefl _; exact hb) (by simpa using h)
 
 def integerEntriesSyntax (C L : PTm n) : BFm n :=
   .all L (.eq (denominatorOf (entry (Syn.shift C) (var 0))) one)
@@ -120,19 +116,14 @@ theorem output_entry_integer (F G m a c r s : PTm n) (hm : Γ ⊢[PRAAx] le one 
     (iF : Γ ⊢[PRAAx] integerRows F m c) (iG : Γ ⊢[PRAAx] integerRows G m a)
     (hr : Γ ⊢[PRAAx] lt r m) (hs : Γ ⊢[PRAAx] le s (a+c)) :
     Γ ⊢[PRAAx] denominatorOf (entry (outputRow F G m a c r) s) ≐ one := by
-  have top : Γ ⊢[PRAAx] integerEntries (topRow G) (succ a) :=
-    normalized_integer _ _ (row_shape_at G m a zero hG hm) (integer_row_at G m a zero iG hm)
-  have factor : Γ ⊢[PRAAx] integerEntries (normalizedRow (entry F r)) (succ c) :=
-    normalized_integer _ _ (row_shape_at F m c r hF hr) (integer_row_at F m c r iF hr)
-  have prod : Γ ⊢[PRAAx] denominatorOf (entry (productRow F G a c r) s) ≐ one :=
-    product_integer _ _ a c s top factor hs
-  have range : Γ ⊢[PRAAx] lt s (c+succ a) :=
-    le_congr (.eqRefl _) (by ipra_ring : Γ ⊢[PRAAx] succ (a+c) ≐ c+succ a)
-      ((succ_monus_succ _ _).eqTrans hs)
-  have shifted : Γ ⊢[PRAAx] denominatorOf (entry (shiftedRow G m a c r) s) ≐ one :=
-    pad_integer (nextRow G m a r) (succ a) c s (next_length G m a r hG)
-      (next_row_integer G m a r hG iG) range
-  exact (denominator_congr (difference_lookup _ _ _ s ((succ_monus_succ _ _).eqTrans hs))).eqTrans
+  have prod := product_integer _ _ a c s
+    (normalized_integer _ _ (row_shape_at G m a zero hG hm) (integer_row_at G m a zero iG hm))
+    (normalized_integer _ _ (row_shape_at F m c r hF hr) (integer_row_at F m c r iF hr)) hs
+  have hlt := (succ_monus_succ _ _).eqTrans hs
+  have shifted := pad_integer (nextRow G m a r) (succ a) c s (next_length G m a r hG)
+    (next_row_integer G m a r hG iG)
+    (le_congr (.eqRefl _) (by ipra_ring : Γ ⊢[PRAAx] succ (a+c) ≐ c+succ a) hlt)
+  exact (denominator_congr (difference_lookup _ _ _ s hlt)).eqTrans
     (integer_add _ _ shifted (integer_negative _ prod))
 
 /-- The rational companion step preserves integer rows. -/
@@ -179,8 +170,7 @@ theorem stage_integer (F G m a c j : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     (hF : Γ ⊢[PRAAx] rowShape F m c) (hG : Γ ⊢[PRAAx] rowShape G m a)
     (iF : Γ ⊢[PRAAx] integerRows F m c) (iG : Γ ⊢[PRAAx] integerRows G m a) :
     Γ ⊢[PRAAx] integerRows (stage F G m a c j) m (bound a c j) := by
-  have ms : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift m) := by
-    simpa [Fm.shift,Syn.shift,one] using hm.shift
+  have ms : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift m) := by simpa [Fm.shift,Syn.shift,one] using hm.shift
   have fs : Γ.map Fm.shift ⊢[PRAAx] rowShape (Syn.shift F) (Syn.shift m) (Syn.shift c) := by
     simpa only [Fm.shift,GaussianPolynomialMonicCompanion.subst_rowShape,Syn.shift] using hF.shift
   have gs : Γ.map Fm.shift ⊢[PRAAx] rowShape (Syn.shift G) (Syn.shift m) (Syn.shift a) := by
@@ -196,9 +186,7 @@ theorem stage_integer (F G m a c j : PTm n) (hm : Γ ⊢[PRAAx] le one m)
       exact stage_rows_base F G m a c hG iG
     · simp only [S,stage_rows_formula,subst_stageRows,Syn.subst_var,Syn.repl_zero,subst_repl_shift]
       exact stage_rows_step _ _ _ _ _ _ ms.wk fs.wk gs.wk iFs.wk Prf.hyp0
-  have at_j : Γ ⊢[PRAAx] stageRows F G m a c j := by
-    ipra_elim all at j using [subst_stageRows]
-  exact at_j
+  exact (by ipra_elim all at j using [subst_stageRows] : Γ ⊢[PRAAx] stageRows F G m a c j)
 
 /-! ### The scalar multiplication matrix -/
 

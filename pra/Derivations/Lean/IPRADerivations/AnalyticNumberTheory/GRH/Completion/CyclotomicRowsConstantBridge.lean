@@ -143,26 +143,22 @@ theorem decomposition_point (F G H f k z : PTm n) (hf : Γ ⊢[PRAAx] le one f)
         (evaluate (rowList (productRemainder F G H f) f) z) ≐
       qadd (qmul (evaluate (monicList F f) z) (evaluate (gaussianQuotient F f k) z))
         (evaluate (gaussianRemainder F f k) z) := by
-  let Φ := monicList F f
   let Ga := derivativeRemainder F f
   let Gb := cofactorRemainder F f k
-  let D := pred f+pred f
   have pos := Common.pos_of_one_le hf
-  have hGa : Γ ⊢[PRAAx] length Ga ≐ succ (pred f) :=
-    (GaussianRationalMonicReduction.remainder_length _ _ _ _).eqTrans pos
-  have hGb : Γ ⊢[PRAAx] length Gb ≐ succ (pred f) :=
-    (GaussianRationalMonicReduction.remainder_length _ _ _ _).eqTrans pos
-  have rat := product_remainder_decomposition F G H f z hf len fRows
-  have gEq := value_of_entries (rowList G f) Ga f z (row_list_length G f)
-    (GaussianRationalMonicReduction.remainder_length _ _ _ _) gMatch
-  have hEq := value_of_entries (rowList H f) Gb f z (row_list_length H f)
-    (GaussianRationalMonicReduction.remainder_length _ _ _ _) hMatch
-  have prod := GaussianRationalPolynomialProduct.product_evaluation Ga Gb (pred f) (pred f) z hGa hGb
-  have red := GaussianRationalMonicReduction.reduction_evaluation Φ
-    (GaussianRationalPolynomialProduct.product Ga Gb (pred f) (pred f)) f D z hf
-    (monic_list_length F f) (monic_list_lead F f)
-    (GaussianRationalPolynomialProduct.product_length _ _ _ _)
-  exact rat.eqSymm.eqTrans ((qmul_congr gEq hEq).eqTrans (prod.eqSymm.eqTrans red))
+  have prod := GaussianRationalPolynomialProduct.product_evaluation Ga Gb (pred f) (pred f) z
+    ((GaussianRationalMonicReduction.remainder_length _ _ _ _).eqTrans pos)
+    ((GaussianRationalMonicReduction.remainder_length _ _ _ _).eqTrans pos)
+  have red := GaussianRationalMonicReduction.reduction_evaluation (monicList F f)
+    (GaussianRationalPolynomialProduct.product Ga Gb (pred f) (pred f)) f (pred f+pred f) z hf
+    (monic_list_length F f) (monic_list_lead F f) (GaussianRationalPolynomialProduct.product_length _ _ _ _)
+  exact (product_remainder_decomposition F G H f z hf len fRows).eqSymm.eqTrans
+    ((qmul_congr
+      (value_of_entries (rowList G f) Ga f z (row_list_length G f)
+        (GaussianRationalMonicReduction.remainder_length _ _ _ _) gMatch)
+      (value_of_entries (rowList H f) Gb f z (row_list_length H f)
+        (GaussianRationalMonicReduction.remainder_length _ _ _ _) hMatch)).eqTrans
+      (prod.eqSymm.eqTrans red))
 
 theorem same_decomposition (F G H f k : PTm n) (hf : Γ ⊢[PRAAx] le one f)
     (len : Γ ⊢[PRAAx] length F ≐ f) (fRows : Γ ⊢[PRAAx] rowShape F f zero)
@@ -199,46 +195,35 @@ coefficient vector of one by `K`. -/
 theorem constant_entry (f K q i : PTm n) (hf : Γ ⊢[PRAAx] le one f) (order : Γ ⊢[PRAAx] K ≐ q)
     (hi : Γ ⊢[PRAAx] lt i f) :
     Γ ⊢[PRAAx] entry (constant (naturalPoint K) f) i ≐ qmul (basis f zero i) (embed (natCode q)) := by
-  have pos : Γ ⊢[PRAAx] f ≐ succ (pred f) := Common.pos_of_one_le hf
-  have range : Γ ⊢[PRAAx] lt i (pred f+length (singleton (naturalPoint K))) :=
-    lt_congr (.eqRefl _) (pos.eqTrans ((by ipra_ring : Γ ⊢[PRAAx] succ (pred f) ≐ pred f+succ zero).eqTrans
-      (congrAdd (.eqRefl _) (singleton_length _).eqSymm))) hi
-  have below : Γ ⊢[PRAAx] le i (pred f) :=
-    (succ_monus_succ _ _).eqSymm.eqTrans (le_congr (.eqRefl _) pos hi)
+  have pos := Common.pos_of_one_le hf
   have value : Γ ⊢[PRAAx] qmul qone (embed (natCode q)) ≐ naturalPoint K :=
     (qmul_congr (.eqRefl _) ((RationalGaussianEmbedding.embed_congr
       (GaussianRationalSyntheticBounds.natCode_congr order.eqSymm)).eqTrans
         (GaussianExponentialRealPartMajorant.embed_natural K))).eqTrans
       ((GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans
         (GaussianReciprocalHorner.qmul_one_right _ (natural_canonical K)))
-  refine (GaussianRationalPolynomialBuffers.pad_lookup _ _ _ range).eqTrans ?_
-  refine .orE (lt_or_le i (pred f)) ?_ ?_
-  · have miss : lt i (pred f) :: Γ ⊢[PRAAx] neg (i+succ zero ≐ f) := by
-      refine .impI ?_
-      have same : (i+succ zero ≐ f) :: lt i (pred f) :: Γ ⊢[PRAAx] i ≐ pred f :=
-        succ_inj (((by ipra_ring : (i+succ zero ≐ f) :: lt i (pred f) :: Γ ⊢[PRAAx] succ i ≐ i+succ zero).eqTrans
-          Prf.hyp0).eqTrans pos.wk.wk)
-      exact lt_irrefl (pred f) _ (lt_congr same (.eqRefl _) Prf.hyp1)
+  refine (GaussianRationalPolynomialBuffers.pad_lookup _ _ _ (lt_congr (.eqRefl _)
+    (pos.eqTrans ((by ipra_ring : Γ ⊢[PRAAx] succ (pred f) ≐ pred f+succ zero).eqTrans
+      (congrAdd (.eqRefl _) (singleton_length _).eqSymm))) hi)).eqTrans (.orE (lt_or_le i (pred f)) ?_ ?_)
+  · have miss : lt i (pred f) :: Γ ⊢[PRAAx] neg (i+succ zero ≐ f) := .impI (lt_irrefl (pred f) _
+      (lt_congr (succ_inj (((by ipra_ring : (i+succ zero ≐ f) :: lt i (pred f) :: Γ ⊢[PRAAx] succ i ≐ i+succ zero).eqTrans
+        Prf.hyp0).eqTrans pos.wk.wk)) (.eqRefl _) Prf.hyp1))
     exact (GaussianRationalPolynomialBuffers.pad_coefficient_before _ _ _ Prf.hyp0).eqTrans
       ((GaussianRationalSyntheticDivision.qmul_zero_left _).eqSymm.eqTrans
         (qmul_congr (GaussianRationalLagrangeCardinals.delta_unequal _ _ miss).eqSymm (.eqRefl _)))
-  · have at_p : le (pred f) i :: Γ ⊢[PRAAx] i ≐ pred f := le_antisymm below.wk Prf.hyp0
+  · have at_p : le (pred f) i :: Γ ⊢[PRAAx] i ≐ pred f :=
+      le_antisymm ((succ_monus_succ _ _).eqSymm.eqTrans (le_congr (.eqRefl _) pos hi)).wk Prf.hyp0
     have hit : le (pred f) i :: Γ ⊢[PRAAx] i+succ zero ≐ f :=
-      ((by ipra_ring : le (pred f) i :: Γ ⊢[PRAAx] i+succ zero ≐ succ i).eqTrans (congrSucc at_p)).eqTrans
-        pos.wk.eqSymm
+      ((by ipra_ring : le (pred f) i :: Γ ⊢[PRAAx] i+succ zero ≐ succ i).eqTrans (congrSucc at_p)).eqTrans pos.wk.eqSymm
     exact (GaussianRationalPolynomialBuffers.pad_coefficient_after _ _ _ Prf.hyp0).eqTrans
-      ((Foundations.SequenceComposition.entry_congr (.eqRefl _)
-        (monus_eq_zero_of_eq at_p.eqSymm)).eqTrans
+      ((Foundations.SequenceComposition.entry_congr (.eqRefl _) (monus_eq_zero_of_eq at_p.eqSymm)).eqTrans
         ((singleton_lookup _).eqTrans (value.wk.eqSymm.eqTrans
           (qmul_congr (GaussianRationalLagrangeCardinals.delta_equal _ _ hit).eqSymm (.eqRefl _)))))
 
 /-! ### The bridge -/
 
 theorem entries_at (A B L i : PTm n) (h : Γ ⊢[PRAAx] sameEntries A B L) (hi : Γ ⊢[PRAAx] lt i L) :
-    Γ ⊢[PRAAx] entry A i ≐ entry B i := by
-  have rule : Γ ⊢[PRAAx] lt i L ⟶ entry A i ≐ entry B i := by
-    simpa [sameEntries] using h.allE i
-  exact .impE rule hi
+    Γ ⊢[PRAAx] entry A i ≐ entry B i := .impE (by simpa [sameEntries] using h.allE i) hi
 
 /-- The coefficient at place `i < f` of the rational product remainder. -/
 theorem constant_point (F G H f k q i : PTm n) (hf : Γ ⊢[PRAAx] le one f)

@@ -70,17 +70,16 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem single_row_value (P L r z : PTm n) (hr : Γ ⊢[PRAAx] lt r L) :
     Γ ⊢[PRAAx] evaluate (entry (embedRows P L one) r) z ≐ embed (entry (entry P r) zero) := by
   let D := entry (embedRows P L one) r
-  have hD : Γ ⊢[PRAAx] length D ≐ one := RationalBivariateGaussianEmbedding.embedded_row_length P L one r hr
   have at0 : Γ ⊢[PRAAx] embed (entry (entry P r) zero) ≐ entry D zero :=
     RationalPolynomialMonicCompanionGaussianEmbedding.embedded_at _ _ _ _
       (RationalBivariateGaussianEmbedding.row_embedding P L one r hr) (zero_lt_succ zero)
-  have canon : Γ ⊢[PRAAx] canonical (entry D zero) :=
-    GaussianRationalHorner.canonical_congr at0.eqSymm (RationalGaussianEmbedding.embed_canonical _)
-  exact (congrAp3 hornerF hD (.eqRefl _) (.eqRefl _)).eqTrans
-    ((GaussianRationalHorner.horner_succ D z zero).eqTrans
+  exact (congrAp3 hornerF (RationalBivariateGaussianEmbedding.embedded_row_length P L one r hr)
+    (.eqRefl _) (.eqRefl _)).eqTrans ((GaussianRationalHorner.horner_succ D z zero).eqTrans
       ((qadd_congr ((qmul_congr (GaussianRationalHorner.horner_zero D z) (.eqRefl _)).eqTrans
         (GaussianRationalSyntheticDivision.qmul_zero_left z)) (.eqRefl _)).eqTrans
-        ((GaussianRationalSyntheticDivision.qzero_add _ canon).eqTrans at0.eqSymm)))
+        ((GaussianRationalSyntheticDivision.qzero_add _
+          (GaussianRationalHorner.canonical_congr at0.eqSymm (RationalGaussianEmbedding.embed_canonical _))).eqTrans
+          at0.eqSymm)))
 
 /-! ### The rows of `X·Φ'` -/
 
@@ -122,15 +121,15 @@ theorem euler_rows_shape (F f : PTm n) : Γ ⊢[PRAAx] rowShape (eulerRows F f) 
 theorem monic_rational_integer (F f r : PTm n) (fRows : Γ ⊢[PRAAx] rowShape F f zero)
     (iF : Γ ⊢[PRAAx] integerRows F f zero) (hr : Γ ⊢[PRAAx] lt r (succ f)) :
     Γ ⊢[PRAAx] denominatorOf (entry (monicRational F f scalarZero) r) ≐ one := by
-  refine .orE (zero_or_succ r) ?_ ?_
-  · exact (denominator_congr ((entry_congr (.eqRefl _) Prf.hyp0).eqTrans
-      (RationalBivariateGaussianEmbedding.monic_head _ _ _))).eqTrans integer_one
-  · have earlier : (r ≐ succ (pred r)) :: Γ ⊢[PRAAx] lt (pred r) f :=
-      (succ_monus_succ _ _).eqSymm.eqTrans (lt_congr Prf.hyp0 (.eqRefl _) hr.wk)
-    exact (denominator_congr ((entry_congr (.eqRefl _) Prf.hyp0).eqTrans
-      (RationalBivariateGaussianEmbedding.monic_tail _ _ _ _ earlier))).eqTrans
-      (evaluate_integer _ _ (succ zero) (row_shape_at _ _ _ _ fRows.wk earlier)
-        (integer_row_at _ _ _ _ iF.wk earlier) integer_zero)
+  refine .orE (zero_or_succ r)
+    ((denominator_congr ((entry_congr (.eqRefl _) Prf.hyp0).eqTrans
+      (RationalBivariateGaussianEmbedding.monic_head _ _ _))).eqTrans integer_one) ?_
+  have earlier : (r ≐ succ (pred r)) :: Γ ⊢[PRAAx] lt (pred r) f :=
+    (succ_monus_succ _ _).eqSymm.eqTrans (lt_congr Prf.hyp0 (.eqRefl _) hr.wk)
+  exact (denominator_congr ((entry_congr (.eqRefl _) Prf.hyp0).eqTrans
+    (RationalBivariateGaussianEmbedding.monic_tail _ _ _ _ earlier))).eqTrans
+    (evaluate_integer _ _ (succ zero) (row_shape_at _ _ _ _ fRows.wk earlier)
+      (integer_row_at _ _ _ _ iF.wk earlier) integer_zero)
 
 theorem euler_rows_integer (F f : PTm n) (fRows : Γ ⊢[PRAAx] rowShape F f zero)
     (iF : Γ ⊢[PRAAx] integerRows F f zero) : Γ ⊢[PRAAx] integerRows (eulerRows F f) (succ f) zero := by
@@ -146,14 +145,12 @@ theorem euler_rows_match (F f : PTm n) (fRows : Γ ⊢[PRAAx] rowShape F f zero)
       (succ f) := by
   unfold sameEntries
   ipra_enter [hr] with [fRows]
-  refine (GaussianPolynomialMonicCompanion.values_lookup _ _ _ _ hr).eqTrans ?_
-  refine (single_row_value _ _ _ _ hr).eqTrans ?_
-  refine (RationalGaussianEmbedding.embed_congr (euler_row_entry _ _ _ _ hr (.eqRefl _))).eqTrans ?_
-  refine (RationalGaussianEmbedding.embed_multiply _ _).eqTrans ?_
-  refine (qmul_congr (GaussianExponentialRealPartMajorant.embed_natural _)
-    (RationalBivariateGaussianEmbedding.monic_value_at _ _ zero _ _ fRows hr)).eqTrans ?_
-  exact (GaussianRationalNaturalScale.natScale_as_product _ _).eqSymm.eqTrans
-    (euler_coefficient _ _ _ hr).eqSymm
+  exact (GaussianPolynomialMonicCompanion.values_lookup _ _ _ _ hr).eqTrans
+    ((single_row_value _ _ _ _ hr).eqTrans ((RationalGaussianEmbedding.embed_congr
+      (euler_row_entry _ _ _ _ hr (.eqRefl _))).eqTrans ((RationalGaussianEmbedding.embed_multiply _ _).eqTrans
+      ((qmul_congr (GaussianExponentialRealPartMajorant.embed_natural _)
+        (RationalBivariateGaussianEmbedding.monic_value_at _ _ zero _ _ fRows hr)).eqTrans
+        ((GaussianRationalNaturalScale.natScale_as_product _ _).eqSymm.eqTrans (euler_coefficient _ _ _ hr).eqSymm)))))
 
 /-! ### Remainders of matching rows -/
 
@@ -177,20 +174,16 @@ theorem remainder_match (F E A f N : PTm n) (hf : Γ ⊢[PRAAx] le one f)
     (eMatch : Γ ⊢[PRAAx] sameEntries (rowList E (succ N)) A (succ N)) :
     Γ ⊢[PRAAx] sameEntries (rowList (remainder F E f zero zero N) f)
       (reducedRemainder (monicList F f) A f N) f := by
-  have same : Γ ⊢[PRAAx] sameDecomposition (monicList F f) (remainderQuotient F E f N)
-      (reducedQuotient (monicList F f) A f N) (rowList (remainder F E f zero zero N) f)
-      (reducedRemainder (monicList F f) A f N) := by
-    unfold sameDecomposition
-    ipra_enter with [hf, h, hA, eMatch]
-    exact remainder_point (Syn.shift F) (Syn.shift E) (Syn.shift A) (Syn.shift f) (Syn.shift N)
-      (var 0) hf h hA eMatch
   exact remainder_coefficients_unique_lengths (monicList F f) (remainderQuotient F E f N)
     (reducedQuotient (monicList F f) A f N) (rowList (remainder F E f zero zero N) f)
     (reducedRemainder (monicList F f) A f N) f N (succ N) (monic_list_length F f)
     (monic_list_lead F f) (remainder_quotient_length _ _ _ _)
     (GaussianRationalMonicReduction.quotient_length _ _ _ _) (row_list_length _ _)
     (GaussianRationalMonicReduction.remainder_length _ _ _ _) (row_list_canonical _ _)
-    (GaussianRationalMonicReduction.remainder_canonical _ _ _ _) same
+    (GaussianRationalMonicReduction.remainder_canonical _ _ _ _) (by
+      unfold sameDecomposition; ipra_enter with [hf, h, hA, eMatch]
+      exact remainder_point (Syn.shift F) (Syn.shift E) (Syn.shift A) (Syn.shift f) (Syn.shift N)
+        (var 0) hf h hA eMatch)
 
 /-! ### The different rows and the cofactor rows -/
 

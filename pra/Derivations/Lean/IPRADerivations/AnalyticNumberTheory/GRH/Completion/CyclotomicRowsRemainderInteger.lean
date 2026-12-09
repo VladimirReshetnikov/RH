@@ -50,13 +50,12 @@ theorem constant_row_integer (C m a d r s : PTm n) (hC : Γ ⊢[PRAAx] length C 
     (iC : Γ ⊢[PRAAx] integerEntries C (succ a)) (hs : Γ ⊢[PRAAx] le s (a+d)) :
     Γ ⊢[PRAAx] denominatorOf (entry (constantRow C m a d r) s) ≐ one := by
   have below : Γ ⊢[PRAAx] lt s (succ (a+d)) := (succ_monus_succ _ _).eqTrans hs
-  have range : Γ ⊢[PRAAx] lt s (d+succ a) :=
-    lt_congr (.eqRefl _) (by ipra_ring : Γ ⊢[PRAAx] succ (a+d) ≐ d+succ a) below
   refine .orE (eq_or_ne (succ r) m) ?_ ?_
   · exact (denominator_congr (entry_congr (constant_last _ _ _ _ _ Prf.hyp0) (.eqRefl _))).eqTrans
       (pad_integer (normalizedRow C) (succ a) d s
         ((RationalPolynomialMonicCompanionGaussianEmbedding.normalized_length C).eqTrans hC.wk)
-        (normalized_integer C (succ a) hC.wk iC.wk) range.wk)
+        (normalized_integer C (succ a) hC.wk iC.wk)
+        (lt_congr (.eqRefl _) (by ipra_ring : (succ r ≐ m) :: Γ ⊢[PRAAx] succ (a+d) ≐ d+succ a) below.wk))
   · exact (denominator_congr (entry_congr (constant_other _ _ _ _ _ Prf.hyp0) (.eqRefl _))).eqTrans
       (integer_entry_at _ _ _ (zeros_integer (succ (a+d))) below.wk)
 
@@ -97,17 +96,14 @@ theorem stage_rows_step (F E m a c L j : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     (ih : Γ ⊢[PRAAx] stageRows F E m a c L j) : Γ ⊢[PRAAx] stageRows F E m a c L (succ j) := by
   refine .impI ?_
   let Δ := le (succ j) L :: Γ
-  have prev : Δ ⊢[PRAAx] integerRows (stage F E m a c j) m (width a c j) :=
-    .impE ih.wk (le_trans (le_succ_self _) Prf.hyp0)
-  have comp := companion_integer F (stage F E m a c j) m (width a c j) c hm.wk hF.wk
-    (stage_computed_shape _ _ _ _ _ _) iF.wk prev
-  have comp' : Δ ⊢[PRAAx] integerRows (companion F (stage F E m a c j) m (width a c j) c) m
-      (a+succ j*c) :=
-    rows_congr (.eqRefl _) (by unfold width; ipra_ring) comp
-  have hEj : Δ ⊢[PRAAx] length (entry E j) ≐ succ a := row_shape_at E L a j hE.wk Prf.hyp0
-  have iEj : Δ ⊢[PRAAx] integerEntries (entry E j) (succ a) := integer_row_at E L a j iE.wk Prf.hyp0
-  have inj := inject_integer _ (entry E j) m a (succ j*c) comp' hEj iEj
-  exact rows_congr (stage_succ _ _ _ _ _ _).eqSymm (.eqRefl _) inj
+  have prev := Prf.impE ih.wk (le_trans (le_succ_self _) Prf.hyp0)
+  have comp' : Δ ⊢[PRAAx] integerRows (companion F (stage F E m a c j) m (width a c j) c) m (a+succ j*c) :=
+    rows_congr (.eqRefl _) (by unfold width; ipra_ring)
+      (companion_integer F (stage F E m a c j) m (width a c j) c hm.wk hF.wk
+        (stage_computed_shape _ _ _ _ _ _) iF.wk prev)
+  exact rows_congr (stage_succ _ _ _ _ _ _).eqSymm (.eqRefl _)
+    (inject_integer _ (entry E j) m a (succ j*c) comp'
+      (row_shape_at E L a j hE.wk Prf.hyp0) (integer_row_at E L a j iE.wk Prf.hyp0))
 
 /-- Every stage of the fold of integer rows modulo a monic integer row list is integral. -/
 theorem stage_integer (F E m a c L j : PTm n) (hm : Γ ⊢[PRAAx] le one m)
@@ -135,9 +131,8 @@ theorem stage_integer (F E m a c L j : PTm n) (hm : Γ ⊢[PRAAx] le one m)
       exact stage_rows_base F E m a c L
     · simp only [S,stage_rows_formula,subst_stageRows,Syn.subst_var,Syn.repl_zero,subst_repl_shift]
       exact stage_rows_step _ _ _ _ _ _ _ ms.wk fs.wk es.wk iFs.wk iEs.wk Prf.hyp0
-  have at_j : Γ ⊢[PRAAx] stageRows F E m a c L j := by
-    ipra_elim all at j using [subst_stageRows]
-  exact .impE at_j hj
+  suffices Γ ⊢[PRAAx] stageRows F E m a c L j from .impE this hj
+  ipra_elim all at j using [subst_stageRows]
 
 /-! ### The remainder of rows of `X`-degree zero -/
 

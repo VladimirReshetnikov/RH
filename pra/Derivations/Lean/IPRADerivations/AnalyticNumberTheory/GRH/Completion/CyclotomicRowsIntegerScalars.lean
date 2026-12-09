@@ -62,11 +62,9 @@ theorem denominator_congr {x y : PTm n} (h : Γ ⊢[PRAAx] x ≐ y) :
 theorem integer_of_local (x : PTm n)
     (h : ∀ p : PTm n, (lt one (denominatorOf x) :: Γ ⊢[PRAAx] prime p) →
       (lt one (denominatorOf x) :: Γ ⊢[PRAAx] integral p x)) :
-    Γ ⊢[PRAAx] denominatorOf x ≐ one := by
-  refine .orE (lt_or_le one (denominatorOf x)) ?_ ?_
-  · have large : lt one (denominatorOf x) :: Γ ⊢[PRAAx] lt one (denominatorOf x) := Prf.hyp0
-    exact .botE _ (.impE (h _ (lpf_prime' large)) (lpf_dvd' large))
-  · exact le_antisymm Prf.hyp0 (denominator_positive _)
+    Γ ⊢[PRAAx] denominatorOf x ≐ one :=
+  .orE (lt_or_le _ _) (.botE _ (.impE (h _ (lpf_prime' Prf.hyp0)) (lpf_dvd' Prf.hyp0)))
+    (le_antisymm Prf.hyp0 (denominator_positive _))
 
 /-- A code of denominator one is integral at every prime. -/
 theorem local_of_integer (p x : PTm n) (hp : Γ ⊢[PRAAx] prime p)
@@ -109,23 +107,19 @@ def integerEntries (C L : PTm n) : Fm PTm n :=
 ipra_subst integerEntries [Syn.subst_shift, Syn.shift_subst, one]
 
 theorem integer_entry_at (C L i : PTm n) (h : Γ ⊢[PRAAx] integerEntries C L)
-    (hi : Γ ⊢[PRAAx] lt i L) : Γ ⊢[PRAAx] denominatorOf (entry C i) ≐ one := by
-  have rule : Γ ⊢[PRAAx] lt i L ⟶ (denominatorOf (entry C i) ≐ one) := by
-    simpa [integerEntries] using h.allE i
-  exact .impE rule hi
+    (hi : Γ ⊢[PRAAx] lt i L) : Γ ⊢[PRAAx] denominatorOf (entry C i) ≐ one :=
+  .impE (by simpa [integerEntries] using h.allE i) hi
 
 theorem entries_congr {C D L K : PTm n} (hC : Γ ⊢[PRAAx] C ≐ D) (hL : Γ ⊢[PRAAx] L ≐ K)
     (h : Γ ⊢[PRAAx] integerEntries C L) : Γ ⊢[PRAAx] integerEntries D K := by
-  have out := Prf.eqSubst (Γ := Γ) (integerEntries (var 0) (var 1) : Fm PTm 2)
+  simpa using Prf.eqSubst (Γ := Γ) (integerEntries (var 0) (var 1) : Fm PTm 2)
     ![C,L] ![D,K] (fun i => by fin_cases i; exact hC; exact hL) (by simpa using h)
-  simpa using out
 
 theorem padded_integer (C L j : PTm n) (hC : Γ ⊢[PRAAx] integerEntries C L) :
-    Γ ⊢[PRAAx] denominatorOf (padded C L j) ≐ one := by
-  refine .orE (lt_or_le j L) ?_ ?_
-  · exact (denominator_congr (padded_inside C L j Prf.hyp0)).eqTrans
-      (integer_entry_at C L j hC.wk Prf.hyp0)
-  · exact (denominator_congr (padded_outside C L j Prf.hyp0)).eqTrans integer_zero
+    Γ ⊢[PRAAx] denominatorOf (padded C L j) ≐ one :=
+  .orE (lt_or_le j L)
+    ((denominator_congr (padded_inside C L j Prf.hyp0)).eqTrans (integer_entry_at C L j hC.wk Prf.hyp0))
+    ((denominator_congr (padded_outside C L j Prf.hyp0)).eqTrans integer_zero)
 
 /-! ### The convolution product -/
 
@@ -164,14 +158,12 @@ theorem product_integer (P Q N M k : PTm n)
 theorem horner_integer (C z L j : PTm n) (hC : Γ ⊢[PRAAx] integerEntries C L)
     (hz : Γ ⊢[PRAAx] denominatorOf z ≐ one) (hj : Γ ⊢[PRAAx] le j L) :
     Γ ⊢[PRAAx] denominatorOf (RationalPolynomialGaussianEmbedding.horner C z j) ≐ one := by
-  ipra_qfind_upto j with (denominatorOf (RationalPolynomialGaussianEmbedding.horner (Syn.shift C)
-    (Syn.shift z) (var 0)) ≐ one)
-  · exact (denominator_congr (RationalPolynomialGaussianEmbedding.horner_zero C z)).eqTrans
-      integer_zero
+  ipra_qfind_upto j with (denominatorOf (RationalPolynomialGaussianEmbedding.horner
+    (Syn.shift C) (Syn.shift z) (var 0)) ≐ one)
+  · exact (denominator_congr (RationalPolynomialGaussianEmbedding.horner_zero C z)).eqTrans integer_zero
   · ipra_step [ih, hlt] with [hC, hz, hj]
     exact (denominator_congr (RationalPolynomialGaussianEmbedding.horner_succ _ _ _)).eqTrans
-      (integer_add _ _ (integer_multiply _ _ ih hz)
-        (integer_entry_at _ _ _ hC (le_trans hlt hj)))
+      (integer_add _ _ (integer_multiply _ _ ih hz) (integer_entry_at _ _ _ hC (le_trans hlt hj)))
 
 /-- The rational value of an integer list at an integer point is an integer. -/
 theorem evaluate_integer (C z L : PTm n) (hL : Γ ⊢[PRAAx] length C ≐ L)

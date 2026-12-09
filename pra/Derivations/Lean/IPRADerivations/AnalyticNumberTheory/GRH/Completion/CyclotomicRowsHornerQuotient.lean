@@ -71,21 +71,14 @@ theorem quotient_lookup (F H m a c x L i : PTm n) (hi : Γ ⊢[PRAAx] lt i L) :
 `P·y + h = F·(Q·y + t) + (C + h)`. -/
 theorem step_algebra (P f Q R t C h y : PTm n) (ih : Γ ⊢[PRAAx] P ≐ qadd (qmul f Q) R)
     (comp : Γ ⊢[PRAAx] qmul y R ≐ qadd (qmul f t) C) :
-    Γ ⊢[PRAAx] qadd (qmul P y) h ≐ qadd (qmul f (qadd (qmul Q y) t)) (qadd C h) := by
-  let A := qmul f (qmul Q y)
-  let B := qmul f t
-  have left : Γ ⊢[PRAAx] qmul P y ≐ qadd A (qadd B C) :=
-    (qmul_congr ih (.eqRefl y)).eqTrans
-      ((GaussianRationalPolynomialBuffers.distribute_right _ _ _).eqTrans
-        (qadd_congr (GaussianReciprocalHorner.qmul_associative _ _ _)
-          ((GaussianRationalPowerAlgebra.qmul_commutative R y).eqTrans comp)))
-  have right : Γ ⊢[PRAAx] qmul f (qadd (qmul Q y) t) ≐ qadd A B :=
-    GaussianRationalCoefficientScaling.qmul_add _ _ _
-  exact (qadd_congr left (.eqRefl h)).eqTrans
+    Γ ⊢[PRAAx] qadd (qmul P y) h ≐ qadd (qmul f (qadd (qmul Q y) t)) (qadd C h) :=
+  (qadd_congr ((qmul_congr ih (.eqRefl y)).eqTrans ((GaussianRationalPolynomialBuffers.distribute_right _ _ _).eqTrans
+    (qadd_congr (GaussianReciprocalHorner.qmul_associative _ _ _)
+      ((GaussianRationalPowerAlgebra.qmul_commutative R y).eqTrans comp)))) (.eqRefl h)).eqTrans
     ((GaussianRationalSumAlgebra.qadd_associative _ _ _).eqTrans
-      ((qadd_congr (.eqRefl A) (GaussianRationalSumAlgebra.qadd_associative _ _ _)).eqTrans
+      ((qadd_congr (.eqRefl _) (GaussianRationalSumAlgebra.qadd_associative _ _ _)).eqTrans
         ((GaussianRationalSumAlgebra.qadd_associative _ _ _).eqSymm.eqTrans
-          (qadd_congr right (.eqRefl _)).eqSymm)))
+          (qadd_congr (GaussianRationalCoefficientScaling.qmul_add _ _ _) (.eqRefl _)).eqSymm)))
 
 /-- The value of the next remainder: the companion step of `R_j` plus the incoming row. -/
 theorem next_value (F H m a c j x y : PTm n) (hm : Γ ⊢[PRAAx] le one m)
@@ -118,26 +111,19 @@ theorem stage_decomposition (F H m a c L x y j : PTm n) (hm : Γ ⊢[PRAAx] le o
         (Syn.shift x) (Syn.shift L)) (Syn.shift y) (var 0)))
       (evaluate (values (stage (Syn.shift F) (Syn.shift H) (Syn.shift m) (Syn.shift a) (Syn.shift c)
         (var 0)) (Syn.shift m) (Syn.shift x)) (Syn.shift y)))
-  · have rest : Γ ⊢[PRAAx] evaluate (values (stage F H m a c zero) m x) y ≐ qzero :=
-      (evaluation_congr (values_congr (stage_zero _ _ _ _ _) (.eqRefl _) (.eqRefl _)) (.eqRefl _)).eqTrans
-        (GaussianPolynomialMonicHornerReduction.zero_rows_evaluation _ _ _ _)
-    exact (GaussianRationalHorner.horner_zero _ _).eqTrans
+  · exact (GaussianRationalHorner.horner_zero _ _).eqTrans
       ((GaussianRationalSyntheticDivision.qzero_add _ GaussianRationalSyntheticDivision.qzero_canonical).eqSymm.eqTrans
         (qadd_congr ((GaussianRationalSyntheticDivision.qmul_zero_right _).eqSymm.eqTrans
-          (qmul_congr (.eqRefl _) (GaussianRationalHorner.horner_zero _ _).eqSymm)) rest.eqSymm))
+          (qmul_congr (.eqRefl _) (GaussianRationalHorner.horner_zero _ _).eqSymm))
+          ((evaluation_congr (values_congr (stage_zero _ _ _ _ _) (.eqRefl _) (.eqRefl _)) (.eqRefl _)).eqTrans
+            (GaussianPolynomialMonicHornerReduction.zero_rows_evaluation _ _ _ _)).eqSymm))
   · ipra_step [ih, hlt] with [hm, hF, hH, hj]
     have hj' := le_trans hlt hj
-    let sF := Syn.shift F
-    let sH := Syn.shift H
-    let sm := Syn.shift m
-    let sa := Syn.shift a
-    let sc := Syn.shift c
-    let sx := Syn.shift x
-    let sy := Syn.shift y
-    let i : PTm (n+1) := var 0
-    have comp := GaussianPolynomialMonicCompanion.companion_evaluation sF (stage sF sH sm sa sc i) sm
-      (width sa sc i) sc sx sy hm hF (stage_shape _ _ _ _ _ _)
-    have step := step_algebra _ _ _ _ _ _ (evaluate (entry sH i) sx) sy ih comp
+    have comp := GaussianPolynomialMonicCompanion.companion_evaluation (Syn.shift F)
+      (stage (Syn.shift F) (Syn.shift H) (Syn.shift m) (Syn.shift a) (Syn.shift c) (var 0))
+      (Syn.shift m) (width (Syn.shift a) (Syn.shift c) (var 0)) (Syn.shift c) (Syn.shift x) (Syn.shift y)
+      hm hF (stage_shape _ _ _ _ _ _)
+    have step := step_algebra _ _ _ _ _ _ (evaluate (entry (Syn.shift H) (var 0)) (Syn.shift x)) (Syn.shift y) ih comp
     exact (GaussianRationalHorner.horner_succ _ _ _).eqTrans
       ((qadd_congr (.eqRefl _) (values_lookup _ _ _ _ hj')).eqTrans
         (step.eqTrans (qadd_congr
