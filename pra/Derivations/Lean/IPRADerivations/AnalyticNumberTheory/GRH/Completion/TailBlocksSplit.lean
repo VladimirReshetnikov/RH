@@ -83,10 +83,8 @@ theorem prefix_split (weight argument : PTm 2) (N K J x : PTm n) :
   unfold shiftedPrefix
   refine (GaussianRationalMatrixFiniteSums.sum_split (shiftedBody weight argument) N K (pairT J x)).eqTrans
     (qadd_congr (.eqRefl _) ?_)
-  apply GaussianRationalFiniteSum.sum_congr_bounded
-  unfold termsEqual
-  refine .allI (.impI ?_)
-  simpa only [Syn.shift,subst_pairT] using
+  apply GaussianRationalFiniteSum.sum_congr_bounded; unfold termsEqual; refine .allI (.impI ?_)
+  simpa only [Syn.shift, subst_pairT] using
     block_entry (Γ := lt (var 0) (Syn.shift K) :: Γ.map Fm.shift) weight argument (var 0) (Syn.shift J)
       (Syn.shift N) (Syn.shift x)
 
@@ -95,9 +93,7 @@ theorem rotated_split (phase weight argument : PTm 2) (N K J x : PTm n) :
     Γ ⊢[PRAAx] shiftedPrefix (phasedWeight phase weight) argument (N+K) J x ≐
       qadd (shiftedPrefix (phasedWeight phase weight) argument N J x)
         (shiftedPrefix (phasedWeight (offB phase) (offB weight)) (offB argument) K J (pairT N x)) := by
-  have h := prefix_split (Γ := Γ) (phasedWeight phase weight) argument N K J x
-  rw [off_phased] at h
-  exact h
+  simpa only [off_phased] using prefix_split (Γ := Γ) (phasedWeight phase weight) argument N K J x
 
 /-- **The real block value is a difference of real windows.** `X_{N+K} - X_N = Y`. -/
 theorem block_difference (weight argument : PTm 2) (N K J x : PTm n) :
@@ -115,16 +111,12 @@ theorem phase_bound_at (phase : PTm 2) (M x i : PTm n) (h : Γ ⊢[PRAAx] phaseB
 /-- The phases of the nodes `N ≤ i < N+K` have norm at most one. -/
 theorem block_phase_bounds (phase : PTm 2) (N K x : PTm n) (h : Γ ⊢[PRAAx] phaseBounds phase (N+K) x) :
     Γ ⊢[PRAAx] phaseBounds (offB phase) K (pairT N x) := by
-  have shifted : Γ.map Fm.shift ⊢[PRAAx] phaseBounds phase (Syn.shift N+Syn.shift K) (Syn.shift x) := by
-    simpa only [Fm.shift,subst_phaseBounds,Syn.shift,PTm.subst_add] using h.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift K) :: Γ.map Fm.shift
-  have inRange : Δ ⊢[PRAAx] lt (Syn.shift N+var 0) (Syn.shift N+Syn.shift K) :=
-    le_congr (add_succ _ _) (.eqRefl _) (add_le_add_left (Syn.shift N) Prf.hyp0)
-  have value := GaussianRationalReciprocal.bound_congr
-    (offset_at (Γ := Δ) phase (Syn.shift N) (var 0) (Syn.shift x)).eqSymm (.eqRefl _) (.eqRefl _)
-    (phase_bound_at phase _ (Syn.shift x) (Syn.shift N+var 0) shifted.wk inRange)
-  simpa only [Δ,Syn.shift,subst_pairT] using value
+  unfold phaseBounds
+  ipra_enter [hi] with [h] using [subst_phaseBounds, subst_pairT, PTm.subst_add]
+  exact GaussianRationalReciprocal.bound_congr
+    (offset_at phase (Syn.shift N) (var 0) (Syn.shift x)).eqSymm (.eqRefl _) (.eqRefl _)
+    (phase_bound_at phase _ (Syn.shift x) (Syn.shift N+var 0) h
+      (by dsimp only [Syn.shift]; ipra_le sl hi))
 
 /-! ### The rotated block is dominated by the real block -/
 
@@ -141,13 +133,11 @@ theorem rotated_row (phase weight argument : PTm 2) (i J x : PTm n)
       (inst2 (shiftedBody weight argument) i (pairT J x)) := by
   let term := inst2 (shiftedBody weight argument) i (pairT J x)
   have read := shifted_entry (Γ := Γ) weight argument i J x
-  have base : Γ ⊢[PRAAx] boundBy (qmul (inst2 phase i x) term) term :=
-    times_unit _ term hci (positive_self_radius term
-      (positive_congr read.eqSymm (positive_multiply _ _ hwi (positive_prefix _ J hai)))
-      (GaussianRationalHorner.canonical_congr read (qmul_canonical _ _)))
   exact GaussianPositiveRadiusFiniteSum.bound_congr
     ((phase_at phase weight argument i J x).eqSymm.eqTrans (phase_entry phase weight argument i J x))
-    (.eqRefl _) base
+    (.eqRefl _) (times_unit _ term hci (positive_self_radius term
+      (positive_congr read.eqSymm (positive_multiply _ _ hwi (positive_prefix _ J hai)))
+      (GaussianRationalHorner.canonical_congr read (qmul_canonical _ _))))
 
 /-- **Positivity of a quadrature dominates its rotations.** `|Σ_{i<K} c_i w_i E_J(a_i)| ≤
 Σ_{i<K} w_i E_J(a_i)`, at any datum `y`. -/
@@ -170,18 +160,16 @@ theorem short_long_distance (phase weight argument : PTm 2) (N K J x R D : PTm n
     (tail : Γ ⊢[PRAAx] rationalLE (fstT (shiftedPrefix (offB weight) (offB argument) K J (pairT N x)))
       (fstT (radiusPoint R D))) :
     Γ ⊢[PRAAx] distanceBounded (shiftedPrefix (phasedWeight phase weight) argument N J x)
-      (shiftedPrefix (phasedWeight phase weight) argument (N+K) J x) R D := by
-  let S := shiftedPrefix (phasedWeight phase weight) argument N J x
-  let L := shiftedPrefix (phasedWeight phase weight) argument (N+K) J x
-  have dom := rotated_dominated (offB phase) (offB weight) (offB argument) K J (pairT N x)
-    (offset_positive_terms weight N K x hw) (offset_positive_terms argument N K x ha)
-    (block_phase_bounds phase N K x hc)
-  have small := explicit_radius _ _ R D dom hD tail
-  have diff : Γ ⊢[PRAAx] qsub L S ≐
-      shiftedPrefix (phasedWeight (offB phase) (offB weight)) (offB argument) K J (pairT N x) :=
-    (qsub_congr (rotated_split phase weight argument N K J x) (.eqRefl _)).eqTrans
-      (qadd_sub_cancel _ _ (sum_canonical _ _ _))
-  exact distance_symmetric L S R D hD
-    (GaussianRationalReciprocal.bound_congr diff.eqSymm (.eqRefl _) (.eqRefl _) small)
+      (shiftedPrefix (phasedWeight phase weight) argument (N+K) J x) R D :=
+  distance_symmetric _ _ R D hD
+    (GaussianRationalReciprocal.bound_congr
+      ((qsub_congr (rotated_split phase weight argument N K J x) (.eqRefl _)).eqTrans
+        (qadd_sub_cancel _ _ (sum_canonical _ _ _))).eqSymm
+      (.eqRefl _) (.eqRefl _)
+      (explicit_radius _ _ R D
+        (rotated_dominated (offB phase) (offB weight) (offB argument) K J (pairT N x)
+          (offset_positive_terms weight N K x hw) (offset_positive_terms argument N K x ha)
+          (block_phase_bounds phase N K x hc))
+        hD tail))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TailBlocksSplit

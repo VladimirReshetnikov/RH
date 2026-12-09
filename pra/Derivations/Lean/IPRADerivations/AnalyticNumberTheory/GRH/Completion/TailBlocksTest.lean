@@ -82,11 +82,10 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- The phase bounds of a window give those of every shorter window. -/
 theorem phase_bounds_mono (phase : PTm 2) (M L x : PTm n) (h : Γ ⊢[PRAAx] phaseBounds phase (M+L) x) :
     Γ ⊢[PRAAx] phaseBounds phase M x := by
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift M) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 0) (Syn.shift M+Syn.shift L) :=
-    lt_of_lt_of_le (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift M)) (le_add_right (Syn.shift M) (Syn.shift L))
-  exact h.allOpen.wk.impE (by simpa only [Δ,Syn.shift,PTm.subst_add] using hi)
+  refine .allI (.impI (h.allOpen.wk.impE ?_))
+  simpa only [Syn.shift, PTm.subst_add] using
+    lt_of_lt_of_le (Prf.hyp0 : lt (var 0) (Syn.shift M) :: Γ.map Fm.shift ⊢[PRAAx] lt (var 0) (Syn.shift M))
+      (le_add_right (Syn.shift M) (Syn.shift L))
 
 /-- **The off-axis test of the short window from the long window.** -/
 theorem germ_test_of_long_window (phase weight argument : PTm 2) (N K J x Q z B R E D : PTm n)
@@ -99,11 +98,8 @@ theorem germ_test_of_long_window (phase weight argument : PTm 2) (N K J x Q z B 
     (pay : Γ ⊢[PRAAx] le (R+E) D)
     (big : Γ ⊢[PRAAx] lower (evaluate Q z) (testLevel B) one) :
     Γ ⊢[PRAAx] germTest phase weight argument N J x Q z B := by
-  have near := distance_triangle_same _ _ _ R E D hD
-    (short_long_distance phase weight argument N K J x R D hw ha hc hD tail) long
-  refine .andI big ?_
-  exact distance_radius_mono _ _ (R+E) D one one hD (le_refl one)
-    (le_congr (Common.mul_one_right _).eqSymm (one_mul D).eqSymm pay) near
+  exact .andI big (distance_radius_mono _ _ (R+E) D one one hD (le_refl one) (by ipra_le sl pay)
+    (distance_triangle_same _ _ _ R E D hD (short_long_distance phase weight argument N K J x R D hw ha hc hD tail) long))
 
 /-- **The off-axis test of the short window from the table of the long window.** The block of the
 nodes `N ≤ i < N+K` is paid by the argument floor `2t` and the displacement-two cap of the long
@@ -140,12 +136,12 @@ theorem tail_contradiction (phase weight argument : PTm 2) (N K d x C B P t Q z 
     (pay : Γ ⊢[PRAAx] le (two*(two*(B+one))+E) (unit t))
     (big : Γ ⊢[PRAAx] lower (evaluate Q z) (testLevel B) one) :
     Γ ⊢[PRAAx] φ := by
-  have test := germ_test_of_table phase weight argument N K d x C B P t Q z E hw ha hC hcan germ rows hP hc
-    floor hJ long pay big
   have five := five_payment (succ d) P hP
-  have initial := disk_of_coefficients weight argument (N+K) d x C P hC five.andE₁ rows
   exact germ_test_contradiction phase weight argument N K d x C B (monus P (succ d)) Q z φ hw ha hC hcan germ
-    initial five.andE₂ (phase_bounds_mono phase N K x hc) test
+    (disk_of_coefficients weight argument (N+K) d x C P hC five.andE₁ rows) five.andE₂
+    (phase_bounds_mono phase N K x hc)
+    (germ_test_of_table phase weight argument N K d x C B P t Q z E hw ha hC hcan germ rows hP hc
+      floor hJ long pay big)
 
 /-- **The test on any window with a table is already contradictory.** `germTest` for the window
 `N` itself (with its moment table at `P ≥ 5(d+1)`, positivity and phase bounds) derives every
@@ -161,11 +157,10 @@ theorem table_test_contradiction (phase weight argument : PTm 2) (N d x C B P Q 
     (test : Γ ⊢[PRAAx] germTest phase weight argument N (succ d) x Q z B) :
     Γ ⊢[PRAAx] φ := by
   have five := five_payment (succ d) P hP
-  have covered : Γ ⊢[PRAAx] le (N+zero) N := le_congr (add_zero _).eqSymm (.eqRefl _) (le_refl _)
-  have initial := disk_of_coefficients weight argument (N+zero) d x C P hC five.andE₁
-    (rows_window_congr weight argument d x C P (add_zero N).eqSymm rows)
   exact germ_test_contradiction phase weight argument N zero d x C B (monus P (succ d)) Q z φ
-    (positive_terms_mono weight (N+zero) N x covered hw) (positive_terms_mono argument (N+zero) N x covered ha)
-    hC hcan germ initial five.andE₂ hc test
+    (positive_terms_mono weight (N+zero) N x (by ipra_le 0) hw) (positive_terms_mono argument (N+zero) N x (by ipra_le 0) ha)
+    hC hcan germ (disk_of_coefficients weight argument (N+zero) d x C P hC five.andE₁
+      (rows_window_congr weight argument d x C P (add_zero N).eqSymm rows))
+    five.andE₂ hc test
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TailBlocksTest
