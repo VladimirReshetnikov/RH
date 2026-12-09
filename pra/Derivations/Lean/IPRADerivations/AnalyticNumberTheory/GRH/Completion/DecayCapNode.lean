@@ -82,8 +82,7 @@ local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
 
 /-- `Y + L ≤ Y 2^L` for `Y ≥ 1`. -/
 theorem log_absorb (Y L : PTm n) (hY : Γ ⊢[PRAAx] le one Y) : Γ ⊢[PRAAx] le (Y+L) (Y*pw two L) := by
-  have hP : Γ ⊢[PRAAx] le (succ L) (pw two L) := RationalClosure.succ_le_two_pow L
-  ipra_le 𝔞 Y*sl hP+sl hY*𝔞 L
+  ipra_le 𝔞 Y*sl (RationalClosure.succ_le_two_pow L)+sl hY*𝔞 L
 
 /-- `pw x (two*k) = pw x k · pw x k`. -/
 theorem pw_double (x k : PTm n) : Γ ⊢[PRAAx] pw x (two*k) ≐ pw x k*pw x k :=
@@ -102,18 +101,14 @@ theorem core_combine (Y L G P PK Q TK Am a s : PTm n) (h1 : Γ ⊢[PRAAx] le (Y+
 theorem node_core (Y L G e m₁ b a s : PTm n) (hY : Γ ⊢[PRAAx] le one Y)
     (hG : Γ ⊢[PRAAx] le G (pw (pw two L) e)) (he : Γ ⊢[PRAAx] le (succ e) (two*m₁))
     (hL : Γ ⊢[PRAAx] le (pw two L*b) (two*a)) (hs : Γ ⊢[PRAAx] le s a) :
-    Γ ⊢[PRAAx] le ((Y+L)*G*(pw b m₁*pw b m₁)*(s*s)) (Y*pw two (two*m₁)*(pw a m₁*pw a m₁)*(a*a)) := by
+    Γ ⊢[PRAAx] le ((Y+L)*G*(pw b m₁*pw b m₁)*(s*s)) (Y*pw two (two*m₁)*(pw a m₁*pw a m₁)*(a*a)) :=
   let P := pw two L
   let k := two*m₁
-  have hP1 : Γ ⊢[PRAAx] le one P := pw_one_le Common.one_le_two L
-  have h2 : Γ ⊢[PRAAx] le (G*P) (pw P k) :=
-    le_trans (mul_le_mul_right P hG) (le_congr (pw_succ P e) (.eqRefl _) (pw_le_pw_exp hP1 he))
-  have h3 : Γ ⊢[PRAAx] le (pw P k*(pw b m₁*pw b m₁)) (pw two k*(pw a m₁*pw a m₁)) := by
-    have e1 : Γ ⊢[PRAAx] pw P k*pw b k ≐ pw (P*b) k := (pw_mul_bases P b k).eqSymm
-    have e2 : Γ ⊢[PRAAx] pw (two*a) k ≐ pw two k*pw a k := pw_mul_bases two a k
-    exact le_congr (e1.eqSymm.eqTrans (congrMul (.eqRefl _) (pw_double b m₁)))
-      (e2.eqTrans (congrMul (.eqRefl _) (pw_double a m₁))) (pw_le_pw k hL)
-  exact core_combine Y L G P (pw P k) (pw b m₁) (pw two k) (pw a m₁) a s (log_absorb Y L hY) h2 h3 hs
+  core_combine Y L G P (pw P k) (pw b m₁) (pw two k) (pw a m₁) a s (log_absorb Y L hY)
+    (le_trans (mul_le_mul_right P hG) (le_congr (pw_succ P e) (.eqRefl _) (pw_le_pw_exp (pw_one_le Common.one_le_two L) he)))
+    (le_congr ((pw_mul_bases P b k).eqTrans (congrMul (.eqRefl _) (pw_double b m₁)))
+      ((pw_mul_bases two a k).eqTrans (congrMul (.eqRefl _) (pw_double a m₁))) (pw_le_pw k hL))
+    hs
 
 /-! ### One split weight with a rational kernel bound -/
 
@@ -122,20 +117,16 @@ theorem node_core (Y L G e m₁ b a s : PTm n) (hY : Γ ⊢[PRAAx] le one Y)
 theorem weight_decay (gd gk : Grid) (i y L K K' : PTm n) (hs : Γ ⊢[PRAAx] sourceReady gd y)
     (hL : Γ ⊢[PRAAx] le (nodeNum gd i y) (pw two L*nodeDen gd y)) (hK' : Γ ⊢[PRAAx] le one K')
     (hk : Γ ⊢[PRAAx] bounded (kernel gk i y) K K') :
-    Γ ⊢[PRAAx] bounded (splitWeight gd gk i y) ((two+L+scalarAt gd.centerPos y)*K) (nodeDen gd y*K') := by
+    Γ ⊢[PRAAx] bounded (splitWeight gd gk i y) ((two+L+scalarAt gd.centerPos y)*K) (nodeDen gd y*K') :=
   let a := nodeNum gd i y
   let b := nodeDen gd y
   let C := two+L+scalarAt gd.centerPos y
   have hb : Γ ⊢[PRAAx] le one b := unit_positive _
   have ha1 : Γ ⊢[PRAAx] le one a := le_trans hb (le_add_right _ _)
-  have hρ := density_cap gd i y L hs hL
-  have hJ : Γ ⊢[PRAAx] bounded (radiusPoint one a) one a := radius_bounded one a ha1
-  have hJκ := bounded_product _ _ one a K K' ha1 hK' hJ hk
-  have haK : Γ ⊢[PRAAx] le one (a*K') := Common.one_le_mul _ _ ha1 hK'
-  have hw := bounded_product _ _ (a*C) b (one*K) (a*K') hb haK hρ hJκ
-  have e : Γ ⊢[PRAAx] (a*C*(one*K))*(b*K') ≐ (C*K)*(b*(a*K')) := by ipra_ring
-  exact bounded_rescale _ _ _ _ _ (Common.one_le_mul _ _ hb haK) (Common.one_le_mul _ _ hb hK') hw
-    (le_congr (.eqRefl _) e (le_refl _))
+  bounded_rescale _ _ _ _ _ (by ipra_pos [hb, ha1, hK']) (by ipra_pos [hb, hK'])
+    (bounded_product _ _ (a*C) b (one*K) (a*K') hb (Common.one_le_mul _ _ ha1 hK')
+      (density_cap gd i y L hs hL) (bounded_product _ _ one a K K' ha1 hK' (radius_bounded one a ha1) hk))
+    (by dsimp only [b, C]; ipra_le 0)
 
 /-! ### The anchored stage zero -/
 
@@ -143,20 +134,17 @@ theorem weight_decay (gd gk : Grid) (i y L K K' : PTm n) (hs : Γ ⊢[PRAAx] sou
 theorem stage_den_gk (G : Grid) (s₀ : Inputs) (c T P : PTm 1) (x : PTm n) :
     Γ ⊢[PRAAx] nodeDen (joinStage G s₀ c T P) (pairT zero x) ≐
       pw two (scalarAt (joinGrid G s₀ c T P).gridClock x+scalarAt (joinAnchor G s₀ c T P) x) := by
-  have h := node_den_stage (Γ := Γ) (anchorGrid (joinGrid G s₀ c T P) (joinAnchor G s₀ c T P)) zero x
-  rw [anchor_den_at] at h
-  exact h
+  simpa only [anchor_den_at] using node_den_stage (Γ := Γ) (anchorGrid (joinGrid G s₀ c T P) (joinAnchor G s₀ c T P)) zero x
 
 /-- The kernel grid and the density grid of the anchored stage zero have the same nodes. -/
 theorem stage_node_eq (G : Grid) (s₀ : Inputs) (c T P : PTm 1) (i x : PTm n) :
     Γ ⊢[PRAAx] nodeNum (joinStage G s₀ c T P) i (pairT zero x) ≐
       nodeNum (stageGrid (joinGrid G s₀ c T P)) i (pairT zero x) := by
-  have room := OneBlockJoinClock.clock_anchor_room (Γ := Γ) (ContinuationAssembly.saturatedGrid G T) s₀
-    (OneBlockJoin.joinBound G c T P) x
-  have e1 := anchor_node_num (Γ := Γ) (joinGrid G s₀ c T P) (joinAnchor G s₀ c T P) i x room.andE₁
   rw [stage_node_num, stage_node_num]
   exact (node_num_congr _ i (snd_pair zero x)).eqTrans
-    (e1.eqTrans (node_num_congr _ i (snd_pair zero x)).eqSymm)
+    ((anchor_node_num (Γ := Γ) (joinGrid G s₀ c T P) (joinAnchor G s₀ c T P) i x
+      (OneBlockJoinClock.clock_anchor_room (Γ := Γ) (ContinuationAssembly.saturatedGrid G T) s₀
+        (OneBlockJoin.joinBound G c T P) x).andE₁).eqTrans (node_num_congr _ i (snd_pair zero x)).eqSymm)
 
 /-- The dyadic index of the node `i` of the anchored stage zero. -/
 abbrev nodeIndex (G : Grid) (s₀ : Inputs) (c T P : PTm 1) (i x : PTm n) : PTm n :=
@@ -175,19 +163,10 @@ theorem stage_density_range (G : Grid) (s₀ : Inputs) (c T P : PTm 1) (i x : PT
     Γ ⊢[PRAAx] le (nodeNum (stageGrid (joinGrid G s₀ c T P)) i (pairT zero x))
       (pw two (nodeIndex G s₀ c T P i x+scalarAt (joinAnchor G s₀ c T P) x)*
         nodeDen (stageGrid (joinGrid G s₀ c T P)) (pairT zero x)) := by
-  let L := nodeIndex G s₀ c T P i x
-  let v := scalarAt (joinGrid G s₀ c T P).gridClock x
-  let r := scalarAt (joinAnchor G s₀ c T P) x
+  ipra_rw [← stage_node_eq G s₀ c T P i x, node_den_stage (joinGrid G s₀ c T P) zero x]
   have h1 := (stage_node_range (Γ := Γ) G s₀ c T P i x).andE₁
-  have eb' := stage_den_gk (Γ := Γ) G s₀ c T P x
-  have eb : Γ ⊢[PRAAx] nodeDen (stageGrid (joinGrid G s₀ c T P)) (pairT zero x) ≐ pw two v :=
-    node_den_stage _ zero x
-  have e : Γ ⊢[PRAAx] pw two L*pw two (v+r) ≐ pw two (L+r)*pw two v :=
-    (congrMul (.eqRefl _) (pw_add two v r)).eqTrans
-      ((by ipra_ring : Γ ⊢[PRAAx] pw two L*(pw two v*pw two r) ≐ (pw two L*pw two r)*pw two v).eqTrans
-        (congrMul (pw_add two L r).eqSymm (.eqRefl _)))
-  exact le_congr (stage_node_eq G s₀ c T P i x)
-    ((congrMul (.eqRefl _) eb').eqTrans (e.eqTrans (congrMul (.eqRefl _) eb.eqSymm))) h1
+  ipra_rw [stage_den_gk G s₀ c T P x] at h1
+  exact le_congr (.eqRefl _) (by dsimp only [nodeDen, unit]; ipra_rw! [pw_add two _ _, pw_add two _ _]) h1
 
 /-- **One normalised weight of the anchored stage zero under the decay**: with `m = m₁ + 1`,
 `|w̃_i| ≤ (2 + (L_i + r) + c₊)(2 b'^m)²/(b (a_i^m)² 2^ν)`. -/
@@ -209,16 +188,17 @@ theorem stage_weight_decay (ν : PTm 1) (G : Grid) (s₀ : Inputs) (c T P : PTm 
   let gd := stageGrid (joinGrid G s₀ c T P)
   let gk := joinStage G s₀ c T P
   let y := pairT zero x
-  have hk := stage_node_decay G s₀ c T P i x m hw hv margin guard
-  have ha : Γ ⊢[PRAAx] le one (nodeNum gk i y) := le_trans (unit_positive _) (le_add_right _ _)
   have hK' : Γ ⊢[PRAAx] le one (pw (nodeNum gk i y) m*pw (nodeNum gk i y) m) :=
-    Common.one_le_mul _ _ (pw_one_le ha m) (pw_one_le ha m)
-  have hwgt := weight_decay gd gk i y _ _ _ hs (stage_density_range G s₀ c T P i x) hK' hk
+    Common.one_le_mul _ _ (pw_one_le (le_trans (unit_positive _) (le_add_right _ _)) m)
+      (pw_one_le (le_trans (unit_positive _) (le_add_right _ _)) m)
   show Γ ⊢[PRAAx] bounded (inst2 (NormalisedJoinStep.scaledBody ν
     (AnchoredChainGrid.splitWeightBody gd gk)) i y) _ _
   rw [scaled_body_at, split_weight_body_at, scale_body_at]
   have h2 : Γ ⊢[PRAAx] le one (pw two (scalarAt ν (sndT y))) := pw_one_le Common.one_le_two _
-  exact bounded_product _ _ _ _ one _ (Common.one_le_mul _ _ (unit_positive _) hK') h2 hwgt (radius_bounded one _ h2)
+  exact bounded_product _ _ _ _ one _ (Common.one_le_mul _ _ (unit_positive _) hK') h2
+    (weight_decay gd gk i y _ _ _ hs (stage_density_range G s₀ c T P i x) hK'
+      (stage_node_decay G s₀ c T P i x m hw hv margin guard))
+    (radius_bounded one _ h2)
 
 #print axioms node_core
 #print axioms weight_decay

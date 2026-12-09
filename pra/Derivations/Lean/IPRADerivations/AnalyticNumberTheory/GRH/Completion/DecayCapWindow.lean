@@ -113,12 +113,8 @@ theorem stage_margin (G : Grid) (s₀ : Inputs) (c T P : PTm 1) (x m : PTm n)
     (margin : Γ ⊢[PRAAx] le (two*m) (scalarAt T x*scalarAt G.shiftNumerator x)) :
     Γ ⊢[PRAAx] le (m*(two*scalarAt (joinStage G s₀ c T P).kernelDenominator (pairT zero x)))
       (scalarAt (joinStage G s₀ c T P).kernelNumerator (pairT zero x)) := by
-  let W := scalarAt G.kernelDenominator x*(two*scalarAt G.shiftDenominator x)
-  have eW := join_kernel_denominator (Γ := Γ) G s₀ c T P zero x
-  have eJ := join_initial_exponent (Γ := Γ) G s₀ c T P x
-  have h : Γ ⊢[PRAAx] le (m*(two*W)) ((scalarAt T x*scalarAt G.shiftNumerator x)*W) :=
-    le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_right W margin)
-  exact le_congr (congrMul (.eqRefl m) (congrMul (.eqRefl two) eW.eqSymm)) eJ.eqSymm h
+  ipra_rw [join_kernel_denominator G s₀ c T P zero x, join_initial_exponent G s₀ c T P x]
+  exact le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_right _ margin)
 
 /-- **The decay at a node of the anchored stage zero** from `w ≥ 1`, `v ≥ 1`, the margin
 `2m ≤ T u` and the decay guard at the node. -/
@@ -182,28 +178,18 @@ theorem decay_node_paid (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (i x : PTm n)
   let q := scalarAt g.kernelClock x
   let kr := scalarAt (kernelRaise (decayGrid g s₀ c T P) c T P) x
   have h1 : Γ ⊢[PRAAx] le (decayCost (payStage g s₀ c T P) i (pairT zero x)) S := by
-    have h := term_le_sum (decayBody g s₀ c T P) (x := x) hi
-    rw [decay_body_at] at h
-    exact h
-  have h2 : Γ ⊢[PRAAx] le S (unit (q+S+kr)) :=
-    le_trans (le_trans (le_succ_self _) (RationalClosure.succ_le_two_pow _))
-      (GaussianExponentialReference.unit_monotone (by ipra_le 𝔞 q+𝔞 kr))
-  have eq : scalarAt ((g.kernelClock+decayRaise g s₀ c T P)+kernelRaise (decayGrid g s₀ c T P) c T P) x =
-      scalarAt g.kernelClock x+decaySum g s₀ c T P x+scalarAt (kernelRaise (decayGrid g s₀ c T P) c T P) x := by
-    rw [← decay_raise_at]
-    simp only [scalarAt, PTm.subst_add]
-  have e : Γ ⊢[PRAAx] scalarAt (payStage (decayGrid g s₀ c T P) s₀ c T P).kernelClock (pairT zero x) ≐
-      scalarAt ((g.kernelClock+decayRaise g s₀ c T P)+kernelRaise (decayGrid g s₀ c T P) c T P) x :=
-    ActualScheduleFamily.at_stage _ zero x
-  rw [eq] at e
-  have h3 : Γ ⊢[PRAAx] le (decayCost (payStage (decayGrid g s₀ c T P) s₀ c T P) i (pairT zero x)) S := h1
-  have hbJ : Γ ⊢[PRAAx] le one (pw (nodeDen (payStage (decayGrid g s₀ c T P) s₀ c T P) (pairT zero x))
-      (scalarAt (payStage (decayGrid g s₀ c T P) s₀ c T P).kernelNumerator (pairT zero x))) :=
-    pw_one_le (unit_positive _) _
-  have h4 : Γ ⊢[PRAAx] le S (unit (scalarAt (payStage (decayGrid g s₀ c T P) s₀ c T P).kernelClock (pairT zero x))) :=
-    le_trans h2 (GaussianExponentialReference.unit_monotone (le_congr (.eqRefl _) e.eqSymm (le_refl _)))
+    rw [← decay_body_at]; exact term_le_sum (decayBody g s₀ c T P) (x := x) hi
+  have eq : scalarAt ((g.kernelClock+decayRaise g s₀ c T P)+kernelRaise (decayGrid g s₀ c T P) c T P) x = q+S+kr := by
+    dsimp only [S, q, kr]; rw [← decay_raise_at]; simp only [scalarAt, PTm.subst_add]
+  have e : Γ ⊢[PRAAx] scalarAt (payStage (decayGrid g s₀ c T P) s₀ c T P).kernelClock (pairT zero x) ≐ q+S+kr :=
+    eq ▸ ActualScheduleFamily.at_stage _ zero x
   unfold decayRoom
-  exact le_trans h3 (le_trans h4 (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left _ hbJ)))
+  exact le_trans (h1 : Γ ⊢[PRAAx] le (decayCost (payStage (decayGrid g s₀ c T P) s₀ c T P) i (pairT zero x)) S)
+    (le_trans
+      (le_trans (le_trans (le_succ_self _) (RationalClosure.succ_le_two_pow _))
+        (GaussianExponentialReference.unit_monotone (by ipra_le 𝔞 q+𝔞 kr)))
+      (le_trans (GaussianExponentialReference.unit_monotone (le_congr (.eqRefl _) e.eqSymm (le_refl _)))
+        (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left _ (pw_one_le (unit_positive _) _)))))
 
 /-- **The decay guard is paid** on the window of the raised consumer stage. -/
 theorem decay_guard_paid (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (x : PTm n) :
@@ -212,16 +198,10 @@ theorem decay_guard_paid (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (x : PTm n) 
   show Γ ⊢[PRAAx] decayGuard (payStage (decayGrid g s₀ c T P) s₀ c T P) (payWindow g s₀ c T P x) (pairT zero x)
   unfold decayGuard
   refine .allI (.impI ?_)
-  have hi : (lt (var 0) (Syn.shift (payWindow g s₀ c T P x)) :: Γ.map Fm.shift) ⊢[PRAAx]
-      lt (var 0) (payWindow g s₀ c T P (Syn.shift x)) := by
-    have e : (Syn.shift (payWindow g s₀ c T P x) : PTm (n+1)) = payWindow g s₀ c T P (Syn.shift x) := by
-      simp only [Syn.shift, subst_stageWindow]
-    rw [← e]
-    exact Prf.hyp0
-  have h := decay_node_paid g s₀ c T P (var 0) (Syn.shift x) hi
-  have e2 : (Syn.shift (pairT zero x) : PTm (n+1)) = pairT zero (Syn.shift x) := by simp [Syn.shift]
-  rw [e2]
-  exact h
+  rw [show (Syn.shift (payWindow g s₀ c T P x) : PTm (n+1)) = payWindow g s₀ c T P (Syn.shift x) by
+      simp only [Syn.shift, subst_stageWindow],
+    show (Syn.shift (pairT zero x) : PTm (n+1)) = pairT zero (Syn.shift x) by simp [Syn.shift]]
+  exact decay_node_paid g s₀ c T P (var 0) (Syn.shift x) Prf.hyp0
 
 #print axioms node_decay
 #print axioms stage_node_decay

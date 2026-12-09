@@ -118,19 +118,10 @@ theorem block_cap₀ (g : Grid) (s₀ : Inputs) (M c T P : PTm 1) (k x : PTm n)
         (pairT zero x)) (num 32) one (inst2 (constantCap c) zero x) one := by
   let G := kernelGrid (decayGrid g s₀ c T P) c T P
   let s₁ := logInputs (decayGrid g s₀ c T P) s₀ c T P
-  let W := joinWindowProgram G s₁ c T P
-  let p := ap3 (contDemand (decayGrid g s₀ c T P) c) zero k x
-  let p₀ := firstDemand G c T P x
-  have hs := stage_ready G s₁ M c T P x srcF srcG unitAtNodes scalar hv
-  have paid := decay_guard_paid (Γ := Γ) g s₀ c T P x
-  have eW : Γ ⊢[PRAAx] inst3 W zero p₀ x ≐ inst3 W zero p x := congrInst3 W (.eqRefl zero) hk.eqSymm (.eqRefl x)
-  have e := Prf.eqSubst (decayGuard (joinStage G s₁ c T P) (var 0) (var 1) : Fm PTm 2)
-    ![inst3 W zero p₀ x, pairT zero x] ![inst3 W zero p x, pairT zero x]
-    (fun i => by fin_cases i <;> first | exact (eW : Γ ⊢[PRAAx] _ ≐ _) | exact (Prf.eqRefl _ : Γ ⊢[PRAAx] _ ≐ _))
-    (by simpa [subst_decayGuard] using paid)
-  have guard : Γ ⊢[PRAAx] decayGuard (joinStage G s₁ c T P) (inst3 W zero p x) (pairT zero x) := by
-    simpa [subst_decayGuard] using e
-  exact block_cap_window G s₁ c T P _ x _ _ hs hw hv margin guard hc1
+  refine block_cap_window G s₁ c T P _ x _ _ (stage_ready G s₁ M c T P x srcF srcG unitAtNodes scalar hv)
+    hw hv margin ?_ hc1
+  ipra_rw [congrInst3 (joinWindowProgram G s₁ c T P) (.eqRefl zero) hk (.eqRefl x)] using [subst_decayGuard]
+  exact decay_guard_paid g s₀ c T P x
 
 /-- **The margin guard is satisfiable on the join grid**: `block_cap₀` with the margin discharged
 from `T ≥ 68` and `u ≥ 1`. -/

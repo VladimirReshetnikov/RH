@@ -70,81 +70,62 @@ theorem norm_square_bound (s A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) (h : Γ 
 `|z| ≤ 2A/B`. -/
 theorem near_relative (z t ε D A B : PTm n) (hz : Γ ⊢[PRAAx] canonical z) (hD : Γ ⊢[PRAAx] le one D)
     (hB : Γ ⊢[PRAAx] le one B) (ht : Γ ⊢[PRAAx] bounded t A B) (hd : Γ ⊢[PRAAx] distanceBounded z t ε D)
-    (hε : Γ ⊢[PRAAx] le (ε*B) (A*D)) : Γ ⊢[PRAAx] bounded z (two*A) B := by
-  have d1 : Γ ⊢[PRAAx] bounded (qsub z t) A B := bounded_rescale _ _ _ _ _ hD hB hd hε
-  have s := bound_congr (GaussianRationalLinearProduct.add_sub_right t z hz) (.eqRefl _) (.eqRefl _)
-    (bounded_sum t (qsub z t) A B A B hB hB ht d1)
-  exact bounded_rescale _ _ _ _ _ (Common.one_le_mul _ _ hB hB) hB s
-    (le_congr (.eqRefl _) (by ipra_ring) (le_refl ((A*B+A*B)*B)))
+    (hε : Γ ⊢[PRAAx] le (ε*B) (A*D)) : Γ ⊢[PRAAx] bounded z (two*A) B :=
+  bounded_rescale _ _ _ _ _ (Common.one_le_mul _ _ hB hB) hB
+    (bound_congr (GaussianRationalLinearProduct.add_sub_right t z hz) (.eqRefl _) (.eqRefl _)
+      (bounded_sum t (qsub z t) A B A B hB hB ht (bounded_rescale _ _ _ _ _ hD hB hd hε)))
+    (by ipra_le 0)
 
 /-! ### The root step -/
 
 /-- The cleared contradiction: `A² E ≤ B² N ≤ (2P)² E`, `4P ≤ A`, `P ≥ 1`, `E ≥ 1`. -/
 theorem decay_absurd (A P B N E : PTm n) (φ : Fm PTm n) (c1 : Γ ⊢[PRAAx] le (A*A*E) (B*B*N))
     (c2 : Γ ⊢[PRAAx] le (B*B*N) ((two*P)*(two*P)*E)) (hA : Γ ⊢[PRAAx] le (two*(two*P)) A)
-    (hP : Γ ⊢[PRAAx] le one P) (hE : Γ ⊢[PRAAx] le one E) : Γ ⊢[PRAAx] φ := by
-  have h : Γ ⊢[PRAAx] le ((two*P)*(two*P)*E+num 12) ((two*P)*(two*P)*E) := by
-    ipra_le sl c1+sl c2+sl hA*(𝔞 A+4*𝔞 P)*𝔞 E+12*sl hP*(𝔞 P+1)*𝔞 E+12*sl hE
-  exact not_succ_le_self _ φ (le_trans (by ipra_le 11) h)
+    (hP : Γ ⊢[PRAAx] le one P) (hE : Γ ⊢[PRAAx] le one E) : Γ ⊢[PRAAx] φ :=
+  not_succ_le_self zero φ (by ipra_le sl c1+sl c2+sl hA*(𝔞 A+4*𝔞 P)*𝔞 E+12*sl hP*(𝔞 P+1)*𝔞 E+12*sl hE+11)
 
 /-- **Root decay**: `|s^k| ≤ 2 Y^k/X^k` with `k ≥ 2` and `X, Y ≥ 1` gives `|s| ≤ 2Y/X`. -/
 theorem root_decay (s k X Y : PTm n) (hk : Γ ⊢[PRAAx] le two k) (hX : Γ ⊢[PRAAx] le one X)
     (hY : Γ ⊢[PRAAx] le one Y) (h : Γ ⊢[PRAAx] bounded (power s k) (two*pw Y k) (pw X k)) :
     Γ ⊢[PRAAx] bounded s (two*Y) X := by
-  refine .orE (bounded_or_lower s (two*Y) X) Prf.hyp0 ?_
-  let z := power s k
-  let Δ := lower s (two*Y) X :: Γ
-  have hl : Δ ⊢[PRAAx] lower z (pw (two*Y) k) (pw X k) := lower_power s (two*Y) X k hX.wk Prf.hyp0
-  have hXk : Δ ⊢[PRAAx] le one (pw X k) := pw_one_le hX.wk k
-  have c1 := lower_to_cleared z (rawGaussian z) (rawDen z) (pw (two*Y) k) (pw X k) (raw_den_positive z)
-    hXk (raw_represents z) hl
-  have c2 := bounded_to_cleared z (rawGaussian z) (rawDen z) (two*pw Y k) (pw X k) (raw_den_positive z) hXk
-    (raw_represents z) h.wk
-  have h4 : Δ ⊢[PRAAx] le (two*two) (pw two k) :=
-    le_congr ((pw_succ two one).eqTrans (congrMul (pw_one two) (.eqRefl two))) (.eqRefl _)
-      (pw_le_pw_exp Common.one_le_two hk.wk)
-  have hA : Δ ⊢[PRAAx] le (two*(two*pw Y k)) (pw (two*Y) k) :=
-    le_congr (by ipra_ring) (pw_mul_bases two Y k).eqSymm (mul_le_mul_right (pw Y k) h4)
-  exact decay_absurd _ (pw Y k) _ _ _ _ c1 c2 hA (pw_one_le hY.wk k)
-    (positive_product _ _ (raw_den_positive z) (raw_den_positive z))
+  ipra_cases (bounded_or_lower s (two*Y) X) as [hb, hl0] with [hk, hX, hY, h]
+  · exact hb
+  · let z := power s k
+    have hXk : _ ⊢[PRAAx] le one (pw X k) := pw_one_le hX k
+    exact decay_absurd _ (pw Y k) _ _ _ _
+      (lower_to_cleared z (rawGaussian z) (rawDen z) (pw (two*Y) k) (pw X k) (raw_den_positive z)
+        hXk (raw_represents z) (lower_power s (two*Y) X k hX hl0))
+      (bounded_to_cleared z (rawGaussian z) (rawDen z) (two*pw Y k) (pw X k) (raw_den_positive z)
+        hXk (raw_represents z) h)
+      (le_congr (by ipra_ring) (pw_mul_bases two Y k).eqSymm (mul_le_mul_right (pw Y k)
+        (le_congr ((pw_succ two one).eqTrans (congrMul (pw_one two) (.eqRefl two))) (.eqRefl _)
+          (pw_le_pw_exp Common.one_le_two hk))))
+      (pw_one_le hY k) (positive_product _ _ (raw_den_positive z) (raw_den_positive z))
 
 /-! ### The sample -/
 
 /-- `b^J (a^m)^(2W) ≤ (b^m)^(2W) a^J` for `b ≤ a` and `m · 2W ≤ J`. -/
 theorem power_ratio (a b J W m : PTm n) (hba : Γ ⊢[PRAAx] le b a) (hm : Γ ⊢[PRAAx] le (m*(two*W)) J) :
     Γ ⊢[PRAAx] le ((two*pw b J)*pw (pw a m) (two*W)) ((two*pw (pw b m) (two*W))*pw a J) := by
-  let K := m*(two*W)
-  let e := monus J K
-  have eJ : Γ ⊢[PRAAx] J ≐ K+e := eq_add_of_le hm
-  have hbe : Γ ⊢[PRAAx] le (pw b e) (pw a e) := pw_le_pw e hba
-  have core : Γ ⊢[PRAAx] le ((two*(pw b K*pw b e))*pw a K) ((two*pw b K)*(pw a K*pw a e)) := by
-    ipra_le 2*𝔞 (pw b K)*𝔞 (pw a K)*sl hbe
-  have ebJ : Γ ⊢[PRAAx] pw b J ≐ pw b K*pw b e := (congrAp2 powF eJ (.eqRefl b)).eqTrans (pw_add b K e)
-  have eaJ : Γ ⊢[PRAAx] pw a J ≐ pw a K*pw a e := (congrAp2 powF eJ (.eqRefl a)).eqTrans (pw_add a K e)
-  exact le_congr (congrMul (congrMul (.eqRefl two) ebJ.eqSymm) (pw_pow a m (two*W)).eqSymm)
-    (congrMul (congrMul (.eqRefl two) (pw_pow b m (two*W)).eqSymm) eaJ.eqSymm) core
+  have eJ : Γ ⊢[PRAAx] J ≐ m*(two*W)+monus J (m*(two*W)) := eq_add_of_le hm
+  ipra_rw [eJ, pw_add b _ _, pw_add a _ _, pw_pow a m (two*W), pw_pow b m (two*W)]
+  ipra_le 2*𝔞 (pw b (m*(two*W)))*𝔞 (pw a (m*(two*W)))*sl (pw_le_pw (monus J (m*(two*W))) hba)
 
 /-- **The plain sample of the half exponent decays**: `|s| ≤ 2 b^m/a^m` under the relative guard
 `cost · a^J ≤ 2^q · b^J` and `m · 2W ≤ J`. -/
 theorem half_sample_decay (q a b J W m : PTm n) (ha : Γ ⊢[PRAAx] le one a) (hb : Γ ⊢[PRAAx] le one b)
     (hba : Γ ⊢[PRAAx] le b a) (hW : Γ ⊢[PRAAx] le one W) (hm : Γ ⊢[PRAAx] le (m*(two*W)) J)
     (guard : Γ ⊢[PRAAx] le (powerCost a b J (two*W)*pw a J) (unit q*pw b J)) :
-    Γ ⊢[PRAAx] bounded (halfSample q a b J W) (two*pw b m) (pw a m) := by
-  let p := halfClock q a b J W
-  have hw2 : Γ ⊢[PRAAx] le one (two*W) := by ipra_le 2*sl hW+1
-  have hk : Γ ⊢[PRAAx] le two (two*W) := by ipra_le 2*sl hW
-  have err := sample_power_error p a b J (two*W) ha hb hw2
-  have hp : Γ ⊢[PRAAx] le (unit q) (unit p) := GaussianExponentialReference.unit_monotone (half_clock_le q a b J W)
+    Γ ⊢[PRAAx] bounded (halfSample q a b J W) (two*pw b m) (pw a m) :=
   have haJ : Γ ⊢[PRAAx] le one (pw a J) := pw_one_le ha J
-  have ht : Γ ⊢[PRAAx] bounded (target a b J) (pw b J) (pw a J) := radius_bounded (pw b J) (pw a J) haJ
-  have hε : Γ ⊢[PRAAx] le (powerCost a b J (two*W)*pw a J) (pw b J*unit p) :=
-    le_trans guard (le_congr (.eqRefl _) (mul_comm _ _) (mul_le_mul_right (pw b J) hp))
-  have near := near_relative _ _ _ _ _ _ (power_canonical _ _) (unit_positive p) haJ ht err hε
-  have hamk : Γ ⊢[PRAAx] le one (pw (pw a m) (two*W)) := pw_one_le (pw_one_le ha m) _
-  have near' : Γ ⊢[PRAAx] bounded (power (halfSample q a b J W) (two*W)) (two*pw (pw b m) (two*W))
-      (pw (pw a m) (two*W)) :=
-    bounded_rescale _ _ _ _ _ haJ hamk near (power_ratio a b J W m hba hm)
-  exact root_decay _ (two*W) (pw a m) (pw b m) hk (pw_one_le ha m) (pw_one_le hb m) near'
+  root_decay _ (two*W) (pw a m) (pw b m) (by ipra_le 2*sl hW) (pw_one_le ha m) (pw_one_le hb m)
+    (bounded_rescale _ _ _ _ _ haJ (pw_one_le (pw_one_le ha m) _)
+      (near_relative _ _ _ _ _ _ (power_canonical _ _) (unit_positive (halfClock q a b J W)) haJ
+        (radius_bounded (pw b J) (pw a J) haJ)
+        (sample_power_error (halfClock q a b J W) a b J (two*W) ha hb (by ipra_le 2*sl hW+1))
+        (le_trans guard (le_congr (.eqRefl _) (mul_comm _ _)
+          (mul_le_mul_right (pw b J) (GaussianExponentialReference.unit_monotone (half_clock_le q a b J W))))))
+      (power_ratio a b J W m hba hm))
 
 /-- **The representative kernel sample decays**: `κ ≤ (2 b^m)²/(a^m)²` under the relative guard
 and `m · 2W ≤ J`. -/

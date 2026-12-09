@@ -1,6 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.DensityUpperCap
 import IPRADerivations.Analysis.Polynomials.RootFinding.Adequacy.GaussianRootSchedule
 import IPRADerivations.Analysis.Polynomials.RootFinding.Descent.Monic.GaussianMonicResidualRadius
+import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Core.RewriteTactics
 
 /-!
 # Summing an inverse-square envelope, and the dyadic index of a node
@@ -81,86 +83,43 @@ def squareTerms (f : PTm 2) (N y X b B : PTm n) : Fm PTm n :=
 theorem square_sum (f : PTm 2) (N y X b B : PTm n) (hb : Γ ⊢[PRAAx] le one b) (hB : Γ ⊢[PRAAx] le one B)
     (terms : Γ ⊢[PRAAx] squareTerms f N y X b B) :
     Γ ⊢[PRAAx] bounded (sum f N y) (two*X*b) B := by
-  have bS : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift b) := by
-    simpa only [Fm.shift, subst_le, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ, Syn.shift] using hb.shift
-  have BS : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift B) := by
-    simpa only [Fm.shift, subst_le, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ, Syn.shift] using hB.shift
-  have all : Γ ⊢[PRAAx] .all (squareLaw f (Syn.shift N) (Syn.shift y) (Syn.shift X) (Syn.shift b) (Syn.shift B)
-      (var 0)) := by
-    ipra_qfind (⟨le_QF _ _, le_QF _ _⟩) [subst_squareLaw]
-    · refine .impI ?_
-      have h1 : (le zero N :: Γ) ⊢[PRAAx] le one ((b+zero)*B) :=
-        Common.one_le_mul _ _ (le_trans hb.wk (le_add_right _ _)) hB.wk
-      exact bound_congr (GaussianRationalFiniteSum.sum_zero f y).eqSymm (.eqRefl _) (.eqRefl _)
-        (GaussianMonicResidualRadius.zero_bounded _ _ h1)
-    · let N' := Syn.shift N
-      let y' := Syn.shift y
-      let X' := Syn.shift X
-      let b' := Syn.shift b
-      let B' := Syn.shift B
-      let j : PTm (n+1) := var 0
-      let Δ := le (succ j) N' :: squareLaw f N' y' X' b' B' j :: Γ.map Fm.shift
-      refine .impI ?_
-      have hj : Δ ⊢[PRAAx] le j N' := le_trans (le_succ_self _) Prf.hyp0
-      have ih : Δ ⊢[PRAAx] bounded (sum f j y') (two*X'*b'*j) ((b'+j)*B') := Prf.hyp1.impE hj
-      have term : Δ ⊢[PRAAx] bounded (inst2 f j y') (X'*(b'*b')) ((b'+j)*(b'+j)*B') :=
-        terms.allOpen.wk.wk.impE Prf.hyp0
-      have hb' : Δ ⊢[PRAAx] le one b' := bS.wk.wk
-      have hB' : Δ ⊢[PRAAx] le one B' := BS.wk.wk
-      have hs : Δ ⊢[PRAAx] le one (b'+j) := le_trans hb' (le_add_right _ _)
-      have hD1 : Δ ⊢[PRAAx] le one ((b'+j)*B') := Common.one_le_mul _ _ hs hB'
-      have hD2 : Δ ⊢[PRAAx] le one ((b'+j)*(b'+j)*B') := Common.one_le_mul _ _ (Common.one_le_mul _ _ hs hs) hB'
-      have hD3 : Δ ⊢[PRAAx] le one ((b'+succ j)*B') :=
-        Common.one_le_mul _ _ (le_trans hb' (le_add_right _ _)) hB'
-      have s := bound_congr (GaussianRationalFiniteSum.sum_succ f j y').eqSymm (.eqRefl _) (.eqRefl _)
-        (bounded_sum _ _ _ _ _ _ hD1 hD2 ih term)
-      exact bounded_rescale _ _ _ _ _ (Common.one_le_mul _ _ hD1 hD2) hD3 s (square_step_arith X' b' B' j hb')
-  have final : Γ ⊢[PRAAx] squareLaw f N y X b B N := by
-    ipra_simpa_inst [subst_squareLaw] using all.allE N
-  have hD : Γ ⊢[PRAAx] le one ((b+N)*B) := Common.one_le_mul _ _ (le_trans hb (le_add_right _ _)) hB
-  exact bounded_rescale _ _ _ _ _ hD hB (final.impE (le_refl N)) (square_final_arith X b B N)
+  refine bounded_rescale _ _ _ _ _ (by ipra_pos [hb, hB]) hB ?_ (square_final_arith X b B N)
+  ipra_induct_upto N (by simp [bounded, RationalArgmin.rationalLE, le_QF])
+    using [GaussianRationalMetric.subst_bounded, subst_sum]
+  · exact bound_congr (GaussianRationalFiniteSum.sum_zero f y).eqSymm (.eqRefl _) (.eqRefl _)
+      (GaussianMonicResidualRadius.zero_bounded _ _ (by ipra_pos [hb, hB]))
+  · ipra_step [ih, hlt] with [hb, hB]
+    exact bounded_rescale _ _ _ _ _ (by ipra_pos [hb, hB] using [Syn.shift]) (by ipra_pos [hb, hB] using [Syn.shift])
+      (bound_congr (GaussianRationalFiniteSum.sum_succ f (var 0) (Syn.shift y)).eqSymm (.eqRefl _) (.eqRefl _)
+        (bounded_sum _ _ _ _ _ _ (by ipra_pos [hb, hB] using [Syn.shift]) (by ipra_pos [hb, hB] using [Syn.shift]) ih (terms.allOpen.wk.wk.impE hlt)))
+      (square_step_arith (Syn.shift X) (Syn.shift b) (Syn.shift B) (var 0) hb)
 
 /-! ### The dyadic index -/
 
 /-- `a ≤ 2a`. -/
-theorem le_double (a : PTm n) : Γ ⊢[PRAAx] le a (two*a) := by
-  ipra_le 𝔞 a
+theorem le_double (a : PTm n) : Γ ⊢[PRAAx] le a (two*a) := by ipra_le 𝔞 a
 
 /-- `P + 1 ≤ 2P` for `P ≥ 1`. -/
-theorem succ_le_double (P : PTm n) (hP : Γ ⊢[PRAAx] le one P) : Γ ⊢[PRAAx] le (succ P) (P*two) := by
-  ipra_le sl hP
+theorem succ_le_double (P : PTm n) (hP : Γ ⊢[PRAAx] le one P) : Γ ⊢[PRAAx] le (succ P) (P*two) := by ipra_le sl hP
 
 /-- `2^V ≤ a` gives `V ≤ binaryLength(a)`. -/
 theorem binary_length_above (a V : PTm n) (ha : Γ ⊢[PRAAx] le (pw two V) a) :
     Γ ⊢[PRAAx] le V (binaryLength a) := by
-  refine .orE (lt_or_le (binaryLength a) V) ?_ Prf.hyp0
-  let β := binaryLength a
-  let Δ := lt β V :: Γ
-  have h1 : Δ ⊢[PRAAx] le a (pw two β) := (binary_length_correct a).andE₁.wk
-  have h2 : Δ ⊢[PRAAx] le (pw two (succ β)) (pw two V) := pw_le_pw_exp Common.one_le_two Prf.hyp0
-  have h3 : Δ ⊢[PRAAx] lt (pw two β) (pw two (succ β)) :=
-    le_congr (.eqRefl _) (pw_succ two β).eqSymm (succ_le_double _ (pw_one_le Common.one_le_two β))
-  exact le_lt_absurd _ (le_trans h2 (le_trans ha.wk h1)) h3
+  ipra_cases (lt_or_le (binaryLength a) V) as [hlt, hle] with [ha]
+  · exact le_lt_absurd _
+      (le_trans (pw_le_pw_exp Common.one_le_two hlt) (le_trans ha (binary_length_correct a).andE₁))
+      (le_congr (.eqRefl _) (pw_succ two _).eqSymm (succ_le_double _ (pw_one_le Common.one_le_two _)))
+  · exact hle
 
 /-- `2^(binaryLength a) ≤ 2a` for `a ≥ 1`. -/
 theorem binary_length_double (a : PTm n) (ha : Γ ⊢[PRAAx] le one a) :
     Γ ⊢[PRAAx] le (pw two (binaryLength a)) (two*a) := by
-  let β := binaryLength a
-  refine .orE (zero_or_succ β) ?_ ?_
-  · let Δ := (β ≐ zero) :: Γ
-    have e : Δ ⊢[PRAAx] pw two β ≐ one := (congrAp2 powF Prf.hyp0 (.eqRefl two)).eqTrans (pw_zero two)
-    have h : Δ ⊢[PRAAx] le one (two*a) := le_trans ha.wk (le_double a)
-    exact le_congr e.eqSymm (.eqRefl _) h
-  · let k := pred β
-    let Δ := (β ≐ succ k) :: Γ
-    have hk : Δ ⊢[PRAAx] lt k β := le_congr (.eqRefl _) Prf.hyp0.eqSymm (le_refl (succ k))
-    have nle := binary_length_minimal a k hk
-    have lt' : Δ ⊢[PRAAx] lt (pw two k) a :=
-      .orE (lt_or_le (pw two k) a) Prf.hyp0 (.botE _ (nle.wk.impE Prf.hyp0))
-    have e : Δ ⊢[PRAAx] pw two β ≐ pw two k*two :=
-      (congrAp2 powF Prf.hyp0 (.eqRefl two)).eqTrans (pw_succ two k)
-    have h : Δ ⊢[PRAAx] le (pw two k*two) (two*a) := by ipra_le 2*sl lt'+2
-    exact le_congr e.eqSymm (.eqRefl _) h
+  ipra_cases (zero_or_succ (binaryLength a)) as [h0, hs] with [ha]
+  · ipra_rw [h0, pw_zero two]; exact le_trans ha (le_double a)
+  · let k := pred (binaryLength a)
+    ipra_cases (lt_or_le (pw two k) a) as [hlt, hle] with [hs]
+    · ipra_rw [hs, pw_succ two k]; ipra_le 2*sl hlt+2
+    · exact .botE _ ((binary_length_minimal a k (le_congr (.eqRefl _) hs.eqSymm (le_refl (succ k)))).impE hle)
 
 /-- **The dyadic index** of a node `a` above `2^V`. -/
 def dyadicIndex (a V : PTm n) : PTm n := monus (binaryLength a) V
@@ -168,15 +127,13 @@ ipra_subst dyadicIndex [subst_binaryLength]
 
 /-- `a ≤ 2^L 2^V ≤ 2a` for `L = dyadicIndex a V`, when `2^V ≤ a`. -/
 theorem dyadic_index_bounds (a V : PTm n) (ha : Γ ⊢[PRAAx] le (pw two V) a) :
-    Γ ⊢[PRAAx] le a (pw two (dyadicIndex a V)*pw two V) ⋏ le (pw two (dyadicIndex a V)*pw two V) (two*a) := by
+    Γ ⊢[PRAAx] le a (pw two (dyadicIndex a V)*pw two V) ⋏ le (pw two (dyadicIndex a V)*pw two V) (two*a) :=
   let β := binaryLength a
-  have hV := binary_length_above a V ha
-  have eβ : Γ ⊢[PRAAx] monus β V+V ≐ β := (add_comm _ _).eqTrans (eq_add_of_le hV).eqSymm
   have e : Γ ⊢[PRAAx] pw two (dyadicIndex a V)*pw two V ≐ pw two β :=
-    (pw_add two (monus β V) V).eqSymm.eqTrans (congrAp2 powF eβ (.eqRefl two))
-  have h1 : Γ ⊢[PRAAx] le one a := le_trans (pw_one_le Common.one_le_two V) ha
-  exact .andI (le_congr (.eqRefl _) e.eqSymm (binary_length_correct a).andE₁)
-    (le_congr e.eqSymm (.eqRefl _) (binary_length_double a h1))
+    (pw_add two (monus β V) V).eqSymm.eqTrans
+      (congrAp2 powF ((add_comm _ _).eqTrans (eq_add_of_le (binary_length_above a V ha)).eqSymm) (.eqRefl two))
+  .andI (le_congr (.eqRefl _) e.eqSymm (binary_length_correct a).andE₁)
+    (le_congr e.eqSymm (.eqRefl _) (binary_length_double a (le_trans (pw_one_le Common.one_le_two V) ha)))
 
 #print axioms square_sum
 #print axioms dyadic_index_bounds
