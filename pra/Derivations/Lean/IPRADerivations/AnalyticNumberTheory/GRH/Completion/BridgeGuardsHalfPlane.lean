@@ -56,14 +56,12 @@ open GaussianEulerExponentCompactBounds (source)
 open GaussianCoefficientNameBounds (unit)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 
 /-! ### The left half plane -/
 
 /-- `Re z ≤ 0` as an integer comparison is `leftHalf z`. -/
-theorem left_half_of_zle (z : PTm n) (h : Γ ⊢[PRAAx] zle (re z) (ZT.ofNat zero)) : Γ ⊢[PRAAx] leftHalf z := by
-  have h' : Γ ⊢[PRAAx] le (fstT (fstT z)+zero) (zero+sndT (fstT z)) := h
-  exact le_congr (by ipra_ring) (by ipra_ring) h'
+theorem left_half_of_zle (z : PTm n) (h : Γ ⊢[PRAAx] zle (re z) (ZT.ofNat zero)) : Γ ⊢[PRAAx] leftHalf z :=
+  le_congr (add_zero _) (zero_add _) h
 
 /-- The real part of the Mellin point is `−den·a ≤ 0`. -/
 theorem point_real_part (a b u v den : PTm n) :
@@ -72,8 +70,7 @@ theorem point_real_part (a b u v den : PTm n) :
   simp only [mellinPoint,PrimeRemainderMellinEulerPower.spectralNumerator,
     ZT.toZ_ofNat,GaussianRootAlgebra.re_neg,GaussianRootAlgebra.re_add,GaussianRootAlgebra.re_scale,
     GaussianDominantPairAlgebra.radiusNumerator,ComplexPhase.numerator,ComplexLogarithmRemainder.eval_re_code]
-  try ipra_simps
-  ring
+  ipra_simps; ring
 
 /-- **The Mellin point is in the left half plane**: `leftHalf (mellinPoint a b u v den)`. -/
 theorem left_half_point (a b u v den : PTm n) : Γ ⊢[PRAAx] leftHalf (mellinPoint a b u v den) :=
@@ -81,13 +78,11 @@ theorem left_half_point (a b u v den : PTm n) : Γ ⊢[PRAAx] leftHalf (mellinPo
 
 /-- **The strict-right gap gives the left half plane**: `gap z B W` and `1 ≤ B` imply `Re z ≤ 0`. -/
 theorem left_half_of_gap (z B W : PTm n) (hB : Γ ⊢[PRAAx] le one B) (h : Γ ⊢[PRAAx] gap z B W) :
-    Γ ⊢[PRAAx] leftHalf z := by
-  let P := fstT (fstT z)
-  let Q := sndT (fstT z)
+    Γ ⊢[PRAAx] leftHalf z :=
+  let P := fstT (fstT z); let Q := sndT (fstT z)
   have h' : Γ ⊢[PRAAx] le ((W*(P+B)+zero*(Q+zero))+B) (zero+(W*(Q+zero)+zero*(P+B))) := h
-  have strict : Γ ⊢[PRAAx] le (W*P+(W*B+B)) (W*Q) := le_congr (by ipra_ring) (by ipra_ring) h'
-  have hd : Γ ⊢[PRAAx] le (succ zero) (W*B+B) := le_trans hB (le_add_left B (W*B))
-  exact le_of_lt (Order.lt_of_mul_add_le_mul hd strict)
+  le_of_lt (Order.lt_of_mul_add_le_mul (le_trans hB (le_add_left B (W*B)))
+    (le_congr (by ipra_ring) (by ipra_ring) h' : Γ ⊢[PRAAx] le (W*P+(W*B+B)) (W*Q)))
 
 open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeDen weightBody sourceReady nearRows) in
 open SignedGammaWindowSelection.Grid (scalarAt) in
@@ -123,32 +118,21 @@ theorem one_code_bounded : Γ ⊢[PRAAx] ComplexLogarithmRemainder.bounded (oneC
 /-- `Z = (Z + B) + (−B)` as far as the norm sees. -/
 theorem norm_unshift (Z B : PTm n) :
     Γ ⊢[PRAAx] normSq (ComplexLogarithmRemainder.add (shifted Z B) (ComplexLogarithmRemainder.neg (scale B oneCode))) ≐
-      normSq Z := by
-  apply deriveNat
-  rw [ComplexLogarithmRemainder.normSq_eval,ComplexLogarithmRemainder.normSq_eval]
-  simp only [shifted,translated,GaussianRootAlgebra.re_add,GaussianRootAlgebra.im_add,GaussianRootAlgebra.re_neg,
-    GaussianRootAlgebra.im_neg,GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale,GaussianRootAlgebra.re_one,
-    GaussianRootAlgebra.im_one]
-  try ipra_simps
-  ring
+      normSq Z :=
+  GaussianRootAlgebra.normSq_equal (by ipra_gauss_val_eq using [shifted, translated])
 
 /-- **The disk of the unshifted exponent**: `|Z + B| ≤ R·B` gives `|Z| ≤ (R + 1)·B`. -/
 theorem compact_of_shifted (Z R B E : PTm n) (h : Γ ⊢[PRAAx] source (shifted Z B) R B E) :
-    Γ ⊢[PRAAx] source Z (R+one) B E := by
-  have hB1 : Γ ⊢[PRAAx] ComplexLogarithmRemainder.bounded (ComplexLogarithmRemainder.neg (scale B oneCode)) (B*one) :=
-    ComplexLogarithmRemainder.bounded_neg (ComplexLogarithmRemainder.bounded_scale B one_code_bounded)
-  have sum := ComplexLogarithmRemainder.bounded_add h.andE₂.andE₂ hB1
-  have bound : Γ ⊢[PRAAx] ComplexLogarithmRemainder.bounded Z ((R+one)*B) :=
-    le_congr (norm_unshift Z B) (by ipra_ring) sum
-  exact .andI h.andE₁ (.andI h.andE₂.andE₁ bound)
+    Γ ⊢[PRAAx] source Z (R+one) B E :=
+  .andI h.andE₁ (.andI h.andE₂.andE₁
+    (le_congr (norm_unshift Z B) (by ipra_ring)
+      (ComplexLogarithmRemainder.bounded_add h.andE₂.andE₂
+        (ComplexLogarithmRemainder.bounded_neg (ComplexLogarithmRemainder.bounded_scale B one_code_bounded)))))
 
 /-- The disk guard is monotone in the radius. -/
 theorem compact_mono (Z R R' B E : PTm n) (hR : Γ ⊢[PRAAx] le R R') (h : Γ ⊢[PRAAx] source Z R B E) :
-    Γ ⊢[PRAAx] source Z R' B E := by
-  have h' : Γ ⊢[PRAAx] le (normSq Z) ((R*B)*(R*B)) := h.andE₂.andE₂
-  have bound : Γ ⊢[PRAAx] le (normSq Z) ((R'*B)*(R'*B)) := by
-    ipra_le sl h'+𝔞 B*𝔞 B*sl hR*(𝔞 R'+𝔞 R)
-  exact .andI h.andE₁ (.andI h.andE₂.andE₁ bound)
+    Γ ⊢[PRAAx] source Z R' B E :=
+  .andI h.andE₁ (.andI h.andE₂.andE₁ (le_trans h.andE₂.andE₂ (sq_le_sq (mul_le_mul_right B hR))))
 
 /-- The disk of `Z` from the disk of `Z + B`, at any radius `R' ≥ R + 1`. -/
 theorem compact_of_shifted_le (Z R R' B E : PTm n) (hR : Γ ⊢[PRAAx] le (R+one) R')

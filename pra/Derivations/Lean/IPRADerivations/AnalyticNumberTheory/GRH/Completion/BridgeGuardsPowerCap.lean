@@ -55,10 +55,9 @@ open GaussianEulerIntegrandName (coefficient powerF powerData powerExponentF pow
   powerClock power_exponent_at power_input)
 open GaussianEulerExponentCompactBounds (source)
 open GaussianGammaEulerHeadShift (shifted)
-open GaussianRationalHorner (ofGaussian ofGaussian_canonical)
+open GaussianRationalHorner (ofGaussian)
 open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (bound_congr bounded_product_one)
-open GaussianRationalSyntheticDivision (qone)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeDen nodeNum meshScale)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open ClosedFormsBarrierSum (start start_node)
@@ -86,8 +85,7 @@ ipra_subst powerCapBound [subst_exponentCap,pw,subst_ap2,PTm.subst_num]
 theorem shifted_coefficient (z B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] coefficient (shifted z B) B ≐ ofGaussian z B :=
   (GaussianEulerIntegrationByPartsParameterShift.shifted_coefficient z B hB).eqTrans
-    ((GaussianReciprocalHorner.qadd_commutative _ _).eqTrans
-      (GaussianRationalLinearProduct.add_sub_right qone (ofGaussian z B) (ofGaussian_canonical _ _ hB)))
+    (by ipra_gauss_eq with [hB])
 
 /-- `|z/B| ≤ R` from `|z| ≤ R·B`. -/
 theorem coefficient_bound (z R B : PTm n) (hz : Γ ⊢[PRAAx] source z R B one) :
@@ -125,10 +123,9 @@ theorem power_bound_program (z R B a b T : PTm n) (hz : Γ ⊢[PRAAx] source z R
 
 /-- The compact domain of a grid node `a_i ≤ T·b`. -/
 theorem node_domain (g : Grid) (T i x : PTm n) (hT : Γ ⊢[PRAAx] le (nodeNum g i x) (T*nodeDen g x)) :
-    Γ ⊢[PRAAx] GaussianCompactLogarithmBounds.domain (nodeNum g i x) (nodeDen g x) one T := by
+    Γ ⊢[PRAAx] GaussianCompactLogarithmBounds.domain (nodeNum g i x) (nodeDen g x) one T :=
   have hb : Γ ⊢[PRAAx] le one (nodeDen g x) := unit_positive _
-  have hba : Γ ⊢[PRAAx] le (nodeDen g x) (nodeNum g i x) := le_add_right _ _
-  exact .andI (.andI (le_trans hb hba) hb) (.andI (le_congr (.eqRefl _) (one_mul _).eqSymm hba) hT)
+  .andI (.andI (le_trans hb (le_add_right _ _)) hb) (.andI (le_congr (.eqRefl _) (one_mul _).eqSymm (le_add_right _ _)) hT)
 
 /-- **The cap at one node.** -/
 theorem node_cap (g : Grid) (z B : PTm 1) (R T i x : PTm n)
@@ -148,14 +145,9 @@ theorem window_power_cap (g : Grid) (z B : PTm 1) (R T N x : PTm n)
     (ht : Γ ⊢[PRAAx] le (start g x+N) (T*nodeDen g x)) :
     Γ ⊢[PRAAx] powerCap g z B N x (powerCapBound R T) := by
   unfold powerCap
-  refine .allI (.impI ?_)
-  have hz' : Γ.map Fm.shift ⊢[PRAAx] source (scalarAt z (Syn.shift x)) (Syn.shift R) (scalarAt B (Syn.shift x)) one := by
-    simpa [Fm.shift,Syn.shift,subst_scalarAt,GaussianEulerExponentCompactBounds.subst_source] using hz.shift
-  have ht' : Γ.map Fm.shift ⊢[PRAAx] le (start g (Syn.shift x)+Syn.shift N) (Syn.shift T*nodeDen g (Syn.shift x)) := by
-    simpa [Fm.shift,Syn.shift,subst_scalarAt,start,nodeDen] using ht.shift
-  have node := node_cap g z B (Syn.shift R) (Syn.shift T) (var 0) (Syn.shift x) hz'.wk
-    (le_trans (node_le_end g (Syn.shift N) (var 0) (Syn.shift x) Prf.hyp0) ht'.wk)
-  simpa only [Syn.shift,subst_powerCapBound] using node
+  ipra_enter [hi] with [hz' := hz, ht' := ht] using
+    [subst_scalarAt, GaussianEulerExponentCompactBounds.subst_source, start, nodeDen, subst_powerCapBound]
+  exact node_cap g z B _ _ (var 0) _ hz' (le_trans (node_le_end g _ (var 0) _ hi) ht')
 
 /-- **The node guards of the log sum** from the disk, the compact endpoint and the horizon at the
 right end. -/
@@ -166,25 +158,12 @@ theorem log_guards_window (g : Grid) (z B : PTm 1) (R T N x : PTm n)
       (scalarAt g.source.horizon x)) :
     Γ ⊢[PRAAx] logGuards g z B N x (powerCapBound R T) := by
   unfold logGuards
-  refine .allI (.impI ?_)
-  have hz' : Γ.map Fm.shift ⊢[PRAAx] source (scalarAt z (Syn.shift x)) (Syn.shift R) (scalarAt B (Syn.shift x)) one := by
-    simpa [Fm.shift,Syn.shift,subst_scalarAt,GaussianEulerExponentCompactBounds.subst_source] using hz.shift
-  have ht' : Γ.map Fm.shift ⊢[PRAAx] le (start g (Syn.shift x)+Syn.shift N) (Syn.shift T*nodeDen g (Syn.shift x)) := by
-    simpa [Fm.shift,Syn.shift,subst_scalarAt,start,nodeDen] using ht.shift
-  have hH' : Γ.map Fm.shift ⊢[PRAAx] le (RationalHarmonicInterval.horizon (start g (Syn.shift x)+Syn.shift N)
-      (nodeDen g (Syn.shift x)) (meshScale g (Syn.shift x))) (scalarAt g.source.horizon (Syn.shift x)) := by
-    simpa [Fm.shift,Syn.shift,subst_scalarAt,start,nodeDen,meshScale,RationalHarmonicInterval.horizon,
-      PrimeRemainderDyadicCutoffBound.meshFactor] using hH.shift
-  have hend := node_le_end (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) g (Syn.shift N) (var 0) (Syn.shift x)
-    Prf.hyp0
-  have cap := node_cap g z B (Syn.shift R) (Syn.shift T) (var 0) (Syn.shift x) hz'.wk (le_trans hend ht'.wk)
-  have hor : lt (var 0) (Syn.shift N) :: Γ.map Fm.shift ⊢[PRAAx]
-      le (RationalHarmonicInterval.horizon (nodeNum g (var 0) (Syn.shift x)) (nodeDen g (Syn.shift x))
-        (meshScale g (Syn.shift x))) (scalarAt g.source.horizon (Syn.shift x)) :=
-    le_trans (mul_le_mul_left (meshScale g (Syn.shift x)) (add_le_add_right (nodeDen g (Syn.shift x)) hend)) hH'.wk
-  have both : lt (var 0) (Syn.shift N) :: Γ.map Fm.shift ⊢[PRAAx]
-      logGuardAt g z B (var 0) (Syn.shift x) (powerCapBound (Syn.shift R) (Syn.shift T)) := .andI cap hor
-  simpa only [Syn.shift,subst_powerCapBound] using both
+  ipra_enter [hi] with [hz' := hz, ht' := ht, hH' := hH] using
+    [subst_scalarAt, GaussianEulerExponentCompactBounds.subst_source, start, nodeDen, meshScale,
+      RationalHarmonicInterval.horizon, PrimeRemainderDyadicCutoffBound.meshFactor, subst_powerCapBound]
+  have hend := node_le_end g (Syn.shift N) (var 0) (Syn.shift x) hi
+  exact .andI (node_cap g z B _ _ (var 0) _ hz' (le_trans hend ht'))
+    (le_trans (mul_le_mul_left (meshScale g (Syn.shift x)) (add_le_add_right (nodeDen g (Syn.shift x)) hend)) hH')
 
 /-- **The barrier quadrature in closed form, with the cap discharged.** -/
 theorem barrier_window_capped (g : Grid) (p z B : PTm 1) (p' R Rz T r N x : PTm n)

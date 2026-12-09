@@ -67,7 +67,6 @@ open BridgeGuardsPowerCap (powerCapBound log_guards_window)
 open BridgeGuardsHalfPlane (compact_of_shifted compact_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 
 /-! ### One cell at fine clocks -/
 
@@ -84,8 +83,7 @@ theorem cell_poly (S K C M B T b U V : PTm n) (hb : Γ ⊢[PRAAx] le one b) (hU 
     Γ ⊢[PRAAx] le ((S*(K*U+C*(b*b)))*V+(M*(B*(V+two*(b*b))))*U+(B*(one*(two*(T+one))))*(b*V)+
         (M*(two*V+two*b))*U)
       ((S*(K+C)+(two*(M*B)+M*B+(two*(B*(T+one))+two*(two*M))))*(U*V)) := by
-  ipra_le 𝔞 S*𝔞 C*𝔞 V*sl hU+2*𝔞 M*𝔞 B*𝔞 U*sl hV+2*𝔞 B*(𝔞 T+1)*𝔞 V*(sl hU+𝔞 b*sl hb)+
-    2*𝔞 M*𝔞 U*(sl hV+𝔞 b*sl hb)
+  ipra_le! with [hb, hU, hV]
 
 /-- **One cell at fine clocks**: `cellNumerator ≤ cellCost·U·V` for `b² ≤ U`, `b² ≤ V`. -/
 theorem cell_cost_le (p t R B T b : PTm n) (hb : Γ ⊢[PRAAx] le one b) (hU : Γ ⊢[PRAAx] le (b*b) (unit p))
@@ -104,8 +102,8 @@ theorem window_poly (N K X Y c C F b U V T : PTm n) (hb : Γ ⊢[PRAAx] le one b
       ((((N*(one*((one*K)*num 8)))*((b*b)*(U*V))+(one*(N*X))*((b*one)*V))*(F*b)+
           (c*C)*(((b*one)*V)*((b*b)*(U*V))))*(F*b))
       ((F*(T*(num 8*K+Y))+c*C)*((((b*one)*V)*((b*b)*(U*V)))*(F*b))) := by
-  ipra_le 𝔞 F*𝔞 b*𝔞 F*(𝔞 (num 8)*𝔞 K*𝔞 b^3*𝔞 U*𝔞 V*(𝔞 T*sl hV+𝔞 T*𝔞 b*sl hb+sl hN)+
-    𝔞 b^2*𝔞 V*(𝔞 Y*𝔞 U*𝔞 V*sl hN+𝔞 N*sl hX))
+  have hNV : Γ ⊢[PRAAx] le N (T*V) := le_trans hN (mul_le_mul_left T (by ipra_le! with [hb, hV]))
+  ipra_le! with [hNV, hN, hX]
 
 /-- `b² ≤ 2^c` from `2v ≤ c`, `b = 2^v`. -/
 theorem square_le_unit (v c : PTm n) (h : Γ ⊢[PRAAx] le (v+v) c) : Γ ⊢[PRAAx] le (unit v*unit v) (unit c) :=
@@ -128,22 +126,21 @@ theorem log_window_dyadic (g : Grid) (p z B : PTm 1) (R T K N x : PTm n)
         (qmul (radiusPoint (scalarAt g.centerPos x) (horizonFact g x))
           (primitiveDiff (scalarAt p x) (panelZ z B x) (scalarAt B x) (start g x) (nodeDen g x) N)))
       (horizonFact g x*(T*(num 8*K+cellCost R (scalarAt B x) T))+scalarAt g.centerPos x*cost R (scalarAt B x) T)
-      (horizonFact g x*nodeDen g x) := by
-  have closed := log_window_closed g p z B R T K N x hq guards sep hz hc ht small clock
+      (horizonFact g x*nodeDen g x) :=
   have hb : Γ ⊢[PRAAx] le one (nodeDen g x) := unit_positive _
-  have hU : Γ ⊢[PRAAx] le (nodeDen g x*nodeDen g x) (unit (scalarAt p x)) := square_le_unit _ _ clock
   have hV : Γ ⊢[PRAAx] le (nodeDen g x*nodeDen g x) (unit (logClockOf g x)) := square_le_unit _ _ tclock
-  have hN : Γ ⊢[PRAAx] le N (T*nodeDen g x) := le_trans (le_add_left _ _) ht
-  have hX := cell_cost_le (scalarAt p x) (logClockOf g x) R (scalarAt B x) T (nodeDen g x) hb hU hV
-  have hS : Γ ⊢[PRAAx] le one (ClosedFormsLogSum.logScale g x) :=
-    positive_product _ _ (positive_product _ _ hb (le_refl one)) (unit_positive _)
-  have hF : Γ ⊢[PRAAx] le one (horizonFact g x) := GammaEulerMesh.factorial_positive _
-  have hOld := positive_product _ _ (positive_product _ _ hS (cell_denominator_positive (scalarAt p x) (logClockOf g x) _ hb))
-    (positive_product _ _ hF hb)
-  exact distance_radius_mono _ _ _ _ _ _ hOld (positive_product _ _ hF hb)
+  have hFb := positive_product _ _ (GammaEulerMesh.factorial_positive (Γ := Γ) (scalarAt g.source.horizon x)) hb
+  distance_radius_mono _ _ _ _ _ _
+    (positive_product _ _ (positive_product _ _
+        (positive_product _ _ (positive_product _ _ hb (le_refl one)) (unit_positive _))
+        (cell_denominator_positive (scalarAt p x) (logClockOf g x) _ hb)) hFb)
+    hFb
     (window_poly N K _ (cellCost R (scalarAt B x) T) (scalarAt g.centerPos x) (cost R (scalarAt B x) T)
-      (horizonFact g x) (nodeDen g x) (unit (scalarAt p x)) (unit (logClockOf g x)) T hb hV hN hX)
-    closed
+      (horizonFact g x) (nodeDen g x) (unit (scalarAt p x)) (unit (logClockOf g x)) T hb hV
+      (le_trans (le_add_left _ _) ht)
+      (cell_cost_le (scalarAt p x) (logClockOf g x) R (scalarAt B x) T (nodeDen g x) hb
+        (square_le_unit _ _ clock) hV))
+    (log_window_closed g p z B R T K N x hq guards sep hz hc ht small clock)
 
 /-- **The logarithm closed form of a window, all guards checkable**: `log_window_dyadic` at the
 radius `R + 1` with the cap `K = powerCapBound (R+2) T` and the disk of `Z` discharged from the disk of
@@ -165,13 +162,11 @@ theorem log_window_checked (g : Grid) (p z B : PTm 1) (R T N x : PTm n)
           (primitiveDiff (scalarAt p x) (panelZ z B x) (scalarAt B x) (start g x) (nodeDen g x) N)))
       (horizonFact g x*(T*(num 8*powerCapBound (R+one+one) T+cellCost (R+one) (scalarAt B x) T))+
         scalarAt g.centerPos x*cost (R+one) (scalarAt B x) T)
-      (horizonFact g x*nodeDen g x) := by
+      (horizonFact g x*nodeDen g x) :=
   have hz : Γ ⊢[PRAAx] source (panelZ z B x) (R+one) (scalarAt B x) one := compact_of_shifted _ R _ one hc
-  have hc' : Γ ⊢[PRAAx] source (shifted (panelZ z B x) (scalarAt B x)) (R+one) (scalarAt B x) one :=
-    compact_mono _ R (R+one) _ one (le_add_right R one) hc
-  have hzz : Γ ⊢[PRAAx] source (scalarAt z x) (R+one+one) (scalarAt B x) one :=
-    compact_of_shifted (scalarAt z x) (R+one) (scalarAt B x) one hz
-  exact log_window_dyadic g p z B (R+one) T (powerCapBound (R+one+one) T) N x hq
-    (log_guards_window g z B (R+one+one) T N x hzz ht hH) sep hz hc' ht small clock tclock
+  log_window_dyadic g p z B (R+one) T (powerCapBound (R+one+one) T) N x hq
+    (log_guards_window g z B (R+one+one) T N x
+      (compact_of_shifted (scalarAt z x) (R+one) (scalarAt B x) one hz) ht hH)
+    sep hz (compact_mono _ R (R+one) _ one (le_add_right R one) hc) ht small clock tclock
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.BridgeGuardsLogWindow
