@@ -127,9 +127,8 @@ private theorem natural_congr {x y : PTm n} (h : Γ ⊢[PRAAx] x ≐ y) :
     using [NonprincipalExponentCoefficient.subst_naturalPoint]
 
 private theorem natural_zero {x : PTm n} (h : Γ ⊢[PRAAx] x ≐ zero) :
-    Γ ⊢[PRAAx] naturalPoint x ≐ qzero := by
-  have e : Γ ⊢[PRAAx] naturalPoint x ≐ naturalPoint zero := natural_congr h
-  exact e
+    Γ ⊢[PRAAx] naturalPoint x ≐ qzero :=
+  natural_congr h
 
 /-- The summand vanishes off the prime powers. -/
 theorem entry_inactive (q l K P a b u v den t : PTm n) (h : Γ ⊢[PRAAx] indicator t ≐ zero) :
@@ -204,7 +203,6 @@ theorem entry_row (q l K P a b u v den i N t₁ t₂ a₁ a₂ δ₁ δ₂ Z A :
   let t := succ i
   let C := rowConstant q K A
   let G := inst2 (mixB ceilBody powerBody) i (tailWeights K b a₁ a₂ N)
-  have hE := row_bottom_positive (Γ := Γ) K
   have split : Γ ⊢[PRAAx] G ≐ inst2 ceilBody i (massData K a₁ b)+
       inst2 powerBody i (pairT N (massData K a₂ b)) := mix_at _ _ _ _ _
   have enlarge {Δ : List (Fm PTm n)} {x y : PTm n} (h : Δ ⊢[PRAAx] bounded x (C*y) (rowBottom K))
@@ -216,25 +214,19 @@ theorem entry_row (q l K P a b u v den i N t₁ t₂ a₁ a₂ δ₁ δ₂ Z A :
       Δ ⊢[PRAAx] bounded (qmul (entryTerm q l K P a b u v den t) Z) (C*G) (rowBottom K) :=
     bound_congr ((qmul_congr h (.eqRefl Z)).eqTrans (qmul_zero_left Z)).eqSymm (.eqRefl _)
       (.eqRefl _) (zero_bounded _ _ (row_bottom_positive K))
-  refine .orE (lt_or_le t t₁) ?_ ?_
-  · let Δ := lt t t₁::Γ
-    have hi' : Δ ⊢[PRAAx] le t t₁ := le_of_lt Prf.hyp0
-    have cases : Δ ⊢[PRAAx] (indicator t ≐ zero) ⋎ (indicator t ≐ one) := by
-      unfold indicator
-      apply LeanProofs.IPRA.Foundations.BoundedSyntax.bit_cases
-    refine .orE cases (nothing (entry_inactive q l K P a b u v den t Prf.hyp0)) ?_
-    refine .orE (lt_or_le (exponent t) two) ?_ ?_
-    · exact nothing (entry_vanishes q l K P a b u v den t t₂ t₁ hq.wk.wk.wk empty.wk.wk.wk
-        ht.wk.wk.wk hi'.wk.wk Prf.hyp1 Prf.hyp0)
-    · have row := entry_beyond q l K P a b u v den t t₂ a₂ δ₂ Z A hb hden h₂ ht e₂ near
-      have point := power_point (Γ := le two (exponent t)::(indicator t ≐ one)::Δ) K a₂ b N i
-        hi.wk.wk.wk Prf.hyp1 Prf.hyp0
-      refine enlarge row.wk.wk.wk (le_trans (le_congr (ceil_body_at i K a₂ b) (.eqRefl _) point) ?_)
-      exact le_congr (.eqRefl _) split.wk.wk.wk.eqSymm (le_add_left _ _)
-  · have row := entry_beyond q l K P a b u v den t t₁ a₁ δ₁ Z A hb.wk hden.wk h₁.wk Prf.hyp0 e₁.wk
-      far.wk
-    refine enlarge row ?_
-    exact le_congr (ceil_body_at i K a₁ b) split.wk.eqSymm (le_add_right _ _)
+  have cases : Γ ⊢[PRAAx] (indicator t ≐ zero) ⋎ (indicator t ≐ one) := by
+    unfold indicator; apply LeanProofs.IPRA.Foundations.BoundedSyntax.bit_cases
+  have row₂ := entry_beyond q l K P a b u v den t t₂ a₂ δ₂ Z A hb hden h₂ ht e₂ near
+  ipra_cases lt_or_le t t₁ as [hlt, hge] with [hq, empty, ht, hi, hb, hden, h₁, e₁, far, split, cases, row₂]
+  · ipra_cases cases as [h0, h1] with [hq, empty, ht, hi, hlt, split, row₂]
+    · exact nothing (entry_inactive q l K P a b u v den t h0)
+    · ipra_cases lt_or_le (exponent t) two as [hsmall, hbig] with [hq, empty, ht, hi, hlt, h1, split, row₂]
+      · exact nothing (entry_vanishes q l K P a b u v den t t₂ t₁ hq empty ht (le_of_lt hlt) h1 hsmall)
+      · have point := power_point K a₂ b N i hi h1 hbig
+        exact enlarge row₂ (le_trans (le_congr (ceil_body_at i K a₂ b) (.eqRefl _) point)
+          (le_congr (.eqRefl _) split.eqSymm (le_add_left _ _)))
+  · have row₁ := entry_beyond q l K P a b u v den t t₁ a₁ δ₁ Z A hb hden h₁ hge e₁ far
+    exact enlarge row₁ (le_congr (ceil_body_at i K a₁ b) split.eqSymm (le_add_right _ _))
 
 /-! ## The tail -/
 
@@ -267,67 +259,23 @@ theorem tail_bound (q c l K P a b u v den m N g t₁ t₂ a₁ a₂ δ₁ δ₂ 
   have hE := row_bottom_positive (Γ := Γ) K
   have rows : Γ ⊢[PRAAx] weightedRows (offB (progressionBody weightBody)) (offB G) (monus N m)
       (pairT m x) (pairT m y) Z (rowConstant q K A) (rowBottom K) := by
-    refine .allI (.impI ?_)
-    let sh (z : PTm n) := Syn.shift z
-    let i : PTm (n+1) := var 0
-    let Δ := lt i (Syn.shift (monus N m))::Γ.map Fm.shift
-    have lift {φ : Fm PTm n} (h : Γ ⊢[PRAAx] φ) : Δ ⊢[PRAAx] φ.shift := h.shift.wk
-    have hi : Δ ⊢[PRAAx] lt i (monus (sh N) (sh m)) := by
-      have h : Δ ⊢[PRAAx] lt i (Syn.shift (monus N m)) := Prf.hyp0
-      simpa only [Syn.shift, PTm.subst_monus, sh] using h
-    have hmN : Δ ⊢[PRAAx] le (sh m) (sh N) := (Order.shift_le hN).wk
-    have inside : Δ ⊢[PRAAx] lt (sh m+i) (sh N) :=
-      le_congr (add_succ _ _) (eq_add_of_le hmN).eqSymm (add_le_add_left (sh m) hi)
-    have above : Δ ⊢[PRAAx] le (sh t₂) (succ (sh m+i)) := by
-      have h : Δ ⊢[PRAAx] le (sh t₂) (succ (sh m)) := by
-        simpa only [Fm.shift, subst_le, ConciseIPRA.PTm.subst_succ, Syn.shift, sh] using lift hm
-      exact le_trans h (Order.succ_le_succ (le_add_right _ _))
-    have e₁' : Δ ⊢[PRAAx] sh a ≐ sh a₁+sh δ₁ := by
-      simpa only [Fm.shift, Fm.subst_eq, PTm.subst_add, Syn.shift, sh] using lift e₁
-    have e₂' : Δ ⊢[PRAAx] sh a ≐ sh a₂+sh δ₂ := by
-      simpa only [Fm.shift, Fm.subst_eq, PTm.subst_add, Syn.shift, sh] using lift e₂
-    have far' : Δ ⊢[PRAAx] bounded (qmul (ceilWeight (sh K) (sh δ₁) (sh b) (sh t₁)) (sh Z)) (sh A)
-        (unit (sh K)) := by
-      simpa only [Fm.shift, subst_bounded, subst_qmul, subst_ceilWeight, subst_unit, Syn.shift, sh]
-        using lift far
-    have near' : Δ ⊢[PRAAx] bounded (qmul (ceilWeight (sh K) (sh δ₂) (sh b) (sh t₂)) (sh Z)) (sh A)
-        (unit (sh K)) := by
-      simpa only [Fm.shift, subst_bounded, subst_qmul, subst_ceilWeight, subst_unit, Syn.shift, sh]
-        using lift near
-    have empty' : Δ ⊢[PRAAx] intervalEmpty (sh q) (sh t₂) (sh t₁) := by
-      simpa only [Fm.shift, subst_intervalEmpty, Syn.shift, sh] using lift empty
-    have hq' : Δ ⊢[PRAAx] le two (sh q) := by
-      simpa only [Fm.shift, subst_le, two, one, ConciseIPRA.PTm.subst_succ,
-        ConciseIPRA.PTm.subst_zero, Syn.shift, sh] using lift hq
-    have row := entry_row (sh q) (sh l) (sh K) (sh P) (sh a) (sh b) (sh u) (sh v) (sh den) (sh m+i)
-      (sh N) (sh t₁) (sh t₂) (sh a₁) (sh a₂) (sh δ₁) (sh δ₂) (sh Z) (sh A) (Order.shift_one_le hb).wk
-      (Order.shift_one_le hden).wk hq' (Order.shift_one_le h₂).wk (Order.shift_one_le h₁).wk e₁' e₂'
-      far' near' empty' above inside
-    have left : Δ ⊢[PRAAx]
-        inst2 (offB (progressionBody weightBody)) i (pairT (sh m) (parameters (sh q) (sh c)
-          (weightData (sh l) (sh K) (sh P) (sh a) (sh b) (sh u) (sh v) (sh den)))) ≐
-        entryTerm (sh q) (sh l) (sh K) (sh P) (sh a) (sh b) (sh u) (sh v) (sh den)
-          (succ (sh m+i)) :=
-      (inst2_offB_pair _ _ _ _).eqTrans (progression_entry _ _ _ _ _ _ _ _ _ _ _)
-    have right : Δ ⊢[PRAAx]
-        inst2 (offB G) i (pairT (sh m) (tailWeights (sh K) (sh b) (sh a₁) (sh a₂) (sh N))) ≐
-        inst2 G (sh m+i) (tailWeights (sh K) (sh b) (sh a₁) (sh a₂) (sh N)) :=
-      inst2_offB_pair _ _ _ _
-    have result := bound_congr (qmul_congr left (.eqRefl (sh Z))).eqSymm
-      (congrMul (.eqRefl (rowConstant (sh q) (sh K) (sh A))) right).eqSymm
-      (.eqRefl (rowBottom (sh K))) row
-    have sx : Syn.shift (pairT m x) = pairT (sh m) (parameters (sh q) (sh c)
-        (weightData (sh l) (sh K) (sh P) (sh a) (sh b) (sh u) (sh v) (sh den))) := by
-      simp only [x, sh, Syn.shift, subst_pairT, subst_parameters, subst_weightData]
-    have sy : Syn.shift (pairT m y) =
-        pairT (sh m) (tailWeights (sh K) (sh b) (sh a₁) (sh a₂) (sh N)) := by
-      simp only [y, sh, Syn.shift, subst_pairT, subst_tailWeights]
-    have sc : Syn.shift (rowConstant q K A) = rowConstant (sh q) (sh K) (sh A) := by
-      simp only [sh, Syn.shift, subst_rowConstant]
-    have se : Syn.shift (rowBottom K) = rowBottom (sh K) := by
-      simp only [sh, Syn.shift, subst_rowBottom]
-    rw [sx, sy, sc, se]
-    exact result
+    unfold weightedRows
+    ipra_enter [hi] with [hb, hden, hq, h₂, h₁, e₁, e₂, far, near, empty, hm, hN]
+      using [x, y, subst_pairT, subst_parameters, subst_weightData, subst_tailWeights,
+        subst_rowConstant, subst_rowBottom, subst_ceilWeight, subst_intervalEmpty, subst_bounded,
+        subst_qmul, subst_unit, subst_le, two, one, PTm.subst_monus]
+    have inside := le_congr (add_succ _ _) (eq_add_of_le hN).eqSymm (add_le_add_left (Syn.shift m) hi)
+    have above := le_trans hm (Order.succ_le_succ (le_add_right (Syn.shift m) (var 0)))
+    have row := entry_row (Syn.shift q) (Syn.shift l) (Syn.shift K) (Syn.shift P) (Syn.shift a)
+      (Syn.shift b) (Syn.shift u) (Syn.shift v) (Syn.shift den) (Syn.shift m+var 0)
+      (Syn.shift N) (Syn.shift t₁) (Syn.shift t₂) (Syn.shift a₁) (Syn.shift a₂) (Syn.shift δ₁)
+      (Syn.shift δ₂) (Syn.shift Z) (Syn.shift A) hb hden hq h₂ h₁ e₁ e₂ far near empty above inside
+    exact bound_congr
+      (qmul_congr ((inst2_offB_pair _ _ _ _).eqTrans (progression_entry _ _ _ _ _ _ _ _ _ _ _))
+        (.eqRefl (Syn.shift Z))).eqSymm
+      (congrMul (.eqRefl (rowConstant (Syn.shift q) (Syn.shift K) (Syn.shift A)))
+        (inst2_offB_pair _ _ _ _)).eqSymm
+      (.eqRefl (rowBottom (Syn.shift K))) row
   have total := weighted_sum_bound _ _ _ _ _ _ _ _ hE rows
   have far_sum := ceil_sum_bound g K a₁ b N hb hg gapped hK
   have power_sum := power_sum_bound K a₂ b N N hb quarter hK

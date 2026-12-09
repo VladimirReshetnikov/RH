@@ -104,22 +104,10 @@ theorem left_gap (hd : Γ ⊢[PRAAx] le one d) (hX : Γ ⊢[PRAAx] le two X)
     Nonneg Γ (𝔞 (circleRadius p l d)*(𝔞 F*𝔞 X*𝔞 d*𝔞 (rawDen w)^2)-orderGap Γ p l d X w A F) := by
   have low := re_lower w hu
   have eσ : 𝔞 (rePos w)-𝔞 (reNeg w) = -sl left := by rw [sl_def]; ring
-  have eτ : 𝔞 (rawDen w) = sl left+sl low := by
-    rw [sl_def, sl_def]
-    ipra_simps
-    ring
-  have eX : 𝔞 X = sl hX+2 := by
-    rw [sl_def]
-    ipra_simps
-    ring
-  have ed : 𝔞 d = sl hd+1 := by
-    rw [sl_def]
-    ipra_simps
-    ring
-  have eN : 𝔞 d*𝔞 A = 𝔞 F*((𝔞 l+1)*𝔞 X+2*𝔞 d)-sl near := by
-    rw [sl_def]
-    ipra_simps
-    ring
+  have eτ : 𝔞 (rawDen w) = sl left+sl low := by rw [sl_def, sl_def]; ipra_simps; ring
+  have eX : 𝔞 X = sl hX+2 := by rw [sl_def]; ipra_simps; ring
+  have ed : 𝔞 d = sl hd+1 := by rw [sl_def]; ipra_simps; ring
+  have eN : 𝔞 d*𝔞 A = 𝔞 F*((𝔞 l+1)*𝔞 X+2*𝔞 d)-sl near := by rw [sl_def]; ipra_simps; ring
   constructor
   · refine nonneg_of_eq (z := 4*sl left*𝔞 F*𝔞 X*(𝔞 p+2*𝔞 d)*sl low+
       2*sl left*𝔞 (rawDen w)*sl near+
@@ -165,9 +153,7 @@ theorem strip_gap (Us B : PTm n) (hX : Γ ⊢[PRAAx] le one X)
   let D := rawDen w
   have split : Γ ⊢[PRAAx] rePos w ≐ reNeg w+σ := eq_add_of_le right
   have e := natEq split
-  have eσ : 𝔞 (rePos w)-𝔞 (reNeg w) = 𝔞 σ := by
-    simp only [Q.mk_add, map_add] at e
-    linear_combination e
+  have eσ : 𝔞 (rePos w)-𝔞 (reNeg w) = 𝔞 σ := by simp only [Q.mk_add, map_add] at e; linear_combination e
   have up := re_upper w hu
   have hσ : Γ ⊢[PRAAx] le σ D := by ipra_le sl up with e
   have hs : Γ ⊢[PRAAx] le (Us*σ) (X*D) := by
@@ -175,21 +161,10 @@ theorem strip_gap (Us B : PTm n) (hX : Γ ⊢[PRAAx] le one X)
     ipra_le sl strip'+1 with 𝔞 Us*e
   have ker := strip_kernel p l d X Us B σ D hUs hσ hs curvature shift wide
   have eK : 4*𝔞 d*𝔞 D^2 = 4*(𝔞 σ*((𝔞 p+2*𝔞 d)*(𝔞 σ+𝔞 D)))+2*(𝔞 σ*(𝔞 D*𝔞 l))+sl ker := by
-    rw [sl_def]
-    ipra_simps
-    ring
-  have eR : 𝔞 (circleRadius p l d) = 2*𝔞 B+4+sl radius := by
-    rw [sl_def]
-    ipra_simps
-    ring
-  have eT : 𝔞 A = 𝔞 B*𝔞 F-sl top := by
-    rw [sl_def]
-    ipra_simps
-    ring
-  have eX : 𝔞 X = sl hX+1 := by
-    rw [sl_def]
-    ipra_simps
-    ring
+    rw [sl_def]; ipra_simps; ring
+  have eR : 𝔞 (circleRadius p l d) = 2*𝔞 B+4+sl radius := by rw [sl_def]; ipra_simps; ring
+  have eT : 𝔞 A = 𝔞 B*𝔞 F-sl top := by rw [sl_def]; ipra_simps; ring
+  have eX : 𝔞 X = sl hX+1 := by rw [sl_def]; ipra_simps; ring
   have eS : 𝔞 D = 𝔞 σ+sl hσ := by rw [sl_def]; ring
   constructor
   · refine nonneg_of_eq (z := 2*𝔞 σ*𝔞 A*𝔞 d*𝔞 D+𝔞 F*𝔞 X*sl ker) ?_ ?_
@@ -246,18 +221,16 @@ theorem fraction_absorbed (A F h i : PTm n) (hd : Γ ⊢[PRAAx] le one d) (hX : 
     bounded_sum_one bh (point_bound _ _ one (le_refl one) bh)
   have small : Γ ⊢[PRAAx] le B R := by ipra_le sl radius+𝔞 B+4
   have double : Γ ⊢[PRAAx] le (B+B) R := by ipra_le sl radius+4
+  have bhR := bounded_radius_mono_same (le_refl one) small bh
+  have bxR := bounded_radius_mono_same (le_refl one) double bx
   refine .orE (le_total (rePos w) (reNeg w)) ?_ ?_
   · obtain ⟨o₁, o₂⟩ := left_gap p l d X w A F hd.wk hX.wk hu.wk Prf.hyp0 near.wk
     obtain ⟨hz, hneg⟩ := sum_conditions p l d X w A F h hd.wk hX1.wk hF.wk e.wk o₁ o₂
-    exact exponential_absorbed p l d T w h i hd.wk unit.wk
-      (bounded_radius_mono_same (le_refl one) small bh).wk hi.wk
-      (bounded_radius_mono_same (le_refl one) double bx).wk hz hneg pay.wk
+    exact exponential_absorbed p l d T w h i hd.wk unit.wk bhR.wk hi.wk bxR.wk hz hneg pay.wk
   · obtain ⟨o₁, o₂⟩ := strip_gap p l d X w A F Us B hX1.wk hUs.wk hu.wk Prf.hyp0 side.wk curvature.wk
       shift.wk wide.wk top.wk radius.wk
     obtain ⟨hz, hneg⟩ := sum_conditions p l d X w A F h hd.wk hX1.wk hF.wk e.wk o₁ o₂
-    exact exponential_absorbed p l d T w h i hd.wk unit.wk
-      (bounded_radius_mono_same (le_refl one) small bh).wk hi.wk
-      (bounded_radius_mono_same (le_refl one) double bx).wk hz hneg pay.wk
+    exact exponential_absorbed p l d T w h i hd.wk unit.wk bhR.wk hi.wk bxR.wk hz hneg pay.wk
 
 /-- `(-1)·x·y = -(x·y)`. -/
 private theorem negative_product (x y : PTm n) :

@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerTailAbsorption
+import IPRADerivations.Core.InductTactics
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerTransferRounding
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Bounds.NonprincipalHarmonicLogDyadicBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.RetainedHarmonicCommonScale
@@ -114,9 +115,7 @@ theorem fraction_cross (A B C D : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hD : Γ 
     (represents_congr h (GaussianRootAlgebra.equal_refl _) (.eqRefl _) (radius_represents A B hB))
     (radius_represents C D hD))
   simp only [re_scale, radiusNumerator, eval_re_code, ZT.toZ_ofNat] at e
-  apply deriveNat
-  ipra_simps
-  linear_combination e
+  apply deriveNat; ipra_simps; linear_combination e
 
 /-- **The distance of two fractions as an inequality.** `|A/B - C/D| ≤ E/G` gives
 `A/B ≤ C/D + E/G`. -/
@@ -131,11 +130,9 @@ theorem fraction_distance (A B C D E G : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     rw [normSq_eval]
     simp only [Df, Rep.plus, Rep.minus, Rep.fraction, radiusNumerator, re_add, im_add, re_scale,
       im_scale, re_neg, im_neg, eval_re_code, eval_im_code, ZT.toZ_ofNat]
-    ipra_simps
-    ring
+    ipra_simps; ring
   have hE : Groth.ι (Q.mk Γ Df.E) = Groth.ι (Q.mk Γ B)*Groth.ι (Q.mk Γ D) := by
-    change Groth.ι (Q.mk Γ (B*D)) = _
-    ipra_simps
+    change Groth.ι (Q.mk Γ (B*D)) = _; ipra_simps
   refine coordinate_upper (G*(A*D)) (G*(C*B)) zero (E*(B*D)) ?_
   ipra_le sl cleared
     using (have s := natEq (ad_sq (Γ := Γ) (G*(A*D)) (G*(C*B)))
@@ -200,28 +197,21 @@ theorem log_window_lower (c t L W : PTm n) (hL : Γ ⊢[PRAAx] le one L)
     le_trans (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left (pw two W) hL)) h
   have hLt : Γ ⊢[PRAAx] le L t :=
     le_trans (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right L hp)) h
-  have product := (harmonic_log_numerator_mul_bounds hQ hp hL (mul_le_mul_left Q h)).andE₁
+  have product : Γ ⊢[PRAAx] le (a+l) (harmonicLogNumerator Q (pw two W*L) F) :=
+    (harmonic_log_numerator_mul_bounds hQ hp hL (mul_le_mul_left Q h)).andE₁
   have mono : Γ ⊢[PRAAx] le (harmonicLogNumerator Q (pw two W*L) F) (logTop c t) :=
     harmonic_log_numerator_mono h
   have scale : Γ ⊢[PRAAx] logTop c L*F ≐ l*logBottom c L := log_scale c L t hL hLt
   have key : Γ ⊢[PRAAx] le (two*l+W*F) (two*logTop c t) := by
-    refine .orE (lt_or_le zero W) ?_ ?_
-    · have hW : (lt zero W::Γ) ⊢[PRAAx] le one W := Prf.hyp0
-      have two_le : (lt zero W::Γ) ⊢[PRAAx] le (num 2) (pw two W) :=
-        le_congr (pw_one _) (.eqRefl _) (pw_le_pw_exp Common.one_le_two hW)
-      have powers := (harmonic_log_numerator_pow_bounds (Γ := lt zero W::Γ) (x := num 2) (D := W)
-        hQ.wk Common.one_le_two (mul_le_mul_left Q hpt.wk)).andE₁
-      have half := (harmonic_dyadic_unit_bounds hQ.wk
-        (mul_le_mul_left Q (le_trans two_le hpt.wk))).andE₁
-      have powers' : (lt zero W::Γ) ⊢[PRAAx] le (W*u) a := powers
-      have half' : (lt zero W::Γ) ⊢[PRAAx] le F (num 2*u) := half
-      have product' : (lt zero W::Γ) ⊢[PRAAx] le (a+l) (harmonicLogNumerator Q (pw two W*L) F) :=
-        product.wk
-      ipra_le 2*sl mono.wk+2*sl product'+2*sl powers'+𝔞 W*sl half'
-    · have product' : (le W zero::Γ) ⊢[PRAAx] le (a+l) (harmonicLogNumerator Q (pw two W*L) F) :=
-        product.wk
-      have hW : (le W zero::Γ) ⊢[PRAAx] le W zero := Prf.hyp0
-      ipra_le 2*sl mono.wk+2*sl product'+2*𝔞 a+sl hW*𝔞 F
+    ipra_cases lt_or_le zero W as [hW, hW] with [hQ, hpt, product, mono]
+    · have two_le := le_congr (pw_one _) (.eqRefl _) (pw_le_pw_exp Common.one_le_two hW)
+      have powers : _ ⊢[PRAAx] le (W*u) a :=
+        (harmonic_log_numerator_pow_bounds (x := num 2) (D := W) hQ Common.one_le_two
+          (mul_le_mul_left Q hpt)).andE₁
+      have half : _ ⊢[PRAAx] le F (num 2*u) :=
+        (harmonic_dyadic_unit_bounds hQ (mul_le_mul_left Q (le_trans two_le hpt))).andE₁
+      ipra_le 2*sl mono+2*sl product+2*sl powers+𝔞 W*sl half
+    · ipra_le 2*sl mono+2*sl product+2*𝔞 a+sl hW*𝔞 F
   have e := natEq scale
   change Γ ⊢[PRAAx] le (two*(logTop c L*F)+W*(logBottom c L*F)) (two*(logTop c t*logBottom c L))
   ipra_le 𝔞 (logBottom c L)*sl key with 2*e

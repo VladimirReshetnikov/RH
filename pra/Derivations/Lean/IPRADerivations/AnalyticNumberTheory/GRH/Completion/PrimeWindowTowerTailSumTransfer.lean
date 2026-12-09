@@ -1,4 +1,5 @@
 import IPRADerivations.Core.Fubini
+import IPRADerivations.Core.InductTactics
 import IPRADerivations.Analysis.Polynomials.Representation.GaussianRationalPolynomialBuffers
 import IPRADerivations.Analysis.Euler.CompactExhaustion.Tails.GaussianEulerNamedUpperTail
 
@@ -45,30 +46,18 @@ def weightedRows (f g : PTm 2) (N x y Q C E : PTm n) : Fm PTm n :=
 theorem weighted_sum_bound (f g : PTm 2) (N x y Q C E : PTm n) (hE : Γ ⊢[PRAAx] le one E)
     (h : Γ ⊢[PRAAx] weightedRows f g N x y Q C E) :
     Γ ⊢[PRAAx] bounded (qmul (sum f N x) Q) (C*ap2 (sumF g) N y) E := by
-  let P : Fm PTm (n+1) := bounded (qmul (sum f (var 0) (Syn.shift x)) (Syn.shift Q))
-    (Syn.shift C*ap2 (sumF g) (var 0) (Syn.shift y)) (Syn.shift E)
-  have atBound : Γ ⊢[PRAAx] P.subst (Syn.inst N) := by
-    refine qfIndUpTo N (by
-      simp [P, bounded, RationalArgmin.rationalLE, Fm.QF, le_QF]) ?_ ?_
-    · simp only [P, subst_bounded, subst_qmul, subst_sum, PTm.subst_mul, subst_ap2, Syn.subst_var,
-        Syn.inst_zero, Syn.subst_inst_shift]
-      exact bound_congr
-        ((qmul_congr (GaussianRationalFiniteSum.sum_zero f x) (.eqRefl Q)).eqTrans
-          (GaussianRationalSyntheticDivision.qmul_zero_left Q)).eqSymm (.eqRefl _) (.eqRefl _)
-        (GaussianEulerNamedUpperTail.zero_bound _ _ hE)
-    · simp only [P, subst_bounded, subst_qmul, subst_sum, PTm.subst_mul, subst_ap2, Syn.subst_var,
-        Syn.repl_zero, subst_repl_shift]
-      refine .impI ?_
-      have row := Prf.impE h.allOpen.wk.wk
-        (Prf.hyp0 : (lt (var 0) (Syn.shift N)::P::Γ.map Fm.shift) ⊢[PRAAx] _)
-      have add := bounded_sum_same _ _ _ _ _ (Order.shift_one_le hE).wk.wk Prf.hyp1 row
-      exact bound_congr
-        ((qmul_congr (GaussianRationalFiniteSum.sum_succ f (var 0) _) (.eqRefl _)).eqTrans
-          (distribute_right _ _ _)).eqSymm
-        ((congrMul (.eqRefl _) (sum_succ' g (var 0) _)).eqTrans (mul_add _ _ _)).eqSymm
-        (.eqRefl _) add
-  simpa only [P, subst_bounded, subst_qmul, subst_sum, PTm.subst_mul, subst_ap2, Syn.subst_var,
-    Syn.inst_zero, Syn.subst_inst_shift] using atBound
+  ipra_induct_upto N (by simp [bounded, RationalArgmin.rationalLE, Fm.QF, le_QF])
+    using [subst_bounded, subst_qmul, subst_sum, subst_ap2]
+  · exact bound_congr
+      ((qmul_congr (GaussianRationalFiniteSum.sum_zero f x) (.eqRefl Q)).eqTrans
+        (GaussianRationalSyntheticDivision.qmul_zero_left Q)).eqSymm (.eqRefl _) (.eqRefl _)
+      (GaussianEulerNamedUpperTail.zero_bound _ _ hE)
+  · exact bound_congr
+      ((qmul_congr (GaussianRationalFiniteSum.sum_succ f (var 0) _) (.eqRefl _)).eqTrans
+        (distribute_right _ _ _)).eqSymm
+      ((congrMul (.eqRefl _) (sum_succ' g (var 0) _)).eqTrans (mul_add _ _ _)).eqSymm
+      (.eqRefl _) (bounded_sum_same _ _ _ _ _ (Order.shift_one_le hE).wk.wk Prf.hyp1
+        (Prf.impE h.allOpen.wk.wk (Prf.hyp0 : _ ⊢[PRAAx] _)))
 
 /-- **The sum from an index on is at most the whole sum.** -/
 theorem tail_sum_le (g : PTm 2) (m M y : PTm n) (h : Γ ⊢[PRAAx] le m M) :
@@ -93,26 +82,15 @@ theorem image_entry_at (F : PTm 2) (h : PTm 1) (t m x : PTm n) :
     inst3 (imageEntry F h) t m x = eqb (Syn.subst ![m] h) t*inst2 F t x := by
   simp only [inst3, imageEntry, PTm.subst_mul, subst_eqb, Syn.subst_subst, inst2]
   congr 1
-  · congr 1
-    congr 1
-    funext i
-    fin_cases i
-    simp
-  · congr 1
-    funext i
-    fin_cases i <;> simp
+  · congr 2; funext i; fin_cases i; simp
+  · congr 1; funext i; fin_cases i <;> simp
 
 theorem pull_body_at (F : PTm 2) (h : PTm 1) (m x : PTm n) :
     inst2 (pullBody F h) m x = inst2 F (Syn.subst ![m] h) x := by
   simp only [inst2, pullBody, Syn.subst_subst]
-  congr 1
-  funext i
-  fin_cases i
+  congr 1; funext i; fin_cases i
   · simp only [Fin.zero_eta, Matrix.cons_val_zero, Syn.subst_subst]
-    congr 1
-    funext j
-    fin_cases j
-    simp
+    congr 1; funext j; fin_cases j; simp
   · simp
 
 /-- **A value on the image.** -/
@@ -130,36 +108,26 @@ theorem image_point (F : PTm 2) (h : PTm 1) (t m N x : PTm n) (hm : Γ ⊢[PRAAx
 /-- **The sum of the values on the image is at most the sum over the parameter.** -/
 theorem image_sum_le (F : PTm 2) (h : PTm 1) (M N x : PTm n) :
     Γ ⊢[PRAAx] le (ap2 (sumF (imageBody F h)) M (pairT N x)) (ap2 (sumF (pullBody F h)) N x) := by
-  refine le_congr (fubini (imageEntry F h) M N x).eqSymm (.eqRefl _)
-    (sum_le_params _ _ _ _ _ (.allI (.impI ?_)))
-  let j : PTm (n+1) := var 0
-  let M' := Syn.shift M
-  let x' := Syn.shift x
-  let Δ := lt j (Syn.shift N)::Γ.map Fm.shift
-  let c : PTm (n+1) := Syn.subst ![j] h
-  have hs : Syn.shift (pairT M x) = pairT M' x' := by simp only [Syn.shift, subst_pairT, M', x']
-  have column : Δ ⊢[PRAAx] ap2 (sumF (colB (imageEntry F h))) M' (pairT j x') ≐
-      ap2 (sumF (dB F)) M' (pairT c x') := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    have h₁ : Syn.shift (pairT j x') = pairT (Syn.shift j) (Syn.shift x') := by
-      simp only [Syn.shift, subst_pairT]
-    have h₂ : Syn.shift (pairT c x') = pairT (Syn.shift c) (Syn.shift x') := by
-      simp only [Syn.shift, subst_pairT]
-    have h₃ : Syn.shift c = Syn.subst ![Syn.shift j] h := by
-      simp only [c, Syn.shift, Syn.subst_subst]
-      congr 1
-      funext i
-      fin_cases i
-      simp
-    rw [h₁, h₂, inst2_colB, inst2_dB]
+  refine le_congr (fubini (imageEntry F h) M N x).eqSymm (.eqRefl _) ?_
+  ipra_sum_le [hj] using [subst_pairT]
+  let c : PTm (n+1) := Syn.subst ![var 0] h
+  have h₃ : Syn.shift c = Syn.subst ![var 1] h := by
+    simp only [c, Syn.shift, Syn.subst_subst]; congr 1; funext i; fin_cases i; simp
+  have column : lt (var 0) (Syn.shift N) :: Γ.map Fm.shift ⊢[PRAAx]
+      ap2 (sumF (colB (imageEntry F h))) (Syn.shift M) (pairT (var 0) (Syn.shift x)) ≐
+      ap2 (sumF (dB F)) (Syn.shift M) (pairT c (Syn.shift x)) := by
+    ipra_sum_congr [ht] using [subst_pairT]
+    rw [inst2_colB, inst2_dB]
     refine (congrInst3 (imageEntry F h) (.eqRefl _) (fst_pair _ _) (snd_pair _ _)).eqTrans ?_
+    dsimp only [Syn.shift] at h₃
     rw [image_entry_at, h₃]
     refine congrMul ?_ (congrInst2 F (.eqRefl _) (snd_pair _ _).eqSymm)
     ipra_congr (eqb (var 0) (var 1) : PTm 2) with [(fst_pair _ _).eqSymm, .eqRefl _]
-  rw [hs, pull_body_at]
-  refine le_congr ((pB_at (imageEntry F h) j M' x').eqTrans column).eqSymm (.eqRefl _) ?_
-  refine .orE (lt_or_le c M') ?_ ?_
-  · exact le_congr (sum_delta F Prf.hyp0).eqSymm (.eqRefl _) (le_refl _)
-  · exact le_congr (sum_delta_zero F Prf.hyp0).eqSymm (.eqRefl _) (zero_le _)
+  rw [pull_body_at]
+  refine le_congr ((pB_at (imageEntry F h) (var 0) (Syn.shift M) (Syn.shift x)).eqTrans column).eqSymm
+    (.eqRefl _) ?_
+  ipra_cases lt_or_le c (Syn.shift M) as [hlt, hge]
+  · exact le_congr (sum_delta F hlt).eqSymm (.eqRefl _) (le_refl _)
+  · exact le_congr (sum_delta_zero F hge).eqSymm (.eqRefl _) (zero_le _)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerTailSumTransfer
