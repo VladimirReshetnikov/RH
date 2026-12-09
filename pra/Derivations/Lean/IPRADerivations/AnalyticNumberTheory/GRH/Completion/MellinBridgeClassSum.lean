@@ -183,33 +183,18 @@ theorem mellin_against_class_sum (g : Grid) (pM zM BM : PTm 1)
     ipra_eqSubsts (PrimeRemainderMellinStrictRight.gap (var 0) (var 1) (var 2) : Fm PTm 3)
       with [hZ.eqSymm,hB.eqSymm,.eqRefl W] from point_gap a b j (b*H) b W ha hWb
       using [PrimeRemainderMellinStrictRight.subst_gap]
-  have quad := finite_strict_right_dirichlet g pM zM BM R E W x hE hW hR paidE gap zeroOffset hready cover gridPaid
-  have step₁ : Γ ⊢[PRAAx] distanceBounded (qmul Cn (sum (nodeBody g pM zM BM) (panels g T x) x))
-      (qmul Cn (dirichletSum g pM zM BM T x)) (quadratureError g BM q x) (sourceMass g.source x*E) :=
-    distance_symmetric _ _ _ _ hS1
-      (distance_mul_left_one hS1 (CharacterPiRadius.natural_point_bounded _) quad)
+  have step₁ := distance_symmetric _ _ _ _ hS1
+    (distance_mul_left_one hS1 (CharacterPiRadius.natural_point_bounded (succ (count q)))
+      (finite_strict_right_dirichlet g pM zM BM R E W x hE hW hR paidE gap zeroOffset hready cover gridPaid))
   -- 2. the Dirichlet prefix against the class sum at T
-  have hX1 : Γ ⊢[PRAAx] le one X := le_trans (unit_positive _) hXt
-  have step₂ : Γ ⊢[PRAAx] distanceBounded (qmul Cn (dirichletSum g pM zM BM T x)) (qmul I (sum (progressionBody weightBody) T P))
-      (bridgeError q a b j H T) (unit p) :=
-    dirichlet_against_class g pM zM BM q (characterClock p) p K p a b j (b*H) b T x hq hb hb hP hZ hB
-      twist modulus mesh horizon hT (raw_clock_paid X p a b j (b*H) b hX1) sep sep'
+  have step₂ := dirichlet_against_class g pM zM BM q (characterClock p) p K p a b j (b*H) b T x hq hb hb hP hZ hB
+    twist modulus mesh horizon hT (raw_clock_paid X p a b j (b*H) b (le_trans (unit_positive _) hXt)) sep sep'
   -- 3. the tail between the cutoffs T and X
-  have h7 : Γ ⊢[PRAAx] le (num 7) p := le_add_right _ _
-  have step₃ : Γ ⊢[PRAAx] distanceBounded (qmul I (sum (progressionBody weightBody) T P))
-      (qmul I (sum (progressionBody weightBody) X P)) (tailError q b) (unit t) :=
-    distance_mul_left_one (unit_positive t) Ibound
-      (progression_tail q (characterClock p) p K p a b j (b*H) b T X t hb ha h7 hb hTt hXt)
+  have step₃ := distance_mul_left_one (unit_positive t) Ibound
+    (progression_tail q (characterClock p) p K p a b j (b*H) b T X t hb ha (le_add_right _ _) hb hTt hXt)
   -- 4. the class sum at X against the logarithmic derivatives
-  have cs : Γ ⊢[PRAAx] distanceBounded
-      (qadd (characterSum q J k (centeredVertex J b H a j)) (eulerPrefix q p K p a b j (b*H) b X zero))
-      (sum (progressionBody weightBody) X P)
-      ((count q*num 3)*unit s'+(X*(binaryLength X*num 3))*unit r) (unit r*unit s') :=
-    class_sum_right r q J k a b H j s' hq hb ha h3 hj hH hk hcol
-  have step₄ : Γ ⊢[PRAAx] distanceBounded (qmul I (sum (progressionBody weightBody) X P))
-      (qmul I (qadd (characterSum q J k (centeredVertex J b H a j)) (eulerPrefix q p K p a b j (b*H) b X zero)))
-      (classError q b X r s') (unit r*unit s') :=
-    distance_symmetric _ _ _ _ hRS (distance_mul_left_one hRS Ibound cs)
+  have step₄ := distance_symmetric _ _ _ _ hRS (distance_mul_left_one hRS Ibound
+    (class_sum_right r q J k a b H j s' hq hb ha h3 hj hH hk hcol))
   exact triangle (positive_product _ _ (positive_product _ _ hS1 (unit_positive p)) (unit_positive t)) hRS
     (triangle (positive_product _ _ hS1 (unit_positive p)) (unit_positive t)
       (triangle hS1 (unit_positive p) step₁ step₂) step₃) step₄

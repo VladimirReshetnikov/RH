@@ -76,23 +76,19 @@ theorem atom_against_phase (p K N a b u v den : PTm n)
     (s' : Γ ⊢[PRAAx] separated (shifted (mellinPoint a b u v den) (b*den)) (b*den)) :
     Γ ⊢[PRAAx] distanceBounded (atom p (mellinPoint a b u v den) (b*den) N one)
       (qmul (atomFactor (mellinPoint a b u v den) (b*den)) (ComplexQuarticVariation.weightedPhase K p a b u v den N))
-      ((b*den*(b*den))*(rowCost N a b u v den+two)) (unit p) := by
-  have h := actual_weighted_phase p K N a b u v den hN hb hd paid
-  exact distance_mul_left_one (unit_positive p) (atom_factor_bound _ _ s s')
-    (distance_symmetric _ _ _ _ (unit_positive p) h)
+      ((b*den*(b*den))*(rowCost N a b u v den+two)) (unit p) :=
+  distance_mul_left_one (unit_positive p) (atom_factor_bound _ _ s s')
+    (distance_symmetric _ _ _ _ (unit_positive p) (actual_weighted_phase p K N a b u v den hN hb hd paid))
 
 /-- The common root clock of the Euler heads pays the raw clock of the weighted phase. -/
 theorem raw_clock_paid (X p a b u v den : PTm n) (hX : Γ ⊢[PRAAx] le one X) :
     Γ ⊢[PRAAx] le (rawClock p b) (cutoffClock X p p a b u v den) := by
-  have row := clock_accepts_row X p p a b u v den zero hX
-  have valid := coefficient_clock_valid (Γ := Γ) p (succ zero) a b u v den
-  have first := clock_at (succ zero) _ p a b u v den (succ zero) valid (le_refl _)
-  have mono : Γ ⊢[PRAAx] le (rawClock p b)
-      (ChangedLevelPrimeFactor.rowClock p (succ zero) (quo (succ zero) (succ zero)) a b u v den) := by
-    unfold ChangedLevelPrimeFactor.rowClock rawClock RawCharacterNamedBaseProduct.productClock
-      GaussianFastValueCut.exponent RawCharacterRealWeightAgreement.comparisonBit
-    exact add_le_add_right _ (Order.succ_le_succ (mul_le_mul_right b (le_add_right p _)))
-  exact le_trans mono (le_trans first row)
+  refine le_trans ?_ (le_trans (clock_at (succ zero) _ p a b u v den (succ zero)
+    (coefficient_clock_valid (Γ := Γ) p (succ zero) a b u v den) (le_refl _))
+    (clock_accepts_row X p p a b u v den zero hX))
+  unfold ChangedLevelPrimeFactor.rowClock rawClock RawCharacterNamedBaseProduct.productClock
+    GaussianFastValueCut.exponent RawCharacterRealWeightAgreement.comparisonBit
+  exact add_le_add_right _ (Order.succ_le_succ (mul_le_mul_right b (le_add_right p _)))
 
 /-- **Gap matching.** The strict-right margin `Re s ≥ 1 + 1/W` of the Mellin quadrature at the
 point of the class sum, from `b < a` and `b ≤ W`. -/

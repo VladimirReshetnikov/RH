@@ -86,32 +86,25 @@ private theorem sum_zero_right {x y : PTm n} (h : Γ ⊢[PRAAx] x+y ≐ zero) : 
 /-- **Twist zero.** For `m ≥ 2` the twist factor `1 − (m|0)` is one. -/
 theorem untwisted_residue (q m : PTm n) (hm : Γ ⊢[PRAAx] le two m) :
     Γ ⊢[PRAAx] twistedResidue zero q m ≐ eqb (rem m q) (rem one q) := by
-  have ne : Γ ⊢[PRAAx] neg (m ≐ succ zero) :=
-    .impI (le_lt_absurd _ (hm.wk) (le_congr (congrSucc Prf.hyp0.eqSymm) (.eqRefl _) (le_refl _)))
   have split : Γ ⊢[PRAAx] inst2 quadP m zero+inst2 quadM m zero ≐ zero :=
     (qc_quad_split m zero).eqTrans
       ((Common.congrEqb (DiophantineNumberTheory.EllipticDenominators.gcd_zero_right m) (.eqRefl _)).eqTrans
-        (eqb_of_ne ne))
-  have hP := sum_zero_left split
-  have hM := sum_zero_right split
+        (eqb_of_ne (.impI (le_lt_absurd _ (hm.wk) (le_congr (congrSucc Prf.hyp0.eqSymm) (.eqRefl _) (le_refl _))))))
   unfold twistedResidue
-  exact (congrMul (.eqRefl _) ((congrAdd (congrMonus (.eqRefl one) hP) hM).eqTrans
-    ((add_zero _).eqTrans (monus_zero one)))).eqTrans (Common.mul_one_right _)
+  exact (congrMul (.eqRefl _) ((congrAdd (congrMonus (.eqRefl one) (sum_zero_left split))
+    (sum_zero_right split)).eqTrans ((add_zero _).eqTrans (monus_zero one)))).eqTrans (Common.mul_one_right _)
 
 /-- The integer one carries no von Mangoldt weight. -/
 theorem log_weight_one (l : PTm n) : Γ ⊢[PRAAx] logWeight l one ≐ qzero := by
-  have cases : Γ ⊢[PRAAx] (indicator (one : PTm n) ≐ zero) ⋎ (indicator (one : PTm n) ≐ one) := by
-    unfold indicator
-    exact Foundations.BoundedSyntax.bit_cases _ _
   have off : Γ ⊢[PRAAx] indicator (one : PTm n) ≐ zero := by
-    refine .orE cases Prf.hyp0 ?_
+    refine .orE (Foundations.BoundedSyntax.bit_cases _ _ :
+      Γ ⊢[PRAAx] (indicator (one : PTm n) ≐ zero) ⋎ (indicator (one : PTm n) ≐ one)) Prf.hyp0 ?_
     let Δ := (indicator (one : PTm n) ≐ one) :: Γ
     have sup := indicator_support (Γ := Δ) one Prf.hyp0
-    have big : Δ ⊢[PRAAx] le two (pw (RetainedPrimePowerCoefficients.base one) (RetainedPrimePowerCoefficients.exponent one)) :=
-      le_trans sup.andE₁.andE₁
-        (le_congr (pw_one _) (.eqRefl _)
-          (PowerCleared.pw_le_exp (AnalyticNumberTheory.ValuationMul.p_pos sup.andE₁.andE₁) sup.andE₂.andE₁))
-    exact le_lt_absurd _ (le_congr (.eqRefl _) sup.andE₂.andE₂ big) (le_refl _)
+    exact le_lt_absurd _ (le_congr (.eqRefl _) sup.andE₂.andE₂ (le_trans sup.andE₁.andE₁
+      (le_congr (pw_one _) (.eqRefl _)
+        (PowerCleared.pw_le_exp (AnalyticNumberTheory.ValuationMul.p_pos sup.andE₁.andE₁) sup.andE₂.andE₁))))
+      (le_refl _)
   unfold logWeight
   exact (qmul_congr ((standard_congr off).eqTrans
     ((standard_natural zero).eqTrans GaussianRationalNaturalScale.natural_point_zero)) (.eqRefl _)).eqTrans
@@ -132,14 +125,11 @@ private theorem residue_read (s : SmoothingData) (q m x : PTm n)
 
 /-- The two residue tests agree: `[m ≡ 1 (q)]` read through `m` and through `m − 1`. -/
 private theorem residue_bits (q m : PTm n) (hm : Γ ⊢[PRAAx] le one m) (hq : Γ ⊢[PRAAx] le one q) :
-    Γ ⊢[PRAAx] eqb (rem m q) (rem one q) ≐ residueBit m q := by
-  have iff := residue_iff_identity m q hm hq
-  unfold residueBit
-  refine .orE (eq_or_ne (rem (monus m one) q) zero) ?_ ?_
-  · exact (eqb_of_eq (iff.wk.iffMp Prf.hyp0)).eqTrans (eqb_of_eq Prf.hyp0).eqSymm
-  · have off : (neg (rem (monus m one) q ≐ zero)) :: Γ ⊢[PRAAx] neg (rem m q ≐ rem one q) :=
-      .impI (.impE Prf.hyp1 (iff.wk.wk.iffMpr Prf.hyp0))
-    exact (eqb_of_ne off).eqTrans (eqb_of_ne Prf.hyp0).eqSymm
+    Γ ⊢[PRAAx] eqb (rem m q) (rem one q) ≐ residueBit m q :=
+  .orE (eq_or_ne (rem (monus m one) q) zero)
+    ((eqb_of_eq ((residue_iff_identity m q hm hq).wk.iffMp Prf.hyp0)).eqTrans (eqb_of_eq Prf.hyp0).eqSymm)
+    ((eqb_of_ne (.impI (.impE Prf.hyp1 ((residue_iff_identity m q hm hq).wk.wk.iffMpr Prf.hyp0)))).eqTrans
+      (eqb_of_ne Prf.hyp0).eqSymm)
 
 /-- **Coefficient identity.** For a source with twist zero and modulus `q`, the Mellin prime
 coefficient times `count q + 1` is the class-sum weight `logWeight l m · progressionValue q m`. -/
@@ -156,27 +146,20 @@ theorem scaled_prime_row (s : SmoothingData) (q l m x : PTm n)
   have row := normalized_prime_at_euler_clock s l m x hm hX mesh hL
   -- primeRow s m x ≐ qmul (naturalPoint R) W, with the scaled natural point
   refine .orE (eq_or_ne m one) ?_ ?_
-  · let Δ := (m ≐ one) :: Γ
-    have zeroW : Δ ⊢[PRAAx] W ≐ qzero := (log_weight_congr l Prf.hyp0).eqTrans (log_weight_one l)
-    have left : Δ ⊢[PRAAx] qmul (StandardGaussianFiniteFolds.naturalPoint C) (primeRow s m x) ≐ qzero :=
-      (qmul_congr (.eqRefl _) (row.wk.eqTrans ((qmul_congr (.eqRefl _) zeroW).eqTrans (qmul_zero_right _)))).eqTrans
-        (qmul_zero_right _)
-    have right : Δ ⊢[PRAAx] qmul W (progressionValue q m) ≐ qzero :=
-      (qmul_congr zeroW (.eqRefl _)).eqTrans (qmul_zero_left _)
-    exact left.eqTrans right.eqSymm
+  · have zeroW : ((m ≐ one) :: Γ) ⊢[PRAAx] W ≐ qzero :=
+      (log_weight_congr l Prf.hyp0).eqTrans (log_weight_one l)
+    exact ((qmul_congr (.eqRefl _) (row.wk.eqTrans ((qmul_congr (.eqRefl _) zeroW).eqTrans
+      (qmul_zero_right _)))).eqTrans (qmul_zero_right _)).eqTrans
+      ((qmul_congr zeroW (.eqRefl _)).eqTrans (qmul_zero_left _)).eqSymm
   · let Δ := neg (m ≐ one) :: Γ
-    have two_le : Δ ⊢[PRAAx] le two m := Order.lt_of_le_of_ne hm.wk (Order.ne_symm Prf.hyp0)
-    have bit : Δ ⊢[PRAAx] R ≐ residueBit m q :=
-      (residue_read s q m x twist.wk modulus.wk).eqTrans
-        ((untwisted_residue q m two_le).eqTrans (residue_bits q m hm.wk hq.wk))
     have scaled : Δ ⊢[PRAAx] GaussianRationalNaturalScale.naturalPoint R ≐
         StandardGaussianFiniteFolds.naturalPoint (residueBit m q) :=
-      (standard_natural R).eqSymm.eqTrans (standard_congr bit)
-    have prod : Δ ⊢[PRAAx] qmul (StandardGaussianFiniteFolds.naturalPoint C)
-        (StandardGaussianFiniteFolds.naturalPoint (residueBit m q)) ≐ progressionValue q m :=
-      (qmul_congr (standard_natural C) (standard_natural _)).eqTrans
-        ((GaussianRationalNaturalScale.natural_point_mul C (residueBit m q)).eqTrans (standard_natural _).eqSymm)
+      (standard_natural R).eqSymm.eqTrans (standard_congr ((residue_read s q m x twist.wk modulus.wk).eqTrans
+        ((untwisted_residue q m (Order.lt_of_le_of_ne hm.wk (Order.ne_symm Prf.hyp0))).eqTrans
+          (residue_bits q m hm.wk hq.wk))))
     exact (qmul_congr (.eqRefl _) (row.wk.eqTrans (qmul_congr scaled (.eqRefl _)))).eqTrans
-      ((qmul_associative _ _ _).eqSymm.eqTrans ((qmul_congr prod (.eqRefl _)).eqTrans (qmul_commutative _ _)))
+      ((qmul_associative _ _ _).eqSymm.eqTrans ((qmul_congr ((qmul_congr (standard_natural C)
+        (standard_natural _)).eqTrans ((GaussianRationalNaturalScale.natural_point_mul C (residueBit m q)).eqTrans
+          (standard_natural _).eqSymm)) (.eqRefl _)).eqTrans (qmul_commutative _ _)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.MellinBridgeCoefficient
