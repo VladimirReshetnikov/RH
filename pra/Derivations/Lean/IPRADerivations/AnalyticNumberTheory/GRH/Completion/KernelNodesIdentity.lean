@@ -113,41 +113,33 @@ theorem row_cell_entry (weight argument : PTm 2) (y j l i : PTm n) :
     Γ ⊢[PRAAx] inst2 (multiplyBody (columnBody (matrix weight argument))) i
         (pairT (radiusPoint (chartNumerator (j+l) j) (pw (num 8) (j+l))) (pairT (j+l) y)) ≐
       inst3 (cellMatrix weight argument) (fstT (pairT l (pairT j y))) i (sndT (pairT l (pairT j y))) := by
-  have left : Γ ⊢[PRAAx] inst2 (multiplyBody (columnBody (matrix weight argument))) i (pairT (radiusPoint (chartNumerator (j+l) j) (pw (num 8) (j+l))) (pairT (j+l) y)) ≐
-      qmul (radiusPoint (chartNumerator (j+l) j) (pw (num 8) (j+l))) (qmul (inst2 weight i y) (coefficient (inst2 argument i y) (j+l))) := by
-    have e := column_entry (Γ := Γ) (matrix weight argument) i (j+l) y
-    rw [matrix_at] at e
-    exact (multiply_body_at _ _ _ _).eqTrans (qmul_congr (.eqRefl (radiusPoint (chartNumerator (j+l) j) (pw (num 8) (j+l)))) e)
-  have right : Γ ⊢[PRAAx] inst3 (cellMatrix weight argument) (fstT (pairT l (pairT j y))) i (sndT (pairT l (pairT j y))) ≐
-      cellValue weight argument l i j y :=
-    (congrInst3 _ (fst_pair _ _) (.eqRefl i) (snd_pair _ _)).eqTrans (cell_at weight argument l i j y)
-  exact left.eqTrans ((qmul_commutative _ _).eqTrans right.eqSymm)
+  have e := column_entry (Γ := Γ) (matrix weight argument) i (j+l) y
+  rw [matrix_at] at e
+  exact ((multiply_body_at _ _ _ _).eqTrans (qmul_congr (.eqRefl _) e)).eqTrans
+    ((qmul_commutative _ _).eqTrans ((congrInst3 _ (fst_pair _ _) (.eqRefl i) (snd_pair _ _)).eqTrans
+      (cell_at weight argument l i j y)).eqSymm)
 
 /-- The `l`-th summand of `r_j` is the `l`-th row of the cell matrix. -/
 theorem recentred_row (weight argument : PTm 2) (M y j l : PTm n) :
-    Γ ⊢[PRAAx] recentredTerm weight argument M y j l ≐ row (cellMatrix weight argument) l M (pairT j y) := by
-  have entries : Γ ⊢[PRAAx] termsEqual (multiplyBody (columnBody (matrix weight argument)))
-      (rowBody (cellMatrix weight argument)) M (pairT (radiusPoint (chartNumerator (j+l) j) (pw (num 8) (j+l))) (pairT (j+l) y)) (pairT l (pairT j y)) := by
-    unfold termsEqual
-    ipra_enter [hi] using [subst_pairT,subst_radiusPoint,subst_chartNumerator,Syn.subst_shift,Syn.shift_subst]
-    exact row_cell_entry weight argument _ _ _ (var 0 : PTm (n+1))
-  show Γ ⊢[PRAAx] qmul (column (matrix weight argument) (j+l) M y) (radiusPoint (chartNumerator (j+l) j) (pw (num 8) (j+l))) ≐ _
-  exact (qmul_commutative _ _).eqTrans
+    Γ ⊢[PRAAx] recentredTerm weight argument M y j l ≐ row (cellMatrix weight argument) l M (pairT j y) :=
+  (qmul_commutative _ _).eqTrans
     ((sum_multiply (columnBody (matrix weight argument)) (radiusPoint (chartNumerator (j+l) j) (pw (num 8) (j+l))) M (pairT (j+l) y)).eqSymm.eqTrans
-      (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ entries))
+      (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (by
+        unfold termsEqual
+        ipra_enter [hi] using [subst_pairT,subst_radiusPoint,subst_chartNumerator,Syn.subst_shift,Syn.shift_subst]
+        exact row_cell_entry weight argument _ _ _ (var 0 : PTm (n+1)))))
 
 /-- `r_j = ∑_{l<K_j} ∑_{i<M} cell(l,i)`. -/
 theorem recentred_rows (weight argument : PTm 2) (M d y j : PTm n) :
     Γ ⊢[PRAAx] recentred weight argument M d y j ≐
-      rowFirst (cellMatrix weight argument) (monus (succ d) j) M (pairT j y) := by
-  have entries : Γ ⊢[PRAAx] termsEqual (recentredBody weight argument) (rowSumBody (cellMatrix weight argument))
-      (monus (succ d) j) (recentredData j M y) (pairT M (pairT j y)) := by
+      rowFirst (cellMatrix weight argument) (monus (succ d) j) M (pairT j y) :=
+  GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (by
     unfold termsEqual
     ipra_enter [hl] using [subst_pairT,subst_recentredData,Syn.subst_shift,Syn.shift_subst]
     exact (recentred_body_at weight argument _ _ _ (var 0 : PTm (n+1))).eqTrans
       ((recentred_row weight argument _ _ _ (var 0 : PTm (n+1))).eqTrans
-        (GaussianRationalFiniteSum.sum_index_congr _ (fst_pair _ _).eqSymm (congrPairT (.eqRefl _) (snd_pair _ _).eqSymm)))
-  exact GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ entries
+        (GaussianRationalFiniteSum.sum_index_congr _ (fst_pair _ _).eqSymm
+          (congrPairT (.eqRefl _) (snd_pair _ _).eqSymm))))
 
 /-! ### Columns: one node -/
 
@@ -183,14 +175,12 @@ theorem column_cell_entry (weight argument : PTm 2) (i j y l : PTm n) :
 theorem node_column (weight argument : PTm 2) (i K j y : PTm n) :
     Γ ⊢[PRAAx] column (cellMatrix weight argument) i K (pairT j y) ≐
       qmul (radiusPoint one (pw (num 8) j)) (nodeValue weight argument i j K y) := by
-  have entries : Γ ⊢[PRAAx] termsEqual (columnBody (cellMatrix weight argument)) (multiplyBody scalarBody) K
-      (pairT i (pairT j y)) (pairT (qmul (radiusPoint one (pw (num 8) j)) (qmul (inst2 weight i y) (coefficient (inst2 argument i y) j))) (halfPoint (inst2 argument i y))) := by
-    unfold termsEqual
-    ipra_enter [hl] using [subst_pairT,subst_qmul,subst_radiusPoint,subst_halfPoint,
-      GaussianScalarExponentialDiagonal.subst_coefficient,Syn.subst_shift,Syn.shift_subst]
-    exact column_cell_entry weight argument _ _ _ (var 0 : PTm (n+1))
-  exact (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ entries).eqTrans
+  refine (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_).eqTrans
     ((sum_multiply scalarBody (qmul (radiusPoint one (pw (num 8) j)) (qmul (inst2 weight i y) (coefficient (inst2 argument i y) j))) K (halfPoint (inst2 argument i y))).eqTrans (regroup_exp _ _ _ _))
+  unfold termsEqual
+  ipra_enter [hl] using [subst_pairT,subst_qmul,subst_radiusPoint,subst_halfPoint,
+    GaussianScalarExponentialDiagonal.subst_coefficient,Syn.subst_shift,Syn.shift_subst]
+  exact column_cell_entry weight argument _ _ _ (var 0 : PTm (n+1))
 
 /-! ### The identity -/
 
@@ -205,15 +195,11 @@ theorem node_entry (weight argument : PTm 2) (K j y i : PTm n) :
 theorem recentred_nodes (weight argument : PTm 2) (M d y j : PTm n) :
     Γ ⊢[PRAAx] recentred weight argument M d y j ≐
       qmul (radiusPoint one (pw (num 8) j)) (nodeSum weight argument M d y j) := by
-  have entries : Γ ⊢[PRAAx] termsEqual (columnSumBody (cellMatrix weight argument))
-      (multiplyBody (nodeBody weight argument)) M (pairT (monus (succ d) j) (pairT j y))
-      (pairT (radiusPoint one (pw (num 8) j)) (nodeData j (monus (succ d) j) y)) := by
-    unfold termsEqual
-    ipra_enter [hi] using [subst_pairT,subst_radiusPoint,subst_nodeData,Syn.subst_shift,Syn.shift_subst]
-    exact node_entry weight argument _ _ _ (var 0 : PTm (n+1))
-  exact (recentred_rows weight argument M d y j).eqTrans ((GaussianRationalFubini.fubini _ _ _ _).eqTrans
-    ((GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ entries).eqTrans
+  refine (recentred_rows weight argument M d y j).eqTrans ((GaussianRationalFubini.fubini _ _ _ _).eqTrans
+    ((GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_).eqTrans
       (sum_multiply (nodeBody weight argument) _ M (nodeData j (monus (succ d) j) y))))
+  unfold termsEqual; ipra_enter [hi] using [subst_pairT,subst_radiusPoint,subst_nodeData,Syn.subst_shift,Syn.shift_subst]
+  exact node_entry weight argument _ _ _ (var 0 : PTm (n+1))
 
 #print axioms recentred_nodes
 

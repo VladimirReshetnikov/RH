@@ -63,17 +63,11 @@ theorem half_power (a l : PTm n) :
 /-! ### The scalar identity -/
 
 /-- `C(j+l,j) ≥ 1`. -/
-theorem binom_positive (j l : PTm n) : Γ ⊢[PRAAx] le one (binom (j+l) j) := by
-  have hf := binom_eq (Γ := Γ) (k := j) (n := j+l) (le_add_right j l)
-  have pos := factorial_positive (Γ := Γ) (j+l)
-  refine .orE (zero_or_succ (binom (j+l) j)) ?_ ?_
-  · have z : ((binom (j+l) j ≐ zero) :: Γ) ⊢[PRAAx] fact (j+l) ≐ zero :=
-      hf.wk.eqTrans (mul_eq_zero_of_right Prf.hyp0)
-    have bad : ((binom (j+l) j ≐ zero) :: Γ) ⊢[PRAAx] le one zero := le_congr (.eqRefl _) z pos.wk
-    have e := eq_add_of_le bad
-    exact succ_ne_zero' _ ((by ipra_ring : ((binom (j+l) j ≐ zero) :: Γ) ⊢[PRAAx]
-      succ (monus zero one) ≐ one+monus zero one).eqTrans e.eqSymm)
-  · exact le_of_eq_add (d := pred (binom (j+l) j)) (Prf.hyp0.eqTrans (by ipra_ring))
+theorem binom_positive (j l : PTm n) : Γ ⊢[PRAAx] le one (binom (j+l) j) :=
+  .orE (zero_or_succ (binom (j+l) j))
+    (lt_irrefl zero _ (lt_congr (.eqRefl _) ((binom_eq (le_add_right j l)).eqTrans (mul_eq_zero_of_right Prf.hyp0))
+      (factorial_positive (Γ := Γ) (j+l)).wk))
+    (le_of_eq_add (d := pred (binom (j+l) j)) (Prf.hyp0.eqTrans (by ipra_ring)))
 
 /-- The numerator `C(j+l,j) 4^l`. -/
 theorem numerator_read (j l : PTm n) :
@@ -91,24 +85,18 @@ theorem denominator_split (j l : PTm n) :
   have hf : Γ ⊢[PRAAx] fact (j+l) ≐ fact j*fact l*binom (j+l) j :=
     (binom_eq (Γ := Γ) (k := j) (n := j+l) (le_add_right j l)).eqTrans
       (congrMul (congrMul (.eqRefl _) (congrAp2 factF (add_monus' l j) (.eqRefl _))) (.eqRefl _))
-  have h8 : Γ ⊢[PRAAx] pw (num 8) (j+l) ≐ pw (num 8) j*(pw two l*pw (num 4) l) :=
-    (pw_add (num 8) j l).eqTrans (congrMul (.eqRefl _)
-      ((congrAp2 powF (.eqRefl l) (by ipra_ring : Γ ⊢[PRAAx] (num 8 : PTm n) ≐ two*num 4)).eqTrans
-        (pw_mul_bases two (num 4) l)))
-  exact (congrMul hf h8).eqTrans ((by ipra_ring : Γ ⊢[PRAAx]
-      fact j*fact l*binom (j+l) j*(pw (num 8) j*(pw two l*pw (num 4) l)) ≐
-        (pw (num 8) j*(fact j*(fact l*pw two l)))*(binom (j+l) j*pw (num 4) l)).eqTrans
-    (congrMul (.eqRefl _) (numerator_read j l).eqSymm))
+  have h8 : Γ ⊢[PRAAx] pw (num 8) (j+l) ≐ pw (num 8) j*(pw two l*pw (num 4) l) := by ipra_pow_eq
+  ipra_rw [hf, h8, numerator_read j l]
+  ipra_ring
 
 /-- `radiusPoint (A c) (B c) = radiusPoint A B` for `B, c ≥ 1`. -/
 theorem radius_rescale (A B c : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hc : Γ ⊢[PRAAx] le one c) :
     Γ ⊢[PRAAx] radiusPoint (A*c) (B*c) ≐ radiusPoint A B := by
   have hD := positive_product (Γ := Γ) B c hB hc
-  have right := GaussianRationalHorner.represents_rescale (radiusPoint A B) (radiusNumerator A) B c
-    (radius_represents A B hB)
-  apply canonical_unique _ _ _ _ (GaussianRationalHorner.ofGaussian_canonical _ _ hD)
+  refine canonical_unique _ _ _ _ (GaussianRationalHorner.ofGaussian_canonical _ _ hD)
     (GaussianRationalHorner.ofGaussian_canonical _ _ hB) hD (radius_represents (A*c) (B*c) hD)
-  apply represents_congr (.eqRefl _) ?_ (.eqRefl _) right
+    (represents_congr (.eqRefl _) ?_ (.eqRefl _) (GaussianRationalHorner.represents_rescale _ _ B c
+      (radius_represents A B hB)))
   apply GaussianRootAlgebra.equal_of_values
   all_goals simp only [radiusNumerator,GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale,
     ComplexLogarithmRemainder.eval_re_code,ComplexLogarithmRemainder.eval_im_code,ZT.toZ_ofNat]
@@ -120,58 +108,34 @@ theorem scalar_identity (j l : PTm n) :
     Γ ⊢[PRAAx] qmul (radiusPoint one (fact (j+l))) (radiusPoint (chartNumerator (j+l) j) (pw (num 8) (j+l))) ≐
       qmul (radiusPoint one (pw (num 8) j))
         (qmul (radiusPoint one (fact j)) (qmul (radiusPoint one (fact l)) (radiusPoint one (pw two l)))) := by
-  have h8 : Γ ⊢[PRAAx] le one (num 8 : PTm n) := le_of_eq_add (d := num 7) (by ipra_ring)
-  have p8 : ∀ e : PTm n, Γ ⊢[PRAAx] le one (pw (num 8) e) :=
-    fun e => GaussianPolynomialPerturbation.power_positive (num 8) e h8
-  have p2 : Γ ⊢[PRAAx] le one (pw two l) := GaussianPolynomialPerturbation.power_positive two l Common.one_le_two
-  have fj := factorial_positive (Γ := Γ) j
-  have fl := factorial_positive (Γ := Γ) l
-  have fjl := factorial_positive (Γ := Γ) (j+l)
-  have dl := positive_product _ _ fl p2
-  have dj := positive_product _ _ fj dl
-  have dB := positive_product _ _ (p8 j) dj
+  have p8j : Γ ⊢[PRAAx] le one (pw (num 8) j) := by ipra_pow_le
+  have p2 : Γ ⊢[PRAAx] le one (pw two l) := by ipra_pow_le
+  have dl := positive_product _ _ (factorial_positive (Γ := Γ) l) p2
+  have dj := positive_product _ _ (factorial_positive (Γ := Γ) j) dl
   have hc : Γ ⊢[PRAAx] le one (chartNumerator (j+l) j) :=
     le_congr (.eqRefl _) (numerator_read j l).eqSymm
-      (positive_product _ _ (binom_positive j l)
-        (GaussianPolynomialPerturbation.power_positive (num 4) l (le_of_eq_add (d := num 3) (by ipra_ring))))
-  have left : Γ ⊢[PRAAx] qmul (radiusPoint one (fact (j+l))) (radiusPoint (chartNumerator (j+l) j) (pw (num 8) (j+l))) ≐
-      radiusPoint one (pw (num 8) j*(fact j*(fact l*pw two l))) :=
-    (radius_multiply _ _ _ _ fjl (p8 (j+l))).eqTrans ((radius_congr (one_mul _) (denominator_split j l)).eqTrans
-      ((radius_congr (one_mul _).eqSymm (.eqRefl _)).eqTrans (radius_rescale one _ _ dB hc)))
-  have right : Γ ⊢[PRAAx] qmul (radiusPoint one (pw (num 8) j))
-        (qmul (radiusPoint one (fact j)) (qmul (radiusPoint one (fact l)) (radiusPoint one (pw two l)))) ≐
-      radiusPoint one (pw (num 8) j*(fact j*(fact l*pw two l))) :=
-    (qmul_congr (.eqRefl _) (qmul_congr (.eqRefl _) ((radius_multiply _ _ _ _ fl p2).eqTrans
-      (radius_congr (one_mul one) (.eqRefl _))))).eqTrans
-    ((qmul_congr (.eqRefl _) ((radius_multiply _ _ _ _ fj dl).eqTrans (radius_congr (one_mul one) (.eqRefl _)))).eqTrans
-      ((radius_multiply _ _ _ _ (p8 j) dj).eqTrans (radius_congr (one_mul one) (.eqRefl _))))
-  exact left.eqTrans right.eqSymm
+      (positive_product _ _ (binom_positive j l) (by ipra_pow_le : Γ ⊢[PRAAx] le one (pw (num 4) l)))
+  exact ((radius_multiply _ _ _ _ (factorial_positive (j+l)) (by ipra_pow_le)).eqTrans
+      ((radius_congr (one_mul _) (denominator_split j l)).eqTrans
+        ((radius_congr (one_mul _).eqSymm (.eqRefl _)).eqTrans
+          (radius_rescale one _ _ (positive_product _ _ p8j dj) hc)))).eqTrans
+    ((qmul_congr (.eqRefl _) (qmul_congr (.eqRefl _) ((radius_multiply _ _ _ _ (factorial_positive l) p2).eqTrans
+        (radius_congr (one_mul one) (.eqRefl _))))).eqTrans
+      ((qmul_congr (.eqRefl _) ((radius_multiply _ _ _ _ (factorial_positive j) dl).eqTrans
+          (radius_congr (one_mul one) (.eqRefl _)))).eqTrans
+        ((radius_multiply _ _ _ _ p8j dj).eqTrans (radius_congr (one_mul one) (.eqRefl _))))).eqSymm
 
 /-! ### The summand -/
 
 /-- `(a^(j+l)/(j+l)!) · P(j+l,j) = (1/8^j) · (a^j/j!) · ((a/2)^l/l!)`. -/
 theorem term_identity (a j l : PTm n) :
     Γ ⊢[PRAAx] qmul (coefficient a (j+l)) (radiusPoint (chartNumerator (j+l) j) (pw (num 8) (j+l))) ≐
-      qmul (radiusPoint one (pw (num 8) j)) (qmul (coefficient a j) (coefficient (halfPoint a) l)) := by
-  let X := power a j
-  let Y := power a l
-  let P := radiusPoint (chartNumerator (j+l) j) (pw (num 8) (j+l))
-  let R := radiusPoint one (pw (num 8) j)
-  let Fj := radiusPoint one (fact j)
-  let Fl := radiusPoint one (fact l)
-  let H := radiusPoint one (pw two l)
-  have left : Γ ⊢[PRAAx] qmul (coefficient a (j+l)) P ≐ qmul (qmul R (qmul Fj (qmul Fl H))) (qmul X Y) := by
-    show Γ ⊢[PRAAx] qmul (qmul (radiusPoint one (fact (j+l))) (power a (j+l))) P ≐ _
-    exact (qmul_congr (qmul_congr (.eqRefl _) (power_add a j l)) (.eqRefl P)).eqTrans
-      ((swap_last _ _ _).eqTrans (qmul_congr (scalar_identity j l) (.eqRefl _)))
-  have right : Γ ⊢[PRAAx] qmul R (qmul (coefficient a j) (coefficient (halfPoint a) l)) ≐
-      qmul (qmul R (qmul Fj (qmul Fl H))) (qmul X Y) := by
-    show Γ ⊢[PRAAx] qmul R (qmul (qmul Fj X) (qmul Fl (power (halfPoint a) l))) ≐ _
-    exact (qmul_congr (.eqRefl R) (qmul_congr (.eqRefl _)
-        ((qmul_congr (.eqRefl Fl) (half_power a l)).eqTrans (qmul_associative Fl H Y).eqSymm))).eqTrans
-      ((qmul_congr (.eqRefl R) (qmul_shuffle Fj X (qmul Fl H) Y)).eqTrans
-        (qmul_associative R (qmul Fj (qmul Fl H)) (qmul X Y)).eqSymm)
-  exact left.eqTrans right.eqSymm
+      qmul (radiusPoint one (pw (num 8) j)) (qmul (coefficient a j) (coefficient (halfPoint a) l)) :=
+  ((qmul_congr (qmul_congr (.eqRefl _) (power_add a j l)) (.eqRefl _)).eqTrans
+    ((swap_last _ _ _).eqTrans (qmul_congr (scalar_identity j l) (.eqRefl _)))).eqTrans
+    ((qmul_congr (.eqRefl _) (qmul_congr (.eqRefl _)
+        ((qmul_congr (.eqRefl _) (half_power a l)).eqTrans (qmul_associative _ _ _).eqSymm))).eqTrans
+      ((qmul_congr (.eqRefl _) (qmul_shuffle _ _ _ _)).eqTrans (qmul_associative _ _ _).eqSymm)).eqSymm
 
 #print axioms term_identity
 

@@ -125,10 +125,6 @@ theorem node_relative (weight argument : PTm 2) (M d y y' s j i : PTm n) (hi : �
     Γ ⊢[PRAAx] relative (inst2 (columnBody (matrix weight argument)) i (pairT j y'))
       (inst2 (nodeBody weight argument) i (nodeData j (monus (succ d) j) y))
       (inst2 (columnBody (matrix weight argument)) i (pairT j y)) (radiusPoint one (unit s)) := by
-  have r := row_at weight argument M d y y' s j i row hi
-  have hμ : Γ ⊢[PRAAx] positive (coefficient (inst2 argument i y) j) :=
-    GaussianPositiveExponentialProduct.positive_coefficient _ j (positive_term argument M y i ha hi)
-  have sc := relative_scale _ _ _ _ _ r hμ
   have f : Γ ⊢[PRAAx] inst2 (columnBody (matrix weight argument)) i (pairT j y') ≐
       qmul (inst2 weight i y') (coefficient (inst2 argument i y) j) := by
     have e := column_entry (Γ := Γ) (matrix weight argument) i j y'
@@ -137,11 +133,10 @@ theorem node_relative (weight argument : PTm 2) (M d y y' s j i : PTm n) (hi : �
       (GaussianScalarExponentialDiagonal.coefficient_congr (agree_at argument M y y' i agree hi) (.eqRefl j)))
   have u : Γ ⊢[PRAAx] inst2 (columnBody (matrix weight argument)) i (pairT j y) ≐
       qmul (inst2 weight i y) (coefficient (inst2 argument i y) j) := by
-    have e := column_entry (Γ := Γ) (matrix weight argument) i j y
-    rw [matrix_at] at e
-    exact e
-  exact relative_congr f.eqSymm (node_body_at weight argument i j (monus (succ d) j) y).eqSymm u.eqSymm
-    (.eqRefl _) sc
+    have e := column_entry (Γ := Γ) (matrix weight argument) i j y; rw [matrix_at] at e; exact e
+  exact relative_congr f.eqSymm (node_body_at weight argument i j (monus (succ d) j) y).eqSymm u.eqSymm (.eqRefl _)
+    (relative_scale _ _ _ _ _ (row_at weight argument M d y y' s j i row hi)
+      (GaussianPositiveExponentialProduct.positive_coefficient _ j (positive_term argument M y i ha hi)))
 
 /-- `|c'_j - 8^j r_j| ≤ c_j / 2^s` (two-sided, real axis), from the node comparison of degree `j`. -/
 theorem column_relative (weight argument : PTm 2) (M d y y' s j : PTm n)
@@ -149,22 +144,10 @@ theorem column_relative (weight argument : PTm 2) (M d y y' s j : PTm n)
     (agree : Γ ⊢[PRAAx] argumentsAgree argument M y y') (ha : Γ ⊢[PRAAx] positiveTerms argument M y) :
     Γ ⊢[PRAAx] relative (column (matrix weight argument) j M y') (nodeSum weight argument M d y j)
       (column (matrix weight argument) j M y) (radiusPoint one (unit s)) := by
-  have terms : Γ ⊢[PRAAx] termsRelative (columnBody (matrix weight argument)) (nodeBody weight argument)
-      (columnBody (matrix weight argument)) M (pairT j y') (nodeData j (monus (succ d) j) y) (pairT j y)
-      (radiusPoint one (unit s)) := by
-    unfold termsRelative
-    refine .allI (.impI ?_)
-    have row' : Γ.map Fm.shift ⊢[PRAAx] nodeRow weight argument (Syn.shift M) (Syn.shift d) (Syn.shift y)
-        (Syn.shift y') (Syn.shift s) (Syn.shift j) := by
-      simpa only [Fm.shift,subst_nodeRow,Syn.shift] using row.shift
-    have agree' : Γ.map Fm.shift ⊢[PRAAx] argumentsAgree argument (Syn.shift M) (Syn.shift y) (Syn.shift y') := by
-      simpa only [Fm.shift,subst_argumentsAgree,Syn.shift] using agree.shift
-    have ha' : Γ.map Fm.shift ⊢[PRAAx] positiveTerms argument (Syn.shift M) (Syn.shift y) := by
-      simpa only [Fm.shift,subst_positiveTerms,Syn.shift] using ha.shift
-    have h := node_relative weight argument (Syn.shift M) (Syn.shift d) (Syn.shift y) (Syn.shift y') (Syn.shift s)
-      (Syn.shift j) (var 0) Prf.hyp0 row'.wk agree'.wk ha'.wk
-    simpa [Syn.shift] using h
-  exact sum_relative _ _ _ _ _ _ _ _ terms
+  refine sum_relative _ _ _ _ _ _ _ _ ?_
+  unfold termsRelative
+  ipra_enter [hi] with [row, agree, ha] using [subst_nodeRow, subst_argumentsAgree, subst_positiveTerms]
+  simpa [Syn.shift] using node_relative weight argument _ _ _ _ _ _ (var 0) hi row agree ha
 
 /-! ### The coefficient recentring -/
 
@@ -179,35 +162,24 @@ theorem coefficient_at (weight argument : PTm 2) (M d y y' s L j : PTm n)
   let c' := column (matrix weight argument) j M y'
   let c := column (matrix weight argument) j M y
   let R := nodeSum weight argument M d y j
-  let ε := radiusPoint one (unit (s+L))
   let R8 := radiusPoint one (pw (num 8) j)
-  have h8 : Γ ⊢[PRAAx] le one (num 8 : PTm n) := le_of_eq_add (d := num 7) (by ipra_ring)
-  have p8 : Γ ⊢[PRAAx] le one (pw (num 8) j) := GaussianPolynomialPerturbation.power_positive (num 8) j h8
-  have hX : Γ ⊢[PRAAx] positive (qmul ε c) :=
-    positive_multiply _ _ (GaussianPositiveExponentialTermBound.actual_positive_fraction one _ (unit_positive _))
-      (PrimeRemainderPositiveLaplaceDisk.positive_moment weight argument j M y hw ha)
-  have hb : Γ ⊢[PRAAx] bounded (qmul ε c) (one*unit L) (unit (s+L)*one) :=
+  have p8 : Γ ⊢[PRAAx] le one (pw (num 8) j) := by ipra_pow_le
+  have hb : Γ ⊢[PRAAx] bounded (qmul (radiusPoint one (unit (s+L))) c) (one*unit L) (unit (s+L)*one) :=
     bounded_product _ _ _ _ _ _ (unit_positive _) (le_refl one) (radius_bounded one _ (unit_positive _)) cap
-  have d1 : Γ ⊢[PRAAx] distanceBounded c' R (one*unit L) (unit (s+L)*one) :=
-    relative_distance c' R (qmul ε c) _ _ (positive_product _ _ (unit_positive _) (le_refl one)) hX
-      (qmul_canonical _ _) hb rel.andE₁ rel.andE₂
   have d2 : Γ ⊢[PRAAx] bounded (qmul (qsub c' R) R8) (one*unit L*one) (unit (s+L)*one*pw (num 8) j) :=
-    bounded_product _ _ _ _ _ _ (positive_product _ _ (unit_positive _) (le_refl one)) p8 d1
+    bounded_product _ _ _ _ _ _ (positive_product _ _ (unit_positive _) (le_refl one)) p8
+      (relative_distance c' R _ _ _ (positive_product _ _ (unit_positive _) (le_refl one))
+        (positive_multiply _ _ (GaussianPositiveExponentialTermBound.actual_positive_fraction one _ (unit_positive _))
+          (PrimeRemainderPositiveLaplaceDisk.positive_moment weight argument j M y hw ha))
+        (qmul_canonical _ _) hb rel.andE₁ rel.andE₂)
       (radius_bounded one _ p8)
-  have e : Γ ⊢[PRAAx] unit (s+L) ≐ unit s*unit L := pw_add two s L
-  have rad : Γ ⊢[PRAAx] le (one*unit L*one*unit s) (one*(unit (s+L)*one*pw (num 8) j)) :=
-    le_congr (by ipra_ring) ((by ipra_ring : Γ ⊢[PRAAx] unit L*unit s*pw (num 8) j ≐
-        one*(unit s*unit L*one*pw (num 8) j)).eqTrans
-      (congrMul (.eqRefl one) (congrMul (congrMul e.eqSymm (.eqRefl one)) (.eqRefl _))))
-      (mul_le_mul_left (unit L*unit s) p8)
-  have d3 : Γ ⊢[PRAAx] bounded (qmul (qsub c' R) R8) one (unit s) :=
-    bounded_radius_mono _ _ _ _ _ (positive_product _ _ (positive_product _ _ (unit_positive _) (le_refl one)) p8)
-      (unit_positive _) rad d2
-  have sub : Γ ⊢[PRAAx] qsub (qmul R8 c') (qmul R8 R) ≐ qmul (qsub c' R) R8 :=
-    (qsub_congr (qmul_commutative _ _) (qmul_commutative _ _)).eqTrans (qsub_mul_right _ _ _)
-  have d4 : Γ ⊢[PRAAx] distanceBounded (qmul R8 c') (qmul R8 R) one (unit s) :=
-    bound_congr sub.eqSymm (.eqRefl _) (.eqRefl _) d3
-  exact distance_congr (.eqRefl _) (recentred_nodes weight argument M d y j).eqSymm (.eqRefl _) (.eqRefl _) d4
+  have rad : Γ ⊢[PRAAx] le (one*unit L*one*unit s) (one*(unit (s+L)*one*pw (num 8) j)) := by
+    unfold unit; ipra_pow_le
+  have sub : Γ ⊢[PRAAx] qsub (qmul R8 c') (qmul R8 R) ≐ qmul (qsub c' R) R8 := by ipra_gauss_eq
+  exact distance_congr (.eqRefl _) (recentred_nodes weight argument M d y j).eqSymm (.eqRefl _) (.eqRefl _)
+    (bound_congr sub.eqSymm (.eqRefl _) (.eqRefl _)
+      (bounded_radius_mono _ _ _ _ _ (positive_product _ _ (positive_product _ _ (unit_positive _) (le_refl one)) p8)
+        (unit_positive _) rad d2))
 
 /-- `coefficientRecentring … s` from the per-node kernel recentring at precision `s+L`, the
 moment caps `c_j ≤ 2^L`, the agreement of the arguments, and positivity at `y`. -/

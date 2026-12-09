@@ -101,24 +101,15 @@ theorem node_pole_contradiction (g : Grid) (phase : PTm 2) (c : PTm 1) (G : PTm 
       (sum (phaseBody phase (weightBody g) (argumentBody g)) (inst3 (windowProgram g (constantCap c)) T P x)
         (pairT (succ (inst3 degreeProgram T P x)) (pairT T x)))
       (succ (two*(B+one))) one) :
-    Γ ⊢[PRAAx] φ := by
-  have coefficients : Γ ⊢[PRAAx] onSchedule T
-      (coefficientRecentring (weightBody g) (argumentBody g)
-        (inst3 (windowProgram g (constantCap c)) (succ (var 0)) (horizon (demand (constantCap c) noSlack) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x))
-        (inst3 degreeProgram (var 0) (ap3 (demand (constantCap c) noSlack) (var 0) (horizon (demand (constantCap c) noSlack) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x)) (Syn.shift x))
-        (inst3 degreeProgram (succ (var 0)) (horizon (demand (constantCap c) noSlack) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x))
-        (pairT (var 0) (Syn.shift x)) (pairT (succ (var 0)) (Syn.shift x))
-        (succ ((horizon (demand (constantCap c) noSlack) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x))+two)+succ (inst3 degreeProgram (succ (var 0)) (horizon (demand (constantCap c) noSlack) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x)))) := by
-    refine .allI (.impI ?_)
+    Γ ⊢[PRAAx] φ :=
+  coefficient_pole_contradiction g phase c G T P x B φ density germs guards (.allI (.impI (by
     have dens := density.allOpen.wk.impE Prf.hyp0
     have pos := positive_grid g _ _ dens.andE₁ dens.andE₂
     have hMN := window_guard (Γ := lt (var 0) (Syn.shift T) :: Γ.map Fm.shift) g (constantCap c) noSlack (var 0)
       (horizon (demand (constantCap c) noSlack) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x)
     exact coefficients_of_nodes _ _ _ _ _ _ _ _ _ (positive_terms_mono _ _ _ _ hMN pos.andE₁)
       (positive_terms_mono _ _ _ _ hMN pos.andE₂) (agree.allOpen.wk.impE Prf.hyp0) (caps.allOpen.wk.impE Prf.hyp0)
-      (nodes.allOpen.wk.impE Prf.hyp0)
-  exact coefficient_pole_contradiction g phase c G T P x B φ density germs guards coefficients hC₀ initial hs hn hC
-    hcan germ final hc witness
+      (nodes.allOpen.wk.impE Prf.hyp0)))) hC₀ initial hs hn hC hcan germ final hc witness
 
 #print axioms node_pole_contradiction
 
