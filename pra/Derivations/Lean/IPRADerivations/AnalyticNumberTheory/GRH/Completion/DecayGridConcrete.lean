@@ -76,10 +76,9 @@ open StageOneOverlapClassSum (headPrecision)
 open TwistScheduleSmall (twistStage)
 
 /-- At the free variable itself, `scalarAt` is the identity. -/
-theorem scalarAt_var (t : PTm 1) : scalarAt t (var 0 : PTm 1) = t := by
-  have e : (fun _ : Fin 1 => (var 0 : PTm 1)) = var := by funext i; fin_cases i; rfl
-  show Syn.subst (fun _ => (var 0 : PTm 1)) t = t
-  rw [e]; exact Syn.subst_id t
+theorem scalarAt_var (t : PTm 1) : scalarAt t (var 0 : PTm 1) = t :=
+  (congrArg (Syn.subst · t) (funext fun i => by fin_cases i; rfl) :
+    scalarAt t (var 0 : PTm 1) = Syn.subst var t).trans (Syn.subst_id t)
 
 section Programs
 
@@ -156,22 +155,15 @@ theorem mellin_against_twisted_concrete (q d J a b H j m : PTm 1)
       (qmul I (qsub (qadd (characterSum q J k z) (principalName q a b j H r₀)) (twistedCharacterSum q d J k z)))
       one (unit m) := by
   intro g E r₀ r k I z
-  let R := pointRadius a b j H
-  have hE : Γ ⊢[PRAAx] le one E := unit_positive _
-  have hpoint := point_ready (Γ := Γ) a b j H hb ha
-  have zeroOffset : Γ ⊢[PRAAx] scalarAt g.offset (var 0) ≐ zero := by
-    rw [scalarAt_var]; exact .eqRefl _
-  have hTN : Γ ⊢[PRAAx] le (pw E b) (scalarAt g.source.cutoff (var 0)) := by
-    rw [scalarAt_var]; exact le_refl _
+  have eq : ∀ {t : PTm 1}, Γ ⊢[PRAAx] scalarAt t (var 0) ≐ t := by
+    intro t; rw [scalarAt_var]; exact .eqRefl _
+  have zeroOffset : Γ ⊢[PRAAx] scalarAt g.offset (var 0) ≐ zero := eq
   have h := mellin_against_twisted_decay_scheduled (Γ := Γ) g (decayPoint q d a b j H m)
-    (mellinPoint a b j (b*H) b) (b*b) q d J a b H j R b (var 0) m hq hd ho hc hb ha h3 hj hH (le_refl b)
-    (radius_positive a b j H hb) (by simp only [scalarAt_var]; exact hpoint) zeroOffset
-    (cover_of_cutoff g (pw E b) (var 0) zeroOffset (pw_one_le hE b) hTN)
+    (mellinPoint a b j (b*H) b) (b*b) q d J a b H j (pointRadius a b j H) b (var 0) m hq hd ho hc hb ha h3 hj hH
+    (le_refl b) (radius_positive a b j H hb) (by simp only [scalarAt_var]; exact point_ready a b j H hb ha) zeroOffset
+    (cover_of_cutoff g (pw E b) (var 0) zeroOffset (pw_one_le (unit_positive _) b) (by rw [scalarAt_var]; exact le_refl _))
     (by simp only [scalarAt_var]; exact .eqRefl _) (by simp only [scalarAt_var]; exact .eqRefl _)
-    (by simp only [scalarAt_var]; exact .eqRefl _) (by simp only [scalarAt_var]; exact .eqRefl _)
-    (by simp only [scalarAt_var]; exact .eqRefl _) (by simp only [scalarAt_var]; exact .eqRefl _)
-    (by simp only [scalarAt_var]; exact .eqRefl _) (by simp only [scalarAt_var]; exact le_refl _)
-    (by simp only [scalarAt_var]; exact .eqRefl _)
+    eq eq eq eq (by simp only [scalarAt_var]; exact .eqRefl _) (by simp only [scalarAt_var]; exact le_refl _) eq
   simp only [scalarAt_var] at h
   exact h
 

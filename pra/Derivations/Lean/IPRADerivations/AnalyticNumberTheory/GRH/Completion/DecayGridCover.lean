@@ -41,14 +41,10 @@ theorem cutoff_at_panel (g : Grid) (T i x : PTm n)
     (zeroOffset : Γ ⊢[PRAAx] scalarAt g.offset x ≐ zero)
     (hT : Γ ⊢[PRAAx] le one T) (hi : Γ ⊢[PRAAx] lt i (panels g T x)) :
     Γ ⊢[PRAAx] le (rightCutoff (nodeNum g i x) (nodeDen g x)) T := by
-  have hb : Γ ⊢[PRAAx] le one (nodeDen g x) := unit_positive _
-  have hq : Γ ⊢[PRAAx] le (nodeDen g x*quo (nodeNum g i x) (nodeDen g x)) (nodeNum g i x) :=
-    Division.mul_quo_le (Common.pos_of_one_le hb)
   have ea : Γ ⊢[PRAAx] nodeNum g i x ≐ nodeDen g x+(scalarAt g.offset x+i) := .eqRefl _
-  have eT : Γ ⊢[PRAAx] nodeDen g x+panels g T x ≐ T*nodeDen g x := mesh_ends_at_cutoff g T x hT
-  have hi' : Γ ⊢[PRAAx] le (succ i) (panels g T x) := hi
   have hlt : Γ ⊢[PRAAx] le (succ (nodeDen g x*quo (nodeNum g i x) (nodeDen g x))) (nodeDen g x*T) := by
-    ipra_le! with [hq, ea, eT, hi', zeroOffset]
+    ipra_le! with [Division.mul_quo_le (x := nodeNum g i x) (d := nodeDen g x) (Common.pos_of_one_le (unit_positive _)),
+      ea, mesh_ends_at_cutoff g T x hT, hi, zeroOffset]
   exact Order.lt_of_mul_lt_mul_left hlt
 
 /-- **The panels are covered** by a source cutoff at least `T`. -/

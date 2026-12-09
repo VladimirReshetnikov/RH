@@ -50,12 +50,11 @@ open TwistScheduleSmall (twistStage)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- `par 3 = 1`. -/
-theorem par_three : Γ ⊢[PRAAx] par (succ two : PTm n) ≐ one := by
-  have p1 : Γ ⊢[PRAAx] par (one : PTm n) ≐ one :=
-    (par_succ zero).eqTrans ((congrMonus (.eqRefl one) par_zero).eqTrans (monus_zero one))
-  have p2 : Γ ⊢[PRAAx] par (two : PTm n) ≐ zero :=
-    (par_succ one).eqTrans ((congrMonus (.eqRefl one) p1).eqTrans (monus_self one))
-  exact (par_succ two).eqTrans ((congrMonus (.eqRefl one) p2).eqTrans (monus_zero one))
+theorem par_three : Γ ⊢[PRAAx] par (succ two : PTm n) ≐ one :=
+  (par_succ two).eqTrans ((congrMonus (.eqRefl one)
+    ((par_succ one).eqTrans ((congrMonus (.eqRefl one)
+      ((par_succ zero).eqTrans ((congrMonus (.eqRefl one) par_zero).eqTrans (monus_zero one)))).eqTrans
+        (monus_self one)))).eqTrans (monus_zero one))
 
 /-- **The nine hypotheses at `q = 1`, `d = 3`, `J = 0`, `a = 2`, `b = 1`, `H = 0`, `j = 0`.** -/
 theorem example_point :
@@ -95,10 +94,8 @@ theorem mellin_against_twisted_example (m : PTm 1) :
       (qmul I (qsub (qadd (characterSum q J k z) (principalName q a b j H r₀)) (twistedCharacterSum q d J k z)))
       one (unit m) := by
   intro q d J a b H j
-  have h := example_point (Γ := ([] : List (Fm PTm 1)))
-  exact mellin_against_twisted_concrete q d J a b H j m h.andE₁ h.andE₂.andE₁ h.andE₂.andE₂.andE₁
-    h.andE₂.andE₂.andE₂.andE₁ h.andE₂.andE₂.andE₂.andE₂.andE₁ h.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
-    h.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁ h.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
-    h.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂
+  exact mellin_against_twisted_concrete q d J a b H j m (le_refl _) PhiTwo.prime_three par_three
+    (PowerResidue.gcd_one_left _) (le_refl _) (le_refl _)
+    (show _ ⊢[PRAAx] le (two : PTm 1) (num 3*one) by ipra_le!) (zero_le _) (zero_le _)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.DecayGridExample

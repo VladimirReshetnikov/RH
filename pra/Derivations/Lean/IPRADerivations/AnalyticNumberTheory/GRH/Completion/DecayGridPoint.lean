@@ -55,10 +55,9 @@ def pointRadius (a b j H : PTm n) : PTm n := a+j+b*H+two*b
 theorem sq_le_normSq (c t : PTm n) (h : ZT.toZ Γ (re c) ^ 2 = (𝔞 t) ^ 2) :
     Γ ⊢[PRAAx] le (t*t) (normSq c) := by
   refine le_of_eq_add (d := ad (im c).pos (im c).neg * ad (im c).pos (im c).neg) ?_
-  have e₁ := normSq_eval (Γ := Γ) c
   have e₂ := sq_nat (Γ := Γ) (im c)
   rw [ZT.toZ_sq] at e₂
-  ipra_lc e₁ + h + e₂
+  ipra_lc normSq_eval (Γ := Γ) c + h + e₂
 
 /-- `Re z = −b·a` at the Mellin point. -/
 theorem re_point (a b j H : PTm n) :
@@ -78,19 +77,16 @@ theorem re_shifted (y D : PTm n) : ZT.toZ Γ (re (shifted y D)) = ZT.toZ Γ (re 
 theorem point_separated (a b j H : PTm n) (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢[PRAAx] lt b a) :
     Γ ⊢[PRAAx] separated (mellinPoint a b j (b*H) b) (b*b) := by
   have hba : Γ ⊢[PRAAx] le one (b*a) := Common.one_le_mul _ _ hb (le_trans hb (le_of_lt ha))
-  have h : ZT.toZ Γ (re (mellinPoint a b j (b*H) b)) ^ 2 = (𝔞 (b*a)) ^ 2 := by
-    rw [re_point]; ipra_lc
-  exact .andI (Common.one_le_mul _ _ hb hb) (le_trans (Common.one_le_mul _ _ hba hba) (sq_le_normSq _ _ h))
+  refine .andI (Common.one_le_mul _ _ hb hb) (le_trans (Common.one_le_mul _ _ hba hba) (sq_le_normSq _ (b*a) ?_))
+  rw [re_point]; ipra_lc
 
 /-- **The shifted Mellin point is separated from `0`** (`s ≠ 1`, from `a > b`). -/
 theorem shifted_separated (a b j H : PTm n) (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢[PRAAx] lt b a) :
     Γ ⊢[PRAAx] separated (shifted (mellinPoint a b j (b*H) b) (b*b)) (b*b) := by
-  have ea := natEq (eq_add_of_le ha)
   have ht : Γ ⊢[PRAAx] le one (b*succ (monus a (succ b))) := Common.one_le_mul _ _ hb (Common.one_le_succ _)
-  have h : ZT.toZ Γ (re (shifted (mellinPoint a b j (b*H) b) (b*b))) ^ 2 = (𝔞 (b*succ (monus a (succ b)))) ^ 2 := by
-    rw [re_shifted, re_point]
-    ipra_lc (𝔞 b*𝔞 b*(𝔞 a-𝔞 b+1+𝔞 (monus a (succ b))))*ea
-  exact .andI (Common.one_le_mul _ _ hb hb) (le_trans (Common.one_le_mul _ _ ht ht) (sq_le_normSq _ _ h))
+  refine .andI (Common.one_le_mul _ _ hb hb) (le_trans (Common.one_le_mul _ _ ht ht) (sq_le_normSq _ (b*succ (monus a (succ b))) ?_))
+  have ea := natEq (eq_add_of_le ha); rw [re_shifted, re_point]
+  ipra_lc (𝔞 b*𝔞 b*(𝔞 a-𝔞 b+1+𝔞 (monus a (succ b))))*ea
 
 /-- `|j − bH| ≤ j + bH` for the phase numerator. -/
 theorem phase_bounded (j K : PTm n) : Γ ⊢[PRAAx] bounded (ComplexPhase.numerator j K) (j+K) := by
@@ -102,10 +98,10 @@ theorem phase_bounded (j K : PTm n) : Γ ⊢[PRAAx] bounded (ComplexPhase.numera
 
 /-- **The Mellin point is bounded**: `|z| ≤ b·a + b·(j + bH)`. -/
 theorem point_bounded (a b j H : PTm n) :
-    Γ ⊢[PRAAx] bounded (mellinPoint a b j (b*H) b) (b*a+b*(j+b*H)) := by
-  have hA : Γ ⊢[PRAAx] bounded (GaussianDominantPairAlgebra.radiusNumerator a) a :=
-    le_congr (GaussianDominantPairAlgebra.radius_numerator_norm a).eqSymm (.eqRefl _) (le_refl _)
-  exact bounded_neg (bounded_add (bounded_scale b hA) (bounded_scale b (phase_bounded j (b*H))))
+    Γ ⊢[PRAAx] bounded (mellinPoint a b j (b*H) b) (b*a+b*(j+b*H)) :=
+  bounded_neg (bounded_add
+    (bounded_scale b (le_congr (GaussianDominantPairAlgebra.radius_numerator_norm a).eqSymm (.eqRefl _) (le_refl _)))
+    (bounded_scale b (phase_bounded j (b*H))))
 
 /-- The translation by `B` is bounded by `B`. -/
 theorem translation_bounded (D : PTm n) :
@@ -114,14 +110,12 @@ theorem translation_bounded (D : PTm n) :
 
 theorem radius_positive (a b j H : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
     Γ ⊢[PRAAx] le one (pointRadius a b j H) := by
-  show Γ ⊢[PRAAx] le one (a+j+b*H+two*b)
-  ipra_le! with [hb]
+  unfold pointRadius; ipra_le! with [hb]
 
 /-- `b·a + b·(j + bH) + 2b² ≤ R·b²`. -/
 theorem radius_large (a b j H : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
     Γ ⊢[PRAAx] le (b*a+b*(j+b*H)+(b*b*one)*one+(b*b*one)*one) (pointRadius a b j H*(b*b)) := by
-  show Γ ⊢[PRAAx] le (b*a+b*(j+b*H)+(b*b*one)*one+(b*b*one)*one) ((a+j+b*H+two*b)*(b*b))
-  exact le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_left ((a+j+b*H+two*b)*b) hb)
+  unfold pointRadius; ipra_le! with [mul_le_mul_left ((a+j+b*H+two*b)*b) hb]
 
 /-- **The four point conditions of `ready`** at the Mellin point, with the radius `pointRadius`. -/
 theorem point_ready (a b j H : PTm n) (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢[PRAAx] lt b a) :
@@ -134,16 +128,10 @@ theorem point_ready (a b j H : PTm n) (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢
   let z := mellinPoint a b j (b*H) b
   let D := b*b
   have hD : Γ ⊢[PRAAx] le one D := Common.one_le_mul _ _ hb hb
-  have hz := point_bounded (Γ := Γ) a b j H
   have hY : Γ ⊢[PRAAx] bounded (shifted z D) (b*a+b*(j+b*H)+(D*one)*one) :=
-    bounded_add hz (translation_bounded D)
-  have hY' : Γ ⊢[PRAAx] bounded (shifted (shifted z D) D) (b*a+b*(j+b*H)+(D*one)*one+(D*one)*one) :=
-    bounded_add hY (translation_bounded D)
-  have big := radius_large a b j H hb
-  have s₁ : Γ ⊢[PRAAx] bounded (shifted z D) (pointRadius a b j H*D) :=
-    bounded_mono hY (le_trans (le_add_right _ _) big)
-  have s₂ : Γ ⊢[PRAAx] bounded (shifted (shifted z D) D) (pointRadius a b j H*D) := bounded_mono hY' big
+    bounded_add (point_bounded (Γ := Γ) a b j H) (translation_bounded D)
   exact .andI (point_separated a b j H hb ha) (.andI (shifted_separated a b j H hb ha)
-    (.andI (.andI hD (.andI (le_refl one) s₁)) (.andI hD (.andI (le_refl one) s₂))))
+    (.andI (.andI hD (.andI (le_refl one) (bounded_mono hY (le_trans (le_add_right _ _) (radius_large a b j H hb)))))
+      (.andI hD (.andI (le_refl one) (bounded_mono (bounded_add hY (translation_bounded D)) (radius_large a b j H hb))))))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.DecayGridPoint

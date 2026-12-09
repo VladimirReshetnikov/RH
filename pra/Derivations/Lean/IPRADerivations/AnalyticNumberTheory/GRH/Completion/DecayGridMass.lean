@@ -56,36 +56,27 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- `twistedResidue(3, 1, 3) = 1`: the ramified prime of the twist has weight `1`. -/
 theorem twisted_residue_ramified :
     Γ ⊢[PRAAx] twistedResidue (succ two) one (succ two : PTm n) ≐ one := by
-  show Γ ⊢[PRAAx] eqb (rem (succ two) one) (rem one one)*
-    (monus one (inst2 quadP (succ two) (succ two))+inst2 quadM (succ two) (succ two)) ≐ one
-  rw [inst2_quadP, inst2_quadM]
+  unfold twistedResidue; rw [inst2_quadP, inst2_quadM]
   have g0 : Γ ⊢[PRAAx] eqb (gcd (succ two : PTm n) (succ two)) (succ zero) ≐ zero :=
     CoprimePairs.gcd_self_two (le_succ_self two)
-  have r1 : Γ ⊢[PRAAx] eqb (rem (succ two : PTm n) one) (rem one one) ≐ one :=
-    eqb_of_eq ((Euler.rem_one _).eqTrans (Euler.rem_one _).eqSymm)
-  exact (congrMul r1 (congrAdd (congrMonus (.eqRefl one) (mul_eq_zero_of_left g0)) (mul_eq_zero_of_left g0))).eqTrans
+  exact (congrMul (eqb_of_eq ((Euler.rem_one _).eqTrans (Euler.rem_one _).eqSymm))
+    (congrAdd (congrMonus (.eqRefl one) (mul_eq_zero_of_left g0)) (mul_eq_zero_of_left g0))).eqTrans
     ((congrMul (.eqRefl one) (congrAdd (monus_zero one) (.eqRefl zero))).eqTrans (by ipra_ring))
 
 /-- `Λ_w(3) = w(3)`. -/
-theorem lam_three (y : PTm n) : Γ ⊢[PRAAx] Lam wt (succ two) y ≐ inst2 wt (succ two) y := by
-  have e : Γ ⊢[PRAAx] pw (succ two : PTm n) one ≐ succ two := pw_one _
-  have l := PrimePowerMangoldt.lam_pw' (Γ := Γ) wt PhiTwo.prime_three (Common.pos_of_one_le (le_refl one)) y
-  have c : Γ ⊢[PRAAx] Lam wt (pw (succ two) one) y ≐ Lam wt (succ two) y :=
-    congrAp2 (sumF (lamB wt)) (congrSucc e) (Common.congrPairT e (.eqRefl y))
-  exact c.eqSymm.eqTrans l
+theorem lam_three (y : PTm n) : Γ ⊢[PRAAx] Lam wt (succ two) y ≐ inst2 wt (succ two) y :=
+  (congrAp2 (sumF (lamB wt)) (congrSucc (pw_one (succ two : PTm n)))
+    (Common.congrPairT (pw_one _) (.eqRefl y))).eqSymm.eqTrans
+    (PrimePowerMangoldt.lam_pw' (Γ := Γ) wt PhiTwo.prime_three (Common.pos_of_one_le (le_refl one)) y)
 
 /-- `w(3) = S(3M, F) − S(M, F) ≥ 1` for `1 ≤ M` and `M + 1 ≤ F`. -/
 theorem wt_three_positive (M F : PTm n) (hM : Γ ⊢[PRAAx] le one M) (hF : Γ ⊢[PRAAx] le (succ M) F) :
     Γ ⊢[PRAAx] le one (inst2 wt (succ two) (pairT M F)) := by
   have h1 : Γ ⊢[PRAAx] le (succ M) (M*succ two) := by ipra_le! with [hM]
-  have h2 : Γ ⊢[PRAAx] le (S (succ M) F) (S (M*succ two) F) := S_mono F h1
-  have h3 : Γ ⊢[PRAAx] S (succ M) F ≐ S M F+quo F (succ M) := Harmonic.S_at_succ M F
-  have h4 : Γ ⊢[PRAAx] le one (quo F (succ M)) :=
-    Division.le_quo_of_mul_le (.eqRefl _) (le_congr (Common.mul_one_right _).eqSymm (.eqRefl _) hF)
-  have e6 : Γ ⊢[PRAAx] S (M*succ two) F ≐ S M F+monus (S (M*succ two) F) (S M F) :=
-    eq_add_of_le (S_mono F (le_trans (le_succ_self M) h1))
-  have h : Γ ⊢[PRAAx] le one (monus (S (M*succ two) F) (S M F)) := by ipra_le! with [h2, h3, h4, e6]
-  exact le_congr (.eqRefl _) (wt_at (succ two) M F).eqSymm h
+  refine le_congr (.eqRefl _) (wt_at (succ two) M F).eqSymm ?_
+  ipra_le! with [S_mono F h1, Harmonic.S_at_succ M F,
+    Division.le_quo_of_mul_le (.eqRefl _) (le_congr (Common.mul_one_right _).eqSymm (.eqRefl _) hF),
+    eq_add_of_le (S_mono F (le_trans (le_succ_self M) h1))]
 
 /-- **The row weight at `3`** of the twist `3` modulo `1` is at least `1`. -/
 theorem row_weight_three (M Hz : PTm n) (hM : Γ ⊢[PRAAx] le one M) (hHz : Γ ⊢[PRAAx] le (succ M) Hz) :
@@ -96,11 +87,9 @@ theorem row_weight_three (M Hz : PTm n) (hM : Γ ⊢[PRAAx] le one M) (hHz : Γ 
 
 /-- The cutoff base at `q = b = 1` is at least `3`. -/
 theorem cutoff_three (m : PTm n) : Γ ⊢[PRAAx] le (succ two) (decayCutoff one one one m) := by
-  have hK : Γ ⊢[PRAAx] le one (decayExponent one one one m) :=
-    le_trans (const_positive one one one m) (le_add_right _ _)
-  have h : Γ ⊢[PRAAx] le (succ two) (succ (decayExponent one one one m+decayExponent one one one m)) := by
-    ipra_le! with [hK]
-  exact le_trans h (RationalClosure.succ_le_two_pow _)
+  refine le_trans ?_ (RationalClosure.succ_le_two_pow _)
+  ipra_le! with [(le_trans (const_positive one one one m) (le_add_right _ _) :
+    Γ ⊢[PRAAx] le one (decayExponent one one one m))]
 
 end General
 
@@ -112,25 +101,21 @@ theorem mass_positive_example (m : PTm 1) :
     Γ ⊢[PRAAx] le one (mass (decayGrid one (succ two) two one zero zero m) (var 0)) := by
   let M := decayMesh one (succ two) two one zero zero m
   let N := gridCutoff one one m
-  have hE := cutoff_three (Γ := Γ) m
-  have hN3 : Γ ⊢[PRAAx] le (succ two) N := le_congr (.eqRefl _) (pw_one _).eqSymm hE
+  have hN3 : Γ ⊢[PRAAx] le (succ two) N := le_congr (.eqRefl _) (pw_one _).eqSymm (cutoff_three m)
   have hN : Γ ⊢[PRAAx] lt two (scalarAt (decayGrid one (succ two) two one zero zero m).source.cutoff (var 0)) := by
     rw [scalarAt_var]; exact hN3
   have row := mass_row (decayGrid one (succ two) two one zero zero m) two (var 0) hN
   rw [inst2_shiftBody] at row
-  have term := LeanProofs.IPRA.term_le_sum (massBody (decayGrid one (succ two) two one zero zero m)) (x := var 0) hN
   have e : inst2 (rowWeight (decaySource one (succ two) two one zero zero m)) (succ two) (var 0) =
       twistedResidue (succ two) one (succ two)*Lam wt (succ two) (pairT M (fact (M*pw two (two*(two*N))))) := by
     simp [rowWeight, inst2, decaySource, subst_scalarAt, scalarAt_var, M, N]
   have hM : Γ ⊢[PRAAx] le one M :=
     Common.one_le_mul _ _ (Common.one_le_succ (num 3)) (unit_positive (decayPoint one (succ two) two one zero zero m))
-  have hP : Γ ⊢[PRAAx] le one (two*(two*N)) := by ipra_le! with [hN3]
-  have hP2 : Γ ⊢[PRAAx] le two (pw two (two*(two*N))) := le_congr (pw_one two) (.eqRefl _) (unit_monotone hP)
-  have hHz : Γ ⊢[PRAAx] le (succ M) (M*pw two (two*(two*N))) := by
-    have h := mul_le_mul_left M hP2
-    ipra_le! with [h, hM]
-  have hW : Γ ⊢[PRAAx] le one (inst2 (rowWeight (decaySource one (succ two) two one zero zero m)) (succ two) (var 0)) := by
-    rw [e]; exact row_weight_three M _ hM hHz
-  exact le_trans (Common.one_le_mul _ _ (GammaEulerMesh.factorial_positive _) hW) (le_congr row (.eqRefl _) term)
+  have hP2 : Γ ⊢[PRAAx] le two (pw two (two*(two*N))) :=
+    le_congr (pw_one two) (.eqRefl _) (unit_monotone (by ipra_le! with [hN3] : Γ ⊢[PRAAx] le one (two*(two*N))))
+  refine le_trans (Common.one_le_mul _ _ (GammaEulerMesh.factorial_positive _) ?_)
+    (le_congr row (.eqRefl _) (LeanProofs.IPRA.term_le_sum (massBody (decayGrid one (succ two) two one zero zero m)) (x := var 0) hN))
+  rw [show (decayGrid one (succ two) two one zero zero m).source = decaySource one (succ two) two one zero zero m from rfl, e]
+  exact row_weight_three M _ hM (by ipra_le! with [mul_le_mul_left M hP2, hM])
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.DecayGridMass
