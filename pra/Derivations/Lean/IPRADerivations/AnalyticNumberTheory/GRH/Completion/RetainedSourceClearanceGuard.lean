@@ -87,39 +87,9 @@ theorem disk_floor_at (q b J t c w B u : PTm n) (h : Γ ⊢[PRAAx] diskFloor q b
 /-- **The floor on the disk gives the floor at the selected roots.** -/
 theorem root_floor_of_disk_floor (q b J t c w B : PTm n)
     (h : Γ ⊢[PRAAx] diskFloor q b J t c w B) : Γ ⊢[PRAAx] rootFloor q b J t c w B := by
-  refine .allI (.impI ?_)
-  have h' : Γ.map Fm.shift ⊢[PRAAx] diskFloor (Syn.shift q) (Syn.shift b) (Syn.shift J) (Syn.shift t)
-      (Syn.shift c) (Syn.shift w) (Syn.shift B) := by
-    simpa only [Fm.shift, Syn.shift, subst_diskFloor] using h.shift
-  exact (disk_floor_at (Syn.shift q) (Syn.shift b) (Syn.shift J) (Syn.shift t) (Syn.shift c) (Syn.shift w)
-    (Syn.shift B) (entry (Syn.shift (selectedRoots q b J t c)) (var 0)) h').wk
-
-private theorem shift_count (q : PTm n) : Syn.shift (count q) = count (Syn.shift q) := by
-  simp only [Syn.shift, GeneratedExponentTables.subst_count]
-
-private theorem shift_height (J : PTm n) : Syn.shift (J+num 8) = Syn.shift J+num 8 := by
-  simp only [Syn.shift, PTm.subst_add, PTm.subst_num]
-
-private theorem shift_rowBound (H S : PTm n) :
-    Syn.shift (two*(H*S)) = two*(Syn.shift H*Syn.shift S) := by
-  simp only [Syn.shift, PTm.subst_mul, PTm.subst_succ, PTm.subst_zero, two, one]
-
-private theorem shift_num_le (c : ℕ) (a : PTm n)
-    (h : Γ ⊢[PRAAx] le (num c) a) : Γ.map Fm.shift ⊢[PRAAx] le (num c) (Syn.shift a) := by
-  simpa only [Syn.shift, PTm.subst_num] using Order.shift_le h
-
-private theorem shift_vertexCenter (J S H j : PTm n) :
-    Syn.shift (vertexCenter J S H j) =
-      vertexCenter (Syn.shift J) (Syn.shift S) (Syn.shift H) (Syn.shift j) := by
-  simp only [Syn.shift, subst_vertexCenter]
-
-private theorem shift_selectedRoots (q b J t c : PTm n) :
-    Syn.shift (selectedRoots q b J t c) =
-      selectedRoots (Syn.shift q) (Syn.shift b) (Syn.shift J) (Syn.shift t) (Syn.shift c) := by
-  simp only [Syn.shift, subst_selectedRoots]
-
-private theorem shift_length (R : PTm n) : Syn.shift (length R) = length (Syn.shift R) := by
-  simp only [Syn.shift, subst_length]
+  unfold rootFloor
+  ipra_enter [_hm] with [h] using [subst_diskFloor, subst_selectedRoots, subst_length]
+  exact disk_floor_at _ _ _ _ _ _ _ _ h
 
 /-- **Separation of the selected roots from the floor at the selected roots.** -/
 theorem separated_of_root_floor (q b J t S H j w B : PTm n)
@@ -129,34 +99,14 @@ theorem separated_of_root_floor (q b J t S H j w B : PTm n)
     (hfloor : Γ ⊢[PRAAx] rootFloor q b J t (vertexCenter J S H j) w B) :
     Γ ⊢[PRAAx] separated (selectedRoots q b J t (vertexCenter J S H j))
       (length (selectedRoots q b J t (vertexCenter J S H j))) w B := by
-  refine .allI (.impI ?_)
-  let Δ : List (Fm PTm (n+1)) :=
-    lt (var 0) (Syn.shift (length (selectedRoots q b J t (vertexCenter J S H j)))) :: Γ.map Fm.shift
-  have hk : Δ ⊢[PRAAx]
-      lt (var 0) (Syn.shift (length (selectedRoots q b J t (vertexCenter J S H j)))) := Prf.hyp0
-  have q' : Δ ⊢[PRAAx] le one (Syn.shift q) := (Order.shift_one_le hq).wk
-  have b' : Δ ⊢[PRAAx] lt (Syn.shift b) (count (Syn.shift q)) := shift_count q ▸ (Order.shift_lt hb).wk
-  have t' : Δ ⊢[PRAAx] le (num 550) (Syn.shift t) := (shift_num_le 550 t ht).wk
-  have S' : Δ ⊢[PRAAx] le one (Syn.shift S) := (Order.shift_one_le hS).wk
-  have H' : Δ ⊢[PRAAx] le (Syn.shift H) (Syn.shift J+num 8) := shift_height J ▸ (Order.shift_le hH).wk
-  have j' : Δ ⊢[PRAAx] le (Syn.shift j) (two*(Syn.shift H*Syn.shift S)) :=
-    shift_rowBound H S ▸ (Order.shift_le hj).wk
-  have hroot : Δ ⊢[PRAAx]
-      canonical (entry (Syn.shift (selectedRoots q b J t (vertexCenter J S H j))) (var 0)) ⋏
-        bounded (entry (Syn.shift (selectedRoots q b J t (vertexCenter J S H j))) (var 0))
-          (num 14) (num 15) :=
-    (selected_root_radii (Γ := Γ) q b J t (vertexCenter J S H j)).allOpen.wk.impE hk
-  have hfl : Δ ⊢[PRAAx] floorAt (Syn.shift q) (Syn.shift b) (Syn.shift J) (Syn.shift t)
-      (Syn.shift (vertexCenter J S H j)) (Syn.shift w) (Syn.shift B)
-      (entry (Syn.shift (selectedRoots q b J t (vertexCenter J S H j))) (var 0)) :=
-    hfloor.allOpen.wk.impE hk
-  show Δ ⊢[PRAAx] lower (qsub (Syn.shift w)
-    (entry (Syn.shift (selectedRoots q b J t (vertexCenter J S H j))) (var 0))) one (Syn.shift B)
-  rw [shift_length, shift_selectedRoots, shift_vertexCenter] at hk
-  rw [shift_selectedRoots, shift_vertexCenter] at hroot hfl
-  rw [shift_selectedRoots, shift_vertexCenter]
-  exact clear_at (Syn.shift q) (Syn.shift b) (Syn.shift J) (Syn.shift t) (Syn.shift S) (Syn.shift H)
-    (Syn.shift j) (Syn.shift w) (Syn.shift B) (var 0) q' b' t' S' H' j' hk hroot hfl
+  unfold separated
+  ipra_enter [hk] with [hq, hb, ht, hS, hH, hj]
+    using [GeneratedExponentTables.subst_count, subst_vertexCenter, subst_selectedRoots, subst_length,
+      subst_lt, subst_le, PTm.subst_add, PTm.subst_mul, PTm.subst_num, PTm.subst_succ, PTm.subst_zero, one, two]
+  have hroot := (selected_root_radii (Γ := Γ) q b J t (vertexCenter J S H j)).allOpen.wk.impE Prf.hyp0
+  have hfl := hfloor.allOpen.wk.impE Prf.hyp0
+  simp only [Syn.shift, subst_length, subst_selectedRoots, subst_vertexCenter] at hroot hfl
+  exact clear_at _ _ _ _ _ _ _ _ _ (var 0) hq hb ht hS hH hj hk hroot hfl
 
 /-- **Separation of the selected roots from the floor on the disk.** -/
 theorem separated_of_disk_floor (q b J t S H j w B : PTm n)
