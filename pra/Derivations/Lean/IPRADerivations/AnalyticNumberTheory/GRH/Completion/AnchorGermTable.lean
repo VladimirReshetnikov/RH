@@ -86,30 +86,21 @@ theorem exp_length (K : PTm n) : Γ ⊢[PRAAx] length (expTable K) ≐ succ K :=
 
 theorem exp_entry (K i : PTm n) (hi : Γ ⊢[PRAAx] le i K) :
     Γ ⊢[PRAAx] entry (expTable K) i ≐ inverseFactorial (monus K i) := by
-  have h := sequence_decode (Γ := Γ) expBody (x := K) ((succ_monus_succ _ _).eqTrans hi)
-  rw [exp_body_at] at h
-  exact h
+  rw [← exp_body_at]; exact sequence_decode (Γ := Γ) expBody (x := K) ((succ_monus_succ _ _).eqTrans hi)
 
 /-- The coefficient of degree `j ≤ K` is `1/j!`. -/
 theorem exp_coefficient (K j : PTm n) (hj : Γ ⊢[PRAAx] le j K) :
-    Γ ⊢[PRAAx] coefficient (expTable K) K j ≐ inverseFactorial j := by
-  have c := GaussianRationalMonicReconstruction.complement K j hj
-  have e : Γ ⊢[PRAAx] inverseFactorial (monus K (monus K j)) ≐ inverseFactorial j := by
-    ipra_congr (inverseFactorial (var 0) : PTm 1) with [c]
-  exact (exp_entry K (monus K j) (Common.monus_le_self K j)).eqTrans e
+    Γ ⊢[PRAAx] coefficient (expTable K) K j ≐ inverseFactorial j :=
+  (exp_entry K (monus K j) (Common.monus_le_self K j)).eqTrans (by
+    ipra_congr (inverseFactorial (var 0) : PTm 1) with [GaussianRationalMonicReconstruction.complement K j hj])
 
 /-- `expTable K (w) = ∑_{j ≤ K} w^j/j!`. -/
 theorem exp_evaluation (K w : PTm n) : Γ ⊢[PRAAx] evaluate (expTable K) w ≐ scalarSum w K := by
-  refine (evaluate_power_sum (expTable K) K w (exp_length K)).eqTrans ?_
-  refine GaussianRationalFiniteSum.sum_congr_bounded termBody scalarBody (succ K)
-    (GaussianRationalPowerExpansion.data (expTable K) K w) w (.allI (.impI ?_))
-  let Δ := lt (var 0) (succ (Syn.shift K)) :: Γ.map Fm.shift
-  have h : Δ ⊢[PRAAx] le (var 0) (Syn.shift K) := (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
-  have e : Δ ⊢[PRAAx] inst2 termBody (var 0) (GaussianRationalPowerExpansion.data (expTable (Syn.shift K))
-      (Syn.shift K) (Syn.shift w)) ≐ qmul (inverseFactorial (var 0)) (GaussianRationalReciprocal.power (Syn.shift w) (var 0)) :=
-    (term_body_at _ _ _ _).eqTrans (qmul_congr (exp_coefficient _ _ h) (.eqRefl _))
-  simpa only [Δ,Syn.shift,subst_expTable,GaussianRationalPowerExpansion.subst_data,scalar_body_at,
-    ConciseIPRA.PTm.subst_succ] using e
+  refine (evaluate_power_sum (expTable K) K w (exp_length K)).eqTrans
+    (GaussianRationalFiniteSum.sum_congr_bounded termBody scalarBody (succ K) _ w ?_)
+  ipra_enter [hi] using [subst_expTable, GaussianRationalPowerExpansion.subst_data]
+  rw [scalar_body_at]
+  exact (term_body_at _ _ _ _).eqTrans (qmul_congr (exp_coefficient _ _ ((succ_monus_succ _ _).eqSymm.eqTrans hi)) (.eqRefl _))
 
 /-! ### The anchor germ -/
 
@@ -141,22 +132,16 @@ theorem exponential_cap (q R K : PTm n) (hq : Γ ⊢[PRAAx] bounded q R one) :
       (GaussianRationalUniformExponentialLipschitz.numerator_upper R K))
     (GaussianExponentialDiskMajorant.disk_majorant q R K hq)
 
-private theorem cap_point (κ K ρ S U V R z : PTm n) (hS : Γ ⊢[PRAAx] le one S) (hV : Γ ⊢[PRAAx] le one V)
-    (hκ : Γ ⊢[PRAAx] bounded κ U V) (reach : Γ ⊢[PRAAx] le (U*ρ) (R*(V*S)))
-    (hz : Γ ⊢[PRAAx] bounded z ρ S) :
-    Γ ⊢[PRAAx] bounded (evaluate (anchorGerm κ K) z) (pw (num 3) R) one := by
-  have kz : Γ ⊢[PRAAx] bounded (qmul κ z) R one :=
-    bounded_radius_mono _ _ _ _ _ (positive_product V S hV hS) (le_refl one)
-      (le_congr (Common.mul_one_right _).eqSymm (.eqRefl _) reach) (bounded_product κ z U V ρ S hV hS hκ hz)
-  exact bound_congr (anchor_evaluation κ K z).eqSymm (.eqRefl _) (.eqRefl _) (exponential_cap _ R K kz)
-
 /-- **Cap.** If `|κ| ≤ U/V` and `U·ρ ≤ R·V·S`, the anchor germ is at most `3^R` on `|z| ≤ ρ/S`. -/
 theorem anchor_disk_cap (κ K ρ S U V R : PTm n) (hS : Γ ⊢[PRAAx] le one S) (hV : Γ ⊢[PRAAx] le one V)
     (hκ : Γ ⊢[PRAAx] bounded κ U V) (reach : Γ ⊢[PRAAx] le (U*ρ) (R*(V*S))) :
     Γ ⊢[PRAAx] diskCap (anchorGerm κ K) ρ S (pw (num 3) R) one := by
   unfold diskCap
   ipra_enter [hz] with [hS,hV,hκ,reach] using [subst_anchorGerm,subst_bounded]
-  exact cap_point _ _ _ _ _ _ _ (var 0) hS hV hκ reach hz
+  exact bound_congr (anchor_evaluation _ _ (var 0)).eqSymm (.eqRefl _) (.eqRefl _)
+    (exponential_cap _ _ _ (bounded_radius_mono _ _ _ _ _ (positive_product _ _ hV hS) (le_refl one)
+      (le_congr (Common.mul_one_right _).eqSymm (.eqRefl _) reach)
+      (bounded_product _ (var 0) _ _ _ _ hV hS hκ hz)))
 
 /-! ### The truncation tail -/
 
@@ -165,14 +150,12 @@ the germ of degree `K` at `z` by at most `2·A^{K+1}/(B^{K+1}·(K+1)!)`. -/
 theorem anchor_truncation (κ K k z A B : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (hq : Γ ⊢[PRAAx] bounded (qmul κ z) A B) (h : Γ ⊢[PRAAx] le (two*A) (B*succ (succ K))) :
     Γ ⊢[PRAAx] distanceBounded (evaluate (anchorGerm κ (K+k)) z) (evaluate (anchorGerm κ K) z)
-      (two*pw A (succ K)) (pw B (succ K)*Products.fact (succ K)) := by
-  have far : Γ ⊢[PRAAx] GaussianRationalExponentialTail.scalarPrefix (qmul κ z) (succ K+k) ≐
-      evaluate (anchorGerm κ (K+k)) z :=
-    (GaussianRationalFiniteSum.sum_index_congr scalarBody (by ipra_ring) (.eqRefl _)).eqTrans
-      (anchor_evaluation κ (K+k) z).eqSymm
-  have near : Γ ⊢[PRAAx] GaussianRationalExponentialTail.scalarPrefix (qmul κ z) (succ K) ≐
-      evaluate (anchorGerm κ K) z := (anchor_evaluation κ K z).eqSymm
-  exact distance_congr far near (.eqRefl _) (.eqRefl _)
+      (two*pw A (succ K)) (pw B (succ K)*Products.fact (succ K)) :=
+  distance_congr
+    ((GaussianRationalFiniteSum.sum_index_congr scalarBody
+        (by ipra_ring : Γ ⊢[PRAAx] succ K+k ≐ succ (K+k)) (.eqRefl _)).eqTrans
+      (anchor_evaluation κ (K+k) z).eqSymm)
+    (anchor_evaluation κ K z).eqSymm (.eqRefl _) (.eqRefl _)
     (GaussianExponentialRationalRadiusTail.finite_remainder (qmul κ z) A B (succ K) k hB hq h)
 
 /-! ### The error from the rational logarithm -/
@@ -198,15 +181,14 @@ theorem rate_distance (u v r ℓ ℓ' z δ δ' ρ S : PTm n) (hv : Γ ⊢[PRAAx]
     (hδ : Γ ⊢[PRAAx] le one δ') (hS : Γ ⊢[PRAAx] le one S)
     (hℓ : Γ ⊢[PRAAx] distanceBounded ℓ ℓ' δ δ') (hz : Γ ⊢[PRAAx] bounded z ρ S) :
     Γ ⊢[PRAAx] distanceBounded (qmul (anchorRate u v r ℓ) z) (qmul (anchorRate u v r ℓ') z)
-      ((u*r)*(δ*ρ)) (v*(δ'*S)) := by
-  have split : Γ ⊢[PRAAx] qsub (qmul (anchorRate u v r ℓ) z) (qmul (anchorRate u v r ℓ') z) ≐
-      qnegative (qmul (radiusPoint (u*r) v) (qmul (qsub ℓ ℓ') z)) := by
-    unfold anchorRate
-    ipra_gauss_eq
-  have inner := bounded_product (qsub ℓ ℓ') z δ δ' ρ S hδ hS hℓ hz
-  have outer := bounded_product _ _ _ _ _ _ hv (positive_product _ _ hδ hS) (radius_bounded (u*r) v hv) inner
-  exact bound_congr split.eqSymm (.eqRefl _) (.eqRefl _)
-    (bounded_negative _ _ _ (positive_product _ _ hv (positive_product _ _ hδ hS)) outer)
+      ((u*r)*(δ*ρ)) (v*(δ'*S)) :=
+  bound_congr (by unfold anchorRate; ipra_gauss_eq :
+      Γ ⊢[PRAAx] qnegative (qmul (radiusPoint (u*r) v) (qmul (qsub ℓ ℓ') z)) ≐
+        qsub (qmul (anchorRate u v r ℓ) z) (qmul (anchorRate u v r ℓ') z))
+    (.eqRefl _) (.eqRefl _)
+    (bounded_negative _ _ _ (positive_product _ _ hv (positive_product _ _ hδ hS))
+      (bounded_product _ _ _ _ _ _ hv (positive_product _ _ hδ hS) (radius_bounded (u*r) v hv)
+        (bounded_product (qsub ℓ ℓ') z δ δ' ρ S hδ hS hℓ hz)))
 
 /-- **The error from `ℓ`.** For two rational logarithms `ℓ`, `ℓ'` with `|ℓ - ℓ'| ≤ δ/δ'`, on
 `|z| ≤ ρ/S` and with `|κz|, |κ'z| ≤ R`, the anchor germs differ by at most `3^R (u r δ ρ)/(v δ' S)`. -/
