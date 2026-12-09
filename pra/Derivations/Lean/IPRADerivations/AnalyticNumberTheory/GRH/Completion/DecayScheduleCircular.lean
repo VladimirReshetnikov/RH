@@ -48,12 +48,10 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- The row budget at order zero is positive. -/
 theorem row_budget_positive (B : PTm n) : Γ ⊢[PRAAx] le one (RawCharacterFractionalLogRetiming.rowBudget B zero) := by
-  have hC : Γ ⊢[PRAAx] le one (pw (num 3 : PTm n) (num 8)) := pw_one_le (Common.one_le_succ (num 2)) (num 8)
-  have h1 : Γ ⊢[PRAAx] le one (pw (num 3 : PTm n) (num 8)*num 4) := positive_product _ _ hC (Common.one_le_succ (num 3))
-  have e0 : Γ ⊢[PRAAx] pw B zero ≐ one := pw_zero B
   unfold RawCharacterFractionalLogRetiming.rowBudget
-  exact le_trans (le_congr (.eqRefl one) ((one_mul _).eqSymm.eqTrans (congrMul e0.eqSymm (.eqRefl _)))
-    (le_trans h1 (le_add_left _ _))) (le_add_left _ _)
+  exact le_trans (le_congr (.eqRefl one) ((one_mul _).eqSymm.eqTrans (congrMul (pw_zero B).eqSymm (.eqRefl _)))
+    (le_trans (positive_product _ _ (pw_one_le (Common.one_le_succ (num 2)) (num 8)) (Common.one_le_succ (num 3)))
+      (le_add_left _ _))) (le_add_left _ _)
 
 /-- **The head precision is exponential in the requested precision.** -/
 theorem unit_le_head_precision (r b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
@@ -61,19 +59,14 @@ theorem unit_le_head_precision (r b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
   let s := nameClock r b
   let ρ := tailIndex s zero b
   let X := stage ρ zero b*RawCharacterFractionalLogRetiming.rowBudget (ρ*stride zero b) zero
-  have hrs : Γ ⊢[PRAAx] le r s := TwistScheduleCutoff.name_clock_later r b
-  have hsρ : Γ ⊢[PRAAx] le s ρ := le_trans (le_succ_self s) (le_add_right _ _)
-  have hρb : Γ ⊢[PRAAx] le (ρ*one) (ρ*b) := mul_le_mul_left ρ hb
   have hρ : Γ ⊢[PRAAx] le ρ (ρ*stride zero b) := by
     unfold stride
-    ipra_le! with [hρb]
-  have h1 : Γ ⊢[PRAAx] le (unit r) (stage ρ zero b) := unit_monotone (le_trans hrs (le_trans hsρ hρ))
-  have h2 : Γ ⊢[PRAAx] le (stage ρ zero b) X :=
-    le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left _ (row_budget_positive _))
-  have h3 : Γ ⊢[PRAAx] le X (observationClock s zero b) := le_trans (le_add_left X (num 7)) (le_add_left _ (succ s))
-  have h4 : Γ ⊢[PRAAx] le (observationClock s zero b) (headPrecision r b) :=
-    le_trans (le_add_right _ (observationClock s one b)) (le_trans (le_add_right _ _) (le_add_left _ (num 7)))
-  exact le_trans h1 (le_trans h2 (le_trans h3 h4))
+    ipra_le! with [mul_le_mul_left ρ hb]
+  exact le_trans (unit_monotone (le_trans (TwistScheduleCutoff.name_clock_later r b)
+      (le_trans (le_trans (le_succ_self s) (le_add_right _ _)) hρ)))
+    (le_trans (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left _ (row_budget_positive _)))
+      (le_trans (le_trans (le_add_left X (num 7)) (le_add_left _ (succ s)))
+        (le_trans (le_add_right _ (observationClock s one b)) (le_trans (le_add_right _ _) (le_add_left _ (num 7))))))
 
 /-- **The mesh-dependent harmonic route is circular.** -/
 theorem mesh_route_circular (r b E N k c e B : PTm n) (φ : Fm PTm n)
@@ -85,24 +78,17 @@ theorem mesh_route_circular (r b E N k c e B : PTm n) (φ : Fm PTm n)
   let p := headPrecision r b
   have hEp : Γ ⊢[PRAAx] le E p :=
     le_trans (binary_length_correct E).andE₁ (le_trans (unit_monotone hEr) (unit_le_head_precision r b hb))
-  have hpN : Γ ⊢[PRAAx] le (unit p*one) (unit p*N) := mul_le_mul_left (unit p) hN
-  have a1 : Γ ⊢[PRAAx] le (unit p) (unit p*N) := le_congr (Common.mul_one_right _) (.eqRefl _) hpN
-  have a2 : Γ ⊢[PRAAx] le (unit p*N) ((num 4*unit p)*N) :=
-    mul_le_mul_right N (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (unit p) (Common.one_le_succ (num 3))))
-  have hpM : Γ ⊢[PRAAx] le (unit p) (GammaEulerConstantName.mesh p*N) := le_trans a1 a2
-  have hpk : Γ ⊢[PRAAx] le p k := by
-    refine .orE (lt_or_le k p) ?_ Prf.hyp0
-    have lt : (lt k p :: Γ) ⊢[PRAAx] lt (unit k) (unit p) :=
-      GaussianBalancedRadiusArithmetic.unit_strict k p Prf.hyp0
-    exact le_lt_absurd _ (le_trans hpM.wk hk.wk) lt
-  have hkB : Γ ⊢[PRAAx] le ((two*(succ k+num 4))*one) ((two*(succ k+num 4))*B) := mul_le_mul_left _ hB
-  have hka : Γ ⊢[PRAAx] le (succ k) ((two*(succ k+num 4))*((num 12)*B)+one) := by ipra_le! with [hkB]
-  have hac : Γ ⊢[PRAAx] le ((one*((two*(succ k+num 4))*((num 12)*B)+one))*one)
-      ((c*((two*(succ k+num 4))*((num 12)*B)+one))*unit e) :=
-    Common.mul_le_mul (Common.mul_le_mul hc (le_refl _)) (unit_positive e)
-  have haE : Γ ⊢[PRAAx] le ((two*(succ k+num 4))*((num 12)*B)+one) E :=
-    le_trans (le_congr (by ipra_ring) (.eqRefl _) hac) hE
-  exact not_succ_le_self k φ (le_trans hka (le_trans haE (le_trans hEp hpk)))
+  have hpM : Γ ⊢[PRAAx] le (unit p) (GammaEulerConstantName.mesh p*N) :=
+    le_trans (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left (unit p) hN))
+      (mul_le_mul_right N (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (unit p) (Common.one_le_succ (num 3)))))
+  have hpk : Γ ⊢[PRAAx] le p k :=
+    .orE (lt_or_le k p) (le_lt_absurd _ (le_trans hpM.wk hk.wk) (GaussianBalancedRadiusArithmetic.unit_strict k p Prf.hyp0)) Prf.hyp0
+  refine not_succ_le_self k φ (le_trans (by ipra_le! with [mul_le_mul_left (two*(succ k+num 4)) hB] :
+      Γ ⊢[PRAAx] le (succ k) ((two*(succ k+num 4))*((num 12)*B)+one))
+    (le_trans (le_trans (le_congr ?_ (.eqRefl _) (Common.mul_le_mul
+        (Common.mul_le_mul hc (le_refl ((two*(succ k+num 4))*((num 12)*B)+one))) (unit_positive e))) hE)
+      (le_trans hEp hpk)))
+  ipra_ring
 
 /-- **`decay_error_small` is vacuous on a schedule whose mesh is `mesh(headPrecision r b)` with `bl E ≤ r`.**
 Its hypotheses `hN`, `hk`, `hE` (with `B = b²`, `c = count q + 1`) derive every formula. -/
@@ -115,11 +101,8 @@ theorem decay_error_small_vacuous (g : Grid) (BM : PTm 1) (r b q k e E x : PTm n
     (hE : Γ ⊢[PRAAx] le ((succ (GeneratedExponentTables.count q)*((two*(succ k+num 4))*((num 12)*scalarAt BM x)+one))*
       unit e) E) :
     Γ ⊢[PRAAx] φ := by
-  have hbb : Γ ⊢[PRAAx] le one (b*b) := positive_product _ _ hb hb
-  have hB1 : Γ ⊢[PRAAx] le one (scalarAt BM x) := le_congr (.eqRefl _) hB.eqSymm hbb
-  have hk' : Γ ⊢[PRAAx] le (GammaEulerConstantName.mesh (headPrecision r b)*scalarAt g.source.cutoff x) (pw two k) :=
-    le_congr (congrMul mesh (.eqRefl _)) (.eqRefl _) hk
-  exact mesh_route_circular r b E (scalarAt g.source.cutoff x) k _ e (scalarAt BM x) φ hb hB1
-    (Common.one_le_succ _) hN hEr hk' hE
+  exact mesh_route_circular r b E (scalarAt g.source.cutoff x) k _ e (scalarAt BM x) φ hb
+    (le_congr (.eqRefl _) hB.eqSymm (positive_product _ _ hb hb)) (Common.one_le_succ _) hN hEr
+    (le_congr (congrMul mesh (.eqRefl _)) (.eqRefl _) hk) hE
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.DecayScheduleCircular

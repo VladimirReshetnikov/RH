@@ -102,27 +102,19 @@ theorem decay_cutoff_large (q b W m : PTm n) :
   let u := unit (succ m+two)
   let K := decayExponent q b W m
   let Y := (two*(two*W+num 4))*A+one
-  have hC : Γ ⊢[PRAAx] le one ((c*Y)*u) := const_positive q b W m
   have hCK : Γ ⊢[PRAAx] le ((c*Y)*u) K := le_add_right _ _
-  have hK : Γ ⊢[PRAAx] le one K := le_trans hC hCK
-  have hint : Γ ⊢[PRAAx] le (one*(num 8*A+one)) (K*(num 8*A+one)) := mul_le_mul_right _ hK
-  have hX : Γ ⊢[PRAAx] le ((two*((K+K)*W+num 4))*A+one) (K*((two*(two*W+num 4))*A+one)) := by
-    ipra_le! with [hint]
-  have h1 : Γ ⊢[PRAAx] le ((c*((two*((K+K)*W+num 4))*A+one))*u) (K*((c*Y)*u)) :=
-    le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_right u (mul_le_mul_left c (show Γ ⊢[PRAAx] le _ (K*Y) from hX)))
-  have h2 : Γ ⊢[PRAAx] le (K*((c*Y)*u)) (K*K) := mul_le_mul_left K hCK
-  have h3 : Γ ⊢[PRAAx] le (K*K) (unit K*unit K) := Common.mul_le_mul (le_unit_self K) (le_unit_self K)
-  have h4 : Γ ⊢[PRAAx] unit K*unit K ≐ unit (K+K) := (pw_add two K K).eqSymm
-  exact le_trans h1 (le_trans h2 (le_congr (.eqRefl _) h4 h3))
+  have hX : Γ ⊢[PRAAx] le ((two*((K+K)*W+num 4))*A+one) (K*Y) := by
+    dsimp only [Y]
+    ipra_le! with [mul_le_mul_right (num 8*A+one) (le_trans (const_positive q b W m) hCK)]
+  refine le_trans (le_trans (le_congr (.eqRefl _) ?_ (mul_le_mul_right u (mul_le_mul_left c hX)))
+    (mul_le_mul_left K hCK)) (le_congr (.eqRefl _) (pw_add two K K).eqSymm (Common.mul_le_mul (le_unit_self K) (le_unit_self K)))
+  ipra_ring
 
 /-- **The tail lower bound holds at the chosen cutoff.** -/
 theorem decay_cutoff_tail (q b W m : PTm n) :
     Γ ⊢[PRAAx] le (unit (two*twistTailLevel q b (succ m))) (decayCutoff q b W m) := by
-  let t := twistTailLevel q b (succ m)
-  let K := decayExponent q b W m
-  have htK : Γ ⊢[PRAAx] le t K := le_add_left _ _
-  have h2 : Γ ⊢[PRAAx] le (two*t) (K+K) := by ipra_le! with [htK]
-  exact unit_monotone h2
+  unfold decayCutoff decayExponent
+  exact unit_monotone (by ipra_le!)
 
 /-! ### The scheduled identity -/
 
@@ -175,15 +167,10 @@ theorem mellin_against_twisted_decay_scheduled (g : Grid) (pM zM BM : PTm 1)
       (qmul I (qsub (qadd (characterSum q J k z) (principalName q a b j H r₀)) (twistedCharacterSum q d J k z)))
       one (unit m) := by
   intro E r₀ r k I z
-  let l := decayLog q b W m
-  let v := gridLevel E (scalarAt g.source.cutoff x) l (quadratureCost R (scalarAt BM x) (pw E W))
-  have hr : Γ ⊢[PRAAx] le (decayPrecisionLevel q d b E W (succ m) r₀ v) r :=
-    le_congr (congrAdd (.eqRefl _) (congrAdd (.eqRefl _) (congrAdd hv hv))) (.eqRefl _) (le_refl _)
-  have hT : Γ ⊢[PRAAx] le (pw E W) (scalarAt g.source.cutoff x) := le_congr (.eqRefl _) cutoff.eqSymm (le_refl _)
-  have hl : Γ ⊢[PRAAx] le (scalarAt g.source.cutoff x) (pw two l) :=
-    le_congr cutoff.eqSymm (cutoff_power q b W m) (le_refl _)
-  exact mellin_against_twisted_decay_small g pM zM BM r r₀ r₀ q d J a b H j R E W l x m hq hd ho hc hb ha h3 hj
-    hH (decay_cutoff_large q b W m) (decay_cutoff_tail q b W m) hWb (le_refl _) (le_refl _) hr hR hpoint
-    zeroOffset cover hv hP hZ hB twist modulus mesh hCheb hT hl
+  exact mellin_against_twisted_decay_small g pM zM BM r r₀ r₀ q d J a b H j R E W (decayLog q b W m) x m
+    hq hd ho hc hb ha h3 hj hH (decay_cutoff_large q b W m) (decay_cutoff_tail q b W m) hWb (le_refl _)
+    (le_refl _) (le_congr (congrAdd (.eqRefl _) (congrAdd (.eqRefl _) (congrAdd hv hv))) (.eqRefl _) (le_refl _))
+    hR hpoint zeroOffset cover hv hP hZ hB twist modulus mesh hCheb
+    (le_congr (.eqRefl _) cutoff.eqSymm (le_refl _)) (le_congr cutoff.eqSymm (cutoff_power q b W m) (le_refl _))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.DecayScheduleFeasible

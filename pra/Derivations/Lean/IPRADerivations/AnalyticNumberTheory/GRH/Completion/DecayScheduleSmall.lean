@@ -125,24 +125,15 @@ theorem ready_of_point (g : Grid) (pM zM BM : PTm 1) (R E W N l x : PTm n)
     (hp : Γ ⊢[PRAAx] le (scalarAt g.gridClock x+scalarAt g.gridClock x) (scalarAt pM x)) :
     Γ ⊢[PRAAx] ready g pM zM BM R (pw E W) (panels g (pw E W) x) x := by
   let T := pw E W
-  let b := nodeDen g x
   let C := quadratureCost R (scalarAt BM x) T
-  let L := two*(l+num 4)
-  have hT : Γ ⊢[PRAAx] le one T := pw_one_le hE W
-  have panel : Γ ⊢[PRAAx] le (nodeNum g zero x+panels g T x) (T*b) :=
-    le_congr ((congrAdd (mesh_starts_at_one g x zeroOffset) (.eqRefl _)).eqTrans (mesh_ends_at_cutoff g T x hT)).eqSymm
-      (.eqRefl _) (le_refl _)
-  have hNL : Γ ⊢[PRAAx] le one (N*L) := positive_product _ _ hN (positive_product _ _ (Common.one_le_two)
-    (le_trans (Common.one_le_succ (num 3)) (le_add_left _ _)))
-  have hRC : Γ ⊢[PRAAx] le (R+one) C := le_add_left _ _
-  have big : Γ ⊢[PRAAx] le (R+one) (E*((N*L)*C)) :=
-    le_trans hRC (le_congr (one_mul _) (.eqRefl _)
-      (Common.mul_le_mul hE (le_congr (one_mul _) (.eqRefl _) (Common.mul_le_mul hNL (le_refl C)))))
-  have radius : Γ ⊢[PRAAx] le (R+one) b :=
-    le_trans big (le_trans (binary_length_correct _).andE₁
-      (unit_monotone (le_congr (.eqRefl _) hv.eqSymm (le_refl (gridLevel E N l C)))))
-  exact .andI hpoint.andE₁ (.andI hpoint.andE₂.andE₁ (.andI hpoint.andE₂.andE₂.andE₁
-    (.andI hpoint.andE₂.andE₂.andE₂ (.andI panel (.andI radius hp)))))
+  refine .andI hpoint.andE₁ (.andI hpoint.andE₂.andE₁ (.andI hpoint.andE₂.andE₂.andE₁ (.andI hpoint.andE₂.andE₂.andE₂
+    (.andI (le_congr ((congrAdd (mesh_starts_at_one g x zeroOffset) (.eqRefl _)).eqTrans
+        (mesh_ends_at_cutoff g T x (pw_one_le hE W))).eqSymm (.eqRefl _) (le_refl _)) (.andI ?_ hp)))))
+  refine le_trans (le_trans (le_add_left (R+one) (primitiveCost R (scalarAt BM x) T+cost (scalarAt BM x) T) :
+      Γ ⊢[PRAAx] le (R+one) C) ?_)
+    (le_trans (binary_length_correct _).andE₁ (unit_monotone (le_congr (.eqRefl _) hv.eqSymm (le_refl (gridLevel E N l C)))))
+  refine le_congr (one_mul _) (.eqRefl _) (Common.mul_le_mul hE (le_congr (one_mul _) (.eqRefl _) (Common.mul_le_mul ?_ (le_refl C))))
+  ipra_pos [hN]
 
 /-! ### The combined statement -/
 
@@ -196,7 +187,6 @@ theorem mellin_against_twisted_decay_small (g : Grid) (pM zM BM : PTm 1)
       one (unit m) := by
   intro k I z
   let p := headPrecision r b
-  let X := headCutoff r b
   let t := twistTailLevel q b (succ m)
   let s' := twistColumnLevel q r b (succ m)
   let N := scalarAt g.source.cutoff x
@@ -209,73 +199,44 @@ theorem mellin_against_twisted_decay_small (g : Grid) (pM zM BM : PTm 1)
   have hpr : Γ ⊢[PRAAx] le r p := head_precision_later r b
   have hrt : Γ ⊢[PRAAx] le (twistPrecisionLevel q d b E W (succ m) r₀) r :=
     le_trans (level_twisted q d b E W (succ m) r₀ v) hr
-  have lB := le_trans (level_bridge q d b E W (succ m) r₀) hrt
-  have lC := le_trans (level_column q d b E W (succ m) r₀) hrt
-  have lT : Γ ⊢[PRAAx] le t r := le_trans (level_tail q d b E W (succ m) r₀) hrt
   have lTw := le_trans (level_twist q d b E W (succ m) r₀) hrt
-  have lRel := le_trans (level_relative q d b E W (succ m) r₀) hrt
-  have lMc := le_trans (level_moment_cutoff q d b E W (succ m) r₀) hrt
-  have lMk := le_trans (level_moment_clock q d b E W (succ m) r₀) hrt
-  have lO : Γ ⊢[PRAAx] le (binaryLength (T*E)) r := le_trans (level_observation q d b E W (succ m) r₀ v) hr
-  have lG : Γ ⊢[PRAAx] le (v+v) r := le_trans (level_grid q d b E W (succ m) r₀ v) hr
   -- the derived hypotheses of `mellin_against_twisted_decay`
   have hE : Γ ⊢[PRAAx] le one E := le_trans (unit_positive _) hEt
   have hW : Γ ⊢[PRAAx] le one W := le_trans hb hWb
-  have hU : Γ ⊢[PRAAx] unit p ≐ unit (scalarAt pM x) := congrAp2 powF hP.eqSymm (.eqRefl two)
   have paid : Γ ⊢[PRAAx] le (T*E) (unit (scalarAt pM x)) :=
-    le_congr (.eqRefl _) hU (le_trans (binary_length_correct _).andE₁ (unit_monotone (le_trans lO hpr)))
+    le_congr (.eqRefl _) (congrAp2 powF hP.eqSymm (.eqRefl two))
+      (le_trans (binary_length_correct _).andE₁ (unit_monotone (le_trans (le_trans (level_observation q d b E W (succ m) r₀ v) hr) hpr)))
   have hN : Γ ⊢[PRAAx] le one N := le_trans (pw_one_le hE W) hT
-  have hMh : Γ ⊢[PRAAx] le one Mh := positive_product _ _ (Common.one_le_succ (num 3)) (unit_positive p)
-  have hM : Γ ⊢[PRAAx] le one (scalarAt g.source.mesh x) := le_congr (.eqRefl _) mesh.eqSymm hMh
-  have h4N : Γ ⊢[PRAAx] le N (two*(two*N)) := by ipra_le!
+  have hM : Γ ⊢[PRAAx] le one (scalarAt g.source.mesh x) :=
+    le_congr (.eqRefl _) mesh.eqSymm (positive_product _ _ (Common.one_le_succ (num 3)) (unit_positive p))
   have hN4 : Γ ⊢[PRAAx] le N (pw two (two*(two*N))) :=
-    le_trans (le_succ_self N) (le_trans (RationalClosure.succ_le_two_pow N) (unit_monotone h4N))
+    le_trans (le_succ_self N) (le_trans (RationalClosure.succ_le_two_pow N)
+      (unit_monotone (by ipra_le! : Γ ⊢[PRAAx] le N (two*(two*N)))))
   have hCheb' : Γ ⊢[PRAAx] le (scalarAt g.source.mesh x*pw two (two*(two*N))) Hz :=
     le_congr (congrMul mesh.eqSymm (.eqRefl _)) (.eqRefl _) hCheb
   have hL : Γ ⊢[PRAAx] le (scalarAt g.source.mesh x*N) Hz := le_trans (mul_le_mul_left _ hN4) hCheb'
-  have horizon : Γ ⊢[PRAAx] le (Mh*T) Hz :=
-    le_trans (mul_le_mul_left Mh (le_trans hT hN4)) hCheb
-  have hk : Γ ⊢[PRAAx] le (StageOneOverlapLogDerivative.taylorStage r q J b) k := le_add_right _ _
-  have hk' : Γ ⊢[PRAAx] le (StageOneOverlapLogDerivative.taylorStage r (q*d) J b) k := le_add_left _ _
-  have htw := twist_phase_fits q d r b (succ m) hb lTw
-  have hrel := relative_column_fits q d r b (succ m) hb lTw lRel
-  have hXm := principal_cutoff r r₀ b hb lMc
-  have hlm := principal_clock r r₀ b lMk
-  have hTt : Γ ⊢[PRAAx] le (cutoff (RawCharacterFractionalLogWeight.stride one b) t) T :=
-    power_cutoff_large E W b t hWb hEt
-  have hXt : Γ ⊢[PRAAx] le (cutoff (RawCharacterFractionalLogWeight.stride one b) t) X :=
-    head_cutoff_large r b t hb lT
   -- the clocks of the grid
-  have hvp : Γ ⊢[PRAAx] le (scalarAt g.gridClock x+scalarAt g.gridClock x) (scalarAt pM x) :=
-    le_congr (congrAdd hv hv).eqSymm hP.eqSymm (le_trans lG hpr)
-  have hready := ready_of_point g pM zM BM R E W N l x hE hN hpoint zeroOffset hv hvp
-  have gridC : Γ ⊢[PRAAx] le (E*(mass g x*quadratureCost R B T)) (Sm*nodeDen g x) :=
-    grid_paid_of_level g l E (quadratureCost R B T) x hN hM hL hCheb' hl (le_congr (.eqRefl _) hv.eqSymm (le_refl _))
-  have gridPaid : Γ ⊢[PRAAx] le (E*(mass g x*(primitiveCost R B T+cost B T))) (Sm*nodeDen g x) :=
-    le_trans (mul_le_mul_left E (mul_le_mul_left _ (le_add_right _ _))) gridC
-  have main := mellin_against_twisted_decay g pM zM BM r r₀ s₀ q d J k a b H j s' R E W Sm x t hq hd ho hc hb
-    ha h3 hj hH hk hk' htw hrel hrs hXm hlm hE hW hR paid zeroOffset hready cover gridPaid hP hZ hB hWb twist
-    modulus mesh horizon hT hTt hXt
+  have main := mellin_against_twisted_decay g pM zM BM r r₀ s₀ q d J k a b H j s' R E W Sm x t
+    hq hd ho hc hb ha h3 hj hH (le_add_right _ _) (le_add_left _ _)
+    (twist_phase_fits q d r b (succ m) hb lTw)
+    (relative_column_fits q d r b (succ m) hb lTw (le_trans (level_relative q d b E W (succ m) r₀) hrt))
+    hrs (principal_cutoff r r₀ b hb (le_trans (level_moment_cutoff q d b E W (succ m) r₀) hrt))
+    (principal_clock r r₀ b (le_trans (level_moment_clock q d b E W (succ m) r₀) hrt)) hE hW hR paid zeroOffset
+    (ready_of_point g pM zM BM R E W N l x hE hN hpoint zeroOffset hv
+      (le_congr (congrAdd hv hv).eqSymm hP.eqSymm (le_trans (le_trans (level_grid q d b E W (succ m) r₀ v) hr) hpr)))
+    cover (le_trans (mul_le_mul_left E (mul_le_mul_left _ (le_add_right _ _)))
+      (grid_paid_of_level g l E (quadratureCost R B T) x hN hM hL hCheb' hl (le_congr (.eqRefl _) hv.eqSymm (le_refl _))))
+    hP hZ hB hWb twist modulus mesh (le_trans (mul_le_mul_left Mh (le_trans hT hN4)) hCheb) hT
+    (power_cutoff_large E W b t hWb hEt) (head_cutoff_large r b t hb (le_trans (level_tail q d b E W (succ m) r₀) hrt))
   -- the four errors of the chain, at `m + 1`
-  have eB : Γ ⊢[PRAAx] (succ (count q)*((two*(l+num 4))*((num 12)*(b*b))+one))*unit (succ m+two) ≐
-      (succ (count q)*((two*(l+num 4))*((num 12)*B)+one))*unit (succ m+two) :=
-    congrMul (congrMul (.eqRefl _) (congrAdd (congrMul (.eqRefl _) (congrMul (.eqRefl _) hB.eqSymm)) (.eqRefl _)))
-      (.eqRefl _)
-  have h₁ : Γ ⊢[PRAAx] le ((succ (count q)*decayError g BM Sm x)*unit (succ m+two)) (Sm*E) :=
-    decay_error_small_cutoff g BM l Sm (succ (count q)) (succ m+two) E x hN hM hL hCheb' hl (le_refl _)
-      (le_congr eB (.eqRefl _) hEd)
-  have h₂ : Γ ⊢[PRAAx] le (twistBridgeError q a b j H T*unit (succ m+two)) (unit p) :=
-    twist_bridge_small q a b j H T (succ m) p hb h3 (le_trans lB hpr)
-  have h₃ : Γ ⊢[PRAAx] le (twistTailError q b*unit (succ m+two)) (unit t) := pays _ _
-  have h₄ : Γ ⊢[PRAAx] le (twistClassError q b X r s'*unit (succ m+two)) (unit s'*unit r) :=
-    twist_class_small q b r (succ m) lC
-  have chain := chain_small (succ m) _ _ _ _ _ _ _ _ h₁ h₂ h₃ h₄
-  have prin := principal_small b (succ m) r₀ hr₀
-  have hS1 : Γ ⊢[PRAAx] le one (Sm*E) := positive_product _ _ (source_mass_positive _ x) hE
-  have hD : Γ ⊢[PRAAx] le one (chainDen (Sm*E) (unit p) (unit t) (unit s'*unit r)) :=
-    positive_product _ _ (positive_product _ _ (positive_product _ _ hS1 (unit_positive p)) (unit_positive t))
-      (positive_product _ _ (unit_positive s') (unit_positive r))
-  exact distance_radius_mono _ _ _ _ _ _ (positive_product _ _ hD (unit_positive r₀)) (unit_positive m)
-    (combine_small chain prin) main
+  refine distance_radius_mono _ _ _ _ _ _ ?_ (unit_positive m) (combine_small (chain_small (succ m) _ _ _ _ _ _ _ _
+    (decay_error_small_cutoff g BM l Sm (succ (count q)) (succ m+two) E x hN hM hL hCheb' hl (le_refl _)
+      (le_congr (congrMul (congrMul (.eqRefl _) (congrAdd (congrMul (.eqRefl _) (congrMul (.eqRefl _) hB.eqSymm)) (.eqRefl _))) (.eqRefl _))
+        (.eqRefl _) hEd))
+    (twist_bridge_small q a b j H T (succ m) p hb h3 (le_trans (le_trans (level_bridge q d b E W (succ m) r₀) hrt) hpr))
+    (pays _ _) (twist_class_small q b r (succ m) (le_trans (level_column q d b E W (succ m) r₀) hrt)))
+    (principal_small b (succ m) r₀ hr₀)) main
+  dsimp only [Sm, p]; unfold chainDen
+  ipra_pos [source_mass_positive (Γ := Γ) _ x, hE, unit_positive (headPrecision r b), unit_positive t, unit_positive s', unit_positive r, unit_positive r₀]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.DecayScheduleSmall
