@@ -69,15 +69,12 @@ variable {Γ : List (Fm PTm 1)}
 
 /-- **The dyadic clock of the wide grid is at most its Mellin precision.** -/
 theorem wide_clock_ready (S q d a b H j m : PTm 1) :
-    Γ ⊢[PRAAx] le (decayClock q a b j H m) (widePoint S q d a b j H m) := by
-  let v := decayClock q a b j H m
-  let E := decayCutoff q b b m
-  have decay : Γ ⊢[PRAAx] le v (DecayScheduleSmall.decayPrecisionLevel q d b E b (succ m)
-      (binaryLength (b*b*(b*b))+succ m) v) :=
-    le_trans (le_add_right v v) (le_trans (le_add_left _ _) (le_add_left _ _))
-  have wide : Γ ⊢[PRAAx] le v (widePrecision S q d a b j H m) :=
-    le_trans decay (WideRightSchedule.level_decay S q d b E b (succ m) (binaryLength (b*b*(b*b))+succ m) v)
-  exact le_trans wide (MellinCostSchedule.head_precision_later _ b)
+    Γ ⊢[PRAAx] le (decayClock q a b j H m) (widePoint S q d a b j H m) :=
+  le_trans (le_trans
+      (le_trans (le_add_right (decayClock q a b j H m) _) (le_trans (le_add_left _ _) (le_add_left _ _)))
+      (WideRightSchedule.level_decay S q d b (decayCutoff q b b m) b (succ m)
+        (binaryLength (b*b*(b*b))+succ m) (decayClock q a b j H m)))
+    (MellinCostSchedule.head_precision_later _ b)
 
 /-- **The source of the wide grid is ready** for `1 ≤ q`. -/
 theorem wide_source_ready (S q d a b H j m : PTm 1) (hq : Γ ⊢[PRAAx] le one q) :
@@ -113,22 +110,19 @@ theorem window_against_names_wide (S q d a b H j m : PTm 1)
       one (unit m) := by
   intro g E N r₀ r s I M
   let SW := GaussianRationalFiniteSum.sum (times M (windowBody g)) N (var 0)
-  let SP := GaussianRationalFiniteSum.sum (nodeBody g (widePoint S q d a b j H m) (mellinPoint a b j (b*H) b) (b*b))
-    N (var 0)
+  let SP := GaussianRationalFiniteSum.sum
+    (nodeBody g (widePoint S q d a b j H m) (mellinPoint a b j (b*H) b) (b*b)) N (var 0)
   let SC := GaussianRationalFiniteSum.sum (times M (centreBody g)) N (var 0)
-  let SB := GaussianRationalFiniteSum.sum (times M (barrierBody g)) N (var 0)
-  let SL := GaussianRationalFiniteSum.sum (times M (WindowBridgeSum.logBody g)) N (var 0)
-  have bridge : Γ ⊢[PRAAx] qadd (qadd SW SP) SC ≐ qadd SB SL :=
-    window_mellin_bridge g (widePoint S q d a b j H m) (mellinPoint a b j (b*H) b) (b*b) N (var 0)
-      (wide_source_ready S q d a b H j m hq) hn
   have shuffle : Γ ⊢[PRAAx] qadd (qadd SW SC) SP ≐ qadd (qadd SW SP) SC :=
     (GaussianRationalSumAlgebra.qadd_associative SW SC SP).eqTrans
       ((qadd_congr (.eqRefl SW) (GaussianReciprocalHorner.qadd_commutative SC SP)).eqTrans
         (GaussianRationalSumAlgebra.qadd_associative SW SP SC).eqSymm)
-  have prime : Γ ⊢[PRAAx] qsub (qadd SB SL) (qadd SW SC) ≐ SP :=
-    (qsub_congr (shuffle.eqTrans bridge).eqSymm (.eqRefl _)).eqTrans
-      (qadd_sub_cancel (qadd SW SC) SP (GaussianRationalFiniteSum.sum_canonical _ _ _))
-  have mellin := mellin_against_twisted_wide (Γ := Γ) S q d a b H j m hq hd ho hc hb ha hσ
-  exact distance_congr (qmul_congr (.eqRefl _) prime.eqSymm) (.eqRefl _) (.eqRefl _) (.eqRefl _) mellin
+  exact distance_congr
+    (qmul_congr (.eqRefl _) ((qsub_congr (shuffle.eqTrans
+        (window_mellin_bridge g (widePoint S q d a b j H m) (mellinPoint a b j (b*H) b) (b*b) N (var 0)
+          (wide_source_ready S q d a b H j m hq) hn)).eqSymm (.eqRefl _)).eqTrans
+      (qadd_sub_cancel (qadd SW SC) SP (GaussianRationalFiniteSum.sum_canonical _ _ _))).eqSymm)
+    (.eqRefl _) (.eqRefl _) (.eqRefl _)
+    (mellin_against_twisted_wide (Γ := Γ) S q d a b H j m hq hd ho hc hb ha hσ)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.WindowBridgeWide

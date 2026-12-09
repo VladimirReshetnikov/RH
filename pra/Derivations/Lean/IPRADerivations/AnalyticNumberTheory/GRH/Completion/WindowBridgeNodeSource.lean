@@ -80,18 +80,9 @@ theorem node_source_bridge (g : Grid) (S : Inputs) (t : PTm 1) (i x : PTm n)
       qadd (radiusPoint (barrier a b j (succ (j+succ j)) D) (b*D))
         (radiusPoint (fractionalLog a b m F+h*scalarAt (movingPos S t) X) (b*h*F)) := by
   intro a b X σ j D h F m
-  let v := scalarAt g.gridClock x
-  let k := integerCutoff g i x
-  let w := succ (j+succ j)
-  let cneg := scalarAt (movingNeg S t) X
-  let cpos := scalarAt (movingPos S t) X
-  let P := fractionalPos σ a b k X cneg
-  let N := fractionalNeg σ a b m X cpos
-  let Q := fractionalDen σ a X
-  let Xf := fact (scalarAt σ.cutoff X)
-  let L := fractionalLog a b m F
-  let Bar := barrier a b j w D
-  let G := gap a b j w D P N Q
+  let v := scalarAt g.gridClock x; let k := integerCutoff g i x
+  let cneg := scalarAt (movingNeg S t) X; let cpos := scalarAt (movingPos S t) X
+  let Xf := fact (scalarAt σ.cutoff X); let L := fractionalLog a b m F
   have hb : Γ ⊢[PRAAx] le one b := unit_positive v
   have ha' : Γ ⊢[PRAAx] le (unit v) a := le_add_right _ _
   have ha : Γ ⊢[PRAAx] le one a := le_trans hb ha'
@@ -100,29 +91,20 @@ theorem node_source_bridge (g : Grid) (S : Inputs) (t : PTm 1) (i x : PTm n)
   have hX : Γ ⊢[PRAAx] le one Xf := GammaEulerMesh.factorial_positive _
   have hF : Γ ⊢[PRAAx] le one F := GammaEulerMesh.factorial_positive _
   have hD : Γ ⊢[PRAAx] le one D := unit_positive _
-  have hQ : Γ ⊢[PRAAx] le one Q :=
+  have hQ : Γ ⊢[PRAAx] le one (fractionalDen σ a X) :=
     positive_product _ _ (positive_product _ _ (positive_product _ _ hh ha) hX) hF
-  have den := dyadic_density_from_near σ a v (scalarAt (nodeLog S t) X) j X cneg cpos D ha'
-    ready.andE₁ hq hD (node_mesh S t X)
-    (le_congr (.eqRefl k) (cutoff_coordinate_at k x).eqSymm (le_refl k))
-    (node_near S t k x _ ready.andE₂.andE₂ near)
-  have live : Γ ⊢[PRAAx] Q*Bar+D*N ≐ D*P+G := den.andE₁
-  have split : Γ ⊢[PRAAx] qadd (qmul (radiusPoint (a*G) (b*D*Q)) (radiusPoint one a)) (radiusPoint P (b*Q)) ≐
-      qadd (radiusPoint Bar (b*D)) (radiusPoint N (b*Q)) :=
-    split_cleared a b D Q Bar N P G ha hb hD hQ live
-  have prime : Γ ⊢[PRAAx] radiusPoint P (b*Q) ≐
-      qadd (normalizedPrefix σ a b k X) (radiusPoint cneg (b*F)) :=
-    prime_share σ a b k X cneg ha hb hq
-  have hbhF : Γ ⊢[PRAAx] le one (b*h*F) := positive_product _ _ (positive_product _ _ hb hh) hF
-  have haX : Γ ⊢[PRAAx] le one (a*Xf) := positive_product _ _ ha hX
-  have nNum : Γ ⊢[PRAAx] a*Xf*(L+h*cpos) ≐ (L+h*cpos)*(a*Xf) := by ipra_ring
-  have nDen : Γ ⊢[PRAAx] b*(h*a*Xf*F) ≐ (b*h*F)*(a*Xf) := by ipra_ring
-  have logEq : Γ ⊢[PRAAx] radiusPoint (a*Xf*(L+h*cpos)) (b*(h*a*Xf*F)) ≐ radiusPoint (L+h*cpos) (b*h*F) :=
-    (radius_congr nNum nDen).eqTrans (radius_rescale (L+h*cpos) (b*h*F) (a*Xf) hbhF haX)
-  have window : Γ ⊢[PRAAx] qadd (qadd (qmul (nodeDensity g S t i x) (radiusPoint one a))
-        (normalizedPrefix σ a b k X)) (radiusPoint cneg (b*F)) ≐
-      qadd (qmul (radiusPoint (a*G) (b*D*Q)) (radiusPoint one a)) (radiusPoint P (b*Q)) :=
-    (GaussianRationalSumAlgebra.qadd_associative _ _ _).eqTrans (qadd_congr (.eqRefl _) prime.eqSymm)
-  exact window.eqTrans (split.eqTrans (qadd_congr (.eqRefl _) logEq))
+  have split := split_cleared a b D (fractionalDen σ a X) (barrier a b j (succ (j+succ j)) D)
+    (fractionalNeg σ a b m X cpos) (fractionalPos σ a b k X cneg) _ ha hb hD hQ
+    (dyadic_density_from_near σ a v (scalarAt (nodeLog S t) X) j X cneg cpos D ha'
+      ready.andE₁ hq hD (node_mesh S t X)
+      (le_congr (.eqRefl k) (cutoff_coordinate_at k x).eqSymm (le_refl k))
+      (node_near S t k x _ ready.andE₂.andE₂ near)).andE₁
+  exact ((GaussianRationalSumAlgebra.qadd_associative _ _ _).eqTrans
+      (qadd_congr (.eqRefl _) (prime_share σ a b k X cneg ha hb hq).eqSymm)).eqTrans
+    (split.eqTrans (qadd_congr (.eqRefl _)
+      ((radius_congr (by ipra_ring : Γ ⊢[PRAAx] a*Xf*(L+h*cpos) ≐ (L+h*cpos)*(a*Xf))
+          (by ipra_ring : Γ ⊢[PRAAx] b*(h*a*Xf*F) ≐ (b*h*F)*(a*Xf))).eqTrans
+        (radius_rescale (L+h*cpos) (b*h*F) (a*Xf)
+          (positive_product _ _ (positive_product _ _ hb hh) hF) (positive_product _ _ ha hX)))))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.WindowBridgeNodeSource

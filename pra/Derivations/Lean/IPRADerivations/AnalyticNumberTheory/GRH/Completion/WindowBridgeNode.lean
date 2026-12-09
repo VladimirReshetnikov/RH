@@ -89,29 +89,20 @@ theorem prime_share (data : SmoothingData) (a b k x cneg : PTm n)
     (hq : Γ ⊢[PRAAx] le one (scalarAt data.modulus x)) :
     Γ ⊢[PRAAx] radiusPoint (fractionalPos data a b k x cneg) (b*fractionalDen data a x) ≐
       qadd (normalizedPrefix data a b k x) (radiusPoint cneg (b*fact (scalarAt data.horizon x))) := by
-  let h := phi (scalarAt data.modulus x)
-  let X := fact (scalarAt data.cutoff x)
-  let F := fact (scalarAt data.horizon x)
-  let P := numerator (arithmeticCoefficient data) (succ k) a b x
+  let h := phi (scalarAt data.modulus x); let X := fact (scalarAt data.cutoff x)
+  let F := fact (scalarAt data.horizon x); let P := numerator (arithmeticCoefficient data) (succ k) a b x
   let M := X*F*a*b
-  have hh : Γ ⊢[PRAAx] le one h := totient_positive _ hq
   have hX : Γ ⊢[PRAAx] le one X := GammaEulerMesh.factorial_positive _
   have hF : Γ ⊢[PRAAx] le one F := GammaEulerMesh.factorial_positive _
-  have haX : Γ ⊢[PRAAx] le one (a*X) := positive_product _ _ ha hX
-  have hbF : Γ ⊢[PRAAx] le one (b*F) := positive_product _ _ hb hF
   have hM : Γ ⊢[PRAAx] le one M :=
     positive_product _ _ (positive_product _ _ (positive_product _ _ hX hF) ha) hb
-  have numEq : Γ ⊢[PRAAx] h*(P+a*X*cneg) ≐ (P+a*X*cneg)*h := by ipra_ring
-  have denEq : Γ ⊢[PRAAx] b*(h*a*X*F) ≐ M*h := by dsimp only [M]; ipra_ring
-  have cleared : Γ ⊢[PRAAx] radiusPoint (h*(P+a*X*cneg)) (b*(h*a*X*F)) ≐ radiusPoint (P+a*X*cneg) M :=
-    (radius_congr numEq denEq).eqTrans (radius_rescale (P+a*X*cneg) M h hM hh)
-  have cNum : Γ ⊢[PRAAx] a*X*cneg ≐ cneg*(a*X) := by ipra_ring
-  have cDen : Γ ⊢[PRAAx] M ≐ (b*F)*(a*X) := by dsimp only [M]; ipra_ring
-  have centre : Γ ⊢[PRAAx] radiusPoint (a*X*cneg) M ≐ radiusPoint cneg (b*F) :=
-    (radius_congr cNum cDen).eqTrans (radius_rescale cneg (b*F) (a*X) hbF haX)
-  have split : Γ ⊢[PRAAx] radiusPoint (P+a*X*cneg) M ≐ qadd (radiusPoint P M) (radiusPoint cneg (b*F)) :=
-    (radius_add_same P (a*X*cneg) M hM).eqSymm.eqTrans (qadd_congr (.eqRefl _) centre)
-  exact cleared.eqTrans split
+  exact ((radius_congr (by ipra_ring : Γ ⊢[PRAAx] h*(P+a*X*cneg) ≐ (P+a*X*cneg)*h)
+      (by dsimp only [M]; ipra_ring : Γ ⊢[PRAAx] b*(h*a*X*F) ≐ M*h)).eqTrans
+    (radius_rescale (P+a*X*cneg) M h hM (totient_positive _ hq))).eqTrans
+    ((radius_add_same P (a*X*cneg) M hM).eqSymm.eqTrans (qadd_congr (.eqRefl _)
+      ((radius_congr (by ipra_ring : Γ ⊢[PRAAx] a*X*cneg ≐ cneg*(a*X))
+        (by dsimp only [M]; ipra_ring : Γ ⊢[PRAAx] M ≐ (b*F)*(a*X))).eqTrans
+        (radius_rescale cneg (b*F) (a*X) (positive_product _ _ hb hF) (positive_product _ _ ha hX)))))
 
 /-! ### The cleared split of one density sample -/
 
@@ -129,24 +120,20 @@ theorem split_cleared (a b D Q Bar N P G : PTm n)
       qadd (radiusPoint Bar (b*D)) (radiusPoint N (b*Q)) := by
   let M := b*D*Q
   have hM : Γ ⊢[PRAAx] le one M := positive_product _ _ (positive_product _ _ hb hD) hQ
-  have hbD : Γ ⊢[PRAAx] le one (b*D) := positive_product _ _ hb hD
   have hbQ : Γ ⊢[PRAAx] le one (b*Q) := positive_product _ _ hb hQ
-  have jacNum : Γ ⊢[PRAAx] a*G*one ≐ G*a := by ipra_ring
-  have jac : Γ ⊢[PRAAx] qmul (radiusPoint (a*G) M) (radiusPoint one a) ≐ radiusPoint G M :=
-    (radius_multiply (a*G) M one a hM ha).eqTrans
-      ((radius_congr jacNum (.eqRefl (M*a))).eqTrans (radius_rescale G M a hM ha))
   have eP : Γ ⊢[PRAAx] b*Q*D ≐ M := by dsimp only [M]; ipra_ring
-  have eB : Γ ⊢[PRAAx] b*D*Q ≐ M := .eqRefl _
-  have left : Γ ⊢[PRAAx] qadd (qmul (radiusPoint (a*G) M) (radiusPoint one a)) (radiusPoint P (b*Q)) ≐
-      radiusPoint (G+P*D) M :=
-    (qadd_congr jac (to_common P (b*Q) D M hbQ hD eP)).eqTrans (radius_add_same G (P*D) M hM)
-  have right : Γ ⊢[PRAAx] qadd (radiusPoint Bar (b*D)) (radiusPoint N (b*Q)) ≐ radiusPoint (Bar*Q+N*D) M :=
-    (qadd_congr (to_common Bar (b*D) Q M hbD hQ eB) (to_common N (b*Q) D M hbQ hD eP)).eqTrans
-      (radius_add_same (Bar*Q) (N*D) M hM)
-  have num1 : Γ ⊢[PRAAx] G+P*D ≐ D*P+G := by ipra_ring
-  have num2 : Γ ⊢[PRAAx] Q*Bar+D*N ≐ Bar*Q+N*D := by ipra_ring
-  have num : Γ ⊢[PRAAx] G+P*D ≐ Bar*Q+N*D := num1.eqTrans (live.eqSymm.eqTrans num2)
-  exact left.eqTrans ((radius_congr num (.eqRefl M)).eqTrans right.eqSymm)
+  exact ((qadd_congr
+      ((radius_multiply (a*G) M one a hM ha).eqTrans
+        ((radius_congr (by ipra_ring : Γ ⊢[PRAAx] a*G*one ≐ G*a) (.eqRefl (M*a))).eqTrans
+          (radius_rescale G M a hM ha)))
+      (to_common P (b*Q) D M hbQ hD eP)).eqTrans (radius_add_same G (P*D) M hM)).eqTrans
+    ((radius_congr
+        ((by ipra_ring : Γ ⊢[PRAAx] G+P*D ≐ D*P+G).eqTrans
+          (live.eqSymm.eqTrans (by ipra_ring : Γ ⊢[PRAAx] Q*Bar+D*N ≐ Bar*Q+N*D)))
+        (.eqRefl M)).eqTrans
+      ((qadd_congr (to_common Bar (b*D) Q M (positive_product _ _ hb hD) hQ (.eqRefl _))
+          (to_common N (b*Q) D M hbQ hD eP)).eqTrans
+        (radius_add_same (Bar*Q) (N*D) M hM)).eqSymm)
 
 /-! ### The four shares at a node of a grid -/
 
@@ -184,27 +171,12 @@ theorem node_bridge (g : Grid) (i x : PTm n) (hs : Γ ⊢[PRAAx] sourceReady g x
     (hn : Γ ⊢[PRAAx] nearAt g i x) :
     Γ ⊢[PRAAx] qadd (qadd (windowShare g i x) (prefixShare g i x)) (centreShare g x) ≐
       qadd (barrierShare g i x) (logShare g i x) := by
-  let a := nodeNum g i x
-  let b := nodeDen g x
-  let v := scalarAt g.gridClock x
-  let p := scalarAt g.logClock x
-  let j := scalarAt g.nearOrder x
-  let u := scalarAt g.barrierClock x
-  let cneg := scalarAt g.centerNeg x
-  let cpos := scalarAt g.centerPos x
-  let k := integerCutoff g i x
-  let m := meshScale g x
-  let w := succ (j+succ j)
-  let D := unit u
-  let P := fractionalPos g.source a b k x cneg
-  let N := fractionalNeg g.source a b m x cpos
-  let Q := fractionalDen g.source a x
-  let h := phi (scalarAt g.source.modulus x)
-  let X := fact (scalarAt g.source.cutoff x)
-  let F := fact (scalarAt g.source.horizon x)
-  let L := fractionalLog a b m F
-  let Bar := barrier a b j w D
-  let G := gap a b j w D P N Q
+  let a := nodeNum g i x; let b := nodeDen g x; let v := scalarAt g.gridClock x
+  let j := scalarAt g.nearOrder x; let k := integerCutoff g i x; let m := meshScale g x
+  let D := unit (scalarAt g.barrierClock x)
+  let cneg := scalarAt g.centerNeg x; let cpos := scalarAt g.centerPos x
+  let h := phi (scalarAt g.source.modulus x); let X := fact (scalarAt g.source.cutoff x)
+  let F := fact (scalarAt g.source.horizon x); let L := fractionalLog a b m F
   have hb : Γ ⊢[PRAAx] le one b := unit_positive v
   have ha' : Γ ⊢[PRAAx] le (unit v) a := le_add_right _ _
   have ha : Γ ⊢[PRAAx] le one a := le_trans hb ha'
@@ -212,26 +184,19 @@ theorem node_bridge (g : Grid) (i x : PTm n) (hs : Γ ⊢[PRAAx] sourceReady g x
   have hh : Γ ⊢[PRAAx] le one h := totient_positive _ hq
   have hX : Γ ⊢[PRAAx] le one X := GammaEulerMesh.factorial_positive _
   have hF : Γ ⊢[PRAAx] le one F := GammaEulerMesh.factorial_positive _
-  have hD : Γ ⊢[PRAAx] le one D := unit_positive u
-  have hQ : Γ ⊢[PRAAx] le one Q :=
+  have hD : Γ ⊢[PRAAx] le one D := unit_positive _
+  have hQ : Γ ⊢[PRAAx] le one (fractionalDen g.source a x) :=
     positive_product _ _ (positive_product _ _ (positive_product _ _ hh ha) hX) hF
-  have den := dyadic_density_from_near g.source a v p j x cneg cpos D ha' hs.andE₁ hq hD
-    hs.andE₂.andE₂.andE₂ hn.andE₁ hn.andE₂
-  have live : Γ ⊢[PRAAx] Q*Bar+D*N ≐ D*P+G := den.andE₁
-  have split : Γ ⊢[PRAAx] qadd (qmul (radiusPoint (a*G) (b*D*Q)) (radiusPoint one a)) (radiusPoint P (b*Q)) ≐
-      qadd (radiusPoint Bar (b*D)) (radiusPoint N (b*Q)) :=
-    split_cleared a b D Q Bar N P G ha hb hD hQ live
-  have prime : Γ ⊢[PRAAx] radiusPoint P (b*Q) ≐ qadd (prefixShare g i x) (centreShare g x) :=
-    prime_share g.source a b k x cneg ha hb hq
-  have hbhF : Γ ⊢[PRAAx] le one (b*h*F) := positive_product _ _ (positive_product _ _ hb hh) hF
-  have haX : Γ ⊢[PRAAx] le one (a*X) := positive_product _ _ ha hX
-  have nNum : Γ ⊢[PRAAx] a*X*(L+h*cpos) ≐ (L+h*cpos)*(a*X) := by ipra_ring
-  have nDen : Γ ⊢[PRAAx] b*(h*a*X*F) ≐ (b*h*F)*(a*X) := by ipra_ring
-  have logEq : Γ ⊢[PRAAx] radiusPoint (a*X*(L+h*cpos)) (b*(h*a*X*F)) ≐ radiusPoint (L+h*cpos) (b*h*F) :=
-    (radius_congr nNum nDen).eqTrans (radius_rescale (L+h*cpos) (b*h*F) (a*X) hbhF haX)
-  have window : Γ ⊢[PRAAx] qadd (qadd (windowShare g i x) (prefixShare g i x)) (centreShare g x) ≐
-      qadd (windowShare g i x) (radiusPoint P (b*Q)) :=
-    (GaussianRationalSumAlgebra.qadd_associative _ _ _).eqTrans (qadd_congr (.eqRefl _) prime.eqSymm)
-  exact window.eqTrans (split.eqTrans (qadd_congr (.eqRefl _) logEq))
+  have split := split_cleared a b D (fractionalDen g.source a x) (barrier a b j (succ (j+succ j)) D)
+    (fractionalNeg g.source a b m x cpos) (fractionalPos g.source a b k x cneg) _ ha hb hD hQ
+    (dyadic_density_from_near g.source a v (scalarAt g.logClock x) j x cneg cpos D ha'
+      hs.andE₁ hq hD hs.andE₂.andE₂.andE₂ hn.andE₁ hn.andE₂).andE₁
+  exact ((GaussianRationalSumAlgebra.qadd_associative _ _ _).eqTrans
+      (qadd_congr (.eqRefl _) (prime_share g.source a b k x cneg ha hb hq).eqSymm)).eqTrans
+    (split.eqTrans (qadd_congr (.eqRefl _)
+      ((radius_congr (by ipra_ring : Γ ⊢[PRAAx] a*X*(L+h*cpos) ≐ (L+h*cpos)*(a*X))
+          (by ipra_ring : Γ ⊢[PRAAx] b*(h*a*X*F) ≐ (b*h*F)*(a*X))).eqTrans
+        (radius_rescale (L+h*cpos) (b*h*F) (a*X)
+          (positive_product _ _ (positive_product _ _ hb hh) hF) (positive_product _ _ ha hX)))))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.WindowBridgeNode

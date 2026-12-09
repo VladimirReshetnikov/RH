@@ -108,8 +108,7 @@ theorem left_body_at (g : Grid) (μ : PTm 2) (i x : PTm n) :
     inst2 (leftBody g μ) i x =
       qadd (qadd (qmul (inst2 μ i x) (windowShare g i x)) (qmul (inst2 μ i x) (prefixShare g i x)))
         (qmul (inst2 μ i x) (centreShare g x)) := by
-  simp only [leftBody,GaussianRationalFiniteSum.inst2_addBody,times_at,window_body_at,prefix_body_at,
-    centre_body_at]
+  simp only [leftBody,GaussianRationalFiniteSum.inst2_addBody,times_at,window_body_at,prefix_body_at,centre_body_at]
 
 theorem right_body_at (g : Grid) (μ : PTm 2) (i x : PTm n) :
     inst2 (rightBody g μ) i x =
@@ -123,10 +122,9 @@ theorem row_bridge (g : Grid) (μ : PTm 2) (i x : PTm n) (hs : Γ ⊢[PRAAx] sou
     (hn : Γ ⊢[PRAAx] nearAt g i x) :
     Γ ⊢[PRAAx] inst2 (leftBody g μ) i x ≐ inst2 (rightBody g μ) i x := by
   rw [left_body_at,right_body_at]
-  have node := node_bridge g i x hs hn
   exact (qadd_congr (qmul_add (inst2 μ i x) _ _).eqSymm (.eqRefl _)).eqTrans
     ((qmul_add (inst2 μ i x) _ _).eqSymm.eqTrans
-      ((qmul_congr (.eqRefl _) node).eqTrans (qmul_add (inst2 μ i x) _ _)))
+      ((qmul_congr (.eqRefl _) (node_bridge g i x hs hn)).eqTrans (qmul_add (inst2 μ i x) _ _)))
 
 /-- **The window bridge for an arbitrary multiplier.** -/
 theorem sum_bridge (g : Grid) (μ : PTm 2) (N x : PTm n) (hs : Γ ⊢[PRAAx] sourceReady g x)
@@ -137,18 +135,16 @@ theorem sum_bridge (g : Grid) (μ : PTm 2) (N x : PTm n) (hs : Γ ⊢[PRAAx] sou
         (GaussianRationalFiniteSum.sum (times μ (centreBody g)) N x) ≐
       qadd (GaussianRationalFiniteSum.sum (times μ (barrierBody g)) N x)
         (GaussianRationalFiniteSum.sum (times μ (logBody g)) N x) := by
-  have rows : Γ ⊢[PRAAx] GaussianRationalFiniteSum.termsEqual (leftBody g μ) (rightBody g μ) N x x := by
-    unfold GaussianRationalFiniteSum.termsEqual
-    ipra_enter [hi] with [hs] using [subst_sourceReady]
-    exact row_bridge g μ (var 0) _ hs (hn.allOpen.wk.impE hi)
-  have total := GaussianRationalFiniteSum.sum_congr_bounded _ _ N x x rows
-  have left := (GaussianRationalFiniteSum.sum_add (Γ := Γ)
+  refine ((GaussianRationalFiniteSum.sum_add (Γ := Γ)
       (GaussianRationalFiniteSum.addBody (times μ (windowBody g)) (times μ (prefixBody g)))
       (times μ (centreBody g)) N x).eqTrans
     (qadd_congr (GaussianRationalFiniteSum.sum_add (times μ (windowBody g)) (times μ (prefixBody g)) N x)
-      (.eqRefl _))
-  have right := GaussianRationalFiniteSum.sum_add (Γ := Γ) (times μ (barrierBody g)) (times μ (logBody g)) N x
-  exact left.eqSymm.eqTrans (total.eqTrans right)
+      (.eqRefl _))).eqSymm.eqTrans
+    ((GaussianRationalFiniteSum.sum_congr_bounded (leftBody g μ) (rightBody g μ) N x x ?_).eqTrans
+      (GaussianRationalFiniteSum.sum_add (Γ := Γ) (times μ (barrierBody g)) (times μ (logBody g)) N x))
+  unfold GaussianRationalFiniteSum.termsEqual
+  ipra_enter [hi] with [hs] using [subst_sourceReady]
+  exact row_bridge g μ (var 0) _ hs (hn.allOpen.wk.impE hi)
 
 /-! ### The Mellin multiplier -/
 
@@ -173,9 +169,7 @@ theorem window_mellin_bridge (g : Grid) (p z B : PTm 1) (N x : PTm n)
           (GaussianRationalFiniteSum.sum (nodeBody g p z B) N x))
         (GaussianRationalFiniteSum.sum (times (mellinBody g p z B) (centreBody g)) N x) ≐
       qadd (GaussianRationalFiniteSum.sum (times (mellinBody g p z B) (barrierBody g)) N x)
-        (GaussianRationalFiniteSum.sum (times (mellinBody g p z B) (logBody g)) N x) := by
-  have h := sum_bridge g (mellinBody g p z B) N x hs hn
-  rw [prefix_is_node_body] at h
-  exact h
+        (GaussianRationalFiniteSum.sum (times (mellinBody g p z B) (logBody g)) N x) :=
+  sum_bridge g (mellinBody g p z B) N x hs hn
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.WindowBridgeSum
