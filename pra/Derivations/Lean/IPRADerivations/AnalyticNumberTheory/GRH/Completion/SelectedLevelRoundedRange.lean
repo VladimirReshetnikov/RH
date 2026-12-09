@@ -42,9 +42,9 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- Roots of a positive order preserve the order: `a^E ≤ c^E` with `1 ≤ E` gives `a ≤ c`. -/
 theorem root_le {a c E : PTm n} (hE : Γ ⊢[PRAAx] le one E)
-    (h : Γ ⊢[PRAAx] le (pw a E) (pw c E)) : Γ ⊢[PRAAx] le a c := by
-  have pos := Common.pos_of_one_le hE
-  exact pw_le_cancel (k := pred E)
+    (h : Γ ⊢[PRAAx] le (pw a E) (pw c E)) : Γ ⊢[PRAAx] le a c :=
+  let pos := Common.pos_of_one_le hE
+  pw_le_cancel (k := pred E)
     (le_congr (congrAp2 powF pos (.eqRefl a)) (congrAp2 powF pos (.eqRefl c)) h)
 
 /-- The rounded root of `U/V` lies between any `B` and twice any `C` whose `E`-th powers bracket
@@ -52,16 +52,12 @@ theorem root_le {a c E : PTm n} (hE : Γ ⊢[PRAAx] le one E)
 theorem round_up_between (U V E B C : PTm n)
     (hV : Γ ⊢[PRAAx] le one V) (hE : Γ ⊢[PRAAx] le one E) (hB : Γ ⊢[PRAAx] le one B)
     (lo : Γ ⊢[PRAAx] le (V*pw B E) U) (hi : Γ ⊢[PRAAx] le U (V*pw C E)) :
-    Γ ⊢[PRAAx] le B (roundUp U V E) ⋏ le (roundUp U V E) (two*C) := by
-  let L := roundUp U V E
-  have vPos := Common.pos_of_one_le hV
-  have hU : Γ ⊢[PRAAx] le V U :=
-    le_trans (le_congr (Common.mul_one_right V) (.eqRefl _) (mul_le_mul_left V (pw_one_le hB E))) lo
-  have below : Γ ⊢[PRAAx] le (V*pw B E) (V*pw L E) := le_trans lo (round_up_lower U V E hV hE)
-  have above : Γ ⊢[PRAAx] le (V*pw L E) (V*pw (two*C) E) :=
-    le_trans (round_up_factor_two U V E hU)
-      (le_congr (.eqRefl _) (by ipra_pow_eq) (mul_le_mul_left (pw two E) hi))
-  exact .andI (root_le hE (mul_le_cancel_at vPos below)) (root_le hE (mul_le_cancel_at vPos above))
+    Γ ⊢[PRAAx] le B (roundUp U V E) ⋏ le (roundUp U V E) (two*C) :=
+  let vPos := Common.pos_of_one_le hV
+  .andI (root_le hE (mul_le_cancel_at vPos (le_trans lo (round_up_lower U V E hV hE))))
+    (root_le hE (mul_le_cancel_at vPos (le_trans
+      (round_up_factor_two U V E (le_trans (by ipra_le! with [mul_le_mul_left V (pw_one_le hB E)]) lo))
+      (le_congr (.eqRefl _) (by ipra_pow_eq) (mul_le_mul_left (pw two E) hi)))))
 
 /-- The rounded interval is the dyadic window of width `W` started at the rounded root. -/
 theorem rounded_interval_of_start_supply (Q U V E W A : PTm n)
@@ -83,13 +79,13 @@ theorem window_range (b m W k A : PTm n)
     (hA : Γ ⊢[PRAAx] le (succ (num 13+succ k)) A) :
     Γ ⊢[PRAAx] le (pw two W) (pw b m) ⋏ le (two*pw b (num 24*m)) (pw two (pw W A)) := by
   have hW : Γ ⊢[PRAAx] le one W := by ipra_le! with [wide]
-  have hX : Γ ⊢[PRAAx] le one (pw W (num 13+succ k)) := by ipra_pow_le with [hW]
   have hY : Γ ⊢[PRAAx] le (pw W (num 13)*(num 24*m)) (num 96*pw W (num 13+succ k)) :=
-    le_congr (.eqRefl _) (by ipra_pow_eq) (mul_le_mul_left (pw W (num 13)) (mul_le_mul_left (num 24) rank))
-  have step : Γ ⊢[PRAAx] le (succ (pw W (num 13)*(num 24*m))) (num 97*pw W (num 13+succ k)) := by
-    ipra_le! with [hY, hX]
+    le_congr (.eqRefl _) (by ipra_pow_eq) (mul_le_mul_left _ (mul_le_mul_left (num 24) rank))
   have raise : Γ ⊢[PRAAx] le (succ (pw W (num 13)*(num 24*m))) (pw W A) :=
-    le_trans step (le_trans (mul_le_mul_right _ wide) (by ipra_pow_le with [hA, hW]))
+    le_trans (by ipra_le! with [hY, pw_one_le hW (num 13+succ k),
+        mul_le_mul_right (pw W (num 13+succ k)) wide] :
+        Γ ⊢[PRAAx] le _ (W*pw W (num 13+succ k)))
+      (by ipra_pow_le with [hA, hW])
   exact .andI (le_trans reserve (le_base_pw hm))
     (le_trans (mul_le_mul_left two (pw_le_pw (num 24*m) cap)) (by ipra_pow_le with [raise]))
 
