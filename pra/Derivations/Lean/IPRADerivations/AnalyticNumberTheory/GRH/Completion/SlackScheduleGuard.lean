@@ -49,7 +49,6 @@ open PrimeRemainderDyadicLaplaceQuadrature (Grid)
 open LeanProofs.IPRA.DiophantineNumberTheory.KhinchinReduced (sq_le_two_pow)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
 
 /-! ### The arithmetic of the guard -/
 
@@ -69,18 +68,15 @@ theorem slack_guard_arith (k m q b3 b4 B D E : PTm n)
     (hk : Γ ⊢[PRAAx] le k (num 5*q+num 4))
     (hq : Γ ⊢[PRAAx] le (num 52+num 4*(b3+b4)+E) q) :
     Γ ⊢[PRAAx] le (D*(D*(B+one))*unit (succ (k+two))) (pw two (num 7*q)) := by
-  have p21 := two_pow_21 (Γ := Γ) (n := n)
   have s1 : Γ ⊢[PRAAx] le D (pw two (num 21)*q) := by
-    ipra_le 262162*sl hk+786342*sl hq+38270314+2883736*𝔞 b3+3144856*𝔞 b4+786340*𝔞 E
-      with -natEq hD-2*natEq hm+𝔞 q*natEq p21
-  have s2 := mul_le_mul₂ s1 (mul_le_mul₂ s1 hB)
-  have h4 : Γ ⊢[PRAAx] le (num 4) q := by ipra_le sl hq+48+4*𝔞 b3+4*𝔞 b4+𝔞 E
-  have s5 := mul_le_mul_right (pw two b4) (mul_le_mul_left (pw two (num 42)) (sq_le_two_pow h4))
+    ipra_le! with [hk, hq, hD.eqTrans (congrMul (.eqRefl two) hm), two_pow_21 (Γ := Γ) (n := n)]
+  have s5 := mul_le_mul_right (pw two b4)
+    (mul_le_mul_left (pw two (num 42)) (sq_le_two_pow (by ipra_le! with [hq] : Γ ⊢[PRAAx] le (num 4) q)))
   have s7 : Γ ⊢[PRAAx] le (unit (succ (k+two))) (pw two (num 5*q+num 7)) := by
     unfold unit; ipra_pow_le with [hk]
-  have s9 := mul_le_mul₂ (le_trans s2 (le_congr (by ipra_pow_eq) (.eqRefl _) s5)) s7
-  have hexp : Γ ⊢[PRAAx] le (num 42+q+b4+(num 5*q+num 7)) (num 7*q) := by ipra_le sl hq+3+4*𝔞 b3+3*𝔞 b4+𝔞 E
-  exact le_trans s9 (by ipra_pow_le with [hexp])
+  exact le_trans (mul_le_mul₂ (le_trans (mul_le_mul₂ s1 (mul_le_mul₂ s1 hB))
+      (le_congr (by ipra_pow_eq) (.eqRefl _) s5)) s7)
+    (by ipra_pow_le with [(by ipra_le! with [hq] : Γ ⊢[PRAAx] le (num 42+q+b4+(num 5*q+num 7)) (num 7*q))])
 
 /-! ### The guard at one stage -/
 
@@ -92,21 +88,16 @@ theorem slack_guard_of_room (cap : PTm 2) (g : Grid) (ℓ : PTm 1) (t k x : PTm 
     (room : Γ ⊢[PRAAx] le (num 52+num 4*lengthSum (inst2 cap t x)+slackOffset g ℓ x) (quo k (num 5))) :
     Γ ⊢[PRAAx] truncationGuard (inst3 degreeProgram t (ap3 (demand cap (taylorSlack cap g ℓ)) t k x) x)
       (inst3 degreeProgram (succ t) k x) (inst2 cap t x) k := by
-  let B := inst2 cap t x
-  let q := quo k (num 5)
-  have hD := degree_succ (Γ := Γ) cap (taylorSlack cap g ℓ) t k x
-  have hm := half_degree_closed (Γ := Γ) cap g ℓ t k x
+  let B := inst2 cap t x; let q := quo k (num 5)
   have hB : Γ ⊢[PRAAx] le (B+one) (pw two (binaryLength (two*(two*(B+one))))) :=
-    le_trans (by ipra_le 3*𝔞 (B+one)) (binary_length_correct (two*(two*(B+one)))).andE₁
+    le_trans (by ipra_le!) (binary_length_correct (two*(two*(B+one)))).andE₁
   have hk : Γ ⊢[PRAAx] le k (num 5*q+num 4) := by
-    have h := Division.lt_mul_succ_quo (Γ := Γ) (x := k) five_succ
-    ipra_le sl h
-  have hq : Γ ⊢[PRAAx] le (num 52+num 4*(binaryLength (num 3*(B+one))+binaryLength (two*(two*(B+one))))+
-      slackOffset g ℓ x) q := room
-  have core := slack_guard_arith k _ q _ _ B _ _ hD hm hB hk hq
-  have back := Common.pos_of_one_le (le_trans (by ipra_le 51+4*𝔞 (lengthSum B)+𝔞 (slackOffset g ℓ x)) room)
+    ipra_le! with [(Division.lt_mul_succ_quo (Γ := Γ) (x := k) five_succ : Γ ⊢[PRAAx] le (succ k) (num 5*succ q))]
+  have back := Common.pos_of_one_le (by ipra_le! with [room] : Γ ⊢[PRAAx] le one q)
   unfold truncationGuard; rw [degree_at (succ t) k x]
-  exact le_congr (.eqRefl _) (congrAp2 powF (congrMul (.eqRefl _) back) (.eqRefl two)) core
+  exact le_congr (.eqRefl _) (congrAp2 powF (congrMul (.eqRefl _) back) (.eqRefl two))
+    (slack_guard_arith k _ q _ _ B _ _ (degree_succ cap (taylorSlack cap g ℓ) t k x)
+      (half_degree_closed cap g ℓ t k x) hB hk room)
 
 /-! ### The guard on the schedule -/
 
@@ -114,17 +105,14 @@ theorem slack_guard_of_room (cap : PTm 2) (g : Grid) (ℓ : PTm 1) (t k x : PTm 
 theorem slack_intermediate_room (c : PTm 1) (g : Grid) (ℓ : PTm 1) (t k x : PTm n) :
     Γ ⊢[PRAAx] le (num 52+num 4*lengthSum (capAt c x)+slackOffset g ℓ x)
       (quo (ap3 (demand (constantCap c) (taylorSlack (constantCap c) g ℓ)) (succ t) k x) (num 5)) := by
-  let B := capAt c x
   have hm := half_degree_closed (Γ := Γ) (constantCap c) g ℓ (succ t) k x
   rw [constant_cap_at] at hm
-  have hp := demand_at (Γ := Γ) (constantCap c) (taylorSlack (constantCap c) g ℓ) (succ t) k x
   have hq : Γ ⊢[PRAAx] quo (ap3 (demand (constantCap c) (taylorSlack (constantCap c) g ℓ)) (succ t) k x) (num 5) ≐
       num 2*halfDegree (constantCap c) (taylorSlack (constantCap c) g ℓ) (succ t) k x :=
-    Division.quo_eq_mul five_succ (hp.eqTrans (by ipra_ring))
+    Division.quo_eq_mul five_succ ((demand_at (constantCap c) (taylorSlack (constantCap c) g ℓ) (succ t) k x).eqTrans (by ipra_ring))
   refine le_congr (.eqRefl _) hq.eqSymm ?_
   unfold lengthSum
-  ipra_le 262162*𝔞 k+261628*𝔞 (binaryLength (num 3*(B+one)))+508*𝔞 (binaryLength (two*(two*(B+one))))+
-    1570770+𝔞 (slackOffset g ℓ x) with 2*natEq hm
+  ipra_le! with [hm]
 
 /-- The room at every stage `t < T`, from the lower bound on the final demand. -/
 theorem slack_stage_room (c : PTm 1) (g : Grid) (ℓ : PTm 1) (T P x t : PTm n) (ht : Γ ⊢[PRAAx] lt t T)
@@ -158,11 +146,10 @@ theorem slack_truncation_on_schedule (c : PTm 1) (g : Grid) (ℓ : PTm 1) (T P x
           (succ (var 0)) (Syn.shift x))) := by
   unfold onSchedule
   ipra_enter [ht] with [final] using [subst_lengthSum, subst_slackOffset]
-  have room := slack_stage_room c g ℓ (Syn.shift T) (Syn.shift P) (Syn.shift x) (var 0) ht final
   exact slack_guard_of_room (constantCap c) g ℓ (var 0)
     (horizon (demand (constantCap c) (taylorSlack (constantCap c) g ℓ)) (Syn.shift T) (Syn.shift P) (succ (var 0))
       (Syn.shift x)) (Syn.shift x)
-    (by rw [constant_cap_at]; exact room)
+    (by rw [constant_cap_at]; exact slack_stage_room c g ℓ (Syn.shift T) (Syn.shift P) (Syn.shift x) (var 0) ht final)
 
 #print axioms slack_guard_of_room
 #print axioms slack_truncation_on_schedule

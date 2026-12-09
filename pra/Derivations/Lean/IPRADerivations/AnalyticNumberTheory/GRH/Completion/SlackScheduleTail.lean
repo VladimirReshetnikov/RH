@@ -52,7 +52,6 @@ open SlackScheduleFactorial (tail_numerator_dyadic)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
 
 /-- `|∑_{K ≤ l < K+k} q^l/l!| ≤ 2 · 2^-K` for `|q| ≤ U` and `16 U ≤ K`. -/
 theorem tail_dyadic (q U K k : PTm n) (hq : Γ ⊢[PRAAx] bounded q U one)
@@ -72,9 +71,8 @@ theorem taylor_tail_precision (q U K s k : PTm n) (hq : Γ ⊢[PRAAx] bounded q 
     (hK : Γ ⊢[PRAAx] le (num 16*U+s+one) K) :
     Γ ⊢[PRAAx] distanceBounded (truncatedExp q (K+k)) (truncatedExp q K) one (unit s) :=
   bounded_radius_mono _ _ _ _ _ (pw_one_le Common.one_le_two K) (unit_positive s)
-    (by have hK' : Γ ⊢[PRAAx] le (succ s) K := by ipra_le sl hK+16*𝔞 U
-        unfold unit; ipra_pow_le with [hK'])
-    (taylor_tail q U K k hq (le_trans (by ipra_le 𝔞 s+1) hK))
+    (by unfold unit; ipra_pow_le with [(by ipra_le! with [hK] : Γ ⊢[PRAAx] le (succ s) K)])
+    (taylor_tail q U K k hq (by ipra_le! with [hK]))
 
 /-- On the slack schedule: for `j ≤ d'` and `|q| ≤ R`, the truncation of order `K_j = (d+1) ∸ j`
 of the exponential series at `q` is within `2^-s` of every longer truncation. -/

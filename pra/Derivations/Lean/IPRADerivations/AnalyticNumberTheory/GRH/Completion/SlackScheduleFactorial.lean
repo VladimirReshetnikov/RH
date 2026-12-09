@@ -39,16 +39,14 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Primes (fact_pos)
 open ExponentialTail (tsum ratio_inv)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
 
 /-! ### `(1 + 1/m)^j ≤ m/(m - j)` -/
 
 private theorem shrink_large {m j : PTm n} (h : Γ ⊢[PRAAx] le (succ j) m) :
     Γ ⊢[PRAAx] le (succ m*monus m (succ j)) (m*monus m j) := by
   have e := eq_add_of_le h
-  have u : Γ ⊢[PRAAx] monus m j ≐ succ (monus m (succ j)) :=
-    (congrMonus (e.eqTrans (by ipra_ring)) (.eqRefl j)).eqTrans (add_monus _ _)
-  ipra_rw [u]; ipra_le 𝔞 j+1 with natEq e
+  ipra_rw [(congrMonus (e.eqTrans (by ipra_ring : Γ ⊢[PRAAx] succ j+monus m (succ j) ≐ succ (monus m (succ j))+j)) (.eqRefl j)).eqTrans (add_monus _ _)]
+  ipra_le! with [e]
 
 /-- `(m+1)(m ∸ (j+1)) ≤ m (m ∸ j)`. -/
 theorem shrink (m j : PTm n) : Γ ⊢[PRAAx] le (succ m*monus m (succ j)) (m*monus m j) := by
@@ -83,28 +81,23 @@ theorem power_ratio_inv (m j : PTm n) : Γ ⊢[PRAAx] le (pw (succ m) j*monus m 
 theorem ratio_power_large (m : PTm n) (h : Γ ⊢[PRAAx] le two m) :
     Γ ⊢[PRAAx] le (pw (succ m) m) (num 8*pw m m) := by
   have hd : Γ ⊢[PRAAx] (two : PTm n) ≐ succ one := .eqRefl _
-  let a := quo m two
-  let b := monus m a
+  let a := quo m two; let b := monus m a
   have h2a : Γ ⊢[PRAAx] le (two*a) m := Division.mul_quo_le hd
   have hlt : Γ ⊢[PRAAx] lt m (two*succ a) := Division.lt_mul_succ_quo hd
-  have ha1 : Γ ⊢[PRAAx] le one a := Division.le_quo_of_mul_le hd (by ipra_le sl h)
-  have ham : Γ ⊢[PRAAx] le a m := by ipra_le sl h2a+𝔞 a
+  have ha1 : Γ ⊢[PRAAx] le one a := Division.le_quo_of_mul_le hd (by ipra_le! with [h])
+  have ham : Γ ⊢[PRAAx] le a m := by ipra_le! with [h2a]
   have em : Γ ⊢[PRAAx] m ≐ a+b := eq_add_of_le ham
-  have hab : Γ ⊢[PRAAx] le a b := by ipra_le sl h2a with -natEq em
-  have hb2 : Γ ⊢[PRAAx] le b (two*a) := by ipra_le sl hlt+sl ha1 with natEq em
+  have hab : Γ ⊢[PRAAx] le a b := by ipra_le! with [h2a, em]
+  have hb2 : Γ ⊢[PRAAx] le b (two*a) := by
+    ipra_le! with [(hlt : Γ ⊢[PRAAx] le (succ m) (two*succ a)), ha1, em]
   have mb : Γ ⊢[PRAAx] monus m b ≐ a := (congrMonus em (.eqRefl b)).eqTrans (add_monus a b)
-  have i1 : Γ ⊢[PRAAx] le (pw (succ m) a*b) (pw m (succ a)) := power_ratio_inv m a
-  have i2 : Γ ⊢[PRAAx] le (pw (succ m) b*a) (pw m (succ b)) :=
-    le_congr (congrMul (.eqRefl _) mb) (.eqRefl _) (power_ratio_inv m b)
   have key : Γ ⊢[PRAAx] le (pw (succ m) m*(a*b)) (pw m m*(m*m)) :=
     le_congr (by ipra_pow_eq with [em]) (by ipra_pow_eq with [em])
-      (le_trans (mul_le_mul_right _ i1) (mul_le_mul_left _ i2))
-  have sq : Γ ⊢[PRAAx] le (m*m) (num 8*(a*b)) := by
-    ipra_le 𝔞 a*sl hab+𝔞 b*sl hb2+3*𝔞 a*𝔞 b with -(𝔞 m+𝔞 a+𝔞 b)*natEq em
-  have final : Γ ⊢[PRAAx] le (m*m*pw (succ m) m) (m*m*(num 8*pw m m)) := by
-    ipra_le 8*sl key+𝔞 (pw (succ m) m)*sl sq
-  have pos : Γ ⊢[PRAAx] le one (m*m) := by ipra_le sl h*𝔞 m+2*sl h+3
-  exact mul_le_cancel_at (Common.pos_of_one_le pos) final
+      (le_trans (mul_le_mul_right _ (power_ratio_inv m a))
+        (mul_le_mul_left _ (le_congr (congrMul (.eqRefl _) mb) (.eqRefl _) (power_ratio_inv m b))))
+  have sq : Γ ⊢[PRAAx] le (m*m) (num 8*(a*b)) := by ipra_le! with [hab, hb2, em]
+  exact mul_le_cancel_at (Common.pos_of_one_le (by ipra_le! with [h] : Γ ⊢[PRAAx] le one (m*m)))
+    (by ipra_le! with [key, sq])
 
 /-- `(m+1)^m ≤ 8 m^m`. -/
 theorem ratio_power (m : PTm n) : Γ ⊢[PRAAx] le (pw (succ m) m) (num 8*pw m m) := by
@@ -148,13 +141,9 @@ theorem dyadic_power_le_factorial (U K : PTm n) (hK : Γ ⊢[PRAAx] le (num 16*U
 
 /-- `∑_{K ≤ l < K+k} U^l/l! ≤ 2 · 2^-K` for `16 U ≤ K`: `tsum K U k · 2^K ≤ 2 (K+k)!`. -/
 theorem tail_numerator_dyadic (U K k : PTm n) (hK : Γ ⊢[PRAAx] le (num 16*U) K) :
-    Γ ⊢[PRAAx] le (tsum K U k*pw two K) (two*fact (K+k)) := by
-  have h2 : Γ ⊢[PRAAx] le (U+U) K := le_trans (by ipra_le 14*𝔞 U) hK
-  have ti := ratio_inv h2 k
-  have l4 := dyadic_power_le_factorial U K hK
-  have core : Γ ⊢[PRAAx] le (fact K*(tsum K U k*pw two K)) (fact K*(two*fact (K+k))) := by
-    ipra_le 𝔞 (pw two K)*sl ti+2*𝔞 (fact (K+k))*sl l4+2*𝔞 (pw two K)*𝔞 (pw U (K+k))*𝔞 (fact K)
-  exact mul_le_cancel_at (fact_pos K) core
+    Γ ⊢[PRAAx] le (tsum K U k*pw two K) (two*fact (K+k)) :=
+  mul_le_cancel_at (fact_pos K)
+    (by ipra_le! with [ratio_inv (by ipra_le! with [hK] : Γ ⊢[PRAAx] le (U+U) K) k, dyadic_power_le_factorial U K hK])
 
 #print axioms power_ratio_inv
 #print axioms ratio_power

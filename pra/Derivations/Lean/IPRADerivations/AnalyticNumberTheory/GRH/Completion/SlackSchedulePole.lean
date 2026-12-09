@@ -71,7 +71,6 @@ open SlackScheduleProgram (taylorSlack slackOffset)
 open SlackScheduleGuard (slack_truncation_on_schedule)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
 
 /-- The finite pole argument from the per-node kernel recentring, for an arbitrary cap program and
 an arbitrary slack program, with the truncation guard as a hypothesis on the schedule. -/
@@ -129,25 +128,17 @@ theorem slack_node_pole_contradiction (g : Grid) (phase cap : PTm 2) (extra G : 
         (pairT (succ (inst3 degreeProgram T P x)) (pairT T x)))
       (succ (two*(B+one))) one) :
     Γ ⊢[PRAAx] φ := by
-  have recentring : Γ ⊢[PRAAx] onSchedule T
-      (chartRecentring (weightBody g) (argumentBody g)
-        (inst3 (windowProgram g cap) (succ (var 0)) (horizon (demand cap extra) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x))
-        (inst3 degreeProgram (var 0) (ap3 (demand cap extra) (var 0) (horizon (demand cap extra) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x)) (Syn.shift x))
-        (inst3 degreeProgram (succ (var 0)) (horizon (demand cap extra) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x))
-        (pairT (var 0) (Syn.shift x)) (pairT (succ (var 0)) (Syn.shift x))
-        (horizon (demand cap extra) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x))) := by
-    refine .allI (.impI ?_)
-    have dens := density.allOpen.wk.impE Prf.hyp0
-    have pos := positive_grid g _ _ dens.andE₁ dens.andE₂
-    have hMN := window_guard (Γ := lt (var 0) (Syn.shift T) :: Γ.map Fm.shift) g cap extra (var 0)
-      (horizon (demand cap extra) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x)
-    exact recentring_of_kernel _ _ _ _ _ _ _ _ (degree_order cap extra (var 0) _ (Syn.shift x))
-      (kernel_of_coefficients _ _ _ _ _ _ _ _
-        (coefficients_of_nodes _ _ _ _ _ _ _ _ _ (positive_terms_mono _ _ _ _ hMN pos.andE₁)
-          (positive_terms_mono _ _ _ _ hMN pos.andE₂) (agree.allOpen.wk.impE Prf.hyp0)
-          (caps.allOpen.wk.impE Prf.hyp0) (nodes.allOpen.wk.impE Prf.hyp0)))
-  exact wide_pole_contradiction g phase cap extra G T P x B φ density germs guards truncation recentring
-    hC₀ initial hs hn hC hcan germ hP hc witness
+  refine wide_pole_contradiction g phase cap extra G T P x B φ density germs guards truncation
+    (.allI (.impI ?_)) hC₀ initial hs hn hC hcan germ hP hc witness
+  have dens := density.allOpen.wk.impE Prf.hyp0
+  have pos := positive_grid g _ _ dens.andE₁ dens.andE₂
+  have hMN := window_guard (Γ := lt (var 0) (Syn.shift T) :: Γ.map Fm.shift) g cap extra (var 0)
+    (horizon (demand cap extra) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x)
+  exact recentring_of_kernel _ _ _ _ _ _ _ _ (degree_order cap extra (var 0) _ (Syn.shift x))
+    (kernel_of_coefficients _ _ _ _ _ _ _ _
+      (coefficients_of_nodes _ _ _ _ _ _ _ _ _ (positive_terms_mono _ _ _ _ hMN pos.andE₁)
+        (positive_terms_mono _ _ _ _ hMN pos.andE₂) (agree.allOpen.wk.impE Prf.hyp0)
+        (caps.allOpen.wk.impE Prf.hyp0) (nodes.allOpen.wk.impE Prf.hyp0)))
 
 /-- The finite pole argument from the per-node kernel recentring on the schedule with the constant
 cap `c(x)` and the Taylor slack `taylorSlack (constantCap c) g ℓ`, at the precision
@@ -199,12 +190,10 @@ theorem taylor_node_pole_contradiction (g : Grid) (phase : PTm 2) (c ℓ : PTm 1
       (sum (phaseBody phase (weightBody g) (argumentBody g)) (inst3 (windowProgram g (constantCap c)) T P x)
         (pairT (succ (inst3 degreeProgram T P x)) (pairT T x)))
       (succ (two*(B+one))) one) :
-    Γ ⊢[PRAAx] φ := by
-  have hP : Γ ⊢[PRAAx] le (num 5) P :=
-    le_trans (by ipra_le 255+20*𝔞 (lengthSum (capAt c x))+5*𝔞 (slackOffset g ℓ x)) final
-  exact slack_node_pole_contradiction g phase (constantCap c) (taylorSlack (constantCap c) g ℓ) G T P x B (capAt ℓ x) φ
+    Γ ⊢[PRAAx] φ :=
+  slack_node_pole_contradiction g phase (constantCap c) (taylorSlack (constantCap c) g ℓ) G T P x B (capAt ℓ x) φ
     density germs guards (slack_truncation_on_schedule c g ℓ T P x final) nodes agree caps hC₀ initial hs hn hC
-    hcan germ hP hc witness
+    hcan germ (by ipra_le! with [final] : Γ ⊢[PRAAx] le (num 5) P) hc witness
 
 #print axioms slack_node_pole_contradiction
 #print axioms taylor_node_pole_contradiction

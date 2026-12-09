@@ -55,7 +55,6 @@ open PrimeRemainderDyadicLaplaceQuadrature (Grid)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
 
 /-! ### The programs -/
 
@@ -121,20 +120,14 @@ theorem degree_gap (cap : PTm 2) (g : Grid) (ℓ : PTm 1) (t k x : PTm n) :
         inst3 degreeProgram (succ t) k x)
       (succ (inst3 degreeProgram t (ap3 (demand cap (taylorSlack cap g ℓ)) t k x) x)) := by
   have hd := degree_succ (Γ := Γ) cap (taylorSlack cap g ℓ) t k x
-  unfold halfDegree at hd
-  rw [taylor_slack_at] at hd
-  have ha := succ_pred_le (Γ := Γ) (quo k (num 5))
-  have hb := Division.mul_quo_le (Γ := Γ) (x := k) five_succ
-  rw [degree_at (succ t) k x]
-  unfold taylorRadius nodePrecision
-  unfold slackOffset at hd
-  ipra_le 2*sl ha+sl hb+3*𝔞 (quo k (num 5))+𝔞 (capAt ℓ x)+1 with natEq hd
+  unfold halfDegree at hd; rw [taylor_slack_at] at hd; unfold slackOffset at hd
+  rw [degree_at (succ t) k x]; unfold taylorRadius nodePrecision
+  ipra_le! with [hd, succ_pred_le (Γ := Γ) (quo k (num 5)), Division.mul_quo_le (Γ := Γ) (x := k) five_succ]
 
 /-- `X + j ≤ a` gives `X ≤ a ∸ j`. -/
-theorem le_monus_of_add_le {X j a : PTm n} (h : Γ ⊢[PRAAx] le (X+j) a) : Γ ⊢[PRAAx] le X (monus a j) := by
-  have e : Γ ⊢[PRAAx] a ≐ (X+monus a (X+j))+j := (eq_add_of_le h).eqTrans (by ipra_ring)
-  have m : Γ ⊢[PRAAx] monus a j ≐ X+monus a (X+j) := (congrMonus e (.eqRefl j)).eqTrans (add_monus _ _)
-  exact le_congr (.eqRefl _) m.eqSymm (le_add_right X _)
+theorem le_monus_of_add_le {X j a : PTm n} (h : Γ ⊢[PRAAx] le (X+j) a) : Γ ⊢[PRAAx] le X (monus a j) :=
+  le_congr (.eqRefl _) ((congrMonus ((eq_add_of_le h).eqTrans (by ipra_ring : Γ ⊢[PRAAx] (X+j)+monus a (X+j) ≐ (X+monus a (X+j))+j)) (.eqRefl j)).eqTrans (add_monus _ _)).eqSymm
+    (le_add_right X _)
 
 /-- For every `j ≤ d'`, the truncation order `K_j = (d+1) ∸ j` of the node rows is at least
 `16 R + s + 1`. -/
