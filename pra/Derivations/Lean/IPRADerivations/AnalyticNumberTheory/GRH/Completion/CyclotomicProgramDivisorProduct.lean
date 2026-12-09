@@ -53,9 +53,7 @@ theorem table_good_formula (T L : PTm n) : formula (tableGoodSyntax T L) = table
 
 theorem table_good_at (T L d : PTm n) (h : Γ ⊢[PRAAx] tableGood T L) (hd : Γ ⊢[PRAAx] lt d L) :
     Γ ⊢[PRAAx] goodList (entry T d) := by
-  have rule : Γ ⊢[PRAAx] lt d L ⟶ goodList (entry T d) := by
-    simpa [tableGood] using h.allE d
-  exact .impE rule hd
+  ipra_elim h at d with [hd] using [tableGood]
 
 /-! ### The program -/
 
@@ -92,17 +90,15 @@ theorem step_congr {T T' m m' d A : PTm n} (hT : Γ ⊢[PRAAx] T ≐ T') (hm : �
     with [hT, hm, Prf.eqRefl d, Prf.eqRefl A]
 
 theorem stage_zero (T m : PTm n) : Γ ⊢[PRAAx] divisorStage T m zero ≐ singleton scalarOne := by
-  have e := rec2_zero (Γ := Γ) divisorInitial divisorStepBody (pairT T m)
-  simp only [divisorInitial, GaussianRationalMonicReduction.subst_singleton,
-    RationalGaussianEmbedding.subst_scalarOne] at e
-  exact e
+  simpa only [divisorStage, divisorStageF, divisorInitial, GaussianRationalMonicReduction.subst_singleton,
+    RationalGaussianEmbedding.subst_scalarOne] using rec2_zero (Γ := Γ) divisorInitial divisorStepBody (pairT T m)
 
 theorem stage_succ (T m d : PTm n) :
     Γ ⊢[PRAAx] divisorStage T m (succ d) ≐ divisorStep T m d (divisorStage T m d) := by
   have e : Γ ⊢[PRAAx] divisorStage T m (succ d) ≐
       app divisorStepF ![fstT (pairT T m), sndT (pairT T m), d, divisorStage T m d] :=
     rec2_succ_app divisorInitial divisorStepF ![fstT (var 2), sndT (var 2), var 0, var 1] d (pairT T m) _
-      (by funext i; fin_cases i <;> simp <;> rfl)
+      (by funext i; fin_cases i <;> simp; all_goals rfl)
   exact e.eqTrans ((step_program _ _ _ _).eqTrans (step_congr (fst_pair T m) (snd_pair T m)))
 
 /-! ### Good products -/
@@ -117,17 +113,17 @@ theorem unit_good : Γ ⊢[PRAAx] goodList (singleton (scalarOne : PTm n)) := by
 
 theorem step_good (T m d A : PTm n) (hT : Γ ⊢[PRAAx] tableGood T m) (hd : Γ ⊢[PRAAx] lt d m)
     (hA : Γ ⊢[PRAAx] goodList A) : Γ ⊢[PRAAx] goodList (divisorStep T m d A) := by
-  refine .orE (zero_or_succ d) ?_ ?_
+  ipra_cases zero_or_succ d as [hd0, hds] with [hT, hd, hA]
   · exact good_congr (RationalArithmetic.select_zero _ _ _
-      ((Common.congrSg Prf.hyp0).eqTrans Signum.sg_zero)).eqSymm hA.wk
+      ((Common.congrSg hd0).eqTrans Signum.sg_zero)).eqSymm hA
   · refine good_congr (RationalArithmetic.select_one _ _ _
-      ((Common.congrSg Prf.hyp0).eqTrans (Signum.sg_succ _))).eqSymm ?_
-    refine .orE (zero_or_succ (rem m d)) ?_ ?_
+      ((Common.congrSg hds).eqTrans (Signum.sg_succ _))).eqSymm ?_
+    ipra_cases zero_or_succ (rem m d) as [hr0, hrs] with [hT, hd, hA]
     · exact good_congr (RationalArithmetic.select_zero _ _ _
-        ((Common.congrSg Prf.hyp0).eqTrans Signum.sg_zero)).eqSymm
-        (product_good A (entry T d) hA.wk.wk (table_good_at T m d hT.wk.wk hd.wk.wk))
+        ((Common.congrSg hr0).eqTrans Signum.sg_zero)).eqSymm
+        (product_good A (entry T d) hA (table_good_at T m d hT hd))
     · exact good_congr (RationalArithmetic.select_one _ _ _
-        ((Common.congrSg Prf.hyp0).eqTrans (Signum.sg_succ _))).eqSymm hA.wk.wk
+        ((Common.congrSg hrs).eqTrans (Signum.sg_succ _))).eqSymm hA
 
 /-- The invariant of the fold. -/
 def stageGood (T m d : PTm n) : Fm PTm n := le d m ⟶ goodList (divisorStage T m d)
@@ -141,11 +137,9 @@ theorem stage_base (T m : PTm n) : Γ ⊢[PRAAx] stageGood T m zero :=
   .impI (good_congr (stage_zero T m).eqSymm unit_good)
 
 theorem stage_step (T m d : PTm n) (hT : Γ ⊢[PRAAx] tableGood T m)
-    (ih : Γ ⊢[PRAAx] stageGood T m d) : Γ ⊢[PRAAx] stageGood T m (succ d) := by
-  refine .impI ?_
-  have prev : le (succ d) m :: Γ ⊢[PRAAx] goodList (divisorStage T m d) :=
-    .impE ih.wk (le_trans (le_succ_self _) Prf.hyp0)
-  exact good_congr (stage_succ T m d).eqSymm (step_good T m d _ hT.wk Prf.hyp0 prev)
+    (ih : Γ ⊢[PRAAx] stageGood T m d) : Γ ⊢[PRAAx] stageGood T m (succ d) :=
+  .impI (good_congr (stage_succ T m d).eqSymm
+    (step_good T m d _ hT.wk Prf.hyp0 (.impE ih.wk (le_trans (le_succ_self _) Prf.hyp0))))
 
 /-- Every stage of the fold of a table of good lists is good. -/
 theorem stage_good (T m d : PTm n) (hT : Γ ⊢[PRAAx] tableGood T m) (hd : Γ ⊢[PRAAx] le d m) :
@@ -162,9 +156,7 @@ theorem stage_good (T m d : PTm n) (hT : Γ ⊢[PRAAx] tableGood T m) (hd : Γ �
     · simp only [S, stage_good_formula, subst_stageGood, Syn.subst_var, Syn.repl_zero,
         subst_repl_shift]
       exact stage_step _ _ _ ts.wk Prf.hyp0
-  have at_d : Γ ⊢[PRAAx] stageGood T m d := by
-    ipra_elim all at d using [subst_stageGood]
-  exact .impE at_d hd
+  exact .impE (by ipra_elim all at d using [subst_stageGood, stageGood]) hd
 
 /-- **The divisor product of a table of good lists is good.** -/
 theorem divisor_product_good (T m : PTm n) (hT : Γ ⊢[PRAAx] tableGood T m) :

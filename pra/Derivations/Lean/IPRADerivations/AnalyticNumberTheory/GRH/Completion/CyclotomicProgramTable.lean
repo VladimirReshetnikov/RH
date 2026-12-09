@@ -87,25 +87,20 @@ theorem step_program (T N : PTm n) : Γ ⊢[PRAAx] app tableStepF ![T, N] ≐ ta
   simpa [tableStepF] using toPR_eq (Γ := Γ) (tableStep (var 0) (var 1) : PTm 2) ![T, N]
 
 theorem table_zero : Γ ⊢[PRAAx] table (zero : PTm n) ≐ singleton (singleton scalarOne) := by
-  have e := rec2_zero (Γ := Γ) tableInitial tableBody (zero : PTm n)
-  simp only [tableInitial, GaussianRationalMonicReduction.subst_singleton,
-    RationalGaussianEmbedding.subst_scalarOne] at e
-  exact e
+  simpa only [table, tableF, tableInitial, GaussianRationalMonicReduction.subst_singleton,
+    RationalGaussianEmbedding.subst_scalarOne] using rec2_zero (Γ := Γ) tableInitial tableBody (zero : PTm n)
 
 theorem table_succ (N : PTm n) : Γ ⊢[PRAAx] table (succ N) ≐ tableStep (table N) N := by
   have e : Γ ⊢[PRAAx] table (succ N) ≐ app tableStepF ![table N, N] :=
     rec2_succ_app tableInitial tableStepF ![var 1, var 0] N zero _
-      (by funext i; fin_cases i <;> simp <;> rfl)
+      (by funext i; fin_cases i <;> simp; all_goals rfl)
   exact e.eqTrans (step_program _ _)
 
 theorem table_length (N : PTm n) : Γ ⊢[PRAAx] length (table N) ≐ succ N := by
-  have all : Γ ⊢[PRAAx] .all (length (table (var 0)) ≐ succ (var 0)) := by
-    ipra_qfind [subst_length, subst_table]
-    · exact (congrFst table_zero).eqTrans (singleton_length _)
-    · exact (congrFst (table_succ (var 0))).eqTrans ((append_length _ _).eqTrans
-        ((congrAdd Prf.hyp0 (singleton_length _)).eqTrans (by ipra_ring)))
-  simpa only [Fm.subst_eq, subst_length, subst_table, PTm.subst_succ, Syn.subst_var, Syn.inst_zero,
-    Syn.subst_inst_shift] using all.allE N
+  ipra_induct N using [subst_length, subst_table]
+  · exact (congrFst table_zero).eqTrans (singleton_length _)
+  · exact (congrFst (table_succ (var 0))).eqTrans ((append_length _ _).eqTrans
+      ((congrAdd Prf.hyp0 (singleton_length _)).eqTrans (by ipra_ring)))
 
 /-- The last entry of `table (N+1)`. -/
 theorem table_last (N : PTm n) : Γ ⊢[PRAAx] entry (table (succ N)) (succ N) ≐
@@ -123,40 +118,28 @@ theorem table_earlier (N d : PTm n) (hd : Γ ⊢[PRAAx] le d N) :
     (append_left (lt_congr (.eqRefl _) (table_length N).eqSymm ((succ_monus_succ _ _).eqTrans hd)))
 
 theorem entry_base (d : PTm n) :
-    Γ ⊢[PRAAx] le d zero ⟶ entry (table zero) d ≐ entry (table d) d := by
-  refine .impI ?_
-  have d0 : le d zero :: Γ ⊢[PRAAx] d ≐ zero := le_antisymm Prf.hyp0 (zero_le _)
-  exact entry_congr (congrAp2 tableF d0.eqSymm (.eqRefl _)) (.eqRefl _)
+    Γ ⊢[PRAAx] le d zero ⟶ entry (table zero) d ≐ entry (table d) d :=
+  .impI (entry_congr (congrAp2 tableF (le_antisymm Prf.hyp0 (zero_le _)).eqSymm (.eqRefl _)) (.eqRefl _))
 
 theorem entry_step (N d : PTm n)
     (ih : Γ ⊢[PRAAx] le d N ⟶ entry (table N) d ≐ entry (table d) d) :
     Γ ⊢[PRAAx] le d (succ N) ⟶ entry (table (succ N)) d ≐ entry (table d) d := by
-  refine .impI ?_
-  refine .orE (lt_or_le d (succ N)) ?_ ?_
-  · have below : lt d (succ N) :: le d (succ N) :: Γ ⊢[PRAAx] le d N :=
-      (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
-    exact (table_earlier _ _ below).eqTrans (.impE ih.wk.wk below)
-  · have same : le (succ N) d :: le d (succ N) :: Γ ⊢[PRAAx] d ≐ succ N := le_antisymm Prf.hyp1 Prf.hyp0
-    exact entry_congr (congrAp2 tableF same.eqSymm (.eqRefl _)) (.eqRefl _)
+  ipra_enter [hle] with [ih]
+  ipra_cases lt_or_le d (succ N) as [hlt, hge] with [hle, ih]
+  · have below := (succ_monus_succ _ _).eqSymm.eqTrans hlt
+    exact (table_earlier _ _ below).eqTrans (.impE ih below)
+  · exact entry_congr (congrAp2 tableF (le_antisymm hle hge).eqSymm (.eqRefl _)) (.eqRefl _)
 
 /-- **The table reads the computed lists**: `entry (table N) d = cyclotomicList d` for `d ≤ N`. -/
 theorem table_entry (N d : PTm n) (hd : Γ ⊢[PRAAx] le d N) :
     Γ ⊢[PRAAx] entry (table N) d ≐ cyclotomicList d := by
-  let S : BFm (n+1) := .imp (BFm.le (Syn.shift d) (var 0))
-    (.eq (entry (table (var 0)) (Syn.shift d)) (entry (table (Syn.shift d)) (Syn.shift d)))
-  have all : Γ ⊢[PRAAx] .all (le (Syn.shift d) (var 0) ⟶
-      entry (table (var 0)) (Syn.shift d) ≐ entry (table (Syn.shift d)) (Syn.shift d)) := by
-    change Γ ⊢[PRAAx] .all (formula S)
-    apply Foundations.BoundedSyntaxInduction.induction S
-    · simp only [S, formula, BFm.le, Fm.subst_imp, Fm.subst_eq, PTm.subst_monus, subst_entry,
-        subst_table, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift, PTm.subst_zero]
-      exact entry_base d
-    · simp only [S, formula, BFm.le, Fm.subst_imp, Fm.subst_eq, PTm.subst_monus, subst_entry,
-        subst_table, Syn.subst_var, Syn.repl_zero, subst_repl_shift, PTm.subst_zero]
-      exact entry_step (var 0) (Syn.shift d) Prf.hyp0
+  have sh : Syn.shift (entry (table d) d) = entry (table (Syn.shift d)) (Syn.shift d) := by
+    simp only [Syn.shift, subst_entry, subst_table]
   have at_N : Γ ⊢[PRAAx] le d N ⟶ entry (table N) d ≐ entry (table d) d := by
-    simpa only [Fm.subst_imp, Fm.subst_eq, subst_le, subst_entry, subst_table, Syn.subst_var,
-      Syn.inst_zero, Syn.subst_inst_shift] using all.allE N
+    ipra_induct N using [subst_entry, subst_table, subst_le]
+    · exact entry_base d
+    · rw [sh]
+      exact entry_step (var 0) (Syn.shift d) Prf.hyp0
   exact .impE at_N hd
 
 /-- **The recursion equation.** `Φ_(N+1)` is the quotient of `X^(N+1) − 1` by the product of the
@@ -181,11 +164,10 @@ theorem table_good_step (N : PTm n) (ih : Γ ⊢[PRAAx] tableGood (table N) (suc
       (cyclotomic_step_good _ N (divisor_product_good (table N) (succ N) ih))
   unfold tableGood
   ipra_enter [hd] with [ih, last]
-  refine .orE (lt_or_le (var 0) (succ (Syn.shift N))) ?_ ?_
-  · exact good_congr (table_earlier _ _ ((succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0)).eqSymm
-      (table_good_at _ _ _ ih.wk Prf.hyp0)
-  · have same := le_antisymm ((succ_monus_succ _ _).eqSymm.eqTrans hd.wk) Prf.hyp0
-    exact good_congr (entry_congr (.eqRefl _) same.eqSymm) last.wk
+  ipra_cases lt_or_le (var 0) (succ (Syn.shift N)) as [hlt, hge] with [hd, ih, last]
+  · exact good_congr (table_earlier _ _ ((succ_monus_succ _ _).eqSymm.eqTrans hlt)).eqSymm
+      (table_good_at _ _ _ ih hlt)
+  · exact good_congr (entry_congr (.eqRefl _) (le_antisymm ((succ_monus_succ _ _).eqSymm.eqTrans hd) hge).eqSymm) last
 
 /-- **Every list of the table is good.** -/
 theorem table_good (N : PTm n) : Γ ⊢[PRAAx] tableGood (table N) (succ N) := by
@@ -199,8 +181,7 @@ theorem table_good (N : PTm n) : Γ ⊢[PRAAx] tableGood (table N) (succ N) := b
     · simp only [S, table_good_formula, subst_tableGood, subst_table, PTm.subst_succ, Syn.subst_var,
         Syn.repl_zero]
       exact table_good_step _ Prf.hyp0
-  simpa only [subst_tableGood, subst_table, PTm.subst_succ, Syn.subst_var, Syn.inst_zero,
-    Syn.subst_inst_shift] using all.allE N
+  ipra_elim all at N using [subst_tableGood, subst_table, PTm.subst_succ]
 
 theorem cyclotomic_list_good (N : PTm n) : Γ ⊢[PRAAx] goodList (cyclotomicList N) :=
   table_good_at _ _ _ (table_good N) (le_refl _)

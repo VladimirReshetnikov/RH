@@ -62,9 +62,7 @@ theorem good_formula (C : PTm n) : formula (goodSyntax C) = goodList C := rfl
 
 theorem good_congr {C D : PTm n} (h : Γ ⊢[PRAAx] C ≐ D) (hC : Γ ⊢[PRAAx] goodList C) :
     Γ ⊢[PRAAx] goodList D := by
-  have out := Prf.eqSubst (Γ := Γ) (goodList (var 0) : Fm PTm 1) ![C] ![D]
-    (fun i => by fin_cases i; exact h) (by simpa using hC)
-  simpa using out
+  ipra_eqSubst (goodList (var 0) : Fm PTm (n+1)) using h, hC
 
 theorem good_positive {C : PTm n} (hC : Γ ⊢[PRAAx] goodList C) :
     Γ ⊢[PRAAx] length C ≐ succ (pred (length C)) :=
@@ -89,10 +87,9 @@ theorem tail_rows_length (C : PTm n) : Γ ⊢[PRAAx] length (tailRows C) ≐ pre
 
 theorem tail_row_lookup (C r : PTm n) (hr : Γ ⊢[PRAAx] lt r (pred (length C))) :
     Γ ⊢[PRAAx] entry (tailRows C) r ≐ singleton (entry C (succ r)) := by
-  refine (sequence_decode tailBody hr).eqTrans ?_
-  simp only [tailBody, inst2, GaussianRationalMonicReduction.subst_singleton, subst_entry,
-    PTm.subst_succ, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  exact .eqRefl _
+  simpa only [tailRows, tailBody, inst2, GaussianRationalMonicReduction.subst_singleton, subst_entry,
+    PTm.subst_succ, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] using
+    sequence_decode tailBody hr
 
 theorem tail_rows_shape (C : PTm n) : Γ ⊢[PRAAx] rowShape (tailRows C) (pred (length C)) zero := by
   unfold rowShape
@@ -125,10 +122,9 @@ ipra_subst binomialFull
 
 theorem binomial_full_lookup (k i : PTm n) (hi : Γ ⊢[PRAAx] lt i (succ (succ k))) :
     Γ ⊢[PRAAx] entry (binomialFull k) i ≐ binomialValue k i := by
-  refine (sequence_decode binomialFullBody hi).eqTrans ?_
-  simp only [binomialFullBody, inst2, CyclotomicProgramBinomialRows.subst_binomialValue,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  exact .eqRefl _
+  simpa only [binomialFull, binomialFullBody, inst2, CyclotomicProgramBinomialRows.subst_binomialValue,
+    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] using
+    sequence_decode binomialFullBody hi
 
 theorem binomial_full_good (k : PTm n) : Γ ⊢[PRAAx] goodList (binomialFull k) := by
   refine good_of_entries (sequence_length _ _ _) ?_
@@ -142,11 +138,9 @@ theorem binomial_full_good (k : PTm n) : Γ ⊢[PRAAx] goodList (binomialFull k)
 theorem product_entry_integer (A B k : PTm n) (hA : Γ ⊢[PRAAx] goodList A) (hB : Γ ⊢[PRAAx] goodList B)
     (hk : Γ ⊢[PRAAx] lt k (length (product A B (pred (length A)) (pred (length B))))) :
     Γ ⊢[PRAAx] denominatorOf (entry (product A B (pred (length A)) (pred (length B))) k) ≐ one := by
-  have iA := entries_congr (.eqRefl A) (good_positive hA) hA.andE₂
-  have iB := entries_congr (.eqRefl B) (good_positive hB) hB.andE₂
-  have below : Γ ⊢[PRAAx] le k (pred (length A)+pred (length B)) :=
-    (succ_monus_succ _ _).eqSymm.eqTrans (lt_congr (.eqRefl _) (product_length _ _ _ _) hk)
-  exact product_integer A B _ _ k iA iB below
+  exact product_integer A B _ _ k (entries_congr (.eqRefl A) (good_positive hA) hA.andE₂)
+    (entries_congr (.eqRefl B) (good_positive hB) hB.andE₂)
+    ((succ_monus_succ _ _).eqSymm.eqTrans (lt_congr (.eqRefl _) (product_length _ _ _ _) hk))
 
 /-- **The product of two good lists is good.** -/
 theorem product_good (A B : PTm n) (hA : Γ ⊢[PRAAx] goodList A) (hB : Γ ⊢[PRAAx] goodList B) :
@@ -220,12 +214,11 @@ theorem strip_good (P k : PTm n) (hP : Γ ⊢[PRAAx] goodList P)
 /-- **The division step preserves good lists.** -/
 theorem cyclotomic_step_good (P k : PTm n) (hP : Γ ⊢[PRAAx] goodList P) :
     Γ ⊢[PRAAx] goodList (cyclotomicStep P k) := by
-  refine .orE (zero_or_succ (pred (length P))) ?_ ?_
+  ipra_cases zero_or_succ (pred (length P)) as [h0, hs] with [hP]
   · exact good_congr (RationalArithmetic.select_zero _ _ _
-      ((Common.congrSg Prf.hyp0).eqTrans Signum.sg_zero)).eqSymm (binomial_full_good k)
-  · have hD : (pred (length P) ≐ succ (pred (pred (length P)))) :: Γ ⊢[PRAAx] le one (pred (length P)) :=
-      lt_congr (.eqRefl _) Prf.hyp0.eqSymm (zero_lt_succ _)
-    exact good_congr (RationalArithmetic.select_one _ _ _
-      ((Common.congrSg Prf.hyp0).eqTrans (Signum.sg_succ _))).eqSymm (strip_good P k hP.wk hD)
+      ((Common.congrSg h0).eqTrans Signum.sg_zero)).eqSymm (binomial_full_good k)
+  · exact good_congr (RationalArithmetic.select_one _ _ _
+      ((Common.congrSg hs).eqTrans (Signum.sg_succ _))).eqSymm
+      (strip_good P k hP (lt_congr (.eqRefl _) hs.eqSymm (zero_lt_succ _)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CyclotomicProgramMonicLists

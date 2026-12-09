@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Polynomials.RootFinding.Reconstruction.MonicReduction.GaussianRationalMonicRemainderUniqueness
-import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.InductTactics
 
 /-!
 # Uniqueness of the quotient coefficients of a monic division
@@ -89,9 +89,8 @@ theorem equal_difference_grid (F Q P R S m d : PTm n)
   unfold gridEqual
   ipra_enter [hi] with [hF, hQ, hP, hR, hS, h]
     using [subst_length, subst_product, subst_subCoefficients, subst_leftPad, subst_sameDecomposition]
-  let sh := fun t : PTm n => Syn.shift t
-  exact difference_value (sh F) (sh Q) (sh P) (sh R) (sh S) (sh m) (sh d) (gridPoint (var 0))
-    hF hQ hP hR hS h
+  exact difference_value (Syn.shift F) (Syn.shift Q) (Syn.shift P) (Syn.shift R) (Syn.shift S)
+    (Syn.shift m) (Syn.shift d) (gridPoint (var 0)) hF hQ hP hR hS h
 
 /-- The difference of the two quotients has only zero coefficients. -/
 theorem quotient_difference_zero (F V W m d : PTm n)
@@ -99,33 +98,32 @@ theorem quotient_difference_zero (F V W m d : PTm n)
     (hW : Γ ⊢[PRAAx] length W ≐ m)
     (grid : Γ ⊢[PRAAx] gridEqual (product F V m d) (leftPad W (succ d)) (m+d)) :
     Γ ⊢[PRAAx] allZero V d := by
-  refine .orE (flag_cases V d) (all_zero_of_flag_zero V d Prf.hyp0) ?_
-  let Δ := (GaussianRationalPolynomialDegree.flag V d ≐ one) :: Γ
-  let A := product F V m d
-  let B := leftPad W (succ d)
-  let j := first V d
-  have hj : Δ ⊢[PRAAx] lt j (succ d) := found_of_flag_one V d Prf.hyp0
-  have hJD : Δ ⊢[PRAAx] le j d := (succ_monus_succ _ _).eqSymm.eqTrans hj
-  have jN : Δ ⊢[PRAAx] le j (m+d) := le_trans hJD (le_add_left _ _)
-  have vacuous : Δ ⊢[PRAAx] zeroPrefix F zero := by
+  have vacuous : Γ ⊢[PRAAx] zeroPrefix F zero := by
     unfold zeroPrefix
-    refine .allI (.impI ?_)
-    simp only [Syn.shift, PTm.subst_zero]
-    exact lt_zero_absurd _ Prf.hyp0
-  have a := (entry_congr (.eqRefl A) (zero_add j).eqSymm).eqTrans
-    (product_entry_at F V m d zero j vacuous (first_zero_prefix V d) (zero_le _) hJD)
-  have front : Δ ⊢[PRAAx] entry A j ≐ recode (entry V j) :=
-    a.eqTrans ((qmul_congr ((recode_congr hF.wk).eqTrans (recode_eq _ qone_canonical)) (.eqRefl _)).eqTrans
-      ((GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans
-        (GaussianReciprocalHorner.qmul_one_right _ (recode_canonical _))))
-  have back : Δ ⊢[PRAAx] entry B j ≐ qzero :=
-    (pad_lookup W (succ d) j (le_trans hj (le_add_right _ _))).eqTrans (pad_coefficient_before _ _ _ hj)
-  have len : Δ ⊢[PRAAx] length B ≐ succ (m+d) :=
-    (pad_length _ _).eqTrans ((congrAdd (.eqRefl _) hW.wk).eqTrans (by ipra_ring))
-  have aligned := coefficient_recode_equal A B (m+d) j (product_length F V m d) len grid.wk jN
-  have bad := (recode_eq _ (recode_canonical _)).eqSymm.eqTrans
-    ((recode_congr front.eqSymm).eqTrans (aligned.eqTrans ((recode_congr back).eqTrans recode_zero)))
-  exact .botE _ ((first_nonzero V d hj).impE bad)
+    ipra_enter [hi]
+    exact lt_zero_absurd _ hi
+  ipra_cases flag_cases V d as [hf0, hf1] with [hF, hW, grid, vacuous]
+  · exact all_zero_of_flag_zero V d hf0
+  · let A := product F V m d
+    let B := leftPad W (succ d)
+    let j := first V d
+    have hj := found_of_flag_one V d hf1
+    have hJD := (succ_monus_succ _ _).eqSymm.eqTrans hj
+    have a := (entry_congr (.eqRefl A) (zero_add j).eqSymm).eqTrans
+      (product_entry_at F V m d zero j vacuous (first_zero_prefix V d) (zero_le _) hJD)
+    have front :=
+      a.eqTrans ((qmul_congr ((recode_congr hF).eqTrans (recode_eq _ qone_canonical)) (.eqRefl _)).eqTrans
+        ((GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans
+          (GaussianReciprocalHorner.qmul_one_right _ (recode_canonical _))))
+    have back := (pad_lookup W (succ d) j (le_trans hj (le_add_right _ _))).eqTrans
+      (pad_coefficient_before _ _ _ hj)
+    have len : _ ⊢[PRAAx] length B ≐ succ (m+d) :=
+      (pad_length _ _).eqTrans ((congrAdd (.eqRefl _) hW).eqTrans (by ipra_ring))
+    have aligned := coefficient_recode_equal A B (m+d) j (product_length F V m d) len grid
+      (le_trans hJD (le_add_left _ _))
+    have bad := (recode_eq _ (recode_canonical _)).eqSymm.eqTrans
+      ((recode_congr front.eqSymm).eqTrans (aligned.eqTrans ((recode_congr back).eqTrans recode_zero)))
+    exact .botE _ ((first_nonzero V d hj).impE bad)
 
 /-! ### Uniqueness of the quotient -/
 
@@ -141,9 +139,9 @@ theorem quotient_entry_unique (F Q P R S m d i : PTm n)
     Γ ⊢[PRAAx] entry Q i ≐ entry P i := by
   let V := subCoefficients Q P (succ d)
   let W := subCoefficients S R m
-  have grid := equal_difference_grid F Q P R S m d hF hQ hP hR hS h
-  have zV : Γ ⊢[PRAAx] allZero V d := quotient_difference_zero F V W m d lead (sub_length S R m) grid
-  have z : Γ ⊢[PRAAx] recode (entry V i) ≐ qzero := zero_prefix_at V (succ d) i zV hi
+  have z := zero_prefix_at V (succ d) i
+    (quotient_difference_zero F V W m d lead (sub_length S R m)
+      (equal_difference_grid F Q P R S m d hF hQ hP hR hS h)) hi
   have diff : Γ ⊢[PRAAx] qsub (entry Q i) (entry P i) ≐ qzero :=
     (recode_eq _ (GaussianRationalMetric.qsub_canonical _ _)).eqSymm.eqTrans
       ((recode_congr (sub_lookup Q P (succ d) i hi).eqSymm).eqTrans z)

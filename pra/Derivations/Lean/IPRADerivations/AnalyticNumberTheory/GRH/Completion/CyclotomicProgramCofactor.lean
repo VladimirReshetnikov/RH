@@ -145,13 +145,11 @@ theorem value_integer (F f k i : PTm n) (hf : Γ ⊢[PRAAx] le one f)
     (fRows : Γ ⊢[PRAAx] rowShape F f zero) (iF : Γ ⊢[PRAAx] integerRows F f zero)
     (hi : Γ ⊢[PRAAx] lt i (succ (succ (succ k)))) :
     Γ ⊢[PRAAx] denominatorOf (cofactorValue F f k i) ≐ one := by
-  refine .orE (zero_or_succ i) ?_ ?_
-  · exact (denominator_congr ((value_congr Prf.hyp0).eqTrans (value_zero _ _ _))).eqTrans integer_zero
-  · have below : (i ≐ succ (pred i)) :: Γ ⊢[PRAAx] le (pred i) (succ (succ k)) :=
-      le_trans (le_congr (.eqRefl _) Prf.hyp0.eqSymm (le_succ_self _))
-        ((succ_monus_succ _ _).eqSymm.eqTrans hi.wk)
-    exact (denominator_congr ((value_congr Prf.hyp0).eqTrans (value_succ _ _ _ _))).eqTrans
-      (top_integer _ _ _ _ hf.wk fRows.wk iF.wk below)
+  ipra_cases zero_or_succ i as [hi0, his] with [hf, fRows, iF, hi]
+  · exact (denominator_congr ((value_congr hi0).eqTrans (value_zero _ _ _))).eqTrans integer_zero
+  · exact (denominator_congr ((value_congr his).eqTrans (value_succ _ _ _ _))).eqTrans
+      (top_integer _ _ _ _ hf fRows iF
+        (le_trans (le_congr (.eqRefl _) his.eqSymm (le_succ_self _)) ((succ_monus_succ _ _).eqSymm.eqTrans hi)))
 
 /-- **The cofactor rows of a monic integer row list are integers.** -/
 theorem program_integer (F f k : PTm n) (hf : Γ ⊢[PRAAx] le one f)
@@ -181,21 +179,20 @@ theorem quotient_entry (F f k j : PTm n) (hf : Γ ⊢[PRAAx] le one f)
       embed (topCoefficient F f k j) := by
   let D := entry (GaussianPolynomialMonicHornerReduction.stage (embedRows F f one)
     (embedRows (binomialRows k) (succ (succ k)) one) f zero zero j) zero
-  have look : Γ ⊢[PRAAx] entry (remainderQuotient F (binomialRows k) f (succ k)) j ≐ evaluate D atZero :=
-    CyclotomicRowsHornerQuotient.quotient_lookup _ _ _ _ _ _ _ _ hj
-  have emb := RationalPolynomialMonicHornerReductionGaussianEmbedding.stage_rows_embedded F
-    (binomialRows k) f zero zero (succ (succ k)) j hf fRows (binomial_rows_shape k) (le_of_lt hj)
   have at0 : Γ ⊢[PRAAx] embed (topCoefficient F f k j) ≐ entry D zero :=
     RationalPolynomialMonicCompanionGaussianEmbedding.embedded_at _ _ _ _
-      (RationalPolynomialMonicCompanionGaussianEmbedding.row_embedded_at _ _ _ _ _ emb hf)
-      (zero_lt_succ _)
-  have w0 : Γ ⊢[PRAAx] width zero zero j ≐ zero := by unfold width; ipra_ring
+      (RationalPolynomialMonicCompanionGaussianEmbedding.row_embedded_at _ _ _ _ _
+        (RationalPolynomialMonicHornerReductionGaussianEmbedding.stage_rows_embedded F
+          (binomialRows k) f zero zero (succ (succ k)) j hf fRows (binomial_rows_shape k) (le_of_lt hj))
+        hf) (zero_lt_succ _)
   have len : Γ ⊢[PRAAx] length D ≐ one :=
     (GaussianPolynomialMonicCompanion.row_shape_at _ _ _ _
-      (GaussianPolynomialMonicHornerReduction.stage_shape _ _ _ _ _ _) hf).eqTrans (congrSucc w0)
-  have canon : Γ ⊢[PRAAx] canonical (entry D zero) :=
-    GaussianRationalHorner.canonical_congr at0.eqSymm (RationalGaussianEmbedding.embed_canonical _)
-  exact look.eqTrans ((single_value D atZero len canon).eqTrans at0.eqSymm)
+      (GaussianPolynomialMonicHornerReduction.stage_shape _ _ _ _ _ _) hf).eqTrans
+      (congrSucc (by unfold width; ipra_ring))
+  exact (CyclotomicRowsHornerQuotient.quotient_lookup _ _ _ _ _ _ _ _ hj).eqTrans
+    ((single_value D atZero len
+      (GaussianRationalHorner.canonical_congr at0.eqSymm (RationalGaussianEmbedding.embed_canonical _))).eqTrans
+      at0.eqSymm)
 
 theorem quotient_canonical (F E f N : PTm n) :
     Γ ⊢[PRAAx] canonicalCoefficients (remainderQuotient F E f N) := by
@@ -212,23 +209,19 @@ theorem padded_entry (F f k i : PTm n) (hf : Γ ⊢[PRAAx] le one f)
     Γ ⊢[PRAAx] entry (leftPad (remainderQuotient F (binomialRows k) f (succ k)) one) i ≐
       embed (cofactorValue F f k i) := by
   let Q := remainderQuotient F (binomialRows k) f (succ k)
-  refine .orE (zero_or_succ i) ?_ ?_
-  · exact (entry_congr (.eqRefl _) Prf.hyp0).eqTrans
+  have step : Γ ⊢[PRAAx] succ (pred i) ≐ one+pred i := by ipra_ring
+  ipra_cases zero_or_succ i as [hi0, his] with [hf, fRows, hi, step]
+  · exact (entry_congr (.eqRefl _) hi0).eqTrans
       ((GaussianRationalPolynomialBuffers.pad_leading Q one zero (zero_lt_succ zero)).eqTrans
         (RationalGaussianEmbedding.embed_zero.eqSymm.eqTrans (RationalGaussianEmbedding.embed_congr
-          ((value_congr Prf.hyp0).eqTrans (value_zero _ _ _)).eqSymm)))
-  · let Δ := (i ≐ succ (pred i)) :: Γ
-    let j := pred i
-    have hj : Δ ⊢[PRAAx] lt j (succ (succ k)) :=
-      (succ_monus_succ _ _).eqSymm.eqTrans (lt_congr Prf.hyp0 (.eqRefl _) hi.wk)
-    have place : Δ ⊢[PRAAx] i ≐ one+j :=
-      Prf.hyp0.eqTrans (by ipra_ring : Δ ⊢[PRAAx] succ j ≐ one+j)
-    have tail : Δ ⊢[PRAAx] entry (leftPad Q one) (one+j) ≐ entry Q j :=
-      GaussianRationalPolynomialBuffers.pad_tail Q one j
-        (lt_congr (.eqRefl _) (remainder_quotient_length _ _ _ _).eqSymm hj)
-    exact (entry_congr (.eqRefl _) place).eqTrans (tail.eqTrans
-      ((quotient_entry F f k j hf.wk fRows.wk hj).eqTrans (RationalGaussianEmbedding.embed_congr
-        ((value_congr Prf.hyp0).eqTrans (value_succ _ _ _ _)).eqSymm)))
+          ((value_congr hi0).eqTrans (value_zero _ _ _)).eqSymm)))
+  · let j := pred i
+    have hj := (succ_monus_succ _ _).eqSymm.eqTrans (lt_congr his (.eqRefl _) hi)
+    exact (entry_congr (.eqRefl _) (his.eqTrans step)).eqTrans
+      ((GaussianRationalPolynomialBuffers.pad_tail Q one j
+        (lt_congr (.eqRefl _) (remainder_quotient_length _ _ _ _).eqSymm hj)).eqTrans
+        ((quotient_entry F f k j hf fRows hj).eqTrans (RationalGaussianEmbedding.embed_congr
+          ((value_congr his).eqTrans (value_succ _ _ _ _)).eqSymm)))
 
 /-! ### The match with the Gaussian cofactor -/
 
