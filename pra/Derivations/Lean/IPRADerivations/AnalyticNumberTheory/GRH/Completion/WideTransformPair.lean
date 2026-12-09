@@ -85,14 +85,14 @@ theorem pair_rows_at (W Q d p j : PTm n) (h : Γ ⊢[PRAAx] pairRows W Q d p) (h
     Γ ⊢[PRAAx] distanceBounded (coefficient W d j) (coefficient Q d j) (unit (num 3*j)) (unit p) := by
   ipra_elim h at j with [hj] using [pairRows]
 
-private theorem eight_positive : Γ ⊢[PRAAx] le one (num 8 : PTm n) := le_of_eq_add (d := num 7) (by ipra_ring)
+private theorem eight_positive : Γ ⊢[PRAAx] le one (num 8 : PTm n) := by ipra_pos
 
-private theorem four_positive : Γ ⊢[PRAAx] le one (num 4 : PTm n) := le_of_eq_add (d := num 3) (by ipra_ring)
+private theorem four_positive : Γ ⊢[PRAAx] le one (num 4 : PTm n) := by ipra_pos
 
 private theorem eight_power (j : PTm n) : Γ ⊢[PRAAx] pw (num 8) j ≐ unit (num 3*j) :=
-  (congrAp2 powF (.eqRefl _) ((pw_succ two two).eqTrans
-    ((congrMul ((Common.pw_two two).eqTrans (by ipra_ring : Γ ⊢[PRAAx] two*two ≐ num 4)) (.eqRefl two)).eqTrans
-      (by ipra_ring))).eqSymm).eqTrans (pw_pow two (num 3) j)
+  (congrAp2 powF (.eqRefl _) (show Γ ⊢[PRAAx] num 8 ≐ pw two (num 3) from Prf.eqSymm (by
+    change Γ ⊢[PRAAx] pw two (succ two) ≐ num 8
+    ipra_rw [pw_succ two two, Common.pw_two two]; ipra_ring))).eqTrans (pw_pow two (num 3) j)
 
 private theorem zero_bound (A D : PTm n) (hd : Γ ⊢[PRAAx] le one D) :
     Γ ⊢[PRAAx] bounded qzero A D :=
@@ -116,16 +116,12 @@ theorem flat_sum (f : PTm 2) (N x p : PTm n) (h : Γ ⊢[PRAAx] flatRows f N x p
   ipra_qfind_upto N with I (le_QF _ _) [I,subst_bounded,subst_sum,subst_unit]
   · exact bound_congr (GaussianRationalFiniteSum.sum_zero f x).eqSymm (.eqRefl _) (.eqRefl _)
       (zero_bound zero (unit p) (unit_positive p))
-  · let i : PTm (n+1) := var 0
-    let X := Syn.shift x
-    let P := Syn.shift p
-    let Δ := lt i (Syn.shift N) :: I :: Γ.map Fm.shift
-    have rows : Δ ⊢[PRAAx] flatRows f (Syn.shift N) X P := by
-      simpa only [Δ,X,P,Fm.shift,Syn.shift,subst_flatRows] using h.shift.wk2
-    have old : Δ ⊢[PRAAx] bounded (sum f i X) i (unit P) := Prf.hyp1
-    have cur := flat_at f (Syn.shift N) X P i rows Prf.hyp0
-    exact bound_congr (GaussianRationalFiniteSum.sum_succ f i X).eqSymm (by ipra_ring) (.eqRefl _)
-      (bounded_sum_same _ _ _ _ _ (unit_positive P) old cur)
+  · have rows : (lt (var 0) (Syn.shift N) :: I :: Γ.map Fm.shift) ⊢[PRAAx]
+        flatRows f (Syn.shift N) (Syn.shift x) (Syn.shift p) := by
+      simpa only [Fm.shift, Syn.shift, subst_flatRows] using h.shift.wk2
+    exact bound_congr (GaussianRationalFiniteSum.sum_succ f (var 0) (Syn.shift x)).eqSymm (by ipra_ring) (.eqRefl _)
+      (bounded_sum_same _ _ _ _ _ (unit_positive (Syn.shift p)) Prf.hyp1
+        (flat_at f (Syn.shift N) (Syn.shift x) (Syn.shift p) (var 0) rows Prf.hyp0))
 
 private theorem pair_term (W Q d p z j : PTm n)
     (hz : Γ ⊢[PRAAx] bounded z one (num 8))
@@ -133,19 +129,12 @@ private theorem pair_term (W Q d p z j : PTm n)
     Γ ⊢[PRAAx] bounded (inst2 termBody j (GaussianRationalPowerExpansion.data (subCoefficients W Q (succ d)) d z))
       one (unit p) := by
   let E := subCoefficients W Q (succ d)
-  have read : Γ ⊢[PRAAx] GaussianRationalMetric.qsub (coefficient W d j) (coefficient Q d j) ≐ coefficient E d j :=
-    (difference_coefficient W Q d j).eqSymm
   have hden := GaussianPolynomialPerturbation.power_positive (Γ := Γ) (num 8) j eight_positive
-  have e1 : Γ ⊢[PRAAx] pw (one : PTm n) j ≐ one := LeanProofs.IPRA.AnalyticNumberTheory.Order.pw_one_base j
-  have lhs : Γ ⊢[PRAAx] unit (num 3*j)*pw one j*unit p ≐ unit (num 3*j)*unit p :=
-    (congrMul (congrMul (.eqRefl _) e1) (.eqRefl _)).eqTrans (by ipra_ring)
-  have rhs : Γ ⊢[PRAAx] one*(unit p*pw (num 8) j) ≐ unit (num 3*j)*unit p :=
-    (congrMul (.eqRefl one) (congrMul (.eqRefl _) (eight_power j))).eqTrans (by ipra_ring)
   exact bound_congr (term_body_at E d z j).eqSymm (.eqRefl _) (.eqRefl _)
-    (bounded_radius_mono _ _ _ _ _ (GaussianRationalHorner.positive_product _ _ (unit_positive p) hden)
-      (unit_positive p) (le_congr lhs.eqSymm rhs.eqSymm (le_refl _))
+    (bounded_radius_mono _ _ _ _ _ (by dsimp only [unit]; ipra_pos [hden]) (unit_positive p)
+      (by ipra_rw [LeanProofs.IPRA.AnalyticNumberTheory.Order.pw_one_base j, eight_power j]; ipra_le 0)
       (bounded_product _ _ (unit (num 3*j)) (unit p) (pw one j) (pw (num 8) j) (unit_positive p) hden
-        (bound_congr read (.eqRefl _) (.eqRefl _) o)
+        (bound_congr (difference_coefficient W Q d j).eqSymm (.eqRefl _) (.eqRefl _) o)
         (GaussianRationalReciprocal.bounded_power z one (num 8) j eight_positive hz)))
 
 private theorem pair_disk_point (W Q d p u : PTm n) (hW : Γ ⊢[PRAAx] length W ≐ succ d)
@@ -153,29 +142,24 @@ private theorem pair_disk_point (W Q d p u : PTm n) (hW : Γ ⊢[PRAAx] length W
     (obs : Γ ⊢[PRAAx] pairRows W Q d p) (hu : Γ ⊢[PRAAx] bounded u one one) :
     Γ ⊢[PRAAx] distanceBounded (evaluate W (qmul (radiusPoint one (num 8)) u))
       (evaluate Q (qmul (radiusPoint one (num 8)) u)) one (unit (monus p (binaryLength (succ d)))) := by
-  let E := subCoefficients W Q (succ d)
   let z := qmul (radiusPoint one (num 8)) u
   let ℓ := binaryLength (succ d)
   have hz : Γ ⊢[PRAAx] bounded z one (num 8) :=
     bound_congr (.eqRefl _) (Common.mul_one_right one) (.eqRefl _)
       (bounded_product_one_right eight_positive (radius_bounded one (num 8) eight_positive) hu)
-  have rows : Γ ⊢[PRAAx] flatRows termBody (succ d) (GaussianRationalPowerExpansion.data E d z) p := by
-    refine .allI (.impI ?_)
-    let Δ := lt (var 0) (Syn.shift (succ d)) :: Γ.map Fm.shift
-    simpa [Δ,E,Syn.shift,GaussianRationalPowerExpansion.subst_data,subst_subCoefficients] using
-      pair_term (Syn.shift W) (Syn.shift Q) (Syn.shift d) (Syn.shift p) (Syn.shift z) (var 0)
-        (by simpa [Δ,Fm.shift,Syn.shift,one] using hz.shift.wk) (obs.allOpen.wk.impE Prf.hyp0)
-  have length : Γ ⊢[PRAAx] le (succ d) (unit ℓ) := (binary_length_correct (succ d)).andE₁
-  have split : Γ ⊢[PRAAx] unit ℓ*unit (monus p ℓ) ≐ one*unit p :=
-    (pw_add two ℓ (monus p ℓ)).eqSymm.eqTrans
-      ((congrAp2 powF (eq_add_of_le hp).eqSymm (.eqRefl two)).eqTrans (one_mul _).eqSymm)
-  have pay : Γ ⊢[PRAAx] le (succ d*unit (monus p ℓ)) (one*unit p) :=
-    le_congr (.eqRefl _) split (mul_le_mul_right (unit (monus p ℓ)) length)
-  exact bound_congr ((evaluate_power_sum (Γ := Γ) E d z (difference_length W Q d)).eqSymm.eqTrans
+  have rows : Γ ⊢[PRAAx] flatRows termBody (succ d)
+      (GaussianRationalPowerExpansion.data (subCoefficients W Q (succ d)) d z) p := by
+    unfold flatRows
+    ipra_enter [hj] with [hz] using [GaussianRationalPowerExpansion.subst_data, subst_subCoefficients]
+    exact pair_term _ _ _ _ _ (var 0) hz (obs.allOpen.wk.impE hj)
+  exact bound_congr ((evaluate_power_sum (Γ := Γ) _ d z (difference_length W Q d)).eqSymm.eqTrans
       (difference_evaluation (Γ := Γ) W Q d z hW hQ))
     (.eqRefl _) (.eqRefl _)
-    (bounded_radius_mono _ _ _ _ _ (unit_positive p) (unit_positive _) pay
-      (flat_sum termBody (succ d) (GaussianRationalPowerExpansion.data E d z) p rows))
+    (bounded_radius_mono _ _ _ _ _ (unit_positive p) (unit_positive _)
+      (le_congr (.eqRefl _)
+        (by dsimp only [unit]; ipra_rw [← pw_add two ℓ (monus p ℓ), ← eq_add_of_le hp]; ipra_ring)
+        (mul_le_mul_right (unit (monus p ℓ)) (binary_length_correct (succ d)).andE₁))
+      (flat_sum termBody (succ d) (GaussianRationalPowerExpansion.data (subCoefficients W Q (succ d)) d z) p rows))
 
 /-- The table at precision `p` gives the agreement `2^-(p ∸ ℓ)` on the inner disk,
 `ℓ = binaryLength (d+1)`: the `d+1` terms of size at most `2^-p` cost `ℓ` bits. -/
@@ -238,22 +222,19 @@ private theorem pair_outer_point (W Q d Aw Aq w : PTm n) (hW : Γ ⊢[PRAAx] len
     Γ ⊢[PRAAx] bounded (evaluate (pairChart W Q d) w) (Aw+Aq) one := by
   let pt := qmul (radiusPoint one (num 8)) w
   have hpt : Γ ⊢[PRAAx] bounded pt (num 3) (num 4) :=
-    bounded_radius_mono _ _ _ _ _ (GaussianRationalHorner.positive_product _ _ eight_positive (le_refl one))
-      four_positive (le_of_eq_add (d := zero) (by ipra_ring))
+    bounded_radius_mono _ _ _ _ _ (by ipra_pos) four_positive (by ipra_le 0)
       (bounded_product _ _ one (num 8) (num 6) one eight_positive (le_refl one)
         (radius_bounded one (num 8) eight_positive) hw6)
-  have cw := disk_cap_at W (num 3) (num 4) Aw one pt capW hpt
-  have cq := disk_cap_at Q (num 3) (num 4) Aq one pt capQ hpt
-  have diff := bounded_difference _ _ Aw one Aq one (le_refl one) (le_refl one) cw cq
-  exact bound_congr (pair_chart_value W Q d w hW hQ).eqSymm (by ipra_ring) (one_mul one) diff
+  exact bound_congr (pair_chart_value W Q d w hW hQ).eqSymm (by ipra_ring) (one_mul one)
+    (bounded_difference _ _ Aw one Aq one (le_refl one) (le_refl one)
+      (disk_cap_at W (num 3) (num 4) Aw one pt capW hpt) (disk_cap_at Q (num 3) (num 4) Aq one pt capQ hpt))
 
 private theorem pair_inner_point (W Q p q w : PTm n) (initial : Γ ⊢[PRAAx] innerAgreement W Q p)
     (hq : Γ ⊢[PRAAx] le q p) (hw2 : Γ ⊢[PRAAx] bounded w one two) :
     Γ ⊢[PRAAx] distanceBounded (evaluate W (qmul (radiusPoint one (num 8)) w))
-      (evaluate Q (qmul (radiusPoint one (num 8)) w)) one (unit q) := by
-  have hw1 : Γ ⊢[PRAAx] bounded w one one :=
-    bounded_radius_mono _ _ _ _ _ Common.one_le_two (le_refl one) (le_of_eq_add (d := one) (by ipra_ring)) hw2
-  exact bounded_radius_mono_den (unit_positive q) (pw_le_pw_exp Common.one_le_two hq) (inner_at W Q p w initial hw1)
+      (evaluate Q (qmul (radiusPoint one (num 8)) w)) one (unit q) :=
+  bounded_radius_mono_den (unit_positive q) (pw_le_pw_exp Common.one_le_two hq)
+    (inner_at W Q p w initial (bounded_radius_mono _ _ _ _ _ Common.one_le_two (le_refl one) (by ipra_le 1) hw2))
 
 theorem pair_outer (W Q d Aw Aq : PTm n) (hW : Γ ⊢[PRAAx] length W ≐ succ d)
     (hQ : Γ ⊢[PRAAx] length Q ≐ succ d)
@@ -301,9 +282,7 @@ private theorem next_pair_point (W Q d Aw Aq p W' Q' k v : PTm n)
       (evaluate Q' (qmul (radiusPoint one (num 8)) v)) one (unit k) := by
   have hpos := unit_positive (Γ := Γ) (k+two)
   exact bounded_radius_mono _ _ _ _ _ hpos (unit_positive k)
-    (le_of_eq_add (d := unit k) ((congrMul (.eqRefl one)
-      ((pw_add two k two).eqTrans (congrMul (.eqRefl _) (Common.pw_two two)) :
-        Γ ⊢[PRAAx] unit (k+two) ≐ unit k*(two*two))).eqTrans (by ipra_ring)))
+    (by dsimp only [unit]; ipra_rw [pw_add two k two, Common.pw_two two]; ipra_le 𝔞 (pw two k))
     (distance_triangle_same _ _ _ (one+one) one (unit (k+two)) hpos
       (distance_triangle_same _ _ _ one one (unit (k+two)) hpos
         (overlap_at _ _ (k+two) v ovW hv)
@@ -362,13 +341,12 @@ theorem rotated_inner (W Q d e p : PTm n) (hW : Γ ⊢[PRAAx] length W ≐ succ 
   unfold innerAgreement
   ipra_enter [hu] with [hW,hQ,he,h] using [subst_length,subst_innerAgreement,subst_dilated,subst_radiusPoint,
     subst_unit]
-  have read := inner_at _ _ _ _ h (unit_times _ _ _ _ (le_refl one) he hu)
   exact distance_congr
     (((dilation_evaluation _ _ _ _ hW).eqTrans (GaussianRationalTranslation.evaluate_congr (.eqRefl _)
       (swap_scale _ _ _))).eqSymm)
     (((dilation_evaluation _ _ _ _ hQ).eqTrans (GaussianRationalTranslation.evaluate_congr (.eqRefl _)
       (swap_scale _ _ _))).eqSymm)
-    (.eqRefl _) (.eqRefl _) read
+    (.eqRefl _) (.eqRefl _) (inner_at _ _ _ _ h (unit_times _ _ _ _ (le_refl one) he hu))
 
 /-- **The last step in an arbitrary direction.** The table of `(W, Q)` at
 `p ≥ stepDemand (Aw+Aq) d k` (here with output `k+2`, as in `pair_step`) and the caps give, for
@@ -383,10 +361,10 @@ theorem rotated_pair_point (W Q d Aw Aq p k e v : PTm n)
       (evaluate W (qmul e (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v))))
       (evaluate Q (qmul e (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v)))) one (unit (k+two)) := by
   have pay := monus_payment _ (binaryLength (succ d)) p hp
-  have initial := disk_of_pair_rows W Q d p hW hQ pay.andE₁ obs
-  have near := pair_disk_agreement (dilated W d e) (dilated Q d e) d Aw Aq (monus p (binaryLength (succ d))) (k+two) v
-    (dilated_length _ _ _) (dilated_length _ _ _) (rotated_cap W d e Aw hW he capW) (rotated_cap Q d e Aq hQ he capQ)
-    (rotated_inner W Q d e _ hW hQ he initial) pay.andE₂ hv
-  exact distance_congr (dilation_evaluation _ _ _ _ hW) (dilation_evaluation _ _ _ _ hQ) (.eqRefl _) (.eqRefl _) near
+  exact distance_congr (dilation_evaluation _ _ _ _ hW) (dilation_evaluation _ _ _ _ hQ) (.eqRefl _) (.eqRefl _)
+    (pair_disk_agreement (dilated W d e) (dilated Q d e) d Aw Aq (monus p (binaryLength (succ d))) (k+two) v
+      (dilated_length _ _ _) (dilated_length _ _ _) (rotated_cap W d e Aw hW he capW)
+      (rotated_cap Q d e Aq hQ he capQ)
+      (rotated_inner W Q d e _ hW hQ he (disk_of_pair_rows W Q d p hW hQ pay.andE₁ obs)) pay.andE₂ hv)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.WideTransformPair

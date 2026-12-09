@@ -1,6 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OffAxisTest
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.FinitePolePilotTransfer
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalRoundedPower
+import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Core.RewriteTactics
 
 /-!
 # The rotated window on the disk of radius two
@@ -109,17 +111,16 @@ theorem quarter_term_cap (B P j : PTm n) (hp : Γ ⊢[PRAAx] le (num 5*j) P) :
       (fstT (radiusPoint (B+one) (unit (two*j)))) := by
   let D := unit (two*j)
   have hD : Γ ⊢[PRAAx] le one D := unit_positive _
-  have first := radius_order B D B D hD hD (le_congr (mul_comm B D) (.eqRefl _) (le_refl (B*D)))
-  have powers : Γ ⊢[PRAAx] D*unit (num 3*j) ≐ unit (num 5*j) :=
-    (pw_add two (two*j) (num 3*j)).eqSymm.eqTrans (congrAp2 powF (by ipra_ring) (.eqRefl two))
-  have second := radius_order (unit (num 3*j)) (unit P) one D (unit_positive P) hD
-    (le_congr powers.eqSymm (one_mul _).eqSymm (pw_le_pw_exp Common.one_le_two hp))
-  have r := (congrFst (radius_add_same B one D hD)).eqSymm.eqTrans (real_add _ _)
-  exact rationalLE_congr (real_add _ _).eqSymm r.eqSymm (add_monotone _ _ _ _ first second)
+  exact rationalLE_congr (real_add _ _).eqSymm
+    ((congrFst (radius_add_same B one D hD)).eqSymm.eqTrans (real_add _ _)).eqSymm
+    (add_monotone _ _ _ _ (radius_order B D B D hD hD (by ipra_le 0))
+      (radius_order (unit (num 3*j)) (unit P) one D (unit_positive P) hD
+        (le_congr
+          ((pw_add two (two*j) (num 3*j)).eqSymm.eqTrans (congrAp2 powF (by ipra_ring) (.eqRefl two))).eqSymm
+          (one_mul _).eqSymm (pw_le_pw_exp Common.one_le_two hp))))
 
-private theorem four_power (j : PTm n) : Γ ⊢[PRAAx] pw (num 4) j ≐ unit (two*j) := by
-  have four : Γ ⊢[PRAAx] pw two two ≐ num 4 := (Common.pw_two two).eqTrans (by ipra_ring)
-  exact (congrAp2 powF (.eqRefl _) four.eqSymm).eqTrans (pw_pow two two j)
+private theorem four_power (j : PTm n) : Γ ⊢[PRAAx] pw (num 4) j ≐ unit (two*j) :=
+  (congrAp2 powF (.eqRefl _) ((Common.pw_two two).eqTrans (by ipra_ring)).eqSymm).eqTrans (pw_pow two two j)
 
 /-- The two Cauchy estimates at one exponent `j ≤ d`: the germ coefficient from the cap on the
 disk of radius four, and the moment table. -/
@@ -128,14 +129,12 @@ theorem estimate_at (weight argument : PTm 2) (N d x C B P j : PTm n)
     (germ : Γ ⊢[PRAAx] diskCap C (num 4) one B one)
     (rows : Γ ⊢[PRAAx] coefficientRows weight argument N d x C P)
     (hj : Γ ⊢[PRAAx] lt j (succ d)) :
-    Γ ⊢[PRAAx] estimatesAt weight argument j N x C d B P := by
-  have hc : Γ ⊢[PRAAx] canonical (coefficient C d j) := by
-    ipra_elim hcan at j with [hj] using [canonicalCoefficients]
-  have out := coefficient_bound C d j (num 4) one B one hC hj hc (Common.one_le_succ (num 3))
-    (le_refl one) (le_refl one) (germ_circle C B germ)
-  have hc₀ : Γ ⊢[PRAAx] pw (one : PTm n) j ≐ one := LeanProofs.IPRA.AnalyticNumberTheory.Order.pw_one_base j
-  exact .andI (bound_congr (.eqRefl _) ((congrMul hc₀ (.eqRefl B)).eqTrans (one_mul B))
-      ((Common.mul_one_right _).eqTrans (four_power j)) out)
+    Γ ⊢[PRAAx] estimatesAt weight argument j N x C d B P :=
+  .andI (bound_congr (.eqRefl _) ((congrMul (LeanProofs.IPRA.AnalyticNumberTheory.Order.pw_one_base j) (.eqRefl B)).eqTrans (one_mul B))
+      ((Common.mul_one_right _).eqTrans (four_power j))
+      (coefficient_bound C d j (num 4) one B one hC hj
+        (by ipra_elim hcan at j with [hj] using [canonicalCoefficients])
+        (by ipra_pos) (le_refl one) (le_refl one) (germ_circle C B germ)))
     (rows_at weight argument N d x C P j rows hj)
 
 /-- **The quarter cap of the moments.** From the moment table at precision `P` against a germ
@@ -152,9 +151,9 @@ theorem quarter_cap_of_rows (weight argument : PTm 2) (N d x C B P j : PTm n)
     ipra_enter [hj'] with [hC,hcan,germ,rows] using [subst_length,subst_canonicalCoefficients,subst_diskCap,
       subst_coefficientRows]
     exact estimate_at weight argument _ _ _ _ _ _ (var 0) hC hcan germ rows hj'
-  have caps := cauchy_caps_from_coefficients weight argument N (succ d) x C d B P hw ha est
-  have five : Γ ⊢[PRAAx] le (num 5*j) P := le_trans (mul_le_mul_left (num 5) (le_of_lt hj)) hP
-  exact transitive (cauchy_at weight argument N (succ d) x B P j caps hj) (quarter_term_cap B P j five)
+  exact transitive (cauchy_at weight argument N (succ d) x B P j
+      (cauchy_caps_from_coefficients weight argument N (succ d) x C d B P hw ha est) hj)
+    (quarter_term_cap B P j (le_trans (mul_le_mul_left (num 5) (le_of_lt hj)) hP))
 
 /-! ### Rotated moments are dominated by the positive moments -/
 
@@ -164,31 +163,24 @@ private theorem matrix_entry (weight argument : PTm 2) (i j x : PTm n) :
     Matrix.head_cons,Matrix.tail_cons]
 
 private theorem times_unit (z c : PTm n) (hz : Γ ⊢[PRAAx] bounded z one one) (hc : Γ ⊢[PRAAx] boundBy c c) :
-    Γ ⊢[PRAAx] boundBy (qmul z c) c := by
-  let A := GaussianPositiveRealArithmetic.numerator (fstT c)
-  let D := RationalSupMetric.denominatorOf (fstT c)
-  have hD := RationalArgmin.denominator_positive (Γ := Γ) (fstT c)
-  exact .andI hc.andE₁ (bound_congr (.eqRefl _) (one_mul A) (one_mul D)
-    (bounded_product z c one one A D (le_refl one) hD hz hc.andE₂))
+    Γ ⊢[PRAAx] boundBy (qmul z c) c :=
+  .andI hc.andE₁ (bound_congr (.eqRefl _) (one_mul _) (one_mul _)
+    (bounded_product z c one one _ _ (le_refl one) (RationalArgmin.denominator_positive (Γ := Γ) (fstT c)) hz hc.andE₂))
 
 private theorem rotated_entry_bound (phase weight argument : PTm 2) (i j x : PTm n)
     (hwi : Γ ⊢[PRAAx] positive (inst2 weight i x)) (hai : Γ ⊢[PRAAx] positive (inst2 argument i x))
     (hci : Γ ⊢[PRAAx] bounded (inst2 phase i x) one one) :
     Γ ⊢[PRAAx] boundBy (inst2 (columnBody (matrix (phasedWeight phase weight) argument)) i (pairT j x))
       (inst2 (columnBody (matrix weight argument)) i (pairT j x)) := by
-  have he : Γ ⊢[PRAAx] positive (entry weight argument i j x) :=
-    positive_multiply _ _ hwi (positive_coefficient _ _ hai)
-  have ce : Γ ⊢[PRAAx] canonical (entry weight argument i j x) := qmul_canonical _ _
-  have core := times_unit (inst2 phase i x) _ hci (positive_self_radius _ he ce)
-  have rot : Γ ⊢[PRAAx] entry (phasedWeight phase weight) argument i j x ≐
-      qmul (inst2 phase i x) (entry weight argument i j x) := by
-    unfold entry
-    rw [phased_weight_at]
-    exact qmul_associative _ _ _
   have left := column_entry (Γ := Γ) (matrix (phasedWeight phase weight) argument) i j x
   have right := column_entry (Γ := Γ) (matrix weight argument) i j x
   rw [matrix_entry] at left right
-  exact GaussianPositiveRadiusFiniteSum.bound_congr (left.eqTrans rot).eqSymm right.eqSymm core
+  refine GaussianPositiveRadiusFiniteSum.bound_congr (left.eqTrans ?_).eqSymm right.eqSymm
+    (times_unit (inst2 phase i x) _ hci (positive_self_radius _
+      (positive_multiply _ _ hwi (positive_coefficient _ _ hai)) (qmul_canonical _ _)))
+  unfold entry
+  rw [phased_weight_at]
+  exact qmul_associative _ _ _
 
 /-- `|Σ_i c_i w_i a_i^j/j!| ≤ Σ_i w_i a_i^j/j!` for phases of norm at most one. -/
 theorem rotated_column_dominated (phase weight argument : PTm 2) (j N x : PTm n)
@@ -216,19 +208,14 @@ theorem quarter_at (R d B j : PTm n) (h : Γ ⊢[PRAAx] quarterCaps R d B) (hj :
 private theorem quarter_term (R d B h j : PTm n) (caps : Γ ⊢[PRAAx] quarterCaps R d B)
     (hh : Γ ⊢[PRAAx] bounded h two one) (hj : Γ ⊢[PRAAx] lt j (succ d)) :
     Γ ⊢[PRAAx] bounded (inst2 termBody j (GaussianRationalPowerExpansion.data R d h)) (B+one) (one*unit j) := by
-  have cj := quarter_at R d B j caps hj
-  have pj : Γ ⊢[PRAAx] bounded (power h j) (unit j) (pw one j) := bounded_power h two one j (le_refl one) hh
-  have hone : Γ ⊢[PRAAx] le one (pw (one : PTm n) j) := GaussianPolynomialPerturbation.power_positive one j (le_refl one)
-  have prod := bounded_product _ _ _ _ _ _ (unit_positive (two*j)) hone cj pj
+  have hone : Γ ⊢[PRAAx] le one (pw (one : PTm n) j) := by ipra_pos
   have e2 : Γ ⊢[PRAAx] unit (two*j) ≐ unit j*unit j :=
     (congrAp2 powF (by ipra_ring : Γ ⊢[PRAAx] two*j ≐ j+j) (.eqRefl two)).eqTrans (pw_add two j j)
-  have e1 : Γ ⊢[PRAAx] pw (one : PTm n) j ≐ one := LeanProofs.IPRA.AnalyticNumberTheory.Order.pw_one_base j
-  have hrad : Γ ⊢[PRAAx] le ((B+one)*unit j*(one*unit j)) ((B+one)*(unit (two*j)*pw one j)) :=
-    le_congr (by ipra_ring) ((congrMul (.eqRefl (B+one)) (congrMul e2 e1)).eqTrans (by ipra_ring)).eqSymm
-      (le_refl ((B+one)*(unit j*unit j)))
   exact bound_congr (term_body_at R d h j).eqSymm (.eqRefl _) (.eqRefl _)
-    (bounded_radius_mono _ _ _ _ _ (GaussianRationalHorner.positive_product _ _ (unit_positive _) hone)
-      (GaussianRationalHorner.positive_product _ _ (le_refl one) (unit_positive j)) hrad prod)
+    (bounded_radius_mono _ _ _ _ _ (by dsimp only [unit]; ipra_pos) (by dsimp only [unit]; ipra_pos)
+      (by dsimp only [unit]; dsimp only [unit] at e2; ipra_rw [e2, LeanProofs.IPRA.AnalyticNumberTheory.Order.pw_one_base j]; ipra_le 0)
+      (bounded_product _ _ _ _ _ _ (unit_positive (two*j)) hone (quarter_at R d B j caps hj)
+        (bounded_power h two one j (le_refl one) hh)))
 
 private theorem quarter_point (R d B h : PTm n) (hR : Γ ⊢[PRAAx] length R ≐ succ d)
     (caps : Γ ⊢[PRAAx] quarterCaps R d B) (hh : Γ ⊢[PRAAx] bounded h two one) :
@@ -262,13 +249,10 @@ theorem positive_quarter_caps (weight argument : PTm 2) (N d x C B P : PTm n)
   unfold quarterCaps
   ipra_enter [hj] with [hw,ha,hC,hcan,germ,rows,hP] using [subst_positiveTerms,subst_length,
     subst_canonicalCoefficients,subst_diskCap,subst_coefficientRows,subst_buffer]
-  let Δ := lt (var 0) (succ (Syn.shift d)) :: Γ.map Fm.shift
-  let col := column (matrix weight argument) (var 0) (Syn.shift N) (Syn.shift x)
-  have self : Δ ⊢[PRAAx] boundBy col col :=
-    positive_self_radius col (positive_moment weight argument (var 0) _ _ hw ha) (sum_canonical _ _ _)
   exact bound_congr (coefficient_at weight argument _ _ _ (var 0) hj).eqSymm (.eqRefl _) (.eqRefl _)
-    (explicit_radius _ _ _ _ self (unit_positive _)
-      (quarter_cap_of_rows weight argument _ _ _ _ _ _ (var 0) hw ha hC hcan germ rows hP hj))
+    (explicit_radius _ _ _ _
+      (positive_self_radius _ (positive_moment weight argument (var 0) _ _ hw ha) (sum_canonical _ _ _))
+      (unit_positive _) (quarter_cap_of_rows weight argument _ _ _ _ _ _ (var 0) hw ha hC hcan germ rows hP hj))
 
 /-- The coefficients of the rotated Taylor polynomial have the quarter cap. -/
 theorem rotated_quarter_caps (phase weight argument : PTm 2) (N d x C B P : PTm n)
@@ -321,16 +305,13 @@ theorem value_one (weight argument : PTm 2) (d N x : PTm n) :
   apply GaussianRationalFiniteSum.sum_congr_bounded
   refine .allI (.impI ?_)
   let Δ := lt (var 0) (Syn.shift (succ d)) :: Γ.map Fm.shift
-  let m := matrix weight argument
-  let c := column m (var 0) (Syn.shift N) (Syn.shift x)
-  have read := disk_body_at (Γ := Δ) weight argument (var 0) (Syn.shift N) (Syn.shift x) qone
-  have unitPower : Δ ⊢[PRAAx] power qone (var 0) ≐ qone := GaussianRationalRoundedPower.qone_power (var 0)
-  have times : Δ ⊢[PRAAx] qmul (power qone (var 0)) c ≐ c :=
-    (qmul_congr unitPower (.eqRefl c)).eqTrans
-      ((GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans (qmul_one_right c (sum_canonical _ _ _)))
-  have col := column_sum_at (Γ := Δ) m (var 0) (Syn.shift N) (Syn.shift x)
-  simpa only [Δ,m,c,Syn.shift,PrimeRemainderPositiveLaplaceDisk.subst_diskData,subst_pairT,
-    GaussianRationalSyntheticDivision.subst_qone] using read.eqTrans (times.eqTrans col.eqSymm)
+  simpa only [Δ, Syn.shift, PrimeRemainderPositiveLaplaceDisk.subst_diskData, subst_pairT,
+    GaussianRationalSyntheticDivision.subst_qone] using
+    (disk_body_at (Γ := Δ) weight argument (var 0) (Syn.shift N) (Syn.shift x) qone).eqTrans
+      (((qmul_congr (GaussianRationalRoundedPower.qone_power (var 0)) (.eqRefl _)).eqTrans
+          ((GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans
+            (qmul_one_right _ (sum_canonical _ _ _)))).eqTrans
+        (column_sum_at (Γ := Δ) (matrix weight argument) (var 0) (Syn.shift N) (Syn.shift x)).eqSymm)
 
 /-- The rotated polynomial at `h = 1` is the rotated window of the off-axis test. -/
 theorem rotated_value_one (phase weight argument : PTm 2) (d N x : PTm n) :

@@ -88,9 +88,9 @@ private theorem embedding_at (t p x : PTm n) (i : Fin 3) :
 
 theorem pair_correct (W Q Dg : PTm 3) (t p x : PTm n) :
     Γ ⊢[PRAAx] Fm.iff (observation (pairCode W Q Dg) t p x) (pairObservation W Q Dg t p x) := by
-  have checked := BoundedSyntax.compile_correct (Γ := Γ) (pairSyntax W Q Dg) embedding
-    (pairT t (pairT p x)) ![t,p,x] (embedding_at t p x)
-  simpa only [pairCode,BackwardDemand.observation,pair_at] using checked
+  simpa only [pairCode, BackwardDemand.observation, pair_at] using
+    BoundedSyntax.compile_correct (Γ := Γ) (pairSyntax W Q Dg) embedding
+      (pairT t (pairT p x)) ![t,p,x] (embedding_at t p x)
 
 /-! ### One stage and the iteration -/
 
@@ -110,16 +110,11 @@ def pairStageBody (W Q Dg Aw Aq : PTm 3) (D : PR 3) (t k x : PTm n) : Fm PTm n :
 theorem pair_stage_step (W Q Dg Aw Aq : PTm 3) (D : PR 3) (t k x : PTm n)
     (h : Γ ⊢[PRAAx] pairStageBody W Q Dg Aw Aq D t k x)
     (obs : Γ ⊢[PRAAx] pairObservation W Q Dg t (ap3 D t k x) x) :
-    Γ ⊢[PRAAx] pairObservation W Q Dg (succ t) k x := by
-  have r1 := h.andE₂
-  have r2 := r1.andE₂
-  have r3 := r2.andE₂
-  have r4 := r3.andE₂
-  have r5 := r4.andE₂
-  have r6 := r5.andE₂
-  have r7 := r6.andE₂
-  have r8 := r7.andE₂
-  exact pair_step _ _ _ _ _ _ _ _ _ k h.andE₁ r1.andE₁ r2.andE₁ r3.andE₁ r4.andE₁ r5.andE₁ r6.andE₁ r7.andE₁ r8 obs
+    Γ ⊢[PRAAx] pairObservation W Q Dg (succ t) k x :=
+  pair_step _ _ _ _ _ _ _ _ _ k h.andE₁ h.andE₂.andE₁ h.andE₂.andE₂.andE₁ h.andE₂.andE₂.andE₂.andE₁
+    h.andE₂.andE₂.andE₂.andE₂.andE₁ h.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
+    h.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁ h.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
+    h.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂ obs
 
 /-- The stage inputs on the backward schedule: at every stage `t < T`, the inputs for the demand
 `horizon D T K (t+1) x` of the stage `t+1`. -/
@@ -134,19 +129,12 @@ theorem pair_chain (W Q Dg Aw Aq : PTm 3) (D : PR 3) (T K x : PTm n)
     (inputs : Γ ⊢[PRAAx] pairInputs W Q Dg Aw Aq D T K x)
     (base : Γ ⊢[PRAAx] pairObservation W Q Dg zero (horizon D T K zero x) x) :
     Γ ⊢[PRAAx] pairObservation W Q Dg T K x := by
-  let A := pairCode W Q Dg
-  have step : Γ ⊢[PRAAx] scheduleStep A D T K x := by
-    refine .allI (.impI (.impI ?_))
-    let X : PTm (n+1) := Syn.shift x
-    let k : PTm (n+1) := horizon D (Syn.shift T) (Syn.shift K) (succ (var 0)) X
-    let p : PTm (n+1) := ap3 D (var 0) k X
-    let Δ : List (Fm PTm (n+1)) := observation A (var 0) p X :: lt (var 0) (Syn.shift T) :: Γ.map Fm.shift
-    have held : Δ ⊢[PRAAx] observation A (var 0) p X := Prf.hyp0
-    have obs := (pair_correct W Q Dg (var 0) p X).iffMp held
-    have body : Δ ⊢[PRAAx] pairStageBody W Q Dg Aw Aq D (var 0) k X := inputs.allOpen.wk.wk.impE Prf.hyp1
-    exact (pair_correct W Q Dg (succ (var 0)) k X).iffMpr (pair_stage_step W Q Dg Aw Aq D (var 0) k X body obs)
-  exact (pair_correct W Q Dg T K x).iffMp
-    (transfer_on_schedule A D T K x ((pair_correct W Q Dg _ _ _).iffMpr base) step)
+  refine (pair_correct W Q Dg T K x).iffMp
+    (transfer_on_schedule (pairCode W Q Dg) D T K x ((pair_correct W Q Dg _ _ _).iffMpr base) ?_)
+  unfold scheduleStep
+  exact .allI (.impI (.impI ((pair_correct W Q Dg (succ (var 0)) _ (Syn.shift x)).iffMpr
+    (pair_stage_step W Q Dg Aw Aq D (var 0) _ (Syn.shift x)
+      (inputs.allOpen.wk.wk.impE Prf.hyp1) ((pair_correct W Q Dg (var 0) _ (Syn.shift x)).iffMp Prf.hyp0)))))
 
 /-- **Exit from the last chart.** The chain, the caps at the stage `T` and
 `stepDemand (Aw+Aq) d k ≤ K` give `|W_T(e·(4+v)/8) - Q_T(e·(4+v)/8)| ≤ 2^-(k+2)` for every `e`, `v`

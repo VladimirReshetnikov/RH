@@ -60,10 +60,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- The phases of the last stage are bounded if the stage-indexed phases are. -/
 theorem final_phase_bounds (phases : PTm 2) (Tp : PTm 1) (N X : PTm n)
     (h : Γ ⊢[PRAAx] phaseBounds phases N (pairT (inst1 Tp X) X)) :
-    Γ ⊢[PRAAx] phaseBounds (finalPhase phases Tp) N X := by
-  refine .allI (.impI ?_)
-  rw [final_phase_at]
-  simpa only [Syn.shift,subst_pairT,subst_inst1] using h.allOpen.wk.impE Prf.hyp0
+    Γ ⊢[PRAAx] phaseBounds (finalPhase phases Tp) N X :=
+  .allI (.impI (by rw [final_phase_at]; simpa only [Syn.shift, subst_pairT, subst_inst1] using h.allOpen.wk.impE Prf.hyp0))
 
 /-- **The finite pole contradiction with the chain.** Every formula follows from the data of the
 final quadrature and germ, the moment table at `P ≥ 5(d+1)`, and the hypotheses (a)–(d) of
@@ -90,17 +88,15 @@ theorem chain_contradiction (phases w a : PTm 2) (Nw Dg Aw Tp : PTm 1) (Q Aq : P
     Γ ⊢[PRAAx] φ := by
   let N := inst1 Nw X
   let d := inst1 Dg X
-  have test := germ_test_of_chain phases w a Nw Dg Aw Tp Q Aq D X C B P K hw ha hC hcan germ rows hP hA
-    phasesBound germInputs hQT capQT final base big
-  have hcT : Γ ⊢[PRAAx] phaseBounds phases N (pairT (inst1 Tp X) X) := by
-    simpa only [WideTransformCap.subst_phaseBounds,subst_inst1,subst_pairT,Syn.subst_var,Syn.inst_zero,
-      Syn.subst_inst_shift] using phasesBound.allE (inst1 Tp X)
   have pay := five_payment (succ d) P hP
-  have covered : Γ ⊢[PRAAx] le (N+zero) N := le_congr (add_zero _).eqSymm (.eqRefl _) (le_refl _)
-  have initial := disk_of_coefficients w a (N+zero) d X C P hC pay.andE₁
-    (rows_window_congr w a d X C P (add_zero N).eqSymm rows)
   exact germ_test_contradiction (finalPhase phases Tp) w a N zero d X C B (monus P (succ d)) _ exitPoint φ
-    (positive_terms_mono w (N+zero) N X covered hw) (positive_terms_mono a (N+zero) N X covered ha)
-    hC hcan germ initial pay.andE₂ (final_phase_bounds phases Tp N X hcT) test
+    (positive_terms_mono w (N+zero) N X (by ipra_le 0) hw) (positive_terms_mono a (N+zero) N X (by ipra_le 0) ha)
+    hC hcan germ (disk_of_coefficients w a (N+zero) d X C P hC pay.andE₁
+      (rows_window_congr w a d X C P (add_zero N).eqSymm rows)) pay.andE₂
+    (final_phase_bounds phases Tp N X (by
+      simpa only [WideTransformCap.subst_phaseBounds, subst_inst1, subst_pairT, Syn.subst_var, Syn.inst_zero,
+        Syn.subst_inst_shift] using phasesBound.allE (inst1 Tp X)))
+    (germ_test_of_chain phases w a Nw Dg Aw Tp Q Aq D X C B P K hw ha hC hcan germ rows hP hA
+      phasesBound germInputs hQT capQT final base big)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.WideTransformTop

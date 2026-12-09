@@ -80,7 +80,7 @@ theorem chart_scale_bound : Γ ⊢[PRAAx] bounded (chartScale : PTm n) two one :
     ipra_simps
     ring
   exact bounded_of_cleared _ _ _ _ _ (le_refl one) (le_refl one) (ofGaussian_represents _ _ (le_refl one))
-    (le_congr (hn.eqSymm.eqTrans (by ipra_ring)) (by ipra_ring) (le_refl (two*two)))
+    (by ipra_rw [hn]; ipra_le 0)
 
 theorem exit_turn_bound : Γ ⊢[PRAAx] bounded (exitTurn : PTm n) one one := by
   have hn : Γ ⊢[PRAAx] normSq (code (ZT.ofNat zero) (ZT.ofNat zero-ZT.ofNat one) : PTm n) ≐ one := by
@@ -90,54 +90,45 @@ theorem exit_turn_bound : Γ ⊢[PRAAx] bounded (exitTurn : PTm n) one one := by
     ipra_simps
     ring
   exact bounded_of_cleared _ _ _ _ _ (le_refl one) (le_refl one) (ofGaussian_represents _ _ (le_refl one))
-    (le_congr (hn.eqSymm.eqTrans (by ipra_ring)) (by ipra_ring) (le_refl one))
+    (by ipra_rw [hn]; ipra_le 0)
 
 /-- `2i · (-i) = 2`. -/
 theorem scale_turn : Γ ⊢[PRAAx] qmul (chartScale : PTm n) exitTurn ≐ radiusPoint two one := by
   let a : PTm n := code (ZT.ofNat zero) (ZT.ofNat two)
   let b : PTm n := code (ZT.ofNat zero) (ZT.ofNat zero-ZT.ofNat one)
-  have ra := ofGaussian_represents (Γ := Γ) a one (le_refl one)
-  have rb := ofGaussian_represents (Γ := Γ) b one (le_refl one)
-  have hs := qmul_represents _ _ a b one one (le_refl _) (le_refl _) ra rb
   have he : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (ComplexLogarithmRemainder.mul a b) (radiusNumerator two) := by
     apply GaussianRootAlgebra.equal_of_values <;>
       simp only [a,b,radiusNumerator,GaussianRootAlgebra.re_mul,GaussianRootAlgebra.im_mul,eval_re_code,eval_im_code,
         ZT.toZ_sub,ZT.toZ_ofNat] <;> ipra_simps <;> ring
   exact GaussianRationalHorner.cleared_input_exact _ _ one (qmul_canonical _ _) (le_refl one)
-    (represents_congr (.eqRefl _) he (one_mul one) hs)
+    (represents_congr (.eqRefl _) he (one_mul one)
+      (qmul_represents _ _ a b one one (le_refl _) (le_refl _)
+        (ofGaussian_represents a one (le_refl one)) (ofGaussian_represents b one (le_refl one))))
 
 /-- The point `0/2` used as the displacement `v` at the exit. -/
 def exitShift : PTm n := radiusPoint zero two
 
 theorem exit_shift_bound : Γ ⊢[PRAAx] bounded (exitShift : PTm n) one one :=
-  bounded_radius_mono _ _ _ _ _ Common.one_le_two (le_refl one) (le_of_eq_add (d := two) (by ipra_ring))
+  bounded_radius_mono _ _ _ _ _ Common.one_le_two (le_refl one) (by ipra_le 2)
     (radius_bounded zero two Common.one_le_two)
 
 /-- The exit point of the last vertical chart: `-i · (8/2 + 0/2)/8`. -/
 def exitPoint : PTm n :=
   qmul exitTurn (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) exitShift))
 
-private theorem eight_positive : Γ ⊢[PRAAx] le one (num 8 : PTm n) := le_of_eq_add (d := num 7) (by ipra_ring)
+private theorem eight_positive : Γ ⊢[PRAAx] le one (num 8 : PTm n) := by ipra_pos
 
 /-- **The exit identity** `2i · exitPoint = 1`. -/
 theorem exit_point : Γ ⊢[PRAAx] qmul (chartScale : PTm n) exitPoint ≐ qone := by
-  have h1 : Γ ⊢[PRAAx] qadd (radiusPoint (num 8) two) (exitShift : PTm n) ≐ radiusPoint (num 8+zero) two :=
-    radius_add_same (num 8) zero two Common.one_le_two
-  have h2 : Γ ⊢[PRAAx] qmul (radiusPoint one (num 8)) (radiusPoint (num 8+zero) two) ≐
-      radiusPoint (one*(num 8+zero)) (num 8*two) :=
-    radius_multiply one (num 8) (num 8+zero) two eight_positive Common.one_le_two
-  have h3 : Γ ⊢[PRAAx] radiusPoint (one*(num 8+zero)) (num 8*two) ≐ (radiusPoint one two : PTm n) :=
-    (radius_congr (by ipra_ring) (by ipra_ring)).eqTrans (radius_rescale one two (num 8) Common.one_le_two eight_positive)
-  have half : Γ ⊢[PRAAx] qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) (exitShift : PTm n)) ≐
-      radiusPoint one two :=
-    (qmul_congr (.eqRefl _) h1).eqTrans (h2.eqTrans h3)
-  have h5 : Γ ⊢[PRAAx] qmul (radiusPoint two one) (radiusPoint one two) ≐ (radiusPoint (two*one) (one*two) : PTm n) :=
-    radius_multiply two one one two (le_refl one) Common.one_le_two
-  have h6 : Γ ⊢[PRAAx] radiusPoint (two*one) (one*two) ≐ (radiusPoint one one : PTm n) :=
-    (radius_congr (by ipra_ring) (.eqRefl _)).eqTrans (radius_rescale one one two (le_refl one) Common.one_le_two)
-  have h7 : Γ ⊢[PRAAx] (radiusPoint one one : PTm n) ≐ qone := .eqRefl _
   unfold exitPoint
-  exact (qmul_associative _ _ _).eqSymm.eqTrans ((qmul_congr scale_turn half).eqTrans (h5.eqTrans (h6.eqTrans h7)))
+  exact (qmul_associative _ _ _).eqSymm.eqTrans ((qmul_congr scale_turn
+    ((qmul_congr (.eqRefl _) (radius_add_same (num 8) zero two Common.one_le_two)).eqTrans
+      ((radius_multiply one (num 8) (num 8+zero) two eight_positive Common.one_le_two).eqTrans
+        ((radius_congr (by ipra_ring) (by ipra_ring)).eqTrans
+          (radius_rescale one two (num 8) Common.one_le_two eight_positive))))).eqTrans
+    ((radius_multiply two one one two (le_refl one) Common.one_le_two).eqTrans
+      ((radius_congr (by ipra_ring) (.eqRefl _)).eqTrans
+        (radius_rescale one one two (le_refl one) Common.one_le_two))))
 
 /-! ### The lifted quadrature -/
 
@@ -178,15 +169,16 @@ theorem lift_column (w a : PTm 2) (j N t X : PTm n) :
   unfold column
   apply GaussianRationalFiniteSum.sum_congr_bounded
   unfold GaussianRationalFiniteSum.termsEqual
-  refine .allI (.impI ?_)
-  simpa only [Syn.shift,subst_pairT] using
-    lift_entry (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) w a (var 0) (Syn.shift j) (Syn.shift t) (Syn.shift X)
+  exact .allI (.impI (by
+    simpa only [Syn.shift, subst_pairT] using
+      lift_entry (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) w a (var 0) (Syn.shift j) (Syn.shift t) (Syn.shift X)))
 
 theorem lift_positive (f : PTm 2) (N t X : PTm n) (h : Γ ⊢[PRAAx] positiveTerms f N X) :
-    Γ ⊢[PRAAx] positiveTerms (lift f) N (pairT t X) := by
-  refine .allI (.impI ?_)
-  have e := lift_eq (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) f (var 0) (Syn.shift t) (Syn.shift X)
-  simpa only [Syn.shift,subst_pairT] using positive_congr e.eqSymm (h.allOpen.wk.impE Prf.hyp0)
+    Γ ⊢[PRAAx] positiveTerms (lift f) N (pairT t X) :=
+  .allI (.impI (by
+    simpa only [Syn.shift, subst_pairT] using
+      positive_congr (lift_eq (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) f (var 0) (Syn.shift t) (Syn.shift X)).eqSymm
+        (h.allOpen.wk.impE Prf.hyp0)))
 
 theorem lift_rows (w a : PTm 2) (N d t X C P : PTm n) (rows : Γ ⊢[PRAAx] coefficientRows w a N d X C P) :
     Γ ⊢[PRAAx] coefficientRows (lift w) (lift a) N d (pairT t X) C P := by
@@ -230,15 +222,12 @@ theorem window_chart_at (phases w a : PTm 2) (Nw Dg : PTm 1) (t p X : PTm n) :
 private theorem chart_point (R d A' A z : PTm n) (hR : Γ ⊢[PRAAx] length R ≐ succ d)
     (capR : Γ ⊢[PRAAx] diskCap R two one A' one) (hA : Γ ⊢[PRAAx] le A' A)
     (hz : Γ ⊢[PRAAx] bounded z (num 3) (num 4)) :
-    Γ ⊢[PRAAx] bounded (evaluate (dilated R d chartScale) z) A one := by
-  have four : Γ ⊢[PRAAx] le one (num 4 : PTm n) := le_of_eq_add (d := num 3) (by ipra_ring)
-  have hs : Γ ⊢[PRAAx] bounded (qmul chartScale z) two one :=
-    bounded_radius_mono _ _ _ _ _ (GaussianRationalHorner.positive_product _ _ (le_refl one) four) (le_refl one)
-      (le_of_eq_add (d := two) (by ipra_ring))
-      (bounded_product _ _ two one (num 3) (num 4) (le_refl one) four chart_scale_bound hz)
-  exact bound_congr (dilation_evaluation R d chartScale z hR).eqSymm (.eqRefl _) (.eqRefl _)
+    Γ ⊢[PRAAx] bounded (evaluate (dilated R d chartScale) z) A one :=
+  bound_congr (dilation_evaluation R d chartScale z hR).eqSymm (.eqRefl _) (.eqRefl _)
     (bounded_radius_mono _ _ _ _ _ (le_refl one) (le_refl one) (mul_le_mul_right one hA)
-      (disk_cap_at R two one A' one _ capR hs))
+      (disk_cap_at R two one A' one _ capR
+        (bounded_radius_mono _ _ _ _ _ (by ipra_pos) (le_refl one) (by ipra_le 2)
+          (bounded_product _ _ two one (num 3) (num 4) (le_refl one) (by ipra_pos) chart_scale_bound hz))))
 
 /-- **The cap of the vertical chart.** For `A ≥ 2(B+1)`: `|W_t| ≤ A` on `|z| ≤ 3/4`. -/
 theorem window_chart_cap (phases w a : PTm 2) (N d t X C B P A : PTm n)
