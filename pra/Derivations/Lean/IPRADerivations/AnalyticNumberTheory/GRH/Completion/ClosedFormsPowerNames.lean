@@ -92,31 +92,29 @@ theorem swap_at (c a b k : PTm n) (h : Γ ⊢[PRAAx] source a b) :
       (swapBudget c a b) (unit k) := by
   let L₀ := GaussianPositiveRationalLogarithm.data a b
   let M₀ := GaussianPositiveRationalLogarithm.data b a
-  let L := ap2 logF k L₀
-  let M := ap2 logF k M₀
   have hr : Γ ⊢[PRAAx] source b a := .andI h.andE₂ h.andE₁
   have hL := GaussianPositiveRationalLogarithm.name_regular a b h
-  have hM := GaussianPositiveRationalLogarithm.name_regular b a hr
   have hk := unit_positive (Γ := Γ) k
-  have d1 : Γ ⊢[PRAAx] distanceBounded (ap2 powerExponentF k (swapLeft c a b)) (qmul c M)
+  have d1 : Γ ⊢[PRAAx] distanceBounded (ap2 powerExponentF k (swapLeft c a b)) (qmul c (ap2 logF k M₀))
       (multiplyModulus constantF logF c M₀+one) (unit k) :=
     distance_congr (.eqRefl _) (qmul_congr (constant_at k c) (.eqRefl _)) (.eqRefl _) (.eqRefl _)
-      (GaussianNameRingLaws.multiply_sample_error constantF logF c M₀ k (constant_regular c) hM)
-  have inv := GaussianStirlingDuplicationLogs.rational_inverse b a hr
-  have d2a := GaussianNameEquivalence.cross_diagonal_at k inv
-  have d2b := GaussianNameRingLaws.negative_sample_error logF L₀ k hL
-  have d2 : Γ ⊢[PRAAx] distanceBounded M (qnegative L) (two+(two+one)) (unit k) :=
-    distance_congr (.eqRefl _) (zero_sub L) (.eqRefl _) (.eqRefl _) (distance_triangle_same _ _ _ _ _ _ hk d2a d2b)
-  have d3 := GaussianRationalRoundedPower.distance_mul_left_one hk (constant_bound c) d2
-  have d3' : Γ ⊢[PRAAx] distanceBounded (qmul c M) (qmul (qnegative c) L)
+      (GaussianNameRingLaws.multiply_sample_error constantF logF c M₀ k (constant_regular c)
+        (GaussianPositiveRationalLogarithm.name_regular b a hr))
+  have d2 : Γ ⊢[PRAAx] distanceBounded (ap2 logF k M₀) (qnegative (ap2 logF k L₀)) (two+(two+one)) (unit k) :=
+    distance_congr (.eqRefl _) (zero_sub _) (.eqRefl _) (.eqRefl _)
+      (distance_triangle_same _ _ _ _ _ _ hk
+        (GaussianNameEquivalence.cross_diagonal_at k (GaussianStirlingDuplicationLogs.rational_inverse b a hr))
+        (GaussianNameRingLaws.negative_sample_error logF L₀ k hL))
+  have d3 : Γ ⊢[PRAAx] distanceBounded (qmul c (ap2 logF k M₀)) (qmul (qnegative c) (ap2 logF k L₀))
       (GaussianNameBounds.U constantF c*(two+(two+one))) (unit k) :=
-    distance_congr (.eqRefl _) (negative_move c L).eqSymm (.eqRefl _) (.eqRefl _) d3
-  have d4raw := GaussianNameRingLaws.multiply_sample_error constantF logF (qnegative c) L₀ k (constant_regular _) hL
-  have d4 : Γ ⊢[PRAAx] distanceBounded (qmul (qnegative c) L) (ap2 powerExponentF k (swapRight c a b))
+    distance_congr (.eqRefl _) (negative_move c _).eqSymm (.eqRefl _) (.eqRefl _)
+      (GaussianRationalRoundedPower.distance_mul_left_one hk (constant_bound c) d2)
+  have d4 : Γ ⊢[PRAAx] distanceBounded (qmul (qnegative c) (ap2 logF k L₀)) (ap2 powerExponentF k (swapRight c a b))
       (multiplyModulus constantF logF (qnegative c) L₀+one) (unit k) :=
     distance_symmetric _ _ _ _ hk
-      (distance_congr (.eqRefl _) (qmul_congr (constant_at k _) (.eqRefl _)) (.eqRefl _) (.eqRefl _) d4raw)
-  exact distance_triangle_same _ _ _ _ _ _ hk (distance_triangle_same _ _ _ _ _ _ hk d1 d3') d4
+      (distance_congr (.eqRefl _) (qmul_congr (constant_at k _) (.eqRefl _)) (.eqRefl _) (.eqRefl _)
+        (GaussianNameRingLaws.multiply_sample_error constantF logF (qnegative c) L₀ k (constant_regular _) hL))
+  exact distance_triangle_same _ _ _ _ _ _ hk (distance_triangle_same _ _ _ _ _ _ hk d1 d3) d4
 
 theorem swap_left_regular (c a b : PTm n) (h : Γ ⊢[PRAAx] source a b) :
     Γ ⊢[PRAAx] pointCN powerExponentF (swapLeft c a b) :=
@@ -161,18 +159,18 @@ theorem power_regular (c a b : PTm n) (h : Γ ⊢[PRAAx] source a b) :
 theorem exponent_add (c₁ c₂ c₃ a b : PTm n) (h : Γ ⊢[PRAAx] source a b)
     (he : Γ ⊢[PRAAx] c₃ ≐ qadd c₁ c₂) :
     Γ ⊢[PRAAx] crossEquivalent (addF powerExponentF powerExponentF) powerExponentF
-      (addData (expData c₁ a b) (expData c₂ a b)) (expData c₃ a b) := by
-  let y := GaussianPositiveRationalLogarithm.data a b
-  have h1 := constant_regular (Γ := Γ) c₁
-  have h2 := constant_regular (Γ := Γ) c₂
-  have h3 := constant_regular (Γ := Γ) c₃
+      (addData (expData c₁ a b) (expData c₂ a b)) (expData c₃ a b) :=
   have hl := GaussianPositiveRationalLogarithm.name_regular a b h
-  have distribute := GaussianNameRingLaws.right_distributive constantF constantF logarithmF c₁ c₂ y h1 h2 hl
-  have coeff := cross_trans _ _ _ _ _ _ (GaussianGammaEulerShift.constant_sum_cross c₁ c₂)
-    (GaussianGammaWeierstrassApproximant.constant_data_cross _ _ he.eqSymm)
-  have last := GaussianGammaAdjacentCutoff.multiply_cross (addF constantF constantF) constantF logarithmF logarithmF
-    (addData c₁ c₂) c₃ y y (add_fast _ _ _ _ h1 h2) h3 hl hl coeff (cross_refl _ _ hl)
-  exact cross_trans _ _ _ _ _ _ (cross_symm _ _ _ _ distribute) last
+  cross_trans _ _ _ _ _ _
+    (cross_symm _ _ _ _
+      (GaussianNameRingLaws.right_distributive constantF constantF logarithmF c₁ c₂ _
+        (constant_regular c₁) (constant_regular c₂) hl))
+    (GaussianGammaAdjacentCutoff.multiply_cross (addF constantF constantF) constantF logarithmF logarithmF
+      (addData c₁ c₂) c₃ _ _ (add_fast _ _ _ _ (constant_regular c₁) (constant_regular c₂))
+      (constant_regular c₃) hl hl
+      (cross_trans _ _ _ _ _ _ (GaussianGammaEulerShift.constant_sum_cross c₁ c₂)
+        (GaussianGammaWeierstrassApproximant.constant_data_cross _ _ he.eqSymm))
+      (cross_refl _ _ hl))
 
 /-- **Powers multiply**: `P_{c₁}·P_{c₂} ≡ P_{c₃}` when `c₃ = c₁ + c₂`. -/
 theorem power_product (c₁ c₂ c₃ a b : PTm n) (h : Γ ⊢[PRAAx] source a b)
@@ -215,13 +213,13 @@ theorem mellin_barrier_product (z B z' B' a b j w : PTm n) (h : Γ ⊢[PRAAx] so
     Γ ⊢[PRAAx] crossEquivalent (multiplyF powerF RepF) powerF
       (multiplyData powerF RepF (GaussianEulerIntegrandName.powerData (shifted z B) B a b)
         (PrimeRemainderPositiveLaplaceExponentialRepresentative.data a b j w))
-      (GaussianEulerIntegrandName.powerData z' B' a b) := by
-  let c₁ := coefficient (shifted z B) B
-  let c₂ := qnegative (radiusPoint j w)
-  have hμ := power_regular c₁ a b h
-  have swap := GaussianGammaAdjacentCutoff.multiply_cross powerF powerF RepF powerF
-    (powerData c₁ a b) (powerData c₁ a b) _ (powerData c₂ a b) hμ hμ
-    (representative_regular a b j w h) (power_regular c₂ a b h) (cross_refl _ _ hμ) (representative_power a b j w h hw)
-  exact cross_trans _ _ _ _ _ _ swap (power_product c₁ c₂ (coefficient z' B') a b h hcoef)
+      (GaussianEulerIntegrandName.powerData z' B' a b) :=
+  have hμ := power_regular (coefficient (shifted z B) B) a b h
+  cross_trans _ _ _ _ _ _
+    (GaussianGammaAdjacentCutoff.multiply_cross powerF powerF RepF powerF
+      (powerData (coefficient (shifted z B) B) a b) (powerData (coefficient (shifted z B) B) a b) _
+      (powerData (qnegative (radiusPoint j w)) a b) hμ hμ
+      (representative_regular a b j w h) (power_regular _ a b h) (cross_refl _ _ hμ) (representative_power a b j w h hw))
+    (power_product (coefficient (shifted z B) B) (qnegative (radiusPoint j w)) (coefficient z' B') a b h hcoef)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.ClosedFormsPowerNames

@@ -58,8 +58,7 @@ open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open CenteredGeometricPrimeModelGuard (totient_positive)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_multiply radius_congr)
-open GaussianEulerIncompleteFactorialDenominator (radius_add_same radius_rescale)
+open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_bounded)
 open GaussianEulerIntegrandName (powerF)
 open GaussianEulerPowerIncrement (point)
 open GaussianGammaEulerHeadShift (shifted)
@@ -67,10 +66,8 @@ open GaussianNamedDifferenceQuotient (separated inverse)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_radius_mono)
 open GaussianRationalHorner (qadd qmul positive_product)
 open GaussianRationalMetric (qsub distanceBounded bounded)
-open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalRoundedPower (distance_mul_left distance_mul_left_one)
-open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
-open GaussianReciprocalHorner (qmul_associative)
+open GaussianRationalSyntheticDivision (qmul_congr)
 open PrimeRemainderDyadicCutoffBound (meshFactor)
 open PrimeRemainderDyadicLaplaceLogNode (logPoint log_against_name)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeDen nodeNum meshScale)
@@ -113,14 +110,11 @@ def logQuadrature (p Z B t a b N E D : PTm n) : Fm PTm n :=
 theorem named_at (p Z B t a b i : PTm n) :
     Γ ⊢[PRAAx] inst2 namedBody i (logDatum p Z B t a b) ≐
       qmul (panel p Z B (a+i) b) (GaussianPositiveRationalLogarithm.sample t (a+i) b) := by
-  let X := logDatum p Z B t a b
   have t1 := snd_pair (Γ := Γ) p (pairT Z (pairT B (pairT t (pairT a b))))
-  have t2 := t1.sndE
-  have t3 := t2.sndE
-  have t4 := t3.sndE
+  have t2 := t1.sndE; have t3 := t2.sndE; have t4 := t3.sndE
   ipra_congr (qmul (panel (var 1) (var 2) (var 3) (var 5+var 0) (var 6))
       (GaussianPositiveRationalLogarithm.sample (var 4) (var 5+var 0) (var 6)) : PTm 7) with
-    [.eqRefl i,(fst_pair _ _ : Γ ⊢[PRAAx] fstT X ≐ p),t1.fstE,t2.fstE,t3.fstE,t4.fstE,t4.sndE]
+    [.eqRefl i,fst_pair _ _,t1.fstE,t2.fstE,t3.fstE,t4.fstE,t4.sndE]
     using [namedBody,logDatum,inst2,panel,point,GaussianPositiveRationalLogarithm.sample]
 
 /-! ### The grid quantities -/
@@ -193,38 +187,21 @@ theorem share_split (b h F G c : PTm n) (hb : Γ ⊢[PRAAx] le one b) (hh : Γ �
     (hF : Γ ⊢[PRAAx] le one F) :
     Γ ⊢[PRAAx] radiusPoint (G+h*c) (b*h*F) ≐
       qmul (radiusPoint one b) (qadd (qmul (radiusPoint one h) (radiusPoint G F)) (radiusPoint c F)) := by
-  have hFh := positive_product _ _ hF hh
-  have first : Γ ⊢[PRAAx] qmul (radiusPoint one h) (radiusPoint G F) ≐ radiusPoint G (F*h) :=
-    (radius_multiply one h G F hh hF).eqTrans (radius_congr (by ipra_ring) (by ipra_ring))
-  have second : Γ ⊢[PRAAx] radiusPoint c F ≐ radiusPoint (c*h) (F*h) := (radius_rescale c F h hF hh).eqSymm
-  have inner : Γ ⊢[PRAAx] qadd (qmul (radiusPoint one h) (radiusPoint G F)) (radiusPoint c F) ≐
-      radiusPoint (G+c*h) (F*h) :=
-    (qadd_congr first second).eqTrans (radius_add_same G (c*h) (F*h) hFh)
-  have outer : Γ ⊢[PRAAx] qmul (radiusPoint one b) (radiusPoint (G+c*h) (F*h)) ≐ radiusPoint (G+h*c) (b*h*F) :=
-    (radius_multiply one b (G+c*h) (F*h) hb hFh).eqTrans (radius_congr (by ipra_ring) (by ipra_ring))
-  exact outer.eqSymm.eqTrans (qmul_congr (.eqRefl _) inner.eqSymm)
-
-private theorem pull_left (x y c : PTm n) : Γ ⊢[PRAAx] qmul x (qmul y c) ≐ qmul y (qmul x c) :=
-  (qmul_associative x y c).eqSymm.eqTrans
-    ((qmul_congr (qmul_commutative x y) (.eqRefl _)).eqTrans (qmul_associative y x c))
+  ipra_gauss_eq with [hb, hh, hF] using [radiusPoint, radiusNumerator]
 
 theorem distribute (μ ι r ℓ y : PTm n) :
     Γ ⊢[PRAAx] qmul μ (qmul ι (qadd (qmul r ℓ) y)) ≐
       qadd (qmul r (qmul (qmul ι μ) ℓ)) (qmul y (qmul ι μ)) := by
-  have first : Γ ⊢[PRAAx] qmul μ (qmul ι (qadd (qmul r ℓ) y)) ≐ qmul (qmul ι μ) (qadd (qmul r ℓ) y) :=
-    (qmul_associative μ ι _).eqSymm.eqTrans (qmul_congr (qmul_commutative μ ι) (.eqRefl _))
-  exact first.eqTrans ((GaussianRationalCoefficientScaling.qmul_add _ _ _).eqTrans
-    (qadd_congr (pull_left _ _ _) (qmul_commutative _ _)))
+  ipra_gauss_eq
 
 /-- **One node, exactly**: `μ_i·logShare_i = (1/h)·panel_i·ℓ_i + (c₊/F)·panel_i`. -/
 theorem node_split (g : Grid) (p z B : PTm 1) (i x : PTm n)
     (hq : Γ ⊢[PRAAx] le one (scalarAt g.source.modulus x)) :
     Γ ⊢[PRAAx] qmul (mellinPower g p z B i x) (logShare g i x) ≐
-      qadd (logPart g p z B i x) (centrePart g p z B i x) := by
-  have split := share_split (nodeDen g x) (tot g x) (horizonFact g x)
+      qadd (logPart g p z B i x) (centrePart g p z B i x) :=
+  (qmul_congr (.eqRefl _) (share_split (nodeDen g x) (tot g x) (horizonFact g x)
     (fractionalLog (nodeNum g i x) (nodeDen g x) (meshScale g x) (horizonFact g x)) (scalarAt g.centerPos x)
-    (unit_positive _) (totient_positive _ hq) (GammaEulerMesh.factorial_positive _)
-  exact (qmul_congr (.eqRefl _) split).eqTrans (distribute _ _ _ _ _)
+    (unit_positive _) (totient_positive _ hq) (GammaEulerMesh.factorial_positive _))).eqTrans (distribute _ _ _ _ _)
 
 /-- The window's log sum is the sum of its log part and its centre part. -/
 theorem log_sum_split (g : Grid) (p z B : PTm 1) (N x : PTm n)
@@ -232,16 +209,11 @@ theorem log_sum_split (g : Grid) (p z B : PTm 1) (N x : PTm n)
     Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum (logTerm g p z B) N x ≐
       qadd (GaussianRationalFiniteSum.sum (logPartBody g p z B) N x)
         (GaussianRationalFiniteSum.sum (centrePartBody g p z B) N x) := by
-  have rows : Γ ⊢[PRAAx] GaussianRationalFiniteSum.termsEqual (logTerm g p z B)
-      (GaussianRationalFiniteSum.addBody (logPartBody g p z B) (centrePartBody g p z B)) N x x := by
-    unfold GaussianRationalFiniteSum.termsEqual
-    refine .allI (.impI ?_)
-    have hq' : Γ.map Fm.shift ⊢[PRAAx] le one (scalarAt g.source.modulus (Syn.shift x)) := by
-      simpa [Fm.shift,Syn.shift,subst_scalarAt] using hq.shift
-    rw [log_term_at,GaussianRationalFiniteSum.inst2_addBody,log_part_at,centre_part_at]
-    exact node_split g p z B (var 0) (Syn.shift x) hq'.wk
-  exact (GaussianRationalFiniteSum.sum_congr_bounded _ _ N x x rows).eqTrans
-    (GaussianRationalFiniteSum.sum_add _ _ N x)
+  refine (GaussianRationalFiniteSum.sum_congr_bounded _ _ N x x ?_).eqTrans (GaussianRationalFiniteSum.sum_add _ _ N x)
+  unfold GaussianRationalFiniteSum.termsEqual
+  ipra_enter [_hi] with [hq' := hq] using [subst_scalarAt]
+  rw [log_term_at,log_part_at,centre_part_at]
+  exact node_split g p z B (var 0) (Syn.shift x) hq'
 
 /-! ### The centre part -/
 
@@ -249,30 +221,26 @@ theorem centre_term (g : Grid) (p z B : PTm 1) (i x : PTm n) :
     Γ ⊢[PRAAx] inst2 (centrePartBody g p z B) i x ≐
       inst2 (GaussianRationalFiniteSum.multiplyBody panelBody) i (centreDatum g p z B x) := by
   rw [centre_part_at]
-  have read := (GaussianRationalFiniteSum.multiply_body_at (Γ := Γ) panelBody
-    (radiusPoint (scalarAt g.centerPos x) (horizonFact g x)) i
-    (PrimeRemainderMellinPowerSum.data (scalarAt p x) (panelZ z B x) (scalarAt B x) (start g x) (nodeDen g x))).eqTrans
-    (qmul_congr (.eqRefl _) (PrimeRemainderMellinPowerSum.panel_body_at (scalarAt p x) (panelZ z B x) (scalarAt B x)
-      (start g x) (nodeDen g x) i))
   have node : Γ ⊢[PRAAx] panel (scalarAt p x) (panelZ z B x) (scalarAt B x) (start g x+i) (nodeDen g x) ≐
       panel (scalarAt p x) (panelZ z B x) (scalarAt B x) (nodeNum g i x) (nodeDen g x) := by
     ipra_congr (panel (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5) with
       [.eqRefl _,.eqRefl _,.eqRefl _,start_node g i x,.eqRefl _]
       using [panel,point,GaussianDominantPairAlgebra.radiusPoint]
-  exact (read.eqTrans (qmul_congr (.eqRefl _) node)).eqSymm
+  exact ((GaussianRationalFiniteSum.multiply_body_at (Γ := Γ) panelBody
+    (radiusPoint (scalarAt g.centerPos x) (horizonFact g x)) i
+    (PrimeRemainderMellinPowerSum.data (scalarAt p x) (panelZ z B x) (scalarAt B x) (start g x) (nodeDen g x))).eqTrans
+    (qmul_congr (.eqRefl _) ((PrimeRemainderMellinPowerSum.panel_body_at (scalarAt p x) (panelZ z B x) (scalarAt B x)
+      (start g x) (nodeDen g x) i).eqTrans node))).eqSymm
 
 theorem centre_sum (g : Grid) (p z B : PTm 1) (N x : PTm n) :
     Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum (centrePartBody g p z B) N x ≐
       qmul (radiusPoint (scalarAt g.centerPos x) (horizonFact g x))
         (quadrature (scalarAt p x) (panelZ z B x) (scalarAt B x) (start g x) (nodeDen g x) N) := by
-  have rows : Γ ⊢[PRAAx] GaussianRationalFiniteSum.termsEqual (centrePartBody g p z B)
-      (GaussianRationalFiniteSum.multiplyBody panelBody) N x (centreDatum g p z B x) := by
-    unfold GaussianRationalFiniteSum.termsEqual
-    refine .allI (.impI ?_)
-    have node := centre_term (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) g p z B (var 0) (Syn.shift x)
-    simpa only [Syn.shift,subst_centreDatum] using node
-  exact (GaussianRationalFiniteSum.sum_congr_bounded _ _ N x _ rows).eqTrans
+  refine (GaussianRationalFiniteSum.sum_congr_bounded _ _ N x (centreDatum g p z B x) ?_).eqTrans
     (GaussianRationalFiniteSum.sum_multiply panelBody _ N _)
+  unfold GaussianRationalFiniteSum.termsEqual
+  ipra_enter [_hi] using [subst_centreDatum]
+  exact centre_term g p z B (var 0) (Syn.shift x)
 
 /-! ### The log part -/
 
@@ -290,59 +258,48 @@ theorem log_node (g : Grid) (p z B : PTm 1) (i x K : PTm n)
   rw [log_part_at]
   let a := nodeNum g i x
   let b := nodeDen g x
-  let v := scalarAt g.gridClock x
   let t := logClockOf g x
   let μd := mellinData (scalarAt z x) (scalarAt B x) a b
-  have hb : Γ ⊢[PRAAx] le one b := unit_positive v
-  have hab : Γ ⊢[PRAAx] le (unit v) a := le_add_right _ _
-  have hs : Γ ⊢[PRAAx] GaussianPositiveRationalLogarithm.source a b := .andI (le_trans hb hab) hb
+  have hb : Γ ⊢[PRAAx] le one b := unit_positive (scalarAt g.gridClock x)
+  have hab : Γ ⊢[PRAAx] le (unit (scalarAt g.gridClock x)) a := le_add_right _ _
   have hμ : Γ ⊢[PRAAx] GaussianEuclideanDistanceName.pointCN powerF μd :=
-    ClosedFormsPowerNames.power_regular _ a b hs
-  have hμK : Γ ⊢[PRAAx] bounded (mellinPower g p z B i x) K one :=
-    GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _ (le_refl one) (le_refl one)
-      (mul_le_mul_right one hG.andE₁) (GaussianNameBounds.sample_bound powerF μd (scalarAt p x) hμ)
-  have hpanel : Γ ⊢[PRAAx] bounded (nodePanel g p z B i x) (one*K) (b*one) :=
-    GaussianRationalReciprocal.bounded_product _ _ _ _ _ _ hb (le_refl one) (radius_bounded one b hb) hμK
-  have hlog := log_against_name a v (scalarAt g.logClock x) (scalarAt g.source.horizon x) hab hG.andE₂
-  have d2 := distance_mul_left (positive_product _ _ hb (le_refl one)) (unit_positive t) hpanel hlog
+    ClosedFormsPowerNames.power_regular _ a b (.andI (le_trans hb hab) hb)
   have d3 := distance_mul_left_one (positive_product _ _ (positive_product _ _ hb (le_refl one)) (unit_positive t))
-    (inverse_tot_bound g x hq) d2
-  have target : Γ ⊢[PRAAx] inst2 (GaussianRationalFiniteSum.multiplyBody namedBody) i (logPartDatum g p z B x) ≐
-      qmul (radiusPoint one (tot g x)) (qmul (nodePanel g p z B i x)
-        (GaussianPositiveRationalLogarithm.sample t a b)) := by
-    have read := (GaussianRationalFiniteSum.multiply_body_at (Γ := Γ) namedBody (radiusPoint one (tot g x)) i
-      (logDatum (scalarAt p x) (panelZ z B x) (scalarAt B x) t (start g x) b)).eqTrans
-      (qmul_congr (.eqRefl _) (named_at (scalarAt p x) (panelZ z B x) (scalarAt B x) t (start g x) b i))
-    have pnl : Γ ⊢[PRAAx] panel (scalarAt p x) (panelZ z B x) (scalarAt B x) (start g x+i) b ≐
-        nodePanel g p z B i x := by
-      ipra_congr (panel (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5) with
-        [.eqRefl _,.eqRefl _,.eqRefl _,start_node g i x,.eqRefl _]
-        using [panel,point,GaussianDominantPairAlgebra.radiusPoint,nodePanel,mellinPower,panelZ]
-    exact read.eqTrans (qmul_congr (.eqRefl _) (qmul_congr pnl
-      (GaussianPositiveRationalLogarithm.sample_congr t b (start_node g i x))))
-  exact distance_congr (.eqRefl _) target.eqSymm (.eqRefl _) (.eqRefl _) d3
+    (inverse_tot_bound g x hq)
+    (distance_mul_left (positive_product _ _ hb (le_refl one)) (unit_positive t)
+      (GaussianRationalReciprocal.bounded_product _ _ _ _ _ _ hb (le_refl one) (radius_bounded one b hb)
+        (GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _ (le_refl one) (le_refl one)
+          (mul_le_mul_right one hG.andE₁) (GaussianNameBounds.sample_bound powerF μd (scalarAt p x) hμ)))
+      (log_against_name a (scalarAt g.gridClock x) (scalarAt g.logClock x) (scalarAt g.source.horizon x) hab hG.andE₂))
+  have pnl : Γ ⊢[PRAAx] panel (scalarAt p x) (panelZ z B x) (scalarAt B x) (start g x+i) b ≐
+      nodePanel g p z B i x := by
+    ipra_congr (panel (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5) with
+      [.eqRefl _,.eqRefl _,.eqRefl _,start_node g i x,.eqRefl _]
+      using [panel,point,GaussianDominantPairAlgebra.radiusPoint,nodePanel,mellinPower,panelZ]
+  exact distance_congr (.eqRefl _)
+    (((GaussianRationalFiniteSum.multiply_body_at (Γ := Γ) namedBody (radiusPoint one (tot g x)) i
+        (logDatum (scalarAt p x) (panelZ z B x) (scalarAt B x) t (start g x) b)).eqTrans
+      (qmul_congr (.eqRefl _) (named_at (scalarAt p x) (panelZ z B x) (scalarAt B x) t (start g x) b i))).eqTrans
+      (qmul_congr (.eqRefl _) (qmul_congr pnl
+        (GaussianPositiveRationalLogarithm.sample_congr t b (start_node g i x))))).eqSymm
+    (.eqRefl _) (.eqRefl _) d3
 
 theorem log_rows (g : Grid) (p z B : PTm 1) (N x K : PTm n)
     (hq : Γ ⊢[PRAAx] le one (scalarAt g.source.modulus x)) (guards : Γ ⊢[PRAAx] logGuards g z B N x K) :
     Γ ⊢[PRAAx] GaussianRationalRiemannRefinement.termsDistance (logPartBody g p z B)
       (GaussianRationalFiniteSum.multiplyBody namedBody) N x (logPartDatum g p z B x) (logBudget K) (logScale g x) := by
   unfold GaussianRationalRiemannRefinement.termsDistance
-  refine .allI (.impI ?_)
-  have hq' : Γ.map Fm.shift ⊢[PRAAx] le one (scalarAt g.source.modulus (Syn.shift x)) := by
-    simpa [Fm.shift,Syn.shift,subst_scalarAt] using hq.shift
-  have node := log_node g p z B (var 0) (Syn.shift x) (Syn.shift K) hq'.wk (guards.allOpen.wk.impE Prf.hyp0)
-  simpa only [Syn.shift,subst_logPartDatum,subst_logBudget,subst_logScale] using node
+  ipra_enter [hi] with [hq' := hq] using [subst_scalarAt, subst_logPartDatum, subst_logBudget, subst_logScale]
+  exact log_node g p z B (var 0) (Syn.shift x) (Syn.shift K) hq' (guards.allOpen.wk.impE hi)
 
 /-- Distances of two summands with different denominators add over the product denominator. -/
 theorem add_distance (a b u v A B C D : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hD : Γ ⊢[PRAAx] le one D)
     (h1 : Γ ⊢[PRAAx] distanceBounded a u A B) (h2 : Γ ⊢[PRAAx] distanceBounded b v C D) :
-    Γ ⊢[PRAAx] distanceBounded (qadd a b) (qadd u v) (A*D+C*B) (B*D) := by
+    Γ ⊢[PRAAx] distanceBounded (qadd a b) (qadd u v) (A*D+C*B) (B*D) :=
   have hBD := positive_product _ _ hB hD
-  have h1' := distance_radius_mono _ _ _ _ (A*D) (B*D) hB hBD
-    (le_congr (by ipra_ring) (.eqRefl _) (le_refl ((A*D)*B))) h1
-  have h2' := distance_radius_mono _ _ _ _ (C*B) (B*D) hD hBD
-    (le_congr (by ipra_ring) (.eqRefl _) (le_refl ((C*B)*D))) h2
-  exact GaussianNameArithmetic.sum_distance _ _ _ _ _ _ _ hBD h1' h2'
+  GaussianNameArithmetic.sum_distance _ _ _ _ _ _ _ hBD
+    (distance_radius_mono _ _ _ _ (A*D) (B*D) hB hBD (by ipra_le!) h1)
+    (distance_radius_mono _ _ _ _ (C*B) (B*D) hD hBD (by ipra_le!) h2)
 
 /-- **The window's log sum against its closed form, from the power-times-log quadrature.** -/
 theorem log_window (g : Grid) (p z B : PTm 1) (R T K N x EL DL : PTm n)
@@ -364,27 +321,24 @@ theorem log_window (g : Grid) (p z B : PTm 1) (R T K N x EL DL : PTm n)
       ((N*logBudget K*DL+one*EL*logScale g x)*(horizonFact g x*nodeDen g x)+
         scalarAt g.centerPos x*cost R (scalarAt B x) T*(logScale g x*DL))
       ((logScale g x*DL)*(horizonFact g x*nodeDen g x)) := by
-  let v := scalarAt g.gridClock x
   let b := nodeDen g x
-  let a := start g x
   let F := horizonFact g x
-  have hb : Γ ⊢[PRAAx] le one b := unit_positive v
+  have hb : Γ ⊢[PRAAx] le one b := unit_positive (scalarAt g.gridClock x)
   have hF : Γ ⊢[PRAAx] le one F := GammaEulerMesh.factorial_positive _
   have hS : Γ ⊢[PRAAx] le one (logScale g x) :=
     positive_product _ _ (positive_product _ _ hb (le_refl one)) (unit_positive _)
   -- the log part
-  have summed := GaussianRationalRiemannRefinement.sum_distance _ _ N x _ _ _ hS (log_rows g p z B N x K hq guards)
-  have pulled := distance_congr (.eqRefl _) (GaussianRationalFiniteSum.sum_multiply namedBody _ N _)
-    (.eqRefl _) (.eqRefl _) summed
-  have scaledQuad := distance_mul_left_one hDL (inverse_tot_bound g x hq) quad
-  have logPartBound := GaussianReconstructionRoots.distance_triangle _ _ _ _ _ _ _ hS hDL pulled scaledQuad
+  have logPartBound := GaussianReconstructionRoots.distance_triangle _ _ _ _ _ _ _ hS hDL
+    (distance_congr (.eqRefl _) (GaussianRationalFiniteSum.sum_multiply namedBody _ N _) (.eqRefl _) (.eqRefl _)
+      (GaussianRationalRiemannRefinement.sum_distance _ _ N x _ _ _ hS (log_rows g p z B N x K hq guards)))
+    (distance_mul_left_one hDL (inverse_tot_bound g x hq) quad)
   -- the centre part
-  have mellin := distance_symmetric _ _ _ _ hb
-    (dyadic_mellin_power (scalarAt p x) (panelZ z B x) R (scalarAt B x) T a v N sep hc (le_add_right _ _) ht small clock)
-  have centreScaled := distance_mul_left hF hb (radius_bounded (scalarAt g.centerPos x) F hF) mellin
-  have centreBound := distance_congr (centre_sum g p z B N x).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _) centreScaled
-  have total := add_distance _ _ _ _ _ _ _ _ (positive_product _ _ hS hDL) (positive_product _ _ hF hb)
-    logPartBound centreBound
-  exact distance_congr (log_sum_split g p z B N x hq).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _) total
+  have centreBound := distance_congr (centre_sum g p z B N x).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
+    (distance_mul_left hF hb (radius_bounded (scalarAt g.centerPos x) F hF)
+      (distance_symmetric _ _ _ _ hb
+        (dyadic_mellin_power (scalarAt p x) (panelZ z B x) R (scalarAt B x) T (start g x)
+          (scalarAt g.gridClock x) N sep hc (le_add_right _ _) ht small clock)))
+  exact distance_congr (log_sum_split g p z B N x hq).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
+    (add_distance _ _ _ _ _ _ _ _ (positive_product _ _ hS hDL) (positive_product _ _ hF hb) logPartBound centreBound)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.ClosedFormsLogSum

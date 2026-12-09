@@ -97,22 +97,20 @@ theorem barrier_term_at (g : Grid) (p z B : PTm 1) (i x : PTm n) :
   rw [barrierTerm,times_at,mellin_body_at,barrier_body_at]
 
 theorem start_node (g : Grid) (i x : PTm n) : Γ ⊢[PRAAx] start g x+i ≐ nodeNum g i x := by
-  unfold start nodeNum
-  ipra_ring
+  unfold start nodeNum; ipra_ring
 
 /-- The right side of the node comparison at a node: `2·panel(p', z', B', a_i, b)`. -/
 theorem panel_term_at (g : Grid) (p' z' B' i x : PTm n) :
     Γ ⊢[PRAAx] inst2 doubledPanel i (panelDatum g p' z' B' x) ≐
       qmul twoPoint (panel p' z' B' (nodeNum g i x) (nodeDen g x)) := by
-  have read := (GaussianRationalFiniteSum.multiply_body_at (Γ := Γ) panelBody twoPoint i
-    (PrimeRemainderMellinPowerSum.data p' z' B' (start g x) (nodeDen g x))).eqTrans
-    (qmul_congr (.eqRefl _) (PrimeRemainderMellinPowerSum.panel_body_at p' z' B' (start g x) (nodeDen g x) i))
   have node : Γ ⊢[PRAAx] panel p' z' B' (start g x+i) (nodeDen g x) ≐
       panel p' z' B' (nodeNum g i x) (nodeDen g x) := by
     ipra_congr (panel (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5) with
       [.eqRefl p',.eqRefl z',.eqRefl B',start_node g i x,.eqRefl (nodeDen g x)]
       using [panel,point,GaussianDominantPairAlgebra.radiusPoint]
-  exact read.eqTrans (qmul_congr (.eqRefl _) node)
+  exact (GaussianRationalFiniteSum.multiply_body_at (Γ := Γ) panelBody twoPoint i
+    (PrimeRemainderMellinPowerSum.data p' z' B' (start g x) (nodeDen g x))).eqTrans
+    (qmul_congr (.eqRefl _) ((PrimeRemainderMellinPowerSum.panel_body_at p' z' B' (start g x) (nodeDen g x) i).eqTrans node))
 
 /-- The doubled panels sum to twice the quadrature. -/
 theorem doubled_sum (g : Grid) (p' z' B' N x : PTm n) :
@@ -131,23 +129,14 @@ theorem barrier_closed_form (g : Grid) (p z B : PTm 1) (p' z' B' R T A E N x : P
     (clock : Γ ⊢[PRAAx] le (scalarAt g.gridClock x+scalarAt g.gridClock x) p') :
     Γ ⊢[PRAAx] distanceBounded (GaussianRationalFiniteSum.sum (barrierTerm g p z B) N x)
       (qmul twoPoint (primitiveDiff p' z' B' (start g x) (nodeDen g x) N))
-      (N*A*nodeDen g x+two*cost R B' T*E) (E*nodeDen g x) := by
-  let v := scalarAt g.gridClock x
-  let b := nodeDen g x
-  let a := start g x
-  have hb : Γ ⊢[PRAAx] le one b := unit_positive v
-  have hab : Γ ⊢[PRAAx] le (unit v) a := le_add_right _ _
-  have summed := GaussianRationalRiemannRefinement.sum_distance _ _ N x (panelDatum g p' z' B' x) A E hE nodes
-  have left : Γ ⊢[PRAAx] distanceBounded (GaussianRationalFiniteSum.sum (barrierTerm g p z B) N x)
-      (qmul twoPoint (quadrature p' z' B' a b N)) (N*A) E :=
-    distance_congr (.eqRefl _) (doubled_sum g p' z' B' N x) (.eqRefl _) (.eqRefl _) summed
-  have mellin := dyadic_mellin_power p' z' R B' T a v N sep hc hab ht small clock
-  have flipped := distance_symmetric _ _ _ _ hb mellin
-  have two_bound : Γ ⊢[PRAAx] GaussianRationalMetric.bounded (twoPoint : PTm n) two one :=
-    radius_bounded two one (le_refl one)
-  have right : Γ ⊢[PRAAx] distanceBounded (qmul twoPoint (quadrature p' z' B' a b N))
-      (qmul twoPoint (primitiveDiff p' z' B' a b N)) (two*cost R B' T) b :=
-    GaussianRationalRoundedPower.distance_mul_left_one hb two_bound flipped
-  exact GaussianReconstructionRoots.distance_triangle _ _ _ _ _ _ _ hE hb left right
+      (N*A*nodeDen g x+two*cost R B' T*E) (E*nodeDen g x) :=
+  have hb : Γ ⊢[PRAAx] le one (nodeDen g x) := unit_positive _
+  GaussianReconstructionRoots.distance_triangle _ _ _ _ _ _ _ hE hb
+    (distance_congr (.eqRefl _) (doubled_sum g p' z' B' N x) (.eqRefl _) (.eqRefl _)
+      (GaussianRationalRiemannRefinement.sum_distance _ _ N x (panelDatum g p' z' B' x) A E hE nodes))
+    (GaussianRationalRoundedPower.distance_mul_left_one hb (radius_bounded two one (le_refl one))
+      (distance_symmetric _ _ _ _ hb
+        (dyadic_mellin_power p' z' R B' T (start g x) (scalarAt g.gridClock x) N sep hc
+          (le_add_right _ _) ht small clock)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.ClosedFormsBarrierSum

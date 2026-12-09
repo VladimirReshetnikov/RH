@@ -29,22 +29,19 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ClosedFormsExponent
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open ComplexLogarithmRemainder (oneCode scale)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open ComplexLogarithmRemainder (scale)
 open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_represents)
 open GaussianEulerIntegrandName (coefficient coefficient_represents)
 open GaussianGammaEulerHeadLower (translated)
 open GaussianGammaEulerHeadShift (shifted)
 open GaussianNamedDifferenceQuotient (separated)
-open GaussianRationalHorner (qadd qmul represents_congr represents_rescale qadd_represents canonical_unique
-  positive_product)
+open GaussianRationalHorner (qadd qmul positive_product)
 open GaussianRationalMetric (qnegative distanceBounded)
-open GaussianRootAlgebra (equal equal_of_values equal_refl)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeDen)
 open PrimeRemainderMellinPowerSum (primitiveDiff cost)
 open SignedGammaWindowSelection.Grid (scalarAt)
 open ClosedFormsBarrierSum (start twoPoint barrierTerm)
-open ClosedFormsBarrierWindow (nearJ kOrder scale coefGuard clockGuard powerCap barrier_window)
+open ClosedFormsBarrierWindow (nearJ scale clockGuard powerCap barrier_window)
 open ClosedFormsBarrierNode (valueBudget)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -59,32 +56,15 @@ def targetDen (B j : PTm n) : PTm n := B*succ (j+succ j)
 theorem target_coefficient (z B j : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] coefficient (targetNum z B j) (targetDen B j) ≐
       qadd (coefficient (shifted z B) B) (qnegative (radiusPoint j (succ (j+succ j)))) := by
-  let w := succ (j+succ j)
-  let D := B*w
-  have hw : Γ ⊢[PRAAx] le one w := Common.one_le_succ _
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ hB hw
-  have lhs := coefficient_represents (Γ := Γ) (targetNum z B j) D hD
-  have native : Γ ⊢[PRAAx] equal (GaussianRootAlgebra.sub (shifted z B) (scale B oneCode)) z := by
-    apply equal_of_values <;>
-      simp only [shifted,translated,GaussianRootAlgebra.re_sub,GaussianRootAlgebra.im_sub,
-        GaussianRootAlgebra.re_add,GaussianRootAlgebra.im_add,GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale,
-        GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one] <;> ipra_simps <;> ring
-  have xrep := represents_congr (.eqRefl _) native (.eqRefl _) (coefficient_represents (Γ := Γ) (shifted z B) B hB)
-  have x' := represents_rescale _ _ _ w xrep
-  have yrep := GaussianRationalMetric.qnegative_represents _ _ _ (radius_represents (Γ := Γ) j w hw)
-  have y' := represents_congr (.eqRefl _) (equal_refl _) (mul_comm w B) (represents_rescale _ _ _ B yrep)
-  have rhs := qadd_represents _ _ _ _ D hD x' y'
-  have codes : Γ ⊢[PRAAx] equal
-      (ComplexLogarithmRemainder.add (scale w z) (scale B (ComplexLogarithmRemainder.neg (radiusNumerator j))))
-      (GaussianRootAlgebra.sub (targetNum z B j) (scale D oneCode)) := by
-    apply equal_of_values <;>
-      simp only [w,D,targetNum,translated,radiusNumerator,ComplexLogarithmRemainder.eval_re_code,
-        ComplexLogarithmRemainder.eval_im_code,ZT.toZ_ofNat,GaussianRootAlgebra.re_sub,GaussianRootAlgebra.im_sub,
-        GaussianRootAlgebra.re_add,GaussianRootAlgebra.im_add,GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale,
-        GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one,GaussianRootAlgebra.re_neg,GaussianRootAlgebra.im_neg] <;>
-      ipra_simps <;> ring
-  exact canonical_unique _ _ _ _ (GaussianRationalMetric.qsub_canonical _ _) (GaussianRationalHorner.qadd_canonical _ _)
-    hD lhs (represents_congr (.eqRefl _) codes (.eqRefl _) rhs)
+  have hw : Γ ⊢[PRAAx] le one (succ (j+succ j)) := Common.one_le_succ _
+  have hD : Γ ⊢[PRAAx] le one (targetDen B j) := positive_product _ _ hB hw
+  ipra_gauss_eq with [hB, hw, hD,
+    (GaussianRationalMetric.qsub_canonical _ _ :
+      Γ ⊢[PRAAx] GaussianRationalHorner.canonical (coefficient (targetNum z B j) (targetDen B j))),
+    coefficient_represents (targetNum z B j) (targetDen B j) hD,
+    coefficient_represents (shifted z B) B hB,
+    radius_represents j (succ (j+succ j)) hw]
+    using [targetNum, targetDen, shifted, translated, radiusNumerator]
 
 /-- **The barrier quadrature in closed form at the explicit shifted exponent.** -/
 theorem barrier_window_explicit (g : Grid) (p z B : PTm 1) (p' R T r K N x : PTm n)

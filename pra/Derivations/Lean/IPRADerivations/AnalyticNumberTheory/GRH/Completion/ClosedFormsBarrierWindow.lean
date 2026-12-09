@@ -108,10 +108,10 @@ theorem grid_node (g : Grid) (p z B : PTm 1) (p' z' B' r K i x : PTm n)
     Γ ⊢[PRAAx] distanceBounded (inst2 (barrierTerm g p z B) i x) (inst2 doubledPanel i (panelDatum g p' z' B' x))
       (valueBudget K) (scale g r x) := by
   rw [barrier_term_at]
-  have node := node_share (scalarAt p x) (scalarAt z x) (scalarAt B x) z' B' p' (nodeNum g i x) (nodeDen g x)
-    (nearJ g x) (kOrder g x) (scalarAt g.barrierClock x) r K (unit_positive _) (le_add_right _ _)
-    hcoef hclk.andE₁ hclk.andE₂.andE₁ hclk.andE₂.andE₂ hK
-  exact distance_congr (.eqRefl _) (panel_term_at g p' z' B' i x).eqSymm (one_mul _) (.eqRefl _) node
+  exact distance_congr (.eqRefl _) (panel_term_at g p' z' B' i x).eqSymm (one_mul _) (.eqRefl _)
+    (node_share (scalarAt p x) (scalarAt z x) (scalarAt B x) z' B' p' (nodeNum g i x) (nodeDen g x)
+      (nearJ g x) (kOrder g x) (scalarAt g.barrierClock x) r K (unit_positive _) (le_add_right _ _)
+      hcoef hclk.andE₁ hclk.andE₂.andE₁ hclk.andE₂.andE₂ hK)
 
 /-- **The node comparison over the window.** -/
 theorem barrier_nodes (g : Grid) (p z B : PTm 1) (p' z' B' r K N x : PTm n)
@@ -119,14 +119,9 @@ theorem barrier_nodes (g : Grid) (p z B : PTm 1) (p' z' B' r K N x : PTm n)
     (cap : Γ ⊢[PRAAx] powerCap g z B N x K) :
     Γ ⊢[PRAAx] barrierNodes g p z B p' z' B' N x (valueBudget K) (scale g r x) := by
   unfold barrierNodes GaussianRationalRiemannRefinement.termsDistance
-  refine .allI (.impI ?_)
-  have hcoef' : Γ.map Fm.shift ⊢[PRAAx] coefGuard g z B (Syn.shift z') (Syn.shift B') (Syn.shift x) := by
-    simpa [Fm.shift,Syn.shift] using hcoef.shift
-  have hclk' : Γ.map Fm.shift ⊢[PRAAx] clockGuard g p (Syn.shift p') (Syn.shift r) (Syn.shift x) := by
-    simpa [Fm.shift,Syn.shift] using hclk.shift
-  have node := grid_node g p z B (Syn.shift p') (Syn.shift z') (Syn.shift B') (Syn.shift r) (Syn.shift K)
-    (var 0) (Syn.shift x) hcoef'.wk hclk'.wk (cap.allOpen.wk.impE Prf.hyp0)
-  simpa only [Syn.shift,subst_panelDatum,ClosedFormsBarrierNode.subst_valueBudget,subst_scale] using node
+  ipra_enter [hi] with [hcoef' := hcoef, hclk' := hclk] using
+    [subst_coefGuard, subst_clockGuard, subst_panelDatum, ClosedFormsBarrierNode.subst_valueBudget, subst_scale]
+  exact grid_node g p z B _ _ _ _ _ (var 0) _ hcoef' hclk' (cap.allOpen.wk.impE hi)
 
 /-- **The Mellin-weighted barrier quadrature against its closed form.** -/
 theorem barrier_window (g : Grid) (p z B : PTm 1) (p' z' B' R T r K N x : PTm n)
