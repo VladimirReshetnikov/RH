@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.Gram.TerminalRowGramPivotDeterminant
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.Gram.TerminalRowGramDiagonal
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramPivotDeterminant
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramDiagonal
 import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianRationalInvertibleNorm
 import IPRADerivations.Analysis.Polynomials.Coefficients.Norms.GaussianCoefficientNormOrder
 import IPRADerivations.Analysis.RationalArithmetic.Powers.RationalScalarPowerGaussianEmbedding

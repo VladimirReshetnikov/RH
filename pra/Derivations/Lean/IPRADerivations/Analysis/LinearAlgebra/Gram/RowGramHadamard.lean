@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.Gram.TerminalRowGramHadamardStep
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.Gram.TerminalRowGramHadamardSchedule
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramHadamardStep
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramHadamardSchedule
 
 /-!
 # Uniform Hadamard bound for the actual weighted Gram determinant

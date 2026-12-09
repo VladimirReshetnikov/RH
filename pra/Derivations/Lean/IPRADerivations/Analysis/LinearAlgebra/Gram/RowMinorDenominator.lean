@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.TerminalRowSubspaceGram
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RowSubspaceGram
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.Expansions.GaussianScalarDeterminantDenominator
 
 /-!

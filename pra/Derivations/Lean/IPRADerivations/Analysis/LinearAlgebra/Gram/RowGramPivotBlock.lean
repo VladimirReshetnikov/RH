@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.Gram.TerminalRowGramPivot
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.Gram.TerminalRowGramProjection
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramPivot
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramProjection
 import IPRADerivations.Analysis.Polynomials.Division.GaussianRationalSyntheticCoefficientValues
 
 /-!

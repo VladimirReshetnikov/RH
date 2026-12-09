@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.Gram.TerminalRowGramHadamardStep
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramHadamardStep
 
 /-! # A Cauchy–Schwarz inequality for actual Gram cells
 

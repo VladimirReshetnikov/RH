@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.Gram.TerminalRowGramHadamardSchedule
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramHadamardSchedule
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianPositiveRealArithmetic
 
 /-! # Follow an original column through Gram elimination

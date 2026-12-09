@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.Gram.TerminalRowGramHadamardStep
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramHadamardStep
 
 /-! # The fraction-free Gram pivot with a separate tail bound
 

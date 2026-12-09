@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.Gram.TerminalRowGramDenominatorBound
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramDenominatorBound
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.CauchyBinet.RowSubspaceSupport
 
 /-!

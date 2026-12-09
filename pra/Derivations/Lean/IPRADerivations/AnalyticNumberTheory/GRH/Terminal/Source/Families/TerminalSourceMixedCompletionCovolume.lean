@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.Gram.TerminalRowGramMixedHadamard
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.Gram.TerminalRowGramHadamardReal
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramMixedHadamard
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramHadamardReal
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Families.TerminalSourceShortNorm
 
 /-! # The mixed bound on the original stacked filling rows

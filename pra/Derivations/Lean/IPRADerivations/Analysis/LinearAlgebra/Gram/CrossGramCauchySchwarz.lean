@@ -1,7 +1,7 @@
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.CauchyBinet.RowMinorGram
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.Gram.TerminalRowGramSchwarz
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.Gram.TerminalRowGramHadamardReal
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalWeightedGramNamedCovolume
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramSchwarz
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramHadamardReal
+import IPRADerivations.Analysis.LinearAlgebra.Gram.WeightedGramNamedCovolume
 
 /-! # Cauchy–Schwarz for the original cross Gram determinant
 

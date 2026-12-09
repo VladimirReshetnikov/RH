@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Families.TerminalSourceShortNorm
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.Gram.TerminalRowGramVariation
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramVariation
 
 /-!
 # Bounds on the actual stacked Weyl filling values

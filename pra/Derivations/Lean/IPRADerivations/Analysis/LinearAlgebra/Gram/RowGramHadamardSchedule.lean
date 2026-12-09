@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.Gram.TerminalRowGramPivotOrder
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramPivotOrder
 import IPRADerivations.Foundations.BoundedEnumeration
 
 /-!

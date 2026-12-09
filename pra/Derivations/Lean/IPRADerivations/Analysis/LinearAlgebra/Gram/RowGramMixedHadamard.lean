@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.Gram.TerminalRowGramTrackedColumn
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.Gram.TerminalRowGramProductPivot
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramTrackedColumn
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramProductPivot
 
 /-! # Hadamard for the original short columns and their auxiliary completion
 

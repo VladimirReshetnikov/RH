@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingGramTransport
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.TerminalRowMinorDenominator
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RowMinorDenominator
 
 /-!
 # The ambient cut lower bound in the original marked coordinates

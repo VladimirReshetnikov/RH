@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.Gram.TerminalRowGramVariation
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramVariation
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarDeterminantVariation
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalWeightedGramCofinalCovolume
 

@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianFirstBlockDeterminant
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.Gram.TerminalRowGramPivotBlock
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramPivotBlock
 
 /-!
 # Removing the first scalar block of the original pivoted Gram

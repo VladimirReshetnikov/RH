@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Families.TerminalSourceNamedCompletionCovolume
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.Gram.TerminalCrossGramCauchySchwarz
+import IPRADerivations.Analysis.LinearAlgebra.Gram.CrossGramCauchySchwarz
 
 /-! # The cross determinant of the two completed source row families
 

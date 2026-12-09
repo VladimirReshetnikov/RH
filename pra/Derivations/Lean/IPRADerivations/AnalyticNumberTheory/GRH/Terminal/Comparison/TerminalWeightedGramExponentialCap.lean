@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalWeightedGramNamedCovolume
+import IPRADerivations.Analysis.LinearAlgebra.Gram.WeightedGramNamedCovolume
 
 /-!
 # The weighted Gram covolume from exact sample caps

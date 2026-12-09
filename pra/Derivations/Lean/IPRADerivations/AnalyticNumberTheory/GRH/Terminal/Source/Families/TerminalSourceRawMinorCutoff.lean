@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Families.TerminalSourceRawRestrictedMinor
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Bordering.TerminalMinorGaussianHeight
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.TerminalRowMinorDenominator
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RowMinorDenominator
 
 /-!
 # Denominator cutoff for the norm of the selected source minor

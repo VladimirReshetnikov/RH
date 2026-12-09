@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Families.TerminalSourceShortCovolume
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.Gram.TerminalRowGramHadamardReal
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramHadamardReal
 import IPRADerivations.Analysis.Names.Order.GaussianNamedRealOrderEnvelope
 
 /-!
