@@ -99,22 +99,16 @@ theorem node_paid (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (i x : PTm n)
     Γ ⊢[PRAAx] le (nodeCost (joinStage (capGrid g s₀ c T P) s₀ c T P) i (pairT zero x))
       (unit (scalarAt (joinStage (capGrid g s₀ c T P) s₀ c T P).kernelClock (pairT zero x))) := by
   have h1 : Γ ⊢[PRAAx] le (nodeCost (joinStage g s₀ c T P) i (pairT zero x)) (capSum g s₀ c T P x) := by
-    have h := term_le_sum (stageCostBody g s₀ c T P) (x := x) hi
-    rw [stage_cost_at] at h
-    exact h
-  have h2 : Γ ⊢[PRAAx] le (capSum g s₀ c T P x) (unit (scalarAt g.kernelClock x+capSum g s₀ c T P x)) :=
-    le_trans (le_trans (le_succ_self _) (RationalClosure.succ_le_two_pow _))
-      (GaussianExponentialReference.unit_monotone (le_add_left _ _))
+    rw [← stage_cost_at]; exact term_le_sum (stageCostBody g s₀ c T P) (x := x) hi
   have eq : scalarAt (g.kernelClock+capRaise g s₀ c T P) x = scalarAt g.kernelClock x+capSum g s₀ c T P x := by
-    rw [← cap_raise_at]
-    simp only [scalarAt, PTm.subst_add]
+    rw [← cap_raise_at]; simp only [scalarAt, PTm.subst_add]
   have e : Γ ⊢[PRAAx] scalarAt (joinStage (capGrid g s₀ c T P) s₀ c T P).kernelClock (pairT zero x) ≐
-      scalarAt (g.kernelClock+capRaise g s₀ c T P) x :=
-    ActualScheduleFamily.at_stage (g.kernelClock+capRaise g s₀ c T P) zero x
-  rw [eq] at e
-  have h3 : Γ ⊢[PRAAx] le (nodeCost (joinStage (capGrid g s₀ c T P) s₀ c T P) i (pairT zero x))
-      (capSum g s₀ c T P x) := h1
-  exact le_trans h3 (le_trans h2 (GaussianExponentialReference.unit_monotone (le_congr (.eqRefl _) e.eqSymm (le_refl _))))
+      scalarAt g.kernelClock x+capSum g s₀ c T P x :=
+    eq ▸ ActualScheduleFamily.at_stage (g.kernelClock+capRaise g s₀ c T P) zero x
+  exact le_trans (h1 : Γ ⊢[PRAAx] le (nodeCost (joinStage (capGrid g s₀ c T P) s₀ c T P) i (pairT zero x)) (capSum g s₀ c T P x))
+    (le_trans (le_trans (le_trans (le_succ_self _) (RationalClosure.succ_le_two_pow _))
+        (GaussianExponentialReference.unit_monotone (le_add_left _ _)))
+      (GaussianExponentialReference.unit_monotone (le_congr (.eqRefl _) e.eqSymm (le_refl _))))
 
 /-- **The kernel guard is paid** on the window of the anchored stage zero of the raised grid. -/
 theorem cap_guard_paid (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (x : PTm n) :
@@ -123,16 +117,10 @@ theorem cap_guard_paid (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (x : PTm n) :
   show Γ ⊢[PRAAx] kernelGuard (joinStage (capGrid g s₀ c T P) s₀ c T P) (stageWindow g s₀ c T P x) (pairT zero x)
   unfold kernelGuard
   refine .allI (.impI ?_)
-  have hi : (lt (var 0) (Syn.shift (stageWindow g s₀ c T P x)) :: Γ.map Fm.shift) ⊢[PRAAx]
-      lt (var 0) (stageWindow g s₀ c T P (Syn.shift x)) := by
-    have e : (Syn.shift (stageWindow g s₀ c T P x) : PTm (n+1)) = stageWindow g s₀ c T P (Syn.shift x) := by
-      simp only [Syn.shift, subst_stageWindow]
-    rw [← e]
-    exact Prf.hyp0
-  have h := node_paid g s₀ c T P (var 0) (Syn.shift x) hi
-  have e2 : (Syn.shift (pairT zero x) : PTm (n+1)) = pairT zero (Syn.shift x) := by simp [Syn.shift]
-  rw [e2]
-  exact h
+  rw [show (Syn.shift (stageWindow g s₀ c T P x) : PTm (n+1)) = stageWindow g s₀ c T P (Syn.shift x) by
+      simp only [Syn.shift, subst_stageWindow],
+    show (Syn.shift (pairT zero x) : PTm (n+1)) = pairT zero (Syn.shift x) by simp [Syn.shift]]
+  exact node_paid g s₀ c T P (var 0) (Syn.shift x) Prf.hyp0
 
 /-! ### The kernel cap and the mass with no kernel hypothesis -/
 
@@ -158,13 +146,9 @@ theorem norm_mass_upper_paid (g : Grid) (s₀ : Inputs) (M c T P : PTm 1) (x : P
     (hv : Γ ⊢[PRAAx] le one (scalarAt g.shiftDenominator x))
     (hw : Γ ⊢[PRAAx] le one (scalarAt g.kernelDenominator x)) :
     Γ ⊢[PRAAx] bounded (sum (normJoinWeight (massNorm (capGrid g s₀ c T P) s₀ c T P (two*two)) (capGrid g s₀ c T P)
-      s₀ c T P) (stageWindow (capGrid g s₀ c T P) s₀ c T P x) (pairT zero x)) one one := by
-  have e : scalarAt (two*two : PTm 1) x = two*two := by simp [scalarAt]
-  have kc : Γ ⊢[PRAAx] kernelCap (joinStage (capGrid g s₀ c T P) s₀ c T P) (stageWindow (capGrid g s₀ c T P) s₀ c T P x)
-      (pairT zero x) (scalarAt (two*two : PTm 1) x) := by
-    rw [e]
-    exact kernel_cap_paid g s₀ c T P x hw hv
-  exact norm_mass_upper_at (capGrid g s₀ c T P) s₀ M c T P (two*two) x srcF srcG unitAtNodes scalar hv kc
+      s₀ c T P) (stageWindow (capGrid g s₀ c T P) s₀ c T P x) (pairT zero x)) one one :=
+  norm_mass_upper_at (capGrid g s₀ c T P) s₀ M c T P (two*two) x srcF srcG unitAtNodes scalar hv
+    (by simpa [scalarAt] using kernel_cap_paid g s₀ c T P x hw hv)
 
 #print axioms node_paid
 #print axioms cap_guard_paid

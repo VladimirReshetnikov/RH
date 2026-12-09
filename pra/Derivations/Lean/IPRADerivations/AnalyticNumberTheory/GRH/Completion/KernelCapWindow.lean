@@ -79,19 +79,9 @@ theorem window_cap (g : Grid) (M x : PTm n) (hw : Γ ⊢[PRAAx] le one (scalarAt
     (guard : Γ ⊢[PRAAx] kernelGuard g M x) : Γ ⊢[PRAAx] kernelCap g M x (two*two) := by
   show Γ ⊢[PRAAx] termsBounded (kernelBody g) M x (two*two) one
   unfold termsBounded
-  refine .allI (.impI ?_)
-  have hw' : Γ.map Fm.shift ⊢[PRAAx] le one (scalarAt g.kernelDenominator (Syn.shift x)) := by
-    simpa only [Fm.shift, subst_le, subst_scalarAt, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ,
-      Syn.shift] using hw.shift
-  have hg : (lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) ⊢[PRAAx]
-      le (nodeCost g (var 0) (Syn.shift x)) (unit (scalarAt g.kernelClock (Syn.shift x))) :=
-    guard.allOpen.wk.impE Prf.hyp0
-  have h := node_cap g (var 0) (Syn.shift x) hw'.wk hg
+  ipra_enter [hi] with [hw] using [subst_scalarAt]
   rw [kernel_body_at]
-  have e : (Syn.shift (two*two : PTm n) : PTm (n+1)) = two*two := by simp [Syn.shift]
-  have e1 : (Syn.shift (one : PTm n) : PTm (n+1)) = one := by simp [Syn.shift]
-  rw [e, e1]
-  exact h
+  simpa [Syn.shift] using node_cap g (var 0) (Syn.shift x) hw (guard.allOpen.wk.impE hi)
 
 /-! ### The anchored stage zero of the joined grid -/
 
@@ -99,11 +89,9 @@ theorem window_cap (g : Grid) (M x : PTm n) (hw : Γ ⊢[PRAAx] le one (scalarAt
 theorem stage_kernel_den (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (x : PTm n)
     (hw : Γ ⊢[PRAAx] le one (scalarAt g.kernelDenominator x))
     (hv : Γ ⊢[PRAAx] le one (scalarAt g.shiftDenominator x)) :
-    Γ ⊢[PRAAx] le one (scalarAt (joinStage g s₀ c T P).kernelDenominator (pairT zero x)) := by
-  have hw' : Γ ⊢[PRAAx] le one (scalarAt (joinAnchored g s₀ c T P).kernelDenominator x) := hw
-  have hv' : Γ ⊢[PRAAx] le one (scalarAt (joinAnchored g s₀ c T P).shiftDenominator x) := hv
-  exact le_congr (.eqRefl one) (kernel_denominator_at (joinAnchored g s₀ c T P) zero x).eqSymm
-    (Common.one_le_mul _ _ hw' (Common.one_le_mul _ _ Common.one_le_two hv'))
+    Γ ⊢[PRAAx] le one (scalarAt (joinStage g s₀ c T P).kernelDenominator (pairT zero x)) :=
+  le_congr (.eqRefl one) (kernel_denominator_at (joinAnchored g s₀ c T P) zero x).eqSymm
+    (Common.one_le_mul _ _ hw (Common.one_le_mul _ _ Common.one_le_two hv))
 
 /-- **The kernel cap of the anchored stage zero**: `|κ_i| ≤ 4` for every node `i < N₀` of the
 window of the stage zero, under the kernel guard. -/

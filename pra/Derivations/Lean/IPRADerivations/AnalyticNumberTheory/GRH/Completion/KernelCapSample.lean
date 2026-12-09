@@ -75,15 +75,12 @@ theorem target_bounded (a b J : PTm n) (ha : Γ ⊢[PRAAx] le one a) (hba : Γ �
 theorem half_sample_cap (q a b J W : PTm n) (ha : Γ ⊢[PRAAx] le one a) (hb : Γ ⊢[PRAAx] le one b)
     (hba : Γ ⊢[PRAAx] le b a) (hW : Γ ⊢[PRAAx] le one W)
     (guard : Γ ⊢[PRAAx] le (powerCost a b J (two*W)) (unit q)) :
-    Γ ⊢[PRAAx] bounded (halfSample q a b J W) two one := by
-  let p := halfClock q a b J W
-  have hw2 : Γ ⊢[PRAAx] le one (two*W) := by ipra_le 2*sl hW+1
-  have hk : Γ ⊢[PRAAx] le two (two*W) := by ipra_le 2*sl hW
-  have err := sample_power_error p a b J (two*W) ha hb hw2
-  have hp : Γ ⊢[PRAAx] le (unit q) (unit p) := GaussianExponentialReference.unit_monotone (half_clock_le q a b J W)
-  have near := near_bounded _ _ _ _ (power_canonical _ _) (unit_positive p) (target_bounded a b J ha hba) err
-    (le_trans guard hp)
-  exact root_cap _ _ hk (bound_congr (.eqRefl _) (by ipra_ring) (.eqRefl _) near)
+    Γ ⊢[PRAAx] bounded (halfSample q a b J W) two one :=
+  root_cap _ _ (by ipra_le 2*sl hW) (bound_congr (.eqRefl _) (by ipra_ring) (.eqRefl _)
+    (near_bounded _ _ _ _ (power_canonical _ _) (unit_positive (halfClock q a b J W))
+      (target_bounded a b J ha hba)
+      (sample_power_error (halfClock q a b J W) a b J (two*W) ha hb (by ipra_le 2*sl hW+1))
+      (le_trans guard (GaussianExponentialReference.unit_monotone (half_clock_le q a b J W)))))
 
 /-- **The representative kernel sample is at most `4`** under the kernel-clock guard. -/
 theorem sample_cap (q a b J W : PTm n) (ha : Γ ⊢[PRAAx] le one a) (hb : Γ ⊢[PRAAx] le one b)

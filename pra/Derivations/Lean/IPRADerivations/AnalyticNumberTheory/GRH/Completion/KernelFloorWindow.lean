@@ -68,22 +68,15 @@ theorem half_sample_floor (q a b J W L m : PTm n) (ha : Γ ⊢[PRAAx] le one a) 
     (hm : Γ ⊢[PRAAx] le (L*J+two) (m*(two*W)))
     (guard : Γ ⊢[PRAAx] le (two*two*pw two (L*J)*powerCost a b J (two*W)) (unit q)) :
     Γ ⊢[PRAAx] lower (halfSample q a b J W) one (pw two m) := by
-  let p := halfClock q a b J W
   let T := pw two (L*J)
   have hT : Γ ⊢[PRAAx] le one T := pw_one_le Common.one_le_two _
-  have hw2 : Γ ⊢[PRAAx] le one (two*W) := by ipra_le 2*sl hW+1
-  have err := sample_power_error p a b J (two*W) ha hb hw2
-  have ht : Γ ⊢[PRAAx] GaussianRationalHorner.canonical (target a b J) :=
-    GaussianRationalHorner.ofGaussian_canonical _ _ (pw_one_le ha J)
-  have hε : Γ ⊢[PRAAx] le (two*two*T*powerCost a b J (two*W)) (unit p) :=
-    le_trans guard (GaussianExponentialReference.unit_monotone (half_clock_le q a b J W))
-  have near := near_lower _ _ _ _ T ht (unit_positive p) hT (target_lower a b J L ha hr) err hε
-  have e22 : Γ ⊢[PRAAx] pw two two ≐ two*two := (pw_succ two one).eqTrans (congrMul (pw_one two) (.eqRefl two))
-  have e : Γ ⊢[PRAAx] pw two (L*J+two) ≐ two*(two*T) :=
-    (pw_add two (L*J) two).eqTrans ((congrMul (.eqRefl T) e22).eqTrans (by ipra_ring))
-  have hQ : Γ ⊢[PRAAx] le (two*(two*T)) (pw (pw two m) (two*W)) :=
-    le_congr e (pw_pow two m (two*W)).eqSymm (pw_le_pw_exp Common.one_le_two hm)
-  exact root_floor _ _ _ _ (pw_one_le Common.one_le_two m) (Common.one_le_mul _ _ Common.one_le_two hT) near hQ
+  exact root_floor _ _ _ _ (pw_one_le Common.one_le_two m) (Common.one_le_mul _ _ Common.one_le_two hT)
+    (near_lower _ _ _ _ T (GaussianRationalHorner.ofGaussian_canonical _ _ (pw_one_le ha J))
+      (unit_positive _) hT (target_lower a b J L ha hr)
+      (sample_power_error (halfClock q a b J W) a b J (two*W) ha hb (by ipra_le 2*sl hW+1))
+      (le_trans guard (GaussianExponentialReference.unit_monotone (half_clock_le q a b J W))))
+    (le_congr (by ipra_rw! [pw_add two (L*J) two, pw_succ two one, pw_one two])
+      (pw_pow two m (two*W)).eqSymm (pw_le_pw_exp Common.one_le_two hm))
 
 /-- **The representative kernel sample is at least `2^(-m) · 2^(-m)`** under the floor guard. -/
 theorem sample_floor (q a b J W L m : PTm n) (ha : Γ ⊢[PRAAx] le one a) (hb : Γ ⊢[PRAAx] le one b)
@@ -110,12 +103,10 @@ theorem node_floor (g : Grid) (i M L m x : PTm n) (hi : Γ ⊢[PRAAx] lt i M)
     (hm : Γ ⊢[PRAAx] le (L*scalarAt g.kernelNumerator x+two) (m*(two*scalarAt g.kernelDenominator x)))
     (guard : Γ ⊢[PRAAx] le (two*two*pw two (L*scalarAt g.kernelNumerator x)*nodeCost g i x)
       (unit (scalarAt g.kernelClock x))) :
-    Γ ⊢[PRAAx] lower (kernel g i x) one (pw two m*pw two m) := by
-  have hai : Γ ⊢[PRAAx] le (nodeNum g i x) (pw two L*nodeDen g x) :=
-    le_trans (add_le_add_left (nodeDen g x) (add_le_add_left (scalarAt g.offset x) (le_of_lt hi))) hr
-  exact sample_floor (scalarAt g.kernelClock x) (nodeNum g i x) (nodeDen g x) (scalarAt g.kernelNumerator x)
+    Γ ⊢[PRAAx] lower (kernel g i x) one (pw two m*pw two m) :=
+  sample_floor (scalarAt g.kernelClock x) (nodeNum g i x) (nodeDen g x) (scalarAt g.kernelNumerator x)
     (scalarAt g.kernelDenominator x) L m (le_trans (unit_positive _) (le_add_right _ _)) (unit_positive _)
-    hw hai hm guard
+    hw (le_trans (add_le_add_left (nodeDen g x) (add_le_add_left (scalarAt g.offset x) (le_of_lt hi))) hr) hm guard
 
 /-- **The kernel floor on the window**: `κ_i ≥ 2^(-(m+m))` for every `i < M`. -/
 theorem window_floor (g : Grid) (M L m x : PTm n)
@@ -126,10 +117,10 @@ theorem window_floor (g : Grid) (M L m x : PTm n)
   show Γ ⊢[PRAAx] lowerTerms (kernelBody g) M x one (pw two (m+m))
   unfold lowerTerms
   ipra_enter [hi] with [hw, hr, hm] using [subst_nodeRange, subst_scalarAt]
-  have hk := guard.allOpen.wk.impE hi
-  have h := node_floor g (var 0) (Syn.shift M) (Syn.shift L) (Syn.shift m) (Syn.shift x) hi hw hr hm hk
   rw [kernel_body_at]
-  simpa [Syn.shift] using lower_congr (.eqRefl _) (.eqRefl _) (pw_add two (Syn.shift m) (Syn.shift m)).eqSymm h
+  simpa [Syn.shift] using lower_congr (.eqRefl _) (.eqRefl _) (pw_add two (Syn.shift m) (Syn.shift m)).eqSymm
+    (node_floor g (var 0) (Syn.shift M) (Syn.shift L) (Syn.shift m) (Syn.shift x) hi hw hr hm
+      (guard.allOpen.wk.impE hi))
 
 #print axioms target_lower
 #print axioms half_sample_floor

@@ -95,14 +95,12 @@ theorem stage_germ_at (G₀ : PTm 2) (G' : PTm 3) (t p x : PTm n) :
 theorem stage_germ_zero (G₀ : PTm 2) (G' : PTm 3) (p x : PTm n) :
     Γ ⊢[PRAAx] inst3 (stageGerm G₀ G') zero p x ≐ inst2 G₀ p x := by
   rw [stage_germ_at]
-  have e1 : Γ ⊢[PRAAx] monus (succ zero) (zero : PTm n) ≐ succ zero := monus_zero _
-  exact (congrAdd (congrMul (.eqRefl _) e1) (congrMul (.eqRefl _) Signum.sg_zero)).eqTrans (by ipra_ring)
+  ipra_rw! [monus_zero (succ zero), Signum.sg_zero]
 
 theorem stage_germ_succ (G₀ : PTm 2) (G' : PTm 3) (s p x : PTm n) :
     Γ ⊢[PRAAx] inst3 (stageGerm G₀ G') (succ s) p x ≐ inst3 G' (succ s) p x := by
   rw [stage_germ_at]
-  have e1 : Γ ⊢[PRAAx] monus (succ zero) (succ s) ≐ zero := (succ_monus_succ _ _).eqTrans (zero_monus _)
-  exact (congrAdd (congrMul (.eqRefl _) e1) (congrMul (.eqRefl _) (Signum.sg_succ s))).eqTrans (by ipra_ring)
+  ipra_rw! [succ_monus_succ zero s, zero_monus s, Signum.sg_succ s]
 
 /-! ### Transport of the germ formulas along an equality of codes -/
 
@@ -114,37 +112,28 @@ theorem self_agreement (F p : PTm n) : Γ ⊢[PRAAx] innerAgreement F F p := by
     (GaussianMonicResidualRadius.zero_bounded _ _ (unit_positive _))
 
 theorem agreement_of_eq (F C p : PTm n) (h : Γ ⊢[PRAAx] F ≐ C) : Γ ⊢[PRAAx] innerAgreement F C p := by
-  have e := Prf.eqSubst (innerAgreement (var 0) (var 1) (var 2) : Fm PTm 3) ![F, F, p] ![F, C, p]
-    (fun i => by fin_cases i <;> first | exact (h : Γ ⊢[PRAAx] F ≐ C) | exact (Prf.eqRefl _ : Γ ⊢[PRAAx] _ ≐ _))
-    (by simpa [subst_innerAgreement] using self_agreement (Γ := Γ) F p)
-  simpa [subst_innerAgreement] using e
+  ipra_rw [h] using [subst_innerAgreement]
+  exact self_agreement C p
 
 theorem length_of_eq (C C' L : PTm n) (h : Γ ⊢[PRAAx] C ≐ C') (hL : Γ ⊢[PRAAx] length C' ≐ L) :
     Γ ⊢[PRAAx] length C ≐ L := by
-  have e : Γ ⊢[PRAAx] length C ≐ length C' := by ipra_congr (length (var 0) : PTm 1) with [h]
-  exact e.eqTrans hL
+  ipra_rw [h]
+  exact hL
 
 theorem canonical_of_eq (C C' d J : PTm n) (h : Γ ⊢[PRAAx] C ≐ C')
     (hc : Γ ⊢[PRAAx] canonicalCoefficients C' d J) : Γ ⊢[PRAAx] canonicalCoefficients C d J := by
-  have e := Prf.eqSubst (canonicalCoefficients (var 0) (var 1) (var 2) : Fm PTm 3) ![C', d, J] ![C, d, J]
-    (fun i => by fin_cases i <;> first | exact (h.eqSymm : Γ ⊢[PRAAx] _ ≐ _) | exact (Prf.eqRefl _ : Γ ⊢[PRAAx] _ ≐ _))
-    (by simpa [subst_canonicalCoefficients] using hc)
-  simpa [subst_canonicalCoefficients] using e
+  ipra_rw [h] using [subst_canonicalCoefficients]
+  exact hc
 
 theorem disk_cap_of_eq (C C' R S A D : PTm n) (h : Γ ⊢[PRAAx] C ≐ C')
     (hc : Γ ⊢[PRAAx] diskCap C' R S A D) : Γ ⊢[PRAAx] diskCap C R S A D := by
-  have e := Prf.eqSubst (diskCap (var 0) (var 1) (var 2) (var 3) (var 4) : Fm PTm 5)
-    ![C', R, S, A, D] ![C, R, S, A, D]
-    (fun i => by fin_cases i <;> first | exact (h.eqSymm : Γ ⊢[PRAAx] _ ≐ _) | exact (Prf.eqRefl _ : Γ ⊢[PRAAx] _ ≐ _))
-    (by simpa [subst_diskCap] using hc)
-  simpa [subst_diskCap] using e
+  ipra_rw [h] using [subst_diskCap]
+  exact hc
 
 theorem overlap_of_eq (New New' Old Old' e : PTm n) (hN : Γ ⊢[PRAAx] New ≐ New') (hO : Γ ⊢[PRAAx] Old ≐ Old')
     (hc : Γ ⊢[PRAAx] chartOverlap New' Old' e) : Γ ⊢[PRAAx] chartOverlap New Old e := by
-  have r := Prf.eqSubst (chartOverlap (var 0) (var 1) (var 2) : Fm PTm 3) ![New', Old', e] ![New, Old, e]
-    (fun i => by fin_cases i <;> first | exact (hN.eqSymm : Γ ⊢[PRAAx] _ ≐ _) | exact (hO.eqSymm : Γ ⊢[PRAAx] _ ≐ _) | exact (Prf.eqRefl _ : Γ ⊢[PRAAx] _ ≐ _))
-    (by simpa [subst_chartOverlap] using hc)
-  simpa [subst_chartOverlap] using r
+  ipra_rw [hN, hO] using [subst_chartOverlap]
+  exact hc
 
 /-! ### The self germ -/
 
@@ -158,9 +147,8 @@ theorem self_canonical (weight argument : PTm 2) (Nw : PTm 3) (p x : PTm n) :
       (succ (inst3 degreeProgram zero p x)) := by
   rw [self_germ_at]
   unfold canonicalCoefficients
-  refine .allI (.impI ?_)
-  simp only [Syn.shift, subst_buffer, PTm.subst_succ]
-  exact coefficient_canonical _ _ _ _ _ _ Prf.hyp0
+  ipra_enter [hi] using [subst_buffer]
+  exact coefficient_canonical _ _ _ _ _ _ hi
 
 /-! ### `initial` and `hC₀` -/
 
@@ -215,11 +203,9 @@ theorem stage_zero_germ_inputs (weight argument : PTm 2) (Nw G' : PTm 3) (cap : 
   have hl := length_of_eq _ _ _ e0 (self_length weight argument Nw p x)
   have hc := canonical_of_eq _ _ _ _ e0 (self_canonical weight argument Nw p x)
   rw [self_germ_at] at e0
-  have hd := disk_cap_of_eq _ _ _ _ _ _ e0 cap₀
-  have hl₁ := length_of_eq _ _ _ e1 hC₁
-  have ho := overlap_of_eq _ _ _ _ _ e1 e0 overlap
   simp only [wideGermInputs]
-  exact .andI hl (.andI hc (.andI hd (.andI hl₁ ho)))
+  exact .andI hl (.andI hc (.andI (disk_cap_of_eq _ _ _ _ _ _ e0 cap₀)
+    (.andI (length_of_eq _ _ _ e1 hC₁) (overlap_of_eq _ _ _ _ _ e1 e0 overlap))))
 
 #print axioms stage_initial
 #print axioms stage_length
