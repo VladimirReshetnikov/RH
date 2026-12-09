@@ -61,29 +61,18 @@ theorem prefix_scaled (X q o c K p a b u v den D v' : PTm n)
     (hv : Γ ⊢[PRAAx] v*D ≐ v') :
     Γ ⊢[PRAAx] shortPrefix X q o c K p a b u v den ≐
       shortPrefix X q o c K p a b (u*D) v' (den*D) := by
-  let P := CorrectedCharacterWeightedTail.body
-  change Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum P X (ChangedLevelPrimePrefix.prefixData q o c K p a b u v den) ≐
-    GaussianRationalFiniteSum.sum P X (ChangedLevelPrimePrefix.prefixData q o c K p a b (u*D) v' (den*D))
-  refine GaussianRationalFiniteSum.sum_congr_bounded P P X _ _ (.allI (.impI ?_))
-  let sh (t : PTm n) := Syn.shift t
-  let i : PTm (n+1) := var 0
-  let Δ := lt i (sh X) :: Γ.map Fm.shift
-  have qp : Δ ⊢[PRAAx] sh q ≐ succ (pred (sh q)) := Common.pos_of_one_le (Order.shift_one_le hq).wk
-  have first := source_row (sh q) (sh o) (sh c) (sh K) (sh p) (sh a) (sh b) (sh u) (sh v) (sh den) i qp
-  have last := source_row (sh q) (sh o) (sh c) (sh K) (sh p) (sh a) (sh b) (sh u*sh D) (sh v') (sh den*sh D) i qp
-  have shift := RetainedEulerOrdinateRecoding.weighted_phase_scaled (Γ := Δ) (sh K) (sh p) (sh a) (sh b)
-    (sh u) (sh v) (sh den) (sh D) (succ i) (Order.shift_one_le hden).wk (Order.shift_one_le hD).wk
-  have hv' : Δ ⊢[PRAAx] sh v*sh D ≐ sh v' := by
-    simpa only [sh,Syn.shift,PTm.subst_mul] using (Order.shift_eq hv).wk
-  have changeOrdinate : Δ ⊢[PRAAx] ComplexQuarticVariation.weightedPhase (sh K) (sh p) (sh a) (sh b)
-      (sh u*sh D) (sh v*sh D) (sh den*sh D) (succ i) ≐
-      ComplexQuarticVariation.weightedPhase (sh K) (sh p) (sh a) (sh b)
-        (sh u*sh D) (sh v') (sh den*sh D) (succ i) := by
-    ipra_congr (ComplexQuarticVariation.weightedPhase (var 0) (var 1) (var 2) (var 3)
+  change Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum CorrectedCharacterWeightedTail.body X
+      (ChangedLevelPrimePrefix.prefixData q o c K p a b u v den) ≐
+    GaussianRationalFiniteSum.sum CorrectedCharacterWeightedTail.body X
+      (ChangedLevelPrimePrefix.prefixData q o c K p a b (u*D) v' (den*D))
+  apply GaussianRationalFiniteSum.sum_congr_bounded; unfold GaussianRationalFiniteSum.termsEqual
+  ipra_enter [hi] with [hq, hden, hD, hv] using [subst_prefixData, PTm.subst_mul]
+  refine (source_row _ _ _ _ _ _ _ _ _ _ (var 0) (Common.pos_of_one_le hq)).eqTrans
+    ((qmul_congr (.eqRefl _) ?_).eqTrans (source_row _ _ _ _ _ _ _ _ _ _ (var 0) (Common.pos_of_one_le hq)).eqSymm)
+  exact (RetainedEulerOrdinateRecoding.weighted_phase_scaled _ _ _ _ _ _ _ _ (succ (var 0)) hden hD).eqTrans
+    (by ipra_congr (ComplexQuarticVariation.weightedPhase (var 0) (var 1) (var 2) (var 3)
       (var 4) (var 5) (var 6) (var 7) : PTm 8)
-      with [.eqRefl _, .eqRefl _, .eqRefl _, .eqRefl _, .eqRefl _, hv', .eqRefl _, .eqRefl _]
-  simpa only [P,sh,Δ,i,Syn.shift,subst_prefixData,PTm.subst_mul] using
-    first.eqTrans ((qmul_congr (.eqRefl _) (shift.eqTrans changeOrdinate)).eqTrans last.eqSymm)
+      with [.eqRefl _, .eqRefl _, .eqRefl _, .eqRefl _, .eqRefl _, hv, .eqRefl _, .eqRefl _])
 
 private theorem value_against_prefix (q o J k a b H j R X t s c K p M : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (ho : Γ ⊢[PRAAx] lt o (count q))
@@ -100,39 +89,28 @@ private theorem value_against_prefix (q o J k a b H j R X t s c K p M : PTm n)
     Γ ⊢[PRAAx] distanceBounded (scheduled q o J k (vertex J a b H j))
       (shortPrefix X q o c K p a b j (b*H) b) (num 5) (unit s) := by
   let V := unit s
-  let U := unit t
-  let C := two*(two*unit R)
-  have hU := unit_positive (Γ := Γ) t
   have hV := unit_positive (Γ := Γ) s
-  have hsource : Γ ⊢[PRAAx] source q o a b b := .andI hq (.andI ho (.andI hb (.andI ha hb)))
-  have raw := prefix_against_value_name s t M q o c K p a b j (b*H) b R hsource hs hg hR
-    (le_congr hX (.eqRefl _) hM) hM' hC hK hP
   have read : Γ ⊢[PRAAx] shortPrefix (GaussianDyadicRowTail.cutoff R t) q o c K p a b j (b*H) b ≐
       shortPrefix X q o c K p a b j (b*H) b := by
     unfold shortPrefix CorrectedCharacterScheduledTail.rawFiniteValue
     exact GaussianRationalFiniteSum.sum_index_congr _ hX.eqSymm (.eqRefl _)
-  have budget : Γ ⊢[PRAAx] le ((C*V+U)*V) (two*(U*V)) :=
-    le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_right V (Common.add_le_add pay (le_refl U)))
-  have near := distance_radius_mono _ _ _ _ two V (positive_product _ _ hU hV) hV budget
-    (distance_congr read (.eqRefl _) (.eqRefl _) (.eqRefl _) raw)
-  have chart := value_against_name s k q o J a b H j hq ho hb ha h4 hj hH hk
+  have near : Γ ⊢[PRAAx] distanceBounded (shortPrefix X q o c K p a b j (b*H) b)
+      (ap2 nameF s (data q o a b j (b*H) b zero)) two V := by
+    refine distance_radius_mono _ _ _ _ two V (positive_product _ _ (unit_positive t) hV) hV ?_
+      (distance_congr read (.eqRefl _) (.eqRefl _) (.eqRefl _)
+        (prefix_against_value_name s t M q o c K p a b j (b*H) b R
+          (.andI hq (.andI ho (.andI hb (.andI ha hb)))) hs hg hR (le_congr hX (.eqRefl _) hM) hM' hC hK hP))
+    ipra_le! with [mul_le_mul_right V pay]
   exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-    (distance_triangle_same _ _ _ _ _ _ hV chart (distance_symmetric _ _ _ _ hV near))
+    (distance_triangle_same _ _ _ _ _ _ hV (value_against_name s k q o J a b H j hq ho hb ha h4 hj hH hk)
+      (distance_symmetric _ _ _ _ hV near))
 
 private theorem cut_gap (a b : PTm n) (ha : Γ ⊢[PRAAx] lt b a) : Γ ⊢[PRAAx] gap (rate b) a b := by
-  let R := rate b
-  have hR : Γ ⊢[PRAAx] le b R := le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right b Common.one_le_two)
-  have pay : Γ ⊢[PRAAx] le (succ R*b) (R*succ b) :=
-    le_congr (by ipra_ring) (by ipra_ring) (add_le_add_left (R*b) hR)
-  exact .andI (le_of_lt ha) (le_trans pay (mul_le_mul_left R ha))
+  unfold gap rate; exact .andI (by ipra_le!) (by ipra_le! with [mul_le_mul_left (two*b) ha])
 
 private theorem forward_gap (R a b D : PTm n) (h : Γ ⊢[PRAAx] gap R a b) :
-    Γ ⊢[PRAAx] gap R (a*D+b) (b*D) := by
-  have left := le_trans (mul_le_mul_right D h.andE₁) (le_add_right (a*D) b)
-  have right : Γ ⊢[PRAAx] le (succ R*(b*D)) (R*(a*D+b)) :=
-    le_trans (le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_right D h.andE₂))
-      (le_congr (.eqRefl _) (by ipra_ring) (le_add_right (R*a*D) (R*b)))
-  exact .andI left right
+    Γ ⊢[PRAAx] gap R (a*D+b) (b*D) :=
+  .andI (by ipra_le! with [mul_le_mul_right D h.andE₁]) (by ipra_le! with [mul_le_mul_right D h.andE₂])
 
 /-- Every sufficiently late retained Taylor polynomial has the negative first logarithmic
 Dirichlet moment as its derivative at the complex point `a/b + i·(j − b·H)/b`; the stage and the
@@ -169,74 +147,50 @@ theorem derivative_against_log_name (r q o J k a b H j : PTm n)
   have hR : Γ ⊢[PRAAx] le one R := positive_product _ _ Common.one_le_two hb
   have hA := forward_right_guard a b D hb (le_of_lt ha)
   have hA4 := forward_chart_guard a b D h3 hD
-  have h4 := le_trans h3 (mul_le_mul_right b (le_succ_self (num 3)))
-  have get0 : Γ ⊢[PRAAx] le v0 costs := le_trans (le_add_right _ _) (le_add_right _ _)
-  have get1 : Γ ⊢[PRAAx] le v1 costs := le_trans (le_add_left _ _) (le_add_right _ _)
-  have getL : Γ ⊢[PRAAx] le vL costs := le_add_left _ _
-  have char0 : Γ ⊢[PRAAx] le (characterClock v0) c :=
-    le_trans (le_add_right _ _) (le_trans (le_add_right _ _) (le_add_right _ _))
-  have char1 : Γ ⊢[PRAAx] le (characterClock v1) c :=
-    le_trans (le_add_left _ _) (le_trans (le_add_right _ _) (le_add_right _ _))
-  have charL : Γ ⊢[PRAAx] le (characterClock vL) c := le_trans (le_add_left _ _) (le_add_right _ _)
-  have pclock : Γ ⊢[PRAAx] le costs p := le_add_right _ _
-  have Kclock : Γ ⊢[PRAAx] le costs K := le_add_right _ _
   have smallP : Γ ⊢[PRAAx] le (num 7) p := le_trans (le_add_left _ _) (le_add_left _ _)
-  have charFloor : Γ ⊢[PRAAx] le (num 552) c := le_add_left _ _
   have euler (d : PTm n) (h : Γ ⊢[PRAAx] le one d) : Γ ⊢[PRAAx] RetainedPrimePowerEulerLine.source q o c p d :=
-    .andI hq (.andI ho (.andI charFloor (.andI smallP h)))
-  have bridge0 := value_against_prefix q o J k a b H j R X t s c K p M0 hq ho hb ha h4 hj hH
+    .andI hq (.andI ho (.andI (by ipra_le! using [c]) (.andI smallP h)))
+  have bridge0 := value_against_prefix q o J k a b H j R X t s c K p M0 hq ho hb ha (by ipra_le!) hj hH
     (cut_gap a b ha) hR (euler b hb) hk (.eqRefl _) (le_add_right _ _) (le_add_left _ _)
-    char0 (le_trans get0 Kclock) (le_trans get0 pclock) (value_tail_pays r q J b)
+    (by ipra_le! using [c]) (by ipra_le! using [K, costs]) (by ipra_le! using [p, costs])
+    (value_tail_pays r q J b)
   have bridge1 := value_against_prefix q o J k A T H (j*D) R X t s c K p M1 hq ho hT hA hA4
-    (ordinate_scaled b H j D hj) hH
-    (forward_gap R a b D (cut_gap a b ha)) hR (euler T hT) hk (.eqRefl _) (le_add_right _ _) (le_add_left _ _)
-    char1 (le_trans get1 Kclock) (le_trans get1 pclock) (value_tail_pays r q J b)
-  have recode : Γ ⊢[PRAAx] (b*H)*D ≐ T*H := by
-    change Γ ⊢[PRAAx] (b*H)*D ≐ (b*D)*H
-    ipra_ring
-  have bridge1' := distance_congr (.eqRefl _) (prefix_scaled X q o c K p A T j (b*H) b D (T*H) hq hb hD recode).eqSymm
-    (.eqRefl _) (.eqRefl _) bridge1
-  have divide := difference_distance _ _ _ _ (num 5) (num 5) (unit s) (unit_positive s) bridge1' bridge0
-  have divided := distance_mul_left_one (unit_positive s) (radius_bounded D one (le_refl _)) divide
-  have sRead : Γ ⊢[PRAAx] unit s ≐ D*(U*num 4) := by
-    have tail : Γ ⊢[PRAAx] unit (r+num 6) ≐ U*num 4 :=
-      (congrAp2 powF (by unfold l logPrecision; ipra_ring : Γ ⊢[PRAAx] r+num 6 ≐ l+two) (.eqRefl _)).eqTrans
-        ((pw_add two l two).eqTrans (congrMul (.eqRefl _) (pw_numeral 2 2)))
-    exact (pw_add two (stepExponent r q J b) (r+num 6)).eqTrans (congrMul (.eqRefl _) tail)
-  have readValue : Γ ⊢[PRAAx] (num 3*unit s) ≐ D*U*num 12 :=
-    (congrMul (.eqRefl _) sRead).eqTrans (by ipra_ring)
-  have payValue : Γ ⊢[PRAAx] le ((D*(num 5+num 5))*U) (num 3*unit s) :=
-    le_congr (by ipra_ring) readValue.eqSymm
-      (mul_le_mul_left (D*U) (le_of_eq_add (d := two) (by ipra_ring) : Γ ⊢[PRAAx] le (num 10) (num 12)))
-  have valueErr := distance_radius_mono _ _ _ _ (num 3) U (unit_positive s) hU payValue divided
-  have raw := retained_prefix_step q o c K p a b j (b*H) b D B X hq ho charFloor smallP hb (le_of_lt ha)
-    hb hD (le_refl _) (cutoff_bits_le_step r q J b) (le_add_left _ _)
+    (ordinate_scaled b H j D hj) hH (forward_gap R a b D (cut_gap a b ha)) hR (euler T hT) hk
+    (.eqRefl _) (le_add_right _ _) (le_add_left _ _)
+    (by ipra_le! using [c]) (by ipra_le! using [K, costs]) (by ipra_le! using [p, costs])
+    (value_tail_pays r q J b)
+  have divided := distance_mul_left_one (unit_positive s) (radius_bounded D one (le_refl _))
+    (difference_distance _ _ _ _ (num 5) (num 5) (unit s) (unit_positive s)
+      (distance_congr (.eqRefl _) (prefix_scaled X q o c K p A T j (b*H) b D (T*H) hq hb hD
+        (show Γ ⊢[PRAAx] (b*H)*D ≐ T*H by dsimp only [T]; ipra_ring)).eqSymm (.eqRefl _) (.eqRefl _) bridge1)
+      bridge0)
+  have sRead : Γ ⊢[PRAAx] unit s ≐ D*(U*num 4) :=
+    (pw_add two (stepExponent r q J b) (r+num 6)).eqTrans (congrMul (.eqRefl _)
+      ((congrAp2 powF (by unfold l logPrecision; ipra_ring : Γ ⊢[PRAAx] r+num 6 ≐ l+two) (.eqRefl _)).eqTrans
+        ((pw_add two l two).eqTrans (congrMul (.eqRefl _) (pw_numeral 2 2)))))
+  have valueErr := distance_radius_mono _ _ _ _ (num 3) U (unit_positive s) hU
+    (by ipra_rw [sRead]; ipra_le!) divided
   have payDelta : Γ ⊢[PRAAx] le ((num 34*(D*D)*X+(two*((B*B)*unit p+num 14*(D*D)))*(one+B))*U)
       (two*(D*unit p)) := by
-    have clk : Γ ⊢[PRAAx] le (D*rowCost X B*U) (unit p) :=
-      clocks_pays_prefix r q J b p (le_trans (le_add_right _ _) (le_add_left _ _))
-    have mesh : Γ ⊢[PRAAx] le (two*(B*B)*(one+B)*U) D := mesh_pays_prefix r q J b
-    have first := mul_le_mul_left D clk
-    have second := mul_le_mul_right (unit p) mesh
-    exact le_congr (by unfold rowCost; ipra_ring) (by ipra_ring) (Common.add_le_add first second)
-  have rawErr := distance_radius_mono _ _ _ _ two U (positive_product _ _ hD (unit_positive p)) hU payDelta raw
-  have sampled := RawCharacterFractionalLogPrefixAgreement.prefix_against_name l X q o c K p p a b j (b*H) b one
-    (.andI hq (.andI ho (.andI hb (.andI ha hb)))) (euler b hb) (cutoff_pays_log r q J b)
-    charL (le_trans getL Kclock) (le_trans getL pclock) (le_trans getL pclock)
+    ipra_le! with
+      [mul_le_mul_left D (clocks_pays_prefix (Γ := Γ) r q J b p (le_trans (le_add_right _ _) (le_add_left _ _))),
+       mul_le_mul_right (unit p) (mesh_pays_prefix (Γ := Γ) r q J b)] using [rowCost]
+  have rawErr := distance_radius_mono _ _ _ _ two U (positive_product _ _ hD (unit_positive p)) hU payDelta
+    (retained_prefix_step q o c K p a b j (b*H) b D B X hq ho (by ipra_le! using [c])
+      smallP hb (le_of_lt ha) hb hD (le_refl _) (cutoff_bits_le_step r q J b) (le_add_left _ _))
   have logErr := negative_distance _ _ _ _ hU
-    (distance_congr (.eqRefl _) (sample_at l q o a b j (b*H) b one).eqSymm (.eqRefl _) (.eqRefl _) sampled)
-  have derivativeErr := forward_difference_against_derivative q o J k a b H j D hq ho hb (le_of_lt ha) h3 hj hH hD
+    (distance_congr (.eqRefl _) (sample_at l q o a b j (b*H) b one).eqSymm (.eqRefl _) (.eqRefl _)
+      (RawCharacterFractionalLogPrefixAgreement.prefix_against_name l X q o c K p p a b j (b*H) b one
+        (.andI hq (.andI ho (.andI hb (.andI ha hb)))) (euler b hb) (cutoff_pays_log r q J b)
+        (by ipra_le! using [c]) (by ipra_le! using [K, costs]) (by ipra_le! using [p, costs])
+        (by ipra_le! using [p, costs])))
   have chartErr := distance_symmetric _ _ _ _ hU
-    (distance_radius_mono _ _ _ _ one U hD hU
-      (le_congr (.eqRefl _) (one_mul D).eqSymm (mesh_pays_chart r q J b)) derivativeErr)
-  have total := distance_triangle_same _ _ _ _ _ _ hU chartErr
-    (distance_triangle_same _ _ _ _ _ _ hU valueErr (distance_triangle_same _ _ _ _ _ _ hU rawErr logErr))
-  have pay : Γ ⊢[PRAAx] le ((one+(num 3+(two+one)))*unit r) (one*U) := by
-    have e : Γ ⊢[PRAAx] (one+(num 3+(two+one))) ≐ num 7 := by ipra_ring
-    exact le_congr (congrMul e.eqSymm (.eqRefl _))
-      ((congrMul (pw_numeral 2 4).eqSymm (.eqRefl _)).eqTrans
-        ((mul_comm _ _).eqTrans ((pw_add two r (num 4)).eqSymm.eqTrans (one_mul U).eqSymm)))
-      (mul_le_mul_right (unit r) (le_of_eq_add (d := num 9) (by ipra_ring)))
-  exact distance_radius_mono _ _ _ _ one (unit r) hU (unit_positive r) pay total
+    (distance_radius_mono _ _ _ _ one U hD hU (by ipra_le! with [mesh_pays_chart (Γ := Γ) r q J b])
+      (forward_difference_against_derivative q o J k a b H j D hq ho hb (le_of_lt ha) h3 hj hH hD))
+  have hU16 : Γ ⊢[PRAAx] U ≐ unit r * num 16 :=
+    (pw_add two r (num 4)).eqTrans (congrMul (.eqRefl _) (pw_numeral 2 4))
+  exact distance_radius_mono _ _ _ _ one (unit r) hU (unit_positive r) (by ipra_rw [hU16]; ipra_le!)
+    (distance_triangle_same _ _ _ _ _ _ hU chartErr
+      (distance_triangle_same _ _ _ _ _ _ hU valueErr (distance_triangle_same _ _ _ _ _ _ hU rawErr logErr)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.StageOneOverlapDerivative

@@ -104,7 +104,6 @@ theorem logarithmic_derivative_against_progression (r q o J k t a b H j : PTm n)
       (ap2 quotientF t (quotientData q o a b j (b*H) b)) one (unit r) := by
   let B := divisor b
   let M := logNorm b
-  let C := cost q o a b j (b*H) b
   let Q := perturbationCost b
   let A := comparisonCost b
   let p := workingPrecision r b
@@ -115,63 +114,51 @@ theorem logarithmic_derivative_against_progression (r q o J k t a b H j : PTm n)
   let V := ap2 nameF s (data q o a b j (b*H) b zero)
   let dV := ap2 nameF s (data q o a b j (b*H) b one)
   let y := quotientData q o a b j (b*H) b
-  have hs : Γ ⊢[PRAAx] source q o a b b :=
-    .andI hq (.andI ho (.andI hb (.andI ha hb)))
+  have hs : Γ ⊢[PRAAx] source q o a b b := .andI hq (.andI ho (.andI hb (.andI ha hb)))
   have hB : Γ ⊢[PRAAx] le one B := positive_product _ _ Common.one_le_two (denominator_positive b)
   have h2B := positive_product _ _ Common.one_le_two hB
   have hU : Γ ⊢[PRAAx] le one U := unit_positive s
-  have late : Γ ⊢[PRAAx] le p s := le_add_right _ _
   have payA : Γ ⊢[PRAAx] le (A*unit r) U :=
     le_trans (le_congr (mul_comm (unit r) A) (pw_add two r (binaryLength A)).eqSymm
-      (mul_le_mul_left (unit r) (binary_length_correct A).andE₁)) (unit_monotone late)
-  have pay : Γ ⊢[PRAAx] le (num 6*B) U :=
-    le_trans (le_add_left _ _) (le_trans (le_congr (Common.mul_one_right A) (.eqRefl _)
-      (mul_le_mul_left A (unit_positive r))) payA)
-  have smallB : Γ ⊢[PRAAx] le B U := le_trans
-    (le_congr (one_mul B) (.eqRefl _) (mul_le_mul_right B (Common.one_le_succ (num 5)))) pay
+      (mul_le_mul_left (unit r) (binary_length_correct A).andE₁)) (unit_monotone (le_add_right _ _))
+  have pay : Γ ⊢[PRAAx] le (num 6*B) U := by
+    ipra_le! with [payA, mul_le_mul_left (comparisonCost b) (unit_positive (Γ := Γ) r)] using [A, comparisonCost, B]
+  have smallB : Γ ⊢[PRAAx] le B U := by ipra_le!
   have gap : Γ ⊢[PRAAx] RawCharacterDyadicRate.gap b a b :=
-    .andI (le_of_lt ha) (le_congr (mul_comm b (succ b)) (.eqRefl _) (mul_le_mul_left b ha))
+    .andI (by ipra_le!) (by ipra_le! with [mul_le_mul_left b ha])
   have floorV : Γ ⊢[PRAAx] GaussianRationalLowerBounds.lower V one B :=
     sample_lower s q o a b j (b*H) b b hs hb gap smallB
-  have hkV : Γ ⊢[PRAAx] le (clock s) k := le_trans (le_add_left _ _) hk
-  have hkD : Γ ⊢[PRAAx] le (derivativeStage p q J b) k := le_trans (le_add_right _ _) hk
-  have value := value_against_name s k q o J a b H j hq ho hb ha
-    (le_trans h3 (mul_le_mul_right b (le_succ_self (num 3)))) hj hH hkV
-  have floorStep :=
-    distance_radius_mono T V (num 3) U one (two*B) hU h2B
-      (le_congr (by ipra_ring) (one_mul _).eqSymm pay) value
+  have value := value_against_name s k q o J a b H j hq ho hb ha (by ipra_le!) hj hH
+    (le_trans (le_add_left _ _) hk)
   have floorT : Γ ⊢[PRAAx] GaussianRationalLowerBounds.lower T one (two*B) :=
     lower_after_relative_error V T one B one hB (le_refl _) floorV
       (distance_congr (.eqRefl _) (.eqRefl _) (one_mul one).eqSymm (.eqRefl _)
-        (distance_symmetric _ _ _ _ h2B floorStep))
-  have rawDer := derivative_against_log_name p q o J k a b H j hq ho hb ha h3 hj hH hkD
-  have unitScale : Γ ⊢[PRAAx] U ≐ num 16*unit p :=
-    (pw_add two p (num 4)).eqTrans ((congrMul (.eqRefl _) (pw_numeral 2 4)).eqTrans (mul_comm _ _))
+        (distance_symmetric _ _ _ _ h2B (distance_radius_mono T V (num 3) U one (two*B) hU h2B
+          (by ipra_le!) value)))
+  have unitScale : Γ ⊢[PRAAx] U ≐ unit p * num 16 :=
+    (pw_add two p (num 4)).eqTrans (congrMul (.eqRefl _) (pw_numeral 2 4))
   have derivErr := distance_radius_mono dT (qnegative dV) one (unit p) (num 16) U (unit_positive p) hU
-    (le_congr (one_mul U).eqSymm (.eqRefl _) (le_of_eq_add (d := zero) (unitScale.eqSymm.eqTrans (by ipra_ring)))) rawDer
-  have norm : Γ ⊢[PRAAx] bounded (qnegative dV) M one :=
-    bounded_negative _ _ _ (le_refl _) (RetainedVaryingEulerNamedReadback.logarithmic_name_bound s q o a b j (b*H) b hs)
-  have compared := quotient_distance dT (qnegative dV) T V (num 16) (num 3) (two*B) B M U h2B hB hU
-    floorT floorV norm derivErr value
-  have negate : Γ ⊢[PRAAx] qnegative (quotient (qnegative dV) V) ≐ quotient dV V :=
-    (negative_congr (negative_product dV (GaussianRationalReciprocal.reciprocal V)).eqSymm).eqTrans
-      (negative_involution _ (qmul_canonical _ _))
-  have qr : Γ ⊢[PRAAx] num 16*(two*B)+M*(two*B*B*num 3) ≐ Q := by
-    change Γ ⊢[PRAAx] num 16*(two*B)+M*(two*B*B*num 3) ≐ num 32*B+M*(two*B*B*num 3)
-    ipra_ring
-  have linked := distance_congr (.eqRefl _) negate qr (.eqRefl _)
-    (negative_distance _ _ _ _ hU compared)
-  have direct := sampled_quotient s q o a b j (b*H) b hs smallB
-  have lateName := point_at_later quotientF y s t (quotient_pointCN q o a b j (b*H) b hs) ht
-  have all := distance_triangle_same _ _ _ _ _ _ hU linked
-    (distance_triangle_same _ _ _ _ _ _ hU direct (distance_symmetric _ _ _ _ hU lateName))
-  have capped : Γ ⊢[PRAAx] le C (costCap b b) := cost_le_cap q o a b b j (b*H) b hs hb gap
-  have payment : Γ ⊢[PRAAx] le ((Q+(C+two))*unit r) (one*U) := by
-    have room : Γ ⊢[PRAAx] le (Q+(C+two)) A :=
-      le_trans (add_le_add_left Q (add_le_add_right two capped))
-        (le_of_eq_add (d := num 6*B) (by dsimp only [A,Q,B,comparisonCost]; ipra_ring))
-    exact le_congr (.eqRefl _) (one_mul _).eqSymm (le_trans (mul_le_mul_right (unit r) room) payA)
-  exact distance_radius_mono _ _ _ _ one (unit r) hU (unit_positive r) payment all
+    (by ipra_rw [unitScale]; ipra_le!)
+    (derivative_against_log_name p q o J k a b H j hq ho hb ha h3 hj hH (le_trans (le_add_right _ _) hk))
+  have linked := distance_congr (.eqRefl _)
+    ((negative_congr (negative_product dV (GaussianRationalReciprocal.reciprocal V)).eqSymm).eqTrans
+      (negative_involution _ (qmul_canonical _ _)))
+    (show Γ ⊢[PRAAx] num 16*(two*B)+M*(two*B*B*num 3) ≐ Q by
+      dsimp only [Q, perturbationCost]; ipra_ring)
+    (.eqRefl _)
+    (negative_distance _ _ _ _ hU (quotient_distance dT (qnegative dV) T V (num 16) (num 3) (two*B) B M U
+      h2B hB hU floorT floorV
+      (bounded_negative _ _ _ (le_refl _)
+        (RetainedVaryingEulerNamedReadback.logarithmic_name_bound s q o a b j (b*H) b hs))
+      derivErr value))
+  refine distance_radius_mono _ _ _ _ one (unit r) hU (unit_positive r) ?_
+    (distance_triangle_same _ _ _ _ _ _ hU linked (distance_triangle_same _ _ _ _ _ _ hU
+      (sampled_quotient s q o a b j (b*H) b hs smallB)
+      (distance_symmetric _ _ _ _ hU (point_at_later quotientF y s t (quotient_pointCN q o a b j (b*H) b hs) ht))))
+  have room : Γ ⊢[PRAAx] le (Q+(cost q o a b j (b*H) b+two)) A :=
+    le_trans (add_le_add_left Q (add_le_add_right two (cost_le_cap q o a b b j (b*H) b hs hb gap)))
+      (le_of_eq_add (d := num 6*B) (by dsimp only [A, Q, B, comparisonCost]; ipra_ring))
+  exact le_congr (.eqRefl _) (one_mul _).eqSymm (le_trans (mul_le_mul_right (unit r) room) payA)
 
 /-- The same Taylor quantity against a literal finite prime-power sum
 `Σ_{p^ν ≤ X} χ(p^ν) log p · p^{-νs}` with computed cutoff and clocks, within `2/2^r`. -/
@@ -185,12 +172,11 @@ theorem logarithmic_derivative_against_euler_head (r q o J k a b H j : PTm n)
       two (unit r) := by
   let s₀ := progressionPrecision r b
   let t := RetainedEulerLogarithmicDerivative.clock q o a b j (b*H) b s₀ (unit r)
-  have hs : Γ ⊢[PRAAx] source q o a b b := .andI hq (.andI ho (.andI hb (.andI ha hb)))
   have hU := unit_positive (Γ := Γ) r
-  have taylor := logarithmic_derivative_against_progression r q o J k t a b H j hq ho hb ha h3 hj hH hk
-    (RetainedEulerLogarithmicDerivative.clock_later q o a b j (b*H) b s₀ (unit r))
-  have euler := RetainedEulerLogarithmicDerivative.approximation_at q o a b j (b*H) b s₀ (unit r) hs hU
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-    (distance_triangle_same _ _ _ _ _ _ hU taylor (distance_symmetric _ _ _ _ hU euler))
+  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _) (distance_triangle_same _ _ _ _ _ _ hU
+    (logarithmic_derivative_against_progression r q o J k t a b H j hq ho hb ha h3 hj hH hk
+      (RetainedEulerLogarithmicDerivative.clock_later q o a b j (b*H) b s₀ (unit r)))
+    (distance_symmetric _ _ _ _ hU (RetainedEulerLogarithmicDerivative.approximation_at
+      q o a b j (b*H) b s₀ (unit r) (.andI hq (.andI ho (.andI hb (.andI ha hb)))) hU)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.StageOneOverlapLogDerivative

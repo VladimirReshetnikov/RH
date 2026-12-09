@@ -95,20 +95,17 @@ def headClock (r a b u v den : PTm n) : PTm n :=
   cutoffClock (headCutoff r b) (headPrecision r b) (headPrecision r b) a b u v den
 
 private theorem paid (r b s : PTm n) (h : Γ ⊢[PRAAx] le (progressionPrecision r b) s) :
-    Γ ⊢[PRAAx] le (comparisonCost b*unit r) (unit s) := by
-  let A := comparisonCost b
-  have base : Γ ⊢[PRAAx] le (A*unit r) (unit (workingPrecision r b)) :=
-    le_congr (mul_comm (unit r) A) (pw_add two r (binaryLength A)).eqSymm
-      (mul_le_mul_left (unit r) (binary_length_correct A).andE₁)
-  exact le_trans base (unit_monotone (le_trans (le_add_right _ _) h))
+    Γ ⊢[PRAAx] le (comparisonCost b*unit r) (unit s) :=
+  le_trans (le_congr (mul_comm (unit r) _) (pw_add two r (binaryLength (comparisonCost b))).eqSymm
+    (mul_le_mul_left (unit r) (binary_length_correct (comparisonCost b)).andE₁))
+    (unit_monotone (le_trans (le_add_right _ _) h))
 
-private theorem cap_le (b : PTm n) : Γ ⊢[PRAAx] le (costCap b b) (comparisonCost b) :=
-  le_trans (le_add_left _ _) (le_trans (le_add_right _ _) (le_add_right _ _))
+private theorem cap_le (b : PTm n) : Γ ⊢[PRAAx] le (costCap b b) (comparisonCost b) := by
+  unfold comparisonCost; ipra_le!
 
 private theorem divisor_le (b : PTm n) :
-    Γ ⊢[PRAAx] le (two*denominatorLinear b) (comparisonCost b) :=
-  le_trans (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right _ (Common.one_le_succ (num 5))))
-    (le_add_left _ _)
+    Γ ⊢[PRAAx] le (two*denominatorLinear b) (comparisonCost b) := by
+  unfold comparisonCost StageOneOverlapLogDerivative.divisor; ipra_le!
 
 /-- `−P'/P` in the form of `PrimeWindowTowerCharactersSum` is the negative of `P'/P`. -/
 theorem log_derivative_read (q o J k a b H j : PTm n) :
@@ -133,33 +130,29 @@ theorem euler_head_against_log_derivative (r q o J k a b H j : PTm n)
   let p := headPrecision r b
   let X := headCutoff r b
   let K := headClock r a b j (b*H) b
-  let U := ap2 nameF s (data q o a b j (b*H) b one)
-  let V := ap2 nameF s (data q o a b j (b*H) b zero)
-  let y := quotientData q o a b j (b*H) b
   have hs : Γ ⊢[PRAAx] source q o a b b := .andI hq (.andI ho (.andI hb (.andI ha hb)))
   have hU := unit_positive (Γ := Γ) r
   have hS := unit_positive (Γ := Γ) s
   have late : Γ ⊢[PRAAx] le (progressionPrecision r b) s :=
     RetainedEulerQuotientSchedule.observation_later _ _ _
   have gap : Γ ⊢[PRAAx] RawCharacterDyadicRate.gap b a b :=
-    .andI (le_of_lt ha) (le_congr (mul_comm b (succ b)) (.eqRefl _) (mul_le_mul_left b ha))
-  have big : Γ ⊢[PRAAx] le (comparisonCost b) (unit s) :=
-    le_trans (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left _ (unit_positive r)))
-      (paid r b s late)
-  have approx : Γ ⊢[PRAAx] distanceBounded (eulerHead q o (characterClock p) p K p a b j (b*H) b X)
-      (quotient U V) one (unit r) :=
-    RetainedEulerQuotientSchedule.approximation q o a b j (b*H) b (progressionPrecision r b) (unit r) hs hU
-  have sampled := sampled_quotient s q o a b j (b*H) b hs (le_trans (divisor_le b) big)
-  have costPay : Γ ⊢[PRAAx] le (cost q o a b j (b*H) b*unit r) (one*unit s) :=
-    le_congr (.eqRefl _) (one_mul _).eqSymm
-      (le_trans (mul_le_mul_right (unit r) (le_trans (cost_le_cap q o a b b j (b*H) b hs hb gap) (cap_le b)))
-        (paid r b s late))
-  have named := distance_radius_mono _ _ _ _ one (unit r) hS hU costPay sampled
-  have taylor := logarithmic_derivative_against_progression r q o J k s a b H j hq ho hb ha h3 hj hH hk late
-  have toTaylor := distance_congr (.eqRefl _) (log_derivative_read q o J k a b H j).eqSymm (.eqRefl _) (.eqRefl _)
-    (distance_symmetric _ _ _ _ hU taylor)
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-    (distance_triangle_same _ _ _ _ _ _ hU approx (distance_triangle_same _ _ _ _ _ _ hU named toTaylor))
+    .andI (by ipra_le!) (by ipra_le! with [mul_le_mul_left b ha])
+  have big : Γ ⊢[PRAAx] le (comparisonCost b) (unit s) := by
+    ipra_le! with [mul_le_mul_left (comparisonCost b) hU, paid r b s late]
+  have named : Γ ⊢[PRAAx] distanceBounded
+      (quotient (ap2 nameF s (data q o a b j (b*H) b one)) (ap2 nameF s (data q o a b j (b*H) b zero)))
+      (ap2 quotientF s (quotientData q o a b j (b*H) b)) one (unit r) :=
+    distance_radius_mono _ _ _ _ one (unit r) hS hU
+      (le_congr (.eqRefl _) (one_mul _).eqSymm
+        (le_trans (mul_le_mul_right (unit r) (le_trans (cost_le_cap q o a b b j (b*H) b hs hb gap) (cap_le b)))
+          (paid r b s late)))
+      (sampled_quotient s q o a b j (b*H) b hs (le_trans (divisor_le b) big))
+  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _) (distance_triangle_same _ _ _ _ _ _ hU
+    (RetainedEulerQuotientSchedule.approximation q o a b j (b*H) b (progressionPrecision r b) (unit r) hs hU)
+    (distance_triangle_same _ _ _ _ _ _ hU named
+      (distance_congr (.eqRefl _) (log_derivative_read q o J k a b H j).eqSymm (.eqRefl _) (.eqRefl _)
+        (distance_symmetric _ _ _ _ hU
+          (logarithmic_derivative_against_progression r q o J k s a b H j hq ho hb ha h3 hj hH hk late)))))
 
 /-! ### All characters -/
 
@@ -184,13 +177,11 @@ theorem heads_against_log_derivatives (r q J k a b H j : PTm n)
   let w := counterexample f quotientBody (count q) (pairT X P) y (num 3) (unit r)
   refine sum_distance_of_counterexample f quotientBody (count q) (pairT X P) y (num 3) (unit r)
     (unit_positive r) ?_
-  let Δ := lt w (count q)::Γ
-  have hw : Δ ⊢[PRAAx] lt w (count q) := Prf.hyp0
-  have head := euler_head_against_log_derivative r q w J k a b H j hq.wk hw hb.wk ha.wk h3.wk hj.wk hH.wk hk.wk
-  have left : Δ ⊢[PRAAx] inst2 f w (pairT X P) ≐ eulerHead q w (characterClock p) p K p a b j (b*H) b X :=
-    (column_sum_at (matrix weightBody) w X P).eqTrans
-      (retained_column_readback q (characterClock p) p K p a b j (b*H) b X w hw)
-  exact distance_congr left.eqSymm (quotient_body_at w q J k z).eqSymm (.eqRefl _) (.eqRefl _) head
+  exact distance_congr
+    ((column_sum_at (matrix weightBody) w X P).eqTrans
+      (retained_column_readback q (characterClock p) p K p a b j (b*H) b X w Prf.hyp0)).eqSymm
+    (quotient_body_at w q J k z).eqSymm (.eqRefl _) (.eqRefl _)
+    (euler_head_against_log_derivative r q w J k a b H j hq.wk Prf.hyp0 hb.wk ha.wk h3.wk hj.wk hH.wk hk.wk)
 
 /-! ### The class sum -/
 
@@ -216,28 +207,17 @@ theorem class_sum_right (r q J k a b H j s' : PTm n)
   let R := count q*num 3
   let D := unit r
   let S := unit s'
-  let heads := columnFirst (matrix weightBody) X (count q) P
   let principal := eulerPrefix q p K p a b j (b*H) b X zero
   have hD : Γ ⊢[PRAAx] le one D := unit_positive r
   have hS : Γ ⊢[PRAAx] le one S := unit_positive s'
-  have hcs : Γ ⊢[PRAAx] le (phasePrecisionFloor (columnPrecision q s')) (characterClock p) :=
-    le_trans (add_le_add_right _ hcol) (le_add_left _ _)
-  have nonprincipal : Γ ⊢[PRAAx] distanceBounded heads (characterSum q J k z) R D :=
-    heads_against_log_derivatives r q J k a b H j hq hb ha h3 hj hH hk
-  have first : Γ ⊢[PRAAx] distanceBounded (qadd (characterSum q J k z) principal)
-      (qadd heads principal) (R*S) (D*S) :=
-    distance_radius_scale hD hS
-      (distance_congr (.eqRefl _) (.eqRefl _) (add_zero R) (.eqRefl _)
-        (GaussianNameArithmetic.sum_distance _ _ _ _ R zero D hD
-          (distance_symmetric _ _ _ _ hD nonprincipal) (distance_refl_zero principal D hD)))
-  have second : Γ ⊢[PRAAx] distanceBounded (qadd heads principal)
-      (sum (progressionBody weightBody) X P) ((X*(binaryLength X*num 3))*D) (D*S) :=
-    distance_congr (.eqRefl _) (.eqRefl _)
-      (show Γ ⊢[PRAAx] (X*((binaryLength X*num 3)*one))*D ≐ (X*(binaryLength X*num 3))*D by ipra_ring)
-      (mul_comm S D)
-      (distance_radius_scale hS hD
-        (class_euler_sum_capped q (characterClock p) p K p a b j (b*H) b X s' (binaryLength X) hq hb
-          (binary_length_correct X).andE₁ hcs))
-  exact distance_triangle_same _ _ _ _ _ _ (positive_product D S hD hS) first second
+  refine distance_triangle_same _ _ _ _ _ _ (positive_product D S hD hS)
+    (distance_radius_scale hD hS (distance_congr (.eqRefl _) (.eqRefl _) (add_zero R) (.eqRefl _)
+      (GaussianNameArithmetic.sum_distance _ _ _ _ R zero D hD
+        (distance_symmetric _ _ _ _ hD (heads_against_log_derivatives r q J k a b H j hq hb ha h3 hj hH hk))
+        (distance_refl_zero principal D hD)))) ?_
+  refine distance_congr (.eqRefl _) (.eqRefl _) ?_ (mul_comm S D)
+    (distance_radius_scale hS hD (class_euler_sum_capped q (characterClock p) p K p a b j (b*H) b X s'
+      (binaryLength X) hq hb (binary_length_correct X).andE₁ (le_trans (add_le_add_right _ hcol) (le_add_left _ _))))
+  ipra_ring
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.StageOneOverlapClassSum

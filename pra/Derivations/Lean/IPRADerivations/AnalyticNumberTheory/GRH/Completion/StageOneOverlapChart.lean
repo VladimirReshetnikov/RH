@@ -1,4 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRetainedRealChart
+import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Core.RewriteTactics
 
 /-!
 # The retained Taylor chart at complex points right of one
@@ -79,13 +81,10 @@ theorem chart_admitted (q o J a b H j : PTm n)
     (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢[PRAAx] le b a) (h4 : Γ ⊢[PRAAx] le a (num 4*b))
     (hj : Γ ⊢[PRAAx] le j (two*(b*H))) (hH : Γ ⊢[PRAAx] le H (J+num 8)) :
     Γ ⊢[PRAAx] RetainedTaylorEvaluationName.source q o J (vertex J a b H j) := by
-  have left : Γ ⊢[PRAAx] le b (num 32*a) := le_trans ha
-    (le_congr (one_mul a) (.eqRefl _) (mul_le_mul_right a (Common.one_le_succ (num 31))))
-  have ord := le_congr (.eqRefl _) (congrMul (.eqRefl _) (mul_comm b H)) hj
-  have disk := centered_vertex_inner_disk J b H a j hb left h4 ord hH
-  have read := query_eq_vertex J b H a j hb
   exact .andI (Common.pos_of_one_le hq) (.andI ho (.andI
-    (GaussianRationalHorner.canonical_congr read.eqSymm (qsub_canonical _ _)) (equivalent_inner_radius J _ disk)))
+    (GaussianRationalHorner.canonical_congr (query_eq_vertex J b H a j hb).eqSymm (qsub_canonical _ _))
+    (equivalent_inner_radius J _
+      (centered_vertex_inner_disk J b H a j hb (by ipra_le!) h4 (by ipra_le!) hH))))
 
 /-- Each retained Taylor value at a later stage agrees with the original fractional value name at
 the same complex point. -/
@@ -97,45 +96,31 @@ theorem value_against_name (s k q o J a b H j : PTm n)
     Γ ⊢[PRAAx] distanceBounded (scheduled q o J k (vertex J a b H j))
       (ap2 nameF s (data q o a b j (b*H) b zero)) (num 3) (unit s) := by
   let z := vertex J a b H j
-  have named := cross_diagonal_at s (RetainedFractionalVertexAgreement.cross_agreement q o J a b H j
-    hq ho hb ha h4 hj hH)
-  have stage := later_observation s k q o J z (chart_admitted q o J a b H j hq ho hb (le_of_lt ha) h4 hj hH) hk
-  have both := distance_triangle_same _ _ _ _ _ _ (unit_positive s) stage
-    (distance_congr (sample_at s q o J z) (.eqRefl _) (.eqRefl _) (.eqRefl _) named)
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _) both
+  refine distance_congr (.eqRefl _) (.eqRefl _) ?_ (.eqRefl _) (distance_triangle_same _ _ _ _ _ _ (unit_positive s)
+    (later_observation s k q o J z (chart_admitted q o J a b H j hq ho hb (le_of_lt ha) h4 hj hH) hk)
+    (distance_congr (sample_at s q o J z) (.eqRefl _) (.eqRefl _) (.eqRefl _)
+      (cross_diagonal_at s (RetainedFractionalVertexAgreement.cross_agreement q o J a b H j hq ho hb ha h4 hj hH))))
+  ipra_ring
 
 private theorem same_mesh_increment (J T H i g j : PTm n) (hT : Γ ⊢[PRAAx] le one T) :
     Γ ⊢[PRAAx] qsub (centeredVertex J T H (i+g) j) (centeredVertex J T H i j) ≐ radiusPoint g T := by
-  let z := centeredVertex J T H i j
-  let w := centeredVertex J T H (i+g) j
-  have rep := qsub_represents _ _ _ _ T hT
-    (centered_vertex_represents J T H (i+g) j hT) (centered_vertex_represents J T H i j hT)
   have e : Γ ⊢[PRAAx] GaussianRootAlgebra.equal
       (GaussianRootAlgebra.sub (vertexNumerator J T H (i+g) j) (vertexNumerator J T H i j))
       (radiusNumerator g) := by
     apply equal_of_values
-    · rw [re_sub]
-      simp only [vertexNumerator,radiusNumerator,eval_re_code]
-      simp only [ZT.toZ,ZT.ofNat]
-      try ipra_simps
-      ring
-    · rw [im_sub]
-      simp only [vertexNumerator,radiusNumerator,eval_im_code]
-      simp only [ZT.toZ,ZT.ofNat]
-      try ipra_simps
-      ring
-  exact canonical_unique _ _ _ _ (qsub_canonical w z) (ofGaussian_canonical _ _ hT) hT
-    (represents_congr (.eqRefl _) e (.eqRefl _) rep) (radius_represents g T hT)
+    · rw [re_sub]; simp only [vertexNumerator, radiusNumerator, eval_re_code]; simp only [ZT.toZ, ZT.ofNat]; try ipra_simps; ring
+    · rw [im_sub]; simp only [vertexNumerator, radiusNumerator, eval_im_code]; simp only [ZT.toZ, ZT.ofNat]; try ipra_simps; ring
+  exact canonical_unique _ _ _ _ (qsub_canonical _ _) (ofGaussian_canonical _ _ hT) hT
+    (represents_congr (.eqRefl _) e (.eqRefl _)
+      (qsub_represents _ _ _ _ T hT (centered_vertex_represents J T H (i+g) j hT) (centered_vertex_represents J T H i j hT)))
+    (radius_represents g T hT)
 
 /-- The refined complex vertex is exactly the real distance `1/D` to the right. -/
 theorem forward_increment (J a b H j D : PTm n) (hb : Γ ⊢[PRAAx] le one b) (hD : Γ ⊢[PRAAx] le one D) :
     Γ ⊢[PRAAx] qsub (vertex J (a*D+b) (b*D) H (j*D)) (vertex J a b H j) ≐ radiusPoint one D := by
-  have hT := positive_product (Γ := Γ) b D hb hD
-  have scaled : Γ ⊢[PRAAx] vertex J a b H j ≐ centeredVertex J (b*D) H (a*D) (j*D) :=
-    centered_vertex_scale J b H a j D hb hD
-  have radius : Γ ⊢[PRAAx] radiusPoint b (b*D) ≐ radiusPoint one D :=
-    (radius_congr (one_mul b).eqSymm (mul_comm b D)).eqTrans (radius_rescale one D b hD hb)
-  exact (qsub_congr (.eqRefl _) scaled).eqTrans ((same_mesh_increment J (b*D) H (a*D) b (j*D) hT).eqTrans radius)
+  exact (qsub_congr (.eqRefl _) (centered_vertex_scale J b H a j D hb hD)).eqTrans
+    ((same_mesh_increment J (b*D) H (a*D) b (j*D) (positive_product b D hb hD)).eqTrans
+      ((radius_congr (one_mul b).eqSymm (mul_comm b D)).eqTrans (radius_rescale one D b hD hb)))
 
 /-- At a complex chart point right of one, the real divided difference of the retained polynomial
 gives its derivative. -/
@@ -150,13 +135,12 @@ theorem forward_difference_against_derivative (q o J k a b H j D : PTm n)
       (derivative q o J k a b H j) (stepCost q J) D := by
   let z := vertex J a b H j
   let w := vertex J (a*D+b) (b*D) H (j*D)
-  have base := chart_admitted q o J a b H j hq ho hb ha
-    (le_trans h3 (mul_le_mul_right b (le_succ_self (num 3)))) hj hH
-  have future := chart_admitted q o J (a*D+b) (b*D) H (j*D) hq ho (positive_product _ _ hb hD)
-    (le_of_lt (forward_right_guard a b D hb ha)) (forward_chart_guard a b D h3 hD)
-    (ordinate_scaled b H j D hj) hH
   exact scheduled_derivative_error_at_step q o J k z w (radiusPoint one D) (radiusPoint D one) D
-    (Common.pos_of_one_le hq) ho hD base.andE₂.andE₂ future.andE₂.andE₂
+    (Common.pos_of_one_le hq) ho hD
+    (chart_admitted q o J a b H j hq ho hb ha (by ipra_le!) hj hH).andE₂.andE₂
+    (chart_admitted q o J (a*D+b) (b*D) H (j*D) hq ho (positive_product _ _ hb hD)
+      (le_of_lt (forward_right_guard a b D hb ha)) (forward_chart_guard a b D h3 hD)
+      (ordinate_scaled b H j D hj) hH).andE₂.andE₂
     (forward_increment J a b H j D hb hD) (radius_bounded one D hD) (inverse_radius one D (le_refl _) hD)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.StageOneOverlapChart
