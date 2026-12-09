@@ -52,26 +52,16 @@ open PrimeWindowTowerWindowReduction (context_base)
 
 /-- **The fixed-base tower statement.** -/
 theorem tower_supply : ([] : List (Fm PTm 4)) ⊢[PRAAx] towerSupply supplyThreshold := by
-  let M : PTm 5 := var 1
-  let A : PTm 5 := var 2
-  let e : PTm 5 := var 3
-  let W : PTm 5 := var 4
-  let L : PTm 5 := var 0
-  let N := scale W
-  let V := bulk A W
-  let ρ := load M A e W L
+  let M : PTm 5 := var 1; let A : PTm 5 := var 2; let e : PTm 5 := var 3
+  let W : PTm 5 := var 4; let L : PTm 5 := var 0
+  let N := scale W; let V := bulk A W; let ρ := load M A e W L
   have large : towerContext supplyThreshold ⊢[PRAAx] le (threshold M A) W := context_large
   have hN : towerContext supplyThreshold ⊢[PRAAx] le one N := scale_positive W
   have hV : towerContext supplyThreshold ⊢[PRAAx] le one V := bulk_positive A W
-  have wide : towerContext supplyThreshold ⊢[PRAAx] le W V := width_le M A W large
   have power : towerContext supplyThreshold ⊢[PRAAx] le (pw W A) V := power_le M A W large
-  have level : towerContext supplyThreshold ⊢[PRAAx] le (pw M e) V :=
-    le_trans (context_level_bound supplyThreshold) power
+  have level : towerContext supplyThreshold ⊢[PRAAx] le (pw M e) V := le_trans (context_level_bound supplyThreshold) power
   have floor := threshold_le_scale M A W large
-  have hq : towerContext supplyThreshold ⊢[PRAAx] le one (pw M e) :=
-    pw_one_le (context_base supplyThreshold) e
-  have gapUs : towerContext supplyThreshold ⊢[PRAAx] le (W+pw W A) (two*V) := by
-    ipra_le sl wide+sl power
+  have hq : towerContext supplyThreshold ⊢[PRAAx] le one (pw M e) := pw_one_le (context_base supplyThreshold) e
   exact tower_supply_of_parameters supplyThreshold (levelExponent A) zero one N V ρ (diskRadius W)
     (modelLoad M A e W L) (circleX W) V (kernelTop A W) (kernelDen A W) (kernelClock A W L) zero
     (centerIndex A) (contourCap A W)
@@ -81,7 +71,7 @@ theorem tower_supply : ([] : List (Fm PTm 4)) ⊢[PRAAx] towerSupply supplyThres
     (pays_mesh M e zero N V ρ _ (radius_load M A e W L))
     (pays_mesh M e zero N V ρ _ (strip_load M A e W L))
     (le_trans (start_load M A e W L) (accuracy_le_cutoff M e zero N V ρ hV))
-    (Common.one_le_mul _ _ (Common.one_le_succ (num 3)) hV)
+    (by ipra_pos [hV] using [kernelDen])
     (le_congr (curvature_eq A W).eqSymm (.eqRefl _) (le_refl _))
     (kernel_radius_large M A W L large)
     (kernel_clock_pays A W L)
@@ -89,12 +79,10 @@ theorem tower_supply : ([] : List (Fm PTm 4)) ⊢[PRAAx] towerSupply supplyThres
     (center_index_le A W L)
     (center_large M A W large)
     (width_pays M A W large)
-    gapUs
+    (by ipra_le! with [width_le M A W large, power] using [V])
     (tail_cap_le (pw M e) V hq level)
-    (shallow_cap_le M e (levelExponent A) zero N V (pw W A) hN hq level power (square_le A W) level
-      floor)
-    (le_trans (le_unit (modelLoad M A e W L))
-      (GaussianExponentialReference.unit_monotone (le_succ_self _)))
+    (shallow_cap_le M e (levelExponent A) zero N V (pw W A) hN hq level power (square_le A W) level floor)
+    (le_trans (le_unit (modelLoad M A e W L)) (GaussianExponentialReference.unit_monotone (le_succ_self _)))
     (pays_mesh M e zero N V ρ _ (function_le M A e W L))
     (le_trans (class_le M A e W L) (le_unit ρ))
     (pays_mesh M e zero N V ρ _ (head_le M A e W L))

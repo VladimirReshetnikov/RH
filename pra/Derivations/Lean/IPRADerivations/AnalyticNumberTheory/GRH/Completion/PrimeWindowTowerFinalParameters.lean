@@ -121,20 +121,15 @@ theorem accuracy_le_precision : Γ ⊢[PRAAx] le ρ (precision M e J H N g ρ) :
   le_trans (accuracy_le_mesh M e J N g ρ)
     (le_trans (le_add_right _ _) (precision_mesh M e J H N g ρ))
 
-theorem accuracy_le_cutoff (hg : Γ ⊢[PRAAx] le one g) : Γ ⊢[PRAAx] le ρ (cutoffX M e J N g ρ) := by
+theorem accuracy_le_cutoff (hg : Γ ⊢[PRAAx] le one g) : Γ ⊢[PRAAx] le ρ (cutoffX M e J N g ρ) :=
   let w := PrimeWindowTowerScheduleTerms.payment M J ρ
   let μ := PrimeWindowTowerScheduleClassSum.mu M J
-  have first : Γ ⊢[PRAAx] le ρ w := le_add_right _ _
-  have second : Γ ⊢[PRAAx] le w (PrimeWindowTowerScheduleTerms.slack g w μ) := by
-    unfold PrimeWindowTowerScheduleTerms.slack
-    ipra_le 4*𝔞 g+𝔞 w+𝔞 μ+9
-  have third : Γ ⊢[PRAAx]
-      le (PrimeWindowTowerScheduleTerms.slack g w μ) (tau M e J N g ρ) :=
-    le_trans (le_add_left _ _) (le_add_right _ _)
-  exact le_trans (le_trans (le_trans first second) third)
-    (le_trans (le_unit _)
-      (le_trans (le_unit (exponent M e J N g ρ))
-        (PrimeWindowTowerScheduleTerms.below_cutoff g _ _ hg (le_refl _))))
+  le_trans
+    (le_trans (le_trans (le_trans (le_add_right _ _)
+      (by ipra_le! using [PrimeWindowTowerScheduleTerms.slack] :
+        Γ ⊢[PRAAx] le w (PrimeWindowTowerScheduleTerms.slack g w μ)))
+      (le_trans (le_add_left _ _) (le_add_right _ _))) (le_unit _))
+    (le_trans (le_unit (exponent M e J N g ρ)) (PrimeWindowTowerScheduleTerms.below_cutoff g _ _ hg (le_refl _)))
 
 /-- A number below the accuracy is below `2^β`. -/
 theorem pays_mesh (x : PTm n) (h : Γ ⊢[PRAAx] le x ρ) :
@@ -149,32 +144,22 @@ section Load
 
 variable (M A e W L : PTm n)
 
-theorem plain_le : Γ ⊢[PRAAx] le (plainLoad A W L) (load M A e W L) :=
-  le_trans (le_trans (le_trans (le_add_right _ _) (le_add_right _ _)) (le_add_right _ _))
-    (le_add_right _ _)
+theorem plain_le : Γ ⊢[PRAAx] le (plainLoad A W L) (load M A e W L) := by ipra_le! using [load]
 
-theorem function_le : Γ ⊢[PRAAx] le (functionLoad M A e W L) (load M A e W L) :=
-  le_trans (le_trans (le_trans (le_add_left _ _) (le_add_right _ _)) (le_add_right _ _))
-    (le_add_right _ _)
+theorem function_le : Γ ⊢[PRAAx] le (functionLoad M A e W L) (load M A e W L) := by ipra_le! using [load]
 
-theorem class_le : Γ ⊢[PRAAx] le (classLoad A W L) (load M A e W L) :=
-  le_trans (le_trans (le_add_left _ _) (le_add_right _ _)) (le_add_right _ _)
+theorem class_le : Γ ⊢[PRAAx] le (classLoad A W L) (load M A e W L) := by ipra_le! using [load]
 
 theorem head_le : Γ ⊢[PRAAx] le (headLoad M A e W L) (load M A e W L) :=
   le_trans (le_add_left _ _) (le_add_right _ _)
 
 theorem row_le : Γ ⊢[PRAAx] le (rowLoad M A e W L) (load M A e W L) := le_add_left _ _
 
-theorem radius_load : Γ ⊢[PRAAx] le (num 8*diskRadius W) (load M A e W L) :=
-  le_trans (le_trans (le_trans (le_add_right _ _) (le_add_right _ _)) (le_add_right _ _))
-    (plain_le M A e W L)
+theorem radius_load : Γ ⊢[PRAAx] le (num 8*diskRadius W) (load M A e W L) := by ipra_le! using [plainLoad, load]
 
-theorem strip_load : Γ ⊢[PRAAx] le (two*bulk A W) (load M A e W L) :=
-  le_trans (le_trans (le_trans (le_add_left _ _) (le_add_right _ _)) (le_add_right _ _))
-    (plain_le M A e W L)
+theorem strip_load : Γ ⊢[PRAAx] le (two*bulk A W) (load M A e W L) := by ipra_le! using [plainLoad, load]
 
-theorem start_load : Γ ⊢[PRAAx] le L (load M A e W L) :=
-  le_trans (le_trans (le_add_left _ _) (le_add_right _ _)) (plain_le M A e W L)
+theorem start_load : Γ ⊢[PRAAx] le L (load M A e W L) := by ipra_le! using [plainLoad, load]
 
 theorem degree_load :
     Γ ⊢[PRAAx] le (cutoff (kernelRadius A W L) (kernelClock A W L)) (load M A e W L) :=
@@ -202,24 +187,14 @@ theorem kernel_clock_pays : Γ ⊢[PRAAx] le (kernelLoad A W L) (pw two (kernelC
 theorem center_index_le :
     Γ ⊢[PRAAx] le (centerIndex A)
       (circleCutoff (kernelTop A W) (kernelShift A W L) (kernelDen A W) (kernelClock A W L)) := by
-  let R := circleRadius (kernelTop A W) (kernelShift A W L) (kernelDen A W)
-  have first : Γ ⊢[PRAAx] le (centerIndex A) (kernelClock A W L) := le_add_left _ _
-  refine le_trans first ?_
-  change Γ ⊢[PRAAx] le (kernelClock A W L) (num 16*(R*(R+R)+(R+R)+kernelClock A W L+num 40))
-  ipra_le 16*𝔞 (R*(R+R))+32*𝔞 R+15*𝔞 (kernelClock A W L)+640
+  ipra_le! using [circleCutoff, GaussianScalarExponentialProductTail.rectangleCutoff,
+    GaussianScalarExponentialProductTail.reserve, kernelClock]
 
 /-- `6·(W + W^A) + 4 ≤ circleRadius p l d`. -/
 theorem kernel_radius_large (large : Γ ⊢[PRAAx] le (threshold M A) W) :
     Γ ⊢[PRAAx] le (num 6*(W+pw W A)+num 4) (kernelRadius A W L) := by
-  let V := bulk A W
-  let p := kernelTop A W
-  let l := kernelShift A W L
-  have hV : Γ ⊢[PRAAx] le one V := bulk_positive A W
-  have h₁ : Γ ⊢[PRAAx] le W V := width_le M A W large
-  have h₂ : Γ ⊢[PRAAx] le (pw W A) V := power_le M A W large
-  change Γ ⊢[PRAAx] le (num 6*(W+pw W A)+num 4)
-    ((num 4*p+num 6*(num 4*V)+l)+(num 4*p+num 6*(num 4*V)+l))
-  ipra_le 6*sl h₁+6*sl h₂+36*sl hV+32+8*𝔞 p+2*𝔞 l
+  ipra_le! with [width_le M A W large, power_le M A W large, bulk_positive (Γ := Γ) A W]
+    using [kernelRadius, circleRadius, PrimeWindowTowerKernelSquare.kernelRadius, kernelDen]
 
 end Kernel
 
