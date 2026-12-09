@@ -70,21 +70,13 @@ theorem stage_zero_germ (g : Grid) (c T P : PTm 1) (G : PTm 3) (x : PTm n)
   let D := contDemand g c
   let k₁ := horizon D (scalarAt T x) (scalarAt P x) (succ zero) x
   have g0 : Γ ⊢[PRAAx] wideGermInputs G (constantCap c) D zero k₁ x := by
-    have h : Γ ⊢[PRAAx] lt zero (scalarAt T x) ⟶ wideGermInputs G (constantCap c) D zero k₁ x := by
-      simpa [onSchedule, subst_wideGerm] using germs.allE zero
-    exact h.impE hT
-  have hstep : Γ ⊢[PRAAx] ap3 D zero k₁ x ≐ firstDemand g c T P x := (horizon_step D _ _ zero x hT).eqSymm
-  have both : Γ ⊢[PRAAx] canonicalCoefficients (inst3 G zero (ap3 D zero k₁ x) x)
-        (inst3 degreeProgram zero (ap3 D zero k₁ x) x) (succ (inst3 degreeProgram zero (ap3 D zero k₁ x) x)) ⋏
-      diskCap (inst3 G zero (ap3 D zero k₁ x) x) (num 32) one (capAt c x) one := by
-    have cap := g0.andE₂.andE₂.andE₁
-    rw [constant_cap_at] at cap
-    exact .andI g0.andE₂.andE₁ cap
-  ipra_eqSubst (canonicalCoefficients (inst3 G zero (var 0) (Syn.shift x))
-      (inst3 degreeProgram zero (var 0) (Syn.shift x)) (succ (inst3 degreeProgram zero (var 0) (Syn.shift x))) ⋏
-    diskCap (inst3 G zero (var 0) (Syn.shift x)) (num 32) one (capAt c (Syn.shift x)) one : Fm PTm (n+1))
-    using hstep, both [PrimeRemainderLaplaceCauchyDiskCaps.subst_canonicalCoefficients,
-      FinitePolePilotChain.subst_diskCap, ChartRecentringGuard.subst_capAt]
+    ipra_elim germs at zero with [hT] using [onSchedule, subst_wideGerm]
+  have cap := g0.andE₂.andE₂.andE₁
+  rw [constant_cap_at] at cap
+  dsimp only [firstDemand]
+  ipra_rw [horizon_step (contDemand g c) (scalarAt T x) (scalarAt P x) zero x hT] using
+    [PrimeRemainderLaplaceCauchyDiskCaps.subst_canonicalCoefficients, FinitePolePilotChain.subst_diskCap]
+  exact .andI g0.andE₂.andE₁ cap
 
 /-- **The stage-zero no-go from the hypotheses of `one_block_contradiction`**: (i), `germs`, `hC₀`,
 `initial`, `hu`, `hv` (verbatim), with the kernel floor `κ_i ≥ 2^(-k)` on the first `2 · 2^(c+r)`

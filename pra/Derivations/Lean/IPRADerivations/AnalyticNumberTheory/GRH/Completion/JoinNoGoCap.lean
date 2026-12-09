@@ -80,8 +80,7 @@ local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
 /-! ### The cap against a mass bound -/
 
 theorem unit_phase_bounds (M x : PTm n) : Γ ⊢[PRAAx] phaseBounds unitPhase M x := by
-  unfold phaseBounds
-  refine .allI (.impI ?_)
+  ipra_enter_only [_hi]
   rw [unit_phase_at]
   exact radius_bounded one one (le_refl one)
 
@@ -119,17 +118,12 @@ theorem rooms_arith (c R o j : PTm n)
     Γ ⊢[PRAAx] le (pw two (quo R two+num 3)*pw two c) (pw two c+o) ⋏
       le (pw two (succ (j+succ j))*pw (pw two c+(o+two*pw two (c+R))) j)
         (pw (pw two (quo R two+num 3)) (succ (j+succ j))*pw (pw two c) j) := by
-  have h2 : Γ ⊢[PRAAx] (two : PTm n) ≐ succ one := .eqRefl _
-  have hq2 : Γ ⊢[PRAAx] le (two*quo R two) R := Division.mul_quo_le h2
-  have hlt : Γ ⊢[PRAAx] le (succ R) (two*succ (quo R two)) := Division.lt_mul_succ_quo h2
-  have hq : Γ ⊢[PRAAx] le R (succ (two*quo R two)) := by ipra_le sl hlt
+  have hq : Γ ⊢[PRAAx] le R (succ (two*quo R two)) := by
+    ipra_le sl (Division.lt_mul_succ_quo (x := R) (.eqRefl _) : Γ ⊢[PRAAx] le (succ R) (two*succ (quo R two)))
   have hhr : Γ ⊢[PRAAx] le (quo R two+num 3) R :=
     Common.mul_cancel_le Common.one_le_two
-      (by ipra_le sl hq2+sl hr6 : Γ ⊢[PRAAx] le (two*(quo R two+num 3)) (two*R))
-  have hhc : Γ ⊢[PRAAx] le (quo R two+num 3+c) (c+R) := by ipra_le sl hhr
-  have lowB : Γ ⊢[PRAAx] le (pw two (quo R two+num 3)*pw two c) (pw two c+o) :=
-    le_trans (le_congr (pw_add two _ c) (.eqRefl _) (pw_le_pw_exp Common.one_le_two hhc))
-      (le_congr (.eqRefl _) (add_comm _ _) r1)
+      (by ipra_le sl (Division.mul_quo_le (Γ := Γ) (x := R) (.eqRefl _) : Γ ⊢[PRAAx] le (two*quo R two) R)+sl hr6 :
+        Γ ⊢[PRAAx] le (two*(quo R two+num 3)) (two*R))
   have eX : Γ ⊢[PRAAx] pw two (c+R) ≐ pw two c*pw two R := pw_add two c R
   have e4 : Γ ⊢[PRAAx] pw two (succ (succ R)) ≐ pw two R*two*two :=
     (pw_succ two (succ R)).eqTrans (congrMul (pw_succ two R) (.eqRefl two))
@@ -143,7 +137,8 @@ theorem rooms_arith (c R o j : PTm n)
   have hpowE : Γ ⊢[PRAAx] le (pw two (succ (j+succ j))*pw two (succ (succ R)*j))
       (pw (pw two (quo R two+num 3)) (succ (j+succ j))) :=
     le_congr (pw_add two _ _) (pw_pow two _ _).eqSymm (pw_le_pw_exp Common.one_le_two hexp)
-  refine .andI lowB ?_
+  refine .andI (le_trans (le_congr (pw_add two _ c) (.eqRefl _) (pw_le_pw_exp Common.one_le_two (by ipra_le sl hhr)))
+    (le_congr (.eqRefl _) (add_comm _ _) r1)) ?_
   exact le_trans (mul_le_mul_left (pw two (succ (j+succ j))) hpowB)
     (le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_right (pw (pw two c) j) hpowE))
 
@@ -156,17 +151,9 @@ theorem join_rooms (G : Grid) (r : PTm 1) (x K : PTm n) (room : Γ ⊢[PRAAx] an
         (pw two (quo (scalarAt r x) two+num 3)) (pairT zero x) := by
   have ar := rooms_arith (scalarAt G.gridClock x) (scalarAt r x) (scalarAt G.offset x) (scalarAt G.nearOrder x)
     room.andE₁ room.andE₂ hr6
-  have eb : Γ ⊢[PRAAx] nodeDen (stageGrid G) (pairT zero x) ≐ pw two (scalarAt G.gridClock x) :=
-    node_den_stage G zero x
-  have eo : Γ ⊢[PRAAx] scalarAt (stageGrid G).offset (pairT zero x) ≐ scalarAt G.offset x := at_stage G.offset zero x
-  have ej : Γ ⊢[PRAAx] scalarAt (stageGrid G).nearOrder (pairT zero x) ≐ scalarAt G.nearOrder x :=
-    at_stage G.nearOrder zero x
-  have ew := congrSucc (congrAdd ej (congrSucc ej))
-  refine .andI (.andI (pw_one_le Common.one_le_two _) (.andI hK
-    (le_congr (congrMul (.eqRefl _) eb.eqSymm) (congrAdd eb.eqSymm eo.eqSymm) ar.andE₁))) ?_
-  exact le_congr (congrMul (congrAp2 powF ew.eqSymm (.eqRefl two))
-      (congrAp2 powF ej.eqSymm (congrAdd eb.eqSymm (congrAdd eo.eqSymm (.eqRefl _)))))
-    (congrMul (congrAp2 powF ew.eqSymm (.eqRefl _)) (congrAp2 powF ej.eqSymm eb.eqSymm)) ar.andE₂
+  unfold lowRoom highRoom
+  ipra_rw [node_den_stage G zero x, at_stage G.offset zero x, at_stage G.nearOrder zero x] using [stageGrid]
+  exact .andI (.andI (pw_one_le Common.one_le_two _) (.andI hK ar.andE₁)) ar.andE₂
 
 /-- **The anchor exponent of the joined grid is at least `6`** (it is `e M - 1 ≥ 62500`). -/
 theorem anchor_large (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (x : PTm n) :
@@ -178,13 +165,12 @@ theorem anchor_large (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (x : PTm n) :
   rw [AnchoredChainFrozen.frozen_anchor_at]
   let e := scalarAt (BlockGridChoice.scaleExponent g₁) x
   let M := scalarAt (BlockGridChoice.blockNumber g₁ F L₁) x
-  have he : Γ ⊢[PRAAx] le (num 62501) e := BlockGridChoice.exponent_large g₁ x
   have hM : Γ ⊢[PRAAx] le one M := by
     show Γ ⊢[PRAAx] le one (scalarAt (BlockGridChoice.blockNumber g₁ F L₁) x)
     rw [BlockGridChoice.block_number_at]; exact Common.one_le_succ _
-  have hX : Γ ⊢[PRAAx] le (num 62501) (e*M) := by ipra_le sl he*𝔞 M+62501*sl hM
-  have hX1 : Γ ⊢[PRAAx] le one (e*M) := by ipra_le sl hX+62500
-  have hp : Γ ⊢[PRAAx] e*M ≐ succ (pred (e*M)) := (ActualScheduleWindow.succ_pred hX1).eqSymm
+  have hX : Γ ⊢[PRAAx] le (num 62501) (e*M) := by
+    ipra_le sl (BlockGridChoice.exponent_large (Γ := Γ) g₁ x)*𝔞 M+62501*sl hM
+  have hp := (ActualScheduleWindow.succ_pred (by ipra_le sl hX+62500 : Γ ⊢[PRAAx] le one (e*M))).eqSymm
   ipra_le sl hX+62494 with -natEq hp
 
 /-! ### The joined grid -/
@@ -256,18 +242,14 @@ theorem join_cap_false (g : Grid) (s₀ : Inputs) (M c T P : PTm 1) (G : PTm 3) 
   have sready : Γ ⊢[PRAAx] sourceReady (stageGrid G₀) (pairT zero x) := source_ready_stage G₀ zero x ready
   have pos := anchored_positive_grid G₀ r N₀ zero x sready rows0
   -- the window of the mass estimate lies in the stage-zero window
-  have hden : Γ ⊢[PRAAx] nodeDen (anchoredStage G₀ r) (pairT zero x) ≐ pw two (cg+R) := by
-    have h := node_den_stage (Γ := Γ) (anchorGrid G₀ r) zero x
-    rw [anchor_den_at] at h
-    exact h
+  have hden := anchor_den_at G₀ r x ▸ node_den_stage (Γ := Γ) (anchorGrid G₀ r) zero x
   have hN'N₀ : Γ ⊢[PRAAx] le N' N₀ := by
     show Γ ⊢[PRAAx] le N' (inst3 (ActualScheduleWindow.windowProgram (anchoredStage G₀ r) cap) zero fd x)
     rw [window_at]
     have hd : Γ ⊢[PRAAx] le one (ActualScheduleWindow.doublings (anchoredStage G₀ r)
         (ActualScheduleWindow.floorAt cap zero fd x) x) :=
       le_trans Common.one_le_two (le_add_right _ _)
-    exact le_congr (.eqRefl _) (congrMul (.eqRefl _) hden.eqSymm)
-      (mul_le_mul_right _ (le_base_pw hd))
+    exact le_congr (.eqRefl _) (congrMul (.eqRefl _) hden.eqSymm) (mul_le_mul_right _ (le_base_pw hd))
   -- the node conditions and the mass
   have rooms := join_rooms G₀ r x K (OneBlockJoinClock.clock_anchor_room (saturatedGrid g T) s₀ F x)
     (anchor_large g s₀ c T P x) hK
@@ -276,28 +258,23 @@ theorem join_cap_false (g : Grid) (s₀ : Inputs) (M c T P : PTm 1) (G : PTm 3) 
     (positive_terms_mono _ N' N₀ _ hN'N₀ pos.andE₂)
   -- the payment `4 (d₀ + 1) ≤ p₀`
   let k₁ := horizon (contDemand g c) (scalarAt T x) (scalarAt P x) (succ zero) x
-  have hstep : Γ ⊢[PRAAx] fd ≐ ap3 (contDemand g c) zero k₁ x := horizon_step _ _ _ zero x hT
-  have hdem := ActualScheduleClock.demand_at (Γ := Γ) cap ex zero k₁ x
   have ht : Γ ⊢[PRAAx] le one (ActualScheduleClock.tail cap zero k₁ x) := le_add_left one _
   have h5' : Γ ⊢[PRAAx] le (num 5) (num 10*ActualScheduleClock.halfDegree cap ex zero k₁ x) := by
     show Γ ⊢[PRAAx] le (num 5) (num 10*(num 4*ActualScheduleClock.tail cap zero k₁ x+k₁+inst3 ex zero k₁ x))
     ipra_le 40*sl ht+35+10*𝔞 k₁+10*𝔞 (inst3 ex zero k₁ x)
-  have h5 : Γ ⊢[PRAAx] le (num 5) fd := le_congr (.eqRefl _) (hstep.eqTrans hdem).eqSymm h5'
+  have h5 : Γ ⊢[PRAAx] le (num 5) fd :=
+    le_congr (.eqRefl _) ((horizon_step _ _ _ zero x hT).eqTrans (ActualScheduleClock.demand_at cap ex zero k₁ x)).eqSymm h5'
   have hpay : Γ ⊢[PRAAx] le (num 4*succ d₀) fd :=
     le_trans (by ipra_le 𝔞 d₀+1) (ActualScheduleClock.final_payment zero fd x h5)
   -- the arithmetic of the bound
   let Bd := nodeDen (stageGrid G₀) (pairT zero x)*H*K
-  have eb : Γ ⊢[PRAAx] nodeDen (stageGrid G₀) (pairT zero x) ≐ pw two cg := node_den_stage G₀ zero x
   have hBd : Γ ⊢[PRAAx] le one Bd :=
     Common.one_le_mul _ _ (Common.one_le_mul _ _ (unit_positive _) (pw_one_le Common.one_le_two _)) hK
   have roomB : Γ ⊢[PRAAx] le (succ (two*(capAt c x+one))*Bd) N' := by
-    have m := mul_le_mul_right (pw two cg) room
-    refine le_congr ?_ ?_ m
-    · exact (by ipra_ring : Γ ⊢[PRAAx] succ (two*(capAt c x+one))*(H*K)*pw two cg ≐
-          succ (two*(capAt c x+one))*(pw two cg*H*K)).eqTrans
-        (congrMul (.eqRefl _) (congrMul (congrMul eb.eqSymm (.eqRefl H)) (.eqRefl K)))
-    · exact (by ipra_ring : Γ ⊢[PRAAx] two*pw two R*pw two cg ≐ two*(pw two cg*pw two R)).eqTrans
-        (congrMul (.eqRefl two) (pw_add two cg R).eqSymm)
+    dsimp only [Bd, N', massWindow]
+    ipra_rw [node_den_stage G₀ zero x, pw_add two cg R]
+    dsimp only [H, cg, R, r, nodeDen, unit]
+    ipra_le 𝔞 (pw two (scalarAt G₀.gridClock x))*sl room
   exact cap_mass_false (joinWeight g s₀ c T P) (joinArgument g s₀ c T P) N' N₀ d₀ (pairT zero x)
     (inst3 G zero fd x) (capAt c x) fd N' Bd φ hN'N₀ pos.andE₁ pos.andE₂ hC₀ hcan₀ cap₀ initial hpay hBd mass roomB
 

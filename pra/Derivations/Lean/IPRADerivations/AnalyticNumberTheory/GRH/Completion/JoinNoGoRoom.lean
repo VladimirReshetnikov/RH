@@ -65,16 +65,12 @@ local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
 theorem room_of_exponent (B R L k : PTm n) (hL : Γ ⊢[PRAAx] le (succ (two*(B+one))) (pw two L))
     (h : Γ ⊢[PRAAx] le (L+k+num 2) (quo R two)) :
     Γ ⊢[PRAAx] le (succ (two*(B+one))*(pw two (quo R two+num 3)*pw two k)) (two*pw two R) := by
-  have h2 : Γ ⊢[PRAAx] (two : PTm n) ≐ succ one := .eqRefl _
-  have hq2 : Γ ⊢[PRAAx] le (two*quo R two) R := Division.mul_quo_le h2
-  have hexp : Γ ⊢[PRAAx] le (L+(quo R two+num 3)+k) (succ R) := by ipra_le sl h+sl hq2
-  have eq : Γ ⊢[PRAAx] pw two L*(pw two (quo R two+num 3)*pw two k) ≐ pw two (L+(quo R two+num 3)+k) :=
-    ((by ipra_ring : Γ ⊢[PRAAx] pw two L*(pw two (quo R two+num 3)*pw two k) ≐
-        (pw two L*pw two (quo R two+num 3))*pw two k).eqTrans
-      (congrMul (pw_add two L _).eqSymm (.eqRefl _))).eqTrans (pw_add two _ k).eqSymm
-  have top : Γ ⊢[PRAAx] pw two (succ R) ≐ two*pw two R := (pw_succ two R).eqTrans (mul_comm _ _)
-  exact le_trans (mul_le_mul_right _ hL)
-    (le_congr eq.eqSymm top (pw_le_pw_exp Common.one_le_two hexp))
+  have hexp : Γ ⊢[PRAAx] le (L+(quo R two+num 3)+k) (succ R) := by
+    ipra_le sl h+sl (Division.mul_quo_le (Γ := Γ) (x := R) (.eqRefl _) : Γ ⊢[PRAAx] le (two*quo R two) R)
+  refine le_trans (mul_le_mul_right _ hL) ?_
+  have hp := pw_le_pw_exp Common.one_le_two hexp
+  ipra_rw [pw_add two (L+(quo R two+num 3)) k, pw_add two L (quo R two+num 3), pw_succ two R] at hp
+  ipra_le sl hp
 
 /-- **The half anchor is large**: `L + k + 2 ≤ q` from `R ≤ 2q + 1`, `R + 1 = e M`, `e ≥ 62501`,
 `M ≥ 3 + 2F`, `L ≤ F`, `k + 3 ≤ F`. -/
@@ -113,12 +109,9 @@ theorem join_room (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (x k : PTm n)
     show Γ ⊢[PRAAx] le L (ActualLaplaceStep.stepTail (inst2 (constantCap c) (pred zero) x) (fd+two))
     rw [constant_cap_at]
     exact le_trans (le_add_left L _) (le_add_right _ one)
-  have eF : F = num 32*ActualScheduleClock.tail (constantCap c) (pred zero) fd x+fd := by
-    show scalarAt (BlockNodesGuard.demandProgram (constantCap c) (contSlack g c) T P) x = _
-    rw [BlockNodesGuard.demand_at]
-    rfl
   have hLF : Γ ⊢[PRAAx] le L F := by
-    rw [eF]
+    rw [show F = num 32*ActualScheduleClock.tail (constantCap c) (pred zero) fd x+fd from by
+      dsimp only [F, Fp, joinBound]; rw [BlockNodesGuard.demand_at]; rfl]
     exact le_trans hτ (by ipra_le 31*𝔞 (ActualScheduleClock.tail (constantCap c) (pred zero) fd x)+𝔞 fd)
   -- the block number `M ≥ 3 + 2F`
   have hupos : Γ ⊢[PRAAx] succ (pred (scalarAt g.shiftNumerator x)) ≐ scalarAt g.shiftNumerator x :=
@@ -137,14 +130,11 @@ theorem join_room (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (x k : PTm n)
     ipra_le sl hquo+𝔞 (scalarAt L₁ x)
   -- the anchor `R = e M - 1`
   have he : Γ ⊢[PRAAx] le (num 62501) e := BlockGridChoice.exponent_large g₁ x
-  have hRe : R = pred (e*M) := AnchoredChainFrozen.frozen_anchor_at g₁ Fp L₁ x
-  have hM1 : Γ ⊢[PRAAx] le one M := by ipra_le sl hM+2+2*𝔞 F
-  have he1 : Γ ⊢[PRAAx] le one e := by ipra_le sl he+62500
-  have hX1 : Γ ⊢[PRAAx] le one (e*M) := Common.one_le_mul _ _ he1 hM1
-  have hR : Γ ⊢[PRAAx] succ R ≐ e*M := by rw [hRe]; exact ActualScheduleWindow.succ_pred hX1
-  have h2 : Γ ⊢[PRAAx] (two : PTm n) ≐ succ one := .eqRefl _
-  have hlt : Γ ⊢[PRAAx] le (succ R) (two*succ (quo R two)) := Division.lt_mul_succ_quo h2
-  have hq : Γ ⊢[PRAAx] le R (succ (two*quo R two)) := by ipra_le sl hlt
+  have hR : Γ ⊢[PRAAx] succ R ≐ e*M := by
+    dsimp only [R]; rw [AnchoredChainFrozen.frozen_anchor_at]
+    exact ActualScheduleWindow.succ_pred (Common.one_le_mul _ _ (by ipra_le sl he+62500) (by ipra_le sl hM+2+2*𝔞 F))
+  have hq : Γ ⊢[PRAAx] le R (succ (two*quo R two)) := by
+    ipra_le sl (Division.lt_mul_succ_quo (x := R) (.eqRefl _) : Γ ⊢[PRAAx] le (succ R) (two*succ (quo R two)))
   exact room_of_exponent B R L k hL (half_large R (quo R two) e M F L k hq hR he hM hLF hk)
 
 /-- **The stage-zero no-go of the joined grid.** The hypotheses (i) of `one_block_contradiction`

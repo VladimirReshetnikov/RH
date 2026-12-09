@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.FinitePolePilotBox
+import IPRADerivations.Core.InductTactics
 
 /-!
 # Lower bounds for nonnegative real Gaussian rationals and their finite sums
@@ -64,26 +65,19 @@ theorem lower_of_scalar (x S D A B : PTm n) (hc : Γ ⊢[PRAAx] canonical x) (ha
     (hD : Γ ⊢[PRAAx] le one D) (hB : Γ ⊢[PRAAx] le one B)
     (hr : Γ ⊢[PRAAx] RationalArithmetic.represents (fstT x) (ZT.ofNat S) D)
     (h : Γ ⊢[PRAAx] le (A*D) (B*S)) : Γ ⊢[PRAAx] lower x A B := by
-  have sq := Common.mul_le_mul h h
-  have e₁ : Γ ⊢[PRAAx] (A*D)*(A*D) ≐ A*A*(D*D) := by ipra_ring
-  have e₂ : Γ ⊢[PRAAx] (B*S)*(B*S) ≐ B*B*ComplexLogarithmRemainder.normSq (native (ZT.ofNat S)) :=
-    (by ipra_ring : Γ ⊢[PRAAx] (B*S)*(B*S) ≐ B*B*(S*S)).eqTrans
-      (congrMul (.eqRefl _) (native_norm S)).eqSymm
-  exact lower_from_representation x _ D A B hD hB (axis_represents x S D hc hax hr) (le_congr e₁ e₂ sq)
+  exact lower_from_representation x _ D A B hD hB (axis_represents x S D hc hax hr)
+    (le_congr (by ipra_ring) ((by ipra_ring : Γ ⊢[PRAAx] (B*S)*(B*S) ≐ B*B*(S*S)).eqTrans
+      (congrMul (.eqRefl _) (native_norm S)).eqSymm) (Common.mul_le_mul h h))
 
 /-- **The cleared form of a lower bound** of a canonical nonnegative real. -/
 theorem cleared_of_lower (x A B : PTm n) (hc : Γ ⊢[PRAAx] canonical x) (hx : Γ ⊢[PRAAx] positive x)
     (hB : Γ ⊢[PRAAx] le one B) (h : Γ ⊢[PRAAx] lower x A B) :
     Γ ⊢[PRAAx] le (A*denominatorOf (fstT x)) (B*numerator (fstT x)) := by
-  let D := denominatorOf (fstT x)
-  let S := numerator (fstT x)
-  have hD : Γ ⊢[PRAAx] le one D := RationalArgmin.denominator_positive _
-  have rep := axis_represents x S D hc hx.andE₁ (natural_representation (fstT x) hx.andE₂)
-  have c := lower_to_cleared x _ D A B hD hB rep h
-  have e₁ : Γ ⊢[PRAAx] A*A*(D*D) ≐ (A*D)*(A*D) := by ipra_ring
-  have e₂ : Γ ⊢[PRAAx] B*B*ComplexLogarithmRemainder.normSq (native (ZT.ofNat S)) ≐ (B*S)*(B*S) :=
-    (congrMul (.eqRefl _) (native_norm S)).eqTrans (by ipra_ring)
-  exact Common.le_of_sq_le (le_congr e₁ e₂ c)
+  let D := denominatorOf (fstT x); let S := numerator (fstT x)
+  have c := lower_to_cleared x _ D A B (RationalArgmin.denominator_positive _) hB
+    (axis_represents x S D hc hx.andE₁ (natural_representation (fstT x) hx.andE₂)) h
+  exact Common.le_of_sq_le (le_congr (by ipra_ring)
+    ((congrMul (.eqRefl _) (native_norm S)).eqTrans (by ipra_ring)) c)
 
 /-! ### Closure -/
 
@@ -156,64 +150,41 @@ ipra_subst lowerTerms [Syn.subst_shift, Syn.shift_subst]
 
 theorem lower_term (t : PTm 2) (N y A B i : PTm n) (h : Γ ⊢[PRAAx] lowerTerms t N y A B)
     (hi : Γ ⊢[PRAAx] lt i N) : Γ ⊢[PRAAx] lower (inst2 t i y) A B := by
-  have e : Γ ⊢[PRAAx] lt i N ⟶ lower (inst2 t i y) A B := by
-    simpa [lowerTerms] using h.allE i
-  exact .impE e hi
+  ipra_elim h at i with [hi] using [lowerTerms]
 
 /-- **A sum of `N` nonnegative terms, each at least `A/B`, is at least `N A / B`.** -/
 theorem lower_sum (u v : PTm 2) (N y A B : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (hpos : Γ ⊢[PRAAx] positiveTerms (qmul u v) N y) (hlow : Γ ⊢[PRAAx] lowerTerms (qmul u v) N y A B) :
     Γ ⊢[PRAAx] lower (sum (qmul u v) N y) (N*A) B := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] positiveTerms (qmul u v) (Syn.shift N) (Syn.shift y) := by
-    simpa only [Fm.shift,GaussianPositiveRealArithmetic.subst_positiveTerms,Syn.shift] using hpos.shift
-  have hl : Γ.map Fm.shift ⊢[PRAAx] lowerTerms (qmul u v) (Syn.shift N) (Syn.shift y) (Syn.shift A)
-      (Syn.shift B) := by
-    simpa only [Fm.shift,subst_lowerTerms,Syn.shift] using hlow.shift
-  have hB' : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift B) := by
-    simpa [Fm.shift,Syn.shift] using hB.shift
-  have all : Γ ⊢[PRAAx] .all (sumLaw u v (Syn.shift N) (Syn.shift y) (Syn.shift A) (Syn.shift B) (var 0)) := by
-    ipra_qfind (by simp [sumLaw,lower,RationalArgmin.rationalLE,Fm.QF,le_QF]) [subst_sumLaw]
-    · refine .impI (lower_congr (GaussianRationalFiniteSum.sum_zero _ _).eqSymm (zero_mul _).eqSymm (.eqRefl _) ?_)
-      exact lower_zero _ _ hB.wk
-    · refine .impI ?_
-      refine lower_congr (GaussianRationalFiniteSum.sum_succ _ _ _).eqSymm (by ipra_ring) (.eqRefl _)
-        (lower_add _ _ _ _ _ (sum_canonical _ _ _) (by simp only [inst2,subst_qmul]; exact qmul_canonical _ _)
-          (positive_sum (qmul u v) (var 0) (Syn.shift y)
-            (FinitePolePilotTail.positive_terms_mono _ (var 0) (Syn.shift N) (Syn.shift y) (le_of_lt Prf.hyp0)
-              hs.wk.wk))
-          (positive_term _ _ _ (var 0) hs.wk.wk Prf.hyp0) hB'.wk.wk
-          (Prf.impE Prf.hyp1 (le_of_lt Prf.hyp0)) (lower_term _ _ _ _ _ (var 0) hl.wk.wk Prf.hyp0))
-  have last : Γ ⊢[PRAAx] sumLaw u v N y A B N := by
-    simpa only [subst_sumLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE N
-  exact .impE last (le_refl _)
+  ipra_induct_upto N (by simp [lower, RationalArgmin.rationalLE, le_QF])
+  · exact lower_congr (GaussianRationalFiniteSum.sum_zero _ _).eqSymm (zero_mul _).eqSymm (.eqRefl _)
+      (lower_zero _ _ hB)
+  · ipra_step [ih, hlt] with [hpos, hlow, hB]
+    exact lower_congr (GaussianRationalFiniteSum.sum_succ _ _ _).eqSymm (by ipra_ring) (.eqRefl _)
+      (lower_add _ _ _ _ _ (sum_canonical _ _ _) (by simp only [inst2, subst_qmul]; exact qmul_canonical _ _)
+        (positive_sum (qmul u v) (var 0) _
+          (FinitePolePilotTail.positive_terms_mono _ _ _ _ (le_of_lt hlt) hpos))
+        (positive_term _ _ _ (var 0) hpos hlt) hB ih (lower_term _ _ _ _ _ (var 0) hlow hlt))
 
 /-! ### The truncated exponential of a nonnegative real -/
 
 /-- **`E_(d+1)(a) ≥ 1`** for a nonnegative real `a`. -/
 theorem lower_exp_prefix (a d : PTm n) (ha : Γ ⊢[PRAAx] positive a) :
     Γ ⊢[PRAAx] lower (sum scalarBody (succ d) a) one one := by
-  have split := sum_shift_first (Γ := Γ) scalarBody d a
   have first : Γ ⊢[PRAAx] inst2 scalarBody zero a ≐ GaussianRationalReciprocal.qone := by
     rw [scalar_body_at]
     exact (GaussianRationalSyntheticDivision.qmul_congr (inverse_factorial_zero (Γ := Γ))
       (GaussianRationalReciprocal.power_zero a)).eqTrans
       (GaussianPolynomialDeterminantTerms.one_mul_canonical _ GaussianRationalSyntheticDivision.qone_canonical)
-  have hfirst : Γ ⊢[PRAAx] lower (inst2 scalarBody zero a) one one :=
-    lower_congr first.eqSymm (.eqRefl _) (.eqRefl _) lower_one
   have pfirst : Γ ⊢[PRAAx] positive (inst2 scalarBody zero a) := by
-    rw [scalar_body_at]
-    exact positive_multiply _ _ (positive_inverse_factorial _) (positive_power _ _ ha)
-  have hs : Γ.map Fm.shift ⊢[PRAAx] positive (Syn.shift a) := by simpa [Fm.shift, Syn.shift] using ha.shift
+    rw [scalar_body_at]; exact positive_multiply _ _ (positive_inverse_factorial _) (positive_power _ _ ha)
   have prest : Γ ⊢[PRAAx] positive (sum (shiftBody scalarBody) d a) := by
-    apply positive_sum
-    refine .allI (.impI ?_)
-    rw [inst2_shiftBody, scalar_body_at]
-    exact positive_multiply _ _ (positive_inverse_factorial _) (positive_power _ _ hs.wk)
-  have hcan : Γ ⊢[PRAAx] canonical (inst2 scalarBody zero a) := by
-    rw [scalar_body_at]; exact qmul_canonical _ _
-  have add := lower_add _ _ one zero one hcan (sum_canonical _ _ _) pfirst prest (le_refl one) hfirst
-    (lower_zero _ _ (le_refl one))
-  exact lower_congr split.eqSymm (add_zero one) (.eqRefl _) add
+    apply positive_sum; ipra_enter [_hi] with [ha]; rw [inst2_shiftBody, scalar_body_at]
+    exact positive_multiply _ _ (positive_inverse_factorial _) (positive_power _ _ ha)
+  exact lower_congr (sum_shift_first scalarBody d a).eqSymm (add_zero one) (.eqRefl _)
+    (lower_add _ _ one zero one (by rw [scalar_body_at]; exact qmul_canonical _ _) (sum_canonical _ _ _)
+      pfirst prest (le_refl one) (lower_congr first.eqSymm (.eqRefl _) (.eqRefl _) lower_one)
+      (lower_zero _ _ (le_refl one)))
 
 #print axioms lower_add
 #print axioms lower_mono

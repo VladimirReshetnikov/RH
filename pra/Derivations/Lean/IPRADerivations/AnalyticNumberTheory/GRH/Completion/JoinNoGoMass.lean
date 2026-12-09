@@ -96,47 +96,33 @@ theorem node_floor (gd gk : Grid) (i M d y H K : PTm n) (hi : Γ ⊢[PRAAx] lt i
     Γ ⊢[PRAAx] positive (inst2 (phaseBody unitPhase (splitWeightBody gd gk) (argumentBody gk)) i (pairT (succ d) y)) ⋏
       lower (inst2 (phaseBody unitPhase (splitWeightBody gd gk) (argumentBody gk)) i (pairT (succ d) y)) one
         (nodeDen gd y*H*K) := by
-  let b := nodeDen gd y
-  let o := scalarAt gd.offset y
-  let j := scalarAt gd.nearOrder y
-  let w := succ (j+succ j)
-  let a := nodeNum gd i y
-  have hH : Γ ⊢[PRAAx] le one H := low.andE₁
-  have hK : Γ ⊢[PRAAx] le one K := low.andE₂.andE₁
+  let b := nodeDen gd y; let o := scalarAt gd.offset y; let j := scalarAt gd.nearOrder y
+  let w := succ (j+succ j); let a := nodeNum gd i y
   have hb : Γ ⊢[PRAAx] le one b := unit_positive _
-  have hlow : Γ ⊢[PRAAx] le (H*b) a := le_trans low.andE₂.andE₂ (add_le_add_left b (le_add_right o i))
-  have hai : Γ ⊢[PRAAx] le a (b+(o+M)) := add_le_add_left b (add_le_add_left o (le_of_lt hi))
-  have hhigh : Γ ⊢[PRAAx] le (pw two w*pw a j) (pw H w*pw b j) :=
-    le_trans (mul_le_mul_left (pw two w) (pw_le_pw j hai)) high
   have ha1 : Γ ⊢[PRAAx] le one a := le_trans hb (le_add_right _ _)
-  have hρ : Γ ⊢[PRAAx] lower (density gd i y) a (b*H) := density_floor gd i y H hH hs hn hlow hhigh
-  have hJ : Γ ⊢[PRAAx] lower (radiusPoint one a) one a := lower_radius one a one a ha1 ha1 (by ipra_le 0)
-  have hJκ := product_lower _ _ one a one K ha1 hK hJ hk
-  have hbH : Γ ⊢[PRAAx] le one (b*H) := Common.one_le_mul _ _ hb hH
-  have haK : Γ ⊢[PRAAx] le one (a*K) := Common.one_le_mul _ _ ha1 hK
-  have hw : Γ ⊢[PRAAx] lower (splitWeight gd gk i y) (a*(one*one)) ((b*H)*(a*K)) :=
-    product_lower _ _ a (b*H) (one*one) (a*K) hbH haK hρ hJκ
-  have hE := lower_exp_prefix (argument gk i y) d ha
-  have hbig : Γ ⊢[PRAAx] le one ((b*H)*(a*K)) := Common.one_le_mul _ _ hbH haK
-  have hwE := product_lower _ _ _ _ one one hbig (le_refl one) hw hE
-  have hone : Γ ⊢[PRAAx] lower (radiusPoint one one : PTm n) one one :=
-    lower_radius one one one one (le_refl one) (le_refl one) (le_refl _)
-  have hph := product_lower _ _ one one _ _ (le_refl one) (Common.one_le_mul _ _ hbig (le_refl one)) hone hwE
+  have hρ := density_floor gd i y H low.andE₁ hs hn
+    (le_trans low.andE₂.andE₂ (add_le_add_left b (le_add_right o i)))
+    (le_trans (mul_le_mul_left (pw two w) (pw_le_pw j (add_le_add_left b (add_le_add_left o (le_of_lt hi))))) high)
+  have hJκ := product_lower _ _ one a one K ha1 low.andE₂.andE₁
+    (lower_radius one a one a ha1 ha1 (by ipra_le 0)) hk
+  have hbH : Γ ⊢[PRAAx] le one (b*H) := Common.one_le_mul _ _ hb low.andE₁
+  have hbig : Γ ⊢[PRAAx] le one ((b*H)*(a*K)) := Common.one_le_mul _ _ hbH (Common.one_le_mul _ _ ha1 low.andE₂.andE₁)
+  have hwE := product_lower _ _ _ _ one one hbig (le_refl one)
+    (product_lower _ _ a (b*H) (one*one) (a*K) hbH (Common.one_le_mul _ _ ha1 low.andE₂.andE₁) hρ hJκ)
+    (lower_exp_prefix (argument gk i y) d ha)
+  have hph := product_lower _ _ one one _ _ (le_refl one) (Common.one_le_mul _ _ hbig (le_refl one))
+    (lower_radius one one one one (le_refl one) (le_refl one) (le_refl _)) hwE
   have se := shifted_entry (Γ := Γ) (splitWeightBody gd gk) (argumentBody gk) i (succ d) y
   rw [split_weight_body_at, argument_body_at] at se
   have eq : Γ ⊢[PRAAx] inst2 (phaseBody unitPhase (splitWeightBody gd gk) (argumentBody gk)) i (pairT (succ d) y) ≐
       qmul (radiusPoint one one) (qmul (splitWeight gd gk i y) (sum scalarBody (succ d) (argument gk i y))) := by
     have p := phase_at (Γ := Γ) unitPhase (splitWeightBody gd gk) (argumentBody gk) i (succ d) y
-    rw [unit_phase_at] at p
-    exact p.eqTrans (qmul_congr (.eqRefl _) se)
-  have pos : Γ ⊢[PRAAx] positive (qmul (radiusPoint one one) (qmul (splitWeight gd gk i y)
-      (sum scalarBody (succ d) (argument gk i y)))) :=
-    positive_multiply _ _ (actual_positive_fraction one one (le_refl one))
-      (positive_multiply _ _ (split_positive_row gd gk i y hs hn) (positive_prefix _ _ ha))
-  refine .andI (positive_congr eq.eqSymm pos) ?_
+    rw [unit_phase_at] at p; exact p.eqTrans (qmul_congr (.eqRefl _) se)
+  refine .andI (positive_congr eq.eqSymm (positive_multiply _ _ (actual_positive_fraction one one (le_refl one))
+    (positive_multiply _ _ (split_positive_row gd gk i y hs hn) (positive_prefix _ _ ha)))) ?_
   exact lower_congr eq.eqSymm (.eqRefl _) (.eqRefl _)
     (lower_mono _ _ _ one (b*H*K) (Common.one_le_mul _ _ (le_refl one) (Common.one_le_mul _ _ hbig (le_refl one)))
-      (Common.one_le_mul _ _ hbH hK) hph (by ipra_le 0))
+      (Common.one_le_mul _ _ hbH low.andE₂.andE₁) hph (by ipra_le 0))
 
 /-! ### The window -/
 
@@ -152,7 +138,7 @@ theorem split_mass (gd gk : Grid) (M d y H K : PTm n)
           (pairT (succ (Syn.shift d)) (Syn.shift y))) ⋏
         lower (inst2 (phaseBody unitPhase (splitWeightBody gd gk) (argumentBody gk)) (var 0)
           (pairT (succ (Syn.shift d)) (Syn.shift y))) one (nodeDen gd (Syn.shift y)*Syn.shift H*Syn.shift K))) := by
-    ipra_enter [hi] with [hs, low, high, kfloor, ha]
+    ipra_enter_only [hi] with [hs, low, high, kfloor, ha]
       using [subst_sourceReady, subst_lowRoom, subst_highRoom, subst_lowerTerms, subst_positiveTerms]
     have near := hn.allOpen.wk.impE hi
     have hk := lower_term _ _ _ _ _ (var 0) kfloor hi
@@ -163,16 +149,10 @@ theorem split_mass (gd gk : Grid) (M d y H K : PTm n)
       low high hk harg
   have hpos : Γ ⊢[PRAAx] positiveTerms (phaseBody unitPhase (splitWeightBody gd gk) (argumentBody gk)) M
       (pairT (succ d) y) := by
-    unfold positiveTerms
-    refine .allI (.impI ?_)
-    have h := node.allOpen.wk.impE Prf.hyp0
-    simpa only [Syn.shift, subst_pairT, ConciseIPRA.PTm.subst_succ] using h.andE₁
+    ipra_enter [hi]; exact (node.allOpen.wk.impE hi).andE₁
   have hlow : Γ ⊢[PRAAx] lowerTerms (phaseBody unitPhase (splitWeightBody gd gk) (argumentBody gk)) M
       (pairT (succ d) y) one (nodeDen gd y*H*K) := by
-    unfold lowerTerms
-    refine .allI (.impI ?_)
-    have h := node.allOpen.wk.impE Prf.hyp0
-    simpa [Syn.shift, subst_pairT, nodeDen, subst_scalarAt] using h.andE₂
+    ipra_enter [hi] using [nodeDen, subst_scalarAt]; exact (node.allOpen.wk.impE hi).andE₂
   have hB : Γ ⊢[PRAAx] le one (nodeDen gd y*H*K) :=
     Common.one_le_mul _ _ (Common.one_le_mul _ _ (unit_positive _) low.andE₁) low.andE₂.andE₁
   exact lower_congr (.eqRefl _) (Common.mul_one_right M) (.eqRefl _)
