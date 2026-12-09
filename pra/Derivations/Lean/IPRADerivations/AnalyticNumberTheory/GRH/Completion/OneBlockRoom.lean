@@ -58,45 +58,29 @@ open SignedGammaWindowSelection.Grid (scalarAt)
 theorem exponent_le_floor_open (s : Inputs) (t : PTm 1) :
     ([] : List (Fm PTm 1)) ⊢[PRAAx] le (nearExponent t) (cutoffWithPlaces s t) := by
   have g := cofinal_guards (Γ := []) s (cutoffFloor s t) t (le_refl _)
-  have kpos : ([] : List (Fm PTm 1)) ⊢[PRAAx] le one (nearExponent t) :=
-    le_trans (Common.one_le_succ (num 62500)) (le_add_right (num 62501) (num 214*t))
-  have far := g.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂
-  have ka : ([] : List (Fm PTm 1)) ⊢[PRAAx]
-      le (nearExponent t) (atNear s (cutoffFloor s t) t).geometry.scale := by
-    ipra_le sl far+999999*Groth.ι (Q.mk ([] : List (Fm PTm 1)) (nearExponent t))+1000000
-  have an : ([] : List (Fm PTm 1)) ⊢[PRAAx]
-      le (atNear s (cutoffFloor s t) t).geometry.scale (cutoffFloor s t) :=
-    le_trans (le_base_pw kpos) g.andE₁.andE₁
-  exact le_trans (le_trans ka an) (le_add_right _ _)
+  have an := le_trans (le_base_pw (by unfold nearExponent; ipra_le!)) g.andE₁.andE₁
+  exact le_trans (by ipra_le! with [g.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂, an]) (le_add_right _ _)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
 
 /-- **The cutoff floor is at least the exponent**, at the datum `x`. -/
 theorem exponent_le_floor (s : Inputs) (t : PTm 1) (x : PTm n) :
     Γ ⊢[PRAAx] le (scalarAt (nearExponent t) x) (scalarAt (cutoffWithPlaces s t) x) := by
-  have h := ((exponent_le_floor_open s t).subst (fun _ => x)).ofNil (Γ := Γ)
-  simp only [subst_le] at h
-  exact h
+  simpa only [subst_le, scalarAt] using ((exponent_le_floor_open s t).subst (fun _ => x)).ofNil (Γ := Γ)
 
 /-! ### Monotonicity of the factorial -/
 
-theorem fact_mono {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) : Γ ⊢[PRAAx] le (fact a) (fact b) := by
-  have step := (LeanProofs.IPRA.AnalyticNumberTheory.Primes.factorial_interval (Γ := Γ) a (monus b a)).andE₁
-  have hp : Γ ⊢[PRAAx] le one (pw (succ a) (monus b a)) := pw_one_le (Common.one_le_succ a) _
-  have grow : Γ ⊢[PRAAx] le (fact a) (fact a*pw (succ a) (monus b a)) := by ipra_le 𝔞 (fact a)*sl hp
-  exact le_congr (.eqRefl _) (congrAp2 factF (eq_add_of_le h).eqSymm (.eqRefl zero)) (le_trans grow step)
+theorem fact_mono {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) : Γ ⊢[PRAAx] le (fact a) (fact b) :=
+  le_congr (.eqRefl _) (congrAp2 factF (eq_add_of_le h).eqSymm (.eqRefl zero)) (by
+    show Γ ⊢[PRAAx] le (fact a) (fact (a+monus b a))
+    ipra_le! with [(LeanProofs.IPRA.AnalyticNumberTheory.Primes.factorial_interval (Γ := Γ) a (monus b a)).andE₁,
+      pw_one_le (Common.one_le_succ a) (monus b a)])
 
 /-- `m · 2 ^ K ≤ H!` when `1 ≤ m` and `m + K ≤ H`. -/
 theorem mul_pow_le_fact {m K H : PTm n} (hm : Γ ⊢[PRAAx] le one m) (h : Γ ⊢[PRAAx] le (m+K) H) :
     Γ ⊢[PRAAx] le (m*pw two K) (fact H) := by
-  have base : Γ ⊢[PRAAx] le two (succ m) := Order.succ_le_succ hm
-  have h1 : Γ ⊢[PRAAx] le (m*pw two K) (fact m*pw (succ m) K) := by
-    have a := le_fact (Γ := Γ) m
-    have b := pw_le_pw K base
-    ipra_le sl a*sl b+𝔞 m*sl b+𝔞 (pw two K)*sl a
-  exact le_trans h1 (le_trans (LeanProofs.IPRA.AnalyticNumberTheory.Primes.factorial_interval m K).andE₁
-    (fact_mono h))
+  ipra_le! with [le_fact (Γ := Γ) m, pw_le_pw K (Order.succ_le_succ hm),
+    (LeanProofs.IPRA.AnalyticNumberTheory.Primes.factorial_interval (Γ := Γ) m K).andE₁, fact_mono h]
 
 /-! ### The room of the window -/
 
@@ -111,13 +95,9 @@ theorem one_room (g : Grid) (s₀ : Inputs) (F : PTm 1) (x : PTm n) :
   let e := scalarAt (scaleExponent (orderGrid g F)) x
   let M := scalarAt (oneNumber g s₀ F) x
   let Lx := scalarAt (oneFloor g s₀ F) x
-  let N := scalarAt (oneRep g s₀ F) x
   let S := scalarAt (commonGrid s).denominator x
   let H := scalarAt (oneFrozen g s₀ F).source.horizon x
-  let Y := pw two M
-  let A := pw two (e*M)
-  let K := succ (D+e*M)
-  let mp := GammaEulerConstantName.mesh p
+  let Y := pw two M; let K := succ (D+e*M); let mp := GammaEulerConstantName.mesh p
   -- the mesh: `b · m = mesh p`
   have hmesh := dyadic_mesh_factor (Γ := Γ) p c (clock_le (orderGrid g F) s₀ F (oneFloor g s₀ F) x)
   have hm1 : Γ ⊢[PRAAx] le one mp := GammaEulerConstantName.mesh_positive p
@@ -125,40 +105,31 @@ theorem one_room (g : Grid) (s₀ : Inputs) (F : PTm 1) (x : PTm n) :
   have hH : Γ ⊢[PRAAx] le (mp*succ S) H :=
     le_trans (source_horizon_floor s s.leftModulus x) (harmonic_horizons_paid s x).andE₁
   -- the coarse denominator pays the cube of the scale `2 ^ M`
-  have hS0 : Γ ⊢[PRAAx] le (pw (scalarAt s.geometry.scale x) (num 3)) S :=
-    le_trans (coarse_floor_ge _ _ _ _ _) (coarse_grid_paid s x).andE₂.andE₂
   have hS : Γ ⊢[PRAAx] le (pw Y (num 3)) S :=
-    le_congr (congrAp2 powF (.eqRefl _) (frozen_scale_eq (orderGrid g F) s₀ F (oneFloor g s₀ F) x))
-      (.eqRefl _) hS0
+    le_congr (congrAp2 powF (.eqRefl _) (frozen_scale_eq (orderGrid g F) s₀ F (oneFloor g s₀ F) x)) (.eqRefl _)
+      (le_trans (coarse_floor_ge _ _ _ _ _) (coarse_grid_paid s x).andE₂.andE₂)
   have cube : Γ ⊢[PRAAx] pw Y (num 3) ≐ (Y*Y)*Y :=
     (pw_succ Y _).eqTrans (congrMul ((pw_succ Y _).eqTrans (congrMul (pw_one Y) (.eqRefl Y))) (.eqRefl Y))
   -- `K ≤ S`
   have hMeq : Γ ⊢[PRAAx] M ≐ succ (D+Lx) := by
     show Γ ⊢[PRAAx] scalarAt (blockNumber (orderGrid g F) F (oneFloor g s₀ F)) x ≐ _
     rw [block_number_at]; exact .eqRefl _
-  have hY : Γ ⊢[PRAAx] le (succ M) Y := by
-    show Γ ⊢[PRAAx] le (succ (scalarAt (blockNumber (orderGrid g F) F (oneFloor g s₀ F)) x))
-      (pw two (scalarAt (blockNumber (orderGrid g F) F (oneFloor g s₀ F)) x))
-    rw [block_number_at]; exact lt_pw_two_self _
   have heL : Γ ⊢[PRAAx] le e Lx := exponent_le_floor s₀ (NearRowsBlockGrid.blockOrder (orderGrid g F)) x
-  have he : Γ ⊢[PRAAx] le e M := by ipra_le sl heL+𝔞 D+1 with natEq hMeq
-  have hD : Γ ⊢[PRAAx] le D M := by ipra_le 𝔞 Lx+1 with natEq hMeq
-  have hK : Γ ⊢[PRAAx] le (succ (D+e*M)) ((Y*Y)*Y) := by
-    ipra_le 𝔞 M^3+2*𝔞 M^2+2*𝔞 M+sl hD+sl he*𝔞 M+3*(𝔞 M+1)^2*sl hY+3*(𝔞 M+1)*sl hY^2+sl hY^3
-  have hKS : Γ ⊢[PRAAx] le K S := le_trans hK (le_congr cube (.eqRefl _) hS)
+  have hY : Γ ⊢[PRAAx] le (succ M) Y := by
+    dsimp only [Y]; rw [show M = succ (D+Lx) from block_number_at _ F _ x]; exact lt_pw_two_self _
+  have he : Γ ⊢[PRAAx] le e M := by ipra_le! with [hMeq, heL]
+  have hK : Γ ⊢[PRAAx] le (succ (D+e*M)) (succ M*succ M) := by ipra_le! with [hMeq, mul_le_mul_right M he]
+  have hKS : Γ ⊢[PRAAx] le K S := by
+    dsimp only [K]; ipra_le! with [hK, Common.mul_le_mul (Common.mul_le_mul hY hY) hY, cube, hS]
   -- `mesh p + K ≤ H`
-  have hmK : Γ ⊢[PRAAx] le (mp+K) H := by ipra_le sl hH+𝔞 mp*sl hKS+sl hm1*𝔞 K
-  have main : Γ ⊢[PRAAx] le (mp*pw two K) (fact H) := mul_pow_le_fact hm1 hmK
+  have hmK : Γ ⊢[PRAAx] le (mp+K) H := le_trans (add_le_add_left mp hKS) (by ipra_le! with [hH, hm1])
   -- the left side is `mesh p · 2 ^ K`
-  have hN : Γ ⊢[PRAAx] N ≐ A := representative_eq _ F _ x
-  have pK : Γ ⊢[PRAAx] pw two K ≐ (pw two D*A)*two :=
-    (pw_succ two _).eqTrans (congrMul (pw_add two D (e*M)) (.eqRefl two))
-  have lhs : Γ ⊢[PRAAx] mp*pw two K ≐ two*(oneWindow g s₀ F x*meshScale (oneFrozen g s₀ F) x) := by
-    show Γ ⊢[PRAAx] mp*pw two K ≐ two*((pw two D*(N*unit c))*meshFactor p c)
-    exact (congrMul hmesh.andE₂ pK).eqTrans ((by ipra_ring : Γ ⊢[PRAAx]
-      (unit c*meshFactor p c)*((pw two D*A)*two) ≐ two*((pw two D*(A*unit c))*meshFactor p c)).eqTrans
-      (congrMul (.eqRefl two) (congrMul (congrMul (.eqRefl _) (congrMul hN.eqSymm (.eqRefl _))) (.eqRefl _))))
-  exact le_congr lhs (.eqRefl _) main
+  have hmul : Γ ⊢[PRAAx] mp*pw two K ≐ (unit c*meshFactor p c)*((pw two D*scalarAt (oneRep g s₀ F) x)*two) :=
+    congrMul hmesh.andE₂ ((pw_succ two (D+e*M)).eqTrans
+      (congrMul ((pw_add two D (e*M)).eqTrans
+        (congrMul (.eqRefl _) (representative_eq (orderGrid g F) F (oneFloor g s₀ F) x).eqSymm)) (.eqRefl two)))
+  show Γ ⊢[PRAAx] le (two*((pw two D*(scalarAt (oneRep g s₀ F) x*unit c))*meshFactor p c)) (fact H)
+  ipra_le! with [mul_pow_le_fact hm1 hmK, hmul]
 
 #print axioms exponent_le_floor
 #print axioms fact_mono

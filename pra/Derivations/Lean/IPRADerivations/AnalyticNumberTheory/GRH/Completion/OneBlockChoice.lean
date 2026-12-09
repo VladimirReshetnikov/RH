@@ -63,7 +63,6 @@ open PrimeRemainderPairedSourceConfiguration (Inputs)
 open SignedGammaWindowSelection.Grid (scalarAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
 
 /-! ### The programs -/
 
@@ -120,17 +119,12 @@ theorem cutoff_frozen (g : Grid) (s₀ : Inputs) (F : PTm 1) (i x : PTm n) :
 
 theorem choice_at (g : Grid) (F : PTm 1) (x : PTm n) :
     scalarAt (nearChoice g F) x = quo (baseDoublings (orderGrid g F) (scalarAt F x) x) (num 214) := by
-  have h := doubling_budget_at g F x
-  simp only [nearChoice, scalarAt, subst_ap2, PTm.subst_num] at h ⊢
-  rw [h]; rfl
+  have h := doubling_budget_at g F x; simp only [nearChoice, scalarAt, subst_ap2, PTm.subst_num] at h ⊢; rw [h]; rfl
 
 theorem exponent_at (g : Grid) (F : PTm 1) (x : PTm n) :
     scalarAt (scaleExponent (orderGrid g F)) x =
       num 62501+num 214*succ (quo (baseDoublings (orderGrid g F) (scalarAt F x) x) (num 214)) := by
-  have read : scalarAt (scaleExponent (orderGrid g F)) x =
-      num 62501+num 214*scalarAt (succ (orderGrid g F).nearOrder) x := by
-    simp [scaleExponent, scalarAt, nearExponent, PTm.subst_num]
-  rw [read, ← choice_at]; rfl
+  rw [← choice_at]; simp [scaleExponent, scalarAt, nearExponent, orderGrid, PTm.subst_num]
 
 theorem cap_at (g : Grid) (s₀ : Inputs) (F : PTm 1) (x : PTm n) :
     scalarAt (oneFrozen g s₀ F).source.cutoff x =
@@ -146,16 +140,12 @@ theorem exponent_room (g : Grid) (F : PTm 1) (x : PTm n) :
     Γ ⊢[PRAAx] le (succ (succ (baseDoublings (orderGrid g F) (scalarAt F x) x)))
       (scalarAt (scaleExponent (orderGrid g F)) x) := by
   rw [exponent_at]
-  have h : Γ ⊢[PRAAx] le (succ (baseDoublings (orderGrid g F) (scalarAt F x) x))
-      (num 214*succ (quo (baseDoublings (orderGrid g F) (scalarAt F x) x) (num 214))) :=
-    Division.lt_mul_succ_quo (c := num 213) (.eqRefl _)
-  ipra_le 62500+sl h
+  ipra_le! with [Division.lt_mul_succ_quo (x := baseDoublings (orderGrid g F) (scalarAt F x) x) (d := num 214) (c := num 213) (.eqRefl _)]
 
 /-! ### The node cutoffs -/
 
 theorem rep_two (g : Grid) (s₀ : Inputs) (F : PTm 1) (x : PTm n) :
     Γ ⊢[PRAAx] le two (scalarAt (oneRep g s₀ F) x) := by
-  show Γ ⊢[PRAAx] le two (scalarAt (representative (orderGrid g F) F (oneFloor g s₀ F)) x)
   rw [representative_at]
   exact le_base_pw (Common.one_le_mul _ _ (exponent_positive _ x)
     (by rw [block_number_at]; exact Common.one_le_succ _))
@@ -172,14 +162,13 @@ theorem window_cutoff (g : Grid) (s₀ : Inputs) (F : PTm 1) (x : PTm n) :
   let b : PTm n := pw two (scalarAt (oneClock g s₀ F) x)
   let N := scalarAt (oneRep g s₀ F) x
   let X := pw two (baseDoublings (orderGrid g F) (scalarAt F x) x)
-  have big : Γ ⊢[PRAAx] le two N := rep_two g s₀ F x
   show Γ ⊢[PRAAx] succ (quo (b+(scalarAt (frozenGrid (orderGrid g F) s₀ F (oneFloor g s₀ F)).offset x+
     X*(N*b))) b) ≐ N+X*N
   rw [offset_at]
-  have q := Division.quo_eq_mul (Common.pos_of_one_le (pw_one_le Common.one_le_two _ : Γ ⊢[PRAAx] le one b))
-    (by ipra_ring : Γ ⊢[PRAAx] b+(b*monus N two+X*(N*b)) ≐ b*(succ (monus N two)+X*N))
-  exact (congrSucc q).eqTrans ((by ipra_ring : Γ ⊢[PRAAx] succ (succ (monus N two)+X*N) ≐
-    (two+monus N two)+X*N).eqTrans (congrAdd (eq_add_of_le big).eqSymm (.eqRefl _)))
+  exact (congrSucc (Division.quo_eq_mul (Common.pos_of_one_le (pw_one_le Common.one_le_two _ : Γ ⊢[PRAAx] le one b))
+      (by ipra_ring : Γ ⊢[PRAAx] b+(b*monus N two+X*(N*b)) ≐ b*(succ (monus N two)+X*N)))).eqTrans
+    ((by ipra_ring : Γ ⊢[PRAAx] succ (succ (monus N two)+X*N) ≐ (two+monus N two)+X*N).eqTrans
+      (congrAdd (eq_add_of_le (rep_two g s₀ F x)).eqSymm (.eqRefl _)))
 
 /-! ### The guards of `near_rows_of_block` -/
 
@@ -195,33 +184,22 @@ theorem one_high (g : Grid) (s₀ : Inputs) (F : PTm 1) (x : PTm n) :
   let D := baseDoublings (orderGrid g F) (scalarAt F x) x
   let e := scalarAt (scaleExponent (orderGrid g F)) x
   let M := scalarAt (oneNumber g s₀ F) x
-  let X := pw two D
-  let A := pw two (e*M)
   have hi : Γ ⊢[PRAAx] blockHigh (oneGrid g s₀ F) (oneRep g s₀ F) x ≐ pw two (e*succ M) :=
     high_eq (orderGrid g F) s₀ F (oneFloor g s₀ F) x
-  have hN : Γ ⊢[PRAAx] scalarAt (oneRep g s₀ F) x ≐ A := representative_eq _ F _ x
-  have split : Γ ⊢[PRAAx] pw two (e*succ M) ≐ A*pw two e :=
+  have hN : Γ ⊢[PRAAx] scalarAt (oneRep g s₀ F) x ≐ pw two (e*M) := representative_eq _ F _ x
+  have split : Γ ⊢[PRAAx] pw two (e*succ M) ≐ pw two (e*M)*pw two e :=
     (congrAp2 powF (by ipra_ring : Γ ⊢[PRAAx] e*succ M ≐ e*M+e) (.eqRefl two)).eqTrans (pw_add two _ _)
-  have h4 : Γ ⊢[PRAAx] le (pw two (succ (succ D))) (pw two e) :=
-    pw_le_pw_exp Common.one_le_two (exponent_room g F x)
-  have p4 : Γ ⊢[PRAAx] pw two (succ (succ D)) ≐ (X*two)*two :=
-    (pw_succ two _).eqTrans (congrMul (pw_succ two D) (.eqRefl two))
-  have hX : Γ ⊢[PRAAx] le one X := pw_one_le Common.one_le_two _
-  have small : Γ ⊢[PRAAx] le (succ (one+X)) (pw two e) := by
-    ipra_le sl h4+3*sl hX+1 with natEq p4
-  have hA : Γ ⊢[PRAAx] le (succ zero) A := pw_one_le Common.one_le_two _
-  have prod : Γ ⊢[PRAAx] lt (A*(one+X)) (A*pw two e) := Order.mul_lt_mul_left hA small
-  have e1 : Γ ⊢[PRAAx] A*(one+X) ≐ integerCutoff (oneFrozen g s₀ F) (oneWindow g s₀ F x) x :=
-    ((by ipra_ring : Γ ⊢[PRAAx] A*(one+X) ≐ A+X*A).eqTrans
-      (congrAdd hN.eqSymm (congrMul (.eqRefl X) hN.eqSymm))).eqTrans (window_cutoff g s₀ F x).eqSymm
-  exact lt_congr e1 (split.eqSymm.eqTrans hi.eqSymm) prod
+  have small : Γ ⊢[PRAAx] le (succ (one+pw two D)) (pw two e) := by
+    ipra_le! with [pw_le_pw_exp Common.one_le_two (exponent_room g F x), pw_succ two (succ D), pw_succ two D,
+      pw_one_le Common.one_le_two D]
+  ipra_le! with [Order.mul_lt_mul_left (pw_one_le Common.one_le_two (e*M)) small,
+    window_cutoff g s₀ F x, hN, hi, split]
 
 /-- **The cap**: the cutoff after the last node of the window is at most the cap `n₀ + 2 ^ D n₀`. -/
 theorem one_cap (g : Grid) (s₀ : Inputs) (F : PTm 1) (x : PTm n) :
     Γ ⊢[PRAAx] le (integerCutoff (oneFrozen g s₀ F) (oneWindow g s₀ F x) x)
       (scalarAt (oneFrozen g s₀ F).source.cutoff x) := by
-  rw [cap_at]
-  exact le_congr (window_cutoff g s₀ F x).eqSymm (.eqRefl _) (le_refl _)
+  rw [cap_at]; exact le_congr (window_cutoff g s₀ F x).eqSymm (.eqRefl _) (le_refl _)
 
 #print axioms exponent_room
 #print axioms window_cutoff

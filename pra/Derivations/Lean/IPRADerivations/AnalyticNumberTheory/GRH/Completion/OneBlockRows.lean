@@ -88,9 +88,8 @@ theorem one_guards (g : Grid) (s₀ : Inputs) (F M : PTm 1) (W x : PTm n)
     (unitAtNodes : Γ ⊢[PRAAx] guardRows (oneFrozen g s₀ F) (le one M) W x)
     (scalar : Γ ⊢[PRAAx] guardRows (oneFrozen g s₀ F)
       (scalarAtCutoff (liftInputs s₀) (lift (oneOrder g F)) M) W x) :
-    Γ ⊢[PRAAx] guardRows (oneFrozen g s₀ F) (cofinalGuard (orderGrid g F) s₀ M) W x := by
-  rw [rows_frozen] at unitAtNodes scalar ⊢
-  exact node_guards subst_pair_scale_floor (orderGrid g F) s₀ F M W x srcF srcG unitAtNodes scalar
+    Γ ⊢[PRAAx] guardRows (oneFrozen g s₀ F) (cofinalGuard (orderGrid g F) s₀ M) W x :=
+  node_guards subst_pair_scale_floor (orderGrid g F) s₀ F M W x srcF srcG unitAtNodes scalar
 
 /-- **The near rows on the whole continuation window.** -/
 theorem one_block_rows (g : Grid) (s₀ : Inputs) (F M : PTm 1) (x : PTm n)
@@ -121,18 +120,11 @@ theorem one_block_inputs (g : Grid) (s₀ : Inputs) (F M : PTm 1) (x : PTm n)
     (hv : Γ ⊢[PRAAx] le one (scalarAt g.shiftDenominator x)) :
     Γ ⊢[PRAAx] sourceReady (oneFrozen g s₀ F) x ⋏ nearRows (oneFrozen g s₀ F) (oneWindow g s₀ F x) x ⋏
       le (two*(oneWindow g s₀ F x*meshScale (oneFrozen g s₀ F) x))
-        (fact (scalarAt (oneFrozen g s₀ F).source.horizon x)) := by
-  have all : [cofinalGuard (orderGrid g F) s₀ M] ⊢[PRAAx]
-      (source (liftInputs s₀).leftModulus (liftInputs s₀).twist ⋏
-        source (liftInputs s₀).rightModulus (liftInputs s₀).twist ⋏
-        le (PrimeRemainderCofinalPlaces.cutoffWithPlaces (liftInputs s₀) (lift (oneOrder g F)))
-          NearRowsCofinal.cutoffCoordinate ⋏
-        le one M ⋏ scalarAtCutoff (liftInputs s₀) (lift (oneOrder g F)) M) := Prf.hyp0
-  have guard := one_guards g s₀ F M _ x srcF srcG unitAtNodes scalar
-  have hq : Γ ⊢[PRAAx] le one (scalarAt s₀.leftModulus x) :=
-    left_modulus_of_guard (oneFrozen g s₀ F) s₀ (cofinalGuard (orderGrid g F) s₀ M) _ x all.andE₁ guard
-      (window_positive g s₀ F x)
-  exact .andI (frozen_ready (orderGrid g F) s₀ F (oneFloor g s₀ F) x hq hv)
+        (fact (scalarAt (oneFrozen g s₀ F).source.horizon x)) :=
+  .andI (frozen_ready (orderGrid g F) s₀ F (oneFloor g s₀ F) x
+      (left_modulus_of_guard (oneFrozen g s₀ F) s₀ (cofinalGuard (orderGrid g F) s₀ M) _ x
+        (by unfold cofinalGuard NearRowsBlockGrid.nodeGuard; exact Prf.hyp0.andE₁)
+        (one_guards g s₀ F M _ x srcF srcG unitAtNodes scalar) (window_positive g s₀ F x)) hv)
     (.andI (one_block_rows g s₀ F M x srcF srcG unitAtNodes scalar) (one_room g s₀ F x))
 
 #print axioms slack_order
