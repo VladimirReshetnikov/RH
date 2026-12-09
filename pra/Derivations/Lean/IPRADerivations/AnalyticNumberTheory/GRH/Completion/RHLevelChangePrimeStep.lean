@@ -125,25 +125,17 @@ theorem totient_prime_step (q d : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hd : Γ 
 theorem mean_prime_step (q d L : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hd : Γ ⊢[PRAAx] prime d)
     (hnew : Γ ⊢[PRAAx] neg (dvd d q)) :
     Γ ⊢[PRAAx] qmul (mean (q*d)) (radiusPoint (d*L) one) ≐
-      qmul (mean q) (radiusPoint (monus d one*L) one) := by
-  let t := totientT q
-  let e := monus d one
-  have hd1 : Γ ⊢[PRAAx] le one d := le_trans Common.one_le_two hd.andE₁
-  have hqd : Γ ⊢[PRAAx] le one (q*d) := positive_product _ _ hq hd1
-  have m1 : Γ ⊢[PRAAx] mean (q*d) ≐ radiusPoint (t*e) (q*d) :=
-    radius_congr (totient_prime_step q d hq hd hnew) (.eqRefl _)
-  have prod : Γ ⊢[PRAAx] qmul (radiusPoint (t*e) (q*d)) (radiusPoint (d*L) one) ≐
-      radiusPoint ((t*e)*(d*L)) ((q*d)*one) := radius_multiply _ _ _ _ hqd (le_refl one)
-  have shape : Γ ⊢[PRAAx] radiusPoint ((t*e)*(d*L)) ((q*d)*one) ≐
-      radiusPoint ((t*(e*L))*d) (q*d) := radius_congr (by ipra_ring) (by ipra_ring)
-  have cancel : Γ ⊢[PRAAx] radiusPoint ((t*(e*L))*d) (q*d) ≐ radiusPoint (t*(e*L)) q :=
-    radius_rescale (t*(e*L)) q d hq hd1
-  have split : Γ ⊢[PRAAx] qmul (radiusPoint t q) (radiusPoint (e*L) one) ≐
-      radiusPoint (t*(e*L)) q :=
-    (radius_multiply t q (e*L) one hq (le_refl one)).eqTrans
-      (radius_congr (.eqRefl _) (Common.mul_one_right q))
-  exact (qmul_congr m1 (.eqRefl _)).eqTrans
-    (prod.eqTrans (shape.eqTrans (cancel.eqTrans split.eqSymm)))
+      qmul (mean q) (radiusPoint (monus d one*L) one) :=
+  let t := totientT q; let e := monus d one
+  let hd1 : Γ ⊢[PRAAx] le one d := le_trans Common.one_le_two hd.andE₁
+  let hqd : Γ ⊢[PRAAx] le one (q*d) := positive_product _ _ hq hd1
+  (qmul_congr (radius_congr (totient_prime_step q d hq hd hnew) (.eqRefl _)) (.eqRefl _)).eqTrans
+    ((radius_multiply _ _ _ _ hqd (le_refl one)).eqTrans
+      ((radius_congr (by ipra_ring : Γ ⊢[PRAAx] (t*e)*(d*L) ≐ (t*(e*L))*d)
+          (Common.mul_one_right (q*d))).eqTrans
+        ((radius_rescale (t*(e*L)) q d hq hd1).eqTrans
+          ((radius_multiply t q (e*L) one hq (le_refl one)).eqTrans
+            (radius_congr (.eqRefl _) (Common.mul_one_right q))).eqSymm)))
 
 /-! ### The clock of the last product -/
 
@@ -152,13 +144,12 @@ theorem row_clock_paid (L p d a b tp tn den K : PTm n) (hL : Γ ⊢[PRAAx] le on
     (hK : Γ ⊢[PRAAx] le (weightClockFor L p d a b tp tn den zero) K) :
     Γ ⊢[PRAAx] le (rowClock p d L a b tp tn den) K := by
   have hpos := Common.pos_of_one_le hL
-  have below : Γ ⊢[PRAAx] lt (pred L) L := le_congr hpos (.eqRefl L) (le_refl L)
-  have row := reserve_pays_row L p d a b tp tn den zero (pred L) below
   have e : Γ ⊢[PRAAx] rowClock p d (succ (pred L)) a b tp tn den ≐ rowClock p d L a b tp tn den := by
     ipra_congr (rowClock (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) : PTm 8)
       with [.eqRefl p, .eqRefl d, hpos.eqSymm, .eqRefl a, .eqRefl b, .eqRefl tp, .eqRefl tn,
         .eqRefl den] using [ChangedLevelPrimeFactor.subst_rowClock]
-  exact le_trans (le_congr e (.eqRefl _) row) hK
+  exact le_trans (le_congr e (.eqRefl _)
+    (reserve_pays_row L p d a b tp tn den zero (pred L) (le_congr hpos (.eqRefl L) (le_refl L)))) hK
 
 /-! ### The sampled product at the cutoff -/
 
@@ -169,18 +160,15 @@ theorem boundary_product (q d L K p a b tp tn den : PTm n)
     (hKL : Γ ⊢[PRAAx] le (rowClock p d L a b tp tn den) K) :
     Γ ⊢[PRAAx] distanceBounded
       (qmul (unitDirichletRow q K p d a b tp tn den) (weightedPhase K p a b tp tn den L))
-      (weightedPhase K p a b tp tn den (d*L)) (num 316) (unit p) := by
+      (weightedPhase K p a b tp tn den (d*L)) (num 316) (unit p) :=
   let wd := weightedPhase K p a b tp tn den d
   let y := weightedPhase K p a b tp tn den L
-  have hd1 : Γ ⊢[PRAAx] le one d := le_trans Common.one_le_two hd.andE₁
-  have hp := unit_positive (Γ := Γ) p
-  have rp := raw_product p K d L a b tp tn den hd1 hL hb hn hKL
-  have sym := distance_symmetric _ _ _ _ hp rp
-  have bit : Γ ⊢[PRAAx] unitSample q d ≐ radiusPoint one one :=
-    radius_congr (eqb_of_eq (gcd_prime hd hnew)) (.eqRefl one)
-  have eu : Γ ⊢[PRAAx] qmul (unitDirichletRow q K p d a b tp tn den) y ≐ qmul wd y :=
-    (qmul_congr (qmul_congr bit (.eqRefl wd)) (.eqRefl y)).eqTrans (unit_left wd y)
-  exact distance_congr eu.eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _) sym
+  distance_congr
+    ((qmul_congr (qmul_congr (radius_congr (eqb_of_eq (gcd_prime hd hnew)) (.eqRefl one))
+      (.eqRefl wd)) (.eqRefl y)).eqTrans (unit_left wd y)).eqSymm
+    (.eqRefl _) (.eqRefl _) (.eqRefl _)
+    (distance_symmetric _ _ _ _ (unit_positive (Γ := Γ) p)
+      (raw_product p K d L a b tp tn den (le_trans Common.one_le_two hd.andE₁) hL hb hn hKL))
 
 /-! ### The Euler step -/
 
@@ -206,48 +194,38 @@ theorem corrected_prime_step (q d L K p a b tp tn den A z C : PTm n)
   let M := mean q
   let e := monus d one
   let NL := radiusPoint L one
-  let Ne := radiusPoint (e*L) one
-  let Ne1 := radiusPoint ((one+e)*L) one
   have hd1 : Γ ⊢[PRAAx] le one d := le_trans Common.one_le_two hd.andE₁
   have hp := unit_positive (Γ := Γ) p
-  have hde : Γ ⊢[PRAAx] d ≐ one+e := eq_add_of_le hd1
   have part : Γ ⊢[PRAAx] W ≐ qadd W' r := partition q d L K p a b tp tn den hq hd
-  have rm := removed_close q d L K p a b tp tn den hq hd1 hb hn hK
-  have hKL := row_clock_paid L p d a b tp tn den K hL hK
   -- the three corrected prefixes in the shape of the identities
-  have eB' : Γ ⊢[PRAAx] boundaryValue (q*d) (d*L) x ≐ qmul (qmul M Ne) x :=
-    (qmul_associative (mean (q*d)) (radiusPoint (d*L) one) x).eqSymm.eqTrans
-      (qmul_congr (mean_prime_step q d L hq hd hnew) (.eqRefl x))
   have eR' : Γ ⊢[PRAAx] rawCorrected (d*L) (q*d) K p a b tp tn den A z ≐
-      qadd (qadd (qmul c W') (qmul z W')) (qmul (qmul M Ne) x) :=
-    qadd_congr (.eqRefl (qadd (qmul c W') (qmul z W'))) eB'
+      qadd (qadd (qmul c W') (qmul z W')) (qmul (qmul M (radiusPoint (e*L) one)) x) :=
+    qadd_congr (.eqRefl (qadd (qmul c W') (qmul z W')))
+      ((qmul_associative (mean (q*d)) (radiusPoint (d*L) one) x).eqSymm.eqTrans
+        (qmul_congr (mean_prime_step q d L hq hd hnew) (.eqRefl x)))
   have eR : Γ ⊢[PRAAx] rawCorrected (d*L) q K p a b tp tn den A z ≐
-      qadd (qadd (qmul c (qadd W' r)) (qmul z (qadd W' r))) (qmul M (qmul Ne1 x)) :=
+      qadd (qadd (qmul c (qadd W' r)) (qmul z (qadd W' r)))
+        (qmul M (qmul (radiusPoint ((one+e)*L) one) x)) :=
     qadd_congr (qadd_congr (qmul_congr (.eqRefl c) part) (qmul_congr (.eqRefl z) part))
       (qmul_congr (.eqRefl M)
-        (qmul_congr (radius_congr (congrMul hde (.eqRefl L)) (.eqRefl one)) (.eqRefl x)))
-  have eR₀ : Γ ⊢[PRAAx] rawCorrected L q K p a b tp tn den A z ≐
-      qadd (qadd (qmul c V) (qmul z V)) (qmul M (qmul NL y)) := .eqRefl _
+        (qmul_congr (radius_congr (congrMul (eq_add_of_le hd1) (.eqRefl L)) (.eqRefl one))
+          (.eqRefl x)))
   have ident : Γ ⊢[PRAAx] qsub (rawCorrected (d*L) (q*d) K p a b tp tn den A z)
         (qsub (rawCorrected (d*L) q K p a b tp tn den A z)
           (qmul u (rawCorrected L q K p a b tp tn den A z))) ≐
       qadd (qmul (qadd c z) (qsub (qmul u V) r)) (qmul (qmul M NL) (qsub (qmul u y) x)) :=
-    (qsub_congr eR' (qsub_congr eR (qmul_congr (.eqRefl u) eR₀))).eqTrans
+    (qsub_congr eR' (qsub_congr eR (qmul_congr (.eqRefl u) (.eqRefl _)))).eqTrans
       ((split_identity _ _ _ _ _ _ u).eqTrans
         (qadd_congr (head_identity c z W' r u V) (boundary_identity M x y u e L)))
   -- the two error terms
-  have hδ : Γ ⊢[PRAAx] bounded (qsub (qmul u V) r) (L*num 316) (unit p) :=
-    distance_symmetric _ _ _ _ hp rm
-  have hT₁ : Γ ⊢[PRAAx] bounded (qmul (qadd c z) (qsub (qmul u V) r)) (C*(L*num 316)) (unit p) :=
-    bounded_product_one_left hp hC hδ
-  have hMN : Γ ⊢[PRAAx] bounded (qmul M NL) (one*L) one :=
-    bounded_product_one (mean_bounded q hq) (radius_bounded L one (le_refl one))
-  have hε : Γ ⊢[PRAAx] bounded (qsub (qmul u y) x) (num 316) (unit p) :=
-    boundary_product q d L K p a b tp tn den hd hnew hL hb hn hKL
-  have hT₂ : Γ ⊢[PRAAx] bounded (qmul (qmul M NL) (qsub (qmul u y) x)) ((one*L)*num 316) (unit p) :=
-    bounded_product_one_left hp hMN hε
   exact bound_congr ident.eqSymm (.eqRefl _) (.eqRefl _)
-    (bounded_sum_same _ _ _ _ _ hp hT₁ hT₂)
+    (bounded_sum_same _ _ _ _ _ hp
+      (bounded_product_one_left hp hC
+        (distance_symmetric _ _ _ _ hp (removed_close q d L K p a b tp tn den hq hd1 hb hn hK)))
+      (bounded_product_one_left hp
+        (bounded_product_one (mean_bounded q hq) (radius_bounded L one (le_refl one)))
+        (boundary_product q d L K p a b tp tn den hd hnew hL hb hn
+          (row_clock_paid L p d a b tp tn den K hL hK))))
 
 #print axioms mean_prime_step
 #print axioms corrected_prime_step

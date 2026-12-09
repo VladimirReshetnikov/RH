@@ -123,13 +123,11 @@ theorem source_prime_step (K p : PTm n)
       (qsub (evaluate (source q J (succ (reportSplitStage q J L))) (centeredQuery J a b u v den))
         (qmul (unitDirichletRow q K p d a b u v den)
           (evaluate (source q J (succ (reportSplitStage q J L))) (centeredQuery J a b u v den))))
-      (stepError q d J L) (stepScale q d J L) := by
-  have step := value_prime_step q d J L K p a b u v den hq hd hnew hL hb hden ha hPhase hCoord hz
-    hp hK
-  have e' := source_value (Γ := Γ) (q*d) J L (centeredQuery J a b u v den)
-  have e := source_value (Γ := Γ) q J L (centeredQuery J a b u v den)
-  exact distance_congr e'.eqSymm (qsub_congr e.eqSymm (qmul_congr (.eqRefl _) e.eqSymm))
-    (.eqRefl _) (.eqRefl _) step
+      (stepError q d J L) (stepScale q d J L) :=
+  let e := source_value (Γ := Γ) q J L (centeredQuery J a b u v den)
+  distance_congr (source_value (Γ := Γ) (q*d) J L (centeredQuery J a b u v den)).eqSymm
+    (qsub_congr e.eqSymm (qmul_congr (.eqRefl _) e.eqSymm)) (.eqRefl _) (.eqRefl _)
+    (value_prime_step q d J L K p a b u v den hq hd hnew hL hb hden ha hPhase hCoord hz hp hK)
 
 /-- **A small value passes to the level `q·d`.** -/
 theorem small_prime_step (N D : PTm n)
@@ -145,19 +143,17 @@ theorem small_prime_step (N D : PTm n)
       (evaluate (source q J (succ (reportSplitStage q J L))) (centeredQuery J a b u v den)) N D) :
     Γ ⊢[PRAAx] bounded
       (evaluate (source (q*d) J (succ (reportSplitStage (q*d) J L))) (centeredQuery J a b u v den))
-      (stepError q d J L*D+(num 4*N)*stepScale q d J L) (stepScale q d J L*D) := by
+      (stepError q d J L*D+(num 4*N)*stepScale q d J L) (stepScale q d J L*D) :=
   let p := phaseFloorStep q d J L a b u v den
   let K := weightFloorStep q d J L p a b u v den
   let U := unitDirichletRow q K p d a b u v den
   let P := evaluate (source q J (succ (reportSplitStage q J L))) (centeredQuery J a b u v den)
-  have hd1 : Γ ⊢[PRAAx] le one d := le_trans Common.one_le_two hd.andE₁
-  have step := source_prime_step q d J L a b u v den K p hq hd hnew hL hb hden ha hPhase hCoord hz
-    (le_refl _) (le_refl _)
-  have fb := factor_bound q K p a b u v den d hd1 hden
-  have tgt : Γ ⊢[PRAAx] bounded (qsub P (qmul U P)) (num 4*N) D :=
-    bound_congr (factor_out P U).eqSymm (.eqRefl _) (.eqRefl _)
-      (bounded_product_one_left hD fb small)
-  exact norm_from_distance _ _ _ _ _ _ (step_scale_positive q d J L) hD step tgt
+  norm_from_distance _ _ _ _ _ _ (step_scale_positive q d J L) hD
+    (source_prime_step q d J L a b u v den K p hq hd hnew hL hb hden ha hPhase hCoord hz
+      (le_refl _) (le_refl _))
+    (bound_congr (factor_out P U).eqSymm (.eqRefl _) (.eqRefl _)
+      (bounded_product_one_left hD (factor_bound q K p a b u v den d
+        (le_trans Common.one_le_two hd.andE₁) hden) small))
 
 end Point
 
@@ -167,23 +163,20 @@ end Point
 theorem height_le_anchor (J H : PTm n) (hH : Γ ⊢[PRAAx] le H (J+num 8)) :
     Γ ⊢[PRAAx] le (H+num 4) (anchor J) := by
   let x := J+num 12
-  have hx : Γ ⊢[PRAAx] le one x := le_trans (Common.one_le_succ _) (le_add_left (num 12) J)
-  have sq := le_congr (one_mul x) (.eqRefl _) (mul_le_mul_right x hx)
-  have twice : Γ ⊢[PRAAx] le (H+num 4) (two*x) := by
-    dsimp only [x]
-    ipra_le sl hH + sl (zero_le J) + 12
-  have grow : Γ ⊢[PRAAx] le (two*(x*x)) (num 1024*(x*x)) :=
-    mul_le_mul_right (x*x) (le_of_eq_add (d := num 1022) (by ipra_ring))
-  exact le_trans twice (le_trans (mul_le_mul_left two sq)
-    (le_congr (.eqRefl _) (QuarticTaylorBudgets.anchor_eq_square J).eqSymm grow))
+  have sq : Γ ⊢[PRAAx] le x (x*x) :=
+    le_congr (one_mul x) (.eqRefl _) (mul_le_mul_right x (by dsimp only [x]; ipra_le!))
+  exact le_trans (by dsimp only [x]; ipra_le! with [hH] : Γ ⊢[PRAAx] le (H+num 4) (two*x))
+    (le_trans (mul_le_mul_left two sq)
+      (le_congr (.eqRefl _) (QuarticTaylorBudgets.anchor_eq_square J).eqSymm
+        (mul_le_mul_right (x*x) (by ipra_le!))))
 
 /-- `(1/2) + (A - 39/40) ≤ A - 1/4`. -/
 theorem quarter_fit (J : PTm n) :
     Γ ⊢[PRAAx] le ((one*num 40+monus (num 40*anchor J) (num 39)*two)*num 4)
       (monus (num 4*anchor J) one*(two*num 40)) := by
-  have h4 : Γ ⊢[PRAAx] le one (num 4*anchor J) :=
-    Common.one_le_mul _ _ (Common.one_le_succ (num 3)) (QuarticTaylorBudgets.anchor_positive J)
-  ipra_le! with [eq_add_of_le (thirty_nine_le (Γ := Γ) J), eq_add_of_le h4]
+  ipra_le! with [eq_add_of_le (thirty_nine_le (Γ := Γ) J),
+    eq_add_of_le (by ipra_le! with [QuarticTaylorBudgets.anchor_positive (Γ := Γ) J] :
+      Γ ⊢[PRAAx] le one (num 4*anchor J))]
 
 section Node
 
@@ -208,22 +201,16 @@ theorem node_guards (hS : Γ ⊢[PRAAx] le one S) (hH : Γ ⊢[PRAAx] le H (J+nu
           (radiusNumeratorAt 3 (succ (succ (reducedAnchor J)))) (num 4)) := by
   intro z E a tp tn
   have hA := height_le_anchor J H hH
-  have read := chart_readback J S H j w hS hH hj hw
-  have phase := bounded_radius_mono_one hA (chart_phase_bound J S H j w hS hH hj hw)
-  have coord := bounded_radius_mono_one hA (coordinate_bound J S H j w hS hH hj hw)
-  have hz16 := chart_query_radius J S H j w hS hH hj hw
   have box := chart_height J S H j w hS hH hj hw
-  have half := node_half J H z hz16 box hhalf hab
-  have mr := margin_radius J H z hH box
-  have h40 : Γ ⊢[PRAAx] le one (num 40) := Common.one_le_succ (num 39)
-  have h4 : Γ ⊢[PRAAx] le one (num 4) := Common.one_le_succ (num 3)
-  have nz := norm_from_distance z (marginPoint J H z) one two _ (num 40) Common.one_le_two h40
-    half mr
-  have quarter : Γ ⊢[PRAAx] bounded z (monus (num 4*anchor J) one) (num 4) :=
-    bounded_radius_mono z _ _ _ _ (positive_product _ _ Common.one_le_two h40) h4
-      (quarter_fit J) nz
-  exact .andI phase (.andI coord
-    (bound_congr read.andE₂.andE₂.eqSymm (quarter_numerator J) (.eqRefl _) quarter))
+  have read := chart_readback J S H j w hS hH hj hw
+  have h40 : Γ ⊢[PRAAx] le one (num 40) := Common.one_le_succ _
+  exact .andI (bounded_radius_mono_one hA (chart_phase_bound J S H j w hS hH hj hw))
+    (.andI (bounded_radius_mono_one hA (coordinate_bound J S H j w hS hH hj hw))
+      (bound_congr read.andE₂.andE₂.eqSymm (quarter_numerator J) (.eqRefl _)
+        (bounded_radius_mono z _ _ _ _ (by ipra_le!) (Common.one_le_succ _) (quarter_fit J)
+          (norm_from_distance z (marginPoint J H z) one two _ (num 40) Common.one_le_two h40
+            (node_half J H z (chart_query_radius J S H j w hS hH hj hw) box hhalf hab)
+            (margin_radius J H z hH box)))))
 
 /-- **A small value at a node passes to the level `q·d`.** -/
 theorem node_small_step (q d L N D : PTm n)
@@ -240,19 +227,16 @@ theorem node_small_step (q d L N D : PTm n)
       (chartPoint (vertexCenter J S H j) w)) N D) :
     Γ ⊢[PRAAx] bounded (evaluate (source (q*d) J (succ (reportSplitStage (q*d) J L)))
       (chartPoint (vertexCenter J S H j) w))
-      (stepError q d J L*D+(num 4*N)*stepScale q d J L) (stepScale q d J L*D) := by
-  let z := chartPoint (vertexCenter J S H j) w
-  let E := rawDen z
-  let a := realNumerator (anchor J) z
-  let tp := imaginaryPositive z
-  let tn := imaginaryNegative z
-  have read := chart_readback J S H j w hS hH hj hw
-  have g := node_guards J S H j w hS hH hj hw hhalf hab
-  have query : Γ ⊢[PRAAx] centeredQuery J a E tp tn E ≐ z := read.andE₂.andE₂
-  have small' := bound_congr (evaluate_congr (.eqRefl _) query.eqSymm) (.eqRefl _) (.eqRefl _) small
-  have res := small_prime_step q d J L a E tp tn E N D hq hd hnew hL read.andE₁ read.andE₁ hhalf
-    g.andE₁ g.andE₂.andE₁ g.andE₂.andE₂ hD small'
-  exact bound_congr (evaluate_congr (.eqRefl _) query) (.eqRefl _) (.eqRefl _) res
+      (stepError q d J L*D+(num 4*N)*stepScale q d J L) (stepScale q d J L*D) :=
+  let z := chartPoint (vertexCenter J S H j) w; let E := rawDen z; let a := realNumerator (anchor J) z
+  let tp := imaginaryPositive z; let tn := imaginaryNegative z
+  let read := chart_readback J S H j w hS hH hj hw
+  let g := node_guards J S H j w hS hH hj hw hhalf hab
+  let query : Γ ⊢[PRAAx] centeredQuery J a E tp tn E ≐ z := read.andE₂.andE₂
+  bound_congr (evaluate_congr (.eqRefl _) query) (.eqRefl _) (.eqRefl _)
+    (small_prime_step q d J L a E tp tn E N D hq hd hnew hL read.andE₁ read.andE₁ hhalf
+      g.andE₁ g.andE₂.andE₁ g.andE₂.andE₂ hD
+      (bound_congr (evaluate_congr (.eqRefl _) query.eqSymm) (.eqRefl _) (.eqRefl _) small))
 
 end Node
 

@@ -102,41 +102,34 @@ theorem pay_at (x k P : PTm n) (h : Γ ⊢[PRAAx] le (k+binaryLength x) P) :
 /-- The first cutoff of the cofinal family of the level `q` is at least `10·A_J`. -/
 theorem shell_cutoff_floor (q J L : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] le (num 10*anchor J) (cutoff q two (shell q J L)) := by
-  let A := anchor J
-  let k := prescribedStage q J L
-  let s := workingPrecision q J k
-  let t := shell q J L
-  let N := shortCutoff q t
-  let m := PrincipalTaylorPrescribedBudget.majorantBits q J
+  let A := anchor J; let k := prescribedStage q J L; let s := workingPrecision q J k
+  let t := shell q J L; let m := PrincipalTaylorPrescribedBudget.majorantBits q J
   have caps := PrincipalTaylorPrescribedBudget.majorant_caps q J hq
-  have mk : Γ ⊢[PRAAx] le (m+m) k := le_congr (.eqRefl _) (prescribed_stage_eq q J L).eqSymm (by
-    change Γ ⊢[PRAAx] le (m+m) (m*(num 13+num 11*binaryLength (num 128*L))+num 4)
-    ipra_le 11*sl (zero_le m)+11*sl (zero_le (m*binaryLength (num 128*L)))+4)
-  have ks : Γ ⊢[PRAAx] le k s := le_add_right _ _
+  have ten : Γ ⊢[PRAAx] le (num 10) (unit m) :=
+    le_trans (by ipra_le! : Γ ⊢[PRAAx] le (num 10) (num 16))
+      (le_congr (pw_numeral 2 4) (.eqRefl _) (unit_monotone (by ipra_le! with [caps.andE₁])))
   have st : Γ ⊢[PRAAx] le s t := by
     change Γ ⊢[PRAAx] le s (num 5*(s+binaryLength (termCountFor q J k)))
-    ipra_le 4*sl (zero_le s)+5*sl (zero_le (binaryLength (termCountFor q J k)))
-  have ten : Γ ⊢[PRAAx] le (num 10) (unit m) := le_trans (le_of_eq_add (d := num 6) (by ipra_ring))
-    (le_congr (pw_numeral 2 4) (.eqRefl _) (unit_monotone
-      (le_trans (le_of_eq_add (d := num 14) (by ipra_ring)) caps.andE₁)))
-  have product := le_congr (.eqRefl _) (pw_add two m m).eqSymm
-    (le_trans (mul_le_mul_right A ten) (mul_le_mul_left (unit m) caps.andE₂.andE₁))
-  have hN : Γ ⊢[PRAAx] le (num 10*A) N :=
-    le_trans product (le_trans (unit_monotone (le_trans mk (le_trans ks (le_trans st
-      (le_of_eq_add (d := t) (by ipra_ring))))))
+    ipra_le!
+  have mk : Γ ⊢[PRAAx] le (m+m) k := le_congr (.eqRefl _) (prescribed_stage_eq q J L).eqSymm (by
+    change Γ ⊢[PRAAx] le (m+m) (m*(num 13+num 11*binaryLength (num 128*L))+num 4)
+    ipra_le!)
+  exact le_trans (le_congr (.eqRefl _) (pw_add two m m).eqSymm
+      (le_trans (mul_le_mul_right A ten) (mul_le_mul_left (unit m) caps.andE₂.andE₁)))
+    (le_trans (unit_monotone (le_trans mk (le_trans (le_add_right _ _)
+        (le_trans st (by ipra_le!)))))
       (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (unit (two*t)) hq)))
-  exact hN
 
 /-- The sampled `d^(-s)` has norm at most three. -/
 theorem row_bound (q K p d a b u v den : PTm n) (hd : Γ ⊢[PRAAx] le one d)
     (hn : Γ ⊢[PRAAx] le one den) :
-    Γ ⊢[PRAAx] bounded (unitDirichletRow q K p d a b u v den) (num 3) one := by
-  have phase := bounded_radius_mono _ _ _ _ _ (unit_positive K) (le_refl one)
-    (le_congr (Common.mul_one_right _).eqSymm (.eqRefl _) (mul_le_mul_left (num 3) (rw_le K a b d)))
-    (weighted_phase_bound K p a b u v den d (.andI hd hn))
-  have hunit := bounded_radius_mono_one (Γ := Γ) (Common.eqb_le_one (gcd d q) one)
-    (radius_bounded _ _ (le_refl one))
-  exact bound_congr (.eqRefl _) (one_mul _) (.eqRefl _) (bounded_product_one hunit phase)
+    Γ ⊢[PRAAx] bounded (unitDirichletRow q K p d a b u v den) (num 3) one :=
+  bound_congr (.eqRefl _) (one_mul _) (.eqRefl _) (bounded_product_one
+    (bounded_radius_mono_one (Γ := Γ) (Common.eqb_le_one (gcd d q) one)
+      (radius_bounded _ _ (le_refl one)))
+    (bounded_radius_mono _ _ _ _ _ (unit_positive K) (le_refl one)
+      (le_congr (Common.mul_one_right _).eqSymm (.eqRefl _) (mul_le_mul_left (num 3) (rw_le K a b d)))
+      (weighted_phase_bound K p a b u v den d (.andI hd hn))))
 
 /-! ### The cutoff and the clocks of one step -/
 
@@ -211,47 +204,27 @@ theorem value_prime_step (q d J L K p a b u v den : PTm n)
   let P := principalValue q J k z
   have hd1 : Γ ⊢[PRAAx] le one d := le_trans Common.one_le_two hd.andE₁
   have hqd : Γ ⊢[PRAAx] le one (q*d) := positive_product _ _ hq hd1
-  have hde : Γ ⊢[PRAAx] d ≐ one+e := eq_add_of_le hd1
   have hA := QuarticTaylorBudgets.anchor_positive (Γ := Γ) J
+  have hC : Γ ⊢[PRAAx] bounded (regularizingFactor A z) C one :=
+    bounded_sum_one (radius_bounded _ one (le_refl _))
+      (PrincipalTaylorCommonCutoff.report_integral_radius_at 3 J z hz)
+  -- the cutoff
+  have floorX : Γ ⊢[PRAAx] le (num 10*A) X :=
+    le_trans (shell_cutoff_floor q J L hq) (cutoff_monotone q two (le_add_right _ _))
+  have hAX : Γ ⊢[PRAAx] le A X := le_trans (by ipra_le!) floorX
+  have hUT : Γ ⊢[PRAAx] le (unit (two*T)) X :=
+    le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (unit (two*T)) hq)
+  -- the clocks
   have hk := unit_positive (Γ := Γ) k
   have hk' := unit_positive (Γ := Γ) k'
   have hpp := unit_positive (Γ := Γ) p
-  have hzA := PrincipalTaylorCommonCutoff.report_integral_radius_at 3 J z hz
-  have hC : Γ ⊢[PRAAx] bounded (regularizingFactor A z) C one :=
-    bounded_sum_one (radius_bounded _ one (le_refl _)) hzA
-  -- the cutoff
-  have shT : Γ ⊢[PRAAx] le sh T := le_add_right _ _
-  have floorX : Γ ⊢[PRAAx] le (num 10*A) X :=
-    le_trans (shell_cutoff_floor q J L hq) (cutoff_monotone q two shT)
-  have hAX : Γ ⊢[PRAAx] le A X := le_trans (by ipra_le 9*sl (zero_le A)) floorX
-  have hUT : Γ ⊢[PRAAx] le (unit (two*T)) X :=
-    le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (unit (two*T)) hq)
-  have hX1 : Γ ⊢[PRAAx] le one X := le_trans (unit_positive _) hUT
-  -- the clocks
-  have p1 : Γ ⊢[PRAAx] le (phaseFloor q J L (sh'+s) a b u v den) p := le_trans (le_add_right _ _) hp
-  have p2 : Γ ⊢[PRAAx] le (phaseFloor (q*d) J L (sh+s) a b u v den) p :=
-    le_trans (le_trans (le_add_right _ _) (le_add_left _ _)) hp
-  have p3 : Γ ⊢[PRAAx] le (phaseClock X (q*Lb) a b u v den A two T) p :=
-    le_trans (le_trans (le_add_right _ _) (le_trans (le_add_left _ _) (le_add_left _ _))) hp
-  have p4 : Γ ⊢[PRAAx] le (k+binaryLength (sampleCost q d J L)) p :=
-    le_trans (le_trans (le_add_left _ _) (le_trans (le_add_left _ _) (le_add_left _ _))) hp
-  have K1 : Γ ⊢[PRAAx] le (weightFloor q J L p b) K := le_trans (le_add_right _ _) hK
-  have K2 : Γ ⊢[PRAAx] le (weightFloor (q*d) J L p b) K :=
-    le_trans (le_trans (le_add_right _ _) (le_add_left _ _)) hK
-  have K3 : Γ ⊢[PRAAx] le (rawClock p b) K :=
-    le_trans (le_trans (le_add_right _ _) (le_trans (le_add_left _ _) (le_add_left _ _))) hK
-  have K4 : Γ ⊢[PRAAx] le (weightClockFor X p d a b u v den zero) K :=
-    le_trans (le_trans (le_add_left _ _) (le_trans (le_add_left _ _) (le_add_left _ _))) hK
   -- the level `q` at the cutoff `X`
   have d2 : Γ ⊢[PRAAx] distanceBounded R₀ P (cost q J) (unit k) :=
-    against_prescribed_half q J L (sh'+s) K p a b u v den hq hL hb hden ha hPhase hCoord hz p1 K1
+    against_prescribed_half q J L (sh'+s) K p a b u v den hq hL hb hden ha hPhase hCoord hz
+      (le_trans (le_add_right _ _) hp) (le_trans (le_add_right _ _) hK)
   -- the level `q·d` at the cutoff `d·X`
-  have cmp' := against_prescribed_half (q*d) J L (sh+s) K p a b u v den hqd hL hb hden ha hPhase
-    hCoord hz p2 K2
-  have eT : Γ ⊢[PRAAx] unit (two*(sh'+(sh+s))) ≐ unit (two*(sh+(sh'+s))) :=
-    congrAp2 powF (by ipra_ring) (.eqRefl two)
   have eLen : Γ ⊢[PRAAx] PrincipalPrescribedCofinalComparison.length (q*d) J L (sh+s) ≐ d*X :=
-    (congrMul (.eqRefl (q*d)) eT).eqTrans
+    (congrMul (.eqRefl (q*d)) (congrAp2 powF (by ipra_ring) (.eqRefl two))).eqTrans
       (by ipra_ring : Γ ⊢[PRAAx] (q*d)*unit (two*(sh+(sh'+s))) ≐ d*(q*unit (two*(sh+(sh'+s)))))
   have read' : Γ ⊢[PRAAx]
       rawCorrected (PrincipalPrescribedCofinalComparison.length (q*d) J L (sh+s)) (q*d) K p a b u v
@@ -260,43 +233,42 @@ theorem value_prime_step (q d J L K p a b u v den : PTm n)
       (var 9) (var 10) : PTm 11) with [eLen,.eqRefl _,.eqRefl _,.eqRefl _,.eqRefl _,.eqRefl _,
         .eqRefl _,.eqRefl _,.eqRefl _,.eqRefl _,.eqRefl _] using [subst_rawCorrected]
   have d1 : Γ ⊢[PRAAx] distanceBounded (principalValue (q*d) J k' z) R' (cost (q*d) J) (unit k') :=
-    distance_symmetric _ _ _ _ hk' (distance_congr read' (.eqRefl _) (.eqRefl _) (.eqRefl _) cmp')
+    distance_symmetric _ _ _ _ hk' (distance_congr read' (.eqRefl _) (.eqRefl _) (.eqRefl _)
+      (against_prescribed_half (q*d) J L (sh+s) K p a b u v den hqd hL hb hden ha hPhase
+        hCoord hz (le_trans (le_trans (le_add_right _ _) (le_add_left _ _)) hp)
+        (le_trans (le_trans (le_add_right _ _) (le_add_left _ _)) hK)))
   -- the band from `X` to `d·X` at the level `q`
-  have hLb : Γ ⊢[PRAAx] le (q*(e*unit (two*T))) ((e*q)*unit (two*T)) :=
-    le_of_eq_add (d := zero) (by ipra_ring)
-  have band := band_at_later q X Lb K p a b u v den A two T (e*q) A z C A hq hb ha hden hPhase hAX
-    hUT hLb hC floorX hCoord hA (.eqRefl _) p3 K3
-  have eBand₀ : Γ ⊢[PRAAx] q*unit (two*T)+q*(e*unit (two*T)) ≐ (one+e)*(q*unit (two*T)) := by
-    ipra_ring
-  have eBand : Γ ⊢[PRAAx] X+q*Lb ≐ d*X := eBand₀.eqTrans (congrMul hde.eqSymm (.eqRefl _))
+  have eBand : Γ ⊢[PRAAx] X+q*Lb ≐ d*X :=
+    (by ipra_ring : Γ ⊢[PRAAx] q*unit (two*T)+q*(e*unit (two*T)) ≐
+        (one+e)*(q*unit (two*T))).eqTrans
+      (congrMul (eq_add_of_le hd1).eqSymm (.eqRefl _))
   have readB : Γ ⊢[PRAAx] rawCorrected (X+q*Lb) q K p a b u v den A z ≐ R₁ := by
     ipra_congr (rawCorrected (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) (var 8)
       (var 9) (var 10) : PTm 11) with [eBand,.eqRefl _,.eqRefl _,.eqRefl _,.eqRefl _,.eqRefl _,
         .eqRefl _,.eqRefl _,.eqRefl _,.eqRefl _,.eqRefl _] using [subst_rawCorrected]
-  have d3 : Γ ⊢[PRAAx] distanceBounded R₁ R₀ (bandCost q d J) (unit T) :=
-    distance_congr readB (.eqRefl _) (.eqRefl _) (.eqRefl _) band
-  have sT : Γ ⊢[PRAAx] le (k+binaryLength (bandCost q d J)) T :=
-    le_trans (le_add_left _ _) (le_add_left _ _)
   have d3' : Γ ⊢[PRAAx] distanceBounded R₁ R₀ one (unit k) :=
-    distance_radius_mono _ _ _ _ one (unit k) (unit_positive T) hk (pay_at _ k T sT) d3
+    distance_radius_mono _ _ _ _ one (unit k) (unit_positive T) hk
+      (pay_at _ k T (le_trans (le_add_left _ _) (le_add_left _ _)))
+      (distance_congr readB (.eqRefl _) (.eqRefl _) (.eqRefl _)
+        (band_at_later q X Lb K p a b u v den A two T (e*q) A z C A hq hb ha hden hPhase hAX
+          hUT (le_of_eq_add (d := zero) (by dsimp only [Lb, bandLength, e, T]; ipra_ring))
+          hC floorX hCoord hA (.eqRefl _)
+          (le_trans (le_trans (le_add_right _ _) (le_trans (le_add_left _ _) (le_add_left _ _))) hp)
+          (le_trans (le_trans (le_add_right _ _) (le_trans (le_add_left _ _) (le_add_left _ _))) hK)))
   -- the prime step at the cutoff `X`
-  have step : Γ ⊢[PRAAx] distanceBounded R' (qsub R₁ (qmul U R₀)) (sampleCost q d J L) (unit p) :=
-    corrected_prime_step q d X K p a b u v den A z C hq hd hnew hX1 hb hden hC K4
   have d4 : Γ ⊢[PRAAx] distanceBounded R' (qsub R₁ (qmul U R₀)) one (unit k) :=
-    distance_radius_mono _ _ _ _ one (unit k) hpp hk (pay_at _ k p p4) step
+    distance_radius_mono _ _ _ _ one (unit k) hpp hk
+      (pay_at _ k p
+        (le_trans (le_trans (le_add_left _ _) (le_trans (le_add_left _ _) (le_add_left _ _))) hp))
+      (corrected_prime_step q d X K p a b u v den A z C hq hd hnew (le_trans (unit_positive _) hUT)
+        hb hden hC
+        (le_trans (le_trans (le_add_left _ _) (le_trans (le_add_left _ _) (le_add_left _ _))) hK))
   -- assembly
-  have hU : Γ ⊢[PRAAx] bounded U (num 3) one := row_bound q K p d a b u v den hd1 hden
-  have d32 : Γ ⊢[PRAAx] distanceBounded R₁ P (one+cost q J) (unit k) :=
-    distance_triangle_same R₁ R₀ P one (cost q J) (unit k) hk d3' d2
-  have dU : Γ ⊢[PRAAx] distanceBounded (qmul U R₀) (qmul U P) (num 3*cost q J) (unit k) :=
-    distance_mul_left_one hk hU d2
-  have dd : Γ ⊢[PRAAx] distanceBounded (qsub R₁ (qmul U R₀)) (qsub P (qmul U P))
-      ((one+cost q J)+num 3*cost q J) (unit k) :=
-    distance_difference_same R₁ (qmul U R₀) P (qmul U P) _ _ (unit k) hk d32 dU
-  have d4dd : Γ ⊢[PRAAx] distanceBounded R' (qsub P (qmul U P))
-      (one+((one+cost q J)+num 3*cost q J)) (unit k) :=
-    distance_triangle_same R' _ _ one _ (unit k) hk d4 dd
-  exact GaussianReconstructionRoots.distance_triangle _ _ _ _ _ _ _ hk' hk d1 d4dd
+  exact GaussianReconstructionRoots.distance_triangle _ _ _ _ _ _ _ hk' hk d1
+    (distance_triangle_same R' _ _ one _ (unit k) hk d4
+      (distance_difference_same R₁ (qmul U R₀) P (qmul U P) _ _ (unit k) hk
+        (distance_triangle_same R₁ R₀ P one (cost q J) (unit k) hk d3' d2)
+        (distance_mul_left_one hk (row_bound q K p d a b u v den hd1 hden) d2)))
 
 #print axioms shell_cutoff_floor
 #print axioms value_prime_step

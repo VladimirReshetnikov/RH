@@ -100,10 +100,8 @@ theorem head_multiple (H K p a b tp tn den : PTm n) (hr : Γ ⊢[PRAAx] le one r
   refine .allI (.impI ?_)
   have hrs : lt (var 0) (sh H) :: Γ.map Fm.shift ⊢[PRAAx] le one (sh r) := (Order.shift_one_le hr).wk
   have hms : lt (var 0) (sh H) :: Γ.map Fm.shift ⊢[PRAAx] le one (sh m) := (Order.shift_one_le hm).wk
-  have hd₀ : Γ.map Fm.shift ⊢[PRAAx] dvd (Syn.shift m) (pw (Syn.shift r) (Syn.shift t)) := by
-    simpa only [Syn.shift, subst_ap2] using Gcd.shift_dvd hdiv
-  have hds : lt (var 0) (sh H) :: Γ.map Fm.shift ⊢[PRAAx] dvd (sh m) (pw (sh r) (sh t)) := hd₀.wk
-  have bit := pow_point (Common.pos_of_one_le hrs) (Common.pos_of_one_le hms) hds (succ (var 0))
+  have bit := pow_point (Common.pos_of_one_le hrs) (Common.pos_of_one_le hms)
+    (by simpa only [sh, Syn.shift, subst_ap2] using (Gcd.shift_dvd hdiv).wk) (succ (var 0))
   simpa only [sh,Syn.shift,PrincipalPrimePrefix.subst_data,PTm.subst_mul] using
     (PrincipalPrimePrefix.row_at (sh r*sh m) (sh K) (sh p) (sh a) (sh b) (sh tp) (sh tn) (sh den)
       (var 0) (positive_product _ _ hrs hms)).eqTrans
@@ -120,9 +118,9 @@ theorem mean_multiple (hr : Γ ⊢[PRAAx] le one r) (hm : Γ ⊢[PRAAx] le one m
 /-- **The pole-corrected prefixes of the levels `r·m` and `r` agree** at every cutoff. -/
 theorem corrected_multiple (H K p a b tp tn den A z : PTm n) (hr : Γ ⊢[PRAAx] le one r)
     (hm : Γ ⊢[PRAAx] le one m) (hdiv : Γ ⊢[PRAAx] dvd m (pw r t)) :
-    Γ ⊢[PRAAx] rawCorrected H (r*m) K p a b tp tn den A z ≐ rawCorrected H r K p a b tp tn den A z := by
-  have head := head_multiple r m t H K p a b tp tn den hr hm hdiv
-  exact qadd_congr (qadd_congr (qmul_congr (.eqRefl _) head) (qmul_congr (.eqRefl _) head))
+    Γ ⊢[PRAAx] rawCorrected H (r*m) K p a b tp tn den A z ≐ rawCorrected H r K p a b tp tn den A z :=
+  let head := head_multiple r m t H K p a b tp tn den hr hm hdiv
+  qadd_congr (qadd_congr (qmul_congr (.eqRefl _) head) (qmul_congr (.eqRefl _) head))
     (qmul_congr (mean_multiple r m t hr hm hdiv) (.eqRefl _))
 
 end Same
@@ -176,39 +174,25 @@ theorem value_multiple_step (r m t J L a b u v den : PTm n)
   let R₀ := rawCorrected X r K p a b u v den A z
   let P := principalValue r J k z
   have hrm : Γ ⊢[PRAAx] le one (r*m) := positive_product _ _ hr hm
-  have hme : Γ ⊢[PRAAx] m ≐ one+e := eq_add_of_le hm
   have hA := QuarticTaylorBudgets.anchor_positive (Γ := Γ) J
-  have hk := unit_positive (Γ := Γ) k
-  have hk' := unit_positive (Γ := Γ) k'
-  have hzA := PrincipalTaylorCommonCutoff.report_integral_radius_at 3 J z hz
   have hC : Γ ⊢[PRAAx] bounded (regularizingFactor A z) C one :=
-    bounded_sum_one (radius_bounded _ one (le_refl _)) hzA
-  have shT : Γ ⊢[PRAAx] le sh T := le_add_right _ _
+    bounded_sum_one (radius_bounded _ one (le_refl _))
+      (PrincipalTaylorCommonCutoff.report_integral_radius_at 3 J z hz)
   have floorX : Γ ⊢[PRAAx] le (num 10*A) X :=
-    le_trans (shell_cutoff_floor r J L hr) (cutoff_monotone r two shT)
-  have hAX : Γ ⊢[PRAAx] le A X := le_trans (by ipra_le 9*sl (zero_le A)) floorX
+    le_trans (shell_cutoff_floor r J L hr) (cutoff_monotone r two (le_add_right _ _))
+  have hAX : Γ ⊢[PRAAx] le A X := le_trans (by ipra_le!) floorX
   have hUT : Γ ⊢[PRAAx] le (unit (two*T)) X :=
     le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (unit (two*T)) hr)
   -- the clocks
-  have p1 : Γ ⊢[PRAAx] le (phaseFloor r J L (sh'+s) a b u v den) p := le_add_right _ _
-  have p2 : Γ ⊢[PRAAx] le (phaseFloor (r*m) J L (sh+s) a b u v den) p :=
-    le_trans (le_add_right _ _) (le_add_left _ _)
-  have p3 : Γ ⊢[PRAAx] le (phaseClock X (r*Lb) a b u v den A two T) p :=
-    le_trans (le_add_left _ _) (le_add_left _ _)
-  have K1 : Γ ⊢[PRAAx] le (weightFloor r J L p b) K := le_add_right _ _
-  have K2 : Γ ⊢[PRAAx] le (weightFloor (r*m) J L p b) K :=
-    le_trans (le_add_right _ _) (le_add_left _ _)
-  have K3 : Γ ⊢[PRAAx] le (rawClock p b) K := le_trans (le_add_left _ _) (le_add_left _ _)
+  have hk := unit_positive (Γ := Γ) k
+  have hk' := unit_positive (Γ := Γ) k'
   -- the level `r` at the cutoff `X`
   have d2 : Γ ⊢[PRAAx] distanceBounded R₀ P (cost r J) (unit k) :=
-    against_prescribed_half r J L (sh'+s) K p a b u v den hr hL hb hden ha hPhase hCoord hz p1 K1
+    against_prescribed_half r J L (sh'+s) K p a b u v den hr hL hb hden ha hPhase hCoord hz
+      (le_add_right _ _) (le_add_right _ _)
   -- the level `r·m` at the cutoff `m·X`
-  have cmp' := against_prescribed_half (r*m) J L (sh+s) K p a b u v den hrm hL hb hden ha hPhase
-    hCoord hz p2 K2
-  have eT : Γ ⊢[PRAAx] unit (two*(sh'+(sh+s))) ≐ unit (two*(sh+(sh'+s))) :=
-    congrAp2 powF (by ipra_ring) (.eqRefl two)
   have eLen : Γ ⊢[PRAAx] PrincipalPrescribedCofinalComparison.length (r*m) J L (sh+s) ≐ m*X :=
-    (congrMul (.eqRefl (r*m)) eT).eqTrans
+    (congrMul (.eqRefl (r*m)) (congrAp2 powF (by ipra_ring) (.eqRefl two))).eqTrans
       (by ipra_ring : Γ ⊢[PRAAx] (r*m)*unit (two*(sh+(sh'+s))) ≐ m*(r*unit (two*(sh+(sh'+s)))))
   have read' : Γ ⊢[PRAAx]
       rawCorrected (PrincipalPrescribedCofinalComparison.length (r*m) J L (sh+s)) (r*m) K p a b u v
@@ -216,32 +200,32 @@ theorem value_multiple_step (r m t J L a b u v den : PTm n)
     ipra_congr (rawCorrected (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) (var 8)
       (var 9) (var 10) : PTm 11) with [eLen,.eqRefl _,.eqRefl _,.eqRefl _,.eqRefl _,.eqRefl _,
         .eqRefl _,.eqRefl _,.eqRefl _,.eqRefl _,.eqRefl _] using [subst_rawCorrected]
-  have same : Γ ⊢[PRAAx] rawCorrected (m*X) (r*m) K p a b u v den A z ≐ R₁ :=
-    corrected_multiple r m t (m*X) K p a b u v den A z hr hm hdiv
   have d1 : Γ ⊢[PRAAx] distanceBounded (principalValue (r*m) J k' z) R₁ (cost (r*m) J) (unit k') :=
     distance_symmetric _ _ _ _ hk'
-      (distance_congr (read'.eqTrans same) (.eqRefl _) (.eqRefl _) (.eqRefl _) cmp')
+      (distance_congr (read'.eqTrans (corrected_multiple r m t (m*X) K p a b u v den A z hr hm hdiv))
+        (.eqRefl _) (.eqRefl _) (.eqRefl _)
+        (against_prescribed_half (r*m) J L (sh+s) K p a b u v den hrm hL hb hden ha hPhase
+          hCoord hz (le_trans (le_add_right _ _) (le_add_left _ _))
+          (le_trans (le_add_right _ _) (le_add_left _ _))))
   -- the band from `X` to `m·X` at the level `r`
-  have hLb : Γ ⊢[PRAAx] le (r*(e*unit (two*T))) ((e*r)*unit (two*T)) :=
-    le_of_eq_add (d := zero) (by ipra_ring)
-  have band := band_at_later r X Lb K p a b u v den A two T (e*r) A z C A hr hb ha hden hPhase hAX
-    hUT hLb hC floorX hCoord hA (.eqRefl _) p3 K3
-  have eBand₀ : Γ ⊢[PRAAx] r*unit (two*T)+r*(e*unit (two*T)) ≐ (one+e)*(r*unit (two*T)) := by
-    ipra_ring
-  have eBand : Γ ⊢[PRAAx] X+r*Lb ≐ m*X := eBand₀.eqTrans (congrMul hme.eqSymm (.eqRefl _))
+  have eBand : Γ ⊢[PRAAx] X+r*Lb ≐ m*X :=
+    (by ipra_ring : Γ ⊢[PRAAx] r*unit (two*T)+r*(e*unit (two*T)) ≐
+        (one+e)*(r*unit (two*T))).eqTrans
+      (congrMul (eq_add_of_le hm).eqSymm (.eqRefl _))
   have readB : Γ ⊢[PRAAx] rawCorrected (X+r*Lb) r K p a b u v den A z ≐ R₁ := by
     ipra_congr (rawCorrected (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) (var 8)
       (var 9) (var 10) : PTm 11) with [eBand,.eqRefl _,.eqRefl _,.eqRefl _,.eqRefl _,.eqRefl _,
         .eqRefl _,.eqRefl _,.eqRefl _,.eqRefl _,.eqRefl _] using [subst_rawCorrected]
-  have d3 : Γ ⊢[PRAAx] distanceBounded R₁ R₀ (bandCost r m J) (unit T) :=
-    distance_congr readB (.eqRefl _) (.eqRefl _) (.eqRefl _) band
-  have sT : Γ ⊢[PRAAx] le (k+binaryLength (bandCost r m J)) T :=
-    le_trans (le_add_left _ _) (le_add_left _ _)
-  have d3' : Γ ⊢[PRAAx] distanceBounded R₁ R₀ one (unit k) :=
-    distance_radius_mono _ _ _ _ one (unit k) (unit_positive T) hk (pay_at _ k T sT) d3
-  have d32 : Γ ⊢[PRAAx] distanceBounded R₁ P (one+cost r J) (unit k) :=
-    distance_triangle_same R₁ R₀ P one (cost r J) (unit k) hk d3' d2
-  exact GaussianReconstructionRoots.distance_triangle _ _ _ _ _ _ _ hk' hk d1 d32
+  exact GaussianReconstructionRoots.distance_triangle _ _ _ _ _ _ _ hk' hk d1
+    (distance_triangle_same R₁ R₀ P one (cost r J) (unit k) hk
+      (distance_radius_mono _ _ _ _ one (unit k) (unit_positive T) hk
+        (pay_at _ k T (le_trans (le_add_left _ _) (le_add_left _ _)))
+        (distance_congr readB (.eqRefl _) (.eqRefl _) (.eqRefl _)
+          (band_at_later r X Lb K p a b u v den A two T (e*r) A z C A hr hb ha hden hPhase hAX
+            hUT (le_of_eq_add (d := zero) (by dsimp only [Lb, bandLength, e, T]; ipra_ring))
+            hC floorX hCoord hA (.eqRefl _) (le_trans (le_add_left _ _) (le_add_left _ _))
+            (le_trans (le_add_left _ _) (le_add_left _ _)))))
+      d2)
 
 /-! ### The nodes of the report scan -/
 
@@ -260,23 +244,19 @@ theorem node_small_multiple (J S H j w r m t L N D : PTm n)
       (chartPoint (vertexCenter J S H j) w)) N D) :
     Γ ⊢[PRAAx] bounded (evaluate (source (r*m) J (succ (reportSplitStage (r*m) J L)))
       (chartPoint (vertexCenter J S H j) w))
-      (multipleError r m J L*D+N*stepScale r m J L) (stepScale r m J L*D) := by
-  let z := chartPoint (vertexCenter J S H j) w
-  let E := rawDen z
-  let a := realNumerator (anchor J) z
-  let tp := imaginaryPositive z
-  let tn := imaginaryNegative z
-  have read := chart_readback J S H j w hS hH hj hw
-  have g := node_guards J S H j w hS hH hj hw hhalf hab
-  have query : Γ ⊢[PRAAx] centeredQuery J a E tp tn E ≐ z := read.andE₂.andE₂
-  have step := value_multiple_step r m t J L a E tp tn E hr hm hdiv hL read.andE₁ read.andE₁ hhalf
-    g.andE₁ g.andE₂.andE₁ g.andE₂.andE₂
-  have e' := source_value (Γ := Γ) (r*m) J L (centeredQuery J a E tp tn E)
-  have e := source_value (Γ := Γ) r J L (centeredQuery J a E tp tn E)
-  have step' := distance_congr e'.eqSymm e.eqSymm (.eqRefl _) (.eqRefl _) step
-  have small' := bound_congr (evaluate_congr (.eqRefl _) query.eqSymm) (.eqRefl _) (.eqRefl _) small
-  have res := norm_from_distance _ _ _ _ _ _ (step_scale_positive r m J L) hD step' small'
-  exact bound_congr (evaluate_congr (.eqRefl _) query) (.eqRefl _) (.eqRefl _) res
+      (multipleError r m J L*D+N*stepScale r m J L) (stepScale r m J L*D) :=
+  let z := chartPoint (vertexCenter J S H j) w; let E := rawDen z; let a := realNumerator (anchor J) z
+  let tp := imaginaryPositive z; let tn := imaginaryNegative z
+  let read := chart_readback J S H j w hS hH hj hw
+  let g := node_guards J S H j w hS hH hj hw hhalf hab
+  let query : Γ ⊢[PRAAx] centeredQuery J a E tp tn E ≐ z := read.andE₂.andE₂
+  bound_congr (evaluate_congr (.eqRefl _) query) (.eqRefl _) (.eqRefl _)
+    (norm_from_distance _ _ _ _ _ _ (step_scale_positive r m J L) hD
+      (distance_congr (source_value (Γ := Γ) (r*m) J L (centeredQuery J a E tp tn E)).eqSymm
+        (source_value (Γ := Γ) r J L (centeredQuery J a E tp tn E)).eqSymm (.eqRefl _) (.eqRefl _)
+        (value_multiple_step r m t J L a E tp tn E hr hm hdiv hL read.andE₁ read.andE₁ hhalf
+          g.andE₁ g.andE₂.andE₁ g.andE₂.andE₂))
+      (bound_congr (evaluate_congr (.eqRefl _) query.eqSymm) (.eqRefl _) (.eqRefl _) small))
 
 #print axioms corrected_multiple
 #print axioms value_multiple_step
