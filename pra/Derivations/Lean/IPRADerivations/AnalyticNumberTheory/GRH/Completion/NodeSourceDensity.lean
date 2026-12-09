@@ -130,16 +130,12 @@ theorem later_log_floor (q d a Q X u e pMin : PTm 1) (y : PTm n) :
 
 /-- **The moving log clock is at least the log floor of the configuration.** -/
 theorem log_floor (S : Inputs) (t : PTm 1) (y : PTm n) :
-    Γ ⊢[PRAAx] le (scalarAt S.logMin y) (scalarAt (nodeLog S t) y) := by
-  have first : Γ ⊢[PRAAx] le (scalarAt S.logMin y) (scalarAt (logMinimum (movingConfig S t)) y) := by
-    show Γ ⊢[PRAAx] le _ (scalarAt (S.logMin+floorLogStage (commonGrid (movingConfig S t)) (var 0)
-      (movingConfig S t).exponent) y)
-    simp only [scalarAt, PTm.subst_add]
-    exact le_add_right _ _
-  have second : Γ ⊢[PRAAx] le (scalarAt (logMinimum (movingConfig S t)) y) (scalarAt (nodeLog S t) y) := by
-    show Γ ⊢[PRAAx] le _ (scalarAt (laterLogClock _ _ _ _ _ _ _ (logMinimum (movingConfig S t))) y)
-    exact later_log_floor _ _ _ _ _ _ _ _ y
-  exact le_trans first second
+    Γ ⊢[PRAAx] le (scalarAt S.logMin y) (scalarAt (nodeLog S t) y) :=
+  le_trans
+    (by show Γ ⊢[PRAAx] le _ (scalarAt (S.logMin+floorLogStage (commonGrid (movingConfig S t)) (var 0)
+        (movingConfig S t).exponent) y)
+        simp only [scalarAt, PTm.subst_add]; exact le_add_right _ _)
+    (later_log_floor _ _ _ _ _ _ _ _ y)
 
 /-- **The moving mesh is the mesh of the moving log clock.** -/
 theorem node_mesh (S : Inputs) (t : PTm 1) (y : PTm n) :
@@ -178,29 +174,24 @@ theorem node_density_positive (g : Grid) (S : Inputs) (t : PTm 1) (i x : PTm n)
     Γ ⊢[PRAAx] positive (nodeDensity g S t i x) ⋏ canonical (nodeDensity g S t i x) := by
   let k := integerCutoff g i x
   let X := pairT k x
-  let v := scalarAt g.gridClock x
-  let j := scalarAt g.nearOrder x
-  have ha : Γ ⊢[PRAAx] le (unit v) (nodeNum g i x) := le_add_right _ _
-  have hK : Γ ⊢[PRAAx] le k (scalarAt (movingSource S t).cutoff X) :=
-    le_congr (.eqRefl k) (cutoff_coordinate_at k x).eqSymm (le_refl k)
-  have moved := node_near S t k x j ready.andE₂.andE₂ near
-  have den := dyadic_density_from_near (movingSource S t) (nodeNum g i x) v (scalarAt (nodeLog S t) X) j X
-    (scalarAt (movingNeg S t) X) (scalarAt (movingPos S t) X) (unit (scalarAt g.barrierClock x))
-    ha ready.andE₁ ready.andE₂.andE₁ (unit_positive _) (node_mesh S t X) hK moved
+  have den := dyadic_density_from_near (movingSource S t) (nodeNum g i x) (scalarAt g.gridClock x)
+    (scalarAt (nodeLog S t) X) (scalarAt g.nearOrder x) X (scalarAt (movingNeg S t) X)
+    (scalarAt (movingPos S t) X) (unit (scalarAt g.barrierClock x)) (le_add_right _ _)
+    ready.andE₁ ready.andE₂.andE₁ (unit_positive _) (node_mesh S t X)
+    (le_congr (.eqRefl k) (cutoff_coordinate_at k x).eqSymm (le_refl k))
+    (node_near S t k x _ ready.andE₂.andE₂ near)
   exact .andI den.andE₂.andE₁ den.andE₂.andE₂.andE₁
 
 /-- **Row-local positivity of the node-source weight.** -/
 theorem node_weight_positive (gd gk : Grid) (S : Inputs) (t : PTm 1) (i x : PTm n)
     (ready : Γ ⊢[PRAAx] nodeReady gd S t i x)
     (near : Γ ⊢[PRAAx] movingPower S t (integerCutoff gd i x) x) :
-    Γ ⊢[PRAAx] positive (nodeWeight gd gk S t i x) := by
-  have hd := (node_density_positive gd S t i x ready near).andE₁
-  have ha : Γ ⊢[PRAAx] le one (nodeNum gd i x) := le_trans (unit_positive _) (le_add_right _ _)
-  have jac := actual_positive_fraction one (nodeNum gd i x) ha
-  have exp : Γ ⊢[PRAAx] positive (kernel gk i x) :=
-    PrimeRemainderPositiveLaplaceExponentialRepresentative.sample_positive (scalarAt gk.kernelClock x)
-      (nodeNum gk i x) (nodeDen gk x) (scalarAt gk.kernelNumerator x) (scalarAt gk.kernelDenominator x)
-  exact positive_multiply _ _ hd (positive_multiply _ _ jac exp)
+    Γ ⊢[PRAAx] positive (nodeWeight gd gk S t i x) :=
+  positive_multiply _ _ (node_density_positive gd S t i x ready near).andE₁
+    (positive_multiply _ _
+      (actual_positive_fraction one (nodeNum gd i x) (le_trans (unit_positive _) (le_add_right _ _)))
+      (PrimeRemainderPositiveLaplaceExponentialRepresentative.sample_positive (scalarAt gk.kernelClock x)
+        (nodeNum gk i x) (nodeDen gk x) (scalarAt gk.kernelNumerator x) (scalarAt gk.kernelDenominator x)))
 
 /-- The weight program at a node. -/
 theorem node_weight_body_at (gd gk : Grid) (S : Inputs) (t : PTm 1) (i x : PTm n) :

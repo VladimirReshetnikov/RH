@@ -73,28 +73,27 @@ theorem node_density_cap (g : Grid) (S : Inputs) (t : PTm 1) (i x L : PTm n)
   let h := phi (scalarAt data.modulus X)
   let F := fact (scalarAt data.horizon X)
   let C := two+L+cpos
-  have ha : Γ ⊢[PRAAx] le b a := le_add_right _ _
   have hb : Γ ⊢[PRAAx] le one b := unit_positive v
   have hh : Γ ⊢[PRAAx] le one h := totient_positive _ ready.andE₂.andE₁
   have hF : Γ ⊢[PRAAx] le one F := GammaEulerMesh.factorial_positive _
-  have hQ : Γ ⊢[PRAAx] le one Q :=
-    positive_product _ _ (positive_product _ _
-      (positive_product _ _ hh (le_trans hb ha)) (GammaEulerMesh.factorial_positive _)) hF
-  -- `ℓ + φ c₊ ≤ φ F (L + c₊)`
-  have inner : Γ ⊢[PRAAx] le (fractionalLog a b m F+h*cpos) (h*F*(L+cpos)) := by
-    ipra_le sl (fractional_log_cap a b m F L hb (dyadic_mesh_factor _ v ready.andE₁).andE₁ hL)+
-      𝔞 L*𝔞 F*sl hh+𝔞 h*𝔞 cpos*sl hF
   -- `N ≤ Q (L + c₊)`
   have hN : Γ ⊢[PRAAx] le N (Q*(L+cpos)) :=
     le_congr (.eqRefl _) (by dsimp only [Q]; unfold fractionalDen; dsimp only [h, F]; ipra_ring)
-      (mul_le_mul_left (a*fact (scalarAt data.cutoff X)) inner)
+      (mul_le_mul_left (a*fact (scalarAt data.cutoff X))
+        -- `ℓ + φ c₊ ≤ φ F (L + c₊)`
+        (by ipra_le sl (fractional_log_cap a b m F L hb (dyadic_mesh_factor _ v ready.andE₁).andE₁ hL)+
+          𝔞 L*𝔞 F*sl hh+𝔞 h*𝔞 cpos*sl hF :
+            Γ ⊢[PRAAx] le (fractionalLog a b m F+h*cpos) (h*F*(L+cpos))))
   -- `G ≤ D Q (2 + L + c₊)`
   have hG : Γ ⊢[PRAAx] le G (Db*Q*C) :=
     le_trans (Common.monus_le_self _ _)
       (le_congr (.eqRefl _) (by dsimp only [C]; ipra_ring)
-        (add_le_add₂ (mul_le_mul_left Q (barrier_bounds a b j _ Db ha).andE₁) (mul_le_mul_left Db hN)))
+        (add_le_add₂ (mul_le_mul_left Q (barrier_bounds a b j _ Db (le_add_right _ _)).andE₁) (mul_le_mul_left Db hN)))
   exact radius_cap (a*G) (b*Db*Q) (a*C) b
-    (Common.one_le_mul _ _ (Common.one_le_mul _ _ hb (unit_positive _)) hQ) hb (by ipra_le 𝔞 a*𝔞 b*sl hG)
+    (Common.one_le_mul _ _ (Common.one_le_mul _ _ hb (unit_positive _))
+      (positive_product _ _ (positive_product _ _ (positive_product _ _ hh (le_trans hb (le_add_right _ _)))
+        (GammaEulerMesh.factorial_positive _)) hF))
+    hb (by ipra_le 𝔞 a*𝔞 b*sl hG)
 
 #print axioms node_density_cap
 

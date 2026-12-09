@@ -73,13 +73,9 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- Positivity on the window `N` gives positivity on every window `N' ≤ N`. -/
 theorem positive_terms_prefix (f : PTm 2) (N N' y : PTm n) (h : Γ ⊢[PRAAx] le N' N)
     (p : Γ ⊢[PRAAx] positiveTerms f N y) : Γ ⊢[PRAAx] positiveTerms f N' y := by
-  refine .allI (.impI ?_)
-  have hi : (lt (var 0) (Syn.shift N') :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift N') := Prf.hyp0
-  have hS : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift N') (Syn.shift N) := by
-    simpa only [Fm.shift, Syn.shift, subst_le] using h.shift
-  have pS : Γ.map Fm.shift ⊢[PRAAx] positiveTerms f (Syn.shift N) (Syn.shift y) := by
-    simpa only [Fm.shift, subst_positiveTerms, Syn.shift] using p.shift
-  exact positive_term f _ _ (var 0) pS.wk (lt_of_lt_of_le hi hS.wk)
+  unfold positiveTerms
+  ipra_enter [hi] with [h, p] using [subst_positiveTerms]
+  exact positive_term f _ _ (var 0) p (lt_of_lt_of_le hi h)
 
 /-! ### The inputs of one stage -/
 
@@ -114,33 +110,18 @@ theorem pos_stage_body (f : PTm 2) (gk : Grid) (Nw Dg G Bc : PTm 3) (D : PR 3) (
   let d := inst3 Dg t p x
   let B := inst3 Bc t p x
   let y := pairT t x
-  have r1 := h.andE₂
-  have r2 := r1.andE₂
-  have r3 := r2.andE₂
-  have r4 := r3.andE₂
-  have r5 := r4.andE₂
-  have r6 := r5.andE₂
-  have r7 := r6.andE₂
-  have r8 := r7.andE₂
-  have r9 := r8.andE₂
-  have r10 := r9.andE₂
-  have r11 := r10.andE₂
-  have r12 := r11.andE₂
-  have hw : Γ ⊢[PRAAx] positiveTerms f N y := h.andE₁
-  have ha : Γ ⊢[PRAAx] positiveTerms (argumentBody gk) N y := r1.andE₁
-  have hk : Γ ⊢[PRAAx] sourceReady gk y := r2.andE₁
-  have hMN : Γ ⊢[PRAAx] le M N := r9.andE₁
+  unfold posStageBody at h
+  ipra_rcases h as ⟨hw, ha, hk, h3, h4, h5, h6, h7, h8, hMN, hfar, h11, hfive, hclock⟩
   have window : Γ ⊢[PRAAx] N ≐ M+K := eq_add_of_le hMN
   have covered : Γ ⊢[PRAAx] le (M+K) N := le_of_eq_add (d := zero) (window.eqTrans (add_zero _).eqSymm)
-  have floor := argument_floor gk M K y (num 32*stepTail B (k+two)) hk r10.andE₁
-  have five := five_payment (succ d) p r12.andE₁
-  have clock := monus_payment (succ (stepClock B (k+two))) (succ d) p r12.andE₂
+  have five := five_payment (succ d) p hfive
   unfold stageBody
   rw [excess_at]
   exact .andI window (.andI (positive_terms_prefix _ _ _ _ covered hw)
-    (.andI (positive_terms_prefix _ _ _ _ covered ha) (.andI r3.andE₁ (.andI r4.andE₁ (.andI r5.andE₁
-    (.andI r6.andE₁ (.andI r8.andE₁ (.andI r7.andE₁ (.andI five.andE₁ (.andI floor (.andI r11.andE₁
-      (.andI five.andE₂ clock.andE₂))))))))))))
+    (.andI (positive_terms_prefix _ _ _ _ covered ha) (.andI h3 (.andI h4 (.andI h5
+    (.andI h6 (.andI h8 (.andI h7 (.andI five.andE₁
+      (.andI (argument_floor gk M K y (num 32*stepTail B (k+two)) hk hfar) (.andI h11
+        (.andI five.andE₂ (monus_payment (succ (stepClock B (k+two))) (succ d) p hclock).andE₂))))))))))))
 
 /-! ### The iteration and the pole argument -/
 
@@ -161,21 +142,15 @@ theorem pos_observed_iteration (f : PTm 2) (gk : Grid) (Nw Dg G Bc : PTm 3) (D :
     Γ ⊢[PRAAx] stageObservation f (argumentBody gk) Nw Dg G T K x := by
   let h := argumentBody gk
   let A := obsCode f h Nw Dg G
-  have step : Γ ⊢[PRAAx] scheduleStep A D T K x := by
-    refine .allI (.impI (.impI ?_))
-    let X : PTm (n+1) := Syn.shift x
-    let k : PTm (n+1) := horizon D (Syn.shift T) (Syn.shift K) (succ (var 0)) X
-    let p : PTm (n+1) := ap3 D (var 0) k X
-    let Δ : List (Fm PTm (n+1)) := observation A (var 0) p X :: lt (var 0) (Syn.shift T) :: Γ.map Fm.shift
-    have held : Δ ⊢[PRAAx] observation A (var 0) p X := Prf.hyp0
-    have obs := (obs_correct f h Nw Dg G (var 0) p X).iffMp held
-    have body : Δ ⊢[PRAAx] posStageBody f gk Nw Dg G Bc D (var 0) k X :=
-      (inputs.allOpen.wk.wk.impE Prf.hyp1).impE obs
-    have inp := pos_stage_body f gk Nw Dg G Bc D (var 0) k X body
-    exact (obs_correct f h Nw Dg G (succ (var 0)) k X).iffMpr
-      (stage_step f h Nw Dg G Bc (excess Nw D) D (var 0) k X inp obs)
-  exact (obs_correct f h Nw Dg G T K x).iffMp
-    (transfer_on_schedule A D T K x ((obs_correct f h Nw Dg G _ _ _).iffMpr base) step)
+  refine (obs_correct f h Nw Dg G T K x).iffMp
+    (transfer_on_schedule A D T K x ((obs_correct f h Nw Dg G _ _ _).iffMpr base) (.allI (.impI (.impI ?_))))
+  let X : PTm (n+1) := Syn.shift x
+  let k : PTm (n+1) := horizon D (Syn.shift T) (Syn.shift K) (succ (var 0)) X
+  let p : PTm (n+1) := ap3 D (var 0) k X
+  let obs := (obs_correct f h Nw Dg G (var 0) p X).iffMp (Prf.hyp0 : (observation A (var 0) p X :: lt (var 0) (Syn.shift T) :: Γ.map Fm.shift) ⊢[PRAAx] _)
+  exact (obs_correct f h Nw Dg G (succ (var 0)) k X).iffMpr
+    (stage_step f h Nw Dg G Bc (excess Nw D) D (var 0) k X
+      (pos_stage_body f gk Nw Dg G Bc D (var 0) k X ((inputs.allOpen.wk.wk.impE Prf.hyp1).impE obs)) obs)
 
 /-- **The finite pole argument for a weight read through positivity only.** -/
 theorem pos_observed_pole_contradiction (f : PTm 2) (gk : Grid) (phase : PTm 2) (Nw Dg G Bc : PTm 3) (D : PR 3)
@@ -200,8 +175,7 @@ theorem pos_observed_pole_contradiction (f : PTm 2) (gk : Grid) (phase : PTm 2) 
       (succ (two*(B+one))) one) :
     Γ ⊢[PRAAx] φ := by
   have pay := five_payment (succ (inst3 Dg T P x)) P hpay
-  have covered : Γ ⊢[PRAAx] le (inst3 Nw T P x+zero) (inst3 Nw T P x) :=
-    le_congr (add_zero _).eqSymm (.eqRefl _) (le_refl _)
+  have covered : Γ ⊢[PRAAx] le (inst3 Nw T P x+zero) (inst3 Nw T P x) := by ipra_le 0
   exact witness_contradiction phase f (argumentBody gk) (inst3 Nw T P x) zero (inst3 Dg T P x) (pairT T x)
     (inst3 G T P x) B (monus P (succ (inst3 Dg T P x))) φ
     (positive_terms_prefix _ _ _ _ covered positive.andE₁) (positive_terms_prefix _ _ _ _ covered positive.andE₂)

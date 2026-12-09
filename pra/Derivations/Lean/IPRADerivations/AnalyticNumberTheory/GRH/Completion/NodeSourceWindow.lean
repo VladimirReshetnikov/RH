@@ -83,19 +83,14 @@ abbrev nodeWeights (gd gk : Grid) (s₀ : Inputs) : PTm 2 :=
 theorem node_ready_at (gd : Grid) (s₀ : Inputs) (i x : PTm n)
     (clock : Γ ⊢[PRAAx] le (scalarAt gd.gridClock x) (scalarAt s₀.logMin x))
     (hq : Γ ⊢[PRAAx] le one (scalarAt s₀.leftModulus x)) :
-    Γ ⊢[PRAAx] nodeReady gd (liftInputs s₀) (lift (blockOrder gd)) i x := by
+    Γ ⊢[PRAAx] nodeReady gd (liftInputs s₀) (lift (blockOrder gd)) i x :=
   let k := integerCutoff gd i x
-  have floor : Γ ⊢[PRAAx] le (scalarAt s₀.logMin x) (scalarAt (lift s₀.logMin) (pairT k x)) :=
-    le_congr (.eqRefl _) (at_cutoff_field s₀.logMin k x).eqSymm (le_refl _)
-  have log := log_floor (Γ := Γ) (liftInputs s₀) (lift (blockOrder gd)) (pairT k x)
-  have modulus : Γ ⊢[PRAAx] le one (scalarAt (lift s₀.leftModulus) (pairT k x)) :=
-    le_congr (.eqRefl one) (at_cutoff_field s₀.leftModulus k x).eqSymm hq
-  have read : scalarAt (blockOrder gd) x = succ (scalarAt gd.nearOrder x) := by
-    simp only [blockOrder, scalarAt, PTm.subst_succ]
-  have order : Γ ⊢[PRAAx] scalarAt (lift (blockOrder gd)) (pairT k x) ≐ scalarAt (blockOrder gd) x :=
-    at_cutoff_field (blockOrder gd) k x
-  rw [read] at order
-  exact .andI (le_trans clock (le_trans floor log)) (.andI modulus order)
+  .andI (le_trans clock (le_trans (le_congr (.eqRefl _) (at_cutoff_field s₀.logMin k x).eqSymm (le_refl _))
+      (log_floor (Γ := Γ) (liftInputs s₀) (lift (blockOrder gd)) (pairT k x))))
+    (.andI (le_congr (.eqRefl one) (at_cutoff_field s₀.leftModulus k x).eqSymm hq)
+      ((by simp only [blockOrder, scalarAt, PTm.subst_succ] :
+          scalarAt (blockOrder gd) x = succ (scalarAt gd.nearOrder x)) ▸
+        at_cutoff_field (Γ := Γ) (blockOrder gd) k x))
 
 /-- **The guard of the cofinal bound at a node above a fixed floor.** -/
 theorem node_guard_fixed (gd : Grid) (s₀ : Inputs) (M : PTm 1) (i x : PTm n)
@@ -105,16 +100,14 @@ theorem node_guard_fixed (gd : Grid) (s₀ : Inputs) (M : PTm 1) (i x : PTm n)
     (hM : Γ ⊢[PRAAx] (le one M).subst (fun _ => pairT (integerCutoff gd i x) x))
     (scalar : Γ ⊢[PRAAx] (scalarAtCutoff (liftInputs s₀) (lift (blockOrder gd)) M).subst
       (fun _ => pairT (integerCutoff gd i x) x)) :
-    Γ ⊢[PRAAx] (cofinalGuard gd s₀ M).subst (fun _ => pairT (integerCutoff gd i x) x) := by
+    Γ ⊢[PRAAx] (cofinalGuard gd s₀ M).subst (fun _ => pairT (integerCutoff gd i x) x) :=
   let k := integerCutoff gd i x
-  have large' : Γ ⊢[PRAAx]
-      (le (cutoffWithPlaces (liftInputs s₀) (lift (blockOrder gd))) cutoffCoordinate).subst
-        (fun _ => pairT k x) := by
-    simpa only [subst_le, scalarAt] using
-      le_congr (floor_at_packed subst_pair_scale_floor s₀ (blockOrder gd) k x).eqSymm
-        (cutoff_coordinate_at k x).eqSymm (le_trans floor (integer_cutoff_mono gd zero i x (zero_le i)))
-  exact .andI (source_at_packed s₀.leftModulus s₀.twist k x srcF)
-    (.andI (source_at_packed s₀.rightModulus s₀.twist k x srcG) (.andI large' (.andI hM scalar)))
+  .andI (source_at_packed s₀.leftModulus s₀.twist k x srcF)
+    (.andI (source_at_packed s₀.rightModulus s₀.twist k x srcG)
+      (.andI (by simpa only [subst_le, scalarAt] using (le_congr
+          (floor_at_packed subst_pair_scale_floor s₀ (blockOrder gd) k x).eqSymm
+          (cutoff_coordinate_at k x).eqSymm (le_trans floor (integer_cutoff_mono gd zero i x (zero_le i)))))
+        (.andI hM scalar)))
 
 /-- **The cofinal near bound at a node above a fixed floor.** -/
 theorem node_power_fixed (gd : Grid) (s₀ : Inputs) (M : PTm 1) (i x : PTm n)
@@ -124,13 +117,9 @@ theorem node_power_fixed (gd : Grid) (s₀ : Inputs) (M : PTm 1) (i x : PTm n)
     (hM : Γ ⊢[PRAAx] (le one M).subst (fun _ => pairT (integerCutoff gd i x) x))
     (scalar : Γ ⊢[PRAAx] (scalarAtCutoff (liftInputs s₀) (lift (blockOrder gd)) M).subst
       (fun _ => pairT (integerCutoff gd i x) x)) :
-    Γ ⊢[PRAAx] movingPower (liftInputs s₀) (lift (blockOrder gd)) (integerCutoff gd i x) x := by
-  have all : [cofinalGuard gd s₀ M] ⊢[PRAAx]
-      (source (liftInputs s₀).leftModulus (liftInputs s₀).twist ⋏
-        source (liftInputs s₀).rightModulus (liftInputs s₀).twist ⋏
-        le (cutoffWithPlaces (liftInputs s₀) (lift (blockOrder gd))) cutoffCoordinate ⋏
-        le one M ⋏ scalarAtCutoff (liftInputs s₀) (lift (blockOrder gd)) M) := Prf.hyp0
-  exact moving_power_at (liftInputs s₀) (lift (blockOrder gd)) M (cofinalGuard gd s₀ M)
+    Γ ⊢[PRAAx] movingPower (liftInputs s₀) (lift (blockOrder gd)) (integerCutoff gd i x) x :=
+  let all : [cofinalGuard gd s₀ M] ⊢[PRAAx] _ := (by unfold cofinalGuard; exact Prf.hyp0)
+  moving_power_at (liftInputs s₀) (lift (blockOrder gd)) M (cofinalGuard gd s₀ M)
     all.andE₁ all.andE₂.andE₁ all.andE₂.andE₂.andE₁ all.andE₂.andE₂.andE₂.andE₁ all.andE₂.andE₂.andE₂.andE₂
     (integerCutoff gd i x) x (node_guard_fixed gd s₀ M i x srcF srcG floor hM scalar)
 
@@ -146,13 +135,12 @@ theorem node_positive_window (gd gk : Grid) (s₀ : Inputs) (M : PTm 1) (N x : P
     (unitAtNodes : Γ ⊢[PRAAx] guardRows gd (le one M) N x)
     (scalar : Γ ⊢[PRAAx] guardRows gd (scalarAtCutoff (liftInputs s₀) (lift (blockOrder gd)) M) N x) :
     Γ ⊢[PRAAx] positiveTerms (nodeWeights gd gk s₀) N x ⋏ positiveTerms (argumentBody gk) N x := by
-  have hq : Γ ⊢[PRAAx] le one (scalarAt s₀.leftModulus x) := srcF.andE₁
   refine .andI ?_ ?_
   · unfold positiveTerms
-    ipra_enter [hi] with [srcF, srcG, floor, clock, hq]
+    ipra_enter [hi] with [srcF, srcG, floor, clock]
       using [subst_source, subst_scalarAt, subst_integerCutoff, PTm.subst_zero]
     rw [node_weight_body_at]
-    exact node_weight_positive gd gk _ _ (var 0) _ (node_ready_at gd s₀ (var 0) _ clock hq)
+    exact node_weight_positive gd gk _ _ (var 0) _ (node_ready_at gd s₀ (var 0) _ clock srcF.andE₁)
       (node_power_fixed gd s₀ M (var 0) _ srcF srcG floor (unitAtNodes.allOpen.wk.impE hi)
         (scalar.allOpen.wk.impE hi))
   · unfold positiveTerms
@@ -190,19 +178,15 @@ theorem fixed_first_cutoff (g : Grid) (s₀ : Inputs) (x : PTm n) :
     (by ipra_ring : Γ ⊢[PRAAx] b+(b*monus N two+zero) ≐ b*succ (monus N two))
   have big : Γ ⊢[PRAAx] le two N := by
     show Γ ⊢[PRAAx] le two (scalarAt (fixedAnchor g s₀) x)
-    rw [fixed_anchor_at]
-    exact le_congr (.eqRefl _) (by ipra_ring) (le_add_right two (scalarAt (blockFloor g s₀) x))
-  exact (congrSucc q).eqTrans ((by ipra_ring : Γ ⊢[PRAAx] succ (succ (monus N two)) ≐ two+monus N two).eqTrans
-    (eq_add_of_le big).eqSymm)
+    rw [fixed_anchor_at]; ipra_le 𝔞 (scalarAt (blockFloor g s₀) x)
+  exact (congrSucc q).eqTrans ((by ipra_ring : Γ ⊢[PRAAx] _ ≐ two+monus N two).eqTrans (eq_add_of_le big).eqSymm)
 
 /-- **The anchor floor of the fixed grid**: `L(x) ≤ k_0 = L(x) + 2`. -/
 theorem fixed_floor (g : Grid) (s₀ : Inputs) (x : PTm n) :
     Γ ⊢[PRAAx] le (scalarAt (blockFloor (fixedGrid g s₀) s₀) x) (integerCutoff (fixedGrid g s₀) zero x) := by
-  have e := fixed_first_cutoff (Γ := Γ) g s₀ x
-  rw [fixed_anchor_at] at e
-  have h : Γ ⊢[PRAAx] le (scalarAt (blockFloor g s₀) x) (succ (succ (scalarAt (blockFloor g s₀) x))) :=
-    le_congr (.eqRefl _) (by ipra_ring) (le_add_right (scalarAt (blockFloor g s₀) x) two)
-  exact le_congr (.eqRefl _) e.eqSymm h
+  ipra_rw [fixed_first_cutoff g s₀ x]
+  show Γ ⊢[PRAAx] le (scalarAt (blockFloor g s₀) x) (scalarAt (fixedAnchor g s₀) x)
+  rw [fixed_anchor_at]; ipra_le 2
 
 /-- **Positivity on `D` doublings of the fixed anchor.** The window `N = 2^D · n₀ · b` (node cutoffs
 from `n₀` to `n₀ + 2^D n₀`), for an arbitrary number of doublings `D`; the anchor `n₀ = L + 2` and
