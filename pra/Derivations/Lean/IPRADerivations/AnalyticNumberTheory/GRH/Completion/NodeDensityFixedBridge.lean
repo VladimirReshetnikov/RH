@@ -34,11 +34,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.NodeDensityFixedBridge
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Analysis.Products (fact)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radiusPoint radiusNumerator)
 open GaussianRationalDistanceOrder (distance_congr)
-open GaussianRationalHorner (qadd qmul positive_product)
+open GaussianRationalHorner (qadd qmul)
 open GaussianRationalMetric (distanceBounded qsub)
 open PrimeRemainderCenterName (source)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeNum nodeDen integerCutoff)
@@ -61,20 +60,17 @@ theorem bridge_solve (A B P Bar cpos cneg L b h F : PTm n)
     Γ ⊢[PRAAx] qmul A B ≐
       qsub Bar (qsub (qsub P (qmul (radiusPoint one b) (qsub (radiusPoint cpos F) (radiusPoint cneg F))))
         (radiusPoint L (b*h*F))) := by
-  have hbF : Γ ⊢[PRAAx] le one (b*F) := positive_product _ _ hb hF
-  have hbhF : Γ ⊢[PRAAx] le one (b*h*F) := positive_product _ _ (positive_product _ _ hb hh) hF
-  ipra_gauss_eq with [bridge, hb, hh, hF, hbF, hbhF] using [radiusPoint, radiusNumerator]
+  ipra_gauss_eq with [bridge, hb, hh, hF] using [radiusPoint, radiusNumerator]
 
 /-- **The node density is the barrier minus the node remainder**: `ρ_i·(1/a) = Bar/(bD) − R_i`. -/
 theorem node_density_share (g : Grid) (s₀ : Inputs) (i x : PTm n)
     (ready : Γ ⊢[PRAAx] nodeReady g (liftInputs s₀) (lift (blockOrder g)) i x)
     (near : Γ ⊢[PRAAx] movingPower (liftInputs s₀) (lift (blockOrder g)) (integerCutoff g i x) x) :
     Γ ⊢[PRAAx] qmul (nodeDensity g (liftInputs s₀) (lift (blockOrder g)) i x) (radiusPoint one (nodeNum g i x)) ≐
-      qsub (barrierAt g i x) (nodeRemainder g s₀ i x) := by
-  have hb : Γ ⊢[PRAAx] le one (nodeDen g x) := unit_positive (scalarAt g.gridClock x)
-  have hq := ready.andE₂.andE₁
-  exact bridge_solve _ _ _ _ _ _ _ _ _ _ hb
-    (CenteredGeometricPrimeModelGuard.totient_positive _ hq) (GammaEulerMesh.factorial_positive _)
+      qsub (barrierAt g i x) (nodeRemainder g s₀ i x) :=
+  bridge_solve _ _ _ _ _ _ _ _ _ _ (unit_positive (scalarAt g.gridClock x))
+    (CenteredGeometricPrimeModelGuard.totient_positive _ ready.andE₂.andE₁)
+    (GammaEulerMesh.factorial_positive _)
     (node_source_bridge g (liftInputs s₀) (lift (blockOrder g)) i x ready near)
 
 /-- **The node density against the fixed density**: `|ρ_i·(1/a) − (Bar/(bD) − R')| ≤ 5·2^{-ρ}`. -/

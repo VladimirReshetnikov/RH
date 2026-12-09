@@ -56,7 +56,6 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (S_mono)
 open GaussianDominantPairAlgebra (radiusPoint radius_congr)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
-open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (distanceBounded)
 open PrimeRemainderFractionalHarmonicLog (fractionalLog)
 open NodeCoefficientsRounding (round_bounds_at fact_dvd_fact)
@@ -80,9 +79,7 @@ theorem log_chain (sA sB D sAG sBG tA tB sA' sB' D' sAG' sBG' c c' bm am' Q : PT
     (b1 : Γ ⊢[PRAAx] le (sAG+tB) (tA+sBG)) (b2 : Γ ⊢[PRAAx] le (tA+sBG') (tB+sAG'+Q))
     (r3 : Γ ⊢[PRAAx] le sAG' (c'*sA'+am'*c')) (r4 : Γ ⊢[PRAAx] le (c'*sB') sBG') :
     Γ ⊢[PRAAx] le (c*D) (c'*D'+c'*am'+Q+c*bm) := by
-  have eDc : Γ ⊢[PRAAx] c*sA ≐ c*(sB+D) := congrMul (.eqRefl c) eD
-  have eDc' : Γ ⊢[PRAAx] c'*sA' ≐ c'*(sB'+D') := congrMul (.eqRefl c') eD'
-  ipra_le! with [eDc, eDc', r1, r2, b1, b2, r3, r4]
+  ipra_le! with [eD, eD', r1, r2, b1, b2, r3, r4]
 
 /-- Clearing the chain by `F F' M'` and the common denominator `G = cF = c'F'`. -/
 theorem cancel_log (w w' c c' F F' G M M' A Q : PTm n)
@@ -98,36 +95,25 @@ theorem log_close_one (a b m m' H H' : PTm n) (hb : Γ ⊢[PRAAx] le one b) (hab
     Γ ⊢[PRAAx] le (b*m'*(fractionalLog a b m (fact H)*fact H'))
       (b*m'*(fractionalLog a b m' (fact H')*fact H)+b*m'*(a*m')*fact H+fact H*fact H'+
         b*m*(b*m')*fact H') := by
-  have hL1 : Γ ⊢[PRAAx] le H (H+H'+m*(a*m')) := by ipra_le!
-  have hL2 : Γ ⊢[PRAAx] le H' (H+H'+m*(a*m')) := by ipra_le!
-  have hK1 : Γ ⊢[PRAAx] le (m'*(a*m)) (H+H'+m*(a*m')) := by ipra_le!
-  have hK2 : Γ ⊢[PRAAx] le (m*(a*m')) (H+H'+m*(a*m')) := by ipra_le!
-  have e1 : Γ ⊢[PRAAx] fact (H+H'+m*(a*m')) ≐ quo (fact (H+H'+m*(a*m'))) (fact H)*fact H :=
-    (fact_dvd_fact hL1).eqTrans (mul_comm _ _)
-  have e2 : Γ ⊢[PRAAx] fact (H+H'+m*(a*m')) ≐ quo (fact (H+H'+m*(a*m'))) (fact H')*fact H' :=
-    (fact_dvd_fact hL2).eqTrans (mul_comm _ _)
-  have hbm : Γ ⊢[PRAAx] le one (b*m) := positive_product _ _ hb hm
-  have hbm' : Γ ⊢[PRAAx] le one (b*m') := positive_product _ _ hb hm'
+  let L := H+H'+m*(a*m')
+  have e1 := (fact_dvd_fact (by ipra_le! using [L] : Γ ⊢[PRAAx] le H L)).eqTrans (mul_comm _ _)
+  have e2 := (fact_dvd_fact (by ipra_le! using [L] : Γ ⊢[PRAAx] le H' L)).eqTrans (mul_comm _ _)
   have R1 := round_bounds_at (Γ := Γ) (a*m) _ (fact H) _ e1
   have R2 := round_bounds_at (Γ := Γ) (b*m) _ (fact H) _ e1
   have R3 := round_bounds_at (Γ := Γ) (a*m') _ (fact H') _ e2
   have R4 := round_bounds_at (Γ := Γ) (b*m') _ (fact H') _ e2
-  have B1 := (LogRefinement.log_difference_bounds (Γ := Γ) (m := b*m) (X := a*m) (K := m')
-    (L := H+H'+m*(a*m')) (Common.pos_of_one_le hbm) (mul_le_mul_right m hab)
-    (Common.pos_of_one_le hm') hK1).andE₁
-  have B2 := (LogRefinement.log_difference_bounds (Γ := Γ) (m := b*m') (X := a*m') (K := m)
-    (L := H+H'+m*(a*m')) (Common.pos_of_one_le hbm') (mul_le_mul_right m' hab)
-    (Common.pos_of_one_le hm) hK2).andE₂
-  have t1 : Γ ⊢[PRAAx] S (m'*(a*m)) (fact (H+H'+m*(a*m'))) ≐ S (m*(a*m')) (fact (H+H'+m*(a*m'))) :=
-    congrAp2 (sumF hB) (by ipra_ring) (.eqRefl _)
-  have t2 : Γ ⊢[PRAAx] S (m'*(b*m)) (fact (H+H'+m*(a*m'))) ≐ S (m*(b*m')) (fact (H+H'+m*(a*m'))) :=
-    congrAp2 (sumF hB) (by ipra_ring) (.eqRefl _)
-  have B1' := le_congr (congrAdd (.eqRefl _) t2) (congrAdd t1 (.eqRefl _)) B1
-  have chain := log_chain _ _ _ _ _ _ _ _ _ _ _ _ _ _ (b*m) (a*m') _
-    (log_split a b m (fact H) hab) (log_split a b m' (fact H') hab)
-    R1.andE₁ R2.andE₂ B1' B2 R3.andE₂ R4.andE₁
+  have hbm' : Γ ⊢[PRAAx] b*m' ≐ succ (pred (b*m')) := by ipra_pos [hb, hm']
+  have B1 := (LogRefinement.log_difference_bounds (Γ := Γ) (m := b*m) (X := a*m) (K := m') (L := L)
+    (by ipra_pos [hb, hm]) (mul_le_mul_right m hab) (by ipra_pos [hm']) (by ipra_le! using [L])).andE₁
+  have B2 := (LogRefinement.log_difference_bounds (Γ := Γ) (m := b*m') (X := a*m') (K := m) (L := L)
+    hbm' (mul_le_mul_right m' hab) (by ipra_pos [hm]) (by ipra_le! using [L])).andE₂
+  have B1' := le_congr (congrAdd (.eqRefl _) (congrAp2 (sumF hB) (by ipra_ring : Γ ⊢[PRAAx] m'*(b*m) ≐ m*(b*m')) (.eqRefl _)))
+    (congrAdd (congrAp2 (sumF hB) (by ipra_ring : Γ ⊢[PRAAx] m'*(a*m) ≐ m*(a*m')) (.eqRefl _)) (.eqRefl _)) B1
   exact cancel_log _ _ _ _ (fact H) (fact H') _ (b*m) (b*m') (a*m') _
-    (GammaEulerMesh.factorial_positive _) e1 e2 (Division.quo_mul_le (Common.pos_of_one_le hbm')) chain
+    (GammaEulerMesh.factorial_positive _) e1 e2 (Division.quo_mul_le hbm')
+    (log_chain _ _ _ _ _ _ _ _ _ _ _ _ _ _ (b*m) (a*m') _
+      (log_split a b m (fact H) hab) (log_split a b m' (fact H') hab)
+      R1.andE₁ R2.andE₂ B1' B2 R3.andE₂ R4.andE₁)
 
 /-- **The two log numerators, cleared**: `bm·bm'·|D F' − D' F| ≤ logError`. -/
 theorem log_close_cleared (a b m m' H H' : PTm n) (hb : Γ ⊢[PRAAx] le one b) (hab : Γ ⊢[PRAAx] le b a)
@@ -135,10 +121,9 @@ theorem log_close_cleared (a b m m' H H' : PTm n) (hb : Γ ⊢[PRAAx] le one b) 
     Γ ⊢[PRAAx] le (b*m*(b*m')*(fractionalLog a b m (fact H)*fact H'))
         (b*m*(b*m')*(fractionalLog a b m' (fact H')*fact H)+logError a b m m' (fact H) (fact H')) ⋏
       le (b*m*(b*m')*(fractionalLog a b m' (fact H')*fact H))
-        (b*m*(b*m')*(fractionalLog a b m (fact H)*fact H')+logError a b m m' (fact H) (fact H')) := by
-  have A := mul_le_mul_left (b*m) (log_close_one a b m m' H H' hb hab hm hm')
-  have B := mul_le_mul_left (b*m') (log_close_one a b m' m H' H hb hab hm' hm)
-  exact .andI (by ipra_le! with [A] using [logError]) (by ipra_le! with [B] using [logError])
+        (b*m*(b*m')*(fractionalLog a b m (fact H)*fact H')+logError a b m m' (fact H) (fact H')) :=
+  .andI (by ipra_le! with [mul_le_mul_left (b*m) (log_close_one a b m m' H H' hb hab hm hm')] using [logError])
+    (by ipra_le! with [mul_le_mul_left (b*m') (log_close_one a b m' m H' H hb hab hm' hm)] using [logError])
 
 /-- **The two log terms**: `|D/(bhF) − D'/(bhF')| ≤ logError/(bm·bm'·F·F'·b·h)`. -/
 theorem log_close (a b m m' H H' h : PTm n) (hb : Γ ⊢[PRAAx] le one b) (hab : Γ ⊢[PRAAx] le b a)
@@ -147,14 +132,11 @@ theorem log_close (a b m m' H H' h : PTm n) (hb : Γ ⊢[PRAAx] le one b) (hab :
       (radiusPoint (fractionalLog a b m' (fact H')) (b*h*fact H'))
       (logError a b m m' (fact H) (fact H')) (b*m*(b*m')*fact H*fact H'*b*h) := by
   have c := log_close_cleared a b m m' H H' hb hab hm hm'
-  have hF : Γ ⊢[PRAAx] le one (fact H) := GammaEulerMesh.factorial_positive _
-  have hF' : Γ ⊢[PRAAx] le one (fact H') := GammaEulerMesh.factorial_positive _
-  have d := cleared_distance (fractionalLog a b m (fact H)) (fractionalLog a b m' (fact H'))
-    (fact H) one (fact H') one b h (b*m) (b*m') (logError a b m m' (fact H) (fact H'))
-    hF (le_refl one) hF' (le_refl one) hb hh (positive_product _ _ hb hm) (positive_product _ _ hb hm')
-    (by ipra_le! with [c.andE₁]) (by ipra_le! with [c.andE₂])
   exact distance_congr (radius_congr (.eqRefl _) (by ipra_ring)) (radius_congr (.eqRefl _) (by ipra_ring))
-    (.eqRefl _) (by ipra_ring) d
+    (.eqRefl _) (by ipra_ring) (cleared_distance (fractionalLog a b m (fact H)) (fractionalLog a b m' (fact H'))
+      (fact H) one (fact H') one b h (b*m) (b*m') (logError a b m m' (fact H) (fact H'))
+      (GammaEulerMesh.factorial_positive _) (le_refl one) (GammaEulerMesh.factorial_positive _) (le_refl one)
+      hb hh (by ipra_pos [hb, hm]) (by ipra_pos [hb, hm']) (by ipra_le! with [c.andE₁]) (by ipra_le! with [c.andE₂]))
 
 /-- **The two log terms within `2^{-ρ}`**, with `T = 8·(k + 1)·V`: from `a ≤ k b`, `T ≤ bm`, `T ≤ bm'`,
 `bm·(k + 1)·T ≤ F`, `bm'·(k + 1)·T ≤ F'`. -/
@@ -167,38 +149,12 @@ theorem log_small (a b m m' H H' h k V : PTm n) (hb : Γ ⊢[PRAAx] le one b) (h
     (hF' : Γ ⊢[PRAAx] le (b*m'*(succ k*(num 8*(succ k*V)))) (fact H')) :
     Γ ⊢[PRAAx] distanceBounded (radiusPoint (fractionalLog a b m (fact H)) (b*h*fact H))
       (radiusPoint (fractionalLog a b m' (fact H')) (b*h*fact H')) one V := by
-  have hF1 : Γ ⊢[PRAAx] le one (fact H) := GammaEulerMesh.factorial_positive _
-  have hF1' : Γ ⊢[PRAAx] le one (fact H') := GammaEulerMesh.factorial_positive _
-  have hbm : Γ ⊢[PRAAx] le one (b*m) := positive_product _ _ hb hm
-  have hbm' : Γ ⊢[PRAAx] le one (b*m') := positive_product _ _ hb hm'
-  have hDen : Γ ⊢[PRAAx] le one (b*m*(b*m')*fact H*fact H'*b*h) :=
-    positive_product _ _ (positive_product _ _ (positive_product _ _ (positive_product _ _
-      (positive_product _ _ hbm hbm') hF1) hF1') hb) hh
-  have g1 : Γ ⊢[PRAAx] le (b*m*(b*m')*(num 8*(succ k*V))*(a*(m'*fact H)))
-      (b*m*(b*m')*(num 8*(succ k*V))*(k*b*(m'*fact H))) :=
-    mul_le_mul_left _ (mul_le_mul_right _ hak)
-  have g2 : Γ ⊢[PRAAx] le (b*m*(b*m')*(num 8*(succ k*V))*(a*(m*fact H')))
-      (b*m*(b*m')*(num 8*(succ k*V))*(k*b*(m*fact H'))) :=
-    mul_le_mul_left _ (mul_le_mul_right _ hak)
-  have g3 : Γ ⊢[PRAAx] le (b*m*(b*m')*fact H*(b*m'*(succ k*(num 8*(succ k*V)))))
-      (b*m*(b*m')*fact H*fact H') := mul_le_mul_left _ hF'
-  have g4 : Γ ⊢[PRAAx] le (b*m*(b*m')*fact H'*(b*m*(succ k*(num 8*(succ k*V)))))
-      (b*m*(b*m')*fact H'*fact H) := mul_le_mul_left _ hF
-  have g5 : Γ ⊢[PRAAx] le (b*m*fact H*fact H'*(num 8*(succ k*V))) (b*m*fact H*fact H'*(b*m')) :=
-    mul_le_mul_left _ hT'
-  have g6 : Γ ⊢[PRAAx] le (b*m'*fact H*fact H'*(num 8*(succ k*V))) (b*m'*fact H*fact H'*(b*m)) :=
-    mul_le_mul_left _ hT
-  have ET : Γ ⊢[PRAAx] le (logError a b m m' (fact H) (fact H')*(num 8*(succ k*V)))
-      (num 4*(b*m*(b*m')*fact H*fact H')) := by
-    ipra_le! with [g1, g2, g3, g4, g5, g6] using [logError]
-  have k1 : Γ ⊢[PRAAx] le (logError a b m m' (fact H) (fact H')*V*one)
-      (logError a b m m' (fact H) (fact H')*V*succ k) := mul_le_mul_left _ (Common.one_le_succ k)
-  have q : Γ ⊢[PRAAx] le (b*m*(b*m')*fact H*fact H'*one) (b*m*(b*m')*fact H*fact H'*(b*h)) :=
-    mul_le_mul_left _ (positive_product _ _ hb hh)
-  have hP : Γ ⊢[PRAAx] le one (b*m*(b*m')*fact H*fact H') :=
-    positive_product _ _ (positive_product _ _ (positive_product _ _ hbm hbm') hF1) hF1'
-  exact distance_radius_mono _ _ _ _ _ _ hDen hV (by ipra_le! with [ET, k1, q, hP])
-    (log_close a b m m' H H' h hb hab hm hm' hh)
+  refine distance_radius_mono _ _ _ _ _ _ ?_ hV ?_ (log_close a b m m' H H' h hb hab hm hm' hh)
+  · ipra_pos [hb, hm, hm', hh] using [fact]
+  · have ET : Γ ⊢[PRAAx] le (logError a b m m' (fact H) (fact H')*(num 8*(succ k*V)))
+        (num 4*(b*m*(b*m')*fact H*fact H')) := by
+      ipra_le! with [hak, hF', hF, hT', hT] using [logError]
+    ipra_le! with [ET, (by ipra_pos [hb, hh] : Γ ⊢[PRAAx] le one (b*h))]
 
 #print axioms log_close_one
 #print axioms log_close_cleared

@@ -45,10 +45,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.NodeDensityFixedSource
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.Products (fact)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianExponentialReference (unit_monotone)
 open GaussianRationalMetric (distanceBounded)
-open PrimeRemainderDyadicLaplaceQuadrature (Grid integerCutoff)
+open PrimeRemainderDyadicLaplaceQuadrature (Grid)
 open PrimeRemainderHarmonicBound (SmoothingData)
 open PrimeRemainderCenterCofinality (centerClock)
 open PrimeRemainderCenterName (source)
@@ -119,12 +119,10 @@ theorem fixed_centre_stage (s₁ : Inputs) (y r q J : PTm n)
     (hExt₁ : Γ ⊢[PRAAx] le (unit (unit r)) (scalarAt s₁.externalCutoff y))
     (hq : Γ ⊢[PRAAx] scalarAt s₁.leftModulus y ≐ q) (hJ : Γ ⊢[PRAAx] scalarAt s₁.length y ≐ J) :
     Γ ⊢[PRAAx] le (centerClock r q J) (scalarAt (centerStage s₁ s₁.leftModulus) y) := by
-  have stage := config_centre_stage s₁ s₁.leftModulus y r ha₁ hExt₁
-  have eq : Γ ⊢[PRAAx] centerClock r (scalarAt s₁.leftModulus y) (scalarAt s₁.length y) ≐ centerClock r q J := by
-    ipra_congr (centerClock (var 0) (var 1) (var 2) : PTm 3)
-      with [(Prf.eqRefl r : Γ ⊢[PRAAx] r ≐ r), hq, hJ]
-      using [NodeCentresStage.subst_centerClock]
-  exact le_congr eq (.eqRefl _) stage
+  refine le_congr ?_ (.eqRefl _) (config_centre_stage s₁ s₁.leftModulus y r ha₁ hExt₁)
+  ipra_congr (centerClock (var 0) (var 1) (var 2) : PTm 3)
+    with [(Prf.eqRefl r : Γ ⊢[PRAAx] r ≐ r), hq, hJ]
+    using [NodeCentresStage.subst_centerClock]
 
 /-- **The centre observation of `s₁` at `y`** reads the centre at the modulus, twist and length of
 the nodes. -/
@@ -133,14 +131,13 @@ theorem fixed_read (s₁ : Inputs) (y q d J : PTm n)
     (hJ : Γ ⊢[PRAAx] scalarAt s₁.length y ≐ J) :
     Γ ⊢[PRAAx] scalarAt (fixedObservation s₁) y ≐
       center (scalarAt (centerStage s₁ s₁.leftModulus) y) q d J (table q d) := by
-  let t := scalarAt (centerStage s₁ s₁.leftModulus) y
-  have hRead0 : Γ ⊢[PRAAx] center t (scalarAt s₁.leftModulus y) (scalarAt s₁.twist y) (scalarAt s₁.length y)
-      (table (scalarAt s₁.leftModulus y) (scalarAt s₁.twist y)) ≐ center t q d J (table q d) := by
-    ipra_congr (center (var 0) (var 1) (var 2) (var 3) (table (var 1) (var 2)) : PTm 4)
-      with [(Prf.eqRefl t : Γ ⊢[PRAAx] t ≐ t), hq, hd, hJ]
-      using [subst_center, subst_twist_table]
   rw [original_center_at]
-  exact hRead0
+  let t := scalarAt (centerStage s₁ s₁.leftModulus) y
+  show Γ ⊢[PRAAx] center t (scalarAt s₁.leftModulus y) (scalarAt s₁.twist y) (scalarAt s₁.length y)
+      (table (scalarAt s₁.leftModulus y) (scalarAt s₁.twist y)) ≐ center t q d J (table q d)
+  ipra_congr (center (var 0) (var 1) (var 2) (var 3) (table (var 1) (var 2)) : PTm 4)
+    with [(Prf.eqRefl t : Γ ⊢[PRAAx] t ≐ t), hq, hd, hJ]
+    using [subst_center, subst_twist_table]
 
 /-- **The node centre against the fixed centre**: `|c_i/F_i − c'/F'| ≤ 3·2^{-ρ}`. -/
 theorem fixed_centre_close (g : Grid) (s₀ s₁ : Inputs) (N : PTm 1) (i x y r ρ : PTm n)
@@ -154,12 +151,10 @@ theorem fixed_centre_close (g : Grid) (s₀ s₁ : Inputs) (N : PTm 1) (i x y r 
     (hρr : Γ ⊢[PRAAx] le ρ r)
     (hF : Γ ⊢[PRAAx] le (unit ρ) (fact (scalarAt (nodeSource g s₀).horizon (nodeInput g i x))))
     (hF' : Γ ⊢[PRAAx] le (unit ρ) (fact (scalarAt (fixedSource s₁ N).horizon y))) :
-    Γ ⊢[PRAAx] distanceBounded (nodeCentre g s₀ i x) (fixedCentre s₁ y) (num 3) (unit ρ) := by
-  have ht := fixed_centre_stage s₁ y r _ _ ha₁ hExt₁ hq hJ
-  have hRead' := fixed_read s₁ y _ _ _ hq hd hJ
-  exact centre_small _ _ _ _ ρ r hF hρr hF'
+    Γ ⊢[PRAAx] distanceBounded (nodeCentre g s₀ i x) (fixedCentre s₁ y) (num 3) (unit ρ) :=
+  centre_small _ _ _ _ ρ r hF hρr hF'
     (node_centre_close g s₀ i x r (configuredSource s₁ s₁.leftModulus) (fixedObservation s₁) y _
-      srcF hExt ht hRead')
+      srcF hExt (fixed_centre_stage s₁ y r _ _ ha₁ hExt₁ hq hJ) (fixed_read s₁ y _ _ _ hq hd hJ))
 
 /-! ### The configuration of `s₀` frozen at one cutoff -/
 

@@ -73,7 +73,7 @@ open PrimeRemainderWindowIntegerSmoothing (at_cutoff_field)
 open SignedGammaWindowSelection.Grid (scalarAt)
 open NearRowsCofinal (movingConfig)
 open NearRowsBlockGrid (blockOrder lift liftInputs)
-open NodeSourceDensity (nodeInput nodeLog node_mesh later_log_floor)
+open NodeSourceDensity (nodeInput node_mesh later_log_floor)
 open NodeCoefficientsMesh (meshError)
 open NodeCoefficientsPrefix (hingeMass hingeWeight hinge_weight_at)
 open NodeCoefficientsNode (nodeSource node_mesh_floor)
@@ -101,8 +101,7 @@ theorem quo_le_dividend (F j : PTm n) : Γ ⊢[PRAAx] le (quo F j) F := by
 /-- One row of the hinge mass is at most `F·a`. -/
 theorem hinge_row (j a b F : PTm n) :
     Γ ⊢[PRAAx] le (inst2 (body hingeWeight) j (parameters one a b F)) (F*a) := by
-  have e := body_at (Γ := Γ) hingeWeight j one a b F
-  rw [hinge_weight_at] at e
+  have e := body_at (Γ := Γ) hingeWeight j one a b F; rw [hinge_weight_at] at e
   exact le_congr e.eqSymm (.eqRefl _) (le_congr (one_mul _).eqSymm (.eqRefl _)
     (Common.mul_le_mul (quo_le_dividend F j) (Common.monus_le_self a (b*j))))
 
@@ -129,40 +128,21 @@ theorem config_horizon_floor (c : Inputs) (z : PTm n) :
     Γ ⊢[PRAAx] le (GammaEulerConstantName.mesh (scalarAt (sourceStages c c.leftModulus).log z)*
         unit (scalarAt c.harmonicMin z))
       (fact (scalarAt (harmonicHorizon c) z)) := by
-  let M := GammaEulerConstantName.mesh (scalarAt (sourceStages c c.leftModulus).log z)
-  let A := scalarAt (sourceStages c c.leftModulus).arithmeticHorizon z
-  let S := scalarAt (commonGrid c).denominator z
-  let h := scalarAt c.harmonicMin z
-  let H := scalarAt (harmonicHorizon c) z
-  have hA1 : Γ ⊢[PRAAx] le (M*succ S) A := source_horizon_floor c c.leftModulus z
-  have hA2 : Γ ⊢[PRAAx] le h A := by
-    show Γ ⊢[PRAAx] le _
-      (scalarAt (laterHarmonicHorizon (sourceStages c c.leftModulus).log (commonGrid c).denominator _ _
-        c.harmonicMin) z)
-    rw [later_harmonic_at]
-    exact (harmonic_horizon_payments _ _ _ _ _).andE₁
-  have hM : Γ ⊢[PRAAx] le one M := GammaEulerConstantName.mesh_positive _
-  have hMS : Γ ⊢[PRAAx] le M (M*succ S) :=
-    le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left M (Common.one_le_succ _))
-  have hD : Γ ⊢[PRAAx] le (two*A) H := (doubled_harmonic_horizons_paid c z).andE₁
-  have hsum : Γ ⊢[PRAAx] le (M+h) H := by ipra_le! with [hA1, hA2, hMS, hD]
-  exact mul_pow_le_fact hM hsum
+  have hA2 : Γ ⊢[PRAAx] le (scalarAt c.harmonicMin z) (scalarAt (sourceStages c c.leftModulus).arithmeticHorizon z) := by
+    show Γ ⊢[PRAAx] le _ (scalarAt (laterHarmonicHorizon (sourceStages c c.leftModulus).log (commonGrid c).denominator _ _ c.harmonicMin) z)
+    rw [later_harmonic_at]; exact (harmonic_horizon_payments _ _ _ _ _).andE₁
+  refine mul_pow_le_fact (GammaEulerConstantName.mesh_positive _) ?_
+  ipra_le! with [source_horizon_floor (Γ := Γ) c c.leftModulus z, hA2,
+    (doubled_harmonic_horizons_paid (Γ := Γ) c z).andE₁]
 
 /-- **At every node the horizon factorial pays the node mesh times `2^{harmonicMin(s₀)(x)}`.** -/
 theorem node_horizon_pays (g : Grid) (s₀ : Inputs) (i x : PTm n) :
     Γ ⊢[PRAAx] le (scalarAt (nodeSource g s₀).mesh (nodeInput g i x)*unit (scalarAt s₀.harmonicMin x))
-      (fact (scalarAt (nodeSource g s₀).horizon (nodeInput g i x))) := by
-  let S := liftInputs s₀
-  let t := lift (blockOrder g)
-  let c := movingConfig S t
-  let k := integerCutoff g i x
-  have base := config_horizon_floor (Γ := Γ) c (pairT k x)
-  have eM : Γ ⊢[PRAAx] GammaEulerConstantName.mesh (scalarAt (sourceStages c c.leftModulus).log (pairT k x)) ≐
-      scalarAt (nodeSource g s₀).mesh (pairT k x) :=
-    (node_mesh S t (pairT k x)).eqSymm
-  have eH : Γ ⊢[PRAAx] unit (scalarAt c.harmonicMin (pairT k x)) ≐ unit (scalarAt s₀.harmonicMin x) :=
-    congrAp2 powF (at_cutoff_field s₀.harmonicMin k x) (.eqRefl two)
-  exact le_congr (congrMul eM eH) (.eqRefl _) base
+      (fact (scalarAt (nodeSource g s₀).horizon (nodeInput g i x))) :=
+  let S := liftInputs s₀; let t := lift (blockOrder g); let k := integerCutoff g i x
+  le_congr (congrMul (node_mesh S t (pairT k x)).eqSymm
+    (congrAp2 powF (at_cutoff_field s₀.harmonicMin k x) (.eqRefl two))) (.eqRefl _)
+    (config_horizon_floor (movingConfig S t) (pairT k x))
 
 /-! ### The prime error is small -/
 
@@ -174,19 +154,9 @@ theorem prime_small_core (M M' F F' K N a b k V hm : PTm n)
     (hF' : Γ ⊢[PRAAx] le (M'*(succ k*(num 8*(succ k*V)))) F')
     (hhm : Γ ⊢[PRAAx] le hm (succ k*(K*a))) :
     Γ ⊢[PRAAx] le (two*N*meshError M M' F F' k*hm*V) (M*M'*K*F*N*F'*a*b) := by
-  have p1 : Γ ⊢[PRAAx] le (M*M'*F*(M'*(succ k*(num 8*(succ k*V))))) (M*M'*F*F') := mul_le_mul_left _ hF'
-  have p2 : Γ ⊢[PRAAx] le (M*M'*F'*(M*(succ k*(num 8*(succ k*V))))) (M*M'*F'*F) := mul_le_mul_left _ hF
-  have p3 : Γ ⊢[PRAAx] le (M*F*F'*(num 8*(succ k*V))) (M*F*F'*M') := mul_le_mul_left _ hM'
-  have p4 : Γ ⊢[PRAAx] le (M'*F*F'*(num 8*(succ k*V))) (M'*F*F'*M) := mul_le_mul_left _ hM
   have ET : Γ ⊢[PRAAx] le (meshError M M' F F' k*(num 8*(succ k*V))) (num 4*(M*M'*F*F')) := by
-    ipra_le! with [p1, p2, p3, p4] using [meshError]
-  have q1 : Γ ⊢[PRAAx] le (two*N*meshError M M' F F' k*hm*V)
-      (two*N*meshError M M' F F' k*(succ k*(K*a))*V) :=
-    mul_le_mul_right V (mul_le_mul_left _ hhm)
-  have q3 : Γ ⊢[PRAAx] le (N*K*a*(meshError M M' F F' k*(num 8*(succ k*V))))
-      (N*K*a*(num 4*(M*M'*F*F'))) := mul_le_mul_left _ ET
-  have q4 : Γ ⊢[PRAAx] le (M*M'*K*F*N*F'*a*one) (M*M'*K*F*N*F'*a*b) := mul_le_mul_left _ hb
-  ipra_le! with [q1, q3, q4]
+    ipra_le! with [hF', hF, hM', hM] using [meshError]
+  ipra_le! with [hhm, mul_le_mul_left (N*K*a) ET, hb]
 
 /-- **The prime error at a node is at most `2^{-ρ}`** (`primeSmall` of
 `NodeCentresDensity.node_density_small`), from lower bounds on the free fields `logMin(s₀)` and
@@ -199,15 +169,11 @@ theorem node_prime_small (g : Grid) (s₀ : Inputs) (τ : SmoothingData) (i x Y 
     (hT' : Γ ⊢[PRAAx] le (num 8*(succ (integerCutoff g i x)*unit ρ)) (scalarAt τ.mesh Y))
     (hF' : Γ ⊢[PRAAx] le (scalarAt τ.mesh Y*(succ (integerCutoff g i x)*(num 8*(succ (integerCutoff g i x)*unit ρ))))
       (fact (scalarAt τ.horizon Y))) :
-    Γ ⊢[PRAAx] le (primeError g s₀ τ i x Y*unit ρ) (primeDen g s₀ τ i x Y) := by
-  let k := integerCutoff g i x
-  let X := nodeInput g i x
-  let M := scalarAt (nodeSource g s₀).mesh X
-  have hb : Γ ⊢[PRAAx] le one (nodeDen g x) := unit_positive (scalarAt g.gridClock x)
-  have hM : Γ ⊢[PRAAx] le (num 8*(succ k*unit ρ)) M := le_trans hT (node_mesh_floor g s₀ i x)
-  have hF : Γ ⊢[PRAAx] le (M*(succ k*(num 8*(succ k*unit ρ)))) (fact (scalarAt (nodeSource g s₀).horizon X)) :=
-    le_trans (mul_le_mul_left M hH) (node_horizon_pays g s₀ i x)
-  exact prime_small_core _ _ _ _ _ _ _ _ k (unit ρ) _ hb hM hT' hF hF'
+    Γ ⊢[PRAAx] le (primeError g s₀ τ i x Y*unit ρ) (primeDen g s₀ τ i x Y) :=
+  let k := integerCutoff g i x; let M := scalarAt (nodeSource g s₀).mesh (nodeInput g i x)
+  prime_small_core _ _ _ _ _ _ _ _ k (unit ρ) _ (unit_positive (scalarAt g.gridClock x))
+    (le_trans hT (node_mesh_floor g s₀ i x)) hT'
+    (le_trans (mul_le_mul_left M hH) (node_horizon_pays g s₀ i x)) hF'
     (hinge_mass_le (nodeNum g i x) (nodeDen g x) k (fact k))
 
 #print axioms quo_le_dividend

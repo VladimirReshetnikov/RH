@@ -63,7 +63,6 @@ open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_congr)
 open GaussianNamedDifference (difference_distance)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
-open GaussianRationalHorner (qmul positive_product)
 open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalRoundedPower (distance_mul_left_one)
 open PrimeRemainderCenterName (source)
@@ -79,7 +78,7 @@ open SignedGammaWindowSelection.Grid (scalarAt)
 open NearRowsBlockGrid (blockOrder lift liftInputs)
 open NodeSourceDensity (nodeLog nodeInput node_mesh log_floor)
 open NodeCoefficientsNode (nodeSource node_mesh_floor node_prime_part_close)
-open NodeCentresDensity (primeCentre nodeCentre primeError primeDen)
+open NodeCentresDensity (primeCentre nodeCentre primeDen)
 open NodeDensityFixedHorizon (node_horizon_pays node_prime_small)
 open NodeDensityFixedLog (log_small)
 open NodeDensityFixedSource (fixedSource fixedLog fixedCentre fixed_mesh fixed_mesh_floor fixed_log_floor
@@ -127,11 +126,8 @@ private theorem prime_den_positive (g : Grid) (s₀ : Inputs) (τ : SmoothingDat
     Γ ⊢[PRAAx] le one (primeDen g s₀ τ i x Y) := by
   have hb : Γ ⊢[PRAAx] le one (nodeDen g x) := unit_positive (scalarAt g.gridClock x)
   have ha : Γ ⊢[PRAAx] le one (nodeNum g i x) := le_trans hb (le_add_right _ _)
-  have hM : Γ ⊢[PRAAx] le one (scalarAt (nodeSource g s₀).mesh (nodeInput g i x)) :=
-    le_trans (GammaEulerConstantName.mesh_positive _) (node_mesh_floor g s₀ i x)
-  have f (H : PTm n) : Γ ⊢[PRAAx] le one (fact H) := GammaEulerMesh.factorial_positive H
-  exact positive_product _ _ (positive_product _ _ (positive_product _ _ (positive_product _ _
-    (positive_product _ _ (positive_product _ _ (positive_product _ _ hM hM') (f _)) (f _)) (f _)) (f _)) ha) hb
+  ipra_pos [le_trans (GammaEulerConstantName.mesh_positive _) (node_mesh_floor g s₀ i x), hM', ha, hb]
+    using [primeDen, fact]
 
 private theorem inverse_den_bounded (b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
     Γ ⊢[PRAAx] bounded (radiusPoint one b) one one :=
@@ -142,9 +138,7 @@ private theorem inverse_den_bounded (b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
 private theorem unit_le_horizon (M F k V : PTm n) (hV : Γ ⊢[PRAAx] le one V)
     (hM : Γ ⊢[PRAAx] le (num 8*(succ k*V)) M) (hF : Γ ⊢[PRAAx] le (M*(succ k*(num 8*(succ k*V)))) F) :
     Γ ⊢[PRAAx] le V F := by
-  have hT : Γ ⊢[PRAAx] le one (succ k*(num 8*(succ k*V))) := by ipra_le! with [hV]
-  have e : Γ ⊢[PRAAx] le (M*one) (M*(succ k*(num 8*(succ k*V)))) := mul_le_mul_left M hT
-  ipra_le! with [hM, hF, e, hV]
+  ipra_le! with [hM, hF, hV]
 
 /-! ### The remainder at a node against the fixed one -/
 
@@ -169,27 +163,15 @@ theorem node_remainder_fixed (g : Grid) (s₀ s₁ : Inputs) (N : PTm 1) (i x y 
     (hExt : Γ ⊢[PRAAx] le (unit (unit ρ)) (scalarAt s₀.externalCutoff x))
     (hExt₁ : Γ ⊢[PRAAx] le (unit (unit ρ)) (scalarAt s₁.externalCutoff y)) :
     Γ ⊢[PRAAx] distanceBounded (nodeRemainder g s₀ i x) (fixedRemainder g s₁ N i x y) (num 5) (unit ρ) := by
-  let S := liftInputs s₀
-  let t := lift (blockOrder g)
-  let τ := fixedSource s₁ N
-  let k := integerCutoff g i x
-  let a := nodeNum g i x
-  let b := nodeDen g x
-  let v := scalarAt g.gridClock x
-  let X := nodeInput g i x
-  let V := unit ρ
-  let T := num 8*(succ k*V)
-  let M := scalarAt (nodeSource g s₀).mesh X
-  let M' := scalarAt τ.mesh y
-  let p := scalarAt (nodeLog S t) X
-  let p' := scalarAt (fixedLog s₁) y
-  let H := scalarAt (nodeSource g s₀).horizon X
-  let H' := scalarAt τ.horizon y
+  let S := liftInputs s₀; let t := lift (blockOrder g); let τ := fixedSource s₁ N
+  let k := integerCutoff g i x; let a := nodeNum g i x; let b := nodeDen g x
+  let v := scalarAt g.gridClock x; let X := nodeInput g i x; let V := unit ρ; let T := num 8*(succ k*V)
+  let M := scalarAt (nodeSource g s₀).mesh X; let M' := scalarAt τ.mesh y
+  let p := scalarAt (nodeLog S t) X; let p' := scalarAt (fixedLog s₁) y
+  let H := scalarAt (nodeSource g s₀).horizon X; let H' := scalarAt τ.horizon y
   let h := phi (scalarAt (nodeSource g s₀).modulus X)
   have hV : Γ ⊢[PRAAx] le one V := unit_positive ρ
   have hb : Γ ⊢[PRAAx] le one b := unit_positive v
-  have hab : Γ ⊢[PRAAx] le b a := le_add_right _ _
-  have hak : Γ ⊢[PRAAx] le a (k*b) := (right_cutoff_bounds a b hb).andE₂.andE₁
   -- the node mesh and horizon
   have hM : Γ ⊢[PRAAx] le T M := le_trans hT (node_mesh_floor g s₀ i x)
   have hFM : Γ ⊢[PRAAx] le (M*(succ k*T)) (fact H) := le_trans (mul_le_mul_left M hH) (node_horizon_pays g s₀ i x)
@@ -198,41 +180,30 @@ theorem node_remainder_fixed (g : Grid) (s₀ s₁ : Inputs) (N : PTm 1) (i x y 
   have hFM' : Γ ⊢[PRAAx] le (M'*(succ k*T)) (fact H') := le_trans (mul_le_mul_left M' hH₁) (fixed_horizon_pays s₁ N y)
   have hM1' : Γ ⊢[PRAAx] le one M' := le_trans (GammaEulerConstantName.mesh_positive _) (fixed_mesh_floor s₁ N y)
   -- the prime part
-  have prime := node_prime_part_close g s₀ τ i x y hd hq hM1' cap
-  have small := node_prime_small g s₀ τ i x y ρ hT hH hM' hFM'
-  have prime' : Γ ⊢[PRAAx] distanceBounded (normalizedPrefix (nodeSource g s₀) a b k X)
-      (normalizedPrefix τ a b k y) one V :=
-    distance_radius_mono _ _ _ _ _ _ (prime_den_positive g s₀ τ i x y hM1') hV
-      (le_congr (.eqRefl _) (one_mul _).eqSymm small) prime
+  have prime' := distance_radius_mono _ _ _ _ one V (prime_den_positive g s₀ τ i x y hM1') hV
+    (le_congr (.eqRefl _) (one_mul _).eqSymm (node_prime_small g s₀ τ i x y ρ hT hH hM' hFM'))
+    (node_prime_part_close g s₀ τ i x y hd hq hM1' cap)
   -- the centres
-  have centre := fixed_centre_close g s₀ s₁ N i x y ρ ρ hq hd hJ ha₁ srcF hExt hExt₁ (le_refl ρ)
-    (unit_le_horizon M (fact H) k V hV hM hFM) (unit_le_horizon M' (fact H') k V hV hM' hFM')
-  have scaled := distance_mul_left_one hV (inverse_den_bounded b hb) centre
-  have pc := difference_distance _ _ _ _ _ _ _ hV prime' scaled
+  have pc := difference_distance _ _ _ _ _ _ _ hV prime' (distance_mul_left_one hV (inverse_den_bounded b hb)
+    (fixed_centre_close g s₀ s₁ N i x y ρ ρ hq hd hJ ha₁ srcF hExt hExt₁ (le_refl ρ)
+      (unit_le_horizon M (fact H) k V hV hM hFM) (unit_le_horizon M' (fact H') k V hV hM' hFM')))
   -- the log terms
-  have hvp : Γ ⊢[PRAAx] le v p :=
-    le_trans hv (le_congr (at_cutoff_field s₀.logMin k x) (.eqRefl _) (log_floor S t X))
-  have hvp' : Γ ⊢[PRAAx] le v p' := le_trans hv₁ (fixed_log_floor s₁ y)
-  have dm := dyadic_mesh_factor p v hvp
-  have dm' := dyadic_mesh_factor p' v hvp'
+  have dm := dyadic_mesh_factor p v (le_trans hv (le_congr (at_cutoff_field s₀.logMin k x) (.eqRefl _) (log_floor S t X)))
+  have dm' := dyadic_mesh_factor p' v (le_trans hv₁ (fixed_log_floor s₁ y))
   have eM : Γ ⊢[PRAAx] b*meshFactor p v ≐ M := dm.andE₂.eqSymm.eqTrans (node_mesh S t X).eqSymm
   have eM' : Γ ⊢[PRAAx] b*meshFactor p' v ≐ M' := dm'.andE₂.eqSymm.eqTrans (fixed_mesh s₁ N y).eqSymm
-  have hqx : Γ ⊢[PRAAx] le one (scalarAt (nodeSource g s₀).modulus X) :=
-    le_congr (.eqRefl _) (at_cutoff_field s₀.leftModulus k x).eqSymm srcF.andE₁
   have eq : Γ ⊢[PRAAx] scalarAt τ.modulus y ≐ scalarAt (nodeSource g s₀).modulus X :=
     hq.eqTrans (at_cutoff_field s₀.leftModulus k x).eqSymm
-  have eh : Γ ⊢[PRAAx] phi (scalarAt τ.modulus y) ≐ h := congrAp2 (sumF totBody) eq eq
-  have log := log_small a b (meshFactor p v) (meshFactor p' v) H H' h k V hb hab hak dm.andE₁ dm'.andE₁
-    (totient_positive _ hqx) hV
-    (le_congr (.eqRefl _) eM.eqSymm hM) (le_congr (.eqRefl _) eM'.eqSymm hM')
-    (le_congr (congrMul eM.eqSymm (.eqRefl _)) (.eqRefl _) hFM)
-    (le_congr (congrMul eM'.eqSymm (.eqRefl _)) (.eqRefl _) hFM')
-  have log' : Γ ⊢[PRAAx] distanceBounded (radiusPoint (fractionalLog a b (meshFactor p v) (fact H)) (b*h*fact H))
-      (radiusPoint (fractionalLog a b (meshFactor p' v) (fact H')) (b*phi (scalarAt τ.modulus y)*fact H')) one V :=
-    distance_congr (.eqRefl _) (radius_congr (.eqRefl _) (congrMul (congrMul (.eqRefl b) eh.eqSymm) (.eqRefl _)))
-      (.eqRefl _) (.eqRefl _) log
-  have total := difference_distance _ _ _ _ _ _ _ hV pc log'
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _) total
+  have log' := distance_congr (.eqRefl _)
+    (radius_congr (.eqRefl _) (congrMul (congrMul (.eqRefl b) (congrAp2 (sumF totBody) eq eq).eqSymm) (.eqRefl _)))
+    (.eqRefl _) (.eqRefl _) (log_small a b (meshFactor p v) (meshFactor p' v) H H' h k V hb
+      (le_add_right _ _) (right_cutoff_bounds a b hb).andE₂.andE₁ dm.andE₁ dm'.andE₁
+      (totient_positive _ (le_congr (.eqRefl _) (at_cutoff_field s₀.leftModulus k x).eqSymm srcF.andE₁)) hV
+      (le_congr (.eqRefl _) eM.eqSymm hM) (le_congr (.eqRefl _) eM'.eqSymm hM')
+      (le_congr (congrMul eM.eqSymm (.eqRefl _)) (.eqRefl _) hFM)
+      (le_congr (congrMul eM'.eqSymm (.eqRefl _)) (.eqRefl _) hFM'))
+  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
+    (difference_distance _ _ _ _ _ _ _ hV pc log')
 
 /-- **The node density against the fixed density**: `|(Bar/(bD) − R_i) − (Bar/(bD) − R')| ≤ 5·2^{-ρ}`. -/
 theorem node_density_fixed (g : Grid) (s₀ s₁ : Inputs) (N : PTm 1) (i x y ρ : PTm n)
@@ -257,10 +228,10 @@ theorem node_density_fixed (g : Grid) (s₀ s₁ : Inputs) (N : PTm 1) (i x y ρ
     Γ ⊢[PRAAx] distanceBounded (qsub (barrierAt g i x) (nodeRemainder g s₀ i x))
       (qsub (barrierAt g i x) (fixedRemainder g s₁ N i x y)) (num 5) (unit ρ) := by
   have hV : Γ ⊢[PRAAx] le one (unit ρ) := unit_positive ρ
-  have r := node_remainder_fixed g s₀ s₁ N i x y ρ hq hd hJ ha₁ srcF cap hv hv₁ hT hT₁ hH hH₁ hExt hExt₁
-  have bar := GaussianRationalPowerDifference.distance_refl_zero (barrierAt g i x) (unit ρ) hV
   exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-    (difference_distance _ _ _ _ _ _ _ hV bar r)
+    (difference_distance _ _ _ _ _ _ _ hV
+      (GaussianRationalPowerDifference.distance_refl_zero (barrierAt g i x) (unit ρ) hV)
+      (node_remainder_fixed g s₀ s₁ N i x y ρ hq hd hJ ha₁ srcF cap hv hv₁ hT hT₁ hH hH₁ hExt hExt₁))
 
 /-- **The node density against the frozen source of `s₀`**: the fixed source of
 `frozenConfig s₀ n₀ t₀ = atNear s₀ n₀ t₀` read at the datum `x`; all hypotheses are on `s₀` at `x`. -/
