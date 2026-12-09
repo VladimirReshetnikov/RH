@@ -3,7 +3,7 @@ import IPRADerivations.Foundations.RuntimePermutationInverse
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueSums
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueZeroFold
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueUnitFold
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.RuntimeDeterminantSignReading
+import IPRADerivations.Analysis.LinearAlgebra.StandardModel.RuntimeDeterminantSignReading
 
 /-!
 # Determinant in the coded Hecke residue algebra

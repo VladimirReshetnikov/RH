@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Right.RetainedRightContourPoleQuadrature
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.StandardGaussianDistance
+import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianDistance
 
 /-! # Continuous margin from the literal right-strip mesh theorems -/
 

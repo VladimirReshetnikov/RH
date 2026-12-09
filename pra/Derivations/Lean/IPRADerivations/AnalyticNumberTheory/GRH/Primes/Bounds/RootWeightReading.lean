@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.StandardArithmetic
+import IPRADerivations.Foundations.StandardModel.StandardArithmetic
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.RootWeight
 import Mathlib.NumberTheory.LSeries.DirichletContinuation
 import Mathlib.Analysis.SpecialFunctions.Pow.Real

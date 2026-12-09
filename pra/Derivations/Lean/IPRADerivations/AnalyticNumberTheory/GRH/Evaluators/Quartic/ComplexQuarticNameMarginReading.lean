@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarticCauchyReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarticNameMargin
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.StandardGaussianDistance
+import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianDistance
 
 /-!
 # Standard-model reading of the scheduled quartic rectangle margin

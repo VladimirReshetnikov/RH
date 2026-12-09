@@ -2,7 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.Quarti
 import IPRADerivations.Foundations.BoundedSyntax
 import IPRADerivations.AnalyticNumberTheory.Primes.Elementary.Primes
 import IPRADerivations.DiophantineNumberTheory.Coprime
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.StandardArithmetic
+import IPRADerivations.Foundations.StandardModel.StandardArithmetic
 
 /-!
 # Exact common denominator for the report's signed-bin weights

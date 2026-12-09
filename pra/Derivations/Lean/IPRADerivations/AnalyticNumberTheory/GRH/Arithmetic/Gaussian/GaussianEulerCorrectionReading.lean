@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.GaussianEulerCorrectionUnitSamples
 import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.InflatedReportBoxMargin
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.StandardGaussianCoefficientError
+import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianCoefficientError
 
 /-!
 # Standard reading of the sampled Euler correction

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarticGridCertificate
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.StandardBoundedNumerals
+import IPRADerivations.Foundations.StandardModel.StandardBoundedNumerals
 
 /-!
 # Compile the original center tests over the finite quartic grid

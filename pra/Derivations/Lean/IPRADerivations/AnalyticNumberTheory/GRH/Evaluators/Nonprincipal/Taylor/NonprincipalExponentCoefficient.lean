@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootObservation
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.StandardEuclideanReading
+import IPRADerivations.Foundations.StandardModel.StandardEuclideanReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Taylor.NonprincipalTaylorCoefficientError
 
 /-!

@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorCoefficientProgram
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorApproximation
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.StandardGaussianFiniteFolds
+import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianFiniteFolds
 
 /-!
 # Exact reading of the finite quartic Taylor coefficient program

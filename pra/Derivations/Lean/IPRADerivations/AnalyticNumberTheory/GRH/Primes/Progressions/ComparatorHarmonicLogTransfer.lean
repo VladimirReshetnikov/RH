@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.ComparatorProgressionReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedReportScale
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.ComparatorHarmonicSmallDivisors
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.StandardBoundedNumerals
+import IPRADerivations.Foundations.StandardModel.StandardBoundedNumerals
 import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.WiderBoxReportEndpoint
 
 /-!

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.FiniteAlgebra.TerminalFiniteAlgebraEmbedding
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.RuntimeDeterminantPermutationReading
+import IPRADerivations.Analysis.LinearAlgebra.StandardModel.RuntimeDeterminantPermutationReading
 import IPRADerivations.Core.Fubini
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.PolyStep
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ModArith

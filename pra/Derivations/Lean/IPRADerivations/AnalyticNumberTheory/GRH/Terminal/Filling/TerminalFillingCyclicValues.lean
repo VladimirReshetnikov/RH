@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingCyclotomicReading
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.StandardEuclideanReading
+import IPRADerivations.Foundations.StandardModel.StandardEuclideanReading
 
 /-!
 # Primitive-recursive coefficients of the original unit samples

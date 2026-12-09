@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.LocalArithmetic.HeckeColengthIrreducibleSearch
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.StandardGaussianFiniteFolds
+import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianFiniteFolds
 
 /-!
 # Read the existing irreducibility bit as a finite divisibility test

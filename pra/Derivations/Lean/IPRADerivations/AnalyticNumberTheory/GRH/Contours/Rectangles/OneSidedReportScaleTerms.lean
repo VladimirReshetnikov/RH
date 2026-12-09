@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedReportScale
 import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.LiteralPrimeProductReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorBudgets
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.StandardEuclideanReading
+import IPRADerivations.Foundations.StandardModel.StandardEuclideanReading
 
 /-!
 # Executable terms for the report scales

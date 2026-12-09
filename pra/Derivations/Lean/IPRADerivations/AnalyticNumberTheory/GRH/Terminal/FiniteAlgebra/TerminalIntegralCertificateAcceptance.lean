@@ -1,5 +1,6 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.ComplexPhaseReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalSignedTableReading
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.StandardGaussianValueEquality
+import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianValueEquality
 
 /-!
 # Read the integral coefficient certificate in the standard model

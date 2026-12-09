@@ -1,6 +1,7 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Bordering.TerminalMarkedRankNumerals
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingDiagramGrid
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingRankReading
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.StandardBoundedNumerals
+import IPRADerivations.Foundations.StandardModel.StandardBoundedNumerals
 
 /-!
 # A shared Kronecker radix computed from the diagram

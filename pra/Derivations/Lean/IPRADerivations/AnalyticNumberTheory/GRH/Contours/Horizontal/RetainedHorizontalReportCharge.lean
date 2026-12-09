@@ -1,5 +1,6 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.ComplexPhaseReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.HarmonicLogReading
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.StandardGaussianFiniteFolds
+import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianFiniteFolds
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.HarmonicUpper
 import IPRADerivations.Analysis.Polynomials.RootFinding.Adequacy.GaussianRootSchedule
 import IPRADerivations.Analysis.Optimization.Convexity.Moduli.RationalConvexEndpointBudget

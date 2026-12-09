@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.ScanState
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.StandardEuclideanReading
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.StandardGaussianFiniteFolds
+import IPRADerivations.Foundations.StandardModel.StandardEuclideanReading
+import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianFiniteFolds
 import IPRADerivations.Foundations.BooleanizationCorollaries
 import Mathlib.Data.Nat.Totient
 import Mathlib.GroupTheory.OrderOfElement

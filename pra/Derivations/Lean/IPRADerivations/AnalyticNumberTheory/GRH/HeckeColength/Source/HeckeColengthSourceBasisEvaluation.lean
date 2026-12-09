@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthPackedMinor
 import IPRADerivations.Foundations.FiniteSetExponential
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.StandardArithmetic
+import IPRADerivations.Foundations.StandardModel.StandardArithmetic
 
 /-!
 # Evaluate an integral source word from the images of its basis

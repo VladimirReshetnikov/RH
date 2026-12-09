@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Bordering.TerminalMarkedRankNumerals
+import IPRADerivations.Foundations.StandardModel.StandardNumeralEvaluation
 import IPRADerivations.Foundations.BoundedSyntax
 
 /-!
@@ -14,7 +14,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.StandardBoundedNumerals
 open_ipra exports
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula bit bit_subst bounded_reflection)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
-open TerminalMarkedRankNumerals (prove_eq_at_numerals)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (prove_eq_at_numerals)
 
 set_option autoImplicit false
 

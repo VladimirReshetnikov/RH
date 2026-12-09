@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Smith.Elimination.HeckeColengthSmithExponentWord
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Smith.Elimination.HeckeColengthSmithEliminationExponent
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.StandardArithmetic
+import IPRADerivations.Foundations.StandardModel.StandardArithmetic
 
 /-! Read the exact emitted exponents and their total paid precision
 in the natural interpretation of the original Smith computation. -/

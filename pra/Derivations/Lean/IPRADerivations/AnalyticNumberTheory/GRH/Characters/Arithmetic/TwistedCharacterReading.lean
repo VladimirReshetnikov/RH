@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.StandardEuclideanReading
+import IPRADerivations.Foundations.StandardModel.StandardEuclideanReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RealCharDivisor
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.TwistTail
 import IPRADerivations.AnalyticNumberTheory.Zeta.OrderedDirichletSeries

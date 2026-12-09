@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.LocalArithmetic.HeckeColengthPaidScalarQuotient
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.StandardArithmetic
+import IPRADerivations.Foundations.StandardModel.StandardArithmetic
 import Mathlib.Data.ZMod.Basic
 
 /-! Read the actual paid scalar quotient at the source residue precision. -/

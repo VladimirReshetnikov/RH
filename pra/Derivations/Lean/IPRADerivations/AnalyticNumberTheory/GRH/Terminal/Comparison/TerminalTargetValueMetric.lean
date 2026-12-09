@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.FiniteAlgebra.TerminalFiniteRationalAlgebra
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.StandardEuclideanReading
+import IPRADerivations.Foundations.StandardModel.StandardEuclideanReading
 import Mathlib.LinearAlgebra.Matrix.Kronecker
 
 /-!

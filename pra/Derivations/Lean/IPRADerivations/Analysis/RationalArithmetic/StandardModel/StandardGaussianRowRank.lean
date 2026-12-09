@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.StandardGaussianFiniteFolds
+import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianFiniteFolds
 import IPRADerivations.Analysis.RationalArithmetic.Spans.RankAndAnnihilators.GaussianRationalRowIndependence
 import Mathlib.LinearAlgebra.LinearIndependent.Defs
 
@@ -28,9 +28,8 @@ open GaussianRationalAnnihilatorVector (input vector freeColumn free_correct ori
 open GaussianRationalHorner (qzero)
 open GaussianRationalSyntheticDivision (qone)
 open StandardArithmetic (holds_lt holds_le eval_eq_single)
-open StandardGaussian (readGaussian readGaussian_congr)
+open StandardGaussian (readGaussian readGaussian_congr read_qone read_qmul)
 open StandardGaussianFiniteFolds (read_sum eval_numeral read_eq_of_value_eq read_qzero)
-open ComplexPhaseReading (read_qone read_qmul)
 
 open scoped Fm BigOperators
 

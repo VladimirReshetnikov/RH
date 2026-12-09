@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Smith.Elimination.HeckeColengthSmithPaymentReading
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.StandardBoundedNumerals
+import IPRADerivations.Foundations.StandardModel.StandardBoundedNumerals
 
 /-! A payment equality in the same actual quotient basis gives the
 literal closed iPRA payment proof because both packed outputs are reduced. -/

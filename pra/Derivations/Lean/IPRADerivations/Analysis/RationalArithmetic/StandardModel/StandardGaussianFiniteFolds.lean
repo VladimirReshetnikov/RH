@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.ComplexPhaseReading
+import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussian
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianRationalFiniteSum
 import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.GaussianRationalFiniteProduct
 import Mathlib.Algebra.Polynomial.Coeff
 import Mathlib.Algebra.Polynomial.Eval.Defs
@@ -17,8 +18,8 @@ open LeanProofs.ConciseIPRA.PTm (app zero succ)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open StandardArithmetic (eval_zero eval_succ eval_inst2)
-open StandardGaussian (readGaussian readGaussian_subst readGaussian_congr read_ofGaussian readInteger_nat)
-open ComplexPhaseReading (read_qadd read_qmul read_qone)
+open StandardGaussian (readGaussian readGaussian_subst readGaussian_congr read_ofGaussian readInteger_nat
+  read_qadd read_qmul read_qone)
 open GaussianRationalHorner (qzero horner evaluate horner_zero horner_succ)
 open GaussianRationalFiniteProduct (qprod product_zero product_succ)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)

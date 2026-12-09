@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.ComparatorHarmonicProgressions
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.PrimePowerCutoffTableReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.LiteralPrimeProductReading
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.StandardEuclideanReading
+import IPRADerivations.Foundations.StandardModel.StandardEuclideanReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.HarmonicLogReading
 
 /-!

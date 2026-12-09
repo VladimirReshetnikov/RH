@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.StandardGaussianFiniteFolds
+import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.ComplexPhaseReading
+import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianFiniteFolds
 import IPRADerivations.Analysis.Polynomials.Coefficients.NamedCoefficients.GaussianCoefficientNameBounds
 import Mathlib.Analysis.SpecialFunctions.Complex.Arctan
 

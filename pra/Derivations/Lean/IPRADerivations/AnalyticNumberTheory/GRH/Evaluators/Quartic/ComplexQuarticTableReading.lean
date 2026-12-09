@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.ComplexPhaseReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarticPrecision
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.StandardGaussianDistance
+import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianDistance
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticCharacterReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.RootWeightReading
 

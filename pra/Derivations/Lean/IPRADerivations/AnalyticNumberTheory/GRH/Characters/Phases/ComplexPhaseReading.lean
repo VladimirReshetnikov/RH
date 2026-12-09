@@ -99,36 +99,12 @@ theorem read_recode (q : PTm k) (e : Fin k → Nat) :
   (read_code_fraction _ _ _ e (GaussianFastValueCut.recode_represents q) (raw_den_positive q)).trans (read_raw q e).symm
 
 theorem read_qmul (q r : PTm k) (e : Fin k → Nat) :
-    readGaussian (qmul q r) e = readGaussian q e * readGaussian r e := by
-  have h := GaussianRationalHorner.qmul_represents (Γ := []) q r _ _ _ _ (raw_den_positive q) (raw_den_positive r)
-    (raw_represents q) (raw_represents r)
-  have hp := GaussianRationalHorner.positive_product (Γ := []) _ _ (raw_den_positive q) (raw_den_positive r)
-  rw [read_code_fraction _ _ _ e h hp, readGaussianInteger_mul, eval_mul, Nat.cast_mul,
-    Complex.ofReal_mul, read_raw q e, read_raw r e, mul_div_mul_comm]
+    readGaussian (qmul q r) e = readGaussian q e * readGaussian r e :=
+  StandardGaussian.read_qmul q r e
 
 theorem read_qadd (q r : PTm k) (e : Fin k → Nat) :
-    readGaussian (qadd q r) e = readGaussian q e + readGaussian r e := by
-  let A := rawDen q
-  let B := rawDen r
-  have hA : ([] : List (Fm PTm k)) ⊢[PRAAx] le one A := raw_den_positive q
-  have hB : ([] : List (Fm PTm k)) ⊢[PRAAx] le one B := raw_den_positive r
-  have hp := GaussianRationalHorner.positive_product _ _ hA hB
-  have hq := GaussianRationalHorner.represents_rescale (Γ := []) q (rawGaussian q) A B (raw_represents q)
-  have hr := GaussianRationalHorner.represents_rescale (Γ := []) r (rawGaussian r) B A (raw_represents r)
-  have addRep := GaussianRationalHorner.qadd_represents q r _ _ (A*B) hp hq
-    (GaussianRationalHorner.represents_congr (.eqRefl _) (GaussianRootAlgebra.equal_refl _)
-      (LeanProofs.IPRA.mul_comm B A) hr)
-  rw [read_code_fraction _ _ _ e addRep hp, readGaussianInteger_add, readGaussianInteger_scale,
-    readGaussianInteger_scale, eval_mul, Nat.cast_mul, Complex.ofReal_mul, read_raw q e, read_raw r e]
-  have hapos : 0 < termValue A e := (holds_le _ _ e).1 (naturalTerms_sound hA e (by simp))
-  have hbpos : 0 < termValue B e := (holds_le _ _ e).1 (naturalTerms_sound hB e (by simp))
-  have ha : Complex.ofReal (termValue A e : ℝ) ≠ 0 :=
-    Complex.ofReal_ne_zero.mpr (by exact_mod_cast hapos.ne')
-  have hb : Complex.ofReal (termValue B e : ℝ) ≠ 0 :=
-    Complex.ofReal_ne_zero.mpr (by exact_mod_cast hbpos.ne')
-  change (_ * _ + _ * _) / (Complex.ofReal (termValue A e : ℝ) * Complex.ofReal (termValue B e : ℝ)) =
-    _ / Complex.ofReal (termValue A e : ℝ) + _ / Complex.ofReal (termValue B e : ℝ)
-  field_simp
+    readGaussian (qadd q r) e = readGaussian q e + readGaussian r e :=
+  StandardGaussian.read_qadd q r e
 
 theorem read_inst2 (C : PTm 2) (x y : PTm k) (e : Fin k → Nat) :
     readGaussian (inst2 C x y) e = readGaussian C ![termValue x e, termValue y e] := by
@@ -157,9 +133,8 @@ private theorem read_inverseFactorial (j : PTm k) (e : Fin k → Nat) :
   apply Complex.ext <;> simp [one]
 
 theorem read_qone (e : Fin k → Nat) :
-    readGaussian (GaussianRationalSyntheticDivision.qone : PTm k) e = 1 := by
-  rw [← readGaussian_congr e GaussianRationalPolynomialExponential.inverse_factorial_zero,
-    read_inverseFactorial, eval_zero, Nat.factorial_zero, Nat.cast_one, _root_.div_one]
+    readGaussian (GaussianRationalSyntheticDivision.qone : PTm k) e = 1 :=
+  StandardGaussian.read_qone e
 
 private theorem read_reciprocalOne (e : Fin k → Nat) : readGaussian (qone : PTm k) e = 1 := by
   rw [qone, ComplexLogarithmRemainder.oneCode, read_ofGaussian _ _ _ e (le_refl _),

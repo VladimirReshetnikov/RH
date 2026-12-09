@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.AggregateReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.PolyStep
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.StandardEuclideanReading
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.RuntimeDeterminantPermutationReading
+import IPRADerivations.Foundations.StandardModel.StandardEuclideanReading
+import IPRADerivations.Analysis.LinearAlgebra.StandardModel.RuntimeDeterminantPermutationReading
 import IPRADerivations.Analysis.Polynomials.Elimination.Vandermonde.GaussianRationalFiberVandermonde
 
 /-!

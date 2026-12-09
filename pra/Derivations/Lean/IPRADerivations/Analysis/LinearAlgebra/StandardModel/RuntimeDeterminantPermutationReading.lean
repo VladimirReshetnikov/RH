@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.StandardGaussianFiniteFolds
+import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianFiniteFolds
 import IPRADerivations.Analysis.Polynomials.Determinants.GaussianPolynomialDeterminant
 import Mathlib.Data.List.OfFn
 import Mathlib.Data.Nat.Digits.Lemmas

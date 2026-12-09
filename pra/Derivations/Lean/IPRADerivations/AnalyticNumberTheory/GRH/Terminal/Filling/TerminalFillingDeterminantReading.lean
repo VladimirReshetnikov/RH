@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.RuntimeDeterminantPermutationReading
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.RuntimeDeterminantSignReading
+import IPRADerivations.Analysis.LinearAlgebra.StandardModel.RuntimeDeterminantPermutationReading
+import IPRADerivations.Analysis.LinearAlgebra.StandardModel.RuntimeDeterminantSignReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingLeibnizReading
 import IPRADerivations.Algebra.MarkedKronecker
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic

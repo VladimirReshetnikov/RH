@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.StandardGaussian
+import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussian
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarDeterminant
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.GroupTheory.Perm.Sign

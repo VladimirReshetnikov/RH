@@ -1,6 +1,7 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.StandardGaussianFiniteFolds
+import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianFiniteFolds
 import IPRADerivations.Analysis.Polynomials.Coefficients.Norms.GaussianCoefficientL1
 import IPRADerivations.Analysis.Polynomials.RootFinding.Deflation.FactorTransport.GaussianFactorBudget
+import Mathlib.Analysis.Complex.Norm
 
 /-!
 # Standard-model reading of the Gaussian coefficient L1 budget
@@ -21,9 +22,8 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open StandardArithmetic
 open StandardGaussian (readInteger readInteger_mul readInteger_nat readRational read_represented
-  readRational_congr readGaussian)
+  readRational_congr readGaussian read_qadd)
 open StandardGaussianFiniteFolds (read_eq_of_value_eq eval_numeral bufferPolynomial polynomialPrefix)
-open ComplexPhaseReading (read_qadd)
 open RationalSupMetric (numeratorOf denominatorOf)
 open GaussianRationalL1 (qL1 scalarAbs)
 open GaussianRationalMetric (qnegative qsub)
@@ -227,7 +227,7 @@ private theorem norm_prefix_difference (C D : PTm n) (e : Fin n → ℕ)
       calc
         _ ≤ ‖u*x‖+‖v‖ := norm_add_le _ _
         _ ≤ ((∑ i ∈ Finset.range m, cost i)*R^m)*R+cost m := by
-          rw [norm_mul]
+          rw [Complex.norm_mul]
           exact _root_.add_le_add (mul_le_mul ih hx (norm_nonneg _) (mul_nonneg hsum (pow_nonneg hR₀ _))) hv
         _ ≤ ((∑ i ∈ Finset.range m, cost i)*R^m)*R+cost m*R^(m+1) :=
           _root_.add_le_add le_rfl (le_mul_of_one_le_right hcost hpow)

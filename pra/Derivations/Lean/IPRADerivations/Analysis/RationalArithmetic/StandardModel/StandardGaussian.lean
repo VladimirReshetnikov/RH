@@ -1,6 +1,9 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.StandardArithmetic
+import IPRADerivations.Foundations.StandardModel.StandardArithmetic
 import IPRADerivations.Analysis.Polynomials.Horner.GaussianRationalHorner
+import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianRationalL1
+import IPRADerivations.Analysis.Polynomials.Division.GaussianRationalSyntheticDivision
 import Mathlib.Data.Complex.Basic
+import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -127,5 +130,110 @@ theorem readGaussian_subst (q : PTm k) (σ : Fin k → PTm l) (e : Fin l → Nat
     readGaussian (Syn.subst σ q) e = readGaussian q (fun i => termValue (σ i) e) := by
   simp only [readGaussian, readRational, readInteger, numeratorOf, denominatorOf,
     ← subst_fstT, ← subst_sndT, ← PTm.subst_succ, term_subst]
+
+private theorem readInteger_add (x y : ZT k) (e : Fin k → Nat) :
+    readInteger (x+y) e = readInteger x e + readInteger y e := by
+  change (termValue (x.pos+y.pos) e : ℝ) - termValue (x.neg+y.neg) e = _
+  simp only [eval_add, Nat.cast_add, readInteger]
+  ring
+
+private theorem readInteger_neg (x : ZT k) (e : Fin k → Nat) :
+    readInteger (-x) e = -readInteger x e := by
+  change (termValue x.neg e : ℝ) - termValue x.pos e = _
+  unfold readInteger
+  ring
+
+private theorem readInteger_sub (x y : ZT k) (e : Fin k → Nat) :
+    readInteger (x-y) e = readInteger x e - readInteger y e := by
+  change readInteger (x + -y) e = _
+  rw [readInteger_add, readInteger_neg, sub_eq_add_neg]
+
+private noncomputable def readGaussianInteger (a : PTm k) (e : Fin k → Nat) : ℂ :=
+  ⟨readInteger (re a) e, readInteger (im a) e⟩
+
+private theorem readGaussianInteger_code (x y : ZT k) (e : Fin k → Nat) :
+    readGaussianInteger (code x y) e = ⟨readInteger x e, readInteger y e⟩ :=
+  Complex.ext (read_code x y e).1 (read_code x y e).2
+
+private theorem readGaussianInteger_mul (a b : PTm k) (e : Fin k → Nat) :
+    readGaussianInteger (ComplexLogarithmRemainder.mul a b) e =
+      readGaussianInteger a e * readGaussianInteger b e := by
+  rw [ComplexLogarithmRemainder.mul, readGaussianInteger_code, readInteger_sub, readInteger_add,
+    readInteger_mul, readInteger_mul, readInteger_mul, readInteger_mul]
+  rfl
+
+private theorem readGaussianInteger_add (a b : PTm k) (e : Fin k → Nat) :
+    readGaussianInteger (ComplexLogarithmRemainder.add a b) e =
+      readGaussianInteger a e + readGaussianInteger b e := by
+  rw [ComplexLogarithmRemainder.add, readGaussianInteger_code, readInteger_add, readInteger_add]
+  rfl
+
+private theorem readGaussianInteger_scale (d a : PTm k) (e : Fin k → Nat) :
+    readGaussianInteger (ComplexLogarithmRemainder.scale d a) e =
+      Complex.ofReal (termValue d e : ℝ) * readGaussianInteger a e := by
+  rw [ComplexLogarithmRemainder.scale, readGaussianInteger_code, readInteger_mul, readInteger_mul,
+    readInteger_nat]
+  exact Complex.ext (by simp [readGaussianInteger, Complex.mul_re]) (by simp [readGaussianInteger, Complex.mul_im])
+
+private theorem read_code_fraction_model (q a D : PTm k) (e : Fin k → Nat)
+    (h : naturalTerms.Holds (GaussianRationalHorner.represents q a D) e) (hD : 0 < termValue D e) :
+    readGaussian q e = readGaussianInteger a e / Complex.ofReal (termValue D e : ℝ) := by
+  rw [readGaussian_represented_model _ _ _ e h hD]
+  exact Complex.ext (by simp [readGaussianInteger]) (by simp [readGaussianInteger])
+
+private theorem read_code_fraction (q a D : PTm k) (e : Fin k → Nat)
+    (h : ([] : List (Fm PTm k)) ⊢[PRAAx] GaussianRationalHorner.represents q a D)
+    (hD : ([] : List (Fm PTm k)) ⊢[PRAAx] le one D) :
+    readGaussian q e = readGaussianInteger a e / Complex.ofReal (termValue D e : ℝ) :=
+  read_code_fraction_model q a D e (naturalTerms_sound h e (by simp))
+    ((holds_le _ _ e).1 (naturalTerms_sound hD e (by simp)))
+
+private theorem read_raw (q : PTm k) (e : Fin k → Nat) :
+    readGaussian q e = readGaussianInteger (GaussianRationalL1.rawGaussian q) e /
+      Complex.ofReal (termValue (GaussianRationalL1.rawDen q) e : ℝ) :=
+  read_code_fraction _ _ _ e (GaussianRationalL1.raw_represents q) (GaussianRationalL1.raw_den_positive q)
+
+theorem read_qmul (q r : PTm k) (e : Fin k → Nat) :
+    readGaussian (GaussianRationalHorner.qmul q r) e = readGaussian q e * readGaussian r e := by
+  have h := GaussianRationalHorner.qmul_represents (Γ := []) q r _ _ _ _
+    (GaussianRationalL1.raw_den_positive q) (GaussianRationalL1.raw_den_positive r)
+    (GaussianRationalL1.raw_represents q) (GaussianRationalL1.raw_represents r)
+  have hp := GaussianRationalHorner.positive_product (Γ := []) _ _
+    (GaussianRationalL1.raw_den_positive q) (GaussianRationalL1.raw_den_positive r)
+  rw [read_code_fraction _ _ _ e h hp, readGaussianInteger_mul, eval_mul, Nat.cast_mul,
+    Complex.ofReal_mul, read_raw q e, read_raw r e, mul_div_mul_comm]
+
+theorem read_qadd (q r : PTm k) (e : Fin k → Nat) :
+    readGaussian (GaussianRationalHorner.qadd q r) e = readGaussian q e + readGaussian r e := by
+  let A := GaussianRationalL1.rawDen q
+  let B := GaussianRationalL1.rawDen r
+  have hA : ([] : List (Fm PTm k)) ⊢[PRAAx] le one A := GaussianRationalL1.raw_den_positive q
+  have hB : ([] : List (Fm PTm k)) ⊢[PRAAx] le one B := GaussianRationalL1.raw_den_positive r
+  have hp := GaussianRationalHorner.positive_product _ _ hA hB
+  have hq := GaussianRationalHorner.represents_rescale (Γ := []) q (GaussianRationalL1.rawGaussian q) A B
+    (GaussianRationalL1.raw_represents q)
+  have hr := GaussianRationalHorner.represents_rescale (Γ := []) r (GaussianRationalL1.rawGaussian r) B A
+    (GaussianRationalL1.raw_represents r)
+  have addRep := GaussianRationalHorner.qadd_represents q r _ _ (A*B) hp hq
+    (GaussianRationalHorner.represents_congr (.eqRefl _) (GaussianRootAlgebra.equal_refl _)
+      (LeanProofs.IPRA.mul_comm B A) hr)
+  rw [read_code_fraction _ _ _ e addRep hp, readGaussianInteger_add, readGaussianInteger_scale,
+    readGaussianInteger_scale, eval_mul, Nat.cast_mul, Complex.ofReal_mul, read_raw q e, read_raw r e]
+  have hapos : 0 < termValue A e := (holds_le _ _ e).1 (naturalTerms_sound hA e (by simp))
+  have hbpos : 0 < termValue B e := (holds_le _ _ e).1 (naturalTerms_sound hB e (by simp))
+  have ha : Complex.ofReal (termValue A e : ℝ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr (by exact_mod_cast hapos.ne')
+  have hb : Complex.ofReal (termValue B e : ℝ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr (by exact_mod_cast hbpos.ne')
+  change (_ * _ + _ * _) / (Complex.ofReal (termValue A e : ℝ) * Complex.ofReal (termValue B e : ℝ)) =
+    _ / Complex.ofReal (termValue A e : ℝ) + _ / Complex.ofReal (termValue B e : ℝ)
+  field_simp
+
+theorem read_qone (e : Fin k → Nat) :
+    readGaussian (GaussianRationalSyntheticDivision.qone : PTm k) e = 1 := by
+  rw [GaussianRationalSyntheticDivision.qone, ComplexLogarithmRemainder.oneCode,
+    read_ofGaussian _ _ _ e (le_refl _), readInteger_nat, readInteger_nat, eval_zero,
+    Nat.cast_zero, _root_.zero_div]
+  apply Complex.ext <;> simp [one]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.StandardGaussian

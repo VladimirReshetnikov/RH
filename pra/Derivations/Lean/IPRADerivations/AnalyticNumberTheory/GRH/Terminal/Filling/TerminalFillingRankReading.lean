@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.StandardGaussianRowRank
+import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianRowRank
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Bordering.TerminalMarkedCoefficientBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingDiagramGrid
 

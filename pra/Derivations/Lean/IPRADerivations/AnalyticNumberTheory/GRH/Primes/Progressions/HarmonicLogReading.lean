@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.ComplexPhase
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.StandardGaussian
+import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussian
 import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 
 /-!

@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.LiteralRatioAlgebra
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.PrimePowerComparator
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.StandardGaussianFiniteFolds
+import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianFiniteFolds
 import IPRADerivations.AnalyticNumberTheory.Riemann.ArithmeticReading
 import Mathlib.Data.Nat.Log
 import Mathlib.Data.Nat.Sqrt

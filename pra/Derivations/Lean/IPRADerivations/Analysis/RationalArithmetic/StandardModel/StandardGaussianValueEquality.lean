@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.StandardGaussianFiniteFolds
+import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianFiniteFolds
 import IPRADerivations.Analysis.RationalArithmetic.Representations.GaussianRationalValueEquality
 
 /-!
@@ -15,9 +15,8 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
 open StandardArithmetic (eval_add holds_le)
-open StandardGaussian (readGaussian readInteger readGaussian_represented)
+open StandardGaussian (readGaussian readInteger readGaussian_represented read_qadd)
 open StandardGaussianFiniteFolds (read_eq_of_value_eq read_qzero)
-open ComplexPhaseReading (read_qadd)
 open ComplexLogarithmRemainder (re im)
 open GaussianRationalHorner (qzero)
 open GaussianTranslatedNonconstant (recode recode_eq)

@@ -1,7 +1,7 @@
 import IPRADerivations.Analysis.Polynomials.Taylor.GaussianTaylorSplitCore
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorSplitError
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorReturnedFactors
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.StandardGaussianCoefficientError
+import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianCoefficientError
 
 /-!
 # Value error of a successful tagged rational split
