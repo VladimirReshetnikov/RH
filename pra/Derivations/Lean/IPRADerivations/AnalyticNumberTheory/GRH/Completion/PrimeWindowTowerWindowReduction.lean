@@ -186,24 +186,15 @@ theorem tower_supply_of_strip_and_left (T : PTm 2)
                 (evaluate Hd (circlePoint J X w))))
             (evaluate (kernelTable p l d (circleCutoff p l d Tq)) w)) A one) :
     ([] : List (Fm PTm 4)) ⊢[PRAAx] towerSupply T := by
-  have h4 := context_four T
-  have he := context_level T
-  have hM : towerContext T ⊢[PRAAx] le two (var 1) :=
-    le_trans (le_congr (Common.mul_one_right two) (.eqRefl _) (mul_le_mul_left two Common.one_le_two))
-      (DiophantineNumberTheory.Coprime.dvd_le'
-        (Common.pos_of_one_le (Common.one_le_mul _ _ Common.one_le_two Common.one_le_two)) h4
-        (Common.pos_of_one_le (context_base T)))
+  have h4 := context_four T; have he := context_level T
+  have hM : towerContext T ⊢[PRAAx] le two (var 1) := by
+    ipra_le! with [DiophantineNumberTheory.Coprime.dvd_le'
+      (Common.pos_of_one_le (by ipra_pos : towerContext T ⊢[PRAAx] le one (two*two)))
+      h4 (Common.pos_of_one_le (context_base T))]
   have hq : towerContext T ⊢[PRAAx] le two (pw (var 1) (var 3)) :=
-    le_trans hM (le_congr (pw_one _) (.eqRefl _)
-      (pw_le_pw_exp (context_base T) (le_trans Common.one_le_two he)))
+    le_trans hM (le_congr (pw_one _) (.eqRefl _) (pw_le_pw_exp (context_base T) (le_trans Common.one_le_two he)))
   have hR2 : towerContext T ⊢[PRAAx] le two R :=
     le_trans (le_add_left two _) (le_trans (le_add_left (principalRadius (var 1) J) _) hR)
-  have hX4 : towerContext T ⊢[PRAAx] le (num 4) X := by ipra_le 2*sl hR2+sl hX
-  have mesh : towerContext T ⊢[PRAAx] le (num 4) (unit (beta (var 1) (var 3) J N g ρ)) := by
-    ipra_le 8*sl hR2+12+sl hb
-  have hLB : towerContext T ⊢[PRAAx]
-      le (pw two (var 4)*var 0) (pw two (var 4+pw (var 4) (var 2))) :=
-    le_congr (.eqRefl _) (pw_add _ _ _).eqSymm (mul_le_mul_left _ (context_start_upper T))
   refine tower_supply_of_tail_bound T A₀ J H N g ρ R Kt X (pw (var 4) (var 2)) (var 0) Us p l d Tq j
     A (tailCap (pw (var 1) (var 3)) Us) hM h4 he level large hg hUs hUg hH1 hH hR hX hb hd hj largeK
     (context_start_upper T) hLX pay₁ pay₂ pay₃ pay₄ pay₅ hA ?_ strip left
@@ -213,9 +204,10 @@ theorem tower_supply_of_strip_and_left (T : PTm 2)
   have up {φ : Fm PTm 5} (h : towerContext T ⊢[PRAAx] φ) : Δ ⊢[PRAAx] φ := h.wk.wk.wk
   exact displaced_tail_bound (var 1) (var 3) J H N g ρ
     (PrimeWindowTowerTransferRounding.imagIndex X b H w) X w Us (var 4) (var 0)
-    (var 4+pw (var 4) (var 2)) p l d Tq c₀ (up hH1) (up hq) (up hd) (up hX4) (up hUs)
-    (failing_point_unit _ J k u N X Hd p l d Tq A).wk.wk Prf.hyp0 (up mesh) (up meshUs)
-    (up (context_empty T)) (up (context_start_lower T)) (up hLB) (up hLX) (up curvature) (up shift)
-    (up width) (up gapUs) (up radius) (up payT) (up hTP)
+    (var 4+pw (var 4) (var 2)) p l d Tq c₀ (up hH1) (up hq) (up hd) (up (by ipra_le! with [hR2, hX]))
+    (up hUs) (failing_point_unit _ J k u N X Hd p l d Tq A).wk.wk Prf.hyp0
+    (up (by ipra_le! with [hR2, hb])) (up meshUs) (up (context_empty T)) (up (context_start_lower T))
+    (up (le_congr (.eqRefl _) (pw_add _ _ _).eqSymm (mul_le_mul_left _ (context_start_upper T))))
+    (up hLX) (up curvature) (up shift) (up width) (up gapUs) (up radius) (up payT) (up hTP)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerWindowReduction

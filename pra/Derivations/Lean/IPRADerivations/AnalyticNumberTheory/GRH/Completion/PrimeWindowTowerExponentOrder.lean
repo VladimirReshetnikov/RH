@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerExponentReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerTransferVertex
+import IPRADerivations.Core.AlgebraTactics
 
 /-!
 # The conditions of the absorption by the kernel as inequalities between natural numbers
@@ -135,164 +136,85 @@ theorem cut_conditions (p l d w v t δ b : PTm n) (hd : Γ ⊢[PRAAx] le one d)
     (Γ ⊢[PRAAx] positive (qnegative
       (qadd (qadd (tailExponent v t δ b) (point (tailExponent v t δ b)))
         (realExponent p l d w)))) := by
-  let c := exponentStage v t δ b
-  let A := logTop c t
-  let F := logBottom c t
-  let D := rawDen w
-  let σ := realTop w
-  let R := circleRadius p l d
-  let κ := p+two*d
-  let m := two*p+num 4*d+l
-  let e : Rep Γ := exponentRep v t δ b ht hb
-  let x : Rep Γ := e.plus e.bar
-  let r : Rep Γ := kernelRep p l d w hd
-  let z : Rep Γ := x.plus r
-  have hσ := natEq (real_top_eq w sign)
-  have hs : Groth.ι (Q.mk Γ (rePos w))-Groth.ι (Q.mk Γ (reNeg w)) = Groth.ι (Q.mk Γ σ) := by
-    simp only [Q.mk_add, map_add] at hσ
-    linear_combination hσ
+  let c := exponentStage v t δ b; let A := logTop c t; let F := logBottom c t
+  let D := rawDen w; let σ := realTop w; let R := circleRadius p l d
+  let κ := p+two*d; let m := two*p+num 4*d+l
+  let e : Rep Γ := exponentRep v t δ b ht hb; let x : Rep Γ := e.plus e.bar
+  let r : Rep Γ := kernelRep p l d w hd; let z : Rep Γ := x.plus r
+  let Ad := Groth.ι (Q.mk Γ A)*Groth.ι (Q.mk Γ δ); let Fb := Groth.ι (Q.mk Γ F)*Groth.ι (Q.mk Γ b)
+  let dD2 := Groth.ι (Q.mk Γ d)*Groth.ι (Q.mk Γ D)^2
+  let K := (2*Groth.ι (Q.mk Γ σ)*Groth.ι (Q.mk Γ κ)+Groth.ι (Q.mk Γ m)*Groth.ι (Q.mk Γ D))*(2*Groth.ι (Q.mk Γ σ))
+  have hAd : Nonneg Γ Ad := by dsimp [Ad]; ipra_nonneg
+  have hFb : Nonneg Γ Fb := by dsimp [Fb]; ipra_nonneg
+  have hdD2 : Nonneg Γ dD2 := by dsimp [dD2]; ipra_nonneg
+  have hK : Nonneg Γ K := by dsimp [K]; ipra_nonneg
   have hw : ZT.toZ Γ (ComplexLogarithmRemainder.re (GaussianRationalL1.rawGaussian w)) =
-      Groth.ι (Q.mk Γ σ) := hs
+      Groth.ι (Q.mk Γ σ) := by
+    have hσ := natEq (real_top_eq w sign); simp only [Q.mk_add, map_add] at hσ
+    change Groth.ι (Q.mk Γ (rePos w))-Groth.ι (Q.mk Γ (reNeg w)) = _; linear_combination hσ
   -- the exponent
-  have ere : ZT.toZ Γ (ComplexLogarithmRemainder.re e.a) =
-      -(Groth.ι (Q.mk Γ A)*Groth.ι (Q.mk Γ δ)) := by
-    simp only [e, exponentRep, Rep.cast, Rep.minus, Rep.times, Rep.fraction, re_neg, re_mul,
-      radiusNumerator, eval_re_code, eval_im_code, ZT.toZ_ofNat, Q.mk_zero, map_zero]
-    simp only [A, c]
-    ring
+  have ere : ZT.toZ Γ (ComplexLogarithmRemainder.re e.a) = -Ad := by
+    dsimp only [Ad, A, c]; simp only [e, exponentRep, Rep.cast, Rep.minus, Rep.times, Rep.fraction, re_neg, re_mul,
+      radiusNumerator, eval_re_code, eval_im_code, ZT.toZ_ofNat, Q.mk_zero, map_zero]; ring
   have eim : ZT.toZ Γ (ComplexLogarithmRemainder.im e.a) = 0 := by
     simp only [e, exponentRep, Rep.cast, Rep.minus, Rep.times, Rep.fraction, im_neg, im_mul,
-      radiusNumerator, eval_re_code, eval_im_code, ZT.toZ_ofNat, Q.mk_zero, map_zero]
-    ring
-  have eE : Groth.ι (Q.mk Γ e.E) = Groth.ι (Q.mk Γ F)*Groth.ι (Q.mk Γ b) := by
-    change Groth.ι (Q.mk Γ (F*b)) = _
-    rw [Q.mk_mul, map_mul]
+      radiusNumerator, eval_re_code, eval_im_code, ZT.toZ_ofNat, Q.mk_zero, map_zero]; ring
+  have eE : Groth.ι (Q.mk Γ e.E) = Fb := by dsimp only [Fb]; change Groth.ι (Q.mk Γ (F*b)) = _; rw [Q.mk_mul, map_mul]
   -- its double real part
-  have xre : ZT.toZ Γ (ComplexLogarithmRemainder.re x.a) =
-      -(2*(Groth.ι (Q.mk Γ A)*Groth.ι (Q.mk Γ δ))*(Groth.ι (Q.mk Γ F)*Groth.ι (Q.mk Γ b))) := by
-    simp only [x, Rep.plus, Rep.bar, re_add, re_scale, re_conjugate, ere, eE]
-    ring
+  have xre : ZT.toZ Γ (ComplexLogarithmRemainder.re x.a) = -(2*Ad*Fb) := by
+    simp only [x, Rep.plus, Rep.bar, re_add, re_scale, re_conjugate, ere, eE]; ring
   have xim : ZT.toZ Γ (ComplexLogarithmRemainder.im x.a) = 0 := by
-    simp only [x, Rep.plus, Rep.bar, im_add, im_scale, im_conjugate, eim]
-    ring
-  have xE : Groth.ι (Q.mk Γ x.E) = (Groth.ι (Q.mk Γ F)*Groth.ι (Q.mk Γ b))^2 := by
-    change Groth.ι (Q.mk Γ (e.E*e.E)) = _
-    rw [Q.mk_mul, map_mul, eE]
-    ring
+    simp only [x, Rep.plus, Rep.bar, im_add, im_scale, im_conjugate, eim]; ring
+  have xE : Groth.ι (Q.mk Γ x.E) = Fb^2 := by change Groth.ι (Q.mk Γ (e.E*e.E)) = _; rw [Q.mk_mul, map_mul, eE]; ring
   -- the kernel
-  have rre : ZT.toZ Γ (ComplexLogarithmRemainder.re r.a) =
-      Groth.ι (Q.mk Γ d)*Groth.ι (Q.mk Γ D)^2*
-        ((2*Groth.ι (Q.mk Γ σ)*Groth.ι (Q.mk Γ κ)+Groth.ι (Q.mk Γ m)*Groth.ι (Q.mk Γ D))*
-            (2*Groth.ι (Q.mk Γ σ))-4*(Groth.ι (Q.mk Γ d)*Groth.ι (Q.mk Γ D)^2)) := by
+  have rre : ZT.toZ Γ (ComplexLogarithmRemainder.re r.a) = dD2*(K-4*dD2) := by
+    dsimp only [dD2, K, κ, m, D]
     simp only [r, kernelRep, traceRep, Rep.plus, Rep.times, Rep.minus, Rep.bar, Rep.raw,
       Rep.fraction, Rep.natural, re_add, im_add, re_mul, im_mul, re_scale, im_scale, re_neg, im_neg,
       re_one, im_one, re_conjugate, im_conjugate, radiusNumerator, eval_re_code, eval_im_code,
-      ZT.toZ_ofNat, hw]
-    simp only [κ, m, D]
-    ipra_simps
-    ring
+      ZT.toZ_ofNat, hw]; ipra_simps; ring
   have rim : ZT.toZ Γ (ComplexLogarithmRemainder.im r.a) = 0 := by
     simp only [r, kernelRep, traceRep, Rep.plus, Rep.times, Rep.minus, Rep.bar, Rep.raw,
       Rep.fraction, Rep.natural, re_add, im_add, re_mul, im_mul, re_scale, im_scale, re_neg, im_neg,
       re_one, im_one, re_conjugate, im_conjugate, radiusNumerator, eval_re_code, eval_im_code,
-      ZT.toZ_ofNat, hw]
-    ipra_simps
-    ring
-  have rE : Groth.ι (Q.mk Γ r.E) = (Groth.ι (Q.mk Γ d)*Groth.ι (Q.mk Γ D)^2)^2 := by
-    change Groth.ι (Q.mk Γ (((d*(D*D))*d)*(D*D)*one)) = _
-    ipra_simps
-    ring
+      ZT.toZ_ofNat, hw]; ipra_simps; ring
+  have rE : Groth.ι (Q.mk Γ r.E) = dD2^2 := by
+    dsimp only [dD2]; change Groth.ι (Q.mk Γ (((d*(D*D))*d)*(D*D)*one)) = _; ipra_simps; ring
   -- their sum
-  have zre : ZT.toZ Γ (ComplexLogarithmRemainder.re z.a) =
-      -((Groth.ι (Q.mk Γ d)*Groth.ι (Q.mk Γ D)^2)*(Groth.ι (Q.mk Γ F)*Groth.ι (Q.mk Γ b))*
-        sl order) := by
+  have zre : ZT.toZ Γ (ComplexLogarithmRemainder.re z.a) = -(dD2*Fb*sl order) := by
     change ZT.toZ Γ (ComplexLogarithmRemainder.re
       (ComplexLogarithmRemainder.add (ComplexLogarithmRemainder.scale r.E x.a)
         (ComplexLogarithmRemainder.scale x.E r.a))) = _
-    rw [re_add, re_scale, re_scale, xre, rre, xE, rE, sl_def]
-    simp only [A, F, σ, D, κ, m, c]
-    ipra_simps
-    ring
+    rw [re_add, re_scale, re_scale, xre, rre, xE, rE, sl_def]; dsimp only [Ad, Fb, dD2, K, A, F, σ, D, κ, m, c]
+    ipra_simps; ring
   have zim : ZT.toZ Γ (ComplexLogarithmRemainder.im z.a) = 0 := by
-    simp only [z, Rep.plus, im_add, im_scale, xim, rim]
-    ring
-  have zE : Groth.ι (Q.mk Γ z.E) =
-      (Groth.ι (Q.mk Γ F)*Groth.ι (Q.mk Γ b))^2*(Groth.ι (Q.mk Γ d)*Groth.ι (Q.mk Γ D)^2)^2 := by
-    change Groth.ι (Q.mk Γ (x.E*r.E)) = _
-    rw [Q.mk_mul, map_mul, xE, rE]
-  have room : Groth.ι (Q.mk Γ R)*(Groth.ι (Q.mk Γ F)*Groth.ι (Q.mk Γ b)) =
-      2*(Groth.ι (Q.mk Γ A)*Groth.ι (Q.mk Γ δ))+4*(Groth.ι (Q.mk Γ F)*Groth.ι (Q.mk Γ b))+
-        sl radius := by
-    rw [sl_def]
-    simp only [A, F, R, c]
-    ipra_simps
-    ring
-  have ord : sl order =
-      (2*(Groth.ι (Q.mk Γ A)*Groth.ι (Q.mk Γ δ))+4*(Groth.ι (Q.mk Γ F)*Groth.ι (Q.mk Γ b)))*
-          (Groth.ι (Q.mk Γ d)*Groth.ι (Q.mk Γ D)^2)-
-        (2*Groth.ι (Q.mk Γ σ)*Groth.ι (Q.mk Γ κ)+Groth.ι (Q.mk Γ m)*Groth.ι (Q.mk Γ D))*
-          (2*Groth.ι (Q.mk Γ σ))*(Groth.ι (Q.mk Γ F)*Groth.ι (Q.mk Γ b)) := by
-    rw [sl_def]
-    simp only [A, F, σ, D, κ, m, c]
-    ipra_simps
-    ring
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · refine rep_bounded e R eim ?_ ?_
-    · refine nonneg_of_eq (z := Groth.ι (Q.mk Γ A)*Groth.ι (Q.mk Γ δ)+
-        4*(Groth.ι (Q.mk Γ F)*Groth.ι (Q.mk Γ b))+sl radius) (by
-          rw [ere, eE]
-          linear_combination room) ?_
-      ipra_nonneg
-    · refine nonneg_of_eq (z := 3*(Groth.ι (Q.mk Γ A)*Groth.ι (Q.mk Γ δ))+
-        4*(Groth.ι (Q.mk Γ F)*Groth.ι (Q.mk Γ b))+sl radius) (by
-          rw [ere, eE]
-          linear_combination room) ?_
-      ipra_nonneg
-  · refine rep_bounded x R xim ?_ ?_
-    · refine nonneg_of_eq (z := (Groth.ι (Q.mk Γ F)*Groth.ι (Q.mk Γ b))*
-        (4*(Groth.ι (Q.mk Γ F)*Groth.ι (Q.mk Γ b))+sl radius)) (by
-          rw [xre, xE]
-          linear_combination (Groth.ι (Q.mk Γ F)*Groth.ι (Q.mk Γ b))*room) ?_
-      ipra_nonneg
-    · refine nonneg_of_eq (z := (Groth.ι (Q.mk Γ F)*Groth.ι (Q.mk Γ b))*
-        (4*(Groth.ι (Q.mk Γ A)*Groth.ι (Q.mk Γ δ))+4*(Groth.ι (Q.mk Γ F)*Groth.ι (Q.mk Γ b))+
-          sl radius)) (by
-          rw [xre, xE]
-          linear_combination (Groth.ι (Q.mk Γ F)*Groth.ι (Q.mk Γ b))*room) ?_
-      ipra_nonneg
-  · refine rep_bounded z R zim ?_ ?_
-    · refine nonneg_of_eq (z := (Groth.ι (Q.mk Γ d)*Groth.ι (Q.mk Γ D)^2)*
-          (Groth.ι (Q.mk Γ F)*Groth.ι (Q.mk Γ b))*
-        ((Groth.ι (Q.mk Γ d)*Groth.ι (Q.mk Γ D)^2)*sl radius+
-          (2*Groth.ι (Q.mk Γ σ)*Groth.ι (Q.mk Γ κ)+Groth.ι (Q.mk Γ m)*Groth.ι (Q.mk Γ D))*
-            (2*Groth.ι (Q.mk Γ σ))*(Groth.ι (Q.mk Γ F)*Groth.ι (Q.mk Γ b)))) (by
-          rw [zre, zE, ord]
-          linear_combination (Groth.ι (Q.mk Γ d)*Groth.ι (Q.mk Γ D)^2)^2*
-            (Groth.ι (Q.mk Γ F)*Groth.ι (Q.mk Γ b))*room) ?_
-      ipra_nonneg
-    · refine nonneg_of_eq (z := Groth.ι (Q.mk Γ R)*
-        ((Groth.ι (Q.mk Γ F)*Groth.ι (Q.mk Γ b))^2*(Groth.ι (Q.mk Γ d)*Groth.ι (Q.mk Γ D)^2)^2)+
-        (Groth.ι (Q.mk Γ d)*Groth.ι (Q.mk Γ D)^2)*(Groth.ι (Q.mk Γ F)*Groth.ι (Q.mk Γ b))*
-          sl order) (by
-          rw [zre, zE]
-          ring) ?_
-      ipra_nonneg
-  · refine rep_positive z.minus (qnegative_canonical _) ?_ ?_
-    · simp only [Rep.minus, im_neg, zim, neg_zero]
-    · simp only [Rep.minus, re_neg, zre, neg_neg]
-      ipra_nonneg
+    simp only [z, Rep.plus, im_add, im_scale, xim, rim]; ring
+  have zE : Groth.ι (Q.mk Γ z.E) = Fb^2*dD2^2 := by change Groth.ι (Q.mk Γ (x.E*r.E)) = _; rw [Q.mk_mul, map_mul, xE, rE]
+  have room : Groth.ι (Q.mk Γ R)*Fb = 2*Ad+4*Fb+sl radius := by
+    rw [sl_def]; dsimp only [Ad, Fb, A, F, R, c]; ipra_simps; ring
+  have ord : sl order = (2*Ad+4*Fb)*dD2-K*Fb := by
+    rw [sl_def]; dsimp only [Ad, Fb, dD2, K, A, F, σ, D, κ, m, c]; ipra_simps; ring
+  exact ⟨
+    rep_bounded e R eim
+      (nonneg_of_eq (z := Ad+4*Fb+sl radius) (by rw [ere, eE]; linear_combination room) (by ipra_nonneg))
+      (nonneg_of_eq (z := 3*Ad+4*Fb+sl radius) (by rw [ere, eE]; linear_combination room) (by ipra_nonneg)),
+    rep_bounded x R xim
+      (nonneg_of_eq (z := Fb*(4*Fb+sl radius)) (by rw [xre, xE]; linear_combination Fb*room) (by ipra_nonneg))
+      (nonneg_of_eq (z := Fb*(4*Ad+4*Fb+sl radius)) (by rw [xre, xE]; linear_combination Fb*room) (by ipra_nonneg)),
+    rep_bounded z R zim
+      (nonneg_of_eq (z := dD2*Fb*(dD2*sl radius+K*Fb)) (by rw [zre, zE, ord]; linear_combination dD2^2*Fb*room) (by ipra_nonneg))
+      (nonneg_of_eq (z := Groth.ι (Q.mk Γ R)*(Fb^2*dD2^2)+dD2*Fb*sl order) (by rw [zre, zE]; ring) (by ipra_nonneg)),
+    rep_positive z.minus (qnegative_canonical _) (by simp only [Rep.minus, im_neg, zim, neg_zero])
+      (by simp only [Rep.minus, re_neg, zre, neg_neg]; ipra_nonneg)⟩
 
 /-! ## The cutoffs -/
 
 /-- **The condition on the cutoffs** holds at every precision `v ≥ cutoff R T`. -/
 theorem index_condition (R T v t δ b : PTm n) (hv : Γ ⊢[PRAAx] le (cutoff R T) v) :
-    Γ ⊢[PRAAx] le (lastIndex R T) (tailIndex v t δ b) := by
+    Γ ⊢[PRAAx] le (lastIndex R T) (tailIndex v t δ b) :=
   let R' := RawCharacterNamedRationalPower.exponentRadius t δ b
-  have big : Γ ⊢[PRAAx] le v (cutoff R' (v+num 4)) := by
-    unfold cutoff ExponentialTail.Nt
-    ipra_le 2*𝔞 R'+2*𝔞 R'*𝔞 R'+8
-  have h : Γ ⊢[PRAAx] le (succ (lastIndex R T)) (succ (lastIndex R' (v+num 4))) :=
-    le_congr (last_successor R T).eqSymm (last_successor R' (v+num 4)).eqSymm (le_trans hv big)
-  exact (succ_monus_succ _ _).eqSymm.eqTrans h
+  (succ_monus_succ _ _).eqSymm.eqTrans
+    (le_congr (last_successor R T).eqSymm (last_successor R' (v+num 4)).eqSymm
+      (le_trans hv (by ipra_le! using [cutoff, ExponentialTail.Nt])))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerExponentOrder

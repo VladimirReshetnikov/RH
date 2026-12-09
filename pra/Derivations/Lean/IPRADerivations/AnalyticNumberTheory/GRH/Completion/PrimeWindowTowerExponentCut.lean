@@ -77,12 +77,7 @@ theorem real_index_above (X b w : PTm n) (hX : Γ ⊢[PRAAx] le one X) (hu : Γ 
     (sign : Γ ⊢[PRAAx] le (reNeg w) (rePos w)) :
     Γ ⊢[PRAAx] le (b*(X*rawDen w)+b*realTop w) ((X*rawDen w)*realIndex X b w) := by
   have da := real_division (Γ := Γ) X b w hX
-  have e₁ := natEq (real_numerator_eq X b w hX hu)
-  have e₂ := natEq da.andE₁
-  have e₃ := natEq (real_top_eq w sign)
-  have h : Γ ⊢[PRAAx] le (b*circleDen X w+b*realTop w) (circleDen X w*realIndex X b w) := by
-    ipra_le sl da.andE₂+1 with e₁+e₂-𝔞 b*e₃
-  exact h
+  ipra_le! with [da.andE₂, da.andE₁, real_numerator_eq X b w hX hu, real_top_eq w sign] using [circleDen]
 
 theorem real_top_le (w : PTm n) (hu : Γ ⊢[PRAAx] unitCircle w) :
     Γ ⊢[PRAAx] le (realTop w) (rawDen w) :=
@@ -104,10 +99,8 @@ theorem far_order (hX : Γ ⊢[PRAAx] le one X) (hV : Γ ⊢[PRAAx] le one V)
     (top : Γ ⊢[PRAAx] le A ((two*V)*F)) :
     Γ ⊢[PRAAx] le ((two*σ*(p+two*d)+(two*p+num 4*d+l)*D)*(two*σ)*(F*b))
       ((two*(A*δ)+num 4*(F*b))*(d*(D*D))) := by
-  apply Common.mul_cancel_le (positive_product _ _ hX hV)
-  ipra_le 2*𝔞 A*𝔞 d*𝔞 D*(𝔞 V*sl disp+𝔞 X*𝔞 D*sl anchor)+2*𝔞 b*𝔞 d*𝔞 D^2*𝔞 X*sl top+
-    2*𝔞 V*𝔞 σ*𝔞 D*𝔞 b*sl shift+
-    𝔞 X*𝔞 V*𝔞 F*𝔞 b*(𝔞 X*𝔞 d*𝔞 σ*sl hσ+sl curvature*𝔞 σ*(𝔞 σ+𝔞 D))
+  have hδ : Γ ⊢[PRAAx] le (b*σ*V) (b*X*D+X*D*V*δ) := by ipra_le! with [disp, anchor]
+  ipra_cancel (X*V) with [hσ, hδ, curvature, shift, top]
 
 /-- **The order condition at the window cut.** -/
 theorem window_order (hX : Γ ⊢[PRAAx] le one X)
@@ -129,7 +122,7 @@ theorem window_order (hX : Γ ⊢[PRAAx] le one X)
 theorem radius_condition (R B : PTm n) (hδ : Γ ⊢[PRAAx] le δ (num 3*b))
     (top : Γ ⊢[PRAAx] le A (B*F)) (hR : Γ ⊢[PRAAx] le (num 6*B+num 4) R) :
     Γ ⊢[PRAAx] le (two*(A*δ)+num 4*(F*b)) (R*(F*b)) := by
-  ipra_le 2*𝔞 A*sl hδ+6*𝔞 b*sl top+𝔞 F*𝔞 b*sl hR
+  ipra_le! with [mul_le_mul_left A hδ, mul_le_mul_left b top, hR]
 
 end Order
 
@@ -152,8 +145,7 @@ theorem shift_top_next (X d c₀ L : PTm n) (hX : Γ ⊢[PRAAx] le one X) :
     Γ ⊢[PRAAx] le (d*logTop c₀ L) (succ (shiftTop X d c₀ L)*(X*logBottom c₀ L)) := by
   have dm := div_mod_at (x := d*logTop c₀ L)
     (Common.pos_of_one_le (positive_product _ _ hX (log_bottom_positive (Γ := Γ) c₀ L)))
-  unfold shiftTop
-  ipra_le sl dm.andE₂+1 with natEq dm.andE₁
+  ipra_le! with [dm.andE₂, dm.andE₁] using [shiftTop]
 
 section Shift
 
@@ -164,36 +156,26 @@ theorem far_shift (W : PTm n) (hL : Γ ⊢[PRAAx] le one L)
     (hl : Γ ⊢[PRAAx] le (l*(X*logBottom c₀ L)) (d*logTop c₀ L))
     (hW : Γ ⊢[PRAAx] le (two*(X*X)+num 4) W) (ht : Γ ⊢[PRAAx] le (pw two W*L) t) :
     Γ ⊢[PRAAx] le ((l*X+(X*X)*d)*logBottom c t) (d*logTop c t) := by
-  have window := log_window_lower c t L W hL ht
-  have stage := log_restage c₀ c L hL
-  have hc := log_bottom_positive (Γ := Γ) c L
-  have h₀ := log_bottom_positive (Γ := Γ) c₀ L
-  apply Common.mul_cancel_le
-    (positive_product _ _ Common.one_le_two (positive_product _ _ h₀ hc))
-  ipra_le 𝔞 d*𝔞 (logBottom c₀ L)*sl window+2*𝔞 d*𝔞 (logBottom c t)*sl stage+
-    2*𝔞 (logBottom c t)*𝔞 (logBottom c L)*sl hl+
+  have hc := log_bottom_positive (Γ := Γ) c L; have h₀ := log_bottom_positive (Γ := Γ) c₀ L
+  apply Common.mul_cancel_le (positive_product _ _ Common.one_le_two (positive_product _ _ h₀ hc))
+  ipra_le 𝔞 d*𝔞 (logBottom c₀ L)*sl (log_window_lower c t L W hL ht)+
+    2*𝔞 d*𝔞 (logBottom c t)*sl (log_restage c₀ c L hL)+2*𝔞 (logBottom c t)*𝔞 (logBottom c L)*sl hl+
     𝔞 d*𝔞 (logBottom c₀ L)*𝔞 (logBottom c L)*𝔞 (logBottom c t)*sl hW
 
 /-- **The condition on `λ` at the window cut.** -/
 theorem window_shift (hL : Γ ⊢[PRAAx] le one L)
     (hl : Γ ⊢[PRAAx] le (l*(X*logBottom c₀ L)) (d*logTop c₀ L)) (ht : Γ ⊢[PRAAx] le L t) :
     Γ ⊢[PRAAx] le ((l*X)*logBottom c t) (d*logTop c t+two*(d*logBottom c t)) := by
-  have mono := log_monotone c L t hL ht
-  have stage := log_restage c₀ c L hL
-  have hc := log_bottom_positive (Γ := Γ) c L
-  have h₀ := log_bottom_positive (Γ := Γ) c₀ L
-  apply Common.mul_cancel_le (positive_product _ _ h₀ hc)
-  ipra_le 𝔞 d*𝔞 (logBottom c₀ L)*sl mono+𝔞 d*𝔞 (logBottom c t)*sl stage+
-    𝔞 (logBottom c t)*𝔞 (logBottom c L)*sl hl
+  have hc := log_bottom_positive (Γ := Γ) c L; have h₀ := log_bottom_positive (Γ := Γ) c₀ L
+  ipra_cancel (logBottom c₀ L*logBottom c L) with
+    [log_monotone c L t hL ht, log_restage c₀ c L hL, hl]
 
 /-- `4·X ≤ log t` for `t ≥ 2^(8·X)`. -/
 theorem log_large (ht : Γ ⊢[PRAAx] le (pw two (num 8*X)) t) :
     Γ ⊢[PRAAx] le ((num 4*X)*logBottom c t) (logTop c t) := by
-  have window := log_window_lower c t one (num 8*X) (le_refl one)
-    (le_congr (Common.mul_one_right _).eqSymm (.eqRefl _) ht)
   have hc := log_bottom_positive (Γ := Γ) c one
-  apply Common.mul_cancel_le (positive_product _ _ Common.one_le_two hc)
-  ipra_le sl window+2*𝔞 (logTop c one)*𝔞 (logBottom c t)
+  ipra_cancel (two*logBottom c one) with
+    [log_window_lower c t one (num 8*X) (le_refl one) (le_congr (Common.mul_one_right _).eqSymm (.eqRefl _) ht)]
 
 end Shift
 
@@ -219,21 +201,16 @@ theorem far_cut_conditions (V W : PTm n) (hX : Γ ⊢[PRAAx] le one X) (hd : Γ 
     (Γ ⊢[PRAAx] bounded e (circleRadius p l d) one) ∧
     (Γ ⊢[PRAAx] bounded (qadd e (point e)) (circleRadius p l d) one) ∧
     (Γ ⊢[PRAAx] bounded (qadd (qadd e (point e)) (realExponent p l d w)) (circleRadius p l d) one) ∧
-    (Γ ⊢[PRAAx] positive (qnegative (qadd (qadd e (point e)) (realExponent p l d w)))) := by
-  intro e
-  let δ := displacement X b w a₀
-  let c := exponentStage v t δ b
-  have ht1 : Γ ⊢[PRAAx] le one t :=
-    le_trans (positive_product _ _ (pw_one_le Common.one_le_two W) hL) ht
+    (Γ ⊢[PRAAx] positive (qnegative (qadd (qadd e (point e)) (realExponent p l d w)))) :=
+  let δ := displacement X b w a₀; let c := exponentStage v t δ b
   have top := log_top_le c t B htB
-  have disp := le_congr (.eqRefl _)
-    (congrMul (.eqRefl (X*rawDen w)) (displacement_eq X b w a₀ below))
-    (real_index_above X b w hX hu sign)
-  exact cut_conditions p l d w v t δ b hd ht1 hb sign
+  cut_conditions p l d w v t δ b hd
+    (le_trans (positive_product _ _ (pw_one_le Common.one_le_two W) hL) ht) hb sign
     (radius_condition b δ _ _ (circleRadius p l d) B (displacement_le X b w a₀ hX hb hu) top hR)
     (far_order p l d X V b a₀ δ (realTop w) (rawDen w) (logTop c t) (logBottom c t) hX hV
-      (real_top_le w hu) disp anchor curvature (far_shift l d X c c₀ L t W hL hl hW ht)
-      (le_trans top (mul_le_mul_right _ hBV)))
+      (real_top_le w hu) (le_congr (.eqRefl _) (congrMul (.eqRefl (X*rawDen w)) (displacement_eq X b w a₀ below))
+        (real_index_above X b w hX hu sign))
+      anchor curvature (far_shift l d X c c₀ L t W hL hl hW ht) (le_trans top (mul_le_mul_right _ hBV)))
 
 /-- **The conditions of the absorption at the window cut.** The anchor is `a₀/b ≤ 3/4`, the cut is
 `t ≥ L`. -/
@@ -251,19 +228,15 @@ theorem window_cut_conditions (hX : Γ ⊢[PRAAx] le one X) (hd : Γ ⊢[PRAAx] 
     (Γ ⊢[PRAAx] bounded e (circleRadius p l d) one) ∧
     (Γ ⊢[PRAAx] bounded (qadd e (point e)) (circleRadius p l d) one) ∧
     (Γ ⊢[PRAAx] bounded (qadd (qadd e (point e)) (realExponent p l d w)) (circleRadius p l d) one) ∧
-    (Γ ⊢[PRAAx] positive (qnegative (qadd (qadd e (point e)) (realExponent p l d w)))) := by
-  intro e
-  let δ := displacement X b w a₀
-  let c := exponentStage v t δ b
-  have top := log_top_le c t B htB
-  have disp := le_congr (.eqRefl _)
-    (congrMul (.eqRefl (X*rawDen w)) (displacement_eq X b w a₀ below))
-    (real_index_above X b w hX hu sign)
-  exact cut_conditions p l d w v t δ b hd (le_trans hL ht) hb sign
-    (radius_condition b δ _ _ (circleRadius p l d) B (displacement_le X b w a₀ hX hb hu) top hR)
+    (Γ ⊢[PRAAx] positive (qnegative (qadd (qadd e (point e)) (realExponent p l d w)))) :=
+  let δ := displacement X b w a₀; let c := exponentStage v t δ b
+  cut_conditions p l d w v t δ b hd (le_trans hL ht) hb sign
+    (radius_condition b δ _ _ (circleRadius p l d) B (displacement_le X b w a₀ hX hb hu)
+      (log_top_le c t B htB) hR)
     (window_order p l d X b a₀ δ (realTop w) (rawDen w) (logTop c t) (logBottom c t) hX
-      (real_top_le w hu) disp anchor curvature (window_shift l d X c c₀ L t hL hl ht)
-      (log_large X c t large))
+      (real_top_le w hu) (le_congr (.eqRefl _) (congrMul (.eqRefl (X*rawDen w)) (displacement_eq X b w a₀ below))
+        (real_index_above X b w hX hu sign))
+      anchor curvature (window_shift l d X c c₀ L t hL hl ht) (log_large X c t large))
 
 end Cuts
 
