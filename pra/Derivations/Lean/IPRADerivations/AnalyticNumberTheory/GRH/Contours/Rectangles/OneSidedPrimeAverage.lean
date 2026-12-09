@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.OneSidedHorizontalError
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedPerronInversion
+import IPRADerivations.AnalyticNumberTheory.Perron.OneSidedPerronInversion
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.NumberTheory.LSeries.DirichletContinuation
 

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Geometry.TerminalSourceDiagram
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalSourceJointField
+import IPRADerivations.Algebra.JointFieldExtension
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.FiniteAlgebra.TerminalRationalAlgebraDeterminant
 
 /-!

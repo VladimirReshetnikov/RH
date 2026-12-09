@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Euler.Reciprocal.NonrealEulerFactorProduct
+import IPRADerivations.AnalyticNumberTheory.Zeta.NonrealEulerFactorProduct
 
 /-! Extend the finite reciprocal-product bound to rational samples in
 the closed unit disk. -/

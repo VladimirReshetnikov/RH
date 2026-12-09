@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Euler.Reciprocal.NonrealEulerGaussianDiskFactor
+import IPRADerivations.AnalyticNumberTheory.Zeta.NonrealEulerGaussianDiskFactor
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.Reciprocal.NonrealEulerCenterPayment
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianIntegerFractionPowers
 

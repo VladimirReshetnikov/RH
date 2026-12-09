@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.PositiveRealDerivative
+import IPRADerivations.Analysis.Complex.PositiveRealDerivative
 import Mathlib.Analysis.Complex.HasPrimitives
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 

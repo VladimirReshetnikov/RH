@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.StandardIntegralMatrixInverse
+import IPRADerivations.Analysis.LinearAlgebra.StandardModel.StandardIntegralMatrixInverse
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalDiagramRadix
 
 /-!

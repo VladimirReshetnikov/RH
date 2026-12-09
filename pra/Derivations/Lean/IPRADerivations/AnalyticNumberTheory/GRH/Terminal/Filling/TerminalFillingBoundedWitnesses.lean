@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.StandardIntegralWitnessBounds
+import IPRADerivations.Analysis.LinearAlgebra.StandardModel.StandardIntegralWitnessBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingForwardExpansion
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalSignedTableReading
 

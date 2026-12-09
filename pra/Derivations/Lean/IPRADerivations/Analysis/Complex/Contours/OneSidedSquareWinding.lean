@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedRectangleIntegral
+import IPRADerivations.Analysis.Complex.Contours.OneSidedRectangleIntegral
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!

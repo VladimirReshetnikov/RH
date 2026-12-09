@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.OrderedDirichletSeries
+import IPRADerivations.AnalyticNumberTheory.Zeta.OrderedDirichletSeries
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedRadiusChoice
 import Mathlib.NumberTheory.LSeries.DirichletContinuation
 import Mathlib.NumberTheory.DirichletCharacter.Bounds

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarticTableReading
-import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.OrderedDirichletSeries
+import IPRADerivations.AnalyticNumberTheory.Zeta.OrderedDirichletSeries
 
 /-!
 # Cofinal complex quartic observations

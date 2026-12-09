@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.HarmonicLogReading
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.ComplexExponentialTaylor
+import IPRADerivations.Analysis.Exponential.ComplexExponentialTaylor
 import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.Normed.Group.FunctionSeries

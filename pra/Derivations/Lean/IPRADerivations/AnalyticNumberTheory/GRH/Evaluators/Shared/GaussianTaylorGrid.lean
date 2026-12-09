@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.FiniteCauchyApproximation
+import IPRADerivations.Analysis.Complex.FiniteCauchyApproximation
 import Mathlib.Algebra.Order.Floor.Ring
 
 /-!

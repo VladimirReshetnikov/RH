@@ -2,7 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.StandardGaus
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticCharacterReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticCauchyName
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.RootWeightReading
-import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.OrderedDirichletSeries
+import IPRADerivations.AnalyticNumberTheory.Zeta.OrderedDirichletSeries
 
 /-!
 # Standard-model reading of the normalized quartic samples

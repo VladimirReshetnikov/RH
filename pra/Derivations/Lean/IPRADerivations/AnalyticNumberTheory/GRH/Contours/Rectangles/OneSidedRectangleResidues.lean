@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedRectanglePole
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedSquareWinding
+import IPRADerivations.Analysis.Complex.Contours.OneSidedRectanglePole
+import IPRADerivations.Analysis.Complex.Contours.OneSidedSquareWinding
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedLocalMajorant
 
 /-!

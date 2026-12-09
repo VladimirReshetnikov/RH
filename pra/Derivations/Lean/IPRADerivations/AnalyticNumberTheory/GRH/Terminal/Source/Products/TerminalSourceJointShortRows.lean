@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalSourceJointField
+import IPRADerivations.Algebra.JointFieldExtension
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalSourceRationalShortRows
 
 /-!

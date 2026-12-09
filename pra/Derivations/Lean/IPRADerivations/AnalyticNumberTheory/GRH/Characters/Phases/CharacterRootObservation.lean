@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterPiObservation
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.ComplexExponentialTaylor
+import IPRADerivations.Analysis.Exponential.ComplexExponentialTaylor
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.RingTheory.RootsOfUnity.Complex
 import Mathlib.NumberTheory.DirichletCharacter.Basic

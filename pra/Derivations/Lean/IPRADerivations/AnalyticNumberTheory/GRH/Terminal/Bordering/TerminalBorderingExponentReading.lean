@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Bordering.TerminalBorderingLeadingTerm
+import IPRADerivations.Algebra.BorderingLeadingTerm
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Bordering.TerminalBorderingWeights
 
 /-! # Read the exact leading exponent of the computed bordered columns -/

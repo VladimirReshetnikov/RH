@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedSplitPolynomial
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.PositiveRealDerivative
+import IPRADerivations.Analysis.Complex.PositiveRealDerivative
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 
 /-!

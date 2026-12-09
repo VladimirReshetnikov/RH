@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Bordering.TerminalBorderingLeadingTerm
+import IPRADerivations.Algebra.BorderingLeadingTerm
 import Mathlib.LinearAlgebra.LinearIndependent.Defs
 
 /-!

@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.StandardEuclideanReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RealCharDivisor
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.TwistTail
-import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.OrderedDirichletSeries
+import IPRADerivations.AnalyticNumberTheory.Zeta.OrderedDirichletSeries
 import Mathlib.NumberTheory.LSeries.DirichletContinuation
 
 /-!

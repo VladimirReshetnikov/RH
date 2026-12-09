@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthSymmetricPowerCode
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthSymmetricAssignment
+import IPRADerivations.Algebra.SymmetricAssignment
 
 /-!
 # Read the computed symmetric-power cell as the source coefficient

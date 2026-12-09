@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.WiderBoxJensenCount
 import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.WiderBoxMargin
-import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Counting.BlaschkeDiskFactorization
+import IPRADerivations.Analysis.Complex.BlaschkeDiskFactorization
 import Mathlib.Data.Nat.Choose.Bounds
 
 /-!

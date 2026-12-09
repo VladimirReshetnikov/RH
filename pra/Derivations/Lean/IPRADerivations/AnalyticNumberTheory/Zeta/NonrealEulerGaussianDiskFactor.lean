@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Euler.Reciprocal.NonrealEulerDiskFactor
+import IPRADerivations.AnalyticNumberTheory.Zeta.NonrealEulerDiskFactor
 import IPRADerivations.Analysis.Polynomials.RootFinding.GaussianRootAlgebra
 
 /-! Apply the disk inequality to the signed Gaussian numerators from
