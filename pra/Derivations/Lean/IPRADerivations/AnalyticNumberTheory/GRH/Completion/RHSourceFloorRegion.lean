@@ -89,23 +89,15 @@ def normBelow (v A B : PTm n) : Fm PTm n :=
     (RationalArgmin.left (squaredTolerance A B) (qnormSq v))
 
 /-- `|v| < A/B` or `|v| ≥ A/B`. -/
-theorem below_or_lower (v A B : PTm n) : Γ ⊢[PRAAx] normBelow v A B ⋎ lower v A B := by
-  unfold normBelow GaussianRationalLowerBounds.lower RationalArgmin.rationalLE
-  exact lt_or_le _ _
+theorem below_or_lower (v A B : PTm n) : Γ ⊢[PRAAx] normBelow v A B ⋎ lower v A B := lt_or_le _ _
 
 /-- `|v| ≥ A/B` and `|v| < A/B` are incompatible. -/
 theorem lower_below_absurd {v A B : PTm n} (φ : Fm PTm n) (hl : Γ ⊢[PRAAx] lower v A B)
-    (hb : Γ ⊢[PRAAx] normBelow v A B) : Γ ⊢[PRAAx] φ := by
-  unfold normBelow at hb
-  unfold GaussianRationalLowerBounds.lower RationalArgmin.rationalLE at hl
-  exact le_lt_absurd φ hl hb
+    (hb : Γ ⊢[PRAAx] normBelow v A B) : Γ ⊢[PRAAx] φ := le_lt_absurd φ hl hb
 
 /-- `|v| < A/B` gives `|v| ≤ A/B`. -/
 theorem below_bounded {v A B : PTm n} (h : Γ ⊢[PRAAx] normBelow v A B) :
-    Γ ⊢[PRAAx] bounded v A B := by
-  unfold normBelow at h
-  unfold GaussianRationalMetric.bounded RationalArgmin.rationalLE
-  exact le_of_lt h
+    Γ ⊢[PRAAx] bounded v A B := le_of_lt h
 
 /-- The failed source floor at a node: `|P(z)| < 3/2^(μ+2)`, with `P`, `z`, `μ` as in
 `PrincipalSourceFloorNode.sourceFloorAt`. -/
@@ -115,24 +107,19 @@ def failedFloorAt (q J L S H j u : PTm n) : Fm PTm n :=
 
 /-- The floor comparison is decidable: failed or held. -/
 theorem failed_or_floor (q J L S H j u : PTm n) :
-    Γ ⊢[PRAAx] failedFloorAt q J L S H j u ⋎ sourceFloorAt q J L S H j u := by
-  unfold failedFloorAt PrincipalSourceFloorNode.sourceFloorAt
-  exact below_or_lower _ _ _
+    Γ ⊢[PRAAx] failedFloorAt q J L S H j u ⋎ sourceFloorAt q J L S H j u := below_or_lower _ _ _
 
 /-- The floor and its failure are incompatible. -/
 theorem floor_failed_absurd {q J L S H j u : PTm n} (φ : Fm PTm n)
     (floor : Γ ⊢[PRAAx] sourceFloorAt q J L S H j u)
-    (failed : Γ ⊢[PRAAx] failedFloorAt q J L S H j u) : Γ ⊢[PRAAx] φ := by
-  unfold failedFloorAt at failed
-  unfold PrincipalSourceFloorNode.sourceFloorAt at floor
-  exact lower_below_absurd φ floor failed
+    (failed : Γ ⊢[PRAAx] failedFloorAt q J L S H j u) : Γ ⊢[PRAAx] φ :=
+  lower_below_absurd φ floor failed
 
 /-- A failed floor is a small value: `|P(z)| ≤ 3/2^(μ+2)`. -/
 theorem failed_bounded {q J L S H j u : PTm n} (failed : Γ ⊢[PRAAx] failedFloorAt q J L S H j u) :
     Γ ⊢[PRAAx] bounded (evaluate (source q J (succ (reportSplitStage q J L)))
-      (chartPoint (vertexCenter J S H j) u)) (num 3) (unit (meshExponent q J L+two)) := by
-  unfold failedFloorAt at failed
-  exact below_bounded failed
+      (chartPoint (vertexCenter J S H j) u)) (num 3) (unit (meshExponent q J L+two)) :=
+  below_bounded failed
 
 /-! ### Arithmetic of the abscissa -/
 
@@ -143,24 +130,21 @@ theorem real_lt_of_strip (D a b : PTm n) (h : Γ ⊢[PRAAx] lt (D*a+b) (D*b)) : 
 
 /-- `Re s ≥ 1/2 + 33/(1024 L)` gives `Re s ≥ 1/2`. -/
 theorem half_of_active (L a b : PTm n) (hL : Γ ⊢[PRAAx] le one L)
-    (h : Γ ⊢[PRAAx] le ((num 512*L+num 33)*b) ((num 1024*L)*a)) : Γ ⊢[PRAAx] le b (two*a) := by
-  have hd := Common.one_le_mul _ _ (Common.one_le_succ (Γ := Γ) (num 511)) hL
-  exact Common.mul_cancel_le hd
+    (h : Γ ⊢[PRAAx] le ((num 512*L+num 33)*b) ((num 1024*L)*a)) : Γ ⊢[PRAAx] le b (two*a) :=
+  Common.mul_cancel_le (Common.one_le_mul _ _ (Common.one_le_succ (num 511)) hL)
     (le_congr (.eqRefl _) (by ipra_ring) (le_trans (mul_le_mul_right b (le_add_right _ _)) h))
 
 /-- `a < b` gives `R a < (R + 1) b`. -/
 theorem lt_scale_succ (R a b : PTm n) (hab : Γ ⊢[PRAAx] lt a b) :
     Γ ⊢[PRAAx] lt (R*a) (succ R*b) := by
   have h : Γ ⊢[PRAAx] le (succ a) b := hab
-  show Γ ⊢[PRAAx] le (succ (R*a)) (succ R*b)
-  ipra_le 𝔞 R*sl h+𝔞 R+𝔞 a+sl h
+  change Γ ⊢[PRAAx] le (succ (R*a)) (succ R*b); ipra_le 𝔞 R*sl h+𝔞 R+𝔞 a+sl h
 
 /-- `a < b` gives `4a < 5b`. -/
 theorem lt_four_five (a b : PTm n) (hab : Γ ⊢[PRAAx] lt a b) :
     Γ ⊢[PRAAx] lt (num 4*a) (num 5*b) := by
   have h : Γ ⊢[PRAAx] le (succ a) b := hab
-  show Γ ⊢[PRAAx] le (succ (num 4*a)) (num 5*b)
-  ipra_le 4*sl h+𝔞 b+3
+  change Γ ⊢[PRAAx] le (succ (num 4*a)) (num 5*b); ipra_le 4*sl h+𝔞 b+3
 
 /-! ### The two near-real guards left of the line one -/
 
@@ -179,22 +163,21 @@ theorem near_real_height (J L z : PTm n)
     (hab : Γ ⊢[PRAAx] lt (realNumerator (anchor J) z) (rawDen z))
     (g : Γ ⊢[PRAAx] CountedDiskPrincipalNearRealReport.outsideBand one J z ⋎
       CountedDiskPrincipalNearRealReport.smallCenter one J L z) :
-    Γ ⊢[PRAAx] lt (rawDen z) (widthAt one J*height (imaginaryPositive z) (imaginaryNegative z)) := by
+    Γ ⊢[PRAAx] lt (rawDen z) (widthAt one J*height (imaginaryPositive z) (imaginaryNegative z)) :=
   let a := realNumerator (anchor J) z
   let b := rawDen z
-  have ha : Γ ⊢[PRAAx] le one a := Common.one_le_of_pos
+  let ha : Γ ⊢[PRAAx] le one a := Common.one_le_of_pos
     (LeanProofs.IPRA.DiophantineNumberTheory.Coprime.pos_of_eq_mul
-      (Common.pos_of_one_le (le_trans (raw_den_positive z) hhalf)) (.eqRefl (two*a)))
-  have floor : Γ ⊢[PRAAx] lower
-      (CountedDiskPrincipalMeshComparator.rawSample one J L a b zero (b*zero) b) one (num 32) :=
-    PrincipalRealLeftMargin.scheduled_lower J L a b zero (b*zero) ha hab
-      (le_trans hhalf (le_of_eq_add (d := num 14*a) (by ipra_ring))) (mul_zero b).eqSymm
-  refine g.orE ?_ (le_lt_absurd _ floor.wk Prf.hyp0)
-  refine (Prf.hyp0 : _ ⊢[PRAAx] CountedDiskPrincipalNearRealReport.outsideBand one J z).orE
-    (le_lt_absurd _ hhalf.wk.wk Prf.hyp0) ?_
-  exact (Prf.hyp0 : _ ⊢[PRAAx] le b a ⋎
-      lt b (widthAt one J*height (imaginaryPositive z) (imaginaryNegative z))).orE
-    (le_lt_absurd _ Prf.hyp0 hab.wk.wk.wk) Prf.hyp0
+      (Common.pos_of_one_le (le_trans (raw_den_positive z) hhalf)) (.eqRefl _))
+  g.orE
+    ((Prf.hyp0 : _ ⊢[PRAAx] CountedDiskPrincipalNearRealReport.outsideBand one J z).orE
+      (le_lt_absurd _ hhalf.wk.wk Prf.hyp0)
+      ((Prf.hyp0 : _ ⊢[PRAAx] le b a ⋎
+          lt b (widthAt one J*height (imaginaryPositive z) (imaginaryNegative z))).orE
+        (le_lt_absurd _ Prf.hyp0 hab.wk.wk.wk) Prf.hyp0))
+    (le_lt_absurd _ (PrincipalRealLeftMargin.scheduled_lower J L a b zero (b*zero) ha hab
+      (le_trans hhalf (le_of_eq_add (d := num 14*a) (by ipra_ring))) (mul_zero b).eqSymm).wk
+      Prf.hyp0)
 
 /-! ### The remaining region -/
 
@@ -212,11 +195,6 @@ def remainingGuards (q J L S H j u : PTm n) : List (Fm PTm n) :=
     CountedDiskPrincipalUniformPole.outsidePole q J z,
     CountedDiskPrincipalPoleCollar.outsidePole q J L z,
     CountedDiskPrincipalRealBand.outsideEdge q J L S H j u]
-
-private theorem hereM {φ : Fm PTm n} {l : List (Fm PTm n)} : φ ∈ φ :: l := List.Mem.head _
-
-private theorem laterM {φ ψ : Fm PTm n} {l : List (Fm PTm n)} (h : φ ∈ l) : φ ∈ ψ :: l :=
-  List.Mem.tail _ h
 
 /-- Discharge an implication chain whose guards are all derivable. -/
 theorem discharge (ψ : Fm PTm n) :
@@ -236,46 +214,23 @@ theorem remaining_of_paid {Δ : List (Fm PTm n)} (J L S H j u : PTm n)
   let z := chartPoint (vertexCenter J S H j) u
   let a := realNumerator (anchor J) z
   let b := rawDen z
-  let D := stripDenominator one J H
   let Θ := paidGuards one J L S H j u ++ Δ
-  have G : ∀ φ, φ ∈ paidGuards one J L S H j u → (Θ ⊢[PRAAx] φ) :=
-    fun φ hφ => .hyp (List.mem_append_left _ hφ)
   have up : Δ ⊆ Θ := List.subset_append_right _ _
+  have G (i : Fin 13) : Θ ⊢[PRAAx] (paidGuards one J L S H j u)[i.val]'i.isLt :=
+    .hyp (List.mem_append_left _ (List.getElem_mem i.isLt))
   have r1 : Θ ⊢[PRAAx] le ((num 512*L+num 33)*b) ((num 1024*L)*a) := act.weaken up
-  have g2 : Θ ⊢[PRAAx] outsideActiveFixed one J z := G _ (laterM hereM)
-  have g3 : Θ ⊢[PRAAx] CountedDiskPrincipalNearRealReport.outsideBand one J z ⋎
-      CountedDiskPrincipalNearRealReport.smallCenter one J L z := G _ (laterM (laterM hereM))
-  have r2 : Θ ⊢[PRAAx] lt (D*a+b) (D*b) := G _ (laterM (laterM (laterM hereM)))
-  have r5 : Θ ⊢[PRAAx] CountedDiskPrincipalOrdinateBand.outsideBand one J L S H j u :=
-    G _ (laterM (laterM (laterM (laterM hereM))))
-  have r6 : Θ ⊢[PRAAx] CountedDiskPrincipalUniformPole.outsidePole one J z :=
-    G _ (laterM (laterM (laterM (laterM (laterM hereM)))))
-  have r7 : Θ ⊢[PRAAx] CountedDiskPrincipalPoleCollar.outsidePole one J L z :=
-    G _ (laterM (laterM (laterM (laterM (laterM (laterM (laterM (laterM (laterM hereM)))))))))
-  have r8 : Θ ⊢[PRAAx] CountedDiskPrincipalRealBand.outsideEdge one J L S H j u :=
-    G _ (laterM (laterM (laterM (laterM (laterM (laterM (laterM (laterM (laterM (laterM (laterM (laterM hereM))))))))))))
-  have hab : Θ ⊢[PRAAx] lt a b := real_lt_of_strip D a b r2
-  have hhalf : Θ ⊢[PRAAx] le b (two*a) := half_of_active L a b (hL.weaken up) r1
-  have r3 := active_fixed_height one J z hab g2
-  have r4 := near_real_height J L z hhalf hab g3
+  have hab : Θ ⊢[PRAAx] lt a b := real_lt_of_strip (stripDenominator one J H) a b (G 3)
   intro φ hφ
-  rcases List.mem_cons.mp hφ with rfl | hφ
+  simp only [remainingGuards, List.mem_cons, List.not_mem_nil, or_false] at hφ
+  rcases hφ with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · exact r1
-  rcases List.mem_cons.mp hφ with rfl | hφ
-  · exact r2
-  rcases List.mem_cons.mp hφ with rfl | hφ
-  · exact r3
-  rcases List.mem_cons.mp hφ with rfl | hφ
-  · exact r4
-  rcases List.mem_cons.mp hφ with rfl | hφ
-  · exact r5
-  rcases List.mem_cons.mp hφ with rfl | hφ
-  · exact r6
-  rcases List.mem_cons.mp hφ with rfl | hφ
-  · exact r7
-  rcases List.mem_cons.mp hφ with rfl | hφ
-  · exact r8
-  cases hφ
+  · exact G 3
+  · exact active_fixed_height one J z hab (G 1)
+  · exact near_real_height J L z (half_of_active L a b (hL.weaken up) r1) hab (G 2)
+  · exact G 4
+  · exact G 5
+  · exact G 9
+  · exact G 12
 
 /-- **The paid guards from the remaining region, at modulus one.** -/
 theorem paid_of_remaining {Δ : List (Fm PTm n)} (J L S H j u : PTm n) :
@@ -283,62 +238,26 @@ theorem paid_of_remaining {Δ : List (Fm PTm n)} (J L S H j u : PTm n) :
   let z := chartPoint (vertexCenter J S H j) u
   let a := realNumerator (anchor J) z
   let b := rawDen z
-  let h := height (imaginaryPositive z) (imaginaryNegative z)
-  let D := stripDenominator one J H
   let Θ := remainingGuards one J L S H j u ++ Δ
-  have G : ∀ φ, φ ∈ remainingGuards one J L S H j u → (Θ ⊢[PRAAx] φ) :=
-    fun φ hφ => .hyp (List.mem_append_left _ hφ)
-  have r2 : Θ ⊢[PRAAx] lt (D*a+b) (D*b) := G _ (laterM hereM)
-  have r3 : Θ ⊢[PRAAx] lt b (CountedDiskPrincipalAllModuliRealBand.widthDenominator one zero*h) :=
-    G _ (laterM (laterM hereM))
-  have r4 : Θ ⊢[PRAAx] lt b (widthAt one J*h) := G _ (laterM (laterM (laterM hereM)))
-  have r5 : Θ ⊢[PRAAx] CountedDiskPrincipalOrdinateBand.outsideBand one J L S H j u :=
-    G _ (laterM (laterM (laterM (laterM hereM))))
-  have r6 : Θ ⊢[PRAAx] CountedDiskPrincipalUniformPole.outsidePole one J z :=
-    G _ (laterM (laterM (laterM (laterM (laterM hereM)))))
-  have r7 : Θ ⊢[PRAAx] CountedDiskPrincipalPoleCollar.outsidePole one J L z :=
-    G _ (laterM (laterM (laterM (laterM (laterM (laterM hereM))))))
-  have r8 : Θ ⊢[PRAAx] CountedDiskPrincipalRealBand.outsideEdge one J L S H j u :=
-    G _ (laterM (laterM (laterM (laterM (laterM (laterM (laterM hereM)))))))
-  have hab : Θ ⊢[PRAAx] lt a b := real_lt_of_strip D a b r2
-  have p1 : Θ ⊢[PRAAx] outsideComputedPower one J L z := .orI₁ (.orI₁ (le_refl two))
-  have p2 : Θ ⊢[PRAAx] outsideActiveFixed one J z := .orI₂ r3
-  have p3 : Θ ⊢[PRAAx] CountedDiskPrincipalNearRealReport.outsideBand one J z ⋎
-      CountedDiskPrincipalNearRealReport.smallCenter one J L z := .orI₁ (.orI₂ (.orI₂ r4))
-  have p7 : Θ ⊢[PRAAx] CountedDiskPrincipalRealBand.outsideCofinalStrip one J L z :=
-    lt_scale_succ _ a b hab
-  have p8 : Θ ⊢[PRAAx] CountedDiskPrincipalRealBand.outsideRate one J L z := .orI₁ (le_of_lt hab)
-  have p9 : Θ ⊢[PRAAx] lt (num 4*a) (num 5*b) := lt_four_five a b hab
-  have p11 : Θ ⊢[PRAAx] CountedDiskPrincipalRealBand.outsideAxis one J L z := .orI₂ (.orI₁ hab)
-  have p12 : Θ ⊢[PRAAx] CountedDiskPrincipalRealBand.outsideBand one J L z := .orI₁ hab
+  have G (i : Fin 8) : Θ ⊢[PRAAx] (remainingGuards one J L S H j u)[i.val]'i.isLt :=
+    .hyp (List.mem_append_left _ (List.getElem_mem i.isLt))
+  have hab : Θ ⊢[PRAAx] lt a b := real_lt_of_strip (stripDenominator one J H) a b (G 1)
   intro φ hφ
-  rcases List.mem_cons.mp hφ with rfl | hφ
-  · exact p1
-  rcases List.mem_cons.mp hφ with rfl | hφ
-  · exact p2
-  rcases List.mem_cons.mp hφ with rfl | hφ
-  · exact p3
-  rcases List.mem_cons.mp hφ with rfl | hφ
-  · exact r2
-  rcases List.mem_cons.mp hφ with rfl | hφ
-  · exact r5
-  rcases List.mem_cons.mp hφ with rfl | hφ
-  · exact r6
-  rcases List.mem_cons.mp hφ with rfl | hφ
-  · exact p7
-  rcases List.mem_cons.mp hφ with rfl | hφ
-  · exact p8
-  rcases List.mem_cons.mp hφ with rfl | hφ
-  · exact p9
-  rcases List.mem_cons.mp hφ with rfl | hφ
-  · exact r7
-  rcases List.mem_cons.mp hφ with rfl | hφ
-  · exact p11
-  rcases List.mem_cons.mp hφ with rfl | hφ
-  · exact p12
-  rcases List.mem_cons.mp hφ with rfl | hφ
-  · exact r8
-  cases hφ
+  simp only [paidGuards, List.mem_cons, List.not_mem_nil, or_false] at hφ
+  rcases hφ with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact .orI₁ (.orI₁ (le_refl two))
+  · exact .orI₂ (G 2)
+  · exact .orI₁ (.orI₂ (.orI₂ (G 3)))
+  · exact G 1
+  · exact G 4
+  · exact G 5
+  · exact lt_scale_succ _ a b hab
+  · exact .orI₁ (le_of_lt hab)
+  · exact lt_four_five a b hab
+  · exact G 6
+  · exact .orI₂ (.orI₁ hab)
+  · exact .orI₁ hab
+  · exact G 7
 
 /-! ### The floor from an excluded failure -/
 
@@ -351,31 +270,23 @@ theorem floor_of_exclusion {Δ : List (Fm PTm n)} (J L S H j u : PTm n)
       ((num 1024*L)*realNumerator (anchor J) (chartPoint (vertexCenter J S H j) u)))
     (excl : (failedFloorAt one J L S H j u :: (remainingGuards one J L S H j u ++ Δ))
       ⊢[PRAAx] Fm.bot) :
-    (paidGuards one J L S H j u ++ Δ) ⊢[PRAAx] sourceFloorAt one J L S H j u := by
-  refine (failed_or_floor one J L S H j u).orE ?_ Prf.hyp0
-  have chain : Δ ⊢[PRAAx]
-      guarded (failedFloorAt one J L S H j u :: remainingGuards one J L S H j u) Fm.bot :=
-    guarded_of_context Fm.bot
-      (failedFloorAt one J L S H j u :: remainingGuards one J L S H j u) Δ excl
-  refine .botE _ (discharge Fm.bot _ _ (chain.weaken ?_) ?_)
-  · intro φ hφ
-    exact List.mem_cons_of_mem _ (List.mem_append_right _ hφ)
-  · intro φ hφ
-    rcases List.mem_cons.mp hφ with rfl | hφ
-    · exact Prf.hyp0
-    · exact (remaining_of_paid J L S H j u hL act φ hφ).wk
+    (paidGuards one J L S H j u ++ Δ) ⊢[PRAAx] sourceFloorAt one J L S H j u :=
+  (failed_or_floor one J L S H j u).orE
+    (.botE _ (discharge Fm.bot (failedFloorAt one J L S H j u :: remainingGuards one J L S H j u) _
+      ((guarded_of_context Fm.bot _ Δ excl).weaken
+        (fun _ hφ => List.mem_cons_of_mem _ (List.mem_append_right _ hφ)))
+      (fun _ hφ => (List.mem_cons.mp hφ).elim (· ▸ Prf.hyp0)
+        (fun h => (remaining_of_paid J L S H j u hL act _ h).wk))))
+    Prf.hyp0
 
 /-- **The excluded failure from the source floor, at one node.** The converse of
 `floor_of_exclusion`: no hypothesis on `L` or on the abscissa is needed. -/
 theorem exclusion_of_floor {Δ : List (Fm PTm n)} (J L S H j u : PTm n)
     (floor : (paidGuards one J L S H j u ++ Δ) ⊢[PRAAx] sourceFloorAt one J L S H j u) :
     (failedFloorAt one J L S H j u :: (remainingGuards one J L S H j u ++ Δ))
-      ⊢[PRAAx] Fm.bot := by
-  have chain : Δ ⊢[PRAAx] guarded (paidGuards one J L S H j u) (sourceFloorAt one J L S H j u) :=
-    guarded_of_context _ (paidGuards one J L S H j u) Δ floor
-  have held : (remainingGuards one J L S H j u ++ Δ) ⊢[PRAAx] sourceFloorAt one J L S H j u :=
-    discharge _ _ _ (chain.weaken (List.subset_append_right _ _))
-      (paid_of_remaining J L S H j u)
-  exact floor_failed_absurd Fm.bot held.wk Prf.hyp0
+      ⊢[PRAAx] Fm.bot :=
+  floor_failed_absurd Fm.bot
+    (discharge _ _ _ ((guarded_of_context _ (paidGuards one J L S H j u) Δ floor).weaken
+      (List.subset_append_right _ _)) (paid_of_remaining J L S H j u)).wk Prf.hyp0
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RHSourceFloorRegion

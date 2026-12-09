@@ -98,37 +98,22 @@ theorem divisor_gaps_of_unit {m D y C : PTm k} (hm : Γ ⊢[PRAAx] m ≐ one)
     Γ ⊢[PRAAx] Fm.all (dvd (var 0) (Syn.shift m) ⟶
       progressionFloorGap (Syn.shift D) (Syn.shift y) (var 0) (Syn.shift C)) := by
   refine .allI (.impI ?_)
-  let Δ : List (Fm PTm (k+1)) := dvd (var 0) (Syn.shift m) :: Γ.map Fm.shift
-  have hd : Δ ⊢[PRAAx] dvd (var 0) (Syn.shift m) := Prf.hyp0
-  have d1 : Δ ⊢[PRAAx] dvd (var 0) (one : PTm (k+1)) := dvd_congr (shift_eq_one hm).wk hd
-  have q1 : Δ ⊢[PRAAx] (var 0 : PTm (k+1)) ≐ one :=
-    eq_one_of_dvd_one (pos_of_dvd (Common.pos_of_one_le (le_refl one)) d1) d1
+  have d1 := dvd_congr (shift_eq_one hm).wk (Prf.hyp0 : (dvd (var 0) (Syn.shift m) :: Γ.map Fm.shift) ⊢[PRAAx] _)
+  have q1 := eq_one_of_dvd_one (pos_of_dvd (Common.pos_of_one_le (le_refl one)) d1) d1
   have a := weight_at_unit D y q1
-  have b : Δ ⊢[PRAAx] Syn.shift (progressionWeight D (num 2*y) one) ≐
-      progressionWeight (Syn.shift D) (num 2*Syn.shift y) (var 0) := by
-    have e := weight_at_unit D (num 2*y) q1
-    rwa [shift_double] at e
-  have f : Δ ⊢[PRAAx] _ := (shift_forward h.andE₁).wk
-  have g : Δ ⊢[PRAAx] _ := (shift_backward h.andE₂).wk
-  exact .andI (le_congr b (congrAdd (congrMul (.eqRefl _) a) (.eqRefl _)) f)
-    (le_congr (congrMul (.eqRefl _) a) (congrAdd b (.eqRefl _)) g)
+  have b := shift_double y ▸ weight_at_unit D (num 2*y) q1
+  exact .andI (le_congr b (congrAdd (congrMul (.eqRefl _) a) (.eqRefl _)) (shift_forward h.andE₁).wk)
+    (le_congr (congrMul (.eqRefl _) a) (congrAdd b (.eqRefl _)) (shift_backward h.andE₂).wk)
 
 /-! ### The side conditions of the receiver -/
 
 /-- The precision pays one unit for every retained row at either cutoff. -/
 theorem precision_counts (d t : PTm k) :
     Γ ⊢[PRAAx] le (retainedCount (cutoffTm t)) (precision d t) ⋏
-      le (retainedCount (two*cutoffTm t)) (precision d t) := by
-  let m := degreeTm d
-  let K₁ := retainedCount (cutoffTm t)
-  let K₂ := retainedCount (two*cutoffTm t)
-  let S := K₁+K₂
-  have hm : Γ ⊢[PRAAx] le one m := degree_one_le _
-  have hmul : Γ ⊢[PRAAx] le one (two*m) := Common.one_le_two_mul m hm
-  have hs : Γ ⊢[PRAAx] le S (two*m*S) :=
-    le_congr (one_mul S) (.eqRefl _) (mul_le_mul_right S hmul)
-  have top : Γ ⊢[PRAAx] le S (precision d t) := le_trans hs (le_succ_self _)
-  exact .andI (le_trans (le_add_right K₁ K₂) top) (le_trans (le_add_left K₂ K₁) top)
+      le (retainedCount (two*cutoffTm t)) (precision d t) :=
+  .andI (by ipra_le! with [degree_one_le (Γ := Γ) d] using [precision])
+    (by show Γ ⊢[PRAAx] le (retainedCount (num 2*cutoffTm t)) (precision d t)
+        ipra_le! with [degree_one_le (Γ := Γ) d] using [precision])
 
 /-- The harmonic allowance, scaled by the precision, with four units for each retained row, fits
 the allowance of one divisor column. -/
@@ -136,33 +121,12 @@ theorem harmonic_allowance_le (d t : PTm k) :
     Γ ⊢[PRAAx] le (precision d t*(num 45500*reportScale (cutoffTm t)) +
         num 4*(retainedCount (cutoffTm t)+retainedCount (num 2*cutoffTm t)))
       (floorAllowance d t) := by
-  let y := cutoffTm t
-  let m := degreeTm d
-  let b := succ (blog (num 2*y))
-  let S := succ (isqrt y)*(b*b)
-  let N := retainedCount y+retainedCount (num 2*y)
-  let D := precision d t
-  let C := num 45500*S
-  have hm : Γ ⊢[PRAAx] le one m := degree_one_le _
-  have hmN : Γ ⊢[PRAAx] le (num 2*N) (num 2*m*N) :=
-    le_congr (one_mul _) (by ipra_ring) (mul_le_mul_right (num 2*N) hm)
-  have hN : Γ ⊢[PRAAx] le (num 4*N) (num 2*D) :=
-    le_congr (by ipra_ring) (.eqRefl _)
-      (mul_le_mul_left (num 2) (le_trans hmN (le_succ_self (num 2*m*N))))
-  have hy : Γ ⊢[PRAAx] le one y :=
-    le_trans (Common.one_le_succ (num 99)) (le_add_left (num 100) t)
-  have hs : Γ ⊢[PRAAx] le one (isqrt y) :=
-    Isqrt.le_of_sq_le (le_congr (one_mul one).eqSymm (.eqRefl _) hy)
-  have hS : Γ ⊢[PRAAx] le (num 2) S :=
-    le_congr (Common.mul_one_right (num 2)) (.eqRefl _)
-      (le_trans (mul_le_mul_right one (Order.succ_le_succ hs))
-        (mul_le_mul_left _ (Common.one_le_mul b b (Common.one_le_succ _) (Common.one_le_succ _))))
-  have hDS := add_le_add_left (D*C) (mul_le_mul_right D hS)
-  have endEq : Γ ⊢[PRAAx] D*C+S*D ≐ floorAllowance d t := by
-    dsimp only [C, S, D, b, y, floorAllowance]
-    ipra_ring
-  exact le_trans (add_le_add_left _ hN)
-    (le_congr (congrAdd (.eqRefl _) (.eqRefl _)) endEq hDS)
+  have hs : Γ ⊢[PRAAx] le one (isqrt (cutoffTm t)) :=
+    Isqrt.le_of_sq_le (le_congr (one_mul one).eqSymm (.eqRefl _) (by ipra_le! using [cutoffTm]))
+  show Γ ⊢[PRAAx] le (precision d t*(num 45500*(succ (isqrt (cutoffTm t))*
+    (succ (blog (num 2*cutoffTm t))*succ (blog (num 2*cutoffTm t))))) +
+    num 4*(retainedCount (cutoffTm t)+retainedCount (num 2*cutoffTm t))) (floorAllowance d t)
+  ipra_le! with [degree_one_le (Γ := Γ) d, hs] using [precision, floorAllowance]
 
 /-! ### From the reports at one modulus to its divisor column -/
 
@@ -176,19 +140,16 @@ theorem progression_gap_of_reports (d t q : PTm k)
     (p2N : Γ ⊢[PRAAx] computedPowerReport q (cutoffTm t) (two*cutoffTm t))
     (rN : Γ ⊢[PRAAx] remainingOutsideWideOrdinate (cutoffTm t) (cutoffTm t) q)
     (r2N : Γ ⊢[PRAAx] remainingOutsideWideOrdinate (cutoffTm t) (two*cutoffTm t) q) :
-    Γ ⊢[PRAAx] progressionFloorGap (precision d t) (cutoffTm t) q (floorAllowance d t) := by
-  let N := cutoffTm t
-  let D := precision d t
-  have hN : Γ ⊢[PRAAx] le (num 100) N := le_add_left (num 100) t
-  have counts := precision_counts (Γ := Γ) d t
-  have principal := computed_power_two_cutoff_certificates q N hq hN (.andI pN p2N)
-  have harmonic := harmonic_gap_of_accepted_retained_reports zero zero N q D hN hq hqN
-    (Common.one_le_succ _) counts.andE₁ counts.andE₂ (zero_le _) (zero_le _)
-    principal.andE₁ principal.andE₂ (report_accepted_of_wide_ordinate N N q hq rN)
-    (report_accepted_of_wide_ordinate N (two*N) q hq r2N)
-  have gap := progression_floor_gap_of_harmonic D N q (num 45500*reportScale N) harmonic
-  have cap := harmonic_allowance_le (Γ := Γ) d t
-  exact .andI (le_trans gap.andE₁ (add_le_add_left _ cap))
+    Γ ⊢[PRAAx] progressionFloorGap (precision d t) (cutoffTm t) q (floorAllowance d t) :=
+  let counts := precision_counts (Γ := Γ) d t
+  let principal := computed_power_two_cutoff_certificates q _ hq (le_add_left (num 100) t) (.andI pN p2N)
+  let gap := progression_floor_gap_of_harmonic (precision d t) (cutoffTm t) q _
+    (harmonic_gap_of_accepted_retained_reports zero zero (cutoffTm t) q (precision d t)
+      (le_add_left (num 100) t) hq hqN (Common.one_le_succ _) counts.andE₁ counts.andE₂ (zero_le _)
+      (zero_le _) principal.andE₁ principal.andE₂ (report_accepted_of_wide_ordinate _ _ q hq rN)
+      (report_accepted_of_wide_ordinate _ _ q hq r2N))
+  let cap := harmonic_allowance_le (Γ := Γ) d t
+  .andI (le_trans gap.andE₁ (add_le_add_left _ cap))
     (le_trans gap.andE₂ (add_le_add_left _ cap))
 
 /-! ### The matrix of `RiemannIPRA.RH` -/
@@ -209,11 +170,9 @@ theorem excess_zero_of_unit_reports (t : PTm k)
       remainingOutsideWideOrdinate (cutoffTm t) (cutoffTm t) one)
     (r2N : (rangeGuards zero t :: Γ) ⊢[PRAAx]
       remainingOutsideWideOrdinate (cutoffTm t) (two*cutoffTm t) one) :
-    Γ ⊢[PRAAx] app Riemann.RiemannIPRA.excess (five zero zero zero (succ zero) t) ≐ zero := by
-  have hN : (rangeGuards zero t :: Γ) ⊢[PRAAx] le (num 100) (cutoffTm t) :=
-    le_add_left (num 100) t
-  exact excess_zero_of_unit_gap t (progression_gap_of_reports zero t one (le_refl one)
-    (le_trans (Common.one_le_succ (num 99)) hN) pN p2N rN r2N)
+    Γ ⊢[PRAAx] app Riemann.RiemannIPRA.excess (five zero zero zero (succ zero) t) ≐ zero :=
+  excess_zero_of_unit_gap t (progression_gap_of_reports zero t one (le_refl one)
+    (le_trans (Common.one_le_succ (num 99)) (le_add_left (num 100) t)) pN p2N rN r2N)
 
 /-! ### The closed judgment -/
 
@@ -231,9 +190,8 @@ abbrev unitContext : List (Fm PTm 1) := [unitGuards]
 theorem rh_of_unit_gap
     (h : unitContext ⊢[PRAAx]
       progressionFloorGap (precision zero (var 0)) cutoff one (floorAllowance zero (var 0))) :
-    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH := by
-  refine .allI ?_
-  exact excess_zero_of_unit_gap (Γ := []) (var 0) h
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH :=
+  .allI (excess_zero_of_unit_gap (Γ := []) (var 0) h)
 
 /-- **`RiemannIPRA.RH` from the four reports at modulus one.** -/
 theorem rh_of_unit_reports
@@ -241,8 +199,7 @@ theorem rh_of_unit_reports
     (p2N : unitContext ⊢[PRAAx] computedPowerReport one cutoff (two*cutoff))
     (rN : unitContext ⊢[PRAAx] remainingOutsideWideOrdinate cutoff cutoff one)
     (r2N : unitContext ⊢[PRAAx] remainingOutsideWideOrdinate cutoff (two*cutoff) one) :
-    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH := by
-  refine .allI ?_
-  exact excess_zero_of_unit_reports (Γ := []) (var 0) pN p2N rN r2N
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH :=
+  .allI (excess_zero_of_unit_reports (Γ := []) (var 0) pN p2N rN r2N)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RHEndpointUnit

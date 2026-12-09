@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.ComparatorProgressionWeights
+import IPRADerivations.Core.OrderTactics
 
 /-!
 # The receiver of the report side at one degree
@@ -157,17 +158,13 @@ theorem signed_of_ratios (d t : PTm k) (h : Γ ⊢[PRAAx] ratioBounds d t) :
 /-- **The signed bounds from the ratio bounds in the analytic range.** Below either cutoff the
 elementary estimates give the signed bounds. -/
 theorem signed_of_guarded_ratios (d t : PTm k)
-    (h : (rangeGuards d t :: Γ) ⊢[PRAAx] ratioBounds d t) : Γ ⊢[PRAAx] signedBounds d t := by
-  let n := cutoffTm t
-  let m := degreeTm d
-  refine .orE (lt_or_le (wideK m * wideK m) n) ?_ ?_
-  · refine .orE (lt_or_le (sieveConductorCutoff m n) n) ?_
-      (sieve_conductor_signed_bounds d t Prf.hyp0)
-    have ranges : (lt (sieveConductorCutoff m n) n :: lt (wideK m * wideK m) n :: Γ) ⊢[PRAAx]
-        rangeGuards d t := .andI Prf.hyp1 Prf.hyp0
-    exact signed_of_ratios d t (.impE (Prf.impI h).wk.wk ranges)
-  · exact .andI (wide_forward degree_bound_closed d t Prf.hyp0)
-      (wide_backward degree_bound_closed d t Prf.hyp0)
+    (h : (rangeGuards d t :: Γ) ⊢[PRAAx] ratioBounds d t) : Γ ⊢[PRAAx] signedBounds d t :=
+  .orE (lt_or_le (wideK (degreeTm d) * wideK (degreeTm d)) (cutoffTm t))
+    (.orE (lt_or_le (sieveConductorCutoff (degreeTm d) (cutoffTm t)) (cutoffTm t))
+      (signed_of_ratios d t (.impE (Prf.impI h).wk.wk (.andI Prf.hyp1 Prf.hyp0)))
+      (sieve_conductor_signed_bounds d t Prf.hyp0))
+    (.andI (wide_forward degree_bound_closed d t Prf.hyp0)
+      (wide_backward degree_bound_closed d t Prf.hyp0))
 
 /-! ### From the comparator to the prime products -/
 
@@ -175,14 +172,13 @@ theorem signed_of_guarded_ratios (d t : PTm k)
 both products and the price of the two higher layers are derived in iPRA. -/
 theorem ratios_of_comparator (d t : PTm k) (h : Γ ⊢[PRAAx] comparatorRatios d t) :
     Γ ⊢[PRAAx] ratioBounds d t := by
-  let m := degreeTm d
-  let y := cutoffTm t
+  let m := degreeTm d; let y := cutoffTm t
   have hm : Γ ⊢[PRAAx] le one m := degree_one_le _
-  have lo := comparator_envelope m y hm (cutoff_two_le _)
-  have hi := comparator_envelope m (num 2*y) hm (double_cutoff_two_le _)
-  have a := compare_envelopes (packet_product_envelope m y hm (cutoff_two_le _)) lo
-  have b := compare_envelopes (packet_product_envelope m (num 2*y) hm (double_cutoff_two_le _)) hi
-  have ratios := transfer_raw_ratios a b h.andE₁ h.andE₂
+  have ratios := transfer_raw_ratios
+    (compare_envelopes (packet_product_envelope m y hm (cutoff_two_le _))
+      (comparator_envelope m y hm (cutoff_two_le _)))
+    (compare_envelopes (packet_product_envelope m (num 2*y) hm (double_cutoff_two_le _))
+      (comparator_envelope m (num 2*y) hm (double_cutoff_two_le _))) h.andE₁ h.andE₂
   have cap := pw_le_pw_exp (le_one_two (Γ := Γ)) (comparator_and_tail_price d t)
   exact .andI (le_trans ratios.andE₁ (mul_le_mul_left _ cap))
     (le_trans ratios.andE₂ (mul_le_mul_left _ cap))
@@ -191,57 +187,34 @@ theorem ratios_of_comparator (d t : PTm k) (h : Γ ⊢[PRAAx] comparatorRatios d
 dyadic scale. -/
 theorem comparator_ratios_of_weight_gap (D d t : PTm k) (hD : Γ ⊢[PRAAx] le one D)
     (h : Γ ⊢[PRAAx] weightGap D d t) : Γ ⊢[PRAAx] comparatorRatios d t := by
-  let m := degreeTm d
-  let y := cutoffTm t
-  let A := comparatorAt m y
-  let B := comparatorAt m (num 2*y)
+  let m := degreeTm d; let y := cutoffTm t
   have lo := comparator_weight_bounds (Γ := Γ) D m y
   have hi := comparator_weight_bounds (Γ := Γ) D m (num 2*y)
-  have square := (pw_mul_bases (Γ := Γ) A A D).eqSymm
-  have twice := le_congr (pw_mul_bases (Γ := Γ) (num 2) B D).eqSymm (pw_add _ _ _).eqSymm
-    (mul_le_mul_left (pw (num 2) D) hi.andE₂)
-  have lower := le_congr (pw_add _ _ _).eqSymm square (Common.mul_le_mul lo.andE₁ lo.andE₁)
-  have upper := le_congr square (pw_add _ _ _).eqSymm (Common.mul_le_mul lo.andE₂ lo.andE₂)
-  exact .andI (ratio_of_weight_bounds hD twice lower h.andE₁)
-    (ratio_of_weight_bounds hD upper hi.andE₁ h.andE₂)
+  have sq := (pw_mul_bases (Γ := Γ) (comparatorAt m y) (comparatorAt m y) D).eqSymm
+  exact .andI
+    (ratio_of_weight_bounds hD
+      (le_congr (pw_mul_bases (Γ := Γ) (num 2) (comparatorAt m (num 2*y)) D).eqSymm
+        (pw_add _ _ _).eqSymm (mul_le_mul_left _ hi.andE₂))
+      (le_congr (pw_add _ _ _).eqSymm sq (Common.mul_le_mul lo.andE₁ lo.andE₁)) h.andE₁)
+    (ratio_of_weight_bounds hD
+      (le_congr sq (pw_add _ _ _).eqSymm (Common.mul_le_mul lo.andE₂ lo.andE₂))
+      hi.andE₁ h.andE₂)
 
 /-- The comparison of the weight tables from the comparison of the lower tables: the two-unit
 reserve pays the rounding at both cutoffs and the factor two of the forward ratio. -/
 theorem weight_gap_of_floor_gap (d t : PTm k) (h : Γ ⊢[PRAAx] floorGap d t) :
     Γ ⊢[PRAAx] weightGap (precision d t) d t := by
-  let m := degreeTm d
-  let y := cutoffTm t
-  let D := precision d t
-  let Q : PTm k := comparatorPrice d t
-  let r := monus Q (num 2)
-  let L := retainedCount y
-  let H := retainedCount (num 2*y)
-  let lo := comparatorWeight false D m y
-  let hi := comparatorWeight false D m (num 2*y)
-  let loUp := comparatorWeight true D m y
-  let hiUp := comparatorWeight true D m (num 2*y)
+  let m := degreeTm d; let y := cutoffTm t; let D := precision d t
   have hm : Γ ⊢[PRAAx] le one m := degree_one_le _
-  have q2 : Γ ⊢[PRAAx] le (num 2) Q := by
-    unfold Q comparatorPrice
-    exact le_add_left _ _
-  have eq : Γ ⊢[PRAAx] Q ≐ r+num 2 := (eq_add_of_le q2).eqTrans (add_comm _ _)
-  have hL : Γ ⊢[PRAAx] le (num 2*(L*m)) D := by
-    change Γ ⊢[PRAAx] le (num 2*(L*m)) (succ (num 2*m*(L+H)))
-    ipra_le 1 + 2 * 𝔞 m * 𝔞 H
-  have hH : Γ ⊢[PRAAx] le (H*m) D := by
-    change Γ ⊢[PRAAx] le (H*m) (succ (num 2*m*(L+H)))
-    ipra_le 1 + 2 * 𝔞 m * 𝔞 L + 𝔞 m * 𝔞 H
-  have cLo : Γ ⊢[PRAAx] le loUp (lo+L*m) := comparator_weight_rounding D m y hm
-  have cHi : Γ ⊢[PRAAx] le hiUp (hi+H*m) := comparator_weight_rounding D m (num 2*y) hm
-  have forward : Γ ⊢[PRAAx] le (D+hiUp) (lo+lo+(r+num 2)*D) := by
-    have hf : Γ ⊢[PRAAx] le hi (lo+lo+r*D) := h.andE₁
-    ipra_le sl hf + sl cHi + sl hH
-  have backward : Γ ⊢[PRAAx] le (loUp+loUp) (hi+(r+num 2)*D) := by
-    have hb : Γ ⊢[PRAAx] le (lo+lo) (hi+r*D) := h.andE₂
-    ipra_le sl hb + 2 * sl cLo + sl hL + 𝔞 D
-  exact .andI
-    (le_congr (.eqRefl _) (congrAdd (.eqRefl _) (congrMul eq.eqSymm (.eqRefl _))) forward)
-    (le_congr (.eqRefl _) (congrAdd (.eqRefl _) (congrMul eq.eqSymm (.eqRefl _))) backward)
+  have q2 : Γ ⊢[PRAAx] le (num 2) (comparatorPrice d t) := by
+    unfold comparatorPrice; exact le_add_left _ _
+  have eq := congrMul ((eq_add_of_le q2).eqTrans (add_comm _ _)) (.eqRefl D)
+  have hD : Γ ⊢[PRAAx] D ≐ succ (num 2*m*(retainedCount y + retainedCount (num 2*y))) := .eqRefl _
+  have cLo := comparator_weight_rounding D m y hm
+  have cHi := comparator_weight_rounding D m (num 2*y) hm
+  unfold weightGap; refine .andI ?_ ?_
+  · ipra_le! with [h.andE₁, cHi, eq, hD] using [D, m, y]
+  · ipra_le! with [h.andE₂, cLo, eq, hD] using [D, m, y]
 
 /-! ### From the divisor columns to the comparator -/
 
@@ -252,22 +225,14 @@ theorem floor_gap_of_divisor_gaps (d t : PTm k)
       progressionFloorGap (Syn.shift (precision d t)) (Syn.shift (cutoffTm t)) (var 0)
         (Syn.shift (floorAllowance d t)))) :
     Γ ⊢[PRAAx] floorGap d t := by
-  let m := degreeTm d
-  let y := cutoffTm t
-  let D := precision d t
-  let B := monus (comparatorPrice d t) (num 2)*D
-  let C := floorAllowance d t
-  have hm : Γ ⊢[PRAAx] le one m := degree_one_le _
-  have sums := comparator_floor_gap_of_divisors D m y C hm h
-  let b := succ (blog (num 2*y))
-  let R := num 45501*m*succ (isqrt y)*(b*b)
-  have r0 : Γ ⊢[PRAAx] monus (comparatorPrice d t) (num 2) ≐ R :=
-    (congrMonus (add_comm R (num 2)) (.eqRefl _)).eqTrans (add_monus' R (num 2))
-  have bound : Γ ⊢[PRAAx] C*m ≐ R*D := by
-    dsimp only [C,R,D,m,b,y,floorAllowance]
-    ipra_ring
-  have cap : Γ ⊢[PRAAx] le (C*m) B :=
-    le_congr bound.eqSymm (congrMul r0.eqSymm (.eqRefl _)) (le_refl _)
+  let m := degreeTm d; let y := cutoffTm t; let D := precision d t
+  have sums := comparator_floor_gap_of_divisors D m y (floorAllowance d t) (degree_one_le _) h
+  let R := num 45501*m*succ (isqrt y)*(succ (blog (num 2*y))*succ (blog (num 2*y)))
+  have cap : Γ ⊢[PRAAx] le (floorAllowance d t*m) (monus (comparatorPrice d t) (num 2)*D) :=
+    le_congr (by dsimp only [R, D, m, y, floorAllowance]; ipra_ring :
+        Γ ⊢[PRAAx] R*D ≐ floorAllowance d t*m)
+      (congrMul ((congrMonus (add_comm R (num 2)) (.eqRefl _)).eqTrans (add_monus' R (num 2))).eqSymm
+        (.eqRefl _)) (le_refl _)
   exact .andI (le_trans sums.andE₁ (add_le_add_left _ cap))
     (le_trans sums.andE₂ (add_le_add_left _ cap))
 

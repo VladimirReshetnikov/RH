@@ -52,10 +52,9 @@ private theorem digit_congr {Γ : List (Fm PTm n)} (raw h : PTm n) {i j : PTm n}
 
 /-- The only index below the shifted bound one is zero. -/
 private theorem index_zero {Δ : List (Fm PTm (n+1))} {x : PTm (n+1)}
-    (b : Δ ⊢[PRAAx] lt x (Syn.shift (succ zero : PTm n))) : Δ ⊢[PRAAx] x ≐ zero := by
-  have b' : Δ ⊢[PRAAx] lt x (succ zero) := by
-    simpa only [Syn.shift, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using b
-  exact le_antisymm (Order.le_of_lt_succ b') (zero_le _)
+    (b : Δ ⊢[PRAAx] lt x (Syn.shift (succ zero : PTm n))) : Δ ⊢[PRAAx] x ≐ zero :=
+  le_antisymm (Order.le_of_lt_succ
+    (by simpa only [Syn.shift, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using b)) (zero_le _)
 
 /-- The bound on the digit at the residue zero, read under the binder of the witness. -/
 private theorem shift_digit_bound {Δ : List (Fm PTm (n+1))} (raw h : PTm n)
@@ -68,21 +67,14 @@ private theorem shift_digit_bound {Δ : List (Fm PTm (n+1))} (raw h : PTm n)
 at the residue `0` is `1` (identity test) and greater than `1` (nonprincipal witness). -/
 theorem no_character_at_one {Γ : List (Fm PTm n)} (φ : Fm PTm n) (i : PTm n)
     (hi : Γ ⊢[PRAAx] lt i (count one)) : Γ ⊢[PRAAx] φ := by
-  let raw := rawAt (one : PTm n) i
-  let h := totientT (one : PTm n)
+  let raw := rawAt (one : PTm n) i; let h := totientT (one : PTm n)
   have valid : Γ ⊢[PRAAx] formula (validitySyntax raw one h) := retained_validity one i hi
-  have identity : Γ ⊢[PRAAx] rawDigit raw h (rem one one) ≐ one := valid.andE₁
-  have witness : Γ ⊢[PRAAx] Fm.ex (lt (var 0) (Syn.shift (succ zero : PTm n)) ⋏
-      lt (succ zero) (rawDigit (Syn.shift raw) (Syn.shift h) (var 0))) := valid.andE₂.andE₂.andE₂
   have unit : Γ ⊢[PRAAx] rawDigit raw h zero ≐ one :=
-    (digit_congr raw h (AnalyticNumberTheory.Euler.rem_one one)).eqSymm.eqTrans identity
-  have large : Γ ⊢[PRAAx] lt (succ zero) (rawDigit raw h zero) := by
-    refine Prf.exE witness (shift_digit_bound raw h ?_)
-    have body : ((lt (var 0) (Syn.shift (succ zero : PTm n)) ⋏
-        lt (succ zero) (rawDigit (Syn.shift raw) (Syn.shift h) (var 0))) :: Γ.map Fm.shift)
-        ⊢[PRAAx] (lt (var 0) (Syn.shift (succ zero : PTm n)) ⋏
-          lt (succ zero) (rawDigit (Syn.shift raw) (Syn.shift h) (var 0))) := Prf.hyp0
-    exact lt_congr (.eqRefl _) (digit_congr _ _ (index_zero body.andE₁)) body.andE₂
+    (digit_congr raw h (AnalyticNumberTheory.Euler.rem_one one)).eqSymm.eqTrans valid.andE₁
+  have large : Γ ⊢[PRAAx] lt (succ zero) (rawDigit raw h zero) :=
+    Prf.exE (valid.andE₂.andE₂.andE₂ : Γ ⊢[PRAAx] Fm.ex (lt (var 0) (Syn.shift (succ zero : PTm n)) ⋏
+        lt (succ zero) (rawDigit (Syn.shift raw) (Syn.shift h) (var 0))))
+      (shift_digit_bound raw h (lt_congr (.eqRefl _) (digit_congr _ _ (index_zero Prf.hyp0.andE₁)) Prf.hyp0.andE₂))
   exact lt_irrefl one φ (lt_congr (.eqRefl _) unit large)
 
 /-- **`count 1 = 0`.** -/
@@ -98,12 +90,8 @@ private theorem lift_count_one :
 
 /-- **The slot context at modulus one is contradictory.** -/
 theorem no_slot_at_one {Γ : List (Fm PTm n)} (N y : PTm n) (φ : Fm PTm (n+3)) :
-    slotContext Γ N y one ⊢[PRAAx] φ := by
-  have slot : slotContext Γ N y one ⊢[PRAAx]
-      lt (var 0) (Syn.shift (count (liftGrid (one : PTm n)))) := Prf.hyp0
-  have live : slotContext Γ N y one ⊢[PRAAx] lt (var 0) (count one) :=
-    lift_count_one (n := n) ▸ slot
-  exact no_character_at_one φ (var 0) live
+    slotContext Γ N y one ⊢[PRAAx] φ :=
+  no_character_at_one φ (var 0) (lift_count_one (n := n) ▸ (Prf.hyp0 : slotContext Γ N y one ⊢[PRAAx] _))
 
 /-- **The retained per-slot contract at modulus one.** -/
 theorem slot_goal_at_one {Γ : List (Fm PTm n)} (N y : PTm n) : RetainedSlotGoal Γ N y one :=

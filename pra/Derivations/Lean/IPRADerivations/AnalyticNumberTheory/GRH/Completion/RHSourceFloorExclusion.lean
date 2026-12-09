@@ -104,22 +104,19 @@ def SourceFloorExclusion (Γ : List (Fm PTm n)) (N y : PTm n) : Prop :=
 theorem source_floor_of_exclusion {Γ : List (Fm PTm n)} (N y : PTm n)
     (hN : Γ ⊢[PRAAx] le (num 100) N) (excl : SourceFloorExclusion Γ N y) :
     SourceNodeFloor Γ N y one := by
-  have e := eligible_at_node (Γ := Γ) N y one (le_refl one) hN
-  have hL := le_trans (Common.one_le_succ (num 7)) e.hL
   have act := active_at_node (Γ := Γ) N y one (le_refl one) hN
   unfold SourceFloorExclusion exclusionContext at excl
   unfold SourceNodeFloor sourceNodeContext principalNodeTest
-  dsimp only at act excl ⊢
-  rw [shift_lift_one] at excl ⊢
-  exact floor_of_exclusion _ _ _ _ _ _ hL act excl
+  dsimp only at act excl ⊢; rw [shift_lift_one] at excl ⊢
+  exact floor_of_exclusion _ _ _ _ _ _
+    (le_trans (Common.one_le_succ (num 7)) (eligible_at_node (Γ := Γ) N y one (le_refl one) hN).hL) act excl
 
 /-- **The exclusion from the source floor.** The converse of `source_floor_of_exclusion`. -/
 theorem exclusion_of_source_floor {Γ : List (Fm PTm n)} (N y : PTm n)
     (floor : SourceNodeFloor Γ N y one) : SourceFloorExclusion Γ N y := by
   unfold SourceNodeFloor sourceNodeContext principalNodeTest at floor
   unfold SourceFloorExclusion exclusionContext
-  dsimp only at floor ⊢
-  rw [shift_lift_one] at floor ⊢
+  dsimp only at floor ⊢; rw [shift_lift_one] at floor ⊢
   exact exclusion_of_floor _ _ _ _ _ _ floor
 
 /-- **`RiemannIPRA.RH` from the two exclusions at modulus one.** If, at the cutoffs `n` and `2n`,
