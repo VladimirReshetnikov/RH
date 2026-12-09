@@ -87,11 +87,12 @@ theorem split_stage_moment_caps (gd gk : Grid) (cap : PTm 2) (extra G : PTm 3) (
     Γ ⊢[PRAAx] momentCaps (splitWeightBody gd gk) (argumentBody gk) (inst3 (windowProgram gk cap) (succ t) k x)
       (inst3 degreeProgram (succ t) k x) (pairT t x) L := by
   have positive := split_positive gd gk _ (pairT t x) density.andE₁ ready density.andE₂
-  have orders := schedule_orders (Γ := Γ) cap extra t k x
-  have high := high_caps (splitWeightBody gd gk) (argumentBody gk) (inst3 (windowProgram gk cap) (succ t) k x) _ _
-    (pairT t x) _ (inst2 cap t x) _ (window_guard gk cap extra t k x) positive.andE₁ positive.andE₂ germs.andE₁
-    germs.andE₂.andE₁ (disk_circle _ _ _ germs.andE₂.andE₂.andE₁) obs orders.andE₂.andE₂.andE₁
-  exact caps_of_high _ _ _ _ _ _ _ _ high (degree_order cap extra t k x) room
+  exact caps_of_high _ _ _ _ _ _ _ _
+    (high_caps (splitWeightBody gd gk) (argumentBody gk) (inst3 (windowProgram gk cap) (succ t) k x) _ _
+      (pairT t x) _ (inst2 cap t x) _ (window_guard gk cap extra t k x) positive.andE₁ positive.andE₂ germs.andE₁
+      germs.andE₂.andE₁ (disk_circle _ _ _ germs.andE₂.andE₂.andE₁) obs
+      (schedule_orders (Γ := Γ) cap extra t k x).andE₂.andE₂.andE₁)
+    (degree_order cap extra t k x) room
 
 /-- The recentring of the stage `t` of the split quadrature from the per-node kernel recentring. -/
 theorem split_stage_recentring (gd gk : Grid) (cap : PTm 2) (extra G : PTm 3) (t k x L : PTm n)
@@ -177,23 +178,14 @@ theorem split_slack_observed_pole_contradiction (gd gk : Grid) (phase cap : PTm 
         (pairT (succ (inst3 degreeProgram T P x)) (pairT T x)))
       (succ (two*(B+one))) one) :
     Γ ⊢[PRAAx] φ := by
-  have recentring : Γ ⊢[PRAAx] onSchedule T
-      (stageObservation (splitWeightBody gd gk) (argumentBody gk) (windowProgram gk cap) degreeProgram G (var 0)
-          (ap3 (demand cap extra) (var 0) (horizon (demand cap extra) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x))
-          (Syn.shift x) ⟶
-        chartRecentring (splitWeightBody gd gk) (argumentBody gk)
-          (inst3 (windowProgram gk cap) (succ (var 0)) (horizon (demand cap extra) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x))
-          (inst3 degreeProgram (var 0) (ap3 (demand cap extra) (var 0) (horizon (demand cap extra) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x)) (Syn.shift x))
-          (inst3 degreeProgram (succ (var 0)) (horizon (demand cap extra) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x))
-          (pairT (var 0) (Syn.shift x)) (pairT (succ (var 0)) (Syn.shift x))
-          (horizon (demand cap extra) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x))) := by
-    refine .allI (.impI (.impI ?_))
-    exact split_stage_recentring gd gk cap extra G (var 0) _ (Syn.shift x) (Syn.shift L)
-      (density.allOpen.wk.wk.impE Prf.hyp1) (ready.allOpen.wk.wk.impE Prf.hyp1) (germs.allOpen.wk.wk.impE Prf.hyp1)
-      (room.allOpen.wk.wk.impE Prf.hyp1) Prf.hyp0 (agree.allOpen.wk.wk.impE Prf.hyp1)
-      ((nodes.allOpen.wk.wk.impE Prf.hyp1).impE Prf.hyp0)
-  exact split_observed_wide_pole_contradiction gd gk phase cap extra G T P x B φ density ready germs guards
-    truncation recentring hC₀ initial hs hn hv hC hcan germ hP hc witness
+  refine split_observed_wide_pole_contradiction gd gk phase cap extra G T P x B φ density ready germs guards
+    truncation ?_ hC₀ initial hs hn hv hC hcan germ hP hc witness
+  unfold onSchedule
+  ipra_enter_only [hlt, hobs]
+  exact split_stage_recentring gd gk cap extra G (var 0) _ (Syn.shift x) (Syn.shift L)
+    (density.allOpen.wk.wk.impE hlt) (ready.allOpen.wk.wk.impE hlt) (germs.allOpen.wk.wk.impE hlt)
+    (room.allOpen.wk.wk.impE hlt) hobs (agree.allOpen.wk.wk.impE hlt)
+    ((nodes.allOpen.wk.wk.impE hlt).impE hobs)
 
 /-- The pole argument on the schedule with the constant cap `c(x)` and the Taylor slack
 `taylorSlack (constantCap c) gk ℓ` for the split quadrature. -/
@@ -246,19 +238,14 @@ theorem split_taylor_observed_pole_contradiction (gd gk : Grid) (phase : PTm 2) 
         (pairT (succ (inst3 degreeProgram T P x)) (pairT T x)))
       (succ (two*(B+one))) one) :
     Γ ⊢[PRAAx] φ := by
-  have hP : Γ ⊢[PRAAx] le (num 5) P :=
-    le_trans (by ipra_le 255+20*𝔞 (lengthSum (capAt c x))+5*𝔞 (slackOffset gk ℓ x)) final
-  have rooms : Γ ⊢[PRAAx] onSchedule T
-      (le (succ (inst2 (constantCap c) (var 0) (Syn.shift x))) (unit (Syn.shift (capAt ℓ x)))) := by
-    refine .allI (.impI ?_)
-    have r : Γ.map Fm.shift ⊢[PRAAx] capRoom c ℓ (Syn.shift x) := by
-      simpa only [Fm.shift,subst_capRoom,Syn.shift] using room.shift
-    have e : Syn.shift (capAt ℓ x) = capAt ℓ (Syn.shift x) := subst_capAt _ ℓ x
-    rw [constant_cap_at,e]
-    exact r.wk
-  exact split_slack_observed_pole_contradiction gd gk phase (constantCap c) (taylorSlack (constantCap c) gk ℓ) G T P x B
-    (capAt ℓ x) φ density ready germs guards (slack_truncation_on_schedule c gk ℓ T P x final) nodes agree rooms hC₀
-    initial hs hn hv hC hcan germ hP hc witness
+  refine split_slack_observed_pole_contradiction gd gk phase (constantCap c) (taylorSlack (constantCap c) gk ℓ) G T P x B
+    (capAt ℓ x) φ density ready germs guards (slack_truncation_on_schedule c gk ℓ T P x final) nodes agree ?_ hC₀
+    initial hs hn hv hC hcan germ
+    (le_trans (by ipra_le 255+20*𝔞 (lengthSum (capAt c x))+5*𝔞 (slackOffset gk ℓ x)) final) hc witness
+  unfold onSchedule
+  ipra_enter [hlt] with [room] using [subst_capRoom]
+  rw [constant_cap_at]
+  exact room
 
 #print axioms split_stage_moment_caps
 #print axioms split_stage_recentring

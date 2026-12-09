@@ -99,14 +99,11 @@ theorem anchored_node_recentring (g : Grid) (r : PTm 1) (cap : PTm 2) (ℓ : PTm
       (inst3 degreeProgram (succ t) k x)
       (pairT t x) (pairT (succ t) x)
       (nodePrecision ℓ k (inst3 degreeProgram (succ t) k x) x) := by
-  let extra := taylorSlack cap (stageGrid g) ℓ
-  let M := inst3 (windowProgram (anchoredStage g r) cap) (succ t) k x
-  have hs : Γ ⊢[PRAAx] sourceReady (stageGrid g) (pairT t x) := density.andE₁
-  have hn' := near_rows_mono (stageGrid g) M _ (pairT t x) (window_guard (anchoredStage g r) cap extra t k x)
-    density.andE₂
-  have positive := anchored_positive_grid g r M t x hs hn'
+  have positive := anchored_positive_grid g r (inst3 (windowProgram (anchoredStage g r) cap) (succ t) k x) t x
+    density.andE₁
+    (near_rows_mono (stageGrid g) _ _ (pairT t x) (window_guard (anchoredStage g r) cap (taylorSlack cap (stageGrid g) ℓ) t k x) density.andE₂)
   exact recentring_of_exp _ _ _ _ _ _ _ _ (taylorRadius cap (anchoredStage g r) t k x) positive.andE₁
-    positive.andE₂ (half_bounded_anchored g r cap t k x (base_ready_of_stage g t x hs) hc room pos)
+    positive.andE₂ (half_bounded_anchored g r cap t k x (base_ready_of_stage g t x density.andE₁) hc room pos)
     (radius_positive cap (anchoredStage g r) t k x) (degree_gap cap (stageGrid g) ℓ t k x) exp
 
 /-! ### The schedule -/
@@ -157,23 +154,16 @@ theorem anchored_capped_pole_contradiction (g : Grid) (r : PTm 1) (phase : PTm 2
         (pairT (succ (inst3 degreeProgram T P x)) (pairT T x)))
       (succ (two*(B+one))) one) :
     Γ ⊢[PRAAx] φ := by
-  have hsx : Γ ⊢[PRAAx] sourceReady g x := base_ready_of_stage g T x hs
-  have hsx' : Γ.map Fm.shift ⊢[PRAAx] sourceReady g (Syn.shift x) := by
-    simpa only [Fm.shift,subst_sourceReady,Syn.shift] using hsx.shift
-  have hc' : Γ.map Fm.shift ⊢[PRAAx] clockRoom g r (Syn.shift x) := by
-    simpa only [Fm.shift,subst_clockRoom,Syn.shift] using clock.shift
-  have ready : Γ ⊢[PRAAx] onSchedule T (sourceReady (anchoredStage g r) (pairT (var 0) (Syn.shift x))) :=
-    .allI (.impI (source_ready_stage _ (var 0) _ (anchor_source_ready g r _ hsx'.wk hc'.wk)))
+  have hsx := base_ready_of_stage g T x hs
   refine split_taylor_observed_pole_contradiction (stageGrid g) (anchoredStage g r) phase c (capLength c) G T P x B φ
-    density ready germs
-    (.allI (.impI (anchored_grid_guards g r _ (var 0) _ hsx'.wk hc'.wk (guards.allOpen.wk.impE Prf.hyp0))))
-    (.allI (.impI ?_)) (.allI (.impI (stage_arguments_agree (anchorGrid g r) _ _ _))) (cap_length_room c x) hC₀
+    density ?_ germs ?_ ?_ (.allI (.impI (stage_arguments_agree (anchorGrid g r) _ _ _))) (cap_length_room c x) hC₀
     initial hs hn hs.andE₂.andE₂.andE₁ hC hcan germ final hc witness
-  have sat : Γ.map Fm.shift ⊢[PRAAx] kernelRoom g (Syn.shift T) (Syn.shift x) := by
-    simpa only [Fm.shift,subst_kernelRoom,Syn.shift] using saturation.shift
-  have unsat : (lt (var 0) (Syn.shift T) :: Γ.map Fm.shift) ⊢[PRAAx] kernelUnsaturated g (var 0) (Syn.shift x) :=
-    le_trans (mul_le_mul_right _ Prf.hyp0) sat.wk
-  exact (nodes.allOpen.wk.impE Prf.hyp0).impE unsat
+  · unfold onSchedule; ipra_enter [hlt] with [hsx, clock] using [subst_sourceReady, subst_clockRoom]
+    exact source_ready_stage _ (var 0) _ (anchor_source_ready g r _ hsx clock)
+  · unfold onSchedule; ipra_enter [hlt] with [hsx, clock] using [subst_sourceReady, subst_clockRoom]
+    exact anchored_grid_guards g r _ (var 0) _ hsx clock (guards.allOpen.wk.impE hlt)
+  · unfold onSchedule; ipra_enter_only [hlt] with [saturation] using [subst_kernelRoom]
+    exact (nodes.allOpen.wk.impE hlt).impE (le_trans (mul_le_mul_right _ hlt) saturation)
 
 #print axioms anchored_node_recentring
 #print axioms anchored_capped_pole_contradiction

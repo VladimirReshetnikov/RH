@@ -111,9 +111,9 @@ theorem anchored_recentring_of_log (g : Grid) (r : PTm 1) (cap : PTm 2) (ℓ : P
       (nodePrecision ℓ k (inst3 degreeProgram (succ t) k x) x) := by
   have pos : Γ ⊢[PRAAx] le one (scalarAt g.shiftNumerator x) :=
     le_congr (.eqRefl _) (at_stage g.shiftNumerator t x) guards.andE₂.andE₁
-  have exp := anchored_stage_exp_of_log g r cap (taylorSlack cap (stageGrid g) ℓ) t k x _ _ density pos hc room
-    sat guard log
-  exact anchored_node_recentring g r cap ℓ t k x density pos hc room exp
+  exact anchored_node_recentring g r cap ℓ t k x density pos hc room
+    (anchored_stage_exp_of_log g r cap (taylorSlack cap (stageGrid g) ℓ) t k x _ _ density pos hc room
+      sat guard log)
 
 /-- **The anchored pole contradiction**: `KernelExpPole.representative_stage_pole_contradiction` for
 the quadrature recentred at the anchor `2^r b`, with `anchorRoom` and `clockRoom` in place of
@@ -174,20 +174,13 @@ theorem anchored_pole_contradiction (g : Grid) (r : PTm 1) (phase : PTm 2) (c : 
         (pairT (succ (inst3 degreeProgram T P x)) (pairT T x)))
       (succ (two*(B+one))) one) :
     Γ ⊢[PRAAx] φ := by
-  have room' : Γ.map Fm.shift ⊢[PRAAx] anchorRoom g r (Syn.shift x) := by
-    simpa only [Fm.shift,subst_anchorRoom,Syn.shift] using room.shift
-  have clock' : Γ.map Fm.shift ⊢[PRAAx] clockRoom g r (Syn.shift x) := by
-    simpa only [Fm.shift,subst_clockRoom,Syn.shift] using clock.shift
-  have hcap : Syn.shift (capAt (capLength c) x) = capAt (capLength c) (Syn.shift x) := by
-    simp only [Syn.shift,subst_capAt]
   refine anchored_capped_pole_contradiction g r phase c G T P x B φ density germs guards ?_ clock saturation hC₀
     initial hs hn hC hcan germ final hc witness
-  refine .allI (.impI (.impI (.impI ?_)))
-  rw [hcap]
+  unfold onSchedule
+  ipra_enter [hlt, hunsat, hobs] with [clock, room] using [subst_clockRoom, subst_anchorRoom]
   exact anchored_recentring_of_log g r (constantCap c) (capLength c) (var 0) _ (Syn.shift x) _
-    (density.allOpen.wk.wk.wk.impE Prf.hyp2) (guards.allOpen.wk.wk.wk.impE Prf.hyp2) clock'.wk.wk.wk
-    room'.wk.wk.wk Prf.hyp1 (logGuards.allOpen.wk.wk.wk.impE Prf.hyp2)
-    (((nodes.allOpen.wk.wk.wk.impE Prf.hyp2).impE Prf.hyp1).impE Prf.hyp0)
+    (density.allOpen.wk.wk.wk.impE hlt) (guards.allOpen.wk.wk.wk.impE hlt) clock room hunsat
+    (logGuards.allOpen.wk.wk.wk.impE hlt) (((nodes.allOpen.wk.wk.wk.impE hlt).impE hunsat).impE hobs)
 
 #print axioms anchored_recentring_of_log
 #print axioms anchored_pole_contradiction
