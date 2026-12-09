@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.QuadraticCharacter
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.QuadraticCharacter
 import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeCriteria.PowerResidue
 import IPRADerivations.DiophantineNumberTheory.ModularCertificate
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedCharacterProgressionColumn

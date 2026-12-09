@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.Valuation
+import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeCriteria.PowerResidue
 import IPRADerivations.Foundations.ChineseRemainder
-import IPRADerivations.Foundations.GuardedTotalization
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.ModArith
 
 /-! Compute the scaled reciprocal of the original pairing
@@ -10,60 +10,36 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthDiagonalWeights
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val cof_eq cof_not_dvd cof_eq_succ_pred pw_pos')
-open LeanProofs.IPRA.Foundations.ChineseRemainder (rem_eq_of_eq rem_mul_right_congr bezout_reduced₂)
-open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_zero sel_one)
+open LeanProofs.IPRA.AnalyticNumberTheory.PowerResidue (inv inv_spec)
+open LeanProofs.IPRA.Foundations.ChineseRemainder (rem_eq_of_eq rem_mul_right_congr)
 
 set_option autoImplicit false
 set_option maxHeartbeats 430000
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 
-private def inverseCoefficient (u q : PTm k) : PTm k :=
-  let U := Bezout.cur one zero (succ q) u q
-  let V := Bezout.cur zero one (succ q) u q
-  sel (eqb (one + V*q) (U*u)) U (U*pred q)
-private theorem subst_inverseCoefficient {n : ℕ} (σ : Fin k → PTm n) (u q : PTm k) :
-    Syn.subst σ (inverseCoefficient u q) = inverseCoefficient (Syn.subst σ u) (Syn.subst σ q) := by
-  simp only [inverseCoefficient, sel, PTm.subst_add, PTm.subst_mul, PTm.subst_monus, subst_eqb,
-    Bezout.subst_cur, PTm.subst_pred, one, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ]
-
-/-- The unsigned inverse coefficient from the exact Bézout computation,
+/-- The unsigned inverse coefficient from `PowerResidue.inv`,
 reduced at the prescribed modulus. -/
-def inverseResidue (u q : PTm k) : PTm k := rem (inverseCoefficient u q) q
-ipra_subst inverseResidue [rem, subst_ap2, subst_inverseCoefficient]
-
-private theorem inverse_coefficient_mul (u q : PTm k)
-    (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (hg : Γ ⊢[PRAAx] gcd u q ≐ one) :
-    Γ ⊢[PRAAx] rem (inverseCoefficient u q * u) q ≐ rem one q := by
-  let U := Bezout.cur one zero (succ q) u q
-  let V := Bezout.cur zero one (succ q) u q
-  let f := one + V*q
-  let g := U*u
-  refine .orE (eq_or_ne f g) ?_ ?_
-  · let Δ := (f ≐ g) :: Γ
-    have test : Δ ⊢[PRAAx] f ≐ g := Prf.hyp0
-    have read : Δ ⊢[PRAAx] inverseCoefficient u q ≐ U := sel_one (eqb_of_eq test)
-    refine (congrAp2 remF (congrMul read (.eqRefl u)) (.eqRefl q)).eqTrans ?_
-    dsimp only [f, g] at test
-    exact rem_eq_of_eq hq.wk (k₁ := zero) (k₂ := V) (by ipra_lc -natEq test)
-  · let Δ := neg (f ≐ g) :: Γ
-    have off : Δ ⊢[PRAAx] neg (f ≐ g) := Prf.hyp0
-    have read : Δ ⊢[PRAAx] inverseCoefficient u q ≐ U*pred q := sel_zero (eqb_of_ne off)
-    refine (congrAp2 remF (congrMul read (.eqRefl u)) (.eqRefl q)).eqTrans ?_
-    refine .orE (bezout_at (Γ := Δ) u q) ?_ ?_
-    · have test : (gcd u q + V*q ≐ U*u) :: Δ ⊢[PRAAx] f ≐ g :=
-        (congrAdd hg.wk.wk (.eqRefl (V*q))).eqSymm.eqTrans Prf.hyp0
-      exact .botE _ (off.wk.impE test)
-    · have key := bezout_reduced₂ (Common.succ_pos (Γ := (gcd u q + U*u ≐ V*q) :: Δ) zero)
-        Prf.hyp0 hg.wk.wk (one_mul u).eqSymm (one_mul q).eqSymm hq.wk.wk
-      exact rem_eq_of_eq hq.wk.wk (k₁ := one) (k₂ := V*pred q)
-        (key.eqTrans (congrAdd (.eqRefl one) (mul_comm (V*pred q) q)))
+def inverseResidue (u q : PTm k) : PTm k := rem (inv u q) q
+theorem subst_inverseResidue {n : ℕ} (σ : Fin k → PTm n) (u q : PTm k) :
+    Syn.subst σ (inverseResidue u q) = inverseResidue (Syn.subst σ u) (Syn.subst σ q) := by
+  simp only [inverseResidue, inv, PowerResidue.bC, PowerResidue.bS, PowerResidue.bT,
+    rem, gcd, subst_ex2, subst_ap2, subst_eqb, Bezout.subst_cur, PTm.subst_add, PTm.subst_mul,
+    PTm.subst_monus, PTm.subst_pred, one, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ]
 
 /-- The computed inverse pays exactly one in the prescribed modulus. -/
 theorem inverse_residue_mul (u q : PTm k)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (hg : Γ ⊢[PRAAx] gcd u q ≐ one) :
-    Γ ⊢[PRAAx] rem (inverseResidue u q * u) q ≐ rem one q :=
-  (rem_mul_right_congr u hq (rem_rem' _ hq)).eqTrans (inverse_coefficient_mul u q hq hg)
+    Γ ⊢[PRAAx] rem (inverseResidue u q * u) q ≐ rem one q := by
+  refine (rem_mul_right_congr u hq (rem_rem' _ hq)).eqTrans ?_
+  refine (congrAp2 remF (mul_comm (inv u q) u) (.eqRefl q)).eqTrans ?_
+  refine .orE (lt_or_le q two) ?_ ?_
+  · have hq1 : (lt q two :: Γ) ⊢[PRAAx] q ≐ one :=
+      le_antisymm (Order.le_of_lt_succ Prf.hyp0) (Common.one_le_of_pos hq.wk)
+    exact (congrAp2 remF (.eqRefl _) hq1).eqTrans
+      ((AnalyticNumberTheory.Euler.rem_one _).eqTrans
+        ((AnalyticNumberTheory.Euler.rem_one one).eqSymm.eqTrans (congrAp2 remF (.eqRefl one) hq1.eqSymm)))
+  · exact inv_spec Prf.hyp0 hg.wk
 
 private theorem cofactor_coprime_at_precision (p b h : PTm k)
     (hp : Γ ⊢[PRAAx] prime p) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) :

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.ArctanMonomialGrid
+import IPRADerivations.Analysis.RationalArithmetic.Powers.PowerSumDeficit
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterPiObservation
 
 /-!
@@ -21,7 +21,7 @@ open ComplexLogarithmRemainder (scale normSq normSq_scale)
 open GaussianRationalHorner (ofGaussian ofGaussian_represents positive_product represents_congr represents_rescale)
 open GaussianRationalMetric (bounded_of_cleared distanceBounded qsub_represents)
 open GaussianRootAlgebra (equal_of_values re_scale im_scale re_sub im_sub)
-open ArctanMonomialGrid (powerSum deficit deficit_eq deficit_bound)
+open PowerSumDeficit (powerSum deficit deficit_eq deficit_bound)
 open CharacterPiObservation (arctanNumerator arctanNumerator_normSq arctanTerm arctanTerm_represents)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

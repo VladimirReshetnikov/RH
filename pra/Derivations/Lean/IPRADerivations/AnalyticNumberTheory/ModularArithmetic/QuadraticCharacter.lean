@@ -3,6 +3,7 @@ import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Convolution.Mult
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.CoprimeModulus
 import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeCriteria.PowerResidue
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Fermat
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.UnitModulusProducts
 
 /-!
 # GRH in iPRA, step 57: the principal and the quadratic character as real characters
@@ -57,7 +58,7 @@ variable {k : Nat} {Γ : List (Fm PTm k)}
 /-! ## The bodies -/
 
 /-- The principal character, positive part: `[gcd(c, q) = 1]`; variable `0 = c`, `1 = q`. -/
-def prinP : PTm 2 := eqb (gcd (var 0) (var 1)) (succ zero)
+abbrev prinP : PTm 2 := AnalyticNumberTheory.Totient.totBody
 
 /-- The principal character, negative part: `0`. -/
 def prinM : PTm 2 := zero
@@ -93,24 +94,17 @@ theorem inst2_quadM (c t : PTm k) :
 theorem qc_unit_mul {x y q : PTm k} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q))
     (hx : Γ ⊢[PRAAx] gcd x q ≐ succ zero) (hy : Γ ⊢[PRAAx] gcd y q ≐ succ zero) :
     Γ ⊢[PRAAx] gcd (rem (x * y) q) q ≐ succ zero :=
-  (AnalyticNumberTheory.Multiplicative.gcd_rem hq (x * y)).eqTrans
-    (AnalyticNumberTheory.CoprimeModulus.cop_mul hq hx hy)
+  (ChangedLevelUnitProducts.unit_rem_product x y hq).andE₂.impE (.andI hx hy)
 
 /-- `gcd(x y mod q, q) = 1` gives `gcd(x, q) = 1`. -/
 theorem qc_unit_left {x y q : PTm k} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q))
-    (h : Γ ⊢[PRAAx] gcd (rem (x * y) q) q ≐ succ zero) : Γ ⊢[PRAAx] gcd x q ≐ succ zero := by
-  have h1 : Γ ⊢[PRAAx] gcd (x * y) q ≐ succ zero :=
-    (AnalyticNumberTheory.Multiplicative.gcd_rem hq (x * y)).eqSymm.eqTrans h
-  have h2 : Γ ⊢[PRAAx] gcd (y * x) q ≐ succ zero :=
-    (DiophantineNumberTheory.QuarticStep.congrGcd (mul_comm y x) (.eqRefl q)).eqTrans h1
-  exact AnalyticNumberTheory.CoprimeModulus.cop_of_mul hq h2
+    (h : Γ ⊢[PRAAx] gcd (rem (x * y) q) q ≐ succ zero) : Γ ⊢[PRAAx] gcd x q ≐ succ zero :=
+  ((ChangedLevelUnitProducts.unit_rem_product x y hq).andE₁.impE h).andE₁
 
 /-- `gcd(x y mod q, q) = 1` gives `gcd(y, q) = 1`. -/
 theorem qc_unit_right {x y q : PTm k} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q))
-    (h : Γ ⊢[PRAAx] gcd (rem (x * y) q) q ≐ succ zero) : Γ ⊢[PRAAx] gcd y q ≐ succ zero := by
-  have h1 : Γ ⊢[PRAAx] gcd (x * y) q ≐ succ zero :=
-    (AnalyticNumberTheory.Multiplicative.gcd_rem hq (x * y)).eqSymm.eqTrans h
-  exact AnalyticNumberTheory.CoprimeModulus.cop_of_mul hq h1
+    (h : Γ ⊢[PRAAx] gcd (rem (x * y) q) q ≐ succ zero) : Γ ⊢[PRAAx] gcd y q ≐ succ zero :=
+  ((ChangedLevelUnitProducts.unit_rem_product x y hq).andE₁.impE h).andE₂
 
 /-- The unit bit is multiplicative: `[gcd(x y mod q, q) = 1] = [gcd(x, q) = 1] · [gcd(y, q) = 1]`. -/
 theorem qc_prin_bit {x y q : PTm k} (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) :

@@ -10,7 +10,7 @@ preimage by the checked finite pigeonhole principle. -/
 set_option autoImplicit false
 set_option maxHeartbeats 750000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.FiniteInjectionInverse
+namespace LeanProofs.IPRA.Analysis.FiniteInjectionInverse
 
 open_ipra
 open LeanProofs.IPRA.Foundations.BoundedSyntax (ltBit subst_ltBit lt_bit_cases lt_bit_one_iff)
@@ -219,4 +219,4 @@ theorem sum_of_injection (f t : PTm 2) (N x : PTm n) (h : Γ ⊢[PRAAx] boundedR
     exact (lifted_at t (Syn.shift N) (Syn.shift x) _).eqTrans (congrInst2 t f' (.eqRefl _))
   exact left.eqSymm.eqTrans (e.eqTrans right)
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.FiniteInjectionInverse
+end LeanProofs.IPRA.Analysis.FiniteInjectionInverse

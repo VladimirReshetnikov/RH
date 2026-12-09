@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.StandardGaussian
-import IPRADerivations.Analysis.Polynomials.Determinants.GaussianPolynomialDeterminantTerms
+import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarDeterminant
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.GroupTheory.Perm.Sign
 
@@ -197,25 +197,21 @@ theorem read_signPoint_eq_sign (m w : PTm k) (e : Fin k → ℕ) (σ : Equiv.Per
   push_cast
   rfl
 
-def factorData (A m w : PTm k) : PTm k := pairT A (pairT m w)
+abbrev factorData (A m w : PTm k) : PTm k := GaussianScalarDeterminant.factorData A m w
 
-ipra_subst factorData [subst_pairT]
+theorem subst_factorData {n : ℕ} (σ : Fin k → PTm n) (A m w : PTm k) :
+    Syn.subst σ (factorData A m w) = factorData (Syn.subst σ A) (Syn.subst σ m) (Syn.subst σ w) :=
+  GaussianScalarDeterminant.subst_factorData σ A m w
 
 def factorTerm (A m w i : PTm k) : PTm k := cell A (digit m w i) i
 
 ipra_subst factorTerm [subst_cell, subst_digit]
 
-def factorBody : PTm 2 :=
-  factorTerm (fstT (var 1)) (fstT (sndT (var 1))) (sndT (sndT (var 1))) (var 0)
+abbrev factorBody : PTm 2 := GaussianScalarDeterminant.factorBody
 
 theorem factor_body_at {Γ : List (Fm PTm k)} (A m w i : PTm k) :
-    Γ ⊢[PRAAx] inst2 factorBody i (factorData A m w) ≐ factorTerm A m w i := by
-  simp only [factorBody, factorData, inst2, subst_factorTerm, subst_fstT, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  have tail := snd_pair (Γ := Γ) A (pairT m w)
-  ipra_congr (factorTerm (var 0) (var 1) (var 2) (var 3) : PTm 4)
-    with [fst_pair A (pairT m w), (congrFst tail).eqTrans (fst_pair m w),
-      (congrSnd tail).eqTrans (snd_pair m w), .eqRefl i]
+    Γ ⊢[PRAAx] inst2 factorBody i (factorData A m w) ≐ factorTerm A m w i :=
+  GaussianScalarDeterminant.factor_body_at A m w i
 
 theorem retained_leibniz_det {K : Type*} [CommRing K] {M N : ℕ}
     (E : Fin M ≃ Equiv.Perm (Fin N))

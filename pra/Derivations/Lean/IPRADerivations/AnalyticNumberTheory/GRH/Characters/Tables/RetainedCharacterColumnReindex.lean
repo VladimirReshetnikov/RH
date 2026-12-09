@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.FiniteInjectionInverse
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.FiniteInjectionInverse
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RetainedCharacterTranslationInjective
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RetainedCharacterColumn
 import IPRADerivations.Core.BinderTactics

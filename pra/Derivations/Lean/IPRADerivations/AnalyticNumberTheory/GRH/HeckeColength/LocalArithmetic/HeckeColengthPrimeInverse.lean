@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResiduePrimeDefect
-import IPRADerivations.Core.Pigeonhole
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.FiniteInjectionInverse
 
 /-!
 # Invert a normalized element by finite multiplication
@@ -28,90 +28,21 @@ set_option maxHeartbeats 800000
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 
-private def boundedRange (f : PTm 2) (K x : PTm k) : Fm PTm k :=
-  .all (lt (var 0) (Syn.shift K) ⟶ lt (inst2 f (var 0) (Syn.shift x)) (Syn.shift K))
+private abbrev boundedRange (f : PTm 2) (K x : PTm k) : Fm PTm k :=
+  LeanProofs.IPRA.Analysis.GaussianRationalPermutationSum.boundedRange f K x
 
-private def boundedInjective (f : PTm 2) (K x : PTm k) : Fm PTm k :=
-  .all (lt (var 0) (Syn.shift K) ⟶ .all (lt (var 0) (Syn.shift (Syn.shift K)) ⟶
-    (inst2 f (var 1) (Syn.shift (Syn.shift x)) ≐ inst2 f (var 0) (Syn.shift (Syn.shift x))) ⟶ (var 1 ≐ var 0)))
+private abbrev boundedInjective (f : PTm 2) (K x : PTm k) : Fm PTm k :=
+  LeanProofs.IPRA.Analysis.FiniteInjectionInverse.injective f K x
 
-private def extensionData (K x y : PTm k) : PTm k := pairT K (pairT x y)
-ipra_subst extensionData [subst_pairT]
-
-private def extension (f : PTm 2) : PTm 2 :=
-  let z := var 1
-  let i := var 0
-  sel (leBit (fstT z) i) (sndT (sndT z)) (inst2 f i (fstT (sndT z)))
-
-private theorem extension_at (f : PTm 2) (K x y i : PTm k) :
-    Γ ⊢[PRAAx] inst2 (extension f) i (extensionData K x y) ≐ sel (leBit K i) y (inst2 f i x) := by
-  change Γ ⊢[PRAAx] Syn.subst ![i, extensionData K x y] (extension f) ≐ _
-  simp only [extension, extensionData, sel, leBit, one, PTm.subst_monus, PTm.subst_add, PTm.subst_mul, subst_inst2,
-    subst_fstT, subst_sndT, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
-  have rest := snd_pair (Γ := Γ) K (pairT x y)
-  ipra_congr (sel (leBit (var 0) (var 3)) (var 1) (inst2 f (var 3) (var 2)) : PTm 4)
-    with [fst_pair K (pairT x y), rest.sndE, rest.fstE, .eqRefl i]
-
-private theorem extend_inside (f : PTm 2) (K x y i : PTm k) (hi : Γ ⊢[PRAAx] lt i K) :
-    Γ ⊢[PRAAx] inst2 (extension f) i (extensionData K x y) ≐ inst2 f i x :=
-  (extension_at f K x y i).eqTrans (sel_zero (leBit_of_lt hi))
-
-private theorem extend_outside (f : PTm 2) (K x y i : PTm k) (hi : Γ ⊢[PRAAx] le K i) :
-    Γ ⊢[PRAAx] inst2 (extension f) i (extensionData K x y) ≐ y :=
-  (extension_at f K x y i).eqTrans (sel_one (leBit_of_le hi))
-
-private def preimageWord (f : PTm 2) (K x y : PTm k) : PTm k :=
-  Pigeonhole.phpI (extension f) K (extensionData K x y)
+private abbrev preimageWord (f : PTm 2) (K x y : PTm k) : PTm k :=
+  LeanProofs.IPRA.Analysis.FiniteInjectionInverse.preimage f K x y
 
 private theorem preimage_word_correct (f : PTm 2) (K x y : PTm k)
     (hy : Γ ⊢[PRAAx] lt y K) (ranges : Γ ⊢[PRAAx] boundedRange f K x)
     (injective : Γ ⊢[PRAAx] boundedInjective f K x) :
     let r := preimageWord f K x y
-    Γ ⊢[PRAAx] lt r K ⋏ (inst2 f r x ≐ y) := by
-  intro r
-  let z := extensionData K x y
-  let j := Pigeonhole.phpJ (extension f) K z
-  have allRange : Γ ⊢[PRAAx] Permutation.rangeAll (extension f) K z := by
-    refine .allI ?_
-    let i : PTm (k+1) := var 0
-    let K' := Syn.shift K
-    let x' := Syn.shift x
-    let y' := Syn.shift y
-    let Δ := Γ.map Fm.shift
-    have h : Δ ⊢[PRAAx] lt (inst2 (extension f) i (extensionData K' x' y')) K' := by
-      refine .orE (lt_or_le i K') ?_ ?_
-      · let inside := lt i K' :: Δ
-        have bound : inside ⊢[PRAAx] lt i K' := Prf.hyp0
-        have old : inside ⊢[PRAAx] lt (inst2 f i x') K' := ranges.allOpen.wk.impE bound
-        exact lt_congr (extend_inside f K' x' y' i bound).eqSymm (.eqRefl K') old
-      · let outside := le K' i :: Δ
-        have bound : outside ⊢[PRAAx] le K' i := Prf.hyp0
-        exact lt_congr (extend_outside f K' x' y' i bound).eqSymm (.eqRefl K') (Order.shift_lt hy).wk
-    simpa only [Δ, K', x', y', i, z, Syn.shift, subst_extensionData] using h
-  have collided := Pigeonhole.pigeonhole (S := extension f) allRange
-  have rj : Γ ⊢[PRAAx] lt r j := collided.andE₁
-  have rLive : Γ ⊢[PRAAx] lt r K := lt_of_lt_of_le rj collided.andE₂.andE₁
-  have same : Γ ⊢[PRAAx] inst2 (extension f) r z ≐ inst2 (extension f) j z := collided.andE₂.andE₂
-  have injAt : Γ ⊢[PRAAx] lt r K ⟶ lt j K ⟶ (inst2 f r x ≐ inst2 f j x) ⟶ (r ≐ j) := by
-    have first : Γ ⊢[PRAAx] lt r K ⟶ .all (lt (var 0) (Syn.shift K) ⟶
-        (inst2 f (Syn.shift r) (Syn.shift x) ≐ inst2 f (var 0) (Syn.shift x)) ⟶ (Syn.shift r ≐ var 0)) := by
-      ipra_simpa_inst [boundedInjective, Fm.subst_imp, Fm.subst_all, Fm.subst_eq, subst_lt, subst_inst2,
-        Syn.subst_up_shift, Syn.up_zero, Syn.up_one] using Prf.allE r injective
-    have rest := first.impE rLive
-    have final : Γ ⊢[PRAAx] lt j K ⟶ (inst2 f r x ≐ inst2 f j x) ⟶ (r ≐ j) := by
-      ipra_simpa_inst [Fm.subst_imp, Fm.subst_eq, subst_lt, subst_inst2] using Prf.allE j rest
-    exact .impI final.wk
-  refine .andI rLive (.orE (lt_or_le j K) ?_ ?_)
-  · let Δ := lt j K :: Γ
-    have jLive : Δ ⊢[PRAAx] lt j K := Prf.hyp0
-    have equal := (extend_inside f K x y r rLive.wk).eqSymm.eqTrans
-      (same.wk.eqTrans (extend_inside f K x y j jLive))
-    have hit := ((injAt.wk.impE rLive.wk).impE jLive).impE equal
-    exact .botE _ (le_lt_absurd _ (le_congr (.eqRefl j) hit.eqSymm (le_refl j)) rj.wk)
-  · let Δ := le K j :: Γ
-    have past : Δ ⊢[PRAAx] le K j := Prf.hyp0
-    exact (extend_inside f K x y r rLive.wk).eqSymm.eqTrans (same.wk.eqTrans (extend_outside f K x y j past))
+    Γ ⊢[PRAAx] lt r K ⋏ (inst2 f r x ≐ y) :=
+  LeanProofs.IPRA.Analysis.FiniteInjectionInverse.preimage_spec f K x y ranges injective hy
 
 /-- The coefficient word of the actual multiplication, reduced at the
 prime in the original residue basis. -/

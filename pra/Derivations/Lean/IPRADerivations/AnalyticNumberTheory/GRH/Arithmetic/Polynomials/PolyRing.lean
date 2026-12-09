@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.PolyOps
 import IPRADerivations.Foundations.FiniteSetExponential
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Euler
 
 /-!
 # GRH in iPRA, step 23: equality of coefficient words, and the commutative product
@@ -39,9 +40,8 @@ theorem shift_four (f : PR 4) (a b c d : PTm k) :
   subst_four _ f a b c d
 
 /-- `rem x 1 = 0`. -/
-theorem rem_one (x : PTm k) : Γ ⊢[PRAAx] rem x (succ zero) ≐ zero := by
-  have h := Prf.andE₂ (div_mod_at (Γ := Γ) (x := x) (.eqRefl (succ zero)))
-  exact le_antisymm (Order.le_of_lt_succ h) (zero_le _)
+theorem rem_one (x : PTm k) : Γ ⊢[PRAAx] rem x (succ zero) ≐ zero :=
+  AnalyticNumberTheory.Euler.rem_one x
 
 /-! ## Word extensionality -/
 

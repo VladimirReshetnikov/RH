@@ -10,7 +10,7 @@ most ((k+1)N^k). This supplies a denominator-cleared left-grid error.
 
 set_option autoImplicit false
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ArctanMonomialGrid
+namespace LeanProofs.IPRA.Analysis.PowerSumDeficit
 
 open_ipra
 open LeanProofs.IPRA.Analysis.PowerSums (moment)
@@ -49,4 +49,4 @@ theorem deficit_bound (k N : PTm n) :
   le_of_add_le_add_right
     (le_congr ((deficit_eq k N).eqTrans (add_comm _ _)) (add_comm _ _) (moment k N).andE₂)
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.ArctanMonomialGrid
+end LeanProofs.IPRA.Analysis.PowerSumDeficit

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.QuadraticCharacter
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.QuadraticCharacter
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.ModArith
 
 /-!

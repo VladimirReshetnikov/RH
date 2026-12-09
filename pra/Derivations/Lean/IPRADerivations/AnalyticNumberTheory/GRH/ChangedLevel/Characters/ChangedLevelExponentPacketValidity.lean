@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Characters.ChangedLevelExponentPacketBounds
 import IPRADerivations.Foundations.CrtCoprime
 import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Reports.ChangedLevelUnitLift
-import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Reports.ChangedLevelUnitProducts
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.UnitModulusProducts
 
 /-!
 # Arithmetic checks on the changed-level character code

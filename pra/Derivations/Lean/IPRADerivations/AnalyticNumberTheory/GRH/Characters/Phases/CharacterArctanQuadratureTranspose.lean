@@ -26,7 +26,7 @@ open CharacterPiObservation (arctanNumerator)
 open CharacterArctanQuadratureAtoms
 open CharacterArctanQuadratureBridge (gridWeight ratio approximateRow)
 open CharacterArctanMonomialIntegral (monomialGridTerm)
-open ArctanMonomialGrid (powerBody powerSum power_sum_succ)
+open PowerSumDeficit (powerBody powerSum power_sum_succ)
 open GaussianRationalFubini (row column rowFirst columnFirst)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -39,7 +39,7 @@ private def monoValue (M j N : PTm n) : PTm n :=
   ofGaussian (scale (powerSum (two*j) N) (arctanNumerator j)) (pw M (succ (two*j)))
 
 ipra_subst monoPrefix [GaussianRationalFiniteSum.subst_sum]
-ipra_subst monoValue [ArctanMonomialGrid.subst_powerSum, subst_arctanNumerator, two]
+ipra_subst monoValue [PowerSumDeficit.subst_powerSum, subst_arctanNumerator, two]
 
 @[simp] theorem array_at (M i j : PTm n) :
     inst3 arrayBody i j M = qmul (gridWeight M) (power (ratio M i) j) := by
