@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Certificates.CountedDiskDyadicLog
+import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.DyadicLogBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Mercator.CountedDiskMercatorLogStep
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.RationalHalfNinthProductLower
 

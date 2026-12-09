@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Poisson.CountedDiskPoissonGeometricError
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalConjugationFiniteOperations
-import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Poisson.CountedDiskPoissonSeries
+import IPRADerivations.Analysis.Series.Poisson.DiskPoissonSeries
 
 /-! # Reflected positive frequencies of the finite Poisson mean -/
 

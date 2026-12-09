@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterMachinExponential
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterMachinExponentialCancellation
+import IPRADerivations.Analysis.Trigonometry.Arctangent.Machin.MachinExponential
+import IPRADerivations.Analysis.Trigonometry.Arctangent.Machin.MachinExponentialCancellation
 import IPRADerivations.Analysis.Exponential.Names.Identities.GaussianExponentialConstantPowers
 
 /-!

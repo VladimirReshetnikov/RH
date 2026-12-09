@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Mercator.CountedDiskMercatorFactor
-import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Mercator.CountedDiskMercatorSum
+import IPRADerivations.Analysis.Logarithm.FiniteSeries.MercatorSum
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Counting.CountedDiskBlaschkeCount
 import IPRADerivations.Foundations.FiniteQueryDemand
 

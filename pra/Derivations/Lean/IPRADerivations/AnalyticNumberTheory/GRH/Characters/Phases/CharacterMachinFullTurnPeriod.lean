@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterMachinCayleyPeriod
+import IPRADerivations.Analysis.Trigonometry.Arctangent.Machin.MachinCayleyPeriod
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterMachinLiteralTurnBridge
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterArctanNativeNameBridge
 

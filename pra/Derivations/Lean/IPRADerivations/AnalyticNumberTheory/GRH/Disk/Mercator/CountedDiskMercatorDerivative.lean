@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Mercator.CountedDiskMercatorSum
+import IPRADerivations.Analysis.Logarithm.FiniteSeries.MercatorSum
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHorizontalLogDerivativePolynomial
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalParityPower
 

@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Mercator.CountedDiskMercatorPolynomial
-import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Poisson.CountedDiskPoissonSeries
+import IPRADerivations.Analysis.Logarithm.FiniteSeries.MercatorPolynomial
+import IPRADerivations.Analysis.Series.Poisson.DiskPoissonSeries
 import IPRADerivations.Analysis.Polynomials.Taylor.GaussianRational.GaussianRationalPolynomialEulerSlope
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalParityPower
 import IPRADerivations.Analysis.Polynomials.Representation.GaussianRationalPolynomialBuffers

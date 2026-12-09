@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Schedule.RetainedRightPerronSeparation
-import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Averages.RetainedPrimeAverageUnsmoothing
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.PrimeAverageUnsmoothing
 import IPRADerivations.Analysis.Integration.Quadrature.GaussianRationalQuadratureDifference
 import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Contraction.BlockFamily
 

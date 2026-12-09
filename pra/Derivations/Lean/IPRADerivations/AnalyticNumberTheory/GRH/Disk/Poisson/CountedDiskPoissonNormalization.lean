@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Poisson.CountedDiskPoissonArithmetic
-import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Poisson.CountedDiskPoissonSeries
+import IPRADerivations.Analysis.Series.Poisson.DiskPoissonSeries
 import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianRationalNormSquareTransport
 
 /-! # The Fourier coordinate of the counted disk -/

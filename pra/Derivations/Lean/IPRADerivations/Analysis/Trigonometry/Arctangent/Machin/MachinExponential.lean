@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterMachinCayley
+import IPRADerivations.Analysis.Trigonometry.Arctangent.Machin.MachinCayley
 import IPRADerivations.Analysis.Trigonometry.Arctangent.PartialSums.GaussianArctangentPartialExponential
 import IPRADerivations.Analysis.Exponential.Names.Identities.GaussianExponentialConstantPowers
 

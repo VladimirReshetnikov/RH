@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.RetainedUnitDiskPowerTangent
+import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.UnitDiskPowerTangent
 import IPRADerivations.Analysis.Geometry.GeometricBounds.GaussianRationalFiniteGeometric
 
 /-! # Finite geometric primitive and its exact first-order increment estimate -/

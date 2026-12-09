@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Mercator.CountedDiskMercatorPolynomial
+import IPRADerivations.Analysis.Logarithm.FiniteSeries.MercatorPolynomial
 import IPRADerivations.Analysis.Polynomials.Representation.GaussianRationalPolynomialBuffers
 import IPRADerivations.Analysis.Integration.RiemannSums.GaussianRationalRiemannRefinement
 import IPRADerivations.Analysis.Polynomials.RootFinding.Adequacy.GaussianRootAdequacySchedule

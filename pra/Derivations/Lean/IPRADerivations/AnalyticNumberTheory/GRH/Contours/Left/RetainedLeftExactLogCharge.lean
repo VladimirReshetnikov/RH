@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHorizontalReportCharge
-import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Certificates.CountedDiskDyadicLog
+import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.DyadicLogBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Certificates.CountedDiskAffineNormMargin
 
 /-! Pay the actual finite dyadic logarithm observations by the original

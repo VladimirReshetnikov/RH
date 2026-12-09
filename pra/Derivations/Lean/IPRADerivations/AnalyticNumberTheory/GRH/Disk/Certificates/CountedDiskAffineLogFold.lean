@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Mercator.CountedDiskMercatorFactorLog
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Certificates.CountedDiskSquaredNormLogProduct
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Mercator.CountedDiskMercatorNormalization
-import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Mercator.CountedDiskMercatorSum
+import IPRADerivations.Analysis.Logarithm.FiniteSeries.MercatorSum
 
 /-! # The original log samples of the counted affine product -/
 
