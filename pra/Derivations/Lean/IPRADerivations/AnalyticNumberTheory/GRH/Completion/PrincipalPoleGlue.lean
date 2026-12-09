@@ -114,17 +114,15 @@ theorem model_against_germ (q J u k z : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (hz : Γ ⊢[PRAAx] canonical z) (hw : Γ ⊢[PRAAx] bounded (poleCoordinate J z) one (poleRoom q J)) :
     Γ ⊢[PRAAx] distanceBounded (principalModel q J (reportStage q J u) z) (poleModel q J u k z)
       (num 4) (unit k) := by
-  let P := source q J (reportStage q J u)
-  let w := poleCoordinate J z
   have hU := unit_positive (Γ := Γ) k
-  have g := principal_germ_at q J u k w hq (qmul_canonical _ _) hw
-  have e : Γ ⊢[PRAAx] logDeriv P (qadd (poleCentre J) (qmul poleScale w)) ≐ logDeriv P z := by
-    ipra_congr (LargeValueChain.logDeriv (var 0) (var 1) : PTm 2) with
-      [.eqRefl P, pole_coordinate_point J z hz] using [LargeValueChain.subst_logDeriv]
-  have g' := distance_congr e (.eqRefl _) (.eqRefl _) (.eqRefl _) g
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
+  refine distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
     (distance_difference_same _ _ _ _ zero (num 4*one) _ hU
-      (distance_refl_zero (reciprocal (qsub z (poleCentre J))) _ hU) g')
+      (distance_refl_zero (reciprocal (qsub z (poleCentre J))) _ hU)
+      (distance_congr ?_ (.eqRefl _) (.eqRefl _) (.eqRefl _)
+        (principal_germ_at q J u k (poleCoordinate J z) hq (qmul_canonical _ _) hw)))
+  show Γ ⊢[PRAAx] logDeriv (source q J (reportStage q J u)) _ ≐ logDeriv (source q J (reportStage q J u)) z
+  ipra_congr (LargeValueChain.logDeriv (var 0) (var 1) : PTm 2) with
+    [.eqRefl (source q J (reportStage q J u)), pole_coordinate_point J z hz] using [LargeValueChain.subst_logDeriv]
 
 /-- A vertex in the collar `withinAxis … N` with `4E ≤ N` has germ coordinate in `|w| ≤ 1/E`. -/
 theorem vertex_coordinate_small (q J S H i j N : PTm n) (hq : Γ ⊢[PRAAx] le one q)
@@ -132,11 +130,10 @@ theorem vertex_coordinate_small (q J S H i j N : PTm n) (hq : Γ ⊢[PRAAx] le o
     (near : Γ ⊢[PRAAx] withinAxis S H i j N) :
     Γ ⊢[PRAAx] bounded (poleCoordinate J (centeredVertex J S H i j)) one (poleRoom q J) := by
   have hE : Γ ⊢[PRAAx] le one (poleRoom q J) := le_trans Common.one_le_two (room_two q J hq)
-  have hN : Γ ⊢[PRAAx] le one N := le_trans (positive_product _ _ four_positive hE) hNE
-  have d := distance_to_axis J S H i j N hS hN near
-  refine bounded_radius_mono _ _ _ _ _ (positive_product _ _ (le_refl one) hN) hE ?_
-    (bounded_product _ _ (num 4) one one N (le_refl one) hN (radius_bounded (num 4) one (le_refl one)) d)
-  exact le_congr (by ipra_ring) (by ipra_ring) hNE
+  have hN : Γ ⊢[PRAAx] le one N := by ipra_le! with [hE, hNE]
+  exact bounded_radius_mono _ _ _ _ _ (positive_product _ _ (le_refl one) hN) hE (by ipra_le! with [hNE])
+    (bounded_product _ _ (num 4) one one N (le_refl one) hN (radius_bounded (num 4) one (le_refl one))
+      (distance_to_axis J S H i j N hS hN near))
 
 /-! ### The gluing -/
 
@@ -191,16 +188,15 @@ theorem principal_name_against_germ
     Γ ⊢[PRAAx] distanceBounded (principalName q a b j H s₀) (poleModel q J u k z)
       ((one*V+e*unit r₀)*unit k+num 4*(unit r₀*V)) ((unit r₀*V)*unit k) := by
   intro z e V
-  have hz : Γ ⊢[PRAAx] canonical z :=
-    canonical_pair _ _ (normalize_well_formed _ _ hb) (normalize_well_formed _ _ hb)
   have hV : Γ ⊢[PRAAx] le one V := positive_product _ _ (unit_positive l) (unit_positive r)
-  have name := distance_symmetric _ _ _ _ (unit_positive r₀)
-    (prefix_against_name r₀ s₀ q p K p a b j (b*H) b (cutoff R t) zero hb ha hb hrs hXm hpm hKm hpm)
-  have column := principal_column_at_vertex q J u steps K p b H a j R t D B s l r N g hq hb ha h3 hj hH
-    hR hgap hg apart hN near hD hP hXB hBD hls hu₀ hu₁ hshell hN₀ hN₁ hp₀ hp₁ hK₀ hK₁ hKstep payValue
-    payDelta logPay meshPay payFloor hXe hpe hKe
-  have germ := model_against_germ q J u k z hq hz (vertex_coordinate_small q J b H a j N hq hb hNE near)
   exact MellinBridgeClassSum.triangle (positive_product _ _ (unit_positive r₀) hV) (unit_positive k)
-    (MellinBridgeClassSum.triangle (unit_positive r₀) hV name column) germ
+    (MellinBridgeClassSum.triangle (unit_positive r₀) hV
+      (distance_symmetric _ _ _ _ (unit_positive r₀)
+        (prefix_against_name r₀ s₀ q p K p a b j (b*H) b (cutoff R t) zero hb ha hb hrs hXm hpm hKm hpm))
+      (principal_column_at_vertex q J u steps K p b H a j R t D B s l r N g hq hb ha h3 hj hH
+        hR hgap hg apart hN near hD hP hXB hBD hls hu₀ hu₁ hshell hN₀ hN₁ hp₀ hp₁ hK₀ hK₁ hKstep payValue
+        payDelta logPay meshPay payFloor hXe hpe hKe))
+    (model_against_germ q J u k z hq (canonical_pair _ _ (normalize_well_formed _ _ hb) (normalize_well_formed _ _ hb))
+      (vertex_coordinate_small q J b H a j N hq hb hNE near))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalPoleGlue

@@ -96,16 +96,14 @@ theorem pole_denominator_positive (q : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] le one (poleDenominator q) :=
   positive_product _ _ eight_positive hq
 
-theorem room_two (q J : PTm n) (hq : Γ ⊢[PRAAx] le one q) : Γ ⊢[PRAAx] le two (poleRoom q J) :=
-  le_trans (le_of_eq_add (d := num 14) (by ipra_ring))
-    (mul_le_mul_left (num 16) (positive_product _ _ (norm_cap_positive q J) (pole_denominator_positive q hq)))
+theorem room_two (q J : PTm n) (hq : Γ ⊢[PRAAx] le one q) : Γ ⊢[PRAAx] le two (poleRoom q J) := by
+  unfold poleRoom; ipra_le! with [positive_product _ _ (norm_cap_positive q J) (pole_denominator_positive q hq)]
 
 /-- `M·(2D)·2^k ≤ 2^(germOrder + 1)`. -/
 theorem germ_precision (q J k : PTm n) :
-    Γ ⊢[PRAAx] le (normCap q J*(two*poleDenominator q)*unit k) (unit (succ (germOrder q J k))) := by
-  let X := normCap q J*(two*poleDenominator q)
-  have step := mul_le_mul_right (unit k) (binary_length_correct (Γ := Γ) X).andE₁
-  exact le_trans (le_congr (.eqRefl _) (pw_add two (binaryLength X) k).eqSymm step)
+    Γ ⊢[PRAAx] le (normCap q J*(two*poleDenominator q)*unit k) (unit (succ (germOrder q J k))) :=
+  le_trans (le_congr (.eqRefl _) (pw_add two _ k).eqSymm
+      (mul_le_mul_right (unit k) (binary_length_correct (normCap q J*(two*poleDenominator q))).andE₁))
     (unit_monotone (le_succ_self _))
 
 /-! ### The germ -/
@@ -150,9 +148,9 @@ theorem principal_germ_at (q J u k w : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (hw : Γ ⊢[PRAAx] canonical w) (hwE : Γ ⊢[PRAAx] bounded w one (poleRoom q J)) :
     Γ ⊢[PRAAx] distanceBounded
       (logDeriv (source q J (reportStage q J u)) (qadd (poleCentre J) (qmul poleScale w)))
-      (qmul (radiusPoint (num 4) one) (evaluate (principalGerm q J u k) w)) (num 4*one) (unit k) := by
-  have approx := approximation_at _ _ _ _ _ w (principal_pole_germ q J u k hq).andE₂.andE₂.andE₁ hw hwE
-  exact distance_congr (pole_log_derivative q J (reportStage q J u) w hw).eqSymm (.eqRefl _) (.eqRefl _)
-    (.eqRefl _) (distance_mul_left_one (unit_positive k) (radius_bounded (num 4) one (le_refl one)) approx)
+      (qmul (radiusPoint (num 4) one) (evaluate (principalGerm q J u k) w)) (num 4*one) (unit k) :=
+  distance_congr (pole_log_derivative q J (reportStage q J u) w hw).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
+    (distance_mul_left_one (unit_positive k) (radius_bounded (num 4) one (le_refl one))
+      (approximation_at _ _ _ _ _ w (principal_pole_germ q J u k hq).andE₂.andE₂.andE₁ hw hwE))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalPoleGerm

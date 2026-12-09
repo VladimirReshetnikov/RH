@@ -129,37 +129,22 @@ theorem pole_centre_canonical (J : PTm n) : Γ ⊢[PRAAx] canonical (poleCentre 
 theorem centre_radius (J : PTm n) :
     Γ ⊢[PRAAx] bounded (poleCentre J) (monus (anchor J) one) one := by
   unfold poleCentre
-  apply bounded_of_cleared _ _ _ _ _ (le_refl one) (le_refl one)
-    (centered_vertex_represents J one zero one zero (le_refl one))
+  refine bounded_of_cleared _ _ _ _ _ (le_refl one) (le_refl one)
+    (centered_vertex_represents J one zero one zero (le_refl one)) ?_
   have e := natEq (eq_add_of_le (anchor_positive (Γ := Γ) J))
-  ipra_le 0 using
-    simp only [vertexNumerator, normSq_code]
-    simp only [ZT.toZ]
-    ipra_simps
-    rw [e]
-    ring
+  ipra_le 0 using simp only [vertexNumerator, normSq_code, ZT.toZ]; ipra_simps; rw [e]; ring
 
 /-- For `|w| ≤ 2` the point `c + w/4` lies in the inner disk of the evaluator chart. -/
 theorem pole_point_inner (J w : PTm n) (hw : Γ ⊢[PRAAx] bounded w (two*one) one) :
-    Γ ⊢[PRAAx] bounded (qadd (poleCentre J) (qmul poleScale w)) (innerNumerator J) (num 8) := by
-  let G := monus (anchor J) one
-  have hc : Γ ⊢[PRAAx] bounded (poleCentre J) (G*num 8) (num 8) :=
-    bounded_radius_mono _ _ _ _ _ (le_refl one) eight_positive (le_of_eq_add (d := zero) (by ipra_ring))
-      (centre_radius J)
-  have hm : Γ ⊢[PRAAx] bounded (qmul poleScale w) (num 4) (num 8) :=
-    bounded_radius_mono _ _ _ _ _ (positive_product _ _ four_positive (le_refl one)) eight_positive
-      (le_of_eq_add (d := zero) (by ipra_ring))
-      (bounded_product _ _ one (num 4) (two*one) one four_positive (le_refl one)
-        (radius_bounded one (num 4) four_positive) hw)
-  have eG := natEq (eq_add_of_le (anchor_positive (Γ := Γ) J))
-  have eR := natEq (eq_add_of_le (PrincipalTaylorActiveRadius.three_le_eight_anchor (Γ := Γ) J))
-  have fit : Γ ⊢[PRAAx] le (G*num 8+num 4) (innerNumerator J) := by
-    ipra_le 1 using
-      dsimp only [G,innerNumerator]
-      try ipra_simps
-      linear_combination 8*eG-eR
-  exact bounded_radius_mono_same eight_positive fit
-    (bounded_sum_same _ _ (G*num 8) (num 4) (num 8) eight_positive hc hm)
+    Γ ⊢[PRAAx] bounded (qadd (poleCentre J) (qmul poleScale w)) (innerNumerator J) (num 8) :=
+  bounded_radius_mono_same eight_positive
+    (by unfold innerNumerator; ipra_le! with [eq_add_of_le (anchor_positive (Γ := Γ) J),
+      eq_add_of_le (PrincipalTaylorActiveRadius.three_le_eight_anchor (Γ := Γ) J)])
+    (bounded_sum_same _ _ (monus (anchor J) one*num 8) (num 4) (num 8) eight_positive
+      (bounded_radius_mono _ _ _ _ _ (le_refl one) eight_positive (by ipra_le!) (centre_radius J))
+      (bounded_radius_mono _ _ _ _ _ (positive_product _ _ four_positive (le_refl one)) eight_positive (by ipra_le!)
+        (bounded_product _ _ one (num 4) (two*one) one four_positive (le_refl one)
+          (radius_bounded one (num 4) four_positive) hw)))
 
 /-! ### The cap -/
 
@@ -187,15 +172,10 @@ theorem pole_table_centre (q J k : PTm n) :
 
 /-- **The margin at `s = 1`.** At a report stage, `|G(1)| ≥ 1/(8q)`. -/
 theorem pole_table_margin (q J u : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
-    Γ ⊢[PRAAx] lower (centre (poleTable q J (reportStage q J u))) one (poleDenominator q) := by
-  let k := reportStage q J u
-  let B := poleDenominator q
-  have hB : Γ ⊢[PRAAx] le one B := positive_product _ _ eight_positive hq
-  have atPole : Γ ⊢[PRAAx] evaluate (source q J k) (CountedDiskPrincipalPoleCollar.polePoint J) ≐
-      centre (poleTable q J k) :=
-    (evaluate_congr (.eqRefl _) (pole_point_eq_vertex J)).eqTrans (pole_table_centre q J k).eqSymm
-  have floor : Γ ⊢[PRAAx] lower (centre (poleTable q J k)) (num 3) B :=
-    lower_congr atPole (.eqRefl _) (.eqRefl _) (stored_pole_lower q J (reportLength u) hq (report_length_large u))
-  exact lower_weaken _ one B (num 3) B hB hB (le_of_eq_add (d := two*B) (by ipra_ring)) floor
+    Γ ⊢[PRAAx] lower (centre (poleTable q J (reportStage q J u))) one (poleDenominator q) :=
+  have hB : Γ ⊢[PRAAx] le one (poleDenominator q) := positive_product _ _ eight_positive hq
+  lower_weaken _ one (poleDenominator q) (num 3) (poleDenominator q) hB hB (by ipra_le!)
+    (lower_congr ((evaluate_congr (.eqRefl _) (pole_point_eq_vertex J)).eqTrans (pole_table_centre q J _).eqSymm)
+      (.eqRefl _) (.eqRefl _) (stored_pole_lower q J (reportLength u) hq (report_length_large u)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalPoleChart
