@@ -55,12 +55,10 @@ theorem mass_of_row (g : Grid) (r x : PTm n) (hr : Γ ⊢[PRAAx] le one r)
     Γ ⊢[PRAAx] le one (mass g x) := by
   have hp : Γ ⊢[PRAAx] r ≐ succ (pred r) := Common.pos_of_one_le hr
   have hj : Γ ⊢[PRAAx] lt (pred r) (scalarAt g.source.cutoff x) := le_congr hp (.eqRefl _) hrN
-  have row := mass_row g (pred r) x hj
-  rw [inst2_shiftBody] at row
-  have term := LeanProofs.IPRA.term_le_sum (massBody g) (x := x) hj
-  have hw' : Γ ⊢[PRAAx] le one (inst2 (rowWeight g.source) (succ (pred r)) x) :=
-    le_congr (.eqRefl _) (congrInst2 _ hp (.eqRefl x)) hw
-  exact le_trans (Common.one_le_mul _ _ (GammaEulerMesh.factorial_positive _) hw') (le_congr row (.eqRefl _) term)
+  have row := mass_row g (pred r) x hj; rw [inst2_shiftBody] at row
+  exact le_trans (Common.one_le_mul _ _ (GammaEulerMesh.factorial_positive _)
+      (le_congr (.eqRefl _) (congrInst2 _ hp (.eqRefl x)) hw))
+    (le_congr row (.eqRefl _) (LeanProofs.IPRA.term_le_sum (massBody g) (x := x) hj))
 
 /-- **The mass of a twisted grid is positive** once its cutoff reaches `d^{φ(q)}`. -/
 theorem mass_positive_grid (g : Grid) (x q d M Hz : PTm n)
@@ -70,10 +68,8 @@ theorem mass_positive_grid (g : Grid) (x q d M Hz : PTm n)
     (hM : Γ ⊢[PRAAx] le one M) (hHz : Γ ⊢[PRAAx] le (succ M) Hz)
     (hN : Γ ⊢[PRAAx] le (pw d (phi q)) (scalarAt g.source.cutoff x)) :
     Γ ⊢[PRAAx] le one (mass g x) := by
-  have hr : Γ ⊢[PRAAx] le one (pw d (phi q)) :=
-    pw_one_le (le_trans Common.one_le_two (SourceMassRow.two_le_prime hd)) _
-  refine mass_of_row g (pw d (phi q)) x hr hN ?_
-  rw [row_weight_at, eTwist, eModulus, eMesh, eHorizon]
-  exact row_weight_power M Hz hq hd hc hM hHz
+  refine mass_of_row g (pw d (phi q)) x
+    (pw_one_le (le_trans Common.one_le_two (SourceMassRow.two_le_prime hd)) _) hN ?_
+  rw [row_weight_at, eTwist, eModulus, eMesh, eHorizon]; exact row_weight_power M Hz hq hd hc hM hHz
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceMassGrid
