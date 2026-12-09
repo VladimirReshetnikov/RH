@@ -2483,6 +2483,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.MellinBridgeClassSum
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.MellinCostRow
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.MellinCostSchedule
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.MellinCostSmall
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ValueGermCap
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedReportVertexMinimum
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedReportVertexLogFloor
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedReportRightStripFloor
