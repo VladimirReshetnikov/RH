@@ -113,30 +113,21 @@ theorem anchor_node_num (g : Grid) (r : PTm 1) (i x : PTm n)
     (h : Γ ⊢[PRAAx] le (pw two (scalarAt g.gridClock x+scalarAt r x))
       (scalarAt g.offset x+pw two (scalarAt g.gridClock x))) :
     Γ ⊢[PRAAx] nodeNum (anchorGrid g r) i x ≐ nodeNum g i x := by
-  let A := pw two (scalarAt g.gridClock x+scalarAt r x)
-  let V := pw two (scalarAt g.gridClock x)
-  let o := scalarAt g.offset x
-  let m := monus (o+V) A
-  have e : Γ ⊢[PRAAx] o+V ≐ A+m := eq_add_of_le h
-  show Γ ⊢[PRAAx] nodeDen (anchorGrid g r) x+(scalarAt (anchorGrid g r).offset x+i) ≐ V+(o+i)
+  show Γ ⊢[PRAAx] nodeDen (anchorGrid g r) x+(scalarAt (anchorGrid g r).offset x+i) ≐
+    pw two (scalarAt g.gridClock x)+(scalarAt g.offset x+i)
   rw [anchor_den_at, anchor_offset_at]
-  have r1 : Γ ⊢[PRAAx] A+(m+i) ≐ (A+m)+i := by ipra_ring
-  have r2 : Γ ⊢[PRAAx] (o+V)+i ≐ V+(o+i) := by ipra_ring
-  exact r1.eqTrans ((congrAdd e.eqSymm (.eqRefl i)).eqTrans r2)
+  exact le_antisymm (by ipra_le! with [eq_add_of_le h]) (by ipra_le! with [eq_add_of_le h])
 
 /-- **The offset guard relative to the anchor**: `o' ≤ b'` for the anchored grid. -/
 theorem anchor_offset_room (g : Grid) (r : PTm 1) (x : PTm n) (h : Γ ⊢[PRAAx] anchorRoom g r x) :
     Γ ⊢[PRAAx] offsetRoom (anchorGrid g r) x := by
-  unfold offsetRoom
-  rw [anchor_offset_at, anchor_den_at]
-  exact Order.monus_le_of_le_add (le_congr (.eqRefl _) (by ipra_ring) h.andE₂)
+  unfold offsetRoom; rw [anchor_offset_at, anchor_den_at]
+  exact Order.monus_le_of_le_add (by ipra_le! with [h.andE₂])
 
 /-- The source of the anchored grid is ready when the source of `g` is and `v + r ≤ p`. -/
 theorem anchor_source_ready (g : Grid) (r : PTm 1) (x : PTm n) (hs : Γ ⊢[PRAAx] sourceReady g x)
     (hc : Γ ⊢[PRAAx] clockRoom g r x) : Γ ⊢[PRAAx] sourceReady (anchorGrid g r) x := by
-  unfold sourceReady
-  rw [anchor_clock_at]
-  exact .andI hc hs.andE₂
+  unfold sourceReady; rw [anchor_clock_at]; exact .andI hc hs.andE₂
 
 /-! ### The split weight -/
 
@@ -161,14 +152,10 @@ theorem split_weight_body_at (gd gk : Grid) (i x : PTm n) :
 
 /-- One split weight is a nonnegative real under the source and the near row of `gd`. -/
 theorem split_positive_row (gd gk : Grid) (i x : PTm n) (hs : Γ ⊢[PRAAx] sourceReady gd x)
-    (hn : Γ ⊢[PRAAx] nearAt gd i x) : Γ ⊢[PRAAx] positive (splitWeight gd gk i x) := by
-  have hd := density_positive gd i x hs hn
-  have ha : Γ ⊢[PRAAx] le one (nodeNum gd i x) := le_trans (unit_positive _) (le_add_right _ _)
-  have jac := actual_positive_fraction one (nodeNum gd i x) ha
-  have exp : Γ ⊢[PRAAx] positive (kernel gk i x) :=
-    PrimeRemainderPositiveLaplaceExponentialRepresentative.sample_positive (scalarAt gk.kernelClock x)
-      (nodeNum gk i x) (nodeDen gk x) (scalarAt gk.kernelNumerator x) (scalarAt gk.kernelDenominator x)
-  exact positive_multiply _ _ hd (positive_multiply _ _ jac exp)
+    (hn : Γ ⊢[PRAAx] nearAt gd i x) : Γ ⊢[PRAAx] positive (splitWeight gd gk i x) :=
+  positive_multiply _ _ (density_positive gd i x hs hn)
+    (positive_multiply _ _ (actual_positive_fraction one _ (le_trans (unit_positive _) (le_add_right _ _)))
+      (PrimeRemainderPositiveLaplaceExponentialRepresentative.sample_positive _ _ _ _ _))
 
 /-- One argument is a nonnegative real when the shift denominator is positive. -/
 theorem argument_positive_row (g : Grid) (i x : PTm n) (hv : Γ ⊢[PRAAx] le one (scalarAt g.shiftDenominator x)) :
@@ -180,15 +167,10 @@ theorem split_positive_grid (gd gk : Grid) (N x : PTm n) (hs : Γ ⊢[PRAAx] sou
     (hn : Γ ⊢[PRAAx] nearRows gd N x) (hv : Γ ⊢[PRAAx] le one (scalarAt gk.shiftDenominator x)) :
     Γ ⊢[PRAAx] positiveTerms (splitWeightBody gd gk) N x ⋏ positiveTerms (argumentBody gk) N x := by
   refine .andI ?_ ?_
-  · unfold positiveTerms
-    ipra_enter [hi] with [hs] using [subst_sourceReady]
-    have near := hn.allOpen.wk.impE hi
-    rw [split_weight_body_at]
-    exact split_positive_row gd gk (var 0) _ hs near
-  · unfold positiveTerms
-    ipra_enter [hi] with [hv] using [subst_scalarAt]
-    rw [argument_body_at]
-    exact argument_positive_row gk (var 0) _ hv
+  · unfold positiveTerms; ipra_enter [hi] with [hs] using [subst_sourceReady]
+    rw [split_weight_body_at]; exact split_positive_row gd gk (var 0) _ hs (hn.allOpen.wk.impE hi)
+  · unfold positiveTerms; ipra_enter [hi] with [hv] using [subst_scalarAt]
+    rw [argument_body_at]; exact argument_positive_row gk (var 0) _ hv
 
 /-! ### The anchored stage family -/
 
@@ -213,15 +195,13 @@ theorem anchored_positive_grid (g : Grid) (r : PTm 1) (N t x : PTm n)
 
 /-- The source of the base grid is ready if the source of its stage family is ready at one stage. -/
 theorem base_ready_of_stage (g : Grid) (t x : PTm n) (h : Γ ⊢[PRAAx] sourceReady (stageGrid g) (pairT t x)) :
-    Γ ⊢[PRAAx] sourceReady g x := by
-  have clock : Γ ⊢[PRAAx] scalarAt (stageGrid g).logClock (pairT t x) ≐ scalarAt g.logClock x := at_stage _ t x
-  have mesh : Γ ⊢[PRAAx] GammaEulerConstantName.mesh (scalarAt (stageGrid g).logClock (pairT t x)) ≐
-      GammaEulerConstantName.mesh (scalarAt g.logClock x) :=
-    congrMul (.eqRefl _) (congrAp2 powF clock (.eqRefl two))
-  exact .andI (le_congr (at_stage g.gridClock t x) clock h.andE₁)
+    Γ ⊢[PRAAx] sourceReady g x :=
+  let clock := at_stage (Γ := Γ) g.logClock t x
+  .andI (le_congr (at_stage g.gridClock t x) clock h.andE₁)
     (.andI (le_congr (.eqRefl _) (at_stage g.source.modulus t x) h.andE₂.andE₁)
       (.andI (le_congr (.eqRefl _) (at_stage g.shiftDenominator t x) h.andE₂.andE₂.andE₁)
-        ((at_stage g.source.mesh t x).eqSymm.eqTrans (h.andE₂.andE₂.andE₂.eqTrans mesh))))
+        ((at_stage g.source.mesh t x).eqSymm.eqTrans
+          (h.andE₂.andE₂.andE₂.eqTrans (congrMul (.eqRefl _) (congrAp2 powF clock (.eqRefl two)))))))
 
 #print axioms anchor_node_num
 #print axioms anchor_offset_room

@@ -119,51 +119,37 @@ theorem anchored_node_weight_exp (g : Grid) (r : PTm 1) (i t x K s : PTm n)
         (truncatedExp (halfPoint (inst2 (anchoredArgumentBody g r) i (pairT t x))) K))
       (inst2 (anchoredWeightBody g r) i (pairT t x)) (radiusPoint one (unit s)) := by
   rw [split_weight_body_at, split_weight_body_at, argument_body_at]
-  let gk := anchorGrid g r
-  let q := scalarAt gk.kernelClock x
-  let N := nodeNum gk i x
-  let b := nodeDen gk x
-  let J := stepNumerator gk t x
-  let c := stepShift gk x
-  let W := stepDenominator gk x
-  let κ₁ := sample q N b J W
-  let κ₀ := sample q N b (J+c) W
-  let E := truncatedExp (halfPoint (argument gk i x)) K
-  let D := density (stageGrid g) i (pairT t x)
-  let R := radiusPoint one (nodeNum g i x)
+  let gk := anchorGrid g r; let D := density (stageGrid g) i (pairT t x); let R := radiusPoint one (nodeNum g i x)
   have h1 : Γ ⊢[PRAAx] sndT (pairT (succ t) x) ≐ x := snd_pair _ _
   have h0 : Γ ⊢[PRAAx] sndT (pairT t x) ≐ x := snd_pair _ _
-  have k1 : Γ ⊢[PRAAx] kernel (stageGrid gk) i (pairT (succ t) x) ≐ κ₁ := by
+  have k1 : Γ ⊢[PRAAx] kernel (stageGrid gk) i (pairT (succ t) x) ≐
+      sample (scalarAt gk.kernelClock x) (nodeNum gk i x) (nodeDen gk x) (stepNumerator gk t x) (stepDenominator gk x) := by
     rw [stage_kernel]
     exact sample_congr (scalar_congr _ h1) (node_num_congr gk i h1) (node_den_congr gk h1)
       (kernel_numerator_at gk (succ t) x) (kernel_denominator_at gk (succ t) x)
-  have k0 : Γ ⊢[PRAAx] kernel (stageGrid gk) i (pairT t x) ≐ κ₀ := by
+  have k0 : Γ ⊢[PRAAx] kernel (stageGrid gk) i (pairT t x) ≐
+      sample (scalarAt gk.kernelClock x) (nodeNum gk i x) (nodeDen gk x) (stepNumerator gk t x+stepShift gk x) (stepDenominator gk x) := by
     rw [stage_kernel]
     exact sample_congr (scalar_congr _ h0) (node_num_congr gk i h0) (node_den_congr gk h0)
       ((kernel_step gk t x room).eqTrans (congrAdd (kernel_numerator_at gk (succ t) x) (.eqRefl _)))
       (kernel_denominator_at gk t x)
   have r1 : Γ ⊢[PRAAx] radiusPoint one (nodeNum (stageGrid g) i (pairT (succ t) x)) ≐ R := by
-    rw [stage_node_num]
-    exact radius_congr (.eqRefl one) (node_num_congr g i h1)
+    rw [stage_node_num]; exact radius_congr (.eqRefl one) (node_num_congr g i h1)
   have r0 : Γ ⊢[PRAAx] radiusPoint one (nodeNum (stageGrid g) i (pairT t x)) ≐ R := by
-    rw [stage_node_num]
-    exact radius_congr (.eqRefl one) (node_num_congr g i h0)
-  have d1 : Γ ⊢[PRAAx] density (stageGrid g) i (pairT (succ t) x) ≐ D := density_step g i t x
+    rw [stage_node_num]; exact radius_congr (.eqRefl one) (node_num_congr g i h0)
   have a0 : Γ ⊢[PRAAx] argument (stageGrid gk) i (pairT t x) ≐ argument gk i x := by
-    rw [stage_argument]
-    have e := congrInst2 (Γ := Γ) (argumentBody gk) (.eqRefl i) h0
-    simpa only [argument_body_at] using e
-  have eE : Γ ⊢[PRAAx] truncatedExp (halfPoint (argument (stageGrid gk) i (pairT t x))) K ≐ E := by
+    rw [stage_argument]; simpa only [argument_body_at] using congrInst2 (Γ := Γ) (argumentBody gk) (.eqRefl i) h0
+  have eE : Γ ⊢[PRAAx] truncatedExp (halfPoint (argument (stageGrid gk) i (pairT t x))) K ≐
+      truncatedExp (halfPoint (argument gk i x)) K := by
     ipra_congr (truncatedExp (halfPoint (var 0)) (var 1) : PTm 2) with [a0, Prf.eqRefl K]
-  have hD : Γ ⊢[PRAAx] positive D := density_positive (stageGrid g) i (pairT t x) hs hn
-  have hN : Γ ⊢[PRAAx] le one (nodeNum g i x) := le_trans (unit_positive _) (le_add_right _ _)
-  have hR : Γ ⊢[PRAAx] positive R := actual_positive_fraction one _ hN
   exact relative_congr
-    ((regroup_weight D R κ₁).eqSymm.eqTrans (qmul_congr d1.eqSymm (qmul_congr r1.eqSymm k1.eqSymm)))
-    ((regroup_exp D R κ₀ E).eqSymm.eqTrans
+    ((regroup_weight D R _).eqSymm.eqTrans (qmul_congr (density_step g i t x).eqSymm (qmul_congr r1.eqSymm k1.eqSymm)))
+    ((regroup_exp D R _ _).eqSymm.eqTrans
       (qmul_congr (qmul_congr (.eqRefl D) (qmul_congr r0.eqSymm k0.eqSymm)) eE.eqSymm))
-    ((regroup_weight D R κ₀).eqSymm.eqTrans (qmul_congr (.eqRefl D) (qmul_congr r0.eqSymm k0.eqSymm)))
-    (.eqRefl _) (relative_scale _ _ _ _ (qmul D R) shift (positive_multiply _ _ hD hR))
+    ((regroup_weight D R _).eqSymm.eqTrans (qmul_congr (.eqRefl D) (qmul_congr r0.eqSymm k0.eqSymm)))
+    (.eqRefl _) (relative_scale _ _ _ _ (qmul D R) shift
+      (positive_multiply _ _ (density_positive (stageGrid g) i (pairT t x) hs hn)
+        (actual_positive_fraction one _ (le_trans (unit_positive _) (le_add_right _ _)))))
 
 /-- `nodeKernelExp` for the anchored stage family between `(t,x)` and `(t+1,x)` on the window `M`. -/
 theorem anchored_stage_kernel_exp (g : Grid) (r : PTm 1) (M t K s x : PTm n)
@@ -197,13 +183,12 @@ theorem anchored_stage_exp_of_log (g : Grid) (r : PTm 1) (cap : PTm 2) (extra : 
     (log : Γ ⊢[PRAAx] windowLog (anchorGrid g r) (inst3 (windowProgram (anchoredStage g r) cap) (succ t) k x)
       t d (succ s) x) :
     Γ ⊢[PRAAx] nodeKernelExp (anchoredWeightBody g r) (anchoredArgumentBody g r)
-      (inst3 (windowProgram (anchoredStage g r) cap) (succ t) k x) (succ d) (pairT t x) (pairT (succ t) x) (succ s) := by
-  have hs : Γ ⊢[PRAAx] sourceReady (stageGrid g) (pairT t x) := density.andE₁
-  have hn := near_rows_mono (stageGrid g) (inst3 (windowProgram (anchoredStage g r) cap) (succ t) k x) _ (pairT t x)
-    (window_guard (anchoredStage g r) cap extra t k x) density.andE₂
-  have shift := anchored_window_shift_of_log g r cap t k d (succ s) x (base_ready_of_stage g t x hs) hc room pos
-    guard log
-  exact anchored_stage_kernel_exp g r _ t (succ d) (succ s) x hs hn sat shift
+      (inst3 (windowProgram (anchoredStage g r) cap) (succ t) k x) (succ d) (pairT t x) (pairT (succ t) x) (succ s) :=
+  anchored_stage_kernel_exp g r _ t (succ d) (succ s) x density.andE₁
+    (near_rows_mono (stageGrid g) (inst3 (windowProgram (anchoredStage g r) cap) (succ t) k x) _ (pairT t x)
+      (window_guard (anchoredStage g r) cap extra t k x) density.andE₂)
+    sat (anchored_window_shift_of_log g r cap t k d (succ s) x (base_ready_of_stage g t x density.andE₁) hc room pos
+      guard log)
 
 #print axioms anchored_window_shift_of_log
 #print axioms anchored_node_weight_exp

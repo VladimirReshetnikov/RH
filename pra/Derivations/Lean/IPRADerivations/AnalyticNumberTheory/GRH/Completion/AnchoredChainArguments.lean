@@ -76,23 +76,12 @@ theorem anchored_doublings_eq (g : Grid) (r : PTm 1) (A x : PTm n) :
 theorem anchor_mesh (g : Grid) (r : PTm 1) (x : PTm n) (hs : Γ ⊢[PRAAx] sourceReady g x)
     (hc : Γ ⊢[PRAAx] clockRoom g r x) :
     Γ ⊢[PRAAx] nodeDen (anchorGrid g r) x*meshScale (anchorGrid g r) x ≐ nodeDen g x*meshScale g x := by
-  let v := scalarAt g.gridClock x
-  let ρ := scalarAt r x
-  let p := scalarAt g.logClock x
-  have eA : Γ ⊢[PRAAx] p ≐ (v+ρ)+monus p (v+ρ) := eq_add_of_le hc
-  have eB : Γ ⊢[PRAAx] p ≐ v+monus p v := eq_add_of_le hs.andE₁
-  have pA : Γ ⊢[PRAAx] pw two p ≐ pw two (v+ρ)*pw two (monus p (v+ρ)) :=
-    (congrAp2 powF eA (.eqRefl two)).eqTrans (pw_add two _ _)
-  have pB : Γ ⊢[PRAAx] pw two p ≐ pw two v*pw two (monus p v) :=
-    (congrAp2 powF eB (.eqRefl two)).eqTrans (pw_add two _ _)
-  show Γ ⊢[PRAAx] nodeDen (anchorGrid g r) x*(num 4*pw two (monus p (scalarAt (anchorGrid g r).gridClock x))) ≐
-    pw two v*(num 4*pw two (monus p v))
+  have eqAB := ((congrAp2 powF (eq_add_of_le hc) (.eqRefl two)).eqTrans (pw_add two _ _)).eqSymm.eqTrans
+    ((congrAp2 powF (eq_add_of_le hs.andE₁) (.eqRefl two)).eqTrans (pw_add two _ _))
+  show Γ ⊢[PRAAx] nodeDen (anchorGrid g r) x*(num 4*pw two (monus (scalarAt g.logClock x) (scalarAt (anchorGrid g r).gridClock x))) ≐
+    pw two (scalarAt g.gridClock x)*(num 4*pw two (monus (scalarAt g.logClock x) (scalarAt g.gridClock x)))
   rw [anchor_den_at, anchor_clock_at]
-  have l1 : Γ ⊢[PRAAx] pw two (v+ρ)*(num 4*pw two (monus p (v+ρ))) ≐
-      num 4*(pw two (v+ρ)*pw two (monus p (v+ρ))) := by ipra_ring
-  have l2 : Γ ⊢[PRAAx] num 4*(pw two v*pw two (monus p v)) ≐ pw two v*(num 4*pw two (monus p v)) := by
-    ipra_ring
-  exact l1.eqTrans ((congrMul (.eqRefl _) (pA.eqSymm.eqTrans pB)).eqTrans l2)
+  exact le_antisymm (by ipra_le! with [eqAB]) (by ipra_le! with [eqAB])
 
 /-! ### The far node -/
 
@@ -105,42 +94,29 @@ theorem far_node_anchored (g : Grid) (r : PTm 1) (M x A k : PTm n) (hs : Γ ⊢[
     (large : Γ ⊢[PRAAx] le (two*(pw two k*(nodeDen g x*meshScale g x))) (fact (scalarAt g.source.horizon x)))
     (count : Γ ⊢[PRAAx] le (two*A*scalarAt g.shiftDenominator x+scalarAt g.shiftNumerator x)
       (scalarAt g.shiftNumerator x*k)) :
-    Γ ⊢[PRAAx] farNode (anchorGrid g r) M x A := by
-  have reach' : Γ ⊢[PRAAx] le (pw two k*nodeDen (anchorGrid g r) x) (nodeNum (anchorGrid g r) M x) := by
-    rw [anchor_den_at]
-    exact le_congr (.eqRefl _) (anchor_node_num g r M x room.andE₁).eqSymm reach
-  have large' : Γ ⊢[PRAAx] le (two*(pw two k*(nodeDen (anchorGrid g r) x*meshScale (anchorGrid g r) x)))
-      (fact (scalarAt (anchorGrid g r).source.horizon x)) :=
-    le_congr (congrMul (.eqRefl two) (congrMul (.eqRefl _) (anchor_mesh g r x hs hc).eqSymm)) (.eqRefl _) large
-  exact far_node_of_doublings (anchorGrid g r) M x A k (anchor_source_ready g r x hs hc) reach' large' count
+    Γ ⊢[PRAAx] farNode (anchorGrid g r) M x A :=
+  far_node_of_doublings (anchorGrid g r) M x A k (anchor_source_ready g r x hs hc)
+    (by rw [anchor_den_at]; exact le_congr (.eqRefl _) (anchor_node_num g r M x room.andE₁).eqSymm reach)
+    (le_congr (congrMul (.eqRefl two) (congrMul (.eqRefl _) (anchor_mesh g r x hs hc).eqSymm)) (.eqRefl _) large) count
 
 /-- The horizon inequality of the window guards at the base datum, from the guards of the stage
 family at one stage. -/
 theorem base_large_of_guards (g : Grid) (A t x : PTm n) (guards : Γ ⊢[PRAAx] gridGuards (stageGrid g) A t x) :
     Γ ⊢[PRAAx] le (two*(pw two (baseDoublings g A x)*(nodeDen g x*meshScale g x)))
-      (fact (scalarAt g.source.horizon x)) := by
-  have hgrid : Γ ⊢[PRAAx] scalarAt (stageGrid g).gridClock (pairT t x) ≐ scalarAt g.gridClock x := at_stage _ t x
-  have hlog : Γ ⊢[PRAAx] scalarAt (stageGrid g).logClock (pairT t x) ≐ scalarAt g.logClock x := at_stage _ t x
-  have hden : Γ ⊢[PRAAx] nodeDen (stageGrid g) (pairT t x) ≐ nodeDen g x := congrAp2 powF hgrid (.eqRefl two)
-  have hmesh : Γ ⊢[PRAAx] meshScale (stageGrid g) (pairT t x) ≐ meshScale g x :=
-    congrMul (.eqRefl (num 4)) (congrAp2 powF (congrMonus hlog hgrid) (.eqRefl two))
-  have hfact : Γ ⊢[PRAAx] fact (scalarAt (stageGrid g).source.horizon (pairT t x)) ≐ fact (scalarAt g.source.horizon x) :=
-    congrAp2 factF (at_stage _ t x) (.eqRefl zero)
-  have hpow : Γ ⊢[PRAAx] pw two (doublings (stageGrid g) A x) ≐ pw two (baseDoublings g A x) :=
-    congrAp2 powF (doublings_stage g A x) (.eqRefl two)
-  exact le_congr (congrMul (.eqRefl two) (congrMul hpow (congrMul hden hmesh))) hfact guards.andE₂.andE₂
+      (fact (scalarAt g.source.horizon x)) :=
+  let hgrid := at_stage (Γ := Γ) g.gridClock t x
+  le_congr (congrMul (.eqRefl two) (congrMul (congrAp2 powF (doublings_stage g A x) (.eqRefl two))
+      (congrMul (congrAp2 powF hgrid (.eqRefl two))
+        (congrMul (.eqRefl (num 4)) (congrAp2 powF (congrMonus (at_stage g.logClock t x) hgrid) (.eqRefl two))))))
+    (congrAp2 factF (at_stage g.source.horizon t x) (.eqRefl zero)) guards.andE₂.andE₂
 
 /-- **The window guards of the anchored stage family** from those of the unanchored one. -/
 theorem anchored_grid_guards (g : Grid) (r : PTm 1) (A t x : PTm n) (hs : Γ ⊢[PRAAx] sourceReady g x)
     (hc : Γ ⊢[PRAAx] clockRoom g r x) (guards : Γ ⊢[PRAAx] gridGuards (stageGrid g) A t x) :
-    Γ ⊢[PRAAx] gridGuards (anchoredStage g r) A t x := by
-  have pos : Γ ⊢[PRAAx] le one (scalarAt (anchorGrid g r).shiftNumerator x) :=
-    le_congr (.eqRefl _) (at_stage g.shiftNumerator t x) guards.andE₂.andE₁
-  have large : Γ ⊢[PRAAx] le (two*(pw two (baseDoublings (anchorGrid g r) A x)*
-      (nodeDen (anchorGrid g r) x*meshScale (anchorGrid g r) x))) (fact (scalarAt (anchorGrid g r).source.horizon x)) :=
-    le_congr (congrMul (.eqRefl two) (congrMul (.eqRefl _) (anchor_mesh g r x hs hc).eqSymm)) (.eqRefl _)
-      (base_large_of_guards g A t x guards)
-  exact grid_guards_stage (anchorGrid g r) A t x pos large
+    Γ ⊢[PRAAx] gridGuards (anchoredStage g r) A t x :=
+  grid_guards_stage (anchorGrid g r) A t x (le_congr (.eqRefl _) (at_stage g.shiftNumerator t x) guards.andE₂.andE₁)
+    (le_congr (congrMul (.eqRefl two) (congrMul (.eqRefl _) (anchor_mesh g r x hs hc).eqSymm)) (.eqRefl _)
+      (base_large_of_guards g A t x guards))
 
 /-- **The far-node guard on the anchored stage family**: the anchored argument of the last node of
 the window of the stage `t + 1` is at least `32 τ`. -/

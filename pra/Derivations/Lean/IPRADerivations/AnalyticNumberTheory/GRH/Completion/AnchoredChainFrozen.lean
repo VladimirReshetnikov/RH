@@ -43,7 +43,6 @@ open BlockNodesPole (nodesGrid)
 open AnchoredChainGrid (anchorRoom)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
 
 /-- The anchor exponent of the frozen grid: `e M - 1`, one doubling below the representative
 cutoff `n₀ = 2^(e M)`. -/
@@ -55,48 +54,24 @@ theorem frozen_anchor_at (g : Grid) (F L : PTm 1) (x : PTm n) :
 
 /-- `P Q ≤ P m + P ≤ 2 (P Q)` when `2 + m = Q · 2` and `1 ≤ Q`. -/
 theorem anchor_arith (P Q m : PTm n) (e : Γ ⊢[PRAAx] two+m ≐ Q*two) (hQ : Γ ⊢[PRAAx] le one Q) :
-    Γ ⊢[PRAAx] le (P*Q) (P*m+P) ⋏ le (P*m+P) (two*(P*Q)) := by
-  have s1 : Γ ⊢[PRAAx] le (Q+one) (Q+Q) := add_le_add_left Q hQ
-  have s2 : Γ ⊢[PRAAx] Q+Q ≐ (m+one)+one := (by ipra_ring : Γ ⊢[PRAAx] Q+Q ≐ Q*two).eqTrans
-    (e.eqSymm.eqTrans (by ipra_ring))
-  have hQm : Γ ⊢[PRAAx] le Q (m+one) := le_of_add_le_add_right (le_congr (.eqRefl _) s2 s1)
-  have lower : Γ ⊢[PRAAx] le (P*Q) (P*m+P) :=
-    le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_left P hQm)
-  have t1 : Γ ⊢[PRAAx] le (P*m+P) (P*m+(P+P)) := add_le_add_left (P*m) (le_add_right P P)
-  have t2 : Γ ⊢[PRAAx] P*m+(P+P) ≐ two*(P*Q) :=
-    (by ipra_ring : Γ ⊢[PRAAx] P*m+(P+P) ≐ P*(two+m)).eqTrans
-      ((congrMul (.eqRefl P) e).eqTrans (by ipra_ring))
-  exact .andI lower (le_congr (.eqRefl _) t2 t1)
+    Γ ⊢[PRAAx] le (P*Q) (P*m+P) ⋏ le (P*m+P) (two*(P*Q)) :=
+  .andI (by ipra_le! with [e, hQ]) (by ipra_le! with [e])
 
 /-- **The anchor room of the frozen block grid** for the anchor exponent `e M - 1`. -/
 theorem frozen_anchor_room (g : Grid) (s₀ : Inputs) (F L : PTm 1) (x : PTm n) :
     Γ ⊢[PRAAx] anchorRoom (frozenGrid g s₀ F L) (frozenAnchor g F L) x := by
   let c := scalarAt (frozenGrid g s₀ F L).gridClock x
   let E := scalarAt (scaleExponent g) x*scalarAt (blockNumber g F L) x
-  let E' := pred E
-  let P := pw two c
-  let Q := pw two E'
-  let n₀ := scalarAt (representative g F L) x
-  let m := monus n₀ two
-  have hE2 : Γ ⊢[PRAAx] le two (scalarAt (scaleExponent g) x) := exponent_two g x
-  have hM : Γ ⊢[PRAAx] le one (scalarAt (blockNumber g F L) x) := by
-    rw [block_number_at]; exact Common.one_le_succ _
-  have hexp : Γ ⊢[PRAAx] le two (scalarAt (scaleExponent g) x*scalarAt (blockNumber g F L) x) := by
-    ipra_le sl hE2*𝔞 (scalarAt (blockNumber g F L) x)+2*sl hM
-  have hE : Γ ⊢[PRAAx] le one E := le_trans Common.one_le_two hexp
-  have hsucc : Γ ⊢[PRAAx] succ E' ≐ E := succ_pred hE
-  have hn₀ : Γ ⊢[PRAAx] n₀ ≐ Q*two := by
-    show Γ ⊢[PRAAx] scalarAt (representative g F L) x ≐ Q*two
-    rw [representative_at]
-    exact (congrAp2 powF hsucc.eqSymm (.eqRefl two)).eqTrans (pw_succ two E')
-  have hQ : Γ ⊢[PRAAx] le one Q := unit_positive _
-  have h2 : Γ ⊢[PRAAx] le two n₀ :=
-    le_congr (by ipra_ring) hn₀.eqSymm (mul_le_mul_right two hQ)
-  have e : Γ ⊢[PRAAx] two+m ≐ Q*two := (eq_add_of_le h2).eqSymm.eqTrans hn₀
-  have arith := anchor_arith P Q m e hQ
-  have hpow : Γ ⊢[PRAAx] pw two (c+E') ≐ P*Q := pw_add two c E'
-  unfold anchorRoom
-  rw [offset_at, frozen_anchor_at]
+  have hM : Γ ⊢[PRAAx] le one (scalarAt (blockNumber g F L) x) := by rw [block_number_at]; exact Common.one_le_succ _
+  have hE : Γ ⊢[PRAAx] le one E := by dsimp only [E]; ipra_le! with [exponent_two g x, hM]
+  have hn₀ : Γ ⊢[PRAAx] scalarAt (representative g F L) x ≐ pw two (pred E)*two := by
+    rw [representative_at]; exact (congrAp2 powF (succ_pred hE).eqSymm (.eqRefl two)).eqTrans (pw_succ two (pred E))
+  have hQ : Γ ⊢[PRAAx] le one (pw two (pred E)) := unit_positive _
+  have h2 : Γ ⊢[PRAAx] le two (scalarAt (representative g F L) x) := by ipra_le! with [hn₀, hQ]
+  have arith := anchor_arith (pw two c) (pw two (pred E)) (monus (scalarAt (representative g F L) x) two)
+    ((eq_add_of_le h2).eqSymm.eqTrans hn₀) hQ
+  have hpow : Γ ⊢[PRAAx] pw two (c+pred E) ≐ pw two c*pw two (pred E) := pw_add two c (pred E)
+  unfold anchorRoom; rw [offset_at, frozen_anchor_at]
   exact .andI (le_congr hpow.eqSymm (.eqRefl _) arith.andE₁)
     (le_congr (.eqRefl _) (congrMul (.eqRefl two) hpow.eqSymm) arith.andE₂)
 
