@@ -2835,6 +2835,44 @@ to this formalization (part numbers refer to the artifact bundles):
 | Part 7 `arithmetic/` (`EqualDegree.irreducibleDivisor`, `PolynomialMasks`, `RadixWords`, `PackRows`): an accepted divisor bit gives its bounded quotient word and all its multiplication equations; canonical radix words; one accepted irreducible label cannot divide a different one | `GRH/Arithmetic/Residue/PacketDivides` covers the quotient word (`word_of_divides`) and the exclusion of proper divisors (`irred_no_div`). The equal-degree identification `irreducibleDivisor` is a candidate to port; step (c) uses it. |
 | Part 7, report Section "A shorter route to the missing degree budget" (paper proof, finite replay `peel.py`) | The plan for steps (c) and (d) below. |
 
+## The RH milestone
+
+Since 9 December 2026 the first milestone of the completion effort is the closed judgment
+`Prf PRAAx [] RiemannIPRA.RH`, the GRH sentence at modulus 1 (`Riemann/Hypotheses.lean`; `grh_implies_rh` in
+`Riemann/Hierarchy.lean`). No such declaration exists. What follows is a survey by inspection of the sources and of
+the reference blueprint; it is not a formal result.
+
+What collapses at modulus 1 (the sentence side):
+
+- The two retained mesh floors become vacuous: the slot context carries `var 0 < count q` and `count 1 = 0`.
+- The two source floors (`SourceNodeFloor` at cutoffs `N` and `2N`) concern the principal function alone. They have
+  the strength of RH.
+- The real band of the principal function is already settled at object level
+  (`GRH/Disk/Principal/CountedDiskPrincipalUnityRealBand.node_floor`,
+  `CountedDiskPrincipalNearRealReport.unity_two_cutoff_certificates`).
+- No receiver for RH exists: the report chain closes with two universal introductions over the modulus offset, so a
+  receiver at offset 0 is needed.
+
+What does not collapse (the method side):
+
+- The method does not run at modulus 1. The blueprint's parameters require `18480 ∣ q₀` (it treats a modulus `q`
+  through `q₀ = 18480·q` and recovers `L(s, χ)` by a change of level), and the iPRA producers need
+  `18480 ∣ leftModulus`. For RH the determinant branch, the near bound and the continuation therefore run at modulus
+  18480, with all its characters and their quadratic twists.
+- The quadratic twist is intrinsic: `ℚ(√−d)` is the CM field of the method. The twist `d` is chosen after the zero,
+  in a residue class modulo `q₀`, by a non-constructive zero-density argument in the blueprint.
+- The scalar inequality `T ≤ W + 11·U` at the nodes, the choice of the twist (Z0), the germs of the continued
+  transform along the real chain, the off-axis agreement and the pole test are unchanged in kind.
+
+Remaining work for RH, in dependency order: (1) the scalar inequality at the nodes, at a modulus divisible by 18480
+(research-level; the determinant branch); (2) near rows on windows crossing scale blocks (the node-source density
+gives positivity; the comparison with one source is in `NodeDensityFixed`); (3) an effective twist choice; (4) germs
+along the real chain for the L-functions modulo 18480 and their twists, or a reformulation that treats positive real
+poles by sign as Landau's lemma does; (5) the window-to-Mellin bridge (`WindowBridge*`, `KernelShift*`,
+`ClosedForms*`, `LogQuadrature*`, `BridgeGuards*`); (6) the off-axis agreement and the pole test; (7) the join from a
+failed floor of the principal function to `germTest`; (8) the two source floors at modulus 1; (9) the retained inputs
+at modulus 1 (vacuous); (10) the RH receiver.
+
 ## Next steps
 
 1. `factorWordBound` (**done**): at a prime `p`, the distinct monic irreducible divisors of `X^m − 1`
