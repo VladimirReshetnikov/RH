@@ -44,11 +44,10 @@ theorem split_logDeriv {ι : Type*} (s : Finset ι) (α : ι → ℂ) (leading z
     logDeriv (fun w => (splitPolynomial s α leading).eval w) z =
       ∑ i ∈ s, (z-α i)⁻¹ := by
   simp_rw [eval_splitPolynomial]
-  rw [logDeriv_const_mul _ _ hlead]
-  rw [logDeriv_pointwise_prod (f := fun i w => w-α i) (fun i hi => sub_ne_zero.mpr (hz i hi)) (fun i _ => by fun_prop)]
-  apply Finset.sum_congr rfl
-  intro i _
-  simp [logDeriv_apply,one_div]
+  rw [logDeriv_const_mul _ _ hlead,
+    logDeriv_pointwise_prod (f := fun i w => w-α i) (fun i hi => sub_ne_zero.mpr (hz i hi))
+      (fun i _ => by fun_prop)]
+  exact Finset.sum_congr rfl fun i _ => by simp [logDeriv_apply, one_div]
 
 /-- A selected affine factor with the same norm as the original factor on the circle. -/
 noncomputable def reflected (c : ℂ) (R : ℝ) (a z : ℂ) : ℂ :=
@@ -57,19 +56,15 @@ noncomputable def reflected (c : ℂ) (R : ℝ) (a z : ℂ) : ℂ :=
 private theorem reflected_boundary (c a z : ℂ) {R : ℝ} (hR : 0 < R)
     (hz : z ∈ sphere c R) : ‖reflected c R a z‖ = ‖z-a‖ := by
   have hr : ‖z-c‖ = R := by simpa [dist_eq_norm] using hz
-  have hsq : (z-c)*conj (z-c) = (R : ℂ)^2 := by
-    rw [Complex.mul_conj', hr]
   have eq : (R : ℂ)^2 - conj (a-c)*(z-c) = (z-c)*conj (z-a) := by
-    rw [← hsq]
-    simp only [map_sub]
-    ring
-  rw [reflected,eq,norm_div,norm_mul,Complex.norm_conj,hr,
-    Complex.norm_real,Real.norm_eq_abs,abs_of_pos hR,mul_div_cancel_left₀ _ hR.ne']
+    rw [show (R : ℂ)^2 = (z-c)*conj (z-c) by rw [Complex.mul_conj', hr]]
+    simp only [map_sub]; ring
+  rw [reflected, eq, norm_div, norm_mul, Complex.norm_conj, hr,
+    Complex.norm_real, Real.norm_eq_abs, abs_of_pos hR, mul_div_cancel_left₀ _ hR.ne']
 
 private theorem reflected_center (c a : ℂ) {R : ℝ} (hR : 0 < R) :
     ‖reflected c R a c‖ = R := by
-  have hr : (R : ℂ) ≠ 0 := by exact_mod_cast hR.ne'
-  simp [reflected,pow_two,hr,Complex.norm_real,abs_of_pos hR]
+  simp [reflected, pow_two, Complex.ofReal_ne_zero.2 hR.ne', Complex.norm_real, abs_of_pos hR]
 
 /-- Replace the selected factors by their reflected affine polynomials. -/
 noncomputable def reflectedProduct {ι : Type*} [DecidableEq ι] (s picked : Finset ι)
@@ -94,29 +89,23 @@ theorem reflected_bound {ι : Type*} [DecidableEq ι] (s picked : Finset ι) (α
     (hbound : ∀ z ∈ sphere c R, ‖(splitPolynomial s α leading).eval z‖ ≤ M)
     {z : ℂ} (hz : z ∈ closedBall c R) :
     ‖reflectedProduct s picked α leading c R z‖ ≤ M := by
-  let Q := reflectedProduct s picked α leading c R
-  have hQ (z : ℂ) (hz : z ∈ sphere c R) : ‖Q z‖ ≤ M := by
-    simpa only [Q,reflected_norm,reflected_boundary c _ z hR hz,split_norm_partition s picked α leading z hsubset]
-      using hbound z hz
-  have hdiff : Differentiable ℂ Q := by
-    have hi (i : ι) : Differentiable ℂ (fun z => reflected c R (α i) z) := by
-      unfold reflected
-      fun_prop
-    have ho : Differentiable ℂ (fun z : ℂ => leading * ∏ i ∈ s \ picked, (z-α i)) := by
-      fun_prop
-    exact ho.mul (.fun_finsetProd fun i _ => hi i)
+  have hdiff : Differentiable ℂ (reflectedProduct s picked α leading c R) :=
+    .mul (by fun_prop) (.fun_finsetProd fun i _ => by unfold reflected; fun_prop)
   refine Complex.norm_le_of_forall_mem_frontier_norm_le isBounded_ball hdiff.diffContOnCl
-    (fun z hz => hQ z (frontier_ball_subset_sphere hz)) ?_
+    (fun z hz => by
+      simpa only [reflected_norm, reflected_boundary c _ z hR (frontier_ball_subset_sphere hz),
+        split_norm_partition s picked α leading z hsubset]
+        using hbound z (frontier_ball_subset_sphere hz)) ?_
   rwa [closure_ball c hR.ne']
 
 theorem reflected_center_ge {ι : Type*} [DecidableEq ι] (s picked : Finset ι) (α : ι → ℂ)
     (leading c : ℂ) {R : ℝ} (hR : 0 < R) (hsubset : picked ⊆ s)
     (hinside : ∀ i ∈ picked, ‖c-α i‖ ≤ R) :
     ‖(splitPolynomial s α leading).eval c‖ ≤ ‖reflectedProduct s picked α leading c R c‖ := by
-  rw [split_norm_partition s picked α leading c hsubset,reflected_norm]
+  rw [split_norm_partition s picked α leading c hsubset, reflected_norm]
   simp only [reflected_center c _ hR]
-  apply mul_le_mul_of_nonneg_left (by gcongr with i hi; exact hinside i hi)
-  positivity
+  gcongr with i hi
+  exact hinside i hi
 
 /-- Translate the upper and lower bounds for the actual split polynomial to
 a root count for any sublist of the indicated radius. -/
@@ -127,43 +116,28 @@ theorem root_count_bound {ι : Type*} (s picked : Finset ι) (α : ι → ℂ) (
     (hcenter : L₀ ≤ ‖(splitPolynomial s α leading).eval c‖) :
     (picked.card : ℝ)*(1-r/R) ≤ Real.log (M/L₀) := by
   classical
-  let Q := reflectedProduct s picked α leading c R
-  have hnorm (z : ℂ) : ‖Q z‖ =
-      ‖leading‖ * (∏ i ∈ s \ picked, ‖z - α i‖) * ∏ i ∈ picked, ‖reflected c R (α i) z‖ :=
-    reflected_norm s picked α leading c R z
-  have hp (z : ℂ) : ‖(splitPolynomial s α leading).eval z‖ =
-      ‖leading‖ * (∏ i ∈ s \ picked, ‖z - α i‖) * ∏ i ∈ picked, ‖z - α i‖ :=
-    split_norm_partition s picked α leading z hsubset
-  have hQc : ‖Q c‖ ≤ M :=
-    reflected_bound s picked α leading c hR hsubset hbound (mem_closedBall_self hR.le)
   let v := ‖leading‖ * ∏ i ∈ s \ picked, ‖c - α i‖
-  have hv : 0 ≤ v := by positivity
-  have hM : 0 < M := by
-    have hpos : 0 < ‖(splitPolynomial s α leading).eval c‖ := hL.trans_le hcenter
-    rw [hp] at hpos
-    have hv' : 0 < v := pos_of_mul_pos_left hpos (Finset.prod_nonneg fun _ _ => norm_nonneg _)
-    refine (mul_pos hv' (pow_pos hR picked.card)).trans_le ?_
-    simpa only [hnorm,reflected_center c _ hR,Finset.prod_const,v] using hQc
-  have hsmall : L₀ ≤ M*(r/R)^picked.card := by
-    have hrprod : (∏ i ∈ picked, ‖c-α i‖) ≤ r^picked.card := by
-      rw [← Finset.prod_const]
-      gcongr with i hi
-      exact hroot i hi
-    have hupper : v*R^picked.card ≤ M := by
-      simpa only [hnorm,reflected_center c _ hR,Finset.prod_const,v] using hQc
-    calc
-      L₀ ≤ ‖(splitPolynomial s α leading).eval c‖ := hcenter
-      _ ≤ v*r^picked.card := (hp c).le.trans (mul_le_mul_of_nonneg_left hrprod hv)
-      _ = (v*R^picked.card)*(r/R)^picked.card := by
-        rw [div_pow]
-        field_simp
-      _ ≤ _ := mul_le_mul_of_nonneg_right hupper (by positivity)
-  have hpR : 0 < r/R := div_pos hr hR
+  have hQc : v * R ^ picked.card ≤ M := by
+    simpa only [reflected_norm, reflected_center c _ hR, Finset.prod_const] using
+      reflected_bound s picked α leading c hR hsubset hbound (mem_closedBall_self hR.le)
+  have hp : ‖(splitPolynomial s α leading).eval c‖ = v * ∏ i ∈ picked, ‖c - α i‖ :=
+    split_norm_partition s picked α leading c hsubset
+  have hv : 0 < v := pos_of_mul_pos_left (hp ▸ hL.trans_le hcenter)
+    (Finset.prod_nonneg fun _ _ => norm_nonneg _)
+  have hM : 0 < M := (mul_pos hv (pow_pos hR _)).trans_le hQc
+  have hrprod : (∏ i ∈ picked, ‖c - α i‖) ≤ r ^ picked.card := by
+    rw [← Finset.prod_const]
+    exact Finset.prod_le_prod (fun _ _ => norm_nonneg _) hroot
+  have hsmall : L₀ ≤ M * (r / R) ^ picked.card := calc
+    L₀ ≤ v * ∏ i ∈ picked, ‖c - α i‖ := hp ▸ hcenter
+    _ ≤ v * r ^ picked.card := by gcongr
+    _ = (v * R ^ picked.card) * (r / R) ^ picked.card := by rw [div_pow]; field_simp
+    _ ≤ M * (r / R) ^ picked.card := by gcongr
+  have hpR : 0 < r / R := div_pos hr hR
   have log_le := Real.log_le_log hL hsmall
   rw [Real.log_mul hM.ne' (pow_pos hpR _).ne', Real.log_pow] at log_le
-  have hweight := mul_le_mul_of_nonneg_left (Real.log_le_sub_one_of_pos hpR)
-    (show 0 ≤ (picked.card : ℝ) by positivity)
   rw [Real.log_div hM.ne' hL.ne']
+  have hweight := mul_le_mul_of_nonneg_left (Real.log_le_sub_one_of_pos hpR) (Nat.cast_nonneg picked.card)
   linarith
 
 /-- The two root caps in the local one-sided budget, with no degree factor.
@@ -176,15 +150,12 @@ theorem contour_root_caps {ι : Type*} (s outer inner : Finset ι) (α : ι → 
     (hcenter : 1/8 ≤ ‖(splitPolynomial s α leading).eval c‖) :
     (outer.card : ℝ) ≤ 45*Real.log (1600*(q : ℝ)*(j+8)^2) ∧
       (inner.card : ℝ) ≤ 14*Real.log (1600*(q : ℝ)*(j+8)^2) := by
-  have hO := root_count_bound s outer α leading c (by norm_num : (0 : ℝ) < 63/32)
-    (by norm_num : (0 : ℝ) < 77/40) (by norm_num : (0 : ℝ) < 1/8)
-    houter ho hbound hcenter
-  have hI := root_count_bound s inner α leading c (by norm_num : (0 : ℝ) < 63/32)
-    (by norm_num : (0 : ℝ) < 117/64) (by norm_num : (0 : ℝ) < 1/8)
-    hinner hi hbound hcenter
-  have harg : (200*(q : ℝ)*((j : ℝ)+8)^2)/(1/8) = 1600*(q : ℝ)*(j+8)^2 := by ring
-  rw [harg] at hO hI
-  norm_num at hO hI
-  constructor <;> linarith
+  have harg : (200 * (q : ℝ) * ((j : ℝ) + 8) ^ 2) / (1 / 8) = 1600 * (q : ℝ) * (j + 8) ^ 2 := by ring
+  have hO := root_count_bound s outer α leading c (R := 63/32) (r := 77/40) (L₀ := 1/8)
+    (by norm_num) (by norm_num) (by norm_num) houter ho hbound hcenter
+  have hI := root_count_bound s inner α leading c (R := 63/32) (r := 117/64) (L₀ := 1/8)
+    (by norm_num) (by norm_num) (by norm_num) hinner hi hbound hcenter
+  rw [harg] at hO hI; norm_num at hO hI
+  exact ⟨by linarith, by linarith⟩
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OneSidedSplitPolynomial
