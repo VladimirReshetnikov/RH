@@ -70,13 +70,12 @@ def headCap (q B : PTm n) : PTm n := (two*(B*succ (count q)))*(one+B)
 /-- **The coefficient of a row.** -/
 theorem row_coefficient_bounded (q lh t B : PTm n) (ht : Γ ⊢[PRAAx] le one t)
     (hB : Γ ⊢[PRAAx] le t (pw two B)) :
-    Γ ⊢[PRAAx] bounded (rowCoefficient q lh t) (B*succ (count q)) t := by
-  have first := bounded_product_one (log_weight_bound lh t B hB) (progression_value_bounded q t)
-  have inverse : Γ ⊢[PRAAx] bounded (reciprocal one t) one t :=
-    bound_congr (.eqRefl _) (.eqRefl _) (pw_one t)
-      (GaussianRationalDivisionByNatural.inverse_bound (pw t one) (pw_one_le ht one))
-  exact bound_congr (.eqRefl _) (Common.mul_one_right _) (one_mul t)
-    (bounded_product _ _ _ _ _ _ (le_refl one) ht first inverse)
+    Γ ⊢[PRAAx] bounded (rowCoefficient q lh t) (B*succ (count q)) t :=
+  bound_congr (.eqRefl _) (Common.mul_one_right _) (one_mul t)
+    (bounded_product _ _ _ _ _ _ (le_refl one) ht
+      (bounded_product_one (log_weight_bound lh t B hB) (progression_value_bounded q t))
+      (bound_congr (.eqRefl _) (.eqRefl _) (pw_one t)
+        (GaussianRationalDivisionByNatural.inverse_bound (pw t one) (pw_one_le ht one))))
 
 section Head
 
@@ -102,24 +101,20 @@ theorem weighted_row (o : PTm n) (hd : Γ ⊢[PRAAx] le one d) (hX : Γ ⊢[PRAA
           (pairT (headData q lh jm i (centeredVertex J one zero one zero)) (circlePoint J X w)))
         (evaluate (kernelTable p l d (circleCutoff p l d T)) w))
       ((two*(B*succ (count q)))*inst2 hB o (fact L)) (fact L) := by
-  let t := succ o
-  let Z := evaluate (kernelTable p l d (circleCutoff p l d T)) w
-  have ht : Γ ⊢[PRAAx] le one t := Common.one_le_succ o
-  have row := row_absorbed p l d T X w Us B J jm c₀ t L i hd hX hUs hu side ht ho hLB next curvature
-    shift wide radius hi pay
-  have coefficient := row_coefficient_bounded q lh t B ht (le_trans ho hLB)
-  have raw := bounded_product _ _ _ _ _ _ ht (le_refl one) coefficient row
-  have whole : Γ ⊢[PRAAx] fact L ≐ t*quo (fact L) t :=
-    DiophantineNumberTheory.KhinchinConvergence.fact_dvd ht ho
-  have body : inst2 hB o (fact L) = quo (fact L) t := by simp [hB, inst2, t]
-  rw [body]
+  let ht : Γ ⊢[PRAAx] le one (succ o) := Common.one_le_succ o
+  rw [show inst2 hB o (fact L) = quo (fact L) (succ o) by simp [hB, inst2]]
   refine bounded_radius_mono _ _ _ _ _ (positive_product _ _ ht (le_refl one))
     (factorial_positive L) ?_
     (bound_congr
-      ((qmul_associative _ _ Z).eqSymm.eqTrans
-        (qmul_congr (row_value_at q lh jm i _ o _).eqSymm (.eqRefl Z)))
-      (.eqRefl _) (.eqRefl _) raw)
-  ipra_le 0 with (2*(𝔞 B*(𝔞 (count q)+1)))*natEq whole
+      ((qmul_associative _ _ _).eqSymm.eqTrans
+        (qmul_congr (row_value_at q lh jm i _ o _).eqSymm (.eqRefl _)))
+      (.eqRefl _) (.eqRefl _)
+      (bounded_product _ _ _ _ _ _ ht (le_refl one)
+        (row_coefficient_bounded q lh (succ o) B ht (le_trans ho hLB))
+        (row_absorbed p l d T X w Us B J jm c₀ (succ o) L i hd hX hUs hu side ht ho hLB
+          next curvature shift wide radius hi pay)))
+  ipra_le 0 with (2*(𝔞 B*(𝔞 (count q)+1)))*natEq
+    (DiophantineNumberTheory.KhinchinConvergence.fact_dvd ht ho)
 
 /-- **The head table times the kernel.** -/
 theorem head_shallow (hd : Γ ⊢[PRAAx] le one d) (hX : Γ ⊢[PRAAx] le two X)
@@ -154,20 +149,16 @@ theorem head_shallow (hd : Γ ⊢[PRAAx] le one d) (hX : Γ ⊢[PRAAx] le two X)
         GaussianRationalHorner.subst_evaluate, fact]
     exact weighted_row _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hd hX hUs hu side ho hLB next curvature
       shift wide radius hi pay
-  have total := weighted_sum_bound (valueBody rowF) hB L _ F Z C F hF rows
-  have harmonic : Γ ⊢[PRAAx] le (S L F) ((one+B)*F) := RationalHarmonicDyadicUpper.upper L B F hLB
-  have plus : Γ ⊢[PRAAx] bounded (qmul (evaluate (plusTable q lh jm i c L) z) Z) (headCap q B) one := by
-    refine bounded_radius_mono _ _ _ _ _ hF (le_refl one) ?_
-      (bound_congr (qmul_congr (plus_table_evaluation q lh jm i c L z).eqSymm (.eqRefl Z))
-        (.eqRefl _) (.eqRefl _) total)
-    have harmonic' : Γ ⊢[PRAAx] le (ap2 (sumF hB) L F) ((one+B)*F) := harmonic
-    change Γ ⊢[PRAAx] le ((C*ap2 (sumF hB) L F)*one) ((C*(one+B))*F)
-    ipra_le 𝔞 C*sl harmonic'
   exact bound_congr
     ((qmul_associative _ _ Z).eqSymm.eqTrans
       (qmul_congr (head_table_evaluation q lh jm i c L z).eqSymm (.eqRefl Z)))
     (one_mul _) (.eqRefl _)
-    (bounded_product_one (bounded_negative _ one one (le_refl one) qone_bounded) plus)
+    (bounded_product_one (bounded_negative _ one one (le_refl one) qone_bounded)
+      (bounded_radius_mono _ _ _ _ _ hF (le_refl one)
+        (by change Γ ⊢[PRAAx] le ((C*S L F)*one) ((C*(one+B))*F)
+            ipra_le 𝔞 C*sl (RationalHarmonicDyadicUpper.upper L B F hLB))
+        (bound_congr (qmul_congr (plus_table_evaluation q lh jm i c L z).eqSymm (.eqRefl Z))
+          (.eqRefl _) (.eqRefl _) (weighted_sum_bound (valueBody rowF) hB L _ F Z C F hF rows))))
 
 /-- **The displacement times the head table times the kernel.** -/
 theorem displaced_head_shallow (hd : Γ ⊢[PRAAx] le one d) (hX : Γ ⊢[PRAAx] le two X)

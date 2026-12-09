@@ -68,18 +68,14 @@ def shallowCap (M e J N B : PTm n) : PTm n := (one+diskCap M e J N)*two+headCap 
 /-- The degree of the head table is past the tail index of the kernel. -/
 theorem head_degree_tail (R T P B : PTm n) (h : Γ ⊢[PRAAx] le (cutoff R T) P) :
     Γ ⊢[PRAAx] le (lastIndex R T) (headDegree P B) := by
-  have e := natEq (last_successor (Γ := Γ) R T)
-  unfold headDegree
-  ipra_le sl h+1+4*𝔞 P+5*𝔞 (B*monus (PrincipalWeightedRowBudget.outer one) one) with e
+  ipra_le! with [h, last_successor (Γ := Γ) R T] using [headDegree]
 
 /-- `λ·X ≤ B` for `λ·X ≤ log L` and `L ≤ 2^B`. -/
 theorem shift_le_exponent (X d c₀ L B : PTm n) (hX : Γ ⊢[PRAAx] le one X)
     (hLB : Γ ⊢[PRAAx] le L (pw two B)) :
     Γ ⊢[PRAAx] le (shiftTop X d c₀ L*X) (d*B) := by
-  have shift := shift_top_le X d c₀ L hX
-  have top := log_top_le c₀ L B hLB
   apply Common.mul_cancel_le (log_bottom_positive c₀ L)
-  ipra_le sl shift+𝔞 d*sl top
+  ipra_le sl (shift_top_le X d c₀ L hX)+𝔞 d*sl (log_top_le c₀ L B hLB)
 
 section Bound
 
@@ -105,11 +101,11 @@ theorem function_shallow
     Γ ⊢[PRAAx] bounded
       (qmul (newmanFunction M e J k (reportStage M J u) (circlePoint J X w))
         (evaluate (kernelTable p (shiftTop X d c₀ L) d (circleCutoff p (shiftTop X d c₀ L) d T)) w))
-      ((one+diskCap M e J N)*two) one := by
-  have hX2 : Γ ⊢[PRAAx] le two X :=
+      ((one+diskCap M e J N)*two) one :=
+  let hX2 : Γ ⊢[PRAAx] le two X :=
     le_trans (le_add_left two _) (le_trans (le_add_left (principalRadius M J) _) hX)
-  have hX1 : Γ ⊢[PRAAx] le one X := le_trans Common.one_le_two hX2
-  exact bounded_product_one
+  let hX1 := le_trans Common.one_le_two hX2
+  bounded_product_one
     (newman_function_bounded_disk M A e J k u N X (circlePoint J X w) hM h4 he level hN hk hk0
       (qadd_canonical _ _) hX (circle_point_near J X w hX1 hu))
     (kernel_shallow p (shiftTop X d c₀ L) d T X w Us B hd hX2 hUs hu side curvature
@@ -142,11 +138,11 @@ theorem corrected_shallow
               (headTable (pw M e) lh jm (headDegree P B) (centeredVertex J one zero one zero) L)
               (circlePoint J X w))))
         (evaluate (kernelTable p (shiftTop X d c₀ L) d (circleCutoff p (shiftTop X d c₀ L) d T)) w))
-      (shallowCap M e J N B) one := by
-  have hX2 : Γ ⊢[PRAAx] le two X :=
+      (shallowCap M e J N B) one :=
+  let hX2 : Γ ⊢[PRAAx] le two X :=
     le_trans (le_add_left two _) (le_trans (le_add_left (principalRadius M J) _) hX)
-  have hX1 : Γ ⊢[PRAAx] le one X := le_trans Common.one_le_two hX2
-  exact bound_congr (distribute_right _ _ _).eqSymm (.eqRefl _) (.eqRefl _)
+  let hX1 := le_trans Common.one_le_two hX2
+  bound_congr (distribute_right _ _ _).eqSymm (.eqRefl _) (.eqRefl _)
     (bounded_sum_one
       (function_shallow M A e J k u N X w Us p d c₀ T L B hM h4 he level hN hk hk0 hX hd hUs hu side
         hLB curvature wide radius pay)

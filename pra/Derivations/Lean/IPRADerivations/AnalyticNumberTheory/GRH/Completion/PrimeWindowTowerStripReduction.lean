@@ -67,16 +67,13 @@ open QuadraticRightBoxGrid (centeredVertex)
 
 /-- `2 ≤ M`. -/
 theorem context_two (T : PTm 2) : towerContext T ⊢[PRAAx] le two (var 1) :=
-  le_trans (le_congr (Common.mul_one_right two) (.eqRefl _) (mul_le_mul_left two Common.one_le_two))
-    (DiophantineNumberTheory.Coprime.dvd_le'
-      (Common.pos_of_one_le (Common.one_le_mul _ _ Common.one_le_two Common.one_le_two))
-      (context_four T) (Common.pos_of_one_le (context_base T)))
+  le_trans (by ipra_le!) (DiophantineNumberTheory.Coprime.dvd_le'
+    (Common.pos_of_one_le (by ipra_le!)) (context_four T) (Common.pos_of_one_le (context_base T)))
 
 /-- `T ≤ cutoff R T`. -/
 theorem accuracy_le_cutoff {n : ℕ} {Γ : List (Fm PTm n)} (R T : PTm n) :
     Γ ⊢[PRAAx] le T (cutoff R T) := by
-  unfold cutoff ExponentialTail.Nt
-  ipra_le 2*𝔞 R+2*𝔞 R*𝔞 R+4
+  ipra_le! using [cutoff, ExponentialTail.Nt]
 
 section Sides
 
@@ -125,27 +122,19 @@ theorem shallow_bound (Δ : List (Fm PTm 5))
             (circleCutoff p (shiftTop X d c₀ (var 0)) d Tq)) w)) A one := by
   intro P
   let B : PTm 5 := pw (var 4) (var 2)
-  have hRX : towerContext T ⊢[PRAAx] le R X :=
-    le_trans (le_congr (one_mul R) (.eqRefl _) (mul_le_mul_right R Common.one_le_two)) hX
-  have hN : towerContext T ⊢[PRAAx] le (PrimeWindowTowerGuard.guardThreshold (var 1) A₀) N :=
-    le_trans (le_trans (le_add_right _ _) (le_add_right _ _)) large
-  have wide : towerContext T ⊢[PRAAx] le (B+X*X) (two*Us) := by
-    have gapUs' : towerContext T ⊢[PRAAx] le (var 4+B) (two*Us) := gapUs
-    ipra_le sl gapUs'+sl width+𝔞 (X*X)+4
-  have radius' : towerContext T ⊢[PRAAx]
-      le (two*B+num 4) (circleRadius p (shiftTop X d c₀ (var 0)) d) := by
-    have r : towerContext T ⊢[PRAAx]
-      le (num 6*(var 4+B)+num 4) (circleRadius p (shiftTop X d c₀ (var 0)) d) := radius
-    ipra_le sl r+6*𝔞 (var 4)+4*𝔞 B
   exact bounded_radius_mono_same (le_refl one) (lift _ hA)
     (corrected_shallow (var 1) A₀ (var 3) J (tableStage (var 1) (var 3) J N g ρ)
       (principalStage (var 1) (var 3) J H N g ρ) N X w Us p d c₀ Tq (var 0) B P
       (headMesh P B) P
       (lift _ (context_two T)) (lift _ (context_four T)) (lift _ (context_level T)) (lift _ level)
-      (lift _ hN) (lift _ (table_stage_uniform (var 1) (var 3) J N g ρ))
-      (lift _ (table_stage_clock (var 1) (var 3) J N g ρ)) (lift _ (le_trans hR hRX)) (lift _ hd)
-      (lift _ hUs) hu side (lift _ (context_start_upper T)) (lift _ curvature) (lift _ wide)
-      (lift _ radius') (lift _ degree) (lift _ payT))
+      (lift _ (le_trans (le_trans (le_add_right _ _) (le_add_right _ _)) large))
+      (lift _ (table_stage_uniform (var 1) (var 3) J N g ρ))
+      (lift _ (table_stage_clock (var 1) (var 3) J N g ρ))
+      (lift _ (le_trans hR (by ipra_le! with [hX]))) (lift _ hd)
+      (lift _ hUs) hu side (lift _ (context_start_upper T)) (lift _ curvature)
+      (lift _ (by dsimp only [B]; ipra_le! with [gapUs, width]))
+      (lift _ (by dsimp only [B]; ipra_le! with [radius]))
+      (lift _ degree) (lift _ payT))
 
 end Sides
 
@@ -205,19 +194,15 @@ theorem tower_supply_of_parameters (T : PTm 2)
         (unit (precision (var 1) (var 3) J H N g ρ))) :
     ([] : List (Fm PTm 4)) ⊢[PRAAx] towerSupply T := by
   have hX1 : towerContext T ⊢[PRAAx] le one X := by
-    have hR2 : towerContext T ⊢[PRAAx] le two R :=
-      le_trans (le_add_left two _) (le_trans (le_add_left (principalRadius (var 1) J) _) hR)
-    ipra_le 2*sl hR2+sl hX+3
+    ipra_le! with [hX, (le_trans (le_add_left two _) (le_trans (le_add_left (principalRadius (var 1) J) _) hR) : towerContext T ⊢[PRAAx] le two R)]
   refine tower_supply_of_strip_and_left T A₀ J H N g ρ R Kt X Us p (shiftTop X d c₀ (var 0)) d Tq c₀ j
     A level large hg hUs hUg hH1 hH hR hX hb meshUs hLX hd curvature (shift_top_le X d c₀ (var 0) hX1)
     radius payT (le_trans (accuracy_le_cutoff _ _) degree) hj largeK width gapUs hA₁ pay₁ pay₂ pay₃
     pay₄ pay₅ ?_ ?_
-  · intro P k u Hd w
-    exact shallow_bound T A₀ J H N g ρ R X Us p d Tq c₀ A _ (fun φ h => h.wk.wk.wk) w
+  · intro P k u Hd w; exact shallow_bound T A₀ J H N g ρ R X Us p d Tq c₀ A _ (fun φ h => h.wk.wk.wk) w
       (failing_point_unit _ J k u N X Hd p _ d Tq A).wk.wk Prf.hyp0 level large hUs hR hX hd curvature
       radius payT degree width gapUs hA₂
-  · intro P k u Hd w
-    exact shallow_bound T A₀ J H N g ρ R X Us p d Tq c₀ A _ (fun φ h => h.wk.wk) w
+  · intro P k u Hd w; exact shallow_bound T A₀ J H N g ρ R X Us p d Tq c₀ A _ (fun φ h => h.wk.wk) w
       (failing_point_unit _ J k u N X Hd p _ d Tq A).wk
       (shallow_of_left X Us w hX1.wk.wk (left_sign w Prf.hyp0)) level large hUs hR hX hd curvature
       radius payT degree width gapUs hA₂

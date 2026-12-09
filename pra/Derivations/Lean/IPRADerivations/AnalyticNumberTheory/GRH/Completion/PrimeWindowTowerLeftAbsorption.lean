@@ -62,39 +62,29 @@ theorem exponential_square_reading (h R T i : PTm n) (hR : Γ ⊢[PRAAx] le one 
     (hh : Γ ⊢[PRAAx] bounded h R one) (hi : Γ ⊢[PRAAx] le (lastIndex R T) i) :
     Γ ⊢[PRAAx] distanceBounded (qmul (scalarSum h i) (point (scalarSum h i)))
       (scalarSum (qadd h (point h)) (rectangleCutoff R T))
-      ((pw (num 3) R*one+pw (num 3) R*one)+one) (pw two T) := by
-  let W := scalarSum h i
+      ((pw (num 3) R*one+pw (num 3) R*one)+one) (pw two T) :=
+  let hT := pw_one_le (Γ := Γ) Common.one_le_two T
   let σ := scalarSum h (rectangleCutoff R T)
-  have hT : Γ ⊢[PRAAx] le one (pw two T) := pw_one_le Common.one_le_two T
-  have near : Γ ⊢[PRAAx] distanceBounded W σ one (pw two T) :=
-    scalar_sum_cutoffs h R T i (rectangleCutoff R T) hh hi (last_index_rectangle R T)
-  have nearBar : Γ ⊢[PRAAx] distanceBounded (point W) (point σ) one (pw two T) :=
-    bound_congr (point_sub W σ) (.eqRefl _) (.eqRefl _) (point_bound _ _ _ hT near)
-  have bW : Γ ⊢[PRAAx] bounded W (pw (num 3) R) one :=
-    GaussianPositiveExponentialMajorant.disk_bound h R i hh
-  have bσ : Γ ⊢[PRAAx] bounded (point σ) (pw (num 3) R) one :=
-    point_bound _ _ one (le_refl one)
-      (GaussianPositiveExponentialMajorant.disk_bound h R (rectangleCutoff R T) hh)
-  have first := distance_mul_left_one hT bW nearBar
-  have second : Γ ⊢[PRAAx] distanceBounded (qmul W (point σ)) (qmul σ (point σ))
-      (pw (num 3) R*one) (pw two T) :=
-    distance_congr (qmul_commutative _ _) (qmul_commutative _ _) (.eqRefl _) (.eqRefl _)
-      (distance_mul_left_one hT bσ near)
-  exact distance_triangle_same _ _ _ _ _ _ hT
+  let near := scalar_sum_cutoffs h R T i (rectangleCutoff R T) hh hi (last_index_rectangle R T)
+  let first := distance_mul_left_one hT (GaussianPositiveExponentialMajorant.disk_bound h R i hh)
+    (bound_congr (point_sub _ _) (.eqRefl _) (.eqRefl _) (point_bound _ _ _ hT near))
+  let second := distance_congr (qmul_commutative (point σ) _) (qmul_commutative (point σ) σ)
+    (.eqRefl _) (.eqRefl _)
+    (distance_mul_left_one hT (point_bound _ _ one (le_refl one)
+      (GaussianPositiveExponentialMajorant.disk_bound h R (rectangleCutoff R T) hh)) near)
+  distance_triangle_same _ _ _ _ _ _ hT
     (distance_triangle_same _ _ _ _ _ _ hT first second) (scalar_sum_square h R T hR hh)
 
 /-! ## Absorption -/
 
 private theorem unit_scalar_represents : Γ ⊢[PRAAx]
-    RationalArithmetic.represents (fstT (qone : PTm n)) (ZT.ofNat (one*one)) (one*one) := by
-  have h := (GaussianRationalHorner.ofGaussian_represents (Γ := Γ)
-    (ComplexLogarithmRemainder.oneCode : PTm n) one (le_refl one)).andE₁
-  apply GaussianRationalHorner.scalar_congr (.eqRefl _) _ (one_mul one).eqSymm h
-  apply ZT.derive
-  simp only [ComplexLogarithmRemainder.oneCode, ComplexLogarithmRemainder.eval_re_code,
-    ZT.toZ_ofNat]
-  ipra_simps
-  ring
+    RationalArithmetic.represents (fstT (qone : PTm n)) (ZT.ofNat (one*one)) (one*one) :=
+  GaussianRationalHorner.scalar_congr (.eqRefl _)
+    (by apply ZT.derive; simp only [ComplexLogarithmRemainder.oneCode,
+          ComplexLogarithmRemainder.eval_re_code, ZT.toZ_ofNat]; ipra_simps; ring)
+    (one_mul one).eqSymm
+    (GaussianRationalHorner.ofGaussian_represents (Γ := Γ)
+      (ComplexLogarithmRemainder.oneCode : PTm n) one (le_refl one)).andE₁
 
 /-- `(Q·Q̄)·(W·W̄) = (W·Q)·conj(W·Q)`. -/
 private theorem norm_shuffle (W Q : PTm n) :
@@ -134,35 +124,31 @@ theorem exponential_absorbed (h i : PTm n) (hd : Γ ⊢[PRAAx] le one d)
             ((one*num 4+pw (num 3) (circleRadius p l d)*num 4)+one)+(circleCap p l d+one))
         (pw two T)) :
     Γ ⊢[PRAAx] bounded
-      (qmul (scalarSum h i) (evaluate (kernelTable p l d (circleCutoff p l d T)) w)) two one := by
+      (qmul (scalarSum h i) (evaluate (kernelTable p l d (circleCutoff p l d T)) w)) two one :=
   let W := scalarSum h i
   let Q := evaluate (kernelTable p l d (circleCutoff p l d T)) w
-  let x := qadd h (point h)
   let z := qmul W Q
-  have hT : Γ ⊢[PRAAx] le one (pw two T) := pw_one_le Common.one_le_two T
-  have reading := exponential_square_reading h (circleRadius p l d) T i
-    (circle_radius_positive p l d hd) hh hi
-  have bQ := kernel_bounded p l d (circleCutoff p l d T) w hd
+  let hT := pw_one_le (Γ := Γ) Common.one_le_two T
+  let bQ := kernel_bounded p l d (circleCutoff p l d T) w hd
     (PrimeWindowTowerKernelCircle.unit_bounded w unit)
-  have bN : Γ ⊢[PRAAx] bounded (kernelNorm p l d T w) (kernelCap p l d*kernelCap p l d) one :=
+  let bN : Γ ⊢[PRAAx] bounded (kernelNorm p l d T w) (kernelCap p l d*kernelCap p l d) one :=
     bound_congr (.eqRefl _) (.eqRefl _) (one_mul one)
       (bounded_product _ _ _ _ _ _ (le_refl one) (le_refl one) bQ
         (point_bound _ _ one (le_refl one) bQ))
-  have scaled := distance_mul_left_one hT bN reading
-  have first := upper_of_radius _ _ _ _ (scalar_coordinate_distance _ _ _ _ hT scaled)
-  have second := kernel_against_decay p l d T w x hd unit hx hz hneg
-  have total := upper_triangle_same hT first second
-  have value : Γ ⊢[PRAAx]
-      fstT (qmul (kernelNorm p l d T w) (qmul W (point W))) ≐ qnormSq z :=
-    (congrFst (norm_shuffle W Q)).eqTrans (norm_real_part z)
-  have squared := upper_congr value (.eqRefl _) (.eqRefl _) (.eqRefl _) total
-  have unitError : Γ ⊢[PRAAx] upper (qnormSq z) (fstT (qone : PTm n)) (one*one) (one*one) := by
-    refine upper_mono _ _ _ _ _ _ hT squared ?_
-    ipra_le sl pay+(𝔞 (kernelCap p l d)*𝔞 (kernelCap p l d))*
-      (4+2*𝔞 (pw (num 3) (circleRadius p l d)))
-  exact bound_congr (.eqRefl _) (by ipra_ring) (one_mul one)
+  bound_congr (.eqRefl _) (by ipra_ring) (one_mul one)
     (GaussianSquaredNormUpper.bound_of_represented_squared_upper z _ one one one one
-      (le_refl one) (le_refl one) unit_scalar_represents unitError)
+      (le_refl one) (le_refl one) unit_scalar_represents
+      (upper_mono _ _ _ _ _ _ hT
+        (upper_congr ((congrFst (norm_shuffle W Q)).eqTrans (norm_real_part z))
+          (.eqRefl _) (.eqRefl _) (.eqRefl _)
+          (upper_triangle_same hT
+            (upper_of_radius _ _ _ _ (scalar_coordinate_distance _ _ _ _ hT
+              (distance_mul_left_one hT bN
+                (exponential_square_reading h (circleRadius p l d) T i
+                  (circle_radius_positive p l d hd) hh hi))))
+            (kernel_against_decay p l d T w (qadd h (point h)) hd unit hx hz hneg)))
+        (by ipra_le sl pay+(𝔞 (kernelCap p l d)*𝔞 (kernelCap p l d))*
+              (4+2*𝔞 (pw (num 3) (circleRadius p l d))))))
 
 end Circle
 

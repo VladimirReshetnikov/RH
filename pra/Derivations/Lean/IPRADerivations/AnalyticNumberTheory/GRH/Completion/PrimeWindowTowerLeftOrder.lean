@@ -62,34 +62,26 @@ theorem raw_real (w : PTm n) :
 /-- `Re w ≥ 0` as an inequality between natural numbers. -/
 theorem right_sign (w : PTm n) (h : Γ ⊢[PRAAx] positive (qadd w (point w))) :
     Γ ⊢[PRAAx] le (reNeg w) (rePos w) := by
-  let x : Rep Γ := traceRep w
-  let a := fstT (qadd w (point w))
-  have hD := raw_den_positive (Γ := Γ) w
-  have hB := RationalArgmin.denominator_positive (Γ := Γ) a
-  have sgn : Γ ⊢[PRAAx] le (numeratorOf a).neg (numeratorOf a).pos := h.andE₂
-  have e := ZT.toZ_eq x.rep.andE₁
-  simp only [x, traceRep, Rep.plus, Rep.bar, Rep.raw, ZT.toZ_mul, ZT.toZ_ofNat, re_add, re_scale,
+  have e := ZT.toZ_eq (traceRep (Γ := Γ) w).rep.andE₁
+  simp only [traceRep, Rep.plus, Rep.bar, Rep.raw, ZT.toZ_mul, ZT.toZ_ofNat, re_add, re_scale,
     re_conjugate, raw_real, Q.mk_mul, map_mul] at e
   simp only [ZT.toZ] at e
-  apply Common.mul_cancel_le
-    (positive_product _ _ (positive_product _ _ Common.one_le_two hD) hB)
-  ipra_le (𝔞 (rawDen w)*𝔞 (rawDen w))*sl sgn with e
+  apply Common.mul_cancel_le (positive_product _ _
+    (positive_product _ _ Common.one_le_two (raw_den_positive w))
+    (RationalArgmin.denominator_positive _))
+  ipra_le (𝔞 (rawDen w)*𝔞 (rawDen w))*sl h.andE₂ with e
 
 /-- `Re w ≤ 0` as an inequality between natural numbers. -/
 theorem left_sign (w : PTm n) (h : Γ ⊢[PRAAx] positive (qnegative (qadd w (point w)))) :
     Γ ⊢[PRAAx] le (rePos w) (reNeg w) := by
-  let x : Rep Γ := (traceRep w).minus
-  let a := fstT (qnegative (qadd w (point w)))
-  have hD := raw_den_positive (Γ := Γ) w
-  have hB := RationalArgmin.denominator_positive (Γ := Γ) a
-  have sgn : Γ ⊢[PRAAx] le (numeratorOf a).neg (numeratorOf a).pos := h.andE₂
-  have e := ZT.toZ_eq x.rep.andE₁
-  simp only [x, traceRep, Rep.plus, Rep.minus, Rep.bar, Rep.raw, ZT.toZ_mul, ZT.toZ_ofNat, re_add,
+  have e := ZT.toZ_eq (traceRep (Γ := Γ) w).minus.rep.andE₁
+  simp only [traceRep, Rep.plus, Rep.minus, Rep.bar, Rep.raw, ZT.toZ_mul, ZT.toZ_ofNat, re_add,
     re_neg, re_scale, re_conjugate, raw_real, Q.mk_mul, map_mul] at e
   simp only [ZT.toZ] at e
-  apply Common.mul_cancel_le
-    (positive_product _ _ (positive_product _ _ Common.one_le_two hD) hB)
-  ipra_le (𝔞 (rawDen w)*𝔞 (rawDen w))*sl sgn with e
+  apply Common.mul_cancel_le (positive_product _ _
+    (positive_product _ _ Common.one_le_two (raw_den_positive w))
+    (RationalArgmin.denominator_positive _))
+  ipra_le (𝔞 (rawDen w)*𝔞 (rawDen w))*sl h.andE₂ with e
 
 /-! ## The sum of the two exponents -/
 
@@ -128,70 +120,41 @@ theorem sum_conditions (p l d X w A F h : PTm n) (hd : Γ ⊢[PRAAx] le one d)
   let r : Groth (Q Γ) := 𝔞 (rePos w)-𝔞 (reNeg w)
   let G := orderGap Γ p l d X w A F
   -- the exponent of the row
-  have yre : ZT.toZ Γ (ComplexLogarithmRemainder.re y.a) = -(𝔞 A*r) := by
-    simp only [y, rowRep, Rep.cast, Rep.minus, Rep.times, Rep.fraction, Rep.raw, re_neg, re_mul,
-      im_mul, radiusNumerator, eval_re_code, eval_im_code, ZT.toZ_ofNat, Q.mk_zero, map_zero,
-      raw_real]
-    ipra_simps
-    ring
-  have yE : 𝔞 y.E = 𝔞 F*(𝔞 X*𝔞 D) := by
-    change 𝔞 (F*(X*D)) = _
-    ipra_simps
-  have xre : ZT.toZ Γ (ComplexLogarithmRemainder.re x.a) = -(2*(𝔞 A*r)*(𝔞 F*(𝔞 X*𝔞 D))) := by
-    simp only [x, Rep.plus, Rep.bar, re_add, re_scale, re_conjugate, yre, yE]
-    ring
-  have xim : ZT.toZ Γ (ComplexLogarithmRemainder.im x.a) = 0 := by
-    simp only [x, Rep.plus, Rep.bar, im_add, im_scale, im_conjugate]
-    ring
+  have ⟨xre, xim⟩ : ZT.toZ Γ (ComplexLogarithmRemainder.re x.a) = -(2*(𝔞 A*r)*(𝔞 F*(𝔞 X*𝔞 D))) ∧
+      ZT.toZ Γ (ComplexLogarithmRemainder.im x.a) = 0 := by
+    constructor <;>
+      (simp only [x, y, rowRep, Rep.plus, Rep.bar, Rep.cast, Rep.minus, Rep.times, Rep.fraction,
+        Rep.raw, re_add, im_add, re_scale, im_scale, re_conjugate, im_conjugate, re_neg, im_neg,
+        re_mul, im_mul, radiusNumerator, eval_re_code, eval_im_code, ZT.toZ_ofNat, Q.mk_zero,
+        map_zero, raw_real, r, D]; ipra_simps; ring)
   have xE : 𝔞 x.E = (𝔞 F*(𝔞 X*𝔞 D))^2 := by
-    change 𝔞 (y.E*y.E) = _
-    rw [Q.mk_mul, map_mul, yE]
-    ring
+    change 𝔞 ((F*(X*D))*(F*(X*D))) = _; ipra_simps; ring
   -- the exponent of the kernel
-  have kre : ZT.toZ Γ (ComplexLogarithmRemainder.re k.a) =
-      𝔞 d*𝔞 D^2*((2*r*(𝔞 p+2*𝔞 d)+(2*𝔞 p+4*𝔞 d+𝔞 l)*𝔞 D)*(2*r)-4*(𝔞 d*𝔞 D^2)) := by
-    simp only [k, kernelRep, traceRep, Rep.plus, Rep.times, Rep.minus, Rep.bar, Rep.raw,
-      Rep.fraction, Rep.natural, re_add, im_add, re_mul, im_mul, re_scale, im_scale, re_neg, im_neg,
-      re_one, im_one, re_conjugate, im_conjugate, radiusNumerator, eval_re_code, eval_im_code,
-      ZT.toZ_ofNat, raw_real]
-    simp only [r, D]
-    ipra_simps
-    ring
-  have kim : ZT.toZ Γ (ComplexLogarithmRemainder.im k.a) = 0 := by
-    simp only [k, kernelRep, traceRep, Rep.plus, Rep.times, Rep.minus, Rep.bar, Rep.raw,
-      Rep.fraction, Rep.natural, re_add, im_add, re_mul, im_mul, re_scale, im_scale, re_neg, im_neg,
-      re_one, im_one, re_conjugate, im_conjugate, radiusNumerator, eval_re_code, eval_im_code,
-      ZT.toZ_ofNat]
-    ipra_simps
-    ring
+  have ⟨kre, kim⟩ : ZT.toZ Γ (ComplexLogarithmRemainder.re k.a) =
+      𝔞 d*𝔞 D^2*((2*r*(𝔞 p+2*𝔞 d)+(2*𝔞 p+4*𝔞 d+𝔞 l)*𝔞 D)*(2*r)-4*(𝔞 d*𝔞 D^2)) ∧
+      ZT.toZ Γ (ComplexLogarithmRemainder.im k.a) = 0 := by
+    constructor <;>
+      (simp only [k, kernelRep, traceRep, Rep.plus, Rep.times, Rep.minus, Rep.bar, Rep.raw,
+        Rep.fraction, Rep.natural, re_add, im_add, re_mul, im_mul, re_scale, im_scale, re_neg,
+        im_neg, re_one, im_one, re_conjugate, im_conjugate, radiusNumerator, eval_re_code,
+        eval_im_code, ZT.toZ_ofNat, raw_real, r, D]; ipra_simps; ring)
   have kE : 𝔞 k.E = (𝔞 d*𝔞 D^2)^2 := by
-    change 𝔞 (((d*(D*D))*d)*(D*D)*one) = _
-    ipra_simps
-    ring
+    change 𝔞 (((d*(D*D))*d)*(D*D)*one) = _; ipra_simps; ring
   -- their sum
-  have zre : ZT.toZ Γ (ComplexLogarithmRemainder.re z.a) =
-      -(((𝔞 d*𝔞 D^2)*(𝔞 F*(𝔞 X*𝔞 D))*𝔞 D)*G) := by
-    simp only [z, Rep.plus, re_add, re_scale, xre, kre, xE, kE]
-    simp only [G, orderGap, r, D]
-    ring
+  let S : Groth (Q Γ) := (𝔞 d*𝔞 D^2)*(𝔞 F*(𝔞 X*𝔞 D))*𝔞 D
+  let M : Groth (Q Γ) := 𝔞 F*𝔞 X*𝔞 d*𝔞 D^2
+  have zre : ZT.toZ Γ (ComplexLogarithmRemainder.re z.a) = -(S*G) := by
+    simp only [z, Rep.plus, re_add, re_scale, xre, kre, xE, kE, S, G, orderGap, r, D]; ring
   have zim : ZT.toZ Γ (ComplexLogarithmRemainder.im z.a) = 0 := by
-    simp only [z, Rep.plus, im_add, im_scale, xim, kim]
-    ring
-  have zE : 𝔞 z.E =
-      ((𝔞 d*𝔞 D^2)*(𝔞 F*(𝔞 X*𝔞 D))*𝔞 D)*(𝔞 F*𝔞 X*𝔞 d*𝔞 D^2) := by
-    change 𝔞 (x.E*k.E) = _
-    rw [Q.mk_mul, map_mul, xE, kE]
-    ring
-  have scale : Nonneg Γ ((𝔞 d*𝔞 D^2)*(𝔞 F*(𝔞 X*𝔞 D))*𝔞 D) := by ipra_nonneg
-  have size : Nonneg Γ (𝔞 R*(𝔞 F*𝔞 X*𝔞 d*𝔞 D^2)) := by ipra_nonneg
-  refine ⟨rep_bounded z R zim ?_ ?_, ?_⟩
-  · exact nonneg_of_eq (z := ((𝔞 d*𝔞 D^2)*(𝔞 F*(𝔞 X*𝔞 D))*𝔞 D)*
-      (𝔞 R*(𝔞 F*𝔞 X*𝔞 d*𝔞 D^2)-G)) (by rw [zre, zE]; ring) (nn_mul scale room)
-  · exact nonneg_of_eq (z := ((𝔞 d*𝔞 D^2)*(𝔞 F*(𝔞 X*𝔞 D))*𝔞 D)*
-      (𝔞 R*(𝔞 F*𝔞 X*𝔞 d*𝔞 D^2)+G)) (by rw [zre, zE]; ring) (nn_mul scale (nn_add size order))
-  · refine rep_positive z.minus (qnegative_canonical _) ?_ ?_
-    · simp only [Rep.minus, im_neg, zim, neg_zero]
-    · exact nonneg_of_eq (z := ((𝔞 d*𝔞 D^2)*(𝔞 F*(𝔞 X*𝔞 D))*𝔞 D)*G)
-        (by simp only [Rep.minus, re_neg, zre, neg_neg]) (nn_mul scale order)
+    simp only [z, Rep.plus, im_add, im_scale, xim, kim]; ring
+  have zE : 𝔞 z.E = S*M := by
+    change 𝔞 (x.E*k.E) = _; rw [Q.mk_mul, map_mul, xE, kE]; ring
+  have scale : Nonneg Γ S := by dsimp only [S]; ipra_nonneg
+  exact ⟨rep_bounded z R zim
+      (nonneg_of_eq (z := S*(𝔞 R*M-G)) (by rw [zre, zE]; ring) (nn_mul scale room))
+      (nonneg_of_eq (z := S*(𝔞 R*M+G)) (by rw [zre, zE]; ring)
+        (nn_mul scale (nn_add (by dsimp only [M]; ipra_nonneg) order))),
+    rep_positive z.minus (qnegative_canonical _) (by simp only [Rep.minus, im_neg, zim, neg_zero])
+      (nonneg_of_eq (z := S*G) (by simp only [Rep.minus, re_neg, zre, neg_neg]) (nn_mul scale order))⟩
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerLeftOrder
