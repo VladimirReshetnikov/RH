@@ -66,20 +66,14 @@ theorem germ_large_at (C d K z U V S x : PTm n) (hP : Γ ⊢[PRAAx] length C ≐
     (big : Γ ⊢[PRAAx] lower (logDeriv C z) (x+one) one)
     (prec : Γ ⊢[PRAAx] le (S*V) (unit (succ K))) :
     Γ ⊢[PRAAx] lower (evaluate (germTable C d K (reciprocal (evaluate C z))) z) x one := by
-  have guard : Γ ⊢[PRAAx] lower (evaluate C z) one V :=
-    lower_weaken _ one V U V hV hV (le_congr (one_mul V).eqSymm (.eqRefl _) (le_mul_mono_left hU))
-      margin
-  have unitEq := reciprocal_identity_of_lower (evaluate C z) U V hU hV margin
-  have small : Γ ⊢[PRAAx] bounded (qsub qone (qmul (evaluate C z) (reciprocal (evaluate C z))))
-      one two :=
-    bound_congr (defect_zero _ unitEq) (.eqRefl _) (.eqRefl _)
-      (GaussianMonicResidualRadius.zero_bounded one two Common.one_le_two)
-  have err := point_error C d K (reciprocal (evaluate C z)) z V S hP hd hV guard small slope
-  have near : Γ ⊢[PRAAx] distanceBounded (logDeriv C z)
-      (evaluate (germTable C d K (reciprocal (evaluate C z))) z) one one :=
-    distance_radius_mono _ _ _ _ _ _ (unit_positive (succ K)) (le_refl one)
-      (le_congr (Common.mul_one_right _).eqSymm (one_mul _).eqSymm prec) err
-  exact lower_after_error _ _ x one one (le_refl one) (le_refl one) big near
+  refine lower_after_error _ _ x one one (le_refl one) (le_refl one) big ?_
+  refine distance_radius_mono _ _ _ _ _ _ (unit_positive (succ K)) (le_refl one) ?_
+    (point_error C d K (reciprocal (evaluate C z)) z V S hP hd hV
+      (lower_weaken _ one V U V hV hV (le_congr (one_mul V).eqSymm (.eqRefl _) (le_mul_mono_left hU)) margin)
+      (bound_congr (defect_zero _ (reciprocal_identity_of_lower (evaluate C z) U V hU hV margin))
+        (.eqRefl _) (.eqRefl _) (GaussianMonicResidualRadius.zero_bounded one two Common.one_le_two))
+      slope)
+  ipra_le!
 
 /-- **The germ at the search index.** Under the hypotheses of
 `LargeValueSearch.large_log_deriv` with the threshold `thr(x) = A + 1`, a slope cap `S` at the
@@ -109,11 +103,9 @@ theorem germ_large_of_search (table thr : PTm 1) (point : PTm 2)
         (inst2 point (largeIndex table thr point N x) x)) A one := by
   have r := large_log_deriv table thr point M p a b c u v N e f x hC hu hv hc hb hf chain start
     small gap slopePay remainderPay
-  have hc₂ : Γ ⊢[PRAAx] le one (succ (succ c)) := Common.one_le_succ (succ c)
   exact .andI r.andE₁
-    (germ_large_at _ d K _ (u*pw c N) (v*pw (succ (succ c)) N) S A hP hd
-      (positive_product _ _ hu (pw_one_le hc N)) (positive_product _ _ hv (pw_one_le hc₂ N))
-      r.andE₂.andE₁ slope
+    (germ_large_at _ d K _ (u*pw c N) (v*pw (succ (succ c)) N) S A hP hd (positive_product _ _ hu (pw_one_le hc N))
+      (positive_product _ _ hv (pw_one_le (Common.one_le_succ (succ c)) N)) r.andE₂.andE₁ slope
       (GaussianRationalLowerBounds.lower_congr (.eqRefl _) hA (.eqRefl _) r.andE₂.andE₂) prec)
 
 #print axioms germ_large_at

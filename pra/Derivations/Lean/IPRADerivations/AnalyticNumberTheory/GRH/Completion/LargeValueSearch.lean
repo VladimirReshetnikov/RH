@@ -84,13 +84,7 @@ theorem shift_inst1 (β : PTm 1) (x : PTm n) : Syn.shift (inst1 β x) = inst1 β
 theorem tame_before (table thr : PTm 1) (point : PTm 2) (N x : PTm n) :
     Γ ⊢[PRAAx] tameUpTo (inst1 table x) (inst1 thr x) point (largeIndex table thr point N x) x := by
   unfold tameUpTo
-  refine .allI (.impI ?_)
-  rw [shift_inst1, shift_inst1]
-  have hlt : (lt (var 0) (Syn.shift (largeIndex table thr point N x)) :: Γ.map Fm.shift) ⊢[PRAAx]
-      lt (var 0) (largeIndex table thr point (Syn.shift N) (Syn.shift x)) := by
-    simpa only [Syn.shift, subst_ap2] using
-      (Prf.hyp0 : (lt (var 0) (Syn.shift (largeIndex table thr point N x)) :: Γ.map Fm.shift)
-        ⊢[PRAAx] lt (var 0) (Syn.shift (largeIndex table thr point N x)))
+  ipra_enter [hlt] using [subst_inst1, subst_ap2]
   have ne := Search.search_minimal (f := largeBody table thr point) hlt
   rw [body_at] at ne
   exact .orE (checker_boolean _ _ _) (.botE _ (.impE ne.wk Prf.hyp0))
@@ -98,11 +92,10 @@ theorem tame_before (table thr : PTm 1) (point : PTm 2) (N x : PTm n) :
 
 /-- Where the test fails, the logarithmic derivative is at least the threshold. -/
 theorem large_of_failed (L A : PTm n) (h : Γ ⊢[PRAAx] check L A one ≐ zero) :
-    Γ ⊢[PRAAx] lower L A one := by
-  refine .orE (RationalArgmin.total (qnormSq L) (squaredTolerance A one)) ?_ Prf.hyp0
-  have ok : (bounded L A one :: Γ) ⊢[PRAAx] check L A one ≐ one :=
-    (checker_reflection L A one).wk.iffMpr Prf.hyp0
-  exact .botE _ (succ_ne_zero (a := zero) (ok.eqSymm.eqTrans h.wk))
+    Γ ⊢[PRAAx] lower L A one :=
+  .orE (RationalArgmin.total (qnormSq L) (squaredTolerance A one))
+    (.botE _ (succ_ne_zero (a := zero) (((checker_reflection L A one).wk.iffMpr Prf.hyp0).eqSymm.eqTrans h.wk)))
+    Prf.hyp0
 
 /-! ## The large value -/
 
@@ -126,28 +119,19 @@ theorem large_log_deriv (table thr : PTm 1) (point : PTm 2) (M p a b c u v N e f
           (inst1 thr x) one) := by
   have s := Search.search_spec (Γ := Γ) (f := largeBody table thr point) N zero x
   have hμN : Γ ⊢[PRAAx] le (largeIndex table thr point N x) N := s.andE₁
-  have hcc : Γ ⊢[PRAAx] le c (succ (succ c)) := le_trans (le_succ_self c) (le_succ_self (succ c))
   have hc₂ : Γ ⊢[PRAAx] le one (succ (succ c)) := Common.one_le_succ (succ c)
-  have floorμ := floor_along (inst1 table x) M point p a b (inst1 thr x) c u v
-    (largeIndex table thr point N x) N x hC hu hv hc hb hμN chain (tame_before table thr point N x)
-    start slopePay remainderPay
-  have fit : Γ ⊢[PRAAx] le ((u*pw c N)*(v*pw (succ (succ c)) (largeIndex table thr point N x)))
-      ((u*pw c (largeIndex table thr point N x))*(v*pw (succ (succ c)) N)) :=
-    le_congr (by ipra_ring) (by ipra_ring)
-      (mul_le_mul_left (u*v) (power_ratio c (succ (succ c)) _ N hcc hμN))
   have hYN : Γ ⊢[PRAAx] le one (v*pw (succ (succ c)) N) := positive_product _ _ hv (pw_one_le hc₂ N)
   have floorN : Γ ⊢[PRAAx] lower (evaluate (inst1 table x) (inst2 point (largeIndex table thr point N x) x))
-      (u*pw c N) (v*pw (succ (succ c)) N) :=
-    lower_weaken _ _ _ _ _ hYN (positive_product _ _ hv (pw_one_le hc₂ _)) fit floorμ
+      (u*pw c N) (v*pw (succ (succ c)) N) := by
+    refine lower_weaken _ _ _ _ _ hYN (positive_product _ _ hv (pw_one_le hc₂ _)) ?_
+      (floor_along (inst1 table x) M point p a b (inst1 thr x) c u v (largeIndex table thr point N x) N x
+        hC hu hv hc hb hμN chain (tame_before table thr point N x) start slopePay remainderPay)
+    ipra_le! with [mul_le_mul_left (u*v) (power_ratio c (succ (succ c)) _ N (by ipra_le!) hμN)]
   refine .orE (lt_or_eq_of_le hμN) ?_ ?_
   · -- the search found a node below `N`
-    have zeroAt : (lt (largeIndex table thr point N x) N :: Γ) ⊢[PRAAx]
-        check (logDeriv (inst1 table x) (inst2 point (largeIndex table thr point N x) x))
-          (inst1 thr x) one ≐ zero := by
-      have z := (s.andE₂.andE₁.wk : (lt (largeIndex table thr point N x) N :: Γ) ⊢[PRAAx] _).impE Prf.hyp0
-      rw [body_at] at z
-      exact z
-    exact .andI Prf.hyp0 (.andI floorN.wk (large_of_failed _ _ zeroAt))
+    have z := (s.andE₂.andE₁.wk : (lt (largeIndex table thr point N x) N :: Γ) ⊢[PRAAx] _).impE Prf.hyp0
+    rw [body_at] at z
+    exact .andI Prf.hyp0 (.andI floorN.wk (large_of_failed _ _ z))
   · -- no node below `N`: the floor at `z_N` contradicts the small value
     have atN : ((largeIndex table thr point N x ≐ N) :: Γ) ⊢[PRAAx]
         evaluate (inst1 table x) (inst2 point (largeIndex table thr point N x) x) ≐

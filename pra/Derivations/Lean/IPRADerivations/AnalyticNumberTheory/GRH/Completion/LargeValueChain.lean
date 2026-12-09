@@ -83,11 +83,8 @@ theorem power_ratio (c c' k N : PTm n) (hcc : Γ ⊢[PRAAx] le c c') (hk : Γ �
 theorem power_pay (α β c c' k N : PTm n) (hcc : Γ ⊢[PRAAx] le c c') (hc : Γ ⊢[PRAAx] le one c)
     (hk : Γ ⊢[PRAAx] le k N) (h : Γ ⊢[PRAAx] le (α*pw c' N) (β*pw c N)) :
     Γ ⊢[PRAAx] le (α*pw c' k) (β*pw c k) := by
-  have r := mul_le_mul_left α (power_ratio c c' k N hcc hk)
-  have s := mul_le_mul_right (pw c k) h
-  have both : Γ ⊢[PRAAx] le (pw c N*(α*pw c' k)) (pw c N*(β*pw c k)) :=
-    le_congr (by ipra_ring) (by ipra_ring) (le_trans r (le_congr (by ipra_ring) (.eqRefl _) s))
-  exact Common.mul_cancel_le (pw_one_le hc N) both
+  refine Common.mul_cancel_le (pw_one_le hc N) ?_
+  ipra_le! with [mul_le_mul_left α (power_ratio c c' k N hcc hk), mul_le_mul_right (pw c k) h]
 
 /-! ## One step -/
 
@@ -107,20 +104,13 @@ theorem floor_step (C M : PTm n) (point : PTm 2) (p a b A c u v k N x : PTm n)
     (ih : Γ ⊢[PRAAx] lower (evaluate C (inst2 point k x)) (u*pw c k) (v*pw (succ (succ c)) k)) :
     Γ ⊢[PRAAx] lower (evaluate C (inst2 point (succ k) x)) (u*pw c (succ k))
       (v*pw (succ (succ c)) (succ k)) := by
-  have hcc : Γ ⊢[PRAAx] le c (succ (succ c)) := le_trans (le_succ_self c) (le_succ_self (succ c))
-  have payK := power_pay _ _ c (succ (succ c)) k N hcc hc hk remainderPay
-  have pay : Γ ⊢[PRAAx] le (a*(M*succ p*succ p*a*succ p)*((v*pw (succ (succ c)) k)*succ (succ c)))
-      ((u*pw c k)*(b*b)) :=
-    le_congr (by ipra_ring) (by ipra_ring) payK
+  have payK := power_pay _ _ c (succ (succ c)) k N (by ipra_le!) hc hk remainderPay
   have next := step_lower C (inst2 point k x) (inst2 point (succ k) x) M p a b A c (u*pw c k)
     (v*pw (succ (succ c)) k) hC hz hw hb (positive_product _ _ hu (pw_one_le hc k))
-    (positive_product _ _ hv (pw_one_le (Common.one_le_succ (succ c)) k)) step ih tame slopePay pay
+    (positive_product _ _ hv (pw_one_le (Common.one_le_succ (succ c)) k)) step ih tame slopePay (by ipra_le!)
   exact lower_congr (.eqRefl _)
-    ((by ipra_ring : Γ ⊢[PRAAx] u*pw c k*c ≐ u*(pw c k*c)).eqTrans
-      (congrMul (.eqRefl u) (pw_succ c k).eqSymm))
-    ((by ipra_ring : Γ ⊢[PRAAx] v*pw (succ (succ c)) k*succ (succ c) ≐
-        v*(pw (succ (succ c)) k*succ (succ c))).eqTrans
-      (congrMul (.eqRefl v) (pw_succ (succ (succ c)) k).eqSymm))
+    ((mul_assoc u (pw c k) c).eqTrans (congrMul (.eqRefl u) (pw_succ c k).eqSymm))
+    ((mul_assoc v (pw (succ (succ c)) k) _).eqTrans (congrMul (.eqRefl v) (pw_succ (succ (succ c)) k).eqSymm))
     next
 
 /-! ## The invariant -/
@@ -143,56 +133,19 @@ theorem floor_along (C M : PTm n) (point : PTm 2) (p a b A c u v K N x : PTm n)
   let Φ : Fm PTm (n+1) :=
     lower (evaluate (Syn.shift C) (inst2 point (var 0) (Syn.shift x)))
       (Syn.shift u*pw (Syn.shift c) (var 0)) (Syn.shift v*pw (succ (succ (Syn.shift c))) (var 0))
-  have main : Γ ⊢[PRAAx] Φ.subst (Syn.inst K) := by
-    refine qfIndUpTo K (P := Φ) (le_QF _ _) ?_ ?_
-    · simp only [Φ, GaussianRationalLowerBounds.subst_lower, GaussianRationalHorner.subst_evaluate,
-        subst_inst2, PTm.subst_mul, subst_ap2, ConciseIPRA.PTm.subst_succ, Syn.subst_var,
-        Syn.inst_zero, Syn.subst_inst_shift]
-      exact lower_congr (.eqRefl _)
-        ((Common.mul_one_right u).eqSymm.eqTrans (congrMul (.eqRefl u) (pw_zero c).eqSymm))
-        ((Common.mul_one_right v).eqSymm.eqTrans (congrMul (.eqRefl v) (pw_zero _).eqSymm)) start
-    · simp only [Φ, GaussianRationalLowerBounds.subst_lower, GaussianRationalHorner.subst_evaluate,
-        subst_inst2, PTm.subst_mul, subst_ap2, ConciseIPRA.PTm.subst_succ, Syn.subst_var,
-        Syn.repl_zero, subst_repl_shift]
-      refine .impI ?_
-      let Δ : List (Fm PTm (n+1)) := lt (var 0) (Syn.shift K) :: Φ :: Γ.map Fm.shift
-      have hk : Δ ⊢[PRAAx] lt (var 0) (Syn.shift N) :=
-        lt_of_lt_of_le Prf.hyp0 (Order.shift_le hK).wk.wk
-      have data : Δ ⊢[PRAAx] _ := (show Δ ⊢[PRAAx] _ from chain.allOpen.wk.wk).impE hk
-      have tk : Δ ⊢[PRAAx] _ := (show Δ ⊢[PRAAx] _ from tame.allOpen.wk.wk).impE Prf.hyp0
-      have hC' : Δ ⊢[PRAAx] coefficientBounds (Syn.shift C) (Syn.shift M) := by
-        have s : Γ.map Fm.shift ⊢[PRAAx] coefficientBounds (Syn.shift C) (Syn.shift M) := by
-          simpa only [Fm.shift, GaussianEuclideanResidualRadius.subst_coefficientBounds, Syn.shift]
-            using hC.shift
-        exact s.wk.wk
-      have slope' : Δ ⊢[PRAAx]
-          le (Syn.shift a*Syn.shift A*succ (succ (Syn.shift c))) (Syn.shift b) := by
-        have s : Γ.map Fm.shift ⊢[PRAAx]
-            le (Syn.shift a*Syn.shift A*succ (succ (Syn.shift c))) (Syn.shift b) := by
-          simpa only [Syn.shift, PTm.subst_mul, ConciseIPRA.PTm.subst_succ]
-            using Order.shift_le slopePay
-        exact s.wk.wk
-      have rem' : Δ ⊢[PRAAx]
-          le (Syn.shift a*(Syn.shift M*succ (Syn.shift p)*succ (Syn.shift p)*Syn.shift a*
-              succ (Syn.shift p))*(Syn.shift v*succ (succ (Syn.shift c)))*
-              pw (succ (succ (Syn.shift c))) (Syn.shift N))
-            (Syn.shift u*(Syn.shift b*Syn.shift b)*pw (Syn.shift c) (Syn.shift N)) := by
-        have s : Γ.map Fm.shift ⊢[PRAAx]
-            le (Syn.shift a*(Syn.shift M*succ (Syn.shift p)*succ (Syn.shift p)*Syn.shift a*
-              succ (Syn.shift p))*(Syn.shift v*succ (succ (Syn.shift c)))*
-              pw (succ (succ (Syn.shift c))) (Syn.shift N))
-            (Syn.shift u*(Syn.shift b*Syn.shift b)*pw (Syn.shift c) (Syn.shift N)) := by
-          simpa only [Syn.shift, PTm.subst_mul, subst_ap2, ConciseIPRA.PTm.subst_succ]
-            using Order.shift_le remainderPay
-        exact s.wk.wk
-      exact floor_step (Syn.shift C) (Syn.shift M) point (Syn.shift p) (Syn.shift a) (Syn.shift b)
-        (Syn.shift A) (Syn.shift c) (Syn.shift u) (Syn.shift v) (var 0) (Syn.shift N) (Syn.shift x)
-        hC' (Order.shift_one_le hu).wk.wk (Order.shift_one_le hv).wk.wk
-        (Order.shift_one_le hc).wk.wk (Order.shift_one_le hb).wk.wk (le_of_lt hk)
-        data.andE₁ data.andE₂.andE₁ data.andE₂.andE₂ tk slope' rem' Prf.hyp1
-  simpa only [Φ, GaussianRationalLowerBounds.subst_lower, GaussianRationalHorner.subst_evaluate,
-    subst_inst2, PTm.subst_mul, subst_ap2, ConciseIPRA.PTm.subst_succ, Syn.subst_var,
-    Syn.inst_zero, Syn.subst_inst_shift] using main
+  ipra_qfind_upto K with Φ (le_QF _ _)
+    [Φ, GaussianRationalLowerBounds.subst_lower, GaussianRationalHorner.subst_evaluate,
+      subst_inst2, PTm.subst_mul, subst_ap2, ConciseIPRA.PTm.subst_succ, Syn.subst_var]
+  · exact lower_congr (.eqRefl _)
+      ((Common.mul_one_right u).eqSymm.eqTrans (congrMul (.eqRefl u) (pw_zero c).eqSymm))
+      ((Common.mul_one_right v).eqSymm.eqTrans (congrMul (.eqRefl v) (pw_zero _).eqSymm)) start
+  · ipra_step [ih, hlt] with [hC, hu, hv, hc, hb, hK, slopePay, remainderPay]
+      using [GaussianEuclideanResidualRadius.subst_coefficientBounds]
+    have hk := lt_of_lt_of_le hlt hK
+    have data := (show _ ⊢[PRAAx] _ from chain.allOpen.wk2).impE hk
+    exact floor_step _ _ point _ _ _ _ _ _ _ (var 0) _ _ hC hu hv hc hb (le_of_lt hk)
+      data.andE₁ data.andE₂.andE₁ data.andE₂.andE₂ ((show _ ⊢[PRAAx] _ from tame.allOpen.wk2).impE hlt)
+      slopePay remainderPay ih
 
 #print axioms power_pay
 #print axioms floor_along
