@@ -57,7 +57,7 @@ private theorem factor_congr (T : PTm n) {R R' z z' : PTm n}
 private theorem combination_congr {p p' q q' r r' : PTm n}
     (hp : Γ ⊢[PRAAx] p ≐ p') (hq : Γ ⊢[PRAAx] q ≐ q') (hr : Γ ⊢[PRAAx] r ≐ r') :
     Γ ⊢[PRAAx] eulerCombination p q r ≐ eulerCombination p' q' r' :=
-  qmul_congr (congrAp2 powerF (.eqRefl _) hp) (qmul_congr (congrAp2 powerF (.eqRefl _) hq) hr)
+  NonrealEulerCenterPayment.combination_congr hp hq hr
 
 private theorem stage_le (s : PTm n) : Γ ⊢[PRAAx] le (phasePrecisionFloor s) (phaseClock s) :=
   add_le_add_right (num 526) (le_trans (le_add_right s s) (le_add_right (s+s) (num 14)))

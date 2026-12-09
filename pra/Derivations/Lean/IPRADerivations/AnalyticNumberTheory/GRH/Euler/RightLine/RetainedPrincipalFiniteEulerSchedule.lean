@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.RightLine.RetainedReportEulerStage
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.RightLine.PrincipalRightLiteralPrefix
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.RightLine.PrincipalRightUniformSplitTransfer
+import IPRADerivations.Analysis.Polynomials.RootFinding.Adequacy.GaussianRootScheduleOrder
 
 /-! Finite cutoff and clock choices for the original principal Euler window. -/
 
@@ -48,8 +49,7 @@ private theorem unit_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) : Γ ⊢[PR
 
 private theorem exponent_le {X b : PTm n} (h : Γ ⊢[PRAAx] le X (unit b)) :
     Γ ⊢[PRAAx] le (binaryLength X) b :=
-  (lt_or_le b (binaryLength X)).orE
-    (.botE _ ((binary_length_minimal X b Prf.hyp0).impE h.wk)) Prf.hyp0
+  GaussianRootScheduleOrder.binary_length_le_of_le_pow X b h
 
 private theorem length_exponent_floor (L : PTm n) (hL : Γ ⊢[PRAAx] le (num 8) L) :
     Γ ⊢[PRAAx] le two (binaryLength (num 128*L)) := by

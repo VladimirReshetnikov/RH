@@ -17,7 +17,7 @@ open GaussianRationalRoundedPower (qone_power)
 open GaussianRationalFiniteProduct (qprod product_zero product_succ)
 open GaussianRationalMetric (bounded)
 open GaussianRationalFiniteUpperProduct (factorsBounded uniform_product_bound)
-open NonrealEulerCenterPayment (eulerCombination)
+open NonrealEulerCenterPayment (eulerCombination combination_one)
 open NonrealEulerProductTransport (combination_product)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -32,10 +32,6 @@ def combinedBody (f g h : PTm 2) : PTm 2 := eulerCombination f g h
 theorem combined_body_at (f g h : PTm 2) (i x : PTm n) :
     inst2 (combinedBody f g h) i x = eulerCombination (inst2 f i x) (inst2 g i x) (inst2 h i x) :=
   subst_eulerCombination _ _ _ _
-
-private theorem combination_one : Γ ⊢[PRAAx] eulerCombination (qone : PTm n) qone qone ≐ qone :=
-  (qmul_congr (qone_power _) ((qmul_congr (qone_power _) (.eqRefl _)).eqTrans
-    (qmul_one_right _ qone_canonical))).eqTrans (qmul_one_right _ qone_canonical)
 
 private def foldLaw (f g h : PTm 2) (N x : PTm n) : Fm PTm n :=
   qprod (combinedBody f g h) N x ≐ eulerCombination (qprod f N x) (qprod g N x) (qprod h N x)

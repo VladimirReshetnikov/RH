@@ -1,4 +1,5 @@
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRationalWeightedApartness
+import IPRADerivations.Analysis.Names.Rates.Order.GaussianRationalLowerPerturbation
 import IPRADerivations.Analysis.Names.Differences.GaussianNamedDifference
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalInverseQuadraticAlgebra
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalRoundedPower
@@ -16,7 +17,7 @@ open LeanProofs.IPRA.Analysis
 open GaussianRationalMetric (bounded bounded_to_cleared distanceBounded qsub)
 open GaussianRationalHorner (positive_product qmul qadd qmul_represents)
 open GaussianRationalL1 (rawGaussian rawDen raw_represents raw_den_positive)
-open GaussianRationalLowerBounds (lower lower_from_representation lower_to_cleared)
+open GaussianRationalLowerBounds (lower lower_congr)
 open GaussianRationalSyntheticDivision (qone qsub_congr)
 open GaussianRationalDistanceOrder (distance_congr distance_triangle_same distance_radius_mono)
 open GaussianRationalRoundedPower (multiplication_difference)
@@ -30,23 +31,9 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 back to its original left factor. -/
 theorem left_factor (q r A B C : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hC : Γ ⊢[PRAAx] le one C)
     (h : Γ ⊢[PRAAx] lower (qmul q r) A B) (hr : Γ ⊢[PRAAx] bounded r C one) :
-    Γ ⊢[PRAAx] lower q A (B*C) := by
-  let e := rawDen q
-  let f := rawDen r
-  let a := rawGaussian q
-  let b := rawGaussian r
-  have he := raw_den_positive (Γ := Γ) q
-  have hf := raw_den_positive (Γ := Γ) r
-  have product := lower_to_cleared _ _ (e*f) A B (positive_product _ _ he hf) hB
-    (qmul_represents _ _ _ _ _ _ he hf (raw_represents q) (raw_represents r)) h
-  have bd := bounded_to_cleared r b f C one hf (le_refl one) (raw_represents r) hr
-  have sq : Γ ⊢[PRAAx] le (normSq b) (C*C*(f*f)) := le_congr (by ipra_ring) (.eqRefl _) bd
-  have expr := natEq (normSq_mul (Γ := Γ) a b)
-  have together : Γ ⊢[PRAAx] le ((f*f)*(A*A*(e*e))) ((B*B*normSq a)*normSq b) :=
-    le_congr (by ipra_ring) (by apply deriveNat; ipra_simps; rw [expr]; ring) product
-  apply lower_from_representation q a e A (B*C) he (positive_product _ _ hB hC) (raw_represents q)
-  apply Common.mul_cancel_le (positive_product f f hf hf)
-  exact le_congr (.eqRefl _) (by ipra_ring) (le_trans together (mul_le_mul_left (B*B*normSq a) sq))
+    Γ ⊢[PRAAx] lower q A (B*C) :=
+  lower_congr (.eqRefl _) (Common.mul_one_right A) (.eqRefl _)
+    (GaussianRationalLowerPerturbation.fractional_factor_lower q r A B C one hB hC (le_refl one) h hr)
 
 /-- The positive and negative hyperbolic products differ by one up to
 an eighth. Replacing both by their rectangles costs another eighth. -/

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Mercator.CountedDiskMercatorNormalization
-import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRationalLowerWithError
+import IPRADerivations.Analysis.Names.Rates.Order.GaussianRationalLowerPerturbation
 
 /-! # Exact radial-step algebra for a counted-disk affine factor -/
 
@@ -29,11 +29,6 @@ open RationalArithmetic (add multiply)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 
-private theorem one_lower (D : PTm n) (hd : Γ ⊢[PRAAx] le one D) : Γ ⊢[PRAAx] lower qone D D :=
-  lower_from_representation qone oneCode one D D (le_refl _) hd
-    (GaussianRationalHorner.ofGaussian_represents _ _ (le_refl one))
-    (le_congr (by ipra_ring) ((congrMul (.eqRefl _) normSq_one).eqTrans (by ipra_ring)).eqSymm (le_refl (D*D)))
-
 /-- The entire affine path stays separated from zero by the same
 strict partial radius that was used to pay the finite Mercator tail. -/
 theorem affine_lower (s ξ D : PTm n) (hD : Γ ⊢[PRAAx] le two D)
@@ -41,18 +36,15 @@ theorem affine_lower (s ξ D : PTm n) (hD : Γ ⊢[PRAAx] le two D)
     Γ ⊢[PRAAx] lower (affine s ξ) one D := by
   let w := qmul s ξ
   have hpos : Γ ⊢[PRAAx] le one D := le_trans (Common.one_le_succ _) hD
-  have eq : Γ ⊢[PRAAx] one+pred D ≐ D :=
-    ((add_comm _ _).eqTrans (succ_eq_add_one _).eqSymm).eqTrans (Common.pos_of_one_le hpos).eqSymm
-  have predD : Γ ⊢[PRAAx] le one (pred D) := by
-    apply le_of_add_le_add_right (c := one)
-    exact le_congr (by ipra_ring) (eq.eqSymm.eqTrans (add_comm _ _)) hD
+  have eq : Γ ⊢[PRAAx] pred D+one ≐ D :=
+    (succ_eq_add_one _).eqSymm.eqTrans (Common.pos_of_one_le hpos).eqSymm
   have wBound : Γ ⊢[PRAAx] bounded w (pred D) D :=
     bound_congr (.eqRefl _) (Common.mul_one_right _) (.eqRefl _) (bounded_product_one_right hpos hs hξ)
   have away : Γ ⊢[PRAAx] distanceBounded (affine s ξ) qone (pred D) D :=
     bound_congr (qadd_sub_cancel qone w (qmul_canonical _ _)).eqSymm (.eqRefl _) (.eqRefl _) wBound
-  exact GaussianRationalLowerWithError.lower_after_error qone (affine s ξ) one (pred D) D predD hpos
-    (lower_congr (.eqRefl _) eq.eqSymm (.eqRefl _) (one_lower D hpos))
-    (distance_symmetric _ _ _ _ hpos away)
+  exact lower_congr (.eqRefl _) (Common.monus_of_eq eq.eqSymm) (.eqRefl _)
+    (GaussianRationalLowerPerturbation.lower_near_unit (affine s ξ) (pred D) D hpos
+      (le_of_eq_add (d := one) eq.eqSymm) away)
 
 def relativeStep (q h : PTm n) : PTm n := qmul (reciprocal q) h
 

@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.Reciprocal.PrincipalEulerRawHeadTransfer
+import IPRADerivations.Analysis.Polynomials.RootFinding.Adequacy.GaussianRootScheduleOrder
 
 /-! A fixed dyadic shell suffices everywhere on Re(s)≥3/2 for the finite
 Euler inverse. Its prefix is 2^256; the principal precision requirement is
@@ -26,9 +27,8 @@ theorem cutoff_value : Γ ⊢[PRAAx] (X : PTm n) ≐ unit (num 256) :=
   congrAp2 powF (by ipra_ring) (.eqRefl two)
 
 private theorem length_le (z k : PTm n) (h : Γ ⊢[PRAAx] le z (unit k)) :
-    Γ ⊢[PRAAx] le (binaryLength z) k := by
-  refine (lt_or_le k (binaryLength z)).orE ?_ Prf.hyp0
-  exact .botE _ ((binary_length_minimal z k Prf.hyp0).impE h.wk)
+    Γ ⊢[PRAAx] le (binaryLength z) k :=
+  GaussianRootScheduleOrder.binary_length_le_of_le_pow z k h
 
 private theorem unit_product (i j k : PTm n) (hk : Γ ⊢[PRAAx] i+j ≐ k) :
     Γ ⊢[PRAAx] unit i*unit j ≐ unit k :=

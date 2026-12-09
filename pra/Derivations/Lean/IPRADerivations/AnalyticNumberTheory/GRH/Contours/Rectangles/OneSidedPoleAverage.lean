@@ -32,6 +32,25 @@ theorem truncatedPole_le (a : ℂ) {η : ℝ} (hη : 0 < η) (z : ℂ) :
     truncatedPole a η z ≤ η⁻¹ :=
   inv_anti₀ hη (le_max_right _ _)
 
+/-- The truncated pole is `1 / η^2`-Lipschitz in `ℂ`. -/
+theorem truncatedPole_dist_le (a : ℂ) {η : ℝ} (hη : 0 < η) (z w : ℂ) :
+    |truncatedPole a η z - truncatedPole a η w| ≤ ‖z - w‖ / η^2 := by
+  let A := max ‖z - a‖ η
+  let B := max ‖w - a‖ η
+  have hA : 0 < A := hη.trans_le (le_max_right _ _)
+  have hB : 0 < B := hη.trans_le (le_max_right _ _)
+  have gap : |A - B| ≤ ‖z - w‖ := by
+    refine (abs_max_sub_max_le_abs _ _ _).trans ?_
+    simpa only [sub_sub_sub_cancel_right] using abs_norm_sub_norm_le (z - a) (w - a)
+  have den : η^2 ≤ A * B := by
+    rw [pow_two]
+    exact mul_le_mul (le_max_right _ _) (le_max_right _ _) hη.le hA.le
+  have inv_eq : A⁻¹ - B⁻¹ = (B - A) / (A * B) := by field_simp
+  change |A⁻¹ - B⁻¹| ≤ _
+  rw [inv_eq, abs_div, abs_of_pos (mul_pos hA hB), abs_sub_comm B A]
+  exact (div_le_div_of_nonneg_right gap (mul_nonneg hA.le hB.le)).trans
+    (div_le_div_of_nonneg_left (norm_nonneg _) (pow_pos hη _) den)
+
 private theorem truncatedPole_continuous (a : ℂ) {η : ℝ} (hη : 0 < η) :
     Continuous (truncatedPole a η) :=
   ((continuous_id.sub continuous_const).norm.max continuous_const).inv₀

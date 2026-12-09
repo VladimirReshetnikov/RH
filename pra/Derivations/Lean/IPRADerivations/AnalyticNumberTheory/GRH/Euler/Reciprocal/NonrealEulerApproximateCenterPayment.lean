@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.Reciprocal.NonrealEulerCenterPayment
-import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRationalLowerWithError
+import IPRADerivations.Analysis.Names.Rates.Order.GaussianRationalLowerPerturbation
 import IPRADerivations.Analysis.RationalArithmetic.Scaling.GaussianRationalNaturalScale
 
 /-! The nonreal center payment with a finite error in the Euler product. -/
@@ -59,23 +59,8 @@ to the other factor. -/
 theorem lower_of_bounded_factor (p q A B C D : PTm n)
     (hB : Γ ⊢[PRAAx] le one B) (hC : Γ ⊢[PRAAx] le one C) (hD : Γ ⊢[PRAAx] le one D)
     (hValue : Γ ⊢[PRAAx] lower (qmul p q) A B) (hFactor : Γ ⊢[PRAAx] bounded q C D) :
-    Γ ⊢[PRAAx] lower p (A*D) (B*C) := by
-  let u := rawGaussian p
-  let v := rawGaussian q
-  let S := rawDen p
-  let T := rawDen q
-  have hS : Γ ⊢[PRAAx] le one S := raw_den_positive p
-  have hT : Γ ⊢[PRAAx] le one T := raw_den_positive q
-  have frac := qmul_represents p q u v S T hS hT (raw_represents p) (raw_represents q)
-  have p1 : Γ ⊢[PRAAx] le (A*A*((S*T)*(S*T))) (B*B*(normSq u*normSq v)) :=
-    le_congr (.eqRefl _) (congrMul (.eqRefl _) (normSq_mul u v))
-      (lower_to_cleared _ _ _ _ _ (positive_product _ _ hS hT) hB frac hValue)
-  have p2 : Γ ⊢[PRAAx] le ((D*D)*normSq v) ((C*C)*(T*T)) :=
-    bounded_to_cleared q v T C D hT hD (raw_represents q) hFactor
-  have clear : Γ ⊢[PRAAx] le ((T*T)*((A*D)*(A*D)*(S*S))) ((T*T)*((B*C)*(B*C)*normSq u)) := by
-    ipra_le 𝔞(D*D)*sl p1 + 𝔞(B*B*normSq u)*sl p2
-  exact lower_from_representation p u S _ _ hS (positive_product _ _ hB hC) (raw_represents p)
-    (Common.mul_cancel_le (positive_product _ _ hT hT) clear)
+    Γ ⊢[PRAAx] lower p (A*D) (B*C) :=
+  GaussianRationalLowerPerturbation.fractional_factor_lower p q A B C D hB hC hD hValue hFactor
 
 /-- A product within a quarter of one and a second factor of norm at
 most 3/2 force the first factor to have norm at least one half. -/
@@ -86,14 +71,9 @@ theorem approximate_inverse_lower (z w : PTm n)
   have h2 : Γ ⊢[PRAAx] le one (two : PTm n) := Common.one_le_succ one
   have h3 : Γ ⊢[PRAAx] le one (num 3 : PTm n) := Common.one_le_succ two
   have h4 : Γ ⊢[PRAAx] le one (num 4 : PTm n) := Common.one_le_succ (num 3)
-  have unitLower : Γ ⊢[PRAAx] lower (qone : PTm n) (num 3+one) (num 4) :=
-    RationalArgmin.transitive
-      (squared_radius_rescale (num 3+one) (num 4) one one h4 (le_refl one)
-        (le_congr (by ipra_ring) (by ipra_ring) (le_refl (num 16))))
-      (lower_congr natural_point_one (.eqRefl _) (.eqRefl _) (point_lower one))
-  have near := distance_symmetric _ _ _ _ h4 hUnit
-  have product := GaussianRationalLowerWithError.lower_after_error qone (qmul z w) (num 3) one (num 4)
-    (le_refl one) h4 unitLower near
+  have product : Γ ⊢[PRAAx] lower (qmul z w) (num 3) (num 4) :=
+    lower_congr (.eqRefl _) (Common.monus_of_eq (by ipra_ring : Γ ⊢[PRAAx] (num 4 : PTm n) ≐ one + num 3)) (.eqRefl _)
+      (GaussianRationalLowerPerturbation.lower_near_unit (qmul z w) one (num 4) h4 h4 hUnit)
   have zLower := lower_of_bounded_factor z w (num 3) (num 4) (num 3) two h4 h3 h2 product hw
   exact lower_cancel_scale z one two (num 6) h2 (Common.one_le_succ (num 5))
     (lower_congr (.eqRefl _) (by ipra_ring) (by ipra_ring) zLower)

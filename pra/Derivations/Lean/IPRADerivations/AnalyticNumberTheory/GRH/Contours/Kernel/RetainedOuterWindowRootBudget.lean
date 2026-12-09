@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.RetainedTaylorOuterBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.RetainedTaylorCommonSampling
+import IPRADerivations.Analysis.Polynomials.RootFinding.Adequacy.GaussianRootScheduleOrder
 
 /-!
 # The original root clock pays the outer Taylor window correction
@@ -30,10 +31,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 def meanPrecision (N r : PTm n) : PTm n := r+succ (binaryLength N)
 
 private theorem length_mono {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) :
-    Γ ⊢[PRAAx] le (binaryLength a) (binaryLength b) := by
-  refine .orE (lt_or_le (binaryLength b) (binaryLength a)) ?_ Prf.hyp0
-  exact .botE _ (.impE (binary_length_minimal a (binaryLength b) Prf.hyp0)
-    (le_trans h (binary_length_correct b).andE₁).wk)
+    Γ ⊢[PRAAx] le (binaryLength a) (binaryLength b) :=
+  GaussianRootScheduleOrder.binary_length_mono h
 
 theorem root_and_mean_guards (q J k H r : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hr : Γ ⊢[PRAAx] le r k)

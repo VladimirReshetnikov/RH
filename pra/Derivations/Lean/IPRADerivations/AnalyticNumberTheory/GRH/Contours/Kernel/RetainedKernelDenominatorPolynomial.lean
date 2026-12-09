@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Kernel.RetainedKernelRegularComparison
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.RetainedHalfPlanePoleDisk
+import IPRADerivations.Analysis.Polynomials.Determinants.GaussianPolynomialDeterminantTerms
 
 /-! # A common finite polynomial for the smoothing-kernel reciprocal -/
 
@@ -30,15 +31,13 @@ open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem one_left (z : PTm n) (hc : Γ ⊢[PRAAx] canonical z) :
-    Γ ⊢[PRAAx] qmul qone z ≐ z := (qmul_commutative _ _).eqTrans (qmul_one_right z hc)
-
 private theorem inverse_unique (a u v : PTm n) (hu : Γ ⊢[PRAAx] canonical u) (hv : Γ ⊢[PRAAx] canonical v)
     (hU : Γ ⊢[PRAAx] qmul a u ≐ qone) (hV : Γ ⊢[PRAAx] qmul a v ≐ qone) :
     Γ ⊢[PRAAx] u ≐ v :=
   (qmul_one_right u hu).eqSymm.eqTrans ((qmul_congr (.eqRefl _) hV.eqSymm).eqTrans
     ((qmul_associative u a v).eqSymm.eqTrans
-      ((qmul_congr ((qmul_commutative _ _).eqTrans hU) (.eqRefl _)).eqTrans (one_left v hv))))
+      ((qmul_congr ((qmul_commutative _ _).eqTrans hU) (.eqRefl _)).eqTrans
+        (GaussianPolynomialDeterminantTerms.one_mul_canonical v hv))))
 
 private theorem lower_abscissa (x S a b : PTm n)
     (hS : Γ ⊢[PRAAx] le one S) (hx : Γ ⊢[PRAAx] le S (num 4*x)) :

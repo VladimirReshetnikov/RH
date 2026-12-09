@@ -80,8 +80,8 @@ private theorem body_fold (j : Fin 3) (Q A B C : PTm n) :
 
 theorem combination_congr {p p' q q' r r' : PTm n}
     (hp : Γ ⊢[PRAAx] p ≐ p') (hq : Γ ⊢[PRAAx] q ≐ q') (hr : Γ ⊢[PRAAx] r ≐ r') :
-    Γ ⊢[PRAAx] eulerCombination p q r ≐ eulerCombination p' q' r' := by
-  ipra_congr (eulerCombination (var 0) (var 1) (var 2) : PTm 3) with [hp,hq,hr] using [subst_eulerCombination]
+    Γ ⊢[PRAAx] eulerCombination p q r ≐ eulerCombination p' q' r' :=
+  NonrealEulerCenterPayment.combination_congr hp hq hr
 
 private theorem correction_body (Q A B C i : PTm n) :
     Γ ⊢[PRAAx] inst2 (combinedBody (body 0) (body 1) (body 2)) i (tables Q A B C) ≐
@@ -110,9 +110,7 @@ theorem selected_prime (Q i : PTm n) (hm : Γ ⊢[PRAAx] mask i Q ≐ one) :
   exact .andI (prime_of_isP hp) (Common.eq_of_eqb bit)
 
 theorem combination_one : Γ ⊢[PRAAx] eulerCombination (qone : PTm n) qone qone ≐ qone :=
-  (GaussianRationalSyntheticDivision.qmul_congr (qone_power _)
-    ((GaussianRationalSyntheticDivision.qmul_congr (qone_power _) (.eqRefl _)).eqTrans
-      (qmul_one_right _ qone_canonical))).eqTrans (qmul_one_right _ qone_canonical)
+  NonrealEulerCenterPayment.combination_one
 
 theorem constant_row (z H E : PTm n) (hH : Γ ⊢[PRAAx] le one H) (h : Γ ⊢[PRAAx] z ≐ qone) :
     Γ ⊢[PRAAx] bounded z (H+E) H :=

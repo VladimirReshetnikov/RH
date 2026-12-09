@@ -54,8 +54,7 @@ theorem principal_factor (q K p N a b u v D : PTm n) (hu : Γ ⊢[PRAAx] gcd N q
 private theorem combination_congr {x x' y y' z z' : PTm n} (e : Γ ⊢[PRAAx] x ≐ x')
     (f : Γ ⊢[PRAAx] y ≐ y') (g : Γ ⊢[PRAAx] z ≐ z') :
     Γ ⊢[PRAAx] eulerCombination x y z ≐ eulerCombination x' y' z' :=
-  qmul_congr (congrAp2 GaussianRationalReciprocal.powerF (.eqRefl _) e)
-    (qmul_congr (congrAp2 GaussianRationalReciprocal.powerF (.eqRefl _) f) g)
+  NonrealEulerCenterPayment.combination_congr e f g
 
 theorem factor_cap (K N a b x y s : PTm n)
     (hx : Γ ⊢[PRAAx] bounded x (unit s+one) (unit s)) (hy : Γ ⊢[PRAAx] bounded y two one)

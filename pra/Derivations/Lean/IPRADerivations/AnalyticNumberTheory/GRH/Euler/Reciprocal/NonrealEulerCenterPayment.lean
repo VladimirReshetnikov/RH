@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRationalLowerBounds
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalPowerDifference
+import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalRoundedPower
 
 /-! An explicit finite payment for the nonreal margin at one from the
 Euler product inequality at a rational shift. -/
@@ -23,6 +24,23 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 def eulerCombination (p z sq : PTm n) : PTm n :=
   qmul (power p (num 3)) (qmul (power z (num 4)) sq)
+
+theorem combination_congr {p p' q q' r r' : PTm n}
+    (hp : Γ ⊢[PRAAx] p ≐ p') (hq : Γ ⊢[PRAAx] q ≐ q') (hr : Γ ⊢[PRAAx] r ≐ r') :
+    Γ ⊢[PRAAx] eulerCombination p q r ≐ eulerCombination p' q' r' :=
+  GaussianRationalSyntheticDivision.qmul_congr
+    (congrAp2 GaussianRationalReciprocal.powerF (.eqRefl _) hp)
+    (GaussianRationalSyntheticDivision.qmul_congr
+      (congrAp2 GaussianRationalReciprocal.powerF (.eqRefl _) hq) hr)
+
+theorem combination_one :
+    Γ ⊢[PRAAx] eulerCombination (GaussianRationalSyntheticDivision.qone : PTm n)
+      GaussianRationalSyntheticDivision.qone GaussianRationalSyntheticDivision.qone ≐
+      GaussianRationalSyntheticDivision.qone :=
+  (GaussianRationalSyntheticDivision.qmul_congr (GaussianRationalRoundedPower.qone_power _)
+    ((GaussianRationalSyntheticDivision.qmul_congr (GaussianRationalRoundedPower.qone_power _) (.eqRefl _)).eqTrans
+      (GaussianReciprocalHorner.qmul_one_right _ GaussianRationalSyntheticDivision.qone_canonical))).eqTrans
+    (GaussianReciprocalHorner.qmul_one_right _ GaussianRationalSyntheticDivision.qone_canonical)
 
 def requiredDenominator (L M : PTm n) : PTm n := num 128*pw L (num 4)*M
 

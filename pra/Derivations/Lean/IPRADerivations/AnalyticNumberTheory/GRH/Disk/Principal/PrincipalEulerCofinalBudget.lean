@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalMeshComparator
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Bounds.PrincipalRegularizedCofinalTail
+import IPRADerivations.Analysis.Polynomials.RootFinding.Adequacy.GaussianRootScheduleOrder
 
 /-! At an original report cutoff, the mesh exponent already pays the
 cofinal variation constant. The sampled prefix's binary clock separately
@@ -29,7 +30,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 private theorem product {a b s t : PTm n} (ha : Γ ⊢[PRAAx] le a (unit s)) (hb : Γ ⊢[PRAAx] le b (unit t)) :
     Γ ⊢[PRAAx] le (a*b) (unit (s+t)) :=
-  le_congr (.eqRefl _) (pw_add two s t).eqSymm (Common.mul_le_mul ha hb)
+  GaussianRootScheduleOrder.unit_mul_bound ha hb
 
 private theorem plus {a b s t : PTm n} (ha : Γ ⊢[PRAAx] le a (unit s)) (hb : Γ ⊢[PRAAx] le b (unit t)) :
     Γ ⊢[PRAAx] le (a+b) (unit (succ (s+t))) := by

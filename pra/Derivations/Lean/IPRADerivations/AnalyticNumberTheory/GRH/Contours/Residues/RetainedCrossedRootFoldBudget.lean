@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedCrossedRootWeightSum
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.RetainedRectangleResidueSampling
+import IPRADerivations.Analysis.Polynomials.RootFinding.Descent.Monic.GaussianMonicResidualRadius
 
 /-! Transfer exact row estimates to the retained principal residue fold. -/
 
@@ -14,6 +15,7 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open CountedDiskPrincipalSplitChart (reportSplitStage)
 open GaussianCoefficientNameBounds (bounded_radius_mono)
+open GaussianMonicResidualRadius (zero_bounded)
 open GaussianRationalFiniteSum (sum subst_sum)
 open GaussianRationalHorner (qzero positive_product)
 open GaussianRationalMetric (bounded subst_bounded)
@@ -34,11 +36,6 @@ open RetainedRectangleResidueSampling (rootKernel residueRow residue_row_selecte
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem zero_bounded (A D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
-    Γ ⊢[PRAAx] bounded qzero A D :=
-  bounded_radius_mono _ zero D A D hD hD (le_congr (zero_mul D).eqSymm (.eqRefl _) (zero_le _)) ((distance_zero_iff qzero zero D hD).iffMp
-    (distance_refl_zero qzero D hD))
 
 private theorem fold_affine_cap (f g : PTm 2) (N x y A E D : PTm n) (hD : Γ ⊢[PRAAx] le one D)
     (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶ bounded (inst2 f (var 0) (Syn.shift x))

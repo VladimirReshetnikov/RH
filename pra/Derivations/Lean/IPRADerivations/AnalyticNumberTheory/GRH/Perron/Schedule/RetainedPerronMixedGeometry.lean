@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Schedule.RetainedPerronMixedPayments
 import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Closure.RetainedPerronOuterSideCaps
+import IPRADerivations.Analysis.Polynomials.RootFinding.Adequacy.GaussianRootScheduleOrder
 
 /-! Natural-number guards for the scheduled Perron geometry and precision. -/
 
@@ -67,8 +68,7 @@ def closingPrecision (b s v H : PTm n) : PTm n :=
 
 private theorem length_of_paid {a p : PTm n} (pay : Γ ⊢[PRAAx] le a (unit p)) :
     Γ ⊢[PRAAx] le (binaryLength a) p :=
-  (lt_or_le p (binaryLength a)).orE
-    (.botE _ (.impE (binary_length_minimal a p Prf.hyp0) pay.wk)) Prf.hyp0
+  GaussianRootScheduleOrder.binary_length_le_of_le_pow a p pay
 
 theorem closing_precision_at_height_guards (b s v H Mh : PTm n) :
     let M := closingHeight b s v

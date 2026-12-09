@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Mercator.CountedDiskMercatorRealMean
+import IPRADerivations.Analysis.Polynomials.RootFinding.Descent.Monic.GaussianMonicResidualRadius
 
 /-! # Center evaluation of the actual finite factor sum and Poisson weights -/
 
@@ -31,10 +32,6 @@ open GaussianFiniteLogarithmPolynomial (value sourceTerm source_term_at subst_va
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem zero_bound (A : PTm n) : Γ ⊢[PRAAx] bounded (qzero : PTm n) A one :=
-  bounded_of_same_denominator (le_refl one) (GaussianRationalHorner.zero_represents one)
-    (le_congr normSq_zero.eqSymm (.eqRefl _) (zero_le _))
-
 /-- The exact rational Poisson multiplier at the center is one on the
 same circle, including the actual squared-denominator implementation. -/
 theorem center_kernel (u : PTm n) (hu : Γ ⊢[PRAAx] qnormSq u ≐ fraction (num 196) one) :
@@ -48,7 +45,7 @@ theorem center_kernel (u : PTm n) (hu : Γ ⊢[PRAAx] qnormSq u ≐ fraction (nu
   have repV : Γ ⊢[PRAAx] GaussianRationalHorner.represents qzero V E :=
     GaussianRationalSyntheticDivision.rescale_to _ _ _ _ _ (raw_represents qzero) (mul_comm _ _)
   have normV : Γ ⊢[PRAAx] normSq V ≐ zero :=
-    bounded_zero_norm _ _ E one hE (le_refl one) repV (zero_bound zero)
+    bounded_zero_norm _ _ E one hE (le_refl one) repV (GaussianMonicResidualRadius.zero_bounded zero one (le_refl one))
   have v := GaussianProductNorm.norm_zero_values V normV
   have den : Γ ⊢[PRAAx] D ≐ normSq U := by
     change Γ ⊢[PRAAx] normSq (GaussianRootAlgebra.sub U V) ≐ normSq U
@@ -58,7 +55,7 @@ theorem center_kernel (u : PTm n) (hu : Γ ⊢[PRAAx] qnormSq u ≐ fraction (nu
   have numer : Γ ⊢[PRAAx] A ≐ normSq U :=
     (congrMonus (.eqRefl _) normV).eqTrans (monus_zero _)
   have hD : Γ ⊢[PRAAx] le one D :=
-    (CountedDiskPoissonArithmetic.rational_kernel_bounds u qzero hu (zero_bound (num 12))).andE₁
+    (CountedDiskPoissonArithmetic.rational_kernel_bounds u qzero hu (GaussianMonicResidualRadius.zero_bounded (num 12) one (le_refl one))).andE₁
   apply RationalFiniteSum.canonical_equal _ _ _ _ _ _
     (RationalNormalForm.normalize_well_formed _ _ hD)
     (RationalNormalForm.normalize_well_formed _ _ (le_refl one))
@@ -167,7 +164,7 @@ theorem plain_center_error (R U k r : PTm n)
       (plainMean S N (d+r) (samples (meanDepth d p) (meanOrbitPrecision d p)) (sampleCount (meanDepth d p)))
       (fstT qzero) one (unit k) := by
   dsimp only
-  have dist := original_real_factor_mean R U k r qzero hR hU (zero_bound (num 12))
+  have dist := original_real_factor_mean R U k r qzero hR hU (GaussianMonicResidualRadius.zero_bounded (num 12) one (le_refl one))
   refine radius_congr (center_is_plain _ _ _ _ _) (congrFst ?_) (.eqRefl _) (.eqRefl _) dist
   let S := slopes R U
   let N := length R+length U

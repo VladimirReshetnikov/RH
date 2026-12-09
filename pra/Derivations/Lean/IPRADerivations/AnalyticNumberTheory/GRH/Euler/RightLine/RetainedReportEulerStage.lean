@@ -3,6 +3,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Right.RetainedRightCont
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Taylor.PrincipalTaylorPrescribedAgreement
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalSplitChart
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedReportScaleTerms
+import IPRADerivations.Analysis.Polynomials.RootFinding.Adequacy.GaussianRootScheduleOrder
 
 /-! The original report split already pays the right Euler comparison clock. -/
 
@@ -33,14 +34,14 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 private theorem exponent_product {x y a b : PTm n}
     (hx : Γ ⊢[PRAAx] le x (unit a)) (hy : Γ ⊢[PRAAx] le y (unit b)) :
     Γ ⊢[PRAAx] le (x*y) (unit (a+b)) :=
-  le_congr (.eqRefl _) (pw_add two a b).eqSymm (Common.mul_le_mul hx hy)
+  GaussianRootScheduleOrder.unit_mul_bound hx hy
 
 private theorem unit_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
     Γ ⊢[PRAAx] unit a ≐ unit b := congrAp2 powF h (.eqRefl two)
 
 private theorem exponent_of_bound {x b : PTm n} (h : Γ ⊢[PRAAx] le x (unit b)) :
     Γ ⊢[PRAAx] le (binaryLength x) b :=
-  (lt_or_le b (binaryLength x)).orE (.botE _ (.impE (binary_length_minimal x b Prf.hyp0) h.wk)) Prf.hyp0
+  GaussianRootScheduleOrder.binary_length_le_of_le_pow x b h
 
 private theorem strict_of_bound {x b : PTm n} (h : Γ ⊢[PRAAx] le x (unit b)) :
     Γ ⊢[PRAAx] le (strictBinaryLength x) (b+two) := by

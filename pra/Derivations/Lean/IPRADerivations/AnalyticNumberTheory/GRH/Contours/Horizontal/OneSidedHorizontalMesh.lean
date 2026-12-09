@@ -21,27 +21,10 @@ private theorem continuous_horizontal_line (t : ℝ) :
 
 theorem truncatedPole_vertical_change (a : ℂ) {η : ℝ} (hη : 0 < η) (x t u : ℝ) :
     |truncatedPole a η ⟨x,t⟩ - truncatedPole a η ⟨x,u⟩| ≤ |t-u|/η^2 := by
-  let z : ℂ := ⟨x,t⟩
-  let w : ℂ := ⟨x,u⟩
-  let b := max ‖z-a‖ η
-  let c := max ‖w-a‖ η
-  have hb : 0 < b := hη.trans_le (le_max_right _ _)
-  have hc : 0 < c := hη.trans_le (le_max_right _ _)
-  have hz : z-w = ((t-u : ℝ) : ℂ)*Complex.I := by
-    apply Complex.ext <;> simp [z,w,Complex.mul_re,Complex.mul_im]
-  have hbc : |b-c| ≤ |t-u| := by
-    refine (abs_max_sub_max_le_abs _ _ _).trans ?_
-    have h := abs_norm_sub_norm_le (z-a) (w-a)
-    have eq : (z-a)-(w-a) = z-w := by abel
-    simpa only [eq,hz,norm_mul,Complex.norm_I,mul_one,Complex.norm_real,Real.norm_eq_abs] using h
-  have hden : η^2 ≤ b*c := by
-    rw [pow_two]
-    exact mul_le_mul (le_max_right _ _) (le_max_right _ _) hη.le hb.le
-  have hinv : b⁻¹-c⁻¹ = (c-b)/(b*c) := by field_simp
-  change |b⁻¹-c⁻¹| ≤ _
-  rw [hinv,abs_div,abs_of_pos (mul_pos hb hc),abs_sub_comm c b]
-  exact (div_le_div_of_nonneg_right hbc (mul_nonneg hb.le hc.le)).trans
-    (div_le_div_of_nonneg_left (abs_nonneg _) (pow_pos hη _) hden)
+  have hz : (⟨x,t⟩ : ℂ)-(⟨x,u⟩ : ℂ) = ((t-u : ℝ) : ℂ)*Complex.I := by
+    apply Complex.ext <;> simp [Complex.mul_re, Complex.mul_im]
+  simpa only [hz, norm_mul, Complex.norm_I, mul_one, Complex.norm_real, Real.norm_eq_abs] using
+    truncatedPole_dist_le a hη ⟨x,t⟩ ⟨x,u⟩
 
 theorem horizontalCost_change {ι : Type*} (roots : Finset ι) (α : ι → ℂ) (d : ℝ) {η : ℝ}
     (hη : 0 < η) (t u : ℝ) :

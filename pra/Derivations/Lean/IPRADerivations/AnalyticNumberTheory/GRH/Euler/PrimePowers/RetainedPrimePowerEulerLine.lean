@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Schedule.RetainedPrimePowerCoefficients
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawCharacterRightStripTail
+import IPRADerivations.Analysis.Polynomials.RootFinding.Adequacy.GaussianRootScheduleOrder
 
 /-!
 # The retained prime-power Dirichlet samples at real part two
@@ -49,8 +50,7 @@ ipra_subst term [subst_coefficient,subst_weightedPhase,two,one,ConciseIPRA.PTm.s
 
 private theorem binary_length_le (N B : PTm n) (h : Γ ⊢[PRAAx] le N (unit B)) :
     Γ ⊢[PRAAx] le (binaryLength N) B :=
-  .orE (lt_or_le B (binaryLength N))
-    (.botE _ (.impE (binary_length_minimal N B Prf.hyp0) h.wk)) Prf.hyp0
+  GaussianRootScheduleOrder.binary_length_le_of_le_pow N B h
 
 /-- Uniform reciprocal-square decay with the actual coefficient and
 phase clocks and any dyadic bound on the coefficient index. -/

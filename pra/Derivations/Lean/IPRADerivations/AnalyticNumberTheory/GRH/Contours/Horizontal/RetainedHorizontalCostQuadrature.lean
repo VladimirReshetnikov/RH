@@ -30,26 +30,9 @@ variable {n : ℕ}
 
 private theorem horizontal_pole_change (a : ℂ) {η : ℝ} (hη : 0 < η) (x y t : ℝ) :
     |truncatedPole a η ⟨x,t⟩-truncatedPole a η ⟨y,t⟩| ≤ |x-y|/η^2 := by
-  let z : ℂ := ⟨x,t⟩
-  let w : ℂ := ⟨y,t⟩
-  let A := max ‖z-a‖ η
-  let B := max ‖w-a‖ η
-  have hA : 0 < A := hη.trans_le (le_max_right _ _)
-  have hB : 0 < B := hη.trans_le (le_max_right _ _)
-  have line : z-w = ((x-y : ℝ) : ℂ) := by
-    apply Complex.ext <;> simp [z,w]
-  have gap : |A-B| ≤ |x-y| := by
-    refine (abs_max_sub_max_le_abs _ _ _).trans ?_
-    simpa only [sub_sub_sub_cancel_right, line, Complex.norm_real, Real.norm_eq_abs] using
-      abs_norm_sub_norm_le (z-a) (w-a)
-  have den : η^2 ≤ A*B := by
-    rw [pow_two]
-    exact mul_le_mul (le_max_right _ _) (le_max_right _ _) hη.le hA.le
-  have inv_eq : A⁻¹-B⁻¹ = (B-A)/(A*B) := by field_simp
-  change |A⁻¹-B⁻¹| ≤ _
-  rw [inv_eq, abs_div, abs_of_pos (mul_pos hA hB), abs_sub_comm B A]
-  exact (div_le_div_of_nonneg_right gap (mul_nonneg hA.le hB.le)).trans
-    (div_le_div_of_nonneg_left (abs_nonneg _) (pow_pos hη _) den)
+  have line : (⟨x,t⟩ : ℂ)-(⟨y,t⟩ : ℂ) = ((x-y : ℝ) : ℂ) := by apply Complex.ext <;> simp
+  simpa only [line, Complex.norm_real, Real.norm_eq_abs] using
+    OneSidedPoleAverage.truncatedPole_dist_le a hη ⟨x,t⟩ ⟨y,t⟩
 
 private theorem horizontal_majorant_change {ι : Type*} (P : Finset ι) (α : ι → ℂ)
     (d η t : ℝ) (hη : 0 < η) (x y : ℝ) :

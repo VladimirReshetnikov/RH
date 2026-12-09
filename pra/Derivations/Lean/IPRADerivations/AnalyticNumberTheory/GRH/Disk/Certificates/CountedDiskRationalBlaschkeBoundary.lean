@@ -3,6 +3,7 @@ import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.Gaussian
 import IPRADerivations.Analysis.Names.Rates.Order.GaussianRationalLowerPerturbation
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalRoundedPower
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.RationalSumConstants
+import IPRADerivations.Analysis.Polynomials.RootFinding.Descent.Monic.GaussianMonicResidualRadius
 
 /-! # Exact boundary and center values of the rational disk factor -/
 
@@ -62,9 +63,7 @@ theorem factor_center (a : PTm n) (ha : Γ ⊢[PRAAx] bounded a (num 14) (num 15
     (qsub_congr (.eqRefl _) (qmul_zero_right _)).eqTrans
       (GaussianRationalReconstruction.qsub_zero_right qone qone_canonical)
   have hz : Γ ⊢[PRAAx] bounded (qzero : PTm n) one one :=
-    GaussianRationalMetric.bounded_of_same_denominator (le_refl one)
-      (GaussianRationalHorner.zero_represents one)
-      (le_congr ComplexLogarithmRemainder.normSq_zero.eqSymm (.eqRefl _) (zero_le _))
+    GaussianMonicResidualRadius.zero_bounded one one (le_refl one)
   have lhs := (qmul_congr (Γ := Γ) (.eqRefl (factor a qzero)) denom).eqTrans
     (qmul_one_right _ (GaussianRationalHorner.qmul_canonical _ _))
   exact lhs.eqSymm.eqTrans ((factor_mul_denominator a qzero ha hz).eqTrans

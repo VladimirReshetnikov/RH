@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Schedule.RetainedPerronMixedGeometry
 import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Schedule.RetainedPerronMixedPayments
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Right.RetainedRightContourValueTransfer
+import IPRADerivations.Analysis.Polynomials.RootFinding.Adequacy.GaussianRootScheduleOrder
 
 /-! Choose an original Euler stage that also pays the returned-root window. -/
 
@@ -25,8 +26,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 private theorem length_of_bound {a i : PTm n} (bound : Γ ⊢[PRAAx] le a (unit i)) :
     Γ ⊢[PRAAx] le (binaryLength a) i :=
-  (lt_or_le i (binaryLength a)).orE
-    (.botE _ (.impE (binary_length_minimal a i Prf.hyp0) bound.wk)) Prf.hyp0
+  GaussianRootScheduleOrder.binary_length_le_of_le_pow a i bound
 
 private theorem coefficient_at_double (u : PTm n) :
     Γ ⊢[PRAAx] le (coefficientCap (two*u)) (unit (u+num 11)) := by

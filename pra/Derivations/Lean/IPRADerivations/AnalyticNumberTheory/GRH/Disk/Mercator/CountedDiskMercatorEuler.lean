@@ -2,6 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Mercator.CountedDiskMercato
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Poisson.CountedDiskPoissonSeries
 import IPRADerivations.Analysis.Polynomials.Taylor.GaussianRational.GaussianRationalPolynomialEulerSlope
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalParityPower
+import IPRADerivations.Analysis.Polynomials.Representation.GaussianRationalPolynomialBuffers
 
 /-! # The finite Mercator Euler derivative is the literal alternating geometric sum -/
 
@@ -11,7 +12,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskMercatorEuler
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open GaussianRationalHorner (qadd qmul qzero ofGaussian_canonical ofGaussian_represents represents_congr
@@ -75,11 +75,6 @@ private theorem prefix_zero (d w : PTm n) : Γ ⊢[PRAAx] prefixLaw d w zero := 
         ((qmul_congr (GaussianRationalFiniteSum.sum_zero powerBody (qnegative w)) (.eqRefl _)).eqTrans
           (qmul_zero_left _)).eqSymm))
 
-private theorem right_distributes (a b w : PTm n) : Γ ⊢[PRAAx]
-    qadd (qmul a w) (qmul b w) ≐ qmul (qadd a b) w :=
-  (qadd_congr (qmul_commutative a w) (qmul_commutative b w)).eqTrans
-    ((qmul_add w a b).eqSymm.eqTrans (qmul_commutative w (qadd a b)))
-
 private theorem prefix_succ (d w m : PTm n) (ih : Γ ⊢[PRAAx] prefixLaw d w m) :
     Γ ⊢[PRAAx] prefixLaw d w (succ m) := by
   ipra_enter [hm]
@@ -96,7 +91,7 @@ private theorem prefix_succ (d w m : PTm n) (ih : Γ ⊢[PRAAx] prefixLaw d w m)
     simpa only [powerSum, p] using GaussianRationalFiniteSum.sum_succ (Γ := Δ) powerBody m z
   exact (GaussianRationalFiniteSum.sum_succ termBody (succ m) X).eqTrans
     ((qadd_congr before row).eqTrans
-      ((right_distributes (powerSum z m) (power z m) w).eqTrans (qmul_congr after.eqSymm (.eqRefl _))))
+      (((GaussianRationalPolynomialBuffers.distribute_right (powerSum z m) (power z m) w).eqSymm).eqTrans (qmul_congr after.eqSymm (.eqRefl _))))
 
 /-- The actual synthetic slope times the input is a finite geometric
 sum with the original alternating signs and the exact declared cutoff. -/

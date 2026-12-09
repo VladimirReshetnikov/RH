@@ -159,26 +159,9 @@ theorem low_cost_abscissa {ι : Type*} (s : Finset ι) (α : ι → ℂ) (f : �
 
 private theorem truncatedPole_horizontal_change (a : ℂ) {η : ℝ} (hη : 0 < η) (c d t : ℝ) :
     |truncatedPole a η ⟨c,t⟩ - truncatedPole a η ⟨d,t⟩| ≤ |c-d|/η^2 := by
-  let z : ℂ := ⟨c,t⟩
-  let w : ℂ := ⟨d,t⟩
-  let x := max ‖z-a‖ η
-  let y := max ‖w-a‖ η
-  have hx : 0 < x := hη.trans_le (le_max_right _ _)
-  have hy : 0 < y := hη.trans_le (le_max_right _ _)
-  have hz : z-w = ((c-d : ℝ) : ℂ) := by apply Complex.ext <;> simp [z,w]
-  have hxy : |x-y| ≤ |c-d| := by
-    refine (abs_max_sub_max_le_abs _ _ _).trans ?_
-    have h := abs_norm_sub_norm_le (z-a) (w-a)
-    have eq : (z-a)-(w-a) = z-w := by abel
-    simpa only [eq,hz,Complex.norm_real,Real.norm_eq_abs] using h
-  have hden : η^2 ≤ x*y := by
-    rw [pow_two]
-    exact mul_le_mul (le_max_right _ _) (le_max_right _ _) hη.le hx.le
-  have hinv : x⁻¹-y⁻¹ = (y-x)/(x*y) := by field_simp
-  change |x⁻¹-y⁻¹| ≤ _
-  rw [hinv,abs_div,abs_of_pos (mul_pos hx hy),abs_sub_comm y x]
-  exact (div_le_div_of_nonneg_right hxy (mul_nonneg hx.le hy.le)).trans
-    (div_le_div_of_nonneg_left (abs_nonneg _) (pow_pos hη _) hden)
+  have hz : (⟨c,t⟩ : ℂ)-(⟨d,t⟩ : ℂ) = ((c-d : ℝ) : ℂ) := by apply Complex.ext <;> simp
+  simpa only [hz, Complex.norm_real, Real.norm_eq_abs] using
+    truncatedPole_dist_le a hη ⟨c,t⟩ ⟨d,t⟩
 
 /-- Integrated cost from a single unit bin at the given real abscissa. -/
 noncomputable def binCost {ι : Type*} (roots : Finset ι) (α : ι → ℂ) (u d η c : ℝ) : ℝ :=
