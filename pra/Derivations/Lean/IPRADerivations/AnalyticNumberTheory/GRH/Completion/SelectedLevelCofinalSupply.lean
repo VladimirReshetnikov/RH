@@ -64,16 +64,11 @@ variable {Γ : List (Fm PTm 1)}
 /-- The exponent of the tower statement exceeds the near exponent by at least fifteen. -/
 theorem tower_exponent_room (s : Inputs) (t : PTm 1) :
     Γ ⊢[PRAAx] le (succ (num 13+succ (nearExponent t))) (towerExponent s t) := by
-  let k := nearExponent t
-  have small : Γ ⊢[PRAAx] le (succ k+one) (num 11*succ k+num 28) :=
-    le_of_eq_add (d := num 10*succ k+num 27) (by ipra_ring)
-  have scaled : Γ ⊢[PRAAx] le (num 11*succ k+num 28) (windowPower s.leftModulus s.twist k) :=
-    le_congr (one_mul (num 11*succ k+num 28)) (.eqRefl _)
-      (mul_le_mul_right (num 11*succ k+num 28)
-        (Common.one_le_succ (blog (s.leftModulus*s.twist))))
-  have shifted : Γ ⊢[PRAAx] le ((succ k+one)+num 13) (towerExponent s t) :=
-    add_le_add_right (num 13) (le_trans small scaled)
-  exact le_congr (by ipra_ring) (.eqRefl _) shifted
+  have scaled : Γ ⊢[PRAAx]
+      le (num 11*succ (nearExponent t)+num 28) (windowPower s.leftModulus s.twist (nearExponent t)) :=
+    le_congr (one_mul _) (.eqRefl _)
+      (mul_le_mul_right _ (Common.one_le_succ (blog (s.leftModulus*s.twist))))
+  unfold towerExponent; ipra_le! with [scaled]
 
 /-- The range guards of the tower statement for the powers of the cofinal base that bracket the
 rounded root of the final level. -/
@@ -92,31 +87,26 @@ theorem cofinal_power_range (s : Inputs) (x t : PTm 1)
   let k := nearExponent t
   let a := (atNear s x t).geometry.scale
   have places : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x := le_trans (le_add_right _ _) large
-  have floor : Γ ⊢[PRAAx] le (cutoffFloor s t) x := le_trans (le_add_right _ _) places
-  have guards := cofinal_guards s x t floor
+  have guards := cofinal_guards s x t (le_trans (le_add_right _ _) places)
   have aLarge : Γ ⊢[PRAAx] le (num 62501) a := guards.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
-  have ha : Γ ⊢[PRAAx] le one a := le_trans (Common.one_le_succ (num 62500)) aLarge
+  have ha : Γ ⊢[PRAAx] le one a := by ipra_le! with [aLarge]
   have aW : Γ ⊢[PRAAx] le a W := le_base_pw Common.one_le_two
-  have wide : Γ ⊢[PRAAx] le (num 97) W :=
-    le_trans (le_of_eq_add (d := num 62404) (by ipra_ring)) (le_trans aLarge aW)
+  have wide : Γ ⊢[PRAAx] le (num 97) W := by ipra_le! with [aLarge, aW]
   have hm : Γ ⊢[PRAAx] le one m := pw_one_le Common.one_le_two _
   have hx : Γ ⊢[PRAAx] le one x := le_trans (pw_one_le ha k) guards.andE₁.andE₁
-  have ranks := admissible_rank_bounds x hx
   have below : Γ ⊢[PRAAx] le x (pw W (succ k)) :=
     le_trans (le_of_lt guards.andE₁.andE₂) (pw_le_pw (succ k) aW)
-  have square : Γ ⊢[PRAAx] le (m*m) (num 4*x) := ranks.andE₂.andE₁
   have rank : Γ ⊢[PRAAx] le m (num 4*pw W (succ k)) :=
     le_trans (le_congr (Common.mul_one_right m) (.eqRefl _) (mul_le_mul_left m hm))
-      (le_trans square (mul_le_mul_left (num 4) below))
+      (le_trans (admissible_rank_bounds x hx).andE₂.andE₁ (mul_le_mul_left (num 4) below))
   have inner : Γ ⊢[PRAAx] le W (pw (W+two) two) :=
-    le_trans (le_add_right W two) (le_base_pw Common.one_le_two)
+    le_trans (by ipra_le!) (le_base_pw Common.one_le_two)
   have reserve : Γ ⊢[PRAAx] le (pw two W) b :=
     le_trans (pw_le_pw_exp Common.one_le_two inner) (cofinal_width_reserve s x t srcF srcG places)
-  have last : Γ ⊢[PRAAx] le (pw b (num 10)*pw two ((two*zero+one)*W)) (pw two (pw W (num 13))) :=
-    (cofinal_window_range s x t zero srcF srcG large sixteen twistDivides (zero_le _)).andE₂
+  have last := (cofinal_window_range s x t zero srcF srcG large sixteen twistDivides (zero_le _)).andE₂
   have tenth : Γ ⊢[PRAAx] le (pw b (num 10)) (pw b (num 10)*pw two ((two*zero+one)*W)) :=
-    le_congr (Common.mul_one_right (pw b (num 10))) (.eqRefl _)
-      (mul_le_mul_left (pw b (num 10)) (pw_one_le Common.one_le_two ((two*zero+one)*W)))
+    le_congr (Common.mul_one_right _) (.eqRefl _)
+      (mul_le_mul_left _ (pw_one_le Common.one_le_two _))
   have cap : Γ ⊢[PRAAx] le b (pw two (pw W (num 13))) :=
     le_trans (le_base_pw (Common.one_le_succ (num 9))) (le_trans tenth last)
   exact .andI hm (window_range b m W k (towerExponent s t) hm reserve cap rank wide
@@ -130,29 +120,23 @@ theorem cofinal_start_supply (s : Inputs) (x t : PTm 1)
     (sixteen : Γ ⊢[PRAAx] dvd (num 16) s.leftModulus) :
     Γ ⊢[PRAAx] startSupply (progressionModulus s.leftModulus s.twist x) (windowWidth s x t)
       (towerExponent s t) := by
-  let q := s.leftModulus
-  let d := s.twist
   let W := windowWidth s x t
   have principal : Γ ⊢[PRAAx] le (cutoffWithPrincipal s t) x := le_trans (le_add_right _ _) large
-  have places : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x := le_trans (le_add_right _ _) principal
-  have floor : Γ ⊢[PRAAx] le (cutoffFloor s t) x := le_trans (le_add_right _ _) places
+  have floor : Γ ⊢[PRAAx] le (cutoffFloor s t) x :=
+    le_trans (le_add_right _ _) (le_trans (le_add_right _ _) principal)
   have aLarge := (cofinal_guards s x t floor).andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
   have hW : Γ ⊢[PRAAx] le one W :=
-    pw_one_le (le_trans (Common.one_le_succ (num 62500)) aLarge) two
-  have hq : Γ ⊢[PRAAx] le one q := srcF.andE₁
-  have hd : Γ ⊢[PRAAx] le one d := le_trans Common.one_le_two srcF.andE₂.andE₁.andE₁
-  have hM : Γ ⊢[PRAAx] le one (towerBase s) := Common.one_le_mul q d hq hd
+    pw_one_le (by ipra_le! with [aLarge] : Γ ⊢[PRAAx] le one _) two
+  have hM : Γ ⊢[PRAAx] le one (towerBase s) :=
+    Common.one_le_mul _ _ srcF.andE₁ (le_trans Common.one_le_two srcF.andE₂.andE₁.andE₁)
   have h4 := Common.pos_of_one_le
     (Common.one_le_mul (Γ := Γ) two two Common.one_le_two Common.one_le_two)
-  have h16 : Γ ⊢[PRAAx] num 16 ≐ succ (pred (num 16)) := Common.succ_pos (num 15)
-  have fourQ : Γ ⊢[PRAAx] dvd (two*two) q :=
-    dvd_trans' h4 h16
-      (dvd_of_eq' h4 (show Γ ⊢[PRAAx] num 16 ≐ (two*two)*(two*two) by ipra_ring)) sixteen
+  have fourQ : Γ ⊢[PRAAx] dvd (two*two) s.leftModulus :=
+    dvd_trans' h4 (Common.succ_pos (num 15))
+      (dvd_of_eq' h4 (by ipra_ring : Γ ⊢[PRAAx] num 16 ≐ (two*two)*(two*two))) sixteen
   have four : Γ ⊢[PRAAx] dvd (two*two) (towerBase s) :=
-    dvd_of_eq' h4 ((congrMul (eq_of_dvd' h4 fourQ) (.eqRefl d)).eqTrans (mul_assoc _ _ _))
-  have he : Γ ⊢[PRAAx] le two (towerLevel x) :=
-    le_congr (Common.mul_one_right two) (.eqRefl _)
-      (mul_le_mul_left two (le_trans (Common.one_le_succ (num 5)) (le_add_left _ _)))
+    dvd_of_eq' h4 ((congrMul (eq_of_dvd' h4 fourQ) (.eqRefl _)).eqTrans (mul_assoc _ _ _))
+  have he : Γ ⊢[PRAAx] le two (towerLevel x) := by unfold towerLevel; ipra_le!
   have level : Γ ⊢[PRAAx] le (pw (towerBase s) (towerLevel x)) (pw W (towerExponent s t)) :=
     le_trans (cofinal_modulus_bound s x t floor) (pw_le_pw_exp hW (le_add_right _ _))
   have thr : Γ ⊢[PRAAx] le (inst2 supplyThreshold (towerBase s) (towerExponent s t)) W :=

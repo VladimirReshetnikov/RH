@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerTailSumDyadic
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerTailSumTransfer
 import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Schedule.RetainedPrimePowerCoefficients
+import IPRADerivations.Foundations.PowerTactics
 
 /-!
 # The sum of the real weights at `3/4` over the proper prime powers
@@ -93,10 +94,8 @@ theorem length_below (u j : PTm n) (h : Γ ⊢[PRAAx] le u (pw two j)) :
 /-- The weight at a square. -/
 theorem square_weight (K a b m : PTm n) :
     Γ ⊢[PRAAx] rootWeight K a b (m*m) ≐ rootWeight K (a+a) b m := by
-  have e : Γ ⊢[PRAAx] pw (m*m) a ≐ pw m (a+a) :=
-    (pw_mul_bases m m a).eqTrans (pw_add m a a).eqSymm
   rw [rootWeight_eq_sum, rootWeight_eq_sum]
-  exact congrAp2 (sumF rwB) (.eqRefl _) (congrPairT (.eqRefl _) (congrPairT e (.eqRefl _)))
+  exact congrAp2 (sumF rwB) (.eqRefl _) (congrPairT (.eqRefl _) (congrPairT (by ipra_pow_eq) (.eqRefl _)))
 
 /-- The summand at an integer between `m²` and `m³`. -/
 theorem value_between (K a b m u : PTm n) (low : Γ ⊢[PRAAx] le (m*m) u)
@@ -105,9 +104,7 @@ theorem value_between (K a b m u : PTm n) (low : Γ ⊢[PRAAx] le (m*m) u)
       (num 3*(binaryLength m*succ (rootWeight K (a+a) b m))) := by
   let B := binaryLength m
   have hm := (binary_length_correct (Γ := Γ) m).andE₁
-  have cube : Γ ⊢[PRAAx] (unit B*unit B)*unit B ≐ pw two (num 3*B) :=
-    ((congrMul (pw_add two B B).eqSymm (.eqRefl _)).eqTrans (pw_add two (B+B) B).eqSymm).eqTrans
-      (congrAp2 powF (by ipra_ring) (.eqRefl two))
+  have cube : Γ ⊢[PRAAx] (unit B*unit B)*unit B ≐ pw two (num 3*B) := by ipra_pow_eq
   have len : Γ ⊢[PRAAx] le (binaryLength u) (num 3*B) :=
     length_below u _ (le_trans high
       (le_congr (.eqRefl _) cube (Common.mul_le_mul (Common.mul_le_mul hm hm) hm)))
@@ -218,23 +215,18 @@ theorem power_point (K a b N i : PTm n) (hi : Γ ⊢[PRAAx] lt i N)
   have hm : Γ ⊢[PRAAx] le one m := pw_one_le hp1 k
   have mj : Γ ⊢[PRAAx] succ j ≐ m := (Common.pos_of_one_le hm).eqSymm
   have hpm : Γ ⊢[PRAAx] le p m := le_congr (pw_one p) (.eqRefl _) (pw_le_pw_exp hp1 hk)
-  have square : Γ ⊢[PRAAx] m*m ≐ pw p (two*k) :=
-    (pw_add p k k).eqSymm.eqTrans (congrPw (.eqRefl p) (by ipra_ring))
   have whole : Γ ⊢[PRAAx] t ≐ (m*m)*pw p r :=
-    power.eqSymm.eqTrans ((congrPw (.eqRefl p) split).eqTrans
-      ((pw_add p (two*k) r).eqTrans (congrMul square.eqSymm (.eqRefl _))))
-  have hmt : Γ ⊢[PRAAx] le m t := by
-    have rest : Γ ⊢[PRAAx] le one (m*pw p r) := positive_product _ _ hm (pw_one_le hp1 r)
-    exact le_congr (Common.mul_one_right m) (by
-      exact (mul_assoc m m (pw p r)).eqSymm.eqTrans whole.eqSymm) (mul_le_mul_left m rest)
+    power.eqSymm.eqTrans ((congrPw (.eqRefl p) split).eqTrans (by ipra_pow_eq))
+  have hmt : Γ ⊢[PRAAx] le m t :=
+    le_congr (Common.mul_one_right m) ((mul_assoc m m (pw p r)).eqSymm.eqTrans whole.eqSymm)
+      (mul_le_mul_left m (positive_product _ _ hm (pw_one_le hp1 r)))
   have hj : Γ ⊢[PRAAx] lt j N := le_congr mj.eqSymm (.eqRefl _) (le_trans hmt hi)
   have predT : Γ ⊢[PRAAx] pred t ≐ i := pred_succ i
   unfold powerBody
   rw [inst2_addBody]
   refine .orE (lt_or_le zero r) ?_ ?_
   · let Δ := lt zero r::Γ
-    have r1 : Δ ⊢[PRAAx] r ≐ one :=
-      le_antisymm (Order.le_of_lt_succ dm.andE₂.wk) Prf.hyp0
+    have r1 : Δ ⊢[PRAAx] r ≐ one := le_antisymm (Order.le_of_lt_succ dm.andE₂.wk) Prf.hyp0
     have factor : Δ ⊢[PRAAx] rootFactor (succ j) ≐ p := by
       have bm : Δ ⊢[PRAAx] base (succ j) ≐ p := by
         refine Prf.eqTrans ?_ (base_at_power p k hp hk).wk
@@ -243,20 +235,20 @@ theorem power_point (K a b N i : PTm n) (hi : Γ ⊢[PRAAx] lt i N)
         (le_congr bm.eqSymm mj.wk.eqSymm hpm.wk)).eqTrans bm
     have value : Δ ⊢[PRAAx] Syn.subst ![j] cubicIndex ≐ i := by
       rw [cubic_index_at]
-      refine (congrPred ?_).eqTrans predT.wk
-      refine (congrMul (congrMul mj.wk mj.wk) factor).eqTrans ?_
-      exact (congrMul (.eqRefl _) ((congrPw (.eqRefl p) r1).eqTrans (pw_one p)).eqSymm).eqTrans
-        whole.wk.eqSymm
+      have rp : Δ ⊢[PRAAx] pw p r ≐ p := (congrPw (.eqRefl p) r1).eqTrans (pw_one p)
+      have hmj : Δ ⊢[PRAAx] succ j ≐ m := mj.wk
+      have hw : Δ ⊢[PRAAx] t ≐ (m*m)*pw p r := whole.wk
+      exact (congrPred (by ipra_alg with [hmj, factor, rp, hw])).eqTrans predT.wk
     exact le_trans (image_point ceilBody cubicIndex i j N (massData K a b) hj.wk value)
       (le_add_left _ _)
   · let Δ := le r zero::Γ
     have r0 : Δ ⊢[PRAAx] r ≐ zero := le_antisymm Prf.hyp0 (zero_le _)
     have value : Δ ⊢[PRAAx] Syn.subst ![j] squareIndex ≐ i := by
       rw [square_index_at]
-      refine (congrPred ?_).eqTrans predT.wk
-      refine (congrMul mj.wk mj.wk).eqTrans ?_
-      exact ((congrMul (.eqRefl _) ((congrPw (.eqRefl p) r0).eqTrans (pw_zero p))).eqTrans
-        (Common.mul_one_right _)).eqSymm.eqTrans whole.wk.eqSymm
+      have rp : Δ ⊢[PRAAx] pw p r ≐ one := (congrPw (.eqRefl p) r0).eqTrans (pw_zero p)
+      have hw : Δ ⊢[PRAAx] t ≐ m*m :=
+        (whole.wk : Δ ⊢[PRAAx] _).eqTrans ((congrMul (.eqRefl _) rp).eqTrans (Common.mul_one_right _))
+      exact (congrPred ((congrMul mj.wk mj.wk).eqTrans hw.eqSymm)).eqTrans predT.wk
     exact le_trans (image_point ceilBody squareIndex i j N (massData K a b) hj.wk value)
       (le_add_right _ _)
 

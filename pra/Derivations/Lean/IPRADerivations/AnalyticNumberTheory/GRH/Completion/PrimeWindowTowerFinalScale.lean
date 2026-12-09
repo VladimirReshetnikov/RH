@@ -3,6 +3,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RetainedCharac
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerStripBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerWindowTail
 import IPRADerivations.AnalyticNumberTheory.Sieve.Weights.SieveWeightFacts
+import IPRADerivations.Foundations.PowerTactics
 
 /-!
 # The scale of the disk as a small power of the width
@@ -105,17 +106,13 @@ theorem sixteen_le_scale : Γ ⊢[PRAAx] le (num 16) (scale W) :=
 theorem length_le : Γ ⊢[PRAAx] le (binaryLength W) (num 16*scaleLog W) := by
   have up : Γ ⊢[PRAAx] lt (binaryLength W) (num 8*succ (scaleLog W)) :=
     Division.lt_mul_succ_quo (.eqRefl (succ (num 7)))
-  have up' : Γ ⊢[PRAAx] le (succ (binaryLength W)) (num 8*succ (scaleLog W)) := up
   have four := four_le_log M A W large
-  ipra_le sl up'+8*sl four+25
+  ipra_le! with [up, four]
 
 /-- `W ≤ N^16`. -/
 theorem width_le_sixteen : Γ ⊢[PRAAx] le W (pw (scale W) (num 16)) :=
   le_trans (binary_length_correct W).andE₁
-    (le_congr (.eqRefl _)
-      ((congrAp2 powF (mul_comm _ _) (.eqRefl two)).eqTrans
-        (pw_pow two (scaleLog W) (num 16)).eqSymm)
-      (unit_monotone (length_le M A W large)))
+    (le_congr (.eqRefl _) (by ipra_pow_eq using [scale, unit]) (unit_monotone (length_le M A W large)))
 
 omit large in
 theorem scale_positive : Γ ⊢[PRAAx] le one (scale W) := unit_positive _
@@ -124,43 +121,32 @@ omit large in
 theorem bulk_positive : Γ ⊢[PRAAx] le one (bulk A W) := pw_one_le (scale_positive W) _
 
 /-- `W ≤ V`. -/
-theorem width_le : Γ ⊢[PRAAx] le W (bulk A W) := by
-  refine le_trans (width_le_sixteen M A W large) (pw_le_pw_exp (scale_positive W) ?_)
-  unfold levelExponent
-  ipra_le 16*𝔞 A
+theorem width_le : Γ ⊢[PRAAx] le W (bulk A W) :=
+  le_trans (width_le_sixteen M A W large) (by ipra_pow_le with [scale_positive W] using [levelExponent, bulk])
 
 /-- `W^A ≤ V`. -/
-theorem power_le : Γ ⊢[PRAAx] le (pw W A) (bulk A W) := by
-  refine le_trans (pw_le_pw A (width_le_sixteen M A W large))
-    (le_congr (pw_pow (scale W) (num 16) A).eqSymm (.eqRefl _)
-      (pw_le_pw_exp (scale_positive W) ?_))
-  unfold levelExponent
-  ipra_le 16
+theorem power_le : Γ ⊢[PRAAx] le (pw W A) (bulk A W) :=
+  le_trans (pw_le_pw A (width_le_sixteen M A W large))
+    (by ipra_pow_le with [scale_positive W] using [levelExponent, bulk])
 
 omit large in
 /-- `N² ≤ V`. -/
 theorem square_le : Γ ⊢[PRAAx] le (scale W*scale W) (bulk A W) := by
-  refine le_congr (Common.pw_two _) (.eqRefl _) (pw_le_pw_exp (scale_positive W) ?_)
-  unfold levelExponent
-  ipra_le 16*𝔞 A+14
+  ipra_pow_le with [scale_positive W] using [levelExponent, bulk]
 
 /-- `N^8 ≤ 2·W`. -/
 theorem scale_eight :
     Γ ⊢[PRAAx] le (pw (scale W) (num 8)) (two*W) := by
   let b := binaryLength W
-  have bits : Γ ⊢[PRAAx] le (num 8*scaleLog W) b :=
-    Division.mul_quo_le (.eqRefl (succ (num 7)))
-  have four := four_le_log M A W large
-  have hb : Γ ⊢[PRAAx] le one b := by ipra_le sl bits+8*sl four+31
+  have bits : Γ ⊢[PRAAx] le (num 8*scaleLog W) b := Division.mul_quo_le (.eqRefl (succ (num 7)))
+  have hb : Γ ⊢[PRAAx] le one b := by ipra_le! with [bits, four_le_log M A W large]
   have sb : Γ ⊢[PRAAx] b ≐ succ (pred b) := Common.pos_of_one_le hb
   have low : Γ ⊢[PRAAx] le (pw two (pred b)) W :=
     le_of_lt (below_length W (pred b) (le_congr sb (.eqRefl _) (le_refl _)))
   have top : Γ ⊢[PRAAx] le (pw two b) (two*W) :=
-    le_congr ((congrAp2 powF sb (.eqRefl two)).eqTrans
-      ((pw_succ two (pred b)).eqTrans (mul_comm _ _))).eqSymm (.eqRefl _) (mul_le_mul_left two low)
-  exact le_trans
-    (le_congr ((pw_pow two (scaleLog W) (num 8)).eqTrans
-      (congrAp2 powF (mul_comm _ _) (.eqRefl two))).eqSymm (.eqRefl _) (unit_monotone bits)) top
+    le_congr ((congrAp2 powF sb (.eqRefl two)).eqTrans (by ipra_pow_eq)).eqSymm (.eqRefl _)
+      (mul_le_mul_left two low)
+  exact le_trans (by ipra_pow_le with [bits] using [scale, unit]) top
 
 /-- `2·(44·N² + 8)² + 4 ≤ W`. -/
 theorem width_pays :
@@ -171,13 +157,7 @@ theorem width_pays :
   have h16 := sixteen_le_scale M A W large
   have hm : Γ ⊢[PRAAx] le (num 256) m :=
     le_congr (by ipra_ring) (.eqRefl _) (Common.mul_le_mul h16 h16)
-  have eight : Γ ⊢[PRAAx] pw (scale W) (num 8) ≐ (m*m)*(m*m) := by
-    have e2 : Γ ⊢[PRAAx] pw (scale W) (num 2) ≐ m := Common.pw_two _
-    have e4 : Γ ⊢[PRAAx] pw (scale W) (num 4) ≐ m*m :=
-      (congrAp2 powF (by ipra_ring : Γ ⊢[PRAAx] (num 4 : PTm n) ≐ num 2+num 2) (.eqRefl _)).eqTrans
-        ((pw_add _ _ _).eqTrans (congrMul e2 e2))
-    exact (congrAp2 powF (by ipra_ring : Γ ⊢[PRAAx] (num 8 : PTm n) ≐ num 4+num 4)
-      (.eqRefl _)).eqTrans ((pw_add _ _ _).eqTrans (congrMul e4 e4))
+  have eight : Γ ⊢[PRAAx] pw (scale W) (num 8) ≐ (m*m)*(m*m) := by dsimp only [m]; ipra_pow_eq
   have big : Γ ⊢[PRAAx] le ((m*m)*(m*m)) (two*W) :=
     le_congr eight (.eqRefl _) (scale_eight M A W large)
   apply Common.mul_cancel_le Common.one_le_two

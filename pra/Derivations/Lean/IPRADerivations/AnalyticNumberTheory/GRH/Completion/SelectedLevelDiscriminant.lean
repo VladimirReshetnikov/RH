@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.FinalLevelDifferentNorm
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SelectedLevelFinalPrime
 import IPRADerivations.DiophantineNumberTheory.GcdList
+import IPRADerivations.Foundations.PowerTactics
 
 /-!
 # The discriminant term of the final principal level
@@ -125,11 +126,7 @@ theorem discriminant_bounds_of_norm_dvd {n : ℕ} {Θ : List (Fm PTm n)} (F G q 
     Common.one_le_mul _ _ (pw_one_le hd f) (pw_one_le (Common.one_le_of_pos Xpos) two)
   have hi₀ : Θ ⊢[PRAAx] le (pw d f*pw X two) (pw (pw d f) two*pw (pw q f) two) :=
     Common.mul_le_mul (le_base_pw Common.one_le_two) (pw_le_pw two Xle)
-  have read : Θ ⊢[PRAAx] pw (pw d f) two*pw (pw q f) two ≐ pw (q*d) (levelPower f) :=
-    (mul_comm _ _).eqTrans ((pw_mul_bases _ _ _).eqSymm.eqTrans
-      ((congrAp2 powF (.eqRefl two) (pw_mul_bases q d f).eqSymm).eqTrans
-        ((pw_pow (q*d) f two).eqTrans (congrAp2 powF (mul_comm f two) (.eqRefl _)))))
-  exact .andI lo (le_congr (.eqRefl _) read hi₀)
+  exact .andI lo (le_congr (.eqRefl _) (by unfold levelPower; ipra_pow_eq) hi₀)
 
 /-- The row data of `discriminant_of_cofactor_remainder` give the divisibility of the norm
 magnitude; the twist plays no part in it. -/
@@ -156,20 +153,9 @@ variable {Γ : List (Fm PTm 1)}
 theorem integral_numerator_discriminant_factor (s : Inputs) (x t D T : PTm 1) :
     Γ ⊢[PRAAx] integralNumerator s x t D T ≐
       integralNumerator s x t one T*pw D (pred (nearRank x)) := by
-  let b := cofinalBase s x t
-  let m := nearRank x
-  let f := fullCount s.leftModulus x
-  let u := length (fixedPlaces s x t)
-  let w := offWeight x (farCutoff s x t) b
-  let M := principalProduct s.twist (progressionModulus s.leftModulus s.twist x) b (windowWidth s x t)
-  let A := pw b (two*(m*u))*pw w (two*(m*monus f u))
-  let Y := pw (M*T) (scaledExponent m f)
-  let L := pw D (pred m)
-  have unit : Γ ⊢[PRAAx] integralNumerator s x t one T ≐ A*Y :=
-    congrMul (.eqRefl A)
-      ((congrMul (.eqRefl Y) (pw_base_one (pred m))).eqTrans (Common.mul_one_right Y))
-  have split : Γ ⊢[PRAAx] integralNumerator s x t D T ≐ (A*Y)*L := (mul_assoc A Y L).eqSymm
-  exact split.eqTrans (congrMul unit.eqSymm (.eqRefl L))
+  dsimp only [integralNumerator, FinalLevelTargetPower.weightedNumerator,
+    FinalLevelScaledArgument.discriminantNumerator]
+  ipra_pow_eq
 
 /-! ### The guards give the positivity of the conductor and of the twist -/
 

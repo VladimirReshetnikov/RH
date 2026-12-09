@@ -2,6 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerExpon
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerTransferStage
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawCharacterDyadicRate
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.GaussianDyadicRowTail
+import IPRADerivations.Foundations.PowerTactics
 
 /-!
 # The sum of the real weights to the right of one
@@ -163,17 +164,12 @@ private theorem mass_rows (g K a b : PTm n) (hb : Γ ⊢[PRAAx] le one b) (hg : 
   have gap' : Δ ⊢[PRAAx] gap (sh g) (sh a) (sh b) := by
     simpa only [sh,Syn.shift,Fm.shift,subst_gap] using hgap.shift.shift.wk
   have row := mass_row (sh g) (sh K) (sh a) (sh b) (succ i) r pos gapPos gap' Prf.hyp0
-  have read : Δ ⊢[PRAAx] inst2 (radiusBody massBody) i (pairT (unit (sh K))
-      (massData (sh K) (sh a) (sh b))) ≐
-        radiusPoint (binaryLength (succ i)*rootWeight (sh K) (sh a) (sh b) (succ i))
-          (unit (sh K)) :=
-    (radius_body_at massBody _ _ i).eqTrans (radius_congr (mass_body_at _ _ _ _) (.eqRefl _))
-  have point : Δ ⊢[PRAAx] bounded (inst2 (radiusBody massBody) i (pairT (unit (sh K))
-      (massData (sh K) (sh a) (sh b)))) (num 4*sh g) (succ i*unit r) :=
-    bound_congr read.eqSymm (.eqRefl _) (.eqRefl _)
-      (bounded_radius_mono _ _ _ _ _ (unit_positive _)
-        (positive_product _ _ (Common.one_le_succ i) (unit_positive r)) row
-        (radius_bounded _ _ (unit_positive _)))
+  have read : Δ ⊢[PRAAx] _ := (radius_body_at massBody (unit (sh K)) (massData (sh K) (sh a) (sh b)) i).eqTrans
+    (radius_congr (mass_body_at _ _ _ _) (.eqRefl _))
+  have point : Δ ⊢[PRAAx] _ := bound_congr read.eqSymm (.eqRefl _) (.eqRefl _)
+    (bounded_radius_mono _ _ _ _ _ (unit_positive _)
+      (positive_product _ _ (Common.one_le_succ i) (unit_positive r)) row
+      (radius_bounded _ _ (unit_positive _)))
   simpa only [i,r,Δ,sh,Syn.shift,subst_massData,subst_pairT,
     GaussianDyadicRowTail.subst_cutoff,GaussianCoefficientNameBounds.subst_unit,Syn.subst_var,
     PTm.subst_succ,PTm.subst_mul,PTm.subst_num,two,one,ConciseIPRA.PTm.subst_succ,
@@ -188,8 +184,7 @@ theorem mass_sum_bound (g K a b M : PTm n) (hb : Γ ⊢[PRAAx] le one b) (hg : �
   let Z := ap2 (sumF massBody) M x
   let C := cutoff (two*g) zero
   have hE := unit_positive (Γ := Γ) K
-  have hC : Γ ⊢[PRAAx] C ≐ one :=
-    (congrAp2 powF (zero_mul (two*g)) (.eqRefl two)).eqTrans (pw_zero two)
+  have hC : Γ ⊢[PRAAx] C ≐ one := by dsimp only [C]; ipra_pow_eq using [cutoff]
   have first : Γ ⊢[PRAAx] le (ap2 (sumF massBody) C x) E := by
     have e : Γ ⊢[PRAAx] ap2 (sumF massBody) C x ≐ binaryLength one*rootWeight K a b one :=
       (congrAp2 (sumF massBody) hC (.eqRefl x)).eqTrans
@@ -230,15 +225,12 @@ theorem ceil_sum_bound (g K a b M : PTm n) (hb : Γ ⊢[PRAAx] le one b) (hg : �
     have hx : Syn.shift x = massData (Syn.shift K) (Syn.shift a) (Syn.shift b) := by
       simp only [x, Syn.shift, subst_massData]
     rw [hx, inst2_addBody, length_at]
-    refine le_congr (ceil_body_at _ _ _ _).eqSymm
-      (congrAdd (mass_body_at _ _ _ _) (.eqRefl _)).eqSymm ?_
-    ipra_le 0
+    exact le_congr (ceil_body_at _ _ _ _).eqSymm
+      (congrAdd (mass_body_at _ _ _ _) (.eqRefl _)).eqSymm (by ipra_le!)
   have lengths : Γ ⊢[PRAAx] le (ap2 (sumF lengthBody) M x) (M*binaryLength M) := by
     refine sum_le_uniform_bound _ (.allI (.impI ?_))
-    rw [length_at]
-    have hs : Syn.shift (binaryLength M) = binaryLength (Syn.shift M) := by
-      simp only [Syn.shift, subst_binaryLength]
-    rw [hs]
+    rw [length_at, show Syn.shift (binaryLength M) = binaryLength (Syn.shift M) by
+      simp only [Syn.shift, subst_binaryLength]]
     exact PrimeWindowTowerTransferStage.binary_length_monotone Prf.hyp0
   have mass := mass_sum_bound g K a b M hb hg hgap
   ipra_le sl split+sl lengths+sl mass+sl hK with natEq (sum_add (Γ := Γ) massBody lengthBody M x)

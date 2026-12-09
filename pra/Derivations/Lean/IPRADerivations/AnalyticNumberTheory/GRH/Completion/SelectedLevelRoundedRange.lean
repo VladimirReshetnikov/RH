@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowSupplyReduction
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.FinalLevelPowerWindow
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.PowerCleared
+import IPRADerivations.Foundations.PowerTactics
 
 /-!
 # The rounded window of the final level as a dyadic window with a free start
@@ -55,30 +56,21 @@ theorem round_up_between (U V E B C : PTm n)
   let L := roundUp U V E
   have vPos := Common.pos_of_one_le hV
   have hU : Γ ⊢[PRAAx] le V U :=
-    le_trans (le_congr (Common.mul_one_right V) (.eqRefl _)
-      (mul_le_mul_left V (pw_one_le hB E))) lo
-  have below : Γ ⊢[PRAAx] le (V*pw B E) (V*pw L E) :=
-    le_trans lo (round_up_lower U V E hV hE)
-  have read : Γ ⊢[PRAAx] pw two E*(V*pw C E) ≐ V*pw (two*C) E :=
-    (show Γ ⊢[PRAAx] pw two E*(V*pw C E) ≐ V*(pw two E*pw C E) by ipra_ring).eqTrans
-      (congrMul (.eqRefl V) (pw_mul_bases two C E).eqSymm)
+    le_trans (le_congr (Common.mul_one_right V) (.eqRefl _) (mul_le_mul_left V (pw_one_le hB E))) lo
+  have below : Γ ⊢[PRAAx] le (V*pw B E) (V*pw L E) := le_trans lo (round_up_lower U V E hV hE)
   have above : Γ ⊢[PRAAx] le (V*pw L E) (V*pw (two*C) E) :=
     le_trans (round_up_factor_two U V E hU)
-      (le_congr (.eqRefl _) read (mul_le_mul_left (pw two E) hi))
-  exact .andI (root_le hE (mul_le_cancel_at vPos below))
-    (root_le hE (mul_le_cancel_at vPos above))
+      (le_congr (.eqRefl _) (by ipra_pow_eq) (mul_le_mul_left (pw two E) hi))
+  exact .andI (root_le hE (mul_le_cancel_at vPos below)) (root_le hE (mul_le_cancel_at vPos above))
 
 /-- The rounded interval is the dyadic window of width `W` started at the rounded root. -/
 theorem rounded_interval_of_start_supply (Q U V E W A : PTm n)
     (supply : Γ ⊢[PRAAx] startSupply Q W A)
     (lo : Γ ⊢[PRAAx] le (pw two W) (roundUp U V E))
     (hi : Γ ⊢[PRAAx] le (roundUp U V E) (pw two (pw W A))) :
-    Γ ⊢[PRAAx] intervalAvailable Q (roundUp U V E) (upper U V E W) := by
-  let L := roundUp U V E
-  have found := start_supply_at Q W A L supply lo hi
-  have top : Γ ⊢[PRAAx] le (pw two W*L) (upper U V E W) :=
-    le_congr (.eqRefl _) (mul_comm (pw two W) L) (le_refl (pw two W*L))
-  exact interval_available_mono Q L (pw two W*L) L (upper U V E W) (le_refl L) top found
+    Γ ⊢[PRAAx] intervalAvailable Q (roundUp U V E) (upper U V E W) :=
+  interval_available_mono Q _ (pw two W*roundUp U V E) _ (upper U V E W) (le_refl _)
+    (le_congr (.eqRefl _) (mul_comm _ _) (le_refl _)) (start_supply_at Q W A (roundUp U V E) supply lo hi)
 
 /-- The range of the powers of a base between `2^W` and `2^(W^13)` at a rank at most
 `4 · W^(k+1)`. -/
@@ -90,32 +82,15 @@ theorem window_range (b m W k A : PTm n)
     (wide : Γ ⊢[PRAAx] le (num 97) W)
     (hA : Γ ⊢[PRAAx] le (succ (num 13+succ k)) A) :
     Γ ⊢[PRAAx] le (pw two W) (pw b m) ⋏ le (two*pw b (num 24*m)) (pw two (pw W A)) := by
-  let e₀ := num 13+succ k
-  let X := pw W e₀
-  let Y := pw W (num 13)*(num 24*m)
-  have hW : Γ ⊢[PRAAx] le one W := le_trans (Common.one_le_succ (num 96)) wide
-  have hX : Γ ⊢[PRAAx] le one X := pw_one_le hW e₀
-  have power : Γ ⊢[PRAAx] le (pw b (num 24*m)) (pw two Y) :=
-    le_congr (.eqRefl _) (pw_pow two (pw W (num 13)) (num 24*m)) (pw_le_pw (num 24*m) cap)
-  have double : Γ ⊢[PRAAx] two*pw two Y ≐ pw two (succ Y) :=
-    (mul_comm two (pw two Y)).eqTrans (pw_succ two Y).eqSymm
-  have spread : Γ ⊢[PRAAx] pw W (num 13)*(num 24*(num 4*pw W (succ k))) ≐ num 96*X :=
-    (show Γ ⊢[PRAAx] pw W (num 13)*(num 24*(num 4*pw W (succ k))) ≐
-        num 96*(pw W (num 13)*pw W (succ k)) by ipra_ring).eqTrans
-      (congrMul (.eqRefl _) (pw_add W (num 13) (succ k)).eqSymm)
-  have hY : Γ ⊢[PRAAx] le Y (num 96*X) :=
-    le_congr (.eqRefl _) spread
-      (mul_le_mul_left (pw W (num 13)) (mul_le_mul_left (num 24) rank))
-  have step : Γ ⊢[PRAAx] le (succ Y) (num 97*X) :=
-    le_congr (succ_eq_add_one Y).eqSymm (by ipra_ring)
-      (le_trans (add_le_add_right one hY) (add_le_add_left (num 96*X) hX))
-  have raise : Γ ⊢[PRAAx] le (num 97*X) (pw W (succ e₀)) :=
-    le_congr (.eqRefl _) ((mul_comm W X).eqTrans (pw_succ W e₀).eqSymm)
-      (mul_le_mul_right X wide)
-  have exponent : Γ ⊢[PRAAx] le (succ Y) (pw W A) :=
-    le_trans step (le_trans raise (pw_le_pw_exp hW hA))
+  have hW : Γ ⊢[PRAAx] le one W := by ipra_le! with [wide]
+  have hX : Γ ⊢[PRAAx] le one (pw W (num 13+succ k)) := by ipra_pow_le with [hW]
+  have hY : Γ ⊢[PRAAx] le (pw W (num 13)*(num 24*m)) (num 96*pw W (num 13+succ k)) :=
+    le_congr (.eqRefl _) (by ipra_pow_eq) (mul_le_mul_left (pw W (num 13)) (mul_le_mul_left (num 24) rank))
+  have step : Γ ⊢[PRAAx] le (succ (pw W (num 13)*(num 24*m))) (num 97*pw W (num 13+succ k)) := by
+    ipra_le! with [hY, hX]
+  have raise : Γ ⊢[PRAAx] le (succ (pw W (num 13)*(num 24*m))) (pw W A) :=
+    le_trans step (le_trans (mul_le_mul_right _ wide) (by ipra_pow_le with [hA, hW]))
   exact .andI (le_trans reserve (le_base_pw hm))
-    (le_trans (le_congr (.eqRefl _) double (mul_le_mul_left two power))
-      (pw_le_pw_exp Common.one_le_two exponent))
+    (le_trans (mul_le_mul_left two (pw_le_pw (num 24*m) cap)) (by ipra_pow_le with [raise]))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SelectedLevelRoundedRange
