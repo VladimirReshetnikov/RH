@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.PrincipalLevelQuadraticForm
+import IPRADerivations.DiophantineNumberTheory.BinaryQuadraticForms.QuadraticForm
 import IPRADerivations.Core.CertificateTactics
 
 /-! Compute the centered Gauss shear by one natural division, even

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.PrincipalLevelReducedNorm
+import IPRADerivations.DiophantineNumberTheory.BinaryQuadraticForms.ReducedNorm
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderPrincipalPrimeWindows
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.CrtBijection
 

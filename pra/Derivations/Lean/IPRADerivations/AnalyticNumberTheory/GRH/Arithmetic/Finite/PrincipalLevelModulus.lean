@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderAdmissibleRanks
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.PrincipalLevelSplitRoot
+import IPRADerivations.DiophantineNumberTheory.BinaryQuadraticForms.SplitRoot
 
 /-! Arithmetic of the squared level conductor of the original
 principal prime windows. -/

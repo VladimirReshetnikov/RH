@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.PrincipalLevelReductionStep
+import IPRADerivations.DiophantineNumberTheory.BinaryQuadraticForms.ReductionStep
 
 /-! A bounded natural key for the reduced forms used in the
 principal-prime pigeonhole argument. -/

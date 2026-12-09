@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.PrincipalLevelReductionCode
+import IPRADerivations.DiophantineNumberTheory.BinaryQuadraticForms.ReductionCode
 import IPRADerivations.Core.ClockedDescent
 import IPRADerivations.Core.BinderTactics
 

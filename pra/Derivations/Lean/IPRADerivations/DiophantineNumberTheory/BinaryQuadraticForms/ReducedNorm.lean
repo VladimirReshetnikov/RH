@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.PrincipalLevelReducedKey
+import IPRADerivations.DiophantineNumberTheory.BinaryQuadraticForms.ReducedKey
 
 /-! Recover the original integral norm coordinates from a collision
 of the reduced-form keys. -/

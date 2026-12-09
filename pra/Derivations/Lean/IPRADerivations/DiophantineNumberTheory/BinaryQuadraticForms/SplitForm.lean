@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.PrincipalLevelPositiveForm
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.PrincipalLevelSplitRoot
+import IPRADerivations.DiophantineNumberTheory.BinaryQuadraticForms.PositiveForm
+import IPRADerivations.DiophantineNumberTheory.BinaryQuadraticForms.SplitRoot
 
 /-! The computed split root supplies the original positive initial
 form for each prime selected at the principal conductor. -/

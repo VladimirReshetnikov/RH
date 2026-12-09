@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.PrincipalLevelReduction
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.PrincipalLevelSplitForm
+import IPRADerivations.DiophantineNumberTheory.BinaryQuadraticForms.Reduction
+import IPRADerivations.DiophantineNumberTheory.BinaryQuadraticForms.SplitForm
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.PrincipalLevelWindowNorm
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.PrimeReading
 

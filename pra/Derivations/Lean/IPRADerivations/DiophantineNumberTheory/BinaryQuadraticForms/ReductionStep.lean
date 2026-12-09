@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.PrincipalLevelPositiveForm
+import IPRADerivations.DiophantineNumberTheory.BinaryQuadraticForms.PositiveForm
 
 /-! One bounded Gauss reduction step on a represented prime. -/
 

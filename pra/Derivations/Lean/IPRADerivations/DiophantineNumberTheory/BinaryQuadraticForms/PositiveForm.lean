@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.PrincipalLevelCenteredForm
+import IPRADerivations.DiophantineNumberTheory.BinaryQuadraticForms.CenteredForm
 import IPRADerivations.DiophantineNumberTheory.Coprime
 
 /-! Positivity and initial representations for Gauss reduction with

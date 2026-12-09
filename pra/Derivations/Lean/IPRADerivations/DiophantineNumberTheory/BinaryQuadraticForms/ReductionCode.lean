@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.PrincipalLevelReductionStep
+import IPRADerivations.DiophantineNumberTheory.BinaryQuadraticForms.ReductionStep
 import IPRADerivations.Foundations.GuardedTotalization
 import IPRADerivations.Foundations.TupleRecursion
 
