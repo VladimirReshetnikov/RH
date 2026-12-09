@@ -79,35 +79,28 @@ def twistColumnLevel (q r b m : PTm n) : PTm n :=
   binaryLength (headCutoff r b)+(nameClock r b+columnBits q b m)
 
 theorem twist_clock_split (d s : PTm n) : Γ ⊢[PRAAx] twistPhaseClock d s ≐ two*s+twistPhaseClock d zero := by
-  unfold twistPhaseClock CharacterHalfTurnReadback.halfTurnClock CharacterRootPhaseCutoffs.phasePrecisionFloor
-  ipra_ring
+  unfold twistPhaseClock CharacterHalfTurnReadback.halfTurnClock CharacterRootPhaseCutoffs.phasePrecisionFloor; ipra_ring
 
 theorem relative_split (q s : PTm n) :
     Γ ⊢[PRAAx] relativeColumnPrecision q s ≐ relativeColumnPrecision q zero+s := by
-  unfold relativeColumnPrecision
-  ipra_ring
+  unfold relativeColumnPrecision; ipra_ring
 
 /-- **The twist phase clock fits under the head precision.** -/
 theorem twist_phase_fits (q d r b m : PTm n) (hb : Γ ⊢[PRAAx] le one b)
     (htw : Γ ⊢[PRAAx] le (two*columnBits q b m+twistPhaseClock d zero) r) :
     Γ ⊢[PRAAx] le (twistPhaseClock d (twistColumnLevel q r b m)) (headPrecision r b) := by
-  have room := precision_room r b hb
-  have h : Γ ⊢[PRAAx] le (two*(binaryLength (headCutoff r b)+(nameClock r b+columnBits q b m))+
-      twistPhaseClock d zero) (headPrecision r b) := by
-    ipra_le! with [room, htw]
-  exact le_congr (twist_clock_split d _).eqSymm (.eqRefl _) h
+  refine le_congr (twist_clock_split d _).eqSymm (.eqRefl _) ?_
+  unfold twistColumnLevel
+  ipra_le! with [precision_room r b hb, htw]
 
 /-- **The relative column precision fits under the head precision.** -/
 theorem relative_column_fits (q d r b m : PTm n) (hb : Γ ⊢[PRAAx] le one b)
     (htw : Γ ⊢[PRAAx] le (two*columnBits q b m+twistPhaseClock d zero) r)
     (hrel : Γ ⊢[PRAAx] le (relativeColumnPrecision q zero) r) :
     Γ ⊢[PRAAx] le (relativeColumnPrecision q (twistColumnLevel q r b m)) (headPrecision r b) := by
-  have room := precision_room r b hb
-  have hrs := name_clock_later (Γ := Γ) r b
-  have h : Γ ⊢[PRAAx] le (relativeColumnPrecision q zero+
-      (binaryLength (headCutoff r b)+(nameClock r b+columnBits q b m))) (headPrecision r b) := by
-    ipra_le! with [room, htw, hrel, hrs]
-  exact le_congr (relative_split q _).eqSymm (.eqRefl _) h
+  refine le_congr (relative_split q _).eqSymm (.eqRefl _) ?_
+  unfold twistColumnLevel
+  ipra_le! with [precision_room r b hb, htw, hrel, name_clock_later (Γ := Γ) r b]
 
 /-! ### The class error -/
 
@@ -127,37 +120,23 @@ theorem twist_class_small (q b r m : PTm n)
   let U := unit (m+two)
   let V := unit (succ (m+two))
   have hV : Γ ⊢[PRAAx] V ≐ U*two := pw_succ two (m+two)
-  have bits : Γ ⊢[PRAAx] le B (unit s*Q) :=
-    le_trans (cutoff_bits r b) (mul_le_mul_right Q (RationalClosure.succ_le_two_pow s))
-  have hX : Γ ⊢[PRAAx] le X (unit B) := (binary_length_correct X).andE₁
-  have pc : Γ ⊢[PRAAx] le ((Q*G)*V) (unit c) := pays (Q*G) (succ (m+two))
   -- the signed part
-  have s1 : Γ ⊢[PRAAx] le ((X*B)*(G*V)) ((unit B*(unit s*Q))*(G*V)) :=
-    mul_le_mul_right _ (Common.mul_le_mul hX bits)
-  have s2 : Γ ⊢[PRAAx] le ((unit B*unit s)*((Q*G)*V)) ((unit B*unit s)*unit c) := mul_le_mul_left _ pc
-  have eS : Γ ⊢[PRAAx] (unit B*unit s)*unit c ≐ unit s' :=
-    (congrMul (pw_add two B s).eqSymm (.eqRefl _)).eqTrans
-      ((pw_add two (B+s) c).eqSymm.eqTrans (congrAp2 powF (by ipra_ring : Γ ⊢[PRAAx] B+s+c ≐ B+(s+c)) (.eqRefl _)))
-  have e1 : Γ ⊢[PRAAx] (headCutoff r b*binaryLength (headCutoff r b))*(signedConst q b*unit (succ (m+two))) ≐
-      ((b*b*(b*b))*signedError q (headCutoff r b))*unit (succ (m+two)) := by
-    unfold signedError signedConst
-    ipra_ring
-  have e2 : Γ ⊢[PRAAx] (unit B*(unit s*Q))*(G*V) ≐ (unit B*unit s)*((Q*G)*V) := by ipra_ring
-  have part1 : Γ ⊢[PRAAx] le (((b*b*(b*b))*signedError q X)*V) (unit s') :=
-    le_congr e1 eS (le_trans (le_congr (.eqRefl _) e2 s1) s2)
+  have part1 : Γ ⊢[PRAAx] le (((b*b*(b*b))*signedError q X)*(U*two)) (unit s') := by
+    refine le_congr ((?_ : Γ ⊢[PRAAx] _ ≐ ((b*b*(b*b))*signedError q X)*V).eqTrans (congrMul (.eqRefl _) hV))
+      ((congrMul (pw_add two B s).eqSymm (.eqRefl _)).eqTrans
+        ((pw_add two (B+s) c).eqSymm.eqTrans (congrAp2 powF (by ipra_ring : Γ ⊢[PRAAx] B+s+c ≐ B+(s+c)) (.eqRefl _))))
+      (le_trans (le_congr (.eqRefl _) ?_
+          (mul_le_mul_right (G*V) (Common.mul_le_mul (binary_length_correct X).andE₁
+            (le_trans (cutoff_bits r b) (mul_le_mul_right Q (RationalClosure.succ_le_two_pow s))))))
+        (mul_le_mul_left (unit B*unit s) (pays (Q*G) (succ (m+two)))))
+    · dsimp only [X, B, G, V]; unfold signedError signedConst; ipra_ring
+    · dsimp only [B, V, unit]; ipra_ring
   -- the column part
-  have part2 : Γ ⊢[PRAAx] le (((b*b*(b*b))*columnError q)*V) (unit r) := le_trans (pays _ _) (unit_monotone hr)
-  have part1' : Γ ⊢[PRAAx] le (((b*b*(b*b))*signedError q X)*(U*two)) (unit s') :=
-    le_congr (congrMul (.eqRefl _) hV) (.eqRefl _) part1
-  have part2' : Γ ⊢[PRAAx] le (((b*b*(b*b))*columnError q)*(U*two)) (unit r) :=
-    le_congr (congrMul (.eqRefl _) hV) (.eqRefl _) part2
-  have total := add_le_add₂ (mul_le_mul_right (unit r) part1') (mul_le_mul_right (unit s') part2')
-  have eL : Γ ⊢[PRAAx] two*(twistClassError q b X r s'*U) ≐
-      ((b*b*(b*b))*signedError q X)*(U*two)*unit r+((b*b*(b*b))*columnError q)*(U*two)*unit s' := by
-    unfold twistClassError
-    ipra_ring
-  have eR : Γ ⊢[PRAAx] unit s'*unit r+unit r*unit s' ≐ two*(unit s'*unit r) := by ipra_ring
-  exact Common.mul_cancel_le Common.one_le_two (le_congr eL.eqSymm eR total)
+  have part2 : Γ ⊢[PRAAx] le (((b*b*(b*b))*columnError q)*(U*two)) (unit r) :=
+    le_congr (congrMul (.eqRefl _) hV) (.eqRefl _) (le_trans (pays _ _) (unit_monotone hr))
+  refine Common.mul_cancel_le Common.one_le_two ?_
+  unfold twistClassError
+  ipra_le! with [mul_le_mul_right (unit r) part1, mul_le_mul_right (unit s') part2]
 
 /-! ### The bridge error -/
 
@@ -169,11 +148,10 @@ def twistBridgeCap (q b T : PTm n) : PTm n :=
 `p ≥ binaryLength (twistBridgeCap q b T) + m + 2`. -/
 theorem twist_bridge_small (q a b j H T m p : PTm n) (hb : Γ ⊢[PRAAx] le one b)
     (h3 : Γ ⊢[PRAAx] le a (num 3*b)) (hp : Γ ⊢[PRAAx] le (binaryLength (twistBridgeCap q b T)+(m+two)) p) :
-    Γ ⊢[PRAAx] le (twistBridgeError q a b j H T*unit (m+two)) (unit p) := by
-  have c := cost_sum_bound T a b j (b*H) b hb hb h3
-  have e : Γ ⊢[PRAAx] le (twistBridgeError q a b j H T) (twistBridgeCap q b T) :=
-    mul_le_mul_left T (mul_le_mul_left _ (mul_le_mul_left _ (add_le_add_right two c)))
-  exact le_trans (mul_le_mul_right _ e) (le_trans (pays _ _) (unit_monotone hp))
+    Γ ⊢[PRAAx] le (twistBridgeError q a b j H T*unit (m+two)) (unit p) :=
+  le_trans (mul_le_mul_right _
+      (mul_le_mul_left T (mul_le_mul_left _ (mul_le_mul_left _ (add_le_add_right two (cost_sum_bound T a b j (b*H) b hb hb h3))))))
+    (le_trans (pays _ _) (unit_monotone hp))
 
 /-! ### The principal schedule -/
 
@@ -182,10 +160,8 @@ theorem principal_cutoff (r r₀ b : PTm n) (hb : Γ ⊢[PRAAx] le one b)
     (h : Γ ⊢[PRAAx] le (binaryLength (momentCutoff r₀ b zero)) r) :
     Γ ⊢[PRAAx] le (momentCutoff r₀ b zero) (headCutoff r b) := by
   let t := binaryLength (momentCutoff r₀ b zero)
-  have hR : Γ ⊢[PRAAx] le one (stride one b) := positive_product _ _ (Common.one_le_succ one) hb
-  have ht : Γ ⊢[PRAAx] le (unit t) (cutoff (stride one b) t) :=
-    unit_monotone (le_congr (Common.mul_one_right t) (.eqRefl _) (mul_le_mul_left t hR))
-  exact le_trans (binary_length_correct _).andE₁ (le_trans ht (head_cutoff_large r b t hb h))
+  refine le_trans (binary_length_correct _).andE₁ (le_trans (unit_monotone ?_) (head_cutoff_large r b t hb h))
+  unfold stride; ipra_le! with [mul_le_mul_left t hb]
 
 /-- **Moment clock under the head precision.** -/
 theorem principal_clock (r r₀ b : PTm n) (h : Γ ⊢[PRAAx] le (momentClock r₀ b zero) r) :

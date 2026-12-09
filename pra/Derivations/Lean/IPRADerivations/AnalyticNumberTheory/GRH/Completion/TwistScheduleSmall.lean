@@ -122,31 +122,27 @@ theorem level_column :
     Γ ⊢[PRAAx] le (binaryLength ((b*b*(b*b))*columnError q)+succ (m+two)) (twistPrecisionLevel q d b E W m r₀) :=
   le_trans (le_add_right _ _) (le_add_left _ _)
 
-theorem level_tail : Γ ⊢[PRAAx] le (twistTailLevel q b m) (twistPrecisionLevel q d b E W m r₀) :=
-  le_trans (le_trans (le_add_right _ _) (le_add_left _ _)) (le_add_left _ _)
+theorem level_tail : Γ ⊢[PRAAx] le (twistTailLevel q b m) (twistPrecisionLevel q d b E W m r₀) := by
+  unfold twistPrecisionLevel; ipra_le!
 
-theorem level_mass : Γ ⊢[PRAAx] le (binaryLength E) (twistPrecisionLevel q d b E W m r₀) :=
-  le_trans (le_trans (le_trans (le_add_right _ _) (le_add_left _ _)) (le_add_left _ _)) (le_add_left _ _)
+theorem level_mass : Γ ⊢[PRAAx] le (binaryLength E) (twistPrecisionLevel q d b E W m r₀) := by
+  unfold twistPrecisionLevel; ipra_le!
 
 theorem level_twist :
-    Γ ⊢[PRAAx] le (two*columnBits q b m+twistPhaseClock d zero) (twistPrecisionLevel q d b E W m r₀) :=
-  le_trans (le_trans (le_trans (le_trans (le_add_right _ _) (le_add_left _ _)) (le_add_left _ _))
-    (le_add_left _ _)) (le_add_left _ _)
+    Γ ⊢[PRAAx] le (two*columnBits q b m+twistPhaseClock d zero) (twistPrecisionLevel q d b E W m r₀) := by
+  unfold twistPrecisionLevel; ipra_le!
 
 theorem level_relative :
-    Γ ⊢[PRAAx] le (relativeColumnPrecision q zero) (twistPrecisionLevel q d b E W m r₀) :=
-  le_trans (le_trans (le_trans (le_trans (le_trans (le_add_right _ _) (le_add_left _ _)) (le_add_left _ _))
-    (le_add_left _ _)) (le_add_left _ _)) (le_add_left _ _)
+    Γ ⊢[PRAAx] le (relativeColumnPrecision q zero) (twistPrecisionLevel q d b E W m r₀) := by
+  unfold twistPrecisionLevel; ipra_le!
 
 theorem level_moment_cutoff :
-    Γ ⊢[PRAAx] le (binaryLength (momentCutoff r₀ b zero)) (twistPrecisionLevel q d b E W m r₀) :=
-  le_trans (le_trans (le_trans (le_trans (le_trans (le_trans (le_add_right _ _) (le_add_left _ _))
-    (le_add_left _ _)) (le_add_left _ _)) (le_add_left _ _)) (le_add_left _ _)) (le_add_left _ _)
+    Γ ⊢[PRAAx] le (binaryLength (momentCutoff r₀ b zero)) (twistPrecisionLevel q d b E W m r₀) := by
+  unfold twistPrecisionLevel; ipra_le!
 
 theorem level_moment_clock :
-    Γ ⊢[PRAAx] le (momentClock r₀ b zero) (twistPrecisionLevel q d b E W m r₀) :=
-  le_trans (le_trans (le_trans (le_trans (le_trans (le_trans (le_add_left _ _) (le_add_left _ _))
-    (le_add_left _ _)) (le_add_left _ _)) (le_add_left _ _)) (le_add_left _ _)) (le_add_left _ _)
+    Γ ⊢[PRAAx] le (momentClock r₀ b zero) (twistPrecisionLevel q d b E W m r₀) := by
+  unfold twistPrecisionLevel; ipra_le!
 
 end Levels
 
@@ -158,15 +154,9 @@ theorem combine_small {e D B U m : PTm n}
     (hc : Γ ⊢[PRAAx] le (e*unit (succ m)) (one*D)) (hp : Γ ⊢[PRAAx] le (B*unit (succ m)) U) :
     Γ ⊢[PRAAx] le ((e*U+(B*((zero+one)+zero))*D)*unit m) (one*(D*U)) := by
   have hs : Γ ⊢[PRAAx] unit (succ m) ≐ unit m*two := pw_succ two m
-  have c1 : Γ ⊢[PRAAx] le ((e*(unit m*two))*U) ((one*D)*U) :=
-    mul_le_mul_right U (le_congr (congrMul (.eqRefl e) hs) (.eqRefl _) hc)
-  have c2 : Γ ⊢[PRAAx] le ((B*(unit m*two))*D) (U*D) :=
-    mul_le_mul_right D (le_congr (congrMul (.eqRefl B) hs) (.eqRefl _) hp)
-  have S := add_le_add₂ c1 c2
-  have eL : Γ ⊢[PRAAx] (e*(unit m*two))*U+(B*(unit m*two))*D ≐ two*((e*U+(B*((zero+one)+zero))*D)*unit m) := by
-    ipra_ring
-  have eR : Γ ⊢[PRAAx] (one*D)*U+U*D ≐ two*(one*(D*U)) := by ipra_ring
-  exact Common.mul_cancel_le Common.one_le_two (le_congr eL eR S)
+  refine Common.mul_cancel_le Common.one_le_two ?_
+  ipra_le! with [mul_le_mul_right U (le_congr (congrMul (.eqRefl e) hs) (.eqRefl _) hc),
+    mul_le_mul_right D (le_congr (congrMul (.eqRefl B) hs) (.eqRefl _) hp)]
 
 /-! ### The combined statement -/
 
@@ -212,55 +202,40 @@ theorem mellin_against_twisted_small (g : Grid) (pM zM BM : PTm 1)
         (sum (nodeBody g pM zM BM) (panels g (pw E W) x) x))
       (qmul I (qsub (qadd (characterSum q J k z) (principalName q a b j H s₀)) (twistedCharacterSum q d J k z)))
       one (unit m) := by
-  intro k I z
+  intro k _I _z
   let p := headPrecision r b
-  let X := headCutoff r b
   let t := twistTailLevel q b (succ m)
   let s' := twistColumnLevel q r b (succ m)
   have hpr : Γ ⊢[PRAAx] le r p := head_precision_later r b
-  have lB := le_trans (level_bridge q d b E W (succ m) r₀) hr
-  have lC := le_trans (level_column q d b E W (succ m) r₀) hr
-  have lT : Γ ⊢[PRAAx] le t r := le_trans (level_tail q d b E W (succ m) r₀) hr
-  have lE := le_trans (level_mass q d b E W (succ m) r₀) hr
   have lTw := le_trans (level_twist q d b E W (succ m) r₀) hr
-  have lRel := le_trans (level_relative q d b E W (succ m) r₀) hr
-  have lMc := le_trans (level_moment_cutoff q d b E W (succ m) r₀) hr
-  have lMk := le_trans (level_moment_clock q d b E W (succ m) r₀) hr
   -- the derived hypotheses of `mellin_against_twisted_named`
   have hE : Γ ⊢[PRAAx] le one E := le_trans (unit_positive _) hEt
-  have hW : Γ ⊢[PRAAx] le one W := le_trans hb hWb
   have paidE : Γ ⊢[PRAAx] le E (unit (scalarAt pM x)) :=
     le_congr (.eqRefl _) (congrAp2 powF hP.eqSymm (.eqRefl two))
-      (le_trans (binary_length_correct E).andE₁ (unit_monotone (le_trans lE hpr)))
-  have hk : Γ ⊢[PRAAx] le (taylorStage r q J b) k := le_add_right _ _
-  have hk' : Γ ⊢[PRAAx] le (taylorStage r (q*d) J b) k := le_add_left _ _
-  have htw := twist_phase_fits q d r b (succ m) hb lTw
-  have hrel := relative_column_fits q d r b (succ m) hb lTw lRel
-  have hXm := principal_cutoff r r₀ b hb lMc
-  have hlm := principal_clock r r₀ b lMk
-  have hTt : Γ ⊢[PRAAx] le (cutoff (RawCharacterFractionalLogWeight.stride one b) t) (pw E W) :=
-    power_cutoff_large E W b t hWb hEt
-  have hXt : Γ ⊢[PRAAx] le (cutoff (RawCharacterFractionalLogWeight.stride one b) t) (headCutoff r b) :=
-    head_cutoff_large r b t hb lT
+      (le_trans (binary_length_correct E).andE₁
+        (unit_monotone (le_trans (le_trans (level_mass q d b E W (succ m) r₀) hr) hpr)))
   have main := mellin_against_twisted_named g pM zM BM r r₀ s₀ q d J k a b H j s' R E W x t hq hd ho hc hb
-    ha h3 hj hH hk hk' htw hrel hrs hXm hlm hE hW hR paidE zeroOffset hready cover gridPaid hP hZ hB hWb twist
-    modulus mesh horizon hT hTt hXt
+    ha h3 hj hH (le_add_right _ _) (le_add_left _ _) (twist_phase_fits q d r b (succ m) hb lTw)
+    (relative_column_fits q d r b (succ m) hb lTw (le_trans (level_relative q d b E W (succ m) r₀) hr)) hrs
+    (principal_cutoff r r₀ b hb (le_trans (level_moment_cutoff q d b E W (succ m) r₀) hr))
+    (principal_clock r r₀ b (le_trans (level_moment_clock q d b E W (succ m) r₀) hr))
+    hE (le_trans hb hWb) hR paidE zeroOffset hready cover gridPaid hP hZ hB hWb twist
+    modulus mesh horizon hT (power_cutoff_large E W b t hWb hEt)
+    (head_cutoff_large r b t hb (le_trans (level_tail q d b E W (succ m) r₀) hr))
   -- the four errors of the chain, at `m + 1`
-  have h₁ : Γ ⊢[PRAAx] le (quadratureError g BM q x*unit (succ m+two)) (sourceMass g.source x*E) :=
-    le_trans hEm (le_congr (one_mul E) (.eqRefl _) (mul_le_mul_right E (source_mass_positive _ x)))
-  have h₂ : Γ ⊢[PRAAx] le (twistBridgeError q a b j H (pw E W)*unit (succ m+two)) (unit p) :=
-    twist_bridge_small q a b j H (pw E W) (succ m) p hb h3 (le_trans lB hpr)
-  have h₃ : Γ ⊢[PRAAx] le (twistTailError q b*unit (succ m+two)) (unit t) := pays _ _
-  have h₄ : Γ ⊢[PRAAx] le (twistClassError q b X r s'*unit (succ m+two)) (unit s'*unit r) :=
-    twist_class_small q b r (succ m) lC
-  have chain := chain_small (succ m) _ _ _ _ _ _ _ _ h₁ h₂ h₃ h₄
-  have prin := principal_small b (succ m) r₀ hr₀
-  have hS1 : Γ ⊢[PRAAx] le one (sourceMass g.source x*E) := positive_product _ _ (source_mass_positive _ x) hE
-  have hD : Γ ⊢[PRAAx] le one (chainDen (sourceMass g.source x*E) (unit p) (unit t) (unit s'*unit r)) :=
-    positive_product _ _ (positive_product _ _ (positive_product _ _ hS1 (unit_positive p)) (unit_positive t))
-      (positive_product _ _ (unit_positive s') (unit_positive r))
-  exact distance_radius_mono _ _ _ _ _ _ (positive_product _ _ hD (unit_positive r₀)) (unit_positive m)
-    (combine_small chain prin) main
+  refine distance_radius_mono _ _ _ _ _ _ ?_ (unit_positive m)
+    (combine_small
+      (chain_small (succ m) _ _ _ _ _ _ _ _
+        (le_trans hEm (le_congr (one_mul E) (.eqRefl _) (mul_le_mul_right E (source_mass_positive _ x))))
+        (twist_bridge_small q a b j H (pw E W) (succ m) p hb h3
+          (le_trans (le_trans (level_bridge q d b E W (succ m) r₀) hr) hpr))
+        (pays (twistTailError q b) (succ m+two))
+        (twist_class_small q b r (succ m) (le_trans (level_column q d b E W (succ m) r₀) hr)))
+      (principal_small b (succ m) r₀ hr₀))
+    main
+  unfold chainDen
+  ipra_pos [source_mass_positive (Γ := Γ) g.source x, hE, unit_positive (Γ := Γ) p,
+    unit_positive (Γ := Γ) t, unit_positive (Γ := Γ) s', unit_positive (Γ := Γ) r, unit_positive (Γ := Γ) r₀]
 
 /-- **The same, with the precisions fixed.** `r₀ = s₀ = bl(b⁴) + m + 1` and
 `r = twistPrecisionLevel q d b E W (m+1) r₀`. -/
