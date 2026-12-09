@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedCharacterHarmonicRows
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.GaussianCommonDenominatorSum
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianCommonDenominatorSum
 
 /-! The weighted original character column over the literal retained
 prime-power cutoff compares to its exact progression numerator. -/

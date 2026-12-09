@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedPrincipalPoleTwoCutoff
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedCharacterPerronAggregate
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.GaussianRadiusIntegerGap
+import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianRadiusIntegerGap
 
 /-! Combine the actual Perron aggregates at the two comparator cutoffs
 and clear their shared harmonic denominator into the signed integer gap. -/

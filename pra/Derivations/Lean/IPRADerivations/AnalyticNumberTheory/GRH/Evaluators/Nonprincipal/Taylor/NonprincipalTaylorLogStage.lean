@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Taylor.NonprincipalTaylorWeightBounds
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.GaussianPeriodicSums
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianPeriodicSums
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CharacterMeanZeroTable
 
 /-!

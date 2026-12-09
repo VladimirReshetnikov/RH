@@ -1,7 +1,7 @@
 import IPRADerivations.Probability.Expectation
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Taylor.PrincipalTaylorCommonHead
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Bounds.PrincipalPoleAligned
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.GaussianPeriodicSums
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianPeriodicSums
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarticShellTail
 
 /-! Subtract the exact coprime density from the original principal

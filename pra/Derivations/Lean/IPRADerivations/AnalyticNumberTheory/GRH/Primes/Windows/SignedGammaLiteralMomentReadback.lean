@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.SignedGammaGeometricNormalization
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.SignedGammaGeometricWeights
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.GaussianCommonDenominatorSum
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianCommonDenominatorSum
 
 /-! The unsigned integer moment columns used by the signed gamma budget
 are exactly the power moments of the geometric normalization. -/

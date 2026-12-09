@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerGuardStage
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerCharactersPointwise
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianPointwiseDistanceSearch
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerClassSum
 import IPRADerivations.Analysis.Polynomials.Translation.GaussianInverseBinomialRows
 

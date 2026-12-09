@@ -1,7 +1,7 @@
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.Reciprocal.NonrealEulerRetainedFactorRows
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.Reciprocal.NonrealEulerProductFold
-import IPRADerivations.AnalyticNumberTheory.GRH.Euler.Reciprocal.NonrealEulerProductPerturbation
+import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.Estimates.GaussianNearUnitProductBound
 
 /-! The common finite Euler correction product uses the original masked
 tables, with one real weight clock for all three factors. -/

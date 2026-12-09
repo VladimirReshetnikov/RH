@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerHeadBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerLeftRows
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerTailSumTransfer
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.GaussianWeightedSumTransfer
 import IPRADerivations.DiophantineNumberTheory.KhinchinConvergence
 
 /-!

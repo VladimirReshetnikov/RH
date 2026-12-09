@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Characters.ChangedLevelExponentPacketValidity
 import IPRADerivations.AnalyticNumberTheory.Sieve.Weights.SieveWeightFacts
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Residue.UnitResiduePermutation
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CharacterCycleCancellation
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalUnitPermutation
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianCycleCancellation
 
 /-!
 # Exact residue translations of the scheduled character observations

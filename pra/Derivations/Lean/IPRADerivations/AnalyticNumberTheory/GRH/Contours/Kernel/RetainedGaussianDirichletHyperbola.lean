@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalMultiplesRange
 import IPRADerivations.Core.Reindex
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Kernel.RetainedGaussianZeroTail
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalZeroTail
 import IPRADerivations.Analysis.Polynomials.RootFinding.DominantTerms.DirectionSelection.GaussianDominantPairAlgebra
 
 /-! A rectangular sum of Gaussian Dirichlet divisor rows is the finite

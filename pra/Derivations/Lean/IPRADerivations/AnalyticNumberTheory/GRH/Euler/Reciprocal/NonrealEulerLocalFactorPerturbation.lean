@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.Reciprocal.NonrealEulerLocalFactors
-import IPRADerivations.AnalyticNumberTheory.GRH.Euler.Reciprocal.NonrealEulerUnitNormalization
+import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianUnitDiskNormalization
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalRoundedPower
 
 /-! Compare the actual two sampled character factors to a single

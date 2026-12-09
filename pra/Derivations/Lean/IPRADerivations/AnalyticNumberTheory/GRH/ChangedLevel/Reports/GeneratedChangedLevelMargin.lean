@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.GeneratedVertexRatioMargin
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.GaussianChangedLevelError
+import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianChangedLevelError
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.GaussianEulerFactorMargin
 import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.RightGridVertexMargin
 

@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianRationalAbel
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarticVariation
 
 /-!
@@ -26,82 +27,19 @@ open ComplexQuarticEvaluator (classCode finiteValue)
 
 variable {k : Nat} {Γ : List (Fm PTm k)}
 
-def productBody (c g : PTm 2) : PTm 2 := qmul c g
+abbrev productBody (c g : PTm 2) : PTm 2 := GaussianRationalAbel.productBody c g
 
-def dropBody (c g : PTm 2) : PTm 2 :=
-  qmul (sum c (succ (var 0)) (var 1)) (qsub g (inst2 g (succ (var 0)) (var 1)))
-
-@[simp] private theorem product_at (c g : PTm 2) (i x : PTm k) :
-    inst2 (productBody c g) i x = qmul (inst2 c i x) (inst2 g i x) := by simp [productBody, inst2]
+abbrev dropBody (c g : PTm 2) : PTm 2 := GaussianRationalAbel.dropBody c g
 
 @[simp] theorem drop_at (c g : PTm 2) (i x : PTm k) : inst2 (dropBody c g) i x =
-    qmul (sum c (succ i) x) (qsub (inst2 g i x) (inst2 g (succ i) x)) := by
-  change Syn.subst ![i,x] (dropBody c g) = _
-  simp only [dropBody, GaussianRationalHorner.subst_qmul, GaussianRationalFiniteSum.subst_sum,
-    GaussianRationalMetric.subst_qsub, subst_inst2, ConciseIPRA.PTm.subst_succ,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  rfl
-
-private def identity (c g : PTm 2) (x N : PTm k) : Fm PTm k :=
-  sum (productBody c g) N x ≐ qadd (qmul (sum c N x) (inst2 g N x)) (sum (dropBody c g) N x)
-
-ipra_subst identity [subst_inst2, GaussianRationalFiniteSum.subst_sum]
-
-private theorem interchange (a b c : PTm k) : Γ ⊢[PRAAx] qadd (qadd a b) c ≐ qadd (qadd a c) b :=
-  (qadd_associative _ _ _).eqTrans
-    ((qadd_congr (.eqRefl _) (qadd_commutative _ _)).eqTrans (qadd_associative _ _ _).eqSymm)
-
-private theorem difference_recover (a b c : PTm k) : Γ ⊢[PRAAx]
-    qadd (qmul a c) (qmul a (qsub b c)) ≐ qmul a b := by
-  let v := qmul a c
-  let w := qmul a b
-  have product : Γ ⊢[PRAAx] qmul a (qsub b c) ≐ qsub w v :=
-    (GaussianRationalRoundedPower.multiplication_difference a b c).eqSymm
-  have vz : Γ ⊢[PRAAx] qsub v qzero ≐ v := GaussianRationalReconstruction.qsub_zero_right _ (qmul_canonical _ _)
-  have wz : Γ ⊢[PRAAx] qsub w qzero ≐ w := GaussianRationalReconstruction.qsub_zero_right _ (qmul_canonical _ _)
-  exact (qadd_congr vz.eqSymm product).eqTrans ((qadd_commutative _ _).eqTrans
-    ((GaussianReconstructionRoots.difference_chain w v qzero).eqTrans wz))
-
-private theorem right_distribute (a b c : PTm k) : Γ ⊢[PRAAx]
-    qmul (qadd a b) c ≐ qadd (qmul a c) (qmul b c) :=
-  (qmul_commutative _ _).eqTrans ((GaussianRationalCoefficientScaling.qmul_add _ _ _).eqTrans
-    (qadd_congr (qmul_commutative _ _) (qmul_commutative _ _)))
-
-private theorem identity_zero (c g : PTm 2) (x : PTm k) : Γ ⊢[PRAAx] identity c g x zero := by
-  unfold identity
-  refine (GaussianRationalFiniteSum.sum_zero (productBody c g) x).eqTrans ?_
-  exact ((qadd_congr ((qmul_congr (GaussianRationalFiniteSum.sum_zero _ _) (.eqRefl _)).eqTrans (qmul_zero_left _)) (GaussianRationalFiniteSum.sum_zero _ _)).eqTrans
-    (qzero_add _ GaussianRationalSyntheticDivision.qzero_canonical)).eqSymm
-
-private theorem identity_step (c g : PTm 2) (x N : PTm k) (ih : Γ ⊢[PRAAx] identity c g x N) :
-    Γ ⊢[PRAAx] identity c g x (succ N) := by
-  unfold identity at ih ⊢
-  let A := sum c N x
-  let B := sum c (succ N) x
-  let v := inst2 g N x
-  let w := inst2 g (succ N) x
-  let C := sum (dropBody c g) N x
-  have next : Γ ⊢[PRAAx] qadd (qmul A v) (qmul (inst2 c N x) v) ≐ qmul B v :=
-    (right_distribute _ _ _).eqSymm.eqTrans (qmul_congr (GaussianRationalFiniteSum.sum_succ c N x).eqSymm (.eqRefl _))
-  have dropped : Γ ⊢[PRAAx] qadd C (qmul B (qsub v w)) ≐ sum (dropBody c g) (succ N) x :=
-    by simpa only [drop_at] using (GaussianRationalFiniteSum.sum_succ (Γ := Γ) (dropBody c g) N x).eqSymm
-  exact (GaussianRationalFiniteSum.sum_succ (productBody c g) N x).eqTrans ((qadd_congr ih (by rw [product_at]; exact .eqRefl _)).eqTrans
-    ((interchange _ _ _).eqTrans ((qadd_congr next (.eqRefl _)).eqTrans
-      ((qadd_congr (difference_recover B v w).eqSymm (.eqRefl _)).eqTrans
-        ((interchange _ _ _).eqTrans ((qadd_associative _ _ _).eqTrans (qadd_congr (.eqRefl _) dropped)))))))
-
-private theorem finite_abel (c g : PTm 2) (x N : PTm k) : Γ ⊢[PRAAx] identity c g x N := by
-  have all : Γ ⊢[PRAAx] .all (identity c g (Syn.shift x) (var 0)) := by
-    ipra_qfind [subst_identity]
-    · exact identity_zero c g x
-    · exact identity_step c g _ _ Prf.hyp0
-  simpa only [subst_identity,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE N
+    qmul (sum c (succ i) x) (qsub (inst2 g i x) (inst2 g (succ i) x)) :=
+  GaussianRationalAbel.drop_at c g i x
 
 /-- Finite summation by parts of the actual Gaussian rational folds. -/
 theorem finite_abel_eq (c g : PTm 2) (x N : PTm k) : Γ ⊢[PRAAx]
     sum (productBody c g) N x ≐
       qadd (qmul (sum c N x) (inst2 g N x)) (sum (dropBody c g) N x) :=
-  finite_abel c g x N
+  GaussianRationalAbel.finite_abel_eq c g x N
 
 /-- The exact character term read from the original evaluator data. -/
 def classBody : PTm 2 := ofGaussian (classCode (sndT (fstT (fstT (var 1)))) (succ (var 0))) one
@@ -146,12 +84,12 @@ theorem window_abel (start L K p m a b tpos tneg den : PTm k) :
       sum (productBody (offB classBody) (offB phaseBody)) L y := by
     refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
     simp only [Syn.shift, y, x, subst_pairT, ComplexQuarticEvaluator.subst_data]
-    rw [product_at]
+    rw [GaussianRationalAbel.product_at]
     exact ((offset_at _ _ _ _).eqTrans (factor_body_at _ _)).eqTrans
       (qmul_congr (offset_at _ _ _ _).eqSymm (offset_at _ _ _ _).eqSymm)
   exact ((GaussianRationalSyntheticDivision.qsub_congr spl (.eqRefl _)).eqTrans
     (GaussianRationalSyntheticDivision.qadd_sub_cancel _ _ (sum_canonical _ _ _))).eqTrans
-    (lift.eqTrans (finite_abel _ _ y L))
+    (lift.eqTrans (finite_abel_eq _ _ y L))
 
 /-- A complete character window with exact zero mean has no boundary contribution. -/
 theorem window_abel_zero_boundary (start L K p m a b tpos tneg den : PTm k)

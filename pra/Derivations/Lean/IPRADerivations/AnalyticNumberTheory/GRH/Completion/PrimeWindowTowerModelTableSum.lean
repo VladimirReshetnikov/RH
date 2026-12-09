@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerCharactersPointwise
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianPointwiseDistanceSearch
 import IPRADerivations.Analysis.Polynomials.Representation.GaussianRationalPolynomialBuffers
 
 /-!

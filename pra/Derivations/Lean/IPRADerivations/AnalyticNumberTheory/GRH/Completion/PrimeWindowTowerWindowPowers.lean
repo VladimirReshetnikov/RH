@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerTailSumDyadic
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerTailSumTransfer
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.GaussianWeightedSumTransfer
 import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Schedule.RetainedPrimePowerCoefficients
 import IPRADerivations.Foundations.PowerTactics
 

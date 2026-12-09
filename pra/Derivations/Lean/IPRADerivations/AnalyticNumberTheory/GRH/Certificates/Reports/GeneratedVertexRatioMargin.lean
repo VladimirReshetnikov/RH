@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.GeneratedVertexNormSamples
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.GaussianRatioProductMargin
+import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.Estimates.GaussianRatioProductMargin
 
 /-!
 # Selected margins for the actual generated vertex samples

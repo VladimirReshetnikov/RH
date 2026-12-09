@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.GaussianEulerCorrection
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.GaussianSampleMarginComparison
+import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.Estimates.GaussianSampleMarginComparison
 
 /-!
 # Unit-bounded observations of Euler factors

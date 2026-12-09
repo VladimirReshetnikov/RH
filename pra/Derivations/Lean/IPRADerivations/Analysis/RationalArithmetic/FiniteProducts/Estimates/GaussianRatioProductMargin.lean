@@ -1,6 +1,6 @@
 import IPRADerivations.Core.SelectedRatioProductMargin
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.GaussianSampleProductMargin
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.GaussianSampleMarginComparison
+import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.Estimates.GaussianSampleProductMargin
+import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.Estimates.GaussianSampleMarginComparison
 
 /-!
 # A lower margin for a selected Gaussian-rational sample
