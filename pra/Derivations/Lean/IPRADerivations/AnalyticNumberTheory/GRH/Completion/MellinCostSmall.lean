@@ -107,35 +107,28 @@ def precisionLevel (q b E W m : PTm n) : PTm n :=
 def columnLevel (q r b : PTm n) : PTm n := monus (headPrecision r b) (columnPrecision q zero)
 
 theorem level_bridge (q b E W m : PTm n) :
-    Γ ⊢[PRAAx] le (binaryLength (bridgeCap q b (pw E W))+(m+two)) (precisionLevel q b E W m) :=
-  add_le_add₂ (le_refl _) (le_trans (le_succ_self (m+two)) (le_trans (le_add_left _ (binaryLength E))
-    (le_trans (le_add_left _ (tailLevel q b m)) (le_trans (le_add_left _ (columnPrecision q zero))
-      (le_add_left _ (binaryLength (classCap q b)))))))
+    Γ ⊢[PRAAx] le (binaryLength (bridgeCap q b (pw E W))+(m+two)) (precisionLevel q b E W m) := by
+  unfold precisionLevel; ipra_le!
 
 theorem level_class (q b E W m : PTm n) :
-    Γ ⊢[PRAAx] le (binaryLength (classCap q b)+(columnPrecision q zero+succ (m+two))) (precisionLevel q b E W m) :=
-  le_trans (add_le_add₂ (le_refl _) (add_le_add₂ (le_refl _)
-    (le_trans (le_add_left _ (binaryLength E)) (le_add_left _ (tailLevel q b m)))))
-    (le_add_left _ (binaryLength (bridgeCap q b (pw E W))))
+    Γ ⊢[PRAAx] le (binaryLength (classCap q b)+(columnPrecision q zero+succ (m+two))) (precisionLevel q b E W m) := by
+  unfold precisionLevel; ipra_le!
 
-theorem level_tail (q b E W m : PTm n) : Γ ⊢[PRAAx] le (tailLevel q b m) (precisionLevel q b E W m) :=
-  le_trans (le_add_right _ _) (le_trans (le_add_left _ (columnPrecision q zero))
-    (le_trans (le_add_left _ (binaryLength (classCap q b))) (le_add_left _ (binaryLength (bridgeCap q b (pw E W))))))
+theorem level_tail (q b E W m : PTm n) : Γ ⊢[PRAAx] le (tailLevel q b m) (precisionLevel q b E W m) := by
+  unfold precisionLevel; ipra_le!
 
-theorem level_mass (q b E W m : PTm n) : Γ ⊢[PRAAx] le (binaryLength E) (precisionLevel q b E W m) :=
-  le_trans (le_add_right _ _) (le_trans (le_add_left _ (tailLevel q b m)) (le_trans (le_add_left _ (columnPrecision q zero))
-    (le_trans (le_add_left _ (binaryLength (classCap q b))) (le_add_left _ (binaryLength (bridgeCap q b (pw E W)))))))
+theorem level_mass (q b E W m : PTm n) : Γ ⊢[PRAAx] le (binaryLength E) (precisionLevel q b E W m) := by
+  unfold precisionLevel; ipra_le!
 
 /-! ### The four errors -/
 
 /-- **Bridge error.** `bridgeError·2^{m+2} ≤ 2^p` once `p ≥ bl(bridgeCap q b T) + m + 2`. -/
 theorem bridge_error_small (q a b j H T m p : PTm n) (hb : Γ ⊢[PRAAx] le one b)
     (h3 : Γ ⊢[PRAAx] le a (num 3*b)) (hp : Γ ⊢[PRAAx] le (binaryLength (bridgeCap q b T)+(m+two)) p) :
-    Γ ⊢[PRAAx] le (bridgeError q a b j H T*unit (m+two)) (unit p) := by
-  have c := cost_sum_bound T a b j (b*H) b hb hb h3
-  have e : Γ ⊢[PRAAx] le (bridgeError q a b j H T) (bridgeCap q b T) :=
-    mul_le_mul_left T (mul_le_mul_left _ (mul_le_mul_left _ (add_le_add_right two c)))
-  exact le_trans (mul_le_mul_right _ e) (le_trans (pays _ _) (unit_monotone hp))
+    Γ ⊢[PRAAx] le (bridgeError q a b j H T*unit (m+two)) (unit p) :=
+  le_trans (mul_le_mul_right _
+      (mul_le_mul_left T (mul_le_mul_left _ (mul_le_mul_left _ (add_le_add_right two (cost_sum_bound T a b j (b*H) b hb hb h3))))))
+    (le_trans (pays _ _) (unit_monotone hp))
 
 /-- **Class error.** At `s' = columnLevel q r b`, `classError·2^{m+2} ≤ 2^r·2^{s'}` once
 `r ≥ bl(classCap q b) + c(q) + m + 3`. -/
@@ -149,67 +142,44 @@ theorem class_error_small (q b r m : PTm n)
   let s' := columnLevel q r b
   let U := unit (m+two)
   let V := unit (succ (m+two))
-  have hcr : Γ ⊢[PRAAx] le c r := le_trans (le_trans (le_add_right c (succ (m+two))) (le_add_left _ _)) hr
-  have hcp : Γ ⊢[PRAAx] le c p := le_trans hcr (head_precision_later r b)
+  have hcp : Γ ⊢[PRAAx] le c p := le_trans (b := r) (by ipra_le!) (head_precision_later r b)
   have hV : Γ ⊢[PRAAx] V ≐ U*two := pw_succ two (m+two)
   have hA : Γ ⊢[PRAAx] le ((classCap q b*V)*unit c) (unit r) := by
-    have e1 := mul_le_mul_right (unit c) (pays (Γ := Γ) (classCap q b) (succ (m+two)))
-    have e2 : Γ ⊢[PRAAx] le ((binaryLength (classCap q b)+succ (m+two))+c) r :=
-      le_congr (by ipra_ring) (.eqRefl _) hr
-    exact le_trans e1 (le_congr (pw_add two _ _) (.eqRefl _) (unit_monotone e2))
-  have c1 : Γ ⊢[PRAAx] le (((b*b*(b*b))*(count q*num 3))*(U*two)) (unit r) := by
-    have h0 : Γ ⊢[PRAAx] le ((b*b*(b*b))*(count q*num 3)) (classCap q b) :=
-      mul_le_mul_left _ (mul_le_mul_right (num 3) (le_succ_self (count q)))
-    have h1 : Γ ⊢[PRAAx] le (((b*b*(b*b))*(count q*num 3))*V) ((classCap q b*V)*unit c) :=
-      le_trans (mul_le_mul_right V h0)
-        (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left _ (unit_positive c)))
-    exact le_congr (congrMul (.eqRefl _) hV) (.eqRefl _) (le_trans h1 hA)
+    refine le_trans (mul_le_mul_right (unit c) (pays (classCap q b) (succ (m+two))))
+      (le_congr (pw_add two _ _) (.eqRefl _) (unit_monotone ?_))
+    ipra_le!
+  have c1 : Γ ⊢[PRAAx] le (((b*b*(b*b))*(count q*num 3))*(U*two)) (unit r) :=
+    le_congr (congrMul (.eqRefl _) hV) (.eqRefl _)
+      (le_trans (le_trans (mul_le_mul_right V (by unfold classCap; ipra_le! :
+          Γ ⊢[PRAAx] le ((b*b*(b*b))*(count q*num 3)) (classCap q b)))
+        (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left _ (unit_positive c)))) hA)
   have c2 : Γ ⊢[PRAAx] le (((b*b*(b*b))*(X*(binaryLength X*num 3)))*(U*two)) (unit s') := by
-    have h0 : Γ ⊢[PRAAx] le ((b*b*(b*b))*num 3) (classCap q b) :=
-      mul_le_mul_left _ (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (num 3) (Common.one_le_succ (count q))))
-    have h1 : Γ ⊢[PRAAx] le ((((b*b*(b*b))*num 3)*V)*unit c) (unit r) :=
-      le_trans (mul_le_mul_right (unit c) (mul_le_mul_right V h0)) hA
-    have h2 : Γ ⊢[PRAAx] le (((((b*b*(b*b))*num 3)*V)*unit c)*(X*binaryLength X)) (unit p) :=
-      le_trans (mul_le_mul_right _ h1) (head_precision_pays r b)
-    have eq : Γ ⊢[PRAAx] ((((b*b*(b*b))*num 3)*V)*unit c)*(X*binaryLength X) ≐
-        unit c*(((b*b*(b*b))*(X*(binaryLength X*num 3)))*(U*two)) :=
-      (congrMul (congrMul (congrMul (.eqRefl _) hV) (.eqRefl _)) (.eqRefl _)).eqTrans (by ipra_ring)
-    have h3 : Γ ⊢[PRAAx] le (unit c*(((b*b*(b*b))*(X*(binaryLength X*num 3)))*(U*two))) (unit c*unit s') :=
-      le_congr eq (column_unit q p hcp).eqSymm h2
-    exact Common.mul_cancel_le (unit_positive c) h3
-  have total := add_le_add₂ (mul_le_mul_right (unit s') c1) (mul_le_mul_right (unit r) c2)
-  have eL : Γ ⊢[PRAAx] two*(classError q b X r s'*U) ≐
-      ((b*b*(b*b))*(count q*num 3))*(U*two)*unit s'+((b*b*(b*b))*(X*(binaryLength X*num 3)))*(U*two)*unit r := by
-    unfold classError
+    refine Common.mul_cancel_le (unit_positive c) (le_congr
+      ((congrMul (congrMul (congrMul (.eqRefl _) hV) (.eqRefl _)) (.eqRefl _)).eqTrans ?_)
+      (column_unit q p hcp).eqSymm
+      (le_trans (mul_le_mul_right _ (le_trans (mul_le_mul_right (unit c)
+        (mul_le_mul_right V (by unfold classCap; ipra_le! :
+          Γ ⊢[PRAAx] le ((b*b*(b*b))*num 3) (classCap q b)))) hA)) (head_precision_pays r b)))
     ipra_ring
-  have eR : Γ ⊢[PRAAx] unit r*unit s'+unit s'*unit r ≐ two*(unit r*unit s') := by ipra_ring
-  exact Common.mul_cancel_le Common.one_le_two (le_congr eL.eqSymm eR total)
+  refine Common.mul_cancel_le Common.one_le_two ?_
+  unfold classError
+  ipra_le! with [mul_le_mul_right (unit s') c1, mul_le_mul_right (unit r) c2]
 
 /-- **Chaining.** Four errors each at most `2^{-(m+2)}` give at most `2^{-m}`. -/
 theorem chain_small (m e₁ d₁ e₂ d₂ e₃ d₃ e₄ d₄ : PTm n)
     (h₁ : Γ ⊢[PRAAx] le (e₁*unit (m+two)) d₁) (h₂ : Γ ⊢[PRAAx] le (e₂*unit (m+two)) d₂)
     (h₃ : Γ ⊢[PRAAx] le (e₃*unit (m+two)) d₃) (h₄ : Γ ⊢[PRAAx] le (e₄*unit (m+two)) d₄) :
     Γ ⊢[PRAAx] le (chainNum e₁ d₁ e₂ d₂ e₃ d₃ e₄ d₄*unit m) (one*chainDen d₁ d₂ d₃ d₄) := by
-  have t₁ := mul_le_mul_right (d₂*d₃*d₄) h₁
-  have t₂ := mul_le_mul_right (d₁*d₃*d₄) h₂
-  have t₃ := mul_le_mul_right (d₁*d₂*d₄) h₃
-  have t₄ := mul_le_mul_right (d₁*d₂*d₃) h₄
-  have S := add_le_add₂ (add_le_add₂ (add_le_add₂ t₁ t₂) t₃) t₄
   have hU : Γ ⊢[PRAAx] unit (m+two) ≐ unit m*num 4 :=
     (pw_add two m two).eqTrans (congrMul (.eqRefl _) (pw_numeral 2 2))
-  have e : Γ ⊢[PRAAx] (e₁*unit (m+two))*(d₂*d₃*d₄)+(e₂*unit (m+two))*(d₁*d₃*d₄)+
-      (e₃*unit (m+two))*(d₁*d₂*d₄)+(e₄*unit (m+two))*(d₁*d₂*d₃) ≐
-      chainNum e₁ d₁ e₂ d₂ e₃ d₃ e₄ d₄*unit (m+two) := by
-    unfold chainNum
-    ipra_ring
-  have eL := e.eqTrans ((congrMul (.eqRefl _) hU).eqTrans
-    (by ipra_ring : Γ ⊢[PRAAx] chainNum e₁ d₁ e₂ d₂ e₃ d₃ e₄ d₄*(unit m*num 4) ≐
-      num 4*(chainNum e₁ d₁ e₂ d₂ e₃ d₃ e₄ d₄*unit m)))
-  have eR : Γ ⊢[PRAAx] d₁*(d₂*d₃*d₄)+d₂*(d₁*d₃*d₄)+d₃*(d₁*d₂*d₄)+d₄*(d₁*d₂*d₃) ≐
-      num 4*(one*chainDen d₁ d₂ d₃ d₄) := by
-    unfold chainDen
-    ipra_ring
-  exact Common.mul_cancel_le (Common.one_le_succ (num 3)) (le_congr eL eR S)
+  have h1' := le_congr (congrMul (.eqRefl e₁) hU) (.eqRefl _) h₁
+  have h2' := le_congr (congrMul (.eqRefl e₂) hU) (.eqRefl _) h₂
+  have h3' := le_congr (congrMul (.eqRefl e₃) hU) (.eqRefl _) h₃
+  have h4' := le_congr (congrMul (.eqRefl e₄) hU) (.eqRefl _) h₄
+  refine Common.mul_cancel_le (Common.one_le_succ (num 3)) ?_
+  unfold chainNum chainDen
+  ipra_le! with [mul_le_mul_right (d₂*d₃*d₄) h1', mul_le_mul_right (d₁*d₃*d₄) h2',
+    mul_le_mul_right (d₁*d₂*d₄) h3', mul_le_mul_right (d₁*d₂*d₃) h4']
 
 /-! ### The combined statement -/
 
@@ -256,39 +226,27 @@ theorem mellin_against_class_sum_small (g : Grid) (pM zM BM : PTm 1)
   intro p K X I
   let t := tailLevel q b m
   let s' := columnLevel q r b
-  let c := columnPrecision q zero
   have hpr : Γ ⊢[PRAAx] le r p := head_precision_later r b
   have lB := le_trans (level_bridge q b E W m) hr
   have lC := le_trans (level_class q b E W m) hr
   have lT : Γ ⊢[PRAAx] le t r := le_trans (level_tail q b E W m) hr
   have lE := le_trans (level_mass q b E W m) hr
-  have hcr : Γ ⊢[PRAAx] le c r :=
-    le_trans (le_trans (le_add_right c (succ (m+two))) (le_add_left _ _)) lC
   -- the derived hypotheses of `mellin_against_class_sum`
   have hE : Γ ⊢[PRAAx] le one E := le_trans (unit_positive _) hEt
   have hW : Γ ⊢[PRAAx] le one W := le_trans hb hWb
   have paidE : Γ ⊢[PRAAx] le E (unit (scalarAt pM x)) :=
     le_congr (.eqRefl _) (congrAp2 powF hP.eqSymm (.eqRefl two))
       (le_trans (binary_length_correct E).andE₁ (unit_monotone (le_trans lE hpr)))
-  have hcol : Γ ⊢[PRAAx] le (columnPrecision q s') (headPrecision r b) := column_fits q p (le_trans hcr hpr)
-  have hTt : Γ ⊢[PRAAx] le (cutoff (RawCharacterFractionalLogWeight.stride one b) t) (pw E W) :=
-    power_cutoff_large E W b t hWb hEt
-  have hXt : Γ ⊢[PRAAx] le (cutoff (RawCharacterFractionalLogWeight.stride one b) t) (headCutoff r b) :=
-    head_cutoff_large r b t hb lT
-  have main := mellin_against_class_sum g pM zM BM r q J k a b H j s' R E W x t hq hb ha h3 hj hH hk hcol
-    hE hW hR paidE zeroOffset hready cover gridPaid hP hZ hB hWb twist modulus mesh horizon hT hTt hXt
+  have main := mellin_against_class_sum g pM zM BM r q J k a b H j s' R E W x t hq hb ha h3 hj hH hk
+    (column_fits q p (le_trans (b := r) (by ipra_le!) hpr)) hE hW hR paidE zeroOffset hready cover gridPaid hP hZ hB
+    hWb twist modulus mesh horizon hT (power_cutoff_large E W b t hWb hEt) (head_cutoff_large r b t hb lT)
   -- the four errors
-  have h₁ : Γ ⊢[PRAAx] le (quadratureError g BM q x*unit (m+two)) (sourceMass g.source x*E) :=
-    le_trans hEm (le_congr (one_mul E) (.eqRefl _) (mul_le_mul_right E (source_mass_positive _ x)))
-  have h₂ : Γ ⊢[PRAAx] le (bridgeError q a b j H (pw E W)*unit (m+two)) (unit p) :=
-    bridge_error_small q a b j H (pw E W) m p hb h3 (le_trans lB hpr)
-  have h₃ : Γ ⊢[PRAAx] le (tailError q b*unit (m+two)) (unit t) := pays _ _
-  have h₄ : Γ ⊢[PRAAx] le (classError q b X r s'*unit (m+two)) (unit r*unit s') :=
-    class_error_small q b r m lC
-  have hS1 : Γ ⊢[PRAAx] le one (sourceMass g.source x*E) := positive_product _ _ (source_mass_positive _ x) hE
-  have hden : Γ ⊢[PRAAx] le one (chainDen (sourceMass g.source x*E) (unit p) (unit t) (unit r*unit s')) :=
-    positive_product _ _ (positive_product _ _ (positive_product _ _ hS1 (unit_positive p)) (unit_positive t))
-      (positive_product _ _ (unit_positive r) (unit_positive s'))
-  exact distance_radius_mono _ _ _ _ _ _ hden (unit_positive m) (chain_small m _ _ _ _ _ _ _ _ h₁ h₂ h₃ h₄) main
+  refine distance_radius_mono _ _ _ _ _ _ ?_ (unit_positive m) (chain_small m _ _ _ _ _ _ _ _
+    (le_trans hEm (le_congr (one_mul E) (.eqRefl _) (mul_le_mul_right E (source_mass_positive _ x))))
+    (bridge_error_small q a b j H (pw E W) m p hb h3 (le_trans lB hpr))
+    (pays (tailError q b) (m+two)) (class_error_small q b r m lC)) main
+  unfold chainDen
+  ipra_pos [source_mass_positive (Γ := Γ) g.source x, hE, unit_positive (Γ := Γ) p,
+    unit_positive (Γ := Γ) t, unit_positive (Γ := Γ) r, unit_positive (Γ := Γ) s']
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.MellinCostSmall

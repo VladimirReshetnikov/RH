@@ -61,14 +61,13 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- The integer ceiling of the `ℓ¹` norm is at most twice a Euclidean radius. -/
 theorem ceil_l1_le (z M : PTm n) (h : Γ ⊢[PRAAx] bounded z M one) :
-    Γ ⊢[PRAAx] le (GaussianGeneralFTAConstants.ceilL1 z) (two*M) := by
-  unfold GaussianGeneralFTAConstants.ceilL1
-  apply GaussianDescentClockArithmetic.ceiling_least _ _ _ (RationalArgmin.denominator_positive _)
-  have c := GaussianRationalMetric.comparison_to_cleared _ _ _ _ _ _
-    (GaussianGeneralFTAConstants.l1_natural_representation z)
-    (GaussianEuclideanDistanceName.fraction_represents (two*M) one (le_refl one))
-    (GaussianRationalL1Algebra.qL1_of_bounded z M one (le_refl one) h)
-  exact le_congr (one_mul _) (mul_comm _ _) c
+    Γ ⊢[PRAAx] le (GaussianGeneralFTAConstants.ceilL1 z) (two*M) :=
+  GaussianDescentClockArithmetic.ceiling_least _ _ _ (RationalArgmin.denominator_positive _)
+    (le_congr (one_mul _) (mul_comm _ _)
+      (GaussianRationalMetric.comparison_to_cleared _ _ _ _ _ _
+        (GaussianGeneralFTAConstants.l1_natural_representation z)
+        (GaussianEuclideanDistanceName.fraction_represents (two*M) one (le_refl one))
+        (GaussianRationalL1Algebra.qL1_of_bounded z M one (le_refl one) h)))
 
 /-- The computed disk `U f x` of a name is at most `2M + 2` once its zeroth sample has modulus
 at most `M`. -/
@@ -107,29 +106,24 @@ theorem exponent_radius_le (N a b : PTm n) (hN : Γ ⊢[PRAAx] le one N) (hb : �
     (h3 : Γ ⊢[PRAAx] le a (num 3*b)) :
     Γ ⊢[PRAAx] le (GaussianNameBounds.U RawCharacterNamedAnchorExponential.exponentF
       (RawCharacterNamedAnchorExponential.exponentData N (weightCoordinate a b))) (exponentCap N) := by
-  let t := binaryLength N
-  have s := NonprincipalHarmonicLogDyadicBound.named_exponent_sample_bounded (weightCoordinate a b) zero N t a b
-    hN (binary_length_correct N).andE₁ hb (GaussianDominantPairAlgebra.radius_bounded a b hb)
-  have hrad : Γ ⊢[PRAAx] le ((t*a)*one) ((num 3*t)*b) :=
-    le_congr (Common.mul_one_right _).eqSymm (by ipra_ring) (mul_le_mul_left t h3)
-  have s' := GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _ hb (le_refl one) hrad s
-  exact radius_le _ _ _ s'
+  refine radius_le _ _ _ (GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _ hb (le_refl one) ?_
+    (NonprincipalHarmonicLogDyadicBound.named_exponent_sample_bounded (weightCoordinate a b) zero N (binaryLength N) a b
+      hN (binary_length_correct N).andE₁ hb (GaussianDominantPairAlgebra.radius_bounded a b hb)))
+  ipra_le! with [mul_le_mul_left (binaryLength N) h3]
 
 /-- The weight name `N^{−a/b}` has computed disk at most `2·weightCap N + 2`. -/
 theorem weight_radius_le (N a b : PTm n) (hN : Γ ⊢[PRAAx] le one N) (hb : Γ ⊢[PRAAx] le one b)
     (h3 : Γ ⊢[PRAAx] le a (num 3*b)) :
     Γ ⊢[PRAAx] le (GaussianNameBounds.U RawCharacterNamedAnchorExponential.nameF (weightData N a b))
-      (two*weightCap N+two) := by
+      (two*weightCap N+two) :=
   let y := RawCharacterNamedAnchorExponential.exponentData N (weightCoordinate a b)
-  let R := GaussianNameBounds.U RawCharacterNamedAnchorExponential.exponentF y
-  have inp := GaussianGammaFiniteApproximantName.exponential_input _ y
-    (RawCharacterNamedAnchorExponential.exponent_regular N (weightCoordinate a b) hN)
-  have s := GaussianCyclicExponentialSamples.exponential_bound RawCharacterNamedAnchorExponential.exponentF R y zero inp
-  have three : Γ ⊢[PRAAx] le one (num 3) := Common.one_le_succ (num 2)
-  have grow : Γ ⊢[PRAAx] le (pw (num 3) R) (weightCap N) :=
-    pw_le_pw_exp three (exponent_radius_le N a b hN hb h3)
-  have s' := GaussianCoefficientNameBounds.bounded_radius_mono_one grow s
-  exact radius_le RawCharacterNamedAnchorExponential.nameF (weightData N a b) _ s'
+  radius_le RawCharacterNamedAnchorExponential.nameF (weightData N a b) _
+    (GaussianCoefficientNameBounds.bounded_radius_mono_one
+      (pw_le_pw_exp (Common.one_le_succ (num 2)) (exponent_radius_le N a b hN hb h3))
+      (GaussianCyclicExponentialSamples.exponential_bound RawCharacterNamedAnchorExponential.exponentF
+        (GaussianNameBounds.U RawCharacterNamedAnchorExponential.exponentF y) y zero
+        (GaussianGammaFiniteApproximantName.exponential_input _ y
+          (RawCharacterNamedAnchorExponential.exponent_regular N (weightCoordinate a b) hN))))
 
 /-! ### The row modulus -/
 
@@ -138,21 +132,16 @@ theorem row_cost_poly (N a b u v den : PTm n) (hN : Γ ⊢[PRAAx] le one N) (hb 
     (hd : Γ ⊢[PRAAx] le one den) (h3 : Γ ⊢[PRAAx] le a (num 3*b)) :
     Γ ⊢[PRAAx] le (rowCost N a b u v den) (rowBound N) := by
   have hph := phase_radius_le N u v den hN hd
-  have hw := weight_radius_le N a b hN hb h3
-  have h1 := mul_le_mul_left (num 3) hph
-  have h2 := add_le_add₂ hw hph
-  have all := add_le_add_right two (add_le_add₂ h1 (add_le_add_right one h2))
-  unfold rowCost GaussianNameArithmetic.multiplyModulus
-  exact le_congr (.eqRefl _) (by unfold rowBound; ipra_ring) all
+  exact le_congr (.eqRefl _) (by unfold rowBound; ipra_ring)
+    (add_le_add_right two (add_le_add₂ (mul_le_mul_left (num 3) hph)
+      (add_le_add_right one (add_le_add₂ (weight_radius_le N a b hN hb h3) hph))))
 
 /-- `rowBound` is monotone. -/
 theorem row_bound_mono {N M : PTm n} (h : Γ ⊢[PRAAx] le N M) :
-    Γ ⊢[PRAAx] le (rowBound N) (rowBound M) := by
-  have hl := GaussianRootScheduleOrder.binary_length_mono h
-  have he : Γ ⊢[PRAAx] le (exponentCap N) (exponentCap M) :=
-    add_le_add_right two (mul_le_mul_left two (mul_le_mul_left (num 3) hl))
-  have hw : Γ ⊢[PRAAx] le (weightCap N) (weightCap M) := pw_le_pw_exp (Common.one_le_succ (num 2)) he
-  exact add_le_add_right (num 37) (mul_le_mul_left two hw)
+    Γ ⊢[PRAAx] le (rowBound N) (rowBound M) :=
+  add_le_add_right (num 37) (mul_le_mul_left two (pw_le_pw_exp (Common.one_le_succ (num 2))
+    (add_le_add_right two (mul_le_mul_left two (mul_le_mul_left (num 3)
+      (GaussianRootScheduleOrder.binary_length_mono h))))))
 
 /-- One summand of `costSum`. -/
 theorem cost_body_le (T a b u v den i : PTm n) (hb : Γ ⊢[PRAAx] le one b) (hd : Γ ⊢[PRAAx] le one den)
@@ -167,11 +156,7 @@ theorem cost_sum_bound (T a b u v den : PTm n) (hb : Γ ⊢[PRAAx] le one b) (hd
     Γ ⊢[PRAAx] le (costSum T a b u v den) (T*rowBound T) := by
   unfold costSum
   apply sum_le_uniform_bound
-  refine .allI (.impI ?_)
-  have h3' : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift a) (num 3*Syn.shift b) := by
-    simpa only [Syn.shift,PTm.subst_mul,PTm.subst_num] using Order.shift_le h3
-  have key := cost_body_le (Syn.shift T) (Syn.shift a) (Syn.shift b) (Syn.shift u) (Syn.shift v) (Syn.shift den)
-    (var 0) (Order.shift_one_le hb).wk (Order.shift_one_le hd).wk h3'.wk Prf.hyp0
-  simpa only [costData,Syn.shift,subst_pairT,subst_rowBound] using key
+  ipra_enter [hi] with [hb, hd, h3] using [costData, subst_pairT, subst_rowBound]
+  exact cost_body_le _ _ _ _ _ _ (var 0) hb hd h3 hi
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.MellinCostRow
