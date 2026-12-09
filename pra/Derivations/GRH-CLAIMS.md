@@ -2880,6 +2880,20 @@ poles by sign as Landau's lemma does; (5) the window-to-Mellin bridge (`WindowBr
 failed floor of the principal function to `germTest`; (8) the two source floors at modulus 1; (9) the retained inputs
 at modulus 1 (vacuous); (10) the RH receiver.
 
+The form of the pole test (a design decision of 9 December 2026, from an analysis by inspection; not a formal result).
+The point test `germTest` asks that the germ of the continued transform be large at one point. A large value of one
+logarithmic derivative at one point does not make the sum over the characters large there: the other terms are not
+bounded and can cancel it. The pole test is therefore to be restated as a contour sum over a rectangle with rational
+vertices: for the split rational model, the rectangle sum of the combination of logarithmic derivatives is the full
+turn times `N_u − N_t` (the untwisted minus the twisted root counts inside, `crossingCount`), up to an explicit error,
+so nonnegativity of each untwisted contribution is syntactic and no cancellation is possible; the window's germ is a
+polynomial, whose rectangle sum is small. Object-level pieces already in the tree: the interior and exterior pole
+folds (`RetainedInteriorRootFold.constant_rectangle_against_turn`, `RetainedExteriorRootFold.exterior_box_tolerance`),
+`crossingCount`, the line marks of `RetainedRadiusMark`, and the Jensen count
+`CountedDiskBlaschkeCount.count_of_center`. Still inputs in this form: the agreement of the window with the model at
+the nodes of the contour, the twist choice (no twisted roots inside), and a root of the principal split inside the
+contour, to be taken from a failed root guard rather than a failed floor.
+
 ## Next steps
 
 1. `factorWordBound` (**done**): at a prime `p`, the distinct monic irreducible divisors of `X^m − 1`
