@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalDeterminantPrimeIntegral
 import IPRADerivations.Analysis.Polynomials.Products.RationalPolynomialProductGaussianEmbedding
-import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.InductTactics
 
 /-!
 # Rational codes with denominator one under the rational programs
@@ -127,19 +127,17 @@ theorem contribution_integer (P Q N M k i : PTm n)
     (hP : Γ ⊢[PRAAx] integerEntries P (succ N)) (hQ : Γ ⊢[PRAAx] integerEntries Q (succ M))
     (hi : Γ ⊢[PRAAx] lt i (succ N)) :
     Γ ⊢[PRAAx] denominatorOf (contribution P Q M k i) ≐ one := by
-  refine .orE (lt_or_le k i) ?_ ?_
-  · exact (denominator_congr (contribution_outside P Q M k i Prf.hyp0)).eqTrans integer_zero
-  · exact (denominator_congr (contribution_inside P Q M k i Prf.hyp0)).eqTrans
-      (integer_multiply _ _ (integer_entry_at P (succ N) i hP.wk hi.wk)
-        (padded_integer Q (succ M) (monus k i) hQ.wk))
+  ipra_cases lt_or_le k i as [hlt, hge] with [hP, hQ, hi]
+  · exact (denominator_congr (contribution_outside _ _ _ _ _ hlt)).eqTrans integer_zero
+  · exact (denominator_congr (contribution_inside _ _ _ _ _ hge)).eqTrans
+      (integer_multiply _ _ (integer_entry_at _ _ _ hP hi) (padded_integer _ _ _ hQ))
 
 /-- Every partial sum of a coefficient of the convolution of two integer lists is an integer. -/
 theorem coefficient_integer (P Q N M t k : PTm n)
     (hP : Γ ⊢[PRAAx] integerEntries P (succ N)) (hQ : Γ ⊢[PRAAx] integerEntries Q (succ M))
     (ht : Γ ⊢[PRAAx] le t (succ N)) :
     Γ ⊢[PRAAx] denominatorOf (coefficient P Q M t k) ≐ one := by
-  ipra_qfind_upto t with (denominatorOf (coefficient (Syn.shift P) (Syn.shift Q) (Syn.shift M)
-    (var 0) (Syn.shift k)) ≐ one)
+  ipra_induct_upto t
   · exact (denominator_congr (coefficient_zero P Q M k)).eqTrans integer_zero
   · ipra_step [ih, hlt] with [hP, hQ, ht]
     exact (denominator_congr (coefficient_succ _ _ _ _ _)).eqTrans
@@ -158,8 +156,7 @@ theorem product_integer (P Q N M k : PTm n)
 theorem horner_integer (C z L j : PTm n) (hC : Γ ⊢[PRAAx] integerEntries C L)
     (hz : Γ ⊢[PRAAx] denominatorOf z ≐ one) (hj : Γ ⊢[PRAAx] le j L) :
     Γ ⊢[PRAAx] denominatorOf (RationalPolynomialGaussianEmbedding.horner C z j) ≐ one := by
-  ipra_qfind_upto j with (denominatorOf (RationalPolynomialGaussianEmbedding.horner
-    (Syn.shift C) (Syn.shift z) (var 0)) ≐ one)
+  ipra_induct_upto j
   · exact (denominator_congr (RationalPolynomialGaussianEmbedding.horner_zero C z)).eqTrans integer_zero
   · ipra_step [ih, hlt] with [hC, hz, hj]
     exact (denominator_congr (RationalPolynomialGaussianEmbedding.horner_succ _ _ _)).eqTrans
