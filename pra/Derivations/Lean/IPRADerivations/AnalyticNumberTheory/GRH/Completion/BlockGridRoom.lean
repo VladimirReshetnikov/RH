@@ -78,9 +78,7 @@ theorem source_horizon_floor (s : Inputs) (q : PTm 1) (x : PTm n) :
 /-- The shared coarse floor is at least its first argument. -/
 theorem coarse_floor_ge (A Q K W demand : PTm n) :
     Γ ⊢[PRAAx] le A (sharedCoarseFloor A Q K W demand) := by
-  unfold sharedCoarseFloor coarseFloor
-  dsimp only
-  exact le_trans (le_add_right _ _) (le_add_right _ _)
+  unfold sharedCoarseFloor coarseFloor; exact le_trans (le_add_right _ _) (le_add_right _ _)
 
 /-! ### Readings of the frozen grid -/
 
@@ -91,8 +89,7 @@ theorem clock_at (g : Grid) (s₀ : Inputs) (F L : PTm 1) (x : PTm n) :
 
 theorem clock_le (g : Grid) (s₀ : Inputs) (F L : PTm 1) (x : PTm n) :
     Γ ⊢[PRAAx] le (scalarAt (chosenClock g s₀ F L) x) (scalarAt (frozenLog g s₀ F L) x) := by
-  rw [clock_at]
-  exact Common.monus_le_self _ _
+  rw [clock_at]; exact Common.monus_le_self _ _
 
 /-- **The scale of the frozen configuration is `2 ^ M`.** -/
 theorem frozen_scale_eq (g : Grid) (s₀ : Inputs) (F L : PTm 1) (x : PTm n) :
@@ -103,8 +100,8 @@ theorem frozen_scale_eq (g : Grid) (s₀ : Inputs) (F L : PTm 1) (x : PTm n) :
         (scalarAt (BlockGridChoice.scaleExponent g) x) :=
     chosen_scale_at _ _ x
   rw [read]
-  have both := representative_in_block (Γ := Γ) g F L x
-  exact chosen_scale_on_block _ _ _ (exponent_positive g x) both.andE₁ both.andE₂
+  exact chosen_scale_on_block _ _ _ (exponent_positive g x)
+    (representative_in_block g F L x).andE₁ (representative_in_block g F L x).andE₂
 
 /-! ### The guard `ready` -/
 
@@ -113,15 +110,10 @@ theorem frozen_ready (g : Grid) (s₀ : Inputs) (F L : PTm 1) (x : PTm n)
     (hq : Γ ⊢[PRAAx] le one (scalarAt s₀.leftModulus x))
     (hv : Γ ⊢[PRAAx] le one (scalarAt g.shiftDenominator x)) :
     Γ ⊢[PRAAx] sourceReady (frozenGrid g s₀ F L) x := by
-  have clock : Γ ⊢[PRAAx] le (scalarAt (frozenGrid g s₀ F L).gridClock x)
-      (scalarAt (frozenGrid g s₀ F L).logClock x) := clock_le g s₀ F L x
-  have mesh : Γ ⊢[PRAAx] scalarAt (frozenGrid g s₀ F L).source.mesh x ≐
-      GammaEulerConstantName.mesh (scalarAt (frozenGrid g s₀ F L).logClock x) := by
-    show Γ ⊢[PRAAx] scalarAt (GammaEulerConstantName.mesh (frozenLog g s₀ F L)) x ≐
-      GammaEulerConstantName.mesh (scalarAt (frozenLog g s₀ F L) x)
-    simp only [scalarAt, GammaEulerConstantName.subst_mesh]
-    exact .eqRefl _
-  exact .andI clock (.andI hq (.andI hv mesh))
+  refine .andI (clock_le g s₀ F L x) (.andI hq (.andI hv ?_))
+  show Γ ⊢[PRAAx] scalarAt (GammaEulerConstantName.mesh (frozenLog g s₀ F L)) x ≐
+    GammaEulerConstantName.mesh (scalarAt (frozenLog g s₀ F L) x)
+  simp only [scalarAt, GammaEulerConstantName.subst_mesh]; exact .eqRefl _
 
 /-! ### The guard `room` -/
 
@@ -132,35 +124,21 @@ theorem frozen_room_bound (g : Grid) (s₀ : Inputs) (F L : PTm 1) (d x : PTm n)
       (fact (scalarAt (frozenGrid g s₀ F L).source.horizon x)) := by
   let s := blockConfig (chosenGrid g s₀ F L) s₀ (representative g F L)
   let p := scalarAt (frozenLog g s₀ F L) x
-  let c := scalarAt (chosenClock g s₀ F L) x
-  let S := scalarAt (commonGrid s).denominator x
-  let H := scalarAt (harmonicHorizon s) x
-  let a := scalarAt s.geometry.scale x
-  have split : Γ ⊢[PRAAx] c+monus p c ≐ p := (eq_add_of_le (clock_le g s₀ F L x)).eqSymm
-  have powers : Γ ⊢[PRAAx] pw two c*pw two (monus p c) ≐ pw two p :=
-    (pw_add two c (monus p c)).eqSymm.eqTrans (congrAp2 powF split (.eqRefl two))
-  have shape : Γ ⊢[PRAAx] two*(pw two d*(pw two c*(num 4*pw two (monus p c)))) ≐
-      (num 4*(pw two c*pw two (monus p c)))*(pw two d*two) := by ipra_ring
   have lhs : Γ ⊢[PRAAx] two*(pw two d*(nodeDen (frozenGrid g s₀ F L) x*meshScale (frozenGrid g s₀ F L) x)) ≐
-      GammaEulerConstantName.mesh p*pw two (succ d) :=
-    shape.eqTrans (congrMul (congrMul (.eqRefl _) powers) (pw_succ two d).eqSymm)
-  have cube : Γ ⊢[PRAAx] le a (pw a (num 3)) := le_base_pw (Common.one_le_succ (num 2))
-  have coarse : Γ ⊢[PRAAx] le (pw a (num 3)) S :=
-    le_trans (coarse_floor_ge _ _ _ _ _) (coarse_grid_paid s x).andE₂.andE₂
-  have scale : Γ ⊢[PRAAx] le (pw two (scalarAt (blockNumber g F L) x)) S :=
-    le_congr (frozen_scale_eq g s₀ F L x) (.eqRefl _) (le_trans cube coarse)
-  have window : Γ ⊢[PRAAx] le (pw two (succ d)) (succ S) :=
-    le_trans (pw_le_pw_exp Common.one_le_two hd) (le_trans scale (le_succ_self S))
-  have mass : Γ ⊢[PRAAx] le (GammaEulerConstantName.mesh p*pw two (succ d))
-      (GammaEulerConstantName.mesh p*succ S) := mul_le_mul_left _ window
-  have left : Γ ⊢[PRAAx] le (GammaEulerConstantName.mesh p*succ S)
-      (scalarAt (sourceStages s s.leftModulus).arithmeticHorizon x) :=
-    source_horizon_floor s s.leftModulus x
-  have shared : Γ ⊢[PRAAx] le (scalarAt (sourceStages s s.leftModulus).arithmeticHorizon x) H :=
-    (harmonic_horizons_paid s x).andE₁
-  have total : Γ ⊢[PRAAx] le (GammaEulerConstantName.mesh p*pw two (succ d)) (fact H) :=
-    le_trans mass (le_trans left (le_trans shared (le_fact H)))
-  exact le_congr lhs.eqSymm (.eqRefl _) total
+      GammaEulerConstantName.mesh p*pw two (succ d) := by
+    show Γ ⊢[PRAAx] two*(pw two d*(pw two (scalarAt (chosenClock g s₀ F L) x)*
+      (num 4*pw two (monus p (scalarAt (chosenClock g s₀ F L) x))))) ≐ (num 4*pw two p)*pw two (succ d)
+    ipra_pow_eq with [(eq_add_of_le (clock_le g s₀ F L x)).eqSymm]
+  have scale : Γ ⊢[PRAAx] le (pw two (scalarAt (blockNumber g F L) x)) (scalarAt (commonGrid s).denominator x) := by
+    ipra_rw [← frozen_scale_eq g s₀ F L x]
+    exact le_trans (le_base_pw (Common.one_le_succ (num 2)))
+      (le_trans (coarse_floor_ge _ _ _ _ _) (coarse_grid_paid s x).andE₂.andE₂)
+  have window : Γ ⊢[PRAAx] le (pw two (succ d)) (succ (scalarAt (commonGrid s).denominator x)) :=
+    le_trans (by ipra_pow_le with [hd] : Γ ⊢[PRAAx] le (pw two (succ d)) (pw two (scalarAt (blockNumber g F L) x)))
+      (by ipra_le! with [scale])
+  exact le_congr lhs.eqSymm (.eqRefl _) (le_trans (mul_le_mul_left _ window)
+    (le_trans (source_horizon_floor s s.leftModulus x)
+      (le_trans (harmonic_horizons_paid s x).andE₁ (le_fact _))))
 
 /-- **The guard `room` of the frozen grid** at an argument floor `A` whose number of doublings is
 below the block number. -/

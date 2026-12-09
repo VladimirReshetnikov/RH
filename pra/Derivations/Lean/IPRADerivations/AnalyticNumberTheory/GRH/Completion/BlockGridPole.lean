@@ -87,18 +87,11 @@ theorem left_modulus_of_guard (g : Grid) (s₀ : Inputs) (Q : Fm PTm 1) (N x : P
     (guard : Γ ⊢[PRAAx] guardRows g Q N x) (pos : Γ ⊢[PRAAx] lt zero N) :
     Γ ⊢[PRAAx] le one (scalarAt s₀.leftModulus x) := by
   let k := integerCutoff g zero x
-  have row : Γ ⊢[PRAAx] lt zero N ⟶ Q.subst (fun _ => pairT k x) := by
-    simpa only [Fm.subst_imp, subst_lt, Fm.subst_subst, subst_pairT, subst_integerCutoff,
-      Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using guard.allE zero
-  have src : [Q.subst (fun _ => pairT k x)] ⊢[PRAAx]
-      (source (liftInputs s₀).leftModulus (liftInputs s₀).twist).subst (fun _ => pairT k x) :=
-    srcF.subst _
-  have first : [Q.subst (fun _ => pairT k x)] ⊢[PRAAx]
-      (le one (liftInputs s₀).leftModulus).subst (fun _ => pairT k x) := src.andE₁
+  have first := (srcF.subst (fun _ => pairT k x)).andE₁
   simp only [subst_le, PTm.subst_succ, PTm.subst_zero] at first
-  have opened : Γ ⊢[PRAAx] (Q.subst (fun _ => pairT k x) ⟶
-      le one (scalarAt (lift s₀.leftModulus) (pairT k x))) := (Prf.impI first).ofNil
-  exact le_congr (.eqRefl _) (agree_lift s₀.leftModulus k x) (opened.impE (row.impE pos))
+  exact le_congr (.eqRefl _) (agree_lift s₀.leftModulus k x) ((Prf.impI first).ofNil.impE
+    (Prf.impE (by simpa only [Fm.subst_imp, subst_lt, Fm.subst_subst, subst_pairT, subst_integerCutoff,
+      Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using guard.allE zero) pos))
 
 /-- **The staged pole contradiction on the chosen grid.** `block_pole_contradiction` for
 `chosenGrid g s₀ F L` and the representative `n₀ = 2 ^ (e M)`, with the six arithmetic guards
@@ -152,25 +145,16 @@ theorem chosen_pole_contradiction (g : Grid) (s₀ : Inputs) (F L M : PTm 1) (Q 
       (succ (two*(B+one))) one) :
     Γ ⊢[PRAAx] φ := by
   have hd : Γ ⊢[PRAAx] le (largestDoublings (chosenGrid g s₀ F L) s₀ (representative g F L) cap extra T P x)
-      (baseDoublings g (scalarAt F x) x) :=
-    base_doublings_mono (frozenGrid g s₀ F L) _ _ x hF
-  have below : Γ ⊢[PRAAx]
-      le (succ (largestDoublings (chosenGrid g s₀ F L) s₀ (representative g F L) cap extra T P x))
-        (scalarAt (blockNumber g F L) x) := by
-    rw [block_number_at]
-    exact Order.succ_le_succ (le_trans hd (le_add_right _ _))
-  have window : Γ ⊢[PRAAx] lt zero (largestWindow (frozenGrid g s₀ F L) cap extra T P x) :=
-    Common.one_le_mul _ _ (pw_one_le Common.one_le_two _) (pw_one_le Common.one_le_two _)
-  have hq : Γ ⊢[PRAAx] le one (scalarAt s₀.leftModulus x) :=
-    left_modulus_of_guard (frozenGrid g s₀ F L) s₀ Q _ x srcF guard window
+      (baseDoublings g (scalarAt F x) x) := base_doublings_mono (frozenGrid g s₀ F L) _ _ x hF
+  have below : Γ ⊢[PRAAx] le (succ (largestDoublings (chosenGrid g s₀ F L) s₀ (representative g F L) cap extra T P x))
+      (scalarAt (blockNumber g F L) x) := by
+    rw [block_number_at]; exact Order.succ_le_succ (le_trans hd (le_add_right _ _))
   exact block_pole_contradiction (chosenGrid g s₀ F L) s₀ (representative g F L) M Q phase cap extra G
     T P x B φ srcF srcG large hM scalar guard
-    (frozen_ready g s₀ F L x hq hv)
-    (frozen_room g s₀ F L _ x hu below)
-    (chosen_cutoff_cap g s₀ F L _ x hd)
-    (chosen_low g s₀ F L x)
-    (chosen_start_room g s₀ F L x)
-    (chosen_demand_room g s₀ F L _ x hd)
+    (frozen_ready g s₀ F L x (left_modulus_of_guard (frozenGrid g s₀ F L) s₀ Q _ x srcF guard
+      (Common.one_le_mul _ _ (pw_one_le Common.one_le_two _) (pw_one_le Common.one_le_two _))) hv)
+    (frozen_room g s₀ F L _ x hu below) (chosen_cutoff_cap g s₀ F L _ x hd)
+    (chosen_low g s₀ F L x) (chosen_start_room g s₀ F L x) (chosen_demand_room g s₀ F L _ x hd)
     germs overlap hC₀ initial hC hcan germ hP hc witness
 
 #print axioms left_modulus_of_guard

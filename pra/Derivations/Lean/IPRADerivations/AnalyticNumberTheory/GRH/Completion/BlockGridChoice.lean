@@ -140,8 +140,7 @@ theorem exponent_large (g : Grid) (x : PTm n) :
   exact le_add_right _ _
 
 theorem exponent_two (g : Grid) (x : PTm n) :
-    Γ ⊢[PRAAx] le two (scalarAt (scaleExponent g) x) :=
-  le_trans (le_of_eq_add (d := num 62499) (by ipra_ring)) (exponent_large g x)
+    Γ ⊢[PRAAx] le two (scalarAt (scaleExponent g) x) := by ipra_le! with [exponent_large g x]
 
 theorem exponent_positive (g : Grid) (x : PTm n) :
     Γ ⊢[PRAAx] le one (scalarAt (scaleExponent g) x) :=
@@ -149,19 +148,16 @@ theorem exponent_positive (g : Grid) (x : PTm n) :
 
 /-- The powers of two are strictly increasing. -/
 theorem pow_two_strict {a b : PTm n} (h : Γ ⊢[PRAAx] lt a b) :
-    Γ ⊢[PRAAx] lt (pw two a) (pw two b) := by
-  have one_two : Γ ⊢[PRAAx] lt one two := le_refl two
-  have step : Γ ⊢[PRAAx] lt (pw two a) (pw two (succ a)) :=
-    lt_congr (Common.mul_one_right _) (pw_succ two a).eqSymm
-      (Order.mul_lt_mul_left (pw_one_le Common.one_le_two a) one_two)
-  exact lt_of_lt_of_le step (pw_le_pw_exp Common.one_le_two h)
+    Γ ⊢[PRAAx] lt (pw two a) (pw two b) :=
+  lt_of_lt_of_le (lt_congr (Common.mul_one_right _) (pw_succ two a).eqSymm
+    (Order.mul_lt_mul_left (pw_one_le Common.one_le_two a) (le_refl two)))
+    (pw_le_pw_exp Common.one_le_two h)
 
 /-- The value of the representative is `2 ^ (e M)`. -/
 theorem representative_eq (g : Grid) (F L : PTm 1) (x : PTm n) :
     Γ ⊢[PRAAx] scalarAt (representative g F L) x ≐
       pw two (scalarAt (scaleExponent g) x*scalarAt (blockNumber g F L) x) := by
-  rw [representative_at]
-  exact .eqRefl _
+  rw [representative_at]; exact .eqRefl _
 
 /-- **The representative lies in the block of index `M`.** -/
 theorem representative_in_block (g : Grid) (F L : PTm 1) (x : PTm n) :
@@ -169,14 +165,8 @@ theorem representative_in_block (g : Grid) (F L : PTm 1) (x : PTm n) :
         (scalarAt (representative g F L) x) ⋏
       lt (scalarAt (representative g F L) x)
         (blockEnd (scalarAt (scaleExponent g) x) (scalarAt (blockNumber g F L) x)) := by
-  let e := scalarAt (scaleExponent g) x
-  let M := scalarAt (blockNumber g F L) x
-  have hN := representative_eq (Γ := Γ) g F L x
-  have exps : Γ ⊢[PRAAx] lt (e*M) (e*succ M) := by
-    have more : Γ ⊢[PRAAx] le (e*M+one) (e*M+e) := add_le_add_left (e*M) (exponent_positive g x)
-    exact le_congr (by ipra_ring) (by ipra_ring) more
-  exact .andI (le_congr (.eqRefl _) hN.eqSymm (le_refl _))
-    (lt_congr hN.eqSymm (.eqRefl _) (pow_two_strict exps))
+  ipra_rw [representative_eq g F L x]
+  exact .andI (le_refl _) (pow_two_strict (by ipra_le! with [exponent_positive g x]))
 
 /-- **The block index of the representative is `M`.** -/
 theorem index_eq (g : Grid) (s₀ : Inputs) (F L : PTm 1) (x : PTm n) :
@@ -190,23 +180,18 @@ theorem index_eq (g : Grid) (s₀ : Inputs) (F L : PTm 1) (x : PTm n) :
 /-- **The first node cutoff of the frozen grid is the representative.** -/
 theorem first_cutoff_eq (g : Grid) (s₀ : Inputs) (F L : PTm 1) (x : PTm n) :
     Γ ⊢[PRAAx] integerCutoff (frozenGrid g s₀ F L) zero x ≐ scalarAt (representative g F L) x := by
-  let c := scalarAt (chosenClock g s₀ F L) x
+  let b : PTm n := pw two (scalarAt (chosenClock g s₀ F L) x)
   let N := scalarAt (representative g F L) x
-  let b : PTm n := pw two c
-  let w := monus N two
-  have unfolded : integerCutoff (frozenGrid g s₀ F L) zero x =
-      succ (quo (b+(scalarAt (frozenGrid g s₀ F L).offset x+zero)) b) := rfl
-  rw [unfolded, offset_at]
-  have hb : Γ ⊢[PRAAx] b ≐ succ (pred b) := Common.pos_of_one_le (pw_one_le Common.one_le_two c)
-  have sum : Γ ⊢[PRAAx] b+(b*w+zero) ≐ b*succ w := by ipra_ring
-  have q : Γ ⊢[PRAAx] quo (b+(b*w+zero)) b ≐ succ w := Division.quo_eq_mul hb sum
+  show Γ ⊢[PRAAx] succ (quo (b+(scalarAt (frozenGrid g s₀ F L).offset x+zero)) b) ≐ N
+  rw [offset_at]
+  have q := Division.quo_eq_mul (Common.pos_of_one_le (by ipra_pow_le : Γ ⊢[PRAAx] le one b))
+    (by ipra_ring : Γ ⊢[PRAAx] b+(b*monus N two+zero) ≐ b*succ (monus N two))
   have big : Γ ⊢[PRAAx] le two N := by
-    have pos : Γ ⊢[PRAAx] le one (scalarAt (scaleExponent g) x*scalarAt (blockNumber g F L) x) :=
-      Common.one_le_mul _ _ (exponent_positive g x) (by rw [block_number_at]; exact Common.one_le_succ _)
-    exact le_congr (.eqRefl _) (representative_eq g F L x).eqSymm (le_base_pw pos)
-  have split : Γ ⊢[PRAAx] N ≐ two+w := eq_add_of_le big
-  have read : Γ ⊢[PRAAx] two+w ≐ succ (succ w) := by ipra_ring
-  exact (congrSucc q).eqTrans (read.eqSymm.eqTrans split.eqSymm)
+    ipra_rw [representative_eq g F L x]
+    exact le_base_pw (Common.one_le_mul _ _ (exponent_positive g x)
+      (by rw [block_number_at]; exact Common.one_le_succ _))
+  exact (congrSucc q).eqTrans ((by ipra_ring : Γ ⊢[PRAAx] succ (succ (monus N two)) ≐ two+monus N two).eqTrans
+    (eq_add_of_le big).eqSymm)
 
 /-! ### The block guards -/
 
@@ -214,11 +199,8 @@ theorem first_cutoff_eq (g : Grid) (s₀ : Inputs) (F L : PTm 1) (x : PTm n) :
 theorem chosen_low (g : Grid) (s₀ : Inputs) (F L : PTm 1) (x : PTm n) :
     Γ ⊢[PRAAx] le (blockLow (chosenGrid g s₀ F L) (representative g F L) x)
       (integerCutoff (frozenGrid g s₀ F L) zero x) := by
-  have start : Γ ⊢[PRAAx] blockLow (chosenGrid g s₀ F L) (representative g F L) x ≐
-      blockStart (scalarAt (scaleExponent g) x) (scalarAt (blockNumber g F L) x) :=
-    congrAp2 powF (congrMul (.eqRefl _) (index_eq g s₀ F L x)) (.eqRefl two)
-  exact le_congr start.eqSymm (first_cutoff_eq g s₀ F L x).eqSymm
-    (representative_in_block g F L x).andE₁
+  unfold blockLow; ipra_rw [index_eq g s₀ F L x, first_cutoff_eq g s₀ F L x]
+  exact (representative_in_block g F L x).andE₁
 
 /-- The block end of the representative is `2 ^ (e (M + 1))`. -/
 theorem high_eq (g : Grid) (s₀ : Inputs) (F L : PTm 1) (x : PTm n) :
@@ -231,34 +213,20 @@ block, because `e ≥ 2`. -/
 theorem chosen_start_room (g : Grid) (s₀ : Inputs) (F L : PTm 1) (x : PTm n) :
     Γ ⊢[PRAAx] lt (two*integerCutoff (frozenGrid g s₀ F L) zero x)
       (blockHigh (chosenGrid g s₀ F L) (representative g F L) x) := by
-  let e := scalarAt (scaleExponent g) x
-  let M := scalarAt (blockNumber g F L) x
-  have first : Γ ⊢[PRAAx] two*integerCutoff (frozenGrid g s₀ F L) zero x ≐ pw two (succ (e*M)) :=
-    (congrMul (.eqRefl two) ((first_cutoff_eq g s₀ F L x).eqTrans (representative_eq g F L x))).eqTrans
-      ((mul_comm _ _).eqTrans (pw_succ two (e*M)).eqSymm)
-  have exps : Γ ⊢[PRAAx] lt (succ (e*M)) (e*succ M) := by
-    have more : Γ ⊢[PRAAx] le (e*M+two) (e*M+e) := add_le_add_left (e*M) (exponent_two g x)
-    exact le_congr (by ipra_ring) (by ipra_ring) more
-  exact lt_congr first.eqSymm (high_eq g s₀ F L x).eqSymm (pow_two_strict exps)
+  ipra_rw [first_cutoff_eq g s₀ F L x, representative_eq g F L x, high_eq g s₀ F L x]
+  exact lt_congr ((mul_comm _ _).eqTrans (pw_succ two _).eqSymm).eqSymm (.eqRefl _)
+    (pow_two_strict (by ipra_le! with [exponent_two g x]))
 
 /-- **The guard `demandRoom`** for every number of doublings `d ≤ D(x)`. -/
 theorem chosen_demand_room (g : Grid) (s₀ : Inputs) (F L : PTm 1) (d x : PTm n)
     (hd : Γ ⊢[PRAAx] le d (baseDoublings g (scalarAt F x) x)) :
     Γ ⊢[PRAAx] le (succ d)
       (blockExponent (chosenGrid g s₀ F L) x*succ (blockIndex (chosenGrid g s₀ F L) (representative g F L) x)) := by
-  let e := scalarAt (scaleExponent g) x
-  let M := scalarAt (blockNumber g F L) x
-  have below : Γ ⊢[PRAAx] le (succ d) M := by
-    show Γ ⊢[PRAAx] le (succ d) (scalarAt (blockNumber g F L) x)
-    rw [block_number_at]
-    exact Order.succ_le_succ (le_trans hd (le_add_right _ _))
-  have scaled : Γ ⊢[PRAAx] le M (e*M) :=
-    le_congr (one_mul M) (.eqRefl _) (mul_le_mul_right M (exponent_positive g x))
-  have next : Γ ⊢[PRAAx] le (e*M) (e*succ M) := mul_le_mul_left e (le_succ_self M)
-  have read : Γ ⊢[PRAAx] e*succ M ≐
-      blockExponent (chosenGrid g s₀ F L) x*succ (blockIndex (chosenGrid g s₀ F L) (representative g F L) x) :=
-    congrMul (.eqRefl _) (congrSucc (index_eq g s₀ F L x)).eqSymm
-  exact le_congr (.eqRefl _) read (le_trans below (le_trans scaled next))
+  show Γ ⊢[PRAAx] le (succ d)
+    (scalarAt (scaleExponent g) x*succ (blockIndex (chosenGrid g s₀ F L) (representative g F L) x))
+  ipra_rw [index_eq g s₀ F L x]
+  have hM := mul_le_mul_right (succ (scalarAt (blockNumber g F L) x)) (exponent_positive (Γ := Γ) g x)
+  rw [block_number_at] at hM ⊢; ipra_le! with [hd, hM]
 
 /-- **The guard `cutoffCap`** for every number of doublings `d ≤ D(x)`: the last cutoff
 `n₀ + 2 ^ d` is at most the cap `n₀ + 2 ^ D`. -/
@@ -266,12 +234,9 @@ theorem chosen_cutoff_cap (g : Grid) (s₀ : Inputs) (F L : PTm 1) (d x : PTm n)
     (hd : Γ ⊢[PRAAx] le d (baseDoublings g (scalarAt F x) x)) :
     Γ ⊢[PRAAx] le (integerCutoff (frozenGrid g s₀ F L) zero x+pw two d)
       (scalarAt (chosenGrid g s₀ F L).source.cutoff x) := by
-  have read : scalarAt (chosenGrid g s₀ F L).source.cutoff x =
-      scalarAt (representative g F L) x+pw two (baseDoublings g (scalarAt F x) x) :=
-    cap_at g s₀ F L x
-  rw [read]
-  exact add_le_add₂ (le_congr (.eqRefl _) (first_cutoff_eq g s₀ F L x) (le_refl _))
-    (pw_le_pw_exp Common.one_le_two hd)
+  rw [show (chosenGrid g s₀ F L).source.cutoff = (frozenGrid g s₀ F L).source.cutoff from rfl, cap_at]
+  ipra_rw [first_cutoff_eq g s₀ F L x]
+  exact add_le_add_left _ (by ipra_pow_le with [hd])
 
 #print axioms first_cutoff_eq
 #print axioms chosen_low
