@@ -51,7 +51,6 @@ open AnchoredChainGrid (anchorGrid)
 open OneBlockJoin (joinGrid joinAnchor joinStage)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
 
 /-- **The kernel numerator of the stage `t`**: `J_t = (T u w) · 2v ∸ t · u w`. -/
 theorem join_kernel_numerator (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (t x : PTm n) :
@@ -60,12 +59,9 @@ theorem join_kernel_numerator (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (t x : 
           (two*scalarAt g.shiftDenominator x))
         (t*(scalarAt g.shiftNumerator x*scalarAt g.kernelDenominator x)) := by
   have h := kernel_numerator_at (Γ := Γ) (anchorGrid (joinGrid g s₀ c T P) (joinAnchor g s₀ c T P)) t x
-  have e : scalarAt (anchorGrid (joinGrid g s₀ c T P) (joinAnchor g s₀ c T P)).kernelNumerator x =
-      scalarAt T x*(scalarAt g.shiftNumerator x*scalarAt g.kernelDenominator x) := by
-    show scalarAt (T*(g.shiftNumerator*g.kernelDenominator)) x = _
-    simp only [scalarAt, PTm.subst_mul]
-  rw [e] at h
-  exact h
+  rwa [show scalarAt (anchorGrid (joinGrid g s₀ c T P) (joinAnchor g s₀ c T P)).kernelNumerator x =
+    scalarAt T x*(scalarAt g.shiftNumerator x*scalarAt g.kernelDenominator x) from by
+      show scalarAt (T*(g.shiftNumerator*g.kernelDenominator)) x = _; simp only [scalarAt, PTm.subst_mul]] at h
 
 /-- **The kernel denominator of every stage**: `W = w · 2v`. -/
 theorem join_kernel_denominator (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (t x : PTm n) :
@@ -85,28 +81,21 @@ theorem join_initial_exponent (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (x : PT
 theorem final_arith (J Tx u w v : PTm n) (hv : Γ ⊢[PRAAx] le one v)
     (hJ : Γ ⊢[PRAAx] J ≐ monus ((Tx*(u*w))*(two*v)) (Tx*(u*w))) :
     Γ ⊢[PRAAx] (J+Tx*(u*w) ≐ (Tx*(u*w))*(two*v)) ⋏ le ((Tx*u)*(w*(two*v))) (two*J) := by
-  have hA : Γ ⊢[PRAAx] le (Tx*(u*w)) ((Tx*(u*w))*(two*v)) := by ipra_le 𝔞 Tx*𝔞 u*𝔞 w*(2*sl hv+1)
   have e : Γ ⊢[PRAAx] J+Tx*(u*w) ≐ (Tx*(u*w))*(two*v) :=
-    (congrAdd hJ (.eqRefl _)).eqTrans ((add_comm _ _).eqTrans (eq_add_of_le hA).eqSymm)
-  refine .andI e ?_
-  ipra_le 𝔞 Tx*𝔞 u*𝔞 w*2*sl hv with 2*natEq e
+    (congrAdd hJ (.eqRefl _)).eqTrans ((add_comm _ _).eqTrans (eq_add_of_le (by ipra_le! with [hv])).eqSymm)
+  exact .andI e (by ipra_le! with [hv, e])
 
 theorem right_arith (J W Tx u w v : PTm n)
     (e : Γ ⊢[PRAAx] J+Tx*(u*w) ≐ (Tx*(u*w))*(two*v)) (eW : Γ ⊢[PRAAx] W ≐ w*(two*v))
     (hTu : Γ ⊢[PRAAx] le (two*v+two*u+Tx*u) (Tx*u*(two*v))) :
     Γ ⊢[PRAAx] le (W*v+u*W) (J*v) := by
-  have goal : Γ ⊢[PRAAx] le ((w*(two*v))*v+u*(w*(two*v))) (J*v) := by
-    ipra_le 𝔞 v*𝔞 w*sl hTu with 𝔞 v*natEq e
-  exact le_congr (congrAdd (congrMul eW.eqSymm (.eqRefl v)) (congrMul (.eqRefl _) eW.eqSymm)) (.eqRefl _) goal
+  ipra_le! with [e, eW, hTu]
 
 theorem left_arith (J W Tx u w v : PTm n) (hv : Γ ⊢[PRAAx] le one v) (hw : Γ ⊢[PRAAx] le one w)
     (e : Γ ⊢[PRAAx] J+Tx*(u*w) ≐ (Tx*(u*w))*(two*v)) (eW : Γ ⊢[PRAAx] W ≐ w*(two*v))
     (hTu : Γ ⊢[PRAAx] le (succ (Tx*u*(two*v))) (two*v+two*u+Tx*u)) :
     Γ ⊢[PRAAx] le (succ (J*v)) (W*v+u*W) := by
-  have hvw : Γ ⊢[PRAAx] le one (v*w) := Common.one_le_mul _ _ hv hw
-  have goal : Γ ⊢[PRAAx] le (succ (J*v)) ((w*(two*v))*v+u*(w*(two*v))) := by
-    ipra_le 𝔞 v*𝔞 w*sl hTu+sl hvw with -𝔞 v*natEq e
-  exact le_congr (.eqRefl _) (congrAdd (congrMul eW.eqSymm (.eqRefl v)) (congrMul (.eqRefl _) eW.eqSymm)) goal
+  ipra_le! with [Common.one_le_mul _ _ hv hw, e, eW, hTu]
 
 /-! ### The last stage of the joined grid -/
 

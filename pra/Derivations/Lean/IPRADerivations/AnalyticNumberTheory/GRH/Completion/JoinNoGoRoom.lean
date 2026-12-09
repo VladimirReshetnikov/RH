@@ -57,7 +57,6 @@ open JoinNoGoMass (kernelFloor)
 open JoinNoGoCap (massWindow massExponent join_cap_false)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
 
 /-! ### Arithmetic (free variables) -/
 
@@ -66,11 +65,11 @@ theorem room_of_exponent (B R L k : PTm n) (hL : Γ ⊢[PRAAx] le (succ (two*(B+
     (h : Γ ⊢[PRAAx] le (L+k+num 2) (quo R two)) :
     Γ ⊢[PRAAx] le (succ (two*(B+one))*(pw two (quo R two+num 3)*pw two k)) (two*pw two R) := by
   have hexp : Γ ⊢[PRAAx] le (L+(quo R two+num 3)+k) (succ R) := by
-    ipra_le sl h+sl (Division.mul_quo_le (Γ := Γ) (x := R) (.eqRefl _) : Γ ⊢[PRAAx] le (two*quo R two) R)
+    ipra_le! with [h, (Division.mul_quo_le (Γ := Γ) (x := R) (.eqRefl _) : Γ ⊢[PRAAx] le (two*quo R two) R)]
   refine le_trans (mul_le_mul_right _ hL) ?_
   have hp := pw_le_pw_exp Common.one_le_two hexp
   ipra_rw [pw_add two (L+(quo R two+num 3)) k, pw_add two L (quo R two+num 3), pw_succ two R] at hp
-  ipra_le sl hp
+  ipra_le! with [hp]
 
 /-- **The half anchor is large**: `L + k + 2 ≤ q` from `R ≤ 2q + 1`, `R + 1 = e M`, `e ≥ 62501`,
 `M ≥ 3 + 2F`, `L ≤ F`, `k + 3 ≤ F`. -/
@@ -79,8 +78,7 @@ theorem half_large (R q e M F L k : PTm n) (hq : Γ ⊢[PRAAx] le R (succ (two*q
     (hLF : Γ ⊢[PRAAx] le L F) (hk : Γ ⊢[PRAAx] le (k+num 3) F) :
     Γ ⊢[PRAAx] le (L+k+num 2) q :=
   Common.mul_cancel_le Common.one_le_two
-    (by ipra_le sl hq+sl he*𝔞 M+62501*sl hM+2*sl hLF+2*sl hk+124998*𝔞 F+187503 with natEq hR :
-      Γ ⊢[PRAAx] le (two*(L+k+num 2)) (two*q))
+    (by ipra_le! with [hq, hR, he, hM, hLF, hk] : Γ ⊢[PRAAx] le (two*(L+k+num 2)) (two*q))
 
 /-! ### The joined grid -/
 
@@ -91,19 +89,15 @@ theorem join_room (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (x k : PTm n)
     (hk : Γ ⊢[PRAAx] le (k+num 3) (scalarAt (joinBound g c T P) x)) :
     Γ ⊢[PRAAx] le (succ (two*(capAt c x+one))*(pw two (massExponent g s₀ c T P x)*pw two k))
       (two*pw two (scalarAt (joinAnchor g s₀ c T P) x)) := by
-  let Fp := joinBound g c T P
-  let F := scalarAt Fp x
+  let Fp := joinBound g c T P; let F := scalarAt Fp x
   let g₁ := OneBlockChoice.orderGrid (saturatedGrid g T) Fp
   let L₁ := OneBlockChoice.oneFloor (saturatedGrid g T) (joinInputs g s₀ c T P) Fp
-  let e := scalarAt (BlockGridChoice.scaleExponent g₁) x
-  let M := scalarAt (BlockGridChoice.blockNumber g₁ Fp L₁) x
-  let R := scalarAt (joinAnchor g s₀ c T P) x
-  let B := capAt c x
-  let L := binaryLength (two*(two*(B+one)))
-  let fd := firstDemand g c T P x
+  let e := scalarAt (BlockGridChoice.scaleExponent g₁) x; let M := scalarAt (BlockGridChoice.blockNumber g₁ Fp L₁) x
+  let R := scalarAt (joinAnchor g s₀ c T P) x; let B := capAt c x
+  let L := binaryLength (two*(two*(B+one))); let fd := firstDemand g c T P x
   -- `2B + 3 ≤ 2^L`
   have hL : Γ ⊢[PRAAx] le (succ (two*(B+one))) (pw two L) :=
-    le_trans (by ipra_le 2*𝔞 B+1) (binary_length_correct _).andE₁
+    le_trans (by ipra_le!) (binary_length_correct (two*(two*(B+one)))).andE₁
   -- `L ≤ F`: the demand bound is `32 τ + p₀` with `τ ≥ L`
   have hτ : Γ ⊢[PRAAx] le L (ActualScheduleClock.tail (constantCap c) (pred zero) fd x) := by
     show Γ ⊢[PRAAx] le L (ActualLaplaceStep.stepTail (inst2 (constantCap c) (pred zero) x) (fd+two))
@@ -112,30 +106,28 @@ theorem join_room (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (x k : PTm n)
   have hLF : Γ ⊢[PRAAx] le L F := by
     rw [show F = num 32*ActualScheduleClock.tail (constantCap c) (pred zero) fd x+fd from by
       dsimp only [F, Fp, joinBound]; rw [BlockNodesGuard.demand_at]; rfl]
-    exact le_trans hτ (by ipra_le 31*𝔞 (ActualScheduleClock.tail (constantCap c) (pred zero) fd x)+𝔞 fd)
+    ipra_le! with [hτ]
   -- the block number `M ≥ 3 + 2F`
-  have hupos : Γ ⊢[PRAAx] succ (pred (scalarAt g.shiftNumerator x)) ≐ scalarAt g.shiftNumerator x :=
-    ActualScheduleWindow.succ_pred hu
   have hquo : Γ ⊢[PRAAx] le (two*F) (quo (two*F*scalarAt g.shiftDenominator x)
       (succ (pred (scalarAt g.shiftNumerator x)))) :=
     Division.le_quo_of_mul_le (.eqRefl _)
-      (le_congr (congrMul hupos.eqSymm (.eqRefl _)) (.eqRefl _)
-        (by ipra_le 2*𝔞 F*sl huv : Γ ⊢[PRAAx] le (scalarAt g.shiftNumerator x*(two*F))
+      (le_congr (congrMul (ActualScheduleWindow.succ_pred hu).eqSymm (.eqRefl _)) (.eqRefl _)
+        (by ipra_le! with [huv] : Γ ⊢[PRAAx] le (scalarAt g.shiftNumerator x*(two*F))
           (two*F*scalarAt g.shiftDenominator x)))
   have hM : Γ ⊢[PRAAx] le (num 3+two*F) M := by
     show Γ ⊢[PRAAx] le (num 3+two*F) (scalarAt (BlockGridChoice.blockNumber g₁ Fp L₁) x)
     rw [BlockGridChoice.block_number_at]
     show Γ ⊢[PRAAx] le (num 3+two*F) (succ (two+quo (two*F*scalarAt g.shiftDenominator x)
       (succ (pred (scalarAt g.shiftNumerator x)))+scalarAt L₁ x))
-    ipra_le sl hquo+𝔞 (scalarAt L₁ x)
+    ipra_le! with [hquo]
   -- the anchor `R = e M - 1`
   have he : Γ ⊢[PRAAx] le (num 62501) e := BlockGridChoice.exponent_large g₁ x
   have hR : Γ ⊢[PRAAx] succ R ≐ e*M := by
     dsimp only [R]; rw [AnchoredChainFrozen.frozen_anchor_at]
-    exact ActualScheduleWindow.succ_pred (Common.one_le_mul _ _ (by ipra_le sl he+62500) (by ipra_le sl hM+2+2*𝔞 F))
-  have hq : Γ ⊢[PRAAx] le R (succ (two*quo R two)) := by
-    ipra_le sl (Division.lt_mul_succ_quo (x := R) (.eqRefl _) : Γ ⊢[PRAAx] le (succ R) (two*succ (quo R two)))
-  exact room_of_exponent B R L k hL (half_large R (quo R two) e M F L k hq hR he hM hLF hk)
+    exact ActualScheduleWindow.succ_pred (Common.one_le_mul _ _ (by ipra_le! with [he]) (by ipra_le! with [hM]))
+  exact room_of_exponent B R L k hL (half_large R (quo R two) e M F L k
+    (by ipra_le! with [(Division.lt_mul_succ_quo (Γ := Γ) (x := R) (.eqRefl _) :
+      Γ ⊢[PRAAx] le (succ R) (two*succ (quo R two)))]) hR he hM hLF hk)
 
 /-- **The stage-zero no-go of the joined grid.** The hypotheses (i) of `one_block_contradiction`
 with `hv`, the stage-zero germ data and `initial`, a kernel floor `κ_i ≥ 2^(-k)` on the first
