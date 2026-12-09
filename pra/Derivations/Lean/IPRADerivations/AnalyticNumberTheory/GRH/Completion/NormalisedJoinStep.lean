@@ -104,8 +104,7 @@ theorem scale_positive (ν : PTm 1) (i y : PTm n) : Γ ⊢[PRAAx] positive (inst
 theorem scale_congr (ν : PTm 1) (i j y y' : PTm n) (h : Γ ⊢[PRAAx] sndT y ≐ sndT y') :
     Γ ⊢[PRAAx] inst2 (scaleBody ν) i y ≐ inst2 (scaleBody ν) j y' := by
   rw [scale_body_at, scale_body_at]
-  have e : Γ ⊢[PRAAx] scalarAt ν (sndT y) ≐ scalarAt ν (sndT y') := Prf.eqCongr ν fun _ => h
-  exact radius_congr (.eqRefl one) (congrAp2 powF e (.eqRefl two))
+  exact radius_congr (.eqRefl one) (congrAp2 powF (Prf.eqCongr ν fun _ => h) (.eqRefl two))
 
 /-- Positivity survives the normalisation. -/
 theorem scaled_positive_terms (ν : PTm 1) (f : PTm 2) (N y : PTm n) (h : Γ ⊢[PRAAx] positiveTerms f N y) :
@@ -137,13 +136,10 @@ theorem scaled_relative (ν : PTm 1) (f : PTm 2) (i y y' E ε : PTm n) (hy : Γ 
     Γ ⊢[PRAAx] relative (inst2 (scaledBody ν f) i y') (qmul (inst2 (scaledBody ν f) i y) E)
       (inst2 (scaledBody ν f) i y) ε := by
   simp only [scaled_body_at]
-  let μ := inst2 (scaleBody ν) i y
-  let w := inst2 f i y
-  have s := relative_scale _ _ _ ε μ h (scale_positive ν i y)
-  have re : Γ ⊢[PRAAx] qmul (qmul w E) μ ≐ qmul (qmul w μ) E :=
-    (qmul_associative w E μ).eqTrans ((qmul_congr (.eqRefl w) (qmul_commutative E μ)).eqTrans
-      (qmul_associative w μ E).eqSymm)
-  exact relative_congr (qmul_congr (.eqRefl _) (scale_congr ν i i y y' hy.eqSymm)) re (.eqRefl _) (.eqRefl _) s
+  exact relative_congr (qmul_congr (.eqRefl _) (scale_congr ν i i y y' hy.eqSymm))
+    ((qmul_associative _ E _).eqTrans ((qmul_congr (.eqRefl _) (qmul_commutative E _)).eqTrans
+      (qmul_associative _ _ E).eqSymm))
+    (.eqRefl _) (.eqRefl _) (relative_scale _ _ _ ε _ h (scale_positive ν i y))
 
 /-- **The per-node kernel recentring of the normalised weights** at the same precision. -/
 theorem scaled_nodes (ν : PTm 1) (f argument : PTm 2) (M d d' y y' s : PTm n) (hy : Γ ⊢[PRAAx] sndT y' ≐ sndT y)
@@ -154,8 +150,7 @@ theorem scaled_nodes (ν : PTm 1) (f argument : PTm 2) (M d d' y y' s : PTm n) (
   have row := nodes_at f argument _ _ _ _ _ _ (var 0) h hj
   unfold nodeRow
   ipra_enter [hi] with [row, hy] using [subst_nodeRow, LeanProofs.IPRA.subst_sndT]
-  have r := row_at f argument _ _ _ _ _ _ (var 0) row hi
-  simpa [Syn.shift] using scaled_relative ν f (var 0) _ _ _ _ hy r
+  simpa [Syn.shift] using scaled_relative ν f (var 0) _ _ _ _ hy (row_at f argument _ _ _ _ _ _ (var 0) row hi)
 
 /-- The finite contradiction on the normalised split quadrature (`actual_witness_contradiction` for a pair of
 grids). -/
@@ -169,9 +164,9 @@ theorem norm_witness_contradiction (ν : PTm 1) (gd gk : Grid) (phase : PTm 2) (
     (hc : Γ ⊢[PRAAx] phaseBounds phase M x)
     (witness : Γ ⊢[PRAAx] lower (sum (phaseBody phase (normWeight ν gd gk) (argumentBody gk)) M
       (pairT (succ d) x)) (succ (two*(B+one))) one) :
-    Γ ⊢[PRAAx] φ := by
-  have positive := norm_positive_grid ν gd gk (M+K) x hs hn hv
-  exact witness_contradiction phase _ _ M K d x C B p φ positive.andE₁ positive.andE₂ hC hcan germ initial
+    Γ ⊢[PRAAx] φ :=
+  let positive := norm_positive_grid ν gd gk (M+K) x hs hn hv
+  witness_contradiction phase _ _ M K d x C B p φ positive.andE₁ positive.andE₂ hC hcan germ initial
     hpay hc witness
 
 /-! ### The inputs of one stage -/
@@ -200,49 +195,16 @@ def normStageBody (ν : PTm 1) (gd gk : Grid) (Nw Dg G Bc : PTm 3) (D : PR 3) (t
 theorem norm_stage_body (ν : PTm 1) (gd gk : Grid) (Nw Dg G Bc : PTm 3) (D : PR 3) (t k x : PTm n)
     (h : Γ ⊢[PRAAx] normStageBody ν gd gk Nw Dg G Bc D t k x) :
     Γ ⊢[PRAAx] stageBody (normWeight ν gd gk) (argumentBody gk) Nw Dg G Bc (excess Nw D) D t k x := by
-  let p := ap3 D t k x
-  let N := inst3 Nw t p x
-  let M := inst3 Nw (succ t) k x
-  let K := monus N M
-  let d := inst3 Dg t p x
-  let C := inst3 G t p x
-  let B := inst3 Bc t p x
-  let d' := inst3 Dg (succ t) k x
-  let C' := inst3 G (succ t) k x
-  let y := pairT t x
-  let y' := pairT (succ t) x
-  have r1 := h.andE₂
-  have r2 := r1.andE₂
-  have r3 := r2.andE₂
-  have r4 := r3.andE₂
-  have r5 := r4.andE₂
-  have r6 := r5.andE₂
-  have r7 := r6.andE₂
-  have r8 := r7.andE₂
-  have r9 := r8.andE₂
-  have r10 := r9.andE₂
-  have r11 := r10.andE₂
-  have r12 := r11.andE₂
-  have hs : Γ ⊢[PRAAx] sourceReady gd y := h.andE₁
-  have hk : Γ ⊢[PRAAx] sourceReady gk y := r1.andE₁
-  have hMN : Γ ⊢[PRAAx] le M N := r9.andE₁
-  have window : Γ ⊢[PRAAx] N ≐ M+K := eq_add_of_le hMN
-  have covered : Γ ⊢[PRAAx] le (M+K) N := le_of_eq_add (d := zero) (window.eqTrans (add_zero _).eqSymm)
-  have near : Γ ⊢[PRAAx] nearRows gd (M+K) y := near_prefix gd (M+K) N y covered r2.andE₁
-  have positive := norm_positive ν gd gk (M+K) y hs hk near
-  have floor := argument_floor gk M K y (num 32*stepTail B (k+two)) hk r10.andE₁
-  have five := five_payment (succ d) p r12.andE₁
-  have clock := monus_payment (succ (stepClock B (k+two))) (succ d) p r12.andE₂
-  have inputs : Γ ⊢[PRAAx] localInputs (normWeight ν gd gk) (argumentBody gk) M K d y C B p d' y' C' k :=
-    .andI positive.andE₁ (.andI positive.andE₂ (.andI r3.andE₁ (.andI r4.andE₁ (.andI r5.andE₁ (.andI r6.andE₁
-      (.andI r8.andE₁ (.andI r7.andE₁ (.andI five.andE₁ (.andI floor (.andI r11.andE₁
-        (.andI five.andE₂ clock.andE₂)))))))))))
-  have body : Γ ⊢[PRAAx] (N ≐ M+K) ⋏
-      localInputs (normWeight ν gd gk) (argumentBody gk) M K d y C B p d' y' C' k :=
-    .andI window inputs
-  unfold stageBody
-  rw [excess_at]
-  exact body
+  unfold normStageBody at h
+  ipra_rcases h as ⟨hs, hk, hnear, hC, hcan, hcap, hC', hOv1, hOv2, hMN, hfar, hdeg, h5, hclk⟩
+  have window := eq_add_of_le hMN
+  have positive := norm_positive ν gd gk _ (pairT t x) hs hk
+    (near_prefix gd _ _ (pairT t x) (le_of_eq_add (d := zero) (window.eqTrans (add_zero _).eqSymm)) hnear)
+  have five := five_payment _ _ h5
+  unfold stageBody; rw [excess_at]
+  exact .andI window (.andI positive.andE₁ (.andI positive.andE₂ (.andI hC (.andI hcan (.andI hcap (.andI hC'
+    (.andI hOv2 (.andI hOv1 (.andI five.andE₁ (.andI (argument_floor gk _ _ (pairT t x) _ hk hfar)
+      (.andI hdeg (.andI five.andE₂ (monus_payment _ _ _ hclk).andE₂))))))))))))
 
 /-! ### The iteration with the stage inputs under the observation of their stage -/
 
@@ -262,24 +224,14 @@ theorem norm_observed_iteration (ν : PTm 1) (gd gk : Grid) (Nw Dg G Bc : PTm 3)
     (base : Γ ⊢[PRAAx] stageObservation (normWeight ν gd gk) (argumentBody gk) Nw Dg G zero
       (horizon D T K zero x) x) :
     Γ ⊢[PRAAx] stageObservation (normWeight ν gd gk) (argumentBody gk) Nw Dg G T K x := by
-  let f := normWeight ν gd gk
-  let h := argumentBody gk
-  let A := obsCode f h Nw Dg G
-  have step : Γ ⊢[PRAAx] scheduleStep A D T K x := by
-    refine .allI (.impI (.impI ?_))
-    let X : PTm (n+1) := Syn.shift x
-    let k : PTm (n+1) := horizon D (Syn.shift T) (Syn.shift K) (succ (var 0)) X
-    let p : PTm (n+1) := ap3 D (var 0) k X
-    let Δ : List (Fm PTm (n+1)) := observation A (var 0) p X :: lt (var 0) (Syn.shift T) :: Γ.map Fm.shift
-    have held : Δ ⊢[PRAAx] observation A (var 0) p X := Prf.hyp0
-    have obs := (obs_correct f h Nw Dg G (var 0) p X).iffMp held
-    have body : Δ ⊢[PRAAx] normStageBody ν gd gk Nw Dg G Bc D (var 0) k X :=
-      (inputs.allOpen.wk.wk.impE Prf.hyp1).impE obs
-    have inp := norm_stage_body ν gd gk Nw Dg G Bc D (var 0) k X body
-    exact (obs_correct f h Nw Dg G (succ (var 0)) k X).iffMpr
-      (stage_step f h Nw Dg G Bc (excess Nw D) D (var 0) k X inp obs)
-  exact (obs_correct f h Nw Dg G T K x).iffMp
-    (transfer_on_schedule A D T K x ((obs_correct f h Nw Dg G _ _ _).iffMpr base) step)
+  refine (obs_correct _ _ Nw Dg G T K x).iffMp
+    (transfer_on_schedule _ D T K x ((obs_correct _ _ Nw Dg G _ _ _).iffMpr base) ?_)
+  unfold scheduleStep
+  ipra_enter_only [hlt, held]
+  have obs := (obs_correct (normWeight ν gd gk) (argumentBody gk) Nw Dg G (var 0) _ (Syn.shift x)).iffMp held
+  exact (obs_correct _ _ Nw Dg G (succ (var 0)) _ (Syn.shift x)).iffMpr
+    (stage_step _ _ Nw Dg G Bc (excess Nw D) D (var 0) _ (Syn.shift x)
+      (norm_stage_body ν gd gk Nw Dg G Bc D (var 0) _ (Syn.shift x) ((inputs.allOpen.wk.wk.impE hlt).impE obs)) obs)
 
 /-- The finite pole argument on the normalised split quadrature from the stage inputs under the observation of
 their stage. -/
@@ -305,26 +257,18 @@ theorem norm_observed_pole_contradiction (ν : PTm 1) (gd gk : Grid) (phase : PT
         (pairT (succ (inst3 Dg T P x)) (pairT T x)))
       (succ (two*(B+one))) one) :
     Γ ⊢[PRAAx] φ := by
-  let f := normWeight ν gd gk
-  let h := argumentBody gk
-  let N := inst3 Nw T P x
-  let d := inst3 Dg T P x
-  let C := inst3 G T P x
-  let y := pairT T x
-  let p₀ := horizon D T P zero x
-  have pay := five_payment (succ d) P hpay
-  have base : Γ ⊢[PRAAx] stageObservation f h Nw Dg G zero p₀ x :=
-    coefficients_of_disk f h (inst3 Nw zero p₀ x) (inst3 Dg zero p₀ x) (pairT zero x) (inst3 G zero p₀ x) p₀
-      hC₀ initial
-  have obs : Γ ⊢[PRAAx] coefficientRows f h N d y C P :=
-    norm_observed_iteration ν gd gk Nw Dg G Bc D T P x inputs base
-  have obs' : Γ ⊢[PRAAx] coefficientRows f h (N+zero) d y C P :=
-    rows_window_congr f h d y C P (add_zero N).eqSymm obs
-  have agreement := disk_of_coefficients f h (N+zero) d y C P hC pay.andE₁ obs'
-  have near : Γ ⊢[PRAAx] nearRows gd (N+zero) y :=
-    near_prefix gd (N+zero) N y (le_congr (add_zero N).eqSymm (.eqRefl _) (le_refl N)) hn
-  exact norm_witness_contradiction ν gd gk phase N zero d y C B (monus P (succ d)) φ hs near hv hC hcan germ
-    agreement pay.andE₂ hc witness
+  have pay := five_payment (succ (inst3 Dg T P x)) P hpay
+  exact norm_witness_contradiction ν gd gk phase (inst3 Nw T P x) zero (inst3 Dg T P x) (pairT T x) (inst3 G T P x) B
+    (monus P (succ (inst3 Dg T P x))) φ hs
+    (near_prefix gd (inst3 Nw T P x+zero) (inst3 Nw T P x) (pairT T x)
+      (le_congr (add_zero _).eqSymm (.eqRefl _) (le_refl _)) hn)
+    hv hC hcan germ
+    (disk_of_coefficients (normWeight ν gd gk) (argumentBody gk) (inst3 Nw T P x+zero) (inst3 Dg T P x)
+      (pairT T x) (inst3 G T P x) P hC pay.andE₁
+      (rows_window_congr _ _ (inst3 Dg T P x) (pairT T x) (inst3 G T P x) P (add_zero _).eqSymm
+        (norm_observed_iteration ν gd gk Nw Dg G Bc D T P x inputs
+          (coefficients_of_disk _ _ _ _ _ _ _ hC₀ initial))))
+    pay.andE₂ hc witness
 
 #print axioms scaled_nodes
 #print axioms norm_witness_contradiction

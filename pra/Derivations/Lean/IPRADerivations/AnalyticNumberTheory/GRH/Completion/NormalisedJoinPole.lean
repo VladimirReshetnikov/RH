@@ -137,30 +137,20 @@ theorem norm_anchored_pole_contradiction (ν : PTm 1) (g : Grid) (r : PTm 1) (ph
         (pairT (succ (inst3 degreeProgram T P x)) (pairT T x)))
       (succ (two*(B+one))) one) :
     Γ ⊢[PRAAx] φ := by
-  have hsx : Γ ⊢[PRAAx] sourceReady g x := base_ready_of_stage g T x hs
-  have hsx' : Γ.map Fm.shift ⊢[PRAAx] sourceReady g (Syn.shift x) := by
-    simpa only [Fm.shift,subst_sourceReady,Syn.shift] using hsx.shift
-  have hc' : Γ.map Fm.shift ⊢[PRAAx] clockRoom g r (Syn.shift x) := by
-    simpa only [Fm.shift,subst_clockRoom,Syn.shift] using clock.shift
-  have room' : Γ.map Fm.shift ⊢[PRAAx] anchorRoom g r (Syn.shift x) := by
-    simpa only [Fm.shift,subst_anchorRoom,Syn.shift] using room.shift
-  have sat : Γ.map Fm.shift ⊢[PRAAx] kernelRoom g (Syn.shift T) (Syn.shift x) := by
-    simpa only [Fm.shift,subst_kernelRoom,Syn.shift] using saturation.shift
-  have hcap : Syn.shift (capAt (capLength c) x) = capAt (capLength c) (Syn.shift x) := by
-    simp only [Syn.shift,subst_capAt]
-  have ready : Γ ⊢[PRAAx] onSchedule T (sourceReady (anchoredStage g r) (pairT (var 0) (Syn.shift x))) :=
-    .allI (.impI (source_ready_stage _ (var 0) _ (anchor_source_ready g r _ hsx'.wk hc'.wk)))
+  have hsx := base_ready_of_stage g T x hs
   refine norm_taylor_observed_pole_contradiction ν (stageGrid g) (anchoredStage g r) phase c (capLength c) G T P x B φ
-    density ready germs
-    (.allI (.impI (anchored_grid_guards g r _ (var 0) _ hsx'.wk hc'.wk (guards.allOpen.wk.impE Prf.hyp0))))
-    (.allI (.impI (.impI ?_))) (.allI (.impI (stage_arguments_agree (anchorGrid g r) _ _ _))) (cap_length_room c x)
+    density ?_ germs ?_ ?_ (.allI (.impI (stage_arguments_agree (anchorGrid g r) _ _ _))) (cap_length_room c x)
     hC₀ initial hs hn hs.andE₂.andE₂.andE₁ hC hcan germ final hc witness
-  rw [hcap]
-  exact scaled_nodes ν _ _ _ _ _ _ _ _ ((snd_pair _ _).eqTrans (snd_pair _ _).eqSymm)
-    (anchored_recentring_of_log g r (constantCap c) (capLength c) (var 0) _ (Syn.shift x) _
-      (density.allOpen.wk.wk.impE Prf.hyp1) (guards.allOpen.wk.wk.impE Prf.hyp1) hc'.wk.wk
-      room'.wk.wk (le_trans (mul_le_mul_right _ Prf.hyp1) sat.wk.wk) (logGuards.allOpen.wk.wk.impE Prf.hyp1)
-      ((nodes.allOpen.wk.wk.impE Prf.hyp1).impE (le_trans (mul_le_mul_right _ Prf.hyp1) sat.wk.wk)))
+  · unfold onSchedule; ipra_enter [hlt] with [hsx, clock] using [subst_sourceReady, subst_clockRoom]
+    exact source_ready_stage _ (var 0) _ (anchor_source_ready g r _ hsx clock)
+  · unfold onSchedule; ipra_enter [hlt] with [hsx, clock] using [subst_sourceReady, subst_clockRoom]
+    exact anchored_grid_guards g r _ (var 0) _ hsx clock (guards.allOpen.wk.impE hlt)
+  · unfold onSchedule; ipra_enter [hlt, hobs] with [clock, room, saturation] using [subst_clockRoom, subst_anchorRoom, subst_kernelRoom]
+    have hunsat := le_trans (mul_le_mul_right _ hlt) saturation
+    exact scaled_nodes ν _ _ _ _ _ _ _ _ ((snd_pair _ _).eqTrans (snd_pair _ _).eqSymm)
+      (anchored_recentring_of_log g r (constantCap c) (capLength c) (var 0) _ (Syn.shift x) _
+        (density.allOpen.wk.wk.impE hlt) (guards.allOpen.wk.wk.impE hlt) clock room hunsat
+        (logGuards.allOpen.wk.wk.impE hlt) ((nodes.allOpen.wk.wk.impE hlt).impE hunsat))
 
 /-- The normalised weight body of the joined anchored quadrature. -/
 abbrev normJoinWeight (ν : PTm 1) (g : Grid) (s₀ : Inputs) (c T P : PTm 1) : PTm 2 :=
@@ -227,33 +217,26 @@ theorem norm_one_block_contradiction (ν : PTm 1) (g : Grid) (s₀ : Inputs) (M 
     (final : Γ ⊢[PRAAx] le (num 5*(num 52+num 4*lengthSum (capAt c x)+slackOffset (stageGrid g) (capLength c) x))
       (scalarAt P x)) :
     Γ ⊢[PRAAx] φ := by
-  have inputs := one_block_inputs (saturatedGrid g T) (joinInputs g s₀ c T P) (joinBound g c T P) M x
-    srcF srcG unitAtNodes scalar hv
-  have ready : Γ ⊢[PRAAx] sourceReady (joinGrid g s₀ c T P) x := inputs.andE₁
-  have rowsW : Γ ⊢[PRAAx] nearRows (joinGrid g s₀ c T P) (joinWindow g s₀ c T P x) x := inputs.andE₂.andE₁
-  have hF : Γ ⊢[PRAAx] le (BlockCoverFloor.scheduleFloor (constantCap c) (contSlack g c) (scalarAt T x)
-      (scalarAt P x) zero x) (scalarAt (joinBound g c T P) x) := demand_floor _ _ T P x
-  have rowsA : Γ ⊢[PRAAx] nearRows (joinGrid g s₀ c T P)
-      (ActualScheduleWindow.windowAt (joinStage g s₀ c T P) (scalarAt (joinBound g c T P) x) x) x :=
-    ActualLaplaceFloor.near_prefix _ _ _ x
-      (anchored_window_top (saturatedGrid g T) s₀ (joinBound g c T P) _ x (le_refl _)) rowsW
-  have density := anchored_schedule_density (joinGrid g s₀ c T P) (joinAnchor g s₀ c T P) (constantCap c)
-    (contSlack g c) (scalarAt T x) (scalarAt P x) x _ ready rowsA hF
-  have last := anchored_final_density (joinGrid g s₀ c T P) (joinAnchor g s₀ c T P) (constantCap c)
-    (contSlack g c) (scalarAt T x) (scalarAt P x) x _ ready rowsA hF
-  have rowsL : Γ ⊢[PRAAx] nearRows (joinGrid g s₀ c T P)
-      (BlockCoverDensity.largestWindow (joinGrid g s₀ c T P) (constantCap c) (contSlack g c) (scalarAt T x)
-        (scalarAt P x) x) x :=
-    ActualLaplaceFloor.near_prefix _ _ _ x (first_window_top (saturatedGrid g T) s₀ (joinBound g c T P) _ x hF)
-      rowsW
-  have guards := schedule_guards (joinGrid g s₀ c T P) (constantCap c) (contSlack g c) (scalarAt T x)
-    (scalarAt P x) x ready rowsL (clock_grid_room (saturatedGrid g T) s₀ (joinBound g c T P) _ x hu hF)
-  have main := norm_anchored_pole_contradiction (Γ := Γ) ν (joinGrid g s₀ c T P) (joinAnchor g s₀ c T P) phase c G
+  let G₀ := joinGrid g s₀ c T P
+  let B₀ := joinBound g c T P
+  let S₀ := saturatedGrid g T
+  have inputs := one_block_inputs S₀ (joinInputs g s₀ c T P) B₀ M x srcF srcG unitAtNodes scalar hv
+  have hF := demand_floor (Γ := Γ) (constantCap c) (contSlack g c) T P x
+  have rowsA := ActualLaplaceFloor.near_prefix _ _ _ x
+    (anchored_window_top S₀ s₀ B₀ _ x (le_refl _)) inputs.andE₂.andE₁
+  have last := anchored_final_density G₀ (joinAnchor g s₀ c T P) (constantCap c)
+    (contSlack g c) (scalarAt T x) (scalarAt P x) x _ inputs.andE₁ rowsA hF
+  have main := norm_anchored_pole_contradiction (Γ := Γ) ν G₀ (joinAnchor g s₀ c T P) phase c G
     (scalarAt T x) (scalarAt P x) x B φ
   rw [join_slack_eq] at main
-  exact main density germs guards nodes logGuards
-    (clock_anchor_room (saturatedGrid g T) s₀ (joinBound g c T P) x)
-    (clock_room (saturatedGrid g T) s₀ (joinBound g c T P) x)
+  exact main
+    (anchored_schedule_density G₀ (joinAnchor g s₀ c T P) (constantCap c)
+      (contSlack g c) (scalarAt T x) (scalarAt P x) x _ inputs.andE₁ rowsA hF)
+    germs
+    (schedule_guards G₀ (constantCap c) (contSlack g c) (scalarAt T x) (scalarAt P x) x inputs.andE₁
+      (ActualLaplaceFloor.near_prefix _ _ _ x (first_window_top S₀ s₀ B₀ _ x hF) inputs.andE₂.andE₁)
+      (clock_grid_room S₀ s₀ B₀ _ x hu hF))
+    nodes logGuards (clock_anchor_room S₀ s₀ B₀ x) (clock_room S₀ s₀ B₀ x)
     (join_saturation g s₀ c T P x hv) hC₀ initial last.andE₁ last.andE₂ hC hcan germ final hc witness
 
 #print axioms norm_anchored_pole_contradiction

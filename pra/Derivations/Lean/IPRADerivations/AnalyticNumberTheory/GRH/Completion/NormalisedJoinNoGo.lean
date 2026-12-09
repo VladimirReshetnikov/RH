@@ -61,32 +61,22 @@ local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
 theorem norm_room_of_exponent (B R L k ν : PTm n) (hL : Γ ⊢[PRAAx] le (succ (two*(B+one))) (pw two L))
     (h : Γ ⊢[PRAAx] le (L+k+ν+num 2) (quo R two)) :
     Γ ⊢[PRAAx] le (succ (two*(B+one))*(pw two (quo R two+num 3)*pw two k*pw two ν)) (two*pw two R) := by
-  have h2 : Γ ⊢[PRAAx] (two : PTm n) ≐ succ one := .eqRefl _
-  have hq2 : Γ ⊢[PRAAx] le (two*quo R two) R := Division.mul_quo_le h2
-  have hexp : Γ ⊢[PRAAx] le (L+(quo R two+num 3)+k+ν) (succ R) := by ipra_le sl h+sl hq2
-  have eq : Γ ⊢[PRAAx] pw two L*(pw two (quo R two+num 3)*pw two k*pw two ν) ≐ pw two (L+(quo R two+num 3)+k+ν) :=
-    ((((by ipra_ring : Γ ⊢[PRAAx] pw two L*(pw two (quo R two+num 3)*pw two k*pw two ν) ≐ pw two L*pw two (quo R two+num 3)*pw two k*pw two ν).eqTrans
-      (congrMul (congrMul (pw_add two L (quo R two+num 3)).eqSymm (.eqRefl _)) (.eqRefl _))).eqTrans
-      (congrMul (pw_add two (L+(quo R two+num 3)) k).eqSymm (.eqRefl _))).eqTrans (pw_add two (L+(quo R two+num 3)+k) ν).eqSymm)
-  have top : Γ ⊢[PRAAx] pw two (succ R) ≐ two*pw two R := (pw_succ two R).eqTrans (mul_comm _ _)
-  exact le_trans (mul_le_mul_right _ hL) (le_congr eq.eqSymm top (pw_le_pw_exp Common.one_le_two hexp))
+  refine le_trans (mul_le_mul_right _ hL) ?_
+  have eq : Γ ⊢[PRAAx] pw two L*(pw two (quo R two+num 3)*pw two k*pw two ν) ≐ pw two (L+(quo R two+num 3)+k+ν) := by
+    ipra_rw! [pw_add two (L+(quo R two+num 3)+k) ν, pw_add two (L+(quo R two+num 3)) k, pw_add two L (quo R two+num 3)]
+  exact le_congr eq.eqSymm ((pw_succ two R).eqTrans (mul_comm _ _))
+    (pw_le_pw_exp Common.one_le_two (by ipra_le sl h+sl (Division.mul_quo_le (x := R) (.eqRefl _ : Γ ⊢[PRAAx] (two : PTm n) ≐ succ one))))
 
 /-- **A normalisation `ν ≥ r` breaks the no-go**: `room_ν` is contradictory for every cap `B`,
 every `h` and every `K ≥ 1`. -/
 theorem norm_room_false (B h K R ν : PTm n) (φ : Fm PTm n) (hK : Γ ⊢[PRAAx] le one K)
     (hν : Γ ⊢[PRAAx] le R ν)
     (room : Γ ⊢[PRAAx] le (succ (two*(B+one))*(pw two h*K*pw two ν)) (two*pw two R)) :
-    Γ ⊢[PRAAx] φ := by
-  have hX : Γ ⊢[PRAAx] le one (pw two h*K) := Common.one_le_mul _ _ (pw_one_le Common.one_le_two h) hK
-  have hY : Γ ⊢[PRAAx] le (pw two ν) (pw two h*K*pw two ν) :=
-    le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (pw two ν) hX)
-  have hR : Γ ⊢[PRAAx] le (pw two R) (pw two ν) := pw_le_pw_exp Common.one_le_two hν
-  have h1 : Γ ⊢[PRAAx] le one (pw two R) := pw_one_le Common.one_le_two R
-  have h3 : Γ ⊢[PRAAx] le (num 3*(pw two h*K*pw two ν)) (succ (two*(B+one))*(pw two h*K*pw two ν)) :=
-    mul_le_mul_right _ (by ipra_le 2*𝔞 B)
-  have big : Γ ⊢[PRAAx] le (succ (two*pw two R)) (num 3*(pw two h*K*pw two ν)) := by
-    ipra_le 3*sl hY+3*sl hR+sl h1
-  exact le_lt_absurd φ room (le_trans big h3)
+    Γ ⊢[PRAAx] φ :=
+  le_lt_absurd φ room (by
+    ipra_le 3*sl (Common.one_le_mul _ _ (pw_one_le Common.one_le_two h) hK)*𝔞 (pw two ν)+
+      3*sl (pw_le_pw_exp Common.one_le_two hν)+sl (pw_one_le Common.one_le_two R)+
+      2*𝔞 B*𝔞 (pw two h*K*pw two ν))
 
 #print axioms norm_room_of_exponent
 #print axioms norm_room_false

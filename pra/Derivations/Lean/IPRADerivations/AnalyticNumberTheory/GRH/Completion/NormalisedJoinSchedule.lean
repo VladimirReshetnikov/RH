@@ -74,17 +74,13 @@ theorem norm_scheduled_stage_body (ν : PTm 1) (gd gk : Grid) (cap : PTm 2) (ext
     (guards : Γ ⊢[PRAAx] gridGuards gk (num 32*tail cap t k x) t x) :
     Γ ⊢[PRAAx] normStageBody ν gd gk (windowProgram gk cap) degreeProgram G (capProgram cap) (demand cap extra)
       t k x := by
-  have far : Γ ⊢[PRAAx] farNode gk (inst3 (windowProgram gk cap) (succ t) k x) (pairT t x)
-      (num 32*stepTail (inst3 (capProgram cap) t (ap3 (demand cap extra) t k x) x) (k+two)) := by
-    rw [cap_at]
-    exact scheduled_far_node gk cap t k x ready guards
-  have g1 := germs.andE₂
-  have g2 := g1.andE₂
-  have g3 := g2.andE₂
-  exact .andI density.andE₁ (.andI ready (.andI density.andE₂ (.andI germs.andE₁ (.andI g1.andE₁
-    (.andI g2.andE₁ (.andI g3.andE₁ (.andI g3.andE₂ (.andI overlap (.andI (window_guard gk cap extra t k x)
-      (.andI far (.andI (degree_guard cap extra t k x) (.andI (payment_guard cap extra t k x)
-        (precision_guard cap extra t k x)))))))))))))
+  unfold germInputs at germs
+  ipra_rcases germs as ⟨g0, g1, g2, g3, g4⟩
+  exact .andI density.andE₁ (.andI ready (.andI density.andE₂ (.andI g0 (.andI g1
+    (.andI g2 (.andI g3 (.andI g4 (.andI overlap (.andI (window_guard gk cap extra t k x)
+      (.andI (by rw [cap_at]; exact scheduled_far_node gk cap t k x ready guards)
+        (.andI (degree_guard cap extra t k x) (.andI (payment_guard cap extra t k x)
+          (precision_guard cap extra t k x)))))))))))))
 
 /-- The overlap of the normalised split quadrature of the stages `t` and `t+1` on the concrete schedule. -/
 theorem norm_concrete_overlap (ν : PTm 1) (gd gk : Grid) (cap : PTm 2) (extra G : PTm 3) (t k x : PTm n)
@@ -197,15 +193,14 @@ theorem norm_observed_wide_pole_contradiction (ν : PTm 1) (gd gk : Grid) (phase
         (pairT (succ (inst3 degreeProgram T P x)) (pairT T x)))
       (succ (two*(B+one))) one) :
     Γ ⊢[PRAAx] φ := by
-  have inputs : Γ ⊢[PRAAx] normObservedInputs ν gd gk (windowProgram gk cap) degreeProgram G (capProgram cap)
-      (demand cap extra) T P x := by
-    refine .allI (.impI (.impI ?_))
-    exact norm_wide_stage_body ν gd gk cap extra G (var 0) _ _
-      (density.allOpen.wk.wk.impE Prf.hyp1) (ready.allOpen.wk.wk.impE Prf.hyp1)
-      (germs.allOpen.wk.wk.impE Prf.hyp1) (guards.allOpen.wk.wk.impE Prf.hyp1)
-      (truncation.allOpen.wk.wk.impE Prf.hyp1) ((recentring.allOpen.wk.wk.impE Prf.hyp1).impE Prf.hyp0) Prf.hyp0
-  exact norm_observed_pole_contradiction ν gd gk phase (windowProgram gk cap) degreeProgram G (capProgram cap)
-    (demand cap extra) T P x B φ inputs hC₀ initial hs hn hv hC hcan germ (final_payment T P x hP) hc witness
+  refine norm_observed_pole_contradiction ν gd gk phase (windowProgram gk cap) degreeProgram G (capProgram cap)
+    (demand cap extra) T P x B φ ?_ hC₀ initial hs hn hv hC hcan germ (final_payment T P x hP) hc witness
+  unfold normObservedInputs
+  ipra_enter_only [hlt, hobs]
+  exact norm_wide_stage_body ν gd gk cap extra G (var 0) _ (Syn.shift x)
+    (density.allOpen.wk.wk.impE hlt) (ready.allOpen.wk.wk.impE hlt)
+    (germs.allOpen.wk.wk.impE hlt) (guards.allOpen.wk.wk.impE hlt)
+    (truncation.allOpen.wk.wk.impE hlt) ((recentring.allOpen.wk.wk.impE hlt).impE hobs) hobs
 
 #print axioms norm_scheduled_stage_body
 #print axioms norm_concrete_overlap
