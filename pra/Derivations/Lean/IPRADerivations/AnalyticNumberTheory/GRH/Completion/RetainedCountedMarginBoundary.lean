@@ -113,38 +113,6 @@ def sourceCircleCap (q b J t c M : PTm n) : Fm PTm n :=
   .all ((canonical (var 0) ⋏ qnormSq (var 0) ≐ fraction one one) ⟶
     bounded (evaluate (Syn.shift (splitSource q b J t)) (chartPoint (Syn.shift c) (var 0))) (Syn.shift M) one)
 
-private theorem shift_count (q : PTm n) : Syn.shift (count q) = count (Syn.shift q) := by
-  simp only [Syn.shift, GeneratedExponentTables.subst_count]
-
-private theorem shift_height (J : PTm n) : Syn.shift (J+num 8) = Syn.shift J+num 8 := by
-  simp only [Syn.shift, PTm.subst_add, PTm.subst_num]
-
-private theorem shift_rowBound (H S : PTm n) :
-    Syn.shift (two*(H*S)) = two*(Syn.shift H*Syn.shift S) := by
-  simp only [Syn.shift, PTm.subst_mul, PTm.subst_succ, PTm.subst_zero, two, one]
-
-private theorem shift_one_add (M : PTm n) : Syn.shift (one+M) = one+Syn.shift M := by
-  simp only [Syn.shift, PTm.subst_add, PTm.subst_succ, PTm.subst_zero, one]
-
-private theorem shift_splitSource (q b J t : PTm n) :
-    Syn.shift (splitSource q b J t) =
-      splitSource (Syn.shift q) (Syn.shift b) (Syn.shift J) (Syn.shift t) := by
-  simp only [Syn.shift, subst_splitSource]
-
-private theorem shift_vertexCenter (J S H j : PTm n) :
-    Syn.shift (vertexCenter J S H j) =
-      vertexCenter (Syn.shift J) (Syn.shift S) (Syn.shift H) (Syn.shift j) := by
-  simp only [Syn.shift, subst_vertexCenter]
-
-private theorem shift_remainder (q b J t c : PTm n) :
-    Syn.shift (remainder q b J t c) =
-      remainder (Syn.shift q) (Syn.shift b) (Syn.shift J) (Syn.shift t) (Syn.shift c) := by
-  simp only [Syn.shift, subst_remainder]
-
-private theorem shift_num_le (c : ℕ) (a : PTm n)
-    (h : Γ ⊢[PRAAx] le (num c) a) : Γ.map Fm.shift ⊢[PRAAx] le (num c) (Syn.shift a) := by
-  simpa only [Syn.shift, PTm.subst_num] using Order.shift_le h
-
 /-- **Circle cap of the remainder from a circle cap of the scheduled table.** -/
 theorem circle_cap_of_source (q b J t S H j M M' : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hb : Γ ⊢[PRAAx] lt b (count q)) (ht : Γ ⊢[PRAAx] le (num 550) t)
@@ -152,30 +120,16 @@ theorem circle_cap_of_source (q b J t S H j M M' : PTm n)
     (hj : Γ ⊢[PRAAx] le j (two*(H*S))) (hM : Γ ⊢[PRAAx] le (one+M') M)
     (hsrc : Γ ⊢[PRAAx] sourceCircleCap q b J t (vertexCenter J S H j) M') :
     Γ ⊢[PRAAx] unitCircleCap (remainder q b J t (vertexCenter J S H j)) M := by
-  refine .allI (.impI ?_)
-  let w : PTm (n+1) := var 0
-  let U : Fm PTm (n+1) := canonical w ⋏ qnormSq w ≐ fraction one one
-  let Δ := U :: Γ.map Fm.shift
-  have hu : Δ ⊢[PRAAx] U := Prf.hyp0
-  have q' : Δ ⊢[PRAAx] le one (Syn.shift q) := (Order.shift_one_le hq).wk
-  have b' : Δ ⊢[PRAAx] lt (Syn.shift b) (count (Syn.shift q)) := shift_count q ▸ (Order.shift_lt hb).wk
-  have t' : Δ ⊢[PRAAx] le (num 550) (Syn.shift t) := (shift_num_le 550 t ht).wk
-  have S' : Δ ⊢[PRAAx] le one (Syn.shift S) := (Order.shift_one_le hS).wk
-  have H' : Δ ⊢[PRAAx] le (Syn.shift H) (Syn.shift J+num 8) := shift_height J ▸ (Order.shift_le hH).wk
-  have j' : Δ ⊢[PRAAx] le (Syn.shift j) (two*(Syn.shift H*Syn.shift S)) :=
-    shift_rowBound H S ▸ (Order.shift_le hj).wk
-  have M'' : Δ ⊢[PRAAx] le (one+Syn.shift M') (Syn.shift M) := shift_one_add M' ▸ (Order.shift_le hM).wk
-  have hs' := RetainedHorizontalNonprincipalCenter.split_success (Syn.shift q) (Syn.shift b) (Syn.shift J)
-    (Syn.shift t) q' b' t'
-  have opened : Δ ⊢[PRAAx] bounded (evaluate (Syn.shift (splitSource q b J t))
-      (chartPoint (Syn.shift (vertexCenter J S H j)) w)) (Syn.shift M') one :=
-    hsrc.allOpen.wk.impE hu
-  rw [shift_splitSource, shift_vertexCenter] at opened
-  have cap := remainder_boundary_cap (Syn.shift q) (Syn.shift b) (Syn.shift J) (Syn.shift t) (Syn.shift S)
-    (Syn.shift H) (Syn.shift j) w (Syn.shift M') q' b' hs' S' H' j' hu.andE₁ hu.andE₂ opened
-  have final := bounded_radius_mono_one M'' cap
-  show Δ ⊢[PRAAx] bounded (evaluate (Syn.shift (remainder q b J t (vertexCenter J S H j))) w) (Syn.shift M) one
-  rw [shift_remainder, shift_vertexCenter]
-  exact final
+  have opened0 := hsrc.allOpen
+  unfold unitCircleCap
+  ipra_enter [hu] with [hq, hb, ht, hS, hH, hj, hM] using
+    [subst_remainder, subst_vertexCenter, GeneratedExponentTables.subst_count,
+     PTm.subst_add, PTm.subst_mul, PTm.subst_num, PTm.subst_succ, PTm.subst_zero, two, one]
+  simp only [Syn.shift, subst_splitSource, subst_vertexCenter] at opened0
+  have hs' := RetainedHorizontalNonprincipalCenter.split_success
+    (Syn.shift q) (Syn.shift b) (Syn.shift J) (Syn.shift t) hq hb ht
+  exact bounded_radius_mono_one hM (remainder_boundary_cap (Syn.shift q) (Syn.shift b) (Syn.shift J)
+    (Syn.shift t) (Syn.shift S) (Syn.shift H) (Syn.shift j) (var 0) (Syn.shift M')
+    hq hb hs' hS hH hj hu.andE₁ hu.andE₂ (opened0.wk.impE hu))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCountedMarginBoundary

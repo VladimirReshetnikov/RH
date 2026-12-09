@@ -78,36 +78,19 @@ open RetainedTaylorSplitValueError (coefficient_bound)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem shift_count (q : PTm n) : Syn.shift (count q) = count (Syn.shift q) := by
-  simp only [Syn.shift, GeneratedExponentTables.subst_count]
-
 /-- **Coefficient cap of the retained table.** Every coefficient of the scheduled Taylor table of
 the `b`-th retained packet, at any stage `k`, has modulus at most `magnitude q J`. -/
 theorem coefficient_bounds (q b J k : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hb : Γ ⊢[PRAAx] lt b (count q)) :
     let A := entry (block q) b
     Γ ⊢[PRAAx] coefficientBounds (source (sndT A) q (fstT A) J k) (magnitude q J) := by
-  intro A
-  refine .allI (.impI ?_)
-  let s (u : PTm n) := Syn.shift u
-  let i : PTm (n+1) := var 0
-  let A' := entry (block (s q)) (s b)
-  let C := source (sndT A') (s q) (fstT A') (s J) (s k)
-  have eC : Syn.shift (source (sndT A) q (fstT A) J k) = C := by
-    simp only [C, A', A, s, Syn.shift, NonprincipalExponentTaylorSplit.subst_source, subst_entry,
-      GeneratedExponentTables.subst_block, subst_fstT, subst_sndT]
-  have eM : Syn.shift (magnitude q J) = magnitude (s q) (s J) := by
-    simp only [s, Syn.shift, QuadraticTaylorSplit.subst_magnitude]
-  rw [eC, eM]
-  let Δ := lt i (length C) :: Γ.map Fm.shift
-  have hq' : Δ ⊢[PRAAx] s q ≐ succ (pred (s q)) := Common.pos_of_one_le (Order.shift_one_le hq).wk
-  have hb' : Δ ⊢[PRAAx] lt (s b) (count (s q)) := shift_count q ▸ (Order.shift_lt hb).wk
-  have hi : Δ ⊢[PRAAx] lt i (termCountFor (s q) (s J) (s k)) :=
-    lt_congr (.eqRefl _) (scheduled_length _ _ _ _ _) Prf.hyp0
-  have atIndex := scheduled_lookup (Γ := Δ) (sndT A') (s q) (fstT A') (s J) (s k) i hi
-  exact bound_congr atIndex.eqSymm (.eqRefl _) (.eqRefl _)
-    (coefficient_bound (s q) (s b) (s J) (coefficientPrecisionFor (s q) (s J) (s k))
-      (monus (termCountFor (s q) (s J) (s k)) (succ i)) hq' hb')
+  intro A; dsimp only [A]; unfold coefficientBounds
+  ipra_enter [hi] with [hq, hb] using [NonprincipalExponentTaylorSplit.subst_source, subst_entry,
+    GeneratedExponentTables.subst_block, GeneratedExponentTables.subst_count,
+    QuadraticTaylorSplit.subst_magnitude, subst_fstT, subst_sndT]
+  have hi' := lt_congr (.eqRefl _) (scheduled_length _ _ _ _ _) hi
+  exact bound_congr (scheduled_lookup _ _ _ _ _ _ hi').eqSymm (.eqRefl _) (.eqRefl _)
+    (coefficient_bound _ _ _ _ _ (Common.pos_of_one_le hq) hb)
 
 /-- The value stored by the report is the Horner value of the scheduled table. -/
 theorem stored_value (q b J t z : PTm n) (hb : Γ ⊢[PRAAx] lt b (count q)) :
@@ -122,11 +105,10 @@ theorem stored_lipschitz (q b J t x y a d : PTm n)
     Γ ⊢[PRAAx] distanceBounded (entry (values q J (succ t) x) (succ b))
       (entry (values q J (succ t) y) (succ b)) (lip q J (succ t)*a) d := by
   let A := entry (block q) b
-  let C := source (sndT A) q (fstT A) J (succ t)
-  have hlen : Γ ⊢[PRAAx] length C ≐ succ (pred (termCountFor q J (succ t))) :=
-    (scheduled_length _ _ _ _ _).eqTrans (Common.pos_of_one_le (termCountFor_positive q J (succ t)))
-  have h := evaluation_bound C x y _ _ _ a d hlen (coefficient_bounds q b J (succ t) hq hb) hx hy hd hxy
-  exact distance_congr (stored_value q b J t x hb) (stored_value q b J t y hb) (.eqRefl _) (.eqRefl _) h
+  have hlen := (scheduled_length (Γ := Γ) (sndT A) q (fstT A) J (succ t)).eqTrans
+    (Common.pos_of_one_le (termCountFor_positive q J (succ t)))
+  exact distance_congr (stored_value q b J t x hb) (stored_value q b J t y hb) (.eqRefl _) (.eqRefl _)
+    (evaluation_bound _ x y _ _ _ a d hlen (coefficient_bounds q b J (succ t) hq hb) hx hy hd hxy)
 
 /-- The chart `u ↦ c + (15/8) u` at most doubles distances. -/
 theorem chart_close (c u r M : PTm n) (hM : Γ ⊢[PRAAx] le one M)

@@ -100,12 +100,8 @@ theorem root_floor_of_mesh_floor {Γ : List (Fm PTm n)} (N y q : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hN : Γ ⊢[PRAAx] le (num 100) N) (hy : Γ ⊢[PRAAx] le (num 100) y)
     (floor : RetainedMeshFloor Γ N y q) : RetainedRootFloor Γ N y q := by
   obtain ⟨hq₃, -, hb₃, -, hS₃, -, -, hj₃⟩ := slot_facts N y q hq hN hy
-  exact root_floor_of_mesh (lift q) (var 0) (reportJT (lift q) (lift y))
-    (reportSplitStage (lift q) (reportJT (lift q) (lift y)) (reportLT (lift N)))
-    (scaleS (lift q) (lift y) (lift N)) (scaleH (lift q) (lift y)) row
-    (vertexQuery (scaleS (lift q) (lift y) (lift N)) column)
-    (unit (separationPrecision (reportLT (lift N))))
-    hq₃ hb₃ hS₃ (le_refl _) (le_congr (.eqRefl _) (by ipra_ring) hj₃) (unit_positive _) floor
+  exact root_floor_of_mesh _ _ _ _ _ _ _ _ _ hq₃ hb₃ hS₃ (le_refl _)
+    (le_congr (.eqRefl _) (by unfold scaleH; ipra_ring) hj₃) (unit_positive _) floor
 
 /-- **The retained root guard from the mesh floor.** -/
 theorem root_guard_of_mesh_floor {Γ : List (Fm PTm n)} (N y q : PTm n)
@@ -130,22 +126,20 @@ theorem root_guards_of_mesh_floors
     (floorN : RetainedMeshFloor divisorContext reportCutoff reportCutoff divisor)
     (floor2N : RetainedMeshFloor divisorContext reportCutoff (two*reportCutoff) divisor) :
     RetainedRootGuard divisorContext reportCutoff reportCutoff divisor ∧
-      RetainedRootGuard divisorContext reportCutoff (two*reportCutoff) divisor := by
-  have hq := CompletionInput.divisor_pos
-  have hN := CompletionInput.cutoff_ge
-  have h2N : divisorContext ⊢[PRAAx] le (num 100) (two*reportCutoff) :=
-    le_trans hN (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right reportCutoff Common.one_le_two))
-  exact ⟨root_guard_of_mesh_floor _ _ _ hq hN hN floorN,
-    root_guard_of_mesh_floor _ _ _ hq hN h2N floor2N⟩
+      RetainedRootGuard divisorContext reportCutoff (two*reportCutoff) divisor :=
+  ⟨root_guard_of_mesh_floor _ _ _ CompletionInput.divisor_pos CompletionInput.cutoff_ge
+     CompletionInput.cutoff_ge floorN,
+   root_guard_of_mesh_floor _ _ _ CompletionInput.divisor_pos CompletionInput.cutoff_ge
+     (by ipra_le 2*sl CompletionInput.cutoff_ge+100) floor2N⟩
 
 /-- **The two retained contracts of the final assembly from the two mesh floors.** -/
 theorem retained_reports_of_mesh_floors
     (floorN : RetainedMeshFloor divisorContext reportCutoff reportCutoff divisor)
     (floor2N : RetainedMeshFloor divisorContext reportCutoff (two*reportCutoff) divisor) :
     RetainedSlotGoal divisorContext reportCutoff reportCutoff divisor ∧
-      RetainedSlotGoal divisorContext reportCutoff (two*reportCutoff) divisor := by
-  have g := root_guards_of_mesh_floors floorN floor2N
-  exact RetainedVertexCapGoal.retained_reports_of_guards g.1 g.2
+      RetainedSlotGoal divisorContext reportCutoff (two*reportCutoff) divisor :=
+  let g := root_guards_of_mesh_floors floorN floor2N
+  RetainedVertexCapGoal.retained_reports_of_guards g.1 g.2
 
 /-- **The closed judgment from four finite node floors.** The source node floor of the principal
 character and the mesh floor of the retained characters, each at the cutoffs `N` and `2N`, give
@@ -156,8 +150,7 @@ theorem grh_of_mesh_floors
     (retainedN : RetainedMeshFloor divisorContext reportCutoff reportCutoff divisor)
     (retained2N : RetainedMeshFloor divisorContext reportCutoff (two*reportCutoff) divisor) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.GRH :=
-  CompletionFrontier.grh_of_floors_and_guards floorN floor2N
-    (root_guards_of_mesh_floors retainedN retained2N).1
-    (root_guards_of_mesh_floors retainedN retained2N).2
+  let g := root_guards_of_mesh_floors retainedN retained2N
+  CompletionFrontier.grh_of_floors_and_guards floorN floor2N g.1 g.2
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedMeshFloorGoal

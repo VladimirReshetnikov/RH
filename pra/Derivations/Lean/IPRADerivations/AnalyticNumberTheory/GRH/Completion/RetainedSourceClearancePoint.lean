@@ -81,10 +81,9 @@ theorem selected_reference_zero (q b J t c k : PTm n)
   let x := entry R k
   have linearZero : Γ ⊢[PRAAx] inst2 linearBody k (pairT R x) ≐ qzero :=
     (linear_at R x k).eqTrans (difference_zero_of_equal_values x x (value_equal_refl x))
-  have hit : Γ ⊢[PRAAx] linearProduct R (length R) x ≐ qzero :=
-    product_zero_at linearBody (length R) k (pairT R x) hk linearZero
   exact (selected_factorization q b J t c x hs).eqTrans
-    ((qmul_congr (.eqRefl _) hit).eqTrans (qmul_zero_right _))
+    ((qmul_congr (.eqRefl _) (product_zero_at linearBody (length R) k (pairT R x) hk linearZero)).eqTrans
+      (qmul_zero_right _))
 
 /-- **Evaluator gap on the chart.** The stored Taylor value of the packet at the chart point of
 `r`, `|r| ≤ 1`, is within `2^{-(t+1)}` of the reference at `r`. -/
@@ -98,10 +97,9 @@ theorem stored_reference_error (q b J t S H j r : PTm n)
       (entry (values q J (succ t) (chartPoint (vertexCenter J S H j) r)) (succ b))
       (evaluate (reference q b J t (vertexCenter J S H j)) r) one (unit (succ t)) := by
   let c := vertexCenter J S H j
-  let z := chartPoint c r
-  exact distance_congr (values_succ q J (succ t) z b hb).eqSymm
+  exact distance_congr (values_succ q J (succ t) (chartPoint c r) b hb).eqSymm
     (reference_value q b J t c r hs).eqSymm (.eqRefl _) (.eqRefl _)
-    (RetainedTaylorSplitValueError.scheduled_error q b J t z (Common.pos_of_one_le hq) hb hs
+    (RetainedTaylorSplitValueError.scheduled_error q b J t _ (Common.pos_of_one_le hq) hb hs
       (chart_query_in_source J S H j r hS hH hj hr))
 
 /-- **A floor above twice the evaluator error excludes a zero of the reference.** -/
@@ -115,10 +113,10 @@ theorem reference_nonzero_of_floor (q b J t S H j r : PTm n)
       (entry (values q J (succ t) (chartPoint (vertexCenter J S H j) r)) (succ b)) two (unit (succ t))) :
     Γ ⊢[PRAAx] neg (evaluate (reference q b J t (vertexCenter J S H j)) r ≐ qzero) := by
   have hd : Γ ⊢[PRAAx] le one (unit (succ t)) := unit_positive _
-  have dist := stored_reference_error q b J t S H j r hq hb hs hS hH hj hr
-  have out := lower_after_error _ _ one one (unit (succ t)) (le_refl one) hd
-    (lower_congr (.eqRefl _) (by ipra_ring) (.eqRefl _) hl) dist
-  exact nonzero_of_norm_positive _ (norm_positive _ _ _ (le_refl one) hd out)
+  exact nonzero_of_norm_positive _ (norm_positive _ _ _ (le_refl one) hd
+    (lower_after_error _ _ one one (unit (succ t)) (le_refl one) hd
+      (lower_congr (.eqRefl _) (by ipra_ring) (.eqRefl _) hl)
+      (stored_reference_error q b J t S H j r hq hb hs hS hH hj hr)))
 
 /-- The floor of the stored table at the chart point of `u`, conditional on `u` being a canonical
 Gaussian rational within `1/B` of `w`:
@@ -144,21 +142,16 @@ theorem clear_at (q b J t S H j w B k : PTm n)
       (entry (selectedRoots q b J t (vertexCenter J S H j)) k)) :
     Γ ⊢[PRAAx] lower (qsub w (entry (selectedRoots q b J t (vertexCenter J S H j)) k)) one B := by
   let c := vertexCenter J S H j
-  let R := selectedRoots q b J t c
-  let r := entry R k
+  let r := entry (selectedRoots q b J t c) k
   let near := distanceBounded w r one B
   have hs := RetainedHorizontalNonprincipalCenter.split_success q b J t hq hb ht
-  have hr1 : Γ ⊢[PRAAx] bounded r one one :=
-    bounded_radius_mono r (num 14) (num 15) one one (Common.one_le_succ (num 14)) (le_refl one)
-      (le_of_eq_add (d := one) (by ipra_ring)) hroot.andE₂
-  have hmargin : Γ ⊢[PRAAx] (canonical r ⋏ near) ⟶
-      lower (entry (values q J (succ t) (chartPoint c r)) (succ b)) two (unit (succ t)) := hfloor
+  have hr1 := bounded_radius_mono r (num 14) (num 15) one one (Common.one_le_succ (num 14)) (le_refl one)
+    (by ipra_le 1) hroot.andE₂
   refine (RationalArgmin.total (squaredTolerance one B) (qnormSq (qsub w r))).orE Prf.hyp0 ?_
   have hn : (near :: Γ) ⊢[PRAAx] near := Prf.hyp0
   have pass := reference_nonzero_of_floor q b J t S H j r hq.wk hb.wk hs.wk hS.wk hH.wk hj.wk hr1.wk
-    (hmargin.wk.impE (.andI hroot.andE₁.wk hn))
-  have root := selected_reference_zero (Γ := near :: Γ) q b J t c k hs.wk hk.wk
-  exact .botE _ (pass.impE root)
+    (hfloor.wk.impE (.andI hroot.andE₁.wk hn))
+  exact .botE _ (pass.impE (selected_reference_zero (Γ := near :: Γ) q b J t c k hs.wk hk.wk))
 
 /-- **The floor in the units of the report.** At the split stage of the report the stored stage is
 `t + 1` and `2^{t+1} = 8D`, so a floor `1/(4D)` on the stored value is the floor
@@ -177,12 +170,10 @@ theorem native_floor_of_stored (q J L z b : PTm n)
   have hD : Γ ⊢[PRAAx] le one D := unit_positive _
   have h4 : Γ ⊢[PRAAx] le one (num 4*D) := Common.one_le_mul _ _ (Common.one_le_succ (num 3)) hD
   have h8 : Γ ⊢[PRAAx] le one (num 8*D) := Common.one_le_mul _ _ (Common.one_le_succ (num 7)) hD
-  have enough : Γ ⊢[PRAAx] le (two*(num 4*D)) (one*(num 8*D)) :=
-    le_congr (by ipra_ring) (by ipra_ring) (le_refl (num 8*D))
-  have cmp : Γ ⊢[PRAAx] rationalLE (squaredTolerance two (num 8*D)) (squaredTolerance one (num 4*D)) :=
-    comparison_of_cleared _ _ _ _ _ _ (positive_product _ _ h8 h8) (positive_product _ _ h4 h4)
-      (squared_tolerance_represents two (num 8*D) h8) (squared_tolerance_represents one (num 4*D) h4)
-      (le_congr (by ipra_ring) (by ipra_ring) (AnalyticNumberTheory.PhiLower.le_mul_mono enough enough))
+  have enough : Γ ⊢[PRAAx] le (two*(num 4*D)) (one*(num 8*D)) := by ipra_le 0
+  have cmp := comparison_of_cleared _ _ _ _ _ _ (positive_product _ _ h8 h8) (positive_product _ _ h4 h4)
+    (squared_tolerance_represents two (num 8*D) h8) (squared_tolerance_represents one (num 4*D) h4)
+    (le_congr (by ipra_ring) (by ipra_ring) (AnalyticNumberTheory.PhiLower.le_mul_mono enough enough))
   have restage : Γ ⊢[PRAAx] entry (values q J k z) (succ b) ≐ entry (values q J (succ t) z) (succ b) := by
     ipra_congr (entry (values (var 0) (var 1) (var 2) (var 3)) (succ (var 4)) : PTm 5)
       with [.eqRefl q, .eqRefl J, hStage.eqSymm, .eqRefl z, .eqRefl b]

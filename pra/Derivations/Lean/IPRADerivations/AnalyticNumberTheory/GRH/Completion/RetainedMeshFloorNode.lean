@@ -116,35 +116,11 @@ theorem stored_floor_at (q b J t S H j w B r : PTm n)
     bounded_radius_mono r _ _ _ _ (Common.one_le_succ (num 14)) (le_refl one) (by ipra_le 1) hr
   have diff := chart_lipschitz q b J t S H j u r M hq hb hS hH hj hit.andE₂.andE₁ Hr hM
     (distance_symmetric _ _ _ _ hM hit.andE₂.andE₂.andE₂)
-  have fit : Γ ⊢[PRAAx] distanceBounded (entry (values q J (succ t) (chartPoint c u)) (succ b))
-      (entry (values q J (succ t) (chartPoint c r)) (succ b)) one D :=
-    distance_radius_mono _ _ _ _ _ _ hM hD (le_congr (.eqRefl _) (one_mul _).eqSymm hm.andE₂) diff
+  have fit := distance_radius_mono _ _ _ _ _ _ hM hD (le_congr (.eqRefl _) (one_mul _).eqSymm hm.andE₂) diff
   have start := certificate_at (splitSource q b J t) c w M B D i hfloor hit.andE₁ hit.andE₂.andE₁
     hit.andE₂.andE₂.andE₁
-  have start' : Γ ⊢[PRAAx] lower (entry (values q J (succ t) (chartPoint c u)) (succ b)) (num 3) D :=
-    lower_congr (stored_value q b J t (chartPoint c u) hb) (.eqRefl _) (.eqRefl _) start
   exact lower_after_error _ _ two one D (le_refl one) hD
-    (lower_congr (.eqRefl _) (by ipra_ring) (.eqRefl _) start') fit
-
-private theorem shift_count (q : PTm n) : Syn.shift (count q) = count (Syn.shift q) := by
-  simp only [Syn.shift, GeneratedExponentTables.subst_count]
-
-private theorem shift_height (J : PTm n) : Syn.shift (J+num 8) = Syn.shift J+num 8 := by
-  simp only [Syn.shift, PTm.subst_add, PTm.subst_num]
-
-private theorem shift_rowBound (H S : PTm n) :
-    Syn.shift (two*(H*S)) = two*(Syn.shift H*Syn.shift S) := by
-  simp only [Syn.shift, PTm.subst_mul, PTm.subst_succ, PTm.subst_zero, two, one]
-
-private theorem shift_vertexCenter (J S H j : PTm n) :
-    Syn.shift (vertexCenter J S H j) =
-      vertexCenter (Syn.shift J) (Syn.shift S) (Syn.shift H) (Syn.shift j) := by
-  simp only [Syn.shift, subst_vertexCenter]
-
-private theorem shift_selectedRoots (q b J t c : PTm n) :
-    Syn.shift (selectedRoots q b J t c) =
-      selectedRoots (Syn.shift q) (Syn.shift b) (Syn.shift J) (Syn.shift t) (Syn.shift c) := by
-  simp only [Syn.shift, subst_selectedRoots]
+    (lower_congr (stored_value q b J t (chartPoint c u) hb) (by ipra_ring) (.eqRefl _) start) fit
 
 /-- **The floor at the selected roots from the mesh floor.** -/
 theorem root_floor_of_mesh (q b J t S H j w B : PTm n)
@@ -153,40 +129,13 @@ theorem root_floor_of_mesh (q b J t S H j w B : PTm n)
     (hj : Γ ⊢[PRAAx] le j (two*(H*S))) (hB : Γ ⊢[PRAAx] le one B)
     (hfloor : Γ ⊢[PRAAx] meshFloor q b J t (vertexCenter J S H j) w B) :
     Γ ⊢[PRAAx] rootFloor q b J t (vertexCenter J S H j) w B := by
-  refine .allI (.impI ?_)
-  let Δ : List (Fm PTm (n+1)) :=
-    lt (var 0) (Syn.shift (length (selectedRoots q b J t (vertexCenter J S H j)))) :: Γ.map Fm.shift
-  have hk : Δ ⊢[PRAAx]
-      lt (var 0) (Syn.shift (length (selectedRoots q b J t (vertexCenter J S H j)))) := Prf.hyp0
-  have q' : Δ ⊢[PRAAx] le one (Syn.shift q) := (Order.shift_one_le hq).wk
-  have b' : Δ ⊢[PRAAx] lt (Syn.shift b) (count (Syn.shift q)) := shift_count q ▸ (Order.shift_lt hb).wk
-  have S' : Δ ⊢[PRAAx] le one (Syn.shift S) := (Order.shift_one_le hS).wk
-  have H' : Δ ⊢[PRAAx] le (Syn.shift H) (Syn.shift J+num 8) := shift_height J ▸ (Order.shift_le hH).wk
-  have j' : Δ ⊢[PRAAx] le (Syn.shift j) (two*(Syn.shift H*Syn.shift S)) :=
-    shift_rowBound H S ▸ (Order.shift_le hj).wk
-  have B' : Δ ⊢[PRAAx] le one (Syn.shift B) := (Order.shift_one_le hB).wk
-  have fl0 : Γ.map Fm.shift ⊢[PRAAx] meshFloor (Syn.shift q) (Syn.shift b) (Syn.shift J) (Syn.shift t)
-      (vertexCenter (Syn.shift J) (Syn.shift S) (Syn.shift H) (Syn.shift j)) (Syn.shift w) (Syn.shift B) := by
-    simpa only [Fm.shift, Syn.shift, subst_meshFloor, subst_vertexCenter] using hfloor.shift
-  have fl : Δ ⊢[PRAAx] meshFloor (Syn.shift q) (Syn.shift b) (Syn.shift J) (Syn.shift t)
-      (vertexCenter (Syn.shift J) (Syn.shift S) (Syn.shift H) (Syn.shift j)) (Syn.shift w) (Syn.shift B) :=
-    fl0.wk
-  have hroot : Δ ⊢[PRAAx]
-      canonical (entry (Syn.shift (selectedRoots q b J t (vertexCenter J S H j))) (var 0)) ⋏
-        bounded (entry (Syn.shift (selectedRoots q b J t (vertexCenter J S H j))) (var 0))
-          (num 14) (num 15) :=
-    (selected_root_radii (Γ := Γ) q b J t (vertexCenter J S H j)).allOpen.wk.impE hk
-  show Δ ⊢[PRAAx] floorAt (Syn.shift q) (Syn.shift b) (Syn.shift J) (Syn.shift t)
-    (Syn.shift (vertexCenter J S H j)) (Syn.shift w) (Syn.shift B)
-    (entry (Syn.shift (selectedRoots q b J t (vertexCenter J S H j))) (var 0))
-  rw [shift_selectedRoots, shift_vertexCenter] at hroot ⊢
-  let r := entry (selectedRoots (Syn.shift q) (Syn.shift b) (Syn.shift J) (Syn.shift t)
-    (vertexCenter (Syn.shift J) (Syn.shift S) (Syn.shift H) (Syn.shift j))) (var 0)
-  let near := canonical r ⋏ distanceBounded (Syn.shift w) r one (Syn.shift B)
-  refine .impI ?_
-  have hn : (near :: Δ) ⊢[PRAAx] near := Prf.hyp0
-  exact stored_floor_at (Syn.shift q) (Syn.shift b) (Syn.shift J) (Syn.shift t) (Syn.shift S)
-    (Syn.shift H) (Syn.shift j) (Syn.shift w) (Syn.shift B) r q'.wk b'.wk S'.wk H'.wk j'.wk B'.wk
-    hroot.andE₂.wk hn.andE₂ fl.wk
+  have hroot0 := (selected_root_radii (Γ := Γ) q b J t (vertexCenter J S H j)).allOpen
+  unfold rootFloor floorAt
+  ipra_enter [hk, hn] with [hq, hb, hS, hH, hj, hB, hfloor] using
+    [subst_selectedRoots, subst_vertexCenter, subst_meshFloor, GeneratedExponentTables.subst_count,
+     PTm.subst_add, PTm.subst_mul, PTm.subst_num, PTm.subst_succ, PTm.subst_zero, two, one]
+  simp only [Syn.shift, subst_length, subst_selectedRoots, subst_vertexCenter] at hroot0
+  exact stored_floor_at _ _ _ _ _ _ _ _ _ _ hq hb hS hH hj hB
+    (hroot0.wk.wk.impE hk).andE₂ hn.andE₂ hfloor
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedMeshFloorNode
