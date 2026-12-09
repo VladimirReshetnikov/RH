@@ -54,11 +54,11 @@ Contents: `report.tex` with `sections/` and `generated/`, `report.pdf`, `figures
 
 ### `ipra_derivations_simplification_2026-12-05/`
 
-*Shortening and Simplifying IPRADerivations*, with the companion *Next targets for IPRADerivations*.
+*Shortening and Simplifying IPRADerivations*, with companion *Shortening and Simplifying the iPRA GRH Formalization*.
 
-Guidance for making existing proofs shorter while preserving every statement. `guide.tex` consolidates six independent reviews into ground rules, an inventory of helpers that already exist, corrections found while merging, and tiered work packages. `next-targets.tex` records what a mechanical round changed, how to validate one file at a time, and a ranked list of what is left.
+Guidance for making existing proofs shorter while preserving every statement. `guide.tex` is the active library-wide simplification guide pinned to commit `46dec25cf`, covering the preservation contract, single-file validation workflow, live inventory of all 13 landed leaf tactic suites and operational pitfalls, and the remaining open work items (O1–O13). `grh-simplification.tex` consolidates and deduplicates the GRH-specific simplification proposals against commit `46dec25cf` into 21 open work packages (W1–W21), compiled prototypes, and a 5-stage rollout plan.
 
-Contents: `guide.tex`, `guide.pdf`, `next-targets.tex`, `next-targets.pdf`.
+Contents: `guide.tex`, `guide.pdf`, `grh-simplification.tex`, `grh-simplification.pdf`.
 
 ## Reading the status claims
 

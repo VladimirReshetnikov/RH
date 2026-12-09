@@ -1,0 +1,647 @@
+% Unified simplification and refactoring guide for the GRH iPRA formalization.
+% Build: xelatex -no-shell-escape grh-simplification.tex  (3 passes)
+
+\documentclass[11pt,letterpaper]{article}
+\PassOptionsToPackage{obeyspaces,spaces}{url}
+\usepackage[margin=0.85in,headheight=17pt,footskip=26pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{DejaVu Serif}
+\setsansfont{DejaVu Sans}
+\setmonofont[Scale=0.82]{DejaVu Sans Mono}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{xcolor,booktabs,longtable,array,tabularx}
+\usepackage{enumitem,fancyhdr,fvextra,xurl,hyperref,microtype}
+\usepackage{newunicodechar}
+
+\definecolor{ink}{HTML}{17364C}
+\definecolor{teal}{HTML}{156A73}
+\definecolor{muted}{HTML}{526575}
+\definecolor{pale}{HTML}{EEF4F5}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=ink,
+  urlcolor=teal,
+  citecolor=teal,
+  pdftitle={Shortening and Simplifying the iPRA GRH Formalization},
+  pdfsubject={Deduplicated refactoring proposals, verified prototypes, and roadmap}
+}
+\urlstyle{tt}
+
+% Unicode symbols used inside Lean code blocks
+\newfontfamily\symmono{DejaVu Sans}[Scale=0.82]
+\newcommand{\monosym}[1]{\makebox[\fontcharwd\font`0][c]{\symmono\char#1\relax}}
+\newunicodechar{⋏}{\monosym{"22CF}}
+\newunicodechar{⋎}{\monosym{"22CE}}
+\newunicodechar{⟶}{\monosym{"27F6}}
+\newunicodechar{⟹}{\monosym{"27F9}}
+\newunicodechar{⊢}{\monosym{"22A2}}
+\newunicodechar{≐}{\monosym{"2250}}
+\newunicodechar{⟨}{\monosym{"27E8}}
+\newunicodechar{⟩}{\monosym{"27E9}}
+
+\newcommand{\code}[1]{\ifmmode\text{\small\expandafter\nolinkurl\expandafter{\detokenize{#1}}}\else{\small\expandafter\nolinkurl\expandafter{\detokenize{#1}}}\fi}
+\newcommand{\RepoPin}{46dec25cf459cab44eabf83c717e6e56d237058c}
+\newcommand{\RepoShortPin}{46dec25cf}
+
+% Compact inline clickable source citation: [Stem:a--b] (or [Parent/Stem:a--b]
+% for generic basenames) with non-space-eating peek after the badge.
+\ExplSyntaxOn
+\seq_new:N \l__src_parts_seq
+\tl_new:N \l__src_last_tl
+\tl_new:N \l__src_prev_tl
+\tl_new:N \l__src_disp_tl
+\cs_new_protected:Npn \shortsrc #1
+ {
+  \seq_set_split:Nnn \l__src_parts_seq { / } { #1 }
+  \seq_pop_right:NN \l__src_parts_seq \l__src_last_tl
+  \tl_replace_once:Nnn \l__src_last_tl { .lean } { }
+  \str_case:VnF \l__src_last_tl
+   {
+    { Axioms } { \__src_with_parent: }
+    { Basic } { \__src_with_parent: }
+    { Deduction } { \__src_with_parent: }
+    { Definitions } { \__src_with_parent: }
+    { Hypotheses } { \__src_with_parent: }
+    { Pairing } { \__src_with_parent: }
+    { Quotient } { \__src_with_parent: }
+    { README.md } { \__src_with_parent: }
+    { StandardReading } { \__src_with_parent: }
+   }
+   {
+    \tl_set_eq:NN \l__src_disp_tl \l__src_last_tl
+   }
+  \exp_args:NV \nolinkurl \l__src_disp_tl
+ }
+\cs_new_protected:Npn \__src_with_parent:
+ {
+  \seq_if_empty:NTF \l__src_parts_seq
+   { \tl_set_eq:NN \l__src_disp_tl \l__src_last_tl }
+   {
+    \seq_pop_right:NN \l__src_parts_seq \l__src_prev_tl
+    \tl_set:Nx \l__src_disp_tl { \l__src_prev_tl / \l__src_last_tl }
+   }
+ }
+\cs_new_protected:Npn \srcafter
+ {
+  \peek_meaning:NTF \src { \, } { }
+ }
+\ExplSyntaxOff
+
+\newcommand{\src}[3]{\unskip~{\scriptsize\ttfamily\color{muted}[\href{https://github.com/VladimirReshetnikov/RH/blob/\RepoPin/#1\#L#2-L#3}{\color{teal}\shortsrc{#1}:#2--#3}]}\srcafter}
+
+\newcommand{\N}{\ensuremath{\mathbb N}}
+\newcommand{\Z}{\ensuremath{\mathbb Z}}
+\newcommand{\Q}{\ensuremath{\mathbb Q}}
+\newcommand{\C}{\ensuremath{\mathbb C}}
+\newcommand{\IPRA}{\ensuremath{\mathrm{iPRA}}}
+\newcommand{\PRA}{\ensuremath{\mathrm{PRA}}}
+\newcommand{\GRH}{\ensuremath{\mathrm{GRH}}}
+\newcommand{\status}[1]{\textsf{\textbf{#1}}}
+
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.15}
+\setlist{itemsep=3pt,topsep=5pt,parsep=0pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{3em}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{2}
+
+\makeatletter
+\renewcommand\@pnumwidth{2.4em}
+\renewcommand\section{\@startsection{section}{1}{\z@}{-3.2ex\@plus-1ex\@minus-.2ex}{2.0ex\@plus.2ex}{\normalfont\Large\sffamily\bfseries\raggedright\color{ink}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-2.8ex\@plus-1ex\@minus-.2ex}{1.2ex\@plus.2ex}{\normalfont\large\sffamily\bfseries\raggedright\color{ink}}}
+\makeatother
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}GRH in iPRA: simplification proposals}
+\fancyhead[R]{\small\sffamily\color{muted}Architecture, prototypes, and rollout}
+\fancyfoot[L]{\scriptsize\sffamily\color{muted}Repository pin: \RepoShortPin{} (9 December 2026)}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+\DefineVerbatimEnvironment{codeblock}{Verbatim}{fontsize=\small,breaklines=true,breakanywhere=true,frame=single,rulecolor=\color{muted}}
+
+\begin{document}
+\special{pdf:minorversion 7}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\vspace*{0.5in}
+{\sffamily\Large\color{teal}PROOF ENGINEERING / SIMPLIFICATION ROADMAP\par}
+\vspace{0.35in}
+{\sffamily\bfseries\Huge\color{ink}Shortening and Simplifying\\the iPRA GRH Formalization\par}
+\vspace{0.22in}
+{\Large Deduplicated refactoring proposals, verified Lean prototypes,\\[4pt]and a staged implementation roadmap\par}
+\vspace{0.5in}
+\textbf{Repository}\par
+\url{https://github.com/VladimirReshetnikov/RH}\par
+\vspace{0.15in}
+\textbf{Scope}\par
+\code{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH}\par
+\vspace{0.15in}
+\textbf{Pinned source revision}\par
+{\small\ttfamily\RepoPin}\par
+9 December 2026\qquad (Lean \code{v4.32.0}; Mathlib \code{81a5d257c8e4})\par
+\vfill
+\begin{minipage}{0.95\textwidth}
+\textbf{Purpose.} This document consolidates and deduplicates the proof-simplification and refactoring proposals targeting the Dirichlet \GRH{} subtree of \code{IPRADerivations}, verified against commit {\small\ttfamily\RepoShortPin} (3,051 Lean files, 511,814 physical lines, including 542 files in \code{GRH/Completion}). It is a companion to \code{guide.pdf} (the library-wide simplification guide) and focuses on proof hygiene, maintainability, and reuse without changing any public theorem statement or hiding any open mathematical obligation.
+
+\smallskip
+\textbf{Validation boundary.} Two small infrastructure prototypes (\code{GuardedChains} and \code{ipra_specialize}) were compiled against \code{ConciseIPRA.Deduction} on Lean \code{v4.32.0} and checked with \code{#print axioms} (reporting only \code{propext} and \code{Quot.sound}). All target-module edits, patches, and structural designs are uncompiled proposals unless explicitly marked as already landed in Batches H124--H189 or Refactor Batches 1--9. No closed derivation of \code{Prf PRAAx [] RiemannIPRA.GRH} is claimed.
+\end{minipage}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+% ==========================================================================
+\section{Scope, live census, and completed baseline}
+\label{sec:scope}
+
+The Dirichlet \GRH{} development under \code{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH} is organized into thirteen top-level families, with \code{Completion} sitting at the top of the dependency DAG (zero non-\code{Completion} modules import \code{GRH/Completion}). Every inline badge \code{[Module:a--b]} links directly to commit {\small\ttfamily\RepoShortPin}.
+
+\subsection{Live source census at commit \texorpdfstring{{\small\ttfamily\RepoShortPin}}{46dec25cf}}
+
+Table~\ref{tab:census} records the exact Lean file and physical line counts across all thirteen families at {\small\ttfamily\RepoShortPin}. Because Refactor Batches 1--9 promoted over a hundred GRH-independent modules out of \code{GRH/} into shared \code{Analysis/}, \code{Foundations/}, \code{DiophantineNumberTheory/}, and \code{ModularArithmetic/} namespaces while \code{Completion/} expanded rapidly, the hand-maintained counts in \code{GRH/README.md} (2,911 total / 296 \code{Completion}) now lag the tree by 140 files overall and 246 files in \code{Completion}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/README.md}{1}{49}.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{lrrY}
+\toprule
+Family & Files & Physical lines & Primary role \\
+\midrule
+\code{Arithmetic}    &   97 &  16,199 & Finite algebra, polynomial budgets, Gaussian arithmetic \\
+\code{Certificates}  &   29 &   4,777 & Target receivers, report/box interfaces, semantic margins \\
+\code{ChangedLevel}  &   59 &   8,909 & Character transport between dividing moduli, Euler corrections \\
+\code{Characters}    &  118 &  20,702 & Character tables, exponent codes, Machin phases, group algebra \\
+\code{Completion}    &  542 & 109,023 & Frontier assemblies, semantic equivalence, finite continuation \\
+\code{Contours}      &  369 &  62,873 & Rational grids, side/rectangle decompositions, residues \\
+\code{Disk}          &  128 &  19,470 & Counted-disk Blaschke/Harnack/Mercator/Poisson certificates \\
+\code{Euler}         &  129 &  19,069 & Prime-power tables, 3--4--1 reciprocal bounds, right-line bounds \\
+\code{Evaluators}    &  448 &  71,005 & Principal, nonprincipal, quadratic, quartic Taylor evaluators \\
+\code{HeckeColength} &  305 &  42,485 & Local residue algebras, carrying matrices, Smith elimination \\
+\code{Perron}        &   71 &  12,646 & Finite scalar kernels, paired closures, averaged sums \\
+\code{Primes}        &  507 &  85,236 & Progression reductions, harmonic comparators, paired windows \\
+\code{Terminal}      &  249 &  39,420 & Source families, fillings, rank/height/covolume comparisons \\
+\midrule
+\textbf{Total}       & \textbf{3,051} & \textbf{511,814} & \\
+\bottomrule
+\end{tabularx}
+\caption{Live \code{GRH} subtree census at commit {\small\ttfamily\RepoShortPin}.}
+\label{tab:census}
+\end{table}
+
+\subsection{Already landed in Batches H124--H189 and Refactor Batches 1--9}
+
+Before executing any new cleanup, contributors should note five groups of simplifications that have already landed in the repository and must not be duplicated:
+\begin{itemize}
+\item \textbf{Slack schedule cleanup (Batches H127, H184):} \code{SlackScheduleGuard.lean} was cut from 195 to 157 physical lines, adopting \code{ipra_le!}, \code{ipra_pow_le}, \code{ipra_pow_eq}, \code{ipra_cases}, \code{ipra_enter}, and \code{ipra_rw} while retaining the explicit \code{pw_numeral 2 21} bridge\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SlackScheduleGuard.lean}{59}{152}.
+\item \textbf{Cyclotomic transport and elimination (Batches H126, H139):} \code{CyclotomicCompositeValues.embedded_at} and \code{embedded_congr}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/CyclotomicCompositeValues.lean}{75}{81} and \code{CyclotomicProgramMonicLists.good_congr}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/CyclotomicProgramMonicLists.lean}{63}{65} now use 1-line \code{ipra_elim} and \code{ipra_eqSubst} proofs.
+\item \textbf{Packed-vector readback in \code{UniqueColumnSums} (Batch H125):} \code{SourceCoefficientReductionUniqueColumnSums} dropped 114 net lines (633 to 519), reducing \code{capped_at}, \code{increment_at}, and \code{shortened_at} from 39 to 11 lines via \code{ipra_eval}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SourceCoefficientReductionUniqueColumnSums.lean}{112}{122}.
+\item \textbf{Tactic cleanup in \code{UniqueLayer} and \code{UniqueSource} (Batches H133, H137):} \code{SourceCoefficientReductionUniqueLayer} dropped 31 lines (658 to 627) and reduced manual \code{.wk} calls from 114 to 6; \code{SourceCoefficientReductionUniqueSource} dropped 20 lines via \code{ipra_sum_congr}, \code{ipra_induct}, and \code{ipra_cases}. (Remaining structural items in \code{UniqueLayer} are tracked under W9, W13, and W16.)
+\item \textbf{Module promotions (Refactor Batches 1--9):} Over 100 general modules were promoted out of \code{GRH/} into shared namespaces, including \code{ModularArithmetic/QuadraticCharacter.lean}, \code{Foundations/StandardModel/StandardArithmetic.lean}, \code{Analysis/RationalArithmetic/StandardModel/StandardGaussian*.lean}, and \code{Analysis/RationalArithmetic/FiniteSums/Reindexing/GaussianRationalZeroTail.lean}.
+\end{itemize}
+
+\subsection{Master catalog of open work packages (W1--W21)}
+
+Table~\ref{tab:master-wps} indexes all 21 deduplicated, open work packages across three tiers.
+
+\small
+\begin{longtable}{P{0.05\textwidth}P{0.05\textwidth}P{0.25\textwidth}P{0.34\textwidth}P{0.17\textwidth}}
+\caption{Deduplicated open simplification work packages verified at commit {\small\ttfamily\RepoShortPin}.}\label{tab:master-wps}\\
+\toprule
+ID & Tier & Proposal & Primary targets & Status / Evidence \\
+\midrule\endfirsthead
+\toprule ID & Tier & Proposal & Primary targets & Status / Evidence \\\midrule\endhead
+\bottomrule\endfoot
+W1  & 1 & Quartic formula abbreviations & \code{QuarticCharacter} & Open (static patch, $-26$L) \\
+W2  & 1 & Doubled-cutoff guard \& frontier \code{let} & \code{CompletionInput}, 4 goal files, \code{CompletionFrontier} & Open (6 sites) \\
+W3  & 1 & Minimal wrappers in \code{KernelNodesWeighted} & \code{KernelNodesWeighted}, \code{KernelNodesIdentity} & Open (static patch) \\
+W4  & 1 & Local cleanups in \code{ObservedEntryFold} & \code{PrimeRemainderObservedEntryFold} & Open (4 cleanups) \\
+W5  & 1 & Pilot \code{ipra_qsum_*} \& \code{ZeroTail} & \code{TerminalFillingProductAction}, \code{ChartRecentring*} & Open (0 GRH uses) \\
+W6  & 1 & Legacy \code{ipra_eval}/\code{congr!}/\code{enter}/\code{eqSubsts} & \code{GeneratedVertexNormSamples}, \code{EvaluatorTable}, \code{QuadraticCharacter}, \code{HeckeColength} & Open (10+ sites) \\
+W7  & 1 & Signed terminal amounts \& report algebra & \code{TerminalScalarReduction}, \code{RetainedCharacterPerronGRHEndpoint} & Open (static patches) \\
+W8  & 2 & Generalize \code{GuardedChains} & \code{ConciseIPRA.Deduction} layer, \code{PrincipalSourceFloorNode} & Open (\textbf{compiled pilot}) \\
+W9  & 2 & Named specialization \code{ipra_specialize} & \code{Core/BinderTactics}, \code{UniqueLayer} & Open (\textbf{compiled pilot}) \\
+W10 & 2 & Named \code{Prop} proof views & \code{RetainedCountedMarginContext}, \code{ObservedEntryFold}, \code{KernelCircleAlgebra} & Open (7+ sites) \\
+W11 & 2 & Shared backward-schedule room lemma & \code{BackwardDemand}, \code{ChartRecentringGuard}, \code{SlackScheduleGuard} & Open (design) \\
+W12 & 2 & Continuation schedule naming \& records & 39 \code{Completion} files (627 lines), \code{BlockCoverPole}, \code{TowerFinalSupply} & Open (grew $10\times$) \\
+W13 & 2 & Core tactic consolidation \& \code{with} policy & \code{Core/*Tactics}, \code{PowerTactics}, \code{GaussianFieldTactics}, \code{WideCapAssembly} & Open (3-way dupes) \\
+W14 & 2 & Split axiom audit \& generated READMEs & \code{Checks/Axioms}, \code{check_sigs.py}, \code{GRH/README.md} & Open (high drift) \\
+W15 & 3 & Owner-local \code{ipra_subst} \& linter & \code{SubstPairLemmas}, 3 other subst files, \code{BlockNodesLift} & Open (4-way dupes) \\
+W16 & 3 & One-source \code{BFm} predicates \& \code{bounded_decidable} & \code{BoundedSyntax}, \code{BoundedSyntaxInduction}, \code{UniqueLayer}, \code{HeckeColength} & Open (0 GRH uses) \\
+W17 & 3 & Computed scales, marked rectangles, selected levels & \code{CompletionPointwise}, \code{Contours/Residues} (72 sites), 11 level files (13 sites) & Open (grew) \\
+W18 & 3 & Shared Taylor tables, heads, selected contours & \code{GaussianTaylorRows}, \code{Principal}/\code{Quadratic}/\code{Quartic} Taylor & Open (high fan-out) \\
+W19 & 3 & \code{Fin 4} quartic symmetry \& tree pack schemas & \code{QuarticCharacter}, \code{GaussianEval}, \code{EvaluatorTable.regPar} & Open (design) \\
+W20 & 3 & Promote readback, \code{eval_numeral}, costed/masked folds & \code{StandardModel/*}, \code{ReportGridAcceptance}, \code{RetainedHorizontalReturnedCost}, \code{GeometricHinge} & Open (paths moved) \\
+W21 & 3 & Module splits \& 13-family triage queue & \code{RetainedHorizontalReportCharge}, \code{HeckeColengthAverageCandidateSource} & Open (design) \\
+\end{longtable}
+\normalsize
+
+% ==========================================================================
+\section{Preservation contract, semantic boundaries, and validation gates}
+\label{sec:contract}
+
+\subsection{Three equalities and the four-level semantic boundary}
+
+Every refactoring must respect the sharp logical boundaries of \code{ConciseIPRA} and \code{IPRADerivations}:
+\begin{enumerate}
+\item \textbf{Lean syntactic equality ($s = t$):} Definitional or propositional equality of encoded syntax (\code{PTm n}, \code{Fm PTm n}), proved by \code{rfl}, \code{simp}, or \code{ipra_subst}.
+\item \textbf{Object provable equality ($\Gamma \vdash_{\mathrm{PRAAx}} s \doteq t$):} A derivation inside \code{Prf PRAAx}. \code{Core/Quotient.lean} bridges Mathlib ring/order algebra safely because \code{Q Γ} quotients syntax by \emph{provable} equality (\code{Q.exact}), not standard-model equality. Never use Lean \code{rw} on an object equality; use \code{ipra_transport}, \code{ipra_eqSubsts}, or congruence combinators. Gaussian arithmetic further distinguishes value equality (\code{ipra_gauss_val_eq}) from canonical code equality (\code{ipra_gauss_eq}).
+\item \textbf{Standard-model semantic equality:} Equality of interpreted values (\code{termValue}, \code{readRational}) in $\N$, $\Q$, or $\C$. Soundness goes one way; semantic identities cannot substitute for object derivations under binders.
+\item \textbf{Host combinators vs.\ object connectives:} Host $\land$ and \code{Fin}-indexed iteration are not object $\curlywedge$ and $\forall$. Because \code{Prf} lives in \code{Prop}, constructing a Lean proof of \code{Prf PRAAx Γ φ} does not automatically produce a serialized external derivation certificate.
+\end{enumerate}
+
+\subsection{Explicit GRH frontier}
+
+The mathematical target is a closed, hypothesis-free derivation of \code{Prf PRAAx [] RiemannIPRA.GRH}, not the classical standard-model equivalence \code{SemanticForward.literal_grh_iff_dirichlet_grh}. Refactorings must preserve every open mathematical premise explicitly:
+\begin{itemize}
+\item Keep the four finite-mesh floors (\code{SourceNodeFloor} and \code{RetainedMeshFloor} at $N$ and $2N$) in \code{RetainedMeshFloorGoal.grh_of_mesh_floors} explicit and separate.
+\item Preserve the exact asymmetry between constant \textbf{10} in \code{TerminalScalarReduction.terminal_of_scalar} / \code{near_bound_of_scalar} ($T \le W + 10\,U$) and constant \textbf{11} in \code{scalar_of_terminal} ($T \le W + 11\,U$)\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalScalarReduction.lean}{139}{197}.
+\item Never hide open mathematical hypotheses (source floors, scalar inequalities, germ caps, canonicality, positive denominators, \code{coprimeStages}, slack schedules) inside global typeclass instances or opaque \code{CompletionAssumptions} records.
+\end{itemize}
+
+\subsection{Pareto cost model, break-even rule, and escalation ladder}
+
+Evaluate candidate refactorings on four axes $(L, B, H, D)$: physical lines $L$, raw bytes $B$, calibrated elaboration time/heartbeats $H$, and human review complexity $D$. Fewer visible lines do not guarantee faster builds or smaller proof terms, and a line-only metric can reject good refactorings (for example, introducing schedule abbreviations in W12 adds 14 lines across four files while removing 2,517 characters and eliminating unreadable 200-column types).
+
+For any proposed abstraction shared across $m$ call sites saving $a - b$ lines per site with helper cost $h$ and compatibility wrappers $w_i$, require positive net value $\Delta L = m(a-b) - h - \sum w_i$ (or clear interface-clarity gain), prioritized by risk-adjusted payoff $\Delta L / (1 + f)$ where $f$ is the transitive dependent count. Follow a strict five-step escalation order:
+\[
+\begin{aligned}
+  \text{existing theorem} &\;\to\; \text{deterministic macro} \;\to\; \text{narrow leaf tactic} \\
+  &\;\to\; \text{generic theorem} \;\to\; \text{new metaprogramming}.
+\end{aligned}
+\]
+
+\subsection{Four-level verification gate and the axiom-audit pitfall}
+
+Every refactoring batch should pass four gates in an isolated Git worktree on the pinned Lean \code{v4.32.0} toolchain:
+\begin{enumerate}
+\item \textbf{Elaborated interface preservation:} Check exact elaborated theorem types (universes, implicit binders, quantifier and conjunction association), attributes (\code{@[simp]}, \code{[ipra_defs]}), and reducibility (\code{rfl} bridges) using explicit \code{example} regression fixtures (e.g.\ checking legacy expanded types against refactored definitions).
+\item \textbf{Compilation and reverse dependents:} Run \code{lake build} on modified modules and reverse transitive dependents with zero warnings, zero \code{sorry}/\code{admit}/\code{axiom}, and no unexplained \code{maxHeartbeats} inflation.
+\item \textbf{Axiom audit (avoiding the current-module filter bug):} \code{Checks/Axioms.lean} enforces the allowlist \code{[propext, Quot.sound, Classical.choice]} over \code{IPRADerivations.*} constants\src{pra/Derivations/Lean/IPRADerivations/Checks/Axioms.lean}{1}{42}. \emph{Critical pitfall:} lines 23--26 use \code{env.getModuleIdxFor? c}, which returns \code{none} for declarations defined in the \emph{current} module and \code{some i} only for \emph{imported} modules. Pasting \code{#ipra_axiom_audit} at the bottom of an edited file silently skips the edited file's own declarations; always run focused audits from a separate importing runner module (or fix the filter in W14).
+\item \textbf{Footprint and performance:} Compare matched cold/warm build wall time, peak RSS, and \code{.olean} size rather than inferring speed from source line counts or \code{set_option maxHeartbeats} ceilings.
+\end{enumerate}
+
+\subsection{Explicitly discouraged anti-patterns}
+
+Do \emph{not}: (i) create an umbrella tactic prelude imported by \code{Core.Header} (keep tactics as leaf imports); (ii) blindly delete transitively redundant direct \code{import} lines (1,716 such edges exist across 1,173 GRH files, but deleting them leaves the transitive closure unchanged and can obscure explicit dependencies); (iii) add global \code{@[simp]} unfolding rules for primitive-recursive definitions; (iv) inline named intermediate mathematical lemmas solely to save lines; (v) invent a new embedded DSL or wrap unrelated branches in fake \code{Bool} splits; or (vi) bump \code{maxHeartbeats} to mask a broken abstraction instead of fixing the transport direction, shifted formula, or numeral bridge.
+
+% ==========================================================================
+\section{Existing automation inventory and operational pitfalls}
+\label{sec:existing}
+
+Before authoring new helpers or tactics, reuse the substantial automation already present in \code{Core/}, \code{Foundations/}, and \code{Analysis/} (all verified active at commit {\small\ttfamily\RepoShortPin}):
+
+\small
+\begin{longtable}{P{0.29\textwidth}P{0.25\textwidth}P{0.37\textwidth}}
+\caption{Existing reusable automation modules verified at commit {\small\ttfamily\RepoShortPin}.}\label{tab:existing}\\
+\toprule
+Module & Key entry points & Role and adoption status in \code{GRH/} \\
+\midrule\endfirsthead
+\toprule Module & Key entry points & Role and adoption status in \code{GRH/} \\\midrule\endhead
+\bottomrule\endfoot
+\code{Core/SubstCommand} & \code{ipra_subst} & Generates \code{@[simp]} substitution laws (3,640+ uses). \\
+\code{Core/BinderTactics} & \code{ipra_enter}, \code{ipra_elim} & Binder entry and goal-closing elimination (1,100+ uses). \\
+\code{Core/CongruenceTactic} & \code{ipra_congr}, \code{ipra_eqSubsts} & Explicit template congruence and multi-arg transport. \\
+\code{Core/RewriteTactics} & \code{ipra_rw}, \code{ipra_transport}, \code{ipra_congr!} & Inferred object rewriting and congruence. \\
+\code{Core/LogicTactics} & \code{ipra_wk}, \code{ipra_cases}, \code{ipra_rcases}, \code{ipra_by_contra} & Context weakening and QF-guarded classical steps. \\
+\code{Core/InductTactics} & \code{ipra_qfind}, \code{ipra_induct}, \code{ipra_induct_upto} & Quantifier-free object induction shells. \\
+\code{Core/EvalTactics} & \code{ipra_eval}, \code{ipra_pair_simp} & \code{PTm.toPR} and pair unpacking (\textbf{only 8 uses in 2 GRH files}). \\
+\code{Core/OrderTactics}, \code{AlgebraTactics}, \code{CertificateTactics} & \code{ipra_ring}, \code{ipra_lc}, \code{ipra_le}, \code{ipra_le!}, \code{ipra_zle} & Exact-certificate ring/order solvers (5,790+ \code{ipra_ring} uses). \\
+\code{Core/SumTactics} & \code{ipra_sum_congr}, \code{ipra_sum_cut}, \code{ipra_fubini} & Natural \code{sumF} finite sums only. \\
+\code{Core/Pairing} & \code{pairVector}, \code{subst_pairVector_eq} & Right-nested packed-tuple readback. \\
+\code{Foundations/PowerTactics} & \code{ipra_pow_eq}, \code{ipra_pow_le}, \code{ipra_pow_chain} & Power algebra and inequalities. \\
+\code{Foundations/BoundedSyntax} \& \code{BoundedSyntaxInduction} & \code{BFm}, \code{bounded_decidable}, \code{induction_at} & Bounded-formula reflection and induction (\textbf{0 uses of \code{bounded_decidable} in GRH}). \\
+\code{Analysis/.../GaussianFieldTactics} & \code{ipra_gauss_val_eq}, \code{ipra_gauss_eq} & Gaussian rational value and canonical code equality. \\
+\code{Analysis/.../MetricTactics} & \code{ipra_metric_chain}, \code{ipra_radius_mono} & Rational distance/metric chaining. \\
+\code{Analysis/.../QSumTactics} & \code{ipra_qsum_congr}, \code{ipra_qsum_cut}, \code{ipra_qsum_fubini} & Gaussian finite-sum tactics (\textbf{0 uses in GRH} vs.\ 596 \code{sum_congr_bounded}). \\
+\code{Analysis/.../GaussianRationalZeroTail} & \code{sum_without_zero_tail} & Lightweight Gaussian zero-tail drop (promoted in Batch 6). \\
+\code{Analysis/.../GaussianRationalRowBudgetSum} & \code{rowBounds}, \code{total_error} & Two-body Gaussian distance-sum budget. \\
+\code{GRH/Evaluators/Shared/GaussianTaylorRows} & \code{table}, \code{lookup}, \code{canonicalEvaluator} & Generic Taylor row encoding and lookup. \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\paragraph{Six operational pitfalls to keep in mind when using existing tactics:}
+\begin{enumerate}
+\item \textbf{\code{with [...]} semantics differ between tactic families:} In \code{PowerTactics.lean}\src{pra/Derivations/Lean/IPRADerivations/Foundations/PowerTactics.lean}{522}{531}, \code{with [hs]} is \emph{explicit-only} (\code{with []} isolates from context, whereas \code{with [*]} includes context). In \code{GaussianFieldTactics.lean}\src{pra/Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/Complex/GaussianFieldTactics.lean}{892}{921}, \code{with [hs]} is \emph{additive}: it always harvests sequent $\Gamma$ and local context \code{lctx} (and also has a weakened-suffix admission path at lines 701--723). Never infer minimal dependencies from \code{ipra_gauss_eq with [h]} syntax alone.
+\item \textbf{Power numeral ceiling:} \code{PowerTactics.lean} auto-factorizes numerals only up to 4,096 in \code{ipra_pow_eq} (closed evaluation up to $10^8$ in \code{ipra_pow_le})\src{pra/Derivations/Lean/IPRADerivations/Foundations/PowerTactics.lean}{15}{22}. Large powers such as $2^{21}$ (\code{SlackScheduleGuard}) or $2^{15}$ (\code{ChartRecentringGuard}) need an explicit closed-numeral bridge (\code{pw_numeral 2 21}) before symbolic power algebra.
+\item \textbf{\code{ipra_subst} side effects:} \code{Core/SubstCommand.lean} names theorems by short component (\code{subst_<short>}) in the current namespace and automatically attaches \code{@[simp]}\src{pra/Derivations/Lean/IPRADerivations/Core/SubstCommand.lean}{36}{60}. Replacing a non-\code{@[simp]} manual lemma can silently change downstream \code{simp} behavior; \code{[ipra_defs]} controls certificate unfolding, not substitution naturality.
+\item \textbf{\code{Core} $\leftrightarrow$ \code{Foundations} import cycle:} \code{Core/SubstCommand.lean} cannot import \code{Foundations/BoundedSyntax.lean} directly without creating a cycle through \code{BooleanizationCorollaries} $\to$ \code{Pairing} $\to$ \code{Order} $\to$ \code{SubstCommand}. Any \code{BFm} substitution extension must live in \code{Foundations/} or use an extensible registry registered above \code{Core/}.
+\item \textbf{Natural vs.\ Gaussian sum tactics:} \code{Core.SumTactics.ipra_sum_cut} applies only to natural \code{sumF}; for Gaussian sums use \code{QSumTactics.ipra_qsum_cut} or \code{GaussianRationalZeroTail.sum_without_zero_tail}.
+\item \textbf{Exact encoding preservation:} Do not force right-nested \code{Core/Pairing.pairVector} onto tree-shaped layouts such as \code{EvaluatorTable.regPar = pairT (pairT N (pairT q y)) (pairT a b)}, and never replace \code{reportLT N} with \code{reportLT (2N)} when evaluating the second cutoff $y = 2N$.
+\end{enumerate}
+
+% ==========================================================================
+\section{Tier 1: Immediate local cleanups and ready pilots (W1--W7)}
+\label{sec:tier1}
+
+All seven packages in Tier~1 are narrow, low-risk edits that preserve every public theorem statement verbatim (or by \code{rfl}) and can be landed independently.
+
+\subsection{W1: Reuse quartic formula abbreviations before first use}
+
+In \code{Evaluators/Quartic/QuarticCharacter.lean} (827 lines), \code{abbrev qchMulF} and \code{abbrev qchBoundF} are defined at the bottom of the file\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Quartic/QuarticCharacter.lean}{796}{809} after five theorems already spell out their exact expanded formulas: \code{quart_bound} (L461--467) and \code{quart_mul0}--\code{quart_mul3} (L750--791)\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Quartic/QuarticCharacter.lean}{461}{467}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Quartic/QuarticCharacter.lean}{750}{791}. Moving the two \code{abbrev}s above \code{quart_bound} and rewriting the five headers removes 26 lines (2,389 UTF-8 bytes) with zero proof-body changes. Verify by compiling a standalone \code{example} fixture asserting the original expanded types against \code{quart_bound} and \code{quart_mul0}--\code{quart_mul3}.
+
+\subsection{W2: Share the doubled-cutoff guard and factor \texorpdfstring{\code{CompletionFrontier}}{CompletionFrontier}}
+
+Six sites across four files independently reprove \code{divisorContext ⊢[PRAAx] le (num 100) (two * reportCutoff)}:
+\code{RetainedCountedMarginGoal}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/RetainedCountedMarginGoal.lean}{275}{276}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/RetainedCountedMarginGoal.lean}{329}{330},
+\code{RetainedVertexCapGoal}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/RetainedVertexCapGoal.lean}{103}{104}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/RetainedVertexCapGoal.lean}{115}{116},
+\code{RetainedSourceClearanceGoal}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/RetainedSourceClearanceGoal.lean}{200}{201},
+and \code{RetainedMeshFloorGoal}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/RetainedMeshFloorGoal.lean}{130}{134}.
+Add one canonical lemma right after \code{CompletionInput.cutoff_ge}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/CompletionInput.lean}{162}{167}:
+\begin{codeblock}
+theorem cutoff_double_ge :
+    divisorContext ⊢[PRAAx] le (num 100) (two * reportCutoff)
+\end{codeblock}
+and optionally a lightweight host pair helper \code{def AtBoth (P : PTm 3 → Prop) : Prop := P reportCutoff ∧ P (two * reportCutoff)} while keeping the four-argument public endpoints unchanged. In the same pass, bind \code{let p := principal_goals_of_source_floor floorN floor2N} once in \code{CompletionFrontier.grh_of_frontier} instead of repeating the call twice\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/CompletionFrontier.lean}{52}{61}.
+
+\subsection{W3: Minimal-lemma compatibility wrappers in \texorpdfstring{\code{KernelNodesWeighted}}{KernelNodesWeighted}}
+
+In \code{Completion/KernelNodesWeighted.lean}, \code{split_from_representations} and \code{difference_from_representations} (L132--140) invoke \code{ipra_gauss_eq} while ignoring six legacy representation hypotheses, duplicating the minimal theorems \code{split} and \code{difference} immediately below them (L143--147)\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/KernelNodesWeighted.lean}{132}{147}. Move \code{split} and \code{difference} above the legacy names and turn the legacy declarations into direct 1-term wrappers (\code{:= split a b X hXc} and \code{:= difference a b X}), eliminating two duplicate solver calls and documenting minimal dependencies (zero callers currently reference the legacy names). As a measured follow-up, pilot \code{by ipra_gauss_eq} on \code{KernelNodesIdentity.regroup} and \code{regroup_exp}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/KernelNodesIdentity.lean}{147}{153} while tracking the cost of importing \code{GaussianFieldTactics}.
+
+\subsection{W4: Four local cleanups in \texorpdfstring{\code{PrimeRemainderObservedEntryFold.lean}}{PrimeRemainderObservedEntryFold.lean}}
+
+\code{Primes/Windows/PrimeRemainderObservedEntryFold.lean} (1,111 lines, the largest file in \code{GRH/}) has four self-contained improvements:
+\begin{enumerate}
+\item \textbf{Reuse existing mask helper ($-18$ lines):} Move \code{private theorem masked_positive_pair_distance} (L432--457) above \code{packed_row_distance} (L162--213) and replace the duplicated \code{lt_or_le} split, \code{zeroCase}, and \code{maskRead} with \code{refine masked_positive_pair_distance _ _ t j H _ _ hD (.impI (.impI ?_))}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderObservedEntryFold.lean}{162}{213}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderObservedEntryFold.lean}{432}{457}.
+\item \textbf{Factor signed branch collapse:} In \code{signed_zeroth_entry_at} (L1070--1109), pull the identical post-\code{cases negative} cleanup (\code{canonical U}, \code{qmul_congr}, \code{qmul_one_right}, \code{masked}) into a local \code{have collapse (U) (hw)} helper before the case split\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderObservedEntryFold.lean}{1070}{1109}.
+\item \textbf{Replace manual monotonicity nesting:} Pilot \code{unfold allowance budget; ipra_le! with [h]} on \code{allowance_mono} (L136--146), replacing eight nested \code{add_le_add_left}/\code{mul_le_mul_*} steps\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderObservedEntryFold.lean}{136}{146}.
+\item \textbf{Factor identical row-error transport:} Extract the duplicated 17-line row-transport block shared by \code{sampled_fold_distance} (L248--282) and \code{negative_fold_distance} (L473--503)\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderObservedEntryFold.lean}{248}{282}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderObservedEntryFold.lean}{473}{503} (keep \code{decaying_negative_fold_distance} at L607--643 separate because its \code{decayErrorBody} budget differs).
+\end{enumerate}
+
+\subsection{W5: Pilot \texorpdfstring{\code{ipra_qsum_*}}{ipra\_qsum\_*} and \texorpdfstring{\code{GaussianRationalZeroTail}}{GaussianRationalZeroTail} on Gaussian sums}
+
+Despite 596 \code{sum_congr_bounded} occurrences in \code{GRH/} (100 across 51 \code{Completion/} files), \code{QSumTactics} currently has \emph{zero} callers in \code{GRH/}. Three concrete pilots test its build-time/clarity tradeoff:
+\begin{itemize}
+\item \textbf{Zero-import pilot in \code{ChartRecentringExpansion} and \code{ChartRecentringBinomial}:} \code{ChartRecentringExpansion.lean} already imports \code{QSumTactics} transitively through \code{ChartRecentringBinomial.lean}, so piloting \code{ipra_qsum_congr} on \code{row_scaled}, \code{column_factor}, \code{recentred_column}, and \code{chart_expansion}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/ChartRecentringExpansion.lean}{102}{228} and \code{ipra_qsum_cut} on \code{ChartRecentringBinomial.chart_power}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/ChartRecentringBinomial.lean}{179}{198} adds \emph{zero} new imports. Keep named mathematical steps (\code{expansion_at}, \code{evaluate_rows}, Fubini) intact.
+\item \textbf{Vanishing tail in \code{TerminalFillingProductAction.padded_row} ($-14$ lines):} Delete local \code{tailLaw} and its \code{ipra_qfind} induction\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Filling/TerminalFillingProductAction.lean}{135}{154}, comparing \code{ipra_qsum_cut from hM [_hi, htail] using [subst_columnHorizon, subst_entry]} (+7 transitive imports) against the lighter promoted lemma \code{GaussianRationalZeroTail.sum_without_zero_tail}\src{pra/Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/GaussianRationalZeroTail.lean}{21}{60}.
+\item \textbf{Follow-up in \code{KernelNodesIdentity}:} After measuring the \code{ChartRecentringExpansion} pilot, test \code{QSumTactics} on \code{recentred_row}, \code{recentred_rows}, \code{node_column}, and \code{recentred_nodes}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/KernelNodesIdentity.lean}{123}{202}.
+\end{itemize}
+
+\subsection{W6: Adopt \texorpdfstring{\code{ipra_eval}}{ipra\_eval}, \texorpdfstring{\code{ipra_congr!}}{ipra\_congr!}, \texorpdfstring{\code{ipra_eqSubsts}}{ipra\_eqSubsts}, and \texorpdfstring{\code{ipra_enter}}{ipra\_enter} at legacy sites}
+
+Four clusters of older files predate the current \code{Core/} tactics and retain mechanical boilerplate:
+\begin{itemize}
+\item \textbf{\code{ipra_eval} for packed readbacks and \code{PTm.toPR} bridges:}
+  Replace the 18-line manual pair unpacking in \code{GeneratedVertexNormSamples.valueBody_at} with \code{by ipra_eval [valueBody, sampleData]}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/GeneratedVertexNormSamples.lean}{114}{132};
+  pilot \code{ipra_eval [scheduledTableF]} on \code{PrincipalTaylorScheduledTable.scheduled_table_at}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Principal/Taylor/PrincipalTaylorScheduledTable.lean}{44}{50} and \code{QuadraticTaylorScheduledTable.scheduled_table_at}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Quadratic/QuadraticTaylorScheduledTable.lean}{43}{49};
+  and pilot \code{ipra_eval}/\code{ipra_pair_simp} on \code{TerminalJetResidueProducts} (\code{body_at}, \code{coefficient_body_at}, \code{column_body_at}, \code{column_coefficients_body_at}, \code{basis_column_body_at})\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Comparison/TerminalJetResidueProducts.lean}{49}{57}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Comparison/TerminalJetResidueProducts.lean}{137}{144}.
+\item \textbf{\code{EvaluatorTable.lean} shifts and congruences:}
+  Drop redundant \code{show} lines in \code{et_sh_tabPar}--\code{et_sh_Km} ($-9$ lines)\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Shared/EvaluatorTable.lean}{183}{212}, and replace nested \code{congrMul}/\code{congrEqb}/\code{congrInst2} chains in \code{et_wcell_at}, \code{et_ser_at}, \code{et_pos_at}, and \code{et_neg_at} with \code{ipra_congr!}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Shared/EvaluatorTable.lean}{216}{251}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Shared/EvaluatorTable.lean}{501}{522}.
+\item \textbf{\code{ModularArithmetic/QuadraticCharacter.lean} (moved in Refactor Batch 5):}
+  Migrate \code{quad_mulP} and \code{quad_mulM} from manual double-shifts to \code{ipra_enter [hx, hy] with [hp, hodd] using [qc_shift_par, qc_shift_one]} (keeping \code{qc_shift_*} as compatibility lemmas) and pilot \code{ipra_eval} on \code{inst2_quadP}/\code{inst2_quadM}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/QuadraticCharacter.lean}{78}{89}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/QuadraticCharacter.lean}{398}{421}.
+\item \textbf{Remaining manual \code{Prf.eqSubst} and nested binder sites:}
+  Replace manual \code{Prf.eqSubst} + \code{fin_cases} with \code{ipra_eqSubsts} in \code{TerminalFillingProductAction.selection_transport} (preserving reversed \code{p.eqSymm, a.eqSymm, bnd.eqSymm}!)\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Filling/TerminalFillingProductAction.lean}{520}{524} and \code{HeckeColengthResidueProductCongruence.residue_product_term_congr}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Residue/HeckeColengthResidueProductCongruence.lean}{66}{97}; use \code{ipra_enter} for the two explicit context transitions in \code{HeckeColengthResidueDeterminant.residue_determinant_row_add_at}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Residue/HeckeColengthResidueDeterminant.lean}{447}{485}.
+\end{itemize}
+
+\subsection{W7: Signed terminal amounts and two-cutoff report algebra}
+
+\paragraph{W7a (\code{TerminalScalarReduction.lean}, $-8$ lines).}
+\code{leftAmount} (L60--76) and \code{rightAmount} (L79--95) share an identical 17-line arithmetic skeleton differing only in polarity\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalScalarReduction.lean}{60}{95}. Factor them via \code{private def signedAmount (left : Bool) ...}, swapping \emph{both} the remainder halves \emph{and} the paired centers (\code{f.centerNeg}/\code{centerPos}, \code{g.centerNeg}/\code{centerPos}; swapping only the remainder sign is mathematically wrong). Keep \code{leftAmount := signedAmount true} and \code{rightAmount := signedAmount false} so exact parenthesization preserves \code{rfl} against the original terms (zero downstream callers currently \code{unfold} them), and keep \code{lossUnit} and the 10-vs-11 constants strictly separate.
+
+\paragraph{W7b (\code{RetainedCharacterPerronGRHEndpoint.lean}, $-42+$ lines).}
+Three cleanups compose naturally in this 497-line endpoint file:
+\begin{enumerate}
+\item Pass the already-derived \code{Θ ⊢[PRAAx] le (num 100) N} guard (\code{geometry.andE₁}) into \code{transfer_report_inputs} (L103--119), allowing \code{grh_of_report_inputs} (L121--140) to delegate in one line ($-8$ lines across 5 private callers)\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/RetainedCharacterPerronGRHEndpoint.lean}{103}{140}.
+\item Extract a transparent \code{abbrev reportInputFormula (test : PTm 3 → PTm 3 → Fm PTm 3) : Fm PTm 2} after \code{reportPrecision} (L30) to factor all 21 occurrences of the small-divisor guard ($-34$ lines, $-2,228$ characters).
+\item Factor the 17 \code{remainingReportInputs*} definitions and endpoints (L150--495)\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/RetainedCharacterPerronGRHEndpoint.lean}{150}{190} via transparent \code{abbrev twoCutoffInputs} and a 4-way \code{packAccepted} builder, strictly preserving base cutoff \code{N} inside \code{reportLT N} and keeping \code{N ≥ 100} / \code{q ≥ 1} guards explicit.
+\end{enumerate}
+
+% ==========================================================================
+\section{Tier 2: Reusable helpers, proof views, and compiled prototypes (W8--W14)}
+\label{sec:tier2}
+
+\subsection{W8: Generalize guard-chain adapters (\texorpdfstring{\code{GuardedChains}}{GuardedChains}) [Compiled prototype]}
+
+\code{Completion/PrincipalSourceFloorNode.lean} defines \code{guarded} (\code{gs.foldr Fm.imp φ}), \code{guarded_of_context}, and \code{context_of_guarded} locally for its 13-guard chain\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/PrincipalSourceFloorNode.lean}{124}{196}. Lifting this combinator immediately above \code{ConciseIPRA.Deduction} (polymorphic in \code{T}, \code{Ax}, and \code{n}) preserves literal \code{foldr} order (\code{rfl} for \code{computed_power_node_eq}) and adds a reusable \code{map} combinator. The following complete prototype compiles cleanly on Lean \code{v4.32.0} against \code{ConciseIPRA.Deduction} with axioms \code{[propext, Quot.sound]}:
+
+\begin{codeblock}
+namespace LeanProofs.ConciseIPRA.GuardedChains
+open scoped Fm
+variable {T : ℕ → Type} [Syn T] {Ax : Theory T} {n : ℕ}
+
+def guarded (gs : List (Fm T n)) (φ : Fm T n) : Fm T n :=
+  gs.foldr Fm.imp φ
+
+private theorem move_guard (g : Fm T n) (gs Δ : List (Fm T n)) :
+    ∀ {ψ}, ψ ∈ (g :: gs) ++ Δ → ψ ∈ gs ++ (g :: Δ) := by
+  intro ψ h
+  simp only [List.mem_append, List.mem_cons] at h ⊢
+  rcases h with (rfl | hgs) | hΔ
+  · exact Or.inr (Or.inl rfl)
+  · exact Or.inl hgs
+  · exact Or.inr (Or.inr hΔ)
+
+private theorem restore_guard (g : Fm T n) (gs Δ : List (Fm T n)) :
+    ∀ {ψ}, ψ ∈ gs ++ (g :: Δ) → ψ ∈ (g :: gs) ++ Δ := by
+  intro ψ h
+  simp only [List.mem_append, List.mem_cons] at h ⊢
+  rcases h with hgs | (rfl | hΔ)
+  · exact Or.inl (Or.inr hgs)
+  · exact Or.inl (Or.inl rfl)
+  · exact Or.inr hΔ
+
+theorem of_context (φ : Fm T n) :
+    ∀ (gs Δ : List (Fm T n)), ((gs ++ Δ) ⊢[Ax] φ) → (Δ ⊢[Ax] guarded gs φ)
+  | [], _, h => h
+  | g :: gs, Δ, h =>
+    .impI (of_context φ gs (g :: Δ) (h.weaken (move_guard g gs Δ)))
+
+theorem to_context (φ : Fm T n) :
+    ∀ (gs Δ : List (Fm T n)), (Δ ⊢[Ax] guarded gs φ) → ((gs ++ Δ) ⊢[Ax] φ)
+  | [], _, h => h
+  | g :: gs, Δ, h =>
+    (to_context φ gs (g :: Δ) (h.wk.impE Prf.hyp0)).weaken (restore_guard g gs Δ)
+
+theorem map {gs Δ : List (Fm T n)} {φ ψ : Fm T n}
+    (h : Δ ⊢[Ax] guarded gs φ) (step : (gs ++ Δ) ⊢[Ax] φ ⟶ ψ) :
+    Δ ⊢[Ax] guarded gs ψ :=
+  of_context ψ gs Δ (step.impE (to_context φ gs Δ h))
+end LeanProofs.ConciseIPRA.GuardedChains
+\end{codeblock}
+
+\subsection{W9: Named specialization tactic \texorpdfstring{\code{ipra_specialize}}{ipra\_specialize} [Compiled prototype]}
+
+\code{Core/BinderTactics.lean} supplies goal-closing \code{ipra_elim}\src{pra/Derivations/Lean/IPRADerivations/Core/BinderTactics.lean}{264}{287} (238 uses in \code{GRH/}), but multi-stage eliminations (384 manual \code{.allE} sites) still spell out intermediate nested-quantifier formula annotations such as \code{row} and \code{column} in \code{SourceCoefficientReductionUniqueLayer.digit_law_at}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SourceCoefficientReductionUniqueLayer.lean}{237}{247}. Adding a named sibling macro \code{ipra_specialize} eliminates those annotations while keeping every premise explicit (zero context search). The prototype below compiles cleanly on Lean \code{v4.32.0} against \code{ConciseIPRA.Deduction} with axioms \code{[propext, Quot.sound]} (for production, consider adding an \code{only} or curated-simp-set option so normalization is insensitive to ambient \code{@[simp]} lemmas):
+
+\begin{codeblock}
+syntax "ipra_specialize " term " at " term " as " ident
+  (" with " "[" term,* "]")?
+  (" using " "[" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
+
+macro_rules
+  | `(tactic| ipra_specialize $h at $t as $name $[with [$ps,*]]? $[using [$ls,*]]?) => do
+    let extra : Array (TSyntax ``Lean.Parser.Tactic.simpLemma) :=
+      match ls with | some ls => ls.getElems | none => #[]
+    let premises : Array Term :=
+      match ps with | some ps => ps.getElems | none => #[]
+    let mut result : Term := name
+    for p in premises do
+      result ← `(term| LeanProofs.ConciseIPRA.Prf.impE $result $p)
+    `(tactic|
+      (have $name := LeanProofs.ConciseIPRA.Prf.allE $t $h
+       simp (config := { failIfUnchanged := false })
+         [LeanProofs.ConciseIPRA.Syn.inst_zero,
+          LeanProofs.ConciseIPRA.Syn.subst_inst_shift, $extra,*] at $name:ident
+       replace $name := $result))
+\end{codeblock}
+
+At \code{SourceCoefficientReductionUniqueLayer.digit_law_at}, this reduces the nested elimination to three readable lines:
+\begin{codeblock}
+ipra_specialize h at d as row with [hd]
+  using [digitLaw, subst_neg, subst_recode, subst_exponentCoefficient,
+         subst_qzero, subst_digitBound, subst_up_shift', subst_lt]
+ipra_specialize row at a as column with [ha] using [subst_digitBound, subst_up_shift']
+ipra_elim column at k using [subst_digitBound]
+\end{codeblock}
+
+\subsection{W10: Named \texorpdfstring{\code{Prop}}{Prop}-valued proof views}
+
+Replace brittle positional destructuring of multi-conjunction object proofs with small \code{Prop}-valued records holding \code{Prf PRAAx Γ ...} fields (no global coercions; bind explicitly with \code{let}):
+\begin{itemize}
+\item \textbf{\code{SlotFacts}:} Wrap the 8-way meta conjunction \code{RetainedCountedMarginContext.slot_facts}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/RetainedCountedMarginContext.lean}{168}{211} in a named record (\code{qPositive}, \code{yLarge}, \code{ordinalLt}, \code{logPaid}, \code{denPositive}, \code{denLeColumn}, \code{columnLeDen}, \code{rowLeHeight}), keeping \code{slot_facts} as a wrapper. This cleans up seven positional \code{obtain ⟨..., -, ...⟩ := slot_facts ...} destructuring sites across \code{RetainedCountedMarginGoal}, \code{RetainedMeshFloorGoal}, \code{RetainedSourceClearanceGoal}, \code{RetainedVertexCapCircle}, and \code{RetainedVertexCapGoal}.
+\item \textbf{\code{RowClockFacts}:} Wrap \code{PrimeRemainderObservedEntryFold.rowClocks}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderObservedEntryFold.lean}{150}{160} to replace 8-deep \code{.andE₂...andE₁} chains at L171--202 and L581--589.
+\item \textbf{\code{Rep} extraction (deferred until second client):} \code{PrimeWindowTowerKernelCircleAlgebra.Rep}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/PrimeWindowTowerKernelCircleAlgebra.lean}{65}{122} bundles elementary represented Gaussian arithmetic cleanly; extract it to a light support module once a second substantial client arises, keeping explicit \code{canonical} arguments on \code{Rep.equal}.
+\end{itemize}
+
+\subsection{W11: Shared backward-schedule room transfer}
+
+\code{ChartRecentringGuard.stage_room}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/ChartRecentringGuard.lean}{185}{199} and \code{SlackScheduleGuard.slack_stage_room}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SlackScheduleGuard.lean}{118}{127} duplicate the identical interior/endpoint case split on \code{lt_or_le (succ t) T} (\code{horizon_step} on the interior, \code{le_antisymm} + \code{horizon_final} + \code{Division.le_quo_of_mul_le} at the endpoint). Factoring this into a generic helper beside \code{Foundations/BackwardDemand.lean}\src{pra/Derivations/Lean/IPRADerivations/Foundations/BackwardDemand.lean}{200}{246} separates schedule-specific arithmetic budgets from the generic horizon transfer:
+\begin{codeblock}
+theorem horizon_room_of_step (D : PR 3) (T P x t R d j : PTm n)
+    (hd : Γ ⊢[PRAAx] d ≐ succ j) (ht : Γ ⊢[PRAAx] lt t T)
+    (next : Γ ⊢[PRAAx] le R (quo (ap3 D (succ t) (horizon D T P (succ (succ t)) x) x) d))
+    (final : Γ ⊢[PRAAx] le (d * R) P) :
+    Γ ⊢[PRAAx] le R (quo (horizon D T P (succ t) x) d)
+\end{codeblock}
+Although line-count-neutral for two callers, it prevents every future schedule variant from copying the split.
+
+\subsection{W12: Continuation schedule naming and typed assembly records}
+
+Across \code{GRH/Completion/}, the schedule expression \code{horizon (demand ...)} has grown to \textbf{627 lines across 39 files} (including \code{NodeJoinChain}, \code{WindowGuardsPole}, \code{SlackSchedulePole}, \code{MomentCapsPole}, \code{NormalisedJoinMoments}, \code{SplitChainMoments}, and the original four constant-cap/no-slack pole files \code{ChartRecentringAssembly}, \code{ChartRecentringCoefficients}, \code{KernelNodesPole}, \code{KernelNodesStage}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/KernelNodesPole.lean}{58}{112}).
+\begin{itemize}
+\item \textbf{Phase 1 (Transparent schedule \code{abbrev}s):} Introduce transparent \code{abbrev}s for the derived stage quantities (\code{constantNextHorizon}, \code{constantStartHorizon}, then generalized \code{(cap, extra)} projections for $(D, k_t, k_+, k_-, d_-, d_+, M_+)$) with substitution laws at ordinary and shifted arities. On the four constant-cap/no-slack files alone, the two \code{abbrev}s replace 61 occurrences and remove 2,517 characters while preserving exact definitional equality.
+\item \textbf{Phase 2 (Typed data and guard records at high-arity boundaries):} For large positional assemblies---\code{PrimeWindowTowerStripReduction.tower_supply_of_parameters} (16 data + 29 proof arguments)\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/PrimeWindowTowerStripReduction.lean}{157}{223} called by \code{PrimeWindowTowerFinalSupply.tower_supply}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/PrimeWindowTowerFinalSupply.lean}{54}{101}, \code{BlockCoverPole}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/BlockCoverPole.lean}{142}{200}, and \code{SubstPairPole}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SubstPairPole.lean}{69}{125}---separate \code{Type}-valued computed-data records from \code{Prop}-valued guard records, keep \code{[Q]}-context proofs separate from $\Gamma$-context proofs, keep open mathematical contracts explicit, and retain the legacy positional endpoints as wrappers.
+\end{itemize}
+
+\subsection{W13: Consolidate \texorpdfstring{\code{Core/}}{Core/} tactic helpers and harmonize \texorpdfstring{\code{with [...]}}{with [...]} policy}
+
+Four focused \code{Core/} maintenance tasks improve consistency without creating an umbrella import:
+\begin{enumerate}
+\item \textbf{Deduplicate internal tactic helpers:} \code{subst_vecCons} and \code{subst_vecEmpty} are duplicated three ways across \code{Core/Definitions.lean}\src{pra/Derivations/Lean/IPRADerivations/Core/Definitions.lean}{92}{102}, \code{Core/InductTactics.lean}\src{pra/Derivations/Lean/IPRADerivations/Core/InductTactics.lean}{97}{118}, and \code{Core/RewriteTactics.lean}\src{pra/Derivations/Lean/IPRADerivations/Core/RewriteTactics.lean}{40}{55}; \code{vecFun_singleton} is duplicated between \code{InductTactics} and \code{RewriteTactics}; and \code{exE_of_all} is duplicated between \code{InductTactics} (specialized to \code{PTm}/\code{PRAAx}) and \code{Core/LogicTactics.lean}\src{pra/Derivations/Lean/IPRADerivations/Core/LogicTactics.lean}{81}{90} (generalized). Factor them into a narrow shared \code{Core} helper module, preserving qualified aliases referenced by \code{EvalTactics} and \code{BlockNodesLift}.
+\item \textbf{Clarify \code{with [...]} selection modes:} Document and eventually harmonize explicit-only (\code{PowerTactics}) versus additive (\code{GaussianFieldTactics}) hypothesis selection with negative tests, factoring only \code{Prf} goal-parsing boilerplate while preserving \code{GaussianFieldTactics}'s weakened-suffix admission path.
+\item \textbf{Typed context-morphism helpers:} Extend \code{BinderTactics} with formula-matched implication application and fresh-binder shift combinators to eliminate raw \code{.allOpen.wk.wk.impE Prf.hyp1} chains in \code{WideCapAssembly.wide_pole_contradiction}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/WideCapAssembly.lean}{239}{247}.
+\item \textbf{Curated congruence and QF-prefix-induction shells:} Add bounded, module-local congruence support for multi-argument congruences (\code{SourceCoefficientReductionUniqueLayer.layer_coefficient_congr}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SourceCoefficientReductionUniqueLayer.lean}{153}{158}, \code{KernelNodesTerm}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/KernelNodesTerm.lean}{107}{138}) and a reusable QF prefix-induction + universal-closure helper (keeping \code{Fm.QF} explicit) for \code{TerminalFillingProductAction}.
+\end{enumerate}
+
+\subsection{W14: Split axiom-audit tooling, commit \texorpdfstring{\code{check_sigs.py}}{check\_sigs.py}, and generate README counts}
+
+\begin{itemize}
+\item Split the \code{#ipra_axiom_audit} command implementation in \code{Checks/Axioms.lean}\src{pra/Derivations/Lean/IPRADerivations/Checks/Axioms.lean}{1}{42} from the \code{import IPRADerivations} whole-library runner so focused batch audits compile in seconds, and either include current-module declarations or document the separate-runner requirement explicitly.
+\item Commit the \code{check_sigs.py} elaborated-signature checker referenced by simplification batches into version control.
+\item Generate mechanical family/module counts in \code{GRH/README.md} (currently stale by 140 GRH / 246 \code{Completion} files) and add the missing \code{PowerTacticsTests.lean} entry to \code{Checks/README.md}.
+\end{itemize}
+
+% ==========================================================================
+\section{Tier 3: Structural and cross-family abstractions (W15--W21)}
+\label{sec:tier3}
+
+Tier~3 packages touch higher-fan-out modules or cross-family interfaces; each should be preceded by a single-family pilot and measured for build time and transitive closure impact.
+
+\subsection{W15: Owner-local substitution contracts and missing-frontier discovery}
+
+\code{Completion/SubstPairLemmas.lean} centralizes 40 repair \code{ipra_subst} commands (including \code{open private} hooks for \code{sourceCost} and \code{reference})\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SubstPairLemmas.lean}{64}{136}, while \code{Completion/BlockNodesLift.lean} runs a 100-line, 64-round unfolding metaprogram (\code{block_nodes_subst_unfold}) with a hard-coded \code{keptHead} list and fragile \code{args[5]!} indexing\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/BlockNodesLift.lean}{59}{154}. Worse, the \code{ipra_subst} laws for \code{PrincipalRightUniformDerivative} and \code{PrimeRemainderPrincipalRealLogDerivative} are now duplicated across \emph{four} Completion files (\code{SubstPairLemmas}, \code{PrimeWindowTowerFinalSubstitution}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/PrimeWindowTowerFinalSubstitution.lean}{30}{62}, \code{PrimeWindowTowerModelLipschitzSubstitution}, and \code{PrincipalPoleChart}).
+
+\textbf{Migration plan:} (1) Relocate the 40 laws (and low-level laws for \code{Products.fact} and \code{pw}) into their owning modules or producer-adjacent companion files, keeping compatibility aliases for \code{subst_<short>} and a single canonical \code{@[simp]} registration per LHS pattern; (2) prove public naturality of callers of \code{sourceCost}/\code{reference} inside their owner modules; (3) supply missing substitution laws for the remaining \code{cutoffWithPlaces} components so \code{block_nodes_subst_unfold} can be retired; (4) add an opt-in, read-only development-time command that traverses a definition's dependency graph ($O(|V|+|E|)$, bounded depth, stopping at registered lemmas, primitives, and fixed-dimension \code{PTm 1} programs) and emits an ordered list of missing \code{ipra_subst} commands.
+
+\subsection{W16: One-source bounded predicates (\texorpdfstring{\code{BFm}}{BFm}) and \texorpdfstring{\code{bounded_decidable}}{bounded\_decidable}}
+
+\begin{itemize}
+\item \textbf{Immediate pilot:} In \code{SourceCoefficientReductionUniqueLayer.same_above_or}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SourceCoefficientReductionUniqueLayer.lean}{99}{117}, replace the manual \code{bit_cases}/\code{above_bit_zero}/\code{above_bit_one} split with the already-proved \code{Foundations/BoundedSyntax.bounded_decidable}\src{pra/Derivations/Lean/IPRADerivations/Foundations/BoundedSyntax.lean}{298}{301} (currently unused in \code{GRH/}).
+\item \textbf{Shared row/column syntax and induction adapter:} Extract the duplicated \code{rowSyntax}/\code{columnSyntax} definitions across \code{HeckeColengthRectangularRestriction}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Carry/HeckeColengthRectangularRestriction.lean}{30}{49} and \code{HeckeColengthColumnPrefixRestriction}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Carry/HeckeColengthColumnPrefixRestriction.lean}{41}{60} next to \code{divisibleSourceColumn}, and add an \code{induction_at_of_formula} adapter to \code{BoundedSyntaxInduction}\src{pra/Derivations/Lean/IPRADerivations/Foundations/BoundedSyntaxInduction.lean}{22}{60} (strictly taking a fixed \code{BFm} witness so PRA induction is never widened).
+\item \textbf{Syntax-first \code{BFm} architecture:} Split \code{Foundations/BoundedSyntax.lean} (344 lines) into a lightweight syntax/interpretation module and a compiler/reflection module (keeping \code{BoundedSyntax.lean} as a facade); add a \code{Foundations}-level \code{BFm} substitution extension (avoiding the \code{Core} $\leftrightarrow$ \code{Foundations} cycle); and adopt the syntax-first style \code{def foo := formula (fooSyntax ...)} (already modeled by \code{HeckeColengthAverageOrbitIncidence}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/HeckeColength/Source/HeckeColengthAverageOrbitIncidence.lean}{71}{101}) for new predicates rather than maintaining dual \code{Fm}/\code{BFm}/\code{rfl} definitions (as in \code{CyclotomicProgramMonicLists}, \code{HeckeColengthResidueMatrixRelation}, \code{HeckeColengthSmithKilledColumnTest}, and \code{SourceCoefficientReductionUniqueIterate}).
+\end{itemize}
+
+\subsection{W17: Factor shared computed report scales, marked rectangles, and selected levels}
+
+Three verbatim multi-line computed-data blocks recur across 6--11 files each:
+\begin{enumerate}
+\item \textbf{Report scales:} \code{CompletionPointwise} repeats the same 5--6 scale bindings (\code{J}, \code{L}, \code{H}, \code{D}, \code{S}) across six definitions\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/CompletionPointwise.lean}{71}{191}, while \code{RetainedCountedMarginContext} (which imports \code{CompletionPointwise}) already defines \code{scaleH/D/S/F} and their \code{ipra_subst} laws\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/RetainedCountedMarginContext.lean}{65}{92}, and \code{RetainedCountedMarginGoal} repeats them in five open contracts. Extract the pure scale definitions and substitution laws into a small module imported by all three.
+\item \textbf{Computed marked rectangles:} The 7--10 line \code{let}-chain starting at \code{let N := reportLeftDivisions R J y h} occurs verbatim 11--15 times across 6--10 files in \code{Contours/Residues/} and \code{Evaluators/Nonprincipal/Bounds/} (e.g.\ \code{RetainedNonprincipalMarkedGeometry}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Contours/Residues/RetainedNonprincipalMarkedGeometry.lean}{72}{91}, \code{RetainedPrincipalMarkedResidue}, \code{RetainedNonprincipalMarkedResidue}), and 72 times across \code{GRH/} overall. Extract the computed rectangle below \code{Contours/Residues/} (cannot import \code{ReportContour} from \code{RetainedNonprincipalReportAverageAlignment}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Nonprincipal/Bounds/RetainedNonprincipalReportAverageAlignment.lean}{103}{151} without a cycle), keeping positivity/crossing facts as separate mathematical proofs.
+\item \textbf{Selected-level formulas (13 sites across 11 files):} The 9-line \code{let}-chain (\code{k, U, V, E, W, Q, p, A, B}) and 4-conjunct conclusion now appear 13 times across 11 files---including the post-H123 \code{CoprimeStagesLevel.lean}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/CoprimeStagesLevel.lean}{200}{225}, \code{CyclotomicCompositeLevel}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/CyclotomicCompositeLevel.lean}{117}{141}, \code{CyclotomicExactLevel}, \code{CyclotomicFactorPrimeExact}, \code{CyclotomicProgram*Level}, \code{CyclotomicRows*Level}, \code{SelectedLevel*}, and \code{FinalLevelCofinalPower}. Define a named selected-level formula parameterized by the common data and discriminant term \code{D}, leaving each theorem's distinct hypotheses outside.
+\end{enumerate}
+
+\subsection{W18: Shared Taylor tables, finite heads, and selected-contour geometry}
+
+\begin{itemize}
+\item \textbf{Parameterized scheduled Taylor tables:} \code{PrincipalTaylorScheduledTable} (109 lines) and \code{QuadraticTaylorScheduledTable} (109 lines) have 0.832 normalized-line similarity. Parameterize \code{scheduledTable (F : PR 4) (q J k : PTm n)} and \code{scheduledTableF (F : PR 4) : PR 3} over compile-time \code{F : PR 4} above \code{GaussianTaylorRows}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Shared/GaussianTaylorRows.lean}{30}{147}, sharing length, lookup, canonicality, and centered-Horner readback. Only after this pilot stabilizes, lift truly generic budget/table definitions out of \code{QuarticTaylorBudgets} (1,538 transitive dependents)\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Quartic/Taylor/QuarticTaylorBudgets.lean}{33}{46} with forwarding aliases.
+\item \textbf{Finite Taylor-head kernel:} Share \code{summand}/\code{data}/\code{body}/\code{coefficient} packing and readback across \code{QuadraticTaylorCoefficient}, \code{PrincipalTaylorCoefficientProgram}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Principal/Taylor/PrincipalTaylorCoefficientProgram.lean}{77}{127}, and \code{QuarticTaylorCoefficientProgram}, keeping principal affine regularization (\code{headApprox}, anchor factor, differing cutoffs) and quartic \code{qchP} explicit in family adapters.
+\item \textbf{Selected-contour semantic geometry:} Factor the repeated existential mesh, clearance, and left-cost geometry payload\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Perron/Schedule/QuadraticTaylorSmoothedBound.lean}{55}{98} shared by \code{QuadraticTaylorSmoothedBound} and \code{QuarticTaylorSmoothedBound}, while keeping principal averages (subtracting $y+H/2$, pole count 1) and nonprincipal averages (pole count 0) strictly distinct.
+\end{itemize}
+
+\subsection{W19: \texorpdfstring{\code{Fin 4}}{Fin 4} quartic table symmetry and binary-tree pack schemas}
+
+\begin{itemize}
+\item \textbf{Cyclic \code{Fin 4} quartic convolution:} In \code{QuarticCharacter.lean} (L82--108, L649--791) and \code{Arithmetic/Gaussian/GaussianEval.lean}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Gaussian/GaussianEval.lean}{482}{520}, group the four character selectors and recurring hypotheses into a host \code{Fin 4} record expressing $e_k(xy) = \sum_{i=0}^3 e_i(x) e_{(k-i)\bmod 4}(y)$ with the exact original left-associated addition tree so each fixed index reduces definitionally, while still invoking the object-level modular leaf proofs (\code{qch_leaf}, \code{qch_tij}) and keeping \code{quart_mul0}--\code{quart_mul3} as public wrappers.
+\item \textbf{Binary-tree pack schemas:} Complement right-nested \code{Core/Pairing.pairVector}\src{pra/Derivations/Lean/IPRADerivations/Core/Pairing.lean}{234}{290} with a compile-time binary-tree schema generator for non-right-nested layouts such as \code{EvaluatorTable.regPar}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Shared/EvaluatorTable.lean}{479}{498}, generating path-composed \code{fst_pair}/\code{snd_pair} projections in $O(\sum_i \operatorname{depth}(i))$ steps without altering any object encoding.
+\end{itemize}
+
+\subsection{W20: Promote generic semantic readback, \texorpdfstring{\code{eval_numeral}}{eval\_numeral}, and costed/masked folds}
+
+Several small, GRH-independent lemmas still sit in high-level modules (note the updated paths from Refactor Batch 9):
+\begin{itemize}
+\item \textbf{Rational readback helpers:} Promote \code{private theorem read_rational_subst} and \code{read_rational_eq_of_value_eq} from \code{Analysis/RationalArithmetic/StandardModel/StandardGaussianCoefficientError.lean}\src{pra/Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/StandardModel/StandardGaussianCoefficientError.lean}{149}{158} into \code{StandardGaussian.lean} in the same directory, simplifying \code{GeneratedVertexNormSamples.readRational_eq_under}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/GeneratedVertexNormSamples.lean}{275}{280} to one line without importing \code{StandardGaussianCoefficientError} into \code{Certificates/}.
+\item \textbf{Move \code{eval_numeral}:} Relocate the 4-line \code{eval_numeral} from \code{Analysis/RationalArithmetic/StandardModel/StandardGaussianFiniteFolds.lean}\src{pra/Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/StandardModel/StandardGaussianFiniteFolds.lean}{32}{35} into \code{Foundations/StandardModel/StandardArithmetic.lean} (with a compatibility alias), migrating \code{HeckeColengthLocalDegree}, \code{RetainedHorizontalReportCharge}, and \code{TerminalJetResidueProducts}, and retiring two private duplicate copies in \code{ComplexQuarticGridSchedule.lean:31} and \code{SemanticForwardProgram.lean:45}.
+\item \textbf{Positive-divisor semantic adapter:} Add a small \code{Nat.divisors} equivalence next to \code{ReportGridAcceptance.holds_divisorFamily_formula_upTo}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/ReportGridAcceptance.lean}{103}{186} (under explicit \code{0 < termValue m e}) and reuse it in \code{NonprincipalReportGridAcceptance.read_familyBitUpTo}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Nonprincipal/Bounds/NonprincipalReportGridAcceptance.lean}{127}{149}.
+\item \textbf{Promote costed Gaussian sum fold:} Promote \code{termBounds} and \code{sum_cost_bound} from \code{RetainedHorizontalReturnedCost.lean}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Contours/Horizontal/RetainedHorizontalReturnedCost.lean}{100}{134} (currently imported by four \code{Contours/Left/} files) into \code{Analysis/RationalArithmetic/FiniteSums/} alongside the existing two-body distance variant \code{GaussianRationalRowBudgetSum.total_error}.
+\item \textbf{Masked paid folds and relative-error algebra:} Factor masked paid folds and prefix-zero/suffix-one splits across \code{PrimeRemainderGeometricHinge}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderGeometricHinge.lean}{25}{40} and \code{PrimeRemainderObservedEntryFold} (keeping empty ranges, sentinel $i=M$, and strict vs.\ non-strict crossings explicit), supported by a lightweight certified-error algebra around \code{KernelNodesWeighted.relative} and \code{GaussianReconstructionRoots.distance_triangle}.
+\end{itemize}
+
+\subsection{W21: Module boundary hygiene and 13-family triage queue}
+
+\begin{itemize}
+\item \textbf{Split object vs.\ semantic charge API:} \code{Contours/Horizontal/RetainedHorizontalReportCharge.lean} (337 lines) has a clean boundary at lines 267/269 between object-level \code{Prf PRAAx} derivations and standard-model \code{Real.log} readings (\code{read_chargeArgument}, \code{charge_enclosure})\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Contours/Horizontal/RetainedHorizontalReportCharge.lean}{260}{285}. Splitting into object and semantic modules (with a facade) lets object-only callers \code{RetainedHorizontalChargePayment} and \code{RetainedHorizontalDiskCenterCount} drop the semantic dependency while keeping \code{RetainedHorizontalExactChargeBudget} on the extension.
+\item \textbf{Preserve the \code{Completion/} boundary:} Keep zero incoming imports from the other twelve families into \code{GRH/Completion/}.
+\item \textbf{Additional large-file triage targets:} Separate semantic \code{termValue}/\code{omega} readback from object derivations in \code{HeckeColengthAverageCandidateSource} (608 lines); isolate horizon-monotonicity and support combinators in \code{SourceCoefficientReductionPivotProduct}\src{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SourceCoefficientReductionPivotProduct.lean}{83}{137}; evaluate \code{Core/ClockedDescent} on remaining row proofs in \code{SourceCoefficientReductionUniqueLayer}; and screen remaining large files (\code{Arithmetic/Polynomials/RootCount}, \code{Certificates/Reports/ModulusEndpoint}, \code{ChangedLevel/Characters/ChangedLevelExponentPacketValidity}, \code{Characters/Arithmetic/GroupAlgebra}, \code{Disk/Principal/CountedDiskPrincipalRealBand}, \code{Euler/PrimePowers/RetainedVaryingEulerLogRecurrence}, \code{Perron/Schedule/RetainedPerronScalarClosureTransfer}) with the Tier~1--2 toolkit.
+\end{itemize}
+
+% ==========================================================================
+\section{Recommended rollout sequence and verification workflow}
+\label{sec:rollout}
+
+\subsection{Five-stage rollout}
+
+\begin{enumerate}
+\item \textbf{Stage 1 (Zero-risk local wins):} Land W1 (\code{QuarticCharacter} abbreviations), W2 (\code{cutoff_double_ge} + \code{CompletionFrontier}), W3 (\code{KernelNodesWeighted} wrappers), W4 (\code{ObservedEntryFold} local cleanups), and W7a (\code{TerminalScalarReduction.signedAmount}).
+\item \textbf{Stage 2 (Measured tactic pilots):} Run W5 (\code{QSumTactics} in \code{ChartRecentringExpansion}/\code{Binomial} and \code{padded_row}), W6 (\code{ipra_eval}/\code{ipra_congr!}/\code{ipra_enter} on legacy files), W7b (\code{RetainedCharacterPerronGRHEndpoint}), and the W16 \code{bounded_decidable} pilot in \code{UniqueLayer}, keeping only edits that pass build-time and heartbeat checks.
+\item \textbf{Stage 3 (Small infrastructure and tooling):} Integrate compiled prototypes W8 (\code{GuardedChains}) and W9 (\code{ipra_specialize}), add proof views W10 (\code{SlotFacts}, \code{RowClockFacts}), add W11 (\code{horizon_room_of_step}), roll out W12 schedule \code{abbrev}s across \code{Completion/}, consolidate W13 \code{Core/} tactic helpers, and ship W14 (split axiom audit + \code{check_sigs.py} + generated READMEs).
+\item \textbf{Stage 4 (Substitution and computed-formula factoring):} Execute W15 (migrate 40 \code{SubstPairLemmas} + deduplicate 4-way subst laws + retire \code{block_nodes_subst_unfold}), W16 (\code{BFm} split and Foundations-level subst), and W17 (report scales, marked rectangles, and 13 selected-level formulas).
+\item \textbf{Stage 5 (Cross-family abstractions):} Execute W18 (shared Taylor tables, heads, and contours), W19 (\code{Fin 4} quartic table and tree pack schemas), W20 (promote readback, \code{eval_numeral}, and costed/masked folds), and W21 (module splits and remaining large-file triage).
+\end{enumerate}
+
+\subsection{Standard per-batch verification workflow}
+
+Execute every batch in an isolated detached worktree on the pinned Lean \code{v4.32.0} toolchain:
+\begin{codeblock}
+git worktree add --detach ../rh-refactor HEAD
+cd ../rh-refactor
+# 1. Apply one focused batch, then check changed modules and reverse dependents:
+lake build IPRADerivations.AnalyticNumberTheory.GRH.<ChangedModule>
+# 2. Check elaborated legacy signatures (rfl / example fixture) and axioms
+#    from a SEPARATE importing runner file (avoiding getModuleIdxFor? skip):
+lake env lean /path/to/SignatureAndAxiomChecks.lean
+# 3. Before merging structural/Tier 3 batches, run full library build & audit:
+lake build IPRADerivations
+lake env lean pra/Derivations/Lean/IPRADerivations/Checks/Axioms.lean
+\end{codeblock}
+Record before/after physical lines, bytes, cold/warm wall time, peak RSS, and \code{#print axioms} output for every merged batch.
+
+\end{document}

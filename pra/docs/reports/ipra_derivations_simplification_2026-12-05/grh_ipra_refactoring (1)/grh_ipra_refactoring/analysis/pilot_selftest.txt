@@ -1,4 +1,0 @@
-Evaluators/Shared/EvaluatorTable.lean: 30 -> 21 matched-block lines
-Primes/Progressions/RetainedCharacterPerronGRHEndpoint.lean: 47 -> 39 matched-block lines
-Completion/SourceCoefficientReductionUniqueColumnSums.lean: 39 -> 17 matched-block lines
-Text-transform self-test passed; Lean elaboration NOT tested.

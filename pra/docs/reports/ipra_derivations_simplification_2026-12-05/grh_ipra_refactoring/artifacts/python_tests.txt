@@ -1,9 +1,0 @@
-test_blob (test_tools.Tests.test_blob) ... ok
-test_candidates (test_tools.Tests.test_candidates) ... ok
-test_graph (test_tools.Tests.test_graph) ... ok
-test_mask (test_tools.Tests.test_mask) ... ok
-
-----------------------------------------------------------------------
-Ran 4 tests in 0.007s
-
-OK
