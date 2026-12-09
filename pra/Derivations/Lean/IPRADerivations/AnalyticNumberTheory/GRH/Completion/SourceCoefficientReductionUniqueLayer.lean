@@ -176,13 +176,11 @@ theorem layer_of_null (h : Γ ⊢[PRAAx] recode (exponentCoefficient X H d) ≐ 
 /-- The coefficient of the layer at every degree. -/
 theorem layer_coefficient :
     Γ ⊢[PRAAx] exponentCoefficient (layerRow X H b L Q u e) H d ≐ layerCoefficient X H b L Q u e d := by
-  refine .orE (lt_or_le H d) ?_ ?_
-  · have out : lt H d :: Γ ⊢[PRAAx] lt H d := Prf.hyp0
-    exact (exponent_outside _ H d out).eqTrans
+  ipra_cases lt_or_le H d as [out, hd]
+  · exact (exponent_outside _ H d out).eqTrans
       (layer_of_null X H b L Q u e d
         ((recode_congr (exponent_outside X H d out)).eqTrans (recode_eq _ qzero_canonical))).eqSymm
-  · have hd : le d H :: Γ ⊢[PRAAx] le d H := Prf.hyp0
-    have h := Order.lt_succ_of_le (Common.monus_le_self (Γ := le d H :: Γ) H d)
+  · have h := Order.lt_succ_of_le (Common.monus_le_self (Γ := le d H :: Γ) H d)
     exact (exponent_inside _ _ _ hd).eqTrans
       ((sequence_decode layerBody h (x := layerData X H b L Q u e)).eqTrans
         ((layer_body_at X H b L Q u e _).eqTrans
@@ -293,13 +291,15 @@ private theorem legit_of_live (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (law : Γ
     Γ ⊢[PRAAx] lt zero (dg b (pairT a k) d) ⋏ lt (succ (dg b (pairT a (succ k)) d)) b := by
   have free := (digit_law_at X H b Q L _ a k law live ha).andE₁
   have hlo : Γ ⊢[PRAAx] lt zero (dg b (pairT a k) d) := by
-    refine .orE (lt_or_le zero (dg b (pairT a k) d)) Prf.hyp0 ?_
-    have full := plus_move_borrow b (pairT a k) (pairT a (succ k)) d hb.wk (label_lt a k)
-      (le_antisymm (Prf.hyp0 : le (dg b (pairT a k) d) zero :: Γ ⊢[PRAAx] _) (zero_le _))
-    exact lt_irrefl b _ (lt_congr full (.eqRefl b) free.wk)
-  refine .andI hlo (.orE (lt_or_eq_of_le (digit_lt b (pairT a (succ k)) d hb)) Prf.hyp0 ?_)
-  exact .botE _ (.impE present.wk
-    (plus_move_carry b (pairT a k) (pairT a (succ k)) d hb.wk (label_lt a k) hlo.wk Prf.hyp0))
+    ipra_cases lt_or_le zero (dg b (pairT a k) d) as [h, h0] with [hb, free]
+    · exact h
+    · exact lt_irrefl b _ (lt_congr
+        (plus_move_borrow b (pairT a k) (pairT a (succ k)) d hb (label_lt a k) (le_antisymm h0 (zero_le _)))
+        (.eqRefl b) free)
+  refine .andI hlo ?_
+  ipra_cases lt_or_eq_of_le (digit_lt b (pairT a (succ k)) d hb) as [h, heq] with [hb, hlo, present]
+  · exact h
+  · exact .botE _ (.impE present (plus_move_carry b (pairT a k) (pairT a (succ k)) d hb (label_lt a k) hlo heq))
 
 /-- A legitimate move of a row `a ≤ u` does not change the rows above `u`. -/
 private theorem moved_row (a' : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
@@ -353,20 +353,16 @@ private theorem low_term (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (law : Γ ⊢[
     (hu : Γ ⊢[PRAAx] lt u Q) (ha : Γ ⊢[PRAAx] lt a (succ u)) (h : Γ ⊢[PRAAx] sameAbove b L Q u d e) :
     Γ ⊢[PRAAx] raiseTerm (layerRow X H b L Q u e) H b Rc τ k d a ≐ raiseTerm X H b Rc τ k d a := by
   let z := d + shiftOf b k a
-  have haQ : Γ ⊢[PRAAx] lt a Q := lt_of_le_of_lt (Order.le_of_lt_succ ha) hu
-  refine .orE (eq_or_ne (recode (exponentCoefficient X H z)) qzero) ?_ ?_
-  · have null : (recode (exponentCoefficient X H z) ≐ qzero) :: Γ ⊢[PRAAx]
-        recode (exponentCoefficient X H z) ≐ qzero := Prf.hyp0
-    have layerNull := (recode_congr ((layer_coefficient X H b L Q u e z).eqTrans
+  have haQ := lt_of_le_of_lt (Order.le_of_lt_succ ha) hu
+  ipra_cases eq_or_ne (recode (exponentCoefficient X H z)) qzero as [null, live] with [hb, law, ha, haQ, h]
+  · have layerNull := (recode_congr ((layer_coefficient X H b L Q u e z).eqTrans
       (layer_of_null X H b L Q u e z null))).eqTrans (recode_eq _ qzero_canonical)
     exact (raise_null H b Rc τ k d a _ layerNull).eqTrans (raise_null H b Rc τ k d a X null).eqSymm
-  · have live : neg (recode (exponentCoefficient X H z) ≐ qzero) :: Γ ⊢[PRAAx]
-        neg (recode (exponentCoefficient X H z) ≐ qzero) := Prf.hyp0
-    refine .orE (eq_or_ne (dg b (pairT a (succ k)) z) zero) ?_ ?_
-    · exact (raise_absent H b Rc τ k d a _ Prf.hyp0).eqTrans (raise_absent H b Rc τ k d a X Prf.hyp0).eqSymm
-    · have legit := legit_of_live X H b k L Q d a hb.wk.wk law.wk.wk haQ.wk.wk live.wk Prf.hyp0
+  · ipra_cases eq_or_ne (dg b (pairT a (succ k)) z) zero as [hz, hp] with [hb, law, ha, haQ, h, live]
+    · exact (raise_absent H b Rc τ k d a _ hz).eqTrans (raise_absent H b Rc τ k d a X hz).eqSymm
+    · have legit := legit_of_live X H b k L Q d a hb law haQ live hp
       have same := layer_of_same X H b L Q u e z
-        (same_up b k L Q u e d a hb.wk.wk ha.wk.wk legit.andE₁ legit.andE₂ h.wk.wk)
+        (same_up b k L Q u e d a hb ha legit.andE₁ legit.andE₂ h)
       exact qmul_congr (.eqRefl _) ((qmul_congr (.eqRefl _) same).eqTrans (qmul_recode_right _ _))
 
 /-- At a degree with the rows of `e` above `u`, the summand of a row above `u` is zero, because it reads `X` at a
@@ -375,37 +371,32 @@ private theorem high_term (hb : Γ ⊢[PRAAx] le two b) (law : Γ ⊢[PRAAx] dig
     (top : Γ ⊢[PRAAx] keyTop X H b L Q e) (haQ : Γ ⊢[PRAAx] lt a Q) (ha : Γ ⊢[PRAAx] lt u a)
     (h : Γ ⊢[PRAAx] sameAbove b L Q u d e) : Γ ⊢[PRAAx] raiseTerm X H b Rc τ k d a ≐ qzero := by
   let z := d + shiftOf b k a
-  have hb1 : Γ ⊢[PRAAx] b ≐ succ (pred b) := Common.pos_of_two_le hb
-  refine .orE (eq_or_ne (recode (exponentCoefficient X H z)) qzero) (raise_null H b Rc τ k d a X Prf.hyp0) ?_
-  have live : neg (recode (exponentCoefficient X H z) ≐ qzero) :: Γ ⊢[PRAAx]
-      neg (recode (exponentCoefficient X H z) ≐ qzero) := Prf.hyp0
-  refine .orE (eq_or_ne (dg b (pairT a (succ k)) z) zero) (raise_absent H b Rc τ k d a X Prf.hyp0) ?_
-  have present : neg (dg b (pairT a (succ k)) z ≐ zero) :: neg (recode (exponentCoefficient X H z) ≐ qzero) :: Γ
-      ⊢[PRAAx] neg (dg b (pairT a (succ k)) z ≐ zero) := Prf.hyp0
-  have legit := legit_of_live X H b k L Q d a hb1.wk.wk law.wk.wk haQ.wk.wk live.wk present
-  have column : neg (dg b (pairT a (succ k)) z ≐ zero) :: neg (recode (exponentCoefficient X H z) ≐ qzero) :: Γ
-      ⊢[PRAAx] lt (succ k) L := by
-    refine .orE (lt_or_le (succ k) L) Prf.hyp0 ?_
-    exact .botE _ (.impE present.wk (.impE
-      (digit_law_at X H b Q L z a (succ k) law.wk.wk.wk live.wk.wk haQ.wk.wk.wk).andE₂ Prf.hyp0))
-  exact lt_irrefl _ _ (lt_of_lt_of_le
-    (key_above_of_move b L Q u d e a k hb.wk.wk haQ.wk.wk ha.wk.wk column h.wk.wk legit.andE₁ legit.andE₂)
-    (key_top_at X H b L Q e z top.wk.wk live.wk))
+  have hb1 := Common.pos_of_two_le hb
+  ipra_cases eq_or_ne (recode (exponentCoefficient X H z)) qzero as [null, live] with [hb, hb1, law, top, haQ, ha, h]
+  · exact raise_null H b Rc τ k d a X null
+  · ipra_cases eq_or_ne (dg b (pairT a (succ k)) z) zero as [hz, present]
+        with [hb, hb1, law, top, haQ, ha, h, live]
+    · exact raise_absent H b Rc τ k d a X hz
+    · have legit := legit_of_live X H b k L Q d a hb1 law haQ live present
+      refine lt_irrefl _ _ (lt_of_lt_of_le (key_above_of_move b L Q u d e a k hb haQ ha ?_ h legit.andE₁
+        legit.andE₂) (key_top_at X H b L Q e z top live))
+      ipra_cases lt_or_le (succ k) L as [hk, hge] with [present, law, live, haQ]
+      · exact hk
+      · exact .botE _ (.impE present (.impE (digit_law_at X H b Q L z a (succ k) law live haQ).andE₂ hge))
 
 /-- At a degree whose rows above `u` are not those of `e`, the summands for the layer are zero. -/
 private theorem outside_term (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (law : Γ ⊢[PRAAx] digitLaw X H b Q L)
     (hu : Γ ⊢[PRAAx] lt u Q) (ha : Γ ⊢[PRAAx] lt a (succ u)) (h : Γ ⊢[PRAAx] neg (sameAbove b L Q u d e)) :
     Γ ⊢[PRAAx] raiseTerm (layerRow X H b L Q u e) H b Rc τ k d a ≐ qzero := by
   let z := d + shiftOf b k a
-  have haQ : Γ ⊢[PRAAx] lt a Q := lt_of_le_of_lt (Order.le_of_lt_succ ha) hu
-  refine .orE (eq_or_ne (exponentCoefficient (layerRow X H b L Q u e) H z) qzero)
-    (raise_null H b Rc τ k d a _ ((recode_congr Prf.hyp0).eqTrans (recode_eq _ qzero_canonical))) ?_
-  have live := layer_live X H b L Q u e z
-    (Prf.hyp0 : neg (exponentCoefficient (layerRow X H b L Q u e) H z ≐ qzero) :: Γ ⊢[PRAAx] _)
-  refine .orE (eq_or_ne (dg b (pairT a (succ k)) z) zero) (raise_absent H b Rc τ k d a _ Prf.hyp0) ?_
-  have legit := legit_of_live X H b k L Q d a hb.wk.wk law.wk.wk haQ.wk.wk live.andE₂.wk Prf.hyp0
-  exact .botE _ (.impE h.wk.wk
-    (same_down b k L Q u e d a hb.wk.wk ha.wk.wk legit.andE₁ legit.andE₂ live.andE₁.wk))
+  have haQ := lt_of_le_of_lt (Order.le_of_lt_succ ha) hu
+  ipra_cases eq_or_ne (exponentCoefficient (layerRow X H b L Q u e) H z) qzero as [hz, hne] with [hb, law, ha, haQ, h]
+  · exact raise_null H b Rc τ k d a _ ((recode_congr hz).eqTrans (recode_eq _ qzero_canonical))
+  · have live := layer_live X H b L Q u e z hne
+    ipra_cases eq_or_ne (dg b (pairT a (succ k)) z) zero as [hdg, hp] with [hb, law, ha, haQ, h, live]
+    · exact raise_absent H b Rc τ k d a _ hdg
+    · have legit := legit_of_live X H b k L Q d a hb law haQ live.andE₂ hp
+      exact .botE _ (.impE h (same_down b k L Q u e d a hb ha legit.andE₁ legit.andE₂ live.andE₁))
 
 end Terms
 
@@ -454,30 +445,21 @@ private theorem layer_killed_at (d : PTm n) (hb : Γ ⊢[PRAAx] le two b) (law :
     (killed : Γ ⊢[PRAAx] rowVanishes (columnDerived X H b Rc τ k Q) H) :
     Γ ⊢[PRAAx] exponentCoefficient (columnDerived (layerRow X H b L Q u e) H b Rc τ k (succ u)) H d ≐ qzero := by
   refine (derived_row_coefficient colourBody labelBody shiftBody _ H b (columnData b Rc τ k) (succ u) d).eqTrans ?_
-  have hb1 : Γ ⊢[PRAAx] b ≐ succ (pred b) := Common.pos_of_two_le hb
-  refine .orE (same_above_or b L Q u d e) (branch_of_imp ?_) (branch_of_imp ?_)
-  · refine .impI ?_
-    have h : sameAbove b L Q u d e :: Γ ⊢[PRAAx] sameAbove b L Q u d e := Prf.hyp0
-    refine Prf.eqTrans ?_ (low_sum X H b Rc τ k L Q u e d hb.wk law.wk top.wk hu.wk killed.wk h)
+  have hb1 := Common.pos_of_two_le hb
+  ipra_cases same_above_or b L Q u d e as h with [hb, hb1, law, top, hu, killed]
+  · refine Prf.eqTrans ?_ (low_sum X H b Rc τ k L Q u e d hb law top hu killed h)
     refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
-    have hb' := hb1.wk (ψ := sameAbove b L Q u d e)
-    have law' := law.wk (ψ := sameAbove b L Q u d e)
-    have hu' := hu.wk (ψ := sameAbove b L Q u d e)
     unfold termsEqual
-    ipra_enter [ha] with [hb', law', hu', h] using [subst_digitLaw, subst_sameAbove, subst_raisingData,
+    ipra_enter [ha] with [hb1, law, hu, h] using [subst_digitLaw, subst_sameAbove, subst_raisingData,
       subst_columnData, subst_layerRow, subst_lt, PTm.subst_pred, ConciseIPRA.PTm.subst_succ]
     exact (read_term _ _ _ _ _ _ _ (var 0)).eqTrans
-      ((low_term _ _ _ _ _ _ _ _ _ _ _ (var 0) hb' law' hu' ha h).eqTrans (read_term _ _ _ _ _ _ _ (var 0)).eqSymm)
-  · refine .impI (sum_zero_of_terms _ _ _ ?_)
-    have h : neg (sameAbove b L Q u d e) :: Γ ⊢[PRAAx] neg (sameAbove b L Q u d e) := Prf.hyp0
-    have hb' := hb1.wk (ψ := neg (sameAbove b L Q u d e))
-    have law' := law.wk (ψ := neg (sameAbove b L Q u d e))
-    have hu' := hu.wk (ψ := neg (sameAbove b L Q u d e))
+      ((low_term _ _ _ _ _ _ _ _ _ _ _ (var 0) hb1 law hu ha h).eqTrans (read_term _ _ _ _ _ _ _ (var 0)).eqSymm)
+  · refine sum_zero_of_terms _ _ _ ?_
     unfold zeroTerms
-    ipra_enter [ha] with [hb', law', hu', h] using [subst_digitLaw, subst_sameAbove, subst_raisingData,
+    ipra_enter [ha] with [hb1, law, hu, h] using [subst_digitLaw, subst_sameAbove, subst_raisingData,
       subst_columnData, subst_layerRow, subst_lt, subst_neg, PTm.subst_pred, ConciseIPRA.PTm.subst_succ]
     exact (read_term _ _ _ _ _ _ _ (var 0)).eqTrans
-      (outside_term _ _ _ _ _ _ _ _ _ _ _ (var 0) hb' law' hu' ha h)
+      (outside_term _ _ _ _ _ _ _ _ _ _ _ (var 0) hb1 law hu ha h)
 
 /-- The raising derivation of the colour `τ` and the column `k` over the rows up to `u` kills the layer of the
 degree `e`, if the derivation over the rows below `Q` kills `X` and `e` has the largest key. -/
@@ -501,20 +483,26 @@ theorem low_weight (j d : PTm n) (law : Γ ⊢[PRAAx] digitLaw X H b Q L) (hu : 
     (he : Γ ⊢[PRAAx] neg (recode (exponentCoefficient X H e) ≐ qzero))
     (weight : Γ ⊢[PRAAx] colourDigits b Rc τ j Q d ≐ colourDigits b Rc τ j Q e) :
     Γ ⊢[PRAAx] colourDigits b Rc τ j (succ u) d ≐ colourDigits b Rc τ j (succ u) e := by
-  have tail : Γ ⊢[PRAAx] tailAgree digitBody (digitData b Rc τ j d) (digitData b Rc τ j e) Q (succ u) := by
+  have sums : Γ ⊢[PRAAx] colourDigits b Rc τ j Q d + colourDigits b Rc τ j (succ u) e ≐
+      colourDigits b Rc τ j Q e + colourDigits b Rc τ j (succ u) d := sum_same_tail digitBody _ _ Q (succ u) hu (by
     unfold tailAgree
     ipra_enter [ha, hua] with [law, same, hd, he] using [subst_digitLaw, subst_sameAbove, subst_neg, subst_recode,
       subst_exponentCoefficient, subst_qzero, subst_digitData, ConciseIPRA.PTm.subst_succ]
     refine (digit_body_at _ _ _ _ _ (var 0)).eqTrans (Prf.eqTrans (congrMul (.eqRefl _) ?_)
       (digit_body_at _ _ _ _ _ (var 0)).eqSymm)
-    refine .orE (lt_or_le (Syn.subst (fun i => var i.succ) j) (Syn.subst (fun i => var i.succ) L)) ?_ ?_
-    · exact same_row_at _ _ _ _ _ _ (same_above_at _ _ _ _ _ _ (var 0) same ha hua).wk Prf.hyp0
-    · exact (Prf.impE (digit_law_at _ _ _ _ _ _ (var 0) _ law hd ha).andE₂.wk Prf.hyp0).eqTrans
-        (Prf.impE (digit_law_at _ _ _ _ _ _ (var 0) _ law he ha).andE₂.wk Prf.hyp0).eqSymm
-  have sums : Γ ⊢[PRAAx] colourDigits b Rc τ j Q d + colourDigits b Rc τ j (succ u) e ≐
-      colourDigits b Rc τ j Q e + colourDigits b Rc τ j (succ u) d := sum_same_tail digitBody _ _ Q (succ u) hu tail
+    ipra_cases lt_or_le (Syn.subst (fun i => var i.succ) j) (Syn.subst (fun i => var i.succ) L)
+      as h with [same, law, hd, he, ha, hua]
+    · exact same_row_at _ _ _ _ _ _ (same_above_at _ _ _ _ _ _ (var 0) same ha hua) h
+    · exact (Prf.impE (digit_law_at _ _ _ _ _ _ (var 0) _ law hd ha).andE₂ h).eqTrans
+        (Prf.impE (digit_law_at _ _ _ _ _ _ (var 0) _ law he ha).andE₂ h).eqSymm)
   refine add_right_cancel (c := colourDigits b Rc τ j Q e) ?_
   ipra_lc -natEq sums + natEq weight
+
+private theorem live_lt_succ (X H e : PTm n)
+    (h : Γ ⊢[PRAAx] neg (recode (exponentCoefficient X H e) ≐ qzero)) : Γ ⊢[PRAAx] lt e (succ H) := by
+  ipra_cases lt_or_le H e as [far, near] with [h]
+  · exact .botE _ (.impE h ((recode_congr (exponent_outside X H e far)).eqTrans (recode_eq _ qzero_canonical)))
+  · exact Order.lt_succ_of_le near
 
 private theorem layer_level_at (w w' d : PTm n) (law : Γ ⊢[PRAAx] digitLaw X H b Q L) (hu : Γ ⊢[PRAAx] lt u Q)
     (hw : Γ ⊢[PRAAx] weightAt X H b Rc τ k Q w) (hw' : Γ ⊢[PRAAx] weightAt X H b Rc τ (succ k) Q w')
@@ -523,17 +511,11 @@ private theorem layer_level_at (w w' d : PTm n) (law : Γ ⊢[PRAAx] digitLaw X 
     Γ ⊢[PRAAx] (colourDigits b Rc τ k (succ u) d + zero ≐ colourDigits b Rc τ k (succ u) e) ⋏
       (colourDigits b Rc τ (succ k) (succ u) d ≐ colourDigits b Rc τ (succ k) (succ u) e + zero) := by
   have live := layer_live X H b L Q u e d hx
-  have inside (x : PTm n) (h : Γ ⊢[PRAAx] neg (recode (exponentCoefficient X H x) ≐ qzero)) :
-      Γ ⊢[PRAAx] lt x (succ H) :=
-    .orE (lt_or_le H x) (.botE _ (.impE h.wk ((recode_congr (exponent_outside X H x Prf.hyp0)).eqTrans
-      (recode_eq _ qzero_canonical)))) (Order.lt_succ_of_le Prf.hyp0)
-  have first := low_weight X H b Rc τ L Q u e k d law hu live.andE₁ live.andE₂ he
-    ((weight_at X H b Rc τ k Q w d hw (inside d live.andE₂) live.andE₂).eqTrans
-      (weight_at X H b Rc τ k Q w e hw (inside e he) he).eqSymm)
-  have second := low_weight X H b Rc τ L Q u e (succ k) d law hu live.andE₁ live.andE₂ he
-    ((weight_at X H b Rc τ (succ k) Q w' d hw' (inside d live.andE₂) live.andE₂).eqTrans
-      (weight_at X H b Rc τ (succ k) Q w' e hw' (inside e he) he).eqSymm)
-  exact .andI ((add_zero _).eqTrans first) (second.eqTrans (add_zero _).eqSymm)
+  have col (j v : PTm n) (h : Γ ⊢[PRAAx] weightAt X H b Rc τ j Q v) :=
+    low_weight X H b Rc τ L Q u e j d law hu live.andE₁ live.andE₂ he
+      ((weight_at X H b Rc τ j Q v d h (live_lt_succ X H d live.andE₂) live.andE₂).eqTrans
+        (weight_at X H b Rc τ j Q v e h (live_lt_succ X H e he) he).eqSymm)
+  exact .andI ((add_zero _).eqTrans (col k w hw)) ((col (succ k) w' hw').eqTrans (add_zero _).eqSymm)
 
 /-- The layer of a live degree `e` has the weights of the rows up to `u` of `e`. -/
 theorem layer_leveled (w w' : PTm n) (law : Γ ⊢[PRAAx] digitLaw X H b Q L) (hu : Γ ⊢[PRAAx] lt u Q)
@@ -608,51 +590,38 @@ theorem leading_interlacing (X H b Rc k L Q u e w w' : PTm n) (hb : Γ ⊢[PRAAx
     Γ ⊢[PRAAx] le (dg b (pairT u k) e + colourDigits b Rc (entry Rc u) (succ k) (succ u) e)
       (colourDigits b Rc (entry Rc u) k (succ u) e) := by
   let τ := entry Rc u
-  have hb1 : Γ ⊢[PRAAx] b ≐ succ (pred b) := Common.pos_of_two_le hb
-  have inside : Γ ⊢[PRAAx] lt e (succ H) :=
-    .orE (lt_or_le H e) (.botE _ (.impE he.wk ((recode_congr (exponent_outside X H e Prf.hyp0)).eqTrans
-      (recode_eq _ qzero_canonical)))) (Order.lt_succ_of_le Prf.hyp0)
+  have hb1 := Common.pos_of_two_le hb
+  have inside := live_lt_succ X H e he
   have digit := digit_le_colour_digits (Γ := Γ) b Rc τ k (succ u) e u (le_refl (succ u)) (.eqRefl _)
-  refine .orE (lt_or_le (succ k) L) ?_ ?_
-  · have hk : lt (succ k) L :: Γ ⊢[PRAAx] lt (succ k) L := Prf.hyp0
-    refine .orE (lt_or_le H k) ?_ ?_
-    · have far : lt H k :: lt (succ k) L :: Γ ⊢[PRAAx] lt H k := Prf.hyp0
-      have none : lt H k :: lt (succ k) L :: Γ ⊢[PRAAx]
-          colourDigits b Rc τ (succ k) (succ u) e ≐ zero := by
-        have hb' : lt H k :: lt (succ k) L :: Γ ⊢[PRAAx] le two b := hb.wk.wk
-        have inside' : lt H k :: lt (succ k) L :: Γ ⊢[PRAAx] lt e (succ H) := inside.wk.wk
-        refine sum_zero_of_bounded _ _ _ ?_
-        ipra_enter [ha] with [hb', inside', far] using [subst_digitData, subst_lt, subst_le, two, one,
-          ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
-        exact (digit_body_at _ _ _ _ _ (var 0)).eqTrans
-          ((congrMul (.eqRefl _) (digit_beyond _ _ _ (var 0) _ hb' inside'
-            (le_trans far (le_succ_self _)))).eqTrans (mul_zero _))
-      exact le_congr ((congrAdd (.eqRefl _) none).eqTrans (add_zero _)).eqSymm (.eqRefl _) digit.wk.wk
-    · have near : le k H :: lt (succ k) L :: Γ ⊢[PRAAx] lt k (succ H) := Order.lt_succ_of_le Prf.hyp0
-      have killed := raised_class_at X H b Rc Q u k raised.wk.wk hu.wk.wk near
-      have weight (j v : PTm n) (h : Γ ⊢[PRAAx] weightAt X H b Rc τ j Q v) :
-          Γ ⊢[PRAAx] le (colourDigits b Rc τ j (succ u) e) v :=
-        le_congr (.eqRefl _) (weight_at X H b Rc τ j Q v e h inside he) (colour_digits_mono b Rc τ j (succ u) Q e hu)
-      have room' : Γ ⊢[PRAAx] lt (succ (colourDigits b Rc τ k (succ u) e +
-          colourDigits b Rc τ (succ k) (succ u) e)) b :=
-        lt_of_le_of_lt (Common.succ_le_succ (Common.add_le_add (weight k w hw) (weight (succ k) w' hw'))) room
-      have live : Γ ⊢[PRAAx] neg (exponentCoefficient (layerRow X H b L Q u e) H e ≐ qzero) :=
-        .impI (.impE he.wk ((layer_of_same X H b L Q u e e (same_above_refl b L Q u e)).wk.eqSymm.eqTrans Prf.hyp0))
-      exact interlacing_bound (layerRow X H b L Q u e) H b Rc τ k (succ u) L u e _ _ hb.wk.wk room'.wk.wk
-        (layer_canonical X H b L Q u e) (layer_leveled X H b Rc τ k L Q u e w w' law hu hw hw' he).wk.wk
-        (layer_killed X H b Rc τ k L Q u e hb.wk.wk law.wk.wk top.wk.wk hu.wk.wk killed) hk.wk (le_refl (succ u))
-        (.eqRefl _) (layer_row_bounded X H b L Q u e hb1 hu top).wk.wk live.wk.wk
-  · have wide : le L (succ k) :: Γ ⊢[PRAAx] le L (succ k) := Prf.hyp0
-    have none : le L (succ k) :: Γ ⊢[PRAAx] colourDigits b Rc τ (succ k) (succ u) e ≐ zero := by
-      have law' := law.wk (ψ := le L (succ k))
-      have he' := he.wk (ψ := le L (succ k))
-      have hu' := hu.wk (ψ := le L (succ k))
+  have weight (j v : PTm n) (h : Γ ⊢[PRAAx] weightAt X H b Rc τ j Q v) :
+      Γ ⊢[PRAAx] le (colourDigits b Rc τ j (succ u) e) v :=
+    le_congr (.eqRefl _) (weight_at X H b Rc τ j Q v e h inside he) (colour_digits_mono b Rc τ j (succ u) Q e hu)
+  have room' := lt_of_le_of_lt (Common.succ_le_succ (Common.add_le_add (weight k w hw) (weight (succ k) w' hw'))) room
+  have live : Γ ⊢[PRAAx] neg (exponentCoefficient (layerRow X H b L Q u e) H e ≐ qzero) :=
+    .impI (.impE he.wk ((layer_of_same X H b L Q u e e (same_above_refl b L Q u e)).wk.eqSymm.eqTrans Prf.hyp0))
+  have leveled := layer_leveled X H b Rc τ k L Q u e w w' law hu hw hw' he
+  have bounded := layer_row_bounded X H b L Q u e hb1 hu top
+  ipra_cases lt_or_le (succ k) L as [hk, wide]
+    with [hb, law, raised, room', top, hu, he, inside, digit, live, leveled, bounded]
+  · ipra_cases lt_or_le H k as [far, near] with [hb, law, raised, room', top, hu, hk, inside, digit, live, leveled, bounded]
+    · refine le_congr ((congrAdd (.eqRefl _) ?_).eqTrans (add_zero _)).eqSymm (.eqRefl _) digit
       refine sum_zero_of_bounded _ _ _ ?_
-      ipra_enter [ha] with [law', he', hu', wide] using [subst_digitLaw, subst_digitData, subst_lt, subst_le,
-        subst_neg, subst_recode, subst_exponentCoefficient, subst_qzero, ConciseIPRA.PTm.subst_succ]
+      ipra_enter [ha] with [hb, inside, far] using [subst_digitData, subst_lt, subst_le, two, one,
+        ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
       exact (digit_body_at _ _ _ _ _ (var 0)).eqTrans
-        ((congrMul (.eqRefl _) (Prf.impE (digit_law_at _ _ _ _ _ _ (var 0) _ law' he'
-          (lt_of_le_of_lt (Order.le_of_lt_succ ha) hu')).andE₂ wide)).eqTrans (mul_zero _))
-    exact le_congr ((congrAdd (.eqRefl _) none).eqTrans (add_zero _)).eqSymm (.eqRefl _) digit.wk
+        ((congrMul (.eqRefl _) (digit_beyond _ _ _ (var 0) _ hb inside (le_trans far (le_succ_self _)))).eqTrans
+          (mul_zero _))
+    · have killed := raised_class_at X H b Rc Q u k raised hu (Order.lt_succ_of_le near)
+      exact interlacing_bound (layerRow X H b L Q u e) H b Rc τ k (succ u) L u e _ _ hb room'
+        (layer_canonical X H b L Q u e) leveled
+        (layer_killed X H b Rc τ k L Q u e hb law top hu killed) hk (le_refl (succ u))
+        (.eqRefl _) bounded live
+  · refine le_congr ((congrAdd (.eqRefl _) ?_).eqTrans (add_zero _)).eqSymm (.eqRefl _) digit
+    refine sum_zero_of_bounded _ _ _ ?_
+    ipra_enter [ha] with [law, he, hu, wide] using [subst_digitLaw, subst_digitData, subst_lt, subst_le,
+      subst_neg, subst_recode, subst_exponentCoefficient, subst_qzero, ConciseIPRA.PTm.subst_succ]
+    exact (digit_body_at _ _ _ _ _ (var 0)).eqTrans
+      ((congrMul (.eqRefl _) (Prf.impE (digit_law_at _ _ _ _ _ _ (var 0) _ law he
+        (lt_of_le_of_lt (Order.le_of_lt_succ ha) hu)).andE₂ wide)).eqTrans (mul_zero _))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionUniqueLayer

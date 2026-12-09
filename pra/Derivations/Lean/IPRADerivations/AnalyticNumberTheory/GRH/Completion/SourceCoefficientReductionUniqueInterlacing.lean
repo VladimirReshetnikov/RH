@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionUniqueDescent
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionUniqueRowCode
+import IPRADerivations.Core.InductTactics
 
 /-!
 # The interlacing bound at a degree whose last row is the largest
@@ -87,12 +88,10 @@ private theorem single_term (f : PTm 2) (q u x i : PTm n) (h : Γ ⊢[PRAAx] oth
     (hi : Γ ⊢[PRAAx] lt i q) (canon : Γ ⊢[PRAAx] canonical (inst2 f u x)) :
     Γ ⊢[PRAAx] inst2 f i x ≐ inst2 (deltaBody f) i (pairT u x) := by
   refine Prf.eqTrans ?_ (GaussianRationalMatrixFiniteSums.delta_body_at f u i x).eqSymm
-  refine .orE (eq_or_ne i u) ?_ ?_
-  · have same : (i ≐ u) :: Γ ⊢[PRAAx] i ≐ u := Prf.hyp0
-    have canon' : (i ≐ u) :: Γ ⊢[PRAAx] canonical (inst2 f i x) := canonical_congr (inst_congr f x same) canon.wk
-    exact ((qmul_congr (delta_equal u i same.eqSymm) (.eqRefl _)).eqTrans (one_left _ canon')).eqSymm
-  · have other : neg (i ≐ u) :: Γ ⊢[PRAAx] neg (i ≐ u) := Prf.hyp0
-    exact (others_zero_at f q u x i h.wk hi.wk other).eqTrans
+  ipra_cases eq_or_ne i u as [same, other] with [h, hi, canon]
+  · exact ((qmul_congr (delta_equal u i same.eqSymm) (.eqRefl _)).eqTrans
+      (one_left _ (canonical_congr (inst_congr f x same) canon))).eqSymm
+  · exact (others_zero_at f q u x i h hi other).eqTrans
       ((qmul_congr (delta_unequal u i (Order.ne_symm other)) (.eqRefl _)).eqTrans (qmul_zero_left _)).eqSymm
 
 /-- A finite sum whose terms other than the term `u` are zero is the term `u`. -/
@@ -162,9 +161,8 @@ end Move
 
 theorem power_step (b k : PTm n) (hb : Γ ⊢[PRAAx] le two b) : Γ ⊢[PRAAx] lt (pw b k) (pw b (succ k)) := by
   have one_le : Γ ⊢[PRAAx] le one (pw b k) := Common.one_le_of_pos (Common.pos_pw (Common.pos_of_two_le hb) k)
-  have double := mul_le_mul_left (pw b k) hb
-  refine le_trans ?_ (le_congr (.eqRefl _) (pw_succ b k).eqSymm double)
-  exact le_congr (succ_eq_add_one _).eqSymm (by ipra_ring) (add_le_add_left (pw b k) one_le)
+  have double := le_congr (.eqRefl _) (pw_succ b k).eqSymm (mul_le_mul_left (pw b k) hb)
+  ipra_le! with [one_le, double]
 
 /-! ## The bound on the code of the row in the iterates -/
 
@@ -207,55 +205,46 @@ private theorem bounded_term (m d a : PTm n) (hb : Γ ⊢[PRAAx] le two b) (hk :
     (ih : Γ ⊢[PRAAx] iterateBounded X H s b Rc τ k q L u R m)
     (above : Γ ⊢[PRAAx] lt (R + succ m * pw b (succ k)) (rowCode b L u d + succ m * pw b k)) :
     Γ ⊢[PRAAx] loweringTerm (iterate X H s b Rc τ k q m) (iterateHorizon H s m) b Rc τ k d a ≐ qzero := by
-  refine .orE (eq_or_ne (loweringTerm (iterate X H s b Rc τ k q m) (iterateHorizon H s m) b Rc τ k d a) qzero)
-    Prf.hyp0 ?_
-  have hb1 : neg (loweringTerm (iterate X H s b Rc τ k q m) (iterateHorizon H s m) b Rc τ k d a ≐ qzero) :: Γ
-      ⊢[PRAAx] b ≐ succ (pred b) := (Common.pos_of_two_le hb).wk
-  have moves := lowering_term_moves _ _ b Rc τ k d a hb1 Prf.hyp0
-  have bound := row_bounded_at _ _ b L u _ _ _ ih.wk moves.andE₂.andE₂.andE₂
-  refine .botE _ (.orE (eq_or_ne u a) ?_ ?_)
-  · have same : (u ≐ a) :: neg (loweringTerm (iterate X H s b Rc τ k q m) (iterateHorizon H s m) b Rc τ k d a ≐
-        qzero) :: Γ ⊢[PRAAx] u ≐ a := Prf.hyp0
-    have label (j : PTm n) := congrPairT same.eqSymm (Prf.eqRefl (Ax := PRAAx) j)
-    have digits (j : PTm n) : (u ≐ a) :: neg (loweringTerm (iterate X H s b Rc τ k q m) (iterateHorizon H s m) b Rc
-        τ k d a ≐ qzero) :: Γ ⊢[PRAAx] dg b (pairT a j) d ≐ dg b (pairT u j) d :=
-      congrAp2 remF (congrAp2 quoF (.eqRefl d) (congrAp2 powF (label j) (.eqRefl b))) (.eqRefl b)
-    have shiftEq : (u ≐ a) :: neg (loweringTerm (iterate X H s b Rc τ k q m) (iterateHorizon H s m) b Rc τ k d a ≐
-        qzero) :: Γ ⊢[PRAAx] shiftOf b k a ≐ shiftOf b k u :=
-      congrMonus (congrAp2 powF (label _) (.eqRefl b)) (congrAp2 powF (label _) (.eqRefl b))
-    have lowered := row_code_lowered b L u k d hb1.wk hk.wk.wk
-      (lt_congr (.eqRefl _) (digits _) moves.andE₂.andE₁.wk)
-      (lt_congr (congrSucc (digits _)) (.eqRefl _) moves.andE₂.andE₂.andE₁.wk)
-    have bound' := le_congr (congrAdd (row_code_congr b L u (congrMonus (.eqRefl d) shiftEq)) (.eqRefl _)) (.eqRefl _)
-      bound.wk
-    refine lt_irrefl (R + succ m * pw b (succ k)) _ (lt_of_lt_of_le above.wk.wk ?_)
-    ipra_le! with [lowered, bound']
-  · have lowered := row_code_lowered_other b L u k d a hb1.wk moves.andE₂.andE₁.wk moves.andE₂.andE₂.andE₁.wk
-      Prf.hyp0
-    have step := le_of_lt (power_step b k hb).wk.wk
-      (Γ := neg (u ≐ a) :: neg (loweringTerm (iterate X H s b Rc τ k q m) (iterateHorizon H s m) b Rc τ k d a ≐
-        qzero) :: Γ)
-    refine lt_irrefl (R + succ m * pw b (succ k)) _ (lt_of_lt_of_le above.wk.wk ?_)
-    ipra_le! with [lowered, bound.wk, step]
+  ipra_cases eq_or_ne (loweringTerm (iterate X H s b Rc τ k q m) (iterateHorizon H s m) b Rc τ k d a) qzero
+      as [hz, hlive] with [hb, hk, ih, above]
+  · exact hz
+  · have hb1 := Common.pos_of_two_le hb
+    have moves := lowering_term_moves _ _ b Rc τ k d a hb1 hlive
+    have bound := row_bounded_at _ _ b L u _ _ _ ih moves.andE₂.andE₂.andE₂
+    refine .botE _ ?_
+    ipra_cases eq_or_ne u a as [same, hne] with [hb, hb1, hk, moves, bound, above]
+    · have label (j : PTm n) := congrPairT same.eqSymm (Prf.eqRefl (Ax := PRAAx) j)
+      have digits (j : PTm n) :=
+        congrAp2 remF (congrAp2 quoF (.eqRefl d) (congrAp2 powF (label j) (.eqRefl b))) (.eqRefl b)
+      have shiftEq : _ ⊢[PRAAx] shiftOf b k a ≐ shiftOf b k u :=
+        congrMonus (congrAp2 powF (label (succ k)) (.eqRefl b)) (congrAp2 powF (label k) (.eqRefl b))
+      have lowered := row_code_lowered b L u k d hb1 hk
+        (lt_congr (.eqRefl _) (digits (succ k)) moves.andE₂.andE₁)
+        (lt_congr (congrSucc (digits k)) (.eqRefl _) moves.andE₂.andE₂.andE₁)
+      have bound' := le_congr (congrAdd (row_code_congr b L u (congrMonus (.eqRefl d) shiftEq)) (.eqRefl _))
+        (.eqRefl _) bound
+      refine lt_irrefl (R + succ m * pw b (succ k)) _ (lt_of_lt_of_le above ?_)
+      ipra_le! with [lowered, bound']
+    · have lowered := row_code_lowered_other b L u k d a hb1 moves.andE₂.andE₁ moves.andE₂.andE₂.andE₁ hne
+      have step := le_of_lt (power_step b k hb)
+      refine lt_irrefl (R + succ m * pw b (succ k)) _ (lt_of_lt_of_le above ?_)
+      ipra_le! with [lowered, bound, step]
 
 private theorem bounded_step_at (m d : PTm n) (hb : Γ ⊢[PRAAx] le two b) (shifts : Γ ⊢[PRAAx] shiftsBounded s b k q)
     (hk : Γ ⊢[PRAAx] lt (succ k) L) (ih : Γ ⊢[PRAAx] iterateBounded X H s b Rc τ k q L u R m)
     (hx : Γ ⊢[PRAAx] neg (iterateCoefficient X H s b Rc τ k q (succ m) d ≐ qzero)) :
     Γ ⊢[PRAAx] le (rowCode b L u d + succ m * pw b k) (R + succ m * pw b (succ k)) := by
-  refine .orE (lt_or_le (R + succ m * pw b (succ k)) (rowCode b L u d + succ m * pw b k)) ?_ Prf.hyp0
-  have above : lt (R + succ m * pw b (succ k)) (rowCode b L u d + succ m * pw b k) :: Γ ⊢[PRAAx]
-      lt (R + succ m * pw b (succ k)) (rowCode b L u d + succ m * pw b k) := Prf.hyp0
-  refine .botE _ (.impE hx.wk ((iterate_coefficient_succ X H s b Rc τ k q m d shifts).wk.eqTrans
-    (sum_zero_of_terms loweringBody q _ ?_)))
-  have hb' := hb.wk (ψ := lt (R + succ m * pw b (succ k)) (rowCode b L u d + succ m * pw b k))
-  have hk' := hk.wk (ψ := lt (R + succ m * pw b (succ k)) (rowCode b L u d + succ m * pw b k))
-  have ih' := ih.wk (ψ := lt (R + succ m * pw b (succ k)) (rowCode b L u d + succ m * pw b k))
-  unfold zeroTerms
-  ipra_enter [ha] with [hb', hk', ih', above] using [subst_iterateBounded, subst_loweringData, subst_iterate,
-    subst_iterateHorizon, subst_rowCode, subst_lt, subst_le, PTm.subst_add, PTm.subst_mul, pw, subst_ap2,
-    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, two, one]
-  exact (lowering_body_at _ _ _ _ _ _ _ (var 0)).eqTrans
-    (bounded_term _ _ _ _ _ _ _ _ _ _ _ _ _ (var 0) hb' hk' ih' above)
+  ipra_cases lt_or_le (R + succ m * pw b (succ k)) (rowCode b L u d + succ m * pw b k)
+      as [above, hle] with [hb, shifts, hk, ih, hx]
+  · refine .botE _ (.impE hx ((iterate_coefficient_succ X H s b Rc τ k q m d shifts).eqTrans
+      (sum_zero_of_terms loweringBody q _ ?_)))
+    unfold zeroTerms
+    ipra_enter [ha] with [hb, hk, ih, above] using [subst_iterateBounded, subst_loweringData, subst_iterate,
+      subst_iterateHorizon, subst_rowCode, subst_lt, subst_le, PTm.subst_add, PTm.subst_mul, pw, subst_ap2,
+      ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, two, one]
+    exact (lowering_body_at _ _ _ _ _ _ _ (var 0)).eqTrans
+      (bounded_term _ _ _ _ _ _ _ _ _ _ _ _ _ (var 0) hb hk ih above)
+  · exact hle
 
 private theorem bounded_step (m : PTm n) (hb : Γ ⊢[PRAAx] le two b) (shifts : Γ ⊢[PRAAx] shiftsBounded s b k q)
     (hk : Γ ⊢[PRAAx] lt (succ k) L) (ih : Γ ⊢[PRAAx] iterateBounded X H s b Rc τ k q L u R m) :
@@ -347,18 +336,15 @@ private theorem other_rows (m z a : PTm n) (hb : Γ ⊢[PRAAx] le two b)
     (code : Γ ⊢[PRAAx] rowCode b L u z + succ m * pw b k ≐ rowCode b L u e + succ m * pw b (succ k))
     (hne : Γ ⊢[PRAAx] neg (a ≐ u)) :
     Γ ⊢[PRAAx] loweringTerm (iterate X H s b Rc τ k q m) (iterateHorizon H s m) b Rc τ k z a ≐ qzero := by
-  refine .orE (eq_or_ne (loweringTerm (iterate X H s b Rc τ k q m) (iterateHorizon H s m) b Rc τ k z a) qzero)
-    Prf.hyp0 ?_
-  have moves := lowering_term_moves _ _ b Rc τ k z a (Common.pos_of_two_le hb).wk
-    (Prf.hyp0 : neg (loweringTerm (iterate X H s b Rc τ k q m) (iterateHorizon H s m) b Rc τ k z a ≐ qzero) :: Γ
-      ⊢[PRAAx] _)
-  have low := row_bounded_at _ _ b L u _ _ _ bound.wk moves.andE₂.andE₂.andE₂
-  have lowered := row_code_lowered_other b L u k z a (Common.pos_of_two_le hb).wk moves.andE₂.andE₁
-    moves.andE₂.andE₂.andE₁ (Order.ne_symm hne).wk
-  have code' := code.wk
-    (ψ := neg (loweringTerm (iterate X H s b Rc τ k q m) (iterateHorizon H s m) b Rc τ k z a ≐ qzero))
-  refine lt_irrefl (pw b k) _ (lt_of_lt_of_le (power_step b k hb).wk ?_)
-  ipra_le! with [low, lowered, code']
+  ipra_cases eq_or_ne (loweringTerm (iterate X H s b Rc τ k q m) (iterateHorizon H s m) b Rc τ k z a) qzero
+    as h with [hb, bound, code, hne]
+  · exact h
+  · have moves := lowering_term_moves _ _ b Rc τ k z a (Common.pos_of_two_le hb) h
+    have low := row_bounded_at _ _ b L u _ _ _ bound moves.andE₂.andE₂.andE₂
+    have lowered := row_code_lowered_other b L u k z a (Common.pos_of_two_le hb) moves.andE₂.andE₁
+      moves.andE₂.andE₂.andE₁ (Order.ne_symm hne)
+    refine lt_irrefl (pw b k) _ (lt_of_lt_of_le (power_step b k hb) ?_)
+    ipra_le! with [low, lowered, code]
 
 private theorem top_succ (m : PTm n) (hb : Γ ⊢[PRAAx] le two b) (shifts : Γ ⊢[PRAAx] shiftsBounded s b k q)
     (room : Γ ⊢[PRAAx] lt (succ (lam + mu)) b) (canon : Γ ⊢[PRAAx] canonicalRow X H)
@@ -426,10 +412,9 @@ private theorem top_step (m : PTm n) (hb : Γ ⊢[PRAAx] le two b) (shifts : Γ 
     (hu : Γ ⊢[PRAAx] lt u q) (hc : Γ ⊢[PRAAx] entry Rc u ≐ τ)
     (top : Γ ⊢[PRAAx] rowBounded X H b L u zero (rowCode b L u e))
     (ih : Γ ⊢[PRAAx] topLaw X H s b Rc τ k q L u e m) : Γ ⊢[PRAAx] topLaw X H s b Rc τ k q L u e (succ m) := by
-  refine .impI ?_
-  have hm : le (succ m) (dg b (pairT u k) e) :: Γ ⊢[PRAAx] lt m (dg b (pairT u k) e) := Prf.hyp0
-  have prev := Prf.impE ih.wk (le_of_lt hm)
-  exact top_succ X H s b Rc τ k q L u e lam mu m hb.wk shifts.wk room.wk canon.wk level.wk hk.wk hu.wk hc.wk top.wk
+  ipra_enter [hm] with [hb, shifts, room, canon, level, hk, hu, hc, top, ih]
+  have prev := Prf.impE ih (le_of_lt hm)
+  exact top_succ X H s b Rc τ k q L u e lam mu m hb shifts room canon level hk hu hc top
     hm prev.andE₁ prev.andE₂.andE₁ prev.andE₂.andE₂
 
 /-- The law `topLaw` for every `m`. -/
@@ -480,12 +465,14 @@ theorem interlacing_bound (X H b Rc τ k q L u e lam mu : PTm n) (hb : Γ ⊢[PR
     (top : Γ ⊢[PRAAx] rowBounded X H b L u zero (rowCode b L u e))
     (live : Γ ⊢[PRAAx] neg (exponentCoefficient X H e ≐ qzero)) :
     Γ ⊢[PRAAx] le (dg b (pairT u k) e + mu) lam := by
-  have hb1 : Γ ⊢[PRAAx] b ≐ succ (pred b) := Common.pos_of_two_le hb
+  have hb1 := Common.pos_of_two_le hb
   have shifts := shifts_bounded_power b k q hb1
   have law := Prf.impE (top_coefficient X H _ b Rc τ k q L u e lam mu (dg b (pairT u k) e) hb shifts room canon level
     hk hu hc top live) (le_refl _)
-  refine .orE (lt_or_le lam (dg b (pairT u k) e + mu)) ?_ Prf.hyp0
-  exact .botE _ (.impE law.andE₁.wk (iterate_null X H _ b Rc τ k q lam mu (dg b (pairT u k) e) _ hb1.wk shifts.wk
-    room.wk canon.wk level.wk killed.wk (lt_congr (.eqRefl _) (add_comm _ _) Prf.hyp0)))
+  ipra_cases lt_or_le lam (dg b (pairT u k) e + mu) as h
+    with [hb1, shifts, room, canon, level, killed, law]
+  · exact .botE _ (.impE law.andE₁ (iterate_null X H _ b Rc τ k q lam mu (dg b (pairT u k) e) _ hb1 shifts
+      room canon level killed (lt_congr (.eqRefl _) (add_comm _ _) h)))
+  · exact h
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionUniqueInterlacing
