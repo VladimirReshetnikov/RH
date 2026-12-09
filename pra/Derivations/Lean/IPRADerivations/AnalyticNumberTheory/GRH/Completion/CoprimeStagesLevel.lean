@@ -156,26 +156,15 @@ theorem phi_divides_at (k D : PTm n) (hExact : Γ ⊢[PRAAx] cyclotomicExact k)
 /-! ### The coprimality step and the level -/
 
 theorem stage_coprime_succ (k D : PTm n) : Γ ⊢[PRAAx] stageCoprime k (succ D) := by
-  unfold stageCoprime
-  refine .impI (.impI (.impI (.impI (.impI ?_))))
-  exact phi_divides_at k D Prf.hyp0.wk.wk.wk.wk Prf.hyp0.wk.wk Prf.hyp0.wk Prf.hyp0
+  unfold stageCoprime; ipra_enter [h1, _h2, h3, h4, h5]
+  exact phi_divides_at k D h1 h3 h4 h5
 
 theorem stage_coprime (k d : PTm n) : Γ ⊢[PRAAx] stageCoprime k d := by
-  have rule : Γ ⊢[PRAAx] cyclotomicExact k ⟶ le two d ⟶ (lt d (succ k) ⟶ (rem (succ k) d ≐ zero) ⟶
-      dividesBinomial (stage k d) k ⟶ phiDivides (stage k d) (cyclotomicList d) k) := by
-    refine .impI (.impI ?_)
-    let Δ := le two d :: cyclotomicExact k :: Γ
-    have hd : Δ ⊢[PRAAx] d ≐ succ (pred d) :=
-      Common.pos_of_one_le (le_trans (Common.succ_le_succ (zero_le one)) Prf.hyp0)
-    have h := stage_coprime_succ (Γ := Δ) k (pred d)
-    have full : Δ ⊢[PRAAx] stageCoprime k d := by
-      have out := Prf.eqSubst (Ax := PRAAx) (Γ := Δ) (stageCoprime (var 0) (var 1) : Fm PTm 2)
-        ![k, succ (pred d)] ![k, d] (fun i => by fin_cases i; exact .eqRefl _; exact hd.eqSymm)
-        (by simpa using h)
-      simpa using out
-    unfold stageCoprime at full
-    exact Prf.impE (Prf.impE full Prf.hyp0.wk) Prf.hyp0
-  exact rule
+  unfold stageCoprime; ipra_enter [h1, h2]
+  have hd := Common.pos_of_one_le (le_trans (Common.succ_le_succ (zero_le one)) h2)
+  refine Prf.impE (Prf.impE ?_ h1) h2
+  change _ ⊢[PRAAx] stageCoprime k d
+  ipra_transport (stage_coprime_succ k (pred d)) with [hd.eqSymm]
 
 /-- **The coprimality step holds**: `coprimeStages` with no hypothesis. -/
 theorem coprime_stages : Γ ⊢[PRAAx] coprimeStages := by

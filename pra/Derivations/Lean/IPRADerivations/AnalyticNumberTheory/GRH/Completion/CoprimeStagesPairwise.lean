@@ -162,69 +162,52 @@ theorem binomial_coprime (D J z : PTm n) (hExact : Γ ⊢[PRAAx] cyclotomicExact
   have hHw : Γ ⊢[PRAAx] qmul H w ≐ qsub (power z (v*j)) qone :=
     (spread_factor j v z).eqTrans ((binomial_value _ z).eqTrans
       (qsub_congr (power_exponent z (mul_comm j v)) (.eqRefl _)))
-  have vMono : ∀ L : PTm n, Γ ⊢[PRAAx] evaluate (CoprimeStagesLists.neg (mul (monomial g) L)) z ≐
-      qnegative (qmul pg (evaluate L z)) := fun L =>
+  have vMonoW : Γ ⊢[PRAAx] evaluate (CoprimeStagesLists.neg (mul (monomial g) (smallW D J))) z ≐
+      qnegative (qmul pg w) :=
     (neg_value _ z).eqTrans (GaussianInverseBinomialRows.negative_congr
       ((mul_value _ _ z).eqTrans (qmul_congr (monomial_value g z) (.eqRefl _))))
-  refine .orE (zero_or_succ (caseGap D J)) ?_ ?_
+  have vMonoX : Γ ⊢[PRAAx] evaluate (CoprimeStagesLists.neg (mul (monomial g) (bigX D J))) z ≐
+      qnegative (qmul pg X) :=
+    (neg_value _ z).eqTrans (GaussianInverseBinomialRows.negative_congr
+      ((mul_value _ _ z).eqTrans (qmul_congr (monomial_value g z) (.eqRefl _))))
+  ipra_cases zero_or_succ (caseGap D J) as [h0, hpos] with [h1, hG, hFx, hHw, vMonoW, vMonoX]
   · -- the first Bezout case
-    let Δ := (caseGap D J ≐ zero) :: Γ
-    let x := g + v*j
-    let y := u*d
-    have s0 : Δ ⊢[PRAAx] monus x y + monus y x ≐ zero := Prf.hyp0
-    have lxy : Δ ⊢[PRAAx] le x y :=
-      (monus_zero _).eqSymm.eqTrans (le_congr (.eqRefl _) s0 (le_add_right _ _))
-    have lyx : Δ ⊢[PRAAx] le y x :=
-      (monus_zero _).eqSymm.eqTrans (le_congr (.eqRefl _) s0 (le_add_left _ _))
-    have eq1 : Δ ⊢[PRAAx] g + v*j ≐ u*d := le_antisymm lxy lyx
-    have h2 : Δ ⊢[PRAAx] evaluate (binomial g) z ≐
-        qadd (qmul f X) (qmul H (qnegative (qmul pg w))) :=
-      hG.wk.eqTrans (binomial_case_one g u v d j z f X H w eq1 hFx.wk hHw.wk)
-    have tr := bezout_transfer h1.wk h2
-    have bit : Δ ⊢[PRAAx] Signum.sg (caseGap D J) ≐ zero := (Common.congrSg Prf.hyp0).eqTrans Signum.sg_zero
-    have vA : Δ ⊢[PRAAx] evaluate (pairA D J) z ≐ qadd a (qmul b X) :=
+    have lxy := (monus_zero _).eqSymm.eqTrans (le_congr (.eqRefl _) h0 (le_add_right (monus (g + v*j) (u*d)) _))
+    have lyx := (monus_zero _).eqSymm.eqTrans
+      (le_congr (.eqRefl _) h0 (le_add_left (monus (u*d) (g + v*j)) (monus (g + v*j) (u*d))))
+    have h2 := hG.eqTrans (binomial_case_one g u v d j z f X H w (le_antisymm lxy lyx) hFx hHw)
+    have bit := (Common.congrSg h0).eqTrans Signum.sg_zero
+    have vA : _ ⊢[PRAAx] evaluate (pairA D J) z ≐ qadd a (qmul b X) :=
       (evaluate_congr (RationalArithmetic.select_zero _ _ _ bit) (.eqRefl z)).eqTrans
         ((plus_value _ _ z).eqTrans (qadd_congr (.eqRefl _) (mul_value _ _ z)))
-    have vB : Δ ⊢[PRAAx] evaluate (pairBeta D J) z ≐ qmul b (qnegative (qmul pg w)) :=
+    have vB : _ ⊢[PRAAx] evaluate (pairBeta D J) z ≐ qmul b (qnegative (qmul pg w)) :=
       (evaluate_congr (RationalArithmetic.select_zero _ _ _ bit) (.eqRefl z)).eqTrans
-        ((mul_value _ _ z).eqTrans (qmul_congr (.eqRefl _) (vMono _).wk))
-    exact (qadd_congr (qmul_congr vA (.eqRefl _)) (qmul_congr vB (.eqRefl _))).eqTrans tr
+        ((mul_value _ _ z).eqTrans (qmul_congr (.eqRefl _) vMonoW))
+    exact (qadd_congr (qmul_congr vA (.eqRefl _)) (qmul_congr vB (.eqRefl _))).eqTrans (bezout_transfer h1 h2)
   · -- the second Bezout case
-    let Δ := (caseGap D J ≐ succ (pred (caseGap D J))) :: Γ
-    have bit : Δ ⊢[PRAAx] Signum.sg (caseGap D J) ≐ one :=
-      (Common.congrSg Prf.hyp0).eqTrans (Signum.sg_succ _)
-    have vA : Δ ⊢[PRAAx] evaluate (pairA D J) z ≐ qadd a (qmul b (qnegative (qmul pg X))) :=
+    have bit := (Common.congrSg hpos).eqTrans (Signum.sg_succ _)
+    have vA : _ ⊢[PRAAx] evaluate (pairA D J) z ≐ qadd a (qmul b (qnegative (qmul pg X))) :=
       (evaluate_congr (RationalArithmetic.select_one _ _ _ bit) (.eqRefl z)).eqTrans
         ((plus_value _ _ z).eqTrans (qadd_congr (.eqRefl _) ((mul_value _ _ z).eqTrans
-          (qmul_congr (.eqRefl _) (vMono _).wk))))
-    have vB : Δ ⊢[PRAAx] evaluate (pairBeta D J) z ≐ qmul b w :=
+          (qmul_congr (.eqRefl _) vMonoX))))
+    have vB : _ ⊢[PRAAx] evaluate (pairBeta D J) z ≐ qmul b w :=
       (evaluate_congr (RationalArithmetic.select_one _ _ _ bit) (.eqRefl z)).eqTrans (mul_value _ _ z)
-    refine .orE (bezout_at d j) ?_ ?_
+    ipra_cases bezout_at d j as [heq1, heq2] with [hpos, h1, hG, hFx, hHw, vA, vB]
     · -- the first equation contradicts a positive gap
-      let Θ := (g + v*j ≐ u*d) :: Δ
-      have e : Θ ⊢[PRAAx] caseGap D J ≐ zero :=
-        (congrAdd ((congrMonus Prf.hyp0 (.eqRefl _)).eqTrans (monus_self _))
-          ((congrMonus (.eqRefl _) Prf.hyp0).eqTrans (monus_self _))).eqTrans (add_zero _)
-      have bad : Θ ⊢[PRAAx] succ (pred (caseGap D J)) ≐ zero := (Prf.hyp1 : Θ ⊢[PRAAx] _).eqSymm.eqTrans e
-      exact lt_zero_absurd (i := pred (caseGap D J)) _ ((monus_zero _).eqTrans bad)
-    · let Θ := (g + u*d ≐ v*j) :: Δ
-      have h2 : Θ ⊢[PRAAx] evaluate (binomial g) z ≐
-          qadd (qmul f (qnegative (qmul pg X))) (qmul H w) :=
-        hG.wk.wk.eqTrans (binomial_case_two g u v d j z f X H w Prf.hyp0 hFx.wk.wk hHw.wk.wk)
-      have tr := bezout_transfer h1.wk.wk h2
-      exact (qadd_congr (qmul_congr vA.wk (.eqRefl _)) (qmul_congr vB.wk (.eqRefl _))).eqTrans tr
+      have e := (congrAdd ((congrMonus heq1 (.eqRefl _)).eqTrans (monus_self _))
+        ((congrMonus (.eqRefl _) heq1).eqTrans (monus_self _))).eqTrans (add_zero _)
+      exact lt_zero_absurd (i := pred (caseGap D J)) _ ((monus_zero _).eqTrans (hpos.eqSymm.eqTrans e))
+    · have h2 := hG.eqTrans (binomial_case_two g u v d j z f X H w heq2 hFx hHw)
+      exact (qadd_congr (qmul_congr vA (.eqRefl _)) (qmul_congr vB (.eqRefl _))).eqTrans (bezout_transfer h1 h2)
 
 /-- **Pairwise coprimality**: `pairA·Φ_d + pairB·Φ_j = 1` at every point, for `1 ≤ j < d`. -/
 theorem pair_bezout (D J z : PTm n) (hExact : Γ ⊢[PRAAx] cyclotomicExact (succ D))
     (hj : Γ ⊢[PRAAx] lt (succ J) (succ D)) :
     Γ ⊢[PRAAx] qadd (qmul (evaluate (pairA D J) z) (evaluate (phi (succ D)) z))
       (qmul (evaluate (pairB D J) z) (evaluate (phi (succ J)) z)) ≐ qone := by
-  have hJ : Γ ⊢[PRAAx] le (succ J) (succ D) := le_trans (le_succ_self _) hj
-  have bs := binomial_split J z (exact_mono (succ D) (succ J) hExact hJ)
-  have e : Γ ⊢[PRAAx] qmul (evaluate (pairB D J) z) (evaluate (phi (succ J)) z) ≐
-      qmul (evaluate (pairBeta D J) z) (evaluate (binomial (succ J)) z) :=
-    (qmul_congr (mul_value _ _ z) (.eqRefl _)).eqTrans ((qmul_associative _ _ _).eqTrans
-      (qmul_congr (.eqRefl _) ((qmul_commutative _ _).eqTrans bs.eqSymm)))
-  exact (qadd_congr (.eqRefl _) e).eqTrans (binomial_coprime D J z hExact hj)
+  have bs := binomial_split J z (exact_mono (succ D) (succ J) hExact (le_trans (le_succ_self _) hj))
+  exact (qadd_congr (.eqRefl _) ((qmul_congr (mul_value _ _ z) (.eqRefl _)).eqTrans
+    ((CoprimeStagesLists.mul_assoc_swap _ _ _).eqTrans (qmul_congr (.eqRefl _) bs.eqSymm)))).eqTrans
+    (binomial_coprime D J z hExact hj)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CoprimeStagesPairwise

@@ -71,7 +71,7 @@ theorem bez_succ (k D j : PTm n) : Γ ⊢[PRAAx] bez k D (succ j) ≐ bezStep k 
   have e : Γ ⊢[PRAAx] bez k D (succ j) ≐
       app bezStepF ![fstT (pairT k D), sndT (pairT k D), j, bez k D j] :=
     rec2_succ_app bezInitial bezStepF ![fstT (var 2), sndT (var 2), var 0, var 1] j (pairT k D) _
-      (by funext i; fin_cases i <;> simp <;> rfl)
+      (by funext i; fin_cases i <;> simp; rfl)
   refine e.eqTrans ((step_program _ _ _ _).eqTrans ?_)
   ipra_congr (bezStep (var 0) (var 1) (var 2) (var 3) : PTm 4)
     with [fst_pair k D, snd_pair k D, Prf.eqRefl j, Prf.eqRefl (bez k D j)]
@@ -86,89 +86,59 @@ ipra_subst bezLaw
 
 theorem bez_base (k D z : PTm n) : Γ ⊢[PRAAx] bezLaw k D z zero := by
   refine .impI ?_
-  have vU : le zero (succ D) :: Γ ⊢[PRAAx] evaluate (fstT (bez k D zero)) z ≐ qzero :=
+  let Δ := le zero (succ D) :: Γ
+  have vU : Δ ⊢[PRAAx] evaluate (fstT (bez k D zero)) z ≐ qzero :=
     (evaluate_congr ((congrFst (bez_zero k D)).eqTrans (fst_pair _ _)) (.eqRefl z)).eqTrans (nil_value z)
-  have vV : le zero (succ D) :: Γ ⊢[PRAAx] evaluate (sndT (bez k D zero)) z ≐ qone :=
+  have vV : Δ ⊢[PRAAx] evaluate (sndT (bez k D zero)) z ≐ qone :=
     (evaluate_congr ((congrSnd (bez_zero k D)).eqTrans (snd_pair _ _)) (.eqRefl z)).eqTrans (unit_value z)
-  have vG : le zero (succ D) :: Γ ⊢[PRAAx] evaluate (gauss (succ k) zero) z ≐ qone :=
+  have vG : Δ ⊢[PRAAx] evaluate (gauss (succ k) zero) z ≐ qone :=
     (evaluate_congr (gauss_zero _) (.eqRefl z)).eqTrans (unit_value z)
-  exact (qadd_congr ((qmul_congr vU (.eqRefl _)).eqTrans (GaussianRationalSyntheticDivision.qmul_zero_left _))
-    ((qmul_congr vV vG).eqTrans (GaussianReciprocalHorner.qmul_one_right qone qone_canonical))).eqTrans
-      (qzero_add _ qone_canonical)
+  ipra_gauss_eq with [vU, vV, vG]
+
+private theorem phi_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) : Γ ⊢[PRAAx] phi a ≐ phi b := by
+  ipra_congr (phi (var 0) : PTm 1) with [h]
 
 theorem bez_step (k D z j : PTm n) (hExact : Γ ⊢[PRAAx] cyclotomicExact (succ D))
     (ih : Γ ⊢[PRAAx] bezLaw k D z j) : Γ ⊢[PRAAx] bezLaw k D z (succ j) := by
-  refine .impI ?_
-  let m := succ k
-  let B := bez k D j
-  let f := evaluate (phi (succ D)) z
-  let Δ := le (succ j) (succ D) :: Γ
-  have below : Δ ⊢[PRAAx] le j (succ D) := le_trans (le_succ_self _) Prf.hyp0
-  have prev : Δ ⊢[PRAAx] qadd (qmul (evaluate (fstT B) z) f)
-      (qmul (evaluate (sndT B) z) (evaluate (gauss m j) z)) ≐ qone := Prf.impE ih.wk below
-  refine .orE (zero_or_succ j) ?_ ?_
-  · let Θ := (j ≐ zero) :: Δ
-    have keep : Θ ⊢[PRAAx] bez k D (succ j) ≐ B :=
-      (bez_succ k D j).eqTrans (RationalArithmetic.select_zero _ _ _
-        ((Common.congrSg Prf.hyp0).eqTrans Signum.sg_zero))
+  unfold bezLaw
+  ipra_enter [hle] with [hExact, ih]
+  let m := succ k; let B := bez k D j
+  have prev := Prf.impE ih (le_trans (le_succ_self _) hle)
+  ipra_cases zero_or_succ j as [hj, hjs] with [hExact, prev, hle]
+  · have keep := (bez_succ k D j).eqTrans (RationalArithmetic.select_zero _ _ _
+      ((Common.congrSg hj).eqTrans Signum.sg_zero))
     exact (qadd_congr (qmul_congr (evaluate_congr (congrFst keep) (.eqRefl z)) (.eqRefl _))
       (qmul_congr (evaluate_congr (congrSnd keep) (.eqRefl z))
-        (evaluate_congr (gauss_skip m j Prf.hyp0) (.eqRefl z)))).eqTrans prev.wk
-  · let Θ := (j ≐ succ (pred j)) :: Δ
-    have hjs : Θ ⊢[PRAAx] j ≐ succ (pred j) := Prf.hyp0
-    have bit : Θ ⊢[PRAAx] Signum.sg j ≐ one := (Common.congrSg hjs).eqTrans (Signum.sg_succ _)
-    refine .orE (zero_or_succ (rem m j)) ?_ ?_
+        (evaluate_congr (gauss_skip m j hj) (.eqRefl z)))).eqTrans prev
+  · have bit := (Common.congrSg hjs).eqTrans (Signum.sg_succ _)
+    ipra_cases zero_or_succ (rem m j) as [hrem, hrem] with [hExact, prev, hle, hjs, bit]
     · -- `j ∣ m`: the Bezout product with the pair `(Φ_d, Φ_j)`
-      let Λ := (rem m j ≐ zero) :: Θ
-      have hrem : Λ ⊢[PRAAx] rem m j ≐ zero := Prf.hyp0
-      let U' := plus (fstT B) (mul (mul (sndT B) (gauss m j)) (pairA D (pred j)))
-      let V' := mul (sndT B) (pairB D (pred j))
-      have take : Λ ⊢[PRAAx] bez k D (succ j) ≐ pairT U' V' :=
-        (bez_succ k D j).eqTrans ((RationalArithmetic.select_one _ _ _ bit.wk).eqTrans
-          (RationalArithmetic.select_zero _ _ _ ((Common.congrSg hrem).eqTrans Signum.sg_zero)))
-      have hlt : Λ ⊢[PRAAx] lt (succ (pred j)) (succ D) :=
-        le_congr (congrSucc hjs.wk) (.eqRefl _) (Prf.hyp2 : Λ ⊢[PRAAx] le (succ j) (succ D))
-      have hΦ : Λ ⊢[PRAAx] evaluate (phi (succ (pred j))) z ≐ evaluate (phi j) z := by
-        refine evaluate_congr ?_ (.eqRefl z)
-        ipra_congr (phi (var 0) : PTm 1) with [hjs.wk.eqSymm]
-      have pair := pair_bezout D (pred j) z hExact.wk.wk.wk hlt
-      have pair' : Λ ⊢[PRAAx] qadd (qmul (evaluate (pairA D (pred j)) z) f)
-          (qmul (evaluate (pairB D (pred j)) z) (evaluate (phi j) z)) ≐ qone :=
-        (qadd_congr (.eqRefl _) (qmul_congr (.eqRefl _) hΦ.eqSymm)).eqTrans pair
-      have prod := bezout_product prev.wk.wk pair'
-      have vU : Λ ⊢[PRAAx] evaluate (fstT (bez k D (succ j))) z ≐
-          qadd (evaluate (fstT B) z) (qmul (qmul (evaluate (sndT B) z) (evaluate (gauss m j) z))
-            (evaluate (pairA D (pred j)) z)) :=
-        (evaluate_congr ((congrFst take).eqTrans (fst_pair _ _)) (.eqRefl z)).eqTrans
-          ((plus_value _ _ z).eqTrans (qadd_congr (.eqRefl _) ((mul_value _ _ z).eqTrans
-            (qmul_congr (mul_value _ _ z) (.eqRefl _)))))
-      have vV : Λ ⊢[PRAAx] evaluate (sndT (bez k D (succ j))) z ≐
-          qmul (evaluate (sndT B) z) (evaluate (pairB D (pred j)) z) :=
-        (evaluate_congr ((congrSnd take).eqTrans (snd_pair _ _)) (.eqRefl z)).eqTrans (mul_value _ _ z)
-      have vG : Λ ⊢[PRAAx] evaluate (gauss m (succ j)) z ≐
-          qmul (evaluate (gauss m j) z) (evaluate (phi j) z) :=
-        (evaluate_congr (gauss_take m j hjs.wk hrem) (.eqRefl z)).eqTrans (mul_value _ _ z)
+      have take := (bez_succ k D j).eqTrans ((RationalArithmetic.select_one _ _ _ bit).eqTrans
+        (RationalArithmetic.select_zero _ _ _ ((Common.congrSg hrem).eqTrans Signum.sg_zero)))
+      have hlt := le_congr (congrSucc hjs) (.eqRefl _) hle
+      have hΦ := evaluate_congr (phi_congr hjs.eqSymm) (.eqRefl z)
+      have pair := pair_bezout D (pred j) z hExact hlt
+      have pair' := (qadd_congr (.eqRefl _) (qmul_congr (.eqRefl _) hΦ.eqSymm)).eqTrans pair
+      have prod := bezout_product prev pair'
+      have vU := (evaluate_congr ((congrFst take).eqTrans (fst_pair _ _)) (.eqRefl z)).eqTrans
+        ((plus_value _ _ z).eqTrans (qadd_congr (.eqRefl _) ((mul_value _ _ z).eqTrans
+          (qmul_congr (mul_value _ _ z) (.eqRefl _)))))
+      have vV := (evaluate_congr ((congrSnd take).eqTrans (snd_pair _ _)) (.eqRefl z)).eqTrans (mul_value _ _ z)
+      have vG := (evaluate_congr (gauss_take m j hjs hrem) (.eqRefl z)).eqTrans (mul_value _ _ z)
       exact (qadd_congr (qmul_congr vU (.eqRefl _)) (qmul_congr vV vG)).eqTrans prod
-    · let Λ := (rem m j ≐ succ (pred (rem m j))) :: Θ
-      have hrem : Λ ⊢[PRAAx] rem m j ≐ succ (pred (rem m j)) := Prf.hyp0
-      have keep : Λ ⊢[PRAAx] bez k D (succ j) ≐ B :=
-        (bez_succ k D j).eqTrans ((RationalArithmetic.select_one _ _ _ bit.wk).eqTrans
-          (RationalArithmetic.select_one _ _ _ ((Common.congrSg hrem).eqTrans (Signum.sg_succ _))))
+    · have keep := (bez_succ k D j).eqTrans ((RationalArithmetic.select_one _ _ _ bit).eqTrans
+        (RationalArithmetic.select_one _ _ _ ((Common.congrSg hrem).eqTrans (Signum.sg_succ _))))
       exact (qadd_congr (qmul_congr (evaluate_congr (congrFst keep) (.eqRefl z)) (.eqRefl _))
         (qmul_congr (evaluate_congr (congrSnd keep) (.eqRefl z))
-          (evaluate_congr (gauss_keep m j hjs.wk hrem) (.eqRefl z)))).eqTrans prev.wk.wk
+          (evaluate_congr (gauss_keep m j hjs hrem) (.eqRefl z)))).eqTrans prev
 
 /-- **The Bezout identity of `Φ_d` and the stages**, at every `j ≤ d`. -/
 theorem bez_law (k D z j : PTm n) (hExact : Γ ⊢[PRAAx] cyclotomicExact (succ D)) :
     Γ ⊢[PRAAx] bezLaw k D z j := by
-  have te : Γ.map Fm.shift ⊢[PRAAx] cyclotomicExact (succ (Syn.shift D)) := by
-    simpa only [Fm.shift, CyclotomicExactDivides.subst_cyclotomicExact, Syn.shift,
-      ConciseIPRA.PTm.subst_succ] using hExact.shift
-  have all : Γ ⊢[PRAAx] .all (bezLaw (Syn.shift k) (Syn.shift D) (Syn.shift z) (var 0)) := by
-    ipra_qfind (⟨le_QF _ _, trivial⟩) [subst_bezLaw]
-    · exact bez_base k D z
-    · exact bez_step (Γ := bezLaw (Syn.shift k) (Syn.shift D) (Syn.shift z) (var 0) :: Γ.map Fm.shift)
-        (Syn.shift k) (Syn.shift D) (Syn.shift z) (var 0) te.wk Prf.hyp0
-  ipra_simpa_inst [subst_bezLaw] using all.allE j
+  ipra_induct j (⟨le_QF _ _, trivial⟩) using [subst_bezLaw]
+  · exact bez_base k D z
+  · ipra_step [ih] with [hExact] using [CyclotomicExactDivides.subst_cyclotomicExact,
+      ConciseIPRA.PTm.subst_succ]
+    exact bez_step (Syn.shift k) (Syn.shift D) (Syn.shift z) (var 0) hExact ih
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CoprimeStagesFold

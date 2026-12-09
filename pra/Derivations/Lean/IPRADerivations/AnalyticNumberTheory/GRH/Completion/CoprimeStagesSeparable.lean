@@ -75,14 +75,11 @@ ipra_subst coB
 
 theorem divisor_degree_positive (D : PTm n) (h2 : Γ ⊢[PRAAx] le two (succ D)) :
     Γ ⊢[PRAAx] le one (divisorDegree D) := by
-  refine .orE (zero_or_succ (divisorDegree D)) ?_ ?_
-  · let Δ := (divisorDegree D ≐ zero) :: Γ
-    have e1 : Δ ⊢[PRAAx] cyclotomicDegree (succ D) ≐ succ D := zero_case_degree D Prf.hyp0
-    have e2 : Δ ⊢[PRAAx] cyclotomicDegree (succ D) ≐ Totient.phi (succ D) :=
-      CyclotomicExactDegree.cyclotomic_degree_phi (succ D) (zero_lt_succ _)
-    have l : Δ ⊢[PRAAx] lt (Totient.phi (succ D)) (succ D) := TotientCorollaries.phi_lt h2.wk
-    exact lt_irrefl (succ D) _ (lt_congr (e2.eqSymm.eqTrans e1) (.eqRefl _) l)
-  · exact positive_divisor D Prf.hyp0
+  ipra_cases zero_or_succ (divisorDegree D) as [h0, hpos] with [h2]
+  · exact lt_irrefl (succ D) _ (lt_congr
+      ((CyclotomicExactDegree.cyclotomic_degree_phi (succ D) (zero_lt_succ _)).eqSymm.eqTrans
+        (zero_case_degree D h0)) (.eqRefl _) (TotientCorollaries.phi_lt h2))
+  · exact positive_divisor D hpos
 
 /-! ### Separability -/
 
@@ -113,13 +110,9 @@ theorem separable (D z : PTm n) (hExact : Γ ⊢[PRAAx] cyclotomicExact (succ D)
   have sv : Γ ⊢[PRAAx] evaluate (sepPhi D) z ≐ qmul r (qmul z (derivative F z)) :=
     (evaluation_linearity _ _ z).eqTrans (qmul_congr (.eqRefl _) (euler_evaluation F m z hF))
   have re : Γ ⊢[PRAAx] qmul (qmul r (qmul (evaluate H z) z)) (derivative F z) ≐
-      qmul (qmul r (qmul z (derivative F z))) (evaluate H z) :=
-    (qmul_associative _ _ _).eqTrans ((qmul_congr (.eqRefl _) (qmul_associative _ _ _)).eqTrans
-      ((mul_left_comm _ _ _).eqTrans (qmul_commutative _ _)))
-  have x : Γ ⊢[PRAAx] qmul (evaluate (sepPhi D) z) (evaluate (phi (succ D)) z) ≐
-      qmul (evaluate (rightWitness H D) z) (derivative F z) :=
-    (qmul_congr sv hv.eqSymm).eqTrans (re.eqSymm.eqTrans
-      (qmul_congr (right_witness_evaluation H D z).eqSymm (.eqRefl _)))
+      qmul (qmul r (qmul z (derivative F z))) (evaluate H z) := by ipra_gauss_eq
+  have x := (qmul_congr sv hv.eqSymm).eqTrans (re.eqSymm.eqTrans
+    (qmul_congr (right_witness_evaluation H D z).eqSymm (.eqRefl _)))
   exact (qadd_commutative _ _).eqTrans ((qadd_congr (.eqRefl _) x).eqTrans bz)
 
 /-- **`Φ_d` is coprime to `X^g − 1`** for a proper divisor `g = G+1` of `d = D+1`. -/
@@ -127,13 +120,10 @@ theorem coprime_binomial (D G z : PTm n) (hExact : Γ ⊢[PRAAx] cyclotomicExact
     (hlt : Γ ⊢[PRAAx] lt (succ G) (succ D)) (hdiv : Γ ⊢[PRAAx] rem (succ D) (succ G) ≐ zero) :
     Γ ⊢[PRAAx] qadd (qmul (evaluate (sepPhi D) z) (evaluate (phi (succ D)) z))
       (qmul (evaluate (coB D G) z) (evaluate (binomial (succ G)) z)) ≐ qone := by
-  have h2 : Γ ⊢[PRAAx] le two (succ D) :=
-    le_trans (Common.succ_le_succ (Common.succ_le_succ (zero_le G))) hlt
+  have h2 : Γ ⊢[PRAAx] le two (succ D) := by ipra_le!
   have pd := divisor_binomial D G z (exact_mono (succ D) D hExact (le_succ_self _)) hlt hdiv
-  have b : Γ ⊢[PRAAx] qmul (evaluate (coB D G) z) (evaluate (binomial (succ G)) z) ≐
-      qmul (evaluate (sepP D) z) (evaluate (divisorMonic D) z) :=
-    (qmul_congr (mul_value _ _ z) (.eqRefl _)).eqTrans ((qmul_associative _ _ _).eqTrans
-      (qmul_congr (.eqRefl _) ((qmul_commutative _ _).eqTrans pd.eqSymm)))
-  exact (qadd_congr (.eqRefl _) b).eqTrans (separable D z hExact h2)
+  exact (qadd_congr (.eqRefl _) ((qmul_congr (mul_value _ _ z) (.eqRefl _)).eqTrans
+    ((CoprimeStagesLists.mul_assoc_swap _ _ _).eqTrans (qmul_congr (.eqRefl _) pd.eqSymm)))).eqTrans
+    (separable D z hExact h2)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CoprimeStagesSeparable
