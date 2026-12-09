@@ -93,11 +93,10 @@ theorem exact_at_of_factor {n : ℕ} {Θ : List (Fm PTm n)} (k C c : PTm n)
 
 /-- `φ(q) ≥ 1` forces `q ≥ 1`. -/
 theorem one_le_of_phi {n : ℕ} {Θ : List (Fm PTm n)} (q : PTm n) (hf : Θ ⊢[PRAAx] le one (phi q)) :
-    Θ ⊢[PRAAx] le one q := by
-  refine .orE (zero_or_succ q) ?_ ?_
-  · have p0 : (q ≐ zero) :: Θ ⊢[PRAAx] phi q ≐ zero := (phi_congr Prf.hyp0).eqTrans phi_zero
-    exact lt_zero_absurd _ (lt_congr (.eqRefl _) p0 hf.wk)
-  · exact lt_congr (.eqRefl _) Prf.hyp0.eqSymm (zero_lt_succ _)
+    Θ ⊢[PRAAx] le one q :=
+  .orE (zero_or_succ q)
+    (lt_zero_absurd _ (lt_congr (.eqRefl _) ((phi_congr Prf.hyp0).eqTrans phi_zero) hf.wk))
+    (lt_congr (.eqRefl _) Prf.hyp0.eqSymm (zero_lt_succ _))
 
 /-- **Degree and divisibility of the computed `Φ_q`.** For `φ(q) ≥ 1` and exactness up to `q`:
 `deg Φ_q = φ(q)` and the monic polynomial of the rows of `Φ_q` divides `X^q − 1`. -/
@@ -110,16 +109,11 @@ theorem divides_at_phi {n : ℕ} {Θ : List (Fm PTm n)} (q : PTm n) (hf : Θ ⊢
   have degree : Θ ⊢[PRAAx] cyclotomicDegree q ≐ phi q := cyclotomic_degree_phi q hq1
   have degreeSucc : Θ ⊢[PRAAx] cyclotomicDegree (succ (pred q)) ≐ phi q :=
     (cyclotomic_degree_congr hq.eqSymm).eqTrans degree
-  have he : Θ ⊢[PRAAx] le one (cyclotomicDegree (succ (pred q))) :=
-    le_congr (.eqRefl _) degreeSucc.eqSymm hf
-  have below : Θ ⊢[PRAAx] lt (pred q) q := le_congr (.eqRefl _) hq.eqSymm (le_refl _)
-  have atSucc := cyclotomic_divides (pred q) (exact_at_of q (pred q) hExact below) he
-  have moved := Prf.eqSubst (Ax := PRAAx) (Γ := Θ)
-    (zeroRemainder (monicList (cyclotomicRow (var 0)) (var 1)) (var 1) (var 2) : Fm PTm 3)
-    ![succ (pred q), cyclotomicDegree (succ (pred q)), pred q] ![q, phi q, pred q]
-    (fun i => by fin_cases i; exact hq.eqSymm; exact degreeSucc; exact .eqRefl _)
-    (by simpa using atSucc)
-  exact .andI degree (by simpa using moved)
+  have atSucc := cyclotomic_divides (pred q)
+    (exact_at_of q (pred q) hExact (le_congr (.eqRefl _) hq.eqSymm (le_refl _)))
+    (le_congr (.eqRefl _) degreeSucc.eqSymm hf)
+  refine .andI degree ?_
+  ipra_transport atSucc with [hq.eqSymm, degreeSucc]
 
 /-! ### The final level -/
 
@@ -149,10 +143,9 @@ theorem selected_level_at_exact_cyclotomic (s : Inputs) (x t j : PTm 1)
     Γ ⊢[PRAAx] intervalRow p Q (roundUp U V E) (upper U V E W) ⋏
       (betaReal p*betaReal p+betaImag p*betaImag p ≐ p) ⋏
       le A (B*pw p E) ⋏ le (B*pw p E) (A*pw (pw two (succ (succ W))) E) := by
-  have principal : Γ ⊢[PRAAx] le (cutoffWithPrincipal s t) x := le_trans (le_add_right _ _) large
-  have hf : Γ ⊢[PRAAx] le one (fullCount s.leftModulus x) :=
-    (cofinal_weight_guards s x t one srcF srcG principal orig).andE₂.andE₁
-  have both := divides_at_phi (conductor s.leftModulus x) hf hExact
+  have both := divides_at_phi (conductor s.leftModulus x)
+    ((cofinal_weight_guards s x t one srcF srcG (le_trans (le_add_right _ _) large) orig).andE₂.andE₁)
+    hExact
   exact selected_level_at_cyclotomic_program s x t j srcF srcG large orig twistDivides both.andE₁
     both.andE₂ later
 

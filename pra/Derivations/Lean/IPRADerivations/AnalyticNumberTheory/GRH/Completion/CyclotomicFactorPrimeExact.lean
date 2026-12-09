@@ -90,30 +90,22 @@ def monomialLaw (m z j : PTm n) : Fm PTm n :=
 
 ipra_subst monomialLaw
 
-theorem monomial_law_zero (m z : PTm n) : Γ ⊢[PRAAx] monomialLaw m z zero := by
-  have lead : Γ ⊢[PRAAx] Foundations.MasterCertificate.entry (monomial m) zero ≐ qone :=
-    (GaussianRationalPowerMinusOne.coefficient_at m zero (zero_lt_succ _)).eqTrans
-      (RationalArithmetic.select_zero _ _ _ Signum.sg_zero)
-  have h : Γ ⊢[PRAAx] horner (monomial m) z (succ zero) ≐ power z zero :=
-    (horner_succ _ _ _).eqTrans ((qadd_congr ((GaussianRationalSyntheticDivision.qmul_congr (horner_zero _ _)
-      (.eqRefl _)).eqTrans (GaussianRationalSyntheticDivision.qmul_zero_left _)) lead).eqTrans
-        ((GaussianRationalSyntheticDivision.qzero_add _ GaussianRationalSyntheticDivision.qone_canonical).eqTrans
-          (power_zero z).eqSymm))
-  exact .impI h.wk
+theorem monomial_law_zero (m z : PTm n) : Γ ⊢[PRAAx] monomialLaw m z zero :=
+  .impI ((horner_succ _ _ _).eqTrans ((qadd_congr ((qmul_congr (horner_zero _ _) (.eqRefl _)).eqTrans
+      (GaussianRationalSyntheticDivision.qmul_zero_left _))
+      ((GaussianRationalPowerMinusOne.coefficient_at m zero (zero_lt_succ _)).eqTrans
+        (RationalArithmetic.select_zero _ _ _ Signum.sg_zero))).eqTrans
+    ((GaussianRationalSyntheticDivision.qzero_add _ GaussianRationalSyntheticDivision.qone_canonical).eqTrans
+      (power_zero z).eqSymm)))
 
 theorem monomial_law_step (m z j : PTm n) (ih : Γ ⊢[PRAAx] monomialLaw m z j) :
-    Γ ⊢[PRAAx] monomialLaw m z (succ j) := by
-  refine .impI ?_
-  let Δ := le (succ j) m :: Γ
-  have prev : Δ ⊢[PRAAx] horner (monomial m) z (succ j) ≐ power z j :=
-    .impE ih.wk (le_trans (le_succ_self _) Prf.hyp0)
-  have inside : Δ ⊢[PRAAx] lt (succ j) (succ m) := Order.lt_succ_of_le Prf.hyp0
-  have low : Δ ⊢[PRAAx] Foundations.MasterCertificate.entry (monomial m) (succ j) ≐ qzero :=
-    (GaussianRationalPowerMinusOne.coefficient_at m (succ j) inside).eqTrans
-      (RationalArithmetic.select_one _ _ _ (Signum.sg_succ _))
-  exact (horner_succ _ _ _).eqTrans ((qadd_congr (.eqRefl _) low).eqTrans
+    Γ ⊢[PRAAx] monomialLaw m z (succ j) :=
+  .impI ((horner_succ _ _ _).eqTrans ((qadd_congr (.eqRefl _)
+      ((GaussianRationalPowerMinusOne.coefficient_at m (succ j) (Order.lt_succ_of_le Prf.hyp0)).eqTrans
+        (RationalArithmetic.select_one _ _ _ (Signum.sg_succ _)))).eqTrans
     ((GaussianReciprocalHorner.qadd_zero_right _ (GaussianRationalHorner.qmul_canonical _ _)).eqTrans
-      ((qmul_congr prev (.eqRefl _)).eqTrans (power_succ z j).eqSymm)))
+      ((qmul_congr (.impE ih.wk (le_trans (le_succ_self _) Prf.hyp0)) (.eqRefl _)).eqTrans
+        (power_succ z j).eqSymm))))
 
 /-- **`X^m` at a point**: the list `1, 0, …, 0` of length `m+1` has the value `z^m`. -/
 theorem monomial_value (m z : PTm n) : Γ ⊢[PRAAx] evaluate (monomial m) z ≐ power z m := by
@@ -122,10 +114,9 @@ theorem monomial_value (m z : PTm n) : Γ ⊢[PRAAx] evaluate (monomial m) z ≐
     · exact monomial_law_zero m z
     · exact monomial_law_step (Γ := monomialLaw (Syn.shift m) (Syn.shift z) (var 0) :: Γ.map Fm.shift)
         (Syn.shift m) (Syn.shift z) (var 0) Prf.hyp0
-  have rule : Γ ⊢[PRAAx] monomialLaw m z m := by
-    ipra_simpa_inst [subst_monomialLaw] using all.allE m
-  exact (congrAp3 hornerF (GaussianRationalPowerMinusOne.monomial_length m) (.eqRefl _) (.eqRefl _)).eqTrans
-    (.impE rule (le_refl _))
+  dsimp only [evaluate]
+  ipra_rw [GaussianRationalPowerMinusOne.monomial_length m]
+  ipra_elim all at m with [le_refl m] using [monomialLaw]
 
 /-- `(X^m − 1)(z) = z^m − 1`. -/
 theorem binomial_value (m z : PTm n) : Γ ⊢[PRAAx] evaluate (binomial m) z ≐ qsub (power z m) qone :=
@@ -161,11 +152,9 @@ theorem exact_at_of_no_divisor (k : PTm n) (hk : Γ ⊢[PRAAx] le (succ zero) k)
 `P_p = ∏_{d ∣ p, d < p} Φ_d` is exact. -/
 theorem exact_at_prime (p : PTm n) (hp : Γ ⊢[PRAAx] AnalyticNumberTheory.Primes.prime p) :
     Γ ⊢[PRAAx] exactAt (pred p) := by
-  have h2 : Γ ⊢[PRAAx] le two p := hp.andE₁
-  have hp1 : Γ ⊢[PRAAx] le one p := le_trans (le_succ_self one) h2
-  have pp : Γ ⊢[PRAAx] p ≐ succ (pred p) := Common.pos_of_one_le hp1
+  have pp : Γ ⊢[PRAAx] p ≐ succ (pred p) := Common.pos_of_one_le (le_trans (le_succ_self one) hp.andE₁)
   have hk : Γ ⊢[PRAAx] le (succ zero) (pred p) :=
-    (succ_monus_succ _ _).eqSymm.eqTrans (le_congr (.eqRefl _) pp h2)
+    (succ_monus_succ _ _).eqSymm.eqTrans (le_congr (.eqRefl _) pp hp.andE₁)
   exact exact_at_of_no_divisor (pred p) hk (no_divisor_congr pp hp.andE₂)
 
 /-! ### Degree and divisibility from exactness at `q` alone -/
@@ -181,15 +170,9 @@ theorem divides_at_exact (q : PTm n) (hf : Γ ⊢[PRAAx] le one (phi q))
   have degree : Γ ⊢[PRAAx] cyclotomicDegree q ≐ phi q := cyclotomic_degree_phi q hq1
   have degreeSucc : Γ ⊢[PRAAx] cyclotomicDegree (succ (pred q)) ≐ phi q :=
     (cyclotomic_degree_congr hq.eqSymm).eqTrans degree
-  have he : Γ ⊢[PRAAx] le one (cyclotomicDegree (succ (pred q))) :=
-    le_congr (.eqRefl _) degreeSucc.eqSymm hf
-  have atSucc := cyclotomic_divides (pred q) hAt he
-  have moved := Prf.eqSubst (Ax := PRAAx) (Γ := Γ)
-    (zeroRemainder (monicList (cyclotomicRow (var 0)) (var 1)) (var 1) (var 2) : Fm PTm 3)
-    ![succ (pred q), cyclotomicDegree (succ (pred q)), pred q] ![q, phi q, pred q]
-    (fun i => by fin_cases i; exact hq.eqSymm; exact degreeSucc; exact .eqRefl _)
-    (by simpa using atSucc)
-  exact .andI degree (by simpa using moved)
+  have atSucc := cyclotomic_divides (pred q) hAt (le_congr (.eqRefl _) degreeSucc.eqSymm hf)
+  refine .andI degree ?_
+  ipra_transport atSucc with [hq.eqSymm, degreeSucc]
 
 end Values
 
@@ -221,10 +204,9 @@ theorem selected_level_at_exact_conductor (s : Inputs) (x t j : PTm 1)
     Γ ⊢[PRAAx] intervalRow p Q (roundUp U V E) (upper U V E W) ⋏
       (betaReal p*betaReal p+betaImag p*betaImag p ≐ p) ⋏
       le A (B*pw p E) ⋏ le (B*pw p E) (A*pw (pw two (succ (succ W))) E) := by
-  have principal : Γ ⊢[PRAAx] le (cutoffWithPrincipal s t) x := le_trans (le_add_right _ _) large
-  have hf : Γ ⊢[PRAAx] le one (fullCount s.leftModulus x) :=
-    (cofinal_weight_guards s x t one srcF srcG principal orig).andE₂.andE₁
-  have both := divides_at_exact (conductor s.leftModulus x) hf hAt
+  have both := divides_at_exact (conductor s.leftModulus x)
+    ((cofinal_weight_guards s x t one srcF srcG (le_trans (le_add_right _ _) large) orig).andE₂.andE₁)
+    hAt
   exact selected_level_at_cyclotomic_program s x t j srcF srcG large orig twistDivides both.andE₁
     both.andE₂ later
 

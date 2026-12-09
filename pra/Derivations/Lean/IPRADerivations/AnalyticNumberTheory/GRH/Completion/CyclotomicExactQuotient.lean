@@ -1,4 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicExactRemainder
+import IPRADerivations.Core.RewriteTactics
+import IPRADerivations.Core.InductTactics
 
 /-!
 # The quotient of an exact division of `X^(k+1) − 1` by a monic polynomial
@@ -75,15 +77,11 @@ theorem product_front (M V D d j : PTm n) (lead : Γ ⊢[PRAAx] entry M zero ≐
     (zp : Γ ⊢[PRAAx] zeroPrefix V j) (hj : Γ ⊢[PRAAx] le j d) :
     Γ ⊢[PRAAx] entry (product M V D d) j ≐ recode (entry V j) := by
   have vacuous : Γ ⊢[PRAAx] zeroPrefix M zero := by
-    unfold zeroPrefix
-    refine .allI (.impI ?_)
-    simp only [Syn.shift, PTm.subst_zero]
-    exact lt_zero_absurd _ Prf.hyp0
+    unfold zeroPrefix; ipra_enter [hi]; exact lt_zero_absurd _ hi
   have a := (entry_congr (.eqRefl (product M V D d)) (zero_add j).eqSymm).eqTrans
     (product_entry_at M V D d zero j vacuous zp (zero_le _) hj)
-  exact a.eqTrans ((qmul_congr ((recode_congr lead).eqTrans (recode_eq _ qone_canonical)) (.eqRefl _)).eqTrans
-    ((GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans
-      (GaussianReciprocalHorner.qmul_one_right _ (recode_canonical _))))
+  ipra_rw [a, lead, recode_eq _ qone_canonical, GaussianRationalPowerAlgebra.qmul_commutative _ _,
+    GaussianReciprocalHorner.qmul_one_right _ (recode_canonical _)]
 
 /-! ### The coefficient comparison -/
 
@@ -96,10 +94,8 @@ theorem exact_grid (M D k : PTm n) (hD : Γ ⊢[PRAAx] le one D) (hM : Γ ⊢[PR
   ipra_enter [hi] with [hD, hM, lead, hZero]
     using [subst_length, subst_entry, GaussianRationalSyntheticDivision.subst_qone, subst_zeroRemainder,
       subst_product, subst_cofactor, subst_leftPad, GaussianRationalPowerMinusOne.subst_polynomial]
-  let sh := fun u : PTm n => Syn.shift u
-  let z := gridPoint (var 0 : PTm (n+1))
-  exact (power_product_evaluation (sh M) (sh D) (sh k) z hD hM lead hZero).eqTrans
-    (pad_evaluation (binomial (succ (sh k))) (succ (sh D)) z).eqSymm
+  exact (power_product_evaluation (Syn.shift M) (Syn.shift D) (Syn.shift k) (gridPoint (var 0))
+    hD hM lead hZero).eqTrans (pad_evaluation (binomial (succ (Syn.shift k))) (succ (Syn.shift D)) _).eqSymm
 
 theorem padded_length (D k : PTm n) :
     Γ ⊢[PRAAx] length (leftPad (binomial (succ k)) (succ D)) ≐ succ (D+succ (succ k)) :=
@@ -124,45 +120,36 @@ theorem exact_quotient_prefix (M D k : PTm n) (hD : Γ ⊢[PRAAx] le one D)
     Γ ⊢[PRAAx] zeroPrefix (cofactor M D k) (succ D) := by
   let V := cofactor M D k
   let d : PTm n := succ (succ k)
-  refine .orE (flag_cases V d) ?_ ?_
-  · exact prefix_restrict V _ _ (all_zero_of_flag_zero V d Prf.hyp0)
-      (le_trans room.wk (le_succ_self _))
-  · let Δ := (flag V d ≐ one) :: Γ
-    let j := first V d
-    have hj : Δ ⊢[PRAAx] lt j (succ d) := found_of_flag_one V d Prf.hyp0
-    have hJD : Δ ⊢[PRAAx] le j d := (succ_monus_succ _ _).eqSymm.eqTrans hj
-    have zp : Δ ⊢[PRAAx] zeroPrefix V j := first_zero_prefix V d
-    refine .orE (lt_or_le j (succ D)) ?_ ?_
-    · have front : lt j (succ D) :: Δ ⊢[PRAAx] entry (product M V D d) j ≐ recode (entry V j) :=
-        product_front M V D d j lead.wk.wk zp.wk hJD.wk
-      have aligned : lt j (succ D) :: Δ ⊢[PRAAx]
-          recode (entry (product M (cofactor M D k) D (succ (succ k))) j) ≐
-            recode (entry (leftPad (binomial (succ k)) (succ D)) j) :=
-        exact_coefficient M D k j hD.wk.wk hM.wk.wk lead.wk.wk hZero.wk.wk
-          (le_trans hJD.wk (le_add_left _ _))
-      have back : lt j (succ D) :: Δ ⊢[PRAAx] entry (leftPad (binomial (succ k)) (succ D)) j ≐ qzero :=
-        pad_leading _ _ _ Prf.hyp0
-      have bad := (recode_eq _ (recode_canonical _)).eqSymm.eqTrans
-        ((recode_congr front.eqSymm).eqTrans (aligned.eqTrans ((recode_congr back).eqTrans recode_zero)))
-      exact .botE _ ((first_nonzero V d hj.wk).impE bad)
-    · exact prefix_restrict V _ _ zp.wk Prf.hyp0
+  ipra_cases flag_cases V d as [hflag0, hflag1] with [hD, hM, lead, hZero, room]
+  · exact prefix_restrict V _ _ (all_zero_of_flag_zero V d hflag0) (le_trans room (le_succ_self _))
+  · let j := first V d
+    have hj : _ ⊢[PRAAx] lt j (succ d) := found_of_flag_one V d hflag1
+    have hJD : _ ⊢[PRAAx] le j d := (succ_monus_succ _ _).eqSymm.eqTrans hj
+    have zp : ((flag V d ≐ one) :: Γ) ⊢[PRAAx] zeroPrefix V j := first_zero_prefix V d
+    ipra_cases lt_or_le j (succ D) as [hlt, hge] with [hD, hM, lead, hZero, hj, hJD, zp]
+    · refine .botE _ ((first_nonzero V d hj).impE ?_)
+      dsimp only [V, d, j]
+      ipra_rw [← recode_eq (recode (entry (cofactor M D k) (first (cofactor M D k) (succ (succ k)))))
+          (recode_canonical _),
+        ← product_front M (cofactor M D k) D (succ (succ k)) _ lead zp hJD,
+        exact_coefficient M D k _ hD hM lead hZero (le_trans hJD (le_add_left _ _)),
+        pad_leading _ _ _ hlt, recode_zero]
+    · exact prefix_restrict V _ _ zp hge
 
 /-- **The coefficient `V_(D+1)` of the exact quotient is one.** -/
 theorem exact_quotient_lead (M D k : PTm n) (hD : Γ ⊢[PRAAx] le one D)
     (hM : Γ ⊢[PRAAx] length M ≐ succ D) (lead : Γ ⊢[PRAAx] entry M zero ≐ qone)
     (hZero : Γ ⊢[PRAAx] zeroRemainder M D k) (room : Γ ⊢[PRAAx] le (succ D) (succ (succ k))) :
     Γ ⊢[PRAAx] recode (entry (cofactor M D k) (succ D)) ≐ qone := by
-  let V := cofactor M D k
-  have zp := exact_quotient_prefix M D k hD hM lead hZero room
-  have front := product_front M V D (succ (succ k)) (succ D) lead zp room
-  have aligned := exact_coefficient M D k (succ D) hD hM lead hZero (le_trans room (le_add_left _ _))
   have back : Γ ⊢[PRAAx] entry (leftPad (binomial (succ k)) (succ D)) (succ D) ≐ qone :=
     (entry_congr (.eqRefl _) (add_zero _).eqSymm).eqTrans
       ((pad_tail _ _ _ (lt_congr (.eqRefl _)
         (GaussianRationalPowerMinusOne.polynomial_length _).eqSymm (zero_lt_succ _))).eqTrans (binomial_lead k))
-  exact (recode_eq _ (recode_canonical _)).eqSymm.eqTrans
-    ((recode_congr front.eqSymm).eqTrans (aligned.eqTrans ((recode_congr back).eqTrans
-      (recode_eq _ qone_canonical))))
+  ipra_rw [← recode_eq (recode (entry (cofactor M D k) (succ D))) (recode_canonical _),
+    ← product_front M (cofactor M D k) D (succ (succ k)) (succ D) lead
+      (exact_quotient_prefix M D k hD hM lead hZero room) room,
+    exact_coefficient M D k (succ D) hD hM lead hZero (le_trans room (le_add_left _ _)),
+    back, recode_eq _ qone_canonical]
 
 /-! ### Code equalities -/
 

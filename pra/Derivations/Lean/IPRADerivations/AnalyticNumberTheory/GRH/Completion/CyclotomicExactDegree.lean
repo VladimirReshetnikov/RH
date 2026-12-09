@@ -1,5 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicProgramTable
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.SumPhi
+import IPRADerivations.Core.RewriteTactics
+import IPRADerivations.Core.InductTactics
+import IPRADerivations.Core.OrderTactics
 
 /-!
 # The degree of the computed `Φ_n` is `φ(n)`
@@ -79,85 +82,45 @@ theorem degree_body_raw (T m e : PTm n) : inst2 degreeBody e (pairT T m) =
 
 theorem degree_body_at (T m e : PTm n) : Γ ⊢[PRAAx] inst2 degreeBody e (pairT T m) ≐
     Signum.sg e * (eqb (rem m e) zero * pred (length (entry T e))) := by
-  rw [degree_body_raw]
-  have hr : Γ ⊢[PRAAx] eqb (rem (sndT (pairT T m)) e) zero ≐ eqb (rem m e) zero := by
-    ipra_congr (eqb (var 0) zero : PTm 1) with [congrAp2 remF (snd_pair T m) (.eqRefl e)]
-  exact congrMul (.eqRefl _) (congrMul hr (degree_congr (entry_congr (fst_pair T m) (.eqRefl e))))
+  rw [degree_body_raw]; ipra_rw [fst_pair T m, snd_pair T m]
 
 /-- One step of the fold adds the degree of the new factor. -/
 theorem stage_degree_succ (T m d : PTm n) :
     Γ ⊢[PRAAx] pred (length (divisorStage T m (succ d))) ≐
       pred (length (divisorStage T m d)) + inst2 degreeBody d (pairT T m) := by
-  let A := divisorStage T m d
-  let B := entry T d
-  refine (degree_congr (stage_succ T m d)).eqTrans ?_
-  refine .eqTrans ?_ (congrAdd (.eqRefl _) (degree_body_at T m d).eqSymm)
-  refine .orE (zero_or_succ d) ?_ ?_
-  · have s0 : (d ≐ zero) :: Γ ⊢[PRAAx] Signum.sg d ≐ zero :=
-      (Common.congrSg Prf.hyp0).eqTrans Signum.sg_zero
-    have keep : (d ≐ zero) :: Γ ⊢[PRAAx] divisorStep T m d A ≐ A :=
-      RationalArithmetic.select_zero _ _ _ s0
-    have term : (d ≐ zero) :: Γ ⊢[PRAAx]
-        Signum.sg d * (eqb (rem m d) zero * pred (length B)) ≐ zero :=
-      (congrMul s0 (.eqRefl _)).eqTrans (zero_mul _)
-    exact (degree_congr keep).eqTrans ((add_zero _).eqSymm.eqTrans (congrAdd (.eqRefl _) term.eqSymm))
-  · let Δ := (d ≐ succ (pred d)) :: Γ
-    have s1 : Δ ⊢[PRAAx] Signum.sg d ≐ one := (Common.congrSg Prf.hyp0).eqTrans (Signum.sg_succ _)
-    have inner : Δ ⊢[PRAAx] divisorStep T m d A ≐
-        RationalArithmetic.select (Signum.sg (rem m d))
-          (product A B (pred (length A)) (pred (length B))) A :=
-      RationalArithmetic.select_one _ _ _ s1
-    refine (degree_congr inner).eqTrans ?_
-    refine .orE (zero_or_succ (rem m d)) ?_ ?_
-    · have pick : (rem m d ≐ zero) :: Δ ⊢[PRAAx] RationalArithmetic.select (Signum.sg (rem m d))
-          (product A B (pred (length A)) (pred (length B))) A ≐
-          product A B (pred (length A)) (pred (length B)) :=
-        RationalArithmetic.select_zero _ _ _ ((Common.congrSg Prf.hyp0).eqTrans Signum.sg_zero)
-      have e1 : (rem m d ≐ zero) :: Δ ⊢[PRAAx] eqb (rem m d) zero ≐ one := eqb_of_eq Prf.hyp0
-      have term : (rem m d ≐ zero) :: Δ ⊢[PRAAx]
-          Signum.sg d * (eqb (rem m d) zero * pred (length B)) ≐ pred (length B) :=
-        (congrMul s1.wk (congrMul e1 (.eqRefl _))).eqTrans (by ipra_ring)
-      exact (degree_congr pick).eqTrans ((congrPred (product_length _ _ _ _)).eqTrans
-        ((pred_succ _).eqTrans (congrAdd (.eqRefl _) term.eqSymm)))
-    · let Θ := (rem m d ≐ succ (pred (rem m d))) :: Δ
-      have pick : Θ ⊢[PRAAx] RationalArithmetic.select (Signum.sg (rem m d))
-          (product A B (pred (length A)) (pred (length B))) A ≐ A :=
-        RationalArithmetic.select_one _ _ _ ((Common.congrSg Prf.hyp0).eqTrans (Signum.sg_succ _))
-      have e0 : Θ ⊢[PRAAx] eqb (rem m d) zero ≐ zero :=
-        eqb_of_ne (.impI (succ_ne_zero' _ (Prf.hyp1.eqSymm.eqTrans Prf.hyp0)))
-      have term : Θ ⊢[PRAAx] Signum.sg d * (eqb (rem m d) zero * pred (length B)) ≐ zero :=
-        (congrMul (.eqRefl _) ((congrMul e0 (.eqRefl _)).eqTrans (zero_mul _))).eqTrans (mul_zero _)
-      exact (degree_congr pick).eqTrans ((add_zero _).eqSymm.eqTrans (congrAdd (.eqRefl _) term.eqSymm))
+  ipra_rw [stage_succ T m d, degree_body_at T m d]
+  dsimp only [divisorStep]
+  ipra_cases zero_or_succ d as [hd0, hds]
+  · have s0 : _ ⊢[PRAAx] Signum.sg d ≐ zero := (Common.congrSg hd0).eqTrans Signum.sg_zero
+    ipra_rw! [RationalArithmetic.select_zero _ _ _ s0, s0]
+  · have s1 : _ ⊢[PRAAx] Signum.sg d ≐ one := (Common.congrSg hds).eqTrans (Signum.sg_succ _)
+    ipra_rw [RationalArithmetic.select_one _ _ _ s1, s1]
+    ipra_cases zero_or_succ (rem m d) as [hr0, hrs]
+    · ipra_rw! [RationalArithmetic.select_zero _ _ _ ((Common.congrSg hr0).eqTrans Signum.sg_zero),
+        product_length _ _ _ _, pred_succ _, eqb_of_eq hr0]
+    · have e0 : _ ⊢[PRAAx] eqb (rem m d) zero ≐ zero :=
+        eqb_of_ne (.impI (succ_ne_zero' _ (hrs.wk.eqSymm.eqTrans Prf.hyp0)))
+      ipra_rw! [RationalArithmetic.select_one _ _ _ ((Common.congrSg hrs).eqTrans (Signum.sg_succ _)), e0]
 
 /-- **The degree of the fold.** `deg (divisorStage T m d) = Σ_{e<d} [1 ≤ e][e ∣ m] deg T_e`. -/
 theorem stage_degree (T m d : PTm n) :
     Γ ⊢[PRAAx] pred (length (divisorStage T m d)) ≐ ap2 (sumF degreeBody) d (pairT T m) := by
-  have all : Γ ⊢[PRAAx] .all (pred (length (divisorStage (Syn.shift T) (Syn.shift m) (var 0))) ≐
-      ap2 (sumF degreeBody) (var 0) (pairT (Syn.shift T) (Syn.shift m))) := by
-    ipra_qfind [subst_length, CyclotomicProgramDivisorProduct.subst_divisorStage, subst_ap2, subst_pairT]
-    · exact (degree_congr (stage_zero T m)).eqTrans
-        ((congrPred (GaussianRationalMonicReduction.singleton_length _)).eqTrans
-          ((pred_succ _).eqTrans (sum_zero _ _).eqSymm))
-    · exact (stage_degree_succ _ _ _).eqTrans
-        ((congrAdd Prf.hyp0 (.eqRefl _)).eqTrans (sum_succ' _ _ _).eqSymm)
-  simpa only [Fm.subst_eq, subst_length, CyclotomicProgramDivisorProduct.subst_divisorStage, subst_ap2,
-    subst_pairT, LeanProofs.IPRA.PTm.subst_pred, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
-    using all.allE d
+  ipra_induct d using [subst_length, CyclotomicProgramDivisorProduct.subst_divisorStage, subst_ap2, subst_pairT]
+  · ipra_rw [stage_zero T m, GaussianRationalMonicReduction.singleton_length _, pred_succ _, sum_zero _ _]
+  · simp only [Syn.shift, subst_pairT] at *
+    exact (stage_degree_succ _ _ _).eqTrans ((congrAdd Prf.hyp0 (.eqRefl _)).eqTrans (sum_succ' _ _ _).eqSymm)
 
 /-! ### The degree of one division step -/
 
 /-- **The degree of the quotient list.** `deg (cyclotomicStep P k) = (k+1) − deg P`. -/
 theorem step_degree (P k : PTm n) :
     Γ ⊢[PRAAx] pred (length (cyclotomicStep P k)) ≐ monus (succ k) (pred (length P)) := by
-  refine .orE (zero_or_succ (pred (length P))) ?_ ?_
-  · have pick : (pred (length P) ≐ zero) :: Γ ⊢[PRAAx] cyclotomicStep P k ≐ binomialFull k :=
-      RationalArithmetic.select_zero _ _ _ ((Common.congrSg Prf.hyp0).eqTrans Signum.sg_zero)
-    exact (degree_congr pick).eqTrans ((congrPred (sequence_length _ _ _)).eqTrans ((pred_succ _).eqTrans
-      ((monus_zero _).eqSymm.eqTrans (congrMonus (.eqRefl _) Prf.hyp0.eqSymm))))
-  · have pick : (pred (length P) ≐ succ (pred (pred (length P)))) :: Γ ⊢[PRAAx] cyclotomicStep P k ≐
-        strip (quotientDigits P k) (pred (length P)) k :=
-      RationalArithmetic.select_one _ _ _ ((Common.congrSg Prf.hyp0).eqTrans (Signum.sg_succ _))
-    exact (degree_congr pick).eqTrans ((congrPred (sequence_length _ _ _)).eqTrans (pred_succ _))
+  dsimp only [cyclotomicStep]
+  ipra_cases zero_or_succ (pred (length P)) as [h0, hs]
+  · ipra_rw [RationalArithmetic.select_zero _ _ _ ((Common.congrSg h0).eqTrans Signum.sg_zero),
+      sequence_length _ _ _, pred_succ _, h0, monus_zero _]
+  · ipra_rw [RationalArithmetic.select_one _ _ _ ((Common.congrSg hs).eqTrans (Signum.sg_succ _)),
+      sequence_length _ _ _, pred_succ _]
 
 /-- `deg Φ_(N+1) = (N+1) − deg P_(N+1)`. -/
 theorem cyclotomic_degree_succ (N : PTm n) :
@@ -179,28 +142,18 @@ theorem phi_formula (N : PTm n) : formula (phiUpToSyntax N) = phiUpTo N := rfl
 
 theorem phi_up_to_at (N d : PTm n) (h : Γ ⊢[PRAAx] phiUpTo N) (hd : Γ ⊢[PRAAx] lt d (succ N))
     (h1 : Γ ⊢[PRAAx] le one d) : Γ ⊢[PRAAx] cyclotomicDegree d ≐ phi d := by
-  have rule : Γ ⊢[PRAAx] lt d (succ N) ⟶ le one d ⟶ cyclotomicDegree d ≐ phi d := by
-    simpa [phiUpTo] using h.allE d
-  exact .impE (.impE rule hd) h1
+  ipra_elim h at d with [hd, h1] using [phiUpTo]
 
 /-- The terms of the divisor-degree sum and of the divisor sum of `φ` agree below `N+1`. -/
 theorem term_match (N e : PTm n) (ih : Γ ⊢[PRAAx] phiUpTo N) (he : Γ ⊢[PRAAx] lt e (succ N)) :
     Γ ⊢[PRAAx] inst2 degreeBody e (pairT (table N) (succ N)) ≐ inst2 dpB e (succ N) := by
-  rw [inst2_dp]
-  refine (degree_body_at _ _ _).eqTrans ?_
-  refine .orE (zero_or_succ e) ?_ ?_
-  · have s0 : (e ≐ zero) :: Γ ⊢[PRAAx] Signum.sg e ≐ zero :=
-      (Common.congrSg Prf.hyp0).eqTrans Signum.sg_zero
-    have p0 : (e ≐ zero) :: Γ ⊢[PRAAx] phi e ≐ zero := (phi_congr Prf.hyp0).eqTrans phi_zero
-    exact ((congrMul s0 (.eqRefl _)).eqTrans (zero_mul _)).eqTrans
-      ((mul_zero _).eqSymm.eqTrans (congrMul (.eqRefl _) p0.eqSymm))
-  · let Δ := (e ≐ succ (pred e)) :: Γ
-    have s1 : Δ ⊢[PRAAx] Signum.sg e ≐ one := (Common.congrSg Prf.hyp0).eqTrans (Signum.sg_succ _)
-    have h1 : Δ ⊢[PRAAx] le one e := lt_congr (.eqRefl _) Prf.hyp0.eqSymm (zero_lt_succ _)
-    have below : Δ ⊢[PRAAx] le e N := (succ_monus_succ _ _).eqSymm.eqTrans he.wk
-    have deg : Δ ⊢[PRAAx] pred (length (entry (table N) e)) ≐ phi e :=
-      (degree_congr (table_entry N e below)).eqTrans (phi_up_to_at N e ih.wk he.wk h1)
-    exact (congrMul s1 (congrMul (.eqRefl _) deg)).eqTrans (one_mul _)
+  rw [inst2_dp]; ipra_rw [degree_body_at _ _ _]
+  ipra_cases zero_or_succ e as [he0, hes] with [ih, he]
+  · ipra_rw! [(Common.congrSg he0).eqTrans Signum.sg_zero, (phi_congr he0).eqTrans phi_zero]
+  · have deg : _ ⊢[PRAAx] pred (length (entry (table N) e)) ≐ phi e :=
+      (degree_congr (table_entry N e ((succ_monus_succ _ _).eqSymm.eqTrans he))).eqTrans
+        (phi_up_to_at N e ih he (lt_congr (.eqRefl _) hes.eqSymm (zero_lt_succ _)))
+    ipra_rw! [(Common.congrSg hes).eqTrans (Signum.sg_succ _), deg]
 
 /-- **The divisor-sum identity for the computed degrees.** `deg P_(N+1) + φ(N+1) = N+1`, given
 `deg Φ_d = φ(d)` for `1 ≤ d ≤ N`. -/
@@ -209,16 +162,13 @@ theorem divisor_degree_of (N : PTm n) (ih : Γ ⊢[PRAAx] phiUpTo N) :
   have hm : Γ ⊢[PRAAx] succ N ≐ succ (pred (succ N)) := congrSucc (pred_succ N).eqSymm
   have terms : Γ ⊢[PRAAx] ap2 (sumF degreeBody) (succ N) (pairT (table N) (succ N)) ≐
       ap2 (sumF dpB) (succ N) (succ N) := by
-    refine sum_congr_bounded degreeBody dpB (pairT (table N) (succ N)) (succ N) (succ N) ?_
-    ipra_enter [he] with [ih]
+    ipra_sum_congr [he] with [ih]
     exact term_match _ _ ih he
   have last : Γ ⊢[PRAAx] inst2 dpB (succ N) (succ N) ≐ phi (succ N) := by
-    rw [inst2_dp]
-    exact (congrMul (eqb_of_eq (rem_self_pos hm)) (.eqRefl _)).eqTrans (one_mul _)
-  have total : Γ ⊢[PRAAx] ap2 (sumF dpB) (succ N) (succ N) + phi (succ N) ≐ succ N :=
-    (congrAdd (.eqRefl _) last.eqSymm).eqTrans ((sum_succ' dpB (succ N) (succ N)).eqSymm.eqTrans
-      (sum_phi_at hm))
-  exact (congrAdd ((stage_degree (table N) (succ N) (succ N)).eqTrans terms) (.eqRefl _)).eqTrans total
+    rw [inst2_dp]; ipra_rw! [eqb_of_eq (rem_self_pos hm)]
+  dsimp only [divisorProduct]
+  ipra_rw [stage_degree (table N) (succ N) (succ N), terms, ← last, ← sum_succ' dpB (succ N) (succ N),
+    sum_phi_at hm]
 
 theorem degree_at_succ (N : PTm n) (ih : Γ ⊢[PRAAx] phiUpTo N) :
     Γ ⊢[PRAAx] cyclotomicDegree (succ N) ≐ phi (succ N) :=
@@ -226,19 +176,17 @@ theorem degree_at_succ (N : PTm n) (ih : Γ ⊢[PRAAx] phiUpTo N) :
     ((congrMonus (divisor_degree_of N ih).eqSymm (.eqRefl _)).eqTrans (add_monus' _ _))
 
 theorem phi_up_to_zero : Γ ⊢[PRAAx] phiUpTo (zero : PTm n) := by
-  unfold phiUpTo
-  ipra_enter [hd, h1]
-  have d0 := le_antisymm ((succ_monus_succ _ _).eqSymm.eqTrans hd) (zero_le _)
-  exact lt_zero_absurd _ (lt_congr (.eqRefl _) d0 h1)
+  unfold phiUpTo; ipra_enter [hd, h1]
+  exact lt_zero_absurd _ (lt_congr (.eqRefl _) (le_antisymm ((succ_monus_succ _ _).eqSymm.eqTrans hd) (zero_le _)) h1)
 
 theorem phi_up_to_step (N : PTm n) (ih : Γ ⊢[PRAAx] phiUpTo N) : Γ ⊢[PRAAx] phiUpTo (succ N) := by
   have top := degree_at_succ N ih
   unfold phiUpTo
   ipra_enter [hd, h1] with [ih, top]
-  refine .orE (lt_or_le (var 0) (succ (Syn.shift N))) ?_ ?_
-  · exact phi_up_to_at _ _ ih.wk Prf.hyp0 h1.wk
-  · have same := le_antisymm ((succ_monus_succ _ _).eqSymm.eqTrans hd.wk) Prf.hyp0
-    exact (cyclotomic_degree_congr same).eqTrans (top.wk.eqTrans (phi_congr same.eqSymm))
+  ipra_cases lt_or_le (var 0) (succ (Syn.shift N)) as [hlt, hge] with [ih, top, hd, h1]
+  · exact phi_up_to_at _ _ ih hlt h1
+  · have same := le_antisymm ((succ_monus_succ _ _).eqSymm.eqTrans hd) hge
+    ipra_rw [same, top]
 
 /-- `deg Φ_d = φ(d)` for `1 ≤ d ≤ N`, for every `N`. -/
 theorem phi_up_to (N : PTm n) : Γ ⊢[PRAAx] phiUpTo N := by

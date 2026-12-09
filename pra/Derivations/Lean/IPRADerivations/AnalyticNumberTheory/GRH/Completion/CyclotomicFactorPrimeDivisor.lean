@@ -69,15 +69,11 @@ theorem no_divisor_of_prime (p : PTm n) (hp : Γ ⊢[PRAAx] AnalyticNumberTheory
 
 theorem no_divisor_congr {p p' : PTm n} (h : Γ ⊢[PRAAx] p ≐ p') (hp : Γ ⊢[PRAAx] noDivisor p) :
     Γ ⊢[PRAAx] noDivisor p' := by
-  have out := Prf.eqSubst (Γ := Γ) (noDivisor (var 0) : Fm PTm 1) ![p] ![p']
-    (fun i => by fin_cases i; exact h) (by simpa using hp)
-  simpa using out
+  ipra_transport hp with [h]
 
 theorem no_divisor_at (p e : PTm n) (h : Γ ⊢[PRAAx] noDivisor p) (h2 : Γ ⊢[PRAAx] le two e)
     (hlt : Γ ⊢[PRAAx] lt e p) : Γ ⊢[PRAAx] neg (dvd e p) := by
-  have rule : Γ ⊢[PRAAx] le two e ⟶ lt e p ⟶ neg (dvd e p) := by
-    simpa [noDivisor] using h.allE e
-  exact .impE (.impE rule h2) hlt
+  ipra_elim h at e with [h2, hlt] using [noDivisor]
 
 /-- A non-divisor leaves a positive remainder. -/
 theorem remainder_sign (m e : PTm n) (h : Γ ⊢[PRAAx] neg (dvd e m)) :
@@ -111,21 +107,13 @@ ipra_subst primeDivisor
 
 theorem stage_two (k m : PTm n) (hk : Γ ⊢[PRAAx] le (succ zero) k) :
     Γ ⊢[PRAAx] divisorStage (table k) m (succ (succ zero)) ≐ primeDivisor := by
-  let T := table k
-  let A := divisorStage T m (succ zero)
-  have h1 : Γ ⊢[PRAAx] A ≐ singleton scalarOne := stage_one T m
-  have h2 : Γ ⊢[PRAAx] entry T (succ zero) ≐ binomialFull zero :=
+  have h1 : Γ ⊢[PRAAx] divisorStage (table k) m (succ zero) ≐ singleton scalarOne := stage_one _ m
+  have h2 : Γ ⊢[PRAAx] entry (table k) (succ zero) ≐ binomialFull zero :=
     (table_entry k (succ zero) hk).eqTrans phi_one
-  have h3 : Γ ⊢[PRAAx] pred (length A) ≐ zero :=
-    (congrPred ((congrFst h1).eqTrans (singleton_length _))).eqTrans (pred_succ zero)
-  have h4 : Γ ⊢[PRAAx] pred (length (entry T (succ zero))) ≐ succ zero :=
-    (congrPred ((congrFst h2).eqTrans (sequence_length _ _ _))).eqTrans (pred_succ _)
-  have prod : Γ ⊢[PRAAx] product A (entry T (succ zero)) (pred (length A))
-      (pred (length (entry T (succ zero)))) ≐
-        product (singleton scalarOne) (binomialFull zero) zero (succ zero) := by
-    ipra_congr (product (var 0) (var 1) (var 2) (var 3) : PTm 4) with [h1, h2, h3, h4]
-  exact (stage_succ T m (succ zero)).eqTrans ((RationalArithmetic.select_one _ _ _ (Signum.sg_succ _)).eqTrans
-    ((RationalArithmetic.select_zero _ _ _ ((Common.congrSg (rem_one m)).eqTrans Signum.sg_zero)).eqTrans prod))
+  dsimp only [primeDivisor]; ipra_rw [stage_succ _ m (succ zero)]; dsimp only [divisorStep]
+  ipra_rw [RationalArithmetic.select_one _ _ _ (Signum.sg_succ _),
+    RationalArithmetic.select_zero _ _ _ ((Common.congrSg (rem_one m)).eqTrans Signum.sg_zero),
+    h1, h2, singleton_length _, sequence_length _ _ _, pred_succ _, pred_succ _]
 
 /-! ### The fold does not move after step two -/
 
@@ -138,31 +126,24 @@ ipra_subst stageLaw
 theorem stage_law_step (T m j : PTm n) (hnd : Γ ⊢[PRAAx] noDivisor m)
     (ih : Γ ⊢[PRAAx] stageLaw T m j) : Γ ⊢[PRAAx] stageLaw T m (succ j) := by
   refine .impI ?_
-  let Δ := le (succ (succ (succ j))) m :: Γ
   let e := succ (succ j)
-  have below : Δ ⊢[PRAAx] le e m := le_trans (le_succ_self _) Prf.hyp0
-  have prev : Δ ⊢[PRAAx] divisorStage T m e ≐ divisorStage T m (succ (succ zero)) := .impE ih.wk below
-  have hlt : Δ ⊢[PRAAx] lt e m := Prf.hyp0
-  have h2 : Δ ⊢[PRAAx] le two e := Order.succ_le_succ (Order.succ_le_succ (zero_le j))
-  have nd : Δ ⊢[PRAAx] neg (dvd e m) := no_divisor_at m e hnd.wk h2 hlt
-  have keep : Δ ⊢[PRAAx] divisorStep T m e (divisorStage T m e) ≐ divisorStage T m e :=
-    step_keep T m e _ (Signum.sg_succ _) (remainder_sign m e nd)
-  exact (stage_succ T m e).eqTrans (keep.eqTrans prev)
+  have prev : _ ⊢[PRAAx] divisorStage T m e ≐ divisorStage T m (succ (succ zero)) :=
+    .impE ih.wk (le_trans (le_succ_self _) Prf.hyp0)
+  have nd : _ ⊢[PRAAx] neg (dvd e m) :=
+    no_divisor_at m e hnd.wk (Order.succ_le_succ (Order.succ_le_succ (zero_le j))) Prf.hyp0
+  exact (stage_succ T m e).eqTrans ((step_keep T m e _ (Signum.sg_succ _) (remainder_sign m e nd)).eqTrans prev)
 
 /-- **The fold is constant from step two to step `m`** when `m` has no divisor in `[2, m)`. -/
 theorem stage_constant (T m j : PTm n) (hnd : Γ ⊢[PRAAx] noDivisor m)
     (hj : Γ ⊢[PRAAx] le (succ (succ j)) m) :
     Γ ⊢[PRAAx] divisorStage T m (succ (succ j)) ≐ divisorStage T m (succ (succ zero)) := by
-  have ts : Γ.map Fm.shift ⊢[PRAAx] noDivisor (Syn.shift m) := by
-    simpa only [Fm.shift, subst_noDivisor, Syn.shift] using hnd.shift
   have all : Γ ⊢[PRAAx] .all (stageLaw (Syn.shift T) (Syn.shift m) (var 0)) := by
     ipra_qfind (⟨le_QF _ _, trivial⟩) [subst_stageLaw]
     · exact .impI (.eqRefl _)
     · exact stage_law_step (Γ := stageLaw (Syn.shift T) (Syn.shift m) (var 0) :: Γ.map Fm.shift)
-        (Syn.shift T) (Syn.shift m) (var 0) ts.wk Prf.hyp0
-  have rule : Γ ⊢[PRAAx] stageLaw T m j := by
-    ipra_simpa_inst [subst_stageLaw] using all.allE j
-  exact .impE rule hj
+        (Syn.shift T) (Syn.shift m) (var 0)
+        (by simpa only [Fm.shift, subst_noDivisor, Syn.shift] using hnd.shift.wk) Prf.hyp0
+  ipra_elim all at j with [hj] using [stageLaw]
 
 /-! ### The divisor product at a prime -/
 
@@ -184,35 +165,26 @@ theorem prime_divisor_entry :
   let P : PTm n := singleton scalarOne
   let Q : PTm n := binomialFull zero
   let M : PTm n := succ zero
-  have hk : Γ ⊢[PRAAx] le (succ zero) (zero + M) := le_congr (.eqRefl _) (zero_add _).eqSymm (le_refl _)
-  have look := product_lookup P Q zero M (succ zero) hk
-  have split := coefficient_succ (Γ := Γ) P Q M zero (succ zero)
-  have first := coefficient_zero (Γ := Γ) P Q M (succ zero)
-  have inside := contribution_inside (Γ := Γ) P Q M (succ zero) zero (zero_le _)
-  have place : Γ ⊢[PRAAx] lt (monus (succ zero) zero) (succ M) :=
-    lt_congr (monus_zero _).eqSymm (.eqRefl _) (le_refl _)
   have pad : Γ ⊢[PRAAx] RationalPolynomialBuffersGaussianEmbedding.padded Q (succ M) (monus (succ zero) zero) ≐
       binomialValue zero (succ zero) :=
-    (RationalPolynomialBuffersGaussianEmbedding.padded_inside Q (succ M) _ place).eqTrans
+    (RationalPolynomialBuffersGaussianEmbedding.padded_inside Q (succ M) _
+      (lt_congr (monus_zero _).eqSymm (.eqRefl _) (le_refl _))).eqTrans
       ((entry_congr (.eqRefl _) (monus_zero _)).eqTrans (binomial_full_lookup zero (succ zero) (le_refl _)))
-  have lead : Γ ⊢[PRAAx] embed (entry P zero) ≐ qone :=
-    (RationalGaussianEmbedding.embed_congr (singleton_lookup _)).eqTrans RationalGaussianEmbedding.embed_one
-  have prodE : Γ ⊢[PRAAx] embed (RationalArithmetic.multiply (entry P zero)
-      (RationalPolynomialBuffersGaussianEmbedding.padded Q (succ M) (monus (succ zero) zero))) ≐
-        embed (binomialValue zero (succ zero)) :=
-    (RationalGaussianEmbedding.embed_multiply _ _).eqTrans
-      ((qmul_congr lead (RationalGaussianEmbedding.embed_congr pad)).eqTrans
-        ((GaussianRationalFiniteProduct.raw_one_left _).eqTrans
-          (GaussianTranslatedNonconstant.recode_eq _ (RationalGaussianEmbedding.embed_canonical _))))
-  have sumE : Γ ⊢[PRAAx] embed (RationalArithmetic.add
-      (RationalPolynomialProductGaussianEmbedding.coefficient P Q M zero (succ zero))
-      (RationalPolynomialProductGaussianEmbedding.contribution P Q M (succ zero) zero)) ≐
-        embed (binomialValue zero (succ zero)) :=
-    (RationalGaussianEmbedding.embed_add _ _).eqTrans
-      ((qadd_congr ((RationalGaussianEmbedding.embed_congr first).eqTrans RationalGaussianEmbedding.embed_zero)
-        ((RationalGaussianEmbedding.embed_congr inside).eqTrans prodE)).eqTrans
-          (GaussianRationalSyntheticDivision.qzero_add _ (RationalGaussianEmbedding.embed_canonical _)))
-  exact (RationalGaussianEmbedding.embed_congr (look.eqTrans split)).eqTrans sumE
+  have prodE := (RationalGaussianEmbedding.embed_multiply (entry P zero)
+      (RationalPolynomialBuffersGaussianEmbedding.padded Q (succ M) (monus (succ zero) zero))).eqTrans
+    ((qmul_congr ((RationalGaussianEmbedding.embed_congr (singleton_lookup _)).eqTrans
+        RationalGaussianEmbedding.embed_one) (RationalGaussianEmbedding.embed_congr pad)).eqTrans
+      ((GaussianRationalFiniteProduct.raw_one_left _).eqTrans
+        (GaussianTranslatedNonconstant.recode_eq _ (RationalGaussianEmbedding.embed_canonical _))))
+  exact (RationalGaussianEmbedding.embed_congr ((product_lookup P Q zero M (succ zero)
+      (le_congr (.eqRefl _) (zero_add _).eqSymm (le_refl _))).eqTrans
+    (coefficient_succ (Γ := Γ) P Q M zero (succ zero)))).eqTrans
+    ((RationalGaussianEmbedding.embed_add _ _).eqTrans
+      ((qadd_congr ((RationalGaussianEmbedding.embed_congr (coefficient_zero (Γ := Γ) P Q M (succ zero))).eqTrans
+          RationalGaussianEmbedding.embed_zero)
+        ((RationalGaussianEmbedding.embed_congr (contribution_inside (Γ := Γ) P Q M (succ zero) zero (zero_le _))).eqTrans
+          prodE)).eqTrans
+        (GaussianRationalSyntheticDivision.qzero_add _ (RationalGaussianEmbedding.embed_canonical _))))
 
 /-- `deg P_(k+1) = 1` at a prime. -/
 theorem divisor_degree (k : PTm n) (hL : Γ ⊢[PRAAx] divisorList k ≐ primeDivisor) :
@@ -223,34 +195,24 @@ theorem divisor_degree (k : PTm n) (hL : Γ ⊢[PRAAx] divisorList k ≐ primeDi
 theorem prime_monic_entry (k i : PTm n) (hL : Γ ⊢[PRAAx] divisorList k ≐ primeDivisor)
     (hi : Γ ⊢[PRAAx] lt i (succ (succ zero))) :
     Γ ⊢[PRAAx] entry (divisorMonic k) i ≐ entry (binomial (succ zero)) i := by
-  refine .orE (lt_or_le i (succ zero)) ?_ ?_
-  · have i0 : lt i (succ zero) :: Γ ⊢[PRAAx] i ≐ zero :=
-      le_antisymm ((succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0) (zero_le _)
-    exact (entry_congr (.eqRefl _) i0).eqTrans ((monic_list_lead _ _).eqTrans
-      ((binomial_lead zero).eqSymm.eqTrans (entry_congr (.eqRefl _) i0.eqSymm)))
-  · let Δ := le (succ zero) i :: Γ
-    have i1 : Δ ⊢[PRAAx] i ≐ succ zero :=
-      le_antisymm ((succ_monus_succ _ _).eqSymm.eqTrans hi.wk) Prf.hyp0
-    have hr : Δ ⊢[PRAAx] lt zero (pred (length (divisorList k))) :=
-      lt_congr (.eqRefl _) (divisor_degree k hL.wk).eqSymm (le_refl _)
-    have tail : Δ ⊢[PRAAx] entry (divisorMonic k) (succ zero) ≐ embed (entry (divisorList k) (succ zero)) :=
-      monic_entry_succ (divisorList k) zero hr
-    have value : Δ ⊢[PRAAx] embed (entry (divisorList k) (succ zero)) ≐ embed (binomialValue zero (succ zero)) :=
-      (RationalGaussianEmbedding.embed_congr (entry_congr hL.wk (.eqRefl _))).eqTrans prime_divisor_entry
-    have bin : Δ ⊢[PRAAx] entry (binomial (succ zero)) (succ zero) ≐ embed (binomialValue zero (succ zero)) :=
-      binomial_entry_value zero (succ zero) (le_refl _)
-    exact (entry_congr (.eqRefl _) i1).eqTrans ((tail.eqTrans (value.eqTrans bin.eqSymm)).eqTrans
-      (entry_congr (.eqRefl _) i1.eqSymm))
+  ipra_cases lt_or_le i (succ zero) as [hlt, hge] with [hL, hi]
+  · ipra_rw [le_antisymm ((succ_monus_succ _ _).eqSymm.eqTrans hlt) (zero_le _),
+      monic_list_lead _ _, binomial_lead zero]
+  · have hr : _ ⊢[PRAAx] lt zero (pred (length (divisorList k))) :=
+      lt_congr (.eqRefl _) (divisor_degree k hL).eqSymm (le_refl _)
+    ipra_rw [le_antisymm ((succ_monus_succ _ _).eqSymm.eqTrans hi) hge]
+    dsimp only [divisorMonic, divisorDegree]
+    ipra_rw [monic_entry_succ (divisorList k) zero hr, hL, prime_divisor_entry,
+      binomial_entry_value zero (succ zero) (le_refl _)]
 
 /-- **At a prime, the monic list of `P_(k+1)` has the values of `X − 1`.** -/
 theorem prime_monic_value (k z : PTm n) (hL : Γ ⊢[PRAAx] divisorList k ≐ primeDivisor) :
-    Γ ⊢[PRAAx] evaluate (divisorMonic k) z ≐ evaluate (binomial (succ zero)) z := by
-  have same : Γ ⊢[PRAAx] sameEntries (divisorMonic k) (binomial (succ zero)) (succ (succ zero)) := by
-    unfold sameEntries
-    ipra_enter [hi] with [hL] using [GaussianRationalPowerMinusOne.subst_polynomial, subst_primeDivisor]
-    exact prime_monic_entry _ _ hL hi
-  exact value_of_entries _ _ (succ (succ zero)) z
+    Γ ⊢[PRAAx] evaluate (divisorMonic k) z ≐ evaluate (binomial (succ zero)) z :=
+  value_of_entries _ _ (succ (succ zero)) z
     ((monic_list_length _ _).eqTrans (congrSucc (divisor_degree k hL)))
-    (GaussianRationalPowerMinusOne.polynomial_length _) same
+    (GaussianRationalPowerMinusOne.polynomial_length _) (by
+      unfold sameEntries
+      ipra_enter [hi] with [hL] using [GaussianRationalPowerMinusOne.subst_polynomial, subst_primeDivisor]
+      exact prime_monic_entry _ _ hL hi)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CyclotomicFactorPrimeDivisor
