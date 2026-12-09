@@ -80,16 +80,14 @@ theorem twisted_prime_row (s : SmoothingData) (q d l m x : PTm n)
       qmul (logWeight l m) (residueValue q d m) := by
   let C := succ (count q)
   let R := twistedResidue (scalarAt s.twist x) (scalarAt s.modulus x) m
-  let W := logWeight l m
-  have row := normalized_prime_at_euler_clock s l m x hm hX mesh hL
-  have scaled : Γ ⊢[PRAAx] qmul (naturalPoint C) (GaussianRationalNaturalScale.naturalPoint R) ≐
-      residueValue q d m :=
-    (qmul_congr (MellinBridgeCoefficient.standard_natural C) (.eqRefl _)).eqTrans
-      ((GaussianRationalNaturalScale.natural_point_mul C R).eqTrans
-        ((MellinBridgeCoefficient.standard_natural (C*R)).eqSymm.eqTrans
-          (standard_congr (congrMul (.eqRefl C) (residue_read s q d m x twist modulus)))))
-  exact (qmul_congr (.eqRefl _) row).eqTrans
-    ((qmul_associative _ _ _).eqSymm.eqTrans ((qmul_congr scaled (.eqRefl W)).eqTrans (qmul_commutative _ _)))
+  exact (qmul_congr (.eqRefl _) (normalized_prime_at_euler_clock s l m x hm hX mesh hL)).eqTrans
+    ((qmul_associative _ _ _).eqSymm.eqTrans
+      ((qmul_congr
+        ((qmul_congr (MellinBridgeCoefficient.standard_natural C) (.eqRefl _)).eqTrans
+          ((GaussianRationalNaturalScale.natural_point_mul C R).eqTrans
+            ((MellinBridgeCoefficient.standard_natural (C*R)).eqSymm.eqTrans
+              (standard_congr (congrMul (.eqRefl C) (residue_read s q d m x twist modulus))))))
+        (.eqRefl _)).eqTrans (qmul_commutative _ _)))
 
 /-- `|residueValue q d m| ≤ 2·(count q + 1)`. -/
 theorem residue_value_bound (q d m : PTm n) :
@@ -111,19 +109,14 @@ theorem residue_at (w : PTm 2) (q d c x i : PTm n) :
       qmul (inst2 w i x) (residueValue q d (succ i)) := by
   let z := parameters q d c x
   have l : Γ ⊢[PRAAx] fstT z ≐ pairT q d := fst_pair _ _
-  have r : Γ ⊢[PRAAx] sndT z ≐ pairT c x := snd_pair _ _
-  have read : Γ ⊢[PRAAx] residueValue (fstT (fstT z)) (sndT (fstT z)) (succ i) ≐ residueValue q d (succ i) := by
-    ipra_congr (residueValue (var 0) (var 1) (var 2) : PTm 3)
-      with [(congrFst l).eqTrans (fst_pair _ _),(congrSnd l).eqTrans (snd_pair _ _),.eqRefl _]
-      using [subst_residueValue]
   have e : Syn.subst ![i,z] (Syn.subst ![var 0,sndT (sndT (var 1))] w) = inst2 w i (sndT (sndT z)) := by
-    simp only [inst2,Syn.subst_subst]
-    congr 1
-    funext j
-    fin_cases j <;> simp
+    simp only [inst2,Syn.subst_subst]; congr 1; funext j; fin_cases j <;> simp
   change Γ ⊢[PRAAx] Syn.subst ![i,z] (residueBody w) ≐ _
   simp only [residueBody,inst2,subst_qmul,subst_residueValue,subst_fstT,subst_sndT,
     PTm.subst_succ,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,e]
-  exact qmul_congr (congrInst2 w (.eqRefl i) ((congrSnd r).eqTrans (snd_pair c x))) read
+  refine qmul_congr (congrInst2 w (.eqRefl i) ((congrSnd (snd_pair _ _)).eqTrans (snd_pair c x))) ?_
+  ipra_congr (residueValue (var 0) (var 1) (var 2) : PTm 3)
+    with [(congrFst l).eqTrans (fst_pair _ _),(congrSnd l).eqTrans (snd_pair _ _),.eqRefl _]
+    using [subst_residueValue]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.MellinTwistCoefficient

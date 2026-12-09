@@ -89,24 +89,15 @@ theorem model_at (o q d J k z : PTm n) :
   let y := modelData q d J k z
   have e1 : Γ ⊢[PRAAx] fstT y ≐ pairT q d := fst_pair _ _
   have e2 : Γ ⊢[PRAAx] sndT y ≐ pairT J (pairT k z) := snd_pair _ _
-  have eq : Γ ⊢[PRAAx] fstT (fstT y) ≐ q := (congrFst e1).eqTrans (fst_pair _ _)
-  have ed : Γ ⊢[PRAAx] sndT (fstT y) ≐ d := (congrSnd e1).eqTrans (snd_pair _ _)
-  have eJ : Γ ⊢[PRAAx] fstT (sndT y) ≐ J := (congrFst e2).eqTrans (fst_pair _ _)
   have e3 : Γ ⊢[PRAAx] sndT (sndT y) ≐ pairT k z := (congrSnd e2).eqTrans (snd_pair _ _)
-  have ek : Γ ⊢[PRAAx] fstT (sndT (sndT y)) ≐ k := (congrFst e3).eqTrans (fst_pair _ _)
-  have ez : Γ ⊢[PRAAx] sndT (sndT (sndT y)) ≐ z := (congrSnd e3).eqTrans (snd_pair _ _)
-  have read : Γ ⊢[PRAAx]
-      qsub (logDerivative (fstT (fstT y)) o (fstT (sndT y)) (fstT (sndT (sndT y))) (sndT (sndT (sndT y))))
-        (logDerivative (fstT (fstT y)*sndT (fstT y)) (entry (table (fstT (fstT y)) (sndT (fstT y))) o)
-          (fstT (sndT y)) (fstT (sndT (sndT y))) (sndT (sndT (sndT y)))) ≐
-      qsub (logDerivative q o J k z) (logDerivative (q*d) (entry (table q d) o) J k z) := by
-    ipra_congr (qsub (logDerivative (var 0) (var 5) (var 2) (var 3) (var 4))
-        (logDerivative (var 0*var 1) (entry (table (var 0) (var 1)) (var 5)) (var 2) (var 3) (var 4)) : PTm 6)
-      with [eq,ed,eJ,ek,ez,.eqRefl o]
-      using [subst_qsub,subst_logDerivative,subst_entry,PrimeRemainderRealMeanRows.subst_table,PTm.subst_mul]
-  simpa only [modelBody,inst2,subst_qsub,subst_logDerivative,subst_entry,PrimeRemainderRealMeanRows.subst_table,
-    PTm.subst_mul,subst_fstT,subst_sndT,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,
-    Matrix.head_cons] using read
+  change Γ ⊢[PRAAx] Syn.subst ![o,y] modelBody ≐ _
+  simp only [modelBody,subst_qsub,subst_logDerivative,subst_entry,PrimeRemainderRealMeanRows.subst_table,
+    PTm.subst_mul,subst_fstT,subst_sndT,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
+  ipra_congr (qsub (logDerivative (var 0) (var 5) (var 2) (var 3) (var 4))
+      (logDerivative (var 0*var 1) (entry (table (var 0) (var 1)) (var 5)) (var 2) (var 3) (var 4)) : PTm 6)
+    with [(congrFst e1).eqTrans (fst_pair _ _),(congrSnd e1).eqTrans (snd_pair _ _),(congrFst e2).eqTrans (fst_pair _ _),
+      (congrFst e3).eqTrans (fst_pair _ _),(congrSnd e3).eqTrans (snd_pair _ _),.eqRefl o]
+    using [subst_qsub,subst_logDerivative,subst_entry,PrimeRemainderRealMeanRows.subst_table,PTm.subst_mul]
 
 /-- The model of the paired columns: the paired nonprincipal logarithmic derivatives plus the
 principal value `P` paired with the twist of the principal character. -/
@@ -150,27 +141,22 @@ theorem signed_against_model (r q d J k a b H j : PTm n)
     let w := counterexample f modelBody C0 (pairT X P) y (num 3+num 3) (unit r)
     let Δ := lt w C0 :: Γ
     have hw : Δ ⊢[PRAAx] lt w C0 := Prf.hyp0
-    have hw' : Δ ⊢[PRAAx] lt w (succ (count q)) := le_trans hw (le_succ_self _)
-    have live := (twist_table_live q d w hq.wk hd.wk ho.wk hc.wk hw').andE₁
-    have own := euler_head_against_log_derivative r q w J k a b H j hq.wk hw hb.wk ha.wk h3.wk hj.wk hH.wk hk.wk
-    have twin := euler_head_against_log_derivative r (q*d) (entry (table q d) w) J k a b H j hqd.wk live
-      hb.wk ha.wk h3.wk hj.wk hH.wk hk'.wk
-    have left : Δ ⊢[PRAAx] inst2 f w (pairT X P) ≐
-        qsub (eulerHead q w c p K p a b j (b*H) b X) (eulerHead (q*d) (entry (table q d) w) c p K p a b j (b*H) b X) :=
-      (column_sum_at M w X P).eqTrans
-        (PrimeRemainderComplexFiniteEuler.retained_column_readback q d c p K p a b j (b*H) b X w hw)
-    exact distance_congr left.eqSymm (model_at w q d J k z).eqSymm (.eqRefl _) (.eqRefl _)
-      (distance_difference_same _ _ _ _ _ _ _ hU.wk own twin)
+    exact distance_congr ((column_sum_at M w X P).eqTrans
+        (PrimeRemainderComplexFiniteEuler.retained_column_readback q d c p K p a b j (b*H) b X w hw)).eqSymm
+      (model_at w q d J k z).eqSymm (.eqRefl _) (.eqRefl _) (distance_difference_same _ _ _ _ _ _ _ hU.wk
+        (euler_head_against_log_derivative r q w J k a b H j hq.wk hw hb.wk ha.wk h3.wk hj.wk hH.wk hk.wk)
+        (euler_head_against_log_derivative r (q*d) (entry (table q d) w) J k a b H j hqd.wk
+          (twist_table_live q d w hq.wk hd.wk ho.wk hc.wk (le_trans hw (le_succ_self _))).andE₁
+          hb.wk ha.wk h3.wk hj.wk hH.wk hk'.wk))
   -- the principal column
-  have liveC := (twist_table_live q d (count q) hq hd ho hc (le_refl _)).andE₁
-  have twinC := euler_head_against_log_derivative r (q*d) (entry (table q d) (count q)) J k a b H j hqd liveC
-    hb ha h3 hj hH hk'
   have last : Γ ⊢[PRAAx] distanceBounded (inst2 f C0 (pairT X P))
       (qsub E (logDerivative (q*d) (entry (table q d) (count q)) J k z)) (zero+num 3) (unit r) :=
     distance_congr ((column_sum_at M C0 X P).eqTrans
         (PrimeRemainderComplexFiniteEuler.principal_column_readback q d c p K p a b j (b*H) b X)).eqSymm
       (.eqRefl _) (.eqRefl _) (.eqRefl _)
-      (distance_difference_same _ _ _ _ _ _ _ hU (distance_refl_zero E (unit r) hU) twinC)
+      (distance_difference_same _ _ _ _ _ _ _ hU (distance_refl_zero E (unit r) hU)
+        (euler_head_against_log_derivative r (q*d) (entry (table q d) (count q)) J k a b H j hqd
+          (twist_table_live q d (count q) hq hd ho hc (le_refl _)).andE₁ hb ha h3 hj hH hk'))
   exact distance_congr (GaussianRationalFiniteSum.sum_succ f C0 (pairT X P)).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
     (GaussianNameArithmetic.sum_distance _ _ _ _ _ _ _ hU heads last)
 
