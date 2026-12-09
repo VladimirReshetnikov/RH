@@ -51,44 +51,15 @@ local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
 
 /-- `0 - (x + y) = (0 - y) + (0 - x)`. -/
 theorem neg_sum (x y : PTm n) : Γ ⊢[PRAAx] qsub qzero (qadd x y) ≐ qadd (qsub qzero y) (qsub qzero x) := by
-  have hD := positive_product _ _ (raw_den_positive (Γ := Γ) x) (raw_den_positive y)
-  have rx := rescale_to x _ _ (rawDen y) (rawDen x*rawDen y) (raw_represents (Γ := Γ) x) (.eqRefl _)
-  have ry := rescale_to y _ _ (rawDen x) (rawDen x*rawDen y) (raw_represents (Γ := Γ) y) (mul_comm _ _)
-  have z := zero_represents (Γ := Γ) (rawDen x*rawDen y)
-  have lhs := qsub_represents _ _ _ _ _ hD z (qadd_represents _ _ _ _ _ hD rx ry)
-  have rhs := qadd_represents _ _ _ _ _ hD (qsub_represents _ _ _ _ _ hD z ry) (qsub_represents _ _ _ _ _ hD z rx)
-  apply canonical_unique _ _ _ _ (qsub_canonical _ _) (qadd_canonical _ _) hD lhs
-  apply represents_congr (.eqRefl _) ?_ (.eqRefl _) rhs
-  apply equal_of_values <;>
-    simp only [re_add, im_add, re_sub, im_sub, re_zero, im_zero, GaussianRootAlgebra.re_scale,
-      GaussianRootAlgebra.im_scale] <;> ring
+  ipra_gauss_eq
 
 /-- `b - (0 - m) = m - (0 - b)`. -/
 theorem swap_neg (b m : PTm n) : Γ ⊢[PRAAx] qsub b (qsub qzero m) ≐ qsub m (qsub qzero b) := by
-  have hD := positive_product _ _ (raw_den_positive (Γ := Γ) b) (raw_den_positive m)
-  have rb := rescale_to b _ _ (rawDen m) (rawDen b*rawDen m) (raw_represents (Γ := Γ) b) (.eqRefl _)
-  have rm := rescale_to m _ _ (rawDen b) (rawDen b*rawDen m) (raw_represents (Γ := Γ) m) (mul_comm _ _)
-  have z := zero_represents (Γ := Γ) (rawDen b*rawDen m)
-  have lhs := qsub_represents _ _ _ _ _ hD rb (qsub_represents _ _ _ _ _ hD z rm)
-  have rhs := qsub_represents _ _ _ _ _ hD rm (qsub_represents _ _ _ _ _ hD z rb)
-  apply canonical_unique _ _ _ _ (qsub_canonical _ _) (qsub_canonical _ _) hD lhs
-  apply represents_congr (.eqRefl _) ?_ (.eqRefl _) rhs
-  apply equal_of_values <;>
-    simp only [re_add, im_add, re_sub, im_sub, re_zero, im_zero, GaussianRootAlgebra.re_scale,
-      GaussianRootAlgebra.im_scale] <;> ring
+  ipra_gauss_eq
 
 /-- `(-r) x = (0 - x) r`. -/
 theorem neg_mul (r x : PTm n) : Γ ⊢[PRAAx] qmul (qnegative r) x ≐ qmul (qsub qzero x) r := by
-  have hr := raw_den_positive (Γ := Γ) r
-  have hx := raw_den_positive (Γ := Γ) x
-  have hD := positive_product _ _ hr hx
-  have lhs := qmul_represents _ _ _ _ _ _ hr hx (qnegative_represents _ _ _ (raw_represents (Γ := Γ) r)) (raw_represents (Γ := Γ) x)
-  have rhs := qmul_represents _ _ _ _ _ _ hx hr
-    (qsub_represents _ _ _ _ _ hx (zero_represents (rawDen x)) (raw_represents (Γ := Γ) x)) (raw_represents (Γ := Γ) r)
-  apply canonical_unique _ _ _ _ (qmul_canonical _ _) (qmul_canonical _ _) hD lhs
-  apply represents_congr (.eqRefl _) ?_ (mul_comm _ _) rhs
-  apply equal_of_values <;>
-    simp only [re_add, im_add, re_sub, im_sub, re_mul, im_mul, re_neg, im_neg, re_zero, im_zero] <;> ring
+  ipra_gauss_eq
 
 /-- `(a' + b')/(a' b') ≤ (a + b)/(a b)` for `a ≤ a'` and `b ≤ b'`, cross-multiplied, with a factor `C`. -/
 theorem two_clock_mono (a b a' b' C : PTm n) (ha : Γ ⊢[PRAAx] le a a') (hb : Γ ⊢[PRAAx] le b b') :
@@ -100,11 +71,11 @@ theorem two_clock_mono (a b a' b' C : PTm n) (ha : Γ ⊢[PRAAx] le a a') (hb : 
 /-- The negated mesh logarithm at the clock `k` is within `5/2^k` of minus the mesh logarithm. -/
 theorem negative_close (N k : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] distanceBounded (ap2 negativeF k (GaussianGammaEulerShift.negativeLogData N))
-      (qsub qzero (ap2 baseF k N)) (two+GaussianNameRingLaws.three) (unit k) := by
-  have c1 := GaussianNameEquivalence.cross_diagonal_at k (GaussianMeshLogSign.original_log_negation N hN)
-  have c2 := GaussianNameRingLaws.negative_sample_error GaussianGammaFiniteApproximantName.logF N k
-    (GaussianGammaFiniteApproximantName.log_regular N hN)
-  exact distance_triangle_same _ _ _ _ _ _ (unit_positive k) c1 c2
+      (qsub qzero (ap2 baseF k N)) (two+GaussianNameRingLaws.three) (unit k) :=
+  distance_triangle_same _ _ _ _ _ _ (unit_positive k)
+    (GaussianNameEquivalence.cross_diagonal_at k (GaussianMeshLogSign.original_log_negation N hN))
+    (GaussianNameRingLaws.negative_sample_error GaussianGammaFiniteApproximantName.logF N k
+      (GaussianGammaFiniteApproximantName.log_regular N hN))
 
 /-- `|λ_P - (0 - λ'_e)| ≤ 7 (2^-P + 2^-e)` for the samples `λ_P` of the named logarithm of `N/b`
 and `λ'_e` of the named logarithm of `b/N`. -/
@@ -126,34 +97,25 @@ theorem log_antisymmetry (N b P e : PTm n) (hN : Γ ⊢[PRAAx] le one N) (hb : �
     add_sample baseF negativeF N (GaussianGammaEulerShift.negativeLogData b) P
   have eL' : Γ ⊢[PRAAx] sample e b N ≐ qadd x2 y2 :=
     add_sample baseF negativeF b (GaussianGammaEulerShift.negativeLogData N) e
-  have rN := GaussianGammaFiniteApproximantName.log_regular N hN
-  have rb := GaussianGammaFiniteApproximantName.log_regular b hb
   -- `x1 ≈ 0 - y2`
-  have pN : Γ ⊢[PRAAx] distanceBounded x1 nP (unit kP+unit ke) (unit kP*unit ke) :=
-    GaussianNameEquivalence.point_at _ N kP ke rN
-  have nN := negative_close N ke hN
-  have nN' : Γ ⊢[PRAAx] distanceBounded nP (qsub qzero y2) (num 5*unit kP) (unit kP*unit ke) := by
-    have s := bound_congr (swap_neg nP y2).eqSymm (.eqRefl _) (.eqRefl _) nN
-    exact distance_radius_mono _ _ _ _ _ _ hke hK (by unfold GaussianNameRingLaws.three; ipra_le 0) s
-  have d1 := distance_triangle_same _ _ _ _ _ _ hK pN nN'
+  have d1 := distance_triangle_same _ _ _ _ _ _ hK
+    (GaussianNameEquivalence.point_at _ N kP ke (GaussianGammaFiniteApproximantName.log_regular N hN))
+    (distance_radius_mono _ _ _ _ (num 5*unit kP) (unit kP*unit ke) hke hK
+      (by unfold GaussianNameRingLaws.three; ipra_le 0)
+      (bound_congr (swap_neg nP y2).eqSymm (.eqRefl _) (.eqRefl _) (negative_close N ke hN)))
   -- `y1 ≈ 0 - x2`
-  have nb := negative_close b kP hb
-  have nb' : Γ ⊢[PRAAx] distanceBounded y1 (qsub qzero bP) (num 5*unit ke) (unit kP*unit ke) :=
-    distance_radius_mono _ _ _ _ _ _ hkP hK (by unfold GaussianNameRingLaws.three; ipra_le 0) nb
-  have pb : Γ ⊢[PRAAx] distanceBounded bP x2 (unit kP+unit ke) (unit kP*unit ke) :=
-    GaussianNameEquivalence.point_at _ b kP ke rb
-  have pb' := GaussianFastValueCut.distance_difference_same qzero bP qzero x2 zero _ _ hK
-    (GaussianRationalPowerDifference.distance_refl_zero qzero _ hK) pb
-  have d2 := distance_triangle_same _ _ _ _ _ _ hK nb' pb'
-  have both := GaussianNameArithmetic.sum_distance _ _ _ _ _ _ _ hK d1 d2
-  have target : Γ ⊢[PRAAx] qsub qzero (sample e b N) ≐ qadd (qsub qzero y2) (qsub qzero x2) :=
-    (qsub_congr (.eqRefl _) eL').eqTrans (neg_sum x2 y2)
-  have joined := distance_congr eL.eqSymm target.eqSymm (.eqRefl _) (.eqRefl _) both
-  have hP : Γ ⊢[PRAAx] le (unit P) (unit kP) := unit_monotone (le_add_right _ _)
-  have he : Γ ⊢[PRAAx] le (unit e) (unit ke) := unit_monotone (le_add_right _ _)
-  refine distance_radius_mono _ _ _ _ _ _ hK (positive_product _ _ (unit_positive P) (unit_positive e)) ?_ joined
+  have d2 := distance_triangle_same _ _ _ _ _ _ hK
+    (distance_radius_mono _ _ _ _ (num 5*unit ke) (unit kP*unit ke) hkP hK
+      (by unfold GaussianNameRingLaws.three; ipra_le 0) (negative_close b kP hb))
+    (GaussianFastValueCut.distance_difference_same qzero bP qzero x2 zero _ _ hK
+      (GaussianRationalPowerDifference.distance_refl_zero qzero _ hK)
+      (GaussianNameEquivalence.point_at _ b kP ke (GaussianGammaFiniteApproximantName.log_regular b hb)))
+  refine distance_radius_mono _ _ _ _ _ _ hK (positive_product _ _ (unit_positive P) (unit_positive e)) ?_
+    (distance_congr eL.eqSymm ((qsub_congr (.eqRefl _) eL').eqTrans (neg_sum x2 y2)).eqSymm (.eqRefl _) (.eqRefl _)
+      (GaussianNameArithmetic.sum_distance _ _ _ _ _ _ _ hK d1 d2))
   exact le_trans (le_of_eq_add (d := zero) (by ipra_ring))
-    (two_clock_mono (unit P) (unit e) (unit kP) (unit ke) (num 7) hP he)
+    (two_clock_mono (unit P) (unit e) (unit kP) (unit ke) (num 7)
+      (unit_monotone (le_add_right _ _)) (unit_monotone (le_add_right _ _)))
 
 #print axioms log_antisymmetry
 

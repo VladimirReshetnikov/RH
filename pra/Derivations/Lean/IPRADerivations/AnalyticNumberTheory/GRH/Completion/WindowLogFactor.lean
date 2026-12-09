@@ -81,60 +81,18 @@ def halfRate (u v : PTm n) : PTm n := qmul (radiusPoint one two) (radiusPoint u 
 /-- `(J + u w₀)/(w₀ 2v) - (1/2)(u/v) = J/(w₀ 2v)`. -/
 theorem rate_step (J u v w : PTm n) (hv : Γ ⊢[PRAAx] le one v) (hw : Γ ⊢[PRAAx] le one w) :
     Γ ⊢[PRAAx] qadd (radiusPoint (J+u*w) (w*(two*v))) (qnegative (halfRate u v)) ≐ radiusPoint J (w*(two*v)) := by
-  have h2v : Γ ⊢[PRAAx] le one (two*v) := positive_product _ _ Common.one_le_two hv
-  have hW : Γ ⊢[PRAAx] le one (w*(two*v)) := positive_product _ _ hw h2v
-  have hD : Γ ⊢[PRAAx] le one (w*(two*v)*(two*v)) := positive_product _ _ hW h2v
-  have r1 := represents_rescale _ _ _ (two*v) (radius_represents (J+u*w) (w*(two*v)) hW)
-  have rρ := rescale_to _ _ _ (w*(two*v)) (w*(two*v)*(two*v))
-    (qmul_represents _ _ _ _ _ _ Common.one_le_two hv (radius_represents one two Common.one_le_two)
-      (radius_represents u v hv)) (by ipra_ring)
-  have lhs := qadd_represents _ _ _ _ _ hD r1 (qnegative_represents _ _ _ rρ)
-  have rhs := represents_rescale _ _ _ (two*v) (radius_represents J (w*(two*v)) hW)
-  apply canonical_unique _ _ _ _ (qadd_canonical _ _) (GaussianRationalHorner.ofGaussian_canonical _ _ hW) hD lhs
-  apply represents_congr (.eqRefl _) ?_ (.eqRefl _) rhs
-  apply equal_of_values <;>
-    simp only [re_add, im_add, re_mul, im_mul, re_neg, im_neg, re_scale, im_scale, radiusNumerator,
-      ComplexLogarithmRemainder.eval_re_code, ComplexLogarithmRemainder.eval_im_code, ZT.toZ_ofNat] <;>
-    ipra_simps <;> ring
+  ipra_gauss_eq with [hv, hw] using [halfRate, radiusPoint, radiusNumerator]
 
 /-- `(J + c)/(w₀ 2v) - ((J+c)/c)(1/2)(u/v) = 0/(w₀ 2v)` for `c = u w₀`. -/
 theorem rate_zero (J u v w : PTm n) (hu : Γ ⊢[PRAAx] le one u) (hv : Γ ⊢[PRAAx] le one v)
     (hw : Γ ⊢[PRAAx] le one w) :
     Γ ⊢[PRAAx] qadd (radiusPoint (J+u*w) (w*(two*v)))
         (qnegative (qmul (radiusPoint (J+u*w) (u*w)) (halfRate u v))) ≐ radiusPoint zero (w*(two*v)) := by
-  have h2v : Γ ⊢[PRAAx] le one (two*v) := positive_product _ _ Common.one_le_two hv
-  have hc : Γ ⊢[PRAAx] le one (u*w) := positive_product _ _ hu hw
-  have hW : Γ ⊢[PRAAx] le one (w*(two*v)) := positive_product _ _ hw h2v
-  have hcv : Γ ⊢[PRAAx] le one (u*w*(two*v)) := positive_product _ _ hc h2v
-  have hD : Γ ⊢[PRAAx] le one (w*(two*v)*(u*w*(two*v))) := positive_product _ _ hW hcv
-  have r1 := represents_rescale _ _ _ (u*w*(two*v)) (radius_represents (J+u*w) (w*(two*v)) hW)
-  have rγρ := rescale_to _ _ _ (w*(two*v)) (w*(two*v)*(u*w*(two*v)))
-    (qmul_represents _ _ _ _ _ _ hc h2v (radius_represents (J+u*w) (u*w) hc)
-      (qmul_represents _ _ _ _ _ _ Common.one_le_two hv (radius_represents one two Common.one_le_two)
-        (radius_represents u v hv))) (by ipra_ring)
-  have lhs := qadd_represents _ _ _ _ _ hD r1 (qnegative_represents _ _ _ rγρ)
-  have rhs := represents_rescale _ _ _ (u*w*(two*v)) (radius_represents zero (w*(two*v)) hW)
-  apply canonical_unique _ _ _ _ (qadd_canonical _ _) (GaussianRationalHorner.ofGaussian_canonical _ _ hW) hD lhs
-  apply represents_congr (.eqRefl _) ?_ (.eqRefl _) rhs
-  apply equal_of_values <;>
-    simp only [re_add, im_add, re_mul, im_mul, re_neg, im_neg, re_scale, im_scale, radiusNumerator,
-      ComplexLogarithmRemainder.eval_re_code, ComplexLogarithmRemainder.eval_im_code, ZT.toZ_ofNat] <;>
-    ipra_simps <;> ring
+  ipra_gauss_eq with [hu, hv, hw] using [halfRate, radiusPoint, radiusNumerator]
 
 /-- `(-(g r)) x = g ((-r) x)`. -/
 theorem neg_product (g r x : PTm n) : Γ ⊢[PRAAx] qmul (qnegative (qmul g r)) x ≐ qmul g (qmul (qnegative r) x) := by
-  have hg := raw_den_positive (Γ := Γ) g
-  have hr := raw_den_positive (Γ := Γ) r
-  have hx := raw_den_positive (Γ := Γ) x
-  have lhs := qmul_represents _ _ _ _ _ _ (positive_product _ _ hg hr) hx
-    (qnegative_represents _ _ _ (qmul_represents _ _ _ _ _ _ hg hr (raw_represents (Γ := Γ) g) (raw_represents (Γ := Γ) r)))
-    (raw_represents (Γ := Γ) x)
-  have rhs := qmul_represents _ _ _ _ _ _ hg (positive_product _ _ hr hx) (raw_represents (Γ := Γ) g)
-    (qmul_represents _ _ _ _ _ _ hr hx (qnegative_represents _ _ _ (raw_represents (Γ := Γ) r)) (raw_represents (Γ := Γ) x))
-  apply canonical_unique _ _ _ _ (qmul_canonical _ _) (qmul_canonical _ _)
-    (positive_product _ _ (positive_product _ _ hg hr) hx) lhs
-  apply represents_congr (.eqRefl _) ?_ (by ipra_ring) rhs
-  apply equal_of_values <;> simp only [re_mul, im_mul, re_neg, im_neg] <;> ring
+  ipra_gauss_eq
 
 /-! ### Exponent samples against the named-log argument -/
 
@@ -157,12 +115,9 @@ theorem sample_close (N b u v P e : PTm n) (hN : Γ ⊢[PRAAx] le one N) (hb : �
   let l := GaussianPositiveRationalLogarithm.sample P N b
   let l' := GaussianPositiveRationalLogarithm.sample e b N
   have hB : Γ ⊢[PRAAx] le one (unit P*unit e) := positive_product _ _ (unit_positive P) (unit_positive e)
-  have anti := distance_symmetric _ _ _ _ hB (log_antisymmetry N b P e hN hb)
-  have prod := bounded_product _ _ _ _ _ _ hB (positive_product _ _ Common.one_le_two hv) anti (rate_bounded u v hv)
-  have eq : Γ ⊢[PRAAx] qsub (qmul (qnegative (halfRate u v)) l') (halfPoint (qmul (radiusPoint u v) l)) ≐
-      qmul (qsub (qsub qzero l') l) (halfRate u v) :=
-    (qsub_congr (neg_mul _ l') (half_eq u v l)).eqTrans (qsub_mul_right _ _ _)
-  exact bound_congr eq.eqSymm (.eqRefl _) (.eqRefl _) prod
+  exact bound_congr ((qsub_congr (neg_mul _ l') (half_eq u v l)).eqTrans (qsub_mul_right _ _ _)).eqSymm (.eqRefl _) (.eqRefl _)
+    (bounded_product _ _ _ _ _ _ hB (positive_product _ _ Common.one_le_two hv)
+      (distance_symmetric _ _ _ _ hB (log_antisymmetry N b P e hN hb)) (rate_bounded u v hv))
 
 /-- Under `|h| ≤ U` and the two clock guards, every exponent sample at a clock `e ≥ q` is within
 `1/(3^V 2^(m+2))` of `h` and has modulus at most `V = U + 1`. -/
@@ -175,18 +130,18 @@ theorem sample_near (N b u v P e q U m : PTm n) (hN : Γ ⊢[PRAAx] le one N) (h
         (halfPoint (qmul (radiusPoint u v) (GaussianPositiveRationalLogarithm.sample P N b)))
         one (pw (num 3) (U+one)*unit (succ (succ m))) ⋏
       bounded (qmul (qnegative (halfRate u v)) (GaussianPositiveRationalLogarithm.sample e b N)) (U+one) one := by
-  have close := sample_close N b u v P e hN hb hv
   have ge : Γ ⊢[PRAAx] le (pw (num 3) (U+one)*(num 7*u)*unit (succ (succ m))) (unit e*v) :=
     le_trans gq (mul_le_mul_right v (unit_monotone hqe))
   have h3 : Γ ⊢[PRAAx] le one (pw (num 3) (U+one)) := pw_one_le (by ipra_le 2) _
-  have hQ : Γ ⊢[PRAAx] le one (pw (num 3) (U+one)*unit (succ (succ m))) := positive_product _ _ h3 (unit_positive _)
-  have hB : Γ ⊢[PRAAx] le one (unit P*unit e*(two*v)) :=
-    positive_product _ _ (positive_product _ _ (unit_positive P) (unit_positive e)) (positive_product _ _ Common.one_le_two hv)
-  have d := distance_radius_mono _ _ _ _ one _ hB hQ (by ipra_le 𝔞 (unit P)*sl ge+𝔞 (unit e)*sl gP) close
-  have grow : Γ ⊢[PRAAx] le (unit (succ (succ m))) (pw (num 3) (U+one)*unit (succ (succ m))) :=
-    le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right _ h3)
-  have d' := distance_radius_mono_den (unit_positive _) grow d
-  exact .andI d (unit_near_bound _ _ U _ (qmul_canonical _ _) hh d')
+  have d : Γ ⊢[PRAAx] distanceBounded (qmul (qnegative (halfRate u v)) (GaussianPositiveRationalLogarithm.sample e b N))
+      (halfPoint (qmul (radiusPoint u v) (GaussianPositiveRationalLogarithm.sample P N b)))
+      one (pw (num 3) (U+one)*unit (succ (succ m))) := by
+    refine distance_radius_mono _ _ _ _ one _ ?_ (positive_product _ _ h3 (unit_positive _)) ?_
+      (sample_close N b u v P e hN hb hv)
+    · ipra_pos [unit_positive P, unit_positive e, hv]
+    · ipra_le 𝔞 (unit P)*sl ge+𝔞 (unit e)*sl gP
+  exact .andI d (unit_near_bound _ _ U _ (qmul_canonical _ _) hh
+    (distance_radius_mono_den (unit_positive _) (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right _ h3)) d))
 
 /-! ### The factor -/
 
@@ -217,49 +172,46 @@ theorem factor_close (N b u v J₁ W P q U m d : PTm n) (hN : Γ ⊢[PRAAx] le o
   let Z := factor N b r₁ r q
   let i := index R k
   have hqk : Γ ⊢[PRAAx] le q k := product_clock_le N b r₁ r q
-  have hkj : Γ ⊢[PRAAx] le k j := le_trans (le_add_right _ _) (le_add_right _ _)
-  have hje : Γ ⊢[PRAAx] le j e := le_add_right _ _
-  have hqe : Γ ⊢[PRAAx] le q e := le_trans hqk (le_trans hkj hje)
-  have near := sample_near N b u v P e q U m hN hb hv hqe hh gP gq
+  have near := sample_near N b u v P e q U m hN hb hv
+    (le_trans hqk (le_trans (le_trans (le_add_right _ _) (le_add_right _ _)) (le_add_right _ _))) hh gP gq
   have eq_q : Γ ⊢[PRAAx] ap2 exponentF j y ≐ z := query_at N b r j
   have hm : Γ ⊢[PRAAx] le one (unit (succ (succ m))) := unit_positive _
+  have hQ : Γ ⊢[PRAAx] le one (pw (num 3) (U+one)*unit (succ (succ m))) :=
+    positive_product _ _ (pw_one_le (by ipra_le 2) _) hm
   -- the factor against a long truncation at the sample `z`
-  have ref := factor_reference N b r₁ r q j (i+d) hN hb (le_refl _) (le_add_right _ _)
-  have reshape : Γ ⊢[PRAAx] scalarSum (ap2 exponentF j y) (i+d) ≐ truncatedExp z (succ d+i) :=
-    GaussianRationalFiniteSum.sum_index_congr scalarBody (by ipra_ring) eq_q
-  have ref' := distance_symmetric _ _ _ _ hm
-    (dyadic_weaken _ _ _ _ _ (le_trans gm hqk) (distance_congr reshape (.eqRefl _) (.eqRefl _) (.eqRefl _) ref))
+  have ref' : Γ ⊢[PRAAx] distanceBounded Z (truncatedExp z (succ d+i)) one (unit (succ (succ m))) := by
+    refine distance_symmetric _ _ _ _ hm (dyadic_weaken _ _ _ _ _ (le_trans gm hqk) (distance_congr
+      (GaussianRationalFiniteSum.sum_index_congr scalarBody ?_ eq_q) (.eqRefl _) (.eqRefl _) (.eqRefl _)
+      (factor_reference N b r₁ r q j (i+d) hN hb (le_refl _) (le_add_right _ _))))
+    ipra_ring
   -- the tail of the long truncation
   have tail := SlackScheduleTail.taylor_tail_precision z (U+one) (succ d) (succ (succ m)) i near.andE₂ gd
   -- the Lipschitz step from `z` to `h`
-  have hhV : Γ ⊢[PRAAx] bounded h (U+one) one :=
-    bounded_radius_mono _ _ _ _ _ (le_refl one) (le_refl one) (mul_le_mul_right one (le_add_right U one)) hh
-  have h3 : Γ ⊢[PRAAx] le one (pw (num 3) (U+one)) := pw_one_le (by ipra_le 2) _
-  have hQ : Γ ⊢[PRAAx] le one (pw (num 3) (U+one)*unit (succ (succ m))) := positive_product _ _ h3 hm
-  have lip := GaussianRationalUniformExponentialLipschitz.scalar_sum_lipschitz z h (U+one) one _ d hQ near.andE₂ hhV near.andE₁
-  have lip' : Γ ⊢[PRAAx] distanceBounded (truncatedExp z (succ d)) (truncatedExp h (succ d)) one (unit (succ (succ m))) :=
-    distance_radius_mono _ _ _ _ _ _ hQ hm (by ipra_le 0) lip
-  have sum := distance_triangle_same _ _ _ _ _ _ hm (distance_triangle_same _ _ _ _ _ _ hm ref' tail) lip'
-  have e2 : Γ ⊢[PRAAx] unit (succ (succ m)) ≐ two*(two*unit m) :=
-    (pw_succ two (succ m)).eqTrans ((congrMul (pw_succ two m) (.eqRefl two)).eqTrans
-      (by unfold GaussianCoefficientNameBounds.unit; ipra_ring))
-  have four : Γ ⊢[PRAAx] le (((one+one)+one)*unit m) (one*unit (succ (succ m))) :=
-    le_congr (.eqRefl _) (congrMul (.eqRefl one) e2.eqSymm) (by ipra_le 𝔞 (unit m))
-  have close := distance_radius_mono _ _ _ _ _ _ hm (unit_positive m) four sum
+  have lip' : Γ ⊢[PRAAx] distanceBounded (truncatedExp z (succ d)) (truncatedExp h (succ d)) one (unit (succ (succ m))) := by
+    refine distance_radius_mono _ _ _ _ _ _ hQ hm ?_
+      (GaussianRationalUniformExponentialLipschitz.scalar_sum_lipschitz z h (U+one) one _ d hQ near.andE₂
+        (bounded_radius_mono _ _ _ _ _ (le_refl one) (le_refl one) (mul_le_mul_right one (le_add_right U one)) hh)
+        near.andE₁)
+    ipra_le 0
+  have close : Γ ⊢[PRAAx] distanceBounded Z (truncatedExp h (succ d)) one (unit m) := by
+    refine distance_radius_mono _ _ _ _ _ _ hm (unit_positive m) ?_
+      (distance_triangle_same _ _ _ _ _ _ hm (distance_triangle_same _ _ _ _ _ _ hm ref' tail) lip')
+    have e2 : Γ ⊢[PRAAx] unit (succ (succ m)) ≐ two*(two*unit m) :=
+      (pw_succ two (succ m)).eqTrans ((congrMul (pw_succ two m) (.eqRefl two)).eqTrans
+        (by unfold GaussianCoefficientNameBounds.unit; ipra_ring))
+    exact le_congr (.eqRefl _) (congrMul (.eqRefl one) e2.eqSymm) (by ipra_le 𝔞 (unit m))
   -- reality and size of the factor
-  have eZ : Γ ⊢[PRAAx] Z ≐ scalarSum z i :=
-    (factor_at N b r₁ r q).eqTrans (GaussianRationalFiniteSum.sum_index_congr scalarBody (.eqRefl _) eq_q)
-  have az : Γ ⊢[PRAAx] axis z :=
-    axis_multiply _ _ (axis_negative _ (rate_axis u v hv)) (GaussianPositiveRationalLogarithm.sample_axis _ _ _)
-  have aZ : Γ ⊢[PRAAx] axis Z := axis_congr eZ.eqSymm (exp_axis z (succ i) az)
-  have ah : Γ ⊢[PRAAx] axis h :=
-    axis_multiply _ _ (actual_positive_fraction one two Common.one_le_two).andE₁
-      (axis_multiply _ _ (actual_positive_fraction u v hv).andE₁ (GaussianPositiveRationalLogarithm.sample_axis _ _ _))
-  have ad : Γ ⊢[PRAAx] axis (qsub Z (truncatedExp h (succ d))) := axis_add _ _ aZ (axis_negative _ (exp_axis h _ ah))
-  have bq : Γ ⊢[PRAAx] bounded (ap2 exponentF j y) (U+one) one := bound_congr eq_q.eqSymm (.eqRefl _) (.eqRefl _) near.andE₂
-  have bZ := bound_congr (factor_at N b r₁ r q).eqSymm (.eqRefl _) (.eqRefl _)
-    (exp_bound _ (U+one) i (GaussianNameArithmetic.multiply_canonical _ _ _ _ _) bq)
-  exact .andI close (.andI ad bZ)
+  have eZ := factor_at (Γ := Γ) N b r₁ r q
+  exact .andI close (.andI (axis_add _ _
+      (axis_congr (eZ.eqTrans (GaussianRationalFiniteSum.sum_index_congr scalarBody (.eqRefl _) eq_q)).eqSymm
+        (exp_axis z (succ i) (axis_multiply _ _ (axis_negative _ (rate_axis u v hv))
+          (GaussianPositiveRationalLogarithm.sample_axis _ _ _))))
+      (axis_negative _ (exp_axis h _ (axis_multiply _ _ (actual_positive_fraction one two Common.one_le_two).andE₁
+        (axis_multiply _ _ (actual_positive_fraction u v hv).andE₁
+          (GaussianPositiveRationalLogarithm.sample_axis _ _ _))))))
+    (bound_congr eZ.eqSymm (.eqRefl _) (.eqRefl _)
+      (exp_bound _ (U+one) i (GaussianNameArithmetic.multiply_canonical _ _ _ _ _)
+        (bound_congr eq_q.eqSymm (.eqRefl _) (.eqRefl _) near.andE₂))))
 
 /-- For a real `γ` with `|γ| ≤ T`, the factor `Z'` of the exponent `-(γρ) log(b/N)` is real,
 canonical and `|Z'| ≤ 1 + 3^(TV) (TV)`. -/
@@ -286,17 +238,16 @@ theorem low_factor (N b u v J₁ W γ T P q U m : PTm n) (hN : Γ ⊢[PRAAx] le 
   have near := sample_near N b u v P e q U m hN hb hv hqe hh gP gq
   have eq_q : Γ ⊢[PRAAx] ap2 exponentF j y ≐ qmul γ (qmul (qnegative (halfRate u v)) l') :=
     (query_at N b r j).eqTrans (neg_product γ (halfRate u v) l')
-  have bz : Γ ⊢[PRAAx] bounded (qmul γ (qmul (qnegative (halfRate u v)) l')) (T*(U+one)) one :=
-    bound_congr (.eqRefl _) (.eqRefl _) (by ipra_ring)
-      (bounded_product _ _ _ _ _ _ (le_refl one) (le_refl one) hγ near.andE₂)
-  have bq : Γ ⊢[PRAAx] bounded (ap2 exponentF j y) (T*(U+one)) one := bound_congr eq_q.eqSymm (.eqRefl _) (.eqRefl _) bz
   have eZ := factor_at (Γ := Γ) N b r₁ r q
-  have bZ := bound_congr eZ.eqSymm (.eqRefl _) (.eqRefl _)
-    (exp_bound _ (T*(U+one)) i (GaussianNameArithmetic.multiply_canonical _ _ _ _ _) bq)
-  have az : Γ ⊢[PRAAx] axis (ap2 exponentF j y) :=
-    axis_congr eq_q.eqSymm (axis_multiply _ _ aγ (axis_multiply _ _ (axis_negative _ (rate_axis u v hv))
-      (GaussianPositiveRationalLogarithm.sample_axis _ _ _)))
-  exact .andI bZ (.andI (axis_congr eZ.eqSymm (exp_axis _ (succ i) az)) (WindowLogProduct.factor_canonical _ _ _ _ _))
+  refine .andI (bound_congr eZ.eqSymm (.eqRefl _) (.eqRefl _)
+      (exp_bound _ (T*(U+one)) i (GaussianNameArithmetic.multiply_canonical _ _ _ _ _)
+        (bound_congr eq_q.eqSymm (.eqRefl _) ?_
+          (bounded_product _ _ _ _ _ _ (le_refl one) (le_refl one) hγ near.andE₂))))
+    (.andI (axis_congr eZ.eqSymm (exp_axis _ (succ i) (axis_congr eq_q.eqSymm (axis_multiply _ _ aγ
+      (axis_multiply _ _ (axis_negative _ (rate_axis u v hv))
+        (GaussianPositiveRationalLogarithm.sample_axis _ _ _))))))
+      (WindowLogProduct.factor_canonical _ _ _ _ _))
+  ipra_ring
 
 #print axioms rate_step
 #print axioms rate_zero
