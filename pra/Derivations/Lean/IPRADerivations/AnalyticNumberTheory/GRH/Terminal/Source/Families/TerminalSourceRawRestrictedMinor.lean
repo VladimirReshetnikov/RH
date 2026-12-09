@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarDeterminantFullRank
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Families.TerminalSourceRawRestrictedRank
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.TerminalRowCauchyBinet
+import IPRADerivations.Analysis.LinearAlgebra.Determinants.CauchyBinet.RowCauchyBinet
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Bordering.TerminalMinorInertPrimeValuation
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianRationalNonzeroSummand
 

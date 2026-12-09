@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.AggregateReading
+import IPRADerivations.AnalyticNumberTheory.Riemann.AggregateReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Polynomials.PolyStep
 import IPRADerivations.Foundations.StandardModel.StandardEuclideanReading
 import IPRADerivations.Analysis.LinearAlgebra.StandardModel.RuntimeDeterminantPermutationReading

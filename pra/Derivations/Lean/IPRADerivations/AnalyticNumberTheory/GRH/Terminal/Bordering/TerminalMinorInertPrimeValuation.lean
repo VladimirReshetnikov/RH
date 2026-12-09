@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.TerminalRowMinorSupport
+import IPRADerivations.Analysis.LinearAlgebra.Determinants.CauchyBinet.RowMinorSupport
 import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianRationalInertPrimeNorm
 
 /-!

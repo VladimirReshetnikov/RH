@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianValueRows
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.Gram.TerminalRowGramChange
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.TerminalRowSubspaceSupport
+import IPRADerivations.Analysis.LinearAlgebra.Determinants.CauchyBinet.RowSubspaceSupport
 
 /-!
 # Pull the filling Gram matrix back to the marked coordinates

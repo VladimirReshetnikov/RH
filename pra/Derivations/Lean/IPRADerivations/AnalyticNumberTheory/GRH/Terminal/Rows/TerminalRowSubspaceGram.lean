@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.Gram.TerminalRowGramDenominatorBound
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.TerminalRowSubspaceSupport
+import IPRADerivations.Analysis.LinearAlgebra.Determinants.CauchyBinet.RowSubspaceSupport
 
 /-!
 # The ambient support bound for the original restricted Gram table

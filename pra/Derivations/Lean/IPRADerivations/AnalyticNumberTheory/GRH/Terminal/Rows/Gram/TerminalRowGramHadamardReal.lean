@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.Gram.TerminalRowGramHadamard
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.TerminalRowWeightedCauchyBinet
+import IPRADerivations.Analysis.LinearAlgebra.Determinants.CauchyBinet.RowWeightedCauchyBinet
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianRationalFiniteSumAxis
 
 /-!

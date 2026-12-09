@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Rows.TerminalRowWeightedGram
+import IPRADerivations.Analysis.LinearAlgebra.Determinants.CauchyBinet.RowWeightedGram
 import IPRADerivations.Analysis.FiniteOperations.FiniteSums.GaussianUniformFiniteSumBound
 import IPRADerivations.Analysis.Polynomials.RootFinding.Characteristic.GaussianCharacteristicFactorBounds
 import IPRADerivations.Analysis.Names.Scaling.GaussianNamedNaturalScale
