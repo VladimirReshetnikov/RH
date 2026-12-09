@@ -12,13 +12,12 @@ denominator, without a rowwise rounding loss. -/
 set_option autoImplicit false
 set_option maxHeartbeats 850000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowNearOneHarmonicPrefix
+namespace LeanProofs.IPRA.Analysis.GaussianHarmonicPrefixBound
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S S_at_succ hB)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSum (fact_quo)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (fact_pos)
-open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (bounded_radius_mono unit)
 open GaussianMonicResidualRadius (zero_bounded)
 open GaussianRationalFiniteSum (sum subst_sum)
@@ -88,4 +87,4 @@ theorem prefix_bound (f : PTm 2) (N x A L : PTm n) (h : Γ ⊢[PRAAx] rowBounds 
   exact bounded_radius_mono _ _ _ _ _ hF (le_refl one)
     (le_congr (Common.mul_one_right _).eqSymm (mul_assoc A (one+L) F).eqSymm pay) (fact_prefix f N x A h)
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowNearOneHarmonicPrefix
+end LeanProofs.IPRA.Analysis.GaussianHarmonicPrefixBound

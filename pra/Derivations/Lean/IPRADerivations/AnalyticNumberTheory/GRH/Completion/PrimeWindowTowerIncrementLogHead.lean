@@ -66,7 +66,7 @@ open RetainedRightOrdinateDifference (inverseOrdinateStep inverse_ordinate_step_
   ordinate_step_inverse)
 open RetainedVaryingEulerProduct (logarithmicHead)
 open PrimeWindowTowerHarmonicAmplitude (harmonic_amplitude)
-open PrimeWindowTowerHarmonicPrefixDistance (harmonicRows prefix_distance)
+open PrimeRemainderHarmonicDistance (harmonicRows prefix_distance)
 open PrimeWindowTowerHarmonicIncrement (prefix_increment)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

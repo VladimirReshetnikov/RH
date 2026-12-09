@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerHarmonicAmplitude
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerHarmonicPrefixDistance
+import IPRADerivations.Analysis.Series.Harmonic.GaussianHarmonicPrefixDistance
 
 /-!
 # The vertical increment of a literal Dirichlet prefix at real part at least one
@@ -52,7 +52,7 @@ open RetainedPhaseIncrementSamples (errorDenominator errorNumerator linearSample
 open RetainedRawPrefixOrdinateIncrement (amplitude linearBody linearData linearRow linear_body_at
   subst_linearData)
 open PrimeWindowTowerHarmonicAmplitude (harmonic_amplitude)
-open PrimeWindowTowerHarmonicPrefixDistance (harmonicRows prefix_distance)
+open PrimeRemainderHarmonicDistance (harmonicRows prefix_distance)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

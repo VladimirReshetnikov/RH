@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRealDirichletStep
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderHarmonicDistance
+import IPRADerivations.Analysis.Series.Harmonic.GaussianHarmonicPrefixDistance
 
 /-! Differentiate the actual finite varying-real Dirichlet prefix.
 The mesh error grows only polynomially in the dyadic cutoff height. -/

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRealDirichletStep
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderHarmonicDistance
+import IPRADerivations.Analysis.Series.Harmonic.GaussianHarmonicPrefixDistance
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.RightLine.PrincipalRightUnitArithmetic
 
 /-! The variable real forward difference of the original unregularized

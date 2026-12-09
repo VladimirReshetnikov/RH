@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.PrimeWindowNearOneHarmonicPrefix
+import IPRADerivations.Analysis.Series.Harmonic.GaussianHarmonicPrefixBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.PrimeWindowNearOneRowBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Bounds.RetainedNonprincipalRawFiniteCap
 
@@ -21,7 +21,7 @@ open GaussianRationalNaturalScale (subst_naturalPoint)
 open GaussianRationalReciprocal (bound_congr bounded_product)
 open GeneratedExponentTables (count subst_count)
 open LocalEulerScheduledUnit (sample_unit_reserve)
-open PrimeWindowNearOneHarmonicPrefix (rowBounds prefix_bound)
+open GaussianHarmonicPrefixBound (rowBounds prefix_bound)
 open PrimeWindowNearOneRowBound (raw_weight_bound)
 open RawCharacterNamedRationalPower (weightCoordinate)
 open RawCharacterPrunedSampling (shortPrefix)

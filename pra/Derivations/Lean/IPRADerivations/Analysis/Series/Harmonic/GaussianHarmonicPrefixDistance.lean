@@ -113,4 +113,40 @@ theorem compare (f g : PTm 2) (N x y A B D r : PTm n) (hD : Γ ⊢[PRAAx] le one
       (add_le_add_left (A*N*F*D) (mul_le_mul_left (B*D) harm))
   exact distance_radius_mono _ _ _ _ _ _ hDF hD pay (.impE last (le_refl _))
 
+/-- For every `i < N` the rows `f i x` and `g i y` are within `C / (D·(i+1))` of each other. -/
+def harmonicRows (f g : PTm 2) (N C D x y : PTm n) : Fm PTm n := .all
+  (lt (var 0) (Syn.shift N) ⟶ distanceBounded
+    (inst2 f (var 0) (Syn.shift x)) (inst2 g (var 0) (Syn.shift y))
+    (Syn.shift C) (Syn.shift D*succ (var 0)))
+
+ipra_subst harmonicRows [Syn.shift_subst,Syn.subst_shift]
+
+/-- A harmonic row hypothesis at one live index. -/
+theorem row_at (f g : PTm 2) (N C D x y i : PTm n)
+    (h : Γ ⊢[PRAAx] harmonicRows f g N C D x y) (hi : Γ ⊢[PRAAx] lt i N) :
+    Γ ⊢[PRAAx] distanceBounded (inst2 f i x) (inst2 g i y) C (D*succ i) := by
+  have e := h.allE i
+  simp only [Fm.subst_imp,subst_lt,subst_distanceBounded,
+    subst_inst2,PTm.subst_mul,PTm.subst_succ,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] at e
+  exact e.impE hi
+
+/-- **The distance of two sums with harmonic row errors.** Specializes `compare` to `A = 0`:
+if the rows of two finite sums of length `N ≤ 2^L` are within `C / (D·(i+1))`, the sums are
+within `C·(1+L) / D`. -/
+theorem prefix_distance (f g : PTm 2) (N C D L x y : PTm n) (hD : Γ ⊢[PRAAx] le one D)
+    (h : Γ ⊢[PRAAx] harmonicRows f g N C D x y) (hN : Γ ⊢[PRAAx] le N (unit L)) :
+    Γ ⊢[PRAAx] distanceBounded (sum f N x) (sum g N y) (C*(one+L)) D := by
+  have live : Γ ⊢[PRAAx] liveRows f g N x y zero C D := by
+    refine .allI (.impI ?_)
+    let sh (t : PTm n) := Syn.shift t
+    let i : PTm (n+1) := var 0
+    have hs : Γ.map Fm.shift ⊢[PRAAx] harmonicRows f g (sh N) (sh C) (sh D) (sh x) (sh y) := by
+      simpa only [sh,Fm.shift,Syn.shift,subst_harmonicRows] using h.shift
+    simpa only [sh,i,Syn.shift,ConciseIPRA.PTm.subst_zero] using
+      distance_congr (.eqRefl _) (.eqRefl _)
+        (by ipra_ring : (lt i (sh N) :: Γ.map Fm.shift) ⊢[PRAAx] sh C ≐ zero*succ i+sh C) (.eqRefl _)
+        (row_at f g (sh N) (sh C) (sh D) (sh x) (sh y) i hs.wk Prf.hyp0)
+  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
+    (compare f g N x y zero C D L hD hN live)
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderHarmonicDistance

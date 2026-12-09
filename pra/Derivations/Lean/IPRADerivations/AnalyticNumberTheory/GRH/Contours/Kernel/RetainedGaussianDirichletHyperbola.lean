@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Kernel.RetainedGaussianMultipleReindex
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalMultiplesRange
+import IPRADerivations.Core.Reindex
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Kernel.RetainedGaussianZeroTail
 import IPRADerivations.Analysis.Polynomials.RootFinding.DominantTerms.DirectionSelection.GaussianDominantPairAlgebra
 
@@ -22,7 +23,7 @@ open LeanProofs.IPRA (shiftBody inst2_shiftBody)
 open GaussianRationalFiniteSum (sum multiplyBody multiply_body_at sum_multiply sum_shift_first sum_canonical termsEqual)
 open GaussianRationalFubini (row rowBody rowFirst rowSumBody column row_entry row_sum_at column_entry
   column_sum_at fubini)
-open RetainedGaussianMultipleReindex (multiplesBody multiples_body_at maskedBody masked_at_multiple
+open GaussianRationalMultiplesRange (multiplesBody multiples_body_at maskedBody masked_at_multiple
   masked_at_nonmultiple sum_positive_multiples)
 open RetainedGaussianZeroTail (zeroTail sum_without_zero_tail)
 
@@ -74,9 +75,9 @@ private theorem column_product_at (a b : PTm 2) (m d x : PTm n) :
 
 private theorem column_mask (a b : PTm 2) (j X x : PTm n) :
     Γ ⊢[PRAAx] column (cellBody a b) j X x ≐
-      sum (maskedBody (columnProduct a b)) X (RetainedGaussianMultipleReindex.data (succ j) X (pairT (succ j) x)) := by
+      sum (maskedBody (columnProduct a b)) X (GaussianRationalMultiplesRange.data (succ j) X (pairT (succ j) x)) := by
   refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  simp only [Syn.shift,subst_pairT,RetainedGaussianMultipleReindex.subst_data,ConciseIPRA.PTm.subst_succ]
+  simp only [Syn.shift,subst_pairT,GaussianRationalMultiplesRange.subst_data,ConciseIPRA.PTm.subst_succ]
   let j' := Syn.shift j
   let X' := Syn.shift X
   let x' := Syn.shift x
@@ -98,13 +99,13 @@ private theorem column_mask (a b : PTm 2) (j X x : PTm n) :
         (Common.one_le_succ _) h).eqSymm
 
 private theorem multiples_product (a b : PTm 2) (d X x : PTm n) (hd : Γ ⊢[PRAAx] le one d) :
-    Γ ⊢[PRAAx] sum (multiplesBody (columnProduct a b)) (quo X d) (RetainedGaussianMultipleReindex.data d X (pairT d x)) ≐
+    Γ ⊢[PRAAx] sum (multiplesBody (columnProduct a b)) (quo X d) (GaussianRationalMultiplesRange.data d X (pairT d x)) ≐
       qmul (inst2 a d x) (sum (shiftBody b) (quo X d) x) := by
   let z := pairT (inst2 a d x) x
   have rows : Γ ⊢[PRAAx] GaussianRationalFiniteSum.termsEqual (multiplesBody (columnProduct a b))
-      (multiplyBody (shiftBody b)) (quo X d) (RetainedGaussianMultipleReindex.data d X (pairT d x)) z := by
+      (multiplyBody (shiftBody b)) (quo X d) (GaussianRationalMultiplesRange.data d X (pairT d x)) z := by
     refine .allI (.impI ?_)
-    simp only [Syn.shift,subst_ap2,RetainedGaussianMultipleReindex.subst_data,subst_pairT,z,subst_inst2]
+    simp only [Syn.shift,subst_ap2,GaussianRationalMultiplesRange.subst_data,subst_pairT,z,subst_inst2]
     let d' := Syn.shift d
     let X' := Syn.shift X
     let x' := Syn.shift x
