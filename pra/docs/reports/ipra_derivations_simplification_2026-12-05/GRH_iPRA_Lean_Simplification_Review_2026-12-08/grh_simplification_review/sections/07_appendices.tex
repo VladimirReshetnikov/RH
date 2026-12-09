@@ -1,0 +1,111 @@
+\section{Recent simplification batches}
+\label{app:history}
+
+These are the eleven explicitly titled simplification commits among the last forty commits touching the GRH subtree. Counts are restricted to that subtree and sum file edits across the selected commits. The full messages and machine-readable counts are in \nolinkurl{evidence/history_40_commits.json} and \nolinkurl{evidence/history_simplification_batches.csv}.
+
+\begin{longtable}{@{}L{0.32\linewidth}lrrrr@{}}
+\toprule
+Batch or subject & Commit & Edits & Added & Deleted & Net\\
+\midrule
+\endhead
+H123: KernelNodes & \texttt{03f1cb4ca1} & 5 & 99 & 236 & $-137$\\
+H122: Chart recentring & \texttt{2d336de69e} & 6 & 142 & 347 & $-205$\\
+H121: Block grids & \texttt{4c46654916} & 4 & 83 & 180 & $-97$\\
+H120: Cyclotomic rows & \texttt{e40bac5b8f} & 6 & 104 & 165 & $-61$\\
+H119: Retained mesh/spread & \texttt{1c801aa875} & 6 & 87 & 256 & $-169$\\
+H118: Selected level/windows & \texttt{7455b06dae} & 6 & 88 & 179 & $-91$\\
+H117: Wide cap/cover/clock & \texttt{2b97d88568} & 6 & 131 & 285 & $-154$\\
+Spread decay/weight logs & \texttt{4b81e17ad9} & 7 & 117 & 326 & $-209$\\
+H115: Window/Taylor/transfer & \texttt{5d07dc9836} & 6 & 192 & 268 & $-76$\\
+H114: Terminal/pilot & \texttt{db2af93e88} & 6 & 69 & 113 & $-44$\\
+H112: Phase/Perron/Euler & \texttt{85f1d23ac4} & 6 & 184 & 285 & $-101$\\
+\midrule
+\textbf{Selected total} & & \textbf{64} & \textbf{1,296} & \textbf{2,640} & $\mathbf{-1,344}$\\
+\bottomrule
+\end{longtable}
+
+H123 reports a signature check, unchanged printed axioms, a six-module Lake build with 6,323 jobs, sequential Lean checks without warnings, and an audit of 96 constants in five modules. Those are the commit author's reports. This review reproduced its source diff counts and inspected its resulting code, but did not rerun that historical build.
+
+\section{A source map for the main proposals}
+
+The paths below are relative to the GRH subtree except where an \code{IPRADerivations} support module is explicitly indicated. All are hyperlinks to the pinned revision. This index is intended as a starting point for implementation, not an exhaustive list of files inspected.
+
+\begin{longtable}{@{}L{0.27\linewidth}L{0.67\linewidth}@{}}
+\toprule
+Proposal & Primary source entry points\\
+\midrule
+\endhead
+Mask helper reuse & \gref{Primes/Windows/PrimeRemainderObservedEntryFold.lean}{162}{213}; existing helper at \gref{Primes/Windows/PrimeRemainderObservedEntryFold.lean}{432}{457}.\\
+Sum-cut adoption & \gref{Terminal/Filling/TerminalFillingProductAction.lean}{136}{154}; \gref{Completion/ChartRecentringBinomial.lean}{179}{198}.\\
+Compatibility wrappers & \gref{Completion/KernelNodesWeighted.lean}{132}{147}.\\
+Named specialization & \gref{Completion/SourceCoefficientReductionUniqueLayer.lean}{239}{249}; support: \iref{Core/BinderTactics.lean}{264}{287}.\\
+Guard-chain adapter & \gref{Completion/PrincipalSourceFloorNode.lean}{144}{178}.\\
+Clock proof view & \gref{Primes/Windows/PrimeRemainderObservedEntryFold.lean}{150}{160}; precedent: \gref{Evaluators/Shared/RetainedLocalComparisonSchedule.lean}{139}{153}.\\
+Scheduled tables & \gref{Evaluators/Principal/Taylor/PrincipalTaylorScheduledTable.lean}{34}{85}; \gref{Evaluators/Quadratic/QuadraticTaylorScheduledTable.lean}{33}{84}; shared foundation: \gref{Evaluators/Shared/GaussianTaylorRows.lean}{30}{99}.\\
+Shared Taylor dependencies & \gref{Evaluators/Quartic/Taylor/QuarticTaylorBudgets.lean}{33}{46}; \gref{Evaluators/Quartic/Taylor/QuarticTaylorScheduledTable.lean}{110}{145}.\\
+Finite-head kernel & \gref{Evaluators/Principal/Taylor/PrincipalTaylorCoefficientProgram.lean}{77}{127}; \gref{Evaluators/Quadratic/QuadraticTaylorCoefficient.lean}{33}{71}.\\
+Contour result package & \gref{Perron/Schedule/QuadraticTaylorSmoothedBound.lean}{55}{98}; \gref{Evaluators/Quartic/Taylor/QuarticTaylorSmoothedBound.lean}{55}{91}.\\
+Bounded syntax reuse & \gref{HeckeColength/Carry/HeckeColengthRectangularRestriction.lean}{30}{49}; \gref{HeckeColength/Carry/HeckeColengthColumnPrefixRestriction.lean}{41}{60}.\\
+Definition-site naturality & \gref{Completion/SubstPairLemmas.lean}{6}{53}; support: \iref{Core/SubstCommand.lean}{24}{94}.\\
+Tactic context policy & Support: \iref{Foundations/PowerTactics.lean}{522}{531}; \iref{Analysis/RationalArithmetic/Complex/GaussianFieldTactics.lean}{892}{921}.\\
+Reusable audit & Support: \iref{Checks/Axioms.lean}{1}{42}.\\
+\bottomrule
+\end{longtable}
+
+\section{Reproduction and artifact guide}
+\label{app:reproduction}
+
+The archive is self-contained for reading and rebuilding the paper. The Lean prototypes and source measurements require the public repository at the pinned commit; the archive does not duplicate the repository or its downloaded toolchain and dependency cache.
+
+\begin{longtable}{@{}L{0.38\linewidth}L{0.56\linewidth}@{}}
+\toprule
+Artifact & Purpose\\
+\midrule
+\endhead
+\nolinkurl{grh_ipra_simplification_review.pdf} & Compiled paper.\\
+\nolinkurl{grh_ipra_simplification_review.tex} and \nolinkurl{sections/} & Complete editable LaTeX sources.\\
+\nolinkurl{proposals/GuardedChains.lean} & Compiled generic guard-chain adapters and tests.\\
+\nolinkurl{proposals/SpecializeTactic.lean} & Compiled named-specialization prototype and regressions.\\
+Three \nolinkurl{proposals/*.patch} files & Concrete target-module proposals; applicability checked, not Lean compiled.\\
+\nolinkurl{scripts/audit_sources.py} & Nested-comment-aware lexical census, hashes, and local import analysis.\\
+\nolinkurl{scripts/family_audit.py} & Family-similarity heuristic and selected import-closure measurements.\\
+\nolinkurl{scripts/validate_pilots.py} & Recompile the small prototypes and check patch applicability without applying patches.\\
+\nolinkurl{evidence/census.json} and CSV files & Complete reproducible measurements and file-level review indices.\\
+\nolinkurl{evidence/source_manifest.json} & Paths, physical line counts, bytes, and SHA-256 hashes for all target Lean files.\\
+\nolinkurl{evidence/pilot_validation.json} and logs & Exact observed pilot validation and its limits.\\
+\nolinkurl{README.md} & Practical reproduction commands and validation summary.\\
+\bottomrule
+\end{longtable}
+
+For example, after obtaining a checkout and placing the report archive alongside it:
+\begin{Lean}
+git -C /path/to/RH checkout \
+  03f1cb4ca1db4a18a1c9b70b7d5c26127a741011
+
+python3 scripts/audit_sources.py /path/to/RH --out reproduced
+python3 scripts/family_audit.py /path/to/RH reproduced/families.json
+
+# With the pinned Lean toolchain available and dependencies prepared:
+python3 scripts/validate_pilots.py /path/to/RH --out reproduced/pilots
+
+# Rebuild this paper with a normal XeLaTeX installation or Tectonic:
+tectonic --keep-logs grh_ipra_simplification_review.tex
+\end{Lean}
+
+Use an isolated checkout for migration experiments. The validator checks the requested revision and patch applicability and compiles the small standalone pilots; it does not apply patches, build the GRH target modules, or assert public-interface preservation for a proposed large refactor. Dependencies must be prepared in the same way as for the repository's normal Lean build. A convenient narrow initial target is \code{lake build ConciseIPRA.Deduction}.
+
+The census treats written imports and declarations lexically. Its import analysis traverses materialized \code{IPRADerivations} and \code{ConciseIPRA} source modules, stopping at unknown package imports. The separate family heuristic is deliberately simpler and is documented in its script. Neither program should be used as a proof checker or as a substitute for elaborated dependency information.
+
+\section{Primary reference record}
+
+The evidence in the paper is principally the pinned repository source, exact Git history, and the delivered computations. References are embedded as source hyperlinks at the claims they support. The following fixed identifiers make the provenance independent of a moving branch:
+\begin{itemize}
+\item Repository snapshot: \href{\repourl/tree/\commit}{\texttt{\commit}}.
+\item Toolchain declaration: \href{\repourl/blob/\commit/lean-toolchain}{\nolinkurl{lean-toolchain}}, specifying \code{leanprover/lean4:v4.32.0}.
+\item Dependency lock: \href{\repourl/blob/\commit/lake-manifest.json}{\nolinkurl{lake-manifest.json}}, including the Mathlib revision stated in Section~1.
+\item Embedded deduction calculus: \href{\repourl/blob/\commit/pra/ConciseIPRA/Lean/ConciseIPRA/Deduction.lean}{\nolinkurl{ConciseIPRA/Deduction.lean}}.
+\item Proof-method guide: \href{\repourl/blob/\commit/pra/Derivations/PATTERNS.md}{\nolinkurl{pra/Derivations/PATTERNS.md}}.
+\item General Lean reference for tactic behavior and simplification: \href{https://lean-lang.org/doc/reference/latest/Tactic-Proofs/Tactic-Reference/}{Lean Language Reference, Tactic Reference}, consulted December 8, 2026. This moving documentation is background only; prototype syntax and behavior were checked against the pinned 4.32.0 executable.
+\end{itemize}
+
+No external mathematical result is used here to claim completion of the GRH development. The proposals concern the organization and reuse of the existing checked derivation infrastructure.

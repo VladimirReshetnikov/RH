@@ -1,0 +1,43 @@
+{
+  "marked_rectangle": {
+    "comparison": "exact consecutive physical lines after stripping leading/trailing whitespace",
+    "template": [
+      "let N := reportLeftDivisions R J y h",
+      "let M := reportHeightDivisions R",
+      "let lo := computedBinTable J R false",
+      "let hi := computedBinTable J R true",
+      "let a := RetainedLeftMarkAggregate.findMark (reportScoreBody mask chargeBody)",
+      "(reportScoreData J h R N chargeDenominator q hi lo) J R N (reportBudget chargeBody J h R q)",
+      "let b := findMark q J R (radiusMark J R true) (radiusMark J R false)"
+    ],
+    "occurrences": 15,
+    "files": 10
+  },
+  "double_cutoff_guard": {
+    "comparison": "exact consecutive physical lines after stripping leading/trailing whitespace",
+    "template": [
+      "have h2N : divisorContext ⊢[PRAAx] le (num 100) (two*reportCutoff) :=",
+      "le_trans hN (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right reportCutoff Common.one_le_two))"
+    ],
+    "occurrences": 5,
+    "files": 3
+  },
+  "schedule_horizon": {
+    "comparison": "literal substring, including any comments",
+    "template": "horizon (demand (constantCap c) noSlack)",
+    "occurrences": 66,
+    "files": 5
+  },
+  "completion_sum_congr_bounded": {
+    "comparison": "literal identifier occurrence, including comments/imports",
+    "template": "sum_congr_bounded",
+    "occurrences": 104,
+    "files": 49
+  },
+  "completion_sum_index_congr": {
+    "comparison": "literal identifier occurrence, including comments/imports",
+    "template": "sum_index_congr",
+    "occurrences": 35,
+    "files": 16
+  }
+}

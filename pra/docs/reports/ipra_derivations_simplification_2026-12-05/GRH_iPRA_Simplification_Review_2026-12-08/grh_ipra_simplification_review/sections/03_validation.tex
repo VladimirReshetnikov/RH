@@ -1,0 +1,122 @@
+\section{Validation and rollout}
+\subsection{A useful refactoring contract}
+
+Each patch should declare which part of the interface is intended to change. For a proof-body rewrite, the complete public type should remain identical up to the accepted definitional equality. For a named-formula refactor, record the old expanded type and verify that the same theorem inhabits it after the change. For an extracted data computation, compare every computed field with the original expression and test its substitution laws at the required arities. For a smaller internal theorem, retain the old public interface as a wrapper.
+
+The archive's \filepath{examples/ExpectedQuarticTypes.lean} contains the five original expanded result types as explicit \id{example} checks. It is intended to run on both the baseline and the candidate. It does not use the new abbreviations in the expected formulas. This prevents the test from simply repeating the refactored surface syntax. The fixture remains uncompiled in this review.
+
+A useful acceptance record should contain all of the following:
+\begin{enumerate}
+\item The exact base commit, Lean toolchain, and dependency manifest.
+\item The changed public declarations and their expected types, including all object contexts and ordinary Lean assumptions.
+\item Compiler success for the changed modules and their actual reverse dependents.
+\item Axiom profiles for the affected public endpoints and the existing library-wide audit.
+\item Source size and, when performance is a reason for the change, matched timing and peak-memory measurements.
+\end{enumerate}
+
+These are different checks. A clean lexical scan does not establish the axiom profile. An unchanged axiom profile does not establish unchanged hypotheses. A shorter file does not establish a faster build. A successful isolated leaf build does not establish that a moved definition is available to all earlier clients.
+
+\subsection{Use the repository's existing checks}
+
+The existing audit in \filepath{Checks/Axioms.lean} imports the library umbrella and applies \id{Lean.collectAxioms} to declarations whose defining module has the \id{IPRADerivations} prefix. It rejects dependencies beyond \id{propext}, \id{Quot.sound}, and \id{Classical.choice}. It should be run explicitly after an accepted batch. Its coverage is the declarations loaded by its imports; new modules must be included in that closure. The inspected umbrella already includes the latest KernelNodes and SubstPair modules.\src{axioms,umbrella}
+
+There are 14 tactic regression suites plus the axiom-audit module at this revision. The Checks README still describes 13 suites and omits the new Power suite. Its documented build convention is \id{lake build +IPRADerivations.Checks.<Module>}. The tests are intentionally outside the default umbrella. Relevant suites already cover mistakes such as wrong contexts, wrong theories, duplicate carried names, missing positivity, and unsuitable hints. Reuse those checks if a tactic is changed; a proof-body-only use of an unchanged tactic does not require a new test that merely restates the same theorem.\src{checksreadme,bindertests,rewritetests,powertests}
+
+Recent commits mention a \id{check_sigs.py} workflow, but that filename is not tracked in the reviewed repository. The paper therefore does not tell the reader to run it as an existing repository command. A versioned elaborated-type comparison tool would make that practice reproducible. The supplied narrow expected-type fixture is sufficient to start the abbreviation pilot; it is not a general signature-audit implementation.\src{h121,h122,h123}
+
+\subsection{Commands for the first pilot}
+
+Run from a full repository checkout with its pinned dependencies available. The following commands are a validation recipe, not a log of work performed here:
+\begin{Lean}
+lake build +IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticCharacter
+lake env lean /absolute/path/to/examples/ExpectedQuarticTypes.lean
+lake build +IPRADerivations.Checks.Axioms
+\end{Lean}
+Use the first two commands on both baseline and candidate checkouts. The final library-wide gate can be deferred until a small candidate batch has passed its local checks. Inspect build output for warnings as well as errors, compare the printed axiom sets, and build the reverse dependents of the changed module. The exact-type fixture is deliberately separate from the broad audit because these tests establish different properties.
+
+For a QSum pilot, build the changed \id{ChartRecentringExpansion} module and its affected clients. If the tactic implementation itself changes, additionally run \id{Checks.QSumTacticsTests}. For the pair-readback or binder pilots, use the corresponding Eval or Binder tests when changing their infrastructure. Do not invoke all root default targets just to test a leaf change: the root configuration also includes the separate classical GRH article. The final integration build should still cover the intended full library.\src{lakefile,checksreadme}
+
+The candidate \filepath{examples/CompletionPilots.lean} is additive and imports existing modules; it does not replace production declarations. It contains a QSum experiment, two Gaussian regrouping experiments, two legacy-wrapper examples, a doubled-cutoff lemma, and a shorter assembly example. It includes explicit \id{#print axioms} requests and no placeholder proofs. The first failed elaboration, if any, should be treated as evidence about the candidate, not hidden by adding an axiom or weakening its type.
+
+\subsection{Measure the property actually being optimized}
+
+For the user's large builds, performance matters, but it should be measured separately from source size. A sensible experiment compares the same changed module under the same compiler, dependency revisions, CPU conditions, and cache state. Distinguish a dependency-cold build from a warm proof recheck. If using a Unix environment, an ordinary \id{/usr/bin/time -v} wrapper can record elapsed time and peak resident memory. A parallel build's aggregate memory and a single Lean process's peak are not the same measurement.
+
+Record at least source lines and bytes, elapsed time, peak memory, and the set of rebuilt modules. Proof-expression size or serialized object size can be informative, but neither is interchangeable with source length or runtime. Do not infer that 1,941 source declarations of \id{set_option maxHeartbeats} indicate 1,941 slow proofs; the census counts configured limits, not actual work. Likewise, the 1,379-node internal import closure is a structural observation, not a timing prediction.
+
+A tactic rewrite is attractive if it removes representation-level clutter while staying within an acceptable measured cost. If it loses locality, produces brittle residual goals, or causes a substantial regression, prefer a small named helper with a direct proof term. A simple solver call is not automatically a better implementation than a concise explicit chain.
+
+\subsection{Suggested batches}
+
+\begin{longtable}{@{}p{0.08\textwidth}p{0.43\textwidth}p{0.41\textwidth}@{}}
+\toprule
+Batch & Scope & Completion criterion \\
+\midrule
+\endhead
+A & P1 quartic abbreviations; P12 shared doubled-cutoff guard; P11 compatibility wrappers. & Exact old types compile; axiom profiles agree; downstream clients build. The 26-line P1 delta is confirmed after formatting. \\
+B & P2 one or two QSum proofs in ChartRecentringExpansion; P3 one evaluator readback; P4 two character binder proofs. & Candidate scripts elaborate to the intended sequents; local timing and memory are recorded; mathematical intermediate names remain. \\
+C & P5 the documented 40 substitution laws and remaining cutoff contracts. & Old names remain available; no import cycle; the bespoke unfolding engine is removed only after all required transport laws replace it. \\
+D & P6 shared report scales; P7 marked-rectangle prefix. & Every computed field agrees with the original term; shifts and substitution are tested; the earlier dependency layer stays small. \\
+E & P8 schedule names; P9 rational readback API; P10 divisor semantics. & Open premises remain explicit; current/next stage and base/evaluation cutoffs remain distinct; semantic helpers are used only in semantic goals. \\
+\bottomrule
+\end{longtable}
+
+Keep each batch small enough that a type or import regression can be traced to one decision. The current source already has many useful mathematical boundaries. The purpose of these batches is to make them easier to use, not to flatten them.
+
+\section{Expected outcome and remaining questions}
+
+The directly demonstrated result is small and exact: the quartic abbreviation patch removes 26 physical lines and 2,389 bytes while preserving the old formula tokens after expansion and the old proof bodies. It is ready for compiler validation, not already certified by it. The strongest broader opportunity is to replace repeated sum, substitution, and data-preparation plumbing with existing or narrowly extracted interfaces.
+
+The larger gains cannot responsibly be assigned a percentage before implementation. They depend on how many candidate sites match the tactic APIs, whether helper costs are amortized across enough clients, and how the moved definitions affect elaboration. The recommended order gives concrete evidence early, then uses that evidence to decide which broader changes are justified.
+
+Several questions are worth answering during those pilots. How many QSum candidates require no new readback lemmas? Which reusable dimension-polymorphic definitions still lack public substitution laws? Can the repeated report scales be extracted without any client-visible change in reducibility? Does naming schedule expressions reduce both visual complexity and repeated elaboration, or only the former? Which small semantic adapters eliminate repeated exposure of encoding details? Each question can be answered by a limited patch and an explicit validation record.
+
+The intended result is a library in which a theorem's statement exposes its mathematics, its proof names the key transitions, and routine manipulation of encoded terms is handled through stable local contracts. The unresolved GRH premises remain plainly visible throughout that improvement.
+
+\appendix
+\section{Archive contents and reproduction}
+
+The archive is self-contained for reading and rebuilding this paper. Re-running the repository analyses requires a checkout of the pinned revision; compiling the Lean candidates additionally requires Lean 4.32.0 and the pinned package dependencies.
+
+\begin{longtable}{@{}p{0.39\textwidth}p{0.53\textwidth}@{}}
+\toprule
+Artifact & Purpose and validation status \\
+\midrule
+\endhead
+\filepath{report.pdf}, \filepath{report.tex}, \filepath{sections/} & Compiled paper and complete LaTeX source. \\
+\filepath{figures/}, \filepath{scripts/make_figure.py} & Source-inventory figure and its regeneration script. \\
+\filepath{examples/01_quartic_formula_abbreviations.patch} & Concrete abbreviation-only patch; static checks passed, Lean compilation not performed. \\
+\filepath{examples/ExpectedQuarticTypes.lean} & Explicit old expanded type checks and axiom-print requests; uncompiled. \\
+\filepath{examples/CompletionPilots.lean} & Additive proposed proofs; uncompiled, with status stated in the file. \\
+\filepath{scripts/source_census.py} & Reproduces source, import, token, and declaration-header evidence; requires a clean tracked GRH scope. \\
+\filepath{scripts/pattern_evidence.py} & Reproduces the exact repeated-block and substring screening counts. \\
+\filepath{scripts/check_quartic_patch.py} & Checks application, expands the five signatures textually, and compares bodies in a temporary copy. Does not invoke Lean. \\
+\filepath{evidence/source_manifest.csv} & Every scoped Lean file, source metrics, and SHA-256 digest. \\
+\filepath{evidence/summary.json}, \filepath{families.csv} & Machine-readable census and per-family totals. The CSV is inside \filepath{evidence/}. \\
+\filepath{evidence/imports.csv}, \filepath{import_metrics.csv} & Direct edges and closure metrics inside the restricted GRH graph; both under \filepath{evidence/}. \\
+\filepath{evidence/declarations.csv} & Lexically recognized source declaration headers; generated declarations are not counted. \\
+\filepath{evidence/pattern_occurrences.csv} & Exact source locations for the repetition measurements. \\
+\filepath{evidence/patch_static_checks.json} & Machine-readable \id{PASS_STATIC_ONLY} receipt for the concrete patch. \\
+\filepath{evidence/recent_history.json} & Metadata for 30 recent commits affecting the requested path, fetched against the pinned revision. \\
+\filepath{README.md}, \filepath{build.sh}, \filepath{SHA256SUMS} & Usage, paper build commands, and integrity manifest. \\
+\bottomrule
+\end{longtable}
+
+From the archive directory, reproduce the static evidence with:
+\begin{Lean}
+python3 scripts/source_census.py /path/to/RH --out evidence
+python3 scripts/pattern_evidence.py /path/to/RH --out evidence
+python3 scripts/check_quartic_patch.py /path/to/RH \
+  --out evidence/patch_static_checks.json
+python3 scripts/make_figure.py
+./build.sh
+\end{Lean}
+The first three scripts use Python's standard library. The figure script requires Matplotlib. The paper build requires XeLaTeX, the packages listed in the source, Latin Modern Roman, DejaVu Sans, and DejaVu Sans Mono. Rebuilding does not require network access once those dependencies are installed. The archive does not contain the entire repository or its compiled dependencies.
+
+\section{Evidence limitations}
+
+The source manifest records exact bytes, but the analytical counts are lexical. The scanner handles the conventional comment, string, attribute, and import forms inspected in this snapshot; it does not claim to be a full Lean frontend. The 30,460 recognized declaration headers include 21,310 theorem/lemma headers, 8,489 definitions, 623 abbreviations, 36 structures, and two inductives. Commands such as \id{ipra_subst} can generate additional declarations, so these are not counts of the elaborated environment.
+
+The import metrics use the graph induced by GRH modules. An import path that leaves this directory and later returns is not expanded. The repeated-block detector strips only leading and trailing whitespace on each physical line; it establishes exact textual repetition under that normalization, not semantic duplication. The schedule detector counts a literal substring including any comments. These limitations are encoded in the accompanying receipts so that future runs do not silently promote screening results to stronger claims.
+
+The quartic static checker is intentionally specialized to the supplied patch. It is not a general-purpose Lean signature comparer. It compares source token sequences after the specified abbreviation expansion and masks comments and strings when comparing the selected bodies. No strings occur in those bodies. The separate Lean expected-type fixture and a real compilation remain necessary before adoption.

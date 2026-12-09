@@ -1,0 +1,111 @@
+\section{Validation results and a suitable migration gate}
+\label{sec:validation}
+
+\subsection{What was actually checked}
+
+The support prototypes were compiled using Lean 4.32.0, compiler commit \nolinkurl{8c9756b28d64dab099da31a4c09229a9e6a2ef35}, against the pinned repository's actual \code{ConciseIPRA.Deduction}. The required Mathlib dependency closure was obtained at the manifest-pinned revision. Building \code{ConciseIPRA.Deduction} completed successfully; the Lake output reports 563 jobs, which includes the dependency jobs and must not be read as 563 source modules newly compiled in this review.
+
+Both final prototype files compile with exit code zero and no warnings or errors. The nine declarations selected for \code{#print axioms} across their tests and helper theorems report exactly \code{[propext, Quot.sound]}. No \code{sorryAx} appears in those printed results. This is a scoped check of these prototypes, not an audit of every imported declaration or of the whole GRH library.
+
+\begin{longtable}{@{}L{0.30\linewidth}L{0.29\linewidth}L{0.34\linewidth}@{}}
+\toprule
+Artifact or check & Observed result & Scope limit\\
+\midrule
+\endhead
+Source census and hashes & 2,959 target files; 490,609 lines & Lexical/static; not elaborated theorem counts.\\
+\code{GuardedChains.lean} & Compiled; no warnings/errors & Generic adapters and tests; no domain migration.\\
+\code{SpecializeTactic.lean} & Compiled; no warnings/errors & Generic macro and four semantic regressions; no GRH caller rebuilt.\\
+Nine printed axiom results & Exactly \code{propext}, \code{Quot.sound} & Selected pilot declarations only.\\
+Mask-helper patch & Applies; net $-18$ lines & Target module not compiled.\\
+Padding sum-cut patch & Applies; net $-14$ lines & Target module not compiled.\\
+KernelNodes wrapper patch & Applies; exact four headers retained; two solver calls removed & Target module not compiled; no timing measurement.\\
+Whole GRH build & Not performed & No claim of full project validation.\\
+Whole-library axiom audit & Not rerun & Existing audit inspected in source.\\
+\bottomrule
+\end{longtable}
+
+The validation manifest includes exact source SHA-256 hashes, compiler commands, exit codes, and paths to the final logs. The three application patches target different files and pass individual applicability checks against the clean pinned checkout. Patch applicability verifies that the textual edits match the source; it does not typecheck the replacement proof.
+
+This separation is intentional. The small infrastructure modules have a light dependency closure and can be checked directly. The full GRH applications have a much larger closure. The paper supplies those applications as concrete reviewable candidates without turning a successful generic test into an unsupported claim that the domain modules have built.
+
+\subsection{Make the existing axiom audit reusable}
+
+\code{Checks/Axioms.lean} already performs an automatic audit using \code{Lean.collectAxioms}. It checks imported library declarations whose defining modules have the \code{IPRADerivations} prefix and permits only \code{propext}, \code{Quot.sound}, and \code{Classical.choice}.\footnote{\iref{Checks/Axioms.lean}{1}{42}.} The appropriate improvement is to reuse this policy, not introduce a competing one.
+
+The command implementation and its whole-library driver currently share a module that imports the entire \code{IPRADerivations} umbrella. Splitting the implementation into a light utility would permit focused audit runners. A runner would import the changed modules, execute the same check, and report the exact set it checked; the existing whole-library driver would remain for the global gate.
+
+There is an implementation detail that matters for correctness of the audit itself. The present filter uses the imported module index of a declaration and skips constants without such an index. Simply pasting the command at the bottom of the module being edited is therefore not equivalent to importing that module from a separate runner. A targeted audit should be a separate file, or its implementation must explicitly include current-module declarations. Its output must describe the actual scope.
+
+Recent commits repeatedly report \code{check_sigs.py}, but no tracked file of that basename is present in the pinned repository tree. The reports are useful historical evidence, yet the checker cannot be reproduced from a success marker alone. Publishing the exact script or command and its comparison format would make future simplification batches easier to review.
+
+\subsection{What public-interface preservation should mean}
+
+Textual theorem-header preservation is a good inexpensive first check, as used for the wrapper patch. It is not sufficient by itself. A changed definition inside an unchanged theorem statement can change what that theorem says. An added simp attribute can alter callers while leaving the theorem's type unchanged. A changed reducibility choice can invalidate \code{rfl} proofs without altering a semantic equality theorem.
+
+For a migration, use the following focused gate:
+\begin{enumerate}
+\item Pin the repository, Lean version, dependency revisions, and relevant build configuration.
+\item Compare public declaration names and elaborated types, including universes, implicit binders, and instance parameters. Compare relevant attributes and reducibility decisions separately.
+\item Compile the changed module and representative direct consumers. For changes to shared syntax, generated simp lemmas, or imports, expand to the affected reverse-dependency set.
+\item Run the existing axiom policy on the imported changed modules, and check any exact-syntax compatibility theorems relied on by clients.
+\item Use the full project build and full audit when the repository's merge gate requires them. Report focused checks and global checks under different names.
+\end{enumerate}
+
+This is a proposal for validating substantive refactorings, not a request to test every cosmetic edit with a new suite. The negative tests in the supplied specialization prototype are justified because dropping or misapplying object premises is the concrete semantic risk of the feature.
+
+\subsection{Measure build effects independently of source reduction}
+
+The review establishes no build-time or memory improvement. If those are important acceptance criteria, compare the same workload under the same Lean and dependency versions, cache state, job count, and resource limits. Record at least wall time, maximum resident memory where measurable, and the rebuilt module set. If tactic search is the suspected cost, profile the specific declaration rather than timing a large unrelated dependency rebuild.
+
+Source length, elaboration time, kernel-checking time, compiled proof size, and incremental rebuild cost are different quantities. A wrapper can remove duplicate search while leaving line count unchanged. A new tactic import can shorten a proof but add dependencies. A generic theorem can reduce maintained code while introducing more inference parameters. Conversely, preserving a small named intermediate lemma can reduce repeated elaboration or make a proof more comprehensible. These tradeoffs need evidence from the actual candidate.
+
+The import census finds 1,716 direct import occurrences in 1,173 target files that are already reachable through another direct import in the local graph. This is a useful cleanup index, but not a claimed opportunity for 1,716 dependency removals: removing a transitive duplicate leaves the imported closure unchanged. Nor is it a reason to remove an import that clearly documents a module's direct API dependency. Use the measurement to understand architecture, then choose imports deliberately.
+
+\section{A staged adoption plan}
+\label{sec:plan}
+
+\subsection{Prioritized backlog}
+
+\begin{longtable}{@{}L{0.08\linewidth}L{0.29\linewidth}L{0.27\linewidth}L{0.28\linewidth}@{}}
+\toprule
+Order & Change & Expected benefit & First acceptance check\\
+\midrule
+\endhead
+1 & Reuse mask helper & Concrete removal of duplicated branches & Compile the one changed module and inspect its axioms.\\
+2 & Use existing sum-cut API & Remove local induction and private scaffolding & Compile the filling module; check the new import cost.\\
+3 & Minimal-result wrappers & Explicit dependency on smaller theorems & Preserve old types; compile the four declarations and clients.\\
+4 & Named specialization & Remove large repeated intermediate formula types & Use the compiled prototype at one \code{digit_law_at} caller.\\
+5 & Repeated proof views & Replace positional projections with stable fields & Keep encoded formulas; check forward/backward adapters.\\
+6 & Shared scheduled tables & One maintained encoding and scheduling interface & Principal/quadratic pilot with exact term bridges.\\
+7 & Shared bounded syntax & Avoid parallel quantified trees and local reflection copies & Two restriction modules; preserve bounded compiler route.\\
+8 & Definition-site substitution support & Prevent late repair graphs and deep unfolding lists & Register a small constructor family; verify attributes.\\
+9 & Shared Taylor-head and contour interfaces & Reduce family-level repeated syntax and result payloads & Keep principal regularization, pole count, and family assumptions explicit.\\
+10 & Tactic-policy and audit factoring & Predictable dependencies and repeatable focused checks & Backward-compatible explicit-only mode; imported audit runner.\\
+\bottomrule
+\end{longtable}
+
+The first three application patches are intentionally independent. They can be accepted or rejected separately. The two compiled support prototypes are similarly separable from the larger table and syntax designs. This keeps each review centered on one mathematical or interface decision.
+
+\subsection{Sequence the larger changes by their prerequisites}
+
+Begin the evaluator work by listing the exact common terms in the principal and quadratic scheduled tables. Establish the shared constructor and its encoding theorems while keeping both old namespace interfaces. Only after that pilot is stable should the generic definitions be relocated out of quartic-specific modules. Moving modules and changing their abstractions simultaneously would make any break harder to diagnose.
+
+For bounded syntax, first replace one manually rebuilt decidability proof by \code{bounded_decidable}. Then extract the exactly repeated row/column syntax and reuse the existing bounded-induction API. A syntax-first definition style can be adopted gradually for new predicates; there is no need for a broad automated rewrite of old formulas.
+
+For substitution support, register existing lemmas before generating new ones. This allows the linter to show genuine gaps, protects intentionally local or non-simp lemmas, and supplies a stable baseline for the forty-lemma repair family. Migration of a repair lemma to its definition site should include the downstream proof that originally needed it.
+
+The proof-view work can proceed alongside these changes. Choose a package with several real consumers, such as \code{rowClocks}, and give its fields mathematical names. Do not convert a one-off conjunction merely because a record is available. The intended reduction is in repeated positional knowledge and transport code.
+
+\subsection{Changes that should be deferred}
+
+Several attractive-sounding projects lack sufficient evidence at this stage: replacing all explicit derivations by a new DSL, a general automatic abstraction generator, wholesale rewriting through ordinary Mathlib tactics, removal of all local names, or an unmeasured repository-wide import-minimization campaign. The existing development already has a substantial domain language and clear proof boundaries. Any broader system should first demonstrate a net gain on the small, concrete cases in this paper.
+
+Similarly, lowering heartbeat limits is not itself a simplification, and increasing them is not a substitute for investigating a problematic elaboration. Preserve existing resource settings unless a focused measurement justifies changing them. A short proof that requires a much larger search budget may be harder to maintain than a direct application of a named lemma.
+
+\section{Conclusion}
+
+The most credible next reductions are already close to the current code: a later helper can serve an earlier caller, an existing sum theorem can replace a local induction, and a named intermediate derivation can remove repeated quantified syntax. These local changes expose the right general interfaces for the larger work.
+
+At the family level, the scheduled Taylor table and bounded-syntax constructions offer the clearest opportunities. They have identifiable repeated terms, existing shared foundations, and explicit boundaries where principal regularization, character assumptions, and object-theory strength must remain visible. Small proof records and definition-site substitution support can make those boundaries easier to use.
+
+The deliverable therefore combines checked small infrastructure, exact uncompiled application patches, and a staged design plan. It does not equate shorter source with faster builds or with progress on the open GRH obligations. The objective is a development in which each encoded construction, each reusable proof argument, and each necessary hypothesis has one clear place to be maintained.

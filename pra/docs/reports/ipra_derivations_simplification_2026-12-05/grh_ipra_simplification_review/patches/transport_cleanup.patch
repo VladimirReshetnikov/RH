@@ -1,0 +1,41 @@
+--- a/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/CyclotomicCompositeValues.lean
++++ b/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/CyclotomicCompositeValues.lean
+@@ -78,10 +78,8 @@
+ 
+ theorem embedded_congr {C G L L' : PTm n} (hL : Γ ⊢[PRAAx] L ≐ L')
+     (h : Γ ⊢[PRAAx] embeddedEntries C G L) : Γ ⊢[PRAAx] embeddedEntries C G L' := by
+-  have out := Prf.eqSubst (Ax := PRAAx) (Γ := Γ) (embeddedEntries (var 0) (var 1) (var 2) : Fm PTm 3)
+-    ![C, G, L] ![C, G, L'] (fun i => by fin_cases i; exact .eqRefl _; exact .eqRefl _; exact hL)
+-    (by simpa using h)
+-  simpa using out
++  ipra_eqSubsts (embeddedEntries (var 0) (var 1) (var 2) : Fm PTm 3)
++    with [.eqRefl C, .eqRefl G, hL] from h
+ 
+ theorem coefficients_embedded (C N : PTm n) : Γ ⊢[PRAAx] embeddedEntries C (coefficients C N) N := by
+   refine .allI (.impI ?_)
+--- a/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/CyclotomicProgramMonicLists.lean
++++ b/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/CyclotomicProgramMonicLists.lean
+@@ -62,9 +62,7 @@
+ 
+ theorem good_congr {C D : PTm n} (h : Γ ⊢[PRAAx] C ≐ D) (hC : Γ ⊢[PRAAx] goodList C) :
+     Γ ⊢[PRAAx] goodList D := by
+-  have out := Prf.eqSubst (Γ := Γ) (goodList (var 0) : Fm PTm 1) ![C] ![D]
+-    (fun i => by fin_cases i; exact h) (by simpa using hC)
+-  simpa using out
++  ipra_eqSubsts (goodList (var 0) : Fm PTm 1) with [h] from hC
+ 
+ theorem good_positive {C : PTm n} (hC : Γ ⊢[PRAAx] goodList C) :
+     Γ ⊢[PRAAx] length C ≐ succ (pred (length C)) :=
+--- a/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Filling/TerminalFillingProductAction.lean
++++ b/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Filling/TerminalFillingProductAction.lean
+@@ -520,8 +520,8 @@
+ theorem selection_transport {P P' h h' b b' : PTm n}
+     (p : Γ ⊢[PRAAx] P ≐ P') (a : Γ ⊢[PRAAx] h ≐ h') (bnd : Γ ⊢[PRAAx] b ≐ b')
+     (hP : Γ ⊢[PRAAx] selectionIn P' h' b') : Γ ⊢[PRAAx] selectionIn P h b := by
+-  simpa using Prf.eqSubst (selectionIn (var 0) (var 1) (var 2) : Fm PTm 3) ![P', h', b'] ![P, h, b]
+-    (fun i => by fin_cases i; exact p.eqSymm; exact a.eqSymm; exact bnd.eqSymm) (by simpa using hP)
++  ipra_eqSubsts (selectionIn (var 0) (var 1) (var 2) : Fm PTm 3)
++    with [p.eqSymm, a.eqSymm, bnd.eqSymm] from hP
+ 
+ /-- Compiling the scalar labels preserves all original index-range conditions. -/
+ theorem evaluated_labels_valid (F b d z : PTm n) (h : Γ ⊢[PRAAx] fillingValid F d) :

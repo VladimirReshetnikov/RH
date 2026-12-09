@@ -1,0 +1,143 @@
+\section{Principal findings}
+
+The most useful next pass is to finish using the proof infrastructure that this revision already contains, then simplify the interfaces exposed by the resulting shorter proofs. A new general tactic framework is unlikely to be the best first investment. The current library already has object-language binder, rewrite, evaluator, arithmetic, Gaussian-rational, and finite-sum automation. Its latest history contains extensive applications of those facilities.\src{binders,eval,qsum,subst,h123}
+
+Three changes deserve early attention. First, use the existing quartic formula abbreviations before their first repeated expansion; the accompanying patch demonstrates a modest but concrete reduction with unchanged proof bodies. Second, pilot the existing QSum tactics in \id{ChartRecentringExpansion}, which already imports them transitively. Third, make substitution laws available at the modules that define reusable terms, gradually replacing the special unfolding machinery in \id{BlockNodesLift}. These changes address three different sources of complexity: repeated statements, repeated proof plumbing, and missing abstraction contracts.\src{quartic,expansion,binomial,blocklift,substpair}
+
+The next tier concerns repeated computed data. The report scales and marked rectangle already have partial abstractions in the code; those definitions should be extracted to suitable lower dependency layers and reused. Completion schedules need transparent names for the next horizon, current demand, and degree/window values. The open conditions on those computed values must remain explicit. The Completion README specifically requires that open mathematical inputs not be hidden in structure fields.\src{pointwise,margincontext,contour,completionreadme,nodespole}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}p{0.08\textwidth}X p{0.22\textwidth}@{}}
+\toprule
+Order & Proposed work & First acceptance result \\
+\midrule
+1 & Reuse quartic formula abbreviations; share the doubled-cutoff guard; retain minimal-lemma compatibility wrappers. & Exact types, compiler success, axiom parity. \\
+2 & Apply existing QSum, evaluator, and binder tactics in selected proofs. & Shorter source without worse measured cost. \\
+3 & Co-locate substitution laws and extract shared report/rectangle computations. & Stable interfaces and an acyclic import graph. \\
+4 & Name the repeated continuation schedule terms and migrate selected clients. & Explicit hypotheses and exact program preservation. \\
+5 & Generalize further families only after the pilots show repeated benefit. & Net simplification after helper costs. \\
+\bottomrule
+\end{tabularx}
+\caption{Recommended order. Later work depends on evidence from the earlier pilots, not on an assumed percentage reduction.}
+\end{table}
+
+The recommendations deliberately retain named mathematical intermediate lemmas. For example, \id{recentred_rows}, \id{recentred_nodes}, and \id{coefficients_of_nodes} communicate the progression from finite identities to quantitative comparisons. Their internal transport proofs can become shorter without merging the mathematical argument into a single opaque script.\src{nodesidentity,nodesreduction}
+
+\section{Snapshot, scope, and evidence}
+\subsection{A reproducible revision}
+
+All repository findings refer to commit \id{03f1cb4ca1db4a18a1c9b70b7d5c26127a741011}. Its recorded author timestamp is December 9, 2026, 01:14:30 UTC, which is December 8 in the user's Pacific time zone. The paper uses the latter date on its cover. The repository root pins \id{leanprover/lean4:v4.32.0}; its Lake manifest pins mathlib to \id{81a5d257c8e410db227a6665ed08f64fea08e997}.\src{snapshot,toolchain,lakefile,manifest}
+
+The requested directory is the embedded iPRA development. The separate \filepath{grh/Lean/grh} project is not the subject of this review. The reviewed README describes a target of type
+\begin{Lean}
+Prf PRAAx [] RiemannIPRA.GRH
+\end{Lean}
+and explicitly states that a closed, hypothesis-free declaration of this type has not yet been supplied. Its report branch ends in a receiver requiring four finite-mesh floor inputs. The proposals here do not discharge those inputs or certify the mathematical claim of GRH.\src{grhreadme,meshgoal}
+
+The whole scoped source tree was counted and scanned, but this was not a line-by-line review of all 490,609 lines. Detailed review was concentrated on the concrete declaration families cited below, with shared Core and Analysis modules inspected to determine whether the proposed abstraction already exists. Recent path history was also examined to avoid recommending completed work. The supporting source manifest, import graph, declaration index, and history metadata make the coverage explicit.
+
+\subsection{Source census}
+
+The census uses tracked \id{.lean} files under the exact requested directory. It checks that this tracked scope matches HEAD, hashes the bytes of each file, and records physical lines, blank lines, source declaration headers, ordinary import statements, and selected token occurrences. Nested block comments, line comments, and strings are masked for lexical code counts while newlines are preserved. The script is a source scanner, not a Lean parser; its results do not include declarations generated by commands such as \id{ipra_subst}. Counts of \id{ipra_*} are token stems, so punctuation variants such as \id{ipra_le} and \id{ipra_le!} share a count.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Family & Lean files & Physical lines & Lines after masking\,\footnotemark \\
+\midrule
+Arithmetic & 138 & 21,312 & 16,656 \\
+Certificates & 29 & 4,777 & 3,564 \\
+ChangedLevel & 61 & 9,088 & 7,438 \\
+Characters & 128 & 21,713 & 17,146 \\
+Completion & 344 & 72,925 & 49,825 \\
+Contours & 379 & 64,260 & 54,953 \\
+Disk & 134 & 20,591 & 17,545 \\
+Euler & 137 & 20,067 & 16,702 \\
+Evaluators & 452 & 72,231 & 60,081 \\
+HeckeColength & 311 & 43,244 & 35,542 \\
+Perron & 73 & 13,044 & 11,193 \\
+Primes & 514 & 86,136 & 72,421 \\
+Terminal & 259 & 41,221 & 32,350 \\
+\midrule
+Total & 2,959 & 490,609 & 395,416 \\
+\bottomrule
+\end{tabular}
+\caption{Measured inventory at the pinned revision; reproduced by the included source-census script.}
+\end{table}
+\footnotetext{Nonempty lines remaining after comment and string masking. This is a lexical measure, not a count of Lean commands or proof terms.}
+
+The median file has 144 physical lines, the 90th percentile has 276, and the maximum is 1,111. Only 39 files exceed 500 lines. These measurements suggest that the main problem is repeated patterns across a large collection of small modules, rather than a handful of enormous files. They do not justify indiscriminately merging modules: separate dependency and mathematical boundaries can be valuable.
+
+The source graph has 7,577 direct import edges, including 5,604 between modules inside the reviewed GRH directory. The largest internal transitive dependency set contains 1,379 other GRH modules, for \id{RetainedMeshFloorGoal}. These are graph counts; they neither include the full external import closure nor predict parallel build time. Moving a helper to a highly shared lower layer deserves care even when the source diff is small.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/source_profile.pdf}
+\caption{Physical source size by family. Completion is highlighted because much of the latest maintenance and the interface proposals concern that family. The figure measures source, not build cost.}
+\end{figure}
+
+The README's 2,911-module total and 296-module Completion count lag the checked-out tree by 48 files. The other family counts agree with this census. Documentation counts should be regenerated, or replaced by links to generated inventories, so that later reviews do not inherit an obsolete baseline.\src{grhreadme}
+
+\subsection{What the checks establish}
+
+The abbreviation patch passed a forward \id{git apply --check}. In a temporary copy, all five abbreviated theorem result types were expanded textually and compared as token sequences to the original signatures. The moved abbreviations themselves match, and the proof bodies are identical after masking comments and strings. No repository file was modified. These checks establish a narrow, reproducible source property; they do not establish elaborated-type equality or successful kernel checking.
+
+No Lean compiler or Lake executable was available in the environment. Consequently, no candidate proof was compiled and no wall-time, memory, heartbeat, or proof-object measurement was obtained. The archive distinguishes the patch that passed static checks, uncompiled candidate proofs, uncompiled expected-type fixtures, and measurements obtained by the source census.
+
+The scanner found no literal \id{sorry}, \id{admit}, or \id{native_decide} tokens after masking in the scoped GRH sources. This is not an axiom audit. Dependencies, generated declarations, and ordinary theorem parameters must be inspected by different checks. The repository already contains the appropriate library-wide axiom-checking module.\src{axioms}
+
+\FloatBarrier
+\section{The logical boundary a refactoring must preserve}
+\subsection{Three different kinds of equality}
+
+The development works with syntax as data. A term \id{a : PTm n} is an encoded arithmetic expression with $n$ free variables. A formula \id{φ : Fm PTm n} is an encoded object-language statement. A derivation of \id{Γ ⊢[PRAAx] φ} is the intended mathematical artifact. This creates three distinct situations that can look deceptively similar in short Lean code.\src{basic,quotient,standardgaussian}
+
+\begin{enumerate}
+\item \textbf{Equality of syntax in Lean.} An equation such as substitution commuting with \id{sampleData} is a Lean equality between encoded terms. It is often proved by \id{simp}, by a constructor argument, or by the existing \id{ipra_subst} command.
+\item \textbf{Provable equality inside iPRA.} An expression such as \id{Γ ⊢[PRAAx] a ≐ b} requires an object derivation. Pair projection, congruence, arithmetic, and bounded sums are handled by the library's object-level lemmas and tactics.
+\item \textbf{Equality in a standard-model interpretation.} A statement such as \id{readRational a e = readRational b e} concerns ordinary Lean real numbers. Soundness maps suitable object derivations to such statements. This direction does not provide a general method for turning a semantic identity back into an object proof.
+\end{enumerate}
+
+The distinction explains why a recommendation to replace all manual arithmetic by ordinary Mathlib automation would be incomplete. The required output is an object derivation, not merely a theorem about a chosen interpretation. At the same time, the use of Mathlib by a proof-producing tactic is not inherently a problem: the library already supplies a justified bridge for algebra.\src{quotient}
+
+In \id{Core/Quotient.lean}, \id{Q Γ} is a quotient by \emph{provable} equality under $\Gamma$. Its \id{Q.exact} theorem has the shape
+\begin{Lean}
+Q.mk Γ s = Q.mk Γ t → Γ ⊢[PRAAx] s ≐ t
+\end{Lean}
+The equality being reflected is therefore in a quotient whose relation already is object provability. The standard-model relation is not being substituted for provability. Reusing the established ring and Gaussian interfaces preserves that design; inventing an undocumented reverse semantic translation would change it.\src{quotient}
+
+\subsection{Hypotheses are part of the result}
+
+An axiom profile alone does not determine a theorem's strength. A declaration can acquire an extra ordinary Lean premise without gaining any axiom dependency. Similarly, changing the conclusion from the literal GRH sentence to a more convenient surrogate can leave \id{#print axioms} unchanged. A review of simplification must therefore preserve the complete elaborated type: theory, object context, encoded conclusion, quantifier order, explicit and implicit parameters, and all proof premises.\src{axioms,meshgoal}
+
+The project's standard axiom allowance is \id{propext}, \id{Quot.sound}, and \id{Classical.choice}. These are dependencies of the Lean metatheory; their appearance in a proof of an embedded derivation does not automatically add a classical inference rule to iPRA. Conversely, passing the allowance does not prove that the intended endpoint has no mathematical hypotheses. The official Lean documentation likewise separates checking a proof term from understanding its statement and provides \id{#print axioms} to expose transitive axiom dependencies.\src{axioms,leanvalidation}
+
+For this review, preservation of a public theorem means the old type remains accepted. A smaller internal theorem may be introduced, but the old interface should initially be retained as a wrapper. A data abstraction must compute the same existing programs and formulas. It must not replace canonical computed data by arbitrary fields or hide unresolved analytic premises.
+
+\section{What is already simplified}
+
+The recent history changes the appropriate recommendation. H121, H122, and H123 have already replaced many manual binder, arithmetic, power, and Gaussian proof chains. Local Git diff statistics confirm the following changes; the build and signature-check claims in the commit messages were read but were not rerun for this paper.\src{h121,h122,h123}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}llllr@{}}
+\toprule
+Batch & Area & Added & Removed & Net reduction \\
+\midrule
+H121 & Block grid / node guards & 83 & 180 & 97 \\
+H122 & Chart recentring & 142 & 347 & 205 \\
+H123 & KernelNodes & 99 & 236 & 137 \\
+\midrule
+Total & Historical changes & 324 & 763 & 439 \\
+\bottomrule
+\end{tabular}
+\caption{Already incorporated reductions, not forecast savings.}
+\end{table}
+
+The code also already contains a generic quartic multiplicativity engine and its lifting wrapper, a generated substitution command, a report-contour data structure, and specialized sum tactics. Recommendations to create these facilities from scratch would miss the current state of the project. The opportunities below are specific gaps in reuse or placement.\src{quartic,subst,contour,qsum}
+
+A lexical inventory finds 5,793 \id{ipra_ring}, 3,640 \id{ipra_subst}, 2,073 \id{ipra_congr}, and 1,104 \id{ipra_enter} token stems in the GRH scope. By contrast, it finds 596 \id{sum_congr_bounded} and 260 \id{sum_index_congr} occurrences but no \id{ipra_qsum_*} token. These counts help select pilots. They are not a count of replaceable proofs: imported names, repeated references, and genuinely specialized constructions need manual assessment.
+
+The next useful distinction is between \emph{proof-body compression} and \emph{interface cleanup}. H123 has already made some representation-based proofs one line long, but the old interfaces still carry premises that are unnecessary for their new proofs. Removing repeated solver calls and exposing the minimal API can simplify the library even when it saves few additional physical lines.\src{weighted}

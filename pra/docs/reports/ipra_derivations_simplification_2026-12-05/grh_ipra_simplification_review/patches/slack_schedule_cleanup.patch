@@ -1,0 +1,52 @@
+--- a/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SlackScheduleGuard.lean
++++ b/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SlackScheduleGuard.lean
+@@ -115,12 +115,10 @@
+       slackOffset g ℓ x) q := room
+   have core := slack_guard_arith k _ q _ _ B _ _ hD hm hB hk hq
+   have h1 : Γ ⊢[PRAAx] le one q := le_trans (by ipra_le 51+4*𝔞 (lengthSum B)+𝔞 (slackOffset g ℓ x)) room
+-  have split : Γ ⊢[PRAAx] q ≐ succ (monus q one) := (eq_add_of_le h1).eqTrans (by ipra_ring)
+-  have back : Γ ⊢[PRAAx] succ (pred q) ≐ q :=
+-    (congrSucc ((congrPred split).eqTrans (pred_succ _))).eqTrans split.eqSymm
+   unfold truncationGuard
+   rw [degree_at (succ t) k x]
+-  exact le_congr (.eqRefl _) (congrAp2 powF (congrMul (.eqRefl _) back.eqSymm) (.eqRefl two)) core
++  ipra_rw [← Common.pos_of_one_le h1]
++  exact core
+ 
+ /-! ### The guard on the schedule -/
+ 
+@@ -151,15 +149,13 @@
+       (quo (horizon (demand (constantCap c) (taylorSlack (constantCap c) g ℓ)) T P (succ t) x) (num 5)) := by
+   let D := demand (constantCap c) (taylorSlack (constantCap c) g ℓ)
+   refine .orE (lt_or_le (succ t) T) ?_ ?_
+-  · have step : (lt (succ t) T :: Γ) ⊢[PRAAx] horizon D T P (succ t) x ≐
+-        ap3 D (succ t) (horizon D T P (succ (succ t)) x) x := horizon_step D T P (succ t) x Prf.hyp0
+-    exact le_congr (.eqRefl _) (congrAp2 quoF step.eqSymm (.eqRefl _))
+-      (slack_intermediate_room c g ℓ t (horizon D T P (succ (succ t)) x) x)
++  · ipra_rw [horizon_step D T P (succ t) x Prf.hyp0]
++    exact slack_intermediate_room c g ℓ t (horizon D T P (succ (succ t)) x) x
+   · have last : (le T (succ t) :: Γ) ⊢[PRAAx] succ t ≐ T := le_antisymm ht.wk Prf.hyp0
+     have read : (le T (succ t) :: Γ) ⊢[PRAAx] horizon D T P (succ t) x ≐ P :=
+       (horizon_index D T P x last).eqTrans (horizon_final D T P x)
+-    exact le_congr (.eqRefl _) (congrAp2 quoF read.eqSymm (.eqRefl _))
+-      (Division.le_quo_of_mul_le five_succ final.wk)
++    ipra_rw [read]
++    exact Division.le_quo_of_mul_le five_succ final.wk
+ 
+ /-- The truncation guard at every stage of the backward schedule with the constant cap `c(x)` and
+ the Taylor slack, from the lower bound `5 (52 + 4 (b₃ + b₄) + 16 c + ℓ(x)) ≤ P` on the final
+@@ -179,11 +175,9 @@
+         (inst2 (constantCap c) (var 0) (Syn.shift x))
+         (horizon (demand (constantCap c) (taylorSlack (constantCap c) g ℓ)) (Syn.shift T) (Syn.shift P)
+           (succ (var 0)) (Syn.shift x))) := by
+-  refine .allI (.impI ?_)
+-  have fs : (Γ.map Fm.shift) ⊢[PRAAx] le (num 5*(num 52+num 4*lengthSum (capAt c (Syn.shift x))+
+-      slackOffset g ℓ (Syn.shift x))) (Syn.shift P) := by
+-    simpa [Fm.shift,Syn.shift,subst_lengthSum,subst_slackOffset] using final.shift
+-  have room := slack_stage_room c g ℓ (Syn.shift T) (Syn.shift P) (Syn.shift x) (var 0) Prf.hyp0 fs.wk
++  unfold onSchedule
++  ipra_enter [ht] with [final] using [subst_lengthSum, subst_slackOffset]
++  have room := slack_stage_room c g ℓ (Syn.shift T) (Syn.shift P) (Syn.shift x) (var 0) ht final
+   exact slack_guard_of_room (constantCap c) g ℓ (var 0)
+     (horizon (demand (constantCap c) (taylorSlack (constantCap c) g ℓ)) (Syn.shift T) (Syn.shift P) (succ (var 0))
+       (Syn.shift x)) (Syn.shift x)

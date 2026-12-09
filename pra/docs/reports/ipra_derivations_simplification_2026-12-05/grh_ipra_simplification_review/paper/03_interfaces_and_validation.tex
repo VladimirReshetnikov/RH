@@ -1,0 +1,176 @@
+\section{P5: factor computed data and result formulas}
+\label{sec:computed}
+
+\subsection{Repeated report geometry}
+
+The exact-block audit identifies a ten-line chain of local definitions that occurs eleven times across six modules. It computes the same report mesh, two marks, and three final coordinates. The representative occurrence is in the result type of \code{RetainedNonprincipalMarkedGeometry.marked_geometry}, lines 76--85.\cite{geometry,duplicates}
+
+\begin{lean}
+let N := reportLeftDivisions R J y h
+let M := reportHeightDivisions R
+let lo := computedBinTable J R false
+let hi := computedBinTable J R true
+let a := RetainedLeftMarkAggregate.findMark (reportScoreBody mask chargeBody)
+  (reportScoreData J h R N chargeDenominator q hi lo) J R N
+    (reportBudget chargeBody J h R q)
+let b := findMark q J R (radiusMark J R true) (radiusMark J R false)
+let S := meshDenominator N M
+let X := leftNumerator N M a
+let U := heightNumerator J N M b
+\end{lean}
+The display wraps the long mark expression for readability. The counted source block has ten physical lines. It occurs in principal and nonprincipal marked-residue or marked-cut modules as well as grid transport. The shorter six-line prefix occurs fifteen times across ten files; those counts overlap and should not be added.
+
+The important reuse is the \emph{computed choice}. A shared definition should compute the mesh and marks from exactly the existing arguments. It should not replace them by arbitrary coordinates satisfying a new list of assumptions. The latter would change the mathematical problem and create new obligations for every caller.
+
+There are two sensible designs. A small family of reducible definitions can expose only the final denominator and two numerators. Alternatively, a Lean record of computed syntax can hold the common inputs and derived fields when they are repeatedly transported together. The record is metatheoretic packaging of terms; it is not a replacement for the existing numerical pair encoding and does not prove an object-level existence claim. Prefer the simpler definitions unless the actual clients benefit from the record's grouping.
+
+In either design, prove substitution laws alongside the new syntax. A named geometry predicate can then express the common conclusion, leaving the specific principal or nonprincipal construction hypotheses on its theorem. A public theorem may use that predicate if the project accepts a definitionally equal normalization of its type. If literal source signatures must stay frozen, retain the old theorem as a wrapper around the new internal API.
+
+This distinction is unavoidable: the repetition is in the result type, so a proof-body-only patch cannot remove it there. The useful proposal is an interface cleanup with explicit type-preservation checks, not a claim that the repeated type text can disappear without changing the written statement.
+
+\subsection{Repeated selected-level formulas}
+
+A second exact block has nine local bindings and occurs twelve times across ten Completion modules. The representative is \code{CyclotomicCompositeLevel}, lines 131--139. It computes precision, rational interval numerators and denominators, a level power, a progression modulus, and the selected prime term. The complete occurrence list is included in \code{data/selected_duplicate_blocks.json}.\cite{cyclolevel,duplicates}
+
+The surrounding theorem results often combine the selected interval row, a sum-of-two-squares equation, and two inequalities. A named selected-level formula, parameterized by the common data and the discriminant input, can centralize these expressions. Its construction should preserve every existing program, argument order, and quantitative constant.
+
+The distinct hypotheses remain outside that common formula. Exactness of polynomial division, coprimality, conductor data, supplied source rows, and monic-divisor assumptions are not interchangeable just because the conclusion has the same shape. In the latest composite-level theorem, the proof is already only a short application after a long statement. Further proof-body compression has little to offer there; the interface is the source of repetition.
+
+A shared macro that expands the nine bindings could shorten the source and centralize their textual maintenance. It would still expand the expression separately at each use, and would not by itself provide a named formula with reusable substitution, congruence, and interpretation lemmas. A named formula offers that additional interface. The macro may be useful for exposition, but its benefit should be distinguished from the formula-level abstraction. Lean macros transform syntax; successful proof checking remains about the expanded terms and statements.\cite{leanmacros}
+
+\subsection{Count all the costs}
+
+For $m$ occurrences of $B$ lines each, replaced by $C$ lines per occurrence with $H$ lines of shared definitions, laws, wrappers, and documentation, the basic source break-even condition is
+\[
+                         m(B-C)>H.
+\]
+For report geometry, the observed repeated input is $11\times10=110$ lines. For selected levels it is $12\times9=108$ lines. Neither number is an estimated saving. Keeping all local aliases after creating a record may consume nearly as much text as before. Compatibility wrappers can also outweigh the first batch's reduction.
+
+Measure the whole pilot, including changed proof bodies and new helper lemmas. Prefer the abstraction if it makes the computed choices easier to understand and keeps future additions from diverging, even when the first batch is approximately neutral in line count. Conversely, reject a layer whose only result is moving a few lines into a harder-to-read declaration or making every proof depend on a large new import.
+
+\section{P6: module boundaries that match logical use}
+
+\subsection{Import redundancy is not reduced dependency cost}
+
+The static graph finds 1,716 direct import edges across 1,173 GRH files whose target is already reachable through another direct import. This is about 22.6\% of the 7,577 direct import occurrences. Removing one such edge leaves the transitive imported-module set unchanged. It may shorten an import list; it does not, by itself, establish a faster build, lower memory use, or a smaller rebuild closure.
+
+Explicit direct imports may also document a real dependence on a symbol even if another import currently re-exports it. Automatically deleting every graph-redundant import can therefore make a module more sensitive to later import changes. Treat the CSV as a list of inspection candidates, not a deletion script. The graph also counts module reachability rather than actual declaration use. Importing a semantic module does not prove that an object derivation logically uses a semantic theorem.
+
+\subsection{Move a small general lemma to its natural owner}
+
+\code{StandardGaussianFiniteFolds} defines \code{eval_numeral} at lines 31--34. The proof is the elementary numeral-evaluation result, using zero, successor, and induction. The rest of the module belongs to a substantially richer Gaussian finite-fold reading layer. \code{HeckeColengthLocalDegree} imports it and explicitly opens \code{eval_numeral}; \code{RetainedHorizontalReportCharge} does the same.\cite{numeralplacement}
+
+Place the lemma in the lower \code{Arithmetic/Finite/StandardArithmetic} layer, or another equally small semantic arithmetic module that already provides the necessary evaluation definitions. Keep a compatibility alias in the old namespace. Then migrate clients that only need the elementary lemma to the lower import.
+
+This proposal needs actual dependency inspection. The two clients may also use tactics or declarations that happen to arrive through the old import, and alternate import paths may still reach the Gaussian module. The observed finite-fold module has fifteen direct dependents and 2,194 transitive dependents within GRH, so a broad change has substantial validation scope. These graph counts motivate a surgical pilot; they do not say that all those files use \code{eval_numeral} or that an edit necessarily rebuilds every one of them.
+
+\subsection{Split the object charge API from its semantic reading}
+
+\code{RetainedHorizontalReportCharge} has a particularly clear candidate boundary. Its definitions and object derivations extend through line 266. The standard-model theorem \code{read_chargeArgument} begins at line 268; \code{charge_enclosure}, beginning at 276, relates the computed numerators and denominator to a real logarithm. The latter proof uses ordinary real analysis and semantic evaluation.\cite{charge}
+
+Create a lower module for the computed charge terms and object proofs, and an extension module for their standard-model reading. The old module can import both as a compatibility facade. Callers such as \code{RetainedHorizontalChargePayment} and \code{RetainedHorizontalDiskCenterCount} should be examined for migration to the lower API; \code{RetainedHorizontalExactChargeBudget} uses the semantic enclosure and belongs with the extension.
+
+The goal is to make the dependency correspond to what a caller needs. The mixed module currently has six direct and 232 transitive GRH dependents. Yet even a clean split at line 266 may fail to reduce some clients' complete dependency set because a lower prerequisite already imports another semantic reading module. The audit records an example path from \code{KernelNodesWeighted} into \code{StandardGaussianFiniteFolds} through a chain of twenty-six import edges. The full before-and-after closure must be measured, not assumed from the new filenames.
+
+\subsection{Preserve the current Completion boundary}
+
+The existing convention that other GRH families do not import Completion holds in the inspected graph. There are zero direct edges from the other twelve families into Completion. The wider resolved graph also has no non-Completion \code{IPRADerivations} module importing a Completion module; the root aggregate is outside the graph's resolved module set. This is a valuable dependency direction to retain.\cite{completionreadme}
+
+Shared helpers intended for reuse outside Completion should be placed below it, rather than making an earlier family import the final assembly layer. Conversely, an experiment used by only two Completion clients need not immediately be promoted into Core. Ownership should reflect the theorem's mathematical generality, its dependencies, and demonstrated use.
+
+\section{P7 and P8: keep the proof language and index manageable}
+
+\subsection{A small shared layer for stable tactic helpers}
+
+The tactic modules themselves contain some repeated infrastructure. \code{Core.InductTactics} and \code{Core.RewriteTactics} both define vector-substitution helpers; an existential-elimination adapter appears in InductTactics and LogicTactics, with the latter version generalized to arbitrary syntax and theory. A small common module for these stable lemmas can reduce maintenance duplication.\cite{tactichelpers}
+
+Keep that layer narrow: kernel-level transport lemmas and neutral expression-shape operations, with domain automation above the mathematical libraries on which it depends. Do not turn it into a module that imports every tactic. Preserve old qualified names with aliases if clients or generated terms refer to them. The gain is a single maintained proof of the common operation; whether it also shortens import closures depends on the actual new graph.
+
+\subsection{Choose readable stopping points for local proofs}
+
+Recent history appropriately removes single-use aliases and unnecessary intermediate facts. That is not a reason to inline every proof. A direct term with several nested \code{eqTrans}, \code{eqSymm}, and congruence calls may be shorter in physical lines but harder to inspect than two named intermediate equations. In particular, a named fact should survive when it identifies a mathematical step, gives the elaborator useful expected type information, or marks a change of representation.
+
+The most valuable normal forms are at API boundaries: instantiate the bounded hypothesis, normalize the syntactic substitution, establish the local arithmetic or algebraic fact, and transport it back. Keeping these steps visible gives a reader a stable route through the proof. Combining them into one large generic search can hide both the hypothesis usage and the source of elaboration cost.
+
+\subsection{Generate documentation that changes with the tree}
+
+Completion now contains 344 modules. Filename-prefix groups include 94 \code{PrimeWindow*}, 85 \code{SourceCoefficientReduction*}, 28 \code{Cyclotomic*}, nine \code{Semantic*}, and six \code{KernelNodes*} files. These are lexical groups rather than a complete mathematical classification, but they provide a useful generated reading index. A directory reorganization would cause import churn; an index is a cheaper first step.
+
+The included audit can regenerate family counts and file lists from a specified checkout. Keep authored descriptions of mathematical responsibilities, and generate the mechanical counts and links beside them. A source manifest with hashes makes the report's evidence reproducible and prevents a future reader from applying its line references to a different branch head.
+
+\section{A staged refactoring program}
+
+\subsection{Stage A: freeze a baseline and land a small pilot}
+
+Begin at the pinned snapshot or deliberately update the baseline and regenerate the audit. Record the actual toolchain and Mathlib revision. Compile the original versions of the four patch targets first, so that a candidate failure can be distinguished from a pre-existing or environment-specific problem. Apply the two small patches in an isolated checkout and build the modified modules and relevant consumers.
+
+The acceptance criteria are exact unchanged public statements and definitions for this stage, successful elaboration without new warnings, and no new axiom dependencies. Any regression should be resolved in the pilot rather than hidden by globally increasing heartbeats or broadening automation. These patches are intended to evaluate existing interfaces before wider adoption, not to justify a sweeping mechanical rewrite.
+
+\subsection{Stage B: repair missing syntactic interfaces}
+
+Move a small substitution-law frontier toward its owning definitions and retain aliases for existing theorem names. Measure which binder proofs simplify as a consequence. Extend the existing normal-form policy only where it is stable. Pilot the generic schedule helper with both specialized room theorems; count the new helper and adapted clients together.
+
+This stage should still preserve the public mathematical obligations. It may change where an infrastructure law is proved or supplied, but it should not blur the difference between a syntactic compatibility theorem and an open mathematical hypothesis.
+
+\subsection{Stage C: normalize one family of public formulas}
+
+Choose either the computed report geometry or the selected-level conclusion family. State in the change description whether public signature text is frozen, normalized up to definitional equality, or preserved through explicit wrappers. Build the shared formula and its substitution laws. Adapt a few clients with different hypotheses, rather than many nearly identical clients, to test whether the interface actually captures their common structure.
+
+Do the same, separately, for the bounded-predicate frontend. A syntax-first definition and a quotation frontend solve related problems but need not be introduced together. Prefer the smaller change that removes the real duplication in the chosen family. Keep the BFm extension above Core so that the import graph remains acyclic.
+
+\subsection{Stage D: change dependency boundaries only with evidence}
+
+Move \code{eval_numeral} or split the report-charge module as a separate batch. Compare the complete resolved import closure before and after, then measure builds for a caller that uses only the lower API and one that needs the semantic extension. A successful source split that leaves the relevant closure unchanged may still improve ownership and readability; describe that outcome honestly rather than claiming a speedup.
+
+After the individual pilots succeed, expand by proof family. Stop each batch at a reviewable boundary and update the source index. Core changes with wide fan-out should not be mixed with unrelated mathematical additions; otherwise a failed build or changed obligation is harder to attribute.
+
+\section{Validation and measurement}
+\label{sec:validation}
+
+\subsection{Four kinds of preservation}
+
+\begin{enumerate}
+\item \textbf{Textual preservation.} For proof-body-only edits, compare declaration headers, definition bodies, imports, attributes, and notation changes. This is the check performed for the supplied pilot candidates, with the limitations recorded in their JSON receipts.
+\item \textbf{Elaborated type preservation.} Check the theorem types produced by Lean, including inferred parameters and all external assumptions. For a normalized formula API, a frozen old expression and the new expression should be related by a checked syntactic equality, ideally \code{rfl} when the claim is definitional equality. Merely retaining a theorem's name is insufficient.
+\item \textbf{Logical dependency preservation.} Compare the axioms used by modified declarations and the relevant endpoints. Run the existing module-origin-based audit over the integrated library. Retaining an import does not prove retaining the same logical dependencies, and removing an import does not prove removing a dependency.
+\item \textbf{Program preservation.} Keep the literal primitive-recursive programs, term encodings, and quantitative constants unchanged in a refactoring. A record of computed syntax should unfold to the existing terms. Any optimization of the represented program is a separate change requiring its own equivalence proof.
+\end{enumerate}
+
+The distinction between textual and definitional preservation is particularly important for P5. Literal old result types can be retained as wrappers; if their source is to be shortened, the acceptance criterion necessarily moves to checked equality or equivalence of the resulting formulas. Keep that choice explicit in the patch description.
+
+\subsection{Use the existing audit at the right scope}
+
+\code{#print axioms} is useful for selected declarations, but it must name the actual resulting theorem. The existing \code{#ipra_axiom_audit} enumerates constants by their defining module names under \code{IPRADerivations}, including declarations in unexpected namespaces. This is stronger than an audit based only on a naming convention. It also means that a standalone prototype module outside that prefix is not automatically included.\cite{axioms}
+
+For the generic example, inspect its printed axiom dependencies explicitly against the same allowlist or integrate it into an audited module. For a new library module, ensure the intended audit imports it; an audit of an environment that never loaded the declaration cannot inspect it. Historical mentions of \code{check_sigs.py} in commit messages are useful evidence of the author's workflow, but this report does not assume that an identically named script is a tracked executable available at the review snapshot.
+
+\subsection{Measure what the change is intended to improve}
+
+Use separate columns for the following outcomes:
+\begin{itemize}
+\item source lines and characters, including new helper modules and compatibility wrappers;
+\item the exact theorem type and primitive-recursive program terms;
+\item clean build time for a specified target and environment;
+\item incremental build time after a specified edit;
+\item peak resident memory, with the same job count and available memory;
+\item generated environment or proof-expression size, if measured by a defined tool;
+\item exported certificate size or checking time, only if an actual certificate exporter is being used.
+\end{itemize}
+
+The last two should never be inferred from a source diff. A macro can replace a hundred lines by one command while expanding to essentially the same proof. A generic theorem may reduce repetition in checked terms by reusing a constant, yet its elaboration can incur new type inference or reduction work. A tactic can make the source clearer and slower to elaborate. These are empirical tradeoffs, not reasons to reject automation categorically.
+
+For performance comparisons, use the same pinned compiler, dependency cache, target, and job configuration. Build dependencies before timing single-file elaboration. Record whether the measured build is cold, warm, or incremental and which output was invalidated. Measure a real client that imports the new interface; timing an isolated tiny example does not establish a project-wide benefit. Repeat only when run-to-run variability affects the conclusion or when a concrete regression needs explanation.
+
+\subsection{Useful failure diagnostics}
+
+If a binder rewrite fails, inspect the exact shifted formula and the carried context before adding arbitrary simplification lemmas. If a transport rewrite fails, check direction and the positions of changing arguments. If Gaussian code equality fails, inspect canonicality and representation obligations. If power normalization fails, keep large numerals symbolic or provide the existing exact bridge. If a module split fails, inspect transitive notation, tactic, and instance availability as well as explicit theorem names.
+
+These diagnostics keep the repair aligned with the abstraction that failed. Enlarging a global simplifier or increasing a file-wide resource limit may make an individual attempt pass while leaving the underlying interface problem in place.
+
+\section{Recommended next batch}
+
+The first batch should compile and evaluate the supplied six proof-body changes, preserving their current theorem interfaces. A successful pilot would justify a targeted pass over the additional residue, binder, and tuple candidates in this paper. In parallel, give new syntactic definitions their substitution laws at the owning module and prevent another schedule variant from copying the endpoint/interior proof.
+
+The next larger experiment should choose one of the two repeated public-formula families and make its preservation criterion explicit. Bounded syntax deserves a separate pilot because it changes the source of truth for predicates and has a real layering constraint. Import restructuring should follow concrete API use and measured closure changes.
+
+This program addresses the current source rather than a hypothetical earlier version. It recognizes the substantial cleanup already achieved, retains the exact embedded derivability problem, and makes each additional abstraction earn its place through a small, reviewable example.

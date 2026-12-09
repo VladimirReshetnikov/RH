@@ -1,0 +1,29 @@
+{
+  "repository": "https://github.com/VladimirReshetnikov/RH",
+  "ref_requested": "main",
+  "commit": "03f1cb4ca1db4a18a1c9b70b7d5c26127a741011",
+  "root_tree": "e650029139f579fed3e64cbc8748906ec0c29f77",
+  "scope": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH",
+  "date_of_review": "2026-12-08",
+  "retrieval": "GitHub connector branch metadata, immutable contents listing and recursive subtree listings (not truncated); selected source blobs retrieved by commit; local git clone unavailable",
+  "lean_files": 2959,
+  "git_blob_bytes": 27831296,
+  "family_trees": {
+    "Arithmetic": "8a7f59fa5bedfaa761c1905b737cbf7628492d95",
+    "Certificates": "9a5d3c8adb726e496f6c296c2be08e4ddb3cd08d",
+    "ChangedLevel": "7987146003780c862ec1d2652f358a7303854522",
+    "Characters": "4aa595e16dbf982a91978d1b649210ba9144277c",
+    "Completion": "95eaf55dc7f64551206f753a482d53c1e78f3bc1",
+    "Contours": "09ebca4fbc7ac37950dcfb4a38434b47dbf8dafd",
+    "Disk": "c7fc61c984a3c91e537f36156d65467f8cce8a3d",
+    "Euler": "d037fa44b2c178dfaa595e1495ff9682436def05",
+    "Evaluators": "cfcb85b2b3a6e0ed59a936586bfbd45c30ba1af7",
+    "HeckeColength": "a0fa9cfb81a64045014ceaa3da1c9fd8c456a835",
+    "Perron": "c658d2aad4388659a33e621c6d3b93d319f47426",
+    "Primes": "945e65dd8f5fe93debdc3a9921ba85240bb6e9bf",
+    "Terminal": "07f3d70b773fdc64c07dd238e71fa71b990c0b22"
+  },
+  "sample": "13 largest Lean blobs (one per family), 8 targeted additional files; 12,529 physical lines; counts of lexical words include comments; not a representative random sample",
+  "lean_build_executed": false,
+  "patches_applied_to_repository": false
+}

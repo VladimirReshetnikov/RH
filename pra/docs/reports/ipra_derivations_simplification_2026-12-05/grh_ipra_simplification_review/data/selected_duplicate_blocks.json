@@ -1,0 +1,118 @@
+[
+  {
+    "name": "marked_geometry",
+    "source": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Contours/Residues/RetainedNonprincipalMarkedGeometry.lean",
+    "first": 76,
+    "last": 85,
+    "line_count": 10,
+    "occurrences": 11,
+    "files": 6,
+    "snippet": "let N := reportLeftDivisions R J y h\nlet M := reportHeightDivisions R\nlet lo := computedBinTable J R false\nlet hi := computedBinTable J R true\nlet a := RetainedLeftMarkAggregate.findMark (reportScoreBody mask chargeBody)\n(reportScoreData J h R N chargeDenominator q hi lo) J R N (reportBudget chargeBody J h R q)\nlet b := findMark q J R (radiusMark J R true) (radiusMark J R false)\nlet S := meshDenominator N M\nlet X := leftNumerator N M a\nlet U := heightNumerator J N M b",
+    "locations": [
+      {
+        "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Contours/Residues/RetainedNonprincipalGridTransport.lean",
+        "line": 252
+      },
+      {
+        "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Contours/Residues/RetainedNonprincipalMarkedCut.lean",
+        "line": 348
+      },
+      {
+        "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Contours/Residues/RetainedNonprincipalMarkedGeometry.lean",
+        "line": 76
+      },
+      {
+        "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Contours/Residues/RetainedNonprincipalMarkedResidue.lean",
+        "line": 72
+      },
+      {
+        "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Contours/Residues/RetainedNonprincipalMarkedResidue.lean",
+        "line": 134
+      },
+      {
+        "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Contours/Residues/RetainedNonprincipalMarkedResidue.lean",
+        "line": 198
+      },
+      {
+        "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Contours/Residues/RetainedPrincipalMarkedCut.lean",
+        "line": 464
+      },
+      {
+        "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Contours/Residues/RetainedPrincipalMarkedResidue.lean",
+        "line": 62
+      },
+      {
+        "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Contours/Residues/RetainedPrincipalMarkedResidue.lean",
+        "line": 114
+      },
+      {
+        "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Contours/Residues/RetainedPrincipalMarkedResidue.lean",
+        "line": 163
+      },
+      {
+        "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Contours/Residues/RetainedPrincipalMarkedResidue.lean",
+        "line": 211
+      }
+    ]
+  },
+  {
+    "name": "cyclotomic_selected_level_lets",
+    "source": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/CyclotomicCompositeLevel.lean",
+    "first": 131,
+    "last": 139,
+    "line_count": 9,
+    "occurrences": 12,
+    "files": 10,
+    "snippet": "let k := piPrecision s x\nlet U := integralNumerator s x t D (FinalLevelPiBracket.denominator k)\nlet V := integralDenominator s x t (FinalLevelPiBracket.numerator k)\nlet E := levelPower (fullCount s.leftModulus x)\nlet W := windowWidth s x t\nlet Q := progressionModulus s.leftModulus s.twist x\nlet p := selectInterval Q (roundUp U V E) (upper U V E W)\nlet A := integralNumerator s x t D (FinalLevelPiBracket.piDen j)\nlet B := integralDenominator s x t (two*FinalLevelPiBracket.piNum j)",
+    "locations": [
+      {
+        "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/CyclotomicCompositeLevel.lean",
+        "line": 131
+      },
+      {
+        "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/CyclotomicExactLevel.lean",
+        "line": 140
+      },
+      {
+        "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/CyclotomicFactorPrimeExact.lean",
+        "line": 212
+      },
+      {
+        "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/CyclotomicFactorPrimeExact.lean",
+        "line": 243
+      },
+      {
+        "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/CyclotomicProgramCyclotomicLevel.lean",
+        "line": 115
+      },
+      {
+        "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/CyclotomicProgramDivisorLevel.lean",
+        "line": 99
+      },
+      {
+        "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/CyclotomicRowsDivisorLevel.lean",
+        "line": 120
+      },
+      {
+        "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/CyclotomicRowsFinalLevel.lean",
+        "line": 129
+      },
+      {
+        "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SelectedLevelDiscriminant.lean",
+        "line": 185
+      },
+      {
+        "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SelectedLevelDiscriminant.lean",
+        "line": 228
+      },
+      {
+        "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SelectedLevelFinalPrime.lean",
+        "line": 272
+      },
+      {
+        "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/FinalLevelCofinalPower.lean",
+        "line": 257
+      }
+    ]
+  }
+]

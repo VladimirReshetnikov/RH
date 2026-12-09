@@ -1,0 +1,40 @@
+{
+  "status": "PASS_STATIC_ONLY",
+  "lean_compiled": false,
+  "git_apply_check": true,
+  "declaration_name_set_preserved": true,
+  "moved_abbreviation_tokens_equal": true,
+  "before_lines": 827,
+  "after_lines": 801,
+  "line_reduction": 26,
+  "before_sha256": "2df43b6e441ef6e7e25eac327901ce86f365db6062d55e90114432c8b37838d7",
+  "after_sha256": "e78f319cf646fc85183ced18c3bc2035e86922de588352667ea92a1f4199eff3",
+  "targets": [
+    {
+      "name": "quart_bound",
+      "expanded_signature_tokens_equal": true,
+      "proof_body_equal_after_comment_masking": true
+    },
+    {
+      "name": "quart_mul0",
+      "expanded_signature_tokens_equal": true,
+      "proof_body_equal_after_comment_masking": true
+    },
+    {
+      "name": "quart_mul1",
+      "expanded_signature_tokens_equal": true,
+      "proof_body_equal_after_comment_masking": true
+    },
+    {
+      "name": "quart_mul2",
+      "expanded_signature_tokens_equal": true,
+      "proof_body_equal_after_comment_masking": true
+    },
+    {
+      "name": "quart_mul3",
+      "expanded_signature_tokens_equal": true,
+      "proof_body_equal_after_comment_masking": true
+    }
+  ],
+  "limitations": "Token expansion and body comparisons do not prove Lean elaboration, axiom parity, or unchanged elaborated constants. Compile on Lean 4.32.0 before adopting."
+}

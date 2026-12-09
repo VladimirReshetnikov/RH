@@ -1,0 +1,586 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,margin=24mm,headheight=15pt]{geometry}
+\usepackage{fontspec,amsmath,amssymb,booktabs,tabularx,array,microtype,fvextra,xcolor,hyperref,fancyhdr,enumitem,graphicx,caption}
+\setmainfont{Liberation Serif}
+\setsansfont{Liberation Sans}
+\setmonofont[Scale=0.83]{DejaVu Sans Mono}
+\definecolor{ink}{HTML}{183047}
+\definecolor{accent}{HTML}{18666F}
+\definecolor{graytext}{HTML}{52616C}
+\definecolor{codebg}{HTML}{F4F6F7}
+\hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent,pdftitle={Shortening the Dirichlet GRH Derivation Library in iPRA},pdfauthor={Technical review}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\sffamily\color{graytext}GRH IN iPRA \enspace / \enspace PROOF ENGINEERING}\fancyhead[R]{\small\sffamily\color{graytext}DEC 2026}\fancyfoot[L]{\small\sffamily\color{graytext}Static review of commit 03f1cb4c}\fancyfoot[R]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlist{leftmargin=*,itemsep=2pt,topsep=3pt}
+\usepackage{xurl}
+\urlstyle{tt}
+\newcommand{\code}[1]{\ifmmode\text{\nolinkurl{#1}}\else\nolinkurl{#1}\fi}
+\newcommand{\rev}{03f1cb4ca1db4a18a1c9b70b7d5c26127a741011}
+\newcommand{\baseurl}{https://github.com/VladimirReshetnikov/RH/blob/\rev/pra/Derivations/Lean/IPRADerivations/}
+\newcommand{\grhlink}[3]{\href{\baseurl AnalyticNumberTheory/GRH/#1\#L#2}{\code{#3}}}
+\newcommand{\corelink}[3]{\href{\baseurl Core/#1\#L#2}{\code{#3}}}
+\newcommand{\foundlink}[3]{\href{\baseurl Foundations/#1\#L#2}{\code{#3}}}
+\newcommand{\prf}{\operatorname{Prf}}
+\newcommand{\PRA}{\mathrm{PRAAx}}
+\newcommand{\judg}[2]{#1\vdash_{\PRA}#2}
+\DefineVerbatimEnvironment{lean}{Verbatim}{fontsize=\small,breaklines=true,breakanywhere=true,frame=single,rulecolor=\color{graytext!35},framesep=5pt,baselinestretch=1.02}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{R}{>{\raggedleft\arraybackslash}p{18mm}}
+\begin{document}
+\thispagestyle{empty}
+{\sffamily\small\color{accent}\bfseries TECHNICAL RESEARCH REPORT \hfill 8 DECEMBER 2026}\par
+\vspace{10mm}
+{\huge\bfseries\color{ink} Shortening the Dirichlet GRH\\Derivation Library in iPRA}\par
+\vspace{3mm}
+{\Large\color{graytext} Typed proof compression, packed-term readback,\\and compositional certificate interfaces in Lean 4}\par
+\vspace{7mm}
+\textbf{Reviewed repository:} \href{https://github.com/VladimirReshetnikov/RH/tree/\rev/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH}{VladimirReshetnikov/RH, GRH derivation subtree}\\
+\textbf{Snapshot:} \texttt{\rev}\par
+\vspace{4mm}
+\hrule height 0.6pt\vspace{5mm}
+\begin{abstract}
+The Dirichlet generalized Riemann hypothesis development in intuitionistic primitive recursive arithmetic (iPRA) is a large embedded-object-theory proof library. At the reviewed snapshot the GRH subtree contains 2,959 Lean files in thirteen families, totaling 27,831,296 source bytes. This report proposes proof-engineering refactors that preserve the literal arithmetic target, the finite certificate programs, and the conditional scope of the existing theorems. The central recommendation is to exploit the existing arity-indexed substitution, packed-vector readback, bounded Boolean reflection, and proof-producing tactic infrastructure rather than adding a second arithmetic prover. In particular, the existing theorem \code{subst_pairVector_eq} supports a principled replacement of long hand-written projection/congruence proofs. On the report branch, a single context-lifting transport theorem can replace duplicated binder assembly. Further proposals concern paired cutoffs, common-denominator cost folds, signed branches, and long continuation contracts. The accompanying exact-source patch generator specifies three pilot transformations whose matched blocks decrease from 116 to 77 physical lines (33.6\%); this is a static edit count, not a successful Lean build. The report distinguishes observed source facts, proposed transformations, and tests still required. It does not establish GRH or remove any outstanding mathematical assumption.
+\end{abstract}
+\vspace{5mm}
+\begin{tabularx}{\textwidth}{@{}XXX@{}}
+\toprule
+\sffamily\color{graytext}Inventory & \sffamily\color{graytext}Source bytes & \sffamily\color{graytext}Pilot matched lines\\
+{\LARGE\bfseries 2,959} & {\LARGE\bfseries 26.54 MiB} & {\LARGE\bfseries 116 $\to$ 77}\\
+13 module families & Git blob sizes & Uncompiled candidates\\
+\bottomrule
+\end{tabularx}
+\vfill
+{\small\color{graytext}Evidence standard: pinned GitHub sources and tree metadata; selected files examined, not a complete theorem-by-theorem audit. Lean and Lake were unavailable in the execution environment. No repository writes were performed. The archive includes LaTeX, CSV evidence, a guarded patch generator, and a reproducible audit script.}
+\newpage
+\tableofcontents
+\newpage
+\section{Executive recommendations and scope}
+The main cost of this project is not merely the number of Lean files. It is the repetition of the same 
+\emph{proof of representation correctness} around mathematical statements: read a term at a packed argument, push a substitution through its constructors, enter a bounded binder, lift a hypothesis to the new context, prove an object equality, and transport a bound. Those steps are necessary in an embedded theory. Their manual repetition is not. The desired compression is therefore \emph{factoring trusted derivation constructors}, not replacing object arithmetic by host arithmetic.
+
+The proposed order of work is as follows. All source references below are to the pinned commit; filenames without a path denote namespaces or modules named in the cited files. ``Candidate'' denotes a transformation not run through Lean in this review.
+\begin{table}[htbp]
+\centering\small
+\caption{Prioritized work packages. Risk refers to engineering and regression risk, not mathematical importance.}
+\begin{tabularx}{\textwidth}{@{}p{9mm}p{37mm}Y p{22mm}@{}}
+\toprule
+ID & Refactor & First target and intended result & Risk\\\midrule
+R1 & Reuse substitution and readback & \code{EvaluatorTable}; \code{UniqueColumnSums}; generic \code{subst_pairVector_eq} & Low--medium\\
+R2 & Factor endpoint transport & \code{RetainedCharacterPerronGRHEndpoint}; one proof of range/context entry & Low\\
+R3 & Normalize two-cutoff contracts & \code{CompletionInput}, \code{RetainedMeshFloorGoal}, \code{RetainedVertexCapGoal}; name common guards & Low--medium\\
+R4 & Reflect bounded formulas once & \code{UniqueLayer}; derive positive/negative reflection and decision from a fixed \code{BFm} & Medium\\
+R5 & Reuse certified folds & \code{RetainedHorizontalReturnedCost}, \code{TerminalFillingProductAction}; common-denominator and zero-padding principles & Medium\\
+R6 & Consolidate signed branches & \code{PrimeRemainderObservedEntryFold}, real and quartic evaluators; separate common proof from sign-specific obligations & Medium\\
+R7 & Use existing leaf automation & Selected local polynomial, congruence, weakening and induction steps & Low--medium\\
+R8 & Package continuation contracts & \code{BlockCoverPole}, \code{WideCapAssembly}; preserve every open input & Medium--high\\
+R9 & Automate inventory and equivalence audit & CI counts, declaration signatures, axiom audit, compilation and dependency measurements & Low\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The highest-confidence short-term wins are R1 and R2. The greatest potential long-term wins are R1, R4, R5, and R7, provided measured across multiple callers. A single generic lemma that discharges a recurrent 10-line proof is usually better than a complicated macro that replaces those 10 lines with one line of opaque search. The report recommends explicit parameters and proof terms at the boundaries of heavy analytic arguments, and modest tactics inside predictable subgoals.
+
+\subsection{What the review did and did not verify}
+A branch metadata read returned commit \code{03f1cb4c}; a directory listing at that exact commit confirmed thirteen subtrees. Each subtree was enumerated recursively using its Git tree SHA, and no subtree listing reported truncation. The bytes reported below are Git blob sizes, not compiled object sizes. Source files were retrieved through the GitHub connector with the same commit ref. I inspected all thirteen largest Lean blobs (one by bytes per family) at least at the level of declarations, imports, and text counts, then eight targeted additional files and several immediate dependencies. Detailed source passages were examined for the refactor cases. This is an engineering sample, biased toward large files and frontiers, not an exhaustive read of all 2,959 source files. The archive records exact paths and blob SHAs.
+
+The environment could not resolve GitHub for a local clone and had no available Lean/Lake executable. Consequently no candidate code was elaborated, no project build was performed, and no timings, actual source-wide reductions, or proof-term savings were measured. All code below marked candidate is intended for testing against the pinned snapshot. The Python text-transform self-test and synthetic audit fixture were run; they test tooling, not Lean semantics.
+
+\section{Inventory and evidence}
+\begin{table}[htbp]
+\centering\small
+\caption{Exact inventory from recursive Git tree listings. MiB = $2^{20}$ bytes; sizes rounded here only.}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Family & Lean files & Blob bytes & MiB\\\midrule
+Arithmetic & 138 & 1,166,307 & 1.11\\
+Certificates & 29 & 257,649 & 0.25\\
+ChangedLevel & 61 & 525,222 & 0.50\\
+Characters & 128 & 1,233,202 & 1.18\\
+Completion & 344 & 4,251,528 & 4.05\\
+Contours & 379 & 3,574,499 & 3.41\\
+Disk & 134 & 1,159,294 & 1.11\\
+Euler & 137 & 1,145,936 & 1.09\\
+Evaluators & 452 & 4,095,345 & 3.91\\
+HeckeColength & 311 & 2,457,787 & 2.34\\
+Perron & 73 & 744,214 & 0.71\\
+Primes & 514 & 4,906,546 & 4.68\\
+Terminal & 259 & 2,313,767 & 2.21\\\midrule
+Total & 2,959 & 27,831,296 & 26.54\\\bottomrule
+\end{tabular}
+\end{table}
+The README states 2,911 modules and 296 under Completion; all other family counts agree with the tree. The observed discrepancy is 48 Completion files. This is a harmless documentation mismatch, but a useful illustration of why inventory should be generated. Do not infer a theorem or work package has been discharged merely because the corresponding file exists. The top four families (Primes, Completion, Evaluators, Contours) account for 16,827,918 bytes, or 60.46\% of the subtree. Reducing a shared proof pattern in those families has more impact than trimming small assembly files indiscriminately.
+
+\begin{figure}[htbp]
+\centering
+\setlength{\tabcolsep}{5pt}\small
+\begin{tabular}{@{}l l r@{}}
+Primes & \textcolor{accent}{\rule{88.1mm}{5pt}} & 17.6\%\\
+Completion & \textcolor{accent}{\rule{76.4mm}{5pt}} & 15.3\%\\
+Evaluators & \textcolor{accent}{\rule{73.6mm}{5pt}} & 14.7\%\\
+Contours & \textcolor{accent}{\rule{64.2mm}{5pt}} & 12.8\%\\
+HeckeColength & \textcolor{graytext!65}{\rule{44.2mm}{5pt}} & 8.8\%\\
+Terminal & \textcolor{graytext!65}{\rule{41.6mm}{5pt}} & 8.3\%\\
+Remaining seven & \textcolor{graytext!65}{\rule{112.4mm}{5pt}} & 22.4\%\\
+\end{tabular}
+\caption{Share of source bytes, not proof complexity. The ``remaining seven'' row is aggregated.}
+\end{figure}
+
+\subsection{Large-file sample and hotspot selection}
+The 21-file sample totals 12,529 physical lines and 1,005 declaration-like textual matches. The heuristic counts lines beginning with optional visibility modifiers and a declaration keyword; it does not identify all Lean declarations or generated commands. Raw word counts include comments. They are not a theorem count, an axiom audit, or an estimate of total savings. For example, \code{have} occurs 153 times in \code{PrimeRemainderGeometricHinge}, 134 times in \code{PrimeRemainderObservedEntryFold}, 96 times in \code{HeckeColengthAverageCandidateSource}, and 92 times in \code{RetainedHorizontalReturnedCost}. These counts are leads for inspection, not instructions to remove intermediate claims: many are mathematically indispensable.
+\begin{table}[htbp]
+\centering\small
+\caption{Selected inspected hotspots. Full sample and blob hashes in \code{analysis/source_sample.csv}.}
+\begin{tabularx}{\textwidth}{@{}Yrrp{35mm}@{}}
+\toprule
+File stem & Lines & \code{have} & Promising category\\\midrule
+PrimeRemainderObservedEntryFold & 1,111 & 134 & Signed entry folds\\
+PrimeRemainderGeometricHinge & 1,086 & 153 & Bound and suffix contracts\\
+TerminalFillingProductAction & 902 & 68 & Padding, row readback\\
+QuarticCharacter & 827 & 37 & Four-component symmetry\\
+GroupAlgebra & 733 & 34 & Shift and sum templates\\
+EvaluatorTable & 674 & 27 & Packed readback and shifts\\
+RetainedHorizontalReturnedCost & 661 & 92 & Common cost fold\\
+SourceCoefficientReductionUniqueLayer & 658 & 66 & Bounded reflection\\
+RetainedPerronScalarClosureTransfer & 654 & 69 & Window/guard records\\
+SourceCoefficientReductionPivotProduct & 651 & 84 & Congruence and invariants\\
+SourceCoefficientReductionUniqueColumnSums & 633 & 64 & Packed readback\\
+HeckeColengthAverageCandidateSource & 608 & 96 & Semantic readback\\
+RetainedCharacterPerronGRHEndpoint & 497 & 31 & Repeated assembly\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Semantic constraints: what may be compressed?}
+\subsection{Four levels that must not be conflated}
+The object syntax consists of terms \code{PTm n}, formulas \code{Fm PTm n}, and derivability \code{Prf PRAAx}. At the Lean level, a derivation is a theorem inhabiting a proposition about the embedded calculus. It may be constructed by metaprogramming or by algebra in a quotient of derivable equality. A Lean theorem about a standard interpretation of a term, such as \code{termValue t e}, is different from an object derivation of an equality of terms.
+
+Four distinctions guide every edit:
+\begin{enumerate}
+\item Host definitional or propositional equality $s=t$ of \code{PTm n} objects is not the object-language formula $s\doteq t$.
+\item A derivation $\judg{\Gamma}{s\doteq t}$ is not a universal theorem about the semantic equality of the corresponding natural numbers unless a soundness theorem is applied.
+\item A Lean hypothesis of type $\judg{\Gamma}{\varphi}$ is not the same as adding $\varphi$ to the object-theory axiom set or context. A conditional proof constructor cannot be called a closed proof merely because its output has empty object context.
+\item A family parameterized in Lean by finitely many formulas or functions is not automatically a single internal iPRA universal quantification. Host iteration over syntax must not silently be promoted to an object-level reflection principle.
+\end{enumerate}
+The surrounding \href{https://github.com/VladimirReshetnikov/RH/blob/\rev/pra/Derivations/README.md}{Derivations README} makes this distinction explicit and documents the Lean kernel verification boundary. Maintain it during compression. Host uses of \code{simp}, \code{omega}, or algebra over a verified quotient are legitimate only if the produced Lean term has the required object derivation type. In particular, a shorter proof that changes a \code{Prf} hypothesis into an unproved semantic claim is not a refactor.
+
+\subsection{The actual GRH frontier}
+The \href{\baseurl AnalyticNumberTheory/GRH/README.md}{GRH README} names the target:
+\begin{lean}
+Prf PRAAx [] RiemannIPRA.GRH
+\end{lean}
+Its report branch reduces the closed object judgment to four finite mesh floors. In \grhlink{Completion/RetainedMeshFloorGoal.lean}{147}{grh_of_mesh_floors}, two \code{SourceNodeFloor} and two \code{RetainedMeshFloor} hypotheses at cutoffs $N$ and $2N$ suffice. A retained mesh floor implies the selected-root floor, then a root guard, then the slot/vertex contract. The previously conditional circle cap is a proved input in \grhlink{Completion/CompletionFrontier.lean}{65}{grh_of_floors_and_guards} through \code{RetainedVertexCapGoal.source_caps_at_cutoffs}. The four mesh-floor inputs are not proved by these assembly lemmas.
+
+The other branch is captured in \grhlink{Completion/TerminalScalarReduction.lean}{118}{TerminalScalarReduction.scalar_rows} and \grhlink{Completion/TerminalScalarReduction.lean}{165}{near_bound_of_scalar}: $T\le W+10U$ supplies a special terminal comparison and hence, with the other guards, a cofinal near-remainder estimate. The reverse lemma \code{scalar_of_terminal} yields the constant 11 under its hypotheses, not the constant 10. Thus the two statements must not be compressed into a falsely symmetric equivalence. The lattice and determinant architecture is a proposed means of deriving the scalar inequality, not a license to assume it. 
+
+In \grhlink{Completion/BlockCoverPole.lean}{1}{BlockCoverPole}, the scalar bound and source/block guards feed near rows into a staged continuation. In \grhlink{Completion/WideCapAssembly.lean}{1}{WideCapAssembly}, a radius-32 germ cap together with truncation and recentering supplies the overlap needed in a concrete pole argument. Their numerous remaining assumptions are explicit. The standard-model theorem \grhlink{Completion/SemanticForward.lean}{55}{literal_grh_iff_dirichlet_grh} states the equivalence to the usual analytic half-plane assertion with the pole exception, not an unconditional analytic or object-theory proof. I treat the repository's claim of verified classical reference mathematics as documentation, not as an independently checked result here.
+
+\begin{figure}[htbp]
+\centering\small
+\setlength{\fboxsep}{6pt}
+\fbox{\parbox{0.9\linewidth}{\textbf{Report route}\quad Four mesh floors (open) $\longrightarrow$ root/slot/vertex contracts $\longrightarrow$ uniform report receiver $\longrightarrow$ literal GRH judgment (conditional).}}\\[5pt]
+\fbox{\parbox{0.9\linewidth}{\textbf{Cofinal/continuation route}\quad $T\le W+10U$ (open), source and cutoff guards $\longrightarrow$ near remainder $\longrightarrow$ block rows/density $\longrightarrow$ staged pole argument with further germ, overlap and pole-test inputs.}}\\[5pt]
+\fbox{\parbox{0.9\linewidth}{\textbf{Semantic route}\quad Standard-model truth of literal GRH $\longleftrightarrow$ usual Dirichlet GRH. This equivalence is not an object derivation.}}
+\caption{Preserve the open inputs at the arrows. Do not replace a conditional route by a closed theorem through interface design.}
+\end{figure}
+
+\section{R1: Packed-term readback as a reusable theorem}
+\subsection{An existing abstraction that is stronger than manual projections}
+A pervasive mathematical idiom is to code several natural arguments as a single primitive-recursive pair and to read a two-variable body at a packed parameter. A right-nested pair vector with $k+1$ entries is
+\[
+ P_k(x_0,\ldots,x_k)=\begin{cases}x_0& k=0,\\
+ \langle x_0,P_{k-1}(x_1,\ldots,x_k)\rangle& k>0.
+ \end{cases}
+\]
+The final component is unpaired. In this project $\langle a,b\rangle=(a+b)^2+a$, with primitive-recursive projections using integer square root. It is important that these projections on arbitrary open terms are justified in the object calculus, rather than treated as definitional reductions of Lean pairs. \corelink{Pairing.lean}{234}{pairVector} and \corelink{Pairing.lean}{258}{pairVectorField_eq} already provide an arity-indexed abstraction and the projection proof. Moreover, \corelink{Pairing.lean}{271}{subst_pairVector_eq} proves the full readback theorem. Written mathematically, if $b$ is a term with $k+2$ variables, $p$ is a distinguished argument, and $x=(x_0,\ldots,x_k)$, then
+\[
+ \judg{\Gamma}{\bigl(b[\mathrm{var}_0,\operatorname{fields}_k(\mathrm{var}_1)]\bigr)[p,P_k(x)]
+  \doteq b[p,x_0,\ldots,x_k]}.
+\]
+This follows by host substitution composition and object congruence of $b$ in every variable. In the distinguished slot use reflexivity; in the other slots use \code{pairVectorField_eq}. The proof is already implemented. Thus the most valuable simplification is not a new theorem but a migration to this existing one. The related \code{toPR_pairVector_eq} and \code{toPR_pairVector3_eq} handle actual primitive-recursive program applications, where one first uses \code{toPR_eq}.
+
+This pattern has two benefits. First, the core proof is independent of the mathematical function being read, hence safe to reuse for high-arity coefficient and clock formulas. Second, a mismatch in variable order is detected by the final goal, rather than obscured by a long hand-written equality chain. For the right-nested representation, define the open template by placing the index in slot zero and all packed parameters in the remaining slots. This is a host-level indexing convention, not a change to the object term encoding.
+
+\subsection{Concrete pilot: three column-sum readback proofs}
+The most direct case is \grhlink{Completion/SourceCoefficientReductionUniqueColumnSums.lean}{103}{SourceCoefficientReductionUniqueColumnSums}. In this file the definitions \code{capped}, \code{increment}, and \code{shortened} represent respectively a capped exponent digit, its incremental change as a column is added, and the contribution of a shortened column, multiplied by an arbitrary body $G$. The first two bodies read data $\langle p,\langle w,\langle J,y\rangle\rangle\rangle$ and use the free index $I$. The original \code{capped_at} reads four projections into a host equality, rewrites, builds two partial pair-readback derivations, and passes five argument equalities to \code{ipra_congr}. The next theorem duplicates this pattern for \code{increment}; the three-component \code{shortened_at} repeats a shorter form.
+
+A candidate replacement for the first theorem is:
+\begin{lean}
+private theorem capped_at (p w J y I : PTm n) :
+    Γ ⊢[PRAAx] inst2 (cappedBody G) I (data p w J y) ≐
+      capped G p w J y I := by
+  simpa [cappedBody, inst2, data, pairVector, pairVectorField,
+    subst_capped] using
+    (subst_pairVector_eq (Γ := Γ) (k := 3)
+      (capped G (var 1) (var 2) (var 3) (var 4) (var 0) : PTm 5)
+      I ![p, w, J, y])
+\end{lean}
+The key indexing choice is $I$ at slot 0, followed by $p,w,J,y$ at slots 1--4. The template's argument order is deliberately not the same as the variable-index order: \code{capped G p w J y I} puts the distinguished index last. The analogous \code{increment} template is identical in variable ordering; \code{shortened} has $k=2$. The generator preserves all definitions and public theorem signatures. If the broad \code{simpa} is slow or fails, prove a host normalization equality once using \code{simp only} with \code{subst_capped}, \code{subst_pairVectorField}, \code{Syn.subst_var}, and the vector literal evaluation rules, then finish with the core theorem. Do not replace an object equality by \code{rfl}; the object projections are substantive.
+
+The exact matched blocks for these three declarations have 39 lines before and 17 lines after in the candidate generator (line wrapping in this typeset display differs), a reduction of 22 lines. This is an uncompiled proof sketch grounded in the actual source and existing theorem. No new assumption or helper module is required. This is the highest-leverage pattern for fresh Completion code because it recurs each time a coefficient buffer is packed and evaluated.
+
+\subsection{Further readback targets and a migration rule}
+\grhlink{Evaluators/Shared/EvaluatorTable.lean}{219}{EvaluatorTable.et_wcell_at} and \code{et_ser_at} contain the same triple-projection derivations for $\langle q,\langle y,t\rangle\rangle$. The following is an intermediate, deliberately conservative migration, using the core projection family directly:
+\begin{lean}
+  have field (i : Fin 3) :=
+    pairVectorField_eq (Γ := Γ) 2 ![q, y, t] (.eqRefl _) i
+  have hq : Γ ⊢[PRAAx] fstT (pairT q (pairT y t)) ≐ q := field 0
+  have hy : Γ ⊢[PRAAx] fstT (sndT (pairT q (pairT y t))) ≐ y := field 1
+  have ht : Γ ⊢[PRAAx] sndT (sndT (pairT q (pairT y t))) ≐ t := field 2
+\end{lean}
+The existing calls to congruence can then be retained initially. A more ambitious migration uses a full open-body template and \code{subst_pairVector_eq}; compare the underlying expression after normalizing only substitutions. Use the same technique on \code{SourceCoefficientReductionUniqueLayer.layer_body_at} (which already uses \code{pairVectorField_eq} for seven fields), \code{TerminalFillingProductAction}, the Euler logarithmic recurrence, and packed clock helpers. That layer module is evidence that the new idiom is already adopted in parts of the project; make it consistent rather than imposing a new encoding.
+
+Some packets are not simple right-nested vectors: \code{EvaluatorTable.regPar} has two nested branches, and other modules use \code{BoundedSyntax.pack}. Do not equate either to \code{pairVector} by notation. For an irregular but repeated tree-shaped layout, supply a small layout-specific theorem, or a host tree of projections whose interpretation is proved by induction on the layout. Keep the exact numerical pairing program and every field's position. Avoid a global conversion of packed codes: it would affect existing bounds, clocks, and certificate inputs and require mathematical equivalence proofs.
+
+\subsection{Shift and substitution lemmas: minimize boilerplate without global simp churn}
+The existing \corelink{SubstCommand.lean}{37}{ipra_subst} command synthesizes \code{subst_f} for dimension-dependent \code{PTm}, \code{ZT}, or \code{Fm} definitions. It creates a theorem marked \code{[simp]}, proving it through simplification and a vector case-split fallback. The source already uses it extensively in newer modules, including \code{TerminalFillingProductAction} and \code{SourceCoefficientReductionUniqueColumnSums}. Older code manually repeats shift-specialized proofs.
+
+For example, \grhlink{Evaluators/Shared/EvaluatorTable.lean}{183}{et_sh_tabPar} first expands the \code{tabPar} abbreviation via a \code{show} and then runs \code{simp only [shift_pairT]}. The five contiguous shifts (\code{tabPar}, \code{regPar}, \code{regKt}, \code{regKp}, \code{regKm}) can use the abbreviation in their simp sets directly, with identical theorem statements. Candidate:
+\begin{lean}
+theorem et_sh_tabPar (N q y : PTm k) :
+    Syn.shift (tabPar N q y) =
+      tabPar (Syn.shift N) (Syn.shift q) (Syn.shift y) := by
+  simp only [tabPar, shift_pairT]
+\end{lean}
+For \code{regKp}, use \code{[regKp, Syn.shift, PTm.subst_mul, subst_ap2, subst_inst2]}; for \code{regKm}, retain the monus, pair, successor, and zero substitution lemmas. The five actual candidate declarations are in the patch generator. This changes 30 matched lines to 21 without changing global simp attributes. It is the first basic pilot.
+
+For new definitions, generate the general substitution theorem once, and derive shifts by specializing the renaming/substitution function used by \code{Syn.shift}. This reduces duplicate theorem bodies and avoids choosing different simp normal forms. Before applying \code{ipra_subst} to legacy \code{subst_} proofs, check that the generated name is not already declared, that dimension-dependent implicit arguments are supported, that the declaration's visibility is correct, and that the new simp rule is not causing expensive global unfolding. The command's current use of \code{simp} (not exclusively a restricted simp set) is a reason to keep first-stage changes local.
+
+A possible future command \code{ipra_readback} should be a small elaborator around \code{subst_pairVector_eq}, not an independent proof generator. It could accept a template and an explicit vector, infer $k$, construct the theorem application, and normalize using a curated substitution simp set. On failure it must expose the unsolved mismatch; do not use unchecked casts or axioms. Implement only after a migration proves that the same recipe succeeds on enough files to justify the command's own maintenance cost.
+
+\section{R2--R3: Two-cutoff report assembly and uniform context transport}
+\subsection{Factor the duplicated range proof}
+The file \grhlink{Primes/Progressions/RetainedCharacterPerronGRHEndpoint.lean}{103}{RetainedCharacterPerronGRHEndpoint} defines two similar private theorems. \code{transfer_report_inputs} converts a uniform new test to an old test, given a reducer valid for arbitrary term dimension/context and a modulus-positivity guard. \code{grh_of_report_inputs} repeats almost the entire structural derivation but also supplies $N\ge100$ and finally calls \code{grh_of_shifted_report_certificates}. Both enter the same range implication and divisor binder, construct the same shifted context, and retrieve the same divisor constraints. This is an ideal refactor: it removes structural duplication without affecting either the arithmetic formula or the certificates.
+
+Let $U(F)$ be the literal uniform input schema, where $F(N,q)$ is an arbitrary family of object formulas. With $L=\code{largeRange}\land\code{sieveLargeRange}$, write
+\[
+ U(F)=L\to \forall q\,[q\mid m\to q\le\lfloor\sqrt N\rfloor\to F(N,q)].
+\]
+Here $N,m$ under the binder are the existing shifted expressions; this notation is expository, not a replacement definition. Suppose an external proof constructor produces $\judg{\Theta}{G(N,q)}$ from derivations of $1\le q$, $100\le N$, and $F(N,q)$, for arbitrary $k,\Theta,N,q$. Given a derivation of $U(F)$, enter its implication and binder exactly as in the original theorem. The original \code{shifted_report_modulus hd hs} yields both needed guards. Instantiate the given constructor, and discharge the three introductions. The result is a derivation of $U(G)$. In particular take $G=\code{acceptedReports}$ and apply the existing final receiver.
+
+The candidate modifies the private \code{transfer_report_inputs} reducer to accept both guards, using the already existing \code{geometry.andE₂.andE₁} and \code{geometry.andE₁}. It then replaces the body of \code{grh_of_report_inputs} by:
+\begin{lean}
+  grh_of_shifted_report_certificates
+    (transfer_report_inputs (@acceptedReports) test h reduce)
+\end{lean}
+Five private transport clients have one additional unused input \code{_hN} in their reducer lambda. Existing public statements are unchanged. No imports are added. The complete changed blocks, including these five clients, have 47 lines before and 39 after. This is the second basic pilot. The gain in lines is modest; the gain in maintenance is a single place where binder order, range conditions, shifted variable indices, and geometry projections are enforced.
+
+\subsection{Normalize the principal/retained and $N$/$2N$ product}
+The endpoint repeatedly defines formulas with the same association and two cutoffs, e.g.
+\begin{lean}
+  (principal q N N ⋏ principal q N (two*N)) ⋏
+    retained N N q ⋏ retained N (two*N) q
+\end{lean}
+Here \code{principal} and \code{retained} denote different source tests, not actual declarations. This shape appears in \code{remainingReportInputsOutsideCollars}, \code{remainingReportInputsAfterPoleAndAxisPayment}, \code{remainingReportInputsOutsideOrdinateBands}, \code{remainingReportInputsStrictLeft}, and the later fixed, four-unit, small/wide-ordinate, active, and computed-principal cases (see \grhlink{Primes/Progressions/RetainedCharacterPerronGRHEndpoint.lean}{165}{endpoint} through line 497). The existing exact \code{acceptedReports} shape is right-associated without the grouped principal pair. Distinguish these shapes deliberately. A safe second-stage abstraction is a transparent constructor for the \emph{input} shape:
+\begin{lean}
+abbrev twoCutoffInputs {k : ℕ}
+    (P R : PTm k → PTm k → PTm k → Fm PTm k)
+    (N q : PTm k) : Fm PTm k :=
+  (P q N N ⋏ P q N (two*N)) ⋏ R N N q ⋏ R N (two*N) q
+\end{lean}
+For formulas such as \code{leftMinimum q (reportJT q y) (reportLT N)} use an explicit lambda adapting the argument order. The crucial constraint is that \code{reportLT} uses the original $N$ at both evaluated cutoffs, as \grhlink{Completion/CompletionInput.lean}{1}{CompletionInput} documents. A seemingly natural replacement by $\code{reportLT}(2N)$ at the second cutoff changes the statement and is not allowed.
+
+Write a lemma taking (i) a proof constructor for the pair of principal tests, and (ii) a proof constructor for each retained test at arbitrary $y$ (or two explicit constructors if their assumptions differ). Its output is \code{acceptedReports N q}, built by the same four \code{Prf.andI} applications. Instantiate it in each receiver. Keep compatibility definitions with \code{abbrev} or old definitions whose bodies are definitionally equal to the constructor. Test the association with \code{rfl} as host syntax equality, then test all existing use sites. Do not change object conjunction association without a transport derivation: host $\land$ and object $\wedge$ are distinct.
+
+A more general \code{uniformReportFormula} abbreviation could name the repeated full binder statement in the receiver and preserve the existing theorem signatures up to definitional equality. However, \code{CompletionInput.UniformReportInput} already names the specific final input. Do not introduce a dependency cycle by importing Completion into Primes. Define a genuinely generic uniform formula in a neutral receiver module or privately in the existing endpoint, and let Completion instantiate it; otherwise keep the existing signature text. The user-facing effect is to make each extension of a paid region a one-line declaration plus a mathematical reduction, rather than a repeated block of range-entry code.
+
+\subsection{A shared cutoff guard and paired external contracts}
+\grhlink{Completion/RetainedMeshFloorGoal.lean}{125}{root_guards_of_mesh_floors} proves the two retained root guards using the same \code{CompletionInput.divisor_pos} and \code{cutoff_ge}. The second evaluation guard is discharged by a small \code{ipra_le} certificate. \grhlink{Completion/RetainedVertexCapGoal.lean}{107}{retained_reports_of_guards} proves the same $100\le2N$ by an explicit order chain. Name this once in \code{CompletionInput}:
+\begin{lean}
+theorem double_cutoff_ge :
+    divisorContext ⊢[PRAAx] le (num 100) (two*reportCutoff) :=
+  le_trans cutoff_ge
+    (le_congr (one_mul _) (.eqRefl _)
+      (mul_le_mul_right reportCutoff Common.one_le_two))
+\end{lean}
+This candidate is copied in substance from the latter checked source, with the names adapted to its proposed home. It requires confirming the necessary opens/imports in \code{CompletionInput}. It should not be generalized by strengthening the base cutoff to an arbitrary term unless the guard $100\le N$ remains explicit.
+
+For purely host-valued contract families $P(y):\mathrm{Prop}$, a simple map of pairs $P(N)\land P(2N)$ to $Q(N)\land Q(2N)$ can transport a uniform constructor supplied with the correct $y$-specific bounds. Use this for \code{RetainedMeshFloor} and \code{RetainedRootGuard}, which are external propositions about derivability; do not mistakenly construct an object conjunction when only a Lean pair of proofs is needed. Keep \code{grh_of_mesh_floors} and \code{grh_of_floors_and_guards} as readable boundary theorems. Their small size and explicit hypotheses are virtues.
+
+\section{R4: Bounded-formula reflection and guard decisions}
+\subsection{Existing checked compiler}
+\foundlink{BoundedSyntax.lean}{1}{Foundations.BoundedSyntax} is a checked compiler from arity-indexed \code{BFm n} to literal \code{Fm PTm n} and a primitive-recursive bit. Its \code{formula_subst} handles syntax substitution, \code{bit_subst} handles compiled bits, and \code{bounded_reflection}, \code{bit_cases}, and \code{bit_zero_iff} provide object derivations. The old packed backend \code{BoundedFormulas.BF} is distinct; new clients should use the arity-indexed frontend unless they genuinely need the legacy encoding. This is a finite external recursion over a fixed formula, not an internal truth predicate. It is especially appropriate for layer masks, row validity, finite report scans, and bounded searches.
+
+In \grhlink{Completion/SourceCoefficientReductionUniqueLayer.lean}{77}{SourceCoefficientReductionUniqueLayer}, the degree-layer predicate \code{sameAbove b L Q u d e} is represented by \code{aboveSyntax}, a bounded formula with nested row/column quantifiers and an equality of exponent digits. The file proves \code{above_formula} by \code{rfl}, defines \code{aboveChecker} at six variables, defines \code{aboveBit}, then manually proves \code{subst_aboveBit}, \code{above_instance}, \code{above_bit_one}, \code{above_bit_zero}, and \code{same_above_or}. This is principled already, but the pattern can be compressed.
+
+Given fixed $A:\mathrm{BFm}\ k$ and $xs:\mathrm{Fin}\ k\to\mathrm{PTm}\ n$, define the literal instantiated formula
+\[ F=(\code{formula}\ A).\code{subst}\ xs. \]
+The existing theorems give object derivations of
+\[
+ (b=1)\leftrightarrow F,\qquad (b=0)\leftrightarrow\neg F,\qquad (b=0)\lor(b=1),
+ \quad b=\code{bit}\ A\ xs.
+\]
+Therefore, by object disjunction elimination, $F\lor\neg F$ follows. The following helper (candidate, not elaborated) expresses exactly that constructive argument. It does not invoke excluded middle for arbitrary formulas.
+\begin{lean}
+theorem instantiated_bounded_decision {k n : ℕ}
+    {Γ : List (Fm PTm n)} (A : BFm k)
+    (xs : Fin k → PTm n) :
+    Γ ⊢[PRAAx] ((formula A).subst xs) ⋎ neg ((formula A).subst xs) :=
+  .orE (bit_cases A xs)
+    (.orI₂ ((bit_zero_iff A xs).iffMp Prf.hyp0))
+    (.orI₁ ((bounded_reflection A xs).iffMp Prf.hyp0))
+\end{lean}
+The branch contexts are determined by the type of \code{Prf.hyp0}. The source already uses exactly this branch pattern for \code{same_above_or}. Before adding a helper, search for an equivalent existing theorem in the reflection modules; the older backend already has \code{bf_dec}. If the arity-indexed decision helper does not exist, add it to the bounded syntax leaf, or a non-cyclic extension. Then each local \code{same_above_or} proof is simply transport along \code{above_instance}. The paired one/zero reflection theorems can also use a single normalized instance equality, rather than duplicating the formula.
+
+\subsection{Generation with an explicit boundary}
+A useful API would define a record at fixed arity containing a bounded syntax tree, its literal target formula, and the host equality proving their agreement. Instantiate the record with the argument vector; use \code{formula_subst}, \code{bit_subst}, and the decision helper to derive the positive/negative bit theorems. The record is evidence, not a new axiom: its equality field must be proved for each instance (often \code{rfl}). Make the original bit definition an abbreviation of the compiler result only when it has the same exact syntax, or prove a host equality before replacement. Do not replace a bounded test with a semantic \code{Decidable} instance for the truth of an open formula; such a test would not in general be an object-recursive term.
+
+The generator \code{ipra_subst} already has a fallback for vector equality by \code{funext} and \code{fin_cases}; try it on \code{aboveBit} before introducing another command, but do not blindly add a global \code{[simp]} rule to a legacy theorem. An optional future command could accept the fixed \code{BFm} and proof of the formula instance, produce exactly the reflection theorems by existing lemmas, and reject if normalization is not definitional. The net gain is substantial only if there are many such clients; measure the number with the audit script and verify several unrelated instances.
+
+\section{R5: Shared finite folds, not a second analysis library}
+\subsection{Common-denominator cost sum}
+A particularly good already-proved abstraction is \grhlink{Contours/Horizontal/RetainedHorizontalReturnedCost.lean}{106}{sum_cost_bound}. Its input \code{termBounds f c M x z K D} expresses for every $i<M$ a bound on the Gaussian rational term $f(i,x)$ by numerator $Kc(i,z)$ and common denominator $D$. Assuming $D\ge1$, it derives the bound for the Gaussian sum with numerator $K\sum_{i<M}c(i,z)$ and the same denominator. The source proof uses the predicate
+\[
+ P(j): \quad \left|\sum_{i<j}f(i,x)\right|\le \frac{K\sum_{i<j}c(i,z)}{D}
+\]
+where the actual norm/bound is the project's literal \code{bounded} formula, not a newly assumed real norm. It proves the zero case by the zero sum and zero radius; the successor step uses \code{bounded_sum_same}, the bounded premise at the current index, and the scalar sum recurrence. This proof is independent of the horizontal contour geometry. It is already implemented with quantifier-free induction and explicit substitution normalization.
+
+The recommended refactor is to move or copy the *generic theorem* and its companion formula to the minimal appropriate Analysis module (after checking the imports of \code{bounded_sum_same}, \code{distance_zero_iff}, \code{sum_succ}, etc.). Keep a forwarding declaration at the old path for compatibility. A neutral location is important: importing \code{RetainedHorizontalReturnedCost} into lower-level Disk, Euler, or evaluator modules merely to reuse a generic cost fold would create dependency inflation or cycles. Check actual dependency graphs before moving any declarations. Search for variants in the Analysis library first; if a stronger existing lemma subsumes this one, use it instead of copying.
+
+A domain-specific error calculus can then build on these exact lemmas:
+\begin{itemize}
+\item \emph{Common budget:} pointwise \code{bounded} at $Kc(i,z)/D$ gives \code{bounded} of the sum at $K\sum c/D$.
+\item \emph{Triangle and replacement:} if an object metric proves $d(x,y)\le a/D$ and $d(y,z)\le b/D$, derive $d(x,z)\le(a+b)/D$ through the existing distance triangle theorem, preserving denominator positivity. Use explicit equality congruence for alternative representations.
+\item \emph{Product:} from bounds $|x|\le a/D$, $|y|\le b/E$ obtain the cross-multiplied bound $ab/(DE)$ via the existing \code{bounded_product}. Preserve both denominator guards and any canonical-representation conditions.
+\end{itemize}
+Do not conflate \code{bounded}, \code{lower}, and \code{distanceBounded} or move silently between $L^1$, squared norm, and Euclidean metrics. The code's certificates are sensitive to the exact convention. For example, the adjacent \code{rounded_reciprocal_bound} proof in the same file splits on the rounded numerator spec and requires nonzero/positive denominator factors before calling \code{inverse_bound}. That nonzero reasoning is mathematical, not superfluous boilerplate. The goal is to compose verified transformations, not to erase guards.
+
+\subsection{Zero-padding and support-preserving folds}
+The \grhlink{Terminal/Filling/TerminalFillingProductAction.lean}{119}{TerminalFillingProductAction} module defines \code{fillingRadix}, \code{paddedTerm}, and \code{fillingTerm}; a candidate word below the column-specific horizon receives its proper minor product, and outside receives \code{qzero}. The private \code{padded_row} proof defines \code{tailLaw}, then inducts to show the row sum remains unchanged after padding, instantiating the induction at \code{monus M horizon}. This is a generic finite-sum extension argument of the following form. If $h\le M$ and $f_i=0$ for $h\le i<M$, then
+\[
+ \sum_{i<M} f_i\doteq\sum_{i<h}f_i.
+\]
+For the actual implementation, this is an object-language equality between coded Gaussian-rational sums, not an identity of Lean's \code{Finset.sum}. Derive it once using the same zero/canonicality conditions and bounded invariant. If the library already has the exact tail lemma, use it and remove the local induction. The natural-number \code{Core.SumTactics.ipra_sum_cut} handles \code{sumF} and vanishing suffixes, but must not be assumed to work on a Gaussian-coded sum. Inspect \code{GaussianRationalFiniteSum}, \code{GaussianRationalFubini}, and reindexing lemmas; a small adapter using the existing domain theorem is preferable to adding a second generic tactic.
+
+Possible applications include masked root folds in Contours, residue table truncation, prime-window suffix sums, and padding in the terminal tensor action. Verify the same order/index convention and precise support premise for each. For products the identity is one, not zero, and proof of canonicalization may be needed; keep those adapters separate. The common theorem is worthwhile if it replaces repeated $M-h$ induction and the proof's guarded step. It also makes the mathematical reason for extension transparent.
+
+\subsection{Invariant combinators for source coefficient reductions}
+The file \grhlink{Completion/SourceCoefficientReductionPivotProduct.lean}{83}{SourceCoefficientReductionPivotProduct} introduces \code{prefixCoefficient}, \code{rowProjection}, and \code{horizon_add/horizon_mono}; its parent law contains a nonzero support implication and equality of a top coefficient with a child coefficient at shifted degree. The subsequent proof is not just generic arithmetic: it encodes the coefficient behavior of a bordered filling polynomial. Do not abstract away the leading-row selection or change the exponent radix. Instead isolate smaller recurrent constructions:
+\begin{enumerate}
+\item a horizon monotonicity combinator for a particular horizon sequence, given the step inequality and appropriate substitution/induction data;
+\item a support lemma derived from \code{exponent_outside} and the local nonzero premise, with the exact weak/strict inequality preserved;
+\item a congruence lemma for the degree slot of a fixed multivariate template, retaining the unchanged arguments via reflexivity.
+\end{enumerate}
+For example, \code{prefix_coefficient_congr} already uses \code{ipra_congr} with three reflexive equations and the varying degree equality. The existing \code{ipra_congr!} can infer unchanged slots from the goal; test it using only the local equation and substitution lemma, but retain explicit \code{ipra_congr} in high-fan-out proofs if the inference cost is significant. This is a better investment than trying to combine the entire \code{parentLaw}/\code{childLaw} induction into a giant general metatheorem.
+
+\section{R6: Sign and finite symmetry}
+\subsection{One masked zeroth-entry proof}
+At \grhlink{Primes/Windows/PrimeRemainderObservedEntryFold.lean}{1070}{signed_zeroth_entry_at}, the file already abstracts the sign by a Lean \code{Bool}; it proves that the power of \code{entryLog} at order zero equals \code{qone} and defines a local \code{masked} congruence proof. Its two final branches differ in weight $U$, the host identity \code{shape}, and the exact body readback lemma. Both then establish \code{canonical U}, compute
+\[
+ \judg{\Gamma}{\operatorname{qmul}(U,\operatorname{power}(\ldots,0))\doteq U},
+\]
+and transport through the same mask. Factor this shared object proof immediately before the sign case split:
+\begin{lean}
+  have collapse (U : PTm n)
+      (hw : Γ ⊢[PRAAx] GaussianRationalHorner.canonical U) :
+      Γ ⊢[PRAAx] mask (fstT y) j H
+        (qmul U (power (entryLog data y) (parameter data.order y))) ≐
+        mask (fstT y) j H U :=
+    masked _ _ ((qmul_congr (.eqRefl U) atPow).eqTrans
+      (qmul_one_right U hw))
+\end{lean}
+After each existing \code{rw [..., shape]}, the branch uses \code{exact collapse U (RationalGaussianEmbedding.embed_canonical _)}. This candidate is not one of the three exact-match pilot edits. The local helper is small, and it keeps the actual positive and negative readback lemmas visible. In larger positive/negative sampled folds, promote a common result only after identifying a genuine shared invariant. A \code{Bool} parameter that merely hides two copies of the same proof under \code{cases} is not compression; abstract the mathematical common part, then provide two short adapters.
+
+\subsection{Real/quartic evaluators and cyclic indexing}
+\grhlink{Arithmetic/Gaussian/GaussianEval.lean}{1}{GaussianEval} represents a quartic value with four nonnegative components, real difference $z_0-z_2$ and imaginary difference $z_1-z_3$. The norm is the $L^1$ quantity. The nine character hypotheses (four multiplicative laws, one sum bound, four unit-value laws) recur across statements. The file already reuses the signed real evaluation \code{evP/evM} with opposite pairs $(c_k,c_{k+2})$. In \code{gauss_eval_le_norm}, two \code{absd_sum} calls and a sum addition are combined; in \code{gauss_eval_subsc} the real and imaginary pairs are handled by appropriate positive/negative lemmas. \grhlink{Evaluators/Quartic/QuarticCharacter.lean}{796}{QuarticCharacter} builds the actual multiplicativity and unit laws.
+
+A sensible intermediate abstraction is a host record with fields for the four components and their existing derivations, indexed by $\Gamma,q,t$. Add named accessors for the opposite pair; where a truly uniform identity exists, define it over \code{Fin 4}, then use \code{fin_cases} to prove the four concrete instances once. The cyclic permutation is a host operation on a four-element index, not an object induction over arbitrary complex characters. Preserve the literal multiplication law and the order of terms in each four-term convolution; if a permutation changes syntax, prove its object equality by \code{ipra_ring}. Maintain the old function signatures as wrappers passing a record with exactly the original assumptions. 
+
+An analogous two-component record can clarify signed numerator pairs, e.g. positive/negative weights. Existing examples already swap components definitionally (\code{et_tab_evM} calls \code{et_tab_evP} with the character halves swapped), so prefer these elementary symmetries to a new typeclass hierarchy. Avoid an ambitious generalization to arbitrary finite roots of unity unless the general character mathematics is needed and actually proved. The original Gaussian certificate's norm assumptions are for quartic characters, not arbitrary complex characters.
+
+\section{R7: Deploy the existing proof-producing tactics selectively}
+The Core files already contain an impressive range of automation. Introducing a new omnibus tactic would duplicate their functionality. The following targeted mapping is grounded in the source declarations and docstrings:
+\begin{table}[htbp]
+\centering\small
+\caption{Existing tools to use before writing additional tactic code.}
+\begin{tabularx}{\textwidth}{@{}p{39mm}Y p{37mm}@{}}
+\toprule
+Pattern & Existing proof-producing tactic or lemma & Suggested use\\\midrule
+Substitution through definitions & \code{ipra_subst}, general \code{subst_f}; \code{ipra_simpa_inst} & Packed bodies, shifted formulas\\
+Fixed template congruence & \code{ipra_congr}, \code{ipra_eqSubsts} & Stable, explicit transport\\
+Template-free rewriting & \code{ipra_transport}, \code{ipra_rw}, \code{ipra_congr!} & Long reflexive argument lists\\
+Entry and context handling & \code{ipra_enter}, \code{ipra_elim}, \code{ipra_scope}, \code{ipra_wk} & Bounded slot/row contexts\\
+Propositional plumbing & \code{ipra_tauto}, \code{ipra_rcases}, \code{ipra_split!} & Nested conjunctions/branches\\
+Polynomial bounds & \code{ipra_le}, \code{ipra_le!}, \code{ipra_pos}, \code{ipra_zle!} & Scalar guards and monotonicity\\
+Equations/cancellation & \code{ipra_ring}, \code{ipra_alg}, \code{ipra_cancel} & Cross-multiplied identities\\
+Bounded induction/sums & \code{ipra_qfind_at}, \code{ipra_step}, \code{ipra_sum_lin}, \code{ipra_sum_cut}, \code{ipra_fubini} & Recurrent natural sums\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\corelink{BinderTactics.lean}{1}{BinderTactics} documents entry, elimination, and quantifier-free induction helpers. \corelink{LogicTactics.lean}{1}{LogicTactics} supplies intuitionistic propositional search, controlled weakening, binder entry, and quantifier-free case reasoning. Its \code{ipra_by_contra} applies only where the formula is quantifier-free and the corresponding constructive decidability proof is available. Do not use it to derive general classical reasoning in the object theory. \corelink{RewriteTactics.lean}{1}{RewriteTactics} supplies template-free transport and equality rewriting, whereas \corelink{CongruenceTactic.lean}{1}{CongruenceTactic} is the explicit-template version. Both ultimately produce \code{Prf} derivations. \corelink{OrderTactics.lean}{1}{OrderTactics} contains an exact rational certificate search and reconstructs an object derivation; \corelink{AlgebraTactics.lean}{1}{AlgebraTactics} provides the algebraic equality and cancellation tools. \corelink{SumTactics.lean}{1}{SumTactics} is tailored to natural-number sum/product symbols, not every Gaussian or signed fold.
+
+\subsection{Concrete monotonicity example}
+In \grhlink{Primes/Windows/PrimeRemainderObservedEntryFold.lean}{134}{allowance_mono}, the current proof unfolds \code{allowance budget} and traverses eight applications of add/mul monotonicity with a single hypothesis $j\le J$. This is a prime candidate for trying a bounded-order tactic in a local import experiment:
+\begin{lean}
+  unfold allowance budget
+  ipra_le! with [h]
+\end{lean}
+It is not guaranteed that the tactic finds a certificate through nested monus, exponentiation, or opaque definitions. The existing monotonicity proof is stable and explicit; preserve it if the automatic version consumes more heartbeats or fails. Alternatively \code{ipra_le!} may discharge only the monotonicity subgoals after a few explicit \code{apply} steps. The goal is fewer proof lines without moving the mathematical burden into uncontrolled search.
+
+Likewise \grhlink{Completion/TerminalScalarReduction.lean}{118}{scalar_rows} already uses small \code{ipra_ring} identities to build four conjuncts. A candidate \code{ipra_split!} followed by the four existing proof terms may be shorter than named \code{rank}, \code{reserve}, \code{upper}, \code{lower}; but those names help audit exactly why each terminal condition holds. Keep that proof legible. Reusing \code{ipra_le!} for pure inequalities and \code{ipra_ring} for syntactic polynomial equalities is preferable to a catch-all \code{first | ...} cascade in a theorem containing the main mathematical bound.
+
+\subsection{Operational discipline}
+Use leaf tactic imports in the files that use them. The source documents several as zero-fan-out leaf modules. Importing every leaf through \code{Core.Header} or a high-fan-out umbrella may slow all 8,000-plus surrounding modules and change simp behavior. In a local experiment compare each tactic call with the original proof under the same heartbeat budget, then use the smaller stable option. Set a bounded local \code{maxHeartbeats} only when justified by a specific proof. The sampled modules include \code{PrimeRemainderObservedEntryFold} (750,000), \code{RetainedPerronScalarClosureTransfer} (520,000), and \code{WideCapAssembly} (1,600,000); these are configuration limits, not measured consumption. Do not claim build-time improvements from a source-line count.
+
+A good policy is: explicit proof-producing lemma first, restricted simplification second, named linear/order certificate third, bounded search fourth. A tactic that emits a compact, kernel-checked certificate is safe from the standpoint of theorem validity, but its elaboration time, generated proof dependencies, and future maintenance still matter. Prefer reproducible arguments that do not depend on the accidental order of simp rules or local hypotheses. Any new command should have both positive and negative tests, including a deliberately swapped field and an incorrect inequality, and must fail rather than synthesize a different goal.
+
+\section{R8: Continuation contracts without losing mathematical obligations}
+\subsection{Data versus evidence}
+The newer source is already experimenting with host records: \code{PrimeRemainderObservedEntryFold.Observation} contains a grid, length, weight/logarithm clocks, tolerance, log radius, and order. \code{PrimeRemainderGeometricHinge.Hinge} similarly groups geometry programs. These records are valuable because a long positional list of \code{PTm 1} values admits silent argument-order errors that type checking alone cannot catch. Continue this approach, but distinguish three roles:
+\begin{itemize}
+\item A \emph{data record} contains object terms and finite programs, without proof claims. It can be assembled transparently from explicit terms. It must not be confused with a new object-level encoding.
+\item A \emph{guard record} is a host proposition about a fixed data record and sequent context, containing precisely named derivations of positivity, capacity, cutoffs and range conditions.
+\item An \emph{open mathematical contract} is a named proposition for a genuinely unproved estimate, such as the scalar inequality or chart recentering. It must be visible in the theorem signature and frontier ledger. It must not be silently supplied by a default field, an opaque global hypothesis or typeclass instance.
+\end{itemize}
+Avoid a dependent structure that bundles arbitrarily many goals into an opaque witness without exposing the exact theorem hypotheses. It is acceptable to group assumptions as explicit records if there are projections, constructors and a stated equivalence to the old list of assumptions; the old public theorem can remain a thin wrapper. This is a host convenience. No object quantification over records is implied.
+
+\subsection{Case study: terminal scalar amount computation}
+The definitions \code{leftAmount}, \code{rightAmount}, and \code{lossUnit} in \grhlink{Completion/TerminalScalarReduction.lean}{60}{TerminalScalarReduction} compute the three literal quantities. \code{near_bound_of_scalar} has a hypothesis expressed as a sequence of \code{let config}, \code{u}, \code{c}, \code{N}, \code{q} definitions and repeats them in the body. A transparent local constructor returning a typed amount record (with fields \code{config}, \code{places}, \code{cutoff}, \code{conductor}, \code{logB}, \code{logDen}, \code{T}, \code{W}, \code{U}) would reduce repeated argument plumbing at call sites. First inspect the existing \code{Inputs} and near-source configuration record so no duplicate type is created. Keep a literal view lemma showing the computed fields are the current expressions. Define a named proposition \code{ScalarAtComputedPlaces} as exactly the old inequality in its old context. Prefer reusing \code{NearRowsCofinal.scalarAtCutoff} where its domain agrees, rather than creating a second meaning of ``scalar''. Do not alter the constant 10, or replace it by 11 because the latter has a converse theorem.
+
+The shared constructor can serve both the cofinal bound consumer and the continuation code, preventing disagreement over the log numerator/denominator and selected cutoff. It is only a representational refactor. The mathematical theorem proving the scalar estimate remains outstanding.
+
+\subsection{Case study: stage, endpoint, and witness groups}
+\code{BlockCoverPole.block_pole_contradiction} and \code{WideCapAssembly.wide_pole_contradiction} have long parameter lists. The former combines source guards, scalar inequalities on lifted cutoff inputs, block geometry, germs and overlap, initial/final-stage information, and a pole witness. The latter replaces overlap with wide-germ inputs, truncation and recentering; its proof instantiates five stage hypotheses using repeated \code{allOpen.wk.wk.impE Prf.hyp1}. A neutral \code{StageInputs} proof-record adapter at the stage layer could package exactly those per-stage conditions and a single checked operation for reading a stage from the schedule, leaving \code{Prf.hyp0} as the actual observation. Its theorem must carry the precise object context under two implications; it must not use unrestricted external quantification in place of the bounded object formula.
+
+For example, an old theorem with inputs $(d,g,r,t,c,h_0,i,h_T,w)$ can be left unchanged and implemented by constructing a record with named fields \code{density}, \code{germ}, \code{guards}, \code{truncation}, \code{recentring}, \code{initial}, \code{terminal}, \code{witness}. A new worker accepts that record, invokes the same existing proof constructors, and returns the old conclusion. A successful adapter proves both directions between the grouped assumptions and their previous Lean conjunction where applicable; it does not assume the field values. Reuse \code{ipra_enter} and \code{ipra_elim} to instantiate the bounded stage hypotheses. At the top-level theorem, retain \code{scalar}, \code{germs}, \code{truncation}, \code{recentring}, \code{witness}, and every remaining source/geometry guard as explicit assumptions. The benefit is readable call sites for the next 48 or 100 Completion files, not a new proof of zero exclusion.
+
+\section{Family-by-family implementation map}
+The inventory suggests two kinds of refactor: generic object derivation infrastructure and local mathematical abstractions. The table provides concrete entry points in every family. Items beyond the cases analyzed in detail are inspection targets rather than verified duplicates.
+\begin{table}[htbp]
+\centering\small
+\caption{Triage map for all thirteen families. File stems are pinned in the corresponding subtree.}
+\begin{tabularx}{\textwidth}{@{}p{23mm}p{52mm}Y@{}}
+\toprule
+Family & Inspection target & Action\\\midrule
+Arithmetic & GaussianEval, RootCount & Opposite-pair congruence, root-count guard interfaces\\
+Certificates & ModulusEndpoint & Reuse forward/backward dyadic bound adapters; preserve exponents\\
+ChangedLevel & ChangedLevelExponentPacketValidity & Shared bit/nonzero guards, projection transport between moduli\\
+Characters & GroupAlgebra & General substitution and repeated row/column sum bodies\\
+Completion & UniqueLayer, UniqueColumnSums, PivotProduct, mesh and continuation endpoints & R1--R4 and R8; pilot readback first\\
+Contours & RetainedHorizontalReturnedCost & General common-denominator sum bound; keep reciprocal guards\\
+Disk & CountedDiskPrincipalRealBand & Factor paid-region input/receiver maps, not coverage proofs\\
+Euler & RetainedVaryingEulerLogRecurrence & Arity-indexed readback and clock/requirement congruence\\
+Evaluators & EvaluatorTable, QuarticCharacter & R1 and R6; reuse real-character evaluator symmetry\\
+HeckeColength & HeckeColengthAverageCandidateSource & Separate semantic valuation/readback lemmas from object derivations\\
+Perron & RetainedPerronScalarClosureTransfer & Common window data, positivity and inverse-square guards\\
+Primes & PrimeRemainderObservedEntryFold, GeometricHinge, report endpoint & R2, R6, R7; masked fold and monotonicity templates\\
+Terminal & TerminalFillingProductAction & Generic padded-row theorem; retain column-specific rank/horizon\\
+\bottomrule
+\end{tabularx}
+\end{table}
+For the HeckeColength semantic reader, the file \grhlink{HeckeColength/Source/HeckeColengthAverageCandidateSource.lean}{50}{HeckeColengthAverageCandidateSource} contains ordinary Lean propositions using \code{termValue}, an environment $e:\mathrm{Fin}\ k\to\mathbb N$, and even \code{omega} in some semantic arguments. An object tactic is not a suitable blanket replacement there. A separate semantic readback API can factor repeated interpretations of row/column counts, padding and orbit labels. It should produce conventional Lean equalities and explicitly apply \code{naturalTerms_sound} only where the source already uses object soundness. Do not count semantic simplification as a reduction in embedded proof complexity without measuring the boundary.
+
+\section{The three pilot edits and their measurement}
+The archive's \code{scripts/make_pilot.py} has literal source blocks retrieved from three files and their proposed replacements. It checks Git blob SHA-1 before editing and rejects any missing or repeated anchor. By default it prints a unified diff. It writes only with \code{--apply}, after checking all selected files. Two groups are provided: \code{basic} (shifts and report transport), and \code{readback} (the three column-sum readbacks). They can be evaluated independently.
+\begin{table}[htbp]
+\centering\small
+\caption{Textual size of exact matched blocks, including blank lines and signatures. These are not measured post-build LOC.}
+\begin{tabularx}{\textwidth}{@{}Yrrrr@{}}
+\toprule
+Candidate & Old & New & Saved & Reduction\\\midrule
+Five evaluator shifts & 30 & 21 & 9 & 30.0\%\\
+One report transport plus five clients & 47 & 39 & 8 & 17.0\%\\
+Three column-sum readbacks & 39 & 17 & 22 & 56.4\%\\\midrule
+Total & 116 & 77 & 39 & 33.6\%\\\bottomrule
+\end{tabularx}
+\end{table}
+The three files' original full lengths are 674, 497, and 633 lines respectively (1,804 combined). If the edits compile with no extra lines, the combined total would be 1,765, a 2.16\% reduction of those files. This is a conditional arithmetic calculation, not a validated result. The targeted matched-block percentage is deliberately not extrapolated to all files. For a project this large, a small proof-preserving pilot is more useful than a speculative claim of eliminating tens of thousands of lines.
+
+The generated diff can be inspected, selectively applied, and independently verified. Exact-source guards are strict: an unrelated change to a file makes the script stop, rather than patching a moving branch. If upstream changes the relevant proof, port the candidate by hand or regenerate the anchors after reviewing the new declaration. The self-test builds tiny fixtures from the matched excerpts and verifies replacement counts and rejection on repeated application. It does not verify that the full source is present locally or that the candidate elaborates. 
+
+\section{Evaluation protocol and acceptance criteria}
+\subsection{Metrics that reflect proof engineering}
+Define $S$ as total source bytes, $L$ as physical lines, $L_c$ as nonblank lines after a documented lexical comment removal, $Z$ as deterministic gzip size of a path-framed source stream, $C$ as total cold-build time, $I$ as selected incremental-build time, and $H$ as the elaboration effort of hotspots (measured by profiling/heartbeat diagnostics at the same toolchain). Count added helpers and tactic code in the relevant scope. If a refactor replaces $m$ clones of length $a$ by calls of length $b$ plus a helper of length $h$, its net source-line savings is
+\[
+ \Delta L=m(a-b)-h.
+\]
+Its break-even condition is $m(a-b)>h$. A larger helper may still be worthwhile if it centralizes a correctness invariant; report both source and maintenance benefits. A smaller source stream need not imply a smaller compiled proof, because Lean elaboration can expand a tactic into a large term. Track \code{.olean} sizes for the touched modules, and where possible compare serialized kernel expressions with sharing accounted for. Report these separately from gzipped source. File gzip sizes individually are not the same as a single compressed stream; the audit script measures both and fixes gzip time to zero.
+
+The supplied read-only \code{audit.py} enumerates files at an exact Git revision using \code{git ls-tree} and streams blobs via \code{git cat-file --batch}. It computes bytes, deterministic gzip metrics, lexical declaration and tactic counts, a direct import edge list, in-scope fan-in and topological depth. It does not need Lean for these metrics. It treats comments and ordinary strings heuristically and recognizes a subset of Lean import/declaration syntax, so it is a navigation aid, not an axiom checker. For rigorous declaration counts, use the elaborated Lean environment. For imports, compare the parsed graph against Lake/Lean's actual module dependencies. The script was smoke-tested on a two-module synthetic Git repository; the full source-wide scan remains to be run on a local checkout.
+
+\subsection{Proof preservation and audit}
+The primary acceptance criterion is that all old public declaration types remain definitionally equal (or, for an explicitly approved API change, are connected by a checked compatibility wrapper). For a proof-only edit the simplest evidence is to keep the signature text unchanged and compile all consumers. For changed definitions, compare the elaborated type and definition body using the environment and a structural comparison with stable constant names, ignoring source positions and bound-variable names; a source hash alone is not enough. For intentional definitional abbreviations, add equality tests in Lean and verify both old and new uses. In particular preserve all finite programs that appear in \code{Prf PRAAx} types, and the literal \code{RiemannIPRA.GRH} definition. Verify statement arity, free-variable order, object context, and every guard.
+
+The repository's \href{\baseurl Checks/Axioms.lean}{Checks/Axioms.lean} imports the full library and defines \texttt{\#ipra\_axiom\_audit} using \code{Lean.collectAxioms}. It allows exactly the standard host axioms \code{propext}, \code{Quot.sound}, and \code{Classical.choice}. It rejects dependencies on \code{sorryAx} and other axioms; its source states that every declaration in an \code{IPRADerivations.*} module is checked. This is a suitable existing gate; run it before and after. Host axiom membership is not sufficient by itself: an added object-theory axiom in the formula of a target or a changed conclusion is a separate statement/trust-boundary violation. Retain the same embedded calculus and inspect new proof dependencies. No \code{sorry}, \code{admit}, unapproved axioms, or unchecked native computations may be introduced to make a patch compile.
+
+The following reproducible workflow is recommended on an isolated worktree, with the repository's pinned toolchain and dependency manifest. The root \href{https://github.com/VladimirReshetnikov/RH/blob/\rev/pra/Derivations/Lean/README.md}{Lean README} identifies Lean v4.32.0 and the root Lake library \code{IPRADerivations}. Confirm that against the actual \code{lean-toolchain} file rather than installing a different version. The commands are instructions for the user to run; they were not executed against the RH checkout here.
+\begin{lean}
+# From an RH clone, create an isolated checkout at the reviewed commit.
+git worktree add --detach ../rh-grh-pilot 03f1cb4ca1db4a18a1c9b70b7d5c26127a741011
+cd ../rh-grh-pilot
+lake env lean --version
+lake build IPRADerivations
+lake env lean pra/Derivations/Lean/IPRADerivations/Checks/Axioms.lean
+python /path/to/archive/scripts/audit.py . --out /tmp/grh-baseline
+python /path/to/archive/scripts/make_pilot.py . --group basic > /tmp/grh-basic.patch
+git apply --check /tmp/grh-basic.patch
+git apply /tmp/grh-basic.patch
+lake build IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.EvaluatorTable
+lake build IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedCharacterPerronGRHEndpoint
+lake build IPRADerivations
+lake env lean pra/Derivations/Lean/IPRADerivations/Checks/Axioms.lean
+python /path/to/archive/scripts/audit.py . --working-tree --out /tmp/grh-after-basic
+\end{lean}
+The readback group can then be tested in the same worktree (its file is disjoint) or in a fresh one:
+\begin{lean}
+python /path/to/archive/scripts/make_pilot.py . --group readback > /tmp/grh-readback.patch
+git apply --check /tmp/grh-readback.patch
+git apply /tmp/grh-readback.patch
+lake build IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionUniqueColumnSums
+lake build IPRADerivations
+lake env lean pra/Derivations/Lean/IPRADerivations/Checks/Axioms.lean
+python /path/to/archive/scripts/audit.py . --working-tree --out /tmp/grh-after-all
+\end{lean}
+If module-target syntax differs in the pinned Lake version, use the documented full-library target; a module check alone is not a substitute for the full reverse-dependency rebuild. Save logs for cold and warm builds on identical hardware and options. Do not mutate the original branch. Check any reported unused-simp-argument or unused-variable diagnostics in the modified files. If the readback normalization fails, first inspect \texttt{\#check subst\_pairVector\_eq} in that namespace and simplify its host statement explicitly; retain the old proof rather than weaken the goal. 
+
+\subsection{Acceptance matrix}
+\begin{tabularx}{\textwidth}{@{}p{39mm}Yp{29mm}@{}}
+\toprule
+Gate & Required evidence & This review\\\midrule
+Pinned source identity & Blob SHA matches, exact anchor once & Metadata obtained; tool guarded\\
+Text transformation & Self-test replacement and counts & Passed on excerpts\\
+Lean build & Touched modules and full library compile & Not run\\
+Statement preservation & Old public types unchanged or checked equivalences & Intended; not kernel tested\\
+Axioms & Existing full environment audit passes & Not run\\
+Object target/frontier & Literal GRH unchanged; all open hypotheses explicit & Design requirement\\
+Performance & Compare cold/incremental timing and heartbeat limits & Not measured\\
+Net size & Compare entire scope incl. new helpers, gzip and compiled sizes & Pilot text count only\\\bottomrule
+\end{tabularx}
+
+\section{Staged rollout and research agenda}
+\subsection{Stage A: low-risk pilot and measurement}
+Run the existing baseline build and audit. Apply the two basic edits independently if necessary. The endpoint's private reducer signature changes, but all public theorem types are intended to remain identical. Compare source diff, elaboration diagnostics and the full library. Test the readback group separately; its leverage is larger but the normalization through \code{pairVectorField} may need a restricted simp list. Accept only proofs that compile without introducing stronger hypotheses. Record actual line and gzip measurements, including any added glue required for the compiler.
+
+\subsection{Stage B: use the observed patterns to migrate selected modules}
+Prioritize the following concrete search terms in the whole-tree audit: \code{pairVectorField_eq}, \code{subst_pairVector_eq}, \code{ipra_congr}, names beginning with \code{subst_}, \code{_sh_}, repeated \code{allOpen.wk}, and repeated \code{andE₂.andE₁}. Inspect clusters with high duplication and high fan-in; the goal is not to remove each such occurrence. Select a small set of readback clients in Completion and Evaluators, then move to terminal/contour cost folds only after tests establish reuse. Use an explicit import of any needed tactic leaf rather than a large new prelude. Update the live claims ledger only for genuine proof status changes; generate module inventory separately.
+
+A useful intermediate milestone is to make new modules follow one coding idiom: define the literal term or formula, generate a substitution lemma, supply one proof of readback, and use object congruence in later arguments. Keep semantically significant estimates as named theorem statements. Add regression tests for arities 1, 2, 4, 7, and one irregular layout. For the \code{BFm} compiler, test a nested bounded universal and an existential with a shifted bound, ensuring swapped variables fail. For the shared cost fold, test zero length, singleton length, and a term with genuinely nontrivial denominator positivity.
+
+\subsection{Stage C: reduce future proof growth at the frontier}
+After the simple patterns are established, provide the stage/terminal/report record adapters described in R3 and R8. Keep neutral helper modules below their callers in the dependency DAG. Avoid centralizing rapidly changing frontier-specific types too early. The objective is to make future Completion proofs mainly about the mathematical missing inequalities and clearance arguments, not about constructing the same context and reading the same fields. This is particularly valuable at a frontier growing from 296 to 344 modules since the last documented count; the count difference is not itself evidence about which obligations are now solved.
+
+Estimate savings with measured clone counts and the break-even formula, not by multiplying the pilot percentage across the project. A refactor that removes ten lines per client at 50 clients and introduces 70 helper lines saves 430 lines; a macro that adds 300 lines for only five clients may be a net expansion. Evaluate the entire library, including code outside the GRH subtree if it is touched. Preserve stable compatibility wrappers when the change has wide fan-out.
+
+\section{Conclusion}
+The strongest simplification opportunity in this development is structural: the project has already constructed most of the reusable logical and arithmetic machinery necessary to make finite-object derivations concise. Its newest modules sometimes use this machinery, while older modules and large assembly files retain duplicated hand-written substitutions, projection proofs, and binder plumbing. The existing \code{subst_pairVector_eq}, \code{ipra_subst}, bounded syntax compiler, and rank-polymorphic transport lemmas are a better foundation for reduction than adding another large tactic layer. The three small pilot edits give an actionable, independently testable starting point. More ambitious changes to cost folds, signed branches, and continuation contracts can reduce repeated effort, provided they keep exact mathematical assumptions and finite encodings explicit.
+
+The main mathematical frontier is unaffected. A shorter conditional derivation of \code{Prf PRAAx [] RiemannIPRA.GRH} is still conditional, and a semantic equivalence still does not provide a closed object proof. The right success measure is verified source compression without hidden assumptions, together with a more transparent route for completing the remaining mathematical work.
+
+\appendix
+\section{Artifact manifest and source references}
+The primary source is \href{https://github.com/VladimirReshetnikov/RH/tree/\rev/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH}{the GRH directory at commit \code{03f1cb4c}}. The in-text links point at files/lines of that commit. The following artifacts accompany this paper:
+\begin{description}[style=nextline,leftmargin=0pt,font=\normalfont\ttfamily]
+\item[paper.tex / paper.pdf] LaTeX source and compiled report.
+\item[analysis/snapshot.json] Commit, root and family tree identities, retrieval method, scope and limitations.
+\item[analysis/family\_inventory.csv] Exact file counts and bytes per family.
+\item[analysis/source\_sample.csv] Selected source files, blob SHA, physical lines and approximate raw lexical counts; selection is family maximum plus targeted files.
+\item[scripts/make\_pilot.py] Literal three-file candidate patch generator with opt-in writing, no external dependencies. No Lean elaboration performed.
+\item[scripts/audit.py] Read-only Git snapshot/worktree inventory, gzip, import, and heuristic declaration/tactic audit.
+\item[analysis/pilot\_selftest.txt / analysis/audit\_selftest.txt] Results of the Python smoke tests, not a Lean validation log.
+\item[README.md] Archive entry point with commands, caveats, and pilot summary.
+\end{description}
+
+\textbf{Additional primary-source anchors.} For the precise APIs, read \corelink{Pairing.lean}{234}{Core/Pairing.lean} (right-nested vectors and complete readback), \corelink{SubstCommand.lean}{37}{Core/SubstCommand.lean} (command generation), \foundlink{BoundedSyntax.lean}{248}{Foundations/BoundedSyntax.lean} (bit and reflection), \corelink{LogicTactics.lean}{1}{Core/LogicTactics.lean}, and \corelink{OrderTactics.lean}{1}{Core/OrderTactics.lean}. For the frontier, consult \grhlink{Completion/RetainedMeshFloorGoal.lean}{147}{RetainedMeshFloorGoal}, \grhlink{Completion/TerminalScalarReduction.lean}{139}{TerminalScalarReduction}, \grhlink{Completion/BlockCoverPole.lean}{1}{BlockCoverPole}, and \grhlink{Completion/WideCapAssembly.lean}{1}{WideCapAssembly}. The \href{https://github.com/VladimirReshetnikov/RH/blob/\rev/pra/Derivations/README.md}{Derivations README} also points to the live \code{GRH-CLAIMS.md} ledger and the unified proof roadmap. This report did not exhaustively audit those documents or git history.
+
+\textbf{Reproducibility note.} The Python scripts require Python 3.10+ and Git for immutable-revision scanning. The paper can be compiled by \code{latexmk -lualatex paper.tex} (Liberation and DejaVu fonts; no font files distributed). All data used in tables are provided in the archive. The pinned source was read through the GitHub connector; no source files were committed, and no automated patch was uploaded to GitHub.
+\end{document}

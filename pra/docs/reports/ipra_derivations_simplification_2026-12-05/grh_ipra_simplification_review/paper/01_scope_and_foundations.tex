@@ -1,0 +1,171 @@
+\section{Findings and recommended direction}
+
+The project has already made the architectural investment that normally dominates a first simplification review: it has a substantial language for constructing proofs in its embedded arithmetic. The best immediate work is to apply that language consistently in specific remaining files. The larger opportunity is to stop re-expressing the same bounded formulas, computed parameters, and schedule arguments in neighboring modules. These are separate changes with different risks and should be evaluated separately.
+
+Three findings determine the recommendations in this paper. First, the latest source is materially more developed than a generic account based on the directory name would suggest. H116--H123 already simplify binder entry, equality transport, powers, and Gaussian arithmetic. Second, conspicuous instances of older patterns remain, including a recently added Taylor-slack schedule whose no-slack predecessor was simplified one commit family earlier. Third, some of the longest exact repetitions are in theorem result types. Removing those repetitions requires a deliberate interface normalization policy; a proof-body-only cleanup cannot accomplish it. The source and historical evidence are pinned throughout.\cite{snapshot,history,guards,duplicates}
+
+\begin{table}[htbp]
+\small
+\begin{tabularx}{\linewidth}{@{}P{.42in}P{1.65in}Y P{1.08in}@{}}
+\toprule
+ID & Proposal & Reason to do it & First experiment \\
+\midrule
+P1 & Use existing transport and binder APIs & Removes duplicated vectors, case proofs, shifts, and quotient congruence without changing formulas & Four-file patch pilot \\
+P2 & Own substitution laws locally & Prevents missing syntactic laws from leaking into mathematical interfaces & Pair-scale dependency frontier \\
+P3 & One source for bounded predicates & Avoids maintaining an \code{Fm} formula and matching \code{BFm} syntax separately & One small Smith or list predicate \\
+P4 & Share schedule room transfer & Keeps numerical budgets separate while reusing the same endpoint/interior proof & Two schedule variants \\
+P5 & Name computed data and result formulas & Centralizes repeated choices of meshes, marks, and selected levels & One family of result types \\
+P6 & Improve import boundaries & Makes small APIs available without importing unrelated reading proofs & Numeral lemma and charge interface \\
+P7 & Consolidate stable tactic helpers & Reduces duplicated infrastructure without creating an umbrella import & Vector transport helpers \\
+P8 & Generate the source index and counts & Keeps documentation aligned with rapidly growing code & Family and Completion indices \\
+\bottomrule
+\end{tabularx}
+\caption{Priorities are recommendations from source analysis, not measured performance rankings.}
+\end{table}
+
+P1 is the appropriate next maintenance batch. P2 and P4 address why similar boilerplate reappears. P3 and P5 offer more substantial source compression but need a carefully limited pilot and acceptance criteria. P6 may improve rebuild behavior, but no speedup is established by this review. P7 and P8 are small infrastructure and documentation changes with clear maintenance value.
+
+\clearpage
+\section{Scope, snapshot, and evidence}
+
+\subsection{What was inspected}
+
+The requested directory was reviewed at the observed head of \code{main}, commit \code{03f1cb4ca1db4a18a1c9b70b7d5c26127a741011}. Its committer timestamp is 9 December 2026 at 01:14:32 UTC, corresponding to 8 December at 17:14:32 Pacific time. The head commit is Batch H123. All repository links in this paper use the commit hash rather than the moving branch. The root \code{lean-toolchain}, \code{lakefile.toml}, and \code{lake-manifest.json} identify Lean 4.32.0 and the Mathlib revision on the title page. The project is a root Lake project; the requested source directory is not a separate Lake package.\cite{snapshot,buildconfig}
+
+Every \code{.lean} file in the target subtree was included in the lexical inventory. The import graph was built over all 8,144 on-disk modules beneath \code{IPRADerivations}; supporting Core, Foundations, Analysis, and selected ConciseIPRA definitions were read directly. The source reading is targeted rather than an assertion that every one of the 21,310 textual theorem or lemma declarations was audited individually. The history sample contains the latest 100 commits touching the requested subtree at the pinned revision; actual per-file changes were inspected for H116--H123. This is a bounded recent-history review, not a complete history of the repository.
+
+\subsection{Measurements and their limits}
+
+The included \code{tools/audit_grh.py} counts physical lines using \code{len(text.splitlines())}. It blanks nested block comments and line comments while preserving ordinary strings and line positions. ``Code lines'' in this paper means nonblank lines after that lexical comment stripping; it is not a count of Lean commands, proof terms, or kernel expressions. Declaration counts use a line-anchored regular expression and omit declarations introduced by command expansion. The occurrence count of a tactic is likewise textual, not a count of successful elaborations or independently simplifiable proofs.
+
+The graph resolves only modules present under the \code{IPRADerivations} namespace. Lean, Mathlib, ConciseIPRA, and the root aggregate are outside that graph's resolved universe. The output labels these external names as unresolved; that does not mean the project is missing those dependencies. Repeated-block detection uses exact whitespace-normalized windows and selected longer blocks. Overlapping windows are never summed into a claimed source saving.
+
+No Lean or Lake executable was available in the review environment. Consequently this paper makes no new build, kernel-checking, axiom-audit, elaboration-time, memory, or proof-size claim. Build results stated in commit messages remain the repository author's reported historical results. The new patch checks establish textual applicability and unchanged textual interfaces, which are useful but weaker facts. The PDF itself was compiled from the supplied LaTeX and visually inspected.
+
+\subsection{Inventory}
+
+\begin{table}[htbp]
+\centering\small
+\input{data/family_table.tex}
+\caption{Complete target-subtree inventory at the pinned snapshot. The script and file-level results are included.}
+\label{tab:families}
+\end{table}
+
+There are 436,175 nonblank physical lines, 40,759 nonblank comment-only lines, and 27,831,296 UTF-8 source bytes. The textual declaration inventory contains 30,461 entries, including 21,310 theorem or lemma declarations and 9,112 definitions or abbreviations. Generated substitution theorems are not added to those declaration totals. The median file has 144 physical lines; 686 files have at most 100 lines. The largest files are \code{PrimeRemainderObservedEntryFold.lean} at 1,111 lines, \code{PrimeRemainderGeometricHinge.lean} at 1,086, and \code{TerminalFillingProductAction.lean} at 902. These figures favor selective extraction at real abstraction boundaries over a blanket effort to create still smaller modules.
+
+The top-level README reports 2,911 files and 296 Completion modules. The inspected tree instead has 2,959 and 344: both reported figures are behind by 48, while the other twelve family counts match. A generated table can eliminate this particular form of documentation drift. The discrepancy says nothing by itself about proof correctness or the mathematical frontier.\cite{grhreadme}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{figures/family_size.pdf}
+\caption{Source volume by family. Completion is highlighted because it contains the newest work and the concrete schedule pilot. Source volume is not a build-cost profile.}
+\end{figure}
+
+\section{The proof interfaces that refactoring must preserve}
+
+\subsection{Derivability is the target interface}
+
+ConciseIPRA defines \code{Prf} as an indexed inductive proposition:
+\begin{lean}
+Prf (Ax : Theory T) : {n : ℕ} → List (Fm T n) → Fm T n → Prop
+\end{lean}
+Its constructors express intuitionistic natural deduction with equality. A context and a formula have an explicit number of free variables. Universal introduction moves to a shifted context, and equality substitution acts simultaneously on a formula and vectors of terms. The notation \code{Γ ⊢[PRAAx] φ} abbreviates a Lean proof of this embedded derivability proposition.\cite{deduction}
+
+This distinction explains much of the apparent verbosity. A Lean assumption \code{h : Γ ⊢[PRAAx] φ} is a metatheoretic proof that the object formula is derivable in a particular object context. Introducing an object quantifier is not the same operation as introducing a Lean variable. Every source simplification must preserve the object context, arity, and formula, as well as the external Lean parameters and assumptions.
+
+The phrase ``proof-producing tactic'' in this paper means that the tactic constructs a Lean proof of the appropriate proposition, including a proposition of the form \code{Prf PRAAx Γ φ}. It does not claim that an executable finite derivation tree or a primitive-recursive proof exporter has automatically been extracted from that proof. \code{Prf} is Prop-valued. Executable certificates and extraction have their own representations and correctness obligations.
+
+\subsection{Three equalities, three different jobs}
+
+\begin{table}[htbp]
+\small
+\begin{tabularx}{\linewidth}{@{}P{1.15in}P{2.0in}Y@{}}
+\toprule
+Interface & Typical form & Correct use \\
+\midrule
+Syntactic equality & \code{Syn.subst σ (f x) = f (Syn.subst σ x)} & Normalize representations, substitutions, and shifts in Lean \\
+Object equality & \code{Γ ⊢[PRAAx] a ≐ b} & Rewrite an embedded formula using derivability-preserving transport \\
+Semantic equality & Equality of interpreted values & Establish reading theorems, or feed an explicitly proved reflection/canonicality bridge \\
+\bottomrule
+\end{tabularx}
+\caption{A shorter proof is valid only when it crosses these interfaces through the required theorem.}
+\end{table}
+
+Core's quotient construction is a useful example of a legitimate crossing. \code{Q Γ} is the quotient of syntax by \emph{provable equality}, not an interpretation of terms in the standard natural numbers. \code{Q.exact} turns equality in that quotient into a derivation of the corresponding object equality. Algebraic reasoning in Lean or Mathlib can therefore be part of a correct proof of embedded derivability when this bridge is retained. It would be incorrect to replace that quotient with arbitrary standard-model evaluation and assume that semantic truth gives derivability.\cite{quotient}
+
+Gaussian rational code equality adds another distinction. The field tactics separate \code{ipra_gauss_val_eq}, which proves a value-equality relation, from \code{ipra_gauss_eq}, which derives equality of canonical codes after checking the necessary canonicality information. In \code{KernelNodesWeighted}, \code{split} uses a canonicality hypothesis on the surviving raw value \code{X}; \code{difference} has a different shape and does not require that same explicit argument. These differences are part of the formal interface, even when the displayed identities look elementary as field equations.\cite{gaussian,kernelweighted}
+
+\subsection{Semantic GRH and the object target}
+
+The README identifies the intended final target as
+\begin{lean}
+Prf PRAAx [] RiemannIPRA.GRH
+\end{lean}
+and describes the development as work in progress. It explicitly distinguishes conditional object assemblies from the standard-model equivalence in \code{SemanticForward}:
+\begin{lean}
+naturalTerms.Holds RiemannIPRA.GRH Fin.elim0 ↔ UsualDirichletGRH
+\end{lean}
+The latter does not, by itself, supply a closed object-theory derivation. This review does not reassess or claim completion of GRH; it preserves the distinction when recommending APIs. A refactoring that silently exchanges these theorem types would fail the task, regardless of how short its proof becomes.\cite{grhreadme,semantic}
+
+Completion's documented convention is also important: open mathematical inputs remain explicit, named hypotheses, and module comments state what has and has not been proved. The proposed computed-data bundles in Section~\ref{sec:computed} contain values computed from existing arguments. They are not containers that hide unproved analytic or arithmetic hypotheses. Reusing a schedule argument likewise does not identify its different numerical budgets or discharge its open inputs.
+
+\subsection{Axiom dependencies and object logic}
+
+The existing \code{Checks/Axioms.lean} audits declarations whose module origin lies under \code{IPRADerivations}. Its allowlist is \code{propext}, \code{Quot.sound}, and \code{Classical.choice}; it rejects other dependencies, including \code{sorryAx}. That is a policy about Lean's metatheory. It does not add an unrestricted classical inference rule to the embedded intuitionistic calculus. For example, Core's object-level excluded-middle and double-negation helpers require a proof that the formula is quantifier-free.\cite{axioms,logictactics}
+
+The absence of a textual \code{sorry} or \code{admit} token in the scanned subtree is only a lexical observation. It cannot replace the existing environment-level axiom audit. Equally, replacing an exact proof with native evaluation should not be treated as a free abbreviation: the resulting dependencies must satisfy the repository's existing audit policy. General Lean documentation supports auditing both proof dependencies and intended statements; this review does not import new validation requirements from a different Lean version.\cite{leanvalidation}
+
+\section{Build on the machinery already present}
+
+\subsection{Recent simplification is a measured baseline}
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Batch & Commit prefix & Files & Added & Deleted & Net removed \\
+\midrule
+H116 & \code{4b81e17} & 7 & 117 & 326 & 209 \\
+H117 & \code{2b97d88} & 6 & 131 & 285 & 154 \\
+H118 & \code{7455b06} & 6 & 88 & 179 & 91 \\
+H119 & \code{1c801aa} & 6 & 87 & 256 & 169 \\
+H120 & \code{e40bac5} & 6 & 104 & 165 & 61 \\
+H121 & \code{4c46654} & 4 & 83 & 180 & 97 \\
+H122 & \code{2d336de} & 6 & 142 & 347 & 205 \\
+H123 & \code{03f1cb4} & 5 & 99 & 236 & 137 \\
+\midrule
+Total & 46 distinct files & 46 & 851 & 1,974 & 1,123 \\
+\bottomrule
+\end{tabular}
+\caption{Actual historical source changes in the eight inspected batches. These are achieved line reductions, not forecast savings for the proposals.}
+\label{tab:history}
+\end{table}
+
+H119 replaces several dedicated shift lemmas in \code{RetainedCountedMarginBoundary} with controlled binder entry. H122 simplifies the no-slack schedule's guard proofs. H123 turns several Gaussian identities in \code{KernelNodesWeighted} into direct applications of \code{ipra_gauss_eq}. The source changes in Table~\ref{tab:history} were read as actual diffs; historical build and audit statements were not rerun.\cite{history}
+
+\subsection{Existing proof-language capabilities}
+
+\small
+\begin{longtable}{@{}P{1.35in}P{2.0in}P{2.95in}@{}}
+\toprule
+Area & Existing interface & Intended application \\
+\midrule\endhead
+Substitution & \code{ipra_subst} & Generate checked substitution laws for supported syntactic definitions \\
+Binder entry & \code{ipra_enter}, \code{ipra_elim} & Carry derivations through quantifiers and implications, then specialize bounded hypotheses \\
+Explicit transport & \code{ipra_congr}, \code{ipra_eqSubsts} & Generate argument vectors and their pointwise equality proofs together \\
+Inferred transport & \code{ipra_rw}, \code{ipra_transport}, \code{ipra_congr!} & Synthesize the relevant term or formula template \\
+Context and logic & \code{ipra_wk}, \code{ipra_rcases}, \code{ipra_tauto}, \code{ipra_scope} & Manage contexts and propositional derivations without hand-written index bookkeeping \\
+Induction & \code{ipra_qfind}, \code{ipra_induct}, \code{ipra_induct_upto} & Construct scoped induction arguments and associated syntactic templates \\
+Tuple evaluation & \code{ipra_pair_simp}, \code{ipra_eval} & Normalize tuple access and evaluation with controlled unfolding \\
+Arithmetic & \code{ipra_ring}, \code{ipra_lc}, \code{ipra_le}, \code{ipra_le!} & Prove algebraic identities and order certificates through existing reflection tools \\
+Powers & \code{ipra_pow_eq}, \code{ipra_pow_le}, \code{ipra_pow_lift}, \code{ipra_pow_chain} & Normalize power structure and construct order chains \\
+Gaussian arithmetic & \code{ipra_gauss_val_eq}, \code{ipra_gauss_rep}, \code{ipra_gauss_eq} & Keep value equality, representations, and canonical code equality distinct \\
+Metric bounds & \code{ipra_metric_chain}, \code{ipra_radius_mono}, \code{ipra_val_chain} & Assemble repeated distance, radius, and value-bound arguments \\
+Bounded formulas & \code{BFm}, \code{bounded_reflection}, \code{induction_at} & Compile fixed bounded syntax to Boolean tests and derive bounded induction through QF induction \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+These APIs live in several modules and should be imported deliberately, according to their dependencies. Their existence is not an argument for a single global tactic import. The source inventory finds 3,640 occurrences of \code{ipra_subst}, 1,104 of \code{ipra_enter}, and 5,793 of \code{ipra_ring}; it also finds 21,541 occurrences of \code{eqTrans}, 13,635 of \code{.wk}, and 22,499 of \code{Syn.shift}. The latter numbers describe representation and proof style. They are not a pool of redundant operations that can all be deleted. A two-term congruence or a single weakening can be clearer than invoking a larger tactic.\cite{coretactics,domainautomation,bounded}
+
+The recommended escalation order is: use a small existing theorem; use a deterministic existing macro; use a domain tactic with a narrow argument list; extract a generic theorem if the same reasoning repeats; introduce new metaprogramming only for the remaining repeated syntax construction. This order keeps the next maintenance batch concrete and makes failures easier to diagnose.

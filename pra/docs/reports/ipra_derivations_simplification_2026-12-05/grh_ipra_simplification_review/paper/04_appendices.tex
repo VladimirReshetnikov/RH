@@ -1,0 +1,236 @@
+\appendix
+\section{Source map for the principal proposals}
+
+All paths in this table are relative to the requested GRH directory unless a supporting path is explicitly identified. Line references refer only to the pinned snapshot; the linked bibliography provides immutable source URLs. The table is an implementation starting point, not a list of automatically safe edits.
+
+\small
+\begin{longtable}{@{}P{.38in}P{3.03in}P{2.89in}@{}}
+\toprule
+ID & Source location & Specific proposal or preserved condition \\
+\midrule\endhead
+P1 & \code{Completion/CyclotomicCompositeValues.lean}, \code{embedded_congr}, 79--84 & Use existing \code{ipra_eqSubsts}; keep two unchanged slots and one transported slot \\
+P1 & \code{Completion/CyclotomicProgramMonicLists.lean}, \code{good_congr}, 63--67 & Remove explicit singleton substitution and finite-index case proof \\
+P1 & \code{Terminal/Filling/TerminalFillingProductAction.lean}, \code{selection_transport}, 520--524 & Transport from primed to unprimed arguments using reversed equations \\
+P1 & \code{Completion/SlackScheduleGuard.lean}, 117--123, 153--162, 182--190 & Reuse predecessor, rewriting, and binder APIs already used by the no-slack guard \\
+P1 & \code{HeckeColength/Residue/HeckeColengthResidueDeterminant.lean}, 447--485 & Pilot controlled binder entry through two explicit context layers \\
+P1 & \code{Terminal/Comparison/TerminalJetResidueProducts.lean}, 49--57 and 137--144 & Pilot tuple evaluation while preserving pair encoding and projection order \\
+P2 & \code{Completion/SubstPairLemmas.lean} & Move laws gradually to owning modules; generate a missing-law frontier using existing proof generation \\
+P3 & \code{Completion/CyclotomicProgramMonicLists.lean}, 55--61; supporting \code{Foundations/BoundedSyntax.lean} & Choose one source for bounded predicates; keep the BFm extension above Core \\
+P4 & \code{Completion/ChartRecentringGuard.lean}, \code{stage_room}; \code{Completion/SlackScheduleGuard.lean}, \code{slack_stage_room} & Share only the horizon endpoint/interior argument, retaining both numerical budgets \\
+P5 & \code{Contours/Residues/RetainedNonprincipalMarkedGeometry.lean}, 76--85 & Centralize computed report geometry; eleven exact occurrences across six modules \\
+P5 & \code{Completion/CyclotomicCompositeLevel.lean}, 131--139 & Name the common selected-level formula; twelve exact occurrences across ten modules \\
+P6 & \code{Arithmetic/Gaussian/StandardGaussianFiniteFolds.lean}, 31--34 & Move elementary \code{eval_numeral} lower; retain the old name as an alias \\
+P6 & \code{Contours/Horizontal/RetainedHorizontalReportCharge.lean}, boundary at 266/268 & Split object terms/proofs from semantic reading; migrate actual lower-API clients \\
+P7 & Supporting \code{Core/InductTactics.lean}, \code{Core/RewriteTactics.lean}, \code{Core/LogicTactics.lean} & Centralize stable vector and existential transport helpers without an umbrella import \\
+P8 & \code{README.md} and \code{Completion/README.md} & Generate family/module counts and an index; retain authored mathematical summaries \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\section{Reproducing the evidence and using the archive}
+
+\subsection{Archive contents}
+
+The archive contains the following primary artifacts:
+\begin{description}[style=nextline,leftmargin=0pt,labelwidth=0pt,labelsep=0pt]
+\item[\code{grh_ipra_simplification_review.pdf}]
+The compiled paper.
+\item[\code{grh_ipra_simplification_review.tex} and \code{paper/*.tex}]
+The complete LaTeX source. Compile the main file from the archive's root directory so that relative paths resolve.
+\item[\code{tools/audit_grh.py}]
+The reproducible lexical inventory, import graph, and repetition analysis. It reads the repository without modifying it.
+\item[\code{data/}]
+File and family CSVs, declaration inventory, source hashes, import evidence, repeated blocks, and candidate validation receipts. The methodology in each artifact distinguishes lexical or graph observations from compiled facts.
+\item[\code{patches/}]
+The two experimental unified diffs and the original static-check receipts. The diffs are against the pinned commit and remain uncompiled.
+\item[\code{tools/check_candidate_patches.py}]
+A reproducible read-only check: it copies the four target files to a temporary directory, applies both patches there, and compares exact text outside the six designated proof bodies. It does not invoke Lean.
+\item[\code{examples/BackwardScheduleRoom.lean}]
+The complete candidate generic lemma discussed in Section~\ref{sec:schedule}, marked as an uncompiled prototype.
+\item[\code{provenance/}]
+The scoped recent-history evidence and snapshot metadata. Commit messages are historical reports, not newly reproduced build logs.
+\item[\code{figures/} and \code{tools/make_figures.py}]
+The source-size figure and the script that recreates it and the family table from the inventory.
+\end{description}
+
+\subsection{Recreate the static inventory}
+
+Use a checkout with the entire \code{pra/Derivations/Lean/IPRADerivations} source tree available. A checkout containing only GRH is sufficient for file counts but not for the full resolved import graph reported here. Pin the repository to the review commit before comparing exact output.
+
+\begin{lean}
+python3 tools/audit_grh.py /path/to/RH --out /tmp/grh-review-audit
+python3 tools/check_candidate_patches.py /path/to/RH
+\end{lean}
+
+The first command records the actual commit and checkout status; a different commit is a different measurement. The second intentionally requires the pinned commit. In this review it passed both patch-applicability checks, applied the candidates to a temporary four-file copy, and confirmed exact equality outside the six selected proof bodies. It recorded ten physical lines removed. The checkout was not changed.
+
+For the repeated-block counts, inspect \code{selected_duplicate_blocks.json} as well as the general six-line-window output. The longer exact blocks were checked independently of the overlapping window classes. The 305 repeated-window classes are discovery results, not 305 distinct refactorings or a basis for a total saving.
+
+\subsection{Compile the document}
+
+The paper uses XeLaTeX, the URW fonts P052 and Nimbus Sans, Latin Modern Math, DejaVu Sans Mono, and standard LaTeX packages including \code{babel}, \code{fontspec}, \code{unicode-math}, \code{fvextra}, \code{booktabs}, \code{tabularx}, \code{xurl}, and \code{hyperref}. With a complete TeX installation and those fonts available, run:
+
+\begin{lean}
+latexmk -xelatex -interaction=nonstopmode -halt-on-error \
+  grh_ipra_simplification_review.tex
+\end{lean}
+
+The supplied figures are already included. Recreating them requires Python and Matplotlib:
+\begin{lean}
+python3 tools/make_figures.py
+\end{lean}
+No Lean toolchain is needed to compile the paper or rerun the textual audit.
+
+\subsection{Validate the Lean candidates in a full project environment}
+
+Use an isolated checkout of the pinned source with its Lean 4.32.0 dependencies available. First build the baseline target modules. Then apply the candidate diffs and build the same targets. Targeted module builds avoid invoking unrelated root default targets merely to inspect a four-file maintenance patch.
+
+The four module names are:
+\begin{lean}
+IPRADerivations.AnalyticNumberTheory.GRH.Completion.SlackScheduleGuard
+IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicCompositeValues
+IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicProgramMonicLists
+IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingProductAction
+\end{lean}
+Use the pinned Lake module-build interface, for example \code{lake build +IPRADerivations.AnalyticNumberTheory.GRH.Completion.SlackScheduleGuard}, and build the relevant downstream consumers after the edited modules succeed. Compare selected theorem axiom reports and run the existing integrated audit at the appropriate acceptance point. Section~\ref{sec:validation} explains why textual patch checks and imports alone are insufficient.
+
+The generic example can be elaborated from the project root with \code{lake env lean /absolute/path/to/BackwardScheduleRoom.lean} after its dependencies are built. Its printed axiom list needs explicit checking because its standalone module name is outside the library audit's filter. None of these Lean validation steps was executed for this review.
+
+\section{Evidence status ledger}
+
+\begin{longtable}{@{}P{2.34in}P{1.08in}P{2.88in}@{}}
+\toprule
+Claim or artifact & Status & Meaning \\
+\midrule\endhead
+Pinned source acquisition & Observed & Review links and measurements refer to the stated commit \\
+2,959 files and 490,609 lines & Reproduced & Full lexical inventory; independently cross-checked raw file and line totals \\
+Family and declaration counts & Static & Definitions of each count are in the script and JSON; generated declarations excluded \\
+H116--H123 net reduction & Historical diff & Actual file deltas total 1,123 lines; build claims in messages not rerun \\
+Repeated geometry/level blocks & Static and inspected & Exact normalized snippets and locations supplied; no total savings inferred \\
+Import redundancy and boundaries & Graph observation & Resolved module graph only; no actual theorem-use or build-speed inference \\
+Two pilot patches & Textually validated & Apply cleanly; exact text outside six proof bodies unchanged \\
+Pilot Lean correctness & Not verified & Parsing, elaboration, kernel checking, and new axiom reports remain outstanding \\
+Generic schedule lemma & Source-reviewed prototype & Complete proposed proof; no elaboration or audit claim \\
+Architecture proposals & Recommended experiments & Benefits and risks explained; new frontend and interface APIs not claimed implemented \\
+Performance improvement & Not measured & No new time, memory, proof-expression, or certificate-size results \\
+Compiled paper & Delivered artifact & PDF built from the supplied source; visual layout checked \\
+\bottomrule
+\end{longtable}
+
+\section*{References and immutable source catalogue}
+\addcontentsline{toc}{section}{References and immutable source catalogue}
+
+\small
+All RH source entries below refer to commit \code{03f1cb4ca1db4a18a1c9b70b7d5c26127a741011}. The archive's source manifest supplies file-level hashes for the target subtree. Official Lean manual entries were consulted on 8 December 2026 and are used for general concepts, not as evidence that newer commands are available in the repository's pinned compiler.
+
+\begin{thebibliography}{99}
+
+\bibitem{snapshot}
+RH repository. \href{https://github.com/VladimirReshetnikov/RH/commit/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011}{Batch H123, immutable review commit}. Commit metadata and five-file simplification diff.
+
+\bibitem{buildconfig}
+RH repository. \repo{lean-toolchain}{lean-toolchain}, \repo{lakefile.toml}{lakefile.toml}, and \repo{lake-manifest.json}{lake-manifest.json}. Root project configuration and locked dependency revisions.
+
+\bibitem{grhreadme}
+RH repository. \grh{README.md}{GRH/README.md}. Target statement, family descriptions, and stated work-in-progress frontier.
+
+\bibitem{completionreadme}
+RH repository. \grh{Completion/README.md}{Completion/README.md}. Explicit-input and dependency-direction conventions.
+
+\bibitem{history}
+RH repository. Simplification commits
+\href{https://github.com/VladimirReshetnikov/RH/commit/4b81e17ad919e7d5b416a7d6f203396a74fd11f0}{H116},
+\href{https://github.com/VladimirReshetnikov/RH/commit/2b97d8856801c99041d7375831c4eebb051c8ba4}{H117},
+\href{https://github.com/VladimirReshetnikov/RH/commit/7455b06dae60a4f8c928e3d722f20ae31c2dce14}{H118},
+\href{https://github.com/VladimirReshetnikov/RH/commit/1c801aa875ee4176716e8a83d713c063a3d0836e}{H119},
+\href{https://github.com/VladimirReshetnikov/RH/commit/e40bac5b8f4567fe8a911865ce93208695aed5b2}{H120},
+\href{https://github.com/VladimirReshetnikov/RH/commit/4c46654916ed1e0f41bdef8642683dfe153eafe9}{H121},
+\href{https://github.com/VladimirReshetnikov/RH/commit/2d336de69e678107719c7caa585dded7d4c1855e}{H122}, and
+\href{https://github.com/VladimirReshetnikov/RH/commit/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011}{H123}.
+The archive includes the actual retrieved metadata and diffs in \code{provenance/history_commits.json} and \code{history_diffs.json}.
+
+\bibitem{duplicates}
+This review. \code{tools/audit_grh.py}, \code{data/audit_summary.json}, \code{data/files.csv}, \code{data/families.csv}, \code{data/selected_duplicate_blocks.json}, and \code{data/source_manifest.json}. Reproducible static evidence, with methodology and limitations.
+
+\bibitem{deduction}
+RH repository. \repo{pra/ConciseIPRA/Lean/ConciseIPRA/Deduction.lean}{ConciseIPRA/Deduction.lean}, especially the \code{Prf} declaration and equality/substitution rules; \repo{pra/ConciseIPRA/Lean/ConciseIPRA/Syntax.lean}{ConciseIPRA/Syntax.lean} for arity-indexed formulas and substitutions.
+
+\bibitem{quotient}
+RH repository. \ipr{Core/Quotient.lean}{Core/Quotient.lean}, especially \code{provSetoid}, \code{Q}, \code{Q.sound}, and \code{Q.exact}; \ipr{Core/Basic.lean}{Core/Basic.lean} for primitive-recursive arithmetic syntax and structural helpers.
+
+\bibitem{semantic}
+RH repository. \grh{Completion/SemanticForward.lean}{Completion/SemanticForward.lean}, especially \code{literal_grh_iff_dirichlet_grh}; \ipr{AnalyticNumberTheory/Riemann/Hypotheses.lean}{Riemann/Hypotheses.lean} for the literal arithmetic target.
+
+\bibitem{axioms}
+RH repository. \ipr{Checks/Axioms.lean}{Checks/Axioms.lean}. The allowed axiom list, module-origin filter, and environment-wide checking command.
+
+\bibitem{logictactics}
+RH repository. \ipr{Core/LogicTactics.lean}{Core/LogicTactics.lean}, especially \code{qf_em}, \code{qf_dne}, context operations, and object propositional reasoning.
+
+\bibitem{coretactics}
+RH repository. \ipr{Core/BinderTactics.lean}{Core/BinderTactics.lean}; \ipr{Core/CongruenceTactic.lean}{Core/CongruenceTactic.lean}; \ipr{Core/RewriteTactics.lean}{Core/RewriteTactics.lean}; \ipr{Core/InductTactics.lean}{Core/InductTactics.lean}; \ipr{Core/EvalTactics.lean}{Core/EvalTactics.lean}; and \ipr{Core/SumTactics.lean}{Core/SumTactics.lean}. Existing binder, congruence, rewriting, induction, tuple, and sum interfaces.
+
+\bibitem{domainautomation}
+RH repository. \ipr{Core/OrderTactics.lean}{Core/OrderTactics.lean}; \ipr{Analysis/RationalArithmetic/Distances/MetricTactics.lean}{RationalArithmetic/Distances/MetricTactics.lean}; and \ipr{Analysis/RationalArithmetic/OrderBounds/ValueBoundTactics.lean}{RationalArithmetic/OrderBounds/ValueBoundTactics.lean}. Existing order, metric, and value-bound automation.
+
+\bibitem{gaussian}
+RH repository. \ipr{Analysis/RationalArithmetic/Complex/GaussianFieldTactics.lean}{RationalArithmetic/Complex/GaussianFieldTactics.lean}. Distinction between value equality, representations, canonicality, and code equality; controlled opacity policy.
+
+\bibitem{kernelweighted}
+RH repository. \grh{Completion/KernelNodesWeighted.lean}{Completion/KernelNodesWeighted.lean}, especially \code{split}, \code{difference}, \code{relative}, and the weighted finite-sum proof; \grh{Completion/KernelNodesReduction.lean}{Completion/KernelNodesReduction.lean} for bounded node and coefficient interfaces.
+
+\bibitem{guards}
+RH repository. \grh{Completion/ChartRecentringGuard.lean}{Completion/ChartRecentringGuard.lean}; \grh{Completion/SlackScheduleGuard.lean}{Completion/SlackScheduleGuard.lean}; and \grh{Completion/SlackScheduleProgram.lean}{Completion/SlackScheduleProgram.lean}. The two schedule budgets and their guard proofs.
+
+\bibitem{transporttargets}
+RH repository. \grh{Completion/CyclotomicCompositeValues.lean}{Completion/CyclotomicCompositeValues.lean}; \grh{Completion/CyclotomicProgramMonicLists.lean}{Completion/CyclotomicProgramMonicLists.lean}; and \grh{Terminal/Filling/TerminalFillingProductAction.lean}{Terminal/Filling/TerminalFillingProductAction.lean}. Exact targets of the transport pilot.
+
+\bibitem{residue}
+RH repository. \grh{HeckeColength/Residue/HeckeColengthResidueDeterminant.lean}{HeckeColengthResidueDeterminant.lean}; \grh{HeckeColength/Residue/HeckeColengthResidueProductCongruence.lean}{HeckeColengthResidueProductCongruence.lean}; and \grh{HeckeColength/Residue/HeckeColengthResidueMatrixCongruence.lean}{HeckeColengthResidueMatrixCongruence.lean}. Remaining binder and relation-transport examples.
+
+\bibitem{tupleproducts}
+RH repository. \grh{Terminal/Comparison/TerminalJetResidueProducts.lean}{Terminal/Comparison/TerminalJetResidueProducts.lean}, particularly \code{body_at} and \code{coefficient_body_at}.
+
+\bibitem{powertactics}
+RH repository. \ipr{Foundations/PowerTactics.lean}{Foundations/PowerTactics.lean}, documented normalization limits and power proof helpers; \ipr{Core/Powers.lean}{Core/Powers.lean}, especially \code{pw_numeral}.
+
+\bibitem{substcommand}
+RH repository. \ipr{Core/SubstCommand.lean}{Core/SubstCommand.lean}. Supported syntactic kinds, generated theorem names, and checked proof generation.
+
+\bibitem{substpair}
+RH repository. \grh{Completion/SubstPairLemmas.lean}{Completion/SubstPairLemmas.lean} and \grh{Completion/SubstPairPole.lean}{Completion/SubstPairPole.lean}; \href{https://github.com/VladimirReshetnikov/RH/commit/3111dfd1e1a62f7508351d238f93d6556c226e5b}{commit 3111dfd}. Missing-law frontier, forty generated laws, and removal of the syntactic parameter in a specialized result.
+
+\bibitem{bounded}
+RH repository. \ipr{Foundations/BoundedSyntax.lean}{Foundations/BoundedSyntax.lean} and \ipr{Foundations/BoundedSyntaxInduction.lean}{Foundations/BoundedSyntaxInduction.lean}. Arity-indexed bounded syntax, substitution, interpretation, compilation, reflection, and derived induction.
+
+\bibitem{boundedclients}
+RH repository. \grh{Completion/CyclotomicProgramMonicLists.lean}{CyclotomicProgramMonicLists.lean}; \grh{HeckeColength/Residue/HeckeColengthResidueMatrixRelation.lean}{HeckeColengthResidueMatrixRelation.lean}; \grh{HeckeColength/Smith/Projection/HeckeColengthSmithKilledColumnTest.lean}{HeckeColengthSmithKilledColumnTest.lean}; and \grh{Completion/SourceCoefficientReductionUniqueIterate.lean}{SourceCoefficientReductionUniqueIterate.lean}. Formula/syntax bridges in existing clients.
+
+\bibitem{backward}
+RH repository. \ipr{Foundations/BackwardDemand.lean}{Foundations/BackwardDemand.lean}, especially \code{horizon_step}, \code{horizon_final}, and \code{backward_index_congr}; \ipr{Core/Division.lean}{Core/Division.lean}, especially \code{le_quo_of_mul_le}.
+
+\bibitem{geometry}
+RH repository. \grh{Contours/Residues/RetainedNonprincipalMarkedGeometry.lean}{RetainedNonprincipalMarkedGeometry.lean}; \grh{Contours/Residues/RetainedNonprincipalMarkedResidue.lean}{RetainedNonprincipalMarkedResidue.lean}; and \grh{Contours/Residues/RetainedPrincipalMarkedResidue.lean}{RetainedPrincipalMarkedResidue.lean}. Representative repeated computed geometry in public result types.
+
+\bibitem{cyclolevel}
+RH repository. \grh{Completion/CyclotomicCompositeLevel.lean}{Completion/CyclotomicCompositeLevel.lean}; \grh{Completion/CyclotomicExactLevel.lean}{Completion/CyclotomicExactLevel.lean}; and \grh{Completion/CyclotomicFactorPrimeExact.lean}{Completion/CyclotomicFactorPrimeExact.lean}. Representative repeated selected-level conclusions.
+
+\bibitem{numeralplacement}
+RH repository. \grh{Arithmetic/Gaussian/StandardGaussianFiniteFolds.lean}{StandardGaussianFiniteFolds.lean}; \grh{Arithmetic/Finite/StandardArithmetic.lean}{StandardArithmetic.lean}; and \grh{HeckeColength/LocalArithmetic/HeckeColengthLocalDegree.lean}{HeckeColengthLocalDegree.lean}. Elementary numeral reading and current import placement.
+
+\bibitem{charge}
+RH repository. \grh{Contours/Horizontal/RetainedHorizontalReportCharge.lean}{RetainedHorizontalReportCharge.lean}; \grh{Contours/Horizontal/RetainedHorizontalChargePayment.lean}{RetainedHorizontalChargePayment.lean}; \grh{Contours/Horizontal/RetainedHorizontalDiskCenterCount.lean}{RetainedHorizontalDiskCenterCount.lean}; and \grh{Contours/Horizontal/RetainedHorizontalExactChargeBudget.lean}{RetainedHorizontalExactChargeBudget.lean}. Object/semantic boundary and representative clients.
+
+\bibitem{tactichelpers}
+RH repository. \ipr{Core/InductTactics.lean}{Core/InductTactics.lean}, lines 93--122; \ipr{Core/RewriteTactics.lean}{Core/RewriteTactics.lean}, lines 38--51; \ipr{Core/LogicTactics.lean}{Core/LogicTactics.lean}, existential adapter. Repeated infrastructure lemmas.
+
+\bibitem{leanvalidation}
+Lean Language Reference. \href{https://lean-lang.org/doc/reference/latest/ValidatingProofs/}{Validating a Lean Proof}. General distinction between checked proofs, theorem meaning, and axiom dependencies. Consulted 8 December 2026.
+
+\bibitem{leansimp}
+Lean Language Reference. \href{https://lean-lang.org/doc/reference/latest/The-Simplifier/Invoking-the-Simplifier/}{Invoking the Simplifier} and \href{https://lean-lang.org/doc/reference/latest/The-Simplifier/Rewrite-Rules/}{Rewrite Rules}. Controlled rule sets, unfolding, and simplification behavior. Consulted 8 December 2026.
+
+\bibitem{leanmacros}
+Lean Language Reference. \href{https://lean-lang.org/doc/reference/latest/Notations-and-Macros/Macros/}{Macros}. Syntax transformation and macro expansion. Consulted 8 December 2026.
+\end{thebibliography}
+\normalsize

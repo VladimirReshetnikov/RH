@@ -1,0 +1,93 @@
+\section{Start with existing lemmas at concrete remaining call sites}
+\label{sec:local}
+
+\subsection{Reuse the existing mask-preservation theorem}
+
+The largest source file in the subtree is \nolinkurl{Primes/Windows/PrimeRemainderObservedEntryFold.lean}, with 1,111 physical lines. Its \code{packed_row_distance} theorem performs a nested split on whether a term is positive and whether its index is inside the horizon. The inactive branches prove that both masked quantities are zero; the active branch proves the actual coefficient estimate. Later in the same file, \code{masked_positive_pair_distance} already packages exactly this masking argument, and two other callers use it.\footnote{\gref{Primes/Windows/PrimeRemainderObservedEntryFold.lean}{162}{213}, \gref{Primes/Windows/PrimeRemainderObservedEntryFold.lean}{432}{469}, and \gref{Primes/Windows/PrimeRemainderObservedEntryFold.lean}{607}{635}.}
+
+The proposed patch moves that existing private helper before \code{packed_row_distance} and has the earlier theorem supply only the live-branch proof. The key interface is:
+\begin{Lean}
+(hD : Γ ⊢[PRAAx] le one D)
+(live : Γ ⊢[PRAAx]
+  le one t ⟶ lt j H ⟶ distanceBounded u v A D)
+-- concludes:
+Γ ⊢[PRAAx]
+  distanceBounded (mask t j H u) (mask t j H v) A D
+\end{Lean}
+The caller then begins its substantive proof as follows:
+\begin{Lean}
+refine masked_positive_pair_distance _ _ t j H _ _ hD
+  (.impI (.impI ?_))
+let Ω := lt j H :: le one t :: Γ
+have ht : Ω ⊢[PRAAx] le one t := Prf.hyp1
+have hj : Ω ⊢[PRAAx] lt j H := Prf.hyp0
+have q : Ω ⊢[PRAAx] rowClocks data y := h.wk.wk
+\end{Lean}
+The existing normalized-coefficient estimate and allowance monotonicity follow under \code{Ω}. The separate zero-case helper, mask readback proof, and duplicated inactive branches disappear from this caller. The general helper still constructs the object-language case analysis; no branch is omitted from the resulting logical argument.
+
+The supplied \nolinkurl{proposals/mask_helper_reuse.patch} changes the file from 1,111 to 1,093 lines, a net reduction of eighteen. The local theorem block goes from 53 to 35 lines including its separator. The 27-line helper block is relocated without alteration. These are measurements of the concrete textual candidate, not an estimate of elaborated proof size. The patch passes \code{git apply --check} at the pinned revision; the entire changed GRH module was not compiled here.
+
+This is a useful first refactoring because its mathematical interface is already exercised by nearby callers. It also suggests a practical review heuristic: when a large file contains similar positive and negative, raw and masked, or principal and retained cases, inspect whether the later case has already acquired a reusable helper that the earlier case does not use. The source order of declarations can be a barrier to reuse even within one file.
+
+\subsection{Replace a local padding induction with the existing sum-cut API}
+
+\nolinkurl{Terminal/Filling/TerminalFillingProductAction.lean} defines \code{tailLaw} and proves \code{padded_row} by a local quantifier-free induction. The proof expands the successor sum, uses a vanishing padded term, removes addition of canonical zero, instantiates the induction at a truncated difference, and reconstructs the upper index. Its mathematical content is the familiar statement that increasing a finite-sum bound adds no contribution when the added terms vanish.\footnote{\gref{Terminal/Filling/TerminalFillingProductAction.lean}{123}{154}.}
+
+That theorem already exists in \nolinkurl{Analysis/RationalArithmetic/FiniteSums/QSumTactics.lean}. In schematic mathematical notation, its inputs are
+\[
+ A\le N,
+ \qquad \forall i<N,\ A\le i\ \Longrightarrow\ f(i,x)=0,
+\]
+and its output is the encoded equality of the sums through \(N\) and \(A\). All inequalities, quantification, and equalities in the actual theorem are object formulas or their derivations. The front end \code{ipra_qsum_cut} also recognizes row sums.\footnote{\iref{Analysis/RationalArithmetic/FiniteSums/QSumTactics.lean}{306}{343} and \iref{Analysis/RationalArithmetic/FiniteSums/QSumTactics.lean}{2367}{2517}.}
+
+The proposed replacement is:
+\begin{Lean}
+private theorem padded_row (F i M : PTm n)
+    (hM : Γ ⊢[PRAAx] le (columnHorizon (entry F i)) M) :
+    Γ ⊢[PRAAx] row fillingTerm i M F ≐
+      row fillingTerm i (columnHorizon (entry F i)) F := by
+  ipra_qsum_cut from hM [_hi, htail]
+    using [subst_columnHorizon, subst_entry]
+  exact term_outside _ _ _ htail
+\end{Lean}
+The patch adds the explicit tactic import and removes the now-unused \code{tailLaw} definition and its substitution lemma. It changes the 902-line file to 888 lines, a net fourteen-line reduction. It is an applicability-checked proposal awaiting elaboration of the target module.
+
+The vanishing-tail premise is essential. The tactic supplies both the upper-index condition and the fact that the index is beyond the original horizon. The latter is exactly what \code{term_outside} needs. The refactoring removes a duplicated local induction script; it does not remove induction from the existing sum theorem or strengthen the object theory.
+
+There are no written \code{ipra_qsum} invocations anywhere in the pinned GRH subtree. This is strong evidence of an adoption opportunity, but not evidence that every finite sum should use the tactic. A second precise candidate is \code{chart_power} in \nolinkurl{Completion/ChartRecentringBinomial.lean}: its explicit offset-tail argument uses the already-proved \code{chart_zero_entry}.\footnote{\gref{Completion/ChartRecentringBinomial.lean}{179}{198}.} The arithmetic proof of the zero term should remain; the surrounding sum-extension boilerplate can be considered for replacement.
+
+The new import adds dependencies. A source-closure comparison found seven imported names not already reachable from the original filling module, including the sum tactic and several supporting tactic modules. This does not show that the change is slow, but it precludes a performance claim based only on fewer lines. If profiling shows an import cost, the alternative is to apply the existing sum-cut lemma directly or split stable sum lemmas from the tactic implementation.
+
+\subsection{Turn redundant representation-heavy proofs into compatibility wrappers}
+
+The latest H123 simplification leaves a small instructive opportunity in \nolinkurl{Completion/KernelNodesWeighted.lean}. There are two pairs of results:
+\begin{itemize}
+\item \code{split_from_representations} and \code{split} have the same conclusion. The former accepts extra numerator, denominator, and representation data; the latter requires only canonicality of \code{X}.
+\item \code{difference_from_representations} and \code{difference} also have the same conclusion. The minimal result has no representation premises.
+\end{itemize}
+All four currently invoke Gaussian equality automation.\footnote{\gref{Completion/KernelNodesWeighted.lean}{132}{147}.}
+
+The patch moves the minimal results before the compatibility results and replaces the latter proof bodies with:
+\begin{Lean}
+:= split a b X hXc
+\end{Lean}
+and
+\begin{Lean}
+:= difference a b X
+\end{Lean}
+Every original argument and theorem header is preserved. Existing callers may continue to supply representation data even though the body no longer needs it. The direct dependency on the smaller theorem makes the logical minimum visible and avoids independently elaborating two copies of the solver call.
+
+This patch leaves the file at 196 lines before and after; its UTF-8 size decreases by twelve bytes. It is valuable precisely because line count misses its main effect. The repeated proof search is removed, the API relationship is explicit, and the old statements remain available. No timing result is inferred from that fact. The patch and a static statement-preservation receipt are included; full module compilation remains pending.
+
+There is a further reason to prefer the direct wrapper over an inference from tactic syntax. In the Gaussian tactic, \code{with [hXc]} supplies explicit hints but does not exclude other local hypotheses. The minimal theorem proves the desired dependency bound in its own smaller context; the wrapper then visibly uses that result. Section~\ref{sec:tactic-policy} discusses the current difference in hypothesis-selection conventions.
+
+\subsection{Use the existing evaluator for compiled-program bridges}
+
+The principal and quadratic scheduled-table files each contain a proof of \code{scheduled_table_at} that unfolds a \code{PTm.toPR} wrapper, applies \code{toPR_eq}, rewrites substitution through the scheduled table, and closes by object reflexivity.\footnote{\gref{Evaluators/Principal/Taylor/PrincipalTaylorScheduledTable.lean}{44}{50}; \gref{Evaluators/Quadratic/QuadraticTaylorScheduledTable.lean}{43}{49}.}
+This is a candidate for \code{ipra_eval [scheduledTableF]}, possibly with the appropriate normalization lemmas. The exact replacement has not been compiled here and should first be tried on one file.
+
+The important point is that the engine already exists. \code{Core/EvalTactics.lean} has a case for applications of \code{PTm.toPR}, and the evaluator test suite exercises this kind of bridge.\footnote{\iref{Core/EvalTactics.lean}{676}{718}; \iref{Checks/EvalTacticsTests.lean}{116}{118}.} A new compiler-readback tactic would duplicate infrastructure. This pilot should be judged on whether the existing tactic produces a predictable small proof under the current imports. If a direct application of the shared table theorem is clearer, that is also a valid outcome.
+
+\begin{finding}{Recommended first batch}
+Try the existing mask helper and sum-cut interface, then replace the duplicate Gaussian proofs by direct wrappers. These are narrow changes with concrete source evidence. Validate each changed module before combining them, and retain the exact old theorem statements during this first batch.
+\end{finding}

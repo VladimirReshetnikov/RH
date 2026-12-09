@@ -1,0 +1,5 @@
+file,lines,eqTrans,wk,ipra_enter,ipra_subst,have,let
+Primes/Windows/PrimeRemainderObservedEntryFold.lean,1111,32,43,1,17,134,187
+Terminal/Filling/TerminalFillingProductAction.lean,902,67,31,0,29,68,58
+Evaluators/Quartic/QuarticCharacter.lean,827,45,193,0,0,37,9
+Completion/SourceCoefficientReductionUniqueLayer.lean,658,53,114,16,6,66,7

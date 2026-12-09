@@ -1,0 +1,75 @@
+{
+  "commit": "03f1cb4ca1db4a18a1c9b70b7d5c26127a741011",
+  "status": "STATIC_CHECKS_PASSED_UNCOMPILED",
+  "checks": [
+    "git apply --check on pinned checkout",
+    "applied patches to temporary four-file copy",
+    "exact text equality outside six designated by-proof bodies"
+  ],
+  "not_checked": [
+    "Lean parsing",
+    "elaboration",
+    "kernel checking",
+    "axiom dependencies",
+    "performance"
+  ],
+  "patches": [
+    {
+      "name": "slack_schedule_cleanup.patch",
+      "sha256": "ccb706a26174ea4da6561acf6ed5ae5a83bf31d251b3636e8c3d74d12c9fab10"
+    },
+    {
+      "name": "transport_cleanup.patch",
+      "sha256": "1e631d22d59d475d167ca2e28fbe86fb278c7fce7bf1354790975a4c8185b072"
+    }
+  ],
+  "files": [
+    {
+      "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SlackScheduleGuard.lean",
+      "selected_proofs": [
+        "slack_guard_of_room",
+        "slack_stage_room",
+        "slack_truncation_on_schedule"
+      ],
+      "old_lines": 195,
+      "new_lines": 189,
+      "old_sha256": "1eb535a79c81037c9e4964e3798f327cd4e510786c6ce0752c683ecf9fd1152d",
+      "candidate_sha256": "34a82eb526ffc059abe1565f34b5ec85cd410a8491ef933d0e8cc783198397cf",
+      "exact_text_outside_selected_proof_bodies_unchanged": true
+    },
+    {
+      "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/CyclotomicCompositeValues.lean",
+      "selected_proofs": [
+        "embedded_congr"
+      ],
+      "old_lines": 236,
+      "new_lines": 234,
+      "old_sha256": "79301ef20172838587bba2a15c511bad7ccac941f2e6e9cd8225b6b38c026d5e",
+      "candidate_sha256": "06f8c291ad3c9179adb2a93993cade2a80c6ce9a0501c2caf5c4911be47f4828",
+      "exact_text_outside_selected_proof_bodies_unchanged": true
+    },
+    {
+      "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/CyclotomicProgramMonicLists.lean",
+      "selected_proofs": [
+        "good_congr"
+      ],
+      "old_lines": 231,
+      "new_lines": 229,
+      "old_sha256": "8572b376786e9b8ff519797f87d104f4f2939c092aab609ebae5678eb5de0fa4",
+      "candidate_sha256": "b2bbe84f2e9084249ef93af36951763081fe646213b0790104f2b1e60391faa6",
+      "exact_text_outside_selected_proof_bodies_unchanged": true
+    },
+    {
+      "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Terminal/Filling/TerminalFillingProductAction.lean",
+      "selected_proofs": [
+        "selection_transport"
+      ],
+      "old_lines": 902,
+      "new_lines": 902,
+      "old_sha256": "49afe1ee7a1a51086b931c8ec36d4130d9a58fce6f4c794c31537c07e7f1ceb7",
+      "candidate_sha256": "fe21b810a804109bbb4935bec7e93aacfbc4d4724373684a0a18a1645bd25241",
+      "exact_text_outside_selected_proof_bodies_unchanged": true
+    }
+  ],
+  "physical_lines_removed": 10
+}

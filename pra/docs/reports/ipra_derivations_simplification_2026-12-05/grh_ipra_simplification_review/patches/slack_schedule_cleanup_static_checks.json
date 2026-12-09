@@ -1,0 +1,18 @@
+{
+  "status": "UNCOMPILED",
+  "pinned_commit": "03f1cb4ca1db4a18a1c9b70b7d5c26127a741011",
+  "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SlackScheduleGuard.lean",
+  "old_lines": 195,
+  "new_lines": 189,
+  "net_lines_removed": 6,
+  "source_sha256": "1eb535a79c81037c9e4964e3798f327cd4e510786c6ce0752c683ecf9fd1152d",
+  "candidate_sha256": "34a82eb526ffc059abe1565f34b5ec85cd410a8491ef933d0e8cc783198397cf",
+  "textual_declaration_headers_unchanged": true,
+  "declaration_count_checked": 9,
+  "comments_unchanged": true,
+  "axiom_prints_unchanged": true,
+  "arithmetic_certificate_and_closed_power_bridge_unchanged": true,
+  "note": "Textual static checks only; no Lean elaboration, type checking, axiom comparison, or build timing was performed.",
+  "git_apply_check": "passed",
+  "repository_worktree_diff": "unchanged"
+}

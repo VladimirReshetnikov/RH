@@ -1,0 +1,401 @@
+[
+  {
+    "key": "snapshot",
+    "path": "",
+    "area": "Reviewed commit and metadata",
+    "lines": "",
+    "url": "https://github.com/VladimirReshetnikov/RH/commit/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011"
+  },
+  {
+    "key": "toolchain",
+    "path": "lean-toolchain",
+    "area": "Root toolchain",
+    "lines": "1",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/lean-toolchain#L1"
+  },
+  {
+    "key": "lakefile",
+    "path": "lakefile.toml",
+    "area": "Root build configuration",
+    "lines": "",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/lakefile.toml"
+  },
+  {
+    "key": "manifest",
+    "path": "lake-manifest.json",
+    "area": "Root dependency manifest",
+    "lines": "",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/lake-manifest.json"
+  },
+  {
+    "key": "grhreadme",
+    "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/README.md",
+    "area": "GRH root",
+    "lines": "",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/README.md"
+  },
+  {
+    "key": "completionreadme",
+    "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/README.md",
+    "area": "GRH/Completion",
+    "lines": "1-28",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/README.md#L1-L28"
+  },
+  {
+    "key": "meshgoal",
+    "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/RetainedMeshFloorGoal.lean",
+    "area": "GRH/Completion",
+    "lines": "",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/RetainedMeshFloorGoal.lean"
+  },
+  {
+    "key": "basic",
+    "path": "pra/Derivations/Lean/IPRADerivations/Core/Basic.lean",
+    "area": "IPRADerivations/Core",
+    "lines": "1-220",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/Core/Basic.lean#L1-L220"
+  },
+  {
+    "key": "quotient",
+    "path": "pra/Derivations/Lean/IPRADerivations/Core/Quotient.lean",
+    "area": "IPRADerivations/Core",
+    "lines": "",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/Core/Quotient.lean"
+  },
+  {
+    "key": "binders",
+    "path": "pra/Derivations/Lean/IPRADerivations/Core/BinderTactics.lean",
+    "area": "IPRADerivations/Core",
+    "lines": "1-181",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/Core/BinderTactics.lean#L1-L181"
+  },
+  {
+    "key": "eval",
+    "path": "pra/Derivations/Lean/IPRADerivations/Core/EvalTactics.lean",
+    "area": "IPRADerivations/Core",
+    "lines": "1-120",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/Core/EvalTactics.lean#L1-L120"
+  },
+  {
+    "key": "qsum",
+    "path": "pra/Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/QSumTactics.lean",
+    "area": "IPRADerivations/Analysis/RationalArithmetic/FiniteSums",
+    "lines": "1-110",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/QSumTactics.lean#L1-L110"
+  },
+  {
+    "key": "subst",
+    "path": "pra/Derivations/Lean/IPRADerivations/Core/SubstCommand.lean",
+    "area": "IPRADerivations/Core",
+    "lines": "1-94",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/Core/SubstCommand.lean#L1-L94"
+  },
+  {
+    "key": "quartic",
+    "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Quartic/QuarticCharacter.lean",
+    "area": "GRH/Evaluators/Quartic",
+    "lines": "",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Quartic/QuarticCharacter.lean"
+  },
+  {
+    "key": "expansion",
+    "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/ChartRecentringExpansion.lean",
+    "area": "GRH/Completion",
+    "lines": "90-228",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/ChartRecentringExpansion.lean#L90-L228"
+  },
+  {
+    "key": "binomial",
+    "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/ChartRecentringBinomial.lean",
+    "area": "GRH/Completion",
+    "lines": "1-8",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/ChartRecentringBinomial.lean#L1-L8"
+  },
+  {
+    "key": "blocklift",
+    "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/BlockNodesLift.lean",
+    "area": "GRH/Completion",
+    "lines": "1-168",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/BlockNodesLift.lean#L1-L168"
+  },
+  {
+    "key": "substpair",
+    "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SubstPairLemmas.lean",
+    "area": "GRH/Completion",
+    "lines": "",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SubstPairLemmas.lean"
+  },
+  {
+    "key": "pointwise",
+    "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/CompletionPointwise.lean",
+    "area": "GRH/Completion",
+    "lines": "65-191",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/CompletionPointwise.lean#L65-L191"
+  },
+  {
+    "key": "margincontext",
+    "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/RetainedCountedMarginContext.lean",
+    "area": "GRH/Completion",
+    "lines": "1-110",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/RetainedCountedMarginContext.lean#L1-L110"
+  },
+  {
+    "key": "contour",
+    "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Nonprincipal/Bounds/RetainedNonprincipalReportAverageAlignment.lean",
+    "area": "GRH/Evaluators/Nonprincipal/Bounds",
+    "lines": "103-151",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Nonprincipal/Bounds/RetainedNonprincipalReportAverageAlignment.lean#L103-L151"
+  },
+  {
+    "key": "nodespole",
+    "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/KernelNodesPole.lean",
+    "area": "GRH/Completion",
+    "lines": "58-112",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/KernelNodesPole.lean#L58-L112"
+  },
+  {
+    "key": "nodesidentity",
+    "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/KernelNodesIdentity.lean",
+    "area": "GRH/Completion",
+    "lines": "90-203",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/KernelNodesIdentity.lean#L90-L203"
+  },
+  {
+    "key": "nodesreduction",
+    "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/KernelNodesReduction.lean",
+    "area": "GRH/Completion",
+    "lines": "",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/KernelNodesReduction.lean"
+  },
+  {
+    "key": "axioms",
+    "path": "pra/Derivations/Lean/IPRADerivations/Checks/Axioms.lean",
+    "area": "IPRADerivations/Checks",
+    "lines": "1-42",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/Checks/Axioms.lean#L1-L42"
+  },
+  {
+    "key": "standardgaussian",
+    "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Gaussian/StandardGaussian.lean",
+    "area": "GRH/Arithmetic/Gaussian",
+    "lines": "1-130",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Gaussian/StandardGaussian.lean#L1-L130"
+  },
+  {
+    "key": "weighted",
+    "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/KernelNodesWeighted.lean",
+    "area": "GRH/Completion",
+    "lines": "57-147",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/KernelNodesWeighted.lean#L57-L147"
+  },
+  {
+    "key": "qsumtests",
+    "path": "pra/Derivations/Lean/IPRADerivations/Checks/QSumTacticsTests.lean",
+    "area": "IPRADerivations/Checks",
+    "lines": "72-179",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/Checks/QSumTacticsTests.lean#L72-L179"
+  },
+  {
+    "key": "samples",
+    "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/GeneratedVertexNormSamples.lean",
+    "area": "GRH/Certificates/Reports",
+    "lines": "",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/GeneratedVertexNormSamples.lean"
+  },
+  {
+    "key": "evaltests",
+    "path": "pra/Derivations/Lean/IPRADerivations/Checks/EvalTacticsTests.lean",
+    "area": "IPRADerivations/Checks",
+    "lines": "104-118",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/Checks/EvalTacticsTests.lean#L104-L118"
+  },
+  {
+    "key": "quadratic",
+    "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Quadratic/QuadraticCharacter.lean",
+    "area": "GRH/Evaluators/Quadratic",
+    "lines": "",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Quadratic/QuadraticCharacter.lean"
+  },
+  {
+    "key": "margingoal",
+    "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/RetainedCountedMarginGoal.lean",
+    "area": "GRH/Completion",
+    "lines": "",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/RetainedCountedMarginGoal.lean"
+  },
+  {
+    "key": "markedprincipal",
+    "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Contours/Residues/RetainedPrincipalMarkedResidue.lean",
+    "area": "GRH/Contours/Residues",
+    "lines": "",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Contours/Residues/RetainedPrincipalMarkedResidue.lean"
+  },
+  {
+    "key": "markednonprincipal",
+    "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Contours/Residues/RetainedNonprincipalMarkedResidue.lean",
+    "area": "GRH/Contours/Residues",
+    "lines": "",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Contours/Residues/RetainedNonprincipalMarkedResidue.lean"
+  },
+  {
+    "key": "nodesstage",
+    "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/KernelNodesStage.lean",
+    "area": "GRH/Completion",
+    "lines": "74-119",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/KernelNodesStage.lean#L74-L119"
+  },
+  {
+    "key": "chartcoeff",
+    "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/ChartRecentringCoefficients.lean",
+    "area": "GRH/Completion",
+    "lines": "185-225",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/ChartRecentringCoefficients.lean#L185-L225"
+  },
+  {
+    "key": "chartassembly",
+    "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/ChartRecentringAssembly.lean",
+    "area": "GRH/Completion",
+    "lines": "",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/ChartRecentringAssembly.lean"
+  },
+  {
+    "key": "chartguard",
+    "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/ChartRecentringGuard.lean",
+    "area": "GRH/Completion",
+    "lines": "",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/ChartRecentringGuard.lean"
+  },
+  {
+    "key": "coefficienterror",
+    "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Gaussian/StandardGaussianCoefficientError.lean",
+    "area": "GRH/Arithmetic/Gaussian",
+    "lines": "149-158",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Gaussian/StandardGaussianCoefficientError.lean#L149-L158"
+  },
+  {
+    "key": "standardarithmetic",
+    "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Finite/StandardArithmetic.lean",
+    "area": "GRH/Arithmetic/Finite",
+    "lines": "103-118",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Arithmetic/Finite/StandardArithmetic.lean#L103-L118"
+  },
+  {
+    "key": "reportaccept",
+    "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/ReportGridAcceptance.lean",
+    "area": "GRH/Certificates/Reports",
+    "lines": "",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Certificates/Reports/ReportGridAcceptance.lean"
+  },
+  {
+    "key": "nonprincipalaccept",
+    "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Nonprincipal/Bounds/NonprincipalReportGridAcceptance.lean",
+    "area": "GRH/Evaluators/Nonprincipal/Bounds",
+    "lines": "",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Evaluators/Nonprincipal/Bounds/NonprincipalReportGridAcceptance.lean"
+  },
+  {
+    "key": "vertexcap",
+    "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/RetainedVertexCapGoal.lean",
+    "area": "GRH/Completion",
+    "lines": "97-117",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/RetainedVertexCapGoal.lean#L97-L117"
+  },
+  {
+    "key": "clearance",
+    "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/RetainedSourceClearanceGoal.lean",
+    "area": "GRH/Completion",
+    "lines": "",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/RetainedSourceClearanceGoal.lean"
+  },
+  {
+    "key": "input",
+    "path": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/CompletionInput.lean",
+    "area": "GRH/Completion",
+    "lines": "148-169",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/CompletionInput.lean#L148-L169"
+  },
+  {
+    "key": "rewrite",
+    "path": "pra/Derivations/Lean/IPRADerivations/Core/RewriteTactics.lean",
+    "area": "IPRADerivations/Core",
+    "lines": "1-145",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/Core/RewriteTactics.lean#L1-L145"
+  },
+  {
+    "key": "umbrella",
+    "path": "pra/Derivations/Lean/IPRADerivations.lean",
+    "area": "IPRADerivations umbrella",
+    "lines": "2332-2339",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations.lean#L2332-L2339"
+  },
+  {
+    "key": "checksreadme",
+    "path": "pra/Derivations/Lean/IPRADerivations/Checks/README.md",
+    "area": "IPRADerivations/Checks",
+    "lines": "",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/Checks/README.md"
+  },
+  {
+    "key": "bindertests",
+    "path": "pra/Derivations/Lean/IPRADerivations/Checks/BinderTacticsTests.lean",
+    "area": "IPRADerivations/Checks",
+    "lines": "78-108",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/Checks/BinderTacticsTests.lean#L78-L108"
+  },
+  {
+    "key": "rewritetests",
+    "path": "pra/Derivations/Lean/IPRADerivations/Checks/RewriteTacticsTests.lean",
+    "area": "IPRADerivations/Checks",
+    "lines": "313-365",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/Checks/RewriteTacticsTests.lean#L313-L365"
+  },
+  {
+    "key": "powertests",
+    "path": "pra/Derivations/Lean/IPRADerivations/Checks/PowerTacticsTests.lean",
+    "area": "IPRADerivations/Checks",
+    "lines": "164-177",
+    "url": "https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/pra/Derivations/Lean/IPRADerivations/Checks/PowerTacticsTests.lean#L164-L177"
+  },
+  {
+    "key": "h121",
+    "path": "",
+    "area": "H121: Block grid and node-guard simplification",
+    "lines": "",
+    "url": "https://github.com/VladimirReshetnikov/RH/commit/4c46654916ed1e0f41bdef8642683dfe153eafe9"
+  },
+  {
+    "key": "h122",
+    "path": "",
+    "area": "H122: Chart recentring simplification",
+    "lines": "",
+    "url": "https://github.com/VladimirReshetnikov/RH/commit/2d336de69e678107719c7caa585dded7d4c1855e"
+  },
+  {
+    "key": "h123",
+    "path": "",
+    "area": "H123: KernelNodes simplification",
+    "lines": "",
+    "url": "https://github.com/VladimirReshetnikov/RH/commit/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011"
+  },
+  {
+    "key": "historydegree",
+    "path": "",
+    "area": "Continuation schedule and Taylor degree",
+    "lines": "",
+    "url": "https://github.com/VladimirReshetnikov/RH/commit/be810f558ae9e9ecec6ff9df7df4259cca5a6143"
+  },
+  {
+    "key": "historycyclotomic",
+    "path": "",
+    "area": "Cyclotomic exactness and local coprimality",
+    "lines": "",
+    "url": "https://github.com/VladimirReshetnikov/RH/commit/504730373cf36c191cadf3692d1431bc7552337a"
+  },
+  {
+    "key": "leanvalidation",
+    "path": "",
+    "area": "Lean Language Reference: Validating a Lean Proof. General documentation, accessed December 8, 2026.",
+    "lines": "",
+    "url": "https://lean-lang.org/doc/reference/latest/ValidatingProofs/"
+  }
+]

@@ -1,0 +1,11 @@
+{
+  "snapshot": "03f1cb4ca1db4a18a1c9b70b7d5c26127a741011",
+  "file": "pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderObservedEntryFold.lean",
+  "old_file_lines": 1111,
+  "candidate_file_lines": 1093,
+  "old_theorem_lines_including_separator": 53,
+  "new_theorem_lines_including_separator": 35,
+  "unchanged_helper_lines": 27,
+  "net_lines_saved": 18,
+  "validation": "Static candidate only; Lean was not available. Patch applicability checked separately."
+}

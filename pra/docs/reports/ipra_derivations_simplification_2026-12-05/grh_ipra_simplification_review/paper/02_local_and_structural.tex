@@ -1,0 +1,204 @@
+\section{P1: concrete adoption of existing APIs}
+\label{sec:pilots}
+
+\subsection{A conservative transport pilot}
+
+Three current proofs reconstruct exactly the data that \code{ipra_eqSubsts} already synthesizes: a formula template, source and target term vectors, and a pointwise family of equality proofs. The candidate \code{patches/transport_cleanup.patch} replaces only their proof bodies. It adds no imports and changes no declaration headers or definition bodies. The target files already reach \code{Core.CongruenceTactic} through their current imports.\cite{transporttargets,coretactics}
+
+In \code{CyclotomicCompositeValues.embedded_congr}, the existing body explicitly builds \code{![C, G, L]} and \code{![C, G, L']}, splits a finite index into three cases, and simplifies both the supplied proof and the result. The candidate is:
+\begin{lean}
+  ipra_eqSubsts
+    (embeddedEntries (var 0) (var 1) (var 2) : Fm PTm 3)
+    with [.eqRefl C, .eqRefl G, hL] from h
+\end{lean}
+The actual patch keeps the template on one line. The evidence relevant to correctness is the same as in the original proof: the first two arguments are unchanged and the third is transported along \code{hL}. The macro generates the corresponding vectors and finite equality family together. This reduces an avoidable opportunity to misalign a vector slot and its proof.
+
+\code{CyclotomicProgramMonicLists.good_congr} has the one-slot version of the same pattern:
+\begin{lean}
+  ipra_eqSubsts (goodList (var 0) : Fm PTm 1) with [h] from hC
+\end{lean}
+The candidate for \code{TerminalFillingProductAction.selection_transport} is:
+\begin{lean}
+  ipra_eqSubsts (selectionIn (var 0) (var 1) (var 2) : Fm PTm 3)
+    with [p.eqSymm, a.eqSymm, bnd.eqSymm] from hP
+\end{lean}
+Here direction matters. The input proof establishes the predicate at the primed arguments, while the goal uses the unprimed ones. Reversing all three equations is essential; a superficially similar forward transport is the wrong proof.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Proof body & Old lines & New lines & Old characters & New characters \\
+\midrule
+\code{embedded_congr} & 4 & 2 & 239 & 111 \\
+\code{good_congr} & 3 & 1 & 151 & 62 \\
+\code{selection_transport} & 2 & 2 & 199 & 114 \\
+\midrule
+Total & 9 & 5 & 589 & 287 \\
+\bottomrule
+\end{tabular}
+\caption{Textual size of the three replaced bodies. Character counts are Unicode code points. The displayed snippets may be wrapped differently for the page.}
+\end{table}
+
+\status{Validation status: uncompiled candidate.} \code{git apply --check} succeeds at the pinned commit, and 155 lexically extracted declaration headers across the three files compare identically. The source checkout remains unchanged. These checks do not establish successful macro expansion, elaboration, kernel checking, or unchanged axiom dependencies. The patch is a concrete experiment, not a claim that thousands of analogous replacements will succeed automatically.
+
+\subsection{The Taylor-slack schedule pilot}
+
+\code{SlackScheduleGuard.lean} was added after the no-slack guard's H122 simplification. Its proofs contain manual forms of patterns already replaced in \code{ChartRecentringGuard}. This makes it a particularly good pilot: there is an adjacent, current precedent rather than only an abstract stylistic preference. The candidate \code{patches/slack_schedule_cleanup.patch} changes three bodies while keeping all nine declaration headers, imports, comments, private helper interfaces, and axiom-print commands unchanged.\cite{guards,history}
+
+The first change retains the existing proof \code{h1} of \code{le one q} and uses the existing predecessor lemma directly:
+\begin{lean}
+  unfold truncationGuard
+  rw [degree_at (succ t) k x]
+  ipra_rw [← Common.pos_of_one_le h1]
+  exact core
+\end{lean}
+This replaces a separately constructed decomposition of \code{q}, a proof about \code{pred q}, and a nested congruence under multiplication and exponentiation. The numerical guard and the proof of positivity are unchanged.
+
+The second change lets \code{ipra_rw} transport the quotient bound along \code{horizon_step} or \code{horizon_final}, rather than writing the same congruence explicitly in each branch. The third replaces manual \code{.allI}, \code{.impI}, a shifted local derivation, and weakening with:
+\begin{lean}
+  unfold onSchedule
+  ipra_enter [ht] with [final]
+    using [subst_lengthSum, subst_slackOffset]
+\end{lean}
+The actual patch puts the \code{using} clause on the same line. The carried final-demand hypothesis must become a derivation under the new object binder and implication context. This is precisely the purpose of \code{ipra_enter}; it is not a Lean-level \code{intro} substitution.
+
+The file decreases from 195 to 189 physical lines. The modest reduction is intentional: the candidate leaves the large arithmetic certificate, the private horizon congruence helper, and the explicit closed-power lemma untouched. Combined with the transport pilot, the two patches remove ten physical lines and change six bodies in four files. This is a measured textual result for these exact patches, not an estimate of total remaining savings.
+
+\subsection{Further local candidates, with bounded scope}
+
+The next candidates should be selected by recognizable proof structure, not by replacing every occurrence of a low-level constructor.\cite{residue,tupleproducts}
+
+\begin{enumerate}
+\item \textbf{Universal elimination.} \code{CyclotomicCompositeValues.embedded_at} uses the \code{allE}/\code{impE}/normalization pattern covered by \code{ipra_elim}. A prospective body is \code{ipra_elim h at i with [hi] using [embeddedEntries]}. It remains a proposed replacement, not a checked patch.
+\item \textbf{Nested binder entry.} \code{HeckeColengthResidueDeterminant.residue_determinant_row_add_at}, at lines 447--485, constructs two explicit contexts and several shifted variants of the same hypotheses. Preserve its mathematical sequence of determinant addition, a bounded word, a preimage, and a bounded factor; use \code{ipra_enter} only for the context transitions between those steps. Named intermediate mathematical facts should remain visible.
+\item \textbf{Multiargument relation transport.} \code{HeckeColengthResidueProductCongruence} builds a local formula, two vectors, an intermediate normalized proof, and a \code{fin_cases} family. The explicit-template \code{ipra_eqSubsts} is a conservative first replacement. Template-free \code{ipra_transport} is a later alternative if it produces a stable, economical proof and its import is justified.
+\item \textbf{Tuple decoding.} \code{TerminalJetResidueProducts.body_at} and \code{coefficient_body_at} explicitly peel nested pairs and compose projections. They are good experiments for \code{ipra_eval} or controlled instantiation followed by \code{ipra_pair_simp}. Their exact pair encoding and order of fields must remain unchanged.
+\end{enumerate}
+
+The existing tuple tactics intentionally keep user-level pair-valued terms folded. Expanding the underlying pairing programs and primitive recursion merely to shorten a local proof can increase term normalization work dramatically. The first useful measurement for these pilots is therefore successful elaboration with the same formula and a small, controlled unfolding set, followed by time and memory measurements if the change is intended to improve performance.
+
+\subsection{Arithmetic normalization has real limits}
+
+The natural-number certificates in the two guard files should not be replaced wholesale with solver search. \code{PowerTactics} documents automatic prime-factorized numeral handling up to 4,096. The Taylor-slack guard uses 2,097,152, which is $2^{21}$. The earlier H122 guard already uses a small-product bridge for 32,768 before normalizing the result. A blanket proposal to replace every closed power proof by bare \code{ipra_pow_eq} is therefore unsupported by the actual tactic.\cite{powertactics,guards}
+
+A better experiment retains one exact closed-numeral bridge and performs later power algebra symbolically. Likewise, a long but direct \code{ipra_le} certificate may elaborate more predictably than a very short \code{ipra_le!} search. Both styles are legitimate. The shorter source should be preferred only after checking that it remains understandable and does not introduce a material elaboration regression in that file.
+
+\section{P2: make substitution laws part of the owning API}
+
+\subsection{The pair-scale case exposes the underlying problem}
+
+\code{Completion/SubstPairLemmas.lean} proves substitution compatibility for the five-argument \code{pairScaleFloor}. It does so with forty \code{ipra_subst} commands arranged in dependency order. Its documented traversal stops at twenty-six definitions that already have substitution simplification laws. Without those stopping points, the reachable definition graph is much larger; the commit describes roughly 190 definitions. The exact forty declarations and the twenty-six stopping points are documented in the source itself.\cite{substpair}
+
+This example matters because the missing compatibility fact had become a parameter named \code{substPair} in downstream mathematical-facing modules. Once proved, the specialized pole wrapper can supply it internally. A syntactic infrastructure obligation should normally be discharged by the definition's library, rather than travel alongside open analytic or arithmetic assumptions.
+
+The generator already exists. \code{Core/SubstCommand} classifies supported dimension-dependent arguments and results as \code{PTm n}, \code{ZT n}, or \code{Fm PTm n}. It emits an ordinary theorem and proves it using existing simplification and vector reasoning. Other arguments are retained when they do not depend on the active dimension. Unsupported dimension-dependent shapes are rejected. This is an appropriate checked mechanism to reuse.\cite{substcommand}
+
+\subsection{A practical ownership discipline}
+
+For a new syntactic definition, the owning module should normally supply the substitution law immediately after the definition, once its direct dependencies support that law. The desired orientation pushes a substitution through a named constructor while keeping the constructor visible. That makes binder tactics compose: they need local interface laws rather than the entire definition body of an analytic program.
+
+This is an opt-in discipline for intended syntactic constructors. It is not a theorem that every arbitrary Lean function commutes with substitution. Definitions that inspect syntax, depend on unusual dimension-indexed data, or encode binders in nonstandard ways need separate analysis. Closed programs such as a fixed \code{PR k} or \code{PTm 1} parameter are not traversed as though they were terms in the current free-variable context.
+
+A useful development tool would report the first missing dependency frontier when normalization of a substitution law gets stuck. Its output could be an ordered list of existing \code{ipra_subst} commands. The actual equations would still be proved by the existing command, so the traversal is an aid to discovery rather than a trusted mathematical operation. A proposed interface might be an opt-in diagnostic command or editor action; this paper does not claim that such a command currently exists.
+
+The registration should identify a source definition by its fully qualified name. The current generated theorem name uses a short component, so moving registrations across namespaces needs care about collisions and compatibility aliases. Moving all forty laws at once into their owning modules would also change a large dependency surface. A better first batch moves a small closed subset, retains the old names as aliases where necessary, and checks its actual downstream consumers.
+
+\subsection{Normal-form design}
+
+Substitution and shift laws should be oriented consistently. Rewriting in both directions or adding an expanding definition indiscriminately to a global simplification set can create unstable normal forms. At a binder boundary, a small list of laws for the outer formula constructors is generally easier to review than an enormous list of all definitions reachable below them. This is already visible in the recent binder refactorings.
+
+The correct distinction is between normalizing a \emph{syntactic wrapper} and expanding a \emph{mathematical program}. It is useful to push \code{Syn.subst} through a constructor. It is often harmful to unfold the entire primitive-recursive program represented by that constructor. The existing power and Gaussian tactics explicitly preserve opaque operations, which is a pattern worth extending. Lean's simplifier documentation explains why controlled rules and consistent normal forms matter, but the concrete rule set should remain tied to the project's pinned toolchain.\cite{leansimp,gaussian,powertactics}
+
+\section{P3: bounded predicates from one source}
+
+\subsection{Existing support and current duplication}
+
+\code{Foundations.BoundedSyntax} already defines arity-indexed bounded syntax \code{BFm n}, a literal interpretation \code{formula}, capture-avoiding substitution, compilation into the packed bounded-formula backend, and a checked reflection theorem. \code{BoundedSyntaxInduction.induction_at} derives bounded-formula induction through the quantifier-free equation asserting that the compiled Boolean test is one. A new bounded induction axiom is neither necessary nor appropriate.\cite{bounded}
+
+Nevertheless, many clients maintain two representations. A small example is \code{CyclotomicProgramMonicLists}:
+\begin{lean}
+def goodList (C : PTm n) : Fm PTm n :=
+  le one (length C) ⋏ integerEntries C (length C)
+
+def goodSyntax (C : PTm n) : BFm n :=
+  .and (BFm.le one (length C)) (integerEntriesSyntax C (length C))
+
+theorem good_formula (C : PTm n) :
+    formula (goodSyntax C) = goodList C := rfl
+\end{lean}
+This instance is not expensive by itself. It is informative because larger residue-matrix, Smith-column, and source-coefficient invariants repeat the same arrangement. Maintaining parallel expressions costs more as a predicate acquires additional bounds and nested binders. A trivial bridge proof does not remove that maintenance duplication.\cite{boundedclients}
+
+\subsection{A syntax-first option for new definitions}
+
+For a new bounded predicate, define the \code{BFm} expression once and define the public formula as its interpretation. For the example above, the intended arrangement is:
+\begin{lean}
+def goodSyntax (C : PTm n) : BFm n :=
+  .and (BFm.le one (length C)) (integerEntriesSyntax C (length C))
+
+def goodList (C : PTm n) : Fm PTm n := formula (goodSyntax C)
+\end{lean}
+Retain the public formula name and any useful bridge theorem name. This is an architectural sketch, not a patch supplied as checked Lean. The substitution laws and reduction behavior must be tested with real clients. In particular, switching a large existing definition can affect the elaborator's reduction path even when the interpreted formula is definitionally the same.
+
+The benefit is a single source for the invariant. The cost is a dependency on the syntax layer and, if not separated carefully, its compiler dependencies. A preliminary split of \code{BoundedSyntax} into a small syntax/interpretation/substitution module and a compiler/reflection module could address that cost. The old module can remain an import facade. Merely creating two files is not a performance result; client imports must actually move to the smaller interface.
+
+\subsection{A checked quotation option for existing formulas}
+
+Legacy public formulas need not all be rewritten. A frontend could accept an existing \code{Fm} expression, construct a matching \code{BFm} value, and produce a Lean proof that its interpretation equals the original formula. It should recognize only the compiler's supported shapes: atomic equality, propositional connectives, and bounded universal or existential quantification with the correct shifted bound. For opaque named subpredicates, it could use registered quotation lemmas. Unbounded quantifiers or unresolved shapes should fail clearly.
+
+The frontend would construct syntax and an equality proof; the kernel would check the resulting theorem in the ordinary way. The existing reflection theorem would then supply the relationship to the Boolean test. This is externally organized compilation of a fixed finite syntax, not an internal universal truth predicate for arbitrary arithmetic formulas.
+
+A practical pilot is one Smith-column test or one residue-matrix relation. Record the old formula, the generated syntax, the bridge proof, and the resulting reflection theorem. Compare both source size and elaboration cost. If the frontend emits large duplicated syntax trees or hides which bound is shifted, it has not improved the development even if its command is brief.
+
+\subsection{Where the extension belongs}
+
+\code{ipra_subst} does not currently classify \code{BFm} as a supported result type. A narrow extension could help the syntax-first style, but importing \code{Foundations.BoundedSyntax} directly into \code{Core.SubstCommand} would create a cycle. The current dependency path already runs from BoundedSyntax through BooleanizationCorollaries, BoundedFormulas, BoundedReflection, CommonLemmas, Gcd, Division, Pairing, and Order to SubstCommand.\cite{bounded,substcommand}
+
+Place the BFm-specific registration or command in a Foundations-level extension. Alternatively, make the Core command accept an extensible registry of supported syntax kinds, then register BFm above Core. In either design, the extension should emit a checked substitution theorem and preserve the existing theorem-generation behavior. The layer boundary is a concrete engineering constraint, not an optional stylistic preference.
+
+\section{P4: reuse the structural part of schedule proofs}
+\label{sec:schedule}
+
+\subsection{Separate arithmetic budgets from horizon reasoning}
+
+The no-slack and Taylor-slack schedules have different arithmetic budgets. Their degree expressions and slack terms should not be unified by silently discarding information. What they share is a small structural proof: the next stage is either still interior, in which case \code{horizon_step} applies, or it is the endpoint, in which case \code{horizon_final} applies. Both current \code{stage_room} theorems repeat this reasoning.\cite{guards,backward}
+
+Write $H(t)$ for \code{horizon D T P t x}. The existing equations give
+\[
+H(T)=P,\qquad H(t)=D(t,H(t+1),x)\quad\text{when }t<T.
+\]
+For the particular stage $t<T$, let $R$ be a required amount of room and let $d$ be a positive divisor. Suppose the caller supplies
+\[
+R\leq \left\lfloor\frac{D(t+1,H(t+2),x)}{d}\right\rfloor,
+\qquad dR\leq P.
+\]
+Then
+\[
+R\leq \left\lfloor\frac{H(t+1)}{d}\right\rfloor.
+\]
+This is the generic statement embodied by the proposed helper. The first hypothesis is simply the schedule-specific intermediate room proof instantiated at the actual next demand. It remains explicit; the generic helper does not prove the arithmetic budget.
+
+\subsection{Why the generic proof works}
+
+Split on $t+1<T$ versus $T\leq t+1$, using the existing decidable arithmetic order relation. In the first branch, rewrite $H(t+1)$ by its step equation and apply the supplied intermediate bound. In the second branch, $t<T$ implies $t+1\leq T$, so antisymmetry gives $t+1=T$. The endpoint equation yields $H(t+1)=P$, and the positive-divisor quotient lemma derives $R\leq\lfloor P/d\rfloor$ from $dR\leq P$.
+
+No monotonicity of the backward demand program is used. No induction is added. In the embedded proof, the supplied proofs are weakened into the two branch contexts, exactly as the original specialized arguments do. Positivity of $d$ is passed as \code{d ≐ succ j}, matching \code{Division.le_quo_of_mul_le}. This makes the numerical and logical prerequisites visible.
+
+The supplied \code{examples/BackwardScheduleRoom.lean} contains a complete candidate proof, without \code{sorry}, with this interface:
+\begin{lean}
+theorem horizon_room_of_step (D : PR 3) (T P x t R d j : PTm n)
+    (hd : Γ ⊢[PRAAx] d ≐ succ j)
+    (ht : Γ ⊢[PRAAx] lt t T)
+    (next : Γ ⊢[PRAAx] le R
+      (quo (ap3 D (succ t) (horizon D T P (succ (succ t)) x) x) d))
+    (final : Γ ⊢[PRAAx] le (d * R) P) :
+    Γ ⊢[PRAAx] le R (quo (horizon D T P (succ t) x) d)
+\end{lean}
+
+For the no-slack client, let $B$ be the term \code{capAt c x}, let $L$ be \code{lengthSum B}, and instantiate $d=5$ and $R=52+4L$. For the Taylor-slack client, use the same divisor and add the explicit term \code{slackOffset g ell x} to $R$, where \code{ell} denotes the source's slack-program parameter. The clients then supply their own \code{intermediate_room} results and final-demand hypotheses. The public no-slack and Taylor-slack theorem names should remain separate corollaries.
+
+\status{Validation status: uncompiled prototype.} The helper was independently source-reviewed against the pinned APIs, including congruence directions, context weakening, and namespace resolution. It was not elaborated. Its file-level \code{#print axioms} is not automatically covered by the library's audit: that audit filters by defining module name under \code{IPRADerivations}. The standalone prototype needs an explicit axiom-list check, or must be integrated into an audited library module, before any audit claim can be made.
+
+\subsection{When extraction is worth the extra theorem}
+
+A new helper adds a statement, a proof, documentation, and possibly compatibility declarations. For only two tiny consumers it can increase net line count. Here its main value is preventing another schedule variant from copying the endpoint/interior argument again. Measure the helper and both adapted clients together before promoting it. A small module beside the schedule machinery is a reasonable first home; moving it to Foundations is justified only if its dependencies and expected reuse support that placement. The theorem must remain below any clients that use it, so it should not import the specific Completion schedules it abstracts.

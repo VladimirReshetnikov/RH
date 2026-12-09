@@ -1,0 +1,14 @@
+{
+  "compiler": "XeLaTeX",
+  "compilation_succeeded": true,
+  "page_count": 23,
+  "extracted_word_count_including_contents_code_and_sources": 9583,
+  "latex_warnings_or_overfull_boxes": [],
+  "replacement_characters_in_extracted_text": 0,
+  "all_pages_rendered": true,
+  "all_page_layouts_visually_inspected": true,
+  "code_page_inspected_at_higher_resolution": true,
+  "source_catalogue_entries": 57,
+  "external_links_in_pdf": 58,
+  "report_pdf_sha256": "8e7f97f6f93498dfc9bc825c2132fcb528c22e8f66f14d430143a72f2bcc22a9"
+}

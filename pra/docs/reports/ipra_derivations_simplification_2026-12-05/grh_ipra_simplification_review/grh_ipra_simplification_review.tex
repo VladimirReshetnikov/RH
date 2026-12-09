@@ -1,0 +1,90 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.9in,headheight=15pt]{geometry}
+\usepackage[english]{babel}
+\usepackage{fontspec}
+\setmainfont{P052-Roman.otf}[BoldFont=P052-Bold.otf,ItalicFont=P052-Italic.otf,BoldItalicFont=P052-BoldItalic.otf]
+\setsansfont{NimbusSans-Regular.otf}[BoldFont=NimbusSans-Bold.otf,ItalicFont=NimbusSans-Italic.otf,BoldItalicFont=NimbusSans-BoldItalic.otf]
+\setmonofont[Scale=0.82]{DejaVu Sans Mono}
+\usepackage{amsmath,unicode-math}
+\setmathfont{Latin Modern Math}
+\usepackage{graphicx,booktabs,longtable,tabularx,array}
+\usepackage[dvipsnames]{xcolor}
+\definecolor{ink}{HTML}{24384D}
+\definecolor{teal}{HTML}{087F78}
+\definecolor{light}{HTML}{F2F5F8}
+\usepackage{enumitem,fvextra,fancyhdr,titlesec}
+\usepackage[obeyspaces]{xurl}
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=teal,urlcolor=teal]{hyperref}
+\hypersetup{pdftitle={Shortening the GRH iPRA Development after H123},pdfauthor={Technical review prepared for Vladimir Reshetnikov},pdfsubject={Source review, proof-preserving refactoring proposals, and reproducible static evidence}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=3pt,topsep=4pt,leftmargin=1.5em}
+\titleformat{\section}{\Large\sffamily\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\sffamily\bfseries\color{ink}}{\thesubsection}{.65em}{}
+\titleformat{\subsubsection}{\normalsize\sffamily\bfseries}{\thesubsubsection}{.6em}{}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily GRH in iPRA: simplification review}
+\fancyhead[R]{\small\sffamily Snapshot 03f1cb4ca1db}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\newcommand{\code}[1]{\expandafter\nolinkurl\expandafter{\detokenize{#1}}}
+\newcommand{\grhpath}{\code{pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH}}
+\newcommand{\repo}[2]{\href{https://github.com/VladimirReshetnikov/RH/blob/03f1cb4ca1db4a18a1c9b70b7d5c26127a741011/#1}{\nolinkurl{#2}}}
+\newcommand{\ipr}[2]{\repo{pra/Derivations/Lean/IPRADerivations/#1}{#2}}
+\newcommand{\grh}[2]{\ipr{AnalyticNumberTheory/GRH/#1}{#2}}
+\newcommand{\status}[1]{\textbf{\sffamily\color{teal}#1}}
+\newenvironment{lean}
+  {\VerbatimEnvironment\par\noindent\begin{minipage}{\linewidth}\begin{Verbatim}[fontsize=\small,breaklines=true,breakanywhere=true,frame=single,rulecolor=\color{black!15},framesep=5pt,xleftmargin=4pt,xrightmargin=4pt]}
+  {\end{Verbatim}\end{minipage}\par}
+\setcounter{tocdepth}{1}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.7}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\begin{document}
+\begin{titlepage}
+\vspace*{.6in}
+{\sffamily\color{teal}\large SOURCE REVIEW AND REFACTORING PAPER\par}
+\vspace{.28in}
+{\raggedright\sffamily\bfseries\color{ink}\fontsize{28}{33}\selectfont Shortening the GRH\\ iPRA Development after H123\par}
+\vspace{.2in}
+{\raggedright\Large Preserving formulas, programs, and proof obligations\\ while reducing administrative Lean code\par}
+\vspace{.45in}
+{\large Prepared for Vladimir Reshetnikov\par}
+{\large 8 December 2026, Pacific time\par}
+\vspace{.45in}
+\begin{tabularx}{\linewidth}{@{}P{1.35in}Y@{}}
+Repository & \href{https://github.com/VladimirReshetnikov/RH}{VladimirReshetnikov/RH} \\
+Review snapshot & \code{03f1cb4ca1db4a18a1c9b70b7d5c26127a741011} \\
+Scope & \grhpath \\
+Pinned toolchain & Lean 4.32.0; Mathlib revision \code{81a5d257c8e410db227a6665ed08f64fea08e997} \\
+Inventory & 2,959 Lean files; 490,609 physical source lines \\
+Validation & Complete static inventory and targeted source review; experimental patches are uncompiled \\
+\end{tabularx}
+\vfill
+\begin{minipage}{\linewidth}
+\small
+\textbf{Principal recommendation.} Extend the proof language already present in Core and Foundations, then remove repeated formula and schedule construction at stable interfaces. The repository already has substantial binder, substitution, rewriting, arithmetic, and Gaussian automation. The remaining work is chiefly consistent use, ownership of syntactic laws, and carefully chosen reusable interfaces.
+
+\textbf{Artifact contents.} This paper and its LaTeX source, a reproducible inventory script, CSV/JSON evidence, two small candidate patches, a candidate generic schedule lemma, and validation instructions. No repository changes were committed or published.
+\end{minipage}
+\end{titlepage}
+
+\begin{abstract}
+This paper reviews the GRH subtree of the iPRA derivations project at commit \code{03f1cb4ca1db}. A complete lexical inventory finds 2,959 Lean modules and 490,609 physical lines, including 344 modules in \code{Completion}. Targeted reading of the proof infrastructure, representative mathematical modules, and recent history shows that many obvious simplifications are already implemented: the eight batches H116--H123 removed a net 1,123 lines across 46 distinct files. The useful next step is therefore more specific than adding another general tactic suite.
+
+We propose a staged program: adopt existing transport and binder APIs in identified remaining cases; register substitution laws where syntactic definitions are introduced; define bounded predicates from one source using the existing checked compiler; share the endpoint/interior argument of backward schedules; factor repeated computed geometry and selected-level formulas; and separate small object interfaces from large semantic reading modules where the dependency graph justifies it. Two conservative patches change six proof bodies in four files and remove ten physical lines in total. Their applicability and textual interfaces were checked, but they were not elaborated. A further generic schedule lemma is supplied as an uncompiled prototype.
+
+The central constraint is exact preservation of the embedded statement. An ordinary Lean semantic theorem, a syntactic equality, and a derivation in \code{Prf PRAAx} are different interfaces. Canonicality, positive denominators, finite bounds, and named frontier hypotheses remain explicit. We give concrete source references, distinguish existing mechanisms from new proposals, and specify validation and measurement gates that prevent source compression from being mistaken for smaller proofs or faster builds.
+\end{abstract}
+\clearpage
+\tableofcontents
+\clearpage
+\input{paper/01_scope_and_foundations.tex}
+\input{paper/02_local_and_structural.tex}
+\input{paper/03_interfaces_and_validation.tex}
+\input{paper/04_appendices.tex}
+\end{document}

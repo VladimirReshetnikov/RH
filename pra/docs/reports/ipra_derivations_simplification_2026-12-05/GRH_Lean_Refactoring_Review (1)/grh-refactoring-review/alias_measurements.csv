@@ -1,0 +1,6 @@
+file,next_horizon_occurrences,start_horizon_occurrences,report_formula_occurrences,before_chars,after_chars,before_lines,after_lines,roundtrip
+Completion/ChartRecentringAssembly.lean,7,6,0,7890,7668,131,139,true
+Completion/ChartRecentringCoefficients.lean,8,6,0,15347,14722,230,232,true
+Completion/KernelNodesPole.lean,12,6,0,8080,7175,116,118,true
+Completion/KernelNodesStage.lean,10,6,0,7949,7184,124,126,true
+Primes/Progressions/RetainedCharacterPerronGRHEndpoint.lean,0,0,21,29866,27638,497,463,true
