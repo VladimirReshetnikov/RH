@@ -103,12 +103,6 @@ theorem centre_cap_at (P c R S A D w : PTm n) (h : Γ ⊢[PRAAx] centreCap P c R
     (hw : Γ ⊢[PRAAx] bounded w R S) : Γ ⊢[PRAAx] bounded (evaluate P (qadd c w)) A D := by
   ipra_elim h at w with [hw] using [centreCap]
 
-private theorem centre_point (P c R S A D Rc Rw w : PTm n) (hS : Γ ⊢[PRAAx] le one S)
-    (hc : Γ ⊢[PRAAx] bounded c Rc S) (fit : Γ ⊢[PRAAx] le (Rc+Rw) R)
-    (cap : Γ ⊢[PRAAx] diskCap P R S A D) (hw : Γ ⊢[PRAAx] bounded w Rw S) :
-    Γ ⊢[PRAAx] bounded (evaluate P (qadd c w)) A D :=
-  disk_cap_at _ _ _ _ _ _ cap (bounded_radius_mono_same hS fit (bounded_sum_same c w Rc Rw S hS hc hw))
-
 /-- A cap of `P` on the disk `|w| ≤ R/S` about the origin of the evaluator chart gives the cap on
 the disk `|w| ≤ Rw/S` about a centre `c` with `|c| ≤ Rc/S`, if `Rc + Rw ≤ R`. -/
 theorem centre_cap_of_disk (P c R S A D Rc Rw : PTm n) (hS : Γ ⊢[PRAAx] le one S)
@@ -116,17 +110,7 @@ theorem centre_cap_of_disk (P c R S A D Rc Rw : PTm n) (hS : Γ ⊢[PRAAx] le on
     (cap : Γ ⊢[PRAAx] diskCap P R S A D) : Γ ⊢[PRAAx] centreCap P c Rw S A D := by
   unfold centreCap
   ipra_enter [hw] with [hS,hc,fit,cap] using [subst_diskCap]
-  exact centre_point _ _ _ _ _ _ _ _ (var 0) hS hc fit cap hw
-
-private theorem chart_cap_point (P N c m R S A D U V R' S' z : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ N)
-    (hS : Γ ⊢[PRAAx] le one S) (hV : Γ ⊢[PRAAx] le one V) (hS' : Γ ⊢[PRAAx] le one S')
-    (hm : Γ ⊢[PRAAx] bounded m U V) (reach : Γ ⊢[PRAAx] le (U*R'*S) (R*(V*S')))
-    (cap : Γ ⊢[PRAAx] centreCap P c R S A D) (hz : Γ ⊢[PRAAx] bounded z R' S') :
-    Γ ⊢[PRAAx] bounded (evaluate (chartTable P N c m) z) A D := by
-  have mz := bounded_product m z U V R' S' hV hS' hm hz
-  have w : Γ ⊢[PRAAx] bounded (qmul m z) R S :=
-    bounded_radius_mono _ _ _ _ _ (positive_product V S' hV hS') hS reach mz
-  exact bound_congr (chart_evaluation P N c m z hP).eqSymm (.eqRefl _) (.eqRefl _) (centre_cap_at _ _ _ _ _ _ _ cap w)
+  exact disk_cap_at _ _ _ _ _ _ cap (bounded_radius_mono_same hS fit (bounded_sum_same _ _ _ _ _ hS hc hw))
 
 /-- **Cap transport.** A cap `|P(c+w)| ≤ A/D` on `|w| ≤ R/S` and `|m| ≤ U/V` give the cap
 `|chartTable P N c m (z)| ≤ A/D` on `|z| ≤ R'/S'` whenever `U·R'·S ≤ R·V·S'`. -/
@@ -137,7 +121,10 @@ theorem chart_disk_cap (P N c m R S A D U V R' S' : PTm n) (hP : Γ ⊢[PRAAx] l
     Γ ⊢[PRAAx] diskCap (chartTable P N c m) R' S' A D := by
   unfold diskCap
   ipra_enter [hz] with [hP,hS,hV,hS',hm,reach,cap] using [subst_length,subst_chartTable,subst_centreCap]
-  exact chart_cap_point _ _ _ _ _ _ _ _ _ _ _ _ (var 0) hP hS hV hS' hm reach cap hz
+  exact bound_congr (chart_evaluation _ _ _ _ (var 0) hP).eqSymm (.eqRefl _) (.eqRefl _)
+    (centre_cap_at _ _ _ _ _ _ _ cap
+      (bounded_radius_mono _ _ _ _ _ (positive_product _ _ hV hS') hS reach
+        (bounded_product _ (var 0) _ _ _ _ hV hS' hm hz)))
 
 /-! ### Change of centre -/
 
@@ -156,39 +143,14 @@ theorem agreement_at (P' P c R S e w : PTm n) (h : Γ ⊢[PRAAx] centreAgreement
 
 /-- One table agrees with itself exactly. -/
 theorem centre_agreement_self (P c R S e : PTm n) : Γ ⊢[PRAAx] centreAgreement P P c R S e := by
-  unfold centreAgreement
-  ipra_enter [_hw]
-  have hb := unit_positive (Γ := (bounded (var 0) (Syn.shift R) (Syn.shift S)) :: Γ.map Fm.shift) (Syn.shift e)
-  exact distance_radius_mono_same hb (zero_le one) (distance_refl_zero _ _ hb)
+  unfold centreAgreement; ipra_enter [_hw]
+  exact distance_radius_mono_same (unit_positive _) (zero_le one) (distance_refl_zero _ _ (unit_positive _))
 
 /-- `c + m·((4+v)/8) = (c + m/2) + m·(v/8)`. -/
 theorem chart_point_shift (c m v : PTm n) :
     Γ ⊢[PRAAx] qadd c (qmul m (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v))) ≐
-      qadd (qadd c (qmul m LogDerivGermOverlap.half)) (qmul m (qmul (radiusPoint one (num 8)) v)) := by
-  have hp := point_identity (Γ := Γ) v
-  have e : Γ ⊢[PRAAx] qadd c (qmul m (qadd LogDerivGermOverlap.half (qmul (radiusPoint one (num 8)) v))) ≐
-      qadd (qadd c (qmul m LogDerivGermOverlap.half)) (qmul m (qmul (radiusPoint one (num 8)) v)) := by
-    ipra_gauss_eq
-  exact (qadd_congr (.eqRefl c) (qmul_congr (.eqRefl m) hp.eqSymm)).eqTrans e
-
-private theorem overlap_point (P' N' P N c' c m U V R S e v : PTm n)
-    (hP' : Γ ⊢[PRAAx] length P' ≐ succ N') (hP : Γ ⊢[PRAAx] length P ≐ succ N)
-    (hstep : Γ ⊢[PRAAx] qadd c (qmul m LogDerivGermOverlap.half) ≐ c')
-    (hS : Γ ⊢[PRAAx] le one S) (hV : Γ ⊢[PRAAx] le one V)
-    (hm : Γ ⊢[PRAAx] bounded m U V) (reach : Γ ⊢[PRAAx] le (U*num 10*S) (R*(V*num 16)))
-    (agree : Γ ⊢[PRAAx] centreAgreement P' P c' R S e) (hv : Γ ⊢[PRAAx] bounded v one one) :
-    Γ ⊢[PRAAx] distanceBounded (evaluate (chartTable P' N' c' m) (qmul (radiusPoint one (num 8)) v))
-      (evaluate (chartTable P N c m) (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v)))
-      one (unit e) := by
-  let a := qmul (radiusPoint one (num 8)) v
-  have h16 : Γ ⊢[PRAAx] le one (num 16 : PTm n) := le_of_eq_add (d := num 15) (by ipra_ring)
-  have ma := bounded_product m a U V (num 10) (num 16) hV h16 hm (new_point_bound v hv)
-  have w : Γ ⊢[PRAAx] bounded (qmul m a) R S :=
-    bounded_radius_mono _ _ _ _ _ (positive_product V (num 16) hV h16) hS reach ma
-  have new := chart_evaluation P' N' c' m a hP'
-  have old := (chart_evaluation P N c m _ hP).eqTrans
-    (evaluate_congr (.eqRefl P) ((chart_point_shift c m v).eqTrans (qadd_congr hstep (.eqRefl _))))
-  exact distance_congr new.eqSymm old.eqSymm (.eqRefl _) (.eqRefl _) (agreement_at _ _ _ _ _ _ _ agree w)
+      qadd (qadd c (qmul m LogDerivGermOverlap.half)) (qmul m (qmul (radiusPoint one (num 8)) v)) :=
+  (qadd_congr (.eqRefl c) (qmul_congr (.eqRefl m) (point_identity v).eqSymm)).eqTrans (by ipra_gauss_eq)
 
 /-- **Overlap transport.** If the next centre is `c' = c + m/2`, the tables `P'`, `P` agree within
 `2^-e` on the disk `|w| ≤ R/S` about `c'`, and that disk contains `m·v/8` for `|v| ≤ 1`
@@ -204,7 +166,14 @@ theorem chart_overlap (P' N' P N c' c m U V R S e : PTm n)
   unfold chartOverlap
   ipra_enter [hv] with [hP',hP,hstep,hS,hV,hm,reach,agree] using [subst_length,subst_chartTable,
     subst_centreAgreement,subst_qadd,subst_qmul,LogDerivGermOverlap.subst_half,PTm.subst_num]
-  exact overlap_point _ _ _ _ _ _ _ _ _ _ _ _ (var 0) hP' hP hstep hS hV hm reach agree hv
+  have h16 : (bounded (var 0) one one :: Γ.map Fm.shift) ⊢[PRAAx] le one (num 16) := by ipra_le!
+  exact distance_congr (chart_evaluation _ _ _ _ _ hP').eqSymm
+    ((chart_evaluation _ _ _ _ _ hP).eqTrans
+      (evaluate_congr (.eqRefl _) ((chart_point_shift _ _ (var 0)).eqTrans (qadd_congr hstep (.eqRefl _))))).eqSymm
+    (.eqRefl _) (.eqRefl _)
+    (agreement_at _ _ _ _ _ _ _ agree
+      (bounded_radius_mono _ _ _ _ _ (positive_product _ _ hV h16) hS reach
+        (bounded_product _ _ _ _ _ _ hV h16 hm (new_point_bound (var 0) hv))))
 
 /-- The chart tables of one table at two consecutive centres overlap exactly (at every error). -/
 theorem chart_overlap_self (P N c' c m U V R S e : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ N)
@@ -244,9 +213,8 @@ theorem stage_step (a a' u v w cJ : PTm n) (hw : Γ ⊢[PRAAx] le one w) (hv : �
     (ha : Γ ⊢[PRAAx] a ≐ a'+u*w) :
     Γ ⊢[PRAAx] qadd (stageCentre a (w*(two*v)) cJ) (qmul (stageScale u v) LogDerivGermOverlap.half) ≐
       stageCentre a' (w*(two*v)) cJ := by
-  have hb : Γ ⊢[PRAAx] le one (w*(two*v)) := positive_product _ _ hw (positive_product _ _ Common.one_le_two hv)
-  ipra_gauss_eq with [hw, hv, hb, ha] using [stageCentre, stageScale, LogDerivGermOverlap.half, radiusPoint,
-    GaussianDominantPairAlgebra.radiusNumerator]
+  ipra_gauss_eq with [hw, hv, positive_product _ _ hw (positive_product _ _ Common.one_le_two hv), ha]
+    using [stageCentre, stageScale, LogDerivGermOverlap.half, radiusPoint, GaussianDominantPairAlgebra.radiusNumerator]
 
 /-- The cap transport for a stage chart: a cap on `|w| ≤ R/S` about the stage centre gives the cap
 on `|z| ≤ (R·v)/(S·u)`. -/
