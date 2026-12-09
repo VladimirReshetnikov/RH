@@ -77,11 +77,10 @@ theorem root_factor_eq (m : PTm n) (h : Γ ⊢[PRAAx] le (base m) m) :
 
 theorem root_factor_positive (m : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
     Γ ⊢[PRAAx] le one (rootFactor m) := by
-  have hb : Γ ⊢[PRAAx] le one (base m) := le_trans Common.one_le_two (base_prime m).andE₁
-  refine .orE (le_total (base m) m) ?_ ?_
-  · exact le_congr (.eqRefl _) (root_factor_eq m Prf.hyp0).eqSymm hb.wk
-  · have e : (le m (base m)::Γ) ⊢[PRAAx] rootFactor m ≐ m := Common.monus_monus_of_le Prf.hyp0
-    exact le_congr (.eqRefl _) e.eqSymm hm.wk
+  ipra_cases le_total (base m) m as [hle, hge] with [hm]
+  · exact le_congr (.eqRefl _) (root_factor_eq m hle).eqSymm
+      (le_trans Common.one_le_two (base_prime m).andE₁)
+  · exact le_congr (.eqRefl _) (Common.monus_monus_of_le hge).eqSymm hm
 
 /-! ## One value -/
 
@@ -146,18 +145,14 @@ private theorem pulled_sum (h : PTm 1) (K a b N : PTm n) (hb : Γ ⊢[PRAAx] le 
   have total := ceil_sum_bound two K (a+a) b N hb Common.one_le_two gapped hK
   have rows : Γ ⊢[PRAAx] le (ap2 (sumF (pullBody ceilBody h)) N (massData K a b))
       (ap2 (sumF (addBody ceilBody (addBody ceilBody ceilBody))) N (massData K (a+a) b)) := by
-    refine sum_le_params _ _ _ _ _ (.allI (.impI ?_))
-    let j : PTm (n+1) := var 0
-    let sh (z : PTm n) := Syn.shift z
-    have h₁ : Syn.shift (massData K a b) = massData (sh K) (sh a) (sh b) := by
-      simp only [sh, Syn.shift, subst_massData]
-    have h₂ : Syn.shift (massData K (a+a) b) = massData (sh K) (sh a+sh a) (sh b) := by
-      simp only [sh, Syn.shift, subst_massData, PTm.subst_add]
-    rw [h₁, h₂, inst2_addBody, inst2_addBody, pull_body_at]
-    obtain ⟨u, e, low, high⟩ := value (Δ := lt j (sh N)::Γ.map Fm.shift) j
+    ipra_sum_le [hj] using [subst_massData]
+    rw [inst2_addBody, inst2_addBody, pull_body_at]
+    obtain ⟨u, e, low, high⟩ := value (Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) (var 0)
     rw [e]
-    have row := body_between (sh K) (sh a) (sh b) (succ j) u (Common.one_le_succ j) low high
-    have c := ceil_body_at (Γ := lt j (sh N)::Γ.map Fm.shift) j (sh K) (sh a+sh a) (sh b)
+    have row := body_between (Syn.shift K) (Syn.shift a) (Syn.shift b) (succ (var 0)) u
+      (Common.one_le_succ (var 0)) low high
+    have c := ceil_body_at (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) (var 0)
+      (Syn.shift K) (Syn.shift a+Syn.shift a) (Syn.shift b)
     exact le_congr (.eqRefl _) (by
       refine Prf.eqTrans ?_ (congrAdd c (congrAdd c c)).eqSymm
       ipra_ring) row
@@ -207,11 +202,9 @@ theorem power_point (K a b N i : PTm n) (hi : Γ ⊢[PRAAx] lt i N)
   have dm := div_mod_at (x := e) (Common.pos_of_one_le (Common.one_le_two (Γ := Γ)))
   have split : Γ ⊢[PRAAx] e ≐ two*k+r := dm.andE₁
   have hk : Γ ⊢[PRAAx] le one k := by
-    refine .orE (lt_or_le zero k) Prf.hyp0 ?_
-    have small : (le k zero::Γ) ⊢[PRAAx] le (succ e) two := by
-      ipra_le sl (dm.andE₂.wk (ψ := le k zero))+2*sl (Prf.hyp0 : (le k zero::Γ) ⊢[PRAAx] le k zero)
-        with natEq (split.wk (ψ := le k zero))
-    exact le_lt_absurd _ proper.wk small
+    ipra_cases lt_or_le zero k as [hpos, hzero] with [dm, split, proper]
+    · exact hpos
+    · exact le_lt_absurd _ proper (by ipra_le sl dm.andE₂+2*sl hzero with natEq split)
   have hm : Γ ⊢[PRAAx] le one m := pw_one_le hp1 k
   have mj : Γ ⊢[PRAAx] succ j ≐ m := (Common.pos_of_one_le hm).eqSymm
   have hpm : Γ ⊢[PRAAx] le p m := le_congr (pw_one p) (.eqRefl _) (pw_le_pw_exp hp1 hk)
@@ -222,34 +215,22 @@ theorem power_point (K a b N i : PTm n) (hi : Γ ⊢[PRAAx] lt i N)
       (mul_le_mul_left m (positive_product _ _ hm (pw_one_le hp1 r)))
   have hj : Γ ⊢[PRAAx] lt j N := le_congr mj.eqSymm (.eqRefl _) (le_trans hmt hi)
   have predT : Γ ⊢[PRAAx] pred t ≐ i := pred_succ i
+  have factor : Γ ⊢[PRAAx] rootFactor (succ j) ≐ p := by
+    have bm : Γ ⊢[PRAAx] base (succ j) ≐ p := by
+      refine Prf.eqTrans ?_ (base_at_power p k hp hk)
+      ipra_congr (base (var 0) : PTm 1) with [mj] using [subst_base]
+    exact (root_factor_eq (succ j) (le_congr bm.eqSymm mj.eqSymm hpm)).eqTrans bm
   unfold powerBody
   rw [inst2_addBody]
-  refine .orE (lt_or_le zero r) ?_ ?_
-  · let Δ := lt zero r::Γ
-    have r1 : Δ ⊢[PRAAx] r ≐ one := le_antisymm (Order.le_of_lt_succ dm.andE₂.wk) Prf.hyp0
-    have factor : Δ ⊢[PRAAx] rootFactor (succ j) ≐ p := by
-      have bm : Δ ⊢[PRAAx] base (succ j) ≐ p := by
-        refine Prf.eqTrans ?_ (base_at_power p k hp hk).wk
-        ipra_congr (base (var 0) : PTm 1) with [mj.wk] using [subst_base]
-      exact (root_factor_eq (succ j)
-        (le_congr bm.eqSymm mj.wk.eqSymm hpm.wk)).eqTrans bm
-    have value : Δ ⊢[PRAAx] Syn.subst ![j] cubicIndex ≐ i := by
-      rw [cubic_index_at]
-      have rp : Δ ⊢[PRAAx] pw p r ≐ p := (congrPw (.eqRefl p) r1).eqTrans (pw_one p)
-      have hmj : Δ ⊢[PRAAx] succ j ≐ m := mj.wk
-      have hw : Δ ⊢[PRAAx] t ≐ (m*m)*pw p r := whole.wk
-      exact (congrPred (by ipra_alg with [hmj, factor, rp, hw])).eqTrans predT.wk
-    exact le_trans (image_point ceilBody cubicIndex i j N (massData K a b) hj.wk value)
-      (le_add_left _ _)
-  · let Δ := le r zero::Γ
-    have r0 : Δ ⊢[PRAAx] r ≐ zero := le_antisymm Prf.hyp0 (zero_le _)
-    have value : Δ ⊢[PRAAx] Syn.subst ![j] squareIndex ≐ i := by
-      rw [square_index_at]
-      have rp : Δ ⊢[PRAAx] pw p r ≐ one := (congrPw (.eqRefl p) r0).eqTrans (pw_zero p)
-      have hw : Δ ⊢[PRAAx] t ≐ m*m :=
-        (whole.wk : Δ ⊢[PRAAx] _).eqTrans ((congrMul (.eqRefl _) rp).eqTrans (Common.mul_one_right _))
-      exact (congrPred ((congrMul mj.wk mj.wk).eqTrans hw.eqSymm)).eqTrans predT.wk
-    exact le_trans (image_point ceilBody squareIndex i j N (massData K a b) hj.wk value)
-      (le_add_right _ _)
+  ipra_cases lt_or_le zero r as [hpos, hzero] with [dm, mj, whole, predT, hj, factor]
+  · refine le_trans (image_point ceilBody cubicIndex i j N (massData K a b) hj ?_) (le_add_left _ _)
+    rw [cubic_index_at]
+    have rp := (congrPw (.eqRefl p) (le_antisymm (Order.le_of_lt_succ dm.andE₂) hpos)).eqTrans (pw_one p)
+    exact (congrPred (by ipra_alg with [mj, factor, rp, whole])).eqTrans predT
+  · refine le_trans (image_point ceilBody squareIndex i j N (massData K a b) hj ?_) (le_add_right _ _)
+    rw [square_index_at]
+    have rp := (congrPw (.eqRefl p) (le_antisymm hzero (zero_le _))).eqTrans (pw_zero p)
+    have hw := whole.eqTrans ((congrMul (.eqRefl _) rp).eqTrans (Common.mul_one_right _))
+    exact (congrPred ((congrMul mj mj).eqTrans hw.eqSymm)).eqTrans predT
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerWindowPowers
