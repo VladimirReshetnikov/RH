@@ -93,21 +93,18 @@ theorem residue_against_signed (q d c l K p a b u v den X s B : PTm n)
   refine sum_distance_of_counterexample f g X P P A (pw two s) hS ?_
   let w := counterexample f g X P P A (pw two s)
   let Δ := lt w X :: Γ
-  have hw : Δ ⊢[PRAAx] lt w X := Prf.hyp0
-  have lw := log_weight_bound l (succ w) B (le_trans hw hX.wk)
-  have ph := weight_bounded_three (Γ := Δ) K p a b u v den w hden.wk
-  have caps : Δ ⊢[PRAAx] bounded (entryWeight l K p a b u v den (succ w)) (B*num 3) one :=
-    bound_congr (.eqRefl _) (.eqRefl _) (one_mul one)
-      (bounded_product _ _ _ _ _ _ (le_refl one) (le_refl one) lw ph)
-  have coeff := signed_column_comparison (Γ := Δ) q d c (succ w) s (Common.one_le_succ w) hq.wk hd.wk ho.wk hc.wk hp.wk hr.wk
-  have near : Δ ⊢[PRAAx] distanceBounded (residueValue q d (succ w)) (signedColumn q d c (succ w))
-      (succ (count q)*(twistCost+two)) (pw two s) :=
-    distance_symmetric _ _ _ _ hS.wk coeff
-  have readL : Δ ⊢[PRAAx] inst2 f w P ≐ qmul (entryWeight l K p a b u v den (succ w)) (residueValue q d (succ w)) :=
-    (residue_at weightBody q d c x w).eqTrans (qmul_congr (weight_at l K p a b u v den w) (.eqRefl _))
-  have readR : Δ ⊢[PRAAx] inst2 g w P ≐ qmul (entryWeight l K p a b u v den (succ w)) (signedColumn q d c (succ w)) :=
-    (weighted_at weightBody q d c x w).eqTrans (qmul_congr (weight_at l K p a b u v den w) (.eqRefl _))
-  exact distance_congr readL.eqSymm readR.eqSymm (.eqRefl _) (.eqRefl _) (distance_mul_left_one hS.wk caps near)
+  exact distance_congr
+    ((residue_at weightBody q d c x w).eqTrans (qmul_congr (weight_at l K p a b u v den w) (.eqRefl _))).eqSymm
+    ((weighted_at weightBody q d c x w).eqTrans (qmul_congr (weight_at l K p a b u v den w) (.eqRefl _))).eqSymm
+    (.eqRefl _) (.eqRefl _)
+    (distance_mul_left_one hS.wk
+      (bound_congr (.eqRefl _) (.eqRefl _) (one_mul one)
+        (bounded_product _ _ _ _ _ _ (le_refl one) (le_refl one)
+          (log_weight_bound l (succ w) B (le_trans Prf.hyp0 hX.wk))
+          (weight_bounded_three (Γ := Δ) K p a b u v den w hden.wk)))
+      (distance_symmetric _ _ _ _ hS.wk
+        (signed_column_comparison (Γ := Δ) q d c (succ w) s (Common.one_le_succ w)
+          hq.wk hd.wk ho.wk hc.wk hp.wk hr.wk)))
 
 /-- **The twisted class sum right of one.** -/
 theorem residue_against_model (r q d J k a b H j s : PTm n)
@@ -130,14 +127,11 @@ theorem residue_against_model (r q d J k a b H j s : PTm n)
       (signedError q X*unit r+columnError q*unit s) (unit s*unit r) := by
   intro p K X z
   let c := characterClock p
-  let x := weightData p K p a b j (b*H) b
-  have c1 : Γ ⊢[PRAAx] le (twistPhaseClock d s) c := le_trans htw (le_trans (le_add_right _ _) (le_add_left _ _))
-  have c2 : Γ ⊢[PRAAx] le (phasePrecisionFloor (relativeColumnPrecision q s)) c :=
-    le_trans (add_le_add_right _ hrel) (le_add_left _ _)
-  have step₁ := residue_against_signed q d c p K p a b j (b*H) b X s (binaryLength X) hq hd ho hc hb
-    (binary_length_correct X).andE₁ c1 c2
-  have step₂ := distance_congr (character_first_eq weightBody q d c X x) (.eqRefl _) (.eqRefl _) (.eqRefl _)
-    (signed_against_model r q d J k a b H j hq hd ho hc hb ha h3 hj hH hk hk')
-  exact MellinBridgeClassSum.triangle (unit_positive s) (unit_positive r) step₁ step₂
+  exact MellinBridgeClassSum.triangle (unit_positive s) (unit_positive r)
+    (residue_against_signed q d c p K p a b j (b*H) b X s (binaryLength X) hq hd ho hc hb
+      (binary_length_correct X).andE₁ (le_trans htw (le_trans (le_add_right _ _) (le_add_left _ _)))
+      (le_trans (add_le_add_right _ hrel) (le_add_left _ _)))
+    (distance_congr (character_first_eq weightBody q d c X (weightData p K p a b j (b*H) b)) (.eqRefl _) (.eqRefl _) (.eqRefl _)
+      (signed_against_model r q d J k a b H j hq hd ho hc hb ha h3 hj hH hk hk'))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.MellinTwistClassSum

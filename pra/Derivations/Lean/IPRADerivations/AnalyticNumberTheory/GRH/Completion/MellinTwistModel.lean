@@ -128,24 +128,16 @@ theorem twisted_model_split (q d J k z P : PTm n) :
     Γ ⊢[PRAAx] twistedModel q d J k z P ≐ qsub (qadd (characterSum q J k z) P) (twistedCharacterSum q d J k z) := by
   let y := modelData q d J k z
   let C0 := count q
-  let L := logDerivative (q*d) (entry (table q d) C0) J k z
   let So := sum ownBody C0 y
   let St := sum twistBody C0 y
-  have body : modelBody = GaussianRationalFiniteSum.addBody ownBody (negativeBody twistBody) := rfl
-  have split : Γ ⊢[PRAAx] sum modelBody C0 y ≐ qsub So St := by
-    rw [body]
-    exact (GaussianRationalFiniteSum.sum_add ownBody (negativeBody twistBody) C0 y).eqTrans
-      (qadd_congr (.eqRefl So) (sum_negative twistBody C0 y))
-  have last : Γ ⊢[PRAAx] twistedCharacterSum q d J k z ≐ qadd St L :=
-    (GaussianRationalFiniteSum.sum_succ twistBody C0 y).eqTrans (qadd_congr (.eqRefl St) (twist_at C0 q d J k z))
-  have step₁ : Γ ⊢[PRAAx] twistedModel q d J k z P ≐ qadd (qsub So St) (qsub P L) :=
-    qadd_congr split (.eqRefl (qsub P L))
-  have step₂ : Γ ⊢[PRAAx] qadd (qsub So St) (qsub P L) ≐ qsub (qadd So P) (qadd St L) :=
-    regroup So P St L
-  have step₃ : Γ ⊢[PRAAx] qsub (qadd So P) (qadd St L) ≐
-      qsub (qadd (characterSum q J k z) P) (twistedCharacterSum q d J k z) :=
-    qsub_congr (qadd_congr (own_sum q d J k z) (.eqRefl P)) last.eqSymm
-  exact step₁.eqTrans (step₂.eqTrans step₃)
+  exact (qadd_congr
+      ((GaussianRationalFiniteSum.sum_add ownBody (negativeBody twistBody) C0 y).eqTrans
+        (qadd_congr (.eqRefl So) (sum_negative twistBody C0 y)))
+      (.eqRefl _)).eqTrans
+    ((regroup So P St (logDerivative (q*d) (entry (table q d) C0) J k z)).eqTrans
+      (qsub_congr (qadd_congr (own_sum q d J k z) (.eqRefl P))
+        ((GaussianRationalFiniteSum.sum_succ twistBody C0 y).eqTrans
+          (qadd_congr (.eqRefl St) (twist_at C0 q d J k z))).eqSymm))
 
 /-- **The twisted Mellin quadrature, split.** -/
 theorem mellin_against_twisted_split (g : Grid) (pM zM BM : PTm 1)

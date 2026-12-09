@@ -96,8 +96,8 @@ theorem principal_prefix_against_name (r r₀ s q a b H j : PTm n)
     Γ ⊢[PRAAx] distanceBounded (eulerPrefix q p K p a b j (b*H) b X zero) (principalName q a b j H s)
       one (unit r₀) := by
   intro p K X
-  have floor : Γ ⊢[PRAAx] le p K := RetainedVaryingEulerCutoffClock.clock_accepts_floor X p p a b j (b*H) b
-  exact prefix_against_name r₀ s q p K p a b j (b*H) b X zero hb ha hb hrs hXm hlm (le_trans hlm floor) hlm
+  exact prefix_against_name r₀ s q p K p a b j (b*H) b X zero hb ha hb hrs hXm hlm
+    (le_trans hlm (RetainedVaryingEulerCutoffClock.clock_accepts_floor X p p a b j (b*H) b)) hlm
 
 /-- The atom factor of a separated Mellin point is bounded by `b⁴`. -/
 private theorem atom_bound (g : Grid) (pM zM BM : PTm 1) (R T Pn x a b j H : PTm n)
@@ -157,20 +157,17 @@ theorem mellin_against_class_sum_named (g : Grid) (pM zM BM : PTm 1)
         (sum (nodeBody g pM zM BM) (panels g (pw E W) x) x))
       (qmul I (qadd (characterSum q J k z) (principalName q a b j H s₀)))
       (e*unit r₀+((b*b*(b*b))*(zero+one))*D) (D*unit r₀) := by
-  intro p X I z e D
-  let K := headClock r a b j (b*H) b
-  have main := mellin_against_class_sum g pM zM BM r q J k a b H j s' R E W x t hq hb ha h3 hj hH hk hcol
-    hE hW hR paidE zeroOffset hready cover gridPaid hP hZ hB hWb twist modulus mesh horizon hT hTt hXt
+  intro p _X _I z _e D
   have hU : Γ ⊢[PRAAx] le one (unit r₀) := unit_positive r₀
-  have prin := principal_prefix_against_name r r₀ s₀ q a b H j hb ha hrs hXm hlm
-  have pair := GaussianNameArithmetic.sum_distance _ _ _ _ _ _ _ hU (distance_refl_zero (characterSum q J k z) _ hU) prin
-  have scaled := distance_mul_left_one hU (atom_bound g pM zM BM R (pw E W) (panels g (pw E W) x) x a b j H hready hZ hB)
-    pair
-  have hD : Γ ⊢[PRAAx] le one D :=
-    positive_product _ _ (positive_product _ _ (positive_product _ _
-      (positive_product _ _ (PrimeRemainderMellinPrimeRows.source_mass_positive _ x) hE) (unit_positive _))
-      (unit_positive _)) (positive_product _ _ (unit_positive _) (unit_positive _))
-  exact MellinBridgeClassSum.triangle hD hU main scaled
+  refine MellinBridgeClassSum.triangle ?_ hU
+    (mellin_against_class_sum g pM zM BM r q J k a b H j s' R E W x t hq hb ha h3 hj hH hk hcol
+      hE hW hR paidE zeroOffset hready cover gridPaid hP hZ hB hWb twist modulus mesh horizon hT hTt hXt)
+    (distance_mul_left_one hU (atom_bound g pM zM BM R (pw E W) (panels g (pw E W) x) x a b j H hready hZ hB)
+      (GaussianNameArithmetic.sum_distance _ _ _ _ _ _ _ hU (distance_refl_zero (characterSum q J k z) _ hU)
+        (principal_prefix_against_name r r₀ s₀ q a b H j hb ha hrs hXm hlm)))
+  dsimp only [D]; unfold chainDen
+  ipra_pos [PrimeRemainderMellinPrimeRows.source_mass_positive (Γ := Γ) _ x, hE,
+    unit_positive (Γ := Γ) p, unit_positive (Γ := Γ) t, unit_positive (Γ := Γ) r, unit_positive (Γ := Γ) s']
 
 /-- **The twisted Mellin quadrature against the logarithmic derivatives and the principal name.** -/
 theorem mellin_against_twisted_named (g : Grid) (pM zM BM : PTm 1)
@@ -219,21 +216,18 @@ theorem mellin_against_twisted_named (g : Grid) (pM zM BM : PTm 1)
         (sum (nodeBody g pM zM BM) (panels g (pw E W) x) x))
       (qmul I (qsub (qadd (characterSum q J k z) (principalName q a b j H s₀)) (twistedCharacterSum q d J k z)))
       (e*unit r₀+((b*b*(b*b))*((zero+one)+zero))*D) (D*unit r₀) := by
-  intro p X I z e D
-  have main := mellin_against_twisted_split g pM zM BM r q d J k a b H j s' R E W x t hq hd ho hc hb ha h3 hj hH
-    hk hk' htw hrel hE hW hR paidE zeroOffset hready cover gridPaid hP hZ hB hWb twist modulus mesh horizon hT hTt hXt
+  intro p _X _I z _e D
   have hU : Γ ⊢[PRAAx] le one (unit r₀) := unit_positive r₀
-  let cs := characterSum q J k z
-  let tw := twistedCharacterSum q d J k z
-  have prin := principal_prefix_against_name r r₀ s₀ q a b H j hb ha hrs hXm hlm
-  have pair := GaussianNameArithmetic.sum_distance _ _ _ _ _ _ _ hU (distance_refl_zero cs _ hU) prin
-  have diff := distance_difference_same _ _ _ _ _ _ _ hU pair (distance_refl_zero tw _ hU)
-  have scaled := distance_mul_left_one hU (atom_bound g pM zM BM R (pw E W) (panels g (pw E W) x) x a b j H hready hZ hB)
-    diff
-  have hD : Γ ⊢[PRAAx] le one D :=
-    positive_product _ _ (positive_product _ _ (positive_product _ _
-      (positive_product _ _ (PrimeRemainderMellinPrimeRows.source_mass_positive _ x) hE) (unit_positive _))
-      (unit_positive _)) (positive_product _ _ (unit_positive _) (unit_positive _))
-  exact MellinBridgeClassSum.triangle hD hU main scaled
+  refine MellinBridgeClassSum.triangle ?_ hU
+    (mellin_against_twisted_split g pM zM BM r q d J k a b H j s' R E W x t hq hd ho hc hb ha h3 hj hH
+      hk hk' htw hrel hE hW hR paidE zeroOffset hready cover gridPaid hP hZ hB hWb twist modulus mesh horizon hT hTt hXt)
+    (distance_mul_left_one hU (atom_bound g pM zM BM R (pw E W) (panels g (pw E W) x) x a b j H hready hZ hB)
+      (distance_difference_same _ _ _ _ _ _ _ hU
+        (GaussianNameArithmetic.sum_distance _ _ _ _ _ _ _ hU (distance_refl_zero (characterSum q J k z) _ hU)
+          (principal_prefix_against_name r r₀ s₀ q a b H j hb ha hrs hXm hlm))
+        (distance_refl_zero (twistedCharacterSum q d J k z) _ hU)))
+  dsimp only [D]; unfold chainDen
+  ipra_pos [PrimeRemainderMellinPrimeRows.source_mass_positive (Γ := Γ) _ x, hE,
+    unit_positive (Γ := Γ) p, unit_positive (Γ := Γ) t, unit_positive (Γ := Γ) s', unit_positive (Γ := Γ) r]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.MellinTwistPrincipal

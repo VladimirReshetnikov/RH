@@ -173,30 +173,19 @@ theorem mellin_against_twisted_class_sum (g : Grid) (pM zM BM : PTm 1)
     ipra_eqSubsts (PrimeRemainderMellinStrictRight.gap (var 0) (var 1) (var 2) : Fm PTm 3)
       with [hZ.eqSymm,hB.eqSymm,.eqRefl W] from point_gap a b j (b*H) b W ha hWb
       using [PrimeRemainderMellinStrictRight.subst_gap]
-  have quad := finite_strict_right_dirichlet g pM zM BM R E W x hE hW hR paidE gap zeroOffset hready cover gridPaid
-  have step₁ : Γ ⊢[PRAAx] distanceBounded (qmul Cn (sum (nodeBody g pM zM BM) (panels g T x) x))
-      (qmul Cn (dirichletSum g pM zM BM T x)) (quadratureError g BM q x) (sourceMass g.source x*E) :=
-    distance_symmetric _ _ _ _ hS1
-      (distance_mul_left_one hS1 (CharacterPiRadius.natural_point_bounded _) quad)
-  -- 2. the Dirichlet prefix against the residue sum at T
-  have hX1 : Γ ⊢[PRAAx] le one X := le_trans (unit_positive _) hXt
-  have step₂ : Γ ⊢[PRAAx] distanceBounded (qmul Cn (dirichletSum g pM zM BM T x))
-      (qmul I (sum (residueBody weightBody) T P)) (twistBridgeError q a b j H T) (unit p) :=
-    dirichlet_against_residue g pM zM BM q d (characterClock p) p K p a b j (b*H) b T x hb hb hP hZ hB
-      twist modulus mesh horizon hT (raw_clock_paid X p a b j (b*H) b hX1) sep sep'
-  -- 3. the tail between the cutoffs T and X
-  have h7 : Γ ⊢[PRAAx] le (num 7) p := le_add_right _ _
-  have step₃ : Γ ⊢[PRAAx] distanceBounded (qmul I (sum (residueBody weightBody) T P))
-      (qmul I (sum (residueBody weightBody) X P)) (twistTailError q b) (unit t) :=
-    distance_mul_left_one (unit_positive t) Ibound
-      (residue_tail q d (characterClock p) p K p a b j (b*H) b T X t hb ha h7 hb hTt hXt)
-  -- 4. the residue sum at X against the model
-  have step₄ : Γ ⊢[PRAAx] distanceBounded (qmul I (sum (residueBody weightBody) X P)) (qmul I model)
-      (twistClassError q b X r s') (unit s'*unit r) :=
-    distance_mul_left_one hSR Ibound
-      (residue_against_model r q d J k a b H j s' hq hd ho hc hb ha h3 hj hH hk hk' htw hrel)
   exact MellinBridgeClassSum.triangle (positive_product _ _ (positive_product _ _ hS1 (unit_positive p)) (unit_positive t)) hSR
     (MellinBridgeClassSum.triangle (positive_product _ _ hS1 (unit_positive p)) (unit_positive t)
-      (MellinBridgeClassSum.triangle hS1 (unit_positive p) step₁ step₂) step₃) step₄
+      (MellinBridgeClassSum.triangle hS1 (unit_positive p)
+        (distance_symmetric _ _ _ _ hS1 (distance_mul_left_one hS1 (CharacterPiRadius.natural_point_bounded (succ (count q)))
+          (finite_strict_right_dirichlet g pM zM BM R E W x hE hW hR paidE gap zeroOffset hready cover gridPaid)))
+        -- 2. the Dirichlet prefix against the residue sum at T
+        (dirichlet_against_residue g pM zM BM q d (characterClock p) p K p a b j (b*H) b T x hb hb hP hZ hB
+          twist modulus mesh horizon hT (raw_clock_paid X p a b j (b*H) b (le_trans (unit_positive _) hXt)) sep sep'))
+      -- 3. the tail between the cutoffs T and X
+      (distance_mul_left_one (unit_positive t) Ibound
+        (residue_tail q d (characterClock p) p K p a b j (b*H) b T X t hb ha (le_add_right _ _) hb hTt hXt)))
+    -- 4. the residue sum at X against the model
+    (distance_mul_left_one hSR Ibound
+      (residue_against_model r q d J k a b H j s' hq hd ho hc hb ha h3 hj hH hk hk' htw hrel))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.MellinTwistQuadrature
