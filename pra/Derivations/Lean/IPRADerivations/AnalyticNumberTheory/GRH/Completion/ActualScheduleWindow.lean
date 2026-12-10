@@ -92,8 +92,7 @@ def windowProgram (g : Grid) (cap : PTm 2) : PTm 3 := windowAt g (floorAt cap (v
 
 theorem window_at (g : Grid) (cap : PTm 2) (s k x : PTm n) :
     inst3 (windowProgram g cap) s k x = windowAt g (floorAt cap s k x) x := by
-  show Syn.subst ![s,k,x] (windowProgram g cap) = _
-  simp [windowProgram]
+  simp [inst3, windowProgram]
 
 /-- The floor of the stage `t+1` is `32 τ + k` with the tail exponent `τ` of the stage `t`. -/
 theorem floor_next (cap : PTm 2) (t k x : PTm n) :
@@ -105,17 +104,14 @@ theorem floor_next (cap : PTm 2) (t k x : PTm n) :
 /-- The floor of the stage `t+1` at the demand `k` is at most the floor of the stage `t` at the
 demand `D(t,k,x)`. -/
 theorem floor_step (cap : PTm 2) (extra : PTm 3) (t k x : PTm n) :
-    Γ ⊢[PRAAx] le (floorAt cap (succ t) k x) (floorAt cap t (ap3 (demand cap extra) t k x) x) := by
-  have above : Γ ⊢[PRAAx] le (ap3 (demand cap extra) t k x) (floorAt cap t (ap3 (demand cap extra) t k x) x) :=
-    le_add_left _ _
-  exact le_congr (floor_next cap t k x).eqSymm (.eqRefl _) (le_trans (demand_lower cap extra t k x) above)
+    Γ ⊢[PRAAx] le (floorAt cap (succ t) k x) (floorAt cap t (ap3 (demand cap extra) t k x) x) :=
+  le_congr (floor_next cap t k x).eqSymm (.eqRefl _) (le_trans (demand_lower cap extra t k x) (le_add_left _ _))
 
 /-- The window guard `M ≤ N` of the stage `t`. -/
 theorem window_guard (g : Grid) (cap : PTm 2) (extra : PTm 3) (t k x : PTm n) :
     Γ ⊢[PRAAx] le (inst3 (windowProgram g cap) (succ t) k x)
       (inst3 (windowProgram g cap) t (ap3 (demand cap extra) t k x) x) := by
-  rw [window_at,window_at]
-  exact window_mono g _ _ x (floor_step cap extra t k x)
+  rw [window_at, window_at]; exact window_mono g _ _ x (floor_step cap extra t k x)
 
 /-! ### The far-node guard -/
 
@@ -134,9 +130,9 @@ def gridGuards (g : Grid) (A t x : PTm n) : Fm PTm n :=
     (fact (scalarAt g.source.horizon (pairT t x)))
 
 /-- `succ (pred a) = a` for `a ≥ 1`. -/
-theorem succ_pred {a : PTm n} (h : Γ ⊢[PRAAx] le one a) : Γ ⊢[PRAAx] succ (pred a) ≐ a := by
-  have split : Γ ⊢[PRAAx] a ≐ succ (monus a one) := (eq_add_of_le h).eqTrans (by ipra_ring)
-  exact (congrSucc ((congrPred split).eqTrans (pred_succ _))).eqTrans split.eqSymm
+theorem succ_pred {a : PTm n} (h : Γ ⊢[PRAAx] le one a) : Γ ⊢[PRAAx] succ (pred a) ≐ a :=
+  let split : Γ ⊢[PRAAx] a ≐ succ (monus a one) := (eq_add_of_le h).eqTrans (by ipra_ring)
+  (congrSucc ((congrPred split).eqTrans (pred_succ _))).eqTrans split.eqSymm
 
 /-- The Taylor argument of every node `M ≥ windowAt g A x` at the stage datum `(t,x)` is at least
 `A`. -/
@@ -145,32 +141,19 @@ theorem far_node_window (g : Grid) (A M t x : PTm n)
     (guards : Γ ⊢[PRAAx] gridGuards g A t x)
     (cover : Γ ⊢[PRAAx] le (windowAt g A x) M) :
     Γ ⊢[PRAAx] farNode g M (pairT t x) A := by
-  let y := pairT t x
-  let y₀ := pairT zero x
-  let u := scalarAt g.shiftNumerator y
-  let v := scalarAt g.shiftDenominator y
-  let u₀ := scalarAt g.shiftNumerator y₀
-  let v₀ := scalarAt g.shiftDenominator y₀
-  let U := succ (pred u₀)
-  let q := quo (two*A*v₀) U
-  have free := guards.andE₁
-  have pos : Γ ⊢[PRAAx] le one u := guards.andE₂.andE₁
-  have large := guards.andE₂.andE₂
-  have hclock : Γ ⊢[PRAAx] scalarAt g.gridClock y ≐ scalarAt g.gridClock y₀ := free.andE₁
-  have hu : Γ ⊢[PRAAx] u ≐ u₀ := free.andE₂.andE₁
-  have hv : Γ ⊢[PRAAx] v ≐ v₀ := free.andE₂.andE₂
-  have hden : Γ ⊢[PRAAx] nodeDen g y ≐ nodeDen g y₀ := congrAp2 powF hclock (.eqRefl two)
-  have hU : Γ ⊢[PRAAx] u ≐ U := hu.eqTrans (succ_pred (le_congr (.eqRefl _) hu pos)).eqSymm
-  have strict : Γ ⊢[PRAAx] lt (two*A*v₀) (U*succ q) := Division.lt_mul_succ_quo (.eqRefl _)
-  have core : Γ ⊢[PRAAx] le (two*A*v₀+U) (U*(two+q)) :=
-    le_congr (.eqRefl _) (by ipra_ring) (add_le_add₂ (le_of_lt strict) (le_refl U))
-  have count : Γ ⊢[PRAAx] le (two*A*v+u) (u*doublings g A x) :=
-    le_congr (congrAdd (congrMul (.eqRefl _) hv.eqSymm) hU.eqSymm) (congrMul hU.eqSymm (.eqRefl _)) core
-  have inside : Γ ⊢[PRAAx] le (pw two (doublings g A x)*nodeDen g y) (windowAt g A x) :=
-    le_congr (congrMul (.eqRefl _) hden.eqSymm) (.eqRefl _) (le_refl _)
-  have node : Γ ⊢[PRAAx] le M (nodeNum g M y) :=
-    le_congr (.eqRefl _) (by unfold nodeNum; ipra_ring) (le_add_right M (nodeDen g y+scalarAt g.offset y))
-  exact far_node_of_doublings g M y A (doublings g A x) hs (le_trans inside (le_trans cover node)) large count
+  let y := pairT t x; let y₀ := pairT zero x
+  let u := scalarAt g.shiftNumerator y; let U := succ (pred (scalarAt g.shiftNumerator y₀))
+  have hU : Γ ⊢[PRAAx] u ≐ U :=
+    guards.andE₁.andE₂.andE₁.eqTrans
+      (succ_pred (le_congr (.eqRefl _) guards.andE₁.andE₂.andE₁ guards.andE₂.andE₁)).eqSymm
+  have strict : Γ ⊢[PRAAx] lt (two*A*scalarAt g.shiftDenominator y₀)
+      (U*succ (quo (two*A*scalarAt g.shiftDenominator y₀) U)) := Division.lt_mul_succ_quo (.eqRefl _)
+  exact far_node_of_doublings g M y A (doublings g A x) hs
+    (le_trans (le_congr (congrMul (.eqRefl _) (congrAp2 powF guards.andE₁.andE₁ (.eqRefl two)).eqSymm) (.eqRefl _) (le_refl _))
+      (le_trans cover (by unfold nodeNum; ipra_le!)))
+    guards.andE₂.andE₂
+    (le_congr (congrAdd (congrMul (.eqRefl _) guards.andE₁.andE₂.andE₂.eqSymm) hU.eqSymm) (congrMul hU.eqSymm (.eqRefl _))
+      (by dsimp only [y₀, U] at strict ⊢; dsimp only [doublings]; ipra_le!))
 
 /-- The far-node guard of the stage `t` at the window of the stage `t+1`, for the tail exponent
 `τ = stepTail (cap(t,x)) (k+2)`. -/
@@ -179,8 +162,7 @@ theorem scheduled_far_node (g : Grid) (cap : PTm 2) (t k x : PTm n)
     (guards : Γ ⊢[PRAAx] gridGuards g (num 32*tail cap t k x) t x) :
     Γ ⊢[PRAAx] farNode g (inst3 (windowProgram g cap) (succ t) k x) (pairT t x) (num 32*tail cap t k x) := by
   rw [window_at]
-  refine far_node_window g _ _ t x hs guards (window_mono g _ _ x ?_)
-  exact le_congr (.eqRefl _) (floor_next cap t k x).eqSymm (le_add_right _ k)
+  exact far_node_window g _ _ t x hs guards (window_mono g _ _ x (le_congr (.eqRefl _) (floor_next cap t k x).eqSymm (le_add_right _ k)))
 
 #print axioms window_guard
 #print axioms far_node_window

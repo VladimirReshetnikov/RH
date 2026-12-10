@@ -133,18 +133,13 @@ theorem scheduled_stage_body (g : Grid) (cap : PTm 2) (extra G : PTm 3) (t k x :
     (germs : Γ ⊢[PRAAx] germInputs degreeProgram G (capProgram cap) (demand cap extra) t k x)
     (overlap : Γ ⊢[PRAAx] quadratureOverlap g (windowProgram g cap) degreeProgram (demand cap extra) t k x)
     (guards : Γ ⊢[PRAAx] gridGuards g (num 32*tail cap t k x) t x) :
-    Γ ⊢[PRAAx] actualStageBody g (windowProgram g cap) degreeProgram G (capProgram cap) (demand cap extra) t k x := by
-  have far : Γ ⊢[PRAAx] farNode g (inst3 (windowProgram g cap) (succ t) k x) (pairT t x)
-      (num 32*stepTail (inst3 (capProgram cap) t (ap3 (demand cap extra) t k x) x) (k+two)) := by
-    rw [cap_at]
-    exact scheduled_far_node g cap t k x density.andE₁ guards
-  have g1 := germs.andE₂
-  have g2 := g1.andE₂
-  have g3 := g2.andE₂
-  exact .andI density.andE₁ (.andI density.andE₂ (.andI germs.andE₁ (.andI g1.andE₁ (.andI g2.andE₁
-    (.andI g3.andE₁ (.andI g3.andE₂ (.andI overlap (.andI (window_guard g cap extra t k x) (.andI far
-      (.andI (degree_guard cap extra t k x) (.andI (payment_guard cap extra t k x)
-        (precision_guard cap extra t k x))))))))))))
+    Γ ⊢[PRAAx] actualStageBody g (windowProgram g cap) degreeProgram G (capProgram cap) (demand cap extra) t k x :=
+  let g1 := germs.andE₂; let g2 := g1.andE₂; let g3 := g2.andE₂
+  .andI density.andE₁ (.andI density.andE₂ (.andI germs.andE₁ (.andI g1.andE₁ (.andI g2.andE₁
+    (.andI g3.andE₁ (.andI g3.andE₂ (.andI overlap (.andI (window_guard g cap extra t k x)
+      (.andI (by rw [cap_at]; exact scheduled_far_node g cap t k x density.andE₁ guards)
+        (.andI (degree_guard cap extra t k x) (.andI (payment_guard cap extra t k x)
+          (precision_guard cap extra t k x))))))))))))
 
 /-! ### All stages -/
 
@@ -160,11 +155,11 @@ theorem stage_inputs_of_schedule (g : Grid) (cap : PTm 2) (extra G : PTm 3) (T x
         (Syn.shift (Syn.shift x))))
     (guards : Γ ⊢[PRAAx] atStages T
       (gridGuards g (num 32*tail cap (var 1) (var 0) (Syn.shift (Syn.shift x))) (var 1) (Syn.shift (Syn.shift x)))) :
-    Γ ⊢[PRAAx] actualStageInputs g (windowProgram g cap) degreeProgram G (capProgram cap) (demand cap extra) T x := by
-  refine .allI (.allI (.impI ?_))
-  exact scheduled_stage_body g cap extra G (var 1) (var 0) _
-    ((density.allOpen.allOpen).wk.impE Prf.hyp0) ((germs.allOpen.allOpen).wk.impE Prf.hyp0)
-    ((overlap.allOpen.allOpen).wk.impE Prf.hyp0) ((guards.allOpen.allOpen).wk.impE Prf.hyp0)
+    Γ ⊢[PRAAx] actualStageInputs g (windowProgram g cap) degreeProgram G (capProgram cap) (demand cap extra) T x :=
+  .allI (.allI (.impI
+    (scheduled_stage_body g cap extra G (var 1) (var 0) _
+      ((density.allOpen.allOpen).wk.impE Prf.hyp0) ((germs.allOpen.allOpen).wk.impE Prf.hyp0)
+      ((overlap.allOpen.allOpen).wk.impE Prf.hyp0) ((guards.allOpen.allOpen).wk.impE Prf.hyp0))))
 
 /-- The consumer `actual_continuation_iteration` on the concrete schedule, with the four groups
 required at every stage below `T` and every demand. -/
@@ -202,11 +197,11 @@ theorem scheduled_inputs_of_schedule (g : Grid) (cap : PTm 2) (extra G : PTm 3) 
           (horizon (demand cap extra) (Syn.shift T) (Syn.shift K) (succ (var 0)) (Syn.shift x)) (Syn.shift x))
         (var 0) (Syn.shift x))) :
     Γ ⊢[PRAAx] scheduledStageInputs g (windowProgram g cap) degreeProgram G (capProgram cap) (demand cap extra)
-      T K x := by
-  refine .allI (.impI ?_)
-  exact scheduled_stage_body g cap extra G (var 0) _ _
-    (density.allOpen.wk.impE Prf.hyp0) (germs.allOpen.wk.impE Prf.hyp0)
-    (overlap.allOpen.wk.impE Prf.hyp0) (guards.allOpen.wk.impE Prf.hyp0)
+      T K x :=
+  .allI (.impI
+    (scheduled_stage_body g cap extra G (var 0) _ _
+      (density.allOpen.wk.impE Prf.hyp0) (germs.allOpen.wk.impE Prf.hyp0)
+      (overlap.allOpen.wk.impE Prf.hyp0) (guards.allOpen.wk.impE Prf.hyp0)))
 
 /-! ### The continuation and the contradiction on the concrete schedule -/
 

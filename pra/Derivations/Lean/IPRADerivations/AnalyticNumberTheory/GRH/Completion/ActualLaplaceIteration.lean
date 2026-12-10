@@ -82,8 +82,7 @@ def excess (Nw : PTm 3) (D : PR 3) : PTm 3 :=
 
 theorem excess_at (Nw : PTm 3) (D : PR 3) (t k x : PTm n) :
     inst3 (excess Nw D) t k x = monus (inst3 Nw t (ap3 D t k x) x) (inst3 Nw (succ t) k x) := by
-  show Syn.subst ![t,k,x] (excess Nw D) = _
-  simp [excess]
+  show Syn.subst ![t,k,x] (excess Nw D) = _; simp [excess]
 
 /-! ### The inputs of one stage -/
 
@@ -117,52 +116,25 @@ def actualStageInputs (g : Grid) (Nw Dg G Bc : PTm 3) (D : PR 3) (T x : PTm n) :
 theorem stage_body (g : Grid) (Nw Dg G Bc : PTm 3) (D : PR 3) (t k x : PTm n)
     (h : Γ ⊢[PRAAx] actualStageBody g Nw Dg G Bc D t k x) :
     Γ ⊢[PRAAx] stageBody (weightBody g) (argumentBody g) Nw Dg G Bc (excess Nw D) D t k x := by
-  let p := ap3 D t k x
-  let N := inst3 Nw t p x
-  let M := inst3 Nw (succ t) k x
-  let K := monus N M
-  let d := inst3 Dg t p x
-  let C := inst3 G t p x
-  let B := inst3 Bc t p x
-  let d' := inst3 Dg (succ t) k x
-  let C' := inst3 G (succ t) k x
-  let y := pairT t x
-  let y' := pairT (succ t) x
-  have r1 := h.andE₂
-  have r2 := r1.andE₂
-  have r3 := r2.andE₂
-  have r4 := r3.andE₂
-  have r5 := r4.andE₂
-  have r6 := r5.andE₂
-  have r7 := r6.andE₂
-  have r8 := r7.andE₂
-  have r9 := r8.andE₂
-  have r10 := r9.andE₂
-  have r11 := r10.andE₂
-  have hs : Γ ⊢[PRAAx] sourceReady g y := h.andE₁
-  have hMN : Γ ⊢[PRAAx] le M N := r8.andE₁
-  have window : Γ ⊢[PRAAx] N ≐ M+K := eq_add_of_le hMN
-  have covered : Γ ⊢[PRAAx] le (M+K) N := le_of_eq_add (d := zero) (window.eqTrans (add_zero _).eqSymm)
-  have near : Γ ⊢[PRAAx] nearRows g (M+K) y := near_prefix g (M+K) N y covered r1.andE₁
-  have positive := positive_grid g (M+K) y hs near
-  have floor := argument_floor g M K y (num 32*stepTail B (k+two)) hs r9.andE₁
+  let p := ap3 D t k x; let N := inst3 Nw t p x; let M := inst3 Nw (succ t) k x
+  let K := monus N M; let d := inst3 Dg t p x; let B := inst3 Bc t p x; let y := pairT t x
+  let r1 := h.andE₂; let r2 := r1.andE₂; let r3 := r2.andE₂; let r4 := r3.andE₂
+  let r5 := r4.andE₂; let r6 := r5.andE₂; let r7 := r6.andE₂; let r8 := r7.andE₂
+  let r9 := r8.andE₂; let r10 := r9.andE₂; let r11 := r10.andE₂
+  have window : Γ ⊢[PRAAx] N ≐ M+K := eq_add_of_le r8.andE₁
+  have positive := positive_grid g (M+K) y h.andE₁
+    (near_prefix g (M+K) N y (le_of_eq_add (d := zero) (window.eqTrans (add_zero _).eqSymm)) r1.andE₁)
   have five := five_payment (succ d) p r11.andE₁
-  have clock := monus_payment (succ (stepClock B (k+two))) (succ d) p r11.andE₂
-  have inputs : Γ ⊢[PRAAx] localInputs (weightBody g) (argumentBody g) M K d y C B p d' y' C' k :=
-    .andI positive.andE₁ (.andI positive.andE₂ (.andI r2.andE₁ (.andI r3.andE₁ (.andI r4.andE₁ (.andI r5.andE₁
-      (.andI r7.andE₁ (.andI r6.andE₁ (.andI five.andE₁ (.andI floor (.andI r10.andE₁
-        (.andI five.andE₂ clock.andE₂)))))))))))
-  have body : Γ ⊢[PRAAx] (N ≐ M+K) ⋏ localInputs (weightBody g) (argumentBody g) M K d y C B p d' y' C' k :=
-    .andI window inputs
-  unfold stageBody
-  rw [excess_at]
-  exact body
+  unfold stageBody; rw [excess_at]
+  exact .andI window (.andI positive.andE₁ (.andI positive.andE₂ (.andI r2.andE₁ (.andI r3.andE₁
+    (.andI r4.andE₁ (.andI r5.andE₁ (.andI r7.andE₁ (.andI r6.andE₁ (.andI five.andE₁
+      (.andI (argument_floor g M K y (num 32*stepTail B (k+two)) h.andE₁ r9.andE₁)
+        (.andI r10.andE₁ (.andI five.andE₂ (monus_payment (succ (stepClock B (k+two))) (succ d) p r11.andE₂).andE₂))))))))))))
 
 theorem stage_inputs (g : Grid) (Nw Dg G Bc : PTm 3) (D : PR 3) (T x : PTm n)
     (h : Γ ⊢[PRAAx] actualStageInputs g Nw Dg G Bc D T x) :
-    Γ ⊢[PRAAx] stageInputs (weightBody g) (argumentBody g) Nw Dg G Bc (excess Nw D) D T x := by
-  refine .allI (.allI (.impI ?_))
-  exact stage_body g Nw Dg G Bc D (var 1) (var 0) _ ((h.allOpen.allOpen).wk.impE Prf.hyp0)
+    Γ ⊢[PRAAx] stageInputs (weightBody g) (argumentBody g) Nw Dg G Bc (excess Nw D) D T x :=
+  .allI (.allI (.impI (stage_body g Nw Dg G Bc D (var 1) (var 0) _ ((h.allOpen.allOpen).wk.impE Prf.hyp0))))
 
 /-! ### The iteration -/
 

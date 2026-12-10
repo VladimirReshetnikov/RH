@@ -71,8 +71,7 @@ theorem scalar_congr (c : PTm 1) {x y : PTm n} (h : Γ ⊢[PRAAx] x ≐ y) :
 
 /-- At the stage datum `(t,x)` the program reads `x`. -/
 theorem at_stage (c : PTm 1) (t x : PTm n) : Γ ⊢[PRAAx] scalarAt (atDatum c) (pairT t x) ≐ scalarAt c x := by
-  rw [at_datum]
-  exact scalar_congr c (snd_pair t x)
+  rw [at_datum]; exact scalar_congr c (snd_pair t x)
 
 /-! ### The stage family -/
 
@@ -106,34 +105,21 @@ def stageGrid (g₀ : Grid) : Grid where
   shiftNumerator := atDatum g₀.shiftNumerator
   shiftDenominator := atDatum g₀.shiftDenominator
 
-private theorem numerator_read (g₀ : Grid) (y : PTm n) :
-    scalarAt (stageNumerator g₀) y =
-      monus (scalarAt (atDatum g₀.kernelNumerator) y*(two*scalarAt (atDatum g₀.shiftDenominator) y))
-        (fstT y*(scalarAt (atDatum g₀.shiftNumerator) y*scalarAt (atDatum g₀.kernelDenominator) y)) := by
-  simp [stageNumerator,scalarAt,two,one]
-
-private theorem denominator_read (g₀ : Grid) (y : PTm n) :
-    scalarAt (stageDenominator g₀) y =
-      scalarAt (atDatum g₀.kernelDenominator) y*(two*scalarAt (atDatum g₀.shiftDenominator) y) := by
-  simp [stageDenominator,scalarAt,two,one]
-
 /-- The kernel denominator of every stage is `w₀ · 2v₀`. -/
 theorem kernel_denominator_at (g₀ : Grid) (t x : PTm n) :
     Γ ⊢[PRAAx] scalarAt (stageGrid g₀).kernelDenominator (pairT t x) ≐
       scalarAt g₀.kernelDenominator x*(two*scalarAt g₀.shiftDenominator x) := by
-  show Γ ⊢[PRAAx] scalarAt (stageDenominator g₀) (pairT t x) ≐ _
-  rw [denominator_read]
-  exact congrMul (at_stage _ t x) (congrMul (.eqRefl _) (at_stage _ t x))
+  ipra_congr (var 0*(two*var 1) : PTm 2) with [at_stage _ t x, at_stage _ t x]
+    using [stageGrid, stageDenominator, scalarAt, two, one]
 
 /-- The kernel numerator of the stage `t` is `j₀ · 2v₀ ∸ t · u₀ w₀`. -/
 theorem kernel_numerator_at (g₀ : Grid) (t x : PTm n) :
     Γ ⊢[PRAAx] scalarAt (stageGrid g₀).kernelNumerator (pairT t x) ≐
       monus (scalarAt g₀.kernelNumerator x*(two*scalarAt g₀.shiftDenominator x))
         (t*(scalarAt g₀.shiftNumerator x*scalarAt g₀.kernelDenominator x)) := by
-  show Γ ⊢[PRAAx] scalarAt (stageNumerator g₀) (pairT t x) ≐ _
-  rw [numerator_read]
-  exact congrMonus (congrMul (at_stage _ t x) (congrMul (.eqRefl _) (at_stage _ t x)))
-    (congrMul (fst_pair t x) (congrMul (at_stage _ t x) (at_stage _ t x)))
+  ipra_congr (monus (var 0*(two*var 1)) (var 2*(var 3*var 4)) : PTm 5)
+    with [at_stage _ t x, at_stage _ t x, fst_pair t x, at_stage _ t x, at_stage _ t x]
+    using [stageGrid, stageNumerator, scalarAt, two, one]
 
 /-- One stage lowers the kernel exponent by half the shift: while the exponent of the stage `t+1`
 is not truncated, the numerator of the stage `t` is the numerator of the stage `t+1` plus
@@ -143,14 +129,11 @@ theorem kernel_step (g₀ : Grid) (t x : PTm n)
       (scalarAt g₀.kernelNumerator x*(two*scalarAt g₀.shiftDenominator x))) :
     Γ ⊢[PRAAx] scalarAt (stageGrid g₀).kernelNumerator (pairT t x) ≐
       scalarAt (stageGrid g₀).kernelNumerator (pairT (succ t) x)+
-        scalarAt g₀.shiftNumerator x*scalarAt g₀.kernelDenominator x := by
+        scalarAt g₀.shiftNumerator x*scalarAt g₀.kernelDenominator x :=
   let c := scalarAt g₀.shiftNumerator x*scalarAt g₀.kernelDenominator x
-  let a := scalarAt g₀.kernelNumerator x*(two*scalarAt g₀.shiftDenominator x)
-  have split : Γ ⊢[PRAAx] a ≐ succ t*c+monus a (succ t*c) := eq_add_of_le room
-  have lower : Γ ⊢[PRAAx] monus a (t*c) ≐ monus a (succ t*c)+c :=
-    Common.monus_of_eq (split.eqTrans (by ipra_ring))
-  exact (kernel_numerator_at g₀ t x).eqTrans
-    (lower.eqTrans (congrAdd (kernel_numerator_at g₀ (succ t) x).eqSymm (.eqRefl c)))
+  (kernel_numerator_at g₀ t x).eqTrans
+    ((Common.monus_of_eq ((eq_add_of_le room).eqTrans (by dsimp only [c]; ipra_ring))).eqTrans
+      (congrAdd (kernel_numerator_at g₀ (succ t) x).eqSymm (.eqRefl c)))
 
 /-! ### The guards of the schedule on the stage family -/
 
@@ -162,27 +145,22 @@ theorem stage_free (g₀ : Grid) (t x : PTm n) : Γ ⊢[PRAAx] stageFree (stageG
 
 /-- The source of the stage family is ready at every stage if the base source is. -/
 theorem source_ready_stage (g₀ : Grid) (t x : PTm n) (h : Γ ⊢[PRAAx] sourceReady g₀ x) :
-    Γ ⊢[PRAAx] sourceReady (stageGrid g₀) (pairT t x) := by
-  have clock : Γ ⊢[PRAAx] scalarAt (stageGrid g₀).logClock (pairT t x) ≐ scalarAt g₀.logClock x := at_stage _ t x
-  have mesh : Γ ⊢[PRAAx] GammaEulerConstantName.mesh (scalarAt g₀.logClock x) ≐
-      GammaEulerConstantName.mesh (scalarAt (stageGrid g₀).logClock (pairT t x)) :=
-    congrMul (.eqRefl _) (congrAp2 powF clock.eqSymm (.eqRefl two))
-  exact .andI (le_congr (at_stage g₀.gridClock t x).eqSymm clock.eqSymm h.andE₁)
+    Γ ⊢[PRAAx] sourceReady (stageGrid g₀) (pairT t x) :=
+  let clock : Γ ⊢[PRAAx] scalarAt (stageGrid g₀).logClock (pairT t x) ≐ scalarAt g₀.logClock x := at_stage _ t x
+  .andI (le_congr (at_stage g₀.gridClock t x).eqSymm clock.eqSymm h.andE₁)
     (.andI (le_congr (.eqRefl _) (at_stage g₀.source.modulus t x).eqSymm h.andE₂.andE₁)
       (.andI (le_congr (.eqRefl _) (at_stage g₀.shiftDenominator t x).eqSymm h.andE₂.andE₂.andE₁)
-        ((at_stage g₀.source.mesh t x).eqTrans (h.andE₂.andE₂.andE₂.eqTrans mesh))))
+        ((at_stage g₀.source.mesh t x).eqTrans
+          (h.andE₂.andE₂.andE₂.eqTrans (congrMul (.eqRefl _) (congrAp2 powF clock.eqSymm (.eqRefl two)))))))
 
 /-- The number of doublings of the window schedule, written with the shift of the base grid. -/
 def baseDoublings (g₀ : Grid) (A x : PTm n) : PTm n :=
   two+quo (two*A*scalarAt g₀.shiftDenominator x) (succ (pred (scalarAt g₀.shiftNumerator x)))
 
 theorem doublings_stage (g₀ : Grid) (A x : PTm n) :
-    Γ ⊢[PRAAx] doublings (stageGrid g₀) A x ≐ baseDoublings g₀ A x := by
-  have hv : Γ ⊢[PRAAx] scalarAt (stageGrid g₀).shiftDenominator (pairT zero x) ≐ scalarAt g₀.shiftDenominator x :=
-    at_stage _ zero x
-  have hu : Γ ⊢[PRAAx] scalarAt (stageGrid g₀).shiftNumerator (pairT zero x) ≐ scalarAt g₀.shiftNumerator x :=
-    at_stage _ zero x
-  exact congrAdd (.eqRefl two) (congrAp2 quoF (congrMul (.eqRefl (two*A)) hv) (congrSucc (congrPred hu)))
+    Γ ⊢[PRAAx] doublings (stageGrid g₀) A x ≐ baseDoublings g₀ A x :=
+  congrAdd (.eqRefl two) (congrAp2 quoF (congrMul (.eqRefl (two*A)) (at_stage g₀.shiftDenominator zero x))
+    (congrSucc (congrPred (at_stage g₀.shiftNumerator zero x))))
 
 /-- The guards of the window schedule on the stage family, from the positivity of the shift and
 the horizon inequality of the base grid at the datum `x`:
@@ -191,22 +169,17 @@ theorem grid_guards_stage (g₀ : Grid) (A t x : PTm n)
     (pos : Γ ⊢[PRAAx] le one (scalarAt g₀.shiftNumerator x))
     (large : Γ ⊢[PRAAx] le (two*(pw two (baseDoublings g₀ A x)*(nodeDen g₀ x*meshScale g₀ x)))
       (fact (scalarAt g₀.source.horizon x))) :
-    Γ ⊢[PRAAx] gridGuards (stageGrid g₀) A t x := by
+    Γ ⊢[PRAAx] gridGuards (stageGrid g₀) A t x :=
   let y := pairT t x
-  have hgrid : Γ ⊢[PRAAx] scalarAt (stageGrid g₀).gridClock y ≐ scalarAt g₀.gridClock x := at_stage _ t x
-  have hlog : Γ ⊢[PRAAx] scalarAt (stageGrid g₀).logClock y ≐ scalarAt g₀.logClock x := at_stage _ t x
-  have hhor : Γ ⊢[PRAAx] scalarAt (stageGrid g₀).source.horizon y ≐ scalarAt g₀.source.horizon x := at_stage _ t x
-  have hnum : Γ ⊢[PRAAx] scalarAt (stageGrid g₀).shiftNumerator y ≐ scalarAt g₀.shiftNumerator x := at_stage _ t x
-  have den : Γ ⊢[PRAAx] nodeDen g₀ x ≐ nodeDen (stageGrid g₀) y := congrAp2 powF hgrid.eqSymm (.eqRefl two)
-  have scale : Γ ⊢[PRAAx] meshScale g₀ x ≐ meshScale (stageGrid g₀) y :=
-    congrMul (.eqRefl (num 4)) (congrAp2 powF (congrMonus hlog.eqSymm hgrid.eqSymm) (.eqRefl two))
-  have horizon : Γ ⊢[PRAAx] fact (scalarAt g₀.source.horizon x) ≐ fact (scalarAt (stageGrid g₀).source.horizon y) :=
-    congrAp2 factF hhor.eqSymm (.eqRefl zero)
-  have power : Γ ⊢[PRAAx] pw two (baseDoublings g₀ A x) ≐ pw two (doublings (stageGrid g₀) A x) :=
-    congrAp2 powF (doublings_stage g₀ A x).eqSymm (.eqRefl two)
-  exact .andI (stage_free g₀ t x)
-    (.andI (le_congr (.eqRefl _) hnum.eqSymm pos)
-      (le_congr (congrMul (.eqRefl two) (congrMul power (congrMul den scale))) horizon large))
+  let hgrid : Γ ⊢[PRAAx] scalarAt (stageGrid g₀).gridClock y ≐ scalarAt g₀.gridClock x := at_stage _ t x
+  .andI (stage_free g₀ t x)
+    (.andI (le_congr (.eqRefl _) (at_stage g₀.shiftNumerator t x).eqSymm pos)
+      (le_congr
+        (congrMul (.eqRefl two) (congrMul (congrAp2 powF (doublings_stage g₀ A x).eqSymm (.eqRefl two))
+          (congrMul (congrAp2 powF hgrid.eqSymm (.eqRefl two))
+            (congrMul (.eqRefl (num 4)) (congrAp2 powF
+              (congrMonus (at_stage g₀.logClock t x).eqSymm hgrid.eqSymm) (.eqRefl two))))))
+        (congrAp2 factF (at_stage g₀.source.horizon t x).eqSymm (.eqRefl zero)) large))
 
 #print axioms kernel_step
 #print axioms doublings_stage

@@ -64,44 +64,36 @@ ipra_subst farNode [nodeNum,nodeDen,meshScale,subst_scalarAt,fractionalLog,meshF
 /-- The floor at the node `M` holds at every later node `M + i`. -/
 theorem node_floor (g : Grid) (M i x A : PTm n) (hs : Γ ⊢[PRAAx] sourceReady g x)
     (far : Γ ⊢[PRAAx] farNode g M x A) :
-    Γ ⊢[PRAAx] rationalLE (fstT (radiusPoint A one)) (fstT (argument g (M+i) x)) := by
+    Γ ⊢[PRAAx] rationalLE (fstT (radiusPoint A one)) (fstT (argument g (M+i) x)) :=
   let u := scalarAt g.shiftNumerator x
   let v := scalarAt g.shiftDenominator x
-  let b := nodeDen g x
   let m := meshScale g x
   let F := fact (scalarAt g.source.horizon x)
-  let G := fractionalLog (nodeNum g M x) b m F
-  let G' := fractionalLog (nodeNum g (M+i) x) b m F
-  have hv : Γ ⊢[PRAAx] le one v := hs.andE₂.andE₂.andE₁
-  have hF : Γ ⊢[PRAAx] le one F := GammaEulerMesh.factorial_positive _
-  have node : Γ ⊢[PRAAx] le (nodeNum g M x) (nodeNum g (M+i) x) :=
-    add_le_add_left _ (add_le_add_left _ (le_add_right M i))
-  have sums : Γ ⊢[PRAAx] le (S (nodeNum g M x*m) F) (S (nodeNum g (M+i) x*m) F) :=
-    S_mono F (mul_le_mul_right m node)
-  have mono : Γ ⊢[PRAAx] le G G' :=
-    Order.monus_le_of_le_add (le_trans sums (Common.le_add_monus _ _))
-  have far' : Γ ⊢[PRAAx] le (A*(v*F)) (u*G) := far
-  have cleared : Γ ⊢[PRAAx] le (v*F*A) (u*G'*one) :=
-    le_congr (mul_comm _ _) (Common.mul_one_right _).eqSymm (le_trans far' (mul_le_mul_left u mono))
-  have value : Γ ⊢[PRAAx] argument g (M+i) x ≐ radiusPoint (u*G') (v*F) := radius_multiply u v G' F hv hF
-  exact rationalLE_congr (.eqRefl _) (congrFst value).eqSymm
-    (radius_order A one (u*G') (v*F) (le_refl one) (positive_product _ _ hv hF) cleared)
+  let G' := fractionalLog (nodeNum g (M+i) x) (nodeDen g x) m F
+  let hv : Γ ⊢[PRAAx] le one v := hs.andE₂.andE₂.andE₁
+  let hF : Γ ⊢[PRAAx] le one F := GammaEulerMesh.factorial_positive _
+  rationalLE_congr (.eqRefl _) (congrFst (radius_multiply u v G' F hv hF)).eqSymm
+    (radius_order A one (u*G') (v*F) (le_refl one) (positive_product _ _ hv hF)
+      (le_congr (mul_comm _ _) (Common.mul_one_right _).eqSymm
+        (le_trans far (mul_le_mul_left u
+          (Order.monus_le_of_le_add (le_trans
+            (S_mono F (mul_le_mul_right m (add_le_add_left _ (add_le_add_left _ (le_add_right M i)))))
+            (Common.le_add_monus _ _)))))))
 
 /-- The floor of the Taylor arguments of all far nodes, from the single inequality at the node
 `M`. -/
 theorem argument_floor (g : Grid) (M K x A : PTm n) (hs : Γ ⊢[PRAAx] sourceReady g x)
     (far : Γ ⊢[PRAAx] farNode g M x A) : Γ ⊢[PRAAx] argumentFloor (argumentBody g) M K x A := by
   unfold argumentFloor
-  ipra_enter [hi] with [hs,far] using [subst_sourceReady,subst_farNode,subst_radiusPoint]
-  rw [argument_body_at]
-  exact node_floor g _ (var 0) _ _ hs far
+  ipra_enter [hi] with [hs, far]
+  rw [argument_body_at]; exact node_floor g _ (var 0) _ _ hs far
 
 /-- The near rows of the window `N` contain the near rows of every shorter window. -/
 theorem near_prefix (g : Grid) (M N x : PTm n) (hMN : Γ ⊢[PRAAx] le M N)
     (h : Γ ⊢[PRAAx] nearRows g N x) : Γ ⊢[PRAAx] nearRows g M x := by
   unfold nearRows
-  ipra_enter [hin] with [leN := hMN] using [subst_le]
-  exact h.allOpen.wk.impE (lt_of_lt_of_le Prf.hyp0 leN)
+  ipra_enter [hin] with [leN := hMN]
+  exact h.allOpen.wk.impE (lt_of_lt_of_le hin leN)
 
 #print axioms argument_floor
 

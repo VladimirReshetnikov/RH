@@ -84,17 +84,13 @@ theorem final_disk_agreement (g : Grid) (Nw Dg G Bc : PTm 3) (D : PR 3) (T P x :
     (hdeg : Γ ⊢[PRAAx] le (succ (inst3 Dg T P x)) P) :
     Γ ⊢[PRAAx] innerAgreement
       (buffer (weightBody g) (argumentBody g) (inst3 Dg T P x) (inst3 Nw T P x+zero) (pairT T x))
-      (inst3 G T P x) (monus P (succ (inst3 Dg T P x))) := by
+      (inst3 G T P x) (monus P (succ (inst3 Dg T P x))) :=
   let N := inst3 Nw T P x
-  let d := inst3 Dg T P x
-  let C := inst3 G T P x
-  let y := pairT T x
-  have base := base_of_disk g Nw Dg G (BackwardDemand.horizon D T P zero x) x hC₀ initial
-  have obs : Γ ⊢[PRAAx] coefficientRows (weightBody g) (argumentBody g) N d y C P :=
-    actual_continuation_iteration g Nw Dg G Bc D T P x inputs base
-  have obs' : Γ ⊢[PRAAx] coefficientRows (weightBody g) (argumentBody g) (N+zero) d y C P :=
-    rows_window_congr (weightBody g) (argumentBody g) d y C P (add_zero N).eqSymm obs
-  exact disk_of_coefficients (weightBody g) (argumentBody g) (N+zero) d y C P hC hdeg obs'
+  disk_of_coefficients (weightBody g) (argumentBody g) (N+zero) (inst3 Dg T P x) (pairT T x) (inst3 G T P x) P hC hdeg
+    (rows_window_congr (weightBody g) (argumentBody g) (inst3 Dg T P x) (pairT T x) (inst3 G T P x) P
+      (add_zero N).eqSymm
+      (actual_continuation_iteration g Nw Dg G Bc D T P x inputs
+        (base_of_disk g Nw Dg G (BackwardDemand.horizon D T P zero x) x hC₀ initial)))
 
 /-- The finite pole argument on the actual quadrature: the iteration of the continuation up to
 the stage `T`, followed by the finite contradiction with a certified lower bound for one
@@ -119,16 +115,14 @@ theorem actual_pole_contradiction (g : Grid) (phase : PTm 2) (Nw Dg G Bc : PTm 3
       (sum (phaseBody phase (weightBody g) (argumentBody g)) (inst3 Nw T P x)
         (pairT (succ (inst3 Dg T P x)) (pairT T x)))
       (succ (two*(B+one))) one) :
-    Γ ⊢[PRAAx] φ := by
+    Γ ⊢[PRAAx] φ :=
   let N := inst3 Nw T P x
   let d := inst3 Dg T P x
-  let C := inst3 G T P x
-  let y := pairT T x
-  have pay := five_payment (succ d) P hpay
-  have agreement := final_disk_agreement g Nw Dg G Bc D T P x inputs hC₀ initial hC pay.andE₁
-  have near : Γ ⊢[PRAAx] nearRows g (N+zero) y :=
-    near_prefix g (N+zero) N y (le_congr (add_zero N).eqSymm (.eqRefl _) (le_refl N)) hn
-  exact actual_witness_contradiction g phase N zero d y C B (monus P (succ d)) φ hs near hC hcan germ agreement
+  let pay := five_payment (succ d) P hpay
+  actual_witness_contradiction g phase N zero d (pairT T x) (inst3 G T P x) B (monus P (succ d)) φ hs
+    (near_prefix g (N+zero) N (pairT T x) (le_congr (add_zero N).eqSymm (.eqRefl _) (le_refl N)) hn)
+    hC hcan germ
+    (final_disk_agreement g Nw Dg G Bc D T P x inputs hC₀ initial hC pay.andE₁)
     pay.andE₂ hc witness
 
 #print axioms final_disk_agreement

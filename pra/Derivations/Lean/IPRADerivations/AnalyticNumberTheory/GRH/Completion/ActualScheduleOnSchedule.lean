@@ -65,8 +65,7 @@ open PrimeRemainderLaplaceCoefficientBuffer (buffer)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 @[simp] private theorem subst_one {m : ℕ} (σ : Fin n → PTm m) :
-    Syn.subst σ (one : PTm n) = one := by
-  simp only [one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+    Syn.subst σ (one : PTm n) = one := by simp [one]
 
 /-! ### The transfer on the schedule -/
 
@@ -85,29 +84,14 @@ theorem transfer_on_schedule (A : BF) (D : PR 3) (N K x : PTm n)
     (hbase : Γ ⊢[PRAAx] observation A zero (horizon D N K zero x) x)
     (hstep : Γ ⊢[PRAAx] scheduleStep A D N K x) :
     Γ ⊢[PRAAx] observation A N K x := by
-  let P : Fm PTm (n + 1) := observationBit A (var 0)
-    (horizon D (Syn.shift N) (Syn.shift K) (var 0) (Syn.shift x)) (Syn.shift x) ≐ one
-  have atEnd : Γ ⊢[PRAAx] P.subst (Syn.inst N) := by
-    refine qfIndUpTo N trivial ?_ ?_
-    · ipra_ind_simp [P, subst_observationBit, subst_horizon, subst_one, Syn.subst_inst_shift]
-      exact bit_of_observation A _ _ _ hbase
-    · ipra_ind_simp [P, subst_observationBit, subst_horizon, subst_one, subst_repl_shift]
-      ipra_enter [range]
-      let Δ := lt (var 0) (Syn.shift N) :: P :: Γ.map Fm.shift
-      have previous := observation_of_bit A _ _ _ (Prf.hyp1 : Δ ⊢[PRAAx] P)
-      have scheduled := observation_demand_congr A _ _ (horizon_step D _ _ _ _ range) previous
-      have contract : Δ ⊢[PRAAx] lt (var 0) (Syn.shift N) ⟶
-          observation A (var 0)
-            (ap3 D (var 0) (horizon D (Syn.shift N) (Syn.shift K) (succ (var 0)) (Syn.shift x)) (Syn.shift x))
-            (Syn.shift x) ⟶
-          observation A (succ (var 0)) (horizon D (Syn.shift N) (Syn.shift K) (succ (var 0)) (Syn.shift x))
-            (Syn.shift x) := hstep.allOpen.wk.wk
-      exact bit_of_observation A _ _ _ ((contract.impE range).impE scheduled)
-  have terminal : Γ ⊢[PRAAx] observationBit A N (horizon D N K N x) x ≐ one := by
-    simpa only [P, Fm.subst_eq, subst_observationBit, subst_horizon, subst_one,
-      Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using atEnd
-  exact observation_demand_congr A N x (horizon_final D N K x)
-    (observation_of_bit A _ _ _ terminal)
+  refine observation_demand_congr A N x (horizon_final D N K x) (observation_of_bit A _ _ _ ?_)
+  ipra_qfind_upto N with (observationBit A (var 0)
+    (horizon D (Syn.shift N) (Syn.shift K) (var 0) (Syn.shift x)) (Syn.shift x) ≐ one)
+  · exact bit_of_observation A _ _ _ hbase
+  · ipra_step [ih, range]
+    exact bit_of_observation A _ _ _
+      ((hstep.allOpen.wk.wk.impE range).impE
+        (observation_demand_congr A _ _ (horizon_step D _ _ _ _ range) (observation_of_bit A _ _ _ ih)))
 
 /-! ### The iteration on the actual quadrature -/
 
@@ -122,24 +106,20 @@ def scheduledStageInputs (g : Grid) (Nw Dg G Bc : PTm 3) (D : PR 3) (T K x : PTm
 theorem scheduled_continuation_iteration (g : Grid) (Nw Dg G Bc : PTm 3) (D : PR 3) (T K x : PTm n)
     (inputs : Γ ⊢[PRAAx] scheduledStageInputs g Nw Dg G Bc D T K x)
     (base : Γ ⊢[PRAAx] stageObservation (weightBody g) (argumentBody g) Nw Dg G zero (horizon D T K zero x) x) :
-    Γ ⊢[PRAAx] stageObservation (weightBody g) (argumentBody g) Nw Dg G T K x := by
+    Γ ⊢[PRAAx] stageObservation (weightBody g) (argumentBody g) Nw Dg G T K x :=
   let f := weightBody g
   let h := argumentBody g
   let A := obsCode f h Nw Dg G
-  have step : Γ ⊢[PRAAx] scheduleStep A D T K x := by
-    refine .allI (.impI (.impI ?_))
-    let X : PTm (n+1) := Syn.shift x
-    let k : PTm (n+1) := horizon D (Syn.shift T) (Syn.shift K) (succ (var 0)) X
-    let p : PTm (n+1) := ap3 D (var 0) k X
-    let Δ : List (Fm PTm (n+1)) := observation A (var 0) p X :: lt (var 0) (Syn.shift T) :: Γ.map Fm.shift
-    have body : Δ ⊢[PRAAx] actualStageBody g Nw Dg G Bc D (var 0) k X := inputs.allOpen.wk.wk.impE Prf.hyp1
-    have inp := stage_body g Nw Dg G Bc D (var 0) k X body
-    have held : Δ ⊢[PRAAx] observation A (var 0) p X := Prf.hyp0
-    have obs := (obs_correct f h Nw Dg G (var 0) p X).iffMp held
-    exact (obs_correct f h Nw Dg G (succ (var 0)) k X).iffMpr
-      (stage_step f h Nw Dg G Bc (excess Nw D) D (var 0) k X inp obs)
-  exact (obs_correct f h Nw Dg G T K x).iffMp
-    (transfer_on_schedule A D T K x ((obs_correct f h Nw Dg G _ _ _).iffMpr base) step)
+  let X : PTm (n+1) := Syn.shift x
+  let k : PTm (n+1) := horizon D (Syn.shift T) (Syn.shift K) (succ (var 0)) X
+  let p : PTm (n+1) := ap3 D (var 0) k X
+  (obs_correct f h Nw Dg G T K x).iffMp
+    (transfer_on_schedule A D T K x ((obs_correct f h Nw Dg G _ _ _).iffMpr base)
+      (.allI (.impI (.impI
+        ((obs_correct f h Nw Dg G (succ (var 0)) k X).iffMpr
+          (stage_step f h Nw Dg G Bc (excess Nw D) D (var 0) k X
+            (stage_body g Nw Dg G Bc D (var 0) k X (inputs.allOpen.wk.wk.impE Prf.hyp1))
+            ((obs_correct f h Nw Dg G (var 0) p X).iffMp Prf.hyp0)))))))
 
 /-! ### The final agreement and the contradiction -/
 
@@ -157,17 +137,13 @@ theorem scheduled_disk_agreement (g : Grid) (Nw Dg G Bc : PTm 3) (D : PR 3) (T P
     (hdeg : Γ ⊢[PRAAx] le (succ (inst3 Dg T P x)) P) :
     Γ ⊢[PRAAx] innerAgreement
       (buffer (weightBody g) (argumentBody g) (inst3 Dg T P x) (inst3 Nw T P x+zero) (pairT T x))
-      (inst3 G T P x) (monus P (succ (inst3 Dg T P x))) := by
+      (inst3 G T P x) (monus P (succ (inst3 Dg T P x))) :=
   let N := inst3 Nw T P x
-  let d := inst3 Dg T P x
-  let C := inst3 G T P x
-  let y := pairT T x
-  have base := base_of_disk g Nw Dg G (horizon D T P zero x) x hC₀ initial
-  have obs : Γ ⊢[PRAAx] coefficientRows (weightBody g) (argumentBody g) N d y C P :=
-    scheduled_continuation_iteration g Nw Dg G Bc D T P x inputs base
-  have obs' : Γ ⊢[PRAAx] coefficientRows (weightBody g) (argumentBody g) (N+zero) d y C P :=
-    rows_window_congr (weightBody g) (argumentBody g) d y C P (add_zero N).eqSymm obs
-  exact disk_of_coefficients (weightBody g) (argumentBody g) (N+zero) d y C P hC hdeg obs'
+  disk_of_coefficients (weightBody g) (argumentBody g) (N+zero) (inst3 Dg T P x) (pairT T x) (inst3 G T P x) P hC hdeg
+    (rows_window_congr (weightBody g) (argumentBody g) (inst3 Dg T P x) (pairT T x) (inst3 G T P x) P
+      (add_zero N).eqSymm
+      (scheduled_continuation_iteration g Nw Dg G Bc D T P x inputs
+        (base_of_disk g Nw Dg G (horizon D T P zero x) x hC₀ initial)))
 
 /-- The finite pole argument with the stage inputs required on the schedule only. -/
 theorem scheduled_pole_contradiction (g : Grid) (phase : PTm 2) (Nw Dg G Bc : PTm 3) (D : PR 3)
@@ -190,16 +166,14 @@ theorem scheduled_pole_contradiction (g : Grid) (phase : PTm 2) (Nw Dg G Bc : PT
       (sum (phaseBody phase (weightBody g) (argumentBody g)) (inst3 Nw T P x)
         (pairT (succ (inst3 Dg T P x)) (pairT T x)))
       (succ (two*(B+one))) one) :
-    Γ ⊢[PRAAx] φ := by
+    Γ ⊢[PRAAx] φ :=
   let N := inst3 Nw T P x
   let d := inst3 Dg T P x
-  let C := inst3 G T P x
-  let y := pairT T x
-  have pay := five_payment (succ d) P hpay
-  have agreement := scheduled_disk_agreement g Nw Dg G Bc D T P x inputs hC₀ initial hC pay.andE₁
-  have near : Γ ⊢[PRAAx] nearRows g (N+zero) y :=
-    near_prefix g (N+zero) N y (le_congr (add_zero N).eqSymm (.eqRefl _) (le_refl N)) hn
-  exact actual_witness_contradiction g phase N zero d y C B (monus P (succ d)) φ hs near hC hcan germ agreement
+  let pay := five_payment (succ d) P hpay
+  actual_witness_contradiction g phase N zero d (pairT T x) (inst3 G T P x) B (monus P (succ d)) φ hs
+    (near_prefix g (N+zero) N (pairT T x) (le_congr (add_zero N).eqSymm (.eqRefl _) (le_refl N)) hn)
+    hC hcan germ
+    (scheduled_disk_agreement g Nw Dg G Bc D T P x inputs hC₀ initial hC pay.andE₁)
     pay.andE₂ hc witness
 
 #print axioms transfer_on_schedule
