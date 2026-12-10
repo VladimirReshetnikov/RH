@@ -86,15 +86,6 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 `C − c·(Σ_u 1/(x − r) − Σ_t 1/(x − r))`. -/
 abbrev modelAt (C c Ru Rt x : PTm n) : PTm n := qsub C (qmul c (modelValue Ru Rt x))
 
-private theorem regroup_sums (Su St P : PTm n) :
-    Γ ⊢[PRAAx] qsub (qsub Su P) St ≐ qsub (qsub Su St) P := by ipra_gauss_eq
-
-private theorem regroup_model (C Z Y : PTm n) :
-    Γ ⊢[PRAAx] qsub C (qsub Z Y) ≐ qadd (qsub C Z) Y := by ipra_gauss_eq
-
-private theorem cancel_model (X M Y : PTm n) :
-    Γ ⊢[PRAAx] qadd (qsub X M) (qadd M Y) ≐ qadd X Y := by ipra_gauss_eq
-
 /-- **The window plus the dominant term.** For abstract values: if `|X − (C − c·(Su − St))| ≤ ε/T`,
 `|C| ≤ B/T`, `|c| ≤ cu/cv`, `|Su − P| ≤ A/D` and `|St| ≤ Bt/T`, then
 `|X + c·P| ≤ ((ε + B)·cv·D + cu·A·T + cu·Bt·D)/(T·cv·D)`. -/
@@ -103,34 +94,26 @@ theorem window_plus_pole (X C c Su St P ε B Bt T cu cv A D : PTm n) (hT : Γ �
     (agree : Γ ⊢[PRAAx] distanceBounded X (qsub C (qmul c (qsub Su St))) ε T)
     (regular : Γ ⊢[PRAAx] bounded C B T) (factor : Γ ⊢[PRAAx] bounded c cu cv)
     (near : Γ ⊢[PRAAx] distanceBounded Su P A D) (twisted : Γ ⊢[PRAAx] bounded St Bt T) :
-    Γ ⊢[PRAAx] bounded (qadd X (qmul c P)) ((ε+B)*(cv*D)+cu*A*T+cu*Bt*D) (T*(cv*D)) := by
+    Γ ⊢[PRAAx] bounded (qadd X (qmul c P)) ((ε+B)*(cv*D)+cu*A*T+cu*Bt*D) (T*(cv*D)) :=
   have hDT := positive_product D T hD hT
   have hcDT := positive_product cv (D*T) hcv hDT
   have hTcDT := positive_product T (cv*(D*T)) hT hcDT
-  have b1 := bounded_difference (qsub Su P) St A D Bt T hD hT near twisted
-  have b2 := bound_congr (regroup_sums Su St P) (.eqRefl _) (.eqRefl _) b1
-  have b3 := bounded_product c (qsub (qsub Su St) P) cu cv (A*T+Bt*D) (D*T) hcv hDT factor b2
-  have b4 := bound_congr (multiplication_difference c (qsub Su St) P).eqSymm (.eqRefl _) (.eqRefl _) b3
-  have b5 := bounded_difference C (qsub (qmul c (qsub Su St)) (qmul c P)) B T
-    (cu*(A*T+Bt*D)) (cv*(D*T)) hT hcDT regular b4
-  have b6 := bound_congr (regroup_model C (qmul c (qsub Su St)) (qmul c P)) (.eqRefl _) (.eqRefl _) b5
-  have b7 := bounded_sum (qsub X (qsub C (qmul c (qsub Su St))))
-    (qadd (qsub C (qmul c (qsub Su St))) (qmul c P)) ε T
-    (B*(cv*(D*T))+cu*(A*T+Bt*D)*T) (T*(cv*(D*T))) hT hTcDT agree b6
-  have b8 := bound_congr (cancel_model X (qsub C (qmul c (qsub Su St))) (qmul c P)) (.eqRefl _)
-    (.eqRefl _) b7
-  exact bounded_radius_mono _ _ _ _ _ (positive_product T (T*(cv*(D*T))) hT hTcDT)
+  bounded_radius_mono _ _ _ _ _ (positive_product T (T*(cv*(D*T))) hT hTcDT)
     (positive_product T (cv*D) hT (positive_product cv D hcv hD))
-    (le_of_eq_add (d := zero) (by ipra_ring)) b8
+    (le_of_eq_add (d := zero) (by ipra_ring))
+    (bound_congr (by ipra_gauss_eq) (.eqRefl _) (.eqRefl _)
+      (bounded_sum _ _ ε T _ _ hT hTcDT agree
+        (bounded_difference C _ B T _ _ hT hcDT regular
+          (bounded_product c _ cu cv _ _ hcv hDT factor
+            (bounded_difference (qsub Su P) St A D Bt T hD hT near twisted)))))
 
 /-- The natural point `E` has norm at least `E`. -/
-theorem natural_point_lower (E : PTm n) : Γ ⊢[PRAAx] lower (naturalPoint E) E one := by
-  have e : Γ ⊢[PRAAx] normSq (scale E oneCode) ≐ E*E*one :=
-    (normSq_scale E oneCode).eqTrans (congrMul (.eqRefl _) normSq_one)
-  exact lower_from_representation (naturalPoint E) (scale E oneCode) one E one (le_refl one)
+theorem natural_point_lower (E : PTm n) : Γ ⊢[PRAAx] lower (naturalPoint E) E one :=
+  lower_from_representation (naturalPoint E) (scale E oneCode) one E one (le_refl one)
     (le_refl one) (natural_point_represents E)
-    (le_congr (by ipra_ring) ((congrMul (.eqRefl (one*one)) e).eqTrans (by ipra_ring)).eqSymm
-      (le_refl (E*E)))
+    (le_congr (by ipra_ring) ((congrMul (.eqRefl (one*one))
+      ((normSq_scale E oneCode).eqTrans (congrMul (.eqRefl _) normSq_one))).eqTrans
+      (by ipra_ring)).eqSymm (le_refl (E*E)))
 
 /-- **The real sign test.** A nonnegative real window value `X` cannot agree, at a real point `x`
 just to the right of an untwisted real root `Ru_k`, with the model
@@ -149,20 +132,17 @@ theorem real_sign_contradiction (Ru Rt x k X C c ε B Bt T cu cl cv D E : PTm n)
     (size : Γ ⊢[PRAAx] lower (pole Ru x k) E one)
     (twisted : Γ ⊢[PRAAx] bounded (rootSum Rt (length Rt) x) Bt T)
     (budget : Γ ⊢[PRAAx] lt ((ε+B)*(cv*D)+cu*(length Ru*E)*T+cu*Bt*D) (cl*E*(T*D))) :
-    Γ ⊢[PRAAx] φ := by
+    Γ ⊢[PRAAx] φ :=
   have hden := positive_product T (cv*D) hT (positive_product cv D hcv hD)
-  have total := window_plus_pole X C c (rootSum Ru (length Ru) x) (rootSum Rt (length Rt) x)
-    (pole Ru x k) ε B Bt T cu cv (length Ru*E) D hT hcv hD agree regular factorUpper
-    (root_sum_near_pole Ru (length Ru) x k D E hD hE hk sep) twisted
-  have alone := positive_summand_bounded X (qmul c (pole Ru x k)) _ _
-    (qmul_canonical c (pole Ru x k)) window (positive_multiply c (pole Ru x k) factor dominant)
-    hden total
-  have strict : Γ ⊢[PRAAx] lt (((ε+B)*(cv*D)+cu*(length Ru*E)*T+cu*Bt*D)*(cv*one))
-      ((cl*E)*(T*(cv*D))) :=
-    lt_congr (by ipra_ring) (by ipra_ring) (Order.mul_lt_mul_right hcv budget)
-  exact bounded_lower_absurd (qmul c (pole Ru x k)) ((ε+B)*(cv*D)+cu*(length Ru*E)*T+cu*Bt*D)
-    (T*(cv*D)) (cl*E) (cv*one) φ hden (positive_product cv one hcv (le_refl one)) alone
-    (product_lower c (pole Ru x k) cl cv E one hcv (le_refl one) factorLower size) strict
+  bounded_lower_absurd (qmul c (pole Ru x k)) ((ε+B)*(cv*D)+cu*(length Ru*E)*T+cu*Bt*D)
+    (T*(cv*D)) (cl*E) (cv*one) φ hden (positive_product cv one hcv (le_refl one))
+    (positive_summand_bounded X (qmul c (pole Ru x k)) _ _ (qmul_canonical c (pole Ru x k))
+      window (positive_multiply c (pole Ru x k) factor dominant) hden
+      (window_plus_pole X C c (rootSum Ru (length Ru) x) (rootSum Rt (length Rt) x)
+        (pole Ru x k) ε B Bt T cu cv (length Ru*E) D hT hcv hD agree regular factorUpper
+        (root_sum_near_pole Ru (length Ru) x k D E hD hE hk sep) twisted))
+    (product_lower c (pole Ru x k) cl cv E one hcv (le_refl one) factorLower size)
+    (lt_congr (by ipra_ring) (by ipra_ring) (Order.mul_lt_mul_right hcv budget))
 
 /-- **The real sign test at `x = Ru_k + 1/E`.** The same, with the dominant term given by the
 equation `1/(x − Ru_k) ≐ naturalPoint E`. -/

@@ -83,39 +83,28 @@ theorem step_bounded (E : PTm n) (hE : Γ ⊢[PRAAx] le one E) :
 
 /-- `1/(1/E) ≐ E` for the natural point `E ≥ 1`. -/
 theorem step_reciprocal (E : PTm n) (hE : Γ ⊢[PRAAx] le one E) :
-    Γ ⊢[PRAAx] reciprocal (reciprocal (naturalPoint E)) ≐ naturalPoint E := by
+    Γ ⊢[PRAAx] reciprocal (reciprocal (naturalPoint E)) ≐ naturalPoint E :=
   have hN := natural_point_norm E hE
-  have low := GaussianRationalReciprocalLower.inverse_lower (naturalPoint E) E one hE (le_refl one)
-    hN (natural_point_bounded E)
-  have hNh := GaussianRationalLowerBounds.norm_positive (reciprocal (naturalPoint E)) one E
-    (le_refl one) hE low
-  exact inverse_unique (reciprocal (naturalPoint E)) _ _ (reciprocal_canonical _)
+  inverse_unique (reciprocal (naturalPoint E)) _ _ (reciprocal_canonical _)
     (GaussianRationalHorner.ofGaussian_canonical _ _ (le_refl one))
-    (reciprocal_identity (reciprocal (naturalPoint E)) hNh)
+    (reciprocal_identity (reciprocal (naturalPoint E))
+      (GaussianRationalLowerBounds.norm_positive (reciprocal (naturalPoint E)) one E
+        (le_refl one) hE (GaussianRationalReciprocalLower.inverse_lower (naturalPoint E) E one
+          hE (le_refl one) hN (natural_point_bounded E))))
     ((qmul_commutative _ _).eqTrans (reciprocal_identity (naturalPoint E) hN))
-
-private theorem add_sub_cancel (a q : PTm n) :
-    Γ ⊢[PRAAx] qsub (qadd a (reciprocal q)) a ≐ reciprocal q := by ipra_gauss_eq
-
-private theorem shift_difference (a r h : PTm n) :
-    Γ ⊢[PRAAx] qsub (qsub a r) (qsub (qadd a h) r) ≐ qnegative h := by ipra_gauss_eq
 
 /-- **The dominant term at `R_k + 1/2^j`**: `1/(pointAt R k j − R_k)` is the natural number `2^j`. -/
 theorem pole_at_point (R k j : PTm n) :
     Γ ⊢[PRAAx] pole R (pointAt R k j) k ≐ naturalPoint (pw two j) := by
-  have cancel : Γ ⊢[PRAAx] qsub (pointAt R k j) (entry R k) ≐
-      reciprocal (naturalPoint (pw two j)) :=
-    add_sub_cancel (entry R k) (naturalPoint (pw two j))
-  have inner : Γ ⊢[PRAAx] reciprocal (qsub (pointAt R k j) (entry R k)) ≐
-      reciprocal (reciprocal (naturalPoint (pw two j))) := by
-    ipra_congr (reciprocal (var 0) : PTm 1) with [cancel]
-  exact inner.eqTrans (step_reciprocal (pw two j) (pw_one_le Common.one_le_two j))
+  refine Prf.eqTrans ?_ (step_reciprocal (pw two j) (pw_one_le Common.one_le_two j))
+  ipra_congr (reciprocal (var 0) : PTm 1)
+    with [(by unfold pointAt; ipra_gauss_eq :
+      Γ ⊢[PRAAx] qsub (pointAt R k j) (entry R k) ≐ reciprocal (naturalPoint (pw two j)))]
 
 /-- `|(R_k − r) − (pointAt R k j − r)| ≤ 1/2^j`. -/
 theorem point_shift (R k j r : PTm n) :
     Γ ⊢[PRAAx] distanceBounded (qsub (entry R k) r) (qsub (pointAt R k j) r) one (pw two j) :=
-  bound_congr (shift_difference (entry R k) r (reciprocal (naturalPoint (pw two j)))).eqSymm
-    (.eqRefl _) (.eqRefl _)
+  bound_congr (by unfold pointAt; ipra_gauss_eq) (.eqRefl _) (.eqRefl _)
     (bounded_negative _ _ _ (pw_one_le Common.one_le_two j)
       (step_bounded (pw two j) (pw_one_le Common.one_le_two j)))
 
@@ -160,17 +149,8 @@ theorem separated_at (R k j r D Q : PTm n) (hQ : Γ ⊢[PRAAx] le one Q)
 theorem separated_of_gap (R N k D Q j : PTm n) (hQ : Γ ⊢[PRAAx] le one Q)
     (gap : Γ ⊢[PRAAx] rootGap R N k Q) (pay : Γ ⊢[PRAAx] le ((D+one)*Q) (pw two j)) :
     Γ ⊢[PRAAx] separated R N (pointAt R k j) k D (pw two j) := by
-  refine .allI (.impI (.impI ?_))
-  have pay' : Γ.map Fm.shift ⊢[PRAAx]
-      le ((Syn.shift D+one)*Syn.shift Q) (pw two (Syn.shift j)) := by
-    simpa only [Fm.shift, Syn.shift, subst_le, PTm.subst_mul, PTm.subst_add, subst_ap2, two, one,
-      ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using pay.shift
-  have h := separated_at (Syn.shift R) (Syn.shift k) (Syn.shift j)
-    (entry (Syn.shift R) (var 0)) (Syn.shift D) (Syn.shift Q) (Order.shift_one_le hQ).wk.wk
-    ((gap.allOpen.wk.impE Prf.hyp0).wk.impE Prf.hyp0)
-    pay'.wk.wk
-  simpa only [Syn.shift, subst_pointAt, subst_ap2, two, one, ConciseIPRA.PTm.subst_succ,
-    ConciseIPRA.PTm.subst_zero] using h
+  ipra_enter [hi, hne] with [hQ, pay]
+  exact separated_at _ _ _ (entry _ (var 0)) _ _ hQ ((gap.allOpen.wk2.impE hi).impE hne) pay
 
 #print axioms pole_at_point
 #print axioms point_shift

@@ -72,34 +72,30 @@ ipra_subst separated [Syn.subst_shift, Syn.shift_subst]
 theorem pole_row (R x k i D E : PTm n) (hD : Γ ⊢[PRAAx] le one D) (hE : Γ ⊢[PRAAx] le one E)
     (sep : Γ ⊢[PRAAx] neg (i ≐ k) ⟶ lower (qsub x (entry R i)) D E) :
     Γ ⊢[PRAAx] distanceBounded (inst2 rootBody i (pairT R x))
-      (inst2 slotBody i (pairT k (pole R x k))) (one*E) D := by
-  refine .orE (LeanProofs.IPRA.eq_or_ne i k) ?_ ?_
-  · have e : (i ≐ k) :: Γ ⊢[PRAAx] reciprocal (qsub x (entry R i)) ≐ pole R x k := by
-      ipra_congr (reciprocal (qsub (var 0) (entry (var 1) (var 2))) : PTm 3)
-        with [.eqRefl x, .eqRefl R, Prf.hyp0]
-    exact distance_congr ((term_at R x i).eqTrans e).eqSymm
+      (inst2 slotBody i (pairT k (pole R x k))) (one*E) D :=
+  .orE (LeanProofs.IPRA.eq_or_ne i k)
+    (distance_congr
+      ((term_at R x i).eqTrans (by
+        ipra_congr (reciprocal (qsub (var 0) (entry (var 1) (var 2))) : PTm 3)
+          with [.eqRefl x, .eqRefl R, Prf.hyp0])).eqSymm
       ((slot_at k i (pole R x k)).eqTrans (slot_hit i k (pole R x k) Prf.hyp0)).eqSymm
       (.eqRefl _) (.eqRefl _)
       (distance_radius_mono_same hD.wk (zero_le (one*E))
-        (GaussianRationalPowerDifference.distance_refl_zero (pole R x k) D hD.wk))
-  · have far := GaussianRationalLowerBounds.inverse_bound (qsub x (entry R i)) D E hD.wk hE.wk
-      (sep.wk.impE Prf.hyp0)
-    exact distance_congr (term_at R x i).eqSymm
+        (GaussianRationalPowerDifference.distance_refl_zero (pole R x k) D hD.wk)))
+    (distance_congr (term_at R x i).eqSymm
       ((slot_at k i (pole R x k)).eqTrans (slot_miss i k (pole R x k) Prf.hyp0)).eqSymm
       (one_mul E).eqSymm (.eqRefl _)
-      ((GaussianReconstructionRoots.distance_zero_iff _ E D hD.wk).iffMpr far)
+      ((GaussianReconstructionRoots.distance_zero_iff _ E D hD.wk).iffMpr
+        (GaussianRationalLowerBounds.inverse_bound (qsub x (entry R i)) D E hD.wk hE.wk
+          (sep.wk.impE Prf.hyp0))))
 
 /-- The rows of the comparison of the root sum with the single-slot sum. -/
 theorem pole_rows (R N x k D E : PTm n) (hD : Γ ⊢[PRAAx] le one D) (hE : Γ ⊢[PRAAx] le one E)
     (sep : Γ ⊢[PRAAx] separated R N x k D E) :
     Γ ⊢[PRAAx] rowBounds rootBody slotBody (one : PTm 2) N (pairT R x) (pairT k (pole R x k))
       zero E D := by
-  refine .allI (.impI ?_)
-  have h := pole_row (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) (Syn.shift R) (Syn.shift x)
-    (Syn.shift k) (var 0) (Syn.shift D) (Syn.shift E) (Order.shift_one_le hD).wk
-    (Order.shift_one_le hE).wk (Prf.impE sep.allOpen.wk Prf.hyp0)
-  simpa only [pole, Syn.shift, subst_pairT, subst_reciprocal, subst_qsub, subst_entry, inst2, one,
-    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using h
+  ipra_enter [hi] with [hD, hE] using [pole, inst2, one]
+  exact pole_row _ _ _ (var 0) _ _ hD hE (sep.allOpen.wk.impE hi)
 
 /-- **The root sum near one of its poles.** If every other root is at distance at least `D/E` from
 `x`, then `|Σ_{i<N} 1/(x − R_i) − 1/(x − R_k)| ≤ N·E/D`. -/

@@ -44,51 +44,46 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- For nonnegative rational codes, `b ≤ a + b`. -/
 theorem scalar_le_add (a b : PTm n) (ha : Γ ⊢[PRAAx] GaussianPositiveRealArithmetic.sign a)
     (hb : Γ ⊢[PRAAx] GaussianPositiveRealArithmetic.sign b) :
-    Γ ⊢[PRAAx] rationalLE b (RationalArithmetic.add a b) := by
-  have r := RationalRepresentations.represents_add _ _ _ _ _ _
-    (natural_representation a ha) (natural_representation b hb)
-  have hsum : Γ ⊢[PRAAx] RationalArithmetic.represents (RationalArithmetic.add a b)
-      (ZT.ofNat (GaussianPositiveRealArithmetic.numerator a*denominatorOf b+
-        GaussianPositiveRealArithmetic.numerator b*denominatorOf a))
-      (denominatorOf a*denominatorOf b) := by
-    apply GaussianRationalHorner.scalar_congr (.eqRefl _) _ (.eqRefl _) r
-    apply ZT.derive
-    simp only [ZT.toZ_add,ZT.toZ_mul,ZT.toZ_ofNat,Q.mk_add,Q.mk_mul,map_add,map_mul]
-  exact comparison_of_cleared b (RationalArithmetic.add a b)
+    Γ ⊢[PRAAx] rationalLE b (RationalArithmetic.add a b) :=
+  comparison_of_cleared b (RationalArithmetic.add a b)
     (GaussianPositiveRealArithmetic.numerator b)
     (GaussianPositiveRealArithmetic.numerator a*denominatorOf b+
       GaussianPositiveRealArithmetic.numerator b*denominatorOf a)
     (denominatorOf b) (denominatorOf a*denominatorOf b)
     (RationalArgmin.denominator_positive b)
     (positive_product _ _ (RationalArgmin.denominator_positive a) (RationalArgmin.denominator_positive b))
-    (natural_representation b hb) hsum
-    (le_of_eq_add (d := GaussianPositiveRealArithmetic.numerator a*denominatorOf b*denominatorOf b)
-      (by ipra_ring))
+    (natural_representation b hb)
+    (GaussianRationalHorner.scalar_congr (.eqRefl _)
+      (ZT.derive (by simp only [ZT.toZ_add, ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_add, Q.mk_mul,
+        map_add, map_mul]))
+      (.eqRefl _)
+      (RationalRepresentations.represents_add _ _ _ _ _ _
+        (natural_representation a ha) (natural_representation b hb)))
+    (by ipra_le (𝔞 (GaussianPositiveRealArithmetic.numerator a) * 𝔞 (denominatorOf b) ^ 2))
 
 /-- **A nonnegative value does not cancel a nonnegative term.** If `X`, `Y` are nonnegative real
 and `|X + Y| ≤ A/B`, then `|Y| ≤ A/B`. -/
 theorem positive_summand_bounded (X Y A B : PTm n) (hY : Γ ⊢[PRAAx] canonical Y)
     (pX : Γ ⊢[PRAAx] positive X) (pY : Γ ⊢[PRAAx] positive Y) (hB : Γ ⊢[PRAAx] le one B)
-    (h : Γ ⊢[PRAAx] bounded (qadd X Y) A B) : Γ ⊢[PRAAx] bounded Y A B := by
-  have total := (bounded_iff_scalar_le (qadd X Y) A B (qadd_canonical X Y)
-    (positive_add X Y pX pY) hB).iffMp h
-  have order := rationalLE_congr (.eqRefl _) (RationalGaussianRealPart.real_add X Y).eqSymm
-    (scalar_le_add (fstT X) (fstT Y) pX.andE₂ pY.andE₂)
-  exact (bounded_iff_scalar_le Y A B hY pY hB).iffMpr (RationalArgmin.transitive order total)
+    (h : Γ ⊢[PRAAx] bounded (qadd X Y) A B) : Γ ⊢[PRAAx] bounded Y A B :=
+  (bounded_iff_scalar_le Y A B hY pY hB).iffMpr (RationalArgmin.transitive
+    (rationalLE_congr (.eqRefl _) (RationalGaussianRealPart.real_add X Y).eqSymm
+      (scalar_le_add (fstT X) (fstT Y) pX.andE₂ pY.andE₂))
+    ((bounded_iff_scalar_le (qadd X Y) A B (qadd_canonical X Y)
+      (positive_add X Y pX pY) hB).iffMp h))
 
 /-- An upper bound `A/B` and a lower bound `C/D` for the norm of one value are contradictory when
 `A/B < C/D`. -/
 theorem bounded_lower_absurd (q A B C D : PTm n) (φ : Fm PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (hD : Γ ⊢[PRAAx] le one D) (hb : Γ ⊢[PRAAx] bounded q A B) (hl : Γ ⊢[PRAAx] lower q C D)
     (h : Γ ⊢[PRAAx] lt (A*D) (C*B)) : Γ ⊢[PRAAx] φ := by
-  have cleared := comparison_to_cleared _ _ (C*C) (A*A) (D*D) (B*B)
-    (squared_tolerance_represents (Γ := Γ) C D hD) (squared_tolerance_represents A B hB)
-    (RationalArgmin.transitive hl hb)
   have squares : Γ ⊢[PRAAx] le ((C*B)*(C*B)) ((A*D)*(A*D)) :=
-    le_congr (by ipra_ring) (by ipra_ring) cleared
+    le_congr (by ipra_ring) (by ipra_ring)
+      (comparison_to_cleared _ _ (C*C) (A*A) (D*D) (B*B)
+        (squared_tolerance_represents (Γ := Γ) C D hD) (squared_tolerance_represents A B hB)
+        (RationalArgmin.transitive hl hb))
   exact le_lt_absurd φ squares
-    (le_trans (le_of_eq_add (d := A*D+A*D) (by ipra_ring))
-      (le_trans (mul_le_mul_right (succ (A*D)) h) (mul_le_mul_left (C*B) h)))
+    (by ipra_le (sl h * (𝔞 (C*B) + 𝔞 (A*D) + 1) + 2 * 𝔞 (A*D)))
 
 #print axioms scalar_le_add
 #print axioms positive_summand_bounded

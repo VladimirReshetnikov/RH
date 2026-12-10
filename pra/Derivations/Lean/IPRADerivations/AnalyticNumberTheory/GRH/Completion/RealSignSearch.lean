@@ -79,23 +79,17 @@ def stepBit (j R N k D : PTm n) : PTm n := bit stepChecker ![j, R, N, k, D]
 theorem subst_stepBit {m : ℕ} (σ : Fin n → PTm m) (j R N k D : PTm n) :
     Syn.subst σ (stepBit j R N k D) =
       stepBit (Syn.subst σ j) (Syn.subst σ R) (Syn.subst σ N) (Syn.subst σ k) (Syn.subst σ D) := by
-  simp only [stepBit, bit_subst]
-  congr 1
-  funext i
-  fin_cases i <;> rfl
+  simp only [stepBit, bit_subst]; congr 1; funext i; fin_cases i <;> rfl
 
 private theorem step_instance (j R N k D : PTm n) :
     (formula stepChecker).subst ![j, R, N, k, D] =
       separated R N (pointAt R k j) k D (pw two j) := by
-  rw [stepChecker, separated_formula, subst_separated, subst_pointAt]
-  simp only [subst_ap2, Syn.subst_var, Matrix.cons_val, two, one, ConciseIPRA.PTm.subst_succ,
-    ConciseIPRA.PTm.subst_zero]
+  simp [stepChecker, separated_formula]
 
 /-- The bit is one exactly when the test holds. -/
 theorem step_bit_one (j R N k D : PTm n) :
-    Γ ⊢[PRAAx] Fm.iff (stepBit j R N k D ≐ one) (separated R N (pointAt R k j) k D (pw two j)) := by
-  have h := bounded_reflection (Γ := Γ) stepChecker ![j, R, N, k, D]
-  rwa [step_instance] at h
+    Γ ⊢[PRAAx] Fm.iff (stepBit j R N k D ≐ one) (separated R N (pointAt R k j) k D (pw two j)) :=
+  step_instance j R N k D ▸ bounded_reflection (Γ := Γ) stepChecker ![j, R, N, k, D]
 
 /-! ## The search -/
 
@@ -108,17 +102,10 @@ def searchData (R N k D : PTm n) : PTm n := pairT R (pairT N (pairT k D))
 
 private theorem search_body_at (j R N k D : PTm n) :
     Γ ⊢[PRAAx] inst2 searchBody j (searchData R N k D) ≐ monus one (stepBit j R N k D) := by
-  simp only [searchBody, searchData, inst2, subst_stepBit, subst_fstT, subst_sndT, PTm.subst_monus,
-    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one]
+  have s := snd_pair (Γ := Γ) R (pairT N (pairT k D))
   ipra_congr (monus one (stepBit (var 0) (var 1) (var 2) (var 3) (var 4)) : PTm 5)
-    with [.eqRefl j, fst_pair R (pairT N (pairT k D)),
-      (congrFst (snd_pair R (pairT N (pairT k D)))).eqTrans (fst_pair N (pairT k D)),
-      (congrFst ((congrSnd (snd_pair R (pairT N (pairT k D)))).eqTrans
-        (snd_pair N (pairT k D)))).eqTrans (fst_pair k D),
-      (congrSnd ((congrSnd (snd_pair R (pairT N (pairT k D)))).eqTrans
-        (snd_pair N (pairT k D)))).eqTrans (snd_pair k D)]
-    using [subst_stepBit]
+    with [.eqRefl j, fst_pair R _, s.fstE, s.sndE.fstE, s.sndE.sndE]
+    using [searchBody, searchData, inst2, subst_stepBit]
 
 private theorem test_of_bit (j R N k D : PTm n) (h : Γ ⊢[PRAAx] stepBit j R N k D ≐ one) :
     Γ ⊢[PRAAx] inst2 searchBody j (searchData R N k D) ≐ zero :=
