@@ -132,14 +132,10 @@ theorem real_vertical_margin
         (inst2 (vertPoint J S a1) j x)) (inst1 a x)
       (inst1 D0 x*(two*pw two (two*succ (inst1 Gr x)))*
         (two*pw two (two*(U*succ (inst1 Gn x))))) := by
-  have hX : Γ ⊢[PRAAx] le one
-      (pw (charCap (inst1 q x) (inst1 J x)) (succ (count (inst1 q x)))*inst1 D0 x*
-        pw two (two*succ (inst1 Gr x))) :=
-    Common.one_le_mul _ _
-      (Common.one_le_mul _ _ (pw_one_le (cap_positive (inst1 q x) (inst1 J x)) _) hD)
-      (pw_one_le Common.one_le_two _)
   have hS0 : Γ ⊢[PRAAx] le one (inst1 S0 x) :=
-    choice_mesh_positive (inst1 Gr x) (inst1 S0 x) t0 eS0 (choice_factor_positive _ t0 hX ht0)
+    choice_mesh_positive (inst1 Gr x) (inst1 S0 x) t0 eS0
+      (choice_factor_positive _ t0
+        (Common.one_le_mul _ _ (Common.one_le_mul _ _ (pw_one_le (cap_positive _ _) _) hD) (by ipra_pos)) ht0)
   exact vertical_margin_of_real q J k kp a D0 Gr Gn B Ek S a1 S0 a0 Nm x j t U d N Dn j0 m hj hq
     hk hsp hD hEk hB ha hU eS ht hNmS ed hr room hS0 hm eSm ea
     (real_segment_margin_explicit q J k kp a D0 Gr Br Ekr S0 a0 Nm0 x j0 t0 hj0 hq hk hsp hD hEkr

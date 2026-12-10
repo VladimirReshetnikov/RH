@@ -136,9 +136,8 @@ theorem unit_step_margin (c : PTm 2) (q J k kp a D Gn Gd B Ek S : PTm 1)
   exact character_margin_floor c q J k kp a D Gn Gd (num 8) one S B Ek h
     (num 16*monus (num 8*anchor (inst1 J x)) (num 4))
     (monus (num 8*anchor (inst1 J x)) (num 4)) Nm x j t jj hj hq hk hsp
-    (by rw [e8]; exact Common.one_le_succ (num 7)) hS (by rw [e1]; exact le_refl one) hD hGd hEk hB
-    ha (by rw [e1]; exact hh)
-    (by rw [e8, e1]; exact le_congr (by ipra_ring) (.eqRefl _) h16)
+    (by rw [e8]; ipra_pos) hS (by rw [e1]; ipra_pos) hD hGd hEk hB ha (by rw [e1]; exact hh)
+    (by rw [e8, e1]; ipra_le sl h16)
     (by rw [e8]; exact fit_nonprincipal _) (by rw [e8]; exact fit_principal _)
     (Common.monus_le_self _ _) points start hEk1 hEk2 hBfloor small
     hNm (by rw [e1]; exact hrate) (by rw [e1]; exact hG) (by rw [e8, e1]; exact loss) pos
@@ -154,9 +153,7 @@ theorem explicit_mesh_positive (q J D Gn S : PTm 1) (x t U : PTm n)
   choice_mesh_positive (inst1 Gn x) (inst1 S x) t eS
     (choice_factor_positive _ t
       (tall_factor_positive U _ hU
-        (Common.one_le_mul _ _
-          (Common.one_le_mul _ _ (pw_one_le (cap_positive (inst1 q x) (inst1 J x)) _) hD)
-          (pw_one_le Common.one_le_two _))) ht)
+        (Common.one_le_mul _ _ (Common.one_le_mul _ _ (pw_one_le (cap_positive _ _) _) hD) (by ipra_pos))) ht)
 
 /-- **The margin along a mesh of height `U` with the mesh chosen explicitly**:
 `|P(c(j, x))| ≥ a/(D·2·4^(U·(G+1)))` at every mesh point, for `S = 2·t·(G+1)`,
@@ -201,9 +198,7 @@ theorem unit_step_margin_explicit (c : PTm 2) (q J k kp a D Gn B Ek S : PTm 1)
   have hX : Γ ⊢[PRAAx] le one
       (pw (charCap (inst1 q x) (inst1 J x)) (succ (count (inst1 q x)))*inst1 D x*
         pw two (two*(U*succ (inst1 Gn x)))) :=
-    Common.one_le_mul _ _
-      (Common.one_le_mul _ _ (pw_one_le (cap_positive (inst1 q x) (inst1 J x)) _) hD)
-      (pw_one_le Common.one_le_two _)
+    Common.one_le_mul _ _ (Common.one_le_mul _ _ (pw_one_le (cap_positive _ _) _) hD) (by ipra_pos)
   have hUX := tall_factor_positive U _ hU hX
   have ht1 := choice_factor_positive _ t hUX ht
   have hS := choice_mesh_positive (inst1 Gn x) (inst1 S x) t eS ht1
@@ -320,9 +315,7 @@ theorem foot_den_at (D0 Gr : PTm 1) (x : PTm n) :
 
 theorem foot_den_positive (D0 Gr : PTm 1) (x : PTm n) (hD : Γ ⊢[PRAAx] le one (inst1 D0 x)) :
     Γ ⊢[PRAAx] le one (inst1 (footDen D0 Gr) x) := by
-  rw [foot_den_at]
-  exact Common.one_le_mul _ _ hD
-    (Common.one_le_mul _ _ Common.one_le_two (pw_one_le Common.one_le_two _))
+  rw [foot_den_at]; exact Common.one_le_mul _ _ hD (by ipra_pos)
 
 /-- **The margin on the vertical mesh going up from a point of the real mesh.** `foot` is the
 conclusion of `RealSegmentCut.real_segment_margin_explicit` at the index `j₀` of the real mesh
@@ -383,8 +376,7 @@ theorem vertical_margin_of_real (q J k kp a D0 Gr Gn B Ek S a1 S0 a0 : PTm 1)
           (value_congr (.eqRefl _) (vert_foot J S a1 S0 a0 j0 m x hS0 hm eSm ea).eqSymm)
           (.eqRefl _) (.eqRefl _) foot)
     hEk1 hEk2 (by rw [e]; exact hBfloor) small hEkN hDn hN bounds
-  rw [e] at res
-  exact res
+  rwa [e] at res
 
 /-- **The margin on the vertical mesh going down from a point of the real mesh.** -/
 theorem mirror_margin_of_real (q J k kp a D0 Gr Gn B Ek S a1 S0 a0 : PTm 1)
@@ -447,8 +439,7 @@ theorem mirror_margin_of_real (q J k kp a D0 Gr Gn B Ek S a1 S0 a0 : PTm 1)
               (vert_foot J S a1 S0 a0 j0 m x hS0 hm eSm ea)).eqSymm)
           (.eqRefl _) (.eqRefl _) foot)
     hEk1 hEk2 (by rw [e]; exact hBfloor) small hEkN hDn hN bounds
-  rw [e] at res
-  exact res
+  rwa [e] at res
 
 #print axioms unit_step_margin
 #print axioms unit_step_margin_explicit

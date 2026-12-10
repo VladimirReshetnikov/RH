@@ -49,9 +49,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.VerticalSegmentSchema
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length append subst_append)
-open RationalValueBounds (upper upper_mono)
+open RationalValueBounds (upper_mono)
 open GaussianRationalMetric (bounded)
-open GaussianRationalRootLogDerivative (rootSum subst_rootSum)
+open GaussianRationalRootLogDerivative (rootSum)
 open GeneratedExponentTables (count)
 open FarRightSums (ordinals untwistedRoots)
 open MarginStepInduction (allBelow)
@@ -103,7 +103,7 @@ theorem stage_of_two_sided (c : PTm 2) (q J k kp h N D A E Gn Gd i x : PTm n)
     (hh : Γ ⊢[PRAAx] bounded h A E) (hG : Γ ⊢[PRAAx] le (A*N*Gd) (Gn*(E*D)))
     (st : Γ ⊢[PRAAx] twoSidedStage c q J k kp N D i x) :
     Γ ⊢[PRAAx] positivityStage c q J k kp h Gn Gd i x :=
-  upper_mono _ _ (A*N) (E*D) Gn Gd (Common.one_le_mul _ _ hE hD)
+  upper_mono _ _ (A*N) (E*D) Gn Gd (by ipra_pos)
     (step_of_bound h _ N D A E hD hE hh st) hG
 
 /-- **`positivitySchema` from the two-sided bounds**, for any step `h` with `|h| ≤ A/E` and
@@ -114,8 +114,7 @@ theorem positivity_of_two_sided (c μ δ : PTm 2) (q J k kp : PTm 1)
     (hh : Γ ⊢[PRAAx] bounded h A E) (hG : Γ ⊢[PRAAx] le (A*N*Gd) (Gn*(E*D)))
     (bounds : Γ ⊢[PRAAx] twoSidedSchema c μ δ q J k kp N D Nm x) :
     Γ ⊢[PRAAx] positivitySchema c μ δ q J k kp h Gn Gd Nm x := by
-  unfold positivitySchema
-  ipra_enter [hlt, below] with [hD, hE, hh, hG, bounds]
+  unfold positivitySchema; ipra_enter [hlt, below] with [hD, hE, hh, hG, bounds]
   exact stage_of_two_sided c _ _ _ _ _ _ _ _ _ _ _ _ _ hD hE hh hG
     (two_sided_at c μ δ q J k kp bounds hlt below)
 

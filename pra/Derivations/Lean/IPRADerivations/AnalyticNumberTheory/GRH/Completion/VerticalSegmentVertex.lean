@@ -92,18 +92,10 @@ ipra_subst downNumerator
 ipra_subst downStep
 
 theorem up_numerator_norm : Γ ⊢[PRAAx] normSq (upNumerator : PTm n) ≐ one := by
-  apply deriveNat
-  rw [upNumerator, normSq_code]
-  simp only [ZT.toZ, ZT.ofNat]
-  ipra_simps
-  ring
+  apply deriveNat; rw [upNumerator, normSq_code]; simp only [ZT.toZ, ZT.ofNat]; ipra_simps; ring
 
 theorem down_numerator_norm : Γ ⊢[PRAAx] normSq (downNumerator : PTm n) ≐ one := by
-  apply deriveNat
-  rw [downNumerator, normSq_code]
-  simp only [ZT.toZ, ZT.ofNat]
-  ipra_simps
-  ring
+  apply deriveNat; rw [downNumerator, normSq_code]; simp only [ZT.toZ, ZT.ofNat]; ipra_simps; ring
 
 theorem up_step_represents (S : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
     Γ ⊢[PRAAx] represents (upStep S) upNumerator S := ofGaussian_represents _ _ hS
@@ -113,17 +105,15 @@ theorem down_step_represents (S : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
 
 /-- `|upStep S| ≤ 1/S`. -/
 theorem up_step_bounded (S : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
-    Γ ⊢[PRAAx] bounded (upStep S) one S := by
-  apply bounded_of_cleared _ _ _ _ _ hS hS (up_step_represents S hS)
-  exact le_congr ((congrMul (.eqRefl _) up_numerator_norm).eqTrans (by ipra_ring)).eqSymm
-    (.eqRefl _) (le_refl _)
+    Γ ⊢[PRAAx] bounded (upStep S) one S :=
+  bounded_of_cleared _ _ _ _ _ hS hS (up_step_represents S hS)
+    (le_congr ((congrMul (.eqRefl _) up_numerator_norm).eqTrans (by ipra_ring)).eqSymm (.eqRefl _) (le_refl _))
 
 /-- `|downStep S| ≤ 1/S`. -/
 theorem down_step_bounded (S : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
-    Γ ⊢[PRAAx] bounded (downStep S) one S := by
-  apply bounded_of_cleared _ _ _ _ _ hS hS (down_step_represents S hS)
-  exact le_congr ((congrMul (.eqRefl _) down_numerator_norm).eqTrans (by ipra_ring)).eqSymm
-    (.eqRefl _) (le_refl _)
+    Γ ⊢[PRAAx] bounded (downStep S) one S :=
+  bounded_of_cleared _ _ _ _ _ hS hS (down_step_represents S hS)
+    (le_congr ((congrMul (.eqRefl _) down_numerator_norm).eqTrans (by ipra_ring)).eqSymm (.eqRefl _) (le_refl _))
 
 /-! ### The vertices above the real axis -/
 
@@ -141,16 +131,8 @@ theorem vertical_step (J S i j : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
       (GaussianRootAlgebra.sub (vertexNumerator J S zero i j) upNumerator)
       (vertexNumerator J S zero i (succ j)) := by
     apply equal_of_values
-    · rw [re_sub]
-      simp only [vertexNumerator, upNumerator, eval_re_code]
-      simp only [ZT.toZ, ZT.ofNat]
-      try ipra_simps
-      ring
-    · rw [im_sub]
-      simp only [vertexNumerator, upNumerator, eval_im_code]
-      simp only [ZT.toZ]
-      try ipra_simps
-      ring
+    · rw [re_sub]; simp only [vertexNumerator, upNumerator, eval_re_code]; simp only [ZT.toZ, ZT.ofNat]; try ipra_simps; ring
+    · rw [im_sub]; simp only [vertexNumerator, upNumerator, eval_im_code]; simp only [ZT.toZ]; try ipra_simps; ring
   exact canonical_unique _ _ _ _ (qsub_canonical _ _) (vertical_vertex_canonical J S i (succ j) hS)
     hS (represents_congr (.eqRefl _) e (.eqRefl _) rep)
     (centered_vertex_represents J S zero i (succ j) hS)
@@ -176,10 +158,8 @@ theorem mirror_vertex_represents (J S i j : PTm n) (hS : Γ ⊢[PRAAx] le one S)
   refine .andI
     (scalar_congr (fst_pair _ _).eqSymm ?_ (.eqRefl _) (normalize_preserves_value _ _ hS))
     (scalar_congr (snd_pair _ _).eqSymm ?_ (.eqRefl _) (normalize_preserves_value _ _ hS))
-  · apply ZT.derive
-    rw [mirrorNumerator, eval_re_code]
-  · apply ZT.derive
-    rw [mirrorNumerator, eval_im_code]
+  · apply ZT.derive; rw [mirrorNumerator, eval_re_code]
+  · apply ZT.derive; rw [mirrorNumerator, eval_im_code]
 
 /-- **The step down**: `mirrorVertex J S i j − √−1/S ≐ mirrorVertex J S i (j+1)`. -/
 theorem mirror_step (J S i j : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
@@ -190,16 +170,8 @@ theorem mirror_step (J S i j : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
       (GaussianRootAlgebra.sub (mirrorNumerator J S i j) downNumerator)
       (mirrorNumerator J S i (succ j)) := by
     apply equal_of_values
-    · rw [re_sub]
-      simp only [mirrorNumerator, downNumerator, eval_re_code]
-      simp only [ZT.toZ, ZT.ofNat]
-      try ipra_simps
-      ring
-    · rw [im_sub]
-      simp only [mirrorNumerator, downNumerator, eval_im_code]
-      simp only [ZT.toZ, ZT.ofNat]
-      try ipra_simps
-      ring
+    · rw [re_sub]; simp only [mirrorNumerator, downNumerator, eval_re_code]; simp only [ZT.toZ, ZT.ofNat]; try ipra_simps; ring
+    · rw [im_sub]; simp only [mirrorNumerator, downNumerator, eval_im_code]; simp only [ZT.toZ, ZT.ofNat]; try ipra_simps; ring
   exact canonical_unique _ _ _ _ (qsub_canonical _ _) (mirror_vertex_canonical J S i (succ j) hS)
     hS (represents_congr (.eqRefl _) e (.eqRefl _) rep)
     (mirror_vertex_represents J S i (succ j) hS)
@@ -211,10 +183,7 @@ theorem mirror_foot (J S i : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
       (vertexNumerator J S zero i zero) := by
     apply equal_of_values
     · simp only [mirrorNumerator, vertexNumerator, eval_re_code]
-    · simp only [mirrorNumerator, vertexNumerator, eval_im_code]
-      simp only [ZT.toZ]
-      try ipra_simps
-      ring
+    · simp only [mirrorNumerator, vertexNumerator, eval_im_code]; simp only [ZT.toZ]; try ipra_simps; ring
   exact canonical_unique _ _ _ _ (mirror_vertex_canonical J S i zero hS)
     (vertical_vertex_canonical J S i zero hS) hS
     (represents_congr (.eqRefl _) e (.eqRefl _) (mirror_vertex_represents J S i zero hS))
@@ -230,19 +199,13 @@ theorem cleared_room (J S i j d N : PTm n)
     (eN : Γ ⊢[PRAAx] N ≐ monus (S*anchor J) i*monus (S*anchor J) i+j*j) :
     Γ ⊢[PRAAx] le ((num 8*num 8)*N)
       ((monus (num 8*anchor J) (num 4)*monus (num 8*anchor J) (num 4))*(S*S)) := by
-  have hq : Γ ⊢[PRAAx] le (num 8) (anchor J) :=
-    le_trans (le_of_eq_add (d := num 1016) (by ipra_ring)) (anchor_at_least_1024 J)
-  have hA : Γ ⊢[PRAAx] le i (S*anchor J) :=
-    le_trans hr (le_congr (mul_comm _ _) (.eqRefl _) (mul_le_mul_left S
-      (le_trans (le_of_eq_add (d := num 4) (by ipra_ring)) hq)))
+  have hA : Γ ⊢[PRAAx] le i (S*anchor J) := by
+    have ha := anchor_at_least_1024 (Γ := Γ) J; ipra_le sl hr + 𝔞 S * (sl ha + 1020)
   have ex := natEq (eq_add_of_le hA)
   have eg := natEq (eq_add_of_le (four_le_anchor (Γ := Γ) J))
   have ed' := natEq ed
-  have hX : Γ ⊢[PRAAx] num 8*monus (S*anchor J) i+num 4*d ≐
-      monus (num 8*anchor J) (num 4)*S := by
-    apply deriveNat
-    ipra_simps
-    linear_combination -8*ex + 𝔞 S*eg - 4*ed'
+  have hX : Γ ⊢[PRAAx] num 8*monus (S*anchor J) i+num 4*d ≐ monus (num 8*anchor J) (num 4)*S := by
+    apply deriveNat; ipra_simps; linear_combination -8*ex + 𝔞 S*eg - 4*ed'
   have eX := natEq hX
   have eN' := natEq eN
   ipra_le 16 * sl room with -64 * eN' +
@@ -253,30 +216,17 @@ theorem vertical_numerator_norm (J S i j : PTm n) (hA : Γ ⊢[PRAAx] le i (S*an
     Γ ⊢[PRAAx] normSq (vertexNumerator J S zero i j) ≐
       monus (S*anchor J) i*monus (S*anchor J) i+j*j := by
   have ex := natEq (eq_add_of_le hA)
-  apply deriveNat
-  ipra_simps
-  simp only [vertexNumerator, normSq_code]
-  simp only [ZT.toZ]
-  ipra_simps
-  rw [ex]
-  ring
+  apply deriveNat; ipra_simps; simp only [vertexNumerator, normSq_code]; simp only [ZT.toZ]; ipra_simps; rw [ex]; ring
 
 theorem mirror_numerator_norm (J S i j : PTm n) (hA : Γ ⊢[PRAAx] le i (S*anchor J)) :
     Γ ⊢[PRAAx] normSq (mirrorNumerator J S i j) ≐
       monus (S*anchor J) i*monus (S*anchor J) i+j*j := by
   have ex := natEq (eq_add_of_le hA)
-  apply deriveNat
-  ipra_simps
-  simp only [mirrorNumerator, normSq_code]
-  simp only [ZT.toZ]
-  ipra_simps
-  rw [ex]
-  ring
+  apply deriveNat; ipra_simps; simp only [mirrorNumerator, normSq_code]; simp only [ZT.toZ]; ipra_simps; rw [ex]; ring
 
 theorem index_le_anchor (J S i : PTm n) (hr : Γ ⊢[PRAAx] le i (num 4*S)) :
-    Γ ⊢[PRAAx] le i (S*anchor J) :=
-  le_trans hr (le_congr (mul_comm _ _) (.eqRefl _) (mul_le_mul_left S
-    (le_trans (le_of_eq_add (d := num 1020) (by ipra_ring)) (anchor_at_least_1024 J))))
+    Γ ⊢[PRAAx] le i (S*anchor J) := by
+  have ha := anchor_at_least_1024 (Γ := Γ) J; ipra_le sl hr + 𝔞 S * (sl ha + 1020)
 
 /-- **A vertex above the real axis**: under `room`, `|c| ≤ (8·anchor J − 4)/8`. -/
 theorem vertical_vertex_bound (J S i j d : PTm n) (hS : Γ ⊢[PRAAx] le one S)
@@ -284,7 +234,7 @@ theorem vertical_vertex_bound (J S i j d : PTm n) (hS : Γ ⊢[PRAAx] le one S)
     (room : Γ ⊢[PRAAx] le (num 4*(j*j)+d*d+two*(d*S)) (num 4*(d*(S*anchor J)))) :
     Γ ⊢[PRAAx] bounded (centeredVertex J S zero i j) (monus (num 8*anchor J) (num 4))
       (num 8) :=
-  bounded_of_cleared _ _ _ _ _ hS (Common.one_le_succ (num 7))
+  bounded_of_cleared _ _ _ _ _ hS (by ipra_pos)
     (centered_vertex_represents J S zero i j hS)
     (cleared_room J S i j d _ ed hr room
       (vertical_numerator_norm J S i j (index_le_anchor J S i hr)))
@@ -294,7 +244,7 @@ theorem mirror_vertex_bound (J S i j d : PTm n) (hS : Γ ⊢[PRAAx] le one S)
     (ed : Γ ⊢[PRAAx] two*i ≐ S+d) (hr : Γ ⊢[PRAAx] le i (num 4*S))
     (room : Γ ⊢[PRAAx] le (num 4*(j*j)+d*d+two*(d*S)) (num 4*(d*(S*anchor J)))) :
     Γ ⊢[PRAAx] bounded (mirrorVertex J S i j) (monus (num 8*anchor J) (num 4)) (num 8) :=
-  bounded_of_cleared _ _ _ _ _ hS (Common.one_le_succ (num 7))
+  bounded_of_cleared _ _ _ _ _ hS (by ipra_pos)
     (mirror_vertex_represents J S i j hS)
     (cleared_room J S i j d _ ed hr room
       (mirror_numerator_norm J S i j (index_le_anchor J S i hr)))
@@ -308,16 +258,14 @@ theorem room_of_gap (J S i j d m U : PTm n)
     (gap : Γ ⊢[PRAAx] le (two*S) (m*d)) (hj : Γ ⊢[PRAAx] le j (U*S))
     (hU : Γ ⊢[PRAAx] le (U*U*m) (num 2047*((J+num 12)*(J+num 12)))) :
     Γ ⊢[PRAAx] le (num 4*(j*j)+d*d+two*(d*S)) (num 4*(d*(S*anchor J))) := by
-  have ea : Γ ⊢[PRAAx] anchor J ≐ num 1024*((J+num 12)*(J+num 12)) :=
-    congrMul (pw_numeral 2 10) (Common.pw_two _)
+  have ea : Γ ⊢[PRAAx] anchor J ≐ num 1024*((J+num 12)*(J+num 12)) := congrMul (pw_numeral 2 10) (Common.pw_two _)
   have ea' := natEq ea
   have ed' := natEq ed
   have hJ : Γ ⊢[PRAAx] le (num 12) (J+num 12) := le_add_left (num 12) J
   have hJ2 := Common.mul_le_mul hJ hJ
   have hj2 := Common.mul_le_mul hj hj
   -- `d ≤ 7·S`
-  have hd : Γ ⊢[PRAAx] le d (num 7*S) := by
-    ipra_le 2 * sl hr with ed'
+  have hd : Γ ⊢[PRAAx] le d (num 7*S) := by ipra_le 2 * sl hr with ed'
   -- `4j² ≤ 4U²S² = 2SU²·2S ≤ 2S·d·U²m ≤ 4094·d·S·(J+12)²`, `d² + 2dS ≤ 9dS ≤ 2·d·S·(J+12)²`
   ipra_le 4 * sl hj2 + 2 * 𝔞 S * 𝔞 U * 𝔞 U * sl gap + 2 * 𝔞 S * 𝔞 d * sl hU + 𝔞 d * sl hd +
       𝔞 d * 𝔞 S * (2 * sl hJ2 + 279) with 4 * 𝔞 d * 𝔞 S * ea'
