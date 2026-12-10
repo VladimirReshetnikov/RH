@@ -147,6 +147,15 @@ private theorem right_degree_shape (p G V B N : PTm n) (hp : Γ ⊢[PRAAx] le on
   exact .andI (Order.le_of_lt_succ (le_congr (.eqRefl two) e hd))
     ((numerator_length (mesh p G V) K B N).eqTrans (congrSucc e))
 
+private abbrev numDeg (p G V : PTm n) : PTm n :=
+  pred (pred (degreeCount p G V)+pred (degreeCount p G V))
+
+private abbrev numBuf (p G V B N : PTm n) : PTm n :=
+  numeratorBuffer (mesh p G V) (degreeCount p G V) B N
+
+private abbrev closureFloor (p B N G V J M S₀ U H T : PTm n) (left : Bool) : PTm n :=
+  closureRefinementFloor (numBuf p G V B N) (numDeg p G V) J M S₀ U H T left
+
 /-- The left closure transfers to the common physical window at the marked rational height. -/
 theorem left_numerator_window_against_cutoff_at_height (p B N h G V J M S₀ U H F t z T K P : PTm n)
     (hp : Γ ⊢[PRAAx] le one p) (hN : Γ ⊢[PRAAx] le one N) (hNB : Γ ⊢[PRAAx] le N B)
@@ -155,18 +164,16 @@ theorem left_numerator_window_against_cutoff_at_height (p B N h G V J M S₀ U H
     (hM : Γ ⊢[PRAAx] le two M) (hS₀ : Γ ⊢[PRAAx] le one S₀) (hh : Γ ⊢[PRAAx] le one h)
     (hLower : Γ ⊢[PRAAx] le (S₀*M) U) (hUpper : Γ ⊢[PRAAx] le U (S₀*succ M))
     (hU : Γ ⊢[PRAAx] le U (S₀*H)) (hT : Γ ⊢[PRAAx] le one T)
-    (hF : let d := pred (pred (degreeCount p G V)+pred (degreeCount p G V))
-      let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
-      Γ ⊢[PRAAx] le (closureRefinementFloor C d J M S₀ U H T true) F)
-    (ht : Γ ⊢[PRAAx] le (turnClock (numeratorBuffer (mesh p G V) (degreeCount p G V) B N) T) t)
+    (hF : Γ ⊢[PRAAx] le (closureFloor p B N G V J M S₀ U H T true) F)
+    (ht : Γ ⊢[PRAAx] le (turnClock (numBuf p G V B N) T) t)
     (hP : Γ ⊢[PRAAx] le one P)
-    (bot : let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
-      Γ ⊢[PRAAx] horizontalNumeratorCapWithDenominator C M S₀ U (commonClosureRefinement J M S₀ U F) K P true false)
-    (top : let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
-      Γ ⊢[PRAAx] horizontalNumeratorCapWithDenominator C M S₀ U (commonClosureRefinement J M S₀ U F) K P true true)
-    (far : let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
-      Γ ⊢[PRAAx] verticalNumeratorCapWithDenominator C M S₀ U (commonClosureRefinement J M S₀ U F) K P true) :
-    let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
+    (bot : Γ ⊢[PRAAx] horizontalNumeratorCapWithDenominator (numBuf p G V B N) M S₀ U
+      (commonClosureRefinement J M S₀ U F) K P true false)
+    (top : Γ ⊢[PRAAx] horizontalNumeratorCapWithDenominator (numBuf p G V B N) M S₀ U
+      (commonClosureRefinement J M S₀ U F) K P true true)
+    (far : Γ ⊢[PRAAx] verticalNumeratorCapWithDenominator (numBuf p G V B N) M S₀ U
+      (commonClosureRefinement J M S₀ U F) K P true) :
+    let C := numBuf p G V B N
     let A := commonClosureRefinement J M S₀ U F
     let E := (num 4*pw B (num 3))*(N+num 11)
     let D := T*unit p
@@ -174,7 +181,7 @@ theorem left_numerator_window_against_cutoff_at_height (p B N h G V J M S₀ U H
     Γ ⊢[PRAAx] distanceBounded (rightNumeratorWindow C h (A*S₀) H (A*U))
       (qmul (ap2 fullTurnName t z) (radiusPoint (monus B N) h)) (num 8*K*D+W*(M*P)) (h*((M*P)*D)) := by
   intro C A E D W
-  let d := pred (pred (degreeCount p G V)+pred (degreeCount p G V))
+  let d := numDeg p G V
   let f := commonChartInput J M S₀ U F true
   let Z := ap2 fullTurnName t z
   let a := qsub (naturalPoint B) (naturalPoint N)
@@ -204,22 +211,17 @@ theorem left_numerator_window_against_cutoff_with_denominator (p B N h G V J M S
     (hV : Γ ⊢[PRAAx] le (num 3) V)
     (hM : Γ ⊢[PRAAx] le two M) (hS₀ : Γ ⊢[PRAAx] le one S₀) (hh : Γ ⊢[PRAAx] le one h)
     (hH : Γ ⊢[PRAAx] le M H) (hT : Γ ⊢[PRAAx] le one T)
-    (hF : let d := pred (pred (degreeCount p G V)+pred (degreeCount p G V))
-      let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
-      Γ ⊢[PRAAx] le (closureRefinementFloor C d J M S₀ (S₀*M) H T true) F)
-    (ht : Γ ⊢[PRAAx] le (turnClock (numeratorBuffer (mesh p G V) (degreeCount p G V) B N) T) t)
+    (hF : Γ ⊢[PRAAx] le (closureFloor p B N G V J M S₀ (S₀*M) H T true) F)
+    (ht : Γ ⊢[PRAAx] le (turnClock (numBuf p G V B N) T) t)
     (hP : Γ ⊢[PRAAx] le one P)
-    (bot : let U := S₀*M
-      let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
-      Γ ⊢[PRAAx] horizontalNumeratorCapWithDenominator C M S₀ U (commonClosureRefinement J M S₀ U F) K P true false)
-    (top : let U := S₀*M
-      let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
-      Γ ⊢[PRAAx] horizontalNumeratorCapWithDenominator C M S₀ U (commonClosureRefinement J M S₀ U F) K P true true)
-    (far : let U := S₀*M
-      let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
-      Γ ⊢[PRAAx] verticalNumeratorCapWithDenominator C M S₀ U (commonClosureRefinement J M S₀ U F) K P true) :
+    (bot : Γ ⊢[PRAAx] horizontalNumeratorCapWithDenominator (numBuf p G V B N) M S₀ (S₀*M)
+      (commonClosureRefinement J M S₀ (S₀*M) F) K P true false)
+    (top : Γ ⊢[PRAAx] horizontalNumeratorCapWithDenominator (numBuf p G V B N) M S₀ (S₀*M)
+      (commonClosureRefinement J M S₀ (S₀*M) F) K P true true)
+    (far : Γ ⊢[PRAAx] verticalNumeratorCapWithDenominator (numBuf p G V B N) M S₀ (S₀*M)
+      (commonClosureRefinement J M S₀ (S₀*M) F) K P true) :
     let U := S₀*M
-    let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
+    let C := numBuf p G V B N
     let A := commonClosureRefinement J M S₀ U F
     let E := (num 4*pw B (num 3))*(N+num 11)
     let D := T*unit p
@@ -237,21 +239,16 @@ theorem left_numerator_window_against_cutoff (p B N h G V J M S₀ H F t z T K :
     (hV : Γ ⊢[PRAAx] le (num 3) V)
     (hM : Γ ⊢[PRAAx] le two M) (hS₀ : Γ ⊢[PRAAx] le one S₀) (hh : Γ ⊢[PRAAx] le one h)
     (hH : Γ ⊢[PRAAx] le M H) (hT : Γ ⊢[PRAAx] le one T)
-    (hF : let d := pred (pred (degreeCount p G V)+pred (degreeCount p G V))
-      let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
-      Γ ⊢[PRAAx] le (closureRefinementFloor C d J M S₀ (S₀*M) H T true) F)
-    (ht : Γ ⊢[PRAAx] le (turnClock (numeratorBuffer (mesh p G V) (degreeCount p G V) B N) T) t)
-    (bot : let U := S₀*M
-      let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
-      Γ ⊢[PRAAx] horizontalNumeratorCap C M S₀ U (commonClosureRefinement J M S₀ U F) K true false)
-    (top : let U := S₀*M
-      let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
-      Γ ⊢[PRAAx] horizontalNumeratorCap C M S₀ U (commonClosureRefinement J M S₀ U F) K true true)
-    (far : let U := S₀*M
-      let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
-      Γ ⊢[PRAAx] verticalNumeratorCap C M S₀ U (commonClosureRefinement J M S₀ U F) K true) :
+    (hF : Γ ⊢[PRAAx] le (closureFloor p B N G V J M S₀ (S₀*M) H T true) F)
+    (ht : Γ ⊢[PRAAx] le (turnClock (numBuf p G V B N) T) t)
+    (bot : Γ ⊢[PRAAx] horizontalNumeratorCap (numBuf p G V B N) M S₀ (S₀*M)
+      (commonClosureRefinement J M S₀ (S₀*M) F) K true false)
+    (top : Γ ⊢[PRAAx] horizontalNumeratorCap (numBuf p G V B N) M S₀ (S₀*M)
+      (commonClosureRefinement J M S₀ (S₀*M) F) K true true)
+    (far : Γ ⊢[PRAAx] verticalNumeratorCap (numBuf p G V B N) M S₀ (S₀*M)
+      (commonClosureRefinement J M S₀ (S₀*M) F) K true) :
     let U := S₀*M
-    let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
+    let C := numBuf p G V B N
     let A := commonClosureRefinement J M S₀ U F
     let E := (num 4*pw B (num 3))*(N+num 11)
     let D := T*unit p
@@ -268,22 +265,20 @@ theorem right_numerator_window_against_zero_at_height (p B N h G V J M S₀ U H 
     (hS₀ : Γ ⊢[PRAAx] le one S₀) (hh : Γ ⊢[PRAAx] le one h)
     (hLower : Γ ⊢[PRAAx] le (S₀*M) U) (hUpper : Γ ⊢[PRAAx] le U (S₀*succ M))
     (hU : Γ ⊢[PRAAx] le U (S₀*H)) (hT : Γ ⊢[PRAAx] le one T)
-    (hF : let d := pred (pred (degreeCount p G V)+pred (degreeCount p G V))
-      let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
-      Γ ⊢[PRAAx] le (closureRefinementFloor C d J M S₀ U H T false) F)
+    (hF : Γ ⊢[PRAAx] le (closureFloor p B N G V J M S₀ U H T false) F)
     (hP : Γ ⊢[PRAAx] le one P)
-    (bot : let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
-      Γ ⊢[PRAAx] horizontalNumeratorCapWithDenominator C M S₀ U (commonClosureRefinement J M S₀ U F) K P false false)
-    (top : let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
-      Γ ⊢[PRAAx] horizontalNumeratorCapWithDenominator C M S₀ U (commonClosureRefinement J M S₀ U F) K P false true)
-    (far : let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
-      Γ ⊢[PRAAx] verticalNumeratorCapWithDenominator C M S₀ U (commonClosureRefinement J M S₀ U F) K P false) :
-    let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
+    (bot : Γ ⊢[PRAAx] horizontalNumeratorCapWithDenominator (numBuf p G V B N) M S₀ U
+      (commonClosureRefinement J M S₀ U F) K P false false)
+    (top : Γ ⊢[PRAAx] horizontalNumeratorCapWithDenominator (numBuf p G V B N) M S₀ U
+      (commonClosureRefinement J M S₀ U F) K P false true)
+    (far : Γ ⊢[PRAAx] verticalNumeratorCapWithDenominator (numBuf p G V B N) M S₀ U
+      (commonClosureRefinement J M S₀ U F) K P false) :
+    let C := numBuf p G V B N
     let A := commonClosureRefinement J M S₀ U F
     Γ ⊢[PRAAx] distanceBounded (rightNumeratorWindow C h (A*S₀) H (A*U)) qzero
       (num 8*K*T+num 3*(M*P)) (h*((M*P)*T)) := by
   intro C A
-  let d := pred (pred (degreeCount p G V)+pred (degreeCount p G V))
+  let d := numDeg p G V
   let f := commonChartInput J M S₀ U F false
   have hm := le_trans Common.one_le_two hM
   have hUp := le_trans (positive_product _ _ hS₀ hm) hLower
@@ -306,21 +301,16 @@ theorem right_numerator_window_against_zero_with_denominator (p B N h G V J M S�
     (hp : Γ ⊢[PRAAx] le one p) (hM : Γ ⊢[PRAAx] le two M)
     (hS₀ : Γ ⊢[PRAAx] le one S₀) (hh : Γ ⊢[PRAAx] le one h)
     (hH : Γ ⊢[PRAAx] le M H) (hT : Γ ⊢[PRAAx] le one T)
-    (hF : let d := pred (pred (degreeCount p G V)+pred (degreeCount p G V))
-      let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
-      Γ ⊢[PRAAx] le (closureRefinementFloor C d J M S₀ (S₀*M) H T false) F)
+    (hF : Γ ⊢[PRAAx] le (closureFloor p B N G V J M S₀ (S₀*M) H T false) F)
     (hP : Γ ⊢[PRAAx] le one P)
-    (bot : let U := S₀*M
-      let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
-      Γ ⊢[PRAAx] horizontalNumeratorCapWithDenominator C M S₀ U (commonClosureRefinement J M S₀ U F) K P false false)
-    (top : let U := S₀*M
-      let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
-      Γ ⊢[PRAAx] horizontalNumeratorCapWithDenominator C M S₀ U (commonClosureRefinement J M S₀ U F) K P false true)
-    (far : let U := S₀*M
-      let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
-      Γ ⊢[PRAAx] verticalNumeratorCapWithDenominator C M S₀ U (commonClosureRefinement J M S₀ U F) K P false) :
+    (bot : Γ ⊢[PRAAx] horizontalNumeratorCapWithDenominator (numBuf p G V B N) M S₀ (S₀*M)
+      (commonClosureRefinement J M S₀ (S₀*M) F) K P false false)
+    (top : Γ ⊢[PRAAx] horizontalNumeratorCapWithDenominator (numBuf p G V B N) M S₀ (S₀*M)
+      (commonClosureRefinement J M S₀ (S₀*M) F) K P false true)
+    (far : Γ ⊢[PRAAx] verticalNumeratorCapWithDenominator (numBuf p G V B N) M S₀ (S₀*M)
+      (commonClosureRefinement J M S₀ (S₀*M) F) K P false) :
     let U := S₀*M
-    let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
+    let C := numBuf p G V B N
     let A := commonClosureRefinement J M S₀ U F
     Γ ⊢[PRAAx] distanceBounded (rightNumeratorWindow C h (A*S₀) H (A*U)) qzero
       (num 8*K*T+num 3*(M*P)) (h*((M*P)*T)) :=
@@ -333,20 +323,15 @@ theorem right_numerator_window_against_zero (p B N h G V J M S₀ H F T K : PTm 
     (hp : Γ ⊢[PRAAx] le one p) (hM : Γ ⊢[PRAAx] le two M)
     (hS₀ : Γ ⊢[PRAAx] le one S₀) (hh : Γ ⊢[PRAAx] le one h)
     (hH : Γ ⊢[PRAAx] le M H) (hT : Γ ⊢[PRAAx] le one T)
-    (hF : let d := pred (pred (degreeCount p G V)+pred (degreeCount p G V))
-      let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
-      Γ ⊢[PRAAx] le (closureRefinementFloor C d J M S₀ (S₀*M) H T false) F)
-    (bot : let U := S₀*M
-      let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
-      Γ ⊢[PRAAx] horizontalNumeratorCap C M S₀ U (commonClosureRefinement J M S₀ U F) K false false)
-    (top : let U := S₀*M
-      let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
-      Γ ⊢[PRAAx] horizontalNumeratorCap C M S₀ U (commonClosureRefinement J M S₀ U F) K false true)
-    (far : let U := S₀*M
-      let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
-      Γ ⊢[PRAAx] verticalNumeratorCap C M S₀ U (commonClosureRefinement J M S₀ U F) K false) :
+    (hF : Γ ⊢[PRAAx] le (closureFloor p B N G V J M S₀ (S₀*M) H T false) F)
+    (bot : Γ ⊢[PRAAx] horizontalNumeratorCap (numBuf p G V B N) M S₀ (S₀*M)
+      (commonClosureRefinement J M S₀ (S₀*M) F) K false false)
+    (top : Γ ⊢[PRAAx] horizontalNumeratorCap (numBuf p G V B N) M S₀ (S₀*M)
+      (commonClosureRefinement J M S₀ (S₀*M) F) K false true)
+    (far : Γ ⊢[PRAAx] verticalNumeratorCap (numBuf p G V B N) M S₀ (S₀*M)
+      (commonClosureRefinement J M S₀ (S₀*M) F) K false) :
     let U := S₀*M
-    let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
+    let C := numBuf p G V B N
     let A := commonClosureRefinement J M S₀ U F
     Γ ⊢[PRAAx] distanceBounded (rightNumeratorWindow C h (A*S₀) H (A*U)) qzero
       (num 8*K*T+num 3*M) (h*(M*T)) := by
@@ -362,15 +347,11 @@ theorem bounded_left_numerator_window_against_cutoff (p B N h G J M S₀ H F t z
     (hM : Γ ⊢[PRAAx] le two M) (hS₀ : Γ ⊢[PRAAx] le one S₀) (hh : Γ ⊢[PRAAx] le one h)
     (hH : Γ ⊢[PRAAx] le M H) (hT : Γ ⊢[PRAAx] le one T)
     (pay : Γ ⊢[PRAAx] le (num 12*pw (num 3) (G*outerSideRadius M H)+num 46) (unit p))
-    (hF : let V := outerSideRadius M H
-      let d := pred (pred (degreeCount p G V)+pred (degreeCount p G V))
-      let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
-      Γ ⊢[PRAAx] le (closureRefinementFloor C d J M S₀ (S₀*M) H T true) F)
-    (ht : let V := outerSideRadius M H
-      Γ ⊢[PRAAx] le (turnClock (numeratorBuffer (mesh p G V) (degreeCount p G V) B N) T) t) :
+    (hF : Γ ⊢[PRAAx] le (closureFloor p B N G (outerSideRadius M H) J M S₀ (S₀*M) H T true) F)
+    (ht : Γ ⊢[PRAAx] le (turnClock (numBuf p G (outerSideRadius M H) B N) T) t) :
     let U := S₀*M
     let V := outerSideRadius M H
-    let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
+    let C := numBuf p G V B N
     let A := commonClosureRefinement J M S₀ U F
     let K := two*pw B (num 3)
     let E := (num 4*pw B (num 3))*(N+num 11)
@@ -379,8 +360,7 @@ theorem bounded_left_numerator_window_against_cutoff (p B N h G J M S₀ H F t z
     Γ ⊢[PRAAx] distanceBounded (rightNumeratorWindow C h (A*S₀) H (A*U))
       (qmul (ap2 fullTurnName t z) (radiusPoint (monus B N) h)) (num 8*K*D+W*M) (h*(M*D)) := by
   intro U V C A
-  let d := pred (pred (degreeCount p G V)+pred (degreeCount p G V))
-  have hA := (common_payment C d J M S₀ U H T F true hF).andE₁
+  have hA := (common_payment C (numDeg p G V) J M S₀ U H T F true hF).andE₁
   have hV : Γ ⊢[PRAAx] le (num 3) V :=
     le_congr (.eqRefl _) (by dsimp only [V,outerSideRadius]; ipra_ring)
       (le_add_right (num 3) (M+H+num 3))
@@ -397,20 +377,16 @@ theorem bounded_right_numerator_window_against_zero (p B N h G J M S₀ H F T : 
     (hM : Γ ⊢[PRAAx] le two M) (hS₀ : Γ ⊢[PRAAx] le one S₀) (hh : Γ ⊢[PRAAx] le one h)
     (hH : Γ ⊢[PRAAx] le M H) (hT : Γ ⊢[PRAAx] le one T)
     (pay : Γ ⊢[PRAAx] le (num 12*pw (num 3) (G*outerSideRadius M H)+num 46) (unit p))
-    (hF : let V := outerSideRadius M H
-      let d := pred (pred (degreeCount p G V)+pred (degreeCount p G V))
-      let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
-      Γ ⊢[PRAAx] le (closureRefinementFloor C d J M S₀ (S₀*M) H T false) F) :
+    (hF : Γ ⊢[PRAAx] le (closureFloor p B N G (outerSideRadius M H) J M S₀ (S₀*M) H T false) F) :
     let U := S₀*M
     let V := outerSideRadius M H
-    let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
+    let C := numBuf p G V B N
     let A := commonClosureRefinement J M S₀ U F
     let K := two*pw B (num 3)
     Γ ⊢[PRAAx] distanceBounded (rightNumeratorWindow C h (A*S₀) H (A*U)) qzero
       (num 8*K*T+num 3*M) (h*(M*T)) := by
   intro U V C A
-  let d := pred (pred (degreeCount p G V)+pred (degreeCount p G V))
-  have hA := (common_payment C d J M S₀ U H T F false hF).andE₁
+  have hA := (common_payment C (numDeg p G V) J M S₀ U H T F false hF).andE₁
   have caps := closure_numerator_caps p B N G J M H S₀ U A false hB (le_trans hB hBN) hBG hNG
     hM hS₀ hA (mul_le_mul_left S₀ hH) hBN pay
   exact right_numerator_window_against_zero p B N h G V J M S₀ H F T (two*pw B (num 3))
@@ -444,18 +420,11 @@ theorem numerator_window_against_ramp_at_height (p B N X h G J M S₀ U H F t z 
     (hLower : Γ ⊢[PRAAx] le (S₀*M) U) (hUpper : Γ ⊢[PRAAx] le U (S₀*succ M))
     (hU : Γ ⊢[PRAAx] le U (S₀*H)) (hT : Γ ⊢[PRAAx] le one T)
     (pay : Γ ⊢[PRAAx] le (num 12*pw (num 3) (G*outerSideRadius M H)+num 46) (unit p))
-    (hFl : let V := outerSideRadius M H
-      let d := pred (pred (degreeCount p G V)+pred (degreeCount p G V))
-      let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
-      Γ ⊢[PRAAx] le (closureRefinementFloor C d J M S₀ U H T true) F)
-    (hFr : let V := outerSideRadius M H
-      let d := pred (pred (degreeCount p G V)+pred (degreeCount p G V))
-      let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
-      Γ ⊢[PRAAx] le (closureRefinementFloor C d J M S₀ U H T false) F)
-    (ht : let V := outerSideRadius M H
-      Γ ⊢[PRAAx] le (turnClock (numeratorBuffer (mesh p G V) (degreeCount p G V) B N) T) t) :
+    (hFl : Γ ⊢[PRAAx] le (closureFloor p B N G (outerSideRadius M H) J M S₀ U H T true) F)
+    (hFr : Γ ⊢[PRAAx] le (closureFloor p B N G (outerSideRadius M H) J M S₀ U H T false) F)
+    (ht : Γ ⊢[PRAAx] le (turnClock (numBuf p G (outerSideRadius M H) B N) T) t) :
     let V := outerSideRadius M H
-    let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
+    let C := numBuf p G V B N
     let A := commonClosureRefinement J M S₀ U F
     let K := two*pw B (num 3)
     let L := h*(T*unit p)
@@ -465,7 +434,6 @@ theorem numerator_window_against_ramp_at_height (p B N X h G J M S₀ U H F t z 
       (qmul (ap2 fullTurnName t z) (radiusPoint (monus B N) h))
       (num 8*K*L+E*R) (R*L) := by
   intro V C
-  let d := pred (pred (degreeCount p G V)+pred (degreeCount p G V))
   let A := commonClosureRefinement J M S₀ U F
   let K := two*pw B (num 3)
   let P := pw N two
@@ -479,7 +447,7 @@ theorem numerator_window_against_ramp_at_height (p B N X h G J M S₀ U H F t z 
   have hV : Γ ⊢[PRAAx] le (num 3) V :=
     le_congr (.eqRefl _) (by dsimp only [V,outerSideRadius]; ipra_ring)
       (le_add_right (num 3) (M+H+num 3))
-  have hA := (common_payment C d J M S₀ U H T F true hFl).andE₁
+  have hA := (common_payment C (numDeg p G V) J M S₀ U H T F true hFl).andE₁
   have hP := power_positive N two hN
   have hD := positive_product _ _ hT (unit_positive p)
   have hW : Γ ⊢[PRAAx] le W E :=
@@ -521,19 +489,12 @@ theorem numerator_window_against_ramp_with_inverse_square (p B N X h G J M S₀ 
     (hM : Γ ⊢[PRAAx] le two M) (hS₀ : Γ ⊢[PRAAx] le one S₀) (hh : Γ ⊢[PRAAx] le one h)
     (hH : Γ ⊢[PRAAx] le M H) (hT : Γ ⊢[PRAAx] le one T)
     (pay : Γ ⊢[PRAAx] le (num 12*pw (num 3) (G*outerSideRadius M H)+num 46) (unit p))
-    (hFl : let V := outerSideRadius M H
-      let d := pred (pred (degreeCount p G V)+pred (degreeCount p G V))
-      let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
-      Γ ⊢[PRAAx] le (closureRefinementFloor C d J M S₀ (S₀*M) H T true) F)
-    (hFr : let V := outerSideRadius M H
-      let d := pred (pred (degreeCount p G V)+pred (degreeCount p G V))
-      let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
-      Γ ⊢[PRAAx] le (closureRefinementFloor C d J M S₀ (S₀*M) H T false) F)
-    (ht : let V := outerSideRadius M H
-      Γ ⊢[PRAAx] le (turnClock (numeratorBuffer (mesh p G V) (degreeCount p G V) B N) T) t) :
+    (hFl : Γ ⊢[PRAAx] le (closureFloor p B N G (outerSideRadius M H) J M S₀ (S₀*M) H T true) F)
+    (hFr : Γ ⊢[PRAAx] le (closureFloor p B N G (outerSideRadius M H) J M S₀ (S₀*M) H T false) F)
+    (ht : Γ ⊢[PRAAx] le (turnClock (numBuf p G (outerSideRadius M H) B N) T) t) :
     let U := S₀*M
     let V := outerSideRadius M H
-    let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
+    let C := numBuf p G V B N
     let A := commonClosureRefinement J M S₀ U F
     let K := two*pw B (num 3)
     let L := h*(T*unit p)
@@ -556,16 +517,9 @@ theorem cutoff_window_against_positive_part_at_height (s p kB kN B N X h G J M S
     (hT : Γ ⊢[PRAAx] le one T)
     (hpB : Γ ⊢[PRAAx] le p kB) (hpN : Γ ⊢[PRAAx] le p kN) (htN : Γ ⊢[PRAAx] le (clock s) kN)
     (pay : Γ ⊢[PRAAx] le (num 12*pw (num 3) (G*outerSideRadius M H)+num 46) (unit p))
-    (hFl : let V := outerSideRadius M H
-      let d := pred (pred (degreeCount p G V)+pred (degreeCount p G V))
-      let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
-      Γ ⊢[PRAAx] le (closureRefinementFloor C d J M S₀ U H T true) F)
-    (hFr : let V := outerSideRadius M H
-      let d := pred (pred (degreeCount p G V)+pred (degreeCount p G V))
-      let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
-      Γ ⊢[PRAAx] le (closureRefinementFloor C d J M S₀ U H T false) F)
-    (ht : let V := outerSideRadius M H
-      Γ ⊢[PRAAx] le (turnClock (numeratorBuffer (mesh p G V) (degreeCount p G V) B N) T) t) :
+    (hFl : Γ ⊢[PRAAx] le (closureFloor p B N G (outerSideRadius M H) J M S₀ U H T true) F)
+    (hFr : Γ ⊢[PRAAx] le (closureFloor p B N G (outerSideRadius M H) J M S₀ U H T false) F)
+    (ht : Γ ⊢[PRAAx] le (turnClock (numBuf p G (outerSideRadius M H) B N) T) t) :
     let A := commonClosureRefinement J M S₀ U F
     let K := num 8*(two*pw B (num 3))
     let W := h*(T*unit p)
@@ -577,11 +531,9 @@ theorem cutoff_window_against_positive_part_at_height (s p kB kN B N X h G J M S
       (qmul (ap2 fullTurnName t z) (radiusPoint (monus B N) h))
       (K*(W*L)+(E*L+Q*W)*R) (R*(W*L)) := by
   let V := outerSideRadius M H
-  let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
-  let d := pred (pred (degreeCount p G V)+pred (degreeCount p G V))
   let A := commonClosureRefinement J M S₀ U F
   let S := A*S₀
-  have hA := (common_payment C d J M S₀ U H T F true hFl).andE₁
+  have hA := (common_payment (numBuf p G V B N) (numDeg p G V) J M S₀ U H T F true hFl).andE₁
   have hS := positive_product _ _ hA hS₀
   have hV : Γ ⊢[PRAAx] le (H+two) V :=
     le_congr (.eqRefl _) (by dsimp only [V,outerSideRadius]; ipra_ring)
@@ -605,16 +557,9 @@ theorem cutoff_window_against_positive_part (s p kB kN B N X h G J M S₀ H F t 
     (hH : Γ ⊢[PRAAx] le M H) (hT : Γ ⊢[PRAAx] le one T)
     (hpB : Γ ⊢[PRAAx] le p kB) (hpN : Γ ⊢[PRAAx] le p kN) (htN : Γ ⊢[PRAAx] le (clock s) kN)
     (pay : Γ ⊢[PRAAx] le (num 12*pw (num 3) (G*outerSideRadius M H)+num 46) (unit p))
-    (hFl : let V := outerSideRadius M H
-      let d := pred (pred (degreeCount p G V)+pred (degreeCount p G V))
-      let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
-      Γ ⊢[PRAAx] le (closureRefinementFloor C d J M S₀ (S₀*M) H T true) F)
-    (hFr : let V := outerSideRadius M H
-      let d := pred (pred (degreeCount p G V)+pred (degreeCount p G V))
-      let C := numeratorBuffer (mesh p G V) (degreeCount p G V) B N
-      Γ ⊢[PRAAx] le (closureRefinementFloor C d J M S₀ (S₀*M) H T false) F)
-    (ht : let V := outerSideRadius M H
-      Γ ⊢[PRAAx] le (turnClock (numeratorBuffer (mesh p G V) (degreeCount p G V) B N) T) t) :
+    (hFl : Γ ⊢[PRAAx] le (closureFloor p B N G (outerSideRadius M H) J M S₀ (S₀*M) H T true) F)
+    (hFr : Γ ⊢[PRAAx] le (closureFloor p B N G (outerSideRadius M H) J M S₀ (S₀*M) H T false) F)
+    (ht : Γ ⊢[PRAAx] le (turnClock (numBuf p G (outerSideRadius M H) B N) T) t) :
     let U := S₀*M
     let A := commonClosureRefinement J M S₀ U F
     let K := num 8*(two*pw B (num 3))

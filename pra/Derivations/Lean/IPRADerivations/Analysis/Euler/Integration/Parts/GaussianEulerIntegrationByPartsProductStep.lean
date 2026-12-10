@@ -38,6 +38,9 @@ def observationCost (R E T : PTm n) : PTm n := num 18+num 20*majorant R E T+num 
 def numerator (p R E T b c : PTm n) : PTm n := curvature R E T*c*c*unit p+observationCost R E T*(b*b)
 def denominator (p b : PTm n) : PTm n := b*b*unit p
 
+private theorem source_a_pos {z R B E T a b c : PTm n} (h : Γ ⊢[PRAAx] source z R B E T a b c) : Γ ⊢[PRAAx] le one a := h.andE₁.andE₂.andE₁.andE₁.andE₁
+private theorem source_b_pos {z R B E T a b c : PTm n} (h : Γ ⊢[PRAAx] source z R B E T a b c) : Γ ⊢[PRAAx] le one b := h.andE₁.andE₂.andE₁.andE₁.andE₂
+
 theorem denominator_positive (p b : PTm n) (hb : Γ ⊢[PRAAx] le one b) : Γ ⊢[PRAAx] le one (denominator p b) :=
   positive_product _ _ (positive_product b b hb hb) (unit_positive p)
 
@@ -45,7 +48,7 @@ theorem original_power_error (p z R B E T a b c : PTm n)
     (h : Γ ⊢[PRAAx] source z R B E T a b c) : Γ ⊢[PRAAx]
     bounded (error (point p z B (a+c) b) (point p z B a b) (slopeTerm p z B a b c))
       (powerCurvature R E T*c*c*unit p+num 6*(b*b)) (denominator p b) := by
-  have hb := h.andE₁.andE₂.andE₁.andE₁.andE₂
+  have hb := source_b_pos h
   have hp := unit_positive (Γ := Γ) p
   have raw := GaussianEulerPowerIncrement.compact_power_increment p p z R B E T a b c h.andE₁
   have old := positive_product _ _ (positive_product b b hb hb) (positive_product _ _ hp hp)
@@ -60,12 +63,10 @@ theorem original_decay_error (p z R B E T a b c : PTm n)
     (h : Γ ⊢[PRAAx] source z R B E T a b c) : Γ ⊢[PRAAx]
     bounded (error (decay p (a+c) b) (decay p a b) (decayLinear p a b c))
       (num 3*c*c*unit p+num 20*(b*b)) (denominator p b) := by
-  have ha := h.andE₁.andE₂.andE₁.andE₁.andE₁
-  have hb := h.andE₁.andE₂.andE₁.andE₁.andE₂
-  have old := GaussianEulerDecayIncrement.decay_linear_increment a b c b p ha hb h.andE₂.andE₁ hb h.andE₂.andE₂
+  have old := GaussianEulerDecayIncrement.decay_linear_increment a b c b p (source_a_pos h) (source_b_pos h) h.andE₂.andE₁ (source_b_pos h) h.andE₂.andE₂
   have input := (GaussianEulerDecayMesh.observation_numerator_congr (Γ := Γ) _ _ (b*b) p
       (by ipra_ring : Γ ⊢[PRAAx] a*b+c*b ≐ (a+c)*b)).eqTrans
-    (GaussianEulerDecayMesh.observation_rescale (a+c) b b p hb hb)
+    (GaussianEulerDecayMesh.observation_rescale (a+c) b b p (source_b_pos h) (source_b_pos h))
   have canon := GaussianRadiusExponentialName.sample_canonical (Γ := Γ) GaussianGammaCanonicalExponent.constantF
     (GaussianNameBounds.U GaussianGammaCanonicalExponent.constantF (GaussianEulerIntegrandName.decayPoint a b)) p (GaussianEulerIntegrandName.decayPoint a b)
   have rhs : Γ ⊢[PRAAx] qmul (decay p a b) (qadd qone (GaussianEulerIntegrandName.decayPoint c b)) ≐
@@ -92,11 +93,11 @@ theorem original_decay_variation (p z R B E T a b c : PTm n)
   let P := unit p
   let Y := qsub (decay p (a+c) b) (decay p a b)
   let L := decayLinear p a b c
-  have hb := h.andE₁.andE₂.andE₁.andE₁.andE₂
+  have hb := source_b_pos h
   have hD := denominator_positive p b hb
   have lin : Γ ⊢[PRAAx] bounded L (num 3*c*b*P) D := bounded_radius_mono _ _ _ _ _ hb hD
     (le_of_eq_add (d := zero) (by dsimp only [D,P,denominator]; ipra_ring))
-    (decay_linear_bound p a b c h.andE₁.andE₂.andE₁.andE₁.andE₁ hb)
+    (decay_linear_bound p a b c (source_a_pos h) hb)
   have rem : Γ ⊢[PRAAx] bounded (qsub Y L) (num 3*c*b*P+num 20*(b*b)) D :=
     bounded_radius_mono _ _ _ _ _ hD hD
       (le_congr (by ipra_ring) (by ipra_ring) (add_le_add_right (num 20*(b*b)*D)
@@ -106,13 +107,11 @@ theorem original_decay_variation (p z R B E T a b c : PTm n)
 theorem original_power_linear_bound (p z R B E T a b c : PTm n)
     (h : Γ ⊢[PRAAx] source z R B E T a b c) : Γ ⊢[PRAAx]
     bounded (slopeTerm p z B a b c) (linearBound R E T*c) b := by
-  have ha := h.andE₁.andE₂.andE₁.andE₁.andE₁
-  have hb := h.andE₁.andE₂.andE₁.andE₁.andE₂
-  have raw := GaussianEulerPowerExponentIncrement.linear_bound z R B a c h.andE₁.andE₁.andE₁ h.andE₁.andE₁.andE₂.andE₂ ha
-  have enlarged : Γ ⊢[PRAAx] bounded (GaussianEulerPowerExponentIncrement.linear z B a c) ((R+one)*E*c) b := bounded_radius_mono _ _ _ _ _ ha hb
+  have raw := GaussianEulerPowerExponentIncrement.linear_bound z R B a c h.andE₁.andE₁.andE₁ h.andE₁.andE₁.andE₂.andE₂ (source_a_pos h)
+  have enlarged : Γ ⊢[PRAAx] bounded (GaussianEulerPowerExponentIncrement.linear z B a c) ((R+one)*E*c) b := bounded_radius_mono _ _ _ _ _ (source_a_pos h) (source_b_pos h)
     (le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right ((R+one)*c) h.andE₁.andE₂.andE₁.andE₂.andE₁)) raw
   exact bound_congr (.eqRefl _) (by unfold linearBound; ipra_ring) (by ipra_ring)
-    (bounded_product _ _ _ _ _ _ (le_refl one) hb
+    (bounded_product _ _ _ _ _ _ (le_refl one) (source_b_pos h)
       (original_power_observation p z R B E T a b h.andE₁.andE₁ h.andE₁.andE₂.andE₁) enlarged)
 
 /-- The actual original product observations have a genuine uniform
@@ -130,13 +129,13 @@ theorem original_product_error (p z R B E T a b c : PTm n)
   let Y := decay p (a+c) b
   let A := slopeTerm p z B a b c
   let V := qsub (decay p (a+c) b) (decay p a b)
-  have hb := h.andE₁.andE₂.andE₁.andE₁.andE₂
+  have hb := source_b_pos h
   have hD := denominator_positive p b hb
   have full := positive_product _ _ hb hD
   have first := bounded_product _ _ _ _ _ _ hD (le_refl one)
     (original_power_error p z R B E T a b c h)
     (GaussianEulerDecayIncrement.decay_observation_uniform_bound (a+c) b p
-      (le_trans h.andE₁.andE₂.andE₁.andE₁.andE₁ (le_add_right a c)) hb)
+      (le_trans (source_a_pos h) (le_add_right a c)) hb)
   have f : Γ ⊢[PRAAx] bounded
       (qmul (error (point p z B (a+c) b) X A) Y) ((K*c*c*P+num 6*(b*b))*num 3*b) (b*D) :=
     bounded_radius_mono _ _ _ _ _ (positive_product _ _ hD (le_refl one)) full

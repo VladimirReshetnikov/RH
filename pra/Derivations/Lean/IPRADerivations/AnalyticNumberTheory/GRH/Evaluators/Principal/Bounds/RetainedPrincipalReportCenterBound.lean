@@ -70,6 +70,41 @@ open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
+private abbrev reportMark (q J R : PTm n) : PTm n :=
+  findMark q J R (radiusMark J R true) (radiusMark J R false)
+
+private abbrev reportLeftMark (J h R N q : PTm n) : PTm n :=
+  RetainedLeftMarkAggregate.findMark (reportScoreBody mask chargeBody)
+    (reportScoreData J h R N chargeDenominator q (computedBinTable J R true) (computedBinTable J R false))
+    J R N (reportBudget chargeBody J h R q)
+
+private abbrev reportKernelP (n₀ y q H D : PTm n) : PTm n :=
+  let h := reportHT y; let J := reportJT q y; let R := principalRoots q J (reportLT n₀)
+  let N := reportLeftDivisions R J y h; let Q := reportHeightDivisions R
+  let S := meshDenominator N Q; let U := heightNumerator J N Q (reportMark q J R)
+  let P := appendPoint R (pole J)
+  kernelPrecision (capOfRoots y h J S U P) y h (safetyDenominator R+commonDenominator P) H
+    (succ ((length P+two)*two*residueReportDenominator D n₀ y q))
+
+private abbrev CenterDistanceGoal (Γ : List (Fm PTm n)) (z k n₀ y q H D A K t : PTm n) : Prop :=
+  let h := reportHT y; let J := reportJT q y; let T := reportLT n₀; let R := principalRoots q J T
+  let N := reportLeftDivisions R J y h; let Q := reportHeightDivisions R
+  let S := meshDenominator N Q; let X := leftNumerator N Q (reportLeftMark J h R N q)
+  let U := heightNumerator J N Q (reportMark q J R)
+  let D' := residueReportDenominator D n₀ y q
+  let right := principalRightFold K y h q J T (A*S) H (A*U)
+  let d := (two*h)*unit K
+  let M := weightedChargeMass chargeBody J h q
+  let E := chargeDenominator*(unit k*weightDenominator J)
+  let L := ceilingNumerator k y*(num 2304*(M+M))
+  let W := (D'*d)*(num 6*E)
+  let Aerr := (one*d+phaseBudget y h*D')*(num 6*E)+(E+L)*(D'*d)
+  let Rerr := num 323*(T*T)*succ (isqrt y)
+  let s (x : PTm n) := Syn.shift x; let i : PTm (n+1) := var 0
+  let aroot := entry (s R) i; let hit := crossingBit (s J) (s S) (s X) (s U) aroot ≐ one
+  (Γ ⊢[PRAAx] .all (lt i (length (s R)) ⟶ (hit ⟶ realCut (s J) (s T) aroot))) →
+  (Γ ⊢[PRAAx] distanceBounded (normalizeContour t z right) (center y h) (Aerr+Rerr*W) W)
+
 /-- Pay the crossed roots at any refinement and clocks allowed by the report. The
 output retains the explicit side, pole, and contour sampling allowances. -/
 theorem principal_right_distance_from_center_at (z k n₀ y q H D F K t : PTm n)
@@ -79,46 +114,27 @@ theorem principal_right_distance_from_center_at (z k n₀ y q H D F K t : PTm n)
     (hWin : Γ ⊢[PRAAx] le (succ (reportJT q y)) H)
     (hH : Γ ⊢[PRAAx] le H (reportJT q y+num 8))
     (hqn : Γ ⊢[PRAAx] le q n₀) :
-    let h := reportHT y
-    let J := reportJT q y
-    let T := reportLT n₀
-    let R := principalRoots q J T
-    let N := reportLeftDivisions R J y h
-    let Q := reportHeightDivisions R
-    let lo := computedBinTable J R false
-    let hi := computedBinTable J R true
-    let a := RetainedLeftMarkAggregate.findMark (reportScoreBody mask chargeBody)
-      (reportScoreData J h R N chargeDenominator q hi lo) J R N (reportBudget chargeBody J h R q)
-    let b := findMark q J R (radiusMark J R true) (radiusMark J R false)
-    let S := meshDenominator N Q
-    let X := leftNumerator N Q a
-    let U := heightNumerator J N Q b
-    let P := appendPoint R (pole J)
-    let B := binaryLength (y+h)
+    let h := reportHT y; let J := reportJT q y; let R := principalRoots q J (reportLT n₀)
+    let N := reportLeftDivisions R J y h; let Q := reportHeightDivisions R
+    let S := meshDenominator N Q; let U := heightNumerator J N Q (reportMark q J R)
+    let P := appendPoint R (pole J); let B := binaryLength (y+h)
     let C := capOfRoots y h J S U P
-    let D' := residueReportDenominator D n₀ y q
-    let V := succ ((length P+two)*two*D')
-    let p := kernelPrecision C y h (safetyDenominator R+commonDenominator P) H V
-    let A := F*commonDenominator P
-    let right := principalRightFold K y h q J T (A*S) H (A*U)
-    let d := (two*h)*unit K
-    let M := weightedChargeMass chargeBody J h q
-    let E := chargeDenominator*(unit k*weightDenominator J)
-    let L := ceilingNumerator k y*(num 2304*(M+M))
-    let W := (D'*d)*(num 6*E)
-    let Aerr := (one*d+phaseBudget y h*D')*(num 6*E)+(E+L)*(D'*d)
-    let Rerr := num 323*(T*T)*succ (isqrt y)
-    let s (x : PTm n) := Syn.shift x
-    let i : PTm (n+1) := var 0
-    let aroot := entry (s R) i
-    let hit := crossingBit (s J) (s S) (s X) (s U) aroot ≐ one
+    let V := succ ((length P+two)*two*residueReportDenominator D n₀ y q)
+    let p := reportKernelP n₀ y q H D
     (Γ ⊢[PRAAx] le (meshFactor C p B H J y h V P) F) →
     (Γ ⊢[PRAAx] le (sampleClockAt C p B H J y h V P S F) K) →
     (Γ ⊢[PRAAx] le (clock C V) t) →
     (Γ ⊢[PRAAx] le (sampleClock C p B H J y h V P S) K) →
-    (Γ ⊢[PRAAx] .all (lt i (length (s R)) ⟶ (hit ⟶ realCut (s J) (s T) aroot))) →
-    (Γ ⊢[PRAAx] distanceBounded (normalizeContour t z right) (center y h) (Aerr+Rerr*W) W) := by
-  intro h J T R N Q lo hi a b S X U P B C D' V p A right d M E L W Aerr Rerr s i aroot hit hF hK hTurn hOld cut
+    CenterDistanceGoal Γ z k n₀ y q H D (F*commonDenominator P) K t := by
+  intro h J R N Q S U P B C V p hF hK hTurn hOld cut
+  let T := reportLT n₀; let a := reportLeftMark J h R N q; let b := reportMark q J R
+  let X := leftNumerator N Q a; let D' := residueReportDenominator D n₀ y q
+  let A := F*commonDenominator P; let right := principalRightFold K y h q J T (A*S) H (A*U)
+  let d := (two*h)*unit K; let M := weightedChargeMass chargeBody J h q
+  let E := chargeDenominator*(unit k*weightDenominator J)
+  let L := ceilingNumerator k y*(num 2304*(M+M)); let W := (D'*d)*(num 6*E)
+  let Aerr := (one*d+phaseBudget y h*D')*(num 6*E)+(E+L)*(D'*d)
+  let Rerr := num 323*(T*T)*succ (isqrt y)
   let roots := residueFold K y h J S X U R
   have hy := le_trans hn₀ hny
   have hh := (report_smoothing_guards y hy).andE₁
@@ -163,47 +179,19 @@ theorem principal_right_distance_from_center (z k n₀ y q H D : PTm n)
     (hWin : Γ ⊢[PRAAx] le (succ (reportJT q y)) H)
     (hH : Γ ⊢[PRAAx] le H (reportJT q y+num 8))
     (hqn : Γ ⊢[PRAAx] le q n₀) :
-    let h := reportHT y
-    let J := reportJT q y
-    let T := reportLT n₀
-    let R := principalRoots q J T
-    let N := reportLeftDivisions R J y h
-    let Q := reportHeightDivisions R
-    let lo := computedBinTable J R false
-    let hi := computedBinTable J R true
-    let a := RetainedLeftMarkAggregate.findMark (reportScoreBody mask chargeBody)
-      (reportScoreData J h R N chargeDenominator q hi lo) J R N (reportBudget chargeBody J h R q)
-    let b := findMark q J R (radiusMark J R true) (radiusMark J R false)
-    let S := meshDenominator N Q
-    let X := leftNumerator N Q a
-    let U := heightNumerator J N Q b
-    let P := appendPoint R (pole J)
-    let B := binaryLength (y+h)
+    let h := reportHT y; let J := reportJT q y; let R := principalRoots q J (reportLT n₀)
+    let N := reportLeftDivisions R J y h; let Q := reportHeightDivisions R
+    let S := meshDenominator N Q; let U := heightNumerator J N Q (reportMark q J R)
+    let P := appendPoint R (pole J); let B := binaryLength (y+h)
     let C := capOfRoots y h J S U P
-    let D' := residueReportDenominator D n₀ y q
-    let V := succ ((length P+two)*two*D')
-    let p := kernelPrecision C y h (safetyDenominator R+commonDenominator P) H V
-    let A := scaleFactor C p B H J y h V P
-    let K := sampleClock C p B H J y h V P S
-    let t := clock C V
-    let right := principalRightFold K y h q J T (A*S) H (A*U)
-    let d := (two*h)*unit K
-    let M := weightedChargeMass chargeBody J h q
-    let E := chargeDenominator*(unit k*weightDenominator J)
-    let L := ceilingNumerator k y*(num 2304*(M+M))
-    let W := (D'*d)*(num 6*E)
-    let Aerr := (one*d+phaseBudget y h*D')*(num 6*E)+(E+L)*(D'*d)
-    let Rerr := num 323*(T*T)*succ (isqrt y)
-    let s (x : PTm n) := Syn.shift x
-    let i : PTm (n+1) := var 0
-    let aroot := entry (s R) i
-    let hit := crossingBit (s J) (s S) (s X) (s U) aroot ≐ one
-    (Γ ⊢[PRAAx] .all (lt i (length (s R)) ⟶ (hit ⟶ realCut (s J) (s T) aroot))) →
-    (Γ ⊢[PRAAx] distanceBounded (normalizeContour t z right) (center y h) (Aerr+Rerr*W) W) := by
-  intro h J T R N Q lo hi a b S X U P B C D' V p A K t right d M E L W Aerr Rerr s i aroot hit cut
+    let V := succ ((length P+two)*two*residueReportDenominator D n₀ y q)
+    let p := reportKernelP n₀ y q H D
+    CenterDistanceGoal Γ z k n₀ y q H D (scaleFactor C p B H J y h V P)
+      (sampleClock C p B H J y h V P S) (clock C V) := by
+  intro h J R N Q S U P B C V p cut
   exact principal_right_distance_from_center_at z k n₀ y q H D
-    (meshFactor C p B H J y h V P) K t hn₀ hny hyn hq hWin hH hqn
-    (le_refl _) (le_refl _) (le_refl _) (le_refl _) cut
+    (meshFactor C p B H J y h V P) (sampleClock C p B H J y h V P S) (clock C V)
+    hn₀ hny hyn hq hWin hH hqn (le_refl _) (le_refl _) (le_refl _) (le_refl _) cut
 
 private theorem phase_budget_at_sample_clock (C y h E H V J R S : PTm n)
     (hE : Γ ⊢[PRAAx] le one E) (hV : Γ ⊢[PRAAx] le one V) :
@@ -241,21 +229,14 @@ theorem principal_right_paid_from_center_at (z n₀ y q H D F K t : PTm n)
     (hH : Γ ⊢[PRAAx] le H (reportJT q y+num 8))
     (hqn : Γ ⊢[PRAAx] le q n₀)
     (hcert : Γ ⊢[PRAAx] leftCertificateBit q n₀ y ≐ one) :
-    let h := reportHT y
-    let J := reportJT q y
-    let T := reportLT n₀
+    let h := reportHT y; let J := reportJT q y; let T := reportLT n₀
     let R := principalRoots q J T
-    let N := reportLeftDivisions R J y h
-    let Q := reportHeightDivisions R
-    let b := findMark q J R (radiusMark J R true) (radiusMark J R false)
-    let S := meshDenominator N Q
-    let U := heightNumerator J N Q b
-    let P := appendPoint R (pole J)
-    let B := binaryLength (y+h)
+    let N := reportLeftDivisions R J y h; let Q := reportHeightDivisions R
+    let S := meshDenominator N Q; let U := heightNumerator J N Q (reportMark q J R)
+    let P := appendPoint R (pole J); let B := binaryLength (y+h)
     let C := capOfRoots y h J S U P
-    let D' := residueReportDenominator D n₀ y q
-    let V := succ ((length P+two)*two*D')
-    let p := kernelPrecision C y h (safetyDenominator R+commonDenominator P) H V
+    let V := succ ((length P+two)*two*residueReportDenominator D n₀ y q)
+    let p := reportKernelP n₀ y q H D
     let A := F*commonDenominator P
     let right := principalRightFold K y h q J T (A*S) H (A*U)
     (Γ ⊢[PRAAx] le (meshFactor C p B H J y h V P) F) →
@@ -264,7 +245,8 @@ theorem principal_right_paid_from_center_at (z n₀ y q H D F K t : PTm n)
     (Γ ⊢[PRAAx] le (sampleClock C p B H J y h V P S) K) →
     (Γ ⊢[PRAAx] distanceBounded (normalizeContour t z right) (center y h)
       (num 5635*(succ (isqrt y)*(T*T))) one) := by
-  intro h J T R N Q b S U P B C D' V p A right hF hK hTurn hOld
+  intro h J T R N Q S U P B C V p A right hF hK hTurn hOld
+  let D' := residueReportDenominator D n₀ y q
   let k := succ T
   let d := (two*h)*unit K
   let M := weightedChargeMass chargeBody J h q
@@ -327,28 +309,21 @@ theorem principal_right_paid_from_center (z n₀ y q H D : PTm n)
     (hH : Γ ⊢[PRAAx] le H (reportJT q y+num 8))
     (hqn : Γ ⊢[PRAAx] le q n₀)
     (hcert : Γ ⊢[PRAAx] leftCertificateBit q n₀ y ≐ one) :
-    let h := reportHT y
-    let J := reportJT q y
-    let T := reportLT n₀
+    let h := reportHT y; let J := reportJT q y; let T := reportLT n₀
     let R := principalRoots q J T
-    let N := reportLeftDivisions R J y h
-    let Q := reportHeightDivisions R
-    let b := findMark q J R (radiusMark J R true) (radiusMark J R false)
-    let S := meshDenominator N Q
-    let U := heightNumerator J N Q b
-    let P := appendPoint R (pole J)
-    let B := binaryLength (y+h)
+    let N := reportLeftDivisions R J y h; let Q := reportHeightDivisions R
+    let S := meshDenominator N Q; let U := heightNumerator J N Q (reportMark q J R)
+    let P := appendPoint R (pole J); let B := binaryLength (y+h)
     let C := capOfRoots y h J S U P
-    let D' := residueReportDenominator D n₀ y q
-    let V := succ ((length P+two)*two*D')
-    let p := kernelPrecision C y h (safetyDenominator R+commonDenominator P) H V
+    let V := succ ((length P+two)*two*residueReportDenominator D n₀ y q)
+    let p := reportKernelP n₀ y q H D
     let A := scaleFactor C p B H J y h V P
     let K := sampleClock C p B H J y h V P S
     let t := clock C V
     let right := principalRightFold K y h q J T (A*S) H (A*U)
     Γ ⊢[PRAAx] distanceBounded (normalizeContour t z right) (center y h)
       (num 5635*(succ (isqrt y)*(T*T))) one := by
-  intro h J T R N Q b S U P B C D' V p A K t right
+  intro h J T R N Q S U P B C V p A K t right
   exact principal_right_paid_from_center_at z n₀ y q H D (meshFactor C p B H J y h V P) K t
     hn₀ hny hyn hq hWin hH hqn hcert (le_refl _) (le_refl _) (le_refl _) (le_refl _)
 
