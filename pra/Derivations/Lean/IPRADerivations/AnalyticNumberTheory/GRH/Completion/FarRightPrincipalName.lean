@@ -54,7 +54,6 @@ open PrimeRemainderPrincipalRealDerivative (meshError)
 open PrincipalPrescribedCofinalComparison (length phaseFloor weightFloor)
 open PrincipalRightVaryingMomentName (momentCutoff momentClock prefix_against_name)
 open PrincipalRightVaryingMomentProduct (phaseClock)
-open PrincipalRightVaryingMomentRetiming (eulerPrefix)
 open PrincipalTaylorStageAgreement (queryStage)
 open QuadraticRightBoxGrid (centeredVertex)
 open RawCharacterDyadicRate (gap)
@@ -109,19 +108,17 @@ theorem name_table_strip (q J u steps K p b H a j R t D B s l r r₀ s₀ m εn 
       (εn*(unit r₀*(unit l*unit r)))) :
     Γ ⊢[PRAAx] distanceBounded (principalName q a b j H s₀)
       (principalModel q J (reportStage q J u) (centeredVertex J b H a j)) εn (unit m) := by
-  have ha : Γ ⊢[PRAAx] lt b a :=
-    le_trans (show Γ ⊢[PRAAx] le (succ b) (two*b) by ipra_le! with [hb]) hleft
-  have hr₀ : Γ ⊢[PRAAx] le one (unit r₀) := unit_positive r₀
-  have hlr : Γ ⊢[PRAAx] le one (unit l*unit r) :=
-    positive_product _ _ (unit_positive l) (unit_positive r)
-  have name : Γ ⊢[PRAAx] distanceBounded (eulerPrefix q p K p a b j (b*H) b (cutoff R t) zero)
-      (principalName q a b j H s₀) one (unit r₀) :=
-    prefix_against_name r₀ s₀ q p K p a b j (b*H) b (cutoff R t) zero hb ha hb hrs hXm hlm hKm hlm
-  have column := principal_column_strip q J u steps K p b H a j R t D B s l r hq hb hleft h3 hj hH
-    hR hgap hD hP hXB hBD hls hu₀ hu₁ hshell hN₀ hN₁ hp₀ hp₁ hK₀ hK₁ hKstep payValue payDelta
-    logPay meshPay payFloor hXe hpe hKe
-  exact distance_radius_mono _ _ _ _ εn (unit m) (positive_product _ _ hr₀ hlr) (unit_positive m)
-    pay (distance_triangle _ _ _ _ _ _ _ hr₀ hlr (distance_symmetric _ _ _ _ hr₀ name) column)
+  have ha : Γ ⊢[PRAAx] lt b a := by ipra_le! with [hb, hleft]
+  have hr₀ := unit_positive (Γ := Γ) r₀
+  have hlr := positive_product _ _ (unit_positive (Γ := Γ) l) (unit_positive (Γ := Γ) r)
+  exact distance_radius_mono _ _ _ _ εn (unit m) (positive_product _ _ hr₀ hlr) (unit_positive m) pay
+    (distance_triangle _ _ _ _ _ _ _ hr₀ hlr
+      (distance_symmetric _ _ _ _ hr₀
+        (prefix_against_name r₀ s₀ q p K p a b j (b*H) b (cutoff R t) zero hb ha hb hrs hXm hlm
+          hKm hlm))
+      (principal_column_strip q J u steps K p b H a j R t D B s l r hq hb hleft h3 hj hH hR hgap hD
+        hP hXB hBD hls hu₀ hu₁ hshell hN₀ hN₁ hp₀ hp₁ hK₀ hK₁ hKstep payValue payDelta logPay
+        meshPay payFloor hXe hpe hKe))
 
 #print axioms name_table_strip
 

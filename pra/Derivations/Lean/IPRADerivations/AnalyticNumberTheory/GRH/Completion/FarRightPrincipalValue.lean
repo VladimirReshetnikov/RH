@@ -30,56 +30,39 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.FarRightPrincipalValue
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open ComplexQuarticVariation (weightedPhase)
 open CountedDiskPrincipalPoleCollar (polePoint)
 open CountedDiskPrincipalSplitChart (source_value)
 open GaussianCoefficientNameBounds (bounded_radius_mono bounded_radius_mono_one unit unit_positive)
-open GaussianDominantPairAlgebra (radius_bounded radiusPoint)
+open GaussianDominantPairAlgebra (radius_bounded)
 open GaussianDyadicRowTail (cutoff)
 open GaussianExponentialReference (unit_monotone)
-open GaussianNameArithmetic (sum_distance)
-open GaussianRationalCoefficientScaling (qmul_add)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric
   distance_triangle_same)
-open GaussianRationalHorner (canonical canonical_pair evaluate positive_product qadd qmul
-  qmul_canonical qzero)
-open GaussianRationalLinearProduct (add_sub_right qadd_zero_right)
-open GaussianRationalMetric (bounded distanceBounded qsub qsub_canonical)
-open GaussianRationalPowerAlgebra (qmul_commutative)
+open GaussianRationalHorner (evaluate positive_product qmul)
+open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalPowerDifference (bounded_sum_one)
 open GaussianRationalReciprocal (bound_congr bounded_negative)
-open GaussianRationalRoundedPower (distance_mul_left_one)
-open GaussianRationalSumAlgebra (qadd_associative)
-open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr qzero_add)
+open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
 open GaussianRationalTranslation (evaluate_congr)
-open GaussianReconstructionRoots (distance_triangle distance_zero_iff)
+open GaussianReconstructionRoots (distance_triangle)
 open GaussianRootSchedule (binaryLength binary_length_correct)
-open GeneratedVertexNormSamples (principalValue)
 open PrimeRemainderChartCenter (pole_point_eq_vertex)
 open PrimeRemainderPrincipalLogDerivative (reportLength reportStage report_length_large
   report_stage_late)
-open PrimeRemainderPrincipalPoleCorrection (boundary_at_rate pole_factor_zero)
-open PrincipalMeanFreePrefix (regularizingFactor)
 open PrincipalPrescribedCofinalComparison (against_prescribed cost length phaseFloor weightFloor)
 open PrincipalTaylorActiveAgreement (quarter_numerator)
 open PrincipalTaylorActiveRadius (centered_vertex_quarter_gap_extended)
 open PrincipalTaylorCommonRowError (rawHead)
-open PrincipalTaylorPoleCorrection (boundaryValue)
 open PrincipalTaylorPrescribedBudget (prescribedStage)
-open PrincipalTaylorScheduledTable (scheduled_table_at)
 open PrincipalTaylorSharedObservation (rawCorrected)
 open PrincipalTaylorSplit (source)
-open PrincipalTaylorStageAgreement (later_at_query queryStage)
+open PrincipalTaylorStageAgreement (queryStage)
 open QuadraticRightBoxGrid (centeredVertex)
-open QuarticTaylorBudgets (anchor_at_least_1024)
 open QuarticTaylorCoefficientProgram (anchor)
-open RationalNormalForm (normalize_well_formed)
 open RawCharacterDyadicRate (gap)
 open RawCharacterWeightedPhaseAgreement (coordinate ordinate)
 open RetainedLocalEvaluatorAgreement (centeredQuery)
-open RetainedReportVertexAgreement (equivalent_inner_radius)
 open RetainedWideVertexAgreement (query_eq_vertex vertex_ordinate_bound)
-open RightGridVertexTranslation (centered_vertex_inner_disk)
 open PrimeWindowTowerPrincipalValue (corrected_against_raw_product_at vertex_values_at_later_stages
   tailCost referenceIndex witnessLength)
 
@@ -93,31 +76,26 @@ private theorem guards (J b H a j : PTm n) (hb : Γ ⊢[PRAAx] le one b) (ha : �
       bounded (centeredQuery J a b j (b*H) b)
         (NonprincipalTaylorWideWeight.radiusNumeratorAt 3
           (succ (succ (RetainedTaylorWideCutoffTail.reducedAnchor J)))) (num 4) := by
-  have hX : Γ ⊢[PRAAx] le one (J+num 12) :=
-    le_trans (Common.one_le_succ (num 11)) (le_add_left _ J)
-  have hsq : Γ ⊢[PRAAx] le (J+num 12) ((J+num 12)*(J+num 12)) :=
-    le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left (J+num 12) hX)
-  have h1024 : Γ ⊢[PRAAx] le (one*((J+num 12)*(J+num 12))) (num 1024*((J+num 12)*(J+num 12))) :=
-    mul_le_mul_right ((J+num 12)*(J+num 12)) (Common.one_le_succ (num 1023))
   have h12 : Γ ⊢[PRAAx] le (num 4+H) (anchor J) :=
     le_trans (add_le_add_left (num 4) hH)
       (le_trans (le_of_eq_add (d := zero) (by ipra_ring))
-        (le_trans hsq (le_congr (one_mul _) (QuarticTaylorBudgets.anchor_eq_square J).eqSymm h1024)))
-  have phase : Γ ⊢[PRAAx] bounded (ComplexPhase.coefficient j (b*H) b) H one :=
-    vertex_ordinate_bound b H j hb hj
-  have coord : Γ ⊢[PRAAx] bounded (coordinate a b j (b*H) b) (anchor J) one :=
-    bounded_radius_mono_one h12 (bounded_sum_one
-      (bounded_radius_mono _ _ _ _ _ hb (le_refl _)
-        (le_congr (Common.mul_one_right a).eqSymm (.eqRefl _) h4) (radius_bounded a b hb))
-      (bound_congr (GaussianDeterminantSignTransport.negative_involution (ordinate j (b*H) b)
-        (GaussianRationalHorner.ofGaussian_canonical _ b hb))
-        (.eqRefl _) (.eqRefl _) (bounded_negative _ _ _ (le_refl one) phase)))
-  have half : Γ ⊢[PRAAx] le b (two*a) :=
-    le_trans ha (le_congr (one_mul a) (.eqRefl _) (mul_le_mul_right a Common.one_le_two))
-  have inner := bound_congr (query_eq_vertex J b H a j hb).eqSymm (quarter_numerator J) (.eqRefl _)
-    (centered_vertex_quarter_gap_extended J b H a j hb half h4 (le_congr (.eqRefl _) (by ipra_ring) hj)
-      (le_trans hH (le_of_eq_add (d := num 4) (by ipra_ring))))
-  exact .andI (bounded_radius_mono_one (le_trans (le_add_left H (num 4)) h12) phase) (.andI coord inner)
+        (le_trans (le_congr (Common.mul_one_right _) (.eqRefl _)
+            (mul_le_mul_left (J+num 12) (le_trans (Common.one_le_succ (num 11)) (le_add_left _ J))))
+          (le_congr (one_mul _) (QuarticTaylorBudgets.anchor_eq_square J).eqSymm
+            (mul_le_mul_right ((J+num 12)*(J+num 12)) (Common.one_le_succ (num 1023))))))
+  have phase := vertex_ordinate_bound b H j hb hj
+  exact .andI (bounded_radius_mono_one (le_trans (le_add_left H (num 4)) h12) phase)
+    (.andI (bounded_radius_mono_one h12 (bounded_sum_one
+        (bounded_radius_mono _ _ _ _ _ hb (le_refl _)
+          (le_congr (Common.mul_one_right a).eqSymm (.eqRefl _) h4) (radius_bounded a b hb))
+        (bound_congr (GaussianDeterminantSignTransport.negative_involution (ordinate j (b*H) b)
+          (GaussianRationalHorner.ofGaussian_canonical _ b hb))
+          (.eqRefl _) (.eqRefl _) (bounded_negative _ _ _ (le_refl one) phase))))
+      (bound_congr (query_eq_vertex J b H a j hb).eqSymm (quarter_numerator J) (.eqRefl _)
+        (centered_vertex_quarter_gap_extended J b H a j hb
+          (le_trans ha (le_congr (one_mul a) (.eqRefl _) (mul_le_mul_right a Common.one_le_two)))
+          h4 (le_congr (.eqRefl _) (by ipra_ring) hj)
+          (le_trans hH (le_of_eq_add (d := num 4) (by ipra_ring))))))
 
 /-- **The prescribed value at a vertex of height `H ≤ J + 8`.** The pole-corrected raw prefix at the prescribed length
 is within `cost q J / 2^(prescribedStage)` of the source value at the report stage. -/
@@ -174,24 +152,18 @@ theorem report_against_raw_product_strip (r q J u steps K p b H a j R t C : PTm 
   let P := unit (prescribedStage q J (witnessLength r q J a j (b*H)))
   let Q := unit t
   let U := unit r
-  have hP' : Γ ⊢[PRAAx] le one P := unit_positive _
-  have hQ : Γ ⊢[PRAAx] le one Q := unit_positive t
-  have hU : Γ ⊢[PRAAx] le one U := unit_positive r
-  have displacement : Γ ⊢[PRAAx] qsub (centeredQuery J a b j (b*H) b) (polePoint J) ≐
-      qsub z (centeredVertex J one zero one zero) :=
-    qsub_congr (query_eq_vertex J b H a j hb) (pole_point_eq_vertex J)
-  have raw : Γ ⊢[PRAAx] distanceBounded (evaluate (source q J (reportStage q J v)) z)
-      (qmul (qsub z (centeredVertex J one zero one zero)) (rawHead (cutoff R t) q K p a b j (b*H) b))
-      (cost q J*Q+tailCost C R*P) (P*Q) :=
-    distance_congr (.eqRefl _) (qmul_congr displacement (.eqRefl _)) (.eqRefl _) (.eqRefl _)
-      (distance_triangle _ _ _ _ _ _ _ hP' hQ
-        (distance_symmetric _ _ _ _ hP' (prescribed_vertex_value_strip q J v steps K p b H a j hq hb ha h4 hj hH hp hK))
-        (corrected_against_raw_product_at q J K p b H a j R _ t C hq hb hP hR hg hN
-          (bound_congr displacement.eqSymm (.eqRefl _) (.eqRefl _) hC)))
-  have payC : Γ ⊢[PRAAx] le (cost q J*U) P :=
-    le_trans (le_congr (mul_comm _ _) (pw_add two r (binaryLength (cost q J))).eqSymm
+  have hP' := unit_positive (Γ := Γ) (prescribedStage q J (witnessLength r q J a j (b*H)))
+  have hQ := unit_positive (Γ := Γ) t
+  have hU := unit_positive (Γ := Γ) r
+  have displacement := qsub_congr (query_eq_vertex J b H a j hb) (pole_point_eq_vertex J)
+  have raw := distance_congr (.eqRefl _) (qmul_congr displacement (.eqRefl _)) (.eqRefl _) (.eqRefl _)
+    (distance_triangle _ _ _ _ _ _ _ hP' hQ
+      (distance_symmetric _ _ _ _ hP' (prescribed_vertex_value_strip q J v steps K p b H a j hq hb ha h4 hj hH hp hK))
+      (corrected_against_raw_product_at q J K p b H a j R _ t C hq hb hP hR hg hN
+        (bound_congr displacement.eqSymm (.eqRefl _) (.eqRefl _) hC)))
+  have payC := le_trans (le_congr (mul_comm _ _) (pw_add two r (binaryLength (cost q J))).eqSymm
       (mul_le_mul_left U (binary_length_correct (cost q J)).andE₁))
-      (unit_monotone (le_trans (le_add_left _ _) (reference_late r q J a j (b*H) hq)))
+    (unit_monotone (le_trans (le_add_left _ _) (reference_late r q J a j (b*H) hq)))
   have paid : Γ ⊢[PRAAx] le ((cost q J*Q+tailCost C R*P)*U) (two*(P*Q)) :=
     le_congr (by ipra_ring) (by ipra_ring)
       (Common.add_le_add (mul_le_mul_right Q payC) (mul_le_mul_left P hshell))

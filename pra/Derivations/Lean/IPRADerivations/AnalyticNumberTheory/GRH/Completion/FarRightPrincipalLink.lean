@@ -77,8 +77,7 @@ open GaussianRationalMetric (distanceBounded qsub qnegative)
 open GaussianRationalReciprocal (reciprocal qone)
 open GaussianRationalRootLogDerivative (rootSum)
 open GaussianRationalSyntheticDivision (qsub_congr)
-open PrincipalPoleContourGuards (pole)
-open PrincipalRightContourRootSum (principalRow principal_row_at_right)
+open PrincipalRightContourRootSum (principal_row_at_right)
 open PrincipalRightScheduledQuotient (scheduledPrincipalRow)
 open PrincipalRightUniformSplitTransfer (splitTransferCost right_strip_split_transfer)
 open PrincipalTaylorSplit (roots)
@@ -103,38 +102,18 @@ theorem model_against_roots (q J L b H a j : PTm n)
         (rootSum (roots q J (reportSplitStage q J L))
           (length (roots q J (reportSplitStage q J L))) (centeredVertex J b H a j)))
       (splitTransferCost q J) (unit (succ (reportSplitStage q J L))) := by
-  have hU : Γ ⊢[PRAAx] le one (unit (succ (reportSplitStage q J L))) := unit_positive _
-  have transfer : Γ ⊢[PRAAx] distanceBounded (principalRow q J L (centeredVertex J b H a j))
-      (scheduledPrincipalRow q J L (centeredVertex J b H a j)) (splitTransferCost q J)
-      (unit (succ (reportSplitStage q J L))) :=
-    right_strip_split_transfer q J L b H a j hq hL hb hleft hright hj hH
-  have row : Γ ⊢[PRAAx] principalRow q J L (centeredVertex J b H a j) ≐
-      qsub (rootSum (roots q J (reportSplitStage q J L))
-          (length (roots q J (reportSplitStage q J L))) (centeredVertex J b H a j))
-        (reciprocal (qsub (centeredVertex J b H a j) (pole J))) :=
-    principal_row_at_right q J L b H a j hq hL hb hleft hright hj hH
+  have hU := unit_positive (Γ := Γ) (succ (reportSplitStage q J L))
   have eModel : Γ ⊢[PRAAx] qnegative (scheduledPrincipalRow q J L (centeredVertex J b H a j)) ≐
-      principalModel q J (succ (reportSplitStage q J L)) (centeredVertex J b H a j) :=
-    (show Γ ⊢[PRAAx] qnegative (scheduledPrincipalRow q J L (centeredVertex J b H a j)) ≐
-        qsub (reciprocal (qsub (centeredVertex J b H a j) (pole J)))
-          (GaussianTaylorSplitLogDerivative.logDerivative
-            (PrincipalTaylorSplit.source q J (succ (reportSplitStage q J L)))
-            (centeredVertex J b H a j)) from reversed_difference _ _).eqTrans
-      (show Γ ⊢[PRAAx] qsub (reciprocal (qsub (centeredVertex J b H a j) (pole J)))
-          (GaussianTaylorSplitLogDerivative.logDerivative
-            (PrincipalTaylorSplit.source q J (succ (reportSplitStage q J L)))
-            (centeredVertex J b H a j)) ≐
-          principalModel q J (succ (reportSplitStage q J L)) (centeredVertex J b H a j) from
-        qsub_congr (reciprocal_congr (qsub_congr (.eqRefl _) (pole_vertex J).eqSymm)) (.eqRefl _))
-  have eRoots : Γ ⊢[PRAAx] qnegative (principalRow q J L (centeredVertex J b H a j)) ≐
-      qsub (reciprocal (qsub (chartPoint (chartOrigin J) (centeredVertex J b H a j)) qone))
-        (rootSum (roots q J (reportSplitStage q J L))
-          (length (roots q J (reportSplitStage q J L))) (centeredVertex J b H a j)) :=
-    (negative_congr row).eqTrans ((reversed_difference _ _).eqTrans
-      (qsub_congr (reciprocal_congr (chart_shift J (centeredVertex J b H a j)).eqSymm)
-        (.eqRefl _)))
+      principalModel q J (succ (reportSplitStage q J L)) (centeredVertex J b H a j) := by
+    unfold scheduledPrincipalRow principalModel
+    exact (reversed_difference _ _).eqTrans
+      (qsub_congr (reciprocal_congr (qsub_congr (.eqRefl _) (pole_vertex J).eqSymm)) (.eqRefl _))
+  have eRoots := (negative_congr (principal_row_at_right q J L b H a j hq hL hb hleft hright hj hH)).eqTrans
+    ((reversed_difference _ _).eqTrans
+      (qsub_congr (reciprocal_congr (chart_shift J (centeredVertex J b H a j)).eqSymm) (.eqRefl _)))
   exact distance_congr eModel eRoots (.eqRefl _) (.eqRefl _)
-    (negative_distance _ _ _ _ hU (distance_symmetric _ _ _ _ hU transfer))
+    (negative_distance _ _ _ _ hU
+      (distance_symmetric _ _ _ _ hU (right_strip_split_transfer q J L b H a j hq hL hb hleft hright hj hH)))
 
 /-- **The principal link from the name–table comparison.** -/
 theorem principal_link (q J L b H a j m P εn : PTm n)

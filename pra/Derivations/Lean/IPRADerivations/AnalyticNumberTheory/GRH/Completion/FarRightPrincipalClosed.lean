@@ -114,16 +114,13 @@ theorem far_right_point_closed (q d J a b H j m u K rb κ εn : PTm 1)
       (one*(one+(b*b*(b*b))*(count q*(num 8+derivativeCap q J*(num 8*(two*num 8)))+
         (εn+splitTransferCost q J)+
         succ (count q)*(num 8+derivativeCap (q*d) J*(num 8*(two*num 8)))))) (unit m) := by
-  have ha : Γ ⊢[PRAAx] lt b a :=
-    le_trans (show Γ ⊢[PRAAx] le (succ b) (two*b) by ipra_le! with [hb]) hleft
-  have hright : Γ ⊢[PRAAx] le a (num 4*b) :=
-    le_trans h3 (le_of_eq_add (d := b) (by ipra_ring))
+  have ha : Γ ⊢[PRAAx] lt b a := by ipra_le! with [hb, hleft]
   exact far_right_point_concrete q d J a b H j m (chartOrigin J) K rb κ (principalRoots q J u)
     (εn+splitTransferCost q J) hq hd ho hc hb hleft h3 hj hH (level_le_stage q d J a b H j m)
     (chart_point_inverse J a b j H hb (le_of_lt ha)) (chart_shift_inverse J a b j H hb ha)
     (chart_atom_factor J a b j H hb ha)
-    (principal_link q J (reportLength u) b H a j m _ εn hq (report_length_large u) hb hleft hright
-      hj hH (le_trans hu (report_stage_late q J u hq)) nameTable)
+    (principal_link q J (reportLength u) b H a j m _ εn hq (report_length_large u) hb hleft
+      (by ipra_le! with [h3]) hj hH (le_trans hu (report_stage_late q J u hq)) nameTable)
 
 #print axioms far_right_point_closed
 

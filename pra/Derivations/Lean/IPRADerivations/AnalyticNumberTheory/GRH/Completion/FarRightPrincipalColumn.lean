@@ -106,8 +106,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- On the strip the gap condition `a/b ≥ 1 + 1/R` holds with `R = 1`. -/
 theorem strip_gap (a b : PTm n) (hleft : Γ ⊢[PRAAx] le (two*b) a) : Γ ⊢[PRAAx] gap one a b :=
-  .andI (le_trans (le_of_eq_add (d := b) (by ipra_ring)) hleft)
-    (le_congr (.eqRefl _) (one_mul a).eqSymm hleft)
+  .andI (by ipra_le! with [hleft]) (by ipra_le! with [hleft])
 
 /-- `|s| ≤ 3 + H` for `s = a/b + i(j − bH)/b` with `a ≤ 3b`, `j ≤ 2bH`. -/
 theorem point_bounded (a b j H : PTm n) (hb : Γ ⊢[PRAAx] le one b)
@@ -119,8 +118,7 @@ theorem point_bounded (a b j H : PTm n) (hb : Γ ⊢[PRAAx] le one b)
       ComplexPhase.coefficient, ComplexPhase.numerator]
   exact bound_congr split.eqSymm (.eqRefl _) (.eqRefl _)
     (bounded_sum_one
-      (bounded_radius_mono _ _ _ _ _ hb (le_refl _)
-        (le_congr (Common.mul_one_right a).eqSymm (.eqRefl _) h3) (radius_bounded a b hb))
+      (bounded_radius_mono _ a b (num 3) one hb (le_refl _) (by ipra_le! with [h3]) (radius_bounded a b hb))
       (bounded_negative _ _ _ (le_refl one) (vertex_ordinate_bound b H j hb hj)))
 
 /-- The displacement of a vertex from the pole is `s − 1`. -/
@@ -137,9 +135,8 @@ theorem displacement_bounded (J a b j H : PTm n) (hb : Γ ⊢[PRAAx] le one b)
     Γ ⊢[PRAAx] bounded (qsub (centeredVertex J b H a j) (centeredVertex J one zero one zero))
       (num 3+H+one) one :=
   bound_congr (displacement_point J a b j H hb) (.eqRefl _) (.eqRefl _)
-    (show Γ ⊢[PRAAx] bounded (qsub (point a b j (b*H)) qone) (num 3+H+one) one from
-      bounded_sum_one (point_bounded a b j H hb h3 hj)
-        (bounded_negative _ _ _ (le_refl one) qone_bounded))
+    (bounded_sum_one (point_bounded a b j H hb h3 hj)
+      (bounded_negative _ _ _ (le_refl one) qone_bounded))
 
 /-- **`|z − c| ≥ 1/b` right of one.** -/
 theorem displacement_lower_strip (J a b j H : PTm n) (hb : Γ ⊢[PRAAx] le one b)
@@ -194,54 +191,28 @@ theorem principal_column_strip (q J u steps K p b H a j R t D B s l r : PTm n)
     Γ ⊢[PRAAx] distanceBounded (eulerPrefix q p K p a b j (b*H) b (cutoff R t) zero)
       (principalModel q J (reportStage q J u) (centeredVertex J b H a j))
       (columnError q J H l r) (unit l*unit r) := by
-  have ha : Γ ⊢[PRAAx] lt b a :=
-    le_trans (show Γ ⊢[PRAAx] le (succ b) (two*b) by ipra_le! with [hb]) hleft
+  have ha : Γ ⊢[PRAAx] lt b a := by ipra_le! with [hb, hleft]
   have hba : Γ ⊢[PRAAx] le b a := le_of_lt ha
-  have a4 : Γ ⊢[PRAAx] le a (num 4*b) := le_trans h3 (mul_le_mul_right b (le_succ_self (num 3)))
-  have half : Γ ⊢[PRAAx] le b (two*a) :=
-    le_trans hba (le_congr (one_mul a) (.eqRefl _) (mul_le_mul_right a Common.one_le_two))
-  have hCpos : Γ ⊢[PRAAx] le one (num 3+H+one) := le_add_left one (num 3+H)
+  have a4 : Γ ⊢[PRAAx] le a (num 4*b) := by ipra_le! with [h3]
   have hx := displacement_bounded (Γ := Γ) J a b j H hb h3 hj
   have hxl := displacement_lower_strip (Γ := Γ) J a b j H hb ha
-  have hx' : Γ ⊢[PRAAx] bounded
-      (qsub (centeredVertex J b H a j) (centeredVertex J one zero one zero))
-      (num 3+H+one+one) one := bounded_radius_mono_one (le_add_right _ one) hx
-  have hC₁ : Γ ⊢[PRAAx] bounded
-      (qsub (forwardVertex J b H a j D) (centeredVertex J one zero one zero))
-      (num 3+H+one+one) one :=
-    bound_congr ((difference_chain (forwardVertex J b H a j D) (centeredVertex J b H a j)
+  have hx' := bounded_radius_mono_one (le_add_right _ one) hx
+  have hC₁ := bound_congr ((difference_chain (forwardVertex J b H a j D) (centeredVertex J b H a j)
         (centeredVertex J one zero one zero)).eqSymm.eqTrans
       ((qadd_congr (forward_increment_at J b H a j D hb hD) (.eqRefl _)).eqTrans
         (qadd_commutative _ _))).eqSymm (.eqRefl _) (.eqRefl _)
-      (bounded_sum_one hx (bounded_radius_mono_den (le_refl one) hD (radius_bounded one D hD)))
+    (bounded_sum_one hx (bounded_radius_mono_den (le_refl one) hD (radius_bounded one D hD)))
   have futureGap : Γ ⊢[PRAAx] gap R (a*D+b) (b*D) :=
-    .andI (le_trans (mul_le_mul_right D hba) (le_add_right (a*D) b))
-      (le_trans (le_congr (show Γ ⊢[PRAAx] succ R*b*D ≐ succ R*(b*D) by ipra_ring) (.eqRefl _)
-        (mul_le_mul_right D hgap.andE₂))
-        (le_congr (.eqRefl _) (show Γ ⊢[PRAAx] R*a*D+R*b ≐ R*(a*D+b) by ipra_ring)
-          (le_add_right (R*a*D) (R*b))))
+    .andI (by ipra_le! with [hba]) (by ipra_le! with [hgap.andE₂])
   have chart0 := report_against_raw_product_strip s q J u steps K p b H a j R t
     (num 3+H+one+one) hq hb hba a4 hj hH hP hR hgap hx' hu₀ hshell hN₀ hp₀ hK₀
   have chart1 := report_against_raw_product_strip s q J u steps K p (b*D) H (a*D+b) (j*D) R t
-    (num 3+H+one+one) hq (positive_product _ _ hb hD)
-    (le_trans (mul_le_mul_right D hba) (le_add_right (a*D) b))
-    (forward_chart_guard a b D h3 hD)
-    (le_congr (.eqRefl _) (show Γ ⊢[PRAAx] two*(b*H)*D ≐ two*((b*D)*H) by ipra_ring)
-      (mul_le_mul_right D hj))
-    hH hP hR futureGap hC₁ hu₁ hshell hN₁ hp₁ hK₁
+    (num 3+H+one+one) hq (positive_product _ _ hb hD) (by ipra_le! with [hba])
+    (forward_chart_guard a b D h3 hD) (by ipra_le! with [hj]) hH hP hR futureGap hC₁ hu₁ hshell
+    hN₁ hp₁ hK₁
   have der := derivative_against_raw_slope_cap q J (reportStage q J u) K p b H a j D B
     (cutoff R t) s l (num 3+H+one) hq hb hba h3 hj hH hD hP hXB hBD hKstep hx chart0 chart1
     payValue payDelta logPay meshPay
-  have guard : Γ ⊢[PRAAx] lower
-      (evaluate (source q J (reportStage q J u)) (centeredVertex J b H a j)) one (num 8) :=
-    (strip_evaluator_data q J (reportLength u) b H a j hq (report_length_large u) hb hleft a4 hj
-      hH).andE₂.andE₂.andE₁
-  have capD := scheduled_derivative_bounded q J (reportStage q J u) (centeredVertex J b H a j) hq
-    (centered_vertex_three_eighths_gap J b H a j hb half a4
-      (le_congr (.eqRefl _) (by ipra_ring) hj) hH)
-  have val := distance_radius_mono_den (unit_positive l) (unit_monotone hls) chart0
-  have euler := prefix_product_against_logHead r q K p a b j (b*H) b (cutoff R t) hq hb ha hb hXe
-    hpe hKe
   exact euler_against_pole_model_cap
     (evaluate (source q J (reportStage q J u)) (centeredVertex J b H a j))
     (GaussianRationalHornerDerivative.evaluate (source q J (reportStage q J u))
@@ -250,8 +221,15 @@ theorem principal_column_strip (q J u steps K p b H a j R t D B s l r : PTm n)
     (rawHead (cutoff R t) q K p a b j (b*H) b) (logHead (cutoff R t) q K p a b j (b*H) b)
     (eulerPrefix q p K p a b j (b*H) b (cutoff R t) zero) (num 8) (derivativeCap q J) b
     (num 3+H+one) (num 4) (num 6+two*(num 3+H+one)) (unit l) (num 3) (unit r)
-    (Common.one_le_succ (num 7)) hb hCpos (unit_positive l) (unit_positive r) guard capD hxl hx
-    (sum_canonical _ _ _) val der payFloor euler
+    (by ipra_le!) hb (by ipra_le!) (unit_positive l) (unit_positive r)
+    (strip_evaluator_data q J (reportLength u) b H a j hq (report_length_large u) hb hleft a4 hj
+      hH).andE₂.andE₂.andE₁
+    (scheduled_derivative_bounded q J (reportStage q J u) (centeredVertex J b H a j) hq
+      (centered_vertex_three_eighths_gap J b H a j hb (by ipra_le! with [hba]) a4
+        (le_congr (.eqRefl _) (by ipra_ring) hj) hH))
+    hxl hx (sum_canonical _ _ _) (distance_radius_mono_den (unit_positive l) (unit_monotone hls) chart0)
+    der payFloor (prefix_product_against_logHead r q K p a b j (b*H) b (cutoff R t) hq hb ha hb hXe
+      hpe hKe)
 
 #print axioms displacement_bounded
 #print axioms principal_column_strip

@@ -46,7 +46,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.FarRightPrincipalChart
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Probability.Variance (ad)
 open ComplexLogarithmRemainder (re code scale oneCode normSq eval_re_code eval_im_code)
 open GaussianGammaEulerHeadShift (shifted)
 open GaussianInverseBinomialRows (negative_congr)
@@ -77,58 +76,48 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem centered_vertex (J a b j H : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
     Γ ⊢[PRAAx] centered J a b j (b*H) ≐ centeredVertex J b H a j :=
   canonical_unique _ _ (vertexNumerator J b H a j) b
-    (show Γ ⊢[PRAAx] canonical (centered J a b j (b*H)) from
-      ofGaussian_canonical (vertexNumerator J b H a j) b hb)
+    (ofGaussian_canonical (vertexNumerator J b H a j) b hb)
     (canonical_pair _ _ (normalize_well_formed _ _ hb) (normalize_well_formed _ _ hb)) hb
-    (show Γ ⊢[PRAAx] represents (centered J a b j (b*H)) (vertexNumerator J b H a j) b from
-      ofGaussian_represents (vertexNumerator J b H a j) b hb)
+    (ofGaussian_represents (vertexNumerator J b H a j) b hb)
     (centered_vertex_represents J b H a j hb)
 
 /-- **The chart point at a vertex is the point itself**: `z − r0 = (a + i(j − bH))/b`. -/
 theorem chart_vertex_point (J a b j H : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
     Γ ⊢[PRAAx] chartPoint (chartOrigin J) (centeredVertex J b H a j) ≐ point a b j (b*H) :=
-  (show Γ ⊢[PRAAx] chartPoint (chartOrigin J) (centeredVertex J b H a j) ≐
-      chartPoint (chartOrigin J) (centered J a b j (b*H)) from
-    qsub_congr (centered_vertex J a b j H hb).eqSymm (.eqRefl _)).eqTrans
+  (qsub_congr (centered_vertex J a b j H hb).eqSymm (.eqRefl _)).eqTrans
     (chart_point_centered J a b j (b*H) hb)
 
 /-! ### Lower bounds -/
 
 /-- `|s| ≥ 1` for `s = (a + i(j − K))/b` with `b ≤ a`. -/
 theorem point_lower (a b j K : PTm n) (hb : Γ ⊢[PRAAx] le one b) (hba : Γ ⊢[PRAAx] le b a) :
-    Γ ⊢[PRAAx] lower (point a b j K) one one := by
-  have h : Γ ⊢[PRAAx] le (b*b) (normSq (code (ZT.ofNat a) (⟨j,K⟩ : ZT n))) :=
-    le_congr (.eqRefl _) (point_norm_sq a j K).eqSymm
-      (le_trans (le_trans (mul_le_mul_left b hba) (mul_le_mul_right a hba))
-        (le_add_right (a*a) (ad j K*ad j K)))
-  exact lower_from_representation (point a b j K) (code (ZT.ofNat a) (⟨j,K⟩ : ZT n)) b one one hb
-    (le_refl one) (ofGaussian_represents _ b hb) (le_congr (by ipra_ring) (by ipra_ring) h)
+    Γ ⊢[PRAAx] lower (point a b j K) one one :=
+  lower_from_representation (point a b j K) (code (ZT.ofNat a) (⟨j,K⟩ : ZT n)) b one one hb
+    (le_refl one) (ofGaussian_represents _ b hb)
+    (le_congr (by ipra_ring) (by ipra_ring)
+      (le_congr (.eqRefl (b*b)) (point_norm_sq a j K).eqSymm
+        (le_trans (le_trans (mul_le_mul_left b hba) (mul_le_mul_right a hba)) (le_add_right _ _))))
 
 /-- The real part of the numerator of `s − 1` over `b`. -/
 theorem re_shifted_numerator (a b j K : PTm n) :
     ZT.toZ Γ (re (GaussianRootAlgebra.sub (code (ZT.ofNat a) (⟨j,K⟩ : ZT n)) (scale b oneCode))) =
       𝔞 a-𝔞 b := by
   simp only [GaussianRootAlgebra.re_sub, GaussianRootAlgebra.re_scale, GaussianRootAlgebra.re_one,
-    eval_re_code, ZT.toZ_ofNat]
-  ipra_lc
+    eval_re_code, ZT.toZ_ofNat]; ipra_lc
 
 /-- `|s − 1| ≥ 1/b` for `s = (a + i(j − K))/b` with `b < a`. -/
 theorem shifted_point_lower (a b j K : PTm n) (hb : Γ ⊢[PRAAx] le one b)
     (ha : Γ ⊢[PRAAx] lt b a) : Γ ⊢[PRAAx] lower (qsub (point a b j K) qone) one b := by
-  have rep : Γ ⊢[PRAAx] represents (qsub (point a b j K) qone)
-      (GaussianRootAlgebra.sub (code (ZT.ofNat a) (⟨j,K⟩ : ZT n)) (scale b oneCode)) b :=
-    qsub_represents _ _ (code (ZT.ofNat a) (⟨j,K⟩ : ZT n)) (scale b oneCode) b hb
-      (ofGaussian_represents _ b hb) (GaussianRationalReciprocal.qone_represents_scaled b)
   have hpos : Γ ⊢[PRAAx] le one
       (normSq (GaussianRootAlgebra.sub (code (ZT.ofNat a) (⟨j,K⟩ : ZT n)) (scale b oneCode))) := by
-    refine le_trans (Common.one_le_mul _ _ (Common.one_le_succ (monus a (succ b)))
-      (Common.one_le_succ (monus a (succ b))))
-      (DecayGridPoint.sq_le_normSq _ (succ (monus a (succ b))) ?_)
+    refine le_trans (by ipra_le!) (DecayGridPoint.sq_le_normSq _ (succ (monus a (succ b))) ?_)
     have ea := natEq (eq_add_of_le ha)
     rw [re_shifted_numerator]
     ipra_lc (𝔞 a-𝔞 b+1+𝔞 (monus a (succ b)))*ea
-  exact lower_from_representation _ _ b one b hb hb rep
-    (le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left (b*b) hpos))
+  exact lower_from_representation _ _ b one b hb hb
+    (qsub_represents _ _ (code (ZT.ofNat a) (⟨j,K⟩ : ZT n)) (scale b oneCode) b hb
+      (ofGaussian_represents _ b hb) (GaussianRationalReciprocal.qone_represents_scaled b))
+    (by ipra_le! with [hpos])
 
 /-! ### The two reciprocal identities -/
 
@@ -189,47 +178,34 @@ theorem chart_atom_factor (J a b j H : PTm n) (hb : Γ ⊢[PRAAx] le one b)
         (reciprocal (qsub (chartPoint (chartOrigin J) (centeredVertex J b H a j)) qone)) := by
   have hba : Γ ⊢[PRAAx] le b a := le_of_lt ha
   have es := chart_vertex_point (Γ := Γ) J a b j H hb
-  have e0 : Γ ⊢[PRAAx] ofGaussian (mellinPoint a b j (b*H) b) (b*b) ≐
-      qnegative (chartPoint (chartOrigin J) (centeredVertex J b H a j)) :=
-    (mellin_value a b j H hb).eqTrans (negative_congr es.eqSymm)
-  have e1 : Γ ⊢[PRAAx] ofGaussian (shifted (mellinPoint a b j (b*H) b) (b*b)) (b*b) ≐
-      qnegative (qsub (chartPoint (chartOrigin J) (centeredVertex J b H a j)) qone) :=
-    (shifted_value a b j H hb).eqTrans (negative_congr (qsub_congr es.eqSymm (.eqRefl _)))
-  have l0 : Γ ⊢[PRAAx] lower (ofGaussian (mellinPoint a b j (b*H) b) (b*b)) one one :=
-    lower_congr (mellin_value a b j H hb).eqSymm (.eqRefl _) (.eqRefl _)
-      (lower_negative _ _ _ (point_lower a b j (b*H) hb hba))
-  have l1 : Γ ⊢[PRAAx] lower (ofGaussian (shifted (mellinPoint a b j (b*H) b) (b*b)) (b*b))
-      one b :=
-    lower_congr (shifted_value a b j H hb).eqSymm (.eqRefl _) (.eqRefl _)
-      (lower_negative _ _ _ (shifted_point_lower a b j (b*H) hb ha))
-  have r0 := negative_reciprocal _ _ e0
-    (reciprocal_identity_of_lower _ one one (le_refl one) (le_refl one) l0)
+  have mv := mellin_value (Γ := Γ) a b j H hb
+  have sv := shifted_value (Γ := Γ) a b j H hb
+  have r0 := negative_reciprocal _ _ (mv.eqTrans (negative_congr es.eqSymm))
+    (reciprocal_identity_of_lower _ one one (le_refl one) (le_refl one)
+      (lower_congr mv.eqSymm (.eqRefl _) (.eqRefl _)
+        (lower_negative _ _ _ (point_lower a b j (b*H) hb hba))))
     (chart_point_inverse J a b j H hb hba)
-  have r1 := negative_reciprocal _ _ e1
-    (reciprocal_identity_of_lower _ one b (le_refl one) hb l1)
+  have r1 := negative_reciprocal _ _ (sv.eqTrans (negative_congr (qsub_congr es.eqSymm (.eqRefl _))))
+    (reciprocal_identity_of_lower _ one b (le_refl one) hb
+      (lower_congr sv.eqSymm (.eqRefl _) (.eqRefl _)
+        (lower_negative _ _ _ (shifted_point_lower a b j (b*H) hb ha))))
     (chart_shift_inverse J a b j H hb ha)
-  exact (show Γ ⊢[PRAAx] atomFactor (mellinPoint a b j (b*H) b) (b*b) ≐
-      qmul (qnegative (reciprocal (chartPoint (chartOrigin J) (centeredVertex J b H a j))))
-        (qnegative (reciprocal (qsub (chartPoint (chartOrigin J) (centeredVertex J b H a j)) qone)))
-    from qmul_congr r0 r1).eqTrans (negative_times_negative _ _)
+  exact (qmul_congr r0 r1).eqTrans (negative_times_negative _ _)
 
 /-! ### The coordinate of `s = 1` -/
 
 /-- The vertex form of the pole coordinate is `PrincipalPoleContourGuards.pole J`. -/
-theorem pole_vertex (J : PTm n) : Γ ⊢[PRAAx] centeredVertex J one zero one zero ≐ pole J := by
-  have he : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (vertexNumerator J one zero one zero)
-      (code (⟨one,one*anchor J⟩ : ZT n) (⟨zero,zero⟩ : ZT n)) := by
-    apply GaussianRootAlgebra.equal_of_values
-    · simp only [vertexNumerator, eval_re_code]
-    · simp only [vertexNumerator, eval_im_code]
-      simp only [ZT.toZ]
-      ipra_lc
-  exact canonical_unique _ _ (code (⟨one,one*anchor J⟩ : ZT n) (⟨zero,zero⟩ : ZT n)) one
+theorem pole_vertex (J : PTm n) : Γ ⊢[PRAAx] centeredVertex J one zero one zero ≐ pole J :=
+  canonical_unique _ _ (code (⟨one,one*anchor J⟩ : ZT n) (⟨zero,zero⟩ : ZT n)) one
     (canonical_pair _ _ (normalize_well_formed _ _ (le_refl one))
       (normalize_well_formed _ _ (le_refl one)))
     (PrincipalPoleContourGuards.pole_canonical J) (le_refl one)
-    (represents_congr (.eqRefl _) he (.eqRefl _)
-      (centered_vertex_represents J one zero one zero (le_refl one)))
+    (represents_congr (.eqRefl _)
+      (by
+        apply GaussianRootAlgebra.equal_of_values
+        · simp only [vertexNumerator, eval_re_code]
+        · simp only [vertexNumerator, eval_im_code]; simp only [ZT.toZ]; ipra_lc)
+      (.eqRefl _) (centered_vertex_represents J one zero one zero (le_refl one)))
     (PrincipalPoleContourGuards.pole_represents J)
 
 /-- The chart form `r0 + 1` of the pole coordinate is `PrincipalPoleContourGuards.pole J`. -/
@@ -243,8 +219,7 @@ theorem sub_sub_one (z r : PTm n) : Γ ⊢[PRAAx] qsub (qsub z r) qone ≐ qsub 
 /-- **`s − 1` in the chart**: `chartPoint (chartOrigin J) z − 1 ≐ z − pole J`. -/
 theorem chart_shift (J z : PTm n) :
     Γ ⊢[PRAAx] qsub (chartPoint (chartOrigin J) z) qone ≐ qsub z (pole J) :=
-  (show Γ ⊢[PRAAx] qsub (chartPoint (chartOrigin J) z) qone ≐ qsub z (chartOne (chartOrigin J)) from
-    sub_sub_one z (chartOrigin J)).eqTrans (qsub_congr (.eqRefl z) (pole_chart_one J))
+  (sub_sub_one z (chartOrigin J)).eqTrans (qsub_congr (.eqRefl z) (pole_chart_one J))
 
 #print axioms chart_vertex_point
 #print axioms chart_point_inverse
