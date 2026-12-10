@@ -84,28 +84,13 @@ private theorem expanded_prefix_succ (F H m c x j r : PTm n) (hr : Γ ⊢[PRAAx]
   let U := scalarData A C r zero
   let V := scalarData B D r zero
   have earlier : Γ ⊢[PRAAx] sum scalarBody j U ≐ sum scalarBody j V := by
-    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    let Δ := lt (var 0) (Syn.shift j) :: Γ.map Fm.shift
-    let F' := Syn.shift F
-    let H' := Syn.shift H
-    let m' := Syn.shift m
-    let c' := Syn.shift c
-    let x' := Syn.shift x
-    let j' := Syn.shift j
-    let r' := Syn.shift r
-    let k : PTm (n+1) := var 0
-    let W' := values H' (succ j') x'
-    let Z' := values H' j' x'
-    have rr : Δ ⊢[PRAAx] lt r' m' := (Order.shift_lt hr).wk
-    have kk : Δ ⊢[PRAAx] lt k j' := Prf.hyp0
-    have kk' : Δ ⊢[PRAAx] lt k (succ j') := le_trans kk (le_succ_self _)
-    have e := orbit_shift_index (Γ := Δ) F' m' c' x' r' (orbit_shift_exponent j' k kk)
-    have weights := (values_lookup (Γ := Δ) H' (succ j') x' k kk').eqTrans (values_lookup H' j' x' k kk).eqSymm
-    have low := weighted_term_at (Γ := Δ) F' m' c' x' (succ j') zero W' r' k rr kk'
-    have high := weighted_term_at (Γ := Δ) F' m' c' x' j' one Z' r' k rr kk
-    simpa only [Δ,A,B,C,D,U,V,F',H',m',c',x',j',r',k,W',Z',Syn.shift,subst_scalarData,subst_values,
-      subst_orbitTable,subst_column,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
-      low.eqTrans ((qmul_congr e weights).eqTrans high.eqSymm)
+    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [kk] with [rr := hr] using [A, B, C, D, U, V]
+    have kk' := le_trans kk (le_succ_self _)
+    exact (weighted_term_at _ _ _ _ _ zero _ _ (var 0) rr kk').eqTrans
+      ((qmul_congr (orbit_shift_index _ _ _ _ _ (orbit_shift_exponent _ (var 0) kk))
+        ((values_lookup _ _ _ (var 0) kk').eqTrans (values_lookup _ _ _ (var 0) kk).eqSymm)).eqTrans
+        (weighted_term_at _ _ _ _ _ one _ _ (var 0) rr kk).eqSymm)
   have last : Γ ⊢[PRAAx] inst2 scalarBody j U ≐ injectValue (evaluate (entry H j) x) m r := by
     have idx : Γ ⊢[PRAAx] zero+slot (succ j) j ≐ zero := by
       unfold slot
@@ -139,12 +124,7 @@ private theorem agreement_at (F H m a c L x j r : PTm n)
     (h : Γ ⊢[PRAAx] agreement F H m a c L x j) (hj : Γ ⊢[PRAAx] le j L)
     (hr : Γ ⊢[PRAAx] lt r m) : Γ ⊢[PRAAx] entry (values (stage F H m a c j) m x) r ≐
       cell (prefixOrbit F H m c j x) r zero := by
-  have gate : Γ ⊢[PRAAx] lt r m ⟶ entry (values (stage F H m a c j) m x) r ≐
-      cell (prefixOrbit F H m c j x) r zero := by
-    simpa only [agreement,Fm.subst_imp,Fm.subst_eq,subst_lt,subst_cell,subst_entry,subst_stage,
-      subst_values,subst_prefixOrbit,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift,
-      ConciseIPRA.PTm.subst_zero] using (Prf.impE h hj).allE r
-  exact .impE gate hr
+  ipra_elim (Prf.impE h hj) at r with [hr] using [agreement]
 
 private theorem agreement_zero (F H m a c x r : PTm n) (hr : Γ ⊢[PRAAx] lt r m) : Γ ⊢[PRAAx]
     entry (values (stage F H m a c zero) m x) r ≐ cell (prefixOrbit F H m c zero x) r zero := by
@@ -168,26 +148,11 @@ private theorem agreement_step (F H m a c L x j r : PTm n)
   have dot : Γ ⊢[PRAAx] scalarDot T V m r zero ≐ scalarDot T W m r zero := by
     unfold scalarDot
     refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
-    ipra_enter [hin] with [hs := h] using [subst_agreement]
-    let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-    let F' := Syn.shift F
-    let H' := Syn.shift H
-    let m' := Syn.shift m
-    let a' := Syn.shift a
-    let c' := Syn.shift c
-    let L' := Syn.shift L
-    let x' := Syn.shift x
-    let j' := Syn.shift j
-    let V' := column (values (stage F' H' m' a' c' j') m' x') m'
-    let W' := prefixOrbit F' H' m' c' j' x'
-    have jj : Δ ⊢[PRAAx] le j' L' := le_trans (le_succ_self _) (Order.shift_lt hj).wk
-    have e := (column_lookup (Γ := Δ) (values (stage F' H' m' a' c' j') m' x') m' (var 0) Prf.hyp0).eqTrans
-      (agreement_at F' H' m' a' c' L' x' j' (var 0) hs jj Prf.hyp0)
-    simpa only [Δ,F',H',m',a',c',x',j',V,V',W,W',Syn.shift,subst_scalarData,subst_column,
-      subst_values,subst_stage,subst_prefixOrbit,ConciseIPRA.PTm.subst_zero] using
-      (scalar_body_at (Γ := Δ) (Syn.shift T) V' (Syn.shift r) zero (var 0)).eqTrans
-        ((qmul_congr (.eqRefl _) e).eqTrans
-          (scalar_body_at (Syn.shift T) W' (Syn.shift r) zero (var 0)).eqSymm)
+    ipra_enter [hin] with [hs := h, jj := le_trans (le_succ_self _) hj] using [V, W, subst_agreement]
+    exact (scalar_body_at (Syn.shift T) _ (Syn.shift r) zero (var 0)).eqTrans
+      ((qmul_congr (.eqRefl _) ((column_lookup _ _ (var 0) hin).eqTrans
+        (agreement_at _ _ _ _ _ _ _ _ (var 0) hs jj hin))).eqTrans
+        (scalar_body_at (Syn.shift T) _ (Syn.shift r) zero (var 0)).eqSymm)
   exact (horner_stage_succ F H m a c j x r hm hF (row_shape_at _ _ _ _ hH hj) hr).eqTrans
     ((qadd_congr (dot.eqTrans (weighted_succ F m c x j zero (values H j x) r hm hF hr).eqSymm)
       (.eqRefl _)).eqTrans (expanded_prefix_succ F H m c x j r hr).eqSymm)
@@ -202,45 +167,23 @@ theorem actual_prefix_orbit (F H m a c L x j r : PTm n)
     rw [← agreement_formula]
     refine LeanProofs.IPRA.Foundations.BoundedSyntaxInduction.induction A ?_ ?_
     · simp only [A,agreement_formula,subst_agreement,Syn.subst_inst_shift,Syn.subst_var,Syn.inst_zero]
-      refine .impI (.allI (.impI ?_))
-      let E := lt (var 0) (Syn.shift m) :: (le zero L :: Γ).map Fm.shift
-      simpa only [E,Syn.shift,subst_entry,subst_values,subst_stage,subst_cell,subst_prefixOrbit,
-        ConciseIPRA.PTm.subst_zero] using
-        agreement_zero (Γ := E) (Syn.shift F) (Syn.shift H) (Syn.shift m) (Syn.shift a) (Syn.shift c)
-          (Syn.shift x) (var 0) Prf.hyp0
+      ipra_enter [_h0, hin] using [agreement]
+      exact agreement_zero _ _ _ _ _ _ (var 0) hin
     · simp only [A,agreement_formula,subst_agreement,subst_repl_shift,Syn.subst_var,Syn.repl_zero]
-      let IH := agreement (Syn.shift F) (Syn.shift H) (Syn.shift m) (Syn.shift a) (Syn.shift c) (Syn.shift L) (Syn.shift x) (var 0)
-      let Δ := le (succ (var 0)) (Syn.shift L) :: IH :: Γ.map Fm.shift
-      refine .impI (.allI (.impI ?_))
-      let F' := Syn.shift (Syn.shift F)
-      let H' := Syn.shift (Syn.shift H)
-      let m' := Syn.shift (Syn.shift m)
-      let a' := Syn.shift (Syn.shift a)
-      let c' := Syn.shift (Syn.shift c)
-      let L' := Syn.shift (Syn.shift L)
-      let x' := Syn.shift (Syn.shift x)
-      let E := lt (var 0) m' :: Δ.map Fm.shift
-      have ih : E ⊢[PRAAx] agreement F' H' m' a' c' L' x' (var 1) := by
-        have h : Δ ⊢[PRAAx] IH := Prf.hyp1
-        simpa only [E,IH,F',H',m',a',c',L',x',Fm.shift,subst_agreement,Syn.shift,Syn.subst_var,
-          Fin.succ_zero_eq_one] using h.shift.wk
-      have kk : E ⊢[PRAAx] lt (var 1) L' := by
-        have k : Δ ⊢[PRAAx] lt (var 0) (Syn.shift L) := Prf.hyp0
-        simpa only [E, L', Syn.shift, subst_lt, Syn.subst_var, Fin.succ_zero_eq_one] using (Order.shift_lt k).wk
-      have mm : E ⊢[PRAAx] le one m' := by
-        have mh : Δ ⊢[PRAAx] le one (Syn.shift m) := by simpa [Δ,Fm.shift,Syn.shift] using hm.shift.wk.wk
-        simpa [E,m',Fm.shift,Syn.shift] using mh.shift.wk
-      have ff : E ⊢[PRAAx] rowShape F' m' c' := by
-        have fh : Δ ⊢[PRAAx] rowShape (Syn.shift F) (Syn.shift m) (Syn.shift c) := by
-          simpa only [Δ,Fm.shift,Syn.shift,subst_rowShape] using hF.shift.wk.wk
-        simpa only [E,F',m',c',Fm.shift,Syn.shift,subst_rowShape] using fh.shift.wk
-      have gg : E ⊢[PRAAx] rowShape H' L' a' := by
-        have gh : Δ ⊢[PRAAx] rowShape (Syn.shift H) (Syn.shift L) (Syn.shift a) := by
-          simpa only [Δ,Fm.shift,Syn.shift,subst_rowShape] using hH.shift.wk.wk
-        simpa only [E,H',L',a',Fm.shift,Syn.shift,subst_rowShape] using gh.shift.wk
-      simpa only [E,Δ,IH,F',H',m',a',c',L',x',Syn.shift,subst_cell,subst_entry,subst_values,subst_stage,
-        subst_prefixOrbit,ConciseIPRA.PTm.subst_zero,ConciseIPRA.PTm.subst_succ,Syn.subst_var,Fin.succ_zero_eq_one] using
-        agreement_step (Γ := E) _ _ _ _ _ _ _ (var 1) (var 0) mm ff gg kk Prf.hyp0 ih
+      refine .impI ?_
+      let Δ := le (succ (var 0)) (Syn.shift L) :: agreement (Syn.shift F) (Syn.shift H) (Syn.shift m)
+        (Syn.shift a) (Syn.shift c) (Syn.shift L) (Syn.shift x) (var 0) :: Γ.map Fm.shift
+      have hm' : Δ ⊢[PRAAx] le one (Syn.shift m) := by simpa [Δ, Fm.shift, Syn.shift] using hm.shift.wk.wk
+      have hF' : Δ ⊢[PRAAx] rowShape (Syn.shift F) (Syn.shift m) (Syn.shift c) := by
+        simpa [Δ, Fm.shift, Syn.shift] using hF.shift.wk.wk
+      have hH' : Δ ⊢[PRAAx] rowShape (Syn.shift H) (Syn.shift L) (Syn.shift a) := by
+        simpa [Δ, Fm.shift, Syn.shift] using hH.shift.wk.wk
+      have kk0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift L) := Prf.hyp0
+      have ih0 : Δ ⊢[PRAAx] agreement (Syn.shift F) (Syn.shift H) (Syn.shift m)
+          (Syn.shift a) (Syn.shift c) (Syn.shift L) (Syn.shift x) (var 0) := Prf.hyp1
+      ipra_enter [hin] with [kk := kk0, ih := ih0, mm := hm', ff := hF', gg := hH'] using
+        [Δ, subst_agreement, subst_rowShape]
+      exact agreement_step _ _ _ _ _ _ _ (var 1) (var 0) mm ff gg kk hin ih
   have h : Γ ⊢[PRAAx] agreement F H m a c L x j := by
     simpa only [subst_agreement,Syn.subst_inst_shift,Syn.subst_var,Syn.inst_zero] using all.allE j
   exact agreement_at F H m a c L x j r h hj hr

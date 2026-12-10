@@ -87,29 +87,13 @@ private theorem one_column (F m c x j L r P Q N M k : PTm n) : Γ ⊢[PRAAx]
   let Y := GaussianRationalPolynomialProduct.data P Q M k
   unfold column GaussianRationalPolynomialProduct.coefficient
   refine (GaussianRationalFiniteSum.sum_congr_bounded (columnBody contributionGrid)
-    (multiplyBody contributionBody) N (pairT k Z) (pairT A Y) (.allI (.impI ?_))).eqTrans
+    (multiplyBody contributionBody) N (pairT k Z) (pairT A Y) ?_).eqTrans
       (sum_multiply contributionBody A N Y)
-  let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  let F' := Syn.shift F
-  let m' := Syn.shift m
-  let c' := Syn.shift c
-  let x' := Syn.shift x
-  let j' := Syn.shift j
-  let L' := Syn.shift L
-  let r' := Syn.shift r
-  let P' := Syn.shift P
-  let Q' := Syn.shift Q
-  let M' := Syn.shift M
-  let k' := Syn.shift k
-  let i : PTm (n+1) := var 0
-  let A' := exponentValue F' m' c' x' j' L' r' k'
-  let Y' := GaussianRationalPolynomialProduct.data P' Q' M' k'
-  have low := (column_entry (Γ := Δ) contributionGrid i k' (datum F' m' c' x' j' L' r' P' Q' M')).eqTrans
-    (grid_term_at F' m' c' x' j' L' r' P' Q' M' i k')
-  have high := (multiply_body_at (Γ := Δ) contributionBody A' i Y').eqTrans
-    (qmul_congr (.eqRefl _) (contribution_body_at P' Q' M' k' i))
-  simpa only [Δ,Z,A,Y,F',m',c',x',j',L',r',P',Q',M',k',i,A',Y',Syn.shift,subst_pairT,subst_datum,
-    subst_exponentValue,GaussianRationalPolynomialProduct.subst_data] using low.eqTrans high.eqSymm
+  ipra_enter [_hi] using [Z, A, Y]
+  rw [← GaussianRationalFubini.column_body_at]
+  exact ((column_entry contributionGrid (var 0) _ _).eqTrans (grid_term_at _ _ _ _ _ _ _ _ _ _ (var 0) _)).eqTrans
+    ((multiply_body_at contributionBody _ (var 0) _).eqTrans
+      (qmul_congr (.eqRefl _) (contribution_body_at _ _ _ _ (var 0)))).eqSymm
 
 /-- The original convolution, with each contribution grouped by the
 original coefficient of the first factor. -/
@@ -125,32 +109,13 @@ theorem product_orbit_exchange (F m c x j r P Q N M : PTm n) (hr : Γ ⊢[PRAAx]
   have e : Γ ⊢[PRAAx] scalarDot (GaussianMonicShiftedOrbit.orbitTable F m c x L j)
       (GaussianMonicCompanionAction.column C L) L r zero ≐ columnFirst contributionGrid (succ N) L X := by
     unfold scalarDot columnFirst
-    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    let Δ := lt (var 0) (Syn.shift L) :: Γ.map Fm.shift
-    let F' := Syn.shift F
-    let m' := Syn.shift m
-    let c' := Syn.shift c
-    let x' := Syn.shift x
-    let j' := Syn.shift j
-    let r' := Syn.shift r
-    let P' := Syn.shift P
-    let Q' := Syn.shift Q
-    let N' := Syn.shift N
-    let M' := Syn.shift M
-    let L' := succ (N'+M')
-    let X' := datum F' m' c' x' j' L' r' P' Q' M'
-    let C' := product P' Q' N' M'
-    let k : PTm (n+1) := var 0
-    have kk : Δ ⊢[PRAAx] lt k L' := by
-      simpa only [Δ,L,L',N',M',k,Syn.shift,PTm.subst_add,ConciseIPRA.PTm.subst_succ] using
-        (Prf.hyp0 : Δ ⊢[PRAAx] lt k (Syn.shift L))
-    have low := (weighted_term_at (Γ := Δ) F' m' c' x' L' j' C' r' k (Order.shift_lt hr).wk kk).eqTrans
-      (qmul_congr (.eqRefl _) (product_lookup P' Q' N' M' k (Order.le_of_lt_succ kk)))
-    have high := (column_sum_at (Γ := Δ) contributionGrid k (succ N') X').eqTrans
-      (one_column F' m' c' x' j' L' r' P' Q' (succ N') M' k)
-    simpa only [Δ,L,X,C,F',m',c',x',j',r',P',Q',N',M',L',X',C',k,Syn.shift,subst_pairT,subst_datum,
-      subst_scalarData,subst_orbitTable,subst_column,subst_product,PTm.subst_add,ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero] using low.eqTrans high.eqSymm
+    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [kk] with [rr := hr] using [L, X, C]
+    rw [← GaussianRationalFubini.column_sum_body_at]
+    exact ((weighted_term_at _ _ _ _ _ _ _ _ (var 0) rr kk).eqTrans
+      (qmul_congr (.eqRefl _) (product_lookup _ _ _ _ (var 0) (Order.le_of_lt_succ kk)))).eqTrans
+      ((column_sum_at contributionGrid (var 0) _ _).eqTrans
+        (one_column _ _ _ _ _ _ _ _ _ _ _ (var 0))).eqSymm
   exact (weighted_cell F m c x L j C r hr).eqTrans
     (e.eqTrans (GaussianRationalFubini.fubini contributionGrid (succ N) L X).eqSymm)
 
@@ -237,64 +202,25 @@ theorem grouped_row (F m c x j r P Q N M i : PTm n)
     exact (congrSucc (congrAdd e (.eqRefl _))).eqTrans (by dsimp [S,t]; ipra_ring)
   have before : Γ ⊢[PRAAx] sum b i Z ≐ qzero := by
     apply sum_zero_of_terms
-    refine .allI (.impI ?_)
-    let Δ := lt (var 0) (Syn.shift i) :: Γ.map Fm.shift
-    let X' := datum (Syn.shift F) (Syn.shift m) (Syn.shift c) (Syn.shift x) (Syn.shift j)
-      (succ (Syn.shift N+Syn.shift M)) (Syn.shift r) (Syn.shift P) (Syn.shift Q) (Syn.shift M)
-    have e := (row_entry (Γ := Δ) contributionGrid (Syn.shift i) (var 0) X').eqTrans
-      ((grid_term_at _ _ _ _ _ _ _ _ _ _ _ _).eqTrans
-        (contribution_left_zero _ _ _ _ _ _ _ _ _ _ _ _ Prf.hyp0))
-    simpa only [Δ,X',Z,X,L,b,Syn.shift,subst_datum,subst_pairT,subst_qzero,PTm.subst_add,
-      ConciseIPRA.PTm.subst_succ] using e
+    ipra_enter [hk] using [Z, X, L, b]
+    rw [← GaussianRationalFubini.row_body_at]
+    exact (row_entry contributionGrid _ (var 0) _).eqTrans
+      ((grid_term_at _ _ _ _ _ _ _ _ _ _ _ (var 0)).eqTrans
+        (contribution_left_zero _ _ _ _ _ _ _ _ _ _ _ (var 0) hk))
   have after : Γ ⊢[PRAAx] sum (offB a) t (pairT S Y) ≐ qzero := by
     apply sum_zero_of_terms
-    refine .allI (.impI ?_)
-    let Δ := lt (var 0) (Syn.shift t) :: Γ.map Fm.shift
-    let X' := datum (Syn.shift F) (Syn.shift m) (Syn.shift c) (Syn.shift x) (Syn.shift j)
-      (succ (Syn.shift N+Syn.shift M)) (Syn.shift r) (Syn.shift P) (Syn.shift Q) (Syn.shift M)
-    let Z' := pairT (Syn.shift i) X'
-    let Y' := pairT (Syn.shift i) Z'
-    let k : PTm (n+1) := var 0
-    have e := (offset_at (Γ := Δ) a (succ (Syn.shift M)) k Y').eqTrans
-      ((row_at_offset (Syn.shift F) (Syn.shift m) (Syn.shift c) (Syn.shift x) (Syn.shift j)
-          (succ (Syn.shift N+Syn.shift M)) (Syn.shift r) (Syn.shift P) (Syn.shift Q) (Syn.shift M)
-          (Syn.shift i) (Syn.shift i) (succ (Syn.shift M)+k)).eqTrans
-        (contribution_right_zero _ _ _ _ _ _ _ _ _ _ _ _))
-    simpa only [Δ,Z',X',Y',k,Syn.shift,S,Y,Z,X,L,subst_datum,subst_pairT,subst_qzero,PTm.subst_add,
-      ConciseIPRA.PTm.subst_succ] using e
+    ipra_enter [_hk] using [S, Y, Z, X, L]
+    exact (offset_at a _ (var 0) _).eqTrans
+      ((row_at_offset _ _ _ _ _ _ _ _ _ _ _ _ (succ (Syn.shift M) + var 0)).eqTrans
+        (contribution_right_zero _ _ _ _ _ _ _ _ _ _ _ (var 0)))
   have middle : Γ ⊢[PRAAx] sum a S Y ≐ qmul (entry P i) (sum scalarBody S U) := by
     refine (GaussianRationalFiniteSum.sum_congr_bounded a (multiplyBody scalarBody) S Y
-      (pairT (entry P i) U) (.allI (.impI ?_))).eqTrans (sum_multiply scalarBody (entry P i) S U)
-    let Δ := lt (var 0) (Syn.shift S) :: Γ.map Fm.shift
-    let F' := Syn.shift F
-    let m' := Syn.shift m
-    let c' := Syn.shift c
-    let x' := Syn.shift x
-    let j' := Syn.shift j
-    let r' := Syn.shift r
-    let P' := Syn.shift P
-    let Q' := Syn.shift Q
-    let N' := Syn.shift N
-    let M' := Syn.shift M
-    let i' := Syn.shift i
-    let k : PTm (n+1) := var 0
-    let S' := succ M'
-    let L' := succ (N'+M')
-    let J' := j'+slot (succ N') i'
-    let A' := GaussianMonicShiftedOrbit.orbitTable F' m' c' x' S' J'
-    let C' := GaussianMonicCompanionAction.column Q' S'
-    let U' := scalarData A' C' r' zero
-    have ii : Δ ⊢[PRAAx] lt i' (succ N') := by
-      simpa only [Δ,i',N',Fm.shift,Syn.shift,subst_lt,ConciseIPRA.PTm.subst_succ] using hi.shift.wk
-    have kk : Δ ⊢[PRAAx] lt k S' := by
-      simpa only [Δ,k,S,S',M',Syn.shift,ConciseIPRA.PTm.subst_succ] using (Prf.hyp0 : Δ ⊢[PRAAx] lt k (Syn.shift S))
-    have e := (row_at_offset (Γ := Δ) F' m' c' x' j' L' r' P' Q' M' i' i' k).eqTrans
-      (contribution_middle F' m' c' x' j' r' P' Q' N' M' i' k ii kk)
-    have h := (multiply_body_at (Γ := Δ) scalarBody (entry P' i') k U').eqTrans
-      (qmul_congr (.eqRefl _) (weighted_term_at F' m' c' x' S' J' Q' r' k (Order.shift_lt hr).wk kk))
-    simpa only [Δ,A',C',U',S',L',J',F',m',c',x',j',r',P',Q',N',M',i',k,U,A,C,S,L,J,Y,Z,X,
-      Syn.shift,subst_datum,subst_pairT,subst_scalarData,subst_orbitTable,subst_column,subst_entry,
-      subst_slot,PTm.subst_add,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using e.eqTrans h.eqSymm
+      (pairT (entry P i) U) ?_).eqTrans (sum_multiply scalarBody (entry P i) S U)
+    ipra_enter [kk] with [ii := hi, rr := hr] using [U, A, C, S, L, J, Y, Z, X]
+    exact ((row_at_offset _ _ _ _ _ _ _ _ _ _ _ _ (var 0)).eqTrans
+      (contribution_middle _ _ _ _ _ _ _ _ _ _ _ (var 0) ii kk)).eqTrans
+      ((multiply_body_at scalarBody _ (var 0) _).eqTrans
+        (qmul_congr (.eqRefl _) (weighted_term_at _ _ _ _ _ _ _ _ (var 0) rr kk))).eqSymm
   have left := (sum_index_congr (Γ := Γ) b cut (.eqRefl Z)).eqTrans
     (GaussianRationalMatrixFiniteSums.sum_split b i (S+t) Z)
   have right := (GaussianRationalMatrixFiniteSums.sum_split (Γ := Γ) a S t Y).eqTrans
@@ -341,26 +267,12 @@ theorem product_weighted_orbit (F m c x j r P Q N M : PTm n) (hr : Γ ⊢[PRAAx]
     cell (weighted F m c x (succ (N+M)) j (product P Q N M)) r zero ≐ shiftedSum F m c x j r P Q N M := by
   refine (product_orbit_exchange F m c x j r P Q N M hr).eqTrans ?_
   unfold groupedOrbit rowFirst shiftedSum
-  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-  let Δ := lt (var 0) (succ (Syn.shift N)) :: Γ.map Fm.shift
-  let F' := Syn.shift F
-  let m' := Syn.shift m
-  let c' := Syn.shift c
-  let x' := Syn.shift x
-  let j' := Syn.shift j
-  let r' := Syn.shift r
-  let P' := Syn.shift P
-  let Q' := Syn.shift Q
-  let N' := Syn.shift N
-  let M' := Syn.shift M
-  let L' := succ (N'+M')
-  let i : PTm (n+1) := var 0
-  let X' := datum F' m' c' x' j' L' r' P' Q' M'
-  have e := (row_sum_at (Γ := Δ) contributionGrid i L' X').eqTrans
-    (grouped_row F' m' c' x' j' r' P' Q' N' M' i (Order.shift_lt hr).wk Prf.hyp0)
-  simpa only [Δ,F',m',c',x',j',r',P',Q',N',M',L',i,X',Syn.shift,subst_datum,subst_pairT,
-    PTm.subst_add,ConciseIPRA.PTm.subst_succ] using
-    e.eqTrans (shifted_term_at F' m' c' x' j' N' r' P' Q' M' i).eqSymm
+  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
+  ipra_enter [hi] with [rr := hr]
+  rw [← GaussianRationalFubini.row_sum_body_at]
+  exact ((row_sum_at contributionGrid (var 0) _ _).eqTrans
+    (grouped_row _ _ _ _ _ _ _ _ _ _ (var 0) rr hi)).eqTrans
+    (shifted_term_at _ _ _ _ _ _ _ _ _ _ (var 0)).eqSymm
 
 theorem actual_product_weighted_orbit_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 10
     (lt (var 5) (var 1) ⟶

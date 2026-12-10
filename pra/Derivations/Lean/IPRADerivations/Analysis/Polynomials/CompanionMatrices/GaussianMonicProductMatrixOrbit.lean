@@ -92,27 +92,12 @@ private theorem dot_left_row (F G m a c x r k : PTm n)
   let D := GaussianMonicShiftedOrbit.orbitTable F m c x m k
   have dot : Γ ⊢[PRAAx] scalarDot A B m zero k ≐ scalarDot D (column P m) m r₀ zero := by
     unfold scalarDot
-    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-    let F' := Syn.shift F
-    let G' := Syn.shift G
-    let m' := Syn.shift m
-    let c' := Syn.shift c
-    let x' := Syn.shift x
-    let r' := Syn.shift r
-    let k' := Syn.shift k
-    let P' := values G' m' x'
-    let A' := coefficientRow P' m'
-    let B' := orbitGrid F' m' c' x' r'
-    let i : PTm (n+1) := var 0
-    have low := (scalar_body_at (Γ := Δ) A' B' zero k' i).eqTrans
-      ((qmul_congr (coefficient_row_at P' m' i Prf.hyp0)
-        (orbit_grid_at F' m' c' x' r' i k' Prf.hyp0 (Order.shift_lt hk).wk)).eqTrans (qmul_commutative _ _))
-    have high := weighted_term_at (Γ := Δ) F' m' c' x' m' k' P' (slot m' r') i
-      (slot_range _ _ (Order.shift_lt hr).wk) Prf.hyp0
-    simpa only [Δ,F',G',m',c',x',r',k',P',A',B',i,P,A,B,D,r₀,Syn.shift,subst_scalarData,subst_values,
-      subst_coefficientRow,subst_orbitGrid,subst_column,subst_orbitTable,subst_slot,ConciseIPRA.PTm.subst_zero] using
-      low.eqTrans high.eqSymm
+    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [hi] with [kk := hk, rr := hr] using [P, A, B, D, r₀]
+    exact ((scalar_body_at _ _ zero _ (var 0)).eqTrans
+      ((qmul_congr (coefficient_row_at _ _ (var 0) hi) (orbit_grid_at _ _ _ _ _ (var 0) _ hi kk)).eqTrans
+        (qmul_commutative _ _))).eqTrans
+      (weighted_term_at _ _ _ _ _ _ _ (slot _ _) (var 0) (slot_range _ _ rr) hi).eqSymm
   exact (right_map_cell A B one m m zero k (le_refl one) hk).eqTrans
     (dot.eqTrans ((weighted_cell F m c x m k P r₀ (slot_range _ _ hr)).eqSymm.eqTrans
       ((literal_stage_coordinates F G m a c x k r₀ hm hF hG (slot_range _ _ hr)).eqSymm.eqTrans
@@ -140,35 +125,16 @@ theorem dot_right_stage (F H m b c x r i j : PTm n)
   have dot : Γ ⊢[PRAAx] sum (reverseBody scalarBody) m (GaussianRationalFiniteSumReversal.data m S) ≐
       scalarDot D (column V m) m (slot m r) zero := by
     unfold scalarDot
-    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-    let F' := Syn.shift F
-    let H' := Syn.shift H
-    let m' := Syn.shift m
-    let b' := Syn.shift b
-    let c' := Syn.shift c
-    let x' := Syn.shift x
-    let r' := Syn.shift r
-    let i' := Syn.shift i
-    let j' := Syn.shift j
-    let P' := orbitGrid F' m' c' x' r'
-    let Q' := sourceMatrix F' H' m' b' c' x'
-    let V' := values (stage F' H' m' b' c' j') m' x'
-    let k : PTm (n+1) := var 0
-    have kk : Δ ⊢[PRAAx] lt k m' := Prf.hyp0
-    have ix := slot_range (Γ := Δ) m' k kk
-    have e := (orbit_grid_at (Γ := Δ) F' m' c' x' r' i' (slot m' k) (Order.shift_lt hi).wk ix).eqTrans
-      (orbit_add_swap F' m' c' x' r' i' k)
-    have d := (multiplication_matrix_cell (Γ := Δ) F' H' m' b' c' x' (slot m' k) j' ix (Order.shift_lt hj).wk).eqTrans
-      (entry_congr (.eqRefl V') (slot_complement m' k kk))
-    have low := (reverse_body_at (Γ := Δ) scalarBody k m' (scalarData P' Q' i' j')).eqTrans
-      ((scalar_body_at P' Q' i' j' (slot m' k)).eqTrans (qmul_congr e d))
-    have high := weighted_term_at (Γ := Δ) F' m' c' x' m' (slot m' i') V' (slot m' r') k
-      (slot_range _ _ (Order.shift_lt hr).wk) kk
-    simpa only [Δ,F',H',m',b',c',x',r',i',j',P',Q',V',k,P,Q,V,S,D,Syn.shift,
-      GaussianRationalFiniteSumReversal.data,subst_pairT,subst_scalarData,subst_sourceMatrix,subst_orbitGrid,
-      subst_values,subst_stage,subst_orbitTable,subst_column,subst_slot,ConciseIPRA.PTm.subst_zero] using
-      low.eqTrans high.eqSymm
+    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [kk] with [ii := hi, jj := hj, rr := hr] using
+      [P, Q, V, S, D, GaussianRationalFiniteSumReversal.data]
+    have ix := slot_range _ (var 0) kk
+    exact ((reverse_body_at scalarBody (var 0) _ _).eqTrans
+      ((scalar_body_at _ _ _ _ (slot _ (var 0))).eqTrans
+        (qmul_congr ((orbit_grid_at _ _ _ _ _ _ (slot _ (var 0)) ii ix).eqTrans (orbit_add_swap _ _ _ _ _ _ (var 0)))
+          ((multiplication_matrix_cell _ _ _ _ _ _ (slot _ (var 0)) _ ix jj).eqTrans
+            (entry_congr (.eqRefl _) (slot_complement _ (var 0) kk)))))).eqTrans
+      (weighted_term_at _ _ _ _ _ _ _ (slot _ _) (var 0) (slot_range _ _ rr) kk).eqSymm
   exact (right_map_cell P Q m m m i j hi hj).eqTrans
     ((sum_reverse scalarBody m S).eqSymm.eqTrans (dot.eqTrans
       ((weighted_cell F m c x m (slot m i) V (slot m r) (slot_range _ _ hr)).eqSymm.eqTrans
@@ -214,60 +180,22 @@ theorem source_product_shifted_sum (F G H m a b c x r j : PTm n)
   have left : Γ ⊢[PRAAx] scalarDot V W m r j ≐ scalarDot Z W m zero j := by
     unfold scalarDot
     refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
-    ipra_enter [hin] with [mm := hm, ff := hF, gg := hG] using [subst_rowShape]
-    let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-    let F' := Syn.shift F
-    let G' := Syn.shift G
-    let H' := Syn.shift H
-    let m' := Syn.shift m
-    let a' := Syn.shift a
-    let b' := Syn.shift b
-    let c' := Syn.shift c
-    let x' := Syn.shift x
-    let r' := Syn.shift r
-    let j' := Syn.shift j
-    let V' := sourceMatrix F' G' m' a' c' x'
-    let W' := sourceMatrix F' H' m' b' c' x'
-    let Z' := rightMap (coefficientRow (values G' m' x') m') (orbitGrid F' m' c' x' r') one m' m'
-    have e := dot_left_row (Γ := Δ) F' G' m' a' c' x' r' (var 0) mm ff gg (Order.shift_lt hr).wk Prf.hyp0
-    simpa only [Δ,F',G',H',m',a',b',c',x',r',j',V',W',Z',V,W,Z,A,B,Syn.shift,subst_scalarData,
-      subst_sourceMatrix,subst_coefficientRow,subst_values,subst_orbitGrid,subst_rightMap,
-      one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
-      (scalar_body_at (Γ := Δ) V' W' r' j' (var 0)).eqTrans
-        ((qmul_congr e.eqSymm (.eqRefl _)).eqTrans (scalar_body_at Z' W' zero j' (var 0)).eqSymm)
+    ipra_enter [hin] with [mm := hm, ff := hF, gg := hG, rr := hr] using [V, W, Z, A, B, subst_rowShape]
+    exact (scalar_body_at _ _ _ _ (var 0)).eqTrans
+      ((qmul_congr (dot_left_row _ _ _ _ _ _ _ (var 0) mm ff gg rr hin).eqSymm (.eqRefl _)).eqTrans
+        (scalar_body_at _ _ zero _ (var 0)).eqSymm)
   have right : Γ ⊢[PRAAx] scalarDot A T m zero j ≐ shiftedSum F m c x j r₀ (values G m x) (values H m x) p p := by
     unfold scalarDot shiftedSum
     refine (sum_index_congr (Γ := Γ) scalarBody d.eqSymm (.eqRefl (scalarData A T zero j))).eqTrans ?_
     refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
-    ipra_enter [hin] with [mm := hm, ff := hF, hh := hH] using [subst_rowShape]
-    let Δ := lt (var 0) (Syn.shift (succ p)) :: Γ.map Fm.shift
-    let F' := Syn.shift F
-    let G' := Syn.shift G
-    let H' := Syn.shift H
-    let m' := Syn.shift m
-    let b' := Syn.shift b
-    let c' := Syn.shift c
-    let x' := Syn.shift x
-    let r' := Syn.shift r
-    let j' := Syn.shift j
-    let p' := pred m'
-    let A' := coefficientRow (values G' m' x') m'
-    let T' := rightMap (orbitGrid F' m' c' x' r') (sourceMatrix F' H' m' b' c' x') m' m' m'
-    let X' := datum F' m' c' x' j' p' (slot m' r') (values G' m' x') (values H' m' x') p'
-    have dd : Δ ⊢[PRAAx] succ p' ≐ m' := (Common.pos_of_one_le mm).eqSymm
-    have ii : Δ ⊢[PRAAx] lt (var 0) m' := by
-      apply lt_congr (.eqRefl _) dd
-      simpa only [Δ,p,p',m',Syn.shift,PTm.subst_pred,ConciseIPRA.PTm.subst_succ] using
-        (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift (succ p)))
-    have e := (dot_right_stage (Γ := Δ) F' H' m' b' c' x' r' (var 0) j' mm ff hh
-      (Order.shift_lt hr).wk ii (Order.shift_lt hj).wk).eqTrans
-      (with_full_dimension F' m' c' x' j' (slot m' r') (values H' m' x') (var 0) dd)
-    have low := (scalar_body_at (Γ := Δ) A' T' zero j' (var 0)).eqTrans
-      (qmul_congr (coefficient_row_at (values G' m' x') m' (var 0) ii) e)
-    have high := shifted_term_at (Γ := Δ) F' m' c' x' j' p' (slot m' r') (values G' m' x') (values H' m' x') p' (var 0)
-    simpa only [Δ,F',G',H',m',b',c',x',r',j',p',A',T',X',A,T,X,B,W,p,r₀,Syn.shift,subst_scalarData,
-      subst_coefficientRow,subst_values,subst_sourceMatrix,subst_orbitGrid,subst_rightMap,subst_datum,
-      subst_slot,PTm.subst_pred,ConciseIPRA.PTm.subst_zero,ConciseIPRA.PTm.subst_succ] using low.eqTrans high.eqSymm
+    ipra_enter [hin] with [mm := hm, ff := hF, hh := hH, rr := hr, jj := hj] using [A, T, X, B, W, p, r₀, subst_rowShape]
+    have dd := (Common.pos_of_one_le mm).eqSymm
+    have ii := lt_congr (.eqRefl (var 0)) dd hin
+    exact ((scalar_body_at _ _ zero _ (var 0)).eqTrans
+      (qmul_congr (coefficient_row_at _ _ (var 0) ii)
+        ((dot_right_stage _ _ _ _ _ _ _ (var 0) _ mm ff hh rr ii jj).eqTrans
+          (with_full_dimension _ _ _ _ _ (slot _ _) _ (var 0) dd)))).eqTrans
+      (shifted_term_at _ _ _ _ _ _ (slot _ _) _ _ _ (var 0)).eqSymm
   exact left.eqTrans ((right_map_cell Z W one m m zero j z hj).eqSymm.eqTrans
     ((right_map_assoc_at A B W one m m m zero j z hj).eqTrans
       ((right_map_cell A T one m m zero j z hj).eqTrans right)))
