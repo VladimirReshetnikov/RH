@@ -86,17 +86,15 @@ theorem disk_cap_mono (P R S A D A' D' : PTm n) (hD : Γ ⊢[PRAAx] le one D)
     (hD' : Γ ⊢[PRAAx] le one D') (hle : Γ ⊢[PRAAx] le (A*D') (A'*D))
     (h : Γ ⊢[PRAAx] diskCap P R S A D) : Γ ⊢[PRAAx] diskCap P R S A' D' := by
   unfold diskCap
-  ipra_enter [hz] with [hD, hD', hle, h] using [subst_diskCap]
+  ipra_enter [hz] with [hD, hD', hle, h]
   exact bounded_radius_mono _ _ _ _ _ hD hD' hle (disk_cap_at _ _ _ _ _ (var 0) h hz)
 
 theorem four_positive : Γ ⊢[PRAAx] le one (num 4 : PTm n) := by ipra_pos
 
-private theorem sixteen_positive : Γ ⊢[PRAAx] le one (num 16 : PTm n) := by ipra_pos
-
 /-- A point of the disk `|ζ| ≤ 10/16` is in the disk `|ζ| ≤ 3/4`. -/
 theorem wide_of_overlap (ζ : PTm n) (h : Γ ⊢[PRAAx] bounded ζ (num 10) (num 16)) :
     Γ ⊢[PRAAx] bounded ζ (num 3) (num 4) :=
-  bounded_radius_mono _ _ _ _ _ sixteen_positive four_positive (by ipra_le 8) h
+  bounded_radius_mono _ _ _ _ _ (by ipra_pos) four_positive (by ipra_le 8) h
 
 /-- `(N_u + N_t + M)·2F`: the numerator of the error `A/(e·2^(d+1))` of a model germ of degree `d`. -/
 abbrev modelRadius (Ru Rt F M : PTm n) : PTm n := (length Ru*(two*F)+length Rt*(two*F))+M*(two*F)
@@ -145,28 +143,25 @@ theorem mixed_overlap_point (K rb κ f r0 Ru Rt c c' m d d' e F M U V k v : PTm 
     Γ ⊢[PRAAx] distanceBounded
       (evaluate (modelChart K rb κ f r0 Ru Rt c' m d') (qmul (radiusPoint one (num 8)) v))
       (evaluate (modelChart K rb κ f r0 Ru Rt c m d)
-        (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v))) one (unit k) := by
-  have hden : Γ ⊢[PRAAx] le one (e*unit (succ d)) := positive_product _ _ he (unit_positive _)
-  have hden' : Γ ⊢[PRAAx] le one (e*unit (succ d')) := positive_product _ _ he (unit_positive _)
-  have hk := unit_positive (Γ := Γ) (succ k)
-  have hz : Γ ⊢[PRAAx] qadd c' (qmul m (qmul (radiusPoint one (num 8)) v)) ≐
-      qadd c (qmul m (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v))) :=
-    (qadd_congr hstep.eqSymm (.eqRefl _)).eqTrans (chart_point_shift c m v).eqSymm
-  have new := model_chart_error K rb κ f r0 Ru Rt c' m d' e F M U V (num 3) (num 4) _ he hF hd' hV
-    four_positive farU' farT' farB' hres hm reach (wide_of_overlap _ (new_point_bound v hv))
-  have old := model_chart_error K rb κ f r0 Ru Rt c m d e F M U V (num 3) (num 4) _ he hF hd hV
-    four_positive farU farT farB hres hm reach (wide_of_overlap _ (old_point_bound v hv))
-  have new1 := distance_radius_mono _ _ _ _ one (unit (succ k)) hden' hk
-    (le_congr (.eqRefl _) (one_mul _).eqSymm prec') new
-  have old1 := distance_radius_mono _ _ _ _ one (unit (succ k)) hden hk
-    (le_congr (.eqRefl _) (one_mul _).eqSymm prec) old
-  have halves : Γ ⊢[PRAAx] le ((one+one)*unit k) (one*unit (succ k)) :=
-    le_congr (show Γ ⊢[PRAAx] two*unit k ≐ (one+one)*unit k by ipra_ring)
-      ((one_mul _).eqTrans (unit_succ k)).eqSymm (le_refl (two*unit k))
-  exact distance_radius_mono _ _ (one+one) (unit (succ k)) one (unit k) hk (unit_positive k) halves
+        (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v))) one (unit k) :=
+  let hk := unit_positive (Γ := Γ) (succ k)
+  distance_radius_mono _ _ (one+one) (unit (succ k)) one (unit k) hk (unit_positive k)
+    (by have hu := natEq (unit_succ (Γ := Γ) k); ipra_le 0 with hu)
     (distance_triangle_same _ _ _ one one (unit (succ k)) hk
-      (distance_symmetric _ _ _ _ hk new1)
-      (distance_congr (weighted_sum_congr hz).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _) old1))
+      (distance_symmetric _ _ _ _ hk
+        (distance_radius_mono _ _ _ _ one (unit (succ k))
+          (positive_product _ _ he (unit_positive _)) hk
+          (le_congr (.eqRefl _) (one_mul _).eqSymm prec')
+          (model_chart_error K rb κ f r0 Ru Rt c' m d' e F M U V (num 3) (num 4) _ he hF hd' hV
+            four_positive farU' farT' farB' hres hm reach (wide_of_overlap _ (new_point_bound v hv)))))
+      (distance_congr
+        (weighted_sum_congr ((qadd_congr hstep.eqSymm (.eqRefl _)).eqTrans
+          (chart_point_shift c m v).eqSymm)).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
+        (distance_radius_mono _ _ _ _ one (unit (succ k))
+          (positive_product _ _ he (unit_positive _)) hk
+          (le_congr (.eqRefl _) (one_mul _).eqSymm prec)
+          (model_chart_error K rb κ f r0 Ru Rt c m d e F M U V (num 3) (num 4) _ he hF hd hV
+            four_positive farU farT farB hres hm reach (wide_of_overlap _ (old_point_bound v hv))))))
 
 /-- **The change of centre of the germs of the weighted model, for two degrees.** With
 `A = (N_u + N_t + M)·2F`: if the next centre is `c' = c + m/2`, both centres are at distance at
@@ -192,9 +187,7 @@ theorem mixed_overlap (K rb κ f r0 Ru Rt c c' m d d' e F M U V k : PTm n)
       (modelChart K rb κ f r0 Ru Rt c m d) k := by
   unfold chartOverlap
   ipra_enter [hv] with [he, hF, hd, hd', hV, farU, farT, farB, farU', farT', farB', hres, hstep,
-    hm, reach, prec, prec'] using [subst_length, subst_factorsApart, subst_lower, subst_qsub,
-    subst_bounded, subst_residue, subst_modelChart, subst_qadd, subst_qmul,
-    LogDerivGermOverlap.subst_half, PTm.subst_num, subst_unit, subst_radiusPoint]
+    hm, reach, prec, prec']
   exact mixed_overlap_point _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (var 0) he hF hd hd' hV farU farT
     farB farU' farT' farB' hres hstep hm reach prec prec' hv
 
@@ -205,9 +198,7 @@ def onStage (c : PTm 2) : PTm 3 := Syn.subst ![var 0, var 2] c
 
 theorem on_stage (c : PTm 2) (t p x : PTm n) : inst3 (onStage c) t p x = inst2 c t x := by
   simp only [onStage,inst3,inst2,Syn.subst_subst]
-  congr 1
-  funext k
-  fin_cases k <;> simp
+  congr 1; funext k; fin_cases k <;> simp
 
 /-- **The model charts along a path**, in the variables `(stage, demand, datum)`: the model data
 are read at the datum, the centre at the stage and the datum, the degree is the program `Dg`. -/
@@ -219,9 +210,8 @@ theorem model_program_at (K rb κ f r0 Ru Rt m : PTm 1) (c : PTm 2) (Dg : PTm 3)
     inst3 (modelProgram K rb κ f r0 Ru Rt m c Dg) t p x =
       modelChart (inst1 K x) (inst1 rb x) (inst1 κ x) (inst1 f x) (inst1 r0 x) (inst1 Ru x)
         (inst1 Rt x) (inst2 c t x) (inst1 m x) (inst3 Dg t p x) := by
-  have e1 : ∀ g : PTm 1, Syn.subst ![t,p,x] (onDatum g) = inst1 g x := fun g => on_datum g t p x
-  have e2 : Syn.subst ![t,p,x] (onStage c) = inst2 c t x := on_stage c t p x
-  simp only [modelProgram, inst3, subst_modelChart, e1, e2]
+  simp only [modelProgram, inst3, subst_modelChart]
+  simp only [← inst3.eq_1, on_datum, on_stage]
 
 /-! ### One stage of the chain -/
 
@@ -276,21 +266,20 @@ theorem model_side_stage (K rb κ f r0 Ru Rt m : PTm 1) (c : PTm 2) (Dg Aq : PTm
     (reach : Γ ⊢[PRAAx] le (U*num 3*(two*F)) (e*(V*num 4)))
     (body : Γ ⊢[PRAAx] modelStageBody K rb κ f r0 Ru Rt m c Dg Aq D e F M L t k x) :
     Γ ⊢[PRAAx] chartSide (modelProgram K rb κ f r0 Ru Rt m c Dg) Dg Aq D t k x := by
-  have far := body.andE₁
-  have far' := body.andE₂.andE₁
-  have hstep := body.andE₂.andE₂.andE₁
-  have capP := body.andE₂.andE₂.andE₂.andE₁
-  have hA := body.andE₂.andE₂.andE₂.andE₂.andE₁
-  have deg := body.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
-  have deg' := body.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂
+  let far := body.andE₁
+  let far' := body.andE₂.andE₁
+  let rest := body.andE₂.andE₂
+  let deg := rest.andE₂.andE₂.andE₂.andE₁
+  let deg' := rest.andE₂.andE₂.andE₂.andE₂
   unfold chartSide
   rw [model_program_at, model_program_at]
   exact .andI (model_chart_length _ _ _ _ _ _ _ _ _ _) (.andI (model_chart_length _ _ _ _ _ _ _ _ _ _)
     (.andI
-      (model_cap_unit _ _ _ _ _ _ _ _ _ _ e F M L U V _ he hF deg.andE₁ hV far hres capP hm reach hA)
+      (model_cap_unit _ _ _ _ _ _ _ _ _ _ e F M L U V _ he hF deg.andE₁ hV far hres
+        rest.andE₂.andE₁ hm reach rest.andE₂.andE₂.andE₁)
       (mixed_overlap _ _ _ _ _ _ _ _ _ _ _ _ e F M U V (k+two) he hF deg.andE₁ deg'.andE₁ hV
         far.andE₁ far.andE₂.andE₁ far.andE₂.andE₂ far'.andE₁ far'.andE₂.andE₁ far'.andE₂.andE₂ hres
-        hstep hm reach deg.andE₂ deg'.andE₂)))
+        rest.andE₁ hm reach deg.andE₂ deg'.andE₂)))
 
 #print axioms mixed_overlap
 #print axioms model_side_stage

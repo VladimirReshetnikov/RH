@@ -54,26 +54,19 @@ theorem chain_demand_at (Aw Aq : PTm 2) (N : PTm 1) (t k x : PTm n) :
     Γ ⊢[PRAAx] ap3 (chainDemand Aw Aq N) t k x ≐
       stepDemand (inst2 Aw t x+inst2 Aq t x) (inst1 N x) k := by
   have e := toPR_eq (Γ := Γ) (demandBody Aw Aq N) ![t,k,x]
-  have e1 : ∀ g : PTm 1, Syn.subst ![t,k,x] (onDatum g) = inst1 g x := fun g => on_datum g t k x
-  have e2 : ∀ g : PTm 2, Syn.subst ![t,k,x] (onStage g) = inst2 g t x := fun g => on_stage g t k x
-  have s : Syn.subst ![t,k,x] (demandBody Aw Aq N) =
-      stepDemand (inst2 Aw t x+inst2 Aq t x) (inst1 N x) k := by
-    simp [demandBody, subst_stepDemand, e1, e2]
-  rw [s] at e
-  exact e
+  simp [demandBody] at e
+  simpa only [ap3, chainDemand, demandBody, ← inst3.eq_1, on_datum, on_stage] using e
 
 /-- The clock of one stage holds on the explicit schedule. -/
 theorem clock_stage (Aw Aq : PTm 2) (N : PTm 1) (t k x : PTm n) :
     Γ ⊢[PRAAx] clockBody (onDatum N) (onStage Aw) (onStage Aq) (chainDemand Aw Aq N) t k x := by
-  unfold clockBody
-  rw [on_stage, on_stage, on_datum]
-  exact le_congr (.eqRefl _) (chain_demand_at Aw Aq N t k x).eqSymm (le_refl _)
+  simpa only [clockBody, on_stage, on_datum] using
+    le_congr (.eqRefl _) (chain_demand_at (Γ := Γ) Aw Aq N t k x).eqSymm (le_refl _)
 
 /-- **The clocks of the chain on the explicit schedule.** -/
 theorem clock_inputs (Aw Aq : PTm 2) (N : PTm 1) (T P x : PTm n) :
-    Γ ⊢[PRAAx] clockInputs (onDatum N) (onStage Aw) (onStage Aq) (chainDemand Aw Aq N) T P x := by
-  unfold clockInputs
-  exact .allI (.impI (clock_stage Aw Aq N (var 0) _ (Syn.shift x)))
+    Γ ⊢[PRAAx] clockInputs (onDatum N) (onStage Aw) (onStage Aq) (chainDemand Aw Aq N) T P x :=
+  .allI (.impI (clock_stage Aw Aq N (var 0) _ (Syn.shift x)))
 
 /-- The recursion of the demands on the explicit schedule. -/
 theorem demand_step (Aw Aq : PTm 2) (N : PTm 1) (T P t x : PTm n) (ht : Γ ⊢[PRAAx] lt t T) :

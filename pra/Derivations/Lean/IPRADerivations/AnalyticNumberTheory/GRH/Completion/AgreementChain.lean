@@ -110,8 +110,7 @@ theorem model_side_of_path (K rb κ f r0 Ru Rt m : PTm 1) (c : PTm 2) (Dg Aq : P
     (path : Γ ⊢[PRAAx] pathInputs K rb κ f r0 Ru Rt m c Dg Aq D e F M L T P x) :
     Γ ⊢[PRAAx] sideInputs (modelProgram K rb κ f r0 Ru Rt m c Dg) Dg Aq D T P x := by
   unfold sideInputs
-  ipra_enter [hlt] with [he, hF, hV, hres, hm, reach] using [subst_bounded, subst_residue,
-    subst_inst1, PTm.subst_num]
+  ipra_enter [hlt] with [he, hF, hV, hres, hm, reach]
   exact model_side_stage K rb κ f r0 Ru Rt m c Dg Aq D (Syn.shift e) (Syn.shift F) (Syn.shift M)
     (Syn.shift L) (Syn.shift U) (Syn.shift V) (var 0) _ (Syn.shift x) he hF hV hres hm reach
     (path.allOpen.wk.impE hlt)
@@ -120,9 +119,8 @@ theorem model_side_of_path (K rb κ f r0 Ru Rt m : PTm 1) (c : PTm 2) (Dg Aq : P
 theorem pair_inputs_of_sides (W Q Dg Aw Aq : PTm 3) (D : PR 3) (T P x : PTm n)
     (window : Γ ⊢[PRAAx] sideInputs W Dg Aw D T P x) (model : Γ ⊢[PRAAx] sideInputs Q Dg Aq D T P x)
     (clocks : Γ ⊢[PRAAx] clockInputs Dg Aw Aq D T P x) :
-    Γ ⊢[PRAAx] pairInputs W Q Dg Aw Aq D T P x := by
-  unfold pairInputs
-  exact .allI (.impI (pair_stage_of_sides W Q Dg Aw Aq D (var 0) _ (Syn.shift x)
+    Γ ⊢[PRAAx] pairInputs W Q Dg Aw Aq D T P x :=
+  .allI (.impI (pair_stage_of_sides W Q Dg Aw Aq D (var 0) _ (Syn.shift x)
     (window.allOpen.wk.impE Prf.hyp0) (model.allOpen.wk.impE Prf.hyp0)
     (clocks.allOpen.wk.impE Prf.hyp0)))
 
@@ -150,9 +148,8 @@ theorem base_of_inner (W : PTm 3) (K rb κ f r0 Ru Rt m : PTm 1) (c : PTm 2) (Dg
       (modelChart (inst1 K x) (inst1 rb x) (inst1 κ x) (inst1 f x) (inst1 r0 x) (inst1 Ru x)
         (inst1 Rt x) (inst2 c t x) (inst1 m x) (inst3 Dg t p x)) p) :
     Γ ⊢[PRAAx] pairObservation W (modelProgram K rb κ f r0 Ru Rt m c Dg) Dg t p x := by
-  unfold pairObservation
-  rw [model_program_at]
-  exact pair_rows_of_disk _ _ _ _ hW (model_chart_length _ _ _ _ _ _ _ _ _ _) start
+  simpa only [pairObservation, model_program_at] using
+    pair_rows_of_disk _ _ _ _ hW (model_chart_length _ _ _ _ _ _ _ _ _ _) start
 
 /-- **The agreement chain (finite identity theorem).** A family of window charts with its side
 inputs, the model charts along a path of separated centres, the clocks, and the agreement
@@ -176,13 +173,11 @@ theorem agreement_chain (W : PTm 3) (K rb κ f r0 Ru Rt m : PTm 1) (c : PTm 2) (
     Γ ⊢[PRAAx] pairRows (inst3 W T P x)
       (modelChart (inst1 K x) (inst1 rb x) (inst1 κ x) (inst1 f x) (inst1 r0 x) (inst1 Ru x)
         (inst1 Rt x) (inst2 c T x) (inst1 m x) (inst3 Dg T P x)) (inst3 Dg T P x) P := by
-  have obs := pair_chain W (modelProgram K rb κ f r0 Ru Rt m c Dg) Dg Aw Aq D T P x
-    (chain_inputs W K rb κ f r0 Ru Rt m c Dg Aw Aq D T P x e F M L U V he hF hV hres hm reach window
-      path clocks)
-    (base_of_inner W K rb κ f r0 Ru Rt m c Dg zero (horizon D T P zero x) x hW0 start)
-  unfold pairObservation at obs
-  rw [model_program_at] at obs
-  exact obs
+  simpa only [pairObservation, model_program_at] using
+    pair_chain W (modelProgram K rb κ f r0 Ru Rt m c Dg) Dg Aw Aq D T P x
+      (chain_inputs W K rb κ f r0 Ru Rt m c Dg Aw Aq D T P x e F M L U V he hF hV hres hm reach window
+        path clocks)
+      (base_of_inner W K rb κ f r0 Ru Rt m c Dg zero (horizon D T P zero x) x hW0 start)
 
 #print axioms model_side_of_path
 #print axioms agreement_chain

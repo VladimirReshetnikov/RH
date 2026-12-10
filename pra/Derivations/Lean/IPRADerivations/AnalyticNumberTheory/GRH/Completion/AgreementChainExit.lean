@@ -84,10 +84,6 @@ theorem chain_point_bound (u v : PTm n) (hu : Γ ⊢[PRAAx] bounded u one one)
     (bounded_product u _ one one (num 10) (num 16) (le_refl one) (by ipra_pos) hu
       (old_point_bound v hv)))
 
-private theorem unit_add_two (k : PTm n) : Γ ⊢[PRAAx] unit (k+two) ≐ two*unit (succ k) :=
-  (congrAp2 powF (show Γ ⊢[PRAAx] k+two ≐ succ (succ k) by ipra_ring) (.eqRefl two)).eqTrans
-    (unit_succ (succ k))
-
 /-! ### The window chart against the model chart -/
 
 /-- The table at the last centre gives the agreement on the inner disk. -/
@@ -133,23 +129,23 @@ theorem agreement_at_point (W K rb κ f r0 Ru Rt c m d p e F M L U V Aw Aq k u v
     (obs : Γ ⊢[PRAAx] pairRows W (modelChart K rb κ f r0 Ru Rt c m d) d p)
     (hu : Γ ⊢[PRAAx] bounded u one one) (hv : Γ ⊢[PRAAx] bounded v one one) :
     Γ ⊢[PRAAx] distanceBounded (evaluate W (chainPoint u v))
-      (weightedSum K rb κ f r0 Ru Rt (qadd c (qmul m (chainPoint u v)))) one (unit (succ k)) := by
-  have hk := unit_positive (Γ := Γ) (k+two)
-  have hden : Γ ⊢[PRAAx] le one (e*unit (succ d)) := positive_product _ _ he (unit_positive _)
-  have exit := agreement_exit W K rb κ f r0 Ru Rt c m d p e F M L U V Aw Aq k u v he hF hd hV far
-    hres capP hm reach hA hW capW final obs hu hv
-  have err := model_chart_error K rb κ f r0 Ru Rt c m d e F M U V (num 3) (num 4) (chainPoint u v)
-    he hF hd hV four_positive far.andE₁ far.andE₂.andE₁ far.andE₂.andE₂ hres hm reach
-    (chain_point_bound u v hu hv)
-  have err1 := distance_radius_mono _ _ _ _ one (unit (k+two)) hden hk
-    (le_congr (.eqRefl _) (one_mul _).eqSymm prec) err
-  have halves : Γ ⊢[PRAAx] le ((one+one)*unit (succ k)) (one*unit (k+two)) :=
-    le_congr (show Γ ⊢[PRAAx] two*unit (succ k) ≐ (one+one)*unit (succ k) by ipra_ring)
-      ((one_mul _).eqTrans (unit_add_two k)).eqSymm (le_refl (two*unit (succ k)))
-  exact distance_radius_mono _ _ (one+one) (unit (k+two)) one (unit (succ k)) hk (unit_positive _)
-    halves
-    (distance_triangle_same _ _ _ one one (unit (k+two)) hk exit
-      (distance_symmetric _ _ _ _ hk err1))
+      (weightedSum K rb κ f r0 Ru Rt (qadd c (qmul m (chainPoint u v)))) one (unit (succ k)) :=
+  let hk := unit_positive (Γ := Γ) (k+two)
+  distance_radius_mono _ _ (one+one) (unit (k+two)) one (unit (succ k)) hk (unit_positive _)
+    (by
+      have hu := natEq (show Γ ⊢[PRAAx] unit (k+two) ≐ two*unit (succ k) from
+        (congrAp2 powF (show Γ ⊢[PRAAx] k+two ≐ succ (succ k) by ipra_ring) (.eqRefl two)).eqTrans
+          (unit_succ (succ k)))
+      ipra_le 0 with hu)
+    (distance_triangle_same _ _ _ one one (unit (k+two)) hk
+      (agreement_exit W K rb κ f r0 Ru Rt c m d p e F M L U V Aw Aq k u v he hF hd hV far hres capP
+        hm reach hA hW capW final obs hu hv)
+      (distance_symmetric _ _ _ _ hk
+        (distance_radius_mono _ _ _ _ one (unit (k+two)) (positive_product _ _ he (unit_positive _)) hk
+          (le_congr (.eqRefl _) (one_mul _).eqSymm prec)
+          (model_chart_error K rb κ f r0 Ru Rt c m d e F M U V (num 3) (num 4) (chainPoint u v)
+            he hF hd hV four_positive far.andE₁ far.andE₂.andE₁ far.andE₂.andE₂ hres hm reach
+            (chain_point_bound u v hu hv)))))
 
 /-- **Agreement with `φ·s(s − 1)·Ψ(s)` at a point of the last chart.** -/
 theorem agreement_weighted_point (W K rb κ f r0 Ru Rt c m d p e F M L U V Aw Aq k u v : PTm n)
@@ -169,26 +165,20 @@ theorem agreement_weighted_point (W K rb κ f r0 Ru Rt c m d p e F M L U V Aw Aq
     (far1 : Γ ⊢[PRAAx] lower (qsub c (chartOne r0)) e F) :
     Γ ⊢[PRAAx] distanceBounded (evaluate W (chainPoint u v))
       (qmul (evaluate (weightTable f r0) (qadd c (qmul m (chainPoint u v))))
-        (chartModel K rb κ f r0 Ru Rt (qadd c (qmul m (chainPoint u v))))) one (unit (succ k)) := by
-  have h2F : Γ ⊢[PRAAx] le one (two*F) := positive_product two F Common.one_le_two hF
-  have hw := chart_point_inner m e F U V (num 3) (num 4) (chainPoint u v) hF hV four_positive hm
+        (chartModel K rb κ f r0 Ru Rt (qadd c (qmul m (chainPoint u v))))) one (unit (succ k)) :=
+  let h2F := positive_product two F Common.one_le_two hF
+  let hw := chart_point_inner m e F U V (num 3) (num 4) (chainPoint u v) hF hV four_positive hm
     reach (chain_point_bound u v hu hv)
-  have split : Γ ⊢[PRAAx]
-      qmul (evaluate (weightTable f r0) (qadd c (qmul m (chainPoint u v))))
-        (chartModel K rb κ f r0 Ru Rt (qadd c (qmul m (chainPoint u v)))) ≐
-        weightedSum K rb κ f r0 Ru Rt (qadd c (qmul m (chainPoint u v))) :=
-    chart_weighted_model K rb κ f r0 Ru Rt _ hf
+  distance_congr (.eqRefl _)
+    (chart_weighted_model K rb κ f r0 Ru Rt _ hf
       (norm_positive _ e (two*F) he h2F (pole_guard r0 c e F _ hF far0 hw))
       (norm_positive _ e (two*F) he h2F (pole_guard (chartOne r0) c e F _ hF far1 hw))
-      (norm_positive _ e (two*F) he h2F (pole_guard rb c e F _ hF far.andE₂.andE₂ hw))
-  exact distance_congr (.eqRefl _) split.eqSymm (.eqRefl _) (.eqRefl _)
+      (norm_positive _ e (two*F) he h2F (pole_guard rb c e F _ hF far.andE₂.andE₂ hw))).eqSymm
+    (.eqRefl _) (.eqRefl _)
     (agreement_at_point W K rb κ f r0 Ru Rt c m d p e F M L U V Aw Aq k u v he hF hd hV far hres
       capP hm reach hA hW capW final prec obs hu hv)
 
 /-! ### Removing the weight -/
-
-private theorem factor_out (ω Ψ X : PTm n) :
-    Γ ⊢[PRAAx] qsub (qmul ω Ψ) (qmul ω X) ≐ qmul (qsub Ψ X) ω := by ipra_gauss_eq
 
 /-- `|Y − ω·Ψ| ≤ 1/D`, `|Y − ω·X| ≤ a/D` and `|ω| ≥ 1/B` give `|Ψ − X| ≤ (1 + a)·B/D`. -/
 theorem cancel_weight (Y ω Ψ X a D B : PTm n) (hD : Γ ⊢[PRAAx] le one D)
@@ -197,7 +187,7 @@ theorem cancel_weight (Y ω Ψ X a D B : PTm n) (hD : Γ ⊢[PRAAx] le one D)
     (link : Γ ⊢[PRAAx] distanceBounded Y (qmul ω X) a D) :
     Γ ⊢[PRAAx] distanceBounded Ψ X ((one+a)*B) D :=
   cancel_bounded_product (qsub Ψ X) ω (one+a) D B (qsub_canonical Ψ X) hD hB low
-    (bound_congr (factor_out ω Ψ X) (.eqRefl _) (.eqRefl _)
+    (bound_congr (by ipra_gauss_eq) (.eqRefl _) (.eqRefl _)
       (distance_triangle_same _ _ _ one a D hD (distance_symmetric _ _ _ _ hD model) link))
 
 /-- **Agreement of a window value with the reference model `Ψ` at a point of the last chart**, in

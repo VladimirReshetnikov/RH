@@ -85,9 +85,8 @@ def tableProgram (Pt N m : PTm 1) (c : PTm 2) : PTm 3 :=
 theorem table_program_at (Pt N m : PTm 1) (c : PTm 2) (t p x : PTm n) :
     inst3 (tableProgram Pt N m c) t p x =
       chartTable (inst1 Pt x) (inst1 N x) (inst2 c t x) (inst1 m x) := by
-  have e1 : ∀ g : PTm 1, Syn.subst ![t,p,x] (onDatum g) = inst1 g x := fun g => on_datum g t p x
-  have e2 : Syn.subst ![t,p,x] (onStage c) = inst2 c t x := on_stage c t p x
-  simp only [tableProgram, inst3, subst_chartTable, e1, e2]
+  simp only [tableProgram, inst3, subst_chartTable]
+  simp only [← inst3.eq_1, on_datum, on_stage]
 
 /-- The hypotheses on the table at the stage `t`: the step and the cap about the centre. -/
 def tableStageBody (Pt m : PTm 1) (c : PTm 2) (Aw : PTm 3) (D : PR 3) (R S t k x : PTm n) :
@@ -104,15 +103,14 @@ theorem table_side_stage (Pt N m : PTm 1) (c : PTm 2) (Aw : PTm 3) (D : PR 3)
     (reach : Γ ⊢[PRAAx] le (U*num 3*S) (R*(V*num 4)))
     (body : Γ ⊢[PRAAx] tableStageBody Pt m c Aw D R S t k x) :
     Γ ⊢[PRAAx] chartSide (tableProgram Pt N m c) (onDatum N) Aw D t k x := by
-  have h16 : Γ ⊢[PRAAx] le one (V*num 16) := positive_product _ _ hV (by ipra_pos)
   unfold chartSide
   rw [table_program_at, table_program_at, on_datum, on_datum]
   exact .andI (chart_length _ _ _ _) (.andI (chart_length _ _ _ _)
     (.andI
       (chart_disk_cap _ _ _ _ R S _ one U V (num 3) (num 4) hP hS hV four_positive hm reach
         body.andE₂)
-      (chart_overlap_self _ _ _ _ _ U V (U*num 10) (V*num 16) (k+two) hP body.andE₁ h16 hV hm
-        (le_refl _))))
+      (chart_overlap_self _ _ _ _ _ U V (U*num 10) (V*num 16) (k+two) hP body.andE₁
+        (positive_product _ _ hV (by ipra_pos)) hV hm (le_refl _))))
 
 /-- The hypotheses on the table at every stage `t < T` of the backward schedule. -/
 def tableInputs (Pt m : PTm 1) (c : PTm 2) (Aw : PTm 3) (D : PR 3) (R S T P x : PTm n) :
@@ -131,8 +129,7 @@ theorem table_side_of_path (Pt N m : PTm 1) (c : PTm 2) (Aw : PTm 3) (D : PR 3)
     (table : Γ ⊢[PRAAx] tableInputs Pt m c Aw D R S T P x) :
     Γ ⊢[PRAAx] sideInputs (tableProgram Pt N m c) (onDatum N) Aw D T P x := by
   unfold sideInputs
-  ipra_enter [hlt] with [hP, hS, hV, hm, reach] using [subst_length, subst_bounded, subst_inst1,
-    PTm.subst_num]
+  ipra_enter [hlt] with [hP, hS, hV, hm, reach]
   exact table_side_stage Pt N m c Aw D (Syn.shift R) (Syn.shift S) (Syn.shift U) (Syn.shift V)
     (var 0) _ (Syn.shift x) hP hS hV hm reach (table.allOpen.wk.impE hlt)
 
@@ -157,13 +154,12 @@ theorem table_agreement_chain (Pt N K rb κ f r0 Ru Rt m : PTm 1) (c : PTm 2) (A
     Γ ⊢[PRAAx] pairRows (chartTable (inst1 Pt x) (inst1 N x) (inst2 c T x) (inst1 m x))
       (modelChart (inst1 K x) (inst1 rb x) (inst1 κ x) (inst1 f x) (inst1 r0 x) (inst1 Ru x)
         (inst1 Rt x) (inst2 c T x) (inst1 m x) (inst1 N x)) (inst1 N x) P := by
-  have h := agreement_chain (tableProgram Pt N m c) K rb κ f r0 Ru Rt m c (onDatum N) Aw Aq D T P x
-    e F M L U V he hF hV hres hm reach
-    (table_side_of_path Pt N m c Aw D R S U V T P x hP hS hV hm reachT table) path clocks
-    (by rw [table_program_at, on_datum]; exact chart_length _ _ _ _)
-    (by rw [table_program_at, on_datum]; exact start)
-  rw [table_program_at, on_datum] at h
-  exact h
+  simpa only [table_program_at, on_datum] using
+    agreement_chain (tableProgram Pt N m c) K rb κ f r0 Ru Rt m c (onDatum N) Aw Aq D T P x
+      e F M L U V he hF hV hres hm reach
+      (table_side_of_path Pt N m c Aw D R S U V T P x hP hS hV hm reachT table) path clocks
+      (by rw [table_program_at, on_datum]; exact chart_length _ _ _ _)
+      (by rw [table_program_at, on_datum]; exact start)
 
 /-! ### The table against the model at a point -/
 
@@ -215,22 +211,18 @@ theorem window_table_point (Pw d K rb κ f r0 Ru Rt c m p e F M L U V R S Aw Aq 
     (hB : Γ ⊢[PRAAx] le one B)
     (low : Γ ⊢[PRAAx] lower (evaluate (weightTable f r0) (qadd c (qmul m (chainPoint u v)))) one B) :
     Γ ⊢[PRAAx] distanceBounded (chartModel K rb κ f r0 Ru Rt (qadd c (qmul m (chainPoint u v))))
-      (evaluate Pw (qadd c (qmul m (chainPoint u v)))) ((one+zero)*B) (unit (succ k)) := by
-  have hT := window_table_length (Γ := Γ) Pw d f r0
-  have hd : Γ ⊢[PRAAx] le one (d+(one+one)) := le_of_eq_add (d := d+one) (by ipra_ring)
-  have value : Γ ⊢[PRAAx]
-      evaluate (chartTable (windowTable Pw d f r0) (d+(one+one)) c m) (chainPoint u v) ≐
-        qmul (evaluate (weightTable f r0) (qadd c (qmul m (chainPoint u v))))
-          (evaluate Pw (qadd c (qmul m (chainPoint u v)))) :=
-    (chart_evaluation _ _ c m (chainPoint u v) hT).eqTrans
-      ((window_table_evaluation Pw d f r0 _ hPw).eqTrans
-        (GaussianRationalPowerAlgebra.qmul_commutative _ _))
-  exact agreement_unweighted_point (chartTable (windowTable Pw d f r0) (d+(one+one)) c m) K rb κ f r0
-    Ru Rt c m (d+(one+one)) p e F M L U V Aw Aq k u v _ zero B he hF hd hV far hres capP hm reach hA
-    (chart_length _ _ _ _)
+      (evaluate Pw (qadd c (qmul m (chainPoint u v)))) ((one+zero)*B) (unit (succ k)) :=
+  let hT := window_table_length (Γ := Γ) Pw d f r0
+  agreement_unweighted_point (chartTable (windowTable Pw d f r0) (d+(one+one)) c m) K rb κ f r0
+    Ru Rt c m (d+(one+one)) p e F M L U V Aw Aq k u v _ zero B he hF (by ipra_pos) hV far hres capP
+    hm reach hA (chart_length _ _ _ _)
     (chart_disk_cap _ _ c m R S Aw one U V (num 3) (num 4) hT hS hV four_positive hm reachT capT)
     final prec obs hu hv hf far0 far1 hB low
-    (distance_congr value.eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
+    (distance_congr
+      ((chart_evaluation _ _ c m (chainPoint u v) hT).eqTrans
+        ((window_table_evaluation Pw d f r0 _ hPw).eqTrans
+          (GaussianRationalPowerAlgebra.qmul_commutative _ _))).eqSymm
+      (.eqRefl _) (.eqRefl _) (.eqRefl _)
       (GaussianRationalPowerDifference.distance_refl_zero _ _ (unit_positive _)))
 
 /-! ### The chain and the exit together -/
