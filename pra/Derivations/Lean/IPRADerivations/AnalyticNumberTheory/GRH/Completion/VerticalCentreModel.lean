@@ -55,7 +55,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianRationalCoefficientScaling (scaled)
-open GaussianRationalHorner (evaluate qmul qzero canonical positive_product)
+open GaussianRationalHorner (evaluate qmul qzero canonical)
 open GaussianRationalMetric (qsub qnegative bounded distanceBounded)
 open GaussianRationalReciprocal (reciprocal qone bound_congr bounded_difference qone_bounded)
 open GaussianRationalLowerBounds (lower)
@@ -88,8 +88,7 @@ abbrev weightDen (fn N0 N1 : PTm n) : PTm n := fn*(N0*N1)
 theorem explicit_den_positive (kd fl e : PTm n) (hkd : Γ ⊢[PRAAx] le one kd)
     (hfl : Γ ⊢[PRAAx] le one fl) (he : Γ ⊢[PRAAx] le one e) :
     Γ ⊢[PRAAx] le one (explicitDen kd fl e) :=
-  positive_product _ _ (positive_product _ _ (positive_product _ _ (le_refl one) hkd) hfl)
-    (positive_product _ _ he he)
+  Common.one_le_mul _ _ (Common.one_le_mul _ _ (Common.one_le_mul _ _ (le_refl one) hkd) hfl) (Common.one_le_mul _ _ he he)
 
 /-- **The regular part at any centre with the separations `e/F`**, `|K| ≤ Mw` from `polarBounds`. -/
 theorem centre_explicit_bounded (K rb q0 κ f r0 Ru Wu Rt Wt c Mw kn kd fl fv e F : PTm n)
@@ -191,9 +190,7 @@ theorem centre_two_sided_explicit (W K rb q0 κ f r0 Ru Wu Rt Wt c μ d κa lam 
     Bpn Bpd Bmn Bmd (weightNum fd D0 D1) (weightDen fn N0 N1) (explicitNum Mw kn kd fl fv e F)
     (explicitDen kd fl e) Btn Btd hBw window agree hE1 hBp hBm headPos headNeg hll hld lamLower he
     hF hJ hc far bnd hq0 hκ hWu hWt farU0 farU1 farT0 farT1 far1
-    (positive_product _ _ hfd (positive_product _ _ hD0 hD1))
-    (positive_product _ _ hfn (positive_product _ _ hN0 hN1))
-    (explicit_den_positive kd fl e hkd hfl he)
+    (by ipra_pos) (by ipra_pos) (by ipra_pos)
     (centre_explicit_bounded K rb q0 κ f r0 Ru Wu Rt Wt c Mw kn kd fl fv e F hkd hfl hfv he hF lf
       far far1 bnd hκb)
     (centre_factor_lower f rb r0 Ru Rt c fl fv e F fn fd N0 D0 N1 D1 hfl hfv he hF hfn hfd hN0 hD0
@@ -258,7 +255,7 @@ theorem centre_two_sided_disc (W K rb q0 κ f r0 Ru Wu Rt Wt c μ d κa lam Hp H
   centre_two_sided_explicit W K rb q0 κ f r0 Ru Wu Rt Wt c μ d κa lam Hp Hm e F Mw J Bwn Bwd E1n
     E1d ll ld Bpn Bpd Bmn Bmd Btn Btd kn kd fl fv fn fd N0 D0 (D0+N0) D0 hBw window agree hE1 hBp
     hBm headPos headNeg hll hld lamLower he hF hJ hc far bnd hq0 hκ hWu hWt farU0 farU1 farT0 farT1
-    far1 hkd hfl hfv hfn hfd hN0 hD0 (le_trans hD0 (le_add_right D0 N0)) hD0 lf uf hκb u0
+    far1 hkd hfl hfv hfn hfd hN0 hD0 (by ipra_pos) hD0 lf uf hκb u0
     (reflect_bounded (qsub c r0) N0 D0 hD0 u0) hBt twisted
 
 #print axioms centre_explicit_bounded

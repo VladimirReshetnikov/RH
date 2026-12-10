@@ -53,7 +53,7 @@ open CountedDiskRetainedTaylorChart (chartPoint)
 open GaussianCoefficientNameBounds (bounded_radius_mono bounded_radius_mono_same)
 open GaussianRationalHorner (evaluate qadd qadd_canonical)
 open GaussianRationalL1 (rawDen)
-open GaussianRationalMetric (bounded distanceBounded)
+open GaussianRationalMetric (bounded)
 open GaussianRationalDistanceOrder (distance_radius_mono norm_from_distance_same)
 open GeneratedExponentTables (count)
 open ChartDictionaryAffine (centreCap)
@@ -64,7 +64,7 @@ open FarRightSums (ordinals)
 open MarginFamilyCap (capBlocks centre_cap_congr)
 open MarginFamilyCharacters (charTableF charData charCap block_cases nonprincipal_centre_cap
   disk_point)
-open RHLargeValueMargin (marginPoint margin_radius margin_fit node_half)
+open RHLargeValueMargin (margin_radius margin_fit node_half)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -84,7 +84,7 @@ theorem principal_cap_point (q J kp x w Rp B Dc I : PTm n)
       (RetainedTaylorUniformValueBound.cap q J))
     (PrincipalRightUniformDerivative.scheduled_bound q J kp (qadd x w) hq
       (bounded_radius_mono (qadd x w) I B (PrincipalRightUniformDerivative.innerNumerator J)
-        (num 8) hB (Common.one_le_succ (num 7)) inner (disk_point x w Rp Dc I B hB hDc hx hw fit))
+        (num 8) hB (by ipra_pos) inner (disk_point x w Rp Dc I B hB hDc hx hw fit))
       (qadd_canonical _ _))
 
 /-- **The cap of the principal scheduled table about a point of the disk `|x| ≤ Rp/B`.** -/
@@ -146,17 +146,13 @@ theorem node_position (J S H j u : PTm n)
       (rawDen (chartPoint (vertexCenter J S H j) u))) :
     Γ ⊢[PRAAx] bounded (chartPoint (vertexCenter J S H j) u)
       (monus (num 40*anchor J) (num 39)+num 20) (num 40) := by
-  have h40 : Γ ⊢[PRAAx] le one (num 40) := Common.one_le_succ (num 39)
-  have hz := chart_query_radius J S H j u hS hH hj hu
   have box := chart_height J S H j u hS hH hj hu
-  have mr := margin_radius J H (chartPoint (vertexCenter J S H j) u) hH box
-  have nh := node_half J H (chartPoint (vertexCenter J S H j) u) hz box hhalf hab
-  have d40 : Γ ⊢[PRAAx] distanceBounded (chartPoint (vertexCenter J S H j) u)
-      (marginPoint J H (chartPoint (vertexCenter J S H j) u)) (num 20) (num 40) :=
-    distance_radius_mono _ _ one two (num 20) (num 40) Common.one_le_two h40
-      (le_of_eq_add (d := zero) (by ipra_ring)) nh
-  exact bounded_radius_mono_same h40 (le_of_eq_add (d := zero) (by ipra_ring))
-    (norm_from_distance_same h40 d40 mr)
+  exact bounded_radius_mono_same (by ipra_pos) (by ipra_le 0)
+    (norm_from_distance_same (by ipra_pos)
+      (distance_radius_mono _ _ one two (num 20) (num 40) Common.one_le_two (by ipra_pos) (by ipra_le 0)
+        (node_half J H (chartPoint (vertexCenter J S H j) u) (chart_query_radius J S H j u hS hH hj hu)
+          box hhalf hab))
+      (margin_radius J H (chartPoint (vertexCenter J S H j) u) hH box))
 
 /-! ### The caps about a point with `|x| ≤ anchor J − 19/40` -/
 
@@ -180,8 +176,7 @@ theorem wide_inner (J x : PTm n)
     Γ ⊢[PRAAx] bounded x (num 16*monus (num 8*anchor J) (num 3)) (num 128) := by
   have fit := margin_fit (Γ := Γ) J
   unfold PrincipalRightUniformDerivative.innerNumerator at fit
-  exact bounded_radius_mono x _ (num 40) _ (num 128) (Common.one_le_succ (num 39))
-    (Common.one_le_succ (num 127)) (by ipra_le 16 * sl fit + 512) hx
+  exact bounded_radius_mono x _ (num 40) _ (num 128) (by ipra_pos) (by ipra_pos) (by ipra_le 16 * sl fit + 512) hx
 
 /-- **The caps of the tables of all characters on the disk of radius `1/10` about a point with
 `|x| ≤ anchor J − 19/40`.** -/
@@ -191,8 +186,8 @@ theorem wide_caps (q J k kp x : PTm n) (hq : Γ ⊢[PRAAx] q ≐ succ (pred q))
       (succ (count q)) x one (num 10) (charCap q J) :=
   character_caps_wide q J k kp x (num 16*monus (num 8*anchor J) (num 3))
     (monus (num 40*anchor J) (num 39)+num 20) (num 40) (num 10)
-    (monus (num 40*anchor J) (num 39)+num 24) hq (Common.one_le_succ (num 39))
-    (Common.one_le_succ (num 9)) (wide_inner J x hx) (fit_nonprincipal_wide J) hx
+    (monus (num 40*anchor J) (num 39)+num 24) hq (by ipra_pos) (by ipra_pos)
+    (wide_inner J x hx) (fit_nonprincipal_wide J) hx
     (le_of_eq_add (d := zero) (by ipra_ring)) (margin_fit J)
 
 /-- **The caps of the tables of all characters about a node with `1/2 ≤ Re s ≤ 1`**, on the disk

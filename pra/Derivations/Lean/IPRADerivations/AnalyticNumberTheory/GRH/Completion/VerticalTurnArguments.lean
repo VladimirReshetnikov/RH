@@ -54,14 +54,14 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianExponentialImaginaryAxis (imaginary subst_imaginary imaginary_congr
   imaginary_axis_multiple imaginary_of_code)
-open GaussianPositiveRealArithmetic (positive positiveTerms subst_positiveTerms positive_term)
+open GaussianPositiveRealArithmetic (positiveTerms subst_positiveTerms positive_term)
 open GaussianRationalHorner (qmul subst_qmul)
 open GaussianRationalMetric (bounded subst_bounded)
 open GaussianRationalReciprocal (bound_congr bounded_product)
 open GaussianUniformFiniteSumBound (summandsBounded subst_summandsBounded summand_bound_at)
-open RationalGaussianEmbedding (axis subst_axis)
+open RationalGaussianEmbedding (axis)
 open ChartDictionaryPhases (imagUnit)
-open VerticalDominationRows (imaginaryTerms subst_imaginaryTerms)
+open VerticalDominationRows (imaginaryTerms)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -87,17 +87,12 @@ ipra_subst turnedTerms [Syn.subst_shift, Syn.shift_subst]
 theorem turned_term_at (a b : PTm 2) (N x v i : PTm n)
     (h : Γ ⊢[PRAAx] turnedTerms a b N x v) (hi : Γ ⊢[PRAAx] lt i N) :
     Γ ⊢[PRAAx] inst2 a i x ≐ qmul v (inst2 b i x) := by
-  have rule : Γ ⊢[PRAAx] lt i N ⟶ inst2 a i x ≐ qmul v (inst2 b i x) := by
-    simpa [turnedTerms] using h.allE i
-  exact .impE rule hi
+  ipra_elim h at i with [hi] using [turnedTerms]
 
 /-- The program `turnedArgument u b` is `b` read in the direction `u(x)`. -/
 theorem turned_argument_terms (u : PTm 1) (b : PTm 2) (N x : PTm n) :
     Γ ⊢[PRAAx] turnedTerms (turnedArgument u b) b N x (inst1 u x) := by
-  unfold turnedTerms
-  ipra_enter [_hi]
-  rw [turned_at]
-  exact .eqRefl _
+  unfold turnedTerms; ipra_enter [_hi]; rw [turned_at]; exact .eqRefl _
 
 /-! ### Real arguments on the node range -/
 
@@ -110,15 +105,12 @@ ipra_subst axisTerms [Syn.subst_shift, Syn.shift_subst]
 theorem axis_term_at (b : PTm 2) (N x i : PTm n)
     (h : Γ ⊢[PRAAx] axisTerms b N x) (hi : Γ ⊢[PRAAx] lt i N) :
     Γ ⊢[PRAAx] axis (inst2 b i x) := by
-  have rule : Γ ⊢[PRAAx] lt i N ⟶ axis (inst2 b i x) := by
-    simpa [axisTerms] using h.allE i
-  exact .impE rule hi
+  ipra_elim h at i with [hi] using [axisTerms]
 
 /-- Nonnegative real arguments are real. -/
 theorem axis_terms_of_positive (b : PTm 2) (N x : PTm n)
     (h : Γ ⊢[PRAAx] positiveTerms b N x) : Γ ⊢[PRAAx] axisTerms b N x := by
-  unfold axisTerms
-  ipra_enter [hi] with [h] using [subst_positiveTerms]
+  unfold axisTerms; ipra_enter [hi] with [h] using [subst_positiveTerms]
   exact (positive_term b _ _ (var 0) h hi).andE₁
 
 /-! ### The turned arguments of a real quadrature in a vertical direction -/
@@ -128,8 +120,7 @@ theorem axis_terms_of_positive (b : PTm 2) (N x : PTm n)
 theorem turned_imaginary (a b : PTm 2) (N x v : PTm n)
     (h : Γ ⊢[PRAAx] turnedTerms a b N x v) (hv : Γ ⊢[PRAAx] imaginary v)
     (hb : Γ ⊢[PRAAx] axisTerms b N x) : Γ ⊢[PRAAx] imaginaryTerms a N x := by
-  unfold imaginaryTerms
-  ipra_enter [hi] with [h, hv, hb] using [subst_turnedTerms, subst_axisTerms, subst_imaginary]
+  unfold imaginaryTerms; ipra_enter [hi] with [h, hv, hb] using [subst_turnedTerms, subst_axisTerms, subst_imaginary]
   exact imaginary_congr (turned_term_at a b _ _ _ (var 0) h hi).eqSymm
     (imaginary_axis_multiple _ _ hv (axis_term_at b _ _ (var 0) hb hi))
 
@@ -144,8 +135,7 @@ theorem turned_bounded (a b : PTm 2) (N x v U Rb : PTm n)
     (h : Γ ⊢[PRAAx] turnedTerms a b N x v) (hv : Γ ⊢[PRAAx] bounded v U one)
     (hb : Γ ⊢[PRAAx] summandsBounded b N x Rb one) :
     Γ ⊢[PRAAx] summandsBounded a N x (U*Rb) one := by
-  unfold summandsBounded
-  ipra_enter [hi] with [h, hv, hb] using [subst_turnedTerms, subst_summandsBounded, subst_bounded]
+  unfold summandsBounded; ipra_enter [hi] with [h, hv, hb] using [subst_turnedTerms, subst_summandsBounded, subst_bounded]
   exact bound_congr (turned_term_at a b _ _ _ (var 0) h hi).eqSymm (.eqRefl _) (one_mul one)
     (bounded_product _ _ _ one _ one (le_refl one) (le_refl one) hv
       (summand_bound_at b _ _ _ _ (var 0) hb hi))

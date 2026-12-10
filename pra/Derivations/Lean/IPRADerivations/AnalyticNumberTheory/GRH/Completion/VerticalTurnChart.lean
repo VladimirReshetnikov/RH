@@ -56,7 +56,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianExponentialImaginaryAxis (imaginary absorb_one)
 open GaussianPositiveRealArithmetic (positiveTerms)
-open GaussianRationalFiniteSum (sum sum_index_congr termsEqual)
+open GaussianRationalFiniteSum (sum_index_congr termsEqual)
 open GaussianRationalHorner (evaluate qmul subst_qmul)
 open GaussianRationalMetric (bounded)
 open GaussianRationalPolynomialExponential (scalarBody)
@@ -97,9 +97,7 @@ theorem turned_evaluation (W a b : PTm 2) (d N x v ζ : PTm n)
     Γ ⊢[PRAAx] evaluate (buffer W a d N x) ζ ≐ evaluate (buffer W b d N x) (qmul ζ v) := by
   have terms : Γ ⊢[PRAAx] termsEqual (nodeBody W a) (nodeBody W b) N
       (nodeData (succ d) ζ x) (nodeData (succ d) (qmul ζ v) x) := by
-    unfold termsEqual
-    ipra_enter [hi] with [h] using [subst_turnedTerms, subst_nodeData, subst_qmul,
-      PTm.subst_succ]
+    unfold termsEqual; ipra_enter [hi] with [h] using [subst_turnedTerms, subst_nodeData, subst_qmul, PTm.subst_succ]
     exact turned_node W a b (var 0) _ _ _ _ (turned_term_at a b _ _ _ (var 0) h hi)
   exact (buffer_as_nodes W a d N x ζ).eqTrans
     ((GaussianRationalFiniteSum.sum_congr_bounded _ _ N _ _ terms).eqTrans (buffer_as_nodes W b d N x (qmul ζ v)).eqSymm)
@@ -131,8 +129,7 @@ theorem stage_zero_chart (W a : PTm 2) (Kp : PTm 1) (d N x ζ : PTm n) :
       evaluate (buffer W a d N x) ζ := by
   have terms : Γ ⊢[PRAAx] termsEqual (nodeBody (verticalWeight W a Kp) (lift a)) (nodeBody W a) N
       (nodeData (succ d) ζ (pairT zero x)) (nodeData (succ d) ζ x) := by
-    unfold termsEqual
-    ipra_enter [_hi] using [subst_nodeData, subst_pairT, PTm.subst_succ]
+    unfold termsEqual; ipra_enter [_hi] using [subst_nodeData, subst_pairT, PTm.subst_succ]
     exact stage_zero_node W a Kp (var 0) _ _ _
   exact (buffer_as_nodes _ _ d N _ ζ).eqTrans
     ((GaussianRationalFiniteSum.sum_congr_bounded _ _ N _ _ terms).eqTrans (buffer_as_nodes W a d N x ζ).eqSymm)
@@ -150,8 +147,7 @@ theorem vert_window_stage_zero (W a b : PTm 2) (Nw Kp : PTm 1) (q x v ζ : PTm n
     (h : Γ ⊢[PRAAx] turnedTerms a b (inst1 Nw x) x v) :
     Γ ⊢[PRAAx] evaluate (inst3 (vertWindow W a Nw Kp) zero q x) ζ ≐
       evaluate (buffer W b (inst1 Kp x) (inst1 Nw x) x) (qmul ζ v) := by
-  rw [vert_window_at]
-  exact stage_zero_turned W a b Kp _ _ x v ζ h
+  rw [vert_window_at]; exact stage_zero_turned W a b Kp _ _ x v ζ h
 
 /-! ### The centre -/
 
@@ -166,8 +162,7 @@ theorem stage_zero_real_centre (W a b : PTm 2) (Kp : PTm 1) (d d' N x : PTm n) :
 theorem vert_window_centre (W a b : PTm 2) (Nw Kp : PTm 1) (q d' x : PTm n) :
     Γ ⊢[PRAAx] evaluate (inst3 (vertWindow W a Nw Kp) zero q x) centrePoint ≐
       evaluate (buffer W b d' (inst1 Nw x) x) centrePoint := by
-  rw [vert_window_at]
-  exact stage_zero_real_centre W a b Kp _ d' _ x
+  rw [vert_window_at]; exact stage_zero_real_centre W a b Kp _ d' _ x
 
 /-- **A bound of the quadrature `(W, b)` at its centre is the stage-zero bound `h0` of the
 domination.** -/

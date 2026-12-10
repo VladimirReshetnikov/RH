@@ -84,7 +84,7 @@ open CountedDiskPrincipalOrdinateBand (rate)
 open CountedDiskPrincipalSplitChart (reportSplitStage)
 open CountedDiskPrincipalTaylorChart (vertexCenter)
 open CountedDiskRetainedTaylorChart (chartPoint)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianRationalHorner (canonical evaluate qadd_canonical)
 open GaussianRationalL1 (rawDen)
 open GaussianRationalMetric (bounded distanceBounded)
@@ -104,8 +104,7 @@ open RHSourceFloorRegion (failedFloorAt remainingGuards half_of_active real_lt_o
 open RHLevelTowerBudget (costCap cost_cap_positive master)
 open RHLevelTowerChain (towerLevel tower_level_eq tower_positive tower_cap)
 open RHLevelTowerLarge (failed_floor_small)
-open FloorFromMarginFactor (margin_small_absurd margin_small_absurd_near margin_small_absurd_point
-  factor_denominator_positive)
+open FloorFromMarginFactor (margin_small_absurd margin_small_absurd_near margin_small_absurd_point)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -124,12 +123,9 @@ theorem tower_modulus : Γ ⊢[PRAAx] (towerLevel : PTm n) ≐ succ (pred towerL
 theorem character_table_congr {q q' J J' k k' kp kp' : PTm n} (hq : Γ ⊢[PRAAx] q ≐ q')
     (hJ : Γ ⊢[PRAAx] J ≐ J') (hk : Γ ⊢[PRAAx] k ≐ k') (hkp : Γ ⊢[PRAAx] kp ≐ kp') :
     Γ ⊢[PRAAx] characterTable q J k kp ≐ characterTable q' J' k' kp' := by
-  have hc : Γ ⊢[PRAAx] count q ≐ count q' := by
-    ipra_congr (count (var 0) : PTm 1) with [hq]
-  have ho : Γ ⊢[PRAAx] ordinals (succ (count q)) ≐ ordinals (succ (count q')) := by
-    ipra_congr (ordinals (var 0) : PTm 1) with [congrSucc hc]
-  have hd : Γ ⊢[PRAAx] charData q J k kp ≐ charData q' J' k' kp' := by
-    ipra_congr (charData (var 0) (var 1) (var 2) (var 3) : PTm 4) with [hq, hJ, hk, hkp]
+  have hc : Γ ⊢[PRAAx] count q ≐ count q' := by ipra_congr (count (var 0) : PTm 1) with [hq]
+  have ho : Γ ⊢[PRAAx] ordinals (succ (count q)) ≐ ordinals (succ (count q')) := by ipra_congr (ordinals (var 0) : PTm 1) with [congrSucc hc]
+  have hd : Γ ⊢[PRAAx] charData q J k kp ≐ charData q' J' k' kp' := by ipra_congr (charData (var 0) (var 1) (var 2) (var 3) : PTm 4) with [hq, hJ, hk, hkp]
   exact congrAp3 (MarginFamilyTable.familyF charTableF) (congrSucc hc) ho hd
 
 /-- The product table of the numeral `18480` is the product table of the level. -/
@@ -178,7 +174,7 @@ theorem guards_half (hL : Γ ⊢[PRAAx] le (num 8) L)
     (guards : ∀ φ ∈ remainingGuards one J L S H j u, Γ ⊢[PRAAx] φ) :
     Γ ⊢[PRAAx] le (rawDen (chartPoint (vertexCenter J S H j) u))
       (two*realNumerator (anchor J) (chartPoint (vertexCenter J S H j) u)) :=
-  half_of_active L _ _ (le_trans (Common.one_le_succ (num 7)) hL) (guards _ (List.Mem.head _))
+  half_of_active L _ _ (le_trans (by ipra_pos) hL) (guards _ (List.Mem.head _))
 
 /-- `Re s ≤ 1` at a node of the remaining region. -/
 theorem guards_left (guards : ∀ φ ∈ remainingGuards one J L S H j u, Γ ⊢[PRAAx] φ) :
@@ -224,7 +220,7 @@ theorem node_margin_absurd (k Dc a D x : PTm n) (φ : Fm PTm n)
     Γ ⊢[PRAAx] φ :=
   margin_small_absurd towerLevel J k (reportSplitStage towerLevel J L)
     (chartPoint (vertexCenter J S H j) u) Dc a D (num 4779*costCap towerLevel J)
-    (unit (prescribedStage one J L)) φ (qadd_canonical _ _) hDc hD (unit_positive _) caps
+    (unit (prescribedStage one J L)) φ (qadd_canonical _ _) hDc hD (by ipra_pos) caps
     (lower_congr (value_congr (.eqRefl _) ex) (.eqRefl _) (.eqRefl _) low)
     (failed_floor_small J L S H j u hL hS hH hj hu hhalf hab failed) size
 
@@ -258,7 +254,7 @@ theorem node_margin_absurd_near (k Dc a D x e F : PTm n) (φ : Fm PTm n)
     Γ ⊢[PRAAx] φ :=
   margin_small_absurd_point towerLevel J k (reportSplitStage towerLevel J L) x
     (chartPoint (vertexCenter J S H j) u) Dc a D (num 4779*costCap towerLevel J)
-    (unit (prescribedStage one J L)) e F φ hx (qadd_canonical _ _) hDc hD (unit_positive _) hF
+    (unit (prescribedStage one J L)) e F φ hx (qadd_canonical _ _) hDc hD (by ipra_pos) hF
     near hstep caps low (failed_floor_small J L S H j u hL hS hH hj hu hhalf hab failed) size
 
 /-- **The join against a table of another stage, or at another point.** A failed source floor of
@@ -292,7 +288,7 @@ theorem node_margin_absurd_close (k kp Dc a D x e F : PTm n) (φ : Fm PTm n)
     (evaluate (source towerLevel J (succ (reportSplitStage towerLevel J L)))
       (chartPoint (vertexCenter J S H j) u))
     (num 4779*costCap towerLevel J) (unit (prescribedStage one J L)) e F φ hx hDc hD
-    (unit_positive _) hF caps low
+    (by ipra_pos) hF caps low
     (failed_floor_small J L S H j u hL hS hH hj hu hhalf hab failed) close size
 
 end Node

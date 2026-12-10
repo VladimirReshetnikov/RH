@@ -59,7 +59,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (block)
 open GaussianCoefficientNameBounds (bounded_radius_mono)
-open GaussianRationalHorner (canonical evaluate positive_product)
+open GaussianRationalHorner (canonical evaluate)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalLowerBounds (lower lower_congr)
 open GaussianRationalDistanceOrder (distance_radius_mono distance_radius_scale distance_symmetric
@@ -128,11 +128,9 @@ theorem lower_small_absurd (v w a D A W e F : PTm n) (φ : Fm PTm n)
     (low : Γ ⊢[PRAAx] lower v a D) (small : Γ ⊢[PRAAx] bounded w A W)
     (close : Γ ⊢[PRAAx] distanceBounded v w e F)
     (size : Γ ⊢[PRAAx] lt ((e*W+A*F)*D) (a*(F*W))) : Γ ⊢[PRAAx] φ :=
-  have hFW : Γ ⊢[PRAAx] le one (F*W) := positive_product _ _ hF hW
-  bounded_lower_absurd v (e*W+A*F) (F*W) a D φ hFW hD
-    (norm_from_distance_same hFW (distance_radius_scale hF hW close)
-      (bounded_radius_mono w A W (A*F) (F*W) hW hFW (le_of_eq_add (d := zero) (by ipra_ring))
-        small))
+  bounded_lower_absurd v (e*W+A*F) (F*W) a D φ (by ipra_pos) hD
+    (norm_from_distance_same (by ipra_pos) (distance_radius_scale hF hW close)
+      (bounded_radius_mono w A W (A*F) (F*W) hW (by ipra_pos) (by ipra_le 0) small))
     low size
 
 /-- **Passing a margin to a nearby value.** `|r| ≥ a/D`, `|r − t| ≤ E/G` and `2·E·D ≤ a·G` give
@@ -142,16 +140,12 @@ theorem lower_transfer (r t a D E G : PTm n)
     (low : Γ ⊢[PRAAx] lower r a D) (close : Γ ⊢[PRAAx] distanceBounded r t E G)
     (room : Γ ⊢[PRAAx] le (two*(E*D)) (a*G)) :
     Γ ⊢[PRAAx] lower t a (two*D) := by
-  have hDG : Γ ⊢[PRAAx] le one (D*G) := Common.one_le_mul _ _ hD hG
-  have hY : Γ ⊢[PRAAx] le one (E*D) := Common.one_le_mul _ _ hE hD
   have hYa : Γ ⊢[PRAAx] le (E*D) (a*G) := by ipra_le sl room + 𝔞 (E*D)
   have eX' := natEq (eq_add_of_le hYa)
-  have lowF : Γ ⊢[PRAAx] lower r (monus (a*G) (E*D)+E*D) (D*G) :=
-    lower_mono _ a D _ (D*G) hD hDG low (by ipra_le 0 with 𝔞 D * eX')
-  have err : Γ ⊢[PRAAx] distanceBounded r t (E*D) (D*G) :=
-    distance_radius_mono _ _ _ G _ (D*G) hG hDG (le_of_eq_add (d := zero) (by ipra_ring)) close
-  have lowY := lower_after_error _ _ _ _ (D*G) hY hDG lowF err
-  exact lower_mono _ _ (D*G) a (two*D) hDG (Common.one_le_mul _ _ Common.one_le_two hD) lowY
+  exact lower_mono _ _ (D*G) a (two*D) (by ipra_pos) (by ipra_pos)
+    (lower_after_error _ _ (monus (a*G) (E*D)) (E*D) (D*G) (Common.one_le_mul _ _ hE hD) (by ipra_pos)
+      (lower_mono _ a D _ (D*G) hD (by ipra_pos) low (by ipra_le 0 with 𝔞 D * eX'))
+      (distance_radius_mono _ _ _ G _ (D*G) hG (by ipra_pos) (by ipra_le 0) close))
     (by ipra_le 𝔞 D * sl room with 2 * 𝔞 D * eX')
 
 /-! ### The join at one point -/
@@ -221,9 +215,7 @@ theorem principal_factor_near (q J k kp x y Dc a D e F : PTm n)
       (two*(D * pw (charCap q J) (count q))) :=
   lower_transfer _ _ a (D * pw (charCap q J) (count q)) (num 8*(Dc*charCap q J)*e) F
     (factor_denominator_positive q J D hD)
-    (Common.one_le_mul _ _
-      (Common.one_le_mul _ _ (Common.one_le_succ (num 7))
-        (Common.one_le_mul _ _ hDc (cap_positive q J))) he) hF
+    (Common.one_le_mul _ _ (Common.one_le_mul _ _ (by ipra_pos) (Common.one_le_mul _ _ hDc (cap_positive q J))) he) hF
     (principal_factor_lower q J k kp x Dc a D hx hDc hD caps low)
     (distance_symmetric _ _ _ F hF
       (principal_value_near q J kp x y Dc (charCap q J) e F hx hy hDc hF near hhalf

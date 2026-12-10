@@ -64,7 +64,7 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianRationalCoefficientScaling (scaled)
 open GaussianRationalDistanceOrder (distance_congr)
-open GaussianRationalHorner (evaluate qmul qzero canonical positive_product)
+open GaussianRationalHorner (evaluate qmul qzero canonical)
 open GaussianRationalMetric (qsub qnegative bounded distanceBounded)
 open GaussianRationalReciprocal (reciprocal)
 open GaussianRationalLowerBounds (lower)
@@ -76,7 +76,7 @@ open AnchorGermTable (anchorGerm)
 open PoleSumAlgebra (weightsFrom)
 open PoleSumChart (polarApart polarBounds polarRadius polarChart)
 open PositivityBoundCentre (headed_value_form chart_centre_model)
-open VerticalBoundAbstract (window_two_sided twoSidedNum twoSidedDen differenceDen germDen innerDen)
+open VerticalBoundAbstract (window_two_sided twoSidedNum twoSidedDen)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -90,11 +90,7 @@ theorem two_sided_den_positive (Bwd E1d ll Bpd Bmd E2d kl Bcd Btd : PTm n)
     (hBp : Γ ⊢[PRAAx] le one Bpd) (hBm : Γ ⊢[PRAAx] le one Bmd) (hE2 : Γ ⊢[PRAAx] le one E2d)
     (hkl : Γ ⊢[PRAAx] le one kl) (hBc : Γ ⊢[PRAAx] le one Bcd) (hBt : Γ ⊢[PRAAx] le one Btd) :
     Γ ⊢[PRAAx] le one (twoSidedDen Bwd E1d ll Bpd Bmd E2d kl Bcd Btd) :=
-  have hXd : Γ ⊢[PRAAx] le one (germDen (innerDen Bwd E1d ll) Bpd Bmd) :=
-    positive_product _ _ (positive_product _ _
-      (positive_product _ _ (positive_product _ _ hBw hE1) hll) hBp) hBm
-  positive_product _ _ hBt
-    (positive_product _ _ (positive_product _ _ (positive_product _ _ hE2 hXd) hBc) hkl)
+  by ipra_pos
 
 /-- **The two-sided bound of the untwisted root sum at a centre of a germ of the headed model**,
 for an arbitrary canonical Gaussian rational centre `c`:
@@ -152,7 +148,7 @@ theorem centre_two_sided (W K rb q0 κ f r0 Ru Wu Rt Wt c μ d κa lam Hp Hm : P
     (ReferenceModelAlgebra.factor f (qsub c r0)) (rootSum Ru (length Ru) c)
     (rootSum Rt (length Rt) c) Bwn Bwd E1n E1d ll ld Bpn Bpd Bmn Bmd (polarRadius Ru Rt F Mw)
     (e*pw J (succ d)) kl kv Bcn Bcd Btn Btd hBw hE1 hll hld hBp hBm
-    (positive_product _ _ he (pw_one_le (le_trans Common.one_le_two hJ) _)) hkl hkv hBc hBt
+    (by ipra_pos) hkl hkv hBc hBt
     (root_sum_canonical Ru (length Ru) c) window
     (distance_congr (.eqRefl _) (headed_value_form _ κa d lam Hp Hm) (.eqRefl _) (.eqRefl _) agree)
     lamLower headPos headNeg
@@ -168,7 +164,7 @@ theorem centre_two_sided_den (Bwd E1d ll Bpd Bmd e J d kl Bcd Btd : PTm n)
     (hBt : Γ ⊢[PRAAx] le one Btd) :
     Γ ⊢[PRAAx] le one (twoSidedDen Bwd E1d ll Bpd Bmd (e*pw J (succ d)) kl Bcd Btd) :=
   two_sided_den_positive Bwd E1d ll Bpd Bmd (e*pw J (succ d)) kl Bcd Btd hBw hE1 hll hBp hBm
-    (positive_product _ _ he (pw_one_le (le_trans Common.one_le_two hJ) _)) hkl hBc hBt
+    (Common.one_le_mul _ _ he (pw_one_le (le_trans Common.one_le_two hJ) _)) hkl hBc hBt
 
 #print axioms root_sum_canonical
 #print axioms two_sided_den_positive

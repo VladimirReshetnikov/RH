@@ -52,11 +52,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.VerticalCentreStep
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length append)
-open RationalValueBounds (upper upper_mono)
+open RationalValueBounds (upper_mono)
 open GaussianCoefficientNameBounds (bounded_radius_mono)
 open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianRationalCoefficientScaling (scaled)
-open GaussianRationalHorner (evaluate qmul qzero canonical positive_product)
+open GaussianRationalHorner (evaluate qmul qzero canonical)
 open GaussianRationalMetric (qsub qnegative bounded distanceBounded)
 open GaussianRationalReciprocal (reciprocal bound_congr)
 open GaussianRationalLowerBounds (lower)
@@ -71,7 +71,7 @@ open FarRightConcat (root_sum_congr)
 open FarRightSums (untwistedRoots)
 open RealSegmentMargin (positivityStage)
 open VerticalBoundAbstract (step_of_bound twoSidedNum twoSidedDen)
-open VerticalCentreBound (centre_two_sided centre_two_sided_den)
+open VerticalCentreBound (centre_two_sided)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -146,7 +146,7 @@ theorem stage_of_model_weak (cm : PTm 2) (q J k kp h Ru z N D A E Gn Gd i x : PT
     (ez : Γ ⊢[PRAAx] z ≐ inst2 cm i x)
     (bound : Γ ⊢[PRAAx] bounded (rootSum Ru (length Ru) z) N D) :
     Γ ⊢[PRAAx] positivityStage cm q J k kp h Gn Gd i x :=
-  stage_weaken cm q J k kp h (A*N) (E*D) Gn Gd i x (positive_product _ _ hE hD) hG
+  stage_weaken cm q J k kp h (A*N) (E*D) Gn Gd i x (by ipra_pos) hG
     (stage_of_model cm q J k kp h Ru z N D A E i x hD hE hh eRu ez bound)
 
 /-! ### The stage from the values at the last centre -/
@@ -207,9 +207,7 @@ theorem stage_of_centre (cm : PTm 2) (qm Jm km kp h Ah Eh i x : PTm n)
       (Ah*twoSidedNum Bwn Bwd E1n E1d ll ld Bpn Bpd Bmn Bmd (polarRadius Ru Rt F Mw)
         (e*pw J (succ d)) kl kv Bcn Bcd Btn Btd)
       (Eh*twoSidedDen Bwd E1d ll Bpd Bmd (e*pw J (succ d)) kl Bcd Btd) i x :=
-  stage_of_model cm qm Jm km kp h Ru c _ _ Ah Eh i x
-    (centre_two_sided_den Bwd E1d ll Bpd Bmd e J d kl Bcd Btd hBw hE1 hll hBp hBm he hJ hkl hBc hBt)
-    hEh hh eRu ez
+  stage_of_model cm qm Jm km kp h Ru c _ _ Ah Eh i x (by ipra_pos) hEh hh eRu ez
     (centre_two_sided W K rb q0 κ f r0 Ru Wu Rt Wt c μ d κa lam Hp Hm e F Mw J Bwn Bwd E1n E1d ll
       ld Bpn Bpd Bmn Bmd kl kv Bcn Bcd Btn Btd hBw window agree hE1 hBp hBm headPos headNeg hll hld
       lamLower he hF hJ hc far bnd hq0 hκ hWu hWt farU0 farU1 farT0 farT1 far1 hkl hkv hBc
