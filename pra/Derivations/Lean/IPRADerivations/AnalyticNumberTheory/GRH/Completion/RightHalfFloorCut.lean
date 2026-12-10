@@ -61,7 +61,7 @@ open OneSidedReportScaleTerms (reportJT reportLT)
 open PrincipalScheduledRootResidual (principal_roots_canonical)
 open PrincipalTaylorPrescribedAgreement (report_length_paid)
 open PrincipalTaylorPrescribedBudget (prescribedStage)
-open RetainedInteriorRootSquare (realPositive realNegative imagPositive imagNegative)
+open RetainedInteriorRootSquare (realPositive realNegative)
 open RetainedPrincipalLeftBinMark (principalRoots)
 open FarRightSums (ordinals)
 open MarginFamilyCap (capBlocks)
@@ -71,7 +71,7 @@ open RHLevelTowerBudget (costCap)
 open RHLevelTowerChain (towerLevel)
 open RHRootGuardExclusion (rectS rectX rectU rect_geometry)
 open CutTransferCut (highCut HighStageCut)
-open HighStageRootsCut (cutContext leftContext stageRoots shift_one shifted_guards shifted_length
+open HighStageRootsCut (leftContext stageRoots shift_one shifted_guards shifted_length
   high_cut_of_left)
 open HighStageRootsRegion (region_coordinates enlarged_point_bounds)
 open HighStageRootsSmall (stage_exceeds_length)
@@ -111,29 +111,17 @@ theorem high_cut_of_far_left (q J L T S X U a G : PTm n)
     Γ ⊢[PRAAx] highCut J T S X U (PrincipalTaylorSplit.roots q J (reportSplitStage q J L)) a G := by
   refine high_cut_of_left q J L T S X U a G hq hL hG hT hS hU haG ?_
   let Δ := leftContext Γ J T S X U a G (stageRoots q J L)
-  let ρ : PTm (n+1) := entry (stageRoots q J L) (var 0)
-  let W : PTm (n+1) := stripWidth (Syn.shift q) (Syn.shift J) (Syn.shift J+num 8)
   have g : Δ ⊢[PRAAx] _ := (shifted_guards J T S U a G hG hT hS hU haG).wk.wk.wk.wk.wk.wk.wk
-  have hq' : Δ ⊢[PRAAx] le one (Syn.shift q) := (Order.shift_one_le hq).wk.wk.wk.wk.wk.wk.wk
-  have hL' : Δ ⊢[PRAAx] le (num 8) (Syn.shift L) := (shifted_length L hL).wk.wk.wk.wk.wk.wk.wk
-  have live : Δ ⊢[PRAAx] lt (var 0) (length (stageRoots q J L)) := Prf.hyp0.wk.wk.wk.wk.wk.wk
-  have e8 : (Syn.shift (J+num 8) : PTm (n+1)) = Syn.shift J+num 8 := by
-    simp only [Syn.shift, PTm.subst_add, PTm.subst_num]
   have pay₀ := shifted_payment q J L (J+num 8) pay
-  rw [e8] at pay₀
-  have pay' : Δ ⊢[PRAAx] le
-      (PrincipalPrescribedCofinalComparison.cost (Syn.shift q) (Syn.shift J)*
-        floorBound (Syn.shift q) (Syn.shift J) (Syn.shift J+num 8))
-      (unit (prescribedStage (Syn.shift q) (Syn.shift J) (Syn.shift L))) :=
-    pay₀.wk.wk.wk.wk.wk.wk.wk
-  have rc := region_coordinates (Γ := Δ) (Syn.shift J) ρ (Syn.shift T) (Syn.shift S) (Syn.shift U)
+  rw [show (Syn.shift (J+num 8) : PTm (n+1)) = Syn.shift J+num 8 by simp only [Syn.shift, PTm.subst_add, PTm.subst_num]] at pay₀
+  have rc := region_coordinates (Γ := Δ) (Syn.shift J) _ (Syn.shift T) (Syn.shift S) (Syn.shift U)
     (Syn.shift a) (Syn.shift G) g.andE₁ g.andE₂.andE₁ g.andE₂.andE₂.andE₁ g.andE₂.andE₂.andE₂.andE₁
     g.andE₂.andE₂.andE₂.andE₂ Prf.hyp0.wk.wk.wk.wk Prf.hyp0.wk.wk.wk Prf.hyp0.wk.wk Prf.hyp0.wk
-  refine (lt_or_le (W*realPositive (Syn.shift J) ρ+rawDen ρ)
-    (W*(rawDen ρ+realNegative ρ))).orE h ?_
-  exact right_half_root_absurd (Syn.shift q) (Syn.shift J) (Syn.shift L) (var 0) Fm.bot hq'.wk
-    hL'.wk live.wk Prf.hyp0 (le_trans rc.andE₂.andE₁ (by ipra_le!)).wk rc.andE₂.andE₂.andE₁.wk
-    rc.andE₂.andE₂.andE₂.wk pay'.wk
+  refine .orE (lt_or_le _ _) h ?_
+  exact right_half_root_absurd (Syn.shift q) (Syn.shift J) (Syn.shift L) (var 0) Fm.bot
+    (Order.shift_one_le hq).wk.wk.wk.wk.wk.wk.wk.wk (shifted_length L hL).wk.wk.wk.wk.wk.wk.wk.wk
+    Prf.hyp0.wk.wk.wk.wk.wk.wk.wk Prf.hyp0 (le_trans rc.andE₂.andE₁ (by ipra_le!)).wk
+    rc.andE₂.andE₂.andE₁.wk rc.andE₂.andE₂.andE₂.wk pay₀.wk.wk.wk.wk.wk.wk.wk.wk
 
 /-- **The same at the modulus one, with the stage payment as a lower bound on the length term**:
 `cost 1 J · floorBound 1 J (J+8) ≤ 2·L`. -/
@@ -210,69 +198,26 @@ theorem high_cut_of_far_cover (J L T S X U a G : PTm n)
       a G := by
   refine high_cut_of_far_left one J L T S X U a G (le_refl one) hL hG hT hS hU haG pay ?_
   let Δ := farContext Γ one J T S X U a G (stageRoots one J L)
-  let R : PTm (n+1) := PrincipalTaylorSplit.roots one (Syn.shift J)
-    (reportSplitStage one (Syn.shift J) (Syn.shift L))
+  let R := PrincipalTaylorSplit.roots one (Syn.shift J) (reportSplitStage one (Syn.shift J) (Syn.shift L))
+  have eR : PrincipalTaylorSplit.roots one (Syn.shift J) (reportSplitStage one (Syn.shift J) (Syn.shift L)) =
+      stageRoots one J L := by simp only [stageRoots, shift_one]
   have g : Δ ⊢[PRAAx] _ := (shifted_guards J T S U a G hG hT hS hU haG).wk.wk.wk.wk.wk.wk.wk.wk
-  have hL' : Δ ⊢[PRAAx] le (num 8) (Syn.shift L) :=
-    (shifted_length L hL).wk.wk.wk.wk.wk.wk.wk.wk
-  have live₀ : Δ ⊢[PRAAx] lt (var 0) (length (stageRoots one J L)) :=
-    Prf.hyp0.wk.wk.wk.wk.wk.wk.wk
-  have right₀ : Δ ⊢[PRAAx] le
-      (Syn.shift G*realPositive (Syn.shift J) (entry (stageRoots one J L) (var 0)))
-      (Syn.shift G*(two*rawDen (entry (stageRoots one J L) (var 0))+
-        realNegative (entry (stageRoots one J L) (var 0)))+
-        Syn.shift a*rawDen (entry (stageRoots one J L) (var 0))) := Prf.hyp0.wk.wk.wk.wk.wk
-  have up₀ : Δ ⊢[PRAAx] le
-      (Syn.shift G*(Syn.shift S*imagPositive (entry (stageRoots one J L) (var 0))))
-      (Syn.shift G*(Syn.shift U*rawDen (entry (stageRoots one J L) (var 0))+
-        Syn.shift S*imagNegative (entry (stageRoots one J L) (var 0)))+
-        Syn.shift S*(Syn.shift a*rawDen (entry (stageRoots one J L) (var 0)))) :=
-    Prf.hyp0.wk.wk.wk.wk
-  have down₀ : Δ ⊢[PRAAx] le
-      (Syn.shift G*(Syn.shift S*imagNegative (entry (stageRoots one J L) (var 0))))
-      (Syn.shift G*(Syn.shift U*rawDen (entry (stageRoots one J L) (var 0))+
-        Syn.shift S*imagPositive (entry (stageRoots one J L) (var 0)))+
-        Syn.shift S*(Syn.shift a*rawDen (entry (stageRoots one J L) (var 0)))) :=
-    Prf.hyp0.wk.wk.wk
-  have cut₀ : Δ ⊢[PRAAx] lt
-      ((num 8*Syn.shift T+one)*(Syn.shift G*rawDen (entry (stageRoots one J L) (var 0)))+
-        (num 16*Syn.shift T)*(Syn.shift G*realNegative (entry (stageRoots one J L) (var 0))))
-      ((num 16*Syn.shift T)*
-        (Syn.shift G*realPositive (Syn.shift J) (entry (stageRoots one J L) (var 0))+
-          Syn.shift a*rawDen (entry (stageRoots one J L) (var 0)))) := Prf.hyp0.wk.wk
-  have live₁ : Δ ⊢[PRAAx] lt (var 0) (length R) := by
-    simpa only [stageRoots, shift_one] using live₀
-  have right₁ : Δ ⊢[PRAAx] le (Syn.shift G*realPositive (Syn.shift J) (entry R (var 0)))
-      (Syn.shift G*(two*rawDen (entry R (var 0))+realNegative (entry R (var 0)))+
-        Syn.shift a*rawDen (entry R (var 0))) := by
-    simpa only [stageRoots, shift_one] using right₀
-  have up₁ : Δ ⊢[PRAAx] le (Syn.shift G*(Syn.shift S*imagPositive (entry R (var 0))))
-      (Syn.shift G*(Syn.shift U*rawDen (entry R (var 0))+Syn.shift S*imagNegative (entry R (var 0)))+
-        Syn.shift S*(Syn.shift a*rawDen (entry R (var 0)))) := by
-    simpa only [stageRoots, shift_one] using up₀
-  have down₁ : Δ ⊢[PRAAx] le (Syn.shift G*(Syn.shift S*imagNegative (entry R (var 0))))
-      (Syn.shift G*(Syn.shift U*rawDen (entry R (var 0))+Syn.shift S*imagPositive (entry R (var 0)))+
-        Syn.shift S*(Syn.shift a*rawDen (entry R (var 0)))) := by
-    simpa only [stageRoots, shift_one] using down₀
-  have cut₁ : Δ ⊢[PRAAx] lt
-      ((num 8*Syn.shift T+one)*(Syn.shift G*rawDen (entry R (var 0)))+
-        (num 16*Syn.shift T)*(Syn.shift G*realNegative (entry R (var 0))))
-      ((num 16*Syn.shift T)*(Syn.shift G*realPositive (Syn.shift J) (entry R (var 0))+
-        Syn.shift a*rawDen (entry R (var 0)))) := by
-    simpa only [stageRoots, shift_one] using cut₀
-  have near₀ : Δ ⊢[PRAAx] distanceBounded (entry (stageRoots one J L) (var 0)) c.x c.e c.F :=
-    c.cover
-  have near₁ : Δ ⊢[PRAAx] distanceBounded (entry R (var 0)) c.x c.e c.F := by
-    simpa only [stageRoots, shift_one] using near₀
+  have hL' : Δ ⊢[PRAAx] le (num 8) (Syn.shift L) := (shifted_length L hL).wk.wk.wk.wk.wk.wk.wk.wk
+  have live₁ : Δ ⊢[PRAAx] lt (var 0) (length R) := by dsimp only [R]; rw [eR]; exact Prf.hyp0.wk.wk.wk.wk.wk.wk.wk
   have hc : Δ ⊢[PRAAx] canonical (entry R (var 0)) :=
     canonical_coefficient_at (principalRoots one (Syn.shift J) (Syn.shift L)) (var 0)
       (principal_roots_canonical one (Syn.shift J) (Syn.shift L) (le_refl one) hL') live₁
   have b := enlarged_point_bounds (Γ := Δ) (Syn.shift J) (entry R (var 0)) (Syn.shift T)
     (Syn.shift S) (Syn.shift U) (Syn.shift a) (Syn.shift G) hc g.andE₁ g.andE₂.andE₁
-    g.andE₂.andE₂.andE₁ g.andE₂.andE₂.andE₂.andE₁ g.andE₂.andE₂.andE₂.andE₂ right₁ up₁ down₁ cut₁
-  exact mesh_root_absurd (Syn.shift J) (Syn.shift L) (var 0) c.κ c.x c.Dc c.m c.D c.e c.F Fm.bot
+    g.andE₂.andE₂.andE₁ g.andE₂.andE₂.andE₂.andE₁ g.andE₂.andE₂.andE₂.andE₂
+    (by dsimp only [R]; rw [eR]; exact Prf.hyp0.wk.wk.wk.wk.wk)
+    (by dsimp only [R]; rw [eR]; exact Prf.hyp0.wk.wk.wk.wk)
+    (by dsimp only [R]; rw [eR]; exact Prf.hyp0.wk.wk.wk)
+    (by dsimp only [R]; rw [eR]; exact Prf.hyp0.wk.wk)
+  exact mesh_root_absurd (Γ := Δ) (Syn.shift J) (Syn.shift L) (var 0) c.κ c.x c.Dc c.m c.D c.e c.F Fm.bot
     hL' live₁ b.andE₁ b.andE₂.andE₁ b.andE₂.andE₂ c.point_canonical c.radius_positive
-    c.margin_positive c.step_positive c.distance_positive near₁ c.step c.caps c.margin c.room size
+    c.margin_positive c.step_positive c.distance_positive (by rw [eR]; exact c.cover)
+    c.step c.caps c.margin c.room size
 
 /-! ### The report rectangle -/
 
@@ -294,9 +239,8 @@ theorem high_stage_cut_of_far_left (q L a G : PTm n)
       a G (stageRoots q (reportJT q y) L) ⊢[PRAAx] Fm.bot) :
     HighStageCut Γ n₀ y q (reportSplitStage q (reportJT q y) L) a G :=
   have geometry := rect_geometry n₀ y q hn₀ hq
-  high_cut_of_far_left q (reportJT q y) L (reportLT n₀) (rectS n₀ y q) (rectX n₀ y q)
-    (rectU n₀ y q) a G hq hL hG (le_trans (Common.one_le_succ (num 7)) (report_length_paid n₀ hn₀))
-    geometry.andE₁ geometry.andE₂.andE₂ haG pay h
+  high_cut_of_far_left q (reportJT q y) L (reportLT n₀) (rectS n₀ y q) (rectX n₀ y q) (rectU n₀ y q) a G hq hL hG
+    (le_trans (by ipra_pos) (report_length_paid n₀ hn₀)) geometry.andE₁ geometry.andE₂.andE₂ haG pay h
 
 /-- **The same at the modulus one with the payment as a lower bound on the length term.** -/
 theorem high_stage_cut_of_far_left_length (L a G : PTm n)
@@ -329,10 +273,8 @@ theorem high_stage_cut_of_far_cover (L a G : PTm n)
       (c.m*unit (prescribedStage one (Syn.shift (reportJT one y)) (Syn.shift L)))) :
     HighStageCut Γ n₀ y one (reportSplitStage one (reportJT one y) L) a G :=
   have geometry := rect_geometry n₀ y one hn₀ (le_refl one)
-  high_cut_of_far_cover (reportJT one y) L (reportLT n₀) (rectS n₀ y one) (rectX n₀ y one)
-    (rectU n₀ y one) a G hL hG
-    (le_trans (Common.one_le_succ (num 7)) (report_length_paid n₀ hn₀))
-    geometry.andE₁ geometry.andE₂.andE₂ haG pay c size
+  high_cut_of_far_cover (reportJT one y) L (reportLT n₀) (rectS n₀ y one) (rectX n₀ y one) (rectU n₀ y one) a G hL hG
+    (le_trans (by ipra_pos) (report_length_paid n₀ hn₀)) geometry.andE₁ geometry.andE₂.andE₂ haG pay c size
 
 end Report
 

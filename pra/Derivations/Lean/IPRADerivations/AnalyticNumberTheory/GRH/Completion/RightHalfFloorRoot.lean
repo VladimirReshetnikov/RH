@@ -56,9 +56,9 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open CountedDiskPrincipalOrdinateBand (rate)
 open CountedDiskPrincipalSplitChart (reportSplitStage)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianExponentialReference (unit_monotone)
-open GaussianRationalHorner (canonical evaluate positive_product)
+open GaussianRationalHorner (canonical evaluate)
 open GaussianRationalL1 (rawDen raw_den_positive)
 open GaussianRationalLowerBounds (lower lower_congr)
 open GaussianRationalMetric (bounded)
@@ -74,7 +74,6 @@ open PrincipalTaylorPrescribedBudget (prescribedStage)
 open PrincipalTaylorSplit (source)
 open QuadraticRightBoxGrid (centeredVertex)
 open QuarticTaylorCoefficientProgram (anchor)
-open RawCharacterDyadicRate (gap)
 open RetainedInteriorKernelCoordinates (rootAbscissa)
 open RetainedInteriorRootSquare (realPositive realNegative imagPositive imagNegative)
 open RetainedPrincipalLeftBinMark (principalRoots)
@@ -98,20 +97,17 @@ theorem floor_bound_positive (q J H : PTm n) : Γ ⊢[PRAAx] le one (floorBound 
 /-- `W·b ≤ W·a + b` and `2 ≤ W` give `b ≤ 2a`. -/
 theorem half_of_near (W a b : PTm n) (hW : Γ ⊢[PRAAx] le two W)
     (h : Γ ⊢[PRAAx] le (W*b) (W*a+b)) : Γ ⊢[PRAAx] le b (two*a) := by
-  let V := monus W two
-  have eW : Γ ⊢[PRAAx] W ≐ two+V := eq_add_of_le hW
-  have key : Γ ⊢[PRAAx] le (succ V*b) (succ V*(two*a)) := by
-    ipra_le! with [h, congrMul eW (.eqRefl b), congrMul eW (.eqRefl a), zero_le (V*a)]
-  exact Common.mul_cancel_le (Common.one_le_succ V) key
+  have eW : Γ ⊢[PRAAx] W ≐ two+monus W two := eq_add_of_le hW
+  exact Common.mul_cancel_le (Common.one_le_succ _) (by
+    ipra_le! with [h, congrMul eW (.eqRefl b), congrMul eW (.eqRefl a), zero_le (monus W two*a)] :
+    Γ ⊢[PRAAx] le (succ (monus W two)*b) (succ (monus W two)*(two*a)))
 
 /-- `2 ≤ stripWidth q J H`. -/
 theorem strip_width_two (q J H : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
-    Γ ⊢[PRAAx] le two (stripWidth q J H) := by
-  let M := lineDenominator q J H
-  have h₁ : Γ ⊢[PRAAx] le two (num 12*q) := by ipra_le! with [hq]
-  have h₂ : Γ ⊢[PRAAx] le two M := le_trans h₁ (le_add_left _ _)
-  exact le_trans h₂ (le_congr (Common.mul_one_right M) (.eqRefl _)
-    (mul_le_mul_left M (Common.one_le_succ (valueCap q J))))
+    Γ ⊢[PRAAx] le two (stripWidth q J H) :=
+  le_trans (le_trans (by ipra_le! with [hq] : Γ ⊢[PRAAx] le two (num 12*q)) (le_add_left _ _))
+    (le_congr (Common.mul_one_right (lineDenominator q J H)) (.eqRefl _)
+      (mul_le_mul_left (lineDenominator q J H) (Common.one_le_succ (valueCap q J))))
 
 /-- **The floor of the stored principal table on `1 − 1/W ≤ Re s ≤ 4`**, at a vertex. -/
 theorem vertex_floor (q J L S H i j : PTm n) (hq : Γ ⊢[PRAAx] le one q)
@@ -123,55 +119,32 @@ theorem vertex_floor (q J L S H i j : PTm n) (hq : Γ ⊢[PRAAx] le one q)
       (unit (prescribedStage q J L))) :
     Γ ⊢[PRAAx] lower (evaluate (source q J (succ (reportSplitStage q J L)))
       (centeredVertex J S H i j)) one (floorBound q J H) := by
-  let W := stripWidth q J H
-  let FD := floorDenominator W
-  let M := lineDenominator q J H
-  let B := floorBound q J H
-  let E := denominator q J H (rate q J)
+  let W := stripWidth q J H; let FD := floorDenominator W; let M := lineDenominator q J H
+  let B := floorBound q J H; let E := denominator q J H (rate q J)
   let c := PrincipalPrescribedCofinalComparison.cost q J
   have hW : Γ ⊢[PRAAx] le one W := strip_width_positive q J H
   have hFD : Γ ⊢[PRAAx] le one FD := floor_denominator_positive W hW
   have hM : Γ ⊢[PRAAx] le one M := line_denominator_positive q J H
   have hB : Γ ⊢[PRAAx] le one B := floor_bound_positive q J H
-  have payR : Γ ⊢[PRAAx] le (c*FD) (unit (prescribedStage q J L)) :=
-    le_trans (mul_le_mul_left c (le_add_right FD M)) pay
-  have payL : Γ ⊢[PRAAx] le (c*E) (unit (prescribedStage q J L)) :=
-    le_trans (mul_le_mul_left c
-      (le_trans (le_add_right E (num 12*q)) (le_add_left M FD))) pay
-  have hl : Γ ⊢[PRAAx] le S (two*i) := half_of_near W i S (strip_width_two q J H hq) hleft
+  have hl := half_of_near W i S (strip_width_two q J H hq) hleft
   refine (le_total (succ W*S) (W*i)).orE ?_ ?_
-  · have far : le (succ W*S) (W*i) :: Γ ⊢[PRAAx] le (succ W*S) (W*i) := Prf.hyp0
-    have ord : le (succ W*S) (W*i) :: Γ ⊢[PRAAx] le S i :=
-      Common.mul_cancel_le hW.wk (by ipra_le! with [far])
-    exact lower_weaken _ one B one FD hB.wk hFD.wk
-      (mul_le_mul_left one (le_add_right FD M)).wk
-      (vertex_lower q J L S H i j W hq.wk hL.wk hS.wk hW.wk (.andI ord far) hr.wk hj.wk hH.wk
-        payR.wk)
-  · have close : le (W*i) (succ W*S) :: Γ ⊢[PRAAx] le (W*i) (succ W*S) := Prf.hyp0
-    have near : le (W*i) (succ W*S) :: Γ ⊢[PRAAx] le (W*height i S) S := by
-      refine (le_total i S).orE ?_ ?_
-      · have hiS : le i S :: le (W*i) (succ W*S) :: Γ ⊢[PRAAx] le i S := Prf.hyp0
-        have eS : le i S :: le (W*i) (succ W*S) :: Γ ⊢[PRAAx] S ≐ i+monus S i :=
-          eq_add_of_le hiS
-        have eH : le i S :: le (W*i) (succ W*S) :: Γ ⊢[PRAAx] height i S ≐ monus S i :=
-          (congrAdd (hiS : _ ⊢[PRAAx] monus i S ≐ zero) (.eqRefl (monus S i))).eqTrans
-            (zero_add _)
-        refine le_congr (congrMul (.eqRefl W) eH.eqSymm) (.eqRefl S) ?_
-        ipra_le! with [hleft.wk.wk, congrMul (.eqRefl W) eS]
-      · have hSi : le S i :: le (W*i) (succ W*S) :: Γ ⊢[PRAAx] le S i := Prf.hyp0
-        have ei : le S i :: le (W*i) (succ W*S) :: Γ ⊢[PRAAx] i ≐ S+monus i S :=
-          eq_add_of_le hSi
-        have eH : le S i :: le (W*i) (succ W*S) :: Γ ⊢[PRAAx] height i S ≐ monus i S :=
-          (congrAdd (.eqRefl (monus i S)) (hSi : _ ⊢[PRAAx] monus S i ≐ zero)).eqTrans
-            (add_zero _)
-        refine le_congr (congrMul (.eqRefl W) eH.eqSymm) (.eqRefl S) ?_
-        ipra_le! with [close.wk, congrMul (.eqRefl W) ei]
+  · exact lower_weaken _ one B one FD hB.wk hFD.wk (mul_le_mul_left one (le_add_right FD M)).wk
+      (vertex_lower q J L S H i j W hq.wk hL.wk hS.wk hW.wk
+        (.andI (Common.mul_cancel_le hW.wk (by ipra_le! with [(Prf.hyp0 : _ ⊢[PRAAx] le (succ W*S) (W*i))])) Prf.hyp0)
+        hr.wk hj.wk hH.wk (le_trans (mul_le_mul_left c (le_add_right FD M)) pay).wk)
+  · have near : le (W*i) (succ W*S) :: Γ ⊢[PRAAx] le (W*height i S) S := (le_total i S).orE
+      (le_congr (congrMul (.eqRefl W) ((congrAdd (Prf.hyp0 : _ ⊢[PRAAx] monus i S ≐ zero)
+        (.eqRefl (monus S i))).eqTrans (zero_add _)).eqSymm) (.eqRefl S)
+        (by ipra_le! with [hleft.wk.wk, congrMul (.eqRefl W) (eq_add_of_le (Prf.hyp0 : _ ⊢[PRAAx] le i S))]))
+      (le_congr (congrMul (.eqRefl W) ((congrAdd (.eqRefl (monus i S))
+        (Prf.hyp0 : _ ⊢[PRAAx] monus S i ≐ zero)).eqTrans (add_zero _)).eqSymm) (.eqRefl S)
+        (by ipra_le! with [(Prf.hyp0.wk : _ ⊢[PRAAx] le (W*i) (succ W*S)),
+          congrMul (.eqRefl W) (eq_add_of_le (Prf.hyp0 : _ ⊢[PRAAx] le S i))]))
     exact lower_weaken _ one B two M hB.wk hM.wk
       (le_congr (one_mul M).eqSymm (.eqRefl _) (le_trans (le_add_left M FD)
-        (le_of_eq_add (d := FD+M) (by
-          change Γ ⊢[PRAAx] two*(FD+M) ≐ (FD+M)+(FD+M)
-          ipra_ring)))).wk
-      (strip_lower q J L S H i j hq.wk hL.wk hS.wk hl.wk hr.wk hj.wk hH.wk near payL.wk)
+        (le_of_eq_add (d := FD+M) (by dsimp only [B, floorBound]; ipra_ring))))
+      (strip_lower q J L S H i j hq.wk hL.wk hS.wk hl.wk hr.wk hj.wk hH.wk near
+        (le_trans (mul_le_mul_left c (le_trans (le_add_right E (num 12*q)) (le_add_left M FD))) pay).wk)
 
 section Point
 
@@ -190,31 +163,23 @@ theorem point_floor (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8)
       (unit (prescribedStage q J L))) :
     Γ ⊢[PRAAx] lower (evaluate (source q J (succ (reportSplitStage q J L))) ρ) one
         (floorBound q J (J+num 8)) ⋏ bounded ρ (anchor J) one := by
-  let W := stripWidth q J (J+num 8)
-  let D := rawDen ρ
-  let P := realPositive J ρ
-  let N := realNegative ρ
-  let x := rootAbscissa J ρ
-  have hW : Γ ⊢[PRAAx] le one W := strip_width_positive q J (J+num 8)
+  let W := stripWidth q J (J+num 8); let D := rawDen ρ
+  let P := realPositive J ρ; let N := realNegative ρ; let x := rootAbscissa J ρ
   have hD : Γ ⊢[PRAAx] le one D := raw_den_positive ρ
-  have wide : Γ ⊢[PRAAx] le D (W*D) := le_congr (one_mul D) (.eqRefl _) (mul_le_mul_right D hW)
-  have order : Γ ⊢[PRAAx] le N P :=
-    Common.mul_cancel_le hW (by ipra_le! with [left, wide])
-  have ex : Γ ⊢[PRAAx] P ≐ N+x := eq_add_of_le order
-  have hleft : Γ ⊢[PRAAx] le (W*D) (W*x+D) := by
-    ipra_le! with [left, congrMul (.eqRefl W) ex]
-  have hl : Γ ⊢[PRAAx] le D (two*x) :=
-    half_of_near W x D (strip_width_two q J (J+num 8) hq) hleft
-  have half : Γ ⊢[PRAAx] le (D+two*N) (two*P) := by ipra_le! with [hl, ex]
+  have wide : Γ ⊢[PRAAx] le D (W*D) :=
+    le_congr (one_mul D) (.eqRefl _) (mul_le_mul_right D (strip_width_positive q J (J+num 8)))
+  have ex : Γ ⊢[PRAAx] P ≐ N+x := eq_add_of_le (Common.mul_cancel_le (strip_width_positive q J (J+num 8)) (by ipra_le! with [left, wide]))
+  have hleft : Γ ⊢[PRAAx] le (W*D) (W*x+D) := by ipra_le! with [left, congrMul (.eqRefl W) ex]
+  have half : Γ ⊢[PRAAx] le (D+two*N) (two*P) := by
+    ipra_le! with [half_of_near W x D (strip_width_two q J (J+num 8) hq) hleft, ex]
   have vc := vertex_coordinates J ρ hc half right down up
-  have pb := point_bounds J ρ hc half right down up
-  have low := vertex_floor q J L D (J+num 8) x (rightVertexRow (J+num 8) ρ) hq hL hD hleft
-    vc.andE₂.andE₂.andE₁ vc.andE₂.andE₂.andE₂ (by ipra_le!) pay
   exact .andI
-    (lower_congr (evaluate_congr (.eqRefl _) vc.andE₁) (.eqRefl _) (.eqRefl _) low)
+    (lower_congr (evaluate_congr (.eqRefl _) vc.andE₁) (.eqRefl _) (.eqRefl _)
+      (vertex_floor q J L D (J+num 8) x (rightVertexRow (J+num 8) ρ) hq hL hD hleft
+        vc.andE₂.andE₂.andE₁ vc.andE₂.andE₂.andE₂ (by ipra_le!) pay))
     (PrincipalTaylorCommonCutoff.report_integral_radius_at 3 J ρ
       (bound_congr (.eqRefl ρ) (PrincipalTaylorActiveAgreement.quarter_numerator J) (.eqRefl _)
-        pb.andE₁))
+        (point_bounds J ρ hc half right down up).andE₁))
 
 end Point
 
@@ -246,25 +211,17 @@ theorem right_half_root_absurd (q J L i : PTm n) (φ : Fm PTm n)
     (pay : Γ ⊢[PRAAx] le (PrincipalPrescribedCofinalComparison.cost q J*floorBound q J (J+num 8))
       (unit (prescribedStage q J L))) :
     Γ ⊢[PRAAx] φ := by
-  let k := reportSplitStage q J L
-  let ρ := entry (PrincipalTaylorSplit.roots q J k) i
-  let B := floorBound q J (J+num 8)
-  let c := PrincipalPrescribedCofinalComparison.cost q J
-  have hc : Γ ⊢[PRAAx] canonical ρ :=
-    canonical_coefficient_at (principalRoots q J L) i (principal_roots_canonical q J L hq hL) hi
-  have pf := point_floor q J L ρ hq hL hc left right down up pay
+  let k := reportSplitStage q J L; let B := floorBound q J (J+num 8)
+  have pf := point_floor q J L _ hq hL
+    (canonical_coefficient_at (principalRoots q J L) i (principal_roots_canonical q J L hq hL) hi)
+    left right down up pay
   have hB : Γ ⊢[PRAAx] le one B := floor_bound_positive q J (J+num 8)
-  have hcost : Γ ⊢[PRAAx] le two c :=
-    le_trans (by ipra_le! : Γ ⊢[PRAAx] le two (num 7))
-      (le_trans (le_add_left _ _) (le_add_left _ _))
   have twice : Γ ⊢[PRAAx] le (two*B) (unit (prescribedStage q J L)) :=
-    le_trans (mul_le_mul_right B hcost) pay
+    le_trans (mul_le_mul_right B (le_trans (by ipra_le! : Γ ⊢[PRAAx] le two (num 7))
+      (le_trans (le_add_left _ _) (le_add_left _ _)))) pay
   have grow : Γ ⊢[PRAAx] le (unit (prescribedStage q J L)) (unit (two*succ k)) :=
-    unit_monotone (le_congr (stage_readback q J L) (.eqRefl _)
-      (by ipra_le! : Γ ⊢[PRAAx] le (succ k) (two*succ k)))
-  have size : Γ ⊢[PRAAx] lt B (one*unit (two*succ k)) := by
-    ipra_le! with [hB, twice, grow]
-  exact direct_root_absurd q J L i one B φ hq hL hB hi pf.andE₂ pf.andE₁ size
+    unit_monotone (le_congr (stage_readback q J L) (.eqRefl _) (by ipra_le! : Γ ⊢[PRAAx] le (succ k) (two*succ k)))
+  exact direct_root_absurd q J L i one B φ hq hL hB hi pf.andE₂ pf.andE₁ (by ipra_le! with [hB, twice, grow])
 
 /-- **The same at the modulus one, with the stage condition as a lower bound on the length term**:
 `cost 1 J · floorBound 1 J (J+8) ≤ 2·L`. -/

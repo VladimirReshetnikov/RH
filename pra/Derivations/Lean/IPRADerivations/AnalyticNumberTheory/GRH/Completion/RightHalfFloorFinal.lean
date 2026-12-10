@@ -41,12 +41,11 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open OneSidedReportScaleTerms (reportJT reportLT)
 open CountedDiskPrincipalSplitChart (reportSplitStage)
-open GaussianCoefficientNameBounds (unit)
 open PrincipalTaylorPrescribedAgreement (report_length_paid)
 open RHEndpointUnit (cutoff unitContext)
 open RHRootGuardExclusion (rectS rectX rectU)
 open CutTransferCut (HighStageCut)
-open CutTransferCloseSize (gapExponent gap_small)
+open CutTransferCloseSize (gap_small)
 open CutTransferCloseEndpoint (gapDenominator gap_denominator_positive)
 open CutTransferFinal (rh_of_high_stage_cut)
 open HighStageRootsCut (stageRoots)
@@ -75,19 +74,13 @@ theorem stage_length_paid (y : PTm 1) :
     unitContext ⊢[PRAAx] le
       (PrincipalPrescribedCofinalComparison.cost one (reportJT one y)*
         floorBound one (reportJT one y) (reportJT one y+num 8)) (two*stageLength y) :=
-  le_trans (le_add_left _ (reportLT cutoff))
-    (le_of_eq_add (d := stageLength y) (by
-      change unitContext ⊢[PRAAx] two*stageLength y ≐ stageLength y+stageLength y
-      ipra_ring))
+  le_trans (le_add_left _ (reportLT cutoff)) (le_of_eq_add (d := stageLength y) (by dsimp only [stageLength]; ipra_ring))
 
 /-- `16·T·15 ≤ 8·2^g`: the margin `15/(8·2^g)` of the cut is at most `1/(16T)`. -/
 theorem cut_margin : unitContext ⊢[PRAAx] le ((num 16*reportLT cutoff)*num 15)
     (gapDenominator (reportLT cutoff)) := by
-  have h := gap_small (Γ := unitContext) (reportLT cutoff)
-    (report_length_paid cutoff cutoff_large)
-  change unitContext ⊢[PRAAx] le ((num 16*reportLT cutoff)*num 15)
-    (num 8*unit (gapExponent (reportLT cutoff)))
-  ipra_le! with [h]
+  have h := gap_small (Γ := unitContext) (reportLT cutoff) (report_length_paid cutoff cutoff_large)
+  ipra_le! with [h] using [gapDenominator]
 
 /-- **The cut of the stage of `stageLength y`** from a contradiction for the entries with
 `1/2 + 1/(16T) − 15/(8·2^g) < Re ρ < 1 − 1/W`. -/
@@ -98,9 +91,8 @@ theorem stage_cut (y : PTm 1)
     HighStageCut unitContext cutoff y one
       (reportSplitStage one (reportJT one y) (stageLength y)) (num 15)
       (gapDenominator (reportLT cutoff)) :=
-  high_stage_cut_of_far_left_length cutoff y (stageLength y) (num 15)
-    (gapDenominator (reportLT cutoff)) cutoff_large (stage_length_eight y)
-    (gap_denominator_positive _) cut_margin (stage_length_paid y) h
+  high_stage_cut_of_far_left_length cutoff y (stageLength y) (num 15) (gapDenominator (reportLT cutoff))
+    cutoff_large (stage_length_eight y) (gap_denominator_positive _) cut_margin (stage_length_paid y) h
 
 /-- **`RiemannIPRA.RH` from the exclusion of the roots strictly between the lowered cut and
 `1 − 1/W`**, at the stages of `stageLength n` and `stageLength (2n)`. -/
@@ -114,9 +106,8 @@ theorem rh_of_far_left
       (rectU cutoff (two*cutoff) one) (num 15) (gapDenominator (reportLT cutoff))
       (stageRoots one (reportJT one (two*cutoff)) (stageLength (two*cutoff))) ⊢[PRAAx] Fm.bot) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH :=
-  rh_of_high_stage_cut (stageLength cutoff) (stageLength (two*cutoff))
-    (stage_length_report cutoff) (stage_length_report (two*cutoff))
-    (stage_cut cutoff hN) (stage_cut (two*cutoff) h2N)
+  rh_of_high_stage_cut (stageLength cutoff) (stageLength (two*cutoff)) (stage_length_report cutoff)
+    (stage_length_report (two*cutoff)) (stage_cut cutoff hN) (stage_cut (two*cutoff) h2N)
 
 #print axioms stage_cut
 #print axioms rh_of_far_left

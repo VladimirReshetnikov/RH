@@ -63,7 +63,7 @@ open GaussianRationalDistanceOrder (distance_radius_mono)
 open GaussianRationalHorner (evaluate positive_product)
 open GaussianRationalLowerBounds (lower lower_congr)
 open GaussianRationalLowerWithError (lower_after_error)
-open GaussianRationalMetric (bounded distanceBounded)
+open GaussianRationalMetric (bounded)
 open GaussianRationalPowerDifference (bounded_sum_one)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalTranslation (evaluate_congr)
@@ -75,7 +75,7 @@ open PrincipalTaylorSplit (source)
 open QuadraticRightBoxGrid (centeredVertex)
 open QuarticTaylorCoefficientProgram (anchor)
 open RawCharacterDyadicRate (gap)
-open RawCharacterWeightedPhaseAgreement (coordinate ordinate)
+open RawCharacterWeightedPhaseAgreement (ordinate)
 open RetainedLocalEvaluatorAgreement (centeredQuery)
 open RetainedWideVertexAgreement (query_eq_vertex vertex_ordinate_bound)
 
@@ -93,14 +93,10 @@ theorem height_anchor (J H : PTm n) (h : Γ ⊢[PRAAx] le H (J+num 12)) :
     Γ ⊢[PRAAx] le (H+num 4) (anchor J) := by
   let x := J+num 12
   have hx : Γ ⊢[PRAAx] le one x := le_trans (Common.one_le_succ _) (le_add_left (num 12) J)
-  have sq := le_congr (one_mul x) (.eqRefl _) (mul_le_mul_right x hx)
-  have twice : Γ ⊢[PRAAx] le (H+num 4) (two*x) := by
-    dsimp only [x]
-    ipra_le sl h + sl (zero_le J) + 8
-  have grow : Γ ⊢[PRAAx] le (two*(x*x)) (num 1024*(x*x)) :=
-    mul_le_mul_right (x*x) (le_of_eq_add (d := num 1022) (by ipra_ring))
-  exact le_trans twice (le_trans (mul_le_mul_left two sq)
-    (le_congr (.eqRefl _) (QuarticTaylorBudgets.anchor_eq_square J).eqSymm grow))
+  exact le_trans (by dsimp only [x]; ipra_le sl h + sl (zero_le J) + 8 : Γ ⊢[PRAAx] le (H+num 4) (two*x))
+    (le_trans (mul_le_mul_left two (le_congr (one_mul x) (.eqRefl _) (mul_le_mul_right x hx)))
+      (le_congr (.eqRefl _) (QuarticTaylorBudgets.anchor_eq_square J).eqSymm
+        (mul_le_mul_right (x*x) (le_of_eq_add (d := num 1022) (by ipra_ring)))))
 
 /-- **The floor of the stored principal table right of `1 + 1/R`.** At every vertex with
 `Re s ≥ 1 + 1/R`, `Re s ≤ 4`, `|Im s| ≤ H ≤ J + 12`: `|T(z)| ≥ 1/floorDenominator R`, as soon as
@@ -114,68 +110,47 @@ theorem vertex_lower (q J L S H i j R : PTm n)
       (unit (prescribedStage q J L))) :
     Γ ⊢[PRAAx] lower (evaluate (source q J (succ (reportSplitStage q J L)))
       (centeredVertex J S H i j)) one (floorDenominator R) := by
-  let k := prescribedStage q J L
-  let A := anchor J
   let z := centeredQuery J i S j (S*H) S
-  let Den := PrincipalEulerHeadFloor.denominator R
-  let D := two*Den
-  let F := floorDenominator R
-  let T := stage R
-  let steps := T*R
-  let t := PrincipalPrescribedCofinalComparison.shell q J L
+  let D := two*PrincipalEulerHeadFloor.denominator R; let F := floorDenominator R
+  let steps := stage R*R; let t := PrincipalPrescribedCofinalComparison.shell q J L
   let X := PrincipalPrescribedCofinalComparison.length q J L steps
   let p := PrincipalPrescribedCofinalComparison.phaseFloor q J L steps i S j (S*H) S+(bits R+num 7)
   let K := PrincipalPrescribedCofinalComparison.weightFloor q J L p S+bits R
-  have hDen := denominator_positive (Γ := Γ) R
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ Common.one_le_two hDen
+  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ Common.one_le_two (denominator_positive R)
   have hF : Γ ⊢[PRAAx] le one F := floor_denominator_positive R hR
   have ha : Γ ⊢[PRAAx] le S i := hg.andE₁
-  have half : Γ ⊢[PRAAx] le S (two*i) := le_trans ha (le_of_eq_add (d := i) (by ipra_ring))
   -- the three bounds of the query
   have phase := vertex_ordinate_bound S H j hS hj
-  have cancel := GaussianDeterminantSignTransport.negative_involution (ordinate j (S*H) S)
-    (GaussianRationalHorner.ofGaussian_canonical (ComplexPhase.numerator j (S*H)) S hS)
-  have imag : Γ ⊢[PRAAx] bounded (ordinate j (S*H) S) H one :=
-    bound_congr cancel (.eqRefl _) (.eqRefl _)
-      (GaussianRationalReciprocal.bounded_negative _ _ _ (le_refl one) phase)
-  have real : Γ ⊢[PRAAx] bounded (RawCharacterNamedRationalPower.weightCoordinate i S) (num 4)
-      one :=
-    bounded_radius_mono _ i S (num 4) one hS (le_refl one)
-      (le_congr (Common.mul_one_right i).eqSymm (.eqRefl _) hright) (radius_bounded i S hS)
-  have coord : Γ ⊢[PRAAx] bounded (coordinate i S j (S*H) S) (num 4+H) one :=
-    bounded_sum_one real imag
+  have imag : Γ ⊢[PRAAx] bounded (ordinate j (S*H) S) H one := bound_congr
+    (GaussianDeterminantSignTransport.negative_involution (ordinate j (S*H) S)
+      (GaussianRationalHorner.ofGaussian_canonical (ComplexPhase.numerator j (S*H)) S hS))
+    (.eqRefl _) (.eqRefl _) (GaussianRationalReciprocal.bounded_negative _ _ _ (le_refl one) phase)
+  have real := bounded_radius_mono _ i S (num 4) one hS (le_refl one)
+    (le_congr (Common.mul_one_right i).eqSymm (.eqRefl _) hright) (radius_bounded i S hS)
   have hh := height_anchor J H hH
-  have phaseA := bounded_radius_mono_one (le_trans (le_add_right H _) hh) phase
-  have coordA := bounded_radius_mono_one (le_congr (add_comm H (num 4)) (.eqRefl A) hh) coord
-  have quarter := bound_congr (query_eq_vertex J S H i j hS).eqSymm
-    (PrincipalTaylorActiveAgreement.quarter_numerator J) (.eqRefl _)
-    (PrincipalTaylorActiveRadius.centered_vertex_quarter_gap_extended J S H i j hS half hright
-      (le_congr (.eqRefl _) (congrMul (.eqRefl two) (mul_comm S H)) hj) hH)
   -- the prefix is long enough
-  have span : Γ ⊢[PRAAx] le (unit (T*R)) X :=
-    le_trans (unit_monotone (by
-        change Γ ⊢[PRAAx] le steps (two*(t+steps))
-        ipra_le 2*sl (zero_le t)+sl (zero_le steps)))
+  have span : Γ ⊢[PRAAx] le (unit (stage R*R)) X :=
+    le_trans (unit_monotone (by change Γ ⊢[PRAAx] le steps (two*(t+steps)); ipra_le 2*sl (zero_le t)+sl (zero_le steps)))
       (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (unit (two*(t+steps))) hq))
   have hp7 : Γ ⊢[PRAAx] le (num 7) p := le_trans (le_add_left _ _) (le_add_left _ _)
-  have hpb : Γ ⊢[PRAAx] le (bits R) p := le_trans (le_add_right _ _) (le_add_left _ _)
-  have hKb : Γ ⊢[PRAAx] le (bits R) K := le_add_left _ _
-  have head := PrincipalEulerRateReport.raw_head R X q K p i S j (S*H) S hq hS hS hR hg hp7 hpb hKb
-    span
-  have low := corrected_of_head X q J K p i S j (S*H) R T D hq hp7 hS hR hg span hD
-    (PrincipalEulerReportBudget.correction_budget R) head
-  have cmp := PrincipalPrescribedCofinalComparison.against_prescribed q J L steps K p i S j (S*H) S
-    hq hL hS hS ha phaseA coordA quarter (le_add_right _ _) (le_add_right _ _)
-  have near := distance_radius_mono _ _ _ _ one F (unit_positive k) hF
-    (le_congr (.eqRefl _) (one_mul _).eqSymm pay) cmp
-  have high : Γ ⊢[PRAAx] lower
-      (PrincipalTaylorSharedObservation.rawCorrected X q K p i S j (S*H) S A z) (one+one) F :=
-    lower_weaken _ _ _ _ _ hF (positive_product _ _ Common.one_le_two (positive_product _ _ hR hD))
-      (le_of_eq_add (d := zero) (by dsimp only [F, floorDenominator, D, Den]; ipra_ring)) low
-  have value := lower_after_error _ _ one one F (le_refl one) hF high near
-  exact lower_congr
-    ((source_value q J L z).eqSymm.eqTrans
-      (evaluate_congr (.eqRefl _) (query_eq_vertex J S H i j hS)))
+  have value := lower_after_error _ _ one one F (le_refl one) hF
+    (lower_weaken _ _ _ _ _ hF (positive_product _ _ Common.one_le_two (positive_product _ _ hR hD))
+      (le_of_eq_add (d := zero) (by dsimp only [F, floorDenominator, D]; ipra_ring))
+      (corrected_of_head X q J K p i S j (S*H) R (stage R) D hq hp7 hS hR hg span hD
+        (PrincipalEulerReportBudget.correction_budget R)
+        (PrincipalEulerRateReport.raw_head R X q K p i S j (S*H) S hq hS hS hR hg hp7
+          (le_trans (le_add_right _ _) (le_add_left _ _)) (le_add_left _ _) span)))
+    (distance_radius_mono _ _ _ _ one F (unit_positive (prescribedStage q J L)) hF
+      (le_congr (.eqRefl _) (one_mul _).eqSymm pay)
+      (PrincipalPrescribedCofinalComparison.against_prescribed q J L steps K p i S j (S*H) S
+        hq hL hS hS ha (bounded_radius_mono_one (le_trans (le_add_right H _) hh) phase)
+        (bounded_radius_mono_one (le_congr (add_comm H (num 4)) (.eqRefl (anchor J)) hh) (bounded_sum_one real imag))
+        (bound_congr (query_eq_vertex J S H i j hS).eqSymm (PrincipalTaylorActiveAgreement.quarter_numerator J) (.eqRefl _)
+          (PrincipalTaylorActiveRadius.centered_vertex_quarter_gap_extended J S H i j hS
+            (le_trans ha (le_of_eq_add (d := i) (by ipra_ring))) hright
+            (le_congr (.eqRefl _) (congrMul (.eqRefl two) (mul_comm S H)) hj) hH))
+        (le_add_right _ _) (le_add_right _ _)))
+  exact lower_congr ((source_value q J L z).eqSymm.eqTrans (evaluate_congr (.eqRefl _) (query_eq_vertex J S H i j hS)))
     (.eqRefl _) (.eqRefl _) value
 
 #print axioms vertex_lower
