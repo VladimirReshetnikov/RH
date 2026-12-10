@@ -23,13 +23,13 @@ open LeanProofs.IPRA.Probability.ProductPower (dg)
 open GaussianPolynomialDeterminant (wordCode subst_wordCode)
 open TerminalBorderingSelectedLabel (pairedPrefix subst_pairedPrefix row_label_digit)
 open TerminalFillingKronecker (labelRange subst_labelRange)
-open LeanProofs.IPRA.Foundations.RuntimePermutationPacking (grid unpackRank unpack_spec subst_unpackRank)
+open LeanProofs.IPRA.Foundations.RuntimePermutationPacking (unpackRank unpack_spec subst_unpackRank)
 open GaussianScalarDeterminantLastRowGrouping (reorderedBody reordered_body_at grouped_word sum_grouped)
 open GaussianRationalBlockSums (blockBody block_body_at)
 open GaussianRationalHorner (qzero subst_qzero)
 open GaussianRationalSyntheticDivision (qadd_congr)
 open GaussianReciprocalHorner (qadd_commutative qadd_zero_right)
-open GaussianRationalFiniteSum (sum sum_canonical sum_succ sum_congr_bounded)
+open GaussianRationalFiniteSum (sum_canonical sum_succ sum_congr_bounded)
 open GaussianRationalMatrixFiniteSums (zeroTerms sum_zero_of_terms)
 open TerminalFillingPolynomialMinor (exponentAt subst_exponentAt signedBody signed_body_at
   signedTermAtDegree subst_signedTermAtDegree signedWordsAtDegree minor_coefficient_at_degree
@@ -55,27 +55,24 @@ ipra_subst groupedRank [subst_unpackRank, subst_count, PTm.subst_mul, PTm.subst_
 
 private theorem grouped_rank_bound (m p r : PTm n)
     (hp : Γ ⊢[PRAAx] lt p (succ m)) (hr : Γ ⊢[PRAAx] lt r (count m)) :
-    Γ ⊢[PRAAx] lt (groupedRank m p r) (count (succ m)) := by
-  have rectangle := LeanProofs.IPRA.Foundations.MixedRadixExpansion.append_interval hr hp
-  have bound : Γ ⊢[PRAAx] lt (count m * p + r) (grid m) :=
-    lt_congr (by ipra_ring) (.eqRefl _) rectangle
-  exact (unpack_spec m (count m*p+r) bound).andE₁
+    Γ ⊢[PRAAx] lt (groupedRank m p r) (count (succ m)) :=
+  (unpack_spec m (count m*p+r)
+    (lt_congr (by ipra_ring) (.eqRefl _) (LeanProofs.IPRA.Foundations.MixedRadixExpansion.append_interval hr hp))).andE₁
 
 private theorem last_rank_as_append (m r : PTm n) (hr : Γ ⊢[PRAAx] lt r (count m)) :
-    Γ ⊢[PRAAx] groupedRank m m r ≐ appendedRank m r := by
+    Γ ⊢[PRAAx] groupedRank m m r ≐ appendedRank m r :=
   let hp := Order.lt_succ_of_le (le_refl (Γ := Γ) m)
-  have child := appended_rank_spec m r hr
-  have ranks := grouped_rank_bound m m r hp hr
-  exact retained_position_unique _ _ _ ranks child.andE₁
+  let child := appended_rank_spec m r hr
+  retained_position_unique _ _ _ (grouped_rank_bound m m r hp hr) child.andE₁
     ((grouped_word m m r hp hr).eqTrans child.andE₂.eqSymm)
 
 private theorem read_grouped_term (E b m e p r : PTm n) :
     Γ ⊢[PRAAx] inst2 (offB (reorderedBody signedBody)) r
       (pairT (count m*p) (pairT m (signedData E b (succ m) (parentDegree E b m e)))) ≐
-    signedTermAtDegree E b (succ m) (groupedRank m p r) (parentDegree E b m e) := by
-  refine (inst2_offB_pair (reorderedBody signedBody) r (count m*p) _).eqTrans ?_
-  exact (reordered_body_at signedBody m (signedData E b (succ m) (parentDegree E b m e)) _).eqTrans
-    (signed_body_at E b (succ m) _ (parentDegree E b m e))
+    signedTermAtDegree E b (succ m) (groupedRank m p r) (parentDegree E b m e) :=
+  (inst2_offB_pair (reorderedBody signedBody) r (count m*p) _).eqTrans
+    ((reordered_body_at signedBody m (signedData E b (succ m) (parentDegree E b m e)) _).eqTrans
+      (signed_body_at E b (succ m) _ (parentDegree E b m e)))
 
 private def lowerGroup (E b m e p : PTm n) : Fm PTm n :=
   .all (lt (var 0) (count (Syn.shift m)) ⟶ signedTermAtDegree (Syn.shift E) (Syn.shift b)
@@ -93,47 +90,39 @@ ipra_subst lowerGroupsZero [Syn.subst_shift, Syn.shift_subst, subst_lowerGroup, 
 
 private theorem lower_group_at (E b m e p : PTm n) (h : Γ ⊢[PRAAx] lowerGroupsZero E b m e)
     (hp : Γ ⊢[PRAAx] lt p m) : Γ ⊢[PRAAx] lowerGroup E b m e p := by
-  have gate : Γ ⊢[PRAAx] lt p m ⟶ lowerGroup E b m e p := by
-    unfold lowerGroupsZero at h
-    ipra_simpa_inst [Fm.subst_imp, subst_lt, subst_lowerGroup] using h.allE p
-  exact .impE gate hp
+  refine .impE ?_ hp
+  unfold lowerGroupsZero at h
+  ipra_simpa_inst [Fm.subst_imp, subst_lt, subst_lowerGroup] using h.allE p
 
 private theorem early_block_zero (E b m e p : PTm n) (h : Γ ⊢[PRAAx] lowerGroup E b m e p) :
     Γ ⊢[PRAAx] inst2 (blockBody (reorderedBody signedBody)) p
       (pairT (count m) (pairT m (signedData E b (succ m) (parentDegree E b m e)))) ≐ qzero := by
   refine (block_body_at _ _ _ _).eqTrans (sum_zero_of_terms _ _ _ (.allI (.impI ?_)))
-  let E' := Syn.shift E
-  let b' := Syn.shift b
-  let m' := Syn.shift m
-  let e' := Syn.shift e
-  let p' := Syn.shift p
-  let r : PTm (n+1) := var 0
-  let Δ := lt r (count m') :: Γ.map Fm.shift
-  have zero : Δ ⊢[PRAAx] signedTermAtDegree E' b' (succ m') (groupedRank m' p' r) (parentDegree E' b' m' e') ≐ qzero :=
-    .impE h.allOpen.wk Prf.hyp0
-  simpa only [Δ, List.map_cons, E', b', m', e', p', r, Syn.shift, subst_pairT, subst_signedData, subst_parentDegree,
-    PTm.subst_mul, subst_count, ConciseIPRA.PTm.subst_succ] using (read_grouped_term E' b' m' e' p' r).eqTrans zero
+  let s (t : PTm n) := Syn.shift t; let r : PTm (n+1) := var 0
+  let Δ := lt r (count (s m)) :: Γ.map Fm.shift
+  simpa only [Δ, List.map_cons, s, r, Syn.shift, subst_pairT, subst_signedData, subst_parentDegree,
+    PTm.subst_mul, subst_count, ConciseIPRA.PTm.subst_succ] using
+    (read_grouped_term (s E) (s b) (s m) (s e) (s p) r).eqTrans (.impE h.allOpen.wk Prf.hyp0)
 
 private theorem last_group_sum (E b m e : PTm n) :
     Γ ⊢[PRAAx] inst2 (blockBody (reorderedBody signedBody)) m
       (pairT (count m) (pairT m (signedData E b (succ m) (parentDegree E b m e)))) ≐
     signedWordsAtDegree E b m e := by
   refine (block_body_at _ _ _ _).eqTrans (GaussianRationalFiniteSum.sum_congr_bounded _ signedBody _ _ (signedData E b m e) (.allI (.impI ?_)))
-  let E' := Syn.shift E
-  let b' := Syn.shift b
-  let m' := Syn.shift m
-  let e' := Syn.shift e
-  let r : PTm (n+1) := var 0
-  let Δ := lt r (count m') :: Γ.map Fm.shift
-  have rank := last_rank_as_append (Γ := Δ) m' r Prf.hyp0
-  have eq : Δ ⊢[PRAAx] signedTermAtDegree E' b' (succ m') (groupedRank m' m' r) (parentDegree E' b' m' e') ≐
-      signedTermAtDegree E' b' (succ m') (appendedRank m' r) (parentDegree E' b' m' e') := by
+  let s (t : PTm n) := Syn.shift t; let r : PTm (n+1) := var 0
+  let Δ := lt r (count (s m)) :: Γ.map Fm.shift
+  have eq : Δ ⊢[PRAAx] signedTermAtDegree (s E) (s b) (succ (s m)) (groupedRank (s m) (s m) r)
+      (parentDegree (s E) (s b) (s m) (s e)) ≐
+      signedTermAtDegree (s E) (s b) (succ (s m)) (appendedRank (s m) r)
+        (parentDegree (s E) (s b) (s m) (s e)) := by
     ipra_congr (signedTermAtDegree (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5) with
-      [.eqRefl E', .eqRefl b', .eqRefl (succ m'), rank, .eqRefl (parentDegree E' b' m' e')]
-  have transfer := appended_signed_term (Γ := Δ) E' b' m' r e' Prf.hyp0
-  simpa only [Δ, List.map_cons, E', b', m', e', r, Syn.shift, subst_pairT, subst_signedData, subst_parentDegree,
+      [.eqRefl (s E), .eqRefl (s b), .eqRefl (succ (s m)), last_rank_as_append (Γ := Δ) (s m) r Prf.hyp0,
+        .eqRefl (parentDegree (s E) (s b) (s m) (s e))]
+  simpa only [Δ, List.map_cons, s, r, Syn.shift, subst_pairT, subst_signedData, subst_parentDegree,
     PTm.subst_mul, subst_count, ConciseIPRA.PTm.subst_succ, signedData] using
-      (read_grouped_term E' b' m' e' m' r).eqTrans (eq.eqTrans (transfer.eqTrans (signed_body_at E' b' m' r e').eqSymm))
+      (read_grouped_term (s E) (s b) (s m) (s e) (s m) r).eqTrans
+        (eq.eqTrans ((appended_signed_term (Γ := Δ) (s E) (s b) (s m) r (s e) Prf.hyp0).eqTrans
+          (signed_body_at (s E) (s b) (s m) r (s e)).eqSymm))
 
 /-- The diagonal shift identifies the entire signed coefficient sum,
 once the termwise lower-group vanishing has been proved. -/
@@ -144,20 +133,14 @@ theorem signed_sum_at_top (E b m e : PTm n) (h : Γ ⊢[PRAAx] lowerGroupsZero E
   let B := blockBody (reorderedBody signedBody)
   have old : Γ ⊢[PRAAx] zeroTerms B m y := by
     ipra_enter [hin] with [hs := h] using [List.map_cons, subst_lowerGroupsZero]
-    let E' := Syn.shift E
-    let b' := Syn.shift b
-    let m' := Syn.shift m
-    let e' := Syn.shift e
-    let p : PTm (n+1) := var 0
-    let Δ := lt p m' :: Γ.map Fm.shift
-    simpa only [B, y, x, Δ, E', b', m', e', p, Syn.shift, subst_pairT, subst_signedData, subst_parentDegree,
+    let s (t : PTm n) := Syn.shift t; let p : PTm (n+1) := var 0
+    let Δ := lt p (s m) :: Γ.map Fm.shift
+    simpa only [B, y, x, Δ, s, p, Syn.shift, subst_pairT, subst_signedData, subst_parentDegree,
       subst_count, ConciseIPRA.PTm.subst_succ] using
-        early_block_zero E' b' m' e' p (lower_group_at E' b' m' e' p hs Prf.hyp0)
-  let child := signedWordsAtDegree E b m e
-  have childCanonical : Γ ⊢[PRAAx] GaussianRationalHorner.canonical child := sum_canonical _ _ _
+        early_block_zero (s E) (s b) (s m) (s e) p (lower_group_at (s E) (s b) (s m) (s e) p hs Prf.hyp0)
   exact (sum_grouped signedBody m x).eqTrans ((GaussianRationalFiniteSum.sum_succ B m y).eqTrans
     ((qadd_congr (sum_zero_of_terms B m y old) (last_group_sum E b m e)).eqTrans
-      ((qadd_commutative _ _).eqTrans (qadd_zero_right child childCanonical))))
+      ((qadd_commutative _ _).eqTrans (qadd_zero_right (signedWordsAtDegree E b m e) (sum_canonical _ _ _)))))
 
 /-- The actual descending coefficient buffers agree at the shifted
 degrees of the bordered and prefix minors. -/
@@ -185,11 +168,10 @@ ipra_subst retainedLabelRange [Syn.subst_shift, Syn.shift_subst, subst_count, su
 private theorem retained_label_range_at (E m N t : PTm n)
     (h : Γ ⊢[PRAAx] retainedLabelRange E m N) (ht : Γ ⊢[PRAAx] lt t (count m)) :
     Γ ⊢[PRAAx] labelRange (selectedLabelWord E m (wordCode m t) m) m N := by
-  have gate : Γ ⊢[PRAAx] lt t (count m) ⟶ labelRange (selectedLabelWord E m (wordCode m t) m) m N := by
-    unfold retainedLabelRange at h
-    ipra_simpa_inst [Fm.subst_imp, subst_lt, subst_count, subst_labelRange, subst_selectedLabelWord,
-      subst_wordCode] using h.allE t
-  exact .impE gate ht
+  refine .impE ?_ ht
+  unfold retainedLabelRange at h
+  ipra_simpa_inst [Fm.subst_imp, subst_lt, subst_count, subst_labelRange, subst_selectedLabelWord,
+    subst_wordCode] using h.allE t
 
 /-- The terminal digit 1 eliminates the actual terms in every earlier
 last-row group. -/
@@ -203,59 +185,49 @@ theorem lower_groups_zero_of_top_digit (E R m T N e : PTm n)
     Γ ⊢[PRAAx] lowerGroupsZero E (succ T) m e := by
   unfold lowerGroupsZero lowerGroup
   refine .allI (.impI (.allI (.impI ?_)))
-  let E' := Syn.shift (Syn.shift E)
-  let R' := Syn.shift (Syn.shift R)
-  let m' := Syn.shift (Syn.shift m)
-  let T' := Syn.shift (Syn.shift T)
-  let N' := Syn.shift (Syn.shift N)
-  let e' := Syn.shift (Syn.shift e)
-  let p : PTm (n+1+1) := var 1
-  let r : PTm (n+1+1) := var 0
-  let Δ := lt r (count m') :: (lt (var 0) (Syn.shift m) :: Γ.map Fm.shift).map Fm.shift
-  let t := groupedRank m' p r
-  let W := wordCode (succ m') t
-  let a := pairT (entry R' m') m'
-  let d := parentDegree E' (succ T') m' e'
-  have hp : Δ ⊢[PRAAx] lt p m' := by
-    simpa only [Δ, List.map_cons, m', p, Fm.shift, subst_lt, Syn.shift, Syn.subst_var, Fin.succ_zero_eq_one] using
+  let s (u : PTm n) := Syn.shift (Syn.shift u)
+  let p : PTm (n+1+1) := var 1; let r : PTm (n+1+1) := var 0
+  let Δ := lt r (count (s m)) :: (lt (var 0) (Syn.shift m) :: Γ.map Fm.shift).map Fm.shift
+  let t := groupedRank (s m) p r; let W := wordCode (succ (s m)) t
+  let a := pairT (entry (s R) (s m)) (s m); let d := parentDegree (s E) (succ (s T)) (s m) (s e)
+  have hp : Δ ⊢[PRAAx] lt p (s m) := by
+    simpa only [Δ, List.map_cons, s, p, Fm.shift, subst_lt, Syn.shift, Syn.subst_var, Fin.succ_zero_eq_one] using
       (Prf.hyp1 : Δ ⊢[PRAAx] (lt (var 0) (Syn.shift m)).shift)
-  have hr : Δ ⊢[PRAAx] lt r (count m') := Prf.hyp0
   have hp' := lt_of_lt_of_le hp (le_succ_self _)
-  have ht : Δ ⊢[PRAAx] lt t (count (succ m')) := grouped_rank_bound m' p r hp' hr
-  have matchAt : Δ ⊢[PRAAx] digit (succ m') W p ≐ m' := by
-    have read : Δ ⊢[PRAAx] W ≐ insertedWord m' p (wordCode m' r) := grouped_word m' p r hp' hr
-    have digitRead : Δ ⊢[PRAAx] digit (succ m') W p ≐ digit (succ m') (insertedWord m' p (wordCode m' r)) p := by
-      ipra_congr (digit (var 0) (var 1) (var 2) : PTm 3) with [.eqRefl (succ m'), read, .eqRefl p]
-    exact digitRead.eqTrans (inserted_here m' p (wordCode m' r) hp')
-  have perm := (checker_reflection (succ m') W).iffMpr (retained_valid _ t ht)
-  have layout : Δ ⊢[PRAAx] pairedPrefix E' R' (succ m') := by
-    simpa only [Δ, List.map_cons, E', R', m', Fm.shift, Syn.shift, subst_pairedPrefix,
-      ConciseIPRA.PTm.subst_succ] using paired.shift.shift.wk.wk
-  have rows : Δ ⊢[PRAAx] distinct R' (succ m') := by
-    simpa only [Δ, List.map_cons, R', m', Fm.shift, Syn.shift, subst_distinct,
-      ConciseIPRA.PTm.subst_succ] using distinctRows.shift.shift.wk.wk
-  have bounds : Δ ⊢[PRAAx] retainedLabelRange E' (succ m') N' := by
-    simpa only [Δ, List.map_cons, E', m', N', Fm.shift, Syn.shift, subst_retainedLabelRange,
-      ConciseIPRA.PTm.subst_succ] using range.shift.shift.wk.wk
-  have enough : Δ ⊢[PRAAx] le (succ m') T' := by
-    simpa only [Δ, List.map_cons, m', T', Fm.shift, Syn.shift, subst_le, ConciseIPRA.PTm.subst_succ] using radix.shift.shift.wk.wk
-  have targetRange : Δ ⊢[PRAAx] lt a N' := by
-    simpa only [Δ, List.map_cons, a, R', m', N', Fm.shift, Syn.shift, subst_lt, subst_pairT, subst_entry] using ha.shift.shift.wk.wk
-  have target : Δ ⊢[PRAAx] dg (succ T') a d ≐ one := by
-    simpa only [Δ, List.map_cons, a, d, E', R', m', T', e', Fm.shift, Syn.shift, Fm.subst_eq, subst_parentDegree,
-      subst_pairT, subst_entry, dg, pw, subst_ap2, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using
+  have ht : Δ ⊢[PRAAx] lt t (count (succ (s m))) := grouped_rank_bound (s m) p r hp' Prf.hyp0
+  have matchAt : Δ ⊢[PRAAx] digit (succ (s m)) W p ≐ s m := by
+    have read : Δ ⊢[PRAAx] W ≐ insertedWord (s m) p (wordCode (s m) r) := grouped_word (s m) p r hp' Prf.hyp0
+    have digitRead : Δ ⊢[PRAAx] digit (succ (s m)) W p ≐ digit (succ (s m)) (insertedWord (s m) p (wordCode (s m) r)) p := by
+      ipra_congr (digit (var 0) (var 1) (var 2) : PTm 3) with [.eqRefl _, read, .eqRefl p]
+    exact digitRead.eqTrans (inserted_here (s m) p (wordCode (s m) r) hp')
+  have layout : Δ ⊢[PRAAx] pairedPrefix (s E) (s R) (succ (s m)) := by
+    simpa only [Δ, List.map_cons, s, Fm.shift, Syn.shift, subst_pairedPrefix, ConciseIPRA.PTm.subst_succ] using
+      paired.shift.shift.wk.wk
+  have rows : Δ ⊢[PRAAx] distinct (s R) (succ (s m)) := by
+    simpa only [Δ, List.map_cons, s, Fm.shift, Syn.shift, subst_distinct, ConciseIPRA.PTm.subst_succ] using
+      distinctRows.shift.shift.wk.wk
+  have bounds : Δ ⊢[PRAAx] retainedLabelRange (s E) (succ (s m)) (s N) := by
+    simpa only [Δ, List.map_cons, s, Fm.shift, Syn.shift, subst_retainedLabelRange, ConciseIPRA.PTm.subst_succ] using
+      range.shift.shift.wk.wk
+  have enough : Δ ⊢[PRAAx] le (succ (s m)) (s T) := by
+    simpa only [Δ, List.map_cons, s, Fm.shift, Syn.shift, subst_le, ConciseIPRA.PTm.subst_succ] using
+      radix.shift.shift.wk.wk
+  have targetRange : Δ ⊢[PRAAx] lt a (s N) := by
+    simpa only [Δ, List.map_cons, a, s, Fm.shift, Syn.shift, subst_lt, subst_pairT, subst_entry] using
+      ha.shift.shift.wk.wk
+  have target : Δ ⊢[PRAAx] dg (succ (s T)) a d ≐ one := by
+    simpa only [Δ, List.map_cons, a, d, s, Fm.shift, Syn.shift, Fm.subst_eq, subst_parentDegree, subst_pairT,
+      subst_entry, dg, pw, subst_ap2, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using
         wanted.shift.shift.wk.wk
-  have actual : Δ ⊢[PRAAx] dg (succ T') a (termAddress E' (succ T') (succ m') W (succ m')) ≐ zero :=
-    (row_label_digit E' R' (succ m') W m' p m' T' N' perm matchAt hp' layout rows
-      (retained_label_range_at E' (succ m') N' t bounds ht) enough (Order.lt_succ_of_le (le_refl _)) targetRange).eqTrans
-        (eqb_zero_of_lt hp)
-  have termZero : Δ ⊢[PRAAx] signedTermAtDegree E' (succ T') (succ m') t d ≐ qzero := by
-    refine signed_term_at_other_degree _ _ _ _ _ (.impI ?_)
-    have equal : (termAddress E' (succ T') (succ m') W (succ m') ≐ d) :: Δ ⊢[PRAAx]
-        dg (succ T') a (termAddress E' (succ T') (succ m') W (succ m')) ≐ dg (succ T') a d :=
-      congrAp2 remF (congrAp2 quoF Prf.hyp0 (.eqRefl _)) (.eqRefl _)
-    exact succ_ne_zero (target.wk.eqSymm.eqTrans (equal.eqSymm.eqTrans actual.wk))
-  simpa only [Δ, List.map_cons, E', m', T', e', r, p, t, d, Syn.shift, subst_lt, subst_count, subst_parentDegree,
+  have actual : Δ ⊢[PRAAx] dg (succ (s T)) a (termAddress (s E) (succ (s T)) (succ (s m)) W (succ (s m))) ≐ zero :=
+    (row_label_digit (s E) (s R) (succ (s m)) W (s m) p (s m) (s T) (s N)
+      ((checker_reflection (succ (s m)) W).iffMpr (retained_valid _ t ht)) matchAt hp' layout rows
+      (retained_label_range_at (s E) (succ (s m)) (s N) t bounds ht) enough (Order.lt_succ_of_le (le_refl _))
+      targetRange).eqTrans (eqb_zero_of_lt hp)
+  have termZero : Δ ⊢[PRAAx] signedTermAtDegree (s E) (succ (s T)) (succ (s m)) t d ≐ qzero :=
+    signed_term_at_other_degree _ _ _ _ _ (.impI (succ_ne_zero (target.wk.eqSymm.eqTrans
+      ((congrAp2 remF (congrAp2 quoF Prf.hyp0 (.eqRefl _)) (.eqRefl _)).eqSymm.eqTrans actual.wk))))
+  simpa only [Δ, List.map_cons, s, r, p, t, d, Syn.shift, subst_lt, subst_count, subst_parentDegree,
     subst_signedTermAtDegree, subst_groupedRank, Syn.subst_var, Fin.succ_zero_eq_one,
     ConciseIPRA.PTm.subst_succ] using termZero
 
@@ -296,30 +268,24 @@ theorem minor_coefficient_at_appended_word (E R m T N t : PTm n)
     Γ ⊢[PRAAx] entry (polynomialMinor E b (succ m) L) (monus (succ m*L) (parentDegree E b m e)) ≐
       entry (polynomialMinor E b m L') (monus (m*L') e) := by
   intro b e L L'
-  let k := appendedRank m t
-  let W := wordCode (succ m) k
-  let a := pairT (entry R m) m
+  let k := appendedRank m t; let W := wordCode (succ m) k; let a := pairT (entry R m) m
   have rank := appended_rank_spec m t wordValid
-  have reads : Γ ⊢[PRAAx] W ≐ insertedWord m m (wordCode m t) := rank.andE₂
   have chosen : Γ ⊢[PRAAx] digit (succ m) W m ≐ m := by
     have digitRead : Γ ⊢[PRAAx] digit (succ m) W m ≐ digit (succ m) (insertedWord m m (wordCode m t)) m := by
-      ipra_congr (digit (var 0) (var 1) (var 2) : PTm 3) with [.eqRefl (succ m), reads, .eqRefl m]
+      ipra_congr (digit (var 0) (var 1) (var 2) : PTm 3) with [.eqRefl (succ m), rank.andE₂, .eqRefl m]
     exact digitRead.eqTrans (appended_maximum m (wordCode m t))
   have endColumn := Order.lt_succ_of_le (le_refl (Γ := Γ) m)
-  have perm := (checker_reflection _ _).iffMpr (retained_valid (succ m) k rank.andE₁)
   have digitAt : Γ ⊢[PRAAx] dg b a (termAddress E b (succ m) W (succ m)) ≐ one :=
-    (row_label_digit E R (succ m) W m m m T N perm chosen endColumn paired distinctRows
-      (retained_label_range_at E (succ m) N k range rank.andE₁) radix endColumn ha).eqTrans
-        (eqb_of_eq (.eqRefl m))
+    (row_label_digit E R (succ m) W m m m T N ((checker_reflection _ _).iffMpr (retained_valid (succ m) k rank.andE₁))
+      chosen endColumn paired distinctRows (retained_label_range_at E (succ m) N k range rank.andE₁)
+      radix endColumn ha).eqTrans (eqb_of_eq (.eqRefl m))
   have degree : Γ ⊢[PRAAx] termAddress E b (succ m) W (succ m) ≐ parentDegree E b m e := by
     refine (Prf.eqTrans ?_ (appended_address E b m (wordCode m t)))
     ipra_congr (termAddress (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5) with
-      [.eqRefl E, .eqRefl b, .eqRefl (succ m), reads, .eqRefl (succ m)]
-  have wanted : Γ ⊢[PRAAx] dg b a (parentDegree E b m e) ≐ one :=
-    (congrAp2 remF (congrAp2 quoF degree.eqSymm (.eqRefl _)) (.eqRefl _)).eqTrans digitAt
-  have large := horizon_covers (Γ := Γ) E b (succ m)
-  have small := horizon_covers (Γ := Γ) E b m
-  exact minor_coefficient_at_top_digit E R m T N L L' e paired distinctRows range radix ha wanted large small
+      [.eqRefl E, .eqRefl b, .eqRefl (succ m), rank.andE₂, .eqRefl (succ m)]
+  have large := horizon_covers (Γ := Γ) E b (succ m); have small := horizon_covers (Γ := Γ) E b m
+  exact minor_coefficient_at_top_digit E R m T N L L' e paired distinctRows range radix ha
+    ((congrAp2 remF (congrAp2 quoF degree.eqSymm (.eqRefl _)) (.eqRefl _)).eqTrans digitAt) large small
     (le_congr degree (.eqRefl _) (term_address_bound E b (succ m) L W (succ m) large (le_refl _)))
     (term_address_bound E b m L' (wordCode m t) m small (le_refl _))
 
