@@ -149,20 +149,20 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionSem
 open_ipra
 open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qadd qmul subst_qzero)
+open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qadd qmul)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision
   (qzero_canonical qadd_congr qmul_congr qmul_zero_left qmul_zero_right qzero_add)
 open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution
-  (exponentCoefficient subst_exponentCoefficient exponent_inside exponent_outside data subst_data)
-open LeanProofs.IPRA.Analysis.GaussianRationalDegreeConvolution (degreeTerm subst_degreeTerm degreeConvolution)
+  (exponentCoefficient exponent_inside exponent_outside data)
+open LeanProofs.IPRA.Analysis.GaussianRationalDegreeConvolution (degreeTerm degreeConvolution)
 open LeanProofs.IPRA.Analysis.GaussianReciprocalHorner (qmul_associative)
 open LeanProofs.IPRA.Analysis.GaussianRationalPowerAlgebra (qmul_commutative)
 open LeanProofs.IPRA.Analysis.GaussianRationalRowElimination (distribute_right)
-open LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum (termsEqual multiplyBody multiply_body_at)
+open LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum (termsEqual multiply_body_at)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode)
 open LeanProofs.IPRA.Probability.ProductPower (dg)
-open SourceCoefficientReductionSignedScalar (signed subst_signed signed_add signed_congr_parts)
+open SourceCoefficientReductionSignedScalar (signed signed_add signed_congr_parts)
 open TerminalFillingKronecker (substitutedExponent totalDegree digit_of_exponent_sum)
 
 open private degreeBody degree_body_at term_inside term_after from
@@ -175,7 +175,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- The Gaussian scalar of the digit of the degree `e` at the label `l`, at the radix `b`. -/
 def digitScalar (b l e : PTm n) : PTm n := signed (dg b l e) zero
 
-ipra_subst digitScalar [subst_signed, dg, pw, subst_ap2]
+ipra_subst digitScalar [dg]
 
 /-- The digit respects equality of the degree. -/
 theorem digit_congr (b l : PTm n) {e e' : PTm n} (h : Γ ⊢[PRAAx] e ≐ e') :
@@ -197,17 +197,17 @@ theorem digit_scalar_add (b l e i j : PTm n) (h : Γ ⊢[PRAAx] dg b l e ≐ dg 
 def eulerCoefficient (C N b l e : PTm n) : PTm n :=
   qmul (digitScalar b l e) (exponentCoefficient C N e)
 
-ipra_subst eulerCoefficient [GaussianRationalHorner.subst_qmul, subst_digitScalar, subst_exponentCoefficient]
+ipra_subst eulerCoefficient
 
 theorem euler_coefficient_congr (C N b l : PTm n) {e e' : PTm n} (h : Γ ⊢[PRAAx] e ≐ e') :
     Γ ⊢[PRAAx] eulerCoefficient C N b l e ≐ eulerCoefficient C N b l e' := by
   ipra_congr (eulerCoefficient (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-    with [.eqRefl C, .eqRefl N, .eqRefl b, .eqRefl l, h] using [subst_eulerCoefficient]
+    with [.eqRefl C, .eqRefl N, .eqRefl b, .eqRefl l, h]
 
 /-- The data of `eulerRow`. -/
 def eulerData (C N b l : PTm n) : PTm n := pairT C (pairT N (pairT b l))
 
-ipra_subst eulerData [subst_pairT]
+ipra_subst eulerData
 
 /-- The entry program of `eulerRow`: the entry `j` is the coefficient of degree `N - j`. -/
 def eulerBody : PTm 2 :=
@@ -217,33 +217,30 @@ def eulerBody : PTm 2 :=
 /-- The buffer of horizon `N` of `x_l ∂/∂x_l` applied to the buffer `C` of horizon `N`. -/
 def eulerRow (C N b l : PTm n) : PTm n := sequence eulerBody (succ N) (eulerData C N b l)
 
-ipra_subst eulerRow [subst_sequence, subst_eulerData, ConciseIPRA.PTm.subst_succ]
+ipra_subst eulerRow
 
 theorem euler_body_at (C N b l j : PTm n) :
     Γ ⊢[PRAAx] inst2 eulerBody j (eulerData C N b l) ≐ eulerCoefficient C N b l (monus N j) := by
-  simp only [eulerBody, eulerData, inst2, subst_eulerCoefficient, subst_fstT, subst_sndT, PTm.subst_monus,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
+  simp [eulerBody, eulerData, inst2]
   have t1 := snd_pair (Γ := Γ) C (pairT N (pairT b l))
   have t2 := t1.sndE
   ipra_congr (eulerCoefficient (var 0) (var 1) (var 2) (var 3) (monus (var 1) (var 4)) : PTm 5)
     with [fst_pair C (pairT N (pairT b l)), t1.fstE, t2.fstE, t2.sndE, .eqRefl j]
-    using [subst_eulerCoefficient, PTm.subst_monus]
 
 /-- The entry of the buffer at the position of a degree inside the horizon. -/
 theorem euler_row_entry (C N b l i : PTm n) (hi : Γ ⊢[PRAAx] le i N) :
-    Γ ⊢[PRAAx] entry (eulerRow C N b l) (monus N i) ≐ eulerCoefficient C N b l i := by
-  have h := Order.lt_succ_of_le (Common.monus_le_self (Γ := Γ) N i)
-  exact (sequence_decode eulerBody h (x := eulerData C N b l)).eqTrans
+    Γ ⊢[PRAAx] entry (eulerRow C N b l) (monus N i) ≐ eulerCoefficient C N b l i :=
+  (sequence_decode eulerBody (Order.lt_succ_of_le (Common.monus_le_self N i)) (x := eulerData C N b l)).eqTrans
     ((euler_body_at C N b l _).eqTrans (euler_coefficient_congr C N b l (Common.monus_monus_of_le hi)))
 
 /-- The coefficient of degree `e` of `eulerRow C N b l` is the digit scalar of `e` times the
 coefficient of `C`, at every degree. -/
 theorem euler_row_coefficient (C N b l e : PTm n) :
-    Γ ⊢[PRAAx] exponentCoefficient (eulerRow C N b l) N e ≐ eulerCoefficient C N b l e := by
-  refine .orE (lt_or_le N e) ?_ ?_
-  · exact (exponent_outside _ _ _ Prf.hyp0).eqTrans
-      ((qmul_congr (.eqRefl _) (exponent_outside C N e Prf.hyp0)).eqTrans (qmul_zero_right _)).eqSymm
-  · exact (exponent_inside _ _ _ Prf.hyp0).eqTrans (euler_row_entry C N b l e Prf.hyp0)
+    Γ ⊢[PRAAx] exponentCoefficient (eulerRow C N b l) N e ≐ eulerCoefficient C N b l e :=
+  .orE (lt_or_le N e)
+    ((exponent_outside _ _ _ Prf.hyp0).eqTrans
+      ((qmul_congr (.eqRefl _) (exponent_outside C N e Prf.hyp0)).eqTrans (qmul_zero_right _)).eqSymm)
+    ((exponent_inside _ _ _ Prf.hyp0).eqTrans (euler_row_entry C N b l e Prf.hyp0))
 
 /-! ## Two finite sums with different data -/
 
@@ -256,22 +253,14 @@ def rightData (t : PTm 2) : PTm 2 := Syn.subst ![var 0, sndT (var 1)] t
 theorem left_data_at (t : PTm 2) (x y i : PTm n) :
     Γ ⊢[PRAAx] inst2 (leftData t) i (pairT x y) ≐ inst2 t i x := by
   have bind : inst2 (leftData t) i (pairT x y) = inst2 t i (fstT (pairT x y)) := by
-    simp only [leftData, inst2, Syn.subst_subst]
-    congr 1
-    funext j
-    fin_cases j <;> simp
-  rw [bind]
-  exact congrInst2 t (.eqRefl i) (fst_pair x y)
+    simp only [leftData, inst2, Syn.subst_subst]; congr 1; funext j; fin_cases j <;> simp
+  exact bind ▸ congrInst2 t (.eqRefl i) (fst_pair x y)
 
 theorem right_data_at (t : PTm 2) (x y i : PTm n) :
     Γ ⊢[PRAAx] inst2 (rightData t) i (pairT x y) ≐ inst2 t i y := by
   have bind : inst2 (rightData t) i (pairT x y) = inst2 t i (sndT (pairT x y)) := by
-    simp only [rightData, inst2, Syn.subst_subst]
-    congr 1
-    funext j
-    fin_cases j <;> simp
-  rw [bind]
-  exact congrInst2 t (.eqRefl i) (snd_pair x y)
+    simp only [rightData, inst2, Syn.subst_subst]; congr 1; funext j; fin_cases j <;> simp
+  exact bind ▸ congrInst2 t (.eqRefl i) (snd_pair x y)
 
 /-- The Gaussian sum of two finite sums of the same length, with the data `x` and `y`, is the
 finite sum of the termwise sums, with the data `pairT x y`. -/
@@ -281,11 +270,11 @@ theorem sum_pair_add (t u : PTm 2) (m x y : PTm n) :
   refine (qadd_congr ?_ ?_).eqTrans (GaussianRationalFiniteSum.sum_add _ _ _ _).eqSymm
   · refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
     unfold termsEqual
-    ipra_enter [hi] using [subst_pairT]
+    ipra_enter [hi]
     exact (left_data_at t _ _ (var 0)).eqSymm
   · refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
     unfold termsEqual
-    ipra_enter [hi] using [subst_pairT]
+    ipra_enter [hi]
     exact (right_data_at u _ _ (var 0)).eqSymm
 
 /-! ## The product rule for one split -/
@@ -295,35 +284,26 @@ private theorem zero_sum : Γ ⊢[PRAAx] qadd (qzero : PTm n) qzero ≐ qzero :=
 /-- `(a + c) (p q) = (a p) q + p (c q)`, where the scalar `s` is `a + c` unless `p` or `q` is zero. -/
 private theorem scalar_leibniz (s a c p q : PTm n)
     (h : Γ ⊢[PRAAx] neg (p ≐ qzero) ⟶ neg (q ≐ qzero) ⟶ s ≐ qadd a c) :
-    Γ ⊢[PRAAx] qmul s (qmul p q) ≐ qadd (qmul (qmul a p) q) (qmul p (qmul c q)) := by
-  refine .orE (eq_or_ne p qzero) ?_ ?_
-  · have hp : (p ≐ qzero) :: Γ ⊢[PRAAx] p ≐ qzero := Prf.hyp0
-    have l1 : (p ≐ qzero) :: Γ ⊢[PRAAx] qmul s (qmul p q) ≐ qzero :=
-      (qmul_congr (.eqRefl _) ((qmul_congr hp (.eqRefl _)).eqTrans (qmul_zero_left _))).eqTrans
-        (qmul_zero_right _)
-    have r1 : (p ≐ qzero) :: Γ ⊢[PRAAx] qmul (qmul a p) q ≐ qzero :=
-      (qmul_congr ((qmul_congr (.eqRefl _) hp).eqTrans (qmul_zero_right _)) (.eqRefl _)).eqTrans
-        (qmul_zero_left _)
-    have r2 : (p ≐ qzero) :: Γ ⊢[PRAAx] qmul p (qmul c q) ≐ qzero :=
-      (qmul_congr hp (.eqRefl _)).eqTrans (qmul_zero_left _)
-    exact l1.eqTrans ((qadd_congr r1 r2).eqTrans zero_sum).eqSymm
-  · refine .orE (eq_or_ne q qzero) ?_ ?_
-    · have hq : (q ≐ qzero) :: neg (p ≐ qzero) :: Γ ⊢[PRAAx] q ≐ qzero := Prf.hyp0
-      have l1 : (q ≐ qzero) :: neg (p ≐ qzero) :: Γ ⊢[PRAAx] qmul s (qmul p q) ≐ qzero :=
-        (qmul_congr (.eqRefl _) ((qmul_congr (.eqRefl _) hq).eqTrans (qmul_zero_right _))).eqTrans
-          (qmul_zero_right _)
-      have r1 : (q ≐ qzero) :: neg (p ≐ qzero) :: Γ ⊢[PRAAx] qmul (qmul a p) q ≐ qzero :=
-        (qmul_congr (.eqRefl _) hq).eqTrans (qmul_zero_right _)
-      have r2 : (q ≐ qzero) :: neg (p ≐ qzero) :: Γ ⊢[PRAAx] qmul p (qmul c q) ≐ qzero :=
-        (qmul_congr (.eqRefl _) ((qmul_congr (.eqRefl _) hq).eqTrans (qmul_zero_right _))).eqTrans
-          (qmul_zero_right _)
-      exact l1.eqTrans ((qadd_congr r1 r2).eqTrans zero_sum).eqSymm
-    · have hs : neg (q ≐ qzero) :: neg (p ≐ qzero) :: Γ ⊢[PRAAx] s ≐ qadd a c :=
-        (h.wk.wk.impE Prf.hyp1).impE Prf.hyp0
-      exact (qmul_congr hs (.eqRefl _)).eqTrans ((distribute_right a c (qmul p q)).eqTrans
-        (qadd_congr (qmul_associative a p q).eqSymm
-          ((qmul_associative c p q).eqSymm.eqTrans
-            ((qmul_congr (qmul_commutative c p) (.eqRefl _)).eqTrans (qmul_associative p c q)))))
+    Γ ⊢[PRAAx] qmul s (qmul p q) ≐ qadd (qmul (qmul a p) q) (qmul p (qmul c q)) :=
+  .orE (eq_or_ne p qzero)
+    (((qmul_congr (.eqRefl _) ((qmul_congr Prf.hyp0 (.eqRefl _)).eqTrans (qmul_zero_left _))).eqTrans
+        (qmul_zero_right _)).eqTrans
+      ((qadd_congr
+          ((qmul_congr ((qmul_congr (.eqRefl _) Prf.hyp0).eqTrans (qmul_zero_right _)) (.eqRefl _)).eqTrans
+            (qmul_zero_left _))
+          ((qmul_congr Prf.hyp0 (.eqRefl _)).eqTrans (qmul_zero_left _))).eqTrans zero_sum).eqSymm)
+    (.orE (eq_or_ne q qzero)
+      (((qmul_congr (.eqRefl _) ((qmul_congr (.eqRefl _) Prf.hyp0).eqTrans (qmul_zero_right _))).eqTrans
+          (qmul_zero_right _)).eqTrans
+        ((qadd_congr
+            ((qmul_congr (.eqRefl _) Prf.hyp0).eqTrans (qmul_zero_right _))
+            ((qmul_congr (.eqRefl _) ((qmul_congr (.eqRefl _) Prf.hyp0).eqTrans (qmul_zero_right _))).eqTrans
+              (qmul_zero_right _))).eqTrans zero_sum).eqSymm)
+      ((qmul_congr ((h.wk.wk.impE Prf.hyp1).impE Prf.hyp0) (.eqRefl _)).eqTrans
+        ((distribute_right a c (qmul p q)).eqTrans
+          (qadd_congr (qmul_associative a p q).eqSymm
+            ((qmul_associative c p q).eqSymm.eqTrans
+              ((qmul_congr (qmul_commutative c p) (.eqRefl _)).eqTrans (qmul_associative p c q)))))))
 
 /-- At every split `i ≤ e` of the degree `e` with two nonzero factor coefficients, the digit of `e`
 at the label `l` is the sum of the digits of `i` and of `e - i`. -/
@@ -334,8 +314,7 @@ def digitSplits (P Q N M b l e : PTm n) : Fm PTm n :=
     (dg (Syn.shift b) (Syn.shift l) (Syn.shift e) ≐
       dg (Syn.shift b) (Syn.shift l) (var 0) + dg (Syn.shift b) (Syn.shift l) (monus (Syn.shift e) (var 0))))
 
-ipra_subst digitSplits [subst_up_shift', subst_lt, subst_neg, subst_exponentCoefficient, subst_qzero,
-  PTm.subst_monus, PTm.subst_add, ConciseIPRA.PTm.subst_succ, dg, pw, subst_ap2]
+ipra_subst digitSplits [subst_up_shift', dg]
 
 /-- Read `digitSplits` at one split. -/
 theorem digit_splits_at (P Q N M b l e i : PTm n) (h : Γ ⊢[PRAAx] digitSplits P Q N M b l e)
@@ -343,8 +322,7 @@ theorem digit_splits_at (P Q N M b l e i : PTm n) (h : Γ ⊢[PRAAx] digitSplits
     (hP : Γ ⊢[PRAAx] neg (exponentCoefficient P N i ≐ qzero))
     (hQ : Γ ⊢[PRAAx] neg (exponentCoefficient Q M (monus e i) ≐ qzero)) :
     Γ ⊢[PRAAx] dg b l e ≐ dg b l i + dg b l (monus e i) := by
-  ipra_elim h at i with [hi, hP, hQ] using [digitSplits, subst_exponentCoefficient, subst_qzero, subst_neg,
-    PTm.subst_monus, PTm.subst_add, ConciseIPRA.PTm.subst_succ, dg, pw, subst_ap2]
+  ipra_elim h at i with [hi, hP, hQ] using [digitSplits, dg]
 
 /-- A summand whose split fits the degree is the product of the two factor coefficients. -/
 private theorem term_factor (P Q N M e i : PTm n) (hi : Γ ⊢[PRAAx] le i N) (he : Γ ⊢[PRAAx] le i e) :
@@ -361,47 +339,18 @@ private theorem term_leibniz (P Q N M b l e i : PTm n) (splits : Γ ⊢[PRAAx] d
   · exact ((qmul_congr (.eqRefl _) (term_after P Q N M e i Prf.hyp0)).eqTrans (qmul_zero_right _)).eqTrans
       ((qadd_congr (term_after (eulerRow P N b l) Q N M e i Prf.hyp0)
         (term_after P (eulerRow Q M b l) N M e i Prf.hyp0)).eqTrans zero_sum).eqSymm
-  · let Δ := le i e :: Γ
-    have he : Δ ⊢[PRAAx] le i e := Prf.hyp0
-    let p := exponentCoefficient P N i
-    let q := exponentCoefficient Q M (monus e i)
-    have left : Δ ⊢[PRAAx] degreeTerm (eulerRow P N b l) Q N M e i ≐ qmul (qmul (digitScalar b l i) p) q :=
-      (term_factor (eulerRow P N b l) Q N M e i hi.wk he).eqTrans
-        (qmul_congr (euler_row_coefficient P N b l i) (.eqRefl _))
-    have right : Δ ⊢[PRAAx] degreeTerm P (eulerRow Q M b l) N M e i ≐
-        qmul p (qmul (digitScalar b l (monus e i)) q) :=
-      (term_factor P (eulerRow Q M b l) N M e i hi.wk he).eqTrans
-        (qmul_congr (.eqRefl _) (euler_row_coefficient Q M b l (monus e i)))
-    have digits : Δ ⊢[PRAAx] neg (p ≐ qzero) ⟶ neg (q ≐ qzero) ⟶
-        digitScalar b l e ≐ qadd (digitScalar b l i) (digitScalar b l (monus e i)) :=
-      .impI (.impI (digit_scalar_add b l e i (monus e i)
-        (digit_splits_at P Q N M b l e i splits.wk.wk.wk (Order.lt_succ_of_le he.wk.wk) Prf.hyp1 Prf.hyp0)))
-    exact (qmul_congr (.eqRefl _) (term_factor P Q N M e i hi.wk he)).eqTrans
-      ((scalar_leibniz _ _ _ p q digits).eqTrans (qadd_congr left.eqSymm right.eqSymm))
+  · exact (qmul_congr (.eqRefl _) (term_factor P Q N M e i hi.wk Prf.hyp0)).eqTrans
+      ((scalar_leibniz _ _ _ _ _
+          (.impI (.impI (digit_scalar_add b l e i (monus e i)
+            (digit_splits_at P Q N M b l e i splits.wk.wk.wk (Order.lt_succ_of_le Prf.hyp0.wk.wk)
+              Prf.hyp1 Prf.hyp0))))).eqTrans
+        (qadd_congr
+          ((term_factor (eulerRow P N b l) Q N M e i hi.wk Prf.hyp0).eqTrans
+            (qmul_congr (euler_row_coefficient P N b l i) (.eqRefl _))).eqSymm
+          ((term_factor P (eulerRow Q M b l) N M e i hi.wk Prf.hyp0).eqTrans
+            (qmul_congr (.eqRefl _) (euler_row_coefficient Q M b l (monus e i)))).eqSymm))
 
 /-! ## The product rule for the Cauchy sum -/
-
-private theorem body_leibniz (P Q N M b l e i : PTm n) (splits : Γ ⊢[PRAAx] digitSplits P Q N M b l e)
-    (hi : Γ ⊢[PRAAx] le i N) :
-    Γ ⊢[PRAAx] inst2 (multiplyBody degreeBody) i (pairT (digitScalar b l e) (data P Q N M e)) ≐
-      qadd
-        (inst2 (leftData degreeBody) i
-          (pairT (data (eulerRow P N b l) Q N M e) (data P (eulerRow Q M b l) N M e)))
-        (inst2 (rightData degreeBody) i
-          (pairT (data (eulerRow P N b l) Q N M e) (data P (eulerRow Q M b l) N M e))) := by
-  have lhs := (multiply_body_at (Γ := Γ) degreeBody (digitScalar b l e) i (data P Q N M e)).eqTrans
-    (qmul_congr (.eqRefl _) (degree_body_at P Q N M e i))
-  have rhs : Γ ⊢[PRAAx]
-      qadd
-        (inst2 (leftData degreeBody) i
-          (pairT (data (eulerRow P N b l) Q N M e) (data P (eulerRow Q M b l) N M e)))
-        (inst2 (rightData degreeBody) i
-          (pairT (data (eulerRow P N b l) Q N M e) (data P (eulerRow Q M b l) N M e))) ≐
-        qadd (degreeTerm (eulerRow P N b l) Q N M e i) (degreeTerm P (eulerRow Q M b l) N M e i) :=
-    qadd_congr
-      ((left_data_at degreeBody _ _ i).eqTrans (degree_body_at (eulerRow P N b l) Q N M e i))
-      ((right_data_at degreeBody _ _ i).eqTrans (degree_body_at P (eulerRow Q M b l) N M e i))
-  exact lhs.eqTrans ((term_leibniz P Q N M b l e i splits hi).eqTrans rhs.eqSymm)
 
 /-- The product rule for the Euler operator of the label `l`. If at every split of the degree `e`
 with two nonzero factor coefficients the digit of `e` at `l` is the sum of the digits of the two
@@ -410,18 +359,18 @@ parts, then the digit scalar of `e` times the Cauchy sum of `P` and `Q` at `e` i
 theorem euler_convolution (P Q N M b l e : PTm n) (splits : Γ ⊢[PRAAx] digitSplits P Q N M b l e) :
     Γ ⊢[PRAAx] qmul (digitScalar b l e) (degreeConvolution P Q N M e) ≐
       qadd (degreeConvolution (eulerRow P N b l) Q N M e) (degreeConvolution P (eulerRow Q M b l) N M e) := by
-  have terms : Γ ⊢[PRAAx] termsEqual (multiplyBody degreeBody)
-      (GaussianRationalFiniteSum.addBody (leftData degreeBody) (rightData degreeBody)) (succ N)
-      (pairT (digitScalar b l e) (data P Q N M e))
-      (pairT (data (eulerRow P N b l) Q N M e) (data P (eulerRow Q M b l) N M e)) := by
-    unfold termsEqual
-    ipra_enter [hi] with [splits] using [subst_digitSplits, subst_data, subst_pairT, subst_digitScalar,
-      subst_eulerRow, ConciseIPRA.PTm.subst_succ]
-    exact body_leibniz _ _ _ _ _ _ _ (var 0) splits (Order.le_of_lt_succ hi)
-  exact (GaussianRationalFiniteSum.sum_multiply degreeBody (digitScalar b l e) (succ N) (data P Q N M e)).eqSymm.eqTrans
-    ((GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ terms).eqTrans
+  refine (GaussianRationalFiniteSum.sum_multiply degreeBody (digitScalar b l e) (succ N)
+      (data P Q N M e)).eqSymm.eqTrans
+    ((GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_).eqTrans
       (sum_pair_add degreeBody degreeBody (succ N) (data (eulerRow P N b l) Q N M e)
         (data P (eulerRow Q M b l) N M e)).eqSymm)
+  unfold termsEqual
+  ipra_enter [hi] with [splits]
+  exact ((multiply_body_at degreeBody _ (var 0) _).eqTrans
+      (qmul_congr (.eqRefl _) (degree_body_at _ _ _ _ _ (var 0)))).eqTrans
+    ((term_leibniz _ _ _ _ _ _ _ (var 0) splits (Order.le_of_lt_succ hi)).eqTrans
+      (qadd_congr ((left_data_at degreeBody _ _ (var 0)).eqTrans (degree_body_at _ _ _ _ _ (var 0)))
+        ((right_data_at degreeBody _ _ (var 0)).eqTrans (degree_body_at _ _ _ _ _ (var 0)))).eqSymm)
 
 /-! ## The digit equation from label multiplicities -/
 
@@ -432,10 +381,8 @@ theorem digit_split_of_counts (A B T Nl l e i : PTm n) (hi : Γ ⊢[PRAAx] le i 
     (repA : Γ ⊢[PRAAx] substitutedExponent A (succ T) Nl ≐ i)
     (repB : Γ ⊢[PRAAx] substitutedExponent B (succ T) Nl ≐ monus e i)
     (total : Γ ⊢[PRAAx] le (totalDegree A Nl + totalDegree B Nl) T) (hl : Γ ⊢[PRAAx] lt l Nl) :
-    Γ ⊢[PRAAx] dg (succ T) l e ≐ dg (succ T) l i + dg (succ T) l (monus e i) := by
-  have whole : Γ ⊢[PRAAx] e ≐ substitutedExponent A (succ T) Nl + substitutedExponent B (succ T) Nl :=
-    (eq_add_of_le hi).eqTrans (congrAdd repA.eqSymm repB.eqSymm)
-  exact (digit_congr (succ T) l whole).eqTrans
+    Γ ⊢[PRAAx] dg (succ T) l e ≐ dg (succ T) l i + dg (succ T) l (monus e i) :=
+  (digit_congr (succ T) l ((eq_add_of_le hi).eqTrans (congrAdd repA.eqSymm repB.eqSymm))).eqTrans
     ((digit_of_exponent_sum A B T Nl l total hl).eqTrans
       (congrAdd (digit_congr (succ T) l repA) (digit_congr (succ T) l repB)))
 

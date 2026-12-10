@@ -40,37 +40,27 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionSem
 
 open_ipra
 open LeanProofs.ConciseIPRA.PTm (succ)
-open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
-open SourceCoefficientReductionInvariant
-  (sourceInputsValid sourceFibreSound subst_sourceFibreSound columnFibreSound subst_columnFibreSound)
+open SourceCoefficientReductionInvariant (sourceInputsValid sourceFibreSound columnFibreSound)
 open SourceCoefficientReductionPivotDiagram (valid_fibre_coverage)
 open SourceCoefficientReductionSemiColumn (rowVanishes columnDerived)
 open SourceCoefficientReductionSemiFilling (column_raising_kills_filling)
-open SourceCoefficientReductionSemiFillingSplits
-  (colouredColumn subst_colouredColumn colouredFilling heightSum)
+open SourceCoefficientReductionSemiFillingSplits (colouredColumn colouredFilling heightSum)
 open SourceCoefficientReductionSemiMinor (colourRows)
-open TerminalBorderingColumns (columnCount subst_columnCount input_column_count)
-open TerminalBorderingSelectedLabel (pairedPrefix subst_pairedPrefix)
+open TerminalBorderingColumns (columnCount input_column_count)
+open TerminalBorderingSelectedLabel (pairedPrefix)
 open TerminalDiagramRadix (diagramRadix diagramDegree marked_column_height marked_degree_eq)
-open TerminalFillingDiagramGrid
-  (increasingPolynomials markedRowsValid subst_markedRowsValid marked_rows_at)
+open TerminalFillingDiagramGrid (increasingPolynomials markedRowsValid marked_rows_at)
 open TerminalFillingDiagramRows
-  (diagramPolynomials subst_diagramPolynomials diagram_row_at diagramRowValid subst_diagramRowValid
-    increasingFillings subst_increasingFillings increasing_filling_at decoded_valid)
+  (diagramPolynomials diagram_row_at diagramRowValid increasingFillings increasing_filling_at decoded_valid)
 open TerminalFillingMarkedPairedRows
-  (markedSourceRows subst_markedSourceRows marked_source_rows_at selected_source_row_at
-    marked_source_paired_prefix)
+  (markedSourceRows marked_source_rows_at selected_source_row_at marked_source_paired_prefix)
 open TerminalFillingMinorAction (selection_in_at)
 open TerminalFillingPolynomialProduct (fillingPolynomial fillingHorizon)
-open TerminalFillingProductAction
-  (fillingValid subst_fillingValid height subst_height dimension subst_dimension retainedFillingCount
-    subst_retainedFillingCount)
-open TerminalSourceFamilyTable
-  (profile subst_profile familyAt columns subst_columns rowColours subst_rowColours columnColours
-    subst_columnColours)
-open TerminalSourceRawBranchLayout (tableDiagramShape subst_tableDiagramShape table_diagram_shape_at)
+open TerminalFillingProductAction (fillingValid height dimension retainedFillingCount)
+open TerminalSourceFamilyTable (profile familyAt columns rowColours columnColours)
+open TerminalSourceRawBranchLayout (tableDiagramShape table_diagram_shape_at)
 open TerminalSourceRawFibreCoverage (raw_fibre_marking_valid)
 open TerminalSourceRawFibreMarking (rawFibreMarking)
 
@@ -84,7 +74,7 @@ theorem fibre_sound_at (D U S q j a : PTm n) (sound : Γ ⊢[PRAAx] sourceFibreS
     Γ ⊢[PRAAx] lt (entry (entry U j) a) q ⋏
       (entry (rowColours S) (entry (entry U j) a) ≐ entry (columnColours S) j) := by
   have col : Γ ⊢[PRAAx] columnFibreSound D U S q j := by
-    ipra_elim sound at j with [hj] using [sourceFibreSound, subst_columnFibreSound]
+    ipra_elim sound at j with [hj] using [sourceFibreSound]
   ipra_elim col at a with [ha] using [columnFibreSound]
 
 /-- A selected global row of a marked row is below the row count and has the colour of its
@@ -120,23 +110,17 @@ theorem diagram_row_column (D P U S r c q C i j : PTm n)
     Γ ⊢[PRAAx] colouredColumn (entry (diagramPolynomials D P (columnCount (profile S r c)) C) i)
       (markedSourceRows D P U (columnCount (profile S r c)) i) (rowColours S) (columnColours S) q j := by
   have hA := marked_column_height D P (columnCount (profile S r c)) C i j hi hj
-  have pairs := (table_diagram_shape_at D U (profile S r c) j shape hj).andE₁
   have paired : Γ ⊢[PRAAx]
       pairedPrefix (fstT (entry (entry (diagramPolynomials D P (columnCount (profile S r c)) C) i) j))
         (entry (markedSourceRows D P U (columnCount (profile S r c)) i) j) (height (entry D j)) :=
-    marked_source_paired_prefix D P U (columnCount (profile S r c)) C i j hi hj fv marking pairs
-  have paired' : Γ ⊢[PRAAx]
-      pairedPrefix (fstT (entry (entry (diagramPolynomials D P (columnCount (profile S r c)) C) i) j))
-        (entry (markedSourceRows D P U (columnCount (profile S r c)) i) j)
-        (sndT (entry (entry (diagramPolynomials D P (columnCount (profile S r c)) C) i) j)) := by
-    ipra_eqSubsts (pairedPrefix (var 0) (var 1) (var 2) : Fm PTm 3)
-      with [.eqRefl _, .eqRefl _, hA.eqSymm] from paired using [subst_pairedPrefix]
-  refine paired'.andI ?_
-  unfold colourRows
-  ipra_enter [ha] with [sound, marking, hi, hj, hA] using [subst_sourceFibreSound, subst_markedRowsValid,
-    subst_lt, subst_columnCount, subst_profile, subst_markedSourceRows, subst_rowColours, subst_columnColours,
-    subst_diagramPolynomials, subst_height, subst_entry, subst_sndT]
-  exact source_row_fact _ _ _ _ _ _ _ _ _ _ (var 0) sound marking hi hj (lt_congr (.eqRefl _) hA ha)
+    marked_source_paired_prefix D P U (columnCount (profile S r c)) C i j hi hj fv marking
+      (table_diagram_shape_at D U (profile S r c) j shape hj).andE₁
+  refine .andI ?_ ?_
+  · ipra_eqSubsts (pairedPrefix (var 0) (var 1) (var 2) : Fm PTm 3)
+      with [.eqRefl _, .eqRefl _, hA.eqSymm] from paired
+  · unfold colourRows
+    ipra_enter [ha] with [sound, marking, hi, hj, hA]
+    exact source_row_fact _ _ _ _ _ _ _ _ _ _ (var 0) sound marking hi hj (lt_congr (.eqRefl _) hA ha)
 
 /-- A row of the selected-variable records of a marking that lies in a valid diagram is a coloured
 filling. -/
@@ -149,10 +133,7 @@ theorem diagram_row_coloured (D P U S r c q C i : PTm n)
       (markedSourceRows D P U (columnCount (profile S r c)) i) (rowColours S) (columnColours S) q
       (columnCount (profile S r c)) := by
   unfold colouredFilling
-  ipra_enter [hj] with [fv, shape, sound, marking, hi] using [subst_fillingValid, subst_tableDiagramShape,
-    subst_sourceFibreSound, subst_markedRowsValid, subst_lt, subst_columnCount, subst_profile,
-    subst_colouredColumn, subst_markedSourceRows, subst_rowColours, subst_columnColours,
-    subst_diagramPolynomials, subst_entry]
+  ipra_enter [hj] with [fv, shape, sound, marking, hi]
   exact diagram_row_column _ _ _ _ _ _ _ _ _ (var 0) fv shape sound marking hi hj
 
 /-- The heights of a row of the selected-variable records of a marking add up to at most the
@@ -191,11 +172,10 @@ diagram. -/
 theorem increasing_rows_valid (D d : PTm n) (fv : Γ ⊢[PRAAx] fillingValid D d) :
     Γ ⊢[PRAAx] markedRowsValid D (increasingFillings D d) d (retainedFillingCount D d) := by
   unfold markedRowsValid
-  ipra_enter [hi] with [fv] using [subst_fillingValid, subst_increasingFillings, subst_retainedFillingCount,
-    subst_diagramRowValid, subst_entry]
+  ipra_enter [hi] with [fv]
   ipra_eqSubsts (diagramRowValid (var 0) (var 1) (var 2) : Fm PTm 3)
     with [.eqRefl _, (increasing_filling_at _ _ (var 0) hi).eqSymm, .eqRefl _]
-    from decoded_valid _ _ (var 0) fv using [subst_diagramRowValid]
+    from decoded_valid _ _ (var 0) fv
 
 /-- Under the validity predicate, the column-raising derivations kill the polynomial of every
 increasing filling of the diagram, at the diagram radix. -/

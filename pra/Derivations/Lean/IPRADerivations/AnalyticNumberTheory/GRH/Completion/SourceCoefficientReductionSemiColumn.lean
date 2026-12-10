@@ -40,20 +40,20 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionSem
 open_ipra
 open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qadd qmul subst_qzero)
+open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision
   (qzero_canonical qadd_congr qmul_congr qmul_zero_left qmul_zero_right qzero_add)
 open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution
-  (exponentCoefficient subst_exponentCoefficient exponent_outside data subst_data)
+  (exponentCoefficient exponent_outside data)
 open LeanProofs.IPRA.Analysis.GaussianRationalDegreeConvolution (degreeConvolution)
 open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (zeroTerms sum_zero_of_terms)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open SourceCoefficientReductionSemiDerivation
   (term_right_weight term_left_weight raisingSum derivedRow productSum shiftsBelow familySplits
     derivation_convolution)
-open SourceCoefficientReductionSignedScalar (signed subst_signed)
+open SourceCoefficientReductionSignedScalar (signed)
 
 open private degreeBody degree_body_at from
   IPRADerivations.Analysis.Polynomials.Products.Convolution.GaussianRationalDegreeConvolution
@@ -66,24 +66,21 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 def rowVanishes (X N : PTm n) : Fm PTm n :=
   .all (lt (var 0) (succ (Syn.shift N)) ⟶ exponentCoefficient (Syn.shift X) (Syn.shift N) (var 0) ≐ qzero)
 
-ipra_subst rowVanishes [subst_up_shift', subst_lt, subst_exponentCoefficient, subst_qzero,
-  ConciseIPRA.PTm.subst_succ]
+ipra_subst rowVanishes [subst_up_shift']
 
 /-- Read `rowVanishes` at a degree; above the horizon the coefficient is zero anyway. -/
 theorem vanishes_at (X N e : PTm n) (h : Γ ⊢[PRAAx] rowVanishes X N) :
     Γ ⊢[PRAAx] exponentCoefficient X N e ≐ qzero := by
   refine .orE (lt_or_le N e) (exponent_outside X N e Prf.hyp0) ?_
-  have inside : le e N :: Γ ⊢[PRAAx] lt e (succ N) := Order.lt_succ_of_le Prf.hyp0
   have h' : le e N :: Γ ⊢[PRAAx] rowVanishes X N := h.wk
-  ipra_elim h' at e with [inside] using [rowVanishes, subst_exponentCoefficient, subst_qzero,
-    ConciseIPRA.PTm.subst_succ]
+  ipra_elim h' at e with [Order.lt_succ_of_le Prf.hyp0] using [rowVanishes]
 
 /-- The Cauchy sum of a buffer without coefficients and a second buffer is zero. -/
 theorem convolution_zero_left (Z Q N M d : PTm n) (h : Γ ⊢[PRAAx] rowVanishes Z N) :
     Γ ⊢[PRAAx] degreeConvolution Z Q N M d ≐ qzero := by
   refine sum_zero_of_terms degreeBody (succ N) (data Z Q N M d) ?_
   unfold zeroTerms
-  ipra_enter [hi] with [h] using [subst_rowVanishes, subst_data, ConciseIPRA.PTm.subst_succ]
+  ipra_enter [hi] with [h]
   exact (degree_body_at _ _ _ _ _ (var 0)).eqTrans
     ((term_right_weight _ _ _ _ _ (var 0) (Order.le_of_lt_succ hi)).eqTrans
       ((qmul_congr (vanishes_at _ _ (var 0) h) (.eqRefl _)).eqTrans (qmul_zero_left _)))
@@ -93,7 +90,7 @@ theorem convolution_zero_right (P Z N M d : PTm n) (h : Γ ⊢[PRAAx] rowVanishe
     Γ ⊢[PRAAx] degreeConvolution P Z N M d ≐ qzero := by
   refine sum_zero_of_terms degreeBody (succ N) (data P Z N M d) ?_
   unfold zeroTerms
-  ipra_enter [hi] with [h] using [subst_rowVanishes, subst_data, ConciseIPRA.PTm.subst_succ]
+  ipra_enter [hi] with [h]
   exact (degree_body_at _ _ _ _ _ (var 0)).eqTrans
     ((term_left_weight _ _ _ _ _ (var 0)).eqTrans
       ((qmul_congr (.eqRefl _) (vanishes_at _ _ _ h)).eqTrans (qmul_zero_right _)))
@@ -119,7 +116,7 @@ theorem derivation_kills_product (cB lB dB : PTm 2) (P Q N M b y K d : PTm n)
 /-- The parameter of the family: the radix, the row colours, the colour and the column ordinal. -/
 def columnData (b Rc τ k : PTm n) : PTm n := pairT b (pairT Rc (pairT τ k))
 
-ipra_subst columnData [subst_pairT]
+ipra_subst columnData
 
 /-- The scalar of the row `a`: one if the row has the colour `τ`, zero otherwise. -/
 def colourBody : PTm 2 :=
@@ -135,38 +132,28 @@ def shiftBody : PTm 2 :=
 
 theorem colour_body_at (b Rc τ k a : PTm n) :
     Γ ⊢[PRAAx] inst2 colourBody a (columnData b Rc τ k) ≐ signed (eqb (entry Rc a) τ) zero := by
-  simp only [colourBody, columnData, inst2, subst_signed, subst_eqb, subst_entry, subst_fstT, subst_sndT,
-    ConciseIPRA.PTm.subst_zero, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
+  simp [colourBody, columnData, inst2]
   have t1 := snd_pair (Γ := Γ) b (pairT Rc (pairT τ k))
-  have t2 := t1.sndE
-  ipra_congr (signed (eqb (entry (var 0) (var 2)) (var 1)) zero : PTm 3) with [t1.fstE, t2.fstE, .eqRefl a]
-    using [subst_signed, subst_eqb, subst_entry, ConciseIPRA.PTm.subst_zero]
+  ipra_congr (signed (eqb (entry (var 0) (var 2)) (var 1)) zero : PTm 3) with [t1.fstE, t1.sndE.fstE, .eqRefl a]
 
 theorem label_body_at (b Rc τ k a : PTm n) :
     Γ ⊢[PRAAx] inst2 labelBody a (columnData b Rc τ k) ≐ pairT a (succ k) := by
-  simp only [labelBody, columnData, inst2, subst_pairT, ConciseIPRA.PTm.subst_succ, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  have t1 := snd_pair (Γ := Γ) b (pairT Rc (pairT τ k))
-  have t2 := t1.sndE
-  exact congrPairT (.eqRefl a) (congrSucc t2.sndE)
+  simp [labelBody, columnData, inst2]
+  exact congrPairT (.eqRefl a) (congrSucc (snd_pair b (pairT Rc (pairT τ k))).sndE.sndE)
 
 theorem shift_body_at (b Rc τ k a : PTm n) :
     Γ ⊢[PRAAx] inst2 shiftBody a (columnData b Rc τ k) ≐
       monus (pw b (pairT a (succ k))) (pw b (pairT a k)) := by
-  simp only [shiftBody, columnData, inst2, PTm.subst_monus, pw, subst_ap2, subst_pairT,
-    ConciseIPRA.PTm.subst_succ, subst_fstT, subst_sndT, Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one]
+  simp [shiftBody, columnData, inst2]
   have t1 := snd_pair (Γ := Γ) b (pairT Rc (pairT τ k))
-  have t2 := t1.sndE
   ipra_congr (monus (pw (var 0) (pairT (var 2) (succ (var 1)))) (pw (var 0) (pairT (var 2) (var 1))) : PTm 3)
-    with [fst_pair b (pairT Rc (pairT τ k)), t2.sndE, .eqRefl a]
-    using [PTm.subst_monus, pw, subst_ap2, subst_pairT, ConciseIPRA.PTm.subst_succ]
+    with [fst_pair b (pairT Rc (pairT τ k)), t1.sndE.sndE, .eqRefl a]
 
 /-- The shift of every row is at most the power of its label. -/
 theorem column_shifts_below (b Rc τ k K : PTm n) :
     Γ ⊢[PRAAx] shiftsBelow labelBody shiftBody b (columnData b Rc τ k) K := by
   unfold shiftsBelow
-  ipra_enter [ha] using [subst_columnData]
+  ipra_enter [ha]
   exact le_congr (shift_body_at _ _ _ _ (var 0)).eqSymm
     (congrPw (.eqRefl _) (label_body_at _ _ _ _ (var 0))).eqSymm (Common.monus_le_self _ _)
 
