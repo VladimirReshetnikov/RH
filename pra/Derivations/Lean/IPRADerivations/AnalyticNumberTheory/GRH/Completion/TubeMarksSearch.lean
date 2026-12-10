@@ -78,12 +78,12 @@ theorem near_bounds {a b c : PTm n} (h : Γ ⊢[PRAAx] near a b c ≐ zero) :
 
 /-- If the test is not zero, `|a − b| ≥ c`. -/
 theorem apart_of_not_near {a b c : PTm n} (h : Γ ⊢[PRAAx] neg (near a b c ≐ zero)) :
-    Γ ⊢[PRAAx] apart a b c := by
-  refine .orE (lt_or_le b (a+c)) ?_ (.orI₁ Prf.hyp0)
-  refine .orE (lt_or_le a (b+c)) ?_ (.orI₂ Prf.hyp0)
-  have h1 : lt a (b+c) :: lt b (a+c) :: Γ ⊢[PRAAx] monus (succ b) (a+c) ≐ zero := Prf.hyp1
-  have h2 : lt a (b+c) :: lt b (a+c) :: Γ ⊢[PRAAx] monus (succ a) (b+c) ≐ zero := Prf.hyp0
-  exact .botE _ (h.wk2.impE ((congrAdd h1 h2).eqTrans (add_zero zero)))
+    Γ ⊢[PRAAx] apart a b c :=
+  .orE (lt_or_le b (a+c))
+    (.orE (lt_or_le a (b+c))
+      (.botE _ (h.wk2.impE ((congrAdd Prf.hyp1 Prf.hyp0).eqTrans (add_zero zero))))
+      (.orI₂ Prf.hyp0))
+    (.orI₁ Prf.hyp0)
 
 /-! ## The tubes around the side lines -/
 
@@ -124,18 +124,15 @@ ipra_subst topTube
 
 private theorem same_clash (L e D P Q i j : PTm n) (hij : Γ ⊢[PRAAx] lt i j)
     (h1 : Γ ⊢[PRAAx] lt Q ((L+(e+e)*i)*D+P+e*D))
-    (h2 : Γ ⊢[PRAAx] lt ((L+(e+e)*j)*D+P) (Q+e*D)) : Γ ⊢[PRAAx] Fm.bot := by
-  have bad : Γ ⊢[PRAAx] le one zero := by
-    ipra_le (sl h1 + sl h2 + (v e + v e) * v D * sl hij + 1)
-  exact lt_irrefl zero _ bad
+    (h2 : Γ ⊢[PRAAx] lt ((L+(e+e)*j)*D+P) (Q+e*D)) : Γ ⊢[PRAAx] Fm.bot :=
+  lt_irrefl zero _ (by ipra_le (sl h1 + sl h2 + (v e + v e) * v D * sl hij + 1))
 
 private theorem cross_clash (U e D P Q i j : PTm n) (hij : Γ ⊢[PRAAx] lt i j)
     (h1 : Γ ⊢[PRAAx] lt ((U+(e+e)*i)*D+P) (Q+e*D))
-    (h2 : Γ ⊢[PRAAx] lt ((U+(e+e)*j)*D+Q) (P+e*D)) : Γ ⊢[PRAAx] Fm.bot := by
-  have bad : Γ ⊢[PRAAx] le one zero := by
+    (h2 : Γ ⊢[PRAAx] lt ((U+(e+e)*j)*D+Q) (P+e*D)) : Γ ⊢[PRAAx] Fm.bot :=
+  lt_irrefl zero _ (by
     ipra_le (sl h1 + sl h2 + (v e + v e) * v D * sl hij + v U * v D * 2 +
-      (v e + v e) * v D * v i * 2 + 1)
-  exact lt_irrefl zero _ bad
+      (v e + v e) * v D * v i * 2 + 1))
 
 private theorem left_clash (J S L e r i j : PTm n) (h : Γ ⊢[PRAAx] lt i j)
     (hi : Γ ⊢[PRAAx] leftNear J S (L+(e+e)*i) e r ≐ zero)
@@ -184,24 +181,20 @@ private def heightBody : PTm 2 :=
 private theorem left_body_at (J S L e R a k : PTm n) :
     Γ ⊢[PRAAx] inst2 leftBody k (pairT (leftData J S L e R) a) ≐
       leftNear J S (L+(e+e)*a) e (entry R k) := by
-  simp only [leftBody, inst2, subst_leftNear, subst_fstT, subst_sndT, subst_entry, PTm.subst_add,
-    PTm.subst_mul, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
   have p := fst_pair (Γ := Γ) (pairT (pairT J S) (pairT (pairT L e) R)) a
   ipra_congr (leftNear (var 0) (var 1) (var 2+(var 3+var 3)*var 4) (var 3)
       (entry (var 5) (var 6)) : PTm 7)
     with [p.fstE.fstE, p.fstE.sndE, p.sndE.fstE.fstE, p.sndE.fstE.sndE, snd_pair _ a, p.sndE.sndE,
       .eqRefl k]
-    using [leftData, subst_leftNear]
+    using [leftBody, leftData, inst2]
 
 private theorem height_body_at (S U e R a k : PTm n) :
     Γ ⊢[PRAAx] inst2 heightBody k (pairT (heightData S U e R) a) ≐
       heightNear S (U+(e+e)*a) e (entry R k) := by
-  simp only [heightBody, inst2, subst_heightNear, subst_fstT, subst_sndT, subst_entry,
-    PTm.subst_add, PTm.subst_mul, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
   have p := fst_pair (Γ := Γ) (pairT S (pairT (pairT U e) R)) a
   ipra_congr (heightNear (var 0) (var 1+(var 2+var 2)*var 3) (var 2) (entry (var 4) (var 5)) : PTm 6)
     with [p.fstE, p.sndE.fstE.fstE, p.sndE.fstE.sndE, snd_pair _ a, p.sndE.sndE, .eqRefl k]
-    using [heightData, subst_heightNear]
+    using [heightBody, heightData, inst2]
 
 private theorem left_sep (J S L e R i j k : PTm n) :
     Γ ⊢[PRAAx] lt i j ⟶ (inst2 leftBody k (pairT (leftData J S L e R) i) ≐ zero) ⟶

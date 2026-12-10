@@ -72,17 +72,18 @@ private abbrev v (t : PTm n) : Groth (Q Γ) := Groth.ι (Q.mk Γ t)
 
 /-! ## The absolute difference of two separated numbers -/
 
-theorem le_ad_left {a b c : PTm n} (h : Γ ⊢[PRAAx] le (a+c) b) : Γ ⊢[PRAAx] le c (ad a b) := by
-  have m : Γ ⊢[PRAAx] monus b a ≐ c+monus b (a+c) :=
-    Common.monus_of_eq ((eq_add_of_le h).eqTrans (by ipra_ring))
-  exact le_of_eq_add (d := monus a b+monus b (a+c))
-    ((congrAdd (.eqRefl (monus a b)) m).eqTrans (by ipra_ring))
+theorem le_ad_left {a b c : PTm n} (h : Γ ⊢[PRAAx] le (a+c) b) : Γ ⊢[PRAAx] le c (ad a b) :=
+  le_of_eq_add (d := monus a b+monus b (a+c))
+    ((congrAdd (.eqRefl (monus a b))
+      (Common.monus_of_eq (b := a) (d := c+monus b (a+c))
+        ((eq_add_of_le h).eqTrans (by ipra_ring)))).eqTrans (by ipra_ring))
 
-theorem le_ad_right {a b c : PTm n} (h : Γ ⊢[PRAAx] le (b+c) a) : Γ ⊢[PRAAx] le c (ad a b) := by
-  have m : Γ ⊢[PRAAx] monus a b ≐ c+monus a (b+c) :=
-    Common.monus_of_eq ((eq_add_of_le h).eqTrans (by ipra_ring))
-  exact le_of_eq_add (d := monus a (b+c)+monus b a)
-    ((congrAdd m (.eqRefl (monus b a))).eqTrans (by ipra_ring))
+theorem le_ad_right {a b c : PTm n} (h : Γ ⊢[PRAAx] le (b+c) a) : Γ ⊢[PRAAx] le c (ad a b) :=
+  le_of_eq_add (d := monus a (b+c)+monus b a)
+    ((congrAdd
+      (Common.monus_of_eq (b := b) (d := c+monus a (b+c))
+        ((eq_add_of_le h).eqTrans (by ipra_ring)))
+      (.eqRefl (monus b a))).eqTrans (by ipra_ring))
 
 /-! ## Distance in one coordinate -/
 
@@ -92,14 +93,11 @@ theorem real_distance (J x S a b r e F c : PTm n) (hS : Γ ⊢[PRAAx] le one S)
     (hF : Γ ⊢[PRAAx] le one F)
     (far : Γ ⊢[PRAAx] apart (rawDen r*x+S*realNegative r) (S*realPositive J r) c)
     (hc : Γ ⊢[PRAAx] le (e*(S*rawDen r)) (F*c)) :
-    Γ ⊢[PRAAx] lower (qsub (centered J x S a b) r) e F := by
-  have gap : Γ ⊢[PRAAx] le c (ad (rawDen r*x+S*(re (rawGaussian r)).neg)
-      (rawDen r*(S*anchor J)+S*(re (rawGaussian r)).pos)) := by
-    refine .orE far ?_ ?_
-    · exact le_ad_left (le_congr (.eqRefl _) (by unfold realPositive; ipra_ring) Prf.hyp0)
-    · exact le_ad_right (le_congr (congrAdd (by unfold realPositive; ipra_ring) (.eqRefl c))
-        (.eqRefl _) Prf.hyp0)
-  exact factor_real_lower J x S a b r e F hS hF (le_trans hc (mul_le_mul_left F gap))
+    Γ ⊢[PRAAx] lower (qsub (centered J x S a b) r) e F :=
+  factor_real_lower J x S a b r e F hS hF (le_trans hc (mul_le_mul_left F (.orE far
+    (le_ad_left (le_congr (.eqRefl _) (by unfold realPositive; ipra_ring) Prf.hyp0))
+    (le_ad_right (le_congr (congrAdd (by unfold realPositive; ipra_ring) (.eqRefl c))
+      (.eqRefl _) Prf.hyp0)))))
 
 /-- Cleared imaginary parts that differ by at least `c`: the node is at distance at least `e/F`
 from `r`, if `e/F ≤ c/(S·rawDen r)`. -/
@@ -107,43 +105,11 @@ theorem height_distance (J x S tpos tneg r e F c : PTm n) (hS : Γ ⊢[PRAAx] le
     (hF : Γ ⊢[PRAAx] le one F)
     (far : Γ ⊢[PRAAx] apart (rawDen r*tpos+S*imagNegative r) (rawDen r*tneg+S*imagPositive r) c)
     (hc : Γ ⊢[PRAAx] le (e*(S*rawDen r)) (F*c)) :
-    Γ ⊢[PRAAx] lower (qsub (centered J x S tpos tneg) r) e F := by
-  have gap : Γ ⊢[PRAAx] le c (ad (rawDen r*tpos+S*(im (rawGaussian r)).neg)
-      (rawDen r*tneg+S*(im (rawGaussian r)).pos)) := by
-    refine .orE far ?_ ?_
-    · exact le_ad_left Prf.hyp0
-    · exact le_ad_right Prf.hyp0
-  exact factor_lower J x S tpos tneg r e F hS hF (le_trans hc (mul_le_mul_left F gap))
+    Γ ⊢[PRAAx] lower (qsub (centered J x S tpos tneg) r) e F :=
+  factor_lower J x S tpos tneg r e F hS hF
+    (le_trans hc (mul_le_mul_left F (.orE far (le_ad_left Prf.hyp0) (le_ad_right Prf.hyp0))))
 
 /-! ## The cleared comparisons on the refined mesh -/
-
-private theorem line_le (A S l D P Q E x : PTm n) (ex : Γ ⊢[PRAAx] x ≐ A*l)
-    (h : Γ ⊢[PRAAx] le (l*D+S*P+E) (S*Q)) : Γ ⊢[PRAAx] le (D*x+(A*S)*P+A*E) ((A*S)*Q) := by
-  ipra_le (v A * sl h) with (v D * natEq ex)
-
-private theorem line_ge (A S l D P Q E x : PTm n) (ex : Γ ⊢[PRAAx] x ≐ A*l)
-    (h : Γ ⊢[PRAAx] le (S*Q+E) (l*D+S*P)) : Γ ⊢[PRAAx] le ((A*S)*Q+A*E) (D*x+(A*S)*P) := by
-  ipra_le (v A * sl h) with (v D * natEq ex)
-
-private theorem bottom_le (A S U D P Q E j : PTm n) (ej : Γ ⊢[PRAAx] j ≐ zero)
-    (h : Γ ⊢[PRAAx] le (S*P+E) (U*D+S*Q)) :
-    Γ ⊢[PRAAx] le (D*j+(A*S)*P+A*E) (D*(A*U)+(A*S)*Q) := by
-  ipra_le (v A * sl h) with (v D * natEq ej)
-
-private theorem bottom_ge (A S U D P Q E j : PTm n) (ej : Γ ⊢[PRAAx] j ≐ zero)
-    (h : Γ ⊢[PRAAx] le (U*D+S*Q+E) (S*P)) :
-    Γ ⊢[PRAAx] le (D*(A*U)+(A*S)*Q+A*E) (D*j+(A*S)*P) := by
-  ipra_le (v A * sl h) with (v D * natEq ej)
-
-private theorem top_le (A S U D P Q E j : PTm n) (ej : Γ ⊢[PRAAx] j ≐ two*(A*U))
-    (h : Γ ⊢[PRAAx] le (U*D+S*P+E) (S*Q)) :
-    Γ ⊢[PRAAx] le (D*j+(A*S)*P+A*E) (D*(A*U)+(A*S)*Q) := by
-  ipra_le (v A * sl h) with (v D * natEq ej)
-
-private theorem top_ge (A S U D P Q E j : PTm n) (ej : Γ ⊢[PRAAx] j ≐ two*(A*U))
-    (h : Γ ⊢[PRAAx] le (S*Q+E) (U*D+S*P)) :
-    Γ ⊢[PRAAx] le (D*(A*U)+(A*S)*Q+A*E) (D*j+(A*S)*P) := by
-  ipra_le (v A * sl h) with (v D * natEq ej)
 
 private theorem pay (e A S D : PTm n) : Γ ⊢[PRAAx] le (e*((A*S)*D)) (S*(A*(e*D))) := by
   ipra_le 0
@@ -155,15 +121,11 @@ private theorem pay (e A S D : PTm n) : Γ ⊢[PRAAx] le (e*((A*S)*D)) (S*(A*(e*
 theorem line_node_distance (J S l r A x tp tn e : PTm n) (hS : Γ ⊢[PRAAx] le one S)
     (hA : Γ ⊢[PRAAx] le one A) (ex : Γ ⊢[PRAAx] x ≐ A*l)
     (tube : Γ ⊢[PRAAx] apart (l*rawDen r+S*realNegative r) (S*realPositive J r) (e*rawDen r)) :
-    Γ ⊢[PRAAx] lower (qsub (centered J x (A*S) tp tn) r) e S := by
-  have far : Γ ⊢[PRAAx] apart (rawDen r*x+(A*S)*realNegative r) ((A*S)*realPositive J r)
-      (A*(e*rawDen r)) := by
-    refine .orE tube ?_ ?_
-    · exact .orI₁ (line_le A S l (rawDen r) (realNegative r) (realPositive J r) (e*rawDen r) x
-        ex.wk Prf.hyp0)
-    · exact .orI₂ (line_ge A S l (rawDen r) (realNegative r) (realPositive J r) (e*rawDen r) x
-        ex.wk Prf.hyp0)
-  exact real_distance J x (A*S) tp tn r e S (A*(e*rawDen r)) (positive_product _ _ hA hS) hS far
+    Γ ⊢[PRAAx] lower (qsub (centered J x (A*S) tp tn) r) e S :=
+  real_distance J x (A*S) tp tn r e S (A*(e*rawDen r)) (positive_product _ _ hA hS) hS
+    (.orE tube
+      (.orI₁ (by ipra_le (v A * sl Prf.hyp0) with (v (rawDen r) * natEq ex.wk)))
+      (.orI₂ (by ipra_le (v A * sl Prf.hyp0) with (v (rawDen r) * natEq ex.wk))))
     (pay e A S (rawDen r))
 
 /-- A node on the left side. -/
@@ -184,31 +146,23 @@ theorem right_node_distance (J S r A x tp tn e : PTm n) (hS : Γ ⊢[PRAAx] le o
 theorem bottom_node_distance (J S U r A x j e : PTm n) (hS : Γ ⊢[PRAAx] le one S)
     (hA : Γ ⊢[PRAAx] le one A) (ej : Γ ⊢[PRAAx] j ≐ zero)
     (tube : Γ ⊢[PRAAx] bottomTube S U e r) :
-    Γ ⊢[PRAAx] lower (qsub (centered J x (A*S) j (A*U)) r) e S := by
-  have far : Γ ⊢[PRAAx] apart (rawDen r*j+(A*S)*imagNegative r)
-      (rawDen r*(A*U)+(A*S)*imagPositive r) (A*(e*rawDen r)) := by
-    refine .orE tube ?_ ?_
-    · exact .orI₁ (bottom_le A S U (rawDen r) (imagNegative r) (imagPositive r) (e*rawDen r) j
-        ej.wk Prf.hyp0)
-    · exact .orI₂ (bottom_ge A S U (rawDen r) (imagNegative r) (imagPositive r) (e*rawDen r) j
-        ej.wk Prf.hyp0)
-  exact height_distance J x (A*S) j (A*U) r e S (A*(e*rawDen r)) (positive_product _ _ hA hS) hS
-    far (pay e A S (rawDen r))
+    Γ ⊢[PRAAx] lower (qsub (centered J x (A*S) j (A*U)) r) e S :=
+  height_distance J x (A*S) j (A*U) r e S (A*(e*rawDen r)) (positive_product _ _ hA hS) hS
+    (.orE tube
+      (.orI₁ (by ipra_le (v A * sl Prf.hyp0) with (v (rawDen r) * natEq ej.wk)))
+      (.orI₂ (by ipra_le (v A * sl Prf.hyp0) with (v (rawDen r) * natEq ej.wk))))
+    (pay e A S (rawDen r))
 
 /-- A node on the top side. -/
 theorem top_node_distance (J S U r A x j e : PTm n) (hS : Γ ⊢[PRAAx] le one S)
     (hA : Γ ⊢[PRAAx] le one A) (ej : Γ ⊢[PRAAx] j ≐ two*(A*U))
     (tube : Γ ⊢[PRAAx] topTube S U e r) :
-    Γ ⊢[PRAAx] lower (qsub (centered J x (A*S) j (A*U)) r) e S := by
-  have far : Γ ⊢[PRAAx] apart (rawDen r*j+(A*S)*imagNegative r)
-      (rawDen r*(A*U)+(A*S)*imagPositive r) (A*(e*rawDen r)) := by
-    refine .orE tube ?_ ?_
-    · exact .orI₂ (top_ge A S U (rawDen r) (imagNegative r) (imagPositive r) (e*rawDen r) j
-        ej.wk Prf.hyp0)
-    · exact .orI₁ (top_le A S U (rawDen r) (imagNegative r) (imagPositive r) (e*rawDen r) j
-        ej.wk Prf.hyp0)
-  exact height_distance J x (A*S) j (A*U) r e S (A*(e*rawDen r)) (positive_product _ _ hA hS) hS
-    far (pay e A S (rawDen r))
+    Γ ⊢[PRAAx] lower (qsub (centered J x (A*S) j (A*U)) r) e S :=
+  height_distance J x (A*S) j (A*U) r e S (A*(e*rawDen r)) (positive_product _ _ hA hS) hS
+    (.orE tube
+      (.orI₂ (by ipra_le (v A * sl Prf.hyp0) with (v (rawDen r) * natEq ej.wk)))
+      (.orI₁ (by ipra_le (v A * sl Prf.hyp0) with (v (rawDen r) * natEq ej.wk))))
+    (pay e A S (rawDen r))
 
 /-- The point `r` is at distance at least `e/S` from each of the four side lines. -/
 def tubeAway (J S L U e r : PTm n) : Fm PTm n :=
@@ -220,15 +174,14 @@ ipra_subst tubeAway
 theorem node_distance (J S L U r A x j e : PTm n) (hS : Γ ⊢[PRAAx] le one S)
     (hA : Γ ⊢[PRAAx] le one A) (tube : Γ ⊢[PRAAx] tubeAway J S L U e r)
     (on : Γ ⊢[PRAAx] onContour A S L U x j) :
-    Γ ⊢[PRAAx] lower (qsub (centered J x (A*S) j (A*U)) r) e S := by
-  refine .orE on.andE₂ ?_ ?_
-  · refine .orE Prf.hyp0 ?_ ?_
-    · exact left_node_distance J S L r A x j (A*U) e hS.wk2 hA.wk2 Prf.hyp0 tube.andE₁.wk2
-    · exact right_node_distance J S r A x j (A*U) e hS.wk2 hA.wk2 Prf.hyp0 tube.andE₂.andE₁.wk2
-  · refine .orE Prf.hyp0 ?_ ?_
-    · exact bottom_node_distance J S U r A x j e hS.wk2 hA.wk2 Prf.hyp0
-        tube.andE₂.andE₂.andE₁.wk2
-    · exact top_node_distance J S U r A x j e hS.wk2 hA.wk2 Prf.hyp0 tube.andE₂.andE₂.andE₂.wk2
+    Γ ⊢[PRAAx] lower (qsub (centered J x (A*S) j (A*U)) r) e S :=
+  .orE on.andE₂
+    (.orE Prf.hyp0
+      (left_node_distance J S L r A x j (A*U) e hS.wk2 hA.wk2 Prf.hyp0 tube.andE₁.wk2)
+      (right_node_distance J S r A x j (A*U) e hS.wk2 hA.wk2 Prf.hyp0 tube.andE₂.andE₁.wk2))
+    (.orE Prf.hyp0
+      (bottom_node_distance J S U r A x j e hS.wk2 hA.wk2 Prf.hyp0 tube.andE₂.andE₂.andE₁.wk2)
+      (top_node_distance J S U r A x j e hS.wk2 hA.wk2 Prf.hyp0 tube.andE₂.andE₂.andE₂.wk2))
 
 /-! ## Lists -/
 
@@ -261,19 +214,14 @@ ipra_subst offHeightTube [Syn.subst_shift, Syn.shift_subst]
 /-- One entry of a list of separated factors. -/
 theorem factor_at (R z e F i : PTm n) (h : Γ ⊢[PRAAx] factorsApart R z e F)
     (hi : Γ ⊢[PRAAx] lt i (length R)) : Γ ⊢[PRAAx] lower (qsub z (entry R i)) e F := by
-  have rule : Γ ⊢[PRAAx] lt i (length R) ⟶ lower (qsub z (entry R i)) e F := by
-    simpa only [factorsApart, Fm.subst_imp, subst_lt, subst_length,
-      GaussianRationalLowerBounds.subst_lower, GaussianRationalMetric.subst_qsub, subst_entry,
-      Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using h.allE i
-  exact Prf.impE rule hi
+  ipra_elim h at i with [hi] using [factorsApart]
 
 /-- The nodes of the left side are at distance at least `e/S` from every entry of the list. -/
 theorem left_side_apart (J S L R A x tp tn e : PTm n) (hS : Γ ⊢[PRAAx] le one S)
     (hA : Γ ⊢[PRAAx] le one A) (ex : Γ ⊢[PRAAx] x ≐ A*L)
     (off : Γ ⊢[PRAAx] offLeftTube J S L e R) :
     Γ ⊢[PRAAx] factorsApart R (centered J x (A*S) tp tn) e S := by
-  unfold factorsApart
-  ipra_enter [hi] with [hS, hA, ex] using [subst_centered, PTm.subst_mul]
+  ipra_enter [hi] with [hS, hA, ex]
   exact left_node_distance _ _ _ _ _ _ _ _ _ hS hA ex (Prf.impE off.allOpen.wk hi)
 
 /-- The nodes of the right side are at distance at least `e/S` from every entry of the list. -/
@@ -281,9 +229,7 @@ theorem right_side_apart (J S R A x tp tn e : PTm n) (hS : Γ ⊢[PRAAx] le one 
     (hA : Γ ⊢[PRAAx] le one A) (ex : Γ ⊢[PRAAx] x ≐ two*(A*S))
     (off : Γ ⊢[PRAAx] offRightTube J S e R) :
     Γ ⊢[PRAAx] factorsApart R (centered J x (A*S) tp tn) e S := by
-  unfold factorsApart
-  ipra_enter [hi] with [hS, hA, ex] using [subst_centered, PTm.subst_mul, two, one,
-    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+  ipra_enter [hi] with [hS, hA, ex]
   exact right_node_distance _ _ _ _ _ _ _ _ hS hA ex (Prf.impE off.allOpen.wk hi)
 
 /-- The nodes of the bottom side are at distance at least `e/S` from every entry of the list. -/
@@ -291,9 +237,7 @@ theorem bottom_side_apart (J S U R A x j e : PTm n) (hS : Γ ⊢[PRAAx] le one S
     (hA : Γ ⊢[PRAAx] le one A) (ej : Γ ⊢[PRAAx] j ≐ zero)
     (off : Γ ⊢[PRAAx] offHeightTube S U e R) :
     Γ ⊢[PRAAx] factorsApart R (centered J x (A*S) j (A*U)) e S := by
-  unfold factorsApart
-  ipra_enter [hi] with [hS, hA, ej] using [subst_centered, PTm.subst_mul,
-    ConciseIPRA.PTm.subst_zero]
+  ipra_enter [hi] with [hS, hA, ej]
   exact bottom_node_distance _ _ _ _ _ _ _ _ hS hA ej (Prf.impE off.allOpen.wk hi).andE₁
 
 /-- The nodes of the top side are at distance at least `e/S` from every entry of the list. -/
@@ -301,28 +245,20 @@ theorem top_side_apart (J S U R A x j e : PTm n) (hS : Γ ⊢[PRAAx] le one S)
     (hA : Γ ⊢[PRAAx] le one A) (ej : Γ ⊢[PRAAx] j ≐ two*(A*U))
     (off : Γ ⊢[PRAAx] offHeightTube S U e R) :
     Γ ⊢[PRAAx] factorsApart R (centered J x (A*S) j (A*U)) e S := by
-  unfold factorsApart
-  ipra_enter [hi] with [hS, hA, ej] using [subst_centered, PTm.subst_mul, two, one,
-    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+  ipra_enter [hi] with [hS, hA, ej]
   exact top_node_distance _ _ _ _ _ _ _ _ hS hA ej (Prf.impE off.allOpen.wk hi).andE₂
 
 /-- The selected left side is at distance at least `e/S` from the real part of every entry. -/
 theorem off_left_tube_of_mark (J S L e R : PTm n) :
     Γ ⊢[PRAAx] offLeftTube J S (tubeLeftSide J S L e R) e R := by
-  unfold offLeftTube
-  rw [show Syn.shift (tubeLeftSide J S L e R) =
-      tubeLeftSide (Syn.shift J) (Syn.shift S) (Syn.shift L) (Syn.shift e) (Syn.shift R) from
-        subst_tubeLeftSide _ J S L e R]
-  exact .allI (.impI (left_tube _ _ _ _ _ (var 0) Prf.hyp0))
+  ipra_enter [hi]
+  exact left_tube _ _ _ _ _ (var 0) hi
 
 /-- Plus and minus the selected half-height are at distance at least `e/S` from the imaginary part
 of every entry. -/
 theorem off_height_tube_of_mark (S U e R : PTm n) :
     Γ ⊢[PRAAx] offHeightTube S (tubeHeightSide S U e R) e R := by
-  unfold offHeightTube
-  rw [show Syn.shift (tubeHeightSide S U e R) =
-      tubeHeightSide (Syn.shift S) (Syn.shift U) (Syn.shift e) (Syn.shift R) from
-        subst_tubeHeightSide _ S U e R]
-  exact .allI (.impI (height_tube _ _ _ _ (var 0) Prf.hyp0))
+  ipra_enter [hi]
+  exact height_tube _ _ _ _ (var 0) hi
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TubeMarksNodes

@@ -52,12 +52,9 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- `2·8 ≤ 2^(k+1)` for `550 ≤ k`. -/
 theorem sixteen_le_unit (k : PTm n) (hk : Γ ⊢[PRAAx] le (num 550) k) :
-    Γ ⊢[PRAAx] le (two*num 8) (unit (succ k)) := by
-  have h4 : Γ ⊢[PRAAx] le (num 4) (succ k) :=
-    le_trans (le_of_eq_add (d := num 547) (by ipra_ring)) (Common.succ_le_succ hk)
-  have h16 : Γ ⊢[PRAAx] le (num 16) (unit (succ k)) :=
-    le_congr (pw_numeral 2 4) (.eqRefl _) (GaussianExponentialReference.unit_monotone h4)
-  exact le_congr (by ipra_ring) (.eqRefl _) h16
+    Γ ⊢[PRAAx] le (two*num 8) (unit (succ k)) :=
+  le_congr ((pw_numeral 2 4).eqTrans (by ipra_ring)) (.eqRefl _)
+    (GaussianExponentialReference.unit_monotone (by ipra_le (sl hk + 547)))
 
 /-- **A nonprincipal table against its split on the right strip**, with the margin `1/8` of the
 root product at the vertices of the report mesh in place of a tube around the line `Re = 2`. -/
@@ -81,17 +78,15 @@ theorem right_strip_log_derivative (q b J k Sm H i j M : PTm n)
         (evaluate C (centeredVertex J Sm H i j)))
       (rootSum R (length R) (centeredVertex J Sm H i j)) (num 8+M*(num 8*(two*num 8)))
       (unit (succ k)) := by
-  intro T C R
-  have hq1 : Γ ⊢[PRAAx] le one q := le_congr (.eqRefl _) hq.eqSymm (Common.one_le_succ (pred q))
-  have htag : Γ ⊢[PRAAx] GaussianTaylorSplitCore.status C (horizon q J (succ k)) ≐ one :=
-    (GaussianTaylorSplitCore.returned_status C (horizon q J (succ k)) (splitStage q J k)).eqSymm.eqTrans
-      hs
+  intro T C _R
   exact budgeted_product_margin C (horizon q J (succ k)) (splitStage q J k)
     (centeredVertex J Sm H i j) (anchor J) (succ k) (num 8) M
-    (NonprincipalExponentTaylorSplit.source_length _ _ _ _ _) htag
+    (NonprincipalExponentTaylorSplit.source_length _ _ _ _ _)
+    ((GaussianTaylorSplitCore.returned_status C _ _).eqSymm.eqTrans hs)
     (RetainedTaylorSplitValueError.scheduled_budget q b J k hq hb hs) hz
     (Common.one_le_succ (num 7))
-    (RetainedTaylorRightStripSplitMargin.split_lower q b J k Sm H i j hq1 hb hS hleft hright hj hJ
-      hk hs) slope (sixteen_le_unit k hk)
+    (RetainedTaylorRightStripSplitMargin.split_lower q b J k Sm H i j
+      (le_congr (.eqRefl _) hq.eqSymm (Common.one_le_succ (pred q))) hb hS hleft hright hj hJ hk hs)
+    slope (sixteen_le_unit k hk)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TubeMarksRightStrip

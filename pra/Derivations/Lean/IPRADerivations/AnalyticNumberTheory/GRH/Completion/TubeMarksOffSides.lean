@@ -44,20 +44,10 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- Numbers at distance at least `c ≥ 1` are different. -/
 theorem apart_ne {a b c : PTm n} (hc : Γ ⊢[PRAAx] le one c) (h : Γ ⊢[PRAAx] apart a b c) :
-    Γ ⊢[PRAAx] neg (a ≐ b) := by
-  refine .impI (.orE h.wk ?_ ?_)
-  · have far : (le (a+c) b) :: (a ≐ b) :: Γ ⊢[PRAAx] le (a+c) b := Prf.hyp0
-    have same : (le (a+c) b) :: (a ≐ b) :: Γ ⊢[PRAAx] a ≐ b := Prf.hyp1
-    have pos : (le (a+c) b) :: (a ≐ b) :: Γ ⊢[PRAAx] le one c := hc.wk2
-    have bad : (le (a+c) b) :: (a ≐ b) :: Γ ⊢[PRAAx] le one zero := by
-      ipra_le (sl far + sl pos) with (natEq same)
-    exact lt_irrefl zero _ bad
-  · have far : (le (b+c) a) :: (a ≐ b) :: Γ ⊢[PRAAx] le (b+c) a := Prf.hyp0
-    have same : (le (b+c) a) :: (a ≐ b) :: Γ ⊢[PRAAx] a ≐ b := Prf.hyp1
-    have pos : (le (b+c) a) :: (a ≐ b) :: Γ ⊢[PRAAx] le one c := hc.wk2
-    have bad : (le (b+c) a) :: (a ≐ b) :: Γ ⊢[PRAAx] le one zero := by
-      ipra_le (sl far + sl pos) with (natEq same)
-    exact lt_irrefl zero _ bad
+    Γ ⊢[PRAAx] neg (a ≐ b) :=
+  .impI (.orE h.wk
+    (lt_irrefl zero _ (by ipra_le (sl Prf.hyp0 + sl hc.wk2) with (natEq Prf.hyp1)))
+    (lt_irrefl zero _ (by ipra_le (sl Prf.hyp0 + sl hc.wk2) with (natEq Prf.hyp1))))
 
 /-- A point outside the tubes of the left line and of the horizontal lines, and not on the right
 side, is outside the closed rectangle or strictly inside it. -/
@@ -76,9 +66,8 @@ theorem entry_off_sides_of_tube (J S L U e r : PTm n) (he : Γ ⊢[PRAAx] le one
 `2`. -/
 theorem right_ne_of_tube (J S e r : PTm n) (he : Γ ⊢[PRAAx] le one e)
     (tube : Γ ⊢[PRAAx] rightTube J S e r) :
-    Γ ⊢[PRAAx] neg (realPositive J r ≐ two*rawDen r+realNegative r) := by
-  have hc : Γ ⊢[PRAAx] le one (e*rawDen r) := Common.one_le_mul _ _ he (raw_den_positive r)
-  exact .impI ((apart_ne hc tube).wk.impE
+    Γ ⊢[PRAAx] neg (realPositive J r ≐ two*rawDen r+realNegative r) :=
+  .impI ((apart_ne (Common.one_le_mul _ _ he (raw_den_positive r)) tube).wk.impE
     ((congrMul (.eqRefl S) Prf.hyp0).eqTrans (by ipra_ring)).eqSymm)
 
 /-- No entry of a list outside the tube of the line `Re = 2` has real part exactly `2`. -/
@@ -92,15 +81,9 @@ real part exactly `2`. -/
 theorem off_sides_of_tube_mark (J S L U e R : PTm n) (he : Γ ⊢[PRAAx] le one e)
     (right : Γ ⊢[PRAAx] offRight J R) :
     Γ ⊢[PRAAx] offSides J S (tubeLeftSide J S L e R) (tubeHeightSide S U e R) R := by
-  unfold offSides
-  rw [show Syn.shift (tubeLeftSide J S L e R) =
-      tubeLeftSide (Syn.shift J) (Syn.shift S) (Syn.shift L) (Syn.shift e) (Syn.shift R) from
-        subst_tubeLeftSide _ J S L e R,
-    show Syn.shift (tubeHeightSide S U e R) =
-      tubeHeightSide (Syn.shift S) (Syn.shift U) (Syn.shift e) (Syn.shift R) from
-        subst_tubeHeightSide _ S U e R]
-  exact .allI (.impI (entry_off_sides_of_tube _ _ _ _ _ _ (Order.shift_one_le he).wk
-    (left_tube _ _ _ _ _ (var 0) Prf.hyp0) (height_tube _ _ _ _ (var 0) Prf.hyp0)
-    (.impI (right.allOpen.wk.impE Prf.hyp0).wk)))
+  ipra_enter [hi] with [he]
+  exact entry_off_sides_of_tube _ _ _ _ _ _ he
+    (left_tube _ _ _ _ _ (var 0) hi) (height_tube _ _ _ _ (var 0) hi)
+    (.impI (right.allOpen.wk.impE hi).wk)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TubeMarksOffSides

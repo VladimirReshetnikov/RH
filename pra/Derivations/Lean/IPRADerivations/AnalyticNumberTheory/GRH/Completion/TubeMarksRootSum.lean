@@ -92,21 +92,17 @@ theorem budgeted_product_margin (S bound t z ρ p D M : PTm n)
     Γ ⊢[PRAAx] distanceBounded
       (quotient (GaussianRationalHornerDerivative.evaluate S z) (evaluate S z))
       (rootSum (returnedRoots S bound t) (length (returnedRoots S bound t)) z)
-      (D+M*(D*(two*D))) (unit p) := by
+      (D+M*(D*(two*D))) (unit p) :=
   have hden := error_denominator_positive (Γ := Γ) S bound t
   have hunit := unit_positive (Γ := Γ) p
-  have value : Γ ⊢[PRAAx] distanceBounded (evaluate S z)
-      (evaluate (returnedPolynomial S bound t) z) one (unit p) :=
-    distance_radius_mono _ _ _ _ _ _ hden hunit budget
-      (buffer_error S bound t z (succ ρ) hlen hs (Common.one_le_succ ρ)
-        (bounded_radius_mono_one (le_succ_self ρ) hz))
-  have slopeError : Γ ⊢[PRAAx] distanceBounded (GaussianRationalHornerDerivative.evaluate S z)
-      (GaussianRationalHornerDerivative.evaluate (returnedPolynomial S bound t) z) one (unit p) :=
-    distance_radius_mono _ _ _ _ _ _ hden hunit budget
-      (buffer_derivative_error S bound t z ρ hlen hs hz)
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-    (split_log_derivative_of_product_margin S bound t z D M one (unit p) hs hD hunit value
-      slopeError margin slope (le_congr (by ipra_ring) (.eqRefl _) small))
+  distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
+    (split_log_derivative_of_product_margin S bound t z D M one (unit p) hs hD hunit
+      (distance_radius_mono _ _ _ _ _ _ hden hunit budget
+        (buffer_error S bound t z (succ ρ) hlen hs (Common.one_le_succ ρ)
+          (bounded_radius_mono_one (le_succ_self ρ) hz)))
+      (distance_radius_mono _ _ _ _ _ _ hden hunit budget
+        (buffer_derivative_error S bound t z ρ hlen hs hz))
+      margin slope (le_congr (by ipra_ring) (.eqRefl _) small))
 
 /-- **The logarithmic derivative of a table against the root sum of its split, from the distance
 of the point to the roots.** -/
@@ -158,88 +154,44 @@ theorem root_sum_close_of_tube (m : PTm n) (z : PTm (n+1)) (S bound t ρ p D M e
     (apart : Γ ⊢[PRAAx] nodesApart m z (returnedRoots S bound t) e F)
     (nodes : Γ ⊢[PRAAx] slopeData m z S ρ M) :
     Γ ⊢[PRAAx] rootSumClose m z S (returnedRoots S bound t) (D+M*(D*(two*D))) (unit p) := by
-  unfold rootSumClose
-  ipra_enter [hi] with [hlen, hs, budget, hD, hF, hb, hl, pay, small] using [subst_length,
-    subst_status, subst_errorNumerator, subst_errorDenominator, subst_unit, subst_returnedRoots,
-    subst_returnedLead, GaussianRationalLowerBounds.subst_lower, subst_ap2]
-  have here := Prf.impE nodes.allOpen.wk hi
-  have near := Prf.impE apart.allOpen.wk hi
-  simp only [Syn.shift, subst_returnedRoots] at near
-  exact tube_log_derivative _ _ _ _ _ _ _ _ _ _ _ _ hlen hs budget here.andE₁ hD hF hb hl near
+  ipra_enter [hi] with [hlen, hs, budget, hD, hF, hb, hl, pay, small]
+  have here := nodes.allOpen.wk.impE hi
+  exact tube_log_derivative _ _ _ _ _ _ _ _ _ _ _ _ hlen hs budget here.andE₁ hD hF hb hl
+    (by simpa only [Syn.shift, subst_returnedRoots] using apart.allOpen.wk.impE hi)
     here.andE₂ pay small
 
 /-! ## The four sides of the rectangle -/
-
-private theorem shift_eq {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
-    Γ.map Fm.shift ⊢[PRAAx] Syn.shift a ≐ Syn.shift b := by
-  simpa only [Fm.shift, Syn.shift, Fm.subst_eq] using h.shift
 
 /-- The nodes of a horizontal side with ordinate index `b = 0` (the bottom side). -/
 theorem bottom_nodes_apart (J S U R A a b m e : PTm n) (hS : Γ ⊢[PRAAx] le one S)
     (hA : Γ ⊢[PRAAx] le one A) (hb : Γ ⊢[PRAAx] b ≐ zero)
     (off : Γ ⊢[PRAAx] offHeightTube S U e R) :
     Γ ⊢[PRAAx] nodesApart m (nodeH J (A*S) (A*U) a b) R e S := by
-  refine .allI (.impI ?_)
-  have off' : Γ.map Fm.shift ⊢[PRAAx]
-      offHeightTube (Syn.shift S) (Syn.shift U) (Syn.shift e) (Syn.shift R) := by
-    simpa only [Fm.shift, Syn.shift, subst_offHeightTube] using off.shift
-  have hb' : Γ.map Fm.shift ⊢[PRAAx] Syn.shift b ≐ zero := by
-    simpa only [Syn.shift, PTm.subst_mul, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero,
-      two, one] using shift_eq hb
-  have h := bottom_side_apart (Syn.shift J) (Syn.shift S) (Syn.shift U) (Syn.shift R)
-    (Syn.shift A) (Syn.shift a+var 0) (Syn.shift b) (Syn.shift e)
-    (Order.shift_one_le hS) (Order.shift_one_le hA) hb' off'
-  simpa only [nodeH, Syn.shift, PTm.subst_mul] using h.wk
+  ipra_enter [_hi] with [hS, hA, hb, off] using [nodeH]
+  exact bottom_side_apart _ _ _ _ _ _ _ _ hS hA hb off
 
 /-- The nodes of a horizontal side with ordinate index `b = 2·A·U` (the top side). -/
 theorem top_nodes_apart (J S U R A a b m e : PTm n) (hS : Γ ⊢[PRAAx] le one S)
     (hA : Γ ⊢[PRAAx] le one A) (hb : Γ ⊢[PRAAx] b ≐ two*(A*U))
     (off : Γ ⊢[PRAAx] offHeightTube S U e R) :
     Γ ⊢[PRAAx] nodesApart m (nodeH J (A*S) (A*U) a b) R e S := by
-  refine .allI (.impI ?_)
-  have off' : Γ.map Fm.shift ⊢[PRAAx]
-      offHeightTube (Syn.shift S) (Syn.shift U) (Syn.shift e) (Syn.shift R) := by
-    simpa only [Fm.shift, Syn.shift, subst_offHeightTube] using off.shift
-  have hb' : Γ.map Fm.shift ⊢[PRAAx] Syn.shift b ≐ two*(Syn.shift A*Syn.shift U) := by
-    simpa only [Syn.shift, PTm.subst_mul, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero,
-      two, one] using shift_eq hb
-  have h := top_side_apart (Syn.shift J) (Syn.shift S) (Syn.shift U) (Syn.shift R)
-    (Syn.shift A) (Syn.shift a+var 0) (Syn.shift b) (Syn.shift e)
-    (Order.shift_one_le hS) (Order.shift_one_le hA) hb' off'
-  simpa only [nodeH, Syn.shift, PTm.subst_mul] using h.wk
+  ipra_enter [_hi] with [hS, hA, hb, off] using [nodeH]
+  exact top_side_apart _ _ _ _ _ _ _ _ hS hA hb off
 
 /-- The nodes of a vertical side with abscissa index `b = A·L` (the left side). -/
 theorem left_nodes_apart (J S L U R A a b m e : PTm n) (hS : Γ ⊢[PRAAx] le one S)
     (hA : Γ ⊢[PRAAx] le one A) (hb : Γ ⊢[PRAAx] b ≐ A*L)
     (off : Γ ⊢[PRAAx] offLeftTube J S L e R) :
     Γ ⊢[PRAAx] nodesApart m (nodeV J (A*S) (A*U) a b) R e S := by
-  refine .allI (.impI ?_)
-  have off' : Γ.map Fm.shift ⊢[PRAAx]
-      offLeftTube (Syn.shift J) (Syn.shift S) (Syn.shift L) (Syn.shift e) (Syn.shift R) := by
-    simpa only [Fm.shift, Syn.shift, subst_offLeftTube] using off.shift
-  have hb' : Γ.map Fm.shift ⊢[PRAAx] Syn.shift b ≐ Syn.shift A*Syn.shift L := by
-    simpa only [Syn.shift, PTm.subst_mul, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero,
-      two, one] using shift_eq hb
-  have h := left_side_apart (Syn.shift J) (Syn.shift S) (Syn.shift L) (Syn.shift R)
-    (Syn.shift A) (Syn.shift b) (Syn.shift a+var 0) (Syn.shift A*Syn.shift U) (Syn.shift e)
-    (Order.shift_one_le hS) (Order.shift_one_le hA) hb' off'
-  simpa only [nodeV, Syn.shift, PTm.subst_mul] using h.wk
+  ipra_enter [_hi] with [hS, hA, hb, off] using [nodeV]
+  exact left_side_apart _ _ _ _ _ _ _ _ _ hS hA hb off
 
 /-- The nodes of a vertical side with abscissa index `b = 2·A·S` (the right side `Re = 2`). -/
 theorem right_nodes_apart (J S U R A a b m e : PTm n) (hS : Γ ⊢[PRAAx] le one S)
     (hA : Γ ⊢[PRAAx] le one A) (hb : Γ ⊢[PRAAx] b ≐ two*(A*S))
     (off : Γ ⊢[PRAAx] offRightTube J S e R) :
     Γ ⊢[PRAAx] nodesApart m (nodeV J (A*S) (A*U) a b) R e S := by
-  refine .allI (.impI ?_)
-  have off' : Γ.map Fm.shift ⊢[PRAAx]
-      offRightTube (Syn.shift J) (Syn.shift S) (Syn.shift e) (Syn.shift R) := by
-    simpa only [Fm.shift, Syn.shift, subst_offRightTube] using off.shift
-  have hb' : Γ.map Fm.shift ⊢[PRAAx] Syn.shift b ≐ two*(Syn.shift A*Syn.shift S) := by
-    simpa only [Syn.shift, PTm.subst_mul, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero,
-      two, one] using shift_eq hb
-  have h := right_side_apart (Syn.shift J) (Syn.shift S) (Syn.shift R)
-    (Syn.shift A) (Syn.shift b) (Syn.shift a+var 0) (Syn.shift A*Syn.shift U) (Syn.shift e)
-    (Order.shift_one_le hS) (Order.shift_one_le hA) hb' off'
-  simpa only [nodeV, Syn.shift, PTm.subst_mul] using h.wk
+  ipra_enter [_hi] with [hS, hA, hb, off] using [nodeV]
+  exact right_side_apart _ _ _ _ _ _ _ _ hS hA hb off
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TubeMarksRootSum

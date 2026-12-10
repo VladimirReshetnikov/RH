@@ -62,15 +62,13 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- `|q| ≥ A/B` and `A'/B' ≤ A/B` give `|q| ≥ A'/B'`. -/
 theorem lower_weaken (q A B A' B' : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (hB' : Γ ⊢[PRAAx] le one B') (hc : Γ ⊢[PRAAx] le (A'*B) (A*B'))
-    (h : Γ ⊢[PRAAx] lower q A B) : Γ ⊢[PRAAx] lower q A' B' := by
-  have first : Γ ⊢[PRAAx]
-      RationalArgmin.rationalLE (squaredTolerance A' B') (squaredTolerance A B) := by
-    apply GaussianRationalMetric.comparison_of_cleared _ _ _ _ (B'*B') (B*B)
+    (h : Γ ⊢[PRAAx] lower q A B) : Γ ⊢[PRAAx] lower q A' B' :=
+  RationalArgmin.transitive
+    (GaussianRationalMetric.comparison_of_cleared _ _ _ _ (B'*B') (B*B)
       (positive_product _ _ hB' hB') (positive_product _ _ hB hB)
       (GaussianRationalMetric.squared_tolerance_represents A' B' hB')
       (GaussianRationalMetric.squared_tolerance_represents A B hB)
-    exact le_congr (by ipra_ring) (by ipra_ring) (Common.mul_le_mul hc hc)
-  exact RationalArgmin.transitive first h
+      (le_congr (by ipra_ring) (by ipra_ring) (Common.mul_le_mul hc hc))) h
 
 /-! ## The product of the factors -/
 
@@ -92,24 +90,13 @@ private theorem step (R N z e F k : PTm n) (hF : Γ ⊢[PRAAx] le one F)
 theorem factors_lower (R z e F : PTm n) (hF : Γ ⊢[PRAAx] le one F)
     (h : Γ ⊢[PRAAx] factorsApart R z e F) :
     Γ ⊢[PRAAx] lower (product R (length R) z) (pw e (length R)) (pw F (length R)) := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx]
-      factorsApart (Syn.shift R) (Syn.shift z) (Syn.shift e) (Syn.shift F) := by
-    simpa only [Fm.shift, Syn.shift, subst_factorsApart] using h.shift
-  have hf := Order.shift_one_le hF
-  have all : Γ ⊢[PRAAx] .all (le (var 0) (length (Syn.shift R)) ⟶
-      factorsLaw (Syn.shift R) (length (Syn.shift R)) (Syn.shift z) (Syn.shift e) (Syn.shift F)
-        (var 0)) := by
-    ipra_qfind (⟨le_QF _ _, le_QF _ _⟩) [subst_le, subst_factorsLaw, subst_length]
-    · exact .impI (lower_congr (factors_zero _ _ _).eqSymm (pw_zero _).eqSymm (pw_zero _).eqSymm
-        lower_one)
-    · exact .impI (step _ _ _ _ _ _ hf.wk.wk
-        (.impE Prf.hyp1 (le_trans (le_succ_self _) Prf.hyp0))
-        (factor_at _ _ _ _ _ hs.wk.wk (Common.monus_succ_lt _ _ Prf.hyp0)))
-  have last : Γ ⊢[PRAAx] le (length R) (length R) ⟶
-      factorsLaw R (length R) z e F (length R) := by
-    simpa only [Fm.subst_imp, subst_le, subst_factorsLaw, subst_length, Syn.subst_var,
-      Syn.inst_zero, Syn.subst_inst_shift] using all.allE (length R)
-  exact last.impE (le_refl _)
+  change Γ ⊢[PRAAx] factorsLaw R (length R) z e F (length R)
+  ipra_qfind_upto (length R)
+    with (factorsLaw (Syn.shift R) (length (Syn.shift R)) (Syn.shift z) (Syn.shift e) (Syn.shift F)
+      (var 0)) (le_QF _ _)
+  · exact lower_congr (factors_zero _ _ _).eqSymm (pw_zero _).eqSymm (pw_zero _).eqSymm lower_one
+  · ipra_step [ih, hlt] with [hF, h]
+    exact step _ _ _ _ _ _ hF ih (factor_at _ _ _ _ _ h (Common.monus_succ_lt _ _ hlt))
 
 /-! ## The exact root product -/
 
@@ -138,15 +125,12 @@ theorem returned_polynomial_margin (S bound t z e F a b : PTm n)
     (hb : Γ ⊢[PRAAx] le one b) (hl : Γ ⊢[PRAAx] lower (returnedLead S bound t) a b)
     (h : Γ ⊢[PRAAx] factorsApart (returnedRoots S bound t) z e F) :
     Γ ⊢[PRAAx] lower (evaluate (returnedPolynomial S bound t) z)
-      (a*pw e (length (returnedRoots S bound t))) (b*pw F (length (returnedRoots S bound t))) := by
-  have hlen := root_count (Γ := Γ) S bound t hs
-  have count : Γ ⊢[PRAAx] product (returnedRoots S bound t) (degree S bound) z ≐
-      product (returnedRoots S bound t) (length (returnedRoots S bound t)) z := by
-    ipra_congr (product (var 0) (var 1) (var 2) : PTm 3)
-      with [.eqRefl (returnedRoots S bound t), hlen.eqSymm, .eqRefl z]
-  exact lower_congr ((returned_product_evaluation S bound t z hs).eqTrans
-      (qmul_congr (.eqRefl _) count)).eqSymm (.eqRefl _) (.eqRefl _)
-    (root_product_margin _ _ z e F a b hF hb hl h)
+      (a*pw e (length (returnedRoots S bound t))) (b*pw F (length (returnedRoots S bound t))) :=
+  lower_congr ((returned_product_evaluation S bound t z hs).eqTrans
+    (qmul_congr (.eqRefl _) (by
+      ipra_congr (product (var 0) (var 1) (var 2) : PTm 3)
+        with [.eqRefl (returnedRoots S bound t), (root_count S bound t hs).eqSymm, .eqRefl z]))).eqSymm
+    (.eqRefl _) (.eqRefl _) (root_product_margin _ _ z e F a b hF hb hl h)
 
 /-- The leading coefficient of a successful split is at least the reciprocal of its raw
 denominator in absolute value. -/
