@@ -52,23 +52,20 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.MarginFamilyCharacters
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry subst_sequence)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length block subst_block)
-open GaussianRationalHorner (canonical evaluate qadd qadd_canonical)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length block)
+open GaussianRationalHorner (evaluate qadd qadd_canonical)
 open GaussianRationalMetric (bounded)
 open GaussianCoefficientNameBounds (bounded_radius_mono bounded_radius_mono_same)
 open GaussianRationalPowerDifference (bounded_sum_same)
 open GeneratedExponentTables (count)
-open QuadraticTaylorSplit (horizon)
-open ChartDictionaryAffine (centreCap subst_centreCap)
+open ChartDictionaryAffine (centreCap)
 open PrincipalPoleChart (pole_table_degree)
-open FarRightSums (ownTable ownRoots own_roots_congr ordinals ordinal_at)
+open FarRightSums (ownTable ownRoots ordinals ordinal_at)
 open MarginFamilyTable (degreeSum degree_succ nonemptyBlocks)
 open MarginFamilyCap (capBlocks centre_cap_congr)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 
 /-! ### Substitution and congruence for the terms of `FarRightSums` -/
 
@@ -152,12 +149,9 @@ theorem char_table_program (o q J k kp : PTm n) :
     simpa only [charTableF, ap2, subst_charTableAt, Syn.subst_var, Matrix.cons_val_zero,
       Matrix.cons_val_one] using
       toPR_eq (Γ := Γ) (charTableAt (var 0) (var 1) : PTm 2) ![o, charData q J k kp]
-  have r₁ : Γ ⊢[PRAAx] sndT (charData q J k kp) ≐ pairT J (pairT k kp) := snd_pair _ _
-  have r₂ : Γ ⊢[PRAAx] sndT (sndT (charData q J k kp)) ≐ pairT k kp :=
-    (congrSnd r₁).eqTrans (snd_pair _ _)
-  exact run.eqTrans (char_table_congr (fst_pair _ _) (.eqRefl o)
-    ((congrFst r₁).eqTrans (fst_pair _ _)) ((congrFst r₂).eqTrans (fst_pair _ _))
-    ((congrSnd r₂).eqTrans (snd_pair _ _)))
+  refine run.eqTrans ?_
+  unfold charTableAt charData
+  ipra_rw* [fst_pair, snd_pair]
 
 theorem char_roots_program (o q J k kp : PTm n) :
     Γ ⊢[PRAAx] ap2 charRootsF o (charData q J k kp) ≐ charRoots q o J k kp := by
@@ -166,12 +160,9 @@ theorem char_roots_program (o q J k kp : PTm n) :
     simpa only [charRootsF, ap2, subst_charRootsAt, Syn.subst_var, Matrix.cons_val_zero,
       Matrix.cons_val_one] using
       toPR_eq (Γ := Γ) (charRootsAt (var 0) (var 1) : PTm 2) ![o, charData q J k kp]
-  have r₁ : Γ ⊢[PRAAx] sndT (charData q J k kp) ≐ pairT J (pairT k kp) := snd_pair _ _
-  have r₂ : Γ ⊢[PRAAx] sndT (sndT (charData q J k kp)) ≐ pairT k kp :=
-    (congrSnd r₁).eqTrans (snd_pair _ _)
-  exact run.eqTrans (char_roots_congr (fst_pair _ _) (.eqRefl o)
-    ((congrFst r₁).eqTrans (fst_pair _ _)) ((congrFst r₂).eqTrans (fst_pair _ _))
-    ((congrSnd r₂).eqTrans (snd_pair _ _)))
+  refine run.eqTrans ?_
+  unfold charRootsAt charData
+  ipra_rw* [fst_pair, snd_pair]
 
 /-! ### The blocks -/
 
@@ -192,26 +183,26 @@ theorem block_cases (q J k kp o : PTm n) (ho : Γ ⊢[PRAAx] lt o (succ (count q
     Γ ⊢[PRAAx] (lt o (count q) ⋏
         (block charTableF (ordinals (succ (count q))) (charData q J k kp) o ≐ ownTable q o J k)) ⋎
       (block charTableF (ordinals (succ (count q))) (charData q J k kp) o ≐
-        PrincipalTaylorSplit.source q J (succ kp)) := by
-  refine .orE (lt_succ_cases ho) ?_ ?_
-  · exact .orI₁ (.andI Prf.hyp0 ((char_block q J k kp o ho.wk).eqTrans
-      (char_table_nonprincipal q o J k kp Prf.hyp0)))
-  · exact .orI₂ ((char_block q J k kp o ho.wk).eqTrans
+        PrincipalTaylorSplit.source q J (succ kp)) :=
+  .orE (lt_succ_cases ho)
+    (.orI₁ (.andI Prf.hyp0 ((char_block q J k kp o ho.wk).eqTrans
+      (char_table_nonprincipal q o J k kp Prf.hyp0))))
+    (.orI₂ ((char_block q J k kp o ho.wk).eqTrans
       ((char_table_congr (.eqRefl q) Prf.hyp0 (.eqRefl J) (.eqRefl k) (.eqRefl kp)).eqTrans
-        (char_table_principal q J k kp)))
+        (char_table_principal q J k kp))))
 
 /-- A root list of the family is the list of a nonprincipal ordinal or the principal list. -/
 theorem roots_cases (q J k kp o : PTm n) (ho : Γ ⊢[PRAAx] lt o (succ (count q))) :
     Γ ⊢[PRAAx] (lt o (count q) ⋏
         (block charRootsF (ordinals (succ (count q))) (charData q J k kp) o ≐ ownRoots q o J k)) ⋎
       (block charRootsF (ordinals (succ (count q))) (charData q J k kp) o ≐
-        PrincipalTaylorSplit.roots q J kp) := by
-  refine .orE (lt_succ_cases ho) ?_ ?_
-  · exact .orI₁ (.andI Prf.hyp0 ((roots_block q J k kp o ho.wk).eqTrans
-      (char_roots_nonprincipal q o J k kp Prf.hyp0)))
-  · exact .orI₂ ((roots_block q J k kp o ho.wk).eqTrans
+        PrincipalTaylorSplit.roots q J kp) :=
+  .orE (lt_succ_cases ho)
+    (.orI₁ (.andI Prf.hyp0 ((roots_block q J k kp o ho.wk).eqTrans
+      (char_roots_nonprincipal q o J k kp Prf.hyp0))))
+    (.orI₂ ((roots_block q J k kp o ho.wk).eqTrans
       ((char_roots_congr (.eqRefl q) Prf.hyp0 (.eqRefl J) (.eqRefl k) (.eqRefl kp)).eqTrans
-        (char_roots_principal q J k kp)))
+        (char_roots_principal q J k kp))))
 
 /-! ### Lengths and degrees -/
 
@@ -219,39 +210,23 @@ theorem char_block_nonempty (q J k kp o : PTm n) (ho : Γ ⊢[PRAAx] lt o (succ 
     Γ ⊢[PRAAx] le one
       (length (block charTableF (ordinals (succ (count q))) (charData q J k kp) o)) := by
   refine .orE (block_cases q J k kp o ho) ?_ ?_
-  · ipra_branch hb
-    exact le_congr (.eqRefl _)
-      ((congrFst hb.andE₂).eqTrans
-        (NonprincipalExponentTaylorSplit.source_length _ _ _ _ _)).eqSymm (Common.one_le_succ _)
-  · ipra_branch hb
-    exact le_congr (.eqRefl _)
-      ((congrFst hb).eqTrans (PrincipalTaylorSplit.source_length _ _ _)).eqSymm
-      (Common.one_le_succ _)
+  · ipra_branch hb; ipra_rw [hb.andE₂, NonprincipalExponentTaylorSplit.source_length]
+    exact Common.one_le_succ _
+  · ipra_branch hb; ipra_rw [hb, PrincipalTaylorSplit.source_length]; exact Common.one_le_succ _
 
 /-- **The tables of all characters are nonempty.** -/
 theorem character_nonempty (q J k kp : PTm n) :
     Γ ⊢[PRAAx] nonemptyBlocks charTableF (ordinals (succ (count q))) (charData q J k kp)
       (succ (count q)) := by
-  unfold nonemptyBlocks
-  ipra_enter [ho]
-  exact char_block_nonempty _ _ _ _ (var 0) ho
+  unfold nonemptyBlocks; ipra_enter [ho]; exact char_block_nonempty _ _ _ _ (var 0) ho
 
 /-- **The degree of the product of the tables of all characters is at least one.** -/
 theorem character_degree (q J k kp : PTm n) :
     Γ ⊢[PRAAx] le one
       (degreeSum charTableF (ordinals (succ (count q))) (charData q J k kp) (succ (count q))) := by
-  have eb : Γ ⊢[PRAAx] block charTableF (ordinals (succ (count q))) (charData q J k kp) (count q) ≐
-      PrincipalTaylorSplit.source q J (succ kp) :=
-    (char_block q J k kp (count q) (Order.lt_succ_of_le (le_refl _))).eqTrans
-      (char_table_principal q J k kp)
-  have ed : Γ ⊢[PRAAx]
-      pred (length (block charTableF (ordinals (succ (count q))) (charData q J k kp) (count q))) ≐
-        horizon q J (succ kp) :=
-    (congrPred ((congrFst eb).eqTrans (PrincipalTaylorSplit.source_length q J (succ kp)))).eqTrans
-      (pred_succ _)
-  exact le_congr (.eqRefl _) (degree_succ charTableF _ _ (count q)).eqSymm
-    (le_trans (le_congr (.eqRefl _) ed.eqSymm (pole_table_degree q J (succ kp)))
-      (le_add_left _ _))
+  ipra_rw [degree_succ, char_block q J k kp (count q) (Order.lt_succ_of_le (le_refl (count q))),
+    char_table_principal, PrincipalTaylorSplit.source_length, pred_succ]
+  ipra_le! with [pole_table_degree q J (succ kp)]
 
 /-! ### The caps: conversion to `centreCap` -/
 
@@ -262,12 +237,11 @@ theorem disk_point (x w Rx Dc I B : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (hw : Γ ⊢[PRAAx] bounded w one Dc) (fit : Γ ⊢[PRAAx] le (Rx*Dc+B) (I*Dc)) :
     Γ ⊢[PRAAx] bounded (qadd x w) I B :=
   have hBD : Γ ⊢[PRAAx] le one (B*Dc) := Common.one_le_mul _ _ hB hDc
-  bounded_radius_mono _ (Rx*Dc+B) (B*Dc) I B hBD hB (by ipra_le (𝔞 B) * sl fit)
+  bounded_radius_mono _ (Rx*Dc+B) (B*Dc) I B hBD hB
+    (by ipra_le! with [Common.mul_le_mul (le_refl B) fit])
     (bounded_sum_same _ _ _ _ _ hBD
-      (bounded_radius_mono x Rx B (Rx*Dc) (B*Dc) hB hBD
-        (le_of_eq_add (d := zero) (by ipra_ring)) hx)
-      (bounded_radius_mono w one Dc B (B*Dc) hDc hBD
-        (le_of_eq_add (d := zero) (by ipra_ring)) hw))
+      (bounded_radius_mono x Rx B (Rx*Dc) (B*Dc) hB hBD (by ipra_le!) hx)
+      (bounded_radius_mono w one Dc B (B*Dc) hDc hBD (by ipra_le!) hw))
 
 /-- The stage-independent cap of a nonprincipal table plus that of the principal table. -/
 def charCap (q J : PTm n) : PTm n :=
@@ -307,8 +281,7 @@ theorem nonprincipal_centre_cap (q o J k x Rn Dc : PTm n)
     (hDc : Γ ⊢[PRAAx] le one Dc) (hx : Γ ⊢[PRAAx] bounded x Rn (num 128))
     (fit : Γ ⊢[PRAAx] le (Rn*Dc+num 128) (RetainedTaylorDegreeBudget.innerNumerator J*Dc)) :
     Γ ⊢[PRAAx] centreCap (ownTable q o J k) x one Dc (charCap q J) one := by
-  unfold centreCap
-  ipra_enter [hw] with [hq, ho, hDc, hx, fit]
+  unfold centreCap; ipra_enter [hw] with [hq, ho, hDc, hx, fit]
   exact nonprincipal_cap_point _ _ _ _ _ (var 0) _ _ hq ho hDc hx hw fit
 
 /-- **The cap of the principal scheduled table in `centreCap` format.** -/
@@ -317,8 +290,7 @@ theorem principal_centre_cap (q J kp x Rp Dc : PTm n)
     (hx : Γ ⊢[PRAAx] bounded x Rp (num 8))
     (fit : Γ ⊢[PRAAx] le (Rp*Dc+num 8) (PrincipalRightUniformDerivative.innerNumerator J*Dc)) :
     Γ ⊢[PRAAx] centreCap (PrincipalTaylorSplit.source q J kp) x one Dc (charCap q J) one := by
-  unfold centreCap
-  ipra_enter [hw] with [hq, hDc, hx, fit]
+  unfold centreCap; ipra_enter [hw] with [hq, hDc, hx, fit]
   exact principal_cap_point _ _ _ _ (var 0) _ _ hq hDc hx hw fit
 
 theorem char_block_cap (q J k kp x Rn Rp Dc o : PTm n)
@@ -348,8 +320,7 @@ theorem character_caps (q J k kp x Rn Rp Dc : PTm n)
     (fitp : Γ ⊢[PRAAx] le (Rp*Dc+num 8) (PrincipalRightUniformDerivative.innerNumerator J*Dc)) :
     Γ ⊢[PRAAx] capBlocks charTableF (ordinals (succ (count q))) (charData q J k kp)
       (succ (count q)) x one Dc (charCap q J) := by
-  unfold capBlocks
-  ipra_enter [ho] with [hq, hDc, hxn, fitn, hxp, fitp]
+  unfold capBlocks; ipra_enter [ho] with [hq, hDc, hxn, fitn, hxp, fitp]
   exact char_block_cap _ _ _ _ _ _ _ _ (var 0) ho hq hDc hxn fitn hxp fitp
 
 #print axioms char_table_program

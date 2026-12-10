@@ -56,7 +56,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.MarginFamilyCharacterMargin
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length block fold)
+open LeanProofs.IPRA.Foundations.SequenceComposition (block fold)
 open GaussianCoefficientNameBounds (unit)
 open GaussianRationalHorner (canonical evaluate)
 open GaussianRationalMetric (qsub bounded)
@@ -67,15 +67,14 @@ open TubeMarksNodes (factorsApart)
 open FarRightSums (ownTable ownRoots ordinals)
 open MarginStepApart (nonprincipal_apart principal_apart)
 open MarginStepClosedForm (marginNum marginDen closedNum closedDen)
-open MarginFamilyTable (familyProduct subst_familyProduct value_congr)
+open MarginFamilyTable (familyProduct value_congr)
 open MarginFamilyCap (capBlocks cap_at centre_cap_congr)
 open MarginFamilyFactor (family_factor_lower)
-open MarginFamilyPropagation (familyMesh subst_familyMesh familyMeshSchema familyLogSchema
+open MarginFamilyPropagation (familyMesh familyMeshSchema familyLogSchema
   rootLogSchema transferNum transferDen family_margin_propagation
   family_margin_propagation_roots)
-open MarginFamilyCharacters (charTableF charRootsF charData subst_charData subst_ordinals charCap
-  subst_charCap char_block char_table_nonprincipal char_table_principal character_nonempty
-  character_degree character_caps)
+open MarginFamilyCharacters (charTableF charRootsF charData charCap char_block
+  char_table_nonprincipal char_table_principal character_nonempty character_degree character_caps)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -141,10 +140,8 @@ theorem character_mesh (c : PTm 2) (q J k kp h Rn Rp Dc Nm x : PTm n)
     (points : Γ ⊢[PRAAx] pointSchema c h Rn Rp Nm x) :
     Γ ⊢[PRAAx] familyMeshSchema charTableF c (ordinals (succ (count q))) (charData q J k kp)
       (succ (count q)) h Dc (charCap q J) Nm x := by
-  unfold familyMeshSchema
-  ipra_enter [hlt] with [hq, hDc, fitn, fitp, points]
+  unfold familyMeshSchema; ipra_enter [hlt] with [hq, hDc, fitn, fitp, points]
   have p := point_at c _ _ _ _ _ (var 0) points hlt
-  unfold familyMesh
   exact .andI p.andE₁ (.andI p.andE₂.andE₁
     (character_caps _ _ _ _ _ _ _ _ hq hDc p.andE₂.andE₂.andE₁ fitn p.andE₂.andE₂.andE₂ fitp))
 
@@ -179,8 +176,9 @@ theorem character_margin_propagation (c : PTm 2) (q J k kp a D Gn Gd Dc A E : PT
       (marginNum (inst1 a x) (inst1 D x) (inst1 Gn x) (inst1 Gd x) (inst1 Dc x) (inst1 A x)
         (inst1 E x) (pw (charCap (inst1 q x) (inst1 J x)) (succ (count (inst1 q x)))) j)
       (marginDen (inst1 D x) (inst1 Gd x) (inst1 E x) j) := by
-  have r := family_margin_propagation charTableF c (ordinals (succ (count q)))
-    (charData q J k kp) (succ (count q)) a D Gn Gd Dc A E (charCap q J) h Nm x j hj
+  simpa only [characterTable, outer_at, data_at, size_at, cap_program] using
+    family_margin_propagation charTableF c (ordinals (succ (count q))) (charData q J k kp)
+      (succ (count q)) a D Gn Gd Dc A E (charCap q J) h Nm x j hj
     (by rw [outer_at, data_at, size_at]; exact character_nonempty _ _ _ _)
     (by rw [outer_at, data_at, size_at]; exact character_degree _ _ _ _)
     hDc hE hA (by rw [cap_program]; exact cap_positive _ _) hh hhalf hD hGd hG
@@ -188,8 +186,6 @@ theorem character_margin_propagation (c : PTm 2) (q J k kp a D Gn Gd Dc A E : PT
     (by rw [outer_at, data_at, size_at, cap_program]
         exact character_mesh c _ _ _ _ h Rn Rp _ Nm x hq hDc fitn fitp points)
     logs
-  rw [outer_at, data_at, size_at, cap_program] at r
-  exact r
 
 /-- **Margin propagation for the product of the tables of all characters**, from the one-sided
 bound of the root sum of the concatenated root list. -/
@@ -227,8 +223,9 @@ theorem character_margin_propagation_roots (c : PTm 2)
         (inst1 E x*inst1 Ek x*inst1 Gd x) (inst1 Dc x) (inst1 A x) (inst1 E x)
         (pw (charCap (inst1 q x) (inst1 J x)) (succ (count (inst1 q x)))) j)
       (marginDen (inst1 D x) (inst1 E x*inst1 Ek x*inst1 Gd x) (inst1 E x) j) := by
-  have r := family_margin_propagation_roots charTableF charRootsF c (ordinals (succ (count q)))
-    (charData q J k kp) (succ (count q)) a D Gn Gd Dc A E (charCap q J) Ee Ek h Nm x j hj
+  simpa only [characterTable, outer_at, data_at, size_at, cap_program] using
+    family_margin_propagation_roots charTableF charRootsF c (ordinals (succ (count q)))
+      (charData q J k kp) (succ (count q)) a D Gn Gd Dc A E (charCap q J) Ee Ek h Nm x j hj
     (by rw [outer_at, data_at, size_at]; exact character_nonempty _ _ _ _)
     (by rw [outer_at, data_at, size_at]; exact character_degree _ _ _ _)
     hDc hE hA (by rw [cap_program]; exact cap_positive _ _) hh hhalf hD hGd hEk
@@ -237,8 +234,6 @@ theorem character_margin_propagation_roots (c : PTm 2)
     (by rw [outer_at, data_at, size_at, cap_program]
         exact character_mesh c _ _ _ _ h Rn Rp _ Nm x hq hDc fitn fitp points)
     roots
-  rw [outer_at, data_at, size_at, cap_program] at r
-  exact r
 
 /-! ### Each factor, and the roots of its split -/
 
@@ -253,8 +248,7 @@ theorem character_factor_lower (q J k kp x Dc a D o : PTm n)
     Γ ⊢[PRAAx] lower
       (evaluate (block charTableF (ordinals (succ (count q))) (charData q J k kp) o) x) a
       (D * pw (charCap q J) (count q)) :=
-  lower_congr (.eqRefl _) (.eqRefl _)
-    (congrMul (.eqRefl D) (congrAp2 powF (pred_succ (count q)) (.eqRefl _)))
+  lower_congr (.eqRefl _) (.eqRefl _) (by ipra_rw [pred_succ])
     (family_factor_lower charTableF _ _ (succ (count q)) x one Dc (charCap q J) a D o ho
       (character_nonempty q J k kp) caps hx hDc (cap_positive q J) hD low)
 
@@ -275,9 +269,7 @@ theorem character_apart_nonprincipal (q J k kp x Dc a D o e F : PTm n)
       (a*(unit (succ k)*F))) :
     Γ ⊢[PRAAx] factorsApart (ownRoots q o J k) x e F := by
   have ho' : Γ ⊢[PRAAx] lt o (succ (count q)) := lt_of_lt_of_le ho (le_succ_self _)
-  have eb : Γ ⊢[PRAAx] block charTableF (ordinals (succ (count q))) (charData q J k kp) o ≐
-      ownTable q o J k :=
-    (char_block q J k kp o ho').eqTrans (char_table_nonprincipal q o J k kp ho)
+  have eb := (char_block q J k kp o ho').eqTrans (char_table_nonprincipal q o J k kp ho)
   exact nonprincipal_apart q o J k x Dc (charCap q J) a (D * pw (charCap q J) (count q)) e F hq
     ho hs hx hxρ hDc hF (Common.one_le_mul _ _ hD (pw_one_le (cap_positive q J) _)) hhalf
     (centre_cap_congr _ _ _ _ _ eb (cap_at charTableF _ _ _ _ _ _ _ o caps ho'))
@@ -299,10 +291,7 @@ theorem character_apart_principal (q J k kp x Dc a D e F : PTm n)
       (a*(unit (succ kp)*F))) :
     Γ ⊢[PRAAx] factorsApart (PrincipalTaylorSplit.roots q J kp) x e F := by
   have ho' : Γ ⊢[PRAAx] lt (count q) (succ (count q)) := Order.lt_succ_of_le (le_refl _)
-  have eb : Γ ⊢[PRAAx]
-      block charTableF (ordinals (succ (count q))) (charData q J k kp) (count q) ≐
-      PrincipalTaylorSplit.source q J (succ kp) :=
-    (char_block q J k kp (count q) ho').eqTrans (char_table_principal q J k kp)
+  have eb := (char_block q J k kp (count q) ho').eqTrans (char_table_principal q J k kp)
   exact principal_apart q J kp x Dc (charCap q J) a (D * pw (charCap q J) (count q)) e F hs hx
     hxρ hDc hF (Common.one_le_mul _ _ hD (pw_one_le (cap_positive q J) _)) hhalf
     (centre_cap_congr _ _ _ _ _ eb (cap_at charTableF _ _ _ _ _ _ _ (count q) caps ho'))

@@ -49,7 +49,6 @@ open MarginFamilyFactor (family_factor_lower)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 
 /-- **The roots of the split of every factor are away from a point where the product has a
 margin.** -/
@@ -79,14 +78,8 @@ theorem gap_of_room (Dc M U a D' : PTm n) (hDc : Γ ⊢[PRAAx] le one Dc)
     (hM : Γ ⊢[PRAAx] le one M) (hD' : Γ ⊢[PRAAx] le one D')
     (room : Γ ⊢[PRAAx] le (two*D') (a*U)) :
     Γ ⊢[PRAAx] lt ((num 8*(Dc*M)*a*U+num 32*(Dc*M)*D')*D') (a*(U*(num 32*(Dc*M)*D'))) := by
-  have hDM : Γ ⊢[PRAAx] le one (Dc*M) := Common.one_le_mul _ _ hDc hM
-  have hDD : Γ ⊢[PRAAx] le one (D'*D') := Common.one_le_mul _ _ hD' hD'
-  have hP : Γ ⊢[PRAAx] le one ((Dc*M)*(D'*D')) := Common.one_le_mul _ _ hDM hDD
-  have s1 : Γ ⊢[PRAAx] le ((Dc*M*D')*(two*D')) ((Dc*M*D')*(a*U)) :=
-    Common.mul_le_mul (le_refl _) room
-  show Γ ⊢[PRAAx] le (succ ((num 8*(Dc*M)*a*U+num 32*(Dc*M)*D')*D'))
-    (a*(U*(num 32*(Dc*M)*D')))
-  ipra_le 24 * sl s1 + 16 * sl hP + sl (zero_le (num 15 : PTm n))
+  ipra_le! with [Common.mul_le_mul (le_refl (Dc*M*D')) room,
+    (by ipra_pos [hDc, hM, hD'] : Γ ⊢[PRAAx] le one ((Dc*M)*(D'*D')))]
 
 #print axioms family_apart
 #print axioms gap_of_room

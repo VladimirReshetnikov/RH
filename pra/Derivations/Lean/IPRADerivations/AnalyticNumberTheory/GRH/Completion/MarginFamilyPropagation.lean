@@ -50,13 +50,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.MarginFamilyPropagation
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length block subst_block fold
-  subst_fold)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length fold)
 open RationalValueBounds (upper)
 open GaussianRationalHorner (canonical evaluate qzero qmul)
 open GaussianRationalMetric (qsub bounded)
 open GaussianRationalLowerBounds (lower lower_congr)
-open GaussianRationalRootLogDerivative (rootSum subst_rootSum)
+open GaussianRationalRootLogDerivative (rootSum)
 open JoinNoGoOrder (lower_mono)
 open FarRightConcat (blockData)
 open MarginStepTable (log_bound_transfer)
@@ -64,10 +63,10 @@ open MarginStepInduction (marginAt allBelow stepSchema propagation all_below_at)
 open MarginStepPropagation (tableValue table_value_at decayStage)
 open MarginStepClosedForm (marginNum marginDen closedNum closedDen closed_num_at closed_den_at
   closed_decay_stage closed_start)
-open MarginFamilyTable (familyProduct subst_familyProduct degreeSum nonemptyBlocks value_congr)
-open MarginFamilyCap (capBlocks subst_capBlocks)
+open MarginFamilyTable (familyProduct degreeSum nonemptyBlocks value_congr)
+open MarginFamilyCap (capBlocks)
 open MarginFamilyLog (familyLogBody)
-open MarginFamilyStep (family_margin_step closeBlocks subst_closeBlocks family_log_against_roots)
+open MarginFamilyStep (family_margin_step closeBlocks family_log_against_roots)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -147,16 +146,14 @@ theorem family_step (inner : PR 2) (c μ δ : PTm 2) (outer y N : PTm 1)
     (logb : Γ ⊢[PRAAx] familyLogStage inner c (inst1 outer x) (inst1 y x) (inst1 N x) h Gn Gd i x)
     (low : Γ ⊢[PRAAx] marginAt (tableValue (familyTable inner outer y N) c) μ δ i x) :
     Γ ⊢[PRAAx] marginAt (tableValue (familyTable inner outer y N) c) μ δ (succ i) x := by
-  unfold marginAt at low ⊢
-  rw [table_value_at, family_table_at] at low ⊢
-  have hδ : Γ ⊢[PRAAx] le one (inst2 δ i x) := decay.andE₁
-  have raw := family_margin_step inner (inst1 outer x) (inst1 y x) (inst1 N x) (inst2 c i x) h Dc
-    A E M (inst2 μ i x) (inst2 δ i x) Gn Gd ne hd mesh.andE₂.andE₁ hDc hE hA hM hh hhalf
-    mesh.andE₂.andE₂ hδ hGd hG low logb
+  unfold marginAt at low ⊢; rw [table_value_at, family_table_at] at low ⊢
   exact lower_mono _ _ _ _ _
-    (Common.one_le_mul _ _ (Common.one_le_mul _ _ hδ hGd) (Common.one_le_mul _ _ hE hE))
+    (by ipra_pos [decay.andE₁, hGd, hE] : Γ ⊢[PRAAx] le one ((inst2 δ i x * Gd) * (E * E)))
     decay.andE₂.andE₁
-    (lower_congr (value_congr (.eqRefl _) mesh.andE₁) (.eqRefl _) (.eqRefl _) raw)
+    (lower_congr (value_congr (.eqRefl _) mesh.andE₁) (.eqRefl _) (.eqRefl _)
+      (family_margin_step inner (inst1 outer x) (inst1 y x) (inst1 N x) (inst2 c i x) h Dc A E M
+        (inst2 μ i x) (inst2 δ i x) Gn Gd ne hd mesh.andE₂.andE₁ hDc hE hA hM hh hhalf
+        mesh.andE₂.andE₂ decay.andE₁ hGd hG low logb))
     decay.andE₂.andE₂
 
 /-- The step schema of the induction for the closed-form margin program. -/
@@ -178,10 +175,10 @@ theorem family_closed_step (inner : PR 2) (c : PTm 2) (outer y N a D Gn Gd Dc A 
       (closedNum a D Gn Gd Dc A E (pw M N)) (closedDen D Gd E) Nm x := by
   unfold stepSchema
   ipra_enter [hlt, below] with [ne, hd, hDc, hE, hA, hM, hh, hhalf, hD, hGd, hG, mesh, logs]
-  have dec := closed_decay_stage a D Gn Gd Dc A E (pw M N) (var 0) _ hD hGd hE hG
-  rw [cap_program_at] at dec
   exact family_step inner c _ _ outer y N _ _ _ _ _ _ _ (var 0) _ ne hd hDc hE hA hM hh hhalf hGd
-    hG (family_mesh_at inner c _ _ _ _ _ _ _ _ (var 0) mesh hlt) dec
+    hG (family_mesh_at inner c _ _ _ _ _ _ _ _ (var 0) mesh hlt)
+    (cap_program_at M N (Syn.shift x) ▸
+      closed_decay_stage a D Gn Gd Dc A E (pw M N) (var 0) (Syn.shift x) hD hGd hE hG)
     (family_log_at inner c _ _ outer y N _ _ _ _ _ (var 0) logs hlt below)
     (all_below_at _ _ _ _ _ (var 0) below (le_refl _))
 
@@ -212,18 +209,15 @@ theorem family_margin_propagation (inner : PR 2) (c : PTm 2)
       (marginNum (inst1 a x) (inst1 D x) (inst1 Gn x) (inst1 Gd x) (inst1 Dc x) (inst1 A x)
         (inst1 E x) (pw (inst1 M x) (inst1 N x)) j)
       (marginDen (inst1 D x) (inst1 Gd x) (inst1 E x) j) := by
-  have start' : Γ ⊢[PRAAx] lower
-      (evaluate (inst1 (familyTable inner outer y N) x) (inst2 c zero x)) (inst1 a x)
-      (inst1 D x) := by
-    rw [family_table_at]; exact start
-  have all := propagation _ _ _ Nm x
-    (closed_start (familyTable inner outer y N) c a D Gn Gd Dc A E (pw M N) x hD hGd hE start')
-    (family_closed_step inner c outer y N a D Gn Gd Dc A E M h Nm x ne hd hDc hE hA hM hh hhalf
-      hD hGd hG mesh logs)
-  have r := all_below_at _ _ _ Nm x j all hj
-  unfold marginAt at r
-  rw [table_value_at, family_table_at, closed_num_at, closed_den_at, cap_program_at] at r
-  exact r
+  simpa only [marginAt, table_value_at, family_table_at, closed_num_at, closed_den_at,
+      cap_program_at] using
+    all_below_at _ _ _ Nm x j
+      (propagation _ _ _ Nm x
+        (closed_start (familyTable inner outer y N) c a D Gn Gd Dc A E (pw M N) x hD hGd hE
+          (by rw [family_table_at]; exact start))
+        (family_closed_step inner c outer y N a D Gn Gd Dc A E M h Nm x ne hd hDc hE hA hM hh
+          hhalf hD hGd hG mesh logs))
+      hj
 
 /-! ### The propagation from the root sums -/
 
@@ -279,12 +273,10 @@ theorem log_schema_of_roots (inner innerR : PR 2) (c μ δ : PTm 2)
       (inst1 Gn x) (inst1 Gd x) Nm x) :
     Γ ⊢[PRAAx] familyLogSchema inner c μ δ outer y N h
       (inst1 (transferNum N A E Ee Ek Gn Gd) x) (inst1 (transferDen E Ek Gd) x) Nm x := by
-  rw [transfer_num_at, transfer_den_at]
-  unfold familyLogSchema
+  rw [transfer_num_at, transfer_den_at]; unfold familyLogSchema
   ipra_enter [hlt, below] with [hE, hEk, hh, roots]
   have st := root_log_at inner innerR c μ δ outer y N _ _ _ _ _ _ _ (var 0) roots hlt below
-  unfold familyLogStage
-  exact log_bound_transfer _ _ _ _ _ _ _ _ _ hE hEk hh
+  unfold familyLogStage; exact log_bound_transfer _ _ _ _ _ _ _ _ _ hE hEk hh
     (family_log_against_roots inner innerR _ _ _ _ _ _ hEk st.andE₁) st.andE₂
 
 /-- **Margin propagation from the root sums of the concatenated list**, closed form, at every
@@ -319,17 +311,11 @@ theorem family_margin_propagation_roots (inner innerR : PR 2) (c : PTm 2)
         (inst1 E x*inst1 Ek x*inst1 Gd x) (inst1 Dc x) (inst1 A x) (inst1 E x)
         (pw (inst1 M x) (inst1 N x)) j)
       (marginDen (inst1 D x) (inst1 E x*inst1 Ek x*inst1 Gd x) (inst1 E x) j) := by
-  have hGd' : Γ ⊢[PRAAx] le one (inst1 (transferDen E Ek Gd) x) := by
-    rw [transfer_den_at]
-    exact Common.one_le_mul _ _ (Common.one_le_mul _ _ hE hEk) hGd
-  have hG' : Γ ⊢[PRAAx] le (inst1 (transferNum N A E Ee Ek Gn Gd) x)
-      (inst1 (transferDen E Ek Gd) x) := by
-    rw [transfer_num_at, transfer_den_at]; exact hG
-  have r := family_margin_propagation inner c outer y N a D (transferNum N A E Ee Ek Gn Gd)
-    (transferDen E Ek Gd) Dc A E M h Nm x j hj ne hd hDc hE hA hM hh hhalf hD hGd' hG' start mesh
+  simpa only [transfer_num_at, transfer_den_at] using family_margin_propagation inner c outer y N a
+    D (transferNum N A E Ee Ek Gn Gd) (transferDen E Ek Gd) Dc A E M h Nm x j hj ne hd hDc hE hA
+    hM hh hhalf hD (by rw [transfer_den_at]; ipra_pos [hE, hEk, hGd])
+    (by rw [transfer_num_at, transfer_den_at]; exact hG) start mesh
     (log_schema_of_roots inner innerR c _ _ outer y N A E Ee Ek Gn Gd h Nm x hE hEk hh roots)
-  rw [transfer_num_at, transfer_den_at] at r
-  exact r
 
 #print axioms family_step
 #print axioms family_margin_propagation

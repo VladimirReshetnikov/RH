@@ -75,7 +75,7 @@ local notation "deriv" => GaussianRationalHornerDerivative.evaluate
 theorem floor_of_margin (v a D' B : PTm n) (hD' : Γ ⊢[PRAAx] le one D')
     (hB : Γ ⊢[PRAAx] le one B) (low : Γ ⊢[PRAAx] lower v a D')
     (floor : Γ ⊢[PRAAx] le D' (a*B)) : Γ ⊢[PRAAx] lower v one B :=
-  lower_mono v a D' one B hD' hB low (le_congr (one_mul _).eqSymm (.eqRefl _) floor)
+  lower_mono v a D' one B hD' hB low (by ipra_le! with [floor])
 
 /-- **A factor against the root sum of its split, from a margin of the product.** -/
 theorem family_factor_close (inner : PR 2) (outer y N x Dc M a D o bound t ρ p B : PTm n)
@@ -121,18 +121,15 @@ theorem character_close_nonprincipal (q J k kp x Dc a D B o : PTm n)
       (rootSum (ownRoots q o J k) (length (ownRoots q o J k)) x)
       (two*B+(Dc*charCap q J)*(two*B*B)) (unit (succ k)) := by
   have ho' : Γ ⊢[PRAAx] lt o (succ (count q)) := lt_of_lt_of_le ho (le_succ_self _)
-  have eb : Γ ⊢[PRAAx] block charTableF (ordinals (succ (count q))) (charData q J k kp) o ≐
-      ownTable q o J k :=
-    (char_block q J k kp o ho').eqTrans (char_table_nonprincipal q o J k kp ho)
-  have cap := centre_cap_congr x one Dc (charCap q J) one eb
-    (cap_at charTableF _ _ _ _ _ _ _ o caps ho')
+  have eb := (char_block q J k kp o ho').eqTrans (char_table_nonprincipal q o J k kp ho)
   exact nonprincipal_log_derivative q o J k x B (Dc*charCap q J) hq ho hs hxρ hB
     (floor_of_margin _ a _ B (Common.one_le_mul _ _ hD (pw_one_le (cap_positive q J) _)) hB
       (lower_congr (value_congr eb (.eqRefl x)) (.eqRefl _) (.eqRefl _)
         (character_factor_lower q J k kp x Dc a D o ho' hx hDc hD caps low)) floor)
     (table_slope (ownTable q o J k) (horizon q J (succ k)) x Dc (charCap q J)
       (NonprincipalExponentTaylorSplit.source_length _ _ _ _ _) (pole_table_degree q J (succ k))
-      hDc cap) small
+      hDc (centre_cap_congr x one Dc (charCap q J) one eb
+        (cap_at charTableF _ _ _ _ _ _ _ o caps ho'))) small
 
 /-- **The principal table against the root sum of its split, from a margin of the product of the
 tables of all characters.** -/
@@ -151,19 +148,15 @@ theorem character_close_principal (q J k kp x Dc a D B : PTm n)
       (rootSum (PrincipalTaylorSplit.roots q J kp) (length (PrincipalTaylorSplit.roots q J kp)) x)
       (two*B+(Dc*charCap q J)*(two*B*B)) (unit (succ kp)) := by
   have ho' : Γ ⊢[PRAAx] lt (count q) (succ (count q)) := Order.lt_succ_of_le (le_refl _)
-  have eb : Γ ⊢[PRAAx]
-      block charTableF (ordinals (succ (count q))) (charData q J k kp) (count q) ≐
-      PrincipalTaylorSplit.source q J (succ kp) :=
-    (char_block q J k kp (count q) ho').eqTrans (char_table_principal q J k kp)
-  have cap := centre_cap_congr x one Dc (charCap q J) one eb
-    (cap_at charTableF _ _ _ _ _ _ _ (count q) caps ho')
+  have eb := (char_block q J k kp (count q) ho').eqTrans (char_table_principal q J k kp)
   exact principal_log_derivative q J kp x B (Dc*charCap q J) hs hxρ hB
     (floor_of_margin _ a _ B (Common.one_le_mul _ _ hD (pw_one_le (cap_positive q J) _)) hB
       (lower_congr (value_congr eb (.eqRefl x)) (.eqRefl _) (.eqRefl _)
         (character_factor_lower q J k kp x Dc a D (count q) ho' hx hDc hD caps low)) floor)
     (table_slope (PrincipalTaylorSplit.source q J (succ kp)) (horizon q J (succ kp)) x Dc
       (charCap q J) (PrincipalTaylorSplit.source_length _ _ _) (pole_table_degree q J (succ kp))
-      hDc cap) small
+      hDc (centre_cap_congr x one Dc (charCap q J) one eb
+        (cap_at charTableF _ _ _ _ _ _ _ (count q) caps ho'))) small
 
 #print axioms family_factor_close
 #print axioms character_close_nonprincipal
