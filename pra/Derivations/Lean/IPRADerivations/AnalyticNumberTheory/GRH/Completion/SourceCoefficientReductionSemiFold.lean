@@ -28,42 +28,21 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionSem
 open_ipra
 open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qmul)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qmul_congr)
-open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution (exponentCoefficient)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum (termsEqual)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open SourceCoefficientReductionPivotConvolution (filling_coefficient_convolution)
-open SourceCoefficientReductionPivotPrefix (columnMinor subst_columnMinor columnDegree subst_columnDegree)
+open SourceCoefficientReductionPivotPrefix (columnMinor columnDegree)
 open SourceCoefficientReductionSemiColumn
-  (rowVanishes subst_rowVanishes derivation_kills_product columnData column_shifts_below columnDerived)
+  (rowVanishes derivation_kills_product columnData column_shifts_below columnDerived)
 open SourceCoefficientReductionSemiDerivation
-  (raisingTerm raisingData subst_raisingData raisingBody raising_body_at raisingSum derivedRow subst_derivedRow
-    derived_row_coefficient productTerm productData subst_productData productBody product_body_at productSum
-    shiftsBelow subst_shiftsBelow familySplits subst_familySplits)
-open SourceCoefficientReductionSemiEuler (eulerCoefficient)
-open TerminalFillingPolynomialProduct
-  (fillingPolynomial subst_fillingPolynomial fillingHorizon subst_fillingHorizon)
+  (raising_body_at raisingSum derivedRow derived_row_coefficient product_body_at productSum shiftsBelow familySplits)
+open TerminalFillingPolynomialProduct (fillingPolynomial fillingHorizon)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} (cB lB dB : PTm 2)
 
 /-! ## The derivation on the longer prefix -/
-
-private theorem fold_term (F b d y e a : PTm n) :
-    Γ ⊢[PRAAx] inst2 (raisingBody cB lB dB) a
-        (raisingData (fillingPolynomial F b (succ d)) (fillingHorizon F b (succ d)) b y e) ≐
-      inst2 (productBody cB lB dB) a
-        (productData (fillingPolynomial F b d) (columnMinor (entry F d) b) (fillingHorizon F b d)
-          (columnDegree (entry F d) b) b y e) := by
-  have termEq : Γ ⊢[PRAAx]
-      raisingTerm cB lB dB (fillingPolynomial F b (succ d)) (fillingHorizon F b (succ d)) b y e a ≐
-        productTerm cB lB dB (fillingPolynomial F b d) (columnMinor (entry F d) b) (fillingHorizon F b d)
-          (columnDegree (entry F d) b) b y e a := by
-    unfold raisingTerm eulerCoefficient productTerm
-    exact qmul_congr (.eqRefl _) (qmul_congr (.eqRefl _) (filling_coefficient_convolution F b d _))
-  exact (raising_body_at cB lB dB _ _ b y e a).eqTrans
-    (termEq.eqTrans (product_body_at cB lB dB _ _ _ _ b y e a).eqSymm)
 
 /-- The coefficient of degree `e` of the derivation applied to the prefix of `d + 1` columns is the
 derivation sum of the product of the prefix of `d` columns and the minor of the column `d`. -/
@@ -73,9 +52,10 @@ theorem fold_raising_sum (F b d y K e : PTm n) :
         (columnDegree (entry F d) b) b y K e := by
   refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
   unfold termsEqual
-  ipra_enter [ha] using [subst_raisingData, subst_productData, subst_fillingPolynomial, subst_fillingHorizon,
-    subst_columnMinor, subst_columnDegree, subst_entry, ConciseIPRA.PTm.subst_succ]
-  exact fold_term cB lB dB (Syn.shift F) (Syn.shift b) (Syn.shift d) (Syn.shift y) (Syn.shift e) (var 0)
+  ipra_enter [ha]
+  exact (raising_body_at cB lB dB _ _ _ _ _ (var 0)).eqTrans
+    ((qmul_congr (.eqRefl _) (qmul_congr (.eqRefl _) (filling_coefficient_convolution _ _ _ _))).eqTrans
+      (product_body_at cB lB dB _ _ _ _ _ _ _ (var 0)).eqSymm)
 
 /-! ## The digit hypothesis at every degree -/
 
@@ -90,34 +70,15 @@ def foldSplits (F b d y K : PTm n) : Fm PTm n :=
       (columnDegree (entry (Syn.shift F) (Syn.shift d)) (Syn.shift b)) (Syn.shift b) (Syn.shift y)
       (Syn.shift K) (var 0))
 
-ipra_subst foldSplits [subst_up_shift', subst_lt, subst_familySplits, subst_fillingPolynomial,
-  subst_fillingHorizon, subst_columnMinor, subst_columnDegree, subst_entry, ConciseIPRA.PTm.subst_succ,
-  Syn.subst_shift, Syn.shift_subst]
+ipra_subst foldSplits [subst_up_shift']
 
 theorem fold_splits_at (F b d y K e : PTm n) (h : Γ ⊢[PRAAx] foldSplits lB dB F b d y K)
     (he : Γ ⊢[PRAAx] lt e (succ (fillingHorizon F b (succ d)))) :
     Γ ⊢[PRAAx] familySplits lB dB (fillingPolynomial F b d) (columnMinor (entry F d) b) (fillingHorizon F b d)
       (columnDegree (entry F d) b) b y K e := by
-  ipra_elim h at e with [he] using [foldSplits, subst_familySplits, subst_fillingPolynomial,
-    subst_fillingHorizon, subst_columnMinor, subst_columnDegree, subst_entry, ConciseIPRA.PTm.subst_succ]
+  ipra_elim h at e with [he] using [foldSplits]
 
 /-! ## The step -/
-
-private theorem fold_coefficient_zero (F b d y K e : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
-    (shifts : Γ ⊢[PRAAx] shiftsBelow lB dB b y K) (splits : Γ ⊢[PRAAx] foldSplits lB dB F b d y K)
-    (he : Γ ⊢[PRAAx] lt e (succ (fillingHorizon F b (succ d))))
-    (hP : Γ ⊢[PRAAx] rowVanishes (derivedRow cB lB dB (fillingPolynomial F b d) (fillingHorizon F b d) b y K)
-      (fillingHorizon F b d))
-    (hQ : Γ ⊢[PRAAx] rowVanishes
-      (derivedRow cB lB dB (columnMinor (entry F d) b) (columnDegree (entry F d) b) b y K)
-      (columnDegree (entry F d) b)) :
-    Γ ⊢[PRAAx] exponentCoefficient
-        (derivedRow cB lB dB (fillingPolynomial F b (succ d)) (fillingHorizon F b (succ d)) b y K)
-        (fillingHorizon F b (succ d)) e ≐ qzero :=
-  (derived_row_coefficient cB lB dB _ _ b y K e).eqTrans
-    ((fold_raising_sum cB lB dB F b d y K e).eqTrans
-      (derivation_kills_product cB lB dB _ _ _ _ b y K e hb shifts
-        (fold_splits_at lB dB F b d y K e splits he) hP hQ))
 
 /-- At a positive radix, under `shiftsBelow` and the digit hypothesis `foldSplits`: a finite sum of
 derivations that kills the prefix of `d` columns of a filling and the minor of its column `d` kills
@@ -133,11 +94,11 @@ theorem derivation_kills_fold_step (F b d y K : PTm n) (hb : Γ ⊢[PRAAx] b ≐
       (derivedRow cB lB dB (fillingPolynomial F b (succ d)) (fillingHorizon F b (succ d)) b y K)
       (fillingHorizon F b (succ d)) := by
   unfold rowVanishes
-  ipra_enter [he] with [hb, shifts, splits, hP, hQ] using [subst_foldSplits, subst_shiftsBelow,
-    subst_rowVanishes, subst_derivedRow, subst_fillingPolynomial, subst_fillingHorizon, subst_columnMinor,
-    subst_columnDegree, subst_entry, ConciseIPRA.PTm.subst_succ, PTm.subst_pred]
-  exact fold_coefficient_zero cB lB dB (Syn.shift F) (Syn.shift b) (Syn.shift d) (Syn.shift y) (Syn.shift K)
-    (var 0) hb shifts splits he hP hQ
+  ipra_enter [he] with [hb, shifts, splits, hP, hQ]
+  exact (derived_row_coefficient cB lB dB _ _ _ _ _ (var 0)).eqTrans
+    ((fold_raising_sum cB lB dB _ _ _ _ _ (var 0)).eqTrans
+      (derivation_kills_product cB lB dB _ _ _ _ _ _ _ (var 0) hb shifts
+        (fold_splits_at lB dB _ _ _ _ _ (var 0) splits he) hP hQ))
 
 /-- The step for the column-raising derivation of the colour `τ` and the column `k` over the rows
 below `q`: at a positive radix, under the digit hypothesis, if it kills the prefix of `d` columns of
