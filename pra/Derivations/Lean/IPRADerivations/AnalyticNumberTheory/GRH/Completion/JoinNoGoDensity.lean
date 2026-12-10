@@ -35,13 +35,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.JoinNoGoDensity
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerCleared (pw_le_cancel)
 open CenteredGeometricPrimeModelGuard (totient_positive)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianRationalHorner (positive_product)
 open GaussianRationalLowerBounds (lower)
-open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeNum nodeDen density integerCutoff meshScale sourceReady nearAt)
+open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeNum nodeDen density sourceReady nearAt)
 open PrimeRemainderPositiveLaplaceDensity (gap dyadic_density_from_near)
 open PrimeRemainderPositiveLaplaceBarrier (barrier barrier_bounds)
 open PrimeRemainderDyadicCutoffBound (rightCutoff right_cutoff_bounds meshFactor dyadic_mesh_factor)
@@ -63,8 +61,8 @@ private theorem doubled (P E F B w : PTm n)
       (le_congr ((congrMul (.eqRefl P) (pw_mul_bases two X w)).eqTrans (by ipra_ring)).eqSymm
         (.eqRefl _) (mul_le_mul_left (pw two w) hB))
   ipra_cases le_total E F as [hle, hge] with [he, hf]
-  · exact go (le_congr (.eqRefl _) (by ipra_ring) (add_le_add_right F hle)) hf
-  · exact go (le_congr (.eqRefl _) (by ipra_ring) (add_le_add_left E hge)) he
+  · exact go (by ipra_le!) hf
+  · exact go (by ipra_le!) he
 
 /-- **The room of the barrier**, cleared. `F1` is the density identity `Qβ + DN = DP + G`, `F2` the
 interpolation `R/Q ≤ E/I + b/a` (`R = P ∸ N`), `F3` the near row `k^(j+1) E^w ≤ I^w k`, `F4` the
@@ -102,17 +100,17 @@ theorem margin (a b H I E Q β Db P N G k j : PTm n)
   -- (C) the two halves of `D (E a H + I (b H + a)) ≤ β I a H`
   let x₁ := E*(a*H); let x₂ := I*(b*H+a); let V := I*(a*H)
   let Pp := pw (two*Db) w; let Bb := pw (β*V) w
+  have eV : Γ ⊢[PRAAx] pw (β*V) w ≐ pw β w*(pw I w*pw (a*H) w) :=
+    (pw_mul_bases β V w).eqTrans (congrMul (.eqRefl _) (pw_mul_bases I (a*H) w))
   have C1 : Γ ⊢[PRAAx] le (Pp*pw x₁ w) Bb :=
     le_congr ((congrMul (.eqRefl _) (pw_mul_bases E (a*H) w)).eqTrans (by ipra_ring)).eqSymm
-      ((congrAp2 powF (.eqRefl w) (by ipra_ring : Γ ⊢[PRAAx] β*(I*(a*H)) ≐ (I*β)*(a*H))).eqTrans
-        ((pw_mul_bases (I*β) (a*H) w).eqTrans (congrMul (pw_mul_bases I β w) (.eqRefl _)))).eqSymm
-      (mul_le_mul_right (pw (a*H) w) hA)
+      (eV.eqTrans (by ipra_ring)).eqSymm (mul_le_mul_right (pw (a*H) w) hA)
   have C2 : Γ ⊢[PRAAx] le (Pp*pw x₂ w) Bb :=
-    le_congr ((congrMul (.eqRefl _) (pw_mul_bases I (b*H+a) w)).eqTrans
+    le_congr ((congrMul (.eqRefl Pp) (pw_mul_bases I (b*H+a) w)).eqTrans
         ((by ipra_ring : Γ ⊢[PRAAx] Pp*(pw I w*pw (b*H+a) w) ≐ pw I w*(pw (b*H+a) w*Pp)).eqTrans
           (congrMul (.eqRefl _) (pw_mul_bases (b*H+a) (two*Db) w).eqSymm))).eqSymm
-      ((congrAp2 powF (.eqRefl w) (by ipra_ring : Γ ⊢[PRAAx] β*(I*(a*H)) ≐ I*(β*(a*H)))).eqTrans
-        (pw_mul_bases I _ w)).eqSymm (mul_le_mul_left (pw I w) hB)
+      ((congrMul (.eqRefl _) (pw_mul_bases β (a*H) w)).eqTrans (eV.eqTrans (by ipra_ring)).eqSymm)
+      (mul_le_mul_left (pw I w) hB)
   have hC : Γ ⊢[PRAAx] le (Db*(E*(a*H)+I*(b*H+a))) (β*(I*(a*H))) :=
     pw_le_cancel (Common.mul_cancel_le (pw_one_le Common.one_le_two w)
       (le_congr ((congrMul (pw_mul_bases two Db w) (.eqRefl _)).eqTrans
@@ -156,18 +154,13 @@ theorem density_floor (g : Grid) (i y H : PTm n) (hH : Γ ⊢[PRAAx] le one H)
   have F3 : Γ ⊢[PRAAx] le (pw k (succ j)*pw E w) (pw I w*k) :=
     le_congr (congrMul (.eqRefl _) (congrAp2 powF exp (.eqRefl _)))
       (congrMul (congrAp2 powF exp (.eqRefl _)) (.eqRefl _)) hn.andE₂
-  have hI : Γ ⊢[PRAAx] le one I := le_congr (.eqRefl _) (integer_readback data b m k y cneg cpos meshRead).andE₁.eqSymm
-    (positive_product _ _ (positive_product _ _ (totient_positive _ hq)
-      (positive_product k (fact k) cut.andE₁ (GammaEulerMesh.factorial_positive k)))
-      (GammaEulerMesh.factorial_positive _))
-  have hQ : Γ ⊢[PRAAx] le one Q :=
-    positive_product _ _ (positive_product _ _
-      (positive_product _ _ (totient_positive _ hq) (le_trans hb ha)) (GammaEulerMesh.factorial_positive _))
-      (GammaEulerMesh.factorial_positive _)
+  have hI : Γ ⊢[PRAAx] le one I := le_congr (.eqRefl _)
+    (integer_readback data b m k y cneg cpos meshRead).andE₁.eqSymm (by ipra_pos [totient_positive (Γ := Γ) _ hq, cut.andE₁])
+  have hQ : Γ ⊢[PRAAx] le one Q := by ipra_pos [totient_positive (Γ := Γ) _ hq, le_trans hb ha]
   have hm := margin a b H I E Q β Db P N G k j hb hI cut.andE₁ hH den.andE₁ F2 F3
     (barrier_bounds a b j w Db ha).andE₂.andE₁ cut.andE₂.andE₁ hlow hhigh
   exact lower_radius (a*G) (b*Db*Q) a (b*H)
-    (Common.one_le_mul _ _ (Common.one_le_mul _ _ hb (unit_positive _)) hQ) (Common.one_le_mul _ _ hb hH)
+    (by ipra_pos [hb, unit_positive (Γ := Γ) (scalarAt g.barrierClock y), hQ]) (by ipra_pos [hb, hH])
     (by dsimp only [a, b, G, Db, Q] at hm ⊢; ipra_le! with [hm])
 
 #print axioms margin

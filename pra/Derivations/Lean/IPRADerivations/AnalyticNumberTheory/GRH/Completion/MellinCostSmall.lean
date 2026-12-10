@@ -56,12 +56,11 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianExponentialReference (unit_monotone)
-open GaussianRationalHorner (qmul qadd positive_product)
+open GaussianRationalHorner (qmul qadd)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_radius_mono)
 open GaussianRationalFiniteSum (sum)
 open GaussianRootSchedule (binaryLength binary_length_correct)
-open GaussianDyadicRowTail (cutoff)
 open GeneratedExponentTables (count)
 open MellinBridgeClassSum (chainNum chainDen quadratureError bridgeError tailError classError
   mellin_against_class_sum)
@@ -73,8 +72,8 @@ open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeDen)
 open PrimeRemainderMellinActivePrimitive (primitiveCost)
 open PrimeRemainderMellinCutoffKernel (cost)
 open PrimeRemainderMellinDirichletPrefix (panels)
-open PrimeRemainderMellinPrimePrimitive (ready mass)
-open PrimeRemainderMellinPrimeRows (sourceMass source_mass_positive)
+open PrimeRemainderMellinPrimePrimitive (ready)
+open PrimeRemainderMellinPrimeRows (source_mass_positive)
 open PrimeRemainderMellinPrimeTranspose (covers nodeBody)
 open PrimeWindowTowerCharactersSum (characterSum)
 open PrincipalRightVaryingMomentRetiming (eulerPrefix)
@@ -144,23 +143,19 @@ theorem class_error_small (q b r m : PTm n)
   let V := unit (succ (m+two))
   have hcp : Γ ⊢[PRAAx] le c p := le_trans (b := r) (by ipra_le!) (head_precision_later r b)
   have hV : Γ ⊢[PRAAx] V ≐ U*two := pw_succ two (m+two)
-  have hA : Γ ⊢[PRAAx] le ((classCap q b*V)*unit c) (unit r) := by
-    refine le_trans (mul_le_mul_right (unit c) (pays (classCap q b) (succ (m+two))))
-      (le_congr (pw_add two _ _) (.eqRefl _) (unit_monotone ?_))
-    ipra_le!
+  have hA : Γ ⊢[PRAAx] le ((classCap q b*V)*unit c) (unit r) :=
+    le_trans (mul_le_mul_right (unit c) (pays (classCap q b) (succ (m+two))))
+      (le_congr (pw_add two _ _) (.eqRefl _) (unit_monotone (by ipra_le!)))
   have c1 : Γ ⊢[PRAAx] le (((b*b*(b*b))*(count q*num 3))*(U*two)) (unit r) :=
     le_congr (congrMul (.eqRefl _) hV) (.eqRefl _)
-      (le_trans (le_trans (mul_le_mul_right V (by unfold classCap; ipra_le! :
-          Γ ⊢[PRAAx] le ((b*b*(b*b))*(count q*num 3)) (classCap q b)))
+      (le_trans (le_trans (mul_le_mul_right V (by unfold classCap; ipra_le! : Γ ⊢[PRAAx] le ((b*b*(b*b))*(count q*num 3)) (classCap q b)))
         (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left _ (unit_positive c)))) hA)
-  have c2 : Γ ⊢[PRAAx] le (((b*b*(b*b))*(X*(binaryLength X*num 3)))*(U*two)) (unit s') := by
-    refine Common.mul_cancel_le (unit_positive c) (le_congr
-      ((congrMul (congrMul (congrMul (.eqRefl _) hV) (.eqRefl _)) (.eqRefl _)).eqTrans ?_)
+  have c2 : Γ ⊢[PRAAx] le (((b*b*(b*b))*(X*(binaryLength X*num 3)))*(U*two)) (unit s') :=
+    Common.mul_cancel_le (unit_positive c) (le_congr
+      ((congrMul (congrMul (congrMul (.eqRefl _) hV) (.eqRefl _)) (.eqRefl _)).eqTrans (by ipra_ring))
       (column_unit q p hcp).eqSymm
-      (le_trans (mul_le_mul_right _ (le_trans (mul_le_mul_right (unit c)
-        (mul_le_mul_right V (by unfold classCap; ipra_le! :
-          Γ ⊢[PRAAx] le ((b*b*(b*b))*num 3) (classCap q b)))) hA)) (head_precision_pays r b)))
-    ipra_ring
+      (le_trans (mul_le_mul_right _ (le_trans (mul_le_mul_right (unit c) (mul_le_mul_right V
+        (by unfold classCap; ipra_le! : Γ ⊢[PRAAx] le ((b*b*(b*b))*num 3) (classCap q b)))) hA)) (head_precision_pays r b)))
   refine Common.mul_cancel_le Common.one_le_two ?_
   unfold classError
   ipra_le! with [mul_le_mul_right (unit s') c1, mul_le_mul_right (unit r) c2]
@@ -172,14 +167,11 @@ theorem chain_small (m e₁ d₁ e₂ d₂ e₃ d₃ e₄ d₄ : PTm n)
     Γ ⊢[PRAAx] le (chainNum e₁ d₁ e₂ d₂ e₃ d₃ e₄ d₄*unit m) (one*chainDen d₁ d₂ d₃ d₄) := by
   have hU : Γ ⊢[PRAAx] unit (m+two) ≐ unit m*num 4 :=
     (pw_add two m two).eqTrans (congrMul (.eqRefl _) (pw_numeral 2 2))
-  have h1' := le_congr (congrMul (.eqRefl e₁) hU) (.eqRefl _) h₁
-  have h2' := le_congr (congrMul (.eqRefl e₂) hU) (.eqRefl _) h₂
-  have h3' := le_congr (congrMul (.eqRefl e₃) hU) (.eqRefl _) h₃
-  have h4' := le_congr (congrMul (.eqRefl e₄) hU) (.eqRefl _) h₄
+  have sc {e d : PTm n} (h : Γ ⊢[PRAAx] le (e*unit (m+two)) d) := le_congr (congrMul (.eqRefl e) hU) (.eqRefl _) h
   refine Common.mul_cancel_le (Common.one_le_succ (num 3)) ?_
   unfold chainNum chainDen
-  ipra_le! with [mul_le_mul_right (d₂*d₃*d₄) h1', mul_le_mul_right (d₁*d₃*d₄) h2',
-    mul_le_mul_right (d₁*d₂*d₄) h3', mul_le_mul_right (d₁*d₂*d₃) h4']
+  ipra_le! with [mul_le_mul_right (d₂*d₃*d₄) (sc h₁), mul_le_mul_right (d₁*d₃*d₄) (sc h₂),
+    mul_le_mul_right (d₁*d₂*d₄) (sc h₃), mul_le_mul_right (d₁*d₂*d₃) (sc h₄)]
 
 /-! ### The combined statement -/
 
@@ -227,23 +219,20 @@ theorem mellin_against_class_sum_small (g : Grid) (pM zM BM : PTm 1)
   let t := tailLevel q b m
   let s' := columnLevel q r b
   have hpr : Γ ⊢[PRAAx] le r p := head_precision_later r b
-  have lB := le_trans (level_bridge q b E W m) hr
   have lC := le_trans (level_class q b E W m) hr
   have lT : Γ ⊢[PRAAx] le t r := le_trans (level_tail q b E W m) hr
-  have lE := le_trans (level_mass q b E W m) hr
   -- the derived hypotheses of `mellin_against_class_sum`
   have hE : Γ ⊢[PRAAx] le one E := le_trans (unit_positive _) hEt
-  have hW : Γ ⊢[PRAAx] le one W := le_trans hb hWb
   have paidE : Γ ⊢[PRAAx] le E (unit (scalarAt pM x)) :=
     le_congr (.eqRefl _) (congrAp2 powF hP.eqSymm (.eqRefl two))
-      (le_trans (binary_length_correct E).andE₁ (unit_monotone (le_trans lE hpr)))
+      (le_trans (binary_length_correct E).andE₁ (unit_monotone (le_trans (le_trans (level_mass q b E W m) hr) hpr)))
   have main := mellin_against_class_sum g pM zM BM r q J k a b H j s' R E W x t hq hb ha h3 hj hH hk
-    (column_fits q p (le_trans (b := r) (by ipra_le!) hpr)) hE hW hR paidE zeroOffset hready cover gridPaid hP hZ hB
-    hWb twist modulus mesh horizon hT (power_cutoff_large E W b t hWb hEt) (head_cutoff_large r b t hb lT)
+    (column_fits q p (le_trans (b := r) (by ipra_le!) hpr)) hE (le_trans hb hWb) hR paidE zeroOffset hready cover gridPaid
+    hP hZ hB hWb twist modulus mesh horizon hT (power_cutoff_large E W b t hWb hEt) (head_cutoff_large r b t hb lT)
   -- the four errors
   refine distance_radius_mono _ _ _ _ _ _ ?_ (unit_positive m) (chain_small m _ _ _ _ _ _ _ _
-    (le_trans hEm (le_congr (one_mul E) (.eqRefl _) (mul_le_mul_right E (source_mass_positive _ x))))
-    (bridge_error_small q a b j H (pw E W) m p hb h3 (le_trans lB hpr))
+    (by ipra_le! with [hEm, mul_le_mul_right E (source_mass_positive (Γ := Γ) g.source x)])
+    (bridge_error_small q a b j H (pw E W) m p hb h3 (le_trans (le_trans (level_bridge q b E W m) hr) hpr))
     (pays (tailError q b) (m+two)) (class_error_small q b r m lC)) main
   unfold chainDen
   ipra_pos [source_mass_positive (Γ := Γ) g.source x, hE, unit_positive (Γ := Γ) p,

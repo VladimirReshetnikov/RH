@@ -16,6 +16,7 @@ open GaussianExponentialReference (unit_monotone)
 open RationalClosure (succ_le_two_pow)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
+local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
 
 /-- The two observation errors use one raw and Taylor sample precision. -/
 def observationCost (D Ct Cr : PTm n) : PTm n := two*D*(Ct+Cr)
@@ -37,16 +38,19 @@ theorem mul_unit_bound {x y a b c : PTm n}
     (e : Γ ⊢[PRAAx] a+b ≐ c) : Γ ⊢[PRAAx] le (x*y) (unit c) :=
   le_congr (.eqRefl _) ((pw_add two a b).eqSymm.eqTrans (unit_congr e)) (Common.mul_le_mul hx hy)
 
-private theorem add_unit_bound {x y a : PTm n}
-    (hx : Γ ⊢[PRAAx] le x (unit a)) (hy : Γ ⊢[PRAAx] le y (unit a)) :
-    Γ ⊢[PRAAx] le (x+y) (unit (succ a)) := by
-  have sum : Γ ⊢[PRAAx] unit a+unit a ≐ unit a*two := by ipra_ring
-  exact le_congr (.eqRefl _) (sum.eqTrans (pw_succ two a).eqSymm) (Common.add_le_add hx hy)
+private theorem mul_unit_le (c : PTm n) {x y a b : PTm n}
+    (hx : Γ ⊢[PRAAx] le x (unit a)) (hy : Γ ⊢[PRAAx] le y (unit b))
+    (e : Γ ⊢[PRAAx] a+b ≐ c) : Γ ⊢[PRAAx] le (x*y) (unit c) :=
+  mul_unit_bound hx hy e
 
-private theorem lower_constant (a b : ℕ) (L : PTm n)
-    (hab : Γ ⊢[PRAAx] le (num a) (num (2^b))) (hb : Γ ⊢[PRAAx] le (num b) L) :
-    Γ ⊢[PRAAx] le (num a) (unit L) :=
-  le_trans (le_congr (.eqRefl _) (pw_numeral 2 b).eqSymm hab) (unit_monotone hb)
+private theorem add_unit_up (c d : PTm n) {x y a b : PTm n}
+    (hx : Γ ⊢[PRAAx] le x (unit a)) (hy : Γ ⊢[PRAAx] le y (unit b))
+    (ha : Γ ⊢[PRAAx] le a c) (hb : Γ ⊢[PRAAx] le b c) (hc : Γ ⊢[PRAAx] le (succ c) d) :
+    Γ ⊢[PRAAx] le (x+y) (unit d) :=
+  le_trans (le_congr (.eqRefl _)
+      ((by ipra_ring : Γ ⊢[PRAAx] unit c+unit c ≐ unit c*two).eqTrans (pw_succ two c).eqSymm)
+      (Common.add_le_add (le_trans hx (unit_monotone ha)) (le_trans hy (unit_monotone hb))))
+    (unit_monotone hc)
 
 /-- On a dyadic refinement, the exact observation, mesh, clock and
 hyperbola terms each fit one quarter of the requested dyadic tolerance. -/
@@ -64,100 +68,46 @@ theorem elementary_costs_paid (s L D X B Ct Cr M : PTm n)
       le (clockCost D X B*unit (s+two)) (unit (num 1024*L)) ⋏
       le (num 867*B*unit (s+two)) (num 256*unit (num 128*L)) := by
   have h32 : Γ ⊢[PRAAx] le (num 32) L := le_trans (le_add_left _ _) hs
-  have hL := le_trans (le_succ_self L) (succ_le_two_pow (Γ := Γ) L)
-  have hTarget : Γ ⊢[PRAAx] le (unit (s+two)) (unit L) :=
-    unit_monotone (le_trans (add_le_add_left s (le_of_eq_add (d := num 30) (by ipra_ring))) hs)
-  have hTwo : Γ ⊢[PRAAx] le two (unit L) :=
-    lower_constant 2 1 L (le_refl _) (le_trans (Common.one_le_succ (num 31)) h32)
-  have h4 : Γ ⊢[PRAAx] le (num 4) (unit L) :=
-    lower_constant 4 2 L (le_refl _) (le_trans
-      (le_of_eq_add (d := num 30) (by ipra_ring)) h32)
-  have h9 : Γ ⊢[PRAAx] le (num 9) (unit L) :=
-    lower_constant 9 4 L (le_of_eq_add (d := num 7) (by ipra_ring))
-      (le_trans (le_of_eq_add (d := num 28) (by ipra_ring)) h32)
-  have h32Unit : Γ ⊢[PRAAx] le (num 32) (unit L) :=
-    lower_constant 32 5 L (le_refl _) (le_trans
-      (le_of_eq_add (d := num 27) (by ipra_ring)) h32)
-  have h867 : Γ ⊢[PRAAx] le (num 867) (unit L) :=
-    lower_constant 867 10 L (le_of_eq_add (d := num 157) (by ipra_ring))
-      (le_trans (le_of_eq_add (d := num 22) (by ipra_ring)) h32)
-  have obsCore : Γ ⊢[PRAAx] le (D*(Ct+Cr)) (unit (num 6*L)) :=
-    mul_unit_bound hDhi hObs (by ipra_ring)
-  have obs : Γ ⊢[PRAAx] le (observationCost D Ct Cr*unit (s+two)) (unit (num 8*L)) := by
-    have first := mul_unit_bound hTwo obsCore (show Γ ⊢[PRAAx] L+num 6*L ≐ num 7*L by ipra_ring)
-    have next := mul_unit_bound first hTarget (show Γ ⊢[PRAAx] num 7*L+L ≐ num 8*L by ipra_ring)
-    exact le_congr (by dsimp only [observationCost]; ipra_ring) (.eqRefl _) next
-  have hB512 : Γ ⊢[PRAAx] le B (num 512*unit L) :=
-    le_trans hB (Common.mul_le_mul (le_of_eq_add (d := num 255) (by ipra_ring)) hL)
-  have hB9 : Γ ⊢[PRAAx] le B (unit (L+num 9)) := by
-    have eq : Γ ⊢[PRAAx] unit (L+num 9) ≐ unit L*num 512 := pw_add_numeral 2 9 L
-    exact le_congr (.eqRefl _) ((mul_comm _ _).eqTrans eq.eqSymm) hB512
-  have hB2 : Γ ⊢[PRAAx] le B (unit (num 2*L)) :=
-    le_trans hB9 (unit_monotone (le_congr (.eqRefl _) (by ipra_ring)
-      (add_le_add_left L (le_trans (le_of_eq_add (d := num 23) (by ipra_ring)) h32))))
-  have Bsquare : Γ ⊢[PRAAx] le (B*B) (unit (num 2*L+num 18)) :=
-    mul_unit_bound hB9 hB9 (by ipra_ring)
-  have stepSquare : Γ ⊢[PRAAx] le (num 32*(B*B)) (unit (num 2*L+num 23)) :=
-    mul_unit_bound (le_congr (.eqRefl _) (pw_numeral 2 5).eqSymm (le_refl _)) Bsquare (by ipra_ring)
-  have bigMesh : Γ ⊢[PRAAx] le (meshCost B M) (unit (num 3*L)) := by
-    have hM' : Γ ⊢[PRAAx] le M (unit (num 2*L+num 23)) :=
-      le_trans hM (unit_monotone (le_of_eq_add (d := L+num 23) (by ipra_ring)))
-    have mid : Γ ⊢[PRAAx] le (meshCost B M) (unit (num 2*L+num 24)) :=
-      le_congr (.eqRefl _) (unit_congr (by ipra_ring)) (add_unit_bound hM' stepSquare)
-    exact le_trans mid (unit_monotone (le_congr (.eqRefl _) (by ipra_ring)
-      (add_le_add_left (num 2*L) (le_trans (le_of_eq_add (d := num 8) (by ipra_ring)) h32))))
-  have mesh := le_trans (mul_unit_bound bigMesh hTarget
-    (show Γ ⊢[PRAAx] num 3*L+L ≐ num 4*L by ipra_ring)) hDlo
-  have rectCore : Γ ⊢[PRAAx] le (num 867*B) (unit (num 3*L)) :=
-    mul_unit_bound h867 hB2 (by ipra_ring)
-  have rectUnit : Γ ⊢[PRAAx] le (unit (num 4*L)) (unit (num 128*L)) :=
-    unit_monotone (le_of_eq_add (d := num 124*L) (by ipra_ring))
-  have rect : Γ ⊢[PRAAx] le (num 867*B*unit (s+two)) (num 256*unit (num 128*L)) :=
-    le_trans (mul_unit_bound rectCore hTarget (by ipra_ring))
-      (le_trans rectUnit (le_of_eq_add (d := num 255*unit (num 128*L)) (by ipra_ring)))
-  have succX : Γ ⊢[PRAAx] le (succ X) (unit (num 258*L)) := by
-    have more : Γ ⊢[PRAAx] le (X+one) (unit (succ (num 257*L))) :=
-      add_unit_bound hX (GaussianCoefficientNameBounds.unit_positive _)
-    exact le_congr (by ipra_ring) (.eqRefl _)
-      (le_trans more (unit_monotone (le_congr (by ipra_ring) (by ipra_ring)
-        (add_le_add_left (num 257*L) (le_trans (Common.one_le_succ (num 31)) h32)))))
-  have inputLog : Γ ⊢[PRAAx] le (B*sampleCost) (unit (num 3*L)) :=
-    mul_unit_bound hB2 hSample (by ipra_ring)
-  have row : Γ ⊢[PRAAx] le (succ X*(B*sampleCost)) (unit (num 261*L)) :=
-    mul_unit_bound succX inputLog (by ipra_ring)
-  have h9' : Γ ⊢[PRAAx] le (num 9) (unit (num 261*L)) :=
-    le_trans h9 (unit_monotone (le_of_eq_add (d := num 260*L) (by ipra_ring)))
-  have payRow : Γ ⊢[PRAAx] le (succ X*(B*sampleCost)+num 9) (unit (num 262*L)) :=
-    le_trans (add_unit_bound row h9') (unit_monotone (le_congr (by ipra_ring) (by ipra_ring)
-      (add_le_add_left (num 261*L) (le_trans (Common.one_le_succ (num 31)) h32))))
-  have convolution : Γ ⊢[PRAAx] le (X*(succ X*(B*sampleCost)+num 9)) (unit (num 519*L)) :=
-    mul_unit_bound hX payRow (by ipra_ring)
-  have phaseA : Γ ⊢[PRAAx] le (num 32*D) (unit (num 6*L)) :=
-    mul_unit_bound h32Unit hDhi (by ipra_ring)
-  have small6 : Γ ⊢[PRAAx] le (num 6) (unit (num 2*L)) :=
-    le_trans (le_of_eq_add (d := num 3) (by ipra_ring))
-      (le_trans h9 (unit_monotone (le_of_eq_add (d := L) (by ipra_ring))))
-  have log : Γ ⊢[PRAAx] le (B+num 6) (unit (num 3*L)) :=
-    le_trans (add_unit_bound hB2 small6) (unit_monotone (le_congr (by ipra_ring) (by ipra_ring)
-      (add_le_add_left (num 2*L) (le_trans (Common.one_le_succ (num 31)) h32))))
-  have phaseB : Γ ⊢[PRAAx] le (num 4*(B+num 6)) (unit (num 4*L)) :=
-    mul_unit_bound h4 log (by ipra_ring)
-  have phaseLarge : Γ ⊢[PRAAx] le (num 32*D+num 4*(B+num 6)) (unit (num 519*L)) := by
-    have smaller := le_trans phaseB (unit_monotone
-      (le_of_eq_add (d := num 2*L) (by ipra_ring)) : Γ ⊢[PRAAx] le (unit (num 4*L)) (unit (num 6*L)))
-    have phase : Γ ⊢[PRAAx] le (num 32*D+num 4*(B+num 6)) (unit (num 7*L)) :=
-      le_trans (add_unit_bound phaseA smaller) (unit_monotone
-        (le_congr (by ipra_ring) (by ipra_ring)
-          (add_le_add_left (num 6*L) (le_trans (Common.one_le_succ (num 31)) h32))))
-    exact le_trans phase (unit_monotone (le_of_eq_add (d := num 512*L) (by ipra_ring)))
+  have h1 : Γ ⊢[PRAAx] le one L := by ipra_le sl h32 + 31
+  have hL : Γ ⊢[PRAAx] le L (pw two L) := le_trans (le_succ_self L) (succ_le_two_pow L)
+  have hTarget : Γ ⊢[PRAAx] le (unit (s+two)) (unit L) := unit_monotone (by ipra_le sl hs + 30)
+  have h1024 : Γ ⊢[PRAAx] le (num 1024) (unit L) :=
+    le_trans (le_congr (.eqRefl _) (pw_numeral 2 10).eqSymm (le_refl (num 1024))) (unit_monotone (by ipra_le sl h32 + 22))
+  have cap (m : PTm n) (hm : Γ ⊢[PRAAx] le m (num 1024)) : Γ ⊢[PRAAx] le m (unit L) := le_trans hm h1024
+  have obs : Γ ⊢[PRAAx] le (observationCost D Ct Cr*unit (s+two)) (unit (num 8*L)) :=
+    le_congr (by dsimp only [observationCost]; ipra_ring) (.eqRefl _)
+      (mul_unit_le (num 8*L) (mul_unit_le (num 7*L) (cap two (by ipra_le 1022))
+        (mul_unit_le (num 6*L) hDhi hObs (by ipra_ring)) (by ipra_ring)) hTarget (by ipra_ring))
+  have hB9 : Γ ⊢[PRAAx] le B (unit (L+num 9)) :=
+    le_congr (.eqRefl _) ((mul_comm _ _).eqTrans ((pw_add two L (num 9)).eqTrans (congrMul (.eqRefl _) (pw_numeral 2 9))).eqSymm)
+      (le_trans hB (by ipra_le 257 * sl hL + 255 * 𝔞 (pw two L)))
+  have hB2 : Γ ⊢[PRAAx] le B (unit (num 2*L)) := le_trans hB9 (unit_monotone (by ipra_le sl h32 + 23))
+  have stepSquare := mul_unit_le (num 2*L+num 23) (le_congr (.eqRefl _) (pw_numeral 2 5).eqSymm (le_refl (num 32)))
+    (mul_unit_le (num 2*L+num 18) hB9 hB9 (by ipra_ring)) (by ipra_ring)
+  have bigMesh : Γ ⊢[PRAAx] le (meshCost B M) (unit (num 3*L)) :=
+    add_unit_up (num 2*L+num 23) (num 3*L) hM stepSquare (by ipra_le 𝔞 L + 23) (le_refl _) (by ipra_le sl h32 + 8)
+  have mesh := le_trans (mul_unit_le (num 4*L) bigMesh hTarget (by ipra_ring)) hDlo
+  have hRect : Γ ⊢[PRAAx] le (num 867*B*unit (s+two)) (unit (num 128*L)) := le_trans (mul_unit_le (num 4*L)
+      (mul_unit_le (num 3*L) (cap (num 867) (by ipra_le 157)) hB2 (by ipra_ring)) hTarget (by ipra_ring))
+    (unit_monotone (by ipra_le 124 * 𝔞 L))
+  have rect : Γ ⊢[PRAAx] le (num 867*B*unit (s+two)) (num 256*unit (num 128*L)) := by
+    ipra_le sl hRect + 255 * 𝔞 (unit (num 128*L))
+  have succX : Γ ⊢[PRAAx] le (succ X) (unit (num 258*L)) :=
+    le_congr (succ_eq_add_one X).eqSymm (.eqRefl _)
+      (add_unit_up (num 257*L) (num 258*L) hX (GaussianCoefficientNameBounds.unit_positive _) (le_refl _) (zero_le _) (by ipra_le sl h1))
+  have row := mul_unit_le (num 261*L) succX (mul_unit_le (num 3*L) hB2 hSample (by ipra_ring)) (by ipra_ring)
+  have convolution := mul_unit_le (num 519*L) hX
+    (add_unit_up (num 261*L) (num 262*L) row (cap (num 9) (by ipra_le 1015)) (le_refl _) (by ipra_le 260 * 𝔞 L) (by ipra_le sl h1))
+    (by ipra_ring)
+  have phaseA := mul_unit_le (num 6*L) (cap (num 32) (by ipra_le 992)) hDhi (by ipra_ring)
+  have phaseB := mul_unit_le (num 4*L) (cap (num 4) (by ipra_le 1020))
+    (add_unit_up (num 2*L) (num 3*L) hB2 (cap (num 6) (by ipra_le 1018)) (le_refl _) (by ipra_le 𝔞 L) (by ipra_le sl h1))
+    (by ipra_ring)
+  have phase := add_unit_up (num 6*L) (num 7*L) phaseA phaseB (le_refl _) (by ipra_le 2 * 𝔞 L) (by ipra_le sl h1)
   have clockBound : Γ ⊢[PRAAx] le (clockCost D X B) (unit (num 520*L)) :=
-    le_trans (add_unit_bound phaseLarge convolution) (unit_monotone
-      (le_congr (by ipra_ring) (by ipra_ring)
-        (add_le_add_left (num 519*L) (le_trans (Common.one_le_succ (num 31)) h32))))
+    add_unit_up (num 519*L) (num 520*L) phase convolution (by ipra_le 512 * 𝔞 L) (le_refl _) (by ipra_le sl h1)
   have clock : Γ ⊢[PRAAx] le (clockCost D X B*unit (s+two)) (unit (num 1024*L)) :=
-    le_trans (mul_unit_bound clockBound hTarget
-    (show Γ ⊢[PRAAx] num 520*L+L ≐ num 521*L by ipra_ring))
-    (unit_monotone (le_of_eq_add (d := num 503*L) (by ipra_ring)))
+    le_trans (mul_unit_le (num 521*L) clockBound hTarget (by ipra_ring)) (unit_monotone (by ipra_le 503 * 𝔞 L))
   exact .andI obs (.andI mesh (.andI clock rect))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedRightCofinalCosts
