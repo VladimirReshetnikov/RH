@@ -74,39 +74,26 @@ theorem node_root_guard (J S L U R A x j : PTm n) (hS : Γ ⊢[PRAAx] le one S)
     (hA : Γ ⊢[PRAAx] le one A) (off : Γ ⊢[PRAAx] offSides J S L U R)
     (on : Γ ⊢[PRAAx] onContour A S L U x j) :
     Γ ⊢[PRAAx] rootNormGuard R (centered J x (A*S) j (A*U)) := by
-  refine .allI (.impI ?_)
-  let s (y : PTm n) : PTm (n+1) := Syn.shift y
-  let i : PTm (n+1) := var 0
-  let Δ := lt i (length (s R)) :: Γ.map Fm.shift
-  have hS' : Δ ⊢[PRAAx] le one (s S) := (Order.shift_one_le hS).wk
-  have hA' : Δ ⊢[PRAAx] le one (s A) := (Order.shift_one_le hA).wk
-  have avoid : Δ ⊢[PRAAx] (crossingBit (s J) (s S) (s L) (s U) (entry (s R) i) ≐ zero) ⋎
-      strictInterior (s J) (s S) (s L) (s U) (entry (s R) i) := .impE off.allOpen.wk Prf.hyp0
-  have on' : Δ ⊢[PRAAx] onContour (s A) (s S) (s L) (s U) (s x) (s j) := by
-    simpa only [s, Syn.shift, Fm.shift, subst_onContour] using on.shift.wk
-  simpa only [s, i, Δ, Syn.shift, subst_centered, PTm.subst_mul] using
-    node_clear (Γ := Δ) (s J) (s S) (s L) (s U) (entry (s R) i) (s A) (s x) (s j) hS' hA' avoid on'
+  unfold rootNormGuard
+  ipra_enter [hi] with [hS, hA, on] using [subst_onContour, subst_centered, PTm.subst_mul]
+  exact node_clear _ _ _ _ _ _ _ _ hS hA (Prf.impE off.allOpen.wk hi) on
 
 /-- A product of nonzero factors with a nonzero leading coefficient is nonzero. -/
 theorem value_positive (R leading z : PTm n) (hl : Γ ⊢[PRAAx] le one (normNumerator leading))
     (hg : Γ ⊢[PRAAx] rootNormGuard R z) :
     Γ ⊢[PRAAx] le one (normNumerator
       (GaussianRationalHorner.evaluate (rootPolynomial R (length R) leading) z)) := by
-  have hn : Γ ⊢[PRAAx] GaussianRationalLowerBounds.lower (product R (length R) z) one
-      (denominatorProduct R (length R) z (length R)) := root_product_lower R z hg
   have hDl := raw_den_positive (Γ := Γ) leading
-  have hDr : Γ ⊢[PRAAx] le one (denominatorProduct R (length R) z (length R)) :=
-    denominator_positive _ _ _ _
-  have out := product_lower leading (product R (length R) z) one (rawDen leading) one
-    (denominatorProduct R (length R) z (length R)) hDl hDr (lower_of_raw_norm leading hl) hn
-  have hp := norm_positive (qmul leading (product R (length R) z)) (one*one)
-    (rawDen leading*denominatorProduct R (length R) z (length R))
-    (positive_product _ _ (le_refl _) (le_refl _)) (positive_product _ _ hDl hDr) out
-  have he : Γ ⊢[PRAAx] GaussianRationalHorner.evaluate (rootPolynomial R (length R) leading) z ≐
-      qmul leading (product R (length R) z) :=
-    (GaussianRationalCoefficientScaling.evaluation_linearity _ leading z).eqTrans
-      (qmul_congr (.eqRefl _) (GaussianRationalReconstruction.product_evaluation R (length R) z))
-  exact le_congr (.eqRefl _) (normNumerator_congr he).eqSymm hp
+  have hDr := denominator_positive (Γ := Γ) R (length R) z (length R)
+  exact le_congr (.eqRefl _) (normNumerator_congr
+    ((GaussianRationalCoefficientScaling.evaluation_linearity _ leading z).eqTrans
+      (qmul_congr (.eqRefl _) (GaussianRationalReconstruction.product_evaluation R (length R) z)))).eqSymm
+    (norm_positive (qmul leading (product R (length R) z)) (one*one)
+      (rawDen leading*denominatorProduct R (length R) z (length R))
+      (positive_product _ _ (le_refl _) (le_refl _)) (positive_product _ _ hDl hDr)
+      (product_lower leading (product R (length R) z) one (rawDen leading) one
+        (denominatorProduct R (length R) z (length R)) hDl hDr (lower_of_raw_norm leading hl)
+        (root_product_lower R z hg)))
 
 /-- The exact root product does not vanish at a node on the contour. -/
 theorem node_value_positive (J S L U R A leading x j : PTm n) (hS : Γ ⊢[PRAAx] le one S)
@@ -126,22 +113,10 @@ theorem nonvanishing_h_of (J S L U R A leading a b m : PTm n) (hS : Γ ⊢[PRAAx
       onContour (Syn.shift A) (Syn.shift S) (Syn.shift L) (Syn.shift U) (Syn.shift a+var 0)
         (Syn.shift b))) :
     Γ ⊢[PRAAx] nonvanishingH J (A*S) (A*U) R (length R) leading a b m := by
-  refine .allI (.impI ?_)
-  let s (y : PTm n) : PTm (n+1) := Syn.shift y
-  let i : PTm (n+1) := var 0
-  let Δ := lt i (s m) :: Γ.map Fm.shift
-  have hS' : Δ ⊢[PRAAx] le one (s S) := (Order.shift_one_le hS).wk
-  have hA' : Δ ⊢[PRAAx] le one (s A) := (Order.shift_one_le hA).wk
-  have hl' : Δ ⊢[PRAAx] le one (normNumerator (s leading)) := by
-    simpa only [s, Syn.shift, GaussianRationalReciprocal.subst_normNumerator] using
-      (Order.shift_one_le hl).wk
-  have off' : Δ ⊢[PRAAx] offSides (s J) (s S) (s L) (s U) (s R) := by
-    simpa only [s, Syn.shift, Fm.shift, subst_offSides] using off.shift.wk
-  have here : Δ ⊢[PRAAx] onContour (s A) (s S) (s L) (s U) (s a+i) (s b) :=
-    .impE on.allOpen.wk Prf.hyp0
-  simpa only [s, i, Δ, Syn.shift, PTm.subst_mul, subst_length] using
-    node_value_positive (Γ := Δ) (s J) (s S) (s L) (s U) (s R) (s A) (s leading) (s a+i) (s b)
-      hS' hA' hl' off' here
+  unfold nonvanishingH
+  ipra_enter [hi] with [hS, hA, hl, off] using [GaussianRationalReciprocal.subst_normNumerator,
+    subst_offSides, PTm.subst_mul, subst_length]
+  exact node_value_positive _ _ _ _ _ _ _ _ _ hS hA hl off (Prf.impE on.allOpen.wk hi)
 
 /-- A vertical side all of whose nodes are on the contour. -/
 theorem nonvanishing_v_of (J S L U R A leading a b m : PTm n) (hS : Γ ⊢[PRAAx] le one S)
@@ -151,29 +126,16 @@ theorem nonvanishing_v_of (J S L U R A leading a b m : PTm n) (hS : Γ ⊢[PRAAx
       onContour (Syn.shift A) (Syn.shift S) (Syn.shift L) (Syn.shift U) (Syn.shift b)
         (Syn.shift a+var 0))) :
     Γ ⊢[PRAAx] nonvanishingV J (A*S) (A*U) R (length R) leading a b m := by
-  refine .allI (.impI ?_)
-  let s (y : PTm n) : PTm (n+1) := Syn.shift y
-  let i : PTm (n+1) := var 0
-  let Δ := lt i (s m) :: Γ.map Fm.shift
-  have hS' : Δ ⊢[PRAAx] le one (s S) := (Order.shift_one_le hS).wk
-  have hA' : Δ ⊢[PRAAx] le one (s A) := (Order.shift_one_le hA).wk
-  have hl' : Δ ⊢[PRAAx] le one (normNumerator (s leading)) := by
-    simpa only [s, Syn.shift, GaussianRationalReciprocal.subst_normNumerator] using
-      (Order.shift_one_le hl).wk
-  have off' : Δ ⊢[PRAAx] offSides (s J) (s S) (s L) (s U) (s R) := by
-    simpa only [s, Syn.shift, Fm.shift, subst_offSides] using off.shift.wk
-  have here : Δ ⊢[PRAAx] onContour (s A) (s S) (s L) (s U) (s b) (s a+i) :=
-    .impE on.allOpen.wk Prf.hyp0
-  simpa only [s, i, Δ, Syn.shift, PTm.subst_mul, subst_length] using
-    node_value_positive (Γ := Δ) (s J) (s S) (s L) (s U) (s R) (s A) (s leading) (s b) (s a+i)
-      hS' hA' hl' off' here
+  unfold nonvanishingV
+  ipra_enter [hi] with [hS, hA, hl, off] using [GaussianRationalReciprocal.subst_normNumerator,
+    subst_offSides, PTm.subst_mul, subst_length]
+  exact node_value_positive _ _ _ _ _ _ _ _ _ hS hA hl off (Prf.impE on.allOpen.wk hi)
 
 /-- An index below `p ∸ q` added to `q` stays below `p`. -/
-theorem lt_of_lt_monus {i p q : PTm n} (h : Γ ⊢[PRAAx] lt i (monus p q)) : Γ ⊢[PRAAx] lt (q+i) p := by
-  refine .orE (le_total q p) ?_ ?_
-  · exact le_congr (add_succ q i) (eq_add_of_le Prf.hyp0).eqSymm (add_le_add_left q h.wk)
-  · have z : le p q :: Γ ⊢[PRAAx] monus p q ≐ zero := Prf.hyp0
-    exact not_succ_le_self i _ (le_trans (le_congr (.eqRefl _) z h.wk) (zero_le i))
+theorem lt_of_lt_monus {i p q : PTm n} (h : Γ ⊢[PRAAx] lt i (monus p q)) : Γ ⊢[PRAAx] lt (q+i) p :=
+  .orE (le_total q p)
+    (le_congr (add_succ q i) (eq_add_of_le Prf.hyp0).eqSymm (add_le_add_left q h.wk))
+    (not_succ_le_self i _ (le_trans (le_congr (.eqRefl _) Prf.hyp0 h.wk) (zero_le i)))
 
 theorem bottom_on (A S L U i : PTm n) (hi : Γ ⊢[PRAAx] lt i (rowCount (A*S) (A*L))) :
     Γ ⊢[PRAAx] onContour A S L U (A*L+i) zero :=
@@ -209,16 +171,9 @@ theorem bottom_nonvanishing (J S L U R A leading : PTm n) (hS : Γ ⊢[PRAAx] le
     (hA : Γ ⊢[PRAAx] le one A) (hl : Γ ⊢[PRAAx] le one (normNumerator leading))
     (off : Γ ⊢[PRAAx] offSides J S L U R) :
     Γ ⊢[PRAAx] nonvanishingH J (A*S) (A*U) R (length R) leading (A*L) zero (rowCount (A*S) (A*L)) := by
-  refine nonvanishing_h_of J S L U R A leading (A*L) zero (rowCount (A*S) (A*L)) hS hA hl off
-    (.allI (.impI ?_))
-  let s (y : PTm n) : PTm (n+1) := Syn.shift y
-  let i : PTm (n+1) := var 0
-  let Δ := lt i (s (rowCount (A*S) (A*L))) :: Γ.map Fm.shift
-  have live : Δ ⊢[PRAAx] lt i (rowCount (s A*s S) (s A*s L)) := by
-    simpa only [Δ, s, Syn.shift, subst_rowCount, PTm.subst_mul] using
-      (Prf.hyp0 : Δ ⊢[PRAAx] lt i (s (rowCount (A*S) (A*L))))
-  simpa only [s, i, Δ, Syn.shift, PTm.subst_mul, ConciseIPRA.PTm.subst_zero] using
-    bottom_on (Γ := Δ) (s A) (s S) (s L) (s U) i live
+  refine nonvanishing_h_of J S L U R A leading (A*L) zero (rowCount (A*S) (A*L)) hS hA hl off ?_
+  ipra_enter [live] using [subst_rowCount, PTm.subst_mul, ConciseIPRA.PTm.subst_zero]
+  exact bottom_on _ _ _ _ _ live
 
 theorem top_nonvanishing (J S L U R A leading : PTm n) (hS : Γ ⊢[PRAAx] le one S)
     (hA : Γ ⊢[PRAAx] le one A) (hl : Γ ⊢[PRAAx] le one (normNumerator leading))
@@ -226,15 +181,10 @@ theorem top_nonvanishing (J S L U R A leading : PTm n) (hS : Γ ⊢[PRAAx] le on
     Γ ⊢[PRAAx] nonvanishingH J (A*S) (A*U) R (length R) leading (A*L) (zero+two*(A*U))
       (rowCount (A*S) (A*L)) := by
   refine nonvanishing_h_of J S L U R A leading (A*L) (zero+two*(A*U)) (rowCount (A*S) (A*L)) hS hA hl
-    off (.allI (.impI ?_))
-  let s (y : PTm n) : PTm (n+1) := Syn.shift y
-  let i : PTm (n+1) := var 0
-  let Δ := lt i (s (rowCount (A*S) (A*L))) :: Γ.map Fm.shift
-  have live : Δ ⊢[PRAAx] lt i (rowCount (s A*s S) (s A*s L)) := by
-    simpa only [Δ, s, Syn.shift, subst_rowCount, PTm.subst_mul] using
-      (Prf.hyp0 : Δ ⊢[PRAAx] lt i (s (rowCount (A*S) (A*L))))
-  simpa only [s, i, Δ, Syn.shift, PTm.subst_mul, PTm.subst_add, two, one, ConciseIPRA.PTm.subst_succ,
-    ConciseIPRA.PTm.subst_zero] using top_on (Γ := Δ) (s A) (s S) (s L) (s U) i live
+    off ?_
+  ipra_enter [live] using [subst_rowCount, PTm.subst_mul, PTm.subst_add, two, one,
+    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+  exact top_on _ _ _ _ _ live
 
 theorem right_nonvanishing (J S L U R A leading : PTm n) (hS : Γ ⊢[PRAAx] le one S)
     (hL : Γ ⊢[PRAAx] le L (two*S)) (hA : Γ ⊢[PRAAx] le one A)
@@ -242,35 +192,19 @@ theorem right_nonvanishing (J S L U R A leading : PTm n) (hS : Γ ⊢[PRAAx] le 
     Γ ⊢[PRAAx] nonvanishingV J (A*S) (A*U) R (length R) leading zero (A*L+rowCount (A*S) (A*L))
       (two*(A*U)) := by
   refine nonvanishing_v_of J S L U R A leading zero (A*L+rowCount (A*S) (A*L)) (two*(A*U)) hS hA hl
-    off (.allI (.impI ?_))
-  let s (y : PTm n) : PTm (n+1) := Syn.shift y
-  let i : PTm (n+1) := var 0
-  let Δ := lt i (s (two*(A*U))) :: Γ.map Fm.shift
-  have live : Δ ⊢[PRAAx] lt i (two*(s A*s U)) := by
-    simpa only [Δ, s, Syn.shift, PTm.subst_mul, two, one, ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero] using (Prf.hyp0 : Δ ⊢[PRAAx] lt i (s (two*(A*U))))
-  have hLA : Δ ⊢[PRAAx] le (s A*s L) (two*(s A*s S)) := by
-    simpa only [s, Syn.shift, PTm.subst_mul, two, one, ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero] using (Order.shift_le (left_le_right A S L hL)).wk
-  simpa only [s, i, Δ, Syn.shift, PTm.subst_mul, PTm.subst_add, subst_rowCount,
-    ConciseIPRA.PTm.subst_zero] using right_on (Γ := Δ) (s A) (s S) (s L) (s U) i hLA live
+    off ?_
+  ipra_enter [live] with [hLA := left_le_right A S L hL] using [subst_rowCount, PTm.subst_mul,
+    PTm.subst_add, two, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+  exact right_on _ _ _ _ _ hLA live
 
 theorem left_nonvanishing (J S L U R A leading : PTm n) (hS : Γ ⊢[PRAAx] le one S)
     (hL : Γ ⊢[PRAAx] le L (two*S)) (hA : Γ ⊢[PRAAx] le one A)
     (hl : Γ ⊢[PRAAx] le one (normNumerator leading)) (off : Γ ⊢[PRAAx] offSides J S L U R) :
     Γ ⊢[PRAAx] nonvanishingV J (A*S) (A*U) R (length R) leading zero (A*L) (two*(A*U)) := by
-  refine nonvanishing_v_of J S L U R A leading zero (A*L) (two*(A*U)) hS hA hl off (.allI (.impI ?_))
-  let s (y : PTm n) : PTm (n+1) := Syn.shift y
-  let i : PTm (n+1) := var 0
-  let Δ := lt i (s (two*(A*U))) :: Γ.map Fm.shift
-  have live : Δ ⊢[PRAAx] lt i (two*(s A*s U)) := by
-    simpa only [Δ, s, Syn.shift, PTm.subst_mul, two, one, ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero] using (Prf.hyp0 : Δ ⊢[PRAAx] lt i (s (two*(A*U))))
-  have hLA : Δ ⊢[PRAAx] le (s A*s L) (two*(s A*s S)) := by
-    simpa only [s, Syn.shift, PTm.subst_mul, two, one, ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero] using (Order.shift_le (left_le_right A S L hL)).wk
-  simpa only [s, i, Δ, Syn.shift, PTm.subst_mul, ConciseIPRA.PTm.subst_zero] using
-    left_on (Γ := Δ) (s A) (s S) (s L) (s U) i hLA live
+  refine nonvanishing_v_of J S L U R A leading zero (A*L) (two*(A*U)) hS hA hl off ?_
+  ipra_enter [live] with [hLA := left_le_right A S L hL] using [PTm.subst_mul, two, one,
+    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+  exact left_on _ _ _ _ _ hLA live
 
 /-- **The exact root product does not vanish at the nodes of the contour**, if no root lies on a
 side line and the leading coefficient is not zero. -/

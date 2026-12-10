@@ -131,14 +131,14 @@ theorem horizontal_node_agrees (J S U Ru Rt A Pw x j ε D : PTm n) (hAS : Γ ⊢
     (h : Γ ⊢[PRAAx] distanceBounded (modelValue Ru Rt (centered J x (A*S) j (A*U)))
       (evaluate Pw (centered J x (A*S) j (A*U))) ε D) :
     Γ ⊢[PRAAx] distanceBounded (ap3 modelH x j (modelDatum J S U Ru Rt A))
-      (ap3 tableH x j (tableDatum Pw J zero (A*S) (A*U))) ε (D*(A*S)) := by
-  have hw : Γ ⊢[PRAAx] qmul (horizontalStep (A*S)) qone ≐ horizontalStep (A*S) :=
-    qmul_one_right _ (horizontal_step_canonical (A*S) hAS)
-  have m := (model_horizontal_at (Γ := Γ) J S U Ru Rt A x j).eqTrans (qmul_congr hw (.eqRefl _))
-  have tb := (table_horizontal_at (Γ := Γ) Pw J zero (A*S) (A*U) x j hAS).eqTrans
-    (qmul_congr (.eqRefl _) (evaluate_congr (.eqRefl Pw)
-      (centered_index_congr J (A*S) j (A*U) (zero_add x))))
-  exact distance_congr m.eqSymm tb.eqSymm (.eqRefl _) (.eqRefl _)
+      (ap3 tableH x j (tableDatum Pw J zero (A*S) (A*U))) ε (D*(A*S)) :=
+  distance_congr
+    ((model_horizontal_at J S U Ru Rt A x j).eqTrans
+      (qmul_congr (qmul_one_right _ (horizontal_step_canonical (A*S) hAS)) (.eqRefl _))).eqSymm
+    ((table_horizontal_at Pw J zero (A*S) (A*U) x j hAS).eqTrans
+      (qmul_congr (.eqRefl _) (evaluate_congr (.eqRefl Pw)
+        (centered_index_congr J (A*S) j (A*U) (zero_add x))))).eqSymm
+    (.eqRefl _) (.eqRefl _)
     (weighted_distance (horizontalStep (A*S)) _ _ ε D (A*S) hD hAS (horizontal_step_bounded (A*S) hAS) h)
 
 /-- The agreement of the two rows at one node of a vertical side. -/
@@ -147,14 +147,14 @@ theorem vertical_node_agrees (J S U Ru Rt A Pw x j ε D : PTm n) (hAS : Γ ⊢[P
     (h : Γ ⊢[PRAAx] distanceBounded (modelValue Ru Rt (centered J x (A*S) j (A*U)))
       (evaluate Pw (centered J x (A*S) j (A*U))) ε D) :
     Γ ⊢[PRAAx] distanceBounded (ap3 modelV j x (modelDatum J S U Ru Rt A))
-      (ap3 tableV j x (tableDatum Pw J zero (A*S) (A*U))) ε (D*(A*S)) := by
-  have hw : Γ ⊢[PRAAx] qmul (contourStep (A*S)) qone ≐ contourStep (A*S) :=
-    qmul_one_right _ (vertical_step_canonical (A*S) hAS)
-  have m := (model_vertical_at (Γ := Γ) J S U Ru Rt A x j).eqTrans (qmul_congr hw (.eqRefl _))
-  have tb := (table_vertical_at (Γ := Γ) Pw J zero (A*S) (A*U) x j hAS).eqTrans
-    (qmul_congr (.eqRefl _) (evaluate_congr (.eqRefl Pw)
-      (centered_index_congr J (A*S) j (A*U) (zero_add x))))
-  exact distance_congr m.eqSymm tb.eqSymm (.eqRefl _) (.eqRefl _)
+      (ap3 tableV j x (tableDatum Pw J zero (A*S) (A*U))) ε (D*(A*S)) :=
+  distance_congr
+    ((model_vertical_at J S U Ru Rt A x j).eqTrans
+      (qmul_congr (qmul_one_right _ (vertical_step_canonical (A*S) hAS)) (.eqRefl _))).eqSymm
+    ((table_vertical_at Pw J zero (A*S) (A*U) x j hAS).eqTrans
+      (qmul_congr (.eqRefl _) (evaluate_congr (.eqRefl Pw)
+        (centered_index_congr J (A*S) j (A*U) (zero_add x))))).eqSymm
+    (.eqRefl _) (.eqRefl _)
     (weighted_distance (contourStep (A*S)) _ _ ε D (A*S) hD hAS (vertical_step_bounded (A*S) hAS) h)
 
 /-- A pointwise agreement on a horizontal side gives the agreement of the rows. -/
@@ -163,22 +163,12 @@ theorem horizontal_agreement (J S U Ru Rt A Pw a b m ε D : PTm n) (hA : Γ ⊢[
     (h : Γ ⊢[PRAAx] pointwiseH J (A*S) (A*U) Ru Rt Pw a b m ε D) :
     Γ ⊢[PRAAx] nodesAgree modelH tableH a b (modelDatum J S U Ru Rt A)
       (tableDatum Pw J zero (A*S) (A*U)) m ε (D*(A*S)) := by
-  refine .allI (.impI ?_)
-  let s (y : PTm n) : PTm (n+1) := Syn.shift y
-  let i : PTm (n+1) := var 0
-  let Δ := lt i (s m) :: Γ.map Fm.shift
-  have hA' : Δ ⊢[PRAAx] le one (s A) := (Order.shift_one_le hA).wk
-  have hS' : Δ ⊢[PRAAx] le one (s S) := (Order.shift_one_le hS).wk
-  have hD' : Δ ⊢[PRAAx] le one (s D) := (Order.shift_one_le hD).wk
-  have raw := Prf.impE h.allOpen.wk (Prf.hyp0 : Δ ⊢[PRAAx] lt i (s m))
-  have here : Δ ⊢[PRAAx] distanceBounded
-      (modelValue (s Ru) (s Rt) (centered (s J) (s a+i) (s A*s S) (s b) (s A*s U)))
-      (evaluate (s Pw) (centered (s J) (s a+i) (s A*s S) (s b) (s A*s U))) (s ε) (s D) := by
-    simpa only [s, i, Δ, Syn.shift, PTm.subst_mul] using raw
-  simpa only [s, i, Δ, Syn.shift, PTm.subst_mul, subst_tableDatum, subst_pairT, subst_meshData,
-    subst_length, ConciseIPRA.PTm.subst_zero, modelDatum, datumOn] using
-    horizontal_node_agrees (Γ := Δ) (s J) (s S) (s U) (s Ru) (s Rt) (s A) (s Pw) (s a+i) (s b) (s ε)
-      (s D) (positive_product _ _ hA' hS') hD' here
+  unfold nodesAgree
+  ipra_enter [hi] with [hA, hS, hD] using [PTm.subst_mul, subst_tableDatum, subst_pairT,
+    subst_meshData, subst_length, ConciseIPRA.PTm.subst_zero, modelDatum, datumOn]
+  refine horizontal_node_agrees _ _ _ _ _ _ _ _ _ _ _ ?_ hD ?_
+  · ipra_pos
+  · simpa only [Syn.shift, PTm.subst_mul] using Prf.impE h.allOpen.wk hi
 
 /-- A pointwise agreement on a vertical side gives the agreement of the rows. -/
 theorem vertical_agreement (J S U Ru Rt A Pw a b m ε D : PTm n) (hA : Γ ⊢[PRAAx] le one A)
@@ -186,46 +176,29 @@ theorem vertical_agreement (J S U Ru Rt A Pw a b m ε D : PTm n) (hA : Γ ⊢[PR
     (h : Γ ⊢[PRAAx] pointwiseV J (A*S) (A*U) Ru Rt Pw a b m ε D) :
     Γ ⊢[PRAAx] nodesAgree modelV tableV a b (modelDatum J S U Ru Rt A)
       (tableDatum Pw J zero (A*S) (A*U)) m ε (D*(A*S)) := by
-  refine .allI (.impI ?_)
-  let s (y : PTm n) : PTm (n+1) := Syn.shift y
-  let i : PTm (n+1) := var 0
-  let Δ := lt i (s m) :: Γ.map Fm.shift
-  have hA' : Δ ⊢[PRAAx] le one (s A) := (Order.shift_one_le hA).wk
-  have hS' : Δ ⊢[PRAAx] le one (s S) := (Order.shift_one_le hS).wk
-  have hD' : Δ ⊢[PRAAx] le one (s D) := (Order.shift_one_le hD).wk
-  have raw := Prf.impE h.allOpen.wk (Prf.hyp0 : Δ ⊢[PRAAx] lt i (s m))
-  have here : Δ ⊢[PRAAx] distanceBounded
-      (modelValue (s Ru) (s Rt) (centered (s J) (s b) (s A*s S) (s a+i) (s A*s U)))
-      (evaluate (s Pw) (centered (s J) (s b) (s A*s S) (s a+i) (s A*s U))) (s ε) (s D) := by
-    simpa only [s, i, Δ, Syn.shift, PTm.subst_mul] using raw
-  simpa only [s, i, Δ, Syn.shift, PTm.subst_mul, subst_tableDatum, subst_pairT, subst_meshData,
-    subst_length, ConciseIPRA.PTm.subst_zero, modelDatum, datumOn] using
-    vertical_node_agrees (Γ := Δ) (s J) (s S) (s U) (s Ru) (s Rt) (s A) (s Pw) (s b) (s a+i) (s ε)
-      (s D) (positive_product _ _ hA' hS') hD' here
+  unfold nodesAgree
+  ipra_enter [hi] with [hA, hS, hD] using [PTm.subst_mul, subst_tableDatum, subst_pairT,
+    subst_meshData, subst_length, ConciseIPRA.PTm.subst_zero, modelDatum, datumOn]
+  refine vertical_node_agrees _ _ _ _ _ _ _ _ _ _ _ ?_ hD ?_
+  · ipra_pos
+  · simpa only [Syn.shift, PTm.subst_mul] using Prf.impE h.allOpen.wk hi
 
 /-! ## The perimeter payment -/
 
 /-- The width of the rectangle on the mesh `A` is `A` times the width on the mesh `1`. -/
 theorem width_scale (A S L : PTm n) (hL : Γ ⊢[PRAAx] le L (two*S)) :
-    Γ ⊢[PRAAx] widthOn A S L ≐ A*rowCount S L := by
-  have e : Γ ⊢[PRAAx] two*S ≐ L+monus (two*S) L := eq_add_of_le hL
-  have split : Γ ⊢[PRAAx] two*(A*S) ≐ A*monus (two*S) L+A*L :=
-    (by ipra_ring : Γ ⊢[PRAAx] two*(A*S) ≐ A*(two*S)).eqTrans
-      ((congrMul (.eqRefl A) e).eqTrans (by ipra_ring))
-  exact (congrMonus split (zero_add (A*L)).eqSymm).eqTrans
+    Γ ⊢[PRAAx] widthOn A S L ≐ A*rowCount S L :=
+  (congrMonus ((by ipra_ring : Γ ⊢[PRAAx] two*(A*S) ≐ A*(two*S)).eqTrans
+    ((congrMul (.eqRefl A) (eq_add_of_le hL)).eqTrans (by ipra_ring)))
+    (zero_add (A*L)).eqSymm).eqTrans
     ((monus_add_add (A*monus (two*S) L) zero (A*L)).eqTrans (monus_zero _))
 
 /-- The perimeter payment on the mesh `A` from its mesh-free form. -/
 theorem perimeter_payment (A S L U ε D δ T : PTm n) (hL : Γ ⊢[PRAAx] le L (two*S))
     (h : Γ ⊢[PRAAx] le ((ε*(two*(rowCount S L+two*U)))*T) (δ*(D*S))) :
     Γ ⊢[PRAAx] le ((ε*(two*(widthOn A S L+heightOn A U)))*T) (δ*(D*(A*S))) := by
-  have lhs : Γ ⊢[PRAAx] A*((ε*(two*(rowCount S L+two*U)))*T) ≐
-      (ε*(two*(widthOn A S L+heightOn A U)))*T :=
-    (by ipra_ring : Γ ⊢[PRAAx] A*((ε*(two*(rowCount S L+two*U)))*T) ≐
-      (ε*(two*(A*rowCount S L+two*(A*U))))*T).eqTrans
-      (congrMul (congrMul (.eqRefl ε) (congrMul (.eqRefl two)
-        (congrAdd (width_scale A S L hL).eqSymm (.eqRefl _)))) (.eqRefl T))
-  exact le_congr lhs (by ipra_ring) (mul_le_mul_left A h)
+  have hw := width_scale A S L hL
+  ipra_le!
 
 /-- **The pole contradiction in contour form, from a pointwise agreement.** Two lists of roots with
 different numbers of entries inside the rectangle, and a polynomial window germ `Pw` with
@@ -268,7 +241,7 @@ theorem contour_pole_contradiction_pointwise
   have hA := joint_mesh_positive (Γ := Γ) F Ru Rt hF
   exact contour_pole_contradiction J S L U Rheight Ru Rt F H Q N t z T Pw d Ld M K e₂ ε
     (D*(jointMesh F Ru Rt*S)) δ φ hS hL hU hF hT offU offT capsU capsT hN hM hm hp differ hP hLd cap
-    hc hhalf room pay (positive_product _ _ hD (positive_product _ _ hA hS))
+    hc hhalf room pay (by ipra_pos)
     (horizontal_agreement J S U Ru Rt (jointMesh F Ru Rt) Pw _ _ _ ε D hA hS hD bottom)
     (horizontal_agreement J S U Ru Rt (jointMesh F Ru Rt) Pw _ _ _ ε D hA hS hD top)
     (vertical_agreement J S U Ru Rt (jointMesh F Ru Rt) Pw _ _ _ ε D hA hS hD right)
