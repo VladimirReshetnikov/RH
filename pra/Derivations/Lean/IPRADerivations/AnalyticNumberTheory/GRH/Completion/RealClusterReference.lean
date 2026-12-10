@@ -79,28 +79,22 @@ theorem real_sign_cluster_of_reference (Ru Rt x k X K b κ Q Kn kn m₁ m₂ ε 
     (budget : Γ ⊢[PRAAx] lt
       ((ε*Q+((Kn*m₁+kn*m₂)*Q+two*m₂)*T+two*m₂*Bt)*D+rightCount Ru (length Ru) x*E*T)
       (G*(T*D))) :
-    Γ ⊢[PRAAx] φ := by
-  have hTQ : Γ ⊢[PRAAx] le one (T*Q) := positive_product T Q hT hQ
-  have split := reference_model_split_of_lower K b κ (naturalPoint Q) Ru Rt x one m₂ (le_refl one)
-    hm₂ (lower_reflect qone x one m₂ l1)
-  have agree' := distance_radius_mono _ _ ε T (ε*Q) (T*Q) hT hTQ
-    (le_of_eq_add (d := zero) (by ipra_ring))
-    (distance_congr (.eqRefl X) split (.eqRefl ε) (.eqRefl T) agree)
-  have regular' := bounded_radius_mono _ ((Kn*m₁+kn*m₂)*Q+two*m₂) Q
-    (((Kn*m₁+kn*m₂)*Q+two*m₂)*T) (T*Q) hQ hTQ (le_of_eq_add (d := zero) (by ipra_ring))
-    (regular_bounded K b κ Q x Kn kn m₁ m₂ hQ hm₁ hm₂ lx l1 lb hK hκ)
-  have twisted' := bounded_radius_mono _ Bt T (Bt*Q) (T*Q) hT hTQ
-    (le_of_eq_add (d := zero) (by ipra_ring)) twisted
-  have budget' : Γ ⊢[PRAAx] lt
-      (((ε*Q+((Kn*m₁+kn*m₂)*Q+two*m₂)*T)*Q+two*m₂*(Bt*Q))*D+
-        one*(rightCount Ru (length Ru) x*E)*(T*Q))
-      (one*G*((T*Q)*D)) :=
-    lt_congr (by ipra_ring) (by ipra_ring) (Order.mul_lt_mul_right hQ budget)
-  exact real_sign_cluster_roots Ru Rt x k X (regular K b κ (naturalPoint Q) x)
+    Γ ⊢[PRAAx] φ :=
+  let hTQ : Γ ⊢[PRAAx] le one (T*Q) := positive_product T Q hT hQ
+  real_sign_cluster_roots Ru Rt x k X (regular K b κ (naturalPoint Q) x)
     (factor (naturalPoint Q) x) (ε*Q) (((Kn*m₁+kn*m₂)*Q+two*m₂)*T) (Bt*Q) (T*Q) (two*m₂) one Q G D E
-    φ hTQ hQ hD hE hk window agree' regular'
+    φ hTQ hQ hD hE hk window
+    (distance_radius_mono _ _ ε T (ε*Q) (T*Q) hT hTQ (by ipra_le 0)
+      (distance_congr (.eqRefl X)
+        (reference_model_split_of_lower K b κ (naturalPoint Q) Ru Rt x one m₂ (le_refl one) hm₂
+          (lower_reflect qone x one m₂ l1))
+        (.eqRefl ε) (.eqRefl T) agree))
+    (bounded_radius_mono _ ((Kn*m₁+kn*m₂)*Q+two*m₂) Q (((Kn*m₁+kn*m₂)*Q+two*m₂)*T) (T*Q) hQ hTQ
+      (by ipra_le 0) (regular_bounded K b κ Q x Kn kn m₁ m₂ hQ hm₁ hm₂ lx l1 lb hK hκ))
     (factor_positive Q x m₂ hQ hm₂ hxc px lx p1 l1) (factor_upper Q x m₂ hQ hm₂ lx l1)
-    (factor_lower Q x m₂ hQ hm₂ hxc px lx p1 l1) hpos cone close sep twisted' budget'
+    (factor_lower Q x m₂ hQ hm₂ hxc px lx p1 l1) hpos cone close sep
+    (bounded_radius_mono _ Bt T (Bt*Q) (T*Q) hT hTQ (by ipra_le 0) twisted)
+    (lt_congr (by ipra_ring) (by ipra_ring) (Order.mul_lt_mul_right hQ budget))
 
 /-- **The real sign test for the reference model at a point to the right of the rightmost
 untwisted root.** `Ru` has `N + 1` entries and `k = rightmost Ru N`; no untwisted root is
@@ -121,26 +115,22 @@ theorem real_sign_rightmost_of_reference (Ru Rt x N X K b κ Q Kn kn m₁ m₂ �
     (close : Γ ⊢[PRAAx] realWithin (qsub x (entry Ru (rightmost Ru N))) G)
     (twisted : Γ ⊢[PRAAx] bounded (rootSum Rt (length Rt) x) Bt T)
     (budget : Γ ⊢[PRAAx] lt (ε*Q+((Kn*m₁+kn*m₂)*Q+two*m₂)*T+two*m₂*Bt) (G*T)) :
-    Γ ⊢[PRAAx] φ := by
-  have hTQ : Γ ⊢[PRAAx] le one (T*Q) := positive_product T Q hT hQ
-  have split := reference_model_split_of_lower K b κ (naturalPoint Q) Ru Rt x one m₂ (le_refl one)
-    hm₂ (lower_reflect qone x one m₂ l1)
-  have agree' := distance_radius_mono _ _ ε T (ε*Q) (T*Q) hT hTQ
-    (le_of_eq_add (d := zero) (by ipra_ring))
-    (distance_congr (.eqRefl X) split (.eqRefl ε) (.eqRefl T) agree)
-  have regular' := bounded_radius_mono _ ((Kn*m₁+kn*m₂)*Q+two*m₂) Q
-    (((Kn*m₁+kn*m₂)*Q+two*m₂)*T) (T*Q) hQ hTQ (le_of_eq_add (d := zero) (by ipra_ring))
-    (regular_bounded K b κ Q x Kn kn m₁ m₂ hQ hm₁ hm₂ lx l1 lb hK hκ)
-  have twisted' := bounded_radius_mono _ Bt T (Bt*Q) (T*Q) hT hTQ
-    (le_of_eq_add (d := zero) (by ipra_ring)) twisted
-  have budget' : Γ ⊢[PRAAx] lt
-      ((ε*Q+((Kn*m₁+kn*m₂)*Q+two*m₂)*T)*Q+two*m₂*(Bt*Q)) (one*G*(T*Q)) :=
-    lt_congr (by ipra_ring) (by ipra_ring) (Order.mul_lt_mul_right hQ budget)
-  exact real_sign_rightmost Ru Rt x N X (regular K b κ (naturalPoint Q) x)
+    Γ ⊢[PRAAx] φ :=
+  let hTQ : Γ ⊢[PRAAx] le one (T*Q) := positive_product T Q hT hQ
+  real_sign_rightmost Ru Rt x N X (regular K b κ (naturalPoint Q) x)
     (factor (naturalPoint Q) x) (ε*Q) (((Kn*m₁+kn*m₂)*Q+two*m₂)*T) (Bt*Q) (T*Q) (two*m₂) one Q G φ
-    hTQ hQ hN window agree' regular'
+    hTQ hQ hN window
+    (distance_radius_mono _ _ ε T (ε*Q) (T*Q) hT hTQ (by ipra_le 0)
+      (distance_congr (.eqRefl X)
+        (reference_model_split_of_lower K b κ (naturalPoint Q) Ru Rt x one m₂ (le_refl one) hm₂
+          (lower_reflect qone x one m₂ l1))
+        (.eqRefl ε) (.eqRefl T) agree))
+    (bounded_radius_mono _ ((Kn*m₁+kn*m₂)*Q+two*m₂) Q (((Kn*m₁+kn*m₂)*Q+two*m₂)*T) (T*Q) hQ hTQ
+      (by ipra_le 0) (regular_bounded K b κ Q x Kn kn m₁ m₂ hQ hm₁ hm₂ lx l1 lb hK hκ))
     (factor_positive Q x m₂ hQ hm₂ hxc px lx p1 l1) (factor_upper Q x m₂ hQ hm₂ lx l1)
-    (factor_lower Q x m₂ hQ hm₂ hxc px lx p1 l1) hpos cone close twisted' budget'
+    (factor_lower Q x m₂ hQ hm₂ hxc px lx p1 l1) hpos cone close
+    (bounded_radius_mono _ Bt T (Bt*Q) (T*Q) hT hTQ (by ipra_le 0) twisted)
+    (lt_congr (by ipra_ring) (by ipra_ring) (Order.mul_lt_mul_right hQ budget))
 
 #print axioms real_sign_cluster_of_reference
 #print axioms real_sign_rightmost_of_reference

@@ -91,10 +91,8 @@ ipra_subst rightCount
 
 theorem right_at (R x i : PTm n) :
     Γ ⊢[PRAAx] inst2 rightBody i (pairT R x) ≐ rightBit (qsub x (entry R i)) := by
-  simp only [rightBody, inst2, subst_rightBit, subst_qsub, subst_entry, subst_fstT, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
   ipra_congr (rightBit (qsub (var 0) (entry (var 1) (var 2))) : PTm 3)
-    with [snd_pair _ _, fst_pair _ _, .eqRefl i] using [subst_rightBit]
+    with [snd_pair _ _, fst_pair _ _, .eqRefl (Γ := Γ) i] using [rightBody, inst2]
 
 /-- Every root other than `R_k` to the right of `x` is at distance at least `D/E` from `x`. -/
 def rightSeparated (R N x k D E : PTm n) : Fm PTm n :=
@@ -144,12 +142,9 @@ theorem cluster_row (R x i D E : PTm n) (hD : Γ ⊢[PRAAx] le one D) (hE : Γ �
 theorem cluster_rows (R N x k D E : PTm n) (hD : Γ ⊢[PRAAx] le one D) (hE : Γ ⊢[PRAAx] le one E)
     (sep : Γ ⊢[PRAAx] rightSeparated R N x k D E) :
     Γ ⊢[PRAAx] realRows rootBody rightBody N (pairT R x) (pairT R x) k E D := by
-  refine .allI (.impI (.impI ?_))
-  have h := cluster_row (Γ := neg (var 0 ≐ Syn.shift k) :: lt (var 0) (Syn.shift N) ::
-      Γ.map Fm.shift) (Syn.shift R) (Syn.shift x) (var 0) (Syn.shift D) (Syn.shift E)
-    (Order.shift_one_le hD).wk.wk (Order.shift_one_le hE).wk.wk
-    ((sep.allOpen.wk.wk.impE Prf.hyp1).impE Prf.hyp0)
-  simpa only [Syn.shift, subst_pairT] using h
+  ipra_enter [hi, hne] with [hD, hE]
+  exact cluster_row (Syn.shift R) (Syn.shift x) (var 0) (Syn.shift D) (Syn.shift E) hD hE
+    ((sep.allOpen.wk.wk.impE hi).impE hne)
 
 /-- **The real part of the root sum near a cluster.** If `re (x − R_k) > 0`,
 `|im (x − R_k)| ≤ re (x − R_k)`, `2·G·re (x − R_k) ≤ 1`, and every other root to the right of `x`

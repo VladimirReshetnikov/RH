@@ -77,27 +77,22 @@ theorem rightmost_bound (R K : PTm n) : Γ ⊢[PRAAx] le (rightmost R K) K :=
 
 /-- **The rightmost real part**: `re R_i ≤ re R_(rightmost R K)` for every `i ≤ K`. -/
 theorem rightmost_point (R K i : PTm n) (hi : Γ ⊢[PRAAx] le i K) :
-    Γ ⊢[PRAAx] rationalLE (fstT (entry R i)) (fstT (entry R (rightmost R K))) := by
-  have m := rationalLE_congr (key_at R (rightmost R K)) (key_at R i)
-    (RationalArgmin.selected_minimal keyF K i R hi)
-  have mm := rationalLE_congr (RationalAlgebra.negative_involution _)
-    (RationalAlgebra.negative_involution _) (RationalAlgebra.negative_antitone _ _ m)
-  exact RationalArgmin.transitive
+    Γ ⊢[PRAAx] rationalLE (fstT (entry R i)) (fstT (entry R (rightmost R K))) :=
+  RationalArgmin.transitive
     (RationalArgmin.eq_le (RationalArithmetic.recode_equal (fstT (entry R i))).eqSymm)
-    (RationalArgmin.transitive mm
+    (RationalArgmin.transitive
+      (rationalLE_congr (RationalAlgebra.negative_involution _) (RationalAlgebra.negative_involution _)
+        (RationalAlgebra.negative_antitone _ _
+          (rationalLE_congr (key_at R (rightmost R K)) (key_at R i)
+            (RationalArgmin.selected_minimal keyF K i R hi))))
       (RationalArgmin.eq_le (RationalArithmetic.recode_equal (fstT (entry R (rightmost R K))))))
 
 /-- `re (x − r) ≥ 0` gives `re r ≤ re x`. -/
 theorem order_of_difference_sign (x r : PTm n) (h : Γ ⊢[PRAAx] sign (fstT (qsub x r))) :
     Γ ⊢[PRAAx] rationalLE (fstT r) (fstT x) := by
-  have e1 : Γ ⊢[PRAAx] fstT (qsub x r) ≐
-      RationalArithmetic.add (fstT x) (fstT (qnegative r)) := fst_pair _ _
-  have e2 : Γ ⊢[PRAAx] fstT (qnegative r) ≐ RationalArithmetic.negative (fstT r) := fst_pair _ _
-  have hs := sign_congr (e1.eqTrans (RationalAlgebra.add_congr (.eqRefl (fstT x)) e2)) h
   have rep := ZT.toZ_eq (RationalRepresentations.represents_add (Γ := Γ) (fstT x)
     (RationalArithmetic.negative (fstT r)) _ _ _ _
     (RationalRepresentations.represents_self (fstT x)) (RationalArithmetic.negative_value (fstT r)))
-  have s := numerator_value _ hs
   apply RationalArgmin.of_zle
   apply PolynomialBisection.zle_scale_cancel
     (c := denominatorOf (RationalArithmetic.add (fstT x) (RationalArithmetic.negative (fstT r))))
@@ -106,22 +101,18 @@ theorem order_of_difference_sign (x r : PTm n) (h : Γ ⊢[PRAAx] sign (fstT (qs
     (RationalArithmetic.negative (fstT r))) * (denominatorOf (fstT x) * denominatorOf (fstT r))) ?_
   simp only [ZT.toZ_add, ZT.toZ_mul, ZT.toZ_neg, ZT.toZ_ofNat] at rep ⊢
   ipra_simps
-  linear_combination -rep - (𝔞 (denominatorOf (fstT x)) * 𝔞 (denominatorOf (fstT r))) * s
+  linear_combination -rep - (𝔞 (denominatorOf (fstT x)) * 𝔞 (denominatorOf (fstT r))) *
+    numerator_value _ (sign_congr ((fst_pair _ _).eqTrans (RationalAlgebra.add_congr (.eqRefl (fstT x))
+      (fst_pair _ _ : Γ ⊢[PRAAx] fstT (qnegative r) ≐ RationalArithmetic.negative (fstT r)))) h)
 
 /-- **Every root is to the left of a point to the right of the rightmost root.** -/
 theorem all_left_of_rightmost (R N K x : PTm n) (hN : Γ ⊢[PRAAx] le N (succ K))
     (hx : Γ ⊢[PRAAx] rationalLE (fstT (entry R (rightmost R K))) (fstT x)) :
     Γ ⊢[PRAAx] allLeft R N x := by
-  have hNs : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift N) (succ (Syn.shift K)) := by
-    simpa only [Syn.shift, ConciseIPRA.PTm.subst_succ] using Order.shift_le hN
-  have hxs : Γ.map Fm.shift ⊢[PRAAx] rationalLE
-      (fstT (entry (Syn.shift R) (rightmost (Syn.shift R) (Syn.shift K)))) (fstT (Syn.shift x)) := by
-    simpa only [Fm.shift, Syn.shift, RationalArgmin.subst_rationalLE, subst_fstT, subst_entry,
-      subst_rightmost] using hx.shift
-  refine .allI (.impI ?_)
+  ipra_enter [hi] with [hN, hx] using [RationalArgmin.subst_rationalLE]
   exact difference_sign (Syn.shift x) (entry (Syn.shift R) (var 0))
     (RationalArgmin.transitive (rightmost_point (Syn.shift R) (Syn.shift K) (var 0)
-      (Order.le_of_lt_succ (lt_of_lt_of_le Prf.hyp0 hNs.wk))) hxs.wk)
+      (Order.le_of_lt_succ (lt_of_lt_of_le hi hN))) hx)
 
 /-- **The real sign test at a point to the right of the rightmost untwisted root.** `Ru` has
 `K + 1` entries, `k = rightmost Ru K`; `re (x − Ru_k) > 0`, `|im (x − Ru_k)| ≤ re (x − Ru_k)` and
@@ -139,14 +130,13 @@ theorem real_sign_rightmost (Ru Rt x K X C c ε B Bt T cu cl cv G : PTm n) (φ :
     (close : Γ ⊢[PRAAx] realWithin (qsub x (entry Ru (rightmost Ru K))) G)
     (twisted : Γ ⊢[PRAAx] bounded (rootSum Rt (length Rt) x) Bt T)
     (budget : Γ ⊢[PRAAx] lt ((ε + B) * cv + cu * Bt) (cl * G * T)) :
-    Γ ⊢[PRAAx] φ := by
-  have hk : Γ ⊢[PRAAx] lt (rightmost Ru K) (length Ru) :=
-    lt_congr (.eqRefl _) hN.eqSymm (Order.lt_succ_of_le (rightmost_bound Ru K))
-  have left := all_left_of_rightmost Ru (length Ru) K x
-    (le_congr hN.eqSymm (.eqRefl _) (le_refl (succ K)))
-    (order_of_difference_sign x _ (sign_of_positive _ hpos))
-  exact real_sign_cluster_left Ru Rt x (rightmost Ru K) X C c ε B Bt T cu cl cv G φ hT hcv hk window
-    agree regular factor factorUpper factorLower hpos cone close left twisted budget
+    Γ ⊢[PRAAx] φ :=
+  real_sign_cluster_left Ru Rt x (rightmost Ru K) X C c ε B Bt T cu cl cv G φ hT hcv
+    (lt_congr (.eqRefl _) hN.eqSymm (Order.lt_succ_of_le (rightmost_bound Ru K))) window
+    agree regular factor factorUpper factorLower hpos cone close
+    (all_left_of_rightmost Ru (length Ru) K x (le_congr hN.eqSymm (.eqRefl _) (le_refl (succ K)))
+      (order_of_difference_sign x _ (sign_of_positive _ hpos)))
+    twisted budget
 
 #print axioms rightmost_point
 #print axioms all_left_of_rightmost

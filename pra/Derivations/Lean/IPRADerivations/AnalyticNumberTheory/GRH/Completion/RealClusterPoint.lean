@@ -61,41 +61,34 @@ theorem conditions_of_representation (q a E P G : PTm n) (hE : Γ ⊢[PRAAx] le 
     Γ ⊢[PRAAx] realPositive q ⋏ (inCone q ⋏ realWithin q G) := by
   have hs : Γ ⊢[PRAAx] sign (fstT q) := sign_of_value (fstT q) _ E P hE rep.andE₁ hre
   have s := numerator_value (fstT q) hs
-  have ra := ZT.toZ_eq rep.andE₁
-  have k1 : Γ ⊢[PRAAx] P * denominatorOf (fstT q) ≐ numerator (fstT q) * E := by
-    apply deriveNat
-    simp only [ZT.toZ_mul, ZT.toZ_ofNat] at ra
-    simp only [Q.mk_mul, map_mul]
-    rw [hre, s] at ra
-    linear_combination ra
-  have k2 : Γ ⊢[PRAAx] zabs (im a) * denominatorOf (sndT q) ≐ zabs (numeratorOf (sndT q)) * E :=
-    ((Foundations.GapDecision.zabs_mul _ _).eqTrans (congrMul (.eqRefl _) (Foundations.GapDecision.zabs_ofNat _))).eqSymm.eqTrans
-      ((zabs_congr (ZT.toZ_eq rep.andE₂)).eqTrans
-        ((Foundations.GapDecision.zabs_mul _ _).eqTrans (congrMul (.eqRefl _) (Foundations.GapDecision.zabs_ofNat _))))
   have hda := RationalArgmin.denominator_positive (Γ := Γ) (fstT q)
-  have hn : Γ ⊢[PRAAx] le one (numerator (fstT q)) := by
-    refine .orE (zero_or_succ (numerator (fstT q))) ?_ ?_
-    · have bad : (numerator (fstT q) ≐ zero) :: Γ ⊢[PRAAx] le one zero :=
-        le_congr (.eqRefl one)
-          (k1.wk.eqTrans ((congrMul Prf.hyp0 (.eqRefl E)).eqTrans (zero_mul E)))
-          (positive_product P _ hP hda).wk
-      exact succ_ne_zero' _ ((monus_zero one).eqSymm.eqTrans bad)
-    · exact le_congr (.eqRefl one) Prf.hyp0.eqSymm (zero_lt_succ _)
-  have hpos : Γ ⊢[PRAAx] realPositive q := by
-    have e := natEq (eq_add_of_le hs)
-    have hn' : Γ ⊢[PRAAx] le one (monus (numeratorOf (fstT q)).pos (numeratorOf (fstT q)).neg) := hn
-    show Γ ⊢[PRAAx] le (succ (numeratorOf (fstT q)).neg) (numeratorOf (fstT q)).pos
-    ipra_le sl hn' with e
+  have k1 : Γ ⊢[PRAAx] P * denominatorOf (fstT q) ≐ numerator (fstT q) * E := by
+    have ra := ZT.toZ_eq rep.andE₁
+    apply deriveNat; simp only [ZT.toZ_mul, ZT.toZ_ofNat] at ra
+    simp only [Q.mk_mul, map_mul]; rw [hre, s] at ra; linear_combination ra
+  have hn : Γ ⊢[PRAAx] le one (numerator (fstT q)) :=
+    .orE (zero_or_succ (numerator (fstT q)))
+      (succ_ne_zero' _ ((monus_zero one).eqSymm.eqTrans (le_congr (.eqRefl one)
+        (k1.wk.eqTrans ((congrMul Prf.hyp0 (.eqRefl E)).eqTrans (zero_mul E)))
+        (positive_product P _ hP hda).wk)))
+      (le_congr (.eqRefl one) Prf.hyp0.eqSymm (zero_lt_succ _))
   have K1 := natEq k1
-  have K2 := natEq k2
-  have within : Γ ⊢[PRAAx] realWithin q G := by
-    apply Common.mul_cancel_le hE
-    ipra_le 𝔞 (denominatorOf (fstT q)) * sl hclose with (𝔞 G + 𝔞 G) * K1
-  have cone : Γ ⊢[PRAAx] inCone q := by
-    apply Common.mul_cancel_le hE
-    ipra_le 𝔞 (denominatorOf (fstT q)) * 𝔞 (denominatorOf (sndT q)) * sl him
-      with 𝔞 (denominatorOf (fstT q)) * K2 - 𝔞 (denominatorOf (sndT q)) * K1
-  exact .andI hpos (.andI cone within)
+  have K2 := natEq (((Foundations.GapDecision.zabs_mul _ _).eqTrans
+    (congrMul (.eqRefl _) (Foundations.GapDecision.zabs_ofNat _))).eqSymm.eqTrans
+      ((zabs_congr (ZT.toZ_eq rep.andE₂)).eqTrans
+        ((Foundations.GapDecision.zabs_mul _ _).eqTrans
+          (congrMul (.eqRefl _) (Foundations.GapDecision.zabs_ofNat _)))))
+  exact .andI
+    (by
+      have e := natEq (eq_add_of_le hs)
+      have hn' : Γ ⊢[PRAAx] le one (monus (numeratorOf (fstT q)).pos (numeratorOf (fstT q)).neg) := hn
+      show Γ ⊢[PRAAx] le (succ (numeratorOf (fstT q)).neg) (numeratorOf (fstT q)).pos
+      ipra_le sl hn' with e)
+    (.andI
+      (Common.mul_cancel_le hE (by
+        ipra_le 𝔞 (denominatorOf (fstT q)) * 𝔞 (denominatorOf (sndT q)) * sl him with
+          𝔞 (denominatorOf (fstT q)) * K2 - 𝔞 (denominatorOf (sndT q)) * K1))
+      (Common.mul_cancel_le hE (by ipra_le 𝔞 (denominatorOf (fstT q)) * sl hclose with (𝔞 G + 𝔞 G) * K1)))
 
 /-- The point `re r + 1/(2G)`. -/
 def pointRight (r G : PTm n) : PTm n := qadd (embed (fstT r)) (ofGaussian oneCode (G + G))
@@ -119,26 +112,26 @@ theorem point_represents (r G : PTm n) (hG : Γ ⊢[PRAAx] le one G) :
           (scale (denominatorOf (sndT r) * (G + G)) (native (numeratorOf (fstT r))))
           (scale (denominatorOf (fstT r) * denominatorOf (sndT r)) oneCode))
         (scale (G + G) (rawGaussian r)))
-      (denominatorOf (fstT r) * (denominatorOf (sndT r) * (G + G))) := by
-  have hM : Γ ⊢[PRAAx] le one (G + G) := le_trans hG (le_add_right G G)
-  have hE : Γ ⊢[PRAAx] le one (denominatorOf (fstT r) * (denominatorOf (sndT r) * (G + G))) :=
+      (denominatorOf (fstT r) * (denominatorOf (sndT r) * (G + G))) :=
+  let hM : Γ ⊢[PRAAx] le one (G + G) := le_trans hG (le_add_right G G)
+  let hE : Γ ⊢[PRAAx] le one (denominatorOf (fstT r) * (denominatorOf (sndT r) * (G + G))) :=
     positive_product _ _ (RationalArgmin.denominator_positive _)
       (positive_product _ _ (RationalArgmin.denominator_positive _) hM)
-  have repE := represents_rescale (embed (fstT r)) _ _ (denominatorOf (sndT r) * (G + G))
-    (RationalGaussianEmbedding.embed_represents (Γ := Γ) (fstT r))
-  have repH := represents_congr (.eqRefl _) (GaussianRootAlgebra.equal_refl _)
-    (by ipra_ring : Γ ⊢[PRAAx] (G + G) * (denominatorOf (fstT r) * denominatorOf (sndT r)) ≐
-      denominatorOf (fstT r) * (denominatorOf (sndT r) * (G + G)))
-    (represents_rescale (ofGaussian oneCode (G + G)) oneCode (G + G)
-      (denominatorOf (fstT r) * denominatorOf (sndT r))
-      (GaussianRationalHorner.ofGaussian_represents oneCode (G + G) hM))
-  have repR := represents_congr (.eqRefl _) (GaussianRootAlgebra.equal_refl _)
-    (by ipra_ring : Γ ⊢[PRAAx] (denominatorOf (fstT r) * denominatorOf (sndT r)) * (G + G) ≐
-      denominatorOf (fstT r) * (denominatorOf (sndT r) * (G + G)))
-    (represents_rescale r (rawGaussian r) (denominatorOf (fstT r) * denominatorOf (sndT r)) (G + G)
-      (raw_represents r))
-  exact GaussianRationalMetric.qsub_represents _ _ _ _ _ hE
-    (GaussianRationalHorner.qadd_represents _ _ _ _ _ hE repE repH) repR
+  GaussianRationalMetric.qsub_represents _ _ _ _ _ hE
+    (GaussianRationalHorner.qadd_represents _ _ _ _ _ hE
+      (represents_rescale (embed (fstT r)) _ _ (denominatorOf (sndT r) * (G + G))
+        (RationalGaussianEmbedding.embed_represents (Γ := Γ) (fstT r)))
+      (represents_congr (.eqRefl _) (GaussianRootAlgebra.equal_refl _)
+        (by ipra_ring : Γ ⊢[PRAAx] (G + G) * (denominatorOf (fstT r) * denominatorOf (sndT r)) ≐
+          denominatorOf (fstT r) * (denominatorOf (sndT r) * (G + G)))
+        (represents_rescale (ofGaussian oneCode (G + G)) oneCode (G + G)
+          (denominatorOf (fstT r) * denominatorOf (sndT r))
+          (GaussianRationalHorner.ofGaussian_represents oneCode (G + G) hM))))
+    (represents_congr (.eqRefl _) (GaussianRootAlgebra.equal_refl _)
+      (by ipra_ring : Γ ⊢[PRAAx] (denominatorOf (fstT r) * denominatorOf (sndT r)) * (G + G) ≐
+        denominatorOf (fstT r) * (denominatorOf (sndT r) * (G + G)))
+      (represents_rescale r (rawGaussian r) (denominatorOf (fstT r) * denominatorOf (sndT r)) (G + G)
+        (raw_represents r)))
 
 /-- **The conditions at the point `re r + 1/(2G)`.** For `1 ≤ G` and `2·G·|im r| ≤ 1`, the value
 `q = pointRight r G − r` has `re q > 0`, `|im q| ≤ re q` and `2·G·re q ≤ 1`. -/
@@ -146,20 +139,16 @@ theorem point_conditions (r G : PTm n) (hG : Γ ⊢[PRAAx] le one G)
     (small : Γ ⊢[PRAAx] imaginarySmall r G) :
     Γ ⊢[PRAAx] realPositive (qsub (pointRight r G) r) ⋏
       (inCone (qsub (pointRight r G) r) ⋏ realWithin (qsub (pointRight r G) r) G) := by
-  have hP : Γ ⊢[PRAAx] le one (denominatorOf (fstT r) * denominatorOf (sndT r)) :=
-    positive_product _ _ (RationalArgmin.denominator_positive _)
-      (RationalArgmin.denominator_positive _)
-  have hE : Γ ⊢[PRAAx] le one (denominatorOf (fstT r) * (denominatorOf (sndT r) * (G + G))) :=
-    positive_product _ _ (RationalArgmin.denominator_positive _)
-      (positive_product _ _ (RationalArgmin.denominator_positive _)
-        (le_trans hG (le_add_right G G)))
-  refine conditions_of_representation _ _ _ (denominatorOf (fstT r) * denominatorOf (sndT r)) G hE hP
-    (point_represents r G hG) ?_ ?_ (le_of_eq_add (d := zero) (by ipra_ring))
+  refine conditions_of_representation _ _ _ (denominatorOf (fstT r) * denominatorOf (sndT r)) G
+    (positive_product _ _ (RationalArgmin.denominator_positive _)
+      (positive_product _ _ (RationalArgmin.denominator_positive _) (le_trans hG (le_add_right G G))))
+    (positive_product _ _ (RationalArgmin.denominator_positive _)
+      (RationalArgmin.denominator_positive _))
+    (point_represents r G hG) ?_ ?_ (by ipra_le 0)
   · simp only [GaussianRootAlgebra.re_sub, GaussianRootAlgebra.re_add, GaussianRootAlgebra.re_scale,
       GaussianRootAlgebra.re_one, native, rawGaussian, ComplexLogarithmRemainder.eval_re_code,
       ZT.toZ_mul, ZT.toZ_ofNat]
-    ipra_simps
-    ring
+    ipra_simps; ring
   · have value : ZT.toZ Γ (im (GaussianRootAlgebra.sub
         (ComplexLogarithmRemainder.add
           (scale (denominatorOf (sndT r) * (G + G)) (native (numeratorOf (fstT r))))
@@ -169,11 +158,11 @@ theorem point_conditions (r G : PTm n) (hG : Γ ⊢[PRAAx] le one G)
       simp only [GaussianRootAlgebra.im_sub, GaussianRootAlgebra.im_add, GaussianRootAlgebra.im_scale,
         GaussianRootAlgebra.im_one, native, rawGaussian, ComplexLogarithmRemainder.eval_im_code,
         ZT.toZ_mul, ZT.toZ_neg, ZT.toZ_ofNat]
-      ipra_simps
-      ring
-    have size := (zabs_congr value).eqTrans ((Foundations.GapDecision.zabs_neg _).eqTrans (Foundations.GapDecision.zabs_scale _ _))
-    exact le_congr (size.eqTrans (by ipra_ring)).eqSymm (by ipra_ring)
-      (mul_le_mul_right (denominatorOf (fstT r)) small)
+      ipra_simps; ring
+    exact le_congr
+      (((zabs_congr value).eqTrans ((Foundations.GapDecision.zabs_neg _).eqTrans
+        (Foundations.GapDecision.zabs_scale _ _))).eqTrans (by ipra_ring)).eqSymm
+      (by ipra_ring) (mul_le_mul_right (denominatorOf (fstT r)) small)
 
 /-- **The real sign test at the point `re Ru_k + 1/(2G)`, `k` the rightmost untwisted root.**
 `Ru` has `K + 1` entries; `2·G·|im Ru_k| ≤ 1`. No untwisted root is separated from the point. -/
@@ -190,9 +179,9 @@ theorem real_sign_rightmost_at (Ru Rt K X C c ε B Bt T cu cl cv G : PTm n) (φ 
     (twisted : Γ ⊢[PRAAx] bounded
       (rootSum Rt (length Rt) (pointRight (entry Ru (rightmost Ru K)) G)) Bt T)
     (budget : Γ ⊢[PRAAx] lt ((ε + B) * cv + cu * Bt) (cl * G * T)) :
-    Γ ⊢[PRAAx] φ := by
-  have conditions := point_conditions (entry Ru (rightmost Ru K)) G hG small
-  exact real_sign_rightmost Ru Rt (pointRight (entry Ru (rightmost Ru K)) G) K X C c ε B Bt T cu cl
+    Γ ⊢[PRAAx] φ :=
+  let conditions := point_conditions (entry Ru (rightmost Ru K)) G hG small
+  real_sign_rightmost Ru Rt (pointRight (entry Ru (rightmost Ru K)) G) K X C c ε B Bt T cu cl
     cv G φ hT hcv hN window agree regular factor factorUpper factorLower conditions.andE₁
     conditions.andE₂.andE₁ conditions.andE₂.andE₂ twisted budget
 

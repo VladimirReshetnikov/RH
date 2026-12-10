@@ -73,20 +73,17 @@ theorem sign_of_positive (q : PTm n) (h : Γ ⊢[PRAAx] realPositive q) :
 /-- `re q > 0` gives a numerator at least one. -/
 theorem numerator_positive (q : PTm n) (h : Γ ⊢[PRAAx] realPositive q) :
     Γ ⊢[PRAAx] le one (numerator (fstT q)) := by
-  have e := natEq (eq_add_of_le (sign_of_positive q h))
   show Γ ⊢[PRAAx] le one (monus (numeratorOf (fstT q)).pos (numeratorOf (fstT q)).neg)
-  ipra_le sl h with e
+  ipra_le sl h with natEq (eq_add_of_le (sign_of_positive q h))
 
 /-- The numerator of `|q|²` at the raw denominator, for `re q ≥ 0`. -/
 theorem norm_numerator_value (q : PTm n) (h : Γ ⊢[PRAAx] sign (fstT q)) :
     𝔞 (normNumerator q) = (𝔞 (numerator (fstT q)) * 𝔞 (denominatorOf (sndT q))) ^ 2 +
       (𝔞 (zabs (numeratorOf (sndT q))) * 𝔞 (denominatorOf (fstT q))) ^ 2 := by
-  have s := numerator_value (fstT q) h
   have i := zabs_sq (Γ := Γ) (numeratorOf (sndT q))
   simp only [Q.mk_mul, map_mul] at i
   simp only [normNumerator, rawGaussian, ComplexLogarithmRemainder.normSq_code, ZT.toZ_mul,
-    ZT.toZ_ofNat]
-  rw [s]
+    ZT.toZ_ofNat, numerator_value (fstT q) h]
   linear_combination -(𝔞 (denominatorOf (fstT q))) ^ 2 * i
 
 /-- A value on the real axis is in the cone. -/
@@ -97,13 +94,11 @@ theorem cone_of_axis (q : PTm n) (h : Γ ⊢[PRAAx] axis q) : Γ ⊢[PRAAx] inCo
 /-- The norm numerator is positive when `re q > 0`. -/
 theorem norm_positive (q : PTm n) (h : Γ ⊢[PRAAx] realPositive q) :
     Γ ⊢[PRAAx] le one (normNumerator q) := by
-  have nv := norm_numerator_value q (sign_of_positive q h)
-  have hX : Γ ⊢[PRAAx] le one (numerator (fstT q) * denominatorOf (sndT q)) :=
-    positive_product _ _ (numerator_positive q h) (RationalArgmin.denominator_positive _)
-  have big : Γ ⊢[PRAAx] le ((numerator (fstT q) * denominatorOf (sndT q)) *
-      (numerator (fstT q) * denominatorOf (sndT q))) (normNumerator q) := by
-    ipra_le (𝔞 (zabs (numeratorOf (sndT q))) * 𝔞 (denominatorOf (fstT q))) ^ 2 with nv
-  exact le_trans (positive_product _ _ hX hX) big
+  have hX := positive_product _ _ (numerator_positive q h)
+    (RationalArgmin.denominator_positive (sndT q))
+  exact le_trans (positive_product _ _ hX hX)
+    (by ipra_le (𝔞 (zabs (numeratorOf (sndT q))) * 𝔞 (denominatorOf (fstT q))) ^ 2
+      with norm_numerator_value q (sign_of_positive q h))
 
 /-- The cleared form of `G ≤ re (1/q)`: `G·|raw|² ≤ rawDen·re(raw)`. -/
 theorem cone_cleared (q G : PTm n) (hpos : Γ ⊢[PRAAx] realPositive q)
@@ -122,19 +117,19 @@ theorem cone_cleared (q G : PTm n) (hpos : Γ ⊢[PRAAx] realPositive q)
 theorem cone_reciprocal_lower (q G : PTm n) (hpos : Γ ⊢[PRAAx] realPositive q)
     (cone : Γ ⊢[PRAAx] inCone q) (close : Γ ⊢[PRAAx] realWithin q G) :
     Γ ⊢[PRAAx] rationalLE (natCode G) (fstT (reciprocal q)) := by
-  have s := numerator_value (fstT q) (sign_of_positive q hpos)
   have hN := norm_positive q hpos
   have e := natEq (eq_add_of_le (cone_cleared q G hpos cone close))
   refine RationalArithmetic.order_of_representations (natCode G) (fstT (reciprocal q)) (ZT.ofNat G) _
     one (normNumerator q) (natCode_represents G)
-    (GaussianRationalReciprocal.reciprocal_represents q hN).andE₁ (le_refl one) hN ?_
-  refine zle_of_toZ (monus (denominatorOf (fstT q) * denominatorOf (sndT q) *
-    (numerator (fstT q) * denominatorOf (sndT q))) (G * normNumerator q)) ?_
+    (GaussianRationalReciprocal.reciprocal_represents q hN).andE₁ (le_refl one) hN
+    (zle_of_toZ (monus (denominatorOf (fstT q) * denominatorOf (sndT q) *
+      (numerator (fstT q) * denominatorOf (sndT q))) (G * normNumerator q)) ?_)
   simp only [inverseNumerator, GaussianRootAlgebra.re_scale, GaussianRationalReciprocal.re_conjugate,
     rawGaussian, rawDen, ComplexLogarithmRemainder.eval_re_code, ZT.toZ_mul, ZT.toZ_ofNat]
   ipra_simps
-  linear_combination -e - (𝔞 (denominatorOf (fstT q)) * 𝔞 (denominatorOf (sndT q)) *
-    𝔞 (denominatorOf (sndT q))) * s
+  linear_combination -e -
+    (𝔞 (denominatorOf (fstT q)) * 𝔞 (denominatorOf (sndT q)) * 𝔞 (denominatorOf (sndT q))) *
+      numerator_value (fstT q) (sign_of_positive q hpos)
 
 #print axioms cone_reciprocal_lower
 #print axioms cone_of_axis
