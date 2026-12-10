@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.GaussianTaylorRows
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.QuadraticTaylorComputedApproximation
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorScheduledTable
+import IPRADerivations.Core.EvalTactics
 
 /-!
 # The literal descending quadratic table and its centered Horner value
@@ -42,11 +43,7 @@ ipra_subst scheduledTable [GaussianTaylorRows.subst_table, QuarticTaylorBudgets.
 
 theorem scheduled_table_at (q J k : PTm n) : Γ ⊢[PRAAx]
     ConciseIPRA.PTm.app scheduledTableF ![q,J,k] ≐ scheduledTable q J k := by
-  unfold scheduledTableF
-  refine (toPR_eq (Γ := Γ) (scheduledTable (var 0) (var 1) (var 2) : PTm 3) ![q,J,k]).eqTrans ?_
-  rw [subst_scheduledTable]
-  simp only [Syn.subst_var]
-  exact .eqRefl _
+  ipra_eval [scheduledTableF]
 
 theorem scheduled_length (q J k : PTm n) : Γ ⊢[PRAAx]
     length (scheduledTable q J k) ≐ termCountFor q J k :=

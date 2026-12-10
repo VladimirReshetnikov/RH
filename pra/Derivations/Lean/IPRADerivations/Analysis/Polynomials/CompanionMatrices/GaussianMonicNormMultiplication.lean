@@ -38,15 +38,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 private theorem resize_shape (G m a : PTm n) (h : Γ ⊢[PRAAx] rowShape G m a)
     (d : Γ ⊢[PRAAx] succ (pred m) ≐ m) : Γ ⊢[PRAAx] rowShape G (succ (pred m)) a := by
-  refine .allI (.impI ?_)
-  let E := lt (var 0) (Syn.shift (succ (pred m))) :: Γ.map Fm.shift
-  have hs : E ⊢[PRAAx] rowShape (Syn.shift G) (Syn.shift m) (Syn.shift a) := by
-    simpa only [E,Fm.shift,Syn.shift,subst_rowShape] using h.shift.wk
-  have eq : E ⊢[PRAAx] Syn.shift (succ (pred m)) ≐ Syn.shift m := d.shift.wk
-  simpa only [E,Syn.shift,subst_entry,GaussianPolynomialMonicCompanion.subst_rowShape,
-    ConciseIPRA.PTm.subst_succ] using
-    row_shape_at (Γ := E) (Syn.shift G) (Syn.shift m) (Syn.shift a) (var 0) hs
-      (lt_congr (.eqRefl _) eq Prf.hyp0)
+  ipra_enter [hi] with [h, d] using [subst_rowShape]
+  exact row_shape_at _ _ _ (var 0) h (lt_congr (.eqRefl _) d hi)
 
 private theorem specialize_product_weight (G H m a b x k : PTm n)
     (hG : Γ ⊢[PRAAx] rowShape G m a) (hH : Γ ⊢[PRAAx] rowShape H m b)
@@ -99,34 +92,14 @@ theorem product_remainder_matrix_cell (F G H m a b c x r j : PTm n)
       scalarDot D (column W L) L r₀ zero := by
     unfold scalarDot
     refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
-    ipra_enter [hin] with [mm := hm, gg := hG, hh := hH] using [subst_rowShape]
-    let Δ := lt (var 0) (Syn.shift L) :: Γ.map Fm.shift
-    let F' := Syn.shift F
-    let G' := Syn.shift G
-    let H' := Syn.shift H
-    let m' := Syn.shift m
-    let a' := Syn.shift a
-    let b' := Syn.shift b
-    let c' := Syn.shift c
-    let x' := Syn.shift x
-    let r' := Syn.shift r
-    let j' := Syn.shift j
-    let p' := pred m'
-    let L' := succ (p'+p')
-    let U' := GaussianBivariatePolynomialProduct.product G' H' p' p' a' b'
-    let W' := GaussianRationalPolynomialProduct.product (values G' m' x') (values H' m' x') p' p'
-    have kk : Δ ⊢[PRAAx] lt (var 0) L' := by
-      simpa only [Δ,L,L',p,p',m',Syn.shift,PTm.subst_add,PTm.subst_pred,ConciseIPRA.PTm.subst_succ] using
-        (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift L))
-    have e := specialize_product_weight (Γ := Δ) G' H' m' a' b' x' (var 0) gg hh (Common.pos_of_one_le mm).eqSymm kk
-    have rr := slot_range (Γ := Δ) m' r' (Order.shift_lt hr).wk
-    have low := weighted_term_at (Γ := Δ) F' m' c' x' L' j' (values U' L' x') (slot m' r') (var 0) rr kk
-    have high := weighted_term_at (Γ := Δ) F' m' c' x' L' j' W' (slot m' r') (var 0) rr kk
-    simpa only [Δ,p,L,U,W,D,r₀,F',G',H',m',a',b',c',x',r',j',p',L',U',W',Syn.shift,subst_scalarData,
-      subst_orbitTable,subst_column,subst_values,subst_slot,GaussianBivariatePolynomialProduct.subst_product,
-      GaussianRationalPolynomialProduct.subst_product,PTm.subst_add,PTm.subst_pred,
-      ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
-      low.eqTrans ((qmul_congr (.eqRefl _) e).eqTrans high.eqSymm)
+    ipra_enter [hin] with [mm := hm, gg := hG, hh := hH, hr] using [p, L, U, W, D, r₀,
+      subst_rowShape, subst_scalarData, subst_orbitTable, subst_column, subst_values, subst_slot,
+      GaussianBivariatePolynomialProduct.subst_product, GaussianRationalPolynomialProduct.subst_product]
+    have rr := slot_range _ _ hr
+    exact (weighted_term_at _ _ _ _ _ _ _ _ (var 0) rr hin).eqTrans
+      ((qmul_congr (.eqRefl _)
+        (specialize_product_weight _ _ _ _ _ _ (var 0) gg hh (Common.pos_of_one_le mm).eqSymm hin)).eqTrans
+        (weighted_term_at _ _ _ _ _ _ _ _ (var 0) rr hin).eqSymm)
   have middle := (weighted_cell F m c x L j (values U L x) r₀ (slot_range _ _ hr)).eqTrans
     (dot.eqTrans (weighted_cell F m c x L j W r₀ (slot_range _ _ hr)).eqSymm)
   exact (remainder_matrix_orbit F U m (a+b) c (p+p) x r j hm hF hU hr hj).eqTrans
@@ -146,40 +119,10 @@ theorem product_remainder_norm (F G H m a b c x : PTm n)
   let B := sourceMatrix F H m b c x
   have agree : Γ ⊢[PRAAx] scalarCellsEqual (productRemainderMatrix F G H m a b c x) (matrixProduct A B m) m := by
     unfold scalarCellsEqual scalarRowEqual
-    refine .allI (.impI (.allI (.impI ?_)))
-    let F' := Syn.shift (Syn.shift F)
-    let G' := Syn.shift (Syn.shift G)
-    let H' := Syn.shift (Syn.shift H)
-    let m' := Syn.shift (Syn.shift m)
-    let a' := Syn.shift (Syn.shift a)
-    let b' := Syn.shift (Syn.shift b)
-    let c' := Syn.shift (Syn.shift c)
-    let x' := Syn.shift (Syn.shift x)
-    let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-    let E := lt (var 0) m' :: Δ.map Fm.shift
-    have mm : E ⊢[PRAAx] le one m' := by
-      have ms : Δ ⊢[PRAAx] le one (Syn.shift m) := by simpa [Δ,Fm.shift,Syn.shift] using hm.shift.wk
-      simpa [E,m',Fm.shift,Syn.shift] using ms.shift.wk
-    have ff : E ⊢[PRAAx] rowShape F' m' c' := by
-      have fs : Δ ⊢[PRAAx] rowShape (Syn.shift F) (Syn.shift m) (Syn.shift c) := by
-        simpa only [Δ,Fm.shift,Syn.shift,subst_rowShape] using hF.shift.wk
-      simpa only [E,F',m',c',Fm.shift,Syn.shift,subst_rowShape] using fs.shift.wk
-    have gg : E ⊢[PRAAx] rowShape G' m' a' := by
-      have gs : Δ ⊢[PRAAx] rowShape (Syn.shift G) (Syn.shift m) (Syn.shift a) := by
-        simpa only [Δ,Fm.shift,Syn.shift,subst_rowShape] using hG.shift.wk
-      simpa only [E,G',m',a',Fm.shift,Syn.shift,subst_rowShape] using gs.shift.wk
-    have hh : E ⊢[PRAAx] rowShape H' m' b' := by
-      have hs : Δ ⊢[PRAAx] rowShape (Syn.shift H) (Syn.shift m) (Syn.shift b) := by
-        simpa only [Δ,Fm.shift,Syn.shift,subst_rowShape] using hH.shift.wk
-      simpa only [E,H',m',b',Fm.shift,Syn.shift,subst_rowShape] using hs.shift.wk
-    have ri : Δ ⊢[PRAAx] lt (var 0) (Syn.shift m) := Prf.hyp0
-    have rr : E ⊢[PRAAx] lt (var 1) m' := by
-      simpa only [E,m',Syn.shift,subst_lt,Syn.subst_var,Fin.succ_zero_eq_one] using (Order.shift_lt ri).wk
-    have e := product_remainder_matrix_cell (Γ := E) F' G' H' m' a' b' c' x' (var 1) (var 0)
-      mm ff gg hh rr Prf.hyp0
-    simpa only [E,Δ,A,B,F',G',H',m',a',b',c',x',Syn.shift,subst_cell,subst_productRemainderMatrix,
-      subst_sourceMatrix,subst_matrixProduct,Syn.subst_var,Fin.succ_zero_eq_one] using
-      equal_values_of_recode_equal _ _ (recode_congr e)
+    ipra_enter [hr, hj] with [hm, hF, hG, hH] using [A, B, subst_rowShape, subst_cell,
+      subst_productRemainderMatrix, subst_sourceMatrix, subst_matrixProduct]
+    exact equal_values_of_recode_equal _ _ (recode_congr
+      (product_remainder_matrix_cell _ _ _ _ _ _ _ _ (var 1) (var 0) hm hF hG hH hr hj))
   exact (scalar_det_congr _ _ _ agree).eqTrans (GaussianScalarDeterminantMultiplication.scalar_det_multiply A B m)
 
 theorem actual_product_remainder_norm_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 8
