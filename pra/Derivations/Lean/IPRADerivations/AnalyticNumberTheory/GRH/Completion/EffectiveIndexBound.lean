@@ -47,34 +47,27 @@ variable {k : ℕ} {Γ : List (Fm PTm k)}
 index product is at most `2 ^ (K · E + T · ((T + 1) · U))`. -/
 theorem index_product_le_two_pow (N X d q m U E K T : PTm k)
     (hN : Γ ⊢[PRAAx] le (succ N) (pw two K)) (hX : Γ ⊢[PRAAx] le (succ X) (pw two T)) :
-    Γ ⊢[PRAAx] le (indexProduct N X d q m U E) (pw two (K * E + T * (succ T * U))) := by
-  have level : Γ ⊢[PRAAx] le (pw (succ N) E) (pw two (K * E)) :=
-    le_congr (.eqRefl _) (pw_pow two K E) (pw_le_pw E hN)
-  have upper : Γ ⊢[PRAAx] le (S (pw two T) U) (succ T * U) := harmonic_upper T U
-  have harmonic : Γ ⊢[PRAAx] le (S X U) (succ T * U) :=
-    le_trans (S_mono U (le_trans (le_succ_self X) hX)) upper
-  have tail : Γ ⊢[PRAAx] le (pw (succ X) (S X U)) (pw two (T * (succ T * U))) :=
-    le_trans (pw_le_pw _ hX)
-      (le_congr (pw_pow two T _).eqSymm (.eqRefl _)
-        (pw_le_pw_exp Common.one_le_two (mul_le_mul_left T harmonic)))
-  exact le_trans (index_product_le N X d q m U E)
-    (le_congr (.eqRefl _) (pw_add two _ _).eqSymm (Common.mul_le_mul level tail))
+    Γ ⊢[PRAAx] le (indexProduct N X d q m U E) (pw two (K * E + T * (succ T * U))) :=
+  le_trans (index_product_le N X d q m U E)
+    (le_congr (.eqRefl _) (pw_add two _ _).eqSymm
+      (Common.mul_le_mul (le_congr (.eqRefl _) (pw_pow two K E) (pw_le_pw E hN))
+        (le_trans (pw_le_pw _ hX)
+          (le_congr (pw_pow two T _).eqSymm (.eqRefl _)
+            (pw_le_pw_exp Common.one_le_two
+              (mul_le_mul_left T (le_trans (S_mono U (le_trans (le_succ_self X) hX))
+                (harmonic_upper T U))))))))
 
 /-- The strict binary length is a strict binary bound: `x + 1 ≤ 2 ^ λ(x)`. -/
 theorem succ_le_two_pow_strictBinaryLength (x : PTm k) :
     Γ ⊢[PRAAx] le (succ x) (pw two (strictBinaryLength x)) := by
-  have found : Γ ⊢[PRAAx] le (two + monus x (succ zero)) (pw two (strictBinaryLength x)) :=
-    (binary_length_correct (two + monus x (succ zero))).andE₁
-  refine le_trans ?_ found
-  refine .orE (zero_or_succ x) ?_ ?_
-  · exact le_congr (congrSucc Prf.hyp0).eqSymm (.eqRefl _)
-      (le_trans Common.one_le_two (le_add_right two _))
-  · have reduced : ((x ≐ succ (pred x)) :: Γ) ⊢[PRAAx] monus x (succ zero) ≐ pred x :=
-      (congrMonus Prf.hyp0 (.eqRefl _)).eqTrans
-        ((succ_monus_succ (pred x) zero).eqTrans (monus_zero _))
-    have value : ((x ≐ succ (pred x)) :: Γ) ⊢[PRAAx] succ x ≐ two + monus x (succ zero) :=
-      (congrSucc Prf.hyp0).eqTrans (.eqTrans (by ipra_ring) (congrAdd (.eqRefl two) reduced.eqSymm))
-    exact le_congr (.eqRefl _) value (le_refl _)
+  refine le_trans (.orE (zero_or_succ x) ?_ ?_) (binary_length_correct _).andE₁
+  · have h0 := natEq (Prf.hyp0 : ((x ≐ zero) :: Γ) ⊢[PRAAx] _)
+    ipra_le 1 + 𝔞 (monus x (succ zero)) with h0
+  · have hp := (Prf.hyp0 : ((x ≐ succ (pred x)) :: Γ) ⊢[PRAAx] _)
+    have h1 := natEq hp
+    have h2 := natEq ((congrMonus hp (.eqRefl _)).eqTrans
+      ((succ_monus_succ (pred x) zero).eqTrans (monus_zero _)))
+    ipra_le 0 with h2 - h1
 
 /-- The number of bits of the effective index product:
 `λ(N) · (m f b dim) + λ(X) · ((λ(X) + 1) · (f a dim λ(b)²))`. -/
@@ -84,9 +77,8 @@ def bitBudget (N X m f a b dim : PTm k) : PTm k :=
 
 /-- The effective index product is at most two to its number of bits. -/
 theorem effective_product_le (N X d q m f a b dim : PTm k) :
-    Γ ⊢[PRAAx] le (effectiveProduct N X d q m f a b dim) (pw two (bitBudget N X m f a b dim)) := by
-  unfold effectiveProduct bitBudget
-  exact index_product_le_two_pow N X d q m _ _ _ _
+    Γ ⊢[PRAAx] le (effectiveProduct N X d q m f a b dim) (pw two (bitBudget N X m f a b dim)) :=
+  index_product_le_two_pow N X d q m _ _ _ _
     (succ_le_two_pow_strictBinaryLength N) (succ_le_two_pow_strictBinaryLength X)
 
 /-- The part of the number of bits that does not depend on the field degree `f` and on the source
@@ -107,15 +99,10 @@ its logarithm by the error budget `f · R` per ramified source dimension. -/
 theorem effective_product_le_budget (N X d q m f a b dim dimR R : PTm k)
     (scale : Γ ⊢[PRAAx] le (two * scaleCost N X m a b) R)
     (hdim : Γ ⊢[PRAAx] le dim (two * dimR)) :
-    Γ ⊢[PRAAx] le (effectiveProduct N X d q m f a b dim) (pw two (dimR * (f * R))) := by
-  let W := scaleCost N X m a b
-  have widen : Γ ⊢[PRAAx] le (f * W * dim) (f * W * (two * dimR)) := mul_le_mul_left (f * W) hdim
-  have pay : Γ ⊢[PRAAx] le (dimR * f * (two * W)) (dimR * f * R) := mul_le_mul_left (dimR * f) scale
-  have bits : Γ ⊢[PRAAx] le (bitBudget N X m f a b dim) (dimR * (f * R)) :=
-    le_congr (bitBudget_eq N X m f a b dim).eqSymm (by ipra_ring)
-      (le_trans widen (le_congr (by ipra_ring) (.eqRefl _) pay))
-  exact le_trans (effective_product_le N X d q m f a b dim)
-    (pw_le_pw_exp Common.one_le_two bits)
+    Γ ⊢[PRAAx] le (effectiveProduct N X d q m f a b dim) (pw two (dimR * (f * R))) :=
+  le_trans (effective_product_le N X d q m f a b dim) (pw_le_pw_exp Common.one_le_two (by
+    have he := natEq (bitBudget_eq (Γ := Γ) N X m f a b dim)
+    ipra_le 𝔞 f * 𝔞 (scaleCost N X m a b) * sl hdim + 𝔞 dimR * 𝔞 f * sl scale with he))
 
 /-- The effective index product for `t` translates is at most `2 ^ (t · (dimR · (f · R)))`, under
 the same two guards. -/

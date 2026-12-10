@@ -50,11 +50,9 @@ def indexCharge (t dimR A logB logDen Z : PTm k) : PTm k := t * dimR * errorUnit
 theorem index_charge_pay (t dimR v A logB logDen Z : PTm k)
     (count : Γ ⊢[PRAAx] le (t * dimR * logDen) (num 3 * v * logB)) :
     Γ ⊢[PRAAx] le (indexCharge t dimR A logB logDen Z) (num 3 * v * ((A * pw logB (num 4)) * Z)) := by
-  have fourth : Γ ⊢[PRAAx] pw logB (num 4) ≐ pw logB (num 3) * logB := pw_succ logB (num 3)
-  have scaled := mul_le_mul_right (A * pw logB (num 3) * Z) count
+  have h4 := natEq (show Γ ⊢[PRAAx] pw logB (num 4) ≐ pw logB (num 3) * logB from pw_succ logB (num 3))
   unfold indexCharge errorUnit
-  refine le_congr (by ipra_ring) ?_ scaled
-  ipra_lc 𝔞 (num 3 * v * A * Z) * natEq fourth.eqSymm
+  ipra_le 𝔞 A * 𝔞 (pw logB (num 3)) * 𝔞 Z * sl count with 3 * 𝔞 v * 𝔞 A * 𝔞 Z * h4
 
 /-- The height budget at the index charge gives the lower volume row of the terminal comparison,
 once the translate count, the rank fraction and the level allowance are supplied. -/
@@ -79,12 +77,10 @@ theorem effective_product_pow_le_charge
     (hdim : Γ ⊢[PRAAx] le dim (two * dimR))
     (unit : Γ ⊢[PRAAx] le (f * R * Dc) (Zn * errorUnit A logB logDen Z)) :
     Γ ⊢[PRAAx] le (pw (pw (effectiveProduct N X d q m f a b dim) t) Dc)
-      (pw two (Zn * indexCharge t dimR A logB logDen Z)) := by
-  have bits := effective_product_pow_le_budget N X d q m f a b dim dimR R t scale hdim
-  have paid : Γ ⊢[PRAAx] le (t * (dimR * (f * R)) * Dc) (Zn * indexCharge t dimR A logB logDen Z) := by
-    unfold indexCharge
-    exact le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_left (t * dimR) unit)
-  exact le_trans (le_congr (.eqRefl _) (pw_pow two _ Dc) (pw_le_pw Dc bits))
-    (pw_le_pw_exp Common.one_le_two paid)
+      (pw two (Zn * indexCharge t dimR A logB logDen Z)) :=
+  le_trans
+    (le_congr (.eqRefl _) (pw_pow two _ Dc)
+      (pw_le_pw Dc (effective_product_pow_le_budget N X d q m f a b dim dimR R t scale hdim)))
+    (pw_le_pw_exp Common.one_le_two (by unfold indexCharge; ipra_le 𝔞 t * 𝔞 dimR * sl unit))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.EffectiveIndexPayment

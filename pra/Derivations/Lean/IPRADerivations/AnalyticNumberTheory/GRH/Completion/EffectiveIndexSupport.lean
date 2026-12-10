@@ -72,9 +72,8 @@ theorem subst_scanProduct {j : ℕ} (σ : Fin k → PTm j) (N cutoff d q m U E l
 
 /-- The empty scan is one. -/
 theorem scan_zero (N cutoff d q m U E : PTm k) :
-    Γ ⊢[PRAAx] scanProduct N cutoff d q m U E zero ≐ one := by
-  rw [scan_unfold]
-  exact prod_zero _ _
+    Γ ⊢[PRAAx] scanProduct N cutoff d q m U E zero ≐ one :=
+  prod_zero _ _
 
 private theorem mul_le_one {a b : PTm k} (ha : Γ ⊢[PRAAx] le a one) (hb : Γ ⊢[PRAAx] le b one) :
     Γ ⊢[PRAAx] le (a * b) one :=
@@ -82,55 +81,44 @@ private theorem mul_le_one {a b : PTm k} (ha : Γ ⊢[PRAAx] le a one) (hb : Γ 
 
 /-- The off-level test is a bit. -/
 theorem exceptional_le_one (p cutoff d q m : PTm k) :
-    Γ ⊢[PRAAx] le (exceptional p cutoff d q m) one := by
-  have quad : Γ ⊢[PRAAx] le (inst2 quadM p d) one :=
-    le_trans (le_add_left _ _)
-      (le_congr (qc_quad_split p d).eqSymm (.eqRefl _) (Common.eqb_le_one _ _))
-  unfold exceptional
-  exact mul_le_one (mul_le_one (mul_le_one (mul_le_one (mul_le_one (mul_le_one
-    (Common.eqb_le_one _ _) (Common.eqb_le_one _ _)) quad) (Common.monus_le_self _ _))
-    (Common.monus_le_self _ _)) (Common.eqb_le_one _ _)) (Common.eqb_le_one _ _)
+    Γ ⊢[PRAAx] le (exceptional p cutoff d q m) one :=
+  mul_le_one (mul_le_one (mul_le_one (mul_le_one (mul_le_one (mul_le_one
+    (Common.eqb_le_one _ _) (Common.eqb_le_one _ _))
+    (le_trans (le_add_left _ _)
+      (le_congr (qc_quad_split p d).eqSymm (.eqRefl _) (Common.eqb_le_one _ _))))
+    (Common.monus_le_self _ _)) (Common.monus_le_self _ _))
+    (Common.eqb_le_one _ _)) (Common.eqb_le_one _ _)
 
 /-- The off-level test fails at every position at or beyond the cutoff. -/
 theorem exceptional_zero_of_cutoff_le {p cutoff : PTm k} (d q m : PTm k)
-    (h : Γ ⊢[PRAAx] le cutoff p) : Γ ⊢[PRAAx] exceptional p cutoff d q m ≐ zero := by
-  have strict : Γ ⊢[PRAAx] eqb (monus (succ p) cutoff) zero ≐ zero :=
-    eqb_of_ne (.impI (not_succ_le_self p _
-      (le_trans (Prf.hyp0 : (le (succ p) cutoff :: Γ) ⊢[PRAAx] le (succ p) cutoff) h.wk)))
-  unfold exceptional
-  exact mul_eq_zero_of_left (mul_eq_zero_of_left (mul_eq_zero_of_left (mul_eq_zero_of_left
-    (mul_eq_zero_of_left (mul_eq_zero_of_right strict)))))
+    (h : Γ ⊢[PRAAx] le cutoff p) : Γ ⊢[PRAAx] exceptional p cutoff d q m ≐ zero :=
+  mul_eq_zero_of_left (mul_eq_zero_of_left (mul_eq_zero_of_left (mul_eq_zero_of_left
+    (mul_eq_zero_of_left (mul_eq_zero_of_right
+      (eqb_of_ne (.impI (not_succ_le_self p _ (le_trans Prf.hyp0 h.wk)))))))))
 
 /-- At the level the support test succeeds. -/
 theorem support_at_level {p N : PTm k} (cutoff d q m : PTm k) (h : Γ ⊢[PRAAx] eqb p N ≐ one) :
-    Γ ⊢[PRAAx] supportBit p N cutoff d q m ≐ one := by
-  rw [support_unfold]
-  exact (congrAdd h (mul_eq_zero_of_left (Common.eqb_compl_zero_of_eq (eq_of_eqb h)))).eqTrans
-    (add_zero _)
+    Γ ⊢[PRAAx] supportBit p N cutoff d q m ≐ one :=
+  (congrAdd h (mul_eq_zero_of_left (Common.eqb_compl_zero_of_eq (eq_of_eqb h)))).eqTrans (add_zero _)
 
 /-- Away from the level the support test is the off-level test. -/
 theorem support_off_level {p N : PTm k} (cutoff d q m : PTm k) (h : Γ ⊢[PRAAx] eqb p N ≐ zero) :
-    Γ ⊢[PRAAx] supportBit p N cutoff d q m ≐ exceptional p cutoff d q m := by
-  rw [support_unfold]
-  have compl : Γ ⊢[PRAAx] monus one (eqb p N) ≐ one :=
-    (congrMonus (.eqRefl one) h).eqTrans (monus_zero one)
-  exact (congrAdd h ((congrMul compl (.eqRefl _)).eqTrans (one_mul _))).eqTrans (zero_add _)
+    Γ ⊢[PRAAx] supportBit p N cutoff d q m ≐ exceptional p cutoff d q m :=
+  (congrAdd h ((congrMul ((congrMonus (.eqRefl one) h).eqTrans (monus_zero one)) (.eqRefl _)).eqTrans
+    (one_mul _))).eqTrans (zero_add _)
 
 /-- At the level the exponent is the level exponent. -/
 theorem exponent_at_level {p N : PTm k} (U E : PTm k) (h : Γ ⊢[PRAAx] eqb p N ≐ one) :
-    Γ ⊢[PRAAx] exponent p N U E ≐ E := by
-  unfold exponent
-  exact (congrAdd ((congrMul h (.eqRefl E)).eqTrans (one_mul E))
+    Γ ⊢[PRAAx] exponent p N U E ≐ E :=
+  (congrAdd ((congrMul h (.eqRefl E)).eqTrans (one_mul E))
     (mul_eq_zero_of_left (Common.eqb_compl_zero_of_eq (eq_of_eqb h)))).eqTrans (add_zero _)
 
 /-- Away from the level the exponent is the natural quotient of the common numerator. -/
 theorem exponent_off_level {p N : PTm k} (U E : PTm k) (h : Γ ⊢[PRAAx] eqb p N ≐ zero) :
-    Γ ⊢[PRAAx] exponent p N U E ≐ quo U p := by
-  unfold exponent
-  have compl : Γ ⊢[PRAAx] monus one (eqb p N) ≐ one :=
-    (congrMonus (.eqRefl one) h).eqTrans (monus_zero one)
-  exact (congrAdd (mul_eq_zero_of_left h) ((congrMul compl (.eqRefl _)).eqTrans (one_mul _))).eqTrans
-    (zero_add _)
+    Γ ⊢[PRAAx] exponent p N U E ≐ quo U p :=
+  (congrAdd (mul_eq_zero_of_left h)
+    ((congrMul ((congrMonus (.eqRefl one) h).eqTrans (monus_zero one)) (.eqRefl _)).eqTrans
+      (one_mul _))).eqTrans (zero_add _)
 
 /-- At the level the factor is the level raised to the level exponent. -/
 theorem factor_at_level {p N : PTm k} (cutoff d q m U E : PTm k) (h : Γ ⊢[PRAAx] eqb p N ≐ one) :
@@ -141,9 +129,8 @@ theorem factor_at_level {p N : PTm k} (cutoff d q m U E : PTm k) (h : Γ ⊢[PRA
 /-- Away from the level the factor is the position raised to the masked quotient. -/
 theorem factor_off_level {p N : PTm k} (cutoff d q m U E : PTm k) (h : Γ ⊢[PRAAx] eqb p N ≐ zero) :
     Γ ⊢[PRAAx] factor p N cutoff d q m (exponent p N U E) ≐
-      pw p (exceptional p cutoff d q m * quo U p) := by
-  unfold factor
-  exact congrPw (.eqRefl p) (congrMul (support_off_level cutoff d q m h) (exponent_off_level U E h))
+      pw p (exceptional p cutoff d q m * quo U p) :=
+  congrPw (.eqRefl p) (congrMul (support_off_level cutoff d q m h) (exponent_off_level U E h))
 
 /-- Away from the level, at or beyond the cutoff, the factor is one. -/
 theorem factor_beyond_cutoff {p N cutoff : PTm k} (d q m U E : PTm k)
@@ -154,13 +141,11 @@ theorem factor_beyond_cutoff {p N cutoff : PTm k} (d q m U E : PTm k)
       (pw_zero p))
 
 /-- Every power of zero is at most one. -/
-theorem pw_zero_base_le_one (e : PTm k) : Γ ⊢[PRAAx] le (pw zero e) one := by
-  refine .orE (zero_or_succ e) ?_ ?_
-  · exact le_congr ((congrPw (.eqRefl zero) Prf.hyp0).eqTrans (pw_zero zero)).eqSymm (.eqRefl _)
-      (le_refl one)
-  · have h : ((e ≐ succ (pred e)) :: Γ) ⊢[PRAAx] pw zero e ≐ zero :=
-      (congrPw (.eqRefl zero) Prf.hyp0).eqTrans ((pw_succ zero (pred e)).eqTrans (mul_zero _))
-    exact le_congr h.eqSymm (.eqRefl _) (zero_le one)
+theorem pw_zero_base_le_one (e : PTm k) : Γ ⊢[PRAAx] le (pw zero e) one :=
+  .orE (zero_or_succ e)
+    (le_congr ((congrPw (.eqRefl zero) Prf.hyp0).eqTrans (pw_zero zero)).eqSymm (.eqRefl _) (le_refl one))
+    (le_congr ((congrPw (.eqRefl zero) Prf.hyp0).eqTrans
+      ((pw_succ zero (pred e)).eqTrans (mul_zero _))).eqSymm (.eqRefl _) (zero_le one))
 
 /-- Away from the level, the factor at position zero is at most one. -/
 theorem factor_at_zero_le_one {p N : PTm k} (cutoff d q m U E : PTm k)
@@ -173,14 +158,12 @@ theorem factor_at_zero_le_one {p N : PTm k} (cutoff d q m U E : PTm k)
 position. -/
 theorem factor_off_level_le {p N B : PTm k} (cutoff d q m U E : PTm k)
     (h : Γ ⊢[PRAAx] eqb p N ≐ zero) (hpB : Γ ⊢[PRAAx] le p B) (hB : Γ ⊢[PRAAx] le one B) :
-    Γ ⊢[PRAAx] le (factor p N cutoff d q m (exponent p N U E)) (pw B (quo U p)) := by
-  refine .orE (zero_or_succ p) ?_ ?_
-  · exact le_trans (factor_at_zero_le_one cutoff d q m U E h.wk Prf.hyp0) (pw_one_le hB.wk _)
-  · have pos : ((p ≐ succ (pred p)) :: Γ) ⊢[PRAAx] le one p := Common.one_le_of_pos Prf.hyp0
-    have small : ((p ≐ succ (pred p)) :: Γ) ⊢[PRAAx]
-        le (exceptional p cutoff d q m * quo U p) (quo U p) :=
-      le_congr (.eqRefl _) (one_mul _) (mul_le_mul_right (quo U p) (exceptional_le_one p cutoff d q m))
-    exact le_congr (factor_off_level cutoff d q m U E h.wk).eqSymm (.eqRefl _)
-      (le_trans (pw_le_pw_exp pos small) (pw_le_pw _ hpB.wk))
+    Γ ⊢[PRAAx] le (factor p N cutoff d q m (exponent p N U E)) (pw B (quo U p)) :=
+  .orE (zero_or_succ p)
+    (le_trans (factor_at_zero_le_one cutoff d q m U E h.wk Prf.hyp0) (pw_one_le hB.wk _))
+    (le_congr (factor_off_level cutoff d q m U E h.wk).eqSymm (.eqRefl _)
+      (le_trans (pw_le_pw_exp (Common.one_le_of_pos Prf.hyp0)
+        (by ipra_le 𝔞 (quo U p) * sl (exceptional_le_one (Γ := _ :: Γ) p cutoff d q m)))
+        (pw_le_pw _ hpB.wk)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.EffectiveIndexSupport

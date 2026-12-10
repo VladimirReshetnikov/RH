@@ -48,35 +48,28 @@ local notation "logData" => GaussianPositiveRationalLogarithm.data
 /-- `log 2 ≤ 1`. -/
 theorem log_two_le_one :
     Γ ⊢[PRAAx] realOrder logF constantF (logData (two : PTm k) one)
-      (embed (normalize (ZT.ofNat one) one)) := by
-  have srcTwo : Γ ⊢[PRAAx] source (two : PTm k) one := .andI Common.one_le_two (le_refl one)
-  have srcSum : Γ ⊢[PRAAx] source ((one : PTm k) + one) one :=
-    .andI (le_add_right one one) (le_refl one)
-  have rect := (logarithm_rectangles (Γ := Γ) (one : PTm k) one (le_refl one)).andE₂
-  have same : Γ ⊢[PRAAx] le ((two : PTm k) * one) (one * (one + one)) :=
-    le_congr (.eqRefl _) (by ipra_ring) (le_refl _)
-  have toSum := logarithm_order (two : PTm k) one (one + one) one srcTwo srcSum same
-  have upper := order_trans logF logF constantF _ _ _ toSum rect
-  exact GaussianNamedRealOrderTransport.transport logF logF constantF constantF _ _ _ _
+      (embed (normalize (ZT.ofNat one) one)) :=
+  let srcTwo : Γ ⊢[PRAAx] source (two : PTm k) one := .andI Common.one_le_two (le_refl one)
+  GaussianNamedRealOrderTransport.transport logF logF constantF constantF _ _ _ _
     (cross_refl _ _ (name_regular two one srcTwo))
     (constant_cross_congr _ _ (GaussianEulerDecayOrder.fraction_embedding one one (le_refl one)).eqSymm)
-    upper
+    (order_trans logF logF constantF _ _ _
+      (logarithm_order (two : PTm k) one (one + one) one srcTwo
+        (.andI (le_add_right one one) (le_refl one)) (by ipra_le 0))
+      (logarithm_rectangles (one : PTm k) one (le_refl one)).andE₂)
 
 /-- A positive natural term below a power of two has logarithm at most the exponent. -/
 theorem log_le_of_le_two_pow (P W : PTm k) (hP : Γ ⊢[PRAAx] le one P)
     (h : Γ ⊢[PRAAx] le P (pw two W)) :
     Γ ⊢[PRAAx] realOrder logF constantF (logData P one)
-      (embed (normalize (ZT.ofNat W * ZT.ofNat one) one)) := by
-  have srcTwo : Γ ⊢[PRAAx] source (two : PTm k) one := .andI Common.one_le_two (le_refl one)
-  have srcPow : Γ ⊢[PRAAx] source (pw two W) (pw one W) :=
-    GaussianHarmonicLogarithmPower.power_source two one W srcTwo
-  have cleared : Γ ⊢[PRAAx] le (P * pw one W) (one * pw two W) :=
-    le_congr (((congrMul (.eqRefl P) (pw_base_one W)).eqTrans (Common.mul_one_right P)).eqSymm)
-      (one_mul _).eqSymm h
-  have below := logarithm_order P one (pw two W) (pw one W) (.andI hP (le_refl one)) srcPow cleared
-  have power := rational_logarithm_power_order two one W one (ZT.ofNat one) (le_refl one) srcTwo
-    log_two_le_one
-  exact order_trans logF logF constantF _ _ _ below power
+      (embed (normalize (ZT.ofNat W * ZT.ofNat one) one)) :=
+  let srcTwo : Γ ⊢[PRAAx] source (two : PTm k) one := .andI Common.one_le_two (le_refl one)
+  order_trans logF logF constantF _ _ _
+    (logarithm_order P one (pw two W) (pw one W) (.andI hP (le_refl one))
+      (GaussianHarmonicLogarithmPower.power_source two one W srcTwo)
+      (by have h1 := natEq (pw_base_one (Γ := Γ) W); ipra_le sl h with 𝔞 P * h1))
+    (rational_logarithm_power_order two one W one (ZT.ofNat one) (le_refl one) srcTwo
+      log_two_le_one)
 
 /-- The logarithm of the effective index product for `t` translates is at most
 `t · (dimR · (f · R))`, under the scale guard, the dimension guard and a positive level. -/
