@@ -38,36 +38,32 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionSem
 open_ipra
 open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
-open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qadd qmul subst_qzero)
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
+open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qadd qmul)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision
-  (qone subst_qone qzero_canonical qadd_congr qmul_congr qmul_zero_right qzero_add)
+  (qone qzero_canonical qadd_congr qmul_congr qmul_zero_right qzero_add)
 open LeanProofs.IPRA.Analysis.GaussianRationalMetric (qnegative)
 open LeanProofs.IPRA.Analysis.GaussianReciprocalHorner (qmul_associative)
 open LeanProofs.IPRA.Analysis.GaussianRationalRowElimination (distribute_right)
-open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution (exponentCoefficient subst_exponentCoefficient)
-open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (table subst_table table_lookup)
+open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution (exponentCoefficient)
+open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (table table_lookup)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum (termsEqual multiplyBody multiply_body_at)
 open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums
-  (zeroTerms sum_zero_of_terms scalarBody scalarData subst_scalarData scalar_body_at scalarDot minusOne
-    subst_minusOne negative_as_minusOne)
-open LeanProofs.IPRA.Analysis.GaussianRationalRightInverseRank (identityCells subst_identityCells)
-open LeanProofs.IPRA.Analysis.GaussianRationalRightMapRank (rightMap subst_rightMap right_map_cell)
-open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode subst_recode recode_canonical recode_congr recode_eq)
+  (zeroTerms sum_zero_of_terms scalarBody scalarData scalar_body_at scalarDot minusOne negative_as_minusOne)
+open LeanProofs.IPRA.Analysis.GaussianRationalRightInverseRank (identityCells)
+open LeanProofs.IPRA.Analysis.GaussianRationalRightMapRank (rightMap right_map_cell)
+open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode recode_canonical recode_congr recode_eq)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open SourceCoefficientReductionExpansionRows (coordinate_at expansionRows expansion_rows_of_agreement)
 open SourceCoefficientReductionSemiClass
-  (supportCount subst_supportCount cell_zero_of_count supportWithin raisedAt raisedClass semiClass pairing
-    subst_pairing pairingData subst_pairingData pairingBody pairing_body_at pairingTerm annihilated uniqueness
-    subst_uniqueness uniqueness_at rowNull subst_rowNull row_null_at)
-open SourceCoefficientReductionSemiColumn
-  (rowVanishes subst_rowVanishes vanishes_at columnDerived columnData subst_columnData colourBody labelBody)
+  (supportCount cell_zero_of_count supportWithin raisedAt raisedClass pairing pairingData pairingBody
+    pairing_body_at annihilated uniqueness uniqueness_at rowNull row_null_at)
+open SourceCoefficientReductionSemiColumn (rowVanishes columnDerived columnData colourBody labelBody)
 open SourceCoefficientReductionSemiEuler (leftData rightData left_data_at right_data_at sum_pair_add)
 open SourceCoefficientReductionSemiLinear (combinationRow derived_combination_vanishes)
-open SourceCoefficientReductionSemiRowBuffer (rowBuffer subst_rowBuffer row_buffer_inside)
-open SourceCoefficientReductionSemiSpan (rowsKilled subst_rowsKilled rows_killed_at span_killed)
-open TerminalWeylCoefficientSplit (equalRow subst_equalRow coefficientAgreement)
+open SourceCoefficientReductionSemiRowBuffer (rowBuffer row_buffer_inside)
+open SourceCoefficientReductionSemiSpan (rowsKilled rows_killed_at span_killed)
+open TerminalWeylCoefficientSplit (equalRow coefficientAgreement)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -79,8 +75,7 @@ local notation "shiftBody" => SourceCoefficientReductionSemiColumn.shiftBody
 combination with the coefficients one and minus one. -/
 def residualCell (M Y i e : PTm n) : PTm n := qadd (qmul qone (cell M i e)) (qmul minusOne (cell Y i e))
 
-ipra_subst residualCell [GaussianRationalHorner.subst_qadd, GaussianRationalHorner.subst_qmul, subst_cell,
-  subst_qone, subst_minusOne]
+ipra_subst residualCell
 
 /-- The cell program of the residual table. -/
 def residualBody : PTm 3 := residualCell (fstT (var 2)) (sndT (var 2)) (var 0) (var 1)
@@ -88,15 +83,14 @@ def residualBody : PTm 3 := residualCell (fstT (var 2)) (sndT (var 2)) (var 0) (
 /-- The table with `R` rows and `L` columns of the differences of the cells of `M` and `Y`. -/
 def residual (M Y R L : PTm n) : PTm n := table residualBody R L (pairT M Y)
 
-ipra_subst residual [subst_table, subst_pairT]
+ipra_subst residual
 
 theorem residual_at (M Y R L i e : PTm n) (hi : Γ ⊢[PRAAx] lt i R) (he : Γ ⊢[PRAAx] lt e L) :
     Γ ⊢[PRAAx] cell (residual M Y R L) i e ≐ residualCell M Y i e := by
   refine (table_lookup residualBody R L (pairT M Y) i e hi he).eqTrans ?_
-  simp only [residualBody, subst_residualCell, subst_fstT, subst_sndT, Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
+  simp [residualBody]
   ipra_congr (residualCell (var 0) (var 1) (var 2) (var 3) : PTm 4)
-    with [fst_pair M Y, snd_pair M Y, .eqRefl i, .eqRefl e] using [subst_residualCell]
+    with [fst_pair M Y, snd_pair M Y, .eqRefl i, .eqRefl e]
 
 /-- The coefficient of degree `e ≤ H` of the buffer of a row of the residual. -/
 theorem residual_coefficient (M Y R H i e : PTm n) (hi : Γ ⊢[PRAAx] lt i R) (he : Γ ⊢[PRAAx] lt e (succ H)) :
@@ -105,24 +99,16 @@ theorem residual_coefficient (M Y R H i e : PTm n) (hi : Γ ⊢[PRAAx] lt i R) (
 
 /-! ## Condition (R) -/
 
-private theorem combination_cell (M Y R H i e : PTm n) (hi : Γ ⊢[PRAAx] lt i R)
-    (he : Γ ⊢[PRAAx] lt e (succ H)) :
-    Γ ⊢[PRAAx] exponentCoefficient (rowBuffer (residual M Y R (succ H)) i H) H e ≐
-      qadd (qmul qone (exponentCoefficient (rowBuffer M i H) H e))
-        (qmul minusOne (exponentCoefficient (rowBuffer Y i H) H e)) :=
-  (residual_coefficient M Y R H i e hi he).eqTrans
-    (qadd_congr (qmul_congr (.eqRefl _) (row_buffer_inside M i H e (Order.le_of_lt_succ he)).eqSymm)
-      (qmul_congr (.eqRefl _) (row_buffer_inside Y i H e (Order.le_of_lt_succ he)).eqSymm))
-
 /-- The buffer of a row of the residual is the combination of the buffers of the rows of `M` and of
 `Y` with the coefficients one and minus one. -/
 theorem residual_combination (M Y R H i : PTm n) (hi : Γ ⊢[PRAAx] lt i R) :
     Γ ⊢[PRAAx] combinationRow (rowBuffer (residual M Y R (succ H)) i H) (rowBuffer M i H) (rowBuffer Y i H) H
       qone minusOne := by
   unfold combinationRow
-  ipra_enter [he] with [hi] using [subst_rowBuffer, subst_residual, subst_qone, subst_minusOne, subst_lt,
-    ConciseIPRA.PTm.subst_succ]
-  exact combination_cell _ _ _ _ _ (var 0) hi he
+  ipra_enter [he] with [hi]
+  exact (residual_coefficient _ _ _ _ _ (var 0) hi he).eqTrans
+    (qadd_congr (qmul_congr (.eqRefl _) (row_buffer_inside _ _ _ (var 0) (Order.le_of_lt_succ he)).eqSymm)
+      (qmul_congr (.eqRefl _) (row_buffer_inside _ _ _ (var 0) (Order.le_of_lt_succ he)).eqSymm))
 
 /-- If the column-raising derivation of the colour `τ` and the column `k` kills the buffer of the row
 `i` of `M` and the buffers of all rows of `B`, it kills the buffer of the row `i` of the residual of
@@ -147,52 +133,36 @@ kills the buffer of every one of the first `R` rows of the table `T`. -/
 def tableKilled (T H b Rc q R : PTm n) : Fm PTm n :=
   .all (tableKilledAt (Syn.shift T) (Syn.shift H) (Syn.shift b) (Syn.shift Rc) (Syn.shift q) (Syn.shift R) (var 0))
 
-ipra_subst tableKilledAt [subst_up_shift', subst_rowsKilled, subst_columnData]
-ipra_subst tableKilled [subst_up_shift', subst_tableKilledAt]
+ipra_subst tableKilledAt [subst_up_shift']
+ipra_subst tableKilled [subst_up_shift']
 
 theorem table_killed_at (T H b Rc q R τ k : PTm n) (h : Γ ⊢[PRAAx] tableKilled T H b Rc q R) :
     Γ ⊢[PRAAx] rowsKilled colourBody labelBody shiftBody T H b (columnData b Rc τ k) q R := by
-  have at_colour : Γ ⊢[PRAAx] tableKilledAt T H b Rc q R τ := by
-    ipra_elim h at τ using [tableKilled, subst_tableKilledAt]
-  ipra_elim at_colour at k using [tableKilledAt, subst_rowsKilled, subst_columnData]
-
-private theorem residual_raised_at (A B M R N H b Rc q i a : PTm n) (hi : Γ ⊢[PRAAx] lt i R)
-    (mKilled : Γ ⊢[PRAAx] tableKilled M H b Rc q R) (bKilled : Γ ⊢[PRAAx] tableKilled B H b Rc q N) :
-    Γ ⊢[PRAAx] raisedAt (rowBuffer (residual M (rightMap A B R N (succ H)) R (succ H)) i H) H b Rc q a := by
-  unfold raisedAt
-  ipra_enter [hk] with [hi, mKilled, bKilled] using [subst_tableKilled, subst_rowBuffer, subst_residual,
-    subst_rightMap, subst_lt, subst_entry, ConciseIPRA.PTm.subst_succ]
-  exact residual_killed _ _ _ _ _ _ _ _ _ (var 0) _ _ hi
-    (rows_killed_at colourBody labelBody shiftBody _ _ _ _ _ _ _ (table_killed_at _ _ _ _ _ _ _ (var 0) mKilled) hi)
-    (table_killed_at _ _ _ _ _ _ _ (var 0) bKilled)
+  have at_colour : Γ ⊢[PRAAx] tableKilledAt T H b Rc q R τ := by ipra_elim h at τ using [tableKilled]
+  ipra_elim at_colour at k using [tableKilledAt]
 
 /-- Condition (R) for the buffer of a row of the residual of `M` and a combination `A · B`. -/
 theorem residual_raised (A B M R N H b Rc q i : PTm n) (hi : Γ ⊢[PRAAx] lt i R)
     (mKilled : Γ ⊢[PRAAx] tableKilled M H b Rc q R) (bKilled : Γ ⊢[PRAAx] tableKilled B H b Rc q N) :
     Γ ⊢[PRAAx] raisedClass (rowBuffer (residual M (rightMap A B R N (succ H)) R (succ H)) i H) H b Rc q := by
-  unfold raisedClass
-  ipra_enter [ha] with [hi, mKilled, bKilled] using [subst_tableKilled, subst_rowBuffer, subst_residual,
-    subst_rightMap, subst_lt, ConciseIPRA.PTm.subst_succ]
-  exact residual_raised_at _ _ _ _ _ _ _ _ _ _ (var 0) hi mKilled bKilled
+  unfold raisedClass raisedAt
+  ipra_enter [ha, hk] with [hi, mKilled, bKilled]
+  exact residual_killed _ _ _ _ _ _ _ _ _ (var 0) _ _ hi
+    (rows_killed_at colourBody labelBody shiftBody _ _ _ _ _ _ _ (table_killed_at _ _ _ _ _ _ _ (var 0) mKilled) hi)
+    (table_killed_at _ _ _ _ _ _ _ (var 0) bKilled)
 
 /-! ## Condition (S) -/
 
 private theorem zero_sum : Γ ⊢[PRAAx] qadd (qzero : PTm n) qzero ≐ qzero := qzero_add _ qzero_canonical
 
-private theorem dot_zero_term (A B N i e s : PTm n) (hs : Γ ⊢[PRAAx] lt s N)
-    (h : Γ ⊢[PRAAx] SourceCoefficientReductionSemiClass.rowCount B N e ≐ zero) :
-    Γ ⊢[PRAAx] inst2 scalarBody s (scalarData A B i e) ≐ qzero :=
-  (scalar_body_at A B i e s).eqTrans
-    ((GaussianRationalSyntheticCoefficientValues.qmul_recode_right _ _).eqSymm.eqTrans
-      ((qmul_congr (.eqRefl _) (cell_zero_of_count B N e s hs h)).eqTrans (qmul_zero_right _)))
-
 private theorem dot_zero_of_count (A B N i e : PTm n)
     (h : Γ ⊢[PRAAx] SourceCoefficientReductionSemiClass.rowCount B N e ≐ zero) :
     Γ ⊢[PRAAx] scalarDot A B N i e ≐ qzero := by
   refine sum_zero_of_terms scalarBody N (scalarData A B i e) ?_
-  unfold zeroTerms
-  ipra_enter [hs] with [h] using [subst_scalarData, SourceCoefficientReductionSemiClass.subst_rowCount]
-  exact dot_zero_term _ _ _ _ _ (var 0) hs h
+  unfold zeroTerms; ipra_enter [hs] with [h]
+  exact (scalar_body_at _ _ _ _ (var 0)).eqTrans
+    ((GaussianRationalSyntheticCoefficientValues.qmul_recode_right _ _).eqSymm.eqTrans
+      ((qmul_congr (.eqRefl _) (cell_zero_of_count _ _ _ (var 0) hs h)).eqTrans (qmul_zero_right _)))
 
 private theorem residual_zero_of_count (A B M R N H i e : PTm n) (hi : Γ ⊢[PRAAx] lt i R)
     (he : Γ ⊢[PRAAx] lt e (succ H)) (h : Γ ⊢[PRAAx] supportCount M B R N e ≐ zero) :
@@ -205,65 +175,37 @@ private theorem residual_zero_of_count (A B M R N H i e : PTm n) (hi : Γ ⊢[PR
     ((qadd_congr ((GaussianRationalFiniteProduct.raw_one_left (cell M i e)).eqTrans m0)
       ((qmul_congr (.eqRefl _) y0).eqTrans (qmul_zero_right _))).eqTrans zero_sum)
 
-private theorem residual_supported_at (A B M R N H i e : PTm n) (hi : Γ ⊢[PRAAx] lt i R)
-    (he : Γ ⊢[PRAAx] lt e (succ H))
-    (hx : Γ ⊢[PRAAx] neg (recode (exponentCoefficient
-      (rowBuffer (residual M (rightMap A B R N (succ H)) R (succ H)) i H) H e) ≐ qzero)) :
-    Γ ⊢[PRAAx] neg (supportCount M B R N e ≐ zero) :=
-  .impI (.impE hx.wk ((recode_congr (residual_zero_of_count A B M R N H i e hi.wk he.wk Prf.hyp0)).eqTrans
-    (recode_eq qzero qzero_canonical)))
-
 /-- Condition (S) for the buffer of a row of the residual of `M` and a combination `A · B`. -/
 theorem residual_supported (A B M R N H i : PTm n) (hi : Γ ⊢[PRAAx] lt i R) :
     Γ ⊢[PRAAx] supportWithin (rowBuffer (residual M (rightMap A B R N (succ H)) R (succ H)) i H) H M B R N := by
   unfold supportWithin
-  ipra_enter [he, hx] with [hi] using [subst_rowBuffer, subst_residual, subst_rightMap, subst_supportCount,
-    subst_lt, subst_neg, subst_recode, subst_exponentCoefficient, subst_qzero, ConciseIPRA.PTm.subst_succ,
-    ConciseIPRA.PTm.subst_zero]
-  exact residual_supported_at _ _ _ _ _ _ _ (var 0) hi he hx
+  ipra_enter [he, hx] with [hi]
+  exact .impI (.impE hx.wk ((recode_congr (residual_zero_of_count _ _ _ _ _ _ _ (var 0) hi.wk he.wk Prf.hyp0)).eqTrans
+    (recode_eq qzero qzero_canonical)))
 
 /-! ## The pairing with a right inverse -/
-
-private theorem pairing_term (M Y V R H i s c : PTm n) (hi : Γ ⊢[PRAAx] lt i R)
-    (hc : Γ ⊢[PRAAx] lt c (succ H)) :
-    Γ ⊢[PRAAx] inst2 pairingBody c (pairingData (rowBuffer (residual M Y R (succ H)) i H) H V s) ≐
-      qadd
-        (inst2 (leftData (multiplyBody scalarBody)) c
-          (pairT (pairT qone (scalarData M V i s)) (pairT minusOne (scalarData Y V i s))))
-        (inst2 (rightData (multiplyBody scalarBody)) c
-          (pairT (pairT qone (scalarData M V i s)) (pairT minusOne (scalarData Y V i s)))) := by
-  have value : Γ ⊢[PRAAx] pairingTerm (rowBuffer (residual M Y R (succ H)) i H) H V s c ≐
-      qadd (qmul qone (qmul (cell M i c) (cell V c s))) (qmul minusOne (qmul (cell Y i c) (cell V c s))) := by
-    unfold pairingTerm
-    exact (qmul_congr (residual_coefficient M Y R H i c hi hc) (.eqRefl _)).eqTrans
-      ((distribute_right _ _ _).eqTrans (qadd_congr (qmul_associative _ _ _) (qmul_associative _ _ _)))
-  exact (pairing_body_at _ H V s c).eqTrans
-    (value.eqTrans
-      (qadd_congr
-        ((left_data_at _ _ _ c).eqTrans
-          ((multiply_body_at scalarBody qone c _).eqTrans (qmul_congr (.eqRefl _) (scalar_body_at M V i s c))))
-        ((right_data_at _ _ _ c).eqTrans
-          ((multiply_body_at scalarBody minusOne c _).eqTrans
-            (qmul_congr (.eqRefl _) (scalar_body_at Y V i s c))))).eqSymm)
 
 /-- The pairing of the buffer of a row of the residual with a column of `V` is the difference of the
 two products with that column. -/
 theorem residual_pairing (M Y V R H i s : PTm n) (hi : Γ ⊢[PRAAx] lt i R) :
     Γ ⊢[PRAAx] pairing (rowBuffer (residual M Y R (succ H)) i H) H V s ≐
       qadd (qmul qone (scalarDot M V (succ H) i s)) (qmul minusOne (scalarDot Y V (succ H) i s)) := by
-  have terms : Γ ⊢[PRAAx] termsEqual pairingBody
-      (GaussianRationalFiniteSum.addBody (leftData (multiplyBody scalarBody)) (rightData (multiplyBody scalarBody)))
-      (succ H) (pairingData (rowBuffer (residual M Y R (succ H)) i H) H V s)
-      (pairT (pairT qone (scalarData M V i s)) (pairT minusOne (scalarData Y V i s))) := by
-    unfold termsEqual
-    ipra_enter [hc] with [hi] using [subst_pairingData, subst_rowBuffer, subst_residual, subst_pairT,
-      subst_scalarData, subst_qone, subst_minusOne, subst_lt, ConciseIPRA.PTm.subst_succ]
-    exact pairing_term _ _ _ _ _ _ _ (var 0) hi hc
-  exact (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ terms).eqTrans
+  refine (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_).eqTrans
     ((sum_pair_add (multiplyBody scalarBody) (multiplyBody scalarBody) (succ H) (pairT qone (scalarData M V i s))
       (pairT minusOne (scalarData Y V i s))).eqSymm.eqTrans
       (qadd_congr (GaussianRationalFiniteSum.sum_multiply scalarBody qone (succ H) _)
         (GaussianRationalFiniteSum.sum_multiply scalarBody minusOne (succ H) _)))
+  unfold termsEqual; ipra_enter [hc] with [hi]
+  exact (pairing_body_at _ _ _ _ (var 0)).eqTrans
+    (((qmul_congr (residual_coefficient _ _ _ _ _ (var 0) hi hc) (.eqRefl _)).eqTrans
+        ((distribute_right _ _ _).eqTrans (qadd_congr (qmul_associative _ _ _) (qmul_associative _ _ _)))).eqTrans
+      (qadd_congr
+        ((left_data_at _ _ _ (var 0)).eqTrans
+          ((multiply_body_at scalarBody qone (var 0) _).eqTrans
+            (qmul_congr (.eqRefl _) (scalar_body_at _ _ _ _ (var 0)))))
+        ((right_data_at _ _ _ (var 0)).eqTrans
+          ((multiply_body_at scalarBody minusOne (var 0) _).eqTrans
+            (qmul_congr (.eqRefl _) (scalar_body_at _ _ _ _ (var 0)))))).eqSymm)
 
 private theorem equal_row_refl (Y L i : PTm n) : Γ ⊢[PRAAx] equalRow Y Y L i := by
   unfold equalRow
@@ -294,8 +236,7 @@ theorem residual_annihilated (M B V R N H i : PTm n) (hi : Γ ⊢[PRAAx] lt i R)
     Γ ⊢[PRAAx] annihilated
       (rowBuffer (residual M (rightMap (rightMap M V R (succ H) N) B R N (succ H)) R (succ H)) i H) H V N := by
   unfold annihilated
-  ipra_enter [hs] with [hi, inverse] using [subst_identityCells, subst_rightMap, subst_pairing, subst_rowBuffer,
-    subst_residual, subst_lt, subst_qzero, ConciseIPRA.PTm.subst_succ]
+  ipra_enter [hs] with [hi, inverse]
   exact residual_pairing_zero _ _ _ _ _ _ _ (var 0) hi hs inverse
 
 /-! ## A zero residual is an expansion -/
@@ -306,19 +247,10 @@ private theorem equal_of_residual_zero (m y : PTm n)
     (qadd_congr (GaussianRationalFiniteProduct.raw_one_left m).eqSymm (negative_as_minusOne y)).eqTrans h
   have cancel : Γ ⊢[PRAAx] qadd (qnegative y) y ≐ qzero :=
     (GaussianReciprocalHorner.qadd_commutative _ _).eqTrans (GaussianCoefficientNormOrder.qsub_self y)
-  have start : Γ ⊢[PRAAx] recode y ≐ qadd (qadd (recode m) (qnegative y)) y :=
-    qadd_congr difference.eqSymm (.eqRefl y)
-  exact start.eqTrans
+  exact (qadd_congr difference.eqSymm (.eqRefl y)).eqTrans
     ((GaussianRationalSumAlgebra.qadd_associative _ _ _).eqTrans
       ((qadd_congr (.eqRefl _) cancel).eqTrans
         (GaussianRationalLinearProduct.qadd_zero_right _ (recode_canonical m))))
-
-private theorem expansion_cell (M Y R H i e : PTm n) (hi : Γ ⊢[PRAAx] lt i R) (he : Γ ⊢[PRAAx] lt e (succ H))
-    (zero : Γ ⊢[PRAAx] rowNull (rowBuffer (residual M Y R (succ H)) i H) H) :
-    Γ ⊢[PRAAx] recode (cell Y i e) ≐ recode (cell M i e) :=
-  equal_of_residual_zero _ _
-    ((recode_eq _ (GaussianRationalHorner.qadd_canonical _ _)).eqSymm.eqTrans
-      ((recode_congr (residual_coefficient M Y R H i e hi he)).eqSymm.eqTrans (row_null_at _ H e zero he)))
 
 /-- If the buffer of the row `i` of the residual of `M` and `Y` is null, the rows `i` of `Y` and of
 `M` have the same canonical cells. -/
@@ -326,9 +258,10 @@ theorem expansion_of_residual_zero (M Y R H i : PTm n) (hi : Γ ⊢[PRAAx] lt i 
     (zero : Γ ⊢[PRAAx] rowNull (rowBuffer (residual M Y R (succ H)) i H) H) :
     Γ ⊢[PRAAx] equalRow Y M (succ H) i := by
   unfold equalRow
-  ipra_enter [he] with [hi, zero] using [subst_rowNull, subst_rowBuffer, subst_residual, subst_lt,
-    ConciseIPRA.PTm.subst_succ]
-  exact expansion_cell _ _ _ _ _ (var 0) hi he zero
+  ipra_enter [he] with [hi, zero]
+  exact equal_of_residual_zero _ _
+    ((recode_eq _ (GaussianRationalHorner.qadd_canonical _ _)).eqSymm.eqTrans
+      ((recode_congr (residual_coefficient _ _ _ _ _ (var 0) hi he)).eqSymm.eqTrans (row_null_at _ _ (var 0) zero he)))
 
 /-! ## The reduction -/
 
@@ -354,8 +287,7 @@ theorem expansion_rows_of_uniqueness (M B V R N H b Rc q : PTm n)
     Γ ⊢[PRAAx] expansionRows M B R (succ H) N := by
   refine expansion_rows_of_agreement M B (rightMap M V R (succ H) N) R (succ H) N ?_
   unfold coefficientAgreement
-  ipra_enter [hi] with [inverse, mKilled, bKilled, unique] using [subst_identityCells, subst_rightMap,
-    subst_tableKilled, subst_uniqueness, subst_equalRow, ConciseIPRA.PTm.subst_succ]
+  ipra_enter [hi] with [inverse, mKilled, bKilled, unique]
   exact expansion_row_of_uniqueness _ _ _ _ _ _ _ _ _ (var 0) hi inverse mKilled bKilled unique
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionSemiResidual
