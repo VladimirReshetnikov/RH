@@ -33,19 +33,13 @@ open SemanticForwardProgram
 open Finset
 
 private theorem inner_pos (m x p : ℕ) (hp : p.Prime) :
-    0 < ∏ j ∈ range (Nat.log2 x), (if p ^ (j + 1) ≤ x then p ^ layerExponent m p (j + 1) else 1) := by
-  refine Finset.prod_pos fun j _ => ?_
-  split_ifs
-  · exact pow_pos hp.pos _
-  · exact Nat.one_pos
+    0 < ∏ j ∈ range (Nat.log2 x), (if p ^ (j + 1) ≤ x then p ^ layerExponent m p (j + 1) else 1) :=
+  Finset.prod_pos fun _ _ => by split_ifs <;> [exact pow_pos hp.pos _; exact Nat.one_pos]
 
 /-- The compiled prime product `A_m(x)` is positive. -/
 theorem productValue_pos (m x : ℕ) : 0 < productValue m x := by
   rw [productValue_eq]
-  refine Finset.prod_pos fun p _ => ?_
-  split_ifs with hp
-  · exact inner_pos m x p hp
-  · exact Nat.one_pos
+  exact Finset.prod_pos fun p _ => by split_ifs with hp <;> [exact inner_pos m x p hp; exact Nat.one_pos]
 
 /-- The natural logarithm of the compiled prime product `A_m(x)`. -/
 noncomputable def logProduct (m x : ℕ) : ℝ := Real.log (productValue m x)
@@ -55,47 +49,29 @@ theorem logProduct_eq (m x : ℕ) :
     logProduct m x = ∑ p ∈ range (x + 1), if p.Prime then
       ∑ j ∈ range (Nat.log2 x),
         (if p ^ (j + 1) ≤ x then (layerExponent m p (j + 1) : ℝ) * Real.log p else 0) else 0 := by
-  unfold logProduct
-  rw [productValue_eq, Nat.cast_prod, Real.log_prod]
+  rw [logProduct, productValue_eq, Nat.cast_prod, Real.log_prod]
   · refine Finset.sum_congr rfl fun p _ => ?_
-    by_cases hp : p.Prime
-    · simp only [if_pos hp]
-      rw [Nat.cast_prod, Real.log_prod]
-      · refine Finset.sum_congr rfl fun j _ => ?_
-        by_cases hj : p ^ (j + 1) ≤ x
-        · simp only [if_pos hj]
-          rw [Nat.cast_pow, Real.log_pow]
-        · simp only [if_neg hj, Nat.cast_one, Real.log_one]
-      · intro j _
-        refine Nat.cast_ne_zero.2 (Nat.pos_iff_ne_zero.1 ?_)
-        split_ifs
-        · exact pow_pos hp.pos _
-        · exact Nat.one_pos
-    · simp only [if_neg hp, Nat.cast_one, Real.log_one]
-  · intro p _
-    refine Nat.cast_ne_zero.2 (Nat.pos_iff_ne_zero.1 ?_)
     split_ifs with hp
-    · exact inner_pos m x p hp
-    · exact Nat.one_pos
+    · rw [Nat.cast_prod, Real.log_prod]
+      · exact Finset.sum_congr rfl fun _ _ => by split_ifs <;> simp [Nat.cast_pow, Real.log_pow]
+      · exact fun _ _ => Nat.cast_ne_zero.2 (Nat.pos_iff_ne_zero.1 <| by
+          split_ifs <;> [exact pow_pos hp.pos _; exact Nat.one_pos])
+    · simp
+  · exact fun p _ => Nat.cast_ne_zero.2 (Nat.pos_iff_ne_zero.1 <| by
+      split_ifs with hp <;> [exact inner_pos m x p hp; exact Nat.one_pos])
 
 /-- The floor binary logarithm of a positive natural number `a` brackets its natural logarithm:
 `log2 a * log 2 ≤ log a < (log2 a + 1) * log 2`. -/
 theorem log2_bounds {a : ℕ} (ha : 0 < a) :
     (Nat.log2 a : ℝ) * Real.log 2 ≤ Real.log a ∧
       Real.log a < ((Nat.log2 a : ℝ) + 1) * Real.log 2 := by
-  have ha' : (0 : ℝ) < a := Nat.cast_pos.2 ha
   rw [Nat.log2_eq_log_two]
-  constructor
-  · have h : (2 : ℝ) ^ Nat.log 2 a ≤ a := by
-      exact_mod_cast Nat.pow_log_le_self 2 (Nat.pos_iff_ne_zero.1 ha)
-    have h' := Real.log_le_log (by positivity) h
-    rwa [Real.log_pow] at h'
-  · have h : (a : ℝ) < (2 : ℝ) ^ (Nat.log 2 a + 1) := by
-      exact_mod_cast Nat.lt_pow_succ_log_self (by norm_num : 1 < 2) a
-    have h' := Real.log_lt_log ha' h
-    rw [Real.log_pow] at h'
-    push_cast at h'
-    exact h'
+  refine ⟨?_, ?_⟩
+  · simpa [Real.log_pow] using Real.log_le_log (by positivity)
+      (by exact_mod_cast Nat.pow_log_le_self 2 ha.ne' : (2 : ℝ) ^ Nat.log 2 a ≤ a)
+  · simpa [Real.log_pow, Nat.cast_add, Nat.cast_one] using Real.log_lt_log (Nat.cast_pos.2 ha)
+      (by exact_mod_cast Nat.lt_pow_succ_log_self (by norm_num : 1 < 2) a :
+        (a : ℝ) < (2 : ℝ) ^ (Nat.log 2 a + 1))
 
 /-- If the literal sentence `RiemannIPRA.GRH` is true in the standard natural numbers, then for every
 degree `1 ≤ m` and cutoff `100 ≤ n` the natural logarithms of the compiled product satisfy
@@ -107,46 +83,27 @@ theorem log_gap_bound (h : naturalTerms.Holds RiemannIPRA.GRH Fin.elim0) {m n : 
       Real.log 2 * (√(n : ℝ) * (4000 * ((m : ℝ) + 1) ^ 4 * (1 + (Nat.log2 (2 * n) : ℝ)) ^ 2) + 2) := by
   obtain ⟨d, rfl⟩ : ∃ d, m = d + 1 := ⟨m - 1, by omega⟩
   obtain ⟨t, rfl⟩ : ∃ t, n = t + 100 := ⟨n - 100, by omega⟩
-  have hlit := literal_gap_bound h d t
-  set L₂ := Nat.log2 (productValue (d + 1) (2 * (t + 100))) with hL₂
-  set L₁ := Nat.log2 (productValue (d + 1) (t + 100)) with hL₁
-  set D := delta L₂ (2 * L₁) with hD
-  set B : ℕ := 4000 * (d + 1 + 1) ^ 4 * (1 + Nat.log2 (2 * (t + 100))) ^ 2 with hB
+  set L₂ := Nat.log2 (productValue (d + 1) (2 * (t + 100)))
+  set L₁ := Nat.log2 (productValue (d + 1) (t + 100))
+  set D := delta L₂ (2 * L₁)
+  set B : ℕ := 4000 * (d + 1 + 1) ^ 4 * (1 + Nat.log2 (2 * (t + 100))) ^ 2
   -- the natural-number distance bounds the real distance
-  have hD₁ : L₂ ≤ 2 * L₁ + D := by rw [hD]; unfold delta; omega
-  have hD₂ : 2 * L₁ ≤ L₂ + D := by rw [hD]; unfold delta; omega
-  have hD₁' : (L₂ : ℝ) ≤ 2 * L₁ + D := by exact_mod_cast hD₁
-  have hD₂' : (2 : ℝ) * L₁ ≤ L₂ + D := by exact_mod_cast hD₂
+  have hD₁ : (L₂ : ℝ) ≤ 2 * L₁ + D := by exact_mod_cast (by unfold D delta; omega : L₂ ≤ 2 * L₁ + D)
+  have hD₂ : (2 : ℝ) * L₁ ≤ L₂ + D := by exact_mod_cast (by unfold D delta; omega : 2 * L₁ ≤ L₂ + D)
   -- the square bound gives the bound by the square root
-  have hsq : (D : ℝ) ^ 2 ≤ ((t + 100 : ℕ) : ℝ) * (B : ℝ) ^ 2 := by exact_mod_cast hlit
-  have hDle : (D : ℝ) ≤ √((t + 100 : ℕ) : ℝ) * B := by
-    have h1 : (D : ℝ) ≤ √(((t + 100 : ℕ) : ℝ) * (B : ℝ) ^ 2) := Real.le_sqrt_of_sq_le hsq
-    rwa [Real.sqrt_mul (Nat.cast_nonneg _), Real.sqrt_sq (Nat.cast_nonneg _)] at h1
-  have hBcast : (B : ℝ) = 4000 * (((d + 1 : ℕ) : ℝ) + 1) ^ 4 *
-      (1 + (Nat.log2 (2 * (t + 100)) : ℝ)) ^ 2 := by
-    rw [hB]; push_cast; ring
-  rw [hBcast] at hDle
+  have hDle : (D : ℝ) ≤ √((t + 100 : ℕ) : ℝ) *
+      (4000 * (((d + 1 : ℕ) : ℝ) + 1) ^ 4 * (1 + (Nat.log2 (2 * (t + 100)) : ℝ)) ^ 2) := by
+    have h1 := Real.le_sqrt_of_sq_le (by exact_mod_cast literal_gap_bound h d t :
+      (D : ℝ) ^ 2 ≤ ((t + 100 : ℕ) : ℝ) * (B : ℝ) ^ 2)
+    rw [Real.sqrt_mul (Nat.cast_nonneg _), Real.sqrt_sq (Nat.cast_nonneg _)] at h1
+    exact h1.trans_eq (by unfold B; push_cast; ring)
   -- the two binary logarithms
-  have b₂ := log2_bounds (productValue_pos (d + 1) (2 * (t + 100)))
-  have b₁ := log2_bounds (productValue_pos (d + 1) (t + 100))
-  rw [← hL₂] at b₂
-  rw [← hL₁] at b₁
-  have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  have e₁ := mul_le_mul_of_nonneg_right hD₁' hlog2.le
-  have e₂ := mul_le_mul_of_nonneg_right hD₂' hlog2.le
-  unfold logProduct
-  obtain ⟨b₂l, b₂u⟩ := b₂
-  obtain ⟨b₁l, b₁u⟩ := b₁
-  generalize Real.log (productValue (d + 1) (2 * (t + 100))) = S₂ at b₂l b₂u ⊢
-  generalize Real.log (productValue (d + 1) (t + 100)) = S₁ at b₁l b₁u ⊢
-  generalize (L₂ : ℝ) = l₂ at b₂l b₂u e₁ e₂
-  generalize (L₁ : ℝ) = l₁ at b₁l b₁u e₁ e₂
-  generalize (D : ℝ) = δ at e₁ e₂ hDle
-  generalize Real.log 2 = c at hlog2 b₂l b₂u b₁l b₁u e₁ e₂ ⊢
-  have key : |S₂ - 2 * S₁| ≤ c * (δ + 2) := by
-    rw [abs_le]
-    constructor <;> linarith
-  refine key.trans ?_
-  gcongr
+  obtain ⟨b₂l, b₂u⟩ := log2_bounds (productValue_pos (d + 1) (2 * (t + 100)))
+  obtain ⟨b₁l, b₁u⟩ := log2_bounds (productValue_pos (d + 1) (t + 100))
+  have hlog2 : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
+  have key : |logProduct (d + 1) (2 * (t + 100)) - 2 * logProduct (d + 1) (t + 100)| ≤
+      Real.log 2 * ((D : ℝ) + 2) := by
+    rw [logProduct, logProduct, abs_le]; constructor <;> nlinarith
+  exact key.trans (by gcongr)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SemanticForwardLogGaps
