@@ -57,11 +57,9 @@ def uniformStage (M e J S : PTm n) : PTm n :=
 
 /-- **The uniform stage dominates every guard floor.** -/
 theorem guard_stage_le_uniform (M e o J S : PTm n) (ho : Γ ⊢[PRAAx] lt o (count (pw M e))) :
-    Γ ⊢[PRAAx] le (guardStage M e o J S) (uniformStage M e J S) := by
-  have term : Γ ⊢[PRAAx] le (PrimeWindowNonrealNewmanGuard.stageFloor (pw M e) o)
-      (ap2 (sumF stageBody) (count (pw M e)) (pw M e)) := by
-    have h := sum_term_le (Γ := Γ) stageBody (x := pw M e) ho
-    rwa [stage_body_at] at h
-  exact maximum_le (maximum_left _ _) (le_trans term (maximum_right _ _))
+    Γ ⊢[PRAAx] le (guardStage M e o J S) (uniformStage M e J S) :=
+  maximum_le (maximum_left _ _)
+    (le_trans (by rw [← stage_body_at o (pw M e)]; exact sum_term_le stageBody ho)
+      (maximum_right _ _))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerGuardStage

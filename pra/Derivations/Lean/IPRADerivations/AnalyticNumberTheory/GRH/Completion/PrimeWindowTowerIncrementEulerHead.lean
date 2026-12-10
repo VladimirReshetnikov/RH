@@ -79,15 +79,15 @@ theorem logarithmic_head_at_two_cutoffs (σ X Y q o c l K K' p a b g u v den : P
     (hP : Γ ⊢[PRAAx] le (observationClock σ one b) p)
     (hL : Γ ⊢[PRAAx] le (observationClock σ one b) l) :
     Γ ⊢[PRAAx] distanceBounded (logarithmicHead q o c l K p a b u v den X)
-      (logarithmicHead q o c l K' p a b u v den Y) two (unit σ) := by
+      (logarithmicHead q o c l K' p a b u v den Y) two (unit σ) :=
   have hU := unit_positive (Γ := Γ) σ
-  have atX := logarithmic_head_against_name_at_gap σ X q o c l K p a b g u v den hs hs' hg hgb
-    hgap hX hC hK hP hL
-  have atY := logarithmic_head_against_name_at_gap σ Y q o c l K' p a b g u v den hs hs' hg hgb
-    hgap hY hC hK' hP hL
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-    (distance_triangle_same _ _ _ one one (unit σ) hU atX
-      (distance_symmetric _ _ _ _ hU atY))
+  distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
+    (distance_triangle_same _ _ _ one one (unit σ) hU
+      (logarithmic_head_against_name_at_gap σ X q o c l K p a b g u v den hs hs' hg hgb hgap hX
+        hC hK hP hL)
+      (distance_symmetric _ _ _ _ hU
+        (logarithmic_head_against_name_at_gap σ Y q o c l K' p a b g u v den hs hs' hg hgb hgap
+          hY hC hK' hP hL)))
 
 /-- **The order-one head at a free cutoff against the Horner derivative.** The order-one head at
 any cutoff `X` above the gap floor is within `7 / 2^σ` of the negative Horner derivative of the
@@ -124,17 +124,16 @@ theorem logarithmic_head_against_derivative_at_cutoff
     Γ ⊢[PRAAx] distanceBounded (logarithmicHead q o c l K p a b j (b*H) b X)
       (qnegative (GaussianRationalHornerDerivative.evaluate
         (tableAt q o J k (coefficientPrecisionFor q J k)) (centeredVertex J b H a j)))
-      (num 7) (unit σ) := by
-  have hU := unit_positive (Γ := Γ) σ
-  have hF : Γ ⊢[PRAAx] RawCharacterFractionalLogName.source q o a b b :=
+      (num 7) (unit σ) :=
+  let hF : Γ ⊢[PRAAx] RawCharacterFractionalLogName.source q o a b b :=
     .andI hq (.andI ho (.andI hb (.andI ha hb)))
-  have transfer := logarithmic_head_at_two_cutoffs σ X Y q o c l K K p a b g j (b*H) b hF hRaw
-    hg hgb hgap hX hY1 hC1 hK1 hK1 hP1 hL1
-  have atY := logarithmic_head_against_derivative_at_gap σ s Y q o J k a b g H j c l K p v B hq
-    ho hb ha hr hj hH hRaw hg hgb hgap hY0 hC0 hK0 hP0 hk hYB hBb hvp hvl mesh phase retime value
-    taylor
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-    (distance_triangle_same _ _ _ two (num 5) (unit σ) hU transfer atY)
+  distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
+    (distance_triangle_same _ _ _ two (num 5) (unit σ) (unit_positive σ)
+      (logarithmic_head_at_two_cutoffs σ X Y q o c l K K p a b g j (b*H) b hF hRaw hg hgb hgap
+        hX hY1 hC1 hK1 hK1 hP1 hL1)
+      (logarithmic_head_against_derivative_at_gap σ s Y q o J k a b g H j c l K p v B hq ho hb
+        ha hr hj hH hRaw hg hgb hgap hY0 hC0 hK0 hP0 hk hYB hBb hvp hvl mesh phase retime value
+        taylor))
 
 private theorem character_clock_monotone (x p : PTm n) (h : Γ ⊢[PRAAx] le x p) :
     Γ ⊢[PRAAx] le (characterClock x) (characterClock p) :=
@@ -187,8 +186,9 @@ theorem euler_head_against_derivative_quotient
         (scheduled q o J k z))
       (((two*G)*errorNumerator X l p E)*unit σ+
         (num 7*(two*G)+derivativeCap q J*((two*G)*G*num 4))*errorDenominator l p E)
-      (errorDenominator l p E*unit σ) := by
-  intro K z
+      (errorDenominator l p E*unit σ) :=
+  let K := cutoffClock X floor p a b j (b*H) b
+  let z := centeredVertex J b H a j
   let O0 := observationClock σ zero b
   let O1 := observationClock σ one b
   let O2 := observationClock s zero b
@@ -196,31 +196,23 @@ theorem euler_head_against_derivative_quotient
   have f0 : Γ ⊢[PRAAx] le O0 F := le_trans (le_add_right O0 O1) (le_add_right (O0+O1) O2)
   have f1 : Γ ⊢[PRAAx] le O1 F := le_trans (le_add_left O1 O0) (le_add_right (O0+O1) O2)
   have f2 : Γ ⊢[PRAAx] le O2 F := le_add_left O2 (O0+O1)
-  have hKfloor : Γ ⊢[PRAAx] le floor K := clock_accepts_floor X floor p a b j (b*H) b
-  have hFK : Γ ⊢[PRAAx] le F K := le_trans hfloor hKfloor
-  have hc' : Γ ⊢[PRAAx] le (phasePrecisionFloor p) c :=
-    le_trans (le_add_left (phasePrecisionFloor p) (num 552)) hc
-  have h552 : Γ ⊢[PRAAx] le (num 552) c := le_trans (le_add_right (num 552) _) hc
-  have h7 : Γ ⊢[PRAAx] le (num 7) p :=
-    le_trans (seven_le_observation σ zero b) (le_trans f0 hp)
+  have hFK : Γ ⊢[PRAAx] le F K := le_trans hfloor (clock_accepts_floor X floor p a b j (b*H) b)
   have hRaw : Γ ⊢[PRAAx] RetainedPrimePowerEulerLine.source q o c p b :=
-    .andI hq (.andI ho (.andI h552 (.andI h7 hb)))
+    .andI hq (.andI ho (.andI (le_trans (le_add_right (num 552) _) hc)
+      (.andI (le_trans (seven_le_observation σ zero b) (le_trans f0 hp)) hb)))
   have clockC (x : PTm n) (hx : Γ ⊢[PRAAx] le x F) : Γ ⊢[PRAAx] le (characterClock x) c :=
     le_trans (character_clock_monotone x p (le_trans hx hp)) hc
-  have derivative := logarithmic_head_against_derivative_at_cutoff σ s X Y q o J k a b g H j c l K
-    p v B hq ho hb ha hr hj hH hRaw hg hgb hgap hX1 hY0 hY1 hYB hBb (clockC O2 f2) (clockC O1 f1)
-    (le_trans f2 hFK) (le_trans f1 hFK) (le_trans f2 hp) (le_trans f1 hp) hl hk hvp hvl mesh phase
-    retime value taylor
-  have cap : Γ ⊢[PRAAx] bounded
-      (qnegative (GaussianRationalHornerDerivative.evaluate
-        (tableAt q o J k (coefficientPrecisionFor q J k)) z)) (derivativeCap q J) one :=
-    bounded_negative _ _ _ (le_refl one)
+  euler_head_against_scheduled_quotient σ X E q o J k a b H j c l floor p G
+    (derivativeCap q J) (num 7) _ hq ho hb ha hr (le_of_lt hj) hH hRaw
+    (le_trans (le_add_left (phasePrecisionFloor p) (num 552)) hc) hE hXE hX0 (clockC O0 f0)
+    (le_trans f0 hfloor) (le_trans f0 hp) (le_trans (add_le_add_right (num 543) hσs) hk) hG hs
+    guard
+    (bounded_negative _ _ _ (le_refl one)
       (scheduled_derivative_bounded q o J k z (Common.pos_of_one_le hq) ho
-        (taylor_source q o J a b H j hq ho hb ha hr (le_of_lt hj) hH).andE₂.andE₂.andE₂)
-  have hkσ : Γ ⊢[PRAAx] le (RetainedTaylorEvaluationName.clock σ) k :=
-    le_trans (add_le_add_right (num 543) hσs) hk
-  exact euler_head_against_scheduled_quotient σ X E q o J k a b H j c l floor p G
-    (derivativeCap q J) (num 7) _ hq ho hb ha hr (le_of_lt hj) hH hRaw hc' hE hXE hX0
-    (clockC O0 f0) (le_trans f0 hfloor) (le_trans f0 hp) hkσ hG hs guard cap derivative
+        (taylor_source q o J a b H j hq ho hb ha hr (le_of_lt hj) hH).andE₂.andE₂.andE₂))
+    (logarithmic_head_against_derivative_at_cutoff σ s X Y q o J k a b g H j c l K p v B hq ho
+      hb ha hr hj hH hRaw hg hgb hgap hX1 hY0 hY1 hYB hBb (clockC O2 f2) (clockC O1 f1)
+      (le_trans f2 hFK) (le_trans f1 hFK) (le_trans f2 hp) (le_trans f1 hp) hl hk hvp hvl mesh
+      phase retime value taylor)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerIncrementEulerHead

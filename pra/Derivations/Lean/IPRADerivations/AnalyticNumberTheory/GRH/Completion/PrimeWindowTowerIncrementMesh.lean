@@ -109,45 +109,34 @@ theorem euler_head_on_dyadic_mesh (σ β X E q o J k a g H j c l floor p G : PTm
         (scheduled q o J k z))
       (((two*G)*errorNumerator X l p E)*unit σ+
         (num 7*(two*G)+derivativeCap q J*((two*G)*G*num 4))*errorDenominator l p E)
-      (errorDenominator l p E*unit σ) := by
-  intro b K z
+      (errorDenominator l p E*unit σ) :=
+  let b := unit β
   let s := meshPrecision σ β
   let B := cutoffExponent σ β g
   let Y := unit B
   let W := unit σ
   let F := clockFloor σ s b
-  have hb := unit_positive (Γ := Γ) β
-  have hW := unit_positive (Γ := Γ) σ
-  have hσs : Γ ⊢[PRAAx] le σ s := le_trans (le_add_right σ β) (le_add_right (σ+β) (num 3))
-  have hβs : Γ ⊢[PRAAx] le β s := le_trans (le_add_left β σ) (le_add_right (σ+β) (num 3))
-  have hY0 : Γ ⊢[PRAAx] le (stage (tailIndex s zero g) zero g) Y := unit_monotone (le_add_right _ _)
-  have hY1 : Γ ⊢[PRAAx] le (stage (tailIndex σ one g) one g) Y := unit_monotone (le_add_left _ _)
   have hsF : Γ ⊢[PRAAx] le s F :=
     le_trans (le_trans (le_succ_self s) (le_add_right (succ s) _))
       (le_add_left (observationClock s zero b) _)
-  have value : Γ ⊢[PRAAx] le (num 8*b*W) (unit s) :=
-    le_congr (.eqRefl _) (mesh_precision_unit σ β).eqSymm (le_refl _)
-  have linear : Γ ⊢[PRAAx] le (num 16*(one+B)*W) b :=
-    le_trans (le_of_eq_add (d := num 16*W*(one+B)*(B*B+two*B)) (by ipra_ring)) mesh
-  have meshB : Γ ⊢[PRAAx] le (num 16*(B*B)*(one+B)*W) b :=
-    le_trans (le_of_eq_add (d := num 16*W*(one+B)*(two*B+one)) (by ipra_ring)) mesh
-  have retimeB : Γ ⊢[PRAAx] le ((two*(B+num 6))*(one+B)*W) (unit s) :=
-    le_trans
-      (le_trans
-        (le_of_eq_add (d := W*(one+B)*(num 16*B*B+num 30*B+num 4)) (by ipra_ring)) mesh)
-      (unit_monotone hβs)
-  have hBb : Γ ⊢[PRAAx] le B b :=
-    le_trans (le_of_eq_add (d := num 16+num 15*B) (by ipra_ring : Γ ⊢[PRAAx]
-      num 16*(one+B) ≐ B+(num 16+num 15*B)))
-      (le_trans (le_congr (Common.mul_one_right _) (.eqRefl _)
-        (mul_le_mul_left (num 16*(one+B)) hW)) linear)
-  have phase : Γ ⊢[PRAAx] le (num 16*(one+B)*b*W) (unit p) :=
-    le_trans (le_congr (by ipra_ring) (pw_add two β β).eqSymm (mul_le_mul_right b linear))
-      (unit_monotone hpβ)
-  exact euler_head_against_derivative_quotient σ s X Y E q o J k a b g H j c l floor p s B G hq
-    ho hb ha hr hj hH hE hg hgb hgap hσs hXE hX0 hX1 hY0 hY1 (le_refl Y) hBb hc hfloor hp
+  euler_head_against_derivative_quotient σ s X Y E q o J k a b g H j c l floor p s B G hq ho
+    (unit_positive β) ha hr hj hH hE hg hgb hgap (by dsimp only [s, meshPrecision]; ipra_le 𝔞 β + 3)
+    hXE hX0 hX1 (unit_monotone (le_add_right _ _)) (unit_monotone (le_add_left _ _)) (le_refl Y)
+    (by ipra_le sl mesh + 16 * (1 + 𝔞 B) ^ 3 * sl (unit_positive σ) + 16 * 𝔞 B ^ 3 + 48 * 𝔞 B ^ 2 +
+        47 * 𝔞 B + 16)
+    hc hfloor hp
     (le_trans (le_trans (le_add_left (observationClock σ one b) (observationClock σ zero b))
       (le_add_right _ (observationClock s zero b))) hl)
-    hk (le_trans hsF hp) (le_trans hsF hl) meshB phase retimeB value taylor hG hs guard
+    hk (le_trans hsF hp) (le_trans hsF hl)
+    (by ipra_le sl mesh + 16 * 𝔞 W * (1 + 𝔞 B) * (2 * 𝔞 B + 1))
+    (le_trans (le_congr (.eqRefl _) (pw_add two β β).eqSymm
+      (by change Γ ⊢[PRAAx] le _ (b * b)
+          have h := mul_le_mul_right b mesh
+          ipra_le sl h + 16 * 𝔞 b * 𝔞 W * (1 + 𝔞 B) * (𝔞 B ^ 2 + 2 * 𝔞 B)))
+      (unit_monotone hpβ))
+    (le_trans
+      (by ipra_le sl mesh + 𝔞 W * (1 + 𝔞 B) * (16 * 𝔞 B ^ 2 + 30 * 𝔞 B + 4) : Γ ⊢[PRAAx] le _ b)
+      (unit_monotone (by dsimp only [s, meshPrecision]; ipra_le 𝔞 σ + 3)))
+    (le_congr (.eqRefl _) (mesh_precision_unit σ β).eqSymm (le_refl _)) taylor hG hs guard
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerIncrementMesh

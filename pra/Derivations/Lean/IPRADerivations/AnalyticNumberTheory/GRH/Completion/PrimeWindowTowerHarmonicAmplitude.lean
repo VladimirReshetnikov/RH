@@ -48,11 +48,10 @@ theorem harmonic_amplitude (q o c K a b N : PTm n)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ho : Γ ⊢[PRAAx] lt o (count q))
     (hc : Γ ⊢[PRAAx] le (num 552) c) (hb : Γ ⊢[PRAAx] le one b)
     (ha : Γ ⊢[PRAAx] le b a) (hN : Γ ⊢[PRAAx] le one N) :
-    Γ ⊢[PRAAx] bounded (amplitude q o c K a b N) two N := by
-  have h64 : Γ ⊢[PRAAx] le one (num 64) := Common.one_le_succ (num 63)
-  have raw := bounded_product (sample q o c N) (weight K a b N) (num 65) (num 64) one N h64 hN
-    (sample_unit_reserve q o c N hq ho hc) (harmonic_weight K a b N hb ha hN)
-  exact bounded_radius_mono _ _ _ _ _ (positive_product _ _ h64 hN) hN
-    (le_of_eq_add (d := num 63*N) (by ipra_ring)) raw
+    Γ ⊢[PRAAx] bounded (amplitude q o c K a b N) two N :=
+  bounded_radius_mono _ _ _ _ _ (positive_product _ _ (by ipra_le 63) hN) hN
+    (by ipra_le 63 * 𝔞 N)
+    (bounded_product (sample q o c N) (weight K a b N) (num 65) (num 64) one N (by ipra_le 63) hN
+      (sample_unit_reserve q o c N hq ho hc) (harmonic_weight K a b N hb ha hN))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerHarmonicAmplitude

@@ -57,14 +57,13 @@ open PrimeWindowTowerDirichletHead (prefix_against_scheduled taylor_source)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 private theorem step_bound (S : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
-    Γ ⊢[PRAAx] bounded (ordinateStep S) one S := by
-  have norm : Γ ⊢[PRAAx]
-      ComplexLogarithmRemainder.normSq (ComplexPhase.numerator one zero : PTm n) ≐ one := by
-    apply deriveNat
-    rw [ComplexPhase.numerator,ComplexLogarithmRemainder.normSq_code (Γ := Γ)]
-    simp [ZT.toZ,ZT.ofNat]
-  exact bounded_of_same_denominator hS (ofGaussian_represents _ _ hS)
-    (le_congr norm.eqSymm (by ipra_ring) (le_refl one))
+    Γ ⊢[PRAAx] bounded (ordinateStep S) one S :=
+  bounded_of_same_denominator hS (ofGaussian_represents _ _ hS)
+    (le_congr (Prf.eqSymm (by
+        apply deriveNat
+        rw [ComplexPhase.numerator, ComplexLogarithmRemainder.normSq_code (Γ := Γ)]
+        simp [ZT.toZ, ZT.ofNat]))
+      (one_mul one).eqSymm (le_refl one))
 
 /-- **The Horner derivative from prefix increments.** The scaled vertical increment of a late
 literal Dirichlet prefix approximates the Horner derivative of the scheduled Taylor table at every
@@ -87,35 +86,28 @@ theorem prefix_increment_against_derivative (s X q o J k a b H j c K p : PTm n)
         (qsub (shortPrefix X q o c K p a b (succ j) (b*H) b)
           (shortPrefix X q o c K p a b j (b*H) b)))
       (GaussianRationalHornerDerivative.evaluate C (centeredVertex J b H a j))
-      ((b*(num 4+num 4))*b+(magnitude q J*R*R*R)*unit s) (unit s*b) := by
-  intro C R
+      ((b*(num 4+num 4))*b+(magnitude q J*R*R*R)*unit s) (unit s*b) :=
   let z := centeredVertex J b H a j
   let w := centeredVertex J b H a (succ j)
-  let u := inverseOrdinateStep b
   let t := ordinateStep b
   have hU := unit_positive (Γ := Γ) s
-  have hjz : Γ ⊢[PRAAx] le j (two*(b*H)) := le_of_lt hj
-  have hjw : Γ ⊢[PRAAx] le (succ j) (two*(b*H)) := hj
-  have atW := prefix_against_scheduled s X q o J k a b H (succ j) c K p hq ho hb ha hr hjw hH
-    hRaw hX hC hK hP hk
-  have atZ := prefix_against_scheduled s X q o J k a b H j c K p hq ho hb ha hr hjz hH
-    hRaw hX hC hK hP hk
-  have diff := difference_distance _ _ _ _ (num 4) (num 4) (unit s) hU atW atZ
-  have scaled := distance_mul_left_one hU (inverse_ordinate_step_bound b) diff
-  have srcZ := taylor_source q o J a b H j hq ho hb ha hr hjz hH
-  have srcW := taylor_source q o J a b H (succ j) hq ho hb ha hr hjw hH
-  have can := GaussianRationalHorner.ofGaussian_canonical (Γ := Γ)
-    (ComplexPhase.numerator one zero) b hb
-  have eqStep : Γ ⊢[PRAAx] qsub w z ≐ t :=
-    (qsub_congr (centered_vertex_succ J b H a j hb).eqSymm (.eqRefl _)).eqTrans
-      (qadd_sub_cancel z t can)
-  have taylor := scheduled_derivative_error_at_step q o J k z w t u b (Common.pos_of_one_le hq)
-    ho hb srcZ.andE₂.andE₂ srcW.andE₂.andE₂ eqStep (step_bound b hb) (ordinate_step_inverse b hb)
-  have both := distance_triangle_common_factor _ _ _ _ (unit s) _ b one hU hb (le_refl one)
-    (distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (Common.mul_one_right (unit s)).eqSymm
-      scaled)
-    (distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (Common.mul_one_right b).eqSymm taylor)
-  exact distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (Common.mul_one_right _) both
+  distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (Common.mul_one_right _)
+    (distance_triangle_common_factor _ _ _ _ (unit s) _ b one hU hb (le_refl one)
+      (distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (Common.mul_one_right (unit s)).eqSymm
+        (distance_mul_left_one hU (inverse_ordinate_step_bound b)
+          (difference_distance _ _ _ _ (num 4) (num 4) (unit s) hU
+            (prefix_against_scheduled s X q o J k a b H (succ j) c K p hq ho hb ha hr hj hH hRaw
+              hX hC hK hP hk)
+            (prefix_against_scheduled s X q o J k a b H j c K p hq ho hb ha hr (le_of_lt hj) hH
+              hRaw hX hC hK hP hk))))
+      (distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (Common.mul_one_right b).eqSymm
+        (scheduled_derivative_error_at_step q o J k z w t (inverseOrdinateStep b) b
+          (Common.pos_of_one_le hq) ho hb
+          (taylor_source q o J a b H j hq ho hb ha hr (le_of_lt hj) hH).andE₂.andE₂
+          (taylor_source q o J a b H (succ j) hq ho hb ha hr hj hH).andE₂.andE₂
+          ((qsub_congr (centered_vertex_succ J b H a j hb).eqSymm (.eqRefl _)).eqTrans
+            (qadd_sub_cancel z t (GaussianRationalHorner.ofGaussian_canonical _ b hb)))
+          (step_bound b hb) (ordinate_step_inverse b hb))))
 
 /-- **The order-one head against the Horner derivative, from the increment of the prefix.** If
 the order-one head is within `A / D` of the negative scaled increment of the literal prefix, it is
@@ -140,17 +132,14 @@ theorem logarithmic_head_against_derivative (s X q o J k a b H j c l K p A D : P
     let R := outerNumerator J
     Γ ⊢[PRAAx] distanceBounded (logarithmicHead q o c l K p a b j (b*H) b X)
       (qnegative (GaussianRationalHornerDerivative.evaluate C (centeredVertex J b H a j)))
-      (A*(unit s*b)+((b*(num 4+num 4))*b+(magnitude q J*R*R*R)*unit s)*D) (D*(unit s*b)) := by
-  intro C R
-  have hU := unit_positive (Γ := Γ) s
-  have hZ : Γ ⊢[PRAAx] le one (unit s*b) := positive_product _ _ hU hb
-  have main := negative_distance _ _ _ _ hZ
-    (prefix_increment_against_derivative s X q o J k a b H j c K p hq ho hb ha hr hj hH hRaw hX
-      hC hK hP hk)
-  have both := distance_triangle_common_factor _ _ _ _ D _ (unit s*b) one hD hZ (le_refl one)
-    (distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (Common.mul_one_right D).eqSymm increment)
-    (distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (Common.mul_one_right (unit s*b)).eqSymm
-      main)
-  exact distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (Common.mul_one_right _) both
+      (A*(unit s*b)+((b*(num 4+num 4))*b+(magnitude q J*R*R*R)*unit s)*D) (D*(unit s*b)) :=
+  have hZ : Γ ⊢[PRAAx] le one (unit s*b) := positive_product _ _ (unit_positive s) hb
+  distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (Common.mul_one_right _)
+    (distance_triangle_common_factor _ _ _ _ D _ (unit s*b) one hD hZ (le_refl one)
+      (distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (Common.mul_one_right D).eqSymm increment)
+      (distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (Common.mul_one_right (unit s*b)).eqSymm
+        (negative_distance _ _ _ _ hZ
+          (prefix_increment_against_derivative s X q o J k a b H j c K p hq ho hb ha hr hj hH hRaw
+            hX hC hK hP hk))))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerPrefixIncrement

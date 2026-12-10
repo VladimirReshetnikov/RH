@@ -85,47 +85,29 @@ theorem head_against_prefix_increment_paid (σ q o c K p l v a b tpos tneg D X B
       (qnegative (qmul (inverseOrdinateStep D)
         (qsub (shortPrefix X q o c K p a b (succ tpos) tneg D)
           (shortPrefix X q o c K p a b tpos tneg D))))
-      (num 3) (unit σ) := by
-  let S := p+l
-  let P := unit p
-  let Q := unit S
-  let W := unit σ
-  let V := unit v
-  let E := D*P*Q
-  let M := (two*(B+num 6))*(one+B)
-  have hps : Γ ⊢[PRAAx] le p S := le_add_right p l
-  have hls : Γ ⊢[PRAAx] le l S := le_add_left l p
-  have hPQ : Γ ⊢[PRAAx] le P Q := unit_monotone hps
-  have hE : Γ ⊢[PRAAx] le one E :=
-    positive_product _ _ (positive_product _ _ hD (unit_positive p)) (unit_positive S)
-  have hEV : Γ ⊢[PRAAx] le one (E*V) := positive_product _ _ hE (unit_positive v)
-  have raw := head_against_prefix_increment q o c K p S l v a b tpos tneg D X B hq ho hc hb ha hD
-    hB hBD hvp hvl hps hls
-  have first : Γ ⊢[PRAAx] le ((num 16*(B*B)*(one+B)*W)*(P*Q)) (D*(P*Q)) :=
-    mul_le_mul_right (P*Q) mesh
-  have rounding : Γ ⊢[PRAAx] le ((two*(D*D)*(one+B)*W)*(P+num 7*Q)) (P*(D*Q)) :=
-    le_trans
-      (mul_le_mul_left (two*(D*D)*(one+B)*W) (add_le_add_right (num 7*Q) hPQ))
-      (le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_right (D*Q) phase))
-  have second : Γ ⊢[PRAAx] le ((two*errorNumerator B D p S)*(one+B)*W) (two*E) :=
-    le_congr (by dsimp only [errorNumerator,P,Q,W]; ipra_ring) (by dsimp only [E]; ipra_ring)
-      (Common.add_le_add first rounding)
-  have third : Γ ⊢[PRAAx] le (M*W) V := retime
-  have pay : Γ ⊢[PRAAx] le
-      (((two*errorNumerator B D p S)*(one+B)*V+M*E)*W) (num 3*(E*V)) :=
-    le_congr (by ipra_ring) (by ipra_ring)
-      (Common.add_le_add (mul_le_mul_right V second) (mul_le_mul_right E third))
-  exact distance_radius_mono _ _ _ _ (num 3) W hEV (unit_positive σ) pay raw
+      (num 3) (unit σ) :=
+  have hps : Γ ⊢[PRAAx] le p (p+l) := le_add_right p l
+  have hPQ : Γ ⊢[PRAAx] le (unit p) (unit (p+l)) := unit_monotone hps
+  distance_radius_mono _ _ _ _ (num 3) (unit σ)
+    (positive_product _ _ (positive_product _ _ (positive_product _ _ hD (unit_positive p))
+      (unit_positive (p+l))) (unit_positive v))
+    (unit_positive σ)
+    (by unfold errorNumerator
+        ipra_le 𝔞 (unit p) * 𝔞 (unit (p+l)) * 𝔞 (unit v) * sl mesh +
+          𝔞 D * 𝔞 (unit (p+l)) * 𝔞 (unit v) * sl phase +
+          2 * 𝔞 D ^ 2 * (1 + 𝔞 B) * 𝔞 (unit v) * 𝔞 (unit σ) * sl hPQ +
+          𝔞 D * 𝔞 (unit p) * 𝔞 (unit (p+l)) * sl retime)
+    (head_against_prefix_increment q o c K p (p+l) l v a b tpos tneg D X B hq ho hc hb ha hD hB
+      hBD hvp hvl hps (le_add_left l p))
 
 private theorem step_bound (S : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
-    Γ ⊢[PRAAx] bounded (ordinateStep S) one S := by
-  have norm : Γ ⊢[PRAAx]
-      ComplexLogarithmRemainder.normSq (ComplexPhase.numerator one zero : PTm n) ≐ one := by
-    apply deriveNat
-    rw [ComplexPhase.numerator,ComplexLogarithmRemainder.normSq_code (Γ := Γ)]
-    simp [ZT.toZ,ZT.ofNat]
-  exact bounded_of_same_denominator hS (ofGaussian_represents _ _ hS)
-    (le_congr norm.eqSymm (by ipra_ring) (le_refl one))
+    Γ ⊢[PRAAx] bounded (ordinateStep S) one S :=
+  bounded_of_same_denominator hS (ofGaussian_represents _ _ hS)
+    (le_congr (Prf.eqSymm (by
+        apply deriveNat
+        rw [ComplexPhase.numerator, ComplexLogarithmRemainder.normSq_code (Γ := Γ)]
+        simp [ZT.toZ, ZT.ofNat]))
+      (one_mul one).eqSymm (le_refl one))
 
 /-- **The Horner derivative from prefix increments, at the gap floor.** The scaled vertical
 increment of a literal Dirichlet prefix, at any cutoff above the floor determined by the precision
@@ -150,34 +132,28 @@ theorem prefix_increment_against_derivative_at_gap (s X q o J k a b g H j c K p 
         (tableAt q o J k (coefficientPrecisionFor q J k)) (centeredVertex J b H a j))
       ((b*(num 4+num 4))*b+
         (magnitude q J*outerNumerator J*outerNumerator J*outerNumerator J)*unit s)
-      (unit s*b) := by
+      (unit s*b) :=
   let z := centeredVertex J b H a j
   let w := centeredVertex J b H a (succ j)
-  let u := inverseOrdinateStep b
   let t := ordinateStep b
   have hU := unit_positive (Γ := Γ) s
-  have hjz : Γ ⊢[PRAAx] le j (two*(b*H)) := le_of_lt hj
-  have hjw : Γ ⊢[PRAAx] le (succ j) (two*(b*H)) := hj
-  have atW := prefix_against_scheduled_at_gap s X q o J k a b g H (succ j) c K p hq ho hb ha hr
-    hjw hH hRaw hg hgb hgap hX hC hK hP hk
-  have atZ := prefix_against_scheduled_at_gap s X q o J k a b g H j c K p hq ho hb ha hr hjz hH
-    hRaw hg hgb hgap hX hC hK hP hk
-  have diff := difference_distance _ _ _ _ (num 4) (num 4) (unit s) hU atW atZ
-  have scaled := distance_mul_left_one hU (inverse_ordinate_step_bound b) diff
-  have srcZ := taylor_source q o J a b H j hq ho hb ha hr hjz hH
-  have srcW := taylor_source q o J a b H (succ j) hq ho hb ha hr hjw hH
-  have can := GaussianRationalHorner.ofGaussian_canonical (Γ := Γ)
-    (ComplexPhase.numerator one zero) b hb
-  have eqStep : Γ ⊢[PRAAx] qsub w z ≐ t :=
-    (qsub_congr (centered_vertex_succ J b H a j hb).eqSymm (.eqRefl _)).eqTrans
-      (qadd_sub_cancel z t can)
-  have taylor := scheduled_derivative_error_at_step q o J k z w t u b (Common.pos_of_one_le hq)
-    ho hb srcZ.andE₂.andE₂ srcW.andE₂.andE₂ eqStep (step_bound b hb) (ordinate_step_inverse b hb)
-  have both := distance_triangle_common_factor _ _ _ _ (unit s) _ b one hU hb (le_refl one)
-    (distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (Common.mul_one_right (unit s)).eqSymm
-      scaled)
-    (distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (Common.mul_one_right b).eqSymm taylor)
-  exact distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (Common.mul_one_right _) both
+  distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (Common.mul_one_right _)
+    (distance_triangle_common_factor _ _ _ _ (unit s) _ b one hU hb (le_refl one)
+      (distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (Common.mul_one_right (unit s)).eqSymm
+        (distance_mul_left_one hU (inverse_ordinate_step_bound b)
+          (difference_distance _ _ _ _ (num 4) (num 4) (unit s) hU
+            (prefix_against_scheduled_at_gap s X q o J k a b g H (succ j) c K p hq ho hb ha hr hj
+              hH hRaw hg hgb hgap hX hC hK hP hk)
+            (prefix_against_scheduled_at_gap s X q o J k a b g H j c K p hq ho hb ha hr
+              (le_of_lt hj) hH hRaw hg hgb hgap hX hC hK hP hk))))
+      (distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (Common.mul_one_right b).eqSymm
+        (scheduled_derivative_error_at_step q o J k z w t (inverseOrdinateStep b) b
+          (Common.pos_of_one_le hq) ho hb
+          (taylor_source q o J a b H j hq ho hb ha hr (le_of_lt hj) hH).andE₂.andE₂
+          (taylor_source q o J a b H (succ j) hq ho hb ha hr hj hH).andE₂.andE₂
+          ((qsub_congr (centered_vertex_succ J b H a j hb).eqSymm (.eqRefl _)).eqTrans
+            (qadd_sub_cancel z t (GaussianRationalHorner.ofGaussian_canonical _ b hb)))
+          (step_bound b hb) (ordinate_step_inverse b hb))))
 
 /-- **The order-one head against the Horner derivative, at the gap floor.** For a cutoff `Y`
 between the gap floor and `2^B`, `B ≤ b`, and a mesh and clocks that satisfy the five numerical
@@ -206,23 +182,18 @@ theorem logarithmic_head_against_derivative_at_gap (σ s Y q o J k a b g H j c l
     Γ ⊢[PRAAx] distanceBounded (logarithmicHead q o c l K p a b j (b*H) b Y)
       (qnegative (GaussianRationalHornerDerivative.evaluate
         (tableAt q o J k (coefficientPrecisionFor q J k)) (centeredVertex J b H a j)))
-      (num 5) (unit σ) := by
+      (num 5) (unit σ) :=
   let W := unit σ
-  let R := outerNumerator J
   have hW := unit_positive (Γ := Γ) σ
-  have hZ : Γ ⊢[PRAAx] le one (unit s*b) := positive_product _ _ (unit_positive s) hb
-  have increment := head_against_prefix_increment_paid σ q o c K p l v a b j (b*H) b Y B
-    (Common.pos_of_one_le hq) ho hRaw.andE₂.andE₂.andE₁ hb (le_of_lt ha) hb hYB hBb hvp hvl mesh
-    phase retime
-  have derivative := prefix_increment_against_derivative_at_gap s Y q o J k a b g H j c K p hq ho
-    hb ha hr hj hH hRaw hg hgb hgap hY hC hK hP hk
-  have pay : Γ ⊢[PRAAx] le
-      (((b*(num 4+num 4))*b+(magnitude q J*R*R*R)*unit s)*W) (two*(unit s*b)) :=
-    le_congr (by ipra_ring) (by ipra_ring)
-      (Common.add_le_add (mul_le_mul_right b value) (mul_le_mul_right (unit s) taylor))
-  have paid := distance_radius_mono _ _ _ _ two W hZ hW pay derivative
-  have negated := negative_distance _ _ _ _ hW paid
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-    (distance_triangle_same _ _ _ (num 3) two W hW increment negated)
+  distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
+    (distance_triangle_same _ _ _ (num 3) two W hW
+      (head_against_prefix_increment_paid σ q o c K p l v a b j (b*H) b Y B
+        (Common.pos_of_one_le hq) ho hRaw.andE₂.andE₂.andE₁ hb (le_of_lt ha) hb hYB hBb hvp hvl
+        mesh phase retime)
+      (negative_distance _ _ _ _ hW
+        (distance_radius_mono _ _ _ _ two W (positive_product _ _ (unit_positive s) hb) hW
+          (by ipra_le 𝔞 b * sl value + 𝔞 (unit s) * sl taylor)
+          (prefix_increment_against_derivative_at_gap s Y q o J k a b g H j c K p hq ho hb ha hr
+            hj hH hRaw hg hgb hgap hY hC hK hP hk))))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerIncrementDerivative

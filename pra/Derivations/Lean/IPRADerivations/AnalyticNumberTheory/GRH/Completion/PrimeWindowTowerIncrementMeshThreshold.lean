@@ -61,48 +61,40 @@ def meshThreshold (σ g : PTm n) : PTm n :=
 /-- `1 + cutoffExponent σ β g = g·β + meshConstant σ g`. -/
 theorem cutoff_exponent_affine (σ β g : PTm n) :
     Γ ⊢[PRAAx] one+cutoffExponent σ β g ≐ g*β+meshConstant σ g := by
-  dsimp only [cutoffExponent,meshPrecision,meshConstant,tailIndex,stride]
-  ipra_ring
+  dsimp only [cutoffExponent, meshPrecision, meshConstant, tailIndex, stride]; ipra_ring
 
 /-- **The mesh hypothesis from a threshold.** For `β ≥ meshThreshold σ g` the mesh `2^β` is at
 least `16·(1+B)³·2^σ`, where `B = cutoffExponent σ β g`. -/
 theorem mesh_of_threshold (σ β g : PTm n) (large : Γ ⊢[PRAAx] le (meshThreshold σ g) β) :
     Γ ⊢[PRAAx] le
       (num 16*(one+cutoffExponent σ β g)*(one+cutoffExponent σ β g)*(one+cutoffExponent σ β g)*
-        unit σ) (unit β) := by
+        unit σ) (unit β) :=
   let T := one+cutoffExponent σ β g
   let W := unit σ
-  let A := succ g
-  let x := A*β
-  let c := meshConstant σ g
-  have hc : Γ ⊢[PRAAx] le c β :=
-    le_trans (le_trans (le_add_right c _) (le_add_right (c+(num 4+σ)*two) _)) large
-  have hσ : Γ ⊢[PRAAx] le ((num 4+σ)*two) β :=
-    le_trans (le_trans (le_add_left ((num 4+σ)*two) c) (le_add_right (c+(num 4+σ)*two) _)) large
-  have hA : Γ ⊢[PRAAx] le (DyadicPolynomialBound.threshold A (num 6)) β :=
-    le_trans (le_add_left _ (c+(num 4+σ)*two)) large
+  let x := succ g*β
   have hT : Γ ⊢[PRAAx] le T x :=
-    le_congr (cutoff_exponent_affine σ β g).eqSymm (by dsimp only [x,A]; ipra_ring)
-      (add_le_add_left (g*β) hc)
-  have cube : Γ ⊢[PRAAx] pw x (num 3) ≐ x*x*x :=
-    (pw_succ x two).eqTrans (congrMul (Common.pw_two x) (.eqRefl x))
-  have six : Γ ⊢[PRAAx] pw (x*x*x) two ≐ pw x (num 6) :=
-    (congrAp2 powF (.eqRefl two) cube.eqSymm).eqTrans
-      ((pw_pow x (num 3) two).eqTrans (congrAp2 powF (by ipra_ring) (.eqRefl x)))
-  have d1 : Γ ⊢[PRAAx] le (pw (x*x*x) two) (unit β) :=
-    le_congr six.eqSymm (.eqRefl _) (DyadicPolynomialBound.dominates A (num 6) β hA)
-  have e16 : Γ ⊢[PRAAx] num 16*W ≐ unit (num 4+σ) :=
-    ((pw_add two (num 4) σ).eqTrans (congrMul (pw_numeral 2 4) (.eqRefl _))).eqSymm
-  have d2 : Γ ⊢[PRAAx] le (pw (num 16*W) two) (unit β) :=
-    le_congr ((congrAp2 powF (.eqRefl two) e16).eqTrans (pw_pow two (num 4+σ) two)).eqSymm
-      (.eqRefl _) (pw_le_pw_exp Common.one_le_two hσ)
-  have square : Γ ⊢[PRAAx] le (pw (num 16*W*(x*x*x)) two) (pw (unit β) two) :=
-    le_congr (pw_mul_bases (num 16*W) (x*x*x) two).eqSymm (Common.pw_two (unit β)).eqSymm
-      (Common.mul_le_mul d2 d1)
-  have root : Γ ⊢[PRAAx] le (num 16*W*(x*x*x)) (unit β) := PowerCleared.pw_le_cancel square
-  exact le_trans
+    le_congr (cutoff_exponent_affine σ β g).eqSymm (by dsimp only [x]; ipra_ring)
+      (add_le_add_left (g*β)
+        (le_trans (le_trans (le_add_right (meshConstant σ g) _)
+          (le_add_right (meshConstant σ g+(num 4+σ)*two) _)) large))
+  le_trans
     (le_congr (by dsimp only [T,W]; ipra_ring) (.eqRefl _)
-      (mul_le_mul_left (num 16*W) (Common.mul_le_mul (Common.mul_le_mul hT hT) hT))) root
+      (mul_le_mul_left (num 16*W) (Common.mul_le_mul (Common.mul_le_mul hT hT) hT)))
+    (PowerCleared.pw_le_cancel (le_congr (pw_mul_bases (num 16*W) (x*x*x) two).eqSymm
+      (Common.pw_two (unit β)).eqSymm
+      (Common.mul_le_mul
+        (le_congr ((congrAp2 powF (.eqRefl two)
+            ((pw_add two (num 4) σ).eqTrans (congrMul (pw_numeral 2 4) (.eqRefl _))).eqSymm).eqTrans
+            (pw_pow two (num 4+σ) two)).eqSymm (.eqRefl _)
+          (pw_le_pw_exp Common.one_le_two
+            (le_trans (le_trans (le_add_left ((num 4+σ)*two) (meshConstant σ g))
+              (le_add_right (meshConstant σ g+(num 4+σ)*two) _)) large)))
+        (le_congr ((congrAp2 powF (.eqRefl two)
+            ((pw_succ x two).eqTrans (congrMul (Common.pw_two x) (.eqRefl x))).eqSymm).eqTrans
+            ((pw_pow x (num 3) two).eqTrans (congrAp2 powF (by ipra_ring) (.eqRefl x)))).eqSymm
+          (.eqRefl _)
+          (DyadicPolynomialBound.dominates (succ g) (num 6) β
+            (le_trans (le_add_left _ (meshConstant σ g+(num 4+σ)*two)) large))))))
 
 /-- **The finite Euler head beyond the mesh threshold.** On every dyadic mesh `1/2^β` with
 `β ≥ meshThreshold σ g` and `2^β ≥ magnitude q J·(outerNumerator J)³·2^σ`, at every vertex with gap

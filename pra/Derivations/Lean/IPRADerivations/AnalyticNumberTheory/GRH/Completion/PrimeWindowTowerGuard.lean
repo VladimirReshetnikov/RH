@@ -83,14 +83,11 @@ def guardStage (M e o J S : PTm n) : PTm n :=
 
 /-- If `2^F < N` then `F ≤ pred (binaryLength N)`. -/
 theorem floor_le_pred_length (N F : PTm n) (h : Γ ⊢[PRAAx] lt (unit F) N) :
-    Γ ⊢[PRAAx] le F (pred (binaryLength N)) := by
-  let b := binaryLength N
-  refine .orE (lt_or_le F b) ?_ ?_
-  · have hb : (lt F b::Γ) ⊢[PRAAx] le one b := le_trans (Common.one_le_succ F) Prf.hyp0
-    exact Order.le_of_lt_succ (lt_congr (.eqRefl _) (Common.pos_of_one_le hb) Prf.hyp0)
-  · have upper : (le b F::Γ) ⊢[PRAAx] le N (unit F) :=
-      le_trans (binary_length_correct N).andE₁ (unit_monotone Prf.hyp0)
-    exact le_lt_absurd _ upper h.wk
+    Γ ⊢[PRAAx] le F (pred (binaryLength N)) :=
+  .orE (lt_or_le F (binaryLength N))
+    (Order.le_of_lt_succ (lt_congr (.eqRefl _)
+      (Common.pos_of_one_le (le_trans (Common.one_le_succ F) Prf.hyp0)) Prf.hyp0))
+    (le_lt_absurd _ (le_trans (binary_length_correct N).andE₁ (unit_monotone Prf.hyp0)) h.wk)
 
 /-- **The near-one guard.** For every ordinal `o < count (M^e)` and every mesh vertex in the disk
 of radius `1/N` about `1`, where `M^e ≤ N^A` and `guardThreshold M A ≤ N`, the scheduled Taylor
@@ -111,32 +108,21 @@ theorem scheduled_guard (M A e o J k S H i r N : PTm n)
     let V := scheduled q o J k z
     let D := GaussianRationalHornerDerivative.evaluate
       (tableAt q o J k (coefficientPrecisionFor q J k)) z
-    Γ ⊢[PRAAx] lower V one N ⋏ bounded (qmul D (reciprocal V)) N one := by
-  intro q z V D
-  let w := witness q o
-  have hq : Γ ⊢[PRAAx] le one q := pw_one_le (le_of_lt hM) e
-  have hNpos : Γ ⊢[PRAAx] le one N :=
-    le_trans (Common.one_le_succ _) (le_trans (maximum_right _ _) hN)
-  have real := le_trans (maximum_left (PrimeWindowRealNewmanGuard.threshold M)
-    (succ (unit (exponentFloor A)))) hN
-  have nonreal : Γ ⊢[PRAAx] le (PrimeWindowNonrealNewmanGuard.threshold q) N :=
-    threshold_cofinal q N A level
-      (floor_le_pred_length N (exponentFloor A) (le_trans (maximum_right _ _) hN))
-  have kReal := le_trans (maximum_left (PrimeWindowRealScheduledLogDerivative.stageFloor M e J S)
-    (PrimeWindowNonrealNewmanGuard.stageFloor q o)) hk
-  have kNonreal := le_trans (maximum_right
-    (PrimeWindowRealScheduledLogDerivative.stageFloor M e J S)
-    (PrimeWindowNonrealNewmanGuard.stageFloor q o)) hk
-  have hz : Γ ⊢[PRAAx] GaussianRationalHorner.canonical z :=
-    canonical_pair _ _ (normalize_well_formed _ _ hS) (normalize_well_formed _ _ hS)
-  have dist := distance_to_axis J S H i r N hS hNpos near
-  refine .orE (square_cases q o) ?_ ?_
-  · exact PrimeWindowRealNewmanGuard.uniform_guard M e o J k S H i r N hM.wk h4.wk he.wk ho.wk
-      Prf.hyp0 hS.wk hH.wk hi₁.wk hi₂.wk hr.wk real.wk near.wk kReal.wk
-  · let Δ := (lt w q ⋏ lt one (squareSourceDigit q o w))::Γ
-    have h : Δ ⊢[PRAAx] lt w q ⋏ lt one (squareSourceDigit q o w) := Prf.hyp0
-    exact PrimeWindowNonrealNewmanGuard.uniform_guard q o w J k z N hq.wk ho.wk h.andE₁ h.andE₂
-      hz.wk nonreal.wk dist.wk kNonreal.wk
+    Γ ⊢[PRAAx] lower V one N ⋏ bounded (qmul D (reciprocal V)) N one :=
+  let q := pw M e
+  let z := centeredVertex J S H i r
+  .orE (square_cases q o)
+    (PrimeWindowRealNewmanGuard.uniform_guard M e o J k S H i r N hM.wk h4.wk he.wk ho.wk
+      Prf.hyp0 hS.wk hH.wk hi₁.wk hi₂.wk hr.wk (le_trans (maximum_left _ _) hN).wk near.wk
+      (le_trans (maximum_left _ _) hk).wk)
+    (PrimeWindowNonrealNewmanGuard.uniform_guard q o (witness q o) J k z N
+      (pw_one_le (le_of_lt hM) e).wk ho.wk Prf.hyp0.andE₁ Prf.hyp0.andE₂
+      (canonical_pair _ _ (normalize_well_formed _ _ hS) (normalize_well_formed _ _ hS)).wk
+      (threshold_cofinal q N A level
+        (floor_le_pred_length N (exponentFloor A) (le_trans (maximum_right _ _) hN))).wk
+      (distance_to_axis J S H i r N hS
+        (le_trans (Common.one_le_succ _) (le_trans (maximum_right _ _) hN)) near).wk
+      (le_trans (maximum_right _ _) hk).wk)
 
 /-- **The finite Euler head near one.** At every vertex `a/2^β + i·(j/2^β - H)` of the dyadic mesh
 that lies in the disk of radius `1/N` about `1` and has gap `g`, for every nonprincipal ordinal
@@ -183,18 +169,14 @@ theorem euler_head_near_one (σ β X E M A e o J k a g H j c l floor p N : PTm n
         (scheduled q o J k z))
       (((two*N)*errorNumerator X l p E)*unit σ+
         (num 7*(two*N)+derivativeCap q J*((two*N)*N*num 4))*errorDenominator l p E)
-      (errorDenominator l p E*unit σ) := by
-  intro q b K z
-  have hb := unit_positive (Γ := Γ) β
-  have hNpos : Γ ⊢[PRAAx] le one N :=
-    le_trans (Common.one_le_succ _) (le_trans (maximum_right _ _) hN)
-  have hi₁ : Γ ⊢[PRAAx] le b (num 32*a) :=
-    le_trans (le_of_lt ha)
-      (le_congr (one_mul a) (.eqRefl _) (mul_le_mul_right a (Common.one_le_succ (num 31))))
-  have guard := (scheduled_guard M A e o J k b H a j N hM h4 he ho hb hH hi₁ hr hj level hN near
-    hkGuard).andE₁
-  exact euler_head_beyond_mesh_threshold σ β X E q o J k a g H j c l floor p N
+      (errorDenominator l p E*unit σ) :=
+  let q := pw M e
+  let b := unit β
+  euler_head_beyond_mesh_threshold σ β X E q o J k a g H j c l floor p N
     (pw_one_le (le_of_lt hM) e) ho ha hr hj (le_trans hH (le_add_left (num 8) J)) hE hg hgb hgap
-    hXE hX0 hX1 hc hfloor hp hpβ hl hk large taylor hNpos hs guard
+    hXE hX0 hX1 hc hfloor hp hpβ hl hk large taylor
+    (le_trans (Common.one_le_succ _) (le_trans (maximum_right _ _) hN)) hs
+    (scheduled_guard M A e o J k b H a j N hM h4 he ho (unit_positive β) hH
+      (by dsimp only [b]; ipra_le 31 * 𝔞 a + sl ha + 1) hr hj level hN near hkGuard).andE₁
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerGuard

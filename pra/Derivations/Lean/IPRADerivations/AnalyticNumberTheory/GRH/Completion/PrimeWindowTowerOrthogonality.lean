@@ -67,20 +67,15 @@ theorem progression_body_at (w : PTm 2) (i q p x : PTm n) :
     Γ ⊢[PRAAx] inst2 (progressionBody w) i (parameters q p x) ≐
       qmul (inst2 w i x) (progressionValue q (succ i)) := by
   let z := parameters q p x
-  have pair : Γ ⊢[PRAAx] fstT z ≐ pairT q p := fst_pair _ _
-  have read : Γ ⊢[PRAAx] progressionValue (fstT (fstT z)) (succ i) ≐
-      progressionValue q (succ i) := by
-    ipra_congr (progressionValue (var 0) (var 1) : PTm 2)
-      with [(congrFst pair).eqTrans (fst_pair _ _),.eqRefl _] using [subst_progressionValue]
-  have e : Syn.subst ![i,z] (Syn.subst ![var 0,sndT (var 1)] w) = inst2 w i (sndT z) := by
-    simp only [inst2,Syn.subst_subst]
-    congr 1
-    funext j
-    fin_cases j <;> simp
-  change Γ ⊢[PRAAx] Syn.subst ![i,z] (progressionBody w) ≐ _
-  simp only [progressionBody,inst2,subst_qmul,subst_progressionValue,subst_fstT,
-    PTm.subst_succ,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,e]
-  exact qmul_congr (congrInst2 w (.eqRefl i) (snd_pair (pairT q p) x)) read
+  have e : Syn.subst ![i, z] (Syn.subst ![var 0, sndT (var 1)] w) = inst2 w i (sndT z) := by
+    simp only [inst2, Syn.subst_subst]; congr 1; funext j; fin_cases j <;> simp
+  change Γ ⊢[PRAAx] Syn.subst ![i, z] (progressionBody w) ≐ _
+  simp only [progressionBody, inst2, subst_qmul, subst_progressionValue, subst_fstT,
+    PTm.subst_succ, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, e]
+  refine qmul_congr (congrInst2 w (.eqRefl i) (snd_pair (pairT q p) x)) ?_
+  ipra_congr (progressionValue (var 0) (var 1) : PTm 2)
+    with [(congrFst (fst_pair (pairT q p) x)).eqTrans (fst_pair _ _), .eqRefl _]
+    using [subst_progressionValue, z, parameters]
 
 /-- Every weight below the cutoff `X` has absolute value at most `B`. -/
 def weightCaps (w : PTm 2) (X x B : PTm n) : Fm PTm n :=
@@ -95,26 +90,12 @@ theorem weighted_column_against_progression (w : PTm 2) (q p X x s B : PTm n)
     Γ ⊢[PRAAx] distanceBounded (sum (weightedColumnBody w) X (parameters q p x))
       (sum (progressionBody w) X (parameters q p x)) (X*(B*one)) (pw two s) := by
   refine sum_distance (weightedColumnBody w) (progressionBody w) X _ _ (B*one) (pw two s)
-    (unit_positive s) (.allI (.impI ?_))
-  let q' := Syn.shift q
-  let p' := Syn.shift p
-  let x' := Syn.shift x
-  let s' := Syn.shift s
-  let B' := Syn.shift B
-  let i : PTm (n+1) := var 0
-  let Δ := lt i (Syn.shift X) :: Γ.map Fm.shift
-  have cap : Δ ⊢[PRAAx] bounded (inst2 w i x') B' one := caps.allOpen.wk.impE Prf.hyp0
-  have hq' : Δ ⊢[PRAAx] le one q' := (Order.shift_one_le hq).wk
-  have hp' : Δ ⊢[PRAAx] le (phasePrecisionFloor (columnPrecision q' s')) p' := by
-    simpa only [Δ,p',q',s',Syn.shift,phasePrecisionFloor,subst_columnPrecision,PTm.subst_add,
-      PTm.subst_num] using (Order.shift_le hp).wk (ψ := lt i (Syn.shift X))
-  have col := column_against_progression q' p' (succ i) s' hq' (Common.one_le_succ i) hp'
-  have term := distance_mul_left_one (unit_positive s') cap col
-  have left := weighted_column_at (Γ := Δ) w i q' p' x'
-  have right := progression_body_at (Γ := Δ) w i q' p' x'
-  have e := distance_congr left.eqSymm right.eqSymm (.eqRefl (B'*one)) (.eqRefl (pw two s')) term
-  simpa only [Δ,i,q',p',x',s',B',Syn.shift,subst_parameters,pw,subst_ap2,PTm.subst_succ,
-    PTm.subst_zero,PTm.subst_mul] using e
+    (unit_positive s) ?_
+  ipra_enter [hi] with [hq' := hq, hp' := hp] using [pw]
+  exact distance_congr (weighted_column_at w (var 0) _ _ _).eqSymm
+    (progression_body_at w (var 0) _ _ _).eqSymm (.eqRefl _) (.eqRefl _)
+    (distance_mul_left_one (unit_positive _) (caps.allOpen.wk.impE hi)
+      (column_against_progression _ _ (succ (var 0)) _ hq' (Common.one_le_succ _) hp'))
 
 /-- **The principal character apart.** The weighted sum of the full character columns is the sum
 of the `count q` nonprincipal columns plus the principal column. -/
