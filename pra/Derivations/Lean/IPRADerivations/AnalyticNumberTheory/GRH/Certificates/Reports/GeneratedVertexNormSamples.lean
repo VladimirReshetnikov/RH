@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.GeneratedExponentTables
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.RightLine.PrincipalRightRationalGrid
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Taylor.NonprincipalExponentTaylorTable
+import IPRADerivations.Core.EvalTactics
 
 /-!
 # A generated array of scheduled norm-square samples
@@ -114,22 +115,7 @@ ipra_subst samples [LeanProofs.IPRA.Foundations.SequenceComposition.subst_append
 private theorem valueBody_at (q J k w i : PTm n) :
     Γ ⊢[PRAAx] inst2 valueBody i (sampleData q J k w) ≐
       packetValue q J k w (entry (block q) i) := by
-  let a := pairT q J
-  let b := pairT k w
-  have hq : Γ ⊢[PRAAx] fstT (fstT (pairT a b)) ≐ q :=
-    (congrFst (fst_pair a b)).eqTrans (fst_pair q J)
-  have hJ : Γ ⊢[PRAAx] sndT (fstT (pairT a b)) ≐ J :=
-    (congrSnd (fst_pair a b)).eqTrans (snd_pair q J)
-  have hk : Γ ⊢[PRAAx] fstT (sndT (pairT a b)) ≐ k :=
-    (congrFst (snd_pair a b)).eqTrans (fst_pair k w)
-  have hw : Γ ⊢[PRAAx] sndT (sndT (pairT a b)) ≐ w :=
-    (congrSnd (snd_pair a b)).eqTrans (snd_pair k w)
-  have tb : Γ ⊢[PRAAx] block (fstT (fstT (pairT a b))) ≐ block q := by
-    ipra_congr (block (var 0) : PTm 1) with [hq]
-  simp only [valueBody,inst2,subst_packetValue,subst_entry,subst_block,subst_fstT,subst_sndT,
-    Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,sampleData]
-  ipra_congr (packetValue (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-    with [hq,hJ,hk,hw,entry_congr tb (.eqRefl i)]
+  ipra_eval [valueBody, sampleData]
 
 private theorem normSquare_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
     Γ ⊢[PRAAx] normSquare a ≐ normSquare b := by

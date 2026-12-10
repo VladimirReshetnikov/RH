@@ -508,8 +508,7 @@ theorem evaluated_labels_identity (F b d z : PTm n) :
 theorem selection_transport {P P' h h' b b' : PTm n}
     (p : Γ ⊢[PRAAx] P ≐ P') (a : Γ ⊢[PRAAx] h ≐ h') (bnd : Γ ⊢[PRAAx] b ≐ b')
     (hP : Γ ⊢[PRAAx] selectionIn P' h' b') : Γ ⊢[PRAAx] selectionIn P h b := by
-  simpa using Prf.eqSubst (selectionIn (var 0) (var 1) (var 2) : Fm PTm 3) ![P', h', b'] ![P, h, b]
-    (fun i => by fin_cases i; exact p.eqSymm; exact a.eqSymm; exact bnd.eqSymm) (by simpa using hP)
+  ipra_eqSubsts (selectionIn (var 0) (var 1) (var 2) : Fm PTm 3) with [p.eqSymm, a.eqSymm, bnd.eqSymm] from hP
 
 /-- Compiling the scalar labels preserves all original index-range conditions. -/
 theorem evaluated_labels_valid (F b d z : PTm n) (h : Γ ⊢[PRAAx] fillingValid F d) :

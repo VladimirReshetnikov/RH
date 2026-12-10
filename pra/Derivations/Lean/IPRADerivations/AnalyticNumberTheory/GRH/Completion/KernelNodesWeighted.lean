@@ -129,22 +129,26 @@ theorem sum_relative (f g u : PTm 2) (N x y z ε : PTm n) (h : Γ ⊢[PRAAx] ter
 
 /-! ### From the real order to the norm -/
 
-theorem split_from_representations (a b X A B U E : PTm n) (hE : Γ ⊢[PRAAx] le one E)
-    (ha : Γ ⊢[PRAAx] GaussianRationalHorner.represents a A E) (hb : Γ ⊢[PRAAx] GaussianRationalHorner.represents b B E)
-    (hX : Γ ⊢[PRAAx] GaussianRationalHorner.represents X U E) (hXc : Γ ⊢[PRAAx] canonical X) :
-    Γ ⊢[PRAAx] X ≐ qadd (qsub a b) (qsub (qadd b X) a) := by ipra_gauss_eq with [hXc]
-
-theorem difference_from_representations (a b X A B U E : PTm n) (hE : Γ ⊢[PRAAx] le one E)
-    (ha : Γ ⊢[PRAAx] GaussianRationalHorner.represents a A E) (hb : Γ ⊢[PRAAx] GaussianRationalHorner.represents b B E)
-    (hX : Γ ⊢[PRAAx] GaussianRationalHorner.represents X U E) :
-    Γ ⊢[PRAAx] qsub X (qsub (qadd b X) a) ≐ qsub a b := by ipra_gauss_eq
-
 /-- `X = (a - b) + (b + X - a)` for canonical `X`. -/
 theorem split (a b X : PTm n) (hXc : Γ ⊢[PRAAx] canonical X) :
     Γ ⊢[PRAAx] X ≐ qadd (qsub a b) (qsub (qadd b X) a) := by ipra_gauss_eq with [hXc]
 
 /-- `X - (b + X - a) = a - b`. -/
 theorem difference (a b X : PTm n) : Γ ⊢[PRAAx] qsub X (qsub (qadd b X) a) ≐ qsub a b := by ipra_gauss_eq
+
+theorem split_from_representations (a b X A B U E : PTm n) (_hE : Γ ⊢[PRAAx] le one E)
+    (_ha : Γ ⊢[PRAAx] GaussianRationalHorner.represents a A E)
+    (_hb : Γ ⊢[PRAAx] GaussianRationalHorner.represents b B E)
+    (_hX : Γ ⊢[PRAAx] GaussianRationalHorner.represents X U E) (hXc : Γ ⊢[PRAAx] canonical X) :
+    Γ ⊢[PRAAx] X ≐ qadd (qsub a b) (qsub (qadd b X) a) :=
+  split a b X hXc
+
+theorem difference_from_representations (a b X A B U E : PTm n) (_hE : Γ ⊢[PRAAx] le one E)
+    (_ha : Γ ⊢[PRAAx] GaussianRationalHorner.represents a A E)
+    (_hb : Γ ⊢[PRAAx] GaussianRationalHorner.represents b B E)
+    (_hX : Γ ⊢[PRAAx] GaussianRationalHorner.represents X U E) :
+    Γ ⊢[PRAAx] qsub X (qsub (qadd b X) a) ≐ qsub a b :=
+  difference a b X
 
 /-- The negative of a rational with nonpositive numerator has nonnegative numerator. -/
 theorem sign_negative (c : PTm n) (h : Γ ⊢[PRAAx] le (numeratorOf c).pos (numeratorOf c).neg) :

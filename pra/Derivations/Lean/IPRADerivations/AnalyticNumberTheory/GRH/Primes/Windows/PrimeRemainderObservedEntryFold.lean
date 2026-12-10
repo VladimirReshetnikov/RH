@@ -136,14 +136,8 @@ private def errorDenominator (data : Observation) (y : PTm n) : PTm n :=
 private theorem allowance_mono (data : Observation) (y j J : PTm n) (h : Γ ⊢[PRAAx] le j J) :
     Γ ⊢[PRAAx] le (allowance data y j) (allowance data y J) := by
   unfold allowance budget
-  apply add_le_add_left
-  apply mul_le_mul_right
-  apply mul_le_mul_left
-  apply add_le_add_left
-  apply mul_le_mul_right
-  apply add_le_add_left
-  apply mul_le_mul_left
-  exact mul_le_mul_left _ h
+  exact add_le_add_left _ (mul_le_mul_right _ (mul_le_mul_left _ (add_le_add_left _
+    (mul_le_mul_right _ (add_le_add_left _ (mul_le_mul_left _ (mul_le_mul_left _ h)))))))
 
 /-- Numeric clocks for the actual packed row. The upper endpoint of its
 logarithm cost uses the horizon, independently of the crossing. -/
@@ -159,6 +153,33 @@ def rowClocks (data : Observation) (y : PTm n) : Fm PTm n :=
   le (horizon (succ s) s (mesh l)) L ⋏ le (E data y) s ⋏
   le (two+two*(E data y*H)) (unit l)
 
+private theorem masked_positive_pair_distance (u v t j H A D : PTm n)
+    (hD : Γ ⊢[PRAAx] le one D)
+    (live : Γ ⊢[PRAAx] le one t ⟶ lt j H ⟶ distanceBounded u v A D) :
+    Γ ⊢[PRAAx] distanceBounded (mask t j H u) (mask t j H v) A D := by
+  have dead {Δ} (hd : Δ ⊢[PRAAx] le one D) (hs : Δ ⊢[PRAAx] mask t j H u ≐ qzero)
+      (hg : Δ ⊢[PRAAx] mask t j H v ≐ qzero) :=
+    distance_radius_mono_same hd (zero_le A)
+      (distance_congr hs.eqSymm hg.eqSymm (.eqRefl _) (.eqRefl _) (distance_refl_zero qzero D hd))
+  refine .orE (lt_or_le zero t) ?_ ?_
+  · let Δ := lt zero t::Γ
+    have ht : Δ ⊢[PRAAx] lt zero t := Prf.hyp0
+    have ht1 := sg_lt ht
+    refine .orE (lt_or_le (Γ := Δ) j H) ?_ ?_
+    · let Ω := lt j H::Δ
+      have hj : Ω ⊢[PRAAx] lt j H := Prf.hyp0
+      have read (z : PTm n) : Ω ⊢[PRAAx] mask t j H z ≐ z :=
+        (sel_one ht1.wk).eqTrans (sel_one (sg_lt hj))
+      exact distance_congr (read _).eqSymm (read _).eqSymm (.eqRefl _) (.eqRefl _)
+        (.impE (.impE live.wk.wk ht.wk) hj)
+    · let Ω := le H j::Δ
+      have hz : Ω ⊢[PRAAx] sg (monus H j) ≐ zero := sg_le Prf.hyp0
+      exact dead hD.wk.wk ((sel_one ht1.wk).eqTrans (sel_zero hz))
+        ((sel_one ht1.wk).eqTrans (sel_zero hz))
+  · let Δ := le t zero::Γ
+    have hz : Δ ⊢[PRAAx] sg (monus t zero) ≐ zero := sg_le Prf.hyp0
+    exact dead hD.wk (sel_zero hz) (sel_zero hz)
+
 private theorem packed_row_distance (data : Observation) (y : PTm n) (h : Γ ⊢[PRAAx] rowClocks data y) :
     let j := crossing (packet data) y
     let H := N data y
@@ -170,47 +191,29 @@ private theorem packed_row_distance (data : Observation) (y : PTm n) (h : Γ ⊢
   let l := parameter data.logarithmClock y
   have hD : Γ ⊢[PRAAx] le one (errorDenominator data y) := positive_product _ _ h.andE₂.andE₂.andE₁
     (positive_product _ _ h.andE₁ (unit_positive l))
-  have zeroCase {Δ} (hD' : Δ ⊢[PRAAx] le one (errorDenominator data y))
-      (hs : Δ ⊢[PRAAx] mask t j H (sampled data y) ≐ qzero)
-      (hg : Δ ⊢[PRAAx] mask t j H (geometric data y) ≐ qzero) :=
-    distance_radius_mono_same hD' (zero_le (allowance data y H))
-      (distance_congr hs.eqSymm hg.eqSymm (.eqRefl _) (.eqRefl _) (distance_refl_zero qzero _ hD'))
-  refine .orE (lt_or_le zero t) ?_ ?_
-  · let Δ := lt zero t::Γ
-    have ht : Δ ⊢[PRAAx] lt zero t := Prf.hyp0
-    have ht1 := sg_lt ht
-    refine .orE (lt_or_le (Γ := Δ) j H) ?_ ?_
-    · let Ω := lt j H::Δ
-      have hj : Ω ⊢[PRAAx] lt j H := Prf.hyp0
-      have maskRead (z : PTm n) : Ω ⊢[PRAAx] mask t j H z ≐ z :=
-        (sel_one ht1.wk).eqTrans (sel_one (sg_lt hj))
-      have q : Ω ⊢[PRAAx] rowClocks data y := h.wk.wk
-      have obs : Ω ⊢[PRAAx] le (two+two*(E data y*j)) (unit l) :=
-        le_trans (add_le_add_left _ (mul_le_mul_left two (mul_le_mul_left _ (le_of_lt hj))))
-          q.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂
-      have atPrime : scalarAt (fstT (var 0)) y = t := by simp only [t,scalarAt,subst_fstT,Syn.subst_var]
-      have hp : Ω ⊢[PRAAx] le one (scalarAt (fstT (var 0)) y) := atPrime ▸ ht.wk
-      have hpT : Ω ⊢[PRAAx] le (scalarAt (fstT (var 0)) y) (pw two (parameter data.logRadius y)) :=
-        atPrime ▸ q.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
-      have hpK : Ω ⊢[PRAAx] le (P*scalarAt (fstT (var 0)) y) (unit (parameter data.weightClock y)) :=
-        atPrime ▸ q.andE₂.andE₂.andE₂.andE₂.andE₁
-      have pull := normalized_coefficient_error (packedGrid data.grid) (packet data).horizon (fstT (var 0))
-        y (parameter data.weightClock y) P l (parameter data.logarithmHorizon y)
-        (parameter data.logRadius y) (parameter data.order y) q.andE₁ q.andE₂.andE₁ hp hpT hj
-        (.andI q.andE₂.andE₂.andE₁ (.andI q.andE₂.andE₂.andE₂.andE₁ hpK))
-        q.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
-        q.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁ obs
-      dsimp only at pull
-      rw [atPrime] at pull
-      exact distance_radius_mono_same hD.wk.wk (allowance_mono data y j H (le_of_lt hj))
-        (distance_congr (maskRead _).eqSymm (maskRead _).eqSymm (.eqRefl _) (.eqRefl _) pull)
-    · let Ω := le H j::Δ
-      have hz : Ω ⊢[PRAAx] sg (monus H j) ≐ zero := sg_le Prf.hyp0
-      exact zeroCase hD.wk.wk ((sel_one ht1.wk).eqTrans (sel_zero hz))
-        ((sel_one ht1.wk).eqTrans (sel_zero hz))
-  · let Δ := le t zero::Γ
-    have hz : Δ ⊢[PRAAx] sg (monus t zero) ≐ zero := sg_le Prf.hyp0
-    exact zeroCase hD.wk (sel_zero hz) (sel_zero hz)
+  refine masked_positive_pair_distance _ _ t j H _ _ hD (.impI (.impI ?_))
+  let Ω := lt j H :: le one t :: Γ
+  have ht : Ω ⊢[PRAAx] le one t := Prf.hyp1
+  have hj : Ω ⊢[PRAAx] lt j H := Prf.hyp0
+  have q : Ω ⊢[PRAAx] rowClocks data y := h.wk.wk
+  have obs : Ω ⊢[PRAAx] le (two+two*(E data y*j)) (unit l) :=
+    le_trans (add_le_add_left _ (mul_le_mul_left two (mul_le_mul_left _ (le_of_lt hj))))
+      q.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂
+  have atPrime : scalarAt (fstT (var 0)) y = t := by simp only [t,scalarAt,subst_fstT,Syn.subst_var]
+  have hp : Ω ⊢[PRAAx] le one (scalarAt (fstT (var 0)) y) := atPrime ▸ ht
+  have hpT : Ω ⊢[PRAAx] le (scalarAt (fstT (var 0)) y) (pw two (parameter data.logRadius y)) :=
+    atPrime ▸ q.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
+  have hpK : Ω ⊢[PRAAx] le (P*scalarAt (fstT (var 0)) y) (unit (parameter data.weightClock y)) :=
+    atPrime ▸ q.andE₂.andE₂.andE₂.andE₂.andE₁
+  have pull := normalized_coefficient_error (packedGrid data.grid) (packet data).horizon (fstT (var 0))
+    y (parameter data.weightClock y) P l (parameter data.logarithmHorizon y)
+    (parameter data.logRadius y) (parameter data.order y) q.andE₁ q.andE₂.andE₁ hp hpT hj
+    (.andI q.andE₂.andE₂.andE₁ (.andI q.andE₂.andE₂.andE₂.andE₁ hpK))
+    q.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
+    q.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁ obs
+  dsimp only at pull
+  rw [atPrime] at pull
+  exact distance_radius_mono_same hD.wk.wk (allowance_mono data y j H (le_of_lt hj)) pull
 
 open PrimeRemainderGeometricHinge (packed_scale_at packed_denominator_at packed_horizon_at)
 
@@ -428,33 +431,6 @@ private theorem negative_row_error (data : Observation) (y : PTm n) (h : Γ ⊢[
     simp only [negativeDenominator,s,packed_denominator_at]
   rw [amount,denom]
   exact distance_congr pos neg (mul_comm _ _) (.eqRefl _) delta
-
-private theorem masked_positive_pair_distance (u v t j H A D : PTm n)
-    (hD : Γ ⊢[PRAAx] le one D)
-    (live : Γ ⊢[PRAAx] le one t ⟶ lt j H ⟶ distanceBounded u v A D) :
-    Γ ⊢[PRAAx] distanceBounded (mask t j H u) (mask t j H v) A D := by
-  have dead {Δ} (hd : Δ ⊢[PRAAx] le one D) (hs : Δ ⊢[PRAAx] mask t j H u ≐ qzero)
-      (hg : Δ ⊢[PRAAx] mask t j H v ≐ qzero) :=
-    distance_radius_mono_same hd (zero_le A)
-      (distance_congr hs.eqSymm hg.eqSymm (.eqRefl _) (.eqRefl _) (distance_refl_zero qzero D hd))
-  refine .orE (lt_or_le zero t) ?_ ?_
-  · let Δ := lt zero t::Γ
-    have ht : Δ ⊢[PRAAx] lt zero t := Prf.hyp0
-    have ht1 := sg_lt ht
-    refine .orE (lt_or_le (Γ := Δ) j H) ?_ ?_
-    · let Ω := lt j H::Δ
-      have hj : Ω ⊢[PRAAx] lt j H := Prf.hyp0
-      have read (z : PTm n) : Ω ⊢[PRAAx] mask t j H z ≐ z :=
-        (sel_one ht1.wk).eqTrans (sel_one (sg_lt hj))
-      exact distance_congr (read _).eqSymm (read _).eqSymm (.eqRefl _) (.eqRefl _)
-        (.impE (.impE live.wk.wk ht.wk) hj)
-    · let Ω := le H j::Δ
-      have hz : Ω ⊢[PRAAx] sg (monus H j) ≐ zero := sg_le Prf.hyp0
-      exact dead hD.wk.wk ((sel_one ht1.wk).eqTrans (sel_zero hz))
-        ((sel_one ht1.wk).eqTrans (sel_zero hz))
-  · let Δ := le t zero::Γ
-    have hz : Δ ⊢[PRAAx] sg (monus t zero) ≐ zero := sg_le Prf.hyp0
-    exact dead hD.wk (sel_zero hz) (sel_zero hz)
 
 private theorem packed_negative_distance (data : Observation) (y : PTm n)
     (h : Γ ⊢[PRAAx] rowClocks data y) :
@@ -1090,22 +1066,19 @@ theorem signed_zeroth_entry_at (negative : Bool) (data : Observation) (i x : PTm
       Γ ⊢[PRAAx] mask (fstT y) j H P ≐ mask (fstT y) j H Q := by
     ipra_congr (mask (var 0) (var 1) (var 2) (var 3) : PTm 4) with [.eqRefl _,.eqRefl _,.eqRefl _,e]
       using [subst_mask]
+  have collapse (U : PTm n) (hw : Γ ⊢[PRAAx] GaussianRationalHorner.canonical U) :
+      Γ ⊢[PRAAx] mask (fstT y) j H (qmul U (power (entryLog data y) (parameter data.order y))) ≐
+        mask (fstT y) j H U :=
+    masked _ _ ((qmul_congr (.eqRefl U) atPow).eqTrans (qmul_one_right U hw))
   cases negative
-  · let U := normalizedWeight j s
-    have shape : geometric data y = qmul U (power (entryLog data y) (parameter data.order y)) := by
-      simp only [geometric,U,j,s,h,packet,S,packed_denominator_at]
-    have hw : Γ ⊢[PRAAx] GaussianRationalHorner.canonical U := RationalGaussianEmbedding.embed_canonical _
-    have update : Γ ⊢[PRAAx] qmul U (power (entryLog data y) (parameter data.order y)) ≐ U :=
-      (qmul_congr (.eqRefl U) atPow).eqTrans (qmul_one_right U hw)
+  · have shape : geometric data y = qmul (normalizedWeight j s) (power (entryLog data y) (parameter data.order y)) := by
+      simp only [geometric,j,s,h,packet,S,packed_denominator_at]
     rw [show (if false then negativeBody data else geometricBody data) = geometricBody data from rfl, geometric_at, shape]
-    exact masked _ _ update
-  · let U := negativeWeight j s e (fstT y)
-    have shape : negativeGeometric data y = qmul U (power (entryLog data y) (parameter data.order y)) := by
-      simp only [negativeGeometric,U,j,s,e,h,packet,S,E,a,packed_denominator_at,packed_scale_at]
-    have hw : Γ ⊢[PRAAx] GaussianRationalHorner.canonical U := RationalGaussianEmbedding.embed_canonical _
-    have update : Γ ⊢[PRAAx] qmul U (power (entryLog data y) (parameter data.order y)) ≐ U :=
-      (qmul_congr (.eqRefl U) atPow).eqTrans (qmul_one_right U hw)
+    exact collapse _ (RationalGaussianEmbedding.embed_canonical _)
+  · have shape : negativeGeometric data y =
+        qmul (negativeWeight j s e (fstT y)) (power (entryLog data y) (parameter data.order y)) := by
+      simp only [negativeGeometric,j,s,e,h,packet,S,E,a,packed_denominator_at,packed_scale_at]
     rw [show (if true then negativeBody data else geometricBody data) = negativeBody data from rfl, negative_at, shape]
-    exact masked _ _ update
+    exact collapse _ (RationalGaussianEmbedding.embed_canonical _)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderObservedEntryFold
