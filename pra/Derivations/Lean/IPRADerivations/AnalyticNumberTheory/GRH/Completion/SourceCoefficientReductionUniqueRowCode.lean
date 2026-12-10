@@ -39,7 +39,6 @@ open_ipra
 open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
 open LeanProofs.IPRA.Probability.ProductPower (dg)
-open SourceCoefficientReductionSemiEuler (digit_congr)
 open SourceCoefficientReductionSemiLowAddress (agreeExcept sum_single_change)
 open SourceCoefficientReductionUniqueDigitMoves
 open SourceCoefficientReductionUniqueMoveCells (shiftOf label_ne)
@@ -51,32 +50,30 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- The summand of the column `k` of the row code. -/
 def rowTerm (b u e k : PTm n) : PTm n := dg b (pairT u k) e * pw b k
 
-ipra_subst rowTerm [PTm.subst_mul, dg, pw, subst_ap2, subst_pairT]
+ipra_subst rowTerm
 
 /-- The data of the row code. -/
 def rowData (b u e : PTm n) : PTm n := pairT b (pairT u e)
 
-ipra_subst rowData [subst_pairT]
+ipra_subst rowData
 
 /-- The summand program of the row code. -/
 def rowBody : PTm 2 := rowTerm (fstT (var 1)) (fstT (sndT (var 1))) (sndT (sndT (var 1))) (var 0)
 
 theorem row_body_at (b u e k : PTm n) : Γ ⊢[PRAAx] inst2 rowBody k (rowData b u e) ≐ rowTerm b u e k := by
-  simp only [rowBody, rowData, inst2, subst_rowTerm, subst_fstT, subst_sndT, Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one]
+  simp only [rowBody, rowData, inst2]
   have t := snd_pair (Γ := Γ) b (pairT u e)
   ipra_congr (rowTerm (var 0) (var 1) (var 2) (var 3) : PTm 4)
-    with [fst_pair b (pairT u e), t.fstE, t.sndE, .eqRefl k] using [subst_rowTerm]
+    with [fst_pair b (pairT u e), t.fstE, t.sndE, .eqRefl k]
 
 /-- The code of the digits of the row `u` of the monomial of degree `e` in the columns below `L`. -/
 def rowCode (b L u e : PTm n) : PTm n := ap2 (sumF rowBody) L (rowData b u e)
 
-ipra_subst rowCode [subst_ap2, subst_rowData]
+ipra_subst rowCode
 
 theorem row_code_congr (b L u : PTm n) {e e' : PTm n} (h : Γ ⊢[PRAAx] e ≐ e') :
     Γ ⊢[PRAAx] rowCode b L u e ≐ rowCode b L u e' := by
   ipra_congr (rowCode (var 0) (var 1) (var 2) (var 3) : PTm 4) with [.eqRefl b, .eqRefl L, .eqRefl u, h]
-    using [subst_rowCode]
 
 theorem row_code_zero (b u e : PTm n) : Γ ⊢[PRAAx] rowCode b zero u e ≐ zero := sum_zero _ _
 
@@ -87,9 +84,9 @@ theorem row_code_succ (b L u e : PTm n) :
 /-- The code of a row is below `b ^ L`. -/
 theorem row_code_lt (b L u e : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) :
     Γ ⊢[PRAAx] lt (rowCode b L u e) (pw b L) := by
-  ipra_induct L using [subst_lt, subst_rowCode, pw, subst_ap2]
+  ipra_induct L
   · exact lt_congr (row_code_zero b u e).eqSymm (pw_zero b).eqSymm (le_refl one)
-  · ipra_step [ih] with [hb] using [PTm.subst_pred, ConciseIPRA.PTm.subst_succ]
+  · ipra_step [ih] with [hb]
     exact lt_congr ((row_code_succ _ _ _ _).eqTrans (add_comm _ _)).eqSymm
       ((pw_succ _ _).eqTrans (mul_comm _ _)).eqSymm (Order.mul_add_lt_mul (digit_lt _ _ _ hb) ih)
 
@@ -116,8 +113,7 @@ private theorem row_added (b L u k x : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pr
     Γ ⊢[PRAAx] rowCode b L u (x + pw b (pairT u k)) ≐ rowCode b L u x + pw b k := by
   have agree : Γ ⊢[PRAAx] agreeExcept rowBody rowBody (rowData b u (x + pw b (pairT u k))) (rowData b u x) L k := by
     unfold agreeExcept
-    ipra_enter [hj, hne] with [hb, h] using [subst_rowData, subst_lt, PTm.subst_add, dg, pw, subst_ap2, subst_pairT,
-      PTm.subst_pred, ConciseIPRA.PTm.subst_succ]
+    ipra_enter [hj, hne] with [hb, h]
     exact (row_body_at _ _ _ (var 0)).eqTrans
       ((congrMul (added_other _ _ _ _ hb h (column_ne _ _ _ hne)) (.eqRefl _)).eqTrans
         (row_body_at _ _ _ (var 0)).eqSymm)
@@ -138,8 +134,7 @@ private theorem row_removed (b L u k x : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (
   have agree : Γ ⊢[PRAAx] agreeExcept rowBody rowBody (rowData b u (monus x (pw b (pairT u k)))) (rowData b u x) L
       k := by
     unfold agreeExcept
-    ipra_enter [hj, hne] with [hb, h] using [subst_rowData, subst_lt, PTm.subst_monus, dg, pw, subst_ap2,
-      subst_pairT, PTm.subst_pred, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+    ipra_enter [hj, hne] with [hb, h]
     exact (row_body_at _ _ _ (var 0)).eqTrans
       ((congrMul (removed_other _ _ _ _ hb h (column_ne _ _ _ hne)) (.eqRefl _)).eqTrans
         (row_body_at _ _ _ (var 0)).eqSymm)
@@ -170,8 +165,7 @@ theorem row_code_other (b L u a k x : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pre
     (hne : Γ ⊢[PRAAx] neg (u ≐ a)) :
     Γ ⊢[PRAAx] rowCode b L u (x + shiftOf b k a) ≐ rowCode b L u x := by
   unfold rowCode
-  ipra_sum_congr [hj] with [hb, hlo, hhi, hne] using [subst_rowData, subst_lt, subst_neg, PTm.subst_add, subst_moveShift,
-    dg, pw, subst_ap2, subst_pairT, PTm.subst_pred, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+  ipra_sum_congr [hj] with [hb, hlo, hhi, hne]
   exact (row_body_at _ _ _ (var 0)).eqTrans
     ((congrMul (plus_move_other _ _ _ _ _ hb (label_lt _ _) hlo hhi (label_ne _ _ _ _ hne) (label_ne _ _ _ _ hne))
       (.eqRefl _)).eqTrans (row_body_at _ _ _ (var 0)).eqSymm)
@@ -181,33 +175,31 @@ theorem row_code_other (b L u a k x : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pre
 /-- The data of the key. -/
 def keyData (b L e : PTm n) : PTm n := pairT b (pairT L e)
 
-ipra_subst keyData [subst_pairT]
+ipra_subst keyData
 
 /-- The summand of the row `a` of the key. -/
 def keyTerm (b L e a : PTm n) : PTm n := rowCode b L a e * pw (pw b L) a
 
-ipra_subst keyTerm [PTm.subst_mul, subst_rowCode, pw, subst_ap2]
+ipra_subst keyTerm
 
 /-- The summand program of the key. -/
 def keyBody : PTm 2 := keyTerm (fstT (var 1)) (fstT (sndT (var 1))) (sndT (sndT (var 1))) (var 0)
 
 theorem key_body_at (b L e a : PTm n) : Γ ⊢[PRAAx] inst2 keyBody a (keyData b L e) ≐ keyTerm b L e a := by
-  simp only [keyBody, keyData, inst2, subst_keyTerm, subst_fstT, subst_sndT, Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one]
+  simp only [keyBody, keyData, inst2]
   have t := snd_pair (Γ := Γ) b (pairT L e)
   ipra_congr (keyTerm (var 0) (var 1) (var 2) (var 3) : PTm 4)
-    with [fst_pair b (pairT L e), t.fstE, t.sndE, .eqRefl a] using [subst_keyTerm]
+    with [fst_pair b (pairT L e), t.fstE, t.sndE, .eqRefl a]
 
 /-- The number whose digits at the radix `b ^ L` are the codes of the rows below `Q` of the monomial of
 degree `e`. -/
 def orderKey (b L Q e : PTm n) : PTm n := ap2 (sumF keyBody) Q (keyData b L e)
 
-ipra_subst orderKey [subst_ap2, subst_keyData]
+ipra_subst orderKey
 
 theorem order_key_congr (b L Q : PTm n) {e e' : PTm n} (h : Γ ⊢[PRAAx] e ≐ e') :
     Γ ⊢[PRAAx] orderKey b L Q e ≐ orderKey b L Q e' := by
   ipra_congr (orderKey (var 0) (var 1) (var 2) (var 3) : PTm 4) with [.eqRefl b, .eqRefl L, .eqRefl Q, h]
-    using [subst_orderKey]
 
 theorem order_key_zero (b L e : PTm n) : Γ ⊢[PRAAx] orderKey b L zero e ≐ zero := sum_zero _ _
 
@@ -218,9 +210,9 @@ theorem order_key_succ (b L Q e : PTm n) :
 /-- The key is below `(b ^ L) ^ Q`. -/
 theorem order_key_lt (b L Q e : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) :
     Γ ⊢[PRAAx] lt (orderKey b L Q e) (pw (pw b L) Q) := by
-  ipra_induct Q using [subst_lt, subst_orderKey, pw, subst_ap2]
+  ipra_induct Q
   · exact lt_congr (order_key_zero b L e).eqSymm (pw_zero _).eqSymm (le_refl one)
-  · ipra_step [ih] with [hb] using [PTm.subst_pred, ConciseIPRA.PTm.subst_succ]
+  · ipra_step [ih] with [hb]
     exact lt_congr ((order_key_succ _ _ _ _).eqTrans (add_comm _ _)).eqSymm
       ((pw_succ _ _).eqTrans (mul_comm _ _)).eqSymm (Order.mul_add_lt_mul (row_code_lt _ _ _ _ hb) ih)
 
@@ -233,8 +225,7 @@ theorem order_key_raised (b L Q a k x : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (p
       orderKey b L Q x + pw b (succ k) * pw (pw b L) a := by
   have agree : Γ ⊢[PRAAx] agreeExcept keyBody keyBody (keyData b L (x + shiftOf b k a)) (keyData b L x) Q a := by
     unfold agreeExcept
-    ipra_enter [hj, hne] with [hb, hlo, hhi] using [subst_keyData, subst_lt, PTm.subst_add, subst_moveShift,
-      dg, pw, subst_ap2, subst_pairT, PTm.subst_pred, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+    ipra_enter [hj, hne] with [hb, hlo, hhi]
     exact (key_body_at _ _ _ (var 0)).eqTrans
       ((congrMul (row_code_other _ _ (var 0) _ _ _ hb hlo hhi hne) (.eqRefl _)).eqTrans
         (key_body_at _ _ _ (var 0)).eqSymm)
@@ -256,11 +247,11 @@ def sameRow (b L a d e : PTm n) : Fm PTm n :=
     dg (Syn.shift b) (pairT (Syn.shift a) (var 0)) (Syn.shift d) ≐
       dg (Syn.shift b) (pairT (Syn.shift a) (var 0)) (Syn.shift e))
 
-ipra_subst sameRow [subst_up_shift', subst_lt, dg, pw, subst_ap2, subst_pairT]
+ipra_subst sameRow [subst_up_shift']
 
 theorem same_row_at (b L a d e k : PTm n) (h : Γ ⊢[PRAAx] sameRow b L a d e) (hk : Γ ⊢[PRAAx] lt k L) :
     Γ ⊢[PRAAx] dg b (pairT a k) d ≐ dg b (pairT a k) e := by
-  ipra_elim h at k with [hk] using [sameRow, dg, pw, subst_ap2, subst_pairT]
+  ipra_elim h at k with [hk] using [sameRow]
 
 /-- The digits of `d` and of `e` in the rows `a` with `u < a < Q` and the columns below `L` are
 equal. -/
@@ -268,17 +259,17 @@ def sameAbove (b L Q u d e : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift Q) ⟶ (lt (Syn.shift u) (var 0) ⟶
     sameRow (Syn.shift b) (Syn.shift L) (var 0) (Syn.shift d) (Syn.shift e)))
 
-ipra_subst sameAbove [subst_up_shift', subst_lt, subst_sameRow]
+ipra_subst sameAbove [subst_up_shift']
 
 theorem same_above_at (b L Q u d e a : PTm n) (h : Γ ⊢[PRAAx] sameAbove b L Q u d e) (ha : Γ ⊢[PRAAx] lt a Q)
     (hu : Γ ⊢[PRAAx] lt u a) : Γ ⊢[PRAAx] sameRow b L a d e := by
-  ipra_elim h at a with [ha, hu] using [sameAbove, subst_sameRow]
+  ipra_elim h at a with [ha, hu] using [sameAbove]
 
 /-- Rows with the same digits have the same code. -/
 theorem row_code_same (b L a d e : PTm n) (h : Γ ⊢[PRAAx] sameRow b L a d e) :
     Γ ⊢[PRAAx] rowCode b L a d ≐ rowCode b L a e := by
   unfold rowCode
-  ipra_sum_congr [hk] with [h] using [subst_sameRow, subst_rowData]
+  ipra_sum_congr [hk] with [h]
   exact (row_body_at _ _ _ (var 0)).eqTrans
     ((congrMul (same_row_at _ _ _ _ _ (var 0) h hk) (.eqRefl _)).eqTrans (row_body_at _ _ _ (var 0)).eqSymm)
 
@@ -287,15 +278,11 @@ def tailAgree (f : PTm 2) (x y Q J : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift Q) ⟶ (le (Syn.shift J) (var 0) ⟶
     inst2 f (var 0) (Syn.shift x) ≐ inst2 f (var 0) (Syn.shift y)))
 
-ipra_subst tailAgree [subst_up_shift', subst_lt, subst_le, subst_inst2]
+ipra_subst tailAgree [subst_up_shift']
 
 theorem tail_agree_at (f : PTm 2) (x y Q J i : PTm n) (h : Γ ⊢[PRAAx] tailAgree f x y Q J)
     (hi : Γ ⊢[PRAAx] lt i Q) (hJ : Γ ⊢[PRAAx] le J i) : Γ ⊢[PRAAx] inst2 f i x ≐ inst2 f i y := by
-  ipra_elim h at i with [hi, hJ] using [tailAgree, subst_inst2]
-
-private theorem tail_index (Q J i : PTm n) (hJ : Γ ⊢[PRAAx] le J Q) (hi : Γ ⊢[PRAAx] lt i (monus Q J)) :
-    Γ ⊢[PRAAx] lt (J + i) Q :=
-  le_congr (add_succ _ _) (eq_add_of_le hJ).eqSymm (add_le_add_left J hi)
+  ipra_elim h at i with [hi, hJ] using [tailAgree]
 
 /-- Two bounded sums whose summands agree from the index `J` on differ by their prefixes. -/
 theorem sum_same_tail (f : PTm 2) (x y Q J : PTm n) (hJ : Γ ⊢[PRAAx] le J Q)
@@ -306,10 +293,10 @@ theorem sum_same_tail (f : PTm 2) (x y Q J : PTm n) (hJ : Γ ⊢[PRAAx] le J Q)
     (congrAp2 (sumF f) (eq_add_of_le hJ) (.eqRefl z)).eqTrans (sum_split f J (monus Q J) z)
   have tails : Γ ⊢[PRAAx] ap2 (sumF (offB f)) (monus Q J) (pairT J x) ≐
       ap2 (sumF (offB f)) (monus Q J) (pairT J y) := by
-    ipra_sum_congr [hi] with [hJ, h] using [subst_tailAgree, subst_le, subst_pairT, PTm.subst_monus]
+    ipra_sum_congr [hi] with [hJ, h]
     exact (inst2_offB_pair f (var 0) _ _).eqTrans
-      ((tail_agree_at f _ _ _ _ _ h (tail_index _ _ (var 0) hJ hi) (le_add_right _ _)).eqTrans
-        (inst2_offB_pair f (var 0) _ _).eqSymm)
+      ((tail_agree_at f _ _ _ _ _ h (le_congr (add_succ _ _) (eq_add_of_le hJ).eqSymm (add_le_add_left _ hi))
+        (le_add_right _ _)).eqTrans (inst2_offB_pair f (var 0) _ _).eqSymm)
   have sx := split x
   have sy := split y
   ipra_lc natEq sx - natEq sy + natEq tails
@@ -320,7 +307,7 @@ theorem order_key_tail (b L Q u d e : PTm n) (hu : Γ ⊢[PRAAx] lt u Q) (h : Γ
     Γ ⊢[PRAAx] orderKey b L Q d + orderKey b L (succ u) e ≐ orderKey b L Q e + orderKey b L (succ u) d := by
   refine sum_same_tail keyBody _ _ Q (succ u) hu ?_
   unfold tailAgree
-  ipra_enter [ha, hua] with [h] using [subst_sameAbove, subst_keyData, ConciseIPRA.PTm.subst_succ]
+  ipra_enter [ha, hua] with [h]
   exact (key_body_at _ _ _ (var 0)).eqTrans
     ((congrMul (row_code_same _ _ _ _ _ (same_above_at _ _ _ _ _ _ (var 0) h ha hua)) (.eqRefl _)).eqTrans
       (key_body_at _ _ _ (var 0)).eqSymm)

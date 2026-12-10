@@ -35,39 +35,34 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionUni
 open_ipra
 open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Analysis.GaussianRationalHorner
-  (qzero qadd qmul subst_qzero canonical qmul_canonical canonical_congr)
-open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision
-  (qzero_canonical qadd_congr qmul_congr qmul_zero_left qmul_zero_right)
+open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qadd canonical qmul_canonical canonical_congr)
+open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qzero_canonical qadd_congr qmul_congr qmul_zero_left qmul_zero_right)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticCoefficientValues (qmul_recode_right)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum (termsEqual)
 open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (zeroTerms sum_zero_of_terms)
 open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution
-  (exponentCoefficient subst_exponentCoefficient exponent_outside exponent_inside)
-open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode subst_recode recode_congr recode_eq recode_canonical)
+  (exponentCoefficient exponent_outside exponent_inside)
+open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode recode_congr recode_eq recode_canonical)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
 open LeanProofs.IPRA.Foundations.BoundedSyntax
   (BFm formula bit bit_subst bounded_reflection bit_cases bit_zero_iff)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one sel_zero)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode)
 open LeanProofs.IPRA.Probability.ProductPower (dg)
 open SourceCoefficientReductionSemiClass (raisedClass raised_class_at)
-open SourceCoefficientReductionSemiColumn
-  (rowVanishes subst_rowVanishes vanishes_at columnDerived columnData subst_columnData colourBody labelBody)
-open SourceCoefficientReductionSemiDerivation
-  (raisingSum raisingData subst_raisingData raisingBody raising_body_at derived_row_coefficient)
-open SourceCoefficientReductionSignedScalar (signed signed_congr_parts signed_zero)
-open SourceCoefficientReductionUniqueCommutator (subst_columnDerived raising_term_explicit)
+open SourceCoefficientReductionSemiColumn (rowVanishes vanishes_at columnDerived columnData colourBody labelBody)
+open SourceCoefficientReductionSemiDerivation (raisingSum raisingData raisingBody raising_body_at derived_row_coefficient)
+open SourceCoefficientReductionSignedScalar (signed_congr_parts signed_zero)
+open SourceCoefficientReductionUniqueCommutator (raising_term_explicit)
 open SourceCoefficientReductionUniqueDescent (canonicalRow)
 open SourceCoefficientReductionUniqueDigitMoves
 open SourceCoefficientReductionUniqueInterlacing (rowBounded interlacing_bound)
 open SourceCoefficientReductionUniqueIterate (digit_le_colour_digits)
 open SourceCoefficientReductionUniqueLoweredWeight (leveled)
-open SourceCoefficientReductionUniqueMoveCells (shiftOf raiseTerm subst_raiseTerm label_ne)
+open SourceCoefficientReductionUniqueMoveCells (shiftOf raiseTerm label_ne)
 open SourceCoefficientReductionUniqueRowCode
-open SourceCoefficientReductionUniqueWeight
-  (digitBody digitData subst_digitData digit_body_at colourDigits subst_colourDigits)
-open SourceCoefficientReductionUniqueWeightClass (weightAt subst_weightAt weight_at)
+open SourceCoefficientReductionUniqueWeight (digitBody digitData digit_body_at colourDigits)
+open SourceCoefficientReductionUniqueWeightClass (weightAt weight_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -123,14 +118,13 @@ theorem same_above_or (b L Q u d e : PTm n) :
 def layerCoefficient (X H b L Q u e d : PTm n) : PTm n :=
   sel (aboveBit b L Q u d e) (recode (exponentCoefficient X H d)) qzero
 
-ipra_subst layerCoefficient [sel, PTm.subst_add, PTm.subst_mul, PTm.subst_monus, subst_aboveBit, subst_recode,
-  subst_exponentCoefficient, subst_qzero, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+ipra_subst layerCoefficient [subst_aboveBit]
 
 /-- The data of the layer. -/
 def layerData (X H b L Q u e : PTm n) : PTm n :=
   pairT X (pairT H (pairT b (pairT L (pairT Q (pairT u e)))))
 
-ipra_subst layerData [subst_pairT]
+ipra_subst layerData
 
 private def field (x : PTm n) : Fin 7 → PTm n := pairVectorField 6 x
 
@@ -149,14 +143,14 @@ private def layerBody : PTm 2 :=
 `u` are those of `e`. -/
 def layerRow (X H b L Q u e : PTm n) : PTm n := sequence layerBody (succ H) (layerData X H b L Q u e)
 
-ipra_subst layerRow [subst_sequence, subst_layerData, ConciseIPRA.PTm.subst_succ]
+ipra_subst layerRow
 
 theorem layer_coefficient_congr {X X' H H' b b' L L' Q Q' u u' e e' d d' : PTm n} (hX : Γ ⊢[PRAAx] X ≐ X')
     (hH : Γ ⊢[PRAAx] H ≐ H') (hb : Γ ⊢[PRAAx] b ≐ b') (hL : Γ ⊢[PRAAx] L ≐ L') (hQ : Γ ⊢[PRAAx] Q ≐ Q')
     (hu : Γ ⊢[PRAAx] u ≐ u') (he : Γ ⊢[PRAAx] e ≐ e') (hd : Γ ⊢[PRAAx] d ≐ d') :
     Γ ⊢[PRAAx] layerCoefficient X H b L Q u e d ≐ layerCoefficient X' H' b' L' Q' u' e' d' := by
   ipra_congr (layerCoefficient (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) : PTm 8)
-    with [hX, hH, hb, hL, hQ, hu, he, hd] using [subst_layerCoefficient]
+    with [hX, hH, hb, hL, hQ, hu, he, hd]
 
 private theorem layer_body_at (X H b L Q u e j : PTm n) :
     Γ ⊢[PRAAx] inst2 layerBody j (layerData X H b L Q u e) ≐ layerCoefficient X H b L Q u e (monus H j) := by
@@ -210,7 +204,7 @@ theorem layer_canonical_at : Γ ⊢[PRAAx] canonical (exponentCoefficient (layer
 
 theorem layer_canonical : Γ ⊢[PRAAx] canonicalRow (layerRow X H b L Q u e) H := by
   unfold canonicalRow
-  ipra_enter [hd] using [subst_layerRow]
+  ipra_enter [hd]
   exact layer_canonical_at _ _ _ _ _ _ _ (var 0)
 
 /-! ## The conditions on the row -/
@@ -219,8 +213,7 @@ theorem layer_canonical : Γ ⊢[PRAAx] canonicalRow (layerRow X H b L Q u e) H 
 def digitBound (a : PTm n) : Fm PTm n :=
   lt (succ (dg b (pairT a k) d)) b ⋏ (le L k ⟶ dg b (pairT a k) d ≐ zero)
 
-ipra_subst digitBound [subst_lt, subst_le, dg, pw, subst_ap2, subst_pairT, ConciseIPRA.PTm.subst_succ,
-  ConciseIPRA.PTm.subst_zero]
+ipra_subst digitBound
 
 end Layer
 
@@ -232,16 +225,14 @@ def digitLaw (X H b Q L : PTm n) : Fm PTm n :=
       .all (digitBound (Syn.shift (Syn.shift (Syn.shift b))) (var 0) (Syn.shift (Syn.shift (Syn.shift L)))
         (Syn.shift (Syn.shift (var 0))) (Syn.shift (var 0)))))
 
-ipra_subst digitLaw [subst_up_shift', subst_lt, subst_neg, subst_recode, subst_exponentCoefficient, subst_qzero,
-  subst_digitBound]
+ipra_subst digitLaw [subst_up_shift']
 
 theorem digit_law_at (X H b Q L d a k : PTm n) (h : Γ ⊢[PRAAx] digitLaw X H b Q L)
     (hd : Γ ⊢[PRAAx] neg (recode (exponentCoefficient X H d) ≐ qzero)) (ha : Γ ⊢[PRAAx] lt a Q) :
     Γ ⊢[PRAAx] digitBound b k L d a := by
-  ipra_specialize h at d as row with [hd] using [digitLaw, subst_neg, subst_recode,
-    subst_exponentCoefficient, subst_qzero, subst_digitBound, subst_up_shift', subst_lt]
-  ipra_specialize row at a as column with [ha] using [subst_digitBound, subst_up_shift']
-  ipra_elim column at k using [subst_digitBound]
+  ipra_specialize h at d as row with [hd] using [digitLaw, subst_up_shift']
+  ipra_specialize row at a as column with [ha] using [subst_up_shift']
+  ipra_elim column at k
 
 /-- Every live degree `d` of `X` has a key of at most the key of `e`. -/
 def keyTop (X H b L Q e : PTm n) : Fm PTm n :=
@@ -249,14 +240,12 @@ def keyTop (X H b L Q e : PTm n) : Fm PTm n :=
     le (orderKey (Syn.shift b) (Syn.shift L) (Syn.shift Q) (var 0))
       (orderKey (Syn.shift b) (Syn.shift L) (Syn.shift Q) (Syn.shift e)))
 
-ipra_subst keyTop [subst_up_shift', subst_le, subst_neg, subst_recode, subst_exponentCoefficient, subst_qzero,
-  subst_orderKey]
+ipra_subst keyTop [subst_up_shift']
 
 theorem key_top_at (X H b L Q e d : PTm n) (h : Γ ⊢[PRAAx] keyTop X H b L Q e)
     (hd : Γ ⊢[PRAAx] neg (recode (exponentCoefficient X H d) ≐ qzero)) :
     Γ ⊢[PRAAx] le (orderKey b L Q d) (orderKey b L Q e) := by
-  ipra_elim h at d with [hd] using [keyTop, subst_neg, subst_le, subst_recode, subst_exponentCoefficient,
-    subst_qzero, subst_orderKey]
+  ipra_elim h at d with [hd] using [keyTop]
 
 /-! ## The terms of the raising derivation -/
 
@@ -303,20 +292,19 @@ private theorem moved_row (a' : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
     (hlo : Γ ⊢[PRAAx] lt zero (dg b (pairT a k) d)) (hhi : Γ ⊢[PRAAx] lt (succ (dg b (pairT a (succ k)) d)) b)
     (hne : Γ ⊢[PRAAx] neg (a' ≐ a)) : Γ ⊢[PRAAx] sameRow b L a' (d + shiftOf b k a) d := by
   unfold sameRow
-  ipra_enter [hj] with [hb, hlo, hhi, hne] using [subst_lt, subst_neg, PTm.subst_add, subst_moveShift, dg, pw,
-    subst_ap2, subst_pairT, PTm.subst_pred, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+  ipra_enter [hj] with [hb, hlo, hhi, hne]
   exact plus_move_other _ _ _ _ _ hb (label_lt _ _) hlo hhi (label_ne _ _ _ _ hne) (label_ne _ _ _ _ hne)
 
 private theorem same_row_trans (d' e' : PTm n) (first : Γ ⊢[PRAAx] sameRow b L a d d')
     (second : Γ ⊢[PRAAx] sameRow b L a d' e') : Γ ⊢[PRAAx] sameRow b L a d e' := by
   unfold sameRow
-  ipra_enter [hj] with [first, second] using [subst_sameRow, dg, pw, subst_ap2, subst_pairT]
+  ipra_enter [hj] with [first, second]
   exact (same_row_at _ _ _ _ _ (var 0) first hj).eqTrans (same_row_at _ _ _ _ _ (var 0) second hj)
 
 private theorem same_row_symm (d' : PTm n) (h : Γ ⊢[PRAAx] sameRow b L a d d') :
     Γ ⊢[PRAAx] sameRow b L a d' d := by
   unfold sameRow
-  ipra_enter [hj] with [h] using [subst_sameRow, dg, pw, subst_ap2, subst_pairT]
+  ipra_enter [hj] with [h]
   exact (same_row_at _ _ _ _ _ (var 0) h hj).eqSymm
 
 private theorem below_ne (a' : PTm n) (ha : Γ ⊢[PRAAx] lt a (succ u)) (h : Γ ⊢[PRAAx] lt u a') :
@@ -327,9 +315,7 @@ private theorem same_up (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (ha : Γ ⊢[PR
     (hlo : Γ ⊢[PRAAx] lt zero (dg b (pairT a k) d)) (hhi : Γ ⊢[PRAAx] lt (succ (dg b (pairT a (succ k)) d)) b)
     (h : Γ ⊢[PRAAx] sameAbove b L Q u d e) : Γ ⊢[PRAAx] sameAbove b L Q u (d + shiftOf b k a) e := by
   unfold sameAbove
-  ipra_enter [hr, hur] with [hb, ha, hlo, hhi, h] using [subst_sameAbove, subst_sameRow, subst_lt, PTm.subst_add,
-    subst_moveShift, dg, pw, subst_ap2, subst_pairT, PTm.subst_pred, ConciseIPRA.PTm.subst_succ,
-    ConciseIPRA.PTm.subst_zero]
+  ipra_enter [hr, hur] with [hb, ha, hlo, hhi, h]
   exact same_row_trans _ _ _ (var 0) _ _ (moved_row _ _ _ _ _ (var 0) hb hlo hhi (below_ne _ _ (var 0) ha hur))
     (same_above_at _ _ _ _ _ _ (var 0) h hr hur)
 
@@ -337,9 +323,7 @@ private theorem same_down (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (ha : Γ ⊢[
     (hlo : Γ ⊢[PRAAx] lt zero (dg b (pairT a k) d)) (hhi : Γ ⊢[PRAAx] lt (succ (dg b (pairT a (succ k)) d)) b)
     (h : Γ ⊢[PRAAx] sameAbove b L Q u (d + shiftOf b k a) e) : Γ ⊢[PRAAx] sameAbove b L Q u d e := by
   unfold sameAbove
-  ipra_enter [hr, hur] with [hb, ha, hlo, hhi, h] using [subst_sameAbove, subst_sameRow, subst_lt, PTm.subst_add,
-    subst_moveShift, dg, pw, subst_ap2, subst_pairT, PTm.subst_pred, ConciseIPRA.PTm.subst_succ,
-    ConciseIPRA.PTm.subst_zero]
+  ipra_enter [hr, hur] with [hb, ha, hlo, hhi, h]
   exact same_row_trans _ _ _ (var 0) _ _
     (same_row_symm _ _ _ _ _ (moved_row _ _ _ _ _ (var 0) hb hlo hhi (below_ne _ _ (var 0) ha hur)))
     (same_above_at _ _ _ _ _ _ (var 0) h hr hur)
@@ -422,9 +406,7 @@ private theorem low_sum (d : PTm n) (hb : Γ ⊢[PRAAx] le two b) (law : Γ ⊢[
   have tail : Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum (offB f) (monus Q (succ u)) (pairT (succ u) x) ≐ qzero := by
     refine sum_zero_of_terms _ _ _ ?_
     unfold zeroTerms
-    ipra_enter [hi] with [hb, law, top, hu, h] using [x, subst_digitLaw, subst_keyTop, subst_sameAbove,
-      subst_raisingData, subst_columnData, subst_lt, subst_le, subst_pairT, PTm.subst_monus, two, one,
-      ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+    ipra_enter [hi] with [hb, law, top, hu, h] using [x]
     exact (inst2_offB_pair f (var 0) _ _).eqTrans ((read_term _ _ _ _ _ _ _ _).eqTrans
       (high_term _ _ _ _ _ _ _ _ _ _ _ _ hb law top
         (le_congr (add_succ _ _) (eq_add_of_le hu).eqSymm (add_le_add_left _ hi)) (le_add_right _ _) h))
@@ -433,7 +415,6 @@ private theorem low_sum (d : PTm n) (hb : Γ ⊢[PRAAx] le two b) (law : Γ ⊢[
         (GaussianRationalFiniteSum.sum (offB f) (monus Q (succ u)) (pairT (succ u) x)) := by
     refine Prf.eqTrans ?_ (GaussianRationalMatrixFiniteSums.sum_split f (succ u) (monus Q (succ u)) x)
     ipra_congr (GaussianRationalFiniteSum.sum f (var 0) (var 1) : PTm 2) with [eq_add_of_le hu, .eqRefl x]
-      using [GaussianRationalFiniteSum.subst_sum]
   exact ((split.eqTrans (qadd_congr (.eqRefl _) tail)).eqTrans
     (GaussianReciprocalHorner.qadd_zero_right _ (GaussianRationalFiniteSum.sum_canonical _ _ _))).eqSymm.eqTrans total
 
@@ -447,14 +428,12 @@ private theorem layer_killed_at (d : PTm n) (hb : Γ ⊢[PRAAx] le two b) (law :
   · refine Prf.eqTrans ?_ (low_sum X H b Rc τ k L Q u e d hb law top hu killed h)
     refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
     unfold termsEqual
-    ipra_enter [ha] with [hb1, law, hu, h] using [subst_digitLaw, subst_sameAbove, subst_raisingData,
-      subst_columnData, subst_layerRow, subst_lt, PTm.subst_pred, ConciseIPRA.PTm.subst_succ]
+    ipra_enter [ha] with [hb1, law, hu, h]
     exact (read_term _ _ _ _ _ _ _ (var 0)).eqTrans
       ((low_term _ _ _ _ _ _ _ _ _ _ _ (var 0) hb1 law hu ha h).eqTrans (read_term _ _ _ _ _ _ _ (var 0)).eqSymm)
   · refine sum_zero_of_terms _ _ _ ?_
     unfold zeroTerms
-    ipra_enter [ha] with [hb1, law, hu, h] using [subst_digitLaw, subst_sameAbove, subst_raisingData,
-      subst_columnData, subst_layerRow, subst_lt, subst_neg, PTm.subst_pred, ConciseIPRA.PTm.subst_succ]
+    ipra_enter [ha] with [hb1, law, hu, h]
     exact (read_term _ _ _ _ _ _ _ (var 0)).eqTrans
       (outside_term _ _ _ _ _ _ _ _ _ _ _ (var 0) hb1 law hu ha h)
 
@@ -465,9 +444,7 @@ theorem layer_killed (hb : Γ ⊢[PRAAx] le two b) (law : Γ ⊢[PRAAx] digitLaw
     (killed : Γ ⊢[PRAAx] rowVanishes (columnDerived X H b Rc τ k Q) H) :
     Γ ⊢[PRAAx] rowVanishes (columnDerived (layerRow X H b L Q u e) H b Rc τ k (succ u)) H := by
   unfold rowVanishes
-  ipra_enter [hd] with [hb, law, top, hu, killed] using [subst_digitLaw, subst_keyTop, subst_rowVanishes,
-    subst_columnDerived, subst_layerRow, subst_lt, subst_le, two, one, ConciseIPRA.PTm.subst_succ,
-    ConciseIPRA.PTm.subst_zero]
+  ipra_enter [hd] with [hb, law, top, hu, killed]
   exact layer_killed_at _ _ _ _ _ _ _ _ _ _ (var 0) hb law top hu killed
 
 /-! ## The weights and the last row of the layer -/
@@ -483,8 +460,7 @@ theorem low_weight (j d : PTm n) (law : Γ ⊢[PRAAx] digitLaw X H b Q L) (hu : 
   have sums : Γ ⊢[PRAAx] colourDigits b Rc τ j Q d + colourDigits b Rc τ j (succ u) e ≐
       colourDigits b Rc τ j Q e + colourDigits b Rc τ j (succ u) d := sum_same_tail digitBody _ _ Q (succ u) hu (by
     unfold tailAgree
-    ipra_enter [ha, hua] with [law, same, hd, he] using [subst_digitLaw, subst_sameAbove, subst_neg, subst_recode,
-      subst_exponentCoefficient, subst_qzero, subst_digitData, ConciseIPRA.PTm.subst_succ]
+    ipra_enter [ha, hua] with [law, same, hd, he]
     refine (digit_body_at _ _ _ _ _ (var 0)).eqTrans (Prf.eqTrans (congrMul (.eqRefl _) ?_)
       (digit_body_at _ _ _ _ _ (var 0)).eqSymm)
     ipra_cases lt_or_le (Syn.subst (fun i => var i.succ) j) (Syn.subst (fun i => var i.succ) L)
@@ -521,9 +497,7 @@ theorem layer_leveled (w w' : PTm n) (law : Γ ⊢[PRAAx] digitLaw X H b Q L) (h
     Γ ⊢[PRAAx] leveled (layerRow X H b L Q u e) H b Rc τ k (succ u) zero (colourDigits b Rc τ k (succ u) e)
       (colourDigits b Rc τ (succ k) (succ u) e) := by
   unfold leveled
-  ipra_enter [hd, hx] with [law, hu, hw, hw', he] using [subst_digitLaw, subst_weightAt, subst_layerRow, subst_lt,
-    subst_neg, subst_recode, subst_exponentCoefficient, subst_qzero, subst_colourDigits,
-    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+  ipra_enter [hd, hx] with [law, hu, hw, hw', he]
   exact layer_level_at _ _ _ _ _ _ _ _ _ _ _ _ (var 0) law hu hw hw' he hx
 
 private theorem layer_row_at (d : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (hu : Γ ⊢[PRAAx] lt u Q)
@@ -539,9 +513,7 @@ theorem layer_row_bounded (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (hu : Γ ⊢[
     (top : Γ ⊢[PRAAx] keyTop X H b L Q e) :
     Γ ⊢[PRAAx] rowBounded (layerRow X H b L Q u e) H b L u zero (rowCode b L u e) := by
   unfold rowBounded
-  ipra_enter [hd, hx] with [hb, hu, top] using [subst_keyTop, subst_layerRow, subst_lt, subst_neg,
-    subst_exponentCoefficient, subst_qzero, subst_rowCode, PTm.subst_pred, ConciseIPRA.PTm.subst_succ,
-    ConciseIPRA.PTm.subst_zero]
+  ipra_enter [hd, hx] with [hb, hu, top]
   exact layer_row_at _ _ _ _ _ _ _ (var 0) hb hu top hx
 
 end Killed
@@ -603,8 +575,7 @@ theorem leading_interlacing (X H b Rc k L Q u e w w' : PTm n) (hb : Γ ⊢[PRAAx
   · ipra_cases lt_or_le H k as [far, near] with [hb, law, raised, room', top, hu, hk, inside, digit, live, leveled, bounded]
     · refine le_congr ((congrAdd (.eqRefl _) ?_).eqTrans (add_zero _)).eqSymm (.eqRefl _) digit
       refine sum_zero_of_bounded _ _ _ ?_
-      ipra_enter [ha] with [hb, inside, far] using [subst_digitData, subst_lt, subst_le, two, one,
-        ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+      ipra_enter [ha] with [hb, inside, far]
       exact (digit_body_at _ _ _ _ _ (var 0)).eqTrans
         ((congrMul (.eqRefl _) (digit_beyond _ _ _ (var 0) _ hb inside (le_trans far (le_succ_self _)))).eqTrans
           (mul_zero _))
@@ -615,8 +586,7 @@ theorem leading_interlacing (X H b Rc k L Q u e w w' : PTm n) (hb : Γ ⊢[PRAAx
         (.eqRefl _) bounded live
   · refine le_congr ((congrAdd (.eqRefl _) ?_).eqTrans (add_zero _)).eqSymm (.eqRefl _) digit
     refine sum_zero_of_bounded _ _ _ ?_
-    ipra_enter [ha] with [law, he, hu, wide] using [subst_digitLaw, subst_digitData, subst_lt, subst_le,
-      subst_neg, subst_recode, subst_exponentCoefficient, subst_qzero, ConciseIPRA.PTm.subst_succ]
+    ipra_enter [ha] with [law, he, hu, wide]
     exact (digit_body_at _ _ _ _ _ (var 0)).eqTrans
       ((congrMul (.eqRefl _) (Prf.impE (digit_law_at _ _ _ _ _ _ (var 0) _ law he
         (lt_of_le_of_lt (Order.le_of_lt_succ ha) hu)).andE₂ wide)).eqTrans (mul_zero _))

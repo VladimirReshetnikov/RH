@@ -28,28 +28,21 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionUni
 open_ipra
 open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qadd qmul subst_qzero canonical qmul_canonical canonical_congr)
-open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision
-  (qone qzero_canonical qadd_congr qmul_congr qmul_zero_left qmul_zero_right qzero_add)
+open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qadd qmul canonical qmul_canonical canonical_congr)
+open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qzero_canonical qadd_congr qmul_congr qmul_zero_left qmul_zero_right qzero_add)
 open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (zeroTerms sum_zero_of_terms)
-open LeanProofs.IPRA.Analysis.GaussianRationalNaturalScale
-  (naturalPoint subst_naturalPoint natural_point_zero natural_point_one natural_point_add natScale_as_product)
+open LeanProofs.IPRA.Analysis.GaussianRationalNaturalScale (naturalPoint natural_point_zero natural_point_one natural_point_add natScale_as_product)
 open LeanProofs.IPRA.Analysis.GaussianRationalRowElimination (distribute_right)
-open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution
-  (exponentCoefficient subst_exponentCoefficient exponent_outside)
+open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution (exponentCoefficient exponent_outside)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
+open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm)
 open LeanProofs.IPRA.Foundations.BoundedSyntaxInduction (induction_of_formula)
-open SourceCoefficientReductionSemiColumn
-  (rowVanishes subst_rowVanishes vanishes_at columnDerived columnData subst_columnData colourBody labelBody)
-open SourceCoefficientReductionSemiDerivation
-  (raisingSum raisingData subst_raisingData raisingBody raising_body_at derived_row_coefficient)
-open SourceCoefficientReductionSignedScalar
-  (signed subst_signed signed_congr signed_congr_parts signed_zero signed_one signed_add signed_of_equal)
-open SourceCoefficientReductionUniqueCommutator (subst_columnDerived)
+open SourceCoefficientReductionSemiColumn (rowVanishes vanishes_at columnDerived columnData colourBody labelBody)
+open SourceCoefficientReductionSemiDerivation (raisingData raisingBody raising_body_at derived_row_coefficient)
+open SourceCoefficientReductionSignedScalar (signed signed_congr signed_zero signed_one signed_add signed_of_equal)
 open SourceCoefficientReductionUniqueIterate
-open SourceCoefficientReductionUniqueLoweredWeight (leveled subst_leveled leveled_null)
-open SourceCoefficientReductionUniqueLowering (loweringBody loweringSum)
+open SourceCoefficientReductionUniqueLoweredWeight (leveled leveled_null)
+open SourceCoefficientReductionUniqueLowering (loweringBody)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -59,11 +52,11 @@ local notation "shiftBody" => SourceCoefficientReductionSemiColumn.shiftBody
 
 private theorem natural_congr {p p' : PTm n} (h : Γ ⊢[PRAAx] p ≐ p') :
     Γ ⊢[PRAAx] naturalPoint p ≐ naturalPoint p' := by
-  ipra_congr (naturalPoint (var 0) : PTm 1) with [h] using [subst_naturalPoint]
+  ipra_congr (naturalPoint (var 0) : PTm 1) with [h]
 
 /-- The code of a natural number is the natural point of the Gaussian rationals. -/
 theorem signed_natural (p : PTm n) : Γ ⊢[PRAAx] signed p zero ≐ naturalPoint p := by
-  ipra_induct p using [subst_signed, subst_naturalPoint, ConciseIPRA.PTm.subst_zero]
+  ipra_induct p
   · exact signed_zero.eqTrans natural_point_zero.eqSymm
   · ipra_step [ih]
     exact (((signed_add (var 0) zero one zero).eqTrans (signed_congr (by ipra_ring))).eqSymm).eqTrans
@@ -98,16 +91,14 @@ theorem multiple_cancel (p p' V : PTm n) (hp : Γ ⊢[PRAAx] lt p' p) (hV : Γ �
 def canonicalRow (X H : PTm n) : Fm PTm n :=
   .all (lt (var 0) (succ (Syn.shift H)) ⟶ canonical (exponentCoefficient (Syn.shift X) (Syn.shift H) (var 0)))
 
-ipra_subst canonicalRow [subst_up_shift', subst_lt, GaussianRationalHorner.subst_canonical,
-  subst_exponentCoefficient, ConciseIPRA.PTm.subst_succ]
+ipra_subst canonicalRow [subst_up_shift']
 
 theorem canonical_row_at (X H e : PTm n) (h : Γ ⊢[PRAAx] canonicalRow X H) :
     Γ ⊢[PRAAx] canonical (exponentCoefficient X H e) := by
   ipra_cases lt_or_le H e as [far, near] with [h]
   · exact canonical_congr (exponent_outside X H e far) qzero_canonical
   · have inside := Order.lt_succ_of_le near
-    ipra_elim h at e with [inside] using [canonicalRow, GaussianRationalHorner.subst_canonical,
-      subst_exponentCoefficient, ConciseIPRA.PTm.subst_succ]
+    ipra_elim h at e with [inside] using [canonicalRow]
 
 section Null
 
@@ -117,7 +108,7 @@ private theorem coefficient_index (e : PTm n) {m m' : PTm n} (h : Γ ⊢[PRAAx] 
     Γ ⊢[PRAAx] iterateCoefficient X H s b Rc τ k q m e ≐ iterateCoefficient X H s b Rc τ k q m' e := by
   ipra_congr (iterateCoefficient (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) (var 8) (var 9) :
       PTm 10) with [.eqRefl X, .eqRefl H, .eqRefl s, .eqRefl b, .eqRefl Rc, .eqRefl τ, .eqRefl k, .eqRefl q, h,
-        .eqRefl e] using [subst_iterateCoefficient]
+        .eqRefl e]
 
 /-- The coefficients of the iterates are canonical. -/
 theorem iterate_canonical (m e : PTm n) (shifts : Γ ⊢[PRAAx] shiftsBounded s b k q)
@@ -137,7 +128,7 @@ theorem derived_null (Z N e : PTm n) (h : Γ ⊢[PRAAx] rowVanishes Z N) :
   refine (derived_row_coefficient colourBody labelBody shiftBody Z N b (columnData b Rc τ k) q e).eqTrans
     (sum_zero_of_terms _ _ _ ?_)
   unfold zeroTerms
-  ipra_enter [ha] with [h] using [subst_raisingData, subst_rowVanishes, subst_columnData]
+  ipra_enter [ha] with [h]
   exact (raising_body_at colourBody labelBody shiftBody _ _ _ _ _ (var 0)).eqTrans
     ((qmul_congr (.eqRefl _) ((qmul_congr (.eqRefl _) (vanishes_at _ _ _ h)).eqTrans (qmul_zero_right _))).eqTrans
       (qmul_zero_right _))
@@ -146,7 +137,7 @@ theorem derived_null (Z N e : PTm n) (h : Γ ⊢[PRAAx] rowVanishes Z N) :
 def iterateNull (m : PTm n) : Fm PTm n :=
   rowVanishes (iterate X H s b Rc τ k q m) (iterateHorizon H s m)
 
-ipra_subst iterateNull [subst_rowVanishes, subst_iterate, subst_iterateHorizon]
+ipra_subst iterateNull
 
 private theorem null_step_at (m d : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
     (shifts : Γ ⊢[PRAAx] shiftsBounded s b k q) (room : Γ ⊢[PRAAx] lt (succ (lam + mu)) b)
@@ -168,18 +159,14 @@ private theorem null_step (m : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
     (killed : Γ ⊢[PRAAx] rowVanishes (columnDerived X H b Rc τ k q) H) (hm : Γ ⊢[PRAAx] lt lam (mu + m))
     (next : Γ ⊢[PRAAx] iterateNull X H s b Rc τ k q (succ m)) : Γ ⊢[PRAAx] iterateNull X H s b Rc τ k q m := by
   unfold iterateNull rowVanishes
-  ipra_enter [hd] with [hb, shifts, room, canon, level, killed, hm, next] using [subst_shiftsBounded,
-    subst_leveled, subst_canonicalRow, subst_lt, subst_rowVanishes, subst_columnDerived, subst_iterateNull,
-    subst_iterate, subst_iterateHorizon, PTm.subst_add, PTm.subst_pred, ConciseIPRA.PTm.subst_succ,
-    ConciseIPRA.PTm.subst_zero]
+  ipra_enter [hd] with [hb, shifts, room, canon, level, killed, hm, next]
   exact null_step_at _ _ _ _ _ _ _ _ _ _ _ (var 0) hb shifts room canon level killed hm next
 
 private theorem null_top (m : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
     (level : Γ ⊢[PRAAx] leveled X H b Rc τ k q zero lam mu) (hm : Γ ⊢[PRAAx] lt lam m) :
     Γ ⊢[PRAAx] iterateNull X H s b Rc τ k q m := by
   unfold iterateNull rowVanishes
-  ipra_enter [hd] with [hb, level, hm] using [subst_leveled, subst_lt, subst_iterate, subst_iterateHorizon,
-    PTm.subst_pred, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+  ipra_enter [hd] with [hb, level, hm]
   exact leveled_null _ _ _ _ _ _ _ _ _ _ (var 0) (iterate_leveled _ _ _ _ _ _ _ _ _ _ _ hb level) hm
 
 /-- The iterates `m ≤ λ + 1` with `λ < m + j` and `λ < μ + m` have no coefficients. -/
@@ -189,7 +176,7 @@ def descentLaw (j : PTm n) : Fm PTm n :=
       iterateNull (Syn.shift X) (Syn.shift H) (Syn.shift s) (Syn.shift b) (Syn.shift Rc) (Syn.shift τ) (Syn.shift k)
         (Syn.shift q) (var 0))))
 
-ipra_subst descentLaw [subst_up_shift', subst_lt, PTm.subst_add, subst_iterateNull, ConciseIPRA.PTm.subst_succ]
+ipra_subst descentLaw [subst_up_shift']
 
 private def nullSyntax (Y N : PTm n) : BFm n :=
   .all (succ N) (.eq (exponentCoefficient (Syn.shift Y) (Syn.shift N) (var 0)) qzero)
@@ -200,13 +187,10 @@ private def descentSyntax (j : PTm n) : BFm n :=
       (nullSyntax (iterate (Syn.shift X) (Syn.shift H) (Syn.shift s) (Syn.shift b) (Syn.shift Rc) (Syn.shift τ)
         (Syn.shift k) (Syn.shift q) (var 0)) (iterateHorizon (Syn.shift H) (Syn.shift s) (var 0)))))
 
-private theorem descent_formula (j : PTm n) :
-    formula (descentSyntax X H s b Rc τ k q lam mu j) = descentLaw X H s b Rc τ k q lam mu j := rfl
-
 theorem descent_at (j m : PTm n) (h : Γ ⊢[PRAAx] descentLaw X H s b Rc τ k q lam mu j)
     (h1 : Γ ⊢[PRAAx] lt m (succ (succ lam))) (h2 : Γ ⊢[PRAAx] lt lam (m + j)) (h3 : Γ ⊢[PRAAx] lt lam (mu + m)) :
     Γ ⊢[PRAAx] iterateNull X H s b Rc τ k q m := by
-  ipra_elim h at m with [h1, h2, h3] using [descentLaw, subst_iterateNull]
+  ipra_elim h at m with [h1, h2, h3] using [descentLaw]
 
 private theorem descent_step_at (j m : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
     (shifts : Γ ⊢[PRAAx] shiftsBounded s b k q) (room : Γ ⊢[PRAAx] lt (succ (lam + mu)) b)
@@ -228,10 +212,7 @@ private theorem descent_step (j : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)
     (ih : Γ ⊢[PRAAx] descentLaw X H s b Rc τ k q lam mu j) :
     Γ ⊢[PRAAx] descentLaw X H s b Rc τ k q lam mu (succ j) := by
   unfold descentLaw
-  ipra_enter [h1, h2, h3] with [hb, shifts, room, canon, level, killed, ih] using [subst_shiftsBounded,
-    subst_leveled, subst_canonicalRow, subst_rowVanishes, subst_columnDerived, subst_descentLaw,
-    subst_iterateNull, subst_lt, PTm.subst_add, PTm.subst_pred, ConciseIPRA.PTm.subst_succ,
-    ConciseIPRA.PTm.subst_zero]
+  ipra_enter [h1, h2, h3] with [hb, shifts, room, canon, level, killed, ih]
   exact descent_step_at _ _ _ _ _ _ _ _ _ _ _ (var 0) hb shifts room canon level killed ih h2 h3
 
 private theorem descent_all (j : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
@@ -243,20 +224,19 @@ private theorem descent_all (j : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
     (Syn.shift τ) (Syn.shift k) (Syn.shift q) (Syn.shift lam) (Syn.shift mu) (var 0)
   have base : Γ ⊢[PRAAx] descentLaw X H s b Rc τ k q lam mu zero := by
     unfold descentLaw
-    ipra_enter [h1, h2, h3] with [hb, level] using [subst_leveled, subst_iterateNull, subst_lt, PTm.subst_add,
-      PTm.subst_pred, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+    ipra_enter [h1, h2, h3] with [hb, level]
     exact null_top _ _ _ _ _ _ _ _ _ _ (var 0) hb level (lt_congr (.eqRefl _) (add_zero _) h2)
   have h0 : Γ ⊢[PRAAx] P.subst (Syn.inst zero) := by
-    simpa only [P, subst_descentLaw, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using base
+    simpa [P, Syn.inst_zero, Syn.subst_inst_shift] using base
   have step : Γ ⊢[PRAAx] .all (P ⟶ P.subst (repl (succ (var 0)))) := by
-    simp only [P, subst_descentLaw, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-    ipra_enter [ih] with [hb, shifts, room, canon, level, killed] using [subst_shiftsBounded, subst_leveled,
-      subst_canonicalRow, subst_rowVanishes, subst_columnDerived, subst_lt, PTm.subst_add, PTm.subst_pred,
-      ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+    simp [P, Syn.repl_zero, subst_repl_shift]
+    ipra_enter [ih] with [hb, shifts, room, canon, level, killed]
     exact descent_step _ _ _ _ _ _ _ _ _ _ (var 0) hb shifts room canon level killed ih
   have all : Γ ⊢[PRAAx] .all P :=
-    induction_of_formula _ (descent_formula _ _ _ _ _ _ _ _ _ _ _) h0 (step1_of_all step)
-  simpa only [P, subst_descentLaw, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using all.allE j
+    induction_of_formula (descentSyntax (Syn.shift X) (Syn.shift H) (Syn.shift s) (Syn.shift b) (Syn.shift Rc)
+      (Syn.shift τ) (Syn.shift k) (Syn.shift q) (Syn.shift lam) (Syn.shift mu) (var 0)) (P := P) rfl h0
+      (step1_of_all step)
+  simpa [P, Syn.inst_zero, Syn.subst_inst_shift] using all.allE j
 
 /-- For a buffer `X` with canonical coefficients of the weights `λ`, `μ` that is killed by the raising
 derivation, with `λ + μ + 1 < b`: if `λ < μ + m`, every coefficient of `F^m X` is zero. -/
