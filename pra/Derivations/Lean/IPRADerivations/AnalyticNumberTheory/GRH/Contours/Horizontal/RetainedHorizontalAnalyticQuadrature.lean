@@ -22,10 +22,9 @@ open RetainedHorizontalContourGeometry (rowCount)
 open RetainedHorizontalContourFold (queryRows weightRows)
 open RetainedRightContourRootSum (quotientFold)
 open RetainedHorizontalContourPoleQuadrature (kernelCap kernelSlope horizontal_quotient_error)
-open RetainedHorizontalContourEulerComparison (horizontalIntegral horizontalPoles horizontalLogDerivative
+open RetainedHorizontalContourEulerComparison (horizontalIntegral horizontalLogDerivative
   retained_horizontal_comparison_of_clearance_payment)
 open QuarticSplitLogDerivative (derivativeCap)
-open QuarticTaylorApproximation (anchor)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -78,31 +77,20 @@ theorem horizontal_quotient_error_of_clearance_payment
       (N : ℝ)*(C/(s : ℝ)^2+
         2*P*((Y : ℝ)^3+(termValue y e : ℝ)^3)/
           ((termValue h e : ℝ)*s*t^2*(2 : ℝ)^(termValue p e))) := by
-  intro T R
-  let t := imaginaryArgument (termValue a e) (termValue b e) (termValue S e)
-  let c := (termValue L e : ℝ)/termValue S e
-  let η := (termValue A e : ℝ)/termValue B e
+  intro T R s c t _ _ η
   have hs' : 0 < termValue S e := (holds_le _ _ e).1 (naturalTerms_sound hS e valid)
-  have ha' : 0 < termValue A e := (holds_le _ _ e).1 (naturalTerms_sound hA e valid)
-  have hb' : 0 < termValue B e := (holds_le _ _ e).1 (naturalTerms_sound hB e valid)
-  have hη : 0 < η := div_pos (by exact_mod_cast ha') (by exact_mod_cast hb')
-  have hL' : termValue L e ≤ 2*termValue S e := by
-    have h := (holds_le _ _ e).1 (naturalTerms_sound hL e valid)
-    simpa only [eval_mul,eval_two] using h
-  have hc₂ : c ≤ 2 := (div_le_iff₀ (Nat.cast_pos.2 hs')).2 (by exact_mod_cast hL')
+  have hη : 0 < η := div_pos (by exact_mod_cast (holds_le _ _ e).1 (naturalTerms_sound hA e valid))
+    (by exact_mod_cast (holds_le _ _ e).1 (naturalTerms_sound hB e valid))
+  have hc₂ : c ≤ 2 := (div_le_iff₀ (Nat.cast_pos.2 hs')).2
+    (by exact_mod_cast (by simpa only [eval_mul,eval_two] using (holds_le _ _ e).1 (naturalTerms_sound hL e valid) :
+      termValue L e ≤ 2*termValue S e))
   have ht₀ : t ≠ 0 := div_ne_zero (sub_ne_zero.2 (by exact_mod_cast ht)) (by positivity)
   have analytic := retained_horizontal_comparison_of_clearance_payment q ordinal J k e χ hχ hrows hk
     (termValue y e) (termValue h e) hy hh c t η hc₀ hc₂ ht₀ htJ hη hex hpay
-  have mesh := horizontal_quotient_error p y h q ordinal J k S L a b A B e valid hS hL hA hB hs hy hh ht hex
-  let poleIntegral := horizontalIntegral (termValue y e) (termValue h e) c t
-    (horizontalPoles (Finset.range (termValue (length R) e))
-      (fun i => readGaussian (entry R (num i)) e+(anchor (termValue J e) : ℂ)) t)
-  dsimp only
-  calc
-    _ ≤ ‖horizontalIntegral (termValue y e) (termValue h e) c t (horizontalLogDerivative χ t)-
-        poleIntegral‖+‖poleIntegral-readGaussian
-        (quotientFold (buffer q ordinal J k) (queryRows J S L a b) (weightRows p y h S L a b) (rowCount S L)) e‖ :=
-      by simpa only [dist_eq_norm] using dist_triangle _ poleIntegral _
-    _ ≤ _ := add_le_add (by rw [norm_sub_rev]; exact analytic) mesh
+  dsimp only at analytic ⊢
+  rw [norm_sub_rev] at analytic
+  refine _root_.le_trans ?_ (add_le_add analytic
+    (horizontal_quotient_error p y h q ordinal J k S L a b A B e valid hS hL hA hB hs hy hh ht hex))
+  exact norm_sub_le_norm_sub_add_norm_sub _ _ _
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalAnalyticQuadrature

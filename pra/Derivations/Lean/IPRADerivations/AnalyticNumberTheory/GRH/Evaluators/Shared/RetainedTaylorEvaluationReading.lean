@@ -51,12 +51,10 @@ theorem name_LFunction_error (s q ordinal J z : PTm n) (e : Fin n → ℕ)
     (hDisk : ‖readGaussian z e‖ ≤ innerRadius (termValue J e)) :
     ‖readGaussian (ap2 nameF s (data q ordinal J z)) e-χ.LFunction (query J z e)‖ ≤
       (1/2 : ℝ)^(termValue s e+543) := by
-  let T := entry (block q) ordinal
-  have disk : ‖query J z e-(anchor (termValue J e) : ℂ)‖ ≤ innerRadius (termValue J e) := by
-    simpa only [query,add_sub_cancel_right] using hDisk
   rw [read_name_sample]
-  have err := computedApproximant_error (sndT T) q (fstT T) J (clock s) e χ hχ horder hMatch disk
-  simpa only [clock,eval_add,eval_numeral] using err
+  simpa only [clock,eval_add,eval_numeral] using computedApproximant_error
+    (sndT (entry (block q) ordinal)) q (fstT (entry (block q) ordinal)) J (clock s) e χ hχ horder hMatch
+    (by simpa only [query,add_sub_cancel_right] using hDisk)
 
 /-- In the standard model the genuine Taylor name converges to the same
 continued L-function represented by the retained exponent table. -/
@@ -67,18 +65,14 @@ theorem name_tendsto_LFunction (q ordinal J z : PTm n) (e : Fin n → ℕ)
     (hDisk : ‖readGaussian z e‖ ≤ innerRadius (termValue J e)) :
     Tendsto (fun s : ℕ => readGaussian (ap2 nameF (num s) (data q ordinal J z)) e)
       atTop (nhds (χ.LFunction (query J z e))) := by
-  let L := χ.LFunction (query J z e)
-  let f (s : ℕ) := readGaussian (ap2 nameF (num s) (data q ordinal J z)) e
-  have hclock : Tendsto (fun s : ℕ => s+543) atTop atTop :=
-    tendsto_atTop_mono (fun s => Nat.le_add_right s _) tendsto_id
-  have decay : Tendsto (fun k : ℕ => (1/2 : ℝ)^k) atTop (nhds 0) :=
-    tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
-  have err : Tendsto (fun s => f s-L) atTop (nhds 0) :=
+  have hdiff : Tendsto (fun s : ℕ => readGaussian (ap2 nameF (num s) (data q ordinal J z)) e -
+      χ.LFunction (query J z e)) atTop (nhds 0) :=
     tendsto_zero_iff_norm_tendsto_zero.mpr (squeeze_zero (fun _ => norm_nonneg _) (fun s => by
-      have h := name_LFunction_error (num s) q ordinal J z e χ hχ horder hMatch hDisk
-      simpa only [L,f,eval_numeral,Function.comp_apply] using h) (decay.comp hclock))
-  have hconst : Tendsto (fun _ : ℕ => L) atTop (nhds L) := tendsto_const_nhds
-  simpa only [sub_add_cancel,_root_.zero_add] using err.add hconst
+      simpa only [eval_numeral, Function.comp_apply] using name_LFunction_error (num s) q ordinal J z e χ hχ horder hMatch hDisk)
+      ((tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)).comp
+        (tendsto_atTop_mono (fun s => Nat.le_add_right s _) tendsto_id)))
+  simpa only [sub_add_cancel,_root_.zero_add] using
+    hdiff.add (tendsto_const_nhds (x := χ.LFunction (query J z e)))
 
 /-- The standard joint limit uses one matching retained packet and one
 rational complex point for both original primitive-recursive names. -/
@@ -109,10 +103,9 @@ theorem read_vertex_query (J S H i j : PTm n) (e : Fin n → ℕ) (hS : 0 < term
       argument (termValue i e) (termValue S e) (termValue j e) (termValue (S*H) e) (termValue S e) := by
   rw [query, read_centeredVertex J S H i j e hS, sub_add_cancel, eval_mul]
   have hSn : (termValue S e : ℝ) ≠ 0 := by exact_mod_cast hS.ne'
-  apply Complex.ext
-  · simp [PrincipalRightBoxGrid.vertex,argument,realArgument,Complex.mul_re]
-  · simp [PrincipalRightBoxGrid.vertex,argument,imaginaryArgument,Complex.mul_im,Nat.cast_mul,
-      sub_div,mul_div_cancel_left₀ _ hSn]
+  apply Complex.ext <;>
+    simp [PrincipalRightBoxGrid.vertex,argument,realArgument,imaginaryArgument,Complex.mul_re,
+      Complex.mul_im,Nat.cast_mul,sub_div,mul_div_cancel_left₀ _ hSn]
 
 /-- At the report mesh vertices in the covered half-plane, both actual
 names converge to the same standard L-value. -/
@@ -129,25 +122,18 @@ theorem vertex_joint_limits (q ordinal J S H i j R : PTm n) (e : Fin n → ℕ)
       Tendsto (fun s : ℕ => readGaussian (ap2 RawCharacterGrowingWeightName.nameF (num s)
         (RawCharacterGrowingWeightName.data q ordinal i S j (S*H) S R)) e)
         atTop (nhds (χ.LFunction (query J z e))) := by
-  let z := PrincipalRightBoxGrid.vertex (termValue S e) (termValue H e) (termValue i e) (termValue j e)
   have hSpos : 0 < (termValue S e : ℝ) := by exact_mod_cast hS
-  have hLeft : (1/2 : ℝ) ≤ (termValue i e : ℝ)/termValue S e := by
-    apply (le_div_iff₀ hSpos).2
-    have hl' : (termValue S e : ℝ) ≤ 2*termValue i e := by exact_mod_cast hl
-    linarith
-  have hRight : z.re ≤ 4 :=
-    (div_le_iff₀ hSpos).2 (by exact_mod_cast hr)
-  have hHeight : |z.im| ≤ (termValue J e : ℝ)+8 := by
+  have hLeft : (1/2 : ℝ) ≤ (termValue i e : ℝ)/termValue S e :=
+    (le_div_iff₀ hSpos).2 (by linarith [show (termValue S e : ℝ) ≤ 2*termValue i e by exact_mod_cast hl])
+  have hHeight : |(termValue j e : ℝ)/termValue S e-termValue H e| ≤ (termValue J e : ℝ)+8 := by
     have hj' : (termValue j e : ℝ)/termValue S e ≤ 2*(termValue H e : ℝ) :=
       (div_le_iff₀ hSpos).2 (by exact_mod_cast hj)
-    have hn : 0 ≤ (termValue j e : ℝ)/termValue S e := by positivity
     have hH' : (termValue H e : ℝ) ≤ termValue J e+8 := by exact_mod_cast hH
-    change |(termValue j e : ℝ)/termValue S e-termValue H e| ≤ _
-    exact abs_le.2 ⟨by linarith [hn,hH'],by linarith [hj',hH']⟩
+    exact abs_le.2 ⟨by linarith [div_nonneg (Nat.cast_nonneg (termValue j e)) hSpos.le, hH'], by linarith [hj', hH']⟩
   have hDisk : ‖readGaussian (centeredVertex J S H i j) e‖ ≤ innerRadius (termValue J e) := by
     rw [read_centeredVertex J S H i j e hS]
     exact mem_inner_disk_of_rectangle (termValue J e) ((by norm_num : (1/32 : ℝ) ≤ 1/2).trans hLeft)
-      hRight hHeight
+      ((div_le_iff₀ hSpos).2 (by exact_mod_cast hr)) hHeight
   exact joint_name_limits q ordinal J (centeredVertex J S H i j) i S j (S*H) S R e hi hDisk hS hS
     hLeft (read_vertex_query J S H i j e hS)
 

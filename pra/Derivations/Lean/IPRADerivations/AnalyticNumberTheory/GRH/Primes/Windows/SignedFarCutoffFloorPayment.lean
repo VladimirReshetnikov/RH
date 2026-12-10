@@ -30,43 +30,24 @@ theorem signed_floor_charge_le_finite_exponential (A B C U a b K : PTm n)
     (hA : Γ ⊢[PRAAx] le (num 26*fact (succ (num 6+B))) A) :
     Γ ⊢[PRAAx] rationalLE (fstT (radiusPoint (two*(U+num 12*C)*pw A B) U))
       (fstT (scalarSum (radiusPoint a b) K)) := by
-  let k := num 6+B
-  let j := succ k
-  let F := fact j
-  let P := pw A (num 6)
-  let Q := pw A B
-  let T := two*(U+num 12*C)*Q
-  let R := radiusPoint a b
-  have oneA : Γ ⊢[PRAAx] le one A :=
-    le_trans (positive_product _ _ (Common.one_le_succ (num 25)) (factorial_positive j)) hA
+  let k := num 6+B; let j := succ k; let F := fact j; let P := pw A (num 6); let Q := pw A B
+  let T := two*(U+num 12*C)*Q; let D := F*pw b j
   have powP : Γ ⊢[PRAAx] le one P :=
-    le_congr (pw_zero A) (.eqRefl _) (pw_le_pw_exp oneA (zero_le (num 6)))
-  have oneProd : Γ ⊢[PRAAx] le U (U*P) :=
-    le_congr (Common.mul_one_right U) (.eqRefl _) (mul_le_mul_left U powP)
-  have ratio : Γ ⊢[PRAAx] le (U+num 12*C) (num 13*(U*P)) :=
-    le_congr (.eqRefl _) (by ipra_ring) (add_le_add₂ oneProd (mul_le_mul_left (num 12) hC))
-  have charge : Γ ⊢[PRAAx] le T (num 26*U*(P*Q)) :=
-    le_congr (by unfold T; ipra_ring) (by ipra_ring) (mul_le_mul_left (two*Q) ratio)
+    pw_one_le (le_trans (positive_product _ _ (Common.one_le_succ (num 25)) (factorial_positive j)) hA) (num 6)
+  have hC' : Γ ⊢[PRAAx] le C (U*P) := hC; have hA' : Γ ⊢[PRAAx] le (num 26*F) A := hA
+  have pp : Γ ⊢[PRAAx] P*Q*A ≐ pw A j :=
+    (congrMul (pw_add A (num 6) B).eqSymm (.eqRefl A)).eqTrans (pw_succ A k).eqSymm
   have full : Γ ⊢[PRAAx] le (T*F) (U*pw A j) := by
-    have tmp : Γ ⊢[PRAAx] le (T*F) (U*(P*Q)*A) :=
-      le_trans (mul_le_mul_right F charge)
-        (le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left (U*(P*Q)) hA))
-    have powerProduct : Γ ⊢[PRAAx] P*Q*A ≐ pw A j :=
-      (congrMul (pw_add A (num 6) B).eqSymm (.eqRefl A)).eqTrans (pw_succ A k).eqSymm
-    exact le_congr (.eqRefl _) ((mul_assoc U _ _).eqTrans (congrMul (.eqRefl U) powerProduct)) tmp
+    dsimp only [T]
+    ipra_le 𝔞 U * 𝔞 P * 𝔞 Q * sl hA' + 2 * 𝔞 U * 𝔞 Q * 𝔞 F * sl powP + 24 * 𝔞 Q * 𝔞 F * sl hC' with 𝔞 U * natEq pp
   have arg : Γ ⊢[PRAAx] le (pw A j*pw b j) (pw a j) :=
     le_congr (pw_mul_bases A b j) (.eqRefl _) (pw_le_pw j hW)
-  let D := F*pw b j
-  have cross : Γ ⊢[PRAAx] le (D*T) (pw a j*U) :=
-    le_trans (le_congr (by unfold D; ipra_ring) (by ipra_ring) (mul_le_mul_right (pw b j) full))
-      (le_congr (.eqRefl _) (mul_comm _ _) (mul_le_mul_left U arg))
-  have bpow : Γ ⊢[PRAAx] le one (pw b j) :=
-    le_congr (pw_zero b) (.eqRefl _) (pw_le_pw_exp hb (zero_le j))
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ (factorial_positive j) bpow
-  have cut := GaussianRationalMetric.comparison_of_cleared (fstT (radiusPoint T U)) (fstT (radiusPoint (pw a j) D))
-    T (pw a j) U D hU hD (radius_real_representation _ _ hU) (radius_real_representation _ _ hD) cross
+  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ (factorial_positive j) (pw_one_le hb j)
   exact RationalArgmin.transitive
-    (rationalLE_congr (.eqRefl _) (congrFst (term_fraction a b j hb)).eqSymm cut)
-    (original_term_le R j K (actual_positive_fraction a b hb) hK)
+    (rationalLE_congr (.eqRefl _) (congrFst (term_fraction a b j hb)).eqSymm
+      (GaussianRationalMetric.comparison_of_cleared (fstT (radiusPoint T U)) (fstT (radiusPoint (pw a j) D))
+        T (pw a j) U D hU hD (radius_real_representation _ _ hU) (radius_real_representation _ _ hD)
+        (by dsimp only [D]; ipra_le 𝔞 U * sl arg + 𝔞 (pw b j) * sl full)))
+    (original_term_le (radiusPoint a b) j K (actual_positive_fraction a b hb) hK)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SignedFarCutoffFloorPayment

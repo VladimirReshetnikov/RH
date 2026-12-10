@@ -76,31 +76,25 @@ theorem configured_prime_at_vertex (data : Data) (Q W demand u pMin fMin LMin l 
     (Γ ⊢[PRAAx] distanceBounded (scaledPrime g x (radiusPoint U V))
       (qmul (radiusPoint b m) (qmul (radiusPoint b (b+m)) E)) one D) := by
   intro s g a S Q₀ j T A D q d X p f U V b m E hL hCoarse
-  let M := mesh (scalarAt l x)
-  let L₀ := scalarAt L x
-  let Z := harmonicSlope a S M L₀
-  let k := cutoff Z (clock S a Q₀ (succ T) (scalarAt τ x)+powerClock Z (succ T) (scalarAt τ x))
+  let M := mesh (scalarAt l x); let L₀ := scalarAt L x
+  let k := cutoff (harmonicSlope a S M L₀) (clock S a Q₀ (succ T) (scalarAt τ x)+powerClock (harmonicSlope a S M L₀) (succ T) (scalarAt τ x))
   let U₀ := numeratorProgram g.grid Q l L τ i
   let V₀ := denominatorProgram g.grid Q l L τ i
-  let target := sharedTarget A (scalarAt W x) D (scalarAt demand x)
-  have hM : Γ ⊢[PRAAx] le one M := GammaEulerConstantName.mesh_positive _
-  have hk : Γ ⊢[PRAAx] le one k := cutoff_positive _ _
   have eU : scalarAt U₀ x = U := numerator_at _ _ _ _ _ _ _
   have eV : scalarAt V₀ x = V := denominator_at _ _ _ _ _ _ _
   have scan := shared_scan_payments data.grid Q W demand x ha hS hQ
-  have coarse := (shared_coarse_payments A Q₀ T (scalarAt W x) (scalarAt demand x) S hCoarse).andE₁
   have guards := configured_source_guards (Γ := Γ) data Q W demand u pMin fMin LMin x
   have afterMinimum := guards.andE₂.andE₂.andE₂.andE₂
   have harmonic := afterMinimum.andE₂.andE₂.andE₂.andE₂
-  have meshRead : scalarAt g.arithmetic.mesh x = GammaEulerConstantName.mesh p := by
-    exact GammaEulerConstantName.subst_mesh _ _
-  have near := literal_scaled_mesh_prime_against_finite g U₀ V₀ x Q₀ j T M L₀ k p f (binaryLength D) target
-    ha hS scan.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁ hQ hi hM hL hk
-    scan.andE₂.andE₂.andE₂.andE₂.andE₁ harmonic.andE₁ (meshRead ▸ .eqRefl _)
+  have near := literal_scaled_mesh_prime_against_finite g U₀ V₀ x Q₀ j T M L₀ k p f (binaryLength D)
+    (sharedTarget A (scalarAt W x) D (scalarAt demand x))
+    ha hS scan.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁ hQ hi (GammaEulerConstantName.mesh_positive _) hL (cutoff_positive _ _)
+    scan.andE₂.andE₂.andE₂.andE₂.andE₁ harmonic.andE₁ (GammaEulerConstantName.subst_mesh _ _ ▸ .eqRefl _)
     (eU.symm ▸ .eqRefl U) (eV.symm ▸ .eqRefl V)
     scan.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁ scan.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂
     scan.andE₂.andE₂.andE₂.andE₁ harmonic.andE₂.andE₂.andE₁ harmonic.andE₂.andE₂.andE₂.andE₁
-    coarse afterMinimum.andE₂.andE₂.andE₁ hq hd ho hc afterMinimum.andE₁ afterMinimum.andE₂.andE₁
+    (shared_coarse_payments A Q₀ T (scalarAt W x) (scalarAt demand x) S hCoarse).andE₁
+    afterMinimum.andE₂.andE₂.andE₁ hq hd ho hc afterMinimum.andE₁ afterMinimum.andE₂.andE₁
   rw [eU,eV] at near
   exact distance_at_chart_denominator Q₀ T _ _ one hQ
     (distance_congr (.eqRefl _) (prime_operand_at_mesh q d a Q₀ j X f p) (.eqRefl _) (.eqRefl _) near)

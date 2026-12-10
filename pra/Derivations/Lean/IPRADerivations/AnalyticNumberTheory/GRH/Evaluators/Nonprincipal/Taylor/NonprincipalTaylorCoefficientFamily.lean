@@ -37,15 +37,12 @@ ipra_subst data
 ipra_subst packed [subst_ap2]
 
 theorem coefficient_point_at (j s q b J : PTm k) : Γ ⊢[PRAAx]
-    ap3 coefficientF j s (data q b J) ≐ ap2 nameF s (NonprincipalTaylorCoefficientName.data q b J j) := by
-  let x := data q b J
-  have run : Γ ⊢[PRAAx] ap3 coefficientF j s x ≐ packed j s x := by
-    simpa only [coefficientF,ap3,subst_packed,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,
+    ap3 coefficientF j s (data q b J) ≐ ap2 nameF s (NonprincipalTaylorCoefficientName.data q b J j) :=
+  (by simpa only [coefficientF,ap3,subst_packed,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,
       Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons] using
-      toPR_eq (Γ := Γ) (packed (var 0) (var 1) (var 2) : PTm 3) ![j,s,x]
-  have left : Γ ⊢[PRAAx] fstT x ≐ pairT q b := fst_pair _ _
-  have right : Γ ⊢[PRAAx] sndT x ≐ J := snd_pair _ _
-  exact run.eqTrans (congrAp2 nameF (.eqRefl _) (congrPairT left (congrPairT right (.eqRefl _))))
+    toPR_eq (Γ := Γ) (packed (var 0) (var 1) (var 2) : PTm 3) ![j,s,data q b J] :
+      Γ ⊢[PRAAx] ap3 coefficientF j s (data q b J) ≐ packed j s (data q b J)).eqTrans
+    (congrAp2 nameF (.eqRefl _) (congrPairT (fst_pair _ _) (congrPairT (snd_pair _ _) (.eqRefl _))))
 
 theorem coefficient_at (j s q b J : PTm k) : Γ ⊢[PRAAx]
     ap3 coefficientF j s (data q b J) ≐ sample s q b J j :=
@@ -64,22 +61,17 @@ theorem coefficient_regular_at (j s t q b J : PTm k) (h : Γ ⊢[PRAAx] source q
 /-- Regularity at arbitrary open degree. -/
 theorem coefficient_regular (j q b J : PTm k) (h : Γ ⊢[PRAAx] source q b) :
     Γ ⊢[PRAAx] regularCoefficient coefficientF j (data q b J) := by
-  let sh (x : PTm k) := Syn.shift (Syn.shift x)
-  let Δ := (Γ.map Fm.shift).map Fm.shift
-  have h' : Δ ⊢[PRAAx] source (sh q) (sh b) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_source] using h.shift.shift
-  refine .allI (.allI ?_)
-  simpa only [regularCoefficient,Δ,sh,Syn.shift,subst_data] using
-    coefficient_regular_at (sh j) (var 1) (var 0) (sh q) (sh b) (sh J) h'
+  unfold regularCoefficient
+  ipra_enter with [h] using [subst_source,subst_data]
+  exact coefficient_regular_at _ (var 1) (var 0) _ _ _ h
 
 /-- The same coefficient program supplies a name at any finite horizon. -/
 theorem coefficient_name (N q b J : PTm k) (h : Γ ⊢[PRAAx] source q b) :
     Γ ⊢[PRAAx] CN coefficientF N (data q b J) := by
-  have h' : Γ.map Fm.shift ⊢[PRAAx] source (Syn.shift q) (Syn.shift b) := by
-    simpa only [Fm.shift,Syn.shift,subst_source] using h.shift
-  refine .allI (.impI ?_)
-  simpa only [Syn.shift,subst_data] using
-    coefficient_regular (var 0) (Syn.shift q) (Syn.shift b) (Syn.shift J) h'.wk
+  unfold CN
+  ipra_enter [hi] with [h] using [subst_source,subst_data]
+  clear hi
+  exact coefficient_regular (var 0) _ _ _ h
 
 theorem name_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4
     (source (var 0) (var 1) ⟶ CN coefficientF (var 3) (data (var 0) (var 1) (var 2))) :=
