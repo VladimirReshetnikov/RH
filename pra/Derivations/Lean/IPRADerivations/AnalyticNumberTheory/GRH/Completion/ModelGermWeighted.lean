@@ -117,10 +117,6 @@ theorem model_germ_canonical (K rb κ f r0 Ru Rt c d J : PTm n) :
 
 /-! ### The polynomial of degree one -/
 
-private theorem linear_core (ν μ c w : PTm n) :
-    Γ ⊢[PRAAx] qadd (qmul ν w) (qadd (qmul ν c) μ) ≐ qadd (qmul ν (qadd c w)) μ := by
-  ipra_gauss_eq
-
 theorem poly_table_value (K rb κ f r0 z : PTm n) :
     Γ ⊢[PRAAx] evaluate (polyTable K rb κ f r0) z ≐
       qadd (qmul (polySlope K κ f) z) (polyConstant K rb κ f r0) :=
@@ -131,13 +127,16 @@ theorem local_poly_evaluation (K rb κ f r0 c w : PTm n) :
     Γ ⊢[PRAAx] evaluate (localPoly K rb κ f r0 c) w ≐ evaluate (polyTable K rb κ f r0) (qadd c w) :=
   (linear_evaluation _ _ w (qmul_canonical _ _) (GaussianFieldTactics.evaluate_canonical _ _)).eqTrans
     ((qadd_congr (.eqRefl _) (poly_table_value K rb κ f r0 c)).eqTrans
-      ((linear_core _ _ c w).eqTrans (poly_table_value K rb κ f r0 (qadd c w)).eqSymm))
+      ((by ipra_gauss_eq : Γ ⊢[PRAAx] qadd (qmul (polySlope K κ f) w)
+          (qadd (qmul (polySlope K κ f) c) (polyConstant K rb κ f r0)) ≐
+        qadd (qmul (polySlope K κ f) (qadd c w)) (polyConstant K rb κ f r0)).eqTrans
+        (poly_table_value K rb κ f r0 (qadd c w)).eqSymm))
 
 theorem padded_length (K rb κ f r0 c d : PTm n) (hd : Γ ⊢[PRAAx] le one d) :
-    Γ ⊢[PRAAx] length (leftPad (localPoly K rb κ f r0 c) (pred d)) ≐ succ d := by
-  have e1 : Γ ⊢[PRAAx] pred d+succ one ≐ succ (succ (pred d)) := by ipra_ring
-  exact (pad_length _ _).eqTrans ((congrAdd (.eqRefl _) (linear_length _ _)).eqTrans
-    (e1.eqTrans (congrSucc (Common.pos_of_one_le hd).eqSymm)))
+    Γ ⊢[PRAAx] length (leftPad (localPoly K rb κ f r0 c) (pred d)) ≐ succ d :=
+  (pad_length _ _).eqTrans ((congrAdd (.eqRefl _) (linear_length _ _)).eqTrans
+    ((by ipra_ring : Γ ⊢[PRAAx] pred d+succ one ≐ succ (succ (pred d))).eqTrans
+      (congrSucc (Common.pos_of_one_le hd).eqSymm)))
 
 /-! ### The value -/
 
@@ -178,16 +177,9 @@ theorem model_germ_error (K rb κ f r0 Ru Rt c d e F M w : PTm n) (he : Γ ⊢[P
     (hw : Γ ⊢[PRAAx] bounded w e (two*F)) :
     Γ ⊢[PRAAx] distanceBounded (weightedSum K rb κ f r0 Ru Rt (qadd c w))
       (evaluate (modelGerm K rb κ f r0 Ru Rt c d) w)
-      ((length Ru*(two*F)+length Rt*(two*F))+M*(two*F)) (e*unit (succ d)) := by
-  have hden : Γ ⊢[PRAAx] le one (e*unit (succ d)) := positive_product _ _ he (unit_positive _)
-  have eu := root_sum_germ_error Ru (length Ru) c d e F w he hF (le_refl _) farU hw
-  have et := distance_symmetric _ _ _ _ hden
-    (root_sum_germ_error Rt (length Rt) c d e F w he hF (le_refl _) farT hw)
-  have eb : Γ ⊢[PRAAx] distanceBounded
-      (qmul (residue K rb f r0) (reciprocal (qsub (qadd c w) rb)))
-      (qmul (residue K rb f r0) (evaluate (poleGerm rb c d) w)) (M*(two*F)) (e*unit (succ d)) :=
-    distance_mul_left_one hden hres (pole_germ_error rb c d e F w he hF farB hw)
-  exact distance_congr (.eqRefl _) (model_germ_evaluation K rb κ f r0 Ru Rt c d w hd).eqSymm
+      ((length Ru*(two*F)+length Rt*(two*F))+M*(two*F)) (e*unit (succ d)) :=
+  let hden := positive_product _ _ he (unit_positive _)
+  distance_congr (.eqRefl _) (model_germ_evaluation K rb κ f r0 Ru Rt c d w hd).eqSymm
     (.eqRefl _) (.eqRefl _)
     (bound_congr
       (error_core (rootSum Ru (length Ru) (qadd c w)) (rootSum Rt (length Rt) (qadd c w))
@@ -196,12 +188,14 @@ theorem model_germ_error (K rb κ f r0 Ru Rt c d e F M w : PTm n) (he : Γ ⊢[P
         (qmul (residue K rb f r0) (reciprocal (qsub (qadd c w) rb)))
         (qmul (residue K rb f r0) (evaluate (poleGerm rb c d) w)))
       (.eqRefl _) (.eqRefl _)
-      (bounded_sum_same _ _ _ _ _ hden (bounded_sum_same _ _ _ _ _ hden eu et) eb))
+      (bounded_sum_same _ _ _ _ _ hden
+        (bounded_sum_same _ _ _ _ _ hden
+          (root_sum_germ_error Ru (length Ru) c d e F w he hF (le_refl _) farU hw)
+          (distance_symmetric _ _ _ _ hden
+            (root_sum_germ_error Rt (length Rt) c d e F w he hF (le_refl _) farT hw)))
+        (distance_mul_left_one hden hres (pole_germ_error rb c d e F w he hF farB hw))))
 
 /-! ### The cap -/
-
-private theorem unit_scale (L e : PTm n) : Γ ⊢[PRAAx] le (L*e) ((L*e)*one) :=
-  le_of_eq_add (d := zero) (by ipra_ring)
 
 /-- **The cap of the model germ at a point.** -/
 theorem model_germ_cap_point (K rb κ f r0 Ru Rt c d e F M L w : PTm n)
@@ -212,24 +206,18 @@ theorem model_germ_cap_point (K rb κ f r0 Ru Rt c d e F M L w : PTm n)
     (capP : Γ ⊢[PRAAx] centreCap (polyTable K rb κ f r0) c e (two*F) L one)
     (hw : Γ ⊢[PRAAx] bounded w e (two*F)) :
     Γ ⊢[PRAAx] bounded (evaluate (modelGerm K rb κ f r0 Ru Rt c d) w)
-      (((length Ru*(num 3*F)+length Rt*(num 3*F))+L*e)+M*(num 3*F)) e := by
-  have gu := root_sum_germ_cap_point Ru (length Ru) c d e F w he hF (le_refl _) farU hw
-  have gt : Γ ⊢[PRAAx] bounded
-      (qmul (qnegative qone) (evaluate (rootSumGerm Rt (length Rt) c d) w))
-      (length Rt*(num 3*F)) e :=
-    bound_congr (.eqRefl _) (one_mul _) (.eqRefl _)
-      (bounded_product_one_left he (bounded_negative qone one one (le_refl one) qone_bounded)
-        (root_sum_germ_cap_point Rt (length Rt) c d e F w he hF (le_refl _) farT hw))
-  have pl : Γ ⊢[PRAAx] bounded (evaluate (polyTable K rb κ f r0) (qadd c w)) (L*e) e :=
-    bounded_radius_mono _ L one (L*e) e (le_refl one) he (unit_scale L e)
-      (centre_cap_at _ _ _ _ _ _ w capP hw)
-  have pb : Γ ⊢[PRAAx] bounded (qmul (residue K rb f r0) (evaluate (poleGerm rb c d) w))
-      (M*(num 3*F)) e :=
-    bounded_product_one_left he hres (pole_germ_cap_point rb c d e F w he hF farB hw)
-  exact bound_congr (model_germ_evaluation K rb κ f r0 Ru Rt c d w hd).eqSymm (.eqRefl _)
-    (.eqRefl _)
+      (((length Ru*(num 3*F)+length Rt*(num 3*F))+L*e)+M*(num 3*F)) e :=
+  bound_congr (model_germ_evaluation K rb κ f r0 Ru Rt c d w hd).eqSymm (.eqRefl _) (.eqRefl _)
     (bounded_sum_same _ _ _ _ _ he
-      (bounded_sum_same _ _ _ _ _ he (bounded_sum_same _ _ _ _ _ he gu gt) pl) pb)
+      (bounded_sum_same _ _ _ _ _ he
+        (bounded_sum_same _ _ _ _ _ he
+          (root_sum_germ_cap_point Ru (length Ru) c d e F w he hF (le_refl _) farU hw)
+          (bound_congr (.eqRefl _) (one_mul _) (.eqRefl _)
+            (bounded_product_one_left he (bounded_negative qone one one (le_refl one) qone_bounded)
+              (root_sum_germ_cap_point Rt (length Rt) c d e F w he hF (le_refl _) farT hw))))
+        (bounded_radius_mono _ L one (L*e) e (le_refl one) he (by ipra_le 0)
+          (centre_cap_at _ _ _ _ _ _ w capP hw)))
+      (bounded_product_one_left he hres (pole_germ_cap_point rb c d e F w he hF farB hw)))
 
 /-- **The cap of the model germ** on the disk `|w| ≤ e/(2F)`. -/
 theorem model_germ_cap (K rb κ f r0 Ru Rt c d e F M L : PTm n)
@@ -241,9 +229,7 @@ theorem model_germ_cap (K rb κ f r0 Ru Rt c d e F M L : PTm n)
     Γ ⊢[PRAAx] diskCap (modelGerm K rb κ f r0 Ru Rt c d) e (two*F)
       (((length Ru*(num 3*F)+length Rt*(num 3*F))+L*e)+M*(num 3*F)) e := by
   unfold diskCap
-  ipra_enter [hw] with [he, hF, hd, farU, farT, farB, hres, capP] using [subst_length,
-    subst_factorsApart, subst_lower, subst_qsub, subst_bounded, subst_residue, subst_centreCap,
-    subst_polyTable, subst_modelGerm, PTm.subst_num]
+  ipra_enter [hw] with [he, hF, hd, farU, farT, farB, hres, capP]
   exact model_germ_cap_point _ _ _ _ _ _ _ _ _ _ _ _ _ (var 0) he hF hd farU farT farB hres capP hw
 
 /-! ### The germ -/
@@ -271,9 +257,7 @@ theorem model_germ_approximation (K rb κ f r0 Ru Rt c d e F M : PTm n)
     Γ ⊢[PRAAx] modelApproximation (modelGerm K rb κ f r0 Ru Rt c d) K rb κ f r0 Ru Rt c e (two*F)
       ((length Ru*(two*F)+length Rt*(two*F))+M*(two*F)) (e*unit (succ d)) := by
   unfold modelApproximation
-  ipra_enter [hw] with [he, hF, hd, farU, farT, farB, hres] using [subst_length,
-    subst_factorsApart, subst_lower, subst_qsub, subst_bounded, subst_residue, subst_modelGerm,
-    subst_unit]
+  ipra_enter [hw] with [he, hF, hd, farU, farT, farB, hres]
   exact model_germ_error _ _ _ _ _ _ _ _ _ _ _ _ (var 0) he hF hd farU farT farB hres hw
 
 /-- **The germ of the weighted reference model.** -/

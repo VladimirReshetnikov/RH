@@ -85,16 +85,14 @@ theorem model_germ_weighted (K rb κ f r0 Ru Rt c d e F M w : PTm n) (he : Γ �
     Γ ⊢[PRAAx] distanceBounded
       (qmul (evaluate (weightTable f r0) (qadd c w)) (chartModel K rb κ f r0 Ru Rt (qadd c w)))
       (evaluate (modelGerm K rb κ f r0 Ru Rt c d) w)
-      ((length Ru*(two*F)+length Rt*(two*F))+M*(two*F)) (e*unit (succ d)) := by
-  have h2F : Γ ⊢[PRAAx] le one (two*F) := positive_product two F Common.one_le_two hF
-  have split : Γ ⊢[PRAAx]
-      qmul (evaluate (weightTable f r0) (qadd c w)) (chartModel K rb κ f r0 Ru Rt (qadd c w)) ≐
-        weightedSum K rb κ f r0 Ru Rt (qadd c w) :=
-    chart_weighted_model K rb κ f r0 Ru Rt (qadd c w) hf
+      ((length Ru*(two*F)+length Rt*(two*F))+M*(two*F)) (e*unit (succ d)) :=
+  let h2F : Γ ⊢[PRAAx] le one (two*F) := positive_product two F Common.one_le_two hF
+  distance_congr
+    (chart_weighted_model K rb κ f r0 Ru Rt (qadd c w) hf
       (norm_positive _ e (two*F) he h2F (pole_guard r0 c e F w hF far0 hw))
       (norm_positive _ e (two*F) he h2F (pole_guard (chartOne r0) c e F w hF far1 hw))
-      (norm_positive _ e (two*F) he h2F (pole_guard rb c e F w hF farB hw))
-  exact distance_congr split.eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
+      (norm_positive _ e (two*F) he h2F (pole_guard rb c e F w hF farB hw))).eqSymm
+    (.eqRefl _) (.eqRefl _) (.eqRefl _)
     (model_germ_error K rb κ f r0 Ru Rt c d e F M w he hF hd farU farT farB hres hw)
 
 /-! ### Natural coordinates -/
@@ -117,9 +115,9 @@ theorem model_overlap_point (K rb κ f r0 Ru Rt c c' d e F M w w' : PTm n)
     Γ ⊢[PRAAx] distanceBounded (evaluate (modelGerm K rb κ f r0 Ru Rt c' d) w')
       (evaluate (modelGerm K rb κ f r0 Ru Rt c d) w)
       (((length Ru*(two*F)+length Rt*(two*F))+M*(two*F))+
-        ((length Ru*(two*F)+length Rt*(two*F))+M*(two*F))) (e*unit (succ d)) := by
-  have hden : Γ ⊢[PRAAx] le one (e*unit (succ d)) := positive_product _ _ he (unit_positive _)
-  exact distance_triangle_same _ _ _ _ _ _ hden
+        ((length Ru*(two*F)+length Rt*(two*F))+M*(two*F))) (e*unit (succ d)) :=
+  let hden : Γ ⊢[PRAAx] le one (e*unit (succ d)) := positive_product _ _ he (unit_positive _)
+  distance_triangle_same _ _ _ _ _ _ hden
     (distance_symmetric _ _ _ _ hden
       (model_germ_error K rb κ f r0 Ru Rt c' d e F M w' he hF hd farU' farT' farB' hres hw'))
     (distance_congr (weighted_sum_congr hz).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
@@ -191,16 +189,11 @@ theorem model_chart_cap (K rb κ f r0 Ru Rt c m d e F M L U V ρ S : PTm n)
     Γ ⊢[PRAAx] diskCap (modelChart K rb κ f r0 Ru Rt c m d) ρ S
       (((length Ru*(num 3*F)+length Rt*(num 3*F))+L*e)+M*(num 3*F)) e := by
   unfold diskCap
-  ipra_enter [hz] with [he, hF, hd, hV, hS, farU, farT, farB, hres, capP, hm, reach] using
-    [subst_length, subst_factorsApart, subst_lower, subst_qsub, subst_bounded, subst_residue,
-      subst_centreCap, subst_polyTable, subst_modelChart, PTm.subst_num]
+  ipra_enter [hz] with [he, hF, hd, hV, hS, farU, farT, farB, hres, capP, hm, reach]
   exact model_chart_cap_point _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (var 0) he hF hd hV hS farU farT
     farB hres capP hm reach hz
 
 /-! ### The change of centre -/
-
-private theorem sixteen_positive : Γ ⊢[PRAAx] le one (num 16 : PTm n) :=
-  le_of_eq_add (d := num 15) (by ipra_ring)
 
 /-- The change of centre at one chart point. -/
 theorem model_overlap_chart_point (K rb κ f r0 Ru Rt c c' m d e F M U V k v : PTm n)
@@ -220,21 +213,19 @@ theorem model_overlap_chart_point (K rb κ f r0 Ru Rt c c' m d e F M U V k v : P
     Γ ⊢[PRAAx] distanceBounded
       (evaluate (modelChart K rb κ f r0 Ru Rt c' m d) (qmul (radiusPoint one (num 8)) v))
       (evaluate (modelChart K rb κ f r0 Ru Rt c m d)
-        (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v))) one (unit k) := by
-  have hden : Γ ⊢[PRAAx] le one (e*unit (succ d)) := positive_product _ _ he (unit_positive _)
-  have hw' := chart_point_inner m e F U V (num 10) (num 16) _ hF hV sixteen_positive hm reach
-    (new_point_bound v hv)
-  have hw := chart_point_inner m e F U V (num 10) (num 16) _ hF hV sixteen_positive hm reach
-    (old_point_bound v hv)
-  have hz : Γ ⊢[PRAAx] qadd c' (qmul m (qmul (radiusPoint one (num 8)) v)) ≐
-      qadd c (qmul m (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v))) :=
-    (qadd_congr hstep.eqSymm (.eqRefl _)).eqTrans (chart_point_shift c m v).eqSymm
-  exact distance_congr (model_chart_evaluation K rb κ f r0 Ru Rt c' m d _).eqSymm
+        (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v))) one (unit k) :=
+  let hden := positive_product _ _ he (unit_positive _)
+  distance_congr (model_chart_evaluation K rb κ f r0 Ru Rt c' m d _).eqSymm
     (model_chart_evaluation K rb κ f r0 Ru Rt c m d _).eqSymm (.eqRefl _) (.eqRefl _)
     (distance_radius_mono _ _ _ _ one (unit k) hden (unit_positive k)
       (le_congr (.eqRefl _) (one_mul _).eqSymm prec)
       (model_overlap_point K rb κ f r0 Ru Rt c c' d e F M _ _ he hF hd farU farT farB farU' farT'
-        farB' hres hw hw' hz))
+        farB' hres
+        (chart_point_inner m e F U V (num 10) (num 16) _ hF hV (by ipra_le!) hm reach
+          (old_point_bound v hv))
+        (chart_point_inner m e F U V (num 10) (num 16) _ hF hV (by ipra_le!) hm reach
+          (new_point_bound v hv))
+        ((qadd_congr hstep.eqSymm (.eqRefl _)).eqTrans (chart_point_shift c m v).eqSymm)))
 
 /-- **The change of centre of the germs of the weighted model.** With `A = (N_u + N_t + M)·2F`: if
 the next centre is `c' = c + m/2`, both centres are at distance at least `e/F` from every entry of
@@ -258,22 +249,16 @@ theorem model_overlap (K rb κ f r0 Ru Rt c c' m d e F M U V k : PTm n)
       (modelChart K rb κ f r0 Ru Rt c m d) k := by
   unfold chartOverlap
   ipra_enter [hv] with [he, hF, hd, hV, farU, farT, farB, farU', farT', farB', hres, hstep, hm,
-    reach, prec] using [subst_length, subst_factorsApart, subst_lower, subst_qsub, subst_bounded,
-    subst_residue, subst_modelChart, subst_qadd, subst_qmul, LogDerivGermOverlap.subst_half,
-    PTm.subst_num, subst_unit, subst_radiusPoint]
+    reach, prec]
   exact model_overlap_chart_point _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (var 0) he hF hd hV farU farT
     farB farU' farT' farB' hres hstep hm reach prec hv
 
 /-- The precision relation for the degree `k + b`, when `A ≤ e·2^b`. -/
 theorem model_bits_precision (A e k b : PTm n) (hb : Γ ⊢[PRAAx] le A (e*unit b)) :
     Γ ⊢[PRAAx] le ((A+A)*unit k) (e*unit (succ (k+b))) := by
-  have h : Γ ⊢[PRAAx] le ((two*unit k)*A) ((two*unit k)*(e*unit b)) :=
-    mul_le_mul_left (two*unit k) hb
-  have e1 : Γ ⊢[PRAAx] (two*unit k)*A ≐ (A+A)*unit k := by ipra_ring
-  have e2 : Γ ⊢[PRAAx] unit (succ (k+b)) ≐ two*(unit k*unit b) :=
-    (unit_succ (k+b)).eqTrans (congrMul (.eqRefl two) (pw_add two k b))
-  have e3 : Γ ⊢[PRAAx] (two*unit k)*(e*unit b) ≐ e*(two*(unit k*unit b)) := by ipra_ring
-  exact le_congr e1 (e3.eqTrans (congrMul (.eqRefl e) e2.eqSymm)) h
+  have he := natEq (show Γ ⊢[PRAAx] unit (succ (k+b)) ≐ two*(unit k*unit b) from
+    (unit_succ (k+b)).eqTrans (congrMul (.eqRefl two) (pw_add two k b)))
+  ipra_le 2 * 𝔞 (unit k) * sl hb with 𝔞 e * he
 
 /-- **The change of centre with an explicit degree.** With `(N_u + N_t + M)·2F ≤ e·2^b`, the model
 charts of degree `k + b` satisfy the change of centre with error `2^-k`. -/

@@ -122,23 +122,23 @@ theorem root_sum_germ_length (R N c d : PTm n) :
 
 /-- Every stored entry of the germ is canonical. -/
 theorem root_sum_germ_entry_canonical (R N c d i : PTm n) (hi : Γ ⊢[PRAAx] lt i (succ d)) :
-    Γ ⊢[PRAAx] canonical (entry (rootSumGerm R N c d) i) := by
-  have hi' : Γ ⊢[PRAAx] lt i (length (ap2 poleRowF zero (germData R c d))) :=
+    Γ ⊢[PRAAx] canonical (entry (rootSumGerm R N c d) i) :=
+  let hi' : Γ ⊢[PRAAx] lt i (length (ap2 poleRowF zero (germData R c d))) :=
     lt_congr (.eqRefl _) (row_zero_length R c d).eqSymm hi
-  refine .orE (zero_or_succ N) ?_ ?_
-  · exact canonical_congr
+  .orE (zero_or_succ N)
+    (canonical_congr
       ((entry_congr ((congrAp2 (stageF poleRowF) Prf.hyp0 (.eqRefl _)).eqTrans
-        (table_sum_zero poleRowF _)) (.eqRefl i)).eqTrans (zeros_lookup _ i hi'.wk)) qzero_canonical
-  · exact canonical_congr
+        (table_sum_zero poleRowF _)) (.eqRefl i)).eqTrans (zeros_lookup _ i hi'.wk)) qzero_canonical)
+    (canonical_congr
       ((entry_congr ((congrAp2 (stageF poleRowF) Prf.hyp0 (.eqRefl _)).eqTrans
-        (table_sum_succ poleRowF _ (pred N))) (.eqRefl i)).eqTrans
-          (added_lookup _ _ _ i hi'.wk)) (qadd_canonical _ _)
+        (table_sum_succ poleRowF _ (pred N))) (.eqRefl i)).eqTrans (added_lookup _ _ _ i hi'.wk))
+      (qadd_canonical _ _))
 
 /-- The germ has canonical coefficients, in the format of the continuation. -/
 theorem root_sum_germ_canonical (R N c d J : PTm n) :
     Γ ⊢[PRAAx] canonicalCoefficients (rootSumGerm R N c d) d J := by
   unfold canonicalCoefficients
-  ipra_enter [_hj] using [subst_rootSumGerm]
+  ipra_enter [_hj]
   exact root_sum_germ_entry_canonical _ _ _ _ _
     (Common.lt_succ_of_le (Common.monus_le_self _ (var 0)))
 
@@ -151,13 +151,13 @@ theorem root_sum_germ_error (R N c d e F w : PTm n) (he : Γ ⊢[PRAAx] le one e
     (hF : Γ ⊢[PRAAx] le one F) (hN : Γ ⊢[PRAAx] le N (length R))
     (far : Γ ⊢[PRAAx] factorsApart R c e F) (hw : Γ ⊢[PRAAx] bounded w e (two*F)) :
     Γ ⊢[PRAAx] distanceBounded (rootSum R N (qadd c w)) (evaluate (rootSumGerm R N c d) w)
-      (N*(two*F)) (e*unit (succ d)) := by
-  refine table_sum_distance poleRowF row_lengths rootBody N (pairT R (qadd c w)) (germData R c d) w
-    (two*F) (e*unit (succ d)) (positive_product _ _ he (unit_positive _)) ?_
-  exact distance_congr (term_at R (qadd c w) _).eqSymm
-    (evaluate_congr (row_at R c d _) (.eqRefl w)).eqSymm (.eqRefl _) (.eqRefl _)
-    (pole_germ_error (entry R _) c d e F w he.wk hF.wk
-      (factor_at R c e F _ far.wk (le_trans Prf.hyp0 hN.wk)) hw.wk)
+      (N*(two*F)) (e*unit (succ d)) :=
+  table_sum_distance poleRowF row_lengths rootBody N (pairT R (qadd c w)) (germData R c d) w
+    (two*F) (e*unit (succ d)) (positive_product _ _ he (unit_positive _))
+    (distance_congr (term_at R (qadd c w) _).eqSymm
+      (evaluate_congr (row_at R c d _) (.eqRefl w)).eqSymm (.eqRefl _) (.eqRefl _)
+      (pole_germ_error (entry R _) c d e F w he.wk hF.wk
+        (factor_at R c e F _ far.wk (le_trans Prf.hyp0 hN.wk)) hw.wk))
 
 /-- One summand of the value of the germ is at most `3F/e` on the disk. -/
 theorem row_value_bound (R c d e F w i : PTm n) (he : Γ ⊢[PRAAx] le one e)
@@ -178,8 +178,7 @@ theorem root_sum_germ_cap_point (R N c d e F w : PTm n) (he : Γ ⊢[PRAAx] le o
     (.eqRefl _) (.eqRefl _)
     (sum_bound (valueBody poleRowF) N (pairT (germData R c d) w) (num 3*F) e he ?_)
   unfold termsBounded
-  ipra_enter [hi] with [he, hF, hN, far, hw] using [subst_length, subst_factorsApart,
-    subst_germData, subst_pairT, subst_bounded, PTm.subst_num]
+  ipra_enter [hi] with [he, hF, hN, far, hw]
   exact row_value_bound _ _ _ _ _ _ (var 0) he hF far (le_trans hi hN) hw
 
 /-- **The cap of the germ of the root sum**: at most `N·3F/e` on the disk `|w| ≤ e/(2F)`. -/
@@ -188,8 +187,7 @@ theorem root_sum_germ_cap (R N c d e F : PTm n) (he : Γ ⊢[PRAAx] le one e)
     (far : Γ ⊢[PRAAx] factorsApart R c e F) :
     Γ ⊢[PRAAx] diskCap (rootSumGerm R N c d) e (two*F) (N*(num 3*F)) e := by
   unfold diskCap
-  ipra_enter [hw] with [he, hF, hN, far] using [subst_length, subst_factorsApart,
-    subst_rootSumGerm, PTm.subst_num]
+  ipra_enter [hw] with [he, hF, hN, far]
   exact root_sum_germ_cap_point _ _ _ _ _ _ (var 0) he hF hN far hw
 
 /-- `|Σ_{i<N} 1/((c + w) − R_i) − G(w)| ≤ A/B` for every `w` with `|w| ≤ ρ/S`. -/
@@ -210,8 +208,7 @@ theorem root_sum_germ_approximation (R N c d e F : PTm n) (he : Γ ⊢[PRAAx] le
     Γ ⊢[PRAAx] rootSumApproximation (rootSumGerm R N c d) R N c e (two*F) (N*(two*F))
       (e*unit (succ d)) := by
   unfold rootSumApproximation
-  ipra_enter [hw] with [he, hF, hN, far] using [subst_length, subst_factorsApart,
-    subst_rootSumGerm, subst_unit]
+  ipra_enter [hw] with [he, hF, hN, far]
   exact root_sum_germ_error _ _ _ _ _ _ (var 0) he hF hN far hw
 
 /-- **The germ of the root sum.** If every entry of `R` is at distance at least `e/F` from `c`,

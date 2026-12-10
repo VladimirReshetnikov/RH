@@ -87,14 +87,11 @@ ipra_subst poleGerm
 theorem pole_factor_length (r c : PTm n) : Γ ⊢[PRAAx] length (poleFactor r c) ≐ succ one :=
   linear_length _ _
 
-private theorem shift_core (r c w : PTm n) :
-    Γ ⊢[PRAAx] qadd (qmul qone w) (qsub c r) ≐ qsub (qadd c w) r := by ipra_gauss_eq
-
 /-- `poleFactor r c (w) = (c + w) − r`. -/
 theorem pole_factor_evaluation (r c w : PTm n) :
     Γ ⊢[PRAAx] evaluate (poleFactor r c) w ≐ qsub (qadd c w) r :=
   (linear_evaluation qone (qsub c r) w GaussianFieldTactics.qone_recip_canonical
-    (qsub_canonical _ _)).eqTrans (shift_core r c w)
+    (qsub_canonical _ _)).eqTrans (by ipra_gauss_eq)
 
 theorem pole_germ_length (r c d : PTm n) : Γ ⊢[PRAAx] length (poleGerm r c d) ≐ succ d :=
   (reciprocal_table_length _ _ _ _).eqTrans (congrSucc (Common.mul_one_right d))
@@ -109,7 +106,7 @@ theorem pole_germ_entry_canonical (r c d i : PTm n) (hi : Γ ⊢[PRAAx] lt i (su
 theorem pole_germ_canonical (r c d J : PTm n) :
     Γ ⊢[PRAAx] canonicalCoefficients (poleGerm r c d) d J := by
   unfold canonicalCoefficients
-  ipra_enter [_hj] using [subst_poleGerm]
+  ipra_enter [_hj]
   exact pole_germ_entry_canonical _ _ _ _ (Common.lt_succ_of_le (Common.monus_le_self _ (var 0)))
 
 /-! ### Reciprocals against a model, with a rational guard -/
@@ -122,67 +119,37 @@ theorem reciprocal_congr {q q' : PTm n} (h : Γ ⊢[PRAAx] q ≐ q') :
 theorem against_model (v m x A G X B : PTm n) (hA : Γ ⊢[PRAAx] le one A)
     (hG : Γ ⊢[PRAAx] le one G) (hB : Γ ⊢[PRAAx] le one B) (hv : Γ ⊢[PRAAx] lower v A G)
     (identity : Γ ⊢[PRAAx] qmul v m ≐ qsub qone x) (hx : Γ ⊢[PRAAx] bounded x X B) :
-    Γ ⊢[PRAAx] distanceBounded (reciprocal v) m (X*G) (B*A) := by
-  have inverse : Γ ⊢[PRAAx] qmul v (reciprocal v) ≐ qone :=
-    reciprocal_identity_of_lower v A G hA hG hv
-  have product : Γ ⊢[PRAAx] qmul (qsub (reciprocal v) m) v ≐ qsub qone (qsub qone x) :=
-    (qmul_commutative _ v).eqTrans
-      ((multiplication_difference v (reciprocal v) m).eqSymm.eqTrans (qsub_congr inverse identity))
-  have near : Γ ⊢[PRAAx] distanceBounded (qsub qone x) qone X B :=
-    bound_congr (qadd_sub_cancel qone (qnegative x) (qnegative_canonical x)).eqSymm (.eqRefl _)
-      (.eqRefl _) (bounded_negative x X B hB hx)
-  have far : Γ ⊢[PRAAx] bounded (qsub qone (qsub qone x)) X B :=
-    distance_symmetric _ _ _ _ hB near
-  have cancel : Γ ⊢[PRAAx] qmul (qmul (qsub (reciprocal v) m) v) (reciprocal v) ≐
-      qsub (reciprocal v) m :=
-    (qmul_associative _ _ _).eqTrans
-      ((qmul_congr (.eqRefl _) inverse).eqTrans (qmul_one_right _ (qsub_canonical _ _)))
-  exact bound_congr cancel (.eqRefl _) (.eqRefl _)
-    (bounded_product _ _ _ _ _ _ hB hA (bound_congr product.eqSymm (.eqRefl _) (.eqRefl _) far)
-      (inverse_bound v A G hA hG hv))
+    Γ ⊢[PRAAx] distanceBounded (reciprocal v) m (X*G) (B*A) :=
+  bound_congr
+    ((by ipra_gauss_eq :
+        Γ ⊢[PRAAx] qmul x (reciprocal v) ≐ qmul (qsub qone (qmul v m)) (reciprocal v)).eqTrans
+      (by clear identity; ipra_gauss_eq with [reciprocal_identity_of_lower v A G hA hG hv]))
+    (.eqRefl _) (.eqRefl _)
+    (bounded_product x (reciprocal v) X B G A hB hA hx (inverse_bound v A G hA hG hv))
 
 /-! ### The guard and the defect on the disk `|w| ≤ δ/2` -/
-
-private theorem guard_core (r c w : PTm n) :
-    Γ ⊢[PRAAx] qnegative w ≐ qsub (qsub c r) (qsub (qadd c w) r) := by ipra_gauss_eq
 
 /-- **The guard.** `|c − r| ≥ e/F` and `|w| ≤ e/(2F)` give `|(c + w) − r| ≥ e/(2F)`. -/
 theorem pole_guard (r c e F w : PTm n) (hF : Γ ⊢[PRAAx] le one F)
     (far : Γ ⊢[PRAAx] lower (qsub c r) e F) (hw : Γ ⊢[PRAAx] bounded w e (two*F)) :
-    Γ ⊢[PRAAx] lower (qsub (qadd c w) r) e (two*F) := by
-  have h2F : Γ ⊢[PRAAx] le one (two*F) := positive_product two F Common.one_le_two hF
-  have eA : Γ ⊢[PRAAx] e ≐ one*e := (one_mul e).eqSymm
-  have eB : Γ ⊢[PRAAx] two*F ≐ succ one*F := .eqRefl _
-  have near : Γ ⊢[PRAAx] distanceBounded (qsub c r) (qsub (qadd c w) r) (one*e) (succ one*F) :=
-    bound_congr (guard_core r c w) eA eB (bounded_negative w e (two*F) h2F hw)
-  exact lower_congr (.eqRefl _) (.eqRefl _) eB.eqSymm
-    (lower_after_relative_error (qsub c r) (qsub (qadd c w) r) e F one hF (le_refl one) far near)
-
-private theorem defect_core (r c w : PTm n)
-    (hid : Γ ⊢[PRAAx] qmul (qsub c r) (reciprocal (qsub c r)) ≐ qone) :
-    Γ ⊢[PRAAx] qsub qone (qmul (qsub (qadd c w) r) (reciprocal (qsub c r))) ≐
-      qnegative (qmul w (reciprocal (qsub c r))) := by
-  ipra_gauss_eq
-
-private theorem half_radius (e F : PTm n) : Γ ⊢[PRAAx] le ((e*F)*two) (one*(two*F*e)) :=
-  le_of_eq_add (d := zero) (by ipra_ring)
+    Γ ⊢[PRAAx] lower (qsub (qadd c w) r) e (two*F) :=
+  lower_after_relative_error (qsub c r) (qsub (qadd c w) r) e F one hF (le_refl one) far
+    (bound_congr (by ipra_gauss_eq) (one_mul e).eqSymm (.eqRefl _)
+      (bounded_negative w e (two*F) (positive_product two F Common.one_le_two hF) hw))
 
 /-- **The defect.** `|1 − ((c + w) − r)/(c − r)| = |w|/|c − r| ≤ 1/2` on `|w| ≤ e/(2F)`. -/
 theorem pole_small (r c e F w : PTm n) (he : Γ ⊢[PRAAx] le one e) (hF : Γ ⊢[PRAAx] le one F)
     (far : Γ ⊢[PRAAx] lower (qsub c r) e F) (hw : Γ ⊢[PRAAx] bounded w e (two*F)) :
     Γ ⊢[PRAAx] bounded (qsub qone (qmul (evaluate (poleFactor r c) w) (reciprocal (qsub c r))))
       one two := by
-  have h2F : Γ ⊢[PRAAx] le one (two*F) := positive_product two F Common.one_le_two hF
+  have h2F := positive_product two F Common.one_le_two hF
   have hid := reciprocal_identity_of_lower (qsub c r) e F he hF far
-  have eq : Γ ⊢[PRAAx] qsub qone (qmul (evaluate (poleFactor r c) w) (reciprocal (qsub c r))) ≐
-      qnegative (qmul w (reciprocal (qsub c r))) :=
-    (qsub_congr (.eqRefl _) (qmul_congr (pole_factor_evaluation r c w) (.eqRefl _))).eqTrans
-      (defect_core r c w hid)
-  refine bound_congr eq.eqSymm (.eqRefl _) (.eqRefl _)
-    (bounded_negative _ one two Common.one_le_two ?_)
-  exact bounded_radius_mono _ (e*F) (two*F*e) one two (positive_product _ _ h2F he)
-    Common.one_le_two (half_radius e F)
-    (bounded_product w _ e (two*F) F e h2F he hw (inverse_bound (qsub c r) e F he hF far))
+  have hval := pole_factor_evaluation (Γ := Γ) r c w
+  exact bound_congr (by ipra_gauss_eq) (.eqRefl _) (.eqRefl _)
+    (bounded_negative _ one two Common.one_le_two
+      (bounded_radius_mono _ (e*F) (two*F*e) one two (positive_product _ _ h2F he)
+        Common.one_le_two (by ipra_le 0)
+        (bounded_product w _ e (two*F) F e h2F he hw (inverse_bound (qsub c r) e F he hF far))))
 
 /-! ### The error and the cap -/
 
@@ -192,55 +159,45 @@ theorem pole_germ_error (r c d e F w : PTm n) (he : Γ ⊢[PRAAx] le one e)
     (hF : Γ ⊢[PRAAx] le one F) (far : Γ ⊢[PRAAx] lower (qsub c r) e F)
     (hw : Γ ⊢[PRAAx] bounded w e (two*F)) :
     Γ ⊢[PRAAx] distanceBounded (reciprocal (qsub (qadd c w) r)) (evaluate (poleGerm r c d) w)
-      (two*F) (e*unit (succ d)) := by
-  have h2F : Γ ⊢[PRAAx] le one (two*F) := positive_product two F Common.one_le_two hF
-  have value := pole_factor_evaluation (Γ := Γ) r c w
-  have tail : Γ ⊢[PRAAx] bounded
-      (power (qsub qone (qmul (evaluate (poleFactor r c) w) (reciprocal (qsub c r)))) (succ d))
-      one (unit (succ d)) :=
-    bound_congr (.eqRefl _) (pw_base_one (succ d)) (.eqRefl _)
-      (bounded_power _ one two (succ d) Common.one_le_two (pole_small r c e F w he hF far hw))
-  exact distance_congr (reciprocal_congr value) (.eqRefl _) (one_mul _) (mul_comm _ _)
+      (two*F) (e*unit (succ d)) :=
+  let h2F := positive_product two F Common.one_le_two hF
+  let value := pole_factor_evaluation (Γ := Γ) r c w
+  distance_congr (reciprocal_congr value) (.eqRefl _) (one_mul _) (mul_comm _ _)
     (against_model _ _ _ e (two*F) one (unit (succ d)) he h2F (unit_positive _)
       (lower_congr value.eqSymm (.eqRefl _) (.eqRefl _) (pole_guard r c e F w hF far hw))
       (reciprocal_table_identity (poleFactor r c) one d (reciprocal (qsub c r)) w
-        (pole_factor_length r c)) tail)
+        (pole_factor_length r c))
+      (bound_congr (.eqRefl _) (pw_base_one (succ d)) (.eqRefl _)
+        (bounded_power _ one two (succ d) Common.one_le_two (pole_small r c e F w he hF far hw))))
 
 theorem unit_succ (d : PTm n) : Γ ⊢[PRAAx] unit (succ d) ≐ two*unit d :=
   (pw_succ two d).eqTrans (mul_comm _ _)
 
 /-- `(2F)·e ≤ F·(e·2^(d+1))`. -/
 private theorem half_tail (d e F : PTm n) : Γ ⊢[PRAAx] le ((two*F)*e) (F*(e*unit (succ d))) := by
-  have h : Γ ⊢[PRAAx] le ((two*F*e)*one) ((two*F*e)*unit d) :=
-    mul_le_mul_left (two*F*e) (unit_positive d)
-  have e1 : Γ ⊢[PRAAx] (two*F*e)*one ≐ (two*F)*e := by ipra_ring
-  have e2 : Γ ⊢[PRAAx] F*(e*unit (succ d)) ≐ F*(e*(two*unit d)) :=
-    congrMul (.eqRefl F) (congrMul (.eqRefl e) (unit_succ d))
-  have e3 : Γ ⊢[PRAAx] F*(e*(two*unit d)) ≐ (two*F*e)*unit d := by ipra_ring
-  exact le_congr e1 (e2.eqTrans e3).eqSymm h
+  have hu := unit_positive (Γ := Γ) d
+  have he := natEq (unit_succ (Γ := Γ) d)
+  ipra_le 2 * 𝔞 F * 𝔞 e * sl hu with 𝔞 F * 𝔞 e * he
 
 /-- **The cap of the pole germ at a point.** `|poleGerm r c d (w)| ≤ 3F/e` for `|w| ≤ e/(2F)`. -/
 theorem pole_germ_cap_point (r c d e F w : PTm n) (he : Γ ⊢[PRAAx] le one e)
     (hF : Γ ⊢[PRAAx] le one F) (far : Γ ⊢[PRAAx] lower (qsub c r) e F)
     (hw : Γ ⊢[PRAAx] bounded w e (two*F)) :
-    Γ ⊢[PRAAx] bounded (evaluate (poleGerm r c d) w) (num 3*F) e := by
-  have h2F : Γ ⊢[PRAAx] le one (two*F) := positive_product two F Common.one_le_two hF
-  have hden : Γ ⊢[PRAAx] le one (e*unit (succ d)) := positive_product _ _ he (unit_positive _)
-  have close : Γ ⊢[PRAAx] distanceBounded (evaluate (poleGerm r c d) w)
-      (reciprocal (qsub (qadd c w) r)) F e :=
-    distance_radius_mono _ _ (two*F) (e*unit (succ d)) F e hden he (half_tail d e F)
-      (distance_symmetric _ _ _ _ hden (pole_germ_error r c d e F w he hF far hw))
-  have three : Γ ⊢[PRAAx] F+two*F ≐ num 3*F := by ipra_ring
-  exact bound_congr (.eqRefl _) three (.eqRefl _)
-    (norm_from_distance_same he close
-      (inverse_bound _ e (two*F) he h2F (pole_guard r c e F w hF far hw)))
+    Γ ⊢[PRAAx] bounded (evaluate (poleGerm r c d) w) (num 3*F) e :=
+  let hden := positive_product _ _ he (unit_positive _)
+  bound_congr (.eqRefl _) (by ipra_ring) (.eqRefl _)
+    (norm_from_distance_same he
+      (distance_radius_mono _ _ (two*F) (e*unit (succ d)) F e hden he (half_tail d e F)
+        (distance_symmetric _ _ _ _ hden (pole_germ_error r c d e F w he hF far hw)))
+      (inverse_bound _ e (two*F) he (positive_product two F Common.one_le_two hF)
+        (pole_guard r c e F w hF far hw)))
 
 /-- **The cap of the pole germ**: `|poleGerm r c d| ≤ 3F/e` on the disk `|w| ≤ e/(2F)`. -/
 theorem pole_germ_cap (r c d e F : PTm n) (he : Γ ⊢[PRAAx] le one e) (hF : Γ ⊢[PRAAx] le one F)
     (far : Γ ⊢[PRAAx] lower (qsub c r) e F) :
     Γ ⊢[PRAAx] diskCap (poleGerm r c d) e (two*F) (num 3*F) e := by
   unfold diskCap
-  ipra_enter [hw] with [he, hF, far] using [subst_poleGerm, subst_lower, subst_qsub, PTm.subst_num]
+  ipra_enter [hw] with [he, hF, far]
   exact pole_germ_cap_point _ _ _ _ _ (var 0) he hF far hw
 
 /-- `|1/((c + w) − r) − G(w)| ≤ A/B` for every `w` with `|w| ≤ R/S`. -/
@@ -259,7 +216,7 @@ theorem pole_germ_approximation (r c d e F : PTm n) (he : Γ ⊢[PRAAx] le one e
     (hF : Γ ⊢[PRAAx] le one F) (far : Γ ⊢[PRAAx] lower (qsub c r) e F) :
     Γ ⊢[PRAAx] poleApproximation (poleGerm r c d) r c e (two*F) (two*F) (e*unit (succ d)) := by
   unfold poleApproximation
-  ipra_enter [hw] with [he, hF, far] using [subst_poleGerm, subst_lower, subst_qsub, subst_unit]
+  ipra_enter [hw] with [he, hF, far]
   exact pole_germ_error _ _ _ _ _ (var 0) he hF far hw
 
 /-- **The germ of one simple pole.** For `|c − r| ≥ e/F`, the table `poleGerm r c d` has length
