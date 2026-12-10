@@ -65,14 +65,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.AnchorMixedOverlap
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit unit_positive subst_unit bounded_radius_mono)
-open GaussianDominantPairAlgebra (radiusPoint radius_bounded subst_radiusPoint)
+open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
+open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
 open GaussianRationalCoefficientScaling (scaled subst_scaled evaluation_linearity)
-open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_radius_mono
-  distance_triangle_same)
+open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_radius_mono)
 open GaussianRationalHorner (evaluate qadd qmul positive_product subst_qmul)
 open GaussianRationalMetric (bounded distanceBounded subst_bounded subst_distanceBounded)
-open GaussianRationalReciprocal (bound_congr bounded_product)
+open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalRoundedPower (distance_mul_left distance_mul_left_one)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open FinitePolePilotTransfer (chartOverlap overlap_at subst_chartOverlap)
@@ -100,20 +99,15 @@ theorem close_at (κ K d ρ S E w : PTm n) (h : Γ ⊢[PRAAx] germClose κ K d �
 
 /-- `|v/8| ≤ 1/8` for `|v| ≤ 1`. -/
 theorem inner_point_bound (v : PTm n) (hv : Γ ⊢[PRAAx] bounded v one one) :
-    Γ ⊢[PRAAx] bounded (qmul (radiusPoint one (num 8)) v) one (num 8) :=
-  bound_congr (.eqRefl _) (by ipra_ring) (by ipra_ring)
-    (bounded_product _ v one (num 8) one one eight_positive (le_refl one)
-      (radius_bounded one (num 8) eight_positive) hv)
+    Γ ⊢[PRAAx] bounded (qmul (radiusPoint one (num 8)) v) one (num 8) := by
+  ipra_bound_arith with [radius_bounded one (num 8) eight_positive, hv]
 
 /-- `|anchorGerm κ K (w)| ≤ 3^R` on `|w| ≤ 10/16`, if `|κ| ≤ R`; uniform in `K`. -/
 theorem germ_value_cap (κ K R w : PTm n) (hκ : Γ ⊢[PRAAx] bounded κ R one)
     (hw : Γ ⊢[PRAAx] bounded w (num 10) (num 16)) :
-    Γ ⊢[PRAAx] bounded (evaluate (anchorGerm κ K) w) (pw (num 3) R) one := by
-  have h16 : Γ ⊢[PRAAx] le one (num 16) := by ipra_le!
-  refine bound_congr (anchor_evaluation κ K w).eqSymm (.eqRefl _) (.eqRefl _)
-    (exponential_cap _ R K (bounded_radius_mono _ _ _ _ _ (positive_product _ _ (le_refl one) h16)
-      (le_refl one) ?_ (bounded_product κ w R one (num 10) (num 16) (le_refl one) h16 hκ hw)))
-  ipra_le!
+    Γ ⊢[PRAAx] bounded (evaluate (anchorGerm κ K) w) (pw (num 3) R) one :=
+  bound_congr (anchor_evaluation κ K w).eqSymm (.eqRefl _) (.eqRefl _)
+    (exponential_cap _ R K (by ipra_bound_arith with [hκ, hw]))
 
 /-! ### The four differences -/
 
@@ -124,11 +118,7 @@ theorem four_step (a b c f g e : PTm n)
     (h3 : Γ ⊢[PRAAx] distanceBounded c f one (unit (succ (succ e))))
     (h4 : Γ ⊢[PRAAx] distanceBounded f g one (unit (succ (succ e)))) :
     Γ ⊢[PRAAx] distanceBounded a g one (unit e) := by
-  have hu := unit_positive (Γ := Γ) (succ (succ e))
-  refine bounded_radius_mono _ _ _ _ _ hu (unit_positive _) ?_
-    (distance_triangle_same _ _ _ _ _ _ hu (distance_triangle_same _ _ _ _ _ _ hu
-      (distance_triangle_same _ _ _ _ _ _ hu h1 h2) h3) h4)
-  unfold unit; ipra_le! with [pw_succ two e, pw_succ two (succ e)]
+  ipra_metric_chain [h1, h2, h3, h4] with [pw_succ two e, pw_succ two (succ e)] using [unit]
 
 /-- The mixed-degree change of centre at one point `v` of the unit disk. -/
 theorem mixed_point (κ K d' d lam' lam Λ R e q v : PTm n)
@@ -148,48 +138,26 @@ theorem mixed_point (κ K d' d lam' lam Λ R e q v : PTm n)
       one (unit e) := by
   have hE := unit_positive (Γ := Γ) (succ (succ e))
   have hΛE := positive_product _ _ hΛ hE
-  have h3 : Γ ⊢[PRAAx] le one (pw (num 3) R) := pw_one_le (by ipra_le!) R
-  have h3E := positive_product _ _ h3 hE
-  have hX := germ_value_cap κ K R _ hκ (new_point_bound v hv)
+  have h3E := positive_product _ _ (pw_one_le (by ipra_le! : Γ ⊢[PRAAx] le one (num 3)) R) hE
   -- `lam'·(E_{d'}(a) − E_K(a))`
-  have s1 : Γ ⊢[PRAAx] distanceBounded
-      (qmul lam' (evaluate (anchorGerm κ d') (qmul (radiusPoint one (num 8)) v)))
-      (qmul lam' (evaluate (anchorGerm κ K) (qmul (radiusPoint one (num 8)) v)))
-      one (unit (succ (succ e))) :=
-    distance_radius_mono _ _ _ _ _ _ hΛE hE (le_congr (.eqRefl _) (by ipra_ring) (le_refl _))
-      (distance_mul_left_one hΛE hlam' (distance_symmetric _ _ _ _ hΛE
-        (close_at _ _ _ _ _ _ _ close' (inner_point_bound v hv))))
+  have s1 := distance_radius_mono _ _ _ _ one (unit (succ (succ e))) hΛE hE (by ipra_le!)
+    (distance_mul_left_one hΛE hlam' (distance_symmetric _ _ _ _ hΛE
+      (close_at _ _ _ _ _ _ _ close' (inner_point_bound v hv))))
   -- `(lam' − lam·λ)·E_K(a)`
-  have s2 : Γ ⊢[PRAAx] distanceBounded
-      (qmul lam' (evaluate (anchorGerm κ K) (qmul (radiusPoint one (num 8)) v)))
-      (qmul lam (evaluate (scaledGerm κ K) (qmul (radiusPoint one (num 8)) v)))
-      one (unit (succ (succ e))) :=
-    distance_radius_mono _ _ _ _ _ _ (positive_product _ _ (le_refl one) h3E) hE
-      (le_congr (.eqRefl _) (by ipra_ring) (le_refl _))
-      (distance_congr (GaussianRationalPowerAlgebra.qmul_commutative _ _)
-        (((GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans
-          (GaussianReciprocalHorner.qmul_associative lam (stepConstant κ K) _)).eqTrans
-          (qmul_congr (.eqRefl lam) (evaluation_linearity (anchorGerm κ K) (stepConstant κ K) _).eqSymm))
-        (.eqRefl _) (.eqRefl _)
-        (distance_mul_left (le_refl one) h3E hX compat))
+  have s2 := distance_radius_mono _ _ _ _ one (unit (succ (succ e)))
+    (positive_product _ _ (le_refl one) h3E) hE (by ipra_le!)
+    (distance_congr (GaussianRationalPowerAlgebra.qmul_commutative _ _)
+      (((GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans
+        (GaussianReciprocalHorner.qmul_associative lam (stepConstant κ K) _)).eqTrans
+        (qmul_congr (.eqRefl lam) (evaluation_linearity (anchorGerm κ K) (stepConstant κ K) _).eqSymm))
+      (.eqRefl _) (.eqRefl _)
+      (distance_mul_left (le_refl one) h3E (germ_value_cap κ K R _ hκ (new_point_bound v hv)) compat))
   -- `lam·(λ·E_K(a) − E_K(κ/2 + a))`
-  have s3 : Γ ⊢[PRAAx] distanceBounded
-      (qmul lam (evaluate (scaledGerm κ K) (qmul (radiusPoint one (num 8)) v)))
-      (qmul lam (evaluate (anchorGerm κ K)
-        (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v))))
-      one (unit (succ (succ e))) :=
-    distance_radius_mono _ _ _ _ _ _ (unit_positive q) hE
-      (le_congr (by ipra_ring) (by ipra_ring) hq)
-      (distance_mul_left_one (unit_positive q) hlam (overlap_at _ _ _ v ov hv))
+  have s3 := distance_radius_mono _ _ _ _ one (unit (succ (succ e))) (unit_positive q) hE
+    (by ipra_le! with [hq]) (distance_mul_left_one (unit_positive q) hlam (overlap_at _ _ _ v ov hv))
   -- `lam·(E_K(κ/2 + a) − E_d(κ/2 + a))`
-  have s4 : Γ ⊢[PRAAx] distanceBounded
-      (qmul lam (evaluate (anchorGerm κ K)
-        (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v))))
-      (qmul lam (evaluate (anchorGerm κ d)
-        (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v))))
-      one (unit (succ (succ e))) :=
-    distance_radius_mono _ _ _ _ _ _ hΛE hE (le_congr (.eqRefl _) (by ipra_ring) (le_refl _))
-      (distance_mul_left_one hΛE hlam (close_at _ _ _ _ _ _ _ close (old_point_bound v hv)))
+  have s4 := distance_radius_mono _ _ _ _ one (unit (succ (succ e))) hΛE hE (by ipra_le!)
+    (distance_mul_left_one hΛE hlam (close_at _ _ _ _ _ _ _ close (old_point_bound v hv)))
   exact distance_congr (evaluation_linearity _ _ _).eqSymm (evaluation_linearity _ _ _).eqSymm
     (.eqRefl _) (.eqRefl _) (four_step _ _ _ _ _ e s1 s2 s3 s4)
 
@@ -210,10 +178,10 @@ theorem anchor_mixed_overlap (κ K d' d lam' lam Λ R e q : PTm n)
     (close' : Γ ⊢[PRAAx] germClose κ K d' one (num 8) (Λ*unit (succ (succ e))))
     (close : Γ ⊢[PRAAx] germClose κ K d (num 10) (num 16) (Λ*unit (succ (succ e)))) :
     Γ ⊢[PRAAx] chartOverlap (scaled (anchorGerm κ d') lam') (scaled (anchorGerm κ d) lam) e := by
-  unfold chartOverlap
-  ipra_enter [hv] with [hΛ, hκ, hlam', hlam, compat, ov, hq, close', close] using [subst_scaled,
-    subst_anchorGerm, subst_bounded, subst_distanceBounded, subst_unit, subst_stepConstant,
-    subst_scaledGerm, subst_chartOverlap, subst_germClose, subst_qmul, PTm.subst_num]
+  unfold chartOverlap; ipra_enter [hv] with [hΛ, hκ, hlam', hlam, compat, ov, hq, close', close]
+    using [subst_scaled, subst_anchorGerm, subst_bounded, subst_distanceBounded, subst_unit,
+      PTm.subst_num, subst_stepConstant, subst_scaledGerm, subst_chartOverlap, subst_germClose,
+      subst_qmul]
   exact mixed_point _ _ _ _ _ _ _ _ _ _ (var 0) hΛ hκ hlam' hlam compat ov hq close' close hv
 
 /-- The mixed-degree change of centre with exactly compatible constants,

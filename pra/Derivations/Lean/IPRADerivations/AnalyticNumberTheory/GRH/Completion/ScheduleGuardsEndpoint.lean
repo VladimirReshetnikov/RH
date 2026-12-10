@@ -46,7 +46,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ScheduleGuardsEndpoint
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.BackwardDemand (horizon)
 open GaussianCoefficientNameBounds (unit)
 open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianRationalHorner (qmul)
@@ -76,7 +75,6 @@ open NodeJoinTop (nodeWindow nodeStageOne)
 open ScalarElevenCofinal (scalarAtCutoff11)
 open OffAxisTest (germTest)
 open AnchorGermProduct (truncatedProduct)
-open AnchorGermOverlap (stepConstant anchorDegree)
 open ModelJoinProduct (productProgram)
 open PoleSumChart (polarApart polarBounds polarCap polarChart)
 open PoleSumStage (polarProgram pathSteps)
@@ -90,9 +88,8 @@ open ScheduleGuardsPath (separationPath pathFloor scheduled_path_of_floor)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- `Λ·1^T ≤ Λ`. -/
-private theorem unit_power_cap (Λ T : PTm n) : Γ ⊢[PRAAx] le (Λ*pw one T) Λ :=
-  le_congr ((congrMul (.eqRefl Λ) (pw_base_one T)).eqTrans (Common.mul_one_right Λ)).eqSymm
-    (.eqRefl _) (le_refl Λ)
+private theorem unit_power_cap (Λ T : PTm n) : Γ ⊢[PRAAx] le (Λ*pw one T) Λ := by
+  ipra_rw [pw_base_one]; ipra_le!
 
 /-- **The agreement at the last stage for the anchored pole-sum model, with the stage inputs
 reduced to the separations of the centres and explicit order hypotheses.** -/
@@ -166,16 +163,16 @@ theorem floor_pole_sum_agreement (g : Grid) (s₀ : Inputs) (M c T P : PTm 1)
       (inst3 (productProgram (polarProgram K rb q0 r0 Ru Wu Rt Wt μ ctr degreeProgram)
           (anchorFamily κ (scheduleScalar κ lam0 Rk pk)))
         (scalarAt T x) (scalarAt P x) x)
-      (monus (scalarAt P x) (succ (inst3 degreeProgram (scalarAt T x) (scalarAt P x) x))) := by
-  have hst := step_constant_unit (inst1 κ x) N D (inst1 Rk x) (inst1 pk x) hneg hR hD hNR hDq
-  have path := scheduled_path_of_floor rb r0 Ru Rt Rk pk c ctr (contSlack g c) e F Mw J Ag Ah Uk Vk Λ b
-    (scalarAt T x) (scalarAt P x) x seps he hJ hAg reachκ hb hcap hP hq
-  exact anchored_pole_sum_agreement g s₀ M c T P K rb q0 r0 Ru Wu Rt Wt μ κ ctr
+      (monus (scalarAt P x) (succ (inst3 degreeProgram (scalarAt T x) (scalarAt P x) x))) :=
+  anchored_pole_sum_agreement g s₀ M c T P K rb q0 r0 Ru Wu Rt Wt μ κ ctr
     (scheduleScalar κ lam0 Rk pk) x e F Mw U V J Ag Ah b Uk Vk (inst1 Rk x) Λ srcF srcG clock
     unitAtNodes scalar he hF hV bnd hμ reach (by ipra_le! with [hJ]) reachJ steps hVk hκ reachκ hAh
     (anchored_path_of_schedule rb r0 Ru Rt κ lam0 Rk pk ctr (constantCap c) (contDemand g c) e F Mw J Ag
-      Ah Uk Vk Λ one Λ b (scalarAt T x) (scalarAt P x) x hR hVk hκ reachκ hΛ1 (le_refl one) h0 hst
-      (unit_power_cap Λ _) path)
+      Ah Uk Vk Λ one Λ b (scalarAt T x) (scalarAt P x) x hR hVk hκ reachκ hΛ1 (le_refl one) h0
+      (step_constant_unit (inst1 κ x) N D (inst1 Rk x) (inst1 pk x) hneg hR hD hNR hDq)
+      (unit_power_cap Λ _)
+      (scheduled_path_of_floor rb r0 Ru Rt Rk pk c ctr (contSlack g c) e F Mw J Ag Ah Uk Vk Λ b
+        (scalarAt T x) (scalarAt P x) x seps he hJ hAg reachκ hb hcap hP hq))
     overlap hu hv hw final room hT margin hc1
 
 /-- **The contradiction form of the node-source continuation for the anchored pole-sum model, with
@@ -257,14 +254,15 @@ theorem floor_pole_sum_join_contradiction (g : Grid) (s₀ : Inputs) (M c T P : 
     (margin : Γ ⊢[PRAAx] le (two*(num 32*scalarAt g.shiftNumerator x+two)*scalarAt g.kernelDenominator x)
       (scalarAt g.kernelNumerator x))
     (hc1 : Γ ⊢[PRAAx] le one (inst2 (constantCap c) zero x)) :
-    Γ ⊢[PRAAx] φ := by
-  have hst := step_constant_unit (inst1 κ x) N D (inst1 Rk x) (inst1 pk x) hneg hR hD hNR hDq
-  have path := scheduled_path_of_floor rb r0 Ru Rt Rk pk c ctr (contSlack g c) e F Mw J Ag Ah Uk Vk Λ b
-    (scalarAt T x) (scalarAt P x) x seps he hJ hAg reachκ hb hcap hP hq
-  exact scheduled_pole_sum_join_contradiction g s₀ M c T P phase K rb q0 r0 Ru Wu Rt Wt μ κ lam0 Rk pk
+    Γ ⊢[PRAAx] φ :=
+  scheduled_pole_sum_join_contradiction g s₀ M c T P phase K rb q0 r0 Ru Wu Rt Wt μ κ lam0 Rk pk
     ctr x B Q z e F Mw U V J Ag Ah b eT Uk Vk Λ one Λ φ srcF srcG clock unitAtNodes scalar he hF hV bnd
-    hμ reach (by ipra_le! with [hJ]) reachJ steps hR hVk hκ reachκ hAh hΛ1 (le_refl one) h0 hst
-    (unit_power_cap Λ _) path farT hAg guardT hB overlap hc test hu hv hw final room hT margin hc1
+    hμ reach (by ipra_le! with [hJ]) reachJ steps hR hVk hκ reachκ hAh hΛ1 (le_refl one) h0
+    (step_constant_unit (inst1 κ x) N D (inst1 Rk x) (inst1 pk x) hneg hR hD hNR hDq)
+    (unit_power_cap Λ _)
+    (scheduled_path_of_floor rb r0 Ru Rt Rk pk c ctr (contSlack g c) e F Mw J Ag Ah Uk Vk Λ b
+      (scalarAt T x) (scalarAt P x) x seps he hJ hAg reachκ hb hcap hP hq)
+    farT hAg guardT hB overlap hc test hu hv hw final room hT margin hc1
 
 #print axioms floor_pole_sum_agreement
 #print axioms floor_pole_sum_join_contradiction

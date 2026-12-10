@@ -51,9 +51,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.AnchorMixedSchedule
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.BackwardDemand (horizon)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianCoefficientNameBounds (unit bounded_radius_mono)
-open GaussianRationalHorner (evaluate qadd qmul)
 open GaussianRationalMetric (bounded subst_bounded)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
@@ -82,7 +80,7 @@ open AnchorGermOverlap (stepConstant anchorDegree subst_stepConstant subst_ancho
 open PoleSumChart (polarApart polarBounds polarCap polarChart)
 open PoleSumStage (pathSteps)
 open PoleSumFactor (polarSide productSide)
-open PoleSumAnchor (anchorFamily anchor_family_at anchorSide anchoredStageBody anchoredPathInputs
+open PoleSumAnchor (anchorFamily anchor_family_at anchorSide anchoredPathInputs
   anchored_pole_sum_join_contradiction)
 open AnchorMixedTail (mixed_overlap_of_tails)
 open AnchorMixedScalars (scheduleScalar schedule_scalar_at schedule_scalar_step schedule_scalar_bound)
@@ -111,9 +109,7 @@ def anchorGuards (Rk pk : PTm 1) (D : PR 3) (Uk Vk Λ b t k x : PTm n) : Fm PTm 
 theorem rate_bound (κ Uk Vk R : PTm n) (hVk : Γ ⊢[PRAAx] le one Vk)
     (hκ : Γ ⊢[PRAAx] bounded κ Uk Vk) (reachκ : Γ ⊢[PRAAx] le (Uk*num 64) (R*(Vk*one))) :
     Γ ⊢[PRAAx] bounded κ R one :=
-  bounded_radius_mono κ Uk Vk R one hVk (le_refl one)
-    (le_congr (.eqRefl _) (by ipra_ring)
-      (le_trans (le_of_eq_add (d := Uk*num 63) (by ipra_ring)) reachκ)) hκ
+  bounded_radius_mono κ Uk Vk R one hVk (le_refl one) (by ipra_le! with [reachκ]) hκ
 
 /-- **The anchor side at one stage** `t < T`, for the constants `lam0(x)·st(x)^t`. -/
 theorem anchor_side_at_stage (κ lam0 Rk pk : PTm 1) (D : PR 3) (Uk Vk Λ0 L Λ b T t k x : PTm n)
@@ -126,17 +122,15 @@ theorem anchor_side_at_stage (κ lam0 Rk pk : PTm 1) (D : PR 3) (Uk Vk Λ0 L Λ 
     (hΛ : Γ ⊢[PRAAx] le (Λ0*pw L T) Λ) (ht : Γ ⊢[PRAAx] lt t T)
     (guards : Γ ⊢[PRAAx] anchorGuards Rk pk D Uk Vk Λ b t k x) :
     Γ ⊢[PRAAx] anchorSide κ (scheduleScalar κ lam0 Rk pk) D Λ b t k x := by
-  have hκR := rate_bound _ _ _ _ hVk hκ reachκ
   have b1 := schedule_scalar_bound (inst1 lam0 x) _ Λ0 L T Λ t hL1 h0 hL (le_of_lt ht) hΛ
   have b2 := schedule_scalar_bound (inst1 lam0 x) _ Λ0 L T Λ (succ t) hL1 h0 hL ht hΛ
-  unfold anchorGuards at guards
-  unfold anchorSide
-  simp only [anchor_family_at, schedule_scalar_at]
+  unfold anchorGuards at guards; unfold anchorSide; simp only [anchor_family_at, schedule_scalar_at]
   exact .andI b1 (.andI b2
-    (mixed_overlap_of_tails (inst1 κ x) _ _ _ _ Λ (inst1 Rk x) Uk Vk _ (inst1 pk x) hR hκR hVk hκ hΛ1
-      b2 b1 (schedule_scalar_step _ _ t) guards.andE₁ guards.andE₂.andE₁ guards.andE₂.andE₂.andE₁
-      guards.andE₂.andE₂.andE₂.andE₁ guards.andE₂.andE₂.andE₂.andE₂.andE₁
-      guards.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁ guards.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂))
+    (mixed_overlap_of_tails (inst1 κ x) _ _ _ _ Λ (inst1 Rk x) Uk Vk _ (inst1 pk x) hR
+      (rate_bound _ _ _ _ hVk hκ reachκ) hVk hκ hΛ1 b2 b1 (schedule_scalar_step _ _ t)
+      guards.andE₁ guards.andE₂.andE₁ guards.andE₂.andE₂.andE₁ guards.andE₂.andE₂.andE₂.andE₁
+      guards.andE₂.andE₂.andE₂.andE₂.andE₁ guards.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
+      guards.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂))
 
 /-! ### The positive stages of the schedule -/
 
@@ -163,9 +157,8 @@ theorem anchor_side_of_schedule (κ lam0 Rk pk : PTm 1) (D : PR 3) (Uk Vk Λ0 L 
     (hΛ : Γ ⊢[PRAAx] le (Λ0*pw L T) Λ)
     (guards : Γ ⊢[PRAAx] anchorGuardPath Rk pk D Uk Vk Λ b T P x) :
     Γ ⊢[PRAAx] anchorSidePath κ (scheduleScalar κ lam0 Rk pk) D Λ b T P x := by
-  unfold anchorSidePath
-  ipra_enter [hlt, hpos] with [hR, hVk, hκ, reachκ, hΛ1, hL1, h0, hL, hΛ] using [subst_bounded,
-    subst_inst1, PTm.subst_num, subst_stepConstant, subst_anchorDegree]
+  unfold anchorSidePath; ipra_enter [hlt, hpos] with [hR, hVk, hκ, reachκ, hΛ1, hL1, h0, hL, hΛ] using
+    [subst_bounded, subst_inst1, PTm.subst_num, subst_stepConstant, subst_anchorDegree]
   exact anchor_side_at_stage κ lam0 Rk pk D _ _ _ _ _ _ _ (var 0) _ (Syn.shift x) hR hVk hκ reachκ hΛ1
     hL1 h0 hL hΛ hlt ((guards.allOpen.wk.wk.impE hlt).impE hpos)
 
@@ -195,11 +188,9 @@ theorem anchored_path_of_schedule (rb r0 Ru Rt κ lam0 Rk pk : PTm 1) (ctr : PTm
     (path : Γ ⊢[PRAAx] scheduledPathInputs rb r0 Ru Rt Rk pk ctr cap D e F M J Ag Ah Uk Vk Λ b T P x) :
     Γ ⊢[PRAAx] anchoredPathInputs rb r0 Ru Rt κ ctr (scheduleScalar κ lam0 Rk pk) cap D e F M J Ag Ah Λ
       b T P x := by
-  unfold anchoredPathInputs
-  ipra_enter [hlt, hpos] with [hR, hVk, hκ, reachκ, hΛ1, hL1, h0, hL, hΛ] using [subst_bounded,
-    subst_inst1, PTm.subst_num, subst_stepConstant, subst_anchorDegree]
+  unfold anchoredPathInputs; ipra_enter [hlt, hpos] with [hR, hVk, hκ, reachκ, hΛ1, hL1, h0, hL, hΛ]
+    using [subst_bounded, subst_inst1, PTm.subst_num, subst_stepConstant, subst_anchorDegree]
   have body := (path.allOpen.wk.wk.impE hlt).impE hpos
-  unfold anchoredStageBody
   exact .andI body.andE₁
     (.andI (anchor_side_at_stage κ lam0 Rk pk D _ _ _ _ _ _ _ (var 0) _ (Syn.shift x) hR hVk hκ reachκ
       hΛ1 hL1 h0 hL hΛ hlt body.andE₂.andE₁) body.andE₂.andE₂)
@@ -282,18 +273,18 @@ theorem scheduled_pole_sum_join_contradiction (g : Grid) (s₀ : Inputs) (M c T 
     (margin : Γ ⊢[PRAAx] le (two*(num 32*scalarAt g.shiftNumerator x+two)*scalarAt g.kernelDenominator x)
       (scalarAt g.kernelNumerator x))
     (hc1 : Γ ⊢[PRAAx] le one (inst2 (constantCap c) zero x)) :
-    Γ ⊢[PRAAx] φ := by
-  have hlamT : Γ ⊢[PRAAx] bounded
-      (inst3 (scheduleScalar κ lam0 Rk pk) (scalarAt T x) (scalarAt P x) x) Λ one := by
-    rw [schedule_scalar_at]
-    exact schedule_scalar_bound (inst1 lam0 x) _ Λ0 L (scalarAt T x) Λ (scalarAt T x) hL1 h0 hL
-      (le_refl _) hΛ
-  exact anchored_pole_sum_join_contradiction g s₀ M c T P phase K rb q0 r0 Ru Wu Rt Wt μ κ ctr
+    Γ ⊢[PRAAx] φ :=
+  anchored_pole_sum_join_contradiction g s₀ M c T P phase K rb q0 r0 Ru Wu Rt Wt μ κ ctr
     (scheduleScalar κ lam0 Rk pk) x B Q z e F Mw U V J Ag Ah b eT Uk Vk (inst1 Rk x) Λ φ srcF srcG clock
     unitAtNodes scalar he hF hV bnd hμ reach hJ reachJ steps hVk hκ reachκ hAh
     (anchored_path_of_schedule rb r0 Ru Rt κ lam0 Rk pk ctr (constantCap c) (contDemand g c) e F Mw J Ag
       Ah Uk Vk Λ0 L Λ b (scalarAt T x) (scalarAt P x) x hR hVk hκ reachκ hΛ1 hL1 h0 hL hΛ path)
-    farT hAg hlamT guardT hB overlap hc test hu hv hw final room hT margin hc1
+    farT hAg
+    (by
+      rw [schedule_scalar_at]
+      exact schedule_scalar_bound (inst1 lam0 x) _ Λ0 L (scalarAt T x) Λ (scalarAt T x) hL1 h0 hL
+        (le_refl _) hΛ)
+    guardT hB overlap hc test hu hv hw final room hT margin hc1
 
 #print axioms anchor_side_at_stage
 #print axioms anchor_side_of_schedule

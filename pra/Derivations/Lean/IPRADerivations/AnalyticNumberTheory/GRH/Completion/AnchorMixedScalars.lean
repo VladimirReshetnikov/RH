@@ -44,7 +44,6 @@ open GaussianCoefficientNameBounds (bounded_radius_mono)
 open GaussianRationalHorner (qmul positive_product subst_qmul)
 open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (power power_succ bounded_power bounded_product subst_power)
-open GaussianRationalSyntheticDivision (qmul_congr)
 open WideTransformCharts (onDatum on_datum)
 open AnchorGermTable (exponential_cap)
 open AnchorGermOverlap (stepConstant anchorDegree subst_stepConstant subst_anchorDegree half_rate_bound)
@@ -76,9 +75,8 @@ theorem schedule_scalar_at (κ lam0 Rk pk : PTm 1) (t p x : PTm n) :
 
 /-- **The compatibility of consecutive constants**: `lam0·st^(t+1) = (lam0·st^t)·st`. -/
 theorem schedule_scalar_step (lam0 st t : PTm n) :
-    Γ ⊢[PRAAx] qmul lam0 (power st (succ t)) ≐ qmul (qmul lam0 (power st t)) st :=
-  (qmul_congr (.eqRefl lam0) (power_succ st t)).eqTrans
-    (GaussianReciprocalHorner.qmul_associative lam0 (power st t) st).eqSymm
+    Γ ⊢[PRAAx] qmul lam0 (power st (succ t)) ≐ qmul (qmul lam0 (power st t)) st := by
+  ipra_rw [power_succ]; exact (GaussianReciprocalHorner.qmul_associative _ _ _).eqSymm
 
 /-- `|lam0·st^t| ≤ Λ` for `t ≤ T`, if `|lam0| ≤ Λ0`, `|st| ≤ L`, `1 ≤ L`, `Λ0·L^T ≤ Λ`. -/
 theorem schedule_scalar_bound (lam0 st Λ0 L T Λ t : PTm n) (hL1 : Γ ⊢[PRAAx] le one L)
@@ -89,9 +87,7 @@ theorem schedule_scalar_bound (lam0 st Λ0 L T Λ t : PTm n) (hL1 : Γ ⊢[PRAAx
   refine bounded_radius_mono _ _ _ _ _ (positive_product _ _ (le_refl one) h1) (le_refl one) ?_
     (bounded_product lam0 (power st t) Λ0 one (pw L t) (pw one t) (le_refl one) h1 h0
       (bounded_power st L one t (le_refl one) hL))
-  exact le_congr (Common.mul_one_right _).eqSymm
-    ((congrMul (.eqRefl Λ) ((one_mul _).eqTrans (pw_base_one t))).eqTrans (Common.mul_one_right Λ)).eqSymm
-    (le_trans (mul_le_mul_left Λ0 (pw_le_pw_exp hL1 ht)) hΛ)
+  ipra_rw [pw_base_one]; ipra_le! with [mul_le_mul_left Λ0 (pw_le_pw_exp hL1 ht), hΛ]
 
 /-- `|E_K(κ/2)| ≤ 3^R` if `|κ| ≤ R`, uniformly in `K`. -/
 theorem step_constant_cap (κ K R : PTm n) (hκ : Γ ⊢[PRAAx] bounded κ R one) :
