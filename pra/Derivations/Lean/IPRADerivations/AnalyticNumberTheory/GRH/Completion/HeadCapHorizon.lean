@@ -48,14 +48,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeadCapHorizon
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit_positive subst_unit)
 open PrimeRemainderDyadicCutoffBound (right_cutoff_bounds)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeNum nodeDen integerCutoff)
 open PrimeRemainderPairedSourceConfiguration
-open PrimeRemainderSharedScanSchedule (sharedRatio shared_scan_payments)
+open PrimeRemainderSharedScanSchedule (shared_scan_payments)
 open PrimeRemainderSharedSourceGuards (configured_source_guards)
 open PrimeRemainderWindowIntegerSmoothing (atCutoff at_cutoff_field at_cutoff_value)
-open PrimeRemainderZerothGridSchedule (cutoffExponent)
 open SignedGammaWindowSelection.Grid (scalarAt)
 open NearRowsCofinal (movingConfig movingSource)
 open NearRowsBlockGrid (blockOrder lift liftInputs)
@@ -77,46 +76,29 @@ theorem config_horizons (s : Inputs) (x k : PTm n)
         (scalarAt (originalSource s s.leftModulus).arithmetic.horizon x) ⋏
       le (scalarAt (originalSource s s.leftModulus).arithmetic.mesh x*pw two (two*(two*k)))
         (scalarAt (originalSource s s.leftModulus).arithmetic.horizon x) := by
-  let q := s.leftModulus
-  let grid := commonGrid s
-  let Q := fineDenominator s
-  let W := centerBound s
-  let demand := scanDemand s
-  let M := scalarAt (originalSource s q).arithmetic.mesh x
-  let L₀ := scalarAt (sourceStages s q).arithmeticHorizon x
-  let L := scalarAt (harmonicHorizon s) x
-  let A := pw (scalarAt grid.scale x) (num 3)
-  let D := pw (scalarAt Q x) (succ (scalarAt grid.order x))
-  let R := sharedRatio A (scalarAt W x) D (scalarAt demand x)
-  let C := unit (cutoffExponent A R)
-  have scanPaid := shared_scan_payments grid Q W demand x ha (coarse_grid_paid s x).andE₁ hQ
-  have hp : Γ ⊢[PRAAx] le (scalarAt demand x) C :=
-    le_trans scanPaid.andE₂.andE₁ (le_trans scanPaid.andE₂.andE₂.andE₁ scanPaid.andE₂.andE₂.andE₂.andE₁)
-  have hext : Γ ⊢[PRAAx] le (scalarAt s.externalCutoff x) (scalarAt demand x) := by
-    show Γ ⊢[PRAAx] le _ (scalarAt (s.externalCutoff+_) x)
-    simp only [scalarAt, PTm.subst_add]
-    exact le_add_right _ _
-  have hkC : Γ ⊢[PRAAx] le k C := le_trans hk (le_trans hext hp)
-  have paid := configured_source_guards (Γ := Γ) (seed s q) Q W demand (eulerStage s q)
-    (logMinimum s) s.rootMin s.harmonicMin x
-  have arithmetic := paid.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂
-  have hM : Γ ⊢[PRAAx] le one M := arithmetic.andE₁
-  have lin : Γ ⊢[PRAAx] le (M*C) L₀ := arithmetic.andE₂.andE₂.andE₁
-  have cheb : Γ ⊢[PRAAx] le (M*pw two (two*(two*C))) L₀ := arithmetic.andE₂.andE₂.andE₂.andE₁
-  have grow : Γ ⊢[PRAAx] le L₀ L := (harmonic_horizons_paid (Γ := Γ) s x).andE₁
-  have h1 : Γ ⊢[PRAAx] le (M*k) L := le_trans (mul_le_mul_left M hkC) (le_trans lin grow)
-  have h2 : Γ ⊢[PRAAx] le (M*pw two (two*(two*k))) L :=
-    le_trans (mul_le_mul_left M (pw_le_pw_exp Common.one_le_two
-      (mul_le_mul_left two (mul_le_mul_left two hkC)))) (le_trans cheb grow)
-  exact .andI hM (.andI h1 h2)
+  let M := scalarAt (originalSource s s.leftModulus).arithmetic.mesh x
+  have scanPaid := shared_scan_payments (commonGrid s) (fineDenominator s) (centerBound s) (scanDemand s)
+    x ha (coarse_grid_paid s x).andE₁ hQ
+  have hkC := le_trans hk (le_trans
+    (by show Γ ⊢[PRAAx] le _ (scalarAt (s.externalCutoff+_) x)
+        simp only [scalarAt, PTm.subst_add]; exact le_add_right _ _ :
+      Γ ⊢[PRAAx] le (scalarAt s.externalCutoff x) (scalarAt (scanDemand s) x))
+    (le_trans scanPaid.andE₂.andE₁ (le_trans scanPaid.andE₂.andE₂.andE₁ scanPaid.andE₂.andE₂.andE₂.andE₁)))
+  have arithmetic := (configured_source_guards (Γ := Γ) (seed s s.leftModulus) (fineDenominator s)
+    (centerBound s) (scanDemand s) (eulerStage s s.leftModulus) (logMinimum s) s.rootMin s.harmonicMin x
+    ).andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂
+  have grow := (harmonic_horizons_paid (Γ := Γ) s x).andE₁
+  exact .andI arithmetic.andE₁ (.andI
+    (le_trans (mul_le_mul_left M hkC) (le_trans arithmetic.andE₂.andE₂.andE₁ grow))
+    (le_trans (mul_le_mul_left M (pw_le_pw_exp Common.one_le_two
+      (mul_le_mul_left two (mul_le_mul_left two hkC)))) (le_trans arithmetic.andE₂.andE₂.andE₂.andE₁ grow)))
 
 /-! ### The moving configuration -/
 
 /-- The scale of the moving configuration is a power of two. -/
 theorem moving_scale_positive (S : Inputs) (t : PTm 1) (X : PTm n) :
     Γ ⊢[PRAAx] le one (scalarAt (movingConfig S t).geometry.scale X) := by
-  show Γ ⊢[PRAAx] le one (scalarAt (PrimeRemainderAdmissibleScale.chosenNearScale NearRowsCofinal.cutoffCoordinate
-    (PrimeRemainderCofinalNearScale.nearExponent t)) X)
+  show Γ ⊢[PRAAx] le one (scalarAt (PrimeRemainderAdmissibleScale.chosenNearScale _ _) X)
   simp only [PrimeRemainderAdmissibleScale.chosenNearScale, scalarAt, pw, subst_ap2, two, one,
     ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
   exact pw_one_le Common.one_le_two _
@@ -125,9 +107,8 @@ theorem moving_scale_positive (S : Inputs) (t : PTm 1) (X : PTm n) :
 theorem moving_fine_positive (S : Inputs) (t : PTm 1) (X : PTm n) :
     Γ ⊢[PRAAx] le one (scalarAt (fineDenominator (movingConfig S t)) X) := by
   show Γ ⊢[PRAAx] le one (scalarAt (PrimeRemainderPairFineClock.pairFineDenominator _ _ _ _ _ _ _ _) X)
-  simp only [PrimeRemainderPairFineClock.pairFineDenominator, scalarAt, unit, pw, subst_ap2, two, one,
-    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
-  exact pw_one_le Common.one_le_two _
+  rw [PrimeRemainderPairFineClock.pairFineDenominator, scalarAt, subst_unit]
+  exact unit_positive _
 
 /-- **The horizon of the moving source pays every cutoff below the external cutoff of `S`.** -/
 theorem moving_horizons (S : Inputs) (t : PTm 1) (X k : PTm n)
@@ -150,17 +131,16 @@ theorem cutoff_horizons (S : Inputs) (t : PTm 1) (k X : PTm n)
         (scalarAt (atCutoff (movingSource S t)).horizon (pairT k X)) ⋏
       le (scalarAt (atCutoff (movingSource S t)).mesh (pairT k X)*
           pw two (two*(two*scalarAt (atCutoff (movingSource S t)).cutoff (pairT k X))))
-        (scalarAt (atCutoff (movingSource S t)).horizon (pairT k X)) := by
-  have h := moving_horizons (Γ := Γ) S t X k hk
-  have eN := at_cutoff_value (Γ := Γ) (movingSource S t) k X
-  have eM := at_cutoff_field (Γ := Γ) (movingSource S t).mesh k X
-  have eH := at_cutoff_field (Γ := Γ) (movingSource S t).horizon k X
-  exact .andI (le_congr (.eqRefl one) eN.eqSymm h1)
-    (.andI (le_congr (.eqRefl one) eM.eqSymm h.andE₁)
-      (.andI (le_congr (congrMul eM.eqSymm eN.eqSymm) eH.eqSymm h.andE₂.andE₁)
-        (le_congr (congrMul eM.eqSymm (congrAp2 powF
-          (congrMul (.eqRefl two) (congrMul (.eqRefl two) eN.eqSymm)) (.eqRefl two))) eH.eqSymm
-          h.andE₂.andE₂)))
+        (scalarAt (atCutoff (movingSource S t)).horizon (pairT k X)) :=
+  let h := moving_horizons (Γ := Γ) S t X k hk
+  let eN := (at_cutoff_value (Γ := Γ) (movingSource S t) k X).eqSymm
+  let eM := (at_cutoff_field (Γ := Γ) (movingSource S t).mesh k X).eqSymm
+  let eH := (at_cutoff_field (Γ := Γ) (movingSource S t).horizon k X).eqSymm
+  .andI (le_congr (.eqRefl one) eN h1)
+    (.andI (le_congr (.eqRefl one) eM h.andE₁)
+      (.andI (le_congr (congrMul eM eN) eH h.andE₂.andE₁)
+        (le_congr (congrMul eM (congrAp2 powF (congrMul (.eqRefl two) (congrMul (.eqRefl two) eN)) (.eqRefl two)))
+          eH h.andE₂.andE₂)))
 
 /-! ### A node -/
 

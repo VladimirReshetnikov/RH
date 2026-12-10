@@ -54,18 +54,16 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.VerticalWindowHalf
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit unit_positive subst_unit bounded_radius_mono)
+open GaussianCoefficientNameBounds (unit subst_unit bounded_radius_mono)
 open GaussianDominantPairAlgebra (radiusPoint subst_radiusPoint)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
-open GaussianRationalExponentialTail (scalarPrefix)
-open GaussianRationalHorner (evaluate qadd qmul positive_product subst_qmul subst_qadd)
+open GaussianRationalHorner (evaluate qadd qmul subst_qmul subst_qadd)
 open GaussianRationalMetric (bounded distanceBounded subst_bounded)
 open GaussianRationalPolynomialExponential (scalarBody scalarSum subst_scalarSum)
-open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalRiemannRefinement (termsDistance sum_distance)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianUniformFiniteSumBound (summandsBounded subst_summandsBounded summand_bound_at)
-open FinitePolePilotChain (diskCap disk_cap_at)
+open FinitePolePilotChain (diskCap)
 open FinitePolePilotTail (nodeBody nodeData subst_nodeData buffer_as_nodes node_at)
 open FinitePolePilotTransfer (chartOverlap)
 open PrimeRemainderLaplaceCoefficientBuffer (buffer subst_buffer)
@@ -97,8 +95,6 @@ theorem step_at (weight argument : PTm 2) (N d y y' i : PTm n)
 
 /-! ### The cap -/
 
-private theorem four_positive : Γ ⊢[PRAAx] le one (num 4 : PTm n) := by ipra_pos
-
 /-- **The cap on `|ζ| ≤ 3/4`**, uniform in the degree: `|F_y(ζ)| ≤ N·Wn·3^A/Wd` from
 `|w_i| ≤ Wn/Wd` and `|a_i| ≤ A` on the node range. No sign condition. -/
 theorem vertical_half_cap (weight argument : PTm 2) (N d y A Wn Wd : PTm n)
@@ -109,7 +105,7 @@ theorem vertical_half_cap (weight argument : PTm 2) (N d y A Wn Wd : PTm n)
   unfold diskCap
   ipra_enter [hz] with [hWd, rowsW, rowsA] using [subst_summandsBounded, subst_buffer, LeanProofs.IPRA.PTm.subst_num]
   exact half_cap_point weight argument _ _ _ (var 0) one _ _ _ hWd rowsW rowsA
-    (bounded_radius_mono _ _ _ _ _ four_positive (le_refl one) (by ipra_le!) hz)
+    (bounded_radius_mono _ _ _ _ _ (by ipra_pos) (le_refl one) (by ipra_le!) hz)
 
 /-- The cap with denominator one, for every `Aw` with `N·Wn·3^A ≤ Aw·Wd`. -/
 theorem vertical_half_cap_unit (weight argument : PTm 2) (N d y A Wn Wd Aw : PTm n)
@@ -118,13 +114,12 @@ theorem vertical_half_cap_unit (weight argument : PTm 2) (N d y A Wn Wd Aw : PTm
     (rowsA : Γ ⊢[PRAAx] summandsBounded argument N y A one)
     (hA : Γ ⊢[PRAAx] le (N*(Wn*pw (num 3) (one*A))) (Aw*Wd)) :
     Γ ⊢[PRAAx] diskCap (buffer weight argument d N y) (num 3) (num 4) Aw one := by
-  have cap := vertical_half_cap weight argument N d y A Wn Wd hWd rowsW rowsA
   unfold diskCap
-  ipra_enter [hz] with [hWd, cap, hA] using [FinitePolePilotChain.subst_diskCap, subst_buffer,
+  ipra_enter [hz] with [hWd, rowsW, rowsA, hA] using [subst_summandsBounded, subst_buffer,
     LeanProofs.IPRA.PTm.subst_num]
-  exact bounded_radius_mono _ _ _ _ _ hWd (le_refl one)
-    (le_congr (Common.mul_one_right _).eqSymm (.eqRefl _) hA)
-    (disk_cap_at _ _ _ _ _ (var 0) cap hz)
+  exact bounded_radius_mono _ _ _ _ _ hWd (le_refl one) (by ipra_le!)
+    (half_cap_point weight argument _ _ _ (var 0) one _ _ _ hWd rowsW rowsA
+      (bounded_radius_mono _ _ _ _ _ (by ipra_pos) (le_refl one) (by ipra_le!) hz))
 
 /-! ### The change of centre -/
 
@@ -141,22 +136,20 @@ theorem overlap_node (weight argument : PTm 2) (N d y y' R p Wn Wd i v : PTm n)
       (inst2 (nodeBody weight argument) i (nodeData (succ d) (qmul (radiusPoint one (num 8)) v) y'))
       (inst2 (nodeBody weight argument) i
         (nodeData (succ d) (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v)) y))
-      Wn (Wd*unit p) := by
-  have hwi := summand_bound_at weight N y Wn Wd i rowsW hi
-  have hai := summand_bound_at argument N y R one i rowsA hi
-  have st := step_at weight argument N d y y' i step hi
-  have hK : Γ ⊢[PRAAx] succ d ≐ succ (GaussianScalarExponentialProductTail.rectangleCutoff R p) :=
-    congrSucc hd
-  have new := (node_at (Γ := Γ) weight argument i (succ d) (qmul (radiusPoint one (num 8)) v) y').eqTrans
-    (qmul_congr
-      (st.andE₁.eqTrans (qmul_congr (.eqRefl _)
-        (GaussianRationalFiniteSum.sum_index_congr scalarBody hK (.eqRefl _))))
-      (GaussianRationalFiniteSum.sum_index_congr scalarBody hK (qmul_congr (.eqRefl _) st.andE₂)))
-  have old := (node_at (Γ := Γ) weight argument i (succ d)
-      (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v)) y).eqTrans
-    (qmul_congr (.eqRefl _) (GaussianRationalFiniteSum.sum_index_congr scalarBody hK (.eqRefl _)))
-  exact distance_congr new.eqSymm old.eqSymm (.eqRefl _) (.eqRefl _)
-    (node_step (inst2 weight i y) (inst2 argument i y) R p v Wn Wd hR hWd hwi hai hv)
+      Wn (Wd*unit p) :=
+  let st := step_at weight argument N d y y' i step hi
+  let hK : Γ ⊢[PRAAx] succ d ≐ succ (GaussianScalarExponentialProductTail.rectangleCutoff R p) := congrSucc hd
+  distance_congr
+    ((node_at weight argument i (succ d) (qmul (radiusPoint one (num 8)) v) y').eqTrans
+      (qmul_congr
+        (st.andE₁.eqTrans (qmul_congr (.eqRefl _) (GaussianRationalFiniteSum.sum_index_congr scalarBody hK (.eqRefl _))))
+        (GaussianRationalFiniteSum.sum_index_congr scalarBody hK (qmul_congr (.eqRefl _) st.andE₂)))).eqSymm
+    ((node_at weight argument i (succ d)
+        (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v)) y).eqTrans
+      (qmul_congr (.eqRefl _) (GaussianRationalFiniteSum.sum_index_congr scalarBody hK (.eqRefl _)))).eqSymm
+    (.eqRefl _) (.eqRefl _)
+    (node_step (inst2 weight i y) (inst2 argument i y) R p v Wn Wd hR hWd
+      (summand_bound_at weight N y Wn Wd i rowsW hi) (summand_bound_at argument N y R one i rowsA hi) hv)
 
 /-- The change of centre at one chart point. -/
 theorem overlap_point (weight argument : PTm 2) (N d y y' R p Wn Wd e v : PTm n)
@@ -171,21 +164,16 @@ theorem overlap_point (weight argument : PTm 2) (N d y y' R p Wn Wd e v : PTm n)
       (evaluate (buffer weight argument d N y)
         (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v)))
       one (unit e) := by
-  have rows : Γ ⊢[PRAAx] termsDistance (nodeBody weight argument) (nodeBody weight argument) N
-      (nodeData (succ d) (qmul (radiusPoint one (num 8)) v) y')
-      (nodeData (succ d) (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v)) y)
-      Wn (Wd*unit p) := by
-    unfold termsDistance
-    ipra_enter [hi] with [hR, hWd, hd, rowsW, rowsA, step, hv] using [subst_summandsBounded,
-      subst_verticalStep, subst_bounded, subst_nodeData, subst_qmul, subst_qadd, subst_radiusPoint,
-      subst_unit, subst_anchorDegree, LeanProofs.IPRA.PTm.subst_num]
-    exact overlap_node weight argument _ _ _ _ _ _ _ _ (var 0) _ hR hWd hd rowsW rowsA step hi hv
-  have hden := positive_product Wd (unit p) hWd (unit_positive (Γ := Γ) p)
-  exact distance_radius_mono _ _ (N*Wn) (Wd*unit p) one (unit e) hden (unit_positive e)
-    (le_congr (.eqRefl _) (one_mul _).eqSymm pay)
+  have hden : Γ ⊢[PRAAx] le one (Wd*unit p) := by ipra_pos
+  exact distance_radius_mono _ _ (N*Wn) (Wd*unit p) one (unit e) hden (by ipra_pos) (by ipra_le!)
     (distance_congr (buffer_as_nodes weight argument d N y' _).eqSymm
       (buffer_as_nodes weight argument d N y _).eqSymm (.eqRefl _) (.eqRefl _)
-      (sum_distance _ _ N _ _ Wn (Wd*unit p) hden rows))
+      (sum_distance _ _ N _ _ Wn (Wd*unit p) hden (by
+        unfold termsDistance
+        ipra_enter [hi] with [hR, hWd, hd, rowsW, rowsA, step, hv] using [subst_summandsBounded,
+          subst_verticalStep, subst_bounded, subst_nodeData, subst_qmul, subst_qadd, subst_radiusPoint,
+          subst_unit, subst_anchorDegree, LeanProofs.IPRA.PTm.subst_num]
+        exact overlap_node weight argument _ _ _ _ _ _ _ _ (var 0) _ hR hWd hd rowsW rowsA step hi hv)))
 
 /-- **The change of centre of a quadrature with complex weights and arguments over a fixed node
 range.** If `1 ≤ R`, `|a_i(y)| ≤ R` and `|w_i(y)| ≤ Wn/Wd` on the node range, the degree is

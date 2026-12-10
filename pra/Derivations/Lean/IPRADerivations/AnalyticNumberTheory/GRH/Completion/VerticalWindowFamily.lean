@@ -61,10 +61,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.VerticalWindowFamily
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.BackwardDemand (horizon)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianCoefficientNameBounds (unit)
 open GaussianRationalHorner (qmul subst_qmul)
-open GaussianRationalMetric (bounded subst_bounded)
+open GaussianRationalMetric (bounded)
 open GaussianRationalPolynomialExponential (scalarBody scalarSum subst_scalarSum)
 open GaussianRationalReciprocal (power subst_power power_succ bounded_power bound_congr bounded_product)
 open GaussianRationalSyntheticDivision (qmul_congr)
@@ -89,10 +88,6 @@ def verticalWeight (W a : PTm 2) (Kp : PTm 1) : PTm 2 :=
     (power (scalarSum (qmul (inst2 a (var 0) (sndT (var 1))) LogDerivGermOverlap.half)
       (inst1 Kp (sndT (var 1)))) (fstT (var 1)))
 
-private theorem inst1_congr (f : PTm 1) {u v : PTm n} (h : Γ ⊢[PRAAx] u ≐ v) :
-    Γ ⊢[PRAAx] inst1 f u ≐ inst1 f v :=
-  Prf.eqCongr f fun j => by fin_cases j; exact h
-
 theorem vertical_weight_at (W a : PTm 2) (Kp : PTm 1) (i t x : PTm n) :
     Γ ⊢[PRAAx] inst2 (verticalWeight W a Kp) i (pairT t x) ≐
       qmul (inst2 W i x)
@@ -103,7 +98,8 @@ theorem vertical_weight_at (W a : PTm 2) (Kp : PTm 1) (i t x : PTm n) :
     Matrix.cons_val_one]
   exact qmul_congr (congrInst2 W (.eqRefl _) (snd_pair _ _))
     (congrAp2 GaussianRationalReciprocal.powerF (fst_pair _ _)
-      (GaussianRationalFiniteSum.sum_index_congr scalarBody (congrSucc (inst1_congr Kp (snd_pair _ _)))
+      (GaussianRationalFiniteSum.sum_index_congr scalarBody
+        (congrSucc (Prf.eqCongr Kp fun j => by fin_cases j; exact snd_pair _ _))
         (qmul_congr (congrInst2 a (.eqRefl _) (snd_pair _ _)) (.eqRefl _))))
 
 /-- One node of the relation between consecutive stage data. -/
@@ -111,16 +107,14 @@ theorem step_node (W a : PTm 2) (Kp : PTm 1) (i t x d : PTm n) (hd : Γ ⊢[PRAA
     Γ ⊢[PRAAx] (inst2 (verticalWeight W a Kp) i (pairT (succ t) x) ≐
         qmul (inst2 (verticalWeight W a Kp) i (pairT t x))
           (scalarSum (qmul (inst2 (lift a) i (pairT t x)) LogDerivGermOverlap.half) d)) ⋏
-      (inst2 (lift a) i (pairT (succ t) x) ≐ inst2 (lift a) i (pairT t x)) := by
-  have hlam : Γ ⊢[PRAAx] scalarSum (qmul (inst2 (lift a) i (pairT t x)) LogDerivGermOverlap.half) d ≐
-      scalarSum (qmul (inst2 a i x) LogDerivGermOverlap.half) (inst1 Kp x) :=
-    GaussianRationalFiniteSum.sum_index_congr scalarBody (congrSucc hd)
-      (qmul_congr (lift_eq a i t x) (.eqRefl _))
-  refine .andI ?_ ((lift_eq a i (succ t) x).eqTrans (lift_eq a i t x).eqSymm)
-  exact (vertical_weight_at W a Kp i (succ t) x).eqTrans
-    ((qmul_congr (.eqRefl _) (power_succ _ t)).eqTrans
-      ((qmul_associative _ _ _).eqSymm.eqTrans
-        (qmul_congr (vertical_weight_at W a Kp i t x).eqSymm hlam.eqSymm)))
+      (inst2 (lift a) i (pairT (succ t) x) ≐ inst2 (lift a) i (pairT t x)) :=
+  let hlam := GaussianRationalFiniteSum.sum_index_congr scalarBody (congrSucc hd)
+    (qmul_congr (lift_eq a i t x) (.eqRefl _))
+  .andI ((vertical_weight_at W a Kp i (succ t) x).eqTrans
+      ((qmul_congr (.eqRefl _) (power_succ _ t)).eqTrans
+        ((qmul_associative _ _ _).eqSymm.eqTrans
+          (qmul_congr (vertical_weight_at W a Kp i t x).eqSymm hlam.eqSymm))))
+    ((lift_eq a i (succ t) x).eqTrans (lift_eq a i t x).eqSymm)
 
 /-- **The relation between the data of consecutive stages holds by construction.** -/
 theorem vertical_step_holds (W a : PTm 2) (Kp : PTm 1) (N t x d : PTm n)
@@ -147,7 +141,7 @@ theorem crude_weight_node (W a : PTm 2) (Kp : PTm 1) (i t x R Wn Wd : PTm n)
     Γ ⊢[PRAAx] bounded (inst2 (verticalWeight W a Kp) i (pairT t x)) (Wn*pw (pw (num 3) R) t) Wd :=
   bound_congr (vertical_weight_at W a Kp i t x).eqSymm (.eqRefl _)
     ((congrMul (.eqRefl _) (Order.pw_one_base t)).eqTrans (Common.mul_one_right Wd))
-    (bounded_product _ _ Wn Wd _ _ hWd (GaussianPolynomialPerturbation.power_positive one t (le_refl one)) hw
+    (bounded_product _ _ Wn Wd _ _ hWd (by ipra_pos) hw
       (bounded_power _ (pw (num 3) R) one t (le_refl one) (step_factor_cap (inst2 a i x) R (inst1 Kp x) ha)))
 
 /-- **The crude bound of the weights at the stage `t`**: `|w_i(t,x)| ≤ Wn·(3^R)^t/Wd`. -/
@@ -170,11 +164,9 @@ def vertWindow (W a : PTm 2) (Nw Kp : PTm 1) : PTm 3 :=
 theorem vert_window_at (W a : PTm 2) (Nw Kp : PTm 1) (t p x : PTm n) :
     inst3 (vertWindow W a Nw Kp) t p x =
       buffer (verticalWeight W a Kp) (lift a) (inst1 Kp x) (inst1 Nw x) (pairT t x) := by
-  have hN := on_datum (n := n) Nw t p x
-  have hK := on_datum (n := n) Kp t p x
-  simp only [inst3] at hN hK
-  simp only [vertWindow, inst3, subst_buffer, subst_pairT, hN, hK, Syn.subst_var, Matrix.cons_val_zero,
+  simp only [vertWindow, inst3, subst_buffer, subst_pairT, Syn.subst_var, Matrix.cons_val_zero,
     Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons]
+  congr 1 <;> exact on_datum _ t p x
 
 /-- What is assumed at the stage `t`, for the demand `k` of the stage `t+1` and `p = D(t,k,x)`:
 the bound of the weights, the cap program and the payment of the change of centre. -/
@@ -192,9 +184,8 @@ theorem vertical_side_stage (W a : PTm 2) (Nw Kp : PTm 1) (Aw : PTm 3) (D : PR 3
     (rowsA : Γ ⊢[PRAAx] summandsBounded a (inst1 Nw x) x R one)
     (body : Γ ⊢[PRAAx] verticalStageBody W a Nw Kp Aw D R q Wn Wd t k x) :
     Γ ⊢[PRAAx] chartSide (vertWindow W a Nw Kp) (onDatum Kp) Aw D t k x := by
-  have rA := lift_bounded a (inst1 Nw x) t x R one rowsA
-  unfold chartSide
-  simp only [vert_window_at, on_datum]
+  let rA := lift_bounded a (inst1 Nw x) t x R one rowsA
+  unfold chartSide; simp only [vert_window_at, on_datum]
   exact .andI (buffer_length _ _ _ _ _) (.andI (buffer_length _ _ _ _ _)
     (.andI (vertical_half_cap_unit _ _ _ _ _ R Wn Wd _ hWd body.andE₁ rA body.andE₂.andE₁)
       (vertical_half_overlap _ _ _ _ _ _ R q Wn Wd (k+two) hR hWd hK body.andE₁ rA

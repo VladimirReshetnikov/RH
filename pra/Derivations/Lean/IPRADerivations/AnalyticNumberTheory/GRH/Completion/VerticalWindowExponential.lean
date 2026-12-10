@@ -48,17 +48,15 @@ open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
 open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalExponentialTail (scalarPrefix)
-open GaussianRationalHorner (qadd qmul positive_product)
+open GaussianRationalHorner (qadd qmul)
 open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalPolynomialExponential (scalarBody scalarSum)
-open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalReciprocal (bound_congr bounded_product)
 open GaussianRationalRoundedPower (multiplication_difference)
-open GaussianRationalSyntheticDivision (qmul_congr qadd_congr)
 open GaussianReciprocalHorner (qmul_associative)
 open GaussianScalarExponentialProductTail (rectangleCutoff actual_scalar_product_dyadic)
 open LogDerivGermOverlap (new_point_bound)
-open AnchorGermOverlap (rate_point half_rate_bound)
+open AnchorGermOverlap (half_rate_bound)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -67,19 +65,15 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- `((4+v)/8)·a = a/2 + (v/8)·a`. -/
 theorem argument_point (a v : PTm n) :
     Γ ⊢[PRAAx] qmul (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v)) a ≐
-      qadd (qmul a LogDerivGermOverlap.half) (qmul (qmul (radiusPoint one (num 8)) v) a) :=
-  (qmul_commutative _ a).eqTrans
-    ((rate_point a v).eqTrans (qadd_congr (.eqRefl _) (qmul_commutative a _)))
-
-private theorem sixteen_positive : Γ ⊢[PRAAx] le one (num 16 : PTm n) := by ipra_pos
+      qadd (qmul a LogDerivGermOverlap.half) (qmul (qmul (radiusPoint one (num 8)) v) a) := by
+  unfold LogDerivGermOverlap.half; ipra_gauss_eq
 
 /-- `|(v/8)·a| ≤ R` for `|a| ≤ R`, `|v| ≤ 1`. -/
 theorem new_argument_bound (a R v : PTm n) (ha : Γ ⊢[PRAAx] bounded a R one)
     (hv : Γ ⊢[PRAAx] bounded v one one) :
     Γ ⊢[PRAAx] bounded (qmul (qmul (radiusPoint one (num 8)) v) a) R one :=
-  bounded_radius_mono _ _ _ _ _ (positive_product _ _ sixteen_positive (le_refl one)) (le_refl one)
-    (by ipra_le!)
-    (bounded_product _ a (num 10) (num 16) R one sixteen_positive (le_refl one) (new_point_bound v hv) ha)
+  bounded_radius_mono _ _ _ _ _ (by ipra_pos) (le_refl one) (by ipra_le!)
+    (bounded_product _ a (num 10) (num 16) R one (by ipra_pos) (le_refl one) (new_point_bound v hv) ha)
 
 /-! ### The addition law at one node -/
 
