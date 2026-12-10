@@ -28,8 +28,8 @@ open_ipra
 open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero)
 open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution (exponentCoefficient)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit digit_bound)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit)
 open LeanProofs.IPRA.Probability.ProductPower (dg)
 open SourceCoefficientReductionPivotColumnRaw (raw_counts)
 open SourceCoefficientReductionPivotDigits (supported_counts trace_labels_bound_of_columns)
@@ -38,16 +38,15 @@ open SourceCoefficientReductionSemiEuler (digit_split_of_counts)
 open SourceCoefficientReductionSemiFillingSplits
   (colouredFilling coloured_column_at heightSum prefix_height_le columns_label_range rows_label_range)
 open SourceCoefficientReductionSemiLowAddress (rowsBelow labelBound)
-open TerminalBorderingSelectedLabel (pairedPrefix subst_pairedPrefix)
+open TerminalBorderingSelectedLabel (pairedPrefix)
 open TerminalFillingKronecker (label_count_at_column label_count_at)
-open TerminalFillingPolynomialMinor
-  (selectedLabelWord subst_selectedLabelWord termAddress term_address_digit)
+open TerminalFillingPolynomialMinor (selectedLabelWord termAddress term_address_digit)
 open TerminalFillingPolynomialProduct (fillingPolynomial fillingHorizon)
 
 open private selected_paired word_labels_range word_labels_layout eqb_pair_left from
   IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionSemiLowAddress
 
-open private countLabel count_term_at from
+open private count_term_at from
   IPRADerivations.Foundations.KroneckerSubstitution
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -73,12 +72,10 @@ theorem address_digit_at (E R T m w k q a : PTm n) (paired : Γ ⊢[PRAAx] paire
 
 private theorem absent_term (E R m w k a i : PTm n) (paired : Γ ⊢[PRAAx] pairedPrefix E R m)
     (hmk : Γ ⊢[PRAAx] le m k) (hi : Γ ⊢[PRAAx] lt i m) :
-    Γ ⊢[PRAAx] eqb (entry (selectedLabelWord E m w m) i) (pairT a k) ≐ zero := by
-  refine eqb_of_ne (.impI ?_)
-  have same : (entry (selectedLabelWord E m w m) i ≐ pairT a k) :: Γ ⊢[PRAAx] i ≐ k :=
-    LeanProofs.IPRA.Foundations.RuntimeAdjacentPermutationSwap.pair_second
-      ((selected_paired E R m w i paired.wk hi.wk).eqSymm.eqTrans Prf.hyp0)
-  exact .impE (Common.ne_of_lt (lt_of_lt_of_le hi hmk)).wk same
+    Γ ⊢[PRAAx] eqb (entry (selectedLabelWord E m w m) i) (pairT a k) ≐ zero :=
+  eqb_of_ne (.impI (.impE (Common.ne_of_lt (lt_of_lt_of_le hi hmk)).wk
+    (LeanProofs.IPRA.Foundations.RuntimeAdjacentPermutationSwap.pair_second
+      ((selected_paired E R m w i paired.wk hi.wk).eqSymm.eqTrans Prf.hyp0))))
 
 /-- At the radix `succ T` with `m ≤ T`, for `m ≤ k` and rows below `q`: the digit of the address of
 a word at the label `pairT a k`, `a < q`, is zero. -/
@@ -91,7 +88,7 @@ theorem address_digit_absent_at (E R T m w k q a : PTm n) (paired : Γ ⊢[PRAAx
       (word_labels_range E R m w k q paired rows) hm hl).eqTrans
     ((label_count_at (selectedLabelWord E m w m) (succ T) m (labelBound q m k) (pairT a k) hl).eqTrans
       (sum_zero_of_bounded _ _ _ ?_))
-  ipra_enter [hi] with [paired, hmk] using [subst_pairedPrefix, subst_selectedLabelWord, subst_pairT]
+  ipra_enter [hi] with [paired, hmk]
   exact (count_term_at _ _ _ (var 0)).eqTrans (absent_term _ _ _ _ _ _ (var 0) paired hmk hi)
 
 /-- At a split `i` of a degree `x` with a nonzero coefficient of the prefix of `d` columns at `i`
@@ -106,14 +103,13 @@ theorem split_digit_at (F Rw Rc κs q D T k d a x i : PTm n)
       (columnDegree (entry F d) (succ T)) (monus x i) ≐ qzero)) :
     Γ ⊢[PRAAx] dg (succ T) (pairT a k) x ≐ dg (succ T) (pairT a k) i + dg (succ T) (pairT a k) (monus x i) := by
   have col := coloured_column_at F Rw Rc κs q D d layout hd
-  have range := trace_labels_bound_of_columns F (succ T) d i (labelBound q T k)
-    (columns_label_range F Rw Rc κs q D T k d layout heights (le_of_lt hd))
-  have rep₁ := supported_counts F d i (labelBound q T k) T hP range
+  have rep₁ := supported_counts F d i (labelBound q T k) T hP
+    (trace_labels_bound_of_columns F (succ T) d i (labelBound q T k)
+      (columns_label_range F Rw Rc κs q D T k d layout heights (le_of_lt hd)))
   have rep₂ := raw_counts (fstT (entry F d)) (entry Rw d) (sndT (entry F d)) T (labelBound q T k) (monus x i)
     col.andE₁ (rows_label_range F Rw Rc κs q D T k d layout heights hd) hQ
-  have total := le_congr (congrAdd rep₁.andE₂ rep₂.andE₂).eqSymm (.eqRefl T)
-    (prefix_height_le F D T d heights hd)
-  exact digit_split_of_counts _ _ T (labelBound q T k) (pairT a k) x i hi
-    rep₁.andE₁ rep₂.andE₁ total (label_below_bound q T k a ha)
+  exact digit_split_of_counts _ _ T (labelBound q T k) (pairT a k) x i hi rep₁.andE₁ rep₂.andE₁
+    (le_congr (congrAdd rep₁.andE₂ rep₂.andE₂).eqSymm (.eqRefl T) (prefix_height_le F D T d heights hd))
+    (label_below_bound q T k a ha)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionUniqueDigits

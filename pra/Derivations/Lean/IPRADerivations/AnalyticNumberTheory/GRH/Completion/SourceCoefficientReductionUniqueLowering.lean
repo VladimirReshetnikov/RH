@@ -46,16 +46,15 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionUni
 open_ipra
 open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qmul subst_qzero canonical qmul_canonical)
+open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qmul canonical qmul_canonical)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qone qmul_congr qmul_zero_left qmul_zero_right)
-open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution
-  (exponentCoefficient subst_exponentCoefficient exponent_inside)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
+open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution (exponentCoefficient exponent_inside)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode)
 open LeanProofs.IPRA.Probability.ProductPower (dg)
 open LeanProofs.IPRA.Signum (sg)
-open SourceCoefficientReductionSemiEuler (digitScalar eulerCoefficient subst_eulerCoefficient)
-open SourceCoefficientReductionSignedScalar (signed subst_signed signed_congr_parts signed_zero signed_one)
-open SourceCoefficientReductionUniqueDigitMoves (moveShift subst_moveShift)
+open SourceCoefficientReductionSemiEuler (eulerCoefficient)
+open SourceCoefficientReductionSignedScalar (signed signed_congr_parts signed_zero signed_one)
+open SourceCoefficientReductionUniqueDigitMoves (moveShift)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -65,8 +64,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 `d` contains the variable `x_{a,k+1}`. -/
 def loweringBit (b Rc τ k d a : PTm n) : PTm n := eqb (entry Rc a) τ * sg (dg b (pairT a (succ k)) d)
 
-ipra_subst loweringBit [PTm.subst_mul, subst_eqb, subst_entry, PTm.subst_monus, dg, pw, subst_ap2, subst_pairT,
-  ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+ipra_subst loweringBit
 
 /-- The summand of the row `a` of the coefficient of degree `d` of the lowering operator applied to
 the buffer `C` of horizon `N`. -/
@@ -74,16 +72,14 @@ def loweringTerm (C N b Rc τ k d a : PTm n) : PTm n :=
   qmul (signed (loweringBit b Rc τ k d a) zero)
     (eulerCoefficient C N b (pairT a k) (monus d (moveShift b (pairT a k) (pairT a (succ k)))))
 
-ipra_subst loweringTerm [GaussianRationalHorner.subst_qmul, subst_signed, subst_loweringBit,
-  subst_eulerCoefficient, subst_moveShift, PTm.subst_monus, subst_pairT, ConciseIPRA.PTm.subst_succ,
-  ConciseIPRA.PTm.subst_zero]
+ipra_subst loweringTerm
 
 theorem lowering_term_congr {C C' N N' b b' Rc Rc' τ τ' k k' d d' a a' : PTm n} (hC : Γ ⊢[PRAAx] C ≐ C')
     (hN : Γ ⊢[PRAAx] N ≐ N') (hb : Γ ⊢[PRAAx] b ≐ b') (hR : Γ ⊢[PRAAx] Rc ≐ Rc') (hτ : Γ ⊢[PRAAx] τ ≐ τ')
     (hk : Γ ⊢[PRAAx] k ≐ k') (hd : Γ ⊢[PRAAx] d ≐ d') (ha : Γ ⊢[PRAAx] a ≐ a') :
     Γ ⊢[PRAAx] loweringTerm C N b Rc τ k d a ≐ loweringTerm C' N' b' Rc' τ' k' d' a' := by
   ipra_congr (loweringTerm (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) : PTm 8)
-    with [hC, hN, hb, hR, hτ, hk, hd, ha] using [subst_loweringTerm]
+    with [hC, hN, hb, hR, hτ, hk, hd, ha]
 
 /-- The summand of a row of another colour is zero. -/
 theorem lowering_term_other_colour (C N b Rc τ k d a : PTm n) (h : Γ ⊢[PRAAx] neg (entry Rc a ≐ τ)) :
@@ -127,7 +123,7 @@ theorem lowering_term_null (C N b Rc τ k d a : PTm n)
 def loweringData (C N b Rc τ k d : PTm n) : PTm n :=
   pairT C (pairT N (pairT b (pairT Rc (pairT τ (pairT k d)))))
 
-ipra_subst loweringData [subst_pairT]
+ipra_subst loweringData
 
 /-- The summand program of `loweringSum`. -/
 def loweringBody : PTm 2 :=
@@ -137,8 +133,7 @@ def loweringBody : PTm 2 :=
 
 theorem lowering_body_at (C N b Rc τ k d a : PTm n) :
     Γ ⊢[PRAAx] inst2 loweringBody a (loweringData C N b Rc τ k d) ≐ loweringTerm C N b Rc τ k d a := by
-  simp only [loweringBody, loweringData, inst2, subst_loweringTerm, subst_fstT, subst_sndT, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one]
+  simp [loweringBody, loweringData, inst2]
   have t1 := snd_pair (Γ := Γ) C (pairT N (pairT b (pairT Rc (pairT τ (pairT k d)))))
   have t2 := t1.sndE
   have t3 := t2.sndE
@@ -152,13 +147,12 @@ over the rows below `q`, applied to the buffer `C` of horizon `N`. -/
 def loweringSum (C N b Rc τ k q d : PTm n) : PTm n :=
   GaussianRationalFiniteSum.sum loweringBody q (loweringData C N b Rc τ k d)
 
-ipra_subst loweringSum [GaussianRationalFiniteSum.subst_sum, subst_loweringData]
+ipra_subst loweringSum
 
 theorem lowering_sum_congr (C N b Rc τ k q : PTm n) {d d' : PTm n} (h : Γ ⊢[PRAAx] d ≐ d') :
     Γ ⊢[PRAAx] loweringSum C N b Rc τ k q d ≐ loweringSum C N b Rc τ k q d' := by
   ipra_congr (loweringSum (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) : PTm 8)
     with [.eqRefl C, .eqRefl N, .eqRefl b, .eqRefl Rc, .eqRefl τ, .eqRefl k, .eqRefl q, h]
-    using [subst_loweringSum]
 
 /-! ## The buffer of the image -/
 
@@ -166,7 +160,7 @@ theorem lowering_sum_congr (C N b Rc τ k q : PTm n) {d d' : PTm n} (h : Γ ⊢[
 def loweredData (C N L b Rc τ k q : PTm n) : PTm n :=
   pairT C (pairT N (pairT L (pairT b (pairT Rc (pairT τ (pairT k q))))))
 
-ipra_subst loweredData [subst_pairT]
+ipra_subst loweredData
 
 /-- The entry program of `loweredRow`: the entry `j` is the coefficient of degree `L - j`. -/
 def loweredBody : PTm 2 :=
@@ -179,12 +173,11 @@ def loweredBody : PTm 2 :=
 def loweredRow (C N L b Rc τ k q : PTm n) : PTm n :=
   sequence loweredBody (succ L) (loweredData C N L b Rc τ k q)
 
-ipra_subst loweredRow [subst_sequence, subst_loweredData, ConciseIPRA.PTm.subst_succ]
+ipra_subst loweredRow
 
 theorem lowered_body_at (C N L b Rc τ k q j : PTm n) :
     Γ ⊢[PRAAx] inst2 loweredBody j (loweredData C N L b Rc τ k q) ≐ loweringSum C N b Rc τ k q (monus L j) := by
-  simp only [loweredBody, loweredData, inst2, subst_loweringSum, subst_fstT, subst_sndT, PTm.subst_monus,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
+  simp [loweredBody, loweredData, inst2]
   have t1 := snd_pair (Γ := Γ) C (pairT N (pairT L (pairT b (pairT Rc (pairT τ (pairT k q))))))
   have t2 := t1.sndE
   have t3 := t2.sndE
@@ -194,14 +187,13 @@ theorem lowered_body_at (C N L b Rc τ k q j : PTm n) :
   ipra_congr (loweringSum (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (monus (var 7) (var 8)) : PTm 9)
     with [fst_pair C (pairT N (pairT L (pairT b (pairT Rc (pairT τ (pairT k q)))))), t1.fstE, t3.fstE, t4.fstE,
       t5.fstE, t6.fstE, t6.sndE, t2.fstE, .eqRefl j]
-    using [subst_loweringSum, PTm.subst_monus]
 
 /-- The coefficient of degree `e ≤ L` of `loweredRow` is the lowering sum at `e`. -/
 theorem lowered_row_inside (C N L b Rc τ k q e : PTm n) (he : Γ ⊢[PRAAx] le e L) :
-    Γ ⊢[PRAAx] exponentCoefficient (loweredRow C N L b Rc τ k q) L e ≐ loweringSum C N b Rc τ k q e := by
-  have h := Order.lt_succ_of_le (Common.monus_le_self (Γ := Γ) L e)
-  exact (exponent_inside _ _ _ he).eqTrans
-    ((sequence_decode loweredBody h (x := loweredData C N L b Rc τ k q)).eqTrans
+    Γ ⊢[PRAAx] exponentCoefficient (loweredRow C N L b Rc τ k q) L e ≐ loweringSum C N b Rc τ k q e :=
+  (exponent_inside _ _ _ he).eqTrans
+    ((sequence_decode loweredBody (Order.lt_succ_of_le (Common.monus_le_self (Γ := Γ) L e))
+        (x := loweredData C N L b Rc τ k q)).eqTrans
       ((lowered_body_at C N L b Rc τ k q _).eqTrans
         (lowering_sum_congr C N b Rc τ k q (Common.monus_monus_of_le he))))
 

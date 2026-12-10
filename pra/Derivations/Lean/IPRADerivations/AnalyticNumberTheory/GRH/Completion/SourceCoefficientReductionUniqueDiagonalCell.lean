@@ -29,13 +29,13 @@ open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qadd qmul canonical qmul_canonical)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision
-  (qone qzero_canonical qadd_congr qmul_congr qmul_zero_left qmul_zero_right qzero_add)
+  (qone qadd_congr qmul_congr qmul_zero_left qmul_zero_right)
 open LeanProofs.IPRA.Analysis.GaussianReciprocalHorner (qmul_associative)
 open LeanProofs.IPRA.Analysis.GaussianRationalRowElimination (distribute_right)
-open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution (exponentCoefficient subst_exponentCoefficient)
+open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution (exponentCoefficient)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Probability.ProductPower (dg)
-open SourceCoefficientReductionSemiEuler (digitScalar digit_congr eulerCoefficient euler_coefficient_congr)
+open SourceCoefficientReductionSemiEuler (digit_congr eulerCoefficient euler_coefficient_congr)
 open SourceCoefficientReductionSignedScalar
   (signed signed_congr_parts signed_zero signed_one signed_mul signed_add)
 open SourceCoefficientReductionUniqueDigitMoves
@@ -72,7 +72,6 @@ private theorem zero_scaled (p V : PTm n) (h : Γ ⊢[PRAAx] p ≐ zero) :
 private theorem coefficient_congr (C N : PTm n) {e e' : PTm n} (h : Γ ⊢[PRAAx] e ≐ e') :
     Γ ⊢[PRAAx] exponentCoefficient C N e ≐ exponentCoefficient C N e' := by
   ipra_congr (exponentCoefficient (var 0) (var 1) (var 2) : PTm 3) with [.eqRefl C, .eqRefl N, h]
-    using [subst_exponentCoefficient]
 
 section Diagonal
 
@@ -98,27 +97,25 @@ theorem ef_diagonal (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (hc : Γ ⊢[PRAAx]
       qmul (signed (succ (dg b (pairT a (succ k)) d) * dg b (pairT a k) d) zero) (exponentCoefficient Y N d) := by
   have back : Γ ⊢[PRAAx] monus (d + shiftOf b k a) (shiftOf b k a) ≐ d := add_monus _ _
   refine .orE (eq_or_ne (exponentCoefficient Y N d) qzero) ?_ ?_
-  · have hV : (exponentCoefficient Y N d ≐ qzero) :: Γ ⊢[PRAAx] exponentCoefficient Y N d ≐ qzero := Prf.hyp0
+  · ipra_branch hV with [back]
     exact (ef_dead Y N b Rc τ k d a
-        (lowering_term_null Y N b Rc τ k _ a ((coefficient_congr Y N back.wk).eqTrans hV))).eqTrans
+        (lowering_term_null Y N b Rc τ k _ a ((coefficient_congr Y N back).eqTrans hV))).eqTrans
       ((qmul_congr (.eqRefl _) hV).eqTrans (qmul_zero_right _)).eqSymm
-  · have free : neg (exponentCoefficient Y N d ≐ qzero) :: Γ ⊢[PRAAx]
-        lt (succ (dg b (pairT a k) d)) b ⋏ lt (succ (dg b (pairT a (succ k)) d)) b :=
-      Prf.impE bound.wk Prf.hyp0
+  · ipra_branch hlive with [hb, hc, bound, back]
+    have free := Prf.impE bound hlive
     refine .orE (lt_or_le zero (dg b (pairT a k) d)) ?_ ?_
-    · have hα : lt zero (dg b (pairT a k) d) :: neg (exponentCoefficient Y N d ≐ qzero) :: Γ ⊢[PRAAx]
-          lt zero (dg b (pairT a k) d) := Prf.hyp0
-      have top := plus_move_hi b (pairT a k) (pairT a (succ k)) d hb.wk.wk (label_lt a k) hα free.andE₂.wk
+    · ipra_branch hα with [hb, hc, back, free]
+      have top := plus_move_hi b (pairT a k) (pairT a (succ k)) d hb (label_lt a k) hα free.andE₂
       have present := lt_congr (.eqRefl zero) top.eqSymm (Order.lt_succ_of_le (zero_le _))
-      have term := (lowering_term_live Y N b Rc τ k (d + shiftOf b k a) a hc.wk.wk present).eqTrans
-        (euler_coefficient_congr Y N b (pairT a k) back.wk.wk)
-      exact (qmul_congr (colour_unit Rc τ a hc).wk.wk
+      have term := (lowering_term_live Y N b Rc τ k (d + shiftOf b k a) a hc present).eqTrans
+        (euler_coefficient_congr Y N b (pairT a k) back)
+      exact (qmul_congr (colour_unit Rc τ a hc)
           (qmul_congr (signed_congr_parts top (.eqRefl zero)) term)).eqTrans
         ((one_left _ (qmul_canonical _ _)).eqTrans (scaled _ _ _))
-    · have h0 : le (dg b (pairT a k) d) zero :: neg (exponentCoefficient Y N d ≐ qzero) :: Γ ⊢[PRAAx]
-          dg b (pairT a k) d ≐ zero := le_antisymm Prf.hyp0 (zero_le _)
+    · ipra_branch hle with [back]
+      have h0 := le_antisymm hle (zero_le _)
       exact (ef_dead Y N b Rc τ k d a
-          (lowering_term_digit_zero Y N b Rc τ k _ a ((digit_congr b (pairT a k) back.wk.wk).eqTrans h0))).eqTrans
+          (lowering_term_digit_zero Y N b Rc τ k _ a ((digit_congr b (pairT a k) back).eqTrans h0))).eqTrans
         (zero_scaled _ _ ((congrMul (.eqRefl _) h0).eqTrans (mul_zero _))).eqSymm
 
 /-- For a row of the colour `τ`, the diagonal cell of `F (E Y)` is `(α + 1) · β · Y[d]`. -/
@@ -128,32 +125,30 @@ theorem fe_diagonal (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (hc : Γ ⊢[PRAAx]
     Γ ⊢[PRAAx] feCell Y N b Rc τ k d a a ≐
       qmul (signed (succ (dg b (pairT a k) d) * dg b (pairT a (succ k)) d) zero) (exponentCoefficient Y N d) := by
   refine .orE (lt_or_le zero (dg b (pairT a (succ k)) d)) ?_ ?_
-  · have hβ : lt zero (dg b (pairT a (succ k)) d) :: Γ ⊢[PRAAx] lt zero (dg b (pairT a (succ k)) d) := Prf.hyp0
-    have forth := minus_plus b (pairT a k) (pairT a (succ k)) d hb.wk hβ
+  · ipra_branch hβ with [hb, hc, bound]
+    have forth := minus_plus b (pairT a k) (pairT a (succ k)) d hb hβ
     have raised : lt zero (dg b (pairT a (succ k)) d) :: Γ ⊢[PRAAx]
         raiseTerm Y N b Rc τ k (monus d (shiftOf b k a)) a ≐ eulerCoefficient Y N b (pairT a (succ k)) d :=
-      (qmul_congr (colour_unit Rc τ a hc).wk (euler_coefficient_congr Y N b (pairT a (succ k)) forth)).eqTrans
+      (qmul_congr (colour_unit Rc τ a hc) (euler_coefficient_congr Y N b (pairT a (succ k)) forth)).eqTrans
         (one_left _ (qmul_canonical _ _))
     refine .orE (eq_or_ne (exponentCoefficient Y N d) qzero) ?_ ?_
-    · have hV : (exponentCoefficient Y N d ≐ qzero) :: lt zero (dg b (pairT a (succ k)) d) :: Γ ⊢[PRAAx]
-          exponentCoefficient Y N d ≐ qzero := Prf.hyp0
+    · ipra_branch hV with [raised]
       exact (fe_dead Y N b Rc τ k d a
-          (raised.wk.eqTrans ((qmul_congr (.eqRefl _) hV).eqTrans (qmul_zero_right _)))).eqTrans
+          (raised.eqTrans ((qmul_congr (.eqRefl _) hV).eqTrans (qmul_zero_right _)))).eqTrans
         ((qmul_congr (.eqRefl _) hV).eqTrans (qmul_zero_right _)).eqSymm
-    · have free : neg (exponentCoefficient Y N d ≐ qzero) :: lt zero (dg b (pairT a (succ k)) d) :: Γ ⊢[PRAAx]
-          lt (succ (dg b (pairT a k) d)) b ⋏ lt (succ (dg b (pairT a (succ k)) d)) b :=
-        Prf.impE bound.wk.wk Prf.hyp0
-      have low := minus_move_lo b (pairT a k) (pairT a (succ k)) d hb.wk.wk (label_lt a k) hβ.wk free.andE₁
+    · ipra_branch hlive with [hb, hc, bound, hβ, raised]
+      have free := Prf.impE bound hlive
+      have low := minus_move_lo b (pairT a k) (pairT a (succ k)) d hb (label_lt a k) hβ free.andE₁
       have bit : neg (exponentCoefficient Y N d ≐ qzero) :: lt zero (dg b (pairT a (succ k)) d) :: Γ ⊢[PRAAx]
           loweringBit b Rc τ k d a ≐ one :=
-        (congrMul (eqb_of_eq hc.wk.wk)
-          ((Common.congrSg ((eq_add_of_le hβ.wk).eqTrans (succ_add _ _))).eqTrans (Signum.sg_succ _))).eqTrans
+        (congrMul (eqb_of_eq hc)
+          ((Common.congrSg ((eq_add_of_le hβ).eqTrans (succ_add _ _))).eqTrans (Signum.sg_succ _))).eqTrans
           (one_mul one)
       exact (qmul_congr ((signed_congr_parts bit (.eqRefl zero)).eqTrans signed_one)
-          (qmul_congr (signed_congr_parts low (.eqRefl zero)) raised.wk)).eqTrans
+          (qmul_congr (signed_congr_parts low (.eqRefl zero)) raised)).eqTrans
         ((one_left _ (qmul_canonical _ _)).eqTrans (scaled _ _ _))
-  · have h0 : le (dg b (pairT a (succ k)) d) zero :: Γ ⊢[PRAAx] dg b (pairT a (succ k)) d ≐ zero :=
-      le_antisymm Prf.hyp0 (zero_le _)
+  · ipra_branch hle
+    have h0 := le_antisymm hle (zero_le _)
     exact (zero_scaled _ _
         ((congrMul (.eqRefl (eqb (entry Rc a) τ)) ((Common.congrSg h0).eqTrans Signum.sg_zero)).eqTrans
           (mul_zero _))).eqTrans
@@ -183,14 +178,14 @@ theorem diagonal_cells (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
       qadd (feCell Y N b Rc τ k d a a)
         (qmul (signed (eqb (entry Rc a) τ * dg b (pairT a k) d) zero) (exponentCoefficient Y N d)) := by
   refine .orE (eq_or_ne (entry Rc a) τ) ?_ (other_colour Y N b Rc τ k d a Prf.hyp0)
-  have hc : (entry Rc a ≐ τ) :: Γ ⊢[PRAAx] entry Rc a ≐ τ := Prf.hyp0
-  have bound' := Prf.impE bound.wk hc
+  ipra_branch hc with [hb, bound]
+  have bound' := Prf.impE bound hc
   have unit (x : PTm n) : (entry Rc a ≐ τ) :: Γ ⊢[PRAAx] signed (eqb (entry Rc a) τ * x) zero ≐ signed x zero :=
     signed_congr_parts ((congrMul (eqb_of_eq hc) (.eqRefl x)).eqTrans (one_mul x)) (.eqRefl zero)
-  have left := (qadd_congr (ef_diagonal Y N b Rc τ k d a hb.wk hc bound')
+  have left := (qadd_congr (ef_diagonal Y N b Rc τ k d a hb hc bound')
     (qmul_congr (unit (dg b (pairT a (succ k)) d)) (.eqRefl (exponentCoefficient Y N d)))).eqTrans
     (scaled_add _ _ _)
-  have right := (qadd_congr (fe_diagonal Y N b Rc τ k d a hb.wk hc bound')
+  have right := (qadd_congr (fe_diagonal Y N b Rc τ k d a hb hc bound')
     (qmul_congr (unit (dg b (pairT a k) d)) (.eqRefl (exponentCoefficient Y N d)))).eqTrans (scaled_add _ _ _)
   exact left.eqTrans ((qmul_congr (signed_congr_parts (by ipra_ring) (.eqRefl zero)) (.eqRefl _)).eqTrans right.eqSymm)
 

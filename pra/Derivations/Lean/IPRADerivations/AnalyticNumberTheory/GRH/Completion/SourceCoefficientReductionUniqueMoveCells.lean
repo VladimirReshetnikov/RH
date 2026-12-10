@@ -40,18 +40,16 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionUni
 open_ipra
 open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qmul subst_qzero)
+open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qmul)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left qmul_zero_right)
 open LeanProofs.IPRA.Analysis.GaussianReciprocalHorner (qmul_associative)
 open LeanProofs.IPRA.Analysis.GaussianRationalPowerAlgebra (qmul_commutative)
-open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution (exponentCoefficient subst_exponentCoefficient)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution (exponentCoefficient)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.RuntimeAdjacentPermutationSwap (pair_first)
 open LeanProofs.IPRA.Probability.ProductPower (dg)
-open LeanProofs.IPRA.Signum (sg)
-open SourceCoefficientReductionSemiEuler
-  (digitScalar subst_digitScalar digit_congr digit_scalar_congr eulerCoefficient subst_eulerCoefficient)
-open SourceCoefficientReductionSignedScalar (signed subst_signed signed_congr_parts signed_zero)
+open SourceCoefficientReductionSemiEuler (digitScalar digit_congr digit_scalar_congr eulerCoefficient)
+open SourceCoefficientReductionSignedScalar (signed signed_congr_parts signed_zero)
 open SourceCoefficientReductionUniqueDigitMoves
 open SourceCoefficientReductionUniqueLowering
 
@@ -81,15 +79,9 @@ def feCell (Y N b Rc τ k d a' a : PTm n) : PTm n :=
     (qmul (digitScalar b (pairT a' k) (monus d (shiftOf b k a')))
       (raiseTerm Y N b Rc τ k (monus d (shiftOf b k a')) a))
 
-ipra_subst raiseTerm [GaussianRationalHorner.subst_qmul, subst_signed, subst_eqb, subst_entry,
-  subst_eulerCoefficient, subst_moveShift, PTm.subst_add, subst_pairT, ConciseIPRA.PTm.subst_succ,
-  ConciseIPRA.PTm.subst_zero]
-ipra_subst efCell [GaussianRationalHorner.subst_qmul, subst_signed, subst_eqb, subst_entry, subst_digitScalar,
-  subst_loweringTerm, subst_moveShift, PTm.subst_add, subst_pairT, ConciseIPRA.PTm.subst_succ,
-  ConciseIPRA.PTm.subst_zero]
-ipra_subst feCell [GaussianRationalHorner.subst_qmul, subst_signed, subst_loweringBit, subst_digitScalar,
-  subst_raiseTerm, subst_moveShift, PTm.subst_monus, subst_pairT, ConciseIPRA.PTm.subst_succ,
-  ConciseIPRA.PTm.subst_zero]
+ipra_subst raiseTerm
+ipra_subst efCell
+ipra_subst feCell
 
 /-! ## Elementary facts -/
 
@@ -109,10 +101,17 @@ private theorem scalar_zero (b l e : PTm n) (h : Γ ⊢[PRAAx] dg b l e ≐ zero
     Γ ⊢[PRAAx] digitScalar b l e ≐ qzero :=
   (signed_congr_parts h (.eqRefl zero)).eqTrans signed_zero
 
+private theorem zero_mid_left {A B C : PTm n} (h : Γ ⊢[PRAAx] B ≐ qzero) :
+    Γ ⊢[PRAAx] qmul A (qmul B C) ≐ qzero :=
+  (qmul_congr (.eqRefl A) ((qmul_congr h (.eqRefl C)).eqTrans (qmul_zero_left C))).eqTrans (qmul_zero_right A)
+
+private theorem zero_mid_right {A B C : PTm n} (h : Γ ⊢[PRAAx] C ≐ qzero) :
+    Γ ⊢[PRAAx] qmul A (qmul B C) ≐ qzero :=
+  (qmul_congr (.eqRefl A) ((qmul_congr (.eqRefl B) h).eqTrans (qmul_zero_right B))).eqTrans (qmul_zero_right A)
+
 private theorem coefficient_congr (C N : PTm n) {e e' : PTm n} (h : Γ ⊢[PRAAx] e ≐ e') :
     Γ ⊢[PRAAx] exponentCoefficient C N e ≐ exponentCoefficient C N e' := by
   ipra_congr (exponentCoefficient (var 0) (var 1) (var 2) : PTm 3) with [.eqRefl C, .eqRefl N, h]
-    using [subst_exponentCoefficient]
 
 /-- The labels of two different rows are different. -/
 theorem label_ne (x y u v : PTm n) (h : Γ ⊢[PRAAx] neg (x ≐ y)) : Γ ⊢[PRAAx] neg (pairT x u ≐ pairT y v) :=
@@ -129,8 +128,7 @@ theorem shift_commute (d s s' : PTm n) (h : Γ ⊢[PRAAx] le s' d) :
 theorem lowering_term_digit_zero (C N b Rc τ k d a : PTm n)
     (h : Γ ⊢[PRAAx] dg b (pairT a k) (monus d (shiftOf b k a)) ≐ zero) :
     Γ ⊢[PRAAx] loweringTerm C N b Rc τ k d a ≐ qzero :=
-  (qmul_congr (.eqRefl _) ((qmul_congr (scalar_zero b _ _ h) (.eqRefl _)).eqTrans (qmul_zero_left _))).eqTrans
-    (qmul_zero_right _)
+  zero_mid_left (scalar_zero b _ _ h)
 
 section Cells
 
@@ -140,32 +138,29 @@ variable (Y N b Rc τ k d a a' : PTm n)
 
 private theorem ef_zero_of_outer (h : Γ ⊢[PRAAx] dg b (pairT a (succ k)) (d + shiftOf b k a) ≐ zero) :
     Γ ⊢[PRAAx] efCell Y N b Rc τ k d a a' ≐ qzero :=
-  (qmul_congr (.eqRefl _) ((qmul_congr (scalar_zero b _ _ h) (.eqRefl _)).eqTrans (qmul_zero_left _))).eqTrans
-    (qmul_zero_right _)
+  zero_mid_left (scalar_zero b _ _ h)
 
 private theorem ef_zero_of_term (h : Γ ⊢[PRAAx] loweringTerm Y N b Rc τ k (d + shiftOf b k a) a' ≐ qzero) :
     Γ ⊢[PRAAx] efCell Y N b Rc τ k d a a' ≐ qzero :=
-  (qmul_congr (.eqRefl _) ((qmul_congr (.eqRefl _) h).eqTrans (qmul_zero_right _))).eqTrans (qmul_zero_right _)
+  zero_mid_right h
 
 private theorem fe_zero_of_digit (h : Γ ⊢[PRAAx] dg b (pairT a' k) (monus d (shiftOf b k a')) ≐ zero) :
     Γ ⊢[PRAAx] feCell Y N b Rc τ k d a' a ≐ qzero :=
-  (qmul_congr (.eqRefl _) ((qmul_congr (scalar_zero b _ _ h) (.eqRefl _)).eqTrans (qmul_zero_left _))).eqTrans
-    (qmul_zero_right _)
+  zero_mid_left (scalar_zero b _ _ h)
 
 private theorem fe_zero_of_term (h : Γ ⊢[PRAAx] raiseTerm Y N b Rc τ k (monus d (shiftOf b k a')) a ≐ qzero) :
     Γ ⊢[PRAAx] feCell Y N b Rc τ k d a' a ≐ qzero :=
-  (qmul_congr (.eqRefl _) ((qmul_congr (.eqRefl _) h).eqTrans (qmul_zero_right _))).eqTrans (qmul_zero_right _)
+  zero_mid_right h
 
 private theorem raise_zero_of_digit (x : PTm n)
     (h : Γ ⊢[PRAAx] dg b (pairT a (succ k)) (x + shiftOf b k a) ≐ zero) :
     Γ ⊢[PRAAx] raiseTerm Y N b Rc τ k x a ≐ qzero :=
-  (qmul_congr (.eqRefl _) ((qmul_congr (scalar_zero b _ _ h) (.eqRefl _)).eqTrans (qmul_zero_left _))).eqTrans
-    (qmul_zero_right _)
+  zero_mid_left (scalar_zero b _ _ h)
 
 private theorem raise_zero_of_value (x : PTm n)
     (h : Γ ⊢[PRAAx] exponentCoefficient Y N (x + shiftOf b k a) ≐ qzero) :
     Γ ⊢[PRAAx] raiseTerm Y N b Rc τ k x a ≐ qzero :=
-  (qmul_congr (.eqRefl _) ((qmul_congr (.eqRefl _) h).eqTrans (qmul_zero_right _))).eqTrans (qmul_zero_right _)
+  zero_mid_right h
 
 /-- A coefficient at a degree with the digit `b - 1` at the label `pairT a k` is zero, under the
 bound on the support. -/
@@ -183,17 +178,16 @@ private theorem ef_zero_borrow (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (hne : �
       lt (succ (dg b (pairT a k) (monus (d + shiftOf b k a) (shiftOf b k a')))) b)
     (h : Γ ⊢[PRAAx] dg b (pairT a k) d ≐ zero) : Γ ⊢[PRAAx] efCell Y N b Rc τ k d a a' ≐ qzero := by
   have full := plus_move_borrow b (pairT a k) (pairT a (succ k)) d hb (label_lt a k) h
-  refine ef_zero_of_term Y N b Rc τ k d a a' ?_
-  refine .orE (lt_or_le zero (dg b (pairT a' (succ k)) (d + shiftOf b k a))) ?_ ?_
-  · have present : lt zero (dg b (pairT a' (succ k)) (d + shiftOf b k a)) :: Γ ⊢[PRAAx]
-        lt zero (dg b (pairT a' (succ k)) (d + shiftOf b k a)) := Prf.hyp0
-    refine .orE (lt_or_eq_of_le (digit_lt b (pairT a' k) (d + shiftOf b k a) hb.wk)) ?_ ?_
-    · have keep := minus_move_other b (pairT a' k) (pairT a' (succ k)) (d + shiftOf b k a) (pairT a k) hb.wk.wk
-        (label_lt a' k) present.wk Prf.hyp0 (label_ne a a' k k hne.wk.wk) (label_ne a a' k (succ k) hne.wk.wk)
+  refine ef_zero_of_term Y N b Rc τ k d a a'
+    (.orE (lt_or_le zero (dg b (pairT a' (succ k)) (d + shiftOf b k a))) ?_ ?_)
+  · ipra_branch present with [hb, hne, bound, full]
+    refine .orE (lt_or_eq_of_le (digit_lt b (pairT a' k) (d + shiftOf b k a) hb)) ?_ ?_
+    · have keep := minus_move_other b (pairT a' k) (pairT a' (succ k)) (d + shiftOf b k a) (pairT a k) hb.wk
+        (label_lt a' k) present.wk Prf.hyp0 (label_ne a a' k k hne.wk) (label_ne a a' k (succ k) hne.wk)
       exact lowering_term_null Y N b Rc τ k _ a'
-        (value_zero_of_full Y N b k a _ bound.wk.wk ((congrSucc keep).eqTrans full.wk.wk))
+        (value_zero_of_full Y N b k a _ bound.wk ((congrSucc keep).eqTrans full.wk))
     · exact lowering_term_digit_zero Y N b Rc τ k _ a'
-        (minus_move_carry b (pairT a' k) (pairT a' (succ k)) (d + shiftOf b k a) hb.wk.wk (label_lt a' k)
+        (minus_move_carry b (pairT a' k) (pairT a' (succ k)) (d + shiftOf b k a) hb.wk (label_lt a' k)
           present.wk Prf.hyp0)
   · exact lowering_term_absent Y N b Rc τ k _ a' (le_antisymm Prf.hyp0 (zero_le _))
 
@@ -324,17 +318,11 @@ theorem cells_agree_of_legit (hα : Γ ⊢[PRAAx] lt zero (dg b (pairT a k) d))
         (minus_move_lo b (pairT a' k) (pairT a' (succ k)) d hb (label_lt a' k) hβ' hα').eqSymm)
   have bit : Γ ⊢[PRAAx] loweringBit b Rc τ k (d + shiftOf b k a) a' ≐ loweringBit b Rc τ k d a' :=
     congrMul (.eqRefl (eqb (entry Rc a') τ)) (Common.congrSg e1)
-  have aligned : Γ ⊢[PRAAx] efCell Y N b Rc τ k d a a' ≐
-      qmul (signed (eqb (entry Rc a) τ) zero)
-        (qmul (digitScalar b (pairT a (succ k)) (monus d (shiftOf b k a') + shiftOf b k a))
-          (qmul (signed (loweringBit b Rc τ k d a') zero)
-            (qmul (digitScalar b (pairT a' k) (monus d (shiftOf b k a')))
-              (exponentCoefficient Y N (monus d (shiftOf b k a') + shiftOf b k a))))) :=
-    qmul_congr (.eqRefl _)
+  exact (qmul_congr (.eqRefl _)
       (qmul_congr (signed_congr_parts outer (.eqRefl zero))
         (qmul_congr (signed_congr_parts bit (.eqRefl zero))
-          (qmul_congr (signed_congr_parts inner (.eqRefl zero)) (coefficient_congr Y N degree))))
-  exact aligned.eqTrans (exchange _ _ _ _ _)
+          (qmul_congr (signed_congr_parts inner (.eqRefl zero)) (coefficient_congr Y N degree))))).eqTrans
+    (exchange _ _ _ _ _)
 
 /-- A nonzero cell of `E (F Y)` is equal to the cell of `F (E Y)`. -/
 private theorem ef_live_agree
@@ -387,11 +375,11 @@ theorem cells_commute
       lt (succ (dg b (pairT a k) (monus (d + shiftOf b k a) (shiftOf b k a')))) b)
     (bound₂ : Γ ⊢[PRAAx] neg (exponentCoefficient Y N (monus d (shiftOf b k a') + shiftOf b k a) ≐ qzero) ⟶
       lt (succ (dg b (pairT a k) (monus d (shiftOf b k a') + shiftOf b k a))) b) :
-    Γ ⊢[PRAAx] efCell Y N b Rc τ k d a a' ≐ feCell Y N b Rc τ k d a' a := by
-  refine .orE (eq_or_ne (efCell Y N b Rc τ k d a a') qzero) ?_
+    Γ ⊢[PRAAx] efCell Y N b Rc τ k d a a' ≐ feCell Y N b Rc τ k d a' a :=
+  .orE (eq_or_ne (efCell Y N b Rc τ k d a a') qzero)
+    (.orE (eq_or_ne (feCell Y N b Rc τ k d a' a) qzero) (Prf.hyp1.eqTrans Prf.hyp0.eqSymm)
+      (fe_live_agree Y N b Rc τ k d a a' hb.wk.wk hne.wk.wk bound₂.wk.wk Prf.hyp0))
     (ef_live_agree Y N b Rc τ k d a a' hb.wk hne.wk bound₁.wk Prf.hyp0)
-  refine .orE (eq_or_ne (feCell Y N b Rc τ k d a' a) qzero) (Prf.hyp1.eqTrans Prf.hyp0.eqSymm)
-    (fe_live_agree Y N b Rc τ k d a a' hb.wk.wk hne.wk.wk bound₂.wk.wk Prf.hyp0)
 
 end Legit
 

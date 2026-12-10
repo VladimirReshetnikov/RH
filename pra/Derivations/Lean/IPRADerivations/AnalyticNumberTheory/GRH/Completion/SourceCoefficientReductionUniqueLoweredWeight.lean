@@ -38,19 +38,17 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionUni
 open_ipra
 open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero subst_qzero)
-open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution
-  (exponentCoefficient subst_exponentCoefficient exponent_outside)
+open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero)
+open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution (exponentCoefficient exponent_outside)
 open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (zeroTerms sum_zero_of_terms)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Probability.ProductPower (dg)
 open SourceCoefficientReductionSemiLowAddress (agreeExcept sum_single_change)
 open SourceCoefficientReductionUniqueDigitMoves
 open SourceCoefficientReductionUniqueLowering
 open SourceCoefficientReductionUniqueMoveCells (shiftOf label_ne lowering_term_digit_zero)
-open SourceCoefficientReductionUniqueWeight
-  (digitTerm subst_digitTerm digitData subst_digitData digitBody digit_body_at colourDigits subst_colourDigits)
+open SourceCoefficientReductionUniqueWeight (digitData digitBody digit_body_at colourDigits)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -66,8 +64,7 @@ def leveled (Y N b Rc τ k q m lam mu : PTm n) : Fm PTm n :=
       (colourDigits (Syn.shift b) (Syn.shift Rc) (Syn.shift τ) (succ (Syn.shift k)) (Syn.shift q) (var 0) ≐
         Syn.shift mu + Syn.shift m)))
 
-ipra_subst leveled [subst_up_shift', subst_lt, subst_neg, subst_exponentCoefficient, subst_qzero,
-  subst_colourDigits, PTm.subst_add, ConciseIPRA.PTm.subst_succ]
+ipra_subst leveled [subst_up_shift']
 
 /-- Read the level at a degree with a nonzero coefficient. -/
 theorem leveled_at (Y N b Rc τ k q m lam mu e : PTm n) (h : Γ ⊢[PRAAx] leveled Y N b Rc τ k q m lam mu)
@@ -76,8 +73,7 @@ theorem leveled_at (Y N b Rc τ k q m lam mu e : PTm n) (h : Γ ⊢[PRAAx] level
   have he : Γ ⊢[PRAAx] lt e (succ N) :=
     .orE (lt_or_le N e) (.botE _ (.impE hx.wk (exponent_outside Y N e Prf.hyp0)))
       (Order.lt_succ_of_le Prf.hyp0)
-  ipra_elim h at e with [he, hx] using [leveled, subst_neg, subst_exponentCoefficient, subst_qzero,
-    subst_colourDigits, PTm.subst_add, ConciseIPRA.PTm.subst_succ]
+  ipra_elim h at e with [he, hx] using [leveled]
 
 /-! ## The multiplicities after a legitimate lowering of one row -/
 
@@ -90,8 +86,7 @@ private theorem other_terms (j : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
     Γ ⊢[PRAAx] agreeExcept digitBody digitBody (digitData b Rc τ j (monus d (shiftOf b k a)))
       (digitData b Rc τ j d) q a := by
   unfold agreeExcept
-  ipra_enter [hr, hne] with [hb, hβ, hα] using [subst_digitData, subst_lt, PTm.subst_monus, subst_moveShift,
-    subst_pairT, ConciseIPRA.PTm.subst_succ, PTm.subst_pred, dg, pw, subst_ap2]
+  ipra_enter [_hr, hne] with [hb, hβ, hα]
   exact (digit_body_at _ _ _ _ _ (var 0)).eqTrans
     ((congrMul (.eqRefl _)
       (minus_move_other _ (pairT (Syn.shift a) (Syn.shift k)) (pairT (Syn.shift a) (succ (Syn.shift k))) _
@@ -185,41 +180,30 @@ private theorem term_dead (a : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
   .orE (eq_or_ne (loweringTerm Y N b Rc τ k d a) qzero) Prf.hyp0
     (.botE _ (.impE miss.wk (term_level Y N b Rc τ k q m lam mu d a hb.wk level.wk ha.wk Prf.hyp0)))
 
+private theorem sum_dead (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
+    (level : Γ ⊢[PRAAx] leveled Y N b Rc τ k q m lam mu)
+    (miss : Γ ⊢[PRAAx] neg ((colourDigits b Rc τ k q d + succ m ≐ lam) ⋏
+      (colourDigits b Rc τ (succ k) q d ≐ mu + succ m))) :
+    Γ ⊢[PRAAx] loweringSum Y N b Rc τ k q d ≐ qzero := by
+  refine sum_zero_of_terms loweringBody q _ ?_
+  unfold zeroTerms
+  ipra_enter [ha] with [hb, level, miss]
+  exact (lowering_body_at _ _ _ _ _ _ _ (var 0)).eqTrans
+    (term_dead _ _ _ _ _ _ _ _ _ _ _ (var 0) hb level ha miss)
+
 /-- If `Y` is leveled at `m`, a degree at which the lowering sum is not zero satisfies the two
 equations at the level `m + 1`. -/
 theorem lowering_sum_leveled (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
     (level : Γ ⊢[PRAAx] leveled Y N b Rc τ k q m lam mu)
     (live : Γ ⊢[PRAAx] neg (loweringSum Y N b Rc τ k q d ≐ qzero)) :
     Γ ⊢[PRAAx] (colourDigits b Rc τ k q d + succ m ≐ lam) ⋏
-      (colourDigits b Rc τ (succ k) q d ≐ mu + succ m) := by
-  refine .orE (eq_or_ne (colourDigits b Rc τ k q d + succ m) lam) ?_ ?_
-  · refine .orE (eq_or_ne (colourDigits b Rc τ (succ k) q d) (mu + succ m)) (.andI Prf.hyp1 Prf.hyp0) ?_
-    refine .botE _ (.impE live.wk.wk (sum_zero_of_terms loweringBody q _ ?_))
-    have miss : neg (colourDigits b Rc τ (succ k) q d ≐ mu + succ m) ::
-        (colourDigits b Rc τ k q d + succ m ≐ lam) :: Γ ⊢[PRAAx]
-        neg ((colourDigits b Rc τ k q d + succ m ≐ lam) ⋏ (colourDigits b Rc τ (succ k) q d ≐ mu + succ m)) :=
-      .impI (.impE Prf.hyp1 Prf.hyp0.andE₂)
-    have hb' : neg (colourDigits b Rc τ (succ k) q d ≐ mu + succ m) ::
-        (colourDigits b Rc τ k q d + succ m ≐ lam) :: Γ ⊢[PRAAx] b ≐ succ (pred b) := hb.wk.wk
-    have level' : neg (colourDigits b Rc τ (succ k) q d ≐ mu + succ m) ::
-        (colourDigits b Rc τ k q d + succ m ≐ lam) :: Γ ⊢[PRAAx] leveled Y N b Rc τ k q m lam mu := level.wk.wk
-    unfold zeroTerms
-    ipra_enter [ha] with [hb', level', miss] using [subst_leveled, subst_loweringData, subst_colourDigits,
-      subst_neg, PTm.subst_add, ConciseIPRA.PTm.subst_succ, PTm.subst_pred]
-    exact (lowering_body_at _ _ _ _ _ _ _ (var 0)).eqTrans
-      (term_dead _ _ _ _ _ _ _ _ _ _ _ (var 0) hb' level' ha miss)
-  · refine .botE _ (.impE live.wk (sum_zero_of_terms loweringBody q _ ?_))
-    have miss : neg (colourDigits b Rc τ k q d + succ m ≐ lam) :: Γ ⊢[PRAAx]
-        neg ((colourDigits b Rc τ k q d + succ m ≐ lam) ⋏ (colourDigits b Rc τ (succ k) q d ≐ mu + succ m)) :=
-      .impI (.impE Prf.hyp1 Prf.hyp0.andE₁)
-    have hb' : neg (colourDigits b Rc τ k q d + succ m ≐ lam) :: Γ ⊢[PRAAx] b ≐ succ (pred b) := hb.wk
-    have level' : neg (colourDigits b Rc τ k q d + succ m ≐ lam) :: Γ ⊢[PRAAx]
-        leveled Y N b Rc τ k q m lam mu := level.wk
-    unfold zeroTerms
-    ipra_enter [ha] with [hb', level', miss] using [subst_leveled, subst_loweringData, subst_colourDigits,
-      subst_neg, PTm.subst_add, ConciseIPRA.PTm.subst_succ, PTm.subst_pred]
-    exact (lowering_body_at _ _ _ _ _ _ _ (var 0)).eqTrans
-      (term_dead _ _ _ _ _ _ _ _ _ _ _ (var 0) hb' level' ha miss)
+      (colourDigits b Rc τ (succ k) q d ≐ mu + succ m) :=
+  .orE (eq_or_ne (colourDigits b Rc τ k q d + succ m) lam)
+    (.orE (eq_or_ne (colourDigits b Rc τ (succ k) q d) (mu + succ m)) (.andI Prf.hyp1 Prf.hyp0)
+      (.botE _ (.impE live.wk.wk (sum_dead Y N b Rc τ k q m lam mu d hb.wk.wk level.wk.wk
+        (.impI (.impE Prf.hyp1 Prf.hyp0.andE₂))))))
+    (.botE _ (.impE live.wk (sum_dead Y N b Rc τ k q m lam mu d hb.wk level.wk
+      (.impI (.impE Prf.hyp1 Prf.hyp0.andE₁)))))
 
 end Level
 
@@ -239,9 +223,7 @@ theorem lowered_leveled (Y N L b Rc τ k q m lam mu : PTm n) (hb : Γ ⊢[PRAAx]
     (level : Γ ⊢[PRAAx] leveled Y N b Rc τ k q m lam mu) :
     Γ ⊢[PRAAx] leveled (loweredRow Y N L b Rc τ k q) L b Rc τ k q (succ m) lam mu := by
   unfold leveled
-  ipra_enter [he, hx] with [hb, level] using [subst_leveled, subst_loweredRow, subst_neg,
-    subst_exponentCoefficient, subst_qzero, subst_colourDigits, PTm.subst_add, ConciseIPRA.PTm.subst_succ,
-    PTm.subst_pred]
+  ipra_enter [he, hx] with [hb, level]
   exact lowered_level_at _ _ _ _ _ _ _ _ _ _ _ (var 0) hb level he hx
 
 /-! ## Buffers above the weight -/
