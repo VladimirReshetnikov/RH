@@ -2905,6 +2905,23 @@ count holds on a mesh refined by the denominators of the roots.) Still inputs in
 the nodes of the contour, the twist choice (no twisted roots inside), and a root of the principal split inside the
 contour, to be taken from a failed root guard rather than a failed floor.
 
+How the reference proof argues, and what that changes (read from `grh/Lean/grh/src/Lib/Analytic/Landau.lean` and
+`src/New/Reduction/Zeros/Criterion.lean` on 9 December 2026; a reading, not a formal result). The reference takes the
+positive measure with density `K·e^(βv) − E(v)·e^v` on the whole half-line, the constant `K` absorbing the initial
+segment (`exists_mul_exp_le`). Let `a` be the larger of `β` and the abscissa of convergence of its transform `F`.
+Right of `a`, `F` is analytic and equals the continuation `Ψ` by the identity theorem
+(`eventuallyEq_of_eq_far_right`), so `Ψ` has no pole there. If `β < a`, the point `a` is real, the residue of `Ψ`
+there has real part at most 0 (every untwisted zero contributes with the same sign, `r(x) ≥ 0` at real `x`), while
+`Ψ(x) = F(x) ≥ 0` for real `x > a` forces it to be at least 0; so there is no pole at `a`, and Landau's lemma extends
+the convergence to the left of `a`, a contradiction (`IsPolar.landau`). Two consequences for the finite form:
+(1) real zeros are excluded by the sign of the residue together with positivity of the window, on the real axis and
+with no off-axis agreement; the finite continuation therefore needs no caps or margins at real zeros, and the
+"coverage gap" for real zeros recorded in the `OffAxisTop` row is a defect of the present finite formulation, not of
+the method: a real sign test is to be added; (2) the continuation along the real axis only needs some positive radius
+at each point, so the step of the finite chain should be chosen from the distance of the real axis to the nearest
+non-real root of the explicit root lists, not fixed in advance. The complex pole is then excluded by the identity
+theorem, whose finite form is the agreement chain feeding the contour test.
+
 ## Next steps
 
 1. `factorWordBound` (**done**): at a prime `p`, the distinct monic irreducible divisors of `X^m − 1`
