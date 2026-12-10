@@ -49,36 +49,22 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem cut_left (S T d xP xN : PTm n) (hS : Γ ⊢[PRAAx] le one S)
     (right : Γ ⊢[PRAAx] lt ((num 8*T+one)*d) ((num 16*T)*monus xP xN)) :
     Γ ⊢[PRAAx] lt (((num 8*T+one)*S)*d+((num 16*T)*S)*xN) (((num 16*T)*S)*xP) := by
-  refine (le_total xN xP).orE ?_ ?_
-  · have ex : le xN xP :: Γ ⊢[PRAAx] xP ≐ xN+monus xP xN := eq_add_of_le Prf.hyp0
-    have s1 : le xN xP :: Γ ⊢[PRAAx] lt (S*((num 8*T+one)*d)) (S*((num 16*T)*monus xP xN)) :=
-      Order.mul_lt_mul_left hS.wk right.wk
-    have s2 : le xN xP :: Γ ⊢[PRAAx] le (succ (S*((num 8*T+one)*d))+((num 16*T)*S)*xN)
-        (S*((num 16*T)*monus xP xN)+((num 16*T)*S)*xN) :=
-      add_le_add_right (((num 16*T)*S)*xN) s1
-    have rhs : le xN xP :: Γ ⊢[PRAAx] S*((num 16*T)*monus xP xN)+((num 16*T)*S)*xN ≐
-        ((num 16*T)*S)*xP :=
-      (by ipra_ring : le xN xP :: Γ ⊢[PRAAx] S*((num 16*T)*monus xP xN)+((num 16*T)*S)*xN ≐
-        ((num 16*T)*S)*(xN+monus xP xN)).eqTrans (congrMul (.eqRefl _) ex.eqSymm)
-    have lhs : le xN xP :: Γ ⊢[PRAAx] succ (S*((num 8*T+one)*d))+((num 16*T)*S)*xN ≐
-        succ (((num 8*T+one)*S)*d+((num 16*T)*S)*xN) := by ipra_ring
-    exact le_congr lhs rhs s2
-  · have z : le xP xN :: Γ ⊢[PRAAx] monus xP xN ≐ zero := Prf.hyp0
-    exact lt_zero_absurd _
-      (lt_congr (.eqRefl _) ((congrMul (.eqRefl _) z).eqTrans (mul_zero _)) right.wk)
+  refine (le_total xN xP).orE ?_
+    (lt_zero_absurd _ (lt_congr (.eqRefl _) ((congrMul (.eqRefl _) Prf.hyp0).eqTrans (mul_zero _))
+      right.wk))
+  ipra_le Groth.ι (Q.mk _ S) * sl right.wk + sl hS.wk
+    with Groth.ι (Q.mk _ ((num 16*T)*S)) * natEq (eq_add_of_le (a := xN) (b := xP) Prf.hyp0)
 
 /-- **A point of the rectangle to the right of the cut is strictly inside the cut rectangle.** -/
 theorem cut_interior (J S X U T r : PTm n) (hS : Γ ⊢[PRAAx] le one S) (hT : Γ ⊢[PRAAx] le one T)
     (inside : Γ ⊢[PRAAx] strictInterior J S X U r)
     (right : Γ ⊢[PRAAx] lt ((num 8*T+one)*rawDen r) ((num 16*T)*rootAbscissa J r)) :
-    Γ ⊢[PRAAx] strictInterior J ((num 16*T)*S) ((num 8*T+one)*S) ((num 16*T)*U) r := by
-  have hK : Γ ⊢[PRAAx] le one (num 16*T) := positive_product _ _ (Common.one_le_succ (num 15)) hT
-  refine .andI (cut_left S T (rawDen r) (realPositive J r) (realNegative r) hS right)
-    (.andI inside.andE₂.andE₁ (.andI ?_ ?_))
-  · exact lt_congr (by ipra_ring) (by ipra_ring)
-      (Order.mul_lt_mul_left hK inside.andE₂.andE₂.andE₁)
-  · exact lt_congr (by ipra_ring) (by ipra_ring)
-      (Order.mul_lt_mul_left hK inside.andE₂.andE₂.andE₂)
+    Γ ⊢[PRAAx] strictInterior J ((num 16*T)*S) ((num 8*T+one)*S) ((num 16*T)*U) r :=
+  have hK := positive_product _ _ (Common.one_le_succ (num 15)) hT
+  .andI (cut_left S T (rawDen r) (realPositive J r) (realNegative r) hS right)
+    (.andI inside.andE₂.andE₁ (.andI
+      (lt_congr (by ipra_ring) (by ipra_ring) (Order.mul_lt_mul_left hK inside.andE₂.andE₂.andE₁))
+      (lt_congr (by ipra_ring) (by ipra_ring) (Order.mul_lt_mul_left hK inside.andE₂.andE₂.andE₂))))
 
 /-- The cut rectangle: its mesh denominator is positive, its height is bounded as before, and the
 point is strictly inside. -/
@@ -109,13 +95,12 @@ theorem cut_rectangle (n₀ y q : PTm n) (hn₀ : Γ ⊢[PRAAx] le (num 100) n�
     rootContext Γ n₀ y q ⊢[PRAAx] le one (cutS n₀ y q) ⋏
       (le (cutU n₀ y q) (cutS n₀ y q*succ (anchorJ y q)) ⋏
         strictInterior (anchorJ y q) (cutS n₀ y q) (cutL n₀ y q) (cutU n₀ y q)
-          (theRoot n₀ y q)) := by
+          (theRoot n₀ y q)) :=
   have g := rect_in_context (Γ := Γ) n₀ y q hn₀ hq
-  have hT : rootContext Γ n₀ y q ⊢[PRAAx] le one (Syn.shift (reportLT n₀)) :=
-    of_outer n₀ y q (Order.shift_one_le
-      (le_trans (Common.one_le_succ (num 7)) (report_length_paid n₀ hn₀)))
-  exact cut_rectangle_of (anchorJ y q) (meshS n₀ y q) (Syn.shift (RHRootGuardExclusion.rectX n₀ y q))
-    (heightU n₀ y q) (Syn.shift (reportLT n₀)) (succ (anchorJ y q)) (theRoot n₀ y q) g.andE₁ hT
+  cut_rectangle_of (anchorJ y q) (meshS n₀ y q) (Syn.shift (RHRootGuardExclusion.rectX n₀ y q))
+    (heightU n₀ y q) (Syn.shift (reportLT n₀)) (succ (anchorJ y q)) (theRoot n₀ y q) g.andE₁
+    (of_outer n₀ y q (Order.shift_one_le
+      (le_trans (Common.one_le_succ (num 7)) (report_length_paid n₀ hn₀))))
     g.andE₂ (root_interior n₀ y q hn₀ hq) (root_right Γ n₀ y q)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RHContourCut

@@ -94,17 +94,14 @@ theorem marked_cut_rectangle (n₀ y q : PTm n) (Ru Rt : PTm (n+1))
             (offSides (anchorJ y q) (markedS n₀ y q Ru Rt) (markedL n₀ y q Ru Rt)
                 (markedU n₀ y q Ru Rt) Ru ⋏
               offSides (anchorJ y q) (markedS n₀ y q Ru Rt) (markedL n₀ y q Ru Rt)
-                (markedU n₀ y q Ru Rt) Rt)))) := by
+                (markedU n₀ y q Ru Rt) Rt)))) :=
   have c := cut_rectangle (Γ := Γ) n₀ y q hn₀ hq
   have m := marked_rectangle (anchorJ y q) (cutS n₀ y q) (cutL n₀ y q) (cutU n₀ y q)
     (succ (anchorJ y q)) (theRoot n₀ y q) (append Ru Rt) c.andE₁ (cut_left_positive n₀ y q hn₀ hq)
     c.andE₂.andE₁ c.andE₂.andE₂
-  have off := off_sides_of_append (anchorJ y q) (markedS n₀ y q Ru Rt) (markedL n₀ y q Ru Rt)
-    (markedU n₀ y q Ru Rt) Ru Rt
-    (marked_off_sides (anchorJ y q) (cutS n₀ y q) (cutL n₀ y q) (cutU n₀ y q) (append Ru Rt)
-      (off_right_append (anchorJ y q) Ru Rt rightU rightT))
-  exact .andI m.andE₁ (.andI m.andE₂.andE₁ (.andI m.andE₂.andE₂.andE₁
-    (.andI m.andE₂.andE₂.andE₂ off)))
+  .andI m.andE₁ (.andI m.andE₂.andE₁ (.andI m.andE₂.andE₂.andE₁ (.andI m.andE₂.andE₂.andE₂
+    (off_sides_of_append _ _ _ _ _ _ (marked_off_sides _ (cutS n₀ y q) (cutL n₀ y q) (cutU n₀ y q)
+      _ (off_right_append _ _ _ rightU rightT))))))
 
 /-- **The marked left side lies strictly between the critical line and the cut**, within
 `length (append Ru Rt) + 1` candidate steps of the cut. -/
@@ -113,9 +110,9 @@ theorem marked_cut_left (n₀ y q : PTm n) (Ru Rt : PTm (n+1))
     rootContext Γ n₀ y q ⊢[PRAAx] lt (markedS n₀ y q Ru Rt) (two*markedL n₀ y q Ru Rt) ⋏
       (lt (markedL n₀ y q Ru Rt) (cutL n₀ y q*fine (append Ru Rt)) ⋏
         le (cutL n₀ y q*fine (append Ru Rt))
-          (markedL n₀ y q Ru Rt+succ (length (append Ru Rt)))) := by
+          (markedL n₀ y q Ru Rt+succ (length (append Ru Rt)))) :=
   have hL := cut_left_positive (Γ := Γ) n₀ y q hn₀ hq
-  exact .andI
+  .andI
     (mark_left_right_of_half (anchorJ y q) (cutS n₀ y q) (cutL n₀ y q) (meshS n₀ y q)
       (append Ru Rt) hL (rect_in_context n₀ y q hn₀ hq).andE₁
       (cut_half (meshS n₀ y q) (Syn.shift (reportLT n₀))))

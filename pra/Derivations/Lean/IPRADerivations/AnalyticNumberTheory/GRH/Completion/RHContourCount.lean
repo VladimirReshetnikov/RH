@@ -77,25 +77,18 @@ rectangle have different counts. -/
 theorem count_ne_of_entry (J S L U Ru Rt k r : PTm n) (live : Γ ⊢[PRAAx] lt k (length Ru))
     (same : Γ ⊢[PRAAx] entry Ru k ≐ r) (inside : Γ ⊢[PRAAx] strictInterior J S L U r)
     (none : Γ ⊢[PRAAx] crossingCount J S L U Rt ≐ zero) :
-    Γ ⊢[PRAAx] neg (crossingCount J S L U Ru ≐ crossingCount J S L U Rt) := by
-  have pos : Γ ⊢[PRAAx] le one (crossingCount J S L U Ru) :=
-    count_positive_of_entry J S L U Ru k live
-      ((bit_congr J S L U same).eqTrans (bit_of_strict J S L U r inside))
-  refine Prf.impI ?_
-  have eq : (crossingCount J S L U Ru ≐ crossingCount J S L U Rt) :: Γ ⊢[PRAAx]
-      crossingCount J S L U Ru ≐ zero := Prf.hyp0.eqTrans none.wk
-  exact le_lt_absurd Fm.bot (le_congr (.eqRefl one) eq pos.wk) (Order.lt_succ_of_le (le_refl zero))
+    Γ ⊢[PRAAx] neg (crossingCount J S L U Ru ≐ crossingCount J S L U Rt) :=
+  .impI (le_lt_absurd Fm.bot
+    (le_congr (.eqRefl one) (Prf.hyp0.eqTrans none.wk)
+      (count_positive_of_entry J S L U Ru k live
+        ((bit_congr J S L U same).eqTrans (bit_of_strict J S L U r inside))).wk)
+    (Order.lt_succ_of_le (le_refl zero)))
 
 /-- A point strictly inside the rectangle: the left side is not to the right of the right side. -/
 theorem left_le_of_interior (J S L U r : PTm n) (inside : Γ ⊢[PRAAx] strictInterior J S L U r) :
-    Γ ⊢[PRAAx] le L (two*S) := by
-  have a : Γ ⊢[PRAAx] le (S*realPositive J r) (S*(two*rawDen r+realNegative r)) :=
-    mul_le_mul_left S (le_of_lt inside.andE₂.andE₁)
-  have b : Γ ⊢[PRAAx] le (L*rawDen r+S*realNegative r) (S*(two*rawDen r+realNegative r)) :=
-    le_trans (le_of_lt inside.andE₁) a
-  have c : Γ ⊢[PRAAx] le (rawDen r*L+S*realNegative r) (rawDen r*(two*S)+S*realNegative r) :=
-    le_congr (by ipra_ring) (by ipra_ring) b
-  exact mul_le_cancel_at (Common.pos_of_one_le (raw_den_positive r)) (le_of_add_le_add_right c)
+    Γ ⊢[PRAAx] le L (two*S) :=
+  mul_le_cancel_at (Common.pos_of_one_le (raw_den_positive r)) <| by
+    ipra_le sl (le_of_lt inside.andE₁) + Groth.ι (Q.mk _ S) * sl (le_of_lt inside.andE₂.andE₁)
 
 /-- If every entry in the closed rectangle is strictly inside it, no entry lies on a side line. -/
 theorem off_sides_of_strict (J S L U R : PTm n)
@@ -104,11 +97,10 @@ theorem off_sides_of_strict (J S L U R : PTm n)
           (entry (Syn.shift R) (var 0)) ≐ one) ⟶
         strictInterior (Syn.shift J) (Syn.shift S) (Syn.shift L) (Syn.shift U)
           (entry (Syn.shift R) (var 0))))) :
-    Γ ⊢[PRAAx] offSides J S L U R := by
-  refine .allI (.impI ?_)
-  have strict := Prf.impE h.allOpen.wk Prf.hyp0
-  exact (crossing_bit_cases (Syn.shift J) (Syn.shift S) (Syn.shift L) (Syn.shift U)
-    (entry (Syn.shift R) (var 0))).orE (.orI₁ Prf.hyp0) (.orI₂ (.impE strict.wk Prf.hyp0))
+    Γ ⊢[PRAAx] offSides J S L U R :=
+  .allI (.impI ((crossing_bit_cases (Syn.shift J) (Syn.shift S) (Syn.shift L) (Syn.shift U)
+    (entry (Syn.shift R) (var 0))).orE (.orI₁ Prf.hyp0)
+    (.orI₂ (.impE (Prf.impE h.allOpen.wk Prf.hyp0).wk Prf.hyp0))))
 
 /-- **The pole contradiction from one entry strictly inside the rectangle.** A list `Ru` with an
 entry strictly inside the rectangle, a list `Rt` with no entry in the closed rectangle, and a

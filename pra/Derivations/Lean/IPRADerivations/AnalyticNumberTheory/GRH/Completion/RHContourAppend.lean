@@ -87,27 +87,15 @@ theorem offset_count_congr (J S L U R R' M K : PTm n)
 /-- **The count of a concatenation is the sum of the counts.** -/
 theorem count_append (J S L U R R' : PTm n) :
     Γ ⊢[PRAAx] crossingCount J S L U (append R R') ≐
-      crossingCount J S L U R+crossingCount J S L U R' := by
-  have whole : Γ ⊢[PRAAx] crossingCount J S L U (append R R') ≐
-      ap2 (sumF countBody) (length R+length R') (countData J S L U (append R R')) :=
-    congrAp2 (sumF countBody) (append_length R R') (.eqRefl _)
-  have split := LeanProofs.IPRA.sum_split (Γ := Γ) countBody (length R) (length R')
-    (countData J S L U (append R R'))
-  have first : Γ ⊢[PRAAx] ap2 (sumF countBody) (length R) (countData J S L U (append R R')) ≐
-      crossingCount J S L U R := by
-    refine partial_count_congr J S L U (append R R') R (length R) (.allI (.impI ?_))
-    simpa only [Syn.shift, subst_append, subst_length] using
-      append_left (b := Syn.shift R')
-        (Prf.hyp0 : lt (var 0) (length (Syn.shift R)) :: Γ.map Fm.shift ⊢[PRAAx]
-          lt (var 0) (length (Syn.shift R)))
-  have second : Γ ⊢[PRAAx] ap2 (sumF (offB countBody)) (length R')
-      (pairT (length R) (countData J S L U (append R R'))) ≐ crossingCount J S L U R' := by
-    refine offset_count_congr J S L U (append R R') R' (length R) (length R') (.allI (.impI ?_))
-    simpa only [Syn.shift, subst_append, subst_length] using
-      append_right (a := Syn.shift R)
-        (Prf.hyp0 : lt (var 0) (length (Syn.shift R')) :: Γ.map Fm.shift ⊢[PRAAx]
-          lt (var 0) (length (Syn.shift R')))
-  exact whole.eqTrans (split.eqTrans (congrAdd first second))
+      crossingCount J S L U R+crossingCount J S L U R' :=
+  (congrAp2 (sumF countBody) (append_length R R') (.eqRefl _)).eqTrans
+    ((LeanProofs.IPRA.sum_split countBody (length R) (length R') _).eqTrans (congrAdd
+      (partial_count_congr J S L U (append R R') R (length R) (.allI (.impI (by
+        simpa only [Syn.shift, subst_append, subst_length] using
+          append_left (a := Syn.shift R) (b := Syn.shift R') Prf.hyp0))))
+      (offset_count_congr J S L U (append R R') R' (length R) (length R') (.allI (.impI (by
+        simpa only [Syn.shift, subst_append, subst_length] using
+          append_right (a := Syn.shift R) (b := Syn.shift R') Prf.hyp0))))))
 
 /-- The count of the first list is at most the count of the concatenation. -/
 theorem count_le_append_left (J S L U R R' : PTm n) :

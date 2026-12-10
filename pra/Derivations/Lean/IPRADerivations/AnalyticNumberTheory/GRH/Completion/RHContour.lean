@@ -114,9 +114,7 @@ def AtCutoffs (φ : PTm 1 → Fm PTm 2) : Prop :=
 /-- `AtCutoffs` from the two derivations. -/
 theorem at_cutoffs_of_pair {φ : PTm 1 → Fm PTm 2} (hN : unitRootContext cutoff ⊢[PRAAx] φ cutoff)
     (h2N : unitRootContext (two*cutoff) ⊢[PRAAx] φ (two*cutoff)) : AtCutoffs φ := by
-  rintro y (rfl | rfl)
-  · exact hN
-  · exact h2N
+  rintro y (rfl | rfl) <;> assumption
 
 /-- The chart anchor at the cutoff `y`. -/
 abbrev unitJ (y : PTm 1) : PTm 2 := anchorJ y one
@@ -193,7 +191,7 @@ theorem rh_of_contour_rectangle
       le ((ε y*(two*(rowCount (S y) (L y)+two*U y)))*T y) (δ y*(D y*S y)))
     (budget : AtCutoffs fun y =>
       lt (num 5*length (Ru y)+num 5*length (Rt y)+δ y+e₂ y) (num 6*T y)) :
-    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH := by
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH :=
   have excl : ∀ y, IsCutoff y → RootExclusion unitContext cutoff y one := fun y hy =>
     entry_pole_contradiction (unitJ y) (S y) (L y) (U y) (Rheight y) (Ru y) (Rt y) (k y) (r y)
       (F y) (H y) (Q y) (N y) (t y) (z y) (T y) (Pw y) (d y) (Ld y) (M y) (K y) (e₂ y) (ε y) (D y)
@@ -201,7 +199,7 @@ theorem rh_of_contour_rectangle
       (none y hy) (offU y hy) (offT y hy) (capsU y hy) (capsT y hy) (hN y hy) (hM y hy) (hm y hy)
       (hp y hy) (hP y hy) (hLd y hy) (cap y hy) (hc y hy) (hhalf y hy) (room y hy) (pay y hy)
       (hD y hy) (bottom y hy) (top y hy) (right y hy) (left y hy) (perimeter y hy) (budget y hy)
-  exact rh_of_root_exclusion (excl _ (Or.inl rfl)) (excl _ (Or.inr rfl))
+  rh_of_root_exclusion (excl _ (Or.inl rfl)) (excl _ (Or.inr rfl))
 
 /-! ### The report rectangle and the principal root list -/
 
@@ -264,14 +262,14 @@ theorem rh_of_contour (Rt F H Q N t z T Pw d Ld M K e₂ ε D δ : PTm 1 → PTm
       le ((ε y*(two*(rowCount (unitS y) (unitX y)+two*unitU y)))*T y) (δ y*(D y*unitS y)))
     (budget : AtCutoffs fun y =>
       lt (num 5*length (unitRoots y)+num 5*length (Rt y)+δ y+e₂ y) (num 6*T y)) :
-    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH := by
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH :=
   have excl : ∀ y, IsCutoff y → RootExclusion unitContext cutoff y one := fun y hy =>
     exclusion_of_contour cutoff y one (Rt y) (F y) (H y) (Q y) (N y) (t y) (z y) (T y) (Pw y)
       (d y) (Ld y) (M y) (K y) (e₂ y) (ε y) (D y) (δ y) cutoff_ge (le_refl one) (hF y hy)
       (hT y hy) (none y hy) (offT y hy) (capsU y hy) (capsT y hy) (hN y hy) (hM y hy) (hm y hy)
       (hp y hy) (hP y hy) (hLd y hy) (cap y hy) (hc y hy) (hhalf y hy) (room y hy) (pay y hy)
       (hD y hy) (bottom y hy) (top y hy) (right y hy) (left y hy) (perimeter y hy) (budget y hy)
-  exact rh_of_root_exclusion (excl _ (Or.inl rfl)) (excl _ (Or.inr rfl))
+  rh_of_root_exclusion (excl _ (Or.inl rfl)) (excl _ (Or.inr rfl))
 
 /-! ### The cut rectangle and an arbitrary first list -/
 
@@ -337,11 +335,10 @@ theorem rh_of_contour_cut (Ru k Rt F H Q N t z T Pw d Ld M K e₂ ε D δ : PTm 
     (budget : AtCutoffs fun y =>
       lt (num 5*length (Ru y)+num 5*length (Rt y)+δ y+e₂ y) (num 6*T y)) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH :=
+  have c (y : PTm 1) := cut_rectangle cutoff y one cutoff_ge (le_refl one)
   rh_of_contour_rectangle unitCutS unitCutL unitCutU (fun y => succ (unitJ y)) Ru k unitRoot Rt F H
-    Q N t z T Pw d Ld M K e₂ ε D δ
-    (fun y _ => (cut_rectangle cutoff y one cutoff_ge (le_refl one)).andE₁)
-    (fun y _ => (cut_rectangle cutoff y one cutoff_ge (le_refl one)).andE₂.andE₁) hF hT live same
-    (fun y _ => (cut_rectangle cutoff y one cutoff_ge (le_refl one)).andE₂.andE₂) none offU offT
-    capsU capsT hN hM hm hp hP hLd cap hc hhalf room pay hD bottom top right left perimeter budget
+    Q N t z T Pw d Ld M K e₂ ε D δ (fun y _ => (c y).andE₁) (fun y _ => (c y).andE₂.andE₁) hF hT
+    live same (fun y _ => (c y).andE₂.andE₂) none offU offT capsU capsT hN hM hm hp hP hLd cap
+    hc hhalf room pay hD bottom top right left perimeter budget
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RHContour

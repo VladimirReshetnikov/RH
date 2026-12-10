@@ -68,16 +68,12 @@ theorem row_append (P : PTm n → Fm PTm n)
     (a b k : PTm n)
     (ha : ∀ j : PTm n, Γ ⊢[PRAAx] lt j (length a) ⟶ P (entry a j))
     (hb : ∀ j : PTm n, Γ ⊢[PRAAx] lt j (length b) ⟶ P (entry b j))
-    (hk : Γ ⊢[PRAAx] lt k (length (append a b))) : Γ ⊢[PRAAx] P (entry (append a b) k) := by
+    (hk : Γ ⊢[PRAAx] lt k (length (append a b))) : Γ ⊢[PRAAx] P (entry (append a b) k) :=
   have live : Γ ⊢[PRAAx] lt k (length a+length b) := lt_congr (.eqRefl _) (append_length a b) hk
-  refine .orE (lt_or_le k (length a)) ?_ ?_
-  · exact congr _ _ _ (append_left (b := b) Prf.hyp0).eqSymm ((ha k).wk.impE Prf.hyp0)
-  · have far : le (length a) k :: Γ ⊢[PRAAx] lt (monus k (length a)) (length b) :=
-      le_of_add_le_add_right (c := length a)
-        (le_congr ((congrSucc (eq_add_of_le
-          (Prf.hyp0 : le (length a) k :: Γ ⊢[PRAAx] le (length a) k))).eqTrans (by ipra_ring))
-          (add_comm _ _) live.wk)
-    exact congr _ _ _ (append_right_at (b := b) Prf.hyp0 live.wk).eqSymm ((hb _).wk.impE far)
+  .orE (lt_or_le k (length a))
+    (congr _ _ _ (append_left (b := b) Prf.hyp0).eqSymm ((ha k).wk.impE Prf.hyp0))
+    (congr _ _ _ (append_right_at (b := b) Prf.hyp0 live.wk).eqSymm ((hb _).wk.impE (by
+      ipra_le sl live.wk with natEq (eq_add_of_le (a := length a) (b := k) Prf.hyp0))))
 
 /-- An entry of the first part has every property that all entries of the concatenation have. -/
 theorem row_of_append_left (P : PTm n → Fm PTm n)
@@ -100,6 +96,32 @@ theorem row_of_append_right (P : PTm n → Fm PTm n)
   congr _ _ _ (append_right (a := a) hk)
     ((h (length a+k)).impE
       (lt_congr (.eqRefl _) (append_length a b).eqSymm (add_lt_left (length a) hk)))
+
+private theorem all_row_append (P : PTm (n+1) → Fm PTm (n+1))
+    (congr : ∀ (Δ : List (Fm PTm (n+1))) (r r' : PTm (n+1)), (Δ ⊢[PRAAx] r ≐ r') →
+      (Δ ⊢[PRAAx] P r) → (Δ ⊢[PRAAx] P r')) (R R' : PTm n)
+    (ha : ∀ j : PTm (n+1), Γ.map Fm.shift ⊢[PRAAx] lt j (length (Syn.shift R)) ⟶
+      P (entry (Syn.shift R) j))
+    (hb : ∀ j : PTm (n+1), Γ.map Fm.shift ⊢[PRAAx] lt j (length (Syn.shift R')) ⟶
+      P (entry (Syn.shift R') j)) :
+    Γ ⊢[PRAAx] .all (lt (var 0) (length (Syn.shift (append R R'))) ⟶
+      P (entry (Syn.shift (append R R')) (var 0))) := by
+  rw [show Syn.shift (append R R') = append (Syn.shift R) (Syn.shift R') from subst_append _ R R']
+  exact .allI (.impI (row_append P congr (Syn.shift R) (Syn.shift R') (var 0)
+    (fun j => (ha j).wk) (fun j => (hb j).wk) Prf.hyp0))
+
+private theorem all_row_of_append (P : PTm (n+1) → Fm PTm (n+1))
+    (congr : ∀ (Δ : List (Fm PTm (n+1))) (r r' : PTm (n+1)), (Δ ⊢[PRAAx] r ≐ r') →
+      (Δ ⊢[PRAAx] P r) → (Δ ⊢[PRAAx] P r')) (R R' : PTm n)
+    (h : ∀ j : PTm (n+1), Γ.map Fm.shift ⊢[PRAAx]
+      lt j (length (append (Syn.shift R) (Syn.shift R'))) ⟶
+        P (entry (append (Syn.shift R) (Syn.shift R')) j)) :
+    Γ ⊢[PRAAx] .all (lt (var 0) (length (Syn.shift R)) ⟶ P (entry (Syn.shift R) (var 0))) ⋏
+      .all (lt (var 0) (length (Syn.shift R')) ⟶ P (entry (Syn.shift R') (var 0))) :=
+  .andI (.allI (.impI (row_of_append_left P congr (Syn.shift R) (Syn.shift R') (var 0)
+    (fun j => (h j).wk) Prf.hyp0)))
+    (.allI (.impI (row_of_append_right P congr (Syn.shift R) (Syn.shift R') (var 0)
+      (fun j => (h j).wk) Prf.hyp0)))
 
 /-! ### No entry on a side line -/
 
@@ -126,17 +148,10 @@ theorem off_row_congr (J S L U : PTm n) (Δ : List (Fm PTm n)) (r r' : PTm n)
 
 /-- **No entry of a concatenation lies on a side line, if none of the two parts does.** -/
 theorem off_sides_append (J S L U R R' : PTm n) (h : Γ ⊢[PRAAx] offSides J S L U R)
-    (h' : Γ ⊢[PRAAx] offSides J S L U R') : Γ ⊢[PRAAx] offSides J S L U (append R R') := by
-  have s := off_sides_shift J S L U R h
-  have s' := off_sides_shift J S L U R' h'
-  unfold offSides
-  rw [show Syn.shift (append R R') = append (Syn.shift R) (Syn.shift R') from subst_append _ R R']
-  exact .allI (.impI (row_append
-    (fun r => (crossingBit (Syn.shift J) (Syn.shift S) (Syn.shift L) (Syn.shift U) r ≐ zero) ⋎
-      strictInterior (Syn.shift J) (Syn.shift S) (Syn.shift L) (Syn.shift U) r)
-    (off_row_congr _ _ _ _) (Syn.shift R) (Syn.shift R') (var 0)
-    (fun j => (off_sides_at _ _ _ _ _ j s).wk) (fun j => (off_sides_at _ _ _ _ _ j s').wk)
-    Prf.hyp0))
+    (h' : Γ ⊢[PRAAx] offSides J S L U R') : Γ ⊢[PRAAx] offSides J S L U (append R R') :=
+  all_row_append _ (off_row_congr _ _ _ _) R R'
+    (fun j => off_sides_at _ _ _ _ _ j (off_sides_shift J S L U R h))
+    (fun j => off_sides_at _ _ _ _ _ j (off_sides_shift J S L U R' h'))
 
 /-- **No entry of the two parts lies on a side line, if none of the concatenation does.** -/
 theorem off_sides_of_append (J S L U R R' : PTm n)
@@ -145,17 +160,7 @@ theorem off_sides_of_append (J S L U R R' : PTm n)
   have s : Γ.map Fm.shift ⊢[PRAAx] offSides (Syn.shift J) (Syn.shift S) (Syn.shift L)
       (Syn.shift U) (append (Syn.shift R) (Syn.shift R')) := by
     simpa only [Syn.shift, Fm.shift, subst_offSides, subst_append] using h.shift
-  refine .andI (.allI (.impI ?_)) (.allI (.impI ?_))
-  · exact row_of_append_left
-      (fun r => (crossingBit (Syn.shift J) (Syn.shift S) (Syn.shift L) (Syn.shift U) r ≐ zero) ⋎
-        strictInterior (Syn.shift J) (Syn.shift S) (Syn.shift L) (Syn.shift U) r)
-      (off_row_congr _ _ _ _) (Syn.shift R) (Syn.shift R') (var 0)
-      (fun j => (off_sides_at _ _ _ _ _ j s).wk) Prf.hyp0
-  · exact row_of_append_right
-      (fun r => (crossingBit (Syn.shift J) (Syn.shift S) (Syn.shift L) (Syn.shift U) r ≐ zero) ⋎
-        strictInterior (Syn.shift J) (Syn.shift S) (Syn.shift L) (Syn.shift U) r)
-      (off_row_congr _ _ _ _) (Syn.shift R) (Syn.shift R') (var 0)
-      (fun j => (off_sides_at _ _ _ _ _ j s).wk) Prf.hyp0
+  exact all_row_of_append _ (off_row_congr _ _ _ _) R R' (fun j => off_sides_at _ _ _ _ _ j s)
 
 /-! ### The caps -/
 
@@ -180,17 +185,10 @@ theorem cap_row_congr (J S U H Q : PTm n) (Δ : List (Fm PTm n)) (r r' : PTm n)
 
 /-- **Caps of the two parts are caps of the concatenation.** -/
 theorem capped_append (J S U R R' H Q : PTm n) (h : Γ ⊢[PRAAx] capped J S U R H Q)
-    (h' : Γ ⊢[PRAAx] capped J S U R' H Q) : Γ ⊢[PRAAx] capped J S U (append R R') H Q := by
-  have s := capped_shift J S U R H Q h
-  have s' := capped_shift J S U R' H Q h'
-  unfold capped
-  rw [show Syn.shift (append R R') = append (Syn.shift R) (Syn.shift R') from subst_append _ R R']
-  exact .allI (.impI (row_append
-    (fun r => le (cap (Syn.shift J) (Syn.shift S) (Syn.shift U) r) (Syn.shift H) ⋏
-      le (Syn.shift S*rawDen r) (Syn.shift Q))
-    (cap_row_congr _ _ _ _ _) (Syn.shift R) (Syn.shift R') (var 0)
-    (fun j => (capped_at _ _ _ _ _ _ j s).wk) (fun j => (capped_at _ _ _ _ _ _ j s').wk)
-    Prf.hyp0))
+    (h' : Γ ⊢[PRAAx] capped J S U R' H Q) : Γ ⊢[PRAAx] capped J S U (append R R') H Q :=
+  all_row_append _ (cap_row_congr _ _ _ _ _) R R'
+    (fun j => capped_at _ _ _ _ _ _ j (capped_shift J S U R H Q h))
+    (fun j => capped_at _ _ _ _ _ _ j (capped_shift J S U R' H Q h'))
 
 /-- **Caps of the concatenation are caps of the two parts.** -/
 theorem capped_of_append (J S U R R' H Q : PTm n)
@@ -199,17 +197,7 @@ theorem capped_of_append (J S U R R' H Q : PTm n)
   have s : Γ.map Fm.shift ⊢[PRAAx] capped (Syn.shift J) (Syn.shift S) (Syn.shift U)
       (append (Syn.shift R) (Syn.shift R')) (Syn.shift H) (Syn.shift Q) := by
     simpa only [Syn.shift, Fm.shift, subst_capped, subst_append] using h.shift
-  refine .andI (.allI (.impI ?_)) (.allI (.impI ?_))
-  · exact row_of_append_left
-      (fun r => le (cap (Syn.shift J) (Syn.shift S) (Syn.shift U) r) (Syn.shift H) ⋏
-        le (Syn.shift S*rawDen r) (Syn.shift Q))
-      (cap_row_congr _ _ _ _ _) (Syn.shift R) (Syn.shift R') (var 0)
-      (fun j => (capped_at _ _ _ _ _ _ j s).wk) Prf.hyp0
-  · exact row_of_append_right
-      (fun r => le (cap (Syn.shift J) (Syn.shift S) (Syn.shift U) r) (Syn.shift H) ⋏
-        le (Syn.shift S*rawDen r) (Syn.shift Q))
-      (cap_row_congr _ _ _ _ _) (Syn.shift R) (Syn.shift R') (var 0)
-      (fun j => (capped_at _ _ _ _ _ _ j s).wk) Prf.hyp0
+  exact all_row_of_append _ (cap_row_congr _ _ _ _ _) R R' (fun j => capped_at _ _ _ _ _ _ j s)
 
 /-! ### No entry on the right side -/
 
@@ -234,15 +222,10 @@ theorem right_row_congr (J : PTm n) (Δ : List (Fm PTm n)) (r r' : PTm n)
 
 /-- **No entry of a concatenation has real part `2`, if none of the two parts has.** -/
 theorem off_right_append (J R R' : PTm n) (h : Γ ⊢[PRAAx] offRight J R)
-    (h' : Γ ⊢[PRAAx] offRight J R') : Γ ⊢[PRAAx] offRight J (append R R') := by
-  have s := off_right_shift J R h
-  have s' := off_right_shift J R' h'
-  unfold offRight
-  rw [show Syn.shift (append R R') = append (Syn.shift R) (Syn.shift R') from subst_append _ R R']
-  exact .allI (.impI (row_append
-    (fun r => neg (realPositive (Syn.shift J) r ≐ two*rawDen r+realNegative r))
-    (right_row_congr _) (Syn.shift R) (Syn.shift R') (var 0)
-    (fun j => (off_right_at _ _ j s).wk) (fun j => (off_right_at _ _ j s').wk) Prf.hyp0))
+    (h' : Γ ⊢[PRAAx] offRight J R') : Γ ⊢[PRAAx] offRight J (append R R') :=
+  all_row_append _ (right_row_congr _) R R'
+    (fun j => off_right_at _ _ j (off_right_shift J R h))
+    (fun j => off_right_at _ _ j (off_right_shift J R' h'))
 
 /-- **No entry of the two parts has real part `2`, if none of the concatenation has.** -/
 theorem off_right_of_append (J R R' : PTm n) (h : Γ ⊢[PRAAx] offRight J (append R R')) :
@@ -250,14 +233,6 @@ theorem off_right_of_append (J R R' : PTm n) (h : Γ ⊢[PRAAx] offRight J (appe
   have s : Γ.map Fm.shift ⊢[PRAAx] offRight (Syn.shift J)
       (append (Syn.shift R) (Syn.shift R')) := by
     simpa only [Syn.shift, Fm.shift, subst_offRight, subst_append] using h.shift
-  refine .andI (.allI (.impI ?_)) (.allI (.impI ?_))
-  · exact row_of_append_left
-      (fun r => neg (realPositive (Syn.shift J) r ≐ two*rawDen r+realNegative r))
-      (right_row_congr _) (Syn.shift R) (Syn.shift R') (var 0)
-      (fun j => (off_right_at _ _ j s).wk) Prf.hyp0
-  · exact row_of_append_right
-      (fun r => neg (realPositive (Syn.shift J) r ≐ two*rawDen r+realNegative r))
-      (right_row_congr _) (Syn.shift R) (Syn.shift R') (var 0)
-      (fun j => (off_right_at _ _ j s).wk) Prf.hyp0
+  exact all_row_of_append _ (right_row_congr _) R R' (fun j => off_right_at _ _ j s)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RHContourListsAppend

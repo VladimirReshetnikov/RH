@@ -159,18 +159,15 @@ theorem rh_of_contour_marked (Ru k Rt F H Q N t z T Pw d Ld M K e₂ ε D δ : P
     (budget : AtCutoffs fun y =>
       lt (num 5*length (Ru y)+num 5*length (Rt y)+δ y+e₂ y) (num 6*T y)) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH :=
+  have m (y : PTm 1) (hy : RHContour.IsCutoff y) :=
+    marked_cut_rectangle cutoff y one (Ru y) (Rt y) cutoff_ge (le_refl one) (rightU y hy)
+      (rightT y hy)
   rh_of_contour_rectangle (unitMarkS Ru Rt) (unitMarkL Ru Rt) (unitMarkU Ru Rt)
     (fun y => succ (succ (unitJ y))) Ru k unitRoot Rt F H Q N t z T Pw d Ld M K e₂ ε D δ
-    (fun y hy => (marked_cut_rectangle cutoff y one (Ru y) (Rt y) cutoff_ge (le_refl one)
-      (rightU y hy) (rightT y hy)).andE₁)
-    (fun y hy => (marked_cut_rectangle cutoff y one (Ru y) (Rt y) cutoff_ge (le_refl one)
-      (rightU y hy) (rightT y hy)).andE₂.andE₂.andE₁) hF hT live same
-    (fun y hy => (marked_cut_rectangle cutoff y one (Ru y) (Rt y) cutoff_ge (le_refl one)
-      (rightU y hy) (rightT y hy)).andE₂.andE₂.andE₂.andE₁) none
-    (fun y hy => (marked_cut_rectangle cutoff y one (Ru y) (Rt y) cutoff_ge (le_refl one)
-      (rightU y hy) (rightT y hy)).andE₂.andE₂.andE₂.andE₂.andE₁)
-    (fun y hy => (marked_cut_rectangle cutoff y one (Ru y) (Rt y) cutoff_ge (le_refl one)
-      (rightU y hy) (rightT y hy)).andE₂.andE₂.andE₂.andE₂.andE₂)
+    (fun y hy => (m y hy).andE₁) (fun y hy => (m y hy).andE₂.andE₂.andE₁) hF hT live same
+    (fun y hy => (m y hy).andE₂.andE₂.andE₂.andE₁) none
+    (fun y hy => (m y hy).andE₂.andE₂.andE₂.andE₂.andE₁)
+    (fun y hy => (m y hy).andE₂.andE₂.andE₂.andE₂.andE₂)
     capsU capsT hN hM hm hp hP hLd cap hc hhalf room pay hD bottom top right left perimeter budget
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RHContourListsMarked

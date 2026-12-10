@@ -146,35 +146,29 @@ theorem count_positive_of_root (Γ : List (Fm PTm n)) (n₀ y q : PTm n) :
 theorem rect_in_context (n₀ y q : PTm n) (hn₀ : Γ ⊢[PRAAx] le (num 100) n₀)
     (hq : Γ ⊢[PRAAx] le one q) :
     rootContext Γ n₀ y q ⊢[PRAAx] le one (meshS n₀ y q) ⋏
-      le (heightU n₀ y q) (meshS n₀ y q*succ (anchorJ y q)) := by
+      le (heightU n₀ y q) (meshS n₀ y q*succ (anchorJ y q)) :=
   have g := rect_geometry (Γ := Γ) n₀ y q hn₀ hq
-  have hU : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift (rectU n₀ y q))
-      (Syn.shift (rectS n₀ y q)*succ (Syn.shift (reportJT q y))) := by
+  of_outer n₀ y q (.andI (Order.shift_one_le g.andE₁) (by
     simpa only [Syn.shift, PTm.subst_mul, ConciseIPRA.PTm.subst_succ] using
-      Order.shift_le g.andE₂.andE₂
-  exact of_outer n₀ y q (.andI (Order.shift_one_le g.andE₁) hU)
+      Order.shift_le g.andE₂.andE₂))
 
 /-- No entry of the principal root list lies on a side line of the report rectangle. -/
 theorem principal_off_sides (n₀ y q : PTm n) (hn₀ : Γ ⊢[PRAAx] le (num 100) n₀)
     (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] offSides (reportJT q y) (rectS n₀ y q) (rectX n₀ y q) (rectU n₀ y q)
-      (roots n₀ y q) := by
-  have geometry := principal_marked_geometry q (reportJT q y) (reportLT n₀) y (reportHT y) hq
-    (report_length_paid n₀ hn₀)
-  exact off_sides_of_strict (reportJT q y) (rectS n₀ y q) (rectX n₀ y q) (rectU n₀ y q)
-    (roots n₀ y q) geometry.andE₂.andE₂.andE₂
+      (roots n₀ y q) :=
+  off_sides_of_strict (reportJT q y) (rectS n₀ y q) (rectX n₀ y q) (rectU n₀ y q) (roots n₀ y q)
+    (principal_marked_geometry q (reportJT q y) (reportLT n₀) y (reportHT y) hq
+      (report_length_paid n₀ hn₀)).andE₂.andE₂.andE₂
 
 /-- The same in the exclusion context. -/
 theorem root_list_off_sides (n₀ y q : PTm n) (hn₀ : Γ ⊢[PRAAx] le (num 100) n₀)
     (hq : Γ ⊢[PRAAx] le one q) :
     rootContext Γ n₀ y q ⊢[PRAAx] offSides (anchorJ y q) (meshS n₀ y q) (leftX n₀ y q)
-      (heightU n₀ y q) (rootList n₀ y q) := by
-  have off := principal_off_sides (Γ := Γ) n₀ y q hn₀ hq
-  have off' : Γ.map Fm.shift ⊢[PRAAx] offSides (Syn.shift (reportJT q y))
-      (Syn.shift (rectS n₀ y q)) (Syn.shift (rectX n₀ y q)) (Syn.shift (rectU n₀ y q))
-      (Syn.shift (roots n₀ y q)) := by
-    simpa only [Syn.shift, Fm.shift, subst_offSides] using off.shift
-  exact of_outer n₀ y q off'
+      (heightU n₀ y q) (rootList n₀ y q) :=
+  of_outer n₀ y q <| by
+    simpa only [Syn.shift, Fm.shift, subst_offSides] using
+      (principal_off_sides (Γ := Γ) n₀ y q hn₀ hq).shift
 
 /-! ### The exclusion -/
 
@@ -244,9 +238,9 @@ theorem exclusion_of_contour (n₀ y q : PTm n)
         (δ*(D*meshS n₀ y q)))
     (budget : rootContext Γ n₀ y q ⊢[PRAAx]
       lt (num 5*length (rootList n₀ y q)+num 5*length Rt+δ+e₂) (num 6*T)) :
-    RootExclusion Γ n₀ y q := by
+    RootExclusion Γ n₀ y q :=
   have g := rect_in_context (Γ := Γ) n₀ y q hn₀ hq
-  exact entry_pole_contradiction (anchorJ y q) (meshS n₀ y q) (leftX n₀ y q) (heightU n₀ y q)
+  entry_pole_contradiction (anchorJ y q) (meshS n₀ y q) (leftX n₀ y q) (heightU n₀ y q)
     (succ (anchorJ y q)) (rootList n₀ y q) Rt (var 0) (theRoot n₀ y q) F H Q N t z T Pw d Ld M K e₂
     ε D δ Fm.bot g.andE₁ g.andE₂ hF hT (root_live Γ n₀ y q) (.eqRefl _)
     (root_interior n₀ y q hn₀ hq) none (root_list_off_sides n₀ y q hn₀ hq) offT capsU capsT hN hM
