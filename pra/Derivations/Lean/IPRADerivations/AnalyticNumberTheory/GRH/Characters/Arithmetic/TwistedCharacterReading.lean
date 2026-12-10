@@ -36,13 +36,9 @@ private theorem eval_par (x : PTm k) (e : Fin k → Nat) :
     termValue (par x) e = termValue x e % 2 := by
   have h := StandardArithmetic.eval_eq e (half_par x)
   rw [eval_add, eval_mul, eval_two] at h
-  have c := naturalTerms_sound (par_cases (Γ := []) x) e (by simp)
-  change termValue (par x) e = 0 ∨ termValue (par x) e = 1 at c
+  have c : termValue (par x) e = 0 ∨ termValue (par x) e = 1 :=
+    naturalTerms_sound (par_cases (Γ := []) x) e (by simp)
   omega
-
-private theorem eval_eqb_zero_of_ne (a b : PTm k) (e : Fin k → Nat) (h : termValue a e ≠ termValue b e) :
-    termValue (eqb a b) e = 0 := by
-  rw [eval_eqb,if_neg h]
 
 /-- The standard assumptions validate the object context. -/
 theorem context_sound (d Q : PTm k) (e : Fin k → Nat)
@@ -52,12 +48,9 @@ theorem context_sound (d Q : PTm k) (e : Fin k → Nat)
   intro A h
   simp only [context, List.mem_cons, List.not_mem_nil, or_false] at h
   rcases h with rfl | rfl | rfl | rfl
-  · change termValue (gcd Q d) e = 1
-    rw [eval_gcd Q d e hd.pos]
-    exact hc
+  · exact (eval_gcd Q d e hd.pos).trans hc
   · exact (holds_le one Q e).2 hQ
-  · change termValue (par d) e = 1
-    rw [eval_par, ho]
+  · exact (eval_par d e).trans ho
   · exact holds_prime_of_prime d e hd
 
 private def twistParameter (d Q : Nat) : Nat :=
@@ -68,9 +61,7 @@ private theorem eval_parameter (d Q : PTm k) (e : Fin k → Nat) :
   have raw : Syn.subst ![d,Q] (quadTwistPar (var 0 : PTm 2) (var 1)) = quadTwistPar d Q := by
     simp only [quadTwistPar, subst_pairT, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
   rw [← raw, term_subst, twistParameter]
-  congr 1
-  funext i
-  fin_cases i <;> rfl
+  congr 1; funext i; fin_cases i <;> rfl
 
 /-- The literal natural part at a residue, with its actual packed parameter. -/
 def coefficient (C : PTm 2) (d Q x : Nat) : Nat := termValue C ![x, twistParameter d Q]
@@ -92,23 +83,17 @@ private theorem read_periodic (C : PTm 2) (c d Q : PTm k) (e : Fin k → Nat) (h
 private theorem residue_mul {d Q : Nat} (hd : Nat.Prime d) (ho : d % 2 = 1) (hQ : 0 < Q)
     (hc : Nat.Coprime Q d) (x y : Nat) (hx : x < d*Q) (hy : y < d*Q) :
     residueValue d Q ((x*y) % (d*Q)) = residueValue d Q x * residueValue d Q y := by
-  let D : PTm 4 := var 2
-  let P : PTm 4 := var 3
-  let X : PTm 4 := var 0
-  let Y : PTm 4 := var 1
+  let D : PTm 4 := var 2; let P : PTm 4 := var 3; let X : PTm 4 := var 0; let Y : PTm 4 := var 1
   let e : Fin 4 → Nat := ![x,y,d,Q]
-  have hm := context_sound D P e hd ho hQ hc
   obtain ⟨p, m, _, _, _⟩ := twist_char (primeProof D P) (oddProof D P) (secondPositive D P)
-  have h := real_periodic_mul_at quadTwistP quadTwistM
+  have he := naturalTerms_sound (real_periodic_mul_at quadTwistP quadTwistM
     (real_periodic_mul quadTwistP quadTwistM (rcc_one_le_mod (rcc_prime_one_le (primeProof D P))
-      (secondPositive D P) (.eqRefl _)) p m) X Y
-  have he := naturalTerms_sound h e hm
+      (secondPositive D P) (.eqRefl _)) p m) X Y) e (context_sound D P e hd ho hQ hc)
   have hpos : 0 < termValue (D * P) e := by rw [eval_mul]; exact Nat.mul_pos hd.pos hQ
   let v (t : PTm 4) := (realPeriodicBody quadTwistP quadTwistM).val t (pairT (D*P) (quadTwistPar D P))
   change termValue ((v (X*Y)).pos + ((v X).pos * (v Y).neg + (v X).neg * (v Y).pos)) e =
     termValue (((v X).pos * (v Y).pos + (v X).neg * (v Y).neg) + (v (X*Y)).neg) e at he
-  simp only [v, ZB.val, realPeriodicBody] at he
-  simp only [eval_add, eval_mul, read_periodic _ _ _ _ _ hpos] at he
+  simp only [v, ZB.val, realPeriodicBody, eval_add, eval_mul, read_periodic _ _ _ _ _ hpos] at he
   change coefficient quadTwistP d Q ((x*y) % (d*Q)) +
       (coefficient quadTwistP d Q (x % (d*Q)) * coefficient quadTwistM d Q (y % (d*Q)) +
        coefficient quadTwistM d Q (x % (d*Q)) * coefficient quadTwistP d Q (y % (d*Q))) =
@@ -117,19 +102,14 @@ private theorem residue_mul {d Q : Nat} (hd : Nat.Prime d) (ho : d % 2 = 1) (hQ 
       coefficient quadTwistM d Q ((x*y) % (d*Q)) at he
   rw [Nat.mod_eq_of_lt hx, Nat.mod_eq_of_lt hy] at he
   have hreal := congrArg (fun n : Nat => (n : ℝ)) he
-  push_cast at hreal
-  unfold residueValue
-  linear_combination hreal
+  push_cast at hreal; unfold residueValue; linear_combination hreal
 
 private theorem residue_one {d Q : Nat} (hd : Nat.Prime d) (ho : d % 2 = 1) (hQ : 0 < Q)
     (hc : Nat.Coprime Q d) : residueValue d Q 1 = 1 := by
-  let D : PTm 2 := var 0
-  let P : PTm 2 := var 1
-  let e : Fin 2 → Nat := ![d,Q]
+  let D : PTm 2 := var 0; let P : PTm 2 := var 1; let e : Fin 2 → Nat := ![d,Q]
   have sem := context_sound D P e hd ho hQ hc
-  have hq := Nat.mul_pos hd.pos hQ
   have hq1 : 1 < d*Q := _root_.lt_of_lt_of_le hd.one_lt (Nat.le_mul_of_pos_right _ hQ)
-  have h : 0 < termValue (D * P) e := by rw [eval_mul]; exact hq
+  have h : 0 < termValue (D * P) e := by rw [eval_mul]; exact Nat.mul_pos hd.pos hQ
   have p := naturalTerms_sound (twist_oneP (primeProof D P) (secondPositive D P)) e sem
   have m := naturalTerms_sound (twist_oneM (primeProof D P) (secondPositive D P)) e sem
   change termValue (inst2 quadTwistP (rem one (D*P)) (quadTwistPar D P)) e = 1 at p
@@ -142,18 +122,11 @@ private theorem residue_one {d Q : Nat} (hd : Nat.Prime d) (ho : d % 2 = 1) (hQ 
 
 private theorem residue_nonunit {d Q : Nat} (hd : Nat.Prime d) (ho : d % 2 = 1) (hQ : 0 < Q)
     (hc : Nat.Coprime Q d) (x : Nat) (hx : ¬Nat.Coprime x (d*Q)) : residueValue d Q x = 0 := by
-  let D : PTm 3 := var 1
-  let P : PTm 3 := var 2
-  let X : PTm 3 := var 0
-  let e : Fin 3 → Nat := ![x,d,Q]
+  let D : PTm 3 := var 1; let P : PTm 3 := var 2; let X : PTm 3 := var 0; let e : Fin 3 → Nat := ![x,d,Q]
   have sem := context_sound D P e hd ho hQ hc
-  have dPos := prime_eq_succ_pred (primeProof D P)
-  have QPos := Common.pos_of_one_le (secondPositive D P)
-  have hA : 0 < termValue (D * P) e := by rw [eval_mul]; exact Nat.mul_pos hd.pos hQ
-  have ne : termValue (gcd X (D * P)) e ≠ termValue one e := by
-    rw [eval_gcd _ _ _ hA, eval_mul]
-    exact hx
-  have hzero := eval_eqb_zero_of_ne _ _ e ne
+  have dPos := prime_eq_succ_pred (primeProof D P); have QPos := Common.pos_of_one_le (secondPositive D P)
+  have hzero : termValue (eqb (gcd X (D*P)) one) e = 0 := by
+    rw [eval_eqb, if_neg (by rw [eval_gcd _ _ _ (by rw [eval_mul]; exact Nat.mul_pos hd.pos hQ), eval_mul]; exact hx)]
   have hunit (C : PTm 2)
       (h : context D P ⊢[PRAAx] inst2 C X (quadTwistPar D P) ≐
         inst2 gaUnitB X (D*P) * inst2 C X (quadTwistPar D P)) : coefficient C d Q x = 0 := by
@@ -185,15 +158,12 @@ def character (d Q : Nat) (hd : Nat.Prime d) (ho : d % 2 = 1) (hQ : 0 < Q)
 theorem character_natCast {d Q : Nat} (hd : Nat.Prime d) (ho : d % 2 = 1) (hQ : 0 < Q)
     (hc : Nat.Coprime Q d) (x : Nat) :
     character d Q hd ho hQ hc (x : ZMod (d*Q)) = (residueValue d Q (x % (d*Q)) : ℂ) := by
-  change (residueValue d Q (x : ZMod (d*Q)).val : ℂ) = _
-  rw [ZMod.val_natCast]
+  change (residueValue d Q (x : ZMod (d*Q)).val : ℂ) = _; rw [ZMod.val_natCast]
 
 /-- The compiled positive and negative period sums give exact mean zero. -/
 theorem character_period_sum {d Q : Nat} [NeZero (d*Q)] (hd : Nat.Prime d) (ho : d % 2 = 1) (hQ : 0 < Q)
     (hc : Nat.Coprime Q d) : ∑ x : ZMod (d*Q), character d Q hd ho hQ hc x = 0 := by
-  let D : PTm 2 := var 0
-  let P : PTm 2 := var 1
-  let e : Fin 2 → Nat := ![d,Q]
+  let D : PTm 2 := var 0; let P : PTm 2 := var 1; let e : Fin 2 → Nat := ![d,Q]
   have h := naturalTerms_sound (twist_mean (primeProof D P) (oddProof D P)
     (secondPositive D P) (coprimeProof D P)) e (context_sound D P e hd ho hQ hc)
   change termValue (ap2 (sumF quadTwistP) (D*P) (quadTwistPar D P)) e =
@@ -204,13 +174,9 @@ theorem character_period_sum {d Q : Nat} [NeZero (d*Q)] (hd : Nat.Prime d) (ho :
     ∑ i ∈ Finset.range (d*Q), coefficient quadTwistM d Q i at h
   rw [← OrderedDirichletSeries.sum_range_natCast_eq_sum]
   calc
-    _ = ∑ i ∈ Finset.range (d*Q),
-        ((coefficient quadTwistP d Q i : ℂ) - coefficient quadTwistM d Q i) := by
-      refine Finset.sum_congr rfl (fun i hi => ?_)
-      rw [character_natCast, Nat.mod_eq_of_lt (Finset.mem_range.1 hi)]
-      simp [residueValue]
-    _ = 0 := by
-      rw [Finset.sum_sub_distrib]
-      exact sub_eq_zero.mpr (by exact_mod_cast h)
+    _ = ∑ i ∈ Finset.range (d*Q), ((coefficient quadTwistP d Q i : ℂ) - coefficient quadTwistM d Q i) :=
+      Finset.sum_congr rfl fun i hi => by
+        rw [character_natCast, Nat.mod_eq_of_lt (Finset.mem_range.1 hi)]; simp [residueValue]
+    _ = 0 := by rw [Finset.sum_sub_distrib]; exact sub_eq_zero.mpr (by exact_mod_cast h)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistedCharacterReading

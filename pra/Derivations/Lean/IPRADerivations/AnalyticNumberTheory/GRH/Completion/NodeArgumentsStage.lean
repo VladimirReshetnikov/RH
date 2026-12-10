@@ -48,7 +48,6 @@ open GaussianRationalLowerBounds (lower)
 open PrimeRemainderLaplaceCoefficientBuffer (buffer)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid argumentBody nearRows sourceReady weightBody)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients)
-open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open ActualScheduleAssembly (densityInputs onSchedule)
 open ActualScheduleClock (demand degreeProgram tail)
 open ActualScheduleWindow (windowProgram gridGuards)
@@ -58,7 +57,7 @@ open FinitePolePilotChain (diskCap)
 open FinitePolePilotDisk (innerAgreement)
 open WideCapAssembly (wideGermInputs)
 open ChartRecentringGuard (constantCap capAt subst_capAt lengthSum)
-open KernelNodesReduction (nodeKernelRecentring momentCaps)
+open KernelNodesReduction (momentCaps)
 open SlackScheduleProgram (taylorSlack slackOffset nodePrecision)
 open SlackScheduleStage (kernelRoom kernelUnsaturated taylor_stage_node_pole_contradiction)
 open NodeArgumentsHarmonic (offsetRoom subst_offsetRoom)
@@ -118,24 +117,14 @@ theorem taylor_stage_exp_pole_contradiction (g₀ : Grid) (phase : PTm 2) (c ℓ
       (succ (two*(B+one))) one) :
     Γ ⊢[PRAAx] φ := by
   have offset' : Γ.map Fm.shift ⊢[PRAAx] offsetRoom g₀ (Syn.shift x) := by
-    simpa only [Fm.shift,subst_offsetRoom,Syn.shift] using offset.shift
-  have hcap : Syn.shift (capAt ℓ x) = capAt ℓ (Syn.shift x) := by
-    simp only [Syn.shift,subst_capAt]
-  have nodes' : Γ ⊢[PRAAx] onSchedule T
-      (kernelUnsaturated g₀ (var 0) (Syn.shift x) ⟶
-        nodeKernelRecentring (weightBody (stageGrid g₀)) (argumentBody (stageGrid g₀))
-        (inst3 (windowProgram (stageGrid g₀) (constantCap c)) (succ (var 0)) (horizon (demand (constantCap c) (taylorSlack (constantCap c) (stageGrid g₀) ℓ)) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x))
-        (inst3 degreeProgram (var 0) (ap3 (demand (constantCap c) (taylorSlack (constantCap c) (stageGrid g₀) ℓ)) (var 0) (horizon (demand (constantCap c) (taylorSlack (constantCap c) (stageGrid g₀) ℓ)) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x)) (Syn.shift x))
-        (inst3 degreeProgram (succ (var 0)) (horizon (demand (constantCap c) (taylorSlack (constantCap c) (stageGrid g₀) ℓ)) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x))
-        (pairT (var 0) (Syn.shift x)) (pairT (succ (var 0)) (Syn.shift x))
-        (succ ((horizon (demand (constantCap c) (taylorSlack (constantCap c) (stageGrid g₀) ℓ)) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x))+two)+succ (inst3 degreeProgram (succ (var 0)) (horizon (demand (constantCap c) (taylorSlack (constantCap c) (stageGrid g₀) ℓ)) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x))+Syn.shift (capAt ℓ x))) := by
-    refine .allI (.impI (.impI ?_))
-    rw [hcap]
-    exact stage_recentring g₀ (constantCap c) ℓ (var 0) _ (Syn.shift x) _
-      (density.allOpen.wk.wk.impE Prf.hyp1) (guards.allOpen.wk.wk.impE Prf.hyp1) offset'.wk.wk
-      ((nodes.allOpen.wk.wk.impE Prf.hyp1).impE Prf.hyp0)
-  exact taylor_stage_node_pole_contradiction g₀ phase c ℓ G T P x B φ density germs guards nodes' caps
+    simpa only [Fm.shift, subst_offsetRoom, Syn.shift] using offset.shift
+  refine taylor_stage_node_pole_contradiction g₀ phase c ℓ G T P x B φ density germs guards ?_ caps
     saturation hC₀ initial hs hn hC hcan germ final hc witness
+  refine .allI (.impI (.impI ?_))
+  rw [show Syn.shift (capAt ℓ x) = capAt ℓ (Syn.shift x) by simp only [Syn.shift, subst_capAt]]
+  exact stage_recentring g₀ (constantCap c) ℓ (var 0) _ (Syn.shift x) _
+    (density.allOpen.wk.wk.impE Prf.hyp1) (guards.allOpen.wk.wk.impE Prf.hyp1) offset'.wk.wk
+    ((nodes.allOpen.wk.wk.impE Prf.hyp1).impE Prf.hyp0)
 
 #print axioms taylor_stage_exp_pole_contradiction
 
