@@ -40,38 +40,22 @@ theorem real_prefix_at_precision (q S tpos tneg den r e : PTm n)
         (rawHead X q K p (two*T+S) T tpos tneg den) D)
       (qnegative (cutoffDerivative q p K p tpos tneg den X)) one (unit e) := by
   intro X W D T p K
-  let B := binaryLength X
-  let U := unit e
-  let C := W*W*U
-  let P := unit p
-  let A := num 6*(B*B)*P+num 174*(D*D)*(X*X)
-  have hW := unit_positive (Γ := Γ) B
-  have hU := unit_positive (Γ := Γ) e
+  let B := binaryLength X; let P := unit p
+  have hW := unit_positive (Γ := Γ) B; have hU := unit_positive (Γ := Γ) e
   have hP := unit_positive (Γ := Γ) p
-  have h16 : Γ ⊢[PRAAx] le one (num 16) := Common.one_le_succ (num 15)
-  have hC : Γ ⊢[PRAAx] le one C := positive_product _ _ (positive_product _ _ hW hW) hU
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ h16 hC
+  have hD : Γ ⊢[PRAAx] le one D :=
+    positive_product _ _ (Common.one_le_succ (num 15)) (positive_product _ _ (positive_product _ _ hW hW) hU)
   have hBW : Γ ⊢[PRAAx] le B W := le_trans (le_succ_self B) (RationalClosure.succ_le_two_pow B)
-  have hWD : Γ ⊢[PRAAx] le W D :=
-    le_congr ((mul_comm W one).eqTrans (one_mul W)) (by dsimp only [D,C,U]; ipra_ring)
-      (mul_le_mul_left W (positive_product _ _ h16 (positive_product _ _ hW hU)))
   have hX : Γ ⊢[PRAAx] le X W := (binary_length_correct X).andE₁
   have hXP : Γ ⊢[PRAAx] le (num 32*(D*D)) P := (binary_length_correct _).andE₁
-  have h68 : Γ ⊢[PRAAx] le (num 6) (num 8) :=
-    le_of_eq_add (d := num 2) (by ipra_ring)
-  have h174 : Γ ⊢[PRAAx] le (num 174) (num 256) :=
-    le_of_eq_add (d := num 82) (by ipra_ring)
-  have first : Γ ⊢[PRAAx] le ((num 6*(B*B)*P)*U) ((num 8*C)*P) :=
-    le_congr (.eqRefl _) (by dsimp only [C]; ipra_ring)
-      (mul_le_mul_right U (mul_le_mul_right P (Common.mul_le_mul h68 (Common.mul_le_mul hBW hBW))))
-  have second : Γ ⊢[PRAAx] le ((num 174*(D*D)*(X*X))*U) ((num 8*C)*P) :=
-    le_trans (le_congr (.eqRefl _) (by dsimp only [C]; ipra_ring)
-      (mul_le_mul_right U (Common.mul_le_mul (mul_le_mul_right (D*D) h174) (Common.mul_le_mul hX hX))))
-      (mul_le_mul_left (num 8*C) hXP)
-  have pay : Γ ⊢[PRAAx] le (A*U) (one*(D*P)) :=
-    le_congr (by dsimp only [A]; ipra_ring) (by dsimp only [D,C,U]; ipra_ring)
-      (Common.add_le_add first second)
-  exact distance_radius_mono _ _ A (D*P) one U (positive_product _ _ hD hP) hU pay
+  have hWD : Γ ⊢[PRAAx] le W D := by
+    dsimp only [D]; ipra_le 16 * 𝔞 W * (sl hW * sl hU + sl hW + sl hU) + 15 * 𝔞 W
+  have eD : Γ ⊢[PRAAx] D ≐ num 16*(W*W*unit e) := .eqRefl D
+  exact distance_radius_mono _ _ (num 6*(B*B)*P+num 174*(D*D)*(X*X)) (D*P) one (unit e)
+    (positive_product _ _ hD hP) hU
+    (by ipra_le 6 * 𝔞 P * 𝔞 (unit e) * (sl hBW * sl hBW + 2 * 𝔞 B * sl hBW) + 2 * 𝔞 W * 𝔞 W * 𝔞 P * 𝔞 (unit e) +
+        174 * 𝔞 D * 𝔞 D * 𝔞 (unit e) * (sl hX * sl hX + 2 * 𝔞 X * sl hX) + 82 * 𝔞 D * 𝔞 D * 𝔞 W * 𝔞 W * 𝔞 (unit e) +
+        8 * 𝔞 W * 𝔞 W * 𝔞 (unit e) * sl hXP with 𝔞 P * natEq eD)
     (real_prefix_forward q K p S D B tpos tneg den r hq hS hD hden hX (le_trans hBW hWD)
       (clock_accepts_floor X (weightFloor p S D) p tpos tneg den))
 

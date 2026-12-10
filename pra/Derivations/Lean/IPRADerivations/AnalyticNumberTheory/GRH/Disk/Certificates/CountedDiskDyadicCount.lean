@@ -36,23 +36,15 @@ private theorem computed_circle_rows (P C R d N M : PTm n)
       (samples (remainderBuffer C R d N) (d+N) M) (sampleCount (d+N)) M) :
     Γ ⊢[PRAAx] circleRows P C R N
       (samples (remainderBuffer C R d N) (d+N) M) (sampleCount (d+N)) M := by
-  let B := remainderBuffer C R d N
-  let S := samples B (d+N) M
-  let m := sampleCount (d+N)
+  let B := remainderBuffer C R d N; let m := sampleCount (d+N)
   refine .allI (.impI ?_)
   let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-  let w := entry (Syn.shift S) (var 0)
-  have index : Δ ⊢[PRAAx] lt (var 0) (sampleCount (Syn.shift (d+N))) := by
-    simpa only [Δ, m, Syn.shift, CountedDiskDyadicMean.subst_sampleCount] using
-      (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift m))
-  have coordinate : Δ ⊢[PRAAx] canonical w ⋏ qnormSq w ≐ fraction one one := by
-    simpa only [Δ, w, S, m, Syn.shift, CountedDiskDyadicMean.subst_samples,
-      CountedDiskDyadicMean.subst_sampleCount] using
-      sample_row_unit (Γ := Δ) (Syn.shift B) (Syn.shift (d+N)) (Syn.shift M) (var 0) index
-  have values : Δ ⊢[PRAAx] bounded (evaluate (Syn.shift P) w) (Syn.shift M) one ⋏
-      evaluate (Syn.shift P) w ≐ qmul (evaluate (Syn.shift C) w) (linearProduct (Syn.shift R) (Syn.shift N) w) :=
-    hrows.allOpen.wk.impE Prf.hyp0
-  exact .andI coordinate.andE₁ (.andI coordinate.andE₂ values)
+  have coordinate : Δ ⊢[PRAAx] canonical (entry (Syn.shift (samples B (d+N) M)) (var 0)) ⋏
+      qnormSq (entry (Syn.shift (samples B (d+N) M)) (var 0)) ≐ fraction one one := by
+    simpa only [Δ, m, Syn.shift, CountedDiskDyadicMean.subst_samples, CountedDiskDyadicMean.subst_sampleCount] using
+      sample_row_unit (Γ := Δ) (Syn.shift B) (Syn.shift (d+N)) (Syn.shift M) (var 0)
+        (by simpa only [Δ, m, Syn.shift, CountedDiskDyadicMean.subst_sampleCount] using (Prf.hyp0 : Δ ⊢[PRAAx] _))
+  exact .andI coordinate.andE₁ (.andI coordinate.andE₂ (hrows.allOpen.wk.impE Prf.hyp0))
 
 /-- The exact computed unit-circle bounds control the actual
 remainder at the chart center at the same integer magnitude. -/
@@ -61,16 +53,12 @@ theorem center_bound_on_computed_circle (P C R d N M : PTm n)
     (hroot : Γ ⊢[PRAAx] rootRadii R N)
     (hrows : Γ ⊢[PRAAx] boundaryValues P C R N
       (samples (remainderBuffer C R d N) (d+N) M) (sampleCount (d+N)) M) :
-    Γ ⊢[PRAAx] bounded (evaluate (remainderBuffer C R d N) qzero) M one := by
-  let B := remainderBuffer C R d N
-  let m := sampleCount (d+N)
-  let S := samples B (d+N) M
-  have hlen : Γ ⊢[PRAAx] length B ≐ succ (d+N) :=
-    GaussianRationalPolynomialProduct.product_length C (denominatorBuffer R N) d N
-  exact GaussianRationalClosedNormBall.bounded_of_close _ _ M
-    (remainder_mean_bound P C R d N S m M hc hroot (sample_count_positive _)
+    Γ ⊢[PRAAx] bounded (evaluate (remainderBuffer C R d N) qzero) M one :=
+  GaussianRationalClosedNormBall.bounded_of_close _ _ M
+    (remainder_mean_bound P C R d N _ _ M hc hroot (sample_count_positive _)
       (computed_circle_rows P C R d N M hrows))
-    (paid_mean B (d+N) M hlen)
+    (paid_mean (remainderBuffer C R d N) (d+N) M
+      (GaussianRationalPolynomialProduct.product_length C (denominatorBuffer R N) d N))
 
 /-- The actual computed circle needs only the boundary value
 estimates and the exact factorization hypotheses to give the count. -/
@@ -82,14 +70,10 @@ theorem count_on_computed_circle (P C R d N M β : PTm n)
     (hcenter : Γ ⊢[PRAAx] evaluate P qzero ≐ qmul (evaluate C qzero) (linearProduct R N qzero))
     (hf : Γ ⊢[PRAAx] lower (evaluate P qzero) one two)
     (hM : Γ ⊢[PRAAx] le (two*M) (pw two β)) :
-    Γ ⊢[PRAAx] le N (num 11*β) := by
-  let B := remainderBuffer C R d N
-  let S := samples B (d+N) M
-  let m := sampleCount (d+N)
-  have degree : Γ ⊢[PRAAx] length B ≐ succ (d+N) :=
-    GaussianRationalPolynomialProduct.product_length C (denominatorBuffer R N) d N
-  have rows := computed_circle_rows P C R d N M hrows
-  exact count_at_circular_mean P C R d N S m M β hc hroot (sample_count_positive (d+N))
-    rows hcenter hf hM (paid_mean B (d+N) M degree)
+    Γ ⊢[PRAAx] le N (num 11*β) :=
+  count_at_circular_mean P C R d N _ _ M β hc hroot (sample_count_positive (d+N))
+    (computed_circle_rows P C R d N M hrows) hcenter hf hM
+    (paid_mean (remainderBuffer C R d N) (d+N) M
+      (GaussianRationalPolynomialProduct.product_length C (denominatorBuffer R N) d N))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskDyadicCount

@@ -37,36 +37,29 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 private theorem source_mask_nonunit (p q : PTm n) (h : Γ ⊢[PRAAx] mask p q ≐ one) :
     Γ ⊢[PRAAx] neg (gcd p q ≐ one) := by
-  have pct : Γ ⊢[PRAAx] isP p*eqb (rem q p) zero ≐ one := by
-    simpa only [mask,inst2_e] using h
-  have hp : Γ ⊢[PRAAx] isP p ≐ one := by
-    refine .orE (isP_01 p) ?_ Prf.hyp0
-    exact succ_ne_zero' _ (pct.wk.eqSymm.eqTrans (mul_eq_zero_of_left Prf.hyp0))
+  have pct : Γ ⊢[PRAAx] isP p*eqb (rem q p) zero ≐ one := by simpa only [mask,inst2_e] using h
+  have hp : Γ ⊢[PRAAx] isP p ≐ one :=
+    .orE (isP_01 p) (succ_ne_zero' _ (pct.wk.eqSymm.eqTrans (mul_eq_zero_of_left Prf.hyp0))) Prf.hyp0
   have prime := prime_of_isP hp
   have pp := Common.pos_of_two_le prime.andE₁
-  have div : Γ ⊢[PRAAx] dvd p q :=
-    Common.eq_of_eqb (((congrMul hp (.eqRefl (eqb (rem q p) zero))).eqTrans (one_mul _)).eqSymm.eqTrans pct)
-  have g := gcd_greatest' pp (dvd_self' pp) div
+  have g := gcd_greatest' pp (dvd_self' pp)
+    (Common.eq_of_eqb (((congrMul hp (.eqRefl (eqb (rem q p) zero))).eqTrans (one_mul _)).eqSymm.eqTrans pct))
   exact .impI (.impE (not_dvd_one prime.andE₁.wk) (dvd_congr Prf.hyp0 g.wk))
 
 theorem retained_entry_zero (q a s Q S H i j p : PTm n)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ha : Γ ⊢[PRAAx] lt a (count q))
     (hp : Γ ⊢[PRAAx] lt p (succ Q)) (hon : Γ ⊢[PRAAx] mask p q ≐ one) :
-    Γ ⊢[PRAAx] entry (retainedTable q a s Q S H i j) p ≐ qzero := by
-  have e := ChangedLevelPrimePrefix.source_sample_zero q a (s+two) p hq ha (source_mask_nonunit p q hon)
-  exact (retainedTable_entry q a s Q S H i j p hp).eqTrans
-    ((qmul_congr e (.eqRefl (LocalEulerObservation.exponential p s S H i j))).eqTrans (qmul_zero_left _))
+    Γ ⊢[PRAAx] entry (retainedTable q a s Q S H i j) p ≐ qzero :=
+  (retainedTable_entry q a s Q S H i j p hp).eqTrans
+    ((qmul_congr (ChangedLevelPrimePrefix.source_sample_zero q a (s+two) p hq ha (source_mask_nonunit p q hon))
+      (.eqRefl (LocalEulerObservation.exponential p s S H i j))).eqTrans (qmul_zero_left _))
 
 theorem unit_retained_entry_zero (q a s Q S H i j p : PTm n)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ha : Γ ⊢[PRAAx] lt a (count q))
     (hp : Γ ⊢[PRAAx] lt p (succ Q)) (hon : Γ ⊢[PRAAx] mask p q ≐ one) :
-    Γ ⊢[PRAAx] entry (unitSamples Q (retainedTable q a s Q S H i j)) p ≐ qzero := by
-  let T := retainedTable q a s Q S H i j
-  let z := entry T p
-  have hz := retained_entry_zero q a s Q S H i j p hq ha hp hon
-  refine (unit_samples_at Q T p hp).eqTrans ?_
-  exact .orE (checker_boolean z one one) (sel_zero Prf.hyp0)
-    ((sel_one Prf.hyp0).eqTrans hz.wk)
+    Γ ⊢[PRAAx] entry (unitSamples Q (retainedTable q a s Q S H i j)) p ≐ qzero :=
+  (unit_samples_at Q _ p hp).eqTrans (.orE (checker_boolean _ one one) (sel_zero Prf.hyp0)
+    ((sel_one Prf.hyp0).eqTrans (retained_entry_zero q a s Q S H i j p hq ha hp hon).wk))
 
 /-- The computed correction at the retained packet and actual grid
 vertex is the product of the first-introduction edge factors on the
@@ -76,32 +69,16 @@ theorem retained_unit_correction_as_chain (q Q a s S H i j : PTm n)
     (hdiv : Γ ⊢[PRAAx] dvd q Q) (ha : Γ ⊢[PRAAx] lt a (count q)) :
     let T := retainedTable q a s Q S H i j
     Γ ⊢[PRAAx] chainProduct q (quo Q q) (unitSamples Q T) ≐ unitCorrection Q T := by
-  dsimp only
-  let m := quo Q q
-  let T := retainedTable q a s Q S H i j
-  let Z := unitSamples Q T
+  let Z := unitSamples Q (retainedTable q a s Q S H i j)
   have e := eq_of_dvd' hq hdiv
-  have hm := Common.one_le_of_pos (pos_of_eq_mul hQ e)
-  have zero : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift (succ (q*m))) ⟶
-      mask (var 0) (Syn.shift q) ≐ one ⟶ entry (Syn.shift Z) (var 0) ≐ qzero) := by
-    refine .allI (.impI (.impI ?_))
-    let sh (v : PTm n) := Syn.shift v
-    let p : PTm (n+1) := var 0
-    let Δ := (mask p (sh q) ≐ one) :: lt p (sh (succ (q*m))) :: Γ.map Fm.shift
-    have mhq : Δ ⊢[PRAAx] sh q ≐ succ (pred (sh q)) := (Common.pos_shift hq).wk.wk
-    have mha : Δ ⊢[PRAAx] lt (sh a) (count (sh q)) := by
-      simpa only [Δ,sh,Fm.shift,Syn.shift,subst_lt,GeneratedExponentTables.subst_count] using ha.shift.wk.wk
-    have eqShift : Δ ⊢[PRAAx] sh (succ (q*m)) ≐ succ (sh Q) := by
-      simpa only [Δ,sh,Fm.shift,Syn.shift,Fm.subst_eq,PTm.subst_mul,ConciseIPRA.PTm.subst_succ] using
-        (congrSucc e.eqSymm).shift.wk.wk
-    have hp : Δ ⊢[PRAAx] lt p (succ (sh Q)) := lt_congr (.eqRefl _) eqShift Prf.hyp1
-    simpa only [Δ,sh,p,Z,T,Syn.shift,GaussianEulerCorrectionUnitSamples.subst_unitSamples,
-      LocalEulerObservationTable.subst_retainedTable] using
-      unit_retained_entry_zero (sh q) (sh a) (sh s) (sh Q) (sh S) (sh H) (sh i) (sh j) p mhq mha hp
-        (Prf.hyp0 : Δ ⊢[PRAAx] mask p (sh q) ≐ one)
-  have path := chain_product_eq_correction q m Z (Common.one_le_of_pos hq) hm zero
-  have target : Γ ⊢[PRAAx] correction (q*m) Z ≐ correction Q Z := by
-    ipra_congr (correction (var 0) (var 1) : PTm 2) with [e.eqSymm,.eqRefl Z]
-  exact path.eqTrans target
+  refine (chain_product_eq_correction q (quo Q q) Z (Common.one_le_of_pos hq)
+    (Common.one_le_of_pos (pos_of_eq_mul hQ e)) ?_).eqTrans ?_
+  · ipra_enter [hp, hmask] with [hq, ha, he := congrSucc e.eqSymm]
+      using [Z, GeneratedExponentTables.subst_count, GaussianEulerCorrectionUnitSamples.subst_unitSamples,
+        LocalEulerObservationTable.subst_retainedTable]
+    exact unit_retained_entry_zero _ _ _ _ _ _ _ _ (var 0) hq ha (lt_congr (.eqRefl _) he hp) hmask
+  · have target : Γ ⊢[PRAAx] correction (q*quo Q q) Z ≐ correction Q Z := by
+      ipra_congr (correction (var 0) (var 1) : PTm 2) with [e.eqSymm, .eqRefl Z]
+    exact target
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.ChangedLevelRetainedGridCorrection

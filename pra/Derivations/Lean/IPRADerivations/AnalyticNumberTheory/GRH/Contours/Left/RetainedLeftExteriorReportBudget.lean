@@ -57,32 +57,22 @@ theorem bin_at (q J H R T t : PTm n) :
 private theorem node_at (q J H R T x : PTm n) :
     let Q := reportHeightDivisions R
     Γ ⊢[PRAAx] inst2 (repeatOffsetBody binBody) x (repeatOffsetData Q zero (binData q J H R T)) ≐
-      binCost q J H R T (quo x Q) := by
-  intro Q
-  exact (repeat_offset_at binBody Q zero (binData q J H R T) x).eqTrans
-    ((congrInst2 binBody (congrAp2 quoF (zero_add x) (.eqRefl Q)) (.eqRefl _)).eqTrans
-      (bin_at q J H R T (quo x Q)))
+      binCost q J H R T (quo x Q) :=
+  (repeat_offset_at binBody _ zero (binData q J H R T) x).eqTrans
+    ((congrInst2 binBody (congrAp2 quoF (zero_add x) (.eqRefl _)) (.eqRefl _)).eqTrans
+      (bin_at q J H R T (quo x _)))
 
 private theorem assigned_node_at (q J H R F U lo hi j x : PTm n) (top : Bool)
     (bit : Γ ⊢[PRAAx] ltBit j U ≐ if top then zero else one)
     (index : Γ ⊢[PRAAx] reportIndex F j U top ≐ x) :
     Γ ⊢[PRAAx] exteriorRowCost q J H R F U lo hi j ≐
       binCost q J H R (if top then hi else lo) (quo x (reportHeightDivisions R)) := by
-  let Q := reportHeightDivisions R
-  let t := quo (reportIndex F j U top) Q
-  let T := if top then hi else lo
-  have k : Γ ⊢[PRAAx] assignedBinIndex R F U j ≐ t := by
-    cases top
-    · exact sel_one bit
-    · exact sel_zero bit
+  let Q := reportHeightDivisions R; let t := quo (reportIndex F j U top) Q; let T := if top then hi else lo
+  have k : Γ ⊢[PRAAx] assignedBinIndex R F U j ≐ t := by cases top <;> [exact sel_one bit; exact sel_zero bit]
   have w : Γ ⊢[PRAAx] assignedBinWeight J H R F U j ≐ weightNumerator J H t := by
-    cases top
-    · exact sel_one bit
-    · exact sel_zero bit
+    cases top <;> [exact sel_one bit; exact sel_zero bit]
   have d : Γ ⊢[PRAAx] assignedBinData R F U lo hi j ≐ entry T t := by
-    cases top
-    · exact sel_one bit
-    · exact sel_zero bit
+    cases top <;> [exact sel_one bit; exact sel_zero bit]
   have e : Γ ⊢[PRAAx] chargeExponent (scorerCap q (assignedBinIndex R F U j)) ≐ chargeExponent (scorerCap q t) := by
     ipra_congr (chargeExponent (scorerCap (var 0) (var 1)) : PTm 2)
       with [.eqRefl q,k] using [subst_chargeExponent,subst_scorerCap]
@@ -94,9 +84,8 @@ private theorem assigned_node_at (q J H R F U lo hi j x : PTm n) (top : Bool)
     with [.eqRefl q,.eqRefl J,.eqRefl H,.eqRefl R,.eqRefl T,congrAp2 quoF index (.eqRefl Q)] using [subst_binCost]
 
 private theorem nonnegative_bit (j U : PTm n) (h : Γ ⊢[PRAAx] le U j) :
-    Γ ⊢[PRAAx] ltBit j U ≐ zero := by
-  refine .orE (lt_bit_cases j U) .hyp0 ?_
-  exact .botE _ (le_lt_absurd _ h.wk ((lt_bit_one_iff _ _).wk.iffMp .hyp0))
+    Γ ⊢[PRAAx] ltBit j U ≐ zero :=
+  .orE (lt_bit_cases j U) .hyp0 (.botE _ (le_lt_absurd _ h.wk ((lt_bit_one_iff _ _).wk.iffMp .hyp0)))
 
 private theorem exterior_cost_mass_le_bins (q J H R F U lo hi : PTm n)
     (hF : Γ ⊢[PRAAx] le one F) (hU : Γ ⊢[PRAAx] le one U)
@@ -106,11 +95,8 @@ private theorem exterior_cost_mass_le_bins (q J H R F U lo hi : PTm n)
     Γ ⊢[PRAAx] le (ap2 (sumF exteriorCostBody) (two*U) (exteriorCostData q J H R F U lo hi))
       ((F*Q)*(sum lo+sum hi)+binCost q J H R hi zero) := by
   intro Q sum
-  let B := succ J*Q
   let node := repeatOffsetBody binBody
   let d (T : PTm n) := repeatOffsetData Q zero (binData q J H R T)
-  let sh (z : PTm n) := Syn.shift z
-  let k : PTm (n+1) := var 0
   have read {m : ℕ} {Δ : List (Fm PTm m)} (q' J' H' R' F' U' lo' hi' j x : PTm m) (top : Bool)
       (bit : Δ ⊢[PRAAx] ltBit j U' ≐ if top then zero else one)
       (index : Δ ⊢[PRAAx] reportIndex F' j U' top ≐ x) :
@@ -119,38 +105,30 @@ private theorem exterior_cost_mass_le_bins (q J H R F U lo hi : PTm n)
     (exterior_cost_at q' J' H' R' F' U' lo' hi' j).eqTrans
       ((assigned_node_at q' J' H' R' F' U' lo' hi' j x top bit index).eqTrans
         (node_at q' J' H' R' (if top then hi' else lo') x).eqSymm)
-  have center := read (Δ := Γ) q J H R F U lo hi U zero true (nonnegative_bit U U (le_refl U)) (center_report_index F U true)
-  have rows := left_row_sum_le_report exteriorCostBody node node U B F (exteriorCostData q J H R F U lo hi)
-    (d lo) (d hi) hU hF fit (.allI (.impI (by
-      let Δ := lt k (sh U) :: Γ.map Fm.shift
-      let j := monus (sh U) (succ k)
-      have parts := lower_reflected_report_index (Γ := Δ) (sh F) (sh U) k .hyp0
-      have eq := read (sh q) (sh J) (sh H) (sh R) (sh F) (sh U) (sh lo) (sh hi)
-        j (quo k (sh F)) false ((lt_bit_one_iff _ _).iffMpr parts.andE₁) parts.andE₂
-      simpa only [Δ,k,j,sh,Syn.shift,d,Q,subst_exteriorCostData,subst_repeatOffsetData,subst_binData,
-        subst_reportHeightDivisions,PTm.subst_zero,if_false,Bool.false_eq_true] using le_congr (.eqRefl _) eq (le_refl _))))
-    (.allI (.impI (by
-      let Δ := lt k (sh (pred U)) :: Γ.map Fm.shift
-      let j := sh U+succ k
-      have hf : Δ ⊢[PRAAx] le one (sh U) := (Order.shift_one_le hU).wk
-      have hk : Δ ⊢[PRAAx] lt k (pred (sh U)) := by
-        simpa only [Δ,k,sh,Syn.shift,PTm.subst_pred] using (Prf.hyp0 : Δ ⊢[PRAAx] lt k (sh (pred U)))
-      have parts := upper_shifted_report_index (sh F) (sh U) k (lt_of_le_of_lt hk (Common.pred_lt (Common.pos_of_one_le hf)))
-      have eq := read (sh q) (sh J) (sh H) (sh R) (sh F) (sh U) (sh lo) (sh hi)
-        j (quo k (sh F)) true (nonnegative_bit j (sh U) parts.andE₂.andE₁) parts.andE₂.andE₂
-      simpa only [Δ,k,j,sh,Syn.shift,d,Q,subst_exteriorCostData,subst_repeatOffsetData,subst_binData,
-        subst_reportHeightDivisions,PTm.subst_zero,if_true] using le_congr (.eqRefl _) eq (le_refl _))))
-    (le_congr (.eqRefl _) center (le_refl _))
-  have hQ := RetainedHorizontalMarkedResidual.height_mesh_positive (Γ := Γ) R
-  have collapse (T : PTm n) : Γ ⊢[PRAAx] le (ap2 (sumF node) B (d T)) (Q*sum T) :=
-    sum_repeat_offset_le binBody (succ J) Q zero B (binData q J H R T) hQ
-      (le_congr (zero_add B).eqSymm (.eqRefl _) (le_refl B))
+  refine le_trans (left_row_sum_le_report exteriorCostBody node node U (succ J*Q) F (exteriorCostData q J H R F U lo hi)
+      (d lo) (d hi) hU hF fit ?_ ?_ (le_congr (.eqRefl _) (read q J H R F U lo hi U zero true
+        (nonnegative_bit U U (le_refl U)) (center_report_index F U true)) (le_refl _))) ?_
+  · ipra_enter [hk] using [d, Q, subst_exteriorCostData, subst_repeatOffsetData, subst_binData,
+      subst_reportHeightDivisions, PTm.subst_zero]
+    have parts := lower_reflected_report_index (Syn.shift F) (Syn.shift U) (var 0) hk
+    exact le_congr (.eqRefl _) (read _ _ _ _ _ _ _ _ _ _ false
+      ((lt_bit_one_iff _ _).iffMpr parts.andE₁) parts.andE₂) (le_refl _)
+  · ipra_enter [hk] with [hU] using [d, Q, subst_exteriorCostData, subst_repeatOffsetData, subst_binData,
+      subst_reportHeightDivisions, PTm.subst_zero, PTm.subst_pred, one, PTm.subst_succ]
+    have parts := upper_shifted_report_index (Syn.shift F) (Syn.shift U) (var 0)
+      (lt_of_le_of_lt hk (Common.pred_lt (Common.pos_of_one_le hU)))
+    exact le_congr (.eqRefl _) (read _ _ _ _ _ _ _ _ _ _ true
+      (nonnegative_bit _ _ parts.andE₂.andE₁) parts.andE₂.andE₂) (le_refl _)
+  have collapse (T : PTm n) : Γ ⊢[PRAAx] le (ap2 (sumF node) (succ J*Q) (d T)) (Q*sum T) :=
+    sum_repeat_offset_le binBody (succ J) Q zero (succ J*Q) (binData q J H R T)
+      (RetainedHorizontalMarkedResidual.height_mesh_positive (Γ := Γ) R)
+      (le_congr (zero_add _).eqSymm (.eqRefl _) (le_refl _))
   have z : Γ ⊢[PRAAx] inst2 node zero (d hi) ≐ binCost q J H R hi zero := by
     refine (node_at q J H R hi zero).eqTrans ?_
     ipra_congr (binCost (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6)
       with [.eqRefl q,.eqRefl J,.eqRefl H,.eqRefl R,.eqRefl hi,quo_zero Q] using [subst_binCost]
-  exact le_trans rows (le_congr (.eqRefl _) (by ipra_ring)
-    (add_le_add₂ (mul_le_mul_left F (add_le_add₂ (collapse lo) (collapse hi))) (le_congr (.eqRefl _) z (le_refl _))))
+  exact le_congr (.eqRefl _) (by ipra_ring)
+    (add_le_add₂ (mul_le_mul_left F (add_le_add₂ (collapse lo) (collapse hi))) (le_congr (.eqRefl _) z (le_refl _)))
 
 /-- The computed exterior cost on the original refined left edge is paid by
 one mesh multiple of the two signed report bin sums and the center row. -/
@@ -165,11 +143,9 @@ theorem actual_exterior_cost_le_report_bins (q J H R N b A lo hi : PTm n)
     Γ ⊢[PRAAx] le (ap2 (sumF exteriorCostBody) (two*U) (exteriorCostData q J H R F U lo hi))
       ((F*Q)*(sum lo+sum hi)+binCost q J H R hi zero) := by
   intro Q F U sum
-  have hF : Γ ⊢[PRAAx] le one F :=
-    Common.one_le_mul _ _ hA (Common.one_le_mul _ _ (Common.one_le_succ (num 7)) hN)
-  have fit : Γ ⊢[PRAAx] le U ((succ J*Q)*F) :=
-    le_congr (by dsimp only [U,F,heightNumerator]; ipra_ring) (by ipra_ring)
-      (mul_le_mul_left F (add_le_add_left (J*Q) hb))
-  exact exterior_cost_mass_le_bins q J H R F U lo hi hF hU fit
+  exact exterior_cost_mass_le_bins q J H R F U lo hi
+    (Common.one_le_mul _ _ hA (Common.one_le_mul _ _ (Common.one_le_succ (num 7)) hN)) hU
+    (le_congr (by dsimp only [U,F,heightNumerator]; ipra_ring) (by ipra_ring)
+      (mul_le_mul_left F (add_le_add_left (J*Q) hb)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedLeftExteriorReportBudget

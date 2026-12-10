@@ -56,40 +56,24 @@ private theorem factors_at (S V F d R i j u : PTm n)
     (h : Γ ⊢[PRAAx] entryFactors S V F d R i j) (hu : Γ ⊢[PRAAx] lt u R) :
     Γ ⊢[PRAAx] factorEqual leftFillingTerm F d u (cell S i u) ⋏
       factorEqual rightFillingTerm F d u (cell V u j) := by
-  have step : Γ ⊢[PRAAx] lt u R ⟶ (factorEqual leftFillingTerm F d u (cell S i u) ⋏
-      factorEqual rightFillingTerm F d u (cell V u j)) := by
-    simpa only [entryFactors,Fm.subst_imp,Fm.subst_and,subst_lt,subst_factorEqual,subst_cell,Syn.subst_var,
-      Syn.inst_zero,Syn.subst_inst_shift] using h.allE u
-  exact .impE step hu
+  ipra_elim h at u with [hu] using [entryFactors, subst_factorEqual, subst_cell]
 
 /-- Cauchy–Binet identifies the actual action product with the row-column dot. -/
 theorem product_dot_of_factors (S V F d R i j : PTm n) (h : Γ ⊢[PRAAx] fillingValid F d)
     (hr : Γ ⊢[PRAAx] actionSize F d ≐ R)
     (he : Γ ⊢[PRAAx] entryFactors S V F d R i j) :
     Γ ⊢[PRAAx] fillingProduct F d ≐ scalarDot S V R i j := by
-  let K := fillingRadix F d
   refine (filling_action_mul F d h).eqTrans ?_
   unfold summedFillingAction scalarDot
   refine (GaussianRationalFiniteSum.sum_index_congr actionSummand hr (.eqRefl _)).eqTrans ?_
   refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
-  ipra_enter [hin] with [hs := he] using [subst_entryFactors]
-  let S' := Syn.shift S
-  let V' := Syn.shift V
-  let F' := Syn.shift F
-  let d' := Syn.shift d
-  let R' := Syn.shift R
-  let i' := Syn.shift i
-  let j' := Syn.shift j
-  let K' := fillingRadix F' d'
-  let u : PTm (n+1) := var 0
-  let Δ := lt u R' :: Γ.map Fm.shift
-  have factors := factors_at (Γ := Δ) S' V' F' d' R' i' j' u hs Prf.hyp0
-  have eq := (separated_read (Γ := Δ) F' d' K' u).eqTrans
+  ipra_enter [hin] with [hs := he] using [subst_entryFactors, subst_tupleData, subst_fillingRadix, subst_scalarData]
+  have factors := factors_at _ _ _ _ _ _ _ (var 0) hs hin
+  exact ((separated_read _ _ _ (var 0)).eqTrans
     ((qmul_recode_left _ _).eqSymm.eqTrans ((qmul_recode_right _ _).eqSymm.eqTrans
       ((qmul_congr factors.andE₁ factors.andE₂).eqTrans
-        ((qmul_recode_right _ _).eqTrans (qmul_recode_left _ _)))))
-  simpa only [Δ,S',V',F',d',R',i',j',K',u,K,Syn.shift,subst_tupleData,subst_fillingRadix,subst_scalarData] using
-    eq.eqTrans (scalar_body_at (Γ := Δ) S' V' i' j' u).eqSymm
+        ((qmul_recode_right _ _).eqTrans (qmul_recode_left _ _)))))).eqTrans
+    (scalar_body_at _ _ _ _ (var 0)).eqSymm
 
 /-- One literal grid entry is a presented action product with matched summands. -/
 def pointPresentation (S V B F d R i j : PTm n) : Fm PTm n :=
@@ -116,37 +100,20 @@ private theorem presentation_at (S V B A d R T L i j : PTm n)
     (h : Γ ⊢[PRAAx] gridPresentation S V B A d R T L)
     (hi : Γ ⊢[PRAAx] lt i T) (hj : Γ ⊢[PRAAx] lt j L) :
     Γ ⊢[PRAAx] pointPresentation S V B (cell A i j) d R i j := by
-  have row : Γ ⊢[PRAAx] lt i T ⟶ gridRow S V B A d R L i := by
-    simpa only [gridPresentation,Fm.subst_imp,subst_lt,subst_gridRow,Syn.subst_var,
-      Syn.inst_zero,Syn.subst_inst_shift] using h.allE i
-  have col : Γ ⊢[PRAAx] lt j L ⟶ pointPresentation S V B (cell A i j) d R i j := by
-    simpa only [gridRow,Fm.subst_imp,subst_lt,subst_pointPresentation,subst_cell,Syn.subst_var,
-      Syn.inst_zero,Syn.subst_inst_shift] using (Prf.impE row hi).allE j
-  exact .impE col hj
+  have row : Γ ⊢[PRAAx] gridRow S V B A d R L i := by
+    ipra_elim h at i with [hi] using [gridPresentation, subst_gridRow]
+  ipra_elim row at j with [hj] using [gridRow, subst_pointPresentation, subst_cell]
 
 /-- The presented Cauchy–Binet expansions give equality of the original grid tables. -/
 theorem grid_of_presentations (S V B A d R T L : PTm n)
     (h : Γ ⊢[PRAAx] gridPresentation S V B A d R T L) :
     Γ ⊢[PRAAx] coefficientAgreement (rightMap S V T R L) B T L := by
   unfold coefficientAgreement equalRow
-  refine .allI (.impI (.allI (.impI ?_)))
-  let sh (x : PTm n) := Syn.shift (Syn.shift x)
-  let i : PTm (n+1+1) := var (Fin.succ 0)
-  let j : PTm (n+1+1) := var 0
-  let Δ := lt j (sh L) :: (lt (var 0) (Syn.shift T) :: Γ.map Fm.shift).map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt i (sh T) :=
-    (Order.shift_lt (Prf.hyp0 : (lt (var 0) (Syn.shift T) :: Γ.map Fm.shift) ⊢[PRAAx]
-      lt (var 0) (Syn.shift T))).wk
-  have hs : Δ ⊢[PRAAx] gridPresentation (sh S) (sh V) (sh B) (sh A) (sh d) (sh R) (sh T) (sh L) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_gridPresentation] using h.shift.wk.shift.wk
-  have atCell := presentation_at (Γ := Δ) (sh S) (sh V) (sh B) (sh A) (sh d) (sh R) (sh T) (sh L) i j
-    hs hi Prf.hyp0
-  let F := cell (sh A) i j
-  have dot := product_dot_of_factors (sh S) (sh V) F (sh d) (sh R) i j atCell.andE₁
-    atCell.andE₂.andE₁ atCell.andE₂.andE₂.andE₁
-  have eq := (right_map_cell (sh S) (sh V) (sh T) (sh R) (sh L) i j hi Prf.hyp0).eqTrans dot.eqSymm
-  simpa only [Δ,sh,i,j,F,Syn.shift,Syn.subst_var,subst_cell,subst_recode,subst_rightMap,subst_lt] using
-    (recode_congr eq).eqTrans atCell.andE₂.andE₂.andE₂
+  ipra_enter [hi, hj] with [hs := h] using [subst_gridPresentation, subst_cell, subst_recode, subst_rightMap]
+  have atCell := presentation_at _ _ _ _ _ _ _ _ _ _ hs hi hj
+  exact (recode_congr ((right_map_cell _ _ _ _ _ _ _ hi hj).eqTrans
+    (product_dot_of_factors _ _ _ _ _ _ _ atCell.andE₁ atCell.andE₂.andE₁ atCell.andE₂.andE₂.andE₁).eqSymm)).eqTrans
+    atCell.andE₂.andE₂.andE₂
 
 /-- Read the original terminal grid expansion from the presented local minor products. -/
 theorem filling_grid_expansion_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 8

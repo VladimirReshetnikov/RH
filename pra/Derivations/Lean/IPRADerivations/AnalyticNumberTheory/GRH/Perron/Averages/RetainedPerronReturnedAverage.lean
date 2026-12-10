@@ -16,7 +16,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalDistanceOrder (distance_radius_mono distance_triangle_same)
-open GaussianRationalHorner (qmul canonical qadd_canonical)
+open GaussianRationalHorner (qmul qadd_canonical)
 open GaussianRationalMetric (distanceBounded qnegative)
 open GaussianRationalSumSegments (segment)
 open GeneratedExponentTables (block count)
@@ -71,27 +71,16 @@ theorem scheduled_returned_root_average (v y h q o S₀ k z : PTm n)
       (perRootFold (roots (sndT C) q (fstT C) H k) (segment (queryRows H S H) a M)
         (segment (weightRows p y h S H) a M) M)
       (qmul (qnegative Z) (sampledAverage s y h q o)) one (unit v) := by
-  intro v' b
-  let s := returnedObservation b y h v'
-  let H := closingHeight b s v'
-  let T := closingWindingIndex s v'
-  let p := closingPrecision b s v' H
-  let G := two*shell s
-  let A := refinement s p y h G H H S₀ H T
-  let S := A*S₀
-  let U := A*(S₀*H)
+  intro v' b _ s H T p G A S U
   have time := returned_observation_paid (Γ := Γ) b y h v'
   have geometry := refined_window_geometry s p y h G H H S₀ H T hS₀ (le_refl H)
-  have hH : Γ ⊢[PRAAx] le H (H+num 8) := le_add_right H _
-  have root := returned_root_window_euler_error_at v' s p y h q o H k S H U hy hh hq ho
-    geometry.andE₁ hH geometry.andE₂ successful time.andE₂ ready
-  have euler := scheduled_perron_average s y h q o H S₀ H v' z hq ho hy hh hS₀ time.andE₁ (le_refl H)
   have extra := unit_positive (Γ := Γ) v'
-  have joined := distance_triangle_same _ _ _ _ _ _ extra root euler
-  have twice : Γ ⊢[PRAAx] unit v' ≐ unit v*two := pw_succ two v
   exact distance_radius_mono _ _ _ _ one (unit v) extra (unit_positive v)
-    (le_of_eq_add (d := zero)
-      ((congrMul (.eqRefl one) twice).eqTrans (by ipra_ring))) joined
+    (le_of_eq_add (d := zero) ((congrMul (.eqRefl one) (pw_succ two v)).eqTrans (by dsimp only [v', unit]; ipra_ring)))
+    (distance_triangle_same _ _ _ _ _ _ extra
+      (returned_root_window_euler_error_at v' s p y h q o H k S H U hy hh hq ho
+        geometry.andE₁ (le_add_right H _) geometry.andE₂ successful time.andE₂ ready)
+      (scheduled_perron_average s y h q o H S₀ H v' z hq ho hy hh hS₀ time.andE₁ (le_refl H)))
 
 /-- Divide the actual returned-root fold by its signed Machin turn
 without changing the dyadic tolerance or the sampled average. -/
@@ -123,13 +112,9 @@ theorem scheduled_normalized_returned_root_average (v y h q o S₀ k z : PTm n)
     let t := commonTurnPrecision p y h G H H S₀ H T (dyadic (shell s))
     let R := perRootFold (roots (sndT C) q (fstT C) H k) (segment (queryRows H S H) a M)
       (segment (weightRows p y h S H) a M) M
-    Γ ⊢[PRAAx] distanceBounded (normalizeContour t z R) (sampledAverage s y h q o) one (unit v) := by
-  let b := pw (y+h) (num 3)+pw y (num 3)
-  let s := returnedObservation b y h (succ v)
-  have canon : Γ ⊢[PRAAx] canonical (sampledAverage s y h q o) := by
-    unfold sampledAverage RetainedPrimeAverageUnsmoothing.smoothed
-    exact qadd_canonical _ _
-  have near := scheduled_returned_root_average v y h q o S₀ k z hq ho hy hh hS₀ successful ready
-  exact normalize_contour_distance _ z _ _ one (unit v) (unit_positive v) canon near
+    Γ ⊢[PRAAx] distanceBounded (normalizeContour t z R) (sampledAverage s y h q o) one (unit v) :=
+  normalize_contour_distance _ z _ _ one (unit v) (unit_positive v)
+    (qadd_canonical _ _)
+    (scheduled_returned_root_average v y h q o S₀ k z hq ho hy hh hS₀ successful ready)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedPerronReturnedAverage
