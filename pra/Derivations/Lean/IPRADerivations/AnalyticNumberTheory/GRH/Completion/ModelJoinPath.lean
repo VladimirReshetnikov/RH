@@ -47,14 +47,13 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.BackwardDemand (horizon)
 open GaussianCoefficientNameBounds (unit)
-open GaussianRationalHorner (qadd qmul subst_qadd)
+open GaussianRationalHorner (qadd qmul)
 open GaussianRationalMetric (bounded)
 open GaussianRationalSyntheticDivision (qadd_congr)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open ActualScheduleClock (degreeProgram)
-open ChartDictionaryAffine (centreCap stageCentre stageScale subst_stageCentre subst_stageScale
-  stage_scale_bound)
+open ChartDictionaryAffine (centreCap stageCentre stageScale stage_scale_bound)
 open ChartDictionaryStages (familyNumerator familyDenominator family_step)
 open WeightedContourTables (polyTable)
 open AgreementChainModel (centreApart modelCap modelRadius)
@@ -77,24 +76,19 @@ def joinScale (g : Grid) : PTm 1 :=
 theorem join_centre_at (g : Grid) (r0 : PTm 1) (t x : PTm n) :
     inst2 (joinCentre g r0) t x =
       qadd (stageCentre (familyNumerator g t x) (familyDenominator g x) zero) (inst1 r0 x) := by
-  simp [joinCentre, inst2, subst_qadd, subst_stageCentre, familyNumerator, familyDenominator,
-    subst_scalarAt]
+  simp [joinCentre, inst2, familyNumerator, familyDenominator, subst_scalarAt]
 
 theorem join_scale_at (g : Grid) (x : PTm n) :
     inst1 (joinScale g) x =
       stageScale (scalarAt g.shiftNumerator x) (scalarAt g.shiftDenominator x) := by
-  simp [joinScale, inst1, subst_stageScale, subst_scalarAt]
+  simp [joinScale, inst1, subst_scalarAt]
 
 /-- `|m| ≤ u/v'`. -/
 theorem join_scale_bound (g : Grid) (x : PTm n)
     (hv : Γ ⊢[PRAAx] le one (scalarAt g.shiftDenominator x)) :
     Γ ⊢[PRAAx] bounded (inst1 (joinScale g) x) (scalarAt g.shiftNumerator x)
-      (scalarAt g.shiftDenominator x) := by
-  rw [join_scale_at]
-  exact stage_scale_bound _ _ hv
-
-private theorem shift_core (A r X : PTm n) :
-    Γ ⊢[PRAAx] qadd (qadd A r) X ≐ qadd (qadd A X) r := by ipra_gauss_eq
+      (scalarAt g.shiftDenominator x) :=
+  (join_scale_at g x).symm ▸ stage_scale_bound _ _ hv
 
 /-- **One step of the path**: `c(t,x) + m/2 ≐ c(t+1,x)`, while `(t+1)·u·w ≤ j_k·2v'`. -/
 theorem join_step (g : Grid) (r0 : PTm 1) (t x : PTm n)
@@ -105,7 +99,8 @@ theorem join_step (g : Grid) (r0 : PTm 1) (t x : PTm n)
     Γ ⊢[PRAAx] qadd (inst2 (joinCentre g r0) t x) (qmul (inst1 (joinScale g) x) LogDerivGermOverlap.half) ≐
       inst2 (joinCentre g r0) (succ t) x := by
   rw [join_centre_at, join_centre_at, join_scale_at]
-  exact (shift_core _ _ _).eqTrans (qadd_congr (family_step g t x zero hw hv room) (.eqRefl _))
+  refine .eqTrans ?_ (qadd_congr (family_step g t x zero hw hv room) (.eqRefl _))
+  clear hw hv room; ipra_gauss_eq
 
 /-! ### One stage -/
 
@@ -134,9 +129,8 @@ theorem model_body_of_join (g : Grid) (K rb κ f r0 Ru Rt : PTm 1) (cap : PTm 2)
     (room : Γ ⊢[PRAAx] le (succ t*(scalarAt g.shiftNumerator x*scalarAt g.kernelDenominator x))
       (scalarAt g.kernelNumerator x*(two*scalarAt g.shiftDenominator x)))
     (body : Γ ⊢[PRAAx] joinStageBody g K rb κ f r0 Ru Rt cap D e F M L J t k x) :
-    Γ ⊢[PRAAx] wideStageBody K rb κ f r0 Ru Rt (joinScale g) (joinCentre g r0) cap D e F M L J t k x := by
-  unfold wideStageBody
-  exact .andI body.andE₁ (.andI body.andE₂.andE₁ (.andI (join_step g r0 t x hw hv room) body.andE₂.andE₂))
+    Γ ⊢[PRAAx] wideStageBody K rb κ f r0 Ru Rt (joinScale g) (joinCentre g r0) cap D e F M L J t k x :=
+  .andI body.andE₁ (.andI body.andE₂.andE₁ (.andI (join_step g r0 t x hw hv room) body.andE₂.andE₂))
 
 /-! ### The positive stages of the schedule -/
 
@@ -159,10 +153,9 @@ theorem wide_path_of_join (g : Grid) (K rb κ f r0 Ru Rt : PTm 1) (cap : PTm 2) 
     Γ ⊢[PRAAx] widePathInputs K rb κ f r0 Ru Rt (joinScale g) (joinCentre g r0) cap D e F M L J T P x := by
   unfold widePathInputs
   ipra_enter [hlt, hpos] with [hw, hv, room] using [subst_scalarAt]
-  have hle : _ ⊢[PRAAx] le (succ (var 0)) (Syn.shift T) := hlt
   exact model_body_of_join g K rb κ f r0 Ru Rt cap D (Syn.shift e) (Syn.shift F) (Syn.shift M)
     (Syn.shift L) (Syn.shift J) (var 0) _ (Syn.shift x) hw hv
-    (le_trans (mul_le_mul_right _ hle) room) ((path.allOpen.wk.wk.impE hlt).impE hpos)
+    (le_trans (mul_le_mul_right _ hlt) room) ((path.allOpen.wk.wk.impE hlt).impE hpos)
 
 #print axioms join_step
 #print axioms model_body_of_join

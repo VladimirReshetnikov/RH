@@ -61,7 +61,7 @@ open LeanProofs.IPRA.Foundations.BackwardDemand (horizon)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianCoefficientNameBounds (unit)
 open GaussianRationalHorner (qadd qmul)
-open GaussianRationalMetric (bounded subst_bounded)
+open GaussianRationalMetric (bounded)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
@@ -88,7 +88,7 @@ open ScalarElevenCofinal (scalarAtCutoff11)
 open OffAxisTest (germTest)
 open ChartDictionaryAffine (centreCap)
 open WeightedContourTables (polyTable)
-open WeightedContourNode (residue subst_residue)
+open WeightedContourNode (residue)
 open ModelGermChart (modelChart model_chart_length model_chart_cap)
 open AgreementChainModel (centreApart modelCap modelRadius modelProgram model_program_at disk_cap_mono)
 open ModelJoinSharp (sharp_overlap)
@@ -112,20 +112,19 @@ theorem model_radius_cap (K rb κ f r0 Ru Rt c m d e F M L U V ρ Aq : PTm n)
     (hA : Γ ⊢[PRAAx] le (modelCap Ru Rt e F M L) Aq) :
     Γ ⊢[PRAAx] diskCap (modelChart K rb κ f r0 Ru Rt c m d) ρ one Aq one :=
   disk_cap_mono _ _ _ (modelCap Ru Rt e F M L) e Aq one he (le_refl one)
-    (le_trans (mul_le_mul_right one hA) (mul_le_mul_left Aq he))
+    (by ipra_le sl hA + 𝔞 Aq * sl he)
     (model_chart_cap K rb κ f r0 Ru Rt c m d e F M L U V ρ one he hF hd hV (le_refl one)
       far.andE₁ far.andE₂.andE₁ far.andE₂.andE₂ hres capP hm reach)
 
 /-- `(U/V)·64 ≤ e/(2F)` gives `(U/V)·(3/4) ≤ e/(2F)`. -/
 theorem reach_chain (U V e F : PTm n) (reach : Γ ⊢[PRAAx] le (U*num 64*(two*F)) (e*(V*one))) :
-    Γ ⊢[PRAAx] le (U*num 3*(two*F)) (e*(V*num 4)) :=
-  le_trans (le_of_eq_add (d := U*num 61*(two*F)) (by ipra_ring))
-    (le_trans reach (le_of_eq_add (d := e*(V*num 3)) (by ipra_ring)))
+    Γ ⊢[PRAAx] le (U*num 3*(two*F)) (e*(V*num 4)) := by
+  ipra_le sl reach + 122 * 𝔞 U * 𝔞 F + 3 * 𝔞 e * 𝔞 V
 
 /-- `(U/V)·64 ≤ e/(2F)` gives `(U/V)·8 ≤ e/(2F)`. -/
 theorem reach_final (U V e F : PTm n) (reach : Γ ⊢[PRAAx] le (U*num 64*(two*F)) (e*(V*one))) :
-    Γ ⊢[PRAAx] le (U*num 8*(two*F)) (e*(V*one)) :=
-  le_trans (le_of_eq_add (d := U*num 56*(two*F)) (by ipra_ring)) reach
+    Γ ⊢[PRAAx] le (U*num 8*(two*F)) (e*(V*one)) := by
+  ipra_le sl reach + 112 * 𝔞 U * 𝔞 F
 
 /-! ### One stage -/
 
@@ -174,45 +173,23 @@ theorem factor_stage (K rb κ f r0 Ru Rt m : PTm 1) (ctr : PTm 2) (H : PTm 3) (c
     (hJ : Γ ⊢[PRAAx] le two J) (reachJ : Γ ⊢[PRAAx] le (U*(J*F)) (e*(V*num 8)))
     (body : Γ ⊢[PRAAx] factorStageBody K rb κ f r0 Ru Rt m ctr H cap D e F M L J Ag Ah b t k x) :
     Γ ⊢[PRAAx] productStageBody (modelProgram K rb κ f r0 Ru Rt m ctr degreeProgram) H cap D Ag Ah b t k x := by
-  have mdl := body.andE₁
-  have fac := body.andE₂.andE₁
-  have prd := body.andE₂.andE₂
-  have far := mdl.andE₁
-  have far' := mdl.andE₂.andE₁
-  have hstep := mdl.andE₂.andE₂.andE₁
-  have capP := mdl.andE₂.andE₂.andE₂.andE₁
-  have capP' := mdl.andE₂.andE₂.andE₂.andE₂.andE₁
+  have mdl := body.andE₁; have fac := body.andE₂.andE₁; have prd := body.andE₂.andE₂
+  have far := mdl.andE₁; have far' := mdl.andE₂.andE₁
   have hA := mdl.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
   have deg := mdl.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
   have deg' := mdl.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂
-  have lG : Γ ⊢[PRAAx] length (inst3 (modelProgram K rb κ f r0 Ru Rt m ctr degreeProgram) t (ap3 D t k x) x) ≐
-      succ (inst3 degreeProgram t (ap3 D t k x) x) := by
-    rw [model_program_at]
-    exact model_chart_length _ _ _ _ _ _ _ _ _ _
-  have lG' : Γ ⊢[PRAAx] length (inst3 (modelProgram K rb κ f r0 Ru Rt m ctr degreeProgram) (succ t) k x) ≐
-      succ (inst3 degreeProgram (succ t) k x) := by
-    rw [model_program_at]
-    exact model_chart_length _ _ _ _ _ _ _ _ _ _
-  have wG : Γ ⊢[PRAAx] diskCap (inst3 (modelProgram K rb κ f r0 Ru Rt m ctr degreeProgram) t (ap3 D t k x) x)
-      (num 64) one Ag one := by
-    rw [model_program_at]
-    exact model_radius_cap _ _ _ _ _ _ _ _ _ _ e F M L U V (num 64) Ag he hF deg.andE₁ hV far hres capP hm
-      reach hA
-  have wG' : Γ ⊢[PRAAx] diskCap (inst3 (modelProgram K rb κ f r0 Ru Rt m ctr degreeProgram) (succ t) k x)
-      (num 64) one Ag one := by
-    rw [model_program_at]
-    exact model_radius_cap _ _ _ _ _ _ _ _ _ _ e F M L U V (num 64) Ag he hF deg'.andE₁ hV far' hres capP' hm
-      reach hA
-  have ovG : Γ ⊢[PRAAx] chartOverlap (inst3 (modelProgram K rb κ f r0 Ru Rt m ctr degreeProgram) (succ t) k x)
-      (inst3 (modelProgram K rb κ f r0 Ru Rt m ctr degreeProgram) t (ap3 D t k x) x) (succ (k+two)+b) := by
-    rw [model_program_at, model_program_at]
-    exact sharp_overlap _ _ _ _ _ _ _ _ _ _ _ _ e F M U V J (succ (k+two)+b) he hF hJ deg.andE₁ deg'.andE₁ hV
-      far.andE₁ far.andE₂.andE₁ far.andE₂.andE₂ far'.andE₁ far'.andE₂.andE₁ far'.andE₂.andE₂ hres hstep hm
-      (reach_chain U V e F reach) reachJ deg.andE₂ deg'.andE₂
-  unfold productStageBody
-  exact .andI (.andI lG (.andI fac.andE₁ (.andI lG' fac.andE₂.andE₁)))
-    (.andI (.andI wG (.andI fac.andE₂.andE₂.andE₁ (.andI wG' fac.andE₂.andE₂.andE₂.andE₁)))
-      (.andI (.andI prd.andE₁ (.andI ovG fac.andE₂.andE₂.andE₂.andE₂)) prd.andE₂))
+  unfold productStageBody; rw [model_program_at, model_program_at]
+  exact .andI (.andI (model_chart_length _ _ _ _ _ _ _ _ _ _)
+      (.andI fac.andE₁ (.andI (model_chart_length _ _ _ _ _ _ _ _ _ _) fac.andE₂.andE₁)))
+    (.andI (.andI (model_radius_cap _ _ _ _ _ _ _ _ _ _ e F M L U V (num 64) Ag he hF deg.andE₁ hV far
+        hres mdl.andE₂.andE₂.andE₂.andE₁ hm reach hA)
+      (.andI fac.andE₂.andE₂.andE₁
+        (.andI (model_radius_cap _ _ _ _ _ _ _ _ _ _ e F M L U V (num 64) Ag he hF deg'.andE₁ hV far'
+          hres mdl.andE₂.andE₂.andE₂.andE₂.andE₁ hm reach hA) fac.andE₂.andE₂.andE₂.andE₁)))
+      (.andI (.andI prd.andE₁ (.andI (sharp_overlap _ _ _ _ _ _ _ _ _ _ _ _ e F M U V J (succ (k+two)+b)
+          he hF hJ deg.andE₁ deg'.andE₁ hV far.andE₁ far.andE₂.andE₁ far.andE₂.andE₂
+          far'.andE₁ far'.andE₂.andE₁ far'.andE₂.andE₂ hres mdl.andE₂.andE₂.andE₁ hm
+          (reach_chain U V e F reach) reachJ deg.andE₂ deg'.andE₂) fac.andE₂.andE₂.andE₂.andE₂)) prd.andE₂))
 
 /-! ### The positive stages of the schedule -/
 
@@ -235,8 +212,7 @@ theorem product_path_of_factor (K rb κ f r0 Ru Rt m : PTm 1) (ctr : PTm 2) (H :
     (path : Γ ⊢[PRAAx] factorPathInputs K rb κ f r0 Ru Rt m ctr H cap D e F M L J Ag Ah b T P x) :
     Γ ⊢[PRAAx] productPathInputs (modelProgram K rb κ f r0 Ru Rt m ctr degreeProgram) H cap D Ag Ah b T P x := by
   unfold productPathInputs
-  ipra_enter [hlt, hpos] with [he, hF, hV, hres, hm, reach, hJ, reachJ] using [subst_bounded,
-    subst_residue, subst_inst1, PTm.subst_num]
+  ipra_enter [hlt, hpos] with [he, hF, hV, hres, hm, reach, hJ, reachJ]
   exact factor_stage K rb κ f r0 Ru Rt m ctr H cap D (Syn.shift e) (Syn.shift F) (Syn.shift M)
     (Syn.shift L) (Syn.shift U) (Syn.shift V) (Syn.shift J) (Syn.shift Ag) (Syn.shift Ah) (Syn.shift b)
     (var 0) _ (Syn.shift x) he hF hV hres hm reach hJ reachJ ((path.allOpen.wk.wk.impE hlt).impE hpos)
@@ -266,17 +242,13 @@ theorem factor_final_germ (K rb κ f r0 Ru Rt m : PTm 1) (ctr : PTm 2) (H : PTm 
       canonicalCoefficients (inst3 (productProgram (modelProgram K rb κ f r0 Ru Rt m ctr degreeProgram) H) T P x)
         (inst3 degreeProgram T P x) (succ (inst3 degreeProgram T P x)) ⋏
       diskCap (inst3 (productProgram (modelProgram K rb κ f r0 Ru Rt m ctr degreeProgram) H) T P x)
-        (num 4) one B one := by
-  have lG : Γ ⊢[PRAAx] length (inst3 (modelProgram K rb κ f r0 Ru Rt m ctr degreeProgram) T P x) ≐
-      succ (inst3 degreeProgram T P x) := by
-    rw [model_program_at]
-    exact model_chart_length _ _ _ _ _ _ _ _ _ _
-  have wG : Γ ⊢[PRAAx] diskCap (inst3 (modelProgram K rb κ f r0 Ru Rt m ctr degreeProgram) T P x)
-      (num 8) one Ag one := by
-    rw [model_program_at]
-    exact model_radius_cap _ _ _ _ _ _ _ _ _ _ e F M LT U V (num 8) Ag he hF hd hV farT hres capPT hm
-      (reach_final U V e F reach) hAg
-  exact product_final_germ _ H T P x B Ag Ah eT lG hHT wG wHT guardT hB
+        (num 4) one B one :=
+  product_final_germ _ H T P x B Ag Ah eT
+    (by rw [model_program_at]; exact model_chart_length _ _ _ _ _ _ _ _ _ _) hHT
+    (by
+      rw [model_program_at]
+      exact model_radius_cap _ _ _ _ _ _ _ _ _ _ e F M LT U V (num 8) Ag he hF hd hV farT hres capPT hm
+        (reach_final U V e F reach) hAg) wHT guardT hB
 
 /-! ### The endpoint -/
 
@@ -347,33 +319,18 @@ theorem factor_join_contradiction (g : Grid) (s₀ : Inputs) (M c T P : PTm 1) (
     (margin : Γ ⊢[PRAAx] le (two*(num 32*scalarAt g.shiftNumerator x+two)*scalarAt g.kernelDenominator x)
       (scalarAt g.kernelNumerator x))
     (hc1 : Γ ⊢[PRAAx] le one (inst2 (constantCap c) zero x)) :
-    Γ ⊢[PRAAx] φ := by
-  have hP10 : Γ ⊢[PRAAx] le (num 10) (scalarAt P x) := by ipra_le! with [final]
-  have fin := factor_final_germ K rb κ f r0 Ru Rt m ctr H e F Mr LT U V Ag Ah eT B (scalarAt T x) (scalarAt P x) x
-    he hF hV hres hm reach farT capPT (final_degree _ _ _ hP10) hAg hHT wHT guardT hB
-  have hC₁ : Γ ⊢[PRAAx] length
-      (inst3 (productProgram (modelProgram K rb κ f r0 Ru Rt m ctr degreeProgram) H) (succ zero)
-        (nodeStageOne g c T P x) x) ≐
-      succ (inst3 degreeProgram (succ zero) (nodeStageOne g c T P x) x) := by
-    rw [product_program_at]
-    exact product_length _ _ _ _ _
-  have ov : Γ ⊢[PRAAx] chartOverlap
-      (inst3 (productProgram (modelProgram K rb κ f r0 Ru Rt m ctr degreeProgram) H) (succ zero)
-        (nodeStageOne g c T P x) x)
-      (buffer (nodeJoinWeight (nodeNorm g s₀) g s₀ c T P) (nodeJoinArgument g s₀ c T P)
-        (inst3 degreeProgram zero (ap3 (contDemand g c) zero (nodeStageOne g c T P x) x) x)
-        (inst3 (windowProgram (nodeJoinStage g s₀ c T P) (constantCap c)) zero
-          (ap3 (contDemand g c) zero (nodeStageOne g c T P x) x) x)
-        (pairT zero x)) (nodeStageOne g c T P x+two) := by
-    rw [product_program_at, model_program_at]
-    exact overlap
-  exact germ_join_contradiction g s₀ M c T P phase
+    Γ ⊢[PRAAx] φ :=
+  let fin := factor_final_germ K rb κ f r0 Ru Rt m ctr H e F Mr LT U V Ag Ah eT B (scalarAt T x) (scalarAt P x) x
+    he hF hV hres hm reach farT capPT (final_degree _ _ _ (by ipra_le! with [final])) hAg hHT wHT guardT hB
+  germ_join_contradiction g s₀ M c T P phase
     (productProgram (modelProgram K rb κ f r0 Ru Rt m ctr degreeProgram) H) x B Q z φ srcF srcG clock
     unitAtNodes scalar
     (product_wide_on_schedule _ H (constantCap c) (contDemand g c) Ag Ah b (scalarAt T x) (scalarAt P x) x
       (product_path_of_factor K rb κ f r0 Ru Rt m ctr H (constantCap c) (contDemand g c) e F Mr L U V J Ag Ah b
         (scalarAt T x) (scalarAt P x) x he hF hV hres hm reach hJ reachJ path))
-    hC₁ ov fin.andE₁ fin.andE₂.andE₁ fin.andE₂.andE₂ hc test hu hv hw final room hT margin hc1
+    (by rw [product_program_at]; exact product_length _ _ _ _ _)
+    (by rw [product_program_at, model_program_at]; exact overlap)
+    fin.andE₁ fin.andE₂.andE₁ fin.andE₂.andE₂ hc test hu hv hw final room hT margin hc1
 
 #print axioms factor_stage
 #print axioms product_path_of_factor

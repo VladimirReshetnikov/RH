@@ -41,15 +41,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ModelJoinSharp
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open GaussianCoefficientNameBounds (unit unit_positive subst_unit bounded_radius_mono)
-open GaussianDominantPairAlgebra (radiusPoint radius_bounded subst_radiusPoint)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
+open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
+open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_radius_mono
   distance_triangle_same)
-open GaussianRationalHorner (evaluate positive_product qadd qmul subst_qadd subst_qmul)
-open GaussianRationalLowerBounds (lower lower_congr subst_lower inverse_bound
-  reciprocal_identity_of_lower)
-open GaussianRationalMetric (bounded distanceBounded qsub qnegative subst_bounded subst_qsub)
+open GaussianRationalHorner (evaluate positive_product qadd qmul)
+open GaussianRationalLowerBounds (lower lower_congr inverse_bound reciprocal_identity_of_lower)
+open GaussianRationalMetric (bounded distanceBounded qsub qnegative)
 open GaussianRationalPowerDifference (bounded_sum_same)
 open GaussianRationalReciprocal (reciprocal qone bound_congr bounded_negative bounded_power
   bounded_product)
@@ -57,20 +56,19 @@ open GaussianRationalRootLogDerivative (rootBody rootSum term_at)
 open GaussianRationalRoundedPower (distance_mul_left_one)
 open GaussianRationalSyntheticDivision (qadd_congr)
 open GaussianRationalTranslation (evaluate_congr)
-open FinitePolePilotTransfer (chartOverlap subst_chartOverlap)
+open FinitePolePilotTransfer (chartOverlap)
 open LogDerivGermOverlap (old_point_bound)
 open ChartDictionaryAffine (chart_point_shift)
 open PrimeWindowTowerModelTableSum (table_sum_distance)
 open PrimeWindowTowerModelReciprocal (reciprocal_table_identity)
 open WeightedContourTables (polyTable)
-open WeightedContourNode (residue subst_residue)
-open TubeMarksNodes (factorsApart subst_factorsApart factor_at)
+open WeightedContourNode (residue)
+open TubeMarksNodes (factorsApart factor_at)
 open ModelGermPole (poleGerm poleFactor pole_factor_length pole_factor_evaluation pole_guard
   against_model reciprocal_congr unit_succ)
 open ModelGermRootSum (rootSumGerm poleRowF row_lengths row_at germData)
 open ModelGermWeighted (weightedSum modelGerm model_germ_evaluation)
-open ModelGermChart (modelChart subst_modelChart model_chart_evaluation model_chart_error
-  weighted_sum_congr)
+open ModelGermChart (modelChart model_chart_evaluation model_chart_error weighted_sum_congr)
 open AgreementChainModel (wide_of_overlap four_positive)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -85,13 +83,11 @@ theorem pole_small_sharp (r c e F J w : PTm n) (he : Γ ⊢[PRAAx] le one e) (hF
     Γ ⊢[PRAAx] bounded (qsub qone (qmul (evaluate (poleFactor r c) w) (reciprocal (qsub c r))))
       one J := by
   have hJF := positive_product J F hJ hF
-  have hid := reciprocal_identity_of_lower (qsub c r) e F he hF far
-  have hval := pole_factor_evaluation (Γ := Γ) r c w
-  exact bound_congr (by ipra_gauss_eq) (.eqRefl _) (.eqRefl _)
+  refine bound_congr ?_ (.eqRefl _) (.eqRefl _)
     (bounded_negative _ one J hJ
-      (bounded_radius_mono _ (e*F) (J*F*e) one J (positive_product _ _ hJF he) hJ
-        (le_of_eq_add (d := zero) (by ipra_ring))
+      (bounded_radius_mono _ (e*F) (J*F*e) one J (positive_product _ _ hJF he) hJ (by ipra_le 0)
         (bounded_product w _ e (J*F) F e hJF he hw (inverse_bound (qsub c r) e F he hF far))))
+  ipra_gauss_eq with [reciprocal_identity_of_lower (qsub c r) e F he hF far, pole_factor_evaluation r c w]
 
 /-- A point of `|w| ≤ e/(J·F)`, `J ≥ 2`, is a point of `|w| ≤ e/(2F)`. -/
 theorem small_inner (e F J w : PTm n) (hF : Γ ⊢[PRAAx] le one F) (hJ : Γ ⊢[PRAAx] le two J)
@@ -136,12 +132,6 @@ theorem root_sum_germ_error_sharp (R N c d e F J w : PTm n) (he : Γ ⊢[PRAAx] 
       (pole_germ_error_sharp (entry R _) c d e F J w he.wk hF.wk hJ.wk
         (factor_at R c e F _ far.wk (le_trans Prf.hyp0 hN.wk)) hw.wk))
 
-private theorem error_core (Su St P gu gt a b : PTm n) :
-    Γ ⊢[PRAAx] qadd (qadd (qsub Su gu) (qsub gt St)) (qsub a b) ≐
-      qsub (qadd (qadd (qsub Su St) P) a)
-        (qadd (qadd (qadd gu (qmul (qnegative qone) gt)) P) b) := by
-  ipra_gauss_eq
-
 /-- **The error of the model germ on a small disk**: `A/(e·J^(d+1))` for `|w| ≤ e/(J·F)`. -/
 theorem model_germ_error_sharp (K rb κ f r0 Ru Rt c d e F M J w : PTm n) (he : Γ ⊢[PRAAx] le one e)
     (hF : Γ ⊢[PRAAx] le one F) (hJ : Γ ⊢[PRAAx] le two J) (hd : Γ ⊢[PRAAx] le one d)
@@ -152,25 +142,17 @@ theorem model_germ_error_sharp (K rb κ f r0 Ru Rt c d e F M J w : PTm n) (he : 
     Γ ⊢[PRAAx] distanceBounded (weightedSum K rb κ f r0 Ru Rt (qadd c w))
       (evaluate (modelGerm K rb κ f r0 Ru Rt c d) w)
       ((length Ru*(two*F)+length Rt*(two*F))+M*(two*F)) (e*pw J (succ d)) := by
-  have hden : Γ ⊢[PRAAx] le one (e*pw J (succ d)) :=
-    positive_product _ _ he (pw_one_le (le_trans Common.one_le_two hJ) _)
-  have eu := root_sum_germ_error_sharp Ru (length Ru) c d e F J w he hF hJ (le_refl _) farU hw
-  have et := distance_symmetric _ _ _ _ hden
-    (root_sum_germ_error_sharp Rt (length Rt) c d e F J w he hF hJ (le_refl _) farT hw)
-  have eb : Γ ⊢[PRAAx] distanceBounded
-      (qmul (residue K rb f r0) (reciprocal (qsub (qadd c w) rb)))
-      (qmul (residue K rb f r0) (evaluate (poleGerm rb c d) w)) (M*(two*F)) (e*pw J (succ d)) :=
-    distance_mul_left_one hden hres (pole_germ_error_sharp rb c d e F J w he hF hJ farB hw)
-  exact distance_congr (.eqRefl _) (model_germ_evaluation K rb κ f r0 Ru Rt c d w hd).eqSymm
+  have hden := positive_product e (pw J (succ d)) he (pw_one_le (le_trans Common.one_le_two hJ) (succ d))
+  refine distance_congr (.eqRefl _) (model_germ_evaluation K rb κ f r0 Ru Rt c d w hd).eqSymm
     (.eqRefl _) (.eqRefl _)
-    (bound_congr
-      (error_core (rootSum Ru (length Ru) (qadd c w)) (rootSum Rt (length Rt) (qadd c w))
-        (evaluate (polyTable K rb κ f r0) (qadd c w)) (evaluate (rootSumGerm Ru (length Ru) c d) w)
-        (evaluate (rootSumGerm Rt (length Rt) c d) w)
-        (qmul (residue K rb f r0) (reciprocal (qsub (qadd c w) rb)))
-        (qmul (residue K rb f r0) (evaluate (poleGerm rb c d) w)))
-      (.eqRefl _) (.eqRefl _)
-      (bounded_sum_same _ _ _ _ _ hden (bounded_sum_same _ _ _ _ _ hden eu et) eb))
+    (bound_congr ?_ (.eqRefl _) (.eqRefl _)
+      (bounded_sum_same _ _ _ _ _ hden
+        (bounded_sum_same _ _ _ _ _ hden
+          (root_sum_germ_error_sharp Ru (length Ru) c d e F J w he hF hJ (le_refl _) farU hw)
+          (distance_symmetric _ _ _ _ hden
+            (root_sum_germ_error_sharp Rt (length Rt) c d e F J w he hF hJ (le_refl _) farT hw)))
+        (distance_mul_left_one hden hres (pole_germ_error_sharp rb c d e F J w he hF hJ farB hw))))
+  unfold weightedSum ContourJoinAgreement.modelValue; clear he hF hJ hd farU farT farB hres hw hden; ipra_gauss_eq
 
 /-! ### The chart -/
 
@@ -201,8 +183,6 @@ theorem model_chart_error_sharp (K rb κ f r0 Ru Rt c m d e F M J U V ρ S ζ : 
 
 /-! ### The change of centre -/
 
-private theorem eight_positive : Γ ⊢[PRAAx] le one (num 8 : PTm n) := by ipra_pos
-
 /-- The change of centre at one chart point, the new chart read on `|ζ| ≤ 1/8`. -/
 theorem sharp_overlap_point (K rb κ f r0 Ru Rt c c' m d d' e F M U V J k v : PTm n)
     (he : Γ ⊢[PRAAx] le one e) (hF : Γ ⊢[PRAAx] le one F) (hJ : Γ ⊢[PRAAx] le two J)
@@ -224,33 +204,26 @@ theorem sharp_overlap_point (K rb κ f r0 Ru Rt c c' m d d' e F M U V J k v : PT
     Γ ⊢[PRAAx] distanceBounded
       (evaluate (modelChart K rb κ f r0 Ru Rt c' m d') (qmul (radiusPoint one (num 8)) v))
       (evaluate (modelChart K rb κ f r0 Ru Rt c m d)
-        (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v))) one (unit k) := by
-  have hJ1 := le_trans Common.one_le_two hJ
-  have hden : Γ ⊢[PRAAx] le one (e*unit (succ d)) := positive_product _ _ he (unit_positive _)
-  have hden' : Γ ⊢[PRAAx] le one (e*pw J (succ d')) := positive_product _ _ he (pw_one_le hJ1 _)
-  have hk := unit_positive (Γ := Γ) (succ k)
-  have hz : Γ ⊢[PRAAx] qadd c' (qmul m (qmul (radiusPoint one (num 8)) v)) ≐
-      qadd c (qmul m (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v))) :=
-    (qadd_congr hstep.eqSymm (.eqRefl _)).eqTrans (chart_point_shift c m v).eqSymm
-  have hnew : Γ ⊢[PRAAx] bounded (qmul (radiusPoint one (num 8)) v) (one*one) (num 8*one) :=
-    bounded_product _ v one (num 8) one one eight_positive (le_refl one)
-      (radius_bounded one (num 8) eight_positive) hv
-  have new := model_chart_error_sharp K rb κ f r0 Ru Rt c' m d' e F M J U V (one*one) (num 8*one) _
-    he hF hJ hd' hV (positive_product _ _ eight_positive (le_refl one)) farU' farT' farB' hres hm
-    (le_congr (by ipra_ring) (by ipra_ring) reachJ) hnew
-  have old := model_chart_error K rb κ f r0 Ru Rt c m d e F M U V (num 3) (num 4) _ he hF hd hV
-    four_positive farU farT farB hres hm reach (wide_of_overlap _ (old_point_bound v hv))
-  have new1 := distance_radius_mono _ _ _ _ one (unit (succ k)) hden' hk
-    (le_congr (.eqRefl _) (one_mul _).eqSymm prec') new
-  have old1 := distance_radius_mono _ _ _ _ one (unit (succ k)) hden hk
-    (le_congr (.eqRefl _) (one_mul _).eqSymm prec) old
-  have halves : Γ ⊢[PRAAx] le ((one+one)*unit k) (one*unit (succ k)) :=
-    le_congr (show Γ ⊢[PRAAx] two*unit k ≐ (one+one)*unit k by ipra_ring)
-      ((one_mul _).eqTrans (unit_succ k)).eqSymm (le_refl (two*unit k))
-  exact distance_radius_mono _ _ (one+one) (unit (succ k)) one (unit k) hk (unit_positive k) halves
-    (distance_triangle_same _ _ _ one one (unit (succ k)) hk
-      (distance_symmetric _ _ _ _ hk new1)
-      (distance_congr (weighted_sum_congr hz).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _) old1))
+        (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v))) one (unit k) :=
+  let hden := positive_product e (unit (succ d)) he (unit_positive (succ d))
+  let hden' := positive_product e (pw J (succ d')) he (pw_one_le (le_trans Common.one_le_two hJ) (succ d'))
+  let hk := unit_positive (Γ := Γ) (succ k)
+  let h8 : Γ ⊢[PRAAx] le one (num 8) := by ipra_pos
+  let new := distance_radius_mono _ _ _ _ one (unit (succ k)) hden' hk
+    (le_congr (.eqRefl _) (one_mul _).eqSymm prec')
+    (model_chart_error_sharp K rb κ f r0 Ru Rt c' m d' e F M J U V (one*one) (num 8*one) _
+      he hF hJ hd' hV (positive_product _ _ h8 (le_refl one)) farU' farT' farB' hres hm
+      (by ipra_le sl reachJ)
+      (bounded_product _ v one (num 8) one one h8 (le_refl one) (radius_bounded one (num 8) h8) hv))
+  let old := distance_radius_mono _ _ _ _ one (unit (succ k)) hden hk
+    (le_congr (.eqRefl _) (one_mul _).eqSymm prec)
+    (model_chart_error K rb κ f r0 Ru Rt c m d e F M U V (num 3) (num 4) _ he hF hd hV
+      four_positive farU farT farB hres hm reach (wide_of_overlap _ (old_point_bound v hv)))
+  distance_radius_mono _ _ (one+one) (unit (succ k)) one (unit k) hk (unit_positive k)
+    (by have hu := natEq (unit_succ (Γ := Γ) k); ipra_le 0 with hu)
+    (distance_triangle_same _ _ _ one one (unit (succ k)) hk (distance_symmetric _ _ _ _ hk new)
+      (distance_congr (weighted_sum_congr ((qadd_congr hstep.eqSymm (.eqRefl _)).eqTrans
+        (chart_point_shift c m v).eqSymm)).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _) old))
 
 /-- **The change of centre of the germs of the weighted model, with a low degree at the new
 centre.** With `A = (N_u + N_t + M)·2F`: if `c' = c + m/2`, both centres are at distance at least
@@ -277,9 +250,7 @@ theorem sharp_overlap (K rb κ f r0 Ru Rt c c' m d d' e F M U V J k : PTm n)
       (modelChart K rb κ f r0 Ru Rt c m d) k := by
   unfold chartOverlap
   ipra_enter [hv] with [he, hF, hJ, hd, hd', hV, farU, farT, farB, farU', farT', farB', hres, hstep,
-    hm, reach, reachJ, prec, prec'] using [subst_length, subst_factorsApart, subst_lower, subst_qsub,
-    subst_bounded, subst_residue, subst_modelChart, subst_qadd, subst_qmul,
-    LogDerivGermOverlap.subst_half, PTm.subst_num, subst_unit, subst_radiusPoint]
+    hm, reach, reachJ, prec, prec']
   exact sharp_overlap_point _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (var 0) he hF hJ hd hd' hV farU farT
     farB farU' farT' farB' hres hstep hm reach reachJ prec prec' hv
 

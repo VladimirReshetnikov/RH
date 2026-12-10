@@ -53,7 +53,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.BackwardDemand (horizon)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianRationalMetric (bounded subst_bounded)
+open GaussianRationalMetric (bounded)
 open ActualScheduleAssembly (onSchedule)
 open ActualScheduleClock (degreeProgram)
 open FinitePolePilotChain (diskCap)
@@ -61,7 +61,7 @@ open FinitePolePilotTransfer (chartOverlap)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients)
 open ChartDictionaryAffine (centreCap)
 open WeightedContourTables (polyTable)
-open WeightedContourNode (residue subst_residue)
+open WeightedContourNode (residue)
 open GaussianCoefficientNameBounds (unit)
 open GaussianRationalHorner (qadd qmul)
 open ModelGermChart (modelChart model_chart_length model_chart_canonical model_chart_cap)
@@ -75,23 +75,22 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- `(U/V)·32 ≤ e/(2F)` gives the reach `(U/V)·(3/4) ≤ e/(2F)` of the agreement chain. -/
 theorem reach_chain (U V e F : PTm n) (reach : Γ ⊢[PRAAx] le (U*num 32*(two*F)) (e*(V*one))) :
-    Γ ⊢[PRAAx] le (U*num 3*(two*F)) (e*(V*num 4)) :=
-  le_trans (le_of_eq_add (d := U*num 29*(two*F)) (by ipra_ring))
-    (le_trans reach (le_of_eq_add (d := e*(V*num 3)) (by ipra_ring)))
+    Γ ⊢[PRAAx] le (U*num 3*(two*F)) (e*(V*num 4)) := by
+  ipra_le sl reach + 58 * 𝔞 U * 𝔞 F + 3 * 𝔞 e * 𝔞 V
 
 /-- `(U/V)·32 ≤ e/(2F)` gives the reach `(U/V)·4 ≤ e/(2F)` of the last germ. -/
 theorem reach_final (U V e F : PTm n) (reach : Γ ⊢[PRAAx] le (U*num 32*(two*F)) (e*(V*one))) :
-    Γ ⊢[PRAAx] le (U*num 4*(two*F)) (e*(V*one)) :=
-  le_trans (le_of_eq_add (d := U*num 28*(two*F)) (by ipra_ring)) reach
+    Γ ⊢[PRAAx] le (U*num 4*(two*F)) (e*(V*one)) := by
+  ipra_le sl reach + 56 * 𝔞 U * 𝔞 F
 
 /-- `(U/V)·32 ≤ e/(2F)` gives the reach `(U/V)·(1/8) ≤ e/(J·F)` of the inner disk for `J = 512`. -/
 theorem reach_small (U V e F : PTm n) (reach : Γ ⊢[PRAAx] le (U*num 32*(two*F)) (e*(V*one))) :
-    Γ ⊢[PRAAx] le (U*(num 512*F)) (e*(V*num 8)) :=
-  le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_left (num 8) reach)
+    Γ ⊢[PRAAx] le (U*(num 512*F)) (e*(V*num 8)) := by
+  ipra_le 8 * sl reach
 
 /-- `2 ≤ 512`. -/
-theorem two_le_small : Γ ⊢[PRAAx] le two (num 512 : PTm n) :=
-  le_of_eq_add (d := num 510) (by ipra_ring)
+theorem two_le_small : Γ ⊢[PRAAx] le two (num 512 : PTm n) := by
+  ipra_le 510
 
 /-! ### Caps -/
 
@@ -105,7 +104,7 @@ theorem model_wide_cap (K rb κ f r0 Ru Rt c m d e F M L U V Aq : PTm n)
     (hA : Γ ⊢[PRAAx] le (modelCap Ru Rt e F M L) Aq) :
     Γ ⊢[PRAAx] diskCap (modelChart K rb κ f r0 Ru Rt c m d) (num 32) one Aq one :=
   disk_cap_mono _ _ _ (modelCap Ru Rt e F M L) e Aq one he (le_refl one)
-    (le_trans (mul_le_mul_right one hA) (mul_le_mul_left Aq he))
+    (by ipra_le sl hA + 𝔞 Aq * sl he)
     (model_chart_cap K rb κ f r0 Ru Rt c m d e F M L U V (num 32) one he hF hd hV (le_refl one)
       far.andE₁ far.andE₂.andE₁ far.andE₂.andE₂ hres capP hm reach)
 
@@ -118,8 +117,7 @@ theorem model_final_cap (K rb κ f r0 Ru Rt c m d e F M L U V B : PTm n)
     (hm : Γ ⊢[PRAAx] bounded m U V) (reach : Γ ⊢[PRAAx] le (U*num 32*(two*F)) (e*(V*one)))
     (hB : Γ ⊢[PRAAx] le (modelCap Ru Rt e F M L) (B*e)) :
     Γ ⊢[PRAAx] diskCap (modelChart K rb κ f r0 Ru Rt c m d) (num 4) one B one :=
-  disk_cap_mono _ _ _ (modelCap Ru Rt e F M L) e B one he (le_refl one)
-    (le_congr (Common.mul_one_right' _) (.eqRefl _) hB)
+  disk_cap_mono _ _ _ (modelCap Ru Rt e F M L) e B one he (le_refl one) (by ipra_le sl hB)
     (model_chart_cap K rb κ f r0 Ru Rt c m d e F M L U V (num 4) one he hF hd hV (le_refl one)
       far.andE₁ far.andE₂.andE₁ far.andE₂.andE₂ hres capP hm (reach_final U V e F reach))
 
@@ -154,42 +152,18 @@ theorem model_wide_stage (K rb κ f r0 Ru Rt m : PTm 1) (c cap : PTm 2) (D : PR 
     (hJ : Γ ⊢[PRAAx] le two J) (reachJ : Γ ⊢[PRAAx] le (U*(J*F)) (e*(V*num 8)))
     (body : Γ ⊢[PRAAx] wideStageBody K rb κ f r0 Ru Rt m c cap D e F M L J t k x) :
     Γ ⊢[PRAAx] wideGermInputs (modelProgram K rb κ f r0 Ru Rt m c degreeProgram) cap D t k x := by
-  have far := body.andE₁
-  have far' := body.andE₂.andE₁
-  have hstep := body.andE₂.andE₂.andE₁
-  have capP := body.andE₂.andE₂.andE₂.andE₁
-  have hA := body.andE₂.andE₂.andE₂.andE₂.andE₁
+  have far := body.andE₁; have far' := body.andE₂.andE₁
   have deg := body.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
   have deg' := body.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂
-  have lC : Γ ⊢[PRAAx] length
-      (inst3 (modelProgram K rb κ f r0 Ru Rt m c degreeProgram) t (ap3 D t k x) x) ≐
-      succ (inst3 degreeProgram t (ap3 D t k x) x) := by
-    rw [model_program_at]
-    exact model_chart_length _ _ _ _ _ _ _ _ _ _
-  have lC' : Γ ⊢[PRAAx] length
-      (inst3 (modelProgram K rb κ f r0 Ru Rt m c degreeProgram) (succ t) k x) ≐
-      succ (inst3 degreeProgram (succ t) k x) := by
-    rw [model_program_at]
-    exact model_chart_length _ _ _ _ _ _ _ _ _ _
-  have hcan : Γ ⊢[PRAAx] canonicalCoefficients
-      (inst3 (modelProgram K rb κ f r0 Ru Rt m c degreeProgram) t (ap3 D t k x) x)
-      (inst3 degreeProgram t (ap3 D t k x) x) (succ (inst3 degreeProgram t (ap3 D t k x) x)) := by
-    rw [model_program_at]
-    exact model_chart_canonical _ _ _ _ _ _ _ _ _ _ _
-  have hcap : Γ ⊢[PRAAx] diskCap
-      (inst3 (modelProgram K rb κ f r0 Ru Rt m c degreeProgram) t (ap3 D t k x) x)
-      (num 32) one (inst2 cap t x) one := by
-    rw [model_program_at]
-    exact model_wide_cap _ _ _ _ _ _ _ _ _ _ e F M L U V _ he hF deg.andE₁ hV far hres capP hm reach hA
-  have hov : Γ ⊢[PRAAx] chartOverlap
-      (inst3 (modelProgram K rb κ f r0 Ru Rt m c degreeProgram) (succ t) k x)
-      (inst3 (modelProgram K rb κ f r0 Ru Rt m c degreeProgram) t (ap3 D t k x) x) (k+two) := by
-    rw [model_program_at, model_program_at]
-    exact sharp_overlap _ _ _ _ _ _ _ _ _ _ _ _ e F M U V J (k+two) he hF hJ deg.andE₁ deg'.andE₁ hV
-      far.andE₁ far.andE₂.andE₁ far.andE₂.andE₂ far'.andE₁ far'.andE₂.andE₁ far'.andE₂.andE₂ hres hstep
-      hm (reach_chain U V e F reach) reachJ deg.andE₂ deg'.andE₂
-  simp only [wideGermInputs]
-  exact .andI lC (.andI hcan (.andI hcap (.andI lC' hov)))
+  simp only [wideGermInputs]; rw [model_program_at, model_program_at]
+  exact .andI (model_chart_length _ _ _ _ _ _ _ _ _ _)
+    (.andI (model_chart_canonical _ _ _ _ _ _ _ _ _ _ _)
+      (.andI (model_wide_cap _ _ _ _ _ _ _ _ _ _ e F M L U V _ he hF deg.andE₁ hV far hres
+          body.andE₂.andE₂.andE₂.andE₁ hm reach body.andE₂.andE₂.andE₂.andE₂.andE₁)
+        (.andI (model_chart_length _ _ _ _ _ _ _ _ _ _)
+          (sharp_overlap _ _ _ _ _ _ _ _ _ _ _ _ e F M U V J (k+two) he hF hJ deg.andE₁ deg'.andE₁ hV
+            far.andE₁ far.andE₂.andE₁ far.andE₂.andE₂ far'.andE₁ far'.andE₂.andE₁ far'.andE₂.andE₂
+            hres body.andE₂.andE₂.andE₁ hm (reach_chain U V e F reach) reachJ deg.andE₂ deg'.andE₂))))
 
 /-! ### The positive stages of the schedule -/
 
@@ -214,8 +188,7 @@ theorem model_wide_on_schedule (K rb κ f r0 Ru Rt m : PTm 1) (c cap : PTm 2) (D
       wideGermInputs (modelProgram K rb κ f r0 Ru Rt m c degreeProgram) cap D (var 0)
         (horizon D (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x)) := by
   unfold onSchedule
-  ipra_enter [hlt, hpos] with [he, hF, hV, hres, hm, reach, hJ, reachJ] using [subst_bounded,
-    subst_residue, subst_inst1, PTm.subst_num]
+  ipra_enter [hlt, hpos] with [he, hF, hV, hres, hm, reach, hJ, reachJ]
   exact model_wide_stage K rb κ f r0 Ru Rt m c cap D (Syn.shift e) (Syn.shift F) (Syn.shift M)
     (Syn.shift L) (Syn.shift U) (Syn.shift V) (Syn.shift J) (var 0) _ (Syn.shift x) he hF hV hres hm
     reach hJ reachJ ((path.allOpen.wk.wk.impE hlt).impE hpos)

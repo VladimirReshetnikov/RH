@@ -47,14 +47,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ModelJoinProduct
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.BackwardDemand (horizon)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open GaussianCoefficientNameBounds (unit unit_positive subst_unit bounded_radius_mono bounded_radius_mono_one)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
+open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono bounded_radius_mono_one)
 open GaussianRationalDistanceOrder (distance_symmetric norm_from_distance_same)
 open GaussianRationalHorner (evaluate positive_product)
 open GaussianRationalMetric (bounded)
 open ActualScheduleAssembly (onSchedule)
 open ActualScheduleClock (degreeProgram)
-open FinitePolePilotChain (diskCap disk_cap_at subst_diskCap)
+open FinitePolePilotChain (diskCap disk_cap_at)
 open FinitePolePilotTransfer (chartOverlap)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients)
 open ChartDictionaryGerms (productTable subst_productTable product_table_length)
@@ -92,22 +92,19 @@ theorem product_cap_at (G H d e Ag Ah Aq r R w : PTm n)
     (wG : Γ ⊢[PRAAx] diskCap G R one Ag one) (wH : Γ ⊢[PRAAx] diskCap H R one Ah one)
     (guard : Γ ⊢[PRAAx] le (monus (d+d) d*(Ag*Ah)*unit e) ((one*one)*unit (succ d)))
     (hA : Γ ⊢[PRAAx] le (Ag*Ah+one) Aq) (hw : Γ ⊢[PRAAx] bounded w r one) :
-    Γ ⊢[PRAAx] bounded (evaluate (truncatedProduct G H d d d) w) Aq one := by
-  have h11 : Γ ⊢[PRAAx] le one (one*one : PTm n) := positive_product _ _ (le_refl one) (le_refl one)
-  have hU := unit_positive (Γ := Γ) e
-  have wide := wide_product_cap G H d d R Ag Ah one one hG hH (le_refl one) (le_refl one) wG wH
-  have close := truncation_close (productTable G H d d) (d+d) d w (Ag*Ah) (one*one) r R e
-    (product_table_length G H d d) (GaussianRationalPolynomialProduct.product_canonical G H d d)
-    (le_add_right d d) h11 hr hR wide guard hw
-  have hrR : Γ ⊢[PRAAx] le r R := by ipra_le! with [hR]
-  have base : Γ ⊢[PRAAx] bounded (evaluate (productTable G H d d) w) ((Ag*Ah)*unit e) (unit e) :=
-    bounded_radius_mono _ (Ag*Ah) (one*one) ((Ag*Ah)*unit e) (unit e) h11 hU
-      (le_of_eq_add (d := zero) (by ipra_ring))
-      (disk_cap_at _ _ _ _ _ w wide (bounded_radius_mono_one hrR hw))
-  have sum : Γ ⊢[PRAAx] bounded (evaluate (truncatedProduct G H d d d) w) (one+(Ag*Ah)*unit e) (unit e) :=
-    norm_from_distance_same hU (distance_symmetric _ _ _ _ hU close) base
-  have h1 : Γ ⊢[PRAAx] le ((one+(Ag*Ah)*unit e)*one) ((Ag*Ah+one)*unit e) := by ipra_le! with [hU]
-  exact bounded_radius_mono _ _ _ _ _ hU (le_refl one) (le_trans h1 (mul_le_mul_right (unit e) hA)) sum
+    Γ ⊢[PRAAx] bounded (evaluate (truncatedProduct G H d d d) w) Aq one :=
+  let h11 := positive_product one one (le_refl one) (le_refl one)
+  let hU := unit_positive (Γ := Γ) e
+  let wide := wide_product_cap G H d d R Ag Ah one one hG hH (le_refl one) (le_refl one) wG wH
+  bounded_radius_mono _ (one+(Ag*Ah)*unit e) (unit e) Aq one hU (le_refl one)
+    (by ipra_le sl hU + sl hA * 𝔞 (unit e))
+    (norm_from_distance_same hU
+      (distance_symmetric _ _ _ _ hU
+        (truncation_close (productTable G H d d) (d+d) d w (Ag*Ah) (one*one) r R e
+          (product_table_length G H d d) (GaussianRationalPolynomialProduct.product_canonical G H d d)
+          (le_add_right d d) h11 hr hR wide guard hw))
+      (bounded_radius_mono _ (Ag*Ah) (one*one) ((Ag*Ah)*unit e) (unit e) h11 hU (by ipra_le 0)
+        (disk_cap_at _ _ _ _ _ w wide (bounded_radius_mono_one (A := r) (by ipra_le sl hR + 𝔞 r) hw))))
 
 /-- **The cap of a truncated product** on `|ζ| ≤ r`. -/
 theorem product_radius_cap (G H d e Ag Ah Aq r R : PTm n)
@@ -118,15 +115,14 @@ theorem product_radius_cap (G H d e Ag Ah Aq r R : PTm n)
     (hA : Γ ⊢[PRAAx] le (Ag*Ah+one) Aq) :
     Γ ⊢[PRAAx] diskCap (truncatedProduct G H d d d) r one Aq one := by
   unfold diskCap
-  ipra_enter [hw] with [hG, hH, hr, hR, wG, wH, guard, hA] using [subst_length, subst_diskCap, subst_unit,
-    subst_truncatedProduct]
+  ipra_enter [hw] with [hG, hH, hr, hR, wG, wH, guard, hA] using [subst_truncatedProduct]
   exact product_cap_at _ _ _ _ _ _ _ _ _ (var 0) hG hH hr hR wG wH guard hA hw
 
 /-- A cap on `|ζ| ≤ 64` is a cap on the unit disk, with any larger bound. -/
 theorem unit_of_wide (C A A' : PTm n) (hA : Γ ⊢[PRAAx] le A A')
     (h : Γ ⊢[PRAAx] diskCap C (num 64) one A one) : Γ ⊢[PRAAx] diskCap C one one A' one := by
   unfold diskCap
-  ipra_enter [hw] with [hA, h] using [subst_diskCap, PTm.subst_num]
+  ipra_enter [hw] with [hA, h]
   exact bounded_radius_mono_one hA (disk_cap_at _ _ _ _ _ (var 0) h (bounded_radius_mono_one (by ipra_pos) hw))
 
 /-! ### One stage -/
@@ -159,26 +155,22 @@ def productStageBody (G H : PTm 3) (cap : PTm 2) (D : PR 3) (Ag Ah b t k x : PTm
 theorem product_wide_stage (G H : PTm 3) (cap : PTm 2) (D : PR 3) (Ag Ah b t k x : PTm n)
     (body : Γ ⊢[PRAAx] productStageBody G H cap D Ag Ah b t k x) :
     Γ ⊢[PRAAx] wideGermInputs (productProgram G H) cap D t k x := by
-  have lens := body.andE₁
-  have caps := body.andE₂.andE₁
-  have ovs := body.andE₂.andE₂.andE₁
-  have guards := body.andE₂.andE₂.andE₂
-  have h64 : Γ ⊢[PRAAx] le (two*num 32) (num 64 : PTm n) := le_of_eq_add (d := zero) (by ipra_ring)
-  have h2 : Γ ⊢[PRAAx] le (two*one) (num 64 : PTm n) := le_of_eq_add (d := num 62) (by ipra_ring)
-  have hcap := product_radius_cap _ _ _ (succ (succ (k+two))) Ag Ah (inst2 cap t x) (num 32) (num 64)
-    lens.andE₁ lens.andE₂.andE₁ (by ipra_pos) h64 caps.andE₁ caps.andE₂.andE₁ guards.andE₁ guards.andE₂.andE₂
-  have hov := product_overlap_sharp _ _ (inst3 degreeProgram (succ t) k x) _ _
-    (inst3 degreeProgram t (ap3 D t k x) x) (Ag+Ah) b (k+two) (num 64) (num 64) Ag Ah
-    lens.andE₂.andE₂.andE₁ lens.andE₂.andE₂.andE₂ lens.andE₁ lens.andE₂.andE₁
-    (unit_of_wide _ Ag (Ag+Ah) (le_add_right Ag Ah) caps.andE₂.andE₂.andE₁)
-    (unit_of_wide _ Ah (Ag+Ah) (le_of_eq_add (d := Ag) (by ipra_ring)) caps.andE₂.andE₁)
-    ovs.andE₁ ovs.andE₂.andE₁ ovs.andE₂.andE₂ (by ipra_pos) (le_of_eq_add (d := zero) (by ipra_ring)) h2
-    caps.andE₂.andE₂.andE₁ caps.andE₂.andE₂.andE₂ caps.andE₁ caps.andE₂.andE₁
-    guards.andE₂.andE₁ guards.andE₁
-  simp only [wideGermInputs]
-  rw [product_program_at, product_program_at]
+  have lens := body.andE₁; have caps := body.andE₂.andE₁
+  have ovs := body.andE₂.andE₂.andE₁; have guards := body.andE₂.andE₂.andE₂
+  simp only [wideGermInputs]; rw [product_program_at, product_program_at]
   exact .andI (product_length _ _ _ _ _) (.andI (product_canonical _ _ _ _ _ _)
-    (.andI hcap (.andI (product_length _ _ _ _ _) hov)))
+    (.andI (product_radius_cap _ _ _ (succ (succ (k+two))) Ag Ah (inst2 cap t x) (num 32) (num 64)
+        lens.andE₁ lens.andE₂.andE₁ (by ipra_pos) (by ipra_le 0) caps.andE₁ caps.andE₂.andE₁
+        guards.andE₁ guards.andE₂.andE₂)
+      (.andI (product_length _ _ _ _ _)
+        (product_overlap_sharp _ _ (inst3 degreeProgram (succ t) k x) _ _
+          (inst3 degreeProgram t (ap3 D t k x) x) (Ag+Ah) b (k+two) (num 64) (num 64) Ag Ah
+          lens.andE₂.andE₂.andE₁ lens.andE₂.andE₂.andE₂ lens.andE₁ lens.andE₂.andE₁
+          (unit_of_wide _ Ag (Ag+Ah) (le_add_right Ag Ah) caps.andE₂.andE₂.andE₁)
+          (unit_of_wide _ Ah (Ag+Ah) (by ipra_le 𝔞 Ag) caps.andE₂.andE₁)
+          ovs.andE₁ ovs.andE₂.andE₁ ovs.andE₂.andE₂ (by ipra_pos) (by ipra_le 0) (by ipra_le 62)
+          caps.andE₂.andE₂.andE₁ caps.andE₂.andE₂.andE₂ caps.andE₁ caps.andE₂.andE₁
+          guards.andE₂.andE₁ guards.andE₁))))
 
 /-! ### The positive stages of the schedule -/
 
@@ -193,9 +185,8 @@ theorem product_wide_on_schedule (G H : PTm 3) (cap : PTm 2) (D : PR 3) (Ag Ah b
     (path : Γ ⊢[PRAAx] productPathInputs G H cap D Ag Ah b T P x) :
     Γ ⊢[PRAAx] onSchedule T (lt zero (var 0) ⟶
       wideGermInputs (productProgram G H) cap D (var 0)
-        (horizon D (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x)) := by
-  unfold onSchedule
-  exact .allI (.impI (.impI (product_wide_stage G H cap D _ _ _ (var 0) _ (Syn.shift x)
+        (horizon D (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x)) :=
+  .allI (.impI (.impI (product_wide_stage G H cap D _ _ _ (var 0) _ (Syn.shift x)
     ((path.allOpen.wk.wk.impE Prf.hyp1).impE Prf.hyp0))))
 
 /-! ### The last stage -/
@@ -218,7 +209,7 @@ theorem product_final_germ (G H : PTm 3) (T P x B Ag Ah e : PTm n)
   rw [product_program_at]
   exact .andI (product_length _ _ _ _ _) (.andI (product_canonical _ _ _ _ _ _)
     (product_radius_cap _ _ _ e Ag Ah B (num 4) (num 8) hG hH (by ipra_pos)
-      (le_of_eq_add (d := zero) (by ipra_ring)) wG wH guard hB))
+      (by ipra_le 0) wG wH guard hB))
 
 #print axioms product_radius_cap
 #print axioms product_wide_stage

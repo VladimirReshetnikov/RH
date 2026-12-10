@@ -184,8 +184,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem final_degree (T P x : PTm n) (hP : Γ ⊢[PRAAx] le (num 10) P) :
     Γ ⊢[PRAAx] le one (inst3 degreeProgram T P x) := by
   rw [degree_at]
-  have five : Γ ⊢[PRAAx] (num 5 : PTm n) ≐ succ (num 4) := .eqRefl _
-  have q2 : Γ ⊢[PRAAx] le two (quo P (num 5)) := Division.le_quo_of_mul_le five (by ipra_le!)
+  have q2 : Γ ⊢[PRAAx] le two (quo P (num 5)) :=
+    Division.le_quo_of_mul_le (c := num 4) (.eqRefl _) (by ipra_le sl hP)
   have split : Γ ⊢[PRAAx] quo P (num 5) ≐ succ (succ (monus (quo P (num 5)) two)) :=
     (eq_add_of_le q2).eqTrans (by ipra_ring)
   exact le_congr (.eqRefl _) ((congrPred split).eqTrans (pred_succ _)).eqSymm (Common.one_le_succ _)
@@ -242,29 +242,16 @@ theorem model_join_contradiction (g : Grid) (s₀ : Inputs) (M c T P : PTm 1) (p
     (margin : Γ ⊢[PRAAx] le (two*(num 32*scalarAt g.shiftNumerator x+two)*scalarAt g.kernelDenominator x)
       (scalarAt g.kernelNumerator x))
     (hc1 : Γ ⊢[PRAAx] le one (inst2 (constantCap c) zero x)) :
-    Γ ⊢[PRAAx] φ := by
-  have hP10 : Γ ⊢[PRAAx] le (num 10) (scalarAt P x) := by ipra_le! with [final]
-  have fin := model_final_germ K rb κ f r0 Ru Rt m ctr e F Mr LT U V B (scalarAt T x) (scalarAt P x) x
-    he hF hV hres hm reach farT capPT (final_degree _ _ _ hP10) hB
-  have hC₁ : Γ ⊢[PRAAx] length
-      (inst3 (modelProgram K rb κ f r0 Ru Rt m ctr degreeProgram) (succ zero) (nodeStageOne g c T P x) x) ≐
-      succ (inst3 degreeProgram (succ zero) (nodeStageOne g c T P x) x) := by
-    rw [model_program_at]
-    exact model_chart_length _ _ _ _ _ _ _ _ _ _
-  have ov : Γ ⊢[PRAAx] chartOverlap
-      (inst3 (modelProgram K rb κ f r0 Ru Rt m ctr degreeProgram) (succ zero) (nodeStageOne g c T P x) x)
-      (buffer (nodeJoinWeight (nodeNorm g s₀) g s₀ c T P) (nodeJoinArgument g s₀ c T P)
-        (inst3 degreeProgram zero (ap3 (contDemand g c) zero (nodeStageOne g c T P x) x) x)
-        (inst3 (windowProgram (nodeJoinStage g s₀ c T P) (constantCap c)) zero
-          (ap3 (contDemand g c) zero (nodeStageOne g c T P x) x) x)
-        (pairT zero x)) (nodeStageOne g c T P x+two) := by
-    rw [model_program_at]
-    exact overlap
-  exact germ_join_contradiction g s₀ M c T P phase (modelProgram K rb κ f r0 Ru Rt m ctr degreeProgram)
+    Γ ⊢[PRAAx] φ :=
+  let fin := model_final_germ K rb κ f r0 Ru Rt m ctr e F Mr LT U V B (scalarAt T x) (scalarAt P x) x
+    he hF hV hres hm reach farT capPT (final_degree _ _ _ (by ipra_le! with [final])) hB
+  germ_join_contradiction g s₀ M c T P phase (modelProgram K rb κ f r0 Ru Rt m ctr degreeProgram)
     x B Q z φ srcF srcG clock unitAtNodes scalar
     (model_wide_on_schedule K rb κ f r0 Ru Rt m ctr (constantCap c) (contDemand g c) (scalarAt T x)
       (scalarAt P x) x e F Mr L U V J he hF hV hres hm reach hJ reachJ path)
-    hC₁ ov fin.andE₁ fin.andE₂.andE₁ fin.andE₂.andE₂ hc test hu hv hw final room hT margin hc1
+    (by rw [model_program_at]; exact model_chart_length _ _ _ _ _ _ _ _ _ _)
+    (by rw [model_program_at]; exact overlap)
+    fin.andE₁ fin.andE₂.andE₁ fin.andE₂.andE₂ hc test hu hv hw final room hT margin hc1
 
 /-- **The node-source continuation with the germs of the rational model on its own stage path.**
 `model_join_contradiction` for the centres `σ_t + r0` and the step vector `−(u/v')` of the stage

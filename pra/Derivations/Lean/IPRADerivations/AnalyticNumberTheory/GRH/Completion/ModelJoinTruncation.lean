@@ -34,18 +34,18 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ModelJoinTruncation
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open GaussianCoefficientNameBounds (unit unit_positive subst_unit bounded_radius_mono)
-open GaussianDominantPairAlgebra (radiusPoint subst_radiusPoint)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
+open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
+open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianRationalHorner (canonical evaluate positive_product)
-open GaussianRationalMetric (bounded distanceBounded subst_bounded)
-open GaussianRationalPowerExpansion (terms terms_lookup subst_terms)
+open GaussianRationalMetric (bounded distanceBounded)
+open GaussianRationalPowerExpansion (terms terms_lookup)
 open GaussianRationalReciprocal (bound_congr bounded_product)
 open GaussianRationalSumSegments (segmentBody segment_body_at)
 open GaussianScalarExponentialProductTail (termsBounded sum_bound)
-open FinitePolePilotChain (diskCap subst_diskCap)
+open FinitePolePilotChain (diskCap)
 open FinitePolePilotTransfer (chartOverlap)
-open PrimeRemainderCauchyScaledCircle (evaluatedCircle subst_evaluatedCircle coefficient_bound)
+open PrimeRemainderCauchyScaledCircle (evaluatedCircle coefficient_bound)
 open ChartDictionaryGerms (productTable product_table_length)
 open AnchorGermTruncation (truncatedTable discarded truncation_difference wide_circle truncationClose
   truncated_overlap)
@@ -58,8 +58,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 private theorem entry_canonical (P D i : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ D)
     (hcan : Γ ⊢[PRAAx] GaussianRationalSyntheticDivision.canonicalCoefficients P) (hi : Γ ⊢[PRAAx] le i D) :
     Γ ⊢[PRAAx] canonical (entry P i) := by
-  have hl : Γ ⊢[PRAAx] lt i (length P) := lt_congr (.eqRefl _) hP.eqSymm (Common.lt_succ_of_le hi)
-  ipra_elim hcan at i with [hl] using [GaussianRationalSyntheticDivision.canonicalCoefficients]
+  ipra_elim hcan at i with [lt_congr (.eqRefl _) hP.eqSymm (Common.lt_succ_of_le hi)] using
+    [GaussianRationalSyntheticDivision.canonicalCoefficients]
 
 /-- `i < D ∸ d` gives `d+1+i ≤ D`. -/
 private theorem offset_le {i D d : PTm n} (hi : Γ ⊢[PRAAx] lt i (monus D d)) : Γ ⊢[PRAAx] le (succ d+i) D := by
@@ -84,9 +84,7 @@ theorem discarded_bound_sharp (P D d w A B q r R : PTm n) (hP : Γ ⊢[PRAAx] le
     Γ ⊢[PRAAx] bounded (discarded P D d w) (monus D d*A) (B*pw q (succ d)) := by
   refine sum_bound _ _ _ _ _ (positive_product _ _ hB (pw_one_le hq _)) ?_
   unfold termsBounded
-  ipra_enter [hi] with [hP,hcan,hB,hq,hr,hR,circle,hw] using [subst_length,subst_terms,
-    GaussianRationalSumSegments.subst_data,GaussianRationalSyntheticDivision.subst_canonicalCoefficients,
-    subst_evaluatedCircle,subst_radiusPoint,subst_bounded]
+  ipra_enter [hi] with [hP, hcan, hB, hq, hr, hR, circle, hw]
   have hk := offset_le hi; have hR1 := le_trans (positive_product _ _ hq hr) hR
   refine bound_congr ((segment_body_at _ _ _).eqTrans (terms_lookup _ _ _ _ hk)).eqSymm (.eqRefl _) (.eqRefl _)
     (bounded_radius_mono _ _ _ _ _ ?_ (positive_product _ _ hB (pw_one_le hq _)) ?_
@@ -117,8 +115,7 @@ theorem truncation_close_sharp (P D d A B q R e : PTm n) (hP : Γ ⊢[PRAAx] len
     (guard : Γ ⊢[PRAAx] le (monus D d*A*unit e) (B*pw q (succ d))) :
     Γ ⊢[PRAAx] truncationClose P D d e := by
   unfold truncationClose
-  ipra_enter [hw] with [hP,hcan,hd,hB,hq,hR,wide,guard] using [subst_length,subst_diskCap,subst_unit,
-    GaussianRationalSyntheticDivision.subst_canonicalCoefficients]
+  ipra_enter [hw] with [hP, hcan, hd, hB, hq, hR, wide, guard]
   exact bounded_radius_mono _ _ _ _ _ (positive_product _ _ hB (pw_one_le hq _)) (unit_positive _)
     (le_congr (.eqRefl _) (one_mul _).eqSymm guard)
     (truncation_tail_sharp _ _ _ (var 0) _ _ _ one _ hP hcan hd hB hq (le_refl one) hR wide hw)

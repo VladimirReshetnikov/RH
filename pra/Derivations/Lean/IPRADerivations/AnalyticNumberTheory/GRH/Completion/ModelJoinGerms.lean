@@ -71,20 +71,18 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- At a stage `t > 0` the stage germ is the free germ. -/
 theorem stage_germ_pos (G₀ : PTm 2) (G' : PTm 3) (t p x : PTm n) (ht : Γ ⊢[PRAAx] lt zero t) :
-    Γ ⊢[PRAAx] inst3 (stageGerm G₀ G') t p x ≐ inst3 G' t p x := by
-  have h1 : Γ ⊢[PRAAx] le one t := ht
-  have e : Γ ⊢[PRAAx] t ≐ succ (pred t) := Common.pos_of_one_le h1
-  exact (congrInst3 (stageGerm G₀ G') e (.eqRefl p) (.eqRefl x)).eqTrans
+    Γ ⊢[PRAAx] inst3 (stageGerm G₀ G') t p x ≐ inst3 G' t p x :=
+  let e := Common.pos_of_one_le ht
+  (congrInst3 (stageGerm G₀ G') e (.eqRefl p) (.eqRefl x)).eqTrans
     ((stage_germ_succ G₀ G' (pred t) p x).eqTrans (congrInst3 G' e.eqSymm (.eqRefl p) (.eqRefl x)))
 
 /-- **The wide germ inputs of a positive stage**, from those of the free germ. -/
 theorem positive_germ_inputs (G₀ : PTm 2) (G' : PTm 3) (cap : PTm 2) (D : PR 3) (t k x : PTm n)
     (ht : Γ ⊢[PRAAx] lt zero t) (h : Γ ⊢[PRAAx] wideGermInputs G' cap D t k x) :
-    Γ ⊢[PRAAx] wideGermInputs (stageGerm G₀ G') cap D t k x := by
-  have e0 := stage_germ_pos G₀ G' t (ap3 D t k x) x ht
-  have e1 := stage_germ_succ (Γ := Γ) G₀ G' t k x
-  simp only [wideGermInputs] at h ⊢
-  exact .andI (length_of_eq _ _ _ e0 h.andE₁) (.andI (canonical_of_eq _ _ _ _ e0 h.andE₂.andE₁)
+    Γ ⊢[PRAAx] wideGermInputs (stageGerm G₀ G') cap D t k x :=
+  let e0 := stage_germ_pos G₀ G' t (ap3 D t k x) x ht
+  let e1 := stage_germ_succ (Γ := Γ) G₀ G' t k x
+  .andI (length_of_eq _ _ _ e0 h.andE₁) (.andI (canonical_of_eq _ _ _ _ e0 h.andE₂.andE₁)
     (.andI (disk_cap_of_eq _ _ _ _ _ _ e0 h.andE₂.andE₂.andE₁)
       (.andI (length_of_eq _ _ _ e1 h.andE₂.andE₂.andE₂.andE₁)
         (overlap_of_eq _ _ _ _ _ e1 e0 h.andE₂.andE₂.andE₂.andE₂))))
@@ -93,9 +91,8 @@ theorem positive_germ_inputs (G₀ : PTm 2) (G' : PTm 3) (cap : PTm 2) (D : PR 3
 theorem positive_germs_on_schedule (G₀ : PTm 2) (G' : PTm 3) (cap : PTm 2) (D : PR 3) (T : PTm n)
     (k x : PTm (n+1))
     (h : Γ ⊢[PRAAx] onSchedule T (lt zero (var 0) ⟶ wideGermInputs G' cap D (var 0) k x)) :
-    Γ ⊢[PRAAx] onSchedule T (lt zero (var 0) ⟶ wideGermInputs (stageGerm G₀ G') cap D (var 0) k x) := by
-  unfold onSchedule at h ⊢
-  exact .allI (.impI (.impI (positive_germ_inputs G₀ G' cap D (var 0) k x Prf.hyp0
+    Γ ⊢[PRAAx] onSchedule T (lt zero (var 0) ⟶ wideGermInputs (stageGerm G₀ G') cap D (var 0) k x) :=
+  .allI (.impI (.impI (positive_germ_inputs G₀ G' cap D (var 0) k x Prf.hyp0
     ((h.allOpen.wk.wk.impE Prf.hyp1).impE Prf.hyp0))))
 
 /-- **The germ of the last stage**, from that of the free germ, at a stage `T > 0`. -/
