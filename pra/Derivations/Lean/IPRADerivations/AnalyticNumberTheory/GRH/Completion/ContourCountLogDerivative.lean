@@ -90,33 +90,20 @@ private def nodeLaw (f : PR 3) (x b P c R z N : PTm n) : Fm PTm n :=
 
 ipra_subst nodeLaw
 
-private theorem node_law_zero (f : PR 3) (x b P c R z : PTm n) :
-    Γ ⊢[PRAAx] nodeLaw f x b P c R z zero :=
-  (list_zero f x b P).eqTrans
-    ((qmul_congr (.eqRefl c) (GaussianRationalFiniteSum.sum_zero rootBody (pairT R z))).eqTrans
-      (qmul_zero_right c)).eqSymm
-
-private theorem node_law_succ (f : PR 3) (x b P c R z N : PTm n)
-    (pole : Γ ⊢[PRAAx] ap3 f x b (poleData P N) ≐ qmul c (reciprocal (qsub z (entry R N))))
-    (ih : Γ ⊢[PRAAx] nodeLaw f x b P c R z N) : Γ ⊢[PRAAx] nodeLaw f x b P c R z (succ N) := by
-  have rs : Γ ⊢[PRAAx] rootSum R (succ N) z ≐ qadd (rootSum R N z) (reciprocal (qsub z (entry R N))) :=
-    (GaussianRationalFiniteSum.sum_succ rootBody N (pairT R z)).eqTrans
-      (qadd_congr (.eqRefl _) (term_at R z N))
-  exact (list_succ f x b N P).eqTrans ((qadd_congr ih pole).eqTrans
-    ((qmul_add c _ _).eqSymm.eqTrans (qmul_congr (.eqRefl c) rs.eqSymm)))
-
 /-- The sample of the row of the list at a node is `c · Σ_{i<N} 1/(z − R_i)`, if every pole has
 the sample `c/(z − R_i)` there. -/
 theorem list_node_root_sum (f : PR 3) (x b P c R z N : PTm n)
     (h : Γ ⊢[PRAAx] poleSamples f x b P c R z) :
     Γ ⊢[PRAAx] ap3 (listF f) x b (pairT N P) ≐ qmul c (rootSum R N z) := by
-  have all : Γ ⊢[PRAAx] .all (nodeLaw f (Syn.shift x) (Syn.shift b) (Syn.shift P) (Syn.shift c)
-      (Syn.shift R) (Syn.shift z) (var 0)) := by
-    ipra_qfind [subst_nodeLaw]
-    · exact node_law_zero f x b P c R z
-    · exact node_law_succ f _ _ _ _ _ _ _ h.allOpen.wk Prf.hyp0
-  change Γ ⊢[PRAAx] nodeLaw f x b P c R z N
-  simpa only [subst_nodeLaw, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using all.allE N
+  ipra_qfind_at N with (nodeLaw f (Syn.shift x) (Syn.shift b) (Syn.shift P) (Syn.shift c)
+      (Syn.shift R) (Syn.shift z) (var 0)) [nodeLaw, subst_nodeLaw]
+  · exact (list_zero f x b P).eqTrans
+      ((qmul_congr (.eqRefl c) (GaussianRationalFiniteSum.sum_zero rootBody (pairT R z))).eqTrans
+        (qmul_zero_right c)).eqSymm
+  · exact (list_succ f _ _ _ _).eqTrans ((qadd_congr Prf.hyp0 h.allOpen.wk).eqTrans
+      ((qmul_add (Syn.shift c) _ _).eqSymm.eqTrans (qmul_congr (.eqRefl _)
+        ((GaussianRationalFiniteSum.sum_succ rootBody _ (pairT _ _)).eqTrans
+          (qadd_congr (.eqRefl _) (term_at _ _ _))).eqSymm)))
 
 theorem horizontal_pole_node (J S U R x j k : PTm n) :
     Γ ⊢[PRAAx] ap3 horizontalF x j (poleData (meshData J S U R) k) ≐
@@ -134,8 +121,7 @@ theorem vertical_pole_node (J S U R x j k : PTm n) :
 theorem horizontal_list_node (J S U R N x j : PTm n) :
     Γ ⊢[PRAAx] ap3 (listF horizontalF) x j (pairT N (meshData J S U R)) ≐
       qmul (qmul (horizontalStep S) qone) (rootSum R N (centered J x S j U)) := by
-  apply list_node_root_sum
-  refine .allI ?_
+  refine list_node_root_sum _ _ _ _ _ _ _ _ (.allI ?_)
   simpa only [Syn.shift, subst_meshData, subst_qmul, subst_horizontalStep, subst_qone, subst_centered] using
     horizontal_pole_node (Γ := Γ.map Fm.shift) (Syn.shift J) (Syn.shift S) (Syn.shift U) (Syn.shift R)
       (Syn.shift x) (Syn.shift j) (var 0)
@@ -144,8 +130,7 @@ theorem horizontal_list_node (J S U R N x j : PTm n) :
 theorem vertical_list_node (J S U R N x j : PTm n) :
     Γ ⊢[PRAAx] ap3 (listF verticalF) j x (pairT N (meshData J S U R)) ≐
       qmul (qmul (contourStep S) qone) (rootSum R N (centered J x S j U)) := by
-  apply list_node_root_sum
-  refine .allI ?_
+  refine list_node_root_sum _ _ _ _ _ _ _ _ (.allI ?_)
   simpa only [Syn.shift, subst_meshData, subst_qmul, subst_contourStep, subst_qone, subst_centered] using
     vertical_pole_node (Γ := Γ.map Fm.shift) (Syn.shift J) (Syn.shift S) (Syn.shift U) (Syn.shift R)
       (Syn.shift x) (Syn.shift j) (var 0)
@@ -210,10 +195,11 @@ theorem log_row_agrees_h (f' : PR 3) (J S U R N leading a b u' m : PTm n)
     Γ ⊢[PRAAx] nodesAgree (listF horizontalF) f' a b (pairT N (meshData J S U R)) u' m zero one := by
   refine .allI (.impI ?_)
   have here := Prf.impE h.allOpen.wk Prf.hyp0
-  have node := horizontal_node_log_derivative (Syn.shift J) (Syn.shift S) (Syn.shift U) (Syn.shift R)
-    (Syn.shift N) (Syn.shift leading) (Syn.shift a+var 0) (Syn.shift b) here.andE₁
   simpa only [Syn.shift, subst_pairT, subst_meshData, one, ConciseIPRA.PTm.subst_succ,
-    ConciseIPRA.PTm.subst_zero] using equal_distance (node.eqTrans here.andE₂.eqSymm)
+    ConciseIPRA.PTm.subst_zero] using equal_distance
+      ((horizontal_node_log_derivative (Syn.shift J) (Syn.shift S) (Syn.shift U) (Syn.shift R)
+        (Syn.shift N) (Syn.shift leading) (Syn.shift a+var 0) (Syn.shift b) here.andE₁).eqTrans
+        here.andE₂.eqSymm)
 
 /-- A vertical row of `P'/P` agrees exactly with the row of the list of the roots of `P`. -/
 theorem log_row_agrees_v (g' : PR 3) (J S U R N leading a b u' m : PTm n)
@@ -221,10 +207,11 @@ theorem log_row_agrees_v (g' : PR 3) (J S U R N leading a b u' m : PTm n)
     Γ ⊢[PRAAx] nodesAgree (listF verticalF) g' a b (pairT N (meshData J S U R)) u' m zero one := by
   refine .allI (.impI ?_)
   have here := Prf.impE h.allOpen.wk Prf.hyp0
-  have node := vertical_node_log_derivative (Syn.shift J) (Syn.shift S) (Syn.shift U) (Syn.shift R)
-    (Syn.shift N) (Syn.shift leading) (Syn.shift b) (Syn.shift a+var 0) here.andE₁
   simpa only [Syn.shift, subst_pairT, subst_meshData, one, ConciseIPRA.PTm.subst_succ,
-    ConciseIPRA.PTm.subst_zero] using equal_distance (node.eqTrans here.andE₂.eqSymm)
+    ConciseIPRA.PTm.subst_zero] using equal_distance
+      ((vertical_node_log_derivative (Syn.shift J) (Syn.shift S) (Syn.shift U) (Syn.shift R)
+        (Syn.shift N) (Syn.shift leading) (Syn.shift b) (Syn.shift a+var 0) here.andE₁).eqTrans
+        here.andE₂.eqSymm)
 
 /-- The rectangle sum of rows of `P'/P`, for the exact root product `P` of the list `R`, is within
 `5 · length R / T` of the number of roots inside the rectangle times the full turn. -/
@@ -246,14 +233,14 @@ theorem rectangle_log_derivative_count (J S L U Rheight R F H Q N t z T leading 
       zero (meshLeft F R L) u' (meshHeight F R U)) :
     Γ ⊢[PRAAx] distanceBounded
       (rectangle f' g' (meshLeft F R L) zero u' (meshWidth F R S L) (meshHeight F R U))
-      (natScale (crossingCount J S L U R) (ap2 fullTurnName t z)) (num 5*length R) T := by
-  have main := rectangle_row_count J S L U Rheight R F H Q N t z T f' g' u' zero one zero
-    hS hL hU hF hT off caps hN hM hm hp (le_refl one)
-    (log_row_agrees_h f' J _ _ R (length R) leading _ _ u' _ bottom)
-    (log_row_agrees_h f' J _ _ R (length R) leading _ _ u' _ top)
-    (log_row_agrees_v g' J _ _ R (length R) leading _ _ u' _ right)
-    (log_row_agrees_v g' J _ _ R (length R) leading _ _ u' _ left)
-    (le_of_eq_add (d := zero) (by ipra_ring))
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _) main
+      (natScale (crossingCount J S L U R) (ap2 fullTurnName t z)) (num 5*length R) T :=
+  distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
+    (rectangle_row_count J S L U Rheight R F H Q N t z T f' g' u' zero one zero
+      hS hL hU hF hT off caps hN hM hm hp (le_refl one)
+      (log_row_agrees_h f' J _ _ R (length R) leading _ _ u' _ bottom)
+      (log_row_agrees_h f' J _ _ R (length R) leading _ _ u' _ top)
+      (log_row_agrees_v g' J _ _ R (length R) leading _ _ u' _ right)
+      (log_row_agrees_v g' J _ _ R (length R) leading _ _ u' _ left)
+      (le_of_eq_add (d := zero) (by ipra_ring)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.ContourCountLogDerivative

@@ -73,15 +73,13 @@ def logVerticalF : PR 3 := PTm.toPR (logVValue (var 0) (var 1) (var 2))
 theorem log_horizontal_at (x j J S U C : PTm n) :
     Γ ⊢[PRAAx] ap3 logHorizontalF x j (logData J S U C) ≐
       qmul (qmul (horizontalStep S) qone) (logDerivative C (centered J x S j U)) := by
-  have run : Γ ⊢[PRAAx] ap3 logHorizontalF x j (logData J S U C) ≐ logHValue x j (logData J S U C) := by
-    simpa only [logHorizontalF, ap3, subst_logHValue, Syn.subst_var, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.vecHead, Matrix.vecTail, Function.comp_apply,
-      Fin.succ_zero_eq_one] using
-      toPR_eq (Γ := Γ) (logHValue (var 0) (var 1) (var 2) : PTm 3) ![x, j, logData J S U C]
+  dsimp only [logHorizontalF, ap3]
+  refine (toPR_eq (Γ := Γ) (logHValue (var 0) (var 1) (var 2) : PTm 3) ![x, j, logData J S U C]).eqTrans ?_
+  simp only [subst_logHValue, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_two, Matrix.vecHead, Matrix.vecTail, Function.comp_apply, Fin.succ_zero_eq_one]
+  unfold logHValue
   have a := fst_pair (Γ := Γ) (pairT J S) (pairT U C)
   have b := snd_pair (Γ := Γ) (pairT J S) (pairT U C)
-  refine run.eqTrans ?_
-  unfold logHValue
   ipra_congr (qmul (qmul (horizontalStep (var 0)) qone)
       (logDerivative (var 1) (centered (var 2) (var 3) (var 0) (var 4) (var 5))) : PTm 6)
     with [a.sndE, b.sndE, a.fstE, .eqRefl x, .eqRefl j, b.fstE] using [logData]
@@ -89,15 +87,13 @@ theorem log_horizontal_at (x j J S U C : PTm n) :
 theorem log_vertical_at (x j J S U C : PTm n) :
     Γ ⊢[PRAAx] ap3 logVerticalF j x (logData J S U C) ≐
       qmul (qmul (contourStep S) qone) (logDerivative C (centered J x S j U)) := by
-  have run : Γ ⊢[PRAAx] ap3 logVerticalF j x (logData J S U C) ≐ logVValue j x (logData J S U C) := by
-    simpa only [logVerticalF, ap3, subst_logVValue, Syn.subst_var, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.vecHead, Matrix.vecTail, Function.comp_apply,
-      Fin.succ_zero_eq_one] using
-      toPR_eq (Γ := Γ) (logVValue (var 0) (var 1) (var 2) : PTm 3) ![j, x, logData J S U C]
+  dsimp only [logVerticalF, ap3]
+  refine (toPR_eq (Γ := Γ) (logVValue (var 0) (var 1) (var 2) : PTm 3) ![j, x, logData J S U C]).eqTrans ?_
+  simp only [subst_logVValue, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_two, Matrix.vecHead, Matrix.vecTail, Function.comp_apply, Fin.succ_zero_eq_one]
+  unfold logVValue
   have a := fst_pair (Γ := Γ) (pairT J S) (pairT U C)
   have b := snd_pair (Γ := Γ) (pairT J S) (pairT U C)
-  refine run.eqTrans ?_
-  unfold logVValue
   ipra_congr (qmul (qmul (contourStep (var 0)) qone)
       (logDerivative (var 1) (centered (var 2) (var 3) (var 0) (var 4) (var 5))) : PTm 6)
     with [a.sndE, b.sndE, a.fstE, .eqRefl x, .eqRefl j, b.fstE] using [logData]

@@ -69,15 +69,14 @@ theorem lower_bounded_absurd (q A B C D : PTm n) (φ : Fm PTm n)
     (lo : Γ ⊢[PRAAx] lower q A B) (up : Γ ⊢[PRAAx] bounded q C D)
     (gap : Γ ⊢[PRAAx] lt (C*B) (A*D)) : Γ ⊢[PRAAx] φ := by
   have hE := raw_den_positive (Γ := Γ) q
-  have l := lower_to_cleared q (rawGaussian q) (rawDen q) A B hE hB (raw_represents q) lo
-  have u := bounded_to_cleared q (rawGaussian q) (rawDen q) C D hE hD (raw_represents q) up
   have both : Γ ⊢[PRAAx] le ((A*D)*(A*D)*(rawDen q*rawDen q)) ((C*B)*(C*B)*(rawDen q*rawDen q)) :=
-    le_trans (le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right (D*D) l))
-      (le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_right (B*B) u))
-  have hAD : Γ ⊢[PRAAx] le one (A*D) := le_trans (Common.one_le_succ (C*B)) gap
-  have sq : Γ ⊢[PRAAx] lt ((C*B)*(C*B)) ((A*D)*(A*D)) :=
-    lt_of_le_of_lt (mul_le_mul_left (C*B) (le_of_lt gap)) (Order.mul_lt_mul_right hAD gap)
-  exact le_lt_absurd φ both (Order.mul_lt_mul_right (positive_product _ _ hE hE) sq)
+    le_trans (le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right (D*D)
+      (lower_to_cleared q (rawGaussian q) (rawDen q) A B hE hB (raw_represents q) lo)))
+      (le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_right (B*B)
+        (bounded_to_cleared q (rawGaussian q) (rawDen q) C D hE hD (raw_represents q) up)))
+  exact le_lt_absurd φ both (Order.mul_lt_mul_right (positive_product _ _ hE hE)
+    (lt_of_le_of_lt (mul_le_mul_left (C*B) (le_of_lt gap))
+      (Order.mul_lt_mul_right (le_trans (Common.one_le_succ (C*B)) gap) gap)))
 
 /-- The pole contradiction in contour form: a model row whose rectangle sum is near a value far
 from zero and a window row whose rectangle sum is small cannot agree at the nodes. -/
@@ -92,20 +91,19 @@ theorem contour_contradiction (f g f' g' : PR 3) (x y u u' w h target c Tc e₁ 
     (right : Γ ⊢[PRAAx] nodesAgree g g' y (x+w) u u' h ε D)
     (left : Γ ⊢[PRAAx] nodesAgree g g' y x u u' h ε D)
     (perimeter : Γ ⊢[PRAAx] le ((ε*(two*(w+h)))*T) (δ*D))
-    (budget : Γ ⊢[PRAAx] lt ((e₁+δ+e₂)*Tc) (c*T)) : Γ ⊢[PRAAx] φ := by
-  have agree := distance_radius_mono _ _ _ _ _ _ hD hT perimeter
-    (rectangle_agreement f g f' g' x y u u' w h ε D hD bottom top right left)
-  have d₁ := distance_symmetric _ _ _ _ hT model
-  have d₂ := distance_triangle_same _ _ _ _ _ _ hT d₁ agree
-  have b := norm_from_distance_same hT d₂ window
-  exact lower_bounded_absurd target c Tc (e₁+δ+e₂) T φ hTc hT far b budget
+    (budget : Γ ⊢[PRAAx] lt ((e₁+δ+e₂)*Tc) (c*T)) : Γ ⊢[PRAAx] φ :=
+  lower_bounded_absurd target c Tc (e₁+δ+e₂) T φ hTc hT far
+    (norm_from_distance_same hT (distance_triangle_same _ _ _ _ _ _ hT
+      (distance_symmetric _ _ _ _ hT model) (distance_radius_mono _ _ _ _ _ _ hD hT perimeter
+        (rectangle_agreement f g f' g' x y u u' w h ε D hD bottom top right left))) window)
+    budget
 
 /-- The Gaussian natural number `N` has norm at least `N`. -/
-theorem natural_point_lower (N : PTm n) : Γ ⊢[PRAAx] lower (naturalPoint N) N one := by
-  have norm : Γ ⊢[PRAAx] normSq (scale N oneCode) ≐ N*N :=
-    (normSq_scale N oneCode).eqTrans ((congrMul (.eqRefl _) normSq_one).eqTrans (by ipra_ring))
-  exact lower_from_representation _ _ _ _ _ (le_refl one) (le_refl one) (natural_point_represents N)
-    (le_congr (by ipra_ring) (norm.eqSymm.eqTrans (by ipra_ring)) (le_refl (N*N)))
+theorem natural_point_lower (N : PTm n) : Γ ⊢[PRAAx] lower (naturalPoint N) N one :=
+  lower_from_representation _ _ _ _ _ (le_refl one) (le_refl one) (natural_point_represents N)
+    (le_congr (by ipra_ring) (((normSq_scale N oneCode).eqTrans
+      ((congrMul (.eqRefl _) normSq_one).eqTrans (by ipra_ring))).eqSymm.eqTrans (by ipra_ring))
+      (le_refl (N*N)))
 
 /-- `N` full turns have norm at least `6 · N`, at every precision of the sample. -/
 theorem count_turn_lower (N t z : PTm n) :
@@ -144,12 +142,12 @@ theorem rectangle_row_count (J S L U Rheight R F H Q N t z T : PTm n) (f' g' : P
     (perimeter : Γ ⊢[PRAAx] le ((ε*(two*(meshWidth F R S L+meshHeight F R U)))*T) (δ*D)) :
     Γ ⊢[PRAAx] distanceBounded
       (rectangle f' g' (meshLeft F R L) zero u' (meshWidth F R S L) (meshHeight F R U))
-      (natScale (crossingCount J S L U R) (ap2 fullTurnName t z)) (δ+num 5*length R) T := by
-  have model := rectangle_root_count J S L U Rheight R F H Q N t z T hS hL hU hF hT off caps hN hM hm hp
-  have agree := distance_radius_mono _ _ _ _ _ _ hD hT perimeter
-    (rectangle_agreement (listF horizontalF) (listF verticalF) f' g' (meshLeft F R L) zero
-      (rootDatum J S U R F) u' (meshWidth F R S L) (meshHeight F R U) ε D hD bottom top right left)
-  exact distance_triangle_same _ _ _ _ _ _ hT (distance_symmetric _ _ _ _ hT agree) model
+      (natScale (crossingCount J S L U R) (ap2 fullTurnName t z)) (δ+num 5*length R) T :=
+  distance_triangle_same _ _ _ _ _ _ hT (distance_symmetric _ _ _ _ hT
+    (distance_radius_mono _ _ _ _ _ _ hD hT perimeter
+      (rectangle_agreement (listF horizontalF) (listF verticalF) f' g' (meshLeft F R L) zero
+        (rootDatum J S U R F) u' (meshWidth F R S L) (meshHeight F R U) ε D hD bottom top right left)))
+    (rectangle_root_count J S L U Rheight R F H Q N t z T hS hL hU hF hT off caps hN hM hm hp)
 
 /-- The pole contradiction for a list of roots: the row of `Σ_i 1/(z − R_i)` winds
 `crossingCount` times, a window row with a small rectangle sum agrees with it at the nodes, and
@@ -175,12 +173,12 @@ theorem root_count_contradiction (J S L U Rheight R F H Q N t z T : PTm n) (f' g
       (meshHeight F R U) ε D)
     (perimeter : Γ ⊢[PRAAx] le ((ε*(two*(meshWidth F R S L+meshHeight F R U)))*T) (δ*D))
     (budget : Γ ⊢[PRAAx] lt (num 5*length R+δ+e₂) (num 6*crossingCount J S L U R*T)) :
-    Γ ⊢[PRAAx] φ := by
-  have model := rectangle_root_count J S L U Rheight R F H Q N t z T hS hL hU hF hT off caps hN hM hm hp
-  exact contour_contradiction (listF horizontalF) (listF verticalF) f' g' (meshLeft F R L) zero
+    Γ ⊢[PRAAx] φ :=
+  contour_contradiction (listF horizontalF) (listF verticalF) f' g' (meshLeft F R L) zero
     (rootDatum J S U R F) u' (meshWidth F R S L) (meshHeight F R U)
     (natScale (crossingCount J S L U R) (ap2 fullTurnName t z)) (crossingCount J S L U R*num 6) (one*one)
-    (num 5*length R) e₂ ε D δ T φ hT (positive_product one one (le_refl one) (le_refl one)) hD model
+    (num 5*length R) e₂ ε D δ T φ hT (positive_product one one (le_refl one) (le_refl one)) hD
+    (rectangle_root_count J S L U Rheight R F H Q N t z T hS hL hU hF hT off caps hN hM hm hp)
     (count_turn_lower (crossingCount J S L U R) t z) window bottom top right left perimeter
     (lt_congr (by ipra_ring) (by ipra_ring) budget)
 
