@@ -51,7 +51,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CutTransferCoverGuard
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.FilteredEnumeration (sel sel_spec)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open CountedDiskBlaschkeCount (rootRadii)
 open CountedDiskNormalizedRootPartition (mask selected filtered_length filtered_entry selected_radii
@@ -68,7 +68,6 @@ open GaussianRationalHorner (canonical qmul)
 open GaussianRationalLowerBounds (lower lower_congr lower_from_representation product_lower)
 open GaussianRationalLowerOrder (lower_mono)
 open GaussianRationalMetric (qsub bounded)
-open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalTravelScaling (inverse)
 open PrincipalTaylorSplit (source status roots)
@@ -124,28 +123,22 @@ theorem guard_at (R N c z a G B i : PTm n)
   let r := entry R k
   have h15 : Γ ⊢[PRAAx] le one (num 15) := Common.one_le_succ (num 14)
   have src := selected_entry R N c i hN hi
-  have far : Γ ⊢[PRAAx] lower (qsub z r) a G := factor_at R z a G k apart src.andE₁
   have scaled : Γ ⊢[PRAAx] qsub (normalized z c) (normalized r c) ≐
       qmul (inverse (num 15) (num 8)) (qsub z r) :=
     (GaussianRationalRoundedPower.multiplication_difference (inverse (num 15) (num 8))
       (qsub z c) (qsub r c)).eqTrans
       (qmul_congr (.eqRefl _) (sum_difference_cancel_right z r (GaussianRationalMetric.qnegative c)))
-  have low : Γ ⊢[PRAAx] lower (qmul (inverse (num 15) (num 8)) (qsub z r)) (num 8*a) (num 15*G) :=
-    product_lower _ _ (num 8) (num 15) a G h15 hG inverse_lower far
   have low' : Γ ⊢[PRAAx] lower (qmul (inverse (num 15) (num 8)) (qsub z r)) one B :=
     lower_mono _ (num 8*a) (num 15*G) one B (Common.one_le_mul _ _ h15 hG) hB
-      (le_congr (one_mul _).eqSymm (.eqRefl _) hsep) low
+      (le_congr (one_mul _).eqSymm (.eqRefl _) hsep)
+      (product_lower _ _ (num 8) (num 15) a G h15 hG inverse_lower
+        (factor_at R z a G k apart src.andE₁))
   have dist : Γ ⊢[PRAAx] qmul (inverse (num 15) (num 8)) (qsub z r) ≐
-      qsub (normalized z c) (entry (selected P) i) := by
-    have e : Γ ⊢[PRAAx] qsub (normalized z c) (entry (selected P) i) ≐
-        qsub (normalized z c) (normalized r c) :=
-      GaussianRationalSyntheticDivision.qsub_congr (.eqRefl _) src.andE₂
-    exact (e.eqTrans scaled).eqSymm
-  have radii : Γ ⊢[PRAAx] rootRadii (selected P) (length (selected P)) :=
-    selected_radii P (normalized_canonical R N c)
+      qsub (normalized z c) (entry (selected P) i) :=
+    ((GaussianRationalSyntheticDivision.qsub_congr (.eqRefl _) src.andE₂).eqTrans scaled).eqSymm
   have inside : Γ ⊢[PRAAx] canonical (entry (selected P) i) ⋏
       bounded (entry (selected P) i) (num 14) (num 15) := by
-    ipra_elim radii at i with [hi] using [rootRadii]
+    ipra_elim (selected_radii P (normalized_canonical R N c)) at i with [hi] using [rootRadii]
   exact .andI inside.andE₂ (lower_congr dist (.eqRefl _) (.eqRefl _) low')
 
 /-! ### The guard of the chart -/
@@ -160,26 +153,12 @@ theorem chart_guard (R N c z a G B : PTm n)
     (apart : Γ ⊢[PRAAx] factorsApart R z a G) :
     Γ ⊢[PRAAx] rootGuard (selected (normalizedRoots R N c))
       (length (selected (normalizedRoots R N c))) (normalized z c) B := by
-  refine .allI (.impI ?_)
-  let s (t : PTm n) : PTm (n+1) := Syn.shift t
-  let Sel : PTm (n+1) := selected (normalizedRoots (s R) (s N) (s c))
-  let Δ : List (Fm PTm (n+1)) :=
-    lt (var 0) (Syn.shift (length (selected (normalizedRoots R N c)))) :: Γ.map Fm.shift
-  have hN' : Δ ⊢[PRAAx] length (s R) ≐ s N := by
-    simpa only [s, Fm.shift, Syn.shift, Fm.subst_eq, subst_length] using hN.shift.wk
-  have hG' : Δ ⊢[PRAAx] le one (s G) := (Order.shift_one_le hG).wk
-  have hB' : Δ ⊢[PRAAx] le one (s B) := (Order.shift_one_le hB).wk
-  have hsep' : Δ ⊢[PRAAx] le (num 15*s G) (num 8*s a*s B) := by
-    simpa only [s, Fm.shift, Syn.shift, subst_le, PTm.subst_mul, PTm.subst_num] using hsep.shift.wk
-  have apart' : Δ ⊢[PRAAx] factorsApart (s R) (s z) (s a) (s G) := by
-    simpa only [s, Fm.shift, Syn.shift, subst_factorsApart] using apart.shift.wk
-  have hi : Δ ⊢[PRAAx] lt (var 0) (length Sel) := by
-    simpa only [Δ, Sel, s, Syn.shift, subst_length, subst_selected, subst_normalizedRoots] using
-      (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift (length (selected (normalizedRoots R N c)))))
-  have point := guard_at (s R) (s N) (s c) (s z) (s a) (s G) (s B) (var 0) hN' hG' hB' hsep'
-    apart' hi
-  simpa only [Δ, Sel, s, Syn.shift, subst_selected, subst_normalizedRoots, subst_normalized] using
-    point
+  unfold rootGuard
+  ipra_enter [hi] with [hN, hG, hB, hsep, apart]
+    using [subst_length, subst_selected, subst_normalizedRoots, subst_normalized,
+      subst_factorsApart, PTm.subst_num]
+  exact guard_at (Syn.shift R) (Syn.shift N) (Syn.shift c) (Syn.shift z) (Syn.shift a)
+    (Syn.shift G) (Syn.shift B) (var 0) hN hG hB hsep apart hi
 
 /-- **The root guard of the chart of the principal split from the separation of its root list.**
 `w = normalized z c` is the chart coordinate of `z` in the chart centred at `c`; the separation
@@ -193,10 +172,10 @@ theorem principal_chart_guard (q J t c z a G g : PTm n)
   let S := source q J (succ t)
   let B := horizon q J (succ t)
   let T := splitStage q J t
-  have htag : Γ ⊢[PRAAx] GaussianTaylorSplitCore.status S B ≐ one :=
-    (GaussianTaylorSplitCore.returned_status S B T).eqSymm.eqTrans hs
   exact chart_guard (roots q J t) (splitDegree q J t) c z a G (unit g)
-    (GaussianTaylorSplitCore.root_count S B T htag) hG (unit_positive g) hsep apart
+    (GaussianTaylorSplitCore.root_count S B T
+      ((GaussianTaylorSplitCore.returned_status S B T).eqSymm.eqTrans hs))
+    hG (unit_positive g) hsep apart
 
 #print axioms selected_entry
 #print axioms guard_at

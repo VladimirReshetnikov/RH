@@ -63,7 +63,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CutTransferCoverLower
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
+open GaussianCoefficientNameBounds (unit subst_unit)
 open GaussianRationalHorner (canonical evaluate)
 open GaussianRationalL1 (rawDen)
 open GaussianRationalLowerBounds (lower lower_congr)
@@ -119,18 +119,15 @@ theorem covered_table_lower (q y J L T S X U r a G g x : PTm n) (hJ : J = report
   let c := vertexCenter J V H j
   let w := normalized r c
   have hV : Γ ⊢[PRAAx] le one V := denominator_positive q L H (resolutionT q L H) hq
-    (le_trans (Common.one_le_succ (num 7)) hL) (unit_positive _)
-  have wide : Γ ⊢[PRAAx] le U (S*H) := le_trans hU
-    (mul_le_mul_left S (le_congr (succ_eq_add_one J).eqSymm (.eqRefl _)
-      (add_le_add_left J (Common.one_le_succ (num 7)))))
+    (by ipra_le!) (by ipra_pos using [resolutionT])
+  have wide : Γ ⊢[PRAAx] le U (S*H) := le_trans hU (mul_le_mul_left S (by ipra_le! using [H]))
   have cov := root_cover J V H T S X U r hV hT hS wide hr hi cut mesh
-  have back : Γ ⊢[PRAAx] CountedDiskRetainedTaylorChart.chartPoint c w ≐ r := cov.andE₁
   refine .impI ?_
-  have guard := principal_chart_guard q J t c r a G g (report_split_success q J L hq hL).wk hG.wk
-    hsep.wk Prf.hyp0
-  have low := counted_table_lower q y L j w g x hq.wk hy.wk hL.wk cov.andE₂.andE₁.wk
-    cov.andE₂.andE₂.andE₁.wk cov.andE₂.andE₂.andE₂.wk guard hx.wk
-  exact lower_congr (evaluate_congr (.eqRefl _) back.wk) (.eqRefl _) (.eqRefl _) low
+  exact lower_congr (evaluate_congr (.eqRefl _) cov.andE₁.wk) (.eqRefl _) (.eqRefl _)
+    (counted_table_lower q y L j w g x hq.wk hy.wk hL.wk cov.andE₂.andE₁.wk
+      cov.andE₂.andE₂.andE₁.wk cov.andE₂.andE₂.andE₂.wk
+      (principal_chart_guard q J t c r a G g (report_split_success q J L hq hL).wk hG.wk
+        hsep.wk Prf.hyp0) hx.wk)
 
 /-! ### The named hypothesis of the cut transfer -/
 
@@ -155,8 +152,7 @@ theorem lower_away_from_roots_of_mesh (n₀ y q L a G g x : PTm n)
     LowerAwayFromRoots Γ n₀ y q t a G x (unit E*unit (two*succ t)) := by
   intro J H V t E mesh hsep hx
   let s (u : PTm n) : PTm (n+1) := Syn.shift u
-  have hJ : s J = reportJT (s q) (s y) := by
-    simp only [s, J, Syn.shift, subst_reportJT]
+  have hJ : s J = reportJT (s q) (s y) := by simp only [s, J, Syn.shift, subst_reportJT]
   have guards := context_guards n₀ y q hn₀ hq
   have pos := crossed_root_position n₀ y q hn₀ hq
   have key := covered_table_lower (Γ := rootContext Γ n₀ y q) (s q) (s y) (s J) (s L)
@@ -187,15 +183,8 @@ theorem mesh_of_length (q L H T : PTm n)
     let V := denominatorT q L H (resolutionT q L H)
     Γ ⊢[PRAAx] le (num 8*T) (V*V) := by
   intro V
-  let D := resolutionT q L H
-  let M := num 8*D*(num 262144*q*pw (H+num 14) two)
-  have hD : Γ ⊢[PRAAx] le one D := unit_positive _
-  have hH : Γ ⊢[PRAAx] le one (H+num 14) :=
-    le_trans (Common.one_le_succ (num 13)) (le_add_left (num 14) H)
-  have hM : Γ ⊢[PRAAx] le one M :=
-    Common.one_le_mul _ _ (Common.one_le_mul _ _ (Common.one_le_succ (num 7)) hD)
-      (Common.one_le_mul _ _ (Common.one_le_mul _ _ (Common.one_le_succ (num 262143)) hq)
-        (pw_one_le hH two))
+  have hM : Γ ⊢[PRAAx] le one (num 8*resolutionT q L H*(num 262144*q*pw (H+num 14) two)) := by
+    ipra_pos using [resolutionT]
   have h16 : Γ ⊢[PRAAx] le (num 16*L) V :=
     le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_right (num 16*L) hM)
   ipra_le sl h16^2+32*𝔞 L*sl h16+8*sl hTL+8*𝔞 L*(32*sl hL+255)
@@ -234,7 +223,7 @@ theorem counted_cut_transfer (n₀ y q L a G g x e F : PTm n)
     RootExclusion Γ n₀ y q := by
   intro J t E hsep hx excl close size
   exact cut_transfer n₀ y q t a G e F x (unit E*unit (two*succ t)) hn₀ hq hG hF
-    (Common.one_le_mul _ _ (unit_positive E) (unit_positive _)) excl close
+    (by ipra_pos) excl close
     (lower_away_from_roots n₀ y q L a G g x hn₀ hq hy hL hG hTL hsep hx) size
 
 #print axioms covered_table_lower

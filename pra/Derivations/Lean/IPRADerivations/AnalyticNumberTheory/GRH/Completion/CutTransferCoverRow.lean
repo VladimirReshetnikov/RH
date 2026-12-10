@@ -53,15 +53,13 @@ open CountedDiskPrincipalTaylorChart (vertexCenter)
 open CountedDiskRetainedTaylorChart (circleRadius chartPoint)
 open GaussianCoefficientNameBounds (bounded_radius_mono)
 open GaussianDominantPairAlgebra (radius_bounded)
-open GaussianRationalHorner (canonical represents represents_rescale qmul qmul_canonical
-  positive_product)
+open GaussianRationalHorner (canonical represents represents_rescale qmul_canonical)
 open GaussianRationalL1 (rawDen raw_den_positive)
 open GaussianRationalMetric (qsub bounded bounded_of_cleared qsub_represents qsub_canonical)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalReciprocal (bounded_product)
-open GaussianRationalSyntheticDivision (qone qadd_congr rescale_to)
+open GaussianRationalSyntheticDivision (qadd_congr rescale_to)
 open GaussianRationalTravelScaling (inverse inverse_radius)
-open QuarticTaylorCoefficientProgram (anchor)
 open RetainedInteriorKernelCoordinates (rootAbscissa)
 open RetainedInteriorRootSquare (strictInterior imagPositive imagNegative)
 open RetainedPrincipalMarkedCut (grid_root_represents)
@@ -94,9 +92,7 @@ theorem disk_arithmetic (T V d u e : PTm n)
     (hcut : Γ ⊢[PRAAx] le ((num 16*T)*u+d) ((num 24*T)*d))
     (he : Γ ⊢[PRAAx] le e d) (hV : Γ ⊢[PRAAx] le (num 8*T) (V*V)) :
     Γ ⊢[PRAAx] le ((two*two)*((u*V)*(u*V)+e*e)) ((num 3*num 3)*((d*V)*(d*V))) := by
-  have hK : Γ ⊢[PRAAx] le one (num 256*(T*T)) :=
-    Common.one_le_mul _ _ (Common.one_le_succ (num 255)) (Common.one_le_mul _ _ hT hT)
-  refine Common.mul_cancel_le hK ?_
+  refine Common.mul_cancel_le (by ipra_pos : Γ ⊢[PRAAx] le one (num 256*(T*T))) ?_
   ipra_le 4*𝔞 V^2*(sl hcut^2+2*(16*𝔞 T*𝔞 u)*sl hcut)+1024*𝔞 T^2*sl he*(𝔞 d+𝔞 e)+
     𝔞 d^2*(4*𝔞 V^2*sl hT+128*𝔞 T*sl hV+60*𝔞 T*𝔞 V^2)
 
@@ -127,15 +123,12 @@ theorem row_cover (J V H T x d v z : PTm n)
   have hi : Γ ⊢[PRAAx] lt (v*V) (d*succ j) := Division.lt_mul_succ_quo hd'
   have ee : Γ ⊢[PRAAx] v*V ≐ d*j+e := eq_add_of_le lo
   have eu : Γ ⊢[PRAAx] two*d ≐ x+u := eq_add_of_le right
-  have he : Γ ⊢[PRAAx] le e d := by
-    ipra_le sl (le_of_lt hi) with natEq ee
-  have hcut : Γ ⊢[PRAAx] le ((num 16*T)*u+d) ((num 24*T)*d) := by
-    ipra_le sl (le_of_lt cut) with 16*𝔞 T*natEq eu
-  have hE : Γ ⊢[PRAAx] le one (d*V) := Common.one_le_mul _ _ hd hV
-  have repz : Γ ⊢[PRAAx] represents z (scale V A) (d*V) := represents_rescale z A d V rep
-  have repc : Γ ⊢[PRAAx] represents c (scale d B) (d*V) :=
-    rescale_to c B V d (d*V) (centered_vertex_represents J V H (two*V) j hV) (mul_comm V d)
-  have diff := qsub_represents z c (scale V A) (scale d B) (d*V) hE repz repc
+  have he : Γ ⊢[PRAAx] le e d := by ipra_le! with [hi, ee]
+  have hcut : Γ ⊢[PRAAx] le ((num 16*T)*u+d) ((num 24*T)*d) := by ipra_le! with [cut, eu]
+  have hE : Γ ⊢[PRAAx] le one (d*V) := by ipra_pos
+  have diff := qsub_represents z c (scale V A) (scale d B) (d*V) hE
+    (represents_rescale z A d V rep)
+    (rescale_to c B V d (d*V) (centered_vertex_represents J V H (two*V) j hV) (mul_comm V d))
   have nrm : Γ ⊢[PRAAx] normSq (GaussianRootAlgebra.sub (scale V A) (scale d B)) ≐
       (u*V)*(u*V)+e*e := by
     apply deriveNat
@@ -152,24 +145,17 @@ theorem row_cover (J V H T x d v z : PTm n)
   have near : Γ ⊢[PRAAx] bounded (qsub z c) (num 3) two :=
     bounded_of_cleared _ _ (d*V) (num 3) two hE Common.one_le_two diff
       (le_congr (congrMul (.eqRefl _) nrm.eqSymm) (.eqRefl _) (disk_arithmetic T V d u e hT hcut he mesh))
-  have h15 : Γ ⊢[PRAAx] le one (num 15) := Common.one_le_succ (num 14)
-  have h5 : Γ ⊢[PRAAx] le one (num 5) := Common.one_le_succ (num 4)
-  have inside : Γ ⊢[PRAAx] bounded w (num 4) (num 5) := by
-    have b := bounded_product (inverse (num 15) (num 8)) (qsub z c) (num 8) (num 15) (num 3) two
-      h15 Common.one_le_two (radius_bounded _ _ h15) near
-    have compare : Γ ⊢[PRAAx] le ((num 8*num 3)*num 5) (num 4*(num 15*two)) :=
-      le_of_eq_add (d := zero) (by ipra_ring)
-    exact bounded_radius_mono _ _ _ _ _ (positive_product _ _ h15 Common.one_le_two) h5 compare b
-  have inv : Γ ⊢[PRAAx] qmul circleRadius (inverse (num 15) (num 8)) ≐ qone :=
-    (qmul_commutative _ _).eqTrans (inverse_radius _ _ h15 (Common.one_le_succ (num 7)))
+  have inside : Γ ⊢[PRAAx] bounded w (num 4) (num 5) :=
+    bounded_radius_mono _ _ _ _ _ (by ipra_pos) (by ipra_pos) (by ipra_le!)
+      (bounded_product (inverse (num 15) (num 8)) (qsub z c) (num 8) (num 15) (num 3) two
+        (by ipra_pos) (by ipra_pos) (radius_bounded _ _ (by ipra_pos)) near)
   have back : Γ ⊢[PRAAx] chartPoint c w ≐ z :=
     (qadd_congr (.eqRefl c) (GaussianRationalInvertibleNorm.qmul_roundtrip circleRadius
-      (inverse (num 15) (num 8)) (qsub z c) inv (qsub_canonical z c))).eqTrans
-      (GaussianRationalLinearProduct.add_sub_right c z hz)
-  have row : Γ ⊢[PRAAx] le j (two*H*V) := by
-    refine Common.mul_cancel_le hd (le_trans lo ?_)
-    exact le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_right V top)
-  exact .andI back (.andI (qmul_canonical _ _) (.andI inside row))
+      (inverse (num 15) (num 8)) (qsub z c)
+      ((qmul_commutative _ _).eqTrans (inverse_radius _ _ (by ipra_pos) (by ipra_pos)))
+      (qsub_canonical z c))).eqTrans (GaussianRationalLinearProduct.add_sub_right c z hz)
+  exact .andI back (.andI (qmul_canonical _ _)
+    (.andI inside (Common.mul_cancel_le hd (by ipra_le! with [lo, mul_le_mul_right V top]))))
 
 /-- **A root right of the cut in the chart of its row.** `r` is canonical and strictly inside the
 rectangle `X/S < Re s < 2`, `|Im s| < U/S ≤ H`, with `Re s > 1/2 + 1/(16T)`. -/
@@ -192,15 +178,12 @@ theorem root_cover (J V H T S X U r : PTm n)
   have coords := interior_coordinates J S X U r hS hi
   have below : Γ ⊢[PRAAx] le m (d*H+p) :=
     mul_le_cancel_at (Common.pos_of_one_le hS)
-      (le_trans (le_of_lt coords.andE₂.andE₂.andE₁) (le_congr (.eqRefl _) (by ipra_ring)
-        (add_le_add_right (S*p) (mul_le_mul_right d hU))))
+      (by ipra_le! with [coords.andE₂.andE₂.andE₁, mul_le_mul_right d hU])
   have above : Γ ⊢[PRAAx] le p (d*H+m) :=
     mul_le_cancel_at (Common.pos_of_one_le hS)
-      (le_trans (le_of_lt coords.andE₂.andE₂.andE₂) (le_congr (.eqRefl _) (by ipra_ring)
-        (add_le_add_right (S*m) (mul_le_mul_right d hU))))
+      (by ipra_le! with [coords.andE₂.andE₂.andE₂, mul_le_mul_right d hU])
   have ev : Γ ⊢[PRAAx] d*H+p ≐ m+v := eq_add_of_le below
-  have top : Γ ⊢[PRAAx] le v (two*(H*d)) := by
-    ipra_le sl above with natEq ev
+  have top : Γ ⊢[PRAAx] le v (two*(H*d)) := by ipra_le! with [above, ev]
   exact row_cover J V H T (rootAbscissa J r) d v r hd hV hT hr
     (grid_root_represents J S X U H r hS hU hi hr) (le_of_lt coords.andE₂.andE₁) cut top mesh
 
