@@ -100,16 +100,14 @@ theorem character_average_of_bound (v n₀ y q H : PTm n)
     Γ ⊢[PRAAx] distanceBounded (qadd nonprincipal principal) (RetainedPrincipalPoleCenter.center y h)
       ((num 5637*count q+num 5638)*reportRadius n₀ y) one := by
   intro h J L s p nonprincipal principal
-  let C := RetainedPrincipalPoleCenter.center y h
   let R := reportRadius n₀ y
-  have hn : Γ ⊢[PRAAx] bounded nonprincipal (count q*(num 5637*R)) one :=
-    certified_nonprincipal_average_sum v n₀ y q H hn₀ (le_trans hn₀ hny) hyn hq hqn hv hWin hH hord
-  have hp : Γ ⊢[PRAAx] distanceBounded principal C (num 5638*R) one := hprin
-  have hc : Γ ⊢[PRAAx] canonical C := ofGaussian_canonical _ _ Common.one_le_two
-  have joined := GaussianNameArithmetic.sum_distance nonprincipal qzero principal C
-    (count q*(num 5637*R)) (num 5638*R) one (le_refl one)
-    ((distance_zero_iff _ _ _ (le_refl one)).iffMpr hn) hp
-  exact distance_congr (.eqRefl _) (qzero_add _ hc) (by ipra_ring) (.eqRefl _) joined
+  exact distance_congr (.eqRefl _) (qzero_add _ (ofGaussian_canonical _ _ Common.one_le_two))
+    (by ipra_ring) (.eqRefl _)
+    (GaussianNameArithmetic.sum_distance nonprincipal qzero principal _
+      (count q*(num 5637*R)) (num 5638*R) one (le_refl one)
+      ((distance_zero_iff _ _ _ (le_refl one)).iffMpr
+        (certified_nonprincipal_average_sum v n₀ y q H hn₀ (le_trans hn₀ hny) hyn hq hqn hv hWin hH hord))
+      hprin)
 
 /-- The literal aggregate of a report, with the finite principal retiming charged at the exact
 active cutoff count, from the bound of the principal sample. -/
@@ -129,9 +127,9 @@ theorem literal_average_retained_of_bound (v n₀ y q H X D : PTm n)
     Γ ⊢[PRAAx] distanceBounded (qadd (nonprincipalAverageSum s y h q) (principalRow s y q X D))
       (RetainedPrincipalPoleCenter.center y h) (principalRetainedRowError p y h X D+R*E) E := by
   intro h s p E R
-  have hh := (RetainedCrossedRootReportScale.report_smoothing_guards y (le_trans hn₀ hny)).andE₁
   exact literal_average_of_retiming _ _ _ _ R _ E (row_error_denominator_positive p X D hX hD)
-    (sampled_principal_against_harmonic_row_retained s p y h q X D hh hX hD hyX)
+    (sampled_principal_against_harmonic_row_retained s p y h q X D
+      (RetainedCrossedRootReportScale.report_smoothing_guards y (le_trans hn₀ hny)).andE₁ hX hD hyX)
     (character_average_of_bound v n₀ y q H hn₀ hny hyn hq hqn hv hWin hH hprin hord)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RHRootGuardAggregate

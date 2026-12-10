@@ -130,45 +130,26 @@ theorem average_against_center_of_cut (v n₀ y q H D z : PTm n)
   let kOld := sampleClock C p B H J y h V P S
   let kNew := sampleClockAt C p B H J y h V P S f
   let K := (kOld+kNew)+pAvg
-  let tCenter := clock C V
-  let tAvg := commonTurnPrecision pAvg y h G J J S H W X
-  let t := tCenter+tAvg
-  let turn := reciprocal (ap2 fullTurnName t z)
-  let sample := sampledAverage q (RetainedPrincipalFiniteEulerSchedule.sampleClock q J L) y h
-  let avgEdge := principalRightFold K y h q J L (aAvg*S) H (aAvg*U)
-  let centerEdge := principalRightFold K y h q J L (a*S) H (a*U)
-  let target := RetainedPrincipalPoleCenter.center y h
-  have hy := le_trans hn₀ hny
-  have hL := report_length_paid n₀ hn₀
-  have schedule := mixed_euler_schedule q J L hq hL
-  have hX : Γ ⊢[PRAAx] le one X := schedule.andE₂.andE₁
-  have hfAvg := common_refinement_budget_at_height_positive pAvg y h G J J S U H W X hX
-  have hRoot : Γ ⊢[PRAAx] le one rootMesh := refinement_positive _ _ _ _ _ _
-  have hQ : Γ ⊢[PRAAx] le one Q := common_denominator_positive P
-  have shared := common_refinement_for_root_mesh J J S U fAvg rootMesh Q hfAvg hRoot hQ
-  have geom : Γ ⊢[PRAAx] aAvg ≐ a := shared.andE₂.andE₂
+  let t := clock C V+commonTurnPrecision pAvg y h G J J S H W X
+  have shared := common_refinement_for_root_mesh J J S U fAvg rootMesh Q
+    (common_refinement_budget_at_height_positive pAvg y h G J J S U H W X
+      (mixed_euler_schedule q J L hq (report_length_paid n₀ hn₀)).andE₂.andE₁)
+    (refinement_positive _ _ _ _ _ _) (common_denominator_positive P)
   have floors : Γ ⊢[PRAAx] le kOld K ⋏ le kNew K ⋏ le pAvg K :=
     .andI (le_trans (le_add_right kOld kNew) (le_add_right _ _))
       (.andI (le_trans (le_add_left kNew kOld) (le_add_right _ _)) (le_add_left _ _))
-  have hCenter : Γ ⊢[PRAAx] distanceBounded (normalizeContour t z centerEdge) target A one :=
-    principal_right_paid_of_cut z n₀ y q H D f K t hn₀ hny hyn hq hWin hH hqn hcut
-      shared.andE₂.andE₁ floors.andE₂.andE₁ (le_add_right tCenter tAvg) floors.andE₁
-  have hAvg : Γ ⊢[PRAAx] le one radius.2 ⋏
-      distanceBounded (normalizeContour t z avgEdge) sample radius.1 radius.2 :=
-    normalized_principal_report_right_and_average v n₀ y q H K F t z hn₀ hy hq hWin hH
-      floors.andE₂.andE₂ shared.andE₁ (le_add_left tAvg tCenter)
-  have foldEq : Γ ⊢[PRAAx] avgEdge ≐ centerEdge :=
-    folded_geometry_congr K y h q J L (aAvg*S) (a*S) H (aAvg*U) (a*U)
-      (congrMul geom (.eqRefl S)) (congrMul geom (.eqRefl U))
-  have normalizedEq : Γ ⊢[PRAAx] normalizeContour t z avgEdge ≐ normalizeContour t z centerEdge :=
-    qmul_congr (.eqRefl turn) (negative_congr foldEq)
-  have avgOnCenter : Γ ⊢[PRAAx] distanceBounded sample (normalizeContour t z centerEdge) radius.1 radius.2 :=
-    distance_symmetric _ _ _ _ hAvg.andE₁
-      (distance_congr normalizedEq (.eqRefl _) (.eqRefl _) (.eqRefl _) hAvg.andE₂)
-  have bound := distance_triangle sample (normalizeContour t z centerEdge) target radius.1 radius.2 A one
-    hAvg.andE₁ (le_refl one) avgOnCenter hCenter
+  have hCenter := principal_right_paid_of_cut z n₀ y q H D f K t hn₀ hny hyn hq hWin hH hqn hcut
+    shared.andE₂.andE₁ floors.andE₂.andE₁ (le_add_right _ _) floors.andE₁
+  have hAvg := normalized_principal_report_right_and_average v n₀ y q H K F t z hn₀ (le_trans hn₀ hny)
+    hq hWin hH floors.andE₂.andE₂ shared.andE₁ (le_add_left _ _)
+  have eq := qmul_congr (.eqRefl (reciprocal (ap2 fullTurnName t z))) (negative_congr
+    (folded_geometry_congr K y h q J L (aAvg*S) (a*S) H (aAvg*U) (a*U)
+      (congrMul shared.andE₂.andE₂ (.eqRefl S)) (congrMul shared.andE₂.andE₂ (.eqRefl U))))
   exact .andI hAvg.andE₁ (distance_congr (.eqRefl _) (.eqRefl _)
-    (congrAdd (Common.mul_one_right radius.1) (.eqRefl _)) (Common.mul_one_right radius.2) bound)
+    (congrAdd (Common.mul_one_right radius.1) (.eqRefl _)) (Common.mul_one_right radius.2)
+    (distance_triangle _ _ _ radius.1 radius.2 A one hAvg.andE₁ (le_refl one)
+      (distance_symmetric _ _ _ _ hAvg.andE₁ (distance_congr eq (.eqRefl _) (.eqRefl _) (.eqRefl _) hAvg.andE₂))
+      hCenter))
 
 /-- With the actual Perron terms paid, the principal sample is bounded
 about the pole center by the root-scale charge and the remaining Euler radius. -/
@@ -191,15 +172,12 @@ theorem average_with_paid_perron_of_cut (v n₀ y q H D z : PTm n)
       distanceBounded (sampledAverage q (RetainedPrincipalFiniteEulerSchedule.sampleClock q J L) y h)
         (RetainedPrincipalPoleCenter.center y h) (euler.1+num 3*euler.2+A*denom) denom := by
   intro h J L F euler denom A
-  let raw := reportAverageRadius v n₀ y q H F
-  let E := euler.1+num 3*euler.2
   have base := average_against_center_of_cut v n₀ y q H D z hn₀ hny hyn hq hqn hWin hH hcut
-  have perron : Γ ⊢[PRAAx] le one denom ⋏ le (raw.1*denom) (E*raw.2) :=
-    report_average_radius_paid v n₀ y q H F hn₀ (le_trans hn₀ hny) hq hv hWin hH base.andE₁
-  have pay : Γ ⊢[PRAAx] le ((raw.1+A*raw.2)*denom) ((E+A*denom)*raw.2) :=
-    le_congr (by ipra_ring) (by ipra_ring) (add_le_add_right (A*(raw.2*denom)) perron.andE₂)
+  have perron := report_average_radius_paid v n₀ y q H F hn₀ (le_trans hn₀ hny) hq hv hWin hH base.andE₁
   exact .andI perron.andE₁
-    (distance_radius_mono _ _ _ _ _ _ base.andE₁ perron.andE₁ pay base.andE₂)
+    (distance_radius_mono _ _ _ _ _ _ base.andE₁ perron.andE₁
+      (by ipra_le sl perron.andE₂ using (dsimp only [denom, A, euler, F, L, J, h]; ipra_simps; ring))
+      base.andE₂)
 
 /-- The crossed-root cut bounds the actual smoothed prime-power sample about its pole center by a
 numerical report radius. -/
@@ -222,26 +200,17 @@ theorem principal_average_of_cut (v n₀ y q H D z : PTm n)
   let E := reportEulerRadius n₀ y q H F
   let denom := num 6*E.2
   let scale := succ (isqrt y)*(L*L)
-  let A := num 5635*scale
   have hy := le_trans hn₀ hny
   have hL := (report_dyadic_guards n₀ y hy hyn).andE₁
   have hs : Γ ⊢[PRAAx] le one scale :=
     positive_product _ _ (Common.one_le_succ _) (positive_product _ _ hL hL)
   have raw :=
     average_with_paid_perron_of_cut v n₀ y q H D z hn₀ hny hyn hq hqn hv hWin hH hcut
-  have paid : Γ ⊢[PRAAx] le E.1 (num 12*E.2) := report_euler_radius_paid n₀ y q H F hn₀ hy hq hWin hH
-  have h15 : Γ ⊢[PRAAx] le (num 15) (num 18) :=
-    le_of_eq_add (d := num 3) (by ipra_ring)
-  have total : Γ ⊢[PRAAx] le (E.1+num 3*E.2) (num 3*denom) :=
-    le_trans (add_le_add_right (num 3*E.2) paid)
-      (le_congr (by ipra_ring) (by dsimp only [denom]; ipra_ring) (mul_le_mul_right E.2 h15))
-  have room : Γ ⊢[PRAAx] le (num 3+A) (num 5638*scale) := by
-    dsimp only [A]
-    ipra_le 3*sl hs
-  have radius : Γ ⊢[PRAAx] le ((E.1+num 3*E.2+A*denom)*one) ((num 5638*scale)*denom) :=
-    le_trans (le_congr (Common.mul_one_right _).eqSymm (by ipra_ring) (add_le_add_right (A*denom) total))
-      (mul_le_mul_right denom room)
-  exact distance_radius_mono _ _ _ _ _ _ raw.andE₁ (le_refl one) radius raw.andE₂
+  have paid := report_euler_radius_paid n₀ y q H F hn₀ hy hq hWin hH
+  exact distance_radius_mono _ _ _ _ _ _ raw.andE₁ (le_refl one)
+    (by ipra_le (18 * Groth.ι (Q.mk Γ E.2) * sl hs + sl paid + 3 * Groth.ι (Q.mk Γ E.2))
+        using (dsimp only [denom, scale, E, F, L, J, h]; ipra_simps; ring))
+    raw.andE₂
 
 /-- **The principal average bound.** The smoothed principal sample of the report at the cutoff `y`,
 on the scale `n₀`, is within `5638 · (isqrt y + 1) · L²` of its pole centre (`L = reportLT n₀`). -/

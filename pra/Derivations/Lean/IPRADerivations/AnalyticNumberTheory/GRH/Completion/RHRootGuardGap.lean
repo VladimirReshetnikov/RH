@@ -85,23 +85,18 @@ theorem retained_report_pair_of_bounds (v₁ v₂ N q D : PTm n)
   intro X s₁ s₂ low high R
   let B₁ := literalRetainedReportRadius N N q D
   let B₂ := literalRetainedReportRadius N X q D
-  have hNX : Γ ⊢[PRAAx] le N X :=
-    le_congr (one_mul N) (.eqRefl _) (mul_le_mul_right N Common.one_le_two)
+  have hNX : Γ ⊢[PRAAx] le N X := by ipra_le Groth.ι (Q.mk Γ N) using (dsimp only [X]; ipra_simps; ring)
   have hX : Γ ⊢[PRAAx] le one X := le_trans (le_trans (Common.one_le_succ (num 99)) hN) hNX
-  have hB₁ : Γ ⊢[PRAAx] le one B₁.2 := row_error_denominator_positive
-    (sampleClock q (reportJT q N) (reportLT N)) X D hX hD
-  have hB₂ : Γ ⊢[PRAAx] le one B₂.2 := row_error_denominator_positive
-    (sampleClock q (reportJT q X) (reportLT N)) X D hX hD
-  have e₁ : Γ ⊢[PRAAx] distanceBounded low (center N (reportHT N)) B₁.1 B₁.2 :=
-    literal_average_retained_of_bound v₁ N N q (succ (reportJT q N)) X D
-      hN (le_refl N) hNX hq hqN hv₁ (le_refl _) (le_of_eq_add (d := num 7) (by ipra_ring))
-      hprin₁ hord₁ hX hD hNX
-  have e₂ : Γ ⊢[PRAAx] distanceBounded high (center X (reportHT X)) B₂.1 B₂.2 :=
-    literal_average_retained_of_bound v₂ N X q (succ (reportJT q X)) X D
-      hN hNX (le_refl X) hq hqN hv₂ (le_refl _) (le_of_eq_add (d := num 7) (by ipra_ring))
-      hprin₂ hord₂ hX hD (le_refl X)
+  have hB₁ : Γ ⊢[PRAAx] le one B₁.2 := row_error_denominator_positive _ X D hX hD
+  have hB₂ : Γ ⊢[PRAAx] le one B₂.2 := row_error_denominator_positive _ X D hX hD
   exact .andI (positive_product _ _ (positive_product _ _ Common.one_le_two hB₂) hB₁)
-    (actual_report_values_at_double low high N B₁.1 B₁.2 B₂.1 B₂.2 hN hB₁ hB₂ e₁ e₂)
+    (actual_report_values_at_double low high N B₁.1 B₁.2 B₂.1 B₂.2 hN hB₁ hB₂
+      (literal_average_retained_of_bound v₁ N N q (succ (reportJT q N)) X D
+        hN (le_refl N) hNX hq hqN hv₁ (le_refl _) (le_of_eq_add (d := num 7) (by ipra_ring))
+        hprin₁ hord₁ hX hD hNX)
+      (literal_average_retained_of_bound v₂ N X q (succ (reportJT q X)) X D
+        hN hNX (le_refl X) hq hqN hv₂ (le_refl _) (le_of_eq_add (d := num 7) (by ipra_ring))
+        hprin₂ hord₂ hX hD (le_refl X)))
 
 /-- The two principal average bounds and four retained-row payments give
 the signed gap at the original harmonic comparator allowance. -/
@@ -141,24 +136,19 @@ theorem harmonic_gap_with_payments_of_bounds (v₁ v₂ N q D P₁ P₂ W₁ W�
   let s₂ := nonprincipalReportObservation v₂ q X H₂
   let h₁ := reportHT N
   let h₂ := reportHT X
-  let L := reportLT N
-  let p₁ := sampleClock q (reportJT q N) L
-  let p₂ := sampleClock q (reportJT q X) L
   let R := literalRetainedReportPairRadius N q D
-  let T₀ := num 39467*reportScale N+num 4*P₁+two*P₂
   have hn := le_trans (Common.one_le_succ (num 99)) hN
-  have hNX : Γ ⊢[PRAAx] le N X :=
-    le_congr (one_mul N) (.eqRefl _) (mul_le_mul_right N Common.one_le_two)
+  have hNX : Γ ⊢[PRAAx] le N X := by ipra_le Groth.ι (Q.mk Γ N) using (dsimp only [X]; ipra_simps; ring)
   have hX := le_trans hn hNX
   have c := report_relative_column_clocks v₁ v₂ q N H₁ H₂ hq hqN hn (Common.one_le_succ _) (Common.one_le_succ _)
   have pair := retained_report_pair_of_bounds v₁ v₂ N q D hN hq hqN hD hv₁ hv₂ hprin₁ hprin₂ hord₁ hord₂
-  have analytic := report_pair_analytic_payment_of_principal N q D P₁ P₂
-    (principalRetainedRowError p₁ N h₁ X D) (principalRetainedRowError p₂ X h₂ X D) hN hD principal₁ principal₂
-  have r₁ := paid_retained_rows s₁ N h₁ q X D W₁ hq (report_smoothing_guards N hN).andE₁ hX hD hNX rows₁
-  have r₂ := paid_retained_rows s₂ X h₂ q X D W₂ hq (report_smoothing_guards X (le_trans hN hNX)).andE₁
-    hX hD (le_refl X) rows₂
-  exact harmonic_gap_of_relative_reserved_pair_of_paid_rows s₁ s₂ N h₁ h₂ q D R.1 R.2 T₀ W₁ W₂
-    (num 45500*reportScale N) hq hn hD pair.andE₁ c.andE₁ c.andE₂ pair.andE₂ analytic r₁ r₂
+  exact harmonic_gap_of_relative_reserved_pair_of_paid_rows s₁ s₂ N h₁ h₂ q D R.1 R.2
+    (num 39467*reportScale N+num 4*P₁+two*P₂) W₁ W₂ (num 45500*reportScale N) hq hn hD pair.andE₁
+    c.andE₁ c.andE₂ pair.andE₂
+    (report_pair_analytic_payment_of_principal N q D P₁ P₂ _ _ hN hD principal₁ principal₂)
+    (paid_retained_rows s₁ N h₁ q X D W₁ hq (report_smoothing_guards N hN).andE₁ hX hD hNX rows₁)
+    (paid_retained_rows s₂ X h₂ q X D W₂ hq (report_smoothing_guards X (le_trans hN hNX)).andE₁
+      hX hD (le_refl X) rows₂)
     (literal_report_reserves_fit N P₁ P₂ W₁ W₂ reserved)
 
 /-- The two principal average bounds imply the harmonic progression gap at
@@ -176,23 +166,19 @@ theorem harmonic_gap_of_bounds (v₁ v₂ N q D : PTm n)
     (hord₂ : Γ ⊢[PRAAx] reportOrdinalsAccepted N (two*N) q) :
     Γ ⊢[PRAAx] ComparatorHarmonicProgressions.harmonicProgressionGap D N q (num 45500*reportScale N) := by
   let X := two*N
-  let H₁ := succ (reportJT q N)
-  let H₂ := succ (reportJT q X)
   let L := reportLT N
-  let P₁ := two*(succ (isqrt N)*(L*L))+num 3
-  let P₂ := two*(succ (isqrt X)*(L*L))+num 3
   let W := num 18*reportScale N
   have hn := le_trans (Common.one_le_succ (num 99)) hN
-  have hNX : Γ ⊢[PRAAx] le N X :=
-    le_congr (one_mul N) (.eqRefl _) (mul_le_mul_right N Common.one_le_two)
+  have hNX : Γ ⊢[PRAAx] le N X := by ipra_le Groth.ι (Q.mk Γ N) using (dsimp only [X]; ipra_simps; ring)
   have hX := le_trans hN hNX
-  have hx₂ : Γ ⊢[PRAAx] le two X :=
-    le_congr (Common.mul_one_right two) (.eqRefl _) (mul_le_mul_left two hn)
-  have low := principal_report_retained_payment N q N X D hN hNX hq hcounts₁
-  have high := principal_report_retained_payment N q X X D hX (le_refl X) hq hcounts₂
-  have rows₁ := report_retained_row_payment N v₁ q N H₁ X D hN hNX hn (Common.one_le_succ _) hx₂ hD hcounts₁
-  have rows₂ := report_retained_row_payment N v₂ q X H₂ X D hX (le_refl X) hn (Common.one_le_succ _) hx₂ hD hcounts₂
-  exact harmonic_gap_with_payments_of_bounds v₁ v₂ N q D P₁ P₂ W W
-    hN hq hqN hD hv₁ hv₂ hprin₁ hprin₂ hord₁ hord₂ low high rows₁ rows₂ (report_row_reserves_fit N hN)
+  have hx₂ : Γ ⊢[PRAAx] le two X := by ipra_le 2 * sl hn using (dsimp only [X]; ipra_simps; ring)
+  exact harmonic_gap_with_payments_of_bounds v₁ v₂ N q D
+    (two*(succ (isqrt N)*(L*L))+num 3) (two*(succ (isqrt X)*(L*L))+num 3) W W
+    hN hq hqN hD hv₁ hv₂ hprin₁ hprin₂ hord₁ hord₂
+    (principal_report_retained_payment N q N X D hN hNX hq hcounts₁)
+    (principal_report_retained_payment N q X X D hX (le_refl X) hq hcounts₂)
+    (report_retained_row_payment N v₁ q N (succ (reportJT q N)) X D hN hNX hn (Common.one_le_succ _) hx₂ hD hcounts₁)
+    (report_retained_row_payment N v₂ q X (succ (reportJT q X)) X D hX (le_refl X) hn (Common.one_le_succ _) hx₂ hD hcounts₂)
+    (report_row_reserves_fit N hN)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RHRootGuardGap

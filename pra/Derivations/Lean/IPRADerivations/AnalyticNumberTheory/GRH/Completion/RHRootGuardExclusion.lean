@@ -138,31 +138,13 @@ def RootExclusion (Γ : List (Fm PTm n)) (n₀ y q : PTm n) : Prop :=
 
 /-- **The crossed-root cut from the exclusion of its violation.** -/
 theorem cut_of_exclusion {Γ : List (Fm PTm n)} (n₀ y q : PTm n)
-    (excl : RootExclusion Γ n₀ y q) : Γ ⊢[PRAAx] markedCut n₀ y q := by
-  let s (x : PTm n) := Syn.shift x
-  let J := s (reportJT q y)
-  let T := s (reportLT n₀)
-  let z : PTm (n+1) := entry (s (roots n₀ y q)) (var 0)
-  refine .allI (.impI (.impI ?_))
-  exact (lt_or_le ((num 8*T+one)*rawDen z) ((num 16*T)*rootAbscissa J z)).orE (.botE _ excl) Prf.hyp0
+    (excl : RootExclusion Γ n₀ y q) : Γ ⊢[PRAAx] markedCut n₀ y q :=
+  .allI (.impI (.impI ((lt_or_le _ _).orE (.botE _ excl) Prf.hyp0)))
 
 /-- **The exclusion from the crossed-root cut.** The converse of `cut_of_exclusion`. -/
 theorem exclusion_of_cut {Γ : List (Fm PTm n)} (n₀ y q : PTm n)
-    (hcut : Γ ⊢[PRAAx] markedCut n₀ y q) : RootExclusion Γ n₀ y q := by
-  let s (x : PTm n) := Syn.shift x
-  let J := s (reportJT q y)
-  let T := s (reportLT n₀)
-  let z : PTm (n+1) := entry (s (roots n₀ y q)) (var 0)
-  let live := lt (var 0) (length (s (roots n₀ y q)))
-  let hit := crossingBit J (s (rectS n₀ y q)) (s (rectX n₀ y q)) (s (rectU n₀ y q)) z ≐ one
-  let right := lt ((num 8*T+one)*rawDen z) ((num 16*T)*rootAbscissa J z)
-  let Δ := right :: hit :: live :: Γ.map Fm.shift
-  have opened : Γ.map Fm.shift ⊢[PRAAx] live ⟶ (hit ⟶ realCut J T z) := hcut.allOpen
-  have isLive : Δ ⊢[PRAAx] live := Prf.hyp0.wk.wk
-  have isHit : Δ ⊢[PRAAx] hit := Prf.hyp0.wk
-  have isRight : Δ ⊢[PRAAx] right := Prf.hyp0
-  have cut : Δ ⊢[PRAAx] realCut J T z := (opened.wk.wk.wk.impE isLive).impE isHit
-  exact (le_lt_absurd Fm.bot cut isRight : Δ ⊢[PRAAx] Fm.bot)
+    (hcut : Γ ⊢[PRAAx] markedCut n₀ y q) : RootExclusion Γ n₀ y q :=
+  le_lt_absurd Fm.bot ((hcut.allOpen.wk.wk.wk.impE Prf.hyp0.wk.wk).impE Prf.hyp0.wk) Prf.hyp0
 
 /-- **`RiemannIPRA.RH` from the two root exclusions at modulus one.** If, at the cutoffs `n` and
 `2n`, a root of the principal split in the closed report rectangle with real part greater than
@@ -190,23 +172,9 @@ theorem root_interior {Γ : List (Fm PTm n)} (n₀ y q : PTm n)
     (hn₀ : Γ ⊢[PRAAx] le (num 100) n₀) (hq : Γ ⊢[PRAAx] le one q) :
     rootContext Γ n₀ y q ⊢[PRAAx] strictInterior (Syn.shift (reportJT q y))
       (Syn.shift (rectS n₀ y q)) (Syn.shift (rectX n₀ y q)) (Syn.shift (rectU n₀ y q))
-      (entry (Syn.shift (roots n₀ y q)) (var 0)) := by
-  have geometry := principal_marked_geometry q (reportJT q y) (reportLT n₀) y (reportHT y) hq
-    (report_length_paid n₀ hn₀)
-  let s (x : PTm n) := Syn.shift x
-  let J := s (reportJT q y)
-  let T := s (reportLT n₀)
-  let z : PTm (n+1) := entry (s (roots n₀ y q)) (var 0)
-  let live := lt (var 0) (length (s (roots n₀ y q)))
-  let hit := crossingBit J (s (rectS n₀ y q)) (s (rectX n₀ y q)) (s (rectU n₀ y q)) z ≐ one
-  let right := lt ((num 8*T+one)*rawDen z) ((num 16*T)*rootAbscissa J z)
-  let Δ := right :: hit :: live :: Γ.map Fm.shift
-  have inside : Γ.map Fm.shift ⊢[PRAAx] live ⟶ (hit ⟶
-      strictInterior J (s (rectS n₀ y q)) (s (rectX n₀ y q)) (s (rectU n₀ y q)) z) :=
-    geometry.andE₂.andE₂.andE₂.allOpen
-  have isLive : Δ ⊢[PRAAx] live := Prf.hyp0.wk.wk
-  have isHit : Δ ⊢[PRAAx] hit := Prf.hyp0.wk
-  exact ((inside.wk.wk.wk.impE isLive).impE isHit : Δ ⊢[PRAAx] _)
+      (entry (Syn.shift (roots n₀ y q)) (var 0)) :=
+  ((principal_marked_geometry q (reportJT q y) (reportLT n₀) y (reportHT y) hq
+    (report_length_paid n₀ hn₀)).andE₂.andE₂.andE₂.allOpen.wk.wk.wk.impE Prf.hyp0.wk.wk).impE Prf.hyp0.wk
 
 /-! ### A failed cut yields a root -/
 
@@ -251,27 +219,10 @@ private theorem ex_shift_intro {a : Fm PTm (n+1)} {Δ : List (Fm PTm (n+1))}
 
 /-- **The cut holds, or a crossed root lies to the right of it.** -/
 theorem cut_or_root {Γ : List (Fm PTm n)} (n₀ y q : PTm n) :
-    Γ ⊢[PRAAx] markedCut n₀ y q ⋎ crossedRootRight n₀ y q := by
-  refine (root_decidable n₀ y q).orE (.orI₂ Prf.hyp0) (.orI₁ ?_)
-  let E := crossedRootRight n₀ y q
-  let s (x : PTm n) := Syn.shift x
-  let J := s (reportJT q y)
-  let T := s (reportLT n₀)
-  let z : PTm (n+1) := entry (s (roots n₀ y q)) (var 0)
-  let live := lt (var 0) (length (s (roots n₀ y q)))
-  let hit := crossingBit J (s (rectS n₀ y q)) (s (rectX n₀ y q)) (s (rectU n₀ y q)) z ≐ one
-  let right := lt ((num 8*T+one)*rawDen z) ((num 16*T)*rootAbscissa J z)
-  let Δ := right :: hit :: live :: (neg E :: Γ).map Fm.shift
-  have none : Δ ⊢[PRAAx] (neg E).shift :=
-    (Prf.hyp0 : (neg E :: Γ) ⊢[PRAAx] neg E).shift.wk.wk.wk
-  have isLive : Δ ⊢[PRAAx] live := Prf.hyp0.wk.wk
-  have isHit : Δ ⊢[PRAAx] hit := Prf.hyp0.wk
-  have isRight : Δ ⊢[PRAAx] right := Prf.hyp0
-  have body : Δ ⊢[PRAAx] live ⋏ (hit ⋏ right) := .andI isLive (.andI isHit isRight)
-  have found : Δ ⊢[PRAAx] E.shift := ex_shift_intro body
-  have absurd : Δ ⊢[PRAAx] Fm.bot := .impE none found
-  refine .allI (.impI (.impI ?_))
-  exact (lt_or_le ((num 8*T+one)*rawDen z) ((num 16*T)*rootAbscissa J z)).orE (.botE _ absurd) Prf.hyp0
+    Γ ⊢[PRAAx] markedCut n₀ y q ⋎ crossedRootRight n₀ y q :=
+  (root_decidable n₀ y q).orE (.orI₂ Prf.hyp0) (.orI₁ (cut_of_exclusion n₀ y q
+    (.impE (Prf.hyp0 (Γ := Γ) (φ := neg (crossedRootRight n₀ y q))).shift.wk.wk.wk
+      (ex_shift_intro (.andI Prf.hyp0.wk.wk (.andI Prf.hyp0.wk Prf.hyp0))))))
 
 /-- **A failed cut yields a root.** If the crossed-root cut fails, some root of the principal split
 lies in the closed report rectangle with real part greater than `1/2 + 1/(16 T)`. -/

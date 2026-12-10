@@ -161,54 +161,38 @@ theorem principal_right_paid_of_cut (z n₀ y q H D F K t : PTm n)
   intro h J T R N Q b S U P B C D' V p A right hF hK hTurn hOld
   let k := succ T
   let d := (two*h)*unit K
-  let M := weightedChargeMass chargeBody J h q
   let E := chargeDenominator*(unit k*weightDenominator J)
-  let L := ceilingNumerator k y*(num 2304*(M+M))
+  let L := ceilingNumerator k y*(num 2304*(weightedChargeMass chargeBody J h q+weightedChargeMass chargeBody J h q))
   let W := (D'*d)*(num 6*E)
   let Aerr := (one*d+phaseBudget y h*D')*(num 6*E)+(E+L)*(D'*d)
   let Rerr := num 323*(T*T)*succ (isqrt y)
-  let a := succ (isqrt y)
-  let g := a*(T*T)
-  let e := safetyDenominator R+commonDenominator P
+  let g := succ (isqrt y)*(T*T)
   have hy := le_trans hn₀ hny
-  have hh := (report_smoothing_guards y hy).andE₁
   have hD' : Γ ⊢[PRAAx] le one D' := residue_report_denominator_positive D n₀ y q
   have hE : Γ ⊢[PRAAx] le one E := positive_product _ _ (Common.one_le_succ (num 15))
     (positive_product _ _ (unit_positive k) (weight_denominator_positive J))
-  have h2h := positive_product _ _ Common.one_le_two hh
-  have hd : Γ ⊢[PRAAx] le one d := positive_product _ _ h2h (unit_positive K)
+  have h2h := positive_product _ _ Common.one_le_two (report_smoothing_guards y hy).andE₁
   have hW : Γ ⊢[PRAAx] le one W := positive_product _ _
-    (positive_product _ _ hD' hd) (positive_product _ _ (Common.one_le_succ (num 5)) hE)
+    (positive_product _ _ hD' (positive_product _ _ h2h (unit_positive K)))
+    (positive_product _ _ (Common.one_le_succ (num 5)) hE)
   have ht := (RetainedCrossedRootReportScale.report_dyadic_guards n₀ y hy hyn).andE₁
   have hg : Γ ⊢[PRAAx] le one g := positive_product _ _ (Common.one_le_succ (isqrt y))
     (positive_product _ _ ht ht)
-  have shape : Γ ⊢[PRAAx] distanceBounded (normalizeContour t z right) (center y h) (Aerr+Rerr*W) W :=
-    principal_right_distance_from_center_at z k n₀ y q H D F K t hn₀ hny hyn hq hWin hH hqn hF hK hTurn hOld
-      hcut
   have hp : Γ ⊢[PRAAx] le (phaseBudget y h) (unit K) :=
-    le_trans (phase_budget_at_sample_clock C y h e H V J P S
+    le_trans (phase_budget_at_sample_clock C y h (safetyDenominator R+commonDenominator P) H V J P S
       (le_trans (common_denominator_positive P) (le_add_left _ _)) (Common.one_le_succ _))
       (unit_monotone hOld)
-  have phase : Γ ⊢[PRAAx] le (phaseBudget y h) d :=
-    le_trans hp (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (unit K) h2h))
-  have round : Γ ⊢[PRAAx] le (one*d+phaseBudget y h*D') (two*(D'*d)) := by
-    have first := mul_le_mul_right d hD'
-    have second := mul_le_mul_right D' phase
-    exact le_congr (.eqRefl _) (by ipra_ring) (add_le_add₂ first second)
   have side : Γ ⊢[PRAAx] le (E+L) ((num 5310*g)*(num 6*E)) :=
     report_contour_side_paid q n₀ y J hn₀ hy hyn hq hqn
-  have errors : Γ ⊢[PRAAx] le Aerr ((two+num 5310*g)*W) :=
-    le_congr (.eqRefl _) (by dsimp only [W]; ipra_ring)
-      (add_le_add₂ (mul_le_mul_right (num 6*E) round) (mul_le_mul_right (D'*d) side))
-  have residue : Γ ⊢[PRAAx] Rerr ≐ num 323*g := by dsimp only [Rerr,g,a]; ipra_ring
-  have budget : Γ ⊢[PRAAx] le ((two+num 5310*g)+num 323*g) (num 5635*g) := by
-    ipra_le 2*sl hg
-  have bound : Γ ⊢[PRAAx] le ((two+num 5310*g)+Rerr) (num 5635*g) :=
-    le_congr (congrAdd (.eqRefl _) residue.eqSymm) (.eqRefl _) budget
-  have sum : Γ ⊢[PRAAx] le (Aerr+Rerr*W) (((two+num 5310*g)+Rerr)*W) :=
-    le_congr (.eqRefl _) (by ipra_ring) (add_le_add_right (Rerr*W) errors)
-  have tolerance : Γ ⊢[PRAAx] le ((Aerr+Rerr*W)*one) ((num 5635*g)*W) :=
-    le_congr (Common.mul_one_right _).eqSymm (.eqRefl _) (le_trans sum (mul_le_mul_right W bound))
-  exact distance_radius_mono _ _ _ _ _ _ hW (le_refl one) tolerance shape
+  refine distance_radius_mono _ _ _ _ _ _ hW (le_refl one) ?_
+    (principal_right_distance_from_center_at z k n₀ y q H D F K t hn₀ hny hyn hq hWin hH hqn
+      hF hK hTurn hOld hcut)
+  ipra_le 2 * Groth.ι (LeanProofs.IPRA.Q.mk Γ W) * sl hg +
+      Groth.ι (LeanProofs.IPRA.Q.mk Γ (D'*d)) * sl side +
+      6 * Groth.ι (LeanProofs.IPRA.Q.mk Γ E) *
+        (Groth.ι (LeanProofs.IPRA.Q.mk Γ d) * sl hD' +
+          Groth.ι (LeanProofs.IPRA.Q.mk Γ D') *
+            (Groth.ι (LeanProofs.IPRA.Q.mk Γ (unit K)) * sl h2h + sl hp))
+    using (dsimp only [Aerr, Rerr, W, d, g, E, L, D', h, J, T]; ipra_simps; ring)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RHRootGuardCut
