@@ -72,24 +72,21 @@ ipra_subst kernelCutoff [rectangleCutoff, GaussianScalarExponentialProductTail.r
   GaussianScalarExponentialProductTail.growthExponent]
 
 theorem kernel_radius_positive (p l d : PTm n) (hd : Γ ⊢[PRAAx] le one d) :
-    Γ ⊢[PRAAx] le one (kernelRadius p l d) :=
-  le_trans hd (le_trans
-    (le_congr (one_mul d) (.eqRefl _) (mul_le_mul_right d (Common.one_le_succ (num 5))))
-    (le_trans (le_add_left (num 6*d) (num 4*p)) (le_add_right _ l)))
+    Γ ⊢[PRAAx] le one (kernelRadius p l d) := by
+  ipra_le sl hd + 4 * 𝔞 p + 5 * 𝔞 d + 𝔞 l using (dsimp only [kernelRadius]; ipra_simps; ring)
 
 /-- **The exponent on the closed unit disk.** `|H(w)| ≤ 4·p + 6·d + l` for `|w| ≤ 1`. -/
 theorem exponent_bounded (p l d w : PTm n) (hd : Γ ⊢[PRAAx] le one d)
     (hw : Γ ⊢[PRAAx] bounded w one one) :
-    Γ ⊢[PRAAx] bounded (evaluate (exponentTable p l d) w) (kernelRadius p l d) one := by
-  have c₂ : Γ ⊢[PRAAx] bounded (quadraticCoefficient p d) (p+two*d) d := radius_bounded _ _ hd
-  have c₁ : Γ ⊢[PRAAx] bounded (linearCoefficient p l d) (two*p+num 4*d+l) d :=
-    radius_bounded _ _ hd
-  have c₀ : Γ ⊢[PRAAx] bounded (constantCoefficient p d) p d := radius_bounded _ _ hd
-  have slope := bounded_sum_same _ _ _ _ d hd (bounded_product_one_right hd c₂ hw) c₁
-  have value := bounded_sum_same _ _ _ _ d hd (bounded_product_one_right hd slope hw) c₀
-  exact bound_congr (exponent_evaluation p l d w hd).eqSymm
+    Γ ⊢[PRAAx] bounded (evaluate (exponentTable p l d) w) (kernelRadius p l d) one :=
+  bound_congr (exponent_evaluation p l d w hd).eqSymm
     (by unfold kernelRadius; ipra_ring) (.eqRefl _)
-    (bounded_radius_mono_den (le_refl one) hd value)
+    (bounded_radius_mono_den (le_refl one) hd
+      (bounded_sum_same _ _ _ _ d hd
+        (bounded_product_one_right hd
+          (bounded_sum_same _ _ _ _ d hd (bounded_product_one_right hd (radius_bounded _ _ hd) hw)
+            (radius_bounded _ _ hd)) hw)
+        (radius_bounded _ _ hd)))
 
 /-- A bound for the kernel on the closed unit disk: `3^(4·p + 6·d + l)`. -/
 def kernelCap (p l d : PTm n) : PTm n := pw (num 3) (kernelRadius p l d)
@@ -112,9 +109,9 @@ theorem kernel_square (p l d T w : PTm n) (hd : Γ ⊢[PRAAx] le one d)
         (point (evaluate (kernelTable p l d (kernelCutoff p l d T)) w)))
       (scalarSum
         (qadd (evaluate (exponentTable p l d) w) (point (evaluate (exponentTable p l d) w)))
-        (kernelCutoff p l d T)) one (pw two T) := by
+        (kernelCutoff p l d T)) one (pw two T) :=
   have value := kernel_evaluation (Γ := Γ) p l d (kernelCutoff p l d T) w
-  exact distance_congr (qmul_congr value.eqSymm (point_congr value.eqSymm)) (.eqRefl _)
+  distance_congr (qmul_congr value.eqSymm (point_congr value.eqSymm)) (.eqRefl _)
     (.eqRefl _) (.eqRefl _)
     (scalar_sum_square (evaluate (exponentTable p l d) w) (kernelRadius p l d) T
       (kernel_radius_positive p l d hd) (exponent_bounded p l d w hd hw))

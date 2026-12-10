@@ -131,6 +131,14 @@ local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 @[simp] private theorem im_radius (A : PTm n) : ZT.toZ Γ (ComplexLogarithmRemainder.im (radiusNumerator A)) = 0 := by
   rw [radiusNumerator, eval_im_code, ZT.toZ_ofNat, Q.mk_zero, map_zero]
 
+local macro "rep_eq" : tactic => `(tactic| (
+  apply equal_of_values <;>
+    simp only [Rep.raw, Rep.times, Rep.plus, Rep.minus, Rep.bar, Rep.fraction, Rep.natural,
+      Rep.unity, Rep.null, Rep.cast, re_add, im_add, re_mul, im_mul, re_scale, im_scale,
+      re_neg, im_neg, re_one, im_one, re_zero, im_zero, re_conjugate, im_conjugate,
+      re_radius, im_radius] <;>
+    ipra_simps <;> ring))
+
 /-- The number four. -/
 def fourPoint : PTm n := naturalPoint (num 4)
 
@@ -170,17 +178,10 @@ def defect (w : PTm n) : PTm n := qsub qone (qmul w (point w))
 
 /-- On the unit circle a multiple of the defect is zero. -/
 theorem defect_zero (t w : PTm n) (unit : Γ ⊢[PRAAx] qmul w (point w) ≐ qone) :
-    Γ ⊢[PRAAx] qmul t (defect w) ≐ qzero := by
-  have e : Γ ⊢[PRAAx] qmul t (defect w) ≐ qmul t (qsub qone qone) :=
-    qmul_congr (.eqRefl _) (qsub_congr (.eqRefl _) unit)
-  let L : Rep Γ := (Rep.raw t).times (Rep.unity.plus Rep.unity.minus)
-  have z : Γ ⊢[PRAAx] L.q ≐ (Rep.null (Γ := Γ)).q := by
-    apply Rep.equal L Rep.null (qmul_canonical _ _) (ofGaussian_canonical _ _ (le_refl one))
-    apply equal_of_values <;>
-      simp only [L, Rep.raw, Rep.times, Rep.plus, Rep.minus, Rep.unity, Rep.null, re_add, im_add,
-        re_mul, im_mul, re_scale, im_scale, re_neg, im_neg, re_one, im_one, re_zero, im_zero] <;>
-      ipra_simps <;> ring
-  exact e.eqTrans z
+    Γ ⊢[PRAAx] qmul t (defect w) ≐ qzero :=
+  (qmul_congr (.eqRefl _) (qsub_congr (.eqRefl _) unit)).eqTrans
+    (Rep.equal ((Rep.raw t).times (Rep.unity.plus Rep.unity.minus)) Rep.null
+      (qmul_canonical _ _) (ofGaussian_canonical _ _ (le_refl one)) (by rep_eq))
 
 /-- Remove a defect term on the unit circle. -/
 theorem drop_defect (x t w : PTm n) (hx : Γ ⊢[PRAAx] canonical x)
@@ -218,21 +219,14 @@ theorem exponent_real_part_defect (hd : Γ ⊢[PRAAx] le one d) :
     Γ ⊢[PRAAx]
       qadd (evaluate (exponentTable p l d) w) (point (evaluate (exponentTable p l d) w)) ≐
         qadd (qsub (quadratic p l d (qadd w (point w))) fourPoint)
-          (qmul (qadd (quadraticCoefficient p d) (quadraticCoefficient p d)) (defect w)) := by
+          (qmul (qadd (quadraticCoefficient p d) (quadraticCoefficient p d)) (defect w)) :=
   let h : Rep Γ := (hornerRep p l d w hd).cast (evaluate (exponentTable p l d) w)
     (exponent_evaluation p l d w hd).eqSymm
-  let L : Rep Γ := h.plus h.bar
-  let R : Rep Γ := ((quad p l d w hd).plus (Rep.natural (num 4)).minus).plus
-    (((kappa p d hd).plus (kappa p d hd)).times (gap w))
-  have e : Γ ⊢[PRAAx] L.q ≐ R.q := by
-    apply Rep.equal L R (qadd_canonical _ _) (qadd_canonical _ _)
-    apply equal_of_values <;>
-      simp only [L, R, h, hornerRep, quad, kappa, slope, trace, gap, Rep.raw, Rep.times,
-        Rep.plus, Rep.minus, Rep.bar, Rep.fraction, Rep.natural, Rep.unity, Rep.cast,
-        re_add, im_add, re_mul, im_mul, re_scale, im_scale, re_neg, im_neg, re_one, im_one,
-        re_conjugate, im_conjugate, re_radius, im_radius] <;>
-      ipra_simps <;> ring
-  exact e
+  Rep.equal (h.plus h.bar)
+    (((quad p l d w hd).plus (Rep.natural (num 4)).minus).plus
+      (((kappa p d hd).plus (kappa p d hd)).times (gap w)))
+    (qadd_canonical _ _) (qadd_canonical _ _)
+    (by dsimp only [h, hornerRep, quad, kappa, slope, trace, gap]; rep_eq)
 
 /-- **Twice the real part of the exponent on the unit circle.**
 `H(w) + conj(H(w)) = (κ·s + (2·κ + λ))·s - 4` for `w·w̄ = 1` and `s = w + w̄`. -/
@@ -264,19 +258,12 @@ private def leftRep (hd : Γ ⊢[PRAAx] le one d) : Rep Γ :=
 theorem left_exponent_defect (hd : Γ ⊢[PRAAx] le one d) :
     Γ ⊢[PRAAx] leftExponent p l d w ≐
       qadd (qnegative (qsub (quadratic p l d (qadd w (point w))) fourPoint))
-        (qmul (qmul (quadraticCoefficient p d) (qadd w (point w))) (defect w)) := by
-  let L : Rep Γ := leftRep p l d w hd
-  let R : Rep Γ := ((quad p l d w hd).plus (Rep.natural (num 4)).minus).minus.plus
-    (((kappa p d hd).times (trace w)).times (gap w))
-  have e : Γ ⊢[PRAAx] L.q ≐ R.q := by
-    apply Rep.equal L R (qadd_canonical _ _) (qadd_canonical _ _)
-    apply equal_of_values <;>
-      simp only [L, R, leftRep, plusRep, shift, quad, kappa, slope, trace, gap, Rep.raw,
-        Rep.times, Rep.plus, Rep.minus, Rep.bar, Rep.fraction, Rep.natural, Rep.unity,
-        re_add, im_add, re_mul, im_mul, re_scale, im_scale, re_neg, im_neg, re_one, im_one,
-        re_conjugate, im_conjugate, re_radius, im_radius] <;>
-      ipra_simps <;> ring
-  exact e
+        (qmul (qmul (quadraticCoefficient p d) (qadd w (point w))) (defect w)) :=
+  Rep.equal (leftRep p l d w hd)
+    (((quad p l d w hd).plus (Rep.natural (num 4)).minus).minus.plus
+      (((kappa p d hd).times (trace w)).times (gap w)))
+    (qadd_canonical _ _) (qadd_canonical _ _)
+    (by dsimp only [leftRep, plusRep, shift, quad, kappa, slope, trace, gap]; rep_eq)
 
 /-- **The exponent on the left half circle.** For `w·w̄ = 1`:
 `(κ·n₊ + λ)·σ + 4 = -((κ·s + (2·κ + λ))·s - 4)`. -/
@@ -292,19 +279,12 @@ theorem left_exponent (hd : Γ ⊢[PRAAx] le one d)
 theorem left_split (hd : Γ ⊢[PRAAx] le one d) :
     Γ ⊢[PRAAx] leftExponent p l d w ≐
       qadd (qadd (qmul (shiftCoefficient l d) (qnegative (qadd w (point w)))) fourPoint)
-        (qmul (qmul (quadraticCoefficient p d) (plusNorm w)) (qnegative (qadd w (point w)))) := by
-  let L : Rep Γ := leftRep p l d w hd
-  let R : Rep Γ := (((shift l d hd).times (trace w).minus).plus (Rep.natural (num 4))).plus
-    (((kappa p d hd).times (plusRep w)).times (trace w).minus)
-  have e : Γ ⊢[PRAAx] L.q ≐ R.q := by
-    apply Rep.equal L R (qadd_canonical _ _) (qadd_canonical _ _)
-    apply equal_of_values <;>
-      simp only [L, R, leftRep, plusRep, shift, kappa, trace, Rep.raw,
-        Rep.times, Rep.plus, Rep.minus, Rep.bar, Rep.fraction, Rep.natural, Rep.unity,
-        re_add, im_add, re_mul, im_mul, re_scale, im_scale, re_neg, im_neg, re_one, im_one,
-        re_conjugate, im_conjugate, re_radius, im_radius] <;>
-      ipra_simps <;> ring
-  exact e
+        (qmul (qmul (quadraticCoefficient p d) (plusNorm w)) (qnegative (qadd w (point w)))) :=
+  Rep.equal (leftRep p l d w hd)
+    ((((shift l d hd).times (trace w).minus).plus (Rep.natural (num 4))).plus
+      (((kappa p d hd).times (plusRep w)).times (trace w).minus))
+    (qadd_canonical _ _) (qadd_canonical _ _)
+    (by dsimp only [leftRep, plusRep, shift, kappa, trace]; rep_eq)
 
 /-- **The exponent on the right half circle, with the defect.** -/
 theorem right_split_defect (hd : Γ ⊢[PRAAx] le one d) :
@@ -312,20 +292,13 @@ theorem right_split_defect (hd : Γ ⊢[PRAAx] le one d) :
       qadd
         (qadd (quadratic p l d (qadd w (point w)))
           (qmul (qmul (quadraticCoefficient p d) (minusNorm w)) (qadd w (point w))))
-        (qmul (qmul (quadraticCoefficient p d) (qadd w (point w))) (defect w)) := by
-  let L : Rep Γ := (Rep.fraction (num 4*p+num 8*d+l) d hd).times (trace w)
-  let R : Rep Γ := ((quad p l d w hd).plus
-      (((kappa p d hd).times (minusRep w)).times (trace w))).plus
-    (((kappa p d hd).times (trace w)).times (gap w))
-  have e : Γ ⊢[PRAAx] L.q ≐ R.q := by
-    apply Rep.equal L R (qmul_canonical _ _) (qadd_canonical _ _)
-    apply equal_of_values <;>
-      simp only [L, R, minusRep, quad, kappa, slope, trace, gap, Rep.raw,
-        Rep.times, Rep.plus, Rep.minus, Rep.bar, Rep.fraction, Rep.natural, Rep.unity,
-        re_add, im_add, re_mul, im_mul, re_scale, im_scale, re_neg, im_neg, re_one, im_one,
-        re_conjugate, im_conjugate, re_radius, im_radius] <;>
-      ipra_simps <;> ring
-  exact e
+        (qmul (qmul (quadraticCoefficient p d) (qadd w (point w))) (defect w)) :=
+  Rep.equal ((Rep.fraction (num 4*p+num 8*d+l) d hd).times (trace w))
+    (((quad p l d w hd).plus
+        (((kappa p d hd).times (minusRep w)).times (trace w))).plus
+      (((kappa p d hd).times (trace w)).times (gap w)))
+    (qmul_canonical _ _) (qadd_canonical _ _)
+    (by dsimp only [minusRep, quad, kappa, slope, trace, gap]; rep_eq)
 
 /-- **The exponent on the right half circle.** For `w·w̄ = 1`:
 `(4·κ + λ)·s = (κ·s + (2·κ + λ))·s + (κ·n₋)·s`. -/
@@ -340,25 +313,13 @@ end Identities
 
 /-- `b + (a - b) = a` for canonical `a`. -/
 theorem qadd_qsub_cancel (a b : PTm n) (ha : Γ ⊢[PRAAx] canonical a) :
-    Γ ⊢[PRAAx] qadd b (qsub a b) ≐ a := by
-  let L : Rep Γ := (Rep.raw b).plus ((Rep.raw a).plus (Rep.raw b).minus)
-  have e : Γ ⊢[PRAAx] L.q ≐ (Rep.raw (Γ := Γ) a).q := by
-    apply Rep.equal L (Rep.raw a) (qadd_canonical _ _) ha
-    apply equal_of_values <;>
-      simp only [L, Rep.raw, Rep.plus, Rep.minus, re_add, im_add, re_scale, im_scale, re_neg,
-        im_neg] <;>
-      ipra_simps <;> ring
-  exact e
+    Γ ⊢[PRAAx] qadd b (qsub a b) ≐ a :=
+  Rep.equal ((Rep.raw b).plus ((Rep.raw a).plus (Rep.raw b).minus)) (Rep.raw a)
+    (qadd_canonical _ _) ha (by rep_eq)
 
 /-- `a + (-a) = 0`. -/
-theorem add_negative_cancel (a : PTm n) : Γ ⊢[PRAAx] qadd a (qnegative a) ≐ qzero := by
-  let L : Rep Γ := (Rep.raw a).plus (Rep.raw a).minus
-  have e : Γ ⊢[PRAAx] L.q ≐ (Rep.null (Γ := Γ)).q := by
-    apply Rep.equal L Rep.null (qadd_canonical _ _) (ofGaussian_canonical _ _ (le_refl one))
-    apply equal_of_values <;>
-      simp only [L, Rep.raw, Rep.plus, Rep.minus, Rep.null, re_add, im_add, re_scale, im_scale,
-        re_neg, im_neg, re_zero, im_zero] <;>
-      ipra_simps <;> ring
-  exact e
+theorem add_negative_cancel (a : PTm n) : Γ ⊢[PRAAx] qadd a (qnegative a) ≐ qzero :=
+  Rep.equal ((Rep.raw a).plus (Rep.raw a).minus) Rep.null
+    (qadd_canonical _ _) (ofGaussian_canonical _ _ (le_refl one)) (by rep_eq)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerKernelCircleAlgebra

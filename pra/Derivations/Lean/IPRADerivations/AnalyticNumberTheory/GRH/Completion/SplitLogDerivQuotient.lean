@@ -70,12 +70,10 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- `|a| ≥ 1/B`, `|a − b| ≤ E/K` and `2·B·E ≤ K` give `|b| ≥ 1/(2B)`. -/
 theorem lower_of_close (a b B E K : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hK : Γ ⊢[PRAAx] le one K)
     (ha : Γ ⊢[PRAAx] lower a one B) (hab : Γ ⊢[PRAAx] distanceBounded a b E K)
-    (small : Γ ⊢[PRAAx] le (two*(B*E)) K) : Γ ⊢[PRAAx] lower b one (two*B) := by
-  have h2B : Γ ⊢[PRAAx] le one (succ one*B) := positive_product _ _ (le_succ_self one) hB
-  have err : Γ ⊢[PRAAx] distanceBounded a b (one*one) (succ one*B) :=
-    distance_radius_mono a b E K (one*one) (succ one*B) hK h2B
-      (le_congr (by ipra_ring) (by ipra_ring) small) hab
-  exact lower_after_relative_error a b one B one hB (le_refl one) ha err
+    (small : Γ ⊢[PRAAx] le (two*(B*E)) K) : Γ ⊢[PRAAx] lower b one (two*B) :=
+  lower_after_relative_error a b one B one hB (le_refl one) ha
+    (distance_radius_mono a b E K (one*one) (succ one*B) hK
+      (positive_product _ _ (le_succ_self one) hB) (by ipra_le sl small) hab)
 
 /-- **The logarithmic derivative of the table against the root sum of its split**, from the value
 error and the derivative error `E/K` of the split at the point, the margins `1/B` of the table and
@@ -93,20 +91,16 @@ theorem quotient_against_root_sum (S bound t z B D M E K : PTm n)
     Γ ⊢[PRAAx] distanceBounded
       (quotient (GaussianRationalHornerDerivative.evaluate S z) (evaluate S z))
       (rootSum (returnedRoots S bound t) (length (returnedRoots S bound t)) z)
-      (E*D+M*(D*B*E)) K := by
-  have hn := norm_positive _ one D (le_refl one) hD splitMargin
-  have sum : Γ ⊢[PRAAx]
-      quotient (GaussianRationalHornerDerivative.evaluate (returnedPolynomial S bound t) z)
-        (evaluate (returnedPolynomial S bound t) z) ≐
-      rootSum (returnedRoots S bound t) (length (returnedRoots S bound t)) z :=
-    returned_log_derivative S bound t z hs hn
-  have q := quotient_distance
-    (GaussianRationalHornerDerivative.evaluate (returnedPolynomial S bound t) z)
-    (GaussianRationalHornerDerivative.evaluate S z)
-    (evaluate (returnedPolynomial S bound t) z) (evaluate S z) E E D B M K hD hB hK
-    splitMargin margin slope (distance_symmetric _ _ _ _ hK slopeError)
-    (distance_symmetric _ _ _ _ hK value)
-  exact distance_congr (.eqRefl _) sum (.eqRefl _) (.eqRefl _) (distance_symmetric _ _ _ _ hK q)
+      (E*D+M*(D*B*E)) K :=
+  distance_congr (.eqRefl _)
+    (returned_log_derivative S bound t z hs (norm_positive _ one D (le_refl one) hD splitMargin))
+    (.eqRefl _) (.eqRefl _)
+    (distance_symmetric _ _ _ _ hK (quotient_distance
+      (GaussianRationalHornerDerivative.evaluate (returnedPolynomial S bound t) z)
+      (GaussianRationalHornerDerivative.evaluate S z)
+      (evaluate (returnedPolynomial S bound t) z) (evaluate S z) E E D B M K hD hB hK
+      splitMargin margin slope (distance_symmetric _ _ _ _ hK slopeError)
+      (distance_symmetric _ _ _ _ hK value)))
 
 /-- **The logarithmic derivative of the table against the root sum of its split**, from the margin
 `|S(z)| ≥ 1/B` of the table: the error is `2·B·(1 + M·B)·E/K`. -/

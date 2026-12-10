@@ -89,13 +89,10 @@ theorem exponent_length (p l d : PTm n) :
 
 theorem slope_evaluation (p l d w : PTm n) (hd : Γ ⊢[PRAAx] le one d) :
     Γ ⊢[PRAAx] evaluate (slopeTable p l d) w ≐
-      qadd (qmul (quadraticCoefficient p d) w) (linearCoefficient p l d) := by
-  have hA : Γ ⊢[PRAAx] length (appendZero (singleton (quadraticCoefficient p d))) ≐ two :=
-    (append_length _).eqTrans (congrSucc (singleton_length _))
-  have hB : Γ ⊢[PRAAx] length (leftPad (singleton (linearCoefficient p l d)) one) ≐ two :=
-    (pad_length _ one).eqTrans
-      ((congrAdd (.eqRefl one) (singleton_length _)).eqTrans (by ipra_ring))
-  exact (added_evaluation _ _ _ w hA hB).eqTrans
+      qadd (qmul (quadraticCoefficient p d) w) (linearCoefficient p l d) :=
+  (added_evaluation _ _ _ w ((append_length _).eqTrans (congrSucc (singleton_length _)))
+    ((pad_length _ one).eqTrans
+      ((congrAdd (.eqRefl one) (singleton_length _)).eqTrans (by ipra_ring)))).eqTrans
     (qadd_congr
       ((append_evaluation _ w).eqTrans
         (qmul_congr ((singleton_evaluation _ w).eqTrans
@@ -107,14 +104,10 @@ theorem slope_evaluation (p l d w : PTm n) (hd : Γ ⊢[PRAAx] le one d) :
 theorem exponent_evaluation (p l d w : PTm n) (hd : Γ ⊢[PRAAx] le one d) :
     Γ ⊢[PRAAx] evaluate (exponentTable p l d) w ≐
       qadd (qmul (qadd (qmul (quadraticCoefficient p d) w) (linearCoefficient p l d)) w)
-        (constantCoefficient p d) := by
-  have hSlope : Γ ⊢[PRAAx] length (slopeTable p l d) ≐ two := added_length _ _ _
-  have hA : Γ ⊢[PRAAx] length (appendZero (slopeTable p l d)) ≐ succ two :=
-    (append_length _).eqTrans (congrSucc hSlope)
-  have hB : Γ ⊢[PRAAx] length (leftPad (singleton (constantCoefficient p d)) two) ≐ succ two :=
-    (pad_length _ two).eqTrans
-      ((congrAdd (.eqRefl two) (singleton_length _)).eqTrans (by ipra_ring))
-  exact (added_evaluation _ _ _ w hA hB).eqTrans
+        (constantCoefficient p d) :=
+  (added_evaluation _ _ _ w ((append_length _).eqTrans (congrSucc (added_length _ _ _)))
+    ((pad_length _ two).eqTrans
+      ((congrAdd (.eqRefl two) (singleton_length _)).eqTrans (by ipra_ring)))).eqTrans
     (qadd_congr
       ((append_evaluation _ w).eqTrans (qmul_congr (slope_evaluation p l d w hd) (.eqRefl w)))
       ((pad_evaluation _ two w).eqTrans
@@ -155,13 +148,10 @@ of the kernel at `0` is at least `A + 2` in absolute value. -/
 theorem kernel_floor (p l d K j A : PTm n) (hd : Γ ⊢[PRAAx] le one d)
     (hj : Γ ⊢[PRAAx] le j K)
     (large : Γ ⊢[PRAAx] le ((A+two)*(fact j*pw d j)) (pw p j)) :
-    Γ ⊢[PRAAx] lower (evaluate (kernelTable p l d K) qzero) (A+two) one := by
-  have hden : Γ ⊢[PRAAx] le one (fact j*pw d j) :=
-    positive_product _ _ (factorial_positive j) (pw_one_le hd j)
-  have term := original_monomial_lower (Γ := Γ) p d j K hd hj
-  have floor : Γ ⊢[PRAAx] lower (scalarSum (radiusPoint p d) K) (A+two) one :=
-    lower_weaken _ (A+two) one (pw p j) (fact j*pw d j) (le_refl one) hden
-      (le_congr (.eqRefl _) (Common.mul_one_right _).eqSymm large) term
-  exact lower_congr (kernel_center p l d K hd).eqSymm (.eqRefl _) (.eqRefl _) floor
+    Γ ⊢[PRAAx] lower (evaluate (kernelTable p l d K) qzero) (A+two) one :=
+  lower_congr (kernel_center p l d K hd).eqSymm (.eqRefl _) (.eqRefl _)
+    (lower_weaken _ (A+two) one (pw p j) (fact j*pw d j) (le_refl one)
+      (positive_product _ _ (factorial_positive j) (pw_one_le hd j)) (by ipra_le sl large)
+      (original_monomial_lower p d j K hd hj))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerKernel

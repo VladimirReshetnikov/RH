@@ -98,17 +98,14 @@ theorem unit_product (w : PTm n) (hu : Γ ⊢[PRAAx] qnormSq w ≐ fraction one 
 
 /-- A point with `w·w̄ = 1` has absolute value at most `1`. -/
 theorem unit_bounded (w : PTm n) (unit : Γ ⊢[PRAAx] qmul w (point w) ≐ qone) :
-    Γ ⊢[PRAAx] bounded w one one := by
-  have e : Γ ⊢[PRAAx] RationalGaussianEmbedding.embed (qnormSq w) ≐
-      RationalGaussianEmbedding.embed (qnormSq (qone : PTm n)) :=
-    (conjugate_product w).eqSymm.eqTrans
-      (unit.eqTrans
-        ((qmul_one_right qone qone_canonical).eqSymm.eqTrans
-          ((qmul_congr (.eqRefl _) point_one.eqSymm).eqTrans (conjugate_product qone))))
-  have r := RationalGaussianEmbedding.rational_equal_of_embed _ _ e
-  have order : Γ ⊢[PRAAx] rationalLE (qnormSq w) (qnormSq (qone : PTm n)) :=
-    le_congr (.eqRefl _) r (le_refl _)
-  exact RationalArgmin.transitive order
+    Γ ⊢[PRAAx] bounded w one one :=
+  RationalArgmin.transitive
+    (le_congr (.eqRefl _) (RationalGaussianEmbedding.rational_equal_of_embed _ _
+      ((conjugate_product w).eqSymm.eqTrans
+        (unit.eqTrans
+          ((qmul_one_right qone qone_canonical).eqSymm.eqTrans
+            ((qmul_congr (.eqRefl _) point_one.eqSymm).eqTrans (conjugate_product qone))))))
+      (le_refl _))
     (GaussianRationalPowerAlgebra.unit_bounded qone norm_one)
 
 /-! ## Order on the real axis -/
@@ -169,14 +166,11 @@ theorem circle_radius_positive (hd : Γ ⊢[PRAAx] le one d) :
   le_trans (kernel_radius_positive p l d hd) (le_add_right _ _)
 
 theorem four_bounded (hd : Γ ⊢[PRAAx] le one d) :
-    Γ ⊢[PRAAx] bounded (fourPoint : PTm n) (circleRadius p l d) one := by
-  have small : Γ ⊢[PRAAx] le (num 4) (circleRadius p l d) := by
-    have h6 : Γ ⊢[PRAAx] le (num 6) (num 6*d) :=
-      le_congr (Common.mul_one_right (num 6)) (.eqRefl _) (mul_le_mul_left (num 6) hd)
-    exact le_trans (le_trans (le_succ_self (num 4)) (le_succ_self (succ (num 4))))
-      (le_trans h6 (le_trans (le_trans (le_add_left (num 6*d) (num 4*p)) (le_add_right _ l))
-        (le_add_right _ _)))
-  exact bounded_radius_mono_same (le_refl one) small (natural_point_bound (num 4))
+    Γ ⊢[PRAAx] bounded (fourPoint : PTm n) (circleRadius p l d) one :=
+  bounded_radius_mono_same (le_refl one)
+    (by ipra_le 12 * sl hd + 8 * 𝔞 p + 2 * 𝔞 l + 8
+        using (dsimp only [circleRadius, kernelRadius]; ipra_simps; ring))
+    (natural_point_bound (num 4))
 
 /-- The exponent on the unit circle is at most `circleRadius` in absolute value. -/
 theorem exponent_circle_bounded (hd : Γ ⊢[PRAAx] le one d)
@@ -188,9 +182,9 @@ theorem exponent_circle_bounded (hd : Γ ⊢[PRAAx] le one d)
 /-- Twice the real part of the exponent is at most `circleRadius` in absolute value. -/
 theorem real_exponent_bounded (hd : Γ ⊢[PRAAx] le one d)
     (unit : Γ ⊢[PRAAx] qmul w (point w) ≐ qone) :
-    Γ ⊢[PRAAx] bounded (realExponent p l d w) (circleRadius p l d) one := by
+    Γ ⊢[PRAAx] bounded (realExponent p l d w) (circleRadius p l d) one :=
   have hh := exponent_bounded p l d w hd (unit_bounded w unit)
-  exact bound_congr (exponent_real_part p l d w hd unit) (.eqRefl _) (.eqRefl _)
+  bound_congr (exponent_real_part p l d w hd unit) (.eqRefl _) (.eqRefl _)
     (bounded_sum_same _ _ _ _ one (le_refl one) hh (point_bound _ _ one (le_refl one) hh))
 
 /-- **The squared absolute value of the kernel on the unit circle.**
@@ -198,9 +192,9 @@ theorem real_exponent_bounded (hd : Γ ⊢[PRAAx] le one d)
 theorem kernel_circle_square (hd : Γ ⊢[PRAAx] le one d)
     (unit : Γ ⊢[PRAAx] qmul w (point w) ≐ qone) :
     Γ ⊢[PRAAx] distanceBounded (kernelNorm p l d T w)
-      (scalarSum (realExponent p l d w) (circleCutoff p l d T)) one (pw two T) := by
+      (scalarSum (realExponent p l d w) (circleCutoff p l d T)) one (pw two T) :=
   have value := kernel_evaluation (Γ := Γ) p l d (circleCutoff p l d T) w
-  exact distance_congr (qmul_congr value.eqSymm (point_congr value.eqSymm))
+  distance_congr (qmul_congr value.eqSymm (point_congr value.eqSymm))
     (sum_index_congr scalarBody (.eqRefl _) (exponent_real_part p l d w hd unit))
     (.eqRefl _) (.eqRefl _)
     (scalar_sum_square (evaluate (exponentTable p l d) w) (circleRadius p l d) T
@@ -214,17 +208,16 @@ theorem kernel_times_exponential (x : PTm n) (hd : Γ ⊢[PRAAx] le one d)
     Γ ⊢[PRAAx] distanceBounded
       (qmul (kernelNorm p l d T w) (scalarSum x (circleCutoff p l d T)))
       (scalarSum (qadd x (realExponent p l d w)) (circleCutoff p l d T))
-      (circleCap p l d) (pw two T) := by
+      (circleCap p l d) (pw two T) :=
   have hT : Γ ⊢[PRAAx] le one (pw two T) := pw_one_le Common.one_le_two T
-  have sq := kernel_circle_square p l d T w hd unit
-  have cap := GaussianPositiveExponentialMajorant.disk_bound x (circleRadius p l d)
-    (circleCutoff p l d T) hx
-  have first := distance_mul_left_one hT cap sq
-  have second := actual_scalar_product_dyadic x (realExponent p l d w) (circleRadius p l d) T
-    (circle_radius_positive p l d hd) hx (real_exponent_bounded p l d w hd unit)
-  exact distance_congr (qmul_commutative _ _) (.eqRefl _)
-    (by unfold circleCap; ipra_ring) (.eqRefl _)
-    (distance_triangle_same _ _ _ _ _ _ hT first second)
+  distance_congr (qmul_commutative _ _) (.eqRefl _) (by unfold circleCap; ipra_ring) (.eqRefl _)
+    (distance_triangle_same _ _ _ _ _ _ hT
+      (distance_mul_left_one hT
+        (GaussianPositiveExponentialMajorant.disk_bound x (circleRadius p l d)
+          (circleCutoff p l d T) hx)
+        (kernel_circle_square p l d T w hd unit))
+      (actual_scalar_product_dyadic x (realExponent p l d w) (circleRadius p l d) T
+        (circle_radius_positive p l d hd) hx (real_exponent_bounded p l d w hd unit)))
 
 /-! ## The left half circle -/
 
@@ -252,29 +245,29 @@ theorem left_half_general (g : PTm n) (hd : Γ ⊢[PRAAx] le one d)
     (hle : Γ ⊢[PRAAx] rationalLE (fstT g) (fstT (leftExponent p l d w))) :
     Γ ⊢[PRAAx] upper
       (fstT (qmul (kernelNorm p l d T w) (scalarSum g (circleCutoff p l d T))))
-      (fstT (qone : PTm n)) (circleCap p l d) (pw two T) := by
+      (fstT (qone : PTm n)) (circleCap p l d) (pw two T) :=
   let K := circleCutoff p l d T
   let m := leftExponent p l d w
-  have hT : Γ ⊢[PRAAx] le one (pw two T) := pw_one_le Common.one_le_two T
   have em := left_exponent p l d w hd unit
   have hm : Γ ⊢[PRAAx] positive m := left_exponent_positive p l d w hd left
-  have bm : Γ ⊢[PRAAx] bounded m (circleRadius p l d) one :=
-    bound_congr em.eqSymm (.eqRefl _) (.eqRefl _)
-      (bounded_negative _ _ one (le_refl one) (real_exponent_bounded p l d w hd unit))
-  have zero : Γ ⊢[PRAAx] qadd m (realExponent p l d w) ≐ qzero :=
-    (qadd_congr em (.eqRefl _)).eqTrans
-      ((qadd_commutative _ _).eqTrans (add_negative_cancel _))
-  have reading := distance_congr (.eqRefl _)
-    ((sum_index_congr scalarBody (.eqRefl _) zero).eqTrans (scalar_zero_point K))
-    (.eqRefl _) (.eqRefl _) (kernel_times_exponential p l d T w m hd unit bm)
-  have top := upper_of_radius _ _ _ _ (scalar_coordinate_distance _ _ _ _ hT reading)
-  have order := real_product_monotone (kernelNorm p l d T w) (scalarSum g K) (scalarSum m K)
-    (norm_product_positive _) (positive_scalar_sum g K hg) (positive_scalar_sum m K hm)
-    (scalar_sum_monotone g m K hg hm hle)
-  exact upper_order_left
+  upper_order_left
     (fstT (qmul (kernelNorm p l d T w) (scalarSum g K)))
     (fstT (qmul (kernelNorm p l d T w) (scalarSum m K))) (fstT (qone : PTm n))
-    (circleCap p l d) (pw two T) order top
+    (circleCap p l d) (pw two T)
+    (real_product_monotone (kernelNorm p l d T w) (scalarSum g K) (scalarSum m K)
+      (norm_product_positive _) (positive_scalar_sum g K hg) (positive_scalar_sum m K hm)
+      (scalar_sum_monotone g m K hg hm hle))
+    (upper_of_radius _ _ _ _ (scalar_coordinate_distance _ _ _ _ (pw_one_le Common.one_le_two T)
+      (distance_congr (.eqRefl _)
+        ((sum_index_congr scalarBody (.eqRefl _)
+          ((qadd_congr em (.eqRefl _)).eqTrans
+            ((qadd_commutative _ _).eqTrans (add_negative_cancel _)))).eqTrans
+          (scalar_zero_point K))
+        (.eqRefl _) (.eqRefl _)
+        (kernel_times_exponential p l d T w m hd unit
+          (bound_congr em.eqSymm (.eqRefl _) (.eqRefl _)
+            (bounded_negative _ _ one (le_refl one)
+              (real_exponent_bounded p l d w hd unit)))))))
 
 /-- **The kernel on the left half circle.** If `σ = -(w + w̄)` is nonnegative, then for every
 nonnegative real `g ≤ λ·σ + 4`: `|Q(w)|²·S_K(g) ≤ 1 + (3^R + 1)/2^T`. -/
@@ -286,15 +279,13 @@ theorem left_half (g : PTm n) (hd : Γ ⊢[PRAAx] le one d)
       (fstT (qadd (qmul (shiftCoefficient l d) (qnegative (qadd w (point w)))) fourPoint))) :
     Γ ⊢[PRAAx] upper
       (fstT (qmul (kernelNorm p l d T w) (scalarSum g (circleCutoff p l d T))))
-      (fstT (qone : PTm n)) (circleCap p l d) (pw two T) := by
-  have rest : Γ ⊢[PRAAx] positive
-      (qmul (qmul (quadraticCoefficient p d) (plusNorm w)) (qnegative (qadd w (point w)))) :=
-    positive_multiply _ _
-      (positive_multiply _ _ (kappa_positive p d hd) (norm_product_positive _)) left
-  have split := RationalArgmin.transitive
-    (real_le_add _ _ (qadd_canonical _ _) rest)
-    (real_order_of_eq (left_split p l d w hd).eqSymm)
-  exact left_half_general p l d T w g hd unit left hg (RationalArgmin.transitive hle split)
+      (fstT (qone : PTm n)) (circleCap p l d) (pw two T) :=
+  left_half_general p l d T w g hd unit left hg (RationalArgmin.transitive hle
+    (RationalArgmin.transitive
+      (real_le_add _ _ (qadd_canonical _ _)
+        (positive_multiply _ _
+          (positive_multiply _ _ (kappa_positive p d hd) (norm_product_positive _)) left))
+      (real_order_of_eq (left_split p l d w hd).eqSymm)))
 
 /-! ## The right half circle -/
 
@@ -316,21 +307,18 @@ theorem right_half_general (B : PTm n) (hd : Γ ⊢[PRAAx] le one d)
     (hle : Γ ⊢[PRAAx] rationalLE (fstT (quadratic p l d (qadd w (point w)))) (fstT B)) :
     Γ ⊢[PRAAx] upper
       (fstT (qmul (kernelNorm p l d T w) (scalarSum fourPoint (circleCutoff p l d T))))
-      (fstT (scalarSum B (circleCutoff p l d T))) (circleCap p l d) (pw two T) := by
+      (fstT (scalarSum B (circleCutoff p l d T))) (circleCap p l d) (pw two T) :=
   let K := circleCutoff p l d T
   let A := quadratic p l d (qadd w (point w))
-  have hT : Γ ⊢[PRAAx] le one (pw two T) := pw_one_le Common.one_le_two T
-  have hA : Γ ⊢[PRAAx] positive A := quadratic_positive p l d w hd right
-  have sum : Γ ⊢[PRAAx] qadd fourPoint (realExponent p l d w) ≐ A :=
-    qadd_qsub_cancel A fourPoint (qmul_canonical _ _)
-  have reading := distance_congr (.eqRefl _) (sum_index_congr scalarBody (.eqRefl _) sum)
-    (.eqRefl _) (.eqRefl _)
-    (kernel_times_exponential p l d T w fourPoint hd unit (four_bounded p l d hd))
-  have top := upper_of_radius _ _ _ _ (scalar_coordinate_distance _ _ _ _ hT reading)
-  exact upper_order_right
+  upper_order_right
     (fstT (qmul (kernelNorm p l d T w) (scalarSum fourPoint K)))
-    (fstT (scalarSum A K)) (fstT (scalarSum B K)) (circleCap p l d) (pw two T) top
-    (scalar_sum_monotone A B K hA hB hle)
+    (fstT (scalarSum A K)) (fstT (scalarSum B K)) (circleCap p l d) (pw two T)
+    (upper_of_radius _ _ _ _ (scalar_coordinate_distance _ _ _ _ (pw_one_le Common.one_le_two T)
+      (distance_congr (.eqRefl _)
+        (sum_index_congr scalarBody (.eqRefl _) (qadd_qsub_cancel A fourPoint (qmul_canonical _ _)))
+        (.eqRefl _) (.eqRefl _)
+        (kernel_times_exponential p l d T w fourPoint hd unit (four_bounded p l d hd)))))
+    (scalar_sum_monotone A B K (quadratic_positive p l d w hd right) hB hle)
 
 /-- **The kernel on the right half circle.** If `s = w + w̄` is nonnegative, then for every
 nonnegative real `B ≥ (4·κ + λ)·s`: `|Q(w)|²·S_K(4) ≤ S_K(B) + (3^R + 1)/2^T`. -/
@@ -342,15 +330,14 @@ theorem right_half (B : PTm n) (hd : Γ ⊢[PRAAx] le one d)
       (fstT (qmul (farCoefficient p l d) (qadd w (point w)))) (fstT B)) :
     Γ ⊢[PRAAx] upper
       (fstT (qmul (kernelNorm p l d T w) (scalarSum fourPoint (circleCutoff p l d T))))
-      (fstT (scalarSum B (circleCutoff p l d T))) (circleCap p l d) (pw two T) := by
-  have rest : Γ ⊢[PRAAx] positive
-      (qmul (qmul (quadraticCoefficient p d) (minusNorm w)) (qadd w (point w))) :=
-    positive_multiply _ _
-      (positive_multiply _ _ (kappa_positive p d hd) (norm_product_positive _)) right
-  have split := RationalArgmin.transitive
-    (real_le_add _ _ (qmul_canonical _ _) rest)
-    (real_order_of_eq (right_split p l d w hd unit).eqSymm)
-  exact right_half_general p l d T w B hd unit right hB (RationalArgmin.transitive split hle)
+      (fstT (scalarSum B (circleCutoff p l d T))) (circleCap p l d) (pw two T) :=
+  right_half_general p l d T w B hd unit right hB (RationalArgmin.transitive
+    (RationalArgmin.transitive
+      (real_le_add _ _ (qmul_canonical _ _)
+        (positive_multiply _ _
+          (positive_multiply _ _ (kappa_positive p d hd) (norm_product_positive _)) right))
+      (real_order_of_eq (right_split p l d w hd unit).eqSymm))
+    hle)
 
 end Circle
 

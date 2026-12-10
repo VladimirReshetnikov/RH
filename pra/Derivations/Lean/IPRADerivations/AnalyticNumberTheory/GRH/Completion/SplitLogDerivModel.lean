@@ -98,13 +98,12 @@ theorem model_window (m : PTm n) (z : PTm (n+1)) (Cu Ct Ru Rt Pw εu εt εw D :
     (hD : Γ ⊢[PRAAx] le one D)
     (hu : Γ ⊢[PRAAx] rootSumClose m z Cu Ru εu D) (ht : Γ ⊢[PRAAx] rootSumClose m z Ct Rt εt D)
     (hw : Γ ⊢[PRAAx] tablesWindow m z Cu Ct Pw εw D) :
-    Γ ⊢[PRAAx] modelWindow m z Ru Rt Pw (εu+εt+εw) D := by
-  refine .allI (.impI ?_)
-  have nu := Prf.impE hu.allOpen.wk Prf.hyp0
-  have nt := Prf.impE ht.allOpen.wk Prf.hyp0
-  have nw := Prf.impE hw.allOpen.wk Prf.hyp0
-  simpa only [Syn.shift, PTm.subst_add] using
-    model_node _ _ _ _ _ _ _ _ _ _ (Order.shift_one_le hD).wk nu nt nw
+    Γ ⊢[PRAAx] modelWindow m z Ru Rt Pw (εu+εt+εw) D :=
+  .allI (.impI (by
+    simpa only [Syn.shift, PTm.subst_add] using
+      model_node _ _ _ _ _ _ _ _ _ _ (Order.shift_one_le hD).wk
+        (Prf.impE hu.allOpen.wk Prf.hyp0) (Prf.impE ht.allOpen.wk Prf.hyp0)
+        (Prf.impE hw.allOpen.wk Prf.hyp0)))
 
 /-- The node with index `var 0` of the horizontal side with first abscissa index `a` and ordinate
 index `b`. -/

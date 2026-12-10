@@ -72,21 +72,17 @@ theorem budgeted_log_derivative (S bound t z ρ p B M : PTm n)
     Γ ⊢[PRAAx] distanceBounded
       (quotient (GaussianRationalHornerDerivative.evaluate S z) (evaluate S z))
       (rootSum (returnedRoots S bound t) (length (returnedRoots S bound t)) z)
-      (two*B+M*(two*B*B)) (unit p) := by
+      (two*B+M*(two*B*B)) (unit p) :=
   have hden := error_denominator_positive (Γ := Γ) S bound t
   have hunit := unit_positive (Γ := Γ) p
-  have value : Γ ⊢[PRAAx] distanceBounded (evaluate S z)
-      (evaluate (returnedPolynomial S bound t) z) one (unit p) :=
-    distance_radius_mono _ _ _ _ _ _ hden hunit budget
-      (buffer_error S bound t z (succ ρ) hlen hs (Common.one_le_succ ρ)
-        (bounded_radius_mono_one (le_succ_self ρ) hz))
-  have slopeError : Γ ⊢[PRAAx] distanceBounded (GaussianRationalHornerDerivative.evaluate S z)
-      (GaussianRationalHornerDerivative.evaluate (returnedPolynomial S bound t) z) one (unit p) :=
-    distance_radius_mono _ _ _ _ _ _ hden hunit budget
-      (buffer_derivative_error S bound t z ρ hlen hs hz)
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-    (split_log_derivative S bound t z B M one (unit p) hs hB hunit value slopeError margin slope
-      (le_congr (by ipra_ring) (.eqRefl _) small))
+  distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
+    (split_log_derivative S bound t z B M one (unit p) hs hB hunit
+      (distance_radius_mono _ _ _ _ _ _ hden hunit budget
+        (buffer_error S bound t z (succ ρ) hlen hs (Common.one_le_succ ρ)
+          (bounded_radius_mono_one (le_succ_self ρ) hz)))
+      (distance_radius_mono _ _ _ _ _ _ hden hunit budget
+        (buffer_derivative_error S bound t z ρ hlen hs hz))
+      margin slope (by ipra_le sl small))
 
 /-- **A nonprincipal table against its split.** For the character with ordinal `b` modulo `q`, the
 table `S` at level `J` and stage `k + 1`, and the root list `R` of its split: at `|z| ≤ anchor J`
@@ -111,11 +107,10 @@ theorem nonprincipal_log_derivative (q b J k z B M : PTm n)
       (quotient (GaussianRationalHornerDerivative.evaluate S z) (evaluate S z))
       (rootSum R (length R) z) (two*B+M*(two*B*B)) (unit (succ k)) := by
   intro T S R
-  have htag : Γ ⊢[PRAAx] GaussianTaylorSplitCore.status S (horizon q J (succ k)) ≐ one :=
-    (GaussianTaylorSplitCore.returned_status S (horizon q J (succ k)) (splitStage q J k)).eqSymm.eqTrans
-      hs
   exact budgeted_log_derivative S (horizon q J (succ k)) (splitStage q J k) z (anchor J) (succ k) B M
-    (NonprincipalExponentTaylorSplit.source_length _ _ _ _ _) htag
+    (NonprincipalExponentTaylorSplit.source_length _ _ _ _ _)
+    ((GaussianTaylorSplitCore.returned_status S (horizon q J (succ k))
+      (splitStage q J k)).eqSymm.eqTrans hs)
     (RetainedTaylorSplitValueError.scheduled_budget q b J k hq hb hs) hz hB margin slope small
 
 /-- **The principal table against its split.** For the table `S = source q J (k+1)` and the root
@@ -134,11 +129,10 @@ theorem principal_log_derivative (q J k z B M : PTm n)
       (quotient (GaussianRationalHornerDerivative.evaluate S z) (evaluate S z))
       (rootSum R (length R) z) (two*B+M*(two*B*B)) (unit (succ k)) := by
   intro S R
-  have htag : Γ ⊢[PRAAx] GaussianTaylorSplitCore.status S (horizon q J (succ k)) ≐ one :=
-    (GaussianTaylorSplitCore.returned_status S (horizon q J (succ k)) (splitStage q J k)).eqSymm.eqTrans
-      hs
   exact budgeted_log_derivative S (horizon q J (succ k)) (splitStage q J k) z (anchor J) (succ k) B M
-    (PrincipalTaylorSplit.source_length _ _ _) htag
+    (PrincipalTaylorSplit.source_length _ _ _)
+    ((GaussianTaylorSplitCore.returned_status S (horizon q J (succ k))
+      (splitStage q J k)).eqSymm.eqTrans hs)
     (PrincipalTaylorSplitValueError.split_budget q J k hs) hz hB margin slope small
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SplitLogDerivScheduled

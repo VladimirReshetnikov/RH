@@ -50,52 +50,48 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 
 /-- **The sum of a Gaussian rational and its conjugate is real.** -/
-theorem trace_axis (w : PTm n) : Γ ⊢[PRAAx] axis (qadd w (point w)) := by
+theorem trace_axis (w : PTm n) : Γ ⊢[PRAAx] axis (qadd w (point w)) :=
   let a := rawGaussian w
   let E := rawDen w
   have hE := raw_den_positive (Γ := Γ) w
   let r := RationalIntegerNormalization.normalize (ComplexLogarithmRemainder.re (add a (conjugate a))) E
-  have hr := RationalIntegerNormalization.normalize_preserves_value (Γ := Γ)
-    (ComplexLogarithmRemainder.re (add a (conjugate a))) E hE
-  have lhs := qadd_represents w (point w) a (conjugate a) E hE (raw_represents w)
-    (point_represents w a E hE (raw_represents w))
-  have rhs := embed_from_representation (Γ := Γ) r _ E hr
-  have e : Γ ⊢[PRAAx] qadd w (point w) ≐ embed r := by
-    apply canonical_unique _ _ _ _ (qadd_canonical _ _) (embed_canonical r) hE (hrv := rhs)
-    apply represents_congr (.eqRefl _) (hAB := .eqRefl _) (h := lhs)
-    apply equal_of_values <;>
-      simp only [re_add, im_add, re_conjugate, im_conjugate, native, eval_re_code, eval_im_code,
-        ZT.toZ_ofNat] <;>
-      ipra_simps <;> ring
-  exact axis_congr e.eqSymm (embed_axis r)
+  axis_congr
+    (canonical_unique _ _ _ _ (qadd_canonical _ _) (embed_canonical r) hE
+      (represents_congr (.eqRefl _) (hAB := .eqRefl _)
+        (h := qadd_represents w (point w) a (conjugate a) E hE (raw_represents w)
+          (point_represents w a E hE (raw_represents w)))
+        (by
+          apply equal_of_values <;>
+            simp only [re_add, im_add, re_conjugate, im_conjugate, native, eval_re_code,
+              eval_im_code, ZT.toZ_ofNat] <;>
+            ipra_simps <;> ring))
+      (hrv := embed_from_representation (Γ := Γ) r _ E
+        (RationalIntegerNormalization.normalize_preserves_value
+          (ComplexLogarithmRemainder.re (add a (conjugate a))) E hE))).eqSymm
+    (embed_axis r)
 
 /-- A rational code whose numerator is not positive has a nonnegative negative. -/
 theorem negative_sign (a : PTm n)
     (h : Γ ⊢[PRAAx] le (numeratorOf a).pos (numeratorOf a).neg) :
-    Γ ⊢[PRAAx] sign (RationalArithmetic.negative a) := by
-  have rep := RationalRepresentations.represents_negative a (numeratorOf a) (denominatorOf a)
-    (RationalRepresentations.represents_self (Γ := Γ) a)
-  apply GaussianRationalL1.nonnegative_of_representation _
+    Γ ⊢[PRAAx] sign (RationalArithmetic.negative a) :=
+  GaussianRationalL1.nonnegative_of_representation _
     (monus (numeratorOf a).neg (numeratorOf a).pos) (denominatorOf a)
     (RationalArgmin.denominator_positive a)
-  apply GaussianRationalHorner.scalar_congr (.eqRefl _) _ (.eqRefl _) rep
-  have e := natEq (eq_add_of_le h)
-  apply ZT.derive
-  simp only [ZT.toZ_neg, ZT.toZ_ofNat]
-  simp only [ZT.toZ]
-  ipra_simps
-  linear_combination e
+    (GaussianRationalHorner.scalar_congr (.eqRefl _)
+      (by apply ZT.derive; simp only [ZT.toZ_neg, ZT.toZ_ofNat]; ipra_lc [ZT.toZ] (natEq (eq_add_of_le h)))
+      (.eqRefl _) (RationalRepresentations.represents_negative a (numeratorOf a) (denominatorOf a)
+        (RationalRepresentations.represents_self a)))
 
 /-- **The two halves.** `w + w̄` is nonnegative or its negative is nonnegative. -/
 theorem half_circle_cases (w : PTm n) :
-    Γ ⊢[PRAAx] positive (qadd w (point w)) ⋎ positive (qnegative (qadd w (point w))) := by
+    Γ ⊢[PRAAx] positive (qadd w (point w)) ⋎ positive (qnegative (qadd w (point w))) :=
   let s := qadd w (point w)
-  have ax : Γ ⊢[PRAAx] axis s := trace_axis w
-  refine .orE (le_total (numeratorOf (fstT s)).neg (numeratorOf (fstT s)).pos) ?_ ?_
-  · exact .orI₁ (.andI ax.wk Prf.hyp0)
-  · refine .orI₂ (.andI (axis_negative s ax.wk) ?_)
-    exact GaussianPositiveRealArithmetic.sign_congr (fst_pair _ _).eqSymm
-      (negative_sign (fstT s) Prf.hyp0)
+  have ax := trace_axis (Γ := Γ) w
+  .orE (le_total (numeratorOf (fstT s)).neg (numeratorOf (fstT s)).pos)
+    (.orI₁ (.andI ax.wk Prf.hyp0))
+    (.orI₂ (.andI (axis_negative s ax.wk)
+      (GaussianPositiveRealArithmetic.sign_congr (fst_pair _ _).eqSymm
+        (negative_sign (fstT s) Prf.hyp0))))
 
 /-- **The real part of the displacement from the pole.** For `z = c + w/X`:
 `(z - c) + conj(z - c) = (1/X)·(w + w̄)`. -/
@@ -103,23 +99,19 @@ theorem displacement_real_part (J X w : PTm n) (hX : Γ ⊢[PRAAx] le one X) :
     Γ ⊢[PRAAx]
       qadd (qsub (circlePoint J X w) (centeredVertex J one zero one zero))
         (point (qsub (circlePoint J X w) (centeredVertex J one zero one zero))) ≐
-      qmul (radiusPoint one X) (qadd w (point w)) := by
-  let t := qmul (radiusPoint one X) w
-  have step : Γ ⊢[PRAAx]
-      qsub (circlePoint J X w) (centeredVertex J one zero one zero) ≐ t :=
-    qadd_sub_cancel _ t (qmul_canonical _ _)
+      qmul (radiusPoint one X) (qadd w (point w)) :=
   let T : Rep Γ := (Rep.fraction one X hX).times (Rep.raw w)
-  let L : Rep Γ := T.plus T.bar
-  let R : Rep Γ := (Rep.fraction one X hX).times ((Rep.raw w).plus (Rep.raw w).bar)
-  have e : Γ ⊢[PRAAx] L.q ≐ R.q := by
-    apply Rep.equal L R (qadd_canonical _ _) (qmul_canonical _ _)
-    apply equal_of_values <;>
-      simp only [L, R, T, Rep.raw, Rep.times, Rep.plus, Rep.bar, Rep.fraction, re_add, im_add,
-        re_mul, im_mul, re_scale, im_scale, re_conjugate, im_conjugate,
-        GaussianDominantPairAlgebra.radiusNumerator, eval_re_code, eval_im_code,
-        ZT.toZ_ofNat] <;>
-      ipra_simps <;> ring
-  exact (qadd_congr step (GaussianRationalConjugation.point_congr step)).eqTrans e
+  have step := qadd_sub_cancel (Γ := Γ) (centeredVertex J one zero one zero)
+    (qmul (radiusPoint one X) w) (qmul_canonical _ _)
+  (qadd_congr step (GaussianRationalConjugation.point_congr step)).eqTrans
+    (Rep.equal (T.plus T.bar) ((Rep.fraction one X hX).times ((Rep.raw w).plus (Rep.raw w).bar))
+      (qadd_canonical _ _) (qmul_canonical _ _) (by
+        apply equal_of_values <;>
+          simp only [T, Rep.raw, Rep.times, Rep.plus, Rep.bar, Rep.fraction, re_add, im_add,
+            re_mul, im_mul, re_scale, im_scale, re_conjugate, im_conjugate,
+            GaussianDominantPairAlgebra.radiusNumerator, eval_re_code, eval_im_code,
+            ZT.toZ_ofNat] <;>
+          ipra_simps <;> ring))
 
 /-- **The hypotheses of the two bounds at a point of the unit circle.** -/
 theorem kernel_circle_cases (w : PTm n)

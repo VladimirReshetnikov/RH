@@ -95,11 +95,10 @@ theorem nonprincipal_root_sum_close (m : PTm n) (z : PTm (n+1)) (q b J k B M : P
       (two*B+M*(two*B*B)) (unit (succ k)) := by
   intro T
   let S := NonprincipalExponentTaylorSplit.source (sndT T) q (fstT T) J (succ k)
-  have htag : Γ ⊢[PRAAx] GaussianTaylorSplitCore.status S (horizon q J (succ k)) ≐ one :=
-    (GaussianTaylorSplitCore.returned_status S (horizon q J (succ k)) (splitStage q J k)).eqSymm.eqTrans
-      hs
   exact root_sum_close_of_nodes m z S (horizon q J (succ k)) (splitStage q J k) (anchor J) (succ k)
-    B M (NonprincipalExponentTaylorSplit.source_length _ _ _ _ _) htag
+    B M (NonprincipalExponentTaylorSplit.source_length _ _ _ _ _)
+    ((GaussianTaylorSplitCore.returned_status S (horizon q J (succ k))
+      (splitStage q J k)).eqSymm.eqTrans hs)
     (RetainedTaylorSplitValueError.scheduled_budget q b J k hq hb hs) hB small nodes
 
 /-- The principal table against the root list of its split at the nodes of a side. -/
@@ -108,13 +107,12 @@ theorem principal_root_sum_close (m : PTm n) (z : PTm (n+1)) (q J k B M : PTm n)
     (hB : Γ ⊢[PRAAx] le one B) (small : Γ ⊢[PRAAx] le (two*B) (unit (succ k)))
     (nodes : Γ ⊢[PRAAx] nodeData m z (PrincipalTaylorSplit.source q J (succ k)) (anchor J) B M) :
     Γ ⊢[PRAAx] rootSumClose m z (PrincipalTaylorSplit.source q J (succ k))
-      (PrincipalTaylorSplit.roots q J k) (two*B+M*(two*B*B)) (unit (succ k)) := by
+      (PrincipalTaylorSplit.roots q J k) (two*B+M*(two*B*B)) (unit (succ k)) :=
   let S := PrincipalTaylorSplit.source q J (succ k)
-  have htag : Γ ⊢[PRAAx] GaussianTaylorSplitCore.status S (horizon q J (succ k)) ≐ one :=
-    (GaussianTaylorSplitCore.returned_status S (horizon q J (succ k)) (splitStage q J k)).eqSymm.eqTrans
-      hs
-  exact root_sum_close_of_nodes m z S (horizon q J (succ k)) (splitStage q J k) (anchor J) (succ k)
-    B M (PrincipalTaylorSplit.source_length _ _ _) htag
+  root_sum_close_of_nodes m z S (horizon q J (succ k)) (splitStage q J k) (anchor J) (succ k)
+    B M (PrincipalTaylorSplit.source_length _ _ _)
+    ((GaussianTaylorSplitCore.returned_status S (horizon q J (succ k))
+      (splitStage q J k)).eqSymm.eqTrans hs)
     (PrincipalTaylorSplitValueError.split_budget q J k hs) hB small nodes
 
 /-- **The horizontal node agreement of the contour pole test from the node data of two tables.**
