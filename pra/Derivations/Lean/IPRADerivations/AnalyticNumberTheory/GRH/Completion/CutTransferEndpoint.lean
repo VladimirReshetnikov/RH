@@ -72,10 +72,7 @@ theorem tables_close_of_disk (n₀ y q k' e F : PTm n)
       (PrincipalTaylorSplit.source q (reportJT q y) (succ k')) (anchor (reportJT q y)) e F) :
     TablesClose Γ n₀ y q k' e F := by
   have pos := crossed_root_position n₀ y q hn₀ hq
-  have h : rootContext Γ n₀ y q ⊢[PRAAx] (closeOnDisk
-      (PrincipalTaylorSplit.source q (reportJT q y) (succ (pinnedStage n₀ y q)))
-      (PrincipalTaylorSplit.source q (reportJT q y) (succ k')) (anchor (reportJT q y)) e F).shift :=
-    (Prf.shift close).wk.wk.wk
+  have h : rootContext Γ n₀ y q ⊢[PRAAx] _ := (Prf.shift close).wk.wk.wk
   have h' : rootContext Γ n₀ y q ⊢[PRAAx] closeOnDisk
       (PrincipalTaylorSplit.source (Syn.shift q) (Syn.shift (reportJT q y))
         (succ (reportSplitStage (Syn.shift q) (Syn.shift (reportJT q y)) (Syn.shift (reportLT n₀)))))

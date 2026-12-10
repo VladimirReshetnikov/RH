@@ -63,7 +63,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
+open GaussianCoefficientNameBounds (unit subst_unit)
 open GaussianRationalHorner (canonical evaluate)
 open GaussianRationalMetric (qsub qnormSq squaredTolerance bounded distanceBounded)
 open GaussianRationalLowerBounds (lower)
@@ -76,7 +76,6 @@ open PrincipalScheduledRootResidual (principal_roots_canonical)
 open CountedDiskPrincipalSplitCenter (report_split_success)
 open CountedDiskPrincipalSplitChart (reportSplitStage)
 open QuarticTaylorCoefficientProgram (anchor)
-open RetainedCrossedRootBin (realCut)
 open RetainedHorizontalContourGeometry (centered subst_centered)
 open RetainedInteriorKernelCoordinates (rootAbscissa centered_root_coordinates)
 open RetainedInteriorRootSquare (strictInterior realPositive realNegative imagPositive imagNegative)
@@ -134,40 +133,18 @@ theorem apart_of_high_cut (J T S X U R' a G x d p m r : PTm n)
     (low : Γ ⊢[PRAAx] lt (S*m) (U*d+S*p)) (high : Γ ⊢[PRAAx] lt (S*p) (U*d+S*m))
     (excl : Γ ⊢[PRAAx] highCut J T S X U R' a G) :
     Γ ⊢[PRAAx] factorsApart R' r a G := by
-  refine .allI (.impI ?_)
-  let s (t : PTm n) : PTm (n+1) := Syn.shift t
-  let ρ : PTm (n+1) := entry (s R') (var 0)
-  let live : Fm PTm (n+1) := lt (var 0) (length (s R'))
-  have hd' : Γ.map Fm.shift ⊢[PRAAx] le one (s d) := Order.shift_one_le hd
-  have hG' : Γ.map Fm.shift ⊢[PRAAx] le one (s G) := Order.shift_one_le hG
-  have node' : Γ.map Fm.shift ⊢[PRAAx] centered (s J) (s x) (s d) (s p) (s m) ≐ s r := by
-    simpa only [s, Fm.shift, Syn.shift, Fm.subst_eq, subst_centered] using node.shift
-  have cut' : Γ.map Fm.shift ⊢[PRAAx] lt ((num 8*s T+one)*s d) ((num 16*s T)*s x) := by
-    simpa only [s, Fm.shift, Syn.shift, subst_lt, PTm.subst_mul, PTm.subst_add, PTm.subst_num,
-      PTm.subst_succ, PTm.subst_zero, one] using cut.shift
-  have left' : Γ.map Fm.shift ⊢[PRAAx] lt (s X*s d) (s S*s x) := by
-    simpa only [s, Fm.shift, Syn.shift, subst_lt, PTm.subst_mul] using left.shift
-  have right' : Γ.map Fm.shift ⊢[PRAAx] lt (s x) (two*s d) := by
-    simpa only [s, Fm.shift, Syn.shift, subst_lt, PTm.subst_mul, PTm.subst_succ, PTm.subst_zero,
-      two, one] using right.shift
-  have low' : Γ.map Fm.shift ⊢[PRAAx] lt (s S*s m) (s U*s d+s S*s p) := by
-    simpa only [s, Fm.shift, Syn.shift, subst_lt, PTm.subst_mul, PTm.subst_add] using low.shift
-  have high' : Γ.map Fm.shift ⊢[PRAAx] lt (s S*s p) (s U*s d+s S*s m) := by
-    simpa only [s, Fm.shift, Syn.shift, subst_lt, PTm.subst_mul, PTm.subst_add] using high.shift
-  refine (RationalArgmin.total (squaredTolerance (s a) (s G)) (qnormSq (qsub (s r) ρ))).orE
-    Prf.hyp0 ?_
-  have near : bounded (qsub (s r) ρ) (s a) (s G) :: live :: Γ.map Fm.shift ⊢[PRAAx]
-      bounded (qsub (centered (s J) (s x) (s d) (s p) (s m)) ρ) (s a) (s G) :=
-    distance_congr node'.eqSymm.wk.wk (.eqRefl ρ) (.eqRefl _) (.eqRefl _)
-      (Prf.hyp0 (φ := distanceBounded (s r) ρ (s a) (s G)))
-  have region := near_root_region (s J) (s T) (s S) (s X) (s U) (s x) (s d) (s p) (s m) ρ (s a)
-    (s G) hd'.wk.wk hG'.wk.wk cut'.wk.wk left'.wk.wk right'.wk.wk low'.wk.wk high'.wk.wk near
-  have body : bounded (qsub (s r) ρ) (s a) (s G) :: live :: Γ.map Fm.shift ⊢[PRAAx] _ :=
-    excl.allOpen.wk.wk
-  have alive : bounded (qsub (s r) ρ) (s a) (s G) :: live :: Γ.map Fm.shift ⊢[PRAAx] live :=
-    Prf.hyp1
+  unfold factorsApart
+  ipra_enter [alive] with [hd, hG, node, cut, left, right, low, high]
+    using [subst_centered, PTm.subst_num]
+  let ρ := entry (Syn.shift R') (var 0)
+  refine (RationalArgmin.total (squaredTolerance (Syn.shift a) (Syn.shift G))
+    (qnormSq (qsub (Syn.shift r) ρ))).orE Prf.hyp0 ?_
+  have region := near_root_region (Syn.shift J) (Syn.shift T) (Syn.shift S) (Syn.shift X)
+    (Syn.shift U) (Syn.shift x) (Syn.shift d) (Syn.shift p) (Syn.shift m) ρ (Syn.shift a)
+    (Syn.shift G) hd.wk hG.wk cut.wk left.wk right.wk low.wk high.wk
+    (distance_congr node.eqSymm.wk (.eqRefl _) (.eqRefl _) (.eqRefl _) Prf.hyp0)
   exact le_lt_absurd _
-    (((((body.impE alive).impE region.andE₁).impE region.andE₂.andE₁).impE
+    (((((excl.allOpen.wk.wk.impE alive.wk).impE region.andE₁).impE region.andE₂.andE₁).impE
       region.andE₂.andE₂.andE₁).impE region.andE₂.andE₂.andE₂.andE₁)
     region.andE₂.andE₂.andE₂.andE₂
 
@@ -197,20 +174,18 @@ theorem principal_crossed_root_absurd (q J L k' S X U R i a G e F m D : PTm n) (
   subst hR
   let k := reportSplitStage q J L
   let r := entry (principalRoots q J L) i
-  have hs : Γ ⊢[PRAAx] PrincipalTaylorSplit.status q J k ≐ one := report_split_success q J L hq hL
   have hc : Γ ⊢[PRAAx] canonical r :=
     canonical_coefficient_at _ i (principal_roots_canonical q J L hq hL) live
   have coords := interior_coordinates J S X U r hS hi
-  have apart : Γ ⊢[PRAAx] factorsApart (PrincipalTaylorSplit.roots q J k') r a G :=
-    apart_of_high_cut J L S X U _ a G (rootAbscissa J r) (rawDen r) (imagPositive r)
-      (imagNegative r) r (raw_den_positive r) hG (centered_root_coordinates J S X U r hS hi hc)
-      bad coords.andE₁ coords.andE₂.andE₁ coords.andE₂.andE₂.andE₁ coords.andE₂.andE₂.andE₂ excl
-  have resid : Γ ⊢[PRAAx] bounded (evaluate (PrincipalTaylorSplit.source q J (succ k)) r) one
-      (unit (two*succ k)) :=
-    principal_root_residual q J k i hs live (interior_root_position J S X U r hS hX hU hc hit hi)
   exact transfer_at_root (PrincipalTaylorSplit.source q J (succ k))
     (PrincipalTaylorSplit.source q J (succ k')) r e F (unit (two*succ k)) m D φ hF
-    (unit_positive _) hD close resid (low.impE apart) size
+    (by ipra_pos) hD close
+    (principal_root_residual q J k i (report_split_success q J L hq hL) live
+      (interior_root_position J S X U r hS hX hU hc hit hi))
+    (low.impE (apart_of_high_cut J L S X U _ a G (rootAbscissa J r) (rawDen r) (imagPositive r)
+      (imagNegative r) r (raw_den_positive r) hG (centered_root_coordinates J S X U r hS hi hc)
+      bad coords.andE₁ coords.andE₂.andE₁ coords.andE₂.andE₂.andE₁ coords.andE₂.andE₂.andE₂ excl))
+    size
 
 /-! ### The report rectangle -/
 
@@ -275,27 +250,20 @@ theorem context_guards (n₀ y q : PTm n)
       (le (Syn.shift (rectS n₀ y q)) (num 4*Syn.shift (rectX n₀ y q)) ⋏
         le (Syn.shift (rectU n₀ y q))
           (Syn.shift (rectS n₀ y q)*succ (Syn.shift (reportJT q y)))))) := by
-  have clock := report_length_paid (Γ := Γ) n₀ hn₀
   have geometry := rect_geometry n₀ y q hn₀ hq
-  have positive : rootContext Γ n₀ y q ⊢[PRAAx] le one (Syn.shift q) :=
-    (Order.shift_one_le hq).wk.wk.wk
   have large : rootContext Γ n₀ y q ⊢[PRAAx] le (num 8) (Syn.shift (reportLT n₀)) := by
-    have h : rootContext Γ n₀ y q ⊢[PRAAx] (le (num 8) (reportLT n₀)).shift := clock.shift.wk.wk.wk
+    have h : rootContext Γ n₀ y q ⊢[PRAAx] _ := (report_length_paid (Γ := Γ) n₀ hn₀).shift.wk.wk.wk
     simpa only [Fm.shift, Syn.shift, subst_le, PTm.subst_num] using h
-  have hS : rootContext Γ n₀ y q ⊢[PRAAx] le one (Syn.shift (rectS n₀ y q)) :=
-    (Order.shift_one_le geometry.andE₁).wk.wk.wk
   have hX : rootContext Γ n₀ y q ⊢[PRAAx]
       le (Syn.shift (rectS n₀ y q)) (num 4*Syn.shift (rectX n₀ y q)) := by
-    have h : rootContext Γ n₀ y q ⊢[PRAAx] (le (rectS n₀ y q) (num 4*rectX n₀ y q)).shift :=
-      geometry.andE₂.andE₁.shift.wk.wk.wk
+    have h : rootContext Γ n₀ y q ⊢[PRAAx] _ := geometry.andE₂.andE₁.shift.wk.wk.wk
     simpa only [Fm.shift, Syn.shift, subst_le, PTm.subst_mul, PTm.subst_num] using h
   have hU : rootContext Γ n₀ y q ⊢[PRAAx]
       le (Syn.shift (rectU n₀ y q)) (Syn.shift (rectS n₀ y q)*succ (Syn.shift (reportJT q y))) := by
-    have h : rootContext Γ n₀ y q ⊢[PRAAx]
-        (le (rectU n₀ y q) (rectS n₀ y q*succ (reportJT q y))).shift :=
-      geometry.andE₂.andE₂.shift.wk.wk.wk
+    have h : rootContext Γ n₀ y q ⊢[PRAAx] _ := geometry.andE₂.andE₂.shift.wk.wk.wk
     simpa only [Fm.shift, Syn.shift, subst_le, PTm.subst_mul, PTm.subst_succ] using h
-  exact .andI positive (.andI large (.andI hS (.andI hX hU)))
+  exact .andI (Order.shift_one_le hq).wk.wk.wk
+    (.andI large (.andI (Order.shift_one_le geometry.andE₁).wk.wk.wk (.andI hX hU)))
 
 /-- A canonical root of the principal split in a rectangle is in the disk of the anchor. -/
 theorem principal_root_position (q J L S X U R i : PTm n)
@@ -335,27 +303,19 @@ theorem cut_transfer (n₀ y q k' a G e F m D : PTm n)
     (size : SizeRoom Γ n₀ y q e F m D) :
     RootExclusion Γ n₀ y q := by
   have g := context_guards n₀ y q hn₀ hq
-  have hG' : rootContext Γ n₀ y q ⊢[PRAAx] le one (Syn.shift G) := (Order.shift_one_le hG).wk.wk.wk
-  have hF' : rootContext Γ n₀ y q ⊢[PRAAx] le one (Syn.shift F) := (Order.shift_one_le hF).wk.wk.wk
-  have hD' : rootContext Γ n₀ y q ⊢[PRAAx] le one (Syn.shift D) := (Order.shift_one_le hD).wk.wk.wk
   have excl' : rootContext Γ n₀ y q ⊢[PRAAx] highCut (Syn.shift (reportJT q y))
       (Syn.shift (reportLT n₀)) (Syn.shift (rectS n₀ y q)) (Syn.shift (rectX n₀ y q))
       (Syn.shift (rectU n₀ y q))
       (PrincipalTaylorSplit.roots (Syn.shift q) (Syn.shift (reportJT q y)) (Syn.shift k'))
       (Syn.shift a) (Syn.shift G) := by
-    have h : rootContext Γ n₀ y q ⊢[PRAAx] (highCut (reportJT q y) (reportLT n₀) (rectS n₀ y q)
-        (rectX n₀ y q) (rectU n₀ y q) (PrincipalTaylorSplit.roots q (reportJT q y) k') a G).shift :=
-      (Prf.shift excl).wk.wk.wk
+    have h : rootContext Γ n₀ y q ⊢[PRAAx] _ := (Prf.shift excl).wk.wk.wk
     simpa only [Fm.shift, Syn.shift, subst_highCut, PrincipalTaylorSplit.subst_roots] using h
   have size' : rootContext Γ n₀ y q ⊢[PRAAx]
       lt ((Syn.shift e*unit (two*succ (reportSplitStage (Syn.shift q) (Syn.shift (reportJT q y))
           (Syn.shift (reportLT n₀))))+Syn.shift F)*Syn.shift D)
         (Syn.shift m*(unit (two*succ (reportSplitStage (Syn.shift q) (Syn.shift (reportJT q y))
           (Syn.shift (reportLT n₀))))*Syn.shift F)) := by
-    have h : rootContext Γ n₀ y q ⊢[PRAAx]
-        (lt ((e*unit (two*succ (pinnedStage n₀ y q))+F)*D)
-          (m*(unit (two*succ (pinnedStage n₀ y q))*F))).shift :=
-      (Prf.shift size).wk.wk.wk
+    have h : rootContext Γ n₀ y q ⊢[PRAAx] _ := (Prf.shift size).wk.wk.wk
     simpa only [Fm.shift, Syn.shift, subst_lt, PTm.subst_mul, PTm.subst_add, PTm.subst_succ,
       PTm.subst_zero, subst_unit, pinnedStage, subst_reportSplitStage, two, one] using h
   exact principal_crossed_root_absurd (Syn.shift q) (Syn.shift (reportJT q y))
@@ -363,8 +323,8 @@ theorem cut_transfer (n₀ y q k' a G e F m D : PTm n)
     (Syn.shift (rectU n₀ y q)) (Syn.shift (roots n₀ y q)) (var 0) (Syn.shift a) (Syn.shift G)
     (Syn.shift e) (Syn.shift F) (Syn.shift m) (Syn.shift D) Fm.bot (shift_roots n₀ y q)
     g.andE₁ g.andE₂.andE₁ g.andE₂.andE₂.andE₁ g.andE₂.andE₂.andE₂.andE₁ g.andE₂.andE₂.andE₂.andE₂
-    hG' hF' hD' Prf.hyp0.wk.wk Prf.hyp0.wk (root_interior n₀ y q hn₀ hq) Prf.hyp0 close low
-    excl' size'
+    (Order.shift_one_le hG).wk.wk.wk (Order.shift_one_le hF).wk.wk.wk (Order.shift_one_le hD).wk.wk.wk
+    Prf.hyp0.wk.wk Prf.hyp0.wk (root_interior n₀ y q hn₀ hq) Prf.hyp0 close low excl' size'
 
 /-- **The crossed-root cut of the pinned stage from the cut of a higher stage.** -/
 theorem marked_cut_transfer (n₀ y q k' a G e F m D : PTm n)

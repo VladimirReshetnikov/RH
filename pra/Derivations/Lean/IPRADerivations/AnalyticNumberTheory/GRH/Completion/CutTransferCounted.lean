@@ -62,13 +62,13 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
 open GaussianRationalHorner (canonical evaluate qzero)
-open GaussianRationalMetric (bounded distanceBounded)
+open GaussianRationalMetric (bounded)
 open GaussianRationalLowerBounds (lower lower_congr)
 open GaussianRationalLowerOrder (lower_mono)
 open GaussianRationalLowerWithError (lower_after_error)
-open GaussianRationalDistanceOrder (distance_radius_mono distance_symmetric distance_congr)
+open GaussianRationalDistanceOrder (distance_radius_mono distance_symmetric)
 open CountedDiskBlaschkeCount (count_of_center_with_reserve)
-open CountedDiskBlaschkeRemainderPolynomial (remainderBuffer remainder_factorization)
+open CountedDiskBlaschkeRemainderPolynomial (remainder_factorization)
 open CountedDiskMarginArithmetic (original_polynomial_margin)
 open CountedDiskPrincipalActualRemainder (remainder remainder_length actual_report_margin)
 open CountedDiskPrincipalBoundaryPhase (chart_query_anchor)
@@ -113,24 +113,21 @@ theorem counted_chart_lower (q y L j w g : PTm n)
   let β := majorantBits q J
   have hV : Γ ⊢[PRAAx] le one V := denominator_positive q L H (resolutionT q L H) hq
     (le_trans (Common.one_le_succ (num 7)) hL) (unit_positive _)
-  have hj' : Γ ⊢[PRAAx] le j (two*(H*V)) := le_congr (.eqRefl j) (by ipra_ring) hj
   have hs := report_split_success q J L hq hL
-  have hcap := circle_cap q J L V j hq hL hV hj'
+  have hcap := circle_cap q J L V j hq hL hV (le_congr (.eqRefl j) (by dsimp only [H]; ipra_ring) hj)
   have root := selected_root_radii (Γ := Γ) q J t c
-  have hrem := actual_report_margin q y L j w hq hy hL hw hb hj hcap
-  have budget := (GaussianRootSchedule.binary_length_correct (Γ := Γ) (two*M)).andE₁
-  have centreCap := center_upper G _ M (remainder_length q J t c) hcap
-  have centre := reference_center_lower q J L j hq hL hj
-  have hzero : Γ ⊢[PRAAx] bounded qzero one one :=
-    GaussianMonicResidualRadius.zero_bounded _ _ (le_refl _)
-  have read := remainder_factorization C R (length U) (length R)
-    (evaluate (reference q J t c) qzero) qzero (outside_length q J t c) hzero root
-    (selected_factorization q J t c qzero hs)
   have count : Γ ⊢[PRAAx] le (length R) (num 11*β) :=
-    count_of_center_with_reserve R (length R) _ _ M β root read centre centreCap budget
+    count_of_center_with_reserve R (length R) _ _ M β root
+      (remainder_factorization C R (length U) (length R) (evaluate (reference q J t c) qzero) qzero
+        (outside_length q J t c) (GaussianMonicResidualRadius.zero_bounded _ _ (le_refl _)) root
+        (selected_factorization q J t c qzero hs))
+      (reference_center_lower q J L j hq hL hj)
+      (center_upper G _ M (remainder_length q J t c) hcap)
+      (GaussianRootSchedule.binary_length_correct (Γ := Γ) (two*M)).andE₁
       (report_majorant_bits q y)
   exact original_polynomial_margin (reference q J t c) C R (length U) (length R) w β g
-    (outside_length q J t c) hb root guard count hrem (selected_factorization q J t c w hs)
+    (outside_length q J t c) hb root guard count
+    (actual_report_margin q y L j w hq hy hL hw hb hj hcap) (selected_factorization q J t c w hs)
 
 /-- **The counted margin of the table at the point of the chart.** With `E = β(13 + 11(g+1))`,
 `z = chartPoint c w`: `|source q J (t+1) (z)| ≥ x/(2^E·2^(2(t+1)))` if `x + 2^E ≤ 2^(2(t+1))`. -/
@@ -156,26 +153,19 @@ theorem counted_table_lower (q y L j w g x : PTm n)
   have hD : Γ ⊢[PRAAx] le one (unit E*unit (two*succ t)) := Common.one_le_mul _ _ hE hW
   have hV : Γ ⊢[PRAAx] le one V := denominator_positive q L H (resolutionT q L H) hq
     (le_trans (Common.one_le_succ (num 7)) hL) (unit_positive _)
-  have hj' : Γ ⊢[PRAAx] le j (two*(H*V)) := le_congr (.eqRefl j) (by ipra_ring) hj
   have hs := report_split_success q J L hq hL
-  have unitDisk : Γ ⊢[PRAAx] bounded w one one :=
-    bounded_radius_mono w _ _ _ _ (Common.one_le_succ (num 4)) (le_refl one) (by ipra_le 1) hb
-  have hz : Γ ⊢[PRAAx] bounded z (QuarticTaylorCoefficientProgram.anchor J) one :=
-    chart_query_anchor J V H j w hV (le_refl _) hj' unitDisk
-  have ref := counted_chart_lower q y L j w g hq hy hL hw hb hj guard
   have atSplit : Γ ⊢[PRAAx] lower (evaluate (CountedDiskPrincipalSplitChart.splitBuffer q J t) z)
       (x+unit E) (unit E*unit (two*succ t)) :=
     lower_mono _ one (unit E) (x+unit E) (unit E*unit (two*succ t)) hE hD
       (le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_left (unit E) hx))
-      (lower_congr (reference_value q J t c w hs) (.eqRefl _) (.eqRefl _) ref)
-  have err := PrincipalTaylorSplitValueError.scheduled_inner_error q J t z hs hz
-  have err' : Γ ⊢[PRAAx] distanceBounded
-      (evaluate (CountedDiskPrincipalSplitChart.splitBuffer q J t) z)
-      (evaluate (PrincipalTaylorSplit.source q J (succ t)) z) (unit E) (unit E*unit (two*succ t)) :=
-    distance_radius_mono _ _ one (unit (two*succ t)) (unit E) (unit E*unit (two*succ t)) hW hD
+      (lower_congr (reference_value q J t c w hs) (.eqRefl _) (.eqRefl _)
+        (counted_chart_lower q y L j w g hq hy hL hw hb hj guard))
+  exact lower_after_error _ _ x (unit E) (unit E*unit (two*succ t)) hE hD atSplit
+    (distance_radius_mono _ _ one (unit (two*succ t)) (unit E) (unit E*unit (two*succ t)) hW hD
       (le_congr (by ipra_ring) (.eqRefl _) (le_refl _))
-      (distance_symmetric _ _ _ _ hW err)
-  exact lower_after_error _ _ x (unit E) (unit E*unit (two*succ t)) hE hD atSplit err'
+      (distance_symmetric _ _ _ _ hW (PrincipalTaylorSplitValueError.scheduled_inner_error q J t z hs
+        (chart_query_anchor J V H j w hV (le_refl _) (le_congr (.eqRefl j) (by ipra_ring) hj)
+          (bounded_radius_mono w _ _ _ _ (Common.one_le_succ (num 4)) (le_refl one) (by ipra_le 1) hb)))))
 
 #print axioms counted_chart_lower
 #print axioms counted_table_lower

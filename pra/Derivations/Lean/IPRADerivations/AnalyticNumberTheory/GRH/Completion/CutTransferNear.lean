@@ -37,7 +37,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CutTransferNear
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (bounded_radius_mono)
 open GaussianRationalHorner (canonical canonical_pair canonical_unique)
 open GaussianRationalMetric (qsub bounded)
 open GaussianRationalLowerBounds (lower)
@@ -75,41 +74,28 @@ private theorem within_of_bounded (z u v K a G : PTm n)
       lower z (a*K+one) (G*K))
     (near : Γ ⊢[PRAAx] bounded z a G) :
     Γ ⊢[PRAAx] le (G*u) (G*v+a*K) ⋏ le (G*v) (G*u+a*K) := by
-  have hGK : Γ ⊢[PRAAx] le one (G*K) := Common.one_le_mul _ _ hG hK
+  have hGK : Γ ⊢[PRAAx] le one (G*K) := by ipra_pos
   have gap : Γ ⊢[PRAAx] lt (a*(G*K)) ((a*K+one)*G) := by ipra_le! with [hG]
   refine .andI ?_ ?_
   · refine (lt_or_le (G*v+a*K) (G*u)).orE ?_ Prf.hyp0
     refine (le_total v u).orE ?_ ?_
     · have big : le v u :: lt (G*v+a*K) (G*u) :: Γ ⊢[PRAAx] lt (G*v+a*K) (G*u) := Prf.hyp1
-      have e : le v u :: lt (G*v+a*K) (G*u) :: Γ ⊢[PRAAx] u ≐ v+monus u v :=
-        eq_add_of_le Prf.hyp0
-      have far : le v u :: lt (G*v+a*K) (G*u) :: Γ ⊢[PRAAx] apart u v (monus u v) :=
-        .orI₂ (le_congr (.eqRefl _) e.eqSymm (le_refl _))
-      have scaled := le_congr (.eqRefl _) (congrMul (.eqRefl G) e) (le_of_lt big)
-      have hc : le v u :: lt (G*v+a*K) (G*u) :: Γ ⊢[PRAAx]
-          le ((a*K+one)*K) ((G*K)*monus u v) := by
-        have s := le_congr (.eqRefl _) (congrMul (.eqRefl G) e) big
-        have t := mul_le_mul_left K s
-        exact le_of_add_le_add_right (c := K*(G*v))
-          (le_congr (by ipra_ring) (by ipra_ring) t)
+      have e : le v u :: lt (G*v+a*K) (G*u) :: Γ ⊢[PRAAx] u ≐ v+monus u v := eq_add_of_le Prf.hyp0
       exact lower_bounded_absurd z (a*K+one) (G*K) a G _ hGK.wk.wk hG.wk.wk
-        ((far₁.wk.wk.impE far).impE hc) near.wk.wk gap.wk.wk
+        ((far₁.wk.wk.impE (.orI₂ (le_congr (.eqRefl _) e.eqSymm (le_refl _)))).impE (by
+          have t := mul_le_mul_left K (le_congr (.eqRefl _) (congrMul (.eqRefl G) e) big)
+          ipra_le! with [t]))
+        near.wk.wk gap.wk.wk
     · exact le_lt_absurd _ (le_trans (mul_le_mul_left G Prf.hyp0) (le_add_right _ _)) Prf.hyp1
   · refine (lt_or_le (G*u+a*K) (G*v)).orE ?_ Prf.hyp0
     refine (le_total u v).orE ?_ ?_
     · have big : le u v :: lt (G*u+a*K) (G*v) :: Γ ⊢[PRAAx] lt (G*u+a*K) (G*v) := Prf.hyp1
-      have e : le u v :: lt (G*u+a*K) (G*v) :: Γ ⊢[PRAAx] v ≐ u+monus v u :=
-        eq_add_of_le Prf.hyp0
-      have far : le u v :: lt (G*u+a*K) (G*v) :: Γ ⊢[PRAAx] apart u v (monus v u) :=
-        .orI₁ (le_congr (.eqRefl _) e.eqSymm (le_refl _))
-      have hc : le u v :: lt (G*u+a*K) (G*v) :: Γ ⊢[PRAAx]
-          le ((a*K+one)*K) ((G*K)*monus v u) := by
-        have s := le_congr (.eqRefl _) (congrMul (.eqRefl G) e) big
-        have t := mul_le_mul_left K s
-        exact le_of_add_le_add_right (c := K*(G*u))
-          (le_congr (by ipra_ring) (by ipra_ring) t)
+      have e : le u v :: lt (G*u+a*K) (G*v) :: Γ ⊢[PRAAx] v ≐ u+monus v u := eq_add_of_le Prf.hyp0
       exact lower_bounded_absurd z (a*K+one) (G*K) a G _ hGK.wk.wk hG.wk.wk
-        ((far₂.wk.wk.impE far).impE hc) near.wk.wk gap.wk.wk
+        ((far₂.wk.wk.impE (.orI₁ (le_congr (.eqRefl _) e.eqSymm (le_refl _)))).impE (by
+          have t := mul_le_mul_left K (le_congr (.eqRefl _) (congrMul (.eqRefl G) e) big)
+          ipra_le! with [t]))
+        near.wk.wk gap.wk.wk
     · exact le_lt_absurd _ (le_trans (mul_le_mul_left G Prf.hyp0) (le_add_right _ _)) Prf.hyp1
 
 /-- **Real parts within the distance.** `|Re node − Re ρ| ≤ a/G`, cleared. -/
@@ -118,9 +104,8 @@ theorem near_real (J x d p m ρ a G : PTm n)
     (near : Γ ⊢[PRAAx] bounded (qsub (centered J x d p m) ρ) a G) :
     Γ ⊢[PRAAx] le (G*(rawDen ρ*x+d*realNegative ρ)) (G*(d*realPositive J ρ)+a*(d*rawDen ρ)) ⋏
       le (G*(d*realPositive J ρ)) (G*(rawDen ρ*x+d*realNegative ρ)+a*(d*rawDen ρ)) := by
-  have hK : Γ ⊢[PRAAx] le one (d*rawDen ρ) := Common.one_le_mul _ _ hd (raw_den_positive ρ)
-  have hGK : Γ ⊢[PRAAx] le one (G*(d*rawDen ρ)) := Common.one_le_mul _ _ hG hK
-  exact within_of_bounded _ _ _ (d*rawDen ρ) a G hK hG
+  have hGK : Γ ⊢[PRAAx] le one (G*(d*rawDen ρ)) := by ipra_pos [raw_den_positive ρ]
+  exact within_of_bounded _ _ _ (d*rawDen ρ) a G (by ipra_pos [raw_den_positive ρ]) hG
     (.impI (.impI (real_distance J x d p m ρ _ _ _ hd.wk.wk hGK.wk.wk Prf.hyp1 Prf.hyp0)))
     (.impI (.impI (real_distance J x d p m ρ _ _ _ hd.wk.wk hGK.wk.wk Prf.hyp1 Prf.hyp0))) near
 
@@ -130,9 +115,8 @@ theorem near_imag (J x d p m ρ a G : PTm n)
     (near : Γ ⊢[PRAAx] bounded (qsub (centered J x d p m) ρ) a G) :
     Γ ⊢[PRAAx] le (G*(rawDen ρ*p+d*imagNegative ρ)) (G*(rawDen ρ*m+d*imagPositive ρ)+a*(d*rawDen ρ)) ⋏
       le (G*(rawDen ρ*m+d*imagPositive ρ)) (G*(rawDen ρ*p+d*imagNegative ρ)+a*(d*rawDen ρ)) := by
-  have hK : Γ ⊢[PRAAx] le one (d*rawDen ρ) := Common.one_le_mul _ _ hd (raw_den_positive ρ)
-  have hGK : Γ ⊢[PRAAx] le one (G*(d*rawDen ρ)) := Common.one_le_mul _ _ hG hK
-  exact within_of_bounded _ _ _ (d*rawDen ρ) a G hK hG
+  have hGK : Γ ⊢[PRAAx] le one (G*(d*rawDen ρ)) := by ipra_pos [raw_den_positive ρ]
+  exact within_of_bounded _ _ _ (d*rawDen ρ) a G (by ipra_pos [raw_den_positive ρ]) hG
     (.impI (.impI (height_distance J x d p m ρ _ _ _ hd.wk.wk hGK.wk.wk Prf.hyp1 Prf.hyp0)))
     (.impI (.impI (height_distance J x d p m ρ _ _ _ hd.wk.wk hGK.wk.wk Prf.hyp1 Prf.hyp0))) near
 
@@ -165,62 +149,18 @@ theorem near_root_region (J T S X U x d p m ρ a G : PTm n)
   let N' := imagNegative ρ
   have re := near_real J x d p m ρ a G hd hG near
   have im := near_imag J x d p m ρ a G hd hG near
-  have r₁ : Γ ⊢[PRAAx] le (G*(D*x+d*N)) (G*(d*P)+a*(d*D)) := re.andE₁
-  have r₂ : Γ ⊢[PRAAx] le (G*(d*P)) (G*(D*x+d*N)+a*(d*D)) := re.andE₂
-  have i₁ : Γ ⊢[PRAAx] le (G*(D*p+d*N')) (G*(D*m+d*P')+a*(d*D)) := im.andE₁
-  have i₂ : Γ ⊢[PRAAx] le (G*(D*m+d*P')) (G*(D*p+d*N')+a*(d*D)) := im.andE₂
-  have hGD : Γ ⊢[PRAAx] le one (G*D) := Common.one_le_mul _ _ hG (raw_den_positive ρ)
-  have c₁ : Γ ⊢[PRAAx] le (G*(X*D+S*N)) (S*(G*P+a*D)) := by
-    refine Common.mul_cancel_le hd ?_
-    have a₁ := mul_le_mul_left (G*D) (le_of_lt left)
-    have a₂ := mul_le_mul_left S r₁
-    have m₁ : Γ ⊢[PRAAx] le (d*(G*(X*D+S*N))) (S*(G*(D*x+d*N))) :=
-      le_congr (by ipra_ring) (by ipra_ring) (add_le_add_right (S*(G*(d*N))) a₁)
-    have m₂ : Γ ⊢[PRAAx] le (S*(G*(D*x+d*N))) (d*(S*(G*P+a*D))) :=
-      le_congr (.eqRefl _) (by ipra_ring) a₂
-    exact le_trans m₁ m₂
-  have c₂ : Γ ⊢[PRAAx] le (G*P) (G*(two*D+N)+a*D) := by
-    refine Common.mul_cancel_le hd ?_
-    have a₁ := mul_le_mul_left (G*D) (le_of_lt right)
-    exact le_trans (le_congr (by ipra_ring) (.eqRefl _) r₂)
-      (le_congr (by ipra_ring) (by ipra_ring) (add_le_add_right (G*(d*N)+a*(d*D)) a₁))
-  have c₃ : Γ ⊢[PRAAx] le (G*(S*P')) (G*(U*D+S*N')+S*(a*D)) := by
-    refine Common.mul_cancel_le hd ?_
-    have a₁ := mul_le_mul_left (G*D) (le_of_lt high)
-    have a₂ := mul_le_mul_left S i₂
-    have m₁ : Γ ⊢[PRAAx] le (d*(G*(S*P'))+S*(G*(D*m))) (S*(G*(D*p+d*N')+a*(d*D))) :=
-      le_congr (by ipra_ring) (.eqRefl _) a₂
-    have m₂ : Γ ⊢[PRAAx] le (S*(G*(D*p+d*N')+a*(d*D)))
-        (d*(G*(U*D+S*N')+S*(a*D))+S*(G*(D*m))) :=
-      le_congr (by ipra_ring) (by ipra_ring)
-        (add_le_add_right (S*(G*(d*N'))+S*(a*(d*D))) a₁)
-    exact le_of_add_le_add_right (c := S*(G*(D*m))) (le_trans m₁ m₂)
-  have c₄ : Γ ⊢[PRAAx] le (G*(S*N')) (G*(U*D+S*P')+S*(a*D)) := by
-    refine Common.mul_cancel_le hd ?_
-    have a₁ := mul_le_mul_left (G*D) (le_of_lt low)
-    have a₂ := mul_le_mul_left S i₁
-    have m₁ : Γ ⊢[PRAAx] le (d*(G*(S*N'))+S*(G*(D*p))) (S*(G*(D*m+d*P')+a*(d*D))) :=
-      le_congr (by ipra_ring) (.eqRefl _) a₂
-    have m₂ : Γ ⊢[PRAAx] le (S*(G*(D*m+d*P')+a*(d*D)))
-        (d*(G*(U*D+S*P')+S*(a*D))+S*(G*(D*p))) :=
-      le_congr (by ipra_ring) (by ipra_ring)
-        (add_le_add_right (S*(G*(d*P'))+S*(a*(d*D))) a₁)
-    exact le_of_add_le_add_right (c := S*(G*(D*p))) (le_trans m₁ m₂)
   have c₅ : Γ ⊢[PRAAx] lt ((num 8*T+one)*(G*D)+(num 16*T)*(G*N)) ((num 16*T)*(G*P+a*D)) := by
-    let fails : Fm PTm n := le ((num 16*T)*(G*P+a*D)) ((num 8*T+one)*(G*D)+(num 16*T)*(G*N))
     refine (lt_or_le ((num 8*T+one)*(G*D)+(num 16*T)*(G*N)) ((num 16*T)*(G*P+a*D))).orE Prf.hyp0 ?_
-    have a₁ := Order.mul_lt_mul_left hGD cut
-    have a₂ := mul_le_mul_left (num 16*T) r₁
-    have a₃ : fails :: Γ ⊢[PRAAx] le (d*((num 16*T)*(G*P+a*D)))
-        (d*((num 8*T+one)*(G*D)+(num 16*T)*(G*N))) := mul_le_mul_left d Prf.hyp0
-    have m₁ : fails :: Γ ⊢[PRAAx] le ((G*D)*((num 16*T)*x)+(num 16*T)*(G*(d*N)))
-        (d*((num 16*T)*(G*P+a*D))) :=
-      le_congr (by ipra_ring) (by ipra_ring) a₂.wk
-    have m₂ : fails :: Γ ⊢[PRAAx] le (d*((num 16*T)*(G*P+a*D)))
-        ((G*D)*((num 8*T+one)*d)+(num 16*T)*(G*(d*N))) :=
-      le_congr (.eqRefl _) (by ipra_ring) a₃
-    exact le_lt_absurd _ (le_of_add_le_add_right (le_trans m₁ m₂)) a₁.wk
-  exact .andI c₁ (.andI c₂ (.andI c₃ (.andI c₄ c₅)))
+    have hlt : Γ ⊢[PRAAx] lt (d*((num 8*T+one)*(G*D)+(num 16*T)*(G*N))) (d*((num 16*T)*(G*P+a*D))) := by
+      ipra_le! with [Order.mul_lt_mul_left (by ipra_pos [raw_den_positive ρ] : Γ ⊢[PRAAx] le one (G*D)) cut,
+        mul_le_mul_left (num 16*T) re.andE₁]
+    exact le_lt_absurd _ (mul_le_mul_left d Prf.hyp0) hlt.wk
+  exact .andI
+    (Common.mul_cancel_le hd (by ipra_le! with [mul_le_mul_left (G*D) (le_of_lt left), mul_le_mul_left S re.andE₁]))
+    (.andI (Common.mul_cancel_le hd (by ipra_le! with [mul_le_mul_left (G*D) (le_of_lt right), re.andE₂]))
+    (.andI (Common.mul_cancel_le hd (by ipra_le! with [mul_le_mul_left (G*D) (le_of_lt high), mul_le_mul_left S im.andE₂]))
+    (.andI (Common.mul_cancel_le hd (by ipra_le! with [mul_le_mul_left (G*D) (le_of_lt low), mul_le_mul_left S im.andE₁]))
+      c₅)))
 
 /-! ### A root strictly inside a rectangle -/
 
@@ -236,12 +176,8 @@ theorem interior_coordinates (J S X U r : PTm n) (hS : Γ ⊢[PRAAx] le one S)
     mul_le_cancel_at (Common.pos_of_one_le hS)
       (le_trans (le_add_left _ _) (le_of_lt hi.andE₁))
   have e : Γ ⊢[PRAAx] realPositive J r ≐ realNegative r+rootAbscissa J r := eq_add_of_le order
-  have first : Γ ⊢[PRAAx] lt (X*rawDen r) (S*rootAbscissa J r) :=
-    le_of_add_le_add_right (c := S*realNegative r)
-      (le_congr (by ipra_ring)
-        ((congrMul (.eqRefl S) e).eqTrans (by ipra_ring)) hi.andE₁)
-  exact .andI first (.andI (real_vertex_upper J S X U r hS hi)
-    (.andI hi.andE₂.andE₂.andE₁ hi.andE₂.andE₂.andE₂))
+  exact .andI (by ipra_le! with [congrMul (.eqRefl S) e, hi.andE₁])
+    (.andI (real_vertex_upper J S X U r hS hi) (.andI hi.andE₂.andE₂.andE₁ hi.andE₂.andE₂.andE₂))
 
 /-- **The position of a root in the rectangle.** `|r| ≤ anchor J` in the chart, for a canonical
 root with crossing bit one that is strictly inside the rectangle, `S ≤ 4X`, `U ≤ S(J+1)`. -/
@@ -257,25 +193,16 @@ theorem interior_root_position (J S X U r : PTm n)
   let v := rightVertexRow H r
   let w := centeredVertex J d H x v
   have hd := raw_den_positive (Γ := Γ) r
-  have wide : Γ ⊢[PRAAx] le U (S*H) := le_trans hU
-    (mul_le_mul_left S (le_congr (succ_eq_add_one J).eqSymm (.eqRefl _)
-      (add_le_add_left J (Common.one_le_succ (num 7)))))
-  have rowAtRoot := right_vertex_row_le J S X U H r hS wide hit
-  have repr := grid_root_represents J S X U H r hS wide hi hc
-  have canon : Γ ⊢[PRAAx] canonical w :=
-    canonical_pair _ _ (normalize_well_formed _ _ hd) (normalize_well_formed _ _ hd)
-  have read := canonical_unique w r (vertexNumerator J d H x v) d canon hc hd
-    (centered_vertex_represents J d H x v hd) repr
+  have wide : Γ ⊢[PRAAx] le U (S*H) := le_trans hU (mul_le_mul_left S (by ipra_le! using [H]))
   have bounds := coordinate_bounds J S X U H r hS hX wide hi
-  have lowerX : Γ ⊢[PRAAx] le d (num 32*x) :=
-    le_trans bounds.andE₁ (by ipra_le 28*sl (zero_le x))
-  have upperX : Γ ⊢[PRAAx] le x (num 4*d) :=
-    le_trans bounds.andE₂.andE₁ (by ipra_le 2*sl (zero_le d))
-  have top : Γ ⊢[PRAAx] le v (two*(H*d)) :=
-    le_congr (.eqRefl _) (by ipra_ring) rowAtRoot
-  have inner := centered_vertex_inner_disk J d H x v hd lowerX upperX top (le_refl H)
+  have read := canonical_unique w r (vertexNumerator J d H x v) d
+    (canonical_pair _ _ (normalize_well_formed _ _ hd) (normalize_well_formed _ _ hd)) hc hd
+    (centered_vertex_represents J d H x v hd) (grid_root_represents J S X U H r hS wide hi hc)
   exact bound_congr read (.eqRefl _) (.eqRefl _)
-    (report_integral_radius J w (equivalent_inner_radius J w inner))
+    (report_integral_radius J w (equivalent_inner_radius J w
+      (centered_vertex_inner_disk J d H x v hd (by ipra_le! with [bounds.andE₁])
+        (by ipra_le! with [bounds.andE₂.andE₁])
+        (by ipra_le! with [right_vertex_row_le J S X U H r hS wide hit]) (le_refl H))))
 
 #print axioms near_real
 #print axioms near_imag

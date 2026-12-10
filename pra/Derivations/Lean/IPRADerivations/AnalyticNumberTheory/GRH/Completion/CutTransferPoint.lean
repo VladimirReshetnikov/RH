@@ -42,7 +42,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
+open GaussianCoefficientNameBounds (unit bounded_radius_mono)
 open GaussianRationalHorner (evaluate)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalLowerBounds (lower)
@@ -64,11 +64,10 @@ theorem small_of_close (P P' r e F U : PTm n)
     (hF : Γ ⊢[PRAAx] le one F) (hU : Γ ⊢[PRAAx] le one U)
     (close : Γ ⊢[PRAAx] distanceBounded (evaluate P' r) (evaluate P r) e F)
     (resid : Γ ⊢[PRAAx] bounded (evaluate P r) one U) :
-    Γ ⊢[PRAAx] bounded (evaluate P' r) (e*U+F) (U*F) := by
-  have hUF : Γ ⊢[PRAAx] le one (U*F) := Common.one_le_mul _ _ hU hF
-  exact norm_from_distance_same hUF
-    (distance_radius_mono _ _ e F (e*U) (U*F) hF hUF (by ipra_le!) close)
-    (bounded_radius_mono _ one U F (U*F) hU hUF (by ipra_le!) resid)
+    Γ ⊢[PRAAx] bounded (evaluate P' r) (e*U+F) (U*F) :=
+  norm_from_distance_same (by ipra_pos)
+    (distance_radius_mono _ _ e F (e*U) (U*F) hF (by ipra_pos) (by ipra_le!) close)
+    (bounded_radius_mono _ one U F (U*F) hU (by ipra_pos) (by ipra_le!) resid)
 
 /-- **Transfer at a root.** A point `r` with `|P(r)| ≤ 1/U`, `|P'(r) − P(r)| ≤ e/F` and
 `|P'(r)| ≥ m/D` derives every formula if `(e·U + F)·D < m·U·F`. -/
@@ -78,7 +77,7 @@ theorem transfer_at_root (P P' r e F U m D : PTm n) (φ : Fm PTm n)
     (resid : Γ ⊢[PRAAx] bounded (evaluate P r) one U)
     (low : Γ ⊢[PRAAx] lower (evaluate P' r) m D)
     (size : Γ ⊢[PRAAx] lt ((e*U+F)*D) (m*(U*F))) : Γ ⊢[PRAAx] φ :=
-  lower_bounded_absurd (evaluate P' r) m D (e*U+F) (U*F) φ hD (Common.one_le_mul _ _ hU hF) low
+  lower_bounded_absurd (evaluate P' r) m D (e*U+F) (U*F) φ hD (by ipra_pos) low
     (small_of_close P P' r e F U hF hU close resid) size
 
 /-! ### The principal split -/
@@ -98,7 +97,7 @@ theorem principal_root_residual (q J k i : PTm n)
   let z := entry R i
   have tag : Γ ⊢[PRAAx] GaussianTaylorSplitCore.status S B ≐ one :=
     (returned_status S B t).eqSymm.eqTrans hs
-  exact (GaussianReconstructionRoots.distance_zero_iff _ _ _ (unit_positive (two*succ k))).iffMp
+  exact (GaussianReconstructionRoots.distance_zero_iff _ _ _ (by ipra_pos)).iffMp
     (distance_congr (.eqRefl _)
       ((returned_product_evaluation S B t z tag).eqTrans ((qmul_congr (.eqRefl _)
         (GaussianReconstructionRoots.product_listed_zero R _ i
@@ -126,7 +125,7 @@ theorem principal_transfer_at_root (q J k k' i e F m D : PTm n) (φ : Fm PTm n)
     Γ ⊢[PRAAx] φ :=
   transfer_at_root (PrincipalTaylorSplit.source q J (succ k))
     (PrincipalTaylorSplit.source q J (succ k')) (entry (PrincipalTaylorSplit.roots q J k) i)
-    e F (unit (two*succ k)) m D φ hF (unit_positive _) hD close
+    e F (unit (two*succ k)) m D φ hF (by ipra_pos) hD close
     (principal_root_residual q J k i hs hi hz) low size
 
 #print axioms small_of_close
