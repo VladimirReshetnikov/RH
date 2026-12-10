@@ -32,14 +32,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.MarginFamilyCap
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length block subst_block)
-open GaussianRationalHorner (canonical evaluate qadd qmul)
+open LeanProofs.IPRA.Foundations.SequenceComposition (block)
+open GaussianRationalHorner (canonical evaluate qadd)
 open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (bound_congr bounded_product qone_bounded)
 open ChartDictionaryAffine (centreCap centre_cap_at subst_centreCap)
 open MarginStepProduct (centre_value)
-open MarginFamilyTable (familyProduct subst_familyProduct family_zero_evaluation
-  family_succ_evaluation nonemptyBlocks subst_nonemptyBlocks nonempty_at value_congr)
+open MarginFamilyTable (familyProduct family_zero_evaluation family_succ_evaluation nonemptyBlocks nonempty_at value_congr)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -47,8 +46,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- A cap passes to an equal table. -/
 theorem centre_cap_congr {P P' : PTm n} (c R S A D : PTm n) (h : Γ ⊢[PRAAx] P ≐ P')
     (cap : Γ ⊢[PRAAx] centreCap P c R S A D) : Γ ⊢[PRAAx] centreCap P' c R S A D := by
-  unfold centreCap
-  ipra_enter [hw] with [h, cap] using [subst_centreCap]
+  unfold centreCap; ipra_enter [hw] with [h, cap] using [subst_centreCap]
   exact bound_congr (value_congr h (.eqRefl _)) (.eqRefl _) (.eqRefl _)
     (centre_cap_at _ _ _ _ _ _ _ cap hw)
 
@@ -88,8 +86,7 @@ theorem family_cap (inner : PR 2) (outer x N c R S M k : PTm n)
     (hk : Γ ⊢[PRAAx] le k N) (ne : Γ ⊢[PRAAx] nonemptyBlocks inner outer x N)
     (caps : Γ ⊢[PRAAx] capBlocks inner outer x N c R S M) :
     Γ ⊢[PRAAx] centreCap (familyProduct inner outer x k) c R S (pw M k) one := by
-  unfold centreCap
-  ipra_enter [hw] with [hk, ne, caps]
+  unfold centreCap; ipra_enter [hw] with [hk, ne, caps]
   exact family_cap_at inner _ _ _ _ _ _ _ (var 0) _ hk ne caps hw
 
 /-- The value of the product table at the centre. -/

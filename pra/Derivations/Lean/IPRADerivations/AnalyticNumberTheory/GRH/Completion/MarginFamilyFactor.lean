@@ -39,18 +39,16 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.MarginFamilyFactor
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length block subst_block)
-open GaussianRationalHorner (canonical evaluate qmul)
-open GaussianRationalMetric (bounded)
+open LeanProofs.IPRA.Foundations.SequenceComposition (block)
+open GaussianRationalHorner (canonical evaluate)
 open GaussianRationalLowerBounds (lower lower_congr)
 open GaussianRationalQuotientPerturbation (quotient)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open FarRightConcat (blockData)
 open MarginStepProduct (factor_lower)
-open MarginFamilyTable (familyProduct subst_familyProduct family_index_congr
-  family_succ_evaluation nonemptyBlocks subst_nonemptyBlocks nonempty_at value_congr)
-open MarginFamilyCap (capBlocks subst_capBlocks family_centre_value block_centre_value)
-open MarginFamilyLog (floorBlocks subst_floorBlocks familyLogBody family_log)
+open MarginFamilyTable (familyProduct family_index_congr family_succ_evaluation nonemptyBlocks nonempty_at value_congr)
+open MarginFamilyCap (capBlocks family_centre_value block_centre_value)
+open MarginFamilyLog (floorBlocks familyLogBody family_log)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -59,23 +57,18 @@ local notation "deriv" => GaussianRationalHornerDerivative.evaluate
 
 /-! ### Arithmetic of the denominators -/
 
-theorem tail_denominator (D M i : PTm n) : Γ ⊢[PRAAx] D * pw M i * M ≐ D * pw M (succ i) :=
-  (by ipra_ring : Γ ⊢[PRAAx] D * pw M i * M ≐ D * (pw M i * M)).eqTrans
-    (congrMul (.eqRefl D) (pw_succ M i).eqSymm)
+theorem tail_denominator (D M i : PTm n) : Γ ⊢[PRAAx] D * pw M i * M ≐ D * pw M (succ i) := by
+  ipra_rw [pw_succ]; ipra_ring
 
 /-- `pred N = (N − (o+1)) + o` for `o < N`. -/
 theorem factor_exponent (N o : PTm n) (ho : Γ ⊢[PRAAx] lt o N) :
-    Γ ⊢[PRAAx] pred N ≐ monus N (succ o) + o :=
-  (congrPred ((eq_add_of_le ho).eqTrans
-    (by ipra_ring : Γ ⊢[PRAAx] succ o + monus N (succ o) ≐ succ (monus N (succ o) + o)))).eqTrans
-    (pred_succ _)
+    Γ ⊢[PRAAx] pred N ≐ monus N (succ o) + o := by
+  ipra_rw [← pred_succ (monus N (succ o) + o)]
+  exact congrPred ((eq_add_of_le ho).eqTrans (by ipra_ring))
 
 theorem factor_denominator (D M N o : PTm n) (ho : Γ ⊢[PRAAx] lt o N) :
-    Γ ⊢[PRAAx] D * pw M (monus N (succ o)) * pw M o ≐ D * pw M (pred N) :=
-  (by ipra_ring : Γ ⊢[PRAAx] D * pw M (monus N (succ o)) * pw M o ≐
-      D * (pw M (monus N (succ o)) * pw M o)).eqTrans
-    (congrMul (.eqRefl D) ((pw_add M _ _).eqSymm.eqTrans
-      (congrAp2 powF (factor_exponent N o ho).eqSymm (.eqRefl M))))
+    Γ ⊢[PRAAx] D * pw M (monus N (succ o)) * pw M o ≐ D * pw M (pred N) := by
+  ipra_rw [factor_exponent N o ho, pw_add]; ipra_ring
 
 /-! ### Removing factors from the top -/
 
@@ -93,7 +86,7 @@ theorem family_tail_lower (inner : PR 2) (outer x N c R S M a D j : PTm n)
       (Syn.shift a) (Syn.shift D * pw (Syn.shift M) (var 0))) (le_QF _ _)
   · exact lower_congr
       (value_congr (family_index_congr inner outer x (monus_zero N).eqSymm) (.eqRefl c))
-      (.eqRefl a) ((Common.mul_one_right D).eqSymm.eqTrans (congrMul (.eqRefl D) (pw_zero M).eqSymm))
+      (.eqRefl a) (by ipra_rw [pw_zero]; ipra_ring)
       low
   · ipra_step [ih, hlt] with [hj, ne, caps, hc, hS, hM, hD]
     have hi := lt_of_lt_of_le hlt hj
@@ -131,13 +124,14 @@ theorem family_factor_lower (inner : PR 2) (outer x N c R S M a D o : PTm n)
     (hc : Γ ⊢[PRAAx] canonical c) (hS : Γ ⊢[PRAAx] le one S) (hM : Γ ⊢[PRAAx] le one M)
     (hD : Γ ⊢[PRAAx] le one D)
     (low : Γ ⊢[PRAAx] lower (evaluate (familyProduct inner outer x N) c) a D) :
-    Γ ⊢[PRAAx] lower (evaluate (block inner outer x o) c) a (D * pw M (pred N)) := by
-  have p := family_partial_lower inner outer x N c R S M a D (succ o) ho ne caps hc hS hM hD low
-  have e := (family_succ_evaluation inner outer x o c (nonempty_at inner outer x N o ne ho)).eqTrans
-    (qmul_commutative _ _)
-  exact lower_congr (.eqRefl _) (Common.mul_one_right a) (factor_denominator D M N o ho)
+    Γ ⊢[PRAAx] lower (evaluate (block inner outer x o) c) a (D * pw M (pred N)) :=
+  lower_congr (.eqRefl _) (Common.mul_one_right a) (factor_denominator D M N o ho)
     (factor_lower _ _ a _ (pw M o) one (Common.one_le_mul _ _ hD (pw_one_le hM _))
-      (pw_one_le hM o) (le_refl one) (lower_congr e (.eqRefl _) (.eqRefl _) p)
+      (pw_one_le hM o) (le_refl one)
+      (lower_congr ((family_succ_evaluation inner outer x o c
+        (nonempty_at inner outer x N o ne ho)).eqTrans (qmul_commutative _ _))
+        (.eqRefl _) (.eqRefl _)
+        (family_partial_lower inner outer x N c R S M a D (succ o) ho ne caps hc hS hM hD low))
       (family_centre_value inner outer x N c R S M o (le_of_lt ho) ne caps hc hS))
 
 /-- The floors of all factors at once. -/
@@ -148,8 +142,7 @@ theorem family_floor_blocks (inner : PR 2) (outer x N c R S M a D : PTm n)
     (hD : Γ ⊢[PRAAx] le one D)
     (low : Γ ⊢[PRAAx] lower (evaluate (familyProduct inner outer x N) c) a D) :
     Γ ⊢[PRAAx] floorBlocks inner outer x N c a (D * pw M (pred N)) := by
-  unfold floorBlocks
-  ipra_enter [ho] with [ne, caps, hc, hS, hM, hD, low]
+  unfold floorBlocks; ipra_enter [ho] with [ne, caps, hc, hS, hM, hD, low]
   exact family_factor_lower inner _ _ _ _ _ _ _ _ _ (var 0) ho ne caps hc hS hM hD low
 
 /-- **The logarithmic derivative of the product at a point with a margin** is the sum of the

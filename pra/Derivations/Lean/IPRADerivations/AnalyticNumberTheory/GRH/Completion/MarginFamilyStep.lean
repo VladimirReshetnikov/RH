@@ -43,8 +43,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.MarginFamilyStep
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length block subst_block fold
-  subst_fold)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length block fold)
 open RationalValueBounds (upper upper_congr)
 open GaussianRationalHorner (canonical evaluate qzero qmul)
 open GaussianRationalMetric (qsub bounded distanceBounded)
@@ -52,12 +51,12 @@ open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalLowerBounds (lower lower_congr)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalQuotientPerturbation (quotient)
-open GaussianRationalRootLogDerivative (rootSum subst_rootSum)
+open GaussianRationalRootLogDerivative (rootSum)
 open GaussianRationalRiemannRefinement (termsDistance sum_distance)
 open JoinNoGoOrder (lower_zero)
 open FarRightConcat (blockData blockSumBody block_sum_at root_sum_fold)
 open MarginStepTable (margin_step log_bound_transfer)
-open MarginFamilyTable (familyProduct subst_familyProduct family_length degreeSum nonemptyBlocks)
+open MarginFamilyTable (familyProduct family_length degreeSum nonemptyBlocks)
 open MarginFamilyCap (capBlocks family_cap)
 open MarginFamilyLog (familyLogBody log_body_at)
 open MarginFamilyFactor (family_log_of_margin)
@@ -83,31 +82,18 @@ theorem family_margin_step (inner : PR 2) (outer y N x h Dc A E M a D Gn Gd : PT
       (fstT (qzero : PTm n)) Gn Gd) :
     Γ ⊢[PRAAx] lower (evaluate (familyProduct inner outer y N) (qsub x h))
       (monus (a * monus Gd Gn * (E*E)) (num 8*(Dc*Dc*pw M N)*(A*A)*(D*Gd))) (D*Gd*(E*E)) := by
-  have hDen : Γ ⊢[PRAAx] le one (D*Gd*(E*E)) :=
-    Common.one_le_mul _ _ (Common.one_le_mul _ _ hD hGd) (Common.one_le_mul _ _ hE hE)
-  refine .orE (zero_or_succ a) ?_ ?_
-  · have h0 : ((a ≐ zero) :: Γ) ⊢[PRAAx] a ≐ zero := Prf.hyp0
-    exact lower_congr (.eqRefl _)
-      ((zero_monus _).eqSymm.eqTrans (congrMonus
-        ((zero_mul _).eqSymm.eqTrans (congrMul
-          ((zero_mul _).eqSymm.eqTrans (congrMul h0.eqSymm (.eqRefl _))) (.eqRefl _)))
-        (.eqRefl _))) (.eqRefl _) (lower_zero _ _ hDen.wk)
-  · have ha : ((a ≐ succ (pred a)) :: Γ) ⊢[PRAAx] le one a := Common.one_le_of_pos Prf.hyp0
-    have ne' := ne.wk (ψ := a ≐ succ (pred a))
-    have caps' := caps.wk (ψ := a ≐ succ (pred a))
-    have hx' := hx.wk (ψ := a ≐ succ (pred a))
-    have hDc' := hDc.wk (ψ := a ≐ succ (pred a))
-    have hM' := hM.wk (ψ := a ≐ succ (pred a))
-    have hD' := hD.wk (ψ := a ≐ succ (pred a))
-    have low' := low.wk (ψ := a ≐ succ (pred a))
-    have ident := family_log_of_margin inner outer y N x one Dc M a D ne' caps' hx' hDc' hM' ha
-      hD' low'
-    exact margin_step (familyProduct inner outer y N) (degreeSum inner outer y N) x h Dc A E
-      (pw M N) a D Gn Gd (family_length inner outer y N) hd.wk hx' hDc' hE.wk hA.wk
-      (pw_one_le hM' N) hh.wk hhalf.wk
-      (family_cap inner outer y N x one Dc M N (le_refl N) ne' caps') hD' hGd.wk hG.wk low'
-      (upper_congr (congrFst (qmul_congr (.eqRefl h) ident.eqSymm)) (.eqRefl _) (.eqRefl _)
-        (.eqRefl _) logb.wk)
+  refine .orE (zero_or_succ a)
+    (lower_congr (.eqRefl _)
+      (by ipra_rw* [(Prf.hyp0 : ((a ≐ zero) :: Γ) ⊢[PRAAx] a ≐ zero), zero_mul, zero_monus])
+      (.eqRefl _) (lower_zero _ _ (by ipra_pos [hD.wk, hGd.wk, hE.wk]))) ?_
+  exact margin_step (familyProduct inner outer y N) (degreeSum inner outer y N) x h Dc A E
+    (pw M N) a D Gn Gd (family_length inner outer y N) hd.wk hx.wk hDc.wk hE.wk hA.wk
+    (pw_one_le hM.wk N) hh.wk hhalf.wk
+    (family_cap inner outer y N x one Dc M N (le_refl N) ne.wk caps.wk) hD.wk hGd.wk hG.wk low.wk
+    (upper_congr (congrFst (qmul_congr (.eqRefl h)
+      (family_log_of_margin inner outer y N x one Dc M a D ne.wk caps.wk hx.wk hDc.wk hM.wk
+        (Common.one_le_of_pos Prf.hyp0) hD.wk low.wk).eqSymm))
+      (.eqRefl _) (.eqRefl _) (.eqRefl _) logb.wk)
 
 /-! ### The root sum of the concatenated list -/
 
@@ -137,15 +123,12 @@ theorem family_log_against_roots (inner innerR : PR 2) (outer y N x Ee Ek : PTm 
     Γ ⊢[PRAAx] distanceBounded
       (GaussianRationalFiniteSum.sum (familyLogBody inner) N (blockData outer y x))
       (rootSum (fold innerR outer y N) (length (fold innerR outer y N)) x) (N*Ee) Ek := by
-  have terms : Γ ⊢[PRAAx] termsDistance (familyLogBody inner) (blockSumBody innerR) N
-      (blockData outer y x) (blockData outer y x) Ee Ek := by
-    unfold termsDistance
-    ipra_enter [ho] with [close]
-    exact distance_congr (log_body_at inner _ _ _ (var 0)).eqSymm
-      (block_sum_at innerR _ _ _ (var 0)).eqSymm (.eqRefl _) (.eqRefl _)
-      (close_at inner innerR _ _ _ _ _ _ (var 0) close ho)
-  exact distance_congr (.eqRefl _) (root_sum_fold innerR outer y x N).eqSymm (.eqRefl _)
-    (.eqRefl _) (sum_distance _ _ N _ _ Ee Ek hEk terms)
+  refine distance_congr (.eqRefl _) (root_sum_fold innerR outer y x N).eqSymm (.eqRefl _)
+    (.eqRefl _) (sum_distance _ _ N _ _ Ee Ek hEk ?_)
+  unfold termsDistance; ipra_enter [ho] with [close]
+  exact distance_congr (log_body_at inner _ _ _ (var 0)).eqSymm
+    (block_sum_at innerR _ _ _ (var 0)).eqSymm (.eqRefl _) (.eqRefl _)
+    (close_at inner innerR _ _ _ _ _ _ (var 0) close ho)
 
 /-- **The margin step from the root sum of the concatenated list.** -/
 theorem family_margin_step_roots (inner innerR : PR 2)
@@ -167,8 +150,7 @@ theorem family_margin_step_roots (inner innerR : PR 2)
       (monus (a * monus (E*Ek*Gd) (A*(N*Ee)*Gd+Gn*(E*Ek)) * (E*E))
         (num 8*(Dc*Dc*pw M N)*(A*A)*(D*(E*Ek*Gd)))) (D*(E*Ek*Gd)*(E*E)) :=
   family_margin_step inner outer y N x h Dc A E M a D (A*(N*Ee)*Gd+Gn*(E*Ek)) (E*Ek*Gd) ne hd hx
-    hDc hE hA hM hh hhalf caps hD
-    (Common.one_le_mul _ _ (Common.one_le_mul _ _ hE hEk) hGd) hG low
+    hDc hE hA hM hh hhalf caps hD (by ipra_pos [hE, hEk, hGd]) hG low
     (log_bound_transfer h _ _ A E (N*Ee) Ek Gn Gd hE hEk hh
       (family_log_against_roots inner innerR outer y N x Ee Ek hEk close) logR)
 

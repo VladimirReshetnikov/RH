@@ -46,14 +46,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.MarginFamilyTable
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode sequence_length)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length block subst_block)
-open GaussianRationalHorner (evaluate horner hornerF horner_zero horner_succ qzero qadd qmul)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length block subst_block)
+open GaussianRationalHorner (evaluate hornerF horner_zero horner_succ qzero qadd qmul)
 open GaussianRationalReciprocal (qone)
-open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qzero_add qmul_zero_left qone_canonical)
-open GaussianRationalPolynomialProduct (product product_length product_evaluation subst_product)
+open GaussianRationalPolynomialProduct (product product_length product_evaluation)
 open GaussianRationalPolynomialProductDerivative (product_derivative)
 open GaussianRationalFiniteProduct (qprod product_zero product_succ)
-open FarRightConcat (blockData block_congr)
+open FarRightConcat (blockData)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -86,11 +85,10 @@ theorem unit_entry : Γ ⊢[PRAAx] entry (unitTable : PTm n) zero ≐ qone := by
     ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ, one] using
       sequence_decode (Γ := Γ) (qone : PTm 2) (x := zero) (le_refl (one : PTm n))
 
-theorem unit_evaluation (z : PTm n) : Γ ⊢[PRAAx] evaluate (unitTable : PTm n) z ≐ qone :=
-  (congrAp3 hornerF unit_length (.eqRefl _) (.eqRefl z)).eqTrans
-    ((horner_succ unitTable z zero).eqTrans
-      ((qadd_congr ((qmul_congr (horner_zero unitTable z) (.eqRefl z)).eqTrans (qmul_zero_left z))
-        unit_entry).eqTrans (qzero_add qone qone_canonical)))
+theorem unit_evaluation (z : PTm n) : Γ ⊢[PRAAx] evaluate (unitTable : PTm n) z ≐ qone := by
+  refine (congrAp3 hornerF unit_length (.eqRefl _) (.eqRefl z)).eqTrans
+    ((horner_succ unitTable z zero).eqTrans ?_)
+  ipra_gauss_eq with [horner_zero unitTable z, unit_entry]
 
 theorem unit_derivative (z : PTm n) : Γ ⊢[PRAAx] deriv (unitTable : PTm n) z ≐ qzero :=
   GaussianRationalHornerDerivative.evaluate_constant unitTable z unit_length
@@ -137,14 +135,13 @@ theorem family_succ_length (inner : PR 2) (outer x k : PTm n) :
 /-- **The product table is never empty.** -/
 theorem family_nonempty (inner : PR 2) (outer x k : PTm n) :
     Γ ⊢[PRAAx] length (familyProduct inner outer x k) ≐
-      succ (pred (length (familyProduct inner outer x k))) := by
-  refine .orE (zero_or_succ k) ?_ ?_
-  · exact Common.pos_of_succ (c := zero)
+      succ (pred (length (familyProduct inner outer x k))) :=
+  .orE (zero_or_succ k)
+    (Common.pos_of_succ (c := zero)
       ((congrFst ((family_index_congr inner outer x Prf.hyp0).eqTrans
-        (family_zero inner outer x))).eqTrans unit_length)
-  · exact Common.pos_of_succ
-      ((congrFst (family_index_congr inner outer x Prf.hyp0)).eqTrans
-        (family_succ_length inner outer x (pred k)))
+        (family_zero inner outer x))).eqTrans unit_length))
+    (Common.pos_of_succ ((congrFst (family_index_congr inner outer x Prf.hyp0)).eqTrans
+      (family_succ_length inner outer x (pred k))))
 
 /-- Variables `0 = o`, `1 = outer`, `2 = x`: the degree of the table `o`. -/
 def degreeBody (inner : PR 2) : PTm 3 := pred (length (block inner (var 1) (var 2) (var 0)))
@@ -169,10 +166,9 @@ theorem family_length (inner : PR 2) (outer x k : PTm n) :
   ipra_qfind_at k with
     (length (familyProduct inner (Syn.shift outer) (Syn.shift x) (var 0)) ≐
       succ (degreeSum inner (Syn.shift outer) (Syn.shift x) (var 0)))
-  · exact ((congrFst (family_zero inner outer x)).eqTrans unit_length).eqTrans
-      (congrSucc (degree_zero inner outer x).eqSymm)
-  · exact (family_succ_length inner _ _ (var 0)).eqTrans
-      (congrSucc ((congrAdd ((congrPred Prf.hyp0).eqTrans (pred_succ _)) (.eqRefl _)).eqTrans
+  · ipra_rw [family_zero, unit_length, degree_zero]
+  · exact (family_succ_length inner _ _ (var 0)).eqTrans (congrSucc
+      ((congrAdd ((congrPred Prf.hyp0).eqTrans (pred_succ _)) (.eqRefl _)).eqTrans
         (degree_succ inner _ _ (var 0)).eqSymm))
 
 /-! ### Values and derivatives, one factor at a time -/
@@ -218,9 +214,8 @@ theorem nonempty_at (inner : PR 2) (outer x N o : PTm n)
 /-- The block read from the datum `((outer, x), z)` is the block. -/
 theorem block_at_data (inner : PR 2) (outer x z j : PTm n) :
     Γ ⊢[PRAAx] block inner (fstT (fstT (blockData outer x z))) (sndT (fstT (blockData outer x z))) j ≐
-      block inner outer x j :=
-  block_congr inner ((congrFst (fst_pair _ _)).eqTrans (fst_pair _ _))
-    ((congrSnd (fst_pair _ _)).eqTrans (snd_pair _ _)) (.eqRefl j)
+      block inner outer x j := by
+  unfold blockData; ipra_rw* [fst_pair, snd_pair]
 
 /-- At the index `var 0` and the datum `var 1 = ((outer, x), z)`: the value at `z` of the table
 `block inner outer x (var 0)`. -/
@@ -230,8 +225,7 @@ def valueBody (inner : PR 2) : PTm 2 :=
 theorem value_body_at (inner : PR 2) (outer x z j : PTm n) :
     Γ ⊢[PRAAx] inst2 (valueBody inner) j (blockData outer x z) ≐
       evaluate (block inner outer x j) z := by
-  change Γ ⊢[PRAAx] Syn.subst ![j, blockData outer x z] (valueBody inner) ≐ _
-  simp only [valueBody, GaussianRationalHorner.subst_evaluate, subst_block, subst_fstT,
+  simp only [inst2, valueBody, GaussianRationalHorner.subst_evaluate, subst_block, subst_fstT,
     subst_sndT, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
   exact value_congr (block_at_data inner outer x z j) (snd_pair _ _)
 
@@ -243,12 +237,10 @@ theorem family_value (inner : PR 2) (outer x z N k : PTm n) (hk : Γ ⊢[PRAAx] 
   ipra_qfind_upto k with
     (evaluate (familyProduct inner (Syn.shift outer) (Syn.shift x) (var 0)) (Syn.shift z) ≐
       qprod (valueBody inner) (var 0) (blockData (Syn.shift outer) (Syn.shift x) (Syn.shift z)))
-  · exact (family_zero_evaluation inner outer x z).eqTrans (product_zero _ _).eqSymm
+  · ipra_rw [family_zero_evaluation, product_zero]
   · ipra_step [ih, hlt] with [hk, ne]
-    exact (family_succ_evaluation inner _ _ (var 0) _
-        (nonempty_at inner _ _ _ (var 0) ne (lt_of_lt_of_le hlt hk))).eqTrans
-      ((qmul_congr ih (value_body_at inner _ _ _ (var 0)).eqSymm).eqTrans
-        (product_succ _ _ _).eqSymm)
+    ipra_rw [family_succ_evaluation inner _ _ (var 0) _
+      (nonempty_at inner _ _ _ (var 0) ne (lt_of_lt_of_le hlt hk)), ih, product_succ, value_body_at]
 
 #print axioms family_succ
 #print axioms family_nonempty
