@@ -173,7 +173,6 @@ private theorem untwisted_congr {K β κ f Su Su' St s : PTm n} (h : Γ ⊢[PRAA
     Γ ⊢[PRAAx] referenceValue K β κ f Su St s ≐ referenceValue K β κ f Su' St s := by
   ipra_congr (referenceValue (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) : PTm 7)
     with [.eqRefl K, .eqRefl β, .eqRefl κ, .eqRefl f, h, .eqRefl St, .eqRefl s]
-    using [subst_referenceValue]
 
 /-- **The far-right identity at one point.** The rational model built from the concatenated root
 lists of all tables is within `C·(e + A·(count q·εu + εp + (count q + 1)·εt))/D` of the window side
@@ -249,15 +248,12 @@ theorem far_right_point_scheduled (q d J a b H j m k r0 K rb κ Rp εp : PTm 1)
       (windowSide K (chartPole r0 rb) κ (StandardGaussianFiniteFolds.naturalPoint (succ (count q)))
         (chartPoint r0 (centeredVertex J b H a j)) (mellinQuadrature q d a b j H m))
       (one*(one+(b*b*(b*b))*(count q*(num 8+derivativeCap q J*(num 8*(two*num 8)))+εp+
-        succ (count q)*(num 8+derivativeCap (q*d) J*(num 8*(two*num 8)))))) (unit m) := by
-  have ha : Γ ⊢[PRAAx] lt b a :=
-    le_trans (show Γ ⊢[PRAAx] le (succ b) (two*b) by ipra_le! with [hb]) hleft
-  have hright : Γ ⊢[PRAAx] le a (num 4*b) :=
-    le_trans h3 (le_of_eq_add (d := b) (by ipra_ring))
-  have hqd : Γ ⊢[PRAAx] le one (q*d) :=
-    positive_product _ _ hq (le_trans Common.one_le_two
-      (LeanProofs.IPRA.AnalyticNumberTheory.Mobius.prime_two hd))
-  exact far_right_point q d J k (centeredVertex J b H a j) r0 K rb κ
+        succ (count q)*(num 8+derivativeCap (q*d) J*(num 8*(two*num 8)))))) (unit m) :=
+  let ha : Γ ⊢[PRAAx] lt b a := by ipra_le sl hleft + sl hb
+  let hright : Γ ⊢[PRAAx] le a (num 4*b) := by ipra_le sl h3 + 𝔞 b
+  let hqd : Γ ⊢[PRAAx] le one (q*d) :=
+    positive_product _ _ hq (le_trans Common.one_le_two (LeanProofs.IPRA.AnalyticNumberTheory.Mobius.prime_two hd))
+  far_right_point q d J k (centeredVertex J b H a j) r0 K rb κ
     (StandardGaussianFiniteFolds.naturalPoint (succ (count q))) (mellinQuadrature q d a b j H m)
     (atomFactor (mellinPoint a b j (b*H) b) (b*b))
     (principalName q a b j H (binaryLength (b*b*(b*b))+succ m)) Rp one

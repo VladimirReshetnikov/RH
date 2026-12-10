@@ -79,13 +79,6 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ### A sum against a concatenated family -/
 
-private theorem negative_term (t : PTm 2) (i x a b ε D : PTm n)
-    (hb : Γ ⊢[PRAAx] inst2 t i x ≐ b)
-    (h : Γ ⊢[PRAAx] distanceBounded a (qnegative b) ε D) :
-    Γ ⊢[PRAAx] distanceBounded a (inst2 (negativeBody t) i x) ε D := by
-  rw [negative_body_at]
-  exact distance_congr (.eqRefl _) (negative_congr hb.eqSymm) (.eqRefl _) (.eqRefl _) h
-
 /-- **A sum of values against the root sum of a concatenated family.** -/
 theorem log_sum_against_fold (f : PTm 2) (inner : PR 2) (yf outer x z N ε D : PTm n)
     (hD : Γ ⊢[PRAAx] le one D)
@@ -99,8 +92,10 @@ theorem log_sum_against_fold (f : PTm 2) (inner : PR 2) (yf outer x z N ε D : P
       (negative_congr (root_sum_fold inner outer x z N).eqSymm))
     (.eqRefl _) (.eqRefl _)
     (sum_distance_of_counterexample f (negativeBody (blockSumBody inner)) N yf (blockData outer x z)
-      ε D hD
-      (negative_term _ _ _ _ _ _ _ (block_sum_at inner outer x z _) (h _)))
+      ε D hD (by
+        rw [negative_body_at]
+        exact distance_congr (.eqRefl _) (negative_congr (block_sum_at inner outer x z _).eqSymm)
+          (.eqRefl _) (.eqRefl _) (h _)))
 
 /-! ### The table and the root list of one ordinal -/
 
@@ -122,7 +117,6 @@ theorem own_roots_congr {q q' o o' J J' k k' : PTm n} (hq : Γ ⊢[PRAAx] q ≐ 
     (ho : Γ ⊢[PRAAx] o ≐ o') (hJ : Γ ⊢[PRAAx] J ≐ J') (hk : Γ ⊢[PRAAx] k ≐ k') :
     Γ ⊢[PRAAx] ownRoots q o J k ≐ ownRoots q' o' J' k' := by
   ipra_congr (ownRoots (var 0) (var 1) (var 2) (var 3) : PTm 4) with [hq, ho, hJ, hk]
-    using [subst_ownRoots]
 
 /-- **The table of the Mellin identity is the table of the split.** -/
 theorem table_log_derivative (q o J k z : PTm n) :
@@ -159,13 +153,13 @@ def rootsF : PR 2 := PTm.toPR (rootsAt (var 0) (var 1) : PTm 2)
 
 theorem roots_program (o Q J k : PTm n) :
     Γ ⊢[PRAAx] ap2 rootsF o (levelData Q J k) ≐ ownRoots Q o J k := by
-  let y := levelData Q J k
-  have run : Γ ⊢[PRAAx] ap2 rootsF o y ≐ rootsAt o y := by
+  have run : Γ ⊢[PRAAx] ap2 rootsF o (levelData Q J k) ≐ rootsAt o (levelData Q J k) := by
     simpa only [rootsF, ap2, subst_rootsAt, Syn.subst_var, Matrix.cons_val_zero,
-      Matrix.cons_val_one] using toPR_eq (Γ := Γ) (rootsAt (var 0) (var 1) : PTm 2) ![o, y]
-  have r : Γ ⊢[PRAAx] sndT y ≐ pairT J k := snd_pair _ _
-  exact run.eqTrans (own_roots_congr (fst_pair _ _) (.eqRefl o)
-    ((congrFst r).eqTrans (fst_pair _ _)) ((congrSnd r).eqTrans (snd_pair _ _)))
+      Matrix.cons_val_one] using
+      toPR_eq (Γ := Γ) (rootsAt (var 0) (var 1) : PTm 2) ![o, levelData Q J k]
+  exact run.eqTrans (own_roots_congr (fst_pair Q (pairT J k)) (.eqRefl o)
+    ((congrFst (snd_pair Q (pairT J k))).eqTrans (fst_pair J k))
+    ((congrSnd (snd_pair Q (pairT J k))).eqTrans (snd_pair J k)))
 
 /-- The sequence `0, 1, …, N − 1` of ordinals. -/
 def ordinals (N : PTm n) : PTm n :=

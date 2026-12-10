@@ -97,13 +97,11 @@ theorem table_link (q o J k b H a j : PTm n)
     (hH : Γ ⊢[PRAAx] le H (J+num 8)) (hk : Γ ⊢[PRAAx] le (num 550) k) :
     Γ ⊢[PRAAx] distanceBounded (logValue (ownTable q o J k) (centeredVertex J b H a j))
       (rootSum (ownRoots q o J k) (length (ownRoots q o J k)) (centeredVertex J b H a j))
-      (num 8+derivativeCap q J*(num 8*(two*num 8))) (unit (succ k)) := by
-  have hq1 : Γ ⊢[PRAAx] le one q := le_congr (.eqRefl _) hq.eqSymm (Common.one_le_succ (pred q))
-  have hl : Γ ⊢[PRAAx] le b (num 32*a) :=
-    le_trans (le_trans (le_of_eq_add (d := b) (by ipra_ring)) hleft)
-      (le_of_eq_add (d := num 31*a) (by ipra_ring))
-  have inner := (taylor_source_at_vertex q o J b H a j hq1 ho hb hl hright hj hH).andE₂.andE₂.andE₂
-  exact right_strip_log_derivative q o J k b H a j (derivativeCap q J) hq ho hb hleft hright hj hH hk
+      (num 8+derivativeCap q J*(num 8*(two*num 8))) (unit (succ k)) :=
+  let hq1 : Γ ⊢[PRAAx] le one q := le_congr (.eqRefl _) hq.eqSymm (Common.one_le_succ (pred q))
+  let inner := (taylor_source_at_vertex q o J b H a j hq1 ho hb
+    (by ipra_le sl hleft + 𝔞 b + 31 * 𝔞 a) hright hj hH).andE₂.andE₂.andE₂
+  right_strip_log_derivative q o J k b H a j (derivativeCap q J) hq ho hb hleft hright hj hH hk
     (RetainedHorizontalNonprincipalCenter.split_success q o J k hq1 ho hk)
     (RetainedTaylorSplitQuotientError.report_anchor_disk J _ inner)
     (split_source_derivative_bounded q o J k (centeredVertex J b H a j) hq ho inner)
@@ -118,12 +116,12 @@ theorem atom_bound (a b j H : PTm n) (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢[
 /-- `|count + 1| ≥ 1` for the Gaussian rational of a positive natural number. -/
 theorem natural_lower (c : PTm n) :
     Γ ⊢[PRAAx] GaussianRationalLowerBounds.lower
-      (StandardGaussianFiniteFolds.naturalPoint (succ c)) one one := by
-  have e := GaussianFieldTactics.normSq_code_ofNat_re (Γ := Γ) (succ c)
-  exact GaussianRationalLowerBounds.lower_from_representation _ _ one one one (le_refl _) (le_refl _)
+      (StandardGaussianFiniteFolds.naturalPoint (succ c)) one one :=
+  GaussianRationalLowerBounds.lower_from_representation _ _ one one one (le_refl _) (le_refl _)
     (GaussianRationalHorner.ofGaussian_represents _ one (le_refl one))
-    (le_congr (by ipra_ring) ((congrMul (.eqRefl (one*one)) e).eqTrans (by ipra_ring)).eqSymm
-      (Common.one_le_mul _ _ (Common.one_le_succ c) (Common.one_le_succ c)))
+    (by
+      have e := natEq (GaussianFieldTactics.normSq_code_ofNat_re (Γ := Γ) (succ c))
+      ipra_le 𝔞 c * 𝔞 c + 2 * 𝔞 c with e)
 
 /-- `f·(1/f) ≐ 1` for `f = c + 1`. -/
 theorem natural_inverse (c : PTm n) :
@@ -190,22 +188,17 @@ theorem window_link (q d J a b H j m k : PTm 1)
         (qsub (qadd (characterSum q J (succ k) (centeredVertex J b H a j))
             (principalName q a b j H (binaryLength (b*b*(b*b))+succ m)))
           (twistedCharacterSum q d J (succ k) (centeredVertex J b H a j))))
-      one (unit m) := by
-  have h := mellin_against_twisted_concrete (Γ := Γ) q d J a b H j m hq hd ho hc hb ha h3 hj hH
-  have eu : Γ ⊢[PRAAx]
-      characterSum q J (twistStage (decayPrecision q d a b j H m) q d J b)
-        (centeredVertex J b H a j) ≐ characterSum q J (succ k) (centeredVertex J b H a j) :=
-    GaussianRationalFiniteSum.sum_index_congr quotientBody (.eqRefl _)
-      (Common.congrPairT (.eqRefl _) (Common.congrPairT (.eqRefl _)
-        (Common.congrPairT hstage (.eqRefl _))))
-  have et : Γ ⊢[PRAAx]
-      twistedCharacterSum q d J (twistStage (decayPrecision q d a b j H m) q d J b)
-        (centeredVertex J b H a j) ≐ twistedCharacterSum q d J (succ k) (centeredVertex J b H a j) :=
-    GaussianRationalFiniteSum.sum_index_congr twistBody (.eqRefl _)
-      (Common.congrPairT (.eqRefl _) (Common.congrPairT (.eqRefl _)
-        (Common.congrPairT hstage (.eqRefl _))))
-  exact distance_congr (.eqRefl _)
-    (qmul_congr (.eqRefl _) (qsub_congr (qadd_congr eu (.eqRefl _)) et)) (.eqRefl _) (.eqRefl _) h
+      one (unit m) :=
+  let hinner := Common.congrPairT (.eqRefl J) (Common.congrPairT hstage (.eqRefl (centeredVertex J b H a j)))
+  distance_congr (.eqRefl _)
+    (qmul_congr (.eqRefl _)
+      (qsub_congr
+        (qadd_congr (GaussianRationalFiniteSum.sum_index_congr quotientBody (.eqRefl _)
+            (Common.congrPairT (.eqRefl _) hinner)) (.eqRefl _))
+        (GaussianRationalFiniteSum.sum_index_congr twistBody (.eqRefl _)
+          (Common.congrPairT (.eqRefl _) hinner))))
+    (.eqRefl _) (.eqRefl _)
+    (mellin_against_twisted_concrete (Γ := Γ) q d J a b H j m hq hd ho hc hb ha h3 hj hH)
 
 #print axioms table_link
 #print axioms table_stage_succ

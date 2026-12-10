@@ -85,27 +85,15 @@ theorem right_entry (A B z i : PTm n) (hi : Γ ⊢[PRAAx] lt i (length B)) :
 /-- **The root sum of two concatenated lists is the sum of their root sums.** -/
 theorem root_sum_append (A B z : PTm n) :
     Γ ⊢[PRAAx] rootSum (append A B) (length (append A B)) z ≐
-      qadd (rootSum A (length A) z) (rootSum B (length B) z) := by
-  have left : Γ ⊢[PRAAx] entriesEqual
-      (sequence rootBody (length A+length B) (pairT (append A B) z))
-      (sequence rootBody (length A) (pairT A z)) (length A) := by
-    refine .allI (.impI ?_)
-    simpa only [Syn.shift, subst_sequence, subst_pairT, subst_append, subst_length,
-      PTm.subst_add] using
-      left_entry (Syn.shift A) (Syn.shift B) (Syn.shift z) (var 0) Prf.hyp0
-  have right : Γ ⊢[PRAAx] entriesEqual
-      (segment (sequence rootBody (length A+length B) (pairT (append A B) z)) (length A)
-        (length B))
-      (sequence rootBody (length B) (pairT B z)) (length B) := by
-    refine .allI (.impI ?_)
-    simpa only [Syn.shift, subst_segment, subst_sequence, subst_pairT, subst_append, subst_length,
-      PTm.subst_add] using
-      right_entry (Syn.shift A) (Syn.shift B) (Syn.shift z) (var 0) Prf.hyp0
-  exact (sum_index_congr rootBody (append_length A B) (.eqRefl (pairT (append A B) z))).eqTrans
+      qadd (rootSum A (length A) z) (rootSum B (length B) z) :=
+  (sum_index_congr rootBody (append_length A B) (.eqRefl (pairT (append A B) z))).eqTrans
     ((prefix_split (sequence rootBody (length A+length B) (pairT (append A B) z)) (length A)
         (length B) (length B) (le_refl _)).eqTrans
-      (qadd_congr (prefix_entries_congr _ _ (length A) (length A) left (le_refl _))
-        (prefix_entries_congr _ _ (length B) (length B) right (le_refl _))))
+      (qadd_congr
+        (prefix_entries_congr _ _ (length A) (length A)
+          (by unfold entriesEqual; ipra_enter [hi]; exact left_entry _ _ _ (var 0) hi) (le_refl _))
+        (prefix_entries_congr _ _ (length B) (length B)
+          (by unfold entriesEqual; ipra_enter [hi]; exact right_entry _ _ _ (var 0) hi) (le_refl _))))
 
 /-! ### A family of lists -/
 
@@ -129,48 +117,31 @@ theorem block_sum_at (inner : PR 2) (outer x z j : PTm n) :
     Γ ⊢[PRAAx] inst2 (blockSumBody inner) j (blockData outer x z) ≐
       rootSum (block inner outer x j) (length (block inner outer x j)) z := by
   let y := blockData outer x z
-  have e1 : Γ ⊢[PRAAx] fstT y ≐ pairT outer x := fst_pair _ _
   have eb : Γ ⊢[PRAAx] block inner (fstT (fstT y)) (sndT (fstT y)) j ≐ block inner outer x j :=
-    block_congr inner ((congrFst e1).eqTrans (fst_pair _ _)) ((congrSnd e1).eqTrans (snd_pair _ _))
-      (.eqRefl j)
+    block_congr inner ((congrFst (fst_pair _ _)).eqTrans (fst_pair _ _))
+      ((congrSnd (fst_pair _ _)).eqTrans (snd_pair _ _)) (.eqRefl j)
   change Γ ⊢[PRAAx] Syn.subst ![j, y] (blockSumBody inner) ≐ _
   simp only [blockSumBody, subst_rootSum, subst_block, subst_length, subst_fstT, subst_sndT,
     Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
   exact root_sum_congr eb (congrFst eb) (snd_pair _ _)
 
-private theorem fold_zero_sum (inner : PR 2) (outer x z : PTm n) :
-    Γ ⊢[PRAAx] rootSum (fold inner outer x zero) (length (fold inner outer x zero)) z ≐
-      sum (blockSumBody inner) zero (blockData outer x z) :=
-  (root_sum_congr (fold_zero inner outer x)
-      ((congrFst (fold_zero inner outer x)).eqTrans empty_length) (.eqRefl z)).eqTrans
-    ((GaussianRationalFiniteSum.sum_zero rootBody (pairT empty z)).eqTrans
-      (GaussianRationalFiniteSum.sum_zero (blockSumBody inner) _).eqSymm)
-
-private theorem fold_succ_sum (inner : PR 2) (outer x z j : PTm n)
-    (ih : Γ ⊢[PRAAx] rootSum (fold inner outer x j) (length (fold inner outer x j)) z ≐
-      sum (blockSumBody inner) j (blockData outer x z)) :
-    Γ ⊢[PRAAx] rootSum (fold inner outer x (succ j)) (length (fold inner outer x (succ j))) z ≐
-      sum (blockSumBody inner) (succ j) (blockData outer x z) :=
-  (root_sum_congr (fold_succ inner outer x j) (congrFst (fold_succ inner outer x j))
-      (.eqRefl z)).eqTrans
-    ((root_sum_append (fold inner outer x j) (block inner outer x j) z).eqTrans
-      ((qadd_congr ih (block_sum_at inner outer x z j).eqSymm).eqTrans
-        (GaussianRationalFiniteSum.sum_succ (blockSumBody inner) j (blockData outer x z)).eqSymm))
-
 /-- **The root sum of a concatenated family is the sum of the root sums of its blocks.** -/
 theorem root_sum_fold (inner : PR 2) (outer x z j : PTm n) :
     Γ ⊢[PRAAx] rootSum (fold inner outer x j) (length (fold inner outer x j)) z ≐
       sum (blockSumBody inner) j (blockData outer x z) := by
-  have all : Γ ⊢[PRAAx] .all
-      (rootSum (fold inner (Syn.shift outer) (Syn.shift x) (var 0))
-          (length (fold inner (Syn.shift outer) (Syn.shift x) (var 0))) (Syn.shift z) ≐
-        sum (blockSumBody inner) (var 0)
-          (blockData (Syn.shift outer) (Syn.shift x) (Syn.shift z))) := by
-    ipra_qfind (trivial) [subst_rootSum, subst_length, subst_fold, subst_sum, subst_blockData]
-    · exact fold_zero_sum inner outer x z
-    · exact fold_succ_sum inner _ _ _ _ Prf.hyp0
-  ipra_simpa_inst [Fm.subst_eq, subst_rootSum, subst_length, subst_fold, subst_sum,
-    subst_blockData] using Prf.allE j all
+  ipra_qfind_at j with
+    (rootSum (fold inner (Syn.shift outer) (Syn.shift x) (var 0))
+        (length (fold inner (Syn.shift outer) (Syn.shift x) (var 0))) (Syn.shift z) ≐
+      sum (blockSumBody inner) (var 0) (blockData (Syn.shift outer) (Syn.shift x) (Syn.shift z)))
+  · exact (root_sum_congr (fold_zero inner outer x)
+        ((congrFst (fold_zero inner outer x)).eqTrans empty_length) (.eqRefl z)).eqTrans
+      ((GaussianRationalFiniteSum.sum_zero rootBody (pairT empty z)).eqTrans
+        (GaussianRationalFiniteSum.sum_zero (blockSumBody inner) _).eqSymm)
+  · exact (root_sum_congr (fold_succ inner _ _ (var 0))
+        (congrFst (fold_succ inner _ _ (var 0))) (.eqRefl _)).eqTrans
+      ((root_sum_append (fold inner _ _ (var 0)) (block inner _ _ (var 0)) _).eqTrans
+        ((qadd_congr Prf.hyp0 (block_sum_at inner _ _ _ (var 0)).eqSymm).eqTrans
+          (GaussianRationalFiniteSum.sum_succ (blockSumBody inner) (var 0) _).eqSymm))
 
 #print axioms root_sum_append
 #print axioms root_sum_fold

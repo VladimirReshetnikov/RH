@@ -86,22 +86,6 @@ ipra_subst windowSide
 
 /-! ### The model as explicit part minus transform -/
 
-private theorem numerator_step (s g u M : PTm n)
-    (h1 : Γ ⊢[PRAAx] qmul (qsub s qone) u ≐ qone) :
-    Γ ⊢[PRAAx] qadd (qmul s (qmul g u)) (qmul (qsub M qone) g) ≐ qmul g (qadd M u) := by
-  have e1 : Γ ⊢[PRAAx] qadd (qmul s (qmul g u)) (qmul (qsub M qone) g) ≐
-      qadd (qmul g (qadd M u)) (qmul g (qsub (qmul (qsub s qone) u) qone)) := by
-    clear h1; ipra_gauss_eq
-  have e3 : Γ ⊢[PRAAx] qadd (qmul g (qadd M u)) (qmul g (qsub qone qone)) ≐ qmul g (qadd M u) := by
-    clear h1 e1; ipra_gauss_eq
-  exact e1.eqTrans ((qadd_congr (.eqRefl _) (qmul_congr (.eqRefl _)
-    (qsub_congr h1 (.eqRefl _)))).eqTrans e3)
-
-private theorem regroup (P g u v κ N : PTm n) :
-    Γ ⊢[PRAAx] qsub P (qsub (qsub (qmul (qmul g N) (qmul v u)) (qmul g (qmul u u))) (qmul κ u)) ≐
-      qsub (qadd (qadd P (qmul g (qmul u u))) (qmul κ u)) (qmul g (qmul (qmul v u) N)) := by
-  ipra_gauss_eq
-
 /-- **The reference formula with the transform of the prime part displayed**, for `s ≠ 0`,
 `s ≠ 1`. -/
 theorem reference_value_far (K β κ f Su St s : PTm n)
@@ -109,21 +93,18 @@ theorem reference_value_far (K β κ f Su St s : PTm n)
     (h1 : Γ ⊢[PRAAx] qmul (qsub s qone) (reciprocal (qsub s qone)) ≐ qone) :
     Γ ⊢[PRAAx] referenceValue K β κ f Su St s ≐
       qsub (explicitPart K β κ f s)
-        (transformValue f s (qadd (qsub St Su) (reciprocal (qsub s qone)))) := by
-  have ct := corrected_transform f s (logMean f Su St) κ hs
-  have num := numerator_step s (reciprocal f) (reciprocal (qsub s qone)) (qsub St Su) h1
-  exact (qsub_congr (.eqRefl (qmul K (reciprocal (qsub s β))))
+        (transformValue f s (qadd (qsub St Su) (reciprocal (qsub s qone)))) :=
+  let ct := corrected_transform f s (logMean f Su St) κ hs
+  let num : Γ ⊢[PRAAx] qadd (qmul s (qmul (reciprocal f) (reciprocal (qsub s qone))))
+      (qmul (qsub (qsub St Su) qone) (reciprocal f)) ≐
+      qmul (reciprocal f) (qadd (qsub St Su) (reciprocal (qsub s qone))) := by
+    clear hs ct; ipra_gauss_eq with [h1]
+  (qsub_congr (.eqRefl (qmul K (reciprocal (qsub s β))))
       (ct.eqSymm.eqTrans (qsub_congr (qsub_congr (qmul_congr num (.eqRefl _)) (.eqRefl _))
         (.eqRefl _)))).eqTrans
-    (regroup (qmul K (reciprocal (qsub s β))) (reciprocal f) (reciprocal (qsub s qone))
-      (reciprocal s) κ (qadd (qsub St Su) (reciprocal (qsub s qone))))
+    (by clear hs h1 ct num; unfold explicitPart transformValue; ipra_gauss_eq)
 
 /-! ### The distance at one point -/
-
-private theorem numerator_regroup (Su₁ Sp St u : PTm n) :
-    Γ ⊢[PRAAx] qsub (qadd (qnegative Su₁) (qsub u Sp)) (qnegative St) ≐
-      qadd (qsub St (qadd Su₁ Sp)) u := by
-  ipra_gauss_eq
 
 /-- **The far-right identity at one point.** The reference model with the untwisted value
 `Su₁ + Sp` and the twisted value `St` is within `C·(e + A·(εu + εp + εt))/D` of the window side. -/
@@ -141,26 +122,21 @@ theorem far_right_value (K β κ f s Q I Cu P Ct Su₁ Sp St e εu εp εt A C D
     (hp : Γ ⊢[PRAAx] distanceBounded P (qsub (reciprocal (qsub s qone)) Sp) εp D)
     (ht : Γ ⊢[PRAAx] distanceBounded Ct (qnegative St) εt D) :
     Γ ⊢[PRAAx] distanceBounded (referenceValue K β κ f (qadd Su₁ Sp) St s)
-      (windowSide K β κ f s Q) (C*(e+A*(εu+εp+εt))) D := by
-  let u := reciprocal (qsub s qone)
-  let N := qadd (qsub St (qadd Su₁ Sp)) u
-  have hN : Γ ⊢[PRAAx] distanceBounded (qsub (qadd Cu P) Ct) N (εu+εp+εt) D :=
-    distance_congr (.eqRefl _) (numerator_regroup Su₁ Sp St u) (.eqRefl _) (.eqRefl _)
+      (windowSide K β κ f s Q) (C*(e+A*(εu+εp+εt))) D :=
+  let N := qadd (qsub St (qadd Su₁ Sp)) (reciprocal (qsub s qone))
+  let hN : Γ ⊢[PRAAx] distanceBounded (qsub (qadd Cu P) Ct) N (εu+εp+εt) D :=
+    distance_congr (.eqRefl _) (by clear hD hs h1 hf hQ hI bI bf window hu hp ht; ipra_gauss_eq)
+      (.eqRefl _) (.eqRefl _)
       (distance_difference_same _ _ _ _ _ _ D hD
         (GaussianNameArithmetic.sum_distance _ _ _ _ _ _ _ hD hu hp) ht)
-  have hfQ : Γ ⊢[PRAAx] distanceBounded (qmul f Q) (qmul I N) (e+A*(εu+εp+εt)) D :=
-    distance_triangle_same _ _ _ _ _ _ hD window (distance_mul_left_one hD bI hN)
-  have eQ : Γ ⊢[PRAAx] qmul (reciprocal f) (qmul f Q) ≐ Q :=
-    qmul_roundtrip (reciprocal f) f Q ((qmul_commutative _ _).eqTrans hf) hQ
-  have eT : Γ ⊢[PRAAx] qmul (reciprocal f) (qmul I N) ≐ transformValue f s N :=
-    qmul_congr (.eqRefl _) (qmul_congr hI (.eqRefl _))
-  have hTQ : Γ ⊢[PRAAx] distanceBounded (transformValue f s N) Q (C*(e+A*(εu+εp+εt))) D :=
-    distance_symmetric _ _ _ _ hD
-      (distance_congr eQ eT (.eqRefl _) (.eqRefl _) (distance_mul_left_one hD bf hfQ))
-  exact distance_congr (reference_value_far K β κ f (qadd Su₁ Sp) St s hs h1).eqSymm (.eqRefl _)
-    (show Γ ⊢[PRAAx] zero+C*(e+A*(εu+εp+εt)) ≐ C*(e+A*(εu+εp+εt)) by ipra_ring) (.eqRefl _)
-    (distance_difference_same _ _ _ _ _ _ D hD
-      (distance_refl_zero (explicitPart K β κ f s) D hD) hTQ)
+  distance_congr (reference_value_far K β κ f (qadd Su₁ Sp) St s hs h1).eqSymm (.eqRefl _)
+    (zero_add _) (.eqRefl _)
+    (distance_difference_same _ _ _ _ _ _ D hD (distance_refl_zero (explicitPart K β κ f s) D hD)
+      (distance_symmetric _ _ _ _ hD
+        (distance_congr (qmul_roundtrip (reciprocal f) f Q ((qmul_commutative _ _).eqTrans hf) hQ)
+          (qmul_congr (.eqRefl _) (qmul_congr hI (.eqRefl _))) (.eqRefl _) (.eqRefl _)
+          (distance_mul_left_one hD bf
+            (distance_triangle_same _ _ _ _ _ _ hD window (distance_mul_left_one hD bI hN))))))
 
 #print axioms reference_value_far
 #print axioms far_right_value
