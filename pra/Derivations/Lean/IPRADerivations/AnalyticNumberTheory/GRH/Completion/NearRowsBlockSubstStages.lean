@@ -109,7 +109,7 @@ theorem subst_laterLogClock (σ : Fin n → PTm m) (q d a Q X u e pMin : PTm n) 
     Syn.subst σ (laterLogClock q d a Q X u e pMin) =
       laterLogClock (Syn.subst σ q) (Syn.subst σ d) (Syn.subst σ a) (Syn.subst σ Q)
         (Syn.subst σ X) (Syn.subst σ u) (Syn.subst σ e) (Syn.subst σ pMin) := by
-  simp only [laterLogClock, PrimeRemainderFixedGapMesh.logClock,
+  simp [laterLogClock, PrimeRemainderFixedGapMesh.logClock,
     RetainedVaryingEulerLogRecurrence.subst_namedClock,
     PrincipalRightVaryingMomentName.subst_momentClock,
     PrimeRemainderLocalMeshOperands.subst_meshBase,
@@ -120,15 +120,13 @@ theorem subst_laterLogClock (σ : Fin n → PTm m) (q d a Q X u e pMin : PTm n) 
     CharacterRootWrappedProduct.wrapBudget, CharacterRootPhaseCutoffs.productBudget,
     CharacterRootQuarterFactors.separationFactor, CharacterRootQuarterProduct.fourthPowerBudget,
     CharacterRootQuarterSeparation.halfTurnDenominator,
-    CharacterRootQuarterSeparation.halfTurnPrecision, subst_binaryLength, PTm.subst_num,
-    PTm.subst_mul, PTm.subst_add, PTm.subst_succ, PTm.subst_zero, subst_ap2, pw]
+    CharacterRootQuarterSeparation.halfTurnPrecision, subst_binaryLength]
 
 theorem subst_laterHarmonicHorizon (σ : Fin n → PTm m) (p S C D LMin : PTm n) :
     Syn.subst σ (laterHarmonicHorizon p S C D LMin) =
       laterHarmonicHorizon (Syn.subst σ p) (Syn.subst σ S) (Syn.subst σ C) (Syn.subst σ D)
         (Syn.subst σ LMin) := by
-  simp only [laterHarmonicHorizon, subst_mesh, PTm.subst_add, PTm.subst_mul, PTm.subst_succ,
-    PTm.subst_zero, pw, subst_ap2]
+  simp [laterHarmonicHorizon, subst_mesh]
 
 theorem subst_center (σ : Fin n → PTm m) (s q d J T : PTm n) :
     Syn.subst σ (center s q d J T) =
@@ -143,18 +141,14 @@ def centerNegValue (z F : PTm n) : PTm n := quo (F*(re (rawGaussian z)).neg) (ra
 
 theorem subst_centerPosValue (σ : Fin n → PTm m) (z F : PTm n) :
     Syn.subst σ (centerPosValue z F) = centerPosValue (Syn.subst σ z) (Syn.subst σ F) := by
-  have e : (re (rawGaussian z)).subst σ = re (rawGaussian (Syn.subst σ z)) := by
-    simp only [ComplexLogarithmRemainder.subst_re, GaussianRationalL1.subst_rawGaussian]
   have h : Syn.subst σ (re (rawGaussian z)).pos = (re (rawGaussian (Syn.subst σ z))).pos :=
-    congrArg ZT.pos e
-  simp only [centerPosValue, subst_ap2, PTm.subst_mul, GaussianRationalL1.subst_rawDen, h]
+    congrArg ZT.pos (show (re (rawGaussian z)).subst σ = re (rawGaussian (Syn.subst σ z)) by simp)
+  simp [centerPosValue, h]
 
 theorem subst_centerNegValue (σ : Fin n → PTm m) (z F : PTm n) :
     Syn.subst σ (centerNegValue z F) = centerNegValue (Syn.subst σ z) (Syn.subst σ F) := by
-  have e : (re (rawGaussian z)).subst σ = re (rawGaussian (Syn.subst σ z)) := by
-    simp only [ComplexLogarithmRemainder.subst_re, GaussianRationalL1.subst_rawGaussian]
   have h : Syn.subst σ (re (rawGaussian z)).neg = (re (rawGaussian (Syn.subst σ z))).neg :=
-    congrArg ZT.neg e
-  simp only [centerNegValue, subst_ap2, PTm.subst_mul, GaussianRationalL1.subst_rawDen, h]
+    congrArg ZT.neg (show (re (rawGaussian z)).subst σ = re (rawGaussian (Syn.subst σ z)) by simp)
+  simp [centerNegValue, h]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.NearRowsBlockSubstStages

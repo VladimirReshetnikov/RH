@@ -196,22 +196,19 @@ theorem cube_agree (h : FieldsAgree Γ y y' C C') :
     Agree Γ y y' (stageCube C) (stageCube C') := agree_cube h.scale
 
 theorem fine_agree (h : FieldsAgree Γ y y' C C') :
-    Agree Γ y y' (fineDenominator C) (fineDenominator C') := by
-  rw [fine_read C, fine_read C']
-  exact agree_pairFineDenominator h.leftModulus h.rightModulus h.twist h.length h.scale
+    Agree Γ y y' (fineDenominator C) (fineDenominator C') :=
+  agree_pairFineDenominator h.leftModulus h.rightModulus h.twist h.length h.scale
     (order_agree h) h.externalCutoff
     (agree_pairFineExtra h.leftModulus h.rightModulus h.twist h.length h.scale (order_agree h))
 
 theorem bound_agree (h : FieldsAgree Γ y y' C C') :
-    Agree Γ y y' (centerBound C) (centerBound C') := by
-  rw [bound_read C, bound_read C']
-  exact agree_add (agree_cap h.leftModulus h.twist h.length)
+    Agree Γ y y' (centerBound C) (centerBound C') :=
+  agree_add (agree_cap h.leftModulus h.twist h.length)
     (agree_cap h.rightModulus h.twist h.length)
 
 theorem demand_agree (h : FieldsAgree Γ y y' C C') :
-    Agree Γ y y' (scanDemand C) (scanDemand C') := by
-  rw [demand_read C, demand_read C']
-  exact agree_cutoffDemand h.leftModulus h.rightModulus h.scale (fine_agree h) (order_agree h)
+    Agree Γ y y' (scanDemand C) (scanDemand C') :=
+  agree_cutoffDemand h.leftModulus h.rightModulus h.scale (fine_agree h) (order_agree h)
     h.externalCutoff
 
 theorem power_agree (h : FieldsAgree Γ y y' C C') :
@@ -248,17 +245,13 @@ theorem last_agree (h : FieldsAgree Γ y y' C C') :
     (agree_pw (agree_pw (denominator_agree h) (cube_agree h)) (agree_pred (horizon_agree h)))
 
 theorem euler_agree (h : FieldsAgree Γ y y' C C') {q q' : PTm 1} (hq : Agree Γ y y' q q') :
-    Agree Γ y y' (eulerStage C q) (eulerStage C' q') := by
-  rw [euler_read C q, euler_read C' q']
-  exact agree_chartStage hq h.scale (fine_agree h) (order_agree h)
+    Agree Γ y y' (eulerStage C q) (eulerStage C' q') :=
+  agree_chartStage hq h.scale (fine_agree h) (order_agree h)
 
 theorem log_minimum_agree (h : FieldsAgree Γ y y' C C') :
-    Agree Γ y y' (logMinimum C) (logMinimum C') := by
-  rw [log_minimum_read C, log_minimum_read C']
-  have scale : Agree Γ y y' (commonGrid C).scale (commonGrid C').scale := h.scale
-  have denominator : Agree Γ y y' (commonGrid C).denominator (commonGrid C').denominator :=
-    denominator_agree h
-  exact agree_add h.logMin (agree_floorLogStage scale denominator h.exponent)
+    Agree Γ y y' (logMinimum C) (logMinimum C') :=
+  agree_add h.logMin (agree_floorLogStage (g := commonGrid C) (g' := commonGrid C')
+    h.scale (denominator_agree h) h.exponent)
 
 theorem log_agree (h : FieldsAgree Γ y y' C C') {q q' : PTm 1} (hq : Agree Γ y y' q q') :
     Agree Γ y y' (stageLog C q) (stageLog C' q') :=
@@ -272,28 +265,24 @@ theorem harmonic_stage_agree (h : FieldsAgree Γ y y' C C') {q q' : PTm 1}
 
 /-- **The mesh.** -/
 theorem mesh_agree (h : FieldsAgree Γ y y' C C') {q q' : PTm 1} (hq : Agree Γ y y' q q') :
-    Agree Γ y y' (originalSource C q).arithmetic.mesh (originalSource C' q').arithmetic.mesh := by
-  rw [mesh_read C q, mesh_read C' q']
-  exact agree_mesh (log_agree h hq)
+    Agree Γ y y' (originalSource C q).arithmetic.mesh (originalSource C' q').arithmetic.mesh :=
+  agree_mesh (log_agree h hq)
 
 /-- The common factorial horizon. -/
 theorem harmonic_agree (h : FieldsAgree Γ y y' C C') :
-    Agree Γ y y' (harmonicHorizon C) (harmonicHorizon C') := by
-  rw [harmonic_read C, harmonic_read C']
-  exact agree_double (agree_add (harmonic_stage_agree h h.leftModulus)
+    Agree Γ y y' (harmonicHorizon C) (harmonicHorizon C') :=
+  agree_double (agree_add (harmonic_stage_agree h h.leftModulus)
     (harmonic_stage_agree h h.rightModulus))
 
 /-- **The factorial horizon.** -/
 theorem source_horizon_agree (h : FieldsAgree Γ y y' C C') (q q' : PTm 1) :
     Agree Γ y y' (originalSource C q).arithmetic.horizon
-      (originalSource C' q').arithmetic.horizon := by
-  rw [source_horizon_read C q, source_horizon_read C' q']
-  exact harmonic_agree h
+      (originalSource C' q').arithmetic.horizon :=
+  harmonic_agree h
 
 theorem center_stage_agree (h : FieldsAgree Γ y y' C C') {q q' : PTm 1}
-    (hq : Agree Γ y y' q q') : Agree Γ y y' (centerStage C q) (centerStage C' q') := by
-  rw [center_stage_read C q, center_stage_read C' q']
-  exact agree_centerClock hq h.length h.scale (fine_agree h) (order_agree h)
+    (hq : Agree Γ y y' q q') : Agree Γ y y' (centerStage C q) (centerStage C' q') :=
+  agree_centerClock hq h.length h.scale (fine_agree h) (order_agree h)
 
 theorem observation_agree (h : FieldsAgree Γ y y' C C') {q q' : PTm 1}
     (hq : Agree Γ y y' q q') : Agree Γ y y' (stageObservation C q) (stageObservation C' q') :=
@@ -301,14 +290,12 @@ theorem observation_agree (h : FieldsAgree Γ y y' C C') {q q' : PTm 1}
 
 /-- **The positive centre part.** -/
 theorem center_pos_agree (h : FieldsAgree Γ y y' C C') {q q' : PTm 1} (hq : Agree Γ y y' q q') :
-    Agree Γ y y' (originalSource C q).centerPos (originalSource C' q').centerPos := by
-  rw [center_pos_read C q, center_pos_read C' q']
-  exact agree_centerPosValue (observation_agree h hq) (agree_fact (harmonic_agree h))
+    Agree Γ y y' (originalSource C q).centerPos (originalSource C' q').centerPos :=
+  agree_centerPosValue (observation_agree h hq) (agree_fact (harmonic_agree h))
 
 /-- **The negative centre part.** -/
 theorem center_neg_agree (h : FieldsAgree Γ y y' C C') {q q' : PTm 1} (hq : Agree Γ y y' q q') :
-    Agree Γ y y' (originalSource C q).centerNeg (originalSource C' q').centerNeg := by
-  rw [center_neg_read C q, center_neg_read C' q']
-  exact agree_centerNegValue (observation_agree h hq) (agree_fact (harmonic_agree h))
+    Agree Γ y y' (originalSource C q).centerNeg (originalSource C' q').centerNeg :=
+  agree_centerNegValue (observation_agree h hq) (agree_fact (harmonic_agree h))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.NearRowsBlockTower

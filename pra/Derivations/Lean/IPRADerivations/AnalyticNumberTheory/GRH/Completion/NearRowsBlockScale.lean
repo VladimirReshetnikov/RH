@@ -53,22 +53,16 @@ ipra_subst blockEnd
 /-- **Uniqueness of the floor-log quotient on a block.** -/
 theorem quotient_log_unique (k e j : PTm n) (he : Γ ⊢[PRAAx] le one e)
     (lo : Γ ⊢[PRAAx] le (blockStart e j) k) (hi : Γ ⊢[PRAAx] lt k (blockEnd e j)) :
-    Γ ⊢[PRAAx] quo (blog k) e ≐ j := by
-  have twoPos : Γ ⊢[PRAAx] le one two := Common.one_le_succ one
-  have kp : Γ ⊢[PRAAx] k ≐ succ (pred k) :=
-    Common.pos_of_one_le (le_trans (pw_one_le twoPos (e*j)) lo)
-  have epos : Γ ⊢[PRAAx] e ≐ succ (pred e) := Common.pos_of_one_le he
-  have lower : Γ ⊢[PRAAx] le (e*j) (blog k) :=
-    le_of_pw_two_lt_succ (lt_of_le_of_lt lo (lt_blog_all k))
-  have top : Γ ⊢[PRAAx] e*succ j ≐ succ (pred (e*succ j)) :=
-    Common.pos_of_one_le (Common.one_le_mul e (succ j) he (Common.one_le_succ j))
-  have below : Γ ⊢[PRAAx] lt (pw two (blog k)) (pw two (succ (pred (e*succ j)))) :=
-    lt_congr (.eqRefl _) (congrAp2 powF top (.eqRefl two))
-      (lt_of_le_of_lt (blog_le_of_succ kp) hi)
-  have upper : Γ ⊢[PRAAx] lt (blog k) (e*succ j) :=
-    lt_congr (.eqRefl _) top.eqSymm (Common.lt_succ_of_le (le_of_pw_two_lt_succ below))
-  exact le_antisymm (Common.le_of_lt_succ (Division.quo_lt_of_lt_mul epos upper))
-    (Division.le_quo_of_mul_le epos lower)
+    Γ ⊢[PRAAx] quo (blog k) e ≐ j :=
+  let epos := Common.pos_of_one_le he
+  let top := Common.pos_of_one_le (Common.one_le_mul e (succ j) he (Common.one_le_succ j))
+  le_antisymm
+    (Common.le_of_lt_succ (Division.quo_lt_of_lt_mul epos (lt_congr (.eqRefl _) top.eqSymm
+      (Common.lt_succ_of_le (le_of_pw_two_lt_succ (lt_congr (.eqRefl _)
+        (congrAp2 powF top (.eqRefl two)) (lt_of_le_of_lt
+          (blog_le_of_succ (Common.pos_of_one_le (le_trans (pw_one_le (Common.one_le_succ one) (e*j)) lo)))
+          hi)))))))
+    (Division.le_quo_of_mul_le epos (le_of_pw_two_lt_succ (lt_of_le_of_lt lo (lt_blog_all k))))
 
 /-- On the block of index `j` the chosen scale is `2 ^ j`. -/
 theorem chosen_scale_on_block (k e j : PTm n) (he : Γ ⊢[PRAAx] le one e)
@@ -82,22 +76,19 @@ theorem chosen_scale_agree (k k' e e' j : PTm n) (he : Γ ⊢[PRAAx] le one e)
     (ee : Γ ⊢[PRAAx] e' ≐ e)
     (lo : Γ ⊢[PRAAx] le (blockStart e j) k) (hi : Γ ⊢[PRAAx] lt k (blockEnd e j))
     (lo' : Γ ⊢[PRAAx] le (blockStart e j) k') (hi' : Γ ⊢[PRAAx] lt k' (blockEnd e j)) :
-    Γ ⊢[PRAAx] chosenNearScale k' e' ≐ chosenNearScale k e := by
-  have moved : Γ ⊢[PRAAx] chosenNearScale k' e' ≐ chosenNearScale k' e :=
-    congrAp2 powF (congrAp2 quoF (.eqRefl (blog k')) ee) (.eqRefl two)
-  exact moved.eqTrans ((chosen_scale_on_block k' e j he lo' hi').eqTrans
-    (chosen_scale_on_block k e j he lo hi).eqSymm)
+    Γ ⊢[PRAAx] chosenNearScale k' e' ≐ chosenNearScale k e :=
+  (congrAp2 powF (congrAp2 quoF (.eqRefl (blog k')) ee) (.eqRefl two)).eqTrans
+    ((chosen_scale_on_block k' e j he lo' hi').eqTrans
+      (chosen_scale_on_block k e j he lo hi).eqSymm)
 
 /-- Every positive cutoff lies in the block of its own floor-log quotient. -/
 theorem block_of_cutoff (k e : PTm n) (hk : Γ ⊢[PRAAx] le one k) (he : Γ ⊢[PRAAx] le one e) :
-    Γ ⊢[PRAAx] le (blockStart e (quo (blog k) e)) k ⋏ lt k (blockEnd e (quo (blog k) e)) := by
-  have twoPos : Γ ⊢[PRAAx] le one two := Common.one_le_succ one
-  have epos : Γ ⊢[PRAAx] e ≐ succ (pred e) := Common.pos_of_one_le he
-  have kp : Γ ⊢[PRAAx] k ≐ succ (pred k) := Common.pos_of_one_le hk
-  have low : Γ ⊢[PRAAx] le (blockStart e (quo (blog k) e)) k :=
-    le_trans (pw_le_pw_exp twoPos (Division.mul_quo_le epos)) (blog_le_of_succ kp)
-  have high : Γ ⊢[PRAAx] lt k (blockEnd e (quo (blog k) e)) :=
-    lt_of_lt_of_le (lt_blog_all k) (pw_le_pw_exp twoPos (Division.lt_mul_succ_quo epos))
-  exact .andI low high
+    Γ ⊢[PRAAx] le (blockStart e (quo (blog k) e)) k ⋏ lt k (blockEnd e (quo (blog k) e)) :=
+  let epos := Common.pos_of_one_le he
+  .andI
+    (le_trans (pw_le_pw_exp (Common.one_le_succ one) (Division.mul_quo_le epos))
+      (blog_le_of_succ (Common.pos_of_one_le hk)))
+    (lt_of_lt_of_le (lt_blog_all k)
+      (pw_le_pw_exp (Common.one_le_succ one) (Division.lt_mul_succ_quo epos)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.NearRowsBlockScale

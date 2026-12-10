@@ -101,26 +101,19 @@ def nodeRows (g : Grid) (N x : PTm n) : Fm PTm n := .all
 
 /-- The node cutoff is monotone in the node index. -/
 theorem integer_cutoff_mono (g : Grid) (i j x : PTm n) (h : Γ ⊢[PRAAx] le i j) :
-    Γ ⊢[PRAAx] le (integerCutoff g i x) (integerCutoff g j x) := by
-  have hb : Γ ⊢[PRAAx] nodeDen g x ≐ succ (pred (nodeDen g x)) :=
-    Common.pos_of_one_le (unit_positive (scalarAt g.gridClock x))
-  have node : Γ ⊢[PRAAx] le (nodeNum g i x) (nodeNum g j x) :=
-    add_le_add_left _ (add_le_add_left _ h)
-  exact Common.succ_le_succ (Division.quo_mono hb node)
+    Γ ⊢[PRAAx] le (integerCutoff g i x) (integerCutoff g j x) :=
+  Common.succ_le_succ (Division.quo_mono
+    (Common.pos_of_one_le (unit_positive (scalarAt g.gridClock x)))
+    (add_le_add_left _ (add_le_add_left _ h)))
 
 /-- **Near rows from node rows.** The cap at the end of the window and the power bound at every
 node give the near rows consumed by `positive_grid`. -/
 theorem near_rows_of_node_rows (g : Grid) (N x : PTm n)
     (cap : Γ ⊢[PRAAx] le (integerCutoff g N x) (scalarAt g.source.cutoff x))
     (rows : Γ ⊢[PRAAx] nodeRows g N x) : Γ ⊢[PRAAx] nearRows g N x := by
-  refine .allI (.impI ?_)
-  have index : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift N) :=
-    Prf.hyp0
-  have capS : Γ.map Fm.shift ⊢[PRAAx]
-      le (integerCutoff g (Syn.shift N) (Syn.shift x)) (scalarAt g.source.cutoff (Syn.shift x)) := by
-    simpa only [Fm.shift,Syn.shift,subst_le,subst_integerCutoff,subst_scalarAt] using cap.shift
-  have mono := integer_cutoff_mono g (var 0) (Syn.shift N) (Syn.shift x) (le_of_lt index)
-  exact .andI (le_trans mono capS.wk) (rows.allOpen.wk.impE index)
+  ipra_enter [hi] with [cap] using [subst_scalarAt]
+  exact .andI (le_trans (integer_cutoff_mono g (var 0) (Syn.shift N) (Syn.shift x) (le_of_lt hi))
+    cap) (rows.allOpen.wk.impE hi)
 
 /-! ### The power bound on a range of integer cutoffs -/
 
@@ -140,23 +133,11 @@ theorem node_rows_of_range (g : Grid) (lo hi N x : PTm n)
     (low : Γ ⊢[PRAAx] le lo (integerCutoff g zero x))
     (high : Γ ⊢[PRAAx] le (integerCutoff g N x) hi)
     (range : Γ ⊢[PRAAx] cutoffRange g lo hi x) : Γ ⊢[PRAAx] nodeRows g N x := by
-  refine .allI (.impI ?_)
-  have index : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift N) :=
-    Prf.hyp0
-  have lowS : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift lo) (integerCutoff g zero (Syn.shift x)) := by
-    simpa only [Fm.shift,Syn.shift,subst_le,subst_integerCutoff,PTm.subst_zero] using low.shift
-  have highS : Γ.map Fm.shift ⊢[PRAAx]
-      le (integerCutoff g (Syn.shift N) (Syn.shift x)) (Syn.shift hi) := by
-    simpa only [Fm.shift,Syn.shift,subst_le,subst_integerCutoff] using high.shift
-  have rangeS : Γ.map Fm.shift ⊢[PRAAx]
-      cutoffRange g (Syn.shift lo) (Syn.shift hi) (Syn.shift x) := by
-    simpa only [Fm.shift,Syn.shift,subst_cutoffRange] using range.shift
-  have first := integer_cutoff_mono g zero (var 0) (Syn.shift x)
-    (zero_le (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) (var 0))
-  have last := integer_cutoff_mono g (var 0) (Syn.shift N) (Syn.shift x) (le_of_lt index)
+  ipra_enter [idx] with [low, high, range]
   exact cutoff_range_at g (Syn.shift lo) (Syn.shift hi) (Syn.shift x)
-    (integerCutoff g (var 0) (Syn.shift x)) rangeS.wk (le_trans lowS.wk first)
-    (le_trans last highS.wk)
+    (integerCutoff g (var 0) (Syn.shift x)) range
+    (le_trans low (integer_cutoff_mono g zero (var 0) (Syn.shift x) (zero_le (var 0))))
+    (le_trans (integer_cutoff_mono g (var 0) (Syn.shift N) (Syn.shift x) (le_of_lt idx)) high)
 
 /-- **Near rows from an integer range.** If the fixed source of the grid satisfies the near power
 bound at every integer cutoff between the first node cutoff and the last one, and the last one is

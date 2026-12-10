@@ -85,36 +85,22 @@ def agreementRows (g : Grid) (s : Inputs) (t : PTm 1) (N x : PTm n) : Fm PTm n :
 /-- Under agreement the moving bound at `(k, x)` is the bound of the grid at the cutoff `k`. -/
 theorem node_power_of_agreement (g : Grid) (s : Inputs) (t : PTm 1) (k x : PTm n)
     (ag : Γ ⊢[PRAAx] agreement g s t k x) (b : Γ ⊢[PRAAx] movingPower s t k x) :
-    Γ ⊢[PRAAx] cutoffPower g k x := by
-  have twist : Γ ⊢[PRAAx] scalarAt (movingSource s t).twist (pairT k x) ≐
-      scalarAt (atCutoff g.source).twist (pairT k x) :=
-    ag.andE₁.eqTrans (at_cutoff_field g.source.twist k x).eqSymm
-  have modulus : Γ ⊢[PRAAx] scalarAt (movingSource s t).modulus (pairT k x) ≐
-      scalarAt (atCutoff g.source).modulus (pairT k x) :=
-    ag.andE₂.andE₁.eqTrans (at_cutoff_field g.source.modulus k x).eqSymm
-  have cutoff : Γ ⊢[PRAAx] scalarAt (movingSource s t).cutoff (pairT k x) ≐
-      scalarAt (atCutoff g.source).cutoff (pairT k x) := .eqRefl _
-  have mesh : Γ ⊢[PRAAx] scalarAt (movingSource s t).mesh (pairT k x) ≐
-      scalarAt (atCutoff g.source).mesh (pairT k x) :=
-    ag.andE₂.andE₂.andE₁.eqTrans (at_cutoff_field g.source.mesh k x).eqSymm
-  have horizon : Γ ⊢[PRAAx] scalarAt (movingSource s t).horizon (pairT k x) ≐
-      scalarAt (atCutoff g.source).horizon (pairT k x) :=
-    ag.andE₂.andE₂.andE₂.andE₁.eqTrans (at_cutoff_field g.source.horizon k x).eqSymm
-  exact near_power_congr (movingSource s t) (atCutoff g.source) k k (scalarAt t (pairT k x))
-    (succ (scalarAt g.nearOrder x)) (pairT k x) (pairT k x) _ _ _ _ twist modulus cutoff mesh horizon
+    Γ ⊢[PRAAx] cutoffPower g k x :=
+  near_power_congr (movingSource s t) (atCutoff g.source) k k (scalarAt t (pairT k x))
+    (succ (scalarAt g.nearOrder x)) (pairT k x) (pairT k x) _ _ _ _
+    (ag.andE₁.eqTrans (at_cutoff_field g.source.twist k x).eqSymm)
+    (ag.andE₂.andE₁.eqTrans (at_cutoff_field g.source.modulus k x).eqSymm)
+    (.eqRefl _)
+    (ag.andE₂.andE₂.andE₁.eqTrans (at_cutoff_field g.source.mesh k x).eqSymm)
+    (ag.andE₂.andE₂.andE₂.andE₁.eqTrans (at_cutoff_field g.source.horizon k x).eqSymm)
     (.eqRefl k) ag.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂ ag.andE₂.andE₂.andE₂.andE₂.andE₁
     ag.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁ b
 
 /-- **Retiming from agreement.** -/
 theorem retiming_of_agreement (g : Grid) (s : Inputs) (t : PTm 1) (N x : PTm n)
-    (agree : Γ ⊢[PRAAx] agreementRows g s t N x) : Γ ⊢[PRAAx] retiming g s t N x := by
-  refine .allI (.impI (.impI ?_))
-  have index : (movingPower s t (integerCutoff g (var 0) (Syn.shift x)) (Syn.shift x) ::
-      lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift N) := Prf.hyp1
-  have moving : (movingPower s t (integerCutoff g (var 0) (Syn.shift x)) (Syn.shift x) ::
-      lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
-      movingPower s t (integerCutoff g (var 0) (Syn.shift x)) (Syn.shift x) := Prf.hyp0
-  exact node_power_of_agreement g s t _ _ (agree.allOpen.wk.wk.impE index) moving
+    (agree : Γ ⊢[PRAAx] agreementRows g s t N x) : Γ ⊢[PRAAx] retiming g s t N x :=
+  .allI (.impI (.impI (node_power_of_agreement g s t _ _
+    (agree.allOpen.wk.wk.impE Prf.hyp1) Prf.hyp0)))
 
 /-! ### Domination of the cleared positive parts -/
 
@@ -124,13 +110,11 @@ theorem power_of_domination (k t w DW EW Dg Eg : PTm n)
     (pos : Γ ⊢[PRAAx] le one DW) (dom : Γ ⊢[PRAAx] le (DW*Eg) (Dg*EW))
     (b : Γ ⊢[PRAAx] le (pw k t*pw EW w) (pw DW w*k)) :
     Γ ⊢[PRAAx] le (pw k t*pw Eg w) (pw Dg w*k) := by
-  have raised : Γ ⊢[PRAAx] le (pw DW w*pw Eg w) (pw Dg w*pw EW w) :=
-    le_congr (pw_mul_bases DW Eg w) (pw_mul_bases Dg EW w) (pw_le_pw w dom)
   have first : Γ ⊢[PRAAx] le (pw DW w*(pw k t*pw Eg w)) (pw Dg w*(pw k t*pw EW w)) :=
-    le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_left (pw k t) raised)
-  have second : Γ ⊢[PRAAx] le (pw Dg w*(pw k t*pw EW w)) (pw DW w*(pw Dg w*k)) :=
-    le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_left (pw Dg w) b)
-  exact mul_le_cancel_at (Common.pos_of_one_le (pw_one_le pos w)) (le_trans first second)
+    le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_left (pw k t)
+      (le_congr (pw_mul_bases DW Eg w) (pw_mul_bases Dg EW w) (pw_le_pw w dom)))
+  exact mul_le_cancel_at (Common.pos_of_one_le (pw_one_le pos w))
+    (le_trans first (le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_left (pw Dg w) b)))
 
 /-- The cleared positive part of the grid's remainder at the cutoff `k` is at most that of the
 moving source at `(k, x)`, the moving denominator is positive, and the exponents agree. -/
@@ -151,27 +135,18 @@ def dominationRows (g : Grid) (s : Inputs) (t : PTm 1) (N x : PTm n) : Fm PTm n 
 /-- Under domination the moving bound at `(k, x)` gives the bound of the grid at the cutoff `k`. -/
 theorem node_power_of_domination (g : Grid) (s : Inputs) (t : PTm 1) (k x : PTm n)
     (dom : Γ ⊢[PRAAx] domination g s t k x) (b : Γ ⊢[PRAAx] movingPower s t k x) :
-    Γ ⊢[PRAAx] cutoffPower g k x := by
-  have exponent : Γ ⊢[PRAAx] scalarAt t (pairT k x) ≐ succ (scalarAt g.nearOrder x) :=
-    dom.andE₂.andE₂
-  have moved : Γ ⊢[PRAAx] nearPower (movingSource s t) k (succ (scalarAt g.nearOrder x)) (pairT k x)
-      (scalarAt (movingNeg s t) (pairT k x)) (scalarAt (movingPos s t) (pairT k x)) :=
-    near_power_congr (movingSource s t) (movingSource s t) k k (scalarAt t (pairT k x))
+    Γ ⊢[PRAAx] cutoffPower g k x :=
+  power_of_domination k (succ (scalarAt g.nearOrder x)) (two*succ (scalarAt g.nearOrder x))
+    _ _ _ _ dom.andE₁ dom.andE₂.andE₁
+    (near_power_congr (movingSource s t) (movingSource s t) k k (scalarAt t (pairT k x))
       (succ (scalarAt g.nearOrder x)) (pairT k x) (pairT k x) _ _ _ _ (.eqRefl _) (.eqRefl _)
-      (.eqRefl _) (.eqRefl _) (.eqRefl _) (.eqRefl k) exponent (.eqRefl _) (.eqRefl _) b
-  exact power_of_domination k (succ (scalarAt g.nearOrder x)) (two*succ (scalarAt g.nearOrder x))
-    _ _ _ _ dom.andE₁ dom.andE₂.andE₁ moved
+      (.eqRefl _) (.eqRefl _) (.eqRefl _) (.eqRefl k) dom.andE₂.andE₂ (.eqRefl _) (.eqRefl _) b)
 
 /-- **Retiming from domination.** -/
 theorem retiming_of_domination (g : Grid) (s : Inputs) (t : PTm 1) (N x : PTm n)
-    (dominate : Γ ⊢[PRAAx] dominationRows g s t N x) : Γ ⊢[PRAAx] retiming g s t N x := by
-  refine .allI (.impI (.impI ?_))
-  have index : (movingPower s t (integerCutoff g (var 0) (Syn.shift x)) (Syn.shift x) ::
-      lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift N) := Prf.hyp1
-  have moving : (movingPower s t (integerCutoff g (var 0) (Syn.shift x)) (Syn.shift x) ::
-      lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
-      movingPower s t (integerCutoff g (var 0) (Syn.shift x)) (Syn.shift x) := Prf.hyp0
-  exact node_power_of_domination g s t _ _ (dominate.allOpen.wk.wk.impE index) moving
+    (dominate : Γ ⊢[PRAAx] dominationRows g s t N x) : Γ ⊢[PRAAx] retiming g s t N x :=
+  .allI (.impI (.impI (node_power_of_domination g s t _ _
+    (dominate.allOpen.wk.wk.impE Prf.hyp1) Prf.hyp0)))
 
 /-! ### The near rows under either condition -/
 

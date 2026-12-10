@@ -176,14 +176,12 @@ theorem agree_lift (f : PTm 1) (k x : PTm n) : Agree Γ (pairT k x) x (lift f) f
 
 theorem agree_nearExponent {t t' : PTm 1} (h : Agree Γ y y' t t') :
     Agree Γ y y' (nearExponent t) (nearExponent t') := by
-  show Γ ⊢[PRAAx] scalarAt (nearExponent t) y ≐ scalarAt (nearExponent t') y'
-  ipra_congr (nearExponent (var 0) : PTm 1) with [h] using [scalarAt, nearExponent, PTm.subst_num]
+  ipra_congr (nearExponent (var 0) : PTm 1) with [h] using [Agree, scalarAt, nearExponent]
 
 theorem agree_toleranceExponent {t t' : PTm 1} (h : Agree Γ y y' t t') :
     Agree Γ y y' (toleranceExponent t) (toleranceExponent t') := by
-  show Γ ⊢[PRAAx] scalarAt (toleranceExponent t) y ≐ scalarAt (toleranceExponent t') y'
   ipra_congr (toleranceExponent (var 0) : PTm 1) with [h]
-    using [scalarAt, toleranceExponent, nearExponent, PTm.subst_num]
+    using [Agree, scalarAt, toleranceExponent, nearExponent]
 
 /-- The value of the chosen scale program. -/
 theorem chosen_scale_at (c e : PTm 1) (y : PTm n) :
@@ -197,10 +195,9 @@ theorem cutoff_coordinate_at (k x : PTm n) :
 
 theorem block_exponent_positive (g₀ : Grid) (x : PTm n) :
     Γ ⊢[PRAAx] le one (blockExponent g₀ x) := by
-  have read : blockExponent g₀ x = num 62501+num 214*scalarAt (blockOrder g₀) x := by
-    simp [blockExponent, scalarAt, nearExponent, PTm.subst_num]
-  rw [read]
-  exact le_trans (Common.one_le_succ (num 62500)) (le_add_right (num 62501) _)
+  simpa [blockExponent, scalarAt, nearExponent] using
+    le_trans (Common.one_le_succ (num 62500))
+      (le_add_right (num 62501) (num 214*scalarAt (blockOrder g₀) x))
 
 /-- A positive representative cutoff lies in its own block. -/
 theorem representative_in_block (g₀ : Grid) (n₀ : PTm 1) (x : PTm n)
@@ -215,20 +212,12 @@ theorem scale_agree (g₀ : Grid) (n₀ : PTm 1) (k x : PTm n)
     (lo : Γ ⊢[PRAAx] le (blockLow g₀ n₀ x) k) (hi : Γ ⊢[PRAAx] lt k (blockHigh g₀ n₀ x)) :
     Agree Γ (pairT k x) x (chosenNearScale cutoffCoordinate (nearExponent (lift (blockOrder g₀))))
       (chosenNearScale n₀ (nearExponent (blockOrder g₀))) := by
-  show Γ ⊢[PRAAx]
-    scalarAt (chosenNearScale cutoffCoordinate (nearExponent (lift (blockOrder g₀)))) (pairT k x) ≐
-      scalarAt (chosenNearScale n₀ (nearExponent (blockOrder g₀))) x
-  rw [chosen_scale_at, chosen_scale_at]
-  have hk := cutoff_coordinate_at (Γ := Γ) k x
-  have he : Γ ⊢[PRAAx] scalarAt (nearExponent (lift (blockOrder g₀))) (pairT k x) ≐
-      blockExponent g₀ x := agree_nearExponent (agree_lift (blockOrder g₀) k x)
-  have moved : Γ ⊢[PRAAx]
-      chosenNearScale (scalarAt cutoffCoordinate (pairT k x))
-        (scalarAt (nearExponent (lift (blockOrder g₀))) (pairT k x)) ≐
-      chosenNearScale k (blockExponent g₀ x) := by
-    ipra_congr (chosenNearScale (var 0) (var 1) : PTm 2) with [hk, he] using [chosenNearScale]
-  exact moved.eqTrans (chosen_scale_on_block k (blockExponent g₀ x) (blockIndex g₀ n₀ x)
+  simp only [Agree, chosen_scale_at]
+  refine .eqTrans ?_ (chosen_scale_on_block k (blockExponent g₀ x) (blockIndex g₀ n₀ x)
     (block_exponent_positive g₀ x) lo hi)
+  ipra_congr (chosenNearScale (var 0) (var 1) : PTm 2)
+    with [cutoff_coordinate_at (Γ := Γ) k x, agree_nearExponent (agree_lift (blockOrder g₀) k x)]
+    using [chosenNearScale, blockExponent]
 
 /-- **The field values on a block.** -/
 theorem fields_agree (g₀ : Grid) (s₀ : Inputs) (n₀ : PTm 1) (k x : PTm n)
@@ -253,60 +242,27 @@ bound at the packed input `(k, x)`, its centres and its exponent have the values
 grid at `x`. -/
 theorem agreement_on_block (g₀ : Grid) (s₀ : Inputs) (n₀ : PTm 1) (k x : PTm n)
     (lo : Γ ⊢[PRAAx] le (blockLow g₀ n₀ x) k) (hi : Γ ⊢[PRAAx] lt k (blockHigh g₀ n₀ x)) :
-    Γ ⊢[PRAAx] agreement (blockGrid g₀ s₀ n₀) (liftInputs s₀) (lift (blockOrder g₀)) k x := by
-  have h := fields_agree (Γ := Γ) g₀ s₀ n₀ k x lo hi
-  have hq : Agree Γ (pairT k x) x (lift s₀.leftModulus) s₀.leftModulus :=
-    agree_lift s₀.leftModulus k x
-  have twist : Γ ⊢[PRAAx] scalarAt (liftInputs s₀).twist (pairT k x) ≐
-      scalarAt (blockGrid g₀ s₀ n₀).source.twist x := agree_lift s₀.twist k x
-  have modulus : Γ ⊢[PRAAx] scalarAt (liftInputs s₀).leftModulus (pairT k x) ≐
-      scalarAt (blockGrid g₀ s₀ n₀).source.modulus x := hq
-  have mesh : Γ ⊢[PRAAx]
-      scalarAt (movingSource (liftInputs s₀) (lift (blockOrder g₀))).mesh (pairT k x) ≐
-        scalarAt (blockGrid g₀ s₀ n₀).source.mesh x := mesh_agree h hq
-  have horizon : Γ ⊢[PRAAx]
-      scalarAt (movingSource (liftInputs s₀) (lift (blockOrder g₀))).horizon (pairT k x) ≐
-        scalarAt (blockGrid g₀ s₀ n₀).source.horizon x :=
-    source_horizon_agree h (lift s₀.leftModulus) s₀.leftModulus
-  have neg : Γ ⊢[PRAAx]
-      scalarAt (movingNeg (liftInputs s₀) (lift (blockOrder g₀))) (pairT k x) ≐
-        scalarAt (blockGrid g₀ s₀ n₀).centerNeg x := center_neg_agree h hq
-  have pos : Γ ⊢[PRAAx]
-      scalarAt (movingPos (liftInputs s₀) (lift (blockOrder g₀))) (pairT k x) ≐
-        scalarAt (blockGrid g₀ s₀ n₀).centerPos x := center_pos_agree h hq
-  have order : Γ ⊢[PRAAx] scalarAt (lift (blockOrder g₀)) (pairT k x) ≐
-      succ (scalarAt (blockGrid g₀ s₀ n₀).nearOrder x) := by
-    have read : scalarAt (blockOrder g₀) x = succ (scalarAt g₀.nearOrder x) := by
-      simp only [blockOrder, scalarAt, PTm.subst_succ]
-    have moved : Γ ⊢[PRAAx] scalarAt (lift (blockOrder g₀)) (pairT k x) ≐
-        scalarAt (blockOrder g₀) x := agree_lift (blockOrder g₀) k x
-    rw [read] at moved
-    exact moved
-  exact .andI twist (.andI modulus (.andI mesh (.andI horizon (.andI neg (.andI pos order)))))
+    Γ ⊢[PRAAx] agreement (blockGrid g₀ s₀ n₀) (liftInputs s₀) (lift (blockOrder g₀)) k x :=
+  let h := fields_agree (Γ := Γ) g₀ s₀ n₀ k x lo hi
+  let hq := agree_lift (Γ := Γ) s₀.leftModulus k x
+  .andI (agree_lift s₀.twist k x) (.andI hq (.andI (mesh_agree h hq)
+    (.andI (source_horizon_agree h (lift s₀.leftModulus) s₀.leftModulus)
+      (.andI (center_neg_agree h hq) (.andI (center_pos_agree h hq)
+        (by simpa only [Agree, blockOrder, blockGrid, scalarAt, PTm.subst_succ] using
+          agree_lift (Γ := Γ) (blockOrder g₀) k x))))))
 
 /-- **Agreement at every node of a window inside a block.** -/
 theorem agreement_rows_on_block (g₀ : Grid) (s₀ : Inputs) (n₀ : PTm 1) (N x : PTm n)
     (low : Γ ⊢[PRAAx] le (blockLow g₀ n₀ x) (integerCutoff (blockGrid g₀ s₀ n₀) zero x))
     (high : Γ ⊢[PRAAx] lt (integerCutoff (blockGrid g₀ s₀ n₀) N x) (blockHigh g₀ n₀ x)) :
     Γ ⊢[PRAAx] agreementRows (blockGrid g₀ s₀ n₀) (liftInputs s₀) (lift (blockOrder g₀)) N x := by
-  refine .allI (.impI ?_)
-  have index : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift N) :=
-    Prf.hyp0
-  have lowS : Γ.map Fm.shift ⊢[PRAAx] le (blockLow g₀ n₀ (Syn.shift x))
-      (integerCutoff (blockGrid g₀ s₀ n₀) zero (Syn.shift x)) := by
-    simpa only [Fm.shift, Syn.shift, subst_le, subst_blockLow, subst_integerCutoff,
-      PTm.subst_zero] using low.shift
-  have highS : Γ.map Fm.shift ⊢[PRAAx]
-      lt (integerCutoff (blockGrid g₀ s₀ n₀) (Syn.shift N) (Syn.shift x))
-        (blockHigh g₀ n₀ (Syn.shift x)) := by
-    simpa only [Fm.shift, Syn.shift, subst_lt, subst_blockHigh, subst_integerCutoff] using
-      high.shift
-  have first := integer_cutoff_mono (blockGrid g₀ s₀ n₀) zero (var 0) (Syn.shift x)
-    (zero_le (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) (var 0))
-  have last := integer_cutoff_mono (blockGrid g₀ s₀ n₀) (var 0) (Syn.shift N) (Syn.shift x)
-    (le_of_lt index)
+  ipra_enter [idx] with [low, high]
   exact agreement_on_block g₀ s₀ n₀ (integerCutoff (blockGrid g₀ s₀ n₀) (var 0) (Syn.shift x))
-    (Syn.shift x) (le_trans lowS.wk first) (lt_of_le_of_lt last highS.wk)
+    (Syn.shift x)
+    (le_trans low (integer_cutoff_mono (blockGrid g₀ s₀ n₀) zero (var 0) (Syn.shift x)
+      (zero_le (var 0))))
+    (lt_of_le_of_lt (integer_cutoff_mono (blockGrid g₀ s₀ n₀) (var 0) (Syn.shift N) (Syn.shift x)
+      (le_of_lt idx)) high)
 
 /-! ### The near rows -/
 
@@ -346,13 +302,9 @@ theorem near_rows_of_block_guard (g₀ : Grid) (s₀ : Inputs) (n₀ M : PTm 1) 
       (nodeGuard (liftInputs s₀) (lift (blockOrder g₀)) M) N x)
     (low : Γ ⊢[PRAAx] le (blockLow g₀ n₀ x) (integerCutoff (blockGrid g₀ s₀ n₀) zero x))
     (high : Γ ⊢[PRAAx] lt (integerCutoff (blockGrid g₀ s₀ n₀) N x) (blockHigh g₀ n₀ x)) :
-    Γ ⊢[PRAAx] nearRows (blockGrid g₀ s₀ n₀) N x := by
-  have all : [nodeGuard (liftInputs s₀) (lift (blockOrder g₀)) M] ⊢[PRAAx]
-      (source (liftInputs s₀).leftModulus (liftInputs s₀).twist ⋏
-        source (liftInputs s₀).rightModulus (liftInputs s₀).twist ⋏
-        le (cutoffWithPlaces (liftInputs s₀) (lift (blockOrder g₀))) cutoffCoordinate ⋏
-        le one M ⋏ scalarAtCutoff (liftInputs s₀) (lift (blockOrder g₀)) M) := Prf.hyp0
-  exact near_rows_of_block g₀ s₀ n₀ M (nodeGuard (liftInputs s₀) (lift (blockOrder g₀)) M)
+    Γ ⊢[PRAAx] nearRows (blockGrid g₀ s₀ n₀) N x :=
+  let all : [nodeGuard (liftInputs s₀) (lift (blockOrder g₀)) M] ⊢[PRAAx] _ := Prf.hyp0
+  near_rows_of_block g₀ s₀ n₀ M (nodeGuard (liftInputs s₀) (lift (blockOrder g₀)) M)
     all.andE₁ all.andE₂.andE₁ all.andE₂.andE₂.andE₁ all.andE₂.andE₂.andE₂.andE₁
     all.andE₂.andE₂.andE₂.andE₂ N x cap guard low high
 

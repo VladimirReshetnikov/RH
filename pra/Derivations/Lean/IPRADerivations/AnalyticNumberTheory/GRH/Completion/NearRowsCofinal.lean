@@ -179,15 +179,8 @@ theorem moving_power_at (s : Inputs) (t M : PTm 1) (G : Fm PTm 1)
     (k x : PTm n) (guard : Γ ⊢[PRAAx] G.subst (fun _ => pairT k x)) :
     Γ ⊢[PRAAx] movingPower s t k x := by
   have moved := (packed_near_bound s t M G srcF srcG large hM scalar).subst (fun _ => pairT k x)
-  simp only [subst_nearPower,subst_scalarAt,Syn.subst_var,cutoffCoordinate,subst_fstT] at moved
-  have packed : [G.subst (fun _ => pairT k x)] ⊢[PRAAx]
-      nearPower (movingSource s t) (fstT (pairT k x)) (scalarAt t (pairT k x)) (pairT k x)
-        (scalarAt (movingNeg s t) (pairT k x)) (scalarAt (movingPos s t) (pairT k x)) := moved
-  have opened : Γ ⊢[PRAAx] (G.subst (fun _ => pairT k x) ⟶
-      nearPower (movingSource s t) (fstT (pairT k x)) (scalarAt t (pairT k x)) (pairT k x)
-        (scalarAt (movingNeg s t) (pairT k x)) (scalarAt (movingPos s t) (pairT k x))) :=
-    (Prf.impI packed).ofNil
-  exact near_power_cutoff_congr _ _ _ _ _ _ _ (fst_pair k x) (opened.impE guard)
+  simp only [subst_nearPower, subst_scalarAt, Syn.subst_var, cutoffCoordinate, subst_fstT] at moved
+  exact near_power_cutoff_congr _ _ _ _ _ _ _ (fst_pair k x) ((Prf.impI moved).ofNil.impE guard)
 
 /-! ### The retiming hypothesis and the near rows -/
 
@@ -229,13 +222,10 @@ theorem node_rows_of_cofinal (g : Grid) (s : Inputs) (t M : PTm 1) (G : Fm PTm 1
     (scalar : [G] ⊢[PRAAx] scalarAtCutoff s t M)
     (N x : PTm n)
     (guard : Γ ⊢[PRAAx] guardRows g G N x)
-    (retime : Γ ⊢[PRAAx] retiming g s t N x) : Γ ⊢[PRAAx] nodeRows g N x := by
-  refine .allI (.impI ?_)
-  have index : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift N) :=
-    Prf.hyp0
-  have moving := moving_power_at s t M G srcF srcG large hM scalar
-    (integerCutoff g (var 0) (Syn.shift x)) (Syn.shift x) (guard.allOpen.wk.impE index)
-  exact (retime.allOpen.wk.impE index).impE moving
+    (retime : Γ ⊢[PRAAx] retiming g s t N x) : Γ ⊢[PRAAx] nodeRows g N x :=
+  .allI (.impI ((retime.allOpen.wk.impE Prf.hyp0).impE
+    (moving_power_at s t M G srcF srcG large hM scalar
+      (integerCutoff g (var 0) (Syn.shift x)) (Syn.shift x) (guard.allOpen.wk.impE Prf.hyp0))))
 
 /-- **The near rows from the cofinal near bound.** The hypotheses of
 `TerminalScalarReduction.near_bound_of_scalar` at the cutoff coordinate under a guard `G`, the guard
