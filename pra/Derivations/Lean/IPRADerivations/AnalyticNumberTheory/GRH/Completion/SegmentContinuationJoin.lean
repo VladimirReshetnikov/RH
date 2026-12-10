@@ -71,10 +71,10 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length append)
 open RationalValueBounds (upper)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianPositiveRealArithmetic (positive)
-open GaussianRationalHorner (canonical qmul evaluate positive_product)
+open GaussianRationalHorner (canonical qmul evaluate)
 open GaussianRationalMetric (bounded qsub qnegative)
 open GaussianRationalReciprocal (reciprocal)
 open GaussianRationalLowerBounds (lower)
@@ -100,7 +100,6 @@ open ContinuationAssembly (contDemand contSlack)
 open AnchoredChainGrid (anchoredStage)
 open DensityUpperMass (kernelCap)
 open NodeSourceWindow (fixedGrid)
-open NodeJoinGrid (nodeExp)
 open NodeJoinMass (nodeJoinStage nodeJoinWeight nodeJoinArgument nodeNorm)
 open NodeJoinTop (nodeWindow nodeStageOne)
 open ScalarElevenCofinal (scalarAtCutoff11)
@@ -118,15 +117,10 @@ open HeadGermFactor (headedTable)
 open HeadGermStage (headedPathInputs)
 open HeadGermNodes (headGrid headPosWeight headNegWeight headArgument headCount)
 open HeadGermCentre (lastDegree)
-open PositivityBoundAbstract (upperNum upperDen)
 open PositivityBoundHeaded (headedErrorNum headedErrorDen headed_error_den_positive)
 open HeadCapRange (headCap)
-open HeadCapRows (head_neg_rows head_arg_rows)
-open ExplicitPartRegular (regularNum regularDen regular_den_positive)
-open ExplicitPartMesh (mesh_regular_bounded mesh_weight_positive mesh_weight_lower)
+open ExplicitPartRegular (regularNum regularDen)
 open RealSegmentMesh (meshPoint)
-open AnchorScalarLower (lowerNum lowerDen halfDen lower_num_positive lower_den_positive
-  half_den_positive last_anchor_positive last_anchor_lower last_anchor_lower_half)
 open GeneratedExponentTables (count)
 open FarRightSums (ordinals untwistedRoots)
 open MarginStepInduction (allBelow)
@@ -139,7 +133,7 @@ open RealSegmentMargin (closeNum)
 open SegmentPositivitySchema (modelStage modelSchema)
 open SegmentPositivityCut (real_segment_margin_model)
 open SegmentContinuationCentre (combined_centre_upper_of_lower)
-open SegmentContinuationConstant (paidNum paidDen regular_upper paid_den_positive)
+open SegmentContinuationConstant (paidNum paidDen regular_upper)
 open SegmentContinuationSchema (datumList datumCentre datum_list_at datum_centre_at schema_mono)
 open QuadraticRightBoxGrid (centeredVertex)
 open ExplicitPartMesh (mesh_barrier_lower)
@@ -160,9 +154,7 @@ abbrev segmentDen (Kd kd fl A0 eb Bmd fd : PTm n) : PTm n :=
 theorem segment_den_positive (Kd kd fl A0 eb Bmd fd : PTm n) (hKd : Γ ⊢[PRAAx] le one Kd)
     (hkd : Γ ⊢[PRAAx] le one kd) (hfl : Γ ⊢[PRAAx] le one fl) (hA0 : Γ ⊢[PRAAx] le one A0)
     (heb : Γ ⊢[PRAAx] le one eb) (hBmd : Γ ⊢[PRAAx] le one Bmd) (hfd : Γ ⊢[PRAAx] le one fd) :
-    Γ ⊢[PRAAx] le one (segmentDen Kd kd fl A0 eb Bmd fd) :=
-  paid_den_positive _ _ _
-    (regular_den_positive Kd kd fl A0 one eb hKd hkd hfl hA0 (le_refl one) heb) hBmd hfd
+    Γ ⊢[PRAAx] le one (segmentDen Kd kd fl A0 eb Bmd fd) := by ipra_pos
 
 /-- **The separation of the mesh points from a real barrier vertex, in a form independent of the
 refinement of the mesh**: `|c(i, y) − rb| ≥ 1/Nb` for `rb ≐ centeredVertex J(y) S(y) 0 ib 0`,
@@ -316,8 +308,8 @@ theorem combined_centre_paid (g : Grid) (s₀ : Inputs) (M c T P : PTm 1)
     (inst1 (headCount g s₀) x*(headCap g s₀ x*Kc)) (nodeDen g x)
     (polarRadius (inst1 Ru x) (inst1 Rt x) F Mw) (e*pw J (succ (lastDegree T P x))) fd fn Kn Kd kn
     kd fl fv A0 B0 gm (inst1 Sm y) eb Fb N1 Bmn' Bmd' (headed_error_den_positive T P x) hll
-    (unit_positive _)
-    (positive_product _ _ he (pw_one_le (le_trans Common.one_le_two hJ) _)) hfd hKd hkd hfl hA0 hg1
+    (by ipra_pos)
+    (by ipra_pos [le_trans Common.one_le_two hJ]) hfd hKd hkd hfl hA0 hg1
     heb p1 p2 hratio hBm
     (combined_centre_upper_of_lower
       g s₀ M c T P K rb q0 r0 Ru Wu Rt Wt μ κa lam0 Rk pk ctr Jm Sm a0 x y Ag Ap Am A Ah b R Af AhT
@@ -479,153 +471,13 @@ theorem model_stage_of_continuation (g : Grid) (s₀ : Inputs) (M c T P : PTm 1)
       (datumCentre ctr T X) q' J' k' kp' (segmentNum Kn Kd kn kd fl fv A0 B0 N1 eb Fb Bmn' Bmd' fn)
       (segmentDen Kd kd fl A0 eb Bmd' fd) Btn Btd i y := by
   unfold continuationStage at h
-  have srcF := h.andE₁
-  have rest0 := h.andE₂
-  have srcG := rest0.andE₁
-  have rest1 := rest0.andE₂
-  have clock := rest1.andE₁
-  have rest2 := rest1.andE₂
-  have unitAtNodes := rest2.andE₁
-  have rest3 := rest2.andE₂
-  have scalar := rest3.andE₁
-  have rest4 := rest3.andE₂
-  have hA := rest4.andE₁
-  have rest5 := rest4.andE₂
-  have path := rest5.andE₁
-  have rest6 := rest5.andE₂
-  have overlap := rest6.andE₁
-  have rest7 := rest6.andE₂
-  have hu := rest7.andE₁
-  have rest8 := rest7.andE₂
-  have hv := rest8.andE₁
-  have rest9 := rest8.andE₂
-  have hw := rest9.andE₁
-  have rest10 := rest9.andE₂
-  have final := rest10.andE₁
-  have rest11 := rest10.andE₂
-  have room := rest11.andE₁
-  have rest12 := rest11.andE₂
-  have hT := rest12.andE₁
-  have rest13 := rest12.andE₂
-  have margin := rest13.andE₁
-  have rest14 := rest13.andE₂
-  have hc1 := rest14.andE₁
-  have rest15 := rest14.andE₂
-  have hR := rest15.andE₁
-  have rest16 := rest15.andE₂
-  have capFT := rest16.andE₁
-  have rest17 := rest16.andE₂
-  have capHT := rest17.andE₁
-  have rest18 := rest17.andE₂
-  have hExt := rest18.andE₁
-  have rest19 := rest18.andE₂
-  have kcap := rest19.andE₁
-  have rest20 := rest19.andE₂
-  have hneg := rest20.andE₁
-  have rest21 := rest20.andE₂
-  have hRk := rest21.andE₁
-  have rest22 := rest21.andE₂
-  have hBk := rest22.andE₁
-  have rest23 := rest22.andE₂
-  have hrate := rest23.andE₁
-  have rest24 := rest23.andE₂
-  have hp := rest24.andE₁
-  have rest25 := rest24.andE₂
-  have lam0Pos := rest25.andE₁
-  have rest26 := rest25.andE₂
-  have hll := rest26.andE₁
-  have rest27 := rest26.andE₂
-  have hld := rest27.andE₁
-  have rest28 := rest27.andE₂
-  have lamLower := rest28.andE₁
-  have rest29 := rest28.andE₂
-  have he := rest29.andE₁
-  have rest30 := rest29.andE₂
-  have hF := rest30.andE₁
-  have rest31 := rest30.andE₂
-  have hJ := rest31.andE₁
-  have rest32 := rest31.andE₂
-  have hcan := rest32.andE₁
-  have rest33 := rest32.andE₂
-  have far := rest33.andE₁
-  have rest34 := rest33.andE₂
-  have bnd := rest34.andE₁
-  have rest35 := rest34.andE₂
-  have hq0 := rest35.andE₁
-  have rest36 := rest35.andE₂
-  have hκ := rest36.andE₁
-  have rest37 := rest36.andE₂
-  have hWu := rest37.andE₁
-  have rest38 := rest37.andE₂
-  have hWt := rest38.andE₁
-  have rest39 := rest38.andE₂
-  have farU0 := rest39.andE₁
-  have rest40 := rest39.andE₂
-  have farU1 := rest40.andE₁
-  have rest41 := rest40.andE₂
-  have farT0 := rest41.andE₁
-  have rest42 := rest41.andE₂
-  have farT1 := rest42.andE₁
-  have rest43 := rest42.andE₂
-  have far1 := rest43.andE₁
-  have rest44 := rest43.andE₂
-  have hfl := rest44.andE₁
-  have rest45 := rest44.andE₂
-  have hfv := rest45.andE₁
-  have rest46 := rest45.andE₂
-  have hfn := rest46.andE₁
-  have rest47 := rest46.andE₂
-  have hfd := rest47.andE₁
-  have rest48 := rest47.andE₂
-  have hfc := rest48.andE₁
-  have rest49 := rest48.andE₂
-  have pf := rest49.andE₁
-  have rest50 := rest49.andE₂
-  have lf := rest50.andE₁
-  have rest51 := rest50.andE₂
-  have uf := rest51.andE₁
-  have rest52 := rest51.andE₂
-  have hKd := rest52.andE₁
-  have rest53 := rest52.andE₂
-  have hK := rest53.andE₁
-  have rest54 := rest53.andE₂
-  have hkd := rest54.andE₁
-  have rest55 := rest54.andE₂
-  have hκb := rest55.andE₁
-  have rest56 := rest55.andE₂
-  have heb := rest56.andE₁
-  have rest57 := rest56.andE₂
-  have hFb := rest57.andE₁
-  have rest58 := rest57.andE₂
-  have farb := rest58.andE₁
-  have rest59 := rest58.andE₂
-  have hS := rest59.andE₁
-  have rest60 := rest59.andE₂
-  have hg1 := rest60.andE₁
-  have rest61 := rest60.andE₂
-  have hA0 := rest61.andE₁
-  have rest62 := rest61.andE₂
-  have hB0 := rest62.andE₁
-  have rest63 := rest62.andE₂
-  have hctr := rest63.andE₁
-  have rest64 := rest63.andE₂
-  have hr0 := rest64.andE₁
-  have rest65 := rest64.andE₂
-  have cut := rest65.andE₁
-  have rest66 := rest65.andE₂
-  have hgap := rest66.andE₁
-  have rest67 := rest66.andE₂
-  have p1 := rest67.andE₁
-  have rest68 := rest67.andE₂
-  have p2 := rest68.andE₁
-  have rest69 := rest68.andE₂
-  have hratio := rest69.andE₁
-  have rest70 := rest69.andE₂
-  have hBm := rest70.andE₁
-  have rest71 := rest70.andE₂
-  have eRu := rest71.andE₁
-  have rest72 := rest71.andE₂
-  have twisted := rest72
+  ipra_rcases h as ⟨srcF, srcG, clock, unitAtNodes, scalar, hA, path, overlap, hu, hv, hw, final,
+    rest1⟩
+  ipra_rcases rest1 as ⟨room, hT, margin, hc1, hR, capFT, capHT, hExt, kcap, hneg, hRk, hBk, rest2⟩
+  ipra_rcases rest2 as ⟨hrate, hp, lam0Pos, hll, hld, lamLower, he, hF, hJ, hcan, far, bnd, rest3⟩
+  ipra_rcases rest3 as ⟨hq0, hκ, hWu, hWt, farU0, farU1, farT0, farT1, far1, hfl, hfv, hfn, rest4⟩
+  ipra_rcases rest4 as ⟨hfd, hfc, pf, lf, uf, hKd, hK, hkd, hκb, heb, hFb, farb, rest5⟩
+  ipra_rcases rest5 as ⟨hS, hg1, hA0, hB0, hctr, hr0, cut, hgap, p1, p2, hratio, hBm, eRu, twisted⟩
   unfold modelStage
   rw [datum_list_at, datum_list_at, datum_centre_at]
   exact .andI (.andI eRu hctr)
@@ -685,33 +537,24 @@ theorem model_schema_of_continuation (g : Grid) (s₀ : Inputs) (M c T P : PTm 1
   unfold continuationSchema at H
   unfold modelSchema
   refine schema_mono H (.impI ?_)
-  have eN : Syn.shift (segmentNum Kn Kd kn kd fl fv A0 B0 N1 eb Fb Bmn' Bmd' fn) =
-      (segmentNum (Syn.shift Kn) (Syn.shift Kd) (Syn.shift kn) (Syn.shift kd) (Syn.shift fl)
-        (Syn.shift fv) (Syn.shift A0) (Syn.shift B0) (Syn.shift N1) (Syn.shift eb) (Syn.shift Fb)
-        (Syn.shift Bmn') (Syn.shift Bmd') (Syn.shift fn)) := by
-    simp [Syn.shift]
-  have eD : Syn.shift (segmentDen Kd kd fl A0 eb Bmd' fd) =
-      (segmentDen (Syn.shift Kd) (Syn.shift kd) (Syn.shift fl) (Syn.shift A0) (Syn.shift eb)
-        (Syn.shift Bmd') (Syn.shift fd)) := by
-    simp [Syn.shift]
-  rw [eN, eD]
-  exact model_stage_of_continuation
-    g s₀ M c T P K rb q0 r0 Ru Wu Rt Wt μ κa lam0 Rk pk ctr Jm Sm a0 X (Syn.shift y)
-    (inst2 Ag (var 0) (Syn.shift y)) (inst2 Ap (var 0) (Syn.shift y))
-    (inst2 Am (var 0) (Syn.shift y)) (inst2 A (var 0) (Syn.shift y))
-    (inst2 Ah (var 0) (Syn.shift y)) (inst2 b (var 0) (Syn.shift y))
-    (inst2 R (var 0) (Syn.shift y)) (inst2 Af (var 0) (Syn.shift y))
-    (inst2 AhT (var 0) (Syn.shift y)) (inst2 κ (var 0) (Syn.shift y))
-    (inst2 f (var 0) (Syn.shift y)) (inst2 e (var 0) (Syn.shift y)) (inst2 F (var 0) (Syn.shift y))
-    (inst2 Mw (var 0) (Syn.shift y)) (inst2 J (var 0) (Syn.shift y))
-    (inst2 ll (var 0) (Syn.shift y)) (inst2 ld (var 0) (Syn.shift y))
-    (inst2 Kc (var 0) (Syn.shift y)) (Syn.shift Kn) (Syn.shift Kd) (Syn.shift kn) (Syn.shift kd)
-    (Syn.shift fl) (Syn.shift fv) (Syn.shift fn) (Syn.shift fd) (Syn.shift Nm) (var 0)
-    (Syn.shift gm) (Syn.shift A0) (Syn.shift B0) (Syn.shift eb) (Syn.shift Fb)
-    (inst2 Ak (var 0) (Syn.shift y)) (inst2 Bk (var 0) (Syn.shift y)) (Syn.shift N1)
-    (Syn.shift Bmn') (Syn.shift Bmd') (inst1 q (Syn.shift y)) (inst1 Jm (Syn.shift y))
-    (inst1 k (Syn.shift y)) (inst1 kp (Syn.shift y)) (Syn.shift Btn) (Syn.shift Btd)
-    (le_of_lt Prf.hyp1.wk) Prf.hyp0
+  simpa only [Syn.shift, PTm.subst_mul, PTm.subst_add, PTm.subst_succ, PTm.subst_zero, two, one]
+    using model_stage_of_continuation
+      g s₀ M c T P K rb q0 r0 Ru Wu Rt Wt μ κa lam0 Rk pk ctr Jm Sm a0 X (Syn.shift y)
+      (inst2 Ag (var 0) (Syn.shift y)) (inst2 Ap (var 0) (Syn.shift y))
+      (inst2 Am (var 0) (Syn.shift y)) (inst2 A (var 0) (Syn.shift y))
+      (inst2 Ah (var 0) (Syn.shift y)) (inst2 b (var 0) (Syn.shift y))
+      (inst2 R (var 0) (Syn.shift y)) (inst2 Af (var 0) (Syn.shift y))
+      (inst2 AhT (var 0) (Syn.shift y)) (inst2 κ (var 0) (Syn.shift y))
+      (inst2 f (var 0) (Syn.shift y)) (inst2 e (var 0) (Syn.shift y)) (inst2 F (var 0) (Syn.shift y))
+      (inst2 Mw (var 0) (Syn.shift y)) (inst2 J (var 0) (Syn.shift y))
+      (inst2 ll (var 0) (Syn.shift y)) (inst2 ld (var 0) (Syn.shift y))
+      (inst2 Kc (var 0) (Syn.shift y)) (Syn.shift Kn) (Syn.shift Kd) (Syn.shift kn) (Syn.shift kd)
+      (Syn.shift fl) (Syn.shift fv) (Syn.shift fn) (Syn.shift fd) (Syn.shift Nm) (var 0)
+      (Syn.shift gm) (Syn.shift A0) (Syn.shift B0) (Syn.shift eb) (Syn.shift Fb)
+      (inst2 Ak (var 0) (Syn.shift y)) (inst2 Bk (var 0) (Syn.shift y)) (Syn.shift N1)
+      (Syn.shift Bmn') (Syn.shift Bmd') (inst1 q (Syn.shift y)) (inst1 Jm (Syn.shift y))
+      (inst1 k (Syn.shift y)) (inst1 kp (Syn.shift y)) (Syn.shift Btn) (Syn.shift Btd)
+      (le_of_lt Prf.hyp1.wk) Prf.hyp0
 
 /-- **The margin on the real mesh from the hypotheses of the continuations that end at the mesh
 points.** -/

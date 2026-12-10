@@ -71,7 +71,6 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open RationalValueBounds (upper upper_mono)
 open GaussianCoefficientNameBounds (unit)
-open GaussianRationalHorner (positive_product)
 open AgreementEndpointCentre (lastPrecision)
 open HeadGermCentre (lastDegree)
 open PositivityBoundAbstract (upperNum upperDen)
@@ -107,16 +106,11 @@ theorem paid_le (E1n E1d ll ld Bmn Bmd E2n E2d kl kv Bcn Bcd Bcn' Bcd' Bmn' Bmd'
 theorem upper_den_positive (E1d ll Bmd E2d kl Bcd : PTm n) (hE1 : Γ ⊢[PRAAx] le one E1d)
     (hll : Γ ⊢[PRAAx] le one ll) (hBm : Γ ⊢[PRAAx] le one Bmd) (hE2 : Γ ⊢[PRAAx] le one E2d)
     (hkl : Γ ⊢[PRAAx] le one kl) (hBc : Γ ⊢[PRAAx] le one Bcd) :
-    Γ ⊢[PRAAx] le one (upperDen E1d ll Bmd E2d kl Bcd) :=
-  positive_product _ _
-    (positive_product _ _ (positive_product _ _ hE1 hll)
-      (positive_product _ _ (positive_product _ _ hE2 hBc) hBm))
-    hkl
+    Γ ⊢[PRAAx] le one (upperDen E1d ll Bmd E2d kl Bcd) := by ipra_pos
 
 theorem paid_den_positive (Bcd Bmd kl : PTm n) (hBc : Γ ⊢[PRAAx] le one Bcd)
     (hBm : Γ ⊢[PRAAx] le one Bmd) (hkl : Γ ⊢[PRAAx] le one kl) :
-    Γ ⊢[PRAAx] le one (paidDen Bcd Bmd kl) :=
-  positive_product _ _ (positive_product _ _ hBc hBm) hkl
+    Γ ⊢[PRAAx] le one (paidDen Bcd Bmd kl) := by ipra_pos
 
 /-- **The one-sided bound with the paid constant**: from
 `a ≤ b + (E₁·ld/ll + E₂ + Bc + Bm)·kv/kl` to `a ≤ b + (2 + Bc′ + Bm′)·kv/kl`. -/
@@ -193,10 +187,7 @@ variable (S a0 N r : PTm n)
 
 /-- `a₀ + r ≤ S`: the gap of the first mesh point `1 − 1/(N+1)` from `1` is `r/S`. -/
 theorem start_gap (eS : Γ ⊢[PRAAx] S ≐ succ N*r) (ea : Γ ⊢[PRAAx] a0 ≐ N*r) :
-    Γ ⊢[PRAAx] le (a0+r) S := by
-  have eS' := natEq eS
-  have ea' := natEq ea
-  ipra_le (0 : Groth (Q Γ)) with eS' - ea'
+    Γ ⊢[PRAAx] le (a0+r) S := by ipra_le!
 
 /-- `S ≤ (N+1)·r`: the ratio `S/g` of the mesh with the gap `g = r` is `N + 1`, whatever the
 refinement `r`. -/
@@ -205,30 +196,20 @@ theorem start_ratio (eS : Γ ⊢[PRAAx] S ≐ succ N*r) : Γ ⊢[PRAAx] le S (su
 
 /-- `1 ≤ S` for `1 ≤ r`. -/
 theorem start_positive (hr : Γ ⊢[PRAAx] le one r) (eS : Γ ⊢[PRAAx] S ≐ succ N*r) :
-    Γ ⊢[PRAAx] le one S := by
-  have eS' := natEq eS
-  ipra_le 𝔞 N * 𝔞 r + sl hr with eS'
+    Γ ⊢[PRAAx] le one S := by ipra_le!
 
 /-- `S + 2·Nm ≤ 2·a₀` (the last mesh point `(a₀ − Nm)/S` is at least `1/2`) from
 `r + 2·Nm ≤ N·r`. -/
 theorem start_cut (Nm : PTm n) (eS : Γ ⊢[PRAAx] S ≐ succ N*r) (ea : Γ ⊢[PRAAx] a0 ≐ N*r)
-    (h : Γ ⊢[PRAAx] le (r+two*Nm) (N*r)) : Γ ⊢[PRAAx] le (S+two*Nm) (two*a0) := by
-  have eS' := natEq eS
-  have ea' := natEq ea
-  ipra_le sl h with 2 * ea' - eS'
+    (h : Γ ⊢[PRAAx] le (r+two*Nm) (N*r)) : Γ ⊢[PRAAx] le (S+two*Nm) (two*a0) := by ipra_le!
 
 /-- `a₀ ≤ 4·S`. -/
 theorem start_range (eS : Γ ⊢[PRAAx] S ≐ succ N*r) (ea : Γ ⊢[PRAAx] a0 ≐ N*r) :
-    Γ ⊢[PRAAx] le a0 (num 4*S) := by
-  have eS' := natEq eS
-  have ea' := natEq ea
-  ipra_le 3 * 𝔞 N * 𝔞 r + 4 * 𝔞 r with 4 * eS' - ea'
+    Γ ⊢[PRAAx] le a0 (num 4*S) := by ipra_le!
 
 /-- `Nm ≤ S` from `r + 2·Nm ≤ N·r`. -/
 theorem start_steps (Nm : PTm n) (eS : Γ ⊢[PRAAx] S ≐ succ N*r)
-    (h : Γ ⊢[PRAAx] le (r+two*Nm) (N*r)) : Γ ⊢[PRAAx] le Nm S := by
-  have eS' := natEq eS
-  ipra_le sl h + 2 * 𝔞 r + 𝔞 Nm with eS'
+    (h : Γ ⊢[PRAAx] le (r+two*Nm) (N*r)) : Γ ⊢[PRAAx] le Nm S := by ipra_le!
 
 end Start
 
@@ -246,8 +227,7 @@ theorem refined_mesh (S N r t' Gn : PTm n) (er : Γ ⊢[PRAAx] r ≐ two*(t'*suc
 
 /-- The lower bound of `t = (N+1)·t′` from that of `t′`. -/
 theorem refined_factor (X N t' : PTm n) (ht : Γ ⊢[PRAAx] le (num 512*X) t') :
-    Γ ⊢[PRAAx] le (num 512*X) (succ N*t') := by
-  ipra_le sl ht + 𝔞 N * 𝔞 t'
+    Γ ⊢[PRAAx] le (num 512*X) (succ N*t') := by ipra_le!
 
 #print axioms paid_le
 #print axioms paid_upper

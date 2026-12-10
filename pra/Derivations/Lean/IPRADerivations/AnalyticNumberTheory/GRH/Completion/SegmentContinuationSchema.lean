@@ -68,13 +68,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SegmentContinuationSchema
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.SequenceComposition (length append subst_append subst_length)
-open RationalValueBounds (upper subst_upper)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length append subst_append)
+open RationalValueBounds (upper)
 open GaussianCoefficientNameBounds (unit)
 open GaussianRationalHorner (evaluate)
 open GaussianRationalMetric (bounded)
 open GaussianRationalLowerBounds (lower)
-open GaussianRationalRootLogDerivative (rootSum subst_rootSum)
+open GaussianRationalRootLogDerivative (rootSum)
 open GeneratedExponentTables (count)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open FarRightSums (ordinals untwistedRoots)
@@ -101,10 +101,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 def datumList (R : PTm 1) (X : PTm 2) : PTm 2 := inst1 R X
 
 theorem datum_list_at (R : PTm 1) (X : PTm 2) (i x : PTm n) :
-    inst2 (datumList R X) i x = inst1 R (inst2 X i x) := by
-  show Syn.subst ![i, x] (inst1 R X) = _
-  rw [subst_inst1]
-  rfl
+    inst2 (datumList R X) i x = inst1 R (inst2 X i x) :=
+  subst_inst1 ![i, x] R X
 
 /-- The last centre `ctr(T(X(i, x)), X(i, x))` of the continuation with the datum `X(i, x)`, as a
 program of `(i, x)`. -/
@@ -112,9 +110,8 @@ def datumCentre (ctr : PTm 2) (T : PTm 1) (X : PTm 2) : PTm 2 := inst2 ctr (scal
 
 theorem datum_centre_at (ctr : PTm 2) (T : PTm 1) (X : PTm 2) (i x : PTm n) :
     inst2 (datumCentre ctr T X) i x = inst2 ctr (scalarAt T (inst2 X i x)) (inst2 X i x) := by
-  show Syn.subst ![i, x] (inst2 ctr (scalarAt T X) X) = _
-  rw [subst_inst2, subst_scalarAt]
-  rfl
+  rw [show inst2 (datumCentre ctr T X) i x = Syn.subst ![i, x] (inst2 ctr (scalarAt T X) X) from rfl,
+    subst_inst2, subst_scalarAt]; rfl
 
 /-! ### Monotonicity of a schema in its body -/
 
@@ -185,15 +182,10 @@ theorem model_stage_of_paid (c Ru Rt z : PTm 2)
       (paidDen Bcd' Bmd' kl) Btn Btd i x := by
   unfold paidStage at st
   unfold modelStage
-  have pos := st.andE₂.andE₁
-  have pay := st.andE₂.andE₂
-  exact .andI st.andE₁.andE₁
-    (.andI
-      (paid_upper _ _ E1n E1d ll ld Bmn Bmd E2n E2d kl kv Bcn Bcd Bcn' Bcd' Bmn' Bmd' pos.andE₁
-        pos.andE₂.andE₁ pos.andE₂.andE₂.andE₁ pos.andE₂.andE₂.andE₂.andE₁ hkl
-        pos.andE₂.andE₂.andE₂.andE₂ pay.andE₁ pay.andE₂.andE₁ pay.andE₂.andE₂.andE₁
-        pay.andE₂.andE₂.andE₂ st.andE₁.andE₂.andE₁)
-      st.andE₁.andE₂.andE₂)
+  ipra_rcases st as ⟨⟨id1, up, bnd⟩, ⟨hE1, hll, hBmd, hE2, hBcd⟩, ⟨p1, p2, hBc, hBm⟩⟩
+  exact .andI id1
+    (.andI (paid_upper _ _ E1n E1d ll ld Bmn Bmd E2n E2d kl kv Bcn Bcd Bcn' Bcd' Bmn' Bmd'
+      hE1 hll hBmd hE2 hkl hBcd p1 p2 hBc hBm up) bnd)
 
 /-- **`modelSchema` with a constant independent of the mesh point, from the paid one-sided bounds
 along the mesh.** -/

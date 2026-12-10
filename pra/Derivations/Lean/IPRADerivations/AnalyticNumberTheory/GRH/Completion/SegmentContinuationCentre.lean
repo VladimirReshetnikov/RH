@@ -78,7 +78,6 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open RationalValueBounds (upper)
-open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianPositiveRealArithmetic (positive)
 open GaussianRationalHorner (canonical qmul)
@@ -278,7 +277,7 @@ theorem combined_centre_upper_of_lower (g : Grid) (s₀ : Inputs) (M c T P : PTm
     capHT
     (cont_head_positive g s₀ c T P (scalarAt T x) x srcF clock hv).andE₁
     (cont_head_positive g s₀ c T P (scalarAt T x) x srcF clock hv).andE₂
-    (unit_positive _)
+    (by ipra_pos)
     (head_neg_rows g s₀ c T P (scalarAt T x) x Kc srcF clock hExt kcap)
     (head_arg_rows g s₀ c T P (scalarAt T x) x hv)
     hll hld (last_anchor_positive κa lam0 Rk pk T P x Ak Bk hneg hRk hBk hrate hp lam0Pos) lamLower
