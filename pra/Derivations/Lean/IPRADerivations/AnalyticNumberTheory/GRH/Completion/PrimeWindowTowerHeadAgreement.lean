@@ -99,14 +99,11 @@ def rowError (q B : PTm n) : PTm n := (B*succ (count q))*weightError
 
 /-- The scaled indicator of the class one is at most `count q + 1` in absolute value. -/
 theorem progression_value_bounded (q t : PTm n) :
-    Γ ⊢[PRAAx] bounded (progressionValue q t) (succ (count q)) one := by
-  have bit : Γ ⊢[PRAAx] le (residueBit t q) one :=
-    Common.eqb_le_one (rem (monus t one) q) zero
-  have small : Γ ⊢[PRAAx] le (succ (count q)*residueBit t q) (succ (count q)) :=
-    le_congr (.eqRefl _) (Common.mul_one_right _) (mul_le_mul_left (succ (count q)) bit)
-  have value : Γ ⊢[PRAAx] bounded (progressionValue q t) (succ (count q)*residueBit t q) one :=
-    GaussianDominantPairAlgebra.radius_bounded (succ (count q)*residueBit t q) one (le_refl one)
-  exact bounded_radius_mono_same (le_refl one) small value
+    Γ ⊢[PRAAx] bounded (progressionValue q t) (succ (count q)) one :=
+  bounded_radius_mono_same (le_refl one)
+    (le_congr (.eqRefl _) (Common.mul_one_right _)
+      (mul_le_mul_left (succ (count q)) (Common.eqb_le_one (rem (monus t one) q) zero)))
+    (GaussianDominantPairAlgebra.radius_bounded (succ (count q)*residueBit t q) one (le_refl one))
 
 /-- **Two root clocks.** Sampled weights at two root clocks that are both at least
 `rawClock p b` are within `18/2^p` of each other. -/
@@ -114,14 +111,14 @@ theorem weighted_phase_root_clock (p K K' a b u v den t : PTm n)
     (ht : Γ ⊢[PRAAx] le one t) (hb : Γ ⊢[PRAAx] le one b) (hden : Γ ⊢[PRAAx] le one den)
     (hK : Γ ⊢[PRAAx] le (rawClock p b) K) (hK' : Γ ⊢[PRAAx] le (rawClock p b) K') :
     Γ ⊢[PRAAx] distanceBounded (weightedPhase K p a b u v den t)
-      (weightedPhase K' p a b u v den t) (num 3*(num 3+num 3)) (unit p) := by
-  have first := raw_weight_against_later p p K t a b ht hb (le_refl p) hK
-  have second := raw_weight_against_later p p K' t a b ht hb (le_refl p) hK'
-  have weights := distance_triangle_same _ _ _ _ _ _ (unit_positive p) first
-    (distance_symmetric _ _ _ _ (unit_positive p) second)
-  have phase := ComplexPhaseMagnitude.sample_bound_three p t u v den (.andI ht hden)
-  exact distance_congr (qmul_commutative _ _) (qmul_commutative _ _) (.eqRefl _) (.eqRefl _)
-    (distance_mul_left_one (unit_positive p) phase weights)
+      (weightedPhase K' p a b u v den t) (num 3*(num 3+num 3)) (unit p) :=
+  distance_congr (qmul_commutative _ _) (qmul_commutative _ _) (.eqRefl _) (.eqRefl _)
+    (distance_mul_left_one (unit_positive p)
+      (ComplexPhaseMagnitude.sample_bound_three p t u v den (.andI ht hden))
+      (distance_triangle_same _ _ _ _ _ _ (unit_positive p)
+        (raw_weight_against_later p p K t a b ht hb (le_refl p) hK)
+        (distance_symmetric _ _ _ _ (unit_positive p)
+          (raw_weight_against_later p p K' t a b ht hb (le_refl p) hK'))))
 
 /-- **One sampled weight against its finite exponential row.** -/
 theorem sampled_weight_against_row (p jm d K t a b u v den B : PTm n)
@@ -132,14 +129,13 @@ theorem sampled_weight_against_row (p jm d K t a b u v den B : PTm n)
     (hi : Γ ⊢[PRAAx] le t (unit B))
     (h : Γ ⊢[PRAAx] le (p+B*monus (outer one) one) (two*quo (succ d) (num 5))) :
     Γ ⊢[PRAAx] distanceBounded (weightedPhase K p a b u v den t)
-      (finiteWeight one jm d (displacement one a b u v den) t) weightError (unit p) := by
+      (finiteWeight one jm d (displacement one a b u v den) t) weightError (unit p) :=
   let tt := observationClockAtRadius p B one (succ d)
-  let K' := K+rawClock tt b
-  exact distance_triangle_same _ _ _ _ _ _ (unit_positive p)
-    (weighted_phase_root_clock p K K' a b u v den t ht hb hden hK
+  distance_triangle_same _ _ _ _ _ _ (unit_positive p)
+    (weighted_phase_root_clock p K (K+rawClock tt b) a b u v den t ht hb hden hK
       (le_trans hK (le_add_right _ _)))
-    (weighted_phase_against_finite_weight p jm d tt K' t one a b u v den B one ht hb hden
-      (le_add_left _ _) hz hnew (le_refl _) hi (outer_positive one) h)
+    (weighted_phase_against_finite_weight p jm d tt (K+rawClock tt b) t one a b u v den B one
+      ht hb hden (le_add_left _ _) hz hnew (le_refl _) hi (outer_positive one) h)
 
 /-- **One row.** -/
 theorem head_row_agreement (q cc l K p a b u v den jm d c z B i : PTm n)
@@ -152,33 +148,26 @@ theorem head_row_agreement (q cc l K p a b u v den jm d c z B i : PTm n)
     (h : Γ ⊢[PRAAx] le (p+B*monus (outer one) one) (two*quo (succ d) (num 5))) :
     Γ ⊢[PRAAx] distanceBounded
       (inst2 (progressionBody weightBody) i (parameters q cc (weightData l K p a b u v den)))
-      (evaluate (ap2 rowF i (headData q l jm d c)) z) (rowError q B) (unit p) := by
+      (evaluate (ap2 rowF i (headData q l jm d c)) z) (rowError q B) (unit p) :=
   let t := succ i
   let LW := logWeight l t
   let PV := progressionValue q t
-  let WP := weightedPhase K p a b u v den t
-  let FW := finiteWeight one jm d (displacement one a b u v den) t
-  have lhs : Γ ⊢[PRAAx]
-      inst2 (progressionBody weightBody) i (parameters q cc (weightData l K p a b u v den)) ≐
-        qmul (qmul LW PV) WP :=
-    (progression_entry q cc l K p a b u v den i).eqTrans (swap_last LW WP PV)
-  have rhs : Γ ⊢[PRAAx] evaluate (ap2 rowF i (headData q l jm d c)) z ≐ qmul (qmul LW PV) FW :=
-    (evaluate_congr (row_at q l jm d c i) (.eqRefl z)).eqTrans
+  distance_congr
+    ((progression_entry q cc l K p a b u v den i).eqTrans (swap_last LW _ PV)).eqSymm
+    ((evaluate_congr (row_at q l jm d c i) (.eqRefl z)).eqTrans
       ((row_term_evaluation q l jm d c t z).eqTrans
         ((qmul_associative (qmul LW PV) (reciprocal one t)
             (scalarSum (qmul (negativeLog jm t) (qsub z c)) d)).eqTrans
           (qmul_congr (.eqRefl _)
             (qmul_congr (.eqRefl _)
-              (sum_index_congr scalarBody (.eqRefl _) (qmul_congr (.eqRefl _) hζ))))))
-  have core : Γ ⊢[PRAAx] distanceBounded WP FW weightError (unit p) :=
-    sampled_weight_against_row p jm d K t a b u v den B (Common.one_le_succ i) hb hden hK hz
-      hnew hi h
-  have cap : Γ ⊢[PRAAx] bounded (qmul LW PV) (B*succ (count q)) one :=
-    bound_congr (.eqRefl _) (.eqRefl _) (one_mul one)
-      (bounded_product LW PV B one (succ (count q)) one (le_refl one) (le_refl one)
-        (log_weight_bound l t B hi) (progression_value_bounded q t))
-  exact distance_congr lhs.eqSymm rhs.eqSymm (.eqRefl _) (.eqRefl _)
-    (distance_mul_left_one (unit_positive p) cap core)
+              (sum_index_congr scalarBody (.eqRefl _) (qmul_congr (.eqRefl _) hζ))))))).eqSymm
+    (.eqRefl _) (.eqRefl _)
+    (distance_mul_left_one (unit_positive p)
+      (bound_congr (.eqRefl _) (.eqRefl _) (one_mul one)
+        (bounded_product LW PV B one (succ (count q)) one (le_refl one) (le_refl one)
+          (log_weight_bound l t B hi) (progression_value_bounded q t)))
+      (sampled_weight_against_row p jm d K t a b u v den B (Common.one_le_succ i) hb hden hK
+        hz hnew hi h))
 
 /-- **The first `m` summands of the class sum against the table.** -/
 theorem head_agreement (q cc l K p a b u v den jm d c z B m : PTm n)

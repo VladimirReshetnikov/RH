@@ -95,13 +95,11 @@ theorem linear_length (ν μ : PTm n) : Γ ⊢[PRAAx] length (linearTable ν μ)
 /-- The value of the linear table with canonical coefficients. -/
 theorem linear_evaluation (ν μ z : PTm n) (hν : Γ ⊢[PRAAx] canonical ν)
     (hμ : Γ ⊢[PRAAx] canonical μ) :
-    Γ ⊢[PRAAx] evaluate (linearTable ν μ) z ≐ qadd (qmul ν z) μ := by
-  have hA : Γ ⊢[PRAAx] length (appendZero (singleton ν)) ≐ two :=
-    (append_length _).eqTrans (congrSucc (singleton_length _))
-  have hB : Γ ⊢[PRAAx] length (leftPad (singleton μ) one) ≐ two :=
-    (pad_length _ one).eqTrans
-      ((congrAdd (.eqRefl one) (singleton_length _)).eqTrans (by ipra_ring))
-  exact (added_evaluation _ _ _ z hA hB).eqTrans
+    Γ ⊢[PRAAx] evaluate (linearTable ν μ) z ≐ qadd (qmul ν z) μ :=
+  (added_evaluation _ _ _ z
+    ((append_length _).eqTrans (congrSucc (singleton_length _)))
+    ((pad_length _ one).eqTrans
+      ((congrAdd (.eqRefl one) (singleton_length _)).eqTrans (by ipra_ring)))).eqTrans
     (qadd_congr
       ((append_evaluation _ z).eqTrans
         (qmul_congr ((singleton_evaluation _ z).eqTrans (recode_eq _ hν)) (.eqRefl z)))
@@ -112,13 +110,11 @@ theorem factor_difference (ν z c : PTm n) :
     Γ ⊢[PRAAx] qadd (qmul ν z) (qnegative (qmul ν c)) ≐ qmul ν (qsub z c) := by
   let L : Rep Γ := ((Rep.raw ν).times (Rep.raw z)).plus ((Rep.raw ν).times (Rep.raw c)).minus
   let R : Rep Γ := (Rep.raw ν).times ((Rep.raw z).plus (Rep.raw c).minus)
-  have e : Γ ⊢[PRAAx] L.q ≐ R.q := by
-    apply Rep.equal L R (qadd_canonical _ _) (qmul_canonical _ _)
-    apply equal_of_values <;>
-      simp only [L, R, Rep.raw, Rep.times, Rep.plus, Rep.minus, re_add, im_add, re_mul, im_mul,
-        re_scale, im_scale, re_neg, im_neg] <;>
-      ipra_simps <;> ring
-  exact e
+  apply Rep.equal L R (qadd_canonical _ _) (qmul_canonical _ _)
+  apply equal_of_values <;>
+    simp only [L, R, Rep.raw, Rep.times, Rep.plus, Rep.minus, re_add, im_add, re_mul, im_mul,
+      re_scale, im_scale, re_neg, im_neg] <;>
+    ipra_simps <;> ring
 
 theorem row_exponent_length (jm c t : PTm n) :
     Γ ⊢[PRAAx] length (rowExponent jm c t) ≐ succ one := linear_length _ _
@@ -171,13 +167,13 @@ theorem row_term_congr {q q' l l' jm jm' d d' c c' t t' : PTm n}
 
 /-- The row with the index `i` at the parameter `headData q l jm d c`. -/
 theorem row_at (q l jm d c i : PTm n) :
-    Γ ⊢[PRAAx] ap2 rowF i (headData q l jm d c) ≐ rowTerm q l jm d c (succ i) := by
+    Γ ⊢[PRAAx] ap2 rowF i (headData q l jm d c) ≐ rowTerm q l jm d c (succ i) :=
   let y := headData q l jm d c
   have e1 : Γ ⊢[PRAAx] sndT y ≐ pairT l (pairT jm (pairT d c)) := snd_pair _ _
   have e2 : Γ ⊢[PRAAx] sndT (sndT y) ≐ pairT jm (pairT d c) :=
     (congrSnd e1).eqTrans (snd_pair _ _)
   have e3 : Γ ⊢[PRAAx] sndT (sndT (sndT y)) ≐ pairT d c := (congrSnd e2).eqTrans (snd_pair _ _)
-  exact (row_program i y).eqTrans
+  (row_program i y).eqTrans
     (row_term_congr (fst_pair _ _) ((congrFst e1).eqTrans (fst_pair _ _))
       ((congrFst e2).eqTrans (fst_pair _ _)) ((congrFst e3).eqTrans (fst_pair _ _))
       ((congrSnd e3).eqTrans (snd_pair _ _)) (.eqRefl _))

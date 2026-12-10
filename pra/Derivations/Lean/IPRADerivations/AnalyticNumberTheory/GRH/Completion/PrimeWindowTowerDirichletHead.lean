@@ -60,21 +60,20 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 private theorem left_guard (a b : PTm n) (h : Γ ⊢[PRAAx] lt b a) :
     Γ ⊢[PRAAx] le b (num 32*a) :=
-  le_trans (le_of_lt h) (le_congr (one_mul a) (.eqRefl _)
-    (mul_le_mul_right a (Common.one_le_succ (num 31))))
+  by ipra_le 31 * 𝔞 a + sl h + 1
 
 theorem taylor_source (q o J a b H j : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (ho : Γ ⊢[PRAAx] lt o (count q))
     (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢[PRAAx] lt b a)
     (hr : Γ ⊢[PRAAx] le a (num 4*b)) (hj : Γ ⊢[PRAAx] le j (two*(b*H)))
     (hH : Γ ⊢[PRAAx] le H (J+num 8)) :
-    Γ ⊢[PRAAx] RetainedTaylorEvaluationName.source q o J (centeredVertex J b H a j) := by
-  have ord := le_congr (.eqRefl _) (congrMul (.eqRefl _) (mul_comm b H)) hj
-  have disk := centered_vertex_inner_disk J b H a j hb (left_guard a b ha) hr ord hH
-  have read := query_eq_vertex J b H a j hb
-  exact .andI (Common.pos_of_one_le hq) (.andI ho (.andI
-    (GaussianRationalHorner.canonical_congr read.eqSymm (qsub_canonical _ _))
-    (equivalent_inner_radius J _ disk)))
+    Γ ⊢[PRAAx] RetainedTaylorEvaluationName.source q o J (centeredVertex J b H a j) :=
+  .andI (Common.pos_of_one_le hq) (.andI ho (.andI
+    (GaussianRationalHorner.canonical_congr (query_eq_vertex J b H a j hb).eqSymm
+      (qsub_canonical _ _))
+    (equivalent_inner_radius J _
+      (centered_vertex_inner_disk J b H a j hb (left_guard a b ha) hr
+        (le_congr (.eqRefl _) (congrMul (.eqRefl _) (mul_comm b H)) hj) hH))))
 
 /-- A literal Dirichlet prefix at a late free cutoff and late free clocks is within `4 / 2^s` of
 the scheduled Taylor value at the same vertex to the right of one. -/
@@ -90,34 +89,24 @@ theorem prefix_against_scheduled (s M q o J k a b H j c K p : PTm n)
     (hP : Γ ⊢[PRAAx] le (observationClock s zero b) p)
     (hk : Γ ⊢[PRAAx] le (RetainedTaylorEvaluationName.clock s) k) :
     Γ ⊢[PRAAx] distanceBounded (shortPrefix M q o c K p a b j (b*H) b)
-      (scheduled q o J k (centeredVertex J b H a j)) (num 4) (unit s) := by
+      (scheduled q o J k (centeredVertex J b H a j)) (num 4) (unit s) :=
   let z := centeredVertex J b H a j
-  let P := shortPrefix M q o c K p a b j (b*H) b
-  let T := scheduled q o J k z
-  let U := ap2 RetainedTaylorEvaluationName.nameF s (RetainedTaylorEvaluationName.data q o J z)
-  let V := ap2 RawCharacterFractionalLogName.nameF s
-    (RawCharacterFractionalLogName.data q o a b j (b*H) b zero)
   have hU := unit_positive (Γ := Γ) s
-  have hF : Γ ⊢[PRAAx] RawCharacterFractionalLogName.source q o a b b :=
-    .andI hq (.andI ho (.andI hb (.andI ha hb)))
-  have rawNear : Γ ⊢[PRAAx] distanceBounded P V one (unit s) :=
-    distance_congr (.eqRefl _)
-      (RawCharacterFractionalLogName.sample_at s q o a b j (b*H) b zero).eqSymm
-      (.eqRefl _) (.eqRefl _)
-      (RawCharacterFractionalNameAgreement.prefix_against_name s M q o c K p a b j (b*H) b
-        hF hRaw hM hC hK hP)
-  have eq : Γ ⊢[PRAAx] distanceBounded U V two (unit s) :=
-    cross_diagonal_at s (cross_agreement q o J a b H j hq ho hb ha hr hj hH)
-  have scheduledNear : Γ ⊢[PRAAx] distanceBounded T U one (unit s) :=
-    distance_congr (.eqRefl _) (RetainedTaylorEvaluationName.sample_at s q o J z).eqSymm
-      (.eqRefl _) (.eqRefl _)
-      (RetainedTaylorEvaluationName.later_observation s k q o J z
-        (taylor_source q o J a b H j hq ho hb ha hr hj hH) hk)
-  have rawTo := distance_triangle_same P V U one two (unit s) hU rawNear
-    (distance_symmetric U V two (unit s) hU eq)
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-    (distance_triangle_same P U T (one+two) one (unit s) hU rawTo
-      (distance_symmetric T U one (unit s) hU scheduledNear))
+  distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
+    (distance_triangle_same _ _ _ (one+two) one (unit s) hU
+      (distance_triangle_same _ _ _ one two (unit s) hU
+        (distance_congr (.eqRefl _)
+          (RawCharacterFractionalLogName.sample_at s q o a b j (b*H) b zero).eqSymm
+          (.eqRefl _) (.eqRefl _)
+          (RawCharacterFractionalNameAgreement.prefix_against_name s M q o c K p a b j (b*H) b
+            (.andI hq (.andI ho (.andI hb (.andI ha hb)))) hRaw hM hC hK hP))
+        (distance_symmetric _ _ two (unit s) hU
+          (cross_diagonal_at s (cross_agreement q o J a b H j hq ho hb ha hr hj hH))))
+      (distance_symmetric _ _ one (unit s) hU
+        (distance_congr (.eqRefl _) (RetainedTaylorEvaluationName.sample_at s q o J z).eqSymm
+          (.eqRefl _) (.eqRefl _)
+          (RetainedTaylorEvaluationName.later_observation s k q o J z
+            (taylor_source q o J a b H j hq ho hb ha hr hj hH) hk))))
 
 /-- The Dirichlet head of the finite Euler product, at its own cutoff clock, is within `4 / 2^s`
 of the scheduled Taylor value. -/
@@ -134,13 +123,12 @@ theorem dirichlet_head_against_scheduled (s X q o J k a b H j c l floor p : PTm 
     (hk : Γ ⊢[PRAAx] le (RetainedTaylorEvaluationName.clock s) k) :
     let K := cutoffClock X floor p a b j (b*H) b
     Γ ⊢[PRAAx] distanceBounded (dirichletHead q o c l K p a b j (b*H) b X)
-      (scheduled q o J k (centeredVertex J b H a j)) (num 4) (unit s) := by
-  intro K
-  have hK : Γ ⊢[PRAAx] le (observationClock s zero b) K :=
-    le_trans hfloor (clock_accepts_floor X floor p a b j (b*H) b)
-  exact distance_congr (dirichlet_head_readback q o c l K p a b j (b*H) b X hq).eqSymm
+      (scheduled q o J k (centeredVertex J b H a j)) (num 4) (unit s) :=
+  let K := cutoffClock X floor p a b j (b*H) b
+  distance_congr (dirichlet_head_readback q o c l K p a b j (b*H) b X hq).eqSymm
     (.eqRefl _) (.eqRefl _) (.eqRefl _)
-    (prefix_against_scheduled s X q o J k a b H j c K p hq ho hb ha hr hj hH hRaw hX hC hK hP hk)
+    (prefix_against_scheduled s X q o J k a b H j c K p hq ho hb ha hr hj hH hRaw hX hC
+      (le_trans hfloor (clock_accepts_floor X floor p a b j (b*H) b)) hP hk)
 
 /-- A lower bound for the scheduled Taylor value passes to every late literal prefix, with half
 the margin. -/
@@ -157,17 +145,16 @@ theorem prefix_lower_of_scheduled (s M q o J k a b H j c K p D : PTm n)
     (hk : Γ ⊢[PRAAx] le (RetainedTaylorEvaluationName.clock s) k)
     (hD : Γ ⊢[PRAAx] le one D) (hs : Γ ⊢[PRAAx] le (num 8*D) (unit s))
     (hLower : Γ ⊢[PRAAx] lower (scheduled q o J k (centeredVertex J b H a j)) one D) :
-    Γ ⊢[PRAAx] lower (shortPrefix M q o c K p a b j (b*H) b) one (two*D) := by
-  let P := shortPrefix M q o c K p a b j (b*H) b
-  let T := scheduled q o J k (centeredVertex J b H a j)
+    Γ ⊢[PRAAx] lower (shortPrefix M q o c K p a b j (b*H) b) one (two*D) :=
   have hU := unit_positive (Γ := Γ) s
-  have full := distance_symmetric P T (num 4) (unit s) hU
-    (prefix_against_scheduled s M q o J k a b H j c K p hq ho hb ha hr hj hH hRaw hM hC hK hP hk)
-  have h2D := positive_product two D Common.one_le_two hD
-  have paid := distance_radius_mono T P (num 4) (unit s) one (two*D) hU h2D
-    (le_congr (by ipra_ring) (one_mul _).eqSymm hs) full
-  exact GaussianRationalWeightedApartness.lower_after_relative_error T P one D one hD (le_refl _)
-    hLower (distance_congr (.eqRefl _) (.eqRefl _) (one_mul _).eqSymm (.eqRefl _) paid)
+  GaussianRationalWeightedApartness.lower_after_relative_error _ _ one D one hD (le_refl _)
+    hLower
+    (distance_congr (.eqRefl _) (.eqRefl _) (one_mul _).eqSymm (.eqRefl _)
+      (distance_radius_mono _ _ (num 4) (unit s) one (two*D) hU
+        (positive_product two D Common.one_le_two hD) (by ipra_le sl hs)
+        (distance_symmetric _ _ (num 4) (unit s) hU
+          (prefix_against_scheduled s M q o J k a b H j c K p hq ho hb ha hr hj hH hRaw
+            hM hC hK hP hk))))
 
 /-- **The finite Euler head against the scheduled logarithmic quotient.** At a vertex to the right
 of one where the scheduled Taylor value `V` is at least `1/G`, the finite Euler head at a cutoff
@@ -200,32 +187,28 @@ theorem euler_head_against_scheduled_quotient
     Γ ⊢[PRAAx] distanceBounded (eulerHead q o c l K p a b j (b*H) b X) (quotient N V)
       (((two*G)*errorNumerator X l p E)*unit s+
         (A*(two*G)+B*((two*G)*G*num 4))*errorDenominator l p E)
-      (errorDenominator l p E*unit s) := by
-  intro K V
-  let L := dirichletHead q o c l K p a b j (b*H) b X
-  let T := logarithmicHead q o c l K p a b j (b*H) b X
+      (errorDenominator l p E*unit s) :=
+  let K := cutoffClock X floor p a b j (b*H) b
   let Z := errorDenominator l p E
   have hU := unit_positive (Γ := Γ) s
   have h2G := positive_product two G Common.one_le_two hG
   have hZ : Γ ⊢[PRAAx] le one Z :=
     positive_product _ _ hE (positive_product _ _ (unit_positive p) (unit_positive l))
-  have hK : Γ ⊢[PRAAx] le (observationClock s zero b) K :=
-    le_trans hfloor (clock_accepts_floor X floor p a b j (b*H) b)
   have lowerP := prefix_lower_of_scheduled s X q o J k a b H j c K p G hq ho hb ha hr hj hH hRaw
-    hX hC hK hP hk hG hs guard
-  have lowerL : Γ ⊢[PRAAx] lower L one (two*G) :=
-    lower_congr (dirichlet_head_readback q o c l K p a b j (b*H) b X hq).eqSymm (.eqRefl _)
-      (.eqRefl _) lowerP
-  have first := euler_near_quotient q o c l floor p a b j (b*H) b X E (two*G) hRaw hb ha hc hE hXE
-    h2G lowerP
-  have values := dirichlet_head_against_scheduled s X q o J k a b H j c l floor p hq ho hb ha hr
-    hj hH hRaw hX hC hfloor hP hk
-  have second := quotient_distance T N L V A (num 4) (two*G) G B (unit s) h2G hG hU lowerL guard
-    cap derivative values
-  have both := distance_triangle_common_factor _ _ _ _ Z _ (unit s) one hZ hU (le_refl one)
-    (distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (Common.mul_one_right Z).eqSymm first)
-    (distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (Common.mul_one_right (unit s)).eqSymm
-      second)
-  exact distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (Common.mul_one_right _) both
+    hX hC (le_trans hfloor (clock_accepts_floor X floor p a b j (b*H) b)) hP hk hG hs guard
+  distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (Common.mul_one_right _)
+    (distance_triangle_common_factor _ _ _ _ Z _ (unit s) one hZ hU (le_refl one)
+      (distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (Common.mul_one_right Z).eqSymm
+        (euler_near_quotient q o c l floor p a b j (b*H) b X E (two*G) hRaw hb ha hc hE hXE
+          h2G lowerP))
+      (distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (Common.mul_one_right (unit s)).eqSymm
+        (quotient_distance (logarithmicHead q o c l K p a b j (b*H) b X) N
+          (dirichletHead q o c l K p a b j (b*H) b X) _ A (num 4) (two*G) G B (unit s) h2G hG
+          hU
+          (lower_congr (dirichlet_head_readback q o c l K p a b j (b*H) b X hq).eqSymm
+            (.eqRefl _) (.eqRefl _) lowerP)
+          guard cap derivative
+          (dirichlet_head_against_scheduled s X q o J k a b H j c l floor p hq ho hb ha hr hj
+            hH hRaw hX hC hfloor hP hk))))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerDirichletHead

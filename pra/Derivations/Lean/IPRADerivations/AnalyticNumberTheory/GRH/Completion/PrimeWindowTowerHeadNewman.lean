@@ -126,11 +126,10 @@ theorem tower_supply_of_half_circle_bounds (T : PTm 2)
               (qmul (qsub (circlePoint J X w) (centeredVertex J one zero one zero))
                 (evaluate Hd (circlePoint J X w))))
             (evaluate Q w)) A one) :
-    ([] : List (Fm PTm 4)) ⊢[PRAAx] towerSupply T := by
-  refine tower_supply_of_newman_bound T A₀ J k u N X
+    ([] : List (Fm PTm 4)) ⊢[PRAAx] towerSupply T :=
+  tower_supply_of_newman_bound T A₀ J k u N X
     (headTable qh lh jm dh (centeredVertex J one zero one zero) mh) p l d
-    (circleCutoff p l d Tq) j A hM h4 he level hN hk hk0 hX hd hj large ?_
-  intro K G dg Q P S m i w
-  exact .orE (half_circle_cases w) right left
+    (circleCutoff p l d Tq) j A hM h4 he level hN hk hk0 hX hd hj large
+    (.orE (half_circle_cases _) right left)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerHeadNewman

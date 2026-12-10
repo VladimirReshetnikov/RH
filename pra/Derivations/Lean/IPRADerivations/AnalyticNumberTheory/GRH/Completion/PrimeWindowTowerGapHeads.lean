@@ -120,55 +120,35 @@ theorem prefix_against_scheduled_at_gap (s M q o J k a b g H j c K p : PTm n)
     (hP : Γ ⊢[PRAAx] le (observationClock s zero b) p)
     (hk : Γ ⊢[PRAAx] le (RetainedTaylorEvaluationName.clock s) k) :
     Γ ⊢[PRAAx] distanceBounded (shortPrefix M q o c K p a b j (b*H) b)
-      (scheduled q o J k (centeredVertex J b H a j)) (num 4) (unit s) := by
+      (scheduled q o J k (centeredVertex J b H a j)) (num 4) (unit s) :=
   let z := centeredVertex J b H a j
-  let P := shortPrefix M q o c K p a b j (b*H) b
-  let T := scheduled q o J k z
-  let U := ap2 RetainedTaylorEvaluationName.nameF s (RetainedTaylorEvaluationName.data q o J z)
-  let V := ap2 RawCharacterFractionalLogName.nameF s
-    (RawCharacterFractionalLogName.data q o a b j (b*H) b zero)
   have hU := unit_positive (Γ := Γ) s
-  have hF : Γ ⊢[PRAAx] RawCharacterFractionalLogName.source q o a b b :=
-    .andI hq (.andI ho (.andI hb (.andI ha hb)))
-  have rawNear : Γ ⊢[PRAAx] distanceBounded P V one (unit s) :=
-    prefix_against_name_at_gap s M q o c p K p a b g j (b*H) b hF hRaw hg hgb hgap hM hC hK hP hP
-  have eq : Γ ⊢[PRAAx] distanceBounded U V two (unit s) :=
-    cross_diagonal_at s (cross_agreement q o J a b H j hq ho hb ha hr hj hH)
-  have scheduledNear : Γ ⊢[PRAAx] distanceBounded T U one (unit s) :=
-    distance_congr (.eqRefl _) (RetainedTaylorEvaluationName.sample_at s q o J z).eqSymm
-      (.eqRefl _) (.eqRefl _)
-      (RetainedTaylorEvaluationName.later_observation s k q o J z
-        (taylor_source q o J a b H j hq ho hb ha hr hj hH) hk)
-  have rawTo := distance_triangle_same P V U one two (unit s) hU rawNear
-    (distance_symmetric U V two (unit s) hU eq)
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-    (distance_triangle_same P U T (one+two) one (unit s) hU rawTo
-      (distance_symmetric T U one (unit s) hU scheduledNear))
+  distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
+    (distance_triangle_same _ _ _ (one+two) one (unit s) hU
+      (distance_triangle_same _ _ _ one two (unit s) hU
+        (prefix_against_name_at_gap s M q o c p K p a b g j (b*H) b
+          (.andI hq (.andI ho (.andI hb (.andI ha hb)))) hRaw hg hgb hgap hM hC hK hP hP)
+        (distance_symmetric _ _ two (unit s) hU
+          (cross_diagonal_at s (cross_agreement q o J a b H j hq ho hb ha hr hj hH))))
+      (distance_symmetric _ _ one (unit s) hU
+        (distance_congr (.eqRefl _) (RetainedTaylorEvaluationName.sample_at s q o J z).eqSymm
+          (.eqRefl _) (.eqRefl _)
+          (RetainedTaylorEvaluationName.later_observation s k q o J z
+            (taylor_source q o J a b H j hq ho hb ha hr hj hH) hk))))
 
 /-- The order-zero Euler moment is the finite Euler head. -/
 theorem euler_order_zero_head (q o c l K p a b u v den X : PTm n) :
     Γ ⊢[PRAAx] sum (shiftBody eulerOrderBody) X
         (orderData l zero zero (data q o c l K p a b u v den)) ≐
       eulerHead q o c l K p a b u v den X := by
-  have rows : Γ ⊢[PRAAx] sum (shiftBody eulerOrderBody) X
-      (orderData l zero zero (data q o c l K p a b u v den)) ≐
-      sum (shiftBody eulerBody) X (data q o c l K p a b u v den) := by
-    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ X _ _ (.allI (.impI ?_))
-    simp only [Syn.shift,subst_orderData,subst_data,PTm.subst_zero,inst2_shiftBody]
-    let sh (w : PTm n) := Syn.shift w
-    let i : PTm (n+1) := var 0
-    let t := succ i
-    let Δ := lt i (sh X) :: Γ.map Fm.shift
-    let x' := data (sh q) (sh o) (sh c) (sh l) (sh K) (sh p) (sh a) (sh b) (sh u) (sh v) (sh den)
-    let E := eulerTerm (sh q) (sh o) (sh c) (sh l) (sh K) (sh p) (sh a) (sh b) (sh u) (sh v)
-      (sh den) t
-    have read : Δ ⊢[PRAAx] inst2 eulerBody t x' ≐ E :=
-      euler_body_at (sh q) (sh o) (sh c) (sh l) (sh K) (sh p) (sh a) (sh b) (sh u) (sh v) (sh den) t
-    have can : Δ ⊢[PRAAx] GaussianRationalHorner.canonical E := qmul_canonical _ _
-    exact (weighted_body_at (Γ := Δ) true eulerBody (sh l) zero zero x' t).eqTrans
-      ((qmul_congr (power_zero _) read).eqTrans
-        ((qmul_commutative qone E).eqTrans ((qmul_one_right E can).eqTrans read.eqSymm)))
-  exact rows
+  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ X _ _ ?_
+  ipra_enter [_hi]
+  rw [inst2_shiftBody, inst2_shiftBody]
+  exact (weighted_body_at true eulerBody _ zero zero _ (succ (var 0))).eqTrans
+    ((qmul_congr (power_zero _) (euler_body_at _ _ _ _ _ _ _ _ _ _ _ (succ (var 0)))).eqTrans
+      ((qmul_commutative qone _).eqTrans
+        ((qmul_one_right _ (qmul_canonical _ _)).eqTrans
+          (euler_body_at _ _ _ _ _ _ _ _ _ _ _ (succ (var 0))).eqSymm)))
 
 /-- **The finite Euler head against the named logarithmic quotient, at the gap cutoff.** For
 `X ≥ namedCutoff s g zero` the finite Euler head is close to the quotient of the order-one name by
@@ -186,30 +166,22 @@ theorem euler_head_against_named_quotient_at_gap (s q o a b g u v den floor X p 
     let U := ap2 RawCharacterFractionalLogName.nameF s
       (RawCharacterFractionalLogName.data q o a b u v den one)
     Γ ⊢[PRAAx] distanceBounded (eulerHead q o c p K p a b u v den X) (quotient U V)
-      ((two*denominatorLinear b)*(one*factorError g zero+two)) (unit s) := by
-  intro c K V U
-  let x := data q o c p K p a b u v den
-  let S := sum namedOrderBody zero (pairT X (pairT (cutoffData p zero x) (nameData s q o a b u v den)))
-  let H := sum (shiftBody eulerOrderBody) X (orderData p zero zero x)
-  have base : Γ ⊢[PRAAx] distanceBounded H (quotient (qsub U S) V)
-      ((two*denominatorLinear b)*(succ zero*factorError g zero+two)) (unit s) :=
-    euler_moment_against_refined_quotient_at_gap s q o a b g u v den floor X zero p hs
-      hg hgb hgap hX hP hPrec
-  have canS : Γ ⊢[PRAAx] GaussianRationalHorner.canonical
-      (RawCharacterFractionalLogName.sample s q o a b u v den one) := by
-    unfold RawCharacterFractionalLogName.sample
-    exact sum_canonical _ _ _
-  have canU : Γ ⊢[PRAAx] GaussianRationalHorner.canonical U :=
-    GaussianRationalHorner.canonical_congr
-      (RawCharacterFractionalLogName.sample_at s q o a b u v den one) canS
-  have sz : Γ ⊢[PRAAx] S ≐ qzero := GaussianRationalFiniteSum.sum_zero _ _
-  have clean : Γ ⊢[PRAAx] qsub U S ≐ U :=
-    (qsub_congr (.eqRefl U) sz).eqTrans (qsub_zero_right U canU)
-  have target : Γ ⊢[PRAAx] quotient (qsub U S) V ≐ quotient U V := by
-    unfold quotient
-    exact qmul_congr clean (.eqRefl _)
-  have head : Γ ⊢[PRAAx] H ≐ eulerHead q o c p K p a b u v den X :=
-    euler_order_zero_head q o c p K p a b u v den X
-  exact distance_congr head target (.eqRefl _) (.eqRefl _) base
+      ((two*denominatorLinear b)*(one*factorError g zero+two)) (unit s) :=
+  let c := p+num 552
+  let K := cutoffClock X (floor+p) p a b u v den
+  let U := ap2 RawCharacterFractionalLogName.nameF s
+    (RawCharacterFractionalLogName.data q o a b u v den one)
+  distance_congr (euler_order_zero_head q o c p K p a b u v den X)
+    (by unfold quotient
+        exact qmul_congr
+          ((qsub_congr (.eqRefl U) (GaussianRationalFiniteSum.sum_zero _ _)).eqTrans
+            (qsub_zero_right U
+              (GaussianRationalHorner.canonical_congr
+                (RawCharacterFractionalLogName.sample_at s q o a b u v den one)
+                (by unfold RawCharacterFractionalLogName.sample; exact sum_canonical _ _ _))))
+          (.eqRefl _))
+    (.eqRefl _) (.eqRefl _)
+    (euler_moment_against_refined_quotient_at_gap s q o a b g u v den floor X zero p hs hg
+      hgb hgap hX hP hPrec)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerGapHeads

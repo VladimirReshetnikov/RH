@@ -61,12 +61,9 @@ theorem scheduled_root_clock (M e J H N g ρ a j : PTm n) :
   let p := precision M e J H N g ρ
   let b := unit (beta M e J N g ρ)
   let D := step M e J N g ρ
-  have inner : Γ ⊢[PRAAx] le (rawClock p b)
-      (PrimeRemainderRealWeightStep.weightFloor p b D) :=
-    le_trans (le_add_right (rawClock p b) (rawClock p D)) (le_add_right _ (rawClock p (b*D)))
-  have floor : Γ ⊢[PRAAx] le (PrimeRemainderRealWeightStep.weightFloor p b D)
-      (clockFloorK M e J H N g ρ) := le_add_left _ _
-  exact le_trans inner (le_trans floor (clock_accepts_floor _ _ _ _ _ _ _ _))
+  exact le_trans
+    (le_trans (le_add_right (rawClock p b) (rawClock p D)) (le_add_right _ (rawClock p (b*D))))
+    (le_trans (le_add_left _ _) (clock_accepts_floor _ _ _ _ _ _ _ _))
 
 /-- **The head of the scheduled class sum against the table.** -/
 theorem scheduled_head_agreement (M e J H N g ρ a j jm d B m : PTm n)

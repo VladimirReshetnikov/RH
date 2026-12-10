@@ -74,53 +74,45 @@ ipra_subst rowCap
 theorem row_bounded (q l jm d c z B i : PTm n)
     (hi : Γ ⊢[PRAAx] le (succ i) (unit B))
     (hz : Γ ⊢[PRAAx] distanceBounded z c one one) :
-    Γ ⊢[PRAAx] bounded (evaluate (ap2 rowF i (headData q l jm d c)) z) (rowCap q B) one := by
+    Γ ⊢[PRAAx] bounded (evaluate (ap2 rowF i (headData q l jm d c)) z) (rowCap q B) one :=
   let t := succ i
   have ht : Γ ⊢[PRAAx] le one t := Common.one_le_succ i
-  have first := bounded_product (logWeight l t) (progressionValue q t) B one (succ (count q)) one
-    (le_refl one) (le_refl one) (log_weight_bound l t B hi) (progression_value_bounded q t)
-  have inverse : Γ ⊢[PRAAx] bounded (reciprocal one t) one one :=
-    NonprincipalTaylorWeightBounds.reciprocal_bounded_one (pw t one) (pw_one_le ht one)
-  have coefficient : Γ ⊢[PRAAx] bounded (rowCoefficient q l t) (B*succ (count q)) one :=
-    bound_congr (.eqRefl _) (by ipra_ring) (by ipra_ring)
-      (bounded_product _ (reciprocal one t) _ (one*one) one one
-        (positive_product _ _ (le_refl one) (le_refl one)) (le_refl one) first inverse)
-  have argument : Γ ⊢[PRAAx] bounded (qmul (negativeLog jm t) (qsub z c)) B one :=
-    bound_congr (.eqRefl _) (by ipra_ring) (one_mul one)
-      (bounded_product (negativeLog jm t) (qsub z c) B one one one (le_refl one) (le_refl one)
-        (NonprincipalHarmonicLogDyadicBound.negative_log_bounded jm t B ht hi) hz)
-  have exponential := GaussianPositiveExponentialMajorant.disk_bound _ B d argument
-  exact bound_congr
+  bound_congr
     ((evaluate_congr (row_at q l jm d c i) (.eqRefl z)).eqTrans
       (row_term_evaluation q l jm d c t z)).eqSymm
     (.eqRefl _) (one_mul one)
     (bounded_product (rowCoefficient q l t)
       (scalarSum (qmul (negativeLog jm t) (qsub z c)) d) (B*succ (count q)) one
-      (pw (num 3) B) one (le_refl one) (le_refl one) coefficient exponential)
+      (pw (num 3) B) one (le_refl one) (le_refl one)
+      (bound_congr (.eqRefl _) (by ipra_ring) (by ipra_ring)
+        (bounded_product _ (reciprocal one t) _ (one*one) one one
+          (positive_product _ _ (le_refl one) (le_refl one)) (le_refl one)
+          (bounded_product (logWeight l t) (progressionValue q t) B one (succ (count q)) one
+            (le_refl one) (le_refl one) (log_weight_bound l t B hi) (progression_value_bounded q t))
+          (NonprincipalTaylorWeightBounds.reciprocal_bounded_one (pw t one) (pw_one_le ht one))))
+      (GaussianPositiveExponentialMajorant.disk_bound _ B d
+        (bound_congr (.eqRefl _) (by ipra_ring) (one_mul one)
+          (bounded_product (negativeLog jm t) (qsub z c) B one one one (le_refl one) (le_refl one)
+            (NonprincipalHarmonicLogDyadicBound.negative_log_bounded jm t B ht hi) hz))))
 
 /-- **The sum of the rows on the unit disk about the pole.** -/
 theorem plus_table_bounded (q l jm d c z B m : PTm n)
     (hm : Γ ⊢[PRAAx] le m (unit B))
     (hz : Γ ⊢[PRAAx] distanceBounded z c one one) :
-    Γ ⊢[PRAAx] bounded (evaluate (plusTable q l jm d c m) z) (m*rowCap q B) one := by
+    Γ ⊢[PRAAx] bounded (evaluate (plusTable q l jm d c m) z) (m*rowCap q B) one :=
   let y := headData q l jm d c
   let w := counterexample (qzero : PTm 2) (valueBody rowF) m (zero : PTm n) (pairT y z)
     (rowCap q B) one
-  have e : inst2 (qzero : PTm 2) w (zero : PTm n) = qzero := by
-    simp only [inst2, GaussianRationalHorner.subst_qzero]
-  have row : (lt w m :: Γ) ⊢[PRAAx]
-      distanceBounded (inst2 (qzero : PTm 2) w (zero : PTm n)) (evaluate (ap2 rowF w y) z)
-        (rowCap q B) one := by
-    rw [e]
-    exact distance_symmetric _ _ _ _ (le_refl one)
-      ((distance_zero_iff _ _ _ (le_refl one)).iffMpr
-        (row_bounded q l jm d c z B w (le_trans Prf.hyp0 hm.wk) hz.wk))
-  have total := table_sum_distance rowF row_lengths (qzero : PTm 2) m (zero : PTm n) y z
-    (rowCap q B) one (le_refl one) row
-  have moved := distance_congr (zero_body_sum m (zero : PTm n)) (.eqRefl _) (.eqRefl _)
-    (.eqRefl _) total
-  exact (distance_zero_iff _ _ _ (le_refl one)).iffMp
-    (distance_symmetric _ _ _ _ (le_refl one) moved)
+  (distance_zero_iff _ _ _ (le_refl one)).iffMp
+    (distance_symmetric _ _ _ _ (le_refl one)
+      (distance_congr (zero_body_sum m (zero : PTm n)) (.eqRefl _) (.eqRefl _) (.eqRefl _)
+        (table_sum_distance rowF row_lengths (qzero : PTm 2) m (zero : PTm n) y z
+          (rowCap q B) one (le_refl one) (by
+            rw [show inst2 (qzero : PTm 2) w (zero : PTm n) = qzero by
+              simp only [inst2, GaussianRationalHorner.subst_qzero]]
+            exact distance_symmetric _ _ _ _ (le_refl one)
+              ((distance_zero_iff _ _ _ (le_refl one)).iffMpr
+                (row_bounded q l jm d c z B w (le_trans Prf.hyp0 hm.wk) hz.wk))))))
 
 /-- **The head table on the unit disk about the pole.** -/
 theorem head_table_bounded (q l jm d c z B m : PTm n)
@@ -141,26 +133,9 @@ theorem head_circle_values (q l jm d c z B m : PTm n)
       (radiusPoint one (two*one)) (m*rowCap q B) one := by
   have hLen := head_table_length (Γ := Γ) q l jm d c m
   unfold evaluatedCircle
-  ipra_enter [hc] with [hm,near,hLen] using
-    [subst_unitCircle,subst_count,subst_length,subst_distanceBounded,subst_unit,
-      subst_headTable,subst_rowCap]
-  let w : PTm (n+1) := var 0
-  let Δ := unitCircle w :: Γ.map Fm.shift
-  let q' := Syn.shift q
-  let l' := Syn.shift l
-  let jm' := Syn.shift jm
-  let d' := Syn.shift d
-  let c' := Syn.shift c
-  let B' := Syn.shift B
-  let m' := Syn.shift m
-  let Z := Syn.shift z
-  let t := qmul (radiusPoint one (two*one)) w
-  have hNear : Δ ⊢[PRAAx] distanceBounded (qadd Z t) c' one one :=
-    circle_point Z w c' one (le_refl one) near hc
-  have cap := head_table_bounded q' l' jm' d' c' (qadd Z t) B' m' hm hNear
-  exact bound_congr
-    (translation_evaluation (headTable q' l' jm' d' c' m') (d'*one) Z t hLen).eqSymm
-    (.eqRefl _) (.eqRefl _) cap
+  ipra_enter [hc] with [hm, near, hLen]
+  exact bound_congr (translation_evaluation _ _ _ _ hLen).eqSymm (.eqRefl _) (.eqRefl _)
+    (head_table_bounded _ _ _ _ _ _ _ _ hm (circle_point _ (var 0) _ one (le_refl one) near hc))
 
 /-- **The Lipschitz bound of the head table.** For canonical `z`, `w` with `|z - c| ≤ 1/2`,
 `|w - z| ≤ S/E` and `2·(2·S) ≤ E`, the values of the head table at `w` and `z` differ by at most
