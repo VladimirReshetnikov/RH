@@ -48,7 +48,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeadGermAgreement
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.BackwardDemand (horizon)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianRationalHorner (qadd qmul)
 open GaussianRationalMetric (bounded subst_bounded)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid)
@@ -136,35 +135,16 @@ theorem headed_agreement (g : Grid) (s₀ : Inputs) (M c T P : PTm 1) (G : PTm 3
         (pairT (scalarAt T x) x))
       (inst3 (productProgram (headedFactor G (headHalf wp ap Nh) (headHalf wm am Nh)) H)
         (scalarAt T x) (scalarAt P x) x)
-      (monus (scalarAt P x) (succ (inst3 degreeProgram (scalarAt T x) (scalarAt P x) x))) := by
-  have hC : Γ ⊢[PRAAx] length
-      (inst3 (productProgram (headedFactor G (headHalf wp ap Nh) (headHalf wm am Nh)) H) (scalarAt T x)
-        (scalarAt P x) x) ≐
-      succ (inst3 degreeProgram (scalarAt T x) (scalarAt P x) x) := by
-    rw [product_program_at]
-    exact product_length _ _ _ _ _
-  have hC₁ : Γ ⊢[PRAAx] length
-      (inst3 (productProgram (headedFactor G (headHalf wp ap Nh) (headHalf wm am Nh)) H) (succ zero)
-        (nodeStageOne g c T P x) x) ≐
-      succ (inst3 degreeProgram (succ zero) (nodeStageOne g c T P x) x) := by
-    rw [product_program_at]
-    exact product_length _ _ _ _ _
-  have ov : Γ ⊢[PRAAx] chartOverlap
-      (inst3 (productProgram (headedFactor G (headHalf wp ap Nh) (headHalf wm am Nh)) H) (succ zero)
-        (nodeStageOne g c T P x) x)
-      (buffer (nodeJoinWeight (nodeNorm g s₀) g s₀ c T P) (nodeJoinArgument g s₀ c T P)
-        (inst3 degreeProgram zero (ap3 (contDemand g c) zero (nodeStageOne g c T P x) x) x)
-        (inst3 (windowProgram (nodeJoinStage g s₀ c T P) (constantCap c)) zero
-          (ap3 (contDemand g c) zero (nodeStageOne g c T P x) x) x)
-        (pairT zero x)) (nodeStageOne g c T P x+two) := by
-    rw [product_program_at, headed_factor_at, head_half_at, head_half_at]
-    exact overlap
-  exact germ_join_agreement g s₀ M c T P
+      (monus (scalarAt P x) (succ (inst3 degreeProgram (scalarAt T x) (scalarAt P x) x))) :=
+  germ_join_agreement g s₀ M c T P
     (productProgram (headedFactor G (headHalf wp ap Nh) (headHalf wm am Nh)) H) x srcF srcG clock
     unitAtNodes scalar
     (headed_wide_on_schedule G wp ap wm am Nh H (constantCap c) (contSlack g c) Ag Ap Am A Ah b
       (scalarAt T x) (scalarAt P x) x hA path)
-    hC₁ ov hC hu hv hw final room hT margin hc1
+    (by rw [product_program_at]; exact product_length _ _ _ _ _)
+    (by rw [product_program_at, headed_factor_at, head_half_at, head_half_at]; exact overlap)
+    (by rw [product_program_at]; exact product_length _ _ _ _ _)
+    hu hv hw final room hT margin hc1
 
 /-! ### The charts of the pole sum as the base germ program -/
 
@@ -185,8 +165,6 @@ theorem polar_base_side (K rb q0 r0 Ru Wu Rt Wt μ : PTm 1) (ctr : PTm 2) (D : P
   have far := mdl.andE₁
   have far' := mdl.andE₂.andE₁
   have hAg := mdl.andE₂.andE₂.andE₁
-  have prec := mdl.andE₂.andE₂.andE₂.andE₁
-  have prec' := mdl.andE₂.andE₂.andE₂.andE₂
   unfold baseSide
   simp only [polar_program_at]
   exact .andI (polar_chart_length _ _ _ _ _ _ _ _ _ _ _)
@@ -195,7 +173,8 @@ theorem polar_base_side (K rb q0 r0 Ru Wu Rt Wt μ : PTm 1) (ctr : PTm 2) (D : P
         (.andI (polar_radius_cap _ _ _ _ _ _ _ _ _ _ _ e F Mw U V (num 64) Ag he hF hV far' bnd hμ reach hAg)
           (overlap_precision _ _ (succ (k+two)+succ b) _ (by ipra_ring)
             (polar_overlap _ _ _ _ _ _ _ _ _ _ _ _ _ e F Mw U V J (succ (k+two)+succ b) he hF hJ hV far far'
-              bnd hstep hμ (reach_chain U V e F reach) reachJ prec prec')))))
+              bnd hstep hμ (reach_chain U V e F reach) reachJ mdl.andE₂.andE₂.andE₂.andE₁
+              mdl.andE₂.andE₂.andE₂.andE₂)))))
 
 /-- The inputs of the headed pole-sum model at every stage `0 < t < T` of the backward schedule:
 `polarSide` at the parameter `b+1`, the two halves, the factor family, the product. -/

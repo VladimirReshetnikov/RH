@@ -36,12 +36,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeadGermFactor
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
+open GaussianCoefficientNameBounds (unit_positive)
 open GaussianRationalCoefficientScaling (scaled subst_scaled scaled_length evaluation_linearity)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
-open GaussianRationalHorner (evaluate qadd qmul qzero)
-open GaussianRationalMetric (bounded distanceBounded qsub qnegative subst_qnegative)
+open GaussianRationalHorner (evaluate qadd qmul)
+open GaussianRationalMetric (qsub qnegative subst_qnegative)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalSyntheticDivision (qadd_congr qone subst_qone)
 open FinitePolePilotChain (diskCap disk_cap_at subst_diskCap)
@@ -56,11 +56,6 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 private theorem headed_value (g m p : PTm n) :
     Γ ⊢[PRAAx] qadd g (qadd m (qmul (qnegative qone) p)) ≐ qsub g (qsub p m) := by ipra_gauss_eq
 
-private theorem neg_value (x : PTm n) : Γ ⊢[PRAAx] qsub qzero x ≐ qmul (qnegative qone) x := by ipra_gauss_eq
-
-private theorem neg_difference (a b : PTm n) :
-    Γ ⊢[PRAAx] qsub b a ≐ qsub (qmul (qnegative qone) a) (qmul (qnegative qone) b) := by ipra_gauss_eq
-
 /-! ### The negated table -/
 
 theorem negated_length (H d : PTm n) (h : Γ ⊢[PRAAx] length H ≐ succ d) :
@@ -72,25 +67,24 @@ theorem negated_cap (H R S A D : PTm n) (hD : Γ ⊢[PRAAx] le one D) (cap : Γ 
     Γ ⊢[PRAAx] diskCap (scaled H (qnegative qone)) R S A D := by
   unfold diskCap
   ipra_enter [hw] with [hD, cap] using [subst_scaled, subst_qnegative, subst_qone, subst_diskCap]
-  exact bound_congr ((neg_value _).eqTrans (evaluation_linearity _ _ (var 0)).eqSymm) (.eqRefl _) (.eqRefl _)
-    (distance_symmetric _ _ _ _ hD
-      (MetricTactics.distance_zero_of_bounded hD (disk_cap_at _ _ _ _ _ (var 0) cap hw)))
+  refine bound_congr (.eqTrans ?_ (evaluation_linearity _ _ (var 0)).eqSymm) (.eqRefl _) (.eqRefl _)
+    (distance_symmetric _ _ _ _ hD (MetricTactics.distance_zero_of_bounded hD (disk_cap_at _ _ _ _ _ (var 0) cap hw)))
+  ipra_gauss_eq
 
 /-- A change of centre passes to the negated tables. -/
 theorem negated_overlap (New Old e : PTm n) (h : Γ ⊢[PRAAx] chartOverlap New Old e) :
     Γ ⊢[PRAAx] chartOverlap (scaled New (qnegative qone)) (scaled Old (qnegative qone)) e := by
   unfold chartOverlap
   ipra_enter [hv] with [h] using [subst_scaled, subst_qnegative, subst_qone, subst_chartOverlap]
-  have d := overlap_at _ _ _ (var 0) h hv
-  exact distance_congr (evaluation_linearity _ _ _).eqSymm (evaluation_linearity _ _ _).eqSymm (.eqRefl _)
-    (.eqRefl _)
-    (bound_congr (neg_difference _ _) (.eqRefl _) (.eqRefl _) (distance_symmetric _ _ _ _ (unit_positive _) d))
+  refine distance_congr (evaluation_linearity _ _ _).eqSymm (evaluation_linearity _ _ _).eqSymm (.eqRefl _)
+    (.eqRefl _) (bound_congr ?_ (.eqRefl _) (.eqRefl _)
+      (distance_symmetric _ _ _ _ (unit_positive _) (overlap_at _ _ _ (var 0) h hv)))
+  ipra_gauss_eq
 
 /-- Transport of a change of centre along an equality of the precision. -/
 theorem overlap_precision (New Old e e' : PTm n) (h : Γ ⊢[PRAAx] e' ≐ e)
     (hc : Γ ⊢[PRAAx] chartOverlap New Old e) : Γ ⊢[PRAAx] chartOverlap New Old e' := by
-  ipra_rw [h] using [subst_chartOverlap]
-  exact hc
+  ipra_rw [h] using [subst_chartOverlap]; exact hc
 
 /-! ### The headed table -/
 

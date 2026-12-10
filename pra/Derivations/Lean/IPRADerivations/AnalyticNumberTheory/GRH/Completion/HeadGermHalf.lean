@@ -56,11 +56,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeadGermHalf
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono_one)
+open GaussianCoefficientNameBounds (unit_positive bounded_radius_mono_one)
 open GaussianPositiveRealArithmetic (positiveTerms)
 open GaussianRationalDistanceOrder (distance_congr)
-open GaussianRationalHorner (evaluate qmul)
+open GaussianRationalHorner (evaluate)
 open GaussianRationalMetric (bounded subst_bounded)
 open GaussianRationalReciprocal (bound_congr bounded_product)
 open GaussianUniformFiniteSumBound (summandsBounded subst_summandsBounded summand_bound_at uniform_sum_bound)
@@ -108,12 +107,13 @@ theorem half_cap_point (weight argument : PTm 2) (N d y z R A Wn Wd : PTm n)
   unfold summandsBounded
   ipra_enter [hi] with [hWd, rowsW, rowsA, hz] using [subst_summandsBounded, subst_bounded, subst_nodeData,
     LeanProofs.IPRA.PTm.subst_num]
-  have hwi := summand_bound_at weight _ _ _ _ (var 0) rowsW hi
-  have hai := summand_bound_at argument _ _ _ _ (var 0) rowsA hi
-  have hE := GaussianPositiveExponentialMajorant.disk_bound _ _ (Syn.shift d)
-    (bound_congr (.eqRefl _) (.eqRefl _) (one_mul one) (bounded_product _ _ _ one _ one (le_refl one) (le_refl one) hz hai))
   exact bound_congr (node_at weight argument (var 0) (succ (Syn.shift d)) _ _).eqSymm (.eqRefl _)
-    (Common.mul_one_right _) (bounded_product _ _ _ _ _ one hWd (le_refl one) hwi hE)
+    (Common.mul_one_right _)
+    (bounded_product _ _ _ _ _ one hWd (le_refl one) (summand_bound_at weight _ _ _ _ (var 0) rowsW hi)
+      (GaussianPositiveExponentialMajorant.disk_bound _ _ (Syn.shift d)
+        (bound_congr (.eqRefl _) (.eqRefl _) (one_mul one)
+          (bounded_product _ _ _ one _ one (le_refl one) (le_refl one) hz
+            (summand_bound_at argument _ _ _ _ (var 0) rowsA hi)))))
 
 /-- **The cap of a quadrature polynomial** on `|ζ| ≤ R`, uniform in the degree. -/
 theorem half_cap (weight argument : PTm 2) (N d y R A Wn Wd : PTm n)
@@ -130,8 +130,7 @@ theorem cap_inner (C A : PTm n) (h : Γ ⊢[PRAAx] diskCap C (num 64) one A one)
     Γ ⊢[PRAAx] diskCap C (num 32) one A one := by
   unfold diskCap
   ipra_enter [hw] with [h]
-  exact disk_cap_at _ _ _ _ _ (var 0) h
-    (bounded_radius_mono_one (le_of_eq_add (d := num 32) (by ipra_ring)) hw)
+  exact disk_cap_at _ _ _ _ _ (var 0) h (bounded_radius_mono_one (by ipra_le!) hw)
 
 /-! ### The change of centre -/
 
@@ -165,9 +164,9 @@ theorem half_stage_overlap (weight argument : PTm 2) (cap : PTm 2) (extra : PTm 
     Γ ⊢[PRAAx] chartOverlap
       (buffer weight argument (inst3 degreeProgram (succ t) k x) N (pairT (succ t) x))
       (buffer weight argument (inst3 degreeProgram t (ap3 (demand cap extra) t k x) x) N (pairT t x))
-      (K+two) := by
-  have o := schedule_orders (Γ := Γ) cap extra t k x
-  exact half_overlap weight argument N _ _ (halfDegree cap extra t k x) _ _ B _ K hw ha wide
+      (K+two) :=
+  let o := schedule_orders (Γ := Γ) cap extra t k x
+  half_overlap weight argument N _ _ (halfDegree cap extra t k x) _ _ B _ K hw ha wide
     o.andE₁ o.andE₂.andE₁ o.andE₂.andE₂.andE₁ o.andE₂.andE₂.andE₂ guard
     (recentring_of_kernel _ _ _ _ _ _ _ _ (degree_order cap extra t k x) kernel)
 

@@ -49,14 +49,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeadGermCentre
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
-open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
+open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianPositiveRealArithmetic (sign positive_zero)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
-open GaussianRationalHorner (evaluate positive_product qmul qzero)
+open GaussianRationalHorner (evaluate qmul qzero)
 open GaussianRationalMetric (bounded distanceBounded qsub)
-open GaussianRationalReciprocal (bound_congr bounded_product)
-open GaussianRationalSyntheticDivision (qmul_congr)
+open GaussianRationalReciprocal (bound_congr)
 open GaussianUniformFiniteSumBound (summandsBounded)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
@@ -83,7 +81,6 @@ open AnchorGermProduct (truncatedProduct product_tail)
 open ModelJoinProduct (productProgram product_program_at)
 open AgreementEndpointNode (node_join_final_positive11)
 open AgreementEndpointCentre (centrePoint centre_bounded agreement_at_real lastWindow lastPrecision)
-open StartOverlapModel (inner_point)
 open HeadGermHalf (half_cap_point)
 open HeadGermFactor (headedTable headed_length headed_evaluation)
 open HeadGermStage (headHalf head_half_at headedFactor headed_factor_at headedPathInputs)
@@ -97,21 +94,13 @@ abbrev lastDegree (T P : PTm 1) (x : PTm n) : PTm n :=
 
 /-! ### The centre -/
 
-private theorem eight_positive : Γ ⊢[PRAAx] le one (num 8 : PTm n) :=
-  le_of_eq_add (d := num 7) (by ipra_ring)
-
 /-- The code of the centre has norm zero. -/
-theorem centre_zero : Γ ⊢[PRAAx] bounded (centrePoint : PTm n) zero one :=
-  bounded_radius_mono _ (one*zero) (num 8*one) zero one
-    (positive_product _ _ eight_positive (le_refl one)) (le_refl one)
-    (le_of_eq_add (d := zero) (by ipra_ring))
-    (bounded_product _ _ one (num 8) zero one eight_positive (le_refl one)
-      (radius_bounded one (num 8) eight_positive) MetricTactics.bounded_qzero)
+theorem centre_zero : Γ ⊢[PRAAx] bounded (centrePoint : PTm n) zero one := by
+  unfold centrePoint; ipra_gauss_bound
 
 /-- The code of the centre lies in the unit disk. -/
-theorem centre_unit : Γ ⊢[PRAAx] bounded (centrePoint : PTm n) one one :=
-  bounded_radius_mono _ one (num 8) one one eight_positive (le_refl one)
-    (le_of_eq_add (d := num 7) (by ipra_ring)) (inner_point qzero centre_bounded)
+theorem centre_unit : Γ ⊢[PRAAx] bounded (centrePoint : PTm n) one one := by
+  unfold centrePoint; ipra_gauss_bound
 
 /-! ### The head at the centre -/
 
@@ -122,13 +111,10 @@ theorem half_centre_bound (weight argument : PTm 2) (N d y A Wn Wd : PTm n)
     (hWd : Γ ⊢[PRAAx] le one Wd)
     (rowsW : Γ ⊢[PRAAx] summandsBounded weight N y Wn Wd)
     (rowsA : Γ ⊢[PRAAx] summandsBounded argument N y A one) :
-    Γ ⊢[PRAAx] bounded (evaluate (buffer weight argument d N y) centrePoint) (N*Wn) Wd :=
-  bound_congr (.eqRefl _)
-    (congrMul (.eqRefl N)
-      ((congrMul (.eqRefl Wn) ((congrAp2 powF (zero_mul A) (.eqRefl (num 3))).eqTrans (pw_zero (num 3)))).eqTrans
-        (Common.mul_one_right Wn)))
-    (.eqRefl _)
+    Γ ⊢[PRAAx] bounded (evaluate (buffer weight argument d N y) centrePoint) (N*Wn) Wd := by
+  refine bound_congr (.eqRefl _) ?_ (.eqRefl _)
     (half_cap_point weight argument N d y centrePoint zero A Wn Wd hWd rowsW rowsA centre_zero)
+  ipra_rw [zero_mul A, pw_zero (num 3)]; ipra_ring
 
 /-- **The value of the germ of the head at the centre**: `|Hp(0) − Hm(0)| ≤ N·(Wp + Wm)/Wd`. -/
 theorem head_centre_bound (wp ap wm am : PTm 2) (N d y A Wp Wm Wd : PTm n)
@@ -145,9 +131,6 @@ theorem head_centre_bound (wp ap wm am : PTm 2) (N d y A Wp Wm Wd : PTm n)
 
 /-! ### The value of the headed product -/
 
-private theorem distribute (g h k : PTm n) :
-    Γ ⊢[PRAAx] qmul (qsub g h) k ≐ qsub (qmul g k) (qmul h k) := by ipra_gauss_eq
-
 /-- **The truncated product `(G − Hp + Hm)·H` at a point of the unit disk**: within
 `d·Af·Ah/2^(d+1)` of `G(w)·H(w) − (Hp(w) − Hm(w))·H(w)`. -/
 theorem headed_value_at (G Hp Hm H d w R Af Ah : PTm n)
@@ -160,14 +143,12 @@ theorem headed_value_at (G Hp Hm H d w R Af Ah : PTm n)
     Γ ⊢[PRAAx] distanceBounded (evaluate (truncatedProduct (headedTable G Hp Hm d) H d d d) w)
       (qsub (qmul (evaluate G w) (evaluate H w))
         (qmul (qsub (evaluate Hp w) (evaluate Hm w)) (evaluate H w)))
-      (monus (d+d) d*(Af*Ah)) ((one*one)*unit (succ d)) :=
-  distance_symmetric _ _ _ _
-    (positive_product _ _ (positive_product _ _ (le_refl one) (le_refl one)) (unit_positive (succ d)))
-    (distance_congr
-      ((qmul_congr (headed_evaluation G Hp Hm d w hG hHp hHm) (.eqRefl _)).eqTrans (distribute _ _ _))
-      (.eqRefl _) (.eqRefl _) (.eqRefl _)
+      (monus (d+d) d*(Af*Ah)) ((one*one)*unit (succ d)) := by
+  refine distance_symmetric _ _ _ _ (by ipra_pos [unit_positive (succ d)])
+    (distance_congr ?_ (.eqRefl _) (.eqRefl _) (.eqRefl _)
       (product_tail (headedTable G Hp Hm d) H d d d w one R Af Ah one one (headed_length _ _ _ _) hH
         (le_add_right d d) (le_refl one) (le_refl one) (le_refl one) hR capF capH hw))
+  ipra_gauss_eq with [headed_evaluation G Hp Hm d w hG hHp hHm]
 
 /-! ### The last centre of the continuation -/
 
@@ -288,14 +269,13 @@ theorem headed_centre (g : Grid) (s₀ : Inputs) (M c T P : PTm 1) (G : PTm 3)
         (one*((one*one)*unit (succ (lastDegree T P x)))+
           monus (lastDegree T P x+lastDegree T P x) (lastDegree T P x)*(Af*AhT)*unit (lastPrecision T P x))
         (unit (lastPrecision T P x)*((one*one)*unit (succ (lastDegree T P x)))) ⋏
-      sign (fstT (evaluate (lastWindow g s₀ c T P x) centrePoint)) := by
-  have ag := headed_centre_agreement g s₀ M c T P G wp ap wm am Nh H x Ag Ap Am A Ah b srcF srcG clock
+      sign (fstT (evaluate (lastWindow g s₀ c T P x) centrePoint)) :=
+  let ag := headed_centre_agreement g s₀ M c T P G wp ap wm am Nh H x Ag Ap Am A Ah b srcF srcG clock
     unitAtNodes scalar hA path overlap hu hv hw final room hT margin hc1
-  have ag1 := ag.andE₁
-  rw [product_program_at, headed_factor_at, head_half_at, head_half_at] at ag1
-  exact .andI
+  .andI
     (GaussianReconstructionRoots.distance_triangle _ _ _ _ _ _ _ (unit_positive _)
-      (positive_product _ _ (positive_product _ _ (le_refl one) (le_refl one)) (unit_positive _)) ag1
+      (by ipra_pos [unit_positive _])
+      (by simpa only [product_program_at, headed_factor_at, head_half_at] using ag.andE₁)
       (headed_value_at _ _ _ _ _ centrePoint R Af AhT hGT
         (PrimeRemainderLaplaceCoefficientBuffer.buffer_length _ _ _ _ _)
         (PrimeRemainderLaplaceCoefficientBuffer.buffer_length _ _ _ _ _) hHT hR capFT capHT centre_unit))

@@ -60,11 +60,9 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open GaussianCoefficientNameBounds (unit unit_positive subst_unit bounded_radius_mono)
 open GaussianDominantPairAlgebra (radiusPoint subst_radiusPoint)
-open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_radius_mono
-  distance_triangle_same)
-open GaussianRationalHorner (evaluate positive_product qadd qmul qzero)
+open GaussianRationalDistanceOrder (distance_symmetric distance_radius_mono)
+open GaussianRationalHorner (evaluate qadd qmul)
 open GaussianRationalMetric (bounded distanceBounded qsub subst_bounded)
-open GaussianRationalReciprocal (bound_congr)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
 open PrimeRemainderLaplaceCoefficientBuffer (buffer buffer_length)
@@ -81,7 +79,6 @@ open ModelJoinProduct (subst_truncatedProduct)
 open PoleSumAlgebra (polarModel)
 open PoleSumChart (polarApart polarBounds polarRadius polarChart subst_polarApart subst_polarBounds
   subst_polarChart polar_chart_length polar_chart_error)
-open StartOverlapPoint (start_point_overlap)
 open StartOverlapModel (inner_point)
 open StartOverlapStage (diskContext newPoint oldPoint)
 open StartOverlapLinks (oneDegree zeroWindow oneModel)
@@ -123,31 +120,25 @@ theorem headed_polar_point
     Γ ⊢[PRAAx] distanceBounded
       (evaluate (truncatedProduct (headedTable (polarChart K rb q0 r0 Ru Wu Rt Wt c μ d) Hp Hm d) H d d d)
         (qmul (radiusPoint one (num 8)) v)) W one (unit k) := by
-  have h8 : Γ ⊢[PRAAx] le one (num 8 : PTm n) := le_of_eq_add (d := num 7) (by ipra_ring)
+  let F₁ := headedTable (polarChart K rb q0 r0 Ru Wu Rt Wt c μ d) Hp Hm d
+  have h8 : Γ ⊢[PRAAx] le one (num 8 : PTm n) := by ipra_le!
   have hw := inner_point v hv
   have hw1 : Γ ⊢[PRAAx] bounded (qmul (radiusPoint one (num 8)) v) one one :=
-    bounded_radius_mono _ one (num 8) one one h8 (le_refl one) (le_of_eq_add (d := num 7) (by ipra_ring)) hw
-  have h12 : Γ ⊢[PRAAx] le (one*one) (two*one : PTm n) := le_of_eq_add (d := one) (by ipra_ring)
-  have hwR : Γ ⊢[PRAAx] bounded (qmul (radiusPoint one (num 8)) v) R one :=
-    bounded_radius_mono _ one one R one (le_refl one) (le_refl one)
-      (le_congr (.eqRefl _) (Common.mul_one_right R).eqSymm (le_trans h12 hR)) hw1
-  have hG := polar_chart_length (Γ := Γ) K rb q0 r0 Ru Wu Rt Wt c μ d
-  have hFl := headed_length (Γ := Γ) (polarChart K rb q0 r0 Ru Wu Rt Wt c μ d) Hp Hm d
-  have bF := disk_cap_at _ R one Af one _ capF hwR
-  have hB : Γ ⊢[PRAAx] le one (e*pw J (succ d)) :=
-    positive_product _ _ he
-      (GaussianPolynomialPerturbation.power_positive J (succ d) (le_trans Common.one_le_two hJ))
-  have hDt : Γ ⊢[PRAAx] le one ((one*one)*unit (succ d)) :=
-    positive_product _ _ (positive_product _ _ (le_refl one) (le_refl one)) (unit_positive (succ d))
-  have chart0 := polar_chart_error K rb q0 r0 Ru Wu Rt Wt c μ d e F M J U V one (num 8) _ he hF hJ hV h8
-    apart bnd hμ reachJ hw
-  have chart := distance_radius_mono _ _ _ _ ε₂ D hB hD payChart (distance_symmetric _ _ _ _ hB chart0)
-  have tail := product_tail (headedTable (polarChart K rb q0 r0 Ru Wu Rt Wt c μ d) Hp Hm d) H d d d
-    (qmul (radiusPoint one (num 8)) v) one R Af Ah one one hFl hH (le_add_right d d) (le_refl one)
-    (le_refl one) (le_refl one) hR capF capH hw1
-  have model := distance_radius_mono _ _ _ _ ε₁ D hDt hD payModel tail
-  exact headed_point_overlap _ _ _ _ _ _ Av S Tr Hd W ε₁ ε₂ ε₃ ε₄ ε₅ ε₆ ε₈ Af BA D k hD bF bA model
-    (headed_evaluation _ Hp Hm d _ hG hHp hHm) chart anchor far cut window headLink pay
+    bounded_radius_mono _ one (num 8) one one h8 (le_refl one) (by ipra_le!) hw
+  have hB : Γ ⊢[PRAAx] le one (e*pw J (succ d)) := by
+    ipra_pos [he, GaussianPolynomialPerturbation.power_positive J (succ d) (by ipra_le! with [hJ])]
+  exact headed_point_overlap _ _ _ _ _ _ Av S Tr Hd W ε₁ ε₂ ε₃ ε₄ ε₅ ε₆ ε₈ Af BA D k hD
+    (disk_cap_at _ R one Af one _ capF
+      (bounded_radius_mono _ one one R one (le_refl one) (le_refl one) (by ipra_le! with [hR]) hw1))
+    bA
+    (distance_radius_mono _ _ _ _ ε₁ D (by ipra_pos [unit_positive (succ d)]) hD payModel
+      (product_tail F₁ H d d d _ one R Af Ah one one (headed_length _ _ _ _) hH (le_add_right d d)
+        (le_refl one) (le_refl one) (le_refl one) hR capF capH hw1))
+    (headed_evaluation _ Hp Hm d _ (polar_chart_length _ _ _ _ _ _ _ _ _ _ _) hHp hHm)
+    (distance_radius_mono _ _ _ _ ε₂ D hB hD payChart
+      (distance_symmetric _ _ _ _ hB (polar_chart_error K rb q0 r0 Ru Wu Rt Wt c μ d e F M J U V
+        one (num 8) _ he hF hJ hV h8 apart bnd hμ reachJ hw)))
+    anchor far cut window headLink pay
 
 /-! ### The disk -/
 

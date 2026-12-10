@@ -45,16 +45,6 @@ open StartOverlapPoint (start_point_overlap)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem regroup (g h t H' : PTm n) :
-    Γ ⊢[PRAAx] qsub (qsub g (qadd t H')) (qsub h H') ≐ qsub (qsub g h) t := by ipra_gauss_eq
-
-private theorem zero_right (t : PTm n) : Γ ⊢[PRAAx] qsub t t ≐ qsub t (qadd t qzero) := by ipra_gauss_eq
-
-private theorem zero_product (a : PTm n) : Γ ⊢[PRAAx] qsub a a ≐ qmul a qzero := by ipra_gauss_eq
-
-private theorem pay_shape (a b c d e f : PTm n) :
-    Γ ⊢[PRAAx] a+b*c+d*e+f ≐ a+b*c+d*(e+zero)+f+zero := by ipra_ring
-
 /-- **The body of the starting overlap of the headed model at one point.** `Fv`: the value of the
 headed factor; `Gv`: of the base germ; `hd`: of the germ of the head; `Hd`: the head of the cut. -/
 theorem headed_point_overlap (Mdl Fv Gv hd Ψv Hv Av S Tr Hd W ε₁ ε₂ ε₃ ε₄ ε₅ ε₆ ε₈ BF BA D k : PTm n)
@@ -70,22 +60,15 @@ theorem headed_point_overlap (Mdl Fv Gv hd Ψv Hv Av S Tr Hd W ε₁ ε₂ ε₃
     (headLink : Γ ⊢[PRAAx] distanceBounded hd Hd ε₈ D)
     (pay : Γ ⊢[PRAAx] le ((ε₁+BF*ε₃+BA*(ε₂+ε₄+ε₅+ε₈)+ε₆)*unit k) (one*D)) :
     Γ ⊢[PRAAx] distanceBounded Mdl W one (unit k) := by
-  have d1 : Γ ⊢[PRAAx] distanceBounded Gv (qadd Tr Hd) (ε₂+ε₄+ε₅) D :=
-    distance_triangle_same _ _ _ _ _ _ hD (distance_triangle_same _ _ _ _ _ _ hD chart far) cut
-  have d2 : Γ ⊢[PRAAx] bounded (qsub (qsub Gv (qadd Tr Hd)) (qsub hd Hd)) (ε₂+ε₄+ε₅+ε₈) D :=
-    MetricTactics.bounded_difference_same hD d1 headLink
-  have far' : Γ ⊢[PRAAx] distanceBounded Fv Tr (ε₂+ε₄+ε₅+ε₈) D :=
-    distance_congr split.eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
-      (bound_congr (regroup Gv hd Tr Hd) (.eqRefl _) (.eqRefl _) d2)
-  have rT : Γ ⊢[PRAAx] distanceBounded Tr Tr zero D := MetricTactics.distance_refl hD
-  have rA : Γ ⊢[PRAAx] distanceBounded Av Av zero D := MetricTactics.distance_refl hD
-  have cut' : Γ ⊢[PRAAx] distanceBounded Tr (qadd Tr qzero) zero D :=
-    bound_congr (zero_right Tr) (.eqRefl _) (.eqRefl _) rT
-  have head' : Γ ⊢[PRAAx] bounded (qmul Av qzero) zero D :=
-    bound_congr (zero_product Av) (.eqRefl _) (.eqRefl _) rA
+  have far' : Γ ⊢[PRAAx] distanceBounded Fv Tr (ε₂+ε₄+ε₅+ε₈) D := by
+    refine distance_congr split.eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
+      (bound_congr ?_ (.eqRefl _) (.eqRefl _)
+        (MetricTactics.bounded_difference_same hD
+          (distance_triangle_same _ _ _ _ _ _ hD (distance_triangle_same _ _ _ _ _ _ hD chart far) cut)
+          headLink))
+    ipra_gauss_eq
   exact start_point_overlap Mdl Fv Hv Av Tr Tr qzero W ε₁ ε₃ (ε₂+ε₄+ε₅+ε₈) zero ε₆ zero BF BA D k hD bF bA
-    model anchor far' cut' window head'
-    (le_congr (congrMul (pay_shape ε₁ BF ε₃ BA (ε₂+ε₄+ε₅+ε₈) ε₆) (.eqRefl _)) (.eqRefl _) pay)
+    model anchor far' (by ipra_gauss_bound) window (by ipra_gauss_bound) (by ipra_le! with [pay])
 
 #print axioms headed_point_overlap
 

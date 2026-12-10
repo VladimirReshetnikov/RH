@@ -95,10 +95,9 @@ def headHalf (weight argument : PTm 2) (Nh : PTm 1) : PTm 3 :=
 theorem head_half_at (weight argument : PTm 2) (Nh : PTm 1) (t p x : PTm n) :
     inst3 (headHalf weight argument Nh) t p x =
       buffer weight argument (inst3 degreeProgram t p x) (inst1 Nh x) (pairT t x) := by
-  have hN := on_datum (n := n) Nh t p x
-  simp only [inst3] at hN
-  simp only [headHalf, inst3, subst_buffer, subst_pairT, hN, Syn.subst_var, Matrix.cons_val_zero,
+  simp only [headHalf, inst3, subst_buffer, subst_pairT, Syn.subst_var, Matrix.cons_val_zero,
     Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons]
+  exact congrArg (buffer weight argument _ · _) (on_datum Nh t p x)
 
 /-- **The headed factor** `G − Hp + Hm` of the degree of the continuation. -/
 def headedFactor (G Hp Hm : PTm 3) : PTm 3 := headedTable G Hp Hm degreeProgram
@@ -159,30 +158,26 @@ theorem headed_stage (G : PTm 3) (wp ap wm am : PTm 2) (Nh : PTm 1) (H : PTm 3) 
     (prd : Γ ⊢[PRAAx] productSide cap (demand cap extra) A Ah b t k x) :
     Γ ⊢[PRAAx] productStageBody (headedFactor G (headHalf wp ap Nh) (headHalf wm am Nh)) H cap
       (demand cap extra) A Ah b t k x := by
-  have lP := buffer_length (Γ := Γ) wp ap (inst3 degreeProgram t (ap3 (demand cap extra) t k x) x)
-    (inst1 Nh x) (pairT t x)
-  have lM := buffer_length (Γ := Γ) wm am (inst3 degreeProgram t (ap3 (demand cap extra) t k x) x)
-    (inst1 Nh x) (pairT t x)
-  have lP' := buffer_length (Γ := Γ) wp ap (inst3 degreeProgram (succ t) k x) (inst1 Nh x)
-    (pairT (succ t) x)
-  have lM' := buffer_length (Γ := Γ) wm am (inst3 degreeProgram (succ t) k x) (inst1 Nh x)
-    (pairT (succ t) x)
-  have h1 : Γ ⊢[PRAAx] le one (one : PTm n) := le_refl one
-  have hle : Γ ⊢[PRAAx] le ((Ag+(Am+Ap))*one) (A*one) := mul_le_mul_right one hA
-  have wF := disk_cap_mono _ _ _ _ one A one h1 h1 hle
-    (headed_cap _ _ _ _ (num 64) one Ag Ap Am one base.andE₁ lP lM h1 base.andE₂.andE₂.andE₁
-      pos.andE₂.andE₂.andE₁ neg.andE₂.andE₂.andE₁)
-  have wF' := disk_cap_mono _ _ _ _ one A one h1 h1 hle
-    (headed_cap _ _ _ _ (num 64) one Ag Ap Am one base.andE₂.andE₁ lP' lM' h1 base.andE₂.andE₂.andE₂.andE₁
-      pos.andE₂.andE₂.andE₂.andE₁ neg.andE₂.andE₂.andE₂.andE₁)
-  have ovF := headed_overlap _ _ _ _ _ _ _ _ (succ (k+two)+b) base.andE₂.andE₁ lP' lM' base.andE₁ lP lM
-    base.andE₂.andE₂.andE₂.andE₂ (half_side_overlap wp ap Nh cap extra Ap b t k x pos)
-    (half_side_overlap wm am Nh cap extra Am b t k x neg)
-  unfold productStageBody
-  simp only [headed_factor_at, head_half_at]
+  unfold productStageBody; simp only [headed_factor_at, head_half_at]
+  let h1 : Γ ⊢[PRAAx] le one (one : PTm n) := le_refl one
+  let mkCap (t' p' : PTm n) hL hG hP hM :=
+    disk_cap_mono _ _ _ _ one A one h1 h1 (mul_le_mul_right one hA)
+      (headed_cap (inst3 G t' p' x) _ _ (inst3 degreeProgram t' p' x) (num 64) one Ag Ap Am one hL
+        (buffer_length wp ap (inst3 degreeProgram t' p' x) (inst1 Nh x) (pairT t' x))
+        (buffer_length wm am (inst3 degreeProgram t' p' x) (inst1 Nh x) (pairT t' x)) h1 hG hP hM)
   exact .andI (.andI (headed_length _ _ _ _) (.andI fac.andE₁ (.andI (headed_length _ _ _ _) fac.andE₂.andE₁)))
-    (.andI (.andI wF (.andI fac.andE₂.andE₂.andE₁ (.andI wF' fac.andE₂.andE₂.andE₂.andE₁)))
-      (.andI (.andI prd.andE₁ (.andI ovF fac.andE₂.andE₂.andE₂.andE₂)) prd.andE₂))
+    (.andI (.andI (mkCap t (ap3 (demand cap extra) t k x) base.andE₁ base.andE₂.andE₂.andE₁
+          pos.andE₂.andE₂.andE₁ neg.andE₂.andE₂.andE₁)
+        (.andI fac.andE₂.andE₂.andE₁
+          (.andI (mkCap (succ t) k base.andE₂.andE₁ base.andE₂.andE₂.andE₂.andE₁
+              pos.andE₂.andE₂.andE₂.andE₁ neg.andE₂.andE₂.andE₂.andE₁) fac.andE₂.andE₂.andE₂.andE₁)))
+      (.andI (.andI prd.andE₁ (.andI
+        (headed_overlap _ _ _ _ _ _ _ _ (succ (k+two)+b) base.andE₂.andE₁
+          (buffer_length _ _ _ _ _) (buffer_length _ _ _ _ _) base.andE₁
+          (buffer_length _ _ _ _ _) (buffer_length _ _ _ _ _) base.andE₂.andE₂.andE₂.andE₂
+          (half_side_overlap wp ap Nh cap extra Ap b t k x pos)
+          (half_side_overlap wm am Nh cap extra Am b t k x neg))
+        fac.andE₂.andE₂.andE₂.andE₂)) prd.andE₂))
 
 /-- **The wide germ inputs of the model program at one stage.** -/
 theorem headed_wide_stage (G : PTm 3) (wp ap wm am : PTm 2) (Nh : PTm 1) (H : PTm 3) (cap : PTm 2)

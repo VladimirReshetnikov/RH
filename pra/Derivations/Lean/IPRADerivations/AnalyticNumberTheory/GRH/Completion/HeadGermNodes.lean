@@ -77,9 +77,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeadGermNodes
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open CenteredGeometricPrimeModelGuard (totient_positive)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianPositiveExponentialTermBound (actual_positive_fraction)
 open GaussianPositiveRealArithmetic (positive positiveTerms)
@@ -138,13 +137,7 @@ theorem density_den_positive (g : Grid) (S : Inputs) (t : PTm 1) (i x : PTm n)
     (ready : Γ ⊢[PRAAx] nodeReady g S t i x) :
     Γ ⊢[PRAAx] le one (nodeDen g x*unit (scalarAt g.barrierClock x)*
       fractionalDen (movingSource S t) (nodeNum g i x) (nodeInput g i x)) := by
-  have hb : Γ ⊢[PRAAx] le one (nodeDen g x) := unit_positive _
-  have ha : Γ ⊢[PRAAx] le one (nodeNum g i x) := le_trans hb (le_add_right _ _)
-  have hD : Γ ⊢[PRAAx] le one (unit (scalarAt g.barrierClock x)) := unit_positive _
-  have hh : Γ ⊢[PRAAx] le one (phi (scalarAt (movingSource S t).modulus (nodeInput g i x))) :=
-    totient_positive _ ready.andE₂.andE₁
-  dsimp only [fractionalDen]
-  ipra_pos [hb, hD, hh, ha]
+  ipra_pos [totient_positive (scalarAt (movingSource S t).modulus (nodeInput g i x)) ready.andE₂.andE₁]
 
 /-- **The barrier part is a nonnegative real** at a ready node. -/
 theorem barrier_density_positive (g : Grid) (S : Inputs) (t : PTm 1) (i x : PTm n)
@@ -226,11 +219,9 @@ grid of the continuation. -/
 theorem head_node_shift (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (i x : PTm n) :
     Γ ⊢[PRAAx] nodeNum (headGrid g s₀ c T P) (scalarAt (headCount g s₀) x+i) x ≐
       nodeNum (nodeGrid g s₀ c T P) i x := by
-  show Γ ⊢[PRAAx] nodeDen (nodeGrid g s₀ c T P) x+
-      (scalarAt (zero : PTm 1) x+(scalarAt (fixedGrid g s₀).offset x+i)) ≐
-    nodeDen (nodeGrid g s₀ c T P) x+(scalarAt (fixedGrid g s₀).offset x+i)
-  rw [show scalarAt (zero : PTm 1) x = (zero : PTm n) from by simp [scalarAt]]
-  ipra_ring
+  show Γ ⊢[PRAAx] nodeDen (nodeGrid g s₀ c T P) x+(scalarAt (zero : PTm 1) x+(scalarAt (fixedGrid g s₀).offset x+i)) ≐ _
+  rw [show scalarAt (zero : PTm 1) x = zero from PTm.subst_zero _]
+  exact congrAdd (.eqRefl _) (zero_add _)
 
 /-! ### The weights and the arguments of the head -/
 
@@ -312,10 +303,9 @@ theorem cont_head_sides (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (cap : PTm 2)
       (inst3 degreeProgram (succ t) k x) (pairT t x) (pairT (succ t) x) (succ (k+two)+b)) :
     Γ ⊢[PRAAx]
       halfSide (headPosWeight g s₀ c T P) (headArgument g s₀ c T P) (headCount g s₀) cap extra Ap b t k x ⋏
-      halfSide (headNegWeight g s₀ c T P) (headArgument g s₀ c T P) (headCount g s₀) cap extra Am b t k x := by
-  have pos := head_positive g s₀ c T P (inst1 (headCount g s₀) x) t x srcF clock hv
-  unfold halfSide
-  exact .andI
+      halfSide (headNegWeight g s₀ c T P) (headArgument g s₀ c T P) (headCount g s₀) cap extra Am b t k x :=
+  let pos := head_positive g s₀ c T P (inst1 (headCount g s₀) x) t x srcF clock hv
+  .andI
     (.andI pos.andE₁ (.andI pos.andE₂.andE₂ (.andI capP (.andI capP' (.andI guardP kernelP)))))
     (.andI pos.andE₂.andE₁ (.andI pos.andE₂.andE₂ (.andI capM (.andI capM' (.andI guardM kernelM)))))
 
