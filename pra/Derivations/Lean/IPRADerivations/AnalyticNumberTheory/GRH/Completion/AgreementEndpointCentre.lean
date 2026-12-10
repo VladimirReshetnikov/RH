@@ -72,7 +72,6 @@ open GaussianPositiveRealArithmetic
     positiveTerms subst_positiveTerms)
 open GaussianRationalDistanceOrder (distance_triangle_same)
 open GaussianRationalExponentialTail (scalarPrefix)
-
 open GaussianRationalHorner (evaluate qmul qzero)
 open GaussianRationalMetric (qsub bounded distanceBounded)
 open GaussianRationalLowerBounds (lower)
@@ -132,8 +131,7 @@ theorem nodes_positive_at (weight argument : PTm 2) (N J z y : PTm n)
     (hz : Γ ⊢[PRAAx] positive z)
     (hw : Γ ⊢[PRAAx] positiveTerms weight N y) (ha : Γ ⊢[PRAAx] positiveTerms argument N y) :
     Γ ⊢[PRAAx] positiveTerms (nodeBody weight argument) N (nodeData J z y) := by
-  unfold positiveTerms
-  ipra_enter [hi] with [hw, ha, hz] using [subst_positive, subst_positiveTerms, subst_nodeData]
+  unfold positiveTerms; ipra_enter [hi] with [hw, ha, hz] using [subst_positive, subst_positiveTerms, subst_nodeData]
   exact positive_congr (node_at weight argument (var 0) _ _ _).eqSymm
     (positive_multiply _ _ (positive_term weight _ _ (var 0) hw hi)
       (positive_prefix _ _ (positive_multiply _ _ hz (positive_term argument _ _ (var 0) ha hi))))
@@ -152,8 +150,7 @@ theorem window_positive (weight argument : PTm 2) (d N y z : PTm n)
 /-- The point `u/8` of the inner disk is a nonnegative real when `u` is. -/
 theorem inner_point_positive (u : PTm n) (hu : Γ ⊢[PRAAx] positive u) :
     Γ ⊢[PRAAx] positive (qmul (radiusPoint one (num 8)) u) :=
-  positive_multiply _ _
-    (actual_positive_fraction one (num 8) (le_of_eq_add (d := num 7) (by ipra_ring))) hu
+  positive_multiply _ _ (actual_positive_fraction one (num 8) (by ipra_le!)) hu
 
 /-- The code of `ζ = 0` in the inner disk: `u = 0`. -/
 abbrev centrePoint : PTm n := qmul (radiusPoint one (num 8)) qzero

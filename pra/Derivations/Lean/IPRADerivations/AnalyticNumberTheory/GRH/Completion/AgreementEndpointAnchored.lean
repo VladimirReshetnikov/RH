@@ -29,7 +29,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.AgreementEndpointAnchored
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.BackwardDemand (horizon horizon_step horizon_final)
+open LeanProofs.IPRA.Foundations.BackwardDemand (horizon)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianPositiveRealArithmetic (positiveTerms subst_positiveTerms)
 open PrimeRemainderLaplaceCoefficientBuffer (buffer)
@@ -110,22 +110,17 @@ theorem rho_anchored_agreement (ν : PTm 1) (ρ : PTm 2) (G : Grid) (r : PTm 1) 
         (inst3 degreeProgram T P x)
         (inst3 (windowProgram (anchoredStage G r) (constantCap c)) T P x) (pairT T x))
       (inst3 Gm T P x) (monus P (succ (inst3 degreeProgram T P x))) := by
-  have hv : Γ ⊢[PRAAx] le one (scalarAt G.shiftDenominator x) := hsx.andE₂.andE₂.andE₁
   refine pos_taylor_observed_agreement (scaledBody ν (rhoWeight ρ G r)) (anchoredStage G r) c
     (capLength c) Gm T P x ?_ ?_ germs ?_ ?_ (.allI (.impI (stage_arguments_agree (anchorGrid G r) _ _ _)))
     (cap_length_room c x) hC₀ initial hC final
-  · unfold onSchedule
-    ipra_enter [hlt] with [hρ, hv, hF]
-      using [subst_positiveTerms, subst_windowAt, subst_scalarAt, subst_scheduleFloor, PTm.subst_zero]
-    exact rho_stage_positive ν ρ G r _ _ _ _ (var 0) _ _ hlt hρ hv hF
-  · unfold onSchedule
-    ipra_enter [hlt] with [hsx, clock] using [subst_sourceReady, subst_clockRoom]
+  · unfold onSchedule; ipra_enter [hlt] with [hρ, hsx, hF]
+      using [subst_positiveTerms, subst_windowAt, subst_sourceReady, subst_scheduleFloor, PTm.subst_zero]
+    exact rho_stage_positive ν ρ G r _ _ _ _ (var 0) _ _ hlt hρ hsx.andE₂.andE₂.andE₁ hF
+  · unfold onSchedule; ipra_enter [hlt] with [hsx, clock] using [subst_sourceReady, subst_clockRoom]
     exact source_ready_stage _ (var 0) _ (anchor_source_ready G r _ hsx clock)
-  · unfold onSchedule
-    ipra_enter [hlt] with [hsx, clock] using [subst_sourceReady, subst_clockRoom]
+  · unfold onSchedule; ipra_enter [hlt] with [hsx, clock] using [subst_sourceReady, subst_clockRoom]
     exact anchored_grid_guards G r _ (var 0) _ hsx clock (guards.allOpen.wk.impE hlt)
-  · unfold onSchedule
-    ipra_enter [hlt, hobs] with [hρ, hF, hsx, clock, room, saturation]
+  · unfold onSchedule; ipra_enter [hlt, hobs] with [hρ, hF, hsx, clock, room, saturation]
       using [subst_positiveTerms, subst_windowAt, subst_scalarAt, subst_scheduleFloor, PTm.subst_zero,
         subst_sourceReady, subst_clockRoom, subst_anchorRoom, subst_kernelRoom]
     have hunsat := le_trans (mul_le_mul_right _ hlt) saturation

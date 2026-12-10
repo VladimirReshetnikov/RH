@@ -49,7 +49,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.AgreementEndpointNode
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open LeanProofs.IPRA.Foundations.BackwardDemand (horizon)
 open GaussianPositiveRealArithmetic (positiveTerms)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
@@ -58,7 +57,7 @@ open PrimeRemainderCenterName (source)
 open SignedGammaWindowSelection.Grid (scalarAt)
 open ActualScheduleAssembly (onSchedule)
 open ActualScheduleClock (degreeProgram)
-open ActualScheduleWindow (windowAt windowProgram)
+open ActualScheduleWindow (windowProgram)
 open ActualScheduleFamily (stageGrid)
 open BlockNodesGuard (demand_floor)
 open NearRowsBlockGrid (blockOrder lift liftInputs)
@@ -67,7 +66,7 @@ open FinitePolePilotDisk (innerAgreement subst_innerAgreement)
 open FinitePolePilotTransfer (chartOverlap)
 open WideCapAssembly (wideGermInputs)
 open ChartRecentringGuard (constantCap capAt lengthSum)
-open SlackScheduleProgram (taylorSlack slackOffset)
+open SlackScheduleProgram (slackOffset)
 open SlackScheduleStage (kernelRoom)
 open MomentCapsSchedule (capLength)
 open ContinuationAssembly (contSlack contDemand nextDemand firstDemand)
@@ -98,8 +97,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- Agreement with a germ passes along an equality of the germ code. -/
 theorem agreement_germ_of_eq (F C C' p : PTm n) (h : Γ ⊢[PRAAx] C ≐ C')
     (hc : Γ ⊢[PRAAx] innerAgreement F C' p) : Γ ⊢[PRAAx] innerAgreement F C p := by
-  ipra_rw [h] using [subst_innerAgreement]
-  exact hc
+  ipra_rw [h] using [subst_innerAgreement]; exact hc
 
 /-! ### The positivity of the window of the last stage -/
 
@@ -119,14 +117,13 @@ theorem node_join_final_positive11 (g : Grid) (s₀ : Inputs) (M c T P : PTm 1) 
         (pairT (scalarAt T x) x) ⋏
       positiveTerms (nodeJoinArgument g s₀ c T P)
         (inst3 (windowProgram (nodeJoinStage g s₀ c T P) (constantCap c)) (scalarAt T x) (scalarAt P x) x)
-        (pairT (scalarAt T x) x) := by
-  have hsx := node_source_ready g s₀ c T P x srcF hv
-  exact rho_final_positive (Γ := Γ) (nodeNorm g s₀) (nodeDensityBody (nodeGrid g s₀ c T P) s₀)
+        (pairT (scalarAt T x) x) :=
+  rho_final_positive (Γ := Γ) (nodeNorm g s₀) (nodeDensityBody (nodeGrid g s₀ c T P) s₀)
     (nodeGrid g s₀ c T P) (nodeExp g s₀) (constantCap c) (contSlack g c) (scalarAt T x) (scalarAt P x) x
     (scalarAt (joinBound g c T P) x)
     (node_density_window11 (nodeGrid g s₀ c T P) s₀ M _ x srcF srcG (node_grid_floor g s₀ c T P x) clock
       unitAtNodes scalar)
-    hsx.andE₂.andE₂.andE₁
+    (node_source_ready g s₀ c T P x srcF hv).andE₂.andE₂.andE₁
     (demand_floor (Γ := Γ) (constantCap c) (contSlack g c) T P x)
 
 /-! ### The agreement at the last stage -/
@@ -283,9 +280,9 @@ theorem germ_join_agreement (g : Grid) (s₀ : Inputs) (M c T P : PTm 1) (G' : P
         (inst3 (windowProgram (nodeJoinStage g s₀ c T P) (constantCap c)) (scalarAt T x) (scalarAt P x) x)
         (pairT (scalarAt T x) x))
       (inst3 G' (scalarAt T x) (scalarAt P x) x)
-      (monus (scalarAt P x) (succ (inst3 degreeProgram (scalarAt T x) (scalarAt P x) x))) := by
-  have e0 := stage_germ_pos (nodeSelf g s₀ c T P) G' (scalarAt T x) (scalarAt P x) x hT
-  exact agreement_germ_of_eq _ _ _ _ e0.eqSymm
+      (monus (scalarAt P x) (succ (inst3 degreeProgram (scalarAt T x) (scalarAt P x) x))) :=
+  let e0 := stage_germ_pos (nodeSelf g s₀ c T P) G' (scalarAt T x) (scalarAt P x) x hT
+  agreement_germ_of_eq _ _ _ _ e0.eqSymm
     (node_join_agreement11 g s₀ M c T P G' x srcF srcG clock unitAtNodes scalar
       (positive_germs_on_schedule (nodeSelf g s₀ c T P) G' (constantCap c) (contDemand g c) (scalarAt T x)
         (nextDemand g c T P x) (Syn.shift x) germsPos)

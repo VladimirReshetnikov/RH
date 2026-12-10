@@ -47,7 +47,6 @@ open LeanProofs.IPRA.Foundations
 open LeanProofs.IPRA.Foundations.BackwardDemand (horizon)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianCoefficientNameBounds (unit)
-open GaussianPositiveRealArithmetic (positiveTerms)
 open ActualLaplaceIteration (five_payment)
 open ActualScheduleAssembly (onSchedule)
 open ActualScheduleClock (capProgram tail demand degreeProgram final_payment)
@@ -68,7 +67,6 @@ open NodeSourceChain (posObservedInputs pos_observed_iteration)
 open NodeJoinChain (stagePositive pos_wide_stage_body pos_stage_recentring)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
 
 /-! ### The pilot -/
 
@@ -146,14 +144,14 @@ theorem pos_observed_wide_agreement (f : PTm 2) (gk : Grid) (cap : PTm 2) (extra
     (hP : Γ ⊢[PRAAx] le (num 5) P) :
     Γ ⊢[PRAAx] innerAgreement
       (buffer f (argumentBody gk) (inst3 degreeProgram T P x) (inst3 (windowProgram gk cap) T P x) (pairT T x))
-      (inst3 G T P x) (monus P (succ (inst3 degreeProgram T P x))) := by
-  refine pos_observed_agreement f gk (windowProgram gk cap) degreeProgram G (capProgram cap)
-    (demand cap extra) T P x ?_ hC₀ initial hC (final_payment T P x hP)
-  unfold posObservedInputs
-  exact .allI (.impI (.impI (pos_wide_stage_body f gk cap extra G (var 0) _ (Syn.shift x)
-    (positive.allOpen.wk.wk.impE Prf.hyp1) (ready.allOpen.wk.wk.impE Prf.hyp1)
-    (germs.allOpen.wk.wk.impE Prf.hyp1) (guards.allOpen.wk.wk.impE Prf.hyp1)
-    (truncation.allOpen.wk.wk.impE Prf.hyp1) ((recentring.allOpen.wk.wk.impE Prf.hyp1).impE Prf.hyp0) Prf.hyp0)))
+      (inst3 G T P x) (monus P (succ (inst3 degreeProgram T P x))) :=
+  pos_observed_agreement f gk (windowProgram gk cap) degreeProgram G (capProgram cap)
+    (demand cap extra) T P x (.allI (.impI (.impI (pos_wide_stage_body f gk cap extra G
+      (var 0) _ (Syn.shift x) (positive.allOpen.wk.wk.impE Prf.hyp1)
+      (ready.allOpen.wk.wk.impE Prf.hyp1) (germs.allOpen.wk.wk.impE Prf.hyp1)
+      (guards.allOpen.wk.wk.impE Prf.hyp1) (truncation.allOpen.wk.wk.impE Prf.hyp1)
+      ((recentring.allOpen.wk.wk.impE Prf.hyp1).impE Prf.hyp0) Prf.hyp0))))
+    hC₀ initial hC (final_payment T P x hP)
 
 /-! ### The moment caps -/
 
@@ -205,14 +203,13 @@ theorem pos_slack_observed_agreement (f : PTm 2) (gk : Grid) (cap : PTm 2) (extr
     (hP : Γ ⊢[PRAAx] le (num 5) P) :
     Γ ⊢[PRAAx] innerAgreement
       (buffer f (argumentBody gk) (inst3 degreeProgram T P x) (inst3 (windowProgram gk cap) T P x) (pairT T x))
-      (inst3 G T P x) (monus P (succ (inst3 degreeProgram T P x))) := by
-  refine pos_observed_wide_agreement f gk cap extra G T P x positive ready germs guards
-    truncation ?_ hC₀ initial hC hP
-  unfold onSchedule
-  exact .allI (.impI (.impI (pos_stage_recentring f gk cap extra G (var 0) _ (Syn.shift x) (Syn.shift L)
-    (positive.allOpen.wk.wk.impE Prf.hyp1) (germs.allOpen.wk.wk.impE Prf.hyp1)
-    (room.allOpen.wk.wk.impE Prf.hyp1) Prf.hyp0 (agree.allOpen.wk.wk.impE Prf.hyp1)
-    ((nodes.allOpen.wk.wk.impE Prf.hyp1).impE Prf.hyp0))))
+      (inst3 G T P x) (monus P (succ (inst3 degreeProgram T P x))) :=
+  pos_observed_wide_agreement f gk cap extra G T P x positive ready germs guards
+    truncation (.allI (.impI (.impI (pos_stage_recentring f gk cap extra G (var 0) _ (Syn.shift x)
+      (Syn.shift L) (positive.allOpen.wk.wk.impE Prf.hyp1) (germs.allOpen.wk.wk.impE Prf.hyp1)
+      (room.allOpen.wk.wk.impE Prf.hyp1) Prf.hyp0 (agree.allOpen.wk.wk.impE Prf.hyp1)
+      ((nodes.allOpen.wk.wk.impE Prf.hyp1).impE Prf.hyp0)))))
+    hC₀ initial hC hP
 
 /-- **The agreement at the last stage on the schedule with the constant cap `c(x)` and the Taylor
 slack** (`NodeJoinChain.pos_taylor_observed_pole_contradiction` without the pole test). -/
@@ -259,12 +256,9 @@ theorem pos_taylor_observed_agreement (f : PTm 2) (gk : Grid) (c ℓ : PTm 1) (G
       (inst3 G T P x) (monus P (succ (inst3 degreeProgram T P x))) := by
   refine pos_slack_observed_agreement f gk (constantCap c) (taylorSlack (constantCap c) gk ℓ) G T P x
     (capAt ℓ x) positive ready germs guards (slack_truncation_on_schedule c gk ℓ T P x final) nodes agree ?_ hC₀
-    initial hC
-    (le_trans (by ipra_le 255+20*𝔞 (lengthSum (capAt c x))+5*𝔞 (slackOffset gk ℓ x)) final)
-  unfold onSchedule
-  ipra_enter [hlt] with [room] using [subst_capRoom]
-  rw [constant_cap_at]
-  exact room
+    initial hC (by ipra_le! with [final])
+  unfold onSchedule; ipra_enter [hlt] with [room] using [subst_capRoom]
+  rw [constant_cap_at]; exact room
 
 #print axioms pos_observed_agreement
 #print axioms pos_observed_wide_agreement

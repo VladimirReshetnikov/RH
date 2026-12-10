@@ -47,11 +47,10 @@ open PrimeRemainderDyadicLaplaceQuadrature (Grid)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
 open PrimeRemainderLaplaceCoefficientBuffer (buffer)
 open SignedGammaWindowSelection.Grid (scalarAt)
-open ActualScheduleClock (degreeProgram)
 open ActualScheduleWindow (windowProgram)
 open ChartRecentringGuard (constantCap)
 open FinitePolePilotTail (nodeBody nodeData subst_nodeData node_at buffer_as_nodes)
-open NodeJoinMass (nodeJoinStage nodeJoinWeight nodeJoinArgument nodeNorm)
+open NodeJoinMass (nodeJoinStage nodeJoinWeight nodeNorm)
 open AgreementEndpointCentre (centrePoint lastWindow)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -74,14 +73,12 @@ theorem window_centre_value (weight argument : PTm 2) (d N y : PTm n) :
       GaussianRationalFiniteSum.sum weight N y := by
   have terms : Γ ⊢[PRAAx] termsEqual (nodeBody weight argument) (multiplyBody weight) N
       (nodeData (succ d) centrePoint y) (pairT qone y) := by
-    unfold termsEqual
-    ipra_enter [] using [subst_nodeData, subst_pairT, subst_qmul, subst_radiusPoint, subst_qzero, subst_qone,
-      PTm.subst_num, PTm.subst_succ]
+    unfold termsEqual; ipra_enter [] using [subst_nodeData, subst_pairT, subst_qmul,
+      subst_radiusPoint, subst_qzero, subst_qone, PTm.subst_num, PTm.subst_succ]
     exact .impI (node_at_centre weight argument (var 0) _ _)
-  exact (buffer_as_nodes weight argument d N y centrePoint).eqTrans
-    ((GaussianRationalFiniteSum.sum_congr_bounded _ _ N _ _ terms).eqTrans
-      ((GaussianRationalFiniteSum.sum_multiply weight qone N y).eqTrans
-        ((qmul_commutative _ _).eqTrans (qmul_one_right _ (GaussianRationalFiniteSum.sum_canonical _ _ _)))))
+  ipra_rw [buffer_as_nodes, GaussianRationalFiniteSum.sum_congr_bounded _ _ N _ _ terms,
+    GaussianRationalFiniteSum.sum_multiply]
+  exact (qmul_commutative _ _).eqTrans (qmul_one_right _ (GaussianRationalFiniteSum.sum_canonical _ _ _))
 
 /-- **The window of the last stage at the centre**: the sum of the normalised node-source weights
 over the window of the stage `T(x)`, at the datum `(T(x), x)`. -/

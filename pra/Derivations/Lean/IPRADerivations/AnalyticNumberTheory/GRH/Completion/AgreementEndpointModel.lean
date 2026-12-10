@@ -50,7 +50,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.AgreementEndpointModel
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianRationalMetric (bounded)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
@@ -139,36 +138,17 @@ theorem pole_sum_agreement (g : Grid) (s₀ : Inputs) (M c T P : PTm 1)
         (pairT (scalarAt T x) x))
       (inst3 (productProgram (polarProgram K rb q0 r0 Ru Wu Rt Wt μ ctr degreeProgram) H)
         (scalarAt T x) (scalarAt P x) x)
-      (monus (scalarAt P x) (succ (inst3 degreeProgram (scalarAt T x) (scalarAt P x) x))) := by
-  have hC : Γ ⊢[PRAAx] length
-      (inst3 (productProgram (polarProgram K rb q0 r0 Ru Wu Rt Wt μ ctr degreeProgram) H) (scalarAt T x)
-        (scalarAt P x) x) ≐
-      succ (inst3 degreeProgram (scalarAt T x) (scalarAt P x) x) := by
-    rw [product_program_at]
-    exact product_length _ _ _ _ _
-  have hC₁ : Γ ⊢[PRAAx] length
-      (inst3 (productProgram (polarProgram K rb q0 r0 Ru Wu Rt Wt μ ctr degreeProgram) H) (succ zero)
-        (nodeStageOne g c T P x) x) ≐
-      succ (inst3 degreeProgram (succ zero) (nodeStageOne g c T P x) x) := by
-    rw [product_program_at]
-    exact product_length _ _ _ _ _
-  have ov : Γ ⊢[PRAAx] chartOverlap
-      (inst3 (productProgram (polarProgram K rb q0 r0 Ru Wu Rt Wt μ ctr degreeProgram) H) (succ zero)
-        (nodeStageOne g c T P x) x)
-      (buffer (nodeJoinWeight (nodeNorm g s₀) g s₀ c T P) (nodeJoinArgument g s₀ c T P)
-        (inst3 degreeProgram zero (ap3 (contDemand g c) zero (nodeStageOne g c T P x) x) x)
-        (inst3 (windowProgram (nodeJoinStage g s₀ c T P) (constantCap c)) zero
-          (ap3 (contDemand g c) zero (nodeStageOne g c T P x) x) x)
-        (pairT zero x)) (nodeStageOne g c T P x+two) := by
-    rw [product_program_at, polar_program_at]
-    exact overlap
-  exact germ_join_agreement g s₀ M c T P
+      (monus (scalarAt P x) (succ (inst3 degreeProgram (scalarAt T x) (scalarAt P x) x))) :=
+  germ_join_agreement g s₀ M c T P
     (productProgram (polarProgram K rb q0 r0 Ru Wu Rt Wt μ ctr degreeProgram) H) x srcF srcG clock
     unitAtNodes scalar
     (product_wide_on_schedule _ H (constantCap c) (contDemand g c) Ag Ah b (scalarAt T x) (scalarAt P x) x
       (product_path_of_polar K rb q0 r0 Ru Wu Rt Wt μ ctr H (constantCap c) (contDemand g c) e F Mw U V J
         Ag Ah b (scalarAt T x) (scalarAt P x) x he hF hV bnd hμ reach hJ reachJ steps path))
-    hC₁ ov hC hu hv hw final room hT margin hc1
+    (by rw [product_program_at]; exact product_length _ _ _ _ _)
+    (by rw [product_program_at, polar_program_at]; exact overlap)
+    (by rw [product_program_at]; exact product_length _ _ _ _ _)
+    hu hv hw final room hT margin hc1
 
 /-- **The agreement at the last stage for the anchored pole-sum model**
 (`PoleSumAnchor.anchored_pole_sum_join_contradiction` without the off-axis test and without the
