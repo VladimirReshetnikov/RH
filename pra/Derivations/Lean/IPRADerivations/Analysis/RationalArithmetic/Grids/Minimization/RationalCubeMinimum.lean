@@ -55,9 +55,7 @@ ipra_subst minimum
 
 theorem well_formed_congr {q q' : PTm n} (e : Γ ⊢[PRAAx] q ≐ q') (h : Γ ⊢[PRAAx] RationalNormalForm.wellFormed q) :
     Γ ⊢[PRAAx] RationalNormalForm.wellFormed q' := by
-  have proof := Prf.eqSubst (RationalNormalForm.wellFormed (var 0) : Fm PTm 1) ![q] ![q']
-    (fun i => by fin_cases i; exact e) (by simpa using h)
-  simpa using proof
+  ipra_eqSubst (RationalNormalForm.wellFormed (var 0)) using e, h
 
 theorem point_presented (d t w : PTm n) : Γ ⊢[PRAAx] presentedCube (point d t w) d := by
   refine .andI (RationalCubeGrid.point_cube _ _ _) (.allI (.impI ?_))
@@ -204,11 +202,8 @@ theorem returned_mesh (A : PR 3) (mu : PR 2) (d k x : PTm n) : Γ ⊢[PRAAx] fst
 theorem returned_horizon (A : PR 3) (mu : PR 2) (d k x : PTm n) : Γ ⊢[PRAAx] sndT (sndT (sndT (sndT (run A mu d k x)))) ≐ horizon mu d k x :=
   (returned_tail A mu d k x).sndE.sndE
 theorem returned_presented (A : PR 3) (mu : PR 2) (d k x : PTm n) : Γ ⊢[PRAAx] presentedCube (fstT (run A mu d k x)) d := by
-  have proof := Prf.eqSubst (Γ := Γ) (presentedCube (var 0) (var 1) : Fm PTm 2)
-    ![minimizer A mu d k x,d] ![fstT (run A mu d k x),d]
-    (fun i => by fin_cases i; exact (returned_minimizer A mu d k x).eqSymm; exact .eqRefl _)
-    (by simpa using minimizer_presented (Γ := Γ) A mu d k x)
-  simpa using proof
+  ipra_eqSubst (presentedCube (var 0) (Syn.shift d)) using (returned_minimizer A mu d k x).eqSymm,
+    (minimizer_presented (Γ := Γ) A mu d k x)
 
 theorem returned_minimum_upper (A : PR 3) (mu : PR 2) (d k x y p : PTm n) (h : Γ ⊢[PRAAx] continuity A mu d x)
     (hy : Γ ⊢[PRAAx] presentedCube y d) : Γ ⊢[PRAAx]

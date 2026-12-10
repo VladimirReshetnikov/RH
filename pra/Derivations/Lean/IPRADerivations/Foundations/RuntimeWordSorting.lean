@@ -39,14 +39,8 @@ def fuel (m : PTm n) : PTm n := succ (m*m)
 def final (m w : PTm n) : PTm n := state m w (fuel m)
 def identityCode (m : PTm n) : PTm n := RuntimePermutationWords.encode (RuntimePermutationWords.identity m) m
 
-@[simp] theorem subst_descentBit {l : ℕ} (σ : Fin n → PTm l) (m w i : PTm n) :
-    Syn.subst σ (descentBit m w i) = descentBit (Syn.subst σ m) (Syn.subst σ w) (Syn.subst σ i) := by
-  simp only [descentBit,ConciseIPRA.PTm.subst_app]
-  congr 1
-  funext k
-  fin_cases k <;> rfl
-@[simp] theorem subst_active {l : ℕ} (σ : Fin n → PTm l) (m w : PTm n) :
-    Syn.subst σ (active m w) = active (Syn.subst σ m) (Syn.subst σ w) := by simp [active]
+ipra_subst descentBit
+ipra_subst active
 ipra_subst inactive
 ipra_subst descentIndex
 ipra_subst sortStep [sel]
@@ -336,14 +330,8 @@ def tieBit (m w i : PTm n) : PTm n := app tieF ![m,w,i]
 def tieBody : PTm 2 := tieBit (sndT (var 1)) (fstT (var 1)) (var 0)
 def tieExists (m w : PTm n) : PTm n := BoundedReflection.exB tieBody m (RuntimePermutationWords.data m w)
 def tieIndex (m w : PTm n) : PTm n := BoundedReflection.wit tieBody m (RuntimePermutationWords.data m w)
-@[simp] theorem subst_tieBit {l : ℕ} (σ : Fin n → PTm l) (m w i : PTm n) :
-    Syn.subst σ (tieBit m w i) = tieBit (Syn.subst σ m) (Syn.subst σ w) (Syn.subst σ i) := by
-  simp only [tieBit,ConciseIPRA.PTm.subst_app]
-  congr 1
-  funext k
-  fin_cases k <;> rfl
-@[simp] theorem subst_tieExists {l : ℕ} (σ : Fin n → PTm l) (m w : PTm n) :
-    Syn.subst σ (tieExists m w) = tieExists (Syn.subst σ m) (Syn.subst σ w) := by simp [tieExists]
+ipra_subst tieBit
+ipra_subst tieExists
 ipra_subst tieIndex
 theorem tie_at (m w i : PTm n) : Γ ⊢[PRAAx] tieBit m w i ≐
     BoundedSyntax.bit (tieSyntax (var 0) (var 1) (var 2)) ![m,w,i] := BoundedSyntax.program_correct _ _
@@ -422,10 +410,7 @@ ipra_subst adjacentTie
 theorem adjacent_tie_congr {m m' w w' i i' : PTm n} (hm : Γ ⊢[PRAAx] m ≐ m')
     (hw : Γ ⊢[PRAAx] w ≐ w') (hi : Γ ⊢[PRAAx] i ≐ i') (h : Γ ⊢[PRAAx] adjacentTie m w i) :
     Γ ⊢[PRAAx] adjacentTie m' w' i' := by
-  have hh : Γ ⊢[PRAAx] (adjacentTie (var 0) (var 1) (var 2) : Fm PTm 3).subst ![m,w,i] := by
-    simpa only [subst_adjacentTie,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons] using h
-  simpa only [subst_adjacentTie,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons] using Prf.eqSubst (adjacentTie (var 0) (var 1) (var 2) : Fm PTm 3)
-    ![m,w,i] ![m',w',i'] (fun k => by fin_cases k; exact hm; exact hw; exact hi) hh
+  ipra_eqSubsts (adjacentTie (var 0) (var 1) (var 2) : Fm PTm 3) with [hm, hw, hi] from h
 
 def certificate (m w : PTm n) : Fm PTm n :=
   lt (final m w) (RuntimePermutationWords.horizon m) ⋏ (sorted m (final m w) ⋏

@@ -206,23 +206,14 @@ theorem fits_degree_at (C N E j i : PTm n) (hFits : Γ ⊢[PRAAx] fits C N E j)
     (hi : Γ ⊢[PRAAx] le one i) (hiN : Γ ⊢[PRAAx] le i N) : Γ ⊢[PRAAx] fitAt C N E j i := by
   have shape := RationalIntegerNormalization.positive_form hi
   have inside : Γ ⊢[PRAAx] lt (PTm.pred i) N := le_congr shape (.eqRefl _) hiN
-  have result := fits_at C N E j (PTm.pred i) hFits inside
-  have p := Prf.eqSubst (Ax := PRAAx) (Γ := Γ) (fitAt (var 0) (var 1) (var 2) (var 3) (var 4) : Fm PTm 5)
-    ![C,N,E,j,succ (PTm.pred i)] ![C,N,E,j,i]
-    (fun q => by fin_cases q; exact .eqRefl _; exact .eqRefl _; exact .eqRefl _; exact .eqRefl _; exact shape.eqSymm)
-    (by simpa using result)
-  simpa using p
+  ipra_eqSubst (fitAt (Syn.shift C) (Syn.shift N) (Syn.shift E) (Syn.shift j) (var 0))
+    using shape.eqSymm, (fits_at C N E j (PTm.pred i) hFits inside)
 
 theorem fits_monotone (C N E j k : PTm n) (hjk : Γ ⊢[PRAAx] le j k)
     (hk : Γ ⊢[PRAAx] fits C N E k) : Γ ⊢[PRAAx] fits C N E j := by
-  refine .allI (.impI ?_)
-  have order : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift j) (Syn.shift k) := by
-    simpa only [Fm.shift,subst_le,Syn.shift] using hjk.shift
-  have all : Γ.map Fm.shift ⊢[PRAAx] fits (Syn.shift C) (Syn.shift N) (Syn.shift E) (Syn.shift k) := by
-    simpa only [Fm.shift,subst_fits,Syn.shift] using hk.shift
-  simpa only [Syn.shift,GaussianBalancedRadiusSyntax.subst_fitAt] using
-    GaussianBalancedRadiusArithmetic.fitAt_monotone (Syn.shift C) (Syn.shift N) (Syn.shift E) (Syn.shift j) (Syn.shift k) (succ (var 0))
-      order.wk (fits_at _ _ _ _ (var 0) all.wk Prf.hyp0)
+  ipra_enter [hi] with [hjk, hk]
+  exact GaussianBalancedRadiusArithmetic.fitAt_monotone _ _ _ _ _ (succ (var 0)) hjk
+    (fits_at _ _ _ _ (var 0) hk hi)
 
 def greatest (C N E j : PTm n) : Fm PTm n := .all (fits (Syn.shift C) (Syn.shift N) (Syn.shift E) (var 0) ⟶ le (var 0) (Syn.shift j))
 ipra_subst greatest [Syn.subst_shift, Syn.shift_subst]
@@ -238,12 +229,8 @@ theorem fits_upper_bound (C N E k : PTm n) (hLow : Γ ⊢[PRAAx] check C N E zer
 
 theorem greatest_from_endpoints (C N E : PTm n) (hLow : Γ ⊢[PRAAx] check C N E zero ≐ one)
     (hHigh : Γ ⊢[PRAAx] check C N E (two*E) ≐ zero) : Γ ⊢[PRAAx] greatest C N E (selected C N E) := by
-  refine .allI (.impI ?_)
-  have low : Γ.map Fm.shift ⊢[PRAAx] check (Syn.shift C) (Syn.shift N) (Syn.shift E) zero ≐ one := by
-    simpa only [Fm.shift,Fm.subst_eq,subst_check,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,Syn.shift] using hLow.shift
-  have high : Γ.map Fm.shift ⊢[PRAAx] check (Syn.shift C) (Syn.shift N) (Syn.shift E) (two*Syn.shift E) ≐ zero := by
-    simpa only [Fm.shift,Fm.subst_eq,subst_check,PTm.subst_mul,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,Syn.shift] using hHigh.shift
-  simpa only [Syn.shift,subst_selected] using fits_upper_bound (Syn.shift C) (Syn.shift N) (Syn.shift E) (var 0) low.wk high.wk Prf.hyp0
+  ipra_enter [hfit] with [hLow, hHigh]
+  exact fits_upper_bound _ _ _ (var 0) hLow hHigh hfit
 
 /-! The final input producer derives its scan endpoints from the actual
 finite input height. No endpoint or successful search is a source premise. -/
@@ -373,11 +360,8 @@ theorem returned_exponent (C N : PTm n) : Γ ⊢[PRAAx] sndT (sndT (run C N)) �
 
 theorem returned_certificate (C N : PTm n) (h : Γ ⊢[PRAAx] input C N) : Γ ⊢[PRAAx]
     certificate C N (fstT (run C N)) (fstT (sndT (run C N))) := by
-  have p := Prf.eqSubst (Ax := PRAAx) (Γ := Γ) (certificate (var 0) (var 1) (var 2) (var 3) : Fm PTm 4)
-    ![C,N,radiusIndex C N,witness C N] ![C,N,fstT (run C N),fstT (sndT (run C N))]
-    (fun i => by fin_cases i; exact .eqRefl _; exact .eqRefl _; exact (returned_index C N).eqSymm; exact (returned_witness C N).eqSymm)
-    (by simpa using search_correct C N h)
-  simpa using p
+  ipra_eqSubsts (certificate (var 0) (var 1) (var 2) (var 3) : Fm PTm 4)
+    with [.eqRefl C, .eqRefl N, (returned_index C N).eqSymm, (returned_witness C N).eqSymm] from (search_correct C N h)
 
 theorem positive_degree_scan_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4
     (Fm.iff (check (var 0) (var 1) (var 2) (var 3) ≐ one) (fits (var 0) (var 1) (var 2) (var 3))) :=
