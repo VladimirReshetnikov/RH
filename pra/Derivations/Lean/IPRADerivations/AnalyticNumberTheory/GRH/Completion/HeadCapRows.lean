@@ -56,29 +56,27 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeadCapRows
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
+open GaussianCoefficientNameBounds (subst_unit)
 open GaussianRationalHorner (evaluate)
-open GaussianRationalMetric (bounded subst_bounded)
+open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (bound_congr)
-open GaussianScalarExponentialProductTail (termsBounded subst_termsBounded term_bound_at)
-open GaussianUniformFiniteSumBound (summandsBounded subst_summandsBounded)
-open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeNum nodeDen kernel argument argumentBody
-  argument_body_at)
+open GaussianScalarExponentialProductTail (subst_termsBounded term_bound_at)
+open GaussianUniformFiniteSumBound (summandsBounded)
+open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeNum nodeDen kernel argument argument_body_at)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
 open PrimeRemainderLaplaceCoefficientBuffer (buffer)
 open PrimeRemainderCenterName (source)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
-open ActualScheduleFamily (stageGrid at_stage kernel_denominator_at)
+open ActualScheduleFamily (at_stage kernel_denominator_at)
 open BlockCoverStage (node_den_stage)
 open BlockNodesLift (subst_source)
 open BlockNodesGuard (blockFloor)
 open KernelExpWeights (stage_node_num node_num_congr node_den_congr)
 open AnchoredChainGrid (anchorGrid anchor_den_at anchor_node_num anchoredStage)
-open JoinNoGoMass (kernelBody kernel_body_at)
+open JoinNoGoMass (kernel_body_at)
 open DensityUpperMass (kernelCap)
 open DecayCapDisk (argument_cap)
 open KernelCapWindow (kernelGuard window_cap)
-open NodeJoinWeight (rhoWeight)
 open NodeJoinGrid (nodeExp)
 open NodeJoinMass (stage_node_den rho_weight_decay)
 open AgreementEndpointCentre (centrePoint)
@@ -127,17 +125,13 @@ theorem head_argument_cap (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (i t x : PT
     Γ ⊢[PRAAx] bounded (inst2 (headArgument g s₀ c T P) i (pairT t x))
       (scalarAt g.shiftNumerator x*succ (scalarAt (nodeExp g s₀) x)) one := by
   rw [argument_body_at]
-  have hv' : Γ ⊢[PRAAx] le one
-      (scalarAt (anchoredStage (headGrid g s₀ c T P) zero).shiftDenominator (pairT t x)) :=
-    le_congr (.eqRefl _) (at_stage g.shiftDenominator t x).eqSymm hv
-  have hL : Γ ⊢[PRAAx] le (nodeNum (anchoredStage (headGrid g s₀ c T P) zero) i (pairT t x))
-      (pw two (succ (scalarAt (nodeExp g s₀) x))*
-        nodeDen (anchoredStage (headGrid g s₀ c T P) zero) (pairT t x)) :=
-    le_congr (head_stage_node g s₀ c T P i t x).eqSymm
-      (congrMul (.eqRefl _) (head_stage_den g s₀ c T P t x).eqSymm) (head_node_range g s₀ c T P i x hi)
   exact bound_congr (.eqRefl _) (congrMul (at_stage g.shiftNumerator t x) (.eqRefl _)) (.eqRefl _)
     (argument_cap (anchoredStage (headGrid g s₀ c T P) zero) i (pairT t x)
-      (succ (scalarAt (nodeExp g s₀) x)) hv' hL)
+      (succ (scalarAt (nodeExp g s₀) x))
+      (le_congr (.eqRefl _) (at_stage g.shiftDenominator t x).eqSymm hv)
+      (le_congr (head_stage_node g s₀ c T P i t x).eqSymm
+        (congrMul (.eqRefl _) (head_stage_den g s₀ c T P t x).eqSymm)
+        (head_node_range g s₀ c T P i x hi)))
 
 /-- **The weight of a node of the negative half of the head**: `|wm_i(t,x)| ≤ Cm·K/b` when the
 kernel of the node is at most `K`. -/
@@ -149,20 +143,17 @@ theorem head_weight_cap (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (i t x K : PT
     (hk : Γ ⊢[PRAAx] bounded (kernel (anchoredStage (headGrid g s₀ c T P) zero) i (pairT t x)) K one) :
     Γ ⊢[PRAAx] bounded (inst2 (headNegWeight g s₀ c T P) i (pairT t x)) (headCap g s₀ x*K)
       (nodeDen g x) := by
-  have hρ : Γ ⊢[PRAAx] bounded
-      (inst2 (remainderBody (headGrid g s₀ c T P) s₀) i (sndT (pairT t x)))
-      (nodeNum (stageGrid (headGrid g s₀ c T P)) i (pairT t x)*headCap g s₀ x)
-      (nodeDen (stageGrid (headGrid g s₀ c T P)) (pairT t x)) := by
-    have h := head_remainder_cap g s₀ c T P i x srcF clock hExt hi
-    rw [← remainder_body_at] at h
-    have e := snd_pair (Γ := Γ) t x
-    rw [stage_node_num, stage_node_den]
-    exact bound_congr (congrInst2 _ (.eqRefl i) e).eqSymm
-      (congrMul (node_num_congr _ i e).eqSymm (.eqRefl _)) (node_den_congr _ e).eqSymm h
   exact bound_congr (.eqRefl _) (.eqRefl _)
     ((Common.mul_one_right _).eqTrans (node_den_stage (headGrid g s₀ c T P) t x))
     (rho_weight_decay (remainderBody (headGrid g s₀ c T P) s₀) (headGrid g s₀ c T P) zero i
-      (pairT t x) (headCap g s₀ x) K one hρ (le_refl one) hk)
+      (pairT t x) (headCap g s₀ x) K one
+      (by
+        have h := head_remainder_cap g s₀ c T P i x srcF clock hExt hi
+        have e := snd_pair (Γ := Γ) t x
+        rw [← remainder_body_at] at h; rw [stage_node_num, stage_node_den]
+        exact bound_congr (congrInst2 _ (.eqRefl i) e).eqSymm
+          (congrMul (node_num_congr _ i e).eqSymm (.eqRefl _)) (node_den_congr _ e).eqSymm h)
+      (le_refl one) hk)
 
 /-! ### The rows -/
 
@@ -241,7 +232,7 @@ theorem head_neg_centre_bound (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (d t x 
         (inst1 (headCount g s₀) x) (pairT t x)) centrePoint)
       (inst1 (headCount g s₀) x*(headCap g s₀ x*K)) (nodeDen g x) :=
   half_centre_bound (headNegWeight g s₀ c T P) (headArgument g s₀ c T P) (inst1 (headCount g s₀) x) d
-    (pairT t x) _ _ _ (unit_positive _) (head_neg_rows g s₀ c T P t x K srcF clock hExt kcap)
+    (pairT t x) _ _ _ (by ipra_pos) (head_neg_rows g s₀ c T P t x K srcF clock hExt kcap)
     (head_arg_rows g s₀ c T P t x hv)
 
 #print axioms head_stage_den

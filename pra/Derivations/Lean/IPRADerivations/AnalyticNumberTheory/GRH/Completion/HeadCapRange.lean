@@ -38,7 +38,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeadCapRange
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalMetric (bounded)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeNum nodeDen integerCutoff)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
@@ -76,8 +75,7 @@ theorem head_node_lt (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (i x : PTm n)
 theorem head_cutoff_le (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (i x : PTm n)
     (hi : Γ ⊢[PRAAx] lt i (scalarAt (headCount g s₀) x)) :
     Γ ⊢[PRAAx] le (integerCutoff (headGrid g s₀ c T P) i x) (succ (scalarAt (blockFloor g s₀) x)) :=
-  Division.quo_lt_of_lt_mul
-    (RationalIntegerNormalization.positive_form (unit_positive (scalarAt g.gridClock x)))
+  Division.quo_lt_of_lt_mul (RationalIntegerNormalization.positive_form (by ipra_pos))
     (head_node_lt g s₀ c T P i x hi)
 
 /-- `L + 1 ≤ 2^(r+1)` for the anchor exponent `r`. -/

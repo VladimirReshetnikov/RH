@@ -59,7 +59,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.AnchorScalarLower
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianDominantPairAlgebra (radiusPoint)
-open GaussianRationalHorner (qmul positive_product)
+open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (qnegative)
 open GaussianRationalLowerBounds (lower lower_congr)
 open GaussianPositiveRealArithmetic (positive)
@@ -67,8 +67,7 @@ open SignedGammaWindowSelection.Grid (scalarAt)
 open AnchorMixedScalars (scheduleScalar schedule_scalar_at)
 open AnchorScalarStep (step_constant_positive step_constant_lower step_constant_lower_half
   two_le_power)
-open GaussianRationalLowerOrder (scaled_power_positive scaled_power_lower scaled_power_numerator
-  scaled_power_denominator)
+open GaussianRationalLowerOrder (scaled_power_positive scaled_power_lower)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -89,30 +88,24 @@ abbrev halfDen (Rk : PTm 1) (l0d t x : PTm n) : PTm n :=
 
 theorem step_num_positive (q : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] le one (monus (pw two q) one) := by
-  have h2 := two_le_power q hq
-  have e := eq_add_of_le (pw_one_le (Γ := Γ) Common.one_le_two q)
-  ipra_le! with [h2, e]
+  ipra_le! with [two_le_power q hq, eq_add_of_le (pw_one_le (Γ := Γ) Common.one_le_two q)]
 
-theorem step_den_positive (R q : PTm n) : Γ ⊢[PRAAx] le one (pw two q*pw (num 3) R) :=
-  positive_product _ _ (pw_one_le Common.one_le_two q) (pw_one_le (by ipra_pos) R)
+theorem step_den_positive (R q : PTm n) : Γ ⊢[PRAAx] le one (pw two q*pw (num 3) R) := by ipra_pos
 
-theorem step_half_positive (R : PTm n) : Γ ⊢[PRAAx] le one (two*pw (num 3) R) :=
-  positive_product _ _ Common.one_le_two (pw_one_le (by ipra_pos) R)
+theorem step_half_positive (R : PTm n) : Γ ⊢[PRAAx] le one (two*pw (num 3) R) := by ipra_pos
 
 /-- `1 ≤ l0n·(2^q − 1)^t` for `1 ≤ l0n`, `1 ≤ q`. -/
 theorem lower_num_positive (pk : PTm 1) (l0n t x : PTm n) (hl0n : Γ ⊢[PRAAx] le one l0n)
-    (hp : Γ ⊢[PRAAx] le one (inst1 pk x)) : Γ ⊢[PRAAx] le one (lowerNum pk l0n t x) :=
-  scaled_power_numerator l0n _ t hl0n (step_num_positive _ hp)
+    (hp : Γ ⊢[PRAAx] le one (inst1 pk x)) : Γ ⊢[PRAAx] le one (lowerNum pk l0n t x) := by
+  ipra_pos [hl0n, step_num_positive (Γ := Γ) (inst1 pk x) hp]
 
 /-- `1 ≤ l0d·(2^q·3^R)^t` for `1 ≤ l0d`. -/
 theorem lower_den_positive (Rk pk : PTm 1) (l0d t x : PTm n) (hl0d : Γ ⊢[PRAAx] le one l0d) :
-    Γ ⊢[PRAAx] le one (lowerDen Rk pk l0d t x) :=
-  scaled_power_denominator l0d _ t hl0d (step_den_positive _ _)
+    Γ ⊢[PRAAx] le one (lowerDen Rk pk l0d t x) := by ipra_pos [hl0d]
 
 /-- `1 ≤ l0d·(2·3^R)^t` for `1 ≤ l0d`. -/
 theorem half_den_positive (Rk : PTm 1) (l0d t x : PTm n) (hl0d : Γ ⊢[PRAAx] le one l0d) :
-    Γ ⊢[PRAAx] le one (halfDen Rk l0d t x) :=
-  scaled_power_denominator l0d _ t hl0d (step_half_positive _)
+    Γ ⊢[PRAAx] le one (halfDen Rk l0d t x) := by ipra_pos [hl0d]
 
 /-! ### The anchor value of a stage -/
 

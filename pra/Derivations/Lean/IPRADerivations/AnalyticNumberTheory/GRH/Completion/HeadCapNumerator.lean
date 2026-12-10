@@ -54,7 +54,6 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (S_mono)
-open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalMetric (bounded)
 open PrimeRemainderDyadicCutoffBound (right_cutoff_bounds)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeNum nodeDen integerCutoff)
@@ -117,21 +116,18 @@ theorem prime_sum_cap (data : SmoothingData) (a b k X L : PTm n)
   let G := smoothedNumerator g y
   have eN : Γ ⊢[PRAAx] N ≐ k := at_cutoff_value data k X
   have eF : Γ ⊢[PRAAx] F' ≐ F := congrAp2 factF (at_cutoff_field data.horizon k X) (.eqRefl zero)
-  have hk1 : Γ ⊢[PRAAx] le one k := le_congr (.eqRefl one) eN hor.andE₁
-  have stem : Γ ⊢[PRAAx] le G (two*N*fact N*(logNum M F' N+num 4*F')) :=
-    smoothed_numerator_le g y hor.andE₁ hor.andE₂.andE₁ hor.andE₂.andE₂.andE₁ hor.andE₂.andE₂.andE₂
-  have hlog : Γ ⊢[PRAAx] le (logNum M F' N) (L*F') :=
-    harmonic_log_cap M F' N L hor.andE₂.andE₁ (le_congr eN.eqSymm (.eqRefl _) hL)
   have read : Γ ⊢[PRAAx] two*N*fact N*(L*F'+num 4*F') ≐ (k*fact k)*((two*L+num 8)*F) :=
     (congrMul (congrMul (congrMul (.eqRefl two) eN) (congrAp2 factF eN (.eqRefl zero)))
       (congrAdd (congrMul (.eqRefl L) eF) (congrMul (.eqRefl (num 4)) eF))).eqTrans (by ipra_ring)
   have hG : Γ ⊢[PRAAx] le G ((k*fact k)*((two*L+num 8)*F)) :=
-    le_congr (.eqRefl _) read (le_trans stem (mul_le_mul_left _ (add_le_add_right _ hlog)))
-  have prime : Γ ⊢[PRAAx] le ((k*fact k)*numerator (arithmeticCoefficient data) (succ k) a b X)
-      ((a*Xf)*G) := smoothing_against_ceiling data a b k X hK hCut
-  exact Common.mul_cancel_le
-    (Common.one_le_mul _ _ hk1 (GammaEulerMesh.factorial_positive k))
-    (le_congr (.eqRefl _) (by ipra_ring) (le_trans prime (mul_le_mul_left (a*Xf) hG)))
+    le_congr (.eqRefl _) read (le_trans
+      (smoothed_numerator_le g y hor.andE₁ hor.andE₂.andE₁ hor.andE₂.andE₂.andE₁
+        hor.andE₂.andE₂.andE₂)
+      (mul_le_mul_left _ (add_le_add_right _
+        (harmonic_log_cap M F' N L hor.andE₂.andE₁ (le_congr eN.eqSymm (.eqRefl _) hL)))))
+  exact Common.mul_cancel_le (by ipra_pos [hor.andE₁])
+    (le_congr (.eqRefl _) (by ipra_ring)
+      (le_trans (smoothing_against_ceiling data a b k X hK hCut) (mul_le_mul_left (a*Xf) hG)))
 
 /-- **The numerator of the remainder part**: `P ≤ Q·(2·L + 8 + C)` from `prime_sum_cap` and the
 centre bound `c₋ ≤ F·C`. -/
@@ -147,10 +143,10 @@ theorem numerator_cap (data : SmoothingData) (a b k X L cneg C : PTm n)
         (scalarAt (atCutoff data).horizon (pairT k X)))
     (hneg : Γ ⊢[PRAAx] le cneg (fact (scalarAt data.horizon X)*C)) :
     Γ ⊢[PRAAx] le (fractionalPos data a b k X cneg) (fractionalDen data a X*(two*L+num 8+C)) := by
-  have sum := add_le_add₂ (prime_sum_cap data a b k X L hK hCut hL hor)
-    (mul_le_mul_left (a*fact (scalarAt data.cutoff X)) hneg)
   unfold fractionalPos fractionalDen
-  exact le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_left (phi (scalarAt data.modulus X)) sum)
+  exact le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_left (phi (scalarAt data.modulus X))
+    (add_le_add₂ (prime_sum_cap data a b k X L hK hCut hL hor)
+      (mul_le_mul_left (a*fact (scalarAt data.cutoff X)) hneg)))
 
 /-! ### The moving source -/
 
@@ -193,7 +189,7 @@ theorem node_numerator_cap (g : Grid) (s₀ : Inputs) (i x Lk : PTm n)
   numerator_cap (movingSource (liftInputs s₀) (lift (blockOrder g))) (nodeNum g i x) (nodeDen g x) k
     (nodeInput g i x) Lk _ (centreCap s₀ x)
     (le_congr (.eqRefl k) (cutoff_coordinate_at k x).eqSymm (le_refl k))
-    (right_cutoff_bounds (nodeNum g i x) (nodeDen g x) (unit_positive _)).andE₂.andE₁ hLk
+    (right_cutoff_bounds (nodeNum g i x) (nodeDen g x) (by ipra_pos)).andE₂.andE₁ hLk
     (node_horizons g s₀ i x hExt) (node_neg_cap g s₀ i x srcF)
 
 /-- **The cap of the remainder part of the node-source density at a node**:
