@@ -2927,6 +2927,22 @@ at each point, so the step of the finite chain should be chosen from the distanc
 non-real root of the explicit root lists, not fixed in advance. The complex pole is then excluded by the identity
 theorem, whose finite form is the agreement chain feeding the contour test.
 
+The shape of the finite argument after the reference (a design note of 10 December 2026; not a formal result). The
+finite model of the continuation (`ReferenceModelAlgebra.referenceModel`, `WeightedContourNode.chartModel`) is an
+explicit rational function: root sums over the split root lists plus explicit terms. Its Taylor germs at a centre away
+from its poles are therefore computable, with caps from the distance to the nearest pole and exact overlaps by
+re-expansion; they need no L-function input. Following the reference's identity-theorem step
+(`Landau.lean`, `eventuallyEq_of_eq_far_right`), the intended finite argument is: (1) the window agrees with the model
+far to the right, where the Dirichlet names converge and the tables have margins (`mellin_against_twisted_wide`, the
+window bridge, `SplitLogDeriv*`, the right-strip margin); (2) agreement is carried leftwards along the real axis by a
+chain of disks on which the window is capped by positivity and the model by its distance to its poles, with the
+radius chosen from the explicit root lists; (3) at the rightmost real root of an untwisted split the real sign test
+(`RealCluster*`) gives a contradiction, so the chain reaches the cut; (4) for a non-real root right of the cut,
+agreement is carried to the nodes of a rectangle around it and the contour test (`WeightedContourRH`) gives a
+contradiction. The roots excluded are those of the splits themselves, which is what `rh_of_root_exclusion` asks. The
+inputs that remain are then the far-right agreement, the twist choice (no twisted root in the box), the positivity of
+the window (the scalar inequality at the nodes, from the determinant branch), and budgets.
+
 ## Next steps
 
 1. `factorWordBound` (**done**): at a prime `p`, the distinct monic irreducible divisors of `X^m − 1`
