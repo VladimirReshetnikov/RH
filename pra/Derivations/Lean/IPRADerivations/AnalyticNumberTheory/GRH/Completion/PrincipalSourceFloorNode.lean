@@ -182,17 +182,15 @@ gives the node test of the principal report. -/
 theorem node_of_source_floor {Δ : List (Fm PTm n)} (q J L S H i j u : PTm n)
     (e : Eligible Δ q J L S H i j u)
     (floor : (paidGuards q J L S H j u ++ Δ) ⊢[PRAAx] sourceFloorAt q J L S H j u) :
-    Δ ⊢[PRAAx] computedPowerNode q J L S H j u := by
-  rw [computed_power_node_eq]
-  exact guarded_of_context _ _ _ (node_floor_of_source_floor q J L S H i j u
+    Δ ⊢[PRAAx] computedPowerNode q J L S H j u :=
+  guarded_of_context _ _ _ (node_floor_of_source_floor q J L S H i j u
     (e.weaken (List.subset_append_right _ _)) floor)
 
 /-- The node test gives the raw sample floor under the thirteen guards, in any context. So the
 node test and the guarded raw sample floor are the same statement. -/
 theorem node_floor_of_node {Δ : List (Fm PTm n)} (q J L S H j u : PTm n)
     (h : Δ ⊢[PRAAx] computedPowerNode q J L S H j u) :
-    (paidGuards q J L S H j u ++ Δ) ⊢[PRAAx] nodeFloor q J L S H j u := by
-  rw [computed_power_node_eq] at h
-  exact context_of_guarded _ _ _ h
+    (paidGuards q J L S H j u ++ Δ) ⊢[PRAAx] nodeFloor q J L S H j u :=
+  context_of_guarded _ _ _ h
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalSourceFloorNode

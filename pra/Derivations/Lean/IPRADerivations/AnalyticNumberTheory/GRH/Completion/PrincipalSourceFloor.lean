@@ -90,9 +90,8 @@ def SourceNodeFloor (Γ : List (Fm PTm n)) (N y q : PTm n) : Prop :=
 /-- **Principal contract from the source floor.** -/
 theorem principal_node_of_source_floor (N y q : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (hN : Γ ⊢[PRAAx] le (num 100) N) (floor : SourceNodeFloor Γ N y q) :
-    PrincipalNodeGoal Γ N y q := by
-  have e := eligible_at_node (Γ := Γ) N y q hq hN
-  exact node_of_source_floor _ _ _ _ _ _ _ _ e floor
+    PrincipalNodeGoal Γ N y q :=
+  node_of_source_floor _ _ _ _ _ _ _ _ (eligible_at_node N y q hq hN) floor
 
 /-- The source floor closes the principal report scan. -/
 theorem principal_report_of_source_floor (N y q : PTm n) (hq : Γ ⊢[PRAAx] le one q)

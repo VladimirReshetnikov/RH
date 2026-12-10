@@ -158,18 +158,15 @@ theorem root_guard_of_root_floor {Γ : List (Fm PTm n)} (N y q : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hN : Γ ⊢[PRAAx] le (num 100) N) (hy : Γ ⊢[PRAAx] le (num 100) y)
     (floor : RetainedRootFloor Γ N y q) : RetainedRootGuard Γ N y q := by
   obtain ⟨hq₃, -, hb₃, hL₃, hS₃, -, -, hj₃⟩ := slot_facts N y q hq hN hy
-  let Δ := slotContext Γ N y q
-  have hβ := CountedDiskPrincipalRootCount.report_majorant_bits (Γ := Δ) (lift q) (lift y)
-  have ht : Δ ⊢[PRAAx] le (num 550)
-      (reportSplitStage (lift q) (reportJT (lift q) (lift y)) (reportLT (lift N))) :=
-    RetainedCountedMarginStored.stage_large (lift q) (reportJT (lift q) (lift y)) (reportLT (lift N))
-      (le_trans (Common.one_le_succ (num 7)) hL₃) hβ
   exact separated_of_root_floor (lift q) (var 0) (reportJT (lift q) (lift y))
     (reportSplitStage (lift q) (reportJT (lift q) (lift y)) (reportLT (lift N)))
     (scaleS (lift q) (lift y) (lift N)) (scaleH (lift q) (lift y)) row
     (vertexQuery (scaleS (lift q) (lift y) (lift N)) column)
-    (unit (separationPrecision (reportLT (lift N))))
-    hq₃ hb₃ ht hS₃ (le_refl _) (le_congr (.eqRefl _) (by ipra_ring) hj₃) floor
+    (unit (separationPrecision (reportLT (lift N)))) hq₃ hb₃
+    (RetainedCountedMarginStored.stage_large (lift q) (reportJT (lift q) (lift y)) (reportLT (lift N))
+      (le_trans (Common.one_le_succ (num 7)) hL₃)
+      (CountedDiskPrincipalRootCount.report_majorant_bits (lift q) (lift y)))
+    hS₃ (le_refl _) (by ipra_le sl hj₃) floor
 
 /-- **The retained root guard from the source floor.** -/
 theorem root_guard_of_source_floor {Γ : List (Fm PTm n)} (N y q : PTm n)
@@ -194,21 +191,19 @@ theorem root_guards_of_source_floors
     (floorN : RetainedSourceFloor divisorContext reportCutoff reportCutoff divisor)
     (floor2N : RetainedSourceFloor divisorContext reportCutoff (two*reportCutoff) divisor) :
     RetainedRootGuard divisorContext reportCutoff reportCutoff divisor ∧
-      RetainedRootGuard divisorContext reportCutoff (two*reportCutoff) divisor := by
-  have hq := CompletionInput.divisor_pos
-  have hN := CompletionInput.cutoff_ge
-  have h2N : divisorContext ⊢[PRAAx] le (num 100) (two*reportCutoff) :=
-    le_trans hN (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right reportCutoff Common.one_le_two))
-  exact ⟨root_guard_of_source_floor _ _ _ hq hN hN floorN,
-    root_guard_of_source_floor _ _ _ hq hN h2N floor2N⟩
+      RetainedRootGuard divisorContext reportCutoff (two*reportCutoff) divisor :=
+  let hq := CompletionInput.divisor_pos
+  let hN := CompletionInput.cutoff_ge
+  ⟨root_guard_of_source_floor _ _ _ hq hN hN floorN,
+    root_guard_of_source_floor _ _ _ hq hN (by ipra_le sl hN + 𝔞 reportCutoff) floor2N⟩
 
 /-- **The two retained contracts of the final assembly from the two source floors.** -/
 theorem retained_reports_of_source_floors
     (floorN : RetainedSourceFloor divisorContext reportCutoff reportCutoff divisor)
     (floor2N : RetainedSourceFloor divisorContext reportCutoff (two*reportCutoff) divisor) :
     RetainedSlotGoal divisorContext reportCutoff reportCutoff divisor ∧
-      RetainedSlotGoal divisorContext reportCutoff (two*reportCutoff) divisor := by
-  have g := root_guards_of_source_floors floorN floor2N
-  exact RetainedVertexCapGoal.retained_reports_of_guards g.1 g.2
+      RetainedSlotGoal divisorContext reportCutoff (two*reportCutoff) divisor :=
+  let g := root_guards_of_source_floors floorN floor2N
+  RetainedVertexCapGoal.retained_reports_of_guards g.1 g.2
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedSourceClearanceGoal

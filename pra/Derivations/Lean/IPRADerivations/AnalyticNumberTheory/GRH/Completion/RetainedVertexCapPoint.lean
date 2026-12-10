@@ -68,18 +68,14 @@ ipra_subst vertexBudget [PTm.subst_num]
 theorem chart_inner_disk (J S H j w : PTm n)
     (hS : Γ ⊢[PRAAx] le one S) (hH : Γ ⊢[PRAAx] le H (J+num 8))
     (hj : Γ ⊢[PRAAx] le j (two*(H*S))) (hw : Γ ⊢[PRAAx] bounded w one one) :
-    Γ ⊢[PRAAx] bounded (chartPoint (vertexCenter J S H j) w) (innerNumerator J) (num 128) := by
-  have hA := QuarticTaylorBudgets.anchor_positive (Γ := Γ) J
-  have h16 : Γ ⊢[PRAAx] le one (num 16*anchor J) :=
-    Common.one_le_mul _ _ (Common.one_le_succ (num 15)) hA
-  have h64 : Γ ⊢[PRAAx] le one (num 64*anchor J) :=
-    Common.one_le_mul _ _ (Common.one_le_succ (num 63)) hA
-  have e16 := natEq (eq_add_of_le h16)
-  have e64 := natEq (eq_add_of_le h64)
-  have cap : Γ ⊢[PRAAx] le (monus (num 16*anchor J) one*num 64) (monus (num 64*anchor J) one*num 16) := by
-    ipra_le 48 with 64*e16 - 16*e64
-  exact equivalent_inner_radius J _
-    (bounded_radius_mono _ _ _ _ _ (Common.one_le_succ (num 15)) (Common.one_le_succ (num 63)) cap
+    Γ ⊢[PRAAx] bounded (chartPoint (vertexCenter J S H j) w) (innerNumerator J) (num 128) :=
+  let hA := QuarticTaylorBudgets.anchor_positive (Γ := Γ) J
+  equivalent_inner_radius J _
+    (bounded_radius_mono _ _ _ _ _ (Common.one_le_succ (num 15)) (Common.one_le_succ (num 63))
+      (by
+        have e16 := natEq (eq_add_of_le (show Γ ⊢[PRAAx] le one (num 16*anchor J) by ipra_le 16 * sl hA + 15))
+        have e64 := natEq (eq_add_of_le (show Γ ⊢[PRAAx] le one (num 64*anchor J) by ipra_le 64 * sl hA + 63))
+        ipra_le 48 with 64*e16 - 16*e64)
       (chart_query_radius J S H j w hS hH hj hw))
 
 /-- The raw reading of a point of a vertex chart satisfies the guard of the comparison between the
@@ -90,20 +86,14 @@ theorem vertex_source_guard (q ordinal J S H j w : PTm n)
     (hj : Γ ⊢[PRAAx] le j (two*(H*S))) (hw : Γ ⊢[PRAAx] bounded w one one) :
     let z := chartPoint (vertexCenter J S H j) w
     Γ ⊢[PRAAx] RetainedFullReportEvaluatorAgreement.source q ordinal J (realNumerator (anchor J) z) (rawDen z)
-      (imaginaryPositive z) (imaginaryNegative z) (rawDen z) (H+num 4) := by
-  intro z
-  have read := chart_readback J S H j w hS hH hj hw
-  have hE : Γ ⊢[PRAAx] le one (rawDen z) := read.andE₁
-  have hLeft : Γ ⊢[PRAAx] le (rawDen z) ((two*num 16)*realNumerator (anchor J) z) :=
-    le_trans read.andE₂.andE₁
-      (le_congr (one_mul _) (by ipra_ring)
-        (mul_le_mul_right (num 16*realNumerator (anchor J) z) Common.one_le_two))
-  have phase := chart_phase_bound J S H j w hS hH hj hw
-  have hRaw : Γ ⊢[PRAAx] RawCharacterStridedName.source q ordinal (realNumerator (anchor J) z) (rawDen z)
-      (imaginaryPositive z) (imaginaryNegative z) (rawDen z) (H+num 4) (num 16) :=
-    .andI hq (.andI ho (.andI hE (.andI hLeft (.andI hE (.andI phase (Common.one_le_succ (num 15)))))))
-  exact .andI hRaw (bound_congr read.andE₂.andE₂.eqSymm (.eqRefl _) (.eqRefl _)
-    (chart_inner_disk J S H j w hS hH hj hw))
+      (imaginaryPositive z) (imaginaryNegative z) (rawDen z) (H+num 4) :=
+  let z := chartPoint (vertexCenter J S H j) w
+  let read := chart_readback J S H j w hS hH hj hw
+  .andI (.andI hq (.andI ho (.andI read.andE₁ (.andI
+      (by ipra_le sl read.andE₂.andE₁ + 16 * 𝔞 (realNumerator (anchor J) z))
+      (.andI read.andE₁ (.andI (chart_phase_bound J S H j w hS hH hj hw) (Common.one_le_succ (num 15))))))))
+    (bound_congr read.andE₂.andE₂.eqSymm (.eqRefl _) (.eqRefl _)
+      (chart_inner_disk J S H j w hS hH hj hw))
 
 /-- **The scheduled retained table on a vertex chart.** For `|w| ≤ 1` the scheduled Taylor table
 of the `ordinal`-th retained packet is bounded by `3 + q (196 H + 1104)` at `c + (15/8) w`. -/
@@ -119,31 +109,17 @@ theorem vertex_scorer_cap_at (q ordinal J S H j k w : PTm n)
   let a := realNumerator (anchor J) z
   let p := imaginaryPositive z
   let t := imaginaryNegative z
-  let s : PTm n := num 26
-  let prec : PTm n := two
-  have guard : Γ ⊢[PRAAx] RetainedFullReportEvaluatorAgreement.source q ordinal J a E p t E (H+num 4) :=
-    vertex_source_guard q ordinal J S H j w hq ho hS hH hj hw
-  have e : Γ ⊢[PRAAx] centeredQuery J a E p t E ≐ z :=
-    (chart_readback J S H j w hS hH hj hw).andE₂.andE₂
-  have hClock : Γ ⊢[PRAAx] le (RetainedTaylorEvaluationName.clock prec) (succ k) := by
-    have arithmetic : Γ ⊢[PRAAx] le (RetainedTaylorEvaluationName.clock prec) (num 550) :=
-      le_of_eq_add (d := num 5) (by unfold RetainedTaylorEvaluationName.clock prec; ipra_ring)
-    exact le_trans (le_trans arithmetic hk) (le_succ_self k)
-  have hV : Γ ⊢[PRAAx] le one (H+num 4) :=
-    le_trans (Common.one_le_succ (num 3)) (le_add_left _ _)
-  have hVs : Γ ⊢[PRAAx] le (H+num 4) (s+(H+num 4)) := le_add_left _ _
-  have hStart : Γ ⊢[PRAAx] le (H+num 4) (q*(H+num 4)) :=
-    le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (H+num 4) hq)
-  have raw := strided_cap q ordinal a E p t E (H+num 4) (H+num 4) s guard.andE₁ (le_refl s) hV hVs hStart
-  have hDist := scorer_against_raw_at q ordinal J k z prec s a E p t E (H+num 4) guard e
-    (le_of_eq_add (d := num 24) (by dsimp only [prec,s]; ipra_ring)) hClock
-  have hd : Γ ⊢[PRAAx] le (num 3) (unit prec) :=
-    le_congr (.eqRefl _) (pw_numeral 2 2).eqSymm (le_succ_self (num 3))
-  have closeOne := GaussianRationalDistanceOrder.distance_radius_mono _ _ _ _ _ _
-    (unit_positive prec) (le_refl one)
-    (le_congr (Common.mul_one_right _).eqSymm (one_mul _).eqSymm hd)
+  have guard := vertex_source_guard q ordinal J S H j w hq ho hS hH hj hw
+  have raw := strided_cap q ordinal a E p t E (H+num 4) (H+num 4) (num 26) guard.andE₁ (le_refl _)
+    (by ipra_le 𝔞 H + 3) (le_add_left _ _) (by ipra_le sl hq * (𝔞 H + 4))
+  have hDist := scorer_against_raw_at q ordinal J k z two (num 26) a E p t E (H+num 4) guard
+    (chart_readback J S H j w hS hH hj hw).andE₂.andE₂ (by ipra_le 24)
+    (by unfold RetainedTaylorEvaluationName.clock; ipra_le sl hk + 6)
+  have closeOne := GaussianRationalDistanceOrder.distance_radius_mono _ _ (num 3) (unit two) one one
+    (unit_positive two) (le_refl one)
+    (by have h4 := natEq (show Γ ⊢[PRAAx] unit two ≐ num 4 from pw_numeral 2 2); ipra_le 1 with h4)
     hDist
-  have source := norm_from_distance_same (le_refl one) closeOne raw
-  exact bound_congr (.eqRefl _) (by unfold vertexBudget; ipra_ring) (.eqRefl _) source
+  exact bound_congr (.eqRefl _) (by unfold vertexBudget; ipra_ring) (.eqRefl _)
+    (norm_from_distance_same (le_refl one) closeOne raw)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedVertexCapPoint

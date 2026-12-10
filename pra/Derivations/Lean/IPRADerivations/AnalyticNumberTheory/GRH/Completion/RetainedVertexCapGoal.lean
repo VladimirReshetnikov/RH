@@ -61,12 +61,11 @@ theorem circle_cap {Γ : List (Fm PTm n)} (N y q : PTm n)
 /-- The root count and the remainder margin of the counted reference, together. -/
 theorem counted {Γ : List (Fm PTm n)} (N y q : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hN : Γ ⊢[PRAAx] le (num 100) N) (hy : Γ ⊢[PRAAx] le (num 100) y) :
-    RetainedRootCount Γ N y q ∧ RetainedRemainderLower Γ N y q := by
-  obtain ⟨hq₃, hy₃, hb₃, hL₃, hS₃, hl₃, hr₃, hj₃⟩ := slot_facts N y q hq hN hy
-  have both := RetainedCountedMarginCap.counted_of_cap (lift q) (lift y) (reportLT (lift N))
+    RetainedRootCount Γ N y q ∧ RetainedRemainderLower Γ N y q :=
+  let ⟨hq₃, hy₃, hb₃, hL₃, hS₃, hl₃, hr₃, hj₃⟩ := slot_facts N y q hq hN hy
+  RetainedCountedMarginCap.counted_of_cap (lift q) (lift y) (reportLT (lift N))
     (scaleS (lift q) (lift y) (lift N)) column row (var 0) hq₃ hy₃ hb₃ hL₃ hS₃ hl₃ hr₃ hj₃
     (circle_cap N y q hq hN hy)
-  exact ⟨both.1, both.2⟩
 
 /-- **The retained root count.** At most `11 β` roots of the counted reference have chart radius at
 most `14/15`. -/
@@ -97,24 +96,21 @@ theorem vertex_goal_of_guard {Γ : List (Fm PTm n)} (N y q : PTm n)
 /-- The circle caps on the scheduled tables at the two cutoffs of the divisor context. -/
 theorem source_caps_at_cutoffs :
     RetainedSourceCircleCap divisorContext reportCutoff reportCutoff divisor ∧
-      RetainedSourceCircleCap divisorContext reportCutoff (two*reportCutoff) divisor := by
-  have hq := CompletionInput.divisor_pos
-  have hN := CompletionInput.cutoff_ge
-  have h2N : divisorContext ⊢[PRAAx] le (num 100) (two*reportCutoff) :=
-    le_trans hN (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right reportCutoff Common.one_le_two))
-  exact ⟨source_cap _ _ _ hq hN hN, source_cap _ _ _ hq hN h2N⟩
+      RetainedSourceCircleCap divisorContext reportCutoff (two*reportCutoff) divisor :=
+  let hq := CompletionInput.divisor_pos
+  let hN := CompletionInput.cutoff_ge
+  ⟨source_cap _ _ _ hq hN hN, source_cap _ _ _ hq hN (by ipra_le sl hN + 𝔞 reportCutoff)⟩
 
 /-- **The two retained contracts of the final assembly from the two root guards.** -/
 theorem retained_reports_of_guards
     (guardN : RetainedRootGuard divisorContext reportCutoff reportCutoff divisor)
     (guard2N : RetainedRootGuard divisorContext reportCutoff (two*reportCutoff) divisor) :
     RetainedSlotGoal divisorContext reportCutoff reportCutoff divisor ∧
-      RetainedSlotGoal divisorContext reportCutoff (two*reportCutoff) divisor := by
-  have hq := CompletionInput.divisor_pos
-  have hN := CompletionInput.cutoff_ge
-  have h2N : divisorContext ⊢[PRAAx] le (num 100) (two*reportCutoff) :=
-    le_trans hN (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right reportCutoff Common.one_le_two))
-  exact ⟨slot_goal_of_guard _ _ _ hq hN hN guardN, slot_goal_of_guard _ _ _ hq hN h2N guard2N⟩
+      RetainedSlotGoal divisorContext reportCutoff (two*reportCutoff) divisor :=
+  let hq := CompletionInput.divisor_pos
+  let hN := CompletionInput.cutoff_ge
+  ⟨slot_goal_of_guard _ _ _ hq hN hN guardN,
+    slot_goal_of_guard _ _ _ hq hN (by ipra_le sl hN + 𝔞 reportCutoff) guard2N⟩
 
 /-- **Conditional assembly.** The two principal node contracts and the retained root guards at the
 two cutoffs give the closed object judgment. -/
@@ -123,8 +119,8 @@ theorem grh_of_retained_guards
     (p2N : PrincipalNodeGoal divisorContext reportCutoff (two*reportCutoff) divisor)
     (guardN : RetainedRootGuard divisorContext reportCutoff reportCutoff divisor)
     (guard2N : RetainedRootGuard divisorContext reportCutoff (two*reportCutoff) divisor) :
-    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.GRH := by
-  have r := retained_reports_of_guards guardN guard2N
-  exact grh_of_pointwise_slot_reports pN p2N r.1 r.2
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.GRH :=
+  let r := retained_reports_of_guards guardN guard2N
+  grh_of_pointwise_slot_reports pN p2N r.1 r.2
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedVertexCapGoal

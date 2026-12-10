@@ -99,25 +99,16 @@ theorem eligible_at_node (N y q : PTm n) (hq : Γ ⊢[PRAAx] le one q)
   let Δ : List (Fm PTm (n+3)) :=
     distanceBounded (s (vertexQuery S₀ i)) u (s M+s B) (s B*s M) ::
       bounded u one one :: lt (var 0) (length xs) :: Ω.map Fm.shift
-  show Eligible Δ (s q₀) (s J₀) (s L₀) (s S₀) (s H₀) (s i) (s j) u
-  have qpos : Δ ⊢[PRAAx] le one (s q₀) :=
-    (Order.shift_one_le (Order.shift_one_le (Order.shift_one_le hq))).weaken (by
-      intro φ hφ
-      repeat apply List.mem_cons_of_mem
-      exact hφ)
-  have ell : Δ ⊢[PRAAx] le (num 8) (s L₀) := by
-    have l := (PrincipalTaylorPrescribedAgreement.report_length_paid N hN).shift.shift.shift
-    simpa only [s,L₀,L,liftGrid,Fm.shift,Syn.shift,subst_le,PTm.subst_num] using l.weaken (by
-      intro φ hφ
-      repeat apply List.mem_cons_of_mem
-      exact hφ)
-  let q' := s q₀
-  let J' := s J₀
-  let L' := s L₀
-  let H' := s H₀
-  let D' := resolutionT q' L' H'
-  let S' := denominatorT q' L' H' D'
-  have height : H' = J'+num 8 := by simp only [H',J',s,H₀,Syn.shift,PTm.subst_add,PTm.subst_num]
+  let wkBase {φ : Fm PTm (n+3)} (h : ((Γ.map Fm.shift).map Fm.shift).map Fm.shift ⊢[PRAAx] φ) :
+      Δ ⊢[PRAAx] φ :=
+    h.weaken (by intro ψ hψ; (repeat apply List.mem_cons_of_mem); exact hψ)
+  let q' := s q₀; let J' := s J₀; let L' := s L₀; let H' := s H₀
+  let D' := resolutionT q' L' H'; let S' := denominatorT q' L' H' D'
+  have qpos : Δ ⊢[PRAAx] le one q' :=
+    wkBase (Order.shift_one_le (Order.shift_one_le (Order.shift_one_le hq)))
+  have ell : Δ ⊢[PRAAx] le (num 8) L' := wkBase (by
+    simpa only [L', s, L₀, L, liftGrid, Fm.shift, Syn.shift, subst_le, PTm.subst_num] using
+      (PrincipalTaylorPrescribedAgreement.report_length_paid N hN).shift.shift.shift)
   have paidRow : s (liftGrid (succ (two*H*S))) = succ (two*H'*S') := by
     simp only [s,liftGrid,S,H,D,S',D',q',L',H',q₀,J₀,L₀,H₀,Syn.shift,
       PTm.subst_succ,PTm.subst_mul,PTm.subst_add,PTm.subst_num,PTm.subst_zero,two,one,
@@ -127,37 +118,33 @@ theorem eligible_at_node (N y q : PTm n) (hq : Γ ⊢[PRAAx] le one q)
       q₀,J₀,L₀,H₀,Syn.shift,PTm.subst_add,PTm.subst_num]
   have denShift : s S₀ = S' := by
     simp only [s,S₀,H₀,S',D',q',L',H',Syn.shift,subst_denominatorT,subst_resolutionT]
-  have fourShift : s (num 4*S₀) = num 4*s S₀ := by
-    simp only [s,Syn.shift,PTm.subst_mul,PTm.subst_num]
-  have ro : Ω ⊢[PRAAx] lt j (liftGrid (succ (two*H*S))) := hyp2
-  have ro' : Δ ⊢[PRAAx] lt (s j) (s (liftGrid (succ (two*H*S)))) := by
-    simpa only [s,Fm.shift,Syn.shift,subst_lt] using ro.shift.wk.wk.wk
-  have live : Δ ⊢[PRAAx] le (s j) (two*(H'*S')) :=
-    le_congr (.eqRefl _) (mul_assoc _ _ _) (Order.le_of_lt_succ (paidRow ▸ ro'))
-  have ini : Ω ⊢[PRAAx] le (liftGrid (firstT q L H D)) i := Prf.hyp1
-  have ini' : Δ ⊢[PRAAx] le (s (liftGrid (firstT q L H D))) (s i) := (Order.shift_le ini).wk.wk.wk
-  have first : Δ ⊢[PRAAx] le (firstT q' L' H' D') (s i) := firstShift ▸ ini'
-  have strict : Ω ⊢[PRAAx] lt i (two*S₀) := Prf.hyp0
-  have column : Ω ⊢[PRAAx] le i (num 4*S₀) :=
-    le_trans (le_of_lt strict) (mul_le_mul_right _ (by ipra_le 2))
-  have column' : Δ ⊢[PRAAx] le (s i) (s (num 4*S₀)) := (Order.shift_le column).wk.wk.wk
-  rw [fourShift, denShift] at column'
+  have fourShift : s (num 4*S₀) = num 4*S' := by
+    simpa only [s, Syn.shift, PTm.subst_mul, PTm.subst_num] using congrArg (num 4 * ·) denShift
+  have live : Δ ⊢[PRAAx] le (s j) (two*(H'*S')) := le_congr (.eqRefl _) (mul_assoc _ _ _)
+    (Order.le_of_lt_succ (paidRow ▸ (Order.shift_lt (hyp2 : Ω ⊢[PRAAx] lt j (liftGrid (succ (two*H*S))))).wk.wk.wk))
+  have left : Δ ⊢[PRAAx] le S' (two*s i) := denominator_le_of_active q' L' H' D' (s i)
+    (firstShift ▸ (Order.shift_le (Prf.hyp1 : Ω ⊢[PRAAx] le (liftGrid (firstT q L H D)) i)).wk.wk.wk)
+  have column' : Δ ⊢[PRAAx] le (s i) (num 4*S') := fourShift ▸ (Order.shift_le
+    (le_trans (le_of_lt (Prf.hyp0 : Ω ⊢[PRAAx] lt i (two*S₀))) (mul_le_mul_right _ (by ipra_le 2)))).wk.wk.wk
   have meshShift : s M = mesh q' J' (succ (reportSplitStage q' J' L')) (clearanceDenominator q' J' L') := by
     simp only [M,s,q',J',L',Syn.shift,subst_mesh,subst_clearanceDenominator,PTm.subst_succ,subst_report_stage]
   have budgetShift : s B = unit (separationPrecision L') := by
     simp only [B,s,L',Syn.shift,subst_unit,separationPrecision,PTm.subst_pred,
       GaussianRootSchedule.subst_binaryLength,PTm.subst_mul,PTm.subst_num]
-  have near : Δ ⊢[PRAAx] distanceBounded (s (vertexQuery S₀ i)) u (s M+s B) (s B*s M) := Prf.hyp0
-  rw [show s (vertexQuery S₀ i) = vertexQuery (s S₀) (s i) from shift_query S₀ i, denShift,
-    meshShift, budgetShift] at near
-  have inside : Δ ⊢[PRAAx] bounded u one one := Prf.hyp1
-  have ellOne : Δ ⊢[PRAAx] le one L' := le_trans (Common.one_le_succ (num 7)) ell
-  have spos : Δ ⊢[PRAAx] le one S' := denominator_positive q' L' H' D' qpos ellOne (unit_positive _)
-  have high : Δ ⊢[PRAAx] le H' (J'+num 8) := by rw [height]; exact le_refl _
-  have left : Δ ⊢[PRAAx] le S' (two*s i) := denominator_le_of_active q' L' H' D' (s i) first
-  have e : Eligible Δ q' J' L' S' H' (s i) (s j) u :=
-    ⟨qpos, ell, spos, high, left, column', live, inside, near⟩
-  rw [← denShift] at e
-  exact e
+  have near : Δ ⊢[PRAAx] distanceBounded (vertexQuery S' (s i)) u
+      (mesh q' J' (succ (reportSplitStage q' J' L')) (clearanceDenominator q' J' L') +
+        unit (separationPrecision L'))
+      (unit (separationPrecision L') *
+        mesh q' J' (succ (reportSplitStage q' J' L')) (clearanceDenominator q' J' L')) := by
+    have h0 : Δ ⊢[PRAAx] distanceBounded (s (vertexQuery S₀ i)) u (s M+s B) (s B*s M) := Prf.hyp0
+    rw [show s (vertexQuery S₀ i) = vertexQuery (s S₀) (s i) from shift_query S₀ i, denShift,
+      meshShift, budgetShift] at h0
+    exact h0
+  show Eligible Δ q' J' L' (s S₀) H' (s i) (s j) u
+  rw [denShift]
+  exact ⟨qpos, ell, denominator_positive q' L' H' D' qpos (le_trans (Common.one_le_succ (num 7)) ell)
+      (unit_positive _),
+    (by simp only [H',J',s,H₀,Syn.shift,PTm.subst_add,PTm.subst_num]; exact le_refl _),
+    left, column', live, Prf.hyp1, near⟩
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalSourceFloorEligible
