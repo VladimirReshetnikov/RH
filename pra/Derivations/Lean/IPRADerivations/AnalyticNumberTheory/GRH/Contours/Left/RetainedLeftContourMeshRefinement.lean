@@ -65,8 +65,7 @@ private theorem cell_body_at (p y h J S L U r j : PTm n) :
     Matrix.cons_val_zero,Matrix.cons_val_one]
   have x := fst_pair (Γ := Γ) (pairT p (pairT y h)) (pairT (pairT J S) (pairT (pairT L U) r))
   have z := snd_pair (Γ := Γ) (pairT p (pairT y h)) (pairT (pairT J S) (pairT (pairT L U) r))
-  have d := z.fstE
-  have w := z.sndE
+  have d := z.fstE; have w := z.sndE
   ipra_congr (cell (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) (var 8) : PTm 9)
     with [x.fstE,x.sndE.fstE,x.sndE.sndE,d.fstE,d.sndE,w.fstE.fstE,w.fstE.sndE,w.sndE,.eqRefl j]
     using [cellData]
@@ -86,35 +85,28 @@ private theorem contribution_exact (p y h J S L U R i : PTm n) :
     Γ ⊢[PRAAx] rootContribution R V W (two*U) i ≐
       qmul (contourStep S) (sum cellBody (two*U) (cellData p y h J S L U (entry R i))) := by
   intro V W
-  let X := cellData p y h J S L U (entry R i)
-  let M := two*U
+  let X := cellData p y h J S L U (entry R i); let M := two*U
   refine (GaussianRationalFiniteSum.sum_congr_bounded (columnBody rootCell) (multiplyBody cellBody) M
     (pairT i (foldData R V W)) (pairT (contourStep S) X) (.allI (.impI ?_))).eqTrans
       (sum_multiply cellBody (contourStep S) M X)
-  let s (z : PTm n) := Syn.shift z
-  let j : PTm (n+1) := var 0
-  let Δ := lt j (two*s U) :: Γ.map Fm.shift
-  let r := entry (s R) (s i)
+  let s (z : PTm n) := Syn.shift z; let j : PTm (n+1) := var 0
+  let Δ := lt j (two*s U) :: Γ.map Fm.shift; let r := entry (s R) (s i)
   let k := kernel (s p) (s y) (s h) (s L) (s S) j (s U)
   let q := reciprocal (qsub (centered (s J) (s L) (s S) j (s U)) r)
-  let c := contourStep (s S)
-  let d := foldData (s R) (Syn.shift V) (Syn.shift W)
-  have f := column_entry (Γ := Δ) rootCell j (s i) d
-  have u := cell_at (Γ := Δ) (s R) (s V) (s W) j (s i)
-  have w := weight_lookup (Γ := Δ) (s p) (s y) (s h) (s S) (s L) (s U) j Prf.hyp0
-  have v := query_lookup (Γ := Δ) (s J) (s S) (s L) (s U) j Prf.hyp0
+  let c := contourStep (s S); let d := foldData (s R) (Syn.shift V) (Syn.shift W)
   have w' : Δ ⊢[PRAAx] entry (s W) j ≐ qmul c k := by
-    simpa only [s,W,Syn.shift,subst_weightRows,k,c,RetainedLeftContourKernel.rowWeight] using w
+    simpa only [s,W,Syn.shift,subst_weightRows,k,c,RetainedLeftContourKernel.rowWeight] using
+      weight_lookup (Γ := Δ) (s p) (s y) (s h) (s S) (s L) (s U) j Prf.hyp0
   have v' : Δ ⊢[PRAAx] reciprocal (qsub (entry (s V) j) r) ≐ q := by
     have ve : Δ ⊢[PRAAx] entry (s V) j ≐ centered (s J) (s L) (s S) j (s U) := by
-      simpa only [s,V,Syn.shift,subst_queryRows] using v
+      simpa only [s,V,Syn.shift,subst_queryRows] using query_lookup (Γ := Δ) (s J) (s S) (s L) (s U) j Prf.hyp0
     ipra_congr (reciprocal (qsub (var 0) (var 1)) : PTm 2) with [ve,.eqRefl r] using [q]
-  have m := multiply_body_at (Γ := Δ) cellBody c j (cellData (s p) (s y) (s h) (s J) (s S) (s L) (s U) r)
-  have ce := cell_body_at (Γ := Δ) (s p) (s y) (s h) (s J) (s S) (s L) (s U) r j
-  have e := f.eqTrans (u.eqTrans ((qmul_congr w' v').eqTrans
-    ((GaussianReciprocalHorner.qmul_associative c k q).eqTrans ((qmul_congr (.eqRefl c) ce).eqSymm.eqTrans m.eqSymm))))
   simpa only [s,j,Δ,d,r,c,X,M,Syn.shift,subst_foldData,subst_cellData,subst_contourStep,subst_entry,
-    subst_pairT,PTm.subst_mul,two,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using e
+    subst_pairT,PTm.subst_mul,two,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
+    (column_entry (Γ := Δ) rootCell j (s i) d).eqTrans ((cell_at (Γ := Δ) (s R) (s V) (s W) j (s i)).eqTrans
+      ((qmul_congr w' v').eqTrans ((GaussianReciprocalHorner.qmul_associative c k q).eqTrans
+        ((qmul_congr (.eqRefl c) (cell_body_at (Γ := Δ) (s p) (s y) (s h) (s J) (s S) (s L) (s U) r j)).eqSymm.eqTrans
+          (multiply_body_at (Γ := Δ) cellBody c j (cellData (s p) (s y) (s h) (s J) (s S) (s L) (s U) r)).eqSymm))))
 
 def cellCost (p y h S H A B : PTm n) : PTm n :=
   (kernelCost p y h S H*B)*A+(num 12*phaseBudget y h)*(B*B*unit p*unit p)
@@ -142,22 +134,18 @@ private theorem cell_distance (p y h J S L U K H r j A B : PTm n)
       (B*RetainedVerticalContourClearance.realGapNumerator J L S r)) :
     Γ ⊢[PRAAx] distanceBounded (cell p y h J (K*S) (K*L) (K*U) r j)
       (cell p y h J S L U r (quo j K)) (cellCost p y h S H A B) (cellDenominator p S A) := by
-  let f := kernel p y h (K*L) (K*S) j (K*U)
-  let c := kernel p y h L S (quo j K) U
-  let u := reciprocal (qsub (centered J (K*L) (K*S) j (K*U)) r)
-  let v := reciprocal (qsub (centered J L S (quo j K) U) r)
+  let f := kernel p y h (K*L) (K*S) j (K*U); let c := kernel p y h L S (quo j K) U
+  let u := reciprocal (qsub (centered J (K*L) (K*S) j (K*U)) r); let v := reciprocal (qsub (centered J L S (quo j K) U) r)
   have kd : Γ ⊢[PRAAx] bounded (qsub f c) (kernelCost p y h S H) (errorDenominator p S) :=
     kernel_cell_distance p y h L S U K j H hy hh hS hK hL hquarter hU hj hylog hYlog
   have pd : Γ ⊢[PRAAx] bounded (qsub u v) (B*B) (A*A*S) :=
     pole_distance J L S U K j r A B hS hK hA hB gap
-  have up : Γ ⊢[PRAAx] bounded u B A :=
-    inverse_bound _ _ _ hA hB (factor_real_lower J (K*L) (K*S) j (K*U) r A B
-      (by ipra_metric_pos) hB (scale_real_gap J L S r K A B gap))
-  have cb := kernel_bound p y h L S (quo j K) U hy hh hS hquarter
   dsimp only [cell]
   ipra_bound_arith
-    with [GaussianRationalPowerDifference.product_difference f c u v, kd, up, cb, pd,
-      error_denominator_positive p S hS]
+    with [GaussianRationalPowerDifference.product_difference f c u v, kd,
+      inverse_bound _ _ _ hA hB (factor_real_lower J (K*L) (K*S) j (K*U) r A B
+        (by ipra_metric_pos) hB (scale_real_gap J L S r K A B gap)),
+      kernel_bound p y h L S (quo j K) U hy hh hS hquarter, pd, error_denominator_positive p S hS]
     using [cellCost, cellDenominator, errorDenominator]
 
 private theorem contribution_distance (p y h J S L U K H R i A B : PTm n)
@@ -172,12 +160,8 @@ private theorem contribution_distance (p y h J S L U K H R i A B : PTm n)
       (rootContribution R (queryRows J (K*S) (K*L) (K*U)) (weightRows p y h (K*S) (K*L) (K*U)) (two*(K*U)) i)
       (rootContribution R (queryRows J S L U) (weightRows p y h S L U) (two*U) i)
       ((two*U)*cellCost p y h S H A B) (S*cellDenominator p S A) := by
-  let r := entry R i
-  let M := two*U
-  let E := cellDenominator p S A
-  let C := cellCost p y h S H A B
-  let X := cellData p y h J (K*S) (K*L) (K*U) r
-  let Y := cellData p y h J S L U r
+  let r := entry R i; let M := two*U; let E := cellDenominator p S A
+  let C := cellCost p y h S H A B; let X := cellData p y h J (K*S) (K*L) (K*U) r; let Y := cellData p y h J S L U r
   have hE := cell_denominator_positive p S A hS hA
   have hKS : Γ ⊢[PRAAx] le one (K*S) := by ipra_metric_pos
   have cells : Γ ⊢[PRAAx] cellDistances cellBody cellBody M K X Y C E := by
@@ -185,37 +169,31 @@ private theorem contribution_distance (p y h J S L U K H R i A B : PTm n)
     ipra_enter [hj] with [hL' := hL, hq' := hquarter, hU' := hU, yl := hylog, Yl := hYlog, g := hg, hi' := hi]
       using [subst_le, subst_lt, subst_length, subst_realGuard, GaussianNameBounds.subst_U,
         PTm.subst_mul, PTm.subst_add, PTm.subst_num, two, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
-    let s (z : PTm n) := Syn.shift z
-    let j : PTm (n+1) := var 0
+    let s (z : PTm n) := Syn.shift z; let j : PTm (n+1) := var 0
     let Δ := lt j (s K*(two*s U)) :: Γ.map Fm.shift
-    have d := cell_distance (s p) (s y) (s h) (s J) (s S) (s L) (s U) (s K) (s H) (entry (s R) (s i)) j (s A) (s B)
-      (Order.shift_one_le hy).wk (Order.shift_one_le hh).wk (Order.shift_one_le hS).wk (Order.shift_one_le hK).wk
-      hL' hq' hU' hj yl Yl (Order.shift_one_le hA).wk (Order.shift_one_le hB).wk
-      (real_guard_at _ _ _ _ _ _ (s i) g hi')
-    have f := cell_body_at (Γ := Δ) (s p) (s y) (s h) (s J) (s K*s S) (s K*s L) (s K*s U) (entry (s R) (s i)) j
-    have c := cell_body_at (Γ := Δ) (s p) (s y) (s h) (s J) (s S) (s L) (s U) (entry (s R) (s i)) (quo j (s K))
     simpa only [s,j,Δ,C,E,X,Y,M,r,Syn.shift,PTm.subst_mul,subst_cellCost,subst_cellDenominator,
       subst_cellData,subst_entry,two,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
-      distance_congr f.eqSymm c.eqSymm (.eqRefl _) (.eqRefl _) d
-  have raw := fine_coarse_sum cellBody cellBody M K X Y C E hK hE cells
-  have weighted := distance_mul_left hKS hE (step_bound (K*S) hKS) raw
-  have e₀ := contribution_exact (Γ := Γ) p y h J (K*S) (K*L) (K*U) R i
-  have e₁ := contribution_exact (Γ := Γ) p y h J S L U R i
+      distance_congr
+        (cell_body_at (Γ := Δ) (s p) (s y) (s h) (s J) (s K*s S) (s K*s L) (s K*s U) (entry (s R) (s i)) j).eqSymm
+        (cell_body_at (Γ := Δ) (s p) (s y) (s h) (s J) (s S) (s L) (s U) (entry (s R) (s i)) (quo j (s K))).eqSymm
+        (.eqRefl _) (.eqRefl _)
+        (cell_distance (s p) (s y) (s h) (s J) (s S) (s L) (s U) (s K) (s H) (entry (s R) (s i)) j (s A) (s B)
+          (Order.shift_one_le hy).wk (Order.shift_one_le hh).wk (Order.shift_one_le hS).wk (Order.shift_one_le hK).wk
+          hL' hq' hU' hj yl Yl (Order.shift_one_le hA).wk (Order.shift_one_le hB).wk
+          (real_guard_at _ _ _ _ _ _ (s i) g hi'))
   have m : Γ ⊢[PRAAx] K*M ≐ two*(K*U) := by dsimp only [M]; ipra_ring
-  have f := e₀.eqTrans (qmul_congr (.eqRefl _) (sum_index_congr cellBody m.eqSymm (.eqRefl X)))
+  have f := (contribution_exact (Γ := Γ) p y h J (K*S) (K*L) (K*U) R i).eqTrans
+    (qmul_congr (.eqRefl _) (sum_index_congr cellBody m.eqSymm (.eqRefl X)))
   have c := (GaussianReciprocalHorner.qmul_associative (contourStep (K*S)) (naturalPoint K) (sum cellBody M Y)).eqSymm.eqTrans
-    ((qmul_congr (step_scaled S K hS hK) (.eqRefl _)).eqTrans e₁.eqSymm)
-  ipra_metric_chain [f, weighted, c] with [hE]
+    ((qmul_congr (step_scaled S K hS hK) (.eqRefl _)).eqTrans (contribution_exact (Γ := Γ) p y h J S L U R i).eqSymm)
+  ipra_metric_chain [f, distance_mul_left hKS hE (step_bound (K*S) hKS)
+    (fine_coarse_sum cellBody cellBody M K X Y C E hK hE cells), c] with [hE]
 
 theorem real_guard_scale (R J S L K A B : PTm n) (h : Γ ⊢[PRAAx] realGuard R J L S A B) :
     Γ ⊢[PRAAx] realGuard R J (K*L) (K*S) A B := by
   ipra_enter [hin] with [g := h] using [subst_realGuard]
-  let s (z : PTm n) := Syn.shift z
-  let i : PTm (n+1) := var 0
-  let Δ := lt i (length (s R)) :: Γ.map Fm.shift
-  simpa only [Δ,s,i,Syn.shift,PTm.subst_mul] using
-    scale_real_gap (s J) (s L) (s S) (entry (s R) i) (s K) (s A) (s B)
-      (real_guard_at _ _ _ _ _ _ i g Prf.hyp0)
+  simpa only [Syn.shift, PTm.subst_mul] using
+    scale_real_gap _ _ _ (entry (Syn.shift R) (var 0)) _ _ _ (real_guard_at _ _ _ _ _ _ (var 0) g Prf.hyp0)
 
 private theorem fold_distance (p y h J S L U K H R A B : PTm n)
     (hy : Γ ⊢[PRAAx] le one y) (hh : Γ ⊢[PRAAx] le one h)
@@ -236,19 +214,16 @@ private theorem fold_distance (p y h J S L U K H R A B : PTm n)
   ipra_enter [hin] with [hL' := hL, hq' := hq, hU' := hU, yl := hylog, Yl := hYlog, g := hg] using [subst_le,
     PTm.subst_mul, two, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, PTm.subst_num,
     GaussianNameBounds.subst_U, PTm.subst_add, subst_realGuard]
-  let s (z : PTm n) := Syn.shift z
-  let i : PTm (n+1) := var 0
-  let Δ := lt i (length (s R)) :: Γ.map Fm.shift
-  have d := contribution_distance (s p) (s y) (s h) (s J) (s S) (s L) (s U) (s K) (s H) (s R) i (s A) (s B)
-    (Order.shift_one_le hy).wk (Order.shift_one_le hh).wk (Order.shift_one_le hS).wk (Order.shift_one_le hK).wk
-    hL' hq' hU' yl Yl (Order.shift_one_le hA).wk (Order.shift_one_le hB).wk Prf.hyp0 g
+  let s (z : PTm n) := Syn.shift z; let i : PTm (n+1) := var 0; let Δ := lt i (length (s R)) :: Γ.map Fm.shift
   have e (u v w : PTm (n+1)) := column_sum_at (Γ := Δ) rootCell i (two*w)
     (foldData (s R) (queryRows (s J) u v w) (weightRows (s p) (s y) (s h) u v w))
   simpa [termsDistance,s,i,Δ,X,Y,Syn.shift,subst_length,subst_foldData,subst_pairT,subst_queryRows,
     subst_weightRows,subst_cellCost,subst_cellDenominator,PTm.subst_mul,two,
     ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
-    distance_congr (e (s K*s S) (s K*s L) (s K*s U)).eqSymm (e (s S) (s L) (s U)).eqSymm
-      (.eqRefl _) (.eqRefl _) d
+    distance_congr (e (s K*s S) (s K*s L) (s K*s U)).eqSymm (e (s S) (s L) (s U)).eqSymm (.eqRefl _) (.eqRefl _)
+      (contribution_distance (s p) (s y) (s h) (s J) (s S) (s L) (s U) (s K) (s H) (s R) i (s A) (s B)
+        (Order.shift_one_le hy).wk (Order.shift_one_le hh).wk (Order.shift_one_le hS).wk (Order.shift_one_le hK).wk
+        hL' hq' hU' yl Yl (Order.shift_one_le hA).wk (Order.shift_one_le hB).wk Prf.hyp0 g)
 
 /-- The original upward left quotient has a finite object error bound
 under a positive common refinement. All rows and root multiplicities
@@ -270,12 +245,12 @@ theorem left_quotient_refines (p y h q ordinal J k S L U K H A B : PTm n)
       (quotientSample p y h q ordinal J k (K*S) (K*L) (K*U)) (quotientSample p y h q ordinal J k S L U)
       (length R*((two*U)*cellCost p y h S H A B)) (S*cellDenominator p S A) := by
   intro T R
-  have d := fold_distance p y h J S L U K H R A B hy hh hS hK hL hq hU hylog hYlog hA hB hg
-  have hc := left_denominator_guard q ordinal J k S L U A B hS hA hB hs hg
-  have hf := left_denominator_guard q ordinal J k (K*S) (K*L) (K*U) A B
-    (by ipra_metric_pos) hA hB hs (real_guard_scale R J S L K A B hg)
-  have f := retained_fold_eq_of_guard q ordinal J k _ (weightRows p y h (K*S) (K*L) (K*U)) _ hs hf
-  have c := retained_fold_eq_of_guard q ordinal J k _ (weightRows p y h S L U) _ hs hc
-  exact distance_congr f.eqSymm c.eqSymm (.eqRefl _) (.eqRefl _) d
+  exact distance_congr
+    (retained_fold_eq_of_guard q ordinal J k _ (weightRows p y h (K*S) (K*L) (K*U)) _ hs
+      (left_denominator_guard q ordinal J k (K*S) (K*L) (K*U) A B (by ipra_metric_pos) hA hB hs
+        (real_guard_scale R J S L K A B hg))).eqSymm
+    (retained_fold_eq_of_guard q ordinal J k _ (weightRows p y h S L U) _ hs
+      (left_denominator_guard q ordinal J k S L U A B hS hA hB hs hg)).eqSymm
+    (.eqRefl _) (.eqRefl _) (fold_distance p y h J S L U K H R A B hy hh hS hK hL hq hU hylog hYlog hA hB hg)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedLeftContourMeshRefinement

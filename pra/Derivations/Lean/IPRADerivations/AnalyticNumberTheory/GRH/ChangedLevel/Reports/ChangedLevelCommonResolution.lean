@@ -26,7 +26,6 @@ open ChangedLevelUniformStoredError (cost)
 open GeneratedChangedLevelMargin (threshold_of_margin)
 open PrincipalRightGridFormula (samplingPrecisionT)
 open QuarticTaylorCoefficientProgram (anchor)
-open RetainedTaylorDegreeBudget (blockSize outerNumerator magnitude)
 open RetainedTaylorUniformValueBound (cap)
 open QuadraticRightBoxGrid (centeredVertex)
 
@@ -47,19 +46,14 @@ private theorem anchor_mono {J K : PTm n} (h : Γ ⊢[PRAAx] le J K) :
 private theorem cap_mono {q Q J K : PTm n} (hq : Γ ⊢[PRAAx] le q Q) (hJ : Γ ⊢[PRAAx] le J K) :
     Γ ⊢[PRAAx] le (cap q J) (cap Q K) := by
   have ha := anchor_mono hJ
-  have hblock : Γ ⊢[PRAAx] le (blockSize J) (blockSize K) := mul_le_mul_left _ ha
-  have ho : Γ ⊢[PRAAx] le (outerNumerator J) (outerNumerator K) :=
-    Order.succ_le_succ (Order.monus_le_of_le_add (le_trans hblock (Common.le_add_monus _ _)))
-  have hm : Γ ⊢[PRAAx] le (magnitude q J) (magnitude Q K) :=
-    le_mul_mono (mul_le_mul_left _ (Order.succ_le_succ hq)) (pw_le_pw two (Order.succ_le_succ ha))
-  exact le_mul_mono hm ho
+  exact le_mul_mono (le_mul_mono (mul_le_mul_left _ (Order.succ_le_succ hq)) (pw_le_pw two (Order.succ_le_succ ha)))
+    (Order.succ_le_succ (Order.monus_le_of_le_add (le_trans (mul_le_mul_left _ ha) (Common.le_add_monus _ _))))
 
 private theorem radius_eq (q Q : PTm n)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (hQ : Γ ⊢[PRAAx] Q ≐ succ (pred Q))
     (hd : Γ ⊢[PRAAx] dvd q Q) :
-    Γ ⊢[PRAAx] ChangedLevelCorrectionName.radius q (quo Q q) ≐ ChangedLevelCorrectionName.radius Q (quo Q Q) := by
-  have h := (eq_of_dvd' hq hd).eqSymm.eqTrans (eq_of_dvd' hQ (dvd_self' hQ))
-  exact congrAp2 powF (congrSucc h) (.eqRefl _)
+    Γ ⊢[PRAAx] ChangedLevelCorrectionName.radius q (quo Q q) ≐ ChangedLevelCorrectionName.radius Q (quo Q Q) :=
+  congrAp2 powF (congrSucc ((eq_of_dvd' hq hd).eqSymm.eqTrans (eq_of_dvd' hQ (dvd_self' hQ)))) (.eqRefl _)
 
 /-- The divisor's exact uniform error cost is paid by the inflated cost
 at any larger report center. The Euler correction cap has the same
@@ -68,16 +62,12 @@ theorem cost_le (q Q J K : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hQ : Γ ⊢[PRAAx] le one Q)
     (hd : Γ ⊢[PRAAx] dvd q Q) (hJK : Γ ⊢[PRAAx] le J K) :
     Γ ⊢[PRAAx] le (cost q Q J) (cost Q Q K) := by
-  have hqp := Common.pos_of_one_le hq
-  have hQp := Common.pos_of_one_le hQ
+  have hqp := Common.pos_of_one_le hq; have hQp := Common.pos_of_one_le hQ
   have hcap := cap_mono (dvd_le' hqp hd hQp) hJK
-  have hrad := radius_eq q Q hqp hQp hd
-  have hR : Γ ⊢[PRAAx] le (ChangedLevelCorrectionName.radius q (quo Q q))
-      (ChangedLevelCorrectionName.radius Q (quo Q Q)) :=
-    le_congr (.eqRefl _) hrad (le_refl _)
-  have hmain := add_le_add₂ (add_le_add_left (num 3) (mul_le_mul_left (num 3) hR))
-    (mul_le_mul_left two hcap)
-  exact add_le_add₂ hmain (mul_le_mul_right (ChangedLevelStoredEulerCorrection.cost Q) hcap)
+  exact add_le_add₂
+    (add_le_add₂ (add_le_add_left (num 3) (mul_le_mul_left (num 3)
+      (le_congr (.eqRefl _) (radius_eq q Q hqp hQp hd) (le_refl _)))) (mul_le_mul_left two hcap))
+    (mul_le_mul_right (ChangedLevelStoredEulerCorrection.cost Q) hcap)
 
 private theorem binary_length_le {x y : PTm n} (h : Γ ⊢[PRAAx] le x y) :
     Γ ⊢[PRAAx] le (binaryLength x) (binaryLength y) := by
@@ -94,19 +84,14 @@ theorem stage_paid (q Q J K B P : PTm n)
       (samplingPrecisionT (resolution Q K B P)) := by
   let V := denominator Q B P
   have hW := cost_le q Q J K hq hQ hd hJK
-  have hV : Γ ⊢[PRAAx] le (V*cost q Q J*cost q Q J) (V*cost Q Q K*cost Q Q K) :=
-    le_mul_mono (mul_le_mul_left V hW) hW
-  have hp : Γ ⊢[PRAAx] le (ChangedLevelUniformStoredMargin.precision q Q J B P)
-      (ChangedLevelUniformStoredMargin.precision Q Q K B P) :=
-    add_le_add_left (num 23) (binary_length_le hV)
-  exact le_trans (add_le_add_right (num 543) hp)
+  exact le_trans (add_le_add_right (num 543) (add_le_add_left (num 23)
+    (binary_length_le (le_mul_mono (mul_le_mul_left V hW) hW))))
     (ChangedLevelUniformStoredMargin.stage_paid Q Q K B P)
 
 private theorem sampling_precision_le {D E : PTm n} (h : Γ ⊢[PRAAx] le D E) :
-    Γ ⊢[PRAAx] le (samplingPrecisionT D) (samplingPrecisionT E) := by
-  have cut : Γ ⊢[PRAAx] le (monus D one) (monus E one) :=
-    Order.monus_le_of_le_add (le_trans h (Common.le_add_monus E one))
-  exact add_le_add_left two (binary_length_le (add_le_add_left two cut))
+    Γ ⊢[PRAAx] le (samplingPrecisionT D) (samplingPrecisionT E) :=
+  add_le_add_left two (binary_length_le (add_le_add_left two
+    (Order.monus_le_of_le_add (le_trans h (Common.le_add_monus E one)))))
 
 /-- Any shared resolution above the computed floor pays both sampling
 stages and the actual squared threshold. -/
@@ -119,26 +104,19 @@ theorem stored_threshold_at (q Q ordinal J K S H i j A B P T D : PTm n)
       (centeredVertex K S H i j) A B P T) :
     Γ ⊢[PRAAx] rationalLE (normalize (ZT.ofNat one) (D*D))
       (entry (samples q J (samplingPrecisionT D) (centeredVertex J S H i j)) (succ ordinal)) := by
-  let k := samplingPrecisionT D
-  let U := numerator Q A T
-  let V := denominator Q B P*(Q*Q)
-  have hA := hprod.andE₁.andE₁
-  have hB := hprod.andE₁.andE₂.andE₁
-  have hP := hprod.andE₁.andE₂.andE₂.andE₁
-  have hT := hprod.andE₁.andE₂.andE₂.andE₂
-  have hU : Γ ⊢[PRAAx] le one U :=
-    positive_product _ _ (positive_product _ _ hA hA) (pw_one_le hT _)
+  let k := samplingPrecisionT D; let U := numerator Q A T; let V := denominator Q B P*(Q*Q)
+  have hU : Γ ⊢[PRAAx] le one U := positive_product _ _
+    (positive_product _ _ hprod.andE₁.andE₁ hprod.andE₁.andE₁) (pw_one_le hprod.andE₁.andE₂.andE₂.andE₂ _)
   have hV : Γ ⊢[PRAAx] le one V := positive_product _ _
-    (positive_product _ _ (positive_product _ _ hB hB) (pw_one_le hP _))
-    (positive_product _ _ hQ hQ)
+    (positive_product _ _ (positive_product _ _ hprod.andE₁.andE₂.andE₁ hprod.andE₁.andE₂.andE₁)
+      (pw_one_le hprod.andE₁.andE₂.andE₂.andE₁ _)) (positive_product _ _ hQ hQ)
   have hVD : Γ ⊢[PRAAx] le V D := le_trans (le_add_left V _) hD
   have hpos : Γ ⊢[PRAAx] le one D := le_trans hV hVD
-  have pay : Γ ⊢[PRAAx] le V ((D*D)*U) := le_trans hVD
-    (le_congr (by ipra_ring) (.eqRefl _) (le_mul_mono (mul_le_mul_left D hpos) hU))
   have paid := le_trans (stage_paid q Q J K B P hq hQ hd hJK) (sampling_precision_le hD)
-  have margin := ChangedLevelUniformStoredMargin.stored_margin q Q ordinal J K k k S H i j A B P T
-    hq hQ hd ho hs paid paid hprod
-  exact threshold_of_margin _ U V D hV hpos margin pay
+  exact threshold_of_margin _ U V D hV hpos
+    (ChangedLevelUniformStoredMargin.stored_margin q Q ordinal J K k k S H i j A B P T
+      hq hQ hd ho hs paid paid hprod)
+    (le_trans hVD (le_congr (by ipra_ring) (.eqRefl _) (le_mul_mono (mul_le_mul_left D hpos) hU)))
 
 /-- The actual stored divisor row clears the threshold at the common resolution. -/
 theorem stored_threshold (q Q ordinal J K S H i j A B P T : PTm n)

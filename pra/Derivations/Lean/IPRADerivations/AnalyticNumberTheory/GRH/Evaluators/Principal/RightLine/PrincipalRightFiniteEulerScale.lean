@@ -15,6 +15,7 @@ open GaussianRationalHorner (positive_product)
 open GaussianRootSchedule (binaryLength binary_length_correct binary_length_minimal)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
+local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 
 /-- Choose the multiplier before obtaining any later source report. -/
 def refinementMultiplier (S b : PTm n) : PTm n :=
@@ -29,48 +30,34 @@ theorem refined_cutoff_fits (S b : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
     let B := binaryLength X
     Γ ⊢[PRAAx] le one m ⋏ le one T ⋏ le B T ⋏ le ((succ B*succ B)*unit b) T := by
   intro m T X B
-  let k := b+binaryLength S+num 7
-  let W := unit k
-  let C := succ B
+  let k := b+binaryLength S+num 7; let W := unit k; let C := succ B
   have hm : Γ ⊢[PRAAx] le one m := unit_positive (num 4*k)
   have hT := positive_product S m hS hm
   have hk : Γ ⊢[PRAAx] le one k := le_trans (Common.one_le_succ (num 6)) (le_add_left _ _)
-  have bits : Γ ⊢[PRAAx] le (binaryLength S) k := le_trans (le_add_left _ _) (le_add_right _ _)
-  have hSW : Γ ⊢[PRAAx] le S W := le_trans (binary_length_correct S).andE₁ (pw_le_pw_exp Common.one_le_two bits)
-  have meshTop : Γ ⊢[PRAAx] W*m ≐ unit (num 5*k) :=
-    (pw_add two k (num 4*k)).eqSymm.eqTrans (congrAp2 powF (by ipra_ring) (.eqRefl two))
-  have hTop : Γ ⊢[PRAAx] le T (unit (num 5*k)) :=
-    le_congr (.eqRefl _) meshTop (mul_le_mul_right m hSW)
-  have squareTop : Γ ⊢[PRAAx] unit (num 5*k)*unit (num 5*k) ≐ unit (num 10*k) :=
-    (pw_add two (num 5*k) (num 5*k)).eqSymm.eqTrans (congrAp2 powF (by ipra_ring) (.eqRefl two))
-  have cap : Γ ⊢[PRAAx] le X (unit (num 10*k)) :=
-    le_congr (.eqRefl _) squareTop (Common.mul_le_mul hTop hTop)
+  have hSW : Γ ⊢[PRAAx] le S W :=
+    le_trans (binary_length_correct S).andE₁ (pw_le_pw_exp Common.one_le_two (le_trans (le_add_left _ _) (le_add_right _ _)))
+  have hTop : Γ ⊢[PRAAx] le T (unit (num 5*k)) := le_congr (.eqRefl _)
+    ((pw_add two k (num 4*k)).eqSymm.eqTrans (congrAp2 powF (by ipra_ring) (.eqRefl two))) (mul_le_mul_right m hSW)
+  have cap : Γ ⊢[PRAAx] le X (unit (num 10*k)) := le_congr (.eqRefl _)
+    ((pw_add two (num 5*k) (num 5*k)).eqSymm.eqTrans (congrAp2 powF (by ipra_ring) (.eqRefl two)))
+    (Common.mul_le_mul hTop hTop)
   have hB : Γ ⊢[PRAAx] le B (num 10*k) :=
     .orE (lt_or_le (num 10*k) B) (.botE _ (.impE (binary_length_minimal X _ Prf.hyp0) cap.wk)) Prf.hyp0
-  have hC : Γ ⊢[PRAAx] le C (num 11*W) := by
-    have next : Γ ⊢[PRAAx] le C (num 11*k) :=
-      le_trans (Order.succ_le_succ hB)
-        (le_congr (succ_eq_add_one (num 10*k)).eqSymm (by ipra_ring) (add_le_add_left (num 10*k) hk))
-    exact le_trans next (mul_le_mul_left (num 11) (le_trans (le_succ_self k) (RationalClosure.succ_le_two_pow k)))
-  have h121 : Γ ⊢[PRAAx] le (num 121) (unit (num 7)) :=
-    le_congr (.eqRefl _) (pw_numeral 2 7).eqSymm (le_of_eq_add (d := num 7) (by ipra_ring))
-  have payCoeff : Γ ⊢[PRAAx] le ((num 11*W)*(num 11*W)*unit b) ((W*W)*(unit b*unit (num 7))) :=
-    le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_left ((W*W)*unit b) h121)
+  have hC : Γ ⊢[PRAAx] le C (num 11*W) := le_trans
+    (show Γ ⊢[PRAAx] le C (num 11*k) by dsimp only [C]; ipra_le sl hB + sl hk)
+    (mul_le_mul_left (num 11) (le_trans (le_succ_self k) (RationalClosure.succ_le_two_pow k)))
+  have e128 : Γ ⊢[PRAAx] unit (num 7) ≐ num 128 := pw_numeral 2 7; have h128 := natEq e128
+  have payCoeff : Γ ⊢[PRAAx] le ((num 11*W)*(num 11*W)*unit b) ((W*W)*(unit b*unit (num 7))) := by
+    ipra_le 7 * 𝔞 W * 𝔞 W * 𝔞 (unit b) with -𝔞 W * 𝔞 W * 𝔞 (unit b) * h128
   have read : Γ ⊢[PRAAx] (W*W)*(unit b*unit (num 7)) ≐ unit ((k+k)+(b+num 7)) :=
-    (congrMul (pw_add two k k).eqSymm (pw_add two b (num 7)).eqSymm).eqTrans
-      (pw_add two (k+k) (b+num 7)).eqSymm
-  have payExp : Γ ⊢[PRAAx] le ((k+k)+(b+num 7)) (num 4*k) :=
-    le_trans (add_le_add_left (k+k) (add_le_add_right (num 7) (le_add_right b (binaryLength S))))
-      (le_of_eq_add (d := k) (by dsimp only [k]; ipra_ring))
-  have fine : Γ ⊢[PRAAx] le m T :=
-    le_congr (one_mul m) (.eqRefl _) (mul_le_mul_right m hS)
-  have power := le_congr read.eqSymm (.eqRefl _) (pw_le_pw_exp Common.one_le_two payExp)
+    (congrMul (pw_add two k k).eqSymm (pw_add two b (num 7)).eqSymm).eqTrans (pw_add two (k+k) (b+num 7)).eqSymm
+  have payExp : Γ ⊢[PRAAx] le ((k+k)+(b+num 7)) (num 4*k) := by
+    dsimp only [k]; ipra_le 𝔞 b + 2 * 𝔞 (binaryLength S) + 7
+  have fine : Γ ⊢[PRAAx] le m T := by dsimp only [T]; ipra_le sl hS * 𝔞 m
   have result := le_trans (mul_le_mul_right (unit b) (Common.mul_le_mul hC hC))
-    (le_trans payCoeff (le_trans power fine))
-  have includeB : Γ ⊢[PRAAx] le B ((C*C)*unit b) :=
-    le_trans (le_succ_self B)
-      (le_congr (Common.mul_one_right C) (mul_assoc C C (unit b)).eqSymm
-        (mul_le_mul_left C (positive_product _ _ (Common.one_le_succ B) (unit_positive b))))
+    (le_trans payCoeff (le_trans (le_congr read.eqSymm (.eqRefl _) (pw_le_pw_exp Common.one_le_two payExp)) fine))
+  have includeB : Γ ⊢[PRAAx] le B ((C*C)*unit b) := by
+    dsimp only [C]; ipra_le (𝔞 B + 1) * (𝔞 B + 1) * sl (unit_positive (Γ := Γ) b) + 𝔞 B * 𝔞 B + 𝔞 B + 1
   exact .andI hm (.andI hT (.andI (le_trans includeB result) result))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalRightFiniteEulerScale
