@@ -49,13 +49,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.BoxRightmostSign
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr zabs_scale)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open RationalSupMetric (numeratorOf denominatorOf)
 open RationalArgmin (rationalLE rationalEq)
 open RationalGaussianEmbedding (axis scalarZero scalar_zero_represents embed_axis axis_add)
 open ComplexLogarithmRemainder (oneCode)
-open GaussianRationalHorner (canonical ofGaussian ofGaussian_represents)
+open GaussianRationalHorner (canonical ofGaussian_represents)
 open GaussianRationalMetric (qsub bounded distanceBounded)
 open GaussianRationalReciprocal (qone)
 open GaussianRationalLowerBounds (lower)
@@ -89,34 +89,27 @@ theorem negative_scale (s : PTm n) :
         (RationalArithmetic.add scalarZero (RationalArithmetic.negative s))) ≐
       denominatorOf (RationalArithmetic.add scalarZero (RationalArithmetic.negative s)) *
         zabs (numeratorOf s) := by
+  refine (zabs_scale _ _).eqSymm.eqTrans ((zabs_congr ?_).eqTrans
+    ((Foundations.GapDecision.zabs_neg _).eqTrans (zabs_scale _ _)))
   have e := ZT.toZ_eq (RationalRepresentations.represents_add (Γ := Γ) scalarZero
     (RationalArithmetic.negative s) _ _ _ _ (scalar_zero_represents one)
     (RationalArithmetic.negative_value s))
-  have value : ZT.toZ Γ (ZT.ofNat (denominatorOf s) * numeratorOf
-        (RationalArithmetic.add scalarZero (RationalArithmetic.negative s))) =
-      ZT.toZ Γ (-(ZT.ofNat (denominatorOf
-        (RationalArithmetic.add scalarZero (RationalArithmetic.negative s))) * numeratorOf s)) := by
-    simp only [ZT.toZ_mul, ZT.toZ_add, ZT.toZ_neg, ZT.toZ_ofNat] at e ⊢
-    ipra_simps
-    linear_combination -e
-  exact (zabs_scale _ _).eqSymm.eqTrans ((zabs_congr value).eqTrans
-    ((Foundations.GapDecision.zabs_neg _).eqTrans (zabs_scale _ _)))
+  simp only [ZT.toZ_mul, ZT.toZ_add, ZT.toZ_neg, ZT.toZ_ofNat] at e ⊢
+  ipra_simps
+  linear_combination -e
 
 /-- A root in the box about a real height has `|im r| ≤ H/S`. -/
 theorem within_of_in_box (y r H S : PTm n) (hy : Γ ⊢[PRAAx] axis y)
-    (hbox : Γ ⊢[PRAAx] inBox y r H S) : Γ ⊢[PRAAx] sizeWithin (sndT r) H S := by
-  have hy' : Γ ⊢[PRAAx] rationalEq (sndT y) scalarZero := hy
-  have e1 : Γ ⊢[PRAAx] rationalEq
-      (RationalArithmetic.add (sndT y) (RationalArithmetic.negative (sndT r)))
-      (RationalArithmetic.add scalarZero (RationalArithmetic.negative (sndT r))) :=
-    RationalArgmin.antisymm
-      (add_monotone _ _ _ _ (RationalArgmin.eq_le hy') (RationalArgmin.reflexive _))
-      (add_monotone _ _ _ _ (RationalArgmin.eq_le (rational_eq_symm hy'))
-        (RationalArgmin.reflexive _))
-  have hbox' : Γ ⊢[PRAAx] sizeWithin (sndT (qsub y r)) H S := hbox
-  exact size_within_of_scale _ (sndT r) H S (negative_scale (sndT r))
-    (size_within_congr _ _ H S
-      (rational_eq_trans (rational_eq_of_eq (imaginary_difference y r)) e1) hbox')
+    (hbox : Γ ⊢[PRAAx] inBox y r H S) : Γ ⊢[PRAAx] sizeWithin (sndT r) H S :=
+  size_within_of_scale _ (sndT r) H S (negative_scale (sndT r))
+    (size_within_congr _ _ H S (rational_eq_trans (rational_eq_of_eq (imaginary_difference y r))
+      (RationalArgmin.antisymm
+        (add_monotone _ _ _ _ (RationalArgmin.eq_le (hy : Γ ⊢[PRAAx] rationalEq (sndT y) scalarZero))
+          (RationalArgmin.reflexive _))
+        (add_monotone _ _ _ _
+          (RationalArgmin.eq_le (rational_eq_symm (hy : Γ ⊢[PRAAx] rationalEq (sndT y) scalarZero)))
+          (RationalArgmin.reflexive _))))
+      (hbox : Γ ⊢[PRAAx] sizeWithin (sndT (qsub y r)) H S))
 
 /-- A root in the box about a real height, with `2·G·H ≤ S`, has `2·G·|im r| ≤ 1`. -/
 theorem small_of_in_box (y r H S G : PTm n) (hy : Γ ⊢[PRAAx] axis y)
@@ -125,17 +118,15 @@ theorem small_of_in_box (y r H S G : PTm n) (hy : Γ ⊢[PRAAx] axis y)
   have w : Γ ⊢[PRAAx] le (S * zabs (numeratorOf (sndT r))) (H * denominatorOf (sndT r)) :=
     within_of_in_box y r H S hy hbox
   refine Common.mul_cancel_le hS ?_
-  show Γ ⊢[PRAAx] le (S * ((G + G) * zabs (numeratorOf (sndT r)))) (S * denominatorOf (sndT r))
-  ipra_le (𝔞 G + 𝔞 G) * sl w + 𝔞 (denominatorOf (sndT r)) * sl hGS
+  ipra_le! with [w, hGS]
 
 /-! ## The point to the right of the rightmost root of the box -/
 
 /-- The point `re r + 1/(2G)` is real. -/
 theorem point_axis (r G : PTm n) (hG : Γ ⊢[PRAAx] le one G) : Γ ⊢[PRAAx] axis (pointRight r G) := by
-  have hM : Γ ⊢[PRAAx] le one (G + G) := le_trans hG (le_add_right G G)
-  refine axis_add _ _ (embed_axis (fstT r)) ?_
-  refine eq_of_representations _ _ _ _ _ _ (ofGaussian_represents oneCode (G + G) hM).andE₂
-    (scalar_zero_represents one) hM (le_refl one) ?_
+  have hM : Γ ⊢[PRAAx] le one (G + G) := by ipra_le! with [hG]
+  refine axis_add _ _ (embed_axis (fstT r)) (eq_of_representations _ _ _ _ _ _
+    (ofGaussian_represents oneCode (G + G) hM).andE₂ (scalar_zero_represents one) hM (le_refl one) ?_)
   simp only [GaussianRootAlgebra.im_one, ZT.toZ_mul, ZT.toZ_ofNat]
   ipra_simps
   ring
@@ -181,17 +172,17 @@ theorem box_right_separated (R K y H S G D E : PTm n) (hy : Γ ⊢[PRAAx] axis y
     (hN : Γ ⊢[PRAAx] le (length R) (succ K))
     (hflag : Γ ⊢[PRAAx] boxFlag R K y H S ≐ one) :
     Γ ⊢[PRAAx] rightSeparated R (length R) (boxPoint R K y H S G) (boxRightmost R K y H S) D E := by
-  have hy' : Γ ⊢[PRAAx] rationalEq (sndT y) scalarZero := hy
   have height : Γ ⊢[PRAAx] rationalEq
       (sndT (pointRight (entry R (boxRightmost R K y H S)) G)) (sndT y) :=
-    rational_eq_trans (point_axis _ G hG) (rational_eq_symm hy')
+    rational_eq_trans (point_axis _ G hG)
+      (rational_eq_symm (hy : Γ ⊢[PRAAx] rationalEq (sndT y) scalarZero))
   have left := box_point_right R K y H S G hy hG hS hGS hflag
   unfold boxPoint
   ipra_enter [hi, hne, hneg] with [hS, hE, hDH, hN, height, left]
-  have hK : _ ⊢[PRAAx] le (var 0) (Syn.shift K) := Order.le_of_lt_succ (lt_of_lt_of_le hi hN)
   exact .orE (in_box_or_not (Syn.shift y) (entry (Syn.shift R) (var 0)) (Syn.shift H) (Syn.shift S))
-    (.botE _ (.impE hneg.wk (difference_sign _ _
-      (RationalArgmin.transitive (box_rightmost_point _ _ _ _ _ (var 0) hK.wk Prf.hyp0) left.wk))))
+    (.botE _ (.impE hneg.wk (difference_sign _ _ (RationalArgmin.transitive
+      (box_rightmost_point _ _ _ _ _ (var 0) (Order.le_of_lt_succ (lt_of_lt_of_le hi hN)).wk
+        Prf.hyp0) left.wk))))
     (apart_of_outside _ _ _ _ _ _ _ hE.wk hS.wk hDH.wk height.wk Prf.hyp0)
 
 /-! ## The real sign test -/
@@ -223,8 +214,7 @@ theorem real_sign_box_roots (Ru Rt y K X C c ε B Bt T cu cl cv G D E H S : PTm 
     (lt_congr (.eqRefl _) hN.eqSymm (Order.lt_succ_of_le (box_rightmost_bound Ru K y H S)))
     window agree regular factor factorUpper factorLower conditions.andE₁ conditions.andE₂.andE₁
     conditions.andE₂.andE₂
-    (box_right_separated Ru K y H S G D E hy hG hS hE hGS hDH
-      (le_congr hN.eqSymm (.eqRefl _) (le_refl (succ K))) hflag)
+    (box_right_separated Ru K y H S G D E hy hG hS hE hGS hDH (by ipra_le! with [hN]) hflag)
     twisted budget
 
 /-- **The real sign test for the reference model at the rightmost root of the box.** `Ru` has
@@ -260,8 +250,7 @@ theorem real_sign_box (Ru Rt y N X K b κ Q Kn kn m₁ m₂ ε Bt T G D E H S : 
     (lt_congr (.eqRefl _) hN.eqSymm (Order.lt_succ_of_le (box_rightmost_bound Ru N y H S)))
     hxc px lx p1 l1 lb hK hκ window agree conditions.andE₁ conditions.andE₂.andE₁
     conditions.andE₂.andE₂
-    (box_right_separated Ru N y H S G D E hy hG hS hE hGS hDH
-      (le_congr hN.eqSymm (.eqRefl _) (le_refl (succ N))) hflag)
+    (box_right_separated Ru N y H S G D E hy hG hS hE hGS hDH (by ipra_le! with [hN]) hflag)
     twisted budget
 
 #print axioms small_of_in_box

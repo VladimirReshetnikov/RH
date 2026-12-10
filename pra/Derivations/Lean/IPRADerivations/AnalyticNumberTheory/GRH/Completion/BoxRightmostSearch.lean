@@ -42,10 +42,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.BoxRightmostSearch
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open RationalSupMetric (numeratorOf denominatorOf)
-open RationalArgmin (rationalLE rationalLE_congr selected subst_selected)
-open GaussianRationalMetric (qsub subst_qsub)
+open RationalArgmin (rationalLE rationalLE_congr selected)
+open GaussianRationalMetric (qsub)
 open BoxRightmostGap (sizeWithin rational_eq_symm)
 open scoped Fm
 
@@ -126,16 +126,12 @@ theorem data_bit_cases (D i : PTm n) :
   Common.eqb_zero_or_one _ _
 
 theorem mask_in (D j i : PTm n) (h : Γ ⊢[PRAAx] dataBit D i ≐ one) :
-    Γ ⊢[PRAAx] maskIndex D j i ≐ i :=
-  (congrAdd (congrMul h (.eqRefl i))
-    (congrMul ((congrMonus (.eqRefl one) h).eqTrans (monus_self one)) (.eqRefl j))).eqTrans
-    (by ipra_ring)
+    Γ ⊢[PRAAx] maskIndex D j i ≐ i := by
+  unfold maskIndex; ipra_rw [h, monus_self one]; ipra_ring
 
 theorem mask_out (D j i : PTm n) (h : Γ ⊢[PRAAx] dataBit D i ≐ zero) :
-    Γ ⊢[PRAAx] maskIndex D j i ≐ j :=
-  (congrAdd (congrMul h (.eqRefl i))
-    (congrMul ((congrMonus (.eqRefl one) h).eqTrans (monus_zero one)) (.eqRefl j))).eqTrans
-    (by ipra_ring)
+    Γ ⊢[PRAAx] maskIndex D j i ≐ j := by
+  unfold maskIndex; ipra_rw [h, monus_zero one]; ipra_ring
 
 theorem mask_bound (D j i K : PTm n) (hj : Γ ⊢[PRAAx] le j K) (hi : Γ ⊢[PRAAx] le i K) :
     Γ ⊢[PRAAx] le (maskIndex D j i) K :=
@@ -147,13 +143,8 @@ theorem mask_bound (D j i K : PTm n) (hj : Γ ⊢[PRAAx] le j K) (hi : Γ ⊢[PR
 
 /-- The comparison of two codes `p/1`, `q/1` is the comparison of `p` and `q`. -/
 theorem bit_code_left (p q : PTm n) : Γ ⊢[PRAAx] RationalArgmin.left (bitCode p) (bitCode q) ≐ p := by
-  show Γ ⊢[PRAAx] fstT (fstT (pairT (pairT p zero) zero)) * succ (sndT (pairT (pairT q zero) zero)) +
-    sndT (fstT (pairT (pairT q zero) zero)) * succ (sndT (pairT (pairT p zero) zero)) ≐ p
-  exact (congrAdd
-    (congrMul ((congrFst (fst_pair (pairT p zero) zero)).eqTrans (fst_pair p zero))
-      (congrSucc (snd_pair (pairT q zero) zero)))
-    (congrMul ((congrSnd (fst_pair (pairT q zero) zero)).eqTrans (snd_pair q zero))
-      (congrSucc (snd_pair (pairT p zero) zero)))).eqTrans (by ipra_ring)
+  dsimp only [RationalArgmin.left, bitCode, numeratorOf, denominatorOf]
+  ipra_rw* [fst_pair, snd_pair]; ipra_ring
 
 /-- The key of the first search: `1 ∸ boxBit` of the entry `var 0` of the datum `var 1`. -/
 def flagF : PR 2 := PTm.toPR (bitCode (monus one (dataBit (var 1) (var 0))) : PTm 2)
@@ -175,13 +166,9 @@ theorem anchor_minimal (D K i : PTm n) (hi : Γ ⊢[PRAAx] le i K) :
 /-- If some entry `i ≤ K` is in the box, the entry found by the first search is in the box. -/
 theorem anchor_in (D K i : PTm n) (hi : Γ ⊢[PRAAx] le i K)
     (hb : Γ ⊢[PRAAx] dataBit D i ≐ one) :
-    Γ ⊢[PRAAx] dataBit D (selected flagF K D) ≐ one := by
-  have low := anchor_minimal (Γ := Γ) D K i hi
-  have z : Γ ⊢[PRAAx] monus one (dataBit D i) ≐ zero :=
-    (congrMonus (.eqRefl one) hb).eqTrans (monus_self one)
-  have e : Γ ⊢[PRAAx] monus one (dataBit D (selected flagF K D)) ≐ zero :=
-    (monus_zero _).eqSymm.eqTrans (le_congr (.eqRefl _) z low)
-  exact eqb_of_eq (Common.eq_of_eqb_compl_zero e)
+    Γ ⊢[PRAAx] dataBit D (selected flagF K D) ≐ one :=
+  eqb_of_eq (Common.eq_of_eqb_compl_zero ((monus_zero _).eqSymm.eqTrans (le_congr (.eqRefl _)
+    ((congrMonus (.eqRefl one) hb).eqTrans (monus_self one)) (anchor_minimal (Γ := Γ) D K i hi))))
 
 /-! ## The second search: the largest real part in the box -/
 

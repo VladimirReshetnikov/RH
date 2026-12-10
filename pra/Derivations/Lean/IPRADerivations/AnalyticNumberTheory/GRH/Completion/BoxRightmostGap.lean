@@ -76,65 +76,46 @@ ipra_subst sizeWithin [zabs, Probability.Variance.ad, ZT.subst, numeratorOf]
 /-- `c ≥ e/F` gives `|c| ≥ e/F`. -/
 theorem gap_abs_of_above (c e F : PTm n) (h : Γ ⊢[PRAAx] gapAbove c e F) :
     Γ ⊢[PRAAx] gapAbs c e F := by
-  have m := Common.le_add_monus (Γ := Γ) (numeratorOf c).pos (numeratorOf c).neg
-  have h' : Γ ⊢[PRAAx] le (e * denominatorOf c + F * (numeratorOf c).neg)
-    (F * (numeratorOf c).pos) := h
-  show Γ ⊢[PRAAx] le (e * denominatorOf c)
-    (F * (monus (numeratorOf c).pos (numeratorOf c).neg +
-      monus (numeratorOf c).neg (numeratorOf c).pos))
-  ipra_le sl h' + 𝔞 F * sl m + 𝔞 F * 𝔞 (monus (numeratorOf c).neg (numeratorOf c).pos)
+  ipra_le! with [h, mul_le_mul_left F (Common.le_add_monus (Γ := Γ) (numeratorOf c).pos (numeratorOf c).neg)]
+    using [gapAbove, gapAbs, zabs, Probability.Variance.ad]
 
 /-- `u ≤ v` and `u ≥ e/F` give `v ≥ e/F`. -/
 theorem gap_above_mono (u v e F : PTm n) (hle : Γ ⊢[PRAAx] rationalLE u v)
     (hg : Γ ⊢[PRAAx] gapAbove u e F) : Γ ⊢[PRAAx] gapAbove v e F := by
-  have h1 : Γ ⊢[PRAAx] le
-      ((numeratorOf u).pos * denominatorOf v + (numeratorOf v).neg * denominatorOf u)
-      ((numeratorOf v).pos * denominatorOf u + (numeratorOf u).neg * denominatorOf v) := hle
-  have h2 : Γ ⊢[PRAAx] le (e * denominatorOf u + F * (numeratorOf u).neg)
-    (F * (numeratorOf u).pos) := hg
   refine Common.mul_cancel_le (RationalArgmin.denominator_positive u) ?_
-  show Γ ⊢[PRAAx] le (denominatorOf u * (e * denominatorOf v + F * (numeratorOf v).neg))
-    (denominatorOf u * (F * (numeratorOf v).pos))
-  ipra_le 𝔞 F * sl h1 + 𝔞 (denominatorOf v) * sl h2
+  ipra_le! with [mul_le_mul_left F hle, mul_le_mul_left (denominatorOf v) hg]
+    using [rationalLE, RationalArgmin.left, gapAbove]
 
 /-- Equal rational values have proportional absolute numerators. -/
 theorem abs_scale_of_eq (u v : PTm n) (h : Γ ⊢[PRAAx] rationalEq u v) :
     Γ ⊢[PRAAx] denominatorOf v * zabs (numeratorOf u) ≐ denominatorOf u * zabs (numeratorOf v) := by
+  refine (zabs_scale _ _).eqSymm.eqTrans ((zabs_congr ?_).eqTrans (zabs_scale _ _))
   have h' : Γ ⊢[PRAAx]
     (numeratorOf u).pos * denominatorOf v + (numeratorOf v).neg * denominatorOf u ≐
       (numeratorOf v).pos * denominatorOf u + (numeratorOf u).neg * denominatorOf v := h
   have e := natEq h'
-  have value : ZT.toZ Γ (ZT.ofNat (denominatorOf v) * numeratorOf u) =
-      ZT.toZ Γ (ZT.ofNat (denominatorOf u) * numeratorOf v) := by
-    simp only [ZT.toZ_mul, ZT.toZ_ofNat]
-    rw [toZ_def, toZ_def]
-    simp only [Q.mk_add, Q.mk_mul, map_add, map_mul] at e
-    linear_combination e
-  exact (zabs_scale _ _).eqSymm.eqTrans ((zabs_congr value).eqTrans (zabs_scale _ _))
+  simp only [ZT.toZ_mul, ZT.toZ_ofNat]
+  rw [toZ_def, toZ_def]
+  simp only [Q.mk_add, Q.mk_mul, map_add, map_mul] at e
+  linear_combination e
 
 /-- `|u| ≥ e/F` passes to a code with the same absolute value. -/
 theorem gap_abs_of_scale (u v e F : PTm n)
     (scale : Γ ⊢[PRAAx] denominatorOf v * zabs (numeratorOf u) ≐
       denominatorOf u * zabs (numeratorOf v))
     (hg : Γ ⊢[PRAAx] gapAbs u e F) : Γ ⊢[PRAAx] gapAbs v e F := by
-  have K := natEq scale
-  have hg' : Γ ⊢[PRAAx] le (e * denominatorOf u) (F * zabs (numeratorOf u)) := hg
+  unfold gapAbs at hg
   refine Common.mul_cancel_le (RationalArgmin.denominator_positive u) ?_
-  show Γ ⊢[PRAAx] le (denominatorOf u * (e * denominatorOf v))
-    (denominatorOf u * (F * zabs (numeratorOf v)))
-  ipra_le 𝔞 (denominatorOf v) * sl hg' with -(𝔞 F) * K
+  ipra_le 𝔞 (denominatorOf v) * sl hg with -(𝔞 F) * natEq scale
 
 /-- `|u| ≤ H/S` passes to a code with the same absolute value. -/
 theorem size_within_of_scale (u v H S : PTm n)
     (scale : Γ ⊢[PRAAx] denominatorOf v * zabs (numeratorOf u) ≐
       denominatorOf u * zabs (numeratorOf v))
     (hw : Γ ⊢[PRAAx] sizeWithin u H S) : Γ ⊢[PRAAx] sizeWithin v H S := by
-  have K := natEq scale
-  have hw' : Γ ⊢[PRAAx] le (S * zabs (numeratorOf u)) (H * denominatorOf u) := hw
+  unfold sizeWithin at hw
   refine Common.mul_cancel_le (RationalArgmin.denominator_positive u) ?_
-  show Γ ⊢[PRAAx] le (denominatorOf u * (S * zabs (numeratorOf v)))
-    (denominatorOf u * (H * denominatorOf v))
-  ipra_le 𝔞 (denominatorOf v) * sl hw' with 𝔞 S * K
+  ipra_le 𝔞 (denominatorOf v) * sl hw with 𝔞 S * natEq scale
 
 /-- `|u| ≥ e/F` is invariant under equality of values. -/
 theorem gap_abs_congr (u v e F : PTm n) (h : Γ ⊢[PRAAx] rationalEq u v)
@@ -157,14 +138,8 @@ theorem gap_abs_of_not_within (c e F H S : PTm n) (hS : Γ ⊢[PRAAx] le one S)
     Γ ⊢[PRAAx] gapAbs c e F := by
   refine .orE (lt_or_le (H * denominatorOf c) (S * zabs (numeratorOf c))) ?_
     (.botE _ (.impE out.wk Prf.hyp0))
-  have far : (lt (H * denominatorOf c) (S * zabs (numeratorOf c)) :: Γ) ⊢[PRAAx]
-      le (H * denominatorOf c) (S * zabs (numeratorOf c)) := le_of_lt Prf.hyp0
-  have heH' := heH.wk (ψ := lt (H * denominatorOf c) (S * zabs (numeratorOf c)))
   refine Common.mul_cancel_le hS.wk ?_
-  show _ ⊢[PRAAx] le (S * (e * denominatorOf c)) (S * (F * zabs (numeratorOf c)))
-  exact le_trans (b := F * (H * denominatorOf c))
-    (le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right (denominatorOf c) heH'))
-    (le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_left F far))
+  ipra_le! with [heH.wk, le_of_lt Prf.hyp0]
 
 /-! ## Gaussian rationals -/
 
@@ -183,32 +158,26 @@ theorem norm_raw_value (q : PTm n) :
 /-- `|re q| ≥ e/F` gives `|q| ≥ e/F`. -/
 theorem lower_of_real_gap (q e F : PTm n) (hF : Γ ⊢[PRAAx] le one F)
     (h : Γ ⊢[PRAAx] gapAbs (fstT q) e F) : Γ ⊢[PRAAx] lower q e F := by
-  have nv := norm_raw_value (Γ := Γ) q
-  have h' : Γ ⊢[PRAAx] le (e * denominatorOf (fstT q)) (F * zabs (numeratorOf (fstT q))) := h
+  unfold gapAbs at h
   refine lower_from_representation q (rawGaussian q) (rawDen q) e F (raw_den_positive q) hF
     (raw_represents q) ?_
-  show Γ ⊢[PRAAx] le (e * e * ((denominatorOf (fstT q) * denominatorOf (sndT q)) *
-      (denominatorOf (fstT q) * denominatorOf (sndT q))))
-    (F * F * ComplexLogarithmRemainder.normSq (rawGaussian q))
-  ipra_le (𝔞 (denominatorOf (sndT q))) ^ 2 * sl h' *
+  unfold rawDen
+  ipra_le (𝔞 (denominatorOf (sndT q))) ^ 2 * sl h *
       (𝔞 F * 𝔞 (zabs (numeratorOf (fstT q))) + 𝔞 e * 𝔞 (denominatorOf (fstT q))) +
     (𝔞 F) ^ 2 * (𝔞 (zabs (numeratorOf (sndT q))) * 𝔞 (denominatorOf (fstT q))) ^ 2
-    with 𝔞 F * 𝔞 F * nv
+    with 𝔞 F * 𝔞 F * norm_raw_value (Γ := Γ) q
 
 /-- `|im q| ≥ e/F` gives `|q| ≥ e/F`. -/
 theorem lower_of_imaginary_gap (q e F : PTm n) (hF : Γ ⊢[PRAAx] le one F)
     (h : Γ ⊢[PRAAx] gapAbs (sndT q) e F) : Γ ⊢[PRAAx] lower q e F := by
-  have nv := norm_raw_value (Γ := Γ) q
-  have h' : Γ ⊢[PRAAx] le (e * denominatorOf (sndT q)) (F * zabs (numeratorOf (sndT q))) := h
+  unfold gapAbs at h
   refine lower_from_representation q (rawGaussian q) (rawDen q) e F (raw_den_positive q) hF
     (raw_represents q) ?_
-  show Γ ⊢[PRAAx] le (e * e * ((denominatorOf (fstT q) * denominatorOf (sndT q)) *
-      (denominatorOf (fstT q) * denominatorOf (sndT q))))
-    (F * F * ComplexLogarithmRemainder.normSq (rawGaussian q))
-  ipra_le (𝔞 (denominatorOf (fstT q))) ^ 2 * sl h' *
+  unfold rawDen
+  ipra_le (𝔞 (denominatorOf (fstT q))) ^ 2 * sl h *
       (𝔞 F * 𝔞 (zabs (numeratorOf (sndT q))) + 𝔞 e * 𝔞 (denominatorOf (sndT q))) +
     (𝔞 F) ^ 2 * (𝔞 (zabs (numeratorOf (fstT q))) * 𝔞 (denominatorOf (sndT q))) ^ 2
-    with 𝔞 F * 𝔞 F * nv
+    with 𝔞 F * 𝔞 F * norm_raw_value (Γ := Γ) q
 
 /-- The real part of a difference. -/
 theorem real_difference (x r : PTm n) :

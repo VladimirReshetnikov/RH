@@ -38,9 +38,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.BoxRightmostPath
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.BackwardDemand (horizon)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open RationalArgmin (rationalLE rationalEq rationalLE_congr rationalEq_congr)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
+open RationalArgmin (rationalLE rationalEq rationalLE_congr)
 open GaussianCoefficientNameBounds (unit)
 open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_represents)
 open GaussianRationalHorner (qadd positive_product)
@@ -70,11 +70,7 @@ local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 theorem monus_antitone (M p q : PTm n) (h : Γ ⊢[PRAAx] le p q) :
     Γ ⊢[PRAAx] le (monus M q) (monus M p) :=
   .orE (le_total q M)
-    (by
-      have e := natEq (eq_add_of_le (Prf.hyp0 : (le q M :: Γ) ⊢[PRAAx] le q M))
-      have m := Common.le_add_monus (Γ := le q M :: Γ) M p
-      have h' := h.wk (ψ := le q M)
-      ipra_le sl m + sl h' with e)
+    (by ipra_le! with [Common.le_add_monus M p, h.wk, eq_add_of_le (Prf.hyp0 : (le q M :: Γ) ⊢[PRAAx] le q M)])
     (le_congr (Prf.hyp0 : (le M q :: Γ) ⊢[PRAAx] monus M q ≐ zero).eqSymm (.eqRefl _)
       (zero_le _))
 
@@ -87,8 +83,7 @@ theorem radius_real_order (a a' b : PTm n) (hb : Γ ⊢[PRAAx] le one b)
     (zle_of_toZ (monus a a' * b) ?_)
   have e := natEq (eq_add_of_le h)
   simp only [radiusNumerator, ComplexLogarithmRemainder.eval_re_code, ZT.toZ_mul, ZT.toZ_ofNat]
-  ipra_simps
-  linear_combination -(𝔞 b) * e
+  ipra_simps; linear_combination -(𝔞 b) * e
 
 /-- The real part of `a/b − 0 + r`. -/
 theorem centre_real (a b r : PTm n) :
@@ -118,22 +113,21 @@ theorem centre_order (a a' b r : PTm n) (hb : Γ ⊢[PRAAx] le one b) (h : Γ �
 /-- `im (a/b + r) = im r`. -/
 theorem centre_height (a b r : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
     Γ ⊢[PRAAx] rationalEq (sndT (qadd (stageCentre a b zero) r)) (sndT r) := by
-  have rep := RationalRepresentations.represents_add _ (sndT r) _ _ _ _
-    (RationalRepresentations.represents_add (sndT (radiusPoint a b))
-      (RationalArithmetic.negative (sndT (radiusPoint zero one))) _ _ _ _
-      (radius_represents (Γ := Γ) a b hb).andE₂
-      (RationalRepresentations.represents_negative _ _ _
-        (radius_represents (Γ := Γ) zero one (le_refl one)).andE₂))
-    (RationalRepresentations.represents_self (sndT r))
   refine rational_eq_trans (rational_eq_of_eq (centre_imaginary a b r))
-    (eq_of_representations _ (sndT r) _ _ _ _ rep (RationalRepresentations.represents_self (sndT r))
+    (eq_of_representations _ (sndT r) _ _ _ _
+      (RationalRepresentations.represents_add _ (sndT r) _ _ _ _
+        (RationalRepresentations.represents_add (sndT (radiusPoint a b))
+          (RationalArithmetic.negative (sndT (radiusPoint zero one))) _ _ _ _
+          (radius_represents (Γ := Γ) a b hb).andE₂
+          (RationalRepresentations.represents_negative _ _ _
+            (radius_represents (Γ := Γ) zero one (le_refl one)).andE₂))
+        (RationalRepresentations.represents_self (sndT r)))
+      (RationalRepresentations.represents_self (sndT r))
       (positive_product _ _ (positive_product _ _ hb (le_refl one))
         (RationalArgmin.denominator_positive _))
       (RationalArgmin.denominator_positive _) ?_)
   simp only [radiusNumerator, ComplexLogarithmRemainder.eval_im_code, ZT.toZ_mul, ZT.toZ_add,
-    ZT.toZ_neg, ZT.toZ_ofNat]
-  ipra_simps
-  ring
+    ZT.toZ_neg, ZT.toZ_ofNat]; ipra_simps; ring
 
 /-- The numerators of the stage exponents decrease. -/
 theorem family_numerator_antitone (g : Grid) (t T x : PTm n) (h : Γ ⊢[PRAAx] le t T) :
@@ -152,8 +146,7 @@ theorem join_centre_height (g : Grid) (r0 : PTm 1) (t x : PTm n)
     (hw : Γ ⊢[PRAAx] le one (scalarAt g.kernelDenominator x))
     (hv : Γ ⊢[PRAAx] le one (scalarAt g.shiftDenominator x)) :
     Γ ⊢[PRAAx] rationalEq (sndT (inst2 (joinCentre g r0) t x)) (sndT (inst1 r0 x)) := by
-  simp only [join_centre_at]
-  exact centre_height _ _ _ (family_denominator_positive g x hw hv)
+  simp only [join_centre_at]; exact centre_height _ _ _ (family_denominator_positive g x hw hv)
 
 /-- **The path runs to the left**: `t ≤ T` gives `re c(T,x) ≤ re c(t,x)`. -/
 theorem join_centre_order (g : Grid) (r0 : PTm 1) (t T x : PTm n)
@@ -162,9 +155,8 @@ theorem join_centre_order (g : Grid) (r0 : PTm 1) (t T x : PTm n)
     (h : Γ ⊢[PRAAx] le t T) :
     Γ ⊢[PRAAx] rationalLE (fstT (inst2 (joinCentre g r0) T x))
       (fstT (inst2 (joinCentre g r0) t x)) := by
-  simp only [join_centre_at]
-  exact centre_order _ _ _ _ (family_denominator_positive g x hw hv)
-    (family_numerator_antitone g t T x h)
+  simp only [join_centre_at]; exact centre_order _ _ _ _
+    (family_denominator_positive g x hw hv) (family_numerator_antitone g t T x h)
 
 /-! ## The separations at a stage -/
 
@@ -228,14 +220,13 @@ theorem join_path_of_gaps (g : Grid) (K rb κ f r0 Ru Rt : PTm 1) (cap : PTm 2) 
   unfold joinPathInputs
   ipra_enter [hlt, hpos] with [hw, hv, hF, hS, hN, heH, gapU, leftT, gapT, gapB]
     using [subst_scalarAt]
-  have hle : _ ⊢[PRAAx] le (succ (var 0)) (Syn.shift T) := hlt
   unfold joinStageBody
   exact .andI
     (join_stage_apart g r0 _ _ _ _ _ (var 0) (Syn.shift T) (Syn.shift x) _ _ _ _ hw hv hF hS hN
       heH (le_of_lt hlt) gapU leftT gapT gapB)
     (.andI
       (join_stage_apart g r0 _ _ _ _ _ (succ (var 0)) (Syn.shift T) (Syn.shift x) _ _ _ _ hw hv hF
-        hS hN heH hle gapU leftT gapT gapB)
+        hS hN heH hlt gapU leftT gapT gapB)
       ((rest.allOpen.wk.wk.impE hlt).impE hpos))
 
 #print axioms join_centre_height

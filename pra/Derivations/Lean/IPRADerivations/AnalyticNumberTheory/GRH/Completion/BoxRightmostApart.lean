@@ -56,16 +56,15 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.BoxRightmostApart
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open RationalArgmin (rationalLE rationalEq)
-open GaussianRationalMetric (qsub subst_qsub)
-open GaussianRationalLowerBounds (lower subst_lower)
+open GaussianRationalMetric (qsub)
+open GaussianRationalLowerBounds (lower)
 open TubeMarksNodes (factorsApart)
 open AgreementChainModel (centreApart)
-open BoxRightmostGap (gapAbove subst_gapAbove apart_of_real_gap real_gap_mono apart_of_outside)
-open BoxRightmostSearch (inBox subst_inBox in_box_or_not boxRightmost subst_boxRightmost boxFlag
-  subst_boxFlag box_rightmost_point box_empty_of_flag)
+open BoxRightmostGap (gapAbove apart_of_real_gap real_gap_mono apart_of_outside)
+open BoxRightmostSearch (inBox in_box_or_not boxRightmost boxFlag box_rightmost_point box_empty_of_flag)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
