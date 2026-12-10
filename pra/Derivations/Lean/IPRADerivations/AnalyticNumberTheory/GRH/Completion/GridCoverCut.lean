@@ -31,7 +31,7 @@ The grid hypotheses: columns `lo ≤ i ≤ hi`, rows `j ≤ Nj`, on both sides o
 * `root_cover_of_grid`: **the `RootCover`**. Its size conditions are hypotheses on `Sg`:
 
       `40 ≤ Sg`                                         (`step`: `2·Dc·e ≤ F`),
-      `640·M^(count+1)·D ≤ m·Sg`                        (`room`: `2·(8·Dc·M·e)·D′ ≤ m·F`,
+      `320·M^(count+1)·D ≤ m·Sg`                        (`room`: `2·(8·Dc·M·e)·D′ ≤ m·F`,
                                                          `M = charCap 18480 J`, `D′ = D·M^count`),
 
   the second written as `2·((8·(10·M)·2)·(D·M^count)) ≤ m·Sg`. The caps are derived
