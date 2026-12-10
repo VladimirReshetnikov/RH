@@ -38,15 +38,13 @@ ipra_subst scale [subst_fstT,subst_sndT]
 private theorem subst_center_source (σ : Fin n → PTm m) (q d : PTm n) :
     (PrimeRemainderCenterName.source q d).subst σ =
       PrimeRemainderCenterName.source (Syn.subst σ q) (Syn.subst σ d) := by
-  simp only [PrimeRemainderCenterName.source,Fm.subst_and,subst_le,AnalyticNumberTheory.Fermat.subst_prime,
-    Fm.subst_eq,subst_ex2,subst_ap1,one,PTm.subst_succ,PTm.subst_zero,par,gcd]
+  simp [PrimeRemainderCenterName.source, par, gcd, one, -subst_sim₁]
 
 private theorem subst_mean_source (σ : Fin n → PTm m) (q d J b g : PTm n) :
     (PrimeRemainderRealMeanName.source q d J b g).subst σ =
       PrimeRemainderRealMeanName.source (Syn.subst σ q) (Syn.subst σ d) (Syn.subst σ J)
         (Syn.subst σ b) (Syn.subst σ g) := by
-  simp only [PrimeRemainderRealMeanName.source,subst_center_source,Fm.subst_and,subst_le,subst_collar_scale,
-    one,PTm.subst_succ,PTm.subst_zero,PTm.subst_mul,PTm.subst_add,PTm.subst_num]
+  simp [PrimeRemainderRealMeanName.source, subst_center_source, subst_collar_scale, one]
 
 def source (x : PTm n) : Fm PTm n :=
   le one (scale x) ⋏ PrimeRemainderRealMeanName.source (modulus x) (twist x) (collar x) (cube (scale x)) one
@@ -96,24 +94,18 @@ private theorem packed_law :
   let Q := plan (grid (scale x)) (modulus x) (twist x) (collar x) (working r) zero zero zero
   have h := computed_first_node (grid (scale x)) (modulus x) (twist x) (collar x)
     (working r) zero zero zero valid.andE₁ valid.andE₂
-  have args : (![y] : Fin 1 → PTm 1) = fun i => var i := by
-    funext i
-    fin_cases i
-    rfl
-  let Δ : List (Fm PTm 1) := [source x]
-  have read : Δ ⊢[PRAAx] ap1 packedF y ≐ finiteTransform Q.moment y := by
-    change Δ ⊢[PRAAx] ap1 packedF y ≐ packedBody
-    have id : Syn.subst ![y] packedBody = packedBody := by rw [args,Syn.subst_id]
-    exact id ▸ toPR_eq packedBody ![y]
-  have stage : Δ ⊢[PRAAx] Q.namePrecision ≐ outputIndex r := add_zero _
-  have right := (embed_congr (congrFst (congrAp2 PrimeRemainderCenteredEulerName.nameF stage (.eqRefl (eulerData x))))).eqTrans
-    (axis_sample_at (Γ := Δ) PrimeRemainderCenteredEulerName.nameF (outputIndex r) (eulerData x)).eqSymm
+  have read : [source x] ⊢[PRAAx] ap1 packedF y ≐ packedBody :=
+    (show Syn.subst ![y] packedBody = packedBody by
+      rw [show (![y] : Fin 1 → PTm 1) = var from funext fun i => by fin_cases i; rfl, Syn.subst_id]) ▸
+      toPR_eq packedBody ![y]
+  have right := (embed_congr (congrFst (congrAp2 PrimeRemainderCenteredEulerName.nameF
+    (add_zero (outputIndex r)) (.eqRefl (eulerData x))))).eqTrans
+    (axis_sample_at (Γ := [source x]) PrimeRemainderCenteredEulerName.nameF (outputIndex r) (eulerData x)).eqSymm
   exact distance_congr read.eqSymm right (.eqRefl _) (.eqRefl _) h.andE₂.andE₂.andE₂
 
 private theorem sample_at (r x : PTm n) :
     Γ ⊢[PRAAx] ap2 nameF r x ≐ ap1 packedF (pairT r x) := by
-  simpa only [nameF,ap2,subst_ap1,subst_pairT,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one] using
-    toPR_eq (Γ := Γ) (ap1 packedF (pairT (var 0) (var 1)) : PTm 2) ![r,x]
+  ipra_eval [nameF]
 
 /-- An actual scheduled finite moment is a dyadic approximation to
 the real-axis Euler name, with both clocks read from the input. -/
@@ -122,14 +114,10 @@ theorem sample_against_euler (r x : PTm n) (h : Γ ⊢[PRAAx] source x) :
       one (unit (working r)) := by
   let y := pairT r x
   have raw : Γ ⊢[PRAAx] law y (fstT y) (sndT y) := by
-    have got := (packed_law.subst (fun _ : Fin 1 => y)).weaken (List.nil_subset Γ)
-    simpa only [subst_law,subst_fstT,subst_sndT,Syn.subst_var] using got
+    simpa only [subst_law,subst_fstT,subst_sndT,Syn.subst_var] using
+      (packed_law.subst (fun _ : Fin 1 => y)).weaken (List.nil_subset Γ)
   have transport : Γ ⊢[PRAAx] law y r x := by
-    have th := Prf.eqSubst (Γ := Γ) (Ax := PRAAx) (law (var 0) (var 1) (var 2) : Fm PTm 3)
-      ![y,fstT y,sndT y] ![y,r,x]
-      (fun i => by fin_cases i; exact .eqRefl y; exact fst_pair r x; exact snd_pair r x)
-      (by simpa only [subst_law,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons] using raw)
-    simpa only [subst_law,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons] using th
+    ipra_eqSubsts (law (var 0) (var 1) (var 2) : Fm PTm 3) with [.eqRefl y, fst_pair r x, snd_pair r x] from raw
   exact distance_congr (sample_at r x).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _) (.impE transport h)
 
 theorem euler_reference_regular (x : PTm n) (h : Γ ⊢[PRAAx] source x) :

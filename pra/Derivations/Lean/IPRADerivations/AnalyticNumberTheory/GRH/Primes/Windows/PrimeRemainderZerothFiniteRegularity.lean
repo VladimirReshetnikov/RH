@@ -22,9 +22,8 @@ open PrimeRemainderZerothFiniteName
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 private theorem working_mono {r s : PTm n} (h : Γ ⊢[PRAAx] le r s) :
-    Γ ⊢[PRAAx] le (working r) (working s) :=
-  le_congr (succ_eq_add_one (succ r)).eqSymm (succ_eq_add_one (succ s)).eqSymm
-    (add_le_add_right one (le_congr (succ_eq_add_one r).eqSymm (succ_eq_add_one s).eqSymm (add_le_add_right one h)))
+    Γ ⊢[PRAAx] le (working r) (working s) := by
+  unfold working; ipra_le sl h
 
 private theorem working_power (r : PTm n) :
     Γ ⊢[PRAAx] unit (working r) ≐ num 4*unit r :=
@@ -42,17 +41,17 @@ private theorem later_sample (r s x : PTm n)
     Γ ⊢[PRAAx] distanceBounded (ap2 nameF s x) (ap2 nameF r x) one (unit r) := by
   let R := working r
   have hU := unit_positive (Γ := Γ) R
-  have left := lift_precision _ _ _ (working_mono hrs) (sample_against_euler s x h)
-  have right := distance_symmetric _ _ _ _ hU (sample_against_euler r x h)
   have center := distance_radius_mono _ _ _ _ _ _ (unit_positive (outputIndex r)) hU
     (le_congr (.eqRefl _) ((working_power R).eqSymm.eqTrans (one_mul _).eqSymm)
-      (mul_le_mul_right (unit R) (le_of_eq_add (d := two) (by ipra_ring))))
+      (le_of_eq_add (d := two*unit R) (by ipra_ring)))
     (point_at_later eulerF (eulerData x) (outputIndex r) (outputIndex s)
       (euler_reference_regular x h) (working_mono (working_mono hrs)))
   exact distance_radius_mono _ _ _ _ _ _ hU (unit_positive r)
     (le_congr (.eqRefl _) ((working_power r).eqSymm.eqTrans (one_mul _).eqSymm)
-      (mul_le_mul_right (unit r) (le_of_eq_add (d := one) (by ipra_ring))))
-    (distance_triangle_same _ _ _ _ _ _ hU (distance_triangle_same _ _ _ _ _ _ hU left center) right)
+      (le_of_eq_add (d := unit r) (by ipra_ring)))
+    (distance_triangle_same _ _ _ _ _ _ hU
+      (distance_triangle_same _ _ _ _ _ _ hU (lift_precision _ _ _ (working_mono hrs) (sample_against_euler s x h)) center)
+      (distance_symmetric _ _ _ _ hU (sample_against_euler r x h)))
 
 theorem finite_name_pointCN (x : PTm n) (h : Γ ⊢[PRAAx] source x) :
     Γ ⊢[PRAAx] pointCN nameF x := by

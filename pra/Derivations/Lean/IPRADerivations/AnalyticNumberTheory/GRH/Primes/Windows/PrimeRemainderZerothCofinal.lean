@@ -54,11 +54,7 @@ open SignedGammaWindowSelection.Grid (scalarAt)
 variable {Γ : List (Fm PTm 1)}
 
 private theorem at_input (z : PTm 1) : scalarAt z (var 0) = z := by
-  have id : (fun _ : Fin 1 => (var 0 : PTm 1)) = fun i => var i := by
-    funext i
-    fin_cases i
-    rfl
-  simpa only [scalarAt,id] using Syn.subst_id z
+  rw [scalarAt, show (fun _ : Fin 1 => (var 0 : PTm 1)) = var from funext fun i => by fin_cases i; rfl, Syn.subst_id]
 
 structure Plan where
   observation : Observation
@@ -148,33 +144,11 @@ theorem computed_first_node (grid : Grid) (q d J r cutoffRequest gridRequest nam
     le gridRequest (scalarAt o.grid.denominator x) ⋏ le nameRequest p ⋏
     distanceBounded (finiteTransform G x)
       (projection (ap2 PrimeRemainderCenteredEulerName.nameF p (nodeNameData q d J a one))) one (unit r)
-  have read (f : PTm 1) : scalarAt f x = f := at_input f
-  have gridScale : g.scale = a := rfl
-  have gridCube : pw g.scale (num 3) = b := rfl
-  have gridDen : g.denominator = S := rfl
-  have obsGrid : o.grid = g := rfl
-  have obsLength : o.length = H := rfl
-  have obsOrder : o.order = (zero : PTm 1) := rfl
-  have obsCutoff : activeCutoff o x = X := read _
-  have arithQ : A.modulus = q := rfl
-  have arithD : A.twist = d := rfl
-  have arithLimit : A.horizon = L := rfl
-  have centerGrid : G.grid = g := rfl
-  have centerHorizon : G.horizon = H := rfl
-  have centerArith : G.arithmetic = A := rfl
-  have centerCutoff : terminalData G = A := rfl
-  have horizonRead : scanHorizon g R = H := rfl
-  have cutoffRead : lastCutoff g H = N := rfl
-  have centerV : observationPrecision (succ (succ r)) g.scale = v := rfl
-  have centerB : cube g.scale = b := rfl
-  have meanRead : meanPrecision (succ (precision u)) q d b = s := rfl
   have hb : Γ ⊢[PRAAx] le one b := pw_one_le ha (num 3)
-  have hU : Γ ⊢[PRAAx] le u h := le_add_right _ _
-  have hu : Γ ⊢[PRAAx] le (unit u) (unit h) := pw_le_pw_exp (Common.one_le_succ one) hU
+  have hu : Γ ⊢[PRAAx] le (unit u) (unit h) := pw_le_pw_exp (Common.one_le_succ one) (le_add_right _ _)
   have hLoss : Γ ⊢[PRAAx] le (w+binaryLength (num 5*b)) u :=
     le_trans (le_add_right _ (rowPrecision (succ v) q)) (le_add_right _ _)
-  have hSClock : Γ ⊢[PRAAx] le u s :=
-    le_trans hU (le_trans (le_succ_self h) (le_add_right _ _))
+  have hSClock : Γ ⊢[PRAAx] le u s := le_trans (le_add_right _ _) (le_trans (le_succ_self h) (le_add_right _ _))
   have hRow : Γ ⊢[PRAAx] le (rowPrecision (succ v) q) s :=
     le_trans (le_add_left _ (w+binaryLength (num 5*b))) (le_trans (le_add_right _ _) hSClock)
   have hInv : Γ ⊢[PRAAx] le (two*denominatorLinear b) (unit s) :=
@@ -183,92 +157,80 @@ theorem computed_first_node (grid : Grid) (q d J r cutoffRequest gridRequest nam
   have hTarget : Γ ⊢[PRAAx] le (binaryLength target) R := ratio_reaches_target b h target
   have hSpaid := denominator_schedule (Γ := Γ) b R h floorS
   have hS : Γ ⊢[PRAAx] le one S := hSpaid.andE₁
-  have hP : Γ ⊢[PRAAx] le P S := le_trans (le_add_right P (b+gridRequest)) hSpaid.andE₂.andE₁
   have hBS : Γ ⊢[PRAAx] le b S :=
     le_trans (le_add_right b gridRequest) (le_trans (le_add_left _ P) hSpaid.andE₂.andE₁)
-  have cuts := literal_cutoffs (Γ := Γ) g R x
-    (by simpa only [read] using ha) (by simpa only [read] using hS) target (by simpa only [read] using hTarget)
-  have hTX : Γ ⊢[PRAAx] le target X := by simpa only [read] using cuts.andE₁
-  have hXN : Γ ⊢[PRAAx] le X N := by simpa only [read] using cuts.andE₂.andE₁
-  have hUpper : Γ ⊢[PRAAx] le N (unit B) := by
-    simpa only [read,horizonRead,cutoffRead,gridCube,B] using cuts.andE₂.andE₂.andE₁
-  have hH : Γ ⊢[PRAAx] le one H := by simpa only [read] using cuts.andE₂.andE₂.andE₂.andE₁
-  have hTail : Γ ⊢[PRAAx] le (S*R) H := by simpa only [read] using cuts.andE₂.andE₂.andE₂.andE₂
-  have hN : Γ ⊢[PRAAx] le one N := le_trans (Common.one_le_succ cutoffRequest)
-    (le_trans (le_add_left _ _) (le_trans hTX hXN))
-  have hCut : Γ ⊢[PRAAx] le (cutoffFloor s b) X :=
-    le_trans (le_add_right _ _) (le_trans (le_add_right _ _) hTX)
+  have eqs : (∀ f : PTm 1, scalarAt f x = f) ∧ o.grid = g ∧ G.grid = g ∧ g.scale = a ∧ grid.scale = a ∧
+      pw a (num 3) = b ∧ cube a = b ∧ g.denominator = S ∧ o.length = H ∧ o.order = (zero : PTm 1) ∧
+      activeCutoff o x = X ∧ A.modulus = q ∧ A.twist = d ∧ A.horizon = L ∧ G.horizon = H ∧ G.arithmetic = A ∧
+      terminalData G = A ∧ scanHorizon g R = H ∧ lastCutoff g (pred H) = X ∧ lastCutoff g H = N ∧
+      precision u = h ∧ GaussianHarmonicLogarithmName.clock l = j ∧ rootFloor N B b s h = floor ∧
+      horizonRatio b h target = R ∧ denominatorSchedule b R h floorS = S ∧ cutoffExponent b R = B ∧
+      succ (succ r) = w ∧ observationPrecision w a = v ∧ meanPrecision (succ h) q d b = s ∧
+      s + principalPrecision (succ v) q b = t ∧ center c q d J (table q d) = z ∧
+      withCenterObservation base z = G ∧ G.logSlope = harmonicSlope a S (mesh j) L :=
+    ⟨at_input, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, at_input _, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl,
+      rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+  have cuts := literal_cutoffs (Γ := Γ) g R x (by simpa only [eqs] using ha)
+    (by simpa only [eqs] using hS) target (by simpa only [eqs] using hTarget)
+  simp only [eqs] at cuts
+  have hTX := cuts.andE₁
+  have hXN := cuts.andE₂.andE₁
+  have hUpper : Γ ⊢[PRAAx] le N (unit B) := cuts.andE₂.andE₂.andE₁
+  have hH := cuts.andE₂.andE₂.andE₂.andE₁
+  have hTail := cuts.andE₂.andE₂.andE₂.andE₂
+  have hN : Γ ⊢[PRAAx] le one N :=
+    le_trans (Common.one_le_succ cutoffRequest) (le_trans (le_add_left _ _) (le_trans hTX hXN))
+  have hCut : Γ ⊢[PRAAx] le (cutoffFloor s b) X := le_trans (le_add_right _ _) (le_trans (le_add_right _ _) hTX)
   have guards := euler_clocks q d b H X N B s t h hCut hInv (le_add_right _ _)
   have roots := root_payments (Γ := Γ) b X N B l s h
   have harmon := harmonic_payments (Γ := Γ) S N l u
   have hOriginal : Γ ⊢[PRAAx] PrimeRemainderFiniteEulerMeanAlignment.originals o x b X floor j := by
     simp only [PrimeRemainderFiniteEulerMeanAlignment.originals,PrimeRemainderFiniteEulerMean.rateDenominator,
-      PrimeRemainderFiniteEulerMean.logPrecision,PrimeRemainderFiniteEulerMean.rootPrecision,read]
+      PrimeRemainderFiniteEulerMean.logPrecision,PrimeRemainderFiniteEulerMean.rootPrecision,eqs]
     exact .andI (.eqRefl _) (.andI (.eqRefl _) (.andI (.eqRefl _) (.eqRefl _)))
   have cutoff : Γ ⊢[PRAAx] cutoffClocks o N x := by
-    simp only [cutoffClocks,read]
-    exact .andI hS (.andI ha (.andI roots.andE₁ (.andI hP (.andI roots.andE₂.andE₁
-      (.andI hUpper (.andI harmon.andE₂.andE₁ (.andI hBS guards.andE₂.andE₂)))))))
+    simp only [cutoffClocks,eqs]
+    exact .andI hS (.andI ha (.andI roots.andE₁ (.andI (le_trans (le_add_right P (b+gridRequest)) hSpaid.andE₂.andE₁)
+      (.andI roots.andE₂.andE₁ (.andI hUpper (.andI harmon.andE₂.andE₁ (.andI hBS guards.andE₂.andE₂)))))))
   have paidGrid := denominator_payments b R h S X (le_trans hXN hUpper) hSpaid.andE₂.andE₂.andE₁
   have prime := normalized_prime_mass_against_euler (Γ := Γ) o A u R x floor j t
-    (by simpa only [read,obsGrid,gridCube] using hb) (by simpa only [read] using hS) (by simpa only [read] using hH)
-    (by simpa only [read] using hTail) (by simp only [read]; exact .eqRefl _)
-    (by simp only [read]; exact .eqRefl _) (by simpa only [read] using hN)
-    (by simpa only [activeCutoff,read] using hXN) (by simpa only [read] using harmon.andE₁)
-    (by simp only [read]; exact .eqRefl _)
-    (by simpa only [read] using harmon.andE₂.andE₂.andE₁)
-    (by simpa only [read] using harmon.andE₂.andE₂.andE₂.andE₁) (by simpa only [read] using cutoff)
-    (by simpa only [read] using roots.andE₂.andE₂) (by simp only [read]; exact le_refl _)
-    (by simpa only [read,obsGrid,gridCube,obsOrder,gridDen,h] using paidGrid.andE₂)
-    (by simpa only [read] using tail_payment b h target N hUpper)
-    (by simpa only [read,obsGrid,gridCube,gridDen,obsCutoff,h] using paidGrid.andE₁)
-    (by simpa only [PrimeRemainderFiniteEulerMeanObserved.projectionPhase,phaseFloor,read,
-      obsCutoff,obsOrder,arithQ,arithD,j,h] using guards.andE₂.andE₁)
-    (by simpa only [read] using hs.andE₁)
-    (by simpa only [read,obsGrid,gridCube,obsCutoff] using hOriginal)
-    (by simpa only [read,obsGrid,gridCube,obsCutoff,arithQ,arithD,meanRead,j,floor] using guards.andE₁)
-  have hHUpper : Γ ⊢[PRAAx] le H (S*succ R) := by
-    simpa only [read] using literal_scan_upper (Γ := Γ) g R x (by simpa only [read] using hS)
-  have hPolePay := linear_tail_payment b h target S H hHUpper
+    (by simpa only [eqs] using hb) (by simpa only [eqs] using hS) (by simpa only [eqs] using hH)
+    (by simpa only [eqs] using hTail) (by simp only [eqs]; exact .eqRefl _)
+    (by simp only [eqs]; exact .eqRefl _) (by simpa only [eqs] using hN)
+    (by simpa only [eqs] using hXN) (by simpa only [eqs] using harmon.andE₁)
+    (by simp only [eqs]; exact .eqRefl _) (by simpa only [eqs] using harmon.andE₂.andE₂.andE₁)
+    (by simpa only [eqs] using harmon.andE₂.andE₂.andE₂.andE₁) (by simpa only [eqs] using cutoff)
+    (by simpa only [eqs] using roots.andE₂.andE₂) (by simp only [eqs]; exact le_refl _)
+    (by simpa only [eqs] using paidGrid.andE₂) (by simpa only [eqs] using tail_payment b h target N hUpper)
+    (by simpa only [eqs] using paidGrid.andE₁)
+    (by simpa only [PrimeRemainderFiniteEulerMeanObserved.projectionPhase,phaseFloor,eqs] using guards.andE₂.andE₁)
+    (by simpa only [eqs] using hs.andE₁) (by simpa only [eqs] using hOriginal)
+    (by simpa only [eqs] using guards.andE₁)
+  have hScan := literal_scan_upper (Γ := Γ) g R x (by simpa only [eqs] using hS)
   have pole := linear_charge_against_pole g H q (mesh j) L u R x hs.andE₁.andE₁
-    (by simpa only [read] using hS) harmon.andE₁ (by simpa only [read] using harmon.andE₂.andE₂.andE₂.andE₂.andE₁)
-    (by simpa only [read] using hTail)
-    (by simpa only [read,gridCube,gridDen,R] using (le_trans (mul_le_mul_left (b*(H+S)) hu) hPolePay))
-    (by simpa only [read,gridCube,gridDen,S] using (le_trans (mul_le_mul_left b hu) hSpaid.andE₂.andE₂.andE₂))
-  have slope : scalarAt G.logSlope x = harmonicSlope a S (mesh j) L := by
-    exact read _
-  have hcTarget : Γ ⊢[PRAAx] le (centerCap z*unit u) target :=
-    le_trans (le_add_left _ _) (le_add_right _ _)
-  have hCenterPay : Γ ⊢[PRAAx] le (centerCap z*unit u) (unit R) :=
-    le_trans hcTarget (le_trans (binary_length_correct target).andE₁
-      (pw_le_pw_exp (Common.one_le_succ one) hTarget))
-  have hNamed : Γ ⊢[PRAAx] le v (exponent (loss a) p) :=
-    add_le_add₂ (le_add_right w nameRequest) (le_add_right _ _)
-  have cn := PrimeRemainderCenterName.observation_against_name v (exponent (loss a) p) c q d J hs.andE₁ hNamed (le_refl _)
+    (by simpa only [eqs] using hS) harmon.andE₁
+    (by simpa only [eqs] using harmon.andE₂.andE₂.andE₂.andE₂.andE₁)
+    (by simpa only [eqs] using hTail)
+    (by simpa only [eqs] using
+          le_trans (mul_le_mul_left (b*(H+S)) hu) (linear_tail_payment b h target S H (by simpa only [eqs] using hScan)))
+    (by simpa only [eqs] using le_trans (mul_le_mul_left b hu) hSpaid.andE₂.andE₂.andE₂)
+  have cn := PrimeRemainderCenterName.observation_against_name v (exponent (loss a) p) c q d J hs.andE₁
+    (add_le_add₂ (le_add_right w nameRequest) (le_add_right _ _)) (le_refl _)
   have centerPaid := stored_center_charge base z (centerCap z) u R x
-    (by simpa only [read] using hS) (by simpa only [read] using hTail)
-    (by simpa only [read] using harmon.andE₂.andE₂.andE₂.andE₂.andE₂)
-    hCenterPay (by simpa only [read] using stored_center_cap (Γ := Γ) base z x)
+    (by simpa only [eqs] using hS) (by simpa only [eqs] using hTail)
+    (by simpa only [eqs] using harmon.andE₂.andE₂.andE₂.andE₂.andE₂)
+    (le_trans (le_trans (le_add_left _ _) (le_add_right _ _)) (le_trans (binary_length_correct target).andE₁
+      (pw_le_pw_exp (Common.one_le_succ one) hTarget)))
+    (by simpa only [eqs] using stored_center_cap (Γ := Γ) base z x)
   have last := finite_against_centered_euler_name G r u p s t J z x
-    (by simpa only [read,centerGrid,gridScale,a] using ha) (by simp only [read]; exact .eqRefl _)
-    (by simpa only [read,centerGrid,centerArith,arithQ,arithD,centerB,b,a] using hs)
-    (le_add_right w nameRequest)
-    (by simpa only [read,centerGrid,centerArith,arithQ,centerV] using hRow)
-    (by simpa only [read,centerGrid,centerArith,arithQ,centerV,centerB,t] using
-      (le_add_left (principalPrecision (succ v) q b) s))
-    (by simpa only [read,centerGrid,centerB,w] using hLoss)
-    (by simpa only [read,centerGrid,centerArith,gridScale,arithQ,arithD,centerV,z] using cn)
-    (by simpa only [read,obsGrid,obsLength,arithQ,arithD,gridCube,meanRead,centerGrid,centerHorizon,
-      centerArith,centerB,centerCutoff] using prime)
-    (by simpa only [slopeSample,slope,read,centerGrid,centerArith,centerHorizon,centerB,gridCube,gridScale,
-      gridDen,arithQ,arithLimit,cube] using pole)
-    (by simpa only [read,centerGrid,centerHorizon,G,base] using centerPaid)
-  have cutoffRequested : Γ ⊢[PRAAx] le cutoffRequest X :=
-    le_trans (le_succ_self cutoffRequest) (le_trans (le_add_left _ _) hTX)
-  have gridRequested : Γ ⊢[PRAAx] le gridRequest S :=
-    le_trans (le_add_left gridRequest b) (le_trans (le_add_left _ P) hSpaid.andE₂.andE₁)
-  exact .andI (by simpa only [obsCutoff] using cutoffRequested)
-    (.andI (by simpa only [read,obsGrid,gridDen] using gridRequested) (.andI (le_add_left nameRequest w)
-      (by simpa only [read,centerGrid,centerArith,gridScale,arithQ,arithD] using last)))
+    (by simpa only [eqs] using ha) (by simp only [eqs]; exact .eqRefl _) (by simpa only [eqs] using hs)
+    (le_add_right w nameRequest) (by simpa only [eqs] using hRow)
+    (by simpa only [eqs] using le_add_left (principalPrecision (succ v) q b) s)
+    (by simpa only [eqs] using hLoss) (by simpa only [eqs] using cn)
+    (by simpa only [eqs] using prime) (by simpa only [slopeSample,eqs] using pole)
+    (by simpa only [eqs] using centerPaid)
+  refine .andI ?_ (.andI ?_ (.andI (le_add_left nameRequest w) (by simpa only [eqs] using last))) <;> simp only [eqs]
+  · exact le_trans (le_succ_self cutoffRequest) (le_trans (le_add_left _ _) hTX)
+  · exact le_trans (le_add_left gridRequest b) (le_trans (le_add_left _ P) hSpaid.andE₂.andE₁)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderZerothCofinal

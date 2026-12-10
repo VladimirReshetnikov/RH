@@ -13,12 +13,12 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalHorner (positive_product)
-open RetainedEulerCenterReadback (lipschitz squareCap stepDenFor)
+open RetainedEulerCenterReadback (lipschitz stepDenFor)
 open RetainedOffAxisReportCollar (doubledChart)
 open QuarticTaylorCoefficientProgram (anchor)
 open OneSidedReportScaleTerms (reportJT reportHT)
 open RetainedAxisReportPrecision (size)
-open RetainedTaylorDegreeBudget (outerNumerator magnitude radius_numerators)
+open RetainedTaylorDegreeBudget (magnitude radius_numerators)
 open RetainedOriginalUniformCollar (widthDenominatorFor compactDenominator)
 open LeanProofs.IPRA.Foundations.DemandClosure (maximum_right)
 
@@ -36,23 +36,23 @@ private theorem unitPow {a b c : PTm n} (h : Γ ⊢[PRAAx] a*b ≐ c) : Γ ⊢[P
 theorem anchor_modulus (q y : PTm n) :
     Γ ⊢[PRAAx] le (unit (num 58)*succ q) (anchor (reportJT q y)) := by
   let V := succ q
-  let W := q+num 20
   let J := reportJT q y
   have f : Γ ⊢[PRAAx] le (unit (num 18)) (pw (num 10) (num 6)) :=
     le_congr (unitPow (by ipra_ring : Γ ⊢[PRAAx] num 3*num 6 ≐ num 18)) (.eqRefl _)
       (pw_le_pw _ (le_congr (pw_numeral 2 3).eqSymm (.eqRefl _) (le_of_eq_add (d := two) (by ipra_ring))))
-  have w : Γ ⊢[PRAAx] le (unit (num 4)) W :=
-    le_congr (pw_numeral 2 4).eqSymm (.eqRefl _) (le_of_eq_add (d := q+num 4) (by dsimp only [W]; ipra_ring))
-  have base : Γ ⊢[PRAAx] le (pw (num 10) (num 6)*pw W two) (J+num 12) :=
+  have w : Γ ⊢[PRAAx] le (unit (num 4)) (q+num 20) :=
+    le_congr (pw_numeral 2 4).eqSymm (.eqRefl _) (le_of_eq_add (d := q+num 4) (by ipra_ring))
+  have base : Γ ⊢[PRAAx] le (pw (num 10) (num 6)*pw (q+num 20) two) (J+num 12) :=
     le_trans (le_congr (Common.mul_one_right _) (.eqRefl _)
       (mul_le_mul_left _ (pw_one_le (Γ := Γ) (le_add_left one (y+reportHT y)) (num 3))))
       (le_trans (le_add_left _ _) (le_add_right J (num 12)))
   have j₀ := le_trans (le_congr (unite (by ipra_ring : Γ ⊢[PRAAx] num 18+num 8 ≐ num 26)) (.eqRefl _)
-    (Common.mul_le_mul f (le_congr (unite (by ipra_ring : Γ ⊢[PRAAx] num 4+num 4 ≐ num 8)) (sq W).eqSymm (Common.mul_le_mul w w)))) base
+    (Common.mul_le_mul f (le_congr (unite (by ipra_ring : Γ ⊢[PRAAx] num 4+num 4 ≐ num 8)) (sq _).eqSymm
+      (Common.mul_le_mul w w)))) base
   have j₁ := le_trans (le_congr ((mul_assoc _ _ _).eqSymm.eqTrans
     (congrMul (unite (by ipra_ring : Γ ⊢[PRAAx] num 18+num 4 ≐ num 22)) (.eqRefl V))) (.eqRefl _)
-    (Common.mul_le_mul f (le_congr (.eqRefl _) (sq W).eqSymm
-      (Common.mul_le_mul w (le_of_eq_add (d := num 19) (by dsimp only [W,V]; ipra_ring)))))) base
+    (Common.mul_le_mul f (le_congr (.eqRefl _) (sq _).eqSymm
+      (Common.mul_le_mul w (le_of_eq_add (d := num 19) (by dsimp only [V]; ipra_ring)))))) base
   exact le_congr ((by ipra_ring : Γ ⊢[PRAAx] unit (num 10)*(unit (num 26)*(unit (num 22)*V)) ≐
     ((unit (num 10)*unit (num 26))*unit (num 22))*V).eqTrans
     (congrMul ((congrMul (unite (by ipra_ring : Γ ⊢[PRAAx] num 10+num 26 ≐ num 36)) (.eqRefl _)).eqTrans
@@ -60,21 +60,20 @@ theorem anchor_modulus (q y : PTm n) :
     (mul_le_mul_left (unit (num 10)) (le_congr (.eqRefl _) (sq _).eqSymm (Common.mul_le_mul j₀ j₁)))
 
 private theorem size_by_anchor (q J : PTm n) :
-    Γ ⊢[PRAAx] le (size q J) (two*succ q*anchor J) := by
-  let V := succ q
-  have bound := mul_le_mul_left (two*(num 256*V))
-    (le_congr (.eqRefl _) ((pw_mul_bases (Γ := Γ) two (J+num 12) two).eqTrans (congrMul (pw_numeral 2 2) (.eqRefl _)))
-      (pw_le_pw two (by ipra_le sl (zero_le J) + 8*sl (zero_le one) : Γ ⊢[PRAAx] le (J+num 8+num 8) (two*(J+num 12)))))
-  exact le_congr (by unfold size CountedGridResolutionTerm.majorantT; dsimp only [V]; ipra_ring)
-    ((by ipra_ring : Γ ⊢[PRAAx] (two*(num 256*V))*(num 4*pw (J+num 12) two) ≐ two*V*(num 1024*pw (J+num 12) two)).eqTrans
-      (congrMul (.eqRefl _) (congrMul (pw_numeral 2 10) (.eqRefl _))).eqSymm) bound
+    Γ ⊢[PRAAx] le (size q J) (two*succ q*anchor J) :=
+  le_congr (by unfold size CountedGridResolutionTerm.majorantT; ipra_ring)
+    ((by ipra_ring : Γ ⊢[PRAAx] (two*(num 256*succ q))*(num 4*pw (J+num 12) two) ≐
+      two*succ q*(num 1024*pw (J+num 12) two)).eqTrans
+      (congrMul (.eqRefl _) (congrMul (pw_numeral 2 10) (.eqRefl _))).eqSymm)
+    (mul_le_mul_left (two*(num 256*succ q))
+      (le_congr (.eqRefl _) ((pw_mul_bases (Γ := Γ) two (J+num 12) two).eqTrans (congrMul (pw_numeral 2 2) (.eqRefl _)))
+        (pw_le_pw two (by ipra_le sl (zero_le J) + 8*sl (zero_le one) : Γ ⊢[PRAAx] le (J+num 8+num 8) (two*(J+num 12))))))
 
 private theorem variation_power (q J : PTm n) : Γ ⊢[PRAAx] le (pw (anchor J) (num 5)) (lipschitz q J) := by
   let A := anchor J
-  have hi : Γ ⊢[PRAAx] le (succ A) (num 128*A) := by
-    ipra_le sl (QuarticTaylorBudgets.anchor_positive (Γ := Γ) J) + 126*sl (zero_le A)
   have r := Order.le_of_lt_succ (le_congr (.eqRefl _)
-    ((congrMul (pw_numeral 2 7).eqSymm (.eqRefl A)).eqTrans (radius_numerators J).andE₂.andE₂) hi)
+    ((congrMul (pw_numeral 2 7).eqSymm (.eqRefl A)).eqTrans (radius_numerators J).andE₂.andE₂)
+    (by ipra_le sl (QuarticTaylorBudgets.anchor_positive (Γ := Γ) J) + 126*sl (zero_le A)))
   have m : Γ ⊢[PRAAx] le (pw A two) (magnitude q J) := le_trans (pw_le_pw two (le_succ_self A))
     (le_congr (one_mul _) (.eqRefl _)
       (mul_le_mul_right _ (positive_product _ _ (unit_positive (Γ := Γ) (num 11)) (Common.one_le_succ q))))
@@ -83,15 +82,14 @@ private theorem variation_power (q J : PTm n) : Γ ⊢[PRAAx] le (pw (anchor J) 
   exact le_trans (le_congr hull.eqSymm (.eqRefl _) (Common.mul_le_mul (Common.mul_le_mul (Common.mul_le_mul m r) r) r))
     (le_trans (le_add_right _ _) (le_add_left _ one))
 
-private theorem width_power (q J : PTm n) : Γ ⊢[PRAAx] le (pw (lipschitz q J) (num 4)) (widthDenominatorFor true q J) := by
+private theorem width_power (q J : PTm n) : Γ ⊢[PRAAx] le (pw (lipschitz q J) (num 4)) (widthDenominatorFor true q J) :=
   let L := lipschitz q J
-  let K := pw (num 6*L) (num 4)
   let D := stepDenFor true q J (doubledChart J)
-  have bound : Γ ⊢[PRAAx] le K (num 128*K*(squareCap q (doubledChart J)*two)) := le_trans
-    (le_congr (one_mul K) (.eqRefl _) (mul_le_mul_right K (Common.one_le_succ (num 127))))
+  have bound := le_trans
+    (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (pw (num 6*L) (num 4)) (Common.one_le_succ (num 127))))
     (le_congr (Common.mul_one_right _) (.eqRefl _)
       (mul_le_mul_left _ (positive_product _ _ (le_trans Common.one_le_two (le_add_right two _)) Common.one_le_two)))
-  exact le_trans (pw_le_pw (num 4) (le_congr (one_mul L) (.eqRefl _) (mul_le_mul_right L (Common.one_le_succ (num 5)))))
+  le_trans (pw_le_pw (num 4) (le_congr (one_mul L) (.eqRefl _) (mul_le_mul_right L (Common.one_le_succ (num 5)))))
     (le_trans bound (le_trans (le_succ_self _)
       (le_trans (le_congr (one_mul D) (.eqRefl _) (mul_le_mul_right D (Common.one_le_succ (num 3))))
         (le_trans (maximum_right (num 4*compactDenominator q J) (num 4*D)) (maximum_right _ _)))))
