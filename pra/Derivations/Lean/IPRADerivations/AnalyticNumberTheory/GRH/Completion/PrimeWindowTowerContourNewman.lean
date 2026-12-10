@@ -101,7 +101,7 @@ theorem tower_supply_of_newman_bound (T : PTm 2)
               (qmul (qsub (circlePoint J X w) (centeredVertex J one zero one zero))
                 (evaluate Hd (circlePoint J X w))))
             (evaluate Q w)) A one) :
-    ([] : List (Fm PTm 4)) ⊢[PRAAx] towerSupply T := by
+    ([] : List (Fm PTm 4)) ⊢[PRAAx] towerSupply T :=
   let K := modelCap (var 1) (var 3) J N p l d
   let G := correctedModel (var 1) (var 3) J k (reportStage (var 1) J u) K Hd
   let dg := correctedDegree (var 1) (var 3) J k (reportStage (var 1) J u) K Hd
@@ -111,13 +111,9 @@ theorem tower_supply_of_newman_bound (T : PTm 2)
   let m := sampleCount (dg+Kq*two)
   let i := failingIndex P S m (one+A) one
   let w := entry S i
-  have hi : (lt i m::towerContext T) ⊢[PRAAx] lt i m := Prf.hyp0
-  have unitW := (sample_row_unit P (dg+Kq*two) one i hi).andE₂
-  have pay : towerContext T ⊢[PRAAx]
-      le (kernelCap p l d*diskCap (var 1) (var 3) J N) (unit (succ K)) :=
-    le_trans (le_unit _) (unit_monotone (le_succ_self _))
-  exact tower_supply_of_function_bound T A₀ J k u K N X Hd p l d Kq j A (kernelCap p l d)
-    hM h4 he level hN hk hk0 hX hd hj large pay
-    (.andI bound (kernel_bounded p l d Kq w hd.wk (unit_bounded w unitW)))
+  tower_supply_of_function_bound T A₀ J k u K N X Hd p l d Kq j A (kernelCap p l d)
+    hM h4 he level hN hk hk0 hX hd hj large (le_trans (le_unit _) (unit_monotone (le_succ_self _)))
+    (.andI bound (kernel_bounded p l d Kq w hd.wk
+      (unit_bounded w (sample_row_unit P (dg+Kq*two) one i Prf.hyp0).andE₂)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerContourNewman

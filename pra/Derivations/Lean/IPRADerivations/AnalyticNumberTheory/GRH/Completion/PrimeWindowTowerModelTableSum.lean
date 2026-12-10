@@ -70,22 +70,18 @@ theorem table_sum_succ (F : PR 2) (y t : PTm n) :
     rec2_succ (Γ := Γ) (zeros (length (ap2 F zero (var 0))) : PTm 1) (stepBody F) t y
 
 theorem table_sum_length (F : PR 2) (y t : PTm n) :
-    Γ ⊢[PRAAx] length (tableSum F y t) ≐ length (ap2 F zero y) := by
-  refine .orE (zero_or_succ t) ?_ ?_
-  · exact (congrFst ((congrAp2 (stageF F) Prf.hyp0 (.eqRefl y)).eqTrans
-      (table_sum_zero F y))).eqTrans (zeros_length _)
-  · exact (congrFst ((congrAp2 (stageF F) Prf.hyp0 (.eqRefl y)).eqTrans
-      (table_sum_succ F y (pred t)))).eqTrans (added_length _ _ _)
+    Γ ⊢[PRAAx] length (tableSum F y t) ≐ length (ap2 F zero y) :=
+  .orE (zero_or_succ t)
+    ((congrFst ((congrAp2 (stageF F) Prf.hyp0 (.eqRefl y)).eqTrans
+      (table_sum_zero F y))).eqTrans (zeros_length _))
+    ((congrFst ((congrAp2 (stageF F) Prf.hyp0 (.eqRefl y)).eqTrans
+      (table_sum_succ F y (pred t)))).eqTrans (added_length _ _ _))
 
 theorem value_body_at (F : PR 2) (o y z : PTm n) :
     Γ ⊢[PRAAx] inst2 (valueBody F) o (pairT y z) ≐ evaluate (ap2 F o y) z := by
-  have read : inst2 (valueBody F) o (pairT y z) =
-      evaluate (ap2 F o (fstT (pairT y z))) (sndT (pairT y z)) := by
-    change Syn.subst ![o,pairT y z] (valueBody F) = _
-    simp only [valueBody,GaussianRationalHorner.subst_evaluate,subst_ap2,subst_fstT,subst_sndT,
-      Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-  rw [read]
-  exact evaluate_congr (congrAp2 F (.eqRefl o) (fst_pair y z)) (snd_pair y z)
+  simpa only [inst2, valueBody, GaussianRationalHorner.subst_evaluate, subst_ap2, subst_fstT,
+    subst_sndT, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] using
+    evaluate_congr (congrAp2 F (.eqRefl o) (fst_pair y z)) (snd_pair y z)
 
 /-- The statement of the evaluation at the cap `t`. -/
 def evaluationLaw (F : PR 2) (y z t : PTm n) : Fm PTm n :=
@@ -113,10 +109,9 @@ theorem table_sum_evaluation (F : PR 2)
     · exact (evaluate_congr (table_sum_zero F y) (.eqRefl _)).eqTrans
         ((zeros_evaluation _ z).eqTrans (GaussianRationalFiniteSum.sum_zero _ _).eqSymm)
     · exact step F hlen _ _ _ Prf.hyp0
-  have gate : Γ ⊢[PRAAx] evaluationLaw F y z t := by
-    simpa only [subst_evaluationLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using
-      all.allE t
-  exact gate
+  change Γ ⊢[PRAAx] evaluationLaw F y z t
+  simpa only [subst_evaluationLaw, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using
+    all.allE t
 
 /-- **The sum of a body against the sum of the tables.** If the body `g` at the computed index
 `w` is within `A/D` of the value at `z` of the table with that index, then the sum of `g` over

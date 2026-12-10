@@ -87,12 +87,11 @@ def familyF : PR 2 := PTm.toPR familyTerm
 theorem family_raw (o y : PTm n) :
     Γ ⊢[PRAAx] ap2 familyF o y ≐
       characterTable (fstT (fstT y)) o (sndT (fstT y)) (fstT (sndT y)) (sndT (sndT y)) := by
-  have read : Syn.subst ![o,y] familyTerm =
-      characterTable (fstT (fstT y)) o (sndT (fstT y)) (fstT (sndT y)) (sndT (sndT y)) := by
-    simp only [familyTerm,subst_characterTable,subst_fstT,subst_sndT,Syn.subst_var,
-      Matrix.cons_val_zero,Matrix.cons_val_one]
-  have e := toPR_eq (Γ := Γ) familyTerm ![o,y]
-  rw [read] at e
+  have e := toPR_eq (Γ := Γ) familyTerm ![o, y]
+  rw [show Syn.subst ![o, y] familyTerm =
+      characterTable (fstT (fstT y)) o (sndT (fstT y)) (fstT (sndT y)) (sndT (sndT y)) by
+    simp only [familyTerm, subst_characterTable, subst_fstT, subst_sndT, Syn.subst_var,
+      Matrix.cons_val_zero, Matrix.cons_val_one]] at e
   exact e
 
 theorem family_length (o y : PTm n) :
@@ -106,13 +105,11 @@ theorem family_at (o q J k K : PTm n) :
   let y := familyData q J k K
   have r₁ : Γ ⊢[PRAAx] fstT y ≐ pairT q J := fst_pair _ _
   have r₂ : Γ ⊢[PRAAx] sndT y ≐ pairT k K := snd_pair _ _
-  have e₁ : Γ ⊢[PRAAx] fstT (fstT y) ≐ q := (congrFst r₁).eqTrans (fst_pair _ _)
-  have e₂ : Γ ⊢[PRAAx] sndT (fstT y) ≐ J := (congrSnd r₁).eqTrans (snd_pair _ _)
-  have e₃ : Γ ⊢[PRAAx] fstT (sndT y) ≐ k := (congrFst r₂).eqTrans (fst_pair _ _)
-  have e₄ : Γ ⊢[PRAAx] sndT (sndT y) ≐ K := (congrSnd r₂).eqTrans (snd_pair _ _)
   refine (family_raw o y).eqTrans ?_
   ipra_congr (characterTable (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-    with [e₁,.eqRefl o,e₂,e₃,e₄] using [subst_characterTable]
+    with [(congrFst r₁).eqTrans (fst_pair _ _), .eqRefl o, (congrSnd r₁).eqTrans (snd_pair _ _),
+      (congrFst r₂).eqTrans (fst_pair _ _), (congrSnd r₂).eqTrans (snd_pair _ _)]
+    using [subst_characterTable]
 
 /-- The table of `Σ_{o < count q} characterTable q o J k K`. -/
 def characterSumTable (q J k K : PTm n) : PTm n :=
@@ -133,21 +130,19 @@ theorem character_sum_table_error (M A e J k N R K z : PTm n)
     Γ ⊢[PRAAx] distanceBounded (characterSum (pw M e) J k z)
       (evaluate (characterSumTable (pw M e) J k K) z)
       (count (pw M e)*
-        (PrimeWindowNearOneDerivativeBound.derivativeCap (pw M e)*(two*N))) (unit (succ K)) := by
+        (PrimeWindowNearOneDerivativeBound.derivativeCap (pw M e)*(two*N))) (unit (succ K)) :=
   let q := pw M e
   let y := familyData q J k K
   let A₀ := PrimeWindowNearOneDerivativeBound.derivativeCap q*(two*N)
   let D := unit (succ K)
   let w := counterexample quotientBody (valueBody familyF) (count q) (quotientData q J k z)
     (pairT y z) A₀ D
-  refine table_sum_distance familyF (fun o y => family_length o y) quotientBody (count q)
-    (quotientData q J k z) y z A₀ D (unit_positive _) ?_
-  let Δ := lt w (count q)::Γ
-  have hw : Δ ⊢[PRAAx] lt w (count q) := Prf.hyp0
-  have err := character_table_error M A e w J k N R K z hM.wk h4.wk he.wk hw level.wk hN.wk
-    (le_trans (guard_stage_le_uniform M e w J one hw) hk.wk) hk0.wk hz.wk hR.wk near.wk
-  exact distance_congr (quotient_body_at w q J k z).eqSymm
-    (evaluate_congr (family_at w q J k K).eqSymm (.eqRefl z)) (.eqRefl _) (.eqRefl _) err
+  table_sum_distance familyF (fun o y => family_length o y) quotientBody (count q)
+    (quotientData q J k z) y z A₀ D (unit_positive _)
+    (distance_congr (quotient_body_at w q J k z).eqSymm
+      (evaluate_congr (family_at w q J k K).eqSymm (.eqRefl z)) (.eqRefl _) (.eqRefl _)
+      (character_table_error M A e w J k N R K z hM.wk h4.wk he.wk Prf.hyp0 level.wk hN.wk
+        (le_trans (guard_stage_le_uniform M e w J one Prf.hyp0) hk.wk) hk0.wk hz.wk hR.wk near.wk))
 
 /-! ## The model -/
 
@@ -182,22 +177,21 @@ theorem newman_function_shape (M e J k k' z : PTm n) :
       qadd qone (qmul (qsub z (centeredVertex J one zero one zero))
         (qadd (characterSum (pw M e) J k z)
           (quotient (qnegative (GaussianRationalHornerDerivative.evaluate (source M J k') z))
-            (evaluate (source M J k') z)))) := by
+            (evaluate (source M J k') z)))) :=
   let x := qsub z (centeredVertex J one zero one zero)
   let CS := characterSum (pw M e) J k z
   let D := GaussianRationalHornerDerivative.evaluate (source M J k') z
   let r := reciprocal (evaluate (source M J k') z)
   let a := qmul x CS
   let b := qnegative (qmul x (qmul D r))
-  have negative : Γ ⊢[PRAAx] qmul x (qmul (qnegative D) r) ≐ b :=
-    (qmul_congr (.eqRefl x) (negative_product D r).eqSymm).eqTrans
-      (multiply_negative_right x (qmul D r))
-  have expand : Γ ⊢[PRAAx] qmul x (qadd CS (qmul (qnegative D) r)) ≐ qadd a b :=
-    (qmul_add x CS (qmul (qnegative D) r)).eqTrans (qadd_congr (.eqRefl a) negative)
-  have reorder : Γ ⊢[PRAAx] qadd qone (qadd a b) ≐ qadd a (qadd qone b) :=
-    (qadd_associative qone a b).eqSymm.eqTrans
-      ((qadd_congr (qadd_commutative qone a) (.eqRefl b)).eqTrans (qadd_associative a qone b))
-  exact ((qadd_congr (.eqRefl qone) expand).eqTrans reorder).eqSymm
+  ((qadd_congr (.eqRefl qone)
+    ((qmul_add x CS (qmul (qnegative D) r)).eqTrans
+      (qadd_congr (.eqRefl a)
+        ((qmul_congr (.eqRefl x) (negative_product D r).eqSymm).eqTrans
+          (multiply_negative_right x (qmul D r)))))).eqTrans
+    ((qadd_associative qone a b).eqSymm.eqTrans
+      ((qadd_congr (qadd_commutative qone a) (.eqRefl b)).eqTrans
+        (qadd_associative a qone b)))).eqSymm
 
 /-- **The error of the model.** For every canonical `z` with `|z - c| ≤ 1/R`, where
 `R ≥ scheduledRadius (M^e) N + principalRadius M J`, the model is within
@@ -217,23 +211,19 @@ theorem newman_model_error (M A e J k u N R K z : PTm n)
       (count (pw M e)*
           (PrimeWindowNearOneDerivativeBound.derivativeCap (pw M e)*(two*N))+
         PrincipalRightUniformDerivative.derivativeCap M J*(two*poleDenominator M))
-      (unit (succ K)) := by
-  let x := qsub z (centeredVertex J one zero one zero)
+      (unit (succ K)) :=
   let D := unit (succ K)
   have hD : Γ ⊢[PRAAx] le one D := unit_positive _
-  have hM1 : Γ ⊢[PRAAx] le one M := le_trans Common.one_le_two hM
   have hR₁ : Γ ⊢[PRAAx] le (scheduledRadius (pw M e) N) R := le_trans (le_add_right _ _) hR
   have hR₂ : Γ ⊢[PRAAx] le (principalRadius M J) R := le_trans (le_add_left _ _) hR
   have hR1 : Γ ⊢[PRAAx] le one R :=
     le_trans Common.one_le_two (le_trans (le_add_left two _) hR₂)
-  have e₁ := character_sum_table_error M A e J k N R K z hM h4 he level hN hk hk0 hz hR₁ near
-  have e₂ := principal_table_error M J u R K z hM1 hz hR₂ near
-  have s := GaussianNameArithmetic.sum_distance _ _ _ _ _ _ D hD e₁ e₂
-  have hx : Γ ⊢[PRAAx] bounded x one one := bounded_radius_mono_den (le_refl one) hR1 near
-  have m := distance_mul_left_one hD hx s
-  have t := GaussianNameArithmetic.sum_distance qone qone _ _ zero _ D hD
-    (distance_refl_zero qone D hD) m
-  exact distance_congr (newman_function_shape M e J k (reportStage M J u) z).eqSymm
-    (newman_model_evaluation M e J k (reportStage M J u) K z).eqSymm (by ipra_ring) (.eqRefl _) t
+  distance_congr (newman_function_shape M e J k (reportStage M J u) z).eqSymm
+    (newman_model_evaluation M e J k (reportStage M J u) K z).eqSymm (by ipra_ring) (.eqRefl _)
+    (GaussianNameArithmetic.sum_distance qone qone _ _ zero _ D hD (distance_refl_zero qone D hD)
+      (distance_mul_left_one hD (bounded_radius_mono_den (le_refl one) hR1 near)
+        (GaussianNameArithmetic.sum_distance _ _ _ _ _ _ D hD
+          (character_sum_table_error M A e J k N R K z hM h4 he level hN hk hk0 hz hR₁ near)
+          (principal_table_error M J u R K z (le_trans Common.one_le_two hM) hz hR₂ near))))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerModelNewman

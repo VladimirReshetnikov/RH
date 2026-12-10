@@ -129,12 +129,10 @@ theorem circle_bound_at (G J X Q A w : PTm n) (h : Γ ⊢[PRAAx] circleBound G J
     Γ ⊢[PRAAx] bounded
       (qmul (evaluate G (qadd (centeredVertex J one zero one zero) (qmul (radiusPoint one X) w)))
         (evaluate Q w)) A one := by
-  have rule : Γ ⊢[PRAAx] canonical w ⟶ unitCircle w ⟶ bounded
-      (qmul (evaluate G (qadd (centeredVertex J one zero one zero) (qmul (radiusPoint one X) w)))
-        (evaluate Q w)) A one := by
-    simpa [circleBound,Fm.subst_imp,subst_canonical,subst_unitCircle,subst_bounded,subst_qmul,
-      subst_qadd,subst_evaluate,subst_centeredVertex,subst_radiusPoint,Syn.subst_var,
-      Syn.inst_zero,Syn.subst_inst_shift] using h.allE w
+  have rule := h.allE w
+  simp [Fm.subst_imp, subst_canonical, subst_unitCircle, subst_bounded, subst_qmul,
+    subst_qadd, subst_evaluate, subst_centeredVertex, subst_radiusPoint, Syn.subst_var,
+    Syn.inst_zero, Syn.subst_inst_shift] at rule
   exact (rule.impE hw).impE hu
 
 /-- **The mean from the bound on the circle.** -/
@@ -143,18 +141,16 @@ theorem mean_of_circle_bound (G dg J X Q dq Mc A : PTm n)
     (circle : Γ ⊢[PRAAx] circleBound G J X Q A) :
     Γ ⊢[PRAAx] bounded
       (circularMean (productTable G dg J X Q dq)
-        (samples (productTable G dg J X Q dq) (dg+dq) Mc) (sampleCount (dg+dq))) A one := by
+        (samples (productTable G dg J X Q dq) (dg+dq) Mc) (sampleCount (dg+dq))) A one :=
   let P := productTable G dg J X Q dq
   let S := samples P (dg+dq) Mc
   let m := sampleCount (dg+dq)
   let i := failingIndex P S m A one
-  refine circular_mean_bounded_at_index P S m A one (sample_count_positive _) (le_refl one) ?_
-  let Δ := lt i m::Γ
-  have hi : Δ ⊢[PRAAx] lt i m := Prf.hyp0
-  have unit := sample_row_unit P (dg+dq) Mc i hi
-  have value := circle_bound_at G J X Q A (entry S i) circle.wk unit.andE₁ unit.andE₂
-  exact bound_congr (product_table_evaluation G dg J X Q dq (entry S i) hG.wk hQ.wk).eqSymm
-    (.eqRefl _) (.eqRefl _) value
+  have unit := sample_row_unit P (dg+dq) Mc i (Prf.hyp0 : (lt i m::Γ) ⊢[PRAAx] lt i m)
+  circular_mean_bounded_at_index P S m A one (sample_count_positive _) (le_refl one)
+    (bound_congr (product_table_evaluation G dg J X Q dq (entry S i) hG.wk hQ.wk).eqSymm
+      (.eqRefl _) (.eqRefl _)
+      (circle_bound_at G J X Q A (entry S i) circle.wk unit.andE₁ unit.andE₂))
 
 /-! ## The reduction -/
 
@@ -168,16 +164,15 @@ theorem table_refutation (G dg J X Q dq Mc A : PTm n)
     (contour : Γ ⊢[PRAAx] bounded
       (circularMean (productTable G dg J X Q dq)
         (samples (productTable G dg J X Q dq) (dg+dq) Mc) (sampleCount (dg+dq))) A one) :
-    Γ ⊢[PRAAx] Fm.bot := by
+    Γ ⊢[PRAAx] Fm.bot :=
   let P := productTable G dg J X Q dq
-  have mean := paid_mean (Γ := Γ) P (dg+dq) Mc (product_table_length G dg J X Q dq)
-  have hK : Γ ⊢[PRAAx] le one (closureDenominator (evaluate P qzero) Mc) := le_add_left _ _
-  have near := distance_radius_mono_den (le_refl one) hK mean
-  have value : Γ ⊢[PRAAx] bounded (evaluate P qzero) (one+A) one :=
-    norm_from_distance_same (le_refl one) near contour
-  exact bounded_lower_absurd (evaluate Q qzero) A
+  bounded_lower_absurd (evaluate Q qzero) A
     (bound_congr (product_table_center G dg J X Q dq hG hQ pole) (add_comm one A) (.eqRefl _)
-      value) kernel
+      (norm_from_distance_same (le_refl one)
+        (distance_radius_mono_den (le_refl one) (le_add_left _ _)
+          (paid_mean P (dg+dq) Mc (product_table_length G dg J X Q dq)))
+        contour))
+    kernel
 
 /-- **The refutation from the bound on the circle.** -/
 theorem circle_refutation (G dg J X Q dq A : PTm n)

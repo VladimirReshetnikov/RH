@@ -90,19 +90,17 @@ theorem log_table_evaluation (V d K r₀ z : PTm n) (hV : Γ ⊢[PRAAx] length V
     (hd : Γ ⊢[PRAAx] le one d) :
     Γ ⊢[PRAAx] evaluate (logTable V d K r₀) z ≐
       qmul (qnegative (GaussianRationalHornerDerivative.evaluate V z))
-        (evaluate (reciprocalTable V d K r₀) z) := by
+        (evaluate (reciprocalTable V d K r₀) z) :=
   let T := evaluate (derivativeTable V d) z
   let Q := evaluate (reciprocalTable V d K r₀) z
-  have hP : Γ ⊢[PRAAx] length (derivativeTable V d) ≐ succ (pred d) :=
-    (derivative_table_length V d).eqTrans (Common.pos_of_one_le hd)
-  have value := product_evaluation (derivativeTable V d) (reciprocalTable V d K r₀) (pred d)
-    (K*d) z hP (reciprocal_table_length V d K r₀)
-  have unitFactor : Γ ⊢[PRAAx] qmul qone (qmul T Q) ≐ qmul T Q :=
-    (qmul_commutative qone _).eqTrans (qmul_one_right _ (qmul_canonical T Q))
-  exact (evaluation_linearity _ (qnegative qone) z).eqTrans
-    ((qmul_congr (.eqRefl _) value).eqTrans
+  (evaluation_linearity _ (qnegative qone) z).eqTrans
+    ((qmul_congr (.eqRefl _)
+      (product_evaluation (derivativeTable V d) (reciprocalTable V d K r₀) (pred d) (K*d) z
+        ((derivative_table_length V d).eqTrans (Common.pos_of_one_le hd))
+        (reciprocal_table_length V d K r₀))).eqTrans
       ((negative_product qone (qmul T Q)).eqSymm.eqTrans
-        ((negative_congr unitFactor).eqTrans
+        ((negative_congr ((qmul_commutative qone _).eqTrans
+          (qmul_one_right _ (qmul_canonical T Q)))).eqTrans
           ((negative_product T Q).eqTrans
             (qmul_congr (negative_congr (derivative_table_evaluation V d z hV)) (.eqRefl Q))))))
 
@@ -159,24 +157,24 @@ theorem character_table_error (M A e o J k N R K z : PTm n)
     (near : Γ ⊢[PRAAx] distanceBounded z (centeredVertex J one zero one zero) one R) :
     Γ ⊢[PRAAx] distanceBounded (logDerivative (pw M e) o J k z)
       (evaluate (characterTable (pw M e) o J k K) z)
-      (PrimeWindowNearOneDerivativeBound.derivativeCap (pw M e)*(two*N)) (unit (succ K)) := by
+      (PrimeWindowNearOneDerivativeBound.derivativeCap (pw M e)*(two*N)) (unit (succ K)) :=
   let q := pw M e
   have hN1 : Γ ⊢[PRAAx] le one N :=
     le_trans (Common.one_le_succ _) (le_trans (maximum_right _ _) hN)
-  have hq : Γ ⊢[PRAAx] le one q := pw_one_le (le_of_lt hM) e
   have hRad : Γ ⊢[PRAAx] le one (inverseRadius q) :=
     positive_product _ _ Common.one_le_two (Common.one_le_succ _)
-  have fit : Γ ⊢[PRAAx] le (inverseRadius q) R :=
-    le_trans (le_congr (one_mul _) (.eqRefl _)
-      (mul_le_mul_right (inverseRadius q) Common.one_le_two))
-      (le_trans (le_add_left (two*inverseRadius q) _) hR)
-  have slope := PrimeWindowNearOneDerivativeBound.scheduled_derivative q o J k z hq ho hk0
-    (distance_radius_mono_den hRad fit near)
-  exact log_table_error _ _ K _ z (two*N) _ (scheduled_table_length q o J k)
+  log_table_error _ _ K _ z (two*N) _ (scheduled_table_length q o J k)
     (PrimeRemainderChartCenter.scheduled_degree_positive q J k)
     (positive_product _ _ Common.one_le_two hN1)
     (scheduled_lower M A e o J k N R z hM h4 he ho level hN hk hk0 hz hR near)
-    (scheduled_defect M A e o J k N R z hM h4 he ho level hN hk hk0 hz hR near) slope
+    (scheduled_defect M A e o J k N R z hM h4 he ho level hN hk hk0 hz hR near)
+    (PrimeWindowNearOneDerivativeBound.scheduled_derivative q o J k z
+      (pw_one_le (le_of_lt hM) e) ho hk0
+      (distance_radius_mono_den hRad
+        (by unfold scheduledRadius at hR
+            ipra_le 16 * 𝔞 (PrimeWindowNearOneDerivativeBound.derivativeCap q) * 𝔞 N +
+              𝔞 (inverseRadius q) + sl hR)
+        near))
 
 /-! ## The principal source -/
 
@@ -202,15 +200,13 @@ theorem principal_table_error (M J u R K z : PTm n) (hM : Γ ⊢[PRAAx] le one M
         (evaluate (source M J (reportStage M J u)) z))
       (evaluate (principalTable M J (reportStage M J u) K) z)
       (PrincipalRightUniformDerivative.derivativeCap M J*(two*poleDenominator M))
-      (unit (succ K)) := by
-  have hB : Γ ⊢[PRAAx] le one (poleDenominator M) :=
-    positive_product _ _ (Common.one_le_succ (num 7)) hM
-  have hR2 : Γ ⊢[PRAAx] le two R := le_trans (le_add_left two _) hR
-  have slope := PrincipalRightUniformDerivative.scheduled_derivative_bounded M J
-    (reportStage M J u) z hM (inner_disk J z R hz hR2 near)
-  exact log_table_error _ _ K _ z (two*poleDenominator M) _ (source_length M J _)
+      (unit (succ K)) :=
+  log_table_error _ _ K _ z (two*poleDenominator M) _ (source_length M J _)
     (PrimeRemainderChartCenter.scheduled_degree_positive M J _)
-    (positive_product _ _ Common.one_le_two hB)
-    (principal_lower M J u R z hM hz hR near) (principal_defect M J u R z hM hz hR near) slope
+    (positive_product _ _ Common.one_le_two
+      (positive_product _ _ (Common.one_le_succ (num 7)) hM))
+    (principal_lower M J u R z hM hz hR near) (principal_defect M J u R z hM hz hR near)
+    (PrincipalRightUniformDerivative.scheduled_derivative_bounded M J (reportStage M J u) z hM
+      (inner_disk J z R hz (le_trans (le_add_left two _) hR) near))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerModelQuotient

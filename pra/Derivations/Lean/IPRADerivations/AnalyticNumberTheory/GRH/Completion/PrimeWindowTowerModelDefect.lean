@@ -80,18 +80,16 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem defect_of_increment (v v₀ G A B : PTm n) (hG : Γ ⊢[PRAAx] le one G)
     (hB : Γ ⊢[PRAAx] le one B) (guard : Γ ⊢[PRAAx] lower v₀ one G)
     (inc : Γ ⊢[PRAAx] distanceBounded v v₀ A B) (pay : Γ ⊢[PRAAx] le (two*(A*G)) B) :
-    Γ ⊢[PRAAx] bounded (qsub qone (qmul v (reciprocal v₀))) one two := by
+    Γ ⊢[PRAAx] bounded (qsub qone (qmul v (reciprocal v₀))) one two :=
   let r := reciprocal v₀
-  have unit : Γ ⊢[PRAAx] qmul r v₀ ≐ qone :=
-    (qmul_commutative r v₀).eqTrans (reciprocal_identity_of_lower v₀ one G (le_refl one) hG guard)
   have inv : Γ ⊢[PRAAx] bounded r G one := inverse_bound v₀ one G (le_refl one) hG guard
-  have shape : Γ ⊢[PRAAx] qmul r (qsub v₀ v) ≐ qsub qone (qmul v r) :=
-    (multiplication_difference r v₀ v).eqSymm.eqTrans (qsub_congr unit (qmul_commutative r v))
-  have product : Γ ⊢[PRAAx] bounded (qmul r (qsub v₀ v)) (G*A) B :=
-    bounded_product_one_left hB inv (distance_symmetric v v₀ A B hB inc)
-  exact bound_congr shape (.eqRefl _) (.eqRefl _)
-    (bounded_radius_mono _ _ _ one two hB Common.one_le_two
-      (le_congr (by ipra_ring) (one_mul B).eqSymm pay) product)
+  bound_congr
+    ((multiplication_difference r v₀ v).eqSymm.eqTrans
+      (qsub_congr ((qmul_commutative r v₀).eqTrans
+        (reciprocal_identity_of_lower v₀ one G (le_refl one) hG guard)) (qmul_commutative r v)))
+    (.eqRefl _) (.eqRefl _)
+    (bounded_radius_mono _ _ _ one two hB Common.one_le_two (by ipra_le sl pay)
+      (bounded_product_one_left hB inv (distance_symmetric v v₀ A B hB inc)))
 
 /-- `|1| ≥ 2/2`. -/
 theorem one_lower : Γ ⊢[PRAAx] lower (qone : PTm n) (one+one) two :=
@@ -121,36 +119,23 @@ theorem pole_canonical (J : PTm n) :
 /-- The pole is the vertex with the indices `(1, 1)` of the mesh of denominator `1` and height
 `1`. -/
 theorem pole_vertex (J : PTm n) :
-    Γ ⊢[PRAAx] centeredVertex J one one one one ≐ centeredVertex J one zero one zero := by
-  have same : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (vertexNumerator J one zero one zero)
-      (vertexNumerator J one one one one) := by
-    apply equal_of_values
-    · dsimp only [vertexNumerator]
-      rw [eval_re_code,eval_re_code]
-    · dsimp only [vertexNumerator]
-      rw [eval_im_code,eval_im_code]
-      simp only [ZT.toZ]
-      ipra_simps
-      ring
-  exact canonical_unique _ _ _ _
+    Γ ⊢[PRAAx] centeredVertex J one one one one ≐ centeredVertex J one zero one zero :=
+  canonical_unique _ _ _ _
     (canonical_pair _ _ (normalize_well_formed _ _ (le_refl one))
       (normalize_well_formed _ _ (le_refl one)))
     (pole_canonical J) (le_refl one) (centered_vertex_represents J one one one one (le_refl one))
-    (represents_congr (.eqRefl _) same (.eqRefl _)
-      (centered_vertex_represents J one zero one zero (le_refl one)))
+    (represents_congr (.eqRefl _)
+      (by apply equal_of_values <;> simp only [vertexNumerator, eval_re_code, eval_im_code]
+          ipra_lc [ZT.toZ])
+      (.eqRefl _) (centered_vertex_represents J one zero one zero (le_refl one)))
 
 /-- The vertex `(1, 1)` of the mesh of denominator `1` and height `1` lies in every disk about
 `1`. -/
-theorem pole_within (N : PTm n) : Γ ⊢[PRAAx] withinAxis one one one one N := by
-  have norm : Γ ⊢[PRAAx] normSq (axisDisplacement one one one one) ≐ zero := by
-    apply deriveNat
-    dsimp only [axisDisplacement]
-    rw [normSq_code]
-    simp only [ZT.toZ]
-    ipra_simps
-    ring
-  exact le_congr ((congrMul (.eqRefl _) norm).eqTrans (mul_zero _)).eqSymm (.eqRefl _)
-    (zero_le _)
+theorem pole_within (N : PTm n) : Γ ⊢[PRAAx] withinAxis one one one one N :=
+  le_congr ((congrMul (.eqRefl _) (by
+    apply deriveNat; dsimp only [axisDisplacement]; rw [normSq_code]; ipra_lc [ZT.toZ] :
+    Γ ⊢[PRAAx] normSq (axisDisplacement one one one one) ≐ zero)).eqTrans (mul_zero _)).eqSymm
+    (.eqRefl _) (zero_le _)
 
 /-! ## The nonprincipal tables -/
 
@@ -170,12 +155,11 @@ theorem scheduled_pole_guard (M A e o J k N : PTm n)
     (hk : Γ ⊢[PRAAx] le (guardStage M e o J one) k) :
     Γ ⊢[PRAAx] lower
       (evaluate (tableAt (pw M e) o J k (coefficientPrecisionFor (pw M e) J k))
-        (centeredVertex J one zero one zero)) one N := by
-  have g := (scheduled_guard M A e o J k one one one one N hM h4 he ho (le_refl one)
-    (Common.one_le_succ (num 7))
-    (le_of_eq_add (d := num 31) (by ipra_ring)) (le_of_eq_add (d := num 3) (by ipra_ring))
-    (le_of_eq_add (d := zero) (by ipra_ring)) level hN (pole_within N) hk).andE₁
-  exact lower_congr (evaluate_congr (.eqRefl _) (pole_vertex J)) (.eqRefl _) (.eqRefl _) g
+        (centeredVertex J one zero one zero)) one N :=
+  lower_congr (evaluate_congr (.eqRefl _) (pole_vertex J)) (.eqRefl _) (.eqRefl _)
+    (scheduled_guard M A e o J k one one one one N hM h4 he ho (le_refl one)
+      (Common.one_le_succ (num 7)) (by ipra_le 31) (by ipra_le 3) (by ipra_le 0)
+      level hN (pole_within N) hk).andE₁
 
 /-- **The defect of a nonprincipal table.** For every canonical `z` with `|z - c| ≤ 1/R`, where
 `R ≥ scheduledRadius (M^e) N`, the scheduled table `V` of the ordinal `o` satisfies
@@ -195,27 +179,23 @@ theorem scheduled_defect (M A e o J k N R z : PTm n)
         (qmul (evaluate (tableAt (pw M e) o J k (coefficientPrecisionFor (pw M e) J k)) z)
           (reciprocal
             (evaluate (tableAt (pw M e) o J k (coefficientPrecisionFor (pw M e) J k))
-              (centeredVertex J one zero one zero))))) one two := by
+              (centeredVertex J one zero one zero))))) one two :=
   let q := pw M e
   let c := centeredVertex J one zero one zero
   let H := PrimeWindowNearOneDerivativeBound.derivativeCap q
   have hN1 : Γ ⊢[PRAAx] le one N :=
     le_trans (Common.one_le_succ _) (le_trans (maximum_right _ _) hN)
-  have hq : Γ ⊢[PRAAx] le one q := pw_one_le (le_of_lt hM) e
   have hRad : Γ ⊢[PRAAx] le one (inverseRadius q) :=
     positive_product _ _ Common.one_le_two (Common.one_le_succ _)
-  have hHalf : Γ ⊢[PRAAx] le (two*(inverseRadius q*one)) R :=
-    le_trans (le_congr (by ipra_ring) (.eqRefl _) (le_add_left (two*inverseRadius q) _)) hR
-  have hR1 : Γ ⊢[PRAAx] le one R :=
-    le_trans (positive_product _ _ Common.one_le_two (positive_product _ _ hRad (le_refl one)))
-      hHalf
-  have guard := scheduled_pole_guard M A e o J k N hM h4 he ho level hN hk
-  have inc := PrimeWindowNearOneVariation.scheduled_distance q o J k c z one R hq ho hk0
-    (pole_canonical J) hz
-    (distance_radius_mono_same hRad (zero_le one) (distance_refl_zero c _ hRad)) hR1 near hHalf
-  have pay : Γ ⊢[PRAAx] le (two*((num 8*H*one)*N)) R :=
-    le_trans (le_congr (by ipra_ring) (.eqRefl _) (le_add_right (num 16*(H*N)) _)) hR
-  exact defect_of_increment _ _ N (num 8*H*one) R hN1 hR1 guard inc pay
+  have hHalf : Γ ⊢[PRAAx] le (two*(inverseRadius q*one)) R := by
+    unfold scheduledRadius at hR; ipra_le 16 * 𝔞 H * 𝔞 N + sl hR
+  have hR1 : Γ ⊢[PRAAx] le one R := by ipra_le 2 * sl hRad + 1 + sl hHalf
+  defect_of_increment _ _ N (num 8*H*one) R hN1 hR1
+    (scheduled_pole_guard M A e o J k N hM h4 he ho level hN hk)
+    (PrimeWindowNearOneVariation.scheduled_distance q o J k c z one R
+      (pw_one_le (le_of_lt hM) e) ho hk0 (pole_canonical J) hz
+      (distance_radius_mono_same hRad (zero_le one) (distance_refl_zero c _ hRad)) hR1 near hHalf)
+    (by unfold scheduledRadius at hR; ipra_le 2 * 𝔞 (inverseRadius q) + sl hR)
 
 /-- **The lower bound for a nonprincipal table on the disk.** Under the hypotheses of
 `scheduled_defect`, `|V(z)| ≥ 1/(2·N)`. -/
@@ -231,10 +211,10 @@ theorem scheduled_lower (M A e o J k N R z : PTm n)
     (near : Γ ⊢[PRAAx] distanceBounded z (centeredVertex J one zero one zero) one R) :
     Γ ⊢[PRAAx] lower
       (evaluate (tableAt (pw M e) o J k (coefficientPrecisionFor (pw M e) J k)) z) one
-      (two*N) := by
+      (two*N) :=
   have hN1 : Γ ⊢[PRAAx] le one N :=
     le_trans (Common.one_le_succ _) (le_trans (maximum_right _ _) hN)
-  exact lower_of_defect _ _ N hN1
+  lower_of_defect _ _ N hN1
     (scheduled_defect M A e o J k N R z hM h4 he ho level hN hk hk0 hz hR near)
     (inverse_bound _ one N (le_refl one) hN1
       (scheduled_pole_guard M A e o J k N hM h4 he ho level hN hk))
@@ -250,32 +230,23 @@ def principalRadius (M J : PTm n) : PTm n :=
 theorem principal_pole_guard (M J u : PTm n) (hM : Γ ⊢[PRAAx] le one M) :
     Γ ⊢[PRAAx] lower
       (evaluate (source M J (reportStage M J u)) (centeredVertex J one zero one zero)) one
-      (poleDenominator M) := by
+      (poleDenominator M) :=
   let B := poleDenominator M
-  let k := reportStage M J u
   have hB : Γ ⊢[PRAAx] le one B := positive_product _ _ (Common.one_le_succ (num 7)) hM
-  have atPole : Γ ⊢[PRAAx] centerValue M J k ≐
-      evaluate (source M J k) (centeredVertex J one zero one zero) :=
-    evaluate_congr (.eqRefl _) (pole_point_eq_vertex J)
-  have floor : Γ ⊢[PRAAx]
-      lower (evaluate (source M J k) (centeredVertex J one zero one zero)) (two+one) B :=
-    lower_congr atPole (by ipra_ring) (.eqRefl _)
+  lower_weaken _ one B (two+one) B hB hB (by ipra_le 2 * 𝔞 B)
+    (lower_congr (evaluate_congr (.eqRefl _) (pole_point_eq_vertex J)) (by ipra_ring) (.eqRefl _)
       (CountedDiskPrincipalPoleCollar.stored_pole_lower M J (reportLength u) hM
-        (report_length_large u))
-  exact lower_weaken _ one B (two+one) B hB hB
-    (mul_le_mul_right B (le_of_eq_add (d := two) (by ipra_ring))) floor
+        (report_length_large u)))
 
 /-- Every canonical point within `1/D` of the pole, `D ≥ 2`, lies in the inner disk of the chart
 of the principal source. -/
 theorem inner_disk (J z D : PTm n) (hz : Γ ⊢[PRAAx] canonical z) (hD : Γ ⊢[PRAAx] le two D)
     (near : Γ ⊢[PRAAx] distanceBounded z (centeredVertex J one zero one zero) one D) :
-    Γ ⊢[PRAAx] bounded z (PrincipalRightUniformDerivative.innerNumerator J) (num 8) := by
+    Γ ⊢[PRAAx] bounded z (PrincipalRightUniformDerivative.innerNumerator J) (num 8) :=
   have g := exact_vertex J z D hz hD near
-  have top : Γ ⊢[PRAAx] le one (J+num 8) :=
-    le_trans (Common.one_le_succ (num 7)) (le_add_left (num 8) J)
-  exact bound_congr g.andE₂.andE₂.andE₂.andE₂.andE₂ (.eqRefl _) (.eqRefl _)
+  bound_congr g.andE₂.andE₂.andE₂.andE₂.andE₂ (.eqRefl _) (.eqRefl _)
     (centered_vertex_three_eighths_gap J _ one _ _ g.andE₁ g.andE₂.andE₁ g.andE₂.andE₂.andE₁
-      (le_congr (.eqRefl _) (by ipra_ring) g.andE₂.andE₂.andE₂.andE₁) top)
+      (le_congr (.eqRefl _) (by ipra_ring) g.andE₂.andE₂.andE₂.andE₁) (by ipra_le 𝔞 J + 7))
 
 /-- **The defect of the principal source.** For every canonical `z` with `|z - c| ≤ 1/R`, where
 `R ≥ principalRadius M J`, the principal source `G` satisfies `|1 - G(z)/G(c)| ≤ 1/2`. -/
@@ -288,23 +259,19 @@ theorem principal_defect (M J u R z : PTm n) (hM : Γ ⊢[PRAAx] le one M)
         (qmul (evaluate (source M J (reportStage M J u)) z)
           (reciprocal
             (evaluate (source M J (reportStage M J u)) (centeredVertex J one zero one zero)))))
-      one two := by
+      one two :=
   let B := poleDenominator M
   let c := centeredVertex J one zero one zero
-  let k := reportStage M J u
   let W := PrincipalRightUniformDerivative.valueCap M J
   have hB : Γ ⊢[PRAAx] le one B := positive_product _ _ (Common.one_le_succ (num 7)) hM
   have hR2 : Γ ⊢[PRAAx] le two R := le_trans (le_add_left two _) hR
   have hR1 : Γ ⊢[PRAAx] le one R := le_trans Common.one_le_two hR2
-  have zs := inner_disk J z R hz hR2 near
-  have cs : Γ ⊢[PRAAx] bounded c (PrincipalRightUniformDerivative.innerNumerator J) (num 8) :=
-    centered_vertex_three_eighths_gap J one zero one zero (le_refl _)
-      (le_congr (.eqRefl _) (Common.mul_one_right two).eqSymm Common.one_le_two)
-      (le_of_eq_add (d := num 3) (by ipra_ring)) (zero_le _) (zero_le _)
-  have inc := PrincipalRightUniformDerivative.scheduled_distance M J k c z R hM cs zs
-    (pole_canonical J) hz hR1 near
-  have pay : Γ ⊢[PRAAx] le (two*(W*B)) R := le_trans (le_add_right _ two) hR
-  exact defect_of_increment _ _ B W R hB hR1 (principal_pole_guard M J u hM) inc pay
+  defect_of_increment _ _ B W R hB hR1 (principal_pole_guard M J u hM)
+    (PrincipalRightUniformDerivative.scheduled_distance M J (reportStage M J u) c z R hM
+      (centered_vertex_three_eighths_gap J one zero one zero (le_refl _) (by ipra_le 1)
+        (by ipra_le 3) (zero_le _) (zero_le _))
+      (inner_disk J z R hz hR2 near) (pole_canonical J) hz hR1 near)
+    (le_trans (le_add_right _ two) hR)
 
 /-- **The lower bound for the principal source on the disk.** Under the hypotheses of
 `principal_defect`, `|G(z)| ≥ 1/(16·M)`. -/
@@ -313,10 +280,10 @@ theorem principal_lower (M J u R z : PTm n) (hM : Γ ⊢[PRAAx] le one M)
     (hR : Γ ⊢[PRAAx] le (principalRadius M J) R)
     (near : Γ ⊢[PRAAx] distanceBounded z (centeredVertex J one zero one zero) one R) :
     Γ ⊢[PRAAx] lower (evaluate (source M J (reportStage M J u)) z) one
-      (two*poleDenominator M) := by
+      (two*poleDenominator M) :=
   have hB : Γ ⊢[PRAAx] le one (poleDenominator M) :=
     positive_product _ _ (Common.one_le_succ (num 7)) hM
-  exact lower_of_defect _ _ (poleDenominator M) hB (principal_defect M J u R z hM hz hR near)
+  lower_of_defect _ _ (poleDenominator M) hB (principal_defect M J u R z hM hz hR near)
     (inverse_bound _ one (poleDenominator M) (le_refl one) hB (principal_pole_guard M J u hM))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerModelDefect

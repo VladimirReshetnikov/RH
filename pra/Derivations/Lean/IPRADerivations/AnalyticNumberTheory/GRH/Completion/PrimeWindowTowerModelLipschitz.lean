@@ -76,7 +76,6 @@ theorem model_circle_values (M A e J k u N R K z : PTm n)
       subst_principalRadius,subst_diskCap,subst_reportStage,subst_newmanModel,
       subst_modelDegree]
   let w : PTm (n+1) := var 0
-  let Δ := unitCircle w :: Γ.map Fm.shift
   let M' := Syn.shift M
   let e' := Syn.shift e
   let J' := Syn.shift J
@@ -87,14 +86,12 @@ theorem model_circle_values (M A e J k u N R K z : PTm n)
   let K' := Syn.shift K
   let Z := Syn.shift z
   let C := newmanModel M' e' J' k' (reportStage M' J' u') K'
-  let c := centeredVertex J' one zero one zero
   let t := qmul (radiusPoint one (two*R')) w
-  have hNear : Δ ⊢[PRAAx] distanceBounded (qadd Z t) c one R' := circle_point Z w c R' hR1 near hc
-  have cap := newman_model_bounded M' (Syn.shift A) e' J' k' u' N' R' K' (qadd Z t) hM h4 he level
-    hN hk hk0 (qadd_canonical Z t) hR hNear
   exact bound_congr
     (translation_evaluation C (modelDegree M' e' J' k' (reportStage M' J' u') K') Z t hLen).eqSymm
-    (.eqRefl _) (.eqRefl _) cap
+    (.eqRefl _) (.eqRefl _)
+    (newman_model_bounded M' (Syn.shift A) e' J' k' u' N' R' K' (qadd Z t) hM h4 he level hN hk
+      hk0 (qadd_canonical Z t) hR (circle_point Z w (centeredVertex J' one zero one zero) R' hR1 near hc))
 
 /-- **The Lipschitz bound of the model.** For canonical `z`, `w` with `|z - c| ≤ 1/(2·R)`,
 `|w - z| ≤ S/E` and `2·(2·R)·S ≤ E`, the values of the model at `w` and `z` differ by at most
@@ -114,15 +111,14 @@ theorem newman_model_lipschitz (M A e J k u N R K z w S E : PTm n)
     Γ ⊢[PRAAx] distanceBounded
       (evaluate (newmanModel M e J k (reportStage M J u) K) w)
       (evaluate (newmanModel M e J k (reportStage M J u) K) z)
-      (num 8*((two*R)*(diskCap M e J N+(one+diskCap M e J N)))*S) E := by
-  have hR1 : Γ ⊢[PRAAx] le one R :=
-    le_trans Common.one_le_two
-      (le_trans (le_add_left two _) (le_trans (le_add_left (principalRadius M J) _) hR))
-  exact difference_from_circle (newmanModel M e J k (reportStage M J u) K)
+      (num 8*((two*R)*(diskCap M e J N+(one+diskCap M e J N)))*S) E :=
+  difference_from_circle (newmanModel M e J k (reportStage M J u) K)
     (modelDegree M e J k (reportStage M J u) K) z w (two*R) S E
     (diskCap M e J N+(one+diskCap M e J N))
     (newman_model_length M e J k (reportStage M J u) K) hz hw
-    (positive_product _ _ Common.one_le_two hR1) hE hstep hhalf
-    (model_circle_values M A e J k u N R K z hM h4 he level hN hk hk0 hR near)
+    (positive_product _ _ Common.one_le_two
+      (le_trans Common.one_le_two
+        (le_trans (le_add_left two _) (le_trans (le_add_left (principalRadius M J) _) hR))))
+    hE hstep hhalf (model_circle_values M A e J k u N R K z hM h4 he level hN hk hk0 hR near)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerModelLipschitz

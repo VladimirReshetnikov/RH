@@ -83,13 +83,11 @@ def circlePoint (J X w : PTm n) : PTm n :=
 /-- For `|w| = 1` the point `c + w/X` is within `1/X` of the pole. -/
 theorem circle_point_near (J X w : PTm n) (hX : Γ ⊢[PRAAx] le one X)
     (hu : Γ ⊢[PRAAx] unitCircle w) :
-    Γ ⊢[PRAAx] distanceBounded (circlePoint J X w) (centeredVertex J one zero one zero) one X := by
+    Γ ⊢[PRAAx] distanceBounded (circlePoint J X w) (centeredVertex J one zero one zero) one X :=
   let t := qmul (radiusPoint one X) w
-  have step : Γ ⊢[PRAAx] bounded t one X :=
-    bound_congr (.eqRefl _) (Common.mul_one_right one) (.eqRefl _)
-      (bounded_product_one_right hX (radius_bounded one X hX) (unit_bounded w hu))
-  exact bound_congr (qadd_sub_cancel _ t (qmul_canonical _ _)).eqSymm (.eqRefl _) (.eqRefl _)
-    step
+  bound_congr (qadd_sub_cancel _ t (qmul_canonical _ _)).eqSymm (.eqRefl _) (.eqRefl _)
+    (bound_congr (.eqRefl _) (Common.mul_one_right one) (.eqRefl _)
+      (bounded_product_one_right hX (radius_bounded one X hX) (unit_bounded w hu)))
 
 /-- **From the function to the model on the circle.** If
 `|(newmanFunction(z) + (z - c)·Hd(z))·Q(w)| ≤ A` at `z = c + w/X`, `|w| = 1`, with
@@ -113,30 +111,29 @@ theorem corrected_product_of_function (M A₀ e J k u N X K Hd Q w Bq A : PTm n)
         (evaluate Q w)) A one) :
     Γ ⊢[PRAAx] bounded
       (qmul (evaluate (correctedModel M e J k (reportStage M J u) K Hd) (circlePoint J X w))
-        (evaluate Q w)) (one+A) one := by
+        (evaluate Q w)) (one+A) one :=
   let z := circlePoint J X w
-  let c := centeredVertex J one zero one zero
-  let F := newmanFunction M e J k (reportStage M J u) z
-  let h := qmul (qsub z c) (evaluate Hd z)
+  let h := qmul (qsub z (centeredVertex J one zero one zero)) (evaluate Hd z)
   let q := evaluate Q w
   let U := unit (succ K)
   have hU : Γ ⊢[PRAAx] le one U := unit_positive _
   have hX1 : Γ ⊢[PRAAx] le one X :=
     le_trans Common.one_le_two
       (le_trans (le_add_left two _) (le_trans (le_add_left (principalRadius M J) _) hX))
-  have err := newman_model_error M A₀ e J k u N X K z hM h4 he level hN hk hk0
-    (qadd_canonical _ _) hX (circle_point_near J X w hX1 hu)
-  have sym := distance_symmetric _ _ _ _ hU err
-  have sum := sum_distance _ _ h h _ zero U hU sym (distance_refl_zero h U hU)
-  have prod := distance_mul_left_one hU hQ sum
-  have close := distance_radius_mono _ _ _ _ one one hU (le_refl one)
-    (le_congr (by unfold diskCap; ipra_ring) (one_mul U).eqSymm pay) prod
-  have base : Γ ⊢[PRAAx] bounded (qmul q (qadd F h)) A one :=
-    bound_congr (qmul_commutative _ _) (.eqRefl _) (.eqRefl _) main
-  exact bound_congr
+  bound_congr
     ((qmul_commutative q _).eqTrans
       (qmul_congr (corrected_evaluation M e J k (reportStage M J u) K Hd z).eqSymm (.eqRefl q)))
-    (.eqRefl _) (.eqRefl _) (norm_from_distance_same (le_refl one) close base)
+    (.eqRefl _) (.eqRefl _)
+    (norm_from_distance_same (le_refl one)
+      (distance_radius_mono _ _ _ _ one one hU (le_refl one)
+        (by unfold diskCap at pay; ipra_le sl pay)
+        (distance_mul_left_one hU hQ
+          (sum_distance _ _ h h _ zero U hU
+            (distance_symmetric _ _ _ _ hU
+              (newman_model_error M A₀ e J k u N X K z hM h4 he level hN hk hk0
+                (qadd_canonical _ _) hX (circle_point_near J X w hX1 hu)))
+            (distance_refl_zero h U hU))))
+      (bound_congr (qmul_commutative _ _) (.eqRefl _) (.eqRefl _) main))
 
 /-- **The tower statement from a bound at one computed sample point.** For a table `G` of length
 `dg+1` with `G(c) = 1` and a kernel table `Q` of length `dq+1` with `|Q(0)| ≥ A + 2`, a bound
@@ -154,17 +151,16 @@ theorem tower_supply_of_sample_bound (T : PTm 2) (G dg J X Q dq A : PTm 5)
       (lt i m::towerContext T) ⊢[PRAAx]
         bounded (qmul (evaluate G (circlePoint J X (entry S i))) (evaluate Q (entry S i))) A
           one) :
-    ([] : List (Fm PTm 4)) ⊢[PRAAx] towerSupply T := by
+    ([] : List (Fm PTm 4)) ⊢[PRAAx] towerSupply T :=
   let P := productTable G dg J X Q dq
   let S := samples P (dg+dq) one
   let m := sampleCount (dg+dq)
   let i := failingIndex P S m A one
-  have row : (lt i m::towerContext T) ⊢[PRAAx] bounded (evaluate P (entry S i)) A one :=
-    bound_congr (product_table_evaluation G dg J X Q dq (entry S i) hG.wk hQ.wk).eqSymm
-      (.eqRefl _) (.eqRefl _) bound
-  exact tower_supply_of_refutation T
+  tower_supply_of_refutation T
     (table_refutation G dg J X Q dq one A hG hQ pole kernel
-      (circular_mean_bounded_at_index P S m A one (sample_count_positive _) (le_refl one) row))
+      (circular_mean_bounded_at_index P S m A one (sample_count_positive _) (le_refl one)
+        (bound_congr (product_table_evaluation G dg J X Q dq (entry S i) hG.wk hQ.wk).eqSymm
+          (.eqRefl _) (.eqRefl _) bound)))
 
 /-- **The tower statement from a bound for the function of Newman's method at one computed
 sample point.** In the context `towerContext T` the base is `M = var 1` and the level exponent is
@@ -204,7 +200,7 @@ theorem tower_supply_of_function_bound (T : PTm 2)
                 (evaluate Hd (circlePoint J X w))))
             (evaluate Q w)) A one ⋏
           bounded (evaluate Q w) Bq one) :
-    ([] : List (Fm PTm 4)) ⊢[PRAAx] towerSupply T := by
+    ([] : List (Fm PTm 4)) ⊢[PRAAx] towerSupply T :=
   let G := correctedModel (var 1) (var 3) J k (reportStage (var 1) J u) K Hd
   let dg := correctedDegree (var 1) (var 3) J k (reportStage (var 1) J u) K Hd
   let Q := kernelTable p l d Kq
@@ -213,14 +209,14 @@ theorem tower_supply_of_function_bound (T : PTm 2)
   let m := sampleCount (dg+Kq*two)
   let i := failingIndex P S m (one+A) one
   let w := entry S i
-  have hi : (lt i m::towerContext T) ⊢[PRAAx] lt i m := Prf.hyp0
-  have unitW := (sample_row_unit P (dg+Kq*two) one i hi).andE₂
-  exact tower_supply_of_sample_bound T G dg J X Q (Kq*two) (one+A)
+  tower_supply_of_sample_bound T G dg J X Q (Kq*two) (one+A)
     (corrected_length (var 1) (var 3) J k (reportStage (var 1) J u) K Hd)
     (kernel_length p l d Kq)
     (corrected_at_pole (var 1) (var 3) J k (reportStage (var 1) J u) K Hd)
     (kernel_floor p l d Kq j (one+A) hd hj large)
     (corrected_product_of_function (var 1) A₀ (var 3) J k u N X K Hd Q w Bq A hM.wk h4.wk
-      he.wk level.wk hN.wk hk.wk hk0.wk hX.wk unitW bound.andE₂ pay.wk bound.andE₁)
+      he.wk level.wk hN.wk hk.wk hk0.wk hX.wk
+      (sample_row_unit P (dg+Kq*two) one i Prf.hyp0).andE₂
+      bound.andE₂ pay.wk bound.andE₁)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerContourFunction

@@ -78,18 +78,13 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- `|v| ≤ A + 1` and `|v| ≥ A + 2` are contradictory. -/
 theorem bounded_lower_absurd (v A : PTm n) (hb : Γ ⊢[PRAAx] bounded v (A+one) one)
-    (hl : Γ ⊢[PRAAx] lower v (A+two) one) : Γ ⊢[PRAAx] Fm.bot := by
-  let a := rawGaussian v
-  let E := rawDen v
-  have hE : Γ ⊢[PRAAx] le one E := raw_den_positive v
-  have upper := bounded_to_cleared v a E (A+one) one hE (le_refl one) (raw_represents v) hb
-  have floor := lower_to_cleared v a E (A+two) one hE (le_refl one) (raw_represents v) hl
-  have squares : Γ ⊢[PRAAx] le (((A+two)*E)*((A+two)*E)) (((A+one)*E)*((A+one)*E)) :=
-    le_congr (by ipra_ring) (by ipra_ring) (le_trans floor upper)
-  have root : Γ ⊢[PRAAx] le ((A+two)*E) ((A+one)*E) := nat_sqrt_mono squares
-  have strict : Γ ⊢[PRAAx] lt ((A+one)*E) ((A+two)*E) :=
-    le_congr (by ipra_ring) (by ipra_ring) (add_le_add_left ((A+one)*E) hE)
-  exact le_lt_absurd _ root strict
+    (hl : Γ ⊢[PRAAx] lower v (A+two) one) : Γ ⊢[PRAAx] Fm.bot :=
+  have hE : Γ ⊢[PRAAx] le one (rawDen v) := raw_den_positive v
+  le_lt_absurd _
+    (le_trans
+      (lower_to_cleared v (rawGaussian v) (rawDen v) (A+two) one hE (le_refl one) (raw_represents v) hl)
+      (bounded_to_cleared v (rawGaussian v) (rawDen v) (A+one) one hE (le_refl one) (raw_represents v) hb))
+    (by ipra_le 2 * 𝔞 A * 𝔞 (rawDen v) ^ 2 + 3 * sl hE ^ 2 + 6 * sl hE + 2)
 
 /-! ## The model in the variable of the unit disk -/
 
@@ -170,16 +165,14 @@ theorem contour_refutation (M e J k k' K X Q dq Mc A : PTm n)
       (circularMean (contourTable M e J k k' K X Q dq)
         (samples (contourTable M e J k k' K X Q dq) (modelDegree M e J k k' K+dq) Mc)
         (sampleCount (modelDegree M e J k k' K+dq))) A one) :
-    Γ ⊢[PRAAx] Fm.bot := by
+    Γ ⊢[PRAAx] Fm.bot :=
   let P := contourTable M e J k k' K X Q dq
-  let d := modelDegree M e J k k' K+dq
-  have mean := paid_mean (Γ := Γ) P d Mc (contour_table_length M e J k k' K X Q dq)
-  have hK : Γ ⊢[PRAAx] le one (closureDenominator (evaluate P qzero) Mc) := le_add_left _ _
-  have near := distance_radius_mono_den (le_refl one) hK mean
-  have value : Γ ⊢[PRAAx] bounded (evaluate P qzero) (one+A) one :=
-    norm_from_distance_same (le_refl one) near contour
-  exact bounded_lower_absurd (evaluate Q qzero) A
-    (bound_congr (contour_table_center M e J k k' K X Q dq hQ) (add_comm one A) (.eqRefl _) value)
+  bounded_lower_absurd (evaluate Q qzero) A
+    (bound_congr (contour_table_center M e J k k' K X Q dq hQ) (add_comm one A) (.eqRefl _)
+      (norm_from_distance_same (le_refl one)
+        (distance_radius_mono_den (le_refl one) (le_add_left _ _)
+          (paid_mean P (modelDegree M e J k k' K+dq) Mc (contour_table_length M e J k k' K X Q dq)))
+        contour))
     kernel
 
 /-- **The tower statement from a bound for the circle mean.** In the context `towerContext T` the

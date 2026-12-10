@@ -75,23 +75,23 @@ theorem log_derivative_bounded (M A e o J k N R z : PTm n)
     (hR : Γ ⊢[PRAAx] le (scheduledRadius (pw M e) N) R)
     (near : Γ ⊢[PRAAx] distanceBounded z (centeredVertex J one zero one zero) one R) :
     Γ ⊢[PRAAx] bounded (logDerivative (pw M e) o J k z)
-      (PrimeWindowNearOneDerivativeBound.derivativeCap (pw M e)*(two*N)) one := by
+      (PrimeWindowNearOneDerivativeBound.derivativeCap (pw M e)*(two*N)) one :=
   let q := pw M e
   have hN1 : Γ ⊢[PRAAx] le one N :=
     le_trans (Common.one_le_succ _) (le_trans (maximum_right _ _) hN)
-  have hq : Γ ⊢[PRAAx] le one q := pw_one_le (le_of_lt hM) e
   have hRad : Γ ⊢[PRAAx] le one (inverseRadius q) :=
     positive_product _ _ Common.one_le_two (Common.one_le_succ _)
-  have fit : Γ ⊢[PRAAx] le (inverseRadius q) R :=
-    le_trans (le_congr (one_mul _) (.eqRefl _)
-      (mul_le_mul_right (inverseRadius q) Common.one_le_two))
-      (le_trans (le_add_left (two*inverseRadius q) _) hR)
-  have slope := PrimeWindowNearOneDerivativeBound.scheduled_derivative q o J k z hq ho hk0
-    (distance_radius_mono_den hRad fit near)
-  have inv := inverse_bound _ one (two*N) (le_refl one)
-    (positive_product _ _ Common.one_le_two hN1)
-    (scheduled_lower M A e o J k N R z hM h4 he ho level hN hk hk0 hz hR near)
-  exact bounded_product_one (bounded_negative _ _ one (le_refl one) slope) inv
+  bounded_product_one
+    (bounded_negative _ _ one (le_refl one)
+      (PrimeWindowNearOneDerivativeBound.scheduled_derivative q o J k z
+        (pw_one_le (le_of_lt hM) e) ho hk0
+        (distance_radius_mono_den hRad
+          (by unfold scheduledRadius at hR
+              ipra_le 16 * 𝔞 (PrimeWindowNearOneDerivativeBound.derivativeCap q) * 𝔞 N +
+                𝔞 (inverseRadius q) + sl hR)
+          near)))
+    (inverse_bound _ one (two*N) (le_refl one) (positive_product _ _ Common.one_le_two hN1)
+      (scheduled_lower M A e o J k N R z hM h4 he ho level hN hk hk0 hz hR near))
 
 /-- **The nonprincipal part on the disk.** -/
 theorem character_sum_bounded_disk (M A e J k N R z : PTm n)
@@ -105,26 +105,21 @@ theorem character_sum_bounded_disk (M A e J k N R z : PTm n)
     (near : Γ ⊢[PRAAx] distanceBounded z (centeredVertex J one zero one zero) one R) :
     Γ ⊢[PRAAx] bounded (characterSum (pw M e) J k z)
       (count (pw M e)*
-        (PrimeWindowNearOneDerivativeBound.derivativeCap (pw M e)*(two*N))) one := by
+        (PrimeWindowNearOneDerivativeBound.derivativeCap (pw M e)*(two*N))) one :=
   let q := pw M e
   let y := quotientData q J k z
   let B := PrimeWindowNearOneDerivativeBound.derivativeCap q*(two*N)
   let w := counterexample quotientBody (qzero : PTm 2) (count q) y y B one
-  have terms : Γ ⊢[PRAAx] distanceBounded (sum quotientBody (count q) y)
-      (sum (qzero : PTm 2) (count q) y) (count q*B) one := by
-    refine sum_distance_of_counterexample quotientBody (qzero : PTm 2) (count q) y y B one
-      (le_refl one) ?_
-    let Δ := lt w (count q)::Γ
-    have hw : Δ ⊢[PRAAx] lt w (count q) := Prf.hyp0
-    have value : Δ ⊢[PRAAx] bounded (logDerivative q w J k z) B one :=
-      log_derivative_bounded M A e w J k N R z hM.wk h4.wk he.wk hw level.wk hN.wk
-        (le_trans (guard_stage_le_uniform M e w J one hw) hk.wk) hk0.wk hz.wk hR.wk near.wk
-    have z0 : inst2 (qzero : PTm 2) w y = qzero := by simp [inst2]
-    rw [z0]
-    exact distance_congr (quotient_body_at w q J k z).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
-      ((distance_zero_iff _ _ _ (le_refl one)).iffMpr value)
-  exact (distance_zero_iff _ _ _ (le_refl one)).iffMp
-    (distance_congr (.eqRefl _) (zero_body_sum (count q) y) (.eqRefl _) (.eqRefl _) terms)
+  (distance_zero_iff _ _ _ (le_refl one)).iffMp
+    (distance_congr (.eqRefl _) (zero_body_sum (count q) y) (.eqRefl _) (.eqRefl _)
+      (sum_distance_of_counterexample quotientBody (qzero : PTm 2) (count q) y y B one
+        (le_refl one) (by
+          rw [show inst2 (qzero : PTm 2) w y = qzero by simp [inst2]]
+          exact distance_congr (quotient_body_at w q J k z).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
+            ((distance_zero_iff _ _ _ (le_refl one)).iffMpr
+              (log_derivative_bounded M A e w J k N R z hM.wk h4.wk he.wk Prf.hyp0 level.wk
+                hN.wk (le_trans (guard_stage_le_uniform M e w J one Prf.hyp0) hk.wk) hk0.wk hz.wk
+                hR.wk near.wk)))))
 
 /-- **The function of Newman's method on the disk.** -/
 theorem newman_function_bounded_disk (M A e J k u N R z : PTm n)
@@ -137,25 +132,26 @@ theorem newman_function_bounded_disk (M A e J k u N R z : PTm n)
     (hR : Γ ⊢[PRAAx] le (scheduledRadius (pw M e) N+principalRadius M J) R)
     (near : Γ ⊢[PRAAx] distanceBounded z (centeredVertex J one zero one zero) one R) :
     Γ ⊢[PRAAx] bounded (newmanFunction M e J k (reportStage M J u) z)
-      (one+diskCap M e J N) one := by
-  let x := qsub z (centeredVertex J one zero one zero)
+      (one+diskCap M e J N) one :=
   have hM1 : Γ ⊢[PRAAx] le one M := le_trans Common.one_le_two hM
-  have hB : Γ ⊢[PRAAx] le one (poleDenominator M) :=
-    positive_product _ _ (Common.one_le_succ (num 7)) hM1
   have hR₁ : Γ ⊢[PRAAx] le (scheduledRadius (pw M e) N) R := le_trans (le_add_right _ _) hR
   have hR₂ : Γ ⊢[PRAAx] le (principalRadius M J) R := le_trans (le_add_left _ _) hR
   have hR2 : Γ ⊢[PRAAx] le two R := le_trans (le_add_left two _) hR₂
-  have hR1 : Γ ⊢[PRAAx] le one R := le_trans Common.one_le_two hR2
-  have cs := character_sum_bounded_disk M A e J k N R z hM h4 he level hN hk hk0 hz hR₁ near
-  have slope := PrincipalRightUniformDerivative.scheduled_derivative_bounded M J
-    (reportStage M J u) z hM1 (inner_disk J z R hz hR2 near)
-  have inv := inverse_bound _ one (two*poleDenominator M) (le_refl one)
-    (positive_product _ _ Common.one_le_two hB) (principal_lower M J u R z hM1 hz hR₂ near)
-  have pq := bounded_product_one (bounded_negative _ _ one (le_refl one) slope) inv
-  have hx : Γ ⊢[PRAAx] bounded x one one := bounded_radius_mono_den (le_refl one) hR1 near
-  have total := bounded_sum_one qone_bounded (bounded_product_one hx (bounded_sum_one cs pq))
-  exact bound_congr (newman_function_shape M e J k (reportStage M J u) z).eqSymm
-    (by unfold diskCap; ipra_ring) (.eqRefl _) total
+  bound_congr (newman_function_shape M e J k (reportStage M J u) z).eqSymm
+    (by unfold diskCap; ipra_ring) (.eqRefl _)
+    (bounded_sum_one qone_bounded
+      (bounded_product_one
+        (bounded_radius_mono_den (le_refl one) (le_trans Common.one_le_two hR2) near)
+        (bounded_sum_one
+          (character_sum_bounded_disk M A e J k N R z hM h4 he level hN hk hk0 hz hR₁ near)
+          (bounded_product_one
+            (bounded_negative _ _ one (le_refl one)
+              (PrincipalRightUniformDerivative.scheduled_derivative_bounded M J
+                (reportStage M J u) z hM1 (inner_disk J z R hz hR2 near)))
+            (inverse_bound _ one (two*poleDenominator M) (le_refl one)
+              (positive_product _ _ Common.one_le_two
+                (positive_product _ _ (Common.one_le_succ (num 7)) hM1))
+              (principal_lower M J u R z hM1 hz hR₂ near))))))
 
 /-- **The model on the disk.** The bound does not depend on the stages or on the cap `K`. -/
 theorem newman_model_bounded (M A e J k u N R K z : PTm n)
@@ -168,11 +164,11 @@ theorem newman_model_bounded (M A e J k u N R K z : PTm n)
     (hR : Γ ⊢[PRAAx] le (scheduledRadius (pw M e) N+principalRadius M J) R)
     (near : Γ ⊢[PRAAx] distanceBounded z (centeredVertex J one zero one zero) one R) :
     Γ ⊢[PRAAx] bounded (evaluate (newmanModel M e J k (reportStage M J u) K) z)
-      (diskCap M e J N+(one+diskCap M e J N)) one := by
-  have err := newman_model_error M A e J k u N R K z hM h4 he level hN hk hk0 hz hR near
-  have close := distance_radius_mono_den (le_refl one) (unit_positive (succ K))
-    (distance_symmetric _ _ _ _ (unit_positive (succ K)) err)
-  exact norm_from_distance_same (le_refl one) close
+      (diskCap M e J N+(one+diskCap M e J N)) one :=
+  norm_from_distance_same (le_refl one)
+    (distance_radius_mono_den (le_refl one) (unit_positive (succ K))
+      (distance_symmetric _ _ _ _ (unit_positive (succ K))
+        (newman_model_error M A e J k u N R K z hM h4 he level hN hk hk0 hz hR near)))
     (newman_function_bounded_disk M A e J k u N R z hM h4 he level hN hk hk0 hz hR near)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerModelBound

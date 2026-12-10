@@ -52,56 +52,47 @@ private theorem same_euler_prefix (C d : PTm n) :
     Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift d) ⟶
       entry (Syn.shift (derivativeTable C d)) (var 0) ≐ entry (Syn.shift (euler C d)) (var 0)) := by
   ipra_enter [live]
-  let sh (x : PTm n) := Syn.shift x
-  let i : PTm (n+1) := var 0
-  let Δ := lt i (sh d) :: Γ.map Fm.shift
-  have same := (derivative_table_entry (sh C) (sh d) i live).eqTrans
-    (euler_lookup (sh C) (sh d) i (le_of_lt live)).eqSymm
-  simpa only [Δ,sh,i,Syn.shift,subst_derivativeTable,
-    GaussianRationalEulerCoefficients.subst_euler] using same
+  simpa only [Syn.shift, subst_derivativeTable, GaussianRationalEulerCoefficients.subst_euler] using
+    (derivative_table_entry (Syn.shift C) (Syn.shift d) (var 0) live).eqTrans
+      (euler_lookup (Syn.shift C) (Syn.shift d) (var 0) (le_of_lt live)).eqSymm
 
 private theorem positive_degree (C d z : PTm n)
     (hC : Γ ⊢[PRAAx] length C ≐ succ d) (hd : Γ ⊢[PRAAx] le one d) :
     Γ ⊢[PRAAx] evaluate (derivativeTable C d) z ≐
-      GaussianRationalHornerDerivative.evaluate C z := by
+      GaussianRationalHornerDerivative.evaluate C z :=
   let j := pred d
   let Q := quotient C z d
   have pos : Γ ⊢[PRAAx] d ≐ succ j := Common.pos_of_one_le hd
   have hj : Γ ⊢[PRAAx] lt j d := lt_congr (.eqRefl _) pos.eqSymm (le_refl _)
-  have eL : Γ ⊢[PRAAx] evaluate (derivativeTable C d) z ≐ horner (euler C d) z d :=
-    (congrAp3 hornerF (derivative_table_length C d) (.eqRefl _) (.eqRefl _)).eqTrans
-      (GaussianRationalHorner.horner_congr_entries _ _ z d d (same_euler_prefix C d) (le_refl _))
-  have w : Γ ⊢[PRAAx] monus d j ≐ one := (congrMonus pos (.eqRefl j)).eqTrans (by
-    exact (congrMonus (by ipra_ring : Γ ⊢[PRAAx] succ j ≐ j+one) (.eqRefl _)).eqTrans
-      (add_monus' _ _))
-  have h : Γ ⊢[PRAAx] natScale (monus d j) (horner C z (succ j)) ≐ horner C z (succ j) :=
-    (natScale_congr w (.eqRefl _)).eqTrans (natScale_one_canonical _ (horner_canonical _ _ _))
-  have lhs : Γ ⊢[PRAAx]
-      horner (euler C d) z d ≐ qadd (horner C z (succ j)) (qmul (horner Q z j) z) :=
-    (congrAp3 hornerF pos (.eqRefl _) (.eqRefl _)).eqTrans
+  ((congrAp3 hornerF (derivative_table_length C d) (.eqRefl _) (.eqRefl _)).eqTrans
+    (GaussianRationalHorner.horner_congr_entries _ _ z d d (same_euler_prefix C d) (le_refl _))).eqTrans
+    (((congrAp3 hornerF pos (.eqRefl _) (.eqRefl _)).eqTrans
       ((GaussianRationalPolynomialEulerSlope.horner_prefix C d z j (le_of_lt hj)).eqTrans
-        (qadd_congr h (.eqRefl _)))
-  have rhs : Γ ⊢[PRAAx] evaluate Q z ≐ qadd (qmul (horner Q z j) z) (horner C z (succ j)) :=
-    (congrAp3 hornerF ((quotient_length C z d).eqTrans pos) (.eqRefl _) (.eqRefl _)).eqTrans
-      ((horner_succ Q z j).eqTrans (qadd_congr (.eqRefl _) (quotient_lookup C z d j hj)))
-  exact eL.eqTrans (lhs.eqTrans ((GaussianRationalLinearProduct.qadd_commutative _ _).eqTrans
-    (rhs.eqSymm.eqTrans (derivative_eq_quotient_at_base C z d hC).eqSymm)))
+        (qadd_congr
+          ((natScale_congr
+            ((congrMonus pos (.eqRefl j)).eqTrans
+              ((congrMonus (by ipra_ring : Γ ⊢[PRAAx] succ j ≐ j+one) (.eqRefl _)).eqTrans
+                (add_monus' _ _)))
+            (.eqRefl _)).eqTrans (natScale_one_canonical _ (horner_canonical _ _ _)))
+          (.eqRefl _)))).eqTrans
+      ((GaussianRationalLinearProduct.qadd_commutative _ _).eqTrans
+        (((congrAp3 hornerF ((quotient_length C z d).eqTrans pos) (.eqRefl _) (.eqRefl _)).eqTrans
+          ((horner_succ Q z j).eqTrans
+            (qadd_congr (.eqRefl _) (quotient_lookup C z d j hj)))).eqSymm.eqTrans
+          (derivative_eq_quotient_at_base C z d hC).eqSymm)))
 
 /-- **The value of the derivative table.** For a table `C` of length `d+1`, the Horner value of
 `derivativeTable C d` at `z` is the Horner derivative of `C` at `z`. -/
 theorem derivative_table_evaluation (C d z : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ succ d) :
     Γ ⊢[PRAAx] evaluate (derivativeTable C d) z ≐
-      GaussianRationalHornerDerivative.evaluate C z := by
-  refine .orE (zero_or_succ d) ?_ ?_
-  · have h0 : (d ≐ zero)::Γ ⊢[PRAAx] d ≐ zero := Prf.hyp0
-    have left : (d ≐ zero)::Γ ⊢[PRAAx] evaluate (derivativeTable C d) z ≐ qzero :=
-      (congrAp3 hornerF ((derivative_table_length C d).eqTrans h0) (.eqRefl _) (.eqRefl _)).eqTrans
-        (horner_zero _ z)
-    have right : (d ≐ zero)::Γ ⊢[PRAAx] GaussianRationalHornerDerivative.evaluate C z ≐ qzero :=
-      GaussianRationalHornerDerivative.evaluate_constant C z (hC.wk.eqTrans (congrSucc h0))
-    exact left.eqTrans right.eqSymm
-  · have hs : (d ≐ succ (pred d))::Γ ⊢[PRAAx] d ≐ succ (pred d) := Prf.hyp0
-    exact positive_degree C d z hC.wk
-      (le_congr (.eqRefl _) hs.eqSymm (Common.one_le_succ (pred d)))
+      GaussianRationalHornerDerivative.evaluate C z :=
+  .orE (zero_or_succ d)
+    (((congrAp3 hornerF ((derivative_table_length C d).eqTrans Prf.hyp0) (.eqRefl _) (.eqRefl _)).eqTrans
+      (horner_zero _ z)).eqTrans
+      (GaussianRationalHornerDerivative.evaluate_constant C z
+        (hC.wk.eqTrans (congrSucc Prf.hyp0))).eqSymm)
+    (positive_degree C d z hC.wk
+      (le_congr (.eqRefl _) (Prf.hyp0 : ((d ≐ succ (pred d))::Γ) ⊢[PRAAx] _).eqSymm
+        (Common.one_le_succ (pred d))))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerModelDerivative
