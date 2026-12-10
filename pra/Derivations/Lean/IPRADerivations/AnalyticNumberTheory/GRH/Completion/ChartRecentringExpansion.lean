@@ -102,13 +102,9 @@ theorem row_scaled_entry (weight argument : PTm 2) (e M y v i : PTm n) :
 theorem row_scaled (weight argument : PTm 2) (e L M y v : PTm n) :
     Γ ⊢[PRAAx] qmul (column (matrix weight argument) e M y) (row chartMatrix e L v) ≐
       row (expansionMatrix weight argument) e L (expansionData M y v) := by
-  have entries : Γ ⊢[PRAAx] termsEqual (multiplyBody (rowBody chartMatrix)) (rowBody (expansionMatrix weight argument)) L
-      (pairT (column (matrix weight argument) e M y) (pairT e v)) (pairT e (expansionData M y v)) := by
-    unfold termsEqual
-    ipra_enter [hi] using [subst_pairT,subst_column,subst_expansionData,Syn.subst_shift,Syn.shift_subst]
-    exact row_scaled_entry weight argument _ _ _ _ (var 0)
-  exact (sum_multiply (rowBody chartMatrix) _ L (pairT e v)).eqSymm.eqTrans
-    (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ entries)
+  ipra_qsum_congr [hi]
+  rw [chart_matrix_at]
+  exact (expansion_at weight argument _ (var 0) _ _ _).eqSymm
 
 theorem evaluate_entry (weight argument : PTm 2) (M d y v e : PTm n) (he : Γ ⊢[PRAAx] lt e (succ d)) :
     Γ ⊢[PRAAx] inst2 GaussianRationalPowerExpansion.termBody e
@@ -155,14 +151,10 @@ theorem column_factor_entry (weight argument : PTm 2) (i M y v e : PTm n) :
 theorem column_factor (weight argument : PTm 2) (i N M y v : PTm n) :
     Γ ⊢[PRAAx] column (expansionMatrix weight argument) i N (expansionData M y v) ≐
       qmul (power v i) (column (weightMatrix weight argument) i N (pairT M y)) := by
-  have entries : Γ ⊢[PRAAx] termsEqual (columnBody (expansionMatrix weight argument))
-      (multiplyBody (columnBody (weightMatrix weight argument))) N (pairT i (expansionData M y v))
-      (pairT (power v i) (pairT i (pairT M y))) := by
-    unfold termsEqual
-    ipra_enter [he] using [subst_pairT,subst_expansionData,subst_power,Syn.subst_shift,Syn.shift_subst]
-    exact column_factor_entry weight argument _ _ _ _ (var 0)
-  exact (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ entries).eqTrans
-    (sum_multiply (columnBody (weightMatrix weight argument)) (power v i) N (pairT i (pairT M y)))
+  ipra_qsum_congr [he]
+  exact (expansion_at weight argument (var 0) _ _ _ _).eqTrans
+    (((qmul_associative _ _ _).eqSymm.eqTrans (qmul_commutative _ _)).eqTrans
+      (qmul_congr (.eqRefl _) (weight_at weight argument (var 0) _ _ _).eqSymm))
 
 theorem below_entry (weight argument : PTm 2) (i M y e : PTm n) (he : Γ ⊢[PRAAx] lt e i) :
     Γ ⊢[PRAAx] inst3 (weightMatrix weight argument) e (fstT (pairT i (pairT M y))) (sndT (pairT i (pairT M y))) ≐
@@ -182,21 +174,15 @@ theorem offset_entry (weight argument : PTm 2) (i M y l : PTm n) :
 /-- `∑_{e ≤ d} c_e P(e,i) = r_i` for `i ≤ d`. -/
 theorem recentred_column (weight argument : PTm 2) (i M d y : PTm n) (hi : Γ ⊢[PRAAx] lt i (succ d)) :
     Γ ⊢[PRAAx] column (weightMatrix weight argument) i (succ d) (pairT M y) ≐ recentred weight argument M d y i := by
-  let K := monus (succ d) i
-  let G := weightMatrix weight argument
-  have low : Γ ⊢[PRAAx] sum (columnBody G) i (pairT i (pairT M y)) ≐ qzero := by
-    refine (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_).eqTrans (zero_body_sum i (pairT M y))
-    unfold termsEqual; ipra_enter [he] using [subst_pairT,Syn.subst_shift,Syn.shift_subst]
-    exact below_entry weight argument _ _ _ (var 0) he
-  have high : Γ ⊢[PRAAx] sum (offB (columnBody G)) K (pairT i (pairT i (pairT M y))) ≐
-      recentred weight argument M d y i := by
-    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
-    unfold termsEqual; ipra_enter [hl] using [subst_pairT,subst_recentredData,Syn.subst_shift,Syn.shift_subst]
-    exact offset_entry weight argument _ _ _ (var 0)
-  exact (GaussianRationalFiniteSum.sum_index_congr _
-    (eq_add_of_le (le_trans (Common.le_of_lt_succ hi) (le_succ_self d))) (.eqRefl _)).eqTrans
-    ((GaussianRationalMatrixFiniteSums.sum_split _ i K _).eqTrans ((qadd_congr low high).eqTrans
-      (qzero_add _ (sum_canonical _ _ _))))
+  have head : Γ ⊢[PRAAx] column (weightMatrix weight argument) i (succ d) (pairT M y) ≐
+      sum (offB (columnBody (weightMatrix weight argument))) (monus (succ d) i) (pairT i (pairT i (pairT M y))) := by
+    ipra_qsum_cut from (eq_add_of_le (le_trans (Common.le_of_lt_succ hi) (le_succ_self d))) [he]
+    exact (weight_at weight argument (var 0) _ _ _).eqTrans
+      ((qmul_congr (.eqRefl _) (chart_weight_above (var 0) _ he)).eqTrans
+        (GaussianRationalSyntheticDivision.qmul_zero_right _))
+  refine head.eqTrans ?_
+  ipra_qsum_congr [hl] using [recentred]
+  exact (weight_at weight argument _ _ _ _).eqTrans (recentred_body_at weight argument _ _ _ (var 0)).eqSymm
 
 theorem tail_term_congr (weight argument : PTm 2) (M d y v : PTm n) {i j : PTm n} (h : Γ ⊢[PRAAx] i ≐ j) :
     Γ ⊢[PRAAx] tailTerm weight argument M d y v i ≐ tailTerm weight argument M d y v j := by

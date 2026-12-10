@@ -188,14 +188,11 @@ theorem chart_zero_entry (e v l : PTm n) :
 /-- `z^e = ∑_{i < L} P(e,i) v^i` for every `L > e`. -/
 theorem chart_power (e L v : PTm n) (hL : Γ ⊢[PRAAx] le (succ e) L) :
     Γ ⊢[PRAAx] power (chartPoint v) e ≐ row chartMatrix e L v := by
-  let K := monus L (succ e)
-  have tail : Γ ⊢[PRAAx] sum (offB (rowBody chartMatrix)) K (pairT (succ e) (pairT e v)) ≐ qzero := by
-    refine (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_).eqTrans (zero_body_sum K v)
-    unfold termsEqual; ipra_enter [hl] using [subst_pairT,Syn.subst_shift,Syn.shift_subst]
-    exact chart_zero_entry _ _ (var 0)
-  have split := GaussianRationalMatrixFiniteSums.sum_split (Γ := Γ) (rowBody chartMatrix) (succ e) K (pairT e v)
-  exact (chart_power_exact e v).eqTrans ((GaussianRationalFiniteSum.sum_index_congr _ (eq_add_of_le hL) (.eqRefl _)).eqTrans
-    (split.eqTrans ((qadd_congr (.eqRefl _) tail).eqTrans (qadd_zero_right _ (sum_canonical _ _ _))))).eqSymm
+  refine (chart_power_exact e v).eqTrans (Prf.eqSymm ?_)
+  ipra_qsum_cut from hL [hl]
+  rw [chart_matrix_at]
+  exact (qmul_congr (chart_weight_above _ _ (le_add_right _ _)) (.eqRefl _)).eqTrans
+    (GaussianRationalSyntheticDivision.qmul_zero_left _)
 
 #print axioms chart_power_exact
 #print axioms chart_power

@@ -124,6 +124,14 @@ def atStages (T : PTm n) (φ : Fm PTm (n+1+1)) : Fm PTm n :=
 def onSchedule (T : PTm n) (φ : Fm PTm (n+1)) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift T) ⟶ φ)
 
+/-- The backward-scheduled demand at stage `t + 1 = succ (var 0)` below `T`. -/
+abbrev scheduledDemand (cap : PTm 2) (extra : PTm 3) (T K x : PTm n) : PTm (n+1) :=
+  horizon (demand cap extra) (Syn.shift T) (Syn.shift K) (succ (var 0)) (Syn.shift x)
+
+/-- The backward-scheduled initial demand at stage `0`. -/
+abbrev initialDemand (cap : PTm 2) (extra : PTm 3) (T P x : PTm n) : PTm n :=
+  horizon (demand cap extra) T P zero x
+
 /-! ### One stage -/
 
 /-- The stage inputs of the actual quadrature on the concrete schedule, from the density inputs,
@@ -174,7 +182,7 @@ theorem continuation_all_demands (g : Grid) (cap : PTm 2) (extra G : PTm 3) (T K
     (guards : Γ ⊢[PRAAx] atStages T
       (gridGuards g (num 32*tail cap (var 1) (var 0) (Syn.shift (Syn.shift x))) (var 1) (Syn.shift (Syn.shift x))))
     (base : Γ ⊢[PRAAx] stageObservation (weightBody g) (argumentBody g) (windowProgram g cap) degreeProgram G zero
-      (horizon (demand cap extra) T K zero x) x) :
+      (initialDemand cap extra T K x) x) :
     Γ ⊢[PRAAx] stageObservation (weightBody g) (argumentBody g) (windowProgram g cap) degreeProgram G T K x :=
   actual_continuation_iteration g (windowProgram g cap) degreeProgram G (capProgram cap) (demand cap extra) T K x
     (stage_inputs_of_schedule g cap extra G T x density germs overlap guards) base
@@ -183,19 +191,13 @@ theorem continuation_all_demands (g : Grid) (cap : PTm 2) (extra G : PTm 3) (T K
 at the demand `horizon D T K (t+1) x`. -/
 theorem scheduled_inputs_of_schedule (g : Grid) (cap : PTm 2) (extra G : PTm 3) (T K x : PTm n)
     (density : Γ ⊢[PRAAx] onSchedule T
-      (densityInputs g (windowProgram g cap) (demand cap extra) (var 0)
-        (horizon (demand cap extra) (Syn.shift T) (Syn.shift K) (succ (var 0)) (Syn.shift x)) (Syn.shift x)))
+      (densityInputs g (windowProgram g cap) (demand cap extra) (var 0) (scheduledDemand cap extra T K x) (Syn.shift x)))
     (germs : Γ ⊢[PRAAx] onSchedule T
-      (germInputs degreeProgram G (capProgram cap) (demand cap extra) (var 0)
-        (horizon (demand cap extra) (Syn.shift T) (Syn.shift K) (succ (var 0)) (Syn.shift x)) (Syn.shift x)))
+      (germInputs degreeProgram G (capProgram cap) (demand cap extra) (var 0) (scheduledDemand cap extra T K x) (Syn.shift x)))
     (overlap : Γ ⊢[PRAAx] onSchedule T
-      (quadratureOverlap g (windowProgram g cap) degreeProgram (demand cap extra) (var 0)
-        (horizon (demand cap extra) (Syn.shift T) (Syn.shift K) (succ (var 0)) (Syn.shift x)) (Syn.shift x)))
+      (quadratureOverlap g (windowProgram g cap) degreeProgram (demand cap extra) (var 0) (scheduledDemand cap extra T K x) (Syn.shift x)))
     (guards : Γ ⊢[PRAAx] onSchedule T
-      (gridGuards g
-        (num 32*tail cap (var 0)
-          (horizon (demand cap extra) (Syn.shift T) (Syn.shift K) (succ (var 0)) (Syn.shift x)) (Syn.shift x))
-        (var 0) (Syn.shift x))) :
+      (gridGuards g (num 32*tail cap (var 0) (scheduledDemand cap extra T K x) (Syn.shift x)) (var 0) (Syn.shift x))) :
     Γ ⊢[PRAAx] scheduledStageInputs g (windowProgram g cap) degreeProgram G (capProgram cap) (demand cap extra)
       T K x :=
   .allI (.impI
@@ -210,21 +212,15 @@ schedule and the observation at the stage zero at the backward-computed demand, 
 the stage `T` at the demand `K`. -/
 theorem concrete_continuation (g : Grid) (cap : PTm 2) (extra G : PTm 3) (T K x : PTm n)
     (density : Γ ⊢[PRAAx] onSchedule T
-      (densityInputs g (windowProgram g cap) (demand cap extra) (var 0)
-        (horizon (demand cap extra) (Syn.shift T) (Syn.shift K) (succ (var 0)) (Syn.shift x)) (Syn.shift x)))
+      (densityInputs g (windowProgram g cap) (demand cap extra) (var 0) (scheduledDemand cap extra T K x) (Syn.shift x)))
     (germs : Γ ⊢[PRAAx] onSchedule T
-      (germInputs degreeProgram G (capProgram cap) (demand cap extra) (var 0)
-        (horizon (demand cap extra) (Syn.shift T) (Syn.shift K) (succ (var 0)) (Syn.shift x)) (Syn.shift x)))
+      (germInputs degreeProgram G (capProgram cap) (demand cap extra) (var 0) (scheduledDemand cap extra T K x) (Syn.shift x)))
     (overlap : Γ ⊢[PRAAx] onSchedule T
-      (quadratureOverlap g (windowProgram g cap) degreeProgram (demand cap extra) (var 0)
-        (horizon (demand cap extra) (Syn.shift T) (Syn.shift K) (succ (var 0)) (Syn.shift x)) (Syn.shift x)))
+      (quadratureOverlap g (windowProgram g cap) degreeProgram (demand cap extra) (var 0) (scheduledDemand cap extra T K x) (Syn.shift x)))
     (guards : Γ ⊢[PRAAx] onSchedule T
-      (gridGuards g
-        (num 32*tail cap (var 0)
-          (horizon (demand cap extra) (Syn.shift T) (Syn.shift K) (succ (var 0)) (Syn.shift x)) (Syn.shift x))
-        (var 0) (Syn.shift x)))
+      (gridGuards g (num 32*tail cap (var 0) (scheduledDemand cap extra T K x) (Syn.shift x)) (var 0) (Syn.shift x)))
     (base : Γ ⊢[PRAAx] stageObservation (weightBody g) (argumentBody g) (windowProgram g cap) degreeProgram G zero
-      (horizon (demand cap extra) T K zero x) x) :
+      (initialDemand cap extra T K x) x) :
     Γ ⊢[PRAAx] stageObservation (weightBody g) (argumentBody g) (windowProgram g cap) degreeProgram G T K x :=
   scheduled_continuation_iteration g (windowProgram g cap) degreeProgram G (capProgram cap) (demand cap extra) T K x
     (scheduled_inputs_of_schedule g cap extra G T K x density germs overlap guards) base
@@ -237,25 +233,19 @@ phase-modulated quadrature of the window of the stage `T` derive every formula. 
 theorem concrete_pole_contradiction (g : Grid) (phase cap : PTm 2) (extra G : PTm 3)
     (T P x B : PTm n) (φ : Fm PTm n)
     (density : Γ ⊢[PRAAx] onSchedule T
-      (densityInputs g (windowProgram g cap) (demand cap extra) (var 0)
-        (horizon (demand cap extra) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x)))
+      (densityInputs g (windowProgram g cap) (demand cap extra) (var 0) (scheduledDemand cap extra T P x) (Syn.shift x)))
     (germs : Γ ⊢[PRAAx] onSchedule T
-      (germInputs degreeProgram G (capProgram cap) (demand cap extra) (var 0)
-        (horizon (demand cap extra) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x)))
+      (germInputs degreeProgram G (capProgram cap) (demand cap extra) (var 0) (scheduledDemand cap extra T P x) (Syn.shift x)))
     (overlap : Γ ⊢[PRAAx] onSchedule T
-      (quadratureOverlap g (windowProgram g cap) degreeProgram (demand cap extra) (var 0)
-        (horizon (demand cap extra) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x)))
+      (quadratureOverlap g (windowProgram g cap) degreeProgram (demand cap extra) (var 0) (scheduledDemand cap extra T P x) (Syn.shift x)))
     (guards : Γ ⊢[PRAAx] onSchedule T
-      (gridGuards g
-        (num 32*tail cap (var 0)
-          (horizon (demand cap extra) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x))
-        (var 0) (Syn.shift x)))
-    (hC₀ : Γ ⊢[PRAAx] length (inst3 G zero (horizon (demand cap extra) T P zero x) x) ≐
-      succ (inst3 degreeProgram zero (horizon (demand cap extra) T P zero x) x))
+      (gridGuards g (num 32*tail cap (var 0) (scheduledDemand cap extra T P x) (Syn.shift x)) (var 0) (Syn.shift x)))
+    (hC₀ : Γ ⊢[PRAAx] length (inst3 G zero (initialDemand cap extra T P x) x) ≐
+      succ (inst3 degreeProgram zero (initialDemand cap extra T P x) x))
     (initial : Γ ⊢[PRAAx] innerAgreement
-      (buffer (weightBody g) (argumentBody g) (inst3 degreeProgram zero (horizon (demand cap extra) T P zero x) x)
-        (inst3 (windowProgram g cap) zero (horizon (demand cap extra) T P zero x) x) (pairT zero x))
-      (inst3 G zero (horizon (demand cap extra) T P zero x) x) (horizon (demand cap extra) T P zero x))
+      (buffer (weightBody g) (argumentBody g) (inst3 degreeProgram zero (initialDemand cap extra T P x) x)
+        (inst3 (windowProgram g cap) zero (initialDemand cap extra T P x) x) (pairT zero x))
+      (inst3 G zero (initialDemand cap extra T P x) x) (initialDemand cap extra T P x))
     (hs : Γ ⊢[PRAAx] sourceReady g (pairT T x))
     (hn : Γ ⊢[PRAAx] nearRows g (inst3 (windowProgram g cap) T P x) (pairT T x))
     (hC : Γ ⊢[PRAAx] length (inst3 G T P x) ≐ succ (inst3 degreeProgram T P x))
