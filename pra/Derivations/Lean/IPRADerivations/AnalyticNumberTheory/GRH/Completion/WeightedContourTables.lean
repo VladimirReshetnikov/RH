@@ -125,18 +125,14 @@ theorem weight_table_length (f r0 : PTm n) :
     Γ ⊢[PRAAx] length (weightTable f r0) ≐ succ (one+one) :=
   product_table_length _ _ one one
 
-private theorem weight_core (f r0 z : PTm n) :
-    Γ ⊢[PRAAx] qmul (qadd (qmul (qmul f qone) z) (qnegative (qmul f r0)))
-        (qadd (qmul qone z) (qnegative (qadd r0 qone))) ≐
-      qmul f (qmul (qsub z r0) (qsub (qsub z r0) qone)) := by ipra_gauss_eq
-
 /-- **The value of the weight table**: `f·s·(s − 1)` at `s = z − r0`. -/
 theorem weight_table_evaluation (f r0 z : PTm n) :
     Γ ⊢[PRAAx] evaluate (weightTable f r0) z ≐ weight f (chartPoint r0 z) := by
   unfold weightTable weight chartPoint chartOne
-  exact (product_table_evaluation _ _ one one z (linear_length _ _) (linear_length _ _)).eqTrans
+  refine (product_table_evaluation _ _ one one z (linear_length _ _) (linear_length _ _)).eqTrans
     ((qmul_congr (linear_evaluation _ _ z (qmul_canonical _ _) (qnegative_canonical _))
-      (linear_evaluation _ _ z qone_canonical (qnegative_canonical _))).eqTrans (weight_core f r0 z))
+      (linear_evaluation _ _ z qone_canonical (qnegative_canonical _))).eqTrans ?_)
+  ipra_gauss_eq
 
 /-- The weight table has canonical coefficients. -/
 theorem weight_table_canonical (f r0 J : PTm n) :
@@ -187,20 +183,14 @@ theorem poly_table_length (K rb κ f r0 : PTm n) :
     Γ ⊢[PRAAx] length (polyTable K rb κ f r0) ≐ succ one :=
   linear_length _ _
 
-private theorem poly_core (K rb κ f r0 z : PTm n) :
-    Γ ⊢[PRAAx] qadd (qmul (qmul f (qadd κ K)) z)
-        (qadd qone (qmul f (qsub (qmul K (qsub rb (qadd r0 (qadd r0 qone)))) (qmul κ r0)))) ≐
-      qadd (qadd qone (qmul f (qmul κ (qsub z r0))))
-        (qmul (qmul f K) (qsub (qadd (qsub z r0) (qsub rb r0)) qone)) := by ipra_gauss_eq
-
 /-- **The value of the polynomial table**: `1 + f·(κ·s) + (f·K)·(s + β − 1)` at `s = z − r0`,
 `β = rb − r0`. -/
 theorem poly_table_evaluation (K rb κ f r0 z : PTm n) :
     Γ ⊢[PRAAx] evaluate (polyTable K rb κ f r0) z ≐
       polyValue K (chartPole r0 rb) κ f (chartPoint r0 z) := by
   unfold polyTable polySlope polyConstant polyValue chartPole chartPoint chartOne
-  exact (linear_evaluation _ _ z (qmul_canonical _ _) (qadd_canonical _ _)).eqTrans
-    (poly_core K rb κ f r0 z)
+  refine (linear_evaluation _ _ z (qmul_canonical _ _) (qadd_canonical _ _)).eqTrans ?_
+  ipra_gauss_eq
 
 /-- The polynomial table has canonical coefficients. -/
 theorem poly_table_canonical (K rb κ f r0 J : PTm n) :

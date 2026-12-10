@@ -57,18 +57,15 @@ theorem exterior_pole_small (H Q N J S L U Rheight r G c B D T A : PTm n)
     (miss : Γ ⊢[PRAAx] crossingBit J S L U r ≐ zero)
     (hA : Γ ⊢[PRAAx] A ≐ G*rawDen r) :
     Γ ⊢[PRAAx] bounded (rectangle horizontalF verticalF (leftOn A L) zero
-      (data J (A*S) (A*U) r c) (widthOn A S L) (heightOn A U)) one T := by
-  have eS : Γ ⊢[PRAAx] G*(S*rawDen r) ≐ A*S :=
-    ((congrMul hA (.eqRefl S)).eqTrans (by ipra_ring)).eqSymm
-  have eL : Γ ⊢[PRAAx] G*(L*rawDen r) ≐ A*L :=
-    ((congrMul hA (.eqRefl L)).eqTrans (by ipra_ring)).eqSymm
-  have eU : Γ ⊢[PRAAx] G*(U*rawDen r) ≐ A*U :=
-    ((congrMul hA (.eqRefl U)).eqTrans (by ipra_ring)).eqSymm
-  have e := rectangle_congr (Γ := Γ) horizontalF verticalF eL (.eqRefl zero)
-    (Common.congrPairT (Common.congrPairT (.eqRefl J) eS)
-      (Common.congrPairT eU (.eqRefl (pairT r c))))
-    (congrMonus (congrMul (.eqRefl two) eS) eL) (congrMul (.eqRefl two) eU)
-  exact bounded_of_distance_zero hT (distance_congr e (.eqRefl _) (.eqRefl _) (.eqRefl _)
+      (data J (A*S) (A*U) r c) (widthOn A S L) (heightOn A U)) one T :=
+  let eqM (x : PTm n) : Γ ⊢[PRAAx] G*(x*rawDen r) ≐ A*x :=
+    ((congrMul hA (.eqRefl x)).eqTrans (by ipra_ring)).eqSymm
+  bounded_of_distance_zero hT (distance_congr
+    (rectangle_congr horizontalF verticalF (eqM L) (.eqRefl zero)
+      (Common.congrPairT (Common.congrPairT (.eqRefl J) (eqM S))
+        (Common.congrPairT (eqM U) (.eqRefl (pairT r c))))
+      (congrMonus (congrMul (.eqRefl two) (eqM S)) (eqM L)) (congrMul (.eqRefl two) (eqM U)))
+    (.eqRefl _) (.eqRefl _) (.eqRefl _)
     (exterior_box_tolerance H Q N J S L U Rheight r G c B D T hS hG hL hU hH hQ hD hc hT hN hM
       miss))
 

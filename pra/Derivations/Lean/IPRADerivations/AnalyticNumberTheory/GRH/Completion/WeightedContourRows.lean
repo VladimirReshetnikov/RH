@@ -103,9 +103,8 @@ private theorem row_core (p T Q c u : PTm n) :
 /-- The horizontal sample of the weighted window. -/
 theorem window_horizontal_at (Pw d K rb κ f r0 J S U x j : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
     Γ ⊢[PRAAx] ap3 windowH x j (windowDatum Pw d K rb κ f r0 J S U) ≐
-      qmul (horizontalStep S) (windowValue Pw d K rb κ f r0 (centered J x S j U)) := by
-  unfold windowDatum windowValue
-  exact (difference_at (differenceF tableH tableH) poleH x j _ _).eqTrans
+      qmul (horizontalStep S) (windowValue Pw d K rb κ f r0 (centered J x S j U)) :=
+  (difference_at (differenceF tableH tableH) poleH x j _ _).eqTrans
     ((qsub_congr ((difference_at tableH tableH x j _ _).eqTrans
         (qsub_congr (table_h _ J S U x j hS) (table_h _ J S U x j hS)))
       (RetainedInteriorWeightedPole.horizontal_at x j J S U rb (residue K rb f r0))).eqTrans
@@ -114,9 +113,8 @@ theorem window_horizontal_at (Pw d K rb κ f r0 J S U x j : PTm n) (hS : Γ ⊢[
 /-- The vertical sample of the weighted window: the ordinate index is the first argument. -/
 theorem window_vertical_at (Pw d K rb κ f r0 J S U x j : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
     Γ ⊢[PRAAx] ap3 windowV j x (windowDatum Pw d K rb κ f r0 J S U) ≐
-      qmul (contourStep S) (windowValue Pw d K rb κ f r0 (centered J x S j U)) := by
-  unfold windowDatum windowValue
-  exact (difference_at (differenceF tableV tableV) poleV j x _ _).eqTrans
+      qmul (contourStep S) (windowValue Pw d K rb κ f r0 (centered J x S j U)) :=
+  (difference_at (differenceF tableV tableV) poleV j x _ _).eqTrans
     ((qsub_congr ((difference_at tableV tableV j x _ _).eqTrans
         (qsub_congr (table_v _ J S U x j hS) (table_v _ J S U x j hS)))
       (RetainedInteriorWeightedPole.vertical_at x j J S U rb (residue K rb f r0))).eqTrans
@@ -134,9 +132,8 @@ theorem window_rectangle_bounded (Pw d K rb κ f r0 J S U l W H e₂ e₃ T : PT
     (b3 : Γ ⊢[PRAAx] bounded
       (rectangle poleH poleV l zero (data J S U rb (residue K rb f r0)) W H) one T) :
     Γ ⊢[PRAAx] bounded
-      (rectangle windowH windowV l zero (windowDatum Pw d K rb κ f r0 J S U) W H) (e₂+e₃+one) T := by
-  unfold windowDatum
-  exact bound_congr ((rectangle_difference (differenceF tableH tableH) (differenceF tableV tableV)
+      (rectangle windowH windowV l zero (windowDatum Pw d K rb κ f r0 J S U) W H) (e₂+e₃+one) T :=
+  bound_congr ((rectangle_difference (differenceF tableH tableH) (differenceF tableV tableV)
       poleH poleV l zero _ _ W H).eqTrans
       (qsub_congr (rectangle_difference tableH tableV tableH tableV l zero _ _ W H)
         (.eqRefl _))).eqSymm (.eqRefl _) (.eqRefl _)

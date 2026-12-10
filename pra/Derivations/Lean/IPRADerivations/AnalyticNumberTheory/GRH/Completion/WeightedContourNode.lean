@@ -104,16 +104,6 @@ theorem reciprocal_congr {q r : PTm n} (e : Γ ⊢[PRAAx] q ≐ r) :
     Γ ⊢[PRAAx] reciprocal q ≐ reciprocal r := by
   ipra_congr (reciprocal (var 0) : PTm 1) with [e]
 
-private theorem one_shift (z r0 : PTm n) :
-    Γ ⊢[PRAAx] qsub (qsub z r0) qone ≐ qsub z (qadd r0 qone) := by ipra_gauss_eq
-
-private theorem pole_shift (z r0 rb : PTm n) :
-    Γ ⊢[PRAAx] qsub (qsub z r0) (qsub rb r0) ≐ qsub z rb := by ipra_gauss_eq
-
-private theorem regroup (M X Y C : PTm n) :
-    Γ ⊢[PRAAx] qadd (qadd (qadd M qone) X) (qadd Y C) ≐
-      qadd (qadd M (qadd (qadd qone X) Y)) C := by ipra_gauss_eq
-
 /-- **The weighted reference model in the chart**:
 `weightTable(z)·Ψ(z) = (Σ_u − Σ_t) + polyTable(z) + residue/(z − rb)` at a point with `s ≠ 0`,
 `s ≠ 1`, `s ≠ β`. -/
@@ -125,30 +115,29 @@ theorem chart_weighted_model (K rb κ f r0 Ru Rt z : PTm n)
     Γ ⊢[PRAAx] qmul (evaluate (weightTable f r0) z) (chartModel K rb κ f r0 Ru Rt z) ≐
       qadd (qadd (modelValue Ru Rt z) (evaluate (polyTable K rb κ f r0) z))
         (qmul (residue K rb f r0) (reciprocal (qsub z rb))) := by
-  have e1 := one_shift (Γ := Γ) z r0
-  have eb := pole_shift (Γ := Γ) z r0 rb
-  have hs : Γ ⊢[PRAAx] qmul (qsub z r0) (reciprocal (qsub z r0)) ≐ qone := reciprocal_identity _ h0
-  have h1' : Γ ⊢[PRAAx] qmul (qsub (qsub z r0) qone) (reciprocal (qsub (qsub z r0) qone)) ≐ qone :=
-    reciprocal_identity _ (le_congr (.eqRefl _) (normNumerator_congr e1).eqSymm h1)
-  have hb' : Γ ⊢[PRAAx] qmul (qsub (qsub z r0) (qsub rb r0))
-      (reciprocal (qsub (qsub z r0) (qsub rb r0))) ≐ qone :=
-    reciprocal_identity _ (le_congr (.eqRefl _) (normNumerator_congr eb).eqSymm hb)
-  have wm := weighted_value K (qsub rb r0) κ f (rootSum Ru (length Ru) z)
-    (rootSum Rt (length Rt) z) (qsub z r0) hf hs h1'
-  have pp := pole_part f (qsub z r0) (qsub rb r0) K hb'
+  have e1 : Γ ⊢[PRAAx] qsub (qsub z r0) qone ≐ qsub z (chartOne r0) := by
+    ipra_gauss_eq using [chartOne]
+  have eb : Γ ⊢[PRAAx] qsub (qsub z r0) (qsub rb r0) ≐ qsub z rb := by ipra_gauss_eq
   unfold chartModel residue chartPole chartPoint
-  exact (qmul_congr (weight_table_evaluation f r0 z) (.eqRefl _)).eqTrans
-    (wm.eqTrans ((qadd_congr (.eqRefl _) pp).eqTrans ((regroup _ _ _ _).eqTrans
-      (qadd_congr (qadd_congr (.eqRefl _) (poly_table_evaluation K rb κ f r0 z).eqSymm)
-        (qmul_congr (.eqRefl _) (reciprocal_congr eb))))))
+  refine (qmul_congr (weight_table_evaluation f r0 z) (.eqRefl _)).eqTrans
+    ((weighted_value K (qsub rb r0) κ f (rootSum Ru (length Ru) z)
+        (rootSum Rt (length Rt) z) (qsub z r0) hf (reciprocal_identity _ h0)
+        (reciprocal_identity _ (le_congr (.eqRefl _) (normNumerator_congr e1).eqSymm h1))).eqTrans
+      ((qadd_congr (.eqRefl _) (pole_part f (qsub z r0) (qsub rb r0) K
+        (reciprocal_identity _ (le_congr (.eqRefl _) (normNumerator_congr eb).eqSymm hb)))).eqTrans
+        (Prf.eqTrans ?_ (qadd_congr (qadd_congr (.eqRefl _)
+          (poly_table_evaluation K rb κ f r0 z).eqSymm)
+          (qmul_congr (.eqRefl _) (reciprocal_congr eb))))))
+  unfold modelValue WeightedContourTables.polyValue chartPole chartPoint
+  clear hf h0 h1 hb e1 eb
+  generalize qsub (rootSum Ru (length Ru) z) (rootSum Rt (length Rt) z) = M,
+    qmul f (qmul κ (qsub z r0)) = X,
+    qmul (qmul f K) (qsub (qadd (qsub z r0) (qsub rb r0)) qone) = Y,
+    qmul (qmul (qmul f K) (qmul (qsub rb r0) (qsub (qsub rb r0) qone)))
+      (reciprocal (qsub (qsub z r0) (qsub rb r0))) = C
+  ipra_gauss_eq
 
 /-! ### The distance of the model row from the weighted window -/
-
-private theorem factor_out (W Ψ P : PTm n) :
-    Γ ⊢[PRAAx] qmul W (qsub Ψ P) ≐ qsub (qmul W Ψ) (qmul P W) := by ipra_gauss_eq
-
-private theorem move_terms (M Q C T : PTm n) :
-    Γ ⊢[PRAAx] qsub (qadd (qadd M Q) C) T ≐ qsub M (qsub (qsub T Q) C) := by ipra_gauss_eq
 
 /-- **The model row against the weighted window at one point.** If the window `Pw` is within
 `ε/D` of the model `Ψ` at `z` and the weight is at most `Mw` there, the model row `Σ_u − Σ_t` is
@@ -165,11 +154,15 @@ theorem node_distance (Pw d K rb κ f r0 Ru Rt z Mw ε D : PTm n)
     Γ ⊢[PRAAx] distanceBounded (modelValue Ru Rt z) (windowValue Pw d K rb κ f r0 z) (Mw*ε) D := by
   have E1 := chart_weighted_model K rb κ f r0 Ru Rt z hf h0 h1 hb
   have PW := window_table_evaluation Pw d f r0 z hP
-  have chain := (factor_out (evaluate (weightTable f r0) z) (chartModel K rb κ f r0 Ru Rt z)
-    (evaluate Pw z)).eqTrans ((qsub_congr E1 PW.eqSymm).eqTrans (move_terms _ _ _ _))
-  exact bound_congr chain (.eqRefl _) (one_mul D)
+  refine bound_congr ?_ (.eqRefl _) (one_mul D)
     (bounded_product (evaluate (weightTable f r0) z)
       (qsub (chartModel K rb κ f r0 Ru Rt z) (evaluate Pw z)) Mw one ε D (le_refl _) hD hW h)
+  unfold windowValue; clear hP hf h0 h1 hb hD hW h
+  generalize evaluate (weightTable f r0) z = W, chartModel K rb κ f r0 Ru Rt z = Ψ,
+    evaluate Pw z = P, modelValue Ru Rt z = M, evaluate (polyTable K rb κ f r0) z = Q,
+    qmul (residue K rb f r0) (reciprocal (qsub z rb)) = R,
+    evaluate (windowTable Pw d f r0) z = T at E1 PW ⊢
+  ipra_gauss_eq
 
 #print axioms chart_weighted_model
 #print axioms node_distance

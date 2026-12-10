@@ -147,42 +147,41 @@ theorem reference_contour_contradiction
       Ru Rt Pw zero (leftOn (jointMesh F Ru Rt) L) (heightOn (jointMesh F Ru Rt) U) ε D)
     (perimeter : Γ ⊢[PRAAx] le (((Mw*ε)*(two*(rowCount S L+two*U)))*T) (δ*(D*S)))
     (budget : Γ ⊢[PRAAx] lt (num 5*length Ru+num 5*length Rt+δ+(e₂+e₃+one)) (num 6*T)) :
-    Γ ⊢[PRAAx] φ := by
-  have hA := joint_mesh_positive (Γ := Γ) F Ru Rt hF
-  have hAS : Γ ⊢[PRAAx] le one (jointMesh F Ru Rt*S) := positive_product _ _ hA hS
-  have hcu := common_denominator_positive (Γ := Γ) Ru
-  have hct := common_denominator_positive (Γ := Γ) Rt
-  have b1 := table_rectangle_bounded (windowTable Pw d f r0) (d+(one+one)) Ld (M*Mw) J
-    (leftOn (jointMesh F Ru Rt) L) (jointMesh F Ru Rt*S) (jointMesh F Ru Rt*U) Kb
-    (widthOn (jointMesh F Ru Rt) S L) (heightOn (jointMesh F Ru Rt) U) e₂ T
-    (window_table_length Pw d f r0) hLd
-    (weighted_cap Pw d (weightTable f r0) (one+one) Ld M Mw hP (weight_table_length f r0) capP capW)
-    hAS hT hc hhalf room pay
-  have b2 := table_rectangle_bounded (polyTable K rb κ f r0) one Ld M₃ J
-    (leftOn (jointMesh F Ru Rt) L) (jointMesh F Ru Rt*S) (jointMesh F Ru Rt*U) Kb
-    (widthOn (jointMesh F Ru Rt) S L) (heightOn (jointMesh F Ru Rt) U) e₃ T
-    (poly_table_length K rb κ f r0) hLd capQ hAS hT hc hhalf room payQ
-  have b3 := exterior_pole_small Hb Qb Nb J S L U Rheight rb
-    (G*commonDenominator Rt*commonDenominator Ru) (residue K rb f r0) Bc Dc T (jointMesh F Ru Rt)
-    hS (positive_product _ _ (positive_product _ _ hG hct) hcu) hL hU hHb hQb hDc hres hT hNb
-    (le_trans hMb (le_trans (refinement_ge G _ hct) (refinement_ge _ _ hcu))) miss
-    ((congrMul (congrMul hFG (.eqRefl _)) (.eqRefl _)).eqTrans (by ipra_ring))
-  exact two_list_contradiction J S L U Rheight Ru Rt F H Q N t z T windowH windowV
-    (windowDatum Pw d K rb κ f r0 J (jointMesh F Ru Rt*S) (jointMesh F Ru Rt*U)) (e₂+e₃+one)
-    (Mw*ε) (D*(jointMesh F Ru Rt*S)) δ φ hS hL hU hF hT offU offT capsU capsT hN hM hm hp differ
+    Γ ⊢[PRAAx] φ :=
+  let A := jointMesh F Ru Rt
+  let hA := joint_mesh_positive (Γ := Γ) F Ru Rt hF
+  let hAS : Γ ⊢[PRAAx] le one (A*S) := positive_product _ _ hA hS
+  let hcu := common_denominator_positive (Γ := Γ) Ru
+  let hct := common_denominator_positive (Γ := Γ) Rt
+  two_list_contradiction J S L U Rheight Ru Rt F H Q N t z T windowH windowV
+    (windowDatum Pw d K rb κ f r0 J (A*S) (A*U)) (e₂+e₃+one)
+    (Mw*ε) (D*(A*S)) δ φ hS hL hU hF hT offU offT capsU capsT hN hM hm hp differ
     (positive_product _ _ hD hAS)
-    (window_rectangle_bounded Pw d K rb κ f r0 J (jointMesh F Ru Rt*S) (jointMesh F Ru Rt*U)
-      (leftOn (jointMesh F Ru Rt) L) (widthOn (jointMesh F Ru Rt) S L)
-      (heightOn (jointMesh F Ru Rt) U) e₂ e₃ T hT b1 b2 b3)
-    (bottom_agreement J S L U Ru Rt (jointMesh F Ru Rt) Pw d K rb κ f r0 Ld Kb Mw ε D hS hA hL hD
+    (window_rectangle_bounded Pw d K rb κ f r0 J (A*S) (A*U)
+      (leftOn A L) (widthOn A S L) (heightOn A U) e₂ e₃ T hT
+      (table_rectangle_bounded (windowTable Pw d f r0) (d+(one+one)) Ld (M*Mw) J
+        (leftOn A L) (A*S) (A*U) Kb (widthOn A S L) (heightOn A U) e₂ T
+        (window_table_length Pw d f r0) hLd
+        (weighted_cap Pw d (weightTable f r0) (one+one) Ld M Mw hP (weight_table_length f r0)
+          capP capW)
+        hAS hT hc hhalf room pay)
+      (table_rectangle_bounded (polyTable K rb κ f r0) one Ld M₃ J
+        (leftOn A L) (A*S) (A*U) Kb (widthOn A S L) (heightOn A U) e₃ T
+        (poly_table_length K rb κ f r0) hLd capQ hAS hT hc hhalf room payQ)
+      (exterior_pole_small Hb Qb Nb J S L U Rheight rb
+        (G*commonDenominator Rt*commonDenominator Ru) (residue K rb f r0) Bc Dc T A
+        hS (positive_product _ _ (positive_product _ _ hG hct) hcu) hL hU hHb hQb hDc hres hT hNb
+        (le_trans hMb (le_trans (refinement_ge G _ hct) (refinement_ge _ _ hcu))) miss
+        ((congrMul (congrMul hFG (.eqRefl _)) (.eqRefl _)).eqTrans (by ipra_ring))))
+    (bottom_agreement J S L U Ru Rt A Pw d K rb κ f r0 Ld Kb Mw ε D hS hA hL hD
       hP hf av0 av1 miss capW hc room bottom)
-    (top_agreement J S L U Ru Rt (jointMesh F Ru Rt) Pw d K rb κ f r0 Ld Kb Mw ε D hS hA hL hD
+    (top_agreement J S L U Ru Rt A Pw d K rb κ f r0 Ld Kb Mw ε D hS hA hL hD
       hP hf av0 av1 miss capW hc room top)
-    (right_agreement J S L U Ru Rt (jointMesh F Ru Rt) Pw d K rb κ f r0 Ld Kb Mw ε D hS hA hL hD
+    (right_agreement J S L U Ru Rt A Pw d K rb κ f r0 Ld Kb Mw ε D hS hA hL hD
       hP hf av0 av1 miss capW hc room right)
-    (left_agreement J S L U Ru Rt (jointMesh F Ru Rt) Pw d K rb κ f r0 Ld Kb Mw ε D hS hA hL hD
+    (left_agreement J S L U Ru Rt A Pw d K rb κ f r0 Ld Kb Mw ε D hS hA hL hD
       hP hf av0 av1 miss capW hc room left)
-    (perimeter_payment (jointMesh F Ru Rt) S L U (Mw*ε) D δ T hL perimeter) budget
+    (perimeter_payment A S L U (Mw*ε) D δ T hL perimeter) budget
 
 #print axioms reference_contour_contradiction
 

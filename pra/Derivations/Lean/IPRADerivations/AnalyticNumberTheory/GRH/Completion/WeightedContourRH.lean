@@ -100,8 +100,7 @@ ipra_subst chartOrigin
 `x/S + i·(tpos − tneg)/S`. -/
 theorem chart_point_centered (J x S tpos tneg : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
     Γ ⊢[PRAAx] chartPoint (chartOrigin J) (centered J x S tpos tneg) ≐ point x S tpos tneg := by
-  unfold chartPoint chartOrigin
-  ipra_gauss_eq with [hS] using [centered, point]
+  ipra_gauss_eq with [hS] using [chartPoint, chartOrigin, centered, point]
 
 end Chart
 
