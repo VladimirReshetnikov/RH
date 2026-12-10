@@ -46,12 +46,11 @@ open GaussianRationalMonicReduction (singleton singleton_length singleton_lookup
 open GaussianTranslatedNonconstant (recode_eq)
 open GaussianPowerFactorMonicQuotient (cofactor cofactor_length zeroRemainder power_product_evaluation)
 open RationalGaussianEmbedding (embed)
-open CyclotomicRowsConstantBridge (monicList monic_list_length monic_list_lead sameEntries value_of_entries
-  rowList)
+open CyclotomicRowsConstantBridge (monicList monic_list_length monic_list_lead sameEntries value_of_entries)
 open CyclotomicProgramBinomialRows (binomialValue)
 open CyclotomicProgramMonicLists (tailRows tail_row_lookup tail_rows_length tail_rows_shape binomialFull
-  binomial_full_lookup cyclotomicStep strip strip_lookup keptIndex quotientDigits)
-open CyclotomicProgramCofactor (cofactorProgram program_entry_match)
+  binomial_full_lookup strip strip_lookup keptIndex quotientDigits)
+open CyclotomicProgramCofactor (program_entry_match)
 open CyclotomicProgramDivisorProduct (divisorProduct)
 open CyclotomicProgramTable (table cyclotomicList cyclotomicDegree cyclotomicRow cyclotomic_list_succ)
 open CyclotomicExactRemainder (zero_remainder_of_factor)
@@ -216,8 +215,7 @@ include he hDs in
 theorem positive_tail_entry (r : PTm n) (hr : Γ ⊢[PRAAx] lt r (cyclotomicDegree (succ k))) :
     Γ ⊢[PRAAx] entry (exactQuotient k) (succ r + succ (divisorDegree k)) ≐
       embed (entry (cyclotomicList (succ k)) (succ r)) := by
-  have hi : Γ ⊢[PRAAx] lt (succ r + succ (divisorDegree k)) (succ (succ (succ k))) :=
-    Order.lt_succ_of_le (kept_bound k he r hr)
+  have hi := Order.lt_succ_of_le (kept_bound k he r hr)
   have hsr : Γ ⊢[PRAAx] lt (succ r) (succ (monus (succ k) (divisorDegree k))) :=
     le_congr (.eqRefl _) (congrSucc (degree_step k)) (Order.succ_le_succ hr)
   exact (program_entry_match (tailRows (divisorList k)) (divisorDegree k) k _ (positive_divisor k hDs)
@@ -231,28 +229,21 @@ include hExact he hDs in
 /-- **The exact quotient is `W` behind `D+1` zeros**, coefficient by coefficient. -/
 theorem positive_entry (i : PTm n) (hi : Γ ⊢[PRAAx] lt i (succ (succ (succ k)))) :
     Γ ⊢[PRAAx] entry (exactQuotient k) i ≐ entry (paddedMonic k) i := by
-  let D := divisorDegree k
-  let e := cyclotomicDegree (succ k)
-  let W := cyclotomicMonic k
-  have hD := positive_divisor k hDs
-  have hM := monic_list_length (Γ := Γ) (tailRows (divisorList k)) D
-  have lead := monic_list_lead (Γ := Γ) (tailRows (divisorList k)) D
-  have room : Γ ⊢[PRAAx] le (succ D) (succ (succ k)) := le_trans (divisor_room k he) (le_succ_self _)
+  let D := divisorDegree k; let e := cyclotomicDegree (succ k); let W := cyclotomicMonic k
+  have hD := positive_divisor k hDs; have room : Γ ⊢[PRAAx] le (succ D) (succ (succ k)) := le_trans (divisor_room k he) (le_succ_self _)
+  have hM := monic_list_length (Γ := Γ) (tailRows (divisorList k)) D; have lead := monic_list_lead (Γ := Γ) (tailRows (divisorList k)) D
   ipra_cases lt_or_le i (succ D) as [hlt, hge] with [hExact, he, hDs, hi, hD, hM, lead, room]
-  · exact (quotient_entry_zero _ D k i hD hM lead hExact room hlt).eqTrans
-      (pad_leading W (succ D) i hlt).eqSymm
+  · exact (quotient_entry_zero _ D k i hD hM lead hExact room hlt).eqTrans (pad_leading W (succ D) i hlt).eqSymm
   · let j := monus i (succ D)
     have hij : (le (succ D) i :: Γ) ⊢[PRAAx] i ≐ succ D + j := eq_add_of_le hge
     have hj : (le (succ D) i :: Γ) ⊢[PRAAx] lt j (succ e) := by ipra_le! with [hi, hij, shifted_sum k he]
     have padAt : (le (succ D) i :: Γ) ⊢[PRAAx] entry (paddedMonic k) i ≐ entry W j :=
-      (entry_congr (.eqRefl _) hij).eqTrans
-        (pad_tail W (succ D) j (lt_congr (.eqRefl _) (monic_list_length _ _).eqSymm hj))
+      (entry_congr (.eqRefl _) hij).eqTrans (pad_tail W (succ D) j (lt_congr (.eqRefl _) (monic_list_length _ _).eqSymm hj))
     ipra_cases zero_or_succ j as [hj0, hjs] with [hExact, he, hDs, hD, hM, lead, room, hij, hj, padAt]
     · exact (entry_congr (.eqRefl _) (hij.eqTrans ((congrAdd (.eqRefl _) hj0).eqTrans (add_zero _)))).eqTrans
         ((quotient_entry_lead _ D k hD hM lead hExact room).eqTrans
           ((monic_list_lead _ _).eqSymm.eqTrans ((entry_congr (.eqRefl _) hj0.eqSymm).eqTrans padAt.eqSymm)))
-    · have hr : _ ⊢[PRAAx] lt (pred j) e :=
-        (succ_monus_succ _ _).eqSymm.eqTrans (lt_congr hjs (.eqRefl _) hj)
+    · have hr : _ ⊢[PRAAx] lt (pred j) e := (succ_monus_succ _ _).eqSymm.eqTrans (lt_congr hjs (.eqRefl _) hj)
       exact (entry_congr (.eqRefl _) (hij.eqTrans ((congrAdd (.eqRefl _) hjs).eqTrans (add_comm _ _)))).eqTrans
         ((positive_tail_entry k he hDs (pred j) hr).eqTrans
           ((monic_entry_succ (cyclotomicList (succ k)) (pred j) hr).eqSymm.eqTrans
@@ -273,8 +264,7 @@ include hExact he hDs in
 theorem positive_factor (z : PTm n) :
     Γ ⊢[PRAAx] evaluate (binomial (succ k)) z ≐
       qmul (evaluate (cyclotomicMonic k) z) (evaluate (divisorMonic k) z) := by
-  have hD := positive_divisor k hDs
-  have hM := monic_list_length (Γ := Γ) (tailRows (divisorList k)) (divisorDegree k)
+  have hD := positive_divisor k hDs; have hM := monic_list_length (Γ := Γ) (tailRows (divisorList k)) (divisorDegree k)
   have lead := monic_list_lead (Γ := Γ) (tailRows (divisorList k)) (divisorDegree k)
   exact (power_product_evaluation _ _ k z hD hM lead hExact).eqSymm.eqTrans
     ((GaussianRationalPolynomialProduct.product_evaluation _ _ _ _ z hM (cofactor_length _ _ _)).eqTrans

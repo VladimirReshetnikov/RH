@@ -37,27 +37,24 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ChartRecentringBinomial
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.Products (fact)
-open LeanProofs.IPRA.Combinatorics.Vandermonde (gb gb_above)
+open LeanProofs.IPRA.Combinatorics.Vandermonde (gb_above)
 open LeanProofs.IPRA.Combinatorics.Binomial (binom)
 open LeanProofs.IPRA.Combinatorics.BinomialIdentities (binom_eq)
 open LeanProofs.IPRA.Combinatorics.Stirling (gle_of_le)
-open GaussianDominantPairAlgebra (radiusPoint radius_represents radius_congr radius_multiply radius_power
-  subst_radiusPoint)
-open GaussianRationalHorner (qadd qmul canonical qzero ofGaussian_canonical qmul_canonical subst_qmul subst_qadd)
-open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
-open GaussianRationalReciprocal (power power_canonical subst_power)
-open GaussianRationalPowerAlgebra (qmul_commutative power_product swap_last)
-open GaussianReciprocalHorner (qmul_associative qmul_one_right qadd_commutative qadd_zero_right)
-open GaussianRationalFiniteSum (sum sum_canonical sum_multiply multiplyBody
-  termsEqual subst_termsEqual)
-open GaussianRationalFubini (row rowBody row_entry subst_row zero_body_sum)
+open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_power subst_radiusPoint)
+open GaussianRationalHorner (qadd qmul qzero subst_qmul subst_qadd)
+open GaussianRationalSyntheticDivision (qmul_congr)
+open GaussianRationalReciprocal (power subst_power)
+open GaussianRationalPowerAlgebra (power_product swap_last)
+open GaussianReciprocalHorner (qmul_associative)
+open GaussianRationalFiniteSum (sum_multiply multiplyBody termsEqual)
+open GaussianRationalFubini (row rowBody row_entry)
 open GaussianRationalFiniteProduct (offset_at)
 open GaussianRationalPolynomialExponential (inverseFactorial factorial_positive)
 open GaussianScalarExponentialDiagonal (coefficient diagonal diagonal_at_sum termBody term_at coefficient_congr)
 open WideCapTruncation (chartNumerator subst_chartNumerator)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
 
 /-! ### Rational points -/
 
@@ -113,18 +110,16 @@ theorem chart_scalar (e i : PTm n) (hi : Γ ⊢[PRAAx] le i e) :
         (qmul (inverseFactorial (monus e i)) (radiusPoint (pw one (monus e i)) (pw two (monus e i))))) ≐
       chartWeight e i := by
   let k := monus e i
-  have fi := factorial_positive (Γ := Γ) i
-  have fk := factorial_positive (Γ := Γ) k
+  have fi := factorial_positive (Γ := Γ) i; have fk := factorial_positive (Γ := Γ) k
   have p8i : Γ ⊢[PRAAx] le one (pw (num 8) i) := by ipra_pow_le
   have p8e : Γ ⊢[PRAAx] le one (pw (num 8) e) := by ipra_pow_le
   have p2k : Γ ⊢[PRAAx] le one (pw two k) := by ipra_pow_le
-  have hF := binom_eq hi
   have hC : Γ ⊢[PRAAx] chartNumerator e i ≐ binom e i*pw (num 4) k := by
     unfold chartNumerator; exact congrMul ((congrMul (gle_of_le hi) (.eqRefl _)).eqTrans (one_mul _)) (.eqRefl _)
   have h8 : Γ ⊢[PRAAx] pw (num 8) e ≐ pw (num 8) i*(pw (num 4) k*pw two k) := by
     ipra_pow_eq with [eq_add_of_le hi]
   ipra_gauss_eq with [fi, fk, p8i, p8e, p2k, Order.pw_one_base (Γ := Γ) i,
-    Order.pw_one_base (Γ := Γ) k, hF, hC, h8]
+    Order.pw_one_base (Γ := Γ) k, binom_eq hi, hC, h8]
     using [chartWeight, inverseFactorial, radiusPoint, GaussianDominantPairAlgebra.radiusNumerator]
 
 /-- One summand: `e! · ((v/8)^i/i!) · ((1/2)^(e-i)/(e-i)!) = P(e,i) v^i` for `i ≤ e`. -/
@@ -152,19 +147,16 @@ ipra_subst chartData [subst_radiusPoint,GaussianScalarExponentialDiagonal.subst_
 theorem chart_entry (e v i : PTm n) (hi : Γ ⊢[PRAAx] lt i (succ e)) :
     Γ ⊢[PRAAx] inst2 (multiplyBody termBody) i (chartData e v) ≐
       inst3 chartMatrix (fstT (pairT e v)) i (sndT (pairT e v)) := by
-  have right := congrInst3 chartMatrix (fst_pair (Γ := Γ) e v) (.eqRefl i) (snd_pair e v)
   have read : Γ ⊢[PRAAx] inst3 chartMatrix e i v ≐ qmul (chartWeight e i) (power v i) := by
     rw [chart_matrix_at]; exact .eqRefl _
   exact (GaussianRationalFiniteSum.multiply_body_at _ _ _ _).eqTrans
     ((qmul_congr (.eqRefl _) (term_at _ _ _ _)).eqTrans ((chart_term e i v (Common.le_of_lt_succ hi)).eqTrans
-      (read.eqSymm.eqTrans right.eqSymm)))
+      (read.eqSymm.eqTrans (congrInst3 chartMatrix (fst_pair (Γ := Γ) e v) (.eqRefl i) (snd_pair e v)).eqSymm)))
 
 /-- `z^e = ∑_{i ≤ e} P(e,i) v^i`. -/
 theorem chart_power_exact (e v : PTm n) :
     Γ ⊢[PRAAx] power (chartPoint v) e ≐ row chartMatrix e (succ e) v := by
-  let u := qmul (radiusPoint one (num 8)) v
-  let w := radiusPoint (one : PTm n) two
-  let R := radiusPoint (fact e) one
+  let u := qmul (radiusPoint one (num 8)) v; let w := radiusPoint (one : PTm n) two; let R := radiusPoint (fact e) one
   have diag : Γ ⊢[PRAAx] diagonal u w e ≐ coefficient (chartPoint v) e :=
     (diagonal_at_sum u w e).eqTrans (coefficient_congr (chart_point_split v).eqSymm (.eqRefl e))
   have entries : Γ ⊢[PRAAx] termsEqual (multiplyBody termBody) (rowBody chartMatrix) (succ e) (chartData e v)
@@ -178,10 +170,8 @@ theorem chart_power_exact (e v : PTm n) :
 
 theorem chart_zero_entry (e v l : PTm n) :
     Γ ⊢[PRAAx] inst2 (offB (rowBody chartMatrix)) l (pairT (succ e) (pairT e v)) ≐ inst2 (qzero : PTm 2) l v := by
-  have z : inst2 (qzero : PTm 2) l v = qzero := by simp [inst2,GaussianRationalHorner.subst_qzero]
-  rw [z]
-  have right := row_entry (Γ := Γ) chartMatrix e (succ e+l) v
-  rw [chart_matrix_at] at right
+  rw [show inst2 (qzero : PTm 2) l v = qzero by simp [inst2,GaussianRationalHorner.subst_qzero]]
+  have right := row_entry (Γ := Γ) chartMatrix e (succ e+l) v; rw [chart_matrix_at] at right
   exact (offset_at _ _ _ _).eqTrans (right.eqTrans ((qmul_congr (chart_weight_above e _ (le_add_right _ _))
     (.eqRefl _)).eqTrans (GaussianRationalSyntheticDivision.qmul_zero_left _)))
 

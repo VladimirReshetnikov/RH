@@ -53,21 +53,21 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.WideTransformCap
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open GaussianBalancedRadiusSyntax (coefficient subst_coefficient)
+open GaussianBalancedRadiusSyntax (coefficient)
 open GaussianBivariatePowerExpansion (evaluate_power_sum)
-open GaussianCoefficientNameBounds (unit unit_positive subst_unit bounded_radius_mono)
-open GaussianDominantPairAlgebra (radiusPoint subst_radiusPoint)
+open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
+open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianEulerIncompleteFactorialDenominator (radius_add_same)
 open GaussianPositiveExponentialOrder (radius_real_representation)
 open GaussianPositiveExponentialProduct (positive_coefficient)
 open GaussianPositiveRadiusFiniteSum (boundBy sum_bound)
 open GaussianPositiveRealArithmetic (positive positive_multiply positiveTerms subst_positiveTerms)
-open GaussianRationalFiniteSum (sum sum_canonical)
-open GaussianRationalFubini (column columnBody columnSumBody column_entry column_sum_at)
-open GaussianRationalHorner (canonical evaluate qmul qmul_canonical)
-open GaussianRationalMetric (bounded comparison_of_cleared subst_bounded)
+open GaussianRationalFiniteSum (sum_canonical)
+open GaussianRationalFubini (column columnBody column_entry column_sum_at)
+open GaussianRationalHorner (evaluate qmul qmul_canonical)
+open GaussianRationalMetric (bounded comparison_of_cleared)
 open GaussianRationalPowerExpansion (termBody term_body_at)
-open GaussianRationalReciprocal (power bound_congr bounded_product bounded_power)
+open GaussianRationalReciprocal (bound_congr bounded_product bounded_power)
 open GaussianRationalSyntheticBounds (add_monotone)
 open GaussianRationalSyntheticDivision (qmul_congr qone)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
@@ -81,7 +81,7 @@ open PrimeRemainderCauchyScaledCircle (coefficient_bound)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients subst_canonicalCoefficients)
 open PrimeRemainderLaplaceCauchyMomentCaps (estimates estimatesAt cauchy_caps_from_coefficients)
 open PrimeRemainderLaplaceCoefficientBuffer (buffer buffer_length coefficient_at evaluate_at subst_buffer)
-open PrimeRemainderPositiveLaplaceCauchyPayment (cauchyAt cauchy_at)
+open PrimeRemainderPositiveLaplaceCauchyPayment (cauchy_at)
 open PrimeRemainderPositiveLaplaceDisk (positive_moment disk_body_at)
 open PrimeRemainderPositiveLaplaceMoments (matrix entry subst_entry shiftedPrefix shifted_prefix_as_moments)
 open PrimeRemainderPositiveLaplaceTail (positive_self_radius)
@@ -130,8 +130,8 @@ theorem estimate_at (weight argument : PTm 2) (N d x C B P j : PTm n)
     (rows : Γ ⊢[PRAAx] coefficientRows weight argument N d x C P)
     (hj : Γ ⊢[PRAAx] lt j (succ d)) :
     Γ ⊢[PRAAx] estimatesAt weight argument j N x C d B P :=
-  .andI (bound_congr (.eqRefl _) ((congrMul (LeanProofs.IPRA.AnalyticNumberTheory.Order.pw_one_base j) (.eqRefl B)).eqTrans (one_mul B))
-      ((Common.mul_one_right _).eqTrans (four_power j))
+  .andI (bound_congr (.eqRefl _) (by ipra_rw [LeanProofs.IPRA.AnalyticNumberTheory.Order.pw_one_base j, one_mul])
+      (by ipra_rw [Common.mul_one_right, four_power j])
       (coefficient_bound C d j (num 4) one B one hC hj
         (by ipra_elim hcan at j with [hj] using [canonicalCoefficients])
         (by ipra_pos) (le_refl one) (le_refl one) (germ_circle C B germ)))
@@ -145,15 +145,14 @@ theorem quarter_cap_of_rows (weight argument : PTm 2) (N d x C B P j : PTm n)
     (germ : Γ ⊢[PRAAx] diskCap C (num 4) one B one)
     (rows : Γ ⊢[PRAAx] coefficientRows weight argument N d x C P)
     (hP : Γ ⊢[PRAAx] le (num 5*succ d) P) (hj : Γ ⊢[PRAAx] lt j (succ d)) :
-    Γ ⊢[PRAAx] rationalLE (fstT (column (matrix weight argument) j N x)) (fstT (radiusPoint (B+one) (unit (two*j)))) := by
-  have est : Γ ⊢[PRAAx] estimates weight argument N (succ d) x C d B P := by
-    unfold estimates
-    ipra_enter [hj'] with [hC,hcan,germ,rows] using [subst_length,subst_canonicalCoefficients,subst_diskCap,
-      subst_coefficientRows]
-    exact estimate_at weight argument _ _ _ _ _ _ (var 0) hC hcan germ rows hj'
-  exact transitive (cauchy_at weight argument N (succ d) x B P j
-      (cauchy_caps_from_coefficients weight argument N (succ d) x C d B P hw ha est) hj)
-    (quarter_term_cap B P j (le_trans (mul_le_mul_left (num 5) (le_of_lt hj)) hP))
+    Γ ⊢[PRAAx] rationalLE (fstT (column (matrix weight argument) j N x)) (fstT (radiusPoint (B+one) (unit (two*j)))) :=
+  transitive (cauchy_at weight argument N (succ d) x B P j
+      (cauchy_caps_from_coefficients weight argument N (succ d) x C d B P hw ha (by
+        unfold estimates
+        ipra_enter [hj'] with [hC,hcan,germ,rows] using [subst_length,subst_canonicalCoefficients,subst_diskCap,
+          subst_coefficientRows]
+        exact estimate_at weight argument _ _ _ _ _ _ (var 0) hC hcan germ rows hj')) hj)
+    (quarter_term_cap B P j (by ipra_le! with [hj, hP]))
 
 /-! ### Rotated moments are dominated by the positive moments -/
 
@@ -175,12 +174,10 @@ private theorem rotated_entry_bound (phase weight argument : PTm 2) (i j x : PTm
   have left := column_entry (Γ := Γ) (matrix (phasedWeight phase weight) argument) i j x
   have right := column_entry (Γ := Γ) (matrix weight argument) i j x
   rw [matrix_entry] at left right
-  refine GaussianPositiveRadiusFiniteSum.bound_congr (left.eqTrans ?_).eqSymm right.eqSymm
+  exact GaussianPositiveRadiusFiniteSum.bound_congr
+    (left.eqTrans (by unfold entry; rw [phased_weight_at]; exact qmul_associative _ _ _)).eqSymm right.eqSymm
     (times_unit (inst2 phase i x) _ hci (positive_self_radius _
       (positive_multiply _ _ hwi (positive_coefficient _ _ hai)) (qmul_canonical _ _)))
-  unfold entry
-  rw [phased_weight_at]
-  exact qmul_associative _ _ _
 
 /-- `|Σ_i c_i w_i a_i^j/j!| ≤ Σ_i w_i a_i^j/j!` for phases of norm at most one. -/
 theorem rotated_column_dominated (phase weight argument : PTm 2) (j N x : PTm n)
@@ -208,24 +205,22 @@ theorem quarter_at (R d B j : PTm n) (h : Γ ⊢[PRAAx] quarterCaps R d B) (hj :
 private theorem quarter_term (R d B h j : PTm n) (caps : Γ ⊢[PRAAx] quarterCaps R d B)
     (hh : Γ ⊢[PRAAx] bounded h two one) (hj : Γ ⊢[PRAAx] lt j (succ d)) :
     Γ ⊢[PRAAx] bounded (inst2 termBody j (GaussianRationalPowerExpansion.data R d h)) (B+one) (one*unit j) := by
-  have hone : Γ ⊢[PRAAx] le one (pw (one : PTm n) j) := by ipra_pos
   have e2 : Γ ⊢[PRAAx] unit (two*j) ≐ unit j*unit j :=
     (congrAp2 powF (by ipra_ring : Γ ⊢[PRAAx] two*j ≐ j+j) (.eqRefl two)).eqTrans (pw_add two j j)
   exact bound_congr (term_body_at R d h j).eqSymm (.eqRefl _) (.eqRefl _)
     (bounded_radius_mono _ _ _ _ _ (by dsimp only [unit]; ipra_pos) (by dsimp only [unit]; ipra_pos)
       (by dsimp only [unit]; dsimp only [unit] at e2; ipra_rw [e2, LeanProofs.IPRA.AnalyticNumberTheory.Order.pw_one_base j]; ipra_le 0)
-      (bounded_product _ _ _ _ _ _ (unit_positive (two*j)) hone (quarter_at R d B j caps hj)
+      (bounded_product _ _ _ _ _ _ (unit_positive (two*j)) (by ipra_pos) (quarter_at R d B j caps hj)
         (bounded_power h two one j (le_refl one) hh)))
 
 private theorem quarter_point (R d B h : PTm n) (hR : Γ ⊢[PRAAx] length R ≐ succ d)
     (caps : Γ ⊢[PRAAx] quarterCaps R d B) (hh : Γ ⊢[PRAAx] bounded h two one) :
-    Γ ⊢[PRAAx] bounded (evaluate R h) (two*(B+one)) one := by
-  have rows : Γ ⊢[PRAAx] decayingRows termBody (succ d) (GaussianRationalPowerExpansion.data R d h) (B+one) one := by
-    unfold decayingRows
-    ipra_enter [hj] with [caps,hh] using [subst_quarterCaps,GaussianRationalPowerExpansion.subst_data]
-    exact quarter_term _ _ _ _ (var 0) caps hh hj
-  exact bound_congr (evaluate_power_sum R d h hR).eqSymm (.eqRefl _) (.eqRefl _)
-    (decaying_sum termBody (succ d) (GaussianRationalPowerExpansion.data R d h) (B+one) one (le_refl one) rows)
+    Γ ⊢[PRAAx] bounded (evaluate R h) (two*(B+one)) one :=
+  bound_congr (evaluate_power_sum R d h hR).eqSymm (.eqRefl _) (.eqRefl _)
+    (decaying_sum termBody (succ d) (GaussianRationalPowerExpansion.data R d h) (B+one) one (le_refl one) (by
+      unfold decayingRows
+      ipra_enter [hj] with [caps,hh] using [subst_quarterCaps,GaussianRationalPowerExpansion.subst_data]
+      exact quarter_term _ _ _ _ (var 0) caps hh hj))
 
 /-- **Disk of radius two.** A polynomial of degree `d` with `|c_j| ≤ (B+1)/4^j` is bounded by
 `2(B+1)` on `|h| ≤ 2`. -/

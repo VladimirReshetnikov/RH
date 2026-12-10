@@ -37,17 +37,15 @@ open LeanProofs.IPRA.Analysis
 open GaussianDominantPairAlgebra (radiusPoint subst_radiusPoint)
 open GaussianRationalHorner (qmul subst_qmul)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianRationalReciprocal (power subst_power)
+open GaussianRationalReciprocal (subst_power)
 open GaussianRationalPowerAlgebra (qmul_commutative commute_nested swap_last)
 open GaussianReciprocalHorner (qmul_associative)
-open GaussianRationalFiniteSum (sum subst_sum multiplyBody multiply_body_at termsEqual sum_multiply)
-open GaussianRationalFubini (row column rowBody columnBody rowSumBody columnSumBody row_entry column_entry
-  row_sum_at column_sum_at rowFirst columnFirst subst_column subst_row)
+open GaussianRationalFiniteSum (sum subst_sum multiplyBody multiply_body_at)
+open GaussianRationalFubini (row column columnBody column_entry rowFirst)
 open GaussianRationalPolynomialExponential (scalarBody scalar_body_at subst_inverseFactorial)
 open GaussianScalarExponentialDiagonal (coefficient)
-open PrimeRemainderPositiveLaplaceMoments (matrix entry subst_entry)
-open WideCapTruncation (chartNumerator subst_chartNumerator recentred recentredBody recentredData recentredTerm
-  recentred_body_at subst_recentred subst_recentredData)
+open PrimeRemainderPositiveLaplaceMoments (matrix subst_entry)
+open WideCapTruncation (chartNumerator subst_chartNumerator recentred recentredTerm recentred_body_at)
 open KernelNodesTerm (halfPoint subst_halfPoint term_identity)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -93,7 +91,7 @@ theorem node_body_at (weight argument : PTm 2) (i j K y : PTm n) :
   simp only [inst2,nodeBody,nodeData,subst_nodeValue,subst_fstT,subst_sndT,Syn.subst_var,
     Matrix.cons_val_zero,Matrix.cons_val_one]
   ipra_congr (nodeValue weight argument (var 0) (var 1) (var 2) (var 3) : PTm 4) with
-    [.eqRefl i, fst_pair j (pairT K y), (congrFst t).eqTrans (fst_pair K y), (congrSnd t).eqTrans (snd_pair K y)]
+    [.eqRefl i, fst_pair j (pairT K y), t.fstE, t.sndE]
 
 theorem cell_at (weight argument : PTm 2) (l i j y : PTm n) :
     Γ ⊢[PRAAx] inst3 (cellMatrix weight argument) l i (pairT j y) ≐ cellValue weight argument l i j y := by
@@ -105,8 +103,7 @@ theorem cell_at (weight argument : PTm 2) (l i j y : PTm n) :
 theorem matrix_at (weight argument : PTm 2) (i k y : PTm n) :
     inst3 (matrix weight argument) i k y = qmul (inst2 weight i y) (coefficient (inst2 argument i y) k) := by
   simp only [matrix,inst3,subst_entry,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,
-    Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons]
-  try rfl
+    Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons]; rfl
 
 /-! ### Rows: the summands of `r_j` -/
 
@@ -114,8 +111,7 @@ theorem row_cell_entry (weight argument : PTm 2) (y j l i : PTm n) :
     Γ ⊢[PRAAx] inst2 (multiplyBody (columnBody (matrix weight argument))) i
         (pairT (radiusPoint (chartNumerator (j+l) j) (pw (num 8) (j+l))) (pairT (j+l) y)) ≐
       inst3 (cellMatrix weight argument) (fstT (pairT l (pairT j y))) i (sndT (pairT l (pairT j y))) := by
-  have e := column_entry (Γ := Γ) (matrix weight argument) i (j+l) y
-  rw [matrix_at] at e
+  have e := column_entry (Γ := Γ) (matrix weight argument) i (j+l) y; rw [matrix_at] at e
   exact ((multiply_body_at _ _ _ _).eqTrans (qmul_congr (.eqRefl _) e)).eqTrans
     ((qmul_commutative _ _).eqTrans ((congrInst3 _ (fst_pair _ _) (.eqRefl i) (snd_pair _ _)).eqTrans
       (cell_at weight argument l i j y)).eqSymm)
@@ -160,8 +156,7 @@ theorem column_cell_entry (weight argument : PTm 2) (i j y l : PTm n) :
           (halfPoint (inst2 argument i y))) := by
   have right := multiply_body_at (Γ := Γ) scalarBody
     (qmul (radiusPoint one (pw (num 8) j)) (qmul (inst2 weight i y) (coefficient (inst2 argument i y) j)))
-    l (halfPoint (inst2 argument i y))
-  rw [scalar_body_at] at right
+    l (halfPoint (inst2 argument i y)); rw [scalar_body_at] at right
   exact (congrInst3 _ (.eqRefl l) (fst_pair _ _) (snd_pair _ _)).eqTrans ((cell_at weight argument l i j y).eqTrans
     ((cell_split weight argument l i j y).eqTrans right.eqSymm))
 

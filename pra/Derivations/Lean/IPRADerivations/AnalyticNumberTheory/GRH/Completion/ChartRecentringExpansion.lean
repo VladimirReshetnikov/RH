@@ -31,21 +31,18 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ChartRecentringExpansion
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianBalancedRadiusSyntax (coefficient)
-open GaussianDominantPairAlgebra (radiusPoint subst_radiusPoint)
-open GaussianRationalHorner (qadd qmul qzero canonical evaluate subst_qmul subst_qadd subst_evaluate)
-open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qzero_add)
-open GaussianRationalReciprocal (power power_canonical subst_power)
+open GaussianRationalHorner (qmul qzero evaluate subst_qmul)
+open GaussianRationalSyntheticDivision (qmul_congr)
+open GaussianRationalReciprocal (power subst_power)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianReciprocalHorner (qmul_associative)
-open GaussianRationalFiniteSum (sum sum_canonical sum_multiply multiplyBody termsEqual subst_termsEqual subst_sum)
-open GaussianRationalFubini (row column rowBody columnBody rowSumBody columnSumBody row_entry column_entry
-  rowFirst columnFirst subst_column subst_row zero_body_sum)
+open GaussianRationalFiniteSum (sum multiplyBody termsEqual)
+open GaussianRationalFubini (row column rowBody columnBody rowSumBody columnSumBody row_entry column_entry rowFirst subst_column)
 open GaussianRationalFiniteProduct (offset_at)
 open PrimeRemainderLaplaceCoefficientBuffer (buffer buffer_length coefficient_at subst_buffer)
 open PrimeRemainderPositiveLaplaceMoments (matrix)
 open WideCapTruncation (recentred recentredBody recentredData recentred_body_at tailValue tailBody tailData
-  tail_body_at tailTerm subst_recentredData subst_tailData subst_tailValue subst_recentred)
+  tail_body_at tailTerm subst_tailData)
 open ChartRecentringBinomial (chartPoint chartWeight chartMatrix chart_matrix_at chart_power chart_weight_above
   subst_chartWeight subst_chartPoint)
 
@@ -91,12 +88,10 @@ theorem row_scaled_entry (weight argument : PTm 2) (e M y v i : PTm n) :
     Γ ⊢[PRAAx] inst2 (multiplyBody (rowBody chartMatrix)) i (pairT (column (matrix weight argument) e M y) (pairT e v)) ≐
       inst3 (expansionMatrix weight argument) (fstT (pairT e (expansionData M y v))) i
         (sndT (pairT e (expansionData M y v))) := by
-  have read : Γ ⊢[PRAAx] inst3 chartMatrix e i v ≐ qmul (chartWeight e i) (power v i) := by
-    rw [chart_matrix_at]; exact .eqRefl _
+  have e0 := row_entry (Γ := Γ) chartMatrix e i v; rw [chart_matrix_at] at e0
   exact (GaussianRationalFiniteSum.multiply_body_at _ _ _ _).eqTrans
-    ((qmul_congr (.eqRefl _) ((row_entry chartMatrix e i v).eqTrans read)).eqTrans
-      ((expansion_at weight argument e i M y v).eqSymm.eqTrans
-        (congrInst3 _ (fst_pair _ _) (.eqRefl i) (snd_pair _ _)).eqSymm))
+    ((qmul_congr (.eqRefl _) e0).eqTrans ((expansion_at weight argument e i M y v).eqSymm.eqTrans
+      (congrInst3 _ (fst_pair _ _) (.eqRefl i) (snd_pair _ _)).eqSymm))
 
 /-- `c_e · ∑_{i < L} P(e,i) v^i` is the `e`-th row of the expansion matrix. -/
 theorem row_scaled (weight argument : PTm 2) (e L M y v : PTm n) :
@@ -110,15 +105,12 @@ theorem evaluate_entry (weight argument : PTm 2) (M d y v e : PTm n) (he : Γ �
     Γ ⊢[PRAAx] inst2 GaussianRationalPowerExpansion.termBody e
         (GaussianRationalPowerExpansion.data (buffer weight argument d M y) d (chartPoint v)) ≐
       row (expansionMatrix weight argument) e (fstT (pairT (succ d) (expansionData M y v)))
-        (sndT (pairT (succ d) (expansionData M y v))) := by
-  have term : Γ ⊢[PRAAx] GaussianOffDominantTerms.term (buffer weight argument d M y) d (chartPoint v) e ≐
-      qmul (column (matrix weight argument) e M y) (row chartMatrix e (succ d) v) := by
-    unfold GaussianOffDominantTerms.term
-    exact qmul_congr (coefficient_at weight argument d M y e he) (chart_power e (succ d) v he)
-  exact (GaussianRationalPowerExpansion.term_body_at _ _ _ _).eqTrans
-    (term.eqTrans ((row_scaled weight argument e (succ d) M y v).eqTrans
-      (GaussianRationalFiniteSum.sum_index_congr _ (fst_pair _ _).eqSymm
-        (congrPairT (.eqRefl e) (snd_pair _ _).eqSymm))))
+        (sndT (pairT (succ d) (expansionData M y v))) :=
+  (GaussianRationalPowerExpansion.term_body_at _ _ _ _).eqTrans
+    ((qmul_congr (coefficient_at weight argument d M y e he) (chart_power e (succ d) v he)).eqTrans
+      ((row_scaled weight argument e (succ d) M y v).eqTrans
+        (GaussianRationalFiniteSum.sum_index_congr _ (fst_pair _ _).eqSymm
+          (congrPairT (.eqRefl e) (snd_pair _ _).eqSymm))))
 
 /-- `F_M(z) = ∑_{e ≤ d} ∑_{i ≤ d} c_e P(e,i) v^i`, summed row by row. -/
 theorem evaluate_rows (weight argument : PTm 2) (M d y v : PTm n) :
@@ -159,8 +151,7 @@ theorem column_factor (weight argument : PTm 2) (i N M y v : PTm n) :
 theorem below_entry (weight argument : PTm 2) (i M y e : PTm n) (he : Γ ⊢[PRAAx] lt e i) :
     Γ ⊢[PRAAx] inst3 (weightMatrix weight argument) e (fstT (pairT i (pairT M y))) (sndT (pairT i (pairT M y))) ≐
       inst2 (qzero : PTm 2) e (pairT M y) := by
-  have z : inst2 (qzero : PTm 2) e (pairT M y) = qzero := by simp [inst2,GaussianRationalHorner.subst_qzero]
-  rw [z]
+  rw [show inst2 (qzero : PTm 2) e (pairT M y) = qzero by simp [inst2,GaussianRationalHorner.subst_qzero]]
   exact (congrInst3 _ (.eqRefl e) (fst_pair _ _) (snd_pair _ _)).eqTrans
     ((weight_at weight argument e i M y).eqTrans ((qmul_congr (.eqRefl _) (chart_weight_above e i he)).eqTrans
       (GaussianRationalSyntheticDivision.qmul_zero_right _)))
