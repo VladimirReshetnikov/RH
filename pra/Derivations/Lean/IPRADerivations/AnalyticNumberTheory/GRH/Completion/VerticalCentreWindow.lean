@@ -47,7 +47,6 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianDominantPairAlgebra (radiusPoint)
-open GaussianExponentialImaginaryAxis (imaginary)
 open GaussianPositiveRealArithmetic (positiveTerms)
 open GaussianRationalCoefficientScaling (scaled)
 open GaussianRationalFiniteSum (sum)
@@ -77,8 +76,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem stage_zero_bound (Wv a : PTm 2) (Nw Kp : PTm 1) (q0 x Bn Bd : PTm n)
     (h : Γ ⊢[PRAAx] bounded (sum Wv (inst1 Nw x) x) Bn Bd) :
     Γ ⊢[PRAAx] bounded (evaluate (inst3 (vertWindow Wv a Nw Kp) zero q0 x) centrePoint) Bn Bd := by
-  rw [vert_window_at]
-  exact bound_congr (stage_zero_centre Wv a Kp _ _ x).eqSymm (.eqRefl _) (.eqRefl _) h
+  rw [vert_window_at]; exact bound_congr (stage_zero_centre Wv a Kp _ _ x).eqSymm (.eqRefl _) (.eqRefl _) h
 
 /-- **The bound of the window off the real axis**: `|V_t| ≤ 3·Bn/Bd` for `t ≤ 2^p` from
 `|V_0| ≤ Bn/Bd`. -/

@@ -41,7 +41,6 @@ open TerminalRecursiveSourceFamily (value rowAt heightAtCode sourceProfile
 open TerminalBorderingColumns (columnCount heightAt shorterHeight shorterHeights removed)
 open TerminalBorderingFillings (borderFilling)
 open TerminalBorderingFillingReading (read_border_prefix read_border_last read_restoreLocal)
-open TerminalBorderingReading (heightValue)
 
 open scoped Fm
 
@@ -72,26 +71,22 @@ theorem computed_marking_global_row (B : CertifiedProfile A) (i : Fin (computedC
     ((StandardArithmetic.eval_eq Assignment (coded_height_at A j₀)).trans (eval_numeral _ _)).trans
       (B.height_eq j).symm
   let r' : Fin (termValue h Assignment) := r.cast heightEq.symm
-  have hj : ([] : List (Fm PTm 0)) ⊢[PRAAx] lt (num j.val) (num m) := num_lt j₀.isLt
   have hr : ([] : List (Fm PTm 0)) ⊢[PRAAx] lt (num r.val) h :=
     lt_congr (.eqRefl _) (coded_height_at A j₀).eqSymm (num_lt (r.cast (B.height_eq j)).isLt)
-  have col := marked_source_rows_at (Γ := []) (sourceDiagramCode A) (computedPrefixMarking B)
-    (sourceFibreRows A) (num m) (num i.val) (num j.val) hj
-  have slot := (entry_congr col (.eqRefl (num r.val))).eqTrans (selected_source_row_at U S h (num r.val) hr)
+  have slot := (entry_congr (marked_source_rows_at (Γ := []) (sourceDiagramCode A)
+      (computedPrefixMarking B) (sourceFibreRows A) (num m) (num i.val) (num j.val) (num_lt j₀.isLt))
+    (.eqRefl (num r.val))).eqTrans (selected_source_row_at U S h (num r.val) hr)
   let F := codedPrefixFamily A (computedPrefixBasis B) i' j' r'
   let selectorIndex := (A.fibre (sourceColumn j')).symm F
-  have selector : ([] : List (Fm PTm 0)) ⊢[PRAAx] entry S (num r.val) ≐ num selectorIndex.val :=
-    computed_prefix_marking_fibre_at B i' j' r'
-  have fibre := source_fibre_row_at A (sourceColumn j') selectorIndex
   have read : rowAt (computedMarkedGlobalRows B i) j.val r.val =
       (A.enumeration (A.fibre (sourceColumn j') selectorIndex).val).val :=
-    (StandardArithmetic.eval_eq Assignment (slot.eqTrans ((entry_congr (.eqRefl U) selector).eqTrans fibre))).trans
-      (eval_numeral _ _)
+    (StandardArithmetic.eval_eq Assignment (slot.eqTrans
+      ((entry_congr (.eqRefl U) (computed_prefix_marking_fibre_at B i' j' r')).eqTrans
+        (source_fibre_row_at A (sourceColumn j') selectorIndex)))).trans (eval_numeral _ _)
   rw [read, read_decoded_computed_row B (computedIndices B i) j r]
   have F_eq := prefixFillingEquiv_apply A (computedPrefixBasis B (i'.cast (eval_numeral _ _))) j' r'
   change F = _ at F_eq
-  rw [show A.fibre (sourceColumn j') selectorIndex = F from (A.fibre (sourceColumn j')).apply_symm_apply F, F_eq]
-  rfl
+  rw [show A.fibre (sourceColumn j') selectorIndex = F from (A.fibre _).apply_symm_apply F, F_eq]; rfl
 
 /-- The final branch of the actual compiled word has a shorter word in
 the original recursive family. -/
@@ -103,9 +98,8 @@ theorem computed_marking_final_branch
       value (borderFilling p (branchWord p b) (restoredRows B.shape n) Q) = (computedIndices B i).val := by
   obtain ⟨P, member, equal⟩ := (compiled_family_is_source B.shape (n + 1) B.heights (computedIndices B i).val B.valid).1
     (computedIndices B i).property
-  rw [recursiveFamily] at member
-  obtain ⟨b, _, hb⟩ := List.mem_flatMap.mp member
-  obtain ⟨Q, hQ, rfl⟩ := List.mem_map.mp hb
+  simp only [recursiveFamily, List.mem_flatMap, List.mem_map] at member
+  obtain ⟨b, _, Q, hQ, rfl⟩ := member
   exact ⟨b, Q, hQ, equal⟩
 
 private def membershipSyntax (R p w x u : PTm 0) : BFm 0 :=
@@ -130,84 +124,60 @@ private theorem final_branch_membership
       (((removed p w x ≐ zero) ⟶ rowAbsent R (heightAt p x) (num n)) ⋏
         ((removed p w x ≐ one) ⟶ entry R (shorterHeight p w x) ≐ num n)) := by
   intro w p x R
-  let p₀ := sourceProfile B.shape n B.heights
-  let w := branchWord p₀ b
-  let j' := j.cast B.columns_eq.symm
-  let x : PTm 0 := num j.val
-  let S := membershipSyntax R p w x (num n)
-  let Q' := borderFilling p₀ w (restoredRows B.shape n) Q
-  let short := value (shorterHeight p₀ w x)
-  let box := value (removed p₀ w x)
-  have pj : j.val < value (columnCount p₀) := by
-    rw [source_column_count]
-    exact j'.isLt
+  let p₀ := sourceProfile B.shape n B.heights; let j' := j.cast B.columns_eq.symm
+  let S := membershipSyntax R p w x (num n); let Q' := borderFilling p₀ w (restoredRows B.shape n) Q
+  let short := value (shorterHeight p₀ w x); let box := value (removed p₀ w x)
+  have pj : j.val < value (columnCount p₀) := by rw [source_column_count]; exact j'.isLt
   have sourceHeight : value (heightAt p₀ x) = heightAtCode B.heights j.val :=
     source_height B.shape n B.heights j.val
-  have shape : short + box = heightAtCode B.heights j.val :=
-    (height_decomposition p₀ w j.val).trans sourceHeight
+  have shape : short + box = heightAtCode B.heights j.val := (height_decomposition p₀ w j.val).trans sourceHeight
   have profileEq : ([] : List (Fm PTm 0)) ⊢[PRAAx] p ≐ p₀ := table_source_profile B.shape n B.heights B.valid
-  have readHeight : value (heightAt p x) = heightAtCode B.heights j.val := by
-    have h : ([] : List (Fm PTm 0)) ⊢[PRAAx] heightAt p x ≐ heightAt p₀ x := by
-      ipra_congr (heightAt (var 0) (var 1) : PTm 2) with [profileEq, .eqRefl x]
-    exact (StandardArithmetic.eval_eq Assignment h).trans sourceHeight
-  have readRemoved : value (removed p w x) = box := by
-    have h : ([] : List (Fm PTm 0)) ⊢[PRAAx] removed p w x ≐ removed p₀ w x := by
-      ipra_congr (removed (var 0) (var 1) (var 2) : PTm 3) with [profileEq, .eqRefl w, .eqRefl x]
-    exact StandardArithmetic.eval_eq Assignment h
-  have readShort : value (shorterHeight p w x) = short := by
-    have h : ([] : List (Fm PTm 0)) ⊢[PRAAx] shorterHeight p w x ≐ shorterHeight p₀ w x := by
-      ipra_congr (shorterHeight (var 0) (var 1) (var 2) : PTm 3) with [profileEq, .eqRefl w, .eqRefl x]
-    exact StandardArithmetic.eval_eq Assignment h
-  have markedRow (a : ℕ) (live : a < heightAtCode B.heights j.val) :
-      value (entry R (num a)) = rowAt Q' j.val a := by
-    have read := computed_marking_global_row B i j' ⟨a, live⟩
+  have readHeight : value (heightAt p x) = heightAtCode B.heights j.val :=
+    (StandardArithmetic.eval_eq Assignment (show ([] : List (Fm PTm 0)) ⊢[PRAAx] heightAt p x ≐ heightAt p₀ x by
+      ipra_congr (heightAt (var 0) (var 1) : PTm 2) with [profileEq, .eqRefl x])).trans sourceHeight
+  have readRemoved : value (removed p w x) = box := StandardArithmetic.eval_eq Assignment (by
+    ipra_congr (removed (var 0) (var 1) (var 2) : PTm 3) with [profileEq, .eqRefl w, .eqRefl x])
+  have readShort : value (shorterHeight p w x) = short := StandardArithmetic.eval_eq Assignment (by
+    ipra_congr (shorterHeight (var 0) (var 1) (var 2) : PTm 3) with [profileEq, .eqRefl w, .eqRefl x])
+  have markedRow (a : ℕ) (live : a < heightAtCode B.heights j.val) : value (entry R (num a)) = rowAt Q' j.val a :=
     have word : termValue Q' TerminalRecursiveSourceFamily.assignment = (computedIndices B i).val := eq
-    change rowAt (computedMarkedGlobalRows B i) j.val a = rowAt (num (computedIndices B i).val) j.val a at read
-    exact read.trans (by simp only [rowAt, value, eval_entry, eval_numeral, word])
+    (computed_marking_global_row B i j' ⟨a, live⟩).trans
+      (by simp only [j', rowAt, value, eval_entry, eval_numeral, word, Fin.val_cast])
   have restored : termValue (entry (restoredRows B.shape n) (num j.val)) Assignment = n :=
     restored_row_at B.shape n j'
   have oldRow (a : ℕ) (live : a < heightAtCode B.heights j.val) (before : a < short) :
       value (entry R (num a)) < n := by
-    have good := (recursive_family_valid B.shape n _ Q member) j' a (by
-      change a < heightAtCode (shorterHeights p₀ w) j.val
-      rw [shorter_height_code p₀ w pj]
-      exact before)
-    have oldBound : termValue (entry (entry Q (num j.val)) (num a)) Assignment < n := good.1
-    have beforeRestored := Nat.not_le_of_gt oldBound
+    have oldBound : termValue (entry (entry Q (num j.val)) (num a)) Assignment < n :=
+      (recursive_family_valid B.shape n _ Q member j' a
+        (by change a < heightAtCode (shorterHeights p₀ w) j.val; rw [shorter_height_code p₀ w pj]; exact before)).1
     rw [markedRow a live]
     change termValue (entry (entry Q' (num j.val)) (num a)) Assignment < n
     rw [show Q' = borderFilling p₀ w (restoredRows B.shape n) Q from rfl,
       read_border_prefix p₀ w (restoredRows B.shape n) Q Assignment pj before, read_restoreLocal, restored]
-    simpa only [if_neg beforeRestored, Nat.add_zero] using oldBound
+    simpa only [if_neg (Nat.not_le_of_gt oldBound), Nat.add_zero] using oldBound
   have holds : naturalTerms.Holds (formula S) Assignment := by
     change naturalTerms.Holds (((removed p w x ≐ zero) ⟶ rowAbsent R (heightAt p x) (num n)) ⋏
       ((removed p w x ≐ one) ⟶ entry R (shorterHeight p w x) ≐ num n)) Assignment
     refine ⟨?_, ?_⟩
     · intro absent
       have bit : box = 0 := readRemoved.symm.trans (absent.trans (eval_numeral 0 Assignment))
-      unfold rowAbsent
-      apply holds_bounded_all
-      intro a
+      unfold rowAbsent; apply holds_bounded_all; intro a
       simp only [subst_neg, Fm.subst_eq, subst_entry, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
       change value (entry R (num a.val)) = value (num n) → False
       have live : a.val < heightAtCode B.heights j.val := a.isLt.trans_le readHeight.le
-      have before : a.val < short := by omega
-      exact fun h => (Nat.ne_of_lt (oldRow a.val live before)) (h.trans (eval_numeral _ _))
+      exact fun h => Nat.ne_of_lt (oldRow a.val live (by omega)) (h.trans (eval_numeral _ _))
     · intro present
       change value (removed p w x) = value one at present
       have bit : box = 1 := readRemoved.symm.trans (present.trans (eval_numeral 1 _))
       have live : short < heightAtCode B.heights j.val := by omega
-      have last := (read_border_last p₀ w (restoredRows B.shape n) Q Assignment pj
-        (show short < heightValue p₀ Assignment j.val from live.trans_le sourceHeight.ge)).trans restored
       change value (entry R (shorterHeight p w x)) = value (num n)
-      have h : value (entry R (shorterHeight p w x)) = value (entry R (num short)) := by
-        simp only [value, eval_entry, readShort, eval_numeral]
-      exact h.trans ((markedRow short live).trans (last.trans (eval_numeral _ _).symm))
-  have emptySubst : (fun a => num (Assignment a) : Fin 0 → PTm 0) = var := by
-    funext a
-    exact a.elim0
+      exact (by simp only [value, eval_entry, readShort, eval_numeral] :
+          value (entry R (shorterHeight p w x)) = value (entry R (num short))).trans
+        ((markedRow short live).trans (((read_border_last p₀ w (restoredRows B.shape n) Q Assignment pj
+          (live.trans_le sourceHeight.ge)).trans restored).trans (eval_numeral _ _).symm))
   change ([] : List (Fm PTm 0)) ⊢[PRAAx] formula S
-  simpa only [emptySubst, Fm.subst_id] using prove_bounded_at_numerals S Assignment holds
+  simpa only [show (fun a => num (Assignment a) : Fin 0 → PTm 0) = var from funext (·.elim0), Fm.subst_id] using
+    prove_bounded_at_numerals S Assignment holds
 
 /-- Each actual computed marking has a final interlacing branch
 whose removed row satisfies the full closed object layout. -/

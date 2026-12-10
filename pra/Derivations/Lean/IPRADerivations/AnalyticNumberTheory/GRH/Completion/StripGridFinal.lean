@@ -73,7 +73,7 @@ open CountedDiskPrincipalSplitChart (reportSplitStage)
 open GeneratedExponentTables (count)
 open PrincipalTaylorPrescribedAgreement (report_length_paid)
 open RHEndpointUnit (cutoff unitContext)
-open RHRootGuardExclusion (rectS rectX rectU rect_geometry)
+open RHRootGuardExclusion (rectS rectU rect_geometry)
 open MarginFamilyCharacters (charCap)
 open MarginFamilyCharacterMargin (cap_positive)
 open RHLevelTowerBudget (costCap)
@@ -132,15 +132,8 @@ theorem margin_numerator_positive (J Sg m D : PTm n) (hD : Γ ⊢[PRAAx] le one 
         (D * pw (charCap towerLevel J) (count towerLevel)))) (m*Sg)) :
     Γ ⊢[PRAAx] le one m :=
   GaussianDominantScalarOrder.factor_positive_left m Sg
-    (le_trans
-      (Common.one_le_mul _ _ Common.one_le_two
-        (Common.one_le_mul _ _
-          (Common.one_le_mul _ _
-            (Common.one_le_mul _ _ (Common.one_le_succ (num 7))
-              (Common.one_le_mul _ _ (Common.one_le_succ (num 9)) (cap_positive towerLevel J)))
-            Common.one_le_two)
-          (factor_denominator_positive towerLevel J D hD)))
-      room)
+    (le_trans (by ipra_metric_pos with [cap_positive towerLevel J,
+      factor_denominator_positive towerLevel J D hD]) room)
 
 end Positive
 
@@ -151,8 +144,7 @@ theorem strip_length_size (y m D : PTm 1) (hm : unitContext ⊢[PRAAx] le one m)
       ((num 4779*costCap towerLevel (reportJT one y))*
         (two*(D * pw (charCap towerLevel (reportJT one y)) (count towerLevel))))
       (m*stripLength y D) :=
-  le_trans (le_add_left (sizeLength y D) (stageLength y))
-    (le_congr (one_mul (stripLength y D)) (.eqRefl _) (mul_le_mul_right (stripLength y D) hm))
+  by change _ ⊢[PRAAx] le (sizeLength y D) (m*(stageLength y+sizeLength y D)); ipra_le! with [hm]
 
 /-! ### The cut at one cutoff -/
 
@@ -178,19 +170,14 @@ theorem strip_cut_of_length (y L κ Sg lo hi m D : PTm 1)
       (reportSplitStage towerLevel (reportJT one y) L) Sg lo hi ((reportJT one y+two)*Sg) m D) :
     HighStageCut unitContext cutoff y one (reportSplitStage one (reportJT one y) L) (num 15)
       (gapDenominator (reportLT cutoff)) := by
-  have geometry := rect_geometry (Γ := unitContext) cutoff y one cutoff_large (le_refl one)
-  have hT : unitContext ⊢[PRAAx] le one (reportLT cutoff) :=
-    le_trans (Common.one_le_succ (num 7)) (report_length_paid cutoff cutoff_large)
-  have h16 : unitContext ⊢[PRAAx] le one (num 16*reportLT cutoff) :=
-    Common.one_le_mul _ _ (Common.one_le_succ (num 15)) hT
-  have he : unitContext ⊢[PRAAx] le (num 15) (gapDenominator (reportLT cutoff)) :=
-    le_trans (le_congr (one_mul (num 15)) (.eqRefl _) (mul_le_mul_right (num 15) h16)) cut_margin
   have hm := margin_numerator_positive (reportJT one y) Sg m D hD room
   exact high_stage_cut_of_strip_grid_length cutoff y L (num 15)
     (gapDenominator (reportLT cutoff)) κ Sg lo hi ((reportJT one y+two)*Sg) m D cutoff_large
     (le_trans (strip_length_eight y D) hL) (gap_denominator_positive _) cut_margin hSg hD hlo hhi
     (report_height Sg (reportJT one y) (gapDenominator (reportLT cutoff)) (rectS cutoff y one)
-      (rectU cutoff y one) (num 15) geometry.andE₂.andE₂ he)
+      (rectU cutoff y one) (num 15) (rect_geometry (Γ := unitContext) cutoff y one cutoff_large
+        (le_refl one)).andE₂.andE₂
+      (by have := report_length_paid (Γ := unitContext) cutoff cutoff_large; have := cut_margin; ipra_le!))
     room upper mirror (le_trans (strip_length_paid y D) (mul_le_mul_left two hL))
     (le_trans (strip_length_size y m D hm) (mul_le_mul_left m hL))
 

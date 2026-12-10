@@ -76,7 +76,6 @@ open LeanProofs.IPRA.Foundations.BackwardDemand (horizon)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radiusPoint)
-open GaussianExponentialImaginaryAxis (imaginary)
 open GaussianPositiveRealArithmetic (positiveTerms)
 open GaussianRationalCoefficientScaling (scaled)
 open GaussianRationalDistanceOrder (distance_congr)
@@ -103,7 +102,7 @@ open AnchorGermOverlap (anchorDegree)
 open AnchorGermProduct (truncatedProduct product_length)
 open PoleSumAlgebra (weightsFrom)
 open PoleSumChart (polarApart polarBounds polarRadius polarCap polarChart polar_chart_length)
-open PoleSumStage (polarProgram polar_program_at)
+open PoleSumStage (polar_program_at)
 open PoleSumAnchor (anchor_scaled_length)
 open HeadGermFactor (headedTable headed_length headed_evaluation)
 open LastCentreGerm (truncated_product_zero)
@@ -115,8 +114,8 @@ open VerticalTurnArguments (turnedTerms)
 open VerticalBoundAbstract (twoSidedNum twoSidedDen)
 open VerticalCentreWindow (centre_two_sided_window)
 open VerticalAgreementTurn (turnedChart vert_window_turned vertical_start)
-open VerticalAgreementModel (headedModel headed_model_at vertAnchor vert_anchor_at vertModel
-  vertModelInputs vert_model_side_of_inputs)
+open VerticalAgreementModel (headed_model_at vert_anchor_at vertModel vertModelInputs
+  vert_model_side_of_inputs)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -133,11 +132,10 @@ theorem chain_rows (W Q : PTm 3) (Kp : PTm 1) (Aw Aq : PTm 3) (D : PR 3) (T P x 
     (start : Γ ⊢[PRAAx] innerAgreement (inst3 W zero (horizon D T P zero x) x)
       (inst3 Q zero (horizon D T P zero x) x) (horizon D T P zero x)) :
     Γ ⊢[PRAAx] pairRows (inst3 W T P x) (inst3 Q T P x) (inst1 Kp x) P := by
-  have base : Γ ⊢[PRAAx] pairObservation W Q (onDatum Kp) zero (horizon D T P zero x) x := by
-    simpa only [pairObservation, on_datum] using pair_rows_of_disk _ _ _ _ hW0 hQ0 start
   simpa only [pairObservation, on_datum] using
     pair_chain W Q (onDatum Kp) Aw Aq D T P x
-      (pair_inputs_of_sides W Q (onDatum Kp) Aw Aq D T P x window model clocks) base
+      (pair_inputs_of_sides W Q (onDatum Kp) Aw Aq D T P x window model clocks)
+      (by simpa only [pairObservation, on_datum] using pair_rows_of_disk _ _ _ _ hW0 hQ0 start)
 
 /-- **The centre from the coefficient table**: `|W(0) − Q(0)| ≤ 2^-(P ∸ ℓ)`,
 `ℓ = binaryLength (d+1)`. -/
@@ -158,13 +156,10 @@ theorem headed_product_centre (G Hp Hm H d : PTm n)
     Γ ⊢[PRAAx] evaluate (truncatedProduct (headedTable G Hp Hm d) H d d d) centrePoint ≐
       qsub (qmul (evaluate G centrePoint) (evaluate H centrePoint))
         (qmul (qsub (evaluate Hp centrePoint) (evaluate Hm centrePoint)) (evaluate H centrePoint)) := by
-  have e1 : Γ ⊢[PRAAx] evaluate (truncatedProduct (headedTable G Hp Hm d) H d d d) centrePoint ≐
-      qmul (evaluate (headedTable G Hp Hm d) centrePoint) (evaluate H centrePoint) :=
-    (LastCentreGerm.evaluate_congr centre_code).eqTrans
-      ((truncated_product_zero _ H d d d (headed_length _ _ _ _) hH).eqTrans
-        (qmul_congr (LastCentreGerm.evaluate_congr centre_code).eqSymm
-          (LastCentreGerm.evaluate_congr centre_code).eqSymm))
-  refine e1.eqTrans ?_
+  refine ((LastCentreGerm.evaluate_congr centre_code).eqTrans
+    ((truncated_product_zero _ H d d d (headed_length _ _ _ _) hH).eqTrans
+      (qmul_congr (LastCentreGerm.evaluate_congr centre_code).eqSymm
+        (LastCentreGerm.evaluate_congr centre_code).eqSymm))).eqTrans ?_
   ipra_gauss_eq with [headed_evaluation G Hp Hm d centrePoint hG hHp hHm]
 
 theorem vert_window_length (w a : PTm 2) (Nh Kp : PTm 1) (t p x : PTm n) :
@@ -310,13 +305,13 @@ theorem vertical_centre_agreement (Wv a : PTm 2) (Nw : PTm 1)
   distance_congr (.eqRefl _)
     (vert_model_centre K rb q0 r0 Ru Wu Rt Wt μ κ ctr wp ap wm am Nh Kp lam T P x)
     (.eqRefl _) (.eqRefl _)
-    (rows_centre _ _ (inst1 Kp x) P (vert_window_length Wv a Nw Kp T P x)
+    (rows_centre _ _ _ _ (vert_window_length Wv a Nw Kp T P x)
       (vert_model_length K rb q0 r0 Ru Wu Rt Wt μ κ ctr wp ap wm am Nh Kp lam T P x) hP
       (chain_rows (vertWindow Wv a Nw Kp)
         (vertModel K rb q0 r0 Ru Wu Rt Wt μ κ ctr wp ap wm am Nh Kp lam) Kp Aw Aq D T P x
-        (vertical_side_of_inputs Wv a Nw Kp Aw D R q Wnw Wdw T P x hR hWdw hK rowsA window)
+        (vertical_side_of_inputs Wv a Nw Kp Aw D _ _ _ _ T P x hR hWdw hK rowsA window)
         (vert_model_side_of_inputs K rb q0 r0 Ru Wu Rt Wt μ κ ctr wp ap wm am Nh Kp lam Aq D
-          e F M U V J R q Wp Wm Wd Λ Ag Ap Am Ah b T P x he hF hV bnd hμ reach reach34 hJ reachJ hAg
+          _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ T P x he hF hV bnd hμ reach reach34 hJ reachJ hAg
           hR hWd hK rowsAp rowsAm hAp hAm hκ hΛ hAh hb model)
         clocks (vert_window_length Wv a Nw Kp zero _ x)
         (vert_model_length K rb q0 r0 Ru Wu Rt Wt μ κ ctr wp ap wm am Nh Kp lam zero _ x) start))
@@ -420,14 +415,12 @@ theorem two_sided_at_vertical_stage (Wv a : PTm 2) (Nw : PTm 1)
         (e*pw J (succ (inst1 Kp x))) kl Bcd Btd) :=
   centre_two_sided_window Wv a Nw Kp T P q0v x R q Bn Bd
     (inst1 K x) (inst1 rb x) (inst1 q0 x) κr f (inst1 r0 x) (inst1 Ru x) (inst1 Wu x) (inst1 Rt x)
-    (inst1 Wt x) (inst2 ctr T x) (inst1 μ x) (inst1 Kp x) (inst1 κ x) (inst3 lam T P x)
-    (evaluate (inst3 (vertWindow wp ap Nh Kp) T P x) centrePoint)
-    (evaluate (inst3 (vertWindow wm am Nh Kp) T P x) centrePoint)
+    (inst1 Wt x) (inst2 ctr T x) (inst1 μ x) (inst1 Kp x) (inst1 κ x) (inst3 lam T P x) _ _
     e F M J one (unit (monus P (binaryLength (succ (inst1 Kp x))))) ll ld Bpn Bpd Bmn Bmd kl kv
     Bcn Bcd Btn Btd hR hBd hK hT posW rowsA imagA h0
     (vertical_centre_agreement Wv a Nw K rb q0 r0 Ru Wu Rt Wt μ κ ctr wp ap wm am Nh Kp lam Aw Aq D
-      e F M U V J R q Wnw Wdw Wp Wm Wd Λ Ag Ap Am Ah b T P x he hF hV bnd hμ reach reach34 hJ reachJ
-      hAg hR hWd hK rowsAp rowsAm hAp hAm hκ hΛ hAh hb hWdw rowsA window model clocks start hP)
+      _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ he hF hV bnd hμ reach reach34 hJ reachJ hAg hR hWd
+      hK rowsAp rowsAm hAp hAm hκ hΛ hAh hb hWdw rowsA window model clocks start hP)
     (unit_positive _) hBp hBm headPos headNeg hll hld lamLower he hF hJ hc far bnd hq0 hκr hWu hWt
     farU0 farU1 farT0 farT1 far1 hkl hkv hBc explicitPart weightLower hBt twisted
 

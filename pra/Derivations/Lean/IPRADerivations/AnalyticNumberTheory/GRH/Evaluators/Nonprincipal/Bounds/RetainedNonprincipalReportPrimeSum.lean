@@ -64,9 +64,9 @@ theorem computed_report_prime_sum_against_residues (k v n₀ y q o H D z : PTm n
   intro h J c s Q B V E F L W M N A
   have hh := (report_smoothing_guards y hy).andE₁
   have h64 : Γ ⊢[PRAAx] le one (num 64) := by ipra_metric_pos
-  have hFN : Γ ⊢[PRAAx] le one (F*N) := by
-    ipra_metric_pos with [hh, report_height_positive q y, weight_denominator_positive J] using [chargeDenominator]
-  exact distance_triangle _ _ _ _ _ _ _ h64 hFN
+  exact distance_triangle _ _ _ _ _ _ _ h64
+    (by ipra_metric_pos with [hh, report_height_positive q y, weight_denominator_positive J]
+      using [chargeDenominator])
     (distance_symmetric _ _ _ _ h64 (sampled_average_against_literal_primes s y h q o hq ho hh))
     (computed_report_average_against_residues k v n₀ y q o H D z hn₀ hy hyn hq ho hWin hH hD hv)
 
@@ -109,24 +109,13 @@ theorem computed_report_prime_sum_against_residues_paid (k v n₀ y q o H D z : 
       (qnegative (residues c.rowClock y (reportHT y) q o c.splitHeight c.splitStage c.denominator
         c.leftNumerator c.heightNumerator)) e.1 e.2 := by
   intro c e
-  let h := reportHT y
-  let J := reportJT q y
-  let Q := unit (succ v)
-  let B := num 64*(h*J)
+  let h := reportHT y; let J := reportJT q y; let Q := unit (succ v); let B := num 64*(h*J)
   let V := coefficientCap c.observation*(cutoffSideBudget (y+h)+cutoffSideBudget y)
-  let L := chargeDenominator*(unit k*weightDenominator J)
-  let W := weightedChargeMass chargeBody J h q
-  let N := sideDenominator k q y
-  let M := num 6*L+(ceilingNumerator k y*(num 2301*(W+W)))*num 8
-  let A := primeRampError y h
-  let E := (num 3+Q)*D+Q
-  let F := Q*D
-  let E₀ := (num 3*B+V*Q)*D+one*(Q*B)
-  let F₀ := (Q*B)*D
-  let d := num 64*(F*N)
-  let d₀ := num 64*(F₀*N)
-  let a₀ := A*(F₀*N)+(E₀*N+M*F₀)*num 64
-  let a := A*(F*N)+(E*N+M*F)*num 64
+  let L := chargeDenominator*(unit k*weightDenominator J); let W := weightedChargeMass chargeBody J h q
+  let N := sideDenominator k q y; let M := num 6*L+(ceilingNumerator k y*(num 2301*(W+W)))*num 8
+  let A := primeRampError y h; let E := (num 3+Q)*D+Q; let F := Q*D
+  let E₀ := (num 3*B+V*Q)*D+one*(Q*B); let F₀ := (Q*B)*D; let d := num 64*(F*N); let d₀ := num 64*(F₀*N)
+  let a₀ := A*(F₀*N)+(E₀*N+M*F₀)*num 64; let a := A*(F*N)+(E*N+M*F)*num 64
   have hV : Γ ⊢[PRAAx] le V B := perron_side_paid_at_report v q y H hy hq hv hH
   have split : Γ ⊢[PRAAx] d₀ ≐ d*B := by dsimp only [d₀, d, F₀, F]; ipra_ring
   have paid : Γ ⊢[PRAAx] le a₀ (a*B) := by dsimp only [a₀, a, E₀, E, F₀, F]; ipra_le! with [hV]

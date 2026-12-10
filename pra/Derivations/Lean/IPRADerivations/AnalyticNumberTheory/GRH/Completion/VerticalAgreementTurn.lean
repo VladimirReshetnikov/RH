@@ -81,17 +81,17 @@ open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
 open GaussianReciprocalHorner (qmul_associative)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalTranslation (evaluate_congr)
-open PrimeRemainderLaplaceCoefficientBuffer (buffer subst_buffer buffer_length)
-open FinitePolePilotChain (diskCap subst_diskCap)
+open PrimeRemainderLaplaceCoefficientBuffer (buffer subst_buffer)
+open FinitePolePilotChain (diskCap)
 open FinitePolePilotDisk (innerAgreement subst_innerAgreement inner_at)
 open ModelGermPole (unit_succ)
-open ChartDictionaryGerms (productTable product_table_length product_table_evaluation)
+open ChartDictionaryGerms (productTable product_table_evaluation)
 open AnchorGermTruncation (truncationClose subst_truncationClose close_at)
 open AnchorGermTable (anchorGerm expTable exp_length)
 open AnchorGermProduct (truncatedProduct product_close)
 open PoleSumChart (polarChart polarGerm polar_germ_length)
 open HeadGermFactor (headedTable subst_headedTable headed_length headed_evaluation)
-open VerticalWindowFamily (vertWindow vert_window_at)
+open VerticalWindowFamily (vertWindow)
 open VerticalTurnArguments (turnedTerms subst_turnedTerms)
 open VerticalTurnChart (turned_evaluation vert_window_stage_zero)
 
@@ -139,9 +139,8 @@ theorem unit_product (u v : PTm n) (hu : Γ ⊢[PRAAx] bounded u one one)
 /-- `|u/8| ≤ 1` for `|u| ≤ 1`. -/
 theorem inner_point_unit (u : PTm n) (hu : Γ ⊢[PRAAx] bounded u one one) :
     Γ ⊢[PRAAx] bounded (qmul (radiusPoint one (num 8)) u) one one :=
-  unit_product _ u
-    (bounded_radius_mono _ one (num 8) one one (by ipra_pos) (le_refl one) (by ipra_le!)
-      (radius_bounded one (num 8) (by ipra_pos))) hu
+  unit_product _ u (bounded_radius_mono _ _ (num 8) _ _ (by ipra_pos) (le_refl _) (by ipra_le!)
+    (radius_bounded _ _ (by ipra_pos))) hu
 
 /-- `(μ·v)·ζ ≐ μ·(ζ·v)`. -/
 theorem step_turn (μ v ζ : PTm n) : Γ ⊢[PRAAx] qmul (qmul μ v) ζ ≐ qmul μ (qmul ζ v) :=
@@ -166,10 +165,12 @@ theorem turned_inner (F C F' C' v p : PTm n)
     (hv : Γ ⊢[PRAAx] bounded v one one)
     (hF : Γ ⊢[PRAAx] turnedChart F' F v) (hC : Γ ⊢[PRAAx] turnedChart C' C v)
     (h : Γ ⊢[PRAAx] innerAgreement F C p) : Γ ⊢[PRAAx] innerAgreement F' C' p := by
-  unfold innerAgreement
-  ipra_enter [hu] with [hv, hF, hC, h] using [subst_bounded, subst_turnedChart, subst_innerAgreement,
-    subst_radiusPoint, subst_unit]
+  unfold innerAgreement; ipra_enter [hu] with [hv, hF, hC, h] using
+    [subst_bounded, subst_turnedChart, subst_innerAgreement, subst_radiusPoint, subst_unit]
   exact turned_inner_point _ _ _ _ _ _ (var 0) hv hF hC h hu
+
+private theorem two_unit_le (p : PTm n) : Γ ⊢[PRAAx] le ((one+one)*unit p) (one*unit (succ p)) :=
+  le_congr (by ipra_ring) ((one_mul _).eqTrans (unit_succ p)).eqSymm (le_refl _)
 
 theorem turned_close_point (F C F' C' v p u : PTm n)
     (hv : Γ ⊢[PRAAx] bounded v one one)
@@ -178,9 +179,7 @@ theorem turned_close_point (F C F' C' v p u : PTm n)
     Γ ⊢[PRAAx] distanceBounded (evaluate F' (qmul (radiusPoint one (num 8)) u))
       (evaluate C' (qmul (radiusPoint one (num 8)) u)) one (unit p) :=
   let hk := unit_positive (Γ := Γ) (succ p)
-  distance_radius_mono _ _ (one+one) (unit (succ p)) one (unit p) hk (unit_positive p)
-    (le_congr (by ipra_ring : Γ ⊢[PRAAx] two*unit p ≐ (one+one)*unit p)
-      ((one_mul _).eqTrans (unit_succ p)).eqSymm (le_refl (two*unit p)))
+  distance_radius_mono _ _ (one+one) (unit (succ p)) one (unit p) hk (unit_positive p) (two_unit_le p)
     (distance_triangle_same _ _ _ one one (unit (succ p)) hk
       (distance_congr
         ((turned_at F' F v _ hF).eqTrans (evaluate_congr (.eqRefl _) (inner_point_turn u v))).eqSymm
@@ -194,9 +193,9 @@ theorem turned_inner_close (F C F' C' v p : PTm n)
     (hv : Γ ⊢[PRAAx] bounded v one one)
     (hF : Γ ⊢[PRAAx] turnedChart F' F v) (hC : Γ ⊢[PRAAx] turnedClose C' C v (succ p))
     (h : Γ ⊢[PRAAx] innerAgreement F C (succ p)) : Γ ⊢[PRAAx] innerAgreement F' C' p := by
-  unfold innerAgreement
-  ipra_enter [hu] with [hv, hF, hC, h] using [subst_bounded, subst_turnedChart, subst_turnedClose,
-    subst_innerAgreement, subst_radiusPoint, subst_unit]
+  unfold innerAgreement; ipra_enter [hu] with [hv, hF, hC, h] using
+    [subst_bounded, subst_turnedChart, subst_turnedClose, subst_innerAgreement, subst_radiusPoint,
+    subst_unit]
   exact turned_close_point _ _ _ _ _ _ (var 0) hv hF hC h hu
 
 /-! ### Suppliers of `turnedChart` -/
@@ -204,8 +203,7 @@ theorem turned_inner_close (F C F' C' v p : PTm n)
 /-- **A dilation by `μ·v` is the dilation by `μ` read in the direction `v`.** -/
 theorem dilated_turned (P d μ v : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ d) :
     Γ ⊢[PRAAx] turnedChart (dilated P d (qmul μ v)) (dilated P d μ) v := by
-  unfold turnedChart
-  ipra_enter with [hP] using [subst_length, subst_dilated, subst_qmul]
+  unfold turnedChart; ipra_enter with [hP] using [subst_length, subst_dilated, subst_qmul]
   exact (dilation_evaluation _ _ _ (var 0) hP).eqTrans
     ((evaluate_congr (.eqRefl _) (step_turn _ _ (var 0))).eqTrans
       (dilation_evaluation _ _ _ _ hP).eqSymm)
@@ -227,8 +225,7 @@ theorem anchor_turned (κ K v : PTm n) :
 /-- A scalar multiple of a turned chart. -/
 theorem scaled_turned (H' H s v : PTm n) (h : Γ ⊢[PRAAx] turnedChart H' H v) :
     Γ ⊢[PRAAx] turnedChart (scaled H' s) (scaled H s) v := by
-  unfold turnedChart
-  ipra_enter with [h] using [subst_turnedChart, subst_scaled, subst_qmul]
+  unfold turnedChart; ipra_enter with [h] using [subst_turnedChart, subst_scaled, subst_qmul]
   exact (evaluation_linearity _ _ (var 0)).eqTrans
     ((qmul_congr (.eqRefl _) (turned_at _ _ _ (var 0) h)).eqTrans (evaluation_linearity _ _ _).eqSymm)
 
@@ -237,8 +234,7 @@ the direction `v`. -/
 theorem buffer_turned (W a b : PTm 2) (d N x v : PTm n)
     (h : Γ ⊢[PRAAx] turnedTerms a b N x v) :
     Γ ⊢[PRAAx] turnedChart (buffer W a d N x) (buffer W b d N x) v := by
-  unfold turnedChart
-  ipra_enter with [h] using [subst_turnedTerms, subst_buffer]
+  unfold turnedChart; ipra_enter with [h] using [subst_turnedTerms, subst_buffer]
   exact turned_evaluation W a b _ _ _ _ (var 0) h
 
 /-- **The stage-zero chart of the window along a path with the arguments `v·b_i`** is the
@@ -247,8 +243,7 @@ theorem vert_window_turned (W a b : PTm 2) (Nw Kp : PTm 1) (q x v : PTm n)
     (h : Γ ⊢[PRAAx] turnedTerms a b (inst1 Nw x) x v) :
     Γ ⊢[PRAAx] turnedChart (inst3 (vertWindow W a Nw Kp) zero q x)
       (buffer W b (inst1 Kp x) (inst1 Nw x) x) v := by
-  unfold turnedChart
-  ipra_enter with [h] using [subst_turnedTerms, subst_buffer]
+  unfold turnedChart; ipra_enter with [h] using [subst_turnedTerms, subst_buffer]
   exact vert_window_stage_zero W a b Nw Kp _ _ _ (var 0) h
 
 /-- **The headed table of turned charts.** -/
@@ -260,9 +255,8 @@ theorem headed_turned (G' Hp' Hm' G Hp Hm d v : PTm n)
     (tG : Γ ⊢[PRAAx] turnedChart G' G v) (tP : Γ ⊢[PRAAx] turnedChart Hp' Hp v)
     (tM : Γ ⊢[PRAAx] turnedChart Hm' Hm v) :
     Γ ⊢[PRAAx] turnedChart (headedTable G' Hp' Hm' d) (headedTable G Hp Hm d) v := by
-  unfold turnedChart
-  ipra_enter with [hG', hHp', hHm', hG, hHp, hHm, tG, tP, tM] using [subst_length, subst_turnedChart,
-    subst_headedTable]
+  unfold turnedChart; ipra_enter with [hG', hHp', hHm', hG, hHp, hHm, tG, tP, tM] using
+    [subst_length, subst_turnedChart, subst_headedTable]
   exact (headed_evaluation _ _ _ _ (var 0) hG' hHp' hHm').eqTrans
     ((qsub_congr (turned_at _ _ _ _ tG) (qsub_congr (turned_at _ _ _ _ tP) (turned_at _ _ _ _ tM))).eqTrans
       (headed_evaluation _ _ _ _ _ hG hHp hHm).eqSymm)
@@ -281,19 +275,15 @@ theorem product_turned_point (F' H' F H d v p u : PTm n)
       (evaluate (truncatedProduct F' H' d d d) (qmul (radiusPoint one (num 8)) u))
       (evaluate (truncatedProduct F H d d d) (qmul (qmul (radiusPoint one (num 8)) u) v))
       one (unit p) :=
-  let hk := unit_positive (Γ := Γ) (succ p)
-  let hw := inner_point_unit u hu
-  distance_radius_mono _ _ (one+one) (unit (succ p)) one (unit p) hk (unit_positive p)
-    (le_congr (by ipra_ring : Γ ⊢[PRAAx] two*unit p ≐ (one+one)*unit p)
-      ((one_mul _).eqTrans (unit_succ p)).eqSymm (le_refl (two*unit p)))
+  let hk := unit_positive (Γ := Γ) (succ p); let hw := inner_point_unit u hu
+  distance_radius_mono _ _ (one+one) (unit (succ p)) one (unit p) hk (unit_positive p) (two_unit_le p)
     (distance_triangle_same _ _ _ one one (unit (succ p)) hk
       (distance_symmetric _ _ _ _ hk (close_at _ _ _ _ _ close' hw))
       (distance_congr
         ((product_table_evaluation F H d d _ hF hH).eqTrans
           ((qmul_congr (turned_at _ _ _ _ tF) (turned_at _ _ _ _ tH)).eqSymm.eqTrans
             (product_table_evaluation F' H' d d _ hF' hH').eqSymm))
-        (.eqRefl _) (.eqRefl _) (.eqRefl _)
-        (close_at _ _ _ _ _ close (unit_product _ v hw hv))))
+        (.eqRefl _) (.eqRefl _) (.eqRefl _) (close_at _ _ _ _ _ close (unit_product _ v hw hv))))
 
 /-- **The truncated product of two turned factors against the truncated product of the factors**:
 within `2^-p` on the inner disk, if the two truncations are within `2^-(p+1)` of the exact products
@@ -306,10 +296,10 @@ theorem product_turned_of_close (F' H' F H d v p : PTm n)
     (close' : Γ ⊢[PRAAx] truncationClose (productTable F' H' d d) (d+d) d (succ p))
     (close : Γ ⊢[PRAAx] truncationClose (productTable F H d d) (d+d) d (succ p)) :
     Γ ⊢[PRAAx] turnedClose (truncatedProduct F' H' d d d) (truncatedProduct F H d d d) v p := by
-  unfold turnedClose
-  ipra_enter [hu] with [hF', hH', hF, hH, hv, tF, tH, close', close] using [subst_length, subst_bounded,
-    subst_turnedChart, subst_truncationClose, ModelJoinProduct.subst_truncatedProduct,
-    ChartDictionaryGerms.subst_productTable, subst_radiusPoint, subst_unit]
+  unfold turnedClose; ipra_enter [hu] with [hF', hH', hF, hH, hv, tF, tH, close', close] using
+    [subst_length, subst_bounded, subst_turnedChart, subst_truncationClose,
+    ModelJoinProduct.subst_truncatedProduct, ChartDictionaryGerms.subst_productTable, subst_radiusPoint,
+    subst_unit]
   exact product_turned_point _ _ _ _ _ _ _ (var 0) hF' hH' hF hH hv tF tH close' close hu
 
 /-- **The same from the caps of the four factors** on `|ζ| ≤ R`, `2 ≤ R`, and the two truncation
@@ -326,10 +316,10 @@ theorem product_turned_close (F' H' F H d v p R A1 A1' A2 A2' : PTm n)
     (guard : Γ ⊢[PRAAx] le (monus (d+d) d*(A2*A2')*unit (succ p)) ((one*one)*unit (succ d))) :
     Γ ⊢[PRAAx] turnedClose (truncatedProduct F' H' d d d) (truncatedProduct F H d d d) v p :=
   product_turned_of_close F' H' F H d v p hF' hH' hF hH hv tF tH
-    (product_close F' H' d d d _ R A1 A1' one one hF' hH' (le_add_right d d) (le_refl one)
-      (le_refl one) hR wideF' wideH' guard')
-    (product_close F H d d d _ R A2 A2' one one hF hH (le_add_right d d) (le_refl one)
-      (le_refl one) hR wideF wideH guard)
+    (product_close _ _ _ _ _ _ R A1 A1' _ _ hF' hH' (le_add_right _ _) (le_refl _) (le_refl _) hR
+      wideF' wideH' guard')
+    (product_close _ _ _ _ _ _ R A2 A2' _ _ hF hH (le_add_right _ _) (le_refl _) (le_refl _) hR
+      wideF wideH guard)
 
 /-! ### The starting agreement of the vertical chain -/
 

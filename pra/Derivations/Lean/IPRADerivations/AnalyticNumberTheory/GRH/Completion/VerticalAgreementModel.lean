@@ -77,28 +77,25 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.VerticalAgreementModel
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.BackwardDemand (horizon)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open GaussianCoefficientNameBounds (unit unit_positive subst_unit bounded_radius_mono
-  bounded_radius_mono_one)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
+open GaussianCoefficientNameBounds (unit subst_unit bounded_radius_mono bounded_radius_mono_one)
 open GaussianRationalCoefficientScaling (scaled subst_scaled)
-open GaussianRationalHorner (evaluate qadd qmul positive_product)
+open GaussianRationalHorner (qadd qmul)
 open GaussianRationalMetric (bounded subst_bounded)
-open GaussianRationalReciprocal (power)
 open GaussianUniformFiniteSumBound (summandsBounded subst_summandsBounded)
 open PrimeRemainderLaplaceCoefficientBuffer (buffer buffer_length subst_buffer)
-open FinitePolePilotChain (diskCap disk_cap_at subst_diskCap)
+open FinitePolePilotChain (diskCap disk_cap_at)
 open FinitePolePilotTransfer (chartOverlap subst_chartOverlap)
 open WideTransformCharts (onDatum on_datum)
 open AgreementChainModel (chartSide)
 open AgreementChain (sideInputs)
 open AnchorGermTable (anchorGerm subst_anchorGerm)
-open AnchorGermOverlap (anchorDegree subst_anchorDegree stepConstant subst_stepConstant
-  anchor_overlap)
+open AnchorGermOverlap (anchorDegree subst_anchorDegree stepConstant anchor_overlap)
 open AnchorGermProduct (truncatedProduct product_length product_overlap)
 open AnchorMixedOverlap (germClose anchor_mixed_overlap_exact)
 open AnchorMixedScalars (scheduleScalar schedule_scalar_at schedule_scalar_step)
 open ModelJoinProduct (subst_truncatedProduct product_radius_cap)
-open PoleSumChart (polarApart polarBounds subst_polarBounds polarRadius polarCap polarChart
+open PoleSumChart (polarApart polarBounds subst_polarBounds polarRadius polarCap
   polar_chart_length polar_overlap)
 open PoleSumStage (polarProgram polar_program_at polar_radius_cap)
 open PoleSumAnchor (anchor_scaled_length anchor_scaled_cap)
@@ -114,8 +111,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- A germ is within any error of itself. -/
 theorem germ_close_refl (κ K ρ S E : PTm n) (hE : Γ ⊢[PRAAx] le one E) :
     Γ ⊢[PRAAx] germClose κ K K ρ S E := by
-  unfold germClose
-  ipra_enter [_hw] with [hE] using [subst_anchorGerm]
+  unfold germClose; ipra_enter [_hw] with [hE] using [subst_anchorGerm]
   exact MetricTactics.distance_refl hE
 
 theorem step_constant_congr {κ K K' : PTm n} (h : Γ ⊢[PRAAx] K ≐ K') :
@@ -131,14 +127,13 @@ theorem anchor_same_overlap (κ K lam' lam Λ R e q : PTm n)
     (compat : Γ ⊢[PRAAx] lam' ≐ qmul lam (stepConstant κ K))
     (hq : Γ ⊢[PRAAx] le (Λ*unit (succ (succ e))) (unit q)) :
     Γ ⊢[PRAAx] chartOverlap (scaled (anchorGerm κ K) lam') (scaled (anchorGerm κ K) lam) e := by
-  have hE := positive_product _ _ hΛ (unit_positive (Γ := Γ) (succ (succ e)))
-  have h0 := anchor_mixed_overlap_exact κ (anchorDegree R q) (anchorDegree R q) (anchorDegree R q)
+  have hE : Γ ⊢[PRAAx] le one (Λ*unit (succ (succ e))) := by ipra_metric_pos
+  ipra_rw [hK] using [subst_chartOverlap, subst_scaled, subst_anchorGerm]
+  exact anchor_mixed_overlap_exact κ (anchorDegree R q) (anchorDegree R q) (anchorDegree R q)
     lam' lam Λ R e q hΛ hκ hlam' hlam
     (compat.eqTrans (GaussianRationalSyntheticDivision.qmul_congr (.eqRefl lam) (step_constant_congr hK)))
     (anchor_overlap κ R q hR hκ) hq (germ_close_refl κ _ one (num 8) _ hE)
     (germ_close_refl κ _ (num 10) (num 16) _ hE)
-  ipra_rw [hK] using [subst_chartOverlap, subst_scaled, subst_anchorGerm]
-  exact h0
 
 /-! ### Caps -/
 
@@ -149,24 +144,21 @@ theorem half_wide_cap (weight argument : PTm 2) (N d y ρ A Wn Wd Aw : PTm n)
     (rowsA : Γ ⊢[PRAAx] summandsBounded argument N y A one)
     (hA : Γ ⊢[PRAAx] le (N*(Wn*pw (num 3) (ρ*A))) (Aw*Wd)) :
     Γ ⊢[PRAAx] diskCap (buffer weight argument d N y) ρ one Aw one := by
-  unfold diskCap
-  ipra_enter [hz] with [hWd, rowsW, rowsA, hA] using [subst_summandsBounded, subst_buffer,
-    LeanProofs.IPRA.PTm.subst_num]
+  unfold diskCap; ipra_enter [hz] with [hWd, rowsW, rowsA, hA] using
+    [subst_summandsBounded, subst_buffer, LeanProofs.IPRA.PTm.subst_num]
   exact bounded_radius_mono _ _ _ _ _ hWd (le_refl one) (by ipra_le!)
     (half_cap_point weight argument _ _ _ (var 0) _ _ _ _ hWd rowsW rowsA hz)
 
 /-- A cap on `|ζ| ≤ ρ`, `1 ≤ ρ`, is a cap on the unit disk, with any larger bound. -/
 theorem cap_shrink (C ρ A A' : PTm n) (hρ : Γ ⊢[PRAAx] le one ρ) (hA : Γ ⊢[PRAAx] le A A')
     (h : Γ ⊢[PRAAx] diskCap C ρ one A one) : Γ ⊢[PRAAx] diskCap C one one A' one := by
-  unfold diskCap
-  ipra_enter [hw] with [hρ, hA, h]
+  unfold diskCap; ipra_enter [hw] with [hρ, hA, h]
   exact bounded_radius_mono_one hA (disk_cap_at _ _ _ _ _ (var 0) h (bounded_radius_mono_one hρ hw))
 
 /-- A cap on the unit disk is a cap on `|ζ| ≤ 3/4`. -/
 theorem cap_three_quarters (C A : PTm n) (h : Γ ⊢[PRAAx] diskCap C one one A one) :
     Γ ⊢[PRAAx] diskCap C (num 3) (num 4) A one := by
-  unfold diskCap
-  ipra_enter [hw] with [h]
+  unfold diskCap; ipra_enter [hw] with [h]
   exact disk_cap_at _ _ _ _ _ (var 0) h
     (bounded_radius_mono _ (num 3) (num 4) one one (by ipra_pos) (le_refl one) (by ipra_le!) hw)
 
@@ -182,8 +174,7 @@ theorem headed_model_at (G Hp Hm H : PTm 3) (Kp : PTm 1) (t p x : PTm n) :
       truncatedProduct
         (headedTable (inst3 G t p x) (inst3 Hp t p x) (inst3 Hm t p x) (inst1 Kp x))
         (inst3 H t p x) (inst1 Kp x) (inst1 Kp x) (inst1 Kp x) := by
-  simp only [headedModel, inst3, subst_truncatedProduct, subst_headedTable]
-  simp only [← inst3.eq_1, on_datum]
+  simp only [headedModel, inst3, subst_truncatedProduct, subst_headedTable]; simp only [← inst3.eq_1, on_datum]
 
 /-- **The anchor family at the constant degree `Kp(x)`**: `lam(t,p,x)·anchorGerm κ(x) Kp(x)`. -/
 def vertAnchor (κ Kp : PTm 1) (lam : PTm 3) : PTm 3 :=
@@ -192,8 +183,7 @@ def vertAnchor (κ Kp : PTm 1) (lam : PTm 3) : PTm 3 :=
 theorem vert_anchor_at (κ Kp : PTm 1) (lam : PTm 3) (t p x : PTm n) :
     inst3 (vertAnchor κ Kp lam) t p x =
       scaled (anchorGerm (inst1 κ x) (inst1 Kp x)) (inst3 lam t p x) := by
-  simp only [vertAnchor, inst3, subst_scaled, subst_anchorGerm]
-  simp only [← inst3.eq_1, on_datum]
+  simp only [vertAnchor, inst3, subst_scaled, subst_anchorGerm]; simp only [← inst3.eq_1, on_datum]
 
 /-- **The headed pole-sum model along a path**: the charts of the pole sum along `ctr` with the step
 `μ`, minus the head carried along the path, times the anchor germ. -/
@@ -227,33 +217,25 @@ theorem headed_model_side (G Hp Hm H : PTm 3) (Kp : PTm 1) (Aq : PTm 3) (D : PR 
       ((one*one)*unit (succ (inst1 Kp x))))
     (hAq : Γ ⊢[PRAAx] le ((Ag+(Am+Ap))*Ah+one) (inst3 Aq t (ap3 D t k x) x)) :
     Γ ⊢[PRAAx] chartSide (headedModel G Hp Hm H Kp) (onDatum Kp) Aq D t k x := by
-  have h1 : Γ ⊢[PRAAx] le one (one : PTm n) := le_refl one
-  have h2 : Γ ⊢[PRAAx] le (two*one) (two : PTm n) := by ipra_le!
+  have h1 := le_refl (Γ := Γ) one
   have h12 : Γ ⊢[PRAAx] le one (two : PTm n) := by ipra_le!
-  have capF := headed_cap (inst3 G t (ap3 D t k x) x) (inst3 Hp t (ap3 D t k x) x)
-    (inst3 Hm t (ap3 D t k x) x) (inst1 Kp x) two one Ag Ap Am one base.andE₁ pos.andE₁ neg.andE₁ h1
+  have capF := headed_cap _ _ _ _ two one Ag Ap Am one base.andE₁ pos.andE₁ neg.andE₁ h1
     base.andE₂.andE₂.andE₁ pos.andE₂.andE₂.andE₁ neg.andE₂.andE₂.andE₁
-  have capF' := headed_cap (inst3 G (succ t) k x) (inst3 Hp (succ t) k x) (inst3 Hm (succ t) k x)
-    (inst1 Kp x) two one Ag Ap Am one base.andE₂.andE₁ pos.andE₂.andE₁ neg.andE₂.andE₁ h1
+  have capF' := headed_cap _ _ _ _ two one Ag Ap Am one base.andE₂.andE₁ pos.andE₂.andE₁ neg.andE₂.andE₁ h1
     base.andE₂.andE₂.andE₂.andE₁ pos.andE₂.andE₂.andE₂.andE₁ neg.andE₂.andE₂.andE₂.andE₁
-  have ovF := headed_overlap (inst3 G (succ t) k x) (inst3 Hp (succ t) k x) (inst3 Hm (succ t) k x)
-    (inst1 Kp x) (inst3 G t (ap3 D t k x) x) (inst3 Hp t (ap3 D t k x) x)
-    (inst3 Hm t (ap3 D t k x) x) (inst1 Kp x) (succ (k+two)+b)
+  have ovF := headed_overlap _ _ _ (inst1 Kp x) _ _ _ (inst1 Kp x) (succ (k+two)+b)
     base.andE₂.andE₁ pos.andE₂.andE₁ neg.andE₂.andE₁ base.andE₁ pos.andE₁ neg.andE₁
     base.andE₂.andE₂.andE₂.andE₂ pos.andE₂.andE₂.andE₂.andE₂ neg.andE₂.andE₂.andE₂.andE₂
   unfold chartSide; simp only [headed_model_at, on_datum]
   exact .andI (product_length _ _ _ _ _) (.andI (product_length _ _ _ _ _)
-    (.andI
-      (cap_three_quarters _ _
-        (product_radius_cap _ _ (inst1 Kp x) (succ (succ (k+two))) (Ag+(Am+Ap)) Ah _ one two
-          (headed_length _ _ _ _) fac.andE₁ h1 h2 capF fac.andE₂.andE₂.andE₁ guard hAq))
-      (product_overlap _ _ (inst1 Kp x) (inst1 Kp x) (inst1 Kp x) _ _ (inst1 Kp x) (inst1 Kp x)
-        (inst1 Kp x) ((Ag+(Am+Ap))+Ah) b (k+two) two (Ag+(Am+Ap)) Ah one one (Ag+(Am+Ap)) Ah one one
-        (headed_length _ _ _ _) fac.andE₂.andE₁ (headed_length _ _ _ _) fac.andE₁
+    (.andI (cap_three_quarters _ _ (product_radius_cap _ _ _ _ _ _ _ one two
+          (headed_length _ _ _ _) fac.andE₁ h1 (by ipra_le!) capF fac.andE₂.andE₂.andE₁ guard hAq))
+      (product_overlap _ _ _ _ _ _ _ _ _ _ _ b (k+two) two (Ag+(Am+Ap)) Ah one one (Ag+(Am+Ap)) Ah
+        one one (headed_length _ _ _ _) fac.andE₂.andE₁ (headed_length _ _ _ _) fac.andE₁
         (cap_shrink _ two _ _ h12 (le_add_right _ _) capF')
         (cap_shrink _ two _ _ h12 (by ipra_le!) fac.andE₂.andE₂.andE₁)
-        hb ovF fac.andE₂.andE₂.andE₂.andE₂ (le_add_right _ _) (le_add_right _ _) h2 h1 h1 capF'
-        fac.andE₂.andE₂.andE₂.andE₁ h1 h1 capF fac.andE₂.andE₂.andE₁ guard guard)))
+        hb ovF fac.andE₂.andE₂.andE₂.andE₂ (le_add_right _ _) (le_add_right _ _) (by ipra_le!) h1 h1
+        capF' fac.andE₂.andE₂.andE₂.andE₁ h1 h1 capF fac.andE₂.andE₂.andE₁ guard guard)))
 
 /-! ### The three kinds of factor -/
 
@@ -321,11 +303,10 @@ theorem anchor_germ_side (κ Kp : PTm 1) (lam : PTm 3) (D : PR 3) (R q Λ Ah E t
       qmul (inst3 lam t (ap3 D t k x) x) (stepConstant (inst1 κ x) (inst1 Kp x)))
     (hq : Γ ⊢[PRAAx] le (Λ*unit (succ (succ E))) (unit q)) :
     Γ ⊢[PRAAx] germSide (vertAnchor κ Kp lam) Kp D Ah E t k x := by
-  have reach : Γ ⊢[PRAAx] le (R*two) ((R*two)*(one*one)) := by ipra_le!
   unfold germSide; simp only [vert_anchor_at]
   exact .andI (anchor_scaled_length _ _ _) (.andI (anchor_scaled_length _ _ _)
-    (.andI (anchor_scaled_cap _ _ _ two R one (R*two) Λ Ah (le_refl one) hκ reach hlam hAh)
-      (.andI (anchor_scaled_cap _ _ _ two R one (R*two) Λ Ah (le_refl one) hκ reach hlam' hAh)
+    (.andI (anchor_scaled_cap _ _ _ two R one (R*two) Λ Ah (le_refl one) hκ (by ipra_le!) hlam hAh)
+      (.andI (anchor_scaled_cap _ _ _ two R one (R*two) Λ Ah (le_refl one) hκ (by ipra_le!) hlam' hAh)
         (anchor_same_overlap _ _ _ _ Λ R E q hR hκ hK hΛ hlam' hlam compat hq))))
 
 /-- **The compatibility of the scalars of `scheduleScalar`**: `lam0·st^(t+1) ≐ (lam0·st^t)·st` with
@@ -398,20 +379,17 @@ theorem vert_model_side_stage (K rb q0 r0 Ru Wu Rt Wt μ κ : PTm 1) (ctr : PTm 
       Wp Wm Wd Λ Ag Ap Am Ah b t k x) :
     Γ ⊢[PRAAx] chartSide (vertModel K rb q0 r0 Ru Wu Rt Wt μ κ ctr wp ap wm am Nh Kp lam)
       (onDatum Kp) Aq D t k x := by
-  have pol := body.andE₁
-  have hp := body.andE₂.andE₁
-  have hm := body.andE₂.andE₂.andE₁
-  have anc := body.andE₂.andE₂.andE₂.andE₁
-  have prd := body.andE₂.andE₂.andE₂.andE₂
+  have pol := body.andE₁; have hp := body.andE₂.andE₁; have hm := body.andE₂.andE₂.andE₁
+  have anc := body.andE₂.andE₂.andE₂.andE₁; have prd := body.andE₂.andE₂.andE₂.andE₂
   exact headed_model_side _ _ _ _ Kp Aq D Ag Ap Am Ah b t k x
-    (polar_germ_side K rb q0 r0 Ru Wu Rt Wt μ ctr Kp D e F M U V J Ag _ t k x he hF hV bnd hμ reach
+    (polar_germ_side K rb q0 r0 Ru Wu Rt Wt μ ctr Kp D e F M U V J Ag _ _ _ _ he hF hV bnd hμ reach
       reach34 hJ reachJ hAg pol.andE₁ pol.andE₂.andE₁ pol.andE₂.andE₂.andE₁ pol.andE₂.andE₂.andE₂.andE₁
       pol.andE₂.andE₂.andE₂.andE₂)
-    (half_germ_side wp ap Nh Kp D R q Wp Wd Ap _ t k x hR hWd hK rowsAp hAp hp.andE₁ hp.andE₂.andE₁
+    (half_germ_side wp ap Nh Kp D _ _ _ _ Ap _ _ _ _ hR hWd hK rowsAp hAp hp.andE₁ hp.andE₂.andE₁
       hp.andE₂.andE₂)
-    (half_germ_side wm am Nh Kp D R q Wm Wd Am _ t k x hR hWd hK rowsAm hAm hm.andE₁ hm.andE₂.andE₁
+    (half_germ_side wm am Nh Kp D _ _ _ _ Am _ _ _ _ hR hWd hK rowsAm hAm hm.andE₁ hm.andE₂.andE₁
       hm.andE₂.andE₂)
-    (anchor_germ_side κ Kp lam D R q Λ Ah _ t k x hR hκ hK hΛ hAh anc.andE₁ anc.andE₂.andE₁
+    (anchor_germ_side κ Kp lam D _ _ _ Ah _ _ _ _ hR hκ hK hΛ hAh anc.andE₁ anc.andE₂.andE₁
       anc.andE₂.andE₂.andE₁ anc.andE₂.andE₂.andE₂)
     hb prd.andE₁ prd.andE₂
 
@@ -454,15 +432,12 @@ theorem vert_model_side_of_inputs (K rb q0 r0 Ru Wu Rt Wt μ κ : PTm 1) (ctr : 
       Wp Wm Wd Λ Ag Ap Am Ah b T P x) :
     Γ ⊢[PRAAx] sideInputs (vertModel K rb q0 r0 Ru Wu Rt Wt μ κ ctr wp ap wm am Nh Kp lam)
       (onDatum Kp) Aq D T P x := by
-  unfold sideInputs
-  ipra_enter [hlt] with [he, hF, hV, bnd, hμ, reach, reach34, hJ, reachJ, hAg, hR, hWd, hK, rowsAp,
-    rowsAm, hAp, hAm, hκ, hΛ, hAh, hb] using [subst_bounded, subst_polarBounds, subst_inst1,
-    PTm.subst_num, subst_summandsBounded, subst_anchorDegree, subst_unit]
-  exact vert_model_side_stage K rb q0 r0 Ru Wu Rt Wt μ κ ctr wp ap wm am Nh Kp lam Aq D (Syn.shift e)
-    (Syn.shift F) (Syn.shift M) (Syn.shift U) (Syn.shift V) (Syn.shift J) (Syn.shift R) (Syn.shift q)
-    (Syn.shift Wp) (Syn.shift Wm) (Syn.shift Wd) (Syn.shift Λ) (Syn.shift Ag) (Syn.shift Ap)
-    (Syn.shift Am) (Syn.shift Ah) (Syn.shift b) (var 0) _ (Syn.shift x) he hF hV bnd hμ reach reach34
-    hJ reachJ hAg hR hWd hK rowsAp rowsAm hAp hAm hκ hΛ hAh hb (inputs.allOpen.wk.impE hlt)
+  unfold sideInputs; ipra_enter [hlt] with [he, hF, hV, bnd, hμ, reach, reach34, hJ, reachJ, hAg,
+    hR, hWd, hK, rowsAp, rowsAm, hAp, hAm, hκ, hΛ, hAh, hb] using [subst_bounded, subst_polarBounds,
+    subst_inst1, PTm.subst_num, subst_summandsBounded, subst_anchorDegree, subst_unit]
+  exact vert_model_side_stage K rb q0 r0 Ru Wu Rt Wt μ κ ctr wp ap wm am Nh Kp lam Aq D
+    _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (var 0) _ _ he hF hV bnd hμ reach reach34 hJ reachJ hAg hR
+    hWd hK rowsAp rowsAm hAp hAm hκ hΛ hAh hb (inputs.allOpen.wk.impE hlt)
 
 #print axioms anchor_same_overlap
 #print axioms half_wide_cap
