@@ -28,68 +28,27 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCountedMarginContext
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open CompletionInput (divisor divisorContext)
-open CompletionPointwise (RetainedSlotGoal RetainedVertexGoal retainedSlotFloor retainedVertexContext
-  vertices_of_slots)
-open CountedDiskBlaschkeCount (rootRadii)
-open CountedDiskCauchyUnitCircle (unitCircleCap)
-open CountedDiskPrincipalReportMargin (separationPrecision)
-open CountedDiskPrincipalSplitChart (reportSplitStage)
-open CountedDiskPrincipalTaylorChart (vertexCenter vertexQuery)
-open CountedDiskRationalBlaschkeProduct (rootGuard)
-open CountedGridResolutionTerm (majorantT resolutionT)
-open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianRationalHorner (evaluate)
-open GaussianRationalLowerBounds (lower)
-open GaussianRationalMetric (bounded qsub)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open CompletionPointwise (retainedSlotFloor retainedVertexContext)
+open GaussianCoefficientNameBounds (unit_positive)
 open GeneratedExponentTables (count)
-open GeneratedVertexNormSamples (vertexSamples)
 open OneSidedReportScaleTerms (reportJT reportLT)
-open PrincipalRightGridFormula (denominatorT firstT samplingPrecisionT denominator_positive
-  denominator_le_of_active)
+open PrincipalRightGridFormula (denominator_positive denominator_le_of_active)
 open PrincipalTaylorPrescribedAgreement (report_length_paid)
-open PrincipalTaylorPrescribedBudget (majorantBits)
 open RationalArgmin (rationalLE)
-open RationalIntegerNormalization (normalize)
-open RetainedCharacterPerronGRHEndpoint (reportCutoff)
-open CompletionPointwise (PrincipalNodeGoal grh_of_pointwise_slot_reports)
-open RetainedReportLeftFrontier (firstCovered)
+open RetainedReportScales (subst_scaleH subst_scaleD subst_scaleS subst_scaleF subst_floorTerm subst_sampleArray)
 open RightGridVertexMargin (liftGrid)
 
 variable {n : ℕ}
 
 /-! ### The report scales as functions of the three parameters -/
 
-/-- The report height `H = J + 8`. -/
-def scaleH (q y : PTm n) : PTm n := reportJT q y+num 8
-
-/-- The counted resolution `D`. -/
-def scaleD (q y N : PTm n) : PTm n := resolutionT q (reportLT N) (scaleH q y)
-
-/-- The grid denominator `S`. -/
-def scaleS (q y N : PTm n) : PTm n := denominatorT q (reportLT N) (scaleH q y) (scaleD q y N)
-
-/-- The first active column. -/
-def scaleF (q y N : PTm n) : PTm n := firstT q (reportLT N) (scaleH q y) (scaleD q y N)
-
-/-- The floor `1/D²`. -/
-def floorTerm (D : PTm n) : PTm n := normalize (ZT.ofNat one) (D*D)
-
-/-- The stored array of squared norms at a vertex. -/
-def sampleArray (q J D S H i j : PTm n) : PTm n := vertexSamples q J (samplingPrecisionT D) S H i j
-
-ipra_subst scaleH [OneSidedReportScaleTerms.subst_reportJT]
-ipra_subst scaleD [PrincipalTaylorPrescribedAcceptance.subst_resolutionT,
-  OneSidedReportScaleTerms.subst_reportLT, subst_scaleH]
-ipra_subst scaleS [PrincipalRightGridFormula.subst_denominatorT,
-  OneSidedReportScaleTerms.subst_reportLT, subst_scaleH, subst_scaleD]
-ipra_subst scaleF [PrincipalRightGridFormula.subst_firstT,
-  OneSidedReportScaleTerms.subst_reportLT, subst_scaleH, subst_scaleD]
-ipra_subst floorTerm [RationalIntegerNormalization.subst_normalize, ZT.subst, ZT.ofNat]
-ipra_subst sampleArray [vertexSamples, GeneratedVertexNormSamples.subst_samples,
-  ChangedLevelGridMesh.subst_centeredVertex, ChangedLevelInflatedGridMargin.subst_samplingPrecisionT]
+abbrev scaleH (q y : PTm n) : PTm n := RetainedReportScales.scaleH q y
+abbrev scaleD (q y N : PTm n) : PTm n := RetainedReportScales.scaleD q y N
+abbrev scaleS (q y N : PTm n) : PTm n := RetainedReportScales.scaleS q y N
+abbrev scaleF (q y N : PTm n) : PTm n := RetainedReportScales.scaleF q y N
+abbrev floorTerm (D : PTm n) : PTm n := RetainedReportScales.floorTerm D
+abbrev sampleArray (q J D S H i j : PTm n) : PTm n := RetainedReportScales.sampleArray q J D S H i j
 
 /-! ### The slot context and its facts -/
 
@@ -136,10 +95,10 @@ theorem slot_facts {Γ : List (Fm PTm n)} (N y q : PTm n)
   have hb₃ : Δ ⊢[PRAAx] lt (var 0) (count (lift q)) := by
     dsimp only [lift, Syn.shift]; rw [← GeneratedExponentTables.subst_count]; exact Prf.hyp0
   have first₃' : Δ ⊢[PRAAx] le (scaleF (lift q) (lift y) (lift N)) column := by
-    dsimp only [lift, liftGrid, Syn.shift]; rw [← subst_scaleF, ← subst_scaleF, ← subst_scaleF]
+    dsimp only [scaleF, lift, liftGrid, Syn.shift]; rw [← subst_scaleF, ← subst_scaleF, ← subst_scaleF]
     exact (Order.shift_le (Prf.hyp0.wk.wk : Ω ⊢[PRAAx] _)).wk
   have iS₃' : Δ ⊢[PRAAx] le column S := by
-    dsimp only [S, lift, liftGrid, Syn.shift]; rw [← subst_scaleS, ← subst_scaleS, ← subst_scaleS]
+    dsimp only [S, scaleS, lift, liftGrid, Syn.shift]; rw [← subst_scaleS, ← subst_scaleS, ← subst_scaleS]
     exact (Order.shift_le (le_trans (le_of_lt (Prf.hyp0.wk : Ω ⊢[PRAAx] _)) (Common.monus_le_self _ _))).wk
   have row₃' : Δ ⊢[PRAAx] lt row (succ (two*scaleH (lift q) (lift y)*S)) := by
     rw [show succ (two*scaleH (lift q) (lift y)*S) =

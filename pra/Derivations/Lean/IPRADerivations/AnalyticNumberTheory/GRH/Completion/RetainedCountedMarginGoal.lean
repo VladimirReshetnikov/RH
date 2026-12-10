@@ -272,7 +272,7 @@ theorem retained_reports_of_cap
   let hq := CompletionInput.divisor_pos
   let hN := CompletionInput.cutoff_ge
   ⟨slot_goal_of_cap _ _ _ hq hN hN guardN capN,
-    slot_goal_of_cap _ _ _ hq hN (by ipra_le sl hN + 𝔞 reportCutoff) guard2N cap2N⟩
+    slot_goal_of_cap _ _ _ hq hN CompletionInput.cutoff_double_ge guard2N cap2N⟩
 
 /-- **The cap on the scheduled table gives the cap on the remainder.** -/
 theorem circle_cap_of_source_cap {Γ : List (Fm PTm n)} (N y q : PTm n)
@@ -323,7 +323,7 @@ theorem retained_reports_of_source_cap
   let hq := CompletionInput.divisor_pos
   let hN := CompletionInput.cutoff_ge
   ⟨slot_goal_of_source_cap _ _ _ hq hN hN guardN capN,
-    slot_goal_of_source_cap _ _ _ hq hN (by ipra_le sl hN + 𝔞 reportCutoff) guard2N cap2N⟩
+    slot_goal_of_source_cap _ _ _ hq hN CompletionInput.cutoff_double_ge guard2N cap2N⟩
 
 /-- **Conditional assembly.** The two principal node contracts, and the retained root guards and
 circle caps at the two cutoffs, give the closed object judgment. -/

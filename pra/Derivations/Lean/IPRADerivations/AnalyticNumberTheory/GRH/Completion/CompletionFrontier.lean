@@ -57,8 +57,8 @@ theorem grh_of_frontier
     (guard2N : RetainedRootGuard divisorContext reportCutoff (two*reportCutoff) divisor)
     (cap2N : RetainedSourceCircleCap divisorContext reportCutoff (two*reportCutoff) divisor) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.GRH :=
-  grh_of_retained_guards_and_caps (principal_goals_of_source_floor floorN floor2N).1
-    (principal_goals_of_source_floor floorN floor2N).2 guardN capN guard2N cap2N
+  let p := principal_goals_of_source_floor floorN floor2N
+  grh_of_retained_guards_and_caps p.1 p.2 guardN capN guard2N cap2N
 
 /-- **The closed judgment from the four inputs of the report side.** The source floor of the
 principal character and the root guard of the retained characters, each at the cutoffs `N` and `2N`,

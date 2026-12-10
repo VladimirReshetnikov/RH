@@ -55,44 +55,38 @@ open PrimeRemainderWindowIntegerSmoothing (atCutoff)
 open SignedGammaWindowSelection.Grid (scalarAt)
 open TerminalSignedComparison (lowerVolume main_inequality_from_original_rank upperVolume)
 
+private def signedAmount (left : Bool) (s : Inputs) (u c n m logDen : PTm 1) : PTm 1 :=
+  let x : PTm 1 := var 0
+  let N := selectedCutoff s u c
+  let f := originalSource s s.leftModulus
+  let g := originalSource s s.rightModulus
+  let near := nearSource s n
+  let y := pairT N x
+  let df := atCutoff f.arithmetic
+  let dg := atCutoff g.arithmetic
+  let F := remainderDen df y
+  let G := remainderDen dg y
+  let D := remainderDen near x
+  let J := u*(m*pw logDen (num 4))
+  if left then
+    let cn := scalarAt f.centerNeg x
+    let M := remainderNeg df y (scalarAt f.centerPos x)
+    let R := remainderPos dg y (scalarAt g.centerNeg x)
+    J*(u*F*G*remainderPos near x cn+D*(u*G*M+c*F*R))
+  else
+    let cp := scalarAt f.centerPos x
+    let P := remainderPos df y (scalarAt f.centerNeg x)
+    let S := remainderNeg dg y (scalarAt g.centerPos x)
+    J*(u*F*G*remainderNeg near x cp+D*(u*G*P+c*F*S))
+
 /-- The left amount `T` of the terminal comparison: the positive near remainder and the negative far
 remainders at the selected cutoff, cleared of all denominators and scaled by the rank denominator. -/
 def leftAmount (s : Inputs) (u c n m logDen : PTm 1) : PTm 1 :=
-  let x : PTm 1 := var 0
-  let N := selectedCutoff s u c
-  let f := originalSource s s.leftModulus
-  let g := originalSource s s.rightModulus
-  let near := nearSource s n
-  let cn := scalarAt f.centerNeg x
-  let y := pairT N x
-  let df := atCutoff f.arithmetic
-  let dg := atCutoff g.arithmetic
-  let F := remainderDen df y
-  let G := remainderDen dg y
-  let M := remainderNeg df y (scalarAt f.centerPos x)
-  let R := remainderPos dg y (scalarAt g.centerNeg x)
-  let D := remainderDen near x
-  let J := u*(m*pw logDen (num 4))
-  J*(u*F*G*remainderPos near x cn+D*(u*G*M+c*F*R))
+  signedAmount true s u c n m logDen
 
 /-- The right amount `W` of the terminal comparison: the same expression with all signs exchanged. -/
 def rightAmount (s : Inputs) (u c n m logDen : PTm 1) : PTm 1 :=
-  let x : PTm 1 := var 0
-  let N := selectedCutoff s u c
-  let f := originalSource s s.leftModulus
-  let g := originalSource s s.rightModulus
-  let near := nearSource s n
-  let cp := scalarAt f.centerPos x
-  let y := pairT N x
-  let df := atCutoff f.arithmetic
-  let dg := atCutoff g.arithmetic
-  let F := remainderDen df y
-  let G := remainderDen dg y
-  let P := remainderPos df y (scalarAt f.centerNeg x)
-  let S := remainderNeg dg y (scalarAt g.centerPos x)
-  let D := remainderDen near x
-  let J := u*(m*pw logDen (num 4))
-  J*(u*F*G*remainderNeg near x cp+D*(u*G*P+c*F*S))
+  signedAmount false s u c n m logDen
 
 /-- The loss unit `U` of the terminal comparison. -/
 def lossUnit (s : Inputs) (u c n logB : PTm 1) : PTm 1 :=

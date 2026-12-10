@@ -99,7 +99,7 @@ theorem source_caps_at_cutoffs :
       RetainedSourceCircleCap divisorContext reportCutoff (two*reportCutoff) divisor :=
   let hq := CompletionInput.divisor_pos
   let hN := CompletionInput.cutoff_ge
-  ⟨source_cap _ _ _ hq hN hN, source_cap _ _ _ hq hN (by ipra_le sl hN + 𝔞 reportCutoff)⟩
+  ⟨source_cap _ _ _ hq hN hN, source_cap _ _ _ hq hN CompletionInput.cutoff_double_ge⟩
 
 /-- **The two retained contracts of the final assembly from the two root guards.** -/
 theorem retained_reports_of_guards
@@ -110,7 +110,7 @@ theorem retained_reports_of_guards
   let hq := CompletionInput.divisor_pos
   let hN := CompletionInput.cutoff_ge
   ⟨slot_goal_of_guard _ _ _ hq hN hN guardN,
-    slot_goal_of_guard _ _ _ hq hN (by ipra_le sl hN + 𝔞 reportCutoff) guard2N⟩
+    slot_goal_of_guard _ _ _ hq hN CompletionInput.cutoff_double_ge guard2N⟩
 
 /-- **Conditional assembly.** The two principal node contracts and the retained root guards at the
 two cutoffs give the closed object judgment. -/

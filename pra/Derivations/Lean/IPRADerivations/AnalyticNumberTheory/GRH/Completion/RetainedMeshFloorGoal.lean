@@ -101,7 +101,7 @@ theorem root_floor_of_mesh_floor {Γ : List (Fm PTm n)} (N y q : PTm n)
     (floor : RetainedMeshFloor Γ N y q) : RetainedRootFloor Γ N y q := by
   obtain ⟨hq₃, -, hb₃, -, hS₃, -, -, hj₃⟩ := slot_facts N y q hq hN hy
   exact root_floor_of_mesh _ _ _ _ _ _ _ _ _ hq₃ hb₃ hS₃ (le_refl _)
-    (le_congr (.eqRefl _) (by unfold scaleH; ipra_ring) hj₃) (unit_positive _) floor
+    (le_congr (.eqRefl _) (by dsimp only [scaleH, RetainedReportScales.scaleH]; ipra_ring) hj₃) (unit_positive _) floor
 
 /-- **The retained root guard from the mesh floor.** -/
 theorem root_guard_of_mesh_floor {Γ : List (Fm PTm n)} (N y q : PTm n)
@@ -130,7 +130,7 @@ theorem root_guards_of_mesh_floors
   ⟨root_guard_of_mesh_floor _ _ _ CompletionInput.divisor_pos CompletionInput.cutoff_ge
      CompletionInput.cutoff_ge floorN,
    root_guard_of_mesh_floor _ _ _ CompletionInput.divisor_pos CompletionInput.cutoff_ge
-     (by ipra_le 2*sl CompletionInput.cutoff_ge+100) floor2N⟩
+     CompletionInput.cutoff_double_ge floor2N⟩
 
 /-- **The two retained contracts of the final assembly from the two mesh floors.** -/
 theorem retained_reports_of_mesh_floors

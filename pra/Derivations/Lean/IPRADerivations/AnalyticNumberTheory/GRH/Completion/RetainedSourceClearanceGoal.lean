@@ -195,7 +195,7 @@ theorem root_guards_of_source_floors
   let hq := CompletionInput.divisor_pos
   let hN := CompletionInput.cutoff_ge
   ⟨root_guard_of_source_floor _ _ _ hq hN hN floorN,
-    root_guard_of_source_floor _ _ _ hq hN (by ipra_le sl hN + 𝔞 reportCutoff) floor2N⟩
+    root_guard_of_source_floor _ _ _ hq hN CompletionInput.cutoff_double_ge floor2N⟩
 
 /-- **The two retained contracts of the final assembly from the two source floors.** -/
 theorem retained_reports_of_source_floors

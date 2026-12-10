@@ -162,6 +162,10 @@ theorem divisor_le_isqrt : divisorContext ⊢[PRAAx] le divisor (isqrt reportCut
 theorem cutoff_ge : divisorContext ⊢[PRAAx] le (num 100) reportCutoff :=
   (shifted_report_modulus divisor_dvd divisor_le_isqrt).andE₁
 
+/-- The doubled cutoff is at least `100`. -/
+theorem cutoff_double_ge : divisorContext ⊢[PRAAx] le (num 100) (two * reportCutoff) := by
+  ipra_le sl cutoff_ge + 𝔞 reportCutoff
+
 /-- The divisor is positive. -/
 theorem divisor_pos : divisorContext ⊢[PRAAx] le one divisor :=
   (shifted_report_modulus divisor_dvd divisor_le_isqrt).andE₂.andE₁

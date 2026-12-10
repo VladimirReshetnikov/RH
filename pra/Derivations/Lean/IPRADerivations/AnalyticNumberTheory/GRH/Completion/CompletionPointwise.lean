@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CompletionInput
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RetainedReportScales
 
 /-!
 # The two producer contracts in pointwise form
@@ -50,6 +51,7 @@ open PrincipalRightGridFormula (denominatorT firstT samplingPrecisionT)
 open RationalArgmin (rationalLE)
 open RationalIntegerNormalization (normalize)
 open RetainedCharacterPerronGRHEndpoint (reportCutoff)
+open RetainedReportScales (scaleH scaleD scaleS scaleF floorTerm sampleArray)
 open RetainedReportLeftFrontier (firstCovered)
 open RetainedReportVertexMinimum (minimumAt minimum_floor_iff)
 open RetainedStrictLeftReport (remainingOutsideWideOrdinate)
@@ -69,27 +71,17 @@ def retainedOutside {k : ℕ} (Q J S H i j : PTm k) : Fm PTm k :=
 guards, the column before the first covered column, the column at or after the first active
 column, and the row and column inside the original grid. -/
 def retainedVertexContext (Γ : List (Fm PTm n)) (N y q : PTm n) : List (Fm PTm (n+2)) :=
-  let J := reportJT q y
-  let L := reportLT N
-  let H := J+num 8
-  let D := resolutionT q L H
-  let S := denominatorT q L H D
-  let up := @liftGrid n
-  retainedOutside (up q) (up J) (up S) (up H) (var 1) (var 0) ::
-    lt (var 1) (firstCovered (up q) (up J) (up S)) ::
-    le (up (firstT q L H D)) (var 1) ::
+  let H := scaleH q y; let S := scaleS q y N; let up := @liftGrid n
+  retainedOutside (up q) (up (reportJT q y)) (up S) (up H) (var 1) (var 0) ::
+    lt (var 1) (firstCovered (up q) (up (reportJT q y)) (up S)) ::
+    le (up (scaleF q y N)) (var 1) ::
     lt (var 0) (up (succ (two*H*S))) ::
     lt (var 1) (up (succ (num 4*S))) :: (Γ.map Fm.shift).map Fm.shift
 
 /-- The floor on the least retained squared norm at the vertex `(var 1, var 0)`. -/
 def retainedVertexFloor (N y q : PTm n) : Fm PTm (n+2) :=
-  let J := reportJT q y
-  let L := reportLT N
-  let H := J+num 8
-  let D := resolutionT q L H
-  let S := denominatorT q L H D
   let up := @liftGrid n
-  minimumAt (up q) (up J) (up D) (up S) (up H) (var 1) (var 0)
+  minimumAt (up q) (up (reportJT q y)) (up (scaleD q y N)) (up (scaleS q y N)) (up (scaleH q y)) (var 1) (var 0)
 
 /-- **Retained contract, per vertex.** -/
 def RetainedVertexGoal (Γ : List (Fm PTm n)) (N y q : PTm n) : Prop :=
@@ -112,14 +104,9 @@ theorem vertices_of_retained {Γ : List (Fm PTm n)} (N y q : PTm n)
 /-- The stored squared norm of the retained slot `var 0` at the vertex `(var 2, var 1)` is at
 least `1/D²`. -/
 def retainedSlotFloor (N y q : PTm n) : Fm PTm (n+3) :=
-  let J := reportJT q y
-  let L := reportLT N
-  let H := J+num 8
-  let D := resolutionT q L H
-  let S := denominatorT q L H D
-  let up := @liftGrid n
-  rationalLE (Syn.shift (normalize (ZT.ofNat one) (up D*up D)))
-    (entry (Syn.shift (vertexSamples (up q) (up J) (samplingPrecisionT (up D)) (up S) (up H) (var 1) (var 0)))
+  let up := @liftGrid n; let D := up (scaleD q y N)
+  rationalLE (Syn.shift (floorTerm D))
+    (entry (Syn.shift (sampleArray (up q) (up (reportJT q y)) D (up (scaleS q y N)) (up (scaleH q y)) (var 1) (var 0)))
       (succ (var 0)))
 
 /-- **Retained contract, per character slot.** The slot index `var 0` ranges over the retained
@@ -143,17 +130,11 @@ theorem retained_of_slots {Γ : List (Fm PTm n)} (N y q : PTm n)
 /-- The hypotheses of a vertex `(var 1, var 0)` of the principal scan over `Γ`: left of the Euler
 line, at or after the first active column, and inside the original grid. -/
 def principalVertexContext (Γ : List (Fm PTm n)) (N y q : PTm n) : List (Fm PTm (n+2)) :=
-  let J := reportJT q y
-  let L := reportLT N
-  let H := J+num 8
-  let D := resolutionT q L H
-  let S₀ := denominatorT q L H D
-  let q' := liftGrid q
-  let J' := liftGrid J
-  let L' := liftGrid L
+  let H := scaleH q y; let S₀ := scaleS q y N
+  let q' := liftGrid q; let J' := liftGrid (reportJT q y); let L' := liftGrid (reportLT N)
   let H' := J'+num 8
   let S := denominatorT q' L' H' (resolutionT q' L' H')
-  lt (var 1) (two*S) :: le (liftGrid (firstT q L H D)) (var 1) ::
+  lt (var 1) (two*S) :: le (liftGrid (scaleF q y N)) (var 1) ::
     lt (var 0) (liftGrid (succ (two*H*S₀))) ::
     lt (var 1) (liftGrid (succ (num 4*S₀))) :: (Γ.map Fm.shift).map Fm.shift
 
