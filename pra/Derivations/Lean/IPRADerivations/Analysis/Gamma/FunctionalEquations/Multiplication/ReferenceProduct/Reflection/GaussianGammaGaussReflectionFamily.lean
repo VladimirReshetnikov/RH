@@ -103,79 +103,47 @@ theorem right_ascending_at (N x i : PTm n) (h : Γ ⊢[PRAAx] lt i N) :
 
 private theorem point_congr (f : PR 2) (u v : PTm n) (e : Γ ⊢[PRAAx] u ≐ v) (h : Γ ⊢[PRAAx] pointCN f u) :
     Γ ⊢[PRAAx] pointCN f v := by
-  simpa using Prf.eqSubst (Ax := PRAAx) (Γ := Γ) (pointCN f (var 0) : Fm PTm 1) ![u] ![v]
-    (fun j => by fin_cases j; exact e) (by simpa using h)
+  ipra_eqSubst (pointCN f (var 0)) using e, h
 
 private theorem cross_congr (f g : PR 2) {a b u v : PTm n}
     (e : Γ ⊢[PRAAx] a ≐ u) (d : Γ ⊢[PRAAx] b ≐ v) (h : Γ ⊢[PRAAx] crossEquivalent f g a b) :
     Γ ⊢[PRAAx] crossEquivalent f g u v := by
-  simpa using Prf.eqSubst (Ax := PRAAx) (Γ := Γ)
-    (crossEquivalent f g (var 0) (var 1) : Fm PTm 2) ![a,b] ![u,v]
-    (fun j => by fin_cases j; exact e; exact d) (by simpa using h)
+  have h1 : Γ ⊢[PRAAx] crossEquivalent f g u b := by
+    ipra_eqSubst (crossEquivalent f g (var 0) (Syn.shift b)) using e, h
+  ipra_eqSubst (crossEquivalent f g (Syn.shift u) (var 0)) using d, h1
 
 theorem reflection_rows (N x : PTm n) :
     Γ ⊢[PRAAx] regularRows rowF reflectionBody N (data N x) := by
-  refine .allI (.impI ?_)
-  let K := Syn.shift N
-  let y := Syn.shift x
-  let i : PTm (n+1) := var 0
-  let Δ := lt i K :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] source (numerator K i) (succ K) := row_source K i Prf.hyp0
-  simpa [regularRows,Δ,K,y,i,Syn.shift] using
-    point_congr rowF _ _ (reflection_at K y i).eqSymm (row_regular _ _ _ hs)
+  ipra_enter [hi] using [regularRows, data]
+  exact point_congr rowF _ _ (reflection_at _ _ (var 0)).eqSymm (row_regular _ _ _ (row_source _ (var 0) hi))
 
 theorem sine_rows (N x : PTm n) :
     Γ ⊢[PRAAx] regularRows S sineBody N (data N x) := by
-  refine .allI (.impI ?_)
-  let K := Syn.shift N
-  let y := Syn.shift x
-  let i : PTm (n+1) := var 0
-  let Δ := lt i K :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] source (numerator K i) (succ K) := row_source K i Prf.hyp0
-  simpa [regularRows,Δ,K,y,i,Syn.shift] using
-    point_congr S _ _ (sine_at K y i).eqSymm (sine_regular _ _ _ (cyclic_source _ _ hs))
+  ipra_enter [hi] using [regularRows, data]
+  exact point_congr S _ _ (sine_at _ _ (var 0)).eqSymm (sine_regular _ _ _ (cyclic_source _ _ (row_source _ (var 0) hi)))
 
 theorem left_rows (N x : PTm n) :
     Γ ⊢[PRAAx] regularRows gammaF leftBody N (data N x) := by
-  refine .allI (.impI ?_)
-  let K := Syn.shift N
-  let y := Syn.shift x
-  let i : PTm (n+1) := var 0
-  let Δ := lt i K :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] source (numerator K i) (succ K) := row_source K i Prf.hyp0
-  simpa [regularRows,Δ,K,y,i,Syn.shift] using
-    point_congr gammaF _ _ (left_at K y i).eqSymm (reference_regular _ _ hs.andE₁ (le_of_lt hs.andE₂))
+  ipra_enter [hi] using [regularRows, data]
+  have hs := row_source _ (var 0) hi
+  exact point_congr gammaF _ _ (left_at _ _ (var 0)).eqSymm (reference_regular _ _ hs.andE₁ (le_of_lt hs.andE₂))
 
 theorem right_rows (N x : PTm n) :
     Γ ⊢[PRAAx] regularRows gammaF rightBody N (data N x) := by
-  ipra_enter [hi]
-  let K := Syn.shift N
-  let y := Syn.shift x
-  let i : PTm (n+1) := var 0
-  let Δ := lt i K :: Γ.map Fm.shift
-  simpa [regularRows,Δ,K,y,i,Syn.shift] using
-    point_congr gammaF _ _ (right_ascending_at K y i hi).eqSymm (reference_regular _ _ (zero_lt_succ i) (le_trans hi (le_succ_self K)))
+  ipra_enter [hi] using [regularRows, data]
+  exact point_congr gammaF _ _ (right_ascending_at _ _ (var 0) hi).eqSymm
+    (reference_regular _ _ (zero_lt_succ (var 0)) (le_trans hi (le_succ_self _)))
 
 theorem pi_rows (N x : PTm n) :
     Γ ⊢[PRAAx] regularRows P piBody N (data N x) := by
-  refine .allI (.impI ?_)
-  let K := Syn.shift N
-  let y := Syn.shift x
-  let i : PTm (n+1) := var 0
-  let Δ := lt i K :: Γ.map Fm.shift
-  simpa [regularRows,Δ,K,y,i,Syn.shift] using
-    point_congr P _ _ (pi_at (Γ := Δ) K y i).eqSymm (GaussianGammaHalfPiName.name_regular y)
+  ipra_enter [hi] using [regularRows, data]
+  exact point_congr P _ _ (pi_at _ _ (var 0)).eqSymm (GaussianGammaHalfPiName.name_regular _)
 
 theorem equal_rows (N x : PTm n) :
     Γ ⊢[PRAAx] equalRows rowF P reflectionBody piBody N (data N x) (data N x) := by
-  refine .allI (.impI ?_)
-  let K := Syn.shift N
-  let y := Syn.shift x
-  let i : PTm (n+1) := var 0
-  let Δ := lt i K :: Γ.map Fm.shift
-  have hs : Δ ⊢[PRAAx] source (numerator K i) (succ K) := row_source K i Prf.hyp0
-  simpa [equalRows,Δ,K,y,i,Syn.shift] using cross_congr rowF P
-    (reflection_at K y i).eqSymm (pi_at K y i).eqSymm (reflection_row _ _ _ hs)
+  ipra_enter [hi] using [equalRows, data]
+  exact cross_congr rowF P (reflection_at _ _ (var 0)).eqSymm (pi_at _ _ (var 0)).eqSymm
+    (reflection_row _ _ _ (row_source _ (var 0) hi))
 
 theorem products_cross (N x : PTm n) :
     Γ ⊢[PRAAx] crossEquivalent (ProductName (FamilyRow rowF reflectionBody)) (ProductName (FamilyRow P piBody))

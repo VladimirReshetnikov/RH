@@ -1,5 +1,6 @@
 import IPRADerivations.Combinatorics.StirlingPowers
 import IPRADerivations.Combinatorics.BinomialIdentities
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # The falling factorial
@@ -34,19 +35,12 @@ local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk _ t)
 
 /-! ## Iterated truncated subtraction -/
 
-/-- Variables: `0 = j` (induction), `1 = X`, `2 = k`. -/
-private abbrev mmF : Fm PTm 3 := monus (monus (var 1) (var 2)) (var 0) ≐ monus (var 1) (var 2 + var 0)
-
-private theorem mm₀ : ([] : List (Fm PTm 3)) ⊢[PRAAx] mmF := by
-  ipra_ind
+/-- `(X ∸ k) ∸ j = X ∸ (k + j)`. -/
+theorem monus_monus_add (X k j : PTm n) : Γ ⊢[PRAAx] monus (monus X k) j ≐ monus X (k + j) := by
+  ipra_qfind_at j with (monus (monus (Syn.shift X) (Syn.shift k)) (var 0) ≐ monus (Syn.shift X) (Syn.shift k + var 0))
   · exact (monus_zero _).eqTrans (congrMonus (.eqRefl _) (add_zero _)).eqSymm
   · refine (monus_succ _ _).eqTrans ((congrPred Prf.hyp0).eqTrans ?_)
     exact (monus_succ _ _).eqSymm.eqTrans (congrMonus (.eqRefl _) (add_succ _ _).eqSymm)
-
-/-- `(X ∸ k) ∸ j = X ∸ (k + j)`. -/
-theorem monus_monus_add (X k j : PTm n) : Γ ⊢[PRAAx] monus (monus X k) j ≐ monus X (k + j) := by
-  have h := inst (Γ := Γ) mm₀ (![j, X, k] : Fin 3 → PTm n)
-  simpa using h
 
 /-! ## The shift identity -/
 
@@ -59,18 +53,12 @@ theorem ff_add_step {X k j : PTm n} (ih : Γ ⊢[PRAAx] ff X (k + j) ≐ ff X k 
     𝔞(monus X (k + j)) * natEq ih - 𝔞(ff X k) * natEq (ff_succ (Γ := Γ) (monus X k) j) -
     𝔞(ff X k) * 𝔞(ff (monus X k) j) * natEq (monus_monus_add (Γ := Γ) X k j)
 
-/-- Variables: `0 = j` (induction), `1 = X`, `2 = k`. -/
-private abbrev faF : Fm PTm 3 := ff (var 1) (var 2 + var 0) ≐ ff (var 1) (var 2) * ff (monus (var 1) (var 2)) (var 0)
-
-private theorem fa₀ : ([] : List (Fm PTm 3)) ⊢[PRAAx] faF := by
-  ipra_ind [subst_ap2]
-  · exact ff_add_base _ _
-  · exact ff_add_step Prf.hyp0
-
 /-- `(X)_{k+j} = (X)_k (X ∸ k)_j`. -/
 theorem ff_add (X k j : PTm n) : Γ ⊢[PRAAx] ff X (k + j) ≐ ff X k * ff (monus X k) j := by
-  have h := inst (Γ := Γ) fa₀ (![j, X, k] : Fin 3 → PTm n)
-  simpa using h
+  ipra_qfind_at j with
+    (ff (Syn.shift X) (Syn.shift k + var 0) ≐ ff (Syn.shift X) (Syn.shift k) * ff (monus (Syn.shift X) (Syn.shift k)) (var 0))
+  · exact ff_add_base _ _
+  · exact ff_add_step Prf.hyp0
 
 /-! ## Factorials and binomial coefficients -/
 
@@ -85,18 +73,11 @@ theorem ff_self_step {X : PTm n} (ih : Γ ⊢[PRAAx] ff X X ≐ fact X) :
     (𝔞(X) + 1) * natEq (congrFF (Γ := Γ) ((succ_monus_succ X zero).eqTrans (monus_zero X)) (.eqRefl X)) +
     (𝔞(X) + 1) * natEq ih - natEq (fact_succ (Γ := Γ) X zero)
 
-/-- Variable: `0 = X`. -/
-private abbrev fsF : Fm PTm 1 := ff (var 0) (var 0) ≐ fact (var 0)
-
-private theorem fs₀ : ([] : List (Fm PTm 1)) ⊢[PRAAx] fsF := by
-  ipra_ind [subst_ap2]
-  · exact (ff_zero _).eqTrans (fact_zero _).eqSymm
-  · exact ff_self_step Prf.hyp0
-
 /-- `(X)_X = X!`. -/
 theorem ff_self (X : PTm n) : Γ ⊢[PRAAx] ff X X ≐ fact X := by
-  have h := inst (Γ := Γ) fs₀ (![X] : Fin 1 → PTm n)
-  simpa using h
+  ipra_qfind_at X with (ff (var 0) (var 0) ≐ fact (var 0))
+  · exact (ff_zero _).eqTrans (fact_zero _).eqSymm
+  · exact ff_self_step Prf.hyp0
 
 /-- `(X)_k (X ∸ k)! = X!` for `k ≤ X`. -/
 theorem ff_fact {k X : PTm n} (h : Γ ⊢[PRAAx] le k X) : Γ ⊢[PRAAx] ff X k * fact (monus X k) ≐ fact X := by

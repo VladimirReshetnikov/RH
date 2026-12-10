@@ -94,11 +94,8 @@ theorem unit_embedding (N s : PTm n) : Γ ⊢[PRAAx]
 private theorem span_value_congr (A R N v w : PTm n) (hw : Γ ⊢[PRAAx] v ≐ w)
     (h : Γ ⊢[PRAAx] GaussianSuperellipticSubspaceFromSpan.hasCoefficients A R N v) :
     Γ ⊢[PRAAx] GaussianSuperellipticSubspaceFromSpan.hasCoefficients A R N w := by
-  let φ := GaussianSuperellipticSubspaceFromSpan.hasCoefficients (Syn.shift A) (Syn.shift R) (Syn.shift N) (var 0)
-  have start : Γ ⊢[PRAAx] φ.subst (Syn.inst v) := by
-    simpa only [φ,GaussianSuperellipticSubspaceFromSpan.subst_hasCoefficients,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using h
-  simpa only [φ,GaussianSuperellipticSubspaceFromSpan.subst_hasCoefficients,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using
-    Prf.eqSubst1 φ hw start
+  ipra_eqSubst (GaussianSuperellipticSubspaceFromSpan.hasCoefficients (Syn.shift A) (Syn.shift R) (Syn.shift N) (var 0))
+    using hw, h
 
 theorem proper_of_deficit (A R N : PTm n) (h : Γ ⊢[PRAAx] lt (rank (matrix A R N) R N) N) :
     Γ ⊢[PRAAx] properSpan A R N := by
@@ -152,17 +149,8 @@ theorem mapped_power_at (f m c P i : PTm n) (hf : Γ ⊢[PRAAx] length f ≐ suc
 theorem mapped_point_powers (f m c P : PTm n) (hf : Γ ⊢[PRAAx] length f ≐ succ c)
     (hp : Γ ⊢[PRAAx] RationalSuperellipticNormDegree.pointPowers f m P) :
     Γ ⊢[PRAAx] GaussianSuperellipticNormDegree.pointPowers (coefficients f (succ c)) m (points P) := by
-  refine .allI (.impI ?_)
-  have hf' : Γ.map Fm.shift ⊢[PRAAx] length (Syn.shift f) ≐ succ (Syn.shift c) := by
-    simpa [Fm.shift,Syn.shift] using hf.shift
-  have hp' : Γ.map Fm.shift ⊢[PRAAx]
-      RationalSuperellipticNormDegree.pointPowers (Syn.shift f) (Syn.shift m) (Syn.shift P) := by
-    simpa [Fm.shift,Syn.shift] using hp.shift
-  have hmoved : lt (var 0) (length (Syn.shift (points P))) :: Γ.map Fm.shift ⊢[PRAAx]
-      lt (var 0) (length (points (Syn.shift P))) := by
-    simpa only [Syn.shift,RationalCurvePointsGaussianEmbedding.subst_points] using Prf.hyp0
-  have hi := lt_congr (.eqRefl (var 0)) (points_length (Syn.shift P)) hmoved
-  simpa [Syn.shift] using mapped_power_at (Syn.shift f) (Syn.shift m) (Syn.shift c) (Syn.shift P) (var 0) hf'.wk hp'.wk hi
+  ipra_enter [hmoved] with [hf' := hf, hp' := hp] using [GaussianSuperellipticNormDegree.pointPowers]
+  exact mapped_power_at _ _ _ _ (var 0) hf' hp' (lt_congr (.eqRefl (var 0)) (points_length _) hmoved)
 
 def pointMembership (m e L P A R : PTm n) : Fm PTm n := .all
   (lt (var 0) (length (Syn.shift P)) ⟶
@@ -174,24 +162,17 @@ ipra_subst pointMembership [Syn.subst_shift, Syn.shift_subst]
 theorem membership_at (m e L P A R i : PTm n) (h : Γ ⊢[PRAAx] pointMembership m e L P A R)
     (hi : Γ ⊢[PRAAx] lt i (length P)) : Γ ⊢[PRAAx] hasCoefficients A R (count m e L)
       (vector m e L (abscissa P i) (ordinate P i)) := by
-  have rule : Γ ⊢[PRAAx] lt i (length P) ⟶ hasCoefficients A R (count m e L)
-      (vector m e L (abscissa P i) (ordinate P i)) := by simpa [pointMembership] using h.allE i
-  exact .impE rule hi
+  ipra_elim h at i with [hi] using [pointMembership]
 
 private theorem degree_membership_congr (m L P A R e e' : PTm n) (hd : Γ ⊢[PRAAx] e ≐ e')
     (h : Γ ⊢[PRAAx] pointMembership m e L P A R) : Γ ⊢[PRAAx] pointMembership m e' L P A R := by
-  let φ := pointMembership (Syn.shift m) (var 0) (Syn.shift L) (Syn.shift P) (Syn.shift A) (Syn.shift R)
-  have start : Γ ⊢[PRAAx] φ.subst (Syn.inst e) := by
-    simpa only [φ,subst_pointMembership,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using h
-  simpa only [φ,subst_pointMembership,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using Prf.eqSubst1 φ hd start
+  ipra_eqSubst (pointMembership (Syn.shift m) (var 0) (Syn.shift L) (Syn.shift P) (Syn.shift A) (Syn.shift R))
+    using hd, h
 
 private theorem proper_columns_congr (m L A R e e' : PTm n) (hd : Γ ⊢[PRAAx] e ≐ e')
     (h : Γ ⊢[PRAAx] properSpan A R (count m e L)) : Γ ⊢[PRAAx] properSpan A R (count m e' L) := by
-  let φ := properSpan (Syn.shift A) (Syn.shift R) (count (Syn.shift m) (var 0) (Syn.shift L))
-  have start : Γ ⊢[PRAAx] φ.subst (Syn.inst e) := by
-    simpa only [φ,subst_properSpan,GaussianWeightedMonomialBasis.subst_count,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using h
-  simpa only [φ,subst_properSpan,GaussianWeightedMonomialBasis.subst_count,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using
-    Prf.eqSubst1 φ hd start
+  ipra_eqSubst (properSpan (Syn.shift A) (Syn.shift R) (count (Syn.shift m) (var 0) (Syn.shift L)))
+    using hd, h
 
 private theorem evaluation_congr (m e L x y x' y' : PTm n) (hx : Γ ⊢[PRAAx] x ≐ x') (hy : Γ ⊢[PRAAx] y ≐ y') :
     Γ ⊢[PRAAx] GaussianWeightedMonomialBasis.evaluationVector m e L x y ≐
@@ -216,17 +197,9 @@ theorem mapped_membership (f m c L P A R : PTm n)
     (h : Γ ⊢[PRAAx] pointMembership m (GaussianRationalPolynomialDegree.degree f c) L P A R) : Γ ⊢[PRAAx]
     GaussianSuperellipticSubspaceFromSpan.pointMembership f m c L (points P)
       (matrix A R (GaussianSuperellipticSubspaceWitness.basisCount f m c L)) R := by
-  let e := GaussianRationalPolynomialDegree.degree f c
-  refine .allI (.impI ?_)
-  have h' : Γ.map Fm.shift ⊢[PRAAx]
-      pointMembership (Syn.shift m) (Syn.shift e) (Syn.shift L) (Syn.shift P) (Syn.shift A) (Syn.shift R) := by
-    simpa [e,Fm.shift,Syn.shift] using h.shift
-  have hmoved : lt (var 0) (length (Syn.shift (points P))) :: Γ.map Fm.shift ⊢[PRAAx]
-      lt (var 0) (length (points (Syn.shift P))) := by
-    simpa only [Syn.shift,RationalCurvePointsGaussianEmbedding.subst_points] using Prf.hyp0
-  have hi := lt_congr (.eqRefl (var 0)) (points_length (Syn.shift P)) hmoved
-  simpa [e,GaussianSuperellipticSubspaceWitness.basisCount,Syn.shift] using
-    mapped_membership_at (Syn.shift m) (Syn.shift e) (Syn.shift L) (Syn.shift P) (Syn.shift A) (Syn.shift R) (var 0) h'.wk hi
+  ipra_enter [hmoved] with [h' := h] using
+    [GaussianSuperellipticSubspaceFromSpan.pointMembership, GaussianSuperellipticSubspaceWitness.basisCount]
+  exact mapped_membership_at _ _ _ _ _ _ (var 0) h' (lt_congr (.eqRefl (var 0)) (points_length _) hmoved)
 
 def curvePoints (f m P : PTm n) : Fm PTm n := RationalCurvePointsGaussianEmbedding.distinct P ⋏
   RationalSuperellipticNormDegree.pointPowers f m P

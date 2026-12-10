@@ -1,4 +1,5 @@
 import IPRADerivations.Analysis.Stirling.Wallis.WallisGrid
+import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Analysis.RationalArithmetic.Powers.PowerIncrement
 
 /-!
@@ -280,37 +281,28 @@ theorem dn_step {j i M₀ L : PTm n} (hL : Γ ⊢[PRAAx] le (two * (succ M₀ * 
   have e4 := natEq (inst_HpB (Γ := Γ) j i (succ M₀) L)
   ipra_le sl ih + sl c using rw [e1, e2, e3, e4]; ring
 
-/-- Variables: `0 = j` (induction), `1 = i`, `2 = M₀`, `3 = L`. -/
-private abbrev upF : Fm PTm 4 :=
-  le (two * (succ (var 2) * succ (var 2))) (var 3) ⟶ le (var 0) (succ (var 2)) ⟶
-    UpInv (var 0) (var 1) (var 2) (var 3)
-
-private abbrev dnF : Fm PTm 4 :=
-  le (two * (succ (var 2) * succ (var 2))) (var 3) ⟶ le (var 0) (succ (var 2)) ⟶
-    DnInv (var 0) (var 1) (var 2) (var 3)
-
-private theorem up₀ : ([] : List (Fm PTm 4)) ⊢[PRAAx] upF := by
-  ipra_ind (⟨le_QF _ _, le_QF _ _, le_QF _ _⟩) [subst_le, subst_ap2, subst_pairT, subst_sg, subst_gm, subst_om]
-  · exact .impI (.impI (up_base _ _ _))
-  · exact .impI (.impI (up_step Prf.hyp1 Prf.hyp0
-      (Prf.impE (Prf.impE Prf.hyp1.wk Prf.hyp1) (le_trans (le_succ_self _) Prf.hyp0))))
-
-private theorem dn₀ : ([] : List (Fm PTm 4)) ⊢[PRAAx] dnF := by
-  ipra_ind (⟨le_QF _ _, le_QF _ _, le_QF _ _⟩) [subst_le, subst_ap2, subst_pairT, subst_sg, subst_gm, subst_om]
-  · exact .impI (.impI (dn_base _ _ _))
-  · exact .impI (.impI (dn_step Prf.hyp1 Prf.hyp0
-      (Prf.impE (Prf.impE Prf.hyp1.wk Prf.hyp1) (le_trans (le_succ_self _) Prf.hyp0))))
-
 theorem up_all {j i M₀ L : PTm n} (hL : Γ ⊢[PRAAx] le (two * (succ M₀ * succ M₀)) L)
     (hj : Γ ⊢[PRAAx] le j (succ M₀)) : Γ ⊢[PRAAx] UpInv j i M₀ L := by
-  have h := inst (Γ := Γ) up₀ (![j, i, M₀, L] : Fin 4 → PTm n)
-  simp at h
+  have h : Γ ⊢[PRAAx] le (two * (succ M₀ * succ M₀)) L ⟶ le j (succ M₀) ⟶ UpInv j i M₀ L := by
+    ipra_qfind_at j with
+      (le (two * (succ (Syn.shift M₀) * succ (Syn.shift M₀))) (Syn.shift L) ⟶
+        le (var 0) (succ (Syn.shift M₀)) ⟶ UpInv (var 0) (Syn.shift i) (Syn.shift M₀) (Syn.shift L))
+      (by simp [Fm.QF, le_QF]) [subst_sg, subst_gm, subst_om]
+    · exact .impI (.impI (up_base _ _ _))
+    · exact .impI (.impI (up_step Prf.hyp1 Prf.hyp0
+        (Prf.impE (Prf.impE Prf.hyp1.wk Prf.hyp1) (le_trans (le_succ_self _) Prf.hyp0))))
   exact Prf.impE (Prf.impE h hL) hj
 
 theorem dn_all {j i M₀ L : PTm n} (hL : Γ ⊢[PRAAx] le (two * (succ M₀ * succ M₀)) L)
     (hj : Γ ⊢[PRAAx] le j (succ M₀)) : Γ ⊢[PRAAx] DnInv j i M₀ L := by
-  have h := inst (Γ := Γ) dn₀ (![j, i, M₀, L] : Fin 4 → PTm n)
-  simp at h
+  have h : Γ ⊢[PRAAx] le (two * (succ M₀ * succ M₀)) L ⟶ le j (succ M₀) ⟶ DnInv j i M₀ L := by
+    ipra_qfind_at j with
+      (le (two * (succ (Syn.shift M₀) * succ (Syn.shift M₀))) (Syn.shift L) ⟶
+        le (var 0) (succ (Syn.shift M₀)) ⟶ DnInv (var 0) (Syn.shift i) (Syn.shift M₀) (Syn.shift L))
+      (by simp [Fm.QF, le_QF]) [subst_sg, subst_gm, subst_om]
+    · exact .impI (.impI (dn_base _ _ _))
+    · exact .impI (.impI (dn_step Prf.hyp1 Prf.hyp0
+        (Prf.impE (Prf.impE Prf.hyp1.wk Prf.hyp1) (le_trans (le_succ_self _) Prf.hyp0))))
   exact Prf.impE (Prf.impE h hL) hj
 
 /-! ## The recurrence -/

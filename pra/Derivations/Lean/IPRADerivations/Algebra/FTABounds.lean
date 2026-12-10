@@ -1,4 +1,5 @@
 import IPRADerivations.Probability.MedianCounts
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Finite Bernoulli bounds and the finite product bound of the FTA iteration
@@ -38,19 +39,6 @@ theorem binom_step {y m : PTm n}
     (le_congr (.eqRefl _) (pw_succ _ _).eqSymm (le_mul_mono ih (le_refl (succ y))))
   ipra_lc -a - (𝔞 m + 1) * b
 
-/-- Variables: `0 = m`, `1 = y`. -/
-private abbrev binomF : Fm PTm 2 :=
-  le (pw (var 1) (succ (var 0)) + succ (var 0) * pw (var 1) (var 0)) (pw (succ (var 1)) (succ (var 0)))
-
-private theorem binom₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] binomF := by
-  ipra_ind (le_QF _ _) [subst_le, subst_ap2]
-  · have d := natEq (pw_zero (Γ := ([] : List (Fm PTm 1))) (succ (var 0)))
-    refine le_of_eq_add (d := zero) ?_
-    ipra_lc natEq (pw_succ (Γ := ([] : List (Fm PTm 1))) (succ (var 0)) zero) -
-      natEq (pw_succ (Γ := ([] : List (Fm PTm 1))) (var 0) zero) + (𝔞 (var 0 : PTm 1) + 1) * d -
-      (𝔞 (var 0 : PTm 1) + 1) * natEq (pw_zero (Γ := ([] : List (Fm PTm 1))) (var 0))
-  · exact binom_step Prf.hyp0
-
 /-- `y^(m+1) + (m+1) y^m ≤ (y+1)^(m+1)`. -/
 alias binom_lower := LeanProofs.IPRA.Analysis.PowerSums.lower
 
@@ -85,22 +73,16 @@ theorem bern_step {y m : PTm n}
   refine .orE (le_total (succ m) (succ y)) (bern_le Prf.hyp0 ih.wk) ?_
   exact le_congr ((congrMul (.eqRefl _) Prf.hyp0).eqTrans (mul_zero _)).eqSymm (.eqRefl _) (zero_le _)
 
-/-- Variables: `0 = m`, `1 = y`. -/
-private abbrev bernF : Fm PTm 2 :=
-  le (pw (succ (var 1)) (var 0) * monus (succ (var 1)) (var 0)) (succ (var 1) * pw (var 1) (var 0))
-
-private theorem bern₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] bernF := by
-  ipra_ind (le_QF _ _) [subst_le, subst_ap2]
-  · refine le_congr ?_ ?_ (le_refl (succ (var 0) : PTm 1))
-    · exact ((congrMul (pw_zero _) (monus_zero _)).eqTrans (one_mul _)).eqSymm
-    · exact ((congrMul (.eqRefl _) (pw_zero _)).eqTrans ((mul_comm _ _).eqTrans (one_mul _))).eqSymm
-  · exact bern_step Prf.hyp0
-
 /-- `eq:rho-q`: `K^m (K ∸ m) ≤ K y^m` for `K = y + 1`, i.e. `ρ^m ≥ 1 − m/K`. -/
 theorem bernoulli_down (y m : PTm n) :
     Γ ⊢[PRAAx] le (pw (succ y) m * monus (succ y) m) (succ y * pw y m) := by
-  have h := inst (Γ := Γ) bern₀ (![m, y] : Fin 2 → PTm n)
-  simpa using h
+  ipra_qfind_at m with
+    (le (pw (succ (Syn.shift y)) (var 0) * monus (succ (Syn.shift y)) (var 0)) (succ (Syn.shift y) * pw (Syn.shift y) (var 0)))
+    (le_QF _ _)
+  · refine le_congr ?_ ?_ (le_refl (succ y))
+    · exact ((congrMul (pw_zero _) (monus_zero _)).eqTrans (one_mul _)).eqSymm
+    · exact ((congrMul (.eqRefl _) (pw_zero _)).eqTrans ((mul_comm _ _).eqTrans (one_mul _))).eqSymm
+  · exact bern_step Prf.hyp0
 
 /-! ## The finite product bound -/
 
@@ -158,26 +140,19 @@ theorem prod_bound_step {m D x : PTm n}
     apply deriveNat; ipra_simps; linear_combination -𝔞 D * p
   · ipra_ring
 
-/-- Variables: `0 = m`, `1 = D`, `2 = x`. -/
-private abbrev prodBF : Fm PTm 3 :=
-  le (ap2 (prodF (pB a)) (var 0) (pairT (var 1) (var 2)) *
-      monus (var 1) (ap2 (sumF (aB a)) (var 0) (pairT (var 1) (var 2))))
-    (pw (var 1) (var 0) * var 1)
-
-private theorem prodB₀ : ([] : List (Fm PTm 3)) ⊢[PRAAx] prodBF a := by
-  ipra_ind (le_QF _ _) [subst_le, subst_ap2, subst_pairT]
-  · refine le_congr ?_ ?_ (le_refl (var 0 : PTm 2))
-    · exact ((congrMul (prod_zero _ _) ((congrMonus (.eqRefl _) (sum_zero _ _)).eqTrans (monus_zero _))).eqTrans
-        (one_mul _)).eqSymm
-    · exact ((congrMul (pw_zero _) (.eqRefl _)).eqTrans (one_mul _)).eqSymm
-  · exact prod_bound_step a Prf.hyp0
-
 /-- `eq:finite-product`: `∏_{i<m} (D + a_i) · (D ∸ ∑_{i<m} a_i) ≤ D^m D`, i.e.
 `∏ (1 + x_i) ≤ 1/(1 − S)` for `x_i = a_i/D`, `S < 1`. -/
 theorem prod_bound (m D x : PTm n) :
     Γ ⊢[PRAAx] le (Pm a m D x * monus D (Sm a m D x)) (pw D m * D) := by
-  have h := inst (Γ := Γ) (prodB₀ a) (![m, D, x] : Fin 3 → PTm n)
-  simpa using h
+  ipra_qfind_at m with
+    (le (Pm a (var 0) (Syn.shift D) (Syn.shift x) * monus (Syn.shift D) (Sm a (var 0) (Syn.shift D) (Syn.shift x)))
+      (pw (Syn.shift D) (var 0) * Syn.shift D))
+    (le_QF _ _)
+  · refine le_congr ?_ ?_ (le_refl D)
+    · exact ((congrMul (prod_zero _ _) ((congrMonus (.eqRefl _) (sum_zero _ _)).eqTrans (monus_zero _))).eqTrans
+        (one_mul _)).eqSymm
+    · exact ((congrMul (pw_zero _) (.eqRefl _)).eqTrans (one_mul _)).eqSymm
+  · exact prod_bound_step a Prf.hyp0
 
 end Product
 
