@@ -20,12 +20,12 @@ open CenteredGeometricPrimeModelGuard (scaledDenominator scaledNormalizer scaled
 open CenteredGeometricPrimeMoment (Data positiveMoment negativeMoment)
 open CenteredGeometricPrimeNormalizedMoment (original_moment_against_normalized_chart_total_weight)
 open CenteredGeometricPrimeSource (sourcePos sourceNeg)
-open ComplexLogarithmRemainder (normSq normSq_mul)
+open ComplexLogarithmRemainder (normSq_mul)
 open GaussianBarnesCanonicalFactorApartness (power_lower)
-open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_numerator_norm
-  radiusNumerator radius_power radius_represents)
+open GaussianDominantPairAlgebra (radiusNumerator radiusPoint radius_bounded radius_numerator_norm
+  radius_power radius_represents)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
-open GaussianRationalHorner (positive_product qmul qmul_represents)
+open GaussianRationalHorner (qmul qmul_represents)
 open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
 open GaussianRationalLowerBounds (cancel_bounded_product lower lower_congr lower_from_representation lower_to_cleared)
 open GaussianRationalMetric (bounded distanceBounded qsub qsub_canonical)
@@ -48,33 +48,25 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 private theorem stretch_lower (v R C : PTm n) (hR : Γ ⊢[PRAAx] le one R) (hC : Γ ⊢[PRAAx] le one C)
     (hv : Γ ⊢[PRAAx] lower v one (C*R)) :
-    Γ ⊢[PRAAx] lower (qmul (radiusPoint R one) v) one C := by
-  let a := rawGaussian v
-  let B := rawDen v
-  let r := radiusNumerator R
-  have hB : Γ ⊢[PRAAx] le one B := raw_den_positive v
-  have q := qmul_represents (radiusPoint R one) v r a one B (le_refl one) hB
-    (radius_represents R one (le_refl one)) (raw_represents v)
-  have raw := lower_to_cleared v a B one (C*R) hB (positive_product _ _ hC hR) (raw_represents v) hv
-  have norm : Γ ⊢[PRAAx] normSq (ComplexLogarithmRemainder.mul r a) ≐ (R*R)*normSq a :=
-    (normSq_mul r a).eqTrans (congrMul (radius_numerator_norm R) (.eqRefl _))
-  exact lower_from_representation _ _ _ _ _ (positive_product _ _ (le_refl one) hB) hC q
-    (le_congr (by ipra_ring) ((congrMul (.eqRefl _) norm).eqTrans (by ipra_ring)).eqSymm raw)
+    Γ ⊢[PRAAx] lower (qmul (radiusPoint R one) v) one C :=
+  have hB : Γ ⊢[PRAAx] le one (rawDen v) := raw_den_positive v
+  lower_from_representation _ _ _ _ _ (by ipra_pos) hC
+    (qmul_represents (radiusPoint R one) v (radiusNumerator R) (rawGaussian v) one (rawDen v)
+      (le_refl one) hB (radius_represents R one (le_refl one)) (raw_represents v))
+    (le_congr (by ipra_ring) ((congrMul (.eqRefl _)
+      ((normSq_mul (radiusNumerator R) (rawGaussian v)).eqTrans
+        (congrMul (radius_numerator_norm R) (.eqRefl _)))).eqTrans (by ipra_ring)).eqSymm
+      (lower_to_cleared v (rawGaussian v) (rawDen v) one (C*R) hB (by ipra_pos) (raw_represents v) hv))
 
 /-- The actual divided step has a coarse-scaled lower bound of 1/4,
 independent of either mesh denominator. -/
 theorem coarse_divided_step_lower (u S Q : PTm n)
     (hS : Γ ⊢[PRAAx] le one S) (hQ : Γ ⊢[PRAAx] le one Q)
     (hgap : Γ ⊢[PRAAx] lower (qsub u qone) one ((two*two)*(S*Q))) :
-    Γ ⊢[PRAAx] lower (qmul (radiusPoint S one) (quotient (qsub u qone) (radiusPoint one Q))) one (two*two) := by
-  let t := qsub u qone
-  let B := S*Q
-  let s := radiusPoint S one
-  have h4 : Γ ⊢[PRAAx] le one (two*two : PTm n) := by ipra_metric_pos
-  have factor : Γ ⊢[PRAAx] qmul s (quotient t (radiusPoint one Q)) ≐ qmul (radiusPoint B one) t := by
-    ipra_gauss_eq
-  exact lower_congr factor.eqSymm (.eqRefl _) (.eqRefl _)
-    (stretch_lower t B (two*two) (positive_product _ _ hS hQ) h4 hgap)
+    Γ ⊢[PRAAx] lower (qmul (radiusPoint S one) (quotient (qsub u qone) (radiusPoint one Q))) one (two*two) :=
+  lower_congr (by ipra_gauss_eq : Γ ⊢[PRAAx] qmul (radiusPoint (S*Q) one) (qsub u qone) ≐
+      qmul (radiusPoint S one) (quotient (qsub u qone) (radiusPoint one Q))) (.eqRefl _) (.eqRefl _)
+    (stretch_lower (qsub u qone) (S*Q) (two*two) (by ipra_pos) (by ipra_metric_pos) hgap)
 
 /-- Move the coarse power from the actual divided step into the shared
 normalization of the original moment columns. -/
@@ -86,8 +78,7 @@ theorem normalized_difference_readback (p m U V S K r : PTm n)
       qmul (power (qmul (radiusPoint S one) r) K)
         (qsub (radiusPoint (U*p) D) (radiusPoint (U*m) D)) := by
   intro D
-  let s := radiusPoint (pw S K) one
-  have pow : Γ ⊢[PRAAx] power (qmul (radiusPoint S one) r) K ≐ qmul s (power r K) :=
+  have pow : Γ ⊢[PRAAx] power (qmul (radiusPoint S one) r) K ≐ qmul (radiusPoint (pw S K) one) (power r K) :=
     (power_product (radiusPoint S one) r K).eqTrans (GaussianRationalSyntheticDivision.qmul_congr
       ((radius_power S one K (le_refl one)).eqTrans (GaussianDominantPairAlgebra.radius_congr (.eqRefl _) (pw_base_one K))) (.eqRefl _))
   ipra_gauss_eq with [pow, pw_one_le hS K]
@@ -95,12 +86,10 @@ theorem normalized_difference_readback (p m U V S K r : PTm n)
 private theorem integer_direction_at_scale (p m D E Q : PTm n)
     (hD : Γ ⊢[PRAAx] le one D) (hQ : Γ ⊢[PRAAx] le one Q)
     (h : Γ ⊢[PRAAx] distanceBounded (radiusPoint p D) (radiusPoint m D) E Q) :
-    Γ ⊢[PRAAx] le (Q*p) (Q*m+D*E) := by
-  have scaled := distance_mul_left_one hQ (radius_bounded D one (le_refl one)) h
-  have col (c : PTm n) : Γ ⊢[PRAAx] qmul (radiusPoint D one) (radiusPoint c D) ≐ radiusPoint c one := by
-    ipra_gauss_eq
-  exact integer_direction p m (D*E) Q hQ
-    (distance_congr (col p) (col m) (.eqRefl _) (.eqRefl _) scaled)
+    Γ ⊢[PRAAx] le (Q*p) (Q*m+D*E) :=
+  integer_direction p m (D*E) Q hQ (distance_congr
+    (by ipra_gauss_eq) (by ipra_gauss_eq) (.eqRefl _) (.eqRefl _)
+    (distance_mul_left_one hQ (radius_bounded D one (le_refl one)) h))
 
 /-- Both original natural moment inequalities follow after paying the
 error and the coefficient norm against the exact common normalization. -/
@@ -118,30 +107,23 @@ theorem moment_directions_of_coarse_step (p m U V S K u Q c E C H B : PTm n)
     (Γ ⊢[PRAAx] le p (m+B) ⋏ le m (p+B)) := by
   intro r R D near hValue paid
   let w := power (qmul (radiusPoint S one) r) K
-  let pos := radiusPoint (U*p) D
-  let neg := radiusPoint (U*m) D
-  let A := (E*H+C*Q)*R
-  let J := Q*H
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ hV (pw_one_le hS K)
-  have hJ : Γ ⊢[PRAAx] le one J := positive_product _ _ hQ hH
-  have h2 : Γ ⊢[PRAAx] le one (two : PTm n) := Common.one_le_succ one
-  have h4 := positive_product _ _ h2 h2
-  have floor : Γ ⊢[PRAAx] lower w one R := power_lower _ (two*two) K h4
-    (coarse_divided_step_lower u S Q hS hQ hgap)
-  have close : Γ ⊢[PRAAx] distanceBounded (qmul w (qsub pos neg)) c E Q :=
-    distance_congr (normalized_difference_readback p m U V S K r hS hV) (.eqRefl _) (.eqRefl _) (.eqRefl _) near
-  have norm := GaussianReconstructionRoots.norm_from_distance _ _ E Q C H hQ hH close hValue
+  let pos := radiusPoint (U*p) D; let neg := radiusPoint (U*m) D
+  let A := (E*H+C*Q)*R; let J := Q*H
+  have hD : Γ ⊢[PRAAx] le one D := by ipra_pos [hV, hS]
+  have hJ : Γ ⊢[PRAAx] le one J := by ipra_pos
   have cancelled : Γ ⊢[PRAAx] distanceBounded pos neg A J :=
-    cancel_bounded_product _ w (E*H+C*Q) J R (qsub_canonical _ _) hJ (pw_one_le h4 K) floor
-      (bound_congr (qmul_commutative w (qsub pos neg)) (.eqRefl _) (.eqRefl _) norm)
+    cancel_bounded_product _ w (E*H+C*Q) J R (qsub_canonical _ _) hJ (by ipra_pos)
+      (power_lower _ (two*two) K (by ipra_pos) (coarse_divided_step_lower u S Q hS hQ hgap))
+      (bound_congr (qmul_commutative w (qsub pos neg)) (.eqRefl _) (.eqRefl _)
+        (GaussianReconstructionRoots.norm_from_distance _ _ E Q C H hQ hH
+          (distance_congr (normalized_difference_readback p m U V S K r hS hV) (.eqRefl _) (.eqRefl _) (.eqRefl _) near)
+          hValue))
   have dir (a b : PTm n)
       (h : Γ ⊢[PRAAx] distanceBounded (radiusPoint (U*a) D) (radiusPoint (U*b) D) A J) :
-      Γ ⊢[PRAAx] le a (b+B) := by
-    have raw := integer_direction_at_scale (U*a) (U*b) D A J hD hJ h
-    have budget : Γ ⊢[PRAAx] le (D*A) (J*(U*B)) := paid
-    have combined := le_trans raw (add_le_add_left (J*(U*b)) budget)
-    exact Common.mul_cancel_le (positive_product _ _ hJ hU)
-      (le_congr (by ipra_ring) (by ipra_ring) combined)
+      Γ ⊢[PRAAx] le a (b+B) :=
+    Common.mul_cancel_le (by ipra_pos : Γ ⊢[PRAAx] le one (J*U))
+      (le_congr (by ipra_ring) (by dsimp only [J]; ipra_ring)
+        (le_trans (integer_direction_at_scale (U*a) (U*b) D A J hD hJ h) (add_le_add_left (J*(U*b)) paid)))
   exact .andI (dir p m cancelled) (dir m p (distance_symmetric pos neg A J hJ cancelled))
 
 /-- Recover the exact original natural moment inequalities using the
@@ -177,19 +159,18 @@ theorem original_directions_of_normalized_chart (data : Data) (x Q l C T E M F H
       le (negativeMoment data x) (positiveMoment data x+B)) := by
   intro S U V A K J p y W error mass chart value payment
   let a := scalarAt data.grid.scale x
-  let N := scalarAt data.horizon x
   let lmax := RationalHarmonicInterval.horizon (succ S) S (mesh l)
-  let j := precision data.grid data.horizon (sourcePos data) (sourceNeg data) x Q
-  let u := meshRate S a Q (succ K) l lmax j
-  have step := independent_step S a Q (succ K) l lmax j N T hS ha hQ (le_refl _) hCut hFine
-  have readU : Γ ⊢[PRAAx] u ≐ sndT p := (snd_pair x u).eqSymm
-  have gap : Γ ⊢[PRAAx] lower (qsub (sndT p) qone) one ((two*two)*(S*Q)) :=
-    lower_congr (GaussianRationalSyntheticDivision.qsub_congr readU (.eqRefl qone))
-      (.eqRefl _) (.eqRefl _) step.andE₂.andE₂.andE₁
-  have near := original_moment_against_normalized_chart_total_weight data x Q l C T E M
-    hS ha hq hK hQ hCut hFine hl hC mass chart
+  let u := meshRate S a Q (succ K) l lmax (precision data.grid data.horizon (sourcePos data) (sourceNeg data) x Q)
+  have step := independent_step S a Q (succ K) l lmax
+    (precision data.grid data.horizon (sourcePos data) (sourceNeg data) x Q)
+    (scalarAt data.horizon x) T hS ha hQ (le_refl _) hCut hFine
   exact moment_directions_of_coarse_step (positiveMoment data x) (negativeMoment data x)
     U V S K (sndT p) Q (natScale (fact K) (entry C zero)) error F H B
-    (pw_one_le ha (num 3)) (scaled_denominator_positive data x ha hS hq) hS hQ hH gap near value payment
+    (by ipra_pos) (scaled_denominator_positive data x ha hS hq) hS hQ hH
+    (lower_congr (GaussianRationalSyntheticDivision.qsub_congr (snd_pair x u).eqSymm (.eqRefl qone))
+      (.eqRefl _) (.eqRefl _) step.andE₂.andE₂.andE₁)
+    (original_moment_against_normalized_chart_total_weight data x Q l C T E M
+      hS ha hq hK hQ hCut hFine hl hC mass chart)
+    value payment
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SignedGammaNormalizedMomentDirection
