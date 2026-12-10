@@ -124,14 +124,12 @@ theorem core_status (q b J t : PTm n)
 theorem reference_value (q b J t c w : PTm n)
     (hs : let A := entry (block q) b
       Γ ⊢[PRAAx] status (sndT A) q (fstT A) J t ≐ one) :
-    Γ ⊢[PRAAx] evaluate (reference q b J t c) w ≐ evaluate (buffer q b J t) (chartPoint c w) := by
-  let C := buffer q b J t
-  let d := splitDegree q b J t
-  have hLen : Γ ⊢[PRAAx] length C ≐ succ d :=
-    (GaussianRationalCoefficientScaling.scaled_length _ _).eqTrans
-      (returned_monic_length _ _ _ (core_status q b J t hs))
-  exact (dilation_evaluation (translated C d c) d circleRadius w (translated_length C d c)).eqTrans
-    (translation_evaluation C d c (qmul circleRadius w) hLen)
+    Γ ⊢[PRAAx] evaluate (reference q b J t c) w ≐ evaluate (buffer q b J t) (chartPoint c w) :=
+  (dilation_evaluation (translated (buffer q b J t) (splitDegree q b J t) c) (splitDegree q b J t)
+    circleRadius w (translated_length _ _ c)).eqTrans
+    (translation_evaluation (buffer q b J t) (splitDegree q b J t) c (qmul circleRadius w)
+      ((GaussianRationalCoefficientScaling.scaled_length _ _).eqTrans
+        (returned_monic_length _ _ _ (core_status q b J t hs))))
 
 theorem packet_canonical (q b J t c : PTm n) :
     Γ ⊢[PRAAx] canonicalCoefficients (packet q b J t c) :=
@@ -142,23 +140,21 @@ theorem reference_product (q b J t c z : PTm n)
     (hs : let A := entry (block q) b
       Γ ⊢[PRAAx] status (sndT A) q (fstT A) J t ≐ one) :
     Γ ⊢[PRAAx] evaluate (reference q b J t c) z ≐
-      qmul (chartLeading q b J t) (linearProduct (packet q b J t c) (length (packet q b J t c)) z) := by
+      qmul (chartLeading q b J t) (linearProduct (packet q b J t c) (length (packet q b J t c)) z) :=
   let S := splitSource q b J t
   let B := horizon q J (succ t)
   let T := splitStage q J t
-  let R := returnedRoots S B T
   let d := splitDegree q b J t
-  have htag := core_status q b J t hs
-  have h := normalized_product R d c z (returned_roots_canonical S B T htag) (root_count S B T htag)
-  have e : Γ ⊢[PRAAx] linearProduct (packet q b J t c) d z ≐
-      linearProduct (packet q b J t c) (length (packet q b J t c)) z := by
-    ipra_congr (linearProduct (var 0) (var 1) (var 2) : PTm 3)
-      with [.eqRefl (packet q b J t c), (normalized_length R d c).eqSymm, .eqRefl z]
-      using [packet, CountedDiskBlaschkeFactorization.subst_linearProduct]
-  exact (reference_value q b J t c z hs).eqTrans
+  let htag := core_status q b J t hs
+  (reference_value q b J t c z hs).eqTrans
     ((returned_product_evaluation S B T (chartPoint c z) htag).eqTrans
-      ((qmul_congr (.eqRefl _) h).eqTrans
-        ((qmul_associative _ _ _).eqSymm.eqTrans (qmul_congr (.eqRefl _) e))))
+      ((qmul_congr (.eqRefl _)
+        (normalized_product (returnedRoots S B T) d c z
+          (returned_roots_canonical S B T htag) (root_count S B T htag))).eqTrans
+        ((qmul_associative _ _ _).eqSymm.eqTrans (qmul_congr (.eqRefl _) (by
+          ipra_congr (linearProduct (var 0) (var 1) (var 2) : PTm 3)
+            with [.eqRefl (packet q b J t c), (normalized_length (returnedRoots S B T) d c).eqSymm, .eqRefl z]
+            using [packet])))))
 
 /-- **Factorization of the reference into selected roots times the outward polynomial.** -/
 theorem selected_factorization (q b J t c z : PTm n)
@@ -207,7 +203,7 @@ theorem reference_center_lower (q b J t S H j : PTm n)
     Γ ⊢[PRAAx] lower (evaluate (reference q b J t (vertexCenter J S H j)) qzero) one (num 8) :=
   lower_congr (center_reference q b J t S H j hs hS).eqSymm (.eqRefl _) (.eqRefl _)
     (RetainedTaylorRightStripSplitMargin.split_lower q b J t S H (two*S) j hq hb hS (le_refl _)
-      (le_of_eq_add (d := two*S) (by ipra_ring)) hj hJ ht hs)
+      (by ipra_le 2 * 𝔞 S) hj hJ ht hs)
 
 /-- **Evaluator gap.** The stored Taylor value of the packet at the vertex is within
 `2^{-(t+1)}` of the reference at the vertex query. -/

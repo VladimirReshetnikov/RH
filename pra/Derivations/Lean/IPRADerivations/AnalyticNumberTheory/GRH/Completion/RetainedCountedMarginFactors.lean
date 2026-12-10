@@ -61,43 +61,29 @@ def reverse (U : PTm n) : PTm n := sequence reverseBody (length U) U
 
 ipra_subst reverse
 
-private theorem double_index (N i : PTm n) (hi : Γ ⊢[PRAAx] lt i N) :
-    Γ ⊢[PRAAx] monus N (succ (monus N (succ i))) ≐ i :=
-  (congrMonus (Totatives.split_lt hi) (.eqRefl _)).eqTrans (add_monus' _ _)
-
 private theorem reversed_entry (U i : PTm n) (hi : Γ ⊢[PRAAx] lt i (length U)) :
     Γ ⊢[PRAAx] entry (reverse U) (monus (length U) (succ i)) ≐ entry U i := by
-  let N := length U
-  have h := sequence_decode reverseBody (x := U) (Common.monus_succ_lt N i hi)
-  have e := entry_congr (.eqRefl U) (double_index N i hi)
-  have h' : Γ ⊢[PRAAx] entry (reverse U) (monus N (succ i)) ≐
-      entry U (monus N (succ (monus N (succ i)))) := by
-    simpa [reverse, reverseBody, inst2, N] using h
-  exact h'.eqTrans e
+  refine .eqTrans ?_
+    (entry_congr (.eqRefl U) ((congrMonus (Totatives.split_lt hi) (.eqRefl _)).eqTrans (add_monus' _ _)))
+  simpa [reverse, reverseBody, inst2] using
+    sequence_decode reverseBody (x := U) (Common.monus_succ_lt (length U) i hi)
 
 private theorem reversed_product (U z : PTm n) :
     Γ ⊢[PRAAx] GaussianRationalReconstruction.product (reverse U) (length U) z ≐
       linearProduct U (length U) z := by
-  let i : PTm (n+1) := var 0
-  let V := Syn.shift U
-  let y := Syn.shift z
-  let law := factors (reverse V) (length V) y i ≐ linearProduct V i y
-  suffices h : Γ ⊢[PRAAx] law.subst (Syn.inst (length U)) by
-    simpa [law, V, y, i, GaussianRationalReconstruction.product] using h
-  refine qfIndUpTo (length U) trivial ?_ ?_
-  · have z₀ := (factors_zero (Γ := Γ) (reverse U) (length U) z).eqTrans
-      (product_zero linearBody (pairT U z)).eqSymm
-    simpa [law, V, y, i, linearProduct] using z₀
-  · simp [law, V, y, i]
-    refine .impI ?_
-    let Δ := lt i (length V) :: law :: Γ.map Fm.shift
-    have e : Δ ⊢[PRAAx] entry (reverse V) (monus (length V) (succ i)) ≐ entry V i :=
-      reversed_entry V i Prf.hyp0
-    have read := (linear_at (Γ := Δ) V y i).eqTrans (qsub_congr (.eqRefl _) e.eqSymm)
-    simpa [Δ, i, V, y, law, Syn.shift, linearProduct] using (factors_succ (Γ := Δ) (reverse V) (length V) y i).eqTrans
-      ((qmul_congr read.eqSymm Prf.hyp1).eqTrans
+  unfold GaussianRationalReconstruction.product
+  ipra_qfind_upto (length U) with
+    (factors (reverse (Syn.shift U)) (length (Syn.shift U)) (Syn.shift z) (var 0) ≐
+      linearProduct (Syn.shift U) (var 0) (Syn.shift z)) [linearProduct]
+  · exact (factors_zero (reverse U) (length U) z).eqTrans (product_zero linearBody (pairT U z)).eqSymm
+  · ipra_step [ih, hlt]
+    exact (factors_succ (reverse (Syn.shift U)) (length (Syn.shift U)) (Syn.shift z) (var 0)).eqTrans
+      ((qmul_congr
+          ((linear_at (Syn.shift U) (Syn.shift z) (var 0)).eqTrans
+            (qsub_congr (.eqRefl _) (reversed_entry (Syn.shift U) (var 0) hlt).eqSymm)).eqSymm
+          ih).eqTrans
         ((qmul_commutative _ _).eqTrans
-          (product_succ linearBody i (pairT V y)).eqSymm))
+          (product_succ linearBody (var 0) (pairT (Syn.shift U) (Syn.shift z))).eqSymm))
 
 /-- The coefficient table of `a · ∏ (z − ρ)` over the outward roots `ρ` of the packet `K`. -/
 def outsidePolynomial (K a : PTm n) : PTm n :=
@@ -134,13 +120,10 @@ theorem selected_root_radii (K : PTm n) (hK : Γ ⊢[PRAAx] canonicalCoefficient
 theorem selected_factorization (P K a z : PTm n)
     (h : Γ ⊢[PRAAx] evaluate P z ≐ qmul a (linearProduct K (length K) z)) :
     Γ ⊢[PRAAx] evaluate P z ≐
-      qmul (evaluate (outsidePolynomial K a) z) (linearProduct (selected K) (length (selected K)) z) := by
-  let A := linearProduct (selected K) (length (selected K)) z
-  let B := linearProduct (outward K) (length (outward K)) z
-  have swap : Γ ⊢[PRAAx] qmul a (qmul A B) ≐ qmul (qmul a B) A :=
-    (qmul_congr (.eqRefl _) (qmul_commutative _ _)).eqTrans (qmul_associative _ _ _).eqSymm
-  exact h.eqTrans ((qmul_congr (.eqRefl _) (linear_partition _ _)).eqTrans
-    (swap.eqTrans (qmul_congr (outside_product K a z).eqSymm (.eqRefl _))))
+      qmul (evaluate (outsidePolynomial K a) z) (linearProduct (selected K) (length (selected K)) z) :=
+  h.eqTrans ((qmul_congr (.eqRefl _) (linear_partition _ _)).eqTrans
+    (((qmul_congr (.eqRefl _) (qmul_commutative _ _)).eqTrans (qmul_associative _ _ _).eqSymm).eqTrans
+      (qmul_congr (outside_product K a z).eqSymm (.eqRefl _))))
 
 /-- The multiplicative normalization of the remainder at one argument. -/
 theorem remainder_readback (K a z : PTm n) (hK : Γ ⊢[PRAAx] canonicalCoefficients K) :
@@ -153,11 +136,9 @@ theorem remainder_readback (K a z : PTm n) (hK : Γ ⊢[PRAAx] canonicalCoeffici
 /-- The multiplicative normalization of the remainder, universally in the argument. -/
 theorem normalized_remainder (K a : PTm n) (hK : Γ ⊢[PRAAx] canonicalCoefficients K) :
     Γ ⊢[PRAAx] normalization (remainder K a) (selected K) (outward K) := by
-  refine .allI ?_
-  have hK' : Γ.map Fm.shift ⊢[PRAAx] canonicalCoefficients (Syn.shift K) := by
-    simpa only [Fm.shift, Syn.shift, subst_canonicalCoefficients] using hK.shift
-  simpa only [Syn.shift, subst_remainder, subst_selected, subst_outward] using
-    (remainder_readback (Γ := Γ.map Fm.shift) (Syn.shift K) (Syn.shift a) (var 0) hK')
+  unfold normalization
+  ipra_enter with [hK]
+  exact remainder_readback _ _ (var 0) hK
 
 theorem remainder_length (K a : PTm n) :
     Γ ⊢[PRAAx] length (remainder K a) ≐ succ (length (outward K)+length (selected K)) :=

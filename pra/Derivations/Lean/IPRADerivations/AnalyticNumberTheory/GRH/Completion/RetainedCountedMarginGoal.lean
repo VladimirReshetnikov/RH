@@ -234,14 +234,13 @@ theorem slot_goal_of_counted {Γ : List (Fm PTm n)} (N y q : PTm n)
     (remainderLower : RetainedRemainderLower Γ N y q) :
     RetainedSlotGoal Γ N y q := by
   obtain ⟨hq₃, -, hb₃, hL₃, hS₃, hl₃, hr₃, hj₃⟩ := slot_facts N y q hq hN hy
-  have hβ := CountedDiskPrincipalRootCount.report_majorant_bits (Γ := slotContext Γ N y q) (lift q) (lift y)
-  have key := RetainedCountedMarginStored.slot_margin (lift q) (reportJT (lift q) (lift y))
-    (reportLT (lift N)) (scaleS (lift q) (lift y) (lift N)) column row (var 0)
-    hq₃ hb₃ hL₃ hβ hS₃ hl₃ hr₃ hj₃
-    (guard_of_separated _ _ _ _ (selected_root_radii _ _ _ _ _) guard) rootCount remainderLower
   show slotContext Γ N y q ⊢[PRAAx] retainedSlotFloor N y q
   rw [slot_floor_eq]
-  exact key
+  exact RetainedCountedMarginStored.slot_margin (lift q) (reportJT (lift q) (lift y))
+    (reportLT (lift N)) (scaleS (lift q) (lift y) (lift N)) column row (var 0)
+    hq₃ hb₃ hL₃ (CountedDiskPrincipalRootCount.report_majorant_bits (lift q) (lift y))
+    hS₃ hl₃ hr₃ hj₃ (guard_of_separated _ _ _ _ (selected_root_radii _ _ _ _ _) guard)
+    rootCount remainderLower
 
 /-- **Retained slot contract from the root guard and the circle cap.** -/
 theorem slot_goal_of_cap {Γ : List (Fm PTm n)} (N y q : PTm n)
@@ -269,12 +268,11 @@ theorem retained_reports_of_cap
     (guard2N : RetainedRootGuard divisorContext reportCutoff (two*reportCutoff) divisor)
     (cap2N : RetainedCircleCap divisorContext reportCutoff (two*reportCutoff) divisor) :
     RetainedSlotGoal divisorContext reportCutoff reportCutoff divisor ∧
-      RetainedSlotGoal divisorContext reportCutoff (two*reportCutoff) divisor := by
-  have hq := CompletionInput.divisor_pos
-  have hN := CompletionInput.cutoff_ge
-  have h2N : divisorContext ⊢[PRAAx] le (num 100) (two*reportCutoff) :=
-    le_trans hN (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right reportCutoff Common.one_le_two))
-  exact ⟨slot_goal_of_cap _ _ _ hq hN hN guardN capN, slot_goal_of_cap _ _ _ hq hN h2N guard2N cap2N⟩
+      RetainedSlotGoal divisorContext reportCutoff (two*reportCutoff) divisor :=
+  let hq := CompletionInput.divisor_pos
+  let hN := CompletionInput.cutoff_ge
+  ⟨slot_goal_of_cap _ _ _ hq hN hN guardN capN,
+    slot_goal_of_cap _ _ _ hq hN (by ipra_le sl hN + 𝔞 reportCutoff) guard2N cap2N⟩
 
 /-- **The cap on the scheduled table gives the cap on the remainder.** -/
 theorem circle_cap_of_source_cap {Γ : List (Fm PTm n)} (N y q : PTm n)
@@ -282,24 +280,22 @@ theorem circle_cap_of_source_cap {Γ : List (Fm PTm n)} (N y q : PTm n)
     (cap : RetainedSourceCircleCap Γ N y q) : RetainedCircleCap Γ N y q := by
   obtain ⟨hq₃, -, hb₃, hL₃, hS₃, -, -, hj₃⟩ := slot_facts N y q hq hN hy
   let Δ := slotContext Γ N y q
-  have hβ := CountedDiskPrincipalRootCount.report_majorant_bits (Γ := Δ) (lift q) (lift y)
-  have ht : Δ ⊢[PRAAx] le (num 550)
-      (reportSplitStage (lift q) (reportJT (lift q) (lift y)) (reportLT (lift N))) :=
-    RetainedCountedMarginStored.stage_large (lift q) (reportJT (lift q) (lift y)) (reportLT (lift N))
-      (le_trans (Common.one_le_succ (num 7)) hL₃) hβ
-  have hX : Δ ⊢[PRAAx] le one (succ (lift q)*pw (scaleH (lift q) (lift y)+num 8) two) :=
-    Common.one_le_mul _ _ (Common.one_le_succ _)
-      (pw_one_le (le_trans (Common.one_le_succ (num 7)) (le_add_left _ _)) _)
-  have hM : Δ ⊢[PRAAx] le (one+num 255*(succ (lift q)*pw (scaleH (lift q) (lift y)+num 8) two))
-      (majorantT (lift q) (scaleH (lift q) (lift y))) :=
-    le_congr (by ipra_ring) (by unfold majorantT; ipra_ring)
-      (add_le_add_left (num 255*(succ (lift q)*pw (scaleH (lift q) (lift y)+num 8) two)) hX)
   exact circle_cap_of_source (lift q) (var 0) (reportJT (lift q) (lift y))
     (reportSplitStage (lift q) (reportJT (lift q) (lift y)) (reportLT (lift N)))
     (scaleS (lift q) (lift y) (lift N)) (scaleH (lift q) (lift y)) row
     (majorantT (lift q) (scaleH (lift q) (lift y)))
     (num 255*(succ (lift q)*pw (scaleH (lift q) (lift y)+num 8) two))
-    hq₃ hb₃ ht hS₃ (le_refl _) (le_congr (.eqRefl _) (by ipra_ring) hj₃) hM cap
+    hq₃ hb₃
+    (RetainedCountedMarginStored.stage_large (lift q) (reportJT (lift q) (lift y)) (reportLT (lift N))
+      (le_trans (Common.one_le_succ (num 7)) hL₃)
+      (CountedDiskPrincipalRootCount.report_majorant_bits (lift q) (lift y)))
+    hS₃ (le_refl _) (by ipra_le sl hj₃)
+    (by
+      have hp := pw_one_le (Γ := Δ) (a := scaleH (lift q) (lift y)+num 8)
+        (by ipra_le 𝔞 (scaleH (lift q) (lift y)) + 7) two
+      unfold majorantT
+      ipra_le 𝔞 (lift q) * 𝔞 (pw (scaleH (lift q) (lift y)+num 8) two) + sl hp)
+    cap
 
 /-- **Retained slot contract from the root guard and the cap on the scheduled table.** -/
 theorem slot_goal_of_source_cap {Γ : List (Fm PTm n)} (N y q : PTm n)
@@ -323,13 +319,11 @@ theorem retained_reports_of_source_cap
     (guard2N : RetainedRootGuard divisorContext reportCutoff (two*reportCutoff) divisor)
     (cap2N : RetainedSourceCircleCap divisorContext reportCutoff (two*reportCutoff) divisor) :
     RetainedSlotGoal divisorContext reportCutoff reportCutoff divisor ∧
-      RetainedSlotGoal divisorContext reportCutoff (two*reportCutoff) divisor := by
-  have hq := CompletionInput.divisor_pos
-  have hN := CompletionInput.cutoff_ge
-  have h2N : divisorContext ⊢[PRAAx] le (num 100) (two*reportCutoff) :=
-    le_trans hN (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right reportCutoff Common.one_le_two))
-  exact ⟨slot_goal_of_source_cap _ _ _ hq hN hN guardN capN,
-    slot_goal_of_source_cap _ _ _ hq hN h2N guard2N cap2N⟩
+      RetainedSlotGoal divisorContext reportCutoff (two*reportCutoff) divisor :=
+  let hq := CompletionInput.divisor_pos
+  let hN := CompletionInput.cutoff_ge
+  ⟨slot_goal_of_source_cap _ _ _ hq hN hN guardN capN,
+    slot_goal_of_source_cap _ _ _ hq hN (by ipra_le sl hN + 𝔞 reportCutoff) guard2N cap2N⟩
 
 /-- **Conditional assembly.** The two principal node contracts, and the retained root guards and
 circle caps at the two cutoffs, give the closed object judgment. -/
@@ -340,8 +334,8 @@ theorem grh_of_retained_guards_and_caps
     (capN : RetainedSourceCircleCap divisorContext reportCutoff reportCutoff divisor)
     (guard2N : RetainedRootGuard divisorContext reportCutoff (two*reportCutoff) divisor)
     (cap2N : RetainedSourceCircleCap divisorContext reportCutoff (two*reportCutoff) divisor) :
-    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.GRH := by
-  have r := retained_reports_of_source_cap guardN capN guard2N cap2N
-  exact grh_of_pointwise_slot_reports pN p2N r.1 r.2
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.GRH :=
+  let r := retained_reports_of_source_cap guardN capN guard2N cap2N
+  grh_of_pointwise_slot_reports pN p2N r.1 r.2
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCountedMarginGoal

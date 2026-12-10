@@ -73,49 +73,33 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- The split stage is the predecessor of the stored stage. -/
 theorem stage_succ (q J L : PTm n) :
-    Γ ⊢[PRAAx] succ (reportSplitStage q J L) ≐ prescribedStage q J L := by
-  have h : Γ ⊢[PRAAx] le one (prescribedStage q J L) := le_trans Common.one_le_two (le_add_right two _)
-  exact (Common.pos_of_one_le h).eqSymm
+    Γ ⊢[PRAAx] succ (reportSplitStage q J L) ≐ prescribedStage q J L :=
+  (Common.pos_of_one_le (le_trans Common.one_le_two (le_add_right two _))).eqSymm
 
 /-- The counted resolution forces the split stage past the threshold `550` of the retained
 right-strip margin. -/
 theorem stage_large (q J L : PTm n) (hL : Γ ⊢[PRAAx] le one L)
     (hβ : Γ ⊢[PRAAx] le (num 36) (majorantBits q J)) :
     Γ ⊢[PRAAx] le (num 550) (reportSplitStage q J L) := by
-  let β := majorantBits q J
-  let δ := separationPrecision L
-  let E := precisionExponentT q L (J+num 8)
-  let k := prescribedStage q J L
-  have hE : Γ ⊢[PRAAx] β*(num 13+num 11*succ δ) ≐ E := counted_exponent q J L hL
-  have hkE : Γ ⊢[PRAAx] k ≐ E+num 4 := prescribed_stage_eq q J L
-  have small : Γ ⊢[PRAAx] le (num 547) (num 36*(num 13+num 11*succ δ)) :=
-    le_of_eq_add (d := num 317+num 396*δ) (by ipra_ring)
-  have big : Γ ⊢[PRAAx] le (num 547) E :=
-    le_congr (.eqRefl _) hE (le_trans small (mul_le_mul_right _ hβ))
-  have h551 : Γ ⊢[PRAAx] le (num 551) k :=
-    le_congr (by ipra_ring) hkE.eqSymm (add_le_add_right (num 4) big)
-  have shifted : Γ ⊢[PRAAx] lt (num 550) (succ (reportSplitStage q J L)) :=
-    le_congr (.eqRefl _) (stage_succ q J L).eqSymm h551
-  exact Common.le_of_lt_succ shifted
+  have hE := natEq (counted_exponent (Γ := Γ) q J L hL)
+  have hk := natEq (show Γ ⊢[PRAAx] prescribedStage q J L ≐ precisionExponentT q L (J+num 8)+num 4 from
+    prescribed_stage_eq q J L)
+  have hs := natEq (stage_succ (Γ := Γ) q J L)
+  ipra_le (24 + 11 * 𝔞 (separationPrecision L)) * sl hβ + 317 + 396 * 𝔞 (separationPrecision L)
+    with hs + hk - hE
 
 /-- A margin `2^{-E}` is a margin `2/D` at the counted resolution `D = 2^{E+1}`. -/
 private theorem pay_reference (v E : PTm n)
     (h : Γ ⊢[PRAAx] lower v one (unit E)) :
     Γ ⊢[PRAAx] lower v (one+one) (unit (succ E)) := by
-  let B := unit E
-  let D := unit (succ E)
   have bPos := unit_positive (Γ := Γ) E
   have dPos := unit_positive (Γ := Γ) (succ E)
-  have d : Γ ⊢[PRAAx] D ≐ B*two := pw_succ two E
-  have enough : Γ ⊢[PRAAx] le ((one+one)*B) (one*D) :=
-    le_congr (.eqRefl _)
-      ((by ipra_ring : Γ ⊢[PRAAx] (one+one)*B ≐ one*(B*two)).eqTrans (congrMul (.eqRefl one) d.eqSymm))
-      (le_refl _)
-  have cmp : Γ ⊢[PRAAx] rationalLE (squaredTolerance (one+one) D) (squaredTolerance one B) :=
-    comparison_of_cleared _ _ _ _ _ _ (positive_product _ _ dPos dPos) (positive_product _ _ bPos bPos)
-      (squared_tolerance_represents (one+one) D dPos) (squared_tolerance_represents one B bPos)
-      (le_congr (by ipra_ring) (by ipra_ring) (AnalyticNumberTheory.PhiLower.le_mul_mono enough enough))
-  exact RationalArgmin.transitive cmp h
+  have hd := natEq (show Γ ⊢[PRAAx] unit (succ E) ≐ unit E*two from pw_succ two E)
+  exact RationalArgmin.transitive
+    (comparison_of_cleared _ _ _ _ _ _ (positive_product _ _ dPos dPos) (positive_product _ _ bPos bPos)
+      (squared_tolerance_represents (one+one) _ dPos) (squared_tolerance_represents one _ bPos)
+      (by ipra_le 0 with (𝔞 (unit (succ E)) + 2 * 𝔞 (unit E)) * hd))
+    h
 
 /-- **Retained stored margin.** Root guard, root count and remainder margin of the counted
 reference give the lower bound `1/D` on the stored Taylor value at an active left vertex. -/
@@ -145,45 +129,35 @@ theorem stored_margin (q J L S i j b : PTm n)
   have hD : Γ ⊢[PRAAx] le one D := unit_positive _
   have hStage : Γ ⊢[PRAAx] succ t ≐ k := stage_succ q J L
   have hs := RetainedHorizontalNonprincipalCenter.split_success q b J t hq hb (stage_large q J L hL1 hβ)
-  have left : Γ ⊢[PRAAx] le S (num 32*i) :=
-    le_trans hl (mul_le_mul_right i (le_of_eq_add (d := num 30) (by ipra_ring)))
-  have right : Γ ⊢[PRAAx] le i (num 4*S) := le_trans hr (le_of_eq_add (d := two*S) (by ipra_ring))
-  have hz := RetainedTaylorRightEdgeSplitMargin.vertex_radius q b J S H i j hq hb hS left right hj (le_refl H)
-  have factor := selected_factorization q b J t c w hs
-  have cut := original_polynomial_margin P (outside q b J t c) R (length (outwardRoots q b J t c)) (length R)
-    w β δ (outside_length q b J t c) (vertex_query_bound S i hS hl hr) (selected_root_radii q b J t c)
-    hguard hcount hrem factor
-  have atE : Γ ⊢[PRAAx] lower (evaluate P w) one (unit E) :=
-    lower_congr (.eqRefl _) (.eqRefl _) (congrAp2 powF (counted_exponent q J L hL1) (.eqRefl two)) cut
-  have paid : Γ ⊢[PRAAx] lower (evaluate P w) (one+one) D := pay_reference (evaluate P w) E atE
-  have gap := vertex_gap q b J t S H i j hq hb hs hS hz
-  have scale : Γ ⊢[PRAAx] unit (succ t) ≐ num 8*D :=
-    (congrAp2 powF hStage (.eqRefl two)).eqTrans (sampling_denominator q J L)
-  have hU := unit_positive (Γ := Γ) (succ t)
-  have dle : Γ ⊢[PRAAx] le D (unit (succ t)) :=
-    le_congr (one_mul D) scale.eqSymm (mul_le_mul_right D (Common.one_le_succ (num 7)))
-  have near : Γ ⊢[PRAAx] distanceBounded (evaluate P w) (entry (values q J (succ t) z) (succ b)) one D :=
-    distance_radius_mono_den hD dle (distance_symmetric _ _ _ _ hU gap)
-  have stored : Γ ⊢[PRAAx] lower (entry (values q J (succ t) z) (succ b)) one D :=
-    lower_after_error _ _ one one D (le_refl one) hD paid near
+  have hz := RetainedTaylorRightEdgeSplitMargin.vertex_radius q b J S H i j hq hb hS
+    (by ipra_le sl hl + 30 * 𝔞 i) (by ipra_le sl hr + 2 * 𝔞 S) hj (le_refl H)
+  have dle : Γ ⊢[PRAAx] le D (unit (succ t)) := by
+    have hsc := natEq (show Γ ⊢[PRAAx] unit (succ t) ≐ num 8*D from
+      (congrAp2 powF hStage (.eqRefl two)).eqTrans (sampling_denominator q J L))
+    ipra_le 7 * 𝔞 D with hsc
   have restage : Γ ⊢[PRAAx] entry (values q J (succ t) z) (succ b) ≐ entry (values q J k z) (succ b) := by
     ipra_congr (entry (values (var 0) (var 1) (var 2) (var 3)) (succ (var 4)) : PTm 5)
       with [.eqRefl q, .eqRefl J, hStage, .eqRefl z, .eqRefl b]
-      using [GeneratedVertexNormSamples.subst_values, subst_entry, PTm.subst_succ]
-  exact lower_congr restage (.eqRefl _) (.eqRefl _) stored
+      using [GeneratedVertexNormSamples.subst_values]
+  exact lower_congr restage (.eqRefl _) (.eqRefl _)
+    (lower_after_error _ _ one one D (le_refl one) hD
+      (pay_reference (evaluate P w) E
+        (lower_congr (.eqRefl _) (.eqRefl _) (congrAp2 powF (counted_exponent q J L hL1) (.eqRefl two))
+          (original_polynomial_margin P (outside q b J t c) R (length (outwardRoots q b J t c))
+            (length R) w β δ (outside_length q b J t c) (vertex_query_bound S i hS hl hr)
+            (selected_root_radii q b J t c) hguard hcount hrem (selected_factorization q b J t c w hs))))
+      (distance_radius_mono_den hD dle
+        (distance_symmetric _ _ _ _ (unit_positive _) (vertex_gap q b J t S H i j hq hb hs hS hz))))
 
 /-- A lower bound `1/D` on the stored Gaussian value in slot `b + 1` is the comparison
 `1/D² ≤` (stored squared norm in slot `b + 1`). -/
 theorem floor_of_lower (q J k w D b : PTm n) (hb : Γ ⊢[PRAAx] lt b (count q))
     (h : Γ ⊢[PRAAx] lower (entry (values q J k w) (succ b)) one D) :
-    Γ ⊢[PRAAx] rationalLE (normalize (ZT.ofNat one) (D*D)) (entry (samples q J k w) (succ b)) := by
-  have live : Γ ⊢[PRAAx] lt (succ b) (length (values q J k w)) :=
-    lt_congr (.eqRefl _) (values_length q J k w).eqSymm (Common.succ_le_succ hb)
-  have unitForm : Γ ⊢[PRAAx] squaredTolerance one D ≐ normalize (ZT.ofNat one) (D*D) := by
-    unfold squaredTolerance
-    ipra_congr (normalize (ZT.ofNat (var 0)) (var 1) : PTm 2) with [one_mul one,.eqRefl (D*D)]
-      using [RationalIntegerNormalization.subst_normalize,ZT.subst,ZT.ofNat]
-  exact RationalArgmin.rationalLE_congr unitForm (samples_qnormSq q J k w (succ b) live) h
+    Γ ⊢[PRAAx] rationalLE (normalize (ZT.ofNat one) (D*D)) (entry (samples q J k w) (succ b)) :=
+  RationalArgmin.rationalLE_congr
+    (by unfold squaredTolerance; ipra_congr (normalize (ZT.ofNat (var 0)) (var 1) : PTm 2) with
+          [one_mul one,.eqRefl (D*D)] using [RationalIntegerNormalization.subst_normalize,ZT.subst,ZT.ofNat])
+    (samples_qnormSq q J k w (succ b) (lt_congr (.eqRefl _) (values_length q J k w).eqSymm (Common.succ_le_succ hb))) h
 
 /-- **Retained slot margin.** The conclusion of `stored_margin` on the stored squared norm, in
 the form of the retained per-slot contract. -/
@@ -203,9 +177,9 @@ theorem slot_margin (q J L S i j b : PTm n)
     (Γ ⊢[PRAAx] le (length R) (num 11*β)) →
     (Γ ⊢[PRAAx] lower (evaluate (remainder q b J t c) w) one (unit (num 13*β))) →
     (Γ ⊢[PRAAx] rationalLE (normalize (ZT.ofNat one) (D*D))
-      (entry (vertexSamples q J (samplingPrecisionT D) S H i j) (succ b))) := by
-  intro H D t c w β R hguard hcount hrem
-  exact floor_of_lower q J (prescribedStage q J L) (centeredVertex J S H i j) D b hb
-    (stored_margin q J L S i j b hq hb hL hβ hS hl hr hj hguard hcount hrem)
+      (entry (vertexSamples q J (samplingPrecisionT D) S H i j) (succ b))) :=
+  fun hguard hcount hrem =>
+    floor_of_lower q J (prescribedStage q J L) (centeredVertex J S (J+num 8) i j)
+      (resolutionT q L (J+num 8)) b hb (stored_margin q J L S i j b hq hb hL hβ hS hl hr hj hguard hcount hrem)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCountedMarginStored
