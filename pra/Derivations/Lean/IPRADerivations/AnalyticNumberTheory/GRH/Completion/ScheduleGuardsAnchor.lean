@@ -44,10 +44,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ScheduleGuardsAnchor
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Analysis.Products (fact)
-open LeanProofs.IPRA.Foundations.BackwardDemand (horizon horizon_step subst_horizon)
-open GaussianCoefficientNameBounds (unit)
-open GaussianRootSchedule (binaryLength binary_length_correct subst_binaryLength)
+open LeanProofs.IPRA.Foundations.BackwardDemand (horizon horizon_step)
+open GaussianRootSchedule (binaryLength binary_length_correct)
 open ActualScheduleClock (demand degreeProgram)
 open AnchorGermOverlap (anchorDegree)
 open AnchorMixedSchedule (anchorGuards anchorGuardPath)
@@ -80,60 +78,38 @@ theorem anchor_guards_at_stage (Rk pk : PTm 1) (cap : PTm 2) (extra : PTm 3)
     Γ ⊢[PRAAx] anchorGuards Rk pk (demand cap extra) Uk Vk Λ b t k x := by
   have hk5 : Γ ⊢[PRAAx] le (num 5) k := by ipra_le! with [hk, hn0]
   -- the low degree `m = d'+1`
-  have hm0 : Γ ⊢[PRAAx] le n0 (succ (inst3 degreeProgram (succ t) k x)) :=
-    degree_floor (succ t) k x n0 hk5 hk
+  have hm0 := degree_floor (Γ := Γ) (succ t) k x n0 hk5 hk
   have hku := degree_upper (Γ := Γ) (succ t) k x hk5
-  have hml := degree_lower (Γ := Γ) (succ t) k x hk5
   -- the high degree `M = d+1`
   have hM := degree_demand_lower (Γ := Γ) cap extra t k x
-  have hMp := degree_demand_upper (Γ := Γ) cap extra t k x
   have hn0M : Γ ⊢[PRAAx] le n0 (succ (inst3 degreeProgram t (ap3 (demand cap extra) t k x) x)) := by
     ipra_le! with [hM, hk]
   -- the common degree
   have hqK := precision_le_degree (Γ := Γ) (inst1 Rk x) (inst1 pk x)
-  have hHq : Γ ⊢[PRAAx] le H (inst1 pk x) := by ipra_le! with [hq]
-  have g1 : Γ ⊢[PRAAx] le (inst3 degreeProgram (succ t) k x)
-      (anchorDegree (inst1 Rk x) (inst1 pk x)) := by
-    ipra_le! with [hml, hkH, hHq, hqK]
+  have g1 : Γ ⊢[PRAAx] le (inst3 degreeProgram (succ t) k x) (anchorDegree (inst1 Rk x) (inst1 pk x)) := by
+    ipra_le! with [degree_lower (Γ := Γ) (succ t) k x hk5, hkH, hq, hqK]
   have g2 : Γ ⊢[PRAAx] le (inst3 degreeProgram t (ap3 (demand cap extra) t k x) x)
       (anchorDegree (inst1 Rk x) (inst1 pk x)) := by
-    ipra_le! with [hMp, hpH, hHq, hqK]
+    ipra_le! with [degree_demand_upper (Γ := Γ) cap extra t k x, hpH, hq, hqK]
   -- the ratio guards
-  have g3 := ratio_guard_low Uk Vk (inst1 Rk x) (succ (inst3 degreeProgram (succ t) k x)) reachκ
-    (le_trans hR hm0)
-  have g4 := ratio_guard_high Uk Vk (inst1 Rk x)
-    (succ (inst3 degreeProgram t (ap3 (demand cap extra) t k x) x)) reachκ (le_trans hR hn0M)
+  have g3 := ratio_guard_low Uk Vk (inst1 Rk x) _ reachκ (le_trans hR hm0)
+  have g4 := ratio_guard_high Uk Vk (inst1 Rk x) _ reachκ (le_trans hR hn0M)
   -- the factorial guards
-  have g5 : Γ ⊢[PRAAx] le
-      (two*pw (Uk*one) (succ (inst3 degreeProgram (succ t) k x))*
-        (Λ*pw two (succ (succ (succ (k+two)+b)))))
-      (pw (Vk*num 8) (succ (inst3 degreeProgram (succ t) k x))*
-        fact (succ (inst3 degreeProgram (succ t) k x))) :=
-    anchor_factorial_guard Uk Vk (inst1 Rk x) Λ one (num 8) (num 32) _ (pw two (b+num 9)) _ reachκ
-      (by ipra_le!)
-      (dyadic_low _ _ (b+num 9) (by ipra_le! with [hku]))
-      (geometric_le_factorial _ (inst1 Rk x) _ (le_trans hC (pw_le_pw_exp one_le_two hm0))
-        (le_trans hR hm0))
-  have hC' : Γ ⊢[PRAAx] le (two*(Λ*pw two (b+num 5)))
-      (pw two (succ (inst3 degreeProgram t (ap3 (demand cap extra) t k x) x))) :=
-    le_trans (mul_le_mul_left two (mul_le_mul_left Λ
-        (pw_le_pw_exp one_le_two (by ipra_le! : Γ ⊢[PRAAx] le (b+num 5) (b+num 9)))))
-      (le_trans hC (pw_le_pw_exp one_le_two hn0M))
-  have g6 : Γ ⊢[PRAAx] le
-      (two*pw (Uk*num 10) (succ (inst3 degreeProgram t (ap3 (demand cap extra) t k x) x))*
-        (Λ*pw two (succ (succ (succ (k+two)+b)))))
-      (pw (Vk*num 16) (succ (inst3 degreeProgram t (ap3 (demand cap extra) t k x) x))*
-        fact (succ (inst3 degreeProgram t (ap3 (demand cap extra) t k x) x))) :=
-    anchor_factorial_guard Uk Vk (inst1 Rk x) Λ (num 10) (num 16) two _ (pw two (b+num 5)) _ reachκ
-      (by ipra_le!)
-      (dyadic_high _ _ (b+num 5) (by ipra_le! with [hM]))
-      (geometric_le_factorial _ (inst1 Rk x) _ hC' (le_trans hR hn0M))
+  have g5 := anchor_factorial_guard Uk Vk (inst1 Rk x) Λ one (num 8) (num 32)
+    (pw two (succ (succ (succ (k+two)+b)))) (pw two (b+num 9)) _ reachκ (by ipra_le!)
+    (dyadic_low _ _ (b+num 9) (by ipra_le! with [hku]))
+    (geometric_le_factorial _ (inst1 Rk x) _ (le_trans hC (pw_le_pw_exp one_le_two hm0)) (le_trans hR hm0))
+  have g6 := anchor_factorial_guard Uk Vk (inst1 Rk x) Λ (num 10) (num 16) two
+    (pw two (succ (succ (succ (k+two)+b)))) (pw two (b+num 5)) _ reachκ (by ipra_le!)
+    (dyadic_high _ _ (b+num 5) (by ipra_le! with [hM]))
+    (geometric_le_factorial _ (inst1 Rk x) _
+      (le_trans (mul_le_mul_left two (mul_le_mul_left Λ (pw_le_pw_exp one_le_two (by ipra_le!))))
+        (le_trans hC (pw_le_pw_exp one_le_two hn0M))) (le_trans hR hn0M))
   -- the precision of the change of centre
   have g7 : Γ ⊢[PRAAx] le (Λ*pw two (succ (succ (succ (k+two)+b)))) (pw two (inst1 pk x)) :=
     le_trans (mul_le_mul_right _ (binary_length_correct Λ).andE₁)
       (le_congr (pw_add two (binaryLength Λ) _) (.eqRefl _)
         (pw_le_pw_exp one_le_two (by ipra_le! with [hq, hkH])))
-  unfold anchorGuards
   exact .andI g1 (.andI g2 (.andI g3 (.andI g4 (.andI g5 (.andI g6 g7)))))
 
 /-! ### The positive stages of the schedule -/
@@ -151,22 +127,19 @@ theorem anchor_guards_of_schedule (Rk pk : PTm 1) (cap : PTm 2) (extra : PTm 3)
       (inst1 pk x)) :
     Γ ⊢[PRAAx] anchorGuardPath Rk pk (demand cap extra) Uk Vk Λ b T P x := by
   unfold anchorGuardPath
-  ipra_enter [hlt, hpos] with [reachκ, hC, hR, hn0, hP, hq] using [subst_inst1, PTm.subst_num,
-    subst_binaryLength, subst_horizon]
-  have hk := le_trans hP
-    (final_le_horizon cap extra (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x))
-  have hpH := le_congr
-    (horizon_step (demand cap extra) (Syn.shift T) (Syn.shift P) (var 0) (Syn.shift x) hlt) (.eqRefl _)
-    (horizon_antitone cap extra (Syn.shift T) (Syn.shift P) (Syn.shift x) (succ zero) (var 0) hpos)
-  exact anchor_guards_at_stage Rk pk cap extra _ _ _ _ _ _ (var 0) _ (Syn.shift x) reachκ hC hR hn0 hk
+  ipra_enter [hlt, hpos] with [reachκ, hC, hR, hn0, hP, hq]
+  exact anchor_guards_at_stage Rk pk cap extra _ _ _ _ _ _ (var 0) _ (Syn.shift x) reachκ hC hR hn0
+    (le_trans hP (final_le_horizon cap extra (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)))
     (horizon_antitone cap extra (Syn.shift T) (Syn.shift P) (Syn.shift x) (succ zero) (succ (var 0))
-      (Common.one_le_succ (var 0))) hpH hq
+      (Common.one_le_succ (var 0)))
+    (le_congr (horizon_step (demand cap extra) (Syn.shift T) (Syn.shift P) (var 0) (Syn.shift x) hlt) (.eqRefl _)
+      (horizon_antitone cap extra (Syn.shift T) (Syn.shift P) (Syn.shift x) (succ zero) (var 0) hpos)) hq
 
 /-! ### An explicit threshold -/
 
 /-- `⌈log₂(2Λ·2^(b+9))⌉ + 16·R + 1`: a demand threshold for the anchor guards. -/
 def anchorFloor (R Λ b : PTm n) : PTm n := binaryLength (two*(Λ*pw two (b+num 9)))+num 16*R+one
-ipra_subst anchorFloor [subst_binaryLength]
+ipra_subst anchorFloor
 
 /-- **The anchor guards along the stage path from `5·anchorFloor R Λ b ≤ P`.** -/
 theorem anchor_guards_of_floor (Rk pk : PTm 1) (cap : PTm 2) (extra : PTm 3)
@@ -175,15 +148,10 @@ theorem anchor_guards_of_floor (Rk pk : PTm 1) (cap : PTm 2) (extra : PTm 3)
     (hP : Γ ⊢[PRAAx] le (num 5*anchorFloor (inst1 Rk x) Λ b) P)
     (hq : Γ ⊢[PRAAx] le (binaryLength Λ+(horizon (demand cap extra) T P (succ zero) x+(b+num 5)))
       (inst1 pk x)) :
-    Γ ⊢[PRAAx] anchorGuardPath Rk pk (demand cap extra) Uk Vk Λ b T P x := by
-  have h1 : Γ ⊢[PRAAx] le (binaryLength (two*(Λ*pw two (b+num 9)))) (anchorFloor (inst1 Rk x) Λ b) := by
-    unfold anchorFloor; ipra_le!
-  have h2 : Γ ⊢[PRAAx] le (num 16*inst1 Rk x) (anchorFloor (inst1 Rk x) Λ b) := by
-    unfold anchorFloor; ipra_le!
-  have h3 : Γ ⊢[PRAAx] le one (anchorFloor (inst1 Rk x) Λ b) := by
-    unfold anchorFloor; ipra_le!
-  exact anchor_guards_of_schedule Rk pk cap extra Uk Vk Λ b (anchorFloor (inst1 Rk x) Λ b) T P x reachκ
-    (le_trans (binary_length_correct _).andE₁ (pw_le_pw_exp one_le_two h1)) h2 h3 hP hq
+    Γ ⊢[PRAAx] anchorGuardPath Rk pk (demand cap extra) Uk Vk Λ b T P x :=
+  anchor_guards_of_schedule Rk pk cap extra Uk Vk Λ b (anchorFloor (inst1 Rk x) Λ b) T P x reachκ
+    (le_trans (binary_length_correct _).andE₁ (pw_le_pw_exp one_le_two (by unfold anchorFloor; ipra_le!)))
+    (by unfold anchorFloor; ipra_le!) (by unfold anchorFloor; ipra_le!) hP hq
 
 #print axioms anchor_guards_at_stage
 #print axioms anchor_guards_of_schedule

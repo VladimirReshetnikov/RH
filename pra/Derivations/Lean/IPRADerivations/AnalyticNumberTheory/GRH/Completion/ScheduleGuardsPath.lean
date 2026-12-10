@@ -38,15 +38,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ScheduleGuardsPath
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.BackwardDemand (horizon horizon_step subst_horizon)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open GaussianCoefficientNameBounds (unit)
-open GaussianRootSchedule (binaryLength binary_length_correct subst_binaryLength)
-open ActualScheduleClock (demand degreeProgram)
-open ChartRecentringGuard (constantCap capAt constant_cap_at subst_capAt)
+open LeanProofs.IPRA.Foundations.BackwardDemand (horizon horizon_step)
+open GaussianRootSchedule (binaryLength binary_length_correct)
+open ActualScheduleClock (demand)
+open ChartRecentringGuard (constantCap capAt constant_cap_at)
 open PoleSumChart (polarApart polarCap)
-open PoleSumFactor (polarSide productSide)
-open AnchorMixedSchedule (anchorGuards scheduledPathInputs)
+open AnchorMixedSchedule (scheduledPathInputs)
 open ScheduleGuardsHorizon (final_le_horizon horizon_antitone)
 open ScheduleGuardsFactorial (one_le_two)
 open ScheduleGuardsAnchor (anchor_guards_at_stage)
@@ -62,9 +59,6 @@ def separationPath (rb r0 Ru Rt : PTm 1) (ctr : PTm 2) (e F T x : PTm n) : Fm PT
         (inst1 Rt (Syn.shift x)) (inst2 ctr (var 0) (Syn.shift x)) (Syn.shift e) (Syn.shift F) ⋏
       polarApart (inst1 rb (Syn.shift x)) (inst1 r0 (Syn.shift x)) (inst1 Ru (Syn.shift x))
         (inst1 Rt (Syn.shift x)) (inst2 ctr (succ (var 0)) (Syn.shift x)) (Syn.shift e) (Syn.shift F)))
-
-private theorem five_le_ten (m k : PTm n) (h : Γ ⊢[PRAAx] le (num 10*m) k) :
-    Γ ⊢[PRAAx] le (num 5*m) k := by ipra_le! with [h]
 
 /-- **The stage inputs of the anchored pole-sum model from the separations and lower bounds of the
 final precision.** -/
@@ -87,27 +81,26 @@ theorem scheduled_path_of_schedule (rb r0 Ru Rt Rk pk c : PTm 1) (ctr : PTm 2) (
       (inst1 pk x)) :
     Γ ⊢[PRAAx] scheduledPathInputs rb r0 Ru Rt Rk pk ctr (constantCap c)
       (demand (constantCap c) extra) e F M J Ag Ah Uk Vk Λ b T P x := by
-  unfold polarCap at hAg
   unfold scheduledPathInputs
-  ipra_enter [hlt, hpos] with [he, hJ, hAg, reachκ, hb, hcap, hCa, hR, hCp, hCq, hn0, hP, hq] using
-    [subst_inst1, PTm.subst_num, subst_binaryLength, subst_horizon, subst_capAt, subst_length]
+  ipra_enter [hlt, hpos] with [he, hJ, hAg, reachκ, hb, hcap, hCa, hR, hCp, hCq, hn0, hP, hq]
   have body := (seps.allOpen.wk.wk.impE hlt).impE hpos
   have hk10 := le_trans hP
     (final_le_horizon (constantCap c) extra (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x))
-  have hk5 := five_le_ten _ _ hk10
-  have hpH := le_congr
-    (horizon_step (demand (constantCap c) extra) (Syn.shift T) (Syn.shift P) (var 0) (Syn.shift x) hlt)
-    (.eqRefl _)
-    (horizon_antitone (constantCap c) extra (Syn.shift T) (Syn.shift P) (Syn.shift x) (succ zero)
-      (var 0) hpos)
   exact .andI
-    (polar_side_at_stage rb r0 Ru Rt ctr (constantCap c) extra _ _ (Syn.shift M) _ _ _ _ (var 0) _
-      (Syn.shift x) body.andE₁ body.andE₂ hAg he hJ hCp hn0 hk5)
+    (polar_side_at_stage rb r0 Ru Rt ctr (constantCap c) extra _ _ (Syn.shift M) _ _ _ _
+      (var 0) _ (Syn.shift x) body.andE₁ body.andE₂ hAg he hJ hCp hn0
+      (le_trans (mul_le_mul_right _ (by ipra_le!)) hk10))
     (.andI
-      (anchor_guards_at_stage Rk pk (constantCap c) extra _ _ _ _ _ _ (var 0) _ (Syn.shift x) reachκ hCa
-        hR hn0 hk5
+      (anchor_guards_at_stage Rk pk (constantCap c) extra _ _ _ _ _ _ (var 0) _
+        (Syn.shift x) reachκ hCa hR hn0 (le_trans (mul_le_mul_right _ (by ipra_le!)) hk10)
         (horizon_antitone (constantCap c) extra (Syn.shift T) (Syn.shift P) (Syn.shift x) (succ zero)
-          (succ (var 0)) (Common.one_le_succ (var 0))) hpH hq)
+          (succ (var 0)) (Common.one_le_succ (var 0)))
+        (le_congr
+          (horizon_step (demand (constantCap c) extra) (Syn.shift T) (Syn.shift P) (var 0) (Syn.shift x) hlt)
+          (.eqRefl _)
+          (horizon_antitone (constantCap c) extra (Syn.shift T) (Syn.shift P) (Syn.shift x) (succ zero)
+            (var 0) hpos))
+        hq)
       (product_side_at_stage (constantCap c) (constantCap c) extra _ _ _ _ (var 0) _ (Syn.shift x) hb
         (by rw [constant_cap_at]; exact hcap) hCq hn0 hk10))
 
@@ -118,7 +111,7 @@ all the order clauses of the stage inputs. -/
 def pathFloor (R Λ b Ag Ah : PTm n) : PTm n :=
   binaryLength (two*(Λ*pw two (b+num 9)))+num 16*R+binaryLength (Ag*pw two (b+num 8))+
     binaryLength (two*(num 256*(Ag*Ah)))+one
-ipra_subst pathFloor [subst_binaryLength]
+ipra_subst pathFloor
 
 /-- **The stage inputs of the anchored pole-sum model from the separations and the ONE inequality
 `10·pathFloor R Λ b Ag Ah ≤ P`** (with the global hypotheses and the bound on `pk(x)`). -/
@@ -135,21 +128,14 @@ theorem scheduled_path_of_floor (rb r0 Ru Rt Rk pk c : PTm 1) (ctr : PTm 2) (ext
       (binaryLength Λ+(horizon (demand (constantCap c) extra) T P (succ zero) x+(b+num 5)))
       (inst1 pk x)) :
     Γ ⊢[PRAAx] scheduledPathInputs rb r0 Ru Rt Rk pk ctr (constantCap c)
-      (demand (constantCap c) extra) e F M J Ag Ah Uk Vk Λ b T P x := by
-  have h1 : Γ ⊢[PRAAx] le (binaryLength (two*(Λ*pw two (b+num 9))))
-      (pathFloor (inst1 Rk x) Λ b Ag Ah) := by unfold pathFloor; ipra_le!
-  have h2 : Γ ⊢[PRAAx] le (num 16*inst1 Rk x) (pathFloor (inst1 Rk x) Λ b Ag Ah) := by
-    unfold pathFloor; ipra_le!
-  have h3 : Γ ⊢[PRAAx] le (binaryLength (Ag*pw two (b+num 8)))
-      (pathFloor (inst1 Rk x) Λ b Ag Ah) := by unfold pathFloor; ipra_le!
-  have h4 : Γ ⊢[PRAAx] le (binaryLength (two*(num 256*(Ag*Ah))))
-      (pathFloor (inst1 Rk x) Λ b Ag Ah) := by unfold pathFloor; ipra_le!
-  have h5 : Γ ⊢[PRAAx] le one (pathFloor (inst1 Rk x) Λ b Ag Ah) := by unfold pathFloor; ipra_le!
-  exact scheduled_path_of_schedule rb r0 Ru Rt Rk pk c ctr extra e F M J Ag Ah Uk Vk Λ b
+      (demand (constantCap c) extra) e F M J Ag Ah Uk Vk Λ b T P x :=
+  scheduled_path_of_schedule rb r0 Ru Rt Rk pk c ctr extra e F M J Ag Ah Uk Vk Λ b
     (pathFloor (inst1 Rk x) Λ b Ag Ah) T P x seps he hJ hAg reachκ hb hcap
-    (le_trans (binary_length_correct _).andE₁ (pw_le_pw_exp one_le_two h1)) h2
-    (le_trans (binary_length_correct _).andE₁ (pw_le_pw_exp one_le_two h3))
-    (le_trans (binary_length_correct _).andE₁ (pw_le_pw_exp one_le_two h4)) h5 hP hq
+    (le_trans (binary_length_correct _).andE₁ (pw_le_pw_exp one_le_two (by unfold pathFloor; ipra_le!)))
+    (by unfold pathFloor; ipra_le!)
+    (le_trans (binary_length_correct _).andE₁ (pw_le_pw_exp one_le_two (by unfold pathFloor; ipra_le!)))
+    (le_trans (binary_length_correct _).andE₁ (pw_le_pw_exp one_le_two (by unfold pathFloor; ipra_le!)))
+    (by unfold pathFloor; ipra_le!) hP hq
 
 #print axioms scheduled_path_of_schedule
 #print axioms scheduled_path_of_floor
