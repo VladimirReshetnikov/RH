@@ -88,14 +88,10 @@ abbrev commonMesh (F R : PTm n) : PTm n := F*commonDenominator R
 
 /-- The crossing bit of a strictly interior point is one. -/
 theorem bit_of_strict (J S L U r : PTm n) (hi : Γ ⊢[PRAAx] strictInterior J S L U r) :
-    Γ ⊢[PRAAx] crossingBit J S L U r ≐ one := by
-  have tests : Γ ⊢[PRAAx] le (L*rawDen r+S*realNegative r) (S*realPositive J r) ⋏
-      (le (realPositive J r) (two*rawDen r+realNegative r) ⋏
-        (le (S*imagNegative r) (U*rawDen r+S*imagPositive r) ⋏
-          le (S*imagPositive r) (U*rawDen r+S*imagNegative r))) :=
-    .andI (le_of_lt hi.andE₁) (.andI (le_of_lt hi.andE₂.andE₁)
-      (.andI (le_of_lt hi.andE₂.andE₂.andE₁) (le_of_lt hi.andE₂.andE₂.andE₂)))
-  exact .impE (crossing_bit_iff J S L U r).andE₂ tests
+    Γ ⊢[PRAAx] crossingBit J S L U r ≐ one :=
+  (crossing_bit_iff J S L U r).andE₂.impE
+    (.andI (le_of_lt hi.andE₁) (.andI (le_of_lt hi.andE₂.andE₁)
+      (.andI (le_of_lt hi.andE₂.andE₂.andE₁) (le_of_lt hi.andE₂.andE₂.andE₂))))
 
 private theorem grid (F R k x : PTm n) (hF : Γ ⊢[PRAAx] le one F)
     (live : Γ ⊢[PRAAx] lt k (length R)) :
@@ -119,19 +115,13 @@ theorem interior_root_fold (J S L U Rheight R F H Q N t z T k : PTm n)
     Γ ⊢[PRAAx] distanceBounded
       (poleRectangle J (commonMesh F R*S) (commonMesh F R*L) (commonMesh F R*U) (entry R k) qone)
       (qmul qone (ap2 fullTurnName t z)) (num 5) T := by
-  let r := entry R k
-  let d := rawDen r
-  let K := localFactor F R k
-  have a := local_factor_correct F R k hF live
   have grow := factor_ge F R k live
-  have w : Γ ⊢[PRAAx] distanceBounded (poleRectangle J (K*(S*d)) (K*(L*d)) (K*(U*d)) r qone)
-      (qmul qone (ap2 fullTurnName t z)) (num 5) T :=
-    constant_rectangle_against_turn J S L U Rheight r qone K H Q N one one t z T hS a.andE₁ hU hi hH hQ
-      (le_refl one) qone_bounded hT hN (le_trans hM grow)
-      (le_trans (le_congr (by ipra_ring) (.eqRefl _) hm) grow)
-      (le_congr (by ipra_ring) (.eqRefl _) hp)
-  exact distance_congr (rectangle_mesh_congr J r qone (grid F R k S hF live) (grid F R k L hF live)
-    (grid F R k U hF live)) (.eqRefl _) (.eqRefl _) (.eqRefl _) w
+  exact distance_congr (rectangle_mesh_congr J _ qone (grid F R k S hF live)
+    (grid F R k L hF live) (grid F R k U hF live)) (.eqRefl _) (.eqRefl _) (.eqRefl _)
+    (constant_rectangle_against_turn J S L U Rheight (entry R k) qone (localFactor F R k) H Q N one one t z T
+      hS (local_factor_correct F R k hF live).andE₁ hU hi hH hQ (le_refl one) qone_bounded hT hN
+      (le_trans hM grow) (le_trans (le_congr (by ipra_ring) (.eqRefl _) hm) grow)
+      (le_congr (by ipra_ring) (.eqRefl _) hp))
 
 /-- An entry of the list outside the closed rectangle, with residue `1`, on the common mesh: the
 rectangle sum is within `1/T` of zero. -/
@@ -146,18 +136,12 @@ theorem exterior_root_fold (J S L U Rheight R F H Q N T k : PTm n)
     (hM : Γ ⊢[PRAAx] le (minMesh N (perimeterBound Rheight) one T) F) :
     Γ ⊢[PRAAx] distanceBounded
       (poleRectangle J (commonMesh F R*S) (commonMesh F R*L) (commonMesh F R*U) (entry R k) qone)
-      qzero one T := by
-  let r := entry R k
-  let d := rawDen r
-  let K := localFactor F R k
-  have a := local_factor_correct F R k hF live
-  have grow := factor_ge F R k live
-  have w : Γ ⊢[PRAAx] distanceBounded (poleRectangle J (K*(S*d)) (K*(L*d)) (K*(U*d)) r qone)
       qzero one T :=
-    exterior_box_tolerance H Q N J S L U Rheight r K qone one one T hS a.andE₁ hL hU hH hQ
-      (le_refl one) qone_bounded hT hN (le_trans hM grow) miss
-  exact distance_congr (rectangle_mesh_congr J r qone (grid F R k S hF live) (grid F R k L hF live)
-    (grid F R k U hF live)) (.eqRefl _) (.eqRefl _) (.eqRefl _) w
+  distance_congr (rectangle_mesh_congr J _ qone (grid F R k S hF live) (grid F R k L hF live)
+    (grid F R k U hF live)) (.eqRefl _) (.eqRefl _) (.eqRefl _)
+    (exterior_box_tolerance H Q N J S L U Rheight (entry R k) (localFactor F R k) qone one one T
+      hS (local_factor_correct F R k hF live).andE₁ hL hU hH hQ (le_refl one) qone_bounded hT hN
+      (le_trans hM (factor_ge F R k live)) miss)
 
 /-- An entry of the list that is not on a side line: its rectangle sum on the common mesh is within
 `5/T` of its crossing bit times the full turn. -/
@@ -178,28 +162,20 @@ theorem root_fold (J S L U Rheight R F H Q N t z T k : PTm n)
       (natScale (crossingBit J S L U (entry R k)) (ap2 fullTurnName t z)) (num 5) T := by
   let A := commonMesh F R
   let turn := ap2 fullTurnName t z
-  let b := crossingBit J S L U (entry R k)
-  have dat : Γ ⊢[PRAAx] rectangle horizontalF verticalF (A*L) zero (poleData (meshData J (A*S) (A*U) R) k)
-      (rowCount (A*S) (A*L)) (two*(A*U)) ≐ poleRectangle J (A*S) (A*L) (A*U) (entry R k) qone :=
-    rectangle_congr horizontalF verticalF (.eqRefl _) (.eqRefl _) (pole_data_at J (A*S) (A*U) R k)
-      (.eqRefl _) (.eqRefl _)
+  have dat := rectangle_congr (Γ := Γ) horizontalF verticalF (.eqRefl (A*L)) (.eqRefl zero)
+    (pole_data_at J (A*S) (A*U) R k) (.eqRefl (rowCount (A*S) (A*L))) (.eqRefl (two*(A*U)))
   refine .orE avoid ?_ ?_
-  · have hb : (b ≐ zero) :: Γ ⊢[PRAAx] b ≐ zero := Prf.hyp0
-    have target : (b ≐ zero) :: Γ ⊢[PRAAx] natScale b turn ≐ qzero :=
-      (natScale_congr hb (.eqRefl turn)).eqTrans (natScale_zero turn)
-    have w := exterior_root_fold J S L U Rheight R F H Q N T k hS.wk hL.wk hU.wk hF.wk hT.wk live.wk hb
-      hH.wk hQ.wk hN.wk hM.wk
-    exact distance_radius_mono_same hT.wk (le_of_eq_add (d := num 4) (by ipra_ring))
-      (distance_congr dat.wk.eqSymm target.eqSymm (.eqRefl _) (.eqRefl _) w)
-  · have hi : strictInterior J S L U (entry R k) :: Γ ⊢[PRAAx] strictInterior J S L U (entry R k) :=
-      Prf.hyp0
-    have hb := bit_of_strict J S L U (entry R k) hi
-    have target : strictInterior J S L U (entry R k) :: Γ ⊢[PRAAx] natScale b turn ≐ qmul qone turn :=
-      (natScale_congr hb (.eqRefl turn)).eqTrans
-        ((natScale_as_product one turn).eqTrans (qmul_congr natural_point_one (.eqRefl turn)))
-    have w := interior_root_fold J S L U Rheight R F H Q N t z T k hS.wk hU.wk hF.wk hT.wk live.wk hi
-      hH.wk hQ.wk hN.wk hM.wk hm.wk hp.wk
-    exact distance_congr dat.wk.eqSymm target.eqSymm (.eqRefl _) (.eqRefl _) w
+  · exact distance_radius_mono_same hT.wk (le_of_eq_add (d := num 4) (by ipra_ring))
+      (distance_congr dat.wk.eqSymm ((natScale_congr
+        (Prf.hyp0 (φ := crossingBit J S L U (entry R k) ≐ zero)) (.eqRefl turn)).eqTrans
+        (natScale_zero turn)).eqSymm (.eqRefl _) (.eqRefl _)
+        (exterior_root_fold J S L U Rheight R F H Q N T k hS.wk hL.wk hU.wk hF.wk hT.wk live.wk
+          Prf.hyp0 hH.wk hQ.wk hN.wk hM.wk))
+  · exact distance_congr dat.wk.eqSymm ((natScale_congr (bit_of_strict J S L U (entry R k) Prf.hyp0)
+        (.eqRefl turn)).eqTrans ((natScale_as_product one turn).eqTrans
+          (qmul_congr natural_point_one (.eqRefl turn)))).eqSymm (.eqRefl _) (.eqRefl _)
+      (interior_root_fold J S L U Rheight R F H Q N t z T k hS.wk hU.wk hF.wk hT.wk live.wk
+        Prf.hyp0 hH.wk hQ.wk hN.wk hM.wk hm.wk hp.wk)
 
 /-- No entry of `R` lies on a side line of the rectangle: every entry is outside the closed
 rectangle or strictly inside it. -/
@@ -228,46 +204,20 @@ theorem rectangle_root_count (J S L U Rheight R F H Q N t z T : PTm n)
         (pairT (length R) (meshData J (commonMesh F R*S) (commonMesh F R*U) R))
         (rowCount (commonMesh F R*S) (commonMesh F R*L)) (two*(commonMesh F R*U)))
       (natScale (crossingCount J S L U R) (ap2 fullTurnName t z)) (num 5*length R) T := by
-  have folds : Γ ⊢[PRAAx] poleFolds horizontalF verticalF countBody (commonMesh F R*L) zero
-      (meshData J (commonMesh F R*S) (commonMesh F R*U) R)
-      (rowCount (commonMesh F R*S) (commonMesh F R*L)) (two*(commonMesh F R*U))
-      (countData J S L U R) (ap2 fullTurnName t z) (num 5) T (length R) := by
-    have len : Syn.shift (length R) = length (Syn.shift R) := by simp only [Syn.shift, subst_length]
-    refine .allI (.impI ?_)
-    rw [len]
-    let s (a : PTm n) : PTm (n+1) := Syn.shift a
-    let i : PTm (n+1) := var 0
-    let Δ := lt i (length (s R)) :: Γ.map Fm.shift
-    have live : Δ ⊢[PRAAx] lt i (length (s R)) := Prf.hyp0
-    have hS' : Δ ⊢[PRAAx] le one (s S) := (Order.shift_one_le hS).wk
-    have hF' : Δ ⊢[PRAAx] le one (s F) := (Order.shift_one_le hF).wk
-    have hT' : Δ ⊢[PRAAx] le one (s T) := (Order.shift_one_le hT).wk
-    have hL' : Δ ⊢[PRAAx] le (s L) (two*s S) := by
-      simpa only [s, Syn.shift, PTm.subst_mul, one, two, ConciseIPRA.PTm.subst_succ,
-        ConciseIPRA.PTm.subst_zero] using (Order.shift_le hL).wk
-    have hU' : Δ ⊢[PRAAx] le (s U) (s S*s Rheight) := by
-      simpa only [s, Syn.shift, PTm.subst_mul] using (Order.shift_le hU).wk
-    have hN' : Δ ⊢[PRAAx] le (minDegree (s H) (s Q) (perimeterBound (s Rheight)) one (s T)) (s N) := by
-      simpa only [s, Syn.shift, subst_minDegree, subst_perimeterBound, one, ConciseIPRA.PTm.subst_succ,
-        ConciseIPRA.PTm.subst_zero] using (Order.shift_le hN).wk
-    have hM' : Δ ⊢[PRAAx] le (minMesh (s N) (perimeterBound (s Rheight)) one (s T)) (s F) := by
-      simpa only [s, Syn.shift, subst_minMesh, subst_perimeterBound, one, ConciseIPRA.PTm.subst_succ,
-        ConciseIPRA.PTm.subst_zero] using (Order.shift_le hM).wk
-    have hm' : Δ ⊢[PRAAx] le (num 36*s T) (s F) := by
-      simpa only [s, Syn.shift, PTm.subst_mul, LeanProofs.IPRA.PTm.subst_num] using (Order.shift_le hm).wk
-    have hp' : Δ ⊢[PRAAx] le (num 30*s T) (unit (s t)) := by
-      simpa only [s, Syn.shift, PTm.subst_mul, LeanProofs.IPRA.PTm.subst_num, subst_unit] using
-        (Order.shift_le hp).wk
-    have capsAt := Prf.impE caps.allOpen.wk live
-    have raw := root_fold (s J) (s S) (s L) (s U) (s Rheight) (s R) (s F) (s H) (s Q) (s N) (s t) (s z)
-      (s T) i hS' hL' hU' hF' hT' live (.impE off.allOpen.wk live) capsAt.andE₁ capsAt.andE₂
-      hN' hM' hm' hp'
-    have conv := distance_congr (.eqRefl _)
-      (natScale_congr (count_body_at (s J) (s S) (s L) (s U) (s R) i).eqSymm (.eqRefl _))
-      (.eqRefl _) (.eqRefl _) raw
-    simpa only [s, i, Δ, Syn.shift, commonMesh, PTm.subst_mul, subst_meshData, subst_rowCount,
-      subst_commonDenominator, subst_ap2, LeanProofs.IPRA.PTm.subst_num, countData, subst_pairT, one, two,
-      ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using conv
-  exact rectangle_list_count horizontalF verticalF countBody _ _ _ _ _ _ _ _ _ _ hT folds
+  refine rectangle_list_count horizontalF verticalF countBody _ _ _ _ _ _ _ _ _ _ hT ?_
+  unfold poleFolds
+  rw [show Syn.shift (length R) = length (Syn.shift R) by simp only [Syn.shift, subst_length]]
+  ipra_enter [live] with [hS, hL, hU, hF, hT, hN, hM, hm, hp] using
+    [subst_minDegree, subst_minMesh, subst_perimeterBound, subst_unit, PTm.subst_mul,
+      LeanProofs.IPRA.PTm.subst_num, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+  have capsAt := Prf.impE caps.allOpen.wk live
+  simpa only [Syn.shift, commonMesh, PTm.subst_mul, subst_meshData, subst_rowCount,
+    subst_commonDenominator, subst_ap2, LeanProofs.IPRA.PTm.subst_num, countData, subst_pairT,
+    one, two, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using
+    distance_congr (.eqRefl _)
+      (natScale_congr (count_body_at _ _ _ _ _ (var 0)).eqSymm (.eqRefl _))
+      (.eqRefl _) (.eqRefl _)
+      (root_fold _ _ _ _ _ _ _ _ _ _ _ _ _ (var 0) hS hL hU hF hT live (.impE off.allOpen.wk live)
+        capsAt.andE₁ capsAt.andE₂ hN hM hm hp)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.ContourCountRoots

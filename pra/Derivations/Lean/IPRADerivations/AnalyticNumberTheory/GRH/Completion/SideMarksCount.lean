@@ -63,25 +63,17 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- The height cap of a root is monotone in the half-height. -/
 theorem cap_mono (J S U V r : PTm n) (h : Γ ⊢[PRAAx] le U V) :
     Γ ⊢[PRAAx] le (cap J S U r) (cap J S V r) := by
-  have scaled : Γ ⊢[PRAAx] le (U*rawDen r) (V*rawDen r) := mul_le_mul_right (rawDen r) h
-  have lower : Γ ⊢[PRAAx] le (two*(U*rawDen r)+S*imagNegative r) (two*(V*rawDen r)+S*imagNegative r) :=
-    add_le_add_right (S*imagNegative r) (mul_le_mul_left two scaled)
-  have upper : Γ ⊢[PRAAx] le (U*rawDen r+S*imagPositive r) (V*rawDen r+S*imagPositive r) :=
-    add_le_add_right (S*imagPositive r) scaled
-  have both : Γ ⊢[PRAAx] le
-      ((two*(U*rawDen r)+S*imagNegative r)+(U*rawDen r+S*imagPositive r))
-      ((two*(V*rawDen r)+S*imagNegative r)+(V*rawDen r+S*imagPositive r)) :=
-    le_trans (add_le_add_right (U*rawDen r+S*imagPositive r) lower)
-      (add_le_add_left (two*(V*rawDen r)+S*imagNegative r) upper)
-  exact add_le_add_left ((two*(S*rawDen r)+S*realNegative r)+S*realPositive J r) both
+  have scaled := mul_le_mul_right (rawDen r) h
+  dsimp only [cap]
+  exact add_le_add_left ((two*(S*rawDen r)+S*realNegative r)+S*realPositive J r)
+    (Common.add_le_add (add_le_add_right (S*imagNegative r) (mul_le_mul_left two scaled))
+      (add_le_add_right (S*imagPositive r) scaled))
 
 /-- Caps of the list at a half-height are caps at every smaller half-height. -/
 theorem capped_of_le (J S U V R H Q : PTm n) (h : Γ ⊢[PRAAx] le U V)
-    (caps : Γ ⊢[PRAAx] capped J S V R H Q) : Γ ⊢[PRAAx] capped J S U R H Q := by
-  refine .allI (.impI ?_)
-  have row := Prf.impE caps.allOpen.wk Prf.hyp0
-  exact .andI (le_trans (cap_mono (Syn.shift J) (Syn.shift S) (Syn.shift U) (Syn.shift V)
-    (entry (Syn.shift R) (var 0)) (Order.shift_le h).wk) row.andE₁) row.andE₂
+    (caps : Γ ⊢[PRAAx] capped J S V R H Q) : Γ ⊢[PRAAx] capped J S U R H Q :=
+  .allI (.impI (have row := Prf.impE caps.allOpen.wk Prf.hyp0
+    .andI (le_trans (cap_mono _ _ _ _ _ (Order.shift_le h).wk) row.andE₁) row.andE₂))
 
 /-- The rectangle count identity for the rectangle whose left abscissa and half-height are selected
 by bounded search among `length R + 1` candidates each: no hypothesis on the position of the roots

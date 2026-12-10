@@ -50,15 +50,12 @@ def offRight (J R : PTm n) : Fm PTm n :=
 half-height, if no entry has real part exactly `2`. -/
 theorem off_sides_of_mark (J S L U R : PTm n) (right : Γ ⊢[PRAAx] offRight J R) :
     Γ ⊢[PRAAx] offSides J S (leftSide J S L R) (heightSide S U R) R := by
-  have eL : Syn.shift (leftSide J S L R) =
-      leftSide (Syn.shift J) (Syn.shift S) (Syn.shift L) (Syn.shift R) := by
-    simp only [Syn.shift, subst_leftSide]
-  have eU : Syn.shift (heightSide S U R) = heightSide (Syn.shift S) (Syn.shift U) (Syn.shift R) := by
-    simp only [Syn.shift, subst_heightSide]
   unfold offSides
-  rw [eL, eU]
-  refine .allI (.impI ?_)
-  exact marked_entry_off_sides (Syn.shift J) (Syn.shift S) (Syn.shift L) (Syn.shift U) (Syn.shift R)
-    (var 0) Prf.hyp0 (.impI (right.allOpen.wk.impE Prf.hyp0).wk)
+  rw [show Syn.shift (leftSide J S L R) =
+      leftSide (Syn.shift J) (Syn.shift S) (Syn.shift L) (Syn.shift R) from subst_leftSide _ J S L R,
+    show Syn.shift (heightSide S U R) =
+      heightSide (Syn.shift S) (Syn.shift U) (Syn.shift R) from subst_heightSide _ S U R]
+  exact .allI (.impI (marked_entry_off_sides _ _ _ _ _ (var 0) Prf.hyp0
+    (.impI (right.allOpen.wk.impE Prf.hyp0).wk)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SideMarksOffSides

@@ -98,21 +98,18 @@ private theorem left_body_at (J S L R a k : PTm n) :
     Γ ⊢[PRAAx] inst2 leftBody k (pairT (leftData J S L R) a) ≐ leftGap J S (L+a) (entry R k) := by
   simp only [leftBody, inst2, subst_leftGap, subst_fstT, subst_sndT, subst_entry, PTm.subst_add,
     Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  have p : Γ ⊢[PRAAx] fstT (pairT (pairT (pairT J S) (pairT L R)) a) ≐ pairT (pairT J S) (pairT L R) :=
-    fst_pair _ _
-  have q : Γ ⊢[PRAAx] sndT (pairT (pairT (pairT J S) (pairT L R)) a) ≐ a := snd_pair _ _
+  have p := fst_pair (Γ := Γ) (pairT (pairT J S) (pairT L R)) a
   ipra_congr (leftGap (var 0) (var 1) (var 2+var 3) (entry (var 4) (var 5)) : PTm 6)
-    with [p.fstE.fstE, p.fstE.sndE, p.sndE.fstE, q, p.sndE.sndE, .eqRefl k]
+    with [p.fstE.fstE, p.fstE.sndE, p.sndE.fstE, snd_pair _ a, p.sndE.sndE, .eqRefl k]
     using [leftData, subst_leftGap]
 
 private theorem height_body_at (S U R a k : PTm n) :
     Γ ⊢[PRAAx] inst2 heightBody k (pairT (heightData S U R) a) ≐ heightGap S (U+a) (entry R k) := by
   simp only [heightBody, inst2, subst_heightGap, subst_fstT, subst_sndT, subst_entry, PTm.subst_add,
     Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  have p : Γ ⊢[PRAAx] fstT (pairT (pairT S (pairT U R)) a) ≐ pairT S (pairT U R) := fst_pair _ _
-  have q : Γ ⊢[PRAAx] sndT (pairT (pairT S (pairT U R)) a) ≐ a := snd_pair _ _
+  have p := fst_pair (Γ := Γ) (pairT S (pairT U R)) a
   ipra_congr (heightGap (var 0) (var 1+var 2) (entry (var 3) (var 4)) : PTm 5)
-    with [p.fstE, p.sndE.fstE, q, p.sndE.sndE, .eqRefl k]
+    with [p.fstE, p.sndE.fstE, snd_pair _ a, p.sndE.sndE, .eqRefl k]
     using [heightData, subst_heightGap]
 
 /-! ## A root lies on at most one candidate line -/
@@ -126,52 +123,42 @@ private theorem same_absurd {A B p q : PTm n} (h : Γ ⊢[PRAAx] lt A B)
 
 private theorem cross_absurd {A B p q : PTm n} (h : Γ ⊢[PRAAx] lt A B)
     (e₁ : Γ ⊢[PRAAx] q ≐ A+p) (e₂ : Γ ⊢[PRAAx] p ≐ B+q) : Γ ⊢[PRAAx] Fm.bot := by
-  have s : Γ ⊢[PRAAx] zero+q ≐ (A+B)+q :=
-    (zero_add q).eqTrans (e₁.eqTrans ((congrAdd (.eqRefl A) e₂).eqTrans (by ipra_ring)))
-  have z : Γ ⊢[PRAAx] A+B ≐ zero := (add_right_cancel s).eqSymm
+  have z : Γ ⊢[PRAAx] A+B ≐ zero := (add_right_cancel
+    ((zero_add q).eqTrans (e₁.eqTrans ((congrAdd (.eqRefl A) e₂).eqTrans (by ipra_ring))))).eqSymm
   exact lt_irrefl zero _ (lt_congr (Common.add_eq_zero_left z) (Common.add_eq_zero_right z) h)
 
 private theorem left_clash (J S L r i j : PTm n) (h : Γ ⊢[PRAAx] lt i j)
     (hi : Γ ⊢[PRAAx] leftGap J S (L+i) r ≐ zero) (hj : Γ ⊢[PRAAx] leftGap J S (L+j) r ≐ zero) :
-    Γ ⊢[PRAAx] Fm.bot := by
-  have order : Γ ⊢[PRAAx] lt ((L+i)*rawDen r) ((L+j)*rawDen r) :=
-    Order.mul_lt_mul_right (raw_den_positive r) (candidate_lt L i j h)
-  have ei : Γ ⊢[PRAAx] (L+i)*rawDen r+S*realNegative r ≐ S*realPositive J r := ad_zero hi
-  have ej : Γ ⊢[PRAAx] (L+j)*rawDen r+S*realNegative r ≐ S*realPositive J r := ad_zero hj
-  exact same_absurd order ei.eqSymm ej.eqSymm
+    Γ ⊢[PRAAx] Fm.bot :=
+  same_absurd (Order.mul_lt_mul_right (raw_den_positive r) (candidate_lt L i j h))
+    (ad_zero hi).eqSymm (ad_zero hj).eqSymm
 
 private theorem height_clash (S U r i j : PTm n) (h : Γ ⊢[PRAAx] lt i j)
     (hi : Γ ⊢[PRAAx] heightGap S (U+i) r ≐ zero) (hj : Γ ⊢[PRAAx] heightGap S (U+j) r ≐ zero) :
     Γ ⊢[PRAAx] Fm.bot := by
   have order : Γ ⊢[PRAAx] lt ((U+i)*rawDen r) ((U+j)*rawDen r) :=
     Order.mul_lt_mul_right (raw_den_positive r) (candidate_lt U i j h)
-  have hi' : Γ ⊢[PRAAx] ad (S*imagNegative r) ((U+i)*rawDen r+S*imagPositive r)*
-      ad (S*imagPositive r) ((U+i)*rawDen r+S*imagNegative r) ≐ zero := hi
-  have hj' : Γ ⊢[PRAAx] ad (S*imagNegative r) ((U+j)*rawDen r+S*imagPositive r)*
-      ad (S*imagPositive r) ((U+j)*rawDen r+S*imagNegative r) ≐ zero := hj
-  refine .orE (zero_or_zero_of_mul hi') ?_ ?_
-  · refine .orE (zero_or_zero_of_mul hj').wk ?_ ?_
-    · exact same_absurd order.wk.wk (ad_zero Prf.hyp1) (ad_zero Prf.hyp0)
-    · exact cross_absurd order.wk.wk (ad_zero Prf.hyp1) (ad_zero Prf.hyp0)
-  · refine .orE (zero_or_zero_of_mul hj').wk ?_ ?_
-    · exact cross_absurd order.wk.wk (ad_zero Prf.hyp1) (ad_zero Prf.hyp0)
-    · exact same_absurd order.wk.wk (ad_zero Prf.hyp1) (ad_zero Prf.hyp0)
+  exact .orE (zero_or_zero_of_mul hi)
+    (.orE (zero_or_zero_of_mul hj).wk
+      (same_absurd order.wk2 (ad_zero Prf.hyp1) (ad_zero Prf.hyp0))
+      (cross_absurd order.wk2 (ad_zero Prf.hyp1) (ad_zero Prf.hyp0)))
+    (.orE (zero_or_zero_of_mul hj).wk
+      (cross_absurd order.wk2 (ad_zero Prf.hyp1) (ad_zero Prf.hyp0))
+      (same_absurd order.wk2 (ad_zero Prf.hyp1) (ad_zero Prf.hyp0)))
 
 private theorem left_sep (J S L R i j k : PTm n) :
     Γ ⊢[PRAAx] lt i j ⟶ (inst2 leftBody k (pairT (leftData J S L R) i) ≐ zero) ⟶
-      (inst2 leftBody k (pairT (leftData J S L R) j) ≐ zero) ⟶ Fm.bot := by
-  refine .impI (.impI (.impI ?_))
-  exact left_clash J S L (entry R k) i j Prf.hyp0.wk.wk
+      (inst2 leftBody k (pairT (leftData J S L R) j) ≐ zero) ⟶ Fm.bot :=
+  .impI (.impI (.impI (left_clash J S L (entry R k) i j Prf.hyp2
     ((left_body_at J S L R i k).eqSymm.eqTrans Prf.hyp1)
-    ((left_body_at J S L R j k).eqSymm.eqTrans Prf.hyp0)
+    ((left_body_at J S L R j k).eqSymm.eqTrans Prf.hyp0))))
 
 private theorem height_sep (S U R i j k : PTm n) :
     Γ ⊢[PRAAx] lt i j ⟶ (inst2 heightBody k (pairT (heightData S U R) i) ≐ zero) ⟶
-      (inst2 heightBody k (pairT (heightData S U R) j) ≐ zero) ⟶ Fm.bot := by
-  refine .impI (.impI (.impI ?_))
-  exact height_clash S U (entry R k) i j Prf.hyp0.wk.wk
+      (inst2 heightBody k (pairT (heightData S U R) j) ≐ zero) ⟶ Fm.bot :=
+  .impI (.impI (.impI (height_clash S U (entry R k) i j Prf.hyp2
     ((height_body_at S U R i k).eqSymm.eqTrans Prf.hyp1)
-    ((height_body_at S U R j k).eqSymm.eqTrans Prf.hyp0)
+    ((height_body_at S U R j k).eqSymm.eqTrans Prf.hyp0))))
 
 /-! ## The marks -/
 
@@ -212,12 +199,9 @@ theorem height_side_range (S U R : PTm n) :
 /-- No entry of the list has real part `leftSide / S`. -/
 theorem left_mark_away (J S L R k : PTm n) (hk : Γ ⊢[PRAAx] lt k (length R)) :
     Γ ⊢[PRAAx] neg (leftSide J S L R*rawDen (entry R k)+S*realNegative (entry R k) ≐
-      S*realPositive J (entry R k)) := by
-  have away := mark_away leftBody (length R) (leftData J S L R) k (left_sep J S L R) hk
-  have gap : (leftSide J S L R*rawDen (entry R k)+S*realNegative (entry R k) ≐
-      S*realPositive J (entry R k)) :: Γ ⊢[PRAAx]
-      leftGap J S (L+leftMark J S L R) (entry R k) ≐ zero := ad_of_eq Prf.hyp0
-  exact .impI (away.wk.impE ((left_body_at J S L R (leftMark J S L R) k).eqTrans gap))
+      S*realPositive J (entry R k)) :=
+  .impI ((mark_away leftBody (length R) (leftData J S L R) k (left_sep J S L R) hk).wk.impE
+    ((left_body_at J S L R (leftMark J S L R) k).eqTrans (ad_of_eq Prf.hyp0)))
 
 /-- No entry of the list has imaginary part `−heightSide / S` or `heightSide / S`. -/
 theorem height_mark_away (S U R k : PTm n) (hk : Γ ⊢[PRAAx] lt k (length R)) :
@@ -227,13 +211,9 @@ theorem height_mark_away (S U R k : PTm n) (hk : Γ ⊢[PRAAx] lt k (length R)) 
         heightSide S U R*rawDen (entry R k)+S*imagNegative (entry R k)) := by
   have away := mark_away heightBody (length R) (heightData S U R) k (height_sep S U R) hk
   have body := height_body_at (Γ := Γ) S U R (heightMark S U R) k
-  have lower : (S*imagNegative (entry R k) ≐
-      heightSide S U R*rawDen (entry R k)+S*imagPositive (entry R k)) :: Γ ⊢[PRAAx]
-      heightGap S (U+heightMark S U R) (entry R k) ≐ zero := mul_eq_zero_of_left (ad_of_eq Prf.hyp0)
-  have upper : (S*imagPositive (entry R k) ≐
-      heightSide S U R*rawDen (entry R k)+S*imagNegative (entry R k)) :: Γ ⊢[PRAAx]
-      heightGap S (U+heightMark S U R) (entry R k) ≐ zero := mul_eq_zero_of_right (ad_of_eq Prf.hyp0)
-  exact .andI (.impI (away.wk.impE (body.wk.eqTrans lower))) (.impI (away.wk.impE (body.wk.eqTrans upper)))
+  exact .andI
+    (.impI (away.wk.impE (body.wk.eqTrans (mul_eq_zero_of_left (ad_of_eq Prf.hyp0)))))
+    (.impI (away.wk.impE (body.wk.eqTrans (mul_eq_zero_of_right (ad_of_eq Prf.hyp0)))))
 
 /-- An entry of the list that is not on the right side is outside the closed rectangle with the
 selected sides or strictly inside it. -/
@@ -243,9 +223,9 @@ theorem marked_entry_off_sides (J S L U R k : PTm n) (hk : Γ ⊢[PRAAx] lt k (l
     Γ ⊢[PRAAx] (crossingBit J S (leftSide J S L R) (heightSide S U R) (entry R k) ≐ zero) ⋎
       strictInterior J S (leftSide J S L R) (heightSide S U R) (entry R k) := by
   have heights := height_mark_away S U R k hk
-  refine .orE (crossing_bit_cases J S (leftSide J S L R) (heightSide S U R) (entry R k))
-    (.orI₁ Prf.hyp0) (.orI₂ ?_)
-  exact strict_of_bit J S (leftSide J S L R) (heightSide S U R) (entry R k) Prf.hyp0
-    (left_mark_away J S L R k hk).wk (right.wk.impE Prf.hyp0) heights.andE₁.wk heights.andE₂.wk
+  exact .orE (crossing_bit_cases J S (leftSide J S L R) (heightSide S U R) (entry R k))
+    (.orI₁ Prf.hyp0) (.orI₂ (strict_of_bit J S (leftSide J S L R) (heightSide S U R) (entry R k)
+      Prf.hyp0 (left_mark_away J S L R k hk).wk (right.wk.impE Prf.hyp0)
+      heights.andE₁.wk heights.andE₂.wk))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SideMarksLines
