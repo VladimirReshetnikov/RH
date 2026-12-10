@@ -74,7 +74,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionUni
 open_ipra
 open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qadd qmul subst_qzero canonical qmul_canonical)
+open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qadd qmul qmul_canonical)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision
   (qzero_canonical qadd_congr qmul_congr qmul_zero_right qzero_add)
 open LeanProofs.IPRA.Analysis.GaussianReciprocalHorner (qmul_associative)
@@ -83,26 +83,24 @@ open LeanProofs.IPRA.Analysis.GaussianRationalPowerAlgebra (qmul_commutative)
 open LeanProofs.IPRA.Analysis.GaussianRationalCoefficientScaling (qmul_add)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum (termsEqual multiplyBody multiply_body_at)
 open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (zeroTerms sum_zero_of_terms)
-open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution
-  (exponentCoefficient subst_exponentCoefficient exponent_outside)
+open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution (exponentCoefficient exponent_outside)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 open LeanProofs.IPRA.Foundations.BoundedSyntaxInduction (induction_of_formula)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Probability.ProductPower (dg)
-open SourceCoefficientReductionSemiColumn (rowVanishes subst_rowVanishes vanishes_at columnDerived)
+open SourceCoefficientReductionSemiColumn (rowVanishes vanishes_at columnDerived)
 open SourceCoefficientReductionSemiEuler
-  (digitScalar eulerCoefficient sum_pair_add leftData rightData left_data_at right_data_at)
-open SourceCoefficientReductionSignedScalar (signed subst_signed signed_congr_parts)
+  (eulerCoefficient sum_pair_add leftData rightData left_data_at right_data_at)
+open SourceCoefficientReductionSignedScalar (signed signed_congr_parts)
 open SourceCoefficientReductionUniqueCommutator
-open SourceCoefficientReductionUniqueCommutatorSum (supportFree subst_supportFree rowsFree)
+open SourceCoefficientReductionUniqueCommutatorSum (supportFree rowsFree)
 open SourceCoefficientReductionUniqueDiagonalCell (scaled_add)
-open SourceCoefficientReductionUniqueDigitMoves (moveShift subst_moveShift)
+open SourceCoefficientReductionUniqueDigitMoves (moveShift)
 open SourceCoefficientReductionUniqueLoweredWeight
 open SourceCoefficientReductionUniqueLowering
 open SourceCoefficientReductionUniqueMoveCells (shiftOf)
-open SourceCoefficientReductionUniqueWeight
-  (digitBody digitData digit_body_at colourDigits subst_colourDigits)
+open SourceCoefficientReductionUniqueWeight (digitBody digitData digit_body_at colourDigits)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -111,7 +109,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- The product of the code of the natural number `p` with `V`. -/
 def multiple (p V : PTm n) : PTm n := qmul (signed p zero) V
 
-ipra_subst multiple [GaussianRationalHorner.subst_qmul, subst_signed, ConciseIPRA.PTm.subst_zero]
+ipra_subst multiple
 
 theorem multiple_congr {p p' V V' : PTm n} (hp : Γ ⊢[PRAAx] p ≐ p') (hV : Γ ⊢[PRAAx] V ≐ V') :
     Γ ⊢[PRAAx] multiple p V ≐ multiple p' V' :=
@@ -131,13 +129,11 @@ private theorem combine (x y V p p' q q' j P Q : PTm n)
     (second : Γ ⊢[PRAAx] qadd y (multiple q V) ≐ multiple q' V)
     (hP : Γ ⊢[PRAAx] P ≐ p + (q + j)) (hQ : Γ ⊢[PRAAx] Q ≐ q' + (p' + j)) :
     Γ ⊢[PRAAx] qadd x (multiple P V) ≐ multiple Q V := by
-  have split : Γ ⊢[PRAAx] qadd x (multiple P V) ≐ qadd (qadd x (multiple p V)) (multiple (q + j) V) :=
-    (qadd_congr (.eqRefl x) ((multiple_congr hP (.eqRefl V)).eqTrans (multiple_add p (q + j) V).eqSymm)).eqTrans
-      (qadd_associative _ _ _).eqSymm
   have moved : Γ ⊢[PRAAx] qadd (multiple p' V) (multiple (q + j) V) ≐
       qadd (multiple q V) (multiple (p' + j) V) :=
     (multiple_add _ _ V).eqTrans ((multiple_congr (by ipra_ring) (.eqRefl V)).eqTrans (multiple_add _ _ V).eqSymm)
-  exact split.eqTrans
+  exact ((qadd_congr (.eqRefl x) ((multiple_congr hP (.eqRefl V)).eqTrans (multiple_add p (q + j) V).eqSymm)).eqTrans
+      (qadd_associative _ _ _).eqSymm).eqTrans
     ((qadd_congr first (.eqRefl _)).eqTrans
       ((qadd_associative _ _ _).eqTrans
         ((qadd_congr (.eqRefl y) moved).eqTrans
@@ -155,8 +151,7 @@ def relationRow (A N B M α β : PTm n) : Fm PTm n :=
         (multiple (Syn.shift α) (exponentCoefficient (Syn.shift B) (Syn.shift M) (var 0))) ≐
       multiple (Syn.shift β) (exponentCoefficient (Syn.shift B) (Syn.shift M) (var 0)))
 
-ipra_subst relationRow [subst_up_shift', subst_lt, subst_exponentCoefficient, GaussianRationalHorner.subst_qadd,
-  subst_multiple, ConciseIPRA.PTm.subst_succ]
+ipra_subst relationRow [subst_up_shift']
 
 /-- Read the relation at a degree; above the larger horizon `N` all coefficients are zero. -/
 theorem relation_at (A N B M α β x : PTm n) (hMN : Γ ⊢[PRAAx] le M N)
@@ -167,9 +162,7 @@ theorem relation_at (A N B M α β x : PTm n) (hMN : Γ ⊢[PRAAx] le M N)
   · have hB := exponent_outside B M x (lt_of_le_of_lt hMN far)
     exact (qadd_congr (exponent_outside A N x far) (multiple_null hB)).eqTrans
       (zero_sum.eqTrans (multiple_null hB).eqSymm)
-  · have inside := Order.lt_succ_of_le near
-    ipra_elim h at x with [inside] using [relationRow, subst_exponentCoefficient,
-      GaussianRationalHorner.subst_qadd, subst_multiple, ConciseIPRA.PTm.subst_succ]
+  · ipra_elim h at x with [Order.lt_succ_of_le near] using [relationRow]
 
 private theorem scale_left (c u e : PTm n) : Γ ⊢[PRAAx] qmul c (qmul u e) ≐ qmul u (qmul c e) :=
   (qmul_associative c u e).eqSymm.eqTrans
@@ -182,29 +175,12 @@ private theorem pull_multiple (c s p x : PTm n) :
 private theorem term_relation (A N B M b Rc τ k d α β a : PTm n) (hMN : Γ ⊢[PRAAx] le M N)
     (h : Γ ⊢[PRAAx] relationRow A N B M α β) :
     Γ ⊢[PRAAx] qadd (loweringTerm A N b Rc τ k d a) (multiple α (loweringTerm B M b Rc τ k d a)) ≐
-      multiple β (loweringTerm B M b Rc τ k d a) := by
-  unfold loweringTerm eulerCoefficient
-  exact (qadd_congr (.eqRefl _) (pull_multiple _ _ α _).eqSymm).eqTrans
+      multiple β (loweringTerm B M b Rc τ k d a) :=
+  (qadd_congr (.eqRefl _) (pull_multiple _ _ α _).eqSymm).eqTrans
     ((qmul_add _ _ _).eqSymm.eqTrans
       ((qmul_congr (.eqRefl _) (qmul_add _ _ _).eqSymm).eqTrans
         ((qmul_congr (.eqRefl _) (qmul_congr (.eqRefl _) (relation_at A N B M α β _ hMN h))).eqTrans
           (pull_multiple _ _ β _))))
-
-private theorem term_relation_body (A N B M b Rc τ k d α β a : PTm n) (hMN : Γ ⊢[PRAAx] le M N)
-    (h : Γ ⊢[PRAAx] relationRow A N B M α β) :
-    Γ ⊢[PRAAx] qadd
-        (inst2 (leftData loweringBody) a
-          (pairT (loweringData A N b Rc τ k d) (pairT (signed α zero) (loweringData B M b Rc τ k d))))
-        (inst2 (rightData (multiplyBody loweringBody)) a
-          (pairT (loweringData A N b Rc τ k d) (pairT (signed α zero) (loweringData B M b Rc τ k d)))) ≐
-      inst2 (multiplyBody loweringBody) a (pairT (signed β zero) (loweringData B M b Rc τ k d)) :=
-  (qadd_congr ((left_data_at _ _ _ a).eqTrans (lowering_body_at A N b Rc τ k d a))
-      ((right_data_at _ _ _ a).eqTrans
-        ((multiply_body_at loweringBody _ a _).eqTrans
-          (qmul_congr (.eqRefl _) (lowering_body_at B M b Rc τ k d a))))).eqTrans
-    ((term_relation A N B M b Rc τ k d α β a hMN h).eqTrans
-      ((multiply_body_at loweringBody _ a _).eqTrans
-        (qmul_congr (.eqRefl _) (lowering_body_at B M b Rc τ k d a))).eqSymm)
 
 /-- A linear relation between the coefficients of two buffers holds for their lowering sums. -/
 theorem lowering_sum_relation (A N B M b Rc τ k q d α β : PTm n) (hMN : Γ ⊢[PRAAx] le M N)
@@ -216,16 +192,21 @@ theorem lowering_sum_relation (A N B M b Rc τ k q d α β : PTm n) (hMN : Γ �
       ((GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_).eqTrans
         (GaussianRationalFiniteSum.sum_multiply loweringBody _ q _)))
   unfold termsEqual
-  ipra_enter [ha] with [hMN, h] using [subst_relationRow, subst_loweringData, subst_pairT, subst_signed,
-    subst_le, ConciseIPRA.PTm.subst_zero]
-  exact term_relation_body _ _ _ _ _ _ _ _ _ _ _ (var 0) hMN h
+  ipra_enter [ha] with [hMN, h]
+  exact (qadd_congr ((left_data_at _ _ _ (var 0)).eqTrans (lowering_body_at _ _ _ _ _ _ _ (var 0)))
+      ((right_data_at _ _ _ (var 0)).eqTrans
+        ((multiply_body_at loweringBody _ (var 0) _).eqTrans
+          (qmul_congr (.eqRefl _) (lowering_body_at _ _ _ _ _ _ _ (var 0)))))).eqTrans
+    ((term_relation _ _ _ _ _ _ _ _ _ _ _ (var 0) hMN h).eqTrans
+      ((multiply_body_at loweringBody _ (var 0) _).eqTrans
+        (qmul_congr (.eqRefl _) (lowering_body_at _ _ _ _ _ _ _ (var 0)))).eqSymm)
 
 /-- The lowering sum of a buffer without coefficients is zero. -/
 theorem lowering_sum_null (Z N b Rc τ k q d : PTm n) (h : Γ ⊢[PRAAx] rowVanishes Z N) :
     Γ ⊢[PRAAx] loweringSum Z N b Rc τ k q d ≐ qzero := by
   refine sum_zero_of_terms loweringBody q _ ?_
   unfold zeroTerms
-  ipra_enter [ha] with [h] using [subst_rowVanishes, subst_loweringData]
+  ipra_enter [ha] with [h]
   exact (lowering_body_at _ _ _ _ _ _ _ (var 0)).eqTrans
     (lowering_term_null _ _ _ _ _ _ _ (var 0) (vanishes_at _ _ _ h))
 
@@ -234,13 +215,13 @@ theorem lowering_sum_null (Z N b Rc τ k q d : PTm n) (h : Γ ⊢[PRAAx] rowVani
 /-- The horizon of the iterate `m`. -/
 def iterateHorizon (H s m : PTm n) : PTm n := H + m * s
 
-ipra_subst iterateHorizon [PTm.subst_add, PTm.subst_mul]
+ipra_subst iterateHorizon
 
 /-- The data of the iterates. -/
 def iterateData (X H s b Rc τ k q : PTm n) : PTm n :=
   pairT X (pairT H (pairT s (pairT b (pairT Rc (pairT τ (pairT k q))))))
 
-ipra_subst iterateData [subst_pairT]
+ipra_subst iterateData
 
 private def field (x : PTm n) : Fin 8 → PTm n := pairVectorField 7 x
 
@@ -262,27 +243,24 @@ private def iterateRec : PR 2 := rec2 (field (var 0) 0) iterateStep
 colour `τ` and the columns `k`, `k + 1` over the rows below `q`. -/
 def iterate (X H s b Rc τ k q m : PTm n) : PTm n := ap2 iterateRec m (iterateData X H s b Rc τ k q)
 
-ipra_subst iterate [subst_ap2, subst_iterateData]
+ipra_subst iterate
 
 theorem iterate_zero (X H s b Rc τ k q : PTm n) : Γ ⊢[PRAAx] iterate X H s b Rc τ k q zero ≐ X := by
   refine (rec2_zero (field (var 0) 0) iterateStep _).eqTrans ?_
-  simp only [subst_field, Syn.subst_var, Matrix.cons_val_zero]
-  exact field_at X H s b Rc τ k q 0
+  simpa using field_at (Γ := Γ) X H s b Rc τ k q 0
 
 theorem lowered_row_congr {C C' N N' L L' b b' Rc Rc' τ τ' k k' q q' : PTm n} (hC : Γ ⊢[PRAAx] C ≐ C')
     (hN : Γ ⊢[PRAAx] N ≐ N') (hL : Γ ⊢[PRAAx] L ≐ L') (hb : Γ ⊢[PRAAx] b ≐ b') (hR : Γ ⊢[PRAAx] Rc ≐ Rc')
     (hτ : Γ ⊢[PRAAx] τ ≐ τ') (hk : Γ ⊢[PRAAx] k ≐ k') (hq : Γ ⊢[PRAAx] q ≐ q') :
     Γ ⊢[PRAAx] loweredRow C N L b Rc τ k q ≐ loweredRow C' N' L' b' Rc' τ' k' q' := by
   ipra_congr (loweredRow (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) : PTm 8)
-    with [hC, hN, hL, hb, hR, hτ, hk, hq] using [subst_loweredRow]
+    with [hC, hN, hL, hb, hR, hτ, hk, hq]
 
 theorem iterate_succ (X H s b Rc τ k q m : PTm n) :
     Γ ⊢[PRAAx] iterate X H s b Rc τ k q (succ m) ≐
       loweredRow (iterate X H s b Rc τ k q m) (iterateHorizon H s m) (iterateHorizon H s (succ m)) b Rc τ k q := by
   refine (rec2_succ (field (var 0) 0) iterateStep m _).eqTrans ?_
-  simp only [iterateStep, subst_loweredRow, subst_iterateHorizon, subst_field, ConciseIPRA.PTm.subst_succ,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
-    Matrix.tail_cons]
+  simp [iterateStep]
   have f (j : Fin 8) := field_at (Γ := Γ) X H s b Rc τ k q j
   exact lowered_row_congr (.eqRefl _) (congrAdd (f 1) (congrMul (.eqRefl _) (f 2)))
     (congrAdd (f 1) (congrMul (.eqRefl _) (f 2))) (f 3) (f 4) (f 5) (f 6) (f 7)
@@ -290,38 +268,34 @@ theorem iterate_succ (X H s b Rc τ k q m : PTm n) :
 private theorem coefficient_buffer (N e : PTm n) {C C' : PTm n} (h : Γ ⊢[PRAAx] C ≐ C') :
     Γ ⊢[PRAAx] exponentCoefficient C N e ≐ exponentCoefficient C' N e := by
   ipra_congr (exponentCoefficient (var 0) (var 1) (var 2) : PTm 3) with [h, .eqRefl N, .eqRefl e]
-    using [subst_exponentCoefficient]
 
 /-- The coefficient of degree `e` of the iterate `m`. -/
 def iterateCoefficient (X H s b Rc τ k q m e : PTm n) : PTm n :=
   exponentCoefficient (iterate X H s b Rc τ k q m) (iterateHorizon H s m) e
 
-ipra_subst iterateCoefficient [subst_exponentCoefficient, subst_iterate, subst_iterateHorizon]
+ipra_subst iterateCoefficient
 
 theorem iterate_coefficient_zero (X H s b Rc τ k q e : PTm n) :
     Γ ⊢[PRAAx] iterateCoefficient X H s b Rc τ k q zero e ≐ exponentCoefficient X H e := by
-  have hN : Γ ⊢[PRAAx] iterateHorizon H s zero ≐ H := by unfold iterateHorizon; ipra_ring
   unfold iterateCoefficient
   ipra_congr (exponentCoefficient (var 0) (var 1) (var 2) : PTm 3)
-    with [iterate_zero X H s b Rc τ k q, hN, .eqRefl e] using [subst_exponentCoefficient]
+    with [iterate_zero X H s b Rc τ k q, by unfold iterateHorizon; ipra_ring, .eqRefl e]
 
 /-- Every shift of a row below `q` is at most `s`. -/
 def shiftsBounded (s b k q : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift q) ⟶
     le (moveShift (Syn.shift b) (pairT (var 0) (Syn.shift k)) (pairT (var 0) (succ (Syn.shift k)))) (Syn.shift s))
 
-ipra_subst shiftsBounded [subst_up_shift', subst_lt, subst_le, subst_moveShift, subst_pairT,
-  ConciseIPRA.PTm.subst_succ]
+ipra_subst shiftsBounded [subst_up_shift']
 
 theorem shifts_bounded_at (s b k q a : PTm n) (h : Γ ⊢[PRAAx] shiftsBounded s b k q) (ha : Γ ⊢[PRAAx] lt a q) :
     Γ ⊢[PRAAx] le (shiftOf b k a) s := by
-  ipra_elim h at a with [ha] using [shiftsBounded, subst_le, subst_moveShift, subst_pairT,
-    ConciseIPRA.PTm.subst_succ]
+  ipra_elim h at a with [ha] using [shiftsBounded]
 
 theorem iterate_covered (H s b k q m : PTm n) (h : Γ ⊢[PRAAx] shiftsBounded s b k q) :
     Γ ⊢[PRAAx] shiftsCovered (iterateHorizon H s m) (iterateHorizon H s (succ m)) b k q := by
   unfold shiftsCovered
-  ipra_enter [ha] with [h] using [subst_shiftsBounded, subst_iterateHorizon, ConciseIPRA.PTm.subst_succ]
+  ipra_enter [ha] with [h]
   exact le_congr (.eqRefl _) (by unfold iterateHorizon; ipra_ring)
     (add_le_add_left _ (shifts_bounded_at _ _ _ _ (var 0) h ha))
 
@@ -339,7 +313,7 @@ private theorem leveled_congr (b Rc τ k q m lam mu : PTm n) {Y Y' N N' : PTm n}
     Γ ⊢[PRAAx] leveled Y' N' b Rc τ k q m lam mu := by
   ipra_eqSubsts (leveled (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) (var 8) (var 9) :
       Fm PTm 10) with [hY, hN, .eqRefl b, .eqRefl Rc, .eqRefl τ, .eqRefl k, .eqRefl q, .eqRefl m, .eqRefl lam,
-        .eqRefl mu] from h using [subst_leveled]
+        .eqRefl mu] from h
 
 private def leveledSyntax (Y N b Rc τ k q m lam mu : PTm n) : BFm n :=
   .all (succ N) (.imp (.not (.eq (exponentCoefficient (Syn.shift Y) (Syn.shift N) (var 0)) qzero))
@@ -362,21 +336,16 @@ theorem iterate_leveled (X H s b Rc τ k q lam mu m : PTm n) (hb : Γ ⊢[PRAAx]
     (iterateHorizon (Syn.shift H) (Syn.shift s) (var 0)) (Syn.shift b) (Syn.shift Rc) (Syn.shift τ) (Syn.shift k)
     (Syn.shift q) (var 0) (Syn.shift lam) (Syn.shift mu)
   have h0 : Γ ⊢[PRAAx] P.subst (Syn.inst zero) := by
-    simp only [P, subst_leveled, subst_iterate, subst_iterateHorizon, Syn.subst_var, Syn.inst_zero,
-      Syn.subst_inst_shift]
+    simp [P, Syn.inst_zero, Syn.subst_inst_shift]
     exact leveled_congr _ _ _ _ _ _ _ _ (iterate_zero X H s b Rc τ k q).eqSymm
       (by unfold iterateHorizon; ipra_ring) level
-  have hb' : P :: Γ.map Fm.shift ⊢[PRAAx] Syn.shift b ≐ succ (pred (Syn.shift b)) := by
-    simpa only [Fm.shift, Syn.shift, Fm.subst_eq, ConciseIPRA.PTm.subst_succ, PTm.subst_pred] using hb.shift.wk
-  have hs : P :: Γ.map Fm.shift ⊢[PRAAx] P.subst (repl (succ (var 0))) := by
-    simp only [P, subst_leveled, subst_iterate, subst_iterateHorizon, Syn.subst_var, Syn.repl_zero,
-      subst_repl_shift]
+  have step : Γ ⊢[PRAAx] .all (P ⟶ P.subst (repl (succ (var 0)))) := by
+    simp [P, Syn.repl_zero]
+    ipra_enter [ih] with [hb]
     exact leveled_congr _ _ _ _ _ _ _ _ (iterate_succ _ _ _ _ _ _ _ _ (var 0)).eqSymm (.eqRefl _)
-      (lowered_leveled _ _ _ _ _ _ _ _ _ _ _ hb' (show P :: Γ.map Fm.shift ⊢[PRAAx] P from Prf.hyp0))
-  have all := induction_of_formula _ (leveled_formula _ _ _ _ _ _ _ _ _ _) h0 hs
-  rw [leveled_formula] at all
-  simpa only [subst_leveled, subst_iterate, subst_iterateHorizon, Syn.subst_var, Syn.inst_zero,
-    Syn.subst_inst_shift] using all.allE m
+      (lowered_leveled _ _ _ _ _ _ _ _ _ _ _ hb ih)
+  simpa [leveled_formula, P, Syn.inst_zero, Syn.subst_inst_shift] using
+    (induction_of_formula _ (leveled_formula _ _ _ _ _ _ _ _ _ _) h0 (step1_of_all step)).allE m
 
 /-! ## The bound on the digits -/
 
@@ -402,9 +371,7 @@ commutator. -/
 theorem leveled_free (Y N b Rc τ k q m lam mu : PTm n) (level : Γ ⊢[PRAAx] leveled Y N b Rc τ k q m lam mu)
     (room : Γ ⊢[PRAAx] lt (succ (lam + mu)) b) : Γ ⊢[PRAAx] supportFree Y N b Rc τ k q := by
   unfold supportFree rowsFree
-  ipra_enter [he, hx, ha, hc] with [level, room] using [subst_leveled, subst_lt, PTm.subst_add,
-    ConciseIPRA.PTm.subst_succ, subst_neg, subst_exponentCoefficient, subst_qzero, subst_entry, dg, pw, subst_ap2,
-    subst_pairT]
+  ipra_enter [he, hx, ha, hc] with [level, room]
   exact free_at _ _ _ _ _ _ _ _ _ _ (var 1) (var 0) level room hx ha hc
 
 /-! ## The identity -/
@@ -415,8 +382,8 @@ def leftScalar (mu m : PTm n) : PTm n := succ m * succ m + succ m * mu
 /-- The scalar `(m + 1) · (λ + 1)`. -/
 def rightScalar (lam m : PTm n) : PTm n := succ m * succ lam
 
-ipra_subst leftScalar [PTm.subst_add, PTm.subst_mul, ConciseIPRA.PTm.subst_succ]
-ipra_subst rightScalar [PTm.subst_mul, ConciseIPRA.PTm.subst_succ]
+ipra_subst leftScalar
+ipra_subst rightScalar
 
 /-- The identity `E Y_{m+1} + ((m+1)² + (m+1) μ) · Y_m = ((m+1)(λ+1)) · Y_m` at every degree up to the
 horizon of `Y_{m+1}`. -/
@@ -426,8 +393,7 @@ def iterateLaw (X H s b Rc τ k q lam mu m : PTm n) : Fm PTm n :=
     (iterateHorizon H s (succ m)) (iterate X H s b Rc τ k q m) (iterateHorizon H s m) (leftScalar mu m)
     (rightScalar lam m)
 
-ipra_subst iterateLaw [subst_relationRow, subst_columnDerived, subst_iterate, subst_iterateHorizon,
-  subst_leftScalar, subst_rightScalar, ConciseIPRA.PTm.subst_succ]
+ipra_subst iterateLaw
 
 private def relationSyntax (A N B M α β : PTm n) : BFm n :=
   .all (succ N)
@@ -441,7 +407,7 @@ private theorem relation_formula (A N B M α β : PTm n) :
 private theorem derived_buffer (N b Rc τ k q : PTm n) {C C' : PTm n} (h : Γ ⊢[PRAAx] C ≐ C') :
     Γ ⊢[PRAAx] columnDerived C N b Rc τ k q ≐ columnDerived C' N b Rc τ k q := by
   ipra_congr (columnDerived (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) : PTm 7)
-    with [h, .eqRefl N, .eqRefl b, .eqRefl Rc, .eqRefl τ, .eqRefl k, .eqRefl q] using [subst_columnDerived]
+    with [h, .eqRefl N, .eqRefl b, .eqRefl Rc, .eqRefl τ, .eqRefl k, .eqRefl q]
 
 theorem horizon_mono (H s m : PTm n) : Γ ⊢[PRAAx] le (iterateHorizon H s m) (iterateHorizon H s (succ m)) :=
   le_of_eq_add (d := s) (by unfold iterateHorizon; ipra_ring)
@@ -475,9 +441,8 @@ private theorem law_at (X H s b Rc τ k q lam mu m q' j p d : PTm n) (hb : Γ �
     exact (qadd_congr (.eqRefl _) ((out _).eqTrans (out _).eqSymm)).eqTrans
       (comm'.eqTrans ((qadd_congr (.eqRefl _) (out _)).eqTrans (l1.eqTrans (out _).eqSymm)))
   · have weight := leveled_at _ _ b Rc τ k q m lam mu d levelM live
-    refine combine _ _ _ _ _ _ _ j _ _ comm' lowered (hP.eqTrans (congrAdd weight.andE₂.eqSymm (.eqRefl _))) ?_
-    refine add_right_cancel (c := m) (hQ.eqTrans ?_)
-    ipra_lc -natEq weight.andE₁
+    refine combine _ _ _ _ _ _ _ j _ _ comm' lowered (hP.eqTrans (congrAdd weight.andE₂.eqSymm (.eqRefl _)))
+      (add_right_cancel (c := m) (hQ.eqTrans (by ipra_lc -natEq weight.andE₁)))
 
 private theorem law_zero (X H s b Rc τ k q lam mu : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
     (shifts : Γ ⊢[PRAAx] shiftsBounded s b k q) (room : Γ ⊢[PRAAx] lt (succ (lam + mu)) b)
@@ -487,34 +452,14 @@ private theorem law_zero (X H s b Rc τ k q lam mu : PTm n) (hb : Γ ⊢[PRAAx] 
   have killed' : Γ ⊢[PRAAx] rowVanishes
       (columnDerived (iterate X H s b Rc τ k q zero) (iterateHorizon H s zero) b Rc τ k q)
       (iterateHorizon H s zero) := by
-    have hN : Γ ⊢[PRAAx] H ≐ iterateHorizon H s zero := by unfold iterateHorizon; ipra_ring
     ipra_eqSubsts (rowVanishes (columnDerived (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6)) (var 1) :
-        Fm PTm 7) with [(iterate_zero X H s b Rc τ k q).eqSymm, hN, .eqRefl b, .eqRefl Rc, .eqRefl τ, .eqRefl k,
-          .eqRefl q] from killed using [subst_rowVanishes, subst_columnDerived]
+        Fm PTm 7) with [(iterate_zero X H s b Rc τ k q).eqSymm, by unfold iterateHorizon; ipra_ring,
+          .eqRefl b, .eqRefl Rc, .eqRefl τ, .eqRefl k, .eqRefl q] from killed
   unfold iterateLaw relationRow
-  ipra_enter [hd] with [hb, shifts, room, level, killed'] using [subst_shiftsBounded, subst_leveled, subst_lt,
-    subst_rowVanishes, subst_columnDerived, subst_iterate, subst_iterateHorizon, subst_leftScalar,
-    subst_rightScalar, PTm.subst_add, PTm.subst_pred, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+  ipra_enter [hd] with [hb, shifts, room, level, killed']
   refine law_at _ _ _ _ _ _ _ _ _ _ zero zero one zero (var 0) hb shifts room level ?_ ?_ ?_
   · exact (qadd_congr (lowering_sum_null _ _ _ _ _ _ _ (var 0) killed') (.eqRefl _)).eqTrans
       (qzero_add _ (qmul_canonical _ _))
-  · unfold leftScalar; ipra_ring
-  · unfold rightScalar; ipra_ring
-
-private theorem law_succ_at (X H s b Rc τ k q lam mu m d : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
-    (shifts : Γ ⊢[PRAAx] shiftsBounded s b k q) (room : Γ ⊢[PRAAx] lt (succ (lam + mu)) b)
-    (level : Γ ⊢[PRAAx] leveled X H b Rc τ k q zero lam mu)
-    (ih : Γ ⊢[PRAAx] iterateLaw X H s b Rc τ k q lam mu m) :
-    Γ ⊢[PRAAx] qadd
-        (exponentCoefficient (columnDerived (iterate X H s b Rc τ k q (succ (succ m)))
-          (iterateHorizon H s (succ (succ m))) b Rc τ k q) (iterateHorizon H s (succ (succ m))) d)
-        (multiple (leftScalar mu (succ m)) (iterateCoefficient X H s b Rc τ k q (succ m) d)) ≐
-      multiple (rightScalar lam (succ m)) (iterateCoefficient X H s b Rc τ k q (succ m) d) := by
-  have lowered := lowering_sum_relation _ _ _ _ b Rc τ k q d _ _ (horizon_mono H s m) ih
-  have read := iterate_coefficient_succ X H s b Rc τ k q m d shifts
-  refine law_at X H s b Rc τ k q lam mu (succ m) (rightScalar lam m) (succ (succ m)) (leftScalar mu m) d hb shifts
-    room level ((qadd_congr (.eqRefl _) (multiple_congr (.eqRefl _) read)).eqTrans
-      (lowered.eqTrans (multiple_congr (.eqRefl _) read.eqSymm))) ?_ ?_
   · unfold leftScalar; ipra_ring
   · unfold rightScalar; ipra_ring
 
@@ -524,10 +469,15 @@ private theorem law_succ (X H s b Rc τ k q lam mu m : PTm n) (hb : Γ ⊢[PRAAx
     (ih : Γ ⊢[PRAAx] iterateLaw X H s b Rc τ k q lam mu m) :
     Γ ⊢[PRAAx] iterateLaw X H s b Rc τ k q lam mu (succ m) := by
   unfold iterateLaw relationRow
-  ipra_enter [hd] with [hb, shifts, room, level, ih] using [subst_shiftsBounded, subst_leveled, subst_lt,
-    subst_iterateLaw, subst_columnDerived, subst_iterate, subst_iterateHorizon, subst_leftScalar,
-    subst_rightScalar, PTm.subst_add, PTm.subst_pred, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
-  exact law_succ_at _ _ _ _ _ _ _ _ _ _ _ (var 0) hb shifts room level ih
+  ipra_enter [hd] with [hb, shifts, room, level, ih]
+  refine law_at _ _ _ _ _ _ _ _ _ _ _ (rightScalar (Syn.shift lam) (Syn.shift m)) (succ (succ (Syn.shift m)))
+    (leftScalar (Syn.shift mu) (Syn.shift m)) (var 0) hb shifts room level ?_ ?_ ?_
+  · exact (qadd_congr (.eqRefl _) (multiple_congr (.eqRefl _)
+        (iterate_coefficient_succ _ _ _ _ _ _ _ _ (Syn.shift m) (var 0) shifts))).eqTrans
+      ((lowering_sum_relation _ _ _ _ _ _ _ _ _ (var 0) _ _ (horizon_mono _ _ (Syn.shift m)) ih).eqTrans
+        (multiple_congr (.eqRefl _) (iterate_coefficient_succ _ _ _ _ _ _ _ _ (Syn.shift m) (var 0) shifts).eqSymm))
+  · unfold leftScalar; dsimp only [Syn.shift]; ipra_ring
+  · unfold rightScalar; dsimp only [Syn.shift]; ipra_ring
 
 /-- The identity `iterateLaw` for every `m`. -/
 theorem iterate_law (X H s b Rc τ k q lam mu m : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
@@ -538,15 +488,14 @@ theorem iterate_law (X H s b Rc τ k q lam mu m : PTm n) (hb : Γ ⊢[PRAAx] b �
   let P : Fm PTm (n + 1) := iterateLaw (Syn.shift X) (Syn.shift H) (Syn.shift s) (Syn.shift b) (Syn.shift Rc)
     (Syn.shift τ) (Syn.shift k) (Syn.shift q) (Syn.shift lam) (Syn.shift mu) (var 0)
   have h0 : Γ ⊢[PRAAx] P.subst (Syn.inst zero) := by
-    simpa only [P, subst_iterateLaw, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using
+    simpa [P, Syn.inst_zero, Syn.subst_inst_shift] using
       law_zero X H s b Rc τ k q lam mu hb shifts room level killed
   have step : Γ ⊢[PRAAx] .all (P ⟶ P.subst (repl (succ (var 0)))) := by
-    simp only [P, subst_iterateLaw, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-    ipra_enter [ih] with [hb, shifts, room, level] using [subst_shiftsBounded, subst_leveled, subst_lt,
-      PTm.subst_add, PTm.subst_pred, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+    simp [P, Syn.repl_zero]
+    ipra_enter [ih] with [hb, shifts, room, level]
     exact law_succ _ _ _ _ _ _ _ _ _ _ (var 0) hb shifts room level ih
   have all : Γ ⊢[PRAAx] .all P := induction_of_formula _ (relation_formula _ _ _ _ _ _) h0 (step1_of_all step)
-  simpa only [P, subst_iterateLaw, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using all.allE m
+  simpa [P, Syn.inst_zero, Syn.subst_inst_shift] using all.allE m
 
 /-- For a buffer `X` of the weights `λ`, `μ` that is killed by the raising derivation `E`, with
 `λ + μ + 1 < b` and all shifts at most `s`: for every `m` and every degree `d`,
