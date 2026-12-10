@@ -55,7 +55,7 @@ open CyclotomicRowsEulerRows (differentRows cofactorRows different_shape cofacto
   different_integer cofactor_integer different_match cofactor_match)
 open CyclotomicRowsFinalLevel (discriminant_of_cyclotomic_rows selected_level_at_cyclotomic_rows)
 open FinalLevelCofinalLog (cofinal_weight_guards)
-open FinalLevelCofinalPower (integralDenominator integralNumerator piPrecision)
+open FinalLevelCofinalPower (integralDenominator integralNumerator piBracketConclusion piPrecision)
 open FinalLevelDifferentNorm (discriminant normMagnitude)
 open FinalLevelPlaceCount (fullCount)
 open FinalLevelPowerWindow (upper)
@@ -117,18 +117,7 @@ theorem selected_level_at_integer_divisor (s : Inputs) (x t F C j : PTm 1)
     (later : Γ ⊢[PRAAx] le (piPrecision s x) j) :
     let D := discriminant F (differentRows F (fullCount s.leftModulus x)) s.twist
       (fullCount s.leftModulus x)
-    let k := piPrecision s x
-    let U := integralNumerator s x t D (FinalLevelPiBracket.denominator k)
-    let V := integralDenominator s x t (FinalLevelPiBracket.numerator k)
-    let E := levelPower (fullCount s.leftModulus x)
-    let W := windowWidth s x t
-    let Q := progressionModulus s.leftModulus s.twist x
-    let p := selectInterval Q (roundUp U V E) (upper U V E W)
-    let A := integralNumerator s x t D (FinalLevelPiBracket.piDen j)
-    let B := integralDenominator s x t (two*FinalLevelPiBracket.piNum j)
-    Γ ⊢[PRAAx] intervalRow p Q (roundUp U V E) (upper U V E W) ⋏
-      (betaReal p*betaReal p+betaImag p*betaImag p ≐ p) ⋏
-      le A (B*pw p E) ⋏ le (B*pw p E) (A*pw (pw two (succ (succ W))) E) := by
+    Γ ⊢[PRAAx] piBracketConclusion s x t D j := by
   have principal : Γ ⊢[PRAAx] le (cutoffWithPrincipal s t) x := le_trans (le_add_right _ _) large
   have hf : Γ ⊢[PRAAx] le one (fullCount s.leftModulus x) :=
     (cofinal_weight_guards s x t one srcF srcG principal orig).andE₂.andE₁

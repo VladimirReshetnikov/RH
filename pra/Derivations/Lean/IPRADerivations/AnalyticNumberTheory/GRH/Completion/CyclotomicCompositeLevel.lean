@@ -41,7 +41,7 @@ open CyclotomicExactDivides (exactAt cyclotomicExact divisorMonic divisorDegree 
 open CyclotomicFactorPrimeExact (selected_level_at_exact_conductor)
 open CyclotomicCompositeStage (coprimeStages exact_step subst_coprimeStages)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
-open FinalLevelCofinalPower (integralDenominator integralNumerator piPrecision)
+open FinalLevelCofinalPower (integralDenominator integralNumerator piBracketConclusion piPrecision)
 open FinalLevelDifferentNorm (discriminant)
 open FinalLevelPlaceCount (fullCount)
 open FinalLevelPowerWindow (upper)
@@ -125,18 +125,7 @@ theorem selected_level_at_cyclotomic (s : Inputs) (x t j : PTm 1)
     let Φ := cyclotomicRow (conductor s.leftModulus x)
     let D := discriminant Φ (differentRows Φ (fullCount s.leftModulus x)) s.twist
       (fullCount s.leftModulus x)
-    let k := piPrecision s x
-    let U := integralNumerator s x t D (FinalLevelPiBracket.denominator k)
-    let V := integralDenominator s x t (FinalLevelPiBracket.numerator k)
-    let E := levelPower (fullCount s.leftModulus x)
-    let W := windowWidth s x t
-    let Q := progressionModulus s.leftModulus s.twist x
-    let p := selectInterval Q (roundUp U V E) (upper U V E W)
-    let A := integralNumerator s x t D (FinalLevelPiBracket.piDen j)
-    let B := integralDenominator s x t (two*FinalLevelPiBracket.piNum j)
-    Γ ⊢[PRAAx] intervalRow p Q (roundUp U V E) (upper U V E W) ⋏
-      (betaReal p*betaReal p+betaImag p*betaImag p ≐ p) ⋏
-      le A (B*pw p E) ⋏ le (B*pw p E) (A*pw (pw two (succ (succ W))) E) :=
+    Γ ⊢[PRAAx] piBracketConclusion s x t D j :=
   selected_level_at_exact_conductor s x t j srcF srcG large orig twistDivides
     (exact_at _ hCop) later
 

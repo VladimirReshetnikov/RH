@@ -235,6 +235,21 @@ theorem final_level_at_integral_discriminant (s : Inputs) (x t D P T : PTm 1)
 def piPrecision (s : Inputs) (x : PTm 1) : PTm 1 :=
   FinalLevelPiBracket.precision (scaledExponent (nearRank x) (fullCount s.leftModulus x))
 
+/-- The conclusion formula of `final_level_at_pi_bracket` and its downstream specializations. -/
+abbrev piBracketConclusion (s : Inputs) (x t D j : PTm 1) : Fm PTm 1 :=
+  let k := piPrecision s x
+  let U := integralNumerator s x t D (FinalLevelPiBracket.denominator k)
+  let V := integralDenominator s x t (FinalLevelPiBracket.numerator k)
+  let E := levelPower (fullCount s.leftModulus x)
+  let W := windowWidth s x t
+  let Q := progressionModulus s.leftModulus s.twist x
+  let p := selectInterval Q (roundUp U V E) (upper U V E W)
+  let A := integralNumerator s x t D (FinalLevelPiBracket.piDen j)
+  let B := integralDenominator s x t (two*FinalLevelPiBracket.piNum j)
+  intervalRow p Q (roundUp U V E) (upper U V E W) ⋏
+    (betaReal p*betaReal p+betaImag p*betaImag p ≐ p) ⋏
+    le A (B*pw p E) ⋏ le (B*pw p E) (A*pw (pw two (succ (succ W))) E)
+
 /-- Select the final prime using the computed lower observation of
 twice π. The same prime meets the powered target at every later
 arctangent grid, and the extra error costs at most one binary step. -/
@@ -254,19 +269,14 @@ theorem final_level_at_pi_bracket (s : Inputs) (x t D j : PTm 1)
       let E := levelPower (fullCount s.leftModulus x)
       let W := windowWidth s x t
       Γ ⊢[PRAAx] intervalAvailable (progressionModulus s.leftModulus s.twist x) (roundUp U V E) (upper U V E W)) :
-    let k := piPrecision s x
-    let U := integralNumerator s x t D (FinalLevelPiBracket.denominator k)
-    let V := integralDenominator s x t (FinalLevelPiBracket.numerator k)
-    let E := levelPower (fullCount s.leftModulus x)
-    let W := windowWidth s x t
-    let Q := progressionModulus s.leftModulus s.twist x
-    let p := selectInterval Q (roundUp U V E) (upper U V E W)
-    let A := integralNumerator s x t D (FinalLevelPiBracket.piDen j)
-    let B := integralDenominator s x t (two*FinalLevelPiBracket.piNum j)
-    Γ ⊢[PRAAx] intervalRow p Q (roundUp U V E) (upper U V E W) ⋏
-      (betaReal p*betaReal p+betaImag p*betaImag p ≐ p) ⋏
-      le A (B*pw p E) ⋏ le (B*pw p E) (A*pw (pw two (succ (succ W))) E) := by
-  intro k U V E W Q p A B
+    Γ ⊢[PRAAx] piBracketConclusion s x t D j := by
+  let k := piPrecision s x
+  let U := integralNumerator s x t D (FinalLevelPiBracket.denominator k)
+  let V := integralDenominator s x t (FinalLevelPiBracket.numerator k)
+  let E := levelPower (fullCount s.leftModulus x)
+  let W := windowWidth s x t
+  let Q := progressionModulus s.leftModulus s.twist x
+  let p := selectInterval Q (roundUp U V E) (upper U V E W)
   let f := fullCount s.leftModulus x
   let K := scaledExponent (nearRank x) f
   let P := FinalLevelPiBracket.numerator k

@@ -57,7 +57,7 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open FinalLevelCofinalLog (cofinal_weight_guards)
 open FinalLevelCofinalPower (cofinal_width_reserve final_level_at_cofinal_power
   final_level_at_integral_discriminant final_level_at_pi_bracket integralDenominator
-  integralNumerator piPrecision)
+  integralNumerator piBracketConclusion piPrecision)
 open FinalLevelPlaceCount (fullCount)
 open FinalLevelPowerWindow (upper)
 open FinalLevelRationalCutoff (roundUp)
@@ -256,18 +256,7 @@ theorem selected_level_at_pi_bracket (s : Inputs) (x t D j : PTm 1)
     (Dhi : Γ ⊢[PRAAx] le D (pw (conductor s.leftModulus x*s.twist)
       (levelPower (fullCount s.leftModulus x))))
     (later : Γ ⊢[PRAAx] le (piPrecision s x) j) :
-    let k := piPrecision s x
-    let U := integralNumerator s x t D (FinalLevelPiBracket.denominator k)
-    let V := integralDenominator s x t (FinalLevelPiBracket.numerator k)
-    let E := levelPower (fullCount s.leftModulus x)
-    let W := windowWidth s x t
-    let Q := progressionModulus s.leftModulus s.twist x
-    let p := selectInterval Q (roundUp U V E) (upper U V E W)
-    let A := integralNumerator s x t D (FinalLevelPiBracket.piDen j)
-    let B := integralDenominator s x t (two*FinalLevelPiBracket.piNum j)
-    Γ ⊢[PRAAx] intervalRow p Q (roundUp U V E) (upper U V E W) ⋏
-      (betaReal p*betaReal p+betaImag p*betaImag p ≐ p) ⋏
-      le A (B*pw p E) ⋏ le (B*pw p E) (A*pw (pw two (succ (succ W))) E) := by
+    Γ ⊢[PRAAx] piBracketConclusion s x t D j := by
   let k := piPrecision s x; let P := FinalLevelPiBracket.numerator k
   let T := FinalLevelPiBracket.denominator k
   have principal : Γ ⊢[PRAAx] le (cutoffWithPrincipal s t) x := le_trans (le_add_right _ _) large
