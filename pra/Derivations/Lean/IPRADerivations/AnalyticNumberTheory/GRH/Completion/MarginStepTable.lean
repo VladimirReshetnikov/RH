@@ -66,11 +66,8 @@ local notation "deriv" => GaussianRationalHornerDerivative.evaluate
 /-- The numerator of the Taylor remainder is positive. -/
 theorem remainder_positive (Dc M A : PTm n) (hDc : Γ ⊢[PRAAx] le one Dc)
     (hM : Γ ⊢[PRAAx] le one M) (hA : Γ ⊢[PRAAx] le one A) :
-    Γ ⊢[PRAAx] le one (num 8*(Dc*Dc*M)*(A*A)) :=
-  Common.one_le_mul _ _
-    (Common.one_le_mul _ _ (by ipra_le!)
-      (Common.one_le_mul _ _ (Common.one_le_mul _ _ hDc hDc) hM))
-    (Common.one_le_mul _ _ hA hA)
+    Γ ⊢[PRAAx] le one (num 8*(Dc*Dc*M)*(A*A)) := by
+  ipra_pos [hDc, hM, hA]
 
 /-- **The margin step.** `|S(x)| ≥ m/D` and `Re (h·S'(x)/S(x)) ≤ Gn/Gd ≤ 1` give
 `|S(x − h)| ≥ (m·(Gd − Gn)·E² − 8·Dc²·M·A²·D·Gd)/(D·Gd·E²)`. -/
@@ -100,14 +97,12 @@ theorem log_bound_transfer (h q T A E Ee Ek Gn Gd : PTm n) (hE : Γ ⊢[PRAAx] l
     (close : Γ ⊢[PRAAx] distanceBounded q T Ee Ek)
     (logR : Γ ⊢[PRAAx] upper (fstT (qmul h T)) (fstT (qzero : PTm n)) Gn Gd) :
     Γ ⊢[PRAAx] upper (fstT (qmul h q)) (fstT (qzero : PTm n))
-      (A*Ee*Gd+Gn*(E*Ek)) (E*Ek*Gd) := by
-  have d1 : Γ ⊢[PRAAx] distanceBounded (qmul h q) (qmul h T) (A*Ee) (E*Ek) :=
-    bound_congr (GaussianRationalRoundedPower.multiplication_difference h q T).eqSymm (.eqRefl _)
-      (.eqRefl _) (bounded_product h (qsub q T) A E Ee Ek hE hEk hh close)
-  exact upper_triangle _ _ _ (A*Ee) (E*Ek) Gn Gd
-    (upper_of_radius _ _ _ _
-      (GaussianCoordinateRadius.coordinates _ _ (A*Ee) (E*Ek) (Common.one_le_mul _ _ hE hEk)
-        d1).andE₁) logR
+      (A*Ee*Gd+Gn*(E*Ek)) (E*Ek*Gd) :=
+  upper_triangle _ _ _ (A*Ee) (E*Ek) Gn Gd (upper_of_radius _ _ _ _
+    (GaussianCoordinateRadius.coordinates _ _ (A*Ee) (E*Ek) (Common.one_le_mul _ _ hE hEk)
+      (bound_congr (GaussianRationalRoundedPower.multiplication_difference h q T).eqSymm
+        (.eqRefl _) (.eqRefl _) (bounded_product h (qsub q T) A E Ee Ek hE hEk hh close))).andE₁)
+    logR
 
 /-- **The margin step from a bound on a nearby sum.** `margin_step` with the hypothesis
 `Re (h·T) ≤ Gn/Gd` for a `T` with `|S'(x)/S(x) − T| ≤ Ee/Ek`. -/

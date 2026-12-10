@@ -52,7 +52,7 @@ open GaussianRationalL1 (rawDen rawGaussian raw_represents raw_den_positive)
 open GaussianRationalLowerBounds (lower lower_congr lower_to_cleared lower_from_representation
   reciprocal_identity_of_lower)
 open GaussianRationalQuotientPerturbation (quotient)
-open GaussianRationalSyntheticDivision (qmul_congr qadd_congr)
+open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalTranslation (evaluate_congr)
 open GaussianRationalPolynomialProduct (product product_length product_evaluation subst_product)
 open GaussianRationalPolynomialProductDerivative (product_derivative)
@@ -99,14 +99,12 @@ theorem factor_lower (a b m D C K : PTm n) (hD : Γ ⊢[PRAAx] le one D)
       (qmul_represents a b _ _ _ _ hEa hEb (raw_represents a) (raw_represents b)) h
   have c2 : Γ ⊢[PRAAx] le ((K*K)*normSq (rawGaussian b)) ((C*C)*(rawDen b*rawDen b)) :=
     bounded_to_cleared b (rawGaussian b) (rawDen b) C K hEb hK (raw_represents b) hb
-  have e := natEq (ComplexLogarithmRemainder.normSq_mul (Γ := Γ) (rawGaussian a) (rawGaussian b))
   refine lower_from_representation a (rawGaussian a) (rawDen a) (m*K) (D*C) hEa
     (Common.one_le_mul _ _ hD hC) (raw_represents a)
     (Common.mul_cancel_le (Common.one_le_mul _ _ hEb hEb) ?_)
-  show Γ ⊢[PRAAx] le ((rawDen b*rawDen b)*((m*K)*(m*K)*(rawDen a*rawDen a)))
-    ((rawDen b*rawDen b)*((D*C)*(D*C)*normSq (rawGaussian a)))
   ipra_le (𝔞 K * 𝔞 K) * sl c1 + (𝔞 D * 𝔞 D * 𝔞 (normSq (rawGaussian a))) * sl c2
-    with (𝔞 K * 𝔞 K * 𝔞 D * 𝔞 D) * e
+    with (𝔞 K * 𝔞 K * 𝔞 D * 𝔞 D) *
+      natEq (ComplexLogarithmRemainder.normSq_mul (rawGaussian a) (rawGaussian b))
 
 /-- **The logarithmic derivative of a product table is the sum of the logarithmic
 derivatives**, where the values are invertible. -/
@@ -118,17 +116,9 @@ theorem product_log (P Q N M x : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ N)
       (reciprocal (evaluate (product P Q N M) x)) ≐ qone) :
     Γ ⊢[PRAAx] quotient (deriv (product P Q N M) x) (evaluate (product P Q N M) x) ≐
       qadd (quotient (deriv P x) (evaluate P x)) (quotient (deriv Q x) (evaluate Q x)) := by
-  have eV := product_evaluation P Q N M x hP hQ
-  have eD := product_derivative P Q N M x hP hQ
-  have u' : Γ ⊢[PRAAx] qmul (qmul (evaluate P x) (evaluate Q x))
-      (reciprocal (evaluate (product P Q N M) x)) ≐ qone :=
-    (qmul_congr eV.eqSymm (.eqRefl _)).eqTrans uPQ
-  have key : Γ ⊢[PRAAx] qmul (qadd (qmul (deriv P x) (evaluate Q x)) (qmul (evaluate P x) (deriv Q x)))
-      (reciprocal (evaluate (product P Q N M) x)) ≐
-      qadd (qmul (deriv P x) (reciprocal (evaluate P x)))
-        (qmul (deriv Q x) (reciprocal (evaluate Q x))) := by
-    ipra_gauss_eq with [u', uP, uQ]
-  exact (qmul_congr eD (.eqRefl _)).eqTrans key
+  unfold quotient
+  ipra_gauss_eq with [product_evaluation P Q N M x hP hQ, product_derivative P Q N M x hP hQ,
+    uPQ, uP, uQ]
 
 /-- **The margin step for the product of two tables.** -/
 theorem product_margin_step (P Q N M x h Dc A E M₁ M₂ m D Gn Gd : PTm n)
@@ -146,49 +136,29 @@ theorem product_margin_step (P Q N M x h Dc A E M₁ M₂ m D Gn Gd : PTm n)
         (quotient (deriv Q x) (evaluate Q x))))) (fstT (qzero : PTm n)) Gn Gd) :
     Γ ⊢[PRAAx] lower (qmul (evaluate P (qsub x h)) (evaluate Q (qsub x h)))
       (monus (m * monus Gd Gn * (E*E)) (num 8*(Dc*Dc*(M₁*M₂))*(A*A)*(D*Gd))) (D*Gd*(E*E)) := by
-  have hDen : Γ ⊢[PRAAx] le one (D*Gd*(E*E)) :=
-    Common.one_le_mul _ _ (Common.one_le_mul _ _ hD hGd) (Common.one_le_mul _ _ hE hE)
-  refine .orE (zero_or_succ m) ?_ ?_
-  · have h0 : ((m ≐ zero) :: Γ) ⊢[PRAAx] m ≐ zero := Prf.hyp0
-    exact lower_congr (.eqRefl _)
-      ((zero_monus _).eqSymm.eqTrans (congrMonus
-        ((zero_mul _).eqSymm.eqTrans (congrMul
-          ((zero_mul _).eqSymm.eqTrans (congrMul h0.eqSymm (.eqRefl _))) (.eqRefl _)))
-        (.eqRefl _))) (.eqRefl _) (lower_zero _ _ hDen.wk)
-  · have hm : ((m ≐ succ (pred m)) :: Γ) ⊢[PRAAx] le one m := Common.one_le_of_pos Prf.hyp0
-    have hP' := hP.wk (ψ := m ≐ succ (pred m))
-    have hQ' := hQ.wk (ψ := m ≐ succ (pred m))
-    have hx' := hx.wk (ψ := m ≐ succ (pred m))
-    have hDc' := hDc.wk (ψ := m ≐ succ (pred m))
-    have hD' := hD.wk (ψ := m ≐ succ (pred m))
-    have capP' := capP.wk (ψ := m ≐ succ (pred m))
-    have capQ' := capQ.wk (ψ := m ≐ succ (pred m))
-    have low' := low.wk (ψ := m ≐ succ (pred m))
-    have lowP : ((m ≐ succ (pred m)) :: Γ) ⊢[PRAAx] lower (evaluate P x) (m*one) (D*M₂) :=
-      factor_lower _ _ m D M₂ one hD' (hM₂.wk) (le_refl one) low'
-        (centre_value Q x one Dc M₂ hx' hDc' capQ')
-    have lowQ : ((m ≐ succ (pred m)) :: Γ) ⊢[PRAAx] lower (evaluate Q x) (m*one) (D*M₁) :=
-      factor_lower _ _ m D M₁ one hD' (hM₁.wk) (le_refl one)
-        (lower_congr (qmul_commutative _ _) (.eqRefl _) (.eqRefl _) low')
-        (centre_value P x one Dc M₁ hx' hDc' capP')
-    have hm1 : ((m ≐ succ (pred m)) :: Γ) ⊢[PRAAx] le one (m*one) :=
-      Common.one_le_mul _ _ hm (le_refl one)
-    have lowPQ : ((m ≐ succ (pred m)) :: Γ) ⊢[PRAAx]
-        lower (evaluate (product P Q N M) x) m D :=
-      lower_congr (product_evaluation P Q N M x hP' hQ').eqSymm (.eqRefl _) (.eqRefl _) low'
-    have ident := product_log P Q N M x hP' hQ'
-      (reciprocal_identity_of_lower _ (m*one) (D*M₂) hm1
-        (Common.one_le_mul _ _ hD' hM₂.wk) lowP)
-      (reciprocal_identity_of_lower _ (m*one) (D*M₁) hm1
-        (Common.one_le_mul _ _ hD' hM₁.wk) lowQ)
-      (reciprocal_identity_of_lower _ m D hm hD' lowPQ)
-    have raw := margin_step (product P Q N M) (N+M) x h Dc A E (M₁*M₂) m D Gn Gd
-      (product_length P Q N M) hd.wk hx' hDc' hE.wk hA.wk
-      (Common.one_le_mul _ _ hM₁.wk hM₂.wk) hh.wk hhalf.wk
-      (product_cap P Q N M x one Dc M₁ M₂ hP' hQ' capP' capQ') hD' hGd.wk hG.wk lowPQ
+  refine .orE (zero_or_succ m)
+    (lower_congr (.eqRefl _)
+      (by ipra_rw* [(Prf.hyp0 : ((m ≐ zero) :: Γ) ⊢[PRAAx] m ≐ zero), zero_mul, zero_monus])
+      (.eqRefl _) (lower_zero _ _ (by ipra_pos [hD.wk, hGd.wk, hE.wk]))) ?_
+  have hm : ((m ≐ succ (pred m)) :: Γ) ⊢[PRAAx] le one m := Common.one_le_of_pos Prf.hyp0
+  have lowPQ : ((m ≐ succ (pred m)) :: Γ) ⊢[PRAAx] lower (evaluate (product P Q N M) x) m D :=
+    lower_congr (product_evaluation P Q N M x hP.wk hQ.wk).eqSymm (.eqRefl _) (.eqRefl _) low.wk
+  have ident := product_log P Q N M x hP.wk hQ.wk
+    (reciprocal_identity_of_lower _ (m*one) (D*M₂) (by ipra_pos [hm]) (by ipra_pos [hD.wk, hM₂.wk])
+      (factor_lower _ _ m D M₂ one hD.wk hM₂.wk (le_refl one) low.wk
+        (centre_value Q x one Dc M₂ hx.wk hDc.wk capQ.wk)))
+    (reciprocal_identity_of_lower _ (m*one) (D*M₁) (by ipra_pos [hm]) (by ipra_pos [hD.wk, hM₁.wk])
+      (factor_lower _ _ m D M₁ one hD.wk hM₁.wk (le_refl one)
+        (lower_congr (qmul_commutative _ _) (.eqRefl _) (.eqRefl _) low.wk)
+        (centre_value P x one Dc M₁ hx.wk hDc.wk capP.wk)))
+    (reciprocal_identity_of_lower _ m D hm hD.wk lowPQ)
+  exact lower_congr (product_evaluation P Q N M (qsub x h) hP.wk hQ.wk) (.eqRefl _) (.eqRefl _)
+    (margin_step (product P Q N M) (N+M) x h Dc A E (M₁*M₂) m D Gn Gd
+      (product_length P Q N M) hd.wk hx.wk hDc.wk hE.wk hA.wk (by ipra_pos [hM₁.wk, hM₂.wk])
+      hh.wk hhalf.wk (product_cap P Q N M x one Dc M₁ M₂ hP.wk hQ.wk capP.wk capQ.wk) hD.wk
+      hGd.wk hG.wk lowPQ
       (upper_congr (congrFst (qmul_congr (.eqRefl h) ident.eqSymm)) (.eqRefl _) (.eqRefl _)
-        (.eqRefl _) logb.wk)
-    exact lower_congr (product_evaluation P Q N M (qsub x h) hP' hQ') (.eqRefl _) (.eqRefl _) raw
+        (.eqRefl _) logb.wk))
 
 #print axioms product_cap
 #print axioms factor_lower

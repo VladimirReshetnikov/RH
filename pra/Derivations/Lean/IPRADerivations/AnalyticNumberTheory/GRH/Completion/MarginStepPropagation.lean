@@ -70,19 +70,15 @@ def lift (t : PTm 1) : PTm 2 := Syn.subst ![var 1] t
 
 theorem lift_at (t : PTm 1) (i x : PTm n) : inst2 (lift t) i x = inst1 t x := by
   simp only [lift, inst2, inst1, Syn.subst_subst]
-  congr 1
-  funext k
-  fin_cases k
-  simp
+  congr 1; funext k; fin_cases k; simp
 
 /-- `tableValue S c (i, x) = S(x)(c(i, x))`. -/
 def tableValue (S : PTm 1) (c : PTm 2) : PTm 2 := evaluate (lift S) c
 
 theorem table_value_at (S : PTm 1) (c : PTm 2) (i x : PTm n) :
     inst2 (tableValue S c) i x = evaluate (inst1 S x) (inst2 c i x) := by
-  have e := lift_at S i x
-  simp only [inst2] at e ⊢
-  simp only [tableValue, GaussianRationalHorner.subst_evaluate, e]
+  simp only [tableValue, inst2, GaussianRationalHorner.subst_evaluate]
+  exact congrArg (evaluate · _) (lift_at S i x)
 
 /-! ### The hypotheses at one mesh point -/
 
@@ -145,15 +141,11 @@ theorem table_step (S : PTm 1) (c μ δ : PTm 2) (d h Dc A E M Gn Gd i x : PTm n
     (logb : Γ ⊢[PRAAx] logStage S c h Gn Gd i x)
     (low : Γ ⊢[PRAAx] marginAt (tableValue S c) μ δ i x) :
     Γ ⊢[PRAAx] marginAt (tableValue S c) μ δ (succ i) x := by
-  unfold marginAt at low ⊢
-  rw [table_value_at] at low ⊢
-  have hδ : Γ ⊢[PRAAx] le one (inst2 δ i x) := decay.andE₁
-  have raw := margin_step (inst1 S x) d (inst2 c i x) h Dc A E M (inst2 μ i x) (inst2 δ i x) Gn Gd
-    hS hd mesh.andE₂.andE₁ hDc hE hA hM hh hhalf mesh.andE₂.andE₂ hδ hGd hG low logb
-  exact lower_mono _ _ _ _ _
-    (Common.one_le_mul _ _ (Common.one_le_mul _ _ hδ hGd) (Common.one_le_mul _ _ hE hE))
-    decay.andE₂.andE₁
-    (lower_congr (evaluate_congr (.eqRefl _) mesh.andE₁) (.eqRefl _) (.eqRefl _) raw)
+  unfold marginAt at low ⊢; rw [table_value_at] at low ⊢
+  exact lower_mono _ _ _ _ _ (by ipra_pos [decay.andE₁, hGd, hE]) decay.andE₂.andE₁
+    (lower_congr (evaluate_congr (.eqRefl _) mesh.andE₁) (.eqRefl _) (.eqRefl _)
+      (margin_step (inst1 S x) d (inst2 c i x) h Dc A E M (inst2 μ i x) (inst2 δ i x) Gn Gd
+        hS hd mesh.andE₂.andE₁ hDc hE hA hM hh hhalf mesh.andE₂.andE₂ decay.andE₁ hGd hG low logb))
     decay.andE₂.andE₂
 
 /-- The step schema of the induction, from the stage and logarithmic-derivative schemas. -/
@@ -201,12 +193,9 @@ theorem margin_propagation_last (S : PTm 1) (c μ δ : PTm 2) (d h Dc A E M Gn G
     (stages : Γ ⊢[PRAAx] stageSchema S c μ δ h Dc A E M Gn Gd N x)
     (logs : Γ ⊢[PRAAx] logSchema S c μ δ h Gn Gd N x) :
     Γ ⊢[PRAAx] lower (evaluate (inst1 S x) (inst2 c N x)) (inst2 μ N x) (inst2 δ N x) := by
-  have h := propagation_last _ μ δ N x start
+  simpa only [marginAt, table_value_at] using propagation_last _ μ δ N x start
     (table_step_schema S c μ δ d h Dc A E M Gn Gd N x hS hd hDc hE hA hM hh hhalf hGd hG stages
       logs)
-  unfold marginAt at h
-  rw [table_value_at] at h
-  exact h
 
 #print axioms table_step
 #print axioms margin_propagation

@@ -47,7 +47,6 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open GaussianCoefficientNameBounds (bounded_radius_mono)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded subst_radiusPoint)
 open GaussianRationalContractiveDifference (dividedValue divided_derivative_bound value_increment)
-open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalHorner (canonical evaluate qadd qmul qmul_canonical qzero)
 open GaussianRationalLinearProduct (add_sub_right)
 open GaussianRationalMetric (bounded distanceBounded qsub qnegative qsub_canonical)
@@ -91,59 +90,48 @@ theorem second_order_from_circle (C d z w D A E M : PTm n)
   let R := radiusPoint D one
   let F := dilated T d r
   let b := qmul R (qsub w z)
-  let a : PTm n := qzero
-  let V := dividedValue F a b
-  let G := deriv F a
+  let V := dividedValue F qzero b
+  let G := deriv F qzero
   have hT : Γ ⊢[PRAAx] length T ≐ succ d := translated_length C d z
-  have hF : Γ ⊢[PRAAx] GaussianEuclideanResidualRadius.coefficientBounds F M :=
-    normalized_coefficient_bounds T d r M hT hcirc
-  have bCan : Γ ⊢[PRAAx] canonical b := qmul_canonical _ _
   have bx : Γ ⊢[PRAAx] bounded b (D*A) E :=
     bounded_product_one_left hE (radius_bounded D one (le_refl one)) hstep
-  have half : Γ ⊢[PRAAx] bounded b one two :=
-    bounded_radius_mono _ _ _ _ _ hE Common.one_le_two
-      (le_congr (by ipra_ring) (one_mul E).eqSymm hhalf) bx
-  have aBound : Γ ⊢[PRAAx] bounded a one two :=
-    GaussianMonicResidualRadius.zero_bounded one two Common.one_le_two
-  have diffB := qsub_zero_right b bCan
-  have ab : Γ ⊢[PRAAx] distanceBounded b a (D*A) E :=
-    bound_congr diffB.eqSymm (.eqRefl _) (.eqRefl _) bx
   have err : Γ ⊢[PRAAx] distanceBounded V G (M*succ one*succ one*(D*A)*succ one) E :=
-    divided_derivative_bound F a b one M (D*A) E hF aBound half hE ab
-  have inc : Γ ⊢[PRAAx] qsub (evaluate F b) (evaluate F a) ≐ qmul b V :=
-    (value_increment F a b).eqTrans (qmul_congr diffB (.eqRefl _))
-  have rem : Γ ⊢[PRAAx] qsub (qsub (evaluate F b) (evaluate F a)) (qmul b G) ≐ qmul b (qsub V G) :=
-    (qsub_congr inc (.eqRefl _)).eqTrans
-      (GaussianRationalRoundedPower.multiplication_difference b V G)
-  have localRem : Γ ⊢[PRAAx] bounded (qsub (qsub (evaluate F b) (evaluate F a)) (qmul b G))
-      (num 8*(D*D*M)*(A*A)) (E*E) :=
-    bound_congr rem.eqSymm (by ipra_ring) (.eqRefl _)
-      (bounded_product b (qsub V G) (D*A) E _ E hE hE bx err)
-  have inverse : Γ ⊢[PRAAx] qmul r R ≐ GaussianRationalReciprocal.qone :=
-    inverse_radius D one hD (le_refl one)
-  have recover : Γ ⊢[PRAAx] qmul r b ≐ qsub w z :=
-    GaussianRationalInvertibleNorm.qmul_roundtrip r R (qsub w z) inverse (qsub_canonical w z)
+    divided_derivative_bound F qzero b one M (D*A) E
+      (normalized_coefficient_bounds T d r M hT hcirc)
+      (GaussianMonicResidualRadius.zero_bounded one two Common.one_le_two)
+      (bounded_radius_mono _ (D*A) E one two hE Common.one_le_two (by ipra_le! with [hhalf]) bx)
+      hE (bound_congr (qsub_zero_right b (qmul_canonical _ _)).eqSymm (.eqRefl _) (.eqRefl _) bx)
   have wRead : Γ ⊢[PRAAx] evaluate F b ≐ evaluate C w :=
     (dilation_evaluation T d r b hT).eqTrans
       ((translation_evaluation C d z (qmul r b) hC).eqTrans
         (evaluate_congr (.eqRefl C)
-          ((qadd_congr (.eqRefl z) recover).eqTrans (add_sub_right z w hw))))
-  have zRead : Γ ⊢[PRAAx] evaluate F a ≐ evaluate C z :=
-    (dilation_evaluation T d r a hT).eqTrans
-      ((translation_evaluation C d z (qmul r a) hC).eqTrans
+          ((qadd_congr (.eqRefl z)
+            (GaussianRationalInvertibleNorm.qmul_roundtrip r R (qsub w z)
+              (inverse_radius D one hD (le_refl one)) (qsub_canonical w z))).eqTrans
+            (add_sub_right z w hw))))
+  have zRead : Γ ⊢[PRAAx] evaluate F qzero ≐ evaluate C z :=
+    (dilation_evaluation T d r qzero hT).eqTrans
+      ((translation_evaluation C d z (qmul r qzero) hC).eqTrans
         (evaluate_congr (.eqRefl C)
           ((qadd_congr (.eqRefl z) (qmul_zero_right r)).eqTrans (qadd_zero_right z hz))))
   -- the derivative of the normalised table at the origin is `C'(z)/D`
-  have unscaled : Γ ⊢[PRAAx] qmul R (deriv F (qmul R (qzero : PTm n))) ≐ deriv T qzero :=
-    GaussianRationalHornerDerivativeDilation.derivative_unscaled T d one D qzero hT (le_refl one) hD
   have gRead : Γ ⊢[PRAAx] qmul R G ≐ deriv C z :=
     (qmul_congr (.eqRefl R) (derivative_point_congr F (qmul_zero_right R).eqSymm)).eqTrans
-      (unscaled.eqTrans ((translated_derivative C d z qzero hC hd).eqTrans
-        (derivative_point_congr C (qadd_zero_right z hz))))
+      ((GaussianRationalHornerDerivativeDilation.derivative_unscaled T d one D qzero hT
+        (le_refl one) hD).eqTrans
+        ((translated_derivative C d z qzero hC hd).eqTrans
+          (derivative_point_congr C (qadd_zero_right z hz))))
+  have inc : Γ ⊢[PRAAx] qsub (evaluate F b) (evaluate F qzero) ≐ qmul b V :=
+    (value_increment F qzero b).eqTrans
+      (qmul_congr (qsub_zero_right b (qmul_canonical _ _)) (.eqRefl _))
+  have rem : Γ ⊢[PRAAx] qsub (qsub (evaluate F b) (evaluate F qzero)) (qmul b G) ≐ qmul b (qsub V G) :=
+    (qsub_congr inc (.eqRefl _)).eqTrans
+      (GaussianRationalRoundedPower.multiplication_difference b V G)
   have linRead : Γ ⊢[PRAAx] qmul b G ≐ qmul (qsub w z) (deriv C z) :=
     (qmul_congr (qmul_commutative R (qsub w z)) (.eqRefl G)).eqTrans
       ((qmul_associative (qsub w z) R G).eqTrans (qmul_congr (.eqRefl _) gRead))
-  exact bound_congr (qsub_congr (qsub_congr wRead zRead) linRead) (.eqRefl _) (.eqRefl _) localRem
+  exact bound_congr (rem.eqSymm.eqTrans (qsub_congr (qsub_congr wRead zRead) linRead))
+    (by ipra_ring) (.eqRefl _) (bounded_product b (qsub V G) (D*A) E _ E hE hE bx err)
 
 /-- The bound on the circle of radius `1/D` about `x`, from the cap on the disk. -/
 theorem circle_of_centre_cap (C d x D M : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ succ d)
@@ -174,14 +162,11 @@ theorem table_taylor_step (C d x h D A E M : PTm n)
     (hh : Γ ⊢[PRAAx] bounded h A E) (hhalf : Γ ⊢[PRAAx] le (two*(D*A)) E)
     (cap : Γ ⊢[PRAAx] centreCap C x one D M one) :
     Γ ⊢[PRAAx] distanceBounded (evaluate C (qsub x h))
-      (qsub (evaluate C x) (qmul h (deriv C x))) (num 8*(D*D*M)*(A*A)) (E*E) := by
-  have step : Γ ⊢[PRAAx] distanceBounded (qsub x h) x A E :=
-    GaussianRationalFirstOrderPolynomial.increment_distance x (qnegative h) A E hE
-      (bounded_negative h A E hE hh)
-  have core := second_order_from_circle C d x (qsub x h) D A E M hC hd hx (qsub_canonical x h)
-    hD hE step hhalf (circle_of_centre_cap C d x D M hC hD cap)
-  refine bound_congr ?_ (.eqRefl _) (.eqRefl _) core
-  ipra_gauss_eq
+      (qsub (evaluate C x) (qmul h (deriv C x))) (num 8*(D*D*M)*(A*A)) (E*E) :=
+  bound_congr (by ipra_gauss_eq) (.eqRefl _) (.eqRefl _)
+    (second_order_from_circle C d x (qsub x h) D A E M hC hd hx (qsub_canonical x h) hD hE
+      (GaussianRationalFirstOrderPolynomial.increment_distance x (qnegative h) A E hE
+        (bounded_negative h A E hE hh)) hhalf (circle_of_centre_cap C d x D M hC hD cap))
 
 #print axioms second_order_from_circle
 #print axioms table_slope

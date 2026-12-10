@@ -56,16 +56,16 @@ theorem violation_formula (F μ δ : PTm 2) :
 
 theorem violation_at (F μ δ : PTm 2) (i x : PTm n) :
     (inst2 (violation F μ δ) i x ≐ zero) = marginAt F μ δ i x := by
-  have e := congrArg (fun φ : Fm PTm 2 => φ.subst ![i, x]) (violation_formula F μ δ)
-  simpa only [Fm.subst_eq, subst_lower, inst2, marginAt, ConciseIPRA.PTm.subst_zero] using e
+  simpa only [Fm.subst_eq, subst_lower, inst2, marginAt, ConciseIPRA.PTm.subst_zero] using
+    congrArg (fun φ : Fm PTm 2 => φ.subst ![i, x]) (violation_formula F μ δ)
 
 theorem margin_of_violation (F μ δ : PTm 2) (i x : PTm n)
-    (h : Γ ⊢[PRAAx] inst2 (violation F μ δ) i x ≐ zero) : Γ ⊢[PRAAx] marginAt F μ δ i x := by
-  rw [← violation_at]; exact h
+    (h : Γ ⊢[PRAAx] inst2 (violation F μ δ) i x ≐ zero) : Γ ⊢[PRAAx] marginAt F μ δ i x :=
+  violation_at F μ δ i x ▸ h
 
 theorem violation_of_margin (F μ δ : PTm 2) (i x : PTm n)
-    (h : Γ ⊢[PRAAx] marginAt F μ δ i x) : Γ ⊢[PRAAx] inst2 (violation F μ δ) i x ≐ zero := by
-  rw [violation_at]; exact h
+    (h : Γ ⊢[PRAAx] marginAt F μ δ i x) : Γ ⊢[PRAAx] inst2 (violation F μ δ) i x ≐ zero :=
+  (violation_at F μ δ i x).symm ▸ h
 
 /-- The margin at every `j ≤ i`. -/
 def allBelow (F μ δ : PTm 2) (i x : PTm n) : Fm PTm n :=
@@ -91,8 +91,7 @@ theorem step_at (F μ δ : PTm 2) (N x i : PTm n) (h : Γ ⊢[PRAAx] stepSchema 
 theorem all_below_of_sum (F μ δ : PTm 2) (i x : PTm n)
     (h : Γ ⊢[PRAAx] ap2 (sumF (violation F μ δ)) (succ i) x ≐ zero) :
     Γ ⊢[PRAAx] allBelow F μ δ i x := by
-  unfold allBelow
-  ipra_enter [hle] with [h] using [subst_ap2]
+  unfold allBelow; ipra_enter [hle] with [h] using [subst_ap2]
   exact margin_of_violation _ _ _ _ _ (sum_zero_elim _ h (Order.lt_succ_of_le hle))
 
 /-- The sum of the violations through `N` vanishes. -/
@@ -103,10 +102,8 @@ theorem sums_vanish (F μ δ : PTm 2) (N x : PTm n)
     (ap2 (sumF (violation F μ δ)) (succ (var 0)) (Syn.shift x) ≐ zero) [subst_ap2]
   · exact (sum_singleton _ x).eqTrans (violation_of_margin _ _ _ _ _ start)
   · ipra_step [ih, hlt] with [step] using [subst_ap2]
-    exact (sum_succ' _ _ _).eqTrans
-      ((congrAdd ih (violation_of_margin _ _ _ _ _
-        (step_at _ _ _ _ _ (var 0) step hlt (all_below_of_sum _ _ _ _ _ ih)))).eqTrans
-        (add_zero _))
+    ipra_rw [sum_succ', ih, violation_of_margin _ _ _ _ _
+      (step_at _ _ _ _ _ (var 0) step hlt (all_below_of_sum _ _ _ _ _ ih))]; ipra_ring
 
 /-- **Propagation.** The margin at `0` and the step schema give the margin at every `j ≤ N`. -/
 theorem propagation (F μ δ : PTm 2) (N x : PTm n)

@@ -53,8 +53,7 @@ open GaussianRationalMetric (qsub bounded distanceBounded squaredTolerance qnorm
 open GaussianRationalLowerBounds (lower)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_radius_mono
   norm_from_distance_same)
-open GaussianRationalSyntheticDivision (canonicalCoefficients canonical_coefficient_at qmul_congr
-  qmul_zero_right)
+open GaussianRationalSyntheticDivision (canonical_coefficient_at qmul_congr qmul_zero_right)
 open GaussianTaylorSplitCore (returnedRoots returned_roots_canonical root_count
   returned_product_evaluation)
 open GaussianTaylorSplitValueError (errorNumerator errorDenominator error_denominator_positive
@@ -89,12 +88,12 @@ theorem budgeted_root_residual (S bound t ρ p i : PTm n)
     Γ ⊢[PRAAx] bounded (evaluate S (entry (returnedRoots S bound t) i)) one (unit p) := by
   let R := returnedRoots S bound t
   let z := entry R i
-  have hidx := lt_congr (.eqRefl _) (root_count S bound t hs) hi
-  have e := (returned_product_evaluation S bound t z hs).eqTrans
-    ((qmul_congr (.eqRefl _)
-      (GaussianReconstructionRoots.product_listed_zero R _ i hidx)).eqTrans (qmul_zero_right _))
   exact (GaussianReconstructionRoots.distance_zero_iff _ _ _ (unit_positive p)).iffMp
-    (distance_congr (.eqRefl _) e (.eqRefl _) (.eqRefl _)
+    (distance_congr (.eqRefl _)
+      ((returned_product_evaluation S bound t z hs).eqTrans ((qmul_congr (.eqRefl _)
+        (GaussianReconstructionRoots.product_listed_zero R _ i
+          (lt_congr (.eqRefl _) (root_count S bound t hs) hi))).eqTrans (qmul_zero_right _)))
+      (.eqRefl _) (.eqRefl _)
       (distance_radius_mono _ _ _ _ _ _ (error_denominator_positive S bound t) (unit_positive p)
         budget (buffer_error S bound t z (succ ρ) hS hs (Common.one_le_succ ρ) hz)))
 
@@ -111,15 +110,11 @@ theorem small_near_root (S d x r Dc M U e F : PTm n)
     (resid : Γ ⊢[PRAAx] bounded (evaluate S r) one U) :
     Γ ⊢[PRAAx] bounded (evaluate S x) (num 8*(Dc*M)*e*U+F) (U*F) := by
   have hUF : Γ ⊢[PRAAx] le one (U*F) := Common.one_le_mul _ _ hU hF
-  have lip : Γ ⊢[PRAAx] distanceBounded (evaluate S r) (evaluate S x) (num 8*(Dc*M)*e) F :=
-    difference_from_circle S d x r Dc e F M hS hx hr hDc hF (distance_symmetric x r e F hF near)
-      hhalf (circle_of_centre_cap S d x Dc M hS hDc cap)
-  have lip' : Γ ⊢[PRAAx] distanceBounded (evaluate S x) (evaluate S r) (num 8*(Dc*M)*e*U) (U*F) :=
-    distance_radius_mono _ _ _ F _ (U*F) hF hUF (le_of_eq_add (d := zero) (by ipra_ring))
-      (distance_symmetric _ _ _ F hF lip)
-  have res' : Γ ⊢[PRAAx] bounded (evaluate S r) F (U*F) :=
-    bounded_radius_mono _ one U F (U*F) hU hUF (le_of_eq_add (d := zero) (by ipra_ring)) resid
-  exact norm_from_distance_same hUF lip' res'
+  exact norm_from_distance_same hUF
+    (distance_radius_mono _ _ (num 8*(Dc*M)*e) F (num 8*(Dc*M)*e*U) (U*F) hF hUF (by ipra_le!)
+      (distance_symmetric _ _ _ F hF (difference_from_circle S d x r Dc e F M hS hx hr hDc hF
+        (distance_symmetric x r e F hF near) hhalf (circle_of_centre_cap S d x Dc M hS hDc cap))))
+    (bounded_radius_mono _ one U F (U*F) hU hUF (by ipra_le!) resid)
 
 /-- **A margin keeps a root away.** `|S(x)| ≥ m/D` with `(8·Dc·M·e·U + F)·D < m·U·F` gives
 `|x − r| ≥ e/F`; the residual `|S(r)| ≤ 1/U` is needed only if `|x − r| ≤ e/F`. -/
@@ -132,13 +127,11 @@ theorem point_apart (S d x r Dc M U m D e F : PTm n)
     (low : Γ ⊢[PRAAx] lower (evaluate S x) m D)
     (gap : Γ ⊢[PRAAx] lt ((num 8*(Dc*M)*e*U+F)*D) (m*(U*F)))
     (resid : Γ ⊢[PRAAx] bounded (qsub x r) e F ⟶ bounded (evaluate S r) one U) :
-    Γ ⊢[PRAAx] lower (qsub x r) e F := by
-  refine .orE (RationalArgmin.total (squaredTolerance e F) (qnormSq (qsub x r))) Prf.hyp0 ?_
-  have near : (bounded (qsub x r) e F :: Γ) ⊢[PRAAx] bounded (qsub x r) e F := Prf.hyp0
-  exact lower_bounded_absurd (evaluate S x) m D _ (U*F) _ hD.wk
-    (Common.one_le_mul _ _ hU hF).wk low.wk
-    (small_near_root S d x r Dc M U e F hS.wk hx.wk hr.wk hDc.wk hF.wk hU.wk hhalf.wk cap.wk near
-      (resid.wk.impE near)) gap.wk
+    Γ ⊢[PRAAx] lower (qsub x r) e F :=
+  .orE (RationalArgmin.total (squaredTolerance e F) (qnormSq (qsub x r))) Prf.hyp0
+    (lower_bounded_absurd (evaluate S x) m D _ (U*F) _ hD.wk (Common.one_le_mul _ _ hU hF).wk
+      low.wk (small_near_root S d x r Dc M U e F hS.wk hx.wk hr.wk hDc.wk hF.wk hU.wk hhalf.wk
+        cap.wk Prf.hyp0 (resid.wk.impE Prf.hyp0)) gap.wk)
 
 /-- A point within `e/F ≤ 1` of `x`, `|x| ≤ ρ`, lies in the disk of radius `ρ + 1`. -/
 theorem root_in_disk (x r ρ e F : PTm n) (hF : Γ ⊢[PRAAx] le one F)
@@ -146,8 +139,7 @@ theorem root_in_disk (x r ρ e F : PTm n) (hF : Γ ⊢[PRAAx] le one F)
     (near : Γ ⊢[PRAAx] bounded (qsub x r) e F) : Γ ⊢[PRAAx] bounded r (succ ρ) one :=
   bounded_radius_mono r (e+ρ*F) F (succ ρ) one hF (le_refl one) (by ipra_le sl heF)
     (norm_from_distance_same hF (distance_symmetric x r e F hF near)
-      (bounded_radius_mono x ρ one (ρ*F) F (le_refl one) hF
-        (le_of_eq_add (d := zero) (by ipra_ring)) hxρ))
+      (bounded_radius_mono x ρ one (ρ*F) F (le_refl one) hF (by ipra_le!) hxρ))
 
 /-! ### The root list of a split -/
 
@@ -165,17 +157,14 @@ theorem apart_of_margin (S bound t x ρ p Dc M m D e F : PTm n)
     (gap : Γ ⊢[PRAAx] lt ((num 8*(Dc*M)*e*unit p+F)*D) (m*(unit p*F))) :
     Γ ⊢[PRAAx] factorsApart (returnedRoots S bound t) x e F := by
   have canon := returned_roots_canonical S bound t hs
-  have heF : Γ ⊢[PRAAx] le e F :=
-    le_trans (le_trans (le_congr (one_mul e) (.eqRefl _) (Common.mul_le_mul hDc (le_refl e)))
-      (le_of_eq_add (d := Dc*e) (by ipra_ring))) hhalf
+  have heF : Γ ⊢[PRAAx] le e F := by ipra_le! with [hDc, hhalf]
   unfold factorsApart
   ipra_enter [hi] with [hS, hs, budget, hx, hxρ, hDc, hF, hD, hhalf, cap, low, gap, canon, heF]
     using [subst_length, subst_entry, subst_unit, subst_centreCap]
-  refine point_apart _ _ _ _ _ _ (unit _) _ _ _ _ hS hx
+  exact point_apart _ _ _ _ _ _ (unit _) _ _ _ _ hS hx
     (canonical_coefficient_at _ (var 0) canon hi) hDc hF (unit_positive _) hD hhalf cap low gap
-    (.impI ?_)
-  exact budgeted_root_residual _ _ _ _ _ (var 0) hS.wk hs.wk budget.wk hi.wk
-    (root_in_disk _ _ _ _ _ hF.wk heF.wk hxρ.wk Prf.hyp0)
+    (.impI (budgeted_root_residual _ _ _ _ _ (var 0) hS.wk hs.wk budget.wk hi.wk
+      (root_in_disk _ _ _ _ _ hF.wk heF.wk hxρ.wk Prf.hyp0)))
 
 /-- **The nonprincipal scheduled split.** For the character with ordinal `b` modulo `q` at level
 `J`: the roots `NonprincipalExponentTaylorSplit.roots` of the split of the table of stage `k + 1`
