@@ -59,21 +59,19 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionExp
 open_ipra
 open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
-open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (delta subst_delta table subst_table table_lookup)
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
+open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (delta table table_lookup)
 open LeanProofs.IPRA.Analysis.GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
-open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums
-  (scalarBody scalarData subst_scalarData scalar_body_at scalarDot)
+open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (scalarBody scalarData scalar_body_at scalarDot)
 open LeanProofs.IPRA.Analysis.GaussianRationalPowerAlgebra (qmul_commutative)
-open LeanProofs.IPRA.Analysis.GaussianRationalRightInverseRank
-  (identityCells subst_identityCells identityRow subst_identityRow)
+open LeanProofs.IPRA.Analysis.GaussianRationalRightInverseRank (identityCells identityRow)
 open LeanProofs.IPRA.Analysis.GaussianRationalRightMapComposition (right_map_assoc_at)
-open LeanProofs.IPRA.Analysis.GaussianRationalRightMapRank (rightMap subst_rightMap right_map_cell)
+open LeanProofs.IPRA.Analysis.GaussianRationalRightMapRank (rightMap right_map_cell)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticCoefficientValues (qmul_recode_left qmul_recode_right)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qmul_congr)
-open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode subst_recode recode_congr)
+open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode recode_congr)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open SourceCoefficientReductionCertificate
   (pivotIdentity pivot_triangular_of_identity increasingTable expansionIdentity)
@@ -87,7 +85,7 @@ open TerminalFillingProductAction (retainedFillingCount)
 open TerminalIntegralCoefficientCertificate (integerTable)
 open TerminalSourceFamilyTable (profile familyAt)
 open TerminalSourceRawFibreMarking (rawFibreMarking)
-open TerminalWeylCoefficientSplit (coefficientAgreement subst_coefficientAgreement equalRow subst_equalRow)
+open TerminalWeylCoefficientSplit (coefficientAgreement equalRow)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -101,7 +99,7 @@ theorem equal_row_at (A B L i j : PTm n) (h : Γ ⊢[PRAAx] equalRow A B L i) (h
 /-- Read one row of a table agreement. -/
 theorem agreement_row_at (A B N L i : PTm n) (h : Γ ⊢[PRAAx] coefficientAgreement A B N L)
     (hi : Γ ⊢[PRAAx] lt i N) : Γ ⊢[PRAAx] equalRow A B L i := by
-  ipra_elim h at i with [hi] using [coefficientAgreement, subst_equalRow]
+  ipra_elim h at i with [hi] using [coefficientAgreement]
 
 /-- Read one cell of an identity table. -/
 theorem identity_cell_at (T N i j : PTm n) (h : Γ ⊢[PRAAx] identityCells T N) (hi : Γ ⊢[PRAAx] lt i N)
@@ -111,61 +109,44 @@ theorem identity_cell_at (T N i j : PTm n) (h : Γ ⊢[PRAAx] identityCells T N)
 
 /-! ## Two rows with the same canonical cells have the same products -/
 
-private theorem equal_row_term (Y M U L i s c : PTm n) (h : Γ ⊢[PRAAx] equalRow Y M L i)
-    (hc : Γ ⊢[PRAAx] lt c L) :
-    Γ ⊢[PRAAx] inst2 scalarBody c (scalarData Y U i s) ≐ inst2 scalarBody c (scalarData M U i s) :=
-  (scalar_body_at Y U i s c).eqTrans
-    ((qmul_recode_left _ _).eqSymm.eqTrans
-      ((qmul_congr (equal_row_at Y M L i c h hc) (.eqRefl _)).eqTrans
-        ((qmul_recode_left _ _).eqTrans (scalar_body_at M U i s c).eqSymm)))
-
 /-- Rows with the same canonical cells have the same product with every column. -/
 theorem dot_of_equal_row (Y M U L i s : PTm n) (h : Γ ⊢[PRAAx] equalRow Y M L i) :
     Γ ⊢[PRAAx] scalarDot Y U L i s ≐ scalarDot M U L i s := by
-  have terms : Γ ⊢[PRAAx] GaussianRationalFiniteSum.termsEqual scalarBody scalarBody L
-      (scalarData Y U i s) (scalarData M U i s) := by
-    unfold GaussianRationalFiniteSum.termsEqual
-    ipra_enter [hc] with [h] using [subst_equalRow, subst_scalarData]
-    exact equal_row_term _ _ _ _ _ _ (var 0) h hc
-  exact GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ terms
+  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
+  unfold GaussianRationalFiniteSum.termsEqual
+  ipra_enter [hc] with [h]
+  exact (scalar_body_at _ _ _ _ (var 0)).eqTrans
+    ((qmul_recode_left _ _).eqSymm.eqTrans
+      ((qmul_congr (equal_row_at _ _ _ _ (var 0) h hc) (.eqRefl _)).eqTrans
+        ((qmul_recode_left _ _).eqTrans (scalar_body_at _ _ _ _ (var 0)).eqSymm)))
 
 /-! ## Multiplication by an identity table on the right -/
-
-private theorem swap_delta (r j : PTm n) : Γ ⊢[PRAAx] delta r j ≐ delta j r := by
-  refine .orE (eq_or_ne r j) ?_ ?_
-  · exact (delta_equal _ _ Prf.hyp0).eqTrans (delta_equal _ _ Prf.hyp0.eqSymm).eqSymm
-  · have reverse : neg (r ≐ j) :: Γ ⊢[PRAAx] neg (j ≐ r) := .impI (.impE Prf.hyp1 Prf.hyp0.eqSymm)
-    exact (delta_unequal _ _ Prf.hyp0).eqTrans (delta_unequal _ _ reverse).eqSymm
 
 private def rowReader : PTm 2 := entry (var 1) (var 0)
 
 private theorem row_reader_at (F i j : PTm n) : inst2 rowReader j (entry F i) = cell F i j := by
-  simp only [rowReader, inst2, subst_entry, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, cell]
-
-private theorem identity_term (F I N i j k : PTm n) (h : Γ ⊢[PRAAx] identityCells I N)
-    (hk : Γ ⊢[PRAAx] lt k N) (hj : Γ ⊢[PRAAx] lt j N) :
-    Γ ⊢[PRAAx] inst2 scalarBody k (scalarData F I i j) ≐ inst2 (GaussianRationalMatrixFiniteSums.deltaBody rowReader) k (pairT j (entry F i)) := by
-  have d := GaussianRationalMatrixFiniteSums.delta_body_at (Γ := Γ) rowReader j k (entry F i)
-  rw [row_reader_at] at d
-  exact (scalar_body_at F I i j k).eqTrans
-    ((qmul_recode_right _ _).eqSymm.eqTrans
-      ((qmul_congr (.eqRefl _) ((identity_cell_at I N k j h hk hj).eqTrans (swap_delta k j))).eqTrans
-        ((qmul_commutative _ _).eqTrans d.eqSymm)))
+  simp [rowReader, inst2, cell]
 
 /-- The product of a row with a column of an identity table is the canonical form of the cell of
 the row at that column. -/
 theorem dot_identity_right (F I N i j : PTm n) (h : Γ ⊢[PRAAx] identityCells I N)
     (hj : Γ ⊢[PRAAx] lt j N) : Γ ⊢[PRAAx] scalarDot F I N i j ≐ recode (cell F i j) := by
-  have terms : Γ ⊢[PRAAx] GaussianRationalFiniteSum.termsEqual scalarBody (GaussianRationalMatrixFiniteSums.deltaBody rowReader) N
-      (scalarData F I i j) (pairT j (entry F i)) := by
-    unfold GaussianRationalFiniteSum.termsEqual
-    ipra_enter [hk] with [h, hj] using [subst_identityCells, subst_scalarData, subst_pairT, subst_entry]
-    exact identity_term _ _ _ _ _ (var 0) h hk hj
-  have selected : Γ ⊢[PRAAx] scalarDot F I N i j ≐ GaussianRationalMatrixFiniteSums.deltaSum rowReader N j (entry F i) :=
-    GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ terms
   have value := GaussianRationalMatrixFiniteSums.sum_delta (Γ := Γ) rowReader N j (entry F i) hj
   rw [row_reader_at] at value
-  exact selected.eqTrans value
+  refine (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_).eqTrans value
+  unfold GaussianRationalFiniteSum.termsEqual
+  ipra_enter [hk] with [h, hj]
+  refine (scalar_body_at _ _ _ _ (var 0)).eqTrans
+    ((qmul_recode_right _ _).eqSymm.eqTrans
+      ((qmul_congr (.eqRefl _) ((identity_cell_at _ _ (var 0) _ h hk hj).eqTrans
+        (.orE (eq_or_ne (var 0) _)
+          ((delta_equal _ _ Prf.hyp0).eqTrans (delta_equal _ _ Prf.hyp0.eqSymm).eqSymm)
+          ((delta_unequal _ _ Prf.hyp0).eqTrans
+            (delta_unequal _ _ (.impI (.impE Prf.hyp1 Prf.hyp0.eqSymm))).eqSymm)))).eqTrans
+        ((qmul_commutative _ _).eqTrans ?_)))
+  exact row_reader_at (Syn.shift F) (Syn.shift i) (var 0) ▸
+    (GaussianRationalMatrixFiniteSums.delta_body_at rowReader (Syn.shift j) (var 0)
+      (entry (Syn.shift F) (Syn.shift i))).eqSymm
 
 /-! ## One row -/
 
@@ -183,31 +164,19 @@ theorem coordinate_at (i s : PTm n) (inverse : Γ ⊢[PRAAx] identityCells (righ
           ((right_map_cell A (rightMap B U N L N) R N N i s hi hs).eqTrans
             (dot_identity_right A (rightMap B U N L N) N i s inverse hs)))))
 
-private theorem product_term (i j s : PTm n) (inverse : Γ ⊢[PRAAx] identityCells (rightMap B U N L N) N)
-    (hi : Γ ⊢[PRAAx] lt i R) (row : Γ ⊢[PRAAx] equalRow (rightMap A B R N L) M L i)
-    (hs : Γ ⊢[PRAAx] lt s N) :
-    Γ ⊢[PRAAx] inst2 scalarBody s (scalarData (rightMap M U R L N) B i j) ≐
-      inst2 scalarBody s (scalarData A B i j) :=
-  (scalar_body_at _ B i j s).eqTrans
-    ((qmul_congr (coordinate_at M B U A R L N i s inverse hi row hs) (.eqRefl _)).eqTrans
-      ((qmul_recode_left _ _).eqTrans (scalar_body_at A B i j s).eqSymm))
-
 /-- One cell of the expansion identity from a combination of the rows of `B`. -/
 theorem expansion_cell_of_coefficients (i j : PTm n)
     (inverse : Γ ⊢[PRAAx] identityCells (rightMap B U N L N) N) (hi : Γ ⊢[PRAAx] lt i R)
     (row : Γ ⊢[PRAAx] equalRow (rightMap A B R N L) M L i) (hj : Γ ⊢[PRAAx] lt j L) :
     Γ ⊢[PRAAx] recode (cell (rightMap (rightMap M U R L N) B R N L) i j) ≐ recode (cell M i j) := by
-  have terms : Γ ⊢[PRAAx] GaussianRationalFiniteSum.termsEqual scalarBody scalarBody N
-      (scalarData (rightMap M U R L N) B i j) (scalarData A B i j) := by
-    unfold GaussianRationalFiniteSum.termsEqual
-    ipra_enter [hs] with [inverse, hi, row] using [subst_identityCells, subst_rightMap, subst_equalRow,
-      subst_scalarData]
-    exact product_term _ _ _ _ _ _ _ _ _ (var 0) inverse hi row hs
-  have same : Γ ⊢[PRAAx] cell (rightMap (rightMap M U R L N) B R N L) i j ≐ cell (rightMap A B R N L) i j :=
-    (right_map_cell _ B R N L i j hi hj).eqTrans
-      ((GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ terms).eqTrans
-        (right_map_cell A B R N L i j hi hj).eqSymm)
-  exact (recode_congr same).eqTrans (equal_row_at _ _ _ _ j row hj)
+  refine (recode_congr ((right_map_cell _ B R N L i j hi hj).eqTrans
+    ((GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_).eqTrans
+      (right_map_cell A B R N L i j hi hj).eqSymm))).eqTrans (equal_row_at _ _ _ _ j row hj)
+  unfold GaussianRationalFiniteSum.termsEqual
+  ipra_enter [hs] with [inverse, hi, row]
+  exact (scalar_body_at _ _ _ _ (var 0)).eqTrans
+    ((qmul_congr (coordinate_at _ _ _ _ _ _ _ _ (var 0) inverse hi row hs) (.eqRefl _)).eqTrans
+      ((qmul_recode_left _ _).eqTrans (scalar_body_at _ _ _ _ (var 0)).eqSymm))
 
 /-- If `B · U` is the identity and the row `i` of `M` is the combination of the rows of `B` with
 the coefficients in the row `i` of `A`, then the row `i` of `M` is the combination of the rows of
@@ -217,7 +186,7 @@ theorem expansion_row_of_coefficients (i : PTm n)
     (row : Γ ⊢[PRAAx] equalRow (rightMap A B R N L) M L i) :
     Γ ⊢[PRAAx] equalRow (rightMap (rightMap M U R L N) B R N L) M L i := by
   unfold equalRow
-  ipra_enter [hj] with [inverse, hi, row] using [subst_identityCells, subst_rightMap, subst_equalRow]
+  ipra_enter [hj] with [inverse, hi, row]
   exact expansion_cell_of_coefficients _ _ _ _ _ _ _ _ (var 0) inverse hi row hj
 
 /-! ## The per-row statement -/
@@ -233,21 +202,20 @@ def expansionRows : Fm PTm n :=
   .all (lt (var 0) (Syn.shift R) ⟶
     rowExpansion (Syn.shift M) (Syn.shift B) (Syn.shift R) (Syn.shift L) (Syn.shift N) (var 0))
 
-ipra_subst rowExpansion [subst_up_shift', subst_equalRow, subst_rightMap]
-ipra_subst expansionRows [subst_up_shift', subst_lt, subst_rowExpansion]
+ipra_subst rowExpansion [subst_up_shift']
+ipra_subst expansionRows [subst_up_shift']
 
 /-- Read the per-row statement at a row. -/
 theorem expansion_rows_at (i : PTm n) (rows : Γ ⊢[PRAAx] expansionRows M B R L N)
     (hi : Γ ⊢[PRAAx] lt i R) : Γ ⊢[PRAAx] rowExpansion M B R L N i := by
-  ipra_elim rows at i with [hi] using [expansionRows, subst_rowExpansion]
+  ipra_elim rows at i with [hi] using [expansionRows]
 
 /-- A coefficient table whose row `i` combines the rows of `B` to the row `i` of `M` is a witness
 of `rowExpansion`. -/
 theorem row_expansion_of_coefficients (i : PTm n)
     (row : Γ ⊢[PRAAx] equalRow (rightMap A B R N L) M L i) : Γ ⊢[PRAAx] rowExpansion M B R L N i := by
   unfold rowExpansion
-  refine .exI A ?_
-  simpa only [subst_equalRow, subst_rightMap, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using row
+  exact .exI A (by simpa [Syn.inst_zero, Syn.subst_inst_shift] using row)
 
 /-- If `B · U` is the identity, a row of `M` that is some combination of the rows of `B` is the
 combination with the coefficients in the same row of `M · U`. -/
@@ -262,11 +230,10 @@ theorem expansion_row_of_exists (i : PTm n)
   have inverse' : φ :: Γ.map Fm.shift ⊢[PRAAx]
       identityCells (rightMap (Syn.shift B) (Syn.shift U) (Syn.shift N) (Syn.shift L) (Syn.shift N))
         (Syn.shift N) := by
-    simpa only [Fm.shift, Syn.shift, subst_identityCells, subst_rightMap] using inverse.shift.wk
-  have hi' : φ :: Γ.map Fm.shift ⊢[PRAAx] lt (Syn.shift i) (Syn.shift R) := (Order.shift_lt hi).wk
+    simpa [Fm.shift, Syn.shift] using inverse.shift.wk
   have step := expansion_row_of_coefficients (Syn.shift M) (Syn.shift B) (Syn.shift U) (var 0) (Syn.shift R)
-    (Syn.shift L) (Syn.shift N) (Syn.shift i) inverse' hi' (Prf.hyp0 : φ :: Γ.map Fm.shift ⊢[PRAAx] φ)
-  simpa only [φ, Fm.shift, Syn.shift, subst_equalRow, subst_rightMap] using step
+    (Syn.shift L) (Syn.shift N) (Syn.shift i) inverse' (Order.shift_lt hi).wk (Prf.hyp0 : φ :: Γ.map Fm.shift ⊢[PRAAx] φ)
+  simpa [φ, Fm.shift, Syn.shift] using step
 
 /-! ## The tables -/
 
@@ -276,15 +243,14 @@ theorem expansion_agreement_of_rows (inverse : Γ ⊢[PRAAx] identityCells (righ
     (rows : Γ ⊢[PRAAx] expansionRows M B R L N) :
     Γ ⊢[PRAAx] coefficientAgreement (rightMap (rightMap M U R L N) B R N L) M R L := by
   unfold coefficientAgreement
-  ipra_enter [hi] with [inverse, rows] using [subst_identityCells, subst_rightMap, subst_expansionRows,
-    subst_equalRow]
+  ipra_enter [hi] with [inverse, rows]
   exact expansion_row_of_exists _ _ _ _ _ _ (var 0) inverse hi (expansion_rows_at _ _ _ _ _ (var 0) rows hi)
 
 /-- A coefficient table `A` with `A · B = M` cell by cell gives the per-row statement. -/
 theorem expansion_rows_of_agreement (h : Γ ⊢[PRAAx] coefficientAgreement (rightMap A B R N L) M R L) :
     Γ ⊢[PRAAx] expansionRows M B R L N := by
   unfold expansionRows
-  ipra_enter [hi] with [h] using [subst_coefficientAgreement, subst_rightMap, subst_rowExpansion]
+  ipra_enter [hi] with [h]
   exact row_expansion_of_coefficients _ _ _ _ _ _ (var 0) (agreement_row_at _ _ _ _ (var 0) h hi)
 
 /-! ## A row of `M` that is a row of `B` -/
@@ -296,52 +262,38 @@ def unitRows (t : PTm n) : PTm n := table unitBody R N t
 
 private theorem unit_rows_at (t i s : PTm n) (hi : Γ ⊢[PRAAx] lt i R) (hs : Γ ⊢[PRAAx] lt s N) :
     Γ ⊢[PRAAx] cell (unitRows R N t) i s ≐ delta t s := by
-  simpa only [unitRows, unitBody, subst_delta, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons] using table_lookup unitBody R N t i s hi hs
+  simpa [unitRows, unitBody] using table_lookup unitBody R N t i s hi hs
 
 private def columnReader : PTm 2 := cell (fstT (var 1)) (var 0) (sndT (var 1))
 
 private theorem column_reader_at (j s : PTm n) :
     Γ ⊢[PRAAx] inst2 columnReader s (pairT B j) ≐ cell B s j := by
-  simp only [columnReader, inst2, subst_cell, subst_fstT, subst_sndT, Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one]
+  simp [columnReader, inst2]
   ipra_congr (cell (var 0) (var 1) (var 2) : PTm 3) with [fst_pair B j, .eqRefl s, snd_pair B j]
-    using [subst_cell]
-
-private theorem unit_term (t i j s : PTm n) (hi : Γ ⊢[PRAAx] lt i R) (hs : Γ ⊢[PRAAx] lt s N) :
-    Γ ⊢[PRAAx] inst2 scalarBody s (scalarData (unitRows R N t) B i j) ≐
-      inst2 (GaussianRationalMatrixFiniteSums.deltaBody columnReader) s (pairT t (pairT B j)) :=
-  (scalar_body_at _ B i j s).eqTrans
-    ((qmul_congr (unit_rows_at R N t i s hi hs) (column_reader_at B j s).eqSymm).eqTrans
-      (GaussianRationalMatrixFiniteSums.delta_body_at columnReader t s (pairT B j)).eqSymm)
 
 /-- The combination of the rows of `B` with the unit coefficients of `t` is the row `t` of `B`. -/
 theorem unit_rows_product (t i j : PTm n) (ht : Γ ⊢[PRAAx] lt t N) (hi : Γ ⊢[PRAAx] lt i R)
     (hj : Γ ⊢[PRAAx] lt j L) :
     Γ ⊢[PRAAx] cell (rightMap (unitRows R N t) B R N L) i j ≐ recode (cell B t j) := by
-  have terms : Γ ⊢[PRAAx] GaussianRationalFiniteSum.termsEqual scalarBody (GaussianRationalMatrixFiniteSums.deltaBody columnReader) N
+  have terms : Γ ⊢[PRAAx] GaussianRationalFiniteSum.termsEqual scalarBody
+      (GaussianRationalMatrixFiniteSums.deltaBody columnReader) N
       (scalarData (unitRows R N t) B i j) (pairT t (pairT B j)) := by
     unfold GaussianRationalFiniteSum.termsEqual
-    ipra_enter [hs] with [hi] using [subst_scalarData, subst_pairT, unitRows, subst_table]
-    exact unit_term _ _ _ _ _ _ (var 0) hi hs
-  have selected : Γ ⊢[PRAAx] scalarDot (unitRows R N t) B N i j ≐ GaussianRationalMatrixFiniteSums.deltaSum columnReader N t (pairT B j) :=
-    GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ terms
+    ipra_enter [hs] with [hi] using [unitRows]
+    exact (scalar_body_at _ _ _ _ (var 0)).eqTrans
+      ((qmul_congr (unit_rows_at _ _ _ _ (var 0) hi hs) (column_reader_at _ _ (var 0)).eqSymm).eqTrans
+        (GaussianRationalMatrixFiniteSums.delta_body_at columnReader _ (var 0) _).eqSymm)
   exact (right_map_cell _ B R N L i j hi hj).eqTrans
-    (selected.eqTrans ((GaussianRationalMatrixFiniteSums.sum_delta columnReader N t (pairT B j) ht).eqTrans (recode_congr (column_reader_at B j t))))
-
-private theorem member_cell (t i j : PTm n) (ht : Γ ⊢[PRAAx] lt t N) (hi : Γ ⊢[PRAAx] lt i R)
-    (hj : Γ ⊢[PRAAx] lt j L) (same : Γ ⊢[PRAAx] recode (cell M i j) ≐ recode (cell B t j)) :
-    Γ ⊢[PRAAx] recode (cell (rightMap (unitRows R N t) B R N L) i j) ≐ recode (cell M i j) :=
-  (recode_congr (unit_rows_product B R L N t i j ht hi hj)).eqTrans
-    ((GaussianTranslatedNonconstant.recode_eq _ (GaussianTranslatedNonconstant.recode_canonical _)).eqTrans
-      same.eqSymm)
+    ((GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ terms).eqTrans
+      ((GaussianRationalMatrixFiniteSums.sum_delta columnReader N t (pairT B j) ht).eqTrans
+        (recode_congr (column_reader_at B j t))))
 
 /-- The canonical cells of the row `i` of `M` are those of the row `t` of `B`. -/
 def sameRow (i t : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift L) ⟶
     recode (cell (Syn.shift M) (Syn.shift i) (var 0)) ≐ recode (cell (Syn.shift B) (Syn.shift t) (var 0)))
 
-ipra_subst sameRow [subst_up_shift', subst_lt, subst_recode, subst_cell]
+ipra_subst sameRow [subst_up_shift']
 
 /-- Read one cell of `sameRow`. -/
 theorem same_row_at (i t j : PTm n) (same : Γ ⊢[PRAAx] sameRow M B L i t) (hj : Γ ⊢[PRAAx] lt j L) :
@@ -354,8 +306,10 @@ theorem row_expansion_of_member (t i : PTm n) (ht : Γ ⊢[PRAAx] lt t N) (hi : 
     (same : Γ ⊢[PRAAx] sameRow M B L i t) : Γ ⊢[PRAAx] rowExpansion M B R L N i := by
   refine row_expansion_of_coefficients M B (unitRows R N t) R L N i ?_
   unfold equalRow
-  ipra_enter [hj] with [ht, hi, same] using [subst_sameRow, subst_rightMap, unitRows, subst_table]
-  exact member_cell _ _ _ _ _ _ _ (var 0) ht hi hj (same_row_at _ _ _ _ _ (var 0) same hj)
+  ipra_enter [hj] with [ht, hi, same] using [unitRows]
+  exact (recode_congr (unit_rows_product _ _ _ _ _ _ (var 0) ht hi hj)).eqTrans
+    ((GaussianTranslatedNonconstant.recode_eq _ (GaussianTranslatedNonconstant.recode_canonical _)).eqTrans
+      (same_row_at _ _ _ _ _ (var 0) same hj).eqSymm)
 
 /-! ## The diagram -/
 
