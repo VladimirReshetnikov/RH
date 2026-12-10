@@ -63,17 +63,14 @@ open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_numerator_n
 open GaussianExponentialImaginaryAxis (imaginary absorb_one)
 open GaussianPositiveExponentialOrder (radius_real_representation)
 open GaussianPositiveExponentialTermBound (actual_positive_fraction)
-open GaussianPositiveRadiusFiniteSum (boundBy rowBounds subst_rowBounds sum_bound multiply_bound
-  from_representation)
+open GaussianPositiveRadiusFiniteSum (boundBy rowBounds sum_bound multiply_bound from_representation)
 open GaussianPositiveRealArithmetic (positive positiveTerms subst_positiveTerms positive_term
   positive_multiply positive_one natural_representation)
 open GaussianRationalFiniteSum (sum multiplyBody multiply_body_at sum_multiply sum_canonical termsEqual)
-open GaussianRationalHorner (evaluate qmul canonical represents represents_congr positive_product
-  qmul_canonical)
-open GaussianRationalMetric (bounded subst_bounded bounded_to_cleared)
-open GaussianRationalPolynomialExponential (scalarSum)
+open GaussianRationalHorner (evaluate qmul canonical represents represents_congr qmul_canonical)
+open GaussianRationalMetric (bounded bounded_to_cleared)
 open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianRationalReciprocal (power bound_congr bounded_product)
+open GaussianRationalReciprocal (bound_congr bounded_product)
 open GaussianRationalSyntheticDivision (qone qmul_congr)
 open GaussianReciprocalHorner (qmul_one_right)
 open GaussianUniformFiniteSumBound (summandsBounded subst_summandsBounded summand_bound_at)
@@ -100,17 +97,17 @@ theorem dominated_radius (z v A B : PTm n) (h : Γ ⊢[PRAAx] boundBy z v)
   let E := denominatorOf (fstT v)
   let M := GaussianPositiveRealArithmetic.numerator (fstT v)
   have hE : Γ ⊢[PRAAx] le one E := RationalArgmin.denominator_positive _
-  have real := natural_representation (fstT v) h.andE₁.andE₂
-  have read := (GaussianTranslatedNonconstant.recode_eq v hc).eqSymm.eqTrans
-    (axis_roundtrip v h.andE₁.andE₁)
   have rep : Γ ⊢[PRAAx] represents v (radiusNumerator M) E :=
-    represents_congr read.eqSymm (GaussianRootAlgebra.equal_refl _) (.eqRefl _)
-      (embed_from_representation _ _ _ real)
-  have cleared := bounded_to_cleared v (radiusNumerator M) E A B hE hB rep hv
-  have order : Γ ⊢[PRAAx] le (M*B) (A*E) :=
-    Common.le_of_sq_le (le_congr
-      ((congrMul (.eqRefl _) (radius_numerator_norm M)).eqTrans (by ipra_ring)) (by ipra_ring) cleared)
-  exact bounded_radius_mono z M E A B hE hB order h.andE₂
+    represents_congr
+      ((GaussianTranslatedNonconstant.recode_eq v hc).eqSymm.eqTrans
+        (axis_roundtrip v h.andE₁.andE₁)).eqSymm
+      (GaussianRootAlgebra.equal_refl _) (.eqRefl _)
+      (embed_from_representation _ _ _ (natural_representation (fstT v) h.andE₁.andE₂))
+  exact bounded_radius_mono z M E A B hE hB
+    (Common.le_of_sq_le (le_congr
+      ((congrMul (.eqRefl _) (radius_numerator_norm M)).eqTrans (by ipra_ring)) (by ipra_ring)
+      (bounded_to_cleared v (radiusNumerator M) E A B hE hB rep hv)))
+    h.andE₂
 
 /-! ### The rows against the real comparator -/
 
@@ -118,14 +115,14 @@ theorem dominated_radius (z v A B : PTm n) (h : Γ ⊢[PRAAx] boundBy z v)
 `c = radiusPoint C D`. -/
 theorem weighted_node (w μ C D : PTm n) (hD : Γ ⊢[PRAAx] le one D)
     (hw : Γ ⊢[PRAAx] positive w) (hμ : Γ ⊢[PRAAx] bounded μ C D) :
-    Γ ⊢[PRAAx] boundBy (qmul w μ) (qmul (radiusPoint C D) w) := by
-  have self := positive_self_radius (qmul qone w) (positive_multiply _ _ positive_one hw)
-    (qmul_canonical qone w)
-  have factor := from_representation μ (radiusPoint C D) C D hD (actual_positive_fraction C D hD)
-    (radius_real_representation C D hD) hμ
-  exact GaussianPositiveRadiusFiniteSum.bound_congr
+    Γ ⊢[PRAAx] boundBy (qmul w μ) (qmul (radiusPoint C D) w) :=
+  GaussianPositiveRadiusFiniteSum.bound_congr
     ((absorb_one μ w).eqTrans (qmul_commutative μ w)) (absorb_one (radiusPoint C D) w)
-    (multiply_bound _ _ _ _ factor self)
+    (multiply_bound _ _ _ _
+      (from_representation μ (radiusPoint C D) C D hD (actual_positive_fraction C D hD)
+        (radius_real_representation C D hD) hμ)
+      (positive_self_radius (qmul qone w) (positive_multiply _ _ positive_one hw)
+        (qmul_canonical qone w)))
 
 theorem centre_node_dominated (W a : PTm 2) (Kp : PTm 1) (i t x R p : PTm n)
     (hR : Γ ⊢[PRAAx] le one R) (hK : Γ ⊢[PRAAx] inst1 Kp x ≐ anchorDegree R p)
@@ -135,7 +132,7 @@ theorem centre_node_dominated (W a : PTm 2) (Kp : PTm 1) (i t x R p : PTm n)
       (inst2 (multiplyBody W) i (pairT (radiusPoint (pw (pw two p+one) t) (pw (pw two p) t)) x)) :=
   GaussianPositiveRadiusFiniteSum.bound_congr (vertical_weight_at W a Kp i t x).eqSymm
     (multiply_body_at W _ i x).eqSymm
-    (weighted_node _ _ _ _ (pw_one_le (pw_one_le Common.one_le_two p) t) hw
+    (weighted_node _ _ _ _ (by ipra_pos) hw
       (step_power_sharp (inst2 a i x) R p (inst1 Kp x) t hR hK ha himag))
 
 /-- The rows `boundBy (w_i(t,x)) (c·W_i(x))`, `i < N`. -/
@@ -174,27 +171,22 @@ theorem centre_sum_bound (W a : PTm 2) (Kp : PTm 1) (N t x R p Bn Bd : PTm n)
     (h0 : Γ ⊢[PRAAx] bounded (sum W N x) Bn Bd) :
     Γ ⊢[PRAAx] bounded (sum (verticalWeight W a Kp) N (pairT t x))
       (Bn*pw (pw two p+one) t) (Bd*pw (pw two p) t) :=
-  let hD : Γ ⊢[PRAAx] le one (pw (pw two p) t) := pw_one_le (pw_one_le Common.one_le_two p) t
   bound_congr (.eqRefl _) (mul_comm _ _) (mul_comm _ _)
     (dominated_radius _ _ _ _ (centre_sum_dominated W a Kp N t x R p hR hK posW rowsA imagA)
-      (qmul_canonical _ _) (positive_product _ _ hD hBd)
-      (bounded_product _ _ _ _ Bn Bd hD hBd (radius_bounded _ _ hD) h0))
+      (qmul_canonical _ _) (by ipra_pos)
+      (bounded_product _ _ _ _ Bn Bd (by ipra_pos) hBd (radius_bounded _ _ (by ipra_pos)) h0))
 
 /-! ### The first centre -/
 
 /-- `Σ_{i<N} w_i(0,x) ≐ Σ_{i<N} W_i(x)`. -/
 theorem stage_zero_sum (W a : PTm 2) (Kp : PTm 1) (N x : PTm n) :
     Γ ⊢[PRAAx] sum (verticalWeight W a Kp) N (pairT zero x) ≐ sum W N x := by
-  have node : ∀ {m : ℕ} {Δ : List (Fm PTm m)} (i y : PTm m),
-      Δ ⊢[PRAAx] inst2 (verticalWeight W a Kp) i (pairT zero y) ≐
-        inst2 (multiplyBody W) i (pairT qone y) := fun i y =>
-    (vertical_weight_at W a Kp i zero y).eqTrans
-      ((qmul_congr (.eqRefl _) (GaussianRationalReciprocal.power_zero _)).eqTrans
-        ((qmul_commutative _ _).eqTrans (multiply_body_at W qone i y).eqSymm))
   have terms : Γ ⊢[PRAAx] termsEqual (verticalWeight W a Kp) (multiplyBody W) N
       (pairT zero x) (pairT qone x) := by
     unfold termsEqual; ipra_enter [] using [subst_pairT, GaussianRationalSyntheticDivision.subst_qone]
-    exact .impI (node (var 0) _)
+    exact .impI ((vertical_weight_at W a Kp (var 0) zero _).eqTrans
+      ((qmul_congr (.eqRefl _) (GaussianRationalReciprocal.power_zero _)).eqTrans
+        ((qmul_commutative _ _).eqTrans (multiply_body_at W qone (var 0) _).eqSymm)))
   exact (GaussianRationalFiniteSum.sum_congr_bounded _ _ N _ _ terms).eqTrans ((sum_multiply W qone N x).eqTrans
     ((qmul_commutative _ _).eqTrans (qmul_one_right _ (sum_canonical _ _ _))))
 
@@ -237,10 +229,9 @@ theorem centre_domination_three (W a : PTm 2) (Kp : PTm 1) (d d0 N t x R p Bn Bd
     Γ ⊢[PRAAx] bounded
       (evaluate (buffer (verticalWeight W a Kp) (lift a) d N (pairT t x)) centrePoint)
       (Bn*num 3) Bd :=
-  let hP : Γ ⊢[PRAAx] le one (pw two p) := pw_one_le Common.one_le_two p
-  bounded_radius_mono _ _ _ _ _ (positive_product _ _ hBd (pw_one_le hP t)) hBd
+  bounded_radius_mono _ _ _ _ _ (by ipra_pos) hBd
     (le_congr (by ipra_ring) (by ipra_ring)
-      (mul_le_mul_left (Bn*Bd) (ratio_three (pw two p) t hP ht)))
+      (mul_le_mul_left (Bn*Bd) (ratio_three (pw two p) t (by ipra_pos) ht)))
     (centre_domination W a Kp d d0 N t x R p Bn Bd hR hBd hK posW rowsA imagA h0)
 
 /-! ### The window family -/

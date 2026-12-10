@@ -60,14 +60,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.VerticalAnchorLower
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianExponentialImaginaryAxis (imaginary)
-open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (bounded)
 open GaussianRationalLowerBounds (lower)
-open GaussianRationalLowerOrder (lower_mono scaled_power_lower scaled_power_denominator)
+open GaussianRationalLowerOrder (lower_mono scaled_power_lower)
 open SignedGammaWindowSelection.Grid (scalarAt)
 open AnchorMixedScalars (scheduleScalar schedule_scalar_at)
 open AnchorScalarLower (lowerNum)
-open VerticalAnchorStep (step_constant_lower power_three power_six power_two power_den_positive)
+open VerticalAnchorStep (step_constant_lower power_three power_six power_two)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -88,23 +87,19 @@ abbrev halfDen (l0d : PTm n) : PTm n := two*l0d
 
 /-- `1 ≤ l0d·(2^q)^t` for `1 ≤ l0d`. -/
 theorem vertical_den_positive (pk : PTm 1) (l0d t x : PTm n) (hl0d : Γ ⊢[PRAAx] le one l0d) :
-    Γ ⊢[PRAAx] le one (verticalDen pk l0d t x) :=
-  scaled_power_denominator l0d _ t hl0d (pw_one_le Common.one_le_two _)
+    Γ ⊢[PRAAx] le one (verticalDen pk l0d t x) := Common.one_le_mul _ _ hl0d (by ipra_pos)
 
 /-- `1 ≤ 3·l0d` for `1 ≤ l0d`. -/
 theorem third_den_positive (l0d : PTm n) (hl0d : Γ ⊢[PRAAx] le one l0d) :
-    Γ ⊢[PRAAx] le one (thirdDen l0d) :=
-  positive_product _ _ (by ipra_pos) hl0d
+    Γ ⊢[PRAAx] le one (thirdDen l0d) := Common.one_le_mul _ _ (by ipra_pos) hl0d
 
 /-- `1 ≤ 6·l0d` for `1 ≤ l0d`. -/
 theorem sixth_den_positive (l0d : PTm n) (hl0d : Γ ⊢[PRAAx] le one l0d) :
-    Γ ⊢[PRAAx] le one (sixthDen l0d) :=
-  positive_product _ _ (by ipra_pos) hl0d
+    Γ ⊢[PRAAx] le one (sixthDen l0d) := Common.one_le_mul _ _ (by ipra_pos) hl0d
 
 /-- `1 ≤ 2·l0d` for `1 ≤ l0d`. -/
 theorem half_den_positive (l0d : PTm n) (hl0d : Γ ⊢[PRAAx] le one l0d) :
-    Γ ⊢[PRAAx] le one (halfDen l0d) :=
-  positive_product _ _ Common.one_le_two hl0d
+    Γ ⊢[PRAAx] le one (halfDen l0d) := Common.one_le_mul _ _ (by ipra_pos) hl0d
 
 /-! ### The anchor value of a stage -/
 
@@ -117,7 +112,7 @@ theorem schedule_scalar_lower (κ lam0 Rk pk : PTm 1) (t p x l0n l0d : PTm n)
     Γ ⊢[PRAAx] lower (inst3 (scheduleScalar κ lam0 Rk pk) t p x)
       (lowerNum pk l0n t x) (verticalDen pk l0d t x) := by
   rw [schedule_scalar_at]
-  exact scaled_power_lower _ _ l0n l0d _ _ t hl0d (pw_one_le Common.one_le_two _) lam0Lower
+  exact scaled_power_lower _ _ l0n l0d _ _ t hl0d (by ipra_pos) lam0Lower
     (step_constant_lower (inst1 κ x) (inst1 Rk x) (inst1 pk x) hR hκ himag)
 
 /-- **`|lam0(x)·st(x)^t| ≥ l0n/(3·l0d)`** for `t + 1 ≤ 2^q`, `1 ≤ q`, `q = pk(x)`. -/

@@ -54,7 +54,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.VerticalBoundAbstract
 open_ipra
 open LeanProofs.IPRA.Analysis
 open RationalValueBounds (upper)
-open GaussianRationalHorner (qzero qadd qmul canonical positive_product)
+open GaussianRationalHorner (qzero qadd qmul canonical)
 open GaussianRationalMetric (qsub bounded distanceBounded qsub_canonical)
 open GaussianRationalReciprocal (bound_congr bounded_sum bounded_difference bounded_product)
 open GaussianRationalLowerBounds (lower)
@@ -122,30 +122,22 @@ theorem window_difference_bound
       (differenceNum (germNum (innerNum Bwn Bwd E1n E1d ld) (innerDen Bwd E1d ll) Bpn Bpd Bmn Bmd)
         (germDen (innerDen Bwd E1d ll) Bpd Bmd) E2n E2d Bcn Bcd kv)
       (differenceDen (germDen (innerDen Bwd E1d ll) Bpd Bmd) E2d Bcd kl) := by
-  have hWE : Γ ⊢[PRAAx] le one (Bwd*E1d) := positive_product _ _ hBw hE1
-  have hFd : Γ ⊢[PRAAx] le one (innerDen Bwd E1d ll) := positive_product _ _ hWE hll
   -- the scaled value `lam·F` and the division by the anchor scalar
-  have b1 : Γ ⊢[PRAAx] bounded (qsub W (qsub W (qmul lam (qsub G (qsub Hp Hm)))))
-      (Bwn*E1d+E1n*Bwd) (Bwd*E1d) :=
-    bounded_difference _ _ _ _ _ _ hBw hE1 window agree
   have bF : Γ ⊢[PRAAx] bounded (qsub G (qsub Hp Hm)) (innerNum Bwn Bwd E1n E1d ld)
       (innerDen Bwd E1d ll) :=
-    cancel_lower _ lam _ _ ll ld (qsub_canonical _ _) hWE hll hld lamLower
-      (bound_congr (scaled_value W lam _) (.eqRefl _) (.eqRefl _) b1)
+    cancel_lower _ lam _ _ ll ld (qsub_canonical _ _) (by ipra_pos) hll hld lamLower
+      (bound_congr (scaled_value W lam _) (.eqRefl _) (.eqRefl _)
+        (bounded_difference _ _ _ _ _ _ hBw hE1 window agree))
   -- the base germ
-  have hFp : Γ ⊢[PRAAx] le one (innerDen Bwd E1d ll*Bpd) := positive_product _ _ hFd hBp
-  have hXd : Γ ⊢[PRAAx] le one (germDen (innerDen Bwd E1d ll) Bpd Bmd) :=
-    positive_product _ _ hFp hBm
   have bG : Γ ⊢[PRAAx] bounded (qsub (qadd (qsub G (qsub Hp Hm)) Hp) Hm)
       (germNum (innerNum Bwn Bwd E1n E1d ld) (innerDen Bwd E1d ll) Bpn Bpd Bmn Bmd)
       (germDen (innerDen Bwd E1d ll) Bpd Bmd) :=
-    bounded_difference _ _ _ _ _ _ hFp hBm (bounded_sum _ _ _ _ _ _ hFd hBp bF headPos) headNeg
+    bounded_difference _ _ _ _ _ _ (by ipra_pos) hBm
+      (bounded_sum _ _ _ _ _ _ (by ipra_pos) hBp bF headPos) headNeg
   -- the model, the regular part, and the division by the factor
-  have hEX : Γ ⊢[PRAAx] le one (E2d*germDen (innerDen Bwd E1d ll) Bpd Bmd) :=
-    positive_product _ _ hE2 hXd
-  have bK := bounded_sum _ _ _ _ _ _ hEX hBc
-    (bounded_difference _ _ _ _ _ _ hE2 hXd model bG) regular
-  exact cancel_lower _ k _ _ kl kv (qsub_canonical _ _) (positive_product _ _ hEX hBc) hkl hkv
+  have bK := bounded_sum _ _ _ _ _ _ (by ipra_pos) hBc
+    (bounded_difference _ _ _ _ _ _ hE2 (by ipra_pos) model bG) regular
+  exact cancel_lower _ k _ _ kl kv (qsub_canonical _ _) (by ipra_pos) hkl hkv
     factorLower (bound_congr (factor_value G Hp Hm C k Su St) (.eqRefl _) (.eqRefl _) bK)
 
 /-- **From a bound of the window to the two-sided bound of the untwisted root sum.**
@@ -168,18 +160,12 @@ theorem window_two_sided
     (twisted : Γ ⊢[PRAAx] bounded St Btn Btd) :
     Γ ⊢[PRAAx] bounded Su
       (twoSidedNum Bwn Bwd E1n E1d ll ld Bpn Bpd Bmn Bmd E2n E2d kl kv Bcn Bcd Btn Btd)
-      (twoSidedDen Bwd E1d ll Bpd Bmd E2d kl Bcd Btd) := by
-  have hXd : Γ ⊢[PRAAx] le one (germDen (innerDen Bwd E1d ll) Bpd Bmd) :=
-    positive_product _ _ (positive_product _ _
-      (positive_product _ _ (positive_product _ _ hBw hE1) hll) hBp) hBm
-  have hDd : Γ ⊢[PRAAx] le one
-      (differenceDen (germDen (innerDen Bwd E1d ll) Bpd Bmd) E2d Bcd kl) :=
-    positive_product _ _ (positive_product _ _ (positive_product _ _ hE2 hXd) hBc) hkl
-  have d := window_difference_bound W G Hp Hm lam C k Su St Bwn Bwd E1n E1d ll ld Bpn Bpd Bmn Bmd
-    E2n E2d kl kv Bcn Bcd hBw hE1 hll hld hBp hBm hE2 hkl hkv hBc window agree lamLower headPos
-    headNeg model factorLower regular
-  exact bound_congr (GaussianRationalLinearProduct.add_sub_right St Su hSu) (.eqRefl _) (.eqRefl _)
-    (bounded_sum _ _ _ _ _ _ hBt hDd twisted d)
+      (twoSidedDen Bwd E1d ll Bpd Bmd E2d kl Bcd Btd) :=
+  bound_congr (GaussianRationalLinearProduct.add_sub_right St Su hSu) (.eqRefl _) (.eqRefl _)
+    (bounded_sum _ _ _ _ _ _ hBt (by ipra_pos) twisted
+      (window_difference_bound W G Hp Hm lam C k Su St Bwn Bwd E1n E1d ll ld Bpn Bpd Bmn Bmd
+        E2n E2d kl kv Bcn Bcd hBw hE1 hll hld hBp hBm hE2 hkl hkv hBc window agree lamLower
+        headPos headNeg model factorLower regular))
 
 /-- **The step hypothesis in any direction.** `|Su| ≤ N/D` and `|h| ≤ A/E` give
 `re(h·Su) ≤ 0 + (A·N)/(E·D)`. -/
@@ -187,7 +173,7 @@ theorem step_of_bound (h Su N D A E : PTm n) (hD : Γ ⊢[PRAAx] le one D)
     (hE : Γ ⊢[PRAAx] le one E) (hh : Γ ⊢[PRAAx] bounded h A E)
     (hS : Γ ⊢[PRAAx] bounded Su N D) :
     Γ ⊢[PRAAx] upper (fstT (qmul h Su)) (fstT (qzero : PTm n)) (A*N) (E*D) :=
-  real_part_ceiling (qmul h Su) (A*N) (E*D) (positive_product _ _ hE hD)
+  real_part_ceiling (qmul h Su) (A*N) (E*D) (by ipra_pos)
     (bounded_product _ _ _ _ _ _ hE hD hh hS)
 
 #print axioms window_difference_bound

@@ -39,9 +39,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.VerticalDominationPower
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Analysis.Products (fact)
 open GaussianCoefficientNameBounds (bounded_radius_mono)
-open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianExponentialImaginaryAxis (imaginary fixed_of_axis imaginary_real_multiple
   imaginary_axis_modulus)
 open GaussianRationalConjugation (point)
@@ -90,22 +88,20 @@ theorem step_power_sharp (a R p K t : PTm n) (hR : Γ ⊢[PRAAx] le one R)
     (himag : Γ ⊢[PRAAx] imaginary a) :
     Γ ⊢[PRAAx] bounded (power (scalarSum (qmul a LogDerivGermOverlap.half) K) t)
       (pw (pw two p+one) t) (pw (pw two p) t) :=
-  bounded_power _ _ _ t (pw_one_le Common.one_le_two p) (step_factor_sharp a R p K hR hK ha himag)
+  bounded_power _ _ _ t (by ipra_pos) (step_factor_sharp a R p K hR hK ha himag)
 
 /-! ### `(1 + 1/S)^t` for `t ≤ S` -/
 
 /-- `(S+1)^S ≤ 3·S^S` for `1 ≤ S`. -/
 theorem euler_three (S : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
     Γ ⊢[PRAAx] le (pw (succ S) S) (num 3*pw S S) := by
-  let T := succ (LeanProofs.IPRA.PTm.pred S)
-  have e : Γ ⊢[PRAAx] S ≐ T := Common.pos_of_one_le hS
-  have atT := ExponentialBinomialSum.en_le (Γ := Γ) (LeanProofs.IPRA.PTm.pred S)
+  have e : Γ ⊢[PRAAx] S ≐ succ (LeanProofs.IPRA.PTm.pred S) := Common.pos_of_one_le hS
   have atS := le_congr (congrAp2 _ e.eqSymm (.eqRefl _))
-    (congrMul (.eqRefl (num 3)) (congrAp2 factF e.eqSymm (.eqRefl _))) atT
-  have bound : Γ ⊢[PRAAx] le (fact S*pw (succ S) S) (fact S*(num 3*pw S S)) :=
-    le_trans (ExponentialBinomialSum.eb_lower S)
-      (le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_left (pw S S) atS))
-  exact mul_le_cancel_at (LeanProofs.IPRA.AnalyticNumberTheory.Primes.fact_pos S) bound
+    (congrMul (.eqRefl (num 3)) (congrAp2 factF e.eqSymm (.eqRefl _)))
+    (ExponentialBinomialSum.en_le (Γ := Γ) (LeanProofs.IPRA.PTm.pred S))
+  exact mul_le_cancel_at (LeanProofs.IPRA.AnalyticNumberTheory.Primes.fact_pos S)
+    (le_trans (ExponentialBinomialSum.eb_lower S)
+      (le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_left (pw S S) atS)))
 
 /-- `(S+1)^t ≤ 3·S^t` for `t ≤ S`, `1 ≤ S`. -/
 theorem ratio_three (S t : PTm n) (hS : Γ ⊢[PRAAx] le one S) (ht : Γ ⊢[PRAAx] le t S) :
@@ -116,8 +112,7 @@ theorem ratio_three (S t : PTm n) (hS : Γ ⊢[PRAAx] le one S) (ht : Γ ⊢[PRA
 /-- `(S+1)^t ≤ 2·S^t` for `2·t ≤ S+1`. -/
 theorem ratio_two (S t : PTm n) (ht : Γ ⊢[PRAAx] le (two*t) (S+one)) :
     Γ ⊢[PRAAx] le (pw (S+one) t) (two*pw S t) :=
-  half_power S one t (le_add_left one S)
-    (le_congr (congrMul (.eqRefl two) (Common.mul_one_right' t)) (.eqRefl _) ht)
+  half_power S one t (le_add_left one S) (by ipra_le!)
 
 /-! ### The powers of the factor on `t ≤ 2^p` steps -/
 
@@ -126,9 +121,8 @@ theorem step_power_three (a R p K t : PTm n) (hR : Γ ⊢[PRAAx] le one R)
     (hK : Γ ⊢[PRAAx] K ≐ anchorDegree R p) (ha : Γ ⊢[PRAAx] bounded a R one)
     (himag : Γ ⊢[PRAAx] imaginary a) (ht : Γ ⊢[PRAAx] le t (pw two p)) :
     Γ ⊢[PRAAx] bounded (power (scalarSum (qmul a LogDerivGermOverlap.half) K) t) (num 3) one :=
-  let hP : Γ ⊢[PRAAx] le one (pw two p) := pw_one_le Common.one_le_two p
-  bounded_radius_mono _ _ _ (num 3) one (pw_one_le hP t) (le_refl one)
-    (le_congr (Common.mul_one_right' _) (.eqRefl _) (ratio_three (pw two p) t hP ht))
+  bounded_radius_mono _ _ _ (num 3) one (by ipra_pos) (le_refl one)
+    (le_congr (Common.mul_one_right' _) (.eqRefl _) (ratio_three (pw two p) t (by ipra_pos) ht))
     (step_power_sharp a R p K t hR hK ha himag)
 
 /-- `|E_K(a/2)^t| ≤ 2` for `2·t ≤ 2^p + 1`. -/
@@ -136,8 +130,7 @@ theorem step_power_two (a R p K t : PTm n) (hR : Γ ⊢[PRAAx] le one R)
     (hK : Γ ⊢[PRAAx] K ≐ anchorDegree R p) (ha : Γ ⊢[PRAAx] bounded a R one)
     (himag : Γ ⊢[PRAAx] imaginary a) (ht : Γ ⊢[PRAAx] le (two*t) (pw two p+one)) :
     Γ ⊢[PRAAx] bounded (power (scalarSum (qmul a LogDerivGermOverlap.half) K) t) two one :=
-  let hP : Γ ⊢[PRAAx] le one (pw two p) := pw_one_le Common.one_le_two p
-  bounded_radius_mono _ _ _ two one (pw_one_le hP t) (le_refl one)
+  bounded_radius_mono _ _ _ two one (by ipra_pos) (le_refl one)
     (le_congr (Common.mul_one_right' _) (.eqRefl _) (ratio_two (pw two p) t ht))
     (step_power_sharp a R p K t hR hK ha himag)
 

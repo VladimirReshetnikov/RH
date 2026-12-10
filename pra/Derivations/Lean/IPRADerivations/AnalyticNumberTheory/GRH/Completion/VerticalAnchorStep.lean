@@ -82,7 +82,7 @@ theorem step_power_lower_rate (κ R p t : PTm n) (hR : Γ ⊢[PRAAx] le one R)
     (himag : Γ ⊢[PRAAx] imaginary (qmul κ LogDerivGermOverlap.half)) :
     Γ ⊢[PRAAx] lower (power (stepConstant κ (anchorDegree R p)) t)
       (pw (monus (pw two p) one) t) (pw (pw two p) t) :=
-  power_lower _ _ _ t (pw_one_le Common.one_le_two p) (step_constant_lower_rate κ R p hR hκ himag)
+  power_lower _ _ _ t (by ipra_pos) (step_constant_lower_rate κ R p hR hκ himag)
 
 /-- `|st^t| ≥ (2^p − 1)^t/(2^p)^t` when `κ` is purely imaginary and `|κ| ≤ R`. -/
 theorem step_power_lower (κ R p t : PTm n) (hR : Γ ⊢[PRAAx] le one R)
@@ -95,9 +95,8 @@ theorem step_power_lower (κ R p t : PTm n) (hR : Γ ⊢[PRAAx] le one R)
 
 /-- `(2^p − 1) + 1 = 2^p`. -/
 theorem predecessor_succ (p : PTm n) :
-    Γ ⊢[PRAAx] monus (pw two p) one+one ≐ pw two p := by
-  have e := eq_add_of_le (pw_one_le (Γ := Γ) Common.one_le_two p)
-  exact (e.eqTrans (add_comm _ _)).eqSymm
+    Γ ⊢[PRAAx] monus (pw two p) one+one ≐ pw two p :=
+  ((eq_add_of_le (by ipra_pos)).eqTrans (add_comm _ _)).eqSymm
 
 /-- `(2^p)^t ≤ 3·(2^p − 1)^t` for `t + 1 ≤ 2^p`, `1 ≤ p`. -/
 theorem power_three (p t : PTm n) (hp : Γ ⊢[PRAAx] le one p)
@@ -106,10 +105,8 @@ theorem power_three (p t : PTm n) (hp : Γ ⊢[PRAAx] le one p)
   have e := predecessor_succ (Γ := Γ) p
   have h2 : Γ ⊢[PRAAx] le two (pw two p) :=
     le_congr (pw_one two) (.eqRefl _) (pw_le_pw_exp Common.one_le_two hp)
-  have hS : Γ ⊢[PRAAx] le one (monus (pw two p) one) := by ipra_le! with [h2, e]
-  have htS : Γ ⊢[PRAAx] le t (monus (pw two p) one) := by ipra_le! with [ht, e]
   exact le_congr (congrAp2 powF (.eqRefl t) e) (.eqRefl _)
-    (ratio_three (monus (pw two p) one) t hS htS)
+    (ratio_three (monus (pw two p) one) t (by ipra_le! with [h2, e]) (by ipra_le! with [ht, e]))
 
 /-- `(2^p)^t ≤ 6·(2^p − 1)^t` for `t ≤ 2^p`, `1 ≤ p`. -/
 theorem power_six (p t : PTm n) (hp : Γ ⊢[PRAAx] le one p)
@@ -120,7 +117,6 @@ theorem power_six (p t : PTm n) (hp : Γ ⊢[PRAAx] le one p)
   have h2 : Γ ⊢[PRAAx] le two (pw two p) :=
     le_congr (pw_one two) (.eqRefl _) (pw_le_pw_exp Common.one_le_two hp)
   have hS : Γ ⊢[PRAAx] le one M := by ipra_le! with [h2, e]
-  have hM : Γ ⊢[PRAAx] le (M+one) (two*M) := by ipra_le! with [hS]
   have e3 : Γ ⊢[PRAAx] le (pw (M+one) M) (num 3*pw M M) :=
     le_congr (congrAp2 powF (.eqRefl M) (succ_eq_add_one M)) (.eqRefl _) (euler_three M hS)
   have blk : Γ ⊢[PRAAx] le (pw (M+one) (M+one)) (num 6*pw M (M+one)) :=
@@ -129,28 +125,27 @@ theorem power_six (p t : PTm n) (hp : Γ ⊢[PRAAx] le one p)
       ((by ipra_ring : Γ ⊢[PRAAx] (num 3*pw M M)*(two*M) ≐ num 6*(pw M M*M)).eqTrans
         (congrMul (.eqRefl _)
           ((congrMul (.eqRefl _) (pw_one M).eqSymm).eqTrans (pw_add M M one).eqSymm)))
-      (le_mul_mono e3 hM)
-  have split := decay_split M one (M+one) t (monus (M+one) t) (num 6) hS
-    (eq_add_of_le (le_congr (.eqRefl _) e.eqSymm ht)) blk
-  exact le_congr (congrAp2 powF (.eqRefl t) e) (.eqRefl _) split
+      (le_mul_mono e3 (by ipra_le! with [hS]))
+  exact le_congr (congrAp2 powF (.eqRefl t) e) (.eqRefl _)
+    (decay_split M one (M+one) t (monus (M+one) t) (num 6) hS
+      (eq_add_of_le (le_congr (.eqRefl _) e.eqSymm ht)) blk)
 
 /-- `(2^p)^t ≤ 2·(2^p − 1)^t` for `2·t ≤ 2^p`. -/
 theorem power_two (p t : PTm n) (ht : Γ ⊢[PRAAx] le (two*t) (pw two p)) :
-    Γ ⊢[PRAAx] le (pw (pw two p) t) (two*pw (monus (pw two p) one) t) := by
-  have e := predecessor_succ (Γ := Γ) p
-  exact le_congr (congrAp2 powF (.eqRefl t) e) (.eqRefl _)
-    (ratio_two (monus (pw two p) one) t (le_congr (.eqRefl _) e.eqSymm ht))
+    Γ ⊢[PRAAx] le (pw (pw two p) t) (two*pw (monus (pw two p) one) t) :=
+  le_congr (congrAp2 powF (.eqRefl t) (predecessor_succ p)) (.eqRefl _)
+    (ratio_two (monus (pw two p) one) t
+      (le_congr (.eqRefl _) (predecessor_succ (Γ := Γ) p).eqSymm ht))
 
 /-- `1 ≤ (2^p)^t`. -/
-theorem power_den_positive (p t : PTm n) : Γ ⊢[PRAAx] le one (pw (pw two p) t) :=
-  pw_one_le (pw_one_le Common.one_le_two p) t
+theorem power_den_positive (p t : PTm n) : Γ ⊢[PRAAx] le one (pw (pw two p) t) := by ipra_pos
 
 /-- **`|st^t| ≥ 1/3`** for `t + 1 ≤ 2^p`, `1 ≤ p`, when `κ` is purely imaginary and `|κ| ≤ R`. -/
 theorem step_power_third (κ R p t : PTm n) (hR : Γ ⊢[PRAAx] le one R)
     (hκ : Γ ⊢[PRAAx] bounded κ R one) (himag : Γ ⊢[PRAAx] imaginary κ)
     (hp : Γ ⊢[PRAAx] le one p) (ht : Γ ⊢[PRAAx] le (t+one) (pw two p)) :
     Γ ⊢[PRAAx] lower (power (stepConstant κ (anchorDegree R p)) t) one (num 3) :=
-  lower_mono _ _ _ one (num 3) (power_den_positive p t) (by ipra_pos)
+  lower_mono _ _ _ one (num 3) (by ipra_pos) (by ipra_pos)
     (le_congr (one_mul _).eqSymm (mul_comm _ _) (power_three p t hp ht))
     (step_power_lower κ R p t hR hκ himag)
 
@@ -159,7 +154,7 @@ theorem step_power_sixth (κ R p t : PTm n) (hR : Γ ⊢[PRAAx] le one R)
     (hκ : Γ ⊢[PRAAx] bounded κ R one) (himag : Γ ⊢[PRAAx] imaginary κ)
     (hp : Γ ⊢[PRAAx] le one p) (ht : Γ ⊢[PRAAx] le t (pw two p)) :
     Γ ⊢[PRAAx] lower (power (stepConstant κ (anchorDegree R p)) t) one (num 6) :=
-  lower_mono _ _ _ one (num 6) (power_den_positive p t) (by ipra_pos)
+  lower_mono _ _ _ one (num 6) (by ipra_pos) (by ipra_pos)
     (le_congr (one_mul _).eqSymm (mul_comm _ _) (power_six p t hp ht))
     (step_power_lower κ R p t hR hκ himag)
 
@@ -168,7 +163,7 @@ theorem step_power_half (κ R p t : PTm n) (hR : Γ ⊢[PRAAx] le one R)
     (hκ : Γ ⊢[PRAAx] bounded κ R one) (himag : Γ ⊢[PRAAx] imaginary κ)
     (ht : Γ ⊢[PRAAx] le (two*t) (pw two p)) :
     Γ ⊢[PRAAx] lower (power (stepConstant κ (anchorDegree R p)) t) one two :=
-  lower_mono _ _ _ one two (power_den_positive p t) Common.one_le_two
+  lower_mono _ _ _ one two (by ipra_pos) (by ipra_pos)
     (le_congr (one_mul _).eqSymm (mul_comm _ _) (power_two p t ht))
     (step_power_lower κ R p t hR hκ himag)
 

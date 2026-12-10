@@ -40,8 +40,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.VerticalDominationRows
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianExponentialImaginaryAxis (imaginary subst_imaginary imaginary_congr)
-open GaussianRationalMetric (bounded subst_bounded)
+open GaussianExponentialImaginaryAxis (imaginary imaginary_congr)
+open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (bound_congr bounded_product)
 open GaussianUniformFiniteSumBound (summandsBounded subst_summandsBounded summand_bound_at)
 open AnchorGermOverlap (anchorDegree subst_anchorDegree)
@@ -62,9 +62,7 @@ ipra_subst imaginaryTerms [Syn.subst_shift, Syn.shift_subst]
 theorem imaginary_term_at (a : PTm 2) (N x i : PTm n)
     (h : Γ ⊢[PRAAx] imaginaryTerms a N x) (hi : Γ ⊢[PRAAx] lt i N) :
     Γ ⊢[PRAAx] imaginary (inst2 a i x) := by
-  have rule : Γ ⊢[PRAAx] lt i N ⟶ imaginary (inst2 a i x) := by
-    simpa [imaginaryTerms] using h.allE i
-  exact .impE rule hi
+  ipra_elim h at i with [hi] using [imaginaryTerms]
 
 /-- The arguments at the stage datum `(t, x)` are those at `x`. -/
 theorem lift_imaginary (a : PTm 2) (N t x : PTm n) (h : Γ ⊢[PRAAx] imaginaryTerms a N x) :
@@ -83,7 +81,7 @@ theorem sharp_weight_node (W a : PTm 2) (Kp : PTm 1) (i t x R p Wn Wd : PTm n)
     Γ ⊢[PRAAx] bounded (inst2 (verticalWeight W a Kp) i (pairT t x))
       (Wn*pw (pw two p+one) t) (Wd*pw (pw two p) t) :=
   bound_congr (vertical_weight_at W a Kp i t x).eqSymm (.eqRefl _) (.eqRefl _)
-    (bounded_product _ _ Wn Wd _ _ hWd (pw_one_le (pw_one_le Common.one_le_two p) t) hw
+    (bounded_product _ _ Wn Wd _ _ hWd (by ipra_pos) hw
       (step_power_sharp (inst2 a i x) R p (inst1 Kp x) t hR hK ha himag))
 
 /-- **The sharp bound of the weights at the stage `t`**:
@@ -96,8 +94,7 @@ theorem sharp_weight_rows (W a : PTm 2) (Kp : PTm 1) (N t x R p Wn Wd : PTm n)
     (imagA : Γ ⊢[PRAAx] imaginaryTerms a N x) :
     Γ ⊢[PRAAx] summandsBounded (verticalWeight W a Kp) N (pairT t x)
       (Wn*pw (pw two p+one) t) (Wd*pw (pw two p) t) := by
-  unfold summandsBounded
-  ipra_enter [hi] with [hR, hWd, hK, rowsW, rowsA, imagA] using [subst_summandsBounded, subst_pairT,
+  unfold summandsBounded; ipra_enter [hi] with [hR, hWd, hK, rowsW, rowsA, imagA] using [subst_summandsBounded, subst_pairT,
     subst_imaginaryTerms, subst_anchorDegree]
   exact sharp_weight_node W a Kp (var 0) _ _ _ _ _ _ hR hWd hK
     (summand_bound_at W _ _ _ _ (var 0) rowsW hi) (summand_bound_at a _ _ _ _ (var 0) rowsA hi)
@@ -123,8 +120,7 @@ theorem unit_weight_rows (W a : PTm 2) (Kp : PTm 1) (N t x R p Wn Wd : PTm n)
     (rowsA : Γ ⊢[PRAAx] summandsBounded a N x R one)
     (imagA : Γ ⊢[PRAAx] imaginaryTerms a N x) :
     Γ ⊢[PRAAx] summandsBounded (verticalWeight W a Kp) N (pairT t x) (Wn*num 3) Wd := by
-  unfold summandsBounded
-  ipra_enter [hi] with [hR, hWd, hK, ht, rowsW, rowsA, imagA] using [subst_summandsBounded, subst_pairT,
+  unfold summandsBounded; ipra_enter [hi] with [hR, hWd, hK, ht, rowsW, rowsA, imagA] using [subst_summandsBounded, subst_pairT,
     subst_imaginaryTerms, subst_anchorDegree, LeanProofs.IPRA.PTm.subst_num]
   exact unit_weight_node W a Kp (var 0) _ _ _ _ _ _ hR hWd hK ht
     (summand_bound_at W _ _ _ _ (var 0) rowsW hi) (summand_bound_at a _ _ _ _ (var 0) rowsA hi)
