@@ -30,14 +30,13 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length append subst_append fold subst_fold
-  fold_zero fold_succ block subst_block empty_length append_length append_left append_right_at
+  fold_zero fold_succ block empty_length append_length append_left append_right_at
   offset_lt entry_congr)
 open GaussianRationalMetric (qsub)
 open GaussianRationalSyntheticDivision (qsub_congr)
 open GaussianRationalLowerBounds (lower lower_congr)
 open JoinNoGoOrder (lower_mono)
-open TubeMarksNodes (factorsApart subst_factorsApart factor_at)
-open scoped Fm
+open TubeMarksNodes (factorsApart factor_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -47,9 +46,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem apart_congr {R R' : PTm n} (z e F : PTm n) (hR : Γ ⊢[PRAAx] R ≐ R')
     (far : Γ ⊢[PRAAx] factorsApart R z e F) : Γ ⊢[PRAAx] factorsApart R' z e F := by
   ipra_enter [hi] with [hR]
-  have hi' := lt_congr (.eqRefl _) (congrFst hR).eqSymm hi
   exact lower_congr (qsub_congr (.eqRefl _) (entry_congr hR (.eqRefl _))) (.eqRefl _) (.eqRefl _)
-    (far.allOpen.wk.impE hi')
+    (far.allOpen.wk.impE (lt_congr (.eqRefl _) (congrFst hR).eqSymm hi))
 
 /-- `factorsApart` is monotone in the distance: `e′/F′ ≤ e/F`. -/
 theorem apart_mono (R z e F e' F' : PTm n) (hF : Γ ⊢[PRAAx] le one F)
@@ -99,7 +97,6 @@ theorem fold_entry_apart (inner : PR 2) (outer x N z e F i : PTm n)
     have hi' := lt_congr (.eqRefl _)
       ((congrFst (fold_succ inner (Syn.shift outer) (Syn.shift x) (var 0))).eqTrans
         (append_length _ _)) hi1
-    have bl := (blocks.allOpen.wk.wk.wk).impE hlt
     refine .orE (lt_or_le (Syn.shift i)
       (length (fold inner (Syn.shift outer) (Syn.shift x) (var 0)))) ?_ ?_
     · exact lower_congr
@@ -112,7 +109,7 @@ theorem fold_entry_apart (inner : PR 2) (outer x N z e F i : PTm n)
           ((entry_congr (fold_succ inner (Syn.shift outer) (Syn.shift x) (var 0))
             (.eqRefl _)).eqTrans (append_right_at Prf.hyp0 hi'.wk)).eqSymm)
         (.eqRefl _) (.eqRefl _)
-        (factor_at _ _ _ _ _ bl.wk (offset_lt Prf.hyp0 hi'.wk))
+        (factor_at _ _ _ _ _ ((blocks.allOpen.wk.wk.wk).impE hlt).wk (offset_lt Prf.hyp0 hi'.wk))
 
 /-- **`factorsApart` of a concatenated family from `factorsApart` of its blocks.** -/
 theorem fold_apart (inner : PR 2) (outer x N z e F : PTm n)

@@ -63,7 +63,6 @@ open VerticalSegmentVertex (upStep downStep subst_upStep subst_downStep mirrorVe
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 
 /-- **The mesh going up**: the chart point of `a₁(x)/S(x) + (i/S(x))·√−1`, in the variables
 `(i, x)`. -/
@@ -115,8 +114,7 @@ theorem mirror_foot_at (J S a1 : PTm 1) (x : PTm n) (hS : Γ ⊢[PRAAx] le one (
 theorem room_mono (J S d Nm i : PTm n) (hi : Γ ⊢[PRAAx] le i Nm)
     (room : Γ ⊢[PRAAx] le (num 4*(Nm*Nm)+d*d+two*(d*S)) (num 4*(d*(S*anchor J)))) :
     Γ ⊢[PRAAx] le (num 4*(i*i)+d*d+two*(d*S)) (num 4*(d*(S*anchor J))) := by
-  have h2 := Common.mul_le_mul hi hi
-  ipra_le sl room + 4 * sl h2
+  ipra_le sl room + 4 * sl (Common.mul_le_mul hi hi)
 
 /-- **The position of the points of the mesh going up.** -/
 theorem vert_position (J S a1 : PTm 1) (Nm i x d : PTm n)
@@ -175,10 +173,9 @@ theorem vert_stage (J S a1 : PTm 1) (Nm i x d : PTm n)
     (hi : Γ ⊢[PRAAx] lt i Nm) :
     Γ ⊢[PRAAx] pointStage (vertPoint J S a1) (upStep (inst1 S x))
       (num 16*monus (num 8*anchor (inst1 J x)) (num 4)) (monus (num 8*anchor (inst1 J x)) (num 4))
-      i x := by
-  have pos := vert_position J S a1 Nm i x d hS ed hr room (le_of_lt hi)
-  unfold pointStage
-  exact .andI (vert_step J S a1 i x hS)
+      i x :=
+  let pos := vert_position J S a1 Nm i x d hS ed hr room (le_of_lt hi)
+  .andI (vert_step J S a1 i x hS)
     (.andI pos.andE₁ (.andI (real_inner _ _ pos.andE₂) pos.andE₂))
 
 theorem mirror_stage (J S a1 : PTm 1) (Nm i x d : PTm n)
@@ -190,10 +187,9 @@ theorem mirror_stage (J S a1 : PTm 1) (Nm i x d : PTm n)
     (hi : Γ ⊢[PRAAx] lt i Nm) :
     Γ ⊢[PRAAx] pointStage (mirrorPoint J S a1) (downStep (inst1 S x))
       (num 16*monus (num 8*anchor (inst1 J x)) (num 4)) (monus (num 8*anchor (inst1 J x)) (num 4))
-      i x := by
-  have pos := mirror_position J S a1 Nm i x d hS ed hr room (le_of_lt hi)
-  unfold pointStage
-  exact .andI (mirror_step_at J S a1 i x hS)
+      i x :=
+  let pos := mirror_position J S a1 Nm i x d hS ed hr room (le_of_lt hi)
+  .andI (mirror_step_at J S a1 i x hS)
     (.andI pos.andE₁ (.andI (real_inner _ _ pos.andE₂) pos.andE₂))
 
 /-- **The mesh going up satisfies `pointSchema`.** -/
@@ -206,8 +202,7 @@ theorem vert_schema (J S a1 : PTm 1) (Nm x d : PTm n)
     Γ ⊢[PRAAx] pointSchema (vertPoint J S a1) (upStep (inst1 S x))
       (num 16*monus (num 8*anchor (inst1 J x)) (num 4)) (monus (num 8*anchor (inst1 J x)) (num 4))
       Nm x := by
-  unfold pointSchema
-  ipra_enter [hlt] with [hS, ed, hr, room] using [subst_upStep, subst_anchor]
+  unfold pointSchema; ipra_enter [hlt] with [hS, ed, hr, room] using [subst_upStep, subst_anchor]
   exact vert_stage J S a1 _ (var 0) _ _ hS ed hr room hlt
 
 /-- **The mesh going down satisfies `pointSchema`.** -/
@@ -220,8 +215,7 @@ theorem mirror_schema (J S a1 : PTm 1) (Nm x d : PTm n)
     Γ ⊢[PRAAx] pointSchema (mirrorPoint J S a1) (downStep (inst1 S x))
       (num 16*monus (num 8*anchor (inst1 J x)) (num 4)) (monus (num 8*anchor (inst1 J x)) (num 4))
       Nm x := by
-  unfold pointSchema
-  ipra_enter [hlt] with [hS, ed, hr, room] using [subst_downStep, subst_anchor]
+  unfold pointSchema; ipra_enter [hlt] with [hS, ed, hr, room] using [subst_downStep, subst_anchor]
   exact mirror_stage J S a1 _ (var 0) _ _ hS ed hr room hlt
 
 #print axioms vert_foot

@@ -44,7 +44,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianRationalHorner (evaluate qzero positive_product)
+open GaussianRationalHorner (evaluate)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalReciprocal (bound_congr bounded_product)
 open GaussianRationalLowerBounds (lower)
@@ -71,16 +71,14 @@ theorem root_sum_bounded (C R z B M ε D : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (slope : Γ ⊢[PRAAx] bounded (deriv C z) M one)
     (close : Γ ⊢[PRAAx] distanceBounded (logValue C z) (rootSum R (length R) z) ε D) :
     Γ ⊢[PRAAx] bounded (rootSum R (length R) z) (M*B*D+ε) D :=
-  have h11 : Γ ⊢[PRAAx] le one (one*one : PTm n) :=
-    positive_product one one (le_refl one) (le_refl one)
-  have hL : Γ ⊢[PRAAx] bounded (logValue C z) (M*B) (one*one) :=
-    bounded_product _ _ M one B one (le_refl one) (le_refl one) slope
-      (GaussianRationalLowerBounds.inverse_bound (evaluate C z) one B (le_refl one) hB margin)
+  have h11 : Γ ⊢[PRAAx] le one (one*one : PTm n) := by ipra_pos
   bound_congr (.eqRefl _) (by ipra_ring) (by ipra_ring)
-    (MetricTactics.bounded_of_distance_zero (positive_product _ _ hD h11)
+    (MetricTactics.bounded_of_distance_zero (by ipra_pos)
       (GaussianReconstructionRoots.distance_triangle _ _ _ ε D (M*B) (one*one) hD h11
         (distance_symmetric _ _ ε D hD close)
-        (MetricTactics.distance_zero_of_bounded h11 hL)))
+        (MetricTactics.distance_zero_of_bounded h11
+          (bounded_product _ _ M one B one (le_refl one) (le_refl one) slope
+            (GaussianRationalLowerBounds.inverse_bound (evaluate C z) one B (le_refl one) hB margin)))))
 
 /-- **The twisted root sum from a margin of every twisted table.** -/
 theorem twisted_bound_of_margin (q d J k c B M ε D : PTm n) (hB : Γ ⊢[PRAAx] le one B)
@@ -122,9 +120,8 @@ theorem twisted_bound_scheduled (q d J k c B M : PTm n) (hq : Γ ⊢[PRAAx] le o
       (succ (count q)*(M*B*unit (succ k)+(two*B+M*(two*B*B)))) (unit (succ k)) :=
   twisted_bound_of_margin q d J k c B M (two*B+M*(two*B*B)) (unit (succ k)) hB (unit_positive _)
     margin slope (fun o =>
-      have hqd : (lt o (succ (count q)) :: Γ) ⊢[PRAAx] le one (q*d) :=
-        (positive_product _ _ hq (le_trans Common.one_le_two
-          (LeanProofs.IPRA.AnalyticNumberTheory.Mobius.prime_two hd))).wk
+      have hqd : (lt o (succ (count q)) :: Γ) ⊢[PRAAx] le one (q*d) := by
+        ipra_pos [hq.wk, (LeanProofs.IPRA.AnalyticNumberTheory.Mobius.prime_two hd).wk]
       have live : (lt o (succ (count q)) :: Γ) ⊢[PRAAx] lt (entry (table q d) o) (count (q*d)) :=
         (twist_table_live q d o hq.wk hd.wk ho.wk hc.wk Prf.hyp0).andE₁
       nonprincipal_log_derivative (q*d) (entry (table q d) o) J k c B M

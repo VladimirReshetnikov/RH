@@ -42,7 +42,7 @@ open GaussianPositiveRadiusFiniteSum (boundBy bound_congr add_bound multiply_bou
   from_representation)
 open GaussianPositiveRealArithmetic (positive)
 open GaussianRationalFiniteSum (sum)
-open GaussianRationalHorner (qzero qadd qmul)
+open GaussianRationalHorner (qzero qmul)
 open GaussianRationalMetric (bounded qsub)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalSyntheticDivision (qsub_congr)
@@ -73,45 +73,28 @@ ipra_subst rowDistances [Syn.subst_shift, Syn.shift_subst]
 theorem row_distance_at (f g m : PTm 2) (N x y z k : PTm n)
     (h : Γ ⊢[PRAAx] rowDistances f g m N x y z) (hk : Γ ⊢[PRAAx] lt k N) :
     Γ ⊢[PRAAx] boundBy (qsub (inst2 f k x) (inst2 g k y)) (inst2 m k z) := by
-  have use : Γ ⊢[PRAAx] lt k N ⟶ boundBy (qsub (inst2 f k x) (inst2 g k y)) (inst2 m k z) := by
-    simpa [rowDistances] using h.allE k
-  exact .impE use hk
-
-private def sumLaw (f g m : PTm 2) (N x y z k : PTm n) : Fm PTm n :=
-  le k N ⟶ boundBy (qsub (sum f k x) (sum g k y)) (sum m k z)
-
-@[simp] private theorem subst_sumLaw {l : ℕ} (σ : Fin n → PTm l) (f g m : PTm 2) (N x y z k : PTm n) :
-    (sumLaw f g m N x y z k).subst σ =
-      sumLaw f g m (Syn.subst σ N) (Syn.subst σ x) (Syn.subst σ y) (Syn.subst σ z) (Syn.subst σ k) := by
-  simp [sumLaw]
+  ipra_elim h at k with [hk] using [rowDistances]
 
 /-- **The distance of two finite sums is at most the sum of the comparators of the terms.** -/
 theorem sum_distance_bound (f g m : PTm 2) (N x y z : PTm n)
     (h : Γ ⊢[PRAAx] rowDistances f g m N x y z) :
     Γ ⊢[PRAAx] boundBy (qsub (sum f N x) (sum g N y)) (sum m N z) := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx]
-      rowDistances f g m (Syn.shift N) (Syn.shift x) (Syn.shift y) (Syn.shift z) := by
-    simpa [Fm.shift,Syn.shift] using h.shift
-  have all : Γ ⊢[PRAAx] .all
-      (sumLaw f g m (Syn.shift N) (Syn.shift x) (Syn.shift y) (Syn.shift z) (var 0)) := by
-    refine PRA.qfInd _ (by simp [sumLaw,boundBy,positive,RationalGaussianEmbedding.axis,
-      RationalArgmin.rationalEq,GaussianPositiveRealArithmetic.sign,GaussianRationalMetric.bounded,
-      RationalArgmin.rationalLE,Fm.QF,le_QF]) ?_ ?_
-    · simp only [subst_sumLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift]
-      exact .impI (bound_congr
-        ((GaussianCoefficientNormOrder.qsub_self qzero).eqSymm.eqTrans
-          (qsub_congr (GaussianRationalFiniteSum.sum_zero f x).eqSymm (GaussianRationalFiniteSum.sum_zero g y).eqSymm))
-        (GaussianRationalFiniteSum.sum_zero m z).eqSymm zero_bound)
-    · simp only [subst_sumLaw,Syn.subst_var,Syn.repl_zero,subst_repl_shift]
-      refine .impI (bound_congr
-        ((GaussianNameArithmetic.sum_difference _ _ _ _).eqSymm.eqTrans
-          (qsub_congr (GaussianRationalFiniteSum.sum_succ f _ _).eqSymm (GaussianRationalFiniteSum.sum_succ g _ _).eqSymm))
-        (GaussianRationalFiniteSum.sum_succ m _ _).eqSymm (add_bound _ _ _ _ ?_ ?_))
-      · exact .impE Prf.hyp1 (le_trans (le_succ_self _) Prf.hyp0)
-      · exact row_distance_at f g m _ _ _ _ _ hs.wk.wk Prf.hyp0
-  have final : Γ ⊢[PRAAx] sumLaw f g m N x y z N := by
-    simpa only [subst_sumLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE N
-  exact .impE final (le_refl N)
+  ipra_qfind_upto N with
+    (boundBy (qsub (sum f (var 0) (Syn.shift x)) (sum g (var 0) (Syn.shift y)))
+      (sum m (var 0) (Syn.shift z)))
+    (by simp [boundBy, positive, RationalGaussianEmbedding.axis, RationalArgmin.rationalEq,
+      GaussianPositiveRealArithmetic.sign, GaussianRationalMetric.bounded,
+      RationalArgmin.rationalLE, Fm.QF, le_QF])
+  · exact bound_congr
+      ((GaussianCoefficientNormOrder.qsub_self qzero).eqSymm.eqTrans
+        (qsub_congr (GaussianRationalFiniteSum.sum_zero f x).eqSymm (GaussianRationalFiniteSum.sum_zero g y).eqSymm))
+      (GaussianRationalFiniteSum.sum_zero m z).eqSymm zero_bound
+  · ipra_step [ih, hlt] with [h] using [subst_rowDistances]
+    exact bound_congr
+      ((GaussianNameArithmetic.sum_difference _ _ _ _).eqSymm.eqTrans
+        (qsub_congr (GaussianRationalFiniteSum.sum_succ f _ _).eqSymm (GaussianRationalFiniteSum.sum_succ g _ _).eqSymm))
+      (GaussianRationalFiniteSum.sum_succ m _ _).eqSymm
+      (add_bound _ _ _ _ ih (row_distance_at f g m _ _ _ _ (var 0) h hlt))
 
 #print axioms scaled_bound
 #print axioms sum_distance_bound

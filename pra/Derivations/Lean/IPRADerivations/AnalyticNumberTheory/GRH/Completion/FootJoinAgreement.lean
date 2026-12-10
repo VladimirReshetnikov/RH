@@ -54,9 +54,8 @@ theorem unit_succ (p : PTm n) : Γ ⊢[PRAAx] unit (succ p) ≐ two*unit p :=
 /-- **The agreement on the inner disk is monotone in the precision.** -/
 theorem inner_mono (F C p p' : PTm n) (hp : Γ ⊢[PRAAx] le p' p)
     (h : Γ ⊢[PRAAx] innerAgreement F C p) : Γ ⊢[PRAAx] innerAgreement F C p' := by
-  unfold innerAgreement
-  ipra_enter [hu] with [hp, h] using [subst_bounded, subst_innerAgreement, subst_radiusPoint,
-    subst_unit]
+  unfold innerAgreement; ipra_enter [hu] with [hp, h] using [subst_bounded, subst_innerAgreement,
+    subst_radiusPoint, subst_unit]
   exact bounded_radius_mono_den (unit_positive _) (pw_le_pw_exp Common.one_le_two hp)
     (inner_at _ _ _ (var 0) h hu)
 
@@ -64,9 +63,8 @@ theorem inner_mono (F C p p' : PTm n) (hp : Γ ⊢[PRAAx] le p' p)
 
 theorem inner_symm (F C p : PTm n) (h : Γ ⊢[PRAAx] innerAgreement F C p) :
     Γ ⊢[PRAAx] innerAgreement C F p := by
-  unfold innerAgreement
-  ipra_enter [hu] with [h] using [subst_bounded, subst_innerAgreement, subst_radiusPoint,
-    subst_unit]
+  unfold innerAgreement; ipra_enter [hu] with [h] using [subst_bounded, subst_innerAgreement,
+    subst_radiusPoint, subst_unit]
   exact distance_symmetric _ _ _ _ (unit_positive _) (inner_at _ _ _ (var 0) h hu)
 
 theorem inner_trans_point (F G H p u : PTm n)
@@ -76,8 +74,7 @@ theorem inner_trans_point (F G H p u : PTm n)
       (evaluate H (qmul (radiusPoint one (num 8)) u)) one (unit p) :=
   let hk := unit_positive (Γ := Γ) (succ p)
   distance_radius_mono _ _ (one+one) (unit (succ p)) one (unit p) hk (unit_positive p)
-    (le_congr (by ipra_ring : Γ ⊢[PRAAx] two*unit p ≐ (one+one)*unit p)
-      ((one_mul _).eqTrans (unit_succ p)).eqSymm (le_refl (two*unit p)))
+    (by ipra_le 0 with -natEq (unit_succ (Γ := Γ) p))
     (distance_triangle_same _ _ _ one one (unit (succ p)) hk (inner_at _ _ _ u h1 hu)
       (inner_at _ _ _ u h2 hu))
 
@@ -85,9 +82,8 @@ theorem inner_trans_point (F G H p u : PTm n)
 theorem inner_trans (F G H p : PTm n)
     (h1 : Γ ⊢[PRAAx] innerAgreement F G (succ p)) (h2 : Γ ⊢[PRAAx] innerAgreement G H (succ p)) :
     Γ ⊢[PRAAx] innerAgreement F H p := by
-  unfold innerAgreement
-  ipra_enter [hu] with [h1, h2] using [subst_bounded, subst_innerAgreement, subst_radiusPoint,
-    subst_unit]
+  unfold innerAgreement; ipra_enter [hu] with [h1, h2] using [subst_bounded, subst_innerAgreement,
+    subst_radiusPoint, subst_unit]
   exact inner_trans_point _ _ _ _ (var 0) h1 h2 hu
 
 /-- **A change of both charts**: `F'` within `2^-(p+2)` of `F`, `F` within `2^-(p+1)` of `C`, `C`
@@ -97,9 +93,8 @@ theorem inner_bridge (F' F C C' p : PTm n)
     (h : Γ ⊢[PRAAx] innerAgreement F C (succ p))
     (hC : Γ ⊢[PRAAx] innerAgreement C C' (succ (succ p))) :
     Γ ⊢[PRAAx] innerAgreement F' C' p := by
-  unfold innerAgreement
-  ipra_enter [hu] with [hF, h, hC] using [subst_bounded, subst_innerAgreement, subst_radiusPoint,
-    subst_unit]
+  unfold innerAgreement; ipra_enter [hu] with [hF, h, hC] using [subst_bounded, subst_innerAgreement,
+    subst_radiusPoint, subst_unit]
   exact three_step _ _ _ _ _ (inner_at _ _ _ (var 0) hF hu) (inner_at _ _ _ (var 0) h hu)
     (inner_at _ _ _ (var 0) hC hu)
 
@@ -109,9 +104,8 @@ theorem inner_bridge (F' F C C' p : PTm n)
 theorem inner_congr (F C p F' C' p' : PTm n) (hF : Γ ⊢[PRAAx] F ≐ F') (hC : Γ ⊢[PRAAx] C ≐ C')
     (hp : Γ ⊢[PRAAx] p ≐ p') (h : Γ ⊢[PRAAx] innerAgreement F C p) :
     Γ ⊢[PRAAx] innerAgreement F' C' p' := by
-  unfold innerAgreement
-  ipra_enter [hu] with [hF, hC, hp, h] using [subst_bounded, subst_innerAgreement,
-    subst_radiusPoint, subst_unit]
+  unfold innerAgreement; ipra_enter [hu] with [hF, hC, hp, h] using [subst_bounded,
+    subst_innerAgreement, subst_radiusPoint, subst_unit]
   exact distance_congr (evaluate_congr hF (.eqRefl _)) (evaluate_congr hC (.eqRefl _)) (.eqRefl _)
     (congrAp2 powF hp (.eqRefl two)) (inner_at _ _ _ (var 0) h hu)
 
@@ -129,17 +123,15 @@ theorem values_at (New Old ζ : PTm n) (h : Γ ⊢[PRAAx] valuesEqual New Old) :
 /-- Equal coefficient lists have the same values. -/
 theorem values_of_eq (New Old : PTm n) (h : Γ ⊢[PRAAx] New ≐ Old) :
     Γ ⊢[PRAAx] valuesEqual New Old := by
-  unfold valuesEqual
-  ipra_enter with [h]
+  unfold valuesEqual; ipra_enter with [h]
   exact evaluate_congr h (.eqRefl _)
 
 /-- **An agreement with both charts replaced by charts with the same values.** -/
 theorem inner_values (F C p F' C' : PTm n) (hF : Γ ⊢[PRAAx] valuesEqual F' F)
     (hC : Γ ⊢[PRAAx] valuesEqual C' C) (h : Γ ⊢[PRAAx] innerAgreement F C p) :
     Γ ⊢[PRAAx] innerAgreement F' C' p := by
-  unfold innerAgreement
-  ipra_enter [hu] with [hF, hC, h] using [subst_bounded, subst_valuesEqual, subst_innerAgreement,
-    subst_radiusPoint, subst_unit]
+  unfold innerAgreement; ipra_enter [hu] with [hF, hC, h] using [subst_bounded, subst_valuesEqual,
+    subst_innerAgreement, subst_radiusPoint, subst_unit]
   exact distance_congr (values_at _ _ _ hF).eqSymm (values_at _ _ _ hC).eqSymm (.eqRefl _) (.eqRefl _)
     (inner_at _ _ _ (var 0) h hu)
 

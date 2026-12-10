@@ -80,16 +80,16 @@ theorem start_point_join (Mdl Ψv Hv Av S T Hd W ε₁ ε₃ ε₄ ε₅ ε₆ B
     (far : Γ ⊢[PRAAx] distanceBounded Ψv S ε₄ D)
     (cut : Γ ⊢[PRAAx] distanceBounded S (qadd T Hd) ε₅ D)
     (window : Γ ⊢[PRAAx] distanceBounded (qmul Av T) W ε₆ D) :
-    Γ ⊢[PRAAx] distanceBounded Mdl (qadd W (qmul Av Hd)) (ε₁+BΨ*ε₃+BA*(ε₄+ε₅)+ε₆) D := by
-  have s1 := distance_symmetric _ _ _ _ hD model
-  have s2 := distance_mul_left_one hD bΨ anchor
-  have s3 := distance_congr (qmul_commutative Av Ψv) (distribute Av T Hd) (.eqRefl _) (.eqRefl _)
-    (distance_mul_left_one hD bA (distance_triangle_same _ _ _ _ _ _ hD far cut))
-  have s4 := GaussianNameArithmetic.sum_distance _ _ _ _ _ _ _ hD window
-    (distance_refl_zero (qmul Av Hd) D hD)
-  exact distance_congr (.eqRefl _) (.eqRefl _) (radius_sum _ _ _ _) (.eqRefl _)
+    Γ ⊢[PRAAx] distanceBounded Mdl (qadd W (qmul Av Hd)) (ε₁+BΨ*ε₃+BA*(ε₄+ε₅)+ε₆) D :=
+  distance_congr (.eqRefl _) (.eqRefl _) (radius_sum _ _ _ _) (.eqRefl _)
     (distance_triangle_same _ _ _ _ _ _ hD
-      (distance_triangle_same _ _ _ _ _ _ hD (distance_triangle_same _ _ _ _ _ _ hD s1 s2) s3) s4)
+      (distance_triangle_same _ _ _ _ _ _ hD
+        (distance_triangle_same _ _ _ _ _ _ hD (distance_symmetric _ _ _ _ hD model)
+          (distance_mul_left_one hD bΨ anchor))
+        (distance_congr (qmul_commutative Av Ψv) (distribute Av T Hd) (.eqRefl _) (.eqRefl _)
+          (distance_mul_left_one hD bA (distance_triangle_same _ _ _ _ _ _ hD far cut))))
+      (GaussianNameArithmetic.sum_distance _ _ _ _ _ _ _ hD window
+        (distance_refl_zero (qmul Av Hd) D hD)))
 
 /-- **The body of the starting overlap at one point**, when the anchored head is small. -/
 theorem start_point_overlap (Mdl Ψv Hv Av S T Hd W ε₁ ε₃ ε₄ ε₅ ε₆ ε₇ BΨ BA D k : PTm n)
@@ -102,13 +102,12 @@ theorem start_point_overlap (Mdl Ψv Hv Av S T Hd W ε₁ ε₃ ε₄ ε₅ ε�
     (window : Γ ⊢[PRAAx] distanceBounded (qmul Av T) W ε₆ D)
     (head : Γ ⊢[PRAAx] bounded (qmul Av Hd) ε₇ D)
     (pay : Γ ⊢[PRAAx] le ((ε₁+BΨ*ε₃+BA*(ε₄+ε₅)+ε₆+ε₇)*unit k) (one*D)) :
-    Γ ⊢[PRAAx] distanceBounded Mdl W one (unit k) := by
-  have join := start_point_join Mdl Ψv Hv Av S T Hd W ε₁ ε₃ ε₄ ε₅ ε₆ BΨ BA D hD bΨ bA model anchor far
-    cut window
-  have back : Γ ⊢[PRAAx] distanceBounded (qadd W (qmul Av Hd)) W ε₇ D :=
-    bound_congr (cancel_left W Av Hd).eqSymm (.eqRefl _) (.eqRefl _) head
-  exact distance_radius_mono _ _ _ _ _ _ hD (unit_positive k) pay
-    (distance_triangle_same _ _ _ _ _ _ hD join back)
+    Γ ⊢[PRAAx] distanceBounded Mdl W one (unit k) :=
+  distance_radius_mono _ _ _ _ _ _ hD (unit_positive k) pay
+    (distance_triangle_same _ _ _ _ _ _ hD
+      (start_point_join Mdl Ψv Hv Av S T Hd W ε₁ ε₃ ε₄ ε₅ ε₆ BΨ BA D hD bΨ bA model anchor far cut
+        window)
+      (bound_congr (cancel_left W Av Hd).eqSymm (.eqRefl _) (.eqRefl _) head))
 
 #print axioms start_point_join
 #print axioms start_point_overlap

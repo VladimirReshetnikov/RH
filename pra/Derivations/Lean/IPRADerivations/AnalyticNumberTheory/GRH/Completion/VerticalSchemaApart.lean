@@ -56,17 +56,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.VerticalSchemaApart
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.SequenceComposition (length append subst_append fold subst_fold
-  block subst_block)
+open LeanProofs.IPRA.Foundations.SequenceComposition (append subst_append)
 open GaussianCoefficientNameBounds (unit subst_unit)
 open GaussianRationalHorner (canonical evaluate)
-open GaussianRationalMetric (bounded qsub)
-open GaussianRationalSyntheticDivision (qsub_congr)
-open GaussianRationalLowerBounds (lower lower_congr)
-open JoinNoGoOrder (lower_mono)
+open GaussianRationalMetric (bounded)
+open GaussianRationalLowerBounds (lower)
 open GeneratedExponentTables (count)
 open QuarticTaylorCoefficientProgram (anchor subst_anchor)
-open TubeMarksNodes (factorsApart subst_factorsApart factor_at)
+open TubeMarksNodes (factorsApart)
 open VerticalSchemaLists (apart_congr apart_mono apart_append blocksApart fold_apart)
 open FarRightSums (ordinals levelData subst_levelData rootsF untwistedRoots untwisted_block)
 open MarginStepInduction (allBelow all_below_at)
@@ -78,16 +75,14 @@ open MarginFamilyCharacterMargin (characterTable cap_positive)
 open RealSegmentPower (floor_lower)
 open RealSegmentMargin (closeNum margin_elim)
 open RealSegmentChoice (choice_factor_positive choice_mesh_positive choice_rate choice_half_rate)
-open VerticalSegmentChoice (tall_factor_positive tall_steps)
+open VerticalSegmentChoice (tall_steps)
 open VerticalSegmentMesh (vertPoint mirrorPoint)
 open FinePositionChoice (fine_factor fine_tall_loss)
 open FinePositionMesh (fine_vert_position fine_mirror_position)
 open FinePositionApart (fine_apart_nonprincipal fine_apart_principal)
 open GridCoverSchema (subst_characterTable)
-open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 
 /-! ### The untwisted list of the model at one point -/
 
@@ -103,14 +98,13 @@ theorem untwisted_list_apart (q J k kp x a D : PTm n)
     Γ ⊢[PRAAx] factorsApart (untwistedRoots q J k) x one
       (num 32*(num 16*charCap q J)*(D * pw (charCap q J) (count q))) := by
   refine fold_apart rootsF (ordinals (count q)) (levelData q J k) (count q) x one _ ?_
-  unfold blocksApart
-  ipra_enter [ho] with [hq, hk, hx, hxb, ha, hD, low, room]
+  unfold blocksApart; ipra_enter [ho] with [hq, hk, hx, hxb, ha, hD, low, room]
     using [subst_unit, subst_anchor, subst_charCap, GeneratedExponentTables.subst_count,
       subst_characterTable, subst_ordinals, subst_levelData]
-  have h1 := fine_apart_nonprincipal (Syn.shift q) (Syn.shift J) (Syn.shift k) (Syn.shift kp)
-    (Syn.shift x) (Syn.shift a) (Syn.shift D) (var 0) hq ho hk hx hxb ha hD low room
   exact apart_congr _ _ _
-    (untwisted_block (Syn.shift q) (Syn.shift J) (Syn.shift k) (var 0) ho).eqSymm h1
+    (untwisted_block (Syn.shift q) (Syn.shift J) (Syn.shift k) (var 0) ho).eqSymm
+    (fine_apart_nonprincipal (Syn.shift q) (Syn.shift J) (Syn.shift k) (Syn.shift kp)
+      (Syn.shift x) (Syn.shift a) (Syn.shift D) (var 0) hq ho hk hx hxb ha hD low room)
 
 /-- **The entries of the untwisted list of the model are away from a point with
 `|x| ≤ anchor J − 7/16` where the product has the margin `a/D`**: distance at least
@@ -155,19 +149,17 @@ theorem fine_mesh_floor (c : PTm 2) (q J k kp a D Gn B Ek S : PTm 1) (Nm x i j t
       (inst1 a x) (inst1 D x*(two*pw two (two*(U*succ (inst1 Gn x))))) := by
   have e16 : inst1 (num 16 : PTm 1) x = num 16 := by simp [inst1]
   have e1 : inst1 (one : PTm 1) x = one := by simp [inst1]
-  have hX : Γ ⊢[PRAAx] le one
-      (pw (charCap (inst1 q x) (inst1 J x)) (succ (count (inst1 q x)))*inst1 D x*
-        pw two (two*(U*succ (inst1 Gn x)))) :=
-    Common.one_le_mul _ _ (Common.one_le_mul _ _ (pw_one_le (cap_positive _ _) _) hD) (by ipra_pos)
-  have hUX := tall_factor_positive U _ hU hX
+  have hUX : Γ ⊢[PRAAx] le one
+      (U*(pw (charCap (inst1 q x) (inst1 J x)) (succ (count (inst1 q x)))*inst1 D x*
+        pw two (two*(U*succ (inst1 Gn x))))) := by
+    ipra_pos [cap_positive (Γ := Γ) (inst1 q x) (inst1 J x)]
   have ht1 := choice_factor_positive _ t hUX (fine_factor _ t ht)
   have hS := choice_mesh_positive (inst1 Gn x) (inst1 S x) t eS ht1
   have m := margin_elim c q J k kp a D Gn S (num 16) one S (closeNum (num 16) q J B) Ek j x
     (all_below_at _ _ _ i x j below hj)
   rw [e16, e1] at m
   exact floor_lower _ _ _ _ _ _ _ _ _ j Nm t (two*(U*succ (inst1 Gn x))) (le_trans hj hi)
-    (tall_steps (inst1 Gn x) (inst1 S x) t Nm U eS hNmS) hS hD
-    (Common.one_le_mul _ _ (Common.one_le_mul _ _ hS hEk) hS)
+    (tall_steps (inst1 Gn x) (inst1 S x) t Nm U eS hNmS) hS hD (by ipra_pos)
     (choice_rate (inst1 Gn x) (inst1 S x) (inst1 Ek x) _ _ t eS ht1 hEk hEkN)
     (choice_half_rate (inst1 Gn x) (inst1 S x) (inst1 Ek x) _ _ t eS hEkN)
     (fine_tall_loss (inst1 Gn x) (inst1 S x) _ (inst1 D x) (inst1 a x) Nm t _ U eS ha hNmS ht) m
@@ -188,25 +180,21 @@ ipra_subst pathApart [Syn.subst_shift, Syn.shift_subst]
 theorem path_apart_at (Ru : PTm 1) (c : PTm 2) (e F T x j : PTm n)
     (h : Γ ⊢[PRAAx] pathApart Ru c e F T x) (hj : Γ ⊢[PRAAx] le j T) :
     Γ ⊢[PRAAx] factorsApart (inst1 Ru x) (inst2 c j x) e F := by
-  have r : Γ ⊢[PRAAx] apartAt Ru c e F j x := by
-    ipra_elim h at j with [hj] using [pathApart]
-  exact r
+  change Γ ⊢[PRAAx] apartAt Ru c e F j x; ipra_elim h at j with [hj] using [pathApart]
 
 /-- `pathApart` is monotone in the distance. -/
 theorem path_apart_mono (Ru : PTm 1) (c : PTm 2) (e F e' F' T x : PTm n)
     (hF : Γ ⊢[PRAAx] le one F) (hF' : Γ ⊢[PRAAx] le one F')
     (h : Γ ⊢[PRAAx] le (e'*F) (e*F'))
     (far : Γ ⊢[PRAAx] pathApart Ru c e F T x) : Γ ⊢[PRAAx] pathApart Ru c e' F' T x := by
-  unfold pathApart
-  ipra_enter [hj] with [hF, hF', h]
+  unfold pathApart; ipra_enter [hj] with [hF, hF', h]
   exact apart_mono _ _ _ _ _ _ hF hF' h (far.allOpen.wk.impE hj)
 
 /-- `pathApart` restricts to a shorter path. -/
 theorem path_apart_restrict (Ru : PTm 1) (c : PTm 2) (e F T T' x : PTm n)
     (hT : Γ ⊢[PRAAx] le T' T)
     (far : Γ ⊢[PRAAx] pathApart Ru c e F T x) : Γ ⊢[PRAAx] pathApart Ru c e F T' x := by
-  unfold pathApart
-  ipra_enter [hj] with [hT]
+  unfold pathApart; ipra_enter [hj] with [hT]
   exact far.allOpen.wk.impE (le_trans hj hT)
 
 /-- `32·(16·M)·(D·2·4^(U·(G+1))·M^(count q))`: the denominator of the distance of the mesh
@@ -217,8 +205,7 @@ ipra_subst sepDen [subst_charCap, GeneratedExponentTables.subst_count]
 
 theorem sep_den_positive (q J D Gn U : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
     Γ ⊢[PRAAx] le one (sepDen q J D Gn U) := by
-  unfold sepDen
-  ipra_pos [cap_positive (Γ := Γ) q J]
+  unfold sepDen; ipra_pos [cap_positive (Γ := Γ) q J]
 
 /-- One point of a mesh in the disk `|c| ≤ anchor J − 7/16`: the untwisted list of the model is at
 distance at least `1/F₀` from it. -/
@@ -256,15 +243,13 @@ theorem mesh_point_apart (c : PTm 2) (q J k kp a D Gn B Ek S : PTm 1) (Nm x i j 
       (append (untwistedRoots (inst1 q x) (inst1 J x) (inst1 k x))
         (PrincipalTaylorSplit.roots (inst1 q x) (inst1 J x) (inst1 kp x)))
       (inst2 c j x) one (sepDen (inst1 q x) (inst1 J x) (inst1 D x) (inst1 Gn x) U) := by
-  have low := fine_mesh_floor c q J k kp a D Gn B Ek S Nm x i j t U hj hi hD hEk ha hU eS ht hNmS
-    hEkN below
   have hroom : Γ ⊢[PRAAx] le
       (two*(inst1 D x*(two*pw two (two*(U*succ (inst1 Gn x))))*
         pw (charCap (inst1 q x) (inst1 J x)) (count (inst1 q x)))) (inst1 Ek x) := by
     ipra_le 2 * sl hBfloor + sl small
-  unfold sepDen
   exact model_list_apart (inst1 q x) (inst1 J x) (inst1 k x) (inst1 kp x) (inst2 c j x) (inst1 a x)
-    (inst1 D x*(two*pw two (two*(U*succ (inst1 Gn x))))) hq hk hsp hc hcb ha (by ipra_pos) low
+    (inst1 D x*(two*pw two (two*(U*succ (inst1 Gn x))))) hq hk hsp hc hcb ha (by ipra_pos)
+    (fine_mesh_floor c q J k kp a D Gn B Ek S Nm x i j t U hj hi hD hEk ha hU eS ht hNmS hEkN below)
     (le_trans hroom hEk1) (le_trans hroom hEk2)
 
 /-- **The centres `j ≤ i` of the path along the mesh going up are at distance at least `1/F₀`
@@ -305,19 +290,17 @@ theorem vert_path_apart (Ru q J k kp a D Gn B Ek S a1 : PTm 1) (Nm x i t U d : P
       (closedDen D (transferDen S Ek S) S) i x) :
     Γ ⊢[PRAAx] pathApart Ru (vertPoint J S a1) one
       (sepDen (inst1 q x) (inst1 J x) (inst1 D x) (inst1 Gn x) U) i x := by
-  unfold pathApart
-  ipra_enter [hj] with [hi, hq, hk, hsp, hD, hEk, ha, hU, eS, ht, hNmS, hS, ed, hr, hUJ, hEk1,
-    hEk2, hBfloor, small, hEkN, eRu, below]
+  unfold pathApart; ipra_enter [hj] with [hi, hq, hk, hsp, hD, hEk, ha, hU, eS, ht, hNmS, hS, ed,
+    hr, hUJ, hEk1, hEk2, hBfloor, small, hEkN, eRu, below]
     using [subst_unit, subst_anchor, PrincipalTaylorSplit.subst_status, subst_charCap,
       GeneratedExponentTables.subst_count, PrincipalTaylorSplit.subst_roots,
       RealSegmentMargin.subst_untwistedRoots, subst_append]
   have pos := fine_vert_position J S a1 (Syn.shift Nm) (var 0) (Syn.shift x) (Syn.shift d)
     (Syn.shift U) hS ed hr hNmS hUJ (le_trans hj hi)
-  have h1 := mesh_point_apart (vertPoint J S a1) q J k kp a D Gn B Ek S (Syn.shift Nm) (Syn.shift x)
-    (Syn.shift i) (var 0) (Syn.shift t) (Syn.shift U) hj hi hq hk hsp hD hEk ha hU eS ht hNmS hEk1
-    hEk2 hBfloor small hEkN pos.andE₁ pos.andE₂ below
-  unfold apartAt
-  exact apart_congr _ _ _ eRu.eqSymm h1
+  exact apart_congr _ _ _ eRu.eqSymm
+    (mesh_point_apart (vertPoint J S a1) q J k kp a D Gn B Ek S (Syn.shift Nm) (Syn.shift x)
+      (Syn.shift i) (var 0) (Syn.shift t) (Syn.shift U) hj hi hq hk hsp hD hEk ha hU eS ht hNmS hEk1
+      hEk2 hBfloor small hEkN pos.andE₁ pos.andE₂ below)
 
 /-- **The same on the mesh going down.** -/
 theorem mirror_path_apart (Ru q J k kp a D Gn B Ek S a1 : PTm 1) (Nm x i t U d : PTm n)
@@ -356,19 +339,17 @@ theorem mirror_path_apart (Ru q J k kp a D Gn B Ek S a1 : PTm 1) (Nm x i t U d :
       (closedDen D (transferDen S Ek S) S) i x) :
     Γ ⊢[PRAAx] pathApart Ru (mirrorPoint J S a1) one
       (sepDen (inst1 q x) (inst1 J x) (inst1 D x) (inst1 Gn x) U) i x := by
-  unfold pathApart
-  ipra_enter [hj] with [hi, hq, hk, hsp, hD, hEk, ha, hU, eS, ht, hNmS, hS, ed, hr, hUJ, hEk1,
-    hEk2, hBfloor, small, hEkN, eRu, below]
+  unfold pathApart; ipra_enter [hj] with [hi, hq, hk, hsp, hD, hEk, ha, hU, eS, ht, hNmS, hS, ed,
+    hr, hUJ, hEk1, hEk2, hBfloor, small, hEkN, eRu, below]
     using [subst_unit, subst_anchor, PrincipalTaylorSplit.subst_status, subst_charCap,
       GeneratedExponentTables.subst_count, PrincipalTaylorSplit.subst_roots,
       RealSegmentMargin.subst_untwistedRoots, subst_append]
   have pos := fine_mirror_position J S a1 (Syn.shift Nm) (var 0) (Syn.shift x) (Syn.shift d)
     (Syn.shift U) hS ed hr hNmS hUJ (le_trans hj hi)
-  have h1 := mesh_point_apart (mirrorPoint J S a1) q J k kp a D Gn B Ek S (Syn.shift Nm)
-    (Syn.shift x) (Syn.shift i) (var 0) (Syn.shift t) (Syn.shift U) hj hi hq hk hsp hD hEk ha hU eS
-    ht hNmS hEk1 hEk2 hBfloor small hEkN pos.andE₁ pos.andE₂ below
-  unfold apartAt
-  exact apart_congr _ _ _ eRu.eqSymm h1
+  exact apart_congr _ _ _ eRu.eqSymm
+    (mesh_point_apart (mirrorPoint J S a1) q J k kp a D Gn B Ek S (Syn.shift Nm)
+      (Syn.shift x) (Syn.shift i) (var 0) (Syn.shift t) (Syn.shift U) hj hi hq hk hsp hD hEk ha hU eS
+      ht hNmS hEk1 hEk2 hBfloor small hEkN pos.andE₁ pos.andE₂ below)
 
 #print axioms untwisted_list_apart
 #print axioms model_list_apart

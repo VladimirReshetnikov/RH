@@ -56,17 +56,14 @@ range.** -/
 theorem column_equal (w' a' w a : PTm 2) (j N x y : PTm n)
     (hw : Γ ⊢[PRAAx] termsEqual w' w N x y) (ha : Γ ⊢[PRAAx] termsEqual a' a N x y) :
     Γ ⊢[PRAAx] column (matrix w' a') j N x ≐ column (matrix w a) j N y := by
-  have terms : Γ ⊢[PRAAx] termsEqual (columnBody (matrix w' a')) (columnBody (matrix w a)) N
-      (pairT j x) (pairT j y) := by
-    unfold termsEqual
-    ipra_enter [hi] with [hw, ha] using [subst_termsEqual, subst_pairT]
-    refine (congrInst3 (matrix w' a') (.eqRefl (var 0 : PTm (n+1))) (fst_pair _ _)
-      (snd_pair _ _)).eqTrans (.eqTrans ?_ (congrInst3 (matrix w a) (.eqRefl (var 0 : PTm (n+1)))
-        (fst_pair _ _) (snd_pair _ _)).eqSymm)
-    rw [matrix_at, matrix_at]
-    exact entry_equal w' a' w a (var 0 : PTm (n+1)) _ _ _ (term_equal_at _ _ _ _ _ (var 0) hw hi)
-      (term_equal_at _ _ _ _ _ (var 0) ha hi)
-  exact GaussianRationalFiniteSum.sum_congr_bounded _ _ N _ _ terms
+  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ N _ _ ?_
+  unfold termsEqual; ipra_enter [hi] with [hw, ha] using [subst_termsEqual, subst_pairT]
+  refine (congrInst3 (matrix w' a') (.eqRefl (var 0 : PTm (n+1))) (fst_pair _ _)
+    (snd_pair _ _)).eqTrans (.eqTrans ?_ (congrInst3 (matrix w a) (.eqRefl (var 0 : PTm (n+1)))
+      (fst_pair _ _) (snd_pair _ _)).eqSymm)
+  rw [matrix_at, matrix_at]
+  exact entry_equal w' a' w a (var 0 : PTm (n+1)) _ _ _ (term_equal_at _ _ _ _ _ (var 0) hw hi)
+    (term_equal_at _ _ _ _ _ (var 0) ha hi)
 
 /-- The body of the buffer at the index `j`: the moment of the exponent `d ∸ j`. -/
 theorem body_at (weight argument : PTm 2) (d N x j : PTm n) :
@@ -83,10 +80,8 @@ coefficient buffer.** -/
 theorem buffer_equal (w' a' w a : PTm 2) (d N x y : PTm n)
     (hw : Γ ⊢[PRAAx] termsEqual w' w N x y) (ha : Γ ⊢[PRAAx] termsEqual a' a N x y) :
     Γ ⊢[PRAAx] buffer w' a' d N x ≐ buffer w a d N y := by
-  unfold buffer
-  refine sequence_equal _ _ _ _ _ ?_
-  unfold agree
-  ipra_enter [_hj] with [hw, ha] using [subst_termsEqual, subst_data]
+  unfold buffer; refine sequence_equal _ _ _ _ _ ?_
+  unfold agree; ipra_enter [_hj] with [hw, ha] using [subst_termsEqual, subst_data]
   exact (body_at w' a' _ _ _ (var 0)).eqTrans
     ((column_equal w' a' w a _ _ _ _ hw ha).eqTrans (body_at w a _ _ _ (var 0)).eqSymm)
 

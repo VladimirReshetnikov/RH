@@ -53,7 +53,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open RationalValueBounds (upper upper_congr upper_triangle upper_of_radius)
 open RationalArithmetic (represents)
-open GaussianRationalHorner (qzero qadd qmul positive_product)
+open GaussianRationalHorner (qzero qadd qmul)
 open GaussianRationalMetric (qsub qnegative bounded distanceBounded)
 open GaussianRationalReciprocal (bound_congr bounded_sum)
 open GaussianRationalLowerBounds (lower)
@@ -61,7 +61,6 @@ open GaussianPositiveRealArithmetic (sign positive)
 open RealClusterSign (real_part_ceiling)
 open RealClusterTest (axis_real_lower axis_product_real)
 open PositivityBoundOrder (upper_of_sign upper_add_nonneg upper_divide upper_move upper_scale)
-open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -117,16 +116,12 @@ theorem positivity_upper
     upper_congr (.eqRefl _) (RationalGaussianRealPart.real_add _ Hp).eqSymm (.eqRefl _) (.eqRefl _)
       (upper_add_nonneg _ _ headPos)
   -- the model, the regular part and the negative half
-  have h2c : Γ ⊢[PRAAx] le one (E2d*Bcd) := positive_product _ _ hE2 hBc
-  have hβ : Γ ⊢[PRAAx] le one (E2d*Bcd*Bmd) := positive_product _ _ h2c hBm
-  have b3 : Γ ⊢[PRAAx] bounded
-      (qadd (qadd (qsub G (qsub C (qmul k (qsub Su St)))) C) Hm)
-      ((E2n*Bcd+Bcn*E2d)*Bmd+Bmn*(E2d*Bcd)) (E2d*Bcd*Bmd) :=
-    bounded_sum _ _ _ _ _ _ h2c hBm (bounded_sum _ _ _ _ _ _ hE2 hBc model regular) headNeg
-  have d3 : Γ ⊢[PRAAx] distanceBounded (qadd (qsub G (qsub Hp Hm)) Hp) (qmul k (qsub St Su))
-      ((E2n*Bcd+Bcn*E2d)*Bmd+Bmn*(E2d*Bcd)) (E2d*Bcd*Bmd) :=
-    bound_congr (rearrange G Hp Hm C k Su St) (.eqRefl _) (.eqRefl _) b3
-  have u3 := upper_of_radius _ _ _ _ (GaussianCoordinateRadius.coordinates _ _ _ _ hβ d3).andE₁
+  have hβ : Γ ⊢[PRAAx] le one (E2d*Bcd*Bmd) := by ipra_pos
+  have u3 := upper_of_radius _ _ _ _
+    (GaussianCoordinateRadius.coordinates _ _ _ _ hβ
+      (bound_congr (rearrange G Hp Hm C k Su St) (.eqRefl _) (.eqRefl _)
+        (bounded_sum _ _ _ _ _ _ (by ipra_pos) hBm
+          (bounded_sum _ _ _ _ _ _ hE2 hBc model regular) headNeg))).andE₁
   -- the chain, and the division by the factor
   have u : Γ ⊢[PRAAx] upper (fstT (qzero : PTm n))
       (RationalArithmetic.multiply (fstT (qsub St Su)) (fstT k))
@@ -134,10 +129,10 @@ theorem positivity_upper
       (E1d*ll*(E2d*Bcd*Bmd)) :=
     upper_congr (.eqRefl _) (axis_product_real k _ factorPos.andE₁) (by ipra_ring) (by ipra_ring)
       (upper_triangle _ _ _ _ _ _ _ (upper_triangle _ _ _ _ _ _ _ u1 u2) u3)
-  have v := upper_divide _ _ _ _ _ kl kv hz hkl factorPos.andE₂
-    (axis_real_lower k kl kv hkv factorPos factorLower) u
   exact upper_move _ _ _ _ _ hz
-    (upper_congr (.eqRefl _) (real_sub St Su) (.eqRefl _) (.eqRefl _) v)
+    (upper_congr (.eqRefl _) (real_sub St Su) (.eqRefl _) (.eqRefl _)
+      (upper_divide _ _ _ _ _ kl kv hz hkl factorPos.andE₂
+        (axis_real_lower k kl kv hkv factorPos factorLower) u))
 
 /-- **The step hypothesis from a ceiling of the real part.** `re Su ≤ 0 + N/D` and a nonnegative
 real step `h` with `|h| ≤ A/E` give `re(h·Su) ≤ 0 + (N·A)/(D·E)`. -/
