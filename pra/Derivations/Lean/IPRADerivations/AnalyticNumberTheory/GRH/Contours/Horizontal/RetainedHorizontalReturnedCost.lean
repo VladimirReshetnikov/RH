@@ -3,6 +3,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHori
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHorizontalCostDiskMask
 import IPRADerivations.Analysis.Names.Arithmetic.GaussianNameReciprocal
 import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.PolynomialFactors.GaussianRationalLinearProduct
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianRationalRowBudgetSum
 
 /-! Rounded pole costs on the literal horizontal returned-root rows. -/
 
@@ -106,32 +107,17 @@ sum of natural costs. -/
 theorem sum_cost_bound (f c : PTm 2) (M x z K D : PTm n)
     (hD : Γ ⊢[PRAAx] le one D) (terms : Γ ⊢[PRAAx] termBounds f c M x z K D) :
     Γ ⊢[PRAAx] bounded (sum f M x) (K*ap2 (sumF c) M z) D := by
-  let sh (u : PTm n) := Syn.shift u
-  let P := bounded (sum f (var 0) (sh x)) (sh K*ap2 (sumF c) (var 0) (sh z)) (sh D)
-  have atM : Γ ⊢[PRAAx] P.subst (Syn.inst M) := by
-    refine qfIndUpTo M (by dsimp only [P,bounded,RationalArgmin.rationalLE]; trivial) ?_ ?_
-    · have zeroRadius : Γ ⊢[PRAAx] bounded qzero zero D :=
-        (distance_zero_iff _ _ _ hD).iffMp (distance_refl_zero _ _ hD)
-      have budget : Γ ⊢[PRAAx] K*ap2 (sumF c) zero z ≐ zero :=
-        (congrMul (.eqRefl K) (LeanProofs.IPRA.sum_zero c z)).eqTrans (mul_zero K)
-      simpa only [P,sh,subst_bounded,subst_sum,PTm.subst_mul,subst_ap2,
-        Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using
-        bound_congr (GaussianRationalFiniteSum.sum_zero f x).eqSymm budget.eqSymm (.eqRefl D) zeroRadius
-    · simp only [P,sh,subst_bounded,subst_sum,PTm.subst_mul,subst_ap2,
-        Syn.subst_var,Syn.repl_zero,subst_repl_shift]
-      refine .impI ?_
-      let i : PTm (n+1) := var 0
-      let Δ := lt i (sh M) :: P :: Γ.map Fm.shift
-      have term : Δ ⊢[PRAAx] bounded (inst2 f i (sh x)) (sh K*inst2 c i (sh z)) (sh D) :=
-        .impE terms.allOpen.wk.wk Prf.hyp0
-      have radius : Δ ⊢[PRAAx] sh K*ap2 (sumF c) (succ i) (sh z) ≐
-          sh K*ap2 (sumF c) i (sh z)+sh K*inst2 c i (sh z) :=
-        (congrMul (.eqRefl (sh K)) (sum_succ' c i (sh z))).eqTrans
-        (mul_add (sh K) (ap2 (sumF c) i (sh z)) (inst2 c i (sh z)))
-      exact bound_congr (GaussianRationalFiniteSum.sum_succ f i (sh x)).eqSymm radius.eqSymm (.eqRefl _)
-        (bounded_sum_same _ _ _ _ _ (Order.shift_one_le hD).wk.wk Prf.hyp1 term)
-  simpa only [P,sh,subst_bounded,subst_sum,PTm.subst_mul,subst_ap2,
-    Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using atM
+  have rows : Γ ⊢[PRAAx] GaussianRationalRowBudgetSum.rowBounds f (qzero : PTm 2) c M x z z K D := by
+    refine .allI (.impI ?_)
+    have h0 : inst2 (qzero : PTm 2) (var 0) (Syn.shift z) = qzero := by
+      simp [inst2, GaussianRationalHorner.subst_qzero]
+    rw [h0]
+    exact GaussianRationalDistanceOrder.distance_congr (.eqRefl _) (.eqRefl _) (mul_comm _ _) (.eqRefl _)
+      ((distance_zero_iff _ _ _ (Order.shift_one_le hD).wk).iffMpr (terms.allOpen.wk.impE Prf.hyp0))
+  exact (distance_zero_iff _ _ _ hD).iffMp
+    (GaussianRationalDistanceOrder.distance_congr (.eqRefl _) (GaussianRationalFubini.zero_body_sum M z)
+      (mul_comm _ _) (.eqRefl _)
+      (GaussianRationalRowBudgetSum.total_error f (qzero : PTm 2) c M x z z K D hD rows))
 
 private def columnCostData (V r W G : PTm n) : PTm n :=
   pairT (pairT V r) (pairT W G)

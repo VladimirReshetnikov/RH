@@ -47,6 +47,7 @@ open FinitePolePilotDisk (innerAgreement)
 open FinitePolePilotTail (positive_terms_mono)
 open WideCapAssembly (wideGermInputs)
 open ChartRecentringGuard (constantCap capAt noSlack lengthSum)
+open ChartRecentringAssembly (constantNextHorizon constantStartHorizon)
 open ChartRecentringCoefficients (coefficientRecentring coefficient_pole_contradiction)
 open KernelNodesReduction (nodeKernelRecentring argumentsAgree momentCaps coefficients_of_nodes)
 
@@ -59,36 +60,36 @@ theorem node_pole_contradiction (g : Grid) (phase : PTm 2) (c : PTm 1) (G : PTm 
     (T P x B L : PTm n) (φ : Fm PTm n)
     (density : Γ ⊢[PRAAx] onSchedule T
       (densityInputs g (windowProgram g (constantCap c)) (demand (constantCap c) noSlack) (var 0)
-        (horizon (demand (constantCap c) noSlack) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x)))
+        (constantNextHorizon c T P x) (Syn.shift x)))
     (germs : Γ ⊢[PRAAx] onSchedule T
-      (wideGermInputs G (constantCap c) (demand (constantCap c) noSlack) (var 0) (horizon (demand (constantCap c) noSlack) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x)))
+      (wideGermInputs G (constantCap c) (demand (constantCap c) noSlack) (var 0) (constantNextHorizon c T P x) (Syn.shift x)))
     (guards : Γ ⊢[PRAAx] onSchedule T
-      (gridGuards g (num 32*tail (constantCap c) (var 0) (horizon (demand (constantCap c) noSlack) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x)) (var 0) (Syn.shift x)))
+      (gridGuards g (num 32*tail (constantCap c) (var 0) (constantNextHorizon c T P x) (Syn.shift x)) (var 0) (Syn.shift x)))
     (nodes : Γ ⊢[PRAAx] onSchedule T
       (nodeKernelRecentring (weightBody g) (argumentBody g)
-        (inst3 (windowProgram g (constantCap c)) (succ (var 0)) (horizon (demand (constantCap c) noSlack) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x))
-        (inst3 degreeProgram (var 0) (ap3 (demand (constantCap c) noSlack) (var 0) (horizon (demand (constantCap c) noSlack) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x)) (Syn.shift x))
-        (inst3 degreeProgram (succ (var 0)) (horizon (demand (constantCap c) noSlack) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x))
+        (inst3 (windowProgram g (constantCap c)) (succ (var 0)) (constantNextHorizon c T P x) (Syn.shift x))
+        (inst3 degreeProgram (var 0) (ap3 (demand (constantCap c) noSlack) (var 0) (constantNextHorizon c T P x) (Syn.shift x)) (Syn.shift x))
+        (inst3 degreeProgram (succ (var 0)) (constantNextHorizon c T P x) (Syn.shift x))
         (pairT (var 0) (Syn.shift x)) (pairT (succ (var 0)) (Syn.shift x))
-        (succ ((horizon (demand (constantCap c) noSlack) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x))+two)+succ (inst3 degreeProgram (succ (var 0)) (horizon (demand (constantCap c) noSlack) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x))+Syn.shift L)))
+        (succ ((constantNextHorizon c T P x)+two)+succ (inst3 degreeProgram (succ (var 0)) (constantNextHorizon c T P x) (Syn.shift x))+Syn.shift L)))
     (agree : Γ ⊢[PRAAx] onSchedule T
       (argumentsAgree (argumentBody g)
-        (inst3 (windowProgram g (constantCap c)) (succ (var 0)) (horizon (demand (constantCap c) noSlack) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x))
+        (inst3 (windowProgram g (constantCap c)) (succ (var 0)) (constantNextHorizon c T P x) (Syn.shift x))
         (pairT (var 0) (Syn.shift x)) (pairT (succ (var 0)) (Syn.shift x))))
     (caps : Γ ⊢[PRAAx] onSchedule T
       (momentCaps (weightBody g) (argumentBody g)
-        (inst3 (windowProgram g (constantCap c)) (succ (var 0)) (horizon (demand (constantCap c) noSlack) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x))
-        (inst3 degreeProgram (succ (var 0)) (horizon (demand (constantCap c) noSlack) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x))
+        (inst3 (windowProgram g (constantCap c)) (succ (var 0)) (constantNextHorizon c T P x) (Syn.shift x))
+        (inst3 degreeProgram (succ (var 0)) (constantNextHorizon c T P x) (Syn.shift x))
         (pairT (var 0) (Syn.shift x)) (Syn.shift L)))
-    (hC₀ : Γ ⊢[PRAAx] length (inst3 G zero (horizon (demand (constantCap c) noSlack) T P zero x) x) ≐
-      succ (inst3 degreeProgram zero (horizon (demand (constantCap c) noSlack) T P zero x) x))
+    (hC₀ : Γ ⊢[PRAAx] length (inst3 G zero (constantStartHorizon c T P x) x) ≐
+      succ (inst3 degreeProgram zero (constantStartHorizon c T P x) x))
     (initial : Γ ⊢[PRAAx] innerAgreement
       (buffer (weightBody g) (argumentBody g)
-        (inst3 degreeProgram zero (horizon (demand (constantCap c) noSlack) T P zero x) x)
-        (inst3 (windowProgram g (constantCap c)) zero (horizon (demand (constantCap c) noSlack) T P zero x) x)
+        (inst3 degreeProgram zero (constantStartHorizon c T P x) x)
+        (inst3 (windowProgram g (constantCap c)) zero (constantStartHorizon c T P x) x)
         (pairT zero x))
-      (inst3 G zero (horizon (demand (constantCap c) noSlack) T P zero x) x)
-      (horizon (demand (constantCap c) noSlack) T P zero x))
+      (inst3 G zero (constantStartHorizon c T P x) x)
+      (constantStartHorizon c T P x))
     (hs : Γ ⊢[PRAAx] sourceReady g (pairT T x))
     (hn : Γ ⊢[PRAAx] nearRows g (inst3 (windowProgram g (constantCap c)) T P x) (pairT T x))
     (hC : Γ ⊢[PRAAx] length (inst3 G T P x) ≐ succ (inst3 degreeProgram T P x))
@@ -106,7 +107,7 @@ theorem node_pole_contradiction (g : Grid) (phase : PTm 2) (c : PTm 1) (G : PTm 
     have dens := density.allOpen.wk.impE Prf.hyp0
     have pos := positive_grid g _ _ dens.andE₁ dens.andE₂
     have hMN := window_guard (Γ := lt (var 0) (Syn.shift T) :: Γ.map Fm.shift) g (constantCap c) noSlack (var 0)
-      (horizon (demand (constantCap c) noSlack) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x)
+      (constantNextHorizon c T P x) (Syn.shift x)
     exact coefficients_of_nodes _ _ _ _ _ _ _ _ _ (positive_terms_mono _ _ _ _ hMN pos.andE₁)
       (positive_terms_mono _ _ _ _ hMN pos.andE₂) (agree.allOpen.wk.impE Prf.hyp0) (caps.allOpen.wk.impE Prf.hyp0)
       (nodes.allOpen.wk.impE Prf.hyp0)))) hC₀ initial hs hn hC hcan germ final hc witness

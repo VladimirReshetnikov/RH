@@ -1,4 +1,5 @@
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalBlockSums
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalZeroTail
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingSelectedSpecialization
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingPolynomialProduct
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingMinorAction
@@ -133,25 +134,12 @@ private theorem row_at_horizon (F i : PTm n) :
   simpa [Syn.shift] using (row_entry fillingTerm (Syn.shift i) (var 0) (Syn.shift F)).eqTrans
     (term_inside (Syn.shift F) (Syn.shift i) (var 0) Prf.hyp0)
 
-private def tailLaw (F i N k : PTm n) : Fm PTm n :=
-  row fillingTerm i (N+k) F ≐ row fillingTerm i N F
-
-ipra_subst tailLaw [subst_row, PTm.subst_add]
-
 private theorem padded_row (F i M : PTm n) (hM : Γ ⊢[PRAAx] le (columnHorizon (entry F i)) M) :
     Γ ⊢[PRAAx] row fillingTerm i M F ≐ row fillingTerm i (columnHorizon (entry F i)) F := by
-  have all : Γ ⊢[PRAAx] .all
-      (tailLaw (Syn.shift F) (Syn.shift i) (columnHorizon (entry (Syn.shift F) (Syn.shift i))) (var 0)) := by
-    ipra_qfind [subst_tailLaw, subst_columnHorizon, subst_entry]
-    · exact LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum.sum_index_congr _ (add_zero _) (.eqRefl _)
-    · exact (LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum.sum_index_congr _ (add_succ _ _) (.eqRefl _)).eqTrans
-        ((row_succ _ _ _ _).eqTrans ((qadd_congr Prf.hyp0 (term_outside _ _ _ (le_add_right _ _))).eqTrans
-          (qadd_zero_right _ (sum_canonical _ _ _))))
-  have value : Γ ⊢[PRAAx] tailLaw F i (columnHorizon (entry F i)) (monus M (columnHorizon (entry F i))) := by
-    ipra_simpa_inst [subst_tailLaw, subst_columnHorizon, subst_entry] using
-      all.allE (monus M (columnHorizon (entry F i)))
-  exact (LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum.sum_index_congr _ (eq_add_of_le hM) (.eqRefl _)).eqTrans
-    value
+  refine RetainedGaussianZeroTail.sum_without_zero_tail _ _ M (pairT i F) hM ?_
+  unfold RetainedGaussianZeroTail.zeroTail
+  ipra_enter [hlt, hge] using [subst_pairT, subst_columnHorizon, subst_entry]
+  exact (congrInst3 fillingTerm (fst_pair _ _) (.eqRefl _) (snd_pair _ _)).eqTrans (term_outside _ _ (var 0) hge)
 
 private def retained (c u : PTm n) : PTm n :=
   sg (monus (columnHorizon c) u) * increasingWordBit (dimension c) (height c) u

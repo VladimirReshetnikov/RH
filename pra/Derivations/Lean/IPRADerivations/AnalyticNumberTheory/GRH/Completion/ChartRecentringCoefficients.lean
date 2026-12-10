@@ -81,7 +81,7 @@ open WideCapAssembly (wideGermInputs)
 open ChartRecentringExpansion (tail_term_congr)
 open ChartRecentringHead (headValue kernelRecentring subst_headValue subst_kernelRecentring)
 open ChartRecentringGuard (constantCap capAt noSlack lengthSum)
-open ChartRecentringAssembly (chart_pole_contradiction)
+open ChartRecentringAssembly (chart_pole_contradiction constantNextHorizon constantStartHorizon)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -186,27 +186,27 @@ theorem coefficient_pole_contradiction (g : Grid) (phase : PTm 2) (c : PTm 1) (G
     (T P x B : PTm n) (φ : Fm PTm n)
     (density : Γ ⊢[PRAAx] onSchedule T
       (densityInputs g (windowProgram g (constantCap c)) (demand (constantCap c) noSlack) (var 0)
-        (horizon (demand (constantCap c) noSlack) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x)))
+        (constantNextHorizon c T P x) (Syn.shift x)))
     (germs : Γ ⊢[PRAAx] onSchedule T
-      (wideGermInputs G (constantCap c) (demand (constantCap c) noSlack) (var 0) (horizon (demand (constantCap c) noSlack) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x)))
+      (wideGermInputs G (constantCap c) (demand (constantCap c) noSlack) (var 0) (constantNextHorizon c T P x) (Syn.shift x)))
     (guards : Γ ⊢[PRAAx] onSchedule T
-      (gridGuards g (num 32*tail (constantCap c) (var 0) (horizon (demand (constantCap c) noSlack) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x)) (var 0) (Syn.shift x)))
+      (gridGuards g (num 32*tail (constantCap c) (var 0) (constantNextHorizon c T P x) (Syn.shift x)) (var 0) (Syn.shift x)))
     (coefficients : Γ ⊢[PRAAx] onSchedule T
       (coefficientRecentring (weightBody g) (argumentBody g)
-        (inst3 (windowProgram g (constantCap c)) (succ (var 0)) (horizon (demand (constantCap c) noSlack) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x))
-        (inst3 degreeProgram (var 0) (ap3 (demand (constantCap c) noSlack) (var 0) (horizon (demand (constantCap c) noSlack) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x)) (Syn.shift x))
-        (inst3 degreeProgram (succ (var 0)) (horizon (demand (constantCap c) noSlack) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x))
+        (inst3 (windowProgram g (constantCap c)) (succ (var 0)) (constantNextHorizon c T P x) (Syn.shift x))
+        (inst3 degreeProgram (var 0) (ap3 (demand (constantCap c) noSlack) (var 0) (constantNextHorizon c T P x) (Syn.shift x)) (Syn.shift x))
+        (inst3 degreeProgram (succ (var 0)) (constantNextHorizon c T P x) (Syn.shift x))
         (pairT (var 0) (Syn.shift x)) (pairT (succ (var 0)) (Syn.shift x))
-        (succ ((horizon (demand (constantCap c) noSlack) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x))+two)+succ (inst3 degreeProgram (succ (var 0)) (horizon (demand (constantCap c) noSlack) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x)))))
-    (hC₀ : Γ ⊢[PRAAx] length (inst3 G zero (horizon (demand (constantCap c) noSlack) T P zero x) x) ≐
-      succ (inst3 degreeProgram zero (horizon (demand (constantCap c) noSlack) T P zero x) x))
+        (succ ((constantNextHorizon c T P x)+two)+succ (inst3 degreeProgram (succ (var 0)) (constantNextHorizon c T P x) (Syn.shift x)))))
+    (hC₀ : Γ ⊢[PRAAx] length (inst3 G zero (constantStartHorizon c T P x) x) ≐
+      succ (inst3 degreeProgram zero (constantStartHorizon c T P x) x))
     (initial : Γ ⊢[PRAAx] innerAgreement
       (buffer (weightBody g) (argumentBody g)
-        (inst3 degreeProgram zero (horizon (demand (constantCap c) noSlack) T P zero x) x)
-        (inst3 (windowProgram g (constantCap c)) zero (horizon (demand (constantCap c) noSlack) T P zero x) x)
+        (inst3 degreeProgram zero (constantStartHorizon c T P x) x)
+        (inst3 (windowProgram g (constantCap c)) zero (constantStartHorizon c T P x) x)
         (pairT zero x))
-      (inst3 G zero (horizon (demand (constantCap c) noSlack) T P zero x) x)
-      (horizon (demand (constantCap c) noSlack) T P zero x))
+      (inst3 G zero (constantStartHorizon c T P x) x)
+      (constantStartHorizon c T P x))
     (hs : Γ ⊢[PRAAx] sourceReady g (pairT T x))
     (hn : Γ ⊢[PRAAx] nearRows g (inst3 (windowProgram g (constantCap c)) T P x) (pairT T x))
     (hC : Γ ⊢[PRAAx] length (inst3 G T P x) ≐ succ (inst3 degreeProgram T P x))
