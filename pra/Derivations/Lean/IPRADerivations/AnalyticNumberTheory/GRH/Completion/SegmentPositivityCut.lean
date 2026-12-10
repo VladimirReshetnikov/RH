@@ -71,9 +71,7 @@ theorem mesh_positive (q J D Gn S : PTm 1) (x t : PTm n)
     Γ ⊢[PRAAx] le one (inst1 S x) :=
   choice_mesh_positive (inst1 Gn x) (inst1 S x) t eS
     (choice_factor_positive _ t
-      (Common.one_le_mul _ _
-        (Common.one_le_mul _ _ (pw_one_le (cap_positive (inst1 q x) (inst1 J x)) _) hD)
-        (pw_one_le Common.one_le_two _)) ht)
+      (Common.one_le_mul _ _ (Common.one_le_mul _ _ (pw_one_le (cap_positive _ _) _) hD) (by ipra_pos)) ht)
 
 /-- **The margin on the real mesh from the per-mesh-point bounds**:
 `|P(c(j, x))| ≥ a/(D·2·4^(Gn+1))` at every mesh point, from `boundSchema` and

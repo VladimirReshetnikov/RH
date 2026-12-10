@@ -48,9 +48,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ExplicitPartRegular
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (bounded_radius_mono)
-open GaussianRationalHorner (qadd qmul positive_product)
 open GaussianRationalMetric (qsub bounded)
-open GaussianRationalReciprocal (reciprocal qone bounded_product bounded_sum)
+open GaussianRationalReciprocal (qone bounded_product bounded_sum)
 open GaussianRationalLowerBounds (lower product_lower inverse_bound norm_positive)
 open GaussianRationalReciprocalLower (inverse_lower)
 open ReferenceModelAlgebra (factor regular lower_reflect)
@@ -69,10 +68,8 @@ theorem regular_den_positive (Kd kd fl e0 e1 eb : PTm n) (hKd : Γ ⊢[PRAAx] le
     (hkd : Γ ⊢[PRAAx] le one kd) (hfl : Γ ⊢[PRAAx] le one fl) (he0 : Γ ⊢[PRAAx] le one e0)
     (he1 : Γ ⊢[PRAAx] le one e1) (heb : Γ ⊢[PRAAx] le one eb) :
     Γ ⊢[PRAAx] le one (regularDen Kd kd fl e0 e1 eb) :=
-  positive_product _ _
-    (positive_product _ _ (positive_product _ _ hKd heb)
-      (positive_product _ _ hfl (positive_product _ _ he0 he1)))
-    (positive_product _ _ hkd he1)
+  Common.one_le_mul _ _ (Common.one_le_mul _ _ (Common.one_le_mul _ _ hKd heb)
+    (Common.one_le_mul _ _ hfl (Common.one_le_mul _ _ he0 he1))) (Common.one_le_mul _ _ hkd he1)
 
 /-- **The upper bound of the factor from the separations**: `|c(s)| ≤ fv·F₀·F₁/(fl·e₀·e₁)`. -/
 theorem factor_bounded (f s fl fv e0 F0 e1 F1 : PTm n) (hfl : Γ ⊢[PRAAx] le one fl)
@@ -81,7 +78,7 @@ theorem factor_bounded (f s fl fv e0 F0 e1 F1 : PTm n) (hfl : Γ ⊢[PRAAx] le o
     (lf : Γ ⊢[PRAAx] lower f fl fv) (l0 : Γ ⊢[PRAAx] lower s e0 F0)
     (l1 : Γ ⊢[PRAAx] lower (qsub s qone) e1 F1) :
     Γ ⊢[PRAAx] bounded (factor f s) (fv*(F0*F1)) (fl*(e0*e1)) :=
-  bounded_product _ _ _ _ _ _ hfl (positive_product _ _ he0 he1)
+  bounded_product _ _ _ _ _ _ hfl (by ipra_pos)
     (inverse_bound f fl fv hfl hfv lf)
     (bounded_product _ _ _ _ _ _ he0 he1 (inverse_bound s e0 F0 he0 hF0 l0)
       (inverse_bound (qsub qone s) e1 F1 he1 hF1 (lower_reflect s qone e1 F1 l1)))
@@ -101,7 +98,7 @@ theorem factor_lower (f s fl fv e0 F0 e1 F1 fn fd N0 D0 N1 D1 : PTm n)
     (uf : Γ ⊢[PRAAx] bounded f fn fd) (u0 : Γ ⊢[PRAAx] bounded s N0 D0)
     (u1 : Γ ⊢[PRAAx] bounded (qsub qone s) N1 D1) :
     Γ ⊢[PRAAx] lower (factor f s) (fd*(D0*D1)) (fn*(N0*N1)) :=
-  product_lower _ _ _ _ _ _ hfn (positive_product _ _ hN0 hN1)
+  product_lower _ _ _ _ _ _ hfn (by ipra_pos)
     (inverse_lower f fn fd hfn hfd (norm_positive f fl fv hfl hfv lf) uf)
     (product_lower _ _ _ _ _ _ hN0 hN1
       (inverse_lower s N0 D0 hN0 hD0 (norm_positive s e0 F0 he0 hF0 l0) u0)
@@ -121,14 +118,11 @@ theorem regular_bounded (K b κ f s Kn Kd kn kd fl fv e0 F0 e1 F1 eb Fb : PTm n)
     (hK : Γ ⊢[PRAAx] bounded K Kn Kd) (hκ : Γ ⊢[PRAAx] bounded κ kn kd) :
     Γ ⊢[PRAAx] bounded (regular K b κ f s) (regularNum Kn Kd kn kd fl fv e0 F0 e1 F1 eb Fb)
       (regularDen Kd kd fl e0 e1 eb) :=
-  have h01 : Γ ⊢[PRAAx] le one (e0*e1) := positive_product _ _ he0 he1
-  have hf01 : Γ ⊢[PRAAx] le one (fl*(e0*e1)) := positive_product _ _ hfl h01
-  have hKb : Γ ⊢[PRAAx] le one (Kd*eb) := positive_product _ _ hKd heb
   have um := inverse_bound (qsub s qone) e1 F1 he1 hF1 l1
-  bounded_sum _ _ _ _ _ _ (positive_product _ _ hKb hf01) (positive_product _ _ hkd he1)
-    (bounded_sum _ _ _ _ _ _ hKb hf01
+  bounded_sum _ _ _ _ _ _ (by ipra_pos) (by ipra_pos)
+    (bounded_sum _ _ _ _ _ _ (by ipra_pos) (by ipra_pos)
       (bounded_product _ _ _ _ _ _ hKd heb hK (inverse_bound (qsub s b) eb Fb heb hFb lb))
-      (bounded_product _ _ _ _ _ _ hfl h01 (inverse_bound f fl fv hfl hfv lf)
+      (bounded_product _ _ _ _ _ _ hfl (by ipra_pos) (inverse_bound f fl fv hfl hfv lf)
         (bounded_product _ _ _ _ _ _ he0 he1 (inverse_bound s e0 F0 he0 hF0 l0) um)))
     (bounded_product _ _ _ _ _ _ hkd he1 hκ um)
 
@@ -143,9 +137,7 @@ theorem regular_bounded_uniform (K b κ f s Kn Kd kn kd fl fv e F : PTm n)
     (hK : Γ ⊢[PRAAx] bounded K Kn Kd) (hκ : Γ ⊢[PRAAx] bounded κ kn kd) :
     Γ ⊢[PRAAx] bounded (regular K b κ f s) (F*((Kn*kd+kn*Kd)*fl*e+fv*(Kd*kd)*F))
       (Kd*kd*fl*(e*e)) :=
-  bounded_radius_mono _ _ _ _ _ (regular_den_positive Kd kd fl e e e hKd hkd hfl he he he)
-    (positive_product _ _ (positive_product _ _ (positive_product _ _ hKd hkd) hfl)
-      (positive_product _ _ he he))
+  bounded_radius_mono _ _ _ _ _ (by ipra_pos) (by ipra_pos)
     (le_of_eq_add (d := zero) (by ipra_ring))
     (regular_bounded K b κ f s Kn Kd kn kd fl fv e F e F e F hKd hkd hfl hfv he hF he hF he hF
       lf l0 l1 lb hK hκ)

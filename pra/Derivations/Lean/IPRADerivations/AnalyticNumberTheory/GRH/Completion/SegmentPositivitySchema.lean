@@ -63,8 +63,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SegmentPositivitySchema
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length append subst_append subst_length)
-open RationalValueBounds (upper upper_congr subst_upper)
-open GaussianDominantPairAlgebra (radiusPoint radius_bounded subst_radiusPoint)
+open RationalValueBounds (upper upper_congr)
+open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
 open GaussianRationalMetric (bounded)
 open GaussianRationalRootLogDerivative (rootSum subst_rootSum)
 open GaussianPositiveRealArithmetic (positive)
@@ -75,7 +75,7 @@ open MarginStepInduction (allBelow)
 open MarginStepPropagation (tableValue)
 open MarginFamilyPropagation (familyTable)
 open MarginFamilyCharacters (charTableF charData)
-open RealSegmentMargin (positivityStage positivitySchema subst_untwistedRoots)
+open RealSegmentMargin (positivitySchema subst_untwistedRoots)
 open PositivityBoundStep (stepNum stepDen)
 open SegmentPositivityStage (stage_of_bounds stage_weaken mesh_step_positive rowCeiling
   row_ceiling_bound)
@@ -163,8 +163,7 @@ theorem model_at (c Ru Rt z μ δ : PTm 2) (q J k kp : PTm 1) {Num Den Btn Btd N
 theorem bound_stage_of_model (c Ru Rt z : PTm 2) (q J k kp Num Den Btn Btd i x : PTm n)
     (st : Γ ⊢[PRAAx] modelStage c Ru Rt z q J k kp Num Den Btn Btd i x) :
     Γ ⊢[PRAAx] boundStage c (twistedSum Rt z) q J k kp Num Den Btn Btd i x := by
-  unfold boundStage
-  rw [twisted_sum_at]
+  unfold boundStage; rw [twisted_sum_at]
   exact .andI
     (upper_congr
       (congrFst (root_sum_congr st.andE₁.andE₁ (congrFst st.andE₁.andE₁) st.andE₁.andE₂))
@@ -176,8 +175,7 @@ theorem bound_schema_of_model (c Ru Rt z μ δ : PTm 2) (q J k kp : PTm 1)
     {Num Den Btn Btd Nm x : PTm n}
     (model : Γ ⊢[PRAAx] modelSchema c Ru Rt z μ δ q J k kp Num Den Btn Btd Nm x) :
     Γ ⊢[PRAAx] boundSchema c (twistedSum Rt z) μ δ q J k kp Num Den Btn Btd Nm x := by
-  unfold boundSchema
-  ipra_enter [hlt, below] with [model]
+  unfold boundSchema; ipra_enter [hlt, below] with [model]
   exact bound_stage_of_model c Ru Rt z _ _ _ _ _ _ _ _ _ _
     (model_at c Ru Rt z μ δ q J k kp model hlt below)
 
@@ -192,8 +190,7 @@ theorem positivity_schema (c St μ δ : PTm 2) (q J k kp : PTm 1)
     (hG : Γ ⊢[PRAAx] le (stepNum Num Den Btn Btd A*Gd) (Gn*stepDen Den Btd E))
     (bounds : Γ ⊢[PRAAx] boundSchema c St μ δ q J k kp Num Den Btn Btd Nm x) :
     Γ ⊢[PRAAx] positivitySchema c μ δ q J k kp h Gn Gd Nm x := by
-  unfold positivitySchema
-  ipra_enter [hlt, below] with [hDen, hBt, hE, hpos, hh, hG, bounds]
+  unfold positivitySchema; ipra_enter [hlt, below] with [hDen, hBt, hE, hpos, hh, hG, bounds]
   have st := bound_at c St μ δ q J k kp bounds hlt below
   exact stage_weaken c _ _ _ _ _ _ _ _ _ _ _
     (Common.one_le_mul _ _ (Common.one_le_mul _ _ hDen hBt) hE) hG

@@ -51,10 +51,9 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open RationalValueBounds (upper)
-open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianPositiveRealArithmetic (sign positive positiveTerms)
-open GaussianRationalHorner (evaluate qmul qzero canonical positive_product)
-open GaussianRationalMetric (bounded distanceBounded qsub qnegative)
+open GaussianPositiveRealArithmetic (positive positiveTerms)
+open GaussianRationalHorner (canonical)
+open GaussianRationalMetric (bounded qsub qnegative)
 open GaussianRationalReciprocal (reciprocal)
 open GaussianRationalLowerBounds (lower)
 open GaussianRationalRootLogDerivative (rootSum)
@@ -85,14 +84,12 @@ open TubeMarksNodes (factorsApart)
 open WeightedContourTables (chartOne)
 open ReferenceModelAlgebra (logMean)
 open PoleSumAlgebra (weightsFrom)
-open PoleSumChart (polarApart polarBounds polarRadius polar_chart_length)
-open PoleSumStage (polarProgram polar_program_at)
-open PoleSumAnchor (anchorFamily anchor_family_at anchor_scaled_length)
-open AgreementEndpointCentre (centrePoint centre_positive window_positive lastWindow lastPrecision)
+open PoleSumChart (polarApart polarBounds polarRadius)
+open PoleSumStage (polarProgram)
+open PoleSumAnchor (anchorFamily)
 open HeadGermFactor (headedTable)
 open HeadGermStage (headedPathInputs)
-open HeadGermNodes (headPosWeight headNegWeight headArgument headCount head_positive)
-open HeadGermCentre (lastDegree half_centre_bound headed_centre)
+open HeadGermCentre (lastDegree)
 open PositivityBoundAbstract (upperNum upperDen)
 open PositivityBoundHeaded (headedErrorNum headedErrorDen headed_centre_upper)
 open ExplicitPartCentre (centre_regular_far centre_weight_positive centre_weight_lower
@@ -114,8 +111,8 @@ abbrev explicitDen (kd fl e : PTm n) : PTm n := one*kd*fl*(e*e)
 theorem explicit_den_positive (kd fl e : PTm n) (hkd : Γ ⊢[PRAAx] le one kd)
     (hfl : Γ ⊢[PRAAx] le one fl) (he : Γ ⊢[PRAAx] le one e) :
     Γ ⊢[PRAAx] le one (explicitDen kd fl e) :=
-  positive_product _ _ (positive_product _ _ (positive_product _ _ (le_refl one) hkd) hfl)
-    (positive_product _ _ he he)
+  Common.one_le_mul _ _ (Common.one_le_mul _ _ (Common.one_le_mul _ _ (le_refl one) hkd) hfl)
+    (Common.one_le_mul _ _ he he)
 
 /-- **The one-sided bound of the untwisted root sum at a real last centre, with the explicit part
 of the model discharged.** -/

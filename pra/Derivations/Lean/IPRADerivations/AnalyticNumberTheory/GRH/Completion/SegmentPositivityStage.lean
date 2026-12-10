@@ -67,7 +67,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length append)
 open RationalValueBounds (upper upper_congr upper_mono)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_represents)
-open GaussianRationalHorner (qzero qmul ofGaussian_canonical)
+open GaussianRationalHorner (ofGaussian_canonical)
 open GaussianRationalMetric (bounded)
 open GaussianRationalRootLogDerivative (rootSum)
 open GaussianPositiveRealArithmetic (positive positive_from_representation)
@@ -141,9 +141,8 @@ ipra_subst rowCeiling
 theorem row_ceiling_bound (Num Den Btn Btd : PTm n) (hDen : Γ ⊢[PRAAx] le one Den)
     (hBt : Γ ⊢[PRAAx] le one Btd) :
     Γ ⊢[PRAAx] le (Num*Btd+Btn*Den) (rowCeiling Num Den Btn Btd*(Den*Btd)) :=
-  le_congr (.eqRefl _) (mul_comm _ _)
-    (le_of_lt (Division.lt_mul_succ_quo (x := Num*Btd+Btn*Den)
-      (Common.pos_of_one_le (Common.one_le_mul _ _ hDen hBt))))
+  le_congr (.eqRefl _) (mul_comm _ _) (le_of_lt (Division.lt_mul_succ_quo (x := Num*Btd+Btn*Den)
+    (Common.pos_of_one_le (Common.one_le_mul _ _ hDen hBt))))
 
 /-- **The positivity stage on the mesh, in the form `Gn/S`**: for the step `radiusPoint 1 S` and
 any natural `Gn ≥ G₀ = Btn/Btd + Num/Den`. -/

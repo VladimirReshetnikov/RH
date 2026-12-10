@@ -62,10 +62,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ExplicitPartMesh
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open ComplexLogarithmRemainder (code scale oneCode eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (eval_re_code eval_im_code)
 open RationalGaussianEmbedding (native)
 open GaussianRationalHorner (canonical represents represents_congr ofGaussian_canonical
-  ofGaussian_represents positive_product)
+  ofGaussian_represents)
 open GaussianRationalMetric (qsub qsub_canonical qsub_represents bounded)
 open GaussianRationalReciprocal (qone qone_represents_scaled)
 open GaussianRationalSyntheticDivision (qsub_congr)
@@ -74,7 +74,7 @@ open GaussianPositiveRealArithmetic (positive positive_congr)
 open QuadraticRightBoxGrid (centeredVertex)
 open RetainedHorizontalContourGeometry (point)
 open RightGridVertexTranslation (vertexNumerator centered_vertex_represents)
-open WeightedContourTables (chartOne chartPoint)
+open WeightedContourTables (chartOne)
 open WeightedContourRH (chartOrigin)
 open FarRightPrincipalChart (chart_vertex_point)
 open ReferenceModelAlgebra (factor regular lower_reflect)
@@ -124,12 +124,8 @@ theorem vertex_difference_represents (J S a ib : PTm n) (hS : Γ ⊢[PRAAx] le o
       (centered_vertex_represents J S zero ib zero hS))
   have e := natEq (eq_add_of_le h)
   apply GaussianRootAlgebra.equal_of_values
-  · simp only [GaussianRootAlgebra.re_sub, vertexNumerator, native, eval_re_code, ZT.toZ_ofNat]
-    simp only [ZT.toZ]
-    ipra_lc e
-  · simp only [GaussianRootAlgebra.im_sub, vertexNumerator, native, eval_im_code, ZT.toZ_ofNat]
-    simp only [ZT.toZ]
-    ipra_lc
+  · simp only [GaussianRootAlgebra.re_sub, vertexNumerator, native, eval_re_code, ZT.toZ_ofNat]; simp only [ZT.toZ]; ipra_lc e
+  · simp only [GaussianRootAlgebra.im_sub, vertexNumerator, native, eval_im_code, ZT.toZ_ofNat]; simp only [ZT.toZ]; ipra_lc
 
 /-! ### A real vertex of the chart -/
 
@@ -180,9 +176,9 @@ theorem vertex_one_lower (g : PTm n) (hS : Γ ⊢[PRAAx] le one S)
     (hc : Γ ⊢[PRAAx] c ≐ centeredVertex J S zero a zero)
     (hr0 : Γ ⊢[PRAAx] r0 ≐ chartOrigin J) (hg : Γ ⊢[PRAAx] le (a+g) S) :
     Γ ⊢[PRAAx] lower (qsub c (chartOne r0)) g S :=
-  have ha : Γ ⊢[PRAAx] le a S := le_trans (le_add_right a g) hg
   have l : Γ ⊢[PRAAx] lower (qsub qone (point a S zero (S*zero))) g S :=
-    lower_of_native _ (monus S a) S g S hS hS (reflected_point_represents a S hS ha)
+    lower_of_native _ (monus S a) S g S hS hS
+      (reflected_point_represents a S hS (le_trans (le_add_right a g) hg))
       (le_congr (mul_comm _ _) (.eqRefl _) (mul_le_mul_left S (gap_le_monus S a g hg)))
   lower_congr
     ((qsub_congr (vertex_point c r0 J S a hS hc hr0).eqSymm (.eqRefl qone)).eqTrans
@@ -195,9 +191,9 @@ theorem vertex_barrier_lower (rb ib gb : PTm n) (hS : Γ ⊢[PRAAx] le one S)
     (hc : Γ ⊢[PRAAx] c ≐ centeredVertex J S zero a zero)
     (hrb : Γ ⊢[PRAAx] rb ≐ centeredVertex J S zero ib zero)
     (hb : Γ ⊢[PRAAx] le (ib+gb) a) : Γ ⊢[PRAAx] lower (qsub c rb) gb S :=
-  have hba : Γ ⊢[PRAAx] le ib a := le_trans (le_add_right ib gb) hb
   lower_congr (qsub_congr hc hrb).eqSymm (.eqRefl _) (.eqRefl _)
-    (lower_of_native _ (monus a ib) S gb S hS hS (vertex_difference_represents J S a ib hS hba)
+    (lower_of_native _ (monus a ib) S gb S hS hS
+      (vertex_difference_represents J S a ib hS (le_trans (le_add_right ib gb) hb))
       (le_congr (mul_comm _ _) (.eqRefl _) (mul_le_mul_left S (gap_le_monus a ib gb hb))))
 
 end Vertex
@@ -280,9 +276,7 @@ theorem mesh_index_lower (S a0 Nm i A0 B0 : PTm n) (hB0 : Γ ⊢[PRAAx] le one B
 
 /-- `(a₀ ∸ i) + g ≤ S` from `a₀ + g ≤ S`. -/
 theorem mesh_index_upper (S a0 i g : PTm n) (hg : Γ ⊢[PRAAx] le (a0+g) S) :
-    Γ ⊢[PRAAx] le (monus a0 i+g) S := by
-  have h := Common.monus_le_self (Γ := Γ) a0 i
-  ipra_le sl hg + sl h
+    Γ ⊢[PRAAx] le (monus a0 i+g) S := by ipra_le sl hg + sl (Common.monus_le_self (Γ := Γ) a0 i)
 
 section Mesh
 
@@ -299,11 +293,11 @@ theorem mesh_real_point (hS : Γ ⊢[PRAAx] le one (inst1 S x)) (hB0 : Γ ⊢[PR
       lower (qsub c r0) A0 B0 ⋏
       positive (qsub qone (qsub c r0)) ⋏
       lower (qsub c (chartOne r0)) g (inst1 S x) := by
-  have hl := mesh_index_lower (inst1 S x) (inst1 a0 x) Nm i A0 B0 hB0 cut hi
   have hu := mesh_index_upper (inst1 S x) (inst1 a0 x) i g hg
   rw [mesh_point_at] at hc
   exact .andI (vertex_positive c r0 _ _ _ hS hc hr0)
-    (.andI (vertex_lower c r0 _ _ _ A0 B0 hS hB0 hc hr0 hl)
+    (.andI (vertex_lower c r0 _ _ _ A0 B0 hS hB0 hc hr0
+        (mesh_index_lower (inst1 S x) (inst1 a0 x) Nm i A0 B0 hB0 cut hi))
       (.andI (vertex_reflected_positive c r0 _ _ _ hS hc hr0
           (le_trans (le_add_right _ g) hu))
         (vertex_one_lower c r0 _ _ _ g hS hc hr0 hu)))
@@ -317,9 +311,8 @@ theorem mesh_barrier_lower (rb ib gb : PTm n) (hS : Γ ⊢[PRAAx] le one (inst1 
     Γ ⊢[PRAAx] lower (qsub c rb) gb (inst1 S x) := by
   have hia : Γ ⊢[PRAAx] le i (inst1 a0 x) := by ipra_le sl hb + sl hi + 𝔞 ib + 𝔞 gb
   have e := natEq (eq_add_of_le hia)
-  have hb' : Γ ⊢[PRAAx] le (ib+gb) (monus (inst1 a0 x) i) := by ipra_le sl hb + sl hi with e
   rw [mesh_point_at] at hc
-  exact vertex_barrier_lower c _ _ _ rb ib gb hS hc hrb hb'
+  exact vertex_barrier_lower c _ _ _ rb ib gb hS hc hrb (by ipra_le sl hb + sl hi with e)
 
 /-- **`explicitPart` at the mesh points, with constants independent of the index.** -/
 theorem mesh_regular_bounded (K rb κ f Kn Kd kn kd fl fv eb Fb : PTm n)

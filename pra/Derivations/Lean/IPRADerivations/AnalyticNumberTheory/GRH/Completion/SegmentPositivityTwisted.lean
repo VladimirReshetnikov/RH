@@ -62,20 +62,18 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SegmentPositivityTwisted
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length append subst_append subst_length
-  subst_fold)
-open RationalValueBounds (upper upper_congr)
-open GaussianCoefficientNameBounds (unit subst_unit unit_positive bounded_radius_mono)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length append subst_append subst_fold)
+open RationalValueBounds (upper)
+open GaussianCoefficientNameBounds (unit subst_unit bounded_radius_mono)
 open GaussianRationalHorner (evaluate)
 open GaussianRationalMetric (bounded)
 open GaussianRationalLowerBounds (lower)
-open GaussianRationalRootLogDerivative (rootSum subst_rootSum)
+open GaussianRationalRootLogDerivative (rootSum)
 open GaussianPositiveRealArithmetic (positive)
 open GeneratedExponentTables (count)
 open PrimeRemainderTwistOrdinal (table)
 open QuarticTaylorCoefficientProgram (anchor subst_anchor)
-open FarRightConcat (root_sum_congr)
-open FarRightSums (ownTable ordinals levelData subst_levelData untwistedRoots twistedRoots)
+open FarRightSums (ownTable ordinals subst_levelData untwistedRoots twistedRoots)
 open MarginStepInduction (allBelow)
 open MarginStepPropagation (tableValue lift)
 open MarginStepClosedForm (closedNum closedDen lift_subst)
@@ -159,7 +157,7 @@ theorem stage_of_twist_rows (c : PTm 2) (q d J k kp kt h Ru z B M Num Den A E i 
       (stepNum Num Den (twistedNum q kt B M) (unit (succ kt)) A) (stepDen Den (unit (succ kt)) E)
       i x :=
   stage_of_model c q J k kp h Ru (twistedRoots q d J kt) z Num Den (twistedNum q kt B M)
-    (unit (succ kt)) A E i x (unit_positive _) hE hpos hh eRu ez up
+    (unit (succ kt)) A E i x (by ipra_pos) hE hpos hh eRu ez up
     (twisted_bound_rows q d J kt z B M hq hd ho hc hk hz hB small rows)
 
 /-! ### The schema along the mesh -/
@@ -235,8 +233,7 @@ theorem bound_stage_of_twist (c : PTm 2) (q d J k kp kt : PTm 1) (B M Num Den i 
     Γ ⊢[PRAAx] boundStage c (twistedProgram q d J kt c) (inst1 q x) (inst1 J x) (inst1 k x)
       (inst1 kp x) Num Den (twistedNum (inst1 q x) (inst1 kt x) B M) (unit (succ (inst1 kt x)))
       i x := by
-  unfold boundStage
-  rw [twisted_program_at]
+  unfold boundStage; rw [twisted_program_at]
   exact .andI st.andE₁
     (twisted_bound_rows _ _ _ _ _ B M hq hd ho hc hk hz hB small st.andE₂)
 
@@ -262,8 +259,8 @@ theorem bound_schema_of_twist (c μ δ : PTm 2) (q d J k kp kt : PTm 1)
       subst_twistedNum, GeneratedExponentTables.subst_count]
   have p := point_at c _ _ _ _ _ (var 0) points hlt
   exact bound_stage_of_twist c q d J k kp kt _ _ _ _ (var 0) _ hq hd ho hc' hk
-    (bounded_radius_mono _ _ (num 8) (anchor _) one (Common.one_le_succ (num 7)) (le_refl one)
-      (le_congr (Common.mul_one_right _).eqSymm (mul_comm _ _) hRp) p.andE₂.andE₂.andE₂)
+    (bounded_radius_mono _ _ (num 8) (anchor _) one (by ipra_pos) (le_refl one) (by ipra_le!)
+      p.andE₂.andE₂.andE₂)
     hB small (twist_at c μ δ q d J k kp kt twist hlt below)
 
 /-! ### The margin on the real mesh -/
@@ -321,9 +318,9 @@ theorem real_segment_margin_twist (q d J k kp kt a D Gn B Ek S a0 : PTm 1)
     (twistedProgram q d J kt (meshPoint J S a0)) Nm x j t Num Den
     (twistedNum (inst1 q x) (inst1 kt x) Bt M) (unit (succ (inst1 kt x)))
     hj hq hk hsp hD hEk hB ha eS ht hNmS cut hr start hEk1 hEk2 hBfloor small hEkN hDen
-    (unit_positive _) hG
+    (by ipra_pos) hG
     (bound_schema_of_twist (meshPoint J S a0) _ _ q d J k kp kt
-      (le_congr (.eqRefl _) hq.eqSymm (Common.one_le_succ _)) hd ho hc hkt hBt smallT
+      (by ipra_pos) hd ho hc hkt hBt smallT
       (Common.monus_le_self _ _)
       (mesh_schema J S a0 Nm x (mesh_positive q J D Gn S x t hD eS ht) cut hr) twist)
 
