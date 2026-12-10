@@ -66,27 +66,23 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ### Reciprocals of nonnegative reals -/
 
-private theorem radius_inverse (S D : PTm n) (hS : Γ ⊢[PRAAx] le one S) (hD : Γ ⊢[PRAAx] le one D) :
-    Γ ⊢[PRAAx] qmul (radiusPoint S D) (radiusPoint D S) ≐ qone := by
-  ipra_gauss_eq with [hS, hD] using [radiusPoint, radiusNumerator]
-
 /-- **The reciprocal of a positive real is positive real.** -/
 theorem positive_reciprocal (q A B : PTm n) (hc : Γ ⊢[PRAAx] canonical q)
     (hp : Γ ⊢[PRAAx] positive q) (hA : Γ ⊢[PRAAx] le one A) (hB : Γ ⊢[PRAAx] le one B)
-    (hl : Γ ⊢[PRAAx] lower q A B) : Γ ⊢[PRAAx] positive (reciprocal q) := by
+    (hl : Γ ⊢[PRAAx] lower q A B) : Γ ⊢[PRAAx] positive (reciprocal q) :=
   have hD : Γ ⊢[PRAAx] le one (denominatorOf (fstT q)) := RationalArgmin.denominator_positive _
-  have cleared := cleared_of_lower q A B hc hp hB hl
   have hS : Γ ⊢[PRAAx] le one (numerator (fstT q)) :=
-    GaussianFieldTactics.pos_right_of_pos_mul (le_trans (positive_product A _ hA hD) cleared)
-  have rep := axis_represents q (numerator (fstT q)) (denominatorOf (fstT q)) hc hp.andE₁
-    (natural_representation (fstT q) hp.andE₂)
-  have value : Γ ⊢[PRAAx] q ≐ radiusPoint (numerator (fstT q)) (denominatorOf (fstT q)) :=
-    canonical_unique q _ _ _ hc (ofGaussian_canonical _ _ hD) hD rep (radius_represents _ _ hD)
-  have inverse : Γ ⊢[PRAAx] reciprocal q ≐ radiusPoint (denominatorOf (fstT q)) (numerator (fstT q)) :=
-    inverse_unique q _ _ (reciprocal_canonical q) (ofGaussian_canonical _ _ hS)
-      (reciprocal_identity_of_lower q A B hA hB hl)
-      ((qmul_congr value (.eqRefl _)).eqTrans (radius_inverse _ _ hS hD))
-  exact positive_congr inverse.eqSymm
+    GaussianFieldTactics.pos_right_of_pos_mul
+      (le_trans (positive_product A _ hA hD) (cleared_of_lower q A B hc hp hB hl))
+  positive_congr (inverse_unique q (reciprocal q)
+    (radiusPoint (denominatorOf (fstT q)) (numerator (fstT q)))
+    (reciprocal_canonical q) (ofGaussian_canonical _ _ hS)
+    (reciprocal_identity_of_lower q A B hA hB hl)
+    ((qmul_congr (canonical_unique q _ _ _ hc (ofGaussian_canonical _ _ hD) hD
+        (axis_represents q (numerator (fstT q)) (denominatorOf (fstT q)) hc hp.andE₁
+          (natural_representation (fstT q) hp.andE₂))
+        (radius_represents _ _ hD)) (.eqRefl _)).eqTrans
+      (by ipra_gauss_eq with [hS, hD] using [radiusPoint, radiusNumerator]))).eqSymm
     (positive_from_representation _ _ _ (ofGaussian_canonical _ _ hS) hS (radius_represents _ _ hS))
 
 /-- `|E| ≤ E` for the natural point `E`. -/
@@ -97,20 +93,14 @@ theorem natural_point_bounded (E : PTm n) : Γ ⊢[PRAAx] bounded (naturalPoint 
 
 /-! ### The unit interval -/
 
-private theorem complement_right (x : PTm n) : Γ ⊢[PRAAx] qadd (qsub qone x) x ≐ qone := by
-  ipra_gauss_eq
-
-private theorem complement_left (x : PTm n) : Γ ⊢[PRAAx] qadd x (qsub qone x) ≐ qone := by
-  ipra_gauss_eq
-
 /-- **A real point of the unit interval**: `x ≥ 0` and `1 − x ≥ 0` give `|x| ≤ 1`, `|1 − x| ≤ 1`. -/
 theorem unit_interval (x : PTm n) (hxc : Γ ⊢[PRAAx] canonical x) (px : Γ ⊢[PRAAx] positive x)
     (p1 : Γ ⊢[PRAAx] positive (qsub qone x)) :
     (Γ ⊢[PRAAx] bounded x one one) ∧ (Γ ⊢[PRAAx] bounded (qsub qone x) one one) :=
   ⟨positive_summand_bounded (qsub qone x) x one one hxc p1 px (le_refl one)
-      (bound_congr (complement_right x).eqSymm (.eqRefl _) (.eqRefl _) qone_bounded),
+      (bound_congr (by ipra_gauss_eq) (.eqRefl _) (.eqRefl _) qone_bounded),
     positive_summand_bounded x (qsub qone x) one one (qsub_canonical qone x) px p1 (le_refl one)
-      (bound_congr (complement_left x).eqSymm (.eqRefl _) (.eqRefl _) qone_bounded)⟩
+      (bound_congr (by ipra_gauss_eq) (.eqRefl _) (.eqRefl _) qone_bounded)⟩
 
 /-! ### The factor `c(x) = 1/(Q·x·(1 − x))` -/
 
@@ -119,9 +109,8 @@ theorem factor_positive (Q x m₂ : PTm n) (hQ : Γ ⊢[PRAAx] le one Q) (hm₂ 
     (hxc : Γ ⊢[PRAAx] canonical x) (px : Γ ⊢[PRAAx] positive x)
     (lx : Γ ⊢[PRAAx] lower x one two) (p1 : Γ ⊢[PRAAx] positive (qsub qone x))
     (l1 : Γ ⊢[PRAAx] lower (qsub qone x) one m₂) :
-    Γ ⊢[PRAAx] positive (factor (naturalPoint Q) x) := by
-  unfold factor
-  exact positive_multiply _ _
+    Γ ⊢[PRAAx] positive (factor (naturalPoint Q) x) :=
+  positive_multiply _ _
     (positive_reciprocal (naturalPoint Q) Q one (ofGaussian_canonical _ _ (le_refl one))
       (positive_natural Q) hQ (le_refl one) (natural_point_lower Q))
     (positive_multiply _ _
@@ -131,35 +120,31 @@ theorem factor_positive (Q x m₂ : PTm n) (hQ : Γ ⊢[PRAAx] le one Q) (hm₂ 
 /-- **The upper bound of the factor**: `|c(x)| ≤ 2·m₂/Q`. -/
 theorem factor_upper (Q x m₂ : PTm n) (hQ : Γ ⊢[PRAAx] le one Q) (hm₂ : Γ ⊢[PRAAx] le one m₂)
     (lx : Γ ⊢[PRAAx] lower x one two) (l1 : Γ ⊢[PRAAx] lower (qsub qone x) one m₂) :
-    Γ ⊢[PRAAx] bounded (factor (naturalPoint Q) x) (two*m₂) Q := by
-  have h11 : Γ ⊢[PRAAx] le one (one*one) := positive_product one one (le_refl one) (le_refl one)
-  have uf := inverse_bound (naturalPoint Q) Q one hQ (le_refl one) (natural_point_lower Q)
-  have ux := inverse_bound x one two (le_refl one) Common.one_le_two lx
-  have u1 := inverse_bound (qsub qone x) one m₂ (le_refl one) hm₂ l1
-  have inner := bounded_product _ _ _ _ _ _ (le_refl one) (le_refl one) ux u1
-  have all := bounded_product _ _ _ _ _ _ hQ h11 uf inner
-  unfold factor
-  exact bound_congr (.eqRefl _) (by ipra_ring) (by ipra_ring) all
+    Γ ⊢[PRAAx] bounded (factor (naturalPoint Q) x) (two*m₂) Q :=
+  bound_congr (.eqRefl _) (by ipra_ring) (by ipra_ring)
+    (bounded_product _ _ _ _ _ _ hQ (positive_product one one (le_refl one) (le_refl one))
+      (inverse_bound (naturalPoint Q) Q one hQ (le_refl one) (natural_point_lower Q))
+      (bounded_product _ _ _ _ _ _ (le_refl one) (le_refl one)
+        (inverse_bound x one two (le_refl one) Common.one_le_two lx)
+        (inverse_bound (qsub qone x) one m₂ (le_refl one) hm₂ l1)))
 
 /-- **The lower bound of the factor**: `|c(x)| ≥ 1/Q`. -/
 theorem factor_lower (Q x m₂ : PTm n) (hQ : Γ ⊢[PRAAx] le one Q) (hm₂ : Γ ⊢[PRAAx] le one m₂)
     (hxc : Γ ⊢[PRAAx] canonical x) (px : Γ ⊢[PRAAx] positive x)
     (lx : Γ ⊢[PRAAx] lower x one two) (p1 : Γ ⊢[PRAAx] positive (qsub qone x))
     (l1 : Γ ⊢[PRAAx] lower (qsub qone x) one m₂) :
-    Γ ⊢[PRAAx] lower (factor (naturalPoint Q) x) one Q := by
-  have h11 : Γ ⊢[PRAAx] le one (one*one) := positive_product one one (le_refl one) (le_refl one)
-  obtain ⟨bx, b1⟩ := unit_interval x hxc px p1
-  have lf := inverse_lower (naturalPoint Q) Q one hQ (le_refl one)
-    (GaussianRationalLowerBounds.norm_positive _ Q one hQ (le_refl one) (natural_point_lower Q))
-    (natural_point_bounded Q)
-  have lxr := inverse_lower x one one (le_refl one) (le_refl one)
-    (GaussianRationalLowerBounds.norm_positive x one two (le_refl one) Common.one_le_two lx) bx
-  have l1r := inverse_lower (qsub qone x) one one (le_refl one) (le_refl one)
-    (GaussianRationalLowerBounds.norm_positive _ one m₂ (le_refl one) hm₂ l1) b1
-  have inner := product_lower _ _ _ _ _ _ (le_refl one) (le_refl one) lxr l1r
-  have all := product_lower _ _ _ _ _ _ hQ h11 lf inner
-  unfold factor
-  exact lower_congr (.eqRefl _) (by ipra_ring) (by ipra_ring) all
+    Γ ⊢[PRAAx] lower (factor (naturalPoint Q) x) one Q :=
+  have ⟨bx, b1⟩ := unit_interval x hxc px p1
+  lower_congr (.eqRefl _) (by ipra_ring) (by ipra_ring)
+    (product_lower _ _ _ _ _ _ hQ (positive_product one one (le_refl one) (le_refl one))
+      (inverse_lower (naturalPoint Q) Q one hQ (le_refl one)
+        (GaussianRationalLowerBounds.norm_positive _ Q one hQ (le_refl one) (natural_point_lower Q))
+        (natural_point_bounded Q))
+      (product_lower _ _ _ _ _ _ (le_refl one) (le_refl one)
+        (inverse_lower x one one (le_refl one) (le_refl one)
+          (GaussianRationalLowerBounds.norm_positive x one two (le_refl one) Common.one_le_two lx) bx)
+        (inverse_lower (qsub qone x) one one (le_refl one) (le_refl one)
+          (GaussianRationalLowerBounds.norm_positive _ one m₂ (le_refl one) hm₂ l1) b1)))
 
 /-! ### The regular part `C(x) = K/(x − b) + 1/(Q·x·(x − 1)) + κ/(x − 1)` -/
 
@@ -169,21 +154,20 @@ theorem regular_bounded (K b κ Q x Kn kn m₁ m₂ : PTm n) (hQ : Γ ⊢[PRAAx]
     (lx : Γ ⊢[PRAAx] lower x one two) (l1 : Γ ⊢[PRAAx] lower (qsub qone x) one m₂)
     (lb : Γ ⊢[PRAAx] lower (qsub x b) one m₁)
     (hK : Γ ⊢[PRAAx] bounded K Kn one) (hκ : Γ ⊢[PRAAx] bounded κ kn one) :
-    Γ ⊢[PRAAx] bounded (regular K b κ (naturalPoint Q) x) ((Kn*m₁+kn*m₂)*Q+two*m₂) Q := by
+    Γ ⊢[PRAAx] bounded (regular K b κ (naturalPoint Q) x) ((Kn*m₁+kn*m₂)*Q+two*m₂) Q :=
   have h11 : Γ ⊢[PRAAx] le one (one*one) := positive_product one one (le_refl one) (le_refl one)
   have hQ11 : Γ ⊢[PRAAx] le one (Q*(one*one)) := positive_product Q _ hQ h11
-  have uf := inverse_bound (naturalPoint Q) Q one hQ (le_refl one) (natural_point_lower Q)
-  have ux := inverse_bound x one two (le_refl one) Common.one_le_two lx
   have um := inverse_bound (qsub x qone) one m₂ (le_refl one) hm₂ (lower_reflect qone x one m₂ l1)
-  have ub := inverse_bound (qsub x b) one m₁ (le_refl one) hm₁ lb
-  have t1 := bounded_product _ _ _ _ _ _ (le_refl one) (le_refl one) hK ub
-  have t2 := bounded_product _ _ _ _ _ _ hQ h11 uf
-    (bounded_product _ _ _ _ _ _ (le_refl one) (le_refl one) ux um)
-  have t3 := bounded_product _ _ _ _ _ _ (le_refl one) (le_refl one) hκ um
-  have s12 := bounded_sum _ _ _ _ _ _ h11 hQ11 t1 t2
-  have all := bounded_sum _ _ _ _ _ _ (positive_product _ _ h11 hQ11) h11 s12 t3
-  unfold regular
-  exact bound_congr (.eqRefl _) (by ipra_ring) (by ipra_ring) all
+  bound_congr (.eqRefl _) (by ipra_ring) (by ipra_ring)
+    (bounded_sum _ _ _ _ _ _ (positive_product _ _ h11 hQ11) h11
+      (bounded_sum _ _ _ _ _ _ h11 hQ11
+        (bounded_product _ _ _ _ _ _ (le_refl one) (le_refl one) hK
+          (inverse_bound (qsub x b) one m₁ (le_refl one) hm₁ lb))
+        (bounded_product _ _ _ _ _ _ hQ h11
+          (inverse_bound (naturalPoint Q) Q one hQ (le_refl one) (natural_point_lower Q))
+          (bounded_product _ _ _ _ _ _ (le_refl one) (le_refl one)
+            (inverse_bound x one two (le_refl one) Common.one_le_two lx) um)))
+      (bounded_product _ _ _ _ _ _ (le_refl one) (le_refl one) hκ um))
 
 #print axioms positive_reciprocal
 #print axioms unit_interval

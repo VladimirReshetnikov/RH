@@ -167,9 +167,8 @@ theorem inverse_unique (a u v : PTm n) (hu : Γ ⊢[PRAAx] canonical u)
 
 /-- `|−q| ≥ A/B` from `|q| ≥ A/B`. -/
 theorem lower_negative (q A B : PTm n) (h : Γ ⊢[PRAAx] lower q A B) :
-    Γ ⊢[PRAAx] lower (qnegative q) A B := by
-  unfold lower at h ⊢
-  exact RationalArgmin.rationalLE_congr (.eqRefl _)
+    Γ ⊢[PRAAx] lower (qnegative q) A B :=
+  RationalArgmin.rationalLE_congr (.eqRefl _)
     (GaussianRationalRelativeTwoTerm.norm_negative q).eqSymm h
 
 /-- `|b − a| ≥ A/B` from `|a − b| ≥ A/B`. -/
@@ -177,23 +176,16 @@ theorem lower_reflect (a b A B : PTm n) (h : Γ ⊢[PRAAx] lower (qsub a b) A B)
     Γ ⊢[PRAAx] lower (qsub b a) A B :=
   lower_congr (reversed_difference a b) (.eqRefl _) (.eqRefl _) (lower_negative _ _ _ h)
 
-private theorem reflected_product (a b u : PTm n) :
-    Γ ⊢[PRAAx] qmul (qsub b a) (qnegative u) ≐ qmul (qsub a b) u := by ipra_gauss_eq
-
 /-- `1/(1 − s) ≐ −1/(s − 1)` when both reciprocals are inverses. -/
 theorem reciprocal_reflect (s : PTm n)
     (h1 : Γ ⊢[PRAAx] qmul (qsub s qone) (reciprocal (qsub s qone)) ≐ qone)
     (h2 : Γ ⊢[PRAAx] qmul (qsub qone s) (reciprocal (qsub qone s)) ≐ qone) :
-    Γ ⊢[PRAAx] reciprocal (qsub qone s) ≐ qnegative (reciprocal (qsub s qone)) :=
-  inverse_unique (qsub qone s) _ _ (reciprocal_canonical _) (qnegative_canonical _) h2
-    ((reflected_product s qone (reciprocal (qsub s qone))).eqTrans h1)
+    Γ ⊢[PRAAx] reciprocal (qsub qone s) ≐ qnegative (reciprocal (qsub s qone)) := by
+  refine inverse_unique (qsub qone s) _ _ (reciprocal_canonical _) (qnegative_canonical _) h2
+    (.eqTrans ?_ h1)
+  clear h1 h2; ipra_gauss_eq
 
 /-! ### The model as regular part minus factor times root sums -/
-
-private theorem split_core (P Su St uf us um κ : PTm n) :
-    Γ ⊢[PRAAx] qsub P (qmul (qsub (qmul (qmul (qsub (qsub St Su) qone) uf) us) κ) um) ≐
-      qsub (qadd (qadd P (qmul uf (qmul us um))) (qmul κ um))
-        (qmul (qmul uf (qmul us (qnegative um))) (qsub Su St)) := by ipra_gauss_eq
 
 /-- **The reference formula, split**: `Ψ(s) = C(s) − c(s)·(Su − St)` for `s ≠ 1`. -/
 theorem reference_value_split (K b κ f Su St s : PTm n)
@@ -201,12 +193,10 @@ theorem reference_value_split (K b κ f Su St s : PTm n)
     (h2 : Γ ⊢[PRAAx] qmul (qsub qone s) (reciprocal (qsub qone s)) ≐ qone) :
     Γ ⊢[PRAAx] referenceValue K b κ f Su St s ≐
       qsub (regular K b κ f s) (qmul (factor f s) (qsub Su St)) := by
-  have hneg := reciprocal_reflect s h1 h2
   unfold referenceValue continued logMean regular factor
-  exact (split_core (qmul K (reciprocal (qsub s b))) Su St (reciprocal f) (reciprocal s)
-      (reciprocal (qsub s qone)) κ).eqTrans
-    (qsub_congr (.eqRefl _)
-      (qmul_congr (qmul_congr (.eqRefl _) (qmul_congr (.eqRefl _) hneg.eqSymm)) (.eqRefl _)))
+  refine .eqTrans ?_ (qsub_congr (.eqRefl _) (qmul_congr (qmul_congr (.eqRefl _)
+    (qmul_congr (.eqRefl _) (reciprocal_reflect s h1 h2).eqSymm)) (.eqRefl _)))
+  clear h1 h2; generalize qmul K (reciprocal (qsub s b)) = P; ipra_gauss_eq
 
 /-- **The reference model is a model of the real sign test**: regular part `regular`, factor
 `factor`, for `s ≠ 1`. -/
@@ -227,15 +217,6 @@ theorem reference_model_split_of_lower (K b κ f Ru Rt s A B : PTm n) (hA : Γ �
 
 /-! ### The corrected transform of `WindowBridgeSum` -/
 
-private theorem transform_core (s G C uf us um : PTm n) :
-    Γ ⊢[PRAAx] qsub (qsub (qmul (qadd (qmul s (qmul uf um)) G) (qmul us um))
-        (qmul uf (qmul um um))) (qmul C um) ≐
-      qadd (qsub (qmul (qmul s us) (qmul uf (qmul um um))) (qmul uf (qmul um um)))
-        (qmul (qsub (qmul G us) C) um) := by ipra_gauss_eq
-
-private theorem transform_close (Y A um : PTm n) :
-    Γ ⊢[PRAAx] qadd (qsub (qmul qone Y) Y) (qmul A um) ≐ qmul A um := by ipra_gauss_eq
-
 /-- **The corrected transform is the continued function.** With `D = s/(f(s − 1)) + G`:
 `D/(s(s − 1)) − 1/(f(s − 1)²) − C/(s − 1) = (G/s − C)/(s − 1)`, for `s ≠ 0`. -/
 theorem corrected_transform (f s G C : PTm n)
@@ -245,24 +226,9 @@ theorem corrected_transform (f s G C : PTm n)
           (qmul (reciprocal s) (reciprocal (qsub s qone))))
         (qmul (reciprocal f) (qmul (reciprocal (qsub s qone)) (reciprocal (qsub s qone)))))
         (qmul C (reciprocal (qsub s qone))) ≐ continued C G s := by
-  unfold continued
-  exact (transform_core s G C (reciprocal f) (reciprocal s) (reciprocal (qsub s qone))).eqTrans
-    ((qadd_congr (qsub_congr (qmul_congr hs (.eqRefl _)) (.eqRefl _)) (.eqRefl _)).eqTrans
-      (transform_close _ _ _))
+  ipra_gauss_eq using [continued]
 
 /-! ### The weighted model -/
-
-private theorem weighted_core (f s P T κ uf us um : PTm n) :
-    Γ ⊢[PRAAx] qmul (qmul f (qmul s (qsub s qone)))
-        (qsub P (qmul (qsub (qmul (qmul T uf) us) κ) um)) ≐
-      qsub (qmul (qmul f (qmul s (qsub s qone))) P)
-        (qsub (qmul (qmul (qmul f uf) (qmul (qmul s us) (qmul (qsub s qone) um))) T)
-          (qmul (qmul f s) (qmul (qmul (qsub s qone) um) κ))) := by ipra_gauss_eq
-
-private theorem weighted_close (X f s κ Su St : PTm n) :
-    Γ ⊢[PRAAx] qsub X (qsub (qmul (qmul qone (qmul qone qone)) (qsub (qsub St Su) qone))
-        (qmul (qmul f s) (qmul qone κ))) ≐
-      qadd (qadd (qadd (qsub Su St) qone) (qmul f (qmul κ s))) X := by ipra_gauss_eq
 
 /-- **The weighted reference formula**: `f·s(s − 1)·Ψ(s) = (Su − St) + 1 + f·κ·s +
 f·s(s − 1)·K/(s − b)`, for `f ≠ 0`, `s ≠ 0`, `s ≠ 1`. -/
@@ -274,12 +240,18 @@ theorem weighted_value (K b κ f Su St s : PTm n)
       qadd (qadd (qadd (qsub Su St) qone) (qmul f (qmul κ s)))
         (qmul (weight f s) (qmul K (reciprocal (qsub s b)))) := by
   unfold referenceValue continued logMean weight
-  exact (weighted_core f s (qmul K (reciprocal (qsub s b))) (qsub (qsub St Su) qone) κ
-      (reciprocal f) (reciprocal s) (reciprocal (qsub s qone))).eqTrans
-    ((qsub_congr (.eqRefl _)
-      (qsub_congr (qmul_congr (qmul_congr hf (qmul_congr hs h1)) (.eqRefl _))
-        (qmul_congr (.eqRefl _) (qmul_congr h1 (.eqRefl _))))).eqTrans
-      (weighted_close _ f s κ Su St))
+  refine Prf.eqTrans (t := qsub (qmul (qmul f (qmul s (qsub s qone))) (qmul K (reciprocal (qsub s b))))
+      (qsub (qmul (qmul (qmul f (reciprocal f)) (qmul (qmul s (reciprocal s))
+          (qmul (qsub s qone) (reciprocal (qsub s qone))))) (qsub (qsub St Su) qone))
+        (qmul (qmul f s) (qmul (qmul (qsub s qone) (reciprocal (qsub s qone))) κ)))) ?_ ?_
+  · clear hf hs h1; generalize qmul K (reciprocal (qsub s b)) = P
+    generalize qsub (qsub St Su) qone = T; ipra_gauss_eq
+  · refine Prf.eqTrans (qsub_congr (.eqRefl _) (qsub_congr
+      (qmul_congr (qmul_congr hf (qmul_congr hs h1)) (.eqRefl _))
+      (qmul_congr (.eqRefl _) (qmul_congr h1 (.eqRefl _))))) ?_
+    clear hf hs h1
+    generalize qmul (qmul f (qmul s (qsub s qone))) (qmul K (reciprocal (qsub s b))) = X
+    ipra_gauss_eq
 
 /-- **The weighted reference model**: the weight `f·s(s − 1)` turns the model into the model row
 `Σ_u − Σ_t` of the contour test plus `1 + f·κ·s` plus the weighted term of the point `b`. -/
@@ -292,14 +264,6 @@ theorem weighted_model (K b κ f Ru Rt s : PTm n)
         (qmul (weight f s) (qmul K (reciprocal (qsub s b)))) :=
   weighted_value K b κ f _ _ s hf hs h1
 
-private theorem pole_core (f s b K ub : PTm n) :
-    Γ ⊢[PRAAx] qmul (qmul f (qmul s (qsub s qone))) (qmul K ub) ≐
-      qadd (qmul (qmul f K) (qmul (qmul (qsub s b) ub) (qsub (qadd s b) qone)))
-        (qmul (qmul (qmul f K) (qmul b (qsub b qone))) ub) := by ipra_gauss_eq
-
-private theorem pole_close (A Y Z : PTm n) :
-    Γ ⊢[PRAAx] qadd (qmul A (qmul qone Y)) Z ≐ qadd (qmul A Y) Z := by ipra_gauss_eq
-
 /-- **The weighted term of the point `b`**: `f·s(s − 1)·K/(s − b) = f·K·(s + b − 1) +
 f·K·b(b − 1)/(s − b)`, for `s ≠ b`: a polynomial of degree one and one simple pole. -/
 theorem pole_part (f s b K : PTm n)
@@ -307,10 +271,7 @@ theorem pole_part (f s b K : PTm n)
     Γ ⊢[PRAAx] qmul (weight f s) (qmul K (reciprocal (qsub s b))) ≐
       qadd (qmul (qmul f K) (qsub (qadd s b) qone))
         (qmul (qmul (qmul f K) (qmul b (qsub b qone))) (reciprocal (qsub s b))) := by
-  unfold weight
-  exact (pole_core f s b K (reciprocal (qsub s b))).eqTrans
-    ((qadd_congr (qmul_congr (.eqRefl _) (qmul_congr hb (.eqRefl _))) (.eqRefl _)).eqTrans
-      (pole_close _ _ _))
+  ipra_gauss_eq using [weight]
 
 /-- **The weighted reference model with its poles displayed**:
 `f·s(s − 1)·Ψ(s) = (Σ_u − Σ_t) + 1 + f·κ·s + f·K·(s + b − 1) + f·K·b(b − 1)/(s − b)`. -/
@@ -327,16 +288,6 @@ theorem weighted_model_poles (K b κ f Ru Rt s : PTm n)
 
 /-! ### The weight of the residue formula -/
 
-private theorem reflected_weight (f s V : PTm n) :
-    Γ ⊢[PRAAx] qmul (qmul f (qmul s (qsub qone s))) V ≐
-      qnegative (qmul (qmul f (qmul s (qsub s qone))) V) := by ipra_gauss_eq
-
-private theorem reflected_close (f s κ Su St P : PTm n) :
-    Γ ⊢[PRAAx] qnegative (qadd (qadd (qadd (qsub Su St) qone) (qmul f (qmul κ s)))
-        (qmul (qmul f (qmul s (qsub s qone))) P)) ≐
-      qadd (qsub (qsub (qsub St Su) qone) (qmul f (qmul κ s)))
-        (qmul (qmul f (qmul s (qsub qone s))) P) := by ipra_gauss_eq
-
 /-- **The weight `f·s(1 − s)` of the residue formula reverses the root sums**:
 `f·s(1 − s)·Ψ(s) = (Σ_t − Σ_u) − 1 − f·κ·s + f·s(1 − s)·K/(s − b)`. -/
 theorem weighted_model_reflected (K b κ f Ru Rt s : PTm n)
@@ -347,9 +298,11 @@ theorem weighted_model_reflected (K b κ f Ru Rt s : PTm n)
       qadd (qsub (qsub (modelValue Rt Ru s) qone) (qmul f (qmul κ s)))
         (qmul (qmul f (qmul s (qsub qone s))) (qmul K (reciprocal (qsub s b)))) := by
   have w := weighted_model K b κ f Ru Rt s hf hs h1
-  unfold weight at w
-  exact (reflected_weight f s _).eqTrans
-    ((RationalGaussianEmbedding.negative_congr w).eqTrans (reflected_close f s κ _ _ _))
+  clear hf hs h1; unfold weight at w; unfold modelValue at w ⊢
+  generalize qmul K (reciprocal (qsub s b)) = P at w ⊢
+  refine .eqTrans ?_ ((RationalGaussianEmbedding.negative_congr w).eqTrans ?_)
+  · clear w; generalize referenceModel K b κ f Ru Rt s = V; ipra_gauss_eq
+  · clear w; ipra_gauss_eq
 
 #print axioms reference_model_split
 #print axioms reference_model_split_of_lower

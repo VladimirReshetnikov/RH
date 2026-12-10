@@ -77,27 +77,21 @@ theorem real_sign_of_reference (Ru Rt x k X K b κ Q Kn kn m₁ m₂ ε Bt T D E
     (twisted : Γ ⊢[PRAAx] bounded (rootSum Rt (length Rt) x) Bt T)
     (budget : Γ ⊢[PRAAx] lt
       ((ε*Q+((Kn*m₁+kn*m₂)*Q+two*m₂)*T)*D+two*m₂*(length Ru*E)*T+two*m₂*Bt*D) (E*(T*D))) :
-    Γ ⊢[PRAAx] φ := by
+    Γ ⊢[PRAAx] φ :=
   have hTQ : Γ ⊢[PRAAx] le one (T*Q) := positive_product T Q hT hQ
-  have split := reference_model_split_of_lower K b κ (naturalPoint Q) Ru Rt x one m₂ (le_refl one)
-    hm₂ (lower_reflect qone x one m₂ l1)
-  have agree' := distance_radius_mono _ _ ε T (ε*Q) (T*Q) hT hTQ
-    (le_of_eq_add (d := zero) (by ipra_ring))
-    (distance_congr (.eqRefl X) split (.eqRefl ε) (.eqRefl T) agree)
-  have regular' := bounded_radius_mono _ ((Kn*m₁+kn*m₂)*Q+two*m₂) Q
-    (((Kn*m₁+kn*m₂)*Q+two*m₂)*T) (T*Q) hQ hTQ (le_of_eq_add (d := zero) (by ipra_ring))
-    (regular_bounded K b κ Q x Kn kn m₁ m₂ hQ hm₁ hm₂ lx l1 lb hK hκ)
-  have twisted' := bounded_radius_mono _ Bt T (Bt*Q) (T*Q) hT hTQ
-    (le_of_eq_add (d := zero) (by ipra_ring)) twisted
-  have budget' : Γ ⊢[PRAAx] lt
-      ((ε*Q+((Kn*m₁+kn*m₂)*Q+two*m₂)*T)*(Q*D)+two*m₂*(length Ru*E)*(T*Q)+two*m₂*(Bt*Q)*D)
-      (one*E*((T*Q)*D)) :=
-    lt_congr (by ipra_ring) (by ipra_ring) (Order.mul_lt_mul_right hQ budget)
-  exact real_sign_contradiction Ru Rt x k X (regular K b κ (naturalPoint Q) x)
+  real_sign_contradiction Ru Rt x k X (regular K b κ (naturalPoint Q) x)
     (factor (naturalPoint Q) x) (ε*Q) (((Kn*m₁+kn*m₂)*Q+two*m₂)*T) (Bt*Q) (T*Q) (two*m₂) one Q D E φ
-    hTQ hQ hD hE hk window agree' regular'
+    hTQ hQ hD hE hk window
+    (distance_radius_mono _ _ ε T (ε*Q) (T*Q) hT hTQ (by ipra_le 0)
+      (distance_congr (.eqRefl X)
+        (reference_model_split_of_lower K b κ (naturalPoint Q) Ru Rt x one m₂ (le_refl one) hm₂
+          (lower_reflect qone x one m₂ l1)) (.eqRefl ε) (.eqRefl T) agree))
+    (bounded_radius_mono _ ((Kn*m₁+kn*m₂)*Q+two*m₂) Q (((Kn*m₁+kn*m₂)*Q+two*m₂)*T) (T*Q) hQ hTQ
+      (by ipra_le 0) (regular_bounded K b κ Q x Kn kn m₁ m₂ hQ hm₁ hm₂ lx l1 lb hK hκ))
     (factor_positive Q x m₂ hQ hm₂ hxc px lx p1 l1) (factor_upper Q x m₂ hQ hm₂ lx l1)
-    (factor_lower Q x m₂ hQ hm₂ hxc px lx p1 l1) sep dominant size twisted' budget'
+    (factor_lower Q x m₂ hQ hm₂ hxc px lx p1 l1) sep dominant size
+    (bounded_radius_mono _ Bt T (Bt*Q) (T*Q) hT hTQ (by ipra_le 0) twisted)
+    (lt_congr (by ipra_ring) (by ipra_ring) (Order.mul_lt_mul_right hQ budget))
 
 /-- **The real sign test for the reference model at `x = Ru_k + 1/E`.** The same, with the dominant
 term given by the equation `1/(x − Ru_k) ≐ naturalPoint E`. -/
