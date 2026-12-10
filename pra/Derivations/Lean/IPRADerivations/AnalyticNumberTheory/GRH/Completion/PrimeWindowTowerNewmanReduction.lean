@@ -47,22 +47,20 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- **The value at the pole.** The function of Newman's method is `1` at the pole. -/
 theorem newman_function_at_pole (M e J k k' : PTm n) :
-    Γ ⊢[PRAAx] newmanFunction M e J k k' (centeredVertex J one zero one zero) ≐ qone := by
+    Γ ⊢[PRAAx] newmanFunction M e J k k' (centeredVertex J one zero one zero) ≐ qone :=
   let c := centeredVertex J one zero one zero
-  have hx : Γ ⊢[PRAAx] qsub c c ≐ GaussianRationalHorner.qzero := qsub_self c
   have first (y : PTm n) : Γ ⊢[PRAAx] qmul (qsub c c) y ≐ GaussianRationalHorner.qzero :=
-    (qmul_congr hx (.eqRefl y)).eqTrans (qmul_zero_left y)
-  exact (qadd_congr (first _)
+    (qmul_congr (qsub_self c) (.eqRefl y)).eqTrans (qmul_zero_left y)
+  (qadd_congr (first _)
     ((qsub_congr (.eqRefl qone) (first _)).eqTrans (qsub_zero_right qone qone_canonical))).eqTrans
     (qzero_add qone qone_canonical)
 
 /-- `|1| ≤ 1/2` is contradictory. -/
-theorem one_not_small (h : Γ ⊢[PRAAx] bounded (qone : PTm n) one two) : Γ ⊢[PRAAx] Fm.bot := by
-  have cleared := (bounded_iff (Γ := Γ) qone oneCode one one two (le_refl _) Common.one_le_two
-    (GaussianRationalHorner.ofGaussian_represents _ _ (le_refl _))).iffMp h
-  have four : Γ ⊢[PRAAx] le (num 4) one :=
-    le_congr ((congrMul (.eqRefl _) normSq_one).eqTrans (by ipra_ring)) (by ipra_ring) cleared
-  exact le_lt_absurd _ four (le_of_eq_add (d := two) (by ipra_ring))
+theorem one_not_small (h : Γ ⊢[PRAAx] bounded (qone : PTm n) one two) : Γ ⊢[PRAAx] Fm.bot :=
+  le_lt_absurd (a := num 4) (b := one) _ (by
+    have cleared := (bounded_iff (Γ := Γ) qone oneCode one one two (le_refl _) Common.one_le_two
+      (GaussianRationalHorner.ofGaussian_represents _ _ (le_refl _))).iffMp h
+    ipra_le sl cleared with 4 * natEq normSq_one) (by ipra_le 2)
 
 /-- **The refutation from a bound at the pole.** In the context `towerContext T` the base is
 `var 1` and the level exponent is `var 3`. If that context derives `|newmanFunction| ≤ 1/2` at

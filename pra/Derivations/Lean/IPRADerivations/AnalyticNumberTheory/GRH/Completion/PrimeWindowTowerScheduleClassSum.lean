@@ -257,17 +257,13 @@ theorem class_sum_scheduled (M A e J H N g ρ a j G : PTm n)
         (precision M e J H N g ρ) (columnS M e J N g ρ) (cutoffX M e J N g ρ)
         (cap M e J N g ρ))
       (errorBottom (sigma M e J N ρ) (payment M J ρ) (eulerScale (pw M e) N ρ)
-        (precision M e J H N g ρ) (columnS M e J N g ρ)) := by
+        (precision M e J H N g ρ) (columnS M e J N g ρ)) :=
   have hM1 : Γ ⊢[PRAAx] le one M := le_trans Common.one_le_two hM
-  have hGuard : Γ ⊢[PRAAx] le (guardThreshold M A) N :=
-    le_trans (le_trans (le_add_right _ _) (le_add_right _ _)) large
-  have hCollar : Γ ⊢[PRAAx] le (collarScale M J) N :=
-    le_trans (le_trans (le_add_left _ (guardThreshold M A)) (le_add_right _ _)) large
   have hFloor : Γ ⊢[PRAAx]
       le (cutoffFloor (sigma M e J N ρ) (unit (beta M e J N g ρ)) g (eulerScale (pw M e) N ρ)
         (payment M J ρ)) (exponent M e J N g ρ) :=
     floor_le_exponent _ g (payment M J ρ) (mu M J)
-  exact class_sum_through_log_derivatives (sigma M e J N ρ) (beta M e J N g ρ)
+  class_sum_through_log_derivatives (sigma M e J N ρ) (beta M e J N g ρ)
     (eulerScale (pw M e) N ρ) M A e J (tableStage M e J N g ρ) a g H j
     (characterC M e J H N g ρ) (clockFloorK M e J H N g ρ) (precision M e J H N g ρ) N
     (columnS M e J N g ρ) (cap M e J N g ρ) (principalStage M e J H N g ρ) (cap M e J N g ρ)
@@ -280,8 +276,11 @@ theorem class_sum_scheduled (M A e J H N g ρ a j G : PTm n)
       hg hFloor)
     (le_refl _) (le_add_right _ _) (le_add_left _ _)
     (up _ (le_add_right _ _)) (precision_clock M e J H N g ρ) (precision_mesh M e J H N g ρ)
-    (le_add_right _ _) (le_add_left _ _) (mesh_large _ _ _ _) (mesh_taylor _ _ _ _) level hGuard
-    near (accuracy_floor _ _ _ _) hG apart hCollar (unit_positive _)
+    (le_add_right _ _) (le_add_left _ _) (mesh_large _ _ _ _) (mesh_taylor _ _ _ _) level
+    (le_trans (le_trans (le_add_right _ _) (le_add_right _ _)) large)
+    near (accuracy_floor _ _ _ _) hG apart
+    (le_trans (le_trans (le_add_left _ (guardThreshold M A)) (le_add_right _ _)) large)
+    (unit_positive _)
     (precision_seven M e J H N g ρ) (cap_le_step _ _ _ _) (value_precision_le _ _)
     (query_stage_le M J _ _ H _ a j h3 hj) (forward_stage_le M J _ _ H _ a j h3 hj)
     (shell_pay g _ _ (shell_exponent _ g (payment M J ρ) (mu M J)))
@@ -312,25 +311,8 @@ theorem error_core (C₁ C₂ W S T R E P c N₂ d X Y a b : PTm n)
           ((c*((N₂*(two*(P*P)+(X*(a*P+b*P))*E))*S+d*(E*(P*P))))*T+
             Y*((E*(P*P))*S))*(W*W))*R)
       (num 5*((W*W)*(((E*(P*P))*S)*T))) := by
-  have split : Γ ⊢[PRAAx]
-      ((C₁*W+C₂*W)*(((E*(P*P))*S)*T)+
-          ((c*((N₂*(two*(P*P)+(X*(a*P+b*P))*E))*S+d*(E*(P*P))))*T+
-            Y*((E*(P*P))*S))*(W*W))*R ≐
-        ((C₁+C₂)*R)*(W*(((E*(P*P))*S)*T))+((c*N₂*two)*R)*((P*P)*S*T*(W*W))+
-          ((c*N₂*(X*(a+b)))*R)*(P*E*S*T*(W*W))+((c*d)*R)*((E*(P*P))*T*(W*W))+
-          (Y*R)*(((E*(P*P))*S)*(W*W)) := by ipra_ring
-  have total : Γ ⊢[PRAAx]
-      W*(W*(((E*(P*P))*S)*T))+E*((P*P)*S*T*(W*W))+P*(P*E*S*T*(W*W))+S*((E*(P*P))*T*(W*W))+
-          T*(((E*(P*P))*S)*(W*W)) ≐
-        num 5*((W*W)*(((E*(P*P))*S)*T)) := by ipra_ring
-  exact le_congr split.eqSymm total
-    (Common.add_le_add
-      (Common.add_le_add
-        (Common.add_le_add
-          (Common.add_le_add (mul_le_mul_right _ h₁) (mul_le_mul_right _ h₂))
-          (mul_le_mul_right _ h₃))
-        (mul_le_mul_right _ h₄))
-      (mul_le_mul_right _ h₅))
+  ipra_le 𝔞 (W*E*P*P*S*T) * sl h₁ + 𝔞 (P*P*S*T*W*W) * sl h₂ +
+    𝔞 (P*E*S*T*W*W) * sl h₃ + 𝔞 (E*P*P*T*W*W) * sl h₄ + 𝔞 (E*P*P*S*W*W) * sl h₅
 
 /-- **The error of the scheduled comparison is at most `5/2^ρ`.** -/
 theorem scheduled_error (M e J H N g ρ : PTm n) :
@@ -339,23 +321,21 @@ theorem scheduled_error (M e J H N g ρ : PTm n) :
         (precision M e J H N g ρ) (columnS M e J N g ρ) (cutoffX M e J N g ρ)
         (cap M e J N g ρ)*unit ρ)
       (num 5*errorBottom (sigma M e J N ρ) (payment M J ρ) (eulerScale (pw M e) N ρ)
-        (precision M e J H N g ρ) (columnS M e J N g ρ)) := by
-  have h₂ : Γ ⊢[PRAAx]
-      le ((count (pw M e)*(two*N)*two)*unit ρ) (eulerScale (pw M e) N ρ) :=
-    le_congr (mul_comm _ _) (.eqRefl _) (le_succ_self _)
-  have h₃ := le_trans
-    (paid (Γ := Γ) (count (pw M e)*(two*N)*(cutoffX M e J N g ρ*
-      (succ (cutoffX M e J N g ρ)*
-          (binaryLength (cutoffX M e J N g ρ)*ChangedLevelPrimeFactor.sampleCost)+
-        RetainedVaryingEulerCoefficient.logError (cutoffX M e J N g ρ)))) ρ)
-    (unit_monotone (precision_euler M e J H N g ρ))
-  have h₄ : Γ ⊢[PRAAx] le (taylorCost (pw M e) J N*unit ρ) (unit (sigma M e J N ρ)) :=
-    le_trans (mul_le_mul_right (unit ρ) (le_add_left _ (num 8*N))) (paid _ ρ)
-  exact error_core _ _ (unit (payment M J ρ)) (unit (sigma M e J N ρ))
+        (precision M e J H N g ρ) (columnS M e J N g ρ)) :=
+  error_core _ _ (unit (payment M J ρ)) (unit (sigma M e J N ρ))
     (unit (columnS M e J N g ρ)) (unit ρ) (eulerScale (pw M e) N ρ)
     (unit (precision M e J H N g ρ)) (count (pw M e)) (two*N) _ (cutoffX M e J N g ρ)
     (cutoffX M e J N g ρ*(cap M e J N g ρ*num 3)) _ _
-    (paid (principalCost M J) ρ) h₂ h₃ h₄ (paid _ ρ)
+    (paid (principalCost M J) ρ)
+    (le_congr (mul_comm _ _) (.eqRefl _) (le_succ_self _))
+    (le_trans
+      (paid (Γ := Γ) (count (pw M e)*(two*N)*(cutoffX M e J N g ρ*
+        (succ (cutoffX M e J N g ρ)*
+            (binaryLength (cutoffX M e J N g ρ)*ChangedLevelPrimeFactor.sampleCost)+
+          RetainedVaryingEulerCoefficient.logError (cutoffX M e J N g ρ)))) ρ)
+      (unit_monotone (precision_euler M e J H N g ρ)))
+    (le_trans (mul_le_mul_right (unit ρ) (le_add_left _ (num 8*N))) (paid _ ρ))
+    (paid _ ρ)
 
 /-- **The class sum near one within `5/2^ρ`.** At every vertex of the mesh `1/2^β` in the disk
 of radius `1/N` about `1`, with gap `g`, the scheduled class sum is within `5/2^ρ` of the
@@ -373,21 +353,24 @@ theorem class_sum_within (M A e J H N g ρ a j G : PTm n)
     (hG : Γ ⊢[PRAAx] le one G)
     (apart : Γ ⊢[PRAAx] outsideAxis (unit (beta M e J N g ρ)) H a j G) :
     Γ ⊢[PRAAx] distanceBounded (model M e J H N g ρ a j) (classSum M e J H N g ρ a j)
-      (num 5) (unit ρ) := by
-  have bottom : Γ ⊢[PRAAx] le one
-      (errorBottom (sigma M e J N ρ) (payment M J ρ) (eulerScale (pw M e) N ρ)
-        (precision M e J H N g ρ) (columnS M e J N g ρ)) :=
-    positive_product _ _ (positive_product _ _ (unit_positive _) (unit_positive _))
+      (num 5) (unit ρ) :=
+  distance_radius_mono _ _ _ _ (num 5) (unit ρ)
+    (positive_product _ _ (positive_product _ _ (unit_positive _) (unit_positive _))
       (positive_product _ _
         (positive_product _ _
           (positive_product _ _ (euler_scale_positive _ _ _)
             (positive_product _ _ (unit_positive _) (unit_positive _)))
           (unit_positive _))
-        (unit_positive _))
-  exact distance_radius_mono _ _ _ _ (num 5) (unit ρ) bottom (unit_positive ρ)
-    (scheduled_error M e J H N g ρ)
+        (unit_positive _)))
+    (unit_positive ρ) (scheduled_error M e J H N g ρ)
     (class_sum_scheduled M A e J H N g ρ a j G hM h4 he level large hg hH ha h3 hj hgap near hG
       apart)
+
+private theorem threshold_positive {M A J N : PTm n} (hM : Γ ⊢[PRAAx] le two M)
+    (large : Γ ⊢[PRAAx] le (towerThreshold M A J) N) : Γ ⊢[PRAAx] le one N :=
+  le_trans (positive_product _ _
+    (positive_product _ _ (Common.one_le_succ (num 7)) (le_trans Common.one_le_two hM))
+    (Common.one_le_succ _)) (le_trans (le_trans (le_add_left _ (guardThreshold M A)) (le_add_right _ _)) large)
 
 /-- **The function of Newman's method against the class sum.** Under the same hypotheses the
 function of Newman's method at the scheduled stages is within `5/2^ρ` of the displacement
@@ -412,15 +395,10 @@ theorem newman_function_within (M A e J H N g ρ a j G : PTm n)
         (qsub (centeredVertex J (unit (beta M e J N g ρ)) H a j)
           (centeredVertex J one zero one zero))
         (classSum M e J H N g ρ a j))
-      (num 5) (unit ρ) := by
-  have hM1 : Γ ⊢[PRAAx] le one M := le_trans Common.one_le_two hM
-  have hCollar : Γ ⊢[PRAAx] le (collarScale M J) N :=
-    le_trans (le_trans (le_add_left _ (guardThreshold M A)) (le_add_right _ _)) large
-  have hN : Γ ⊢[PRAAx] le one N :=
-    le_trans (positive_product _ _
-      (positive_product _ _ (Common.one_le_succ (num 7)) hM1) (Common.one_le_succ _)) hCollar
+      (num 5) (unit ρ) :=
+  have hN := threshold_positive hM large
   have hb : Γ ⊢[PRAAx] le one (unit (beta M e J N g ρ)) := unit_positive _
-  exact scaled_sum_against_newman_function M e J _ _ _ G _ (num 5) (unit ρ) hG (unit_positive ρ)
+  scaled_sum_against_newman_function M e J _ _ _ G _ (num 5) (unit ρ) hG (unit_positive ρ)
     (displacement_lower J _ H a j G hb hG apart)
     (bounded_radius_mono_den (le_refl one) hN (distance_to_axis J _ H a j N hb hN near))
     (class_sum_within M A e J H N g ρ a j G hM h4 he level large hg hH ha h3 hj hgap near hG
@@ -449,14 +427,8 @@ theorem newman_function_within_tower (M A e J H N ρ a j G : PTm n)
         (qsub (centeredVertex J (unit (beta M e J N (pw N A) ρ)) H a j)
           (centeredVertex J one zero one zero))
         (classSum M e J H N (pw N A) ρ a j))
-      (num 5) (unit ρ) := by
-  have hM1 : Γ ⊢[PRAAx] le one M := le_trans Common.one_le_two hM
-  have hCollar : Γ ⊢[PRAAx] le (collarScale M J) N :=
-    le_trans (le_trans (le_add_left _ (guardThreshold M A)) (le_add_right _ _)) large
-  have hN : Γ ⊢[PRAAx] le one N :=
-    le_trans (positive_product _ _
-      (positive_product _ _ (Common.one_le_succ (num 7)) hM1) (Common.one_le_succ _)) hCollar
-  exact newman_function_within M A e J H N (pw N A) ρ a j G hM h4 he level large
-    (pw_one_le hN A) hH ha h3 hj hgap near hG apart
+      (num 5) (unit ρ) :=
+  newman_function_within M A e J H N (pw N A) ρ a j G hM h4 he level large
+    (pw_one_le (threshold_positive hM large) A) hH ha h3 hj hgap near hG apart
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerScheduleClassSum

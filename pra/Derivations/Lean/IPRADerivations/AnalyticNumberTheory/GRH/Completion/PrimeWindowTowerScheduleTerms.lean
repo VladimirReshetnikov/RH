@@ -196,70 +196,43 @@ theorem floor_le_exponent (t₀ g w μ : PTm n) : Γ ⊢[PRAAx] le t₀ (unit (c
 /-- The linear inequality behind the shell: `4 + g + v ≤ 2^τ`. -/
 theorem shell_exponent (t₀ g w μ : PTm n) :
     Γ ⊢[PRAAx] le (num 4+(g+valuePrecision (stepLog (cutoffLog t₀ g w μ) g w μ) w))
-      (unit (cutoffLog t₀ g w μ)) := by
-  have grow : Γ ⊢[PRAAx] le (succ (t₀+slack g w μ)*num 32) (unit (t₀+slack g w μ+num 5)) :=
-    le_congr (.eqRefl _) (pw_add_numeral 2 5 (t₀+slack g w μ)).eqSymm
-      (mul_le_mul_right (num 32) (succ_le_unit (t₀+slack g w μ)))
-  have linear : Γ ⊢[PRAAx]
-      le (num 4+(g+valuePrecision (stepLog (cutoffLog t₀ g w μ) g w μ) w))
-        (succ (t₀+slack g w μ)*num 32) := by
-    refine le_of_eq_add (d := num 29*t₀+num 28*slack g w μ+num 17) ?_
-    dsimp only [valuePrecision, stepLog, cutoffLog, slack]
-    ipra_ring
-  exact le_trans linear grow
+      (unit (cutoffLog t₀ g w μ)) :=
+  le_trans (by ipra_le 29 * 𝔞 t₀ + 28 * 𝔞 (slack g w μ) + 17
+      using (dsimp only [valuePrecision, stepLog, cutoffLog, slack]; ipra_simps; ring))
+    (le_congr (.eqRefl _) (pw_add_numeral 2 5 (t₀+slack g w μ)).eqSymm
+      (mul_le_mul_right (num 32) (succ_le_unit (t₀+slack g w μ))))
 
 /-- The shell hypothesis from the linear inequality. -/
 theorem shell_pay (g v t : PTm n) (h : Γ ⊢[PRAAx] le (num 4+(g+v)) t) :
     Γ ⊢[PRAAx] le (tailCost (one+one) g*unit v) (unit t) := by
-  have two_le : Γ ⊢[PRAAx] le two (two*unit g) :=
-    le_congr (Common.mul_one_right two) (.eqRefl _) (mul_le_mul_left two (unit_positive g))
-  have widen : Γ ⊢[PRAAx]
-      le ((one+one)*(two*(two*unit g))+two*unit g) (num 16*unit g) :=
-    le_of_eq_add (d := num 6*unit g) (by ipra_ring)
-  have cost : Γ ⊢[PRAAx] le (tailCost (one+one) g) (num 16*unit g) :=
-    le_trans (add_le_add_left ((one+one)*(two*(two*unit g))) two_le) widen
-  have sixteen : Γ ⊢[PRAAx] unit (num 4+(g+v)) ≐ num 16*(unit g*unit v) :=
-    (pw_add two (num 4) (g+v)).eqTrans (congrMul (pw_numeral 2 4) (unit_sum g v))
-  have assoc : Γ ⊢[PRAAx] num 16*(unit g*unit v) ≐ (num 16*unit g)*unit v := by ipra_ring
-  exact le_trans (mul_le_mul_right (unit v) cost)
-    (le_congr (sixteen.eqTrans assoc) (.eqRefl _) (unit_monotone h))
+  dsimp only [tailCost]
+  ipra_le sl (unit_monotone h) + (2 * sl (unit_positive g) + 6 * 𝔞 (unit g)) * 𝔞 (unit v)
+    with natEq ((unit_sum (num 4) (g+v)).eqTrans
+      (congrMul (show Γ ⊢[PRAAx] unit (num 4) ≐ num 16 from pw_numeral 2 4) (unit_sum g v)))
 
 /-! ## The payments of the forward step -/
 
 /-- `2·B·(1+B)·U ≤ 4·Y²·U` for `B ≤ Y` and `1 ≤ Y`. -/
 theorem square_core (B Y U : PTm n) (hB : Γ ⊢[PRAAx] le B Y) (hY : Γ ⊢[PRAAx] le one Y) :
     Γ ⊢[PRAAx] le ((two*B*(one+B))*U) ((num 4*Y*Y)*U) := by
-  have product : Γ ⊢[PRAAx] le (two*B*(one+B)) (two*Y*(Y+Y)) :=
-    Common.mul_le_mul (mul_le_mul_left two hB) (Common.add_le_add hY hB)
-  have shape : Γ ⊢[PRAAx] two*Y*(Y+Y) ≐ num 4*Y*Y := by ipra_ring
-  exact mul_le_mul_right U (le_congr (.eqRefl _) shape product)
+  ipra_le (2 * 𝔞 B * sl hY + 2 * (2 * 𝔞 Y + 𝔞 B) * sl hB) * 𝔞 U
 
 /-- `2·B²·(1+B)·U ≤ 4·Y³·U` for `B ≤ Y` and `1 ≤ Y`. -/
 theorem cube_core (B Y U : PTm n) (hB : Γ ⊢[PRAAx] le B Y) (hY : Γ ⊢[PRAAx] le one Y) :
     Γ ⊢[PRAAx] le ((two*(B*B)*(one+B))*U) ((num 4*Y*Y*Y)*U) := by
-  have product : Γ ⊢[PRAAx] le (two*(B*B)*(one+B)) (two*(Y*Y)*(Y+Y)) :=
-    Common.mul_le_mul (mul_le_mul_left two (Common.mul_le_mul hB hB)) (Common.add_le_add hY hB)
-  have shape : Γ ⊢[PRAAx] two*(Y*Y)*(Y+Y) ≐ num 4*Y*Y*Y := by ipra_ring
-  exact mul_le_mul_right U (le_congr (.eqRefl _) shape product)
+  ipra_le (2 * 𝔞 B ^ 2 * sl hY + 2 * (2 * 𝔞 Y ^ 2 + 2 * 𝔞 Y * 𝔞 B + 𝔞 B ^ 2) * sl hB) * 𝔞 U
 
 /-- `34·X + 28·(1+B) ≤ 64·X` for `1+B ≤ X`. -/
 theorem sum_core (B X : PTm n) (h : Γ ⊢[PRAAx] le (one+B) X) :
     Γ ⊢[PRAAx] le (num 34*X+num 28*(one+B)) (num 64*X) := by
-  have widen : Γ ⊢[PRAAx] le (num 34*X+num 28*X) (num 64*X) :=
-    le_of_eq_add (d := two*X) (by ipra_ring)
-  exact le_trans (add_le_add_left (num 34*X) (mul_le_mul_left (num 28) h)) widen
+  ipra_le 28 * sl h + 2 * 𝔞 X
 
 /-- The payment of the increment from its two parts. -/
 theorem delta_core (B D X U P : PTm n)
     (first : Γ ⊢[PRAAx] le ((two*(B*B)*(one+B))*U) D)
     (second : Γ ⊢[PRAAx] le ((num 34*X+num 28*(one+B))*(D*U)) P) :
     Γ ⊢[PRAAx] le ((num 34*(D*D)*X+(two*((B*B)*P+num 14*(D*D)))*(one+B))*U) (two*(D*P)) := by
-  have split : Γ ⊢[PRAAx]
-      (num 34*(D*D)*X+(two*((B*B)*P+num 14*(D*D)))*(one+B))*U ≐
-        D*((num 34*X+num 28*(one+B))*(D*U))+((two*(B*B)*(one+B))*U)*P := by ipra_ring
-  have total : Γ ⊢[PRAAx] D*P+D*P ≐ two*(D*P) := by ipra_ring
-  exact le_congr split.eqSymm total
-    (Common.add_le_add (mul_le_mul_left D second) (mul_le_mul_right P first))
+  ipra_le 𝔞 D * sl second + 𝔞 P * sl first
 
 /-- The cap `B = 2^τ·g` is at most `2^(τ+g)`. -/
 theorem cap_le (τ g : PTm n) : Γ ⊢[PRAAx] le (unit τ*g) (unit (τ+g)) :=
@@ -272,15 +245,11 @@ theorem cap_le_step (τ g w μ : PTm n) : Γ ⊢[PRAAx] le (unit τ*g) (unit (st
 
 /-- The payment of the logarithm: `2·B·(1+B)·2^w ≤ D`. -/
 theorem log_pay (τ g w μ : PTm n) :
-    Γ ⊢[PRAAx] le ((two*(unit τ*g)*(one+unit τ*g))*unit w) (unit (stepLog τ g w μ)) := by
-  have power : Γ ⊢[PRAAx]
-      unit (two+(τ+g)+(τ+g)+w) ≐ (num 4*unit (τ+g)*unit (τ+g))*unit w :=
-    (unit_sum₄ two (τ+g) (τ+g) w).eqTrans
-      (congrMul (congrMul (congrMul unit_two (.eqRefl _)) (.eqRefl _)) (.eqRefl _))
-  have exponent : Γ ⊢[PRAAx] le (two+(τ+g)+(τ+g)+w) (stepLog τ g w μ) :=
-    le_of_eq_add (d := (τ+g)+μ+one) (by dsimp only [stepLog]; ipra_ring)
-  exact le_trans (square_core (unit τ*g) (unit (τ+g)) (unit w) (cap_le τ g) (unit_positive _))
-    (le_congr power (.eqRefl _) (unit_monotone exponent))
+    Γ ⊢[PRAAx] le ((two*(unit τ*g)*(one+unit τ*g))*unit w) (unit (stepLog τ g w μ)) :=
+  le_trans (square_core (unit τ*g) (unit (τ+g)) (unit w) (cap_le τ g) (unit_positive _))
+    (le_congr ((unit_sum₄ two (τ+g) (τ+g) w).eqTrans
+      (congrMul (congrMul (congrMul unit_two (.eqRefl _)) (.eqRefl _)) (.eqRefl _))) (.eqRefl _)
+      (unit_monotone (le_of_eq_add (d := (τ+g)+μ+one) (by dsimp only [stepLog]; ipra_ring))))
 
 /-- The payment of the mesh: `x·2^w ≤ D` for `x ≤ 2^μ`. -/
 theorem mesh_pay (τ g w μ x : PTm n) (hx : Γ ⊢[PRAAx] le x (unit μ)) :
@@ -293,11 +262,8 @@ theorem mesh_pay (τ g w μ x : PTm n) (hx : Γ ⊢[PRAAx] le x (unit μ)) :
 /-- The payment of the values: `8·D·2^w = 2·2^v`. -/
 theorem value_pay (δ w : PTm n) :
     Γ ⊢[PRAAx] le ((unit δ*(num 4+num 4))*unit w) (two*unit (valuePrecision δ w)) := by
-  have power : Γ ⊢[PRAAx] unit (valuePrecision δ w) ≐ unit δ*unit w*num 4 :=
-    (pw_add_numeral 2 2 (δ+w)).eqTrans (congrMul (unit_sum δ w) (.eqRefl _))
-  have same : Γ ⊢[PRAAx]
-      two*(unit δ*unit w*num 4) ≐ (unit δ*(num 4+num 4))*unit w+zero := by ipra_ring
-  exact le_congr (.eqRefl _) (congrMul (.eqRefl two) power.eqSymm) (le_of_eq_add (d := zero) same)
+  dsimp only [valuePrecision]
+  ipra_le 0 with 2 * natEq ((unit_sum (δ+w) two).eqTrans (congrMul (unit_sum δ w) unit_two))
 
 theorem value_precision_le (δ w : PTm n) : Γ ⊢[PRAAx] le w (valuePrecision δ w) :=
   le_trans (le_add_left w δ) (le_add_right _ two)
@@ -309,47 +275,26 @@ theorem delta_pay (τ g w μ p : PTm n)
       ((num 34*(unit (stepLog τ g w μ)*unit (stepLog τ g w μ))*cutoff g (unit τ)+
           (two*(((unit τ*g)*(unit τ*g))*unit p+
             num 14*(unit (stepLog τ g w μ)*unit (stepLog τ g w μ))))*(one+unit τ*g))*unit w)
-      (two*(unit (stepLog τ g w μ)*unit p)) := by
-  have power : Γ ⊢[PRAAx]
-      unit (two+(τ+g)+(τ+g)+(τ+g)+w) ≐ (num 4*unit (τ+g)*unit (τ+g)*unit (τ+g))*unit w :=
-    (unit_sum₅ two (τ+g) (τ+g) (τ+g) w).eqTrans
-      (congrMul (congrMul (congrMul (congrMul unit_two (.eqRefl _)) (.eqRefl _)) (.eqRefl _))
-        (.eqRefl _))
-  have exponent : Γ ⊢[PRAAx] le (two+(τ+g)+(τ+g)+(τ+g)+w) (stepLog τ g w μ) :=
-    le_of_eq_add (d := μ+one) (by dsimp only [stepLog]; ipra_ring)
-  have first : Γ ⊢[PRAAx]
-      le ((two*((unit τ*g)*(unit τ*g))*(one+unit τ*g))*unit w) (unit (stepLog τ g w μ)) :=
-    le_trans (cube_core (unit τ*g) (unit (τ+g)) (unit w) (cap_le τ g) (unit_positive _))
-      (le_congr power (.eqRefl _) (unit_monotone exponent))
-  have successor : Γ ⊢[PRAAx] succ (unit τ*g) ≐ one+unit τ*g := by ipra_ring
-  have below : Γ ⊢[PRAAx] le (one+unit τ*g) (unit (unit τ*g)) :=
-    le_congr successor (.eqRefl _) (succ_le_unit (unit τ*g))
-  have sixtyfour : Γ ⊢[PRAAx]
-      unit (num 6+(unit τ*g+stepLog τ g w μ+w)) ≐
-        num 64*(unit (unit τ*g)*unit (stepLog τ g w μ)*unit w) :=
-    (pw_add two (num 6) (unit τ*g+stepLog τ g w μ+w)).eqTrans
-      (congrMul (pw_numeral 2 6) (unit_sum₃ (unit τ*g) (stepLog τ g w μ) w))
-  have assoc : Γ ⊢[PRAAx]
-      num 64*(unit (unit τ*g)*unit (stepLog τ g w μ)*unit w) ≐
-        (num 64*unit (unit τ*g))*(unit (stepLog τ g w μ)*unit w) := by ipra_ring
-  have second : Γ ⊢[PRAAx]
-      le ((num 34*unit (unit τ*g)+num 28*(one+unit τ*g))*(unit (stepLog τ g w μ)*unit w))
-        (unit p) :=
-    le_trans (mul_le_mul_right _ (sum_core (unit τ*g) (unit (unit τ*g)) below))
-      (le_congr (sixtyfour.eqTrans assoc) (.eqRefl _) (unit_monotone hp))
-  exact delta_core (unit τ*g) (unit (stepLog τ g w μ)) (unit (unit τ*g)) (unit w) (unit p)
-    first second
+      (two*(unit (stepLog τ g w μ)*unit p)) :=
+  delta_core (unit τ*g) (unit (stepLog τ g w μ)) (unit (unit τ*g)) (unit w) (unit p)
+    (le_trans (cube_core (unit τ*g) (unit (τ+g)) (unit w) (cap_le τ g) (unit_positive _))
+      (le_congr ((unit_sum₅ two (τ+g) (τ+g) (τ+g) w).eqTrans
+        (congrMul (congrMul (congrMul (congrMul unit_two (.eqRefl _)) (.eqRefl _)) (.eqRefl _))
+          (.eqRefl _))) (.eqRefl _)
+        (unit_monotone (le_of_eq_add (d := μ+one) (by dsimp only [stepLog]; ipra_ring)))))
+    (by ipra_le sl (unit_monotone hp) +
+          (28 * sl (succ_le_unit (unit τ*g)) + 2 * 𝔞 (unit (unit τ*g))) *
+            𝔞 (unit (stepLog τ g w μ)*unit w)
+        with natEq ((unit_sum (num 6) (unit τ*g+stepLog τ g w μ+w)).eqTrans
+          (congrMul (show Γ ⊢[PRAAx] unit (num 6) ≐ num 64 from pw_numeral 2 6)
+            (unit_sum₃ (unit τ*g) (stepLog τ g w μ) w))))
 
 /-! ## The precisions of the error -/
 
 theorem pay_floor (M J ρ : PTm n) :
-    Γ ⊢[PRAAx] le (num 4*(two*poleDenominator M)) (unit (payment M J ρ)) := by
-  have first : Γ ⊢[PRAAx]
-      le (num 4*(two*poleDenominator M)) (num 12*(two*poleDenominator M)) :=
-    le_of_eq_add (d := num 8*(two*poleDenominator M)) (by ipra_ring)
-  have second : Γ ⊢[PRAAx] le (num 12*(two*poleDenominator M)) (principalCost M J) :=
-    le_trans (le_add_right _ _) (le_add_right _ _)
-  exact le_trans (le_trans first second)
+    Γ ⊢[PRAAx] le (num 4*(two*poleDenominator M)) (unit (payment M J ρ)) :=
+  le_trans (le_trans (by ipra_le 8 * 𝔞 (two*poleDenominator M))
+      (le_trans (le_add_right _ _) (le_add_right _ _)))
     (le_trans (le_unit_length (principalCost M J)) (unit_monotone (le_add_left _ ρ)))
 
 theorem accuracy_floor (q J N ρ : PTm n) :
@@ -364,12 +309,8 @@ theorem euler_scale_positive (q N ρ : PTm n) : Γ ⊢[PRAAx] le one (eulerScale
 
 /-- `2^steps ≤ length q J L steps` for every witness length `L`. -/
 theorem length_lower (q J L steps : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
-    Γ ⊢[PRAAx] le (unit steps) (length q J L steps) := by
-  have exponent : Γ ⊢[PRAAx] le steps (two*(shell q J L+steps)) :=
-    le_of_eq_add (d := two*shell q J L+steps) (by ipra_ring)
-  have scale : Γ ⊢[PRAAx]
-      le (unit (two*(shell q J L+steps))) (q*unit (two*(shell q J L+steps))) :=
-    le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right _ hq)
-  exact le_trans (unit_monotone exponent) scale
+    Γ ⊢[PRAAx] le (unit steps) (length q J L steps) :=
+  le_trans (unit_monotone (by ipra_le 2 * 𝔞 (shell q J L) + 𝔞 steps))
+    (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right _ hq))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerScheduleTerms

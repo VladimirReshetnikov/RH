@@ -127,27 +127,24 @@ theorem class_sum_with_principal (σ β X E M A e J k a g H j c l floor p N s B 
       (D'*((errorDenominator l p E*unit σ)*unit s)) := by
   intro q b K z
   let CS := characterSum q J k z
-  let Eq := eulerPrefix q l K p a b j (b*H) b X zero
-  let EM := eulerPrefix M l K p a b j (b*H) b X zero
-  let Dcs := (errorDenominator l p E*unit σ)*unit s
-  have hDcs : Γ ⊢[PRAAx] le one Dcs :=
-    positive_product _ _
-      (positive_product _ _
-        (positive_product E (unit p*unit l) hE
-          (positive_product _ _ (unit_positive p) (unit_positive l)))
-        (unit_positive σ))
-      (unit_positive s)
-  have cs := class_sum_near_one σ β X E M A e J k a g H j c l floor p N s B hM h4 he ha hr hj hH
-    hE hg hgb hgap hXE hX0 hX1 hXB hc hcs hfloor hp hpβ hl hk hkGuard large taylor level hN near hs
-  have same : Γ ⊢[PRAAx] Eq ≐ EM :=
-    euler_prefix_level M e l K p a b j (b*H) b X zero (le_trans Common.one_le_two he)
-  have swap : Γ ⊢[PRAAx] distanceBounded (qadd CS P) (qadd CS EM) (zero+A') D' :=
-    sum_distance CS CS P EM zero A' D' hD' (distance_refl_zero CS D' hD')
-      (distance_symmetric _ _ _ _ hD' principal)
   exact distance_congr (.eqRefl _) (.eqRefl _)
     (congrAdd (congrMul (zero_add A') (.eqRefl _)) (.eqRefl _)) (.eqRefl _)
-    (distance_triangle _ _ _ _ _ _ _ hD' hDcs swap
-      (distance_congr (qadd_congr (.eqRefl CS) same) (.eqRefl _) (.eqRefl _) (.eqRefl _) cs))
+    (distance_triangle _ _ _ _ _ _ _ hD'
+      (positive_product _ _
+        (positive_product _ _
+          (positive_product E (unit p*unit l) hE
+            (positive_product _ _ (unit_positive p) (unit_positive l)))
+          (unit_positive σ))
+        (unit_positive s))
+      (sum_distance CS CS P (eulerPrefix M l K p a b j (b*H) b X zero) zero A' D' hD'
+        (distance_refl_zero CS D' hD') (distance_symmetric _ _ _ _ hD' principal))
+      (distance_congr
+        (qadd_congr (.eqRefl CS)
+          (euler_prefix_level M e l K p a b j (b*H) b X zero (le_trans Common.one_le_two he)))
+        (.eqRefl _) (.eqRefl _) (.eqRefl _)
+        (class_sum_near_one σ β X E M A e J k a g H j c l floor p N s B hM h4 he ha hr hj hH
+          hE hg hgb hgap hXE hX0 hX1 hXB hc hcs hfloor hp hpβ hl hk hkGuard large taylor level hN
+          near hs)))
 
 /-- **The class sum near one through the logarithmic derivatives of all characters.** At a vertex
 of the dyadic mesh in the disk of radius `1/N` about `1`, with gap `g` and at distance at least
@@ -234,17 +231,16 @@ theorem class_sum_through_log_derivatives
           (X*(B*num 3))*(errorDenominator p p E*unit σ))*(unit w*unit r))
       ((unit w*unit r)*((errorDenominator p p E*unit σ)*unit s)) := by
   intro q b X K z
-  have hb : Γ ⊢[PRAAx] le one b := unit_positive β
   have accept : Γ ⊢[PRAAx] le floor K := clock_accepts_floor X floor p a b j (b*H) b
-  have hr : Γ ⊢[PRAAx] le a (num 4*b) := le_trans h3 (mul_le_mul_right b (le_succ_self (num 3)))
-  have principal := principal_column_at_vertex M J u steps K p b H a j g t D B v w r N G
-    (le_trans Common.one_le_two hM) hb ha h3 (le_of_lt hj) hH hg hgap hG apart hNc near hD hP hXB
-    hBD hwv hu₀ hu₁ hshell hN₀ hN₁ hp₀ hp₁ (le_trans hK₀ accept) (le_trans hK₁ accept)
-    (le_trans hKstep accept) payValue payDelta logPay meshPay payFloor hXe hpe
-    (cutoff_clock_valid X floor p a b j (b*H) b)
   exact class_sum_with_principal σ β X E M A e J k a g H j c p floor p N s B
-    (principalModel M J (reportStage M J u) z) _ (unit w*unit r) hM h4 he ha hr hj hH hE hg hgb
+    (principalModel M J (reportStage M J u) z) _ (unit w*unit r) hM h4 he ha
+    (le_trans h3 (mul_le_mul_right b (le_succ_self (num 3)))) hj hH hE hg hgb
     hgap hXE hX0 hX1 hXB hc hcs hfloor hp hpβ hp hk hkGuard large taylor level hN near hs
-    (positive_product _ _ (unit_positive w) (unit_positive r)) principal
+    (positive_product _ _ (unit_positive w) (unit_positive r))
+    (principal_column_at_vertex M J u steps K p b H a j g t D B v w r N G
+      (le_trans Common.one_le_two hM) (unit_positive β) ha h3 (le_of_lt hj) hH hg hgap hG apart
+      hNc near hD hP hXB hBD hwv hu₀ hu₁ hshell hN₀ hN₁ hp₀ hp₁ (le_trans hK₀ accept)
+      (le_trans hK₁ accept) (le_trans hKstep accept) payValue payDelta logPay meshPay payFloor hXe
+      hpe (cutoff_clock_valid X floor p a b j (b*H) b))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerPrincipalClassSum

@@ -74,36 +74,26 @@ theorem principal_guard (M J u S H i r N : PTm n)
   let k := reportStage M J u
   have hB : Γ ⊢[PRAAx] le one B := positive_product _ _ (Common.one_le_succ (num 7)) hM
   have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ hB (Common.one_le_succ _)
-  have hNpos : Γ ⊢[PRAAx] le one N := le_trans hD hN
-  have dz : Γ ⊢[PRAAx] GaussianRationalMetric.distanceBounded z c one D :=
-    distance_radius_mono_den hD hN (distance_to_axis J S H i r N hS hNpos near)
-  have zs : Γ ⊢[PRAAx] bounded z (PrincipalRightUniformDerivative.innerNumerator J) (num 8) :=
-    centered_vertex_three_eighths_gap J S H i r hS hi₁ hi₂
-      (le_congr (.eqRefl _) (by ipra_ring) hr) hH
-  have cs : Γ ⊢[PRAAx] bounded c (PrincipalRightUniformDerivative.innerNumerator J) (num 8) :=
-    centered_vertex_three_eighths_gap J one zero one zero (le_refl _)
-      (le_congr (.eqRefl _) (Common.mul_one_right two).eqSymm Common.one_le_two)
-      (le_of_eq_add (d := num 3) (by ipra_ring)) (zero_le _) (zero_le _)
-  have zc : Γ ⊢[PRAAx] GaussianRationalHorner.canonical z :=
-    canonical_pair _ _ (normalize_well_formed _ _ hS) (normalize_well_formed _ _ hS)
-  have cc : Γ ⊢[PRAAx] GaussianRationalHorner.canonical c :=
-    canonical_pair _ _ (normalize_well_formed _ _ (le_refl one))
-      (normalize_well_formed _ _ (le_refl one))
-  have dist := scheduled_distance M J k c z D hM cs zs cc zc hD dz
-  have pay : Γ ⊢[PRAAx] le (valueCap M J*B) (one*D) :=
-    le_congr (mul_comm _ _) (one_mul _).eqSymm (mul_le_mul_left B (le_succ_self _))
-  have err := distance_symmetric _ _ _ _ hB (distance_radius_mono _ _ _ _ one B hD hB pay dist)
-  have atPole : Γ ⊢[PRAAx] centerValue M J k ≐ evaluate C c :=
-    evaluate_congr (.eqRefl _) (pole_point_eq_vertex J)
-  have floor : Γ ⊢[PRAAx] lower (evaluate C c) (two+one) B :=
-    lower_congr atPole (by ipra_ring) (.eqRefl _)
-      (stored_pole_lower M J (reportLength u) hM (report_length_large u))
+  have zs := centered_vertex_three_eighths_gap J S H i r hS hi₁ hi₂ (by ipra_le sl hr) hH
   have lo : Γ ⊢[PRAAx] lower (evaluate C z) one B :=
     lower_weaken _ one B two B hB hB (mul_le_mul_right B Common.one_le_two)
-      (lower_after_error _ _ two one B (le_refl _) hB floor err)
-  have inv := inverse_bound (evaluate C z) one B (le_refl _) hB lo
-  have der := scheduled_derivative_bounded M J k z hM zs
+      (lower_after_error _ _ two one B (le_refl _) hB
+        (lower_congr (evaluate_congr (.eqRefl _) (pole_point_eq_vertex J)) (by ipra_ring)
+          (.eqRefl _) (stored_pole_lower M J (reportLength u) hM (report_length_large u)))
+        (distance_symmetric _ _ _ _ hB (distance_radius_mono _ _ _ _ one B hD hB
+          (le_congr (mul_comm _ _) (one_mul _).eqSymm (mul_le_mul_left B (le_succ_self _)))
+          (scheduled_distance M J k c z D hM
+            (centered_vertex_three_eighths_gap J one zero one zero (le_refl _) (by ipra_le 1)
+              (by ipra_le 3) (zero_le _) (zero_le _))
+            zs
+            (canonical_pair _ _ (normalize_well_formed _ _ (le_refl one))
+              (normalize_well_formed _ _ (le_refl one)))
+            (canonical_pair _ _ (normalize_well_formed _ _ hS) (normalize_well_formed _ _ hS))
+            hD (distance_radius_mono_den hD hN
+              (distance_to_axis J S H i r N hS (le_trans hD hN) near))))))
   exact .andI lo (bound_congr (.eqRefl _) (.eqRefl _) (one_mul one)
-    (bounded_product _ _ (derivativeCap M J) one B one (le_refl _) (le_refl _) der inv))
+    (bounded_product _ _ (derivativeCap M J) one B one (le_refl _) (le_refl _)
+      (scheduled_derivative_bounded M J k z hM zs)
+      (inverse_bound (evaluate C z) one B (le_refl _) hB lo)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerPrincipalGuard

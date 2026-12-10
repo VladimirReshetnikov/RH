@@ -96,24 +96,17 @@ theorem newman_function_bounded (M A e J k u S H i r N : PTm n)
     le_trans (positive_product _ _
       (positive_product _ _ (Common.one_le_succ (num 7)) hM1) (Common.one_le_succ _)) hNc
   have hx : Γ ⊢[PRAAx] bounded x one N := distance_to_axis J S H i r N hS hNpos near
-  have hi₃ : Γ ⊢[PRAAx] le S (num 32*i) :=
-    le_trans hi₁ (mul_le_mul_right i (le_of_eq_add (d := num 30) (by ipra_ring)))
-  have cs := character_sum_bounded M A e J k S H i r N hM h4 he hS hH hi₃ hi₂ hr level hN near hk
-  have pg := (principal_guard M J u S H i r N hM1 hS (le_trans hH (le_add_left (num 8) J)) hi₁
-    hi₂ (le_of_lt hr) hNc near).andE₂
   have hN1 : Γ ⊢[PRAAx] le one (N*one) := positive_product _ _ hNpos (le_refl one)
-  have first : Γ ⊢[PRAAx] bounded (qmul x CS) (count q) one :=
-    bounded_radius_mono _ _ _ _ _ hN1 (le_refl one)
-      (le_of_eq_add (d := zero) (by ipra_ring))
-      (bounded_product x CS one N (count q*N) one hNpos (le_refl one) hx cs)
-  have second : Γ ⊢[PRAAx] bounded (qmul x Lq) one one :=
-    bounded_radius_mono _ _ _ _ _ hN1 (le_refl one)
-      (le_congr (by ipra_ring) (by ipra_ring) hNd)
-      (bounded_product x Lq one N (derivativeCap M J*poleDenominator M) one hNpos (le_refl one)
-        hx pg)
-  have regular : Γ ⊢[PRAAx] bounded (qsub qone (qmul x Lq)) (one+one) one :=
-    bounded_sum_one qone_bounded (bounded_negative _ _ _ (le_refl one) second)
-  exact bounded_sum_one first regular
+  exact bounded_sum_one
+    (bounded_radius_mono _ _ _ _ _ hN1 (le_refl one) (by ipra_le 0)
+      (bounded_product x CS one N (count q*N) one hNpos (le_refl one) hx
+        (character_sum_bounded M A e J k S H i r N hM h4 he hS hH
+          (by ipra_le sl hi₁ + 30 * 𝔞 i) hi₂ hr level hN near hk)))
+    (bounded_sum_one qone_bounded (bounded_negative _ _ _ (le_refl one)
+      (bounded_radius_mono _ _ _ _ _ hN1 (le_refl one) (by ipra_le sl hNd)
+        (bounded_product x Lq one N (derivativeCap M J*poleDenominator M) one hNpos (le_refl one) hx
+          (principal_guard M J u S H i r N hM1 hS (le_trans hH (le_add_left (num 8) J)) hi₁
+            hi₂ (le_of_lt hr) hNc near).andE₂))))
 
 /-- **The function of Newman's method as the displacement times the model.** For an invertible
 displacement `x`, `newmanFunction = x·(characterSum + principalModel)`. -/
@@ -121,16 +114,12 @@ theorem displacement_times_model (M e J k k' z g : PTm n) (hg : Γ ⊢[PRAAx] le
     (hx : Γ ⊢[PRAAx] lower (qsub z (centeredVertex J one zero one zero)) one g) :
     Γ ⊢[PRAAx] qmul (qsub z (centeredVertex J one zero one zero))
         (qadd (characterSum (pw M e) J k z) (principalModel M J k' z)) ≐
-      newmanFunction M e J k k' z := by
+      newmanFunction M e J k k' z :=
   let x := qsub z (centeredVertex J one zero one zero)
-  let v := reciprocal x
-  let CS := characterSum (pw M e) J k z
-  let Lq := quotient (GaussianRationalHornerDerivative.evaluate (source M J k') z)
-    (evaluate (source M J k') z)
-  have xv : Γ ⊢[PRAAx] qmul x v ≐ qone := reciprocal_identity_of_lower x one g (le_refl _) hg hx
-  have inner : Γ ⊢[PRAAx] qmul x (qsub v Lq) ≐ qsub qone (qmul x Lq) :=
-    (qmul_add x v (qnegative Lq)).eqTrans (qadd_congr xv (multiply_negative_right x Lq))
-  exact (qmul_add x CS (qsub v Lq)).eqTrans (qadd_congr (.eqRefl _) inner)
+  (qmul_add x _ _).eqTrans (qadd_congr (.eqRefl _)
+    ((qmul_add x _ _).eqTrans (qadd_congr
+      (reciprocal_identity_of_lower x one g (le_refl _) hg hx)
+      (multiply_negative_right x _))))
 
 /-- **The scaled sum against the function of Newman's method.** If `characterSum +
 principalModel` is within `A/D` of `S` and the displacement `x` satisfies `1/g ≤ |x| ≤ 1`, then

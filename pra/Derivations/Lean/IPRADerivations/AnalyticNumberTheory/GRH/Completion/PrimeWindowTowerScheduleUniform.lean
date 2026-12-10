@@ -59,22 +59,13 @@ theorem term_le_uniform {k : ℕ} (f : PTm (k+1)) (i N : PTm n) (xs : Fin k → 
   have shape : inst2 (body f) i (pack xs) =
       Syn.subst (Matrix.vecCons i (fun j : Fin k => at1 (projections k j) (pack xs))) f := by
     simp only [inst2, body, Syn.subst_subst]
-    congr 1
-    funext j
-    refine Fin.cases ?_ (fun j' => ?_) j
-    · rfl
-    · simp only [Matrix.cons_val_succ, at1_subst, Syn.subst_var, Matrix.cons_val_one,
-        Matrix.cons_val_zero]
-  have same : Γ ⊢[PRAAx]
-      Syn.subst (Matrix.vecCons i (fun j : Fin k => at1 (projections k j) (pack xs))) f ≐
-        Syn.subst (Matrix.vecCons i xs) f := by
-    refine Prf.eqCongr f (fun j => ?_)
-    refine Fin.cases ?_ (fun j' => ?_) j
-    · exact .eqRefl i
-    · exact projections_pack xs j'
+    congr 1; funext j
+    exact Fin.cases rfl (fun j' => by
+      simp only [Matrix.cons_val_succ, at1_subst, Syn.subst_var, Matrix.cons_val_one,
+        Matrix.cons_val_zero]) j
   have bound := sum_term_le (Γ := Γ) (body f) (x := pack xs) h
   rw [shape] at bound
-  exact le_congr same (.eqRefl _) bound
+  exact le_congr (Prf.eqCongr f (Fin.cases (.eqRefl i) (projections_pack xs))) (.eqRefl _) bound
 
 /-- The inner sum of `box`: the variables are `0 = a`, `1 = B`, then the parameters. -/
 def inner {k : ℕ} (f : PTm (k+2)) : PTm (k+2) :=
@@ -88,18 +79,13 @@ def box {k : ℕ} (f : PTm (k+2)) (A B : PTm n) (xs : Fin k → PTm n) : PTm n :
 theorem term_le_box {k : ℕ} (f : PTm (k+2)) (a j A B : PTm n) (xs : Fin k → PTm n)
     (ha : Γ ⊢[PRAAx] lt a A) (hj : Γ ⊢[PRAAx] lt j B) :
     Γ ⊢[PRAAx] le (Syn.subst (Matrix.vecCons j (Matrix.vecCons a xs)) f) (box f A B xs) := by
-  have first := term_le_uniform (Γ := Γ) f j B (Matrix.vecCons a xs) hj
   have second := term_le_uniform (Γ := Γ) (inner f) a A (Matrix.vecCons B xs) ha
-  have shape : Syn.subst (Matrix.vecCons a (Matrix.vecCons B xs)) (inner f) =
-      uniform f B (Matrix.vecCons a xs) := by
+  rw [show Syn.subst (Matrix.vecCons a (Matrix.vecCons B xs)) (inner f) =
+      uniform f B (Matrix.vecCons a xs) by
     simp only [inner, subst_uniform, Syn.subst_var, Matrix.cons_val_one, Matrix.cons_val_zero]
-    congr 1
-    funext i
-    refine Fin.cases ?_ (fun i' => ?_) i
-    · rfl
-    · simp only [Matrix.cons_val_succ, Syn.subst_var]
-  rw [shape] at second
-  exact le_trans first second
+    congr 1; funext i
+    exact Fin.cases rfl (fun _ => by simp only [Matrix.cons_val_succ, Syn.subst_var]) i] at second
+  exact le_trans (term_le_uniform f j B (Matrix.vecCons a xs) hj) second
 
 /-! ## Substitution through the vertex-dependent floors -/
 
@@ -199,9 +185,9 @@ theorem stage_sum_le (q J v b H D a j : PTm n) (ha : Γ ⊢[PRAAx] le a (num 3*b
     Γ ⊢[PRAAx] le
       (queryStage q J v a j (b*H)+queryStage q J v (a*D+b) (j*D) ((b*D)*H))
       (stageBound q J v b H D) := by
-  have h := term_le_box (Γ := Γ) stageBody a j (succ (num 3*b)) (two*(b*H)) ![q, J, v, b, H, D]
-    (Order.lt_succ_of_le ha) hj
-  simpa [stageBody, stageBound, subst_queryStage, Matrix.cons_val] using h
+  simpa [stageBody, stageBound, subst_queryStage, Matrix.cons_val] using
+    term_le_box (Γ := Γ) stageBody a j (succ (num 3*b)) (two*(b*H)) ![q, J, v, b, H, D]
+      (Order.lt_succ_of_le ha) hj
 
 theorem phase_sum_le (q J v b H D steps a j : PTm n) (ha : Γ ⊢[PRAAx] le a (num 3*b))
     (hj : Γ ⊢[PRAAx] lt j (two*(b*H))) :
@@ -210,9 +196,9 @@ theorem phase_sum_le (q J v b H D steps a j : PTm n) (ha : Γ ⊢[PRAAx] le a (n
         phaseFloor q J (witnessLength v q J (a*D+b) (j*D) ((b*D)*H)) steps (a*D+b) (b*D) (j*D)
           ((b*D)*H) (b*D))
       (phaseBound q J v b H D steps) := by
-  have h := term_le_box (Γ := Γ) phaseBody a j (succ (num 3*b)) (two*(b*H))
-    ![q, J, v, b, H, D, steps] (Order.lt_succ_of_le ha) hj
-  simpa [phaseBody, phaseBound, subst_phaseFloor, subst_witnessLength, Matrix.cons_val] using h
+  simpa [phaseBody, phaseBound, subst_phaseFloor, subst_witnessLength, Matrix.cons_val] using
+    term_le_box (Γ := Γ) phaseBody a j (succ (num 3*b)) (two*(b*H)) ![q, J, v, b, H, D, steps]
+      (Order.lt_succ_of_le ha) hj
 
 theorem weight_sum_le (q J v b H D p a j : PTm n) (ha : Γ ⊢[PRAAx] le a (num 3*b))
     (hj : Γ ⊢[PRAAx] lt j (two*(b*H))) :
@@ -220,9 +206,9 @@ theorem weight_sum_le (q J v b H D p a j : PTm n) (ha : Γ ⊢[PRAAx] le a (num 
       (weightFloor q J (witnessLength v q J a j (b*H)) p b+
         weightFloor q J (witnessLength v q J (a*D+b) (j*D) ((b*D)*H)) p (b*D))
       (weightBound q J v b H D p) := by
-  have h := term_le_box (Γ := Γ) weightBody a j (succ (num 3*b)) (two*(b*H))
-    ![q, J, v, b, H, D, p] (Order.lt_succ_of_le ha) hj
-  simpa [weightBody, weightBound, subst_weightFloor, subst_witnessLength, Matrix.cons_val] using h
+  simpa [weightBody, weightBound, subst_weightFloor, subst_witnessLength, Matrix.cons_val] using
+    term_le_box (Γ := Γ) weightBody a j (succ (num 3*b)) (two*(b*H)) ![q, J, v, b, H, D, p]
+      (Order.lt_succ_of_le ha) hj
 
 /-- The stage floor of a vertex is at most the uniform stage. -/
 theorem query_stage_le (q J v b H D a j : PTm n) (ha : Γ ⊢[PRAAx] le a (num 3*b))

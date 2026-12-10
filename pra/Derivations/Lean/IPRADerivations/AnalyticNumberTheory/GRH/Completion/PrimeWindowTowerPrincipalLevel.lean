@@ -42,25 +42,20 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 `gcd(t, M) = 1`. -/
 theorem coprime_bit_power (t M e : PTm n) (ht : Γ ⊢[PRAAx] le one t)
     (he : Γ ⊢[PRAAx] le one e) :
-    Γ ⊢[PRAAx] eqb (gcd t (pw M e)) one ≐ eqb (gcd t M) one := by
-  let g := gcd t M
+    Γ ⊢[PRAAx] eqb (gcd t (pw M e)) one ≐ eqb (gcd t M) one :=
   have tPos := Common.pos_of_one_le ht
-  refine .orE (eq_or_ne g one) ?_ ?_
-  · have h : ((g ≐ one)::Γ) ⊢[PRAAx] g ≐ one := Prf.hyp0
-    exact (eqb_of_eq (coprime_pow tPos.wk h e)).eqTrans (eqb_of_eq h).eqSymm
-  · let Δ := neg (g ≐ one)::Γ
-    have hne : Δ ⊢[PRAAx] neg (g ≐ one) := Prf.hyp0
-    have gPos : Γ ⊢[PRAAx] g ≐ succ (pred g) := Foundations.ChineseRemainder.gcd_pos tPos
-    have parts := gcd_dvd' (Γ := Γ) (b := M) tPos
-    have power : Γ ⊢[PRAAx] M*pw M (pred e) ≐ pw M e :=
-      ((mul_comm _ _).eqTrans (pw_succ M (pred e)).eqSymm).eqTrans
-        (congrAp2 powF (Common.pos_of_one_le he).eqSymm (.eqRefl M))
-    have gPower : Γ ⊢[PRAAx] dvd g (pw M e) :=
-      dvd_congr power (dvd_mul' gPos (pw M (pred e)) parts.andE₂)
-    have common : Γ ⊢[PRAAx] dvd g (gcd t (pw M e)) := gcd_greatest' gPos parts.andE₁ gPower
-    have hne' : Δ ⊢[PRAAx] neg (gcd t (pw M e) ≐ one) :=
-      .impI (.impE hne.wk (eq_one_of_dvd_one gPos.wk.wk (dvd_congr Prf.hyp0 common.wk.wk)))
-    exact (eqb_of_ne hne').eqTrans (eqb_of_ne hne).eqSymm
+  have gPos := Foundations.ChineseRemainder.gcd_pos tPos
+  have parts := gcd_dvd' (b := M) tPos
+  have common := gcd_greatest' gPos parts.andE₁
+    (dvd_congr (((mul_comm _ _).eqTrans (pw_succ M (pred e)).eqSymm).eqTrans
+      (congrAp2 powF (Common.pos_of_one_le he).eqSymm (.eqRefl M)))
+      (dvd_mul' gPos (pw M (pred e)) parts.andE₂))
+  .orE (eq_or_ne (gcd t M) one)
+    ((eqb_of_eq (coprime_pow tPos.wk (Prf.hyp0 : _ ⊢[PRAAx] gcd t M ≐ one) e)).eqTrans
+      (eqb_of_eq Prf.hyp0).eqSymm)
+    ((eqb_of_ne (.impI (.impE Prf.hyp1
+      (eq_one_of_dvd_one gPos.wk.wk (dvd_congr Prf.hyp0 common.wk.wk))))).eqTrans
+      (eqb_of_ne Prf.hyp0).eqSymm)
 
 /-- The principal sample of the level `M^e` is the principal sample of the level `M`. -/
 theorem unit_sample_level (t M e : PTm n) (ht : Γ ⊢[PRAAx] le one t)
@@ -74,21 +69,13 @@ theorem euler_prefix_level (M e l K p a b u v den X k : PTm n) (he : Γ ⊢[PRAA
       eulerPrefix M l K p a b u v den X k := by
   unfold eulerPrefix
   refine GaussianRationalFiniteSum.sum_congr_bounded _ _ X _ _ (.allI (.impI ?_))
-  simp only [Syn.shift,subst_orderData,subst_data,PTm.subst_zero,pw,subst_ap2]
-  let sh (t : PTm n) := Syn.shift t
-  let i : PTm (n+1) := var 0
-  let t := succ i
-  let Δ := lt i (sh X)::Γ.map Fm.shift
-  have he' : Δ ⊢[PRAAx] le one (sh e) := (Order.shift_one_le he).wk
-  have row : Δ ⊢[PRAAx]
-      unitDirichletRow (pw (sh M) (sh e)) (sh K) (sh p) t (sh a) (sh b) (sh u) (sh v) (sh den) ≐
-        unitDirichletRow (sh M) (sh K) (sh p) t (sh a) (sh b) (sh u) (sh v) (sh den) :=
-    qmul_congr (unit_sample_level t (sh M) (sh e) (Common.one_le_succ i) he') (.eqRefl _)
-  rw [inst2_shiftBody,inst2_shiftBody]
-  exact (weighted_euler_body_at (Γ := Δ) (pw (sh M) (sh e)) (sh l) (sh K) (sh p) (sh a) (sh b)
-    (sh u) (sh v) (sh den) (sh k) zero t).eqTrans
-      ((qmul_congr (.eqRefl _) (qmul_congr (.eqRefl _) row)).eqTrans
-        (weighted_euler_body_at (Γ := Δ) (sh M) (sh l) (sh K) (sh p) (sh a) (sh b) (sh u) (sh v)
-          (sh den) (sh k) zero t).eqSymm)
+  simp only [Syn.shift, subst_orderData, subst_data, PTm.subst_zero, pw, subst_ap2]
+  rw [inst2_shiftBody, inst2_shiftBody]
+  exact (weighted_euler_body_at (pw (Syn.shift M) (Syn.shift e)) _ _ _ _ _ _ _ _ _ zero
+    (succ (var 0))).eqTrans
+    ((qmul_congr (.eqRefl _) (qmul_congr (.eqRefl _)
+      (qmul_congr (unit_sample_level (succ (var 0)) (Syn.shift M) (Syn.shift e)
+        (Common.one_le_succ _) (Order.shift_one_le he).wk) (.eqRefl _)))).eqTrans
+      (weighted_euler_body_at (Syn.shift M) _ _ _ _ _ _ _ _ _ zero (succ (var 0))).eqSymm)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerPrincipalLevel
