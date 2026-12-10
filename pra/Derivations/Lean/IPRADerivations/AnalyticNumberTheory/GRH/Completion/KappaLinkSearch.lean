@@ -38,8 +38,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.BoundedReflection (exB wit ex_cases ex_none ex_elim)
 open GaussianRationalHorner (qzero qadd)
-open GaussianRationalMetric (bounded distanceBounded qsub qnormSq squaredTolerance subst_qsub
-  subst_qnormSq subst_squaredTolerance)
+open GaussianRationalMetric (bounded distanceBounded qsub qnormSq squaredTolerance subst_qsub)
 open GaussianRationalLowerBounds (lower)
 open GaussianRationalFiniteSum (sum)
 open GaussianRationalFiniteProduct (qprod)
@@ -81,17 +80,12 @@ def lowBody (t : PTm 2) : PTm 2 :=
 
 theorem low_body_at (t : PTm 2) (i x A B : PTm n) :
     Γ ⊢[PRAAx] inst2 (lowBody t) i (lowData x A B) ≐ lowerBit (inst2 t i x) A B := by
-  let z := lowData x A B
-  have read : inst2 (lowBody t) i z =
-      lowerBit (inst2 t i (fstT z)) (fstT (sndT z)) (sndT (sndT z)) := by
-    change Syn.subst ![i,z] (lowBody t) = _
-    simp only [lowBody,subst_lowerBit,subst_inst2,subst_fstT,subst_sndT,Syn.subst_var,
-      Matrix.cons_val_zero,Matrix.cons_val_one]
-  rw [read]
-  have e₁ : Γ ⊢[PRAAx] fstT z ≐ x := fst_pair _ _
-  have r₁ : Γ ⊢[PRAAx] sndT z ≐ pairT A B := snd_pair _ _
-  exact lower_bit_congr (congrInst2 t (.eqRefl i) e₁) ((congrFst r₁).eqTrans (fst_pair _ _))
-    ((congrSnd r₁).eqTrans (snd_pair _ _))
+  change Γ ⊢[PRAAx] Syn.subst ![i, lowData x A B] (lowBody t) ≐ _
+  simp only [lowBody, subst_lowerBit, subst_inst2, subst_fstT, subst_sndT, Syn.subst_var,
+    Matrix.cons_val_zero, Matrix.cons_val_one]
+  have r₁ : Γ ⊢[PRAAx] sndT (lowData x A B) ≐ pairT A B := snd_pair _ _
+  exact lower_bit_congr (congrInst2 t (.eqRefl i) (fst_pair _ _))
+    ((congrFst r₁).eqTrans (fst_pair _ _)) ((congrSnd r₁).eqTrans (snd_pair _ _))
 
 /-- The least index below `N` at which `|t(i, x)| ≥ A/B` fails (and `N` if there is none). -/
 def lowWitnessAt (t : PTm 2) (N x A B : PTm n) : PTm n := wit (lowBody t) N (lowData x A B)
@@ -108,21 +102,16 @@ theorem factors_lower_at_of_witness (t : PTm 2) (N x A B : PTm n)
     Γ ⊢[PRAAx] factorsLowerAt t N x A B := by
   let F := lowBody t
   let d := lowData x A B
-  let w := lowWitnessAt t N x A B
-  refine (ex_cases F N d).orE ?_ ?_
-  · let Δ := (exB F N d ≐ zero)::Γ
-    have no : Δ ⊢[PRAAx] exB F N d ≐ zero := Prf.hyp0
-    have shifted : Δ.map Fm.shift ⊢[PRAAx] exB F (Syn.shift N)
-        (lowData (Syn.shift x) (Syn.shift A) (Syn.shift B)) ≐ zero := by
-      simpa [Fm.shift,Syn.shift,d,subst_lowData] using no.shift
-    refine .allI (.impI ?_)
-    have bit := ex_none F (shifted.wk (ψ := lt (var 0) (Syn.shift N))) Prf.hyp0
-    exact (low_body_at t (var 0) _ _ _).eqSymm.eqTrans bit
-  · let Δ := (exB F N d ≐ one)::Γ
-    have found := ex_elim F (Prf.hyp0 : Δ ⊢[PRAAx] exB F N d ≐ one)
-    have good : Δ ⊢[PRAAx] lower (inst2 t w x) A B :=
-      (Prf.impI h).wk.impE found.andE₁
-    exact .botE _ (found.andE₂.impE ((low_body_at t w x A B).eqTrans good))
+  refine (ex_cases F N d).orE (.allI (.impI ?_)) ?_
+  · have shifted : ((exB F N d ≐ zero)::Γ).map Fm.shift ⊢[PRAAx]
+        exB F (Syn.shift N) (lowData (Syn.shift x) (Syn.shift A) (Syn.shift B)) ≐ zero := by
+      simpa [Fm.shift, Syn.shift, d, subst_lowData] using
+        (Prf.hyp0 : ((exB F N d ≐ zero)::Γ) ⊢[PRAAx] _).shift
+    exact (low_body_at t (var 0) _ _ _).eqSymm.eqTrans
+      (ex_none F (shifted.wk (ψ := lt (var 0) (Syn.shift N))) Prf.hyp0)
+  · have found := ex_elim F (Prf.hyp0 : ((exB F N d ≐ one)::Γ) ⊢[PRAAx] _)
+    exact .botE _ (found.andE₂.impE ((low_body_at t _ x A B).eqTrans
+      ((Prf.impI h).wk.impE found.andE₁)))
 
 /-- The least index below `N` at which `|t(i, x)| ≥ 1/B` fails. -/
 def lowWitness (t : PTm 2) (N x B : PTm n) : PTm n := lowWitnessAt t N x one B
@@ -132,8 +121,7 @@ def lowWitness (t : PTm 2) (N x B : PTm n) : PTm n := lowWitnessAt t N x one B
 theorem factors_lower_of_witness (t : PTm 2) (N x B : PTm n)
     (h : (lt (lowWitness t N x B) N::Γ) ⊢[PRAAx] lower (inst2 t (lowWitness t N x B) x) one B) :
     Γ ⊢[PRAAx] factorsLower t N x B := by
-  have all := factors_lower_at_of_witness t N x one B h
-  simpa [factorsLowerAt, factorsLower, Syn.shift] using all
+  simpa [factorsLowerAt, factorsLower, Syn.shift] using factors_lower_at_of_witness t N x one B h
 
 /-- **A product with a uniform floor of its factors.** If `|t(w, x)| ≥ 1/B` at the computed index
 `w`, under the hypothesis `w < N`, then `|∏_{i<N} t(i, x)| ≥ 1/B^N`. -/
@@ -150,20 +138,10 @@ def diffBody (g h : PTm 2) : PTm 2 :=
 
 theorem diff_body_at (g h : PTm 2) (i a b : PTm n) :
     Γ ⊢[PRAAx] inst2 (diffBody g h) i (pairT a b) ≐ qsub (inst2 g i a) (inst2 h i b) := by
-  have read : inst2 (diffBody g h) i (pairT a b) =
-      qsub (inst2 g i (fstT (pairT a b))) (inst2 h i (sndT (pairT a b))) := by
-    change Syn.subst ![i,pairT a b] (diffBody g h) = _
-    simp only [diffBody,subst_qsub,subst_inst2,subst_fstT,subst_sndT,Syn.subst_var,
-      Matrix.cons_val_zero,Matrix.cons_val_one]
-  rw [read]
+  change Γ ⊢[PRAAx] Syn.subst ![i, pairT a b] (diffBody g h) ≐ _
+  simp only [diffBody, subst_qsub, subst_inst2, subst_fstT, subst_sndT, Syn.subst_var,
+    Matrix.cons_val_zero, Matrix.cons_val_one]
   exact qsub_congr (congrInst2 g (.eqRefl i) (fst_pair _ _)) (congrInst2 h (.eqRefl i) (snd_pair _ _))
-
-private theorem diff_zero : Γ ⊢[PRAAx] (qzero : PTm n) ≐ qsub qzero qzero := by
-  ipra_gauss_eq
-
-private theorem diff_step (A B a b : PTm n) :
-    Γ ⊢[PRAAx] qadd (qsub A B) (qsub a b) ≐ qsub (qadd A a) (qadd B b) := by
-  ipra_gauss_eq
 
 /-- `Σ_{i<N} (g(i, a) − h(i, b)) = Σ_{i<N} g(i, a) − Σ_{i<N} h(i, b)`. -/
 theorem sum_diff (g h : PTm 2) (N a b : PTm n) :
@@ -171,14 +149,15 @@ theorem sum_diff (g h : PTm 2) (N a b : PTm n) :
   ipra_qfind_at N with
     (sum (diffBody g h) (var 0) (pairT (Syn.shift a) (Syn.shift b)) ≐
       qsub (sum g (var 0) (Syn.shift a)) (sum h (var 0) (Syn.shift b)))
-  · exact (GaussianRationalFiniteSum.sum_zero (diffBody g h) (pairT a b)).eqTrans
-      (diff_zero.eqTrans (qsub_congr (GaussianRationalFiniteSum.sum_zero g a).eqSymm
+  · refine (GaussianRationalFiniteSum.sum_zero (diffBody g h) (pairT a b)).eqTrans
+      (.eqTrans ?_ (qsub_congr (GaussianRationalFiniteSum.sum_zero g a).eqSymm
         (GaussianRationalFiniteSum.sum_zero h b).eqSymm))
-  · exact (GaussianRationalFiniteSum.sum_succ (diffBody g h) (var 0) _).eqTrans
+    ipra_gauss_eq
+  · refine (GaussianRationalFiniteSum.sum_succ (diffBody g h) (var 0) _).eqTrans
       ((qadd_congr Prf.hyp0 (diff_body_at g h (var 0) _ _)).eqTrans
-        ((diff_step _ _ _ _).eqTrans (qsub_congr
-          (GaussianRationalFiniteSum.sum_succ g (var 0) _).eqSymm
+        (.eqTrans ?_ (qsub_congr (GaussianRationalFiniteSum.sum_succ g (var 0) _).eqSymm
           (GaussianRationalFiniteSum.sum_succ h (var 0) _).eqSymm)))
+    ipra_gauss_eq
 
 /-- **A sum against a difference of two sums.** If `|f(o, x) − (g(o, a) − h(o, b))| ≤ ε/D` for every
 `o < N`, then `|Σ_{i<N} f(i, x) − (Σ_{i<N} g(i, a) − Σ_{i<N} h(i, b))| ≤ N·ε/D`. -/
@@ -197,10 +176,8 @@ theorem sum_bounded_of_terms (f : PTm 2) (N x A D : PTm n) (hD : Γ ⊢[PRAAx] l
     Γ ⊢[PRAAx] bounded (sum f N x) (N*A) D :=
   (distance_zero_iff _ _ _ hD).iffMp
     (distance_congr (.eqRefl _) (zero_body_sum N x) (.eqRefl _) (.eqRefl _)
-      (sum_distance_of_counterexample f (qzero : PTm 2) N x x A D hD (by
-        rw [show inst2 (qzero : PTm 2) (counterexample f (qzero : PTm 2) N x x A D) x = qzero by
-          simp [inst2]]
-        exact (distance_zero_iff _ _ _ hD.wk).iffMpr (H _))))
+      (sum_distance_of_counterexample f (qzero : PTm 2) N x x A D hD
+        (by simpa [inst2] using (distance_zero_iff _ _ _ hD.wk).iffMpr (H _))))
 
 #print axioms product_lower_of_witness
 #print axioms sum_against_difference

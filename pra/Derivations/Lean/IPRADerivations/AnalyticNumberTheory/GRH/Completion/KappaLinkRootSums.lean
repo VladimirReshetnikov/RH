@@ -63,8 +63,7 @@ open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianExponentialReference (unit_monotone dyadic_weaken)
 open GaussianNamedDifference (difference_distance)
 open GaussianRationalDistanceOrder (distance_congr)
-open GaussianRationalHorner (evaluate positive_product qadd)
-open GaussianRationalLowerBounds (lower)
+open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (bounded distanceBounded qsub qnegative)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalRootLogDerivative (rootSum)
@@ -90,7 +89,7 @@ open FarRightConcat (root_sum_append)
 open FarRightSums (ownTable ownRoots untwistedRoots twistedRoots character_sum_against_roots
   twisted_sum_against_roots)
 open FarRightPrincipalClosed (principalRoots)
-open KappaLinkCollar (marginIndex margin_unit floor_le_cost pole_scheduled)
+open KappaLinkCollar (marginIndex floor_le_cost pole_scheduled)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -106,31 +105,21 @@ def principalCost (q J : PTm n) : PTm n :=
 
 /-- `16·quotientCost Q J ≤ 2^k` for `k ≥ clock (marginIndex Q J)`. -/
 theorem stage_unit (Q J k : PTm n) (hk : Γ ⊢[PRAAx] le (clock (marginIndex Q J)) k) :
-    Γ ⊢[PRAAx] le (num 16*quotientCost Q J) (unit k) := by
-  have hb := (binary_length_correct (Γ := Γ) (quotientCost Q J)).andE₁
-  have two543 : Γ ⊢[PRAAx] le two (pw two (num 543)) :=
-    le_congr (pw_one two) (.eqRefl _) (unit_monotone (Common.one_le_succ (num 542)))
-  have split : Γ ⊢[PRAAx] unit (clock (marginIndex Q J)) ≐
-      pw two (binaryLength (quotientCost Q J))*num 256*pw two (num 543) :=
-    (pw_add two (marginIndex Q J) (num 543)).eqTrans (congrMul (margin_unit Q J) (.eqRefl _))
-  have core : Γ ⊢[PRAAx] le (num 16*quotientCost Q J)
-      (pw two (binaryLength (quotientCost Q J))*num 256*pw two (num 543)) := by
-    ipra_le 256 * 𝔞 (pw two (binaryLength (quotientCost Q J))) * sl two543 + 16 * sl hb +
-      496 * 𝔞 (pw two (binaryLength (quotientCost Q J)))
-  exact le_trans (le_congr (.eqRefl _) split.eqSymm core) (unit_monotone hk)
+    Γ ⊢[PRAAx] le (num 16*quotientCost Q J) (unit k) :=
+  le_trans (le_congr (.eqRefl _)
+    ((pw_add two (num 4) (binaryLength (quotientCost Q J))).eqTrans
+      (congrMul (pw_numeral 2 4) (.eqRefl _))).eqSymm
+    (mul_le_mul_left (num 16) (binary_length_correct (quotientCost Q J)).andE₁))
+    (unit_monotone (by ipra_le! with [hk] using [clock, marginIndex]))
 
 /-- `2·(8·denominator Q) ≤ 2^k` for `k ≥ clock (marginIndex Q J)`. -/
 theorem floor_small (Q J k : PTm n) (hk : Γ ⊢[PRAAx] le (clock (marginIndex Q J)) k) :
-    Γ ⊢[PRAAx] le (two*(num 8*denominator Q)) (unit k) := by
-  have hc := floor_le_cost (Γ := Γ) Q J
-  exact le_trans (by ipra_le 8 * sl hc + 8 * 𝔞 (quotientCost Q J)) (stage_unit Q J k hk)
+    Γ ⊢[PRAAx] le (two*(num 8*denominator Q)) (unit k) :=
+  le_trans (by ipra_le! with [floor_le_cost (Γ := Γ) Q J]) (stage_unit Q J k hk)
 
 theorem cost_le_sixteen (Q J : PTm n) :
     Γ ⊢[PRAAx] le (tableCost Q J) (num 16*quotientCost Q J) := by
-  show Γ ⊢[PRAAx] le
-    (two*(num 8*denominator Q)+derivativeCap Q J*(two*(num 8*denominator Q)*(num 8*denominator Q)))
-    (num 16*(two*denominator Q+derivativeCap Q J*(two*denominator Q*(two*denominator Q)*two)))
-  ipra_le 16 * 𝔞 (denominator Q)
+  ipra_le! using [tableCost, quotientCost, PrimeRemainderRetainedLogDerivative.floorDenominator]
 
 /-- `tableCost Q J ≤ 2^k` for `k ≥ clock (marginIndex Q J)`: the error of one table is at most
 one. -/
@@ -141,8 +130,7 @@ theorem cost_small (Q J k : PTm n) (hk : Γ ⊢[PRAAx] le (clock (marginIndex Q 
 /-- The split stage is at least `550`. -/
 theorem stage_large (Q J k : PTm n) (hk : Γ ⊢[PRAAx] le (clock (marginIndex Q J)) (succ k)) :
     Γ ⊢[PRAAx] le (num 550) k := by
-  have hk' : Γ ⊢[PRAAx] le (binaryLength (quotientCost Q J)+num 8+num 543) (succ k) := hk
-  ipra_le sl hk' + 𝔞 (binaryLength (quotientCost Q J))
+  ipra_le! with [hk] using [clock, marginIndex]
 
 /-! ### One table at `s = 1` -/
 
@@ -159,7 +147,7 @@ theorem own_log_derivative_at_one (Q o J k : PTm n) (hQ : Γ ⊢[PRAAx] le one Q
     hQ' ho
     (RetainedHorizontalNonprincipalCenter.split_success Q o J k hQ ho (stage_large Q J k hk))
     (RetainedTaylorSplitQuotientError.report_anchor_disk J _ inner)
-    (positive_product _ _ (Common.one_le_succ (num 7)) (denominator_positive Q))
+    (by ipra_le! with [denominator_positive (Γ := Γ) Q])
     (pole_scheduled Q o J (succ k) hQ ho hk)
     (split_source_derivative_bounded Q o J k (polePoint J) hQ' ho inner)
     (floor_small Q J (succ k) hk)
@@ -173,22 +161,18 @@ theorem principal_log_derivative_at_one (q J u : PTm n) (hq : Γ ⊢[PRAAx] le o
       (rootSum (principalRoots q J u) (length (principalRoots q J u)) (polePoint J))
       (principalCost q J) (unit (reportStage q J u)) :=
   let hL := report_length_large (Γ := Γ) u
-  let hB : Γ ⊢[PRAAx] le one (num 8*q) := positive_product _ _ (Common.one_le_succ (num 7)) hq
-  let hnear : Γ ⊢[PRAAx] bounded (polePoint J) (PrincipalRightUniformDerivative.innerNumerator J)
-      (num 8) :=
-    bound_congr (pole_point_eq_vertex J).eqSymm (.eqRefl _) (.eqRefl _)
-      (centered_vertex_three_eighths_gap J one zero one zero (le_refl _)
-        (le_congr (.eqRefl _) (Common.mul_one_right two).eqSymm Common.one_le_two)
-        (le_of_eq_add (d := num 3) (by ipra_ring)) (zero_le _) (zero_le _))
+  let hB : Γ ⊢[PRAAx] le one (num 8*q) := by ipra_le! with [hq]
   principal_log_derivative q J (reportSplitStage q J (reportLength u)) (polePoint J) (num 8*q)
     (PrincipalRightUniformDerivative.derivativeCap q J)
     (CountedDiskPrincipalSplitCenter.report_split_success q J (reportLength u) hq hL)
     (RetainedTaylorSplitQuotientError.report_anchor_disk J _ (center_admitted (Γ := Γ) J).andE₂)
     hB
-    (lower_weaken _ one (num 8*q) (num 3) (num 8*q) hB hB
-      (mul_le_mul_right (num 8*q) (Common.one_le_succ (num 2)))
+    (lower_weaken _ one (num 8*q) (num 3) (num 8*q) hB hB (by ipra_le! with [hq])
       (stored_pole_lower q J (reportLength u) hq hL))
-    (PrincipalRightUniformDerivative.scheduled_derivative_bounded q J _ (polePoint J) hq hnear)
+    (PrincipalRightUniformDerivative.scheduled_derivative_bounded q J _ (polePoint J) hq
+      (bound_congr (pole_point_eq_vertex J).eqSymm (.eqRefl _) (.eqRefl _)
+        (centered_vertex_three_eighths_gap J one zero one zero (le_refl _)
+          (by ipra_le!) (by ipra_le!) (zero_le _) (zero_le _))))
     (le_trans small (unit_monotone (report_stage_late q J u hq)))
 
 /-! ### The sums over the characters -/
@@ -216,10 +200,6 @@ theorem twisted_sum_at_one (q d J k : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (unit_positive _) (fun o => own_log_derivative_at_one (q*d) (entry (table q d) o) J k hqd.wk
       (twist_table_live q d o hq.wk hd.wk ho.wk hc.wk Prf.hyp0).andE₁ hk.wk)
 
-private theorem append_identity (A B : PTm n) :
-    Γ ⊢[PRAAx] qsub B (qnegative A) ≐ qadd A B := by
-  ipra_gauss_eq
-
 /-- **All characters modulo `q` at `s = 1`**: the logarithmic derivative of the principal table
 (of `(s − 1)·L(s, χ₀)`) plus those of the nonprincipal tables, against the root sum of the
 concatenated list of all untwisted roots. (`characterSum` is minus the nonprincipal sum.) -/
@@ -234,12 +214,14 @@ theorem all_characters_sum_at_one (q J k u m : PTm n) (hq : Γ ⊢[PRAAx] le one
         (length (append (untwistedRoots q J k) (principalRoots q J u))) (polePoint J))
       (principalCost q J+count q*tableCost q J) (unit m) := by
   have hU := unit_positive (Γ := Γ) m
-  have dn := dyadic_weaken _ _ _ m (succ k) hmk (untwisted_sum_at_one q J k hq hk)
-  have dp := dyadic_weaken _ _ _ m (reportStage q J u)
-    (le_trans hmu (report_stage_late q J u hq)) (principal_log_derivative_at_one q J u hq small)
-  exact distance_congr (.eqRefl _)
-    ((append_identity _ _).eqTrans (root_sum_append _ _ _).eqSymm) (.eqRefl _) (.eqRefl _)
-    (difference_distance _ _ _ _ _ _ _ hU dp dn)
+  refine distance_congr (.eqRefl _) (.eqTrans ?_ (root_sum_append _ _ _).eqSymm)
+    (.eqRefl _) (.eqRefl _)
+    (difference_distance _ _ _ _ _ _ _ hU
+      (dyadic_weaken _ _ _ m (reportStage q J u)
+        (le_trans hmu (report_stage_late q J u hq))
+        (principal_log_derivative_at_one q J u hq small))
+      (dyadic_weaken _ _ _ m (succ k) hmk (untwisted_sum_at_one q J k hq hk)))
+  ipra_gauss_eq
 
 /-- **The root sums at `s = 1`**: the untwisted side (all characters modulo `q`, the principal
 table included) and the twisted side. -/

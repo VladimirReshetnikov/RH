@@ -64,12 +64,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.KappaLinkCollar
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open ChangedLevelGridMesh (centered_vertex_scale subst_centeredVertex)
 open CountedDiskPrincipalPoleCollar (polePoint)
 open CountedDiskPrincipalSplitChart (reportSplitStage)
-open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
+open GaussianCoefficientNameBounds (unit)
+open GaussianDominantPairAlgebra (radius_bounded)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_radius_mono_den
   distance_radius_mono_same)
 open GaussianRationalFiniteProduct (qprod)
@@ -80,7 +79,7 @@ open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open GeneratedExponentTables (count)
-open GeneratedVertexNormSamples (values values_succ)
+open GeneratedVertexNormSamples (values_succ)
 open PrimeRemainderChartCenter (pole_point_eq_vertex)
 open PrimeRemainderRetainedCenterCofinality (center_admitted)
 open PrimeRemainderRetainedLogDerivative (quotientCost floorDenominator)
@@ -97,7 +96,7 @@ open RetainedLocalAxisMargin (denominator denominator_positive radiusDenominator
 open RetainedTaylorDegreeBudget (innerNumerator)
 open RetainedTaylorEvaluationName (clock scheduled source subst_scheduled)
 open RetainedTaylorUniformDerivativeBound (derivativeCap)
-open KappaLinkSearch (lowWitness product_lower_of_witness)
+open KappaLinkSearch (product_lower_of_witness)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -107,10 +106,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 every stage `k ≥ clock (marginIndex q J)` have it. -/
 def marginIndex (q J : PTm n) : PTm n := binaryLength (quotientCost q J)+num 8
 
-theorem floor_le_cost (q J : PTm n) : Γ ⊢[PRAAx] le (two*denominator q) (quotientCost q J) :=
-  show Γ ⊢[PRAAx] le (floorDenominator q)
-    (floorDenominator q+derivativeCap q J*(floorDenominator q*floorDenominator q*two)) from
-    le_add_right _ _
+theorem floor_le_cost (q J : PTm n) : Γ ⊢[PRAAx] le (two*denominator q) (quotientCost q J) := by
+  ipra_le! using [quotientCost, floorDenominator]
 
 theorem margin_unit (q J : PTm n) :
     Γ ⊢[PRAAx] unit (marginIndex q J) ≐ unit (binaryLength (quotientCost q J))*num 256 :=
@@ -120,23 +117,19 @@ theorem margin_unit (q J : PTm n) :
 /-- `6·radiusDenominator q J ≤ lipschitz q J·2^(marginIndex q J)`: the payment of
 `RetainedCenterVertexCollar.stored_collar`. -/
 theorem margin_pay (q J : PTm n) :
-    Γ ⊢[PRAAx] le (num 6*radiusDenominator q J) (lipschitz q J*unit (marginIndex q J)) := by
-  have hb := (binary_length_correct (Γ := Γ) (quotientCost q J)).andE₁
-  have hc := floor_le_cost (Γ := Γ) q J
-  have core : Γ ⊢[PRAAx] le (num 6*(two*denominator q*lipschitz q J))
-      (lipschitz q J*(pw two (binaryLength (quotientCost q J))*num 256)) := by
-    ipra_le 256 * 𝔞 (lipschitz q J) * sl hb + 256 * 𝔞 (lipschitz q J) * sl hc +
-      500 * 𝔞 (lipschitz q J) * 𝔞 (denominator q)
-  exact le_congr (.eqRefl _) (congrMul (.eqRefl _) (margin_unit q J).eqSymm) core
+    Γ ⊢[PRAAx] le (num 6*radiusDenominator q J) (lipschitz q J*unit (marginIndex q J)) :=
+  le_congr (.eqRefl _) (congrMul (.eqRefl _) (margin_unit q J).eqSymm)
+    (by
+      ipra_le! with [mul_le_mul_left (lipschitz q J)
+        (le_trans (floor_le_cost (Γ := Γ) q J) (binary_length_correct (quotientCost q J)).andE₁)]
+        using [radiusDenominator, unit])
 
 /-! ### Nonprincipal tables near `s = 1` -/
 
 theorem pole_vertex_source (q o J : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (ho : Γ ⊢[PRAAx] lt o (count q)) :
     Γ ⊢[PRAAx] source q o J (centeredVertex J one zero one zero) :=
-  vertex_source q o J one zero one zero hq ho (le_refl _)
-    (le_congr (.eqRefl _) (Common.mul_one_right _).eqSymm (Common.one_le_succ (num 31)))
-    (le_congr (.eqRefl _) (Common.mul_one_right _).eqSymm (Common.one_le_succ (num 3)))
+  vertex_source q o J one zero one zero hq ho (le_refl _) (by ipra_le!) (by ipra_le!)
     (zero_le _) (zero_le _)
 
 /-- **The collar of a nonprincipal table about `s = 1`, at every stage past the clock.** -/
@@ -146,27 +139,24 @@ theorem collar_scheduled (q o J w k : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (near : Γ ⊢[PRAAx] distanceBounded w (centeredVertex J one zero one zero) one
       (num 4*radiusDenominator q J))
     (hk : Γ ⊢[PRAAx] le (clock (marginIndex q J)) k) :
-    Γ ⊢[PRAAx] lower (scheduled q o J k w) one (num 8*denominator q) := by
-  have hE := radius_positive (Γ := Γ) q J
-  have wSource : Γ ⊢[PRAAx] source q o J w := .andI (Common.pos_of_one_le hq) (.andI ho hw)
-  have stored := stored_collar q o J (centeredVertex J one zero one zero) w (radiusDenominator q J)
-    (marginIndex q J) (targetClock q o J+marginIndex q J) k (pole_vertex_source q o J hq ho) wSource
-    hE (le_add_left _ _) hk (margin_pay q J) near
-    (scaled_lower q o J (targetClock q o J+marginIndex q J) hq ho (le_add_right _ _))
-  have read : Γ ⊢[PRAAx] lower (scheduled q o J k w) (lipschitz q J)
-      (num 4*radiusDenominator q J) :=
-    lower_congr (values_succ q J k w o ho) (.eqRefl _) (.eqRefl _) stored
-  exact lower_weaken _ one (num 8*denominator q) (lipschitz q J) (num 4*radiusDenominator q J)
-    (positive_product _ _ (Common.one_le_succ (num 7)) (denominator_positive q))
-    (positive_product _ _ (Common.one_le_succ (num 3)) hE)
-    (le_of_eq_add (d := zero) (by unfold radiusDenominator; ipra_ring)) read
+    Γ ⊢[PRAAx] lower (scheduled q o J k w) one (num 8*denominator q) :=
+  let hE := radius_positive (Γ := Γ) q J
+  lower_weaken _ one (num 8*denominator q) (lipschitz q J) (num 4*radiusDenominator q J)
+    (by ipra_le! with [denominator_positive (Γ := Γ) q]) (by ipra_le! with [hE])
+    (by ipra_le! using [radiusDenominator])
+    (lower_congr (values_succ q J k w o ho) (.eqRefl _) (.eqRefl _)
+      (stored_collar q o J (centeredVertex J one zero one zero) w (radiusDenominator q J)
+        (marginIndex q J) (targetClock q o J+marginIndex q J) k
+        (pole_vertex_source q o J hq ho) (.andI (Common.pos_of_one_le hq) (.andI ho hw))
+        hE (le_add_left _ _) hk (margin_pay q J) near
+        (scaled_lower q o J (targetClock q o J+marginIndex q J) hq ho (le_add_right _ _))))
 
 /-- **A nonprincipal table at `s = 1`, at every stage past the clock.** -/
 theorem pole_scheduled (q o J k : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (ho : Γ ⊢[PRAAx] lt o (count q)) (hk : Γ ⊢[PRAAx] le (clock (marginIndex q J)) k) :
     Γ ⊢[PRAAx] lower (scheduled q o J k (polePoint J)) one (num 8*denominator q) := by
-  have hD : Γ ⊢[PRAAx] le one (num 4*radiusDenominator q J) :=
-    positive_product _ _ (Common.one_le_succ (num 3)) (radius_positive q J)
+  have hD : Γ ⊢[PRAAx] le one (num 4*radiusDenominator q J) := by
+    ipra_le! with [radius_positive (Γ := Γ) q J]
   exact collar_scheduled q o J (polePoint J) k hq ho (center_admitted J)
     (distance_congr (pole_point_eq_vertex J).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
       (distance_radius_mono_same hD (zero_le one) (distance_refl_zero _ _ hD))) hk
@@ -179,24 +169,19 @@ def belowOne (J N : PTm n) : PTm n := centeredVertex J (succ N) zero N zero
 /-- The chart point of `s = 1` on the mesh of denominator `D`. -/
 theorem pole_on_mesh (J D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
     Γ ⊢[PRAAx] centeredVertex J one zero one zero ≐ centeredVertex J D zero D zero := by
-  have read : Γ ⊢[PRAAx] centeredVertex J (one*D) zero (one*D) (zero*D) ≐
-      centeredVertex J D zero D zero := by
-    ipra_congr (centeredVertex (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-      with [.eqRefl J,one_mul D,.eqRefl zero,one_mul D,(by ipra_ring)] using [subst_centeredVertex]
-  exact (centered_vertex_scale J one zero one zero D (le_refl one) hD).eqTrans read
+  refine (centered_vertex_scale J one zero one zero D (le_refl one) hD).eqTrans ?_
+  ipra_congr (centeredVertex (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
+    with [.eqRefl J, one_mul D, .eqRefl zero, one_mul D, (by ipra_ring)] using [subst_centeredVertex]
 
 /-- `|belowOne J N − (s = 1)| ≤ 1/D` for `D ≤ N + 1` (the distance is exactly `1/(N+1)`). -/
 theorem below_one_near (J N D : PTm n) (hD : Γ ⊢[PRAAx] le one D)
     (hN : Γ ⊢[PRAAx] le D (succ N)) :
-    Γ ⊢[PRAAx] distanceBounded (belowOne J N) (centeredVertex J one zero one zero) one D := by
-  have hS : Γ ⊢[PRAAx] le one (succ N) := Common.one_le_succ N
-  have step : Γ ⊢[PRAAx] distanceBounded (centeredVertex J (succ N) zero (succ N) zero)
-      (belowOne J N) one (succ N) :=
-    bound_congr (adjacent_increment J (succ N) zero N zero hS).eqSymm (.eqRefl _) (.eqRefl _)
-      (radius_bounded one (succ N) hS)
-  exact distance_radius_mono_den hD hN
-    (distance_symmetric _ _ _ _ hS
-      (distance_congr (pole_on_mesh J (succ N) hS).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _) step))
+    Γ ⊢[PRAAx] distanceBounded (belowOne J N) (centeredVertex J one zero one zero) one D :=
+  let hS := Common.one_le_succ (Γ := Γ) N
+  distance_radius_mono_den hD hN (distance_symmetric _ _ _ _ hS
+    (distance_congr (pole_on_mesh J (succ N) hS).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
+      (bound_congr (adjacent_increment J (succ N) zero N zero hS).eqSymm (.eqRefl _) (.eqRefl _)
+        (radius_bounded one (succ N) hS))))
 
 theorem below_one_canonical (J N : PTm n) : Γ ⊢[PRAAx] canonical (belowOne J N) :=
   canonical_pair _ _ (normalize_well_formed _ _ (Common.one_le_succ N))
@@ -207,7 +192,7 @@ theorem below_one_admitted (q o J N : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (ho : Γ ⊢[PRAAx] lt o (count q)) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] canonical (belowOne J N) ⋏ bounded (belowOne J N) (innerNumerator J) (num 128) :=
   (vertex_source q o J (succ N) zero N zero hq ho (Common.one_le_succ N)
-    (by ipra_le 31 * sl hN + 30) (by ipra_le 3 * 𝔞 N + 4) (zero_le _) (zero_le _)).andE₂.andE₂
+    (by ipra_le! with [hN]) (by ipra_le!) (zero_le _) (zero_le _)).andE₂.andE₂
 
 /-- **The margin of a nonprincipal table at the real point `1 − 1/(N+1)`**, at every stage past
 the clock: `|scheduled q o J k (belowOne J N)| ≥ 1/(8·denominator q)`. -/
@@ -217,8 +202,7 @@ theorem margin_below_one (q o J N k : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (hk : Γ ⊢[PRAAx] le (clock (marginIndex q J)) k) :
     Γ ⊢[PRAAx] lower (scheduled q o J k (belowOne J N)) one (num 8*denominator q) :=
   collar_scheduled q o J (belowOne J N) k hq ho (below_one_admitted q o J N hq ho hN)
-    (below_one_near J N _
-      (positive_product _ _ (Common.one_le_succ (num 3)) (radius_positive q J)) hfar) hk
+    (below_one_near J N _ (by ipra_le! with [radius_positive (Γ := Γ) q J]) hfar) hk
 
 /-- **The margin of the principal table at the real point `1 − 1/(N+1)`**, at the report stages:
 `|source q J (reportSplitStage q J L + 1) (belowOne J N)| ≥ 2/(8q)`. -/
@@ -229,7 +213,7 @@ theorem principal_margin_below_one (q J L N : PTm n) (hq : Γ ⊢[PRAAx] le one 
       (belowOne J N)) two (num 8*q) :=
   CountedDiskPrincipalUniformPole.stored_lower q J L (belowOne J N) hq hL
     (centered_vertex_three_eighths_gap J (succ N) zero N zero (Common.one_le_succ N)
-      (by ipra_le sl hN) (by ipra_le 3 * 𝔞 N + 4) (zero_le _) (zero_le _))
+      (by ipra_le! with [hN]) (by ipra_le!) (zero_le _) (zero_le _))
     (below_one_canonical J N)
     (below_one_near J N _
       (positive_product _ _ (positive_product _ _ (Common.one_le_succ (num 7)) hq)
@@ -267,7 +251,7 @@ theorem untwisted_product_lower (q J w k : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     Γ ⊢[PRAAx] lower (qprod valueBody (count q) (quotientData q J k w)) one
       (pw (num 8*denominator q) (count q)) :=
   product_lower_of_witness valueBody (count q) (quotientData q J k w) (num 8*denominator q)
-    (positive_product _ _ (Common.one_le_succ (num 7)) (denominator_positive q))
+    (by ipra_le! with [denominator_positive (Γ := Γ) q])
     (lower_congr (value_body_at _ q J k w).eqSymm (.eqRefl _) (.eqRefl _)
       (collar_scheduled q _ J w k hq.wk Prf.hyp0 hw.wk near.wk hk.wk))
 
@@ -282,21 +266,17 @@ theorem margin_below_one_product (q J L N k : PTm n) (hq : Γ ⊢[PRAAx] le one 
     Γ ⊢[PRAAx] lower
       (qmul (qprod valueBody (count q) (quotientData q J k (belowOne J N)))
         (evaluate (PrincipalTaylorSplit.source q J (succ (reportSplitStage q J L))) (belowOne J N)))
-      (one*two) (pw (num 8*denominator q) (count q)*(num 8*q)) := by
-  have hB : Γ ⊢[PRAAx] le one (num 8*denominator q) :=
-    positive_product _ _ (Common.one_le_succ (num 7)) (denominator_positive q)
-  have inner : Γ ⊢[PRAAx] canonical (belowOne J N) ⋏
-      bounded (belowOne J N) (innerNumerator J) (num 128) :=
-    .andI (below_one_canonical J N)
-      (RetainedReportVertexAgreement.equivalent_inner_radius J _
-        (RightGridVertexTranslation.centered_vertex_inner_disk J (succ N) zero N zero
-          (Common.one_le_succ N) (by ipra_le 31 * sl hN + 30) (by ipra_le 3 * 𝔞 N + 4)
-          (zero_le _) (zero_le _)))
-  exact product_lower _ _ _ _ _ _ (pw_one_le hB (count q))
-    (positive_product _ _ (Common.one_le_succ (num 7)) hq)
-    (untwisted_product_lower q J (belowOne J N) k hq inner
-      (below_one_near J N _
-        (positive_product _ _ (Common.one_le_succ (num 3)) (radius_positive q J)) hfar) hk)
+      (one*two) (pw (num 8*denominator q) (count q)*(num 8*q)) :=
+  product_lower _ _ _ _ _ _
+    (pw_one_le (by ipra_le! with [denominator_positive (Γ := Γ) q]) (count q))
+    (by ipra_le! with [hq])
+    (untwisted_product_lower q J (belowOne J N) k hq
+      (.andI (below_one_canonical J N)
+        (RetainedReportVertexAgreement.equivalent_inner_radius J _
+          (RightGridVertexTranslation.centered_vertex_inner_disk J (succ N) zero N zero
+            (Common.one_le_succ N) (by ipra_le! with [hN]) (by ipra_le!)
+            (zero_le _) (zero_le _))))
+      (below_one_near J N _ (by ipra_le! with [radius_positive (Γ := Γ) q J]) hfar) hk)
     (principal_margin_below_one q J L N hq hL hN hfarP)
 
 #print axioms collar_scheduled

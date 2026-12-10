@@ -101,13 +101,8 @@ theorem common_index_clock (q J u : PTm n) (hq : Γ ⊢[PRAAx] le one q)
 /-- A name index `a` with `a + 543 ≤ u` is at most the name index of the common stage. -/
 theorem common_index_late (a q J u : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (h : Γ ⊢[PRAAx] le (a+num 543) u) : Γ ⊢[PRAAx] le a (commonIndex q J u) := by
-  have hR : Γ ⊢[PRAAx] le (a+num 543) (reportStage q J u) :=
-    le_trans h (report_stage_late q J u hq)
-  have h543 : Γ ⊢[PRAAx] le (num 543) (reportStage q J u) :=
-    le_trans (le_add_left (num 543) a) hR
-  have e := natEq (eq_add_of_le h543)
-  show Γ ⊢[PRAAx] le a (monus (reportStage q J u) (num 543))
-  ipra_le sl hR with e
+  have hR := le_trans h (report_stage_late q J u hq)
+  ipra_le! with [hR, eq_add_of_le (le_trans (le_add_left (num 543) a) hR)] using [commonIndex]
 
 /-- **The margin at `1 − 1/(N+1)` of the table that the split of stage `k` factors.** -/
 theorem own_table_margin_below_one (q o J N k : PTm n) (hq : Γ ⊢[PRAAx] le one q)

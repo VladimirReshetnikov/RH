@@ -73,8 +73,8 @@ open GaussianDominantPairAlgebra (radiusNumerator radius_numerator_norm radius_r
 open GaussianNamedDifference (difference_distance)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalFiniteSum (sum)
-open GaussianRationalHorner (positive_product qadd qmul)
-open GaussianRationalLowerBounds (lower lower_from_representation inverse_bound)
+open GaussianRationalHorner (positive_product)
+open GaussianRationalLowerBounds (lower_from_representation inverse_bound)
 open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalPowerDifference (distance_refl_zero)
@@ -83,8 +83,7 @@ open GaussianRationalRootLogDerivative (rootSum)
 open GaussianRationalRoundedPower (distance_mul_left_one)
 open GaussianRationalSyntheticDivision (qadd_congr qsub_congr)
 open GeneratedExponentTables (count)
-open PrimeRemainderCenterObservation (retainedObservation principalObservation baseObservation
-  base_retained base_principal rowBody center)
+open PrimeRemainderCenterObservation (base_retained base_principal rowBody center)
 open PrimeRemainderCenterRow (row_at)
 open PrimeRemainderChartCenter (pole_point_eq_vertex)
 open PrimeRemainderTwistOrdinal (table)
@@ -142,16 +141,17 @@ theorem row_against_blocks (p s t k m q d J i : PTm n) (hq : Γ ⊢[PRAAx] le on
       ((one+tableCost (q*d) J)+(one+tableCost q J)) (unit m) := by
   have hqd : Γ ⊢[PRAAx] le one (q*d) := positive_product _ _ hq
     (le_trans Common.one_le_two (LeanProofs.IPRA.AnalyticNumberTheory.Mobius.prime_two hd))
-  have live := (twist_table_live q d i hq hd ho hc (Order.lt_succ_of_le (le_of_lt hi))).andE₁
-  have a := observation_against_roots p s t k m (q*d) (entry (table q d) i) J hqd live hs htd
-    hst hm
-  have b := observation_against_roots p s t k m q i J hq hi hs ht hst hm
   exact distance_congr
     ((qsub_congr (.eqRefl _) (base_retained s q i J hi).eqSymm).eqTrans
       (row_at s q d J (table q d) i).eqSymm)
     (qsub_congr (twisted_block_value q d J _ _ i).eqSymm
       (untwisted_block_value q J _ _ i hi).eqSymm)
-    (.eqRefl _) (.eqRefl _) (difference_distance _ _ _ _ _ _ _ (unit_positive m) a b)
+    (.eqRefl _) (.eqRefl _)
+    (difference_distance _ _ _ _ _ _ _ (unit_positive m)
+      (observation_against_roots p s t k m (q*d) (entry (table q d) i) J hqd
+        (twist_table_live q d i hq hd ho hc (Order.lt_succ_of_le (le_of_lt hi))).andE₁ hs htd
+        hst hm)
+      (observation_against_roots p s t k m q i J hq hi hs ht hst hm))
 
 /-- **The last row of the centre**: the observation of the twist of the principal character minus
 the observation of the table of `(s − 1)·L(s, χ₀)`. -/
@@ -171,17 +171,16 @@ theorem last_row_against_blocks (p s t k u m q d J : PTm n) (hq : Γ ⊢[PRAAx] 
       ((one+tableCost (q*d) J)+(one+principalCost q J)) (unit m) := by
   have hqd : Γ ⊢[PRAAx] le one (q*d) := positive_product _ _ hq
     (le_trans Common.one_le_two (LeanProofs.IPRA.AnalyticNumberTheory.Mobius.prime_two hd))
-  have live := (twist_table_live q d (count q) hq hd ho hc
-    (Order.lt_succ_of_le (le_refl (count q)))).andE₁
-  have a := observation_against_roots p s t k m (q*d) (entry (table q d) (count q)) J hqd live hs
-    htd hst hm
-  have hms : Γ ⊢[PRAAx] le m s := le_trans hm (le_trans (le_add_right p (num 4)) hs)
-  have b := principal_observation_against_roots s u m q J hq hu small hms
   exact distance_congr
     ((qsub_congr (.eqRefl _) (base_principal s q (count q) J (.eqRefl _)).eqSymm).eqTrans
       (row_at s q d J (table q d) (count q)).eqSymm)
     (qsub_congr (twisted_block_value q d J _ _ (count q)).eqSymm (.eqRefl _))
-    (.eqRefl _) (.eqRefl _) (difference_distance _ _ _ _ _ _ _ (unit_positive m) a b)
+    (.eqRefl _) (.eqRefl _)
+    (difference_distance _ _ _ _ _ _ _ (unit_positive m)
+      (observation_against_roots p s t k m (q*d) (entry (table q d) (count q)) J hqd
+        (twist_table_live q d (count q) hq hd ho hc
+          (Order.lt_succ_of_le (le_refl (count q)))).andE₁ hs htd hst hm)
+      (principal_observation_against_roots s u m q J hq hu small (by ipra_le! with [hm, hs])))
 
 /-! ### The sum -/
 
@@ -189,10 +188,6 @@ theorem last_row_against_blocks (p s t k u m q d J : PTm n) (hq : Γ ⊢[PRAAx] 
 def linkError (q d J : PTm n) : PTm n :=
   count q*((one+tableCost (q*d) J)+(one+tableCost q J))+
     ((one+tableCost (q*d) J)+(one+principalCost q J))
-
-private theorem regroup (A B a b : PTm n) :
-    Γ ⊢[PRAAx] qadd (qsub A B) (qsub a b) ≐ qsub (qadd A a) (qadd B b) := by
-  ipra_gauss_eq
 
 /-- **The sum of the rows of the centre against the difference of the two root sums at `s = 1`.** -/
 theorem centre_sum_against_roots (p s t k u m q d J : PTm n) (hq : Γ ⊢[PRAAx] le one q)
@@ -212,42 +207,25 @@ theorem centre_sum_against_roots (p s t k u m q d J : PTm n) (hq : Γ ⊢[PRAAx]
           (polePoint J)))
       (linkError q d J) (unit m) := by
   have hU := unit_positive (Γ := Γ) m
-  have rows := sum_against_difference rowBody (blockSumBody rootsF) (blockSumBody rootsF)
-    (count q) (pairT (pairT q d) (pairT (pairT J s) (table q d)))
-    (blockData (table q d) (levelData (q*d) J k) (polePoint J))
-    (blockData (ordinals (count q)) (levelData q J k) (polePoint J))
-    ((one+tableCost (q*d) J)+(one+tableCost q J)) (unit m) hU
-    (fun o => row_against_blocks (Γ := lt o (count q) :: Γ) p s t k m q d J o hq.wk hd.wk ho.wk
-      hc.wk hs.wk ht.wk htd.wk hst.wk hm.wk Prf.hyp0)
-  have last := last_row_against_blocks p s t k u m q d J hq hd ho hc hs htd hst hu small hm
-  have total := GaussianNameArithmetic.sum_distance _ _ _ _ _ _ _ hU rows last
-  have left : Γ ⊢[PRAAx]
-      sum rowBody (succ (count q)) (pairT (pairT q d) (pairT (pairT J s) (table q d))) ≐
-      qadd (sum rowBody (count q) (pairT (pairT q d) (pairT (pairT J s) (table q d))))
-        (inst2 rowBody (count q) (pairT (pairT q d) (pairT (pairT J s) (table q d)))) :=
-    GaussianRationalFiniteSum.sum_succ rowBody (count q) _
-  have eT : Γ ⊢[PRAAx]
-      rootSum (twistedRoots q d J k)
-        (length (twistedRoots q d J k)) (polePoint J) ≐
-      qadd (sum (blockSumBody rootsF) (count q)
-          (blockData (table q d) (levelData (q*d) J k) (polePoint J)))
-        (inst2 (blockSumBody rootsF) (count q)
-          (blockData (table q d) (levelData (q*d) J k) (polePoint J))) :=
-    (root_sum_fold rootsF (table q d) (levelData (q*d) J k) (polePoint J)
-      (succ (count q))).eqTrans (GaussianRationalFiniteSum.sum_succ (blockSumBody rootsF) (count q) _)
-  have eU : Γ ⊢[PRAAx]
-      rootSum (append (untwistedRoots q J k) (principalRoots q J u))
-        (length (append (untwistedRoots q J k) (principalRoots q J u)))
-        (polePoint J) ≐
-      qadd (sum (blockSumBody rootsF) (count q)
-          (blockData (ordinals (count q)) (levelData q J k) (polePoint J)))
-        (rootSum (principalRoots q J u) (length (principalRoots q J u)) (polePoint J)) :=
-    (root_sum_append (untwistedRoots q J k) (principalRoots q J u)
-      (polePoint J)).eqTrans
-      (qadd_congr (root_sum_fold rootsF (ordinals (count q)) (levelData q J k)
-        (polePoint J) (count q)) (.eqRefl _))
-  exact distance_congr left.eqSymm
-    ((regroup _ _ _ _).eqTrans (qsub_congr eT.eqSymm eU.eqSymm)) (.eqRefl _) (.eqRefl _) total
+  refine distance_congr (GaussianRationalFiniteSum.sum_succ rowBody (count q) _).eqSymm
+    (.eqTrans ?_ (qsub_congr
+      ((root_sum_fold rootsF (table q d) (levelData (q*d) J k) (polePoint J)
+        (succ (count q))).eqTrans
+        (GaussianRationalFiniteSum.sum_succ (blockSumBody rootsF) (count q) _)).eqSymm
+      ((root_sum_append (untwistedRoots q J k) (principalRoots q J u) (polePoint J)).eqTrans
+        (qadd_congr (root_sum_fold rootsF (ordinals (count q)) (levelData q J k)
+          (polePoint J) (count q)) (.eqRefl _))).eqSymm))
+    (.eqRefl _) (.eqRefl _)
+    (GaussianNameArithmetic.sum_distance _ _ _ _ _ _ _ hU
+      (sum_against_difference rowBody (blockSumBody rootsF) (blockSumBody rootsF)
+        (count q) (pairT (pairT q d) (pairT (pairT J s) (table q d)))
+        (blockData (table q d) (levelData (q*d) J k) (polePoint J))
+        (blockData (ordinals (count q)) (levelData q J k) (polePoint J))
+        ((one+tableCost (q*d) J)+(one+tableCost q J)) (unit m) hU
+        (fun o => row_against_blocks (Γ := lt o (count q) :: Γ) p s t k m q d J o hq.wk
+          hd.wk ho.wk hc.wk hs.wk ht.wk htd.wk hst.wk hm.wk Prf.hyp0))
+      (last_row_against_blocks p s t k u m q d J hq hd ho hc hs htd hst hu small hm))
+  ipra_gauss_eq
 
 /-! ### The centre against the root-sum constant -/
 
@@ -255,12 +233,11 @@ private theorem totient_reciprocal_bound (q : PTm n) (hq : Γ ⊢[PRAAx] le one 
     Γ ⊢[PRAAx] bounded (reciprocal (naturalPoint (phi q))) one one := by
   have hphi : Γ ⊢[PRAAx] le one (phi q) := Common.one_le_of_pos
     (LeanProofs.IPRA.AnalyticNumberTheory.Order.phi_pos (Common.pos_of_one_le hq))
-  have floor : Γ ⊢[PRAAx] lower (naturalPoint (phi q)) one one :=
-    lower_from_representation (naturalPoint (phi q)) (radiusNumerator (phi q)) one one one
+  exact inverse_bound (naturalPoint (phi q)) one one (le_refl _) (le_refl _)
+    (lower_from_representation (naturalPoint (phi q)) (radiusNumerator (phi q)) one one one
       (le_refl _) (le_refl _) (radius_represents (phi q) one (le_refl _))
       (le_congr (by ipra_ring) ((radius_numerator_norm (phi q)).eqSymm.eqTrans (by ipra_ring))
-        (Common.mul_le_mul hphi hphi))
-  exact inverse_bound (naturalPoint (phi q)) one one (le_refl _) (le_refl _) floor
+        (Common.mul_le_mul hphi hphi)))
 
 /-- **The stored centre against the root-sum constant of the model at `s = 1`.** -/
 theorem kappa_link (p s t k u m q d J : PTm n) (hq : Γ ⊢[PRAAx] le one q)
@@ -279,12 +256,12 @@ theorem kappa_link (p s t k u m q d J : PTm n) (hq : Γ ⊢[PRAAx] le one q)
           (length (twistedRoots q d J k)) (polePoint J)))
       (linkError q d J) (unit m) := by
   have hU := unit_positive (Γ := Γ) m
-  have near := centre_sum_against_roots p s t k u m q d J hq hd ho hc hs ht htd hst hu small hm
-  have delta := difference_distance _ _ qone qone (linkError q d J) zero (unit m) hU near
-    (distance_refl_zero qone (unit m) hU)
-  have scale := distance_mul_left_one hU (totient_reciprocal_bound q hq) delta
-  exact distance_congr (qmul_commutative _ _) (qmul_commutative _ _)
-    (by ipra_ring : Γ ⊢[PRAAx] one*(linkError q d J+zero) ≐ linkError q d J) (.eqRefl _) scale
+  refine distance_congr (qmul_commutative _ _) (qmul_commutative _ _) ?_ (.eqRefl _)
+    (distance_mul_left_one hU (totient_reciprocal_bound q hq)
+      (difference_distance _ _ qone qone (linkError q d J) zero (unit m) hU
+        (centre_sum_against_roots p s t k u m q d J hq hd ho hc hs ht htd hst hu small hm)
+        (distance_refl_zero qone (unit m) hU)))
+  ipra_ring
 
 /-- The chart coordinate of `s = 1` of the model is the point where the centre is observed. -/
 theorem pole_point_chart (J : PTm n) : Γ ⊢[PRAAx] polePoint J ≐ chartOne (chartOrigin J) :=
@@ -312,24 +289,11 @@ theorem kappa_link_model (p s t k u m q d J : PTm n) (hq : Γ ⊢[PRAAx] le one 
     ipra_congr (naturalPoint (var 0) : PTm 1)
       with [(RetainedCharacterCardinality.augmented_count_eq_totient q hq).eqSymm]
   have hz := pole_point_chart (Γ := Γ) J
-  have e : Γ ⊢[PRAAx]
-      logMean (naturalPoint (phi q))
-        (rootSum (append (untwistedRoots q J k) (principalRoots q J u))
-          (length (append (untwistedRoots q J k) (principalRoots q J u)))
-          (polePoint J))
-        (rootSum (twistedRoots q d J k)
-          (length (twistedRoots q d J k)) (polePoint J)) ≐
-      logMean (naturalPoint (succ (count q)))
-        (rootSum (append (untwistedRoots q J k) (principalRoots q J u))
-          (length (append (untwistedRoots q J k) (principalRoots q J u)))
-          (chartOne (chartOrigin J)))
-        (rootSum (twistedRoots q d J k)
-          (length (twistedRoots q d J k)) (chartOne (chartOrigin J))) := by
-    ipra_congr (logMean (var 0) (var 1) (var 2) : PTm 3)
-      with [hf, root_sum_congr (.eqRefl _) (.eqRefl _) hz, root_sum_congr (.eqRefl _) (.eqRefl _) hz]
-      using [ReferenceModelAlgebra.subst_logMean]
-  exact distance_congr (.eqRefl _) e (.eqRefl _) (.eqRefl _)
+  refine distance_congr (.eqRefl _) ?_ (.eqRefl _) (.eqRefl _)
     (kappa_link p s t k u m q d J hq hd ho hc hs ht htd hst hu small hm)
+  ipra_congr (logMean (var 0) (var 1) (var 2) : PTm 3)
+    with [hf, root_sum_congr (.eqRefl _) (.eqRefl _) hz, root_sum_congr (.eqRefl _) (.eqRefl _) hz]
+    using [ReferenceModelAlgebra.subst_logMean]
 
 #print axioms centre_sum_against_roots
 #print axioms kappa_link
