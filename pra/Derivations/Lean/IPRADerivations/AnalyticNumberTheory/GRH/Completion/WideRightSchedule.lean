@@ -45,33 +45,27 @@ open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianExponentialReference (unit_monotone)
 open GaussianGammaEulerHeadShift (shifted)
 open GaussianNamedDifferenceQuotient (separated)
-open GaussianRationalHorner (qmul qadd positive_product)
+open GaussianRationalHorner (qmul qadd)
 open GaussianRationalMetric (distanceBounded qsub)
 open GaussianRationalDistanceOrder (distance_radius_mono)
 open GaussianRationalFiniteSum (sum)
 open GaussianRootSchedule (binaryLength binary_length_correct)
-open GaussianDyadicRowTail (cutoff)
 open GeneratedExponentTables (count)
 open DecayScheduleFeasible (decayCutoff decayLog cutoff_power decay_cutoff_large decay_cutoff_tail)
 open DecayScheduleHarmonic (gridLevel grid_paid_of_level decay_error_small_cutoff)
 open DecayScheduleSmall (quadratureCost decayPrecisionLevel level_twisted level_observation level_grid
   ready_of_point)
-open EndpointDecayQuadrature (decayError)
-open MellinBridgeClassSum (chainNum chainDen)
 open MellinBridgePower (mellinPoint atomFactor)
 open MellinCostSchedule (pays head_precision_later head_cutoff_large power_cutoff_large)
 open MellinCostSmall (chain_small)
 open MellinTwistPrincipal (principalName)
-open MellinTwistQuadrature (twistBridgeError twistTailError twistClassError)
-open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeDen)
-open PrimeRemainderMellinActivePrimitive (primitiveCost)
-open PrimeRemainderMellinCutoffKernel (cost)
+open MellinTwistQuadrature (twistTailError)
+open PrimeRemainderDyadicLaplaceQuadrature (Grid)
 open PrimeRemainderMellinDirichletPrefix (panels)
-open PrimeRemainderMellinPrimePrimitive (ready mass)
 open PrimeRemainderMellinPrimeRows (sourceMass source_mass_positive)
 open PrimeRemainderMellinPrimeTranspose (covers nodeBody)
 open SignedGammaWindowSelection.Grid (scalarAt)
-open StageOneOverlapClassSum (headCutoff headPrecision nameClock)
+open StageOneOverlapClassSum (headPrecision nameClock)
 open TwistScheduleErrors (twistColumnLevel twist_phase_fits relative_column_fits twist_class_small
   principal_cutoff principal_clock principal_small)
 open TwistScheduleSmall (twistTailLevel twistPrecisionLevel level_column level_tail
@@ -147,17 +141,10 @@ theorem mellin_against_names_wide_small (g : Grid) (pM zM BM : PTm 1)
         (twistedNames q d s a b j (b*H))))
       one (unit m) := by
   intro s I
-  let p := headPrecision r b
-  let X := headCutoff r b
-  let t := twistTailLevel q b (succ m)
-  let s' := twistColumnLevel q r b (succ m)
-  let N := scalarAt g.source.cutoff x
-  let Mh := GammaEulerConstantName.mesh p
-  let Hz := scalarAt g.source.horizon x
-  let Sm := sourceMass g.source x
-  let B := scalarAt BM x
-  let T := pw E W
-  let v := gridLevel E N l (quadratureCost R B T)
+  let p := headPrecision r b; let t := twistTailLevel q b (succ m); let s' := twistColumnLevel q r b (succ m)
+  let N := scalarAt g.source.cutoff x; let Mh := GammaEulerConstantName.mesh p
+  let Hz := scalarAt g.source.horizon x; let Sm := sourceMass g.source x
+  let B := scalarAt BM x; let T := pw E W; let v := gridLevel E N l (quadratureCost R B T)
   have hpr : Γ ⊢[PRAAx] le r p := head_precision_later r b
   have hrd : Γ ⊢[PRAAx] le (decayPrecisionLevel q d b E W (succ m) r₀ v) r :=
     le_trans (level_decay S q d b E W (succ m) r₀ v) hr
@@ -168,7 +155,7 @@ theorem mellin_against_names_wide_small (g : Grid) (pM zM BM : PTm 1)
   have hE : Γ ⊢[PRAAx] le one E := le_trans (unit_positive _) hEt
   have hN : Γ ⊢[PRAAx] le one N := le_trans (pw_one_le hE W) hT
   have hM : Γ ⊢[PRAAx] le one (scalarAt g.source.mesh x) :=
-    le_congr (.eqRefl _) mesh.eqSymm (positive_product _ _ (Common.one_le_succ (num 3)) (unit_positive p))
+    le_congr (.eqRefl _) mesh.eqSymm (by unfold GammaEulerConstantName.mesh; ipra_pos [unit_positive p])
   have hN4 : Γ ⊢[PRAAx] le N (pw two (two*(two*N))) :=
     le_trans (le_succ_self N) (le_trans (RationalClosure.succ_le_two_pow N)
       (unit_monotone (show Γ ⊢[PRAAx] le N (two*(two*N)) by ipra_le!)))
@@ -198,18 +185,12 @@ theorem mellin_against_names_wide_small (g : Grid) (pM zM BM : PTm 1)
     (head_cutoff_large r b t hb (le_trans (level_tail q d b E W (succ m) r₀) hrt))
   -- the four errors of the chain, at `m + 1`
   exact distance_radius_mono _ _ _ _ _ _
-    (positive_product _ _
-      (positive_product _ _
-        (positive_product _ _ (positive_product _ _ (positive_product _ _ (source_mass_positive _ x) hE) (unit_positive p))
-          (unit_positive t))
-        (positive_product _ _ (unit_positive s') (unit_positive r)))
-      (unit_positive r₀))
+    (by ipra_pos [source_mass_positive _ x, hE, unit_positive p, unit_positive t, unit_positive s', unit_positive r, unit_positive r₀])
     (unit_positive m)
     (combine_small
       (chain_small (succ m) _ _ _ _ _ _ _ _
         (decay_error_small_cutoff g BM l Sm (succ (count q)) (succ m+two) E x hN hM hL hCheb' hl (le_refl _)
-          (le_congr (congrMul (congrMul (.eqRefl _) (congrAdd (congrMul (.eqRefl _) (congrMul (.eqRefl _) hB.eqSymm)) (.eqRefl _))) (.eqRefl _))
-            (.eqRefl _) hEd))
+          (by ipra_le! with [hEd, hB]))
         (twist_bridge_small_wide S q a b j H T (succ m) p hb hσ
           (le_trans (le_trans (level_wide_bridge S q d b E W (succ m) r₀ v) hr) hpr))
         (pays (twistTailError q b) (succ m+two))
@@ -269,8 +250,8 @@ theorem mellin_against_names_wide_scheduled (g : Grid) (pM zM BM : PTm 1)
   let l := decayLog q b W m
   exact mellin_against_names_wide_small g pM zM BM S r r₀ r₀ q d a b H j R E W l x m hq hd ho hc hb ha hσ
     (decay_cutoff_large q b W m) (decay_cutoff_tail q b W m) hWb (le_refl _) (le_refl _)
-    (le_congr (congrAdd (congrAdd (.eqRefl _) (congrAdd (.eqRefl _) (congrAdd hv hv))) (.eqRefl _)) (.eqRefl _) (le_refl _))
+    (by dsimp only [r, E, l, widePrecisionLevel, decayPrecisionLevel]; ipra_le! with [hv])
     hR hpoint zeroOffset cover hv hP hZ hB twist modulus mesh hCheb
-    (le_congr (.eqRefl _) cutoff.eqSymm (le_refl _)) (le_congr cutoff.eqSymm (cutoff_power q b W m) (le_refl _))
+    (by dsimp only [E]; ipra_le! with [cutoff]) (by dsimp only [E, l]; ipra_le! with [cutoff, cutoff_power q b W m])
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.WideRightSchedule

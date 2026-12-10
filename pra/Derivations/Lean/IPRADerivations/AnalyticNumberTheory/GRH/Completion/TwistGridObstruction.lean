@@ -76,14 +76,11 @@ theorem coefficient_split (s : SmoothingData) :
 theorem mass_row (g : Grid) (j x : PTm n) (hj : Γ ⊢[PRAAx] lt j (scalarAt g.source.cutoff x)) :
     Γ ⊢[PRAAx] inst2 (massBody g) j x ≐
       fact (scalarAt g.source.cutoff x)*inst2 (shiftBody (rowWeight g.source)) j x := by
-  let N := scalarAt g.source.cutoff x
-  let W := inst2 (rowWeight g.source) (succ j) x
+  let N := scalarAt g.source.cutoff x; let W := inst2 (rowWeight g.source) (succ j) x
   have read : inst2 (massBody g) j x = succ j*(W*quo (fact N) (succ j)) := by
     rw [mass_at, coefficient_split]; simp [inst2, N, W, PTm.subst_mul, subst_scalarAt]
   rw [read, inst2_shiftBody]
-  exact (by ipra_ring : Γ ⊢[PRAAx] succ j*(W*quo (fact N) (succ j)) ≐ W*(succ j*quo (fact N) (succ j))).eqTrans
-    ((congrMul (.eqRefl W) (GammaEulerMesh.factorial_quotient (succ j) N (Common.one_le_succ j) hj)).eqTrans
-      (mul_comm W (fact N)))
+  ipra_lc (Groth.ι (Q.mk Γ W)) * natEq (GammaEulerMesh.factorial_quotient (succ j) N (Common.one_le_succ j) hj)
 
 /-- **The mass is a multiple of the factorial of the cutoff.** -/
 theorem mass_factorial (g : Grid) (x : PTm n) :
@@ -100,18 +97,16 @@ theorem quadrature_error_forces_empty (g : Grid) (BM : PTm 1) (q E W e x : PTm n
     (hT : Γ ⊢[PRAAx] le (pw E W) (scalarAt g.source.cutoff x))
     (hEm : Γ ⊢[PRAAx] le (quadratureError g BM q x*unit e) E) :
     Γ ⊢[PRAAx] mass g x ≐ zero := by
-  let N := scalarAt g.source.cutoff x
-  let K := ap2 (sumF (shiftBody (rowWeight g.source))) N x
+  let N := scalarAt g.source.cutoff x; let K := ap2 (sumF (shiftBody (rowWeight g.source))) N x
   have hA : Γ ⊢[PRAAx] mass g x ≐ fact N*K := mass_factorial g x
   have h1 : Γ ⊢[PRAAx] le (mass g x*two) (quadratureError g BM q x*unit e) := by
     unfold quadratureError unit; ipra_le! with [mul_le_mul_left (mass g x) (le_base_pw (a := two) he)]
-  have h5 : Γ ⊢[PRAAx] le (fact N*(K*two)) (fact N*one) :=
-    le_congr ((congrMul hA (.eqRefl two)).eqTrans (by ipra_ring)) (Common.mul_one_right (fact N)).eqSymm
-      (le_trans h1 (le_trans hEm (le_trans (le_base_pw hW) (le_trans hT (PsiModulus.le_fact N)))))
-  have h6 : Γ ⊢[PRAAx] le (K*two) one := Common.mul_cancel_le (GammaEulerMesh.factorial_positive N) h5
-  have hK : Γ ⊢[PRAAx] K ≐ zero := by
-    refine .orE (lt_or_le zero K) (not_succ_le_self one _ ?_) ((monus_zero K).eqSymm.eqTrans Prf.hyp0)
-    ipra_le! with [mul_le_mul_right two (Prf.hyp0 : lt zero K :: Γ ⊢[PRAAx] lt zero K), h6.wk]
+  have h6 : Γ ⊢[PRAAx] le (K*two) one := Common.mul_cancel_le (GammaEulerMesh.factorial_positive N)
+    (le_congr ((congrMul hA (.eqRefl two)).eqTrans (by ipra_ring)) (Common.mul_one_right (fact N)).eqSymm
+      (le_trans h1 (le_trans hEm (le_trans (le_base_pw hW) (le_trans hT (PsiModulus.le_fact N))))))
+  have hK : Γ ⊢[PRAAx] K ≐ zero := .orE (lt_or_le zero K)
+    (not_succ_le_self one _ (by ipra_le! with [mul_le_mul_right two (Prf.hyp0 : lt zero K :: Γ ⊢[PRAAx] lt zero K), h6.wk]))
+    ((monus_zero K).eqSymm.eqTrans Prf.hyp0)
   exact hA.eqTrans ((congrMul (.eqRefl _) hK).eqTrans (mul_zero _))
 
 /-- **Every row weight below the cutoff vanishes** under the hypotheses of
@@ -122,12 +117,11 @@ theorem row_weights_vanish (g : Grid) (BM : PTm 1) (q E W e x j : PTm n)
     (hEm : Γ ⊢[PRAAx] le (quadratureError g BM q x*unit e) E)
     (hj : Γ ⊢[PRAAx] lt j (scalarAt g.source.cutoff x)) :
     Γ ⊢[PRAAx] inst2 (rowWeight g.source) (succ j) x ≐ zero := by
-  let N := scalarAt g.source.cutoff x
   let w := inst2 (rowWeight g.source) (succ j) x
+  have row := mass_row g j x hj; rw [inst2_shiftBody] at row
   exact (monus_zero w).eqSymm.eqTrans (le_trans
-    (le_congr (one_mul w) (.eqRefl _) (mul_le_mul_right w (GammaEulerMesh.factorial_positive N)))
-    (le_congr ((mass_row g j x hj).eqTrans (congrMul (.eqRefl _) (by rw [inst2_shiftBody]; exact .eqRefl _)))
-      (quadrature_error_forces_empty g BM q E W e x hW he hT hEm) (LeanProofs.IPRA.term_le_sum (massBody g) hj)))
+    (le_congr (one_mul w) (.eqRefl _) (mul_le_mul_right w (GammaEulerMesh.factorial_positive _)))
+    (le_congr row (quadrature_error_forces_empty g BM q E W e x hW he hT hEm) (LeanProofs.IPRA.term_le_sum (massBody g) hj)))
 
 /-- **The hypotheses of `mellin_against_twisted_small` force an empty source.** `hb`, `hWb`,
 `hEm` and `hT` (with their names and shapes in `TwistScheduleSmall.mellin_against_twisted_small`; `hEt` is not needed) give
@@ -137,7 +131,6 @@ theorem twisted_small_forces_empty (g : Grid) (BM : PTm 1) (q b E W x m : PTm n)
     (hEm : Γ ⊢[PRAAx] le (quadratureError g BM q x*unit (succ m+two)) E)
     (hT : Γ ⊢[PRAAx] le (pw E W) (scalarAt g.source.cutoff x)) :
     Γ ⊢[PRAAx] mass g x ≐ zero :=
-  quadrature_error_forces_empty g BM q E W (succ m+two) x (le_trans hb hWb)
-    (le_trans Common.one_le_two (le_add_left _ _)) hT hEm
+  quadrature_error_forces_empty g BM q E W (succ m+two) x (le_trans hb hWb) (by ipra_le!) hT hEm
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistGridObstruction

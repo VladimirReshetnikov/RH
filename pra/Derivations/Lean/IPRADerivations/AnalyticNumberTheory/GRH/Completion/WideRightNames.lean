@@ -55,11 +55,10 @@ open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance
   distance_triangle_same)
 open GaussianRationalFiniteSum (sum)
 open GaussianRationalFubini (columnSumBody columnFirst column_sum_at)
-open GaussianRationalHorner (qadd positive_product)
+open GaussianRationalHorner (qadd)
 open GaussianRationalMatrixFiniteSums (negativeBody sum_negative)
 open GaussianRationalMetric (distanceBounded qsub subst_qsub)
 open GaussianRationalPowerDifference (distance_refl_zero)
-open GaussianRationalQuotientPerturbation (quotient)
 open GaussianRationalSyntheticDivision (qadd_congr qsub_congr)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open GeneratedExponentTables (count)
@@ -71,7 +70,7 @@ open PrimeRemainderTwistOrdinal (table)
 open PrimeRemainderTwistValidity (twist_table_live)
 open PrimeWindowTowerCharactersPointwise (counterexample sum_distance_of_counterexample)
 open PrincipalRightVaryingMomentRetiming (eulerPrefix)
-open RawCharacterFractionalLogName (characterClock data nameF source)
+open RawCharacterFractionalLogName (characterClock source)
 open RetainedCharacterColumnCancellation (relativeColumnPrecision)
 open RetainedEulerFixedGapQuotientBudget (costCap cost_le_cap)
 open RetainedEulerLogarithmicDerivative (quotientData quotientF sampled_quotient)
@@ -100,13 +99,6 @@ private theorem paid (r b s : PTm n) (h : Γ ⊢[PRAAx] le (progressionPrecision
     (mul_le_mul_left (unit r) (binary_length_correct (comparisonCost b)).andE₁))
     (unit_monotone (le_trans (le_add_right _ _) h))
 
-private theorem cap_le (b : PTm n) : Γ ⊢[PRAAx] le (costCap b b) (comparisonCost b) := by
-  unfold comparisonCost; ipra_le!
-
-private theorem divisor_le (b : PTm n) :
-    Γ ⊢[PRAAx] le (two*denominatorLinear b) (comparisonCost b) := by
-  unfold comparisonCost StageOneOverlapLogDerivative.divisor; ipra_le!
-
 /-- **One character, against its name.** The finite Euler head of a nonprincipal ordinal on the
 common schedule is within `3/2^r` of the name of `−L'/L(s, χ_o)`, for every `b < a`. -/
 theorem euler_head_against_name (r q o a b H j : PTm n)
@@ -128,8 +120,10 @@ theorem euler_head_against_name (r q o a b H j : PTm n)
   · ipra_le!
   · exact le_congr (.eqRefl _) (one_mul (unit s)).eqSymm
       (le_trans (mul_le_mul_right (unit r) (le_trans (cost_le_cap q o a b b j (b*H) b hs hb
-        (.andI (by ipra_le!) (by ipra_le! with [mul_le_mul_left b ha]))) (cap_le b))) (paid r b s late))
-  · ipra_le! with [divisor_le b, mul_le_mul_left (comparisonCost b) hU, paid r b s late]
+        (.andI (by ipra_le!) (by ipra_le! with [mul_le_mul_left b ha])))
+        (by unfold comparisonCost; ipra_le! : Γ ⊢[PRAAx] le (costCap b b) (comparisonCost b)))) (paid r b s late))
+  · ipra_le! with [(by unfold comparisonCost StageOneOverlapLogDerivative.divisor; ipra_le! :
+      Γ ⊢[PRAAx] le (two*denominatorLinear b) (comparisonCost b)), mul_le_mul_left (comparisonCost b) hU, paid r b s late]
 
 /-! ### The model bodies -/
 
@@ -165,9 +159,9 @@ private theorem projections (q d s a b j u : PTm n) :
   intro y
   have e1 : Γ ⊢[PRAAx] fstT y ≐ pairT q d := fst_pair _ _
   have e2 : Γ ⊢[PRAAx] sndT y ≐ pairT s (pairT a (pairT b (pairT j u))) := snd_pair _ _
-  have e3 : Γ ⊢[PRAAx] sndT (sndT y) ≐ pairT a (pairT b (pairT j u)) := (congrSnd e2).eqTrans (snd_pair _ _)
-  have e4 : Γ ⊢[PRAAx] sndT (sndT (sndT y)) ≐ pairT b (pairT j u) := (congrSnd e3).eqTrans (snd_pair _ _)
-  have e5 : Γ ⊢[PRAAx] sndT (sndT (sndT (sndT y))) ≐ pairT j u := (congrSnd e4).eqTrans (snd_pair _ _)
+  have e3 := (congrSnd e2).eqTrans (snd_pair _ _)
+  have e4 := (congrSnd e3).eqTrans (snd_pair _ _)
+  have e5 := (congrSnd e4).eqTrans (snd_pair _ _)
   exact ⟨(congrFst e1).eqTrans (fst_pair _ _), (congrSnd e1).eqTrans (snd_pair _ _),
     (congrFst e2).eqTrans (fst_pair _ _), (congrFst e3).eqTrans (fst_pair _ _),
     (congrFst e4).eqTrans (fst_pair _ _), (congrFst e5).eqTrans (fst_pair _ _),
@@ -245,16 +239,12 @@ theorem signed_against_name_model (r q d a b H j : PTm n)
       (twistedNameModel q d s a b j (b*H) (eulerPrefix q p K p a b j (b*H) b X zero))
       (columnError q) (unit r) := by
   intro p K X s
-  let c := characterClock p
-  let P := parameters q d c (weightData p K p a b j (b*H) b)
-  let M := matrix weightBody
-  let f := columnSumBody M
-  let y := nameModelData q d s a b j (b*H)
-  let E := eulerPrefix q p K p a b j (b*H) b X zero
-  let C0 := count q
+  let c := characterClock p; let P := parameters q d c (weightData p K p a b j (b*H) b)
+  let M := matrix weightBody; let f := columnSumBody M; let y := nameModelData q d s a b j (b*H)
+  let E := eulerPrefix q p K p a b j (b*H) b X zero; let C0 := count q
   have hU : Γ ⊢[PRAAx] le one (unit r) := unit_positive r
-  have hqd : Γ ⊢[PRAAx] le one (q*d) :=
-    positive_product _ _ hq (le_trans Common.one_le_two (LeanProofs.IPRA.AnalyticNumberTheory.Mobius.prime_two hd))
+  have hqd : Γ ⊢[PRAAx] le one (q*d) := by
+    ipra_pos [hq, LeanProofs.IPRA.AnalyticNumberTheory.Mobius.prime_two hd]
   refine distance_congr (GaussianRationalFiniteSum.sum_succ f C0 (pairT X P)).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
     (GaussianNameArithmetic.sum_distance _ _ _ _ (C0*(num 3+num 3)) (zero+num 3) _ hU ?_ ?_)
   · -- the nonprincipal columns

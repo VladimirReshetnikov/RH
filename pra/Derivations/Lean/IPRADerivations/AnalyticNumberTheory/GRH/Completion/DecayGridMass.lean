@@ -36,11 +36,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.DecayGridMass
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.Products (fact)
-open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt wt_at S_mono)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (Lam lamB)
-open LeanProofs.IPRA.DiophantineNumberTheory.GaussLemma (rb)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit_positive)
 open GaussianExponentialReference (unit_monotone)
 open DecayGridConcrete (decayGrid decaySource decayMesh decayPoint gridCutoff scalarAt_var)
 open DecayScheduleFeasible (decayCutoff decayExponent const_positive)
@@ -80,10 +78,9 @@ theorem wt_three_positive (M F : PTm n) (hM : Γ ⊢[PRAAx] le one M) (hF : Γ �
 
 /-- **The row weight at `3`** of the twist `3` modulo `1` is at least `1`. -/
 theorem row_weight_three (M Hz : PTm n) (hM : Γ ⊢[PRAAx] le one M) (hHz : Γ ⊢[PRAAx] le (succ M) Hz) :
-    Γ ⊢[PRAAx] le one (twistedResidue (succ two) one (succ two)*Lam wt (succ two) (pairT M (fact Hz))) :=
-  Common.one_le_mul _ _ (le_congr (.eqRefl _) twisted_residue_ramified.eqSymm (le_refl one))
-    (le_congr (.eqRefl _) (lam_three _).eqSymm
-      (wt_three_positive M (fact Hz) hM (le_trans hHz (PsiModulus.le_fact Hz))))
+    Γ ⊢[PRAAx] le one (twistedResidue (succ two) one (succ two)*Lam wt (succ two) (pairT M (fact Hz))) := by
+  ipra_rw [twisted_residue_ramified, lam_three (pairT M (fact Hz))]
+  ipra_le! with [wt_three_positive M (fact Hz) hM (le_trans hHz (PsiModulus.le_fact Hz))]
 
 /-- The cutoff base at `q = b = 1` is at least `3`. -/
 theorem cutoff_three (m : PTm n) : Γ ⊢[PRAAx] le (succ two) (decayCutoff one one one m) := by
@@ -99,23 +96,22 @@ variable {Γ : List (Fm PTm 1)}
 of `decayGrid` is at least `1` for every precision `m`. -/
 theorem mass_positive_example (m : PTm 1) :
     Γ ⊢[PRAAx] le one (mass (decayGrid one (succ two) two one zero zero m) (var 0)) := by
-  let M := decayMesh one (succ two) two one zero zero m
-  let N := gridCutoff one one m
+  let g := decayGrid one (succ two) two one zero zero m
+  let M := decayMesh one (succ two) two one zero zero m; let N := gridCutoff one one m
   have hN3 : Γ ⊢[PRAAx] le (succ two) N := le_congr (.eqRefl _) (pw_one _).eqSymm (cutoff_three m)
-  have hN : Γ ⊢[PRAAx] lt two (scalarAt (decayGrid one (succ two) two one zero zero m).source.cutoff (var 0)) := by
-    rw [scalarAt_var]; exact hN3
-  have row := mass_row (decayGrid one (succ two) two one zero zero m) two (var 0) hN
-  rw [inst2_shiftBody] at row
+  have hN : Γ ⊢[PRAAx] lt two (scalarAt g.source.cutoff (var 0)) := by rw [scalarAt_var]; exact hN3
+  have row := mass_row g two (var 0) hN; rw [inst2_shiftBody] at row
   have e : inst2 (rowWeight (decaySource one (succ two) two one zero zero m)) (succ two) (var 0) =
       twistedResidue (succ two) one (succ two)*Lam wt (succ two) (pairT M (fact (M*pw two (two*(two*N))))) := by
     simp [rowWeight, inst2, decaySource, subst_scalarAt, scalarAt_var, M, N]
-  have hM : Γ ⊢[PRAAx] le one M :=
-    Common.one_le_mul _ _ (Common.one_le_succ (num 3)) (unit_positive (decayPoint one (succ two) two one zero zero m))
+  have hM : Γ ⊢[PRAAx] le one M := by
+    dsimp only [M, decayMesh, GammaEulerConstantName.mesh]
+    ipra_pos [unit_positive (decayPoint one (succ two) two one zero zero m)]
   have hP2 : Γ ⊢[PRAAx] le two (pw two (two*(two*N))) :=
     le_congr (pw_one two) (.eqRefl _) (unit_monotone (by ipra_le! with [hN3] : Γ ⊢[PRAAx] le one (two*(two*N))))
   refine le_trans (Common.one_le_mul _ _ (GammaEulerMesh.factorial_positive _) ?_)
-    (le_congr row (.eqRefl _) (LeanProofs.IPRA.term_le_sum (massBody (decayGrid one (succ two) two one zero zero m)) (x := var 0) hN))
-  rw [show (decayGrid one (succ two) two one zero zero m).source = decaySource one (succ two) two one zero zero m from rfl, e]
+    (le_congr row (.eqRefl _) (LeanProofs.IPRA.term_le_sum (massBody g) (x := var 0) hN))
+  rw [show g.source = decaySource one (succ two) two one zero zero m from rfl, e]
   exact row_weight_three M _ hM (by ipra_le! with [mul_le_mul_left M hP2, hM])
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.DecayGridMass
