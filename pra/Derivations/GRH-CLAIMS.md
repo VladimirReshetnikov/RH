@@ -2970,6 +2970,41 @@ cone form (`RealClusterCone.cone_reciprocal_lower`, `RealClusterPoint.real_sign_
 excluded by the off-axis test or the contour test, with margins of size `1/G`. (4) Roots of either list outside the
 box are at distance more than the box height from every real centre.
 
+A circularity in tests that count roots, and the form of the argument that avoids it (a design note of
+10 December 2026; not a formal result). (1) The length of a split's root list grows with its stage: the table of
+stage `k` has `termCountFor q J k = 2^7·a·(k + const)` coefficients (`a = anchor J`,
+`QuarticTaylorBudgets.termCountFor`), so most entries of a root list are roots of the Taylor polynomial outside
+the disk where it approximates the `L`-function. (2) The chain multiplies the demanded precision by about 512 per
+step, and the split's stage must exceed that demand; so the number of steps `T` must not grow with the stage, not
+even logarithmically. A bound that is a COUNT of roots over a distance may therefore enter caps (which cost only
+their binary length) but must not enter the scale of the path. The budgets of `RealClusterTest`,
+`BoxRightmostSign` and `LastCentreSign` contain such counts (`rightCount·E/D`, and the twisted bound when it is
+taken as a count over the path separation), and pigeonhole marks over a root list have the same defect; with them
+the scale `1/G`, hence `T`, grows linearly with the stage. Those theorems are correct but cannot be instantiated
+without a stage-independent bound of the far part of a root sum (the classical lemma that `L'/L` minus the nearby
+zeros is bounded, which needs Borel–Carathéodory and Jensen) — not available here. (3) The integrated form needs no
+such bound. For real `x` in `(β, 1)` the model is `Ψ = C − c·(Σ_u − Σ_t)` with `c > 0`
+(`LastCentreModel.chart_model_split`), so nonnegativity of the window at `x` and agreement there
+(`AgreementEndpointCentre.agreement_at_centre`) give an UPPER bound `Re Σ_u(x) ≤ Re Σ_t(x) + (C + err)/c =: G₀`,
+and `Σ_u(x)` is the sum over the characters of `S_χ'(x)/S_χ(x)` up to the split error wherever the tables have a
+margin (`SplitLogDerivScheduled.budgeted_log_derivative`). Taylor's formula for each table, with stage-independent
+caps of its first two derivatives, turns this into one step `Π_χ|S_χ(x − h)| ≥ Π_χ|S_χ(x)|·(1 − h·G₀) − O(h²)`, and an
+induction along a mesh of the real segment propagates a margin leftwards:
+`Π_χ|S_χ(x)| ≥ m₁·e^{−G₀·(x₁ − x)}` up to mesh terms. The margin at `x` in turn gives what the chain to the next mesh
+point needs: a root of a split within `δ` of a point forces the table to be at most `(slope)·δ` there, so every
+root is far from the path, with `δ` independent of the stage. No root count, no rightmost-root search and no cone
+are used; the root lists enter only as the poles of the model's germs. The conclusion is that the untwisted tables
+have a stage-independent margin on the real segment down to the cut, hence no root of their splits within a fixed
+distance of it. (4) Off the axis the same induction runs along a vertical segment from a real point: with phases
+of norm one the window at `σ + iτ` is dominated by its value at `σ` (`TailBlocksSplit.rotated_dominated`), so
+`|Ψ(σ + iτ)| ≤ Ψ(σ) + err`, which bounds `|Σ_u(σ + iτ)|`; the real-axis margin and slope bound `Ψ(σ)`. This needs
+the agreement of the window with the model at off-axis points (a vertical chain, whose window side is capped by the
+same domination). (5) Inputs that remain: a margin of the untwisted tables at one real point `x₁ < 1` (a
+quantitative form of `L(1, χ) ≠ 0`, since the propagation cannot cross `s = 1`: for `x > 1` the sign of `c` is
+reversed); a margin of the twisted tables on the segment and in the box (the twist choice, in margin form); the
+bound `|κ| = |G(1)|`, from the margins at 1; and, as before, the starting agreement, the schedule guards, and the
+positivity of the window (the scalar inequality from the determinant branch).
+
 ## Next steps
 
 1. `factorWordBound` (**done**): at a prime `p`, the distinct monic irreducible divisors of `X^m − 1`
