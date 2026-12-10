@@ -2947,6 +2947,24 @@ contradiction. The roots excluded are those of the splits themselves, which is w
 inputs that remain are then the far-right agreement, the twist choice (no twisted root in the box), the positivity of
 the window (the scalar inequality at the nodes, from the determinant branch), and budgets.
 
+Scales and the order of choices in the finite argument (a design note of 10 December 2026; not a formal result).
+(1) The model without a pole at 1. With `D(s) = Σ_p ε_p/(s − p)` over the twisted (`ε = +1`) and untwisted (`ε = −1`)
+roots and `κ = (D(1) − 1)/f`, the reference model is the weighted pole sum
+`Ψ(s) = K/(s − β) + Σ_p c_p/(s − p) + (κ − Σ_p c_p)/s`, `c_p = ε_p/(f·p·(1 − p))`: poles at `β`, `0` and the roots
+only, so a real stage path can cross `s = 1`. This needs the window's own constant to agree with `(D(1) − 1)/f`,
+which is a separate obligation. (2) The scale is not tied to the denominators of the roots. Let `b` be the largest
+real part of an untwisted root in the box and fix a scale `1/G` from the bounds of the sign test (the twisted bound
+and the explicit part), not from the split. Every real centre with real part at least `b + 1/(2G)` is at distance
+at least `1/(2G)` from every in-box pole, so the chain's step and its number of steps `T` depend on `G` and the box
+only, and the demanded starting precision (about `512^T` times the final one) is fixed BEFORE the stage of the
+splits is chosen; the split stage and the window precision are then taken above it. A step tied to the distance
+of the nearest root from the axis would be circular, since that distance is only bounded below by the split's
+denominators. (3) The dichotomy at the rightmost in-box root `ρ`: if `|Im ρ| ≤ 1/(2G)` the real sign test in its
+cone form (`RealClusterCone.cone_reciprocal_lower`, `RealClusterPoint.real_sign_rightmost_at`) applies at
+`x = Re ρ + 1/(2G)`, and roots further left only help; otherwise `ρ` is off the axis at the scale `1/G` and is
+excluded by the off-axis test or the contour test, with margins of size `1/G`. (4) Roots of either list outside the
+box are at distance more than the box height from every real centre.
+
 ## Next steps
 
 1. `factorWordBound` (**done**): at a prime `p`, the distinct monic irreducible divisors of `X^m − 1`
