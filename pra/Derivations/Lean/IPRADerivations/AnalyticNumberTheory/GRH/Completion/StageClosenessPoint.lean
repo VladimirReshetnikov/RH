@@ -43,7 +43,7 @@ open CountedDiskPrincipalBoundaryCoordinates (read_from_radius imaginaryNegative
   realNumerator)
 open CountedDiskPrincipalBoundaryPhase (phase_bound_from_coordinate)
 open GaussianCoefficientNameBounds (bounded_radius_mono unit unit_positive)
-open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
+open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric)
 open GaussianRationalHorner (canonical evaluate qadd)
 open GaussianRationalL1 (rawDen)
 open GaussianRationalMetric (bounded distanceBounded)
@@ -58,7 +58,7 @@ open QuarticTaylorBudgets (anchor_positive)
 open RawCharacterWeightedPhaseAgreement (coordinate)
 open RetainedLocalEvaluatorAgreement (centeredQuery)
 open StageClosenessLater (stageCost)
-open StageCloseness (stage_closeness stage_closeness_le)
+open StageCloseness (stage_closeness coarser_radius)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -67,18 +67,12 @@ theorem sixteenth_radius (J z : PTm n)
     (hrad : Γ ⊢[PRAAx] bounded z (monus (num 4*anchor J) one) (num 4)) :
     Γ ⊢[PRAAx] bounded z (monus (num 16*anchor J) one) (num 16) := by
   have hA := anchor_positive (Γ := Γ) J
-  have h4 : Γ ⊢[PRAAx] le one (num 4*anchor J) :=
-    Common.one_le_mul _ _ (Common.one_le_succ (num 3)) hA
-  have h16 : Γ ⊢[PRAAx] le one (num 16*anchor J) :=
-    Common.one_le_mul _ _ (Common.one_le_succ (num 15)) hA
+  have h4 : Γ ⊢[PRAAx] le one (num 4*anchor J) := Common.one_le_mul _ _ (Common.one_le_succ (num 3)) hA
+  have h16 : Γ ⊢[PRAAx] le one (num 16*anchor J) := Common.one_le_mul _ _ (Common.one_le_succ (num 15)) hA
   have e4 := natEq (eq_add_of_le h4)
   have e16 := natEq (eq_add_of_le h16)
-  have fit : Γ ⊢[PRAAx] le (monus (num 4*anchor J) one*num 16)
-      (monus (num 16*anchor J) one*num 4) := by
-    ipra_le 12 using
-      linear_combination (-4)*e16+16*e4
   exact bounded_radius_mono z _ _ _ _ (Common.one_le_succ (num 3)) (Common.one_le_succ (num 15))
-    fit hrad
+    (by ipra_le 12 using linear_combination (-4)*e16+16*e4) hrad
 
 section Point
 
@@ -115,22 +109,10 @@ theorem point_closeness_le (k k' : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (hs : Γ ⊢[PRAAx] bounded (qadd (regularizingFactor (anchor J) z) qone) (anchor J) one)
     (hk : Γ ⊢[PRAAx] le k k') :
     Γ ⊢[PRAAx] distanceBounded (evaluate (source q J k) z) (evaluate (source q J k') z)
-      (two*stageCost q J) (unit k) := by
-  let A := anchor J
-  let E := rawDen z
-  let a := realNumerator A z
-  let tp := imaginaryPositive z
-  let tn := imaginaryNegative z
-  have hA := anchor_positive (Γ := Γ) J
-  have read := read_from_radius A z hA hc (sixteenth_radius J z hrad)
-  have query : Γ ⊢[PRAAx] centeredQuery J a E tp tn E ≐ z := read.andE₂.andE₂
-  have hCoord : Γ ⊢[PRAAx] bounded (coordinate a E tp tn E) A one :=
-    bound_congr (chart_coordinate A a E tp tn E z hA query.eqSymm) (.eqRefl _) (.eqRefl _) hs
-  have hPhase := phase_bound_from_coordinate a E tp tn A read.andE₁ hCoord
-  have hz := bound_congr query.eqSymm (quarter_numerator J) (.eqRefl _) hrad
-  exact distance_congr (evaluate_congr (.eqRefl _) query) (evaluate_congr (.eqRefl _) query)
-    (.eqRefl _) (.eqRefl _)
-    (stage_closeness_le q J a E tp tn E k k' hq read.andE₁ read.andE₁ hhalf hPhase hCoord hz hk)
+      (two*stageCost q J) (unit k) :=
+  distance_radius_mono _ _ _ _ _ _ (Common.one_le_mul _ _ (unit_positive k) (unit_positive k')) (unit_positive k)
+    (coarser_radius (stageCost q J) k k' hk)
+    (point_closeness q J z k k' hq hc hrad hhalf hs)
 
 /-- **The later stage first, at successor stages**: for `k ≤ k′`,
 `|T_{k′+1}(z) − T_{k+1}(z)| ≤ 2E/2^(k+1)`. -/

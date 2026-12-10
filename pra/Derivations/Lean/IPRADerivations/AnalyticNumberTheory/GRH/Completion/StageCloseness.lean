@@ -114,12 +114,8 @@ theorem offset_lower (q J : PTm n) :
   let V := pw two (num 7)*A
   let X := two*M*V
   have hA := anchor_positive (Γ := Γ) J
-  have hP : Γ ⊢[PRAAx] le (num 2048) P :=
-    le_congr (.eqRefl _) (pw_numeral 2 11).eqSymm (le_refl _)
-  have h7 : Γ ⊢[PRAAx] le (num 128) (pw two (num 7)) :=
-    le_congr (.eqRefl _) (pw_numeral 2 7).eqSymm (le_refl _)
-  have hP1 : Γ ⊢[PRAAx] le one P := le_trans (Common.one_le_succ (num 2047)) hP
-  have h71 : Γ ⊢[PRAAx] le one (pw two (num 7)) := le_trans (Common.one_le_succ (num 127)) h7
+  have hP : Γ ⊢[PRAAx] le (num 2048) P := le_congr (.eqRefl _) (pw_numeral 2 11).eqSymm (le_refl _)
+  have h7 : Γ ⊢[PRAAx] le (num 128) (pw two (num 7)) := le_congr (.eqRefl _) (pw_numeral 2 7).eqSymm (le_refl _)
   have hS : Γ ⊢[PRAAx] le one S := pw_one_le (Common.one_le_succ A) two
   have hM : Γ ⊢[PRAAx] le (num 2048) M :=
     le_congr (by ipra_ring) (.eqRefl _)
@@ -128,14 +124,12 @@ theorem offset_lower (q J : PTm n) :
   have hV : Γ ⊢[PRAAx] le (num 128) V :=
     le_congr (Common.mul_one_right _) (.eqRefl _)
       (LeanProofs.IPRA.AnalyticNumberTheory.PhiLower.le_mul_mono h7 hA)
-  have hM1 : Γ ⊢[PRAAx] le one (two*M) :=
-    Common.one_le_mul _ _ Common.one_le_two (le_trans (Common.one_le_succ (num 2047)) hM)
-  have hV1 : Γ ⊢[PRAAx] le one V := le_trans (Common.one_le_succ (num 127)) hV
   have cap : Γ ⊢[PRAAx] le X (unit (offset q J)) := strict_bound X
-  have aX : Γ ⊢[PRAAx] le A X := le_trans (le_mul_left h71) (le_mul_left hM1)
+  have aX : Γ ⊢[PRAAx] le A X := le_trans (le_mul_left (unit_positive (num 7)))
+    (le_mul_left (Common.one_le_mul _ _ Common.one_le_two (le_trans (Common.one_le_succ (num 2047)) hM)))
   have qX : Γ ⊢[PRAAx] le q X :=
-    le_trans (le_succ_self q) (le_trans (le_mul_left hP1) (le_trans (le_mul_right hS)
-      (le_trans (le_mul_left Common.one_le_two) (le_mul_right hV1))))
+    le_trans (le_succ_self q) (le_trans (le_mul_left (unit_positive (num 11))) (le_trans (le_mul_right hS)
+      (le_trans (le_mul_left Common.one_le_two) (le_mul_right (le_trans (Common.one_le_succ (num 127)) hV)))))
   have big : Γ ⊢[PRAAx] le (unit (num 19)) X :=
     le_congr ((pw_numeral 2 19).eqTrans (by ipra_ring)).eqSymm (.eqRefl _)
       (LeanProofs.IPRA.AnalyticNumberTheory.PhiLower.le_mul_mono (mul_le_mul_left two hM) hV)
@@ -152,19 +146,13 @@ theorem stage_guards (q J k : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
   let M := termCountFor q J k
   let t := shell q J k k
   have low := offset_lower (Γ := Γ) q J
-  have kw : Γ ⊢[PRAAx] le (k+w) (unit (k+w)) :=
-    le_trans (le_succ_self _) (RationalClosure.succ_le_two_pow _)
-  have h128 : Γ ⊢[PRAAx] le (num 128) (unit (num 7)) :=
-    le_congr (.eqRefl _) (pw_numeral 2 7).eqSymm (le_refl _)
-  have cap : Γ ⊢[PRAAx] le M (unit (num 7+(k+w)+binaryLength A)) :=
-    le_congr (term_count_shape q J k).eqSymm (.eqRefl _)
-      (product (product h128 kw) (binary_length_correct A).andE₁)
-  have mbit := length_paid cap
+  have mbit := length_paid (Γ := Γ) (le_congr (term_count_shape q J k).eqSymm (.eqRefl _)
+    (product (product (le_congr (.eqRefl _) (pw_numeral 2 7).eqSymm (le_refl _))
+      (le_trans (le_succ_self (k+w)) (RationalClosure.succ_le_two_pow _)))
+      (binary_length_correct A).andE₁))
   have pay : Γ ⊢[PRAAx] le (k+num 5*(binaryLength q+two*t)+two) (num 128*(k+w)) := by
-    change Γ ⊢[PRAAx] le (k+num 5*(binaryLength q+two*(num 5*(k+binaryLength M)))+two)
-      (num 128*(k+w))
-    ipra_le 50*sl mbit+50*sl low.andE₁+5*sl low.andE₂.andE₁+23*sl low.andE₂.andE₂+
-      27*sl (zero_le k)+85
+    change Γ ⊢[PRAAx] le (k+num 5*(binaryLength q+two*(num 5*(k+binaryLength M)))+two) (num 128*(k+w))
+    ipra_le 50*sl mbit+50*sl low.andE₁+5*sl low.andE₂.andE₁+23*sl low.andE₂.andE₂+27*sl (zero_le k)+85
   have geom : Γ ⊢[PRAAx] le (num 9*suffixPrecision q J k k) (two*t) := by
     change Γ ⊢[PRAAx] le (num 9*suffixPrecision q J k k) (two*(num 5*suffixPrecision q J k k))
     ipra_le sl (zero_le (suffixPrecision q J k k))
@@ -207,13 +195,9 @@ theorem two_stages (s s' k k' : PTm n)
       (var 9) (var 10) : PTm 11) with [len,.eqRefl _,.eqRefl _,.eqRefl _,.eqRefl _,.eqRefl _,
         .eqRefl _,.eqRefl _,.eqRefl _,.eqRefl _,.eqRefl _]
       using [subst_rawCorrected]
-  exact GaussianReconstructionRoots.distance_triangle _ _ _ _ _ _ _ (unit_positive s)
-    (unit_positive s')
+  exact GaussianReconstructionRoots.distance_triangle _ _ _ _ _ _ _ (unit_positive s) (unit_positive s')
     (distance_symmetric _ _ _ _ (unit_positive s)
       (distance_congr same (.eqRefl _) (.eqRefl _) (.eqRefl _) h1)) h2
-
-private theorem own_precision (k : PTm n) : Γ ⊢[PRAAx] le k (succ (two*k)) := by
-  ipra_le sl (zero_le k)+1
 
 /-- **The stored principal tables of two arbitrary stages are close**:
 `|T_k(z) − T_{k′}(z)| ≤ E/2^k + E/2^(k′)`. -/
@@ -228,13 +212,12 @@ theorem stage_closeness (k k' : PTm n)
       (evaluate (source q J k') (centeredQuery J a b u v den))
       (stageCost q J*unit k'+stageCost q J*unit k) (unit k*unit k') :=
   two_stages q J a b u v den k k' k k' hq hb hd ha hPhase hCoord hz (stage_guards q J k hq)
-    (stage_guards q J k' hq) (own_precision k) (own_precision k')
+    (stage_guards q J k' hq) (by ipra_le sl (zero_le k)+1) (by ipra_le sl (zero_le k')+1)
 
 /-- `E/2^k + E/2^(k′) ≤ 2E/2^k` for `k ≤ k′`. -/
 theorem coarser_radius (E k k' : PTm n) (hk : Γ ⊢[PRAAx] le k k') :
     Γ ⊢[PRAAx] le ((E*unit k'+E*unit k)*unit k) ((two*E)*(unit k*unit k')) := by
-  have hU := unit_monotone hk
-  ipra_le 𝔞 E * 𝔞 (unit k) * sl hU
+  have hU := unit_monotone hk; ipra_le 𝔞 E * 𝔞 (unit k) * sl hU
 
 /-- **The plain two-stage form**: for `k ≤ k′`, `|T_k(z) − T_{k′}(z)| ≤ 2E/2^k`, the accuracy of
 the coarser stage. -/
@@ -248,9 +231,8 @@ theorem stage_closeness_le (k k' : PTm n)
     (hk : Γ ⊢[PRAAx] le k k') :
     Γ ⊢[PRAAx] distanceBounded (evaluate (source q J k) (centeredQuery J a b u v den))
       (evaluate (source q J k') (centeredQuery J a b u v den)) (two*stageCost q J) (unit k) :=
-  distance_radius_mono _ _ _ _ _ _
-    (GaussianRationalHorner.positive_product _ _ (unit_positive k) (unit_positive k'))
-    (unit_positive k) (coarser_radius (stageCost q J) k k' hk)
+  distance_radius_mono _ _ _ _ _ _ (Common.one_le_mul _ _ (unit_positive k) (unit_positive k')) (unit_positive k)
+    (coarser_radius (stageCost q J) k k' hk)
     (stage_closeness q J a b u v den k k' hq hb hd ha hPhase hCoord hz)
 
 end Point

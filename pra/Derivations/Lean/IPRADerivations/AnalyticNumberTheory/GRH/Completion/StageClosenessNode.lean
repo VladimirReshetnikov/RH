@@ -57,11 +57,11 @@ open CountedDiskPrincipalBoundaryPhase (chart_phase_bound)
 open CountedDiskPrincipalSplitChart (reportSplitStage)
 open CountedDiskPrincipalTaylorChart (vertexCenter)
 open CountedDiskRetainedTaylorChart (chartPoint)
-open GaussianCoefficientNameBounds (bounded_radius_mono_one unit unit_positive)
+open GaussianCoefficientNameBounds (bounded_radius_mono_one unit)
 open GaussianRationalReciprocal (bound_congr)
 open PrincipalTaylorActiveAgreement (quarter_numerator)
-open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
-open GaussianRationalHorner (evaluate positive_product qadd_canonical)
+open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric)
+open GaussianRationalHorner (evaluate qadd_canonical)
 open GaussianRationalL1 (rawDen)
 open GaussianRationalLowerBounds (lower)
 open GaussianRationalMetric (bounded distanceBounded)
@@ -81,7 +81,7 @@ open RHLevelTowerChain (towerLevel tower_positive)
 open RHSourceFloorRegion (failedFloorAt)
 open FloorFromMarginNode (node_margin_absurd_close)
 open StageClosenessLater (stageCost)
-open StageCloseness (stage_closeness stage_closeness_le)
+open StageCloseness (stage_closeness coarser_radius)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -125,17 +125,9 @@ theorem node_closeness_le_of_radius (q k k' : PTm n) (hq : Γ ⊢[PRAAx] le one 
     Γ ⊢[PRAAx] distanceBounded (evaluate (source q J k) (chartPoint (vertexCenter J S H j) w))
       (evaluate (source q J k') (chartPoint (vertexCenter J S H j) w))
       (two*stageCost q J) (unit k) :=
-  let z := chartPoint (vertexCenter J S H j) w; let E := rawDen z; let a := realNumerator (anchor J) z
-  let tp := imaginaryPositive z; let tn := imaginaryNegative z
-  let read := chart_readback J S H j w hS hH hj hw
-  let hA := height_le_anchor J H hH
-  let query : Γ ⊢[PRAAx] centeredQuery J a E tp tn E ≐ z := read.andE₂.andE₂
-  distance_congr (evaluate_congr (.eqRefl _) query) (evaluate_congr (.eqRefl _) query)
-    (.eqRefl _) (.eqRefl _)
-    (stage_closeness_le q J a E tp tn E k k' hq read.andE₁ read.andE₁ hhalf
-      (bounded_radius_mono_one hA (chart_phase_bound J S H j w hS hH hj hw))
-      (bounded_radius_mono_one hA (coordinate_bound J S H j w hS hH hj hw))
-      (bound_congr query.eqSymm (quarter_numerator J) (.eqRefl _) hrad) hk)
+  distance_radius_mono _ _ _ _ _ _ (by ipra_pos) (by ipra_pos)
+    (coarser_radius (stageCost q J) k k' hk)
+    (node_closeness_of_radius J S H j w q k k' hq hS hH hj hw hhalf hrad)
 
 /-- **Two arbitrary stages at a node with `1/2 ≤ Re s ≤ 1`.** -/
 theorem node_closeness (q k k' : PTm n) (hq : Γ ⊢[PRAAx] le one q)
@@ -170,15 +162,9 @@ theorem node_closeness_le (q k k' : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     Γ ⊢[PRAAx] distanceBounded (evaluate (source q J k) (chartPoint (vertexCenter J S H j) w))
       (evaluate (source q J k') (chartPoint (vertexCenter J S H j) w))
       (two*stageCost q J) (unit k) :=
-  let z := chartPoint (vertexCenter J S H j) w; let E := rawDen z; let a := realNumerator (anchor J) z
-  let tp := imaginaryPositive z; let tn := imaginaryNegative z
-  let read := chart_readback J S H j w hS hH hj hw
-  let g := node_guards J S H j w hS hH hj hw hhalf hab
-  let query : Γ ⊢[PRAAx] centeredQuery J a E tp tn E ≐ z := read.andE₂.andE₂
-  distance_congr (evaluate_congr (.eqRefl _) query) (evaluate_congr (.eqRefl _) query)
-    (.eqRefl _) (.eqRefl _)
-    (stage_closeness_le q J a E tp tn E k k' hq read.andE₁ read.andE₁ hhalf
-      g.andE₁ g.andE₂.andE₁ g.andE₂.andE₂ hk)
+  distance_radius_mono _ _ _ _ _ _ (by ipra_pos) (by ipra_pos)
+    (coarser_radius (stageCost q J) k k' hk)
+    (node_closeness J S H j w q k k' hq hS hH hj hw hhalf hab)
 
 /-! ### The form consumed by the join at a node -/
 
@@ -233,7 +219,7 @@ theorem close_later (L kp : PTm n)
       (evaluate (source towerLevel J (succ (reportSplitStage towerLevel J L)))
         (chartPoint (vertexCenter J S H j) w))
       (two*stageCost towerLevel J) (unit (succ (reportSplitStage towerLevel J L))) :=
-  distance_symmetric _ _ _ _ (unit_positive _)
+  distance_symmetric _ _ _ _ (by ipra_pos)
     (node_closeness_le J S H j w towerLevel (succ (reportSplitStage towerLevel J L)) (succ kp)
       tower_positive hS hH hj hw hhalf hab (Order.succ_le_succ hkp))
 
@@ -287,7 +273,7 @@ theorem node_margin_absurd_stage (L k kp Dc a D : PTm n) (φ : Fm PTm n)
       stageCost towerLevel J*unit (succ kp))
     (unit (succ kp)*unit (succ (reportSplitStage towerLevel J L))) φ
     hL hS hH hj hw hhalf hab failed (qadd_canonical _ _) hDc hD
-    (positive_product _ _ (unit_positive _) (unit_positive _)) caps low
+    (by ipra_pos) caps low
     (close_at_node J S H j w L kp hS hH hj hw hhalf hab) size
 
 /-- **The join against the product table of a later principal stage `kp ≥ r`, at the node**, with
@@ -316,7 +302,7 @@ theorem node_margin_absurd_later (L k kp Dc a D : PTm n) (φ : Fm PTm n)
     Γ ⊢[PRAAx] φ :=
   node_margin_absurd_close J L S H j w k kp Dc a D (chartPoint (vertexCenter J S H j) w)
     (two*stageCost towerLevel J) (unit (succ (reportSplitStage towerLevel J L))) φ
-    hL hS hH hj hw hhalf hab failed (qadd_canonical _ _) hDc hD (unit_positive _) caps low
+    hL hS hH hj hw hhalf hab failed (qadd_canonical _ _) hDc hD (by ipra_pos) caps low
     (close_later J S H j w L kp hS hH hj hw hhalf hab hkp) size
 
 end Node

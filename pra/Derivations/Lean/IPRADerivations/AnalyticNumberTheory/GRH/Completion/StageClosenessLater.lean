@@ -57,15 +57,14 @@ open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianExponentialReference (unit_monotone)
 open GaussianDominantPairAlgebra (radius_bounded)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_radius_mono_den
+open GaussianRationalDistanceOrder (distance_radius_mono distance_radius_mono_den
   distance_triangle_same)
-open GaussianRationalHorner (evaluate positive_product)
+open GaussianRationalHorner (evaluate)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalPowerDifference (bounded_sum_one)
 open GaussianRootSchedule (binaryLength binary_length_correct)
-open PrincipalMeanFreePrefix (regularizingFactor)
 open PrincipalTaylorSharedObservation (rawCorrected rowCost)
-open PrincipalRegularizedCofinalTail (cutoff commonPhaseClock subst_rawCorrected)
+open PrincipalRegularizedCofinalTail (cutoff commonPhaseClock)
 open PrincipalTaylorPrescribedBudget (activeShell offset suffixPrecision WindowGuards)
 open PrincipalTaylorOuterAgreement (against_active_window comparisonCost)
 open PrincipalTaylorOuterRows (samplingClock)
@@ -106,12 +105,11 @@ def stageCost (q J : PTm n) : PTm n :=
     ((monus A one+A+one)*num 4+(comparisonCost q A+num 5))
 
 private theorem phase_before_weight (q J k B p b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
-    Γ ⊢[PRAAx] le p (samplingClock q J k B p b) := by
-  let m := meshPrecisionAtRadius p B (anchor J)
+    Γ ⊢[PRAAx] le p (samplingClock q J k B p b) :=
   let o := observationClockAtRadius p B (anchor J) (termCountFor q J k)
-  have po : Γ ⊢[PRAAx] le p o := le_trans (le_add_right _ _) (le_add_right m _)
-  have ob : Γ ⊢[PRAAx] le o (o*b) := le_congr (Common.mul_one_right o) (.eqRefl _) (mul_le_mul_left o hb)
-  exact le_trans po (le_trans ob (le_trans (le_succ_self _) (le_add_right (comparisonBit o b) _)))
+  le_trans (le_trans (le_add_right _ _) (le_add_right (meshPrecisionAtRadius p B (anchor J)) _))
+    (le_trans (le_congr (Common.mul_one_right o) (.eqRefl _) (mul_le_mul_left o hb))
+      (le_trans (le_succ_self _) (le_add_right (comparisonBit o b) _)))
 
 /-- `termCountFor q J k = 128·(k + offset q J)·A`. -/
 theorem term_count_shape (q J k : PTm n) :
@@ -129,10 +127,9 @@ theorem cutoff_large (q J s k : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
   let A := anchor J
   let M := termCountFor q J k
   let t := shell q J s k
-  have hk := stride_positive (Γ := Γ) q J k
-  have big : Γ ⊢[PRAAx] le (num 10) (num 128*(k+offset q J)) := by ipra_le 128*sl hk+118
   have hM : Γ ⊢[PRAAx] le (num 10*A) M :=
-    le_congr (.eqRefl _) (term_count_shape q J k).eqSymm (mul_le_mul_right A big)
+    le_congr (.eqRefl _) (term_count_shape q J k).eqSymm
+      (mul_le_mul_right A (by have hk := stride_positive (Γ := Γ) q J k; ipra_le 128*sl hk+118))
   have bits : Γ ⊢[PRAAx] le (binaryLength M) (two*t) := by
     change Γ ⊢[PRAAx] le (binaryLength M) (two*(num 5*(s+binaryLength M)))
     ipra_le 10*sl (zero_le s)+9*sl (zero_le (binaryLength M))
@@ -165,46 +162,33 @@ theorem stage_against_later (q J s k steps K p a b u v den : PTm n)
   let U := unit steps
   let B := (monus A one+A+one)*num 4
   let Cc := comparisonCost q A
-  have hA := QuarticTaylorBudgets.anchor_positive (Γ := Γ) J
   have hU := unit_positive (Γ := Γ) s
   have hzA := PrincipalTaylorCommonCutoff.report_integral_radius_at 3 J z hz
-  have hC : Γ ⊢[PRAAx] bounded (regularizingFactor A z) C one :=
-    bounded_sum_one (radius_bounded _ one (le_refl _)) hzA
   have st : Γ ⊢[PRAAx] le s t := by
     change Γ ⊢[PRAAx] le s (num 5*(s+binaryLength (termCountFor q J k)))
     ipra_le 4*sl (zero_le s)+5*sl (zero_le (binaryLength (termCountFor q J k)))
   have hN : Γ ⊢[PRAAx] le (num 10*A) N := cutoff_large q J s k hq
-  have hN1 : Γ ⊢[PRAAx] le one N := positive_product _ _ hq (unit_positive (two*t))
-  have atN : Γ ⊢[PRAAx] cutoff q two t ≐ N := .eqRefl _
-  have capN := le_congr (.eqRefl _) atN.eqSymm hN
-  have aN : Γ ⊢[PRAAx] le A (cutoff q two t) := le_trans (by ipra_le 9*sl (zero_le A)) capN
+  have hN1 : Γ ⊢[PRAAx] le one N := Common.one_le_mul _ _ hq (unit_positive (two*t))
   have raw := PrincipalRegularizedCofinalTail.cofinal_at_later q t steps K p a b u v den A two A z C A
-    hq hb ha hd hPhase aN capN hC hCoord hA (.eqRefl _)
+    hq hb ha hd hPhase (le_trans (by ipra_le 9*sl (zero_le A)) hN) hN
+    (bounded_sum_one (radius_bounded _ one (le_refl _)) hzA) hCoord
+    (QuarticTaylorBudgets.anchor_positive J) (.eqRefl _)
     (le_trans (le_add_right _ _) hp) (le_trans (le_add_left _ _) hK)
-  have read : Γ ⊢[PRAAx] rawCorrected (cutoff q two t) q K p a b u v den A z ≐
-      rawCorrected N q K p a b u v den A z := by
-    ipra_congr (rawCorrected (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) (var 8)
-      (var 9) (var 10) : PTm 11) with [atN,.eqRefl _,.eqRefl _,.eqRefl _,.eqRefl _,.eqRefl _,
-        .eqRefl _,.eqRefl _,.eqRefl _,.eqRefl _,.eqRefl _]
-      using [subst_rawCorrected]
   have predU : Γ ⊢[PRAAx] le (pred U) U :=
     le_congr (.eqRefl _) (Common.pos_of_one_le (unit_positive steps)).eqSymm (le_succ_self _)
-  have tailPay : Γ ⊢[PRAAx] le ((two*F*pred U)*unit s) ((two*F)*unit (t+steps)) := by
-    have s1 := mul_le_mul_right (unit s) (mul_le_mul_left (two*F) predU)
-    have s2 := mul_le_mul_left (two*F*U) (unit_monotone st)
-    exact le_congr (.eqRefl _) ((by ipra_ring : Γ ⊢[PRAAx] two*F*U*unit t ≐ two*F*(unit t*U)).eqTrans
-      (congrMul (.eqRefl _) (pw_add two t steps).eqSymm)) (le_trans s1 s2)
-  have first := distance_radius_mono _ _ _ _ (two*F) (unit s) (unit_positive _) hU tailPay
-    (distance_congr (.eqRefl _) read (.eqRefl _) (.eqRefl _) raw)
+  have tailPay : Γ ⊢[PRAAx] le ((two*F*pred U)*unit s) ((two*F)*unit (t+steps)) :=
+    le_congr (.eqRefl _) ((by ipra_ring : Γ ⊢[PRAAx] two*F*U*unit t ≐ two*F*(unit t*U)).eqTrans
+      (congrMul (.eqRefl _) (pw_add two t steps).eqSymm))
+      (le_trans (mul_le_mul_right (unit s) (mul_le_mul_left (two*F) predU))
+        (mul_le_mul_left (two*F*U) (unit_monotone st)))
+  have first := distance_radius_mono _ _ _ _ (two*F) (unit s) (unit_positive _) hU tailPay raw
   have ret := PrincipalRawPrefixRetiming.corrected_later N q K₀ K P p a b u v den A z A hq hN1 hb hd hzA
     (phase_before_weight q J k _ P b hb)
     (le_trans (le_add_right _ _) hK) (le_trans (le_add_left _ _) hp)
-  have binary : Γ ⊢[PRAAx] le (N*unit s) (unit P) :=
-    le_congr (.eqRefl _) (((pw_add two s (binaryLength N)).eqTrans (mul_comm _ _)).eqSymm)
-      (mul_le_mul_right (unit s) (binary_length_correct N).andE₁)
-  have retPay : Γ ⊢[PRAAx] le (rowCost N A A (num 4)*unit s) (B*unit P) :=
-    le_congr (by dsimp only [rowCost,B]; ipra_ring) (.eqRefl _) (mul_le_mul_left B binary)
-  have second := distance_radius_mono _ _ _ _ B (unit s) (unit_positive _) hU retPay ret
+  have second := distance_radius_mono _ _ _ _ B (unit s) (unit_positive _) hU
+    (le_congr (by dsimp only [rowCost,B]; ipra_ring) (.eqRefl _)
+      (mul_le_mul_left B (le_congr (.eqRefl _) (((pw_add two s (binaryLength N)).eqTrans (mul_comm _ _)).eqSymm)
+        (mul_le_mul_right (unit s) (binary_length_correct N).andE₁)))) ret
   have third := against_active_window q J s k N (binaryLength q+two*t) (suffixPrecision q J s k)
     a b u v den hq hb hd hz hN1 g.radiusCap g.shorter g.mesh g.adjacent g.suffix g.sumPaid
   have fourth := distance_radius_mono_den hU (unit_monotone hs) (scheduled_inner_error q J k z hq hzA)
