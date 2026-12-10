@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionPivotIdentity
 import IPRADerivations.Analysis.RationalArithmetic.Spans.RankAndAnnihilators.GaussianRationalRightMapComposition
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
 
 /-!
 # The expansion identity reduced to one increasing-filling row at a time
@@ -112,9 +113,7 @@ theorem identity_cell_at (T N i j : PTm n) (h : Γ ⊢[PRAAx] identityCells T N)
 /-- Rows with the same canonical cells have the same product with every column. -/
 theorem dot_of_equal_row (Y M U L i s : PTm n) (h : Γ ⊢[PRAAx] equalRow Y M L i) :
     Γ ⊢[PRAAx] scalarDot Y U L i s ≐ scalarDot M U L i s := by
-  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
-  unfold GaussianRationalFiniteSum.termsEqual
-  ipra_enter [hc] with [h]
+  ipra_qsum_congr [hc] with [h] using [scalarDot]
   exact (scalar_body_at _ _ _ _ (var 0)).eqTrans
     ((qmul_recode_left _ _).eqSymm.eqTrans
       ((qmul_congr (equal_row_at _ _ _ _ (var 0) h hc) (.eqRefl _)).eqTrans
@@ -170,10 +169,8 @@ theorem expansion_cell_of_coefficients (i j : PTm n)
     (row : Γ ⊢[PRAAx] equalRow (rightMap A B R N L) M L i) (hj : Γ ⊢[PRAAx] lt j L) :
     Γ ⊢[PRAAx] recode (cell (rightMap (rightMap M U R L N) B R N L) i j) ≐ recode (cell M i j) := by
   refine (recode_congr ((right_map_cell _ B R N L i j hi hj).eqTrans
-    ((GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_).eqTrans
-      (right_map_cell A B R N L i j hi hj).eqSymm))).eqTrans (equal_row_at _ _ _ _ j row hj)
-  unfold GaussianRationalFiniteSum.termsEqual
-  ipra_enter [hs] with [inverse, hi, row]
+    (Prf.eqTrans ?_ (right_map_cell A B R N L i j hi hj).eqSymm))).eqTrans (equal_row_at _ _ _ _ j row hj)
+  ipra_qsum_congr [hs] with [inverse, hi, row] using [scalarDot]
   exact (scalar_body_at _ _ _ _ (var 0)).eqTrans
     ((qmul_congr (coordinate_at _ _ _ _ _ _ _ _ (var 0) inverse hi row hs) (.eqRefl _)).eqTrans
       ((qmul_recode_left _ _).eqTrans (scalar_body_at _ _ _ _ (var 0)).eqSymm))

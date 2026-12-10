@@ -86,21 +86,12 @@ theorem derivative_table (slope d ξ : PTm n) :
   let t := shiftBody derivativeBody
   let u := multiplyBody powerBody
   have terms : Γ ⊢[PRAAx] GaussianRationalFiniteSum.termsEqual t u d (derivativeData C d ξ) (pairT slope a) := by
-    refine .allI (.impI ?_)
-    let Δ := lt (var 0) (Syn.shift d) :: Γ.map Fm.shift
-    let S := Syn.shift slope
-    let D := Syn.shift d
-    let Z := Syn.shift ξ
-    let j : PTm (n+1) := var 0
-    have left := (derivative_at (Γ := Δ) (table S D) D Z (succ j)).eqTrans
-      (positive_term S D Z j Prf.hyp0)
-    have atPower : inst2 powerBody j (qnegative (qmul S Z)) = power (qnegative (qmul S Z)) j := by
-      simp [powerBody, inst2]
-    have right := GaussianRationalFiniteSum.multiply_body_at (Γ := Δ) powerBody S j (qnegative (qmul S Z))
-    rw [atPower] at right
-    simpa only [C, a, t, u, Δ, S, D, Z, j, Syn.shift, subst_derivativeData,
-      GaussianRationalPolynomialDilation.subst_dilated, GaussianFiniteLogarithmPolynomial.subst_polynomial, table,
-      subst_pairT, subst_qnegative, GaussianRationalHorner.subst_qmul, inst2_shiftBody] using left.eqTrans right.eqSymm
+    ipra_enter [hj] using [C, a, t, u, table, inst2_shiftBody]
+    have atPower (w : PTm (n+1)) : inst2 powerBody (var 0) w = power w (var 0) := by simp [powerBody, inst2]
+    refine ((derivative_at _ _ _ (succ (var 0))).eqTrans
+      (positive_term _ _ _ (var 0) hj)).eqTrans ?_
+    refine ((GaussianRationalFiniteSum.multiply_body_at powerBody _ (var 0) _).eqTrans ?_).eqSymm
+    rw [atPower]; exact .eqRefl _
   have value := (GaussianRationalFiniteSum.sum_congr_bounded t u d (derivativeData C d ξ) _ terms).eqTrans
     (GaussianRationalFiniteSum.sum_multiply powerBody slope d a)
   exact (GaussianRationalFiniteSum.sum_shift_first derivativeBody d (derivativeData C d ξ)).eqTrans
@@ -117,16 +108,10 @@ private theorem derivative_zero_table (d ξ : PTm n) :
     Γ ⊢[PRAAx] derivative (zeros (succ d)) d ξ ≐ qzero := by
   let C := zeros (succ d)
   have hz : Γ ⊢[PRAAx] termsEqual derivativeBody qzero (succ d) (derivativeData C d ξ) zero := by
-    refine .allI (.impI ?_)
-    let j : PTm (n+1) := var 0
-    let D := Syn.shift d
-    let Δ := lt j (succ D) :: Γ.map Fm.shift
-    have lookup : Δ ⊢[PRAAx] coefficient (zeros (succ D)) D j ≐ qzero :=
-      zeros_lookup _ _ ((succ_monus_succ _ _).eqTrans (monus_le_left _ _))
-    have term := (derivative_at (Γ := Δ) (zeros (succ D)) D (Syn.shift ξ) j).eqTrans
-      ((qmul_congr lookup (.eqRefl _)).eqTrans (qmul_zero_left _))
-    simpa only [j, D, Δ, C, Syn.shift, inst2, subst_derivativeData, subst_zeros,
-      PTm.subst_succ, GaussianRationalHorner.subst_qzero] using term
+    ipra_enter [_hj] using [C, inst2]
+    exact (derivative_at _ _ _ (var 0)).eqTrans
+      ((qmul_congr (zeros_lookup _ _ ((succ_monus_succ _ _).eqTrans (monus_le_left _ _))) (.eqRefl _)).eqTrans
+        (qmul_zero_left _))
   exact (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ hz).eqTrans (GaussianRationalPolynomialProduct.constant_zero_sum _ _)
 
 theorem derivative_add (P Q d ξ : PTm n) :
@@ -136,30 +121,14 @@ theorem derivative_add (P Q d ξ : PTm n) :
   let X := derivativeData P d ξ
   let Y := derivativeData Q d ξ
   have row : Γ ⊢[PRAAx] termsEqual derivativeBody t (succ d) (derivativeData C d ξ) (pairT X Y) := by
-    refine .allI (.impI ?_)
-    let j : PTm (n+1) := var 0
-    let A := Syn.shift P
-    let B := Syn.shift Q
-    let D := Syn.shift d
-    let z := Syn.shift ξ
-    let Δ := lt j (succ D) :: Γ.map Fm.shift
-    let M := derivativeData A D z
-    let N := derivativeData B D z
-    have lookup : Δ ⊢[PRAAx] coefficient (added A B (succ D)) D j ≐
-        qadd (coefficient A D j) (coefficient B D j) :=
-      added_lookup _ _ _ _ ((succ_monus_succ _ _).eqTrans (monus_le_left _ _))
-    let a := coefficient A D j
-    let b := coefficient B D j
-    let x := qmul (naturalPoint j) (power z (pred j))
-    have distribute : Δ ⊢[PRAAx] qmul (qadd a b) x ≐ qadd (qmul a x) (qmul b x) :=
-      (qmul_commutative _ _).eqTrans ((GaussianRationalCoefficientScaling.qmul_add _ _ _).eqTrans
-        (GaussianRationalSyntheticDivision.qadd_congr (qmul_commutative _ _) (qmul_commutative _ _)))
-    have left := (derivative_at (Γ := Δ) (added A B (succ D)) D z j).eqTrans
-      ((qmul_congr lookup (.eqRefl x)).eqTrans distribute)
-    have right := (pair_add_at (Γ := Δ) derivativeBody derivativeBody j M N).eqTrans
-      (GaussianRationalSyntheticDivision.qadd_congr (derivative_at A D z j) (derivative_at B D z j))
-    simpa only [C, t, X, Y, j, A, B, D, z, Δ, M, N, Syn.shift, subst_derivativeData, subst_pairT,
-      subst_added, PTm.subst_succ] using left.eqTrans right.eqSymm
+    ipra_enter [_hj] using [C, t, X, Y]
+    exact ((derivative_at _ _ _ (var 0)).eqTrans
+      ((qmul_congr (added_lookup _ _ _ _ ((succ_monus_succ _ _).eqTrans (monus_le_left _ _))) (.eqRefl _)).eqTrans
+        ((qmul_commutative _ _).eqTrans ((GaussianRationalCoefficientScaling.qmul_add _ _ _).eqTrans
+          (GaussianRationalSyntheticDivision.qadd_congr (qmul_commutative _ _) (qmul_commutative _ _)))))).eqTrans
+      ((pair_add_at derivativeBody derivativeBody (var 0) _ _).eqTrans
+        (GaussianRationalSyntheticDivision.qadd_congr (derivative_at _ _ _ (var 0))
+          (derivative_at _ _ _ (var 0)))).eqSymm
   exact (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ row).eqTrans
     (pair_sum_add derivativeBody derivativeBody (succ d) X Y)
 
@@ -169,21 +138,12 @@ theorem derivative_constant (c d ξ : PTm n) :
   let C := constant c (succ d)
   let t := shiftBody derivativeBody
   have hz : Γ ⊢[PRAAx] termsEqual t qzero d (derivativeData C d ξ) zero := by
-    refine .allI (.impI ?_)
-    let i : PTm (n+1) := var 0
-    let D := Syn.shift d
-    let A := Syn.shift c
-    let Z := Syn.shift ξ
-    let Δ := lt i (Syn.shift d) :: Γ.map Fm.shift
-    have hi : Δ ⊢[PRAAx] lt (monus D (succ i)) (pred (succ D)) :=
-      lt_congr (.eqRefl _) (pred_succ D).eqSymm (Common.monus_succ_lt D i Prf.hyp0)
-    have ck : Δ ⊢[PRAAx] coefficient (constant A (succ D)) D (succ i) ≐ qzero :=
-      pad_leading _ _ _ hi
-    have term := (derivative_at (Γ := Δ) (constant A (succ D)) D Z (succ i)).eqTrans
-      ((qmul_congr ck (.eqRefl _)).eqTrans (qmul_zero_left _))
-    rw [← inst2_shiftBody] at term
-    simpa only [i, D, A, Z, Δ, C, t, Syn.shift, subst_derivativeData, subst_constant, PTm.subst_succ,
-      inst2, GaussianRationalHorner.subst_qzero] using term
+    ipra_enter [hi] using [C, t, inst2_shiftBody]
+    have rhs : inst2 qzero (var 0) zero = (qzero : PTm (n+1)) := by simp [inst2]
+    rw [rhs]
+    exact (derivative_at _ _ _ (succ (var 0))).eqTrans
+      ((qmul_congr (pad_leading _ _ _ (lt_congr (.eqRefl _) (pred_succ _).eqSymm
+        (Common.monus_succ_lt _ (var 0) hi))) (.eqRefl _)).eqTrans (qmul_zero_left _))
   have positive := (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ hz).eqTrans
     (GaussianRationalPolynomialProduct.constant_zero_sum _ _)
   exact (GaussianRationalFiniteSum.sum_shift_first derivativeBody d (derivativeData C d ξ)).eqTrans
@@ -199,23 +159,13 @@ theorem derivative_scaled (P s d ξ : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ su
   let t := multiplyBody derivativeBody
   let X := derivativeData P d ξ
   have rows : Γ ⊢[PRAAx] termsEqual derivativeBody t (succ d) (derivativeData C d ξ) (pairT s X) := by
-    ipra_enter [hin] with [len := hP] using [Fm.subst_eq, subst_length, PTm.subst_succ]
-    let j : PTm (n+1) := var 0
-    let A := Syn.shift P
-    let a := Syn.shift s
-    let D := Syn.shift d
-    let z := Syn.shift ξ
-    let Δ := lt j (succ D) :: Γ.map Fm.shift
-    have valid : Δ ⊢[PRAAx] lt (monus D j) (length A) :=
-      lt_congr (.eqRefl _) len.eqSymm ((succ_monus_succ _ _).eqTrans (monus_le_left _ _))
-    have lookup : Δ ⊢[PRAAx] coefficient (scaled A a) D j ≐ qmul a (coefficient A D j) :=
-      scaled_lookup _ _ _ valid
-    have left := (derivative_at (Γ := Δ) (scaled A a) D z j).eqTrans
-      ((qmul_congr lookup (.eqRefl _)).eqTrans (qmul_associative _ _ _))
-    have right := (GaussianRationalFiniteSum.multiply_body_at (Γ := Δ) derivativeBody a j (derivativeData A D z)).eqTrans
-      (qmul_congr (.eqRefl _) (derivative_at A D z j))
-    simpa only [C, t, X, j, A, a, D, z, Δ, Syn.shift, subst_derivativeData, subst_pairT, subst_scaled, PTm.subst_succ]
-      using left.eqTrans right.eqSymm
+    ipra_enter [_hin] with [len := hP] using [C, t, X, subst_length]
+    exact ((derivative_at _ _ _ (var 0)).eqTrans
+      ((qmul_congr (scaled_lookup _ _ _ (lt_congr (.eqRefl _) len.eqSymm
+        ((succ_monus_succ _ _).eqTrans (monus_le_left _ _)))) (.eqRefl _)).eqTrans
+        (qmul_associative _ _ _))).eqTrans
+      ((GaussianRationalFiniteSum.multiply_body_at derivativeBody _ (var 0) _).eqTrans
+        (qmul_congr (.eqRefl _) (derivative_at _ _ _ (var 0)))).eqSymm
   exact (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ rows).eqTrans
     (GaussianRationalFiniteSum.sum_multiply derivativeBody s (succ d) X)
 
@@ -258,11 +208,9 @@ private theorem derivative_law_succ (S N d ξ : PTm n) (ih : Γ ⊢[PRAAx] deriv
 derivatives of all computed factors at the common degree. -/
 theorem derivative_polynomial (S N d ξ : PTm n) :
     Γ ⊢[PRAAx] derivative (polynomial S N d) d ξ ≐ factorSum S N d ξ := by
-  have all : Γ ⊢[PRAAx] .all (derivativeLaw (Syn.shift S) (var 0) (Syn.shift d) (Syn.shift ξ)) := by
-    ipra_qfind [subst_derivativeLaw]
-    · exact derivative_law_zero S d ξ
-    · exact derivative_law_succ _ _ _ _ Prf.hyp0
   change Γ ⊢[PRAAx] derivativeLaw S N d ξ
-  simpa only [subst_derivativeLaw, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using all.allE N
+  ipra_qfind_at N with (derivativeLaw (Syn.shift S) (var 0) (Syn.shift d) (Syn.shift ξ)) [subst_derivativeLaw]
+  · exact derivative_law_zero S d ξ
+  · exact derivative_law_succ _ _ _ _ Prf.hyp0
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskMercatorDerivative

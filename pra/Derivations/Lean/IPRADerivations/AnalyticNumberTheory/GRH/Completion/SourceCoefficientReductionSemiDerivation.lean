@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionSemiRaising
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalFubini
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRationalMatrixFiniteSums
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
 
 /-!
 # A finite sum of derivations `c_a · x_{l'_a} ∂/∂x_{l_a}` and its Leibniz rule
@@ -160,9 +161,7 @@ theorem raising_term_outside (C N b y d a : PTm n) (h : Γ ⊢[PRAAx] lt N d) :
 /-- Above the horizon the derivation has no coefficient. -/
 theorem raising_sum_outside (C N b y K d : PTm n) (h : Γ ⊢[PRAAx] lt N d) :
     Γ ⊢[PRAAx] raisingSum cB lB dB C N b y K d ≐ qzero := by
-  refine sum_zero_of_terms _ _ _ ?_
-  unfold zeroTerms
-  ipra_enter [ha] with [h]
+  ipra_qsum_zero [ha] with [h] using [raisingSum]
   exact (raising_body_at cB lB dB _ _ _ _ _ (var 0)).eqTrans
     (raising_term_outside cB lB dB _ _ _ _ _ (var 0) h)
 
@@ -334,28 +333,18 @@ theorem left_row (P Q N M b y d a : PTm n) :
     Γ ⊢[PRAAx] qmul (inst2 cB a y)
         (degreeConvolution (raiseRow P N b (inst2 lB a y) (inst2 dB a y)) Q N M d) ≐
       GaussianRationalFubini.row (leftCellBody cB lB dB) a (succ N) (productData P Q N M b y d) := by
-  refine (GaussianRationalFiniteSum.sum_multiply degreeBody _ (succ N) _).eqSymm.eqTrans
-    (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_)
-  unfold termsEqual; ipra_enter [hi]
-  rw [← GaussianRationalFubini.row_body_at]
-  exact (multiply_body_at degreeBody _ (var 0) _).eqTrans
-    ((qmul_congr (.eqRefl _) (degree_body_at _ _ _ _ _ (var 0))).eqTrans
-      ((GaussianRationalFubini.row_entry (leftCellBody cB lB dB) _ (var 0) _).eqTrans
-        (left_cell_at cB lB dB _ _ _ _ _ _ _ _ (var 0))).eqSymm)
+  ipra_qsum_congr [hi] using [degreeConvolution]
+  exact (qmul_congr (.eqRefl _) (degree_body_at _ _ _ _ _ (var 0))).eqTrans
+    (left_cell_at cB lB dB _ _ _ _ _ _ _ _ (var 0)).eqSymm
 
 /-- The same for the right factor. -/
 theorem right_row (P Q N M b y d a : PTm n) :
     Γ ⊢[PRAAx] qmul (inst2 cB a y)
         (degreeConvolution P (raiseRow Q M b (inst2 lB a y) (inst2 dB a y)) N M d) ≐
       GaussianRationalFubini.row (rightCellBody cB lB dB) a (succ N) (productData P Q N M b y d) := by
-  refine (GaussianRationalFiniteSum.sum_multiply degreeBody _ (succ N) _).eqSymm.eqTrans
-    (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_)
-  unfold termsEqual; ipra_enter [hi]
-  rw [← GaussianRationalFubini.row_body_at]
-  exact (multiply_body_at degreeBody _ (var 0) _).eqTrans
-    ((qmul_congr (.eqRefl _) (degree_body_at _ _ _ _ _ (var 0))).eqTrans
-      ((GaussianRationalFubini.row_entry (rightCellBody cB lB dB) _ (var 0) _).eqTrans
-        (right_cell_at cB lB dB _ _ _ _ _ _ _ _ (var 0))).eqSymm)
+  ipra_qsum_congr [hi] using [degreeConvolution]
+  exact (qmul_congr (.eqRefl _) (degree_body_at _ _ _ _ _ (var 0))).eqTrans
+    (right_cell_at cB lB dB _ _ _ _ _ _ _ _ (var 0)).eqSymm
 
 /-- The summand of the row `a` of the product is the sum of the rows `a` of the two double sums. -/
 private theorem product_body_split (P Q N M b y d a : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
@@ -385,38 +374,28 @@ the derivative of `P` and `Q`. -/
 theorem left_column (P Q N M b y K d i : PTm n) (hi : Γ ⊢[PRAAx] le i N) :
     Γ ⊢[PRAAx] GaussianRationalFubini.column (leftCellBody cB lB dB) i K (productData P Q N M b y d) ≐
       degreeTerm (derivedRow cB lB dB P N b y K) Q N M d i := by
-  refine (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_).eqTrans
-    ((GaussianRationalFiniteSum.sum_multiply (raisingBody cB lB dB) (rightWeight Q M d i) K
-      (raisingData P N b y i)).eqTrans
-      ((qmul_congr (.eqRefl _) (derived_row_coefficient cB lB dB P N b y K i).eqSymm).eqTrans
-        ((qmul_commutative _ _).eqTrans (term_right_weight _ Q N M d i hi).eqSymm)))
-  unfold termsEqual; ipra_enter [ha] with [hi]
-  rw [← GaussianRationalFubini.column_body_at]
-  exact (GaussianRationalFubini.column_entry (leftCellBody cB lB dB) (var 0) _ _).eqTrans
-    ((left_cell_at cB lB dB _ _ _ _ _ _ _ (var 0) _).eqTrans
-      (((qmul_congr (.eqRefl _) ((term_right_weight _ _ _ _ _ _ hi).eqTrans
-        (qmul_congr (raise_row_coefficient _ _ _ _ _ _) (.eqRefl _)))).eqTrans (scale_right _ _ _)).eqTrans
-        ((multiply_body_at (raisingBody cB lB dB) _ (var 0) _).eqTrans
-          (qmul_congr (.eqRefl _) (raising_body_at cB lB dB _ _ _ _ _ (var 0)))).eqSymm))
+  refine Prf.eqTrans ?_
+    ((qmul_congr (.eqRefl _) (derived_row_coefficient cB lB dB P N b y K i).eqSymm).eqTrans
+      ((qmul_commutative _ _).eqTrans (term_right_weight _ Q N M d i hi).eqSymm))
+  ipra_qsum_congr [ha] with [hi] using [raisingSum]
+  exact (left_cell_at cB lB dB _ _ _ _ _ _ _ (var 0) _).eqTrans
+    (((qmul_congr (.eqRefl _) ((term_right_weight _ _ _ _ _ _ hi).eqTrans
+      (qmul_congr (raise_row_coefficient _ _ _ _ _ _) (.eqRefl _)))).eqTrans (scale_right _ _ _)).eqTrans
+      (qmul_congr (.eqRefl _) (raising_body_at cB lB dB _ _ _ _ _ (var 0))).eqSymm)
 
 /-- The column `i` of the double sum for the right factor is the summand `i` of the Cauchy sum of
 `P` and the derivative of `Q`. -/
 theorem right_column (P Q N M b y K d i : PTm n) :
     Γ ⊢[PRAAx] GaussianRationalFubini.column (rightCellBody cB lB dB) i K (productData P Q N M b y d) ≐
       degreeTerm P (derivedRow cB lB dB Q M b y K) N M d i := by
-  refine (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_).eqTrans
-    ((GaussianRationalFiniteSum.sum_multiply (raisingBody cB lB dB) (leftWeight P N d i) K
-      (raisingData Q M b y (monus d i))).eqTrans
-      ((qmul_congr (.eqRefl _) (derived_row_coefficient cB lB dB Q M b y K (monus d i)).eqSymm).eqTrans
-        (term_left_weight P _ N M d i).eqSymm))
-  unfold termsEqual; ipra_enter [ha]
-  rw [← GaussianRationalFubini.column_body_at]
-  exact (GaussianRationalFubini.column_entry (rightCellBody cB lB dB) (var 0) _ _).eqTrans
-    ((right_cell_at cB lB dB _ _ _ _ _ _ _ (var 0) _).eqTrans
-      (((qmul_congr (.eqRefl _) ((term_left_weight _ _ _ _ _ _).eqTrans
-        (qmul_congr (.eqRefl _) (raise_row_coefficient _ _ _ _ _ _)))).eqTrans (scale_left _ _ _)).eqTrans
-        ((multiply_body_at (raisingBody cB lB dB) _ (var 0) _).eqTrans
-          (qmul_congr (.eqRefl _) (raising_body_at cB lB dB _ _ _ _ _ (var 0)))).eqSymm))
+  refine Prf.eqTrans ?_
+    ((qmul_congr (.eqRefl _) (derived_row_coefficient cB lB dB Q M b y K (monus d i)).eqSymm).eqTrans
+      (term_left_weight P _ N M d i).eqSymm)
+  ipra_qsum_congr [ha] using [raisingSum]
+  exact (right_cell_at cB lB dB _ _ _ _ _ _ _ (var 0) _).eqTrans
+    (((qmul_congr (.eqRefl _) ((term_left_weight _ _ _ _ _ _).eqTrans
+      (qmul_congr (.eqRefl _) (raise_row_coefficient _ _ _ _ _ _)))).eqTrans (scale_left _ _ _)).eqTrans
+      (qmul_congr (.eqRefl _) (raising_body_at cB lB dB _ _ _ _ _ (var 0))).eqSymm)
 
 /-! ## The Leibniz rule -/
 
@@ -424,25 +403,19 @@ theorem right_column (P Q N M b y K d i : PTm n) :
 theorem left_total (P Q N M b y K d : PTm n) :
     Γ ⊢[PRAAx] GaussianRationalFubini.rowFirst (leftCellBody cB lB dB) K (succ N) (productData P Q N M b y d) ≐
       degreeConvolution (derivedRow cB lB dB P N b y K) Q N M d := by
-  refine (GaussianRationalFubini.fubini (leftCellBody cB lB dB) K (succ N) _).eqTrans
-    (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_)
-  unfold termsEqual; ipra_enter [hi]
-  rw [← GaussianRationalFubini.column_sum_body_at]
-  exact (GaussianRationalFubini.column_sum_at (leftCellBody cB lB dB) (var 0) _ _).eqTrans
-    ((left_column cB lB dB _ _ _ _ _ _ _ _ (var 0) (Order.le_of_lt_succ hi)).eqTrans
-      (degree_body_at _ _ _ _ _ (var 0)).eqSymm)
+  ipra_qsum_fubini
+  ipra_qsum_congr [hi] using [degreeConvolution]
+  exact (left_column cB lB dB _ _ _ _ _ _ _ _ (var 0) (Order.le_of_lt_succ hi)).eqTrans
+    (degree_body_at _ _ _ _ _ (var 0)).eqSymm
 
 /-- The double sum for the right factor is the Cauchy sum of `P` and the derivative of `Q`. -/
 theorem right_total (P Q N M b y K d : PTm n) :
     Γ ⊢[PRAAx] GaussianRationalFubini.rowFirst (rightCellBody cB lB dB) K (succ N) (productData P Q N M b y d) ≐
       degreeConvolution P (derivedRow cB lB dB Q M b y K) N M d := by
-  refine (GaussianRationalFubini.fubini (rightCellBody cB lB dB) K (succ N) _).eqTrans
-    (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_)
-  unfold termsEqual; ipra_enter [hi]
-  rw [← GaussianRationalFubini.column_sum_body_at]
-  exact (GaussianRationalFubini.column_sum_at (rightCellBody cB lB dB) (var 0) _ _).eqTrans
-    ((right_column cB lB dB _ _ _ _ _ _ _ _ (var 0)).eqTrans
-      (degree_body_at _ _ _ _ _ (var 0)).eqSymm)
+  ipra_qsum_fubini
+  ipra_qsum_congr [hi] using [degreeConvolution]
+  exact (right_column cB lB dB _ _ _ _ _ _ _ _ (var 0)).eqTrans
+    (degree_body_at _ _ _ _ _ (var 0)).eqSymm
 
 /-- The Leibniz rule for a finite sum of derivations `c_a · x_{l'_a} ∂/∂x_{l_a}`, `a < K`, at a
 positive radix: if every shift `δ_a` is at most `b ^ l_a` and the digit hypothesis of the product

@@ -87,52 +87,28 @@ private theorem row_sum (S d z C J i : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ s
       (embed_sum (realBody termBody) (succ J) V)
   have read : Γ ⊢[PRAAx] row gridBody i (succ J) (data S d z C J) ≐
       sum (multiplyBody r) (succ J) (pairT K V) := by
-    refine GaussianRationalFiniteSum.sum_congr_bounded (rowBody gridBody) (multiplyBody r) _ _ _
-      (.allI (.impI ?_))
-    let Δ := lt (var 0) (Syn.shift (succ J)) :: Γ.map Fm.shift
-    let D := Syn.shift d
-    let Z := Syn.shift z
-    let A := Syn.shift C
-    let B := Syn.shift J
-    let I := Syn.shift i
-    let T := Syn.shift S
-    let j : PTm (n+1) := var 0
-    let q := entry T I
-    let L := partialKernel q Z (succ D)
-    let U := GaussianRationalPowerExpansion.data A B q
-    have rt : inst2 r j U = projection (inst2 termBody j U) := by
+    refine GaussianRationalFiniteSum.sum_congr_bounded (rowBody gridBody) (multiplyBody r) _ _ _ ?_
+    ipra_enter [_hj] using [ξ, K, V, subst_partialKernel]
+    rw [← GaussianRationalFubini.row_body_at]
+    have rt (u : PTm (n+1)) : inst2 r (var 0) u = projection (inst2 termBody (var 0) u) := by
       simp [r, embedBody, realBody, projection, inst2]
-    have lhs := (row_entry (Γ := Δ) gridBody I j _).eqTrans (grid_at T D Z A B I j)
-    have rhs : Δ ⊢[PRAAx] inst2 (multiplyBody r) j (pairT L U) ≐ gridTerm q D Z A B j := by
-      have atProj : Δ ⊢[PRAAx] projection (inst2 termBody j U) ≐
-          projection (GaussianOffDominantTerms.term A B q j) := by
-        ipra_congr (projection (var 0) : PTm 1) with [term_body_at A B q j]
-      have h := multiply_body_at (Γ := Δ) r L j U
-      rw [rt] at h
-      exact h.eqTrans (qmul_congr (.eqRefl _) atProj)
-    simpa only [ξ, K, V, Δ, D, Z, A, B, I, T, j, q, L, U, Syn.shift, subst_pairT,
-      subst_data, subst_entry, subst_partialKernel, ConciseIPRA.PTm.subst_succ,
-      GaussianRationalPowerExpansion.subst_data] using lhs.eqTrans rhs.eqSymm
+    refine ((row_entry gridBody _ (var 0) _).eqTrans (grid_at _ _ _ _ _ _ (var 0))).eqTrans ?_
+    refine ((multiply_body_at r _ (var 0) _).eqTrans ?_).eqSymm
+    rw [rt]
+    refine qmul_congr (.eqRefl _) ?_
+    change _ ⊢[PRAAx] projection _ ≐ projection (GaussianOffDominantTerms.term _ _ _ _)
+    ipra_congr (projection (var 0) : PTm 1) with [term_body_at _ _ _ (var 0)]
   exact read.eqTrans ((sum_multiply r K (succ J) V).eqTrans (qmul_congr (.eqRefl _) real.eqSymm))
 
 private theorem column_sum (S d z C J N j : PTm n) :
     Γ ⊢[PRAAx] column gridBody j N (data S d z C J) ≐
       sum RetainedHorizontalLogDerivativeGrid.orbitBody N
         (RetainedHorizontalLogDerivativeGrid.data S d z (coefficient C J j) j) := by
-  refine GaussianRationalFiniteSum.sum_congr_bounded (columnBody gridBody) _ N _ _ (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  let D := Syn.shift d
-  let Z := Syn.shift z
-  let A := Syn.shift C
-  let B := Syn.shift J
-  let K := Syn.shift j
-  let T := Syn.shift S
-  let i : PTm (n+1) := var 0
-  let c := coefficient A B K
-  have lhs := (column_entry (Γ := Δ) gridBody i K _).eqTrans (grid_at T D Z A B i K)
-  have rhs := RetainedHorizontalLogDerivativeGrid.orbit_at (Γ := Δ) T D Z c K i
-  simpa only [Δ, D, Z, A, B, K, T, i, c, Syn.shift, subst_data, subst_pairT, subst_coefficient,
-    RetainedHorizontalLogDerivativeGrid.subst_data] using lhs.eqTrans rhs.eqSymm
+  refine GaussianRationalFiniteSum.sum_congr_bounded (columnBody gridBody) _ N _ _ ?_
+  ipra_enter [_hi]
+  rw [← GaussianRationalFubini.column_body_at]
+  exact ((column_entry gridBody (var 0) _ _).eqTrans (grid_at _ _ _ _ _ (var 0) _)).eqTrans
+    (RetainedHorizontalLogDerivativeGrid.orbit_at _ _ _ _ _ (var 0)).eqSymm
 
 def orbitMean (a T d z C J : PTm n) : PTm n :=
   let N := sampleCount a
@@ -169,38 +145,19 @@ theorem polynomial_orbit_by_degree (a T d z C J : PTm n) (hC : Γ ⊢[PRAAx] len
   let t := columnSumBody gridBody
   have orbit : Γ ⊢[PRAAx] sum orbitBody N X ≐ rowFirst gridBody N M X := by
     refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
-    ipra_enter [hin] with [len := hC] using [Fm.subst_eq,
-      LeanProofs.IPRA.Foundations.SequenceComposition.subst_length, ConciseIPRA.PTm.subst_succ]
-    let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-    let A := Syn.shift C
-    let B := Syn.shift J
-    let R := Syn.shift S
-    let D := Syn.shift d
-    let Z := Syn.shift z
-    let i : PTm (n+1) := var 0
-    have lhs := orbit_at (Γ := Δ) R D Z A B i
-    have rhs := (row_sum_at (Γ := Δ) gridBody i (succ B) (data R D Z A B)).eqTrans (row_sum R D Z A B i len)
-    simpa [Δ, A, B, R, D, Z, i, M, X, Syn.shift, subst_data, subst_pairT,
-      ConciseIPRA.PTm.subst_succ] using lhs.eqTrans rhs.eqSymm
+    ipra_enter [_hin] with [len := hC] using [M, X,
+      LeanProofs.IPRA.Foundations.SequenceComposition.subst_length]
+    rw [← GaussianRationalFubini.row_sum_body_at]
+    exact (orbit_at _ _ _ _ _ (var 0)).eqTrans
+      ((row_sum_at gridBody (var 0) _ _).eqTrans (row_sum _ _ _ _ _ (var 0) len)).eqSymm
   have degree : Γ ⊢[PRAAx] sum (multiplyBody t) M (pairT F (pairT N X)) ≐
       sum degreeBody M (degreeData a T d z C J) := by
-    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    let Δ := lt (var 0) (Syn.shift M) :: Γ.map Fm.shift
-    let a' := Syn.shift a
-    let T' := Syn.shift T
-    let A := Syn.shift C
-    let B := Syn.shift J
-    let D := Syn.shift d
-    let Z := Syn.shift z
-    let R := samples a' T'
-    let L := sampleCount a'
-    let U := data R D Z A B
-    let j : PTm (n+1) := var 0
-    have lhs := (multiply_body_at (Γ := Δ) t (inversePoint L) j (pairT L U)).eqTrans
-      (qmul_congr (.eqRefl _) ((column_sum_at gridBody j L U).eqTrans (column_sum R D Z A B L j)))
-    simpa only [Δ, a', T', A, B, D, Z, R, L, U, j, X, F, S, N, Syn.shift, subst_pairT, subst_data,
-      subst_samples, subst_sampleCount, subst_inversePoint, subst_degreeData] using
-      lhs.eqTrans (degree_at a' T' D Z A B j).eqSymm
+    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [_hj] using [X, F, S, N]
+    exact ((multiply_body_at t _ (var 0) _).eqTrans
+      (qmul_congr (.eqRefl _) ((column_sum_at gridBody (var 0) _ _).eqTrans
+        (column_sum _ _ _ _ _ _ (var 0))))).eqTrans
+      (degree_at _ _ _ _ _ _ (var 0)).eqSymm
   exact (qmul_congr (.eqRefl F) (orbit.eqTrans (GaussianRationalFubini.fubini gridBody N M X))).eqTrans
     ((sum_multiply t F M (pairT N X)).eqSymm.eqTrans degree)
 
@@ -254,44 +211,15 @@ theorem paid_polynomial_mean (d z C J k : PTm n)
   let X := degreeData a T d z C J
   let Y := derivativeData C J z
   have rows : Γ ⊢[PRAAx] termsDistance degreeBody derivativeBody M X Y one (unit p) := by
-    refine .allI (.impI ?_)
-    let Δ := lt (var 0) (Syn.shift M) :: Γ.map Fm.shift
-    let D := Syn.shift d
-    let Z := Syn.shift z
-    let R := Syn.shift C
-    let B := Syn.shift J
-    let A' := coefficientCap R B
-    let p' := Syn.shift p
-    let a' := level D B
-    let T' := precision D B A' p'
-    let j : PTm (n+1) := var 0
-    have bin : Δ ⊢[PRAAx] le j B := Order.le_of_lt_succ (by
-      simpa only [Δ, j, M, B, Syn.shift, ConciseIPRA.PTm.subst_succ] using
-        (Prf.hyp0 : Δ ⊢[PRAAx] lt j (Syn.shift M)))
-    have depth : Δ ⊢[PRAAx] le B (succ D) := by
-      simpa only [D, B, Fm.shift, Syn.shift, subst_le, ConciseIPRA.PTm.subst_succ] using hd.shift.wk
-    have smallZ : Δ ⊢[PRAAx] bounded Z one one := by
-      simpa only [Z, Fm.shift, Syn.shift, subst_bounded, ConciseIPRA.PTm.subst_zero,
-        ConciseIPRA.PTm.subst_succ] using hz.shift.wk
-    have smallC : Δ ⊢[PRAAx] bounded (coefficient R B j) A' one :=
-      GaussianMonicResidualRadius.bounded_of_l1 _ _ (coefficient_bound R (succ B) (monus B j)
-        (Order.lt_succ_of_le (Common.monus_le_self _ _)))
-    have err := paid_orbit_mean D B Z (coefficient R B j) j A' p' smallZ smallC bin (le_trans bin depth)
-    have lhs := degree_at (Γ := Δ) a' T' D Z R B j
-    have rhs := derivative_at (Γ := Δ) R B Z j
-    have paid : Δ ⊢[PRAAx] distanceBounded
-        (inst2 degreeBody j (degreeData a' T' D Z R B))
-        (inst2 derivativeBody j (derivativeData R B Z)) one (unit p') :=
-      GaussianRationalDistanceOrder.distance_congr lhs.eqSymm rhs.eqSymm (.eqRefl _) (.eqRefl _) err
-    have leftData : Syn.shift X = degreeData a' T' D Z R B := by
-      simp only [D, Z, R, B, A', p', a', T', X, a, T, A, Syn.shift, subst_degreeData,
-        subst_level, subst_precision, subst_coefficientCap]
-    have rightData : Syn.shift Y = derivativeData R B Z := by
-      simp only [R, B, Z, Y, Syn.shift, subst_derivativeData]
-    change Δ ⊢[PRAAx] distanceBounded (inst2 degreeBody j (Syn.shift X))
-      (inst2 derivativeBody j (Syn.shift Y)) (Syn.shift one) (Syn.shift (unit p))
-    rw [leftData, rightData]
-    simpa only [p', Syn.shift, subst_unit, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using paid
+    ipra_enter [hj] with [depth := hd, smallZ := hz] using
+      [M, X, Y, a, T, A, subst_level, subst_precision, subst_bounded, subst_le]
+    have bin := Order.le_of_lt_succ hj
+    exact GaussianRationalDistanceOrder.distance_congr (degree_at _ _ _ _ _ _ (var 0)).eqSymm
+      (derivative_at _ _ _ (var 0)).eqSymm (.eqRefl _) (.eqRefl _)
+      (paid_orbit_mean _ _ _ _ (var 0) _ _ smallZ
+        (GaussianMonicResidualRadius.bounded_of_l1 _ _ (coefficient_bound _ _ _
+          (Order.lt_succ_of_le (Common.monus_le_self _ _))))
+        bin (le_trans bin depth))
   have bound := sum_distance degreeBody derivativeBody M X Y one (unit p) (unit_positive p) rows
   have budget : Γ ⊢[PRAAx] le (M*unit k) (unit p) :=
     le_congr (mul_comm (unit k) M) (pw_add two k (binaryLength M)).eqSymm
