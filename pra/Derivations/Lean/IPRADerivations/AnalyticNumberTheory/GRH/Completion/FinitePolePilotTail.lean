@@ -102,33 +102,25 @@ theorem buffer_as_nodes (weight argument : PTm 2) (d N x z : PTm n) :
 theorem nodes_positive (weight argument : PTm 2) (N J x : PTm n)
     (hw : Γ ⊢[PRAAx] positiveTerms weight N x) (ha : Γ ⊢[PRAAx] positiveTerms argument N x) :
     Γ ⊢[PRAAx] positiveTerms (nodeBody weight argument) N (nodeData J qone x) := by
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 0) (Syn.shift N) := Prf.hyp0
-  have w0 : Δ ⊢[PRAAx] positive (inst2 weight (var 0) (Syn.shift x)) := hw.allOpen.wk.impE hi
-  have a0 : Δ ⊢[PRAAx] positive (inst2 argument (var 0) (Syn.shift x)) := ha.allOpen.wk.impE hi
-  have value := positive_congr (node_at (Γ := Δ) weight argument (var 0) (Syn.shift J) qone (Syn.shift x)).eqSymm
-    (positive_multiply _ _ w0 (positive_prefix _ (Syn.shift J) (positive_multiply _ _ positive_one a0)))
-  simpa only [Δ,Syn.shift,subst_nodeData,subst_qone] using value
+  unfold positiveTerms
+  ipra_enter [hi] with [hw, ha]
+  exact positive_congr (node_at weight argument (var 0) _ qone _).eqSymm
+    (positive_multiply _ _ (positive_term weight _ _ (var 0) hw hi)
+      (positive_prefix _ _ (positive_multiply _ _ positive_one (positive_term argument _ _ (var 0) ha hi))))
 
 /-! ### Positivity on a window that starts at `M` -/
 
 theorem offset_positive_terms (f : PTm 2) (M K x : PTm n) (h : Γ ⊢[PRAAx] positiveTerms f (M+K) x) :
     Γ ⊢[PRAAx] positiveTerms (offB f) K (pairT M x) := by
-  have shifted : Γ.map Fm.shift ⊢[PRAAx] positiveTerms f (Syn.shift M+Syn.shift K) (Syn.shift x) := by
-    simpa only [Fm.shift,subst_positiveTerms,Syn.shift,PTm.subst_add] using h.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift K) :: Γ.map Fm.shift
-  have inRange : Δ ⊢[PRAAx] lt (Syn.shift M+var 0) (Syn.shift M+Syn.shift K) :=
-    le_congr (add_succ _ _) (.eqRefl _) (add_le_add_left (Syn.shift M) Prf.hyp0)
-  have value := positive_congr (offset_at (Γ := Δ) f (Syn.shift M) (var 0) (Syn.shift x)).eqSymm
-    (positive_term f _ (Syn.shift x) (Syn.shift M+var 0) shifted.wk inRange)
-  simpa only [Δ,Syn.shift,subst_pairT] using value
+  unfold positiveTerms
+  ipra_enter [hi] with [h]
+  exact positive_congr (offset_at f _ (var 0) _).eqSymm
+    (positive_term f _ _ (_ + var 0) h (le_congr (add_succ _ _) (.eqRefl _) (add_le_add_left _ hi)))
 
 theorem positive_terms_mono (f : PTm 2) (M N x : PTm n) (hMN : Γ ⊢[PRAAx] le M N)
     (h : Γ ⊢[PRAAx] positiveTerms f N x) : Γ ⊢[PRAAx] positiveTerms f M x := by
   unfold positiveTerms
-  ipra_enter [hin] with [leN := hMN] using [subst_le]
+  ipra_enter [hin] with [leN := hMN]
   exact h.allOpen.wk.impE (lt_of_lt_of_le Prf.hyp0 leN)
 
 /-! ### The contracted quadrature over the nodes from `M` on -/
@@ -141,10 +133,7 @@ def offsetArgument (argument : PTm 2) : PTm 2 := qmul inner (offB argument)
 
 theorem offset_argument_at (argument : PTm 2) (M i x : PTm n) :
     Γ ⊢[PRAAx] inst2 (offsetArgument argument) i (pairT M x) ≐ qmul inner (inst2 argument (M+i) x) := by
-  have e : inst2 (offsetArgument argument) i (pairT M x) = qmul inner (inst2 (offB argument) i (pairT M x)) := by
-    simp only [inst2,offsetArgument,subst_qmul,subst_inner]
-  rw [e]
-  exact qmul_congr (.eqRefl _) (offset_at argument M i x)
+  ipra_congr (qmul inner (var 0) : PTm 1) with [offset_at argument M i x] using [inst2, offsetArgument]
 
 /-- Every node `M + i` with `i < K` has Taylor argument at least `A`. -/
 def argumentFloor (argument : PTm 2) (M K x A : PTm n) : Fm PTm n := .all
@@ -156,39 +145,34 @@ theorem offset_family_positive (weight argument : PTm 2) (M K x : PTm n)
     (hw : Γ ⊢[PRAAx] positiveTerms weight (M+K) x) (ha : Γ ⊢[PRAAx] positiveTerms argument (M+K) x) :
     Γ ⊢[PRAAx] positiveTerms (offsetWeight weight) K (pairT M x) ⋏
       positiveTerms (offsetArgument argument) K (pairT M x) := by
-  have haOff := offset_positive_terms argument M K x ha
-  refine .andI (offset_positive_terms weight M K x hw) (.allI (.impI ?_))
-  let Δ := lt (var 0) (Syn.shift K) :: Γ.map Fm.shift
-  have a0 : Δ ⊢[PRAAx] positive (inst2 (offB argument) (var 0) (Syn.shift (pairT M x))) :=
-    haOff.allOpen.wk.impE Prf.hyp0
-  have e : inst2 (offsetArgument argument) (var 0) (Syn.shift (pairT M x)) =
-      qmul inner (inst2 (offB argument) (var 0) (Syn.shift (pairT M x))) := by
-    simp only [inst2,offsetArgument,subst_qmul,subst_inner]
-  rw [e]
-  exact positive_multiply _ _ inner_positive a0
+  refine .andI (offset_positive_terms weight M K x hw) ?_
+  unfold positiveTerms
+  ipra_enter [hi] with [haOff := offset_positive_terms argument M K x ha]
+  exact positive_congr (offset_argument_at argument _ (var 0) _).eqSymm
+    (positive_multiply _ _ inner_positive
+      (positive_congr (offset_at argument _ (var 0) _) (positive_term (offB argument) _ _ (var 0) haOff hi)))
 
 /-- The contribution of the node `M + i` at the displacement `u/16` is the contribution of the
 `i`-th node of the contracted family at the displacement `u`. -/
 theorem offset_node (weight argument : PTm 2) (M i J u x : PTm n) :
     Γ ⊢[PRAAx] inst2 (offB (nodeBody weight argument)) i (pairT M (nodeData J (qmul inner u) x)) ≐
-      inst2 (nodeBody (offsetWeight weight) (offsetArgument argument)) i (nodeData J u (pairT M x)) := by
+      inst2 (nodeBody (offsetWeight weight) (offsetArgument argument)) i (nodeData J u (pairT M x)) :=
   let a := inst2 argument (M+i) x
-  have left := (offset_at (Γ := Γ) (nodeBody weight argument) M i (nodeData J (qmul inner u) x)).eqTrans
-    (node_at weight argument (M+i) J (qmul inner u) x)
-  have right := node_at (Γ := Γ) (offsetWeight weight) (offsetArgument argument) i J u (pairT M x)
-  have point : Γ ⊢[PRAAx] qmul (qmul inner u) a ≐ qmul u (inst2 (offsetArgument argument) i (pairT M x)) :=
-    (qmul_congr (qmul_commutative inner u) (.eqRefl a)).eqTrans
-      ((qmul_associative u inner a).eqTrans (qmul_congr (.eqRefl u) (offset_argument_at argument M i x).eqSymm))
-  exact left.eqTrans ((qmul_congr (offset_at weight M i x).eqSymm
-    (sum_index_congr scalarBody (.eqRefl J) point)).eqTrans right.eqSymm)
+  ((offset_at (Γ := Γ) (nodeBody weight argument) M i (nodeData J (qmul inner u) x)).eqTrans
+    (node_at weight argument (M+i) J (qmul inner u) x)).eqTrans
+    ((qmul_congr (offset_at weight M i x).eqSymm
+      (sum_index_congr scalarBody (.eqRefl J)
+        ((qmul_congr (qmul_commutative inner u) (.eqRefl a)).eqTrans
+          ((qmul_associative u inner a).eqTrans
+            (qmul_congr (.eqRefl u) (offset_argument_at argument M i x).eqSymm))))).eqTrans
+      (node_at (Γ := Γ) (offsetWeight weight) (offsetArgument argument) i J u (pairT M x)).eqSymm)
 
 private theorem offset_rows (weight argument : PTm 2) (M K J u x : PTm n) :
     Γ ⊢[PRAAx] termsEqual (offB (nodeBody weight argument)) (nodeBody (offsetWeight weight) (offsetArgument argument))
       K (pairT M (nodeData J (qmul inner u) x)) (nodeData J u (pairT M x)) := by
-  refine .allI (.impI ?_)
-  simpa only [Syn.shift,subst_pairT,subst_nodeData,subst_qmul,subst_inner] using
-    offset_node (Γ := lt (var 0) (Syn.shift K) :: Γ.map Fm.shift) weight argument (Syn.shift M) (var 0)
-      (Syn.shift J) (Syn.shift u) (Syn.shift x)
+  unfold termsEqual
+  ipra_enter []
+  exact .impI (offset_node weight argument _ (var 0) _ _ _)
 
 /-! ### Node-by-node decay -/
 
@@ -199,19 +183,16 @@ private theorem decay_row (weight argument : PTm 2) (M i J x t : PTm n)
     Γ ⊢[PRAAx] rationalLE
       (fstT (inst2 (shiftedBody (offsetWeight weight) (offsetArgument argument)) i (pairT J (pairT M x))))
       (fstT (inst2 (multiplyBody (offB (nodeBody weight argument))) i
-        (pairT (gain t) (pairT M (nodeData J qone x))))) := by
+        (pairT (gain t) (pairT M (nodeData J qone x))))) :=
   let w := inst2 weight (M+i) x
   let a := inst2 argument (M+i) x
-  have left : Γ ⊢[PRAAx] inst2 (shiftedBody (offsetWeight weight) (offsetArgument argument)) i (pairT J (pairT M x)) ≐
-      qmul w (scalarPrefix (qmul inner a) J) :=
-    (shifted_entry (offsetWeight weight) (offsetArgument argument) i J (pairT M x)).eqTrans
-      (qmul_congr (offset_at weight M i x) (sum_index_congr scalarBody (.eqRefl J) (offset_argument_at argument M i x)))
-  have right : Γ ⊢[PRAAx] inst2 (multiplyBody (offB (nodeBody weight argument))) i
-      (pairT (gain t) (pairT M (nodeData J qone x))) ≐ qmul (gain t) (qmul w (scalarPrefix (qmul qone a) J)) :=
-    (multiply_body_at (offB (nodeBody weight argument)) (gain t) i (pairT M (nodeData J qone x))).eqTrans
+  rationalLE_congr
+    (congrFst ((shifted_entry (offsetWeight weight) (offsetArgument argument) i J (pairT M x)).eqTrans
+      (qmul_congr (offset_at weight M i x) (sum_index_congr scalarBody (.eqRefl J) (offset_argument_at argument M i x))))).eqSymm
+    (congrFst ((multiply_body_at (offB (nodeBody weight argument)) (gain t) i (pairT M (nodeData J qone x))).eqTrans
       (qmul_congr (.eqRefl _) ((offset_at (nodeBody weight argument) M i (nodeData J qone x)).eqTrans
-        (node_at weight argument (M+i) J qone x)))
-  exact rationalLE_congr (congrFst left).eqSymm (congrFst right).eqSymm (weighted_decay w a t J hwp hap floor hJ)
+        (node_at weight argument (M+i) J qone x))))).eqSymm
+    (weighted_decay w a t J hwp hap floor hJ)
 
 private theorem decay_rows (weight argument : PTm 2) (M K J x t : PTm n)
     (hw : Γ ⊢[PRAAx] positiveTerms weight (M+K) x) (ha : Γ ⊢[PRAAx] positiveTerms argument (M+K) x)
@@ -219,24 +200,13 @@ private theorem decay_rows (weight argument : PTm 2) (M K J x t : PTm n)
     Γ ⊢[PRAAx] realRows (shiftedBody (offsetWeight weight) (offsetArgument argument))
       (multiplyBody (offB (nodeBody weight argument))) K (pairT J (pairT M x))
       (pairT (gain t) (pairT M (nodeData J qone x))) := by
-  have hwOff := offset_positive_terms weight M K x hw
-  have haOff := offset_positive_terms argument M K x ha
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift K) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 0) (Syn.shift K) := Prf.hyp0
-  have hwp : Δ ⊢[PRAAx] positive (inst2 weight (Syn.shift M+var 0) (Syn.shift x)) :=
-    positive_congr (offset_at weight (Syn.shift M) (var 0) (Syn.shift x))
-      (by simpa only [Δ,Syn.shift,subst_pairT] using hwOff.allOpen.wk.impE hi)
-  have hap : Δ ⊢[PRAAx] positive (inst2 argument (Syn.shift M+var 0) (Syn.shift x)) :=
-    positive_congr (offset_at argument (Syn.shift M) (var 0) (Syn.shift x))
-      (by simpa only [Δ,Syn.shift,subst_pairT] using haOff.allOpen.wk.impE hi)
-  have fl : Δ ⊢[PRAAx] rationalLE (fstT (radiusPoint (num 32*Syn.shift t) one))
-      (fstT (inst2 argument (Syn.shift M+var 0) (Syn.shift x))) := by
-    simpa [Δ,Syn.shift] using floor.allOpen.wk.impE hi
-  have hJ' : Δ ⊢[PRAAx] le (two*Syn.shift t) (Syn.shift J) := by
-    simpa [Δ,Fm.shift,Syn.shift,one,two] using hJ.shift.wk
-  simpa only [Δ,Syn.shift,subst_pairT,subst_nodeData,subst_gain,subst_qone] using
-    decay_row weight argument (Syn.shift M) (var 0) (Syn.shift J) (Syn.shift x) (Syn.shift t) hwp hap fl hJ'
+  unfold realRows
+  ipra_enter [hi] with [hwOff := offset_positive_terms weight M K x hw,
+    haOff := offset_positive_terms argument M K x ha, floor, hJ]
+  exact decay_row weight argument _ (var 0) _ _ _
+    (positive_congr (offset_at weight _ (var 0) _) (positive_term (offB weight) _ _ (var 0) hwOff hi))
+    (positive_congr (offset_at argument _ (var 0) _) (positive_term (offB argument) _ _ (var 0) haOff hi))
+    (by ipra_elim floor at (var 0) with [hi] using [argumentFloor]) hJ
 
 /-! ### The tail estimate -/
 
@@ -251,7 +221,7 @@ theorem tail_distance (weight argument : PTm 2) (M K d x u W t : PTm n)
     (cap : Γ ⊢[PRAAx] rationalLE (fstT (sum (nodeBody weight argument) (M+K) (nodeData (succ d) qone x)))
       (fstT (radiusPoint W one))) :
     Γ ⊢[PRAAx] distanceBounded (evaluate (buffer weight argument d (M+K) x) (qmul inner u))
-      (evaluate (buffer weight argument d M x) (qmul inner u)) (two*W) (unit t) := by
+      (evaluate (buffer weight argument d M x) (qmul inner u)) (two*W) (unit t) :=
   let J := succ d
   let nb := nodeBody weight argument
   let z := qmul inner u
@@ -263,39 +233,32 @@ theorem tail_distance (weight argument : PTm 2) (M K d x u W t : PTm n)
   let OFF := sum (offB nb) K (pairT M Dz)
   let OFF1 := sum (offB nb) K (pairT M D1)
   -- the difference is the polynomial of the contracted family over the far nodes
-  have split := GaussianRationalMatrixFiniteSums.sum_split (Γ := Γ) nb M K Dz
-  have diff : Γ ⊢[PRAAx] GaussianRationalMetric.qsub (evaluate (buffer weight argument d (M+K) x) z)
+  let diff : Γ ⊢[PRAAx] GaussianRationalMetric.qsub (evaluate (buffer weight argument d (M+K) x) z)
       (evaluate (buffer weight argument d M x) z) ≐ OFF :=
-    (qsub_congr ((buffer_as_nodes weight argument d (M+K) x z).eqTrans split)
+    (qsub_congr ((buffer_as_nodes weight argument d (M+K) x z).eqTrans (GaussianRationalMatrixFiniteSums.sum_split (Γ := Γ) nb M K Dz))
       (buffer_as_nodes weight argument d M x z)).eqTrans (qadd_sub_cancel _ _ (sum_canonical _ _ _))
-  have asDisk : Γ ⊢[PRAAx] OFF ≐ diskPrefix f' h' K J y u :=
-    (GaussianRationalFiniteSum.sum_congr_bounded _ _ K _ _ (offset_rows weight argument M K J u x)).eqTrans
-      (exact_complex_quadrature f' h' K J y u)
-  have pos := offset_family_positive weight argument M K x hw ha
-  have dom := disk_prefix_dominated f' h' K J y u pos.andE₁ pos.andE₂ hu
+  let pos := offset_family_positive weight argument M K x hw ha
   -- its value at one is small compared with the full window at displacement one
-  have step1 : Γ ⊢[PRAAx] rationalLE (fstT (shiftedPrefix f' h' K J y)) (fstT (qmul (gain t) OFF1)) :=
-    rationalLE_congr (.eqRefl _) (congrFst (sum_multiply (offB nb) (gain t) K (pairT M D1)))
-      (real_sum_monotone _ _ K _ _ (decay_rows weight argument M K J x t hw ha floor hd))
-  have nbPos := nodes_positive weight argument (M+K) J x hw ha
-  have offPos : Γ ⊢[PRAAx] positive OFF1 := positive_sum _ _ _ (offset_positive_terms nb M K D1 nbPos)
-  have prefPos : Γ ⊢[PRAAx] positive (sum nb M D1) :=
-    positive_sum nb M D1 (positive_terms_mono nb M (M+K) D1 (le_add_right M K) nbPos)
-  have rep : Γ ⊢[PRAAx] fstT (sum nb (M+K) D1) ≐ RationalArithmetic.add (fstT OFF1) (fstT (sum nb M D1)) :=
-    (congrFst ((GaussianRationalMatrixFiniteSums.sum_split nb M K D1).eqTrans
-      (GaussianRationalLinearProduct.qadd_commutative _ _))).eqTrans (real_add _ _)
-  have offLeFull : Γ ⊢[PRAAx] rationalLE (fstT OFF1) (fstT (sum nb (M+K) D1)) :=
-    rationalLE_congr (.eqRefl _) rep.eqSymm
-      (scalar_le_add _ _ (sum_canonical (offB nb) K (pairT M D1)).andE₂.andE₁ prefPos.andE₂)
-  have step2 := scale_monotone (gain t) OFF1 (radiusPoint W one) (gain_positive t) offPos
-    (actual_positive_fraction W one (le_refl one)) (transitive offLeFull cap)
-  have value : Γ ⊢[PRAAx] qmul (gain t) (radiusPoint W one) ≐ radiusPoint (two*W) (unit t*one) :=
-    radius_multiply two (unit t) W one (unit_positive t) (le_refl one)
-  have real : Γ ⊢[PRAAx] rationalLE (fstT (shiftedPrefix f' h' K J y)) (fstT (radiusPoint (two*W) (unit t*one))) :=
-    rationalLE_congr (.eqRefl _) (congrFst value) (transitive step1 step2)
-  have bound := explicit_radius _ _ (two*W) (unit t*one) dom
-    (positive_product _ _ (unit_positive t) (le_refl one)) real
-  exact bound_congr (diff.eqTrans asDisk).eqSymm (.eqRefl _) (Common.mul_one_right _) bound
+  let nbPos := nodes_positive weight argument (M+K) J x hw ha
+  let offLeFull : Γ ⊢[PRAAx] rationalLE (fstT OFF1) (fstT (sum nb (M+K) D1)) :=
+    rationalLE_congr (.eqRefl _)
+      ((congrFst ((GaussianRationalMatrixFiniteSums.sum_split nb M K D1).eqTrans
+        (GaussianRationalLinearProduct.qadd_commutative _ _))).eqTrans (real_add _ _)).eqSymm
+      (scalar_le_add _ _ (sum_canonical (offB nb) K (pairT M D1)).andE₂.andE₁
+        (positive_sum nb M D1 (positive_terms_mono nb M (M+K) D1 (le_add_right M K) nbPos)).andE₂)
+  bound_congr (diff.eqTrans
+    ((GaussianRationalFiniteSum.sum_congr_bounded _ _ K _ _ (offset_rows weight argument M K J u x)).eqTrans
+      (exact_complex_quadrature f' h' K J y u))).eqSymm (.eqRefl _) (Common.mul_one_right _)
+    (explicit_radius _ _ (two*W) (unit t*one)
+      (disk_prefix_dominated f' h' K J y u pos.andE₁ pos.andE₂ hu)
+      (positive_product _ _ (unit_positive t) (le_refl one))
+      (rationalLE_congr (.eqRefl _) (congrFst (radius_multiply two (unit t) W one (unit_positive t) (le_refl one)))
+        (transitive
+          (rationalLE_congr (.eqRefl _) (congrFst (sum_multiply (offB nb) (gain t) K (pairT M D1)))
+            (real_sum_monotone _ _ K _ _ (decay_rows weight argument M K J x t hw ha floor hd)))
+          (scale_monotone (gain t) OFF1 (radiusPoint W one) (gain_positive t)
+            (positive_sum _ _ _ (offset_positive_terms nb M K D1 nbPos))
+            (actual_positive_fraction W one (le_refl one)) (transitive offLeFull cap)))))
 
 #print axioms tail_distance
 

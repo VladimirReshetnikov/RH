@@ -92,32 +92,27 @@ theorem inner_at (F C p u : PTm n) (h : Γ ⊢[PRAAx] innerAgreement F C p)
 theorem germ_circle (C B : PTm n) (germ : Γ ⊢[PRAAx] diskCap C (num 4) one B one) :
     Γ ⊢[PRAAx] evaluatedCircle C (radiusPoint (num 4) one) B one := by
   unfold evaluatedCircle
-  ipra_enter [hz] with [germ] using [subst_diskCap,subst_unitCircle,subst_radiusPoint]
-  let z : PTm (n+1) := var 0
-  have hw : unitCircle z :: Γ.map Fm.shift ⊢[PRAAx] bounded (qmul (radiusPoint (num 4) one) z) (num 4) one :=
-    bound_congr (.eqRefl _) (Common.mul_one_right (num 4)) (.eqRefl _)
+  ipra_enter [hz] with [germ]
+  exact disk_cap_at _ _ _ _ _ _ germ
+    (bound_congr (.eqRefl _) (Common.mul_one_right (num 4)) (.eqRefl _)
       (bounded_product_one_right (le_refl one) (radius_bounded (num 4) one (le_refl one))
-        (GaussianRationalPowerAlgebra.unit_bounded z hz))
-  exact disk_cap_at _ _ _ _ _ _ germ hw
+        (GaussianRationalPowerAlgebra.unit_bounded (var 0) hz)))
 
 theorem initial_circle (F C p : PTm n) (initial : Γ ⊢[PRAAx] innerAgreement F C p) :
     Γ ⊢[PRAAx] defectCircle F C (radiusPoint one (num 8)) one (unit p) := by
   unfold defectCircle
-  ipra_enter [hz] with [initial] using [subst_innerAgreement,subst_unitCircle,subst_radiusPoint,subst_unit]
+  ipra_enter [hz] with [initial]
   exact inner_at _ _ _ (var 0) initial (GaussianRationalPowerAlgebra.unit_bounded (var 0) hz)
 
 /-! ### From a norm bound to a bound for the real part -/
 
 private theorem fraction_real (A D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
-    Γ ⊢[PRAAx] RationalCubeMidpoint.fraction A D ≐ fstT (radiusPoint A D) := by
-  let x := RationalCubeMidpoint.fraction A D
-  let y := fstT (radiusPoint A D)
-  have cx : Γ ⊢[PRAAx] RationalNormalForm.wellFormed x := RationalNormalForm.normalize_well_formed _ _ hD
-  have cy : Γ ⊢[PRAAx] RationalNormalForm.wellFormed y :=
-    (GaussianRationalHorner.ofGaussian_canonical _ _ hD).andE₂.andE₁
-  exact RationalFiniteSum.canonical_equal x y (ZT.ofNat A) (ZT.ofNat A) D D cx cy
+    Γ ⊢[PRAAx] RationalCubeMidpoint.fraction A D ≐ fstT (radiusPoint A D) :=
+  RationalFiniteSum.canonical_equal _ _ (ZT.ofNat A) (ZT.ofNat A) D D
+    (RationalNormalForm.normalize_well_formed _ _ hD)
+    ((GaussianRationalHorner.ofGaussian_canonical _ _ hD).andE₂.andE₁)
     (RationalCubeMidpoint.fraction_represents A D hD)
-    (GaussianPositiveExponentialOrder.radius_real_representation A D hD) hD hD (by apply ZT.derive; rfl)
+    (GaussianPositiveExponentialOrder.radius_real_representation A D hD) hD hD (ZT.derive rfl)
 
 theorem real_of_bounded (x A : PTm n) (hc : Γ ⊢[PRAAx] canonical x) (hx : Γ ⊢[PRAAx] positive x)
     (h : Γ ⊢[PRAAx] bounded x A one) : Γ ⊢[PRAAx] rationalLE (fstT x) (fstT (radiusPoint A one)) :=
@@ -130,11 +125,10 @@ theorem node_cap (weight argument : PTm 2) (N J x W : PTm n)
     (hw : Γ ⊢[PRAAx] positiveTerms weight N x) (ha : Γ ⊢[PRAAx] positiveTerms argument N x)
     (cap : Γ ⊢[PRAAx] rationalLE (fstT (shiftedPrefix weight argument N J x)) (fstT (radiusPoint W one))) :
     Γ ⊢[PRAAx] rationalLE (fstT (sum (nodeBody weight argument) N (nodeData J qone x)))
-      (fstT (radiusPoint W one)) := by
-  have value := exact_complex_quadrature (Γ := Γ) weight argument N J x qone
-  have norm := disk_prefix_cap weight argument N J x qone W hw ha GaussianRationalReciprocal.qone_bounded cap
-  exact real_of_bounded _ W (sum_canonical _ _ _) (positive_sum _ _ _ (nodes_positive weight argument N J x hw ha))
-    (bound_congr value.eqSymm (.eqRefl _) (.eqRefl _) norm)
+      (fstT (radiusPoint W one)) :=
+  real_of_bounded _ W (sum_canonical _ _ _) (positive_sum _ _ _ (nodes_positive weight argument N J x hw ha))
+    (bound_congr (exact_complex_quadrature (Γ := Γ) weight argument N J x qone).eqSymm (.eqRefl _) (.eqRefl _)
+      (disk_prefix_cap weight argument N J x qone W hw ha GaussianRationalReciprocal.qone_bounded cap))
 
 /-! ### The outer and the inner disk of the difference polynomial in chart coordinates -/
 
@@ -162,26 +156,23 @@ private theorem outer_point (weight argument : PTm 2) (M d x C B w : PTm n)
       (fstT (radiusPoint (two*(B+one)) one)))
     (hC : Γ ⊢[PRAAx] length C ≐ succ d) (germ : Γ ⊢[PRAAx] diskCap C (num 4) one B one)
     (hw6 : Γ ⊢[PRAAx] bounded w (num 6) one) :
-    Γ ⊢[PRAAx] bounded (evaluate (chartPolynomial weight argument M d x C) w) (num 3*(B+one)) one := by
+    Γ ⊢[PRAAx] bounded (evaluate (chartPolynomial weight argument M d x C) w) (num 3*(B+one)) one :=
   let W := two*(B+one)
   let pt := qmul (radiusPoint one (num 8)) w
-  have hpt : Γ ⊢[PRAAx] bounded pt one one :=
+  let hpt : Γ ⊢[PRAAx] bounded pt one one :=
     bounded_radius_mono _ _ _ _ _ (GaussianRationalHorner.positive_product _ _ eight_positive (le_refl one)) (le_refl one)
       (le_of_eq_add (d := two) (by ipra_ring))
       (bounded_product _ _ one (num 8) (num 6) one eight_positive (le_refl one)
         (radius_bounded one (num 8) eight_positive) hw6)
-  have fm : Γ ⊢[PRAAx] bounded (evaluate (buffer weight argument d M x) pt) W one :=
-    bound_congr (evaluate_at weight argument d M x pt).eqSymm (.eqRefl _) (.eqRefl _)
-      (disk_prefix_cap weight argument M (succ d) x pt W hwM haM hpt capM)
-  have cc : Γ ⊢[PRAAx] bounded (evaluate C pt) B one :=
-    disk_cap_at C (num 4) one B one pt germ
-      (bounded_radius_mono _ _ _ _ _ (le_refl one) (le_refl one) (le_of_eq_add (d := num 3) (by ipra_ring)) hpt)
-  have diff := bounded_difference _ _ W one B one (le_refl one) (le_refl one) fm cc
-  have total : Γ ⊢[PRAAx] bounded (GaussianRationalMetric.qsub (evaluate (buffer weight argument d M x) pt)
-      (evaluate C pt)) (num 3*(B+one)) one :=
-    bounded_radius_mono _ _ _ _ _ (GaussianRationalHorner.positive_product _ _ (le_refl one) (le_refl one))
-      (le_refl one) (le_of_eq_add (d := one) (by dsimp only [W]; ipra_ring)) diff
-  exact bound_congr (chart_value weight argument M d x C w hC).eqSymm (.eqRefl _) (.eqRefl _) total
+  bound_congr (chart_value weight argument M d x C w hC).eqSymm (.eqRefl _) (.eqRefl _)
+    (bounded_radius_mono _ _ _ _ _ (GaussianRationalHorner.positive_product _ _ (le_refl one) (le_refl one))
+      (le_refl one) (le_of_eq_add (d := one) (by dsimp only [W]; ipra_ring))
+      (bounded_difference _ _ W one B one (le_refl one) (le_refl one)
+        (bound_congr (evaluate_at weight argument d M x pt).eqSymm (.eqRefl _) (.eqRefl _)
+          (disk_prefix_cap weight argument M (succ d) x pt W hwM haM hpt capM))
+        (disk_cap_at C (num 4) one B one pt germ
+          (bounded_radius_mono _ _ _ _ _ (le_refl one) (le_refl one)
+            (le_of_eq_add (d := num 3) (by ipra_ring)) hpt))))
 
 /-- `|F_M - C| ≤ 3(B+1)` on the unit disk of `z`, that is on `|w| ≤ 6` (in fact `|w| ≤ 8`). -/
 theorem outer_formula (weight argument : PTm 2) (M d x C B : PTm n)
@@ -191,8 +182,7 @@ theorem outer_formula (weight argument : PTm 2) (M d x C B : PTm n)
     (hC : Γ ⊢[PRAAx] length C ≐ succ d) (germ : Γ ⊢[PRAAx] diskCap C (num 4) one B one) :
     Γ ⊢[PRAAx] diskCap (chartPolynomial weight argument M d x C) (num 6) one (num 3*(B+one)) one := by
   unfold diskCap
-  ipra_enter [hw6] with [hwM,haM,capM,hC,germ] using [subst_positiveTerms,subst_diskCap,subst_length,
-    subst_chartPolynomial,shiftedPrefix,subst_sum,subst_pairT,subst_radiusPoint]
+  ipra_enter [hw6] with [hwM, haM, capM, hC, germ] using [shiftedPrefix]
   exact outer_point weight argument _ _ _ _ _ (var 0) hwM haM capM hC germ hw6
 
 private theorem inner_point (weight argument : PTm 2) (M K d x C B p q t w : PTm n)
@@ -205,42 +195,38 @@ private theorem inner_point (weight argument : PTm 2) (M K d x C B p q t w : PTm
     (initial : Γ ⊢[PRAAx] innerAgreement (buffer weight argument d (M+K) x) C p)
     (pay : Γ ⊢[PRAAx] le (two*(two*(B+one))*unit (succ q)) (unit t))
     (hprec : Γ ⊢[PRAAx] le (succ q) p) (hw2 : Γ ⊢[PRAAx] bounded w one two) :
-    Γ ⊢[PRAAx] bounded (evaluate (chartPolynomial weight argument M d x C) w) one (unit q) := by
+    Γ ⊢[PRAAx] bounded (evaluate (chartPolynomial weight argument M d x C) w) one (unit q) :=
   let W := two*(B+one)
   let FN := buffer weight argument d (M+K) x
   let FM := buffer weight argument d M x
   let u := qmul (radiusPoint two one) w
   let pt := qmul (radiusPoint one (num 8)) w
-  have h16 : Γ ⊢[PRAAx] le one (num 16) := le_of_eq_add (d := num 15) (by ipra_ring)
-  have hu : Γ ⊢[PRAAx] bounded u one one :=
-    bounded_radius_mono _ _ _ _ _ (GaussianRationalHorner.positive_product _ _ (le_refl one) Common.one_le_two)
+  let h16 : Γ ⊢[PRAAx] le one (num 16) := le_of_eq_add (d := num 15) (by ipra_ring)
+  let point : Γ ⊢[PRAAx] qmul inner u ≐ pt :=
+    (qmul_associative inner (radiusPoint two one) w).eqSymm.eqTrans
+      (qmul_congr ((radius_multiply one (num 16) two one h16 (le_refl one)).eqTrans
+        ((radius_congr (.eqRefl _) (by ipra_ring)).eqTrans
+          (radius_rescale one (num 8) two eight_positive Common.one_le_two))) (.eqRefl w))
+  let tail := tail_distance weight argument M K d x u W t hw ha
+    (bounded_radius_mono _ _ _ _ _ (GaussianRationalHorner.positive_product _ _ (le_refl one) Common.one_le_two)
       (le_refl one) (le_of_eq_add (d := zero) (by ipra_ring))
       (bounded_product _ _ two one one two (le_refl one) Common.one_le_two
-        (radius_bounded two one (le_refl one)) hw2)
-  have scale : Γ ⊢[PRAAx] qmul inner (radiusPoint two one) ≐ radiusPoint one (num 8) :=
-    (radius_multiply one (num 16) two one h16 (le_refl one)).eqTrans
-      ((radius_congr (.eqRefl _) (by ipra_ring)).eqTrans (radius_rescale one (num 8) two eight_positive Common.one_le_two))
-  have point : Γ ⊢[PRAAx] qmul inner u ≐ pt :=
-    (qmul_associative inner (radiusPoint two one) w).eqSymm.eqTrans (qmul_congr scale (.eqRefl w))
-  have tail := tail_distance weight argument M K d x u W t hw ha hu floor hdeg capNode
-  have tail' : Γ ⊢[PRAAx] distanceBounded (evaluate FM pt) (evaluate FN pt) (two*W) (unit t) :=
-    distance_symmetric _ _ _ _ (unit_positive t)
-      (distance_congr (evaluate_congr (.eqRefl FN) point) (evaluate_congr (.eqRefl FM) point) (.eqRefl _) (.eqRefl _) tail)
-  have tailQ : Γ ⊢[PRAAx] distanceBounded (evaluate FM pt) (evaluate FN pt) one (unit (succ q)) :=
+        (radius_bounded two one (le_refl one)) hw2))
+    floor hdeg capNode
+  let tailQ : Γ ⊢[PRAAx] distanceBounded (evaluate FM pt) (evaluate FN pt) one (unit (succ q)) :=
     bounded_radius_mono _ _ _ _ _ (unit_positive t) (unit_positive (succ q))
-      (le_congr (.eqRefl _) (one_mul _).eqSymm pay) tail'
-  have hw1 : Γ ⊢[PRAAx] bounded w one one :=
-    bounded_radius_mono _ _ _ _ _ Common.one_le_two (le_refl one) (le_of_eq_add (d := one) (by ipra_ring)) hw2
-  have initQ : Γ ⊢[PRAAx] distanceBounded (evaluate FN pt) (evaluate C pt) one (unit (succ q)) :=
+      (le_congr (.eqRefl _) (one_mul _).eqSymm pay)
+      (distance_symmetric _ _ _ _ (unit_positive t)
+        (distance_congr (evaluate_congr (.eqRefl FN) point) (evaluate_congr (.eqRefl FM) point) (.eqRefl _) (.eqRefl _) tail))
+  let initQ : Γ ⊢[PRAAx] distanceBounded (evaluate FN pt) (evaluate C pt) one (unit (succ q)) :=
     bounded_radius_mono_den (unit_positive (succ q)) (pw_le_pw_exp Common.one_le_two hprec)
-      (inner_at FN C p w initial hw1)
-  have both := distance_triangle_same _ _ _ one one (unit (succ q)) (unit_positive (succ q)) tailQ initQ
-  have payq : Γ ⊢[PRAAx] le ((one+one)*unit q) (one*unit (succ q)) :=
-    le_congr (by ipra_ring) ((one_mul _).eqTrans ((pw_succ two q).eqTrans (mul_comm _ _))).eqSymm
-      (le_refl (two*unit q))
-  have fin : Γ ⊢[PRAAx] distanceBounded (evaluate FM pt) (evaluate C pt) one (unit q) :=
-    bounded_radius_mono _ _ _ _ _ (unit_positive (succ q)) (unit_positive q) payq both
-  exact bound_congr (chart_value weight argument M d x C w hC).eqSymm (.eqRefl _) (.eqRefl _) fin
+      (inner_at FN C p w initial
+        (bounded_radius_mono _ _ _ _ _ Common.one_le_two (le_refl one) (le_of_eq_add (d := one) (by ipra_ring)) hw2))
+  bound_congr (chart_value weight argument M d x C w hC).eqSymm (.eqRefl _) (.eqRefl _)
+    (bounded_radius_mono _ _ _ _ _ (unit_positive (succ q)) (unit_positive q)
+      (le_congr (by ipra_ring) ((one_mul _).eqTrans ((pw_succ two q).eqTrans (mul_comm _ _))).eqSymm
+        (le_refl (two*unit q)))
+      (distance_triangle_same _ _ _ one one (unit (succ q)) (unit_positive (succ q)) tailQ initQ))
 
 /-- `|F_M - C| ≤ 2^-q` on `|z| ≤ 1/16`, that is on `|w| ≤ 1/2`: the tail between the cutoffs is
 paid by `2(2(B+1)) 2^(q+1) ≤ 2^t`, the initial agreement by `q+1 ≤ p`. -/
@@ -256,9 +242,7 @@ theorem inner_formula (weight argument : PTm 2) (M K d x C B p q t : PTm n)
     (hprec : Γ ⊢[PRAAx] le (succ q) p) :
     Γ ⊢[PRAAx] diskCap (chartPolynomial weight argument M d x C) one two one (unit q) := by
   unfold diskCap
-  ipra_enter [hw2] with [hw,ha,floor,hdeg,capNode,hC,initial,pay,hprec] using [subst_positiveTerms,
-    subst_argumentFloor,subst_innerAgreement,subst_length,subst_chartPolynomial,subst_buffer,subst_sum,
-    subst_nodeData,subst_qone,subst_radiusPoint,subst_unit]
+  ipra_enter [hw2] with [hw, ha, floor, hdeg, capNode, hC, initial, pay, hprec]
   exact inner_point weight argument _ _ _ _ _ _ _ _ _ (var 0) hw ha floor hdeg capNode hC initial pay hprec hw2
 
 /-! ### The disk agreement -/
@@ -285,28 +269,26 @@ theorem disk_agreement_at (weight argument : PTm 2) (M K d x C B p k v : PTm n)
       (evaluate (buffer weight argument d M x) (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v)))
       (evaluate C (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v))) one (unit k)) := by
   intro Mo q t floor hdeg hpay hprec
-  let N := M+K
-  let J := succ d
   let W := two*(B+one)
-  let L := binaryLength (two*W)
-  have hMN : Γ ⊢[PRAAx] le M N := le_add_right M K
-  have caps := caps_from_disk_comparisons weight argument N J x C d B p (le_refl J) hC hcan hw ha
+  have hMN : Γ ⊢[PRAAx] le M (M+K) := le_add_right M K
+  have caps := caps_from_disk_comparisons weight argument (M+K) (succ d) x C d B p (le_refl (succ d)) hC hcan hw ha
     (germ_circle C B germ) (initial_circle _ C p initial)
-  have capM := shifted_prefix_cap_from_cauchy weight argument M N J x B p hMN hw ha hpay caps
-  have capN := shifted_prefix_cap_from_cauchy weight argument N N J x B p (le_refl N) hw ha hpay caps
-  have hwM := positive_terms_mono weight M N x hMN hw
-  have haM := positive_terms_mono argument M N x hMN ha
-  have capNode := node_cap weight argument N J x W hw ha capN
-  have pay : Γ ⊢[PRAAx] le (two*W*unit (succ q)) (unit t) := by
-    have length : Γ ⊢[PRAAx] le (two*W) (unit L) := (binary_length_correct (two*W)).andE₁
-    have exponent : Γ ⊢[PRAAx] unit L*unit (succ q) ≐ unit t :=
-      (pw_add two L (succ q)).eqSymm.eqTrans (congrAp2 powF (by dsimp only [t,L,W]; ipra_ring) (.eqRefl two))
-    exact le_congr (.eqRefl _) exponent (mul_le_mul_right (unit (succ q)) length)
-  have outer := outer_formula weight argument M d x C B hwM haM capM hC germ
-  have inner := inner_formula weight argument M K d x C B p q t hw ha floor hdeg capNode hC initial pay hprec
-  have final := shifted_disk_at (chartPolynomial weight argument M d x C) d Mo k v
-    (chart_length weight argument M d x C) outer inner hv
-  exact bound_congr (chart_value weight argument M d x C _ hC) (.eqRefl _) (.eqRefl _) final
+  exact bound_congr (chart_value weight argument M d x C _ hC) (.eqRefl _) (.eqRefl _)
+    (shifted_disk_at (chartPolynomial weight argument M d x C) d Mo k v
+      (chart_length weight argument M d x C)
+      (outer_formula weight argument M d x C B (positive_terms_mono weight M (M+K) x hMN hw)
+        (positive_terms_mono argument M (M+K) x hMN ha)
+        (shifted_prefix_cap_from_cauchy weight argument M (M+K) (succ d) x B p hMN hw ha hpay caps) hC germ)
+      (inner_formula weight argument M K d x C B p q t hw ha floor hdeg
+        (node_cap weight argument (M+K) (succ d) x W hw ha
+          (shifted_prefix_cap_from_cauchy weight argument (M+K) (M+K) (succ d) x B p (le_refl (M+K)) hw ha hpay caps))
+        hC initial
+        (le_congr (.eqRefl _)
+          ((pw_add two (binaryLength (two*W)) (succ q)).eqSymm.eqTrans
+            (congrAp2 powF (by dsimp only [t, W]; ipra_ring) (.eqRefl two)))
+          (mul_le_mul_right (unit (succ q)) (binary_length_correct (two*W)).andE₁))
+        hprec)
+      hv)
 
 #print axioms disk_agreement_at
 

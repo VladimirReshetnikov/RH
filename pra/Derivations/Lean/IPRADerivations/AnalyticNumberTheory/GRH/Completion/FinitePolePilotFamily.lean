@@ -75,16 +75,13 @@ private theorem matrix_entry (weight argument : PTm 2) (i k x : PTm n) :
     Matrix.head_cons,Matrix.tail_cons]
 
 theorem weight_positive (i x : PTm n) : Γ ⊢[PRAAx] positive (inst2 weightBody i x) := by
-  rw [weight_at]
-  exact actual_positive_fraction one _ (unit_positive _)
+  rw [weight_at]; exact actual_positive_fraction one _ (unit_positive _)
 
 theorem weight_canonical (i x : PTm n) : Γ ⊢[PRAAx] canonical (inst2 weightBody i x) := by
-  rw [weight_at]
-  exact GaussianRationalHorner.ofGaussian_canonical _ _ (unit_positive _)
+  rw [weight_at]; exact GaussianRationalHorner.ofGaussian_canonical _ _ (unit_positive _)
 
 theorem argument_positive (i x : PTm n) : Γ ⊢[PRAAx] positive (inst2 argumentBody i x) := by
-  rw [argument_at]
-  exact actual_positive_fraction i one (le_refl one)
+  rw [argument_at]; exact actual_positive_fraction i one (le_refl one)
 
 /-- Every weight of the family is a nonnegative real. -/
 theorem weights_positive (N x : PTm n) : Γ ⊢[PRAAx] positiveTerms weightBody N x :=
@@ -102,49 +99,39 @@ theorem weight_radius (M x : PTm n) : Γ ⊢[PRAAx] rowBounds weightBody weightB
 /-- On the window of `M` nodes every Taylor argument is bounded by `M`. -/
 theorem argument_bound (M x : PTm n) : Γ ⊢[PRAAx] argumentBounds argumentBody M x M := by
   unfold argumentBounds
-  refine .allI (.impI ?_)
-  rw [argument_at]
-  let Δ := lt (var 0) (Syn.shift M) :: Γ.map Fm.shift
-  have small : Δ ⊢[PRAAx] le (var 0*one) (Syn.shift M*one) := mul_le_mul_right one (le_of_lt Prf.hyp0)
-  exact bounded_radius_mono _ _ _ _ _ (le_refl one) (le_refl one) small (radius_bounded (var 0) one (le_refl one))
+  ipra_enter [hi] using [argument_at]
+  exact bounded_radius_mono _ _ _ _ _ (le_refl one) (le_refl one) (mul_le_mul_right one (le_of_lt hi))
+    (radius_bounded (var 0) one (le_refl one))
 
 /-- One entry of the `j`-th moment column is at most `1 / (2^(3j+1) · 2^i)`. -/
 theorem entry_bound (i j x : PTm n) : Γ ⊢[PRAAx]
     bounded (inst2 (columnBody (matrix weightBody argumentBody)) i (pairT j x)) one (unit (num 3*j+one)*unit i) := by
-  let W := unit (num 17*i+one)
-  let a := radiusPoint i one
-  let c := GaussianScalarExponentialDiagonal.coefficient a j
-  have hW : Γ ⊢[PRAAx] le one W := unit_positive _
+  let W₁ := unit (num 17*i+one)
+  have hW : Γ ⊢[PRAAx] le one W₁ := unit_positive _
   have hF := factorial_positive (Γ := Γ) j
-  have read := column_entry (Γ := Γ) (matrix weightBody argumentBody) i j x
-  rw [matrix_entry] at read
-  have value : entry weightBody argumentBody i j x = qmul (radiusPoint one W) c := by
-    simp only [entry,weight_at,argument_at,W,c,a]
-  rw [value] at read
-  have hc : Γ ⊢[PRAAx] bounded c (pw i j) (fact j) :=
-    GaussianRationalExponentialTail.term_bound a i j (radius_bounded i one (le_refl one))
-  have prod := bounded_product (radiusPoint one W) c one W (pw i j) (fact j) hW hF (radius_bounded one W hW) hc
-  have pay : Γ ⊢[PRAAx] le (one*pw i j*(unit (num 3*j+one)*unit i)) (one*(W*fact j)) :=
-    le_congr (by unfold unit; ipra_ring) (by dsimp only [W,unit]; ipra_ring) (FinitePolePilotPower.node_term i j)
+  have read : Γ ⊢[PRAAx] inst2 (columnBody (matrix weightBody argumentBody)) i (pairT j x) ≐
+      qmul (radiusPoint one W₁) (GaussianScalarExponentialDiagonal.coefficient (radiusPoint i one) j) := by
+    simpa only [matrix_entry, entry, weight_at, argument_at, W₁] using column_entry (Γ := Γ) (matrix weightBody argumentBody) i j x
   exact bound_congr read.eqSymm (.eqRefl _) (.eqRefl _)
     (bounded_radius_mono _ _ _ _ _ (positive_product _ _ hW hF)
-      (positive_product _ _ (unit_positive _) (unit_positive _)) pay prod)
+      (positive_product _ _ (unit_positive _) (unit_positive _))
+      (le_congr (by unfold unit; ipra_ring) (by dsimp only [W₁, unit]; ipra_ring) (FinitePolePilotPower.node_term i j))
+      (bounded_product (radiusPoint one W₁) _ one W₁ (pw i j) (fact j) hW hF (radius_bounded one W₁ hW)
+        (GaussianRationalExponentialTail.term_bound _ i j (radius_bounded i one (le_refl one)))))
 
 /-- The `j`-th moment of the family over any window is at most `8^-j`. -/
 theorem moment_bound (j N x : PTm n) : Γ ⊢[PRAAx]
-    bounded (column (matrix weightBody argumentBody) j N x) one (unit (num 3*j)) := by
+    bounded (column (matrix weightBody argumentBody) j N x) one (unit (num 3*j)) :=
   let D := unit (num 3*j+one)
-  have hD : Γ ⊢[PRAAx] le one D := unit_positive _
-  have rows : Γ ⊢[PRAAx] decayingRows (columnBody (matrix weightBody argumentBody)) N (pairT j x) one D := by
-    refine .allI (.impI ?_)
-    simpa [D,Syn.shift,subst_pairT,subst_unit] using
-      entry_bound (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) (var 0) (Syn.shift j) (Syn.shift x)
-  have total := decaying_sum _ N (pairT j x) one D hD rows
-  have next : Γ ⊢[PRAAx] D ≐ unit (num 3*j)*two :=
-    (pw_add two (num 3*j) one).eqTrans (congrMul (.eqRefl _) (pw_one two))
-  have pay : Γ ⊢[PRAAx] le (two*one*unit (num 3*j)) (one*D) :=
-    le_of_eq_add (d := zero) ((congrMul (.eqRefl one) next).eqTrans (by ipra_ring))
-  exact bounded_radius_mono _ _ _ _ _ hD (unit_positive _) pay total
+  let hD : Γ ⊢[PRAAx] le one D := unit_positive _
+  bounded_radius_mono _ _ _ _ _ hD (unit_positive _)
+    (le_of_eq_add (d := zero) ((congrMul (.eqRefl one)
+      ((pw_add two (num 3*j) one).eqTrans (congrMul (.eqRefl _) (pw_one two)))).eqTrans
+      (by dsimp only [unit]; ipra_ring)))
+    (decaying_sum _ N (pairT j x) one D hD (by
+      refine .allI (.impI ?_)
+      simpa [D, Syn.shift] using entry_bound (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift)
+        (var 0) (Syn.shift j) (Syn.shift x)))
 
 private theorem le_mul_mono_exp (j : PTm n) {B : PTm n} (hB : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] le (one*unit (two*j)) (B*unit (num 3*j)) :=
@@ -154,19 +141,17 @@ private theorem le_mul_mono_exp (j : PTm n) {B : PTm n} (hB : Γ ⊢[PRAAx] le o
 
 /-- The Cauchy comparison of the `j`-th moment at every cap `B ≥ 1` and every precision `p`. -/
 theorem cauchy_at (j N x B p : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
-    Γ ⊢[PRAAx] cauchyAt weightBody argumentBody j N x B p := by
-  let C := buffer weightBody argumentBody j N x
+    Γ ⊢[PRAAx] cauchyAt weightBody argumentBody j N x B p :=
   let col := column (matrix weightBody argumentBody) j N x
-  have read := coefficient_at (Γ := Γ) weightBody argumentBody j N x j (Order.lt_succ_of_le (le_refl j))
-  have capped : Γ ⊢[PRAAx] bounded col B (unit (two*j)) :=
-    bounded_radius_mono _ _ _ _ _ (unit_positive _) (unit_positive _)
-      (le_mul_mono_exp j hB) (moment_bound j N x)
-  have same : Γ ⊢[PRAAx] distanceBounded col col (unit (num 3*j)) (unit p) :=
-    distance_radius_mono_same (unit_positive p) (zero_le _)
-      (GaussianRationalPowerDifference.distance_refl_zero col (unit p) (unit_positive p))
-  exact one_moment_cap weightBody argumentBody j N x C j B p (weights_positive N x) (arguments_positive N x)
-    (.andI (bound_congr read.eqSymm (.eqRefl _) (.eqRefl _) capped)
-      (distance_congr (.eqRefl _) read.eqSymm (.eqRefl _) (.eqRefl _) same))
+  let read := coefficient_at (Γ := Γ) weightBody argumentBody j N x j (Order.lt_succ_of_le (le_refl j))
+  one_moment_cap weightBody argumentBody j N x (buffer weightBody argumentBody j N x) j B p
+    (weights_positive N x) (arguments_positive N x)
+    (.andI
+      (bound_congr read.eqSymm (.eqRefl _) (.eqRefl _)
+        (bounded_radius_mono _ _ _ _ _ (unit_positive _) (unit_positive _) (le_mul_mono_exp j hB) (moment_bound j N x)))
+      (distance_congr (.eqRefl _) read.eqSymm (.eqRefl _) (.eqRefl _)
+        (distance_radius_mono_same (unit_positive p) (zero_le _)
+          (GaussianRationalPowerDifference.distance_refl_zero col (unit p) (unit_positive p)))))
 
 /-- The complete table of Cauchy comparisons consumed by the finite step. -/
 theorem cauchy_caps (N J x B p : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
@@ -185,11 +170,11 @@ theorem pilot_finite_positive_step (M N x B p k : PTm n)
     (Γ ⊢[PRAAx] le (num 4*J) p) →
     (Γ ⊢[PRAAx] rationalLE (fstT (shiftedPrefix weightBody argumentBody M J x)) (fstT (radiusPoint (two*(B+one)) one)) ⋏
       distanceBounded (shiftedPrefix weightBody argumentBody M (J+k) x)
-        (shiftedPrefix weightBody argumentBody M J x) one one) := by
-  intro J hp
-  exact PrimeRemainderPositiveLaplaceFiniteStep.finite_positive_step weightBody argumentBody M N x B M p k hMN
-    (weights_positive N x) (arguments_positive N x) (weight_radius M x) (argument_bound M x) hp
-    (cauchy_caps N J x B p hB)
+        (shiftedPrefix weightBody argumentBody M J x) one one) :=
+  fun hp =>
+    PrimeRemainderPositiveLaplaceFiniteStep.finite_positive_step weightBody argumentBody M N x B M p k hMN
+      (weights_positive N x) (arguments_positive N x) (weight_radius M x) (argument_bound M x) hp
+      (cauchy_caps N (cutoff M (binaryLength (B+one))) x B p hB)
 
 #print axioms pilot_finite_positive_step
 
