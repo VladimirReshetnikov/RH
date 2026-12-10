@@ -64,28 +64,26 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.WideCapOverlap
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open GaussianCoefficientNameBounds (unit unit_positive subst_unit bounded_radius_mono)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
+open GaussianCoefficientNameBounds (unit subst_unit bounded_radius_mono)
 open GaussianDominantPairAlgebra (radiusPoint subst_radiusPoint)
-open GaussianPositiveRealArithmetic (positiveTerms subst_positiveTerms)
+open GaussianPositiveRealArithmetic (positiveTerms)
 open GaussianRationalDistanceOrder (distance_symmetric distance_triangle_same)
 open GaussianRationalFiniteSum (sum_canonical)
-open GaussianRationalHorner (canonical evaluate qadd qmul subst_qadd subst_qmul subst_evaluate)
-open GaussianRationalMetric (bounded distanceBounded subst_bounded subst_distanceBounded)
+open GaussianRationalHorner (canonical evaluate qadd qmul)
+open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalReciprocal (bound_congr)
 open ActualScheduleAssembly (densityInputs quadratureOverlap)
-open ActualScheduleClock (capProgram cap_at tail halfDegree demand demand_at degreeProgram degree_at degree_succ)
+open ActualScheduleClock (tail halfDegree demand demand_at degreeProgram degree_at degree_succ)
 open ActualScheduleWindow (windowProgram window_guard)
-open ActualLaplaceStep (stepClock)
-open FinitePolePilotChain (diskCap subst_diskCap)
+open FinitePolePilotChain (diskCap)
 open FinitePolePilotIteration (stageObservation)
 open FinitePolePilotTransfer (coefficientRows chartOverlap)
-open PrimeRemainderDyadicLaplaceQuadrature (Grid argumentBody nearRows positive_grid sourceReady weightBody)
+open PrimeRemainderDyadicLaplaceQuadrature (Grid argumentBody positive_grid weightBody)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients)
 open PrimeRemainderLaplaceCoefficientBuffer (buffer subst_buffer)
-open GaussianRootSchedule (binaryLength)
 open WideCapCoefficients (columnCaps subst_columnCaps low_caps high_caps disk_circle)
-open WideCapTruncation (tailValue subst_tailValue tail_bound)
+open WideCapTruncation (tailValue tail_bound)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -125,14 +123,12 @@ private theorem overlap_point (X T Y k : PTm n) (hTc : Γ ⊢[PRAAx] canonical T
     (hT : Γ ⊢[PRAAx] bounded T one (unit (succ (k+two))))
     (hr : Γ ⊢[PRAAx] distanceBounded (qadd X T) Y one (unit (succ (k+two)))) :
     Γ ⊢[PRAAx] distanceBounded X Y one (unit (k+two)) := by
-  have hpos := unit_positive (Γ := Γ) (succ (k+two))
   have eq : Γ ⊢[PRAAx] GaussianRationalMetric.qsub (qadd X T) X ≐ T :=
     (GaussianRationalSyntheticDivision.qsub_congr (GaussianReciprocalHorner.qadd_commutative X T) (.eqRefl X)).eqTrans
       (GaussianReciprocalHorner.qsub_add_cancel T X hTc)
-  have d1 := bound_congr eq.eqSymm (.eqRefl _) (.eqRefl _) hT
-  have tri := distance_triangle_same _ _ _ one one (unit (succ (k+two))) hpos
-    (distance_symmetric _ _ _ _ hpos d1) hr
-  exact bounded_radius_mono _ _ _ _ _ hpos (unit_positive _) (by ipra_pow_le using [unit]) tri
+  exact bounded_radius_mono _ _ _ _ _ (by ipra_pos) (by ipra_pos) (by ipra_pow_le using [unit])
+    (distance_triangle_same _ _ _ one one (unit (succ (k+two))) (by ipra_pos)
+      (distance_symmetric _ _ _ _ (by ipra_pos) (bound_congr eq.eqSymm (.eqRefl _) (.eqRefl _) hT)) hr)
 
 private theorem overlap_from_caps (weight argument : PTm 2) (M d d' I y y' B k v : PTm n)
     (low : Γ ⊢[PRAAx] columnCaps weight argument M (succ I) y (B+one) (num 5))
@@ -144,9 +140,11 @@ private theorem overlap_from_caps (weight argument : PTm 2) (M d d' I y y' B k v
     Γ ⊢[PRAAx] distanceBounded (evaluate (buffer weight argument d' M y') (qmul (radiusPoint one (num 8)) v))
       (evaluate (buffer weight argument d M y) (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v)))
       one (unit (k+two)) := by
-  have small := bounded_radius_mono _ _ _ _ _ (unit_positive _) (unit_positive _)
-    (le_congr (.eqRefl _) (one_mul _).eqSymm guard) (tail_bound weight argument M d I y B (succ d') v low high h5 hv)
-  exact overlap_point _ _ _ k (sum_canonical _ _ _) small (recentring_at weight argument M d d' y y' k v rec hv)
+  exact overlap_point _ _ _ k (sum_canonical _ _ _)
+    (bounded_radius_mono _ _ _ _ _ (by ipra_pos) (by ipra_pos)
+      (le_congr (.eqRefl _) (one_mul _).eqSymm guard)
+      (tail_bound weight argument M d I y B (succ d') v low high h5 hv))
+    (recentring_at weight argument M d d' y y' k v rec hv)
 
 /-- The overlap of the quadrature charts of consecutive stages, from the wide germ cap and the
 coefficient table of the long window at the current stage (truncation), the guard, and the
@@ -165,8 +163,7 @@ theorem stage_overlap (weight argument : PTm 2) (M N d d' I y y' C B p k : PTm n
   have circle := disk_circle C (num 32) B wide
   have low := low_caps weight argument M N d I y C B p hMN hw ha hC hcan circle obs hI h8
   have high := high_caps weight argument M N d y C B p hMN hw ha hC hcan circle obs h4
-  unfold chartOverlap
-  ipra_enter [hv] with [low,high,h5,guard,rec] using [subst_columnCaps,subst_truncationGuard,
+  unfold chartOverlap; ipra_enter [hv] with [low,high,h5,guard,rec] using [subst_columnCaps,subst_truncationGuard,
     subst_chartRecentring,subst_buffer,subst_radiusPoint,subst_unit,PTm.subst_num]
   exact overlap_from_caps weight argument _ _ _ _ _ _ _ _ (var 0) low high h5 guard rec hv
 
@@ -176,9 +173,7 @@ private theorem five_succ : Γ ⊢[PRAAx] (num 5 : PTm n) ≐ succ (num 4) := .e
 
 private theorem succ_pred_le (q : PTm n) : Γ ⊢[PRAAx] le (succ (pred q)) (succ q) := by
   refine .orE (zero_or_succ q) ?_ ?_
-  · have h : ((q ≐ zero) :: Γ) ⊢[PRAAx] q ≐ zero := Prf.hyp0
-    ipra_rw [h, pred_zero]
-    exact le_refl (succ zero)
+  · have h : ((q ≐ zero) :: Γ) ⊢[PRAAx] q ≐ zero := Prf.hyp0; ipra_rw [h, pred_zero]; exact le_refl _
   · exact le_congr Prf.hyp0 (.eqRefl _) (le_succ_self q)
 
 /-- On the concrete schedule, with `m` the half degree, `p = D(t,k,x)`, `d = Dg(t,p,x)` and
@@ -193,17 +188,13 @@ theorem schedule_orders (cap : PTm 2) (extra : PTm 3) (t k x : PTm n) :
   have hd : Γ ⊢[PRAAx] succ d ≐ two*m := degree_succ cap extra t k x
   have hp : Γ ⊢[PRAAx] p ≐ num 10*m := demand_at cap extra t k x
   have hm1 : Γ ⊢[PRAAx] le one m := by dsimp only [m]; unfold halfDegree tail ActualLaplaceStep.stepTail; ipra_le!
-  have md : Γ ⊢[PRAAx] le m d := Common.le_of_lt_succ (by ipra_le! with [hd, hm1])
-  have m8 : Γ ⊢[PRAAx] le (num 8*m) p := by ipra_le! with [hp]
-  have d4 : Γ ⊢[PRAAx] le (num 4*d) p := by ipra_le! with [hd, hp]
   have h5 : Γ ⊢[PRAAx] le (num 5*succ d') (succ m) := by
-    show Γ ⊢[PRAAx] le (num 5*succ (inst3 degreeProgram (succ t) k x)) (succ m)
-    rw [degree_at]
+    show Γ ⊢[PRAAx] le (num 5*succ (inst3 degreeProgram (succ t) k x)) (succ m); rw [degree_at]
     have ha := succ_pred_le (Γ := Γ) (quo k (num 5))
     have hb := Division.mul_quo_le (Γ := Γ) (x := k) five_succ
-    dsimp only [m]; unfold halfDegree tail ActualLaplaceStep.stepTail
-    ipra_le! with [ha, hb]
-  exact .andI md (.andI m8 (.andI d4 h5))
+    dsimp only [m]; unfold halfDegree tail ActualLaplaceStep.stepTail; ipra_le! with [ha, hb]
+  exact .andI (Common.le_of_lt_succ (by ipra_le! with [hd, hm1]))
+    (.andI (by ipra_le! with [hp]) (.andI (by ipra_le! with [hd, hp]) h5))
 
 /-! ### The overlap on the concrete schedule -/
 

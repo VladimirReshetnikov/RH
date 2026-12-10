@@ -39,14 +39,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.WideCapCoefficients
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open GaussianBalancedRadiusSyntax (coefficient subst_coefficient)
-open GaussianCoefficientNameBounds (unit unit_positive subst_unit bounded_radius_mono)
+open GaussianBalancedRadiusSyntax (coefficient)
+open GaussianCoefficientNameBounds (unit bounded_radius_mono)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded subst_radiusPoint)
 open GaussianPositiveRealArithmetic (positiveTerms subst_positiveTerms)
 open GaussianRationalDistanceOrder (distance_radius_scale norm_from_distance_same)
 open GaussianRationalFiniteSum (sum_canonical)
-open GaussianRationalFubini (column subst_column)
-open GaussianRationalHorner (canonical evaluate qmul positive_product)
+open GaussianRationalFubini (column)
+open GaussianRationalHorner (canonical)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalReciprocal (bound_congr bounded_product_one_right)
 open FinitePolePilotChain (diskCap subst_diskCap disk_cap_at)
@@ -57,7 +57,7 @@ open PrimeRemainderCauchyScaledCircle
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients subst_canonicalCoefficients)
 open PrimeRemainderPositiveLaplaceDisk (positive_moment)
 open PrimeRemainderPositiveLaplaceMoments (matrix moment_cutoff_order)
-open RationalArgmin (rationalLE transitive)
+open RationalArgmin (transitive)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -66,8 +66,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- A cap on the disk of integer radius `R` gives the cap on its boundary circle. -/
 theorem disk_circle (C R B : PTm n) (cap : Γ ⊢[PRAAx] diskCap C R one B one) :
     Γ ⊢[PRAAx] evaluatedCircle C (radiusPoint R one) B one := by
-  unfold evaluatedCircle
-  ipra_enter [hz] with [cap] using [subst_diskCap,subst_unitCircle,subst_radiusPoint]
+  unfold evaluatedCircle; ipra_enter [hz] with [cap] using [subst_diskCap,subst_unitCircle,subst_radiusPoint]
   exact disk_cap_at _ _ _ _ _ _ cap
     (bound_congr (.eqRefl _) (Common.mul_one_right _) (.eqRefl _)
       (bounded_product_one_right (le_refl one) (radius_bounded _ one (le_refl one))
@@ -76,8 +75,7 @@ theorem disk_circle (C R B : PTm n) (cap : Γ ⊢[PRAAx] diskCap C R one B one) 
 /-- A cap on the disk of radius `R` gives the same cap on the disk of radius `R' ≤ R`. -/
 theorem disk_cap_mono (C R R' B : PTm n) (hR : Γ ⊢[PRAAx] le R' R)
     (cap : Γ ⊢[PRAAx] diskCap C R one B one) : Γ ⊢[PRAAx] diskCap C R' one B one := by
-  unfold diskCap
-  ipra_enter [hw] with [hR,cap] using [subst_diskCap]
+  unfold diskCap; ipra_enter [hw] with [hR,cap] using [subst_diskCap]
   exact disk_cap_at _ _ _ _ _ _ cap
     (bounded_radius_mono _ _ _ _ _ (le_refl one) (le_refl one) (mul_le_mul_right one hR) hw)
 
@@ -104,33 +102,27 @@ theorem moment_cap (weight argument : PTm 2) (M N d y C B p j : PTm n)
       (unit (num 3*j)) (unit p)) :
     Γ ⊢[PRAAx] bounded (column (matrix weight argument) j M y)
       (unit (num 3*j)*unit (num 5*j)+B*unit p) (unit p*unit (num 5*j)) := by
-  have hs := unit_positive (Γ := Γ) (num 5*j)
-  have ht := unit_positive (Γ := Γ) p
-  have hd := positive_product _ _ ht hs
-  have out := coefficient_bound C d j (num 32) one B one hC hj hc (Common.one_le_succ (num 31))
-    (le_refl one) (le_refl one) wide
+  have hd : Γ ⊢[PRAAx] le one (unit p*unit (num 5*j)) := by ipra_pos
   have large0 : Γ ⊢[PRAAx] bounded (coefficient C d j) B (unit (num 5*j)) :=
-    bound_congr (.eqRefl _) (by ipra_pow_eq) (by ipra_pow_eq using [unit]) out
-  have near := distance_radius_scale ht hs row
-  have large := bounded_radius_mono _ B (unit (num 5*j)) (B*unit p) (unit p*unit (num 5*j)) hs hd
-    (by ipra_le!) large0
-  have full := norm_from_distance_same hd near large
-  have realN := (GaussianPositiveAxisBound.bounded_iff_scalar_le _ _ _ (sum_canonical _ _ _)
-    (positive_moment weight argument j N y hw ha) hd).iffMp full
-  have order := moment_cutoff_order weight argument j M N y hMN hw ha
+    bound_congr (.eqRefl _) (by ipra_pow_eq) (by ipra_pow_eq using [unit])
+      (coefficient_bound C d j (num 32) one B one hC hj hc (by ipra_pos) (by ipra_pos) (by ipra_pos) wide)
+  have full := norm_from_distance_same hd (distance_radius_scale (by ipra_pos) (by ipra_pos) row)
+    (bounded_radius_mono _ B (unit (num 5*j)) (B*unit p) (unit p*unit (num 5*j)) (by ipra_pos) hd
+      (by ipra_le!) large0)
   exact (GaussianPositiveAxisBound.bounded_iff_scalar_le _ _ _ (sum_canonical _ _ _)
     (positive_moment weight argument j M y (positive_terms_mono weight M N y hMN hw)
-      (positive_terms_mono argument M N y hMN ha)) hd).iffMpr (transitive order realN)
+      (positive_terms_mono argument M N y hMN ha)) hd).iffMpr
+    (transitive (moment_cutoff_order weight argument j M N y hMN hw ha)
+      ((GaussianPositiveAxisBound.bounded_iff_scalar_le _ _ _ (sum_canonical _ _ _)
+        (positive_moment weight argument j N y hw ha) hd).iffMp full))
 
 /-! ### Payments -/
 
 private theorem pay_low (E S B T : PTm n) (h : Γ ⊢[PRAAx] le (E*S) T) :
-    Γ ⊢[PRAAx] le ((E*S+B*T)*S) ((B+one)*(T*S)) := by
-  ipra_le!
+    Γ ⊢[PRAAx] le ((E*S+B*T)*S) ((B+one)*(T*S)) := by ipra_le!
 
 private theorem pay_high (E S B T U : PTm n) (h₁ : Γ ⊢[PRAAx] le (E*U) T) (h₂ : Γ ⊢[PRAAx] le U S) :
-    Γ ⊢[PRAAx] le ((E*S+B*T)*U) ((B+one)*(T*S)) := by
-  ipra_le!
+    Γ ⊢[PRAAx] le ((E*S+B*T)*U) ((B+one)*(T*S)) := by ipra_le!
 
 /-! ### The tables -/
 
@@ -167,11 +159,9 @@ private theorem low_row (weight argument : PTm 2) (M N d I y C B p j : PTm n)
     (hI : Γ ⊢[PRAAx] le I d) (h8 : Γ ⊢[PRAAx] le (num 8*I) p) (hj : Γ ⊢[PRAAx] lt j (succ I)) :
     Γ ⊢[PRAAx] bounded (column (matrix weight argument) j M y) (B+one) (unit (num 5*j)) := by
   have h8j : Γ ⊢[PRAAx] le (num 8*j) p := by ipra_le!
-  have raw := cap_row weight argument M N d y C B p j hMN hw ha hC hcan wide obs (by ipra_le!)
-  have small : Γ ⊢[PRAAx] le (unit (num 3*j)*unit (num 5*j)) (unit p) := by
-    ipra_pow_le with [h8j] using [unit]
-  exact bounded_radius_mono _ _ _ _ _ (positive_product _ _ (unit_positive p) (unit_positive (num 5*j)))
-    (unit_positive (num 5*j)) (pay_low _ _ _ _ small) raw
+  exact bounded_radius_mono _ _ _ _ _ (by ipra_pos) (by ipra_pos)
+    (pay_low _ _ _ _ (by ipra_pow_le with [h8j] using [unit]))
+    (cap_row weight argument M N d y C B p j hMN hw ha hC hcan wide obs (by ipra_le!))
 
 private theorem high_row (weight argument : PTm 2) (M N d y C B p j : PTm n)
     (hMN : Γ ⊢[PRAAx] le M N)
@@ -182,14 +172,10 @@ private theorem high_row (weight argument : PTm 2) (M N d y C B p j : PTm n)
     (h4 : Γ ⊢[PRAAx] le (num 4*d) p) (hj : Γ ⊢[PRAAx] lt j (succ d)) :
     Γ ⊢[PRAAx] bounded (column (matrix weight argument) j M y) (B+one) (unit (one*j)) := by
   have h4j : Γ ⊢[PRAAx] le (num 4*j) p := by ipra_le!
-  have raw := cap_row weight argument M N d y C B p j hMN hw ha hC hcan wide obs hj
-  have small₁ : Γ ⊢[PRAAx] le (unit (num 3*j)*unit j) (unit p) := by
-    ipra_pow_le with [h4j] using [unit]
-  have small₂ : Γ ⊢[PRAAx] le (unit j) (unit (num 5*j)) := by
-    ipra_pow_le using [unit]
-  have main := bounded_radius_mono _ _ _ _ _ (positive_product _ _ (unit_positive p) (unit_positive (num 5*j)))
-    (unit_positive j) (pay_high _ _ _ _ _ small₁ small₂) raw
-  exact bound_congr (.eqRefl _) (.eqRefl _) (by ipra_pow_eq using [unit]) main
+  exact bound_congr (.eqRefl _) (.eqRefl _) (by ipra_pow_eq using [unit])
+    (bounded_radius_mono _ _ _ _ _ (by ipra_pos) (by ipra_pos)
+      (pay_high _ _ _ _ _ (by ipra_pow_le with [h4j] using [unit]) (by ipra_pow_le using [unit]))
+      (cap_row weight argument M N d y C B p j hMN hw ha hC hcan wide obs hj))
 
 /-- `c_j(M) ≤ (B+1) / 2^(5j)` for `j ≤ I`, if `I ≤ d` and `8 I ≤ p`. -/
 theorem low_caps (weight argument : PTm 2) (M N d I y C B p : PTm n)
@@ -200,8 +186,7 @@ theorem low_caps (weight argument : PTm 2) (M N d I y C B p : PTm n)
     (obs : Γ ⊢[PRAAx] coefficientRows weight argument N d y C p)
     (hI : Γ ⊢[PRAAx] le I d) (h8 : Γ ⊢[PRAAx] le (num 8*I) p) :
     Γ ⊢[PRAAx] columnCaps weight argument M (succ I) y (B+one) (num 5) := by
-  unfold columnCaps
-  ipra_enter [hj] with [hMN,hw,ha,hC,hcan,wide,obs,hI,h8] using [subst_positiveTerms,subst_length,
+  unfold columnCaps; ipra_enter [hj] with [hMN,hw,ha,hC,hcan,wide,obs,hI,h8] using [subst_positiveTerms,subst_length,
     subst_canonicalCoefficients,subst_evaluatedCircle,subst_coefficientRows,subst_radiusPoint,PTm.subst_num]
   exact low_row weight argument _ _ _ _ _ _ _ _ (var 0) hMN hw ha hC hcan wide obs hI h8 hj
 
@@ -214,8 +199,7 @@ theorem high_caps (weight argument : PTm 2) (M N d y C B p : PTm n)
     (obs : Γ ⊢[PRAAx] coefficientRows weight argument N d y C p)
     (h4 : Γ ⊢[PRAAx] le (num 4*d) p) :
     Γ ⊢[PRAAx] columnCaps weight argument M (succ d) y (B+one) one := by
-  unfold columnCaps
-  ipra_enter [hj] with [hMN,hw,ha,hC,hcan,wide,obs,h4] using [subst_positiveTerms,subst_length,
+  unfold columnCaps; ipra_enter [hj] with [hMN,hw,ha,hC,hcan,wide,obs,h4] using [subst_positiveTerms,subst_length,
     subst_canonicalCoefficients,subst_evaluatedCircle,subst_coefficientRows,subst_radiusPoint,PTm.subst_num]
   exact high_row weight argument _ _ _ _ _ _ _ (var 0) hMN hw ha hC hcan wide obs h4 hj
 

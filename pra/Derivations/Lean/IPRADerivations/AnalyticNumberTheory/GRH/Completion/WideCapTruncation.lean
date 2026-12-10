@@ -51,15 +51,15 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.Combinatorics.Vandermonde (gb)
 open LeanProofs.IPRA.Combinatorics.BinomialTwo (bt bt_at binomial_two)
-open GaussianCoefficientNameBounds (unit unit_positive subst_unit bounded_radius_mono)
+open GaussianCoefficientNameBounds (unit subst_unit bounded_radius_mono)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded subst_radiusPoint)
 open GaussianPositiveRealArithmetic (positiveTerms)
 open GaussianRationalFiniteSum (sum subst_sum)
 open GaussianRationalFubini (column subst_column)
-open GaussianRationalHorner (qmul subst_qmul positive_product)
+open GaussianRationalHorner (qmul subst_qmul)
 open GaussianRationalMetric (bounded subst_bounded)
 open GaussianRationalReciprocal (bound_congr bounded_product bounded_product_one_right power subst_power bounded_power)
-open GaussianScalarExponentialProductTail (termsBounded subst_termsBounded sum_bound)
+open GaussianScalarExponentialProductTail (termsBounded sum_bound)
 open FinitePolePilotChain (diskCap)
 open FinitePolePilotTransfer (coefficientRows)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients)
@@ -96,8 +96,7 @@ theorem offset_range {l S i : PTm n} (hl : Γ ⊢[PRAAx] lt l (monus S i)) : Γ 
 
 /-- The payment shape `A·G·X ≤ A·(U·E)` from `G·F ≤ E` and `X ≤ F·U`. -/
 private theorem pay (A G F E X U : PTm n) (key : Γ ⊢[PRAAx] le (G*F) E) (hx : Γ ⊢[PRAAx] le X (F*U)) :
-    Γ ⊢[PRAAx] le (A*G*X) (A*(U*E)) := by
-  ipra_le!
+    Γ ⊢[PRAAx] le (A*G*X) (A*(U*E)) := by ipra_le!
 
 /-! ### The recentred coefficients -/
 
@@ -136,29 +135,24 @@ private theorem recentred_term (weight argument : PTm 2) (M d I y B h i l : PTm 
     Γ ⊢[PRAAx] bounded (inst2 (recentredBody weight argument) l (recentredData i M y)) (B+one) (unit (num 7*h)) := by
   let G := chartNumerator (i+l) i
   have he : Γ ⊢[PRAAx] lt (i+l) (succ d) := offset_range hl
-  have h8 : Γ ⊢[PRAAx] le one (pw (num 8) (i+l)) := by ipra_pow_le
-  have rp := radius_bounded G _ h8
+  have rp := radius_bounded G _ (by ipra_pos : Γ ⊢[PRAAx] le one (pw (num 8) (i+l)))
   have key := numerator_cap (i+l) i (le_add_right (Γ := Γ) i l)
   refine bound_congr (recentred_body_at weight argument i M y l).eqSymm (.eqRefl _) (.eqRefl _) ?_
   refine .orE (lt_or_le I (i+l)) ?_ ?_
-  · have ce : (lt I (i+l) :: Γ) ⊢[PRAAx] _ :=
-      caps_at weight argument M (succ d) y (B+one) one (i+l) high.wk he.wk
-    have prod := bounded_product _ _ _ _ _ _ (unit_positive _) h8.wk ce rp.wk
-    have h5' : (lt I (i+l) :: Γ) ⊢[PRAAx] le (num 5*h) (succ I) := h5.wk
+  · have h5' : (lt I (i+l) :: Γ) ⊢[PRAAx] le (num 5*h) (succ I) := h5.wk
     have hhi' : (lt I (i+l) :: Γ) ⊢[PRAAx] le h i := hhi.wk
     have hlt : (lt I (i+l) :: Γ) ⊢[PRAAx] lt I (i+l) := Prf.hyp0
-    have hexp : (lt I (i+l) :: Γ) ⊢[PRAAx] le (unit (num 7*h)) (pw (num 4) i*unit (one*(i+l))) := by
-      ipra_pow_le with [h5', hhi', hlt] using [unit]
-    exact bounded_radius_mono _ _ _ _ _ (positive_product _ _ (unit_positive _) h8.wk) (unit_positive _)
-      (pay (B+one) G (pw (num 4) i) (pw (num 8) (i+l)) (unit (num 7*h)) (unit (one*(i+l))) key.wk hexp) prod
-  · have ce : (le (i+l) I :: Γ) ⊢[PRAAx] _ :=
-      caps_at weight argument M (succ I) y (B+one) (num 5) (i+l) low.wk (Common.lt_succ_of_le Prf.hyp0)
-    have prod := bounded_product _ _ _ _ _ _ (unit_positive _) h8.wk ce rp.wk
-    have hhi' : (le (i+l) I :: Γ) ⊢[PRAAx] le h i := hhi.wk
-    have hexp : (le (i+l) I :: Γ) ⊢[PRAAx] le (unit (num 7*h)) (pw (num 4) i*unit (num 5*(i+l))) := by
-      ipra_pow_le with [hhi'] using [unit]
-    exact bounded_radius_mono _ _ _ _ _ (positive_product _ _ (unit_positive _) h8.wk) (unit_positive _)
-      (pay (B+one) G (pw (num 4) i) (pw (num 8) (i+l)) (unit (num 7*h)) (unit (num 5*(i+l))) key.wk hexp) prod
+    exact bounded_radius_mono _ _ _ _ _ (by ipra_pos) (by ipra_pos)
+      (pay (B+one) G (pw (num 4) i) (pw (num 8) (i+l)) (unit (num 7*h)) (unit (one*(i+l))) key.wk
+        (by ipra_pow_le with [h5', hhi', hlt] using [unit]))
+      (bounded_product _ _ _ _ _ _ (by ipra_pos) (by ipra_pos)
+        (caps_at weight argument M (succ d) y (B+one) one (i+l) high.wk he.wk) rp.wk)
+  · have hhi' : (le (i+l) I :: Γ) ⊢[PRAAx] le h i := hhi.wk
+    exact bounded_radius_mono _ _ _ _ _ (by ipra_pos) (by ipra_pos)
+      (pay (B+one) G (pw (num 4) i) (pw (num 8) (i+l)) (unit (num 7*h)) (unit (num 5*(i+l))) key.wk
+        (by ipra_pow_le with [hhi'] using [unit]))
+      (bounded_product _ _ _ _ _ _ (by ipra_pos) (by ipra_pos)
+        (caps_at weight argument M (succ I) y (B+one) (num 5) (i+l) low.wk (Common.lt_succ_of_le Prf.hyp0)) rp.wk)
 
 /-- `|r_i| ≤ (d+1)(B+1)/2^(7h)` for `i ≥ h`. -/
 theorem recentred_bound (weight argument : PTm 2) (M d I y B h i : PTm n)
@@ -168,12 +162,12 @@ theorem recentred_bound (weight argument : PTm 2) (M d I y B h i : PTm n)
     Γ ⊢[PRAAx] bounded (recentred weight argument M d y i) (succ d*(B+one)) (unit (num 7*h)) := by
   have terms : Γ ⊢[PRAAx] termsBounded (recentredBody weight argument) (monus (succ d) i) (recentredData i M y)
       (B+one) (unit (num 7*h)) := by
-    unfold termsBounded
-    ipra_enter [hl] with [low,high,h5,hhi] using [subst_columnCaps,subst_recentredData,subst_unit,PTm.subst_num]
+    unfold termsBounded; ipra_enter [hl] with [low,high,h5,hhi] using [subst_columnCaps,subst_recentredData,
+      subst_unit,PTm.subst_num]
     exact recentred_term weight argument _ _ _ _ _ _ _ (var 0) low high h5 hhi hl
-  have s := sum_bound _ _ _ _ _ (unit_positive _) terms
-  exact bounded_radius_mono _ _ _ _ _ (unit_positive _) (unit_positive _)
-    (mul_le_mul_right _ (mul_le_mul_right _ (Common.monus_le_self _ _))) s
+  exact bounded_radius_mono _ _ _ _ _ (by ipra_pos) (by ipra_pos)
+    (mul_le_mul_right _ (mul_le_mul_right _ (Common.monus_le_self _ _)))
+    (sum_bound _ _ _ _ _ (by ipra_pos) terms)
 
 /-! ### The tail of the recentred polynomial -/
 
@@ -211,11 +205,10 @@ private theorem tail_term (weight argument : PTm 2) (M d I y B h v j : PTm n)
     (h5 : Γ ⊢[PRAAx] le (num 5*h) (succ I)) (hv : Γ ⊢[PRAAx] bounded v one one) :
     Γ ⊢[PRAAx] bounded (inst2 (tailBody weight argument) j (tailData h v d M y)) (succ d*(B+one))
       (unit (num 7*h)) := by
-  have r := recentred_bound weight argument M d I y B h (h+j) low high h5 (le_add_right h j)
-  have pv : Γ ⊢[PRAAx] bounded (power v (h+j)) one one :=
-    bound_congr (.eqRefl _) (Order.pw_one_base _) (Order.pw_one_base _) (bounded_power v one one (h+j) (le_refl one) hv)
   exact bound_congr (tail_body_at weight argument h v d M y j).eqSymm (Common.mul_one_right _) (.eqRefl _)
-    (bounded_product_one_right (unit_positive _) r pv)
+    (bounded_product_one_right (by ipra_pos)
+      (recentred_bound weight argument M d I y B h (h+j) low high h5 (le_add_right h j))
+      (bound_congr (.eqRefl _) (Order.pw_one_base _) (Order.pw_one_base _) (bounded_power v one one (h+j) (by ipra_pos) hv)))
 
 /-- `|T_h(v)| ≤ (d+1)^2 (B+1)/2^(7h)` on `|v| ≤ 1`. -/
 theorem tail_bound (weight argument : PTm 2) (M d I y B h v : PTm n)
@@ -225,13 +218,12 @@ theorem tail_bound (weight argument : PTm 2) (M d I y B h v : PTm n)
     Γ ⊢[PRAAx] bounded (tailValue weight argument M d h y v) (succ d*(succ d*(B+one))) (unit (num 7*h)) := by
   have terms : Γ ⊢[PRAAx] termsBounded (tailBody weight argument) (monus (succ d) h) (tailData h v d M y)
       (succ d*(B+one)) (unit (num 7*h)) := by
-    unfold termsBounded
-    ipra_enter [hj] with [low,high,h5,hv] using [subst_columnCaps,subst_tailData,subst_bounded,subst_unit,
-      PTm.subst_num]
+    unfold termsBounded; ipra_enter [hj] with [low,high,h5,hv] using [subst_columnCaps,subst_tailData,
+      subst_bounded,subst_unit,PTm.subst_num]
     exact tail_term weight argument _ _ _ _ _ _ _ (var 0) low high h5 hv
-  have s := sum_bound _ _ _ _ _ (unit_positive _) terms
-  exact bounded_radius_mono _ _ _ _ _ (unit_positive _) (unit_positive _)
-    (mul_le_mul_right _ (mul_le_mul_right _ (Common.monus_le_self _ _))) s
+  exact bounded_radius_mono _ _ _ _ _ (by ipra_pos) (by ipra_pos)
+    (mul_le_mul_right _ (mul_le_mul_right _ (Common.monus_le_self _ _)))
+    (sum_bound _ _ _ _ _ (by ipra_pos) terms)
 
 /-! ### From the wide germ cap -/
 
@@ -251,10 +243,10 @@ theorem truncation_bound (weight argument : PTm 2) (M N d I h y C B p s v : PTm 
     (hv : Γ ⊢[PRAAx] bounded v one one) :
     Γ ⊢[PRAAx] bounded (tailValue weight argument M d h y v) one (unit s) := by
   have circle := disk_circle C (num 32) B wide
-  have low := low_caps weight argument M N d I y C B p hMN hw ha hC hcan circle obs hI h8
-  have high := high_caps weight argument M N d y C B p hMN hw ha hC hcan circle obs h4
-  exact bounded_radius_mono _ _ _ _ _ (unit_positive _) (unit_positive _)
-    (by ipra_le! with [guard]) (tail_bound weight argument M d I y B h v low high h5 hv)
+  exact bounded_radius_mono _ _ _ _ _ (by ipra_pos) (by ipra_pos) (by ipra_le! with [guard])
+    (tail_bound weight argument M d I y B h v
+      (low_caps weight argument M N d I y C B p hMN hw ha hC hcan circle obs hI h8)
+      (high_caps weight argument M N d y C B p hMN hw ha hC hcan circle obs h4) h5 hv)
 
 #print axioms recentred_bound
 #print axioms tail_bound
