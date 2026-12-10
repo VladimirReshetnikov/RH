@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionUniqueInterlacing
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionUniqueWeightClass
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.Valuation
+import IPRADerivations.Core.SpecializeTactic
 
 /-!
 # The interlacing bounds at the leading degree of a semi-invariant row
@@ -112,9 +113,9 @@ theorem above_bit_zero (b L Q u d e : PTm n) :
   rwa [above_instance] at h
 
 theorem same_above_or (b L Q u d e : PTm n) :
-    Γ ⊢[PRAAx] sameAbove b L Q u d e ⋎ neg (sameAbove b L Q u d e) :=
-  .orE (bit_cases aboveChecker ![b, L, Q, u, d, e]) (.orI₂ ((above_bit_zero b L Q u d e).iffMp Prf.hyp0))
-    (.orI₁ ((above_bit_one b L Q u d e).iffMp Prf.hyp0))
+    Γ ⊢[PRAAx] sameAbove b L Q u d e ⋎ neg (sameAbove b L Q u d e) := by
+  have h := Foundations.BoundedSyntax.bounded_decidable (Γ := Γ) aboveChecker ![b, L, Q, u, d, e]
+  rwa [above_instance] at h
 
 /-! ## The layer -/
 
@@ -237,13 +238,9 @@ ipra_subst digitLaw [subst_up_shift', subst_lt, subst_neg, subst_recode, subst_e
 theorem digit_law_at (X H b Q L d a k : PTm n) (h : Γ ⊢[PRAAx] digitLaw X H b Q L)
     (hd : Γ ⊢[PRAAx] neg (recode (exponentCoefficient X H d) ≐ qzero)) (ha : Γ ⊢[PRAAx] lt a Q) :
     Γ ⊢[PRAAx] digitBound b k L d a := by
-  have row : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift Q) ⟶
-      .all (digitBound (Syn.shift (Syn.shift b)) (var 0) (Syn.shift (Syn.shift L)) (Syn.shift (Syn.shift d))
-        (Syn.shift (var 0)))) := by
-    ipra_elim h at d with [hd] using [digitLaw, subst_neg, subst_recode, subst_exponentCoefficient, subst_qzero,
-      subst_digitBound, subst_up_shift', subst_lt]
-  have column : Γ ⊢[PRAAx] .all (digitBound (Syn.shift b) (var 0) (Syn.shift L) (Syn.shift d) (Syn.shift a)) := by
-    ipra_elim row at a with [ha] using [subst_digitBound, subst_up_shift']
+  ipra_specialize h at d as row with [hd] using [digitLaw, subst_neg, subst_recode,
+    subst_exponentCoefficient, subst_qzero, subst_digitBound, subst_up_shift', subst_lt]
+  ipra_specialize row at a as column with [ha] using [subst_digitBound, subst_up_shift']
   ipra_elim column at k using [subst_digitBound]
 
 /-- Every live degree `d` of `X` has a key of at most the key of `e`. -/

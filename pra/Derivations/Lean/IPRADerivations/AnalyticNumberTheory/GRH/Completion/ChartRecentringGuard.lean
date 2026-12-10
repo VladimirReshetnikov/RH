@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WideCapOverlap
 import IPRADerivations.DiophantineNumberTheory.KhinchinReduced
+import IPRADerivations.Foundations.BackwardScheduleRoom
 
 /-!
 # The truncation guard on a schedule whose cap does not depend on the stage
@@ -185,18 +186,10 @@ theorem intermediate_room (c : PTm 1) (t k x : PTm n) :
 theorem stage_room (c : PTm 1) (T P x t : PTm n) (ht : Γ ⊢[PRAAx] lt t T)
     (final : Γ ⊢[PRAAx] le (num 5*(num 52+num 4*lengthSum (capAt c x))) P) :
     Γ ⊢[PRAAx] le (num 52+num 4*lengthSum (capAt c x))
-      (quo (horizon (demand (constantCap c) noSlack) T P (succ t) x) (num 5)) := by
-  let D := demand (constantCap c) noSlack
-  refine .orE (lt_or_le (succ t) T) ?_ ?_
-  · ipra_rw [horizon_step D T P (succ t) x Prf.hyp0]
-    exact intermediate_room c t (horizon D T P (succ (succ t)) x) x
-  · have last : (le T (succ t) :: Γ) ⊢[PRAAx] succ t ≐ T := le_antisymm ht.wk Prf.hyp0
-    have read : (le T (succ t) :: Γ) ⊢[PRAAx] horizon D T P (succ t) x ≐ P := by
-      have hcongr : (le T (succ t) :: Γ) ⊢[PRAAx] horizon D T P (succ t) x ≐ horizon D T P T x := by
-        ipra_congr (horizon D (var 1) (var 2) (var 0) (var 3) : PTm 4) with [last, .eqRefl T, .eqRefl P, .eqRefl x]
-      exact hcongr.eqTrans (horizon_final D T P x)
-    ipra_rw [read]
-    exact Division.le_quo_of_mul_le (.eqRefl _ : _ ⊢[PRAAx] (num 5 : PTm n) ≐ succ (num 4)) final.wk
+      (quo (horizon (demand (constantCap c) noSlack) T P (succ t) x) (num 5)) :=
+  Foundations.BackwardScheduleRoom.horizon_room_of_step (demand (constantCap c) noSlack) T P x t
+    (num 52+num 4*lengthSum (capAt c x)) (num 5) (num 4) (.eqRefl _) ht
+    (intermediate_room c t (horizon (demand (constantCap c) noSlack) T P (succ (succ t)) x) x) final
 
 /-- The truncation guard at every stage of the backward schedule with the constant cap `c(x)` and no
 slack, from the lower bound `5 (52 + 4 (b₃ + b₄)) ≤ P` on the final demand. -/

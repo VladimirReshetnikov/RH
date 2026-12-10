@@ -46,7 +46,7 @@ open TerminalInterlacingWords
     retained_interlacing interlacing_words_increasing)
 
 open private radixBody code_of_word term_at from
-  IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionRadix
+  IPRADerivations.Foundations.RadixUniqueness
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

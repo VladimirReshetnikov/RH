@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SlackScheduleProgram
 import IPRADerivations.Foundations.PowerTactics
 import IPRADerivations.Core.InductTactics
+import IPRADerivations.Foundations.BackwardScheduleRoom
 
 /-!
 # The truncation guard on the schedule with the Taylor slack
@@ -118,13 +119,12 @@ theorem slack_intermediate_room (c : PTm 1) (g : Grid) (ℓ : PTm 1) (t k x : PT
 theorem slack_stage_room (c : PTm 1) (g : Grid) (ℓ : PTm 1) (T P x t : PTm n) (ht : Γ ⊢[PRAAx] lt t T)
     (final : Γ ⊢[PRAAx] le (num 5*(num 52+num 4*lengthSum (capAt c x)+slackOffset g ℓ x)) P) :
     Γ ⊢[PRAAx] le (num 52+num 4*lengthSum (capAt c x)+slackOffset g ℓ x)
-      (quo (horizon (demand (constantCap c) (taylorSlack (constantCap c) g ℓ)) T P (succ t) x) (num 5)) := by
-  let D := demand (constantCap c) (taylorSlack (constantCap c) g ℓ)
-  ipra_cases lt_or_le (succ t) T as [hlt, hge] with [ht, final]
-  · exact le_congr (.eqRefl _) (congrAp2 quoF (horizon_step D T P (succ t) x hlt).eqSymm (.eqRefl _))
-      (slack_intermediate_room c g ℓ t (horizon D T P (succ (succ t)) x) x)
-  · ipra_rw [le_antisymm ht hge, horizon_final D T P x]
-    exact Division.le_quo_of_mul_le five_succ final
+      (quo (horizon (demand (constantCap c) (taylorSlack (constantCap c) g ℓ)) T P (succ t) x) (num 5)) :=
+  Foundations.BackwardScheduleRoom.horizon_room_of_step
+    (demand (constantCap c) (taylorSlack (constantCap c) g ℓ)) T P x t
+    (num 52+num 4*lengthSum (capAt c x)+slackOffset g ℓ x) (num 5) (num 4) five_succ ht
+    (slack_intermediate_room c g ℓ t
+      (horizon (demand (constantCap c) (taylorSlack (constantCap c) g ℓ)) T P (succ (succ t)) x) x) final
 
 /-- The truncation guard at every stage of the backward schedule with the constant cap `c(x)` and
 the Taylor slack, from the lower bound `5 (52 + 4 (b₃ + b₄) + 16 c + ℓ(x)) ≤ P` on the final

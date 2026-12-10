@@ -46,6 +46,7 @@ import IPRADerivations.Core.Reindex
 import IPRADerivations.Core.SubstCommand
 import IPRADerivations.Core.InductionTactic
 import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.SpecializeTactic
 import IPRADerivations.Core.Header
 import IPRADerivations.Algebra.CayleyHamilton
 import IPRADerivations.Algebra.AdjugateInverse
@@ -4505,6 +4506,8 @@ import IPRADerivations.Foundations.EmbeddingBasics
 import IPRADerivations.Foundations.BoundedFormulas
 import IPRADerivations.Foundations.BoundedSyntax
 import IPRADerivations.Foundations.BackwardDemand
+import IPRADerivations.Foundations.BackwardScheduleRoom
+import IPRADerivations.Foundations.GuardedChains
 import IPRADerivations.Foundations.BackwardDemandBounds
 import IPRADerivations.Foundations.BackwardDemandStageLoss
 import IPRADerivations.Foundations.FiniteQueryDemand
@@ -8460,3 +8463,4 @@ import IPRADerivations.Analysis.Polynomials.Elimination.Bivariate.Gaussian.Gauss
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianRationalAbel
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.GaussianMonotoneDropSum
 import IPRADerivations.Foundations.StandardModel.StandardNumeralEvaluation
+import IPRADerivations.Checks.AxiomCommand

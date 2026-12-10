@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalAllModuliRealReport
+import IPRADerivations.Foundations.GuardedChains
 
 /-!
 # The principal node test is a guarded floor on the stored source polynomial
@@ -143,7 +144,7 @@ def paidGuards (q J L S H j u : PTm n) : List (Fm PTm n) :=
 
 /-- The implication chain `g₁ ⟶ g₂ ⟶ … ⟶ φ`. -/
 def guarded (gs : List (Fm PTm n)) (φ : Fm PTm n) : Fm PTm n :=
-  gs.foldr (fun g ψ => Fm.imp g ψ) φ
+  Foundations.GuardedChains.guarded gs φ
 
 /-- The node test is literally the raw sample floor under the thirteen guards. -/
 theorem computed_power_node_eq (q J L S H j u : PTm n) :
@@ -152,30 +153,14 @@ theorem computed_power_node_eq (q J L S H j u : PTm n) :
   rfl
 
 /-- A derivation under a list of guards gives the implication chain. -/
-theorem guarded_of_context (φ : Fm PTm n) :
-    ∀ (gs Δ : List (Fm PTm n)), ((gs ++ Δ) ⊢[PRAAx] φ) → (Δ ⊢[PRAAx] guarded gs φ)
-  | [], _, h => h
-  | g :: gs, Δ, h =>
-    .impI (guarded_of_context φ gs (g :: Δ) (h.weaken (by
-      intro ψ hψ
-      simp only [List.cons_append, List.mem_append, List.mem_cons] at hψ ⊢
-      rcases hψ with hψ | hψ | hψ
-      · exact Or.inr (Or.inl hψ)
-      · exact Or.inl hψ
-      · exact Or.inr (Or.inr hψ))))
+theorem guarded_of_context (φ : Fm PTm n) (gs Δ : List (Fm PTm n))
+    (h : (gs ++ Δ) ⊢[PRAAx] φ) : Δ ⊢[PRAAx] guarded gs φ :=
+  Foundations.GuardedChains.of_context φ gs Δ h
 
 /-- The implication chain gives the derivation under the guards. -/
-theorem context_of_guarded (φ : Fm PTm n) :
-    ∀ (gs Δ : List (Fm PTm n)), (Δ ⊢[PRAAx] guarded gs φ) → ((gs ++ Δ) ⊢[PRAAx] φ)
-  | [], _, h => h
-  | g :: gs, Δ, h =>
-    (context_of_guarded φ gs (g :: Δ) (h.wk.impE Prf.hyp0)).weaken (by
-      intro ψ hψ
-      simp only [List.cons_append, List.mem_append, List.mem_cons] at hψ ⊢
-      rcases hψ with hψ | hψ | hψ
-      · exact Or.inr (Or.inl hψ)
-      · exact Or.inl hψ
-      · exact Or.inr (Or.inr hψ))
+theorem context_of_guarded (φ : Fm PTm n) (gs Δ : List (Fm PTm n))
+    (h : Δ ⊢[PRAAx] guarded gs φ) : (gs ++ Δ) ⊢[PRAAx] φ :=
+  Foundations.GuardedChains.to_context φ gs Δ h
 
 /-- **Node reduction.** At an eligible node, the source floor derived under the thirteen guards
 gives the node test of the principal report. -/

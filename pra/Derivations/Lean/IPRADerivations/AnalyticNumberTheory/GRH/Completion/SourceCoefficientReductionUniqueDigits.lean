@@ -48,7 +48,7 @@ open private selected_paired word_labels_range word_labels_layout eqb_pair_left 
   IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionSemiLowAddress
 
 open private countLabel count_term_at from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingKronecker
+  IPRADerivations.Foundations.KroneckerSubstitution
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

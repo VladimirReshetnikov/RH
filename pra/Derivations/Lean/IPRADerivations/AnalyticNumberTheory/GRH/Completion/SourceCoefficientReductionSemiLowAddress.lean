@@ -366,7 +366,7 @@ theorem address_digit (E R T m w k q a : PTm n) (paired : Γ ⊢[PRAAx] pairedPr
         (eqb_pair_left _ a (succ k))))
 
 open private countLabel count_term_at from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingKronecker
+  IPRADerivations.Foundations.KroneckerSubstitution
 
 private theorem absent_term (E R m w k a i : PTm n) (paired : Γ ⊢[PRAAx] pairedPrefix E R m)
     (hmk : Γ ⊢[PRAAx] le m (succ k)) (hi : Γ ⊢[PRAAx] lt i m) :
