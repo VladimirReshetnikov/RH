@@ -44,14 +44,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CutTransferFinal
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit)
 open OneSidedReportScaleTerms (reportJT reportLT)
 open CountedDiskPrincipalSplitChart (reportSplitStage)
 open PrincipalTaylorPrescribedAgreement (report_length_paid)
 open RHEndpointUnit (cutoff unitContext)
 open RHRootGuardCut (markedCut)
 open RHRootGuardExclusion (RootExclusion)
-open CutTransferCut (HighStageCut LowerAwayFromRoots pinnedStage)
+open CutTransferCut (HighStageCut LowerAwayFromRoots)
 open CutTransferCloseSize (gapExponent marginNumerator marginDenominator margin_fits stage_monotone)
 open CutTransferCloseEndpoint (gapDenominator gap_denominator_positive root_exclusion_of_high_cut
   marked_cut_of_high_cut rh_of_high_length)
@@ -73,7 +72,7 @@ theorem lower_at_length (n₀ y q L : PTm n)
     (gapExponent (reportLT n₀))
     (marginNumerator q (reportJT q y) (reportLT n₀) (reportSplitStage q (reportJT q y) L))
     hn₀ hq hy (le_trans (report_length_paid n₀ hn₀) hTL) (gap_denominator_positive _) hTL
-    (le_congr (by unfold gapDenominator; ipra_ring) (.eqRefl _) (le_refl _))
+    (by ipra_le! using [gapDenominator])
     (margin_fits n₀ y q _ hn₀ (stage_monotone q (reportJT q y) (reportLT n₀) L hTL))
 
 /-- **The root exclusion of the pinned stage from the cut of a higher stage alone.** -/
@@ -111,11 +110,10 @@ theorem rh_of_high_stage_cut (L₁ L₂ : PTm 1)
       (gapDenominator (reportLT cutoff))) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH := by
   have big : unitContext ⊢[PRAAx] le (num 100) cutoff := le_add_left (num 100) (var 0)
-  have big2 : unitContext ⊢[PRAAx] le (num 100) (two*cutoff) :=
-    le_trans big RHRootGuardEndpoint.cutoff_le_double
   exact rh_of_high_length L₁ L₂ hL₁ hL₂ exclN
     (lower_at_length cutoff cutoff one L₁ big (le_refl one) big hL₁) excl2N
-    (lower_at_length cutoff (two*cutoff) one L₂ big (le_refl one) big2 hL₂)
+    (lower_at_length cutoff (two*cutoff) one L₂ big (le_refl one)
+      (le_trans big RHRootGuardEndpoint.cutoff_le_double) hL₂)
 
 #print axioms lower_at_length
 #print axioms root_exclusion_of_high_stage_cut

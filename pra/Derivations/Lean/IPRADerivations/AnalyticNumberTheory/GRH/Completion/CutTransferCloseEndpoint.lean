@@ -60,7 +60,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CutTransferCloseEndpoint
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianRationalHorner (canonical evaluate)
 open GaussianRationalMetric (bounded)
 open GaussianRationalLowerBounds (lower)
@@ -76,12 +76,11 @@ open StageClosenessLater (stageCost)
 open RHEndpointUnit (cutoff unitContext)
 open RHRootGuardCut (markedCut)
 open RHRootGuardExclusion (RootExclusion cut_of_exclusion)
-open CutTransferCut (HighStageCut TablesClose LowerAwayFromRoots SizeRoom pinnedStage cut_transfer)
+open CutTransferCut (HighStageCut LowerAwayFromRoots pinnedStage cut_transfer)
 open CutTransferEndpoint (rh_of_high_stage_exclusion)
 open CutTransferCounted (counted_table_lower)
 open CutTransferCloseRoot (tables_close_at_root)
-open CutTransferCloseSize (gapExponent marginExponent marginNumerator marginDenominator size_room
-  margin_fits stage_monotone)
+open CutTransferCloseSize (gapExponent marginNumerator marginDenominator size_room margin_fits stage_monotone)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -90,13 +89,12 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 def gapDenominator (T : PTm n) : PTm n := num 8*unit (gapExponent T)
 
 /-- `1 ≤ 8·2^g`. -/
-theorem gap_denominator_positive (T : PTm n) : Γ ⊢[PRAAx] le one (gapDenominator T) :=
-  Common.one_le_mul _ _ (Common.one_le_succ (num 7)) (unit_positive _)
+theorem gap_denominator_positive (T : PTm n) : Γ ⊢[PRAAx] le one (gapDenominator T) := by
+  ipra_pos using [gapDenominator]
 
 /-- `1 ≤ 2^E·2^(2(k'+1))`. -/
 theorem margin_denominator_positive (q J T k' : PTm n) :
-    Γ ⊢[PRAAx] le one (marginDenominator q J T k') :=
-  Common.one_le_mul _ _ (unit_positive _) (unit_positive _)
+    Γ ⊢[PRAAx] le one (marginDenominator q J T k') := by ipra_pos using [marginDenominator]
 
 /-! ### One cutoff -/
 
@@ -112,7 +110,7 @@ theorem root_exclusion_of_high_cut (n₀ y q k' a G : PTm n)
     RootExclusion Γ n₀ y q :=
   cut_transfer n₀ y q k' a G (two*stageCost q (reportJT q y)) (unit (succ (pinnedStage n₀ y q)))
     (marginNumerator q (reportJT q y) (reportLT n₀) k')
-    (marginDenominator q (reportJT q y) (reportLT n₀) k') hn₀ hq hG (unit_positive _)
+    (marginDenominator q (reportJT q y) (reportLT n₀) k') hn₀ hq hG (by ipra_pos)
     (margin_denominator_positive _ _ _ _) excl (tables_close_at_root n₀ y q k' hn₀ hq hk) low
     (size_room n₀ y q k' hn₀ hq hk)
 
@@ -181,8 +179,8 @@ theorem rh_of_high_cut_and_lower_at (k₁ a₁ G₁ k₂ a₂ G₂ : PTm 1)
     (unit (succ (pinnedStage cutoff (two*cutoff) one)))
     (marginNumerator one (reportJT one (two*cutoff)) (reportLT cutoff) k₂)
     (marginDenominator one (reportJT one (two*cutoff)) (reportLT cutoff) k₂)
-    hG₁ (unit_positive _) (margin_denominator_positive _ _ _ _)
-    hG₂ (unit_positive _) (margin_denominator_positive _ _ _ _)
+    hG₁ (by ipra_pos) (margin_denominator_positive _ _ _ _)
+    hG₂ (by ipra_pos) (margin_denominator_positive _ _ _ _)
     exclN (tables_close_at_root cutoff cutoff one k₁ big (le_refl one) hk₁) lowN
     (size_room cutoff cutoff one k₁ big (le_refl one) hk₁)
     excl2N (tables_close_at_root cutoff (two*cutoff) one k₂ big (le_refl one) hk₂) low2N
