@@ -45,37 +45,32 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionUni
 open_ipra
 open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qadd qmul subst_qzero)
+open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qadd qmul)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qadd_congr qmul_congr qmul_zero_right)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum (termsEqual multiplyBody multiply_body_at)
 open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (zeroTerms sum_zero_of_terms)
 open LeanProofs.IPRA.Analysis.GaussianRationalFubini
-  (rowBody row_entry row rowSumBody row_sum_at rowFirst columnBody column_entry column columnSumBody
-    column_sum_at columnFirst)
-open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution
-  (exponentCoefficient subst_exponentCoefficient exponent_outside)
-open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
+  (rowBody row_entry row row_sum_at rowFirst columnBody column_entry column column_sum_at columnFirst)
+open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution (exponentCoefficient exponent_outside)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Probability.ProductPower (dg)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open SourceCoefficientReductionSemiColumn
-  (columnDerived columnData subst_columnData colourBody labelBody colour_body_at label_body_at shift_body_at)
+  (columnDerived columnData colourBody labelBody colour_body_at label_body_at shift_body_at)
 open SourceCoefficientReductionSemiDerivation
-  (raisingTerm raisingData subst_raisingData raisingBody raising_body_at raisingSum derivedRow subst_derivedRow
-    derived_row_coefficient)
-open SourceCoefficientReductionSemiEuler (digitScalar eulerCoefficient subst_eulerCoefficient)
+  (raisingTerm raisingData raisingBody raising_body_at raisingSum derivedRow derived_row_coefficient)
+open SourceCoefficientReductionSemiEuler (digitScalar eulerCoefficient)
 open SourceCoefficientReductionSignedScalar (signed)
 open SourceCoefficientReductionUniqueCommutatorSum
-open SourceCoefficientReductionUniqueDigitMoves (moveShift subst_moveShift)
+open SourceCoefficientReductionUniqueDigitMoves (moveShift)
 open SourceCoefficientReductionUniqueLowering
-open SourceCoefficientReductionUniqueMoveCells (shiftOf raiseTerm efCell feCell)
+open SourceCoefficientReductionUniqueMoveCells (shiftOf raiseTerm)
 open SourceCoefficientReductionUniqueWeight (colourDigits)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 local notation "shiftBody" => SourceCoefficientReductionSemiColumn.shiftBody
 
-ipra_subst columnDerived [subst_derivedRow, subst_columnData]
+ipra_subst columnDerived
 
 /-! ## Scalars in front of a finite sum -/
 
@@ -105,7 +100,7 @@ private theorem column_sum_read (t : PTm 3) (j M x : PTm n) :
 private theorem euler_congr (C N b : PTm n) {l l' e e' : PTm n} (hl : Γ ⊢[PRAAx] l ≐ l')
     (he : Γ ⊢[PRAAx] e ≐ e') : Γ ⊢[PRAAx] eulerCoefficient C N b l e ≐ eulerCoefficient C N b l' e' := by
   ipra_congr (eulerCoefficient (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-    with [.eqRefl C, .eqRefl N, .eqRefl b, hl, he] using [subst_eulerCoefficient]
+    with [.eqRefl C, .eqRefl N, .eqRefl b, hl, he]
 
 /-- The summand of the row `a` of the column-raising derivation, in explicit form. -/
 theorem raising_term_explicit (C N b Rc τ k x a : PTm n) :
@@ -122,13 +117,11 @@ def shiftsCovered (N L b k q : PTm n) : Fm PTm n :=
     le (Syn.shift N + moveShift (Syn.shift b) (pairT (var 0) (Syn.shift k)) (pairT (var 0) (succ (Syn.shift k))))
       (Syn.shift L))
 
-ipra_subst shiftsCovered [subst_up_shift', subst_lt, subst_le, PTm.subst_add, subst_moveShift, subst_pairT,
-  ConciseIPRA.PTm.subst_succ]
+ipra_subst shiftsCovered [subst_up_shift']
 
 theorem shifts_covered_at (N L b k q a : PTm n) (h : Γ ⊢[PRAAx] shiftsCovered N L b k q)
     (ha : Γ ⊢[PRAAx] lt a q) : Γ ⊢[PRAAx] le (N + shiftOf b k a) L := by
-  ipra_elim h at a with [ha] using [shiftsCovered, subst_le, PTm.subst_add, subst_moveShift, subst_pairT,
-    ConciseIPRA.PTm.subst_succ]
+  ipra_elim h at a with [ha] using [shiftsCovered]
 
 private theorem beyond (N s e : PTm n) (h : Γ ⊢[PRAAx] lt (N + s) e) : Γ ⊢[PRAAx] lt N (monus e s) := by
   have split := eq_add_of_le h
@@ -148,13 +141,12 @@ degree. -/
 theorem lowered_row_coefficient (C N L b Rc τ k q e : PTm n) (covered : Γ ⊢[PRAAx] shiftsCovered N L b k q) :
     Γ ⊢[PRAAx] exponentCoefficient (loweredRow C N L b Rc τ k q) L e ≐ loweringSum C N b Rc τ k q e := by
   refine .orE (lt_or_le L e) ?_ (lowered_row_inside C N L b Rc τ k q e Prf.hyp0)
-  have he : lt L e :: Γ ⊢[PRAAx] lt L e := Prf.hyp0
-  have covered' : lt L e :: Γ ⊢[PRAAx] shiftsCovered N L b k q := covered.wk
+  ipra_branch he with [covered]
   refine (exponent_outside _ _ _ he).eqTrans (sum_zero_of_terms loweringBody q _ ?_).eqSymm
   unfold zeroTerms
-  ipra_enter [ha] with [covered', he] using [subst_shiftsCovered, subst_lt, subst_loweringData]
+  ipra_enter [ha] with [covered, he]
   exact (lowering_body_at _ _ _ _ _ _ _ (var 0)).eqTrans
-    (outside_term _ _ _ _ _ _ _ _ _ (var 0) covered' he ha)
+    (outside_term _ _ _ _ _ _ _ _ _ (var 0) covered he ha)
 
 /-! ## The raising derivation of the lowered buffer -/
 
@@ -177,22 +169,15 @@ the cells of the row `a`. -/
 private theorem ef_row (a : PTm n) (covered : Γ ⊢[PRAAx] shiftsCovered N L b k q) :
     Γ ⊢[PRAAx] raisingTerm colourBody labelBody shiftBody (loweredRow Y N L b Rc τ k q) L b
         (columnData b Rc τ k) d a ≐ row efBody a q (loweringData Y N b Rc τ k d) := by
-  have terms : Γ ⊢[PRAAx] termsEqual (multiplyBody (multiplyBody loweringBody)) (rowBody efBody) q
-      (pairT (signed (eqb (entry Rc a) τ) zero)
-        (pairT (digitScalar b (pairT a (succ k)) (d + shiftOf b k a))
-          (loweringData Y N b Rc τ k (d + shiftOf b k a))))
-      (pairT a (loweringData Y N b Rc τ k d)) :=
-    .allI (.impI (by
-      simpa only [Syn.shift, subst_pairT, subst_loweringData, SourceCoefficientReductionSignedScalar.subst_signed,
-        subst_eqb, subst_entry, SourceCoefficientReductionSemiEuler.subst_digitScalar, PTm.subst_add,
-        subst_moveShift, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using
-        ef_row_term (Γ := lt (var 0) (Syn.shift q) :: Γ.map Fm.shift) (Syn.shift Y) (Syn.shift N) (Syn.shift b)
-          (Syn.shift Rc) (Syn.shift τ) (Syn.shift k) (Syn.shift d) (Syn.shift a) (var 0)))
-  exact (raising_term_explicit _ L b Rc τ k d a).eqTrans
+  refine (raising_term_explicit _ L b Rc τ k d a).eqTrans
     ((qmul_congr (.eqRefl _) (qmul_congr (.eqRefl _)
       (lowered_row_coefficient Y N L b Rc τ k q _ covered))).eqTrans
       ((scaled_sum loweringBody _ _ _ q).eqSymm.eqTrans
-        (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ terms)))
+        (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_)))
+  unfold termsEqual
+  ipra_enter [_ha']
+  rw [← GaussianRationalFubini.row_body_at]
+  exact ef_row_term _ _ _ _ _ _ _ _ (var 0)
 
 /-- The coefficient of degree `d` of the raising derivation applied to the lowered buffer is the
 double sum of the cells `efCell`. -/
@@ -201,8 +186,7 @@ theorem raising_sum_cells (covered : Γ ⊢[PRAAx] shiftsCovered N L b k q) :
         (columnData b Rc τ k) q d ≐ rowFirst efBody q q (loweringData Y N b Rc τ k d) := by
   refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
   unfold termsEqual
-  ipra_enter [ha] with [covered] using [subst_shiftsCovered, subst_raisingData, subst_loweredRow, subst_columnData,
-    subst_pairT, subst_loweringData]
+  ipra_enter [_ha] with [covered]
   exact (raising_body_at colourBody labelBody shiftBody _ _ _ _ _ (var 0)).eqTrans
     ((ef_row _ _ _ _ _ _ _ _ _ (var 0) covered).eqTrans (row_sum_read efBody (var 0) _ _).eqSymm)
 
@@ -225,23 +209,14 @@ the cells of the row `a'`. -/
 private theorem fe_column (a' : PTm n) :
     Γ ⊢[PRAAx] loweringTerm (columnDerived Y N b Rc τ k q) N b Rc τ k d a' ≐
       column feBody a' q (loweringData Y N b Rc τ k d) := by
-  have terms : Γ ⊢[PRAAx] termsEqual (multiplyBody (multiplyBody (raisingBody colourBody labelBody shiftBody)))
-      (columnBody feBody) q
-      (pairT (signed (loweringBit b Rc τ k d a') zero)
-        (pairT (digitScalar b (pairT a' k) (monus d (shiftOf b k a')))
-          (raisingData Y N b (columnData b Rc τ k) (monus d (shiftOf b k a')))))
-      (pairT a' (loweringData Y N b Rc τ k d)) :=
-    .allI (.impI (by
-      simpa only [Syn.shift, subst_pairT, subst_loweringData, subst_raisingData, subst_columnData,
-        SourceCoefficientReductionSignedScalar.subst_signed, subst_loweringBit,
-        SourceCoefficientReductionSemiEuler.subst_digitScalar, PTm.subst_monus, subst_moveShift,
-        ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using
-        fe_column_term (Γ := lt (var 0) (Syn.shift q) :: Γ.map Fm.shift) (Syn.shift Y) (Syn.shift N) (Syn.shift b)
-          (Syn.shift Rc) (Syn.shift τ) (Syn.shift k) (Syn.shift d) (Syn.shift a') (var 0)))
-  exact (qmul_congr (.eqRefl _) (qmul_congr (.eqRefl _)
+  refine (qmul_congr (.eqRefl _) (qmul_congr (.eqRefl _)
       (derived_row_coefficient colourBody labelBody shiftBody Y N b (columnData b Rc τ k) q _))).eqTrans
     ((scaled_sum (raisingBody colourBody labelBody shiftBody) _ _ _ q).eqSymm.eqTrans
-      (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ terms))
+      (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_))
+  unfold termsEqual
+  ipra_enter [_ha]
+  rw [← GaussianRationalFubini.column_body_at]
+  exact fe_column_term _ _ _ _ _ _ _ _ (var 0)
 
 /-- The coefficient of degree `d` of the lowering operator applied to the raised buffer is the
 double sum of the cells `feCell`. -/
@@ -250,7 +225,7 @@ theorem lowering_sum_cells :
       columnFirst feBody q q (loweringData Y N b Rc τ k d) := by
   refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
   unfold termsEqual
-  ipra_enter [ha] using [subst_loweringData, subst_columnDerived, subst_pairT]
+  ipra_enter [_ha]
   exact (lowering_body_at _ _ _ _ _ _ _ (var 0)).eqTrans
     ((fe_column _ _ _ _ _ _ _ _ (var 0)).eqTrans (column_sum_read feBody (var 0) _ _).eqSymm)
 

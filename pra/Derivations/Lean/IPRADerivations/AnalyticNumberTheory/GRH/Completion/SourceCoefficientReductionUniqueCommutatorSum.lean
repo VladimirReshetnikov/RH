@@ -39,7 +39,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionUni
 open_ipra
 open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qadd qmul subst_qzero canonical qmul_canonical)
+open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qadd qmul canonical qmul_canonical)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision
   (qone qadd_congr qmul_congr qmul_zero_left qmul_zero_right)
 open LeanProofs.IPRA.Analysis.GaussianRationalPowerAlgebra (qmul_commutative)
@@ -49,20 +49,17 @@ open LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum (termsEqual multiplyBody
 open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (sum_delta_canonical)
 open LeanProofs.IPRA.Analysis.GaussianRationalFubini
   (rowBody row_entry row rowSumBody row_sum_at rowFirst columnFirst)
-open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution
-  (exponentCoefficient subst_exponentCoefficient exponent_outside)
+open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution (exponentCoefficient exponent_outside)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Probability.ProductPower (dg)
 open SourceCoefficientReductionSemiEuler (sum_pair_add leftData rightData left_data_at right_data_at)
 open SourceCoefficientReductionSemiMinor (constBody const_body_at)
-open SourceCoefficientReductionSignedScalar (signed subst_signed signed_congr_parts signed_zero signed_sum)
+open SourceCoefficientReductionSignedScalar (signed signed_congr_parts signed_zero signed_sum)
 open SourceCoefficientReductionUniqueDiagonalCell (diagonal_cells)
-open SourceCoefficientReductionUniqueLowering (loweringData subst_loweringData)
-open SourceCoefficientReductionUniqueMoveCells
-  (shiftOf raiseTerm efCell subst_efCell feCell subst_feCell cells_commute)
-open SourceCoefficientReductionUniqueWeight
-  (digitTerm subst_digitTerm digitData subst_digitData digitBody digit_body_at colourDigits)
+open SourceCoefficientReductionUniqueLowering (loweringData)
+open SourceCoefficientReductionUniqueMoveCells (efCell feCell cells_commute)
+open SourceCoefficientReductionUniqueWeight (digitTerm digitData digitBody digit_body_at colourDigits)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -87,14 +84,14 @@ theorem ef_cell_congr {Y Y' N N' b b' Rc Rc' τ τ' k k' d d' a a₁ a' a₂ : P
     (hk : Γ ⊢[PRAAx] k ≐ k') (hd : Γ ⊢[PRAAx] d ≐ d') (ha : Γ ⊢[PRAAx] a ≐ a₁) (ha' : Γ ⊢[PRAAx] a' ≐ a₂) :
     Γ ⊢[PRAAx] efCell Y N b Rc τ k d a a' ≐ efCell Y' N' b' Rc' τ' k' d' a₁ a₂ := by
   ipra_congr (efCell (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) (var 8) : PTm 9)
-    with [hY, hN, hb, hR, hτ, hk, hd, ha, ha'] using [subst_efCell]
+    with [hY, hN, hb, hR, hτ, hk, hd, ha, ha']
 
 theorem fe_cell_congr {Y Y' N N' b b' Rc Rc' τ τ' k k' d d' a a₁ a' a₂ : PTm n} (hY : Γ ⊢[PRAAx] Y ≐ Y')
     (hN : Γ ⊢[PRAAx] N ≐ N') (hb : Γ ⊢[PRAAx] b ≐ b') (hR : Γ ⊢[PRAAx] Rc ≐ Rc') (hτ : Γ ⊢[PRAAx] τ ≐ τ')
     (hk : Γ ⊢[PRAAx] k ≐ k') (hd : Γ ⊢[PRAAx] d ≐ d') (ha' : Γ ⊢[PRAAx] a' ≐ a₂) (ha : Γ ⊢[PRAAx] a ≐ a₁) :
     Γ ⊢[PRAAx] feCell Y N b Rc τ k d a' a ≐ feCell Y' N' b' Rc' τ' k' d' a₂ a₁ := by
   ipra_congr (feCell (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) (var 8) : PTm 9)
-    with [hY, hN, hb, hR, hτ, hk, hd, ha', ha] using [subst_feCell]
+    with [hY, hN, hb, hR, hτ, hk, hd, ha', ha]
 
 /-- The cell program of `E (F Y)`: the first index is the row `a` of the raising derivation, the
 second index is the row `a'` of the lowering operator. -/
@@ -110,19 +107,15 @@ def feBody : PTm 3 :=
 
 theorem ef_body_at (Y N b Rc τ k d a a' : PTm n) :
     Γ ⊢[PRAAx] inst3 efBody a a' (loweringData Y N b Rc τ k d) ≐ efCell Y N b Rc τ k d a a' := by
-  simp only [efBody, inst3, subst_efCell, subst_fields, Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-  exact ef_cell_congr (field_at Y N b Rc τ k d 0) (field_at Y N b Rc τ k d 1) (field_at Y N b Rc τ k d 2)
-    (field_at Y N b Rc τ k d 3) (field_at Y N b Rc τ k d 4) (field_at Y N b Rc τ k d 5)
-    (field_at Y N b Rc τ k d 6) (.eqRefl a) (.eqRefl a')
+  simp [efBody, inst3]
+  have f (j : Fin 7) := field_at (Γ := Γ) Y N b Rc τ k d j
+  exact ef_cell_congr (f 0) (f 1) (f 2) (f 3) (f 4) (f 5) (f 6) (.eqRefl a) (.eqRefl a')
 
 theorem fe_body_at (Y N b Rc τ k d a a' : PTm n) :
     Γ ⊢[PRAAx] inst3 feBody a a' (loweringData Y N b Rc τ k d) ≐ feCell Y N b Rc τ k d a' a := by
-  simp only [feBody, inst3, subst_feCell, subst_fields, Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-  exact fe_cell_congr (field_at Y N b Rc τ k d 0) (field_at Y N b Rc τ k d 1) (field_at Y N b Rc τ k d 2)
-    (field_at Y N b Rc τ k d 3) (field_at Y N b Rc τ k d 4) (field_at Y N b Rc τ k d 5)
-    (field_at Y N b Rc τ k d 6) (.eqRefl a') (.eqRefl a)
+  simp [feBody, inst3]
+  have f (j : Fin 7) := field_at (Γ := Γ) Y N b Rc τ k d j
+  exact fe_cell_congr (f 0) (f 1) (f 2) (f 3) (f 4) (f 5) (f 6) (.eqRefl a') (.eqRefl a)
 
 /-! ## The bound on the support -/
 
@@ -140,16 +133,13 @@ def supportFree (Y N b Rc τ k q : PTm n) : Fm PTm n :=
     neg (exponentCoefficient (Syn.shift Y) (Syn.shift N) (var 0) ≐ qzero) ⟶
     rowsFree (Syn.shift b) (Syn.shift Rc) (Syn.shift τ) (Syn.shift k) (Syn.shift q) (var 0))
 
-ipra_subst rowsFree [subst_up_shift', subst_lt, subst_entry, dg, pw, subst_ap2, subst_pairT,
-  ConciseIPRA.PTm.subst_succ]
-ipra_subst supportFree [subst_up_shift', subst_lt, subst_neg, subst_exponentCoefficient, subst_qzero,
-  subst_rowsFree, ConciseIPRA.PTm.subst_succ]
+ipra_subst rowsFree [subst_up_shift']
+ipra_subst supportFree [subst_up_shift']
 
 theorem rows_free_at (b Rc τ k q e r : PTm n) (h : Γ ⊢[PRAAx] rowsFree b Rc τ k q e)
     (hr : Γ ⊢[PRAAx] lt r q) (hc : Γ ⊢[PRAAx] entry Rc r ≐ τ) :
     Γ ⊢[PRAAx] lt (succ (dg b (pairT r k) e)) b ⋏ lt (succ (dg b (pairT r (succ k)) e)) b := by
-  ipra_elim h at r with [hr, hc] using [rowsFree, subst_lt, subst_entry, dg, pw, subst_ap2, subst_pairT,
-    ConciseIPRA.PTm.subst_succ]
+  ipra_elim h at r with [hr, hc] using [rowsFree]
 
 /-- Read the bound at a degree with a nonzero coefficient, for a row of the colour `τ`. -/
 theorem support_free_at (Y N b Rc τ k q e r : PTm n) (h : Γ ⊢[PRAAx] supportFree Y N b Rc τ k q)
@@ -159,9 +149,7 @@ theorem support_free_at (Y N b Rc τ k q e r : PTm n) (h : Γ ⊢[PRAAx] support
   have he : Γ ⊢[PRAAx] lt e (succ N) :=
     .orE (lt_or_le N e) (.botE _ (.impE hx.wk (exponent_outside Y N e Prf.hyp0)))
       (Order.lt_succ_of_le Prf.hyp0)
-  have rows : Γ ⊢[PRAAx] rowsFree b Rc τ k q e := by
-    ipra_elim h at e with [he, hx] using [supportFree, subst_neg, subst_exponentCoefficient, subst_qzero,
-      subst_rowsFree, ConciseIPRA.PTm.subst_succ]
+  have rows : Γ ⊢[PRAAx] rowsFree b Rc τ k q e := by ipra_elim h at e with [he, hx] using [supportFree]
   exact rows_free_at b Rc τ k q e r rows hr hc
 
 /-! ## One pair of rows -/
@@ -171,8 +159,7 @@ times the coefficient of `Y` at `d`. -/
 def weightCell (Y N b Rc τ k d a : PTm n) : PTm n :=
   qmul (signed (digitTerm b Rc τ k d a) zero) (exponentCoefficient Y N d)
 
-ipra_subst weightCell [GaussianRationalHorner.subst_qmul, subst_signed, subst_digitTerm,
-  subst_exponentCoefficient, ConciseIPRA.PTm.subst_zero]
+ipra_subst weightCell
 
 theorem weight_cell_canonical (Y N b Rc τ k d a : PTm n) : Γ ⊢[PRAAx] canonical (weightCell Y N b Rc τ k d a) :=
   qmul_canonical _ _
@@ -213,13 +200,12 @@ theorem cell_pair (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (free : Γ ⊢[PRAAx]
     Γ ⊢[PRAAx] qadd (efCell Y N b Rc τ k d a a') (qmul (delta a a') (weightCell Y N b Rc τ (succ k) d a)) ≐
       qadd (feCell Y N b Rc τ k d a' a) (qmul (delta a a') (weightCell Y N b Rc τ k d a)) := by
   refine .orE (eq_or_ne a a') ?_ ?_
-  · have h : (a ≐ a') :: Γ ⊢[PRAAx] a ≐ a' := Prf.hyp0
+  · ipra_branch h with [hb, free, ha]
     have unit (X : PTm n) (hX : (a ≐ a') :: Γ ⊢[PRAAx] canonical X) :
         (a ≐ a') :: Γ ⊢[PRAAx] qmul (delta a a') X ≐ X :=
       (qmul_congr (delta_equal a a' h) (.eqRefl X)).eqTrans (one_left X hX)
-    have hb' : (a ≐ a') :: Γ ⊢[PRAAx] b ≐ succ (pred b) := hb.wk
-    have diagonal := diagonal_cells Y N b Rc τ k d a hb'
-      (.impI (.impI (support_free_at Y N b Rc τ k q d a free.wk.wk.wk ha.wk.wk.wk Prf.hyp1 Prf.hyp0)))
+    have diagonal := diagonal_cells Y N b Rc τ k d a hb
+      (.impI (.impI (support_free_at Y N b Rc τ k q d a free.wk.wk ha.wk.wk Prf.hyp1 Prf.hyp0)))
     exact (qadd_congr
         (ef_cell_congr (.eqRefl Y) (.eqRefl N) (.eqRefl b) (.eqRefl Rc) (.eqRefl τ) (.eqRefl k) (.eqRefl d)
           (.eqRefl a) h.eqSymm)
@@ -229,10 +215,10 @@ theorem cell_pair (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (free : Γ ⊢[PRAAx]
           (fe_cell_congr (.eqRefl Y) (.eqRefl N) (.eqRefl b) (.eqRefl Rc) (.eqRefl τ) (.eqRefl k) (.eqRefl d)
             h.eqSymm (.eqRefl a))
           (unit _ (weight_cell_canonical Y N b Rc τ k d a))).eqSymm)
-  · have hne : neg (a ≐ a') :: Γ ⊢[PRAAx] neg (a ≐ a') := Prf.hyp0
+  · ipra_branch hne with [hb, free, ha]
     have none (X : PTm n) : neg (a ≐ a') :: Γ ⊢[PRAAx] qmul (delta a a') X ≐ qzero :=
       (qmul_congr (delta_unequal a a' hne) (.eqRefl X)).eqTrans (qmul_zero_left X)
-    exact qadd_congr (off_diagonal Y N b Rc τ k q d a a' hb.wk free.wk ha.wk hne)
+    exact qadd_congr (off_diagonal Y N b Rc τ k q d a a' hb free ha hne)
       ((none _).eqTrans (none _).eqSymm)
 
 end Pair
@@ -285,8 +271,7 @@ theorem row_pair (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (free : Γ ⊢[PRAAx] 
       (pairT (pairT a (loweringData Y N b Rc τ k d)) (pairT a (weightCell Y N b Rc τ (succ k) d a)))
       (pairT (pairT a (loweringData Y N b Rc τ k d)) (pairT a (weightCell Y N b Rc τ k d a))) := by
     unfold termsEqual
-    ipra_enter [ha'] with [hb, free, ha] using [subst_supportFree, subst_lt, subst_pairT, subst_loweringData,
-      subst_weightCell, ConciseIPRA.PTm.subst_succ, PTm.subst_pred]
+    ipra_enter [_ha'] with [hb, free, ha]
     exact (ef_combined_at _ _ _ _ _ _ _ _ (var 0) _).eqTrans
       ((cell_pair _ _ _ _ _ _ _ _ _ (var 0) hb free ha).eqTrans (fe_combined_at _ _ _ _ _ _ _ _ (var 0) _).eqSymm)
   have left := sum_pair_add (Γ := Γ) (rowBody efBody) (deltaBody constBody) q
@@ -307,7 +292,7 @@ end Row
 def scalarBody : PTm 2 := signed digitBody zero
 
 theorem scalar_body_at (x a : PTm n) : inst2 scalarBody a x = signed (inst2 digitBody a x) zero := by
-  simp only [scalarBody, inst2, subst_signed, ConciseIPRA.PTm.subst_zero]
+  simp [scalarBody, inst2]
 
 section Weight
 
@@ -333,8 +318,7 @@ theorem weight_sum :
     exact signed_congr_parts (.eqRefl _) (by simp [inst2]; exact .eqRefl _)
   have none : Γ ⊢[PRAAx] ap2 (sumF (zero : PTm 2)) q (digitData b Rc τ k d) ≐ zero := by
     refine sum_zero_of_bounded _ _ _ (.allI (.impI ?_))
-    simp [inst2]
-    exact .eqRefl _
+    simp [inst2]; exact .eqRefl _
   exact (GaussianRationalFiniteSum.sum_multiply scalarBody _ q _).eqTrans
     ((qmul_commutative _ _).eqTrans
       (qmul_congr (codes.eqTrans (signed_congr_parts (.eqRefl _) none)) (.eqRefl _)))
@@ -355,8 +339,8 @@ private theorem ef_total_at (a : PTm n) :
         (inst2 (rightData (multiplyBody scalarBody)) a
           (pairT (pairT q (loweringData Y N b Rc τ k d))
             (pairT (exponentCoefficient Y N d) (digitData b Rc τ (succ k) d)))) ≐
-      qadd (row efBody a q (loweringData Y N b Rc τ k d)) (weightCell Y N b Rc τ (succ k) d a) := by
-  exact qadd_congr ((left_data_at (rowSumBody efBody) _ _ a).eqTrans (row_sum_at efBody a q _))
+      qadd (row efBody a q (loweringData Y N b Rc τ k d)) (weightCell Y N b Rc τ (succ k) d a) :=
+  qadd_congr ((left_data_at (rowSumBody efBody) _ _ a).eqTrans (row_sum_at efBody a q _))
     ((right_data_at (multiplyBody scalarBody) _ _ a).eqTrans (weight_term Y N b Rc τ (succ k) d a))
 
 private theorem fe_total_at (a : PTm n) :
@@ -367,8 +351,8 @@ private theorem fe_total_at (a : PTm n) :
         (inst2 (rightData (multiplyBody scalarBody)) a
           (pairT (pairT q (loweringData Y N b Rc τ k d))
             (pairT (exponentCoefficient Y N d) (digitData b Rc τ k d)))) ≐
-      qadd (row feBody a q (loweringData Y N b Rc τ k d)) (weightCell Y N b Rc τ k d a) := by
-  exact qadd_congr ((left_data_at (rowSumBody feBody) _ _ a).eqTrans (row_sum_at feBody a q _))
+      qadd (row feBody a q (loweringData Y N b Rc τ k d)) (weightCell Y N b Rc τ k d a) :=
+  qadd_congr ((left_data_at (rowSumBody feBody) _ _ a).eqTrans (row_sum_at feBody a q _))
     ((right_data_at (multiplyBody scalarBody) _ _ a).eqTrans (weight_term Y N b Rc τ k d a))
 
 /-- The commutator identity for the double sums of the cells, at the degree `d`:
@@ -387,8 +371,7 @@ theorem commutator_sum (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (free : Γ ⊢[P
       (pairT (pairT q (loweringData Y N b Rc τ k d))
         (pairT (exponentCoefficient Y N d) (digitData b Rc τ k d))) := by
     unfold termsEqual
-    ipra_enter [ha] with [hb, free] using [subst_supportFree, subst_lt, subst_pairT, subst_loweringData,
-      subst_digitData, subst_exponentCoefficient, ConciseIPRA.PTm.subst_succ, PTm.subst_pred]
+    ipra_enter [ha] with [hb, free]
     exact (ef_total_at _ _ _ _ _ _ _ _ (var 0)).eqTrans
       ((row_pair _ _ _ _ _ _ _ _ (var 0) hb free ha).eqTrans (fe_total_at _ _ _ _ _ _ _ _ (var 0)).eqSymm)
   have left := sum_pair_add (Γ := Γ) (rowSumBody efBody) (multiplyBody scalarBody) q

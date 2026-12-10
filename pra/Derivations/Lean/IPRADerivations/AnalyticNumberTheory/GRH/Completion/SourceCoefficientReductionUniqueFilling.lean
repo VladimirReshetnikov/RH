@@ -41,26 +41,26 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionUni
 open_ipra
 open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qmul subst_qzero)
+open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left qmul_zero_right)
 open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution
-  (exponentCoefficient subst_exponentCoefficient exponent_inside exponent_outside data subst_data)
-open LeanProofs.IPRA.Analysis.GaussianRationalDegreeConvolution (degreeTerm degreeConvolution)
+  (exponentCoefficient exponent_inside exponent_outside data)
+open LeanProofs.IPRA.Analysis.GaussianRationalDegreeConvolution (degreeTerm)
 open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (zeroTerms sum_zero_of_terms)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 open LeanProofs.IPRA.Foundations.BoundedSyntaxInduction (induction_of_formula)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open SourceCoefficientReductionPivotConvolution (filling_coefficient_convolution)
-open SourceCoefficientReductionPivotPrefix (columnMinor subst_columnMinor columnDegree subst_columnDegree)
+open SourceCoefficientReductionPivotPrefix (columnMinor columnDegree)
 open SourceCoefficientReductionSemiFillingSplits
-  (colouredFilling subst_colouredFilling coloured_column_at heightSum subst_heightSum column_height_le)
+  (colouredFilling coloured_column_at heightSum column_height_le)
 open SourceCoefficientReductionUniqueDigits (split_digit_at)
 open SourceCoefficientReductionUniqueWeight
-  (colourDigits subst_colourDigits colour_digits_congr colour_digits_zero colour_digits_add digitsSplit
-    minor_weight weightPrefix subst_weightPrefix weight_prefix_zero weight_prefix_succ)
+  (colourDigits colour_digits_congr colour_digits_zero colour_digits_add digitsSplit
+    minor_weight weightPrefix weight_prefix_zero weight_prefix_succ)
 open TerminalFillingPolynomialProduct
-  (fillingPolynomial subst_fillingPolynomial fillingHorizon subst_fillingHorizon empty_filling_supported_degree)
+  (fillingPolynomial fillingHorizon empty_filling_supported_degree)
 
 open private degreeBody degree_body_at term_inside term_after from
   IPRADerivations.Analysis.Polynomials.Products.Convolution.GaussianRationalDegreeConvolution
@@ -76,8 +76,7 @@ def weightedBelow (X N Hb b Rc τ k q w : PTm n) : Fm PTm n :=
     neg (exponentCoefficient (Syn.shift X) (Syn.shift N) (var 0) ≐ qzero) ⟶
     colourDigits (Syn.shift b) (Syn.shift Rc) (Syn.shift τ) (Syn.shift k) (Syn.shift q) (var 0) ≐ Syn.shift w)
 
-ipra_subst weightedBelow [subst_up_shift', subst_lt, subst_neg, subst_exponentCoefficient, subst_qzero,
-  subst_colourDigits]
+ipra_subst weightedBelow [subst_up_shift']
 
 /-- Read the weight condition at a degree with a nonzero coefficient. -/
 theorem weighted_at (X N b Rc τ k q w e : PTm n) (h : Γ ⊢[PRAAx] weightedBelow X N (succ N) b Rc τ k q w)
@@ -86,8 +85,7 @@ theorem weighted_at (X N b Rc τ k q w e : PTm n) (h : Γ ⊢[PRAAx] weightedBel
   have he : Γ ⊢[PRAAx] lt e (succ N) :=
     .orE (lt_or_le N e) (.botE _ (.impE hx.wk (exponent_outside X N e Prf.hyp0)))
       (Order.lt_succ_of_le Prf.hyp0)
-  ipra_elim h at e with [he, hx] using [weightedBelow, subst_neg, subst_exponentCoefficient, subst_qzero,
-    subst_colourDigits, ConciseIPRA.PTm.subst_succ]
+  ipra_elim h at e with [he, hx] using [weightedBelow]
 
 /-! ## The step -/
 
@@ -110,10 +108,7 @@ private theorem split_weight (i : PTm n) (layout : Γ ⊢[PRAAx] colouredFilling
   have col := coloured_column_at F Rw Rc κs q D d layout hd
   have split : Γ ⊢[PRAAx] digitsSplit (succ T) k q x i (monus x i) := by
     unfold digitsSplit
-    ipra_enter [ha] with [layout, heights, hd, hi, hP, hQ] using [subst_colouredFilling, subst_heightSum,
-      subst_le, subst_lt, subst_neg, subst_exponentCoefficient, subst_qzero, subst_fillingPolynomial,
-      subst_fillingHorizon, subst_columnMinor, subst_columnDegree, subst_entry, ConciseIPRA.PTm.subst_succ,
-      PTm.subst_monus]
+    ipra_enter [ha] with [layout, heights, hd, hi, hP, hQ]
     exact split_digit_at _ _ _ _ _ _ _ _ _ (var 0) _ _ layout heights hd ha hi hP hQ
   have first := weighted_at _ _ _ _ _ _ _ _ i ih hP
   have second := minor_weight (fstT (entry F d)) (entry Rw d) T (sndT (entry F d)) Rc τ (entry κs d) k q
@@ -132,20 +127,19 @@ private theorem term_zero (i : PTm n) (layout : Γ ⊢[PRAAx] colouredFilling F 
     Γ ⊢[PRAAx] degreeTerm (fillingPolynomial F (succ T) d) (columnMinor (entry F d) (succ T))
       (fillingHorizon F (succ T) d) (columnDegree (entry F d) (succ T)) x i ≐ qzero := by
   refine .orE (lt_or_le x i) (term_after _ _ _ _ x i Prf.hyp0) ?_
-  have he : le i x :: Γ ⊢[PRAAx] le i x := Prf.hyp0
+  ipra_branch he with [layout, heights, hd, ih, hne, hi]
   have factor := (term_inside (fillingPolynomial F (succ T) d) (columnMinor (entry F d) (succ T))
       (fillingHorizon F (succ T) d) (columnDegree (entry F d) (succ T)) x i he).eqTrans
-    (qmul_congr (exponent_inside (fillingPolynomial F (succ T) d) (fillingHorizon F (succ T) d) i hi.wk).eqSymm
+    (qmul_congr (exponent_inside (fillingPolynomial F (succ T) d) (fillingHorizon F (succ T) d) i hi).eqSymm
       (.eqRefl _))
-  refine .orE (eq_or_ne (exponentCoefficient (fillingPolynomial F (succ T) d) (fillingHorizon F (succ T) d) i)
-    qzero) ?_ ?_
-  · exact factor.wk.eqTrans ((qmul_congr Prf.hyp0 (.eqRefl _)).eqTrans (qmul_zero_left _))
-  · refine .orE (eq_or_ne (exponentCoefficient (columnMinor (entry F d) (succ T))
-      (columnDegree (entry F d) (succ T)) (monus x i)) qzero) ?_ ?_
-    · exact factor.wk.wk.eqTrans ((qmul_congr (.eqRefl _) Prf.hyp0).eqTrans (qmul_zero_right _))
-    · exact .botE _ (.impE hne.wk.wk.wk
-        (split_weight F Rw Rc κs q D T τ k d x i layout.wk.wk.wk heights.wk.wk.wk hd.wk.wk.wk ih.wk.wk.wk
-          he.wk.wk Prf.hyp1 Prf.hyp0))
+  refine .orE (eq_or_ne (exponentCoefficient (fillingPolynomial F (succ T) d) (fillingHorizon F (succ T) d) i) qzero)
+    (factor.wk.eqTrans ((qmul_congr Prf.hyp0 (.eqRefl _)).eqTrans (qmul_zero_left _))) ?_
+  ipra_branch hP with [layout, heights, hd, ih, hne, he, factor]
+  refine .orE (eq_or_ne (exponentCoefficient (columnMinor (entry F d) (succ T))
+      (columnDegree (entry F d) (succ T)) (monus x i)) qzero)
+    (factor.wk.eqTrans ((qmul_congr (.eqRefl _) Prf.hyp0).eqTrans (qmul_zero_right _))) ?_
+  exact .botE _ (.impE hne.wk (split_weight _ _ _ _ _ _ _ _ _ _ _ i
+    layout.wk heights.wk hd.wk ih.wk he.wk hP.wk Prf.hyp0))
 
 /-- The coefficient of the longer prefix at a degree whose multiplicity is not its weight is
 zero. -/
@@ -161,10 +155,7 @@ private theorem coefficient_zero (layout : Γ ⊢[PRAAx] colouredFilling F Rw Rc
       (data (fillingPolynomial F (succ T) d) (columnMinor (entry F d) (succ T)) (fillingHorizon F (succ T) d)
         (columnDegree (entry F d) (succ T)) x) ?_)
   unfold zeroTerms
-  ipra_enter [hi] with [layout, heights, hd, ih, hne] using [subst_colouredFilling, subst_heightSum, subst_le,
-    subst_lt, subst_neg, subst_weightedBelow, subst_colourDigits, subst_weightPrefix, subst_data,
-    subst_fillingPolynomial, subst_fillingHorizon, subst_columnMinor, subst_columnDegree, subst_entry,
-    ConciseIPRA.PTm.subst_succ]
+  ipra_enter [hi] with [layout, heights, hd, ih, hne]
   exact (degree_body_at _ _ _ _ _ (var 0)).eqTrans
     (term_zero _ _ _ _ _ _ _ _ _ _ _ (var 0) layout heights hd ih hne (Order.le_of_lt_succ hi))
 
@@ -191,8 +182,7 @@ def weightInvariant (F T Rc κs τ k q D d : PTm n) : Fm PTm n :=
     weightedBelow (fillingPolynomial F (succ T) d) (fillingHorizon F (succ T) d)
       (succ (fillingHorizon F (succ T) d)) (succ T) Rc τ k q (weightPrefix F κs τ k d)
 
-ipra_subst weightInvariant [subst_le, subst_weightedBelow, subst_fillingPolynomial, subst_fillingHorizon,
-  subst_weightPrefix, ConciseIPRA.PTm.subst_succ]
+ipra_subst weightInvariant
 
 private def invariantSyntax (F T Rc κs τ k q D d : PTm n) : BFm n :=
   .imp (.le d D)
@@ -203,16 +193,10 @@ private def invariantSyntax (F T Rc κs τ k q D d : PTm n) : BFm n :=
         (.eq (colourDigits (Syn.shift (succ T)) (Syn.shift Rc) (Syn.shift τ) (Syn.shift k) (Syn.shift q) (var 0))
           (Syn.shift (weightPrefix F κs τ k d)))))
 
-private theorem invariant_formula (F T Rc κs τ k q D d : PTm n) :
-    formula (invariantSyntax F T Rc κs τ k q D d) = weightInvariant F T Rc κs τ k q D d := rfl
-
 private theorem base_invariant (F T Rc κs τ k q D : PTm n) :
     Γ ⊢[PRAAx] weightInvariant F T Rc κs τ k q D zero := by
   unfold weightInvariant weightedBelow
-  refine .impI ?_
-  ipra_enter [he, hx] using [subst_neg, subst_exponentCoefficient, subst_qzero, subst_colourDigits,
-    subst_weightPrefix, subst_fillingPolynomial, subst_fillingHorizon, ConciseIPRA.PTm.subst_succ,
-    ConciseIPRA.PTm.subst_zero]
+  ipra_enter [_hd, _he, hx]
   exact (colour_digits_congr _ _ _ _ _ (empty_filling_supported_degree _ _ (var 0) hx)).eqTrans
     ((colour_digits_zero _ _ _ _ _).eqTrans (weight_prefix_zero _ _ _ _).eqSymm)
 
@@ -220,43 +204,26 @@ private theorem next_invariant (F Rw Rc κs q D T τ k d : PTm n)
     (layout : Γ ⊢[PRAAx] colouredFilling F Rw Rc κs q D) (heights : Γ ⊢[PRAAx] le (heightSum F D) T)
     (ih : Γ ⊢[PRAAx] weightInvariant F T Rc κs τ k q D d) :
     Γ ⊢[PRAAx] weightInvariant F T Rc κs τ k q D (succ d) := by
-  unfold weightInvariant
-  refine .impI ?_
-  have hd : le (succ d) D :: Γ ⊢[PRAAx] lt d D := Prf.hyp0
-  have prev : le (succ d) D :: Γ ⊢[PRAAx] weightedBelow (fillingPolynomial F (succ T) d)
-      (fillingHorizon F (succ T) d) (succ (fillingHorizon F (succ T) d)) (succ T) Rc τ k q
-      (weightPrefix F κs τ k d) := Prf.impE ih.wk (le_of_lt hd)
-  have layout' : le (succ d) D :: Γ ⊢[PRAAx] colouredFilling F Rw Rc κs q D := layout.wk
-  have heights' : le (succ d) D :: Γ ⊢[PRAAx] le (heightSum F D) T := heights.wk
-  unfold weightedBelow
-  ipra_enter [he, hx] with [layout', heights', hd, prev] using [subst_colouredFilling, subst_heightSum, subst_le,
-    subst_lt, subst_neg, subst_weightedBelow, subst_exponentCoefficient, subst_qzero, subst_colourDigits,
-    subst_weightPrefix, subst_fillingPolynomial, subst_fillingHorizon, ConciseIPRA.PTm.subst_succ]
-  exact step_at _ _ _ _ _ _ _ _ _ _ (var 0) layout' heights' hd prev hx
+  unfold weightInvariant weightedBelow
+  ipra_enter [hd, _he, hx] with [layout, heights, ih]
+  exact step_at _ _ _ _ _ _ _ _ _ _ (var 0) layout heights hd (Prf.impE ih (le_of_lt hd)) hx
 
 /-- The invariant holds at every prefix of the columns. -/
 theorem invariant_holds (F Rw Rc κs q D T τ k d : PTm n)
     (layout : Γ ⊢[PRAAx] colouredFilling F Rw Rc κs q D) (heights : Γ ⊢[PRAAx] le (heightSum F D) T) :
     Γ ⊢[PRAAx] weightInvariant F T Rc κs τ k q D d := by
-  let P := weightInvariant (Syn.shift F) (Syn.shift T) (Syn.shift Rc) (Syn.shift κs) (Syn.shift τ) (Syn.shift k)
-    (Syn.shift q) (Syn.shift D) (var 0)
+  let P : Fm PTm (n + 1) := weightInvariant (Syn.shift F) (Syn.shift T) (Syn.shift Rc) (Syn.shift κs)
+    (Syn.shift τ) (Syn.shift k) (Syn.shift q) (Syn.shift D) (var 0)
   have h0 : Γ ⊢[PRAAx] P.subst (Syn.inst zero) := by
-    simpa only [P, subst_weightInvariant, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using
-      base_invariant F T Rc κs τ k q D
-  have layout' : P :: Γ.map Fm.shift ⊢[PRAAx] colouredFilling (Syn.shift F) (Syn.shift Rw) (Syn.shift Rc)
-      (Syn.shift κs) (Syn.shift q) (Syn.shift D) := by
-    simpa only [Fm.shift, Syn.shift, subst_colouredFilling] using layout.shift.wk
-  have heights' : P :: Γ.map Fm.shift ⊢[PRAAx] le (heightSum (Syn.shift F) (Syn.shift D)) (Syn.shift T) := by
-    simpa only [Fm.shift, Syn.shift, subst_le, subst_heightSum] using heights.shift.wk
-  have hs : P :: Γ.map Fm.shift ⊢[PRAAx] P.subst (repl (succ (var 0))) := by
-    simpa only [P, subst_weightInvariant, Syn.subst_var, Syn.repl_zero, subst_repl_shift] using
-      next_invariant (Syn.shift F) (Syn.shift Rw) (Syn.shift Rc) (Syn.shift κs) (Syn.shift q) (Syn.shift D)
-        (Syn.shift T) (Syn.shift τ) (Syn.shift k) (var 0) layout' heights'
-        (show P :: Γ.map Fm.shift ⊢[PRAAx] P from Prf.hyp0)
-  have all := induction_of_formula _ (invariant_formula (Syn.shift F) (Syn.shift T) (Syn.shift Rc) (Syn.shift κs)
-    (Syn.shift τ) (Syn.shift k) (Syn.shift q) (Syn.shift D) (var 0)) h0 hs
-  rw [invariant_formula] at all
-  ipra_elim all at d
+    simpa [P, Syn.inst_zero, Syn.subst_inst_shift] using base_invariant F T Rc κs τ k q D
+  have step : Γ ⊢[PRAAx] .all (P ⟶ P.subst (repl (succ (var 0)))) := by
+    simp [P, Syn.repl_zero, subst_repl_shift]
+    ipra_enter [ih] with [layout, heights]
+    exact next_invariant _ _ _ _ _ _ _ _ _ (var 0) layout heights ih
+  have all : Γ ⊢[PRAAx] .all P :=
+    induction_of_formula (invariantSyntax (Syn.shift F) (Syn.shift T) (Syn.shift Rc) (Syn.shift κs)
+      (Syn.shift τ) (Syn.shift k) (Syn.shift q) (Syn.shift D) (var 0)) (P := P) rfl h0 (step1_of_all step)
+  simpa [P, Syn.inst_zero, Syn.subst_inst_shift] using all.allE d
 
 /-! ## The statement -/
 
