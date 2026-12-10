@@ -299,25 +299,31 @@ private theorem target_label_range (q m k a : PTm n) (ha : Γ ⊢[PRAAx] lt a q)
     Γ ⊢[PRAAx] lt (pairT a (succ k)) (labelBound q m k) :=
   Order.lt_succ_of_le (pairT_mono (le_of_lt ha) (le_add_left (succ k) m))
 
+private theorem word_labels_layout (E R m w : PTm n) (paired : Γ ⊢[PRAAx] pairedPrefix E R m) :
+    Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶
+      sndT (entry (Syn.shift (selectedLabelWord E m w m)) (var 0)) ≐ var 0) := by
+  ipra_enter [hi] with [paired]
+  exact (congrSnd (selected_paired _ _ _ _ (var 0) paired hi)).eqTrans (snd_pair _ _)
+
+private theorem eqb_pair_left (x y c : PTm n) : Γ ⊢[PRAAx] eqb (pairT x c) (pairT y c) ≐ eqb x y :=
+  .orE (eq_or_ne x y)
+    ((eqb_of_eq (congrPairT Prf.hyp0 (.eqRefl c))).eqTrans (eqb_of_eq Prf.hyp0).eqSymm)
+    ((eqb_of_ne (.impI (.impE Prf.hyp1 (pair_first Prf.hyp0)))).eqTrans (eqb_of_ne Prf.hyp0).eqSymm)
+
 /-- At the radix `succ T` with `m ≤ T`, for `k + 1 < m` and rows below `q`: the digit of the address
 of a word at the label `pairT a (k + 1)`, `a < q`, is the bit `eqb R[w_{k+1}] a`. -/
 theorem address_digit (E R T m w k q a : PTm n) (paired : Γ ⊢[PRAAx] pairedPrefix E R m)
     (hm : Γ ⊢[PRAAx] le m T) (rows : Γ ⊢[PRAAx] rowsBelow R m q) (ha : Γ ⊢[PRAAx] lt a q)
     (hk : Γ ⊢[PRAAx] lt (succ k) m) :
     Γ ⊢[PRAAx] dg (succ T) (pairT a (succ k)) (termAddress E (succ T) m w m) ≐
-      eqb (entry R (digit m w (succ k))) a := by
-  have hl := target_label_range q m k a ha
-  refine (term_address_digit E T m w m (labelBound q m k) (pairT a (succ k))
+      eqb (entry R (digit m w (succ k))) a :=
+  let hl := target_label_range q m k a ha
+  (term_address_digit E T m w m (labelBound q m k) (pairT a (succ k))
       (word_labels_range E R m w k q paired rows) hm hl).eqTrans
     ((label_count_at_column (selectedLabelWord E m w m) (succ T) m (labelBound q m k) (pairT a (succ k))
-        (succ k) hl hk (snd_pair a (succ k)) ?_).eqTrans
+        (succ k) hl hk (snd_pair a (succ k)) (word_labels_layout E R m w paired)).eqTrans
       ((Common.congrEqb (selected_paired E R m w (succ k) paired hk) (.eqRefl _)).eqTrans
-        (.orE (eq_or_ne (entry R (digit m w (succ k))) a)
-          ((eqb_of_eq (congrPairT Prf.hyp0 (.eqRefl _))).eqTrans (eqb_of_eq Prf.hyp0).eqSymm)
-          ((eqb_of_ne (.impI (.impE Prf.hyp1 (pair_first Prf.hyp0)))).eqTrans
-            (eqb_of_ne Prf.hyp0).eqSymm))))
-  ipra_enter [hi] with [paired]
-  exact (congrSnd (selected_paired _ _ _ _ (var 0) paired hi)).eqTrans (snd_pair _ _)
+        (eqb_pair_left _ a (succ k))))
 
 open private countLabel count_term_at from
   IPRADerivations.Foundations.KroneckerSubstitution
