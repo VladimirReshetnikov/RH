@@ -1,4 +1,5 @@
 import IPRADerivations.Probability.MedianCounts
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Balance medians minimize the absolute deviation
@@ -142,24 +143,15 @@ theorem up_step {N m d p : PTm n}
   · ipra_lc -sD' - 𝔞 d * natEq (sum_succ' (Γ := Γ) (aboveB X) N (pairT m p)) - dv' -
       𝔞 d * natEq (above_pt (Γ := Γ) X N m p)
 
-/-- Variables: `0 = N`, `1 = m`, `2 = d`, `3 = p`. -/
-private abbrev upF : Fm PTm 4 :=
-  le (ap2 (sumF (devB X)) (var 0) (pairT (var 1) (var 3)) +
-      var 2 * (ap2 (sumF (belowB X)) (var 0) (pairT (var 1) (var 3)) +
-        ap2 (sumF (equalB X)) (var 0) (pairT (var 1) (var 3))))
-    (ap2 (sumF (devB X)) (var 0) (pairT (var 1 + var 2) (var 3)) +
-      var 2 * ap2 (sumF (aboveB X)) (var 0) (pairT (var 1) (var 3)))
-
-private theorem up₀ : ([] : List (Fm PTm 4)) ⊢[PRAAx] upF X := by
-  ipra_ind (le_QF _ _) [subst_le, subst_ap2, subst_pairT]
-  · exact up_base X _ _ _
-  · exact up_step X Prf.hyp0
-
 /-- `D(m) + d (B(m) + E(m)) ≤ D(m + d) + d A(m)`. -/
 theorem dev_up (N m d p : PTm n) :
     Γ ⊢[PRAAx] le (Dv X N m p + d * (Bc X N m p + Ec X N m p)) (Dv X N (m + d) p + d * Ac X N m p) := by
-  have h := inst (Γ := Γ) (up₀ X) (![N, m, d, p] : Fin 4 → PTm n)
-  simpa using h
+  ipra_qfind_at N with
+    (le (Dv X (var 0) (Syn.shift m) (Syn.shift p) + Syn.shift d * (Bc X (var 0) (Syn.shift m) (Syn.shift p) + Ec X (var 0) (Syn.shift m) (Syn.shift p)))
+      (Dv X (var 0) (Syn.shift m + Syn.shift d) (Syn.shift p) + Syn.shift d * Ac X (var 0) (Syn.shift m) (Syn.shift p)))
+    (le_QF _ _)
+  · exact up_base X _ _ _
+  · exact up_step X Prf.hyp0
 
 theorem down_base (t d p : PTm n) :
     Γ ⊢[PRAAx] le (Dv X zero (t + d) p + d * (Ac X zero (t + d) p + Ec X zero (t + d) p))
@@ -186,25 +178,16 @@ theorem down_step {N t d p : PTm n}
       𝔞 d * natEq (above_pt (Γ := Γ) X N (t + d) p) - 𝔞 d * ep
   · ipra_lc -sD' - 𝔞 d * natEq (sum_succ' (Γ := Γ) (belowB X) N (pairT (t + d) p)) - dv' - 𝔞 d * bp
 
-/-- Variables: `0 = N`, `1 = t`, `2 = d`, `3 = p`. -/
-private abbrev downF : Fm PTm 4 :=
-  le (ap2 (sumF (devB X)) (var 0) (pairT (var 1 + var 2) (var 3)) +
-      var 2 * (ap2 (sumF (aboveB X)) (var 0) (pairT (var 1 + var 2) (var 3)) +
-        ap2 (sumF (equalB X)) (var 0) (pairT (var 1 + var 2) (var 3))))
-    (ap2 (sumF (devB X)) (var 0) (pairT (var 1) (var 3)) +
-      var 2 * ap2 (sumF (belowB X)) (var 0) (pairT (var 1 + var 2) (var 3)))
-
-private theorem down₀ : ([] : List (Fm PTm 4)) ⊢[PRAAx] downF X := by
-  ipra_ind (le_QF _ _) [subst_le, subst_ap2, subst_pairT]
-  · exact down_base X _ _ _
-  · exact down_step X Prf.hyp0
-
 /-- `D(t + d) + d (A + E)(t + d) ≤ D(t) + d B(t + d)`. -/
 theorem dev_down (N t d p : PTm n) :
     Γ ⊢[PRAAx] le (Dv X N (t + d) p + d * (Ac X N (t + d) p + Ec X N (t + d) p))
       (Dv X N t p + d * Bc X N (t + d) p) := by
-  have h := inst (Γ := Γ) (down₀ X) (![N, t, d, p] : Fin 4 → PTm n)
-  simpa using h
+  ipra_qfind_at N with
+    (le (Dv X (var 0) (Syn.shift t + Syn.shift d) (Syn.shift p) + Syn.shift d * (Ac X (var 0) (Syn.shift t + Syn.shift d) (Syn.shift p) + Ec X (var 0) (Syn.shift t + Syn.shift d) (Syn.shift p)))
+      (Dv X (var 0) (Syn.shift t) (Syn.shift p) + Syn.shift d * Bc X (var 0) (Syn.shift t + Syn.shift d) (Syn.shift p)))
+    (le_QF _ _)
+  · exact down_base X _ _ _
+  · exact down_step X Prf.hyp0
 
 /-! ## Medians minimize -/
 
@@ -331,22 +314,14 @@ theorem uz_step {N t p : PTm n}
   apply deriveNat; ipra_simps
   linear_combination sD' + sA - sD - sB - sE + ih' + dv' + natEq (above_pt (Γ := Γ) X N t p) - dv - bp - ep + pw
 
-/-- Variables: `0 = N`, `1 = t`, `2 = p`. -/
-private abbrev uzF : Fm PTm 3 :=
-  ap2 (sumF (devB X)) (var 0) (pairT (succ (var 1)) (var 2)) + ap2 (sumF (aboveB X)) (var 0) (pairT (var 1) (var 2)) ≐
-    ap2 (sumF (devB X)) (var 0) (pairT (var 1) (var 2)) +
-      (ap2 (sumF (belowB X)) (var 0) (pairT (var 1) (var 2)) + ap2 (sumF (equalB X)) (var 0) (pairT (var 1) (var 2)))
-
-private theorem uz₀ : ([] : List (Fm PTm 3)) ⊢[PRAAx] uzF X := by
-  ipra_ind [subst_ap2, subst_pairT]
-  · exact uz_base X _ _
-  · exact uz_step X Prf.hyp0
-
 /-- `D(t + 1) + A(t) = D(t) + B(t) + E(t)`. -/
 theorem dev_succ (N t p : PTm n) :
     Γ ⊢[PRAAx] Dv X N (succ t) p + Ac X N t p ≐ Dv X N t p + (Bc X N t p + Ec X N t p) := by
-  have h := inst (Γ := Γ) (uz₀ X) (![N, t, p] : Fin 3 → PTm n)
-  simpa using h
+  ipra_qfind_at N with
+    (Dv X (var 0) (succ (Syn.shift t)) (Syn.shift p) + Ac X (var 0) (Syn.shift t) (Syn.shift p) ≐
+      Dv X (var 0) (Syn.shift t) (Syn.shift p) + (Bc X (var 0) (Syn.shift t) (Syn.shift p) + Ec X (var 0) (Syn.shift t) (Syn.shift p)))
+  · exact uz_base X _ _
+  · exact uz_step X Prf.hyp0
 
 theorem lz_base (s p : PTm n) :
     Γ ⊢[PRAAx] Dv X zero s p + Bc X zero (succ s) p ≐
@@ -371,23 +346,14 @@ theorem lz_step {N s p : PTm n}
   apply deriveNat; ipra_simps
   linear_combination sD + sB - sD' - sE - sA + ih' + dv + bp - dv' - ep - ap + pw
 
-/-- Variables: `0 = N`, `1 = s`, `2 = p`. -/
-private abbrev lzF : Fm PTm 3 :=
-  ap2 (sumF (devB X)) (var 0) (pairT (var 1) (var 2)) + ap2 (sumF (belowB X)) (var 0) (pairT (succ (var 1)) (var 2)) ≐
-    ap2 (sumF (devB X)) (var 0) (pairT (succ (var 1)) (var 2)) +
-      (ap2 (sumF (equalB X)) (var 0) (pairT (succ (var 1)) (var 2)) +
-        ap2 (sumF (aboveB X)) (var 0) (pairT (succ (var 1)) (var 2)))
-
-private theorem lz₀ : ([] : List (Fm PTm 3)) ⊢[PRAAx] lzF X := by
-  ipra_ind [subst_ap2, subst_pairT]
-  · exact lz_base X _ _
-  · exact lz_step X Prf.hyp0
-
 /-- `D(s) + B(s + 1) = D(s + 1) + E(s + 1) + A(s + 1)`. -/
 theorem dev_pred (N s p : PTm n) :
     Γ ⊢[PRAAx] Dv X N s p + Bc X N (succ s) p ≐ Dv X N (succ s) p + (Ec X N (succ s) p + Ac X N (succ s) p) := by
-  have h := inst (Γ := Γ) (lz₀ X) (![N, s, p] : Fin 3 → PTm n)
-  simpa using h
+  ipra_qfind_at N with
+    (Dv X (var 0) (Syn.shift s) (Syn.shift p) + Bc X (var 0) (succ (Syn.shift s)) (Syn.shift p) ≐
+      Dv X (var 0) (succ (Syn.shift s)) (Syn.shift p) + (Ec X (var 0) (succ (Syn.shift s)) (Syn.shift p) + Ac X (var 0) (succ (Syn.shift s)) (Syn.shift p)))
+  · exact lz_base X _ _
+  · exact lz_step X Prf.hyp0
 
 /-- `B(0) = 0`. -/
 theorem below_zero (N p : PTm n) : Γ ⊢[PRAAx] Bc X N zero p ≐ zero := by
