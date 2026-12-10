@@ -104,26 +104,23 @@ theorem principal_marked_geometry (q J cut y h : PTm n)
     .impI (right_ne_of_clearance (s J) (s S) (s (E+commonDenominator R)) z hs.wk gap)
   exact strict_crossing_of_right_ne (s R) (s J) (s S) (s X) (s U) (s E) i hs live hb ht avoid hl
 
+private abbrev principalCutFm (n₀ y q : PTm n) : Fm PTm n :=
+  let h := reportHT y; let J := reportJT q y; let T := reportLT n₀; let R := principalRoots q J T
+  let S := markedDenominator R J y h; let X := markedLeft q J y h R; let U := markedHeight q J y h R
+  let s (x : PTm n) := Syn.shift x; let i : PTm (n+1) := var 0; let z := entry (s R) i
+  .all (lt i (length (s R)) ⟶ (crossingBit (s J) (s S) (s X) (s U) z ≐ one ⟶ realCut (s J) (s T) z))
+
 /-- At the actual marks the native constant applies once the analytical
 root cutoff holds and the sampling precision pays the rounding allowance. -/
 theorem principal_marked_residue_at_report_clock (p r n₀ y q : PTm n)
     (hn : Γ ⊢[PRAAx] le (num 100) n₀) (hy : Γ ⊢[PRAAx] le (num 100) y)
     (hyn : Γ ⊢[PRAAx] le y (two*n₀)) (hq : Γ ⊢[PRAAx] le one q) (hqn : Γ ⊢[PRAAx] le q n₀) :
-    let h := reportHT y
-    let J := reportJT q y
-    let T := reportLT n₀
-    let R := principalRoots q J T
-    let S := markedDenominator R J y h
-    let X := markedLeft q J y h R
-    let U := markedHeight q J y h R
-    let s (x : PTm n) := Syn.shift x
-    let i : PTm (n+1) := var 0
-    let z := entry (s R) i
-    let hit := crossingBit (s J) (s S) (s X) (s U) z ≐ one
-    (Γ ⊢[PRAAx] .all (lt i (length (s R)) ⟶ (hit ⟶ realCut (s J) (s T) z))) →
+    let h := reportHT y; let J := reportJT q y; let T := reportLT n₀; let R := principalRoots q J T
+    let S := markedDenominator R J y h; let X := markedLeft q J y h R; let U := markedHeight q J y h R
+    (Γ ⊢[PRAAx] principalCutFm n₀ y q) →
     (Γ ⊢[PRAAx] le (paidPrecisionAt (num 8) r q J y h h R) p) →
     (Γ ⊢[PRAAx] nativeRootNorm (residueFold p y h J S X U R) y T) := by
-  intro h J T R S X U s i z hit cut paid
+  intro h J T R S X U cut paid
   have clock := report_length_paid (Γ := Γ) n₀ hn
   have geometry := principal_marked_geometry q J T y h hq clock
   exact principal_residue_at_report_clock p r n₀ y q J T S X U hn hy hyn hq hqn clock
@@ -146,32 +143,28 @@ theorem residue_report_denominator_ge (D n₀ y q : PTm n) :
     Γ ⊢[PRAAx] le D (residueReportDenominator D n₀ y q) :=
   le_trans (le_add_right _ _) (le_succ_self _)
 
+private abbrev principalSampleClock (D n₀ y q H : PTm n) : PTm n :=
+  let h := reportHT y; let J := reportJT q y; let R := principalRoots q J (reportLT n₀)
+  let S := markedDenominator R J y h; let U := markedHeight q J y h R
+  let P := appendPoint R (pole J); let C := capOfRoots y h J S U P
+  let V := succ ((length P+two)*two*residueReportDenominator D n₀ y q)
+  sampleClock C (kernelPrecision C y h (safetyDenominator R+commonDenominator P) H V)
+    (binaryLength (y+h)) H J y h V P S
+
 /-- The rounding paid by the original principal report still pays the residue
 when the joint contour and Perron schedule chooses a later row clock. -/
 theorem principal_marked_residue_at_later_clock (D n₀ y q H K : PTm n)
     (hn : Γ ⊢[PRAAx] le (num 100) n₀) (hy : Γ ⊢[PRAAx] le (num 100) y)
     (hyn : Γ ⊢[PRAAx] le y (two*n₀)) (hq : Γ ⊢[PRAAx] le one q) (hqn : Γ ⊢[PRAAx] le q n₀) :
-    let h := reportHT y
-    let J := reportJT q y
-    let T := reportLT n₀
-    let R := principalRoots q J T
-    let S := markedDenominator R J y h
-    let X := markedLeft q J y h R
-    let U := markedHeight q J y h R
-    let P := appendPoint R (pole J)
-    let C := capOfRoots y h J S U P
-    let D' := residueReportDenominator D n₀ y q
-    let V := succ ((length P+two)*two*D')
-    let p := kernelPrecision C y h (safetyDenominator R+commonDenominator P) H V
-    let K₀ := sampleClock C p (binaryLength (y+h)) H J y h V P S
-    let s (x : PTm n) := Syn.shift x
-    let i : PTm (n+1) := var 0
-    let z := entry (s R) i
-    let hit := crossingBit (s J) (s S) (s X) (s U) z ≐ one
-    (Γ ⊢[PRAAx] le K₀ K) →
-    (Γ ⊢[PRAAx] .all (lt i (length (s R)) ⟶ (hit ⟶ realCut (s J) (s T) z))) →
+    let h := reportHT y; let J := reportJT q y; let T := reportLT n₀; let R := principalRoots q J T
+    let S := markedDenominator R J y h; let X := markedLeft q J y h R; let U := markedHeight q J y h R
+    (Γ ⊢[PRAAx] le (principalSampleClock D n₀ y q H) K) →
+    (Γ ⊢[PRAAx] principalCutFm n₀ y q) →
     (Γ ⊢[PRAAx] nativeRootNorm (residueFold K y h J S X U R) y T) := by
-  intro h J T R S X U P C D' V p K₀ s i z hit hK cut
+  intro h J T R S X U hK cut
+  let P := appendPoint R (pole J); let C := capOfRoots y h J S U P
+  let D' := residueReportDenominator D n₀ y q; let V := succ ((length P+two)*two*D')
+  let K₀ := principalSampleClock D n₀ y q H
   have hV : Γ ⊢[PRAAx] le D' V :=
     le_trans (le_congr (one_mul D') (.eqRefl _) (mul_le_mul_right D'
       (positive_product _ _ (le_trans Common.one_le_two (le_add_left _ _)) Common.one_le_two))) (le_succ_self _)
@@ -192,26 +185,12 @@ rounding cost without an additional precision premise. -/
 theorem principal_marked_residue_at_common_clock (D n₀ y q H : PTm n)
     (hn : Γ ⊢[PRAAx] le (num 100) n₀) (hy : Γ ⊢[PRAAx] le (num 100) y)
     (hyn : Γ ⊢[PRAAx] le y (two*n₀)) (hq : Γ ⊢[PRAAx] le one q) (hqn : Γ ⊢[PRAAx] le q n₀) :
-    let h := reportHT y
-    let J := reportJT q y
-    let T := reportLT n₀
-    let R := principalRoots q J T
-    let S := markedDenominator R J y h
-    let X := markedLeft q J y h R
-    let U := markedHeight q J y h R
-    let P := appendPoint R (pole J)
-    let C := capOfRoots y h J S U P
-    let D' := residueReportDenominator D n₀ y q
-    let V := succ ((length P+two)*two*D')
-    let p := kernelPrecision C y h (safetyDenominator R+commonDenominator P) H V
-    let K := sampleClock C p (binaryLength (y+h)) H J y h V P S
-    let s (x : PTm n) := Syn.shift x
-    let i : PTm (n+1) := var 0
-    let z := entry (s R) i
-    let hit := crossingBit (s J) (s S) (s X) (s U) z ≐ one
-    (Γ ⊢[PRAAx] .all (lt i (length (s R)) ⟶ (hit ⟶ realCut (s J) (s T) z))) →
-    (Γ ⊢[PRAAx] nativeRootNorm (residueFold K y h J S X U R) y T) := by
-  intro h J T R S X U P C D' V p K s i z hit cut
-  exact principal_marked_residue_at_later_clock D n₀ y q H K hn hy hyn hq hqn (le_refl _) cut
+    let h := reportHT y; let J := reportJT q y; let T := reportLT n₀; let R := principalRoots q J T
+    let S := markedDenominator R J y h; let X := markedLeft q J y h R; let U := markedHeight q J y h R
+    (Γ ⊢[PRAAx] principalCutFm n₀ y q) →
+    (Γ ⊢[PRAAx] nativeRootNorm (residueFold (principalSampleClock D n₀ y q H) y h J S X U R) y T) := by
+  intro h J T R S X U cut
+  exact principal_marked_residue_at_later_clock D n₀ y q H (principalSampleClock D n₀ y q H)
+    hn hy hyn hq hqn (le_refl _) cut
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedPrincipalMarkedResidue

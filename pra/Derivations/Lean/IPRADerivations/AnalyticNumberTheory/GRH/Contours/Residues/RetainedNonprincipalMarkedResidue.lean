@@ -112,6 +112,15 @@ private theorem native_norm_congr {z w y L : PTm n} (h : Γ ⊢[PRAAx] z ≐ w)
     Γ ⊢[PRAAx] nativeRootNorm w y L :=
   rationalLE_congr (qnormSq_congr h) (.eqRefl _) bound
 
+private abbrev nonprincipalR (n₀ y q ordinal : PTm n) : PTm n :=
+  nonprincipalRoots q ordinal (reportJT q y) (reportSplitStage q (reportJT q y) (reportLT n₀))
+
+private abbrev nonprincipalKernelP (D n₀ y q ordinal H : PTm n) : PTm n :=
+  let h := reportHT y; let J := reportJT q y; let R := nonprincipalR n₀ y q ordinal
+  let S := markedDenominator R J y h; let U := markedHeight q J y h R
+  kernelPrecision (capOfRoots y h J S U R) y h (safetyDenominator R+commonDenominator R) H
+    (precisionDenominator R (residueReportDenominator D n₀ y q ordinal))
+
 /-- Refining the original marked mesh preserves the native residue bound,
 provided the supplied row clock pays the kernel precision. -/
 theorem marked_residue_at_refined_clock (D n₀ y q ordinal H A K : PTm n)
@@ -121,21 +130,16 @@ theorem marked_residue_at_refined_clock (D n₀ y q ordinal H A K : PTm n)
     (hA : Γ ⊢[PRAAx] le one A)
     (hcert : let A := entry (block q) ordinal
       Γ ⊢[PRAAx] nonprincipalAt (sndT A) q (fstT A) n₀ y ≐ one) :
-    let h := reportHT y
-    let J := reportJT q y
-    let L := reportLT n₀
-    let k := reportSplitStage q J L
-    let R := nonprincipalRoots q ordinal J k
-    let S := markedDenominator R J y h
-    let X := markedLeft q J y h R
-    let U := markedHeight q J y h R
-    let D' := residueReportDenominator D n₀ y q ordinal
-    let C := capOfRoots y h J S U R
-    let V := precisionDenominator R D'
-    let p := kernelPrecision C y h (safetyDenominator R+commonDenominator R) H V
-    (Γ ⊢[PRAAx] le p K) →
+    let h := reportHT y; let J := reportJT q y; let L := reportLT n₀
+    let k := reportSplitStage q J L; let R := nonprincipalRoots q ordinal J k
+    let S := markedDenominator R J y h; let X := markedLeft q J y h R; let U := markedHeight q J y h R
+    (Γ ⊢[PRAAx] le (nonprincipalKernelP D n₀ y q ordinal H) K) →
     (Γ ⊢[PRAAx] nativeRootNorm (residues K y h q ordinal J k (A*S) (A*X) (A*U)) y L) := by
-  intro h J L k R S X U D' C V p hK
+  intro h J L k R S X U hK
+  let D' := residueReportDenominator D n₀ y q ordinal
+  let C := capOfRoots y h J S U R
+  let V := precisionDenominator R D'
+  let p := nonprincipalKernelP D n₀ y q ordinal H
   have scale := residue_fold_scale K y h J S X U R A hA
   refine native_norm_congr scale.eqSymm ?_
   refine (zero_or_succ (length R)).orE ?_ ?_
@@ -178,25 +182,17 @@ theorem marked_residue_at_common_clock (D n₀ y q ordinal H : PTm n)
     (hqn : Γ ⊢[PRAAx] le q n₀) (ho : Γ ⊢[PRAAx] lt ordinal (count q))
     (hcert : let A := entry (block q) ordinal
       Γ ⊢[PRAAx] nonprincipalAt (sndT A) q (fstT A) n₀ y ≐ one) :
-    let h := reportHT y
-    let J := reportJT q y
-    let L := reportLT n₀
-    let k := reportSplitStage q J L
-    let R := nonprincipalRoots q ordinal J k
-    let S := markedDenominator R J y h
-    let X := markedLeft q J y h R
-    let U := markedHeight q J y h R
-    let D' := residueReportDenominator D n₀ y q ordinal
-    let B := binaryLength (y+h)
-    let C := capOfRoots y h J S U R
-    let V := precisionDenominator R D'
-    let p := kernelPrecision C y h (safetyDenominator R+commonDenominator R) H V
-    let A := scaleFactor C p B H J y h V R
-    let K := sampleClock C p B H J y h V R S
+    let h := reportHT y; let J := reportJT q y; let L := reportLT n₀
+    let k := reportSplitStage q J L; let R := nonprincipalRoots q ordinal J k
+    let S := markedDenominator R J y h; let X := markedLeft q J y h R; let U := markedHeight q J y h R
+    let C := capOfRoots y h J S U R; let V := precisionDenominator R (residueReportDenominator D n₀ y q ordinal)
+    let p := nonprincipalKernelP D n₀ y q ordinal H
+    let A := scaleFactor C p (binaryLength (y+h)) H J y h V R
+    let K := sampleClock C p (binaryLength (y+h)) H J y h V R S
     Γ ⊢[PRAAx] nativeRootNorm (residues K y h q ordinal J k (A*S) (A*X) (A*U)) y L := by
-  intro h J L k R S X U D' B C V p A K
-  have hA := scale_factor_positive (Γ := Γ) C p B H J y h V R
+  intro h J L k R S X U C V p A K
+  have hA := scale_factor_positive (Γ := Γ) C p (binaryLength (y+h)) H J y h V R
   exact marked_residue_at_refined_clock D n₀ y q ordinal H A K hn hy hyn hq hqn ho hA hcert
-    (kernel_precision_le_sample_clock C y h (safetyDenominator R+commonDenominator R) H V B J R S)
+    (kernel_precision_le_sample_clock C y h (safetyDenominator R+commonDenominator R) H V (binaryLength (y+h)) J R S)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedNonprincipalMarkedResidue

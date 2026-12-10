@@ -267,22 +267,16 @@ theorem sampled_fold_distance (data : Observation) (smoothing : SmoothingData) (
   intro K M F w
   apply prime_fold_distance smoothing _ _ x _ _ hK hM hL hCheb hD
   refine .allI (.impI ?_)
-  let i : PTm (n+1) := var 0
-  let X := Syn.shift x
-  let y := pairT i X
+  let i : PTm (n+1) := var 0; let X := Syn.shift x; let y := pairT i X
   let Δ := lt i (Syn.shift (succ K))::Γ.map Fm.shift
-  have h : Δ ⊢[PRAAx] rowClocks data y :=
-    .impE (Prf.allOpen hClocks).wk Prf.hyp0
-  have err := packed_row_distance data y h
-  dsimp only at err
-  rw [allowance_read,denominator_read] at err
+  have err := packed_row_distance data y (.impE (Prf.allOpen hClocks).wk Prf.hyp0 : Δ ⊢[PRAAx] rowClocks data y)
+  dsimp only at err; rw [allowance_read,denominator_read] at err
   have hA : Δ ⊢[PRAAx] uniformAllowance data (sndT y) ≐ uniformAllowance data X := by
     ipra_congr (uniformAllowance data (var 0) : PTm 1) with [snd_pair i X] using [subst_uniformAllowance]
   have hD' : Δ ⊢[PRAAx] uniformDenominator data (sndT y) ≐ uniformDenominator data X := by
     ipra_congr (uniformDenominator data (var 0) : PTm 1) with [snd_pair i X] using [subst_uniformDenominator]
-  have got := distance_congr (.eqRefl _) (.eqRefl _) hA hD' err
-  simpa only [Syn.shift,subst_uniformAllowance,subst_uniformDenominator,
-    sampled_at,geometric_at,Δ,X,i,y] using got
+  simpa only [Syn.shift,subst_uniformAllowance,subst_uniformDenominator,sampled_at,geometric_at,Δ,X,i,y] using
+    distance_congr (.eqRefl _) (.eqRefl _) hA hD' err
 
 /-- Global numeric guards for the common clocks. Testing weight and log
 precision at the last integer pays the entire bounded scan. -/
@@ -463,20 +457,17 @@ theorem negative_fold_distance (data : Observation) (smoothing : SmoothingData) 
       (negativeAllowance data x*(two*fact K*(logNum M F K+num 4*F))) (negativeDenominator data x) := by
   intro K M F w
   have hD : Γ ⊢[PRAAx] le one (negativeDenominator data x) := Common.one_le_succ _
-  have input := input_clocks_of_cutoff data K x hClocks
   apply prime_fold_distance smoothing _ _ x _ _ hK hM hL hCheb hD
   refine .allI (.impI ?_)
-  let i : PTm (n+1) := var 0
-  let X := Syn.shift x
-  let y := pairT i X
+  let i : PTm (n+1) := var 0; let X := Syn.shift x; let y := pairT i X
   let Δ := lt i (Syn.shift (succ K))::Γ.map Fm.shift
-  have h : Δ ⊢[PRAAx] rowClocks data y := .impE (Prf.allOpen input).wk Prf.hyp0
+  have h : Δ ⊢[PRAAx] rowClocks data y := .impE (Prf.allOpen (input_clocks_of_cutoff data K x hClocks)).wk Prf.hyp0
   have hA : Δ ⊢[PRAAx] negativeAllowance data (sndT y) ≐ negativeAllowance data X := by
     ipra_congr (negativeAllowance data (var 0) : PTm 1) with [snd_pair i X] using [subst_negativeAllowance]
   have hD' : Δ ⊢[PRAAx] negativeDenominator data (sndT y) ≐ negativeDenominator data X := by
     ipra_congr (negativeDenominator data (var 0) : PTm 1) with [snd_pair i X] using [subst_negativeDenominator]
-  have got := distance_congr (.eqRefl _) (.eqRefl _) hA hD' (packed_negative_distance data y h)
-  simpa only [Syn.shift,subst_negativeAllowance,subst_negativeDenominator,geometric_at,negative_at,Δ,X,i,y] using got
+  simpa only [Syn.shift,subst_negativeAllowance,subst_negativeDenominator,geometric_at,negative_at,Δ,X,i,y] using
+    distance_congr (.eqRefl _) (.eqRefl _) hA hD' (packed_negative_distance data y h)
 
 /-- The positive observation error and the one-step negative loss share one
 explicit denominator and the same harmonic mass. -/

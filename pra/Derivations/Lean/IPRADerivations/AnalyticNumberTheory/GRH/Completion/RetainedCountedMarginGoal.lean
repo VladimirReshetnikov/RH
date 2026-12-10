@@ -146,39 +146,38 @@ derivation, in that context, of
 In words: the computed approximant of the retained L-function has no selected root within the
 prescribed distance of the vertex. It is the retained counterpart of the hypothesis `hsep` of
 `CountedDiskPrincipalActualRemainder.actual_raw_margin`; no existing module produces it. -/
+private abbrev slotCenter (N y q : PTm n) : PTm (n+3) :=
+  let Q := lift q; let J := reportJT Q (lift y)
+  vertexCenter J (scaleS Q (lift y) (lift N)) (J+num 8) row
+
+private abbrev slotRoots (N y q : PTm n) : PTm (n+3) :=
+  let Q := lift q; let J := reportJT Q (lift y)
+  selectedRoots Q (var 0) J (reportSplitStage Q J (reportLT (lift N))) (slotCenter N y q)
+
+private abbrev slotRemainder (N y q : PTm n) : PTm (n+3) :=
+  let Q := lift q; let J := reportJT Q (lift y)
+  remainder Q (var 0) J (reportSplitStage Q J (reportLT (lift N))) (slotCenter N y q)
+
 def RetainedRootGuard (Γ : List (Fm PTm n)) (N y q : PTm n) : Prop :=
-  let Q := lift q
-  let J := reportJT Q (lift y)
-  let L := reportLT (lift N)
-  let H := J+num 8
-  let S := scaleS Q (lift y) (lift N)
-  let R := selectedRoots Q (var 0) J (reportSplitStage Q J L) (vertexCenter J S H row)
-  slotContext Γ N y q ⊢[PRAAx] separated R (length R) (vertexQuery S column) (unit (separationPrecision L))
+  let R := slotRoots N y q
+  slotContext Γ N y q ⊢[PRAAx]
+    separated R (length R) (vertexQuery (scaleS (lift q) (lift y) (lift N)) column)
+      (unit (separationPrecision (reportLT (lift N))))
 
 /-- **Retained root count (open in the three-hypothesis form).** With `R` as in
 `RetainedRootGuard`: the derivation, in the context of a retained slot, of `length R ≤ 11 β`,
 `β = majorantBits q J`. It follows from `RetainedCircleCap` (`slot_goal_of_cap`). -/
 def RetainedRootCount (Γ : List (Fm PTm n)) (N y q : PTm n) : Prop :=
-  let Q := lift q
-  let J := reportJT Q (lift y)
-  let L := reportLT (lift N)
-  let H := J+num 8
-  let S := scaleS Q (lift y) (lift N)
-  let R := selectedRoots Q (var 0) J (reportSplitStage Q J L) (vertexCenter J S H row)
-  slotContext Γ N y q ⊢[PRAAx] le (length R) (num 11*majorantBits Q J)
+  slotContext Γ N y q ⊢[PRAAx] le (length (slotRoots N y q)) (num 11*majorantBits (lift q) (reportJT (lift q) (lift y)))
 
 /-- **Retained remainder margin (open in the three-hypothesis form).** With `P`, `R`, `w` as in
 `RetainedRootGuard` and `G` the Blaschke remainder of `P` against `R` (so that
 `P(z) = G(z) · ∏_{ρ ∈ R} (z − ρ)/(1 − ρ̄ z)`): the derivation, in the context of a retained slot,
 of `|G(w)| ≥ 2^{-13β}`. It follows from `RetainedCircleCap` (`slot_goal_of_cap`). -/
 def RetainedRemainderLower (Γ : List (Fm PTm n)) (N y q : PTm n) : Prop :=
-  let Q := lift q
-  let J := reportJT Q (lift y)
-  let L := reportLT (lift N)
-  let H := J+num 8
-  let S := scaleS Q (lift y) (lift N)
-  let G := remainder Q (var 0) J (reportSplitStage Q J L) (vertexCenter J S H row)
-  slotContext Γ N y q ⊢[PRAAx] lower (evaluate G (vertexQuery S column)) one (unit (num 13*majorantBits Q J))
+  slotContext Γ N y q ⊢[PRAAx]
+    lower (evaluate (slotRemainder N y q) (vertexQuery (scaleS (lift q) (lift y) (lift N)) column))
+      one (unit (num 13*majorantBits (lift q) (reportJT (lift q) (lift y))))
 
 /-- **Retained circle cap (open).** With `G` as in `RetainedRemainderLower`: the derivation, in
 the context of a retained slot, of
@@ -193,13 +192,7 @@ real part two on the ordinate of the vertex. It is the retained counterpart of t
 `CountedDiskRetainedTaylorChart.uniform_chart_cap` has a larger constant and does not produce
 it. -/
 def RetainedCircleCap (Γ : List (Fm PTm n)) (N y q : PTm n) : Prop :=
-  let Q := lift q
-  let J := reportJT Q (lift y)
-  let L := reportLT (lift N)
-  let H := J+num 8
-  let S := scaleS Q (lift y) (lift N)
-  let G := remainder Q (var 0) J (reportSplitStage Q J L) (vertexCenter J S H row)
-  slotContext Γ N y q ⊢[PRAAx] unitCircleCap G (majorantT Q H)
+  slotContext Γ N y q ⊢[PRAAx] unitCircleCap (slotRemainder N y q) (majorantT (lift q) (reportJT (lift q) (lift y)+num 8))
 
 /-- **Retained circle cap on the scheduled table (open).** In the context of a retained slot, let
 `T` be the scheduled Taylor table of the `b`-th retained packet at stage `(k - 1) + 1`, where `k`
@@ -217,13 +210,9 @@ implies `RetainedCircleCap` (`circle_cap_of_source_cap`). It is proved in
 `CountedDiskRetainedTaylorChart.uniform_chart_cap` on the same circle has the larger constant
 `magnitude q J · outerNumerator J` and does not suffice. -/
 def RetainedSourceCircleCap (Γ : List (Fm PTm n)) (N y q : PTm n) : Prop :=
-  let Q := lift q
-  let J := reportJT Q (lift y)
-  let L := reportLT (lift N)
-  let H := J+num 8
-  let S := scaleS Q (lift y) (lift N)
-  slotContext Γ N y q ⊢[PRAAx] sourceCircleCap Q (var 0) J (reportSplitStage Q J L)
-    (vertexCenter J S H row) (num 255*(succ Q*pw (H+num 8) two))
+  let Q := lift q; let J := reportJT Q (lift y)
+  slotContext Γ N y q ⊢[PRAAx] sourceCircleCap Q (var 0) J (reportSplitStage Q J (reportLT (lift N)))
+    (slotCenter N y q) (num 255*(succ Q*pw ((J+num 8)+num 8) two))
 
 /-! ### The contract -/
 
