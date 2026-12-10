@@ -44,7 +44,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open RationalValueBounds (upper_congr)
 open GaussianCoefficientNameBounds (unit subst_unit bounded_radius_mono)
-open GaussianRationalHorner (evaluate qmul)
+open GaussianRationalHorner (evaluate)
 open GaussianRationalMetric (bounded)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalLowerBounds (lower)
@@ -63,7 +63,6 @@ open RealSegmentClose (character_close_schema)
 open RealSegmentMargin (closeNum close_num_at positivityStage positivitySchema positivity_at
   margin_elim)
 open FinePositionCaps (fine_caps finePointSchema fine_point_at fine_margin_propagation_roots)
-open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
@@ -120,21 +119,21 @@ theorem fine_root_stage (c : PTm 2) (q J k kp a D Gn Gd Dc A E B Ek : PTm 1)
       (inst1 (charData q J k kp) x) (inst1 (succ (count q)) x) h (inst1 (closeNum Dc q J B) x)
       (inst1 Ek x) (inst1 Gn x) (inst1 Gd x) i x := by
   have p := fine_point_at c h Rn Rp Bp Nm x i points hi
-  have caps := fine_caps (inst1 q x) (inst1 J x) (inst1 k x) (inst1 kp x) (inst2 c i x) Rn Rp Bp
-    (inst1 Dc x) hq hBp hDc p.andE₂.andE₂.andE₁ fitn p.andE₂.andE₂.andE₂ fitp
-  have hxρ : Γ ⊢[PRAAx] bounded (inst2 c i x) (anchor (inst1 J x)) one :=
-    bounded_radius_mono _ Rp Bp (anchor (inst1 J x)) one hBp
-      (le_refl one) (by ipra_le sl hRp) p.andE₂.andE₂.andE₂
-  have low := floor_lower _ _ _ _ _ _ _ _ _ i Nm t jj (le_of_lt hi) hNm hE hD
-    (Common.one_le_mul _ _ (Common.one_le_mul _ _ hE hEk) hGd) hrate hG loss
-    (margin_elim c q J k kp a D Gn Gd Dc A E (closeNum Dc q J B) Ek i x
-      (all_below_at _ _ _ i x i below (le_refl i)))
   unfold rootLogStage; rw [outer_at, data_at, size_at]
   exact .andI
     (by rw [close_num_at]
         exact character_close_schema (inst1 q x) (inst1 J x) (inst1 k x) (inst1 kp x) (inst2 c i x)
           (inst1 Dc x) (inst1 a x) (inst1 D x*(two*pw two jj)) (inst1 B x) (inst1 Ek x) hq hk hsp
-          p.andE₂.andE₁ hxρ hDc (by ipra_pos) hB hEk hEk1 hEk2 caps low
+          p.andE₂.andE₁
+          (bounded_radius_mono _ Rp Bp (anchor (inst1 J x)) one hBp (le_refl one) (by ipra_le sl hRp)
+            p.andE₂.andE₂.andE₂)
+          hDc (by ipra_pos) hB hEk hEk1 hEk2
+          (fine_caps (inst1 q x) (inst1 J x) (inst1 k x) (inst1 kp x) (inst2 c i x) Rn Rp Bp
+            (inst1 Dc x) hq hBp hDc p.andE₂.andE₂.andE₁ fitn p.andE₂.andE₂.andE₂ fitp)
+          (floor_lower _ _ _ _ _ _ _ _ _ i Nm t jj (le_of_lt hi) hNm hE hD
+            (Common.one_le_mul _ _ (by ipra_pos) hGd) hrate hG loss
+            (margin_elim c q J k kp a D Gn Gd Dc A E (closeNum Dc q J B) Ek i x
+              (all_below_at _ _ _ i x i below (le_refl i))))
           (by ipra_le sl hBfloor + sl ha * 𝔞 (inst1 B x)) small)
     (upper_congr (congrFst (qmul_congr (.eqRefl h)
         (character_root_sum_model (inst1 q x) (inst1 J x) (inst1 k x) (inst1 kp x) (inst2 c i x)).eqSymm))
@@ -189,8 +188,7 @@ theorem fine_root_schema (c : PTm 2) (q J k kp a D Gn Gd Dc A E B Ek : PTm 1)
       (closedDen D (transferDen E Ek Gd) E) (ordinals (succ (count q))) (charData q J k kp)
       (succ (count q)) h (inst1 (closeNum Dc q J B) x) (inst1 Ek x) (inst1 Gn x) (inst1 Gd x)
       Nm x := by
-  unfold rootLogSchema
-  ipra_enter [hlt, below] with [hq, hk, hsp, hBp, hDc, hE, hD, hGd, hEk, hB, ha, fitn, fitp,
+  unfold rootLogSchema; ipra_enter [hlt, below] with [hq, hk, hsp, hBp, hDc, hE, hD, hGd, hEk, hB, ha, fitn, fitp,
     hRp, points, hEk1, hEk2, hBfloor, small, hNm, hrate, hG, loss, pos]
     using [subst_unit, subst_anchor, PrincipalTaylorSplit.subst_status, subst_charCap,
       GeneratedExponentTables.subst_count]

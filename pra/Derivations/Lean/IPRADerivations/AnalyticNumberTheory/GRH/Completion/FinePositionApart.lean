@@ -57,7 +57,6 @@ open MarginFamilyCharacterMargin (characterTable cap_positive character_factor_l
 open RealSegmentApart (unit_margin)
 open FinePositionCaps (fine_caps)
 open FinePositionVertex (fit_fine_principal fit_fine_nonprincipal fine_inner fine_radius_le)
-open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
@@ -121,8 +120,7 @@ theorem fine_apart_denominator (M D' : PTm n) (hM : Γ ⊢[PRAAx] le one M)
     (hD' : Γ ⊢[PRAAx] le one D') :
     (Γ ⊢[PRAAx] le one (num 32*(num 16*M)*D')) ∧
       (Γ ⊢[PRAAx] le (two*(num 16*one)) (num 32*(num 16*M)*D')) := by
-  have hMD : Γ ⊢[PRAAx] le one (M*D') := by ipra_pos
-  exact ⟨by ipra_le!, by ipra_le!⟩
+  have : Γ ⊢[PRAAx] le one (M*D') := (by ipra_pos); exact ⟨by ipra_le!, by ipra_le!⟩
 
 /-- **The roots of the split of a nonprincipal table are at distance at least
 `1/(32·16·M·D·M^(count q))` from a point with `|x| ≤ anchor J − 7/16` where the product has the margin
@@ -186,21 +184,20 @@ theorem fine_between_margin (q J k kp x y a D e F : PTm n)
     Γ ⊢[PRAAx] lower (evaluate (characterTable q J k kp) y) a (two*D) := by
   set Y := num 8*(num 16*pw (charCap q J) (succ (count q)))*e*D
   have hDF : Γ ⊢[PRAAx] le one (D*F) := by ipra_pos
-  have hYa : Γ ⊢[PRAAx] le Y (a*F) := by ipra_le sl room + 𝔞 Y
-  have eX' := natEq (eq_add_of_le hYa)
+  have eX' := natEq (eq_add_of_le (by ipra_le sl room + 𝔞 Y : Γ ⊢[PRAAx] le Y (a*F)))
   have hlen := family_length (Γ := Γ) charTableF (ordinals (succ (count q))) (charData q J k kp) (succ (count q))
-  have lip := difference_from_circle _ _ x y (num 16) e F (pw (charCap q J) (succ (count q))) hlen
-    hx hy (by ipra_pos) hF near hhalf
-    (circle_of_centre_cap _ _ x (num 16) (pw (charCap q J) (succ (count q))) hlen (by ipra_pos)
-      (family_cap charTableF (ordinals (succ (count q))) (charData q J k kp) (succ (count q)) x one
-        (num 16) (charCap q J) (succ (count q)) (le_refl _) (character_nonempty q J k kp)
-        (fine_point_caps q J k kp x hq hxb)))
   exact lower_mono _ _ (D*F) a (two*D) hDF (by ipra_pos)
     (lower_after_error _ _ (monus (a*F) Y) Y (D*F)
       (by dsimp only [Y]; ipra_pos [cap_positive (Γ := Γ) q J]) hDF
       (lower_mono _ a D _ (D*F) hD hDF low (by ipra_le 0 with 𝔞 D * eX'))
       (distance_radius_mono _ _ _ F Y (D*F) hF hDF (by dsimp only [Y]; ipra_le 0)
-        (distance_symmetric _ _ _ F hF lip)))
+        (distance_symmetric _ _ _ F hF
+          (difference_from_circle _ _ x y (num 16) e F (pw (charCap q J) (succ (count q))) hlen
+            hx hy (by ipra_pos) hF near hhalf
+            (circle_of_centre_cap _ _ x (num 16) (pw (charCap q J) (succ (count q))) hlen (by ipra_pos)
+              (family_cap charTableF (ordinals (succ (count q))) (charData q J k kp) (succ (count q)) x one
+                (num 16) (charCap q J) (succ (count q)) (le_refl _) (character_nonempty q J k kp)
+                (fine_point_caps q J k kp x hq hxb)))))))
     (by ipra_le 𝔞 D * sl room with 2 * 𝔞 D * eX')
 
 #print axioms fine_point_caps

@@ -81,16 +81,11 @@ theorem fine_cleared_room (J S i j e N : PTm n)
     (eN : Γ ⊢[PRAAx] N ≐ monus (S*anchor J) i*monus (S*anchor J) i+j*j) :
     Γ ⊢[PRAAx] le ((num 16*num 16)*N)
       ((monus (num 16*anchor J) (num 7)*monus (num 16*anchor J) (num 7))*(S*S)) := by
-  have hA := index_le_anchor (Γ := Γ) J S i hr
-  have ex := natEq (eq_add_of_le hA)
   have eg := natEq (eq_add_of_le (seven_le_anchor (Γ := Γ) J))
-  have ee' := natEq ee
   have hX : Γ ⊢[PRAAx] num 16*monus (S*anchor J) i+e ≐ monus (num 16*anchor J) (num 7)*S := by
-    apply deriveNat; ipra_simps; linear_combination -16*ex + 𝔞 S*eg - ee'
-  have eX := natEq hX
-  have eN' := natEq eN
-  ipra_le sl room with -256 * eN' +
-    (𝔞 e - 𝔞 (monus (num 16*anchor J) (num 7))*𝔞 S - 16*𝔞 (monus (S*anchor J) i)) * eX -
+    ipra_lc -16*natEq (eq_add_of_le (index_le_anchor (Γ := Γ) J S i hr)) + 𝔞 S*eg - natEq ee
+  ipra_le sl room with -256 * natEq eN +
+    (𝔞 e - 𝔞 (monus (num 16*anchor J) (num 7))*𝔞 S - 16*𝔞 (monus (S*anchor J) i)) * natEq hX -
     2*𝔞 e*𝔞 S*eg
 
 /-- **A vertex above the real axis**: under `fineRoom`, `|c| ≤ (16·anchor J − 7)/16`. -/
@@ -119,8 +114,7 @@ theorem fine_mirror_bound_exact (J S i j e : PTm n) (hS : Γ ⊢[PRAAx] le one S
 /-- `16·i = 7·S + (S + 8·d)` from `2·i = S + d`. -/
 theorem fine_offset (S i d : PTm n) (ed : Γ ⊢[PRAAx] two*i ≐ S+d) :
     Γ ⊢[PRAAx] num 16*i ≐ num 7*S+(S+num 8*d) := by
-  have ed' := natEq ed
-  apply deriveNat; ipra_simps; linear_combination 8*ed'
+  ipra_lc 8*natEq ed
 
 /-- **The room on and to the right of the critical line.** If `σ ≥ 1/2` (`2·i = S + d`),
 `i ≤ 4·S`, `j ≤ U·S` and `U² ≤ 127·(J+12)²`, then `fineRoom` holds with `e = S + 8·d`. -/
@@ -132,24 +126,19 @@ theorem fine_room_of_half (J S i j d U : PTm n)
       (num 32*((S+num 8*d)*(S*anchor J))) := by
   have ea : Γ ⊢[PRAAx] anchor J ≐ num 1024*((J+num 12)*(J+num 12)) :=
     congrMul (pw_numeral 2 10) (Common.pw_two _)
-  have ea' := natEq ea
-  have ed' := natEq ed
-  have hJ : Γ ⊢[PRAAx] le (num 12) (J+num 12) := le_add_left (num 12) J
-  have hJ2 := Common.mul_le_mul hJ hJ
-  have hj2 := Common.mul_le_mul hj hj
+  have hJ2 := Common.mul_le_mul (le_add_left (Γ := Γ) (num 12) J) (le_add_left (num 12) J)
   -- `d ≤ 7·S`
-  have hd : Γ ⊢[PRAAx] le d (num 7*S) := by ipra_le 2 * sl hr with ed'
+  have hd : Γ ⊢[PRAAx] le d (num 7*S) := by ipra_le 2 * sl hr with natEq ed
   -- `256j² ≤ 256U²S² ≤ 32512·S²·(J+12)²`, `e² + 14eS = 15S² + 128dS + 64d² ≤ 15S² + 576dS`,
   -- `32·e·S·anchor J = 32768·S²·(J+12)² + 262144·d·S·(J+12)²`
-  ipra_le 256 * sl hj2 + 256 * 𝔞 S * 𝔞 S * sl hU + 256 * 𝔞 S * 𝔞 S * sl hJ2 +
+  ipra_le 256 * sl (Common.mul_le_mul hj hj) + 256 * 𝔞 S * 𝔞 S * sl hU + 256 * 𝔞 S * 𝔞 S * sl hJ2 +
       36849 * 𝔞 S * 𝔞 S + 64 * 𝔞 d * sl hd + 262144 * 𝔞 d * 𝔞 S * sl hJ2 +
-      37748160 * 𝔞 d * 𝔞 S with 32 * (𝔞 S + 8 * 𝔞 d) * 𝔞 S * ea'
+      37748160 * 𝔞 d * 𝔞 S with 32 * (𝔞 S + 8 * 𝔞 d) * 𝔞 S * natEq ea
 
 /-- `U ≤ 11·(J+12)` gives `U² ≤ 127·(J+12)²`. -/
 theorem tall_of_eleven (J U : PTm n) (hU : Γ ⊢[PRAAx] le U (num 11*(J+num 12))) :
     Γ ⊢[PRAAx] le (U*U) (num 127*((J+num 12)*(J+num 12))) := by
-  have h2 := Common.mul_le_mul hU hU
-  ipra_le sl h2 + 6 * 𝔞 (J+num 12) * 𝔞 (J+num 12)
+  ipra_le sl (Common.mul_le_mul hU hU) + 6 * 𝔞 (J+num 12) * 𝔞 (J+num 12)
 
 /-- **A vertex above the real axis with real part in `[1/2, 4]` and height at most `U`**,
 `U² ≤ 127·(J+12)²`: `|c| ≤ (16·anchor J − 7)/16`. -/

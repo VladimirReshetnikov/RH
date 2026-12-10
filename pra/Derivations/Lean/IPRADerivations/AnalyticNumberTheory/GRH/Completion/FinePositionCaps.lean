@@ -62,7 +62,6 @@ open GaussianRationalHorner (canonical evaluate)
 open GaussianRationalMetric (qsub bounded)
 open GaussianRationalLowerBounds (lower)
 open GeneratedExponentTables (count)
-open QuarticTaylorCoefficientProgram (anchor)
 open FarRightSums (ordinals)
 open MarginStepClosedForm (marginNum marginDen closedNum closedDen)
 open MarginFamilyCap (capBlocks)
@@ -72,12 +71,11 @@ open MarginFamilyPropagation (familyMeshSchema familyLogSchema
 open MarginFamilyCharacters (charTableF charRootsF charData charCap character_nonempty
   character_degree)
 open MarginFamilyCharacterMargin (characterTable outer_at data_at size_at cap_program
-  cap_positive pointStage pointSchema point_at)
+  cap_positive pointSchema point_at)
 open FloorFromMarginCaps (character_caps_wide)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 
 /-! ### The caps -/
 
@@ -94,11 +92,9 @@ theorem fine_caps (q J k kp x Rn Rp Bp Dc : PTm n)
       (PrincipalRightUniformDerivative.innerNumerator J*(Bp*Dc))) :
     Γ ⊢[PRAAx] capBlocks charTableF (ordinals (succ (count q))) (charData q J k kp)
       (succ (count q)) x one Dc (charCap q J) :=
-  have hBD : Γ ⊢[PRAAx] le one (Bp*Dc) := Common.one_le_mul _ _ hBp hDc
+  have hBD : Γ ⊢[PRAAx] le one (Bp*Dc) := by ipra_pos
   character_caps_wide q J k kp x Rn (Rp*Dc) (Bp*Dc) Dc (Rp*Dc+Bp) hq hBD hDc hxn fitn
-    (bounded_radius_mono x Rp Bp (Rp*Dc) (Bp*Dc) hBp hBD
-      (le_of_eq_add (d := zero) (by ipra_ring)) hxp)
-    (le_of_eq_add (d := zero) (by ipra_ring)) fitp
+    (bounded_radius_mono x Rp Bp (Rp*Dc) (Bp*Dc) hBp hBD (by ipra_le!) hxp) (by ipra_le!) fitp
 
 /-- The radius inequality of the format in eighths gives the one of the fine format at
 `Bp = 8`. -/
@@ -135,10 +131,7 @@ theorem fine_of_point_schema (c : PTm 2) (h Rn Rp Nm x : PTm n)
     (points : Γ ⊢[PRAAx] pointSchema c h Rn Rp Nm x) :
     Γ ⊢[PRAAx] finePointSchema c h Rn Rp (num 8) Nm x := by
   unfold finePointSchema; ipra_enter [hlt] with [points]
-  have p := point_at c _ _ _ _ _ (var 0) points hlt
-  unfold pointStage at p
-  unfold finePointStage
-  exact p
+  exact point_at c _ _ _ _ _ (var 0) points hlt
 
 /-- **The mesh hypotheses of the propagation**, from the positions of the mesh points in the
 fine format and the stage-independent caps. -/

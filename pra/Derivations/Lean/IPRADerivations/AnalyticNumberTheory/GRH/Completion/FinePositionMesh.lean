@@ -55,7 +55,6 @@ open FinePositionVertex (fine_vertex_bound fine_mirror_bound fine_inner)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 
 /-- An index of a mesh of at most `U·S` steps is at most `U·S`. -/
 theorem index_height (S Nm i U : PTm n) (hNmS : Γ ⊢[PRAAx] le Nm (U*S))
@@ -104,10 +103,9 @@ theorem fine_vert_stage (J S a1 : PTm 1) (Nm i x d U : PTm n)
     (hi : Γ ⊢[PRAAx] lt i Nm) :
     Γ ⊢[PRAAx] finePointStage (vertPoint J S a1) (upStep (inst1 S x))
       (num 8*monus (num 16*anchor (inst1 J x)) (num 7))
-      (monus (num 16*anchor (inst1 J x)) (num 7)) (num 16) i x := by
-  have pos := fine_vert_position J S a1 Nm i x d U hS ed hr hNmS hU (le_of_lt hi)
-  unfold finePointStage
-  exact .andI (vert_step J S a1 i x hS)
+      (monus (num 16*anchor (inst1 J x)) (num 7)) (num 16) i x :=
+  let pos := fine_vert_position J S a1 Nm i x d U hS ed hr hNmS hU (le_of_lt hi)
+  .andI (vert_step J S a1 i x hS)
     (.andI pos.andE₁ (.andI (fine_inner _ _ pos.andE₂) pos.andE₂))
 
 theorem fine_mirror_stage (J S a1 : PTm 1) (Nm i x d U : PTm n)
@@ -119,10 +117,9 @@ theorem fine_mirror_stage (J S a1 : PTm 1) (Nm i x d U : PTm n)
     (hi : Γ ⊢[PRAAx] lt i Nm) :
     Γ ⊢[PRAAx] finePointStage (mirrorPoint J S a1) (downStep (inst1 S x))
       (num 8*monus (num 16*anchor (inst1 J x)) (num 7))
-      (monus (num 16*anchor (inst1 J x)) (num 7)) (num 16) i x := by
-  have pos := fine_mirror_position J S a1 Nm i x d U hS ed hr hNmS hU (le_of_lt hi)
-  unfold finePointStage
-  exact .andI (mirror_step_at J S a1 i x hS)
+      (monus (num 16*anchor (inst1 J x)) (num 7)) (num 16) i x :=
+  let pos := fine_mirror_position J S a1 Nm i x d U hS ed hr hNmS hU (le_of_lt hi)
+  .andI (mirror_step_at J S a1 i x hS)
     (.andI pos.andE₁ (.andI (fine_inner _ _ pos.andE₂) pos.andE₂))
 
 /-- **The mesh going up satisfies `finePointSchema`**, for every real part in `[1/2, 4]` and
@@ -136,8 +133,7 @@ theorem fine_vert_schema (J S a1 : PTm 1) (Nm x d U : PTm n)
     Γ ⊢[PRAAx] finePointSchema (vertPoint J S a1) (upStep (inst1 S x))
       (num 8*monus (num 16*anchor (inst1 J x)) (num 7))
       (monus (num 16*anchor (inst1 J x)) (num 7)) (num 16) Nm x := by
-  unfold finePointSchema
-  ipra_enter [hlt] with [hS, ed, hr, hNmS, hU] using [subst_upStep, subst_anchor]
+  unfold finePointSchema; ipra_enter [hlt] with [hS, ed, hr, hNmS, hU] using [subst_upStep, subst_anchor]
   exact fine_vert_stage J S a1 _ (var 0) _ _ _ hS ed hr hNmS hU hlt
 
 /-- **The mesh going down satisfies `finePointSchema`.** -/
@@ -150,8 +146,7 @@ theorem fine_mirror_schema (J S a1 : PTm 1) (Nm x d U : PTm n)
     Γ ⊢[PRAAx] finePointSchema (mirrorPoint J S a1) (downStep (inst1 S x))
       (num 8*monus (num 16*anchor (inst1 J x)) (num 7))
       (monus (num 16*anchor (inst1 J x)) (num 7)) (num 16) Nm x := by
-  unfold finePointSchema
-  ipra_enter [hlt] with [hS, ed, hr, hNmS, hU] using [subst_downStep, subst_anchor]
+  unfold finePointSchema; ipra_enter [hlt] with [hS, ed, hr, hNmS, hU] using [subst_downStep, subst_anchor]
   exact fine_mirror_stage J S a1 _ (var 0) _ _ _ hS ed hr hNmS hU hlt
 
 #print axioms fine_vert_position

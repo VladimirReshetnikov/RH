@@ -66,7 +66,6 @@ open GaussianDominantPairAlgebra (radiusPoint subst_radiusPoint)
 open GaussianRationalHorner (evaluate)
 open GaussianRationalLowerBounds (lower)
 open GeneratedExponentTables (count)
-open QuadraticRightBoxGrid (centeredVertex)
 open QuarticTaylorCoefficientProgram (anchor subst_anchor)
 open MarginStepClosedForm (closedNum closedDen)
 open MarginFamilyPropagation (transferNum transferDen)
@@ -83,7 +82,6 @@ open VerticalSegmentVertex (subst_mirrorVertex)
 open FinePositionVertical (fine_real_vertical_margin fine_mirror_margin_of_real)
 open GridCoverSchema (columnLower subst_characterTable columnLowerMirror)
 open GridCoverCut (room_of_choice)
-open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -163,19 +161,17 @@ theorem fine_real_vertical_column
       (inst1 D0 x*(two*pw two (two*succ (inst1 Gr x)))*
         (two*pw two (two*(U*succ (inst1 Gn x)))))
       (inst1 a1 x) := by
-  unfold columnLower
-  ipra_enter [hj] with [hq, hk, hsp, hD, ha, hj0, hEkr, hBr, eS0, ht0, hNmS0, cut, hr0, start,
+  unfold columnLower; ipra_enter [hj] with [hq, hk, hsp, hD, ha, hj0, hEkr, hBr, eS0, ht0, hNmS0, cut, hr0, start,
     hEkr1, hEkr2, hBfloor0, small0, hEkN0, pos0, hEk, hB, hU, eS, ht, hNmS, ed, hr, hUJ, hm, eSm,
     ea, hEk1, hEk2, hBfloor, small, hEkN, hDn, hN, bounds]
     using [subst_unit, subst_anchor, PrincipalTaylorSplit.subst_status, subst_charCap,
       GeneratedExponentTables.subst_count, subst_characterTable, subst_centeredVertex,
       subst_radiusPoint]
-  have r := fine_real_vertical_margin q J k kp a D0 Gr Br Ekr S0 a0 Gn B Ek S a1 _ _ _ _ _
+  rw [← vert_point_at]
+  exact fine_real_vertical_margin q J k kp a D0 Gr Br Ekr S0 a0 Gn B Ek S a1 _ _ _ _ _
     (var 0) _ _ _ _ _ _ hq hk hsp hD ha hj0 hEkr hBr eS0 ht0 hNmS0 cut hr0 start hEkr1 hEkr2
     hBfloor0 small0 hEkN0 pos0 hj hEk hB hU eS ht hNmS ed hr hUJ hm eSm ea hEk1 hEk2 hBfloor small hEkN hDn hN
     bounds
-  rw [vert_point_at] at r
-  exact r
 
 /-! ### Below the axis -/
 
@@ -253,13 +249,11 @@ theorem fine_real_mirror_margin
       (evaluate (characterTable (inst1 q x) (inst1 J x) (inst1 k x) (inst1 kp x))
         (inst2 (mirrorPoint J S a1) j x)) (inst1 a x)
       (inst1 D0 x*(two*pw two (two*succ (inst1 Gr x)))*
-        (two*pw two (two*(U*succ (inst1 Gn x))))) := by
-  have hS0 : Γ ⊢[PRAAx] le one (inst1 S0 x) :=
+        (two*pw two (two*(U*succ (inst1 Gn x))))) :=
+  let hS0 : Γ ⊢[PRAAx] le one (inst1 S0 x) :=
     choice_mesh_positive (inst1 Gr x) (inst1 S0 x) t0 eS0
-      (choice_factor_positive _ t0
-        (Common.one_le_mul _ _ (Common.one_le_mul _ _ (pw_one_le (cap_positive _ _) _) hD)
-          (by ipra_pos)) ht0)
-  exact fine_mirror_margin_of_real q J k kp a D0 Gr Gn B Ek S a1 S0 a0 Nm x j t U d N Dn j0 m hj hq
+      (choice_factor_positive _ t0 (by ipra_pos [cap_positive (Γ := Γ) (inst1 q x) (inst1 J x)]) ht0)
+  fine_mirror_margin_of_real q J k kp a D0 Gr Gn B Ek S a1 S0 a0 Nm x j t U d N Dn j0 m hj hq
     hk hsp hD hEk hB ha hU eS ht hNmS ed hr hUJ hS0 hm eSm ea
     (real_segment_margin_explicit q J k kp a D0 Gr Br Ekr S0 a0 Nm0 x j0 t0 hj0 hq hk hsp hD hEkr
       hBr ha eS0 ht0 hNmS0 cut hr0 start hEkr1 hEkr2 hBfloor0 small0 hEkN0 pos0)
@@ -339,19 +333,17 @@ theorem fine_real_mirror_column
       (inst1 D0 x*(two*pw two (two*succ (inst1 Gr x)))*
         (two*pw two (two*(U*succ (inst1 Gn x)))))
       (inst1 a1 x) := by
-  unfold columnLowerMirror
-  ipra_enter [hj] with [hq, hk, hsp, hD, ha, hj0, hEkr, hBr, eS0, ht0, hNmS0, cut, hr0, start,
+  unfold columnLowerMirror; ipra_enter [hj] with [hq, hk, hsp, hD, ha, hj0, hEkr, hBr, eS0, ht0, hNmS0, cut, hr0, start,
     hEkr1, hEkr2, hBfloor0, small0, hEkN0, pos0, hEk, hB, hU, eS, ht, hNmS, ed, hr, hUJ, hm, eSm,
     ea, hEk1, hEk2, hBfloor, small, hEkN, hDn, hN, bounds]
     using [subst_unit, subst_anchor, PrincipalTaylorSplit.subst_status, subst_charCap,
       GeneratedExponentTables.subst_count, subst_characterTable, subst_mirrorVertex,
       subst_radiusPoint]
-  have r := fine_real_mirror_margin q J k kp a D0 Gr Br Ekr S0 a0 Gn B Ek S a1 _ _ _ _ _ (var 0) _ _
+  rw [← mirror_point_at]
+  exact fine_real_mirror_margin q J k kp a D0 Gr Br Ekr S0 a0 Gn B Ek S a1 _ _ _ _ _ (var 0) _ _
     _ _ _ _ hq hk hsp hD ha hj0 hEkr hBr eS0 ht0 hNmS0 cut hr0 start hEkr1 hEkr2 hBfloor0 small0
     hEkN0 pos0 hj hEk hB hU eS ht hNmS ed hr hUJ hm eSm ea hEk1 hEk2 hBfloor small hEkN hDn hN
     bounds
-  rw [mirror_point_at] at r
-  exact r
 
 /-! ### The order of choices -/
 
@@ -372,17 +364,11 @@ theorem fine_room_of_choice (M c D0 Gr Gn a S t U : PTm n)
           ((D0*(two*pw two (two*succ Gr))*(two*pw two (two*(U*succ Gn))))*pw M c)))
         (a*S) ⋏
       le (num 40) S :=
-  room_of_choice M c D0 Gr Gn a S t U hM hD0 ha hU eS
-    (le_trans
-      (mul_le_mul_right
-        (U*(pw M (succ c)*(D0*(two*pw two (two*succ Gr)))*pw two (two*(U*succ Gn))))
-        (by ipra_le! : Γ ⊢[PRAAx] le (num 512) (num 2048)))
-      ht)
+  room_of_choice M c D0 Gr Gn a S t U hM hD0 ha hU eS (FinePositionChoice.fine_factor _ t ht)
 
 /-- The denominator of the margin of the mesh choice is positive. -/
 theorem choice_denominator_positive (D0 Gr Gn U : PTm n) (hD0 : Γ ⊢[PRAAx] le one D0) :
-    Γ ⊢[PRAAx] le one (D0*(two*pw two (two*succ Gr))*(two*pw two (two*(U*succ Gn)))) :=
-  Common.one_le_mul _ _ (Common.one_le_mul _ _ hD0 (by ipra_pos)) (by ipra_pos)
+    Γ ⊢[PRAAx] le one (D0*(two*pw two (two*succ Gr))*(two*pw two (two*(U*succ Gn)))) := by ipra_pos
 
 #print axioms fine_real_vertical_column
 #print axioms fine_real_mirror_margin

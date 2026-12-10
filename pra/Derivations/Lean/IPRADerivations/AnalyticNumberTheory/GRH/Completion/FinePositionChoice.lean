@@ -30,7 +30,6 @@ set_option maxHeartbeats 1000000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.FinePositionChoice
 
 open_ipra
-open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
@@ -52,9 +51,8 @@ theorem fine_tall_loss (G0 S M' D a Nm t T U : PTm n) (eS : Γ ⊢[PRAAx] S ≐ 
     (ha : Γ ⊢[PRAAx] le one a) (hNm : Γ ⊢[PRAAx] le Nm (U*S))
     (ht : Γ ⊢[PRAAx] le (num 2048*(U*(M'*D*T))) t) :
     Γ ⊢[PRAAx] le (Nm*(num 8*(num 16*num 16*M')*(one*one))*D*(two*T)) (a*(S*S)) := by
-  have eS' := natEq eS
   ipra_le sl ha * 𝔞 S * 𝔞 S + 𝔞 S * 2 * 𝔞 t * 𝔞 G0 + 2 * 𝔞 S * sl ht +
-    4096 * sl hNm * 𝔞 M' * 𝔞 D * 𝔞 T with 𝔞 S * eS'
+    4096 * sl hNm * 𝔞 M' * 𝔞 D * 𝔞 T with 𝔞 S * natEq eS
 
 #print axioms fine_factor
 #print axioms fine_step_size

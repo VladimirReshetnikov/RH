@@ -89,14 +89,13 @@ open RealSegmentCut (real_segment_margin_explicit)
 open VerticalSegmentVertex (upStep downStep up_step_bounded down_step_bounded)
 open VerticalSegmentMesh (vertPoint mirrorPoint vert_foot mirror_foot_at)
 open VerticalSegmentSchema (twoSidedSchema positivity_up positivity_down)
-open VerticalSegmentChoice (tall_factor_positive tall_steps)
+open VerticalSegmentChoice (tall_steps)
 open VerticalSegmentMargin (footDen foot_den_at foot_den_positive)
 open FinePositionCaps (finePointSchema)
 open FinePositionVertex (fit_fine_principal fit_fine_nonprincipal fine_radius_le)
 open FinePositionMargin (fine_margin_floor)
 open FinePositionMesh (fine_vert_schema fine_mirror_schema)
 open FinePositionChoice (fine_factor fine_step_size fine_tall_loss)
-open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -169,9 +168,7 @@ theorem fine_mesh_positive (q J D Gn S : PTm 1) (x t U : PTm n)
     Γ ⊢[PRAAx] le one (inst1 S x) :=
   choice_mesh_positive (inst1 Gn x) (inst1 S x) t eS
     (choice_factor_positive _ t
-      (tall_factor_positive U _ hU
-        (Common.one_le_mul _ _ (Common.one_le_mul _ _ (pw_one_le (cap_positive _ _) _) hD) (by ipra_pos)))
-      (fine_factor _ t ht))
+      (by ipra_pos [cap_positive (Γ := Γ) (inst1 q x) (inst1 J x)]) (fine_factor _ t ht))
 
 /-- **The margin along a mesh of height `U` in the disk `|c| ≤ anchor J − 7/16`, with the mesh
 chosen explicitly**: `|P(c(j, x))| ≥ a/(D·2·4^(U·(G+1)))` at every mesh point, for
@@ -213,11 +210,10 @@ theorem fine_unit_step_margin_explicit (c : PTm 2) (q J k kp a D Gn B Ek S : PTm
       (evaluate (characterTable (inst1 q x) (inst1 J x) (inst1 k x) (inst1 kp x))
         (inst2 c j x)) (inst1 a x)
       (inst1 D x*(two*pw two (two*(U*succ (inst1 Gn x))))) := by
-  have hX : Γ ⊢[PRAAx] le one
-      (pw (charCap (inst1 q x) (inst1 J x)) (succ (count (inst1 q x)))*inst1 D x*
-        pw two (two*(U*succ (inst1 Gn x)))) :=
-    Common.one_le_mul _ _ (Common.one_le_mul _ _ (pw_one_le (cap_positive _ _) _) hD) (by ipra_pos)
-  have hUX := tall_factor_positive U _ hU hX
+  have hUX : Γ ⊢[PRAAx] le one
+      (U*(pw (charCap (inst1 q x) (inst1 J x)) (succ (count (inst1 q x)))*inst1 D x*
+        pw two (two*(U*succ (inst1 Gn x))))) := by
+    ipra_pos [cap_positive (Γ := Γ) (inst1 q x) (inst1 J x)]
   have ht1 := choice_factor_positive _ t hUX (fine_factor _ t ht)
   have hS := choice_mesh_positive (inst1 Gn x) (inst1 S x) t eS ht1
   exact fine_unit_step_margin c q J k kp a D Gn S B Ek S h Nm x j t (two*(U*succ (inst1 Gn x)))
@@ -269,9 +265,9 @@ theorem fine_vertical_margin (q J k kp a D Gn B Ek S a1 : PTm 1) (Nm x j t U d N
     Γ ⊢[PRAAx] lower
       (evaluate (characterTable (inst1 q x) (inst1 J x) (inst1 k x) (inst1 kp x))
         (inst2 (vertPoint J S a1) j x)) (inst1 a x)
-      (inst1 D x*(two*pw two (two*(U*succ (inst1 Gn x))))) := by
-  have hS := fine_mesh_positive q J D Gn S x t U hD hU eS ht
-  exact fine_unit_step_margin_explicit (vertPoint J S a1) q J k kp a D Gn B Ek S
+      (inst1 D x*(two*pw two (two*(U*succ (inst1 Gn x))))) :=
+  let hS := fine_mesh_positive q J D Gn S x t U hD hU eS ht
+  fine_unit_step_margin_explicit (vertPoint J S a1) q J k kp a D Gn B Ek S
     (upStep (inst1 S x)) Nm x j t U hj hq hk hsp hD hEk hB ha hU eS ht hNmS (up_step_bounded _ hS)
     (fine_vert_schema J S a1 Nm x d U hS ed hr hNmS hUJ) start hEk1 hEk2 hBfloor small hEkN
     (positivity_up _ _ _ q J k kp hDn hS hN bounds)
@@ -313,9 +309,9 @@ theorem fine_mirror_margin (q J k kp a D Gn B Ek S a1 : PTm 1) (Nm x j t U d N D
     Γ ⊢[PRAAx] lower
       (evaluate (characterTable (inst1 q x) (inst1 J x) (inst1 k x) (inst1 kp x))
         (inst2 (mirrorPoint J S a1) j x)) (inst1 a x)
-      (inst1 D x*(two*pw two (two*(U*succ (inst1 Gn x))))) := by
-  have hS := fine_mesh_positive q J D Gn S x t U hD hU eS ht
-  exact fine_unit_step_margin_explicit (mirrorPoint J S a1) q J k kp a D Gn B Ek S
+      (inst1 D x*(two*pw two (two*(U*succ (inst1 Gn x))))) :=
+  let hS := fine_mesh_positive q J D Gn S x t U hD hU eS ht
+  fine_unit_step_margin_explicit (mirrorPoint J S a1) q J k kp a D Gn B Ek S
     (downStep (inst1 S x)) Nm x j t U hj hq hk hsp hD hEk hB ha hU eS ht hNmS
     (down_step_bounded _ hS) (fine_mirror_schema J S a1 Nm x d U hS ed hr hNmS hUJ) start hEk1
     hEk2 hBfloor small hEkN (positivity_down _ _ _ q J k kp hDn hS hN bounds)
@@ -373,14 +369,12 @@ theorem fine_vertical_margin_of_real (q J k kp a D0 Gr Gn B Ek S a1 S0 a0 : PTm 
       (inst1 D0 x*(two*pw two (two*succ (inst1 Gr x)))*
         (two*pw two (two*(U*succ (inst1 Gn x))))) := by
   have e := foot_den_at (n := n) D0 Gr x
-  have res := fine_vertical_margin q J k kp a (footDen D0 Gr) Gn B Ek S a1 Nm x j t U d N Dn hj
-    hq hk hsp (foot_den_positive D0 Gr x hD) hEk hB ha hU eS (by rw [e]; exact ht) hNmS ed hr hUJ
-    (by rw [e]
-        exact lower_congr
-          (value_congr (.eqRefl _) (vert_foot J S a1 S0 a0 j0 m x hS0 hm eSm ea).eqSymm)
-          (.eqRefl _) (.eqRefl _) foot)
-    hEk1 hEk2 (by rw [e]; exact hBfloor) small hEkN hDn hN bounds
-  rwa [e] at res
+  exact e ▸ fine_vertical_margin q J k kp a (footDen D0 Gr) Gn B Ek S a1 Nm x j t U d N Dn hj
+    hq hk hsp (foot_den_positive D0 Gr x hD) hEk hB ha hU eS (e.symm ▸ ht) hNmS ed hr hUJ
+    (e.symm ▸ lower_congr
+      (value_congr (.eqRefl _) (vert_foot J S a1 S0 a0 j0 m x hS0 hm eSm ea).eqSymm)
+      (.eqRefl _) (.eqRefl _) foot)
+    hEk1 hEk2 (e.symm ▸ hBfloor) small hEkN hDn hN bounds
 
 /-- **The margin on the vertical mesh going down from a point of the real mesh, for every real
 part in `[1/2, 4]`.** -/
@@ -431,19 +425,15 @@ theorem fine_mirror_margin_of_real (q J k kp a D0 Gr Gn B Ek S a1 S0 a0 : PTm 1)
       (inst1 D0 x*(two*pw two (two*succ (inst1 Gr x)))*
         (two*pw two (two*(U*succ (inst1 Gn x))))) := by
   have e := foot_den_at (n := n) D0 Gr x
-  have hS : Γ ⊢[PRAAx] le one (inst1 S x) :=
-    fine_mesh_positive q J (footDen D0 Gr) Gn S x t U (foot_den_positive D0 Gr x hD) hU eS
-      (by rw [e]; exact ht)
-  have res := fine_mirror_margin q J k kp a (footDen D0 Gr) Gn B Ek S a1 Nm x j t U d N Dn hj hq
-    hk hsp (foot_den_positive D0 Gr x hD) hEk hB ha hU eS (by rw [e]; exact ht) hNmS ed hr hUJ
-    (by rw [e]
-        exact lower_congr
-          (value_congr (.eqRefl _)
-            ((mirror_foot_at J S a1 x hS).eqTrans
-              (vert_foot J S a1 S0 a0 j0 m x hS0 hm eSm ea)).eqSymm)
-          (.eqRefl _) (.eqRefl _) foot)
-    hEk1 hEk2 (by rw [e]; exact hBfloor) small hEkN hDn hN bounds
-  rwa [e] at res
+  exact e ▸ fine_mirror_margin q J k kp a (footDen D0 Gr) Gn B Ek S a1 Nm x j t U d N Dn hj hq
+    hk hsp (foot_den_positive D0 Gr x hD) hEk hB ha hU eS (e.symm ▸ ht) hNmS ed hr hUJ
+    (e.symm ▸ lower_congr
+      (value_congr (.eqRefl _)
+        ((mirror_foot_at J S a1 x (fine_mesh_positive q J (footDen D0 Gr) Gn S x t U
+            (foot_den_positive D0 Gr x hD) hU eS (e.symm ▸ ht))).eqTrans
+          (vert_foot J S a1 S0 a0 j0 m x hS0 hm eSm ea)).eqSymm)
+      (.eqRefl _) (.eqRefl _) foot)
+    hEk1 hEk2 (e.symm ▸ hBfloor) small hEkN hDn hN bounds
 
 /-! ### The real leg and the vertical leg -/
 
@@ -522,12 +512,11 @@ theorem fine_real_vertical_margin
       (evaluate (characterTable (inst1 q x) (inst1 J x) (inst1 k x) (inst1 kp x))
         (inst2 (vertPoint J S a1) j x)) (inst1 a x)
       (inst1 D0 x*(two*pw two (two*succ (inst1 Gr x)))*
-        (two*pw two (two*(U*succ (inst1 Gn x))))) := by
-  have hS0 : Γ ⊢[PRAAx] le one (inst1 S0 x) :=
+        (two*pw two (two*(U*succ (inst1 Gn x))))) :=
+  let hS0 : Γ ⊢[PRAAx] le one (inst1 S0 x) :=
     choice_mesh_positive (inst1 Gr x) (inst1 S0 x) t0 eS0
-      (choice_factor_positive _ t0
-        (Common.one_le_mul _ _ (Common.one_le_mul _ _ (pw_one_le (cap_positive _ _) _) hD) (by ipra_pos)) ht0)
-  exact fine_vertical_margin_of_real q J k kp a D0 Gr Gn B Ek S a1 S0 a0 Nm x j t U d N Dn j0 m
+      (choice_factor_positive _ t0 (by ipra_pos [cap_positive (Γ := Γ) (inst1 q x) (inst1 J x)]) ht0)
+  fine_vertical_margin_of_real q J k kp a D0 Gr Gn B Ek S a1 S0 a0 Nm x j t U d N Dn j0 m
     hj hq hk hsp hD hEk hB ha hU eS ht hNmS ed hr hUJ hS0 hm eSm ea
     (real_segment_margin_explicit q J k kp a D0 Gr Br Ekr S0 a0 Nm0 x j0 t0 hj0 hq hk hsp hD hEkr
       hBr ha eS0 ht0 hNmS0 cut hr0 start hEkr1 hEkr2 hBfloor0 small0 hEkN0 pos0)
