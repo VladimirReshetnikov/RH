@@ -36,7 +36,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RealSegmentRoots
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.SequenceComposition (length append subst_append block fold
+open LeanProofs.IPRA.Foundations.SequenceComposition (length append subst_append fold
   fold_zero fold_succ)
 open CountedDiskPrincipalSplitChart (reportSplitStage)
 open GaussianRationalHorner (qadd)
@@ -44,11 +44,10 @@ open GaussianRationalRootLogDerivative (rootSum)
 open GeneratedExponentTables (count)
 open PrimeRemainderPrincipalLogDerivative (reportLength)
 open FarRightConcat (root_sum_append root_sum_congr)
-open FarRightSums (ownRoots ordinals levelData subst_levelData rootsF untwistedRoots
-  untwisted_block)
+open FarRightSums (ordinals levelData rootsF untwistedRoots untwisted_block)
 open FarRightPrincipalClosed (principalRoots)
-open MarginFamilyCharacters (charRootsF charData subst_charData subst_ordinals roots_block
-  char_roots_nonprincipal char_roots_principal)
+open MarginFamilyCharacters (charRootsF charData roots_block char_roots_nonprincipal
+  char_roots_principal)
 open MarginFamilyCharacterMargin (characterRoots)
 open scoped Fm
 
@@ -80,9 +79,8 @@ theorem fold_prefix (q J k kp j : PTm n) (hj : Γ ⊢[PRAAx] le j (count q)) :
 /-- **The root list of the family is the untwisted list followed by the principal list.** -/
 theorem character_roots_append (q J k kp : PTm n) :
     Γ ⊢[PRAAx] characterRoots q J k kp ≐
-      append (untwistedRoots q J k) (PrincipalTaylorSplit.roots q J kp) := by
-  unfold characterRoots untwistedRoots
-  exact (fold_succ charRootsF _ _ (count q)).eqTrans
+      append (untwistedRoots q J k) (PrincipalTaylorSplit.roots q J kp) :=
+  (fold_succ charRootsF _ _ (count q)).eqTrans
     (append_congr (fold_prefix q J k kp (count q) (le_refl _))
       ((roots_block q J k kp (count q) (Order.lt_succ_of_le (le_refl _))).eqTrans
         (char_roots_principal q J k kp)))

@@ -53,7 +53,6 @@ open RealSegmentVertex (vertex_congr real_vertex_canonical real_vertex_bound rea
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 
 /-- **The mesh on the real axis**: the chart point of `(a₀(x) − i)/S(x)`, in the variables
 `(i, x)`. -/
@@ -77,13 +76,12 @@ theorem mesh_start (J S a0 : PTm 1) (N r x : PTm n) (hr : Γ ⊢[PRAAx] le one r
 /-- `S ≤ 2·(a₀ ∸ i)` for `i ≤ Nm`, from `S + 2·Nm ≤ 2·a₀`. -/
 theorem mesh_index (S a0 Nm i : PTm n) (cut : Γ ⊢[PRAAx] le (S+two*Nm) (two*a0))
     (hi : Γ ⊢[PRAAx] le i Nm) : Γ ⊢[PRAAx] le S (two*monus a0 i) := by
-  have h2 : Γ ⊢[PRAAx] le (two*i) (two*a0) := by ipra_le sl cut + 2 * sl hi + 𝔞 S
-  have e := natEq (eq_add_of_le (Common.mul_cancel_le Common.one_le_two h2))
-  ipra_le sl cut + 2 * sl hi with 2 * e
+  ipra_le sl cut + 2 * sl hi with 2 * natEq (eq_add_of_le
+    (Common.mul_cancel_le Common.one_le_two (by ipra_le! : Γ ⊢[PRAAx] le (two*i) (two*a0))))
 
 theorem steps_le_start (S a0 Nm : PTm n) (cut : Γ ⊢[PRAAx] le (S+two*Nm) (two*a0)) :
     Γ ⊢[PRAAx] le Nm a0 :=
-  Common.mul_cancel_le Common.one_le_two (by ipra_le sl cut + 𝔞 S)
+  Common.mul_cancel_le Common.one_le_two (by ipra_le!)
 
 /-- **The position of the mesh points.** -/
 theorem mesh_position (J S a0 : PTm 1) (Nm i x : PTm n) (hS : Γ ⊢[PRAAx] le one (inst1 S x))
@@ -118,10 +116,9 @@ theorem mesh_stage (J S a0 : PTm 1) (Nm i x : PTm n) (hS : Γ ⊢[PRAAx] le one 
     (hr : Γ ⊢[PRAAx] le (inst1 a0 x) (num 4*inst1 S x)) (hi : Γ ⊢[PRAAx] lt i Nm) :
     Γ ⊢[PRAAx] pointStage (meshPoint J S a0) (radiusPoint one (inst1 S x))
       (num 16*monus (num 8*anchor (inst1 J x)) (num 4)) (monus (num 8*anchor (inst1 J x)) (num 4))
-      i x := by
-  have pos := mesh_position J S a0 Nm i x hS cut hr (le_of_lt hi)
-  unfold pointStage
-  exact .andI (mesh_step J S a0 i x hS (lt_of_lt_of_le hi (steps_le_start _ _ _ cut)))
+      i x :=
+  let pos := mesh_position J S a0 Nm i x hS cut hr (le_of_lt hi)
+  .andI (mesh_step J S a0 i x hS (lt_of_lt_of_le hi (steps_le_start _ _ _ cut)))
     (.andI pos.andE₁ (.andI (real_inner _ _ pos.andE₂) pos.andE₂))
 
 /-- **The mesh on the real segment satisfies `pointSchema`.** -/

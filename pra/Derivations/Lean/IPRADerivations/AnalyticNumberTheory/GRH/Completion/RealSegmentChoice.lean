@@ -43,55 +43,46 @@ local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 
 /-- `1 ≤ t` from the lower bound of `t`. -/
 theorem choice_factor_positive (X t : PTm n) (hX : Γ ⊢[PRAAx] le one X)
-    (ht : Γ ⊢[PRAAx] le (num 512*X) t) : Γ ⊢[PRAAx] le one t := by
-  ipra_le sl ht + 512 * sl hX + 511
+    (ht : Γ ⊢[PRAAx] le (num 512*X) t) : Γ ⊢[PRAAx] le one t := by ipra_le!
 
 /-- `1 ≤ S`. -/
 theorem choice_mesh_positive (G0 S t : PTm n) (eS : Γ ⊢[PRAAx] S ≐ two*(t*succ G0))
-    (ht1 : Γ ⊢[PRAAx] le one t) : Γ ⊢[PRAAx] le one S := by
-  have eS' := natEq eS
-  ipra_le 2 * sl ht1 * (𝔞 G0 + 1) + 2 * 𝔞 G0 + 1 with eS'
+    (ht1 : Γ ⊢[PRAAx] le one t) : Γ ⊢[PRAAx] le one S := by ipra_pos
 
 /-- `16 ≤ S`. -/
 theorem choice_step_size (G0 S X t : PTm n) (eS : Γ ⊢[PRAAx] S ≐ two*(t*succ G0))
     (hX : Γ ⊢[PRAAx] le one X) (ht : Γ ⊢[PRAAx] le (num 512*X) t) :
     Γ ⊢[PRAAx] le (num 16) S := by
-  have eS' := natEq eS
-  ipra_le 2 * sl ht * (𝔞 G0 + 1) + 1024 * sl hX * (𝔞 G0 + 1) + 1024 * 𝔞 G0 + 1008 with eS'
+  ipra_le 2 * sl ht * (𝔞 G0 + 1) + 1024 * sl hX * (𝔞 G0 + 1) + 1024 * 𝔞 G0 + 1008 with natEq eS
 
 /-- `Nm ≤ t·jj` for `jj = 2·(G₀+1)`. -/
 theorem choice_steps (G0 S t Nm : PTm n) (eS : Γ ⊢[PRAAx] S ≐ two*(t*succ G0))
-    (hNm : Γ ⊢[PRAAx] le Nm S) : Γ ⊢[PRAAx] le Nm (t*(two*succ G0)) := by
-  have eS' := natEq eS
-  ipra_le sl hNm with eS'
+    (hNm : Γ ⊢[PRAAx] le Nm S) : Γ ⊢[PRAAx] le Nm (t*(two*succ G0)) :=
+  le_congr (.eqRefl _) (eS.eqTrans (by ipra_ring)) hNm
 
 /-- The transferred one-sided bound is below one. -/
 theorem choice_rate (G0 S Ek Ee Nc t : PTm n) (eS : Γ ⊢[PRAAx] S ≐ two*(t*succ G0))
     (ht1 : Γ ⊢[PRAAx] le one t) (hEk : Γ ⊢[PRAAx] le one Ek)
     (hEkN : Γ ⊢[PRAAx] le (Nc*Ee) Ek) :
     Γ ⊢[PRAAx] lt (one*(Nc*Ee)*S+G0*(S*Ek)) (S*Ek*S) := by
-  have eS' := natEq eS
-  have hSE : Γ ⊢[PRAAx] le one (S*Ek) :=
-    Common.one_le_mul _ _ (choice_mesh_positive G0 S t eS ht1) hEk
+  have hSE : Γ ⊢[PRAAx] le one (S*Ek) := by ipra_pos [choice_mesh_positive G0 S t eS ht1]
   show Γ ⊢[PRAAx] le (succ (one*(Nc*Ee)*S+G0*(S*Ek))) (S*Ek*S)
   ipra_le 𝔞 S * sl hEkN + 𝔞 S * 𝔞 Ek * (2 * sl ht1 * (𝔞 G0 + 1) + 𝔞 G0) + sl hSE
-    with 𝔞 S * 𝔞 Ek * eS'
+    with 𝔞 S * 𝔞 Ek * natEq eS
 
 /-- The transferred one-sided bound is at most `1/(2t)`. -/
 theorem choice_half_rate (G0 S Ek Ee Nc t : PTm n) (eS : Γ ⊢[PRAAx] S ≐ two*(t*succ G0))
     (hEkN : Γ ⊢[PRAAx] le (Nc*Ee) Ek) :
     Γ ⊢[PRAAx] le (two*(t*(one*(Nc*Ee)*S+G0*(S*Ek)))) (S*Ek*S) := by
-  have eS' := natEq eS
-  ipra_le 2 * 𝔞 t * 𝔞 S * sl hEkN with 𝔞 S * 𝔞 Ek * eS'
+  ipra_le 2 * 𝔞 t * 𝔞 S * sl hEkN with 𝔞 S * 𝔞 Ek * natEq eS
 
 /-- The second-order losses are at most half of the first-order margin. -/
 theorem choice_loss (G0 S M' D a Nm t T : PTm n) (eS : Γ ⊢[PRAAx] S ≐ two*(t*succ G0))
     (ha : Γ ⊢[PRAAx] le one a) (hNm : Γ ⊢[PRAAx] le Nm S)
     (ht : Γ ⊢[PRAAx] le (num 512*(M'*D*T)) t) :
     Γ ⊢[PRAAx] le (Nm*(num 8*(num 8*num 8*M')*(one*one))*D*(two*T)) (a*(S*S)) := by
-  have eS' := natEq eS
   ipra_le sl ha * 𝔞 S * 𝔞 S + 𝔞 S * 2 * 𝔞 t * 𝔞 G0 + 2 * 𝔞 S * sl ht +
-    1024 * sl hNm * 𝔞 M' * 𝔞 D * 𝔞 T with 𝔞 S * eS'
+    1024 * sl hNm * 𝔞 M' * 𝔞 D * 𝔞 T with 𝔞 S * natEq eS
 
 #print axioms choice_steps
 #print axioms choice_rate
