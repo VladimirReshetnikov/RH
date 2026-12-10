@@ -76,7 +76,6 @@ open GaussianDominantPairAlgebra (radiusPoint subst_radiusPoint)
 open GaussianRationalHorner (evaluate)
 open GaussianRationalLowerBounds (lower)
 open GeneratedExponentTables (count)
-open QuadraticRightBoxGrid (centeredVertex)
 open QuarticTaylorCoefficientProgram (anchor subst_anchor)
 open MarginStepClosedForm (closedNum closedDen)
 open MarginFamilyPropagation (transferNum transferDen)
@@ -179,12 +178,11 @@ theorem real_vertical_column
     using [subst_unit, subst_anchor, PrincipalTaylorSplit.subst_status, subst_charCap,
       GeneratedExponentTables.subst_count, subst_characterTable, subst_centeredVertex,
       subst_radiusPoint]
-  have r := real_vertical_margin q J k kp a D0 Gr Br Ekr S0 a0 Gn B Ek S a1 _ _ _ _ _ (var 0) _ _
+  rw [← vert_point_at]
+  exact real_vertical_margin q J k kp a D0 Gr Br Ekr S0 a0 Gn B Ek S a1 _ _ _ _ _ (var 0) _ _
     _ _ _ _ hq hk hsp hD ha hj0 hEkr hBr eS0 ht0 hNmS0 cut hr0 start hEkr1 hEkr2 hBfloor0 small0
     hEkN0 pos0 hj hEk hB hU eS ht hNmS ed hr room hm eSm ea hEk1 hEk2 hBfloor small hEkN hDn hN
     bounds
-  rw [vert_point_at] at r
-  exact r
 
 /-- **The grid schema from the column schemas of the feet.** `X` is the datum of the column
 `i = var 0`; the seven identifications say which constants are uniform in the foot. -/
@@ -288,12 +286,11 @@ theorem real_mirror_margin
         (inst2 (mirrorPoint J S a1) j x)) (inst1 a x)
       (inst1 D0 x*(two*pw two (two*succ (inst1 Gr x)))*
         (two*pw two (two*(U*succ (inst1 Gn x))))) := by
-  have hS0 : Γ ⊢[PRAAx] le one (inst1 S0 x) :=
-    choice_mesh_positive (inst1 Gr x) (inst1 S0 x) t0 eS0
-      (choice_factor_positive _ t0
-        (Common.one_le_mul _ _ (Common.one_le_mul _ _ (pw_one_le (cap_positive _ _) _) hD) (by ipra_pos)) ht0)
   exact mirror_margin_of_real q J k kp a D0 Gr Gn B Ek S a1 S0 a0 Nm x j t U d N Dn j0 m hj hq
-    hk hsp hD hEk hB ha hU eS ht hNmS ed hr room hS0 hm eSm ea
+    hk hsp hD hEk hB ha hU eS ht hNmS ed hr room
+    (choice_mesh_positive (inst1 Gr x) (inst1 S0 x) t0 eS0 (choice_factor_positive _ t0
+      (by ipra_pos [pw_one_le (cap_positive (Γ := Γ) (inst1 q x) (inst1 J x)) (succ (count (inst1 q x))), hD]) ht0))
+    hm eSm ea
     (real_segment_margin_explicit q J k kp a D0 Gr Br Ekr S0 a0 Nm0 x j0 t0 hj0 hq hk hsp hD hEkr
       hBr ha eS0 ht0 hNmS0 cut hr0 start hEkr1 hEkr2 hBfloor0 small0 hEkN0 pos0)
     hEk1 hEk2 hBfloor small hEkN hDn hN bounds
@@ -380,12 +377,11 @@ theorem real_mirror_column
     using [subst_unit, subst_anchor, PrincipalTaylorSplit.subst_status, subst_charCap,
       GeneratedExponentTables.subst_count, subst_characterTable, subst_mirrorVertex,
       subst_radiusPoint]
-  have r := real_mirror_margin q J k kp a D0 Gr Br Ekr S0 a0 Gn B Ek S a1 _ _ _ _ _ (var 0) _ _
+  rw [← mirror_point_at]
+  exact real_mirror_margin q J k kp a D0 Gr Br Ekr S0 a0 Gn B Ek S a1 _ _ _ _ _ (var 0) _ _
     _ _ _ _ hq hk hsp hD ha hj0 hEkr hBr eS0 ht0 hNmS0 cut hr0 start hEkr1 hEkr2 hBfloor0 small0
     hEkN0 pos0 hj hEk hB hU eS ht hNmS ed hr room hm eSm ea hEk1 hEk2 hBfloor small hEkN hDn hN
     bounds
-  rw [mirror_point_at] at r
-  exact r
 
 /-- **The grid schema below the axis from the column schemas of the feet.** `X` is the datum of the column
 `i = var 0`; the seven identifications say which constants are uniform in the foot. -/

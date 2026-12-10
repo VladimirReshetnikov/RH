@@ -48,7 +48,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open ChangedLevelGridMesh (subst_centeredVertex)
 open GaussianRationalHorner (evaluate)
-open GaussianRationalLowerBounds (lower lower_congr)
+open GaussianRationalLowerBounds (lower)
 open GaussianRationalLowerOrder (lower_mono)
 open QuadraticRightBoxGrid (centeredVertex)
 open MarginFamilyCharacterMargin (characterTable)
@@ -191,16 +191,14 @@ theorem column_congr {P P' J J' S S' Nj Nj' m m' D D' i i' : PTm n}
     (eN : Γ ⊢[PRAAx] Nj ≐ Nj') (em : Γ ⊢[PRAAx] m ≐ m') (eD : Γ ⊢[PRAAx] D ≐ D')
     (ei : Γ ⊢[PRAAx] i ≐ i') (h : Γ ⊢[PRAAx] columnLower P J S Nj m D i) :
     Γ ⊢[PRAAx] columnLower P' J' S' Nj' m' D' i' := by
-  ipra_eqSubsts (columnLower (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) : Fm PTm 7)
-    with [eP, eJ, eS, eN, em, eD, ei] from h
+  ipra_eqSubsts (columnLower (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) : Fm PTm 7) with [eP, eJ, eS, eN, em, eD, ei] from h
 
 theorem column_mirror_congr {P P' J J' S S' Nj Nj' m m' D D' i i' : PTm n}
     (eP : Γ ⊢[PRAAx] P ≐ P') (eJ : Γ ⊢[PRAAx] J ≐ J') (eS : Γ ⊢[PRAAx] S ≐ S')
     (eN : Γ ⊢[PRAAx] Nj ≐ Nj') (em : Γ ⊢[PRAAx] m ≐ m') (eD : Γ ⊢[PRAAx] D ≐ D')
     (ei : Γ ⊢[PRAAx] i ≐ i') (h : Γ ⊢[PRAAx] columnLowerMirror P J S Nj m D i) :
     Γ ⊢[PRAAx] columnLowerMirror P' J' S' Nj' m' D' i' := by
-  ipra_eqSubsts (columnLowerMirror (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) :
-    Fm PTm 7) with [eP, eJ, eS, eN, em, eD, ei] from h
+  ipra_eqSubsts (columnLowerMirror (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) : Fm PTm 7) with [eP, eJ, eS, eN, em, eD, ei] from h
 
 /-! ### A smaller margin, fewer columns, two ranges of columns -/
 
@@ -209,45 +207,39 @@ theorem column_weaken {P J S Nj m D m' D' i : PTm n}
     (hD : Γ ⊢[PRAAx] le one D) (hD' : Γ ⊢[PRAAx] le one D')
     (hm : Γ ⊢[PRAAx] le (m'*D) (m*D')) (H : Γ ⊢[PRAAx] columnLower P J S Nj m D i) :
     Γ ⊢[PRAAx] columnLower P J S Nj m' D' i := by
-  unfold columnLower; ipra_enter [hj] with [hD, hD', hm, H]
-  exact lower_mono _ _ _ _ _ hD hD' hm (column_at H hj)
+  unfold columnLower; ipra_enter [hj] with [hD, hD', hm, H]; exact lower_mono _ _ _ _ _ hD hD' hm (column_at H hj)
 
 theorem column_mirror_weaken {P J S Nj m D m' D' i : PTm n}
     (hD : Γ ⊢[PRAAx] le one D) (hD' : Γ ⊢[PRAAx] le one D')
     (hm : Γ ⊢[PRAAx] le (m'*D) (m*D')) (H : Γ ⊢[PRAAx] columnLowerMirror P J S Nj m D i) :
     Γ ⊢[PRAAx] columnLowerMirror P J S Nj m' D' i := by
-  unfold columnLowerMirror; ipra_enter [hj] with [hD, hD', hm, H]
-  exact lower_mono _ _ _ _ _ hD hD' hm (column_mirror_at H hj)
+  unfold columnLowerMirror; ipra_enter [hj] with [hD, hD', hm, H]; exact lower_mono _ _ _ _ _ hD hD' hm (column_mirror_at H hj)
 
 /-- **The grid with a smaller margin `m′/D′ ≤ m/D`.** -/
 theorem grid_weaken {P J S lo hi Nj m D m' D' : PTm n}
     (hD : Γ ⊢[PRAAx] le one D) (hD' : Γ ⊢[PRAAx] le one D')
     (hm : Γ ⊢[PRAAx] le (m'*D) (m*D')) (H : Γ ⊢[PRAAx] gridLower P J S lo hi Nj m D) :
     Γ ⊢[PRAAx] gridLower P J S lo hi Nj m' D' := by
-  unfold gridLower; ipra_enter [h1, h2] with [hD, hD', hm, H]
-  exact column_weaken hD hD' hm (grid_at H h1 h2)
+  unfold gridLower; ipra_enter [h1, h2] with [hD, hD', hm, H]; exact column_weaken hD hD' hm (grid_at H h1 h2)
 
 theorem grid_mirror_weaken {P J S lo hi Nj m D m' D' : PTm n}
     (hD : Γ ⊢[PRAAx] le one D) (hD' : Γ ⊢[PRAAx] le one D')
     (hm : Γ ⊢[PRAAx] le (m'*D) (m*D')) (H : Γ ⊢[PRAAx] gridLowerMirror P J S lo hi Nj m D) :
     Γ ⊢[PRAAx] gridLowerMirror P J S lo hi Nj m' D' := by
-  unfold gridLowerMirror; ipra_enter [h1, h2] with [hD, hD', hm, H]
-  exact column_mirror_weaken hD hD' hm (grid_mirror_at H h1 h2)
+  unfold gridLowerMirror; ipra_enter [h1, h2] with [hD, hD', hm, H]; exact column_mirror_weaken hD hD' hm (grid_mirror_at H h1 h2)
 
 /-- **Fewer columns.** -/
 theorem grid_restrict {P J S lo hi lo' hi' Nj m D : PTm n}
     (hlo : Γ ⊢[PRAAx] le lo lo') (hhi : Γ ⊢[PRAAx] le hi' hi)
     (H : Γ ⊢[PRAAx] gridLower P J S lo hi Nj m D) :
     Γ ⊢[PRAAx] gridLower P J S lo' hi' Nj m D := by
-  unfold gridLower; ipra_enter [h1, h2] with [hlo, hhi, H]
-  exact grid_at H (le_trans hlo h1) (le_trans h2 hhi)
+  unfold gridLower; ipra_enter [h1, h2] with [hlo, hhi, H]; exact grid_at H (le_trans hlo h1) (le_trans h2 hhi)
 
 theorem grid_mirror_restrict {P J S lo hi lo' hi' Nj m D : PTm n}
     (hlo : Γ ⊢[PRAAx] le lo lo') (hhi : Γ ⊢[PRAAx] le hi' hi)
     (H : Γ ⊢[PRAAx] gridLowerMirror P J S lo hi Nj m D) :
     Γ ⊢[PRAAx] gridLowerMirror P J S lo' hi' Nj m D := by
-  unfold gridLowerMirror; ipra_enter [h1, h2] with [hlo, hhi, H]
-  exact grid_mirror_at H (le_trans hlo h1) (le_trans h2 hhi)
+  unfold gridLowerMirror; ipra_enter [h1, h2] with [hlo, hhi, H]; exact grid_mirror_at H (le_trans hlo h1) (le_trans h2 hhi)
 
 /-- A column of the union of two ranges of columns. -/
 theorem column_of_parts {P J S lo mid hi Nj m D i : PTm n}
@@ -273,15 +265,13 @@ theorem grid_join {P J S lo mid hi Nj m D : PTm n}
     (H₁ : Γ ⊢[PRAAx] gridLower P J S lo mid Nj m D)
     (H₂ : Γ ⊢[PRAAx] gridLower P J S (succ mid) hi Nj m D) :
     Γ ⊢[PRAAx] gridLower P J S lo hi Nj m D := by
-  unfold gridLower; ipra_enter [h1, h2] with [H₁, H₂]
-  exact column_of_parts H₁ H₂ h1 h2
+  unfold gridLower; ipra_enter [h1, h2] with [H₁, H₂]; exact column_of_parts H₁ H₂ h1 h2
 
 theorem grid_mirror_join {P J S lo mid hi Nj m D : PTm n}
     (H₁ : Γ ⊢[PRAAx] gridLowerMirror P J S lo mid Nj m D)
     (H₂ : Γ ⊢[PRAAx] gridLowerMirror P J S (succ mid) hi Nj m D) :
     Γ ⊢[PRAAx] gridLowerMirror P J S lo hi Nj m D := by
-  unfold gridLowerMirror; ipra_enter [h1, h2] with [H₁, H₂]
-  exact column_mirror_of_parts H₁ H₂ h1 h2
+  unfold gridLowerMirror; ipra_enter [h1, h2] with [H₁, H₂]; exact column_mirror_of_parts H₁ H₂ h1 h2
 
 #print axioms grid_margin_at
 #print axioms grid_margin_mirror_at

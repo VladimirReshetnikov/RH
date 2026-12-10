@@ -103,7 +103,7 @@ open RHRootGuardExclusion (rectS rectX rectU rect_geometry)
 open CutTransferCut (highCut HighStageCut subst_reportSplitStage)
 open FloorFromMarginCaps (wide_caps)
 open HighStageRootsRegion (region_coordinates)
-open HighStageRootsCut (cutContext leftContext stageRoots shift_one shifted_guards shifted_length
+open HighStageRootsCut (leftContext stageRoots shift_one shifted_guards shifted_length
   RootCover high_cut_of_cover_length)
 open GridCoverNearest (nearest nearest_canonical nearest_distance nearest_upper nearest_lower
   abscissa_right abscissa_left up_range down_range nearest_position report_height)
@@ -147,18 +147,13 @@ theorem nearest_margin (q J κ kp ρ T Sr U e G Sg lo hi Nj m D : PTm n)
     Γ ⊢[PRAAx] lower (evaluate (characterTable q J κ kp) (nearest J Sg ρ)) m D := by
   have ha₁ := abscissa_left J Sg ρ T G e lo hSg hT hG order cut hlo
   have ha₂ := le_trans (abscissa_right J Sg ρ hSg order left) hhi
-  have hGS : Γ ⊢[PRAAx] le one (G*Sr) := Common.one_le_mul _ _ hG hSr
-  have hu := up_range Sg ρ G Sr U e Nj hGS up hNj
-  have hd := down_range Sg ρ G Sr U e Nj hGS down hNj
   refine (le_total (imagNegative ρ) (imagPositive ρ)).orE ?_ ?_
-  · have e₁ := nearest_upper J Sg ρ hSg.wk
-      (Prf.hyp0 : (le (imagNegative ρ) (imagPositive ρ) :: Γ) ⊢[PRAAx] _)
-    exact lower_congr (evaluate_point_congr e₁.eqSymm) (.eqRefl _) (.eqRefl _)
-      (grid_margin_at upper.wk ha₁.wk ha₂.wk hu.wk)
-  · have e₁ := nearest_lower J Sg ρ hSg.wk
-      (Prf.hyp0 : (le (imagPositive ρ) (imagNegative ρ) :: Γ) ⊢[PRAAx] _)
-    exact lower_congr (evaluate_point_congr e₁.eqSymm) (.eqRefl _) (.eqRefl _)
-      (grid_margin_mirror_at mirror.wk ha₁.wk ha₂.wk hd.wk)
+  · exact lower_congr (evaluate_point_congr (nearest_upper J Sg ρ hSg.wk Prf.hyp0).eqSymm)
+      (.eqRefl _) (.eqRefl _)
+      (grid_margin_at upper.wk ha₁.wk ha₂.wk (up_range Sg ρ G Sr U e Nj (by ipra_pos [hG, hSr]) up hNj).wk)
+  · exact lower_congr (evaluate_point_congr (nearest_lower J Sg ρ hSg.wk Prf.hyp0).eqSymm)
+      (.eqRefl _) (.eqRefl _)
+      (grid_margin_mirror_at mirror.wk ha₁.wk ha₂.wk (down_range Sg ρ G Sr U e Nj (by ipra_pos [hG, hSr]) down hNj).wk)
 
 /-! ### The covering -/
 
@@ -205,91 +200,46 @@ theorem cover_facts
   let ρ : PTm (n+1) := entry (stageRoots one J L) (var 0)
   let R : PTm (n+1) := PrincipalTaylorSplit.roots one (Syn.shift J)
     (reportSplitStage one (Syn.shift J) (Syn.shift L))
+  let wk7 : ∀ {φ}, (Γ.map Fm.shift ⊢[PRAAx] φ) → (Δ ⊢[PRAAx] φ) := fun h => h.wk.wk.wk.wk.wk.wk.wk
   -- the outer hypotheses under the binder
-  have g : Δ ⊢[PRAAx] _ := (shifted_guards J T S U a G hG hT hS hU haG).wk.wk.wk.wk.wk.wk.wk
-  have hL' : Δ ⊢[PRAAx] le (num 8) (Syn.shift L) := (shifted_length L hL).wk.wk.wk.wk.wk.wk.wk
-  have hSg₀ : Γ.map Fm.shift ⊢[PRAAx] le (num 40) (Syn.shift Sg) := by
-    simpa only [Fm.shift, Syn.shift, subst_le, PTm.subst_num] using hSg.shift
-  have hSg' : Δ ⊢[PRAAx] le (num 40) (Syn.shift Sg) := hSg₀.wk.wk.wk.wk.wk.wk.wk
-  have hSg1 : Δ ⊢[PRAAx] le one (Syn.shift Sg) :=
-    le_trans (Common.one_le_succ (num 39)) hSg'
-  have hD' : Δ ⊢[PRAAx] le one (Syn.shift D) := (Order.shift_one_le hD).wk.wk.wk.wk.wk.wk.wk
-  have hlo₀ : Γ.map Fm.shift ⊢[PRAAx] le
-      ((num 16*Syn.shift T)*(Syn.shift G*Syn.shift lo+Syn.shift a*Syn.shift Sg))
-      ((num 8*Syn.shift T+one)*(Syn.shift G*Syn.shift Sg)+(num 16*Syn.shift T)*Syn.shift G) := by
-    simpa only [Fm.shift, Syn.shift, subst_le, PTm.subst_mul, PTm.subst_add, PTm.subst_num,
-      PTm.subst_succ, PTm.subst_zero] using hlo.shift
-  have hhi₀ : Γ.map Fm.shift ⊢[PRAAx] le (two*Syn.shift Sg) (Syn.shift hi) := by
-    simpa only [Fm.shift, Syn.shift, subst_le, PTm.subst_mul, PTm.subst_succ, PTm.subst_zero]
-      using hhi.shift
-  have hNj₀ : Γ.map Fm.shift ⊢[PRAAx] le
-      (Syn.shift Sg*(Syn.shift G*Syn.shift U+Syn.shift S*Syn.shift a))
-      ((Syn.shift G*Syn.shift S)*Syn.shift Nj) := by
-    simpa only [Fm.shift, Syn.shift, subst_le, PTm.subst_mul, PTm.subst_add] using hNj.shift
-  have room₀ : Γ.map Fm.shift ⊢[PRAAx] le
-      (two*((num 8*(num 10*charCap towerLevel (Syn.shift J))*two)*
-        (Syn.shift D * pw (charCap towerLevel (Syn.shift J)) (count towerLevel))))
-      (Syn.shift m*Syn.shift Sg) := by
-    simpa [Fm.shift, Syn.shift, subst_tower] using room.shift
-  have upper₀ : Γ.map Fm.shift ⊢[PRAAx] gridMargin towerLevel (Syn.shift J) (Syn.shift κ)
-      (reportSplitStage towerLevel (Syn.shift J) (Syn.shift L)) (Syn.shift Sg) (Syn.shift lo)
-      (Syn.shift hi) (Syn.shift Nj) (Syn.shift m) (Syn.shift D) := by
-    simpa only [Fm.shift, Syn.shift, subst_gridMargin, subst_reportSplitStage, subst_tower]
-      using upper.shift
-  have mirror₀ : Γ.map Fm.shift ⊢[PRAAx] gridMarginMirror towerLevel (Syn.shift J) (Syn.shift κ)
-      (reportSplitStage towerLevel (Syn.shift J) (Syn.shift L)) (Syn.shift Sg) (Syn.shift lo)
-      (Syn.shift hi) (Syn.shift Nj) (Syn.shift m) (Syn.shift D) := by
-    simpa only [Fm.shift, Syn.shift, subst_gridMarginMirror, subst_reportSplitStage, subst_tower]
-      using mirror.shift
+  have g : Δ ⊢[PRAAx] _ := wk7 (shifted_guards J T S U a G hG hT hS hU haG)
+  have hSg' : Δ ⊢[PRAAx] le (num 40) (Syn.shift Sg) := wk7 (by
+    simpa only [Fm.shift, Syn.shift, subst_le, PTm.subst_num] using hSg.shift)
+  have hSg1 : Δ ⊢[PRAAx] le one (Syn.shift Sg) := le_trans (Common.one_le_succ (num 39)) hSg'
+  have eR : R = stageRoots one J L := by simp only [R, stageRoots, shift_one]
   -- the hypotheses of the context
-  have left₀ : Δ ⊢[PRAAx] lt (realPositive (Syn.shift J) ρ) (two*rawDen ρ+realNegative ρ) :=
-    Prf.hyp0
-  have cut₀ : Δ ⊢[PRAAx] lt
-      ((num 8*Syn.shift T+one)*(Syn.shift G*rawDen ρ)+
-        (num 16*Syn.shift T)*(Syn.shift G*realNegative ρ))
-      ((num 16*Syn.shift T)*(Syn.shift G*realPositive (Syn.shift J) ρ+Syn.shift a*rawDen ρ)) :=
-    Prf.hyp0.wk
-  have down₀ : Δ ⊢[PRAAx] le (Syn.shift G*(Syn.shift S*imagNegative ρ))
-      (Syn.shift G*(Syn.shift U*rawDen ρ+Syn.shift S*imagPositive ρ)+
-        Syn.shift S*(Syn.shift a*rawDen ρ)) := Prf.hyp0.wk.wk
-  have up₀ : Δ ⊢[PRAAx] le (Syn.shift G*(Syn.shift S*imagPositive ρ))
-      (Syn.shift G*(Syn.shift U*rawDen ρ+Syn.shift S*imagNegative ρ)+
-        Syn.shift S*(Syn.shift a*rawDen ρ)) := Prf.hyp0.wk.wk.wk
-  have right₀ : Δ ⊢[PRAAx] le (Syn.shift G*realPositive (Syn.shift J) ρ)
-      (Syn.shift G*(two*rawDen ρ+realNegative ρ)+Syn.shift a*rawDen ρ) := Prf.hyp0.wk.wk.wk.wk
-  have live₀ : Δ ⊢[PRAAx] lt (var 0) (length (stageRoots one J L)) := Prf.hyp0.wk.wk.wk.wk.wk.wk
-  have live₁ : Δ ⊢[PRAAx] lt (var 0) (length R) := by
-    simpa only [stageRoots, shift_one] using live₀
-  have hc₁ : Δ ⊢[PRAAx] canonical (entry R (var 0)) :=
-    canonical_coefficient_at (principalRoots one (Syn.shift J) (Syn.shift L)) (var 0)
-      (principal_roots_canonical one (Syn.shift J) (Syn.shift L) (le_refl one) hL') live₁
   have hc : Δ ⊢[PRAAx] canonical ρ := by
-    simpa only [ρ, stageRoots, shift_one] using hc₁
+    have h : Δ ⊢[PRAAx] canonical (entry R (var 0)) :=
+      canonical_coefficient_at (principalRoots one (Syn.shift J) (Syn.shift L)) (var 0)
+        (principal_roots_canonical one (Syn.shift J) (Syn.shift L) (le_refl one) (wk7 (shifted_length L hL)))
+        (by simpa only [eR] using (Prf.hyp0.wk.wk.wk.wk.wk.wk : Δ ⊢[PRAAx] lt (var 0) (length (stageRoots one J L))) :
+          Δ ⊢[PRAAx] lt (var 0) (length R))
+    simpa only [ρ, eR] using h
   -- the coordinates of the root
   have rc := region_coordinates (Γ := Δ) (Syn.shift J) ρ (Syn.shift T) (Syn.shift S)
     (Syn.shift U) (Syn.shift a) (Syn.shift G) g.andE₁ g.andE₂.andE₁ g.andE₂.andE₂.andE₁
-    g.andE₂.andE₂.andE₂.andE₁ g.andE₂.andE₂.andE₂.andE₂ right₀ up₀ down₀ cut₀
-  have half := rc.andE₁
-  have order : Δ ⊢[PRAAx] le (realNegative ρ) (realPositive (Syn.shift J) ρ) := by
-    ipra_le! with [half]
+    g.andE₂.andE₂.andE₂.andE₁ g.andE₂.andE₂.andE₂.andE₂ Prf.hyp0.wk.wk.wk.wk Prf.hyp0.wk.wk.wk
+    Prf.hyp0.wk.wk Prf.hyp0.wk
+  have order : Δ ⊢[PRAAx] le (realNegative ρ) (realPositive (Syn.shift J) ρ) := by ipra_le! with [rc.andE₁]
   -- the facts
-  have fx : Δ ⊢[PRAAx] canonical (coverPoint J L Sg) := nearest_canonical _ _ _ hSg1
-  have fcover : Δ ⊢[PRAAx] distanceBounded ρ (coverPoint J L Sg) two (Syn.shift Sg) :=
-    nearest_distance (Syn.shift J) (Syn.shift Sg) ρ hc hSg1 order
-  have fstep : Δ ⊢[PRAAx] le (two*(num 10*two)) (Syn.shift Sg) := by ipra_le sl hSg'
-  have fcaps := wide_caps towerLevel (Syn.shift J) (Syn.shift κ)
-    (reportSplitStage towerLevel (Syn.shift J) (Syn.shift L)) (coverPoint J L Sg)
-    (Common.pos_of_one_le tower_positive)
-    (nearest_position (Γ := Δ) (Syn.shift J) (Syn.shift Sg) ρ hSg1 half left₀
-      rc.andE₂.andE₂.andE₁ rc.andE₂.andE₂.andE₂)
-  have fmargin := nearest_margin (Γ := Δ) towerLevel (Syn.shift J) (Syn.shift κ)
-    (reportSplitStage towerLevel (Syn.shift J) (Syn.shift L)) ρ (Syn.shift T) (Syn.shift S)
-    (Syn.shift U) (Syn.shift a) (Syn.shift G) (Syn.shift Sg) (Syn.shift lo) (Syn.shift hi)
-    (Syn.shift Nj) (Syn.shift m) (Syn.shift D) g.andE₁ g.andE₂.andE₁ g.andE₂.andE₂.andE₁ hSg1
-    order left₀ up₀ down₀ cut₀ hlo₀.wk.wk.wk.wk.wk.wk.wk hhi₀.wk.wk.wk.wk.wk.wk.wk
-    hNj₀.wk.wk.wk.wk.wk.wk.wk upper₀.wk.wk.wk.wk.wk.wk.wk mirror₀.wk.wk.wk.wk.wk.wk.wk
-  exact .andI (.andI fx (.andI hD' hSg1))
-    (.andI (.andI fcover fstep) (.andI fcaps (.andI fmargin room₀.wk.wk.wk.wk.wk.wk.wk)))
+  exact .andI (.andI (nearest_canonical _ _ _ hSg1) (.andI (wk7 (Order.shift_one_le hD)) hSg1))
+    (.andI (.andI (nearest_distance (Syn.shift J) (Syn.shift Sg) ρ hc hSg1 order) (by ipra_le sl hSg'))
+      (.andI (wide_caps towerLevel (Syn.shift J) (Syn.shift κ)
+          (reportSplitStage towerLevel (Syn.shift J) (Syn.shift L)) (coverPoint J L Sg)
+          (Common.pos_of_one_le tower_positive)
+          (nearest_position (Γ := Δ) (Syn.shift J) (Syn.shift Sg) ρ hSg1 rc.andE₁ Prf.hyp0
+            rc.andE₂.andE₂.andE₁ rc.andE₂.andE₂.andE₂))
+        (.andI (nearest_margin (Γ := Δ) towerLevel (Syn.shift J) (Syn.shift κ)
+            (reportSplitStage towerLevel (Syn.shift J) (Syn.shift L)) ρ (Syn.shift T) (Syn.shift S)
+            (Syn.shift U) (Syn.shift a) (Syn.shift G) (Syn.shift Sg) (Syn.shift lo) (Syn.shift hi)
+            (Syn.shift Nj) (Syn.shift m) (Syn.shift D) g.andE₁ g.andE₂.andE₁ g.andE₂.andE₂.andE₁ hSg1
+            order Prf.hyp0 Prf.hyp0.wk.wk.wk Prf.hyp0.wk.wk Prf.hyp0.wk
+            (wk7 (by simpa only [Fm.shift, Syn.shift, subst_le, PTm.subst_mul, PTm.subst_add, PTm.subst_num, PTm.subst_succ, PTm.subst_zero] using hlo.shift))
+            (wk7 (by simpa only [Fm.shift, Syn.shift, subst_le, PTm.subst_mul, PTm.subst_succ, PTm.subst_zero] using hhi.shift))
+            (wk7 (by simpa only [Fm.shift, Syn.shift, subst_le, PTm.subst_mul, PTm.subst_add] using hNj.shift))
+            (wk7 (by simpa only [Fm.shift, Syn.shift, subst_gridMargin, subst_reportSplitStage, subst_tower] using upper.shift))
+            (wk7 (by simpa only [Fm.shift, Syn.shift, subst_gridMarginMirror, subst_reportSplitStage, subst_tower] using mirror.shift)))
+          (wk7 (by simpa [Fm.shift, Syn.shift, subst_tower] using room.shift)))))
 
 /-- **The covering of the roots of the region by the grid with margins.** The selected point is
 the grid point `nearest J Sg ρ`, the distance is `2/Sg`, the radius of the caps is `1/10`. -/
@@ -351,15 +301,13 @@ theorem high_cut_of_grid
       (m*L)) :
     Γ ⊢[PRAAx] highCut J T S X U (PrincipalTaylorSplit.roots one J (reportSplitStage one J L))
       a G := by
-  have size₀ : Γ.map Fm.shift ⊢[PRAAx] le
-      ((num 4779*costCap towerLevel (Syn.shift J))*
-        (two*(Syn.shift D * pw (charCap towerLevel (Syn.shift J)) (count towerLevel))))
-      (Syn.shift m*Syn.shift L) := by
-    simpa [Fm.shift, Syn.shift, subst_tower, subst_costCap] using size.shift
   exact high_cut_of_cover_length J L T S X U a G hL hG hT hS hU haG
     (root_cover_of_grid J T S X U L a G κ Sg lo hi Nj m D hL hG hT hS hU haG hSg hD hlo hhi hNj
       room upper mirror)
-    size₀.wk.wk.wk.wk.wk.wk.wk
+    (by
+      dsimp only [root_cover_of_grid]
+      exact (fun {φ} (h : Γ.map Fm.shift ⊢[PRAAx] φ) => h.wk.wk.wk.wk.wk.wk.wk)
+        (by simpa [Fm.shift, Syn.shift, subst_tower, subst_costCap] using size.shift))
 
 end Cover
 
@@ -422,16 +370,10 @@ theorem high_stage_cut_of_grid_last (a G κ Sg lo hi m D N₀ : PTm n)
       ((reportJT one y+two)*Sg) m D) :
     HighStageCut Γ n₀ y one (reportSplitStage one (reportJT one y) (N₀+num 8)) a G := by
   have geometry := rect_geometry (Γ := Γ) n₀ y one hn₀ (le_refl one)
-  have hT : Γ ⊢[PRAAx] le one (reportLT n₀) :=
-    le_trans (Common.one_le_succ (num 7)) (report_length_paid n₀ hn₀)
-  have h16 : Γ ⊢[PRAAx] le one (num 16*reportLT n₀) :=
-    Common.one_le_mul _ _ (Common.one_le_succ (num 15)) hT
-  have he : Γ ⊢[PRAAx] le a G :=
-    le_trans (le_congr (one_mul a) (.eqRefl _) (mul_le_mul_right a h16)) haG
   exact high_stage_cut_of_grid n₀ y (N₀+num 8) a G κ Sg lo hi ((reportJT one y+two)*Sg) m D hn₀
     (le_add_left (num 8) N₀) hG haG hSg hD hlo hhi
     (report_height Sg (reportJT one y) G (rectS n₀ y one) (rectU n₀ y one) a geometry.andE₂.andE₂
-      he)
+      (by ipra_le sl haG + 16 * 𝔞 a * sl (report_length_paid (Γ := Γ) n₀ hn₀) + 127 * 𝔞 a))
     room upper mirror (le_trans size (mul_le_mul_left m (le_add_right N₀ (num 8))))
 
 end Report
@@ -456,22 +398,14 @@ theorem room_of_choice (M c D0 Gr Gn a S t U : PTm n)
         (a*S) ⋏
       le (num 40) S := by
   have hW : Γ ⊢[PRAAx] le one
-      (U*(pw M (succ c)*(D0*(two*pw two (two*succ Gr)))*pw two (two*(U*succ Gn)))) :=
-    Common.one_le_mul _ _ hU
-      (Common.one_le_mul _ _
-        (Common.one_le_mul _ _ (pw_one_le hM _) (Common.one_le_mul _ _ hD0 (by ipra_pos)))
-        (by ipra_pos))
-  have eS' := natEq eS
-  have ePw := natEq (pw_succ (Γ := Γ) M c)
+      (U*(pw M (succ c)*(D0*(two*pw two (two*succ Gr)))*pw two (two*(U*succ Gn)))) := by
+    ipra_pos [hU, hD0, pw_one_le hM (succ c)]
   refine .andI ?_ ?_
   · ipra_le 2*𝔞 t*(𝔞 Gn*𝔞 a+sl ha)+2*sl ht+
-        1024*(𝔞 (pw M (succ c))*(𝔞 D0*(2*𝔞 (pw two (two*succ Gr))))*
-          𝔞 (pw two (two*(U*succ Gn))))*sl hU+
-        384*(𝔞 (pw M (succ c))*(𝔞 D0*(2*𝔞 (pw two (two*succ Gr))))*
+        (1024*sl hU+384)*(𝔞 (pw M (succ c))*(𝔞 D0*(2*𝔞 (pw two (two*succ Gr))))*
           𝔞 (pw two (two*(U*succ Gn)))) using
-      (rw [eS', ePw]; ring)
-  · ipra_le 2*𝔞 t*𝔞 Gn+2*sl ht+1024*sl hW+984 using
-      (rw [eS']; ring)
+      (rw [natEq eS, natEq (pw_succ (Γ := Γ) M c)]; ipra_simps; ring)
+  · ipra_le 2*𝔞 t*𝔞 Gn+2*sl ht+1024*sl hW+984 using (rw [natEq eS]; ipra_simps; ring)
 
 #print axioms nearest_margin
 #print axioms cover_facts
