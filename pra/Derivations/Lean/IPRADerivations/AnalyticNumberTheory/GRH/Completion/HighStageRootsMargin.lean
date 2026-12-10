@@ -126,18 +126,15 @@ theorem mesh_root_absurd (κ x Dc m D e F : PTm n) (φ : Fm PTm n)
     (size : Γ ⊢[PRAAx] lt
       ((num 4779*costCap towerLevel J)*(two*(D * pw (charCap towerLevel J) (count towerLevel))))
       (m*unit (prescribedStage one J L))) :
-    Γ ⊢[PRAAx] φ := by
-  let ρ := entry (PrincipalTaylorSplit.roots one J (reportSplitStage one J L)) i
-  have hc : Γ ⊢[PRAAx] canonical ρ :=
-    canonical_coefficient_at (principalRoots one J L) i
-      (principal_roots_canonical one J L (le_refl one) hL) hi
-  have low := principal_factor_near towerLevel J κ (reportSplitStage towerLevel J L) x ρ Dc m D e F
-    hx hc hDc hD he hF near step caps margin room
-  have small := root_small_tower J L i hL hi hrad hhalf hs
-  exact bounded_lower_absurd _ (num 4779*costCap towerLevel J) (unit (prescribedStage one J L)) m
+    Γ ⊢[PRAAx] φ :=
+  bounded_lower_absurd _ (num 4779*costCap towerLevel J) (unit (prescribedStage one J L)) m
     (two*(D * pw (charCap towerLevel J) (count towerLevel))) φ (unit_positive _)
-    (Common.one_le_mul _ _ Common.one_le_two (factor_denominator_positive towerLevel J D hD))
-    small low size
+    (by ipra_pos [factor_denominator_positive towerLevel J D hD])
+    (root_small_tower J L i hL hi hrad hhalf hs)
+    (principal_factor_near towerLevel J κ (reportSplitStage towerLevel J L) x _ Dc m D e F hx
+      (canonical_coefficient_at (principalRoots one J L) i (principal_roots_canonical one J L (le_refl one) hL) hi)
+      hDc hD he hF near step caps margin room)
+    size
 
 /-- **The same with the stage condition as a lower bound on the length term**:
 `4779·C·(2·D′) ≤ m·L`. -/
@@ -171,13 +168,9 @@ theorem mesh_root_absurd_length (κ x Dc m D e F : PTm n) (φ : Fm PTm n)
       ((num 4779*costCap towerLevel J)*(two*(D * pw (charCap towerLevel J) (count towerLevel))))
       (m*L)) :
     Γ ⊢[PRAAx] φ :=
-  mesh_root_absurd J L i κ x Dc m D e F φ hL hi hrad hhalf hs hx hDc hD he hF near step caps
-    margin room
+  mesh_root_absurd J L i κ x Dc m D e F φ hL hi hrad hhalf hs hx hDc hD he hF near step caps margin room
     (size_of_length J L _ m
-      (Common.one_le_mul _ _
-        (Common.one_le_mul _ _ (Common.one_le_succ (num 4778))
-          (cost_cap_positive towerLevel J tower_positive))
-        (Common.one_le_mul _ _ Common.one_le_two (factor_denominator_positive towerLevel J D hD)))
+      (by ipra_pos [cost_cap_positive towerLevel J tower_positive, factor_denominator_positive towerLevel J D hD])
       size)
 
 /-- **The same with the caps derived from the position of the mesh point**:
@@ -210,11 +203,9 @@ theorem mesh_root_absurd_wide (κ x m D e F : PTm n) (φ : Fm PTm n)
       ((num 4779*costCap towerLevel J)*(two*(D * pw (charCap towerLevel J) (count towerLevel))))
       (m*L)) :
     Γ ⊢[PRAAx] φ :=
-  mesh_root_absurd_length J L i κ x (num 10) m D e F φ hL hi hrad hhalf hs hx
-    (Common.one_le_succ (num 9)) hD he hF near step
-    (wide_caps towerLevel J κ (reportSplitStage towerLevel J L) x
-      (Common.pos_of_one_le tower_positive) pos) margin room
-    size
+  mesh_root_absurd_length J L i κ x (num 10) m D e F φ hL hi hrad hhalf hs hx (by ipra_pos) hD he hF near step
+    (wide_caps towerLevel J κ (reportSplitStage towerLevel J L) x (Common.pos_of_one_le tower_positive) pos)
+    margin room size
 
 end Root
 
@@ -232,10 +223,8 @@ theorem direct_root_absurd (q J L i m D : PTm n) (φ : Fm PTm n)
       (entry (PrincipalTaylorSplit.roots q J (reportSplitStage q J L)) i)) m D)
     (size : Γ ⊢[PRAAx] lt D (m*unit (two*succ (reportSplitStage q J L)))) :
     Γ ⊢[PRAAx] φ :=
-  lower_bounded_absurd _ m D one (unit (two*succ (reportSplitStage q J L))) φ hD (unit_positive _)
-    low
-    (principal_root_residual q J (reportSplitStage q J L) i (report_split_success q J L hq hL) hi
-      hz)
+  lower_bounded_absurd _ m D one (unit (two*succ (reportSplitStage q J L))) φ hD (unit_positive _) low
+    (principal_root_residual q J (reportSplitStage q J L) i (report_split_success q J L hq hL) hi hz)
     (lt_congr (one_mul D).eqSymm (.eqRefl _) size)
 
 #print axioms mesh_root_absurd

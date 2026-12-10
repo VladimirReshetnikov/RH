@@ -107,13 +107,10 @@ theorem point_guards (hc : Γ ⊢[PRAAx] canonical z)
   intro E a tp tn
   have hA := anchor_positive (Γ := Γ) J
   have read := read_from_radius (anchor J) z hA hc (sixteenth_radius J z hrad)
-  have query : Γ ⊢[PRAAx] centeredQuery J a E tp tn E ≐ z := read.andE₂.andE₂
-  have hCoord : Γ ⊢[PRAAx] bounded (coordinate a E tp tn E) (anchor J) one :=
-    bound_congr (chart_coordinate (anchor J) a E tp tn E z hA query.eqSymm) (.eqRefl _) (.eqRefl _)
-      hs
-  have hPhase := phase_bound_from_coordinate a E tp tn (anchor J) read.andE₁ hCoord
-  have hz := bound_congr query.eqSymm (quarter_numerator J) (.eqRefl _) hrad
-  exact .andI read.andE₁ (.andI query (.andI hPhase (.andI hCoord hz)))
+  have query := read.andE₂.andE₂
+  have hCoord := bound_congr (chart_coordinate (anchor J) a E tp tn E z hA query.eqSymm) (.eqRefl _) (.eqRefl _) hs
+  exact .andI read.andE₁ (.andI query (.andI (phase_bound_from_coordinate a E tp tn (anchor J) read.andE₁ hCoord)
+    (.andI hCoord (bound_congr query.eqSymm (quarter_numerator J) (.eqRefl _) hrad))))
 
 /-- **A small value at a canonical point passes to the level `q·d`** (`d` prime, `d ∤ q`). -/
 theorem point_small_step (q d L N D : PTm n)
@@ -126,14 +123,11 @@ theorem point_small_step (q d L N D : PTm n)
     (small : Γ ⊢[PRAAx] bounded (evaluate (source q J (succ (reportSplitStage q J L))) z) N D) :
     Γ ⊢[PRAAx] bounded (evaluate (source (q*d) J (succ (reportSplitStage (q*d) J L))) z)
       (stepError q d J L*D+(num 4*N)*stepScale q d J L) (stepScale q d J L*D) :=
-  let E := rawDen z; let a := realNumerator (anchor J) z
-  let tp := imaginaryPositive z; let tn := imaginaryNegative z
   let g := point_guards J z hc hrad hs
-  let query : Γ ⊢[PRAAx] centeredQuery J a E tp tn E ≐ z := g.andE₂.andE₁
-  bound_congr (evaluate_congr (.eqRefl _) query) (.eqRefl _) (.eqRefl _)
-    (small_prime_step q d J L a E tp tn E N D hq hd hnew hL g.andE₁ g.andE₁ hhalf
+  bound_congr (evaluate_congr (.eqRefl _) g.andE₂.andE₁) (.eqRefl _) (.eqRefl _)
+    (small_prime_step q d J L _ _ _ _ _ N D hq hd hnew hL g.andE₁ g.andE₁ hhalf
       g.andE₂.andE₂.andE₁ g.andE₂.andE₂.andE₂.andE₁ g.andE₂.andE₂.andE₂.andE₂ hD
-      (bound_congr (evaluate_congr (.eqRefl _) query.eqSymm) (.eqRefl _) (.eqRefl _) small))
+      (bound_congr (evaluate_congr (.eqRefl _) g.andE₂.andE₁.eqSymm) (.eqRefl _) (.eqRefl _) small))
 
 /-- **A small value at a canonical point passes to the level `r·m`** when `m ∣ r^t`. -/
 theorem point_small_multiple (r m t L N D : PTm n)
@@ -146,17 +140,14 @@ theorem point_small_multiple (r m t L N D : PTm n)
     (small : Γ ⊢[PRAAx] bounded (evaluate (source r J (succ (reportSplitStage r J L))) z) N D) :
     Γ ⊢[PRAAx] bounded (evaluate (source (r*m) J (succ (reportSplitStage (r*m) J L))) z)
       (multipleError r m J L*D+N*stepScale r m J L) (stepScale r m J L*D) :=
-  let E := rawDen z; let a := realNumerator (anchor J) z
-  let tp := imaginaryPositive z; let tn := imaginaryNegative z
   let g := point_guards J z hc hrad hs
-  let query : Γ ⊢[PRAAx] centeredQuery J a E tp tn E ≐ z := g.andE₂.andE₁
-  bound_congr (evaluate_congr (.eqRefl _) query) (.eqRefl _) (.eqRefl _)
+  bound_congr (evaluate_congr (.eqRefl _) g.andE₂.andE₁) (.eqRefl _) (.eqRefl _)
     (norm_from_distance _ _ _ _ _ _ (step_scale_positive r m J L) hD
-      (distance_congr (source_value (Γ := Γ) (r*m) J L (centeredQuery J a E tp tn E)).eqSymm
-        (source_value (Γ := Γ) r J L (centeredQuery J a E tp tn E)).eqSymm (.eqRefl _) (.eqRefl _)
-        (value_multiple_step r m t J L a E tp tn E hr hm hdiv hL g.andE₁ g.andE₁ hhalf
+      (distance_congr (source_value (Γ := Γ) (r*m) J L _).eqSymm
+        (source_value (Γ := Γ) r J L _).eqSymm (.eqRefl _) (.eqRefl _)
+        (value_multiple_step r m t J L _ _ _ _ _ hr hm hdiv hL g.andE₁ g.andE₁ hhalf
           g.andE₂.andE₂.andE₁ g.andE₂.andE₂.andE₂.andE₁ g.andE₂.andE₂.andE₂.andE₂))
-      (bound_congr (evaluate_congr (.eqRefl _) query.eqSymm) (.eqRefl _) (.eqRefl _) small))
+      (bound_congr (evaluate_congr (.eqRefl _) g.andE₂.andE₁.eqSymm) (.eqRefl _) (.eqRefl _) small))
 
 /-! ### Uniform accuracies -/
 
@@ -176,9 +167,8 @@ theorem point_prime_uniform (q d L a C W : PTm n)
     Γ ⊢[PRAAx] bounded (evaluate (source (q*d) J (succ (reportSplitStage (q*d) J L))) z)
       ((num 5+num 4*a)*C) W :=
   bounded_radius_mono _ _ _ _ W (positive_product _ _ (step_scale_positive q d J L) hW) hW
-    (prime_step_arith (cost q J) (cost (q*d) J) (unit (prescribedStage q J L))
-      (unit (prescribedStage (q*d) J L)) W C a hcq (le_trans (le_succ_self _) hcq') hU hU')
-    (point_small_step J z q d L (a*C) W hq hd hnew hL hc hrad hhalf hs hW small)
+    (prime_step_arith (cost q J) (cost (q*d) J) (unit (prescribedStage q J L)) (unit (prescribedStage (q*d) J L)) W C a
+      hcq (le_trans (le_succ_self _) hcq') hU hU') (point_small_step J z q d L (a*C) W hq hd hnew hL hc hrad hhalf hs hW small)
 
 /-- **A multiple with the same primes, with uniform accuracy, at a canonical point**:
 `|P_r(z)| ≤ a·C/W` gives `|P_{rm}(z)| ≤ (2 + a)·C/W` when `m ∣ r^t`. -/
@@ -196,9 +186,8 @@ theorem point_multiple_uniform (r m t L a C W : PTm n)
     Γ ⊢[PRAAx] bounded (evaluate (source (r*m) J (succ (reportSplitStage (r*m) J L))) z)
       ((two+a)*C) W :=
   bounded_radius_mono _ _ _ _ W (positive_product _ _ (step_scale_positive r m J L) hW) hW
-    (multiple_step_arith (cost r J) (cost (r*m) J) (unit (prescribedStage r J L))
-      (unit (prescribedStage (r*m) J L)) W C a hcr (le_trans (le_succ_self _) hcr') hU hU')
-    (point_small_multiple J z r m t L (a*C) W hr hm hdiv hL hc hrad hhalf hs hW small)
+    (multiple_step_arith (cost r J) (cost (r*m) J) (unit (prescribedStage r J L)) (unit (prescribedStage (r*m) J L)) W C a
+      hcr (le_trans (le_succ_self _) hcr') hU hU') (point_small_multiple J z r m t L (a*C) W hr hm hdiv hL hc hrad hhalf hs hW small)
 
 /-! ### The level 18480 -/
 
@@ -224,20 +213,15 @@ theorem point_tower_small (L C W : PTm n)
     point_prime_uniform J z q d L a C W hq pd nd hL hc hrad hhalf hs hW
       (hcost q lq) (hcost (q*d) lqd) (hU q hq) (hU (q*d) hqd) s
   let s1 := step one two (num 3) (by ipra_pos) (by ipra_pos) (by ipra_le!) (by ipra_le!)
-    (prime_num 2 1 (by norm_num) (by norm_num) (by decide))
-    (not_dvd_level 1 2 one (by norm_num) (by decide) (.eqRefl _)) small
+    (prime_num 2 1 (by norm_num) (by norm_num) (by decide)) (not_dvd_level 1 2 one (by norm_num) (by decide) (.eqRefl _)) small
   let s2 := step level2 (num 3) _ (by ipra_pos) (by ipra_pos) (by ipra_le!) (by ipra_le!)
-    (prime_num 3 1 (by norm_num) (by norm_num) (by decide))
-    (not_dvd_level 2 3 _ (by norm_num) (by decide) level2_eq) s1
+    (prime_num 3 1 (by norm_num) (by norm_num) (by decide)) (not_dvd_level 2 3 _ (by norm_num) (by decide) level2_eq) s1
   let s3 := step level6 (num 5) _ (by ipra_pos) (by ipra_pos) (by ipra_le!) (by ipra_le!)
-    (prime_num 5 2 (by norm_num) (by norm_num) (by decide))
-    (not_dvd_level 6 5 _ (by norm_num) (by decide) level6_eq) s2
+    (prime_num 5 2 (by norm_num) (by norm_num) (by decide)) (not_dvd_level 6 5 _ (by norm_num) (by decide) level6_eq) s2
   let s4 := step level30 (num 7) _ (by ipra_pos) (by ipra_pos) (by ipra_le!) (by ipra_le!)
-    (prime_num 7 2 (by norm_num) (by norm_num) (by decide))
-    (not_dvd_level 30 7 _ (by norm_num) (by decide) level30_eq) s3
+    (prime_num 7 2 (by norm_num) (by norm_num) (by decide)) (not_dvd_level 30 7 _ (by norm_num) (by decide) level30_eq) s3
   let s5 := step level210 (num 11) _ (by ipra_pos) (by ipra_pos) (by ipra_le!) (by ipra_le!)
-    (prime_num 11 3 (by norm_num) (by norm_num) (by decide))
-    (not_dvd_level 210 11 _ (by norm_num) (by decide) level210_eq) s4
+    (prime_num 11 3 (by norm_num) (by norm_num) (by decide)) (not_dvd_level 210 11 _ (by norm_num) (by decide) level210_eq) s4
   bound_congr (.eqRefl _) (by ipra_ring) (.eqRefl _)
     (point_multiple_uniform J z level2310 (num 8) (num 3) L _ C W (by ipra_pos) (by ipra_pos)
       eight_dvd hL hc hrad hhalf hs hW (hcost level2310 (by ipra_le!))
@@ -256,9 +240,8 @@ theorem point_tower_small_budget (L : PTm n)
       (num 3*costCap towerLevel J) (unit (prescribedStage one J L))) :
     Γ ⊢[PRAAx] bounded (evaluate (source towerLevel J (succ (reportSplitStage towerLevel J L))) z)
       (num 4779*costCap towerLevel J) (unit (prescribedStage one J L)) :=
-  point_tower_small J z L (costCap towerLevel J) (unit (prescribedStage one J L)) hL hc hrad hhalf
-    hs (unit_positive _) (fun q hq => cost_cap towerLevel J q tower_positive hq)
-    (fun q hq => stage_mono q J L hq) small
+  point_tower_small J z L (costCap towerLevel J) (unit (prescribedStage one J L)) hL hc hrad hhalf hs
+    (unit_positive _) (fun q hq => cost_cap towerLevel J q tower_positive hq) (fun q hq => stage_mono q J L hq) small
 
 end Point
 

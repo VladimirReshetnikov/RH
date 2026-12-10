@@ -90,20 +90,13 @@ theorem strip_lower (q J L ρ : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hL : Γ �
     (up : Γ ⊢[PRAAx] le (imagPositive ρ) (rawDen ρ*(J+num 8)+imagNegative ρ)) :
     Γ ⊢[PRAAx] lower (evaluate (source q J (succ (reportSplitStage q J L))) ρ) one (num 8) ⋏
       bounded ρ (anchor J) one := by
-  let D := rawDen ρ
-  let P := realPositive J ρ
-  let N := realNegative ρ
-  have half : Γ ⊢[PRAAx] le (D+two*N) (two*P) := by ipra_le! with [left]
-  have vc := vertex_coordinates J ρ hc half right down up
-  have order : Γ ⊢[PRAAx] le N P := by ipra_le! with [left]
-  have ex : Γ ⊢[PRAAx] P ≐ N+rootAbscissa J ρ := eq_add_of_le order
-  have hleft : Γ ⊢[PRAAx] le (two*D) (rootAbscissa J ρ) := by ipra_le! with [left, ex]
-  have data := strip_evaluator_data q J L D (J+num 8) (rootAbscissa J ρ)
-    (rightVertexRow (J+num 8) ρ) hq hL (raw_den_positive ρ) hleft vc.andE₂.andE₂.andE₁
-    vc.andE₂.andE₂.andE₂ (le_refl _)
-  exact .andI
-    (lower_congr (evaluate_congr (.eqRefl _) vc.andE₁) (.eqRefl _) (.eqRefl _)
-      data.andE₂.andE₂.andE₁)
+  have vc := vertex_coordinates J ρ hc (by ipra_le! with [left]) right down up
+  have ex : Γ ⊢[PRAAx] realPositive J ρ ≐ realNegative ρ+rootAbscissa J ρ :=
+    eq_add_of_le (by ipra_le! with [left])
+  have data := strip_evaluator_data q J L (rawDen ρ) (J+num 8) (rootAbscissa J ρ)
+    (rightVertexRow (J+num 8) ρ) hq hL (raw_den_positive ρ) (by ipra_le! with [left, ex])
+    vc.andE₂.andE₂.andE₁ vc.andE₂.andE₂.andE₂ (le_refl _)
+  exact .andI (lower_congr (evaluate_congr (.eqRefl _) vc.andE₁) (.eqRefl _) (.eqRefl _) data.andE₂.andE₂.andE₁)
     (bound_congr vc.andE₁ (.eqRefl _) (.eqRefl _) data.andE₂.andE₁)
 
 /-- **No root of the principal split in the strip `2 ≤ Re s ≤ 4`, `|Im s| ≤ J + 8`.** A listed
@@ -129,17 +122,14 @@ theorem right_root_absurd (q J L i : PTm n) (φ : Fm PTm n)
         imagNegative (entry (PrincipalTaylorSplit.roots q J (reportSplitStage q J L)) i))) :
     Γ ⊢[PRAAx] φ := by
   let k := reportSplitStage q J L
-  let ρ := entry (PrincipalTaylorSplit.roots q J k) i
-  have hc : Γ ⊢[PRAAx] canonical ρ :=
-    canonical_coefficient_at (principalRoots q J L) i (principal_roots_canonical q J L hq hL) hi
-  have sl := strip_lower q J L ρ hq hL hc left right down up
-  have resid := principal_root_residual q J k i (report_split_success q J L hq hL) hi sl.andE₂
+  have sl := strip_lower q J L _ hq hL
+    (canonical_coefficient_at (principalRoots q J L) i (principal_roots_canonical q J L hq hL) hi)
+    left right down up
   have h16 : Γ ⊢[PRAAx] le (num 16) (unit (two*succ k)) :=
     le_congr (pw_numeral 2 4) (.eqRefl _)
-      (unit_monotone (le_trans (stage_at_least_four q J L)
-        (by ipra_le! : Γ ⊢[PRAAx] le (succ k) (two*succ k))))
-  exact lower_bounded_absurd _ one (num 8) one (unit (two*succ k)) φ (Common.one_le_succ (num 7))
-    (unit_positive _) sl.andE₁ resid (by ipra_le! with [h16])
+      (unit_monotone (le_trans (stage_at_least_four q J L) (by ipra_le! : Γ ⊢[PRAAx] le (succ k) (two*succ k))))
+  exact lower_bounded_absurd _ one (num 8) one (unit (two*succ k)) φ (by ipra_pos) (unit_positive _)
+    sl.andE₁ (principal_root_residual q J k i (report_split_success q J L hq hL) hi sl.andE₂) (by ipra_le! with [h16])
 
 #print axioms strip_lower
 #print axioms right_root_absurd

@@ -51,7 +51,7 @@ open CountedDiskPrincipalSplitCenter (report_split_success)
 open CountedDiskPrincipalSplitChart (reportSplitStage)
 open GaussianCoefficientNameBounds (bounded_radius_mono unit unit_positive)
 open GaussianExponentialReference (unit_monotone)
-open GaussianRationalHorner (canonical evaluate qadd)
+open GaussianRationalHorner (evaluate qadd)
 open GaussianRationalL1 (rawDen)
 open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (qone)
@@ -75,34 +75,28 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- `reportSplitStage q J L + 1 = prescribedStage q J L`. -/
 theorem stage_readback (q J L : PTm n) :
-    Γ ⊢[PRAAx] succ (reportSplitStage q J L) ≐ prescribedStage q J L := by
-  have h : Γ ⊢[PRAAx] le one (prescribedStage q J L) :=
-    le_trans Common.one_le_two (le_add_right two _)
-  exact (Common.pos_of_one_le h).eqSymm
+    Γ ⊢[PRAAx] succ (reportSplitStage q J L) ≐ prescribedStage q J L :=
+  (Common.pos_of_one_le (le_trans Common.one_le_two (le_add_right two _))).eqSymm
 
 /-- **The stage exceeds the length term**: `2·L ≤ 2^(prescribedStage 1 J L)`. -/
 theorem stage_exceeds_length (J L : PTm n) :
     Γ ⊢[PRAAx] le (two*L) (unit (prescribedStage one J L)) := by
   let g := binaryLength (num 128*L)
-  let m := majorantBits one J
-  have hm : Γ ⊢[PRAAx] le one m :=
-    le_trans (Common.one_le_succ (num 17)) (majorant_caps one J (le_refl one)).andE₁
-  have h₁ : Γ ⊢[PRAAx] le (num 128*L) (unit g) := (binary_length_correct (num 128*L)).andE₁
-  have h₂ : Γ ⊢[PRAAx] le g (m*(num 13+num 11*g)+num 4) :=
-    le_trans (by ipra_le! : Γ ⊢[PRAAx] le g (one*(num 13+num 11*g)))
-      (le_trans (mul_le_mul_right (num 13+num 11*g) hm) (le_add_right _ _))
-  have h₃ : Γ ⊢[PRAAx] le (unit g) (unit (prescribedStage one J L)) :=
-    unit_monotone (le_congr (.eqRefl _) (prescribed_stage_eq one J L).eqSymm h₂)
-  exact le_trans (by ipra_le! : Γ ⊢[PRAAx] le (two*L) (num 128*L)) (le_trans h₁ h₃)
+  have hm : Γ ⊢[PRAAx] le one (majorantBits one J) :=
+    le_trans (by ipra_pos : Γ ⊢[PRAAx] le one (num 18)) (majorant_caps one J (le_refl one)).andE₁
+  exact le_trans (by ipra_le! : Γ ⊢[PRAAx] le (two*L) (num 128*L))
+    (le_trans (binary_length_correct (num 128*L)).andE₁
+      (unit_monotone (le_congr (.eqRefl _) (prescribed_stage_eq one J L).eqSymm
+        (le_trans (by ipra_le! : Γ ⊢[PRAAx] le g (one*(num 13+num 11*g)))
+          (le_trans (mul_le_mul_right (num 13+num 11*g) hm) (le_add_right _ _))))))
 
 /-- **A size inequality against the stage is a lower bound on the length term**:
 `X < a·2^(prescribedStage 1 J L)` from `1 ≤ X` and `X ≤ a·L`. -/
 theorem size_of_length (J L X a : PTm n) (hX : Γ ⊢[PRAAx] le one X)
     (h : Γ ⊢[PRAAx] le X (a*L)) :
-    Γ ⊢[PRAAx] lt X (a*unit (prescribedStage one J L)) := by
-  have big := mul_le_mul_left a (stage_exceeds_length (Γ := Γ) J L)
-  change Γ ⊢[PRAAx] le (succ X) (a*unit (prescribedStage one J L))
-  exact le_trans (by ipra_le! with [hX, h] : Γ ⊢[PRAAx] le (succ X) (a*(two*L))) big
+    Γ ⊢[PRAAx] lt X (a*unit (prescribedStage one J L)) :=
+  le_trans (by ipra_le! with [hX, h] : Γ ⊢[PRAAx] le (succ X) (a*(two*L)))
+    (mul_le_mul_left a (stage_exceeds_length (Γ := Γ) J L))
 
 /-! ### A root of the split of the modulus one -/
 
@@ -121,26 +115,19 @@ theorem root_small_one (hL : Γ ⊢[PRAAx] le (num 8) L)
         (entry (PrincipalTaylorSplit.roots one J (reportSplitStage one J L)) i))
       (num 3*costCap towerLevel J) (unit (prescribedStage one J L)) := by
   let k := reportSplitStage one J L
-  let ρ := entry (PrincipalTaylorSplit.roots one J k) i
-  have hA := anchor_positive (Γ := Γ) J
-  have hs : Γ ⊢[PRAAx] PrincipalTaylorSplit.status one J k ≐ one :=
-    report_split_success one J L (le_refl one) hL
-  have h4 : Γ ⊢[PRAAx] le one (num 4*anchor J) :=
-    Common.one_le_mul _ _ (Common.one_le_succ (num 3)) hA
-  have hz : Γ ⊢[PRAAx] bounded ρ (anchor J) one :=
-    bounded_radius_mono ρ _ (num 4) (anchor J) one (Common.one_le_succ (num 3)) (le_refl one)
+  have h4 : Γ ⊢[PRAAx] le one (num 4*anchor J) := by ipra_pos [anchor_positive J]
+  have hz : Γ ⊢[PRAAx] bounded (entry (PrincipalTaylorSplit.roots one J k) i) (anchor J) one :=
+    bounded_radius_mono _ _ (num 4) (anchor J) one (by ipra_pos) (le_refl one)
       (by ipra_le! with [eq_add_of_le h4]) hrad
-  have resid := principal_root_residual one J k i hs hi hz
   have hC : Γ ⊢[PRAAx] le one (num 3*costCap towerLevel J) :=
-    Common.one_le_mul _ _ (Common.one_le_succ two) (cost_cap_positive towerLevel J tower_positive)
-  have mono : Γ ⊢[PRAAx] le (unit (prescribedStage one J L)) (unit (two*succ k)) :=
-    unit_monotone (le_congr (stage_readback one J L) (.eqRefl _)
-      (by ipra_le! : Γ ⊢[PRAAx] le (succ k) (two*succ k)))
+    by ipra_pos [cost_cap_positive towerLevel J tower_positive]
   exact bounded_radius_mono _ one (unit (two*succ k)) _ (unit (prescribedStage one J L))
     (unit_positive _) (unit_positive _)
     (le_congr (one_mul _).eqSymm (.eqRefl _)
-      (le_trans mono (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (unit (two*succ k)) hC))))
-    resid
+      (le_trans (unit_monotone (le_congr (stage_readback one J L) (.eqRefl _)
+          (by ipra_le! : Γ ⊢[PRAAx] le (succ k) (two*succ k))))
+        (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (unit (two*succ k)) hC))))
+    (principal_root_residual one J k i (report_split_success one J L (le_refl one) hL) hi hz)
 
 /-- **A root of the split of the modulus one is a small value of the table of the level 18480**:
 `|P_Q(ρ)| ≤ 4779·C/2^(k_1)`. -/
@@ -158,12 +145,10 @@ theorem root_small_tower (hL : Γ ⊢[PRAAx] le (num 8) L)
       (anchor J) one) :
     Γ ⊢[PRAAx] bounded (evaluate (source towerLevel J (succ (reportSplitStage towerLevel J L)))
         (entry (PrincipalTaylorSplit.roots one J (reportSplitStage one J L)) i))
-      (num 4779*costCap towerLevel J) (unit (prescribedStage one J L)) := by
-  have hc : Γ ⊢[PRAAx] canonical
-      (entry (PrincipalTaylorSplit.roots one J (reportSplitStage one J L)) i) :=
-    canonical_coefficient_at (principalRoots one J L) i
-      (principal_roots_canonical one J L (le_refl one) hL) hi
-  exact point_tower_small_budget J _ L hL hc hrad hhalf hs (root_small_one J L i hL hi hrad)
+      (num 4779*costCap towerLevel J) (unit (prescribedStage one J L)) :=
+  point_tower_small_budget J _ L hL
+    (canonical_coefficient_at (principalRoots one J L) i (principal_roots_canonical one J L (le_refl one) hL) hi)
+    hrad hhalf hs (root_small_one J L i hL hi hrad)
 
 end Root
 
