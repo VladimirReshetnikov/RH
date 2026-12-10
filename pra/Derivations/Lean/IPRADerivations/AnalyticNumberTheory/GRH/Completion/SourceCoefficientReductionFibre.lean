@@ -24,16 +24,15 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionFibre
 
 open_ipra
-open LeanProofs.IPRA.Signum (sg sg_zero)
+open LeanProofs.IPRA.Signum (sg_zero)
 open LeanProofs.IPRA.Foundations.FilteredEnumeration
-  (rank rank_zero rank_succ rank_mono sel sel_spec sel_rank eqK eqK_ne eq_of_eqK)
+  (rank_zero rank_succ rank_mono sel_spec sel_rank eqK eqK_ne eq_of_eqK)
 open LeanProofs.IPRA.Foundations.FilteredEnumerationCode
-  (count subst_count list subst_list list_length list_lookup entry_bound entry_valid listed increasing
-    count_le sel_congr)
+  (count list list_length list_lookup entry_bound entry_valid listed increasing count_le sel_congr)
 open LeanProofs.IPRA.Foundations.FiniteGluing (sg_of_ne)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
-open TerminalSourceFamilyTable (rowColours columnColours subst_rowColours subst_columnColours)
+open TerminalSourceFamilyTable (rowColours columnColours)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -47,7 +46,7 @@ def colourMask : PTm 2 := eqK rowColourAt wantedColour
 /-- The data of the retention test: the row colour list and the colour of column `j`. -/
 def colourData (S j : PTm n) : PTm n := pairT (rowColours S) (entry (columnColours S) j)
 
-ipra_subst colourData [subst_pairT, subst_rowColours, subst_entry, subst_columnColours]
+ipra_subst colourData
 
 /-- The number of rows below `q` that have the colour of column `j`. -/
 def fibreSize (S q j : PTm n) : PTm n := count colourMask q (colourData S j)
@@ -55,19 +54,17 @@ def fibreSize (S q j : PTm n) : PTm n := count colourMask q (colourData S j)
 /-- The increasing list of the rows below `q` that have the colour of column `j`. -/
 def fibreRows (S q j : PTm n) : PTm n := list colourMask q (colourData S j)
 
-ipra_subst fibreSize [subst_count, subst_colourData]
-ipra_subst fibreRows [subst_list, subst_colourData]
+ipra_subst fibreSize
+ipra_subst fibreRows
 
 private theorem row_colour_at (S j x : PTm n) :
     Γ ⊢[PRAAx] inst2 rowColourAt x (colourData S j) ≐ entry (rowColours S) x := by
-  simp only [rowColourAt, colourData, inst2, subst_entry, subst_fstT, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one]
-  exact entry_congr (fst_pair _ _) (.eqRefl _)
+  simpa [rowColourAt, colourData, inst2] using
+    entry_congr (fst_pair (Γ := Γ) (rowColours S) (entry (columnColours S) j)) (.eqRefl x)
 
 private theorem wanted_colour_at (S j x : PTm n) :
     Γ ⊢[PRAAx] inst2 wantedColour x (colourData S j) ≐ entry (columnColours S) j := by
-  simp only [wantedColour, colourData, inst2, subst_sndT, Syn.subst_var, Matrix.cons_val_one]
-  exact snd_pair _ _
+  simpa [wantedColour, colourData, inst2] using snd_pair (Γ := Γ) (rowColours S) (entry (columnColours S) j)
 
 /-- A row of the column's colour passes the retention test. -/
 theorem kept_of_colour (S j x : PTm n)
@@ -100,14 +97,11 @@ theorem fibre_size_succ_of_colour (S q j : PTm n)
 /-- A row of another colour leaves the fibre size unchanged. -/
 theorem fibre_size_succ_of_other (S q j : PTm n)
     (h : Γ ⊢[PRAAx] neg (entry (rowColours S) q ≐ entry (columnColours S) j)) :
-    Γ ⊢[PRAAx] fibreSize S (succ q) j ≐ fibreSize S q j := by
-  have off : Γ ⊢[PRAAx] inst2 colourMask q (colourData S j) ≐ zero := by
-    refine .orE (eq_or_ne (inst2 colourMask q (colourData S j)) zero) Prf.hyp0 ?_
-    exact .botE _ (.impE h.wk (colour_of_kept S j q Prf.hyp0))
-  have bit : Γ ⊢[PRAAx] sg (inst2 colourMask q (colourData S j)) ≐ sg zero := by
-    ipra_congr (sg (var 0) : PTm 1) with [off] using [sg, subst_ap1]
-  exact (rank_succ colourMask q (colourData S j)).eqTrans
-    ((congrAdd (.eqRefl _) (bit.eqTrans sg_zero)).eqTrans (add_zero _))
+    Γ ⊢[PRAAx] fibreSize S (succ q) j ≐ fibreSize S q j :=
+  (rank_succ colourMask q (colourData S j)).eqTrans
+    ((congrAdd (.eqRefl _) ((congrMonus (.eqRefl _) (congrMonus (.eqRefl _)
+      (.orE (eq_or_ne (inst2 colourMask q (colourData S j)) zero) Prf.hyp0
+        (.botE _ (.impE h.wk (colour_of_kept S j q Prf.hyp0)))))).eqTrans sg_zero)).eqTrans (add_zero _))
 
 /-- The fibre has at most as many rows as the row count. -/
 theorem fibre_size_le (S q j : PTm n) : Γ ⊢[PRAAx] le (fibreSize S q j) q :=
@@ -144,25 +138,20 @@ theorem fibre_rows_increasing (S q j k k' : PTm n) (hk : Γ ⊢[PRAAx] lt k k')
 
 /-- The position of a listed row is the size of the fibre below that row. -/
 theorem fibre_size_at_row (S q j k : PTm n) (hk : Γ ⊢[PRAAx] lt k (fibreSize S q j)) :
-    Γ ⊢[PRAAx] fibreSize S (entry (fibreRows S q j) k) j ≐ k := by
-  have spec := (sel_spec colourMask (P := q) (p := colourData S j) hk).andE₂.andE₂
-  have read := list_lookup colourMask q (colourData S j) k hk
-  exact (congrAp2 _ read (.eqRefl _)).eqTrans spec
+    Γ ⊢[PRAAx] fibreSize S (entry (fibreRows S q j) k) j ≐ k :=
+  (congrAp2 _ (list_lookup colourMask q (colourData S j) k hk) (.eqRefl _)).eqTrans
+    (sel_spec colourMask (P := q) (p := colourData S j) hk).andE₂.andE₂
 
 /-- A larger row count keeps the entries of the fibre list at their positions. -/
 theorem fibre_row_stable (S q q' j k : PTm n) (hq : Γ ⊢[PRAAx] le q q')
     (hk : Γ ⊢[PRAAx] lt k (fibreSize S q j)) :
-    Γ ⊢[PRAAx] entry (fibreRows S q' j) k ≐ entry (fibreRows S q j) k := by
+    Γ ⊢[PRAAx] entry (fibreRows S q' j) k ≐ entry (fibreRows S q j) k :=
   let p := colourData S j
-  let x := sel colourMask k q p
-  have spec := sel_spec colourMask (P := q) (p := p) hk
-  have hk' : Γ ⊢[PRAAx] lt k (fibreSize S q' j) := lt_of_lt_of_le hk (fibre_size_mono S q q' j hq)
-  have again : Γ ⊢[PRAAx] sel colourMask (rank colourMask x p) q' p ≐ x :=
-    sel_rank colourMask (lt_of_lt_of_le spec.andE₁ hq) spec.andE₂.andE₁
-  have same : Γ ⊢[PRAAx] sel colourMask k q' p ≐ x :=
-    (sel_congr colourMask spec.andE₂.andE₂.eqSymm (.eqRefl q') (.eqRefl p)).eqTrans again
-  exact (list_lookup colourMask q' p k hk').eqTrans
-    (same.eqTrans (list_lookup colourMask q p k hk).eqSymm)
+  let spec := sel_spec colourMask (P := q) (p := p) hk
+  (list_lookup colourMask q' p k (lt_of_lt_of_le hk (fibre_size_mono S q q' j hq))).eqTrans
+    (((sel_congr colourMask spec.andE₂.andE₂.eqSymm (.eqRefl q') (.eqRefl p)).eqTrans
+      (sel_rank colourMask (lt_of_lt_of_le spec.andE₁ hq) spec.andE₂.andE₁)).eqTrans
+      (list_lookup colourMask q p k hk).eqSymm)
 
 /-- Passing to the next row count keeps the old entries of the fibre list. -/
 theorem fibre_row_succ_old (S q j k : PTm n) (hk : Γ ⊢[PRAAx] lt k (fibreSize S q j)) :

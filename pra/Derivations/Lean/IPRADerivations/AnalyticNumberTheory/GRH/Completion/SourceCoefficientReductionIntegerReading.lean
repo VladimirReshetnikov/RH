@@ -33,13 +33,12 @@ open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticCoefficientValues
   (qadd_recode_left qadd_recode_right qmul_recode_left qmul_recode_right)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision
   (qone qone_canonical qzero_canonical qadd_congr qmul_congr)
-open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode subst_recode recode_congr recode_eq)
+open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode recode_congr recode_eq)
 open LeanProofs.IPRA.Analysis.RationalGaussianEmbedding (recode_pair rational_equal_of_scalar_recode rational_cross)
 open LeanProofs.IPRA.Analysis.RationalIntegerNormalization (integerCode)
 open LeanProofs.IPRA.Analysis.RationalSupMetric (numeratorOf denominatorOf)
 open SourceCoefficientReductionSignedScalar
-  (signed subst_signed signed_congr signed_add signed_mul signed_zero signed_one code_numerator
-    code_denominator recode_code)
+  (signed signed_congr signed_add signed_mul signed_zero signed_one code_numerator code_denominator recode_code)
 open TerminalDiagramRadix (first_projection_le second_projection_le)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -50,68 +49,52 @@ def integerPos (q : PTm n) : PTm n := fstT (fstT (fstT (recode q)))
 /-- The negative part of the numerator of the real part of the canonical recoding of `q`. -/
 def integerNeg (q : PTm n) : PTm n := sndT (fstT (fstT (recode q)))
 
-ipra_subst integerPos [subst_recode]
-ipra_subst integerNeg [subst_recode]
+ipra_subst integerPos
+ipra_subst integerNeg
 
 /-- The Gaussian scalar code `q` has the value of the integer `integerPos q - integerNeg q`. -/
 def integral (q : PTm n) : Fm PTm n := recode q ≐ signed (integerPos q) (integerNeg q)
 
-ipra_subst integral [subst_recode, subst_signed, subst_integerPos, subst_integerNeg]
-
-private theorem real_part_of_reading (q p r : PTm n) (h : Γ ⊢[PRAAx] recode q ≐ signed p r) :
-    Γ ⊢[PRAAx] fstT (recode q) ≐ integerCode (⟨p, r⟩ : ZT n) :=
-  (congrFst h).eqTrans ((fst_pair _ _).eqTrans (recode_code _))
+ipra_subst integral
 
 /-- If the recoding of `q` is the scalar of a signed pair, the two parts read from `q` are the
 normalized parts of that pair. -/
 theorem integer_parts_of_reading (q p r : PTm n) (h : Γ ⊢[PRAAx] recode q ≐ signed p r) :
-    Γ ⊢[PRAAx] (integerPos q ≐ monus p r) ⋏ (integerNeg q ≐ monus r p) := by
-  have parts : Γ ⊢[PRAAx] fstT (fstT (recode q)) ≐ pairT (monus p r) (monus r p) :=
-    (congrFst (real_part_of_reading q p r h)).eqTrans (fst_pair _ _)
-  exact .andI ((congrFst parts).eqTrans (fst_pair _ _)) ((congrSnd parts).eqTrans (snd_pair _ _))
+    Γ ⊢[PRAAx] (integerPos q ≐ monus p r) ⋏ (integerNeg q ≐ monus r p) :=
+  let parts : Γ ⊢[PRAAx] fstT (fstT (recode q)) ≐ pairT (monus p r) (monus r p) :=
+    (congrFst ((congrFst h).eqTrans ((fst_pair _ _).eqTrans (recode_code _)))).eqTrans (fst_pair _ _)
+  .andI ((congrFst parts).eqTrans (fst_pair _ _)) ((congrSnd parts).eqTrans (snd_pair _ _))
 
 /-- A code whose recoding is the scalar of some signed pair is integral. -/
 theorem integral_of_reading (q p r : PTm n) (h : Γ ⊢[PRAAx] recode q ≐ signed p r) :
-    Γ ⊢[PRAAx] integral q := by
-  have parts := integer_parts_of_reading q p r h
-  refine h.eqTrans (signed_congr ?_)
-  ipra_lc natEq parts.andE₂ - natEq parts.andE₁ - natEq (monus_max (Γ := Γ) p r)
+    Γ ⊢[PRAAx] integral q :=
+  let parts := integer_parts_of_reading q p r h
+  h.eqTrans (signed_congr (by ipra_lc natEq parts.andE₂ - natEq parts.andE₁ - natEq (monus_max (Γ := Γ) p r)))
 
 /-- The absolute value of the integer read from a code is at most the code. -/
 theorem integer_parts_le (q p r : PTm n) (h : Γ ⊢[PRAAx] recode q ≐ signed p r) :
     Γ ⊢[PRAAx] le (integerPos q + integerNeg q) q := by
   have parts := integer_parts_of_reading q p r h
-  have realEq : Γ ⊢[PRAAx] RationalArithmetic.recode (fstT q) ≐
-      RationalArithmetic.recode (integerCode (⟨p, r⟩ : ZT n)) :=
-    ((congrFst (recode_pair q)).eqTrans (fst_pair _ _)).eqSymm.eqTrans
-      ((congrFst h).eqTrans (fst_pair _ _))
-  have cross := ZT.toZ_eq (rational_cross _ _ (rational_equal_of_scalar_recode _ _ realEq))
-  have num := ZT.toZ_eq (code_numerator (Γ := Γ) (⟨p, r⟩ : ZT n))
-  have den := natEq (code_denominator (Γ := Γ) (⟨p, r⟩ : ZT n))
-  simp only [ZT.toZ_mul, ZT.toZ_ofNat, num, den, Q.mk_one, map_one, mul_one] at cross
+  have cross := ZT.toZ_eq (rational_cross _ _ (rational_equal_of_scalar_recode _ _
+    (((congrFst (recode_pair q)).eqTrans (fst_pair _ _)).eqSymm.eqTrans ((congrFst h).eqTrans (fst_pair _ _)))))
+  simp [ZT.toZ_eq (code_numerator (Γ := Γ) ⟨p, r⟩), natEq (code_denominator (Γ := Γ) ⟨p, r⟩)] at cross
+  simp [numeratorOf, ZT.toZ] at cross
   have value : Γ ⊢[PRAAx] fstT (fstT (fstT q)) + r * denominatorOf (fstT q) ≐
       p * denominatorOf (fstT q) + sndT (fstT (fstT q)) := by
-    apply deriveNat
-    simp only [numeratorOf, ZT.toZ] at cross
-    ipra_simps
-    linear_combination cross
+    apply deriveNat; ipra_simps; linear_combination cross
   have dpos : Γ ⊢[PRAAx] le one (denominatorOf (fstT q)) := Common.one_le_succ _
-  have sum : Γ ⊢[PRAAx] integerPos q + integerNeg q ≐ monus p r + monus r p :=
-    congrAdd parts.andE₁ parts.andE₂
-  refine le_congr sum.eqSymm (.eqRefl _) (.orE (le_total p r) ?_ ?_)
-  · have small : le p r :: Γ ⊢[PRAAx] monus p r ≐ zero := Prf.hyp0
-    have shape : le p r :: Γ ⊢[PRAAx] sndT (fstT (fstT q)) ≐
+  refine le_congr (congrAdd parts.andE₁ parts.andE₂).eqSymm (.eqRefl _) (.orE (le_total p r) ?_ ?_)
+  · have shape : le p r :: Γ ⊢[PRAAx] sndT (fstT (fstT q)) ≐
         fstT (fstT (fstT q)) + monus r p * denominatorOf (fstT q) := by
-      ipra_lc -natEq value.wk + 𝔞 (denominatorOf (fstT q)) * natEq (eq_add_of_le small)
-    exact le_congr ((congrAdd small (.eqRefl _)).eqTrans (zero_add _)).eqSymm (.eqRefl _)
+      ipra_lc -natEq value.wk + 𝔞 (denominatorOf (fstT q)) * natEq (eq_add_of_le Prf.hyp0)
+    exact le_congr ((congrAdd Prf.hyp0 (.eqRefl _)).eqTrans (zero_add _)).eqSymm (.eqRefl _)
       (le_trans (le_congr (Common.mul_one_right _) (.eqRefl _) (Common.mul_le_mul (le_refl _) dpos.wk))
         (le_trans (le_congr (.eqRefl _) shape.eqSymm (le_add_left _ _))
           (le_trans (second_projection_le _) (le_trans (first_projection_le _) (first_projection_le q)))))
-  · have small : le r p :: Γ ⊢[PRAAx] monus r p ≐ zero := Prf.hyp0
-    have shape : le r p :: Γ ⊢[PRAAx] fstT (fstT (fstT q)) ≐
+  · have shape : le r p :: Γ ⊢[PRAAx] fstT (fstT (fstT q)) ≐
         sndT (fstT (fstT q)) + monus p r * denominatorOf (fstT q) := by
-      ipra_lc natEq value.wk + 𝔞 (denominatorOf (fstT q)) * natEq (eq_add_of_le small)
-    exact le_congr ((congrAdd (.eqRefl _) small).eqTrans (add_zero _)).eqSymm (.eqRefl _)
+      ipra_lc natEq value.wk + 𝔞 (denominatorOf (fstT q)) * natEq (eq_add_of_le Prf.hyp0)
+    exact le_congr ((congrAdd (.eqRefl _) Prf.hyp0).eqTrans (add_zero _)).eqSymm (.eqRefl _)
       (le_trans (le_congr (Common.mul_one_right _) (.eqRefl _) (Common.mul_le_mul (le_refl _) dpos.wk))
         (le_trans (le_congr (.eqRefl _) shape.eqSymm (le_add_left _ _))
           (le_trans (first_projection_le _) (le_trans (first_projection_le _) (first_projection_le q)))))

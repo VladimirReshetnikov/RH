@@ -26,11 +26,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionSig
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qadd qmul canonical)
-open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr)
+open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qone qadd_congr)
 open LeanProofs.IPRA.Analysis.RationalGaussianEmbedding
-  (embed subst_embed embed_canonical embed_congr embed_add embed_multiply embed_zero embed_one scalarZero scalarOne)
+  (embed embed_canonical embed_congr embed_add embed_multiply embed_zero embed_one scalarZero scalarOne)
 open LeanProofs.IPRA.Analysis.RationalIntegerNormalization
-  (integerCode subst_integerCode positivePart negativePart parts_value normalize_integer integerCode_congr)
+  (integerCode positivePart negativePart parts_value normalize_integer integerCode_congr)
 open LeanProofs.IPRA.Analysis.RationalSupMetric (numeratorOf denominatorOf)
 open TerminalIntegralCoefficientCertificate (integerScalar)
 
@@ -39,7 +39,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- The Gaussian scalar code of the integer `p - q`. -/
 def signed (p q : PTm n) : PTm n := embed (integerCode (⟨p, q⟩ : ZT n))
 
-ipra_subst signed [subst_embed, subst_integerCode, ZT.subst]
+ipra_subst signed [ZT.subst]
 
 /-- The scalar read by the certificate from a cell is the scalar of its two parts. -/
 theorem integer_scalar_eq (z : PTm n) : integerScalar z = signed (fstT z) (sndT z) := rfl
@@ -59,13 +59,10 @@ theorem signed_congr_parts {p q p' q' : PTm n} (hp : Γ ⊢[PRAAx] p ≐ p') (hq
 /-- The numerator of the rational code of an integer is that integer. -/
 theorem code_numerator (a : ZT n) : Γ ⊢[PRAAx] ZT.eq (numeratorOf (integerCode a)) a := by
   apply ZT.derive
-  have p := natEq ((congrFst (fst_pair (Γ := Γ) (pairT (positivePart a) (negativePart a)) zero)).eqTrans
-    (fst_pair _ _))
-  have q := natEq ((congrSnd (fst_pair (Γ := Γ) (pairT (positivePart a) (negativePart a)) zero)).eqTrans
-    (snd_pair _ _))
   have v := ZT.toZ_eq (parts_value (Γ := Γ) a)
-  simp only [numeratorOf, integerCode, ZT.toZ] at v ⊢
-  rw [p, q]
+  simp [numeratorOf, integerCode, ZT.toZ] at v ⊢
+  rw [natEq ((congrFst (fst_pair (Γ := Γ) (pairT (positivePart a) (negativePart a)) zero)).eqTrans (fst_pair _ _)),
+    natEq ((congrSnd (fst_pair (Γ := Γ) (pairT (positivePart a) (negativePart a)) zero)).eqTrans (snd_pair _ _))]
   exact v
 
 /-- The rational code of an integer has denominator one. -/
@@ -74,72 +71,48 @@ theorem code_denominator (a : ZT n) : Γ ⊢[PRAAx] denominatorOf (integerCode a
 
 /-- The rational code of an integer is its own canonical recoding. -/
 theorem recode_code (a : ZT n) : Γ ⊢[PRAAx] RationalArithmetic.recode (integerCode a) ≐ integerCode a := by
-  refine normalize_integer _ _ _ (le_congr (.eqRefl _) (code_denominator a).eqSymm (le_refl one)) ?_
-  apply ZT.derive
-  have ha := ZT.toZ_eq (code_numerator (Γ := Γ) a)
-  have da := natEq (code_denominator (Γ := Γ) a)
-  simp only [ZT.toZ_mul, ZT.toZ_ofNat, ha, da, Q.mk_one, map_one]
-  ring
-
-private theorem multiply_codes (a b : ZT n) :
-    Γ ⊢[PRAAx] RationalArithmetic.multiply (integerCode a) (integerCode b) ≐ integerCode (a * b) := by
-  refine normalize_integer _ _ _ (RationalArithmetic.product_denominator_positive _ _) ?_
-  apply ZT.derive
-  have ha := ZT.toZ_eq (code_numerator (Γ := Γ) a)
-  have hb := ZT.toZ_eq (code_numerator (Γ := Γ) b)
-  have da := natEq (code_denominator (Γ := Γ) a)
-  have db := natEq (code_denominator (Γ := Γ) b)
-  simp only [ZT.toZ_mul, ZT.toZ_ofNat, RationalArithmetic.productDenominator, Q.mk_mul, map_mul, ha, hb, da, db,
-    Q.mk_one, map_one]
-  ring
-
-private theorem add_codes (a b : ZT n) :
-    Γ ⊢[PRAAx] RationalArithmetic.add (integerCode a) (integerCode b) ≐ integerCode (a + b) := by
-  refine normalize_integer _ _ _ (RationalArithmetic.product_denominator_positive _ _) ?_
-  apply ZT.derive
-  have ha := ZT.toZ_eq (code_numerator (Γ := Γ) a)
-  have hb := ZT.toZ_eq (code_numerator (Γ := Γ) b)
-  have da := natEq (code_denominator (Γ := Γ) a)
-  have db := natEq (code_denominator (Γ := Γ) b)
-  simp only [ZT.toZ_mul, ZT.toZ_add, ZT.toZ_ofNat, RationalArithmetic.productDenominator,
-    RationalArithmetic.addNumerator, Q.mk_mul, map_mul, ha, hb, da, db, Q.mk_one, map_one]
-  ring
-
-private theorem negative_code (a : ZT n) :
-    Γ ⊢[PRAAx] RationalArithmetic.negative (integerCode a) ≐ integerCode (-a) := by
-  refine normalize_integer _ _ _ (le_congr (.eqRefl _) (code_denominator a).eqSymm (le_refl one)) ?_
-  apply ZT.derive
-  have ha := ZT.toZ_eq (code_numerator (Γ := Γ) a)
-  have da := natEq (code_denominator (Γ := Γ) a)
-  simp only [ZT.toZ_mul, ZT.toZ_neg, ZT.toZ_ofNat, ha, da, Q.mk_one, map_one]
-  ring
+  refine normalize_integer _ a _ (le_congr (.eqRefl _) (code_denominator a).eqSymm (le_refl one)) (ZT.derive ?_)
+  simp [ZT.toZ_eq (code_numerator (Γ := Γ) a), natEq (code_denominator (Γ := Γ) a)]
 
 /-- The Gaussian negative of an integer scalar is the scalar of the pair with exchanged parts. -/
 theorem signed_neg (p q : PTm n) :
-    Γ ⊢[PRAAx] GaussianRationalMetric.qnegative (signed p q) ≐ signed q p :=
-  (RationalGaussianEmbedding.embed_negative _).eqSymm.eqTrans (embed_congr (negative_code ⟨p, q⟩))
+    Γ ⊢[PRAAx] GaussianRationalMetric.qnegative (signed p q) ≐ signed q p := by
+  refine (RationalGaussianEmbedding.embed_negative _).eqSymm.eqTrans (embed_congr
+    (normalize_integer _ (-(⟨p, q⟩ : ZT n)) _ (le_congr (.eqRefl _) (code_denominator ⟨p, q⟩).eqSymm (le_refl one))
+      (ZT.derive ?_)))
+  simp [ZT.toZ_eq (code_numerator (Γ := Γ) ⟨p, q⟩), natEq (code_denominator (Γ := Γ) ⟨p, q⟩)]
 
 /-- The Gaussian product of two integer scalars is the scalar of the integer product. -/
 theorem signed_mul (p q p' q' : PTm n) :
-    Γ ⊢[PRAAx] qmul (signed p q) (signed p' q') ≐ signed (p * p' + q * q') (p * q' + q * p') :=
-  (embed_multiply _ _).eqSymm.eqTrans (embed_congr (multiply_codes ⟨p, q⟩ ⟨p', q'⟩))
+    Γ ⊢[PRAAx] qmul (signed p q) (signed p' q') ≐ signed (p * p' + q * q') (p * q' + q * p') := by
+  let a : ZT n := ⟨p, q⟩; let b : ZT n := ⟨p', q'⟩
+  refine (embed_multiply (integerCode a) (integerCode b)).eqSymm.eqTrans (embed_congr
+    (normalize_integer _ (a * b) _ (RationalArithmetic.product_denominator_positive (integerCode a) (integerCode b))
+      (ZT.derive ?_)))
+  simp [RationalArithmetic.productDenominator, ZT.toZ_eq (code_numerator (Γ := Γ) a),
+    ZT.toZ_eq (code_numerator (Γ := Γ) b), natEq (code_denominator (Γ := Γ) a),
+    natEq (code_denominator (Γ := Γ) b)]
 
 /-- The Gaussian sum of two integer scalars is the scalar of the integer sum. -/
 theorem signed_add (p q p' q' : PTm n) :
-    Γ ⊢[PRAAx] qadd (signed p q) (signed p' q') ≐ signed (p + p') (q + q') :=
-  (embed_add _ _).eqSymm.eqTrans (embed_congr (add_codes ⟨p, q⟩ ⟨p', q'⟩))
+    Γ ⊢[PRAAx] qadd (signed p q) (signed p' q') ≐ signed (p + p') (q + q') := by
+  let a : ZT n := ⟨p, q⟩; let b : ZT n := ⟨p', q'⟩
+  refine (embed_add (integerCode a) (integerCode b)).eqSymm.eqTrans (embed_congr
+    (normalize_integer _ (a + b) _ (RationalArithmetic.product_denominator_positive (integerCode a) (integerCode b))
+      (ZT.derive ?_)))
+  simp [RationalArithmetic.productDenominator, RationalArithmetic.addNumerator,
+    ZT.toZ_eq (code_numerator (Γ := Γ) a), ZT.toZ_eq (code_numerator (Γ := Γ) b),
+    natEq (code_denominator (Γ := Γ) a), natEq (code_denominator (Γ := Γ) b)]
 
 /-- The scalar of the integer zero is the Gaussian zero. -/
-theorem signed_zero : Γ ⊢[PRAAx] signed (zero : PTm n) zero ≐ qzero := by
-  have code : Γ ⊢[PRAAx] (scalarZero : PTm n) ≐ integerCode (ZT.ofNat zero) :=
-    normalize_integer _ _ _ (le_refl one) (by apply ZT.derive; simp [ZT.toZ_mul])
-  exact (embed_congr code).eqSymm.eqTrans embed_zero
+theorem signed_zero : Γ ⊢[PRAAx] signed (zero : PTm n) zero ≐ qzero :=
+  (embed_congr (normalize_integer (ZT.ofNat zero) (ZT.ofNat zero) one (le_refl one)
+    (ZT.derive (by simp)))).eqSymm.eqTrans embed_zero
 
 /-- The scalar of the integer one is the Gaussian one. -/
-theorem signed_one : Γ ⊢[PRAAx] signed (one : PTm n) zero ≐ qone := by
-  have code : Γ ⊢[PRAAx] (scalarOne : PTm n) ≐ integerCode (ZT.ofNat one) :=
-    normalize_integer _ _ _ (le_refl one) (by apply ZT.derive; simp [ZT.toZ_mul])
-  exact (embed_congr code).eqSymm.eqTrans embed_one
+theorem signed_one : Γ ⊢[PRAAx] signed (one : PTm n) zero ≐ qone :=
+  (embed_congr (normalize_integer (ZT.ofNat one) (ZT.ofNat one) one (le_refl one)
+    (ZT.derive (by simp)))).eqSymm.eqTrans embed_one
 
 /-- A pair with equal parts has the Gaussian zero as its scalar. -/
 theorem signed_of_equal {p q : PTm n} (h : Γ ⊢[PRAAx] p ≐ q) : Γ ⊢[PRAAx] signed p q ≐ qzero :=
@@ -163,20 +136,12 @@ theorem signed_sum (t p q : PTm 2) (m x y : PTm n)
         signed (inst2 p (var 0) (Syn.shift y)) (inst2 q (var 0) (Syn.shift y)))) :
     Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum t m x ≐
       signed (ap2 (sumF p) m y) (ap2 (sumF q) m y) := by
-  let P : Fm PTm (n + 1) := GaussianRationalFiniteSum.sum t (var 0) (Syn.shift x) ≐
-    signed (ap2 (sumF p) (var 0) (Syn.shift y)) (ap2 (sumF q) (var 0) (Syn.shift y))
-  have atBound : Γ ⊢[PRAAx] P.subst (Syn.inst m) := by
-    refine qfIndUpTo m trivial ?_ ?_
-    · have base : Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum t zero x ≐
-          signed (ap2 (sumF p) zero y) (ap2 (sumF q) zero y) :=
-        (GaussianRationalFiniteSum.sum_zero t x).eqTrans
-          (signed_of_equal ((sum_zero p y).eqTrans (sum_zero q y).eqSymm)).eqSymm
-      simpa [P, subst_signed, GaussianRationalFiniteSum.subst_sum] using base
-    · simp only [P, Fm.subst_eq, subst_signed, GaussianRationalFiniteSum.subst_sum, subst_ap2,
-        Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-      refine .impI ((GaussianRationalFiniteSum.sum_succ t (var 0) _).eqTrans ?_)
-      refine (qadd_congr Prf.hyp1 (.impE h.allOpen.wk.wk Prf.hyp0)).eqTrans ((signed_add _ _ _ _).eqTrans ?_)
-      exact signed_congr_parts (sum_succ' p (var 0) _).eqSymm (sum_succ' q (var 0) _).eqSymm
-  simpa [P, subst_signed, GaussianRationalFiniteSum.subst_sum] using atBound
+  ipra_qfind_upto m with (GaussianRationalFiniteSum.sum t (var 0) (Syn.shift x) ≐
+      signed (ap2 (sumF p) (var 0) (Syn.shift y)) (ap2 (sumF q) (var 0) (Syn.shift y)))
+  · exact (GaussianRationalFiniteSum.sum_zero t x).eqTrans
+      (signed_of_equal ((sum_zero p y).eqTrans (sum_zero q y).eqSymm)).eqSymm
+  · exact (GaussianRationalFiniteSum.sum_succ t (var 0) _).eqTrans
+      ((qadd_congr Prf.hyp1 (.impE h.allOpen.wk.wk Prf.hyp0)).eqTrans
+        ((signed_add _ _ _ _).eqTrans (signed_congr_parts (sum_succ' p (var 0) _).eqSymm (sum_succ' q (var 0) _).eqSymm)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionSignedScalar
