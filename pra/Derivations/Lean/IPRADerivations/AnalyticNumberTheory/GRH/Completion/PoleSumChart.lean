@@ -52,36 +52,36 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PoleSumChart
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
-open GaussianDominantPairAlgebra (radiusPoint radius_bounded subst_radiusPoint)
-open GaussianRationalCoefficientScaling (scaled subst_scaled scaled_length evaluation_linearity)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
+open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
+open GaussianRationalCoefficientScaling (scaled scaled_length evaluation_linearity)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_radius_mono
   distance_triangle_same)
-open GaussianRationalHorner (evaluate positive_product qadd qmul subst_qadd subst_qmul)
-open GaussianRationalLowerBounds (lower subst_lower)
-open GaussianRationalMetric (bounded distanceBounded qsub subst_bounded subst_qsub)
+open GaussianRationalHorner (evaluate positive_product qadd qmul)
+open GaussianRationalLowerBounds (lower)
+open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalPolynomialDilation (dilated dilated_length dilated_canonical
-  dilation_evaluation subst_dilated)
+  dilation_evaluation)
 open GaussianRationalPowerDifference (bounded_sum_same)
-open GaussianRationalReciprocal (reciprocal bound_congr bounded_product bounded_product_one_left)
+open GaussianRationalReciprocal (bound_congr bounded_product bounded_product_one_left)
 open GaussianRationalRoundedPower (distance_mul_left_one)
 open GaussianRationalSyntheticDivision (qadd_congr)
-open FinitePolePilotChain (diskCap subst_diskCap)
-open FinitePolePilotTransfer (chartOverlap subst_chartOverlap)
+open FinitePolePilotChain (diskCap)
+open FinitePolePilotTransfer (chartOverlap)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients)
 open LogDerivGermOverlap (old_point_bound)
-open ChartDictionaryGerms (sumTable subst_sumTable sum_length sum_canonical sum_evaluation
+open ChartDictionaryGerms (sumTable sum_length sum_canonical sum_evaluation
   canonical_of_all)
 open ChartDictionaryAffine (chart_point_shift)
-open TubeMarksNodes (factorsApart subst_factorsApart)
-open ModelGermPole (poleGerm subst_poleGerm pole_germ_length pole_germ_cap_point unit_succ)
+open TubeMarksNodes (factorsApart)
+open ModelGermPole (poleGerm pole_germ_length pole_germ_cap_point unit_succ)
 open ModelGermOverlap (chart_point_inner)
 open ModelJoinSharp (pole_germ_error_sharp chart_point_small)
 open AgreementChainModel (wide_of_overlap four_positive)
-open PoleSumAlgebra (poleSum polarModel subst_polarModel)
-open PoleSumGerm (weightsBounded subst_weightsBounded poleSumGerm subst_poleSumGerm
-  pole_sum_germ_length pole_sum_germ_error pole_sum_germ_cap_point)
+open PoleSumAlgebra (polarModel)
+open PoleSumGerm (weightsBounded poleSumGerm pole_sum_germ_length pole_sum_germ_error
+  pole_sum_germ_cap_point)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -98,7 +98,7 @@ def polarBounds (K q0 Ru Wu Rt Wt M : PTm n) : Fm PTm n :=
     bounded q0 M one
 
 ipra_subst polarApart
-ipra_subst polarBounds [subst_length]
+ipra_subst polarBounds
 
 /-- `(N_t + N_u + 2)·M·2F`: the numerator of the error `A/(e·J^(d+1))` of a germ of degree `d`. -/
 abbrev polarRadius (Ru Rt F M : PTm n) : PTm n :=
@@ -125,7 +125,7 @@ def polarGerm (K rb q0 r0 Ru Wu Rt Wt c d : PTm n) : PTm n :=
       (scaled (poleGerm rb c d) K) d)
     (scaled (poleGerm r0 c d) q0) d
 
-ipra_subst polarGerm [subst_length]
+ipra_subst polarGerm
 
 theorem polar_germ_length (K rb q0 r0 Ru Wu Rt Wt c d : PTm n) :
     Γ ⊢[PRAAx] length (polarGerm K rb q0 r0 Ru Wu Rt Wt c d) ≐ succ d :=
@@ -154,37 +154,26 @@ theorem polar_germ_evaluation (K rb q0 r0 Ru Wu Rt Wt c d w : PTm n) :
           (evaluation_linearity _ _ w)))
       (evaluation_linearity _ _ w))
 
-private theorem error_core (a a' b b' x x' y y' : PTm n) :
-    Γ ⊢[PRAAx] qadd (qadd (qadd (qsub a a') (qsub b b')) (qsub x x')) (qsub y y') ≐
-      qsub (qadd (qadd (qadd a b) x) y) (qadd (qadd (qadd a' b') x') y') := by
-  ipra_gauss_eq
-
 /-- **The error of the germ, in the sharp form**: `A/(e·J^(d+1))` on `|w| ≤ e/(J·F)`, `J ≥ 2`. -/
 theorem polar_germ_error (K rb q0 r0 Ru Wu Rt Wt c d e F M J w : PTm n) (he : Γ ⊢[PRAAx] le one e)
     (hF : Γ ⊢[PRAAx] le one F) (hJ : Γ ⊢[PRAAx] le two J)
     (far : Γ ⊢[PRAAx] polarApart rb r0 Ru Rt c e F)
     (bnd : Γ ⊢[PRAAx] polarBounds K q0 Ru Wu Rt Wt M) (hw : Γ ⊢[PRAAx] bounded w e (J*F)) :
     Γ ⊢[PRAAx] distanceBounded (polarModel K rb q0 r0 Ru Wu Rt Wt (qadd c w))
-      (evaluate (polarGerm K rb q0 r0 Ru Wu Rt Wt c d) w) (polarRadius Ru Rt F M) (e*pw J (succ d)) := by
-  have hden : Γ ⊢[PRAAx] le one (e*pw J (succ d)) :=
+      (evaluate (polarGerm K rb q0 r0 Ru Wu Rt Wt c d) w) (polarRadius Ru Rt F M) (e*pw J (succ d)) :=
+  let hden : Γ ⊢[PRAAx] le one (e*pw J (succ d)) :=
     positive_product _ _ he (pw_one_le (le_trans Common.one_le_two hJ) _)
-  have et := pole_sum_germ_error Rt Wt (length Rt) c d e F M J w he hF hJ (le_refl _) bnd.andE₁
-    far.andE₁ hw
-  have eu := pole_sum_germ_error Ru Wu (length Ru) c d e F M J w he hF hJ (le_refl _)
-    bnd.andE₂.andE₁ far.andE₂.andE₁ hw
-  have eb : Γ ⊢[PRAAx] distanceBounded (qmul K (reciprocal (qsub (qadd c w) rb)))
-      (qmul K (evaluate (poleGerm rb c d) w)) (M*(two*F)) (e*pw J (succ d)) :=
-    distance_mul_left_one hden bnd.andE₂.andE₂.andE₁
-      (pole_germ_error_sharp rb c d e F J w he hF hJ far.andE₂.andE₂.andE₁ hw)
-  have e0 : Γ ⊢[PRAAx] distanceBounded (qmul q0 (reciprocal (qsub (qadd c w) r0)))
-      (qmul q0 (evaluate (poleGerm r0 c d) w)) (M*(two*F)) (e*pw J (succ d)) :=
-    distance_mul_left_one hden bnd.andE₂.andE₂.andE₂
-      (pole_germ_error_sharp r0 c d e F J w he hF hJ far.andE₂.andE₂.andE₂ hw)
-  exact distance_congr (.eqRefl _) (polar_germ_evaluation K rb q0 r0 Ru Wu Rt Wt c d w).eqSymm
-    (.eqRefl _) (.eqRefl _)
-    (bound_congr (error_core _ _ _ _ _ _ _ _) (.eqRefl _) (.eqRefl _)
+  distance_congr (.eqRefl _) (polar_germ_evaluation K rb q0 r0 Ru Wu Rt Wt c d w).eqSymm (.eqRefl _) (.eqRefl _)
+    (bound_congr (by ipra_gauss_eq) (.eqRefl _) (.eqRefl _)
       (bounded_sum_same _ _ _ _ _ hden
-        (bounded_sum_same _ _ _ _ _ hden (bounded_sum_same _ _ _ _ _ hden et eu) eb) e0))
+        (bounded_sum_same _ _ _ _ _ hden
+          (bounded_sum_same _ _ _ _ _ hden
+            (pole_sum_germ_error Rt Wt (length Rt) c d e F M J w he hF hJ (le_refl _) bnd.andE₁ far.andE₁ hw)
+            (pole_sum_germ_error Ru Wu (length Ru) c d e F M J w he hF hJ (le_refl _) bnd.andE₂.andE₁ far.andE₂.andE₁ hw))
+          (distance_mul_left_one hden bnd.andE₂.andE₂.andE₁
+            (pole_germ_error_sharp rb c d e F J w he hF hJ far.andE₂.andE₂.andE₁ hw)))
+        (distance_mul_left_one hden bnd.andE₂.andE₂.andE₂
+          (pole_germ_error_sharp r0 c d e F J w he hF hJ far.andE₂.andE₂.andE₂ hw))))
 
 /-- **The cap of the germ at a point**: `C/e` on `|w| ≤ e/(2F)`. -/
 theorem polar_germ_cap_point (K rb q0 r0 Ru Wu Rt Wt c d e F M w : PTm n)
@@ -268,8 +257,6 @@ theorem polar_chart_cap (K rb q0 r0 Ru Wu Rt Wt c μ d e F M U V ρ S : PTm n)
 
 /-! ### The change of centre -/
 
-private theorem eight_positive : Γ ⊢[PRAAx] le one (num 8 : PTm n) := by ipra_pos
-
 /-- The change of centre at one chart point, the new chart read on `|ζ| ≤ 1/8`. -/
 theorem polar_overlap_point (K rb q0 r0 Ru Wu Rt Wt c c' μ d d' e F M U V J k v : PTm n)
     (he : Γ ⊢[PRAAx] le one e) (hF : Γ ⊢[PRAAx] le one F) (hJ : Γ ⊢[PRAAx] le two J)
@@ -287,33 +274,30 @@ theorem polar_overlap_point (K rb q0 r0 Ru Wu Rt Wt c c' μ d d' e F M U V J k v
     Γ ⊢[PRAAx] distanceBounded
       (evaluate (polarChart K rb q0 r0 Ru Wu Rt Wt c' μ d') (qmul (radiusPoint one (num 8)) v))
       (evaluate (polarChart K rb q0 r0 Ru Wu Rt Wt c μ d)
-        (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v))) one (unit k) := by
-  have hJ1 := le_trans Common.one_le_two hJ
-  have hden : Γ ⊢[PRAAx] le one (e*pw two (succ d)) := positive_product _ _ he (unit_positive _)
-  have hden' : Γ ⊢[PRAAx] le one (e*pw J (succ d')) := positive_product _ _ he (pw_one_le hJ1 _)
-  have hk := unit_positive (Γ := Γ) (succ k)
-  have hz : Γ ⊢[PRAAx] qadd c' (qmul μ (qmul (radiusPoint one (num 8)) v)) ≐
+        (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v))) one (unit k) :=
+  let h8 : Γ ⊢[PRAAx] le one (num 8) := by ipra_pos
+  let hk := unit_positive (Γ := Γ) (succ k)
+  let hz : Γ ⊢[PRAAx] qadd c' (qmul μ (qmul (radiusPoint one (num 8)) v)) ≐
       qadd c (qmul μ (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v))) :=
     (qadd_congr hstep.eqSymm (.eqRefl _)).eqTrans (chart_point_shift c μ v).eqSymm
-  have hnew : Γ ⊢[PRAAx] bounded (qmul (radiusPoint one (num 8)) v) (one*one) (num 8*one) :=
-    bounded_product _ v one (num 8) one one eight_positive (le_refl one)
-      (radius_bounded one (num 8) eight_positive) hv
-  have new := polar_chart_error K rb q0 r0 Ru Wu Rt Wt c' μ d' e F M J U V (one*one) (num 8*one) _
-    he hF hJ hV (positive_product _ _ eight_positive (le_refl one)) far' bnd hμ
-    (le_congr (by ipra_ring) (by ipra_ring) reachJ) hnew
-  have old := polar_chart_error K rb q0 r0 Ru Wu Rt Wt c μ d e F M two U V (num 3) (num 4) _ he hF
-    (le_refl two) hV four_positive far bnd hμ reach (wide_of_overlap _ (old_point_bound v hv))
-  have new1 := distance_radius_mono _ _ _ _ one (unit (succ k)) hden' hk
-    (le_congr (.eqRefl _) (one_mul _).eqSymm prec') new
-  have old1 := distance_radius_mono _ _ _ _ one (unit (succ k)) hden hk
-    (le_congr (.eqRefl _) (one_mul _).eqSymm prec) old
-  have halves : Γ ⊢[PRAAx] le ((one+one)*unit k) (one*unit (succ k)) :=
-    le_congr (show Γ ⊢[PRAAx] two*unit k ≐ (one+one)*unit k by ipra_ring)
-      ((one_mul _).eqTrans (unit_succ k)).eqSymm (le_refl (two*unit k))
-  exact distance_radius_mono _ _ (one+one) (unit (succ k)) one (unit k) hk (unit_positive k) halves
+  distance_radius_mono _ _ (one+one) (unit (succ k)) one (unit k) hk (unit_positive k)
+    (le_congr (by ipra_ring : Γ ⊢[PRAAx] two*unit k ≐ (one+one)*unit k)
+      ((one_mul _).eqTrans (unit_succ k)).eqSymm (le_refl (two*unit k)))
     (distance_triangle_same _ _ _ one one (unit (succ k)) hk
-      (distance_symmetric _ _ _ _ hk new1)
-      (distance_congr (polar_model_congr hz).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _) old1))
+      (distance_symmetric _ _ _ _ hk
+        (distance_radius_mono _ _ _ _ one (unit (succ k))
+          (positive_product _ _ he (pw_one_le (le_trans Common.one_le_two hJ) _)) hk
+          (le_congr (.eqRefl _) (one_mul _).eqSymm prec')
+          (polar_chart_error K rb q0 r0 Ru Wu Rt Wt c' μ d' e F M J U V (one*one) (num 8*one) _
+            he hF hJ hV (positive_product _ _ h8 (le_refl one)) far' bnd hμ
+            (le_congr (by ipra_ring) (by ipra_ring) reachJ)
+            (bounded_product _ v one (num 8) one one h8 (le_refl one) (radius_bounded one (num 8) h8) hv))))
+      (distance_congr (polar_model_congr hz).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
+        (distance_radius_mono _ _ _ _ one (unit (succ k))
+          (positive_product _ _ he (unit_positive _)) hk
+          (le_congr (.eqRefl _) (one_mul _).eqSymm prec)
+          (polar_chart_error K rb q0 r0 Ru Wu Rt Wt c μ d e F M two U V (num 3) (num 4) _ he hF
+            (le_refl two) hV four_positive far bnd hμ reach (wide_of_overlap _ (old_point_bound v hv))))))
 
 /-- **The change of centre of the germs of the model with its poles displayed, with a low degree at
 the new centre.** With `A = (N_t + N_u + 2)·M·2F`: if `c' = c + μ/2`, both centres are at distance
@@ -337,9 +321,6 @@ theorem polar_overlap (K rb q0 r0 Ru Wu Rt Wt c c' μ d d' e F M U V J k : PTm n
       (polarChart K rb q0 r0 Ru Wu Rt Wt c μ d) k := by
   unfold chartOverlap
   ipra_enter [hv] with [he, hF, hJ, hV, far, far', bnd, hstep, hμ, reach, reachJ, prec, prec']
-    using [subst_length, subst_polarApart, subst_polarBounds, subst_bounded, subst_polarChart,
-      subst_qadd, subst_qmul, LogDerivGermOverlap.subst_half, PTm.subst_num, subst_unit,
-      subst_radiusPoint]
   exact polar_overlap_point _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (var 0) he hF hJ hV far far' bnd
     hstep hμ reach reachJ prec prec' hv
 

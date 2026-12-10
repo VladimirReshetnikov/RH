@@ -76,8 +76,8 @@ open LeanProofs.IPRA.Foundations.BackwardDemand (horizon)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianCoefficientNameBounds (unit bounded_radius_mono_one)
 open GaussianRationalCoefficientScaling (scaled subst_scaled scaled_length evaluation_linearity)
-open GaussianRationalHorner (evaluate qadd qmul)
-open GaussianRationalMetric (bounded subst_bounded)
+open GaussianRationalHorner (evaluate)
+open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (bound_congr bounded_product_one_left)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
@@ -91,7 +91,7 @@ open MomentCapsSchedule (capLength)
 open NearRowsBlockGrid (blockOrder lift liftInputs)
 open NearRowsCofinal (guardRows)
 open FinitePolePilotBox (phaseBounds)
-open FinitePolePilotChain (diskCap disk_cap_at subst_diskCap)
+open FinitePolePilotChain (diskCap disk_cap_at)
 open FinitePolePilotTransfer (chartOverlap)
 open ChartRecentringGuard (constantCap capAt lengthSum)
 open SlackScheduleProgram (slackOffset)
@@ -146,8 +146,7 @@ theorem anchor_scaled_cap (κ K lam ρ U V R Λ Ah : PTm n) (hV : Γ ⊢[PRAAx] 
     (hlam : Γ ⊢[PRAAx] bounded lam Λ one) (hAh : Γ ⊢[PRAAx] le (Λ*pw (num 3) R) Ah) :
     Γ ⊢[PRAAx] diskCap (scaled (anchorGerm κ K) lam) ρ one Ah one := by
   unfold diskCap
-  ipra_enter [hz] with [hV, hκ, reach, hlam, hAh] using [subst_scaled, subst_anchorGerm, subst_bounded,
-    PTm.subst_num]
+  ipra_enter [hz] with [hV, hκ, reach, hlam, hAh]
   exact anchor_scaled_cap_point _ _ _ _ _ _ _ _ _ (var 0) hV hκ reach hlam hAh hz
 
 /-! ### One stage -/
@@ -168,22 +167,11 @@ theorem factor_side_of_anchor (κ : PTm 1) (lam : PTm 3) (D : PR 3) (Uk Vk R Λ 
     (hAh : Γ ⊢[PRAAx] le (Λ*pw (num 3) R) Ah)
     (side : Γ ⊢[PRAAx] anchorSide κ lam D Λ b t k x) :
     Γ ⊢[PRAAx] factorSide (anchorFamily κ lam) D Ah b t k x := by
-  have l1 : Γ ⊢[PRAAx] length (inst3 (anchorFamily κ lam) t (ap3 D t k x) x) ≐
-      succ (inst3 degreeProgram t (ap3 D t k x) x) := by
-    rw [anchor_family_at]
-    exact anchor_scaled_length _ _ _
-  have l2 : Γ ⊢[PRAAx] length (inst3 (anchorFamily κ lam) (succ t) k x) ≐
-      succ (inst3 degreeProgram (succ t) k x) := by
-    rw [anchor_family_at]
-    exact anchor_scaled_length _ _ _
-  have c1 : Γ ⊢[PRAAx] diskCap (inst3 (anchorFamily κ lam) t (ap3 D t k x) x) (num 64) one Ah one := by
-    rw [anchor_family_at]
-    exact anchor_scaled_cap _ _ _ (num 64) Uk Vk R Λ Ah hVk hκ reachκ side.andE₁ hAh
-  have c2 : Γ ⊢[PRAAx] diskCap (inst3 (anchorFamily κ lam) (succ t) k x) (num 64) one Ah one := by
-    rw [anchor_family_at]
-    exact anchor_scaled_cap _ _ _ (num 64) Uk Vk R Λ Ah hVk hκ reachκ side.andE₂.andE₁ hAh
-  unfold factorSide
-  exact .andI l1 (.andI l2 (.andI c1 (.andI c2 side.andE₂.andE₂)))
+  simp only [factorSide, anchorSide, anchor_family_at] at side ⊢
+  exact .andI (anchor_scaled_length _ _ _) (.andI (anchor_scaled_length _ _ _)
+    (.andI (anchor_scaled_cap _ _ _ (num 64) Uk Vk R Λ Ah hVk hκ reachκ side.andE₁ hAh)
+      (.andI (anchor_scaled_cap _ _ _ (num 64) Uk Vk R Λ Ah hVk hκ reachκ side.andE₂.andE₁ hAh)
+        side.andE₂.andE₂)))
 
 /-- The inputs of one stage for the anchored pole-sum model. -/
 def anchoredStageBody (rb r0 Ru Rt κ : PTm 1) (ctr : PTm 2) (lam : PTm 3) (cap : PTm 2) (D : PR 3)
@@ -198,9 +186,8 @@ theorem anchored_stage (rb r0 Ru Rt κ : PTm 1) (ctr : PTm 2) (lam : PTm 3) (cap
     (reachκ : Γ ⊢[PRAAx] le (Uk*num 64) (R*(Vk*one)))
     (hAh : Γ ⊢[PRAAx] le (Λ*pw (num 3) R) Ah)
     (body : Γ ⊢[PRAAx] anchoredStageBody rb r0 Ru Rt κ ctr lam cap D e F M J Ag Ah Λ b t k x) :
-    Γ ⊢[PRAAx] polarFactorStageBody rb r0 Ru Rt ctr (anchorFamily κ lam) cap D e F M J Ag Ah b t k x := by
-  unfold polarFactorStageBody
-  exact .andI body.andE₁
+    Γ ⊢[PRAAx] polarFactorStageBody rb r0 Ru Rt ctr (anchorFamily κ lam) cap D e F M J Ag Ah b t k x :=
+  .andI body.andE₁
     (.andI (factor_side_of_anchor κ lam D Uk Vk R Λ Ah b t k x hVk hκ reachκ hAh body.andE₂.andE₁)
       body.andE₂.andE₂)
 
@@ -224,7 +211,7 @@ theorem factor_path_of_anchored (rb r0 Ru Rt κ : PTm 1) (ctr : PTm 2) (lam : PT
     (path : Γ ⊢[PRAAx] anchoredPathInputs rb r0 Ru Rt κ ctr lam cap D e F M J Ag Ah Λ b T P x) :
     Γ ⊢[PRAAx] polarFactorPathInputs rb r0 Ru Rt ctr (anchorFamily κ lam) cap D e F M J Ag Ah b T P x := by
   unfold polarFactorPathInputs
-  ipra_enter [hlt, hpos] with [hVk, hκ, reachκ, hAh] using [subst_bounded, subst_inst1, PTm.subst_num]
+  ipra_enter [hlt, hpos] with [hVk, hκ, reachκ, hAh]
   exact anchored_stage rb r0 Ru Rt κ ctr lam cap D (Syn.shift e) (Syn.shift F) (Syn.shift M)
     (Syn.shift J) (Syn.shift Ag) (Syn.shift Ah) (Syn.shift Λ) (Syn.shift b) (Syn.shift Uk) (Syn.shift Vk)
     (Syn.shift R) (var 0) _ (Syn.shift x) hVk hκ reachκ hAh ((path.allOpen.wk.wk.impE hlt).impE hpos)
@@ -304,22 +291,19 @@ theorem anchored_pole_sum_join_contradiction (g : Grid) (s₀ : Inputs) (M c T P
     (margin : Γ ⊢[PRAAx] le (two*(num 32*scalarAt g.shiftNumerator x+two)*scalarAt g.kernelDenominator x)
       (scalarAt g.kernelNumerator x))
     (hc1 : Γ ⊢[PRAAx] le one (inst2 (constantCap c) zero x)) :
-    Γ ⊢[PRAAx] φ := by
-  have hHT : Γ ⊢[PRAAx] length (inst3 (anchorFamily κ lam) (scalarAt T x) (scalarAt P x) x) ≐
-      succ (inst3 degreeProgram (scalarAt T x) (scalarAt P x) x) := by
-    rw [anchor_family_at]
-    exact anchor_scaled_length _ _ _
-  have wHT : Γ ⊢[PRAAx] diskCap (inst3 (anchorFamily κ lam) (scalarAt T x) (scalarAt P x) x)
-      (num 8) one Ah one := by
-    rw [anchor_family_at]
-    exact anchor_scaled_cap _ _ _ (num 8) Uk Vk R Λ Ah hVk hκ
-      (le_trans (le_of_eq_add (d := Uk*num 56) (by ipra_ring)) reachκ) hlamT hAh
-  exact pole_sum_join_contradiction g s₀ M c T P phase K rb q0 r0 Ru Wu Rt Wt μ ctr (anchorFamily κ lam)
+    Γ ⊢[PRAAx] φ :=
+  pole_sum_join_contradiction g s₀ M c T P phase K rb q0 r0 Ru Wu Rt Wt μ ctr (anchorFamily κ lam)
     x B Q z e F Mw U V J Ag Ah b eT φ srcF srcG clock unitAtNodes scalar he hF hV bnd hμ reach hJ reachJ
     steps
     (factor_path_of_anchored rb r0 Ru Rt κ ctr lam (constantCap c) (contDemand g c) e F Mw J Ag Ah Λ b
       Uk Vk R (scalarAt T x) (scalarAt P x) x hVk hκ reachκ hAh path)
-    farT hAg hHT wHT guardT hB overlap hc test hu hv hw final room hT margin hc1
+    farT hAg
+    (by rw [anchor_family_at]; exact anchor_scaled_length _ _ _)
+    (by
+      rw [anchor_family_at]
+      exact anchor_scaled_cap _ _ _ (num 8) Uk Vk R Λ Ah hVk hκ
+        (le_trans (le_of_eq_add (d := Uk*num 56) (by ipra_ring)) reachκ) hlamT hAh)
+    guardT hB overlap hc test hu hv hw final room hT margin hc1
 
 #print axioms anchor_scaled_cap
 #print axioms factor_side_of_anchor

@@ -51,7 +51,7 @@ open LeanProofs.IPRA.Foundations.BackwardDemand (horizon)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianCoefficientNameBounds (unit)
 open GaussianRationalHorner (qadd qmul)
-open GaussianRationalMetric (bounded subst_bounded)
+open GaussianRationalMetric (bounded)
 open ActualScheduleAssembly (onSchedule)
 open ActualScheduleClock (degreeProgram)
 open FinitePolePilotChain (diskCap)
@@ -64,7 +64,7 @@ open PrimeRemainderDyadicLaplaceQuadrature (Grid)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open ModelJoinPath (joinCentre joinScale join_step)
 open WideCapAssembly (wideGermInputs)
-open PoleSumChart (polarApart polarBounds subst_polarBounds polarRadius polarCap polarChart
+open PoleSumChart (polarApart polarBounds polarRadius polarCap polarChart
   subst_polarChart polar_chart_length polar_chart_canonical polar_chart_cap polar_overlap)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -131,8 +131,7 @@ theorem join_steps (g : Grid) (r0 : PTm 1) (T x : PTm n)
     Γ ⊢[PRAAx] pathSteps (joinScale g) (joinCentre g r0) T x := by
   unfold pathSteps
   ipra_enter [hlt] with [hw, hv, room] using [subst_scalarAt]
-  have hle : _ ⊢[PRAAx] le (succ (var 0)) (Syn.shift T) := hlt
-  exact join_step g r0 (var 0) (Syn.shift x) hw hv (le_trans (mul_le_mul_right _ hle) room)
+  exact join_step g r0 (var 0) (Syn.shift x) hw hv (le_trans (mul_le_mul_right _ hlt) room)
 
 /-! ### One stage -/
 
@@ -162,39 +161,15 @@ theorem polar_wide_stage (K rb q0 r0 Ru Wu Rt Wt μ : PTm 1) (c cap : PTm 2) (D 
       inst2 c (succ t) x)
     (body : Γ ⊢[PRAAx] polarStageBody rb r0 Ru Rt c cap D e F M J t k x) :
     Γ ⊢[PRAAx] wideGermInputs (polarProgram K rb q0 r0 Ru Wu Rt Wt μ c degreeProgram) cap D t k x := by
-  have far := body.andE₁
-  have far' := body.andE₂.andE₁
-  have hA := body.andE₂.andE₂.andE₁
-  have prec := body.andE₂.andE₂.andE₂.andE₁
-  have prec' := body.andE₂.andE₂.andE₂.andE₂
-  have lC : Γ ⊢[PRAAx] length
-      (inst3 (polarProgram K rb q0 r0 Ru Wu Rt Wt μ c degreeProgram) t (ap3 D t k x) x) ≐
-      succ (inst3 degreeProgram t (ap3 D t k x) x) := by
-    rw [polar_program_at]
-    exact polar_chart_length _ _ _ _ _ _ _ _ _ _ _
-  have lC' : Γ ⊢[PRAAx] length
-      (inst3 (polarProgram K rb q0 r0 Ru Wu Rt Wt μ c degreeProgram) (succ t) k x) ≐
-      succ (inst3 degreeProgram (succ t) k x) := by
-    rw [polar_program_at]
-    exact polar_chart_length _ _ _ _ _ _ _ _ _ _ _
-  have hcan : Γ ⊢[PRAAx] canonicalCoefficients
-      (inst3 (polarProgram K rb q0 r0 Ru Wu Rt Wt μ c degreeProgram) t (ap3 D t k x) x)
-      (inst3 degreeProgram t (ap3 D t k x) x) (succ (inst3 degreeProgram t (ap3 D t k x) x)) := by
-    rw [polar_program_at]
-    exact polar_chart_canonical _ _ _ _ _ _ _ _ _ _ _ _
-  have hcap : Γ ⊢[PRAAx] diskCap
-      (inst3 (polarProgram K rb q0 r0 Ru Wu Rt Wt μ c degreeProgram) t (ap3 D t k x) x)
-      (num 32) one (inst2 cap t x) one := by
-    rw [polar_program_at]
-    exact polar_radius_cap _ _ _ _ _ _ _ _ _ _ _ e F M U V (num 32) _ he hF hV far bnd hμ reach hA
-  have hov : Γ ⊢[PRAAx] chartOverlap
-      (inst3 (polarProgram K rb q0 r0 Ru Wu Rt Wt μ c degreeProgram) (succ t) k x)
-      (inst3 (polarProgram K rb q0 r0 Ru Wu Rt Wt μ c degreeProgram) t (ap3 D t k x) x) (k+two) := by
-    rw [polar_program_at, polar_program_at]
-    exact polar_overlap _ _ _ _ _ _ _ _ _ _ _ _ _ e F M U V J (k+two) he hF hJ hV far far' bnd hstep
-      hμ (reach_chain U V e F reach) reachJ prec prec'
-  simp only [wideGermInputs]
-  exact .andI lC (.andI hcan (.andI hcap (.andI lC' hov)))
+  simp only [wideGermInputs, polar_program_at]
+  exact .andI (polar_chart_length _ _ _ _ _ _ _ _ _ _ _)
+    (.andI (polar_chart_canonical _ _ _ _ _ _ _ _ _ _ _ _)
+      (.andI (polar_radius_cap _ _ _ _ _ _ _ _ _ _ _ e F M U V (num 32) _ he hF hV body.andE₁ bnd hμ reach
+          body.andE₂.andE₂.andE₁)
+        (.andI (polar_chart_length _ _ _ _ _ _ _ _ _ _ _)
+          (polar_overlap _ _ _ _ _ _ _ _ _ _ _ _ _ e F M U V J (k+two) he hF hJ hV body.andE₁
+            body.andE₂.andE₁ bnd hstep hμ (reach_chain U V e F reach) reachJ
+            body.andE₂.andE₂.andE₂.andE₁ body.andE₂.andE₂.andE₂.andE₂))))
 
 /-! ### The positive stages of the schedule -/
 
@@ -220,8 +195,7 @@ theorem polar_wide_on_schedule (K rb q0 r0 Ru Wu Rt Wt μ : PTm 1) (c cap : PTm 
       wideGermInputs (polarProgram K rb q0 r0 Ru Wu Rt Wt μ c degreeProgram) cap D (var 0)
         (horizon D (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x)) := by
   unfold onSchedule
-  ipra_enter [hlt, hpos] with [he, hF, hV, bnd, hμ, reach, hJ, reachJ] using [subst_bounded,
-    subst_polarBounds, subst_inst1, PTm.subst_num]
+  ipra_enter [hlt, hpos] with [he, hF, hV, bnd, hμ, reach, hJ, reachJ]
   exact polar_wide_stage K rb q0 r0 Ru Wu Rt Wt μ c cap D (Syn.shift e) (Syn.shift F) (Syn.shift M)
     (Syn.shift U) (Syn.shift V) (Syn.shift J) (var 0) _ (Syn.shift x) he hF hV bnd hμ reach hJ reachJ
     (steps.allOpen.wk.wk.impE hlt) ((path.allOpen.wk.wk.impE hlt).impE hpos)

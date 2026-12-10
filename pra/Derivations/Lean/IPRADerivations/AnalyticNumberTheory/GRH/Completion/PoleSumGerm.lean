@@ -39,29 +39,27 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PoleSumGerm
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry entry_congr subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
-open GaussianRationalCoefficientScaling (scaled subst_scaled scaled_length evaluation_linearity)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry entry_congr)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
+open GaussianRationalCoefficientScaling (scaled scaled_length evaluation_linearity)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalHorner (canonical canonical_congr evaluate positive_product qadd qmul
   qadd_canonical)
-open GaussianRationalLowerBounds (lower)
-open GaussianRationalMetric (bounded distanceBounded qsub subst_bounded)
+open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalPolynomialBuffers (added_lookup zeros_lookup)
 open GaussianRationalReciprocal (reciprocal bound_congr bounded_product_one_left)
 open GaussianRationalRoundedPower (distance_mul_left_one)
 open GaussianRationalSyntheticDivision (qzero_canonical)
 open GaussianRationalTranslation (evaluate_congr)
 open GaussianScalarExponentialProductTail (termsBounded sum_bound)
-open FinitePolePilotChain (diskCap subst_diskCap)
+open FinitePolePilotChain (diskCap)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients)
-open PrimeWindowTowerModelTableSum (tableSum subst_tableSum stageF table_sum_zero table_sum_succ
+open PrimeWindowTowerModelTableSum (tableSum stageF table_sum_zero table_sum_succ
   table_sum_length table_sum_evaluation table_sum_distance valueBody value_body_at)
-open TubeMarksNodes (factorsApart subst_factorsApart factor_at)
-open ModelGermPole (poleGerm subst_poleGerm pole_germ_length pole_germ_cap_point)
+open TubeMarksNodes (factorsApart factor_at)
+open ModelGermPole (poleGerm pole_germ_length pole_germ_cap_point)
 open ModelJoinSharp (pole_germ_error_sharp)
-open PoleSumAlgebra (weightBody poleSum subst_poleSum pole_term_at)
+open PoleSumAlgebra (weightBody poleSum pole_term_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -103,12 +101,12 @@ theorem weighted_germ_congr {r r' c c' d d' a a' : PTm n} (hr : Γ ⊢[PRAAx] r 
 /-- The row with the index `i` at the parameter `sumData P W c d`. -/
 theorem row_at (P W c d i : PTm n) :
     Γ ⊢[PRAAx] ap2 weightedRowF i (sumData P W c d) ≐ scaled (poleGerm (entry P i) c d) (entry W i) :=
-  have e0 : Γ ⊢[PRAAx] fstT (sumData P W c d) ≐ pairT P W := fst_pair _ _
-  have e1 : Γ ⊢[PRAAx] sndT (sumData P W c d) ≐ pairT c d := snd_pair _ _
   (row_program i _).eqTrans
-    (weighted_germ_congr (entry_congr ((congrFst e0).eqTrans (fst_pair _ _)) (.eqRefl i))
-      ((congrFst e1).eqTrans (fst_pair _ _)) ((congrSnd e1).eqTrans (snd_pair _ _))
-      (entry_congr ((congrSnd e0).eqTrans (snd_pair _ _)) (.eqRefl i)))
+    (weighted_germ_congr
+      (entry_congr ((congrFst (fst_pair (pairT P W) (pairT c d))).eqTrans (fst_pair _ _)) (.eqRefl i))
+      ((congrFst (snd_pair (pairT P W) (pairT c d))).eqTrans (fst_pair _ _))
+      ((congrSnd (snd_pair (pairT P W) (pairT c d))).eqTrans (snd_pair _ _))
+      (entry_congr ((congrSnd (fst_pair (pairT P W) (pairT c d))).eqTrans (snd_pair _ _)) (.eqRefl i)))
 
 theorem row_length (o y : PTm n) :
     Γ ⊢[PRAAx] length (ap2 weightedRowF o y) ≐ succ (sndT (sndT y)) :=

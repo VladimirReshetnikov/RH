@@ -73,42 +73,33 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PoleSumAlgebra
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open GaussianRationalHorner (qadd qmul qzero subst_qadd subst_qmul)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
+open GaussianRationalHorner (qadd qmul qzero subst_qmul)
 open GaussianRationalMetric (qsub qnegative subst_qsub)
 open GaussianRationalReciprocal (reciprocal qone subst_reciprocal)
 open GaussianRationalSyntheticDivision (qadd_congr qsub_congr qmul_congr)
-open GaussianRationalLowerBounds (lower subst_lower lower_congr reciprocal_identity_of_lower)
-open GaussianRationalRootLogDerivative (rootBody rootSum subst_rootSum term_at)
-open WeightedContourTables (chartOne subst_chartOne chartPoint chartPole)
+open GaussianRationalLowerBounds (lower reciprocal_identity_of_lower)
+open GaussianRationalRootLogDerivative (rootBody rootSum term_at)
+open WeightedContourTables (chartOne)
 open WeightedContourNode (chartModel)
-open ReferenceModelAlgebra (logMean referenceValue continued)
-open TubeMarksNodes (factorsApart subst_factorsApart factor_at)
+open ReferenceModelAlgebra (logMean)
+open TubeMarksNodes (factorsApart factor_at)
 open ModelGermPole (reciprocal_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ### Partial fractions -/
 
-private theorem ring_one (X Y : PTm n) : Γ ⊢[PRAAx] qmul X Y ≐ qmul (qmul X Y) qone := by
-  ipra_gauss_eq
-
-private theorem ring_cross (x y X Y D : PTm n) :
-    Γ ⊢[PRAAx] qmul (qmul X Y) (qmul (qsub y x) D) ≐
-      qmul D (qsub (qmul X (qmul y Y)) (qmul Y (qmul x X))) := by
-  ipra_gauss_eq
-
-private theorem ring_drop (X Y D : PTm n) :
-    Γ ⊢[PRAAx] qmul D (qsub (qmul X qone) (qmul Y qone)) ≐ qmul D (qsub X Y) := by
-  ipra_gauss_eq
-
 /-- `(1/x)·(1/y) = (1/(y − x))·(1/x − 1/y)`: `X`, `Y`, `D` are inverses of `x`, `y`, `y − x`. -/
 theorem partial_fraction (x y X Y D : PTm n) (hx : Γ ⊢[PRAAx] qmul x X ≐ qone)
     (hy : Γ ⊢[PRAAx] qmul y Y ≐ qone) (hD : Γ ⊢[PRAAx] qmul (qsub y x) D ≐ qone) :
     Γ ⊢[PRAAx] qmul X Y ≐ qmul D (qsub X Y) :=
-  (ring_one X Y).eqTrans ((qmul_congr (.eqRefl _) hD.eqSymm).eqTrans ((ring_cross x y X Y D).eqTrans
-    ((qmul_congr (.eqRefl _) (qsub_congr (qmul_congr (.eqRefl _) hy) (qmul_congr (.eqRefl _) hx))).eqTrans
-      (ring_drop X Y D))))
+  (by ipra_gauss_eq : Γ ⊢[PRAAx] qmul X Y ≐ qmul (qmul X Y) qone).eqTrans
+    ((qmul_congr (.eqRefl _) hD.eqSymm).eqTrans
+      ((by ipra_gauss_eq : Γ ⊢[PRAAx] qmul (qmul X Y) (qmul (qsub y x) D) ≐
+          qmul D (qsub (qmul X (qmul y Y)) (qmul Y (qmul x X)))).eqTrans
+        ((qmul_congr (.eqRefl _) (qsub_congr (qmul_congr (.eqRefl _) hy) (qmul_congr (.eqRefl _) hx))).eqTrans
+          (by ipra_gauss_eq))))
 
 /-! ### One pole -/
 
@@ -134,36 +125,6 @@ ipra_subst combo
 ipra_subst closedForm
 ipra_subst termForm
 
-private theorem ring_left (a T0 T1 T : PTm n) :
-    Γ ⊢[PRAAx] qmul (qmul a (qmul T0 T1)) T ≐ qmul a (qmul (qmul T0 T1) T) := by
-  ipra_gauss_eq
-
-private theorem ring_split (a T0 T1 T : PTm n) :
-    Γ ⊢[PRAAx] qmul a (qmul (qmul qone (qsub T0 T1)) T) ≐ qmul a (qsub (qmul T0 T) (qmul T1 T)) := by
-  ipra_gauss_eq
-
-private theorem ring_middle (a u v T0 T1 T : PTm n) :
-    Γ ⊢[PRAAx] qmul a (qsub (qmul u (qsub T0 T)) (qmul v (qsub T1 T))) ≐
-      qmul a (qadd (qsub (qmul (qmul qone (qsub v u)) T) (qmul qone (qmul v T1))) (qmul u T0)) := by
-  ipra_gauss_eq
-
-private theorem ring_right (a u v s T0 T1 T : PTm n) :
-    Γ ⊢[PRAAx] qmul a (qadd (qsub (qmul (qmul v u) T) (qmul (qmul s u) (qmul v T1))) (qmul u T0)) ≐
-      combo a u v s T T1 T0 := by
-  ipra_gauss_eq using [combo]
-
-private theorem shift_pole (z p r : PTm n) :
-    Γ ⊢[PRAAx] qsub (qsub z p) (qsub r p) ≐ qsub z r := by
-  ipra_gauss_eq
-
-private theorem unit_gap (r0 p : PTm n) :
-    Γ ⊢[PRAAx] qmul (qsub (qsub (chartOne r0) p) (qsub r0 p)) qone ≐ qone := by
-  ipra_gauss_eq using [chartOne]
-
-private theorem unit_step (z r0 : PTm n) :
-    Γ ⊢[PRAAx] qmul (qsub (qsub z r0) (qsub z (chartOne r0))) qone ≐ qone := by
-  ipra_gauss_eq using [chartOne]
-
 /-- **One weighted pole in closed form.** For `z ≠ p, r0, r1` and `p ≠ r0, r1`:
 `poleWeight a r0 p·(1/(z − p)) = termForm a r0 z p`. -/
 theorem weighted_term (a z p r0 : PTm n)
@@ -174,20 +135,34 @@ theorem weighted_term (a z p r0 : PTm n)
     (hv : Γ ⊢[PRAAx] qmul (qsub z (chartOne r0)) (reciprocal (qsub z (chartOne r0))) ≐ qone) :
     Γ ⊢[PRAAx] qmul (poleWeight a r0 p) (reciprocal (qsub z p)) ≐ termForm a r0 z p :=
   let f1 := partial_fraction (qsub r0 p) (qsub z p) (reciprocal (qsub r0 p)) (reciprocal (qsub z p))
-    (reciprocal (qsub z r0)) hT0 hT ((qmul_congr (shift_pole z p r0) (.eqRefl _)).eqTrans hu)
+    (reciprocal (qsub z r0)) hT0 hT ((qmul_congr (by ipra_gauss_eq) (.eqRefl _)).eqTrans hu)
   let f2 := partial_fraction (qsub (chartOne r0) p) (qsub z p) (reciprocal (qsub (chartOne r0) p))
     (reciprocal (qsub z p)) (reciprocal (qsub z (chartOne r0))) hT1 hT
-    ((qmul_congr (shift_pole z p (chartOne r0)) (.eqRefl _)).eqTrans hv)
+    ((qmul_congr (by ipra_gauss_eq) (.eqRefl _)).eqTrans hv)
   let f3 := partial_fraction (qsub r0 p) (qsub (chartOne r0) p) (reciprocal (qsub r0 p))
-    (reciprocal (qsub (chartOne r0) p)) qone hT0 hT1 (unit_gap r0 p)
+    (reciprocal (qsub (chartOne r0) p)) qone hT0 hT1 (by ipra_gauss_eq using [chartOne])
   let f4 := partial_fraction (qsub z (chartOne r0)) (qsub z r0) (reciprocal (qsub z (chartOne r0)))
-    (reciprocal (qsub z r0)) qone hv hu (unit_step z r0)
-  (ring_left a _ _ _).eqTrans ((qmul_congr (.eqRefl a) (qmul_congr f3 (.eqRefl _))).eqTrans
-    ((ring_split a _ _ _).eqTrans ((qmul_congr (.eqRefl a) (qsub_congr f1 f2)).eqTrans
-      ((ring_middle a _ _ _ _ _).eqTrans
-        ((qmul_congr (.eqRefl a) (qadd_congr (qsub_congr (qmul_congr f4.eqSymm (.eqRefl _))
-            (qmul_congr hu.eqSymm (.eqRefl _))) (.eqRefl _))).eqTrans
-          (ring_right a _ _ (qsub z r0) _ _ _))))))
+    (reciprocal (qsub z r0)) qone hv hu (by ipra_gauss_eq using [chartOne])
+  (by ipra_gauss_eq using [poleWeight] : Γ ⊢[PRAAx] qmul (poleWeight a r0 p) (reciprocal (qsub z p)) ≐
+      qmul a (qmul (qmul (reciprocal (qsub r0 p)) (reciprocal (qsub (chartOne r0) p)))
+        (reciprocal (qsub z p)))).eqTrans
+    ((qmul_congr (.eqRefl a) (qmul_congr f3 (.eqRefl _))).eqTrans
+      ((by ipra_gauss_eq : Γ ⊢[PRAAx] qmul a (qmul (qmul qone (qsub (reciprocal (qsub r0 p))
+          (reciprocal (qsub (chartOne r0) p)))) (reciprocal (qsub z p))) ≐
+          qmul a (qsub (qmul (reciprocal (qsub r0 p)) (reciprocal (qsub z p)))
+            (qmul (reciprocal (qsub (chartOne r0) p)) (reciprocal (qsub z p))))).eqTrans
+        ((qmul_congr (.eqRefl a) (qsub_congr f1 f2)).eqTrans
+          ((by ipra_gauss_eq : Γ ⊢[PRAAx] qmul a (qsub (qmul (reciprocal (qsub z r0))
+              (qsub (reciprocal (qsub r0 p)) (reciprocal (qsub z p))))
+              (qmul (reciprocal (qsub z (chartOne r0)))
+                (qsub (reciprocal (qsub (chartOne r0) p)) (reciprocal (qsub z p))))) ≐
+              qmul a (qadd (qsub (qmul (qmul qone (qsub (reciprocal (qsub z (chartOne r0)))
+                (reciprocal (qsub z r0)))) (reciprocal (qsub z p)))
+                (qmul qone (qmul (reciprocal (qsub z (chartOne r0))) (reciprocal (qsub (chartOne r0) p)))))
+                (qmul (reciprocal (qsub z r0)) (reciprocal (qsub r0 p))))).eqTrans
+            ((qmul_congr (.eqRefl a) (qadd_congr (qsub_congr (qmul_congr f4.eqSymm (.eqRefl _))
+                (qmul_congr hu.eqSymm (.eqRefl _))) (.eqRefl _))).eqTrans
+              (by ipra_gauss_eq using [termForm, closedForm, combo]))))))
 
 /-! ### The weighted pole sum -/
 
@@ -232,15 +207,6 @@ private theorem root_sum_succ (R k z : PTm n) :
 
 /-! ### The pole sum of a root list in closed form -/
 
-private theorem combo_add (a u v s S S1 S0 T T1 T0 : PTm n) :
-    Γ ⊢[PRAAx] qadd (combo a u v s S S1 S0) (combo a u v s T T1 T0) ≐
-      combo a u v s (qadd S T) (qadd S1 T1) (qadd S0 T0) := by
-  ipra_gauss_eq using [combo]
-
-private theorem combo_zero (a u v s : PTm n) :
-    Γ ⊢[PRAAx] qzero ≐ combo a u v s qzero qzero qzero := by
-  ipra_gauss_eq using [combo]
-
 theorem closed_form_congr {a r0 z S S' S1 S1' S0 S0' : PTm n} (h : Γ ⊢[PRAAx] S ≐ S')
     (h1 : Γ ⊢[PRAAx] S1 ≐ S1') (h0 : Γ ⊢[PRAAx] S0 ≐ S0') :
     Γ ⊢[PRAAx] closedForm a r0 z S S1 S0 ≐ closedForm a r0 z S' S1' S0' := by
@@ -269,24 +235,23 @@ ipra_subst sumLaw
 
 theorem sum_law_zero (R W a r0 z : PTm n) :
     Γ ⊢[PRAAx] poleSum R W zero z ≐
-      closedForm a r0 z (rootSum R zero z) (rootSum R zero (chartOne r0)) (rootSum R zero r0) :=
-  (pole_sum_zero R W z).eqTrans
-    ((combo_zero a (reciprocal (qsub z r0)) (reciprocal (qsub z (chartOne r0))) (qsub z r0)).eqTrans
-      (closed_form_congr (GaussianRationalFiniteSum.sum_zero rootBody (pairT R z)).eqSymm
-        (GaussianRationalFiniteSum.sum_zero rootBody (pairT R (chartOne r0))).eqSymm
-        (GaussianRationalFiniteSum.sum_zero rootBody (pairT R r0)).eqSymm))
+      closedForm a r0 z (rootSum R zero z) (rootSum R zero (chartOne r0)) (rootSum R zero r0) := by
+  refine (pole_sum_zero R W z).eqTrans (.eqTrans ?_
+    (closed_form_congr (GaussianRationalFiniteSum.sum_zero rootBody (pairT R z)).eqSymm
+      (GaussianRationalFiniteSum.sum_zero rootBody (pairT R (chartOne r0))).eqSymm
+      (GaussianRationalFiniteSum.sum_zero rootBody (pairT R r0)).eqSymm))
+  ipra_gauss_eq using [closedForm, combo]
 
 theorem sum_law_step (R W a r0 z N k : PTm n) (terms : Γ ⊢[PRAAx] termLaw R W a r0 z N)
     (hk : Γ ⊢[PRAAx] lt k N) (ih : Γ ⊢[PRAAx] sumLaw R W a r0 z N k) :
     Γ ⊢[PRAAx] poleSum R W (succ k) z ≐
       closedForm a r0 z (rootSum R (succ k) z) (rootSum R (succ k) (chartOne r0))
-        (rootSum R (succ k) r0) :=
-  (pole_sum_succ R W k z).eqTrans
-    ((qadd_congr (Prf.impE ih (le_trans (le_succ_self k) hk)) (term_law_at R W a r0 z N k terms hk)).eqTrans
-      ((combo_add a (reciprocal (qsub z r0)) (reciprocal (qsub z (chartOne r0))) (qsub z r0)
-          _ _ _ _ _ _).eqTrans
-        (closed_form_congr (root_sum_succ R k z).eqSymm (root_sum_succ R k (chartOne r0)).eqSymm
-          (root_sum_succ R k r0).eqSymm)))
+        (rootSum R (succ k) r0) := by
+  refine (pole_sum_succ R W k z).eqTrans (.eqTrans
+    (qadd_congr (Prf.impE ih (le_trans (le_succ_self k) hk)) (term_law_at R W a r0 z N k terms hk))
+    (.eqTrans ?_ (closed_form_congr (root_sum_succ R k z).eqSymm
+      (root_sum_succ R k (chartOne r0)).eqSymm (root_sum_succ R k r0).eqSymm)))
+  ipra_gauss_eq using [termForm, closedForm, combo]
 
 /-- **The weighted pole sum of a root list in closed form**:
 `Σ_{i<N} W_i/(z − R_i) = a·(1/(z − r0))·((1/(z − r1))·(S(z) − (z − r0)·S(r1)) + S(r0))`,
@@ -294,17 +259,16 @@ theorem sum_law_step (R W a r0 z N k : PTm n) (terms : Γ ⊢[PRAAx] termLaw R W
 theorem pole_sum_closed (R W a r0 z N : PTm n) (terms : Γ ⊢[PRAAx] termLaw R W a r0 z N) :
     Γ ⊢[PRAAx] poleSum R W N z ≐
       closedForm a r0 z (rootSum R N z) (rootSum R N (chartOne r0)) (rootSum R N r0) := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] termLaw (Syn.shift R) (Syn.shift W) (Syn.shift a) (Syn.shift r0)
-      (Syn.shift z) (Syn.shift N) := by
-    simpa only [Fm.shift, subst_termLaw, Syn.shift] using terms.shift
   have all : Γ ⊢[PRAAx] .all (sumLaw (Syn.shift R) (Syn.shift W) (Syn.shift a) (Syn.shift r0)
       (Syn.shift z) (Syn.shift N) (var 0)) := by
     ipra_qfind (⟨le_QF _ _, trivial⟩) [subst_sumLaw]
     · exact .impI (sum_law_zero R W a r0 z).wk
-    · exact .impI (sum_law_step _ _ _ _ _ _ _ hs.wk.wk Prf.hyp0 Prf.hyp1)
-  have p : Γ ⊢[PRAAx] sumLaw R W a r0 z N N := by
-    simpa only [subst_sumLaw, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using all.allE N
-  exact .impE p (le_refl _)
+    · exact .impI (sum_law_step _ _ _ _ _ _ _
+        (by simpa only [Fm.shift, subst_termLaw, Syn.shift] using terms.shift.wk.wk)
+        Prf.hyp0 Prf.hyp1)
+  exact .impE (show Γ ⊢[PRAAx] sumLaw R W a r0 z N N by
+    simpa only [subst_sumLaw, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using all.allE N)
+    (le_refl _)
 
 /-! ### The weights of a root list -/
 
@@ -345,24 +309,7 @@ def polarModel (K rb ρ r0 Ru Wu Rt Wt z : PTm n) : PTm n :=
       (qmul K (reciprocal (qsub z rb))))
     (qmul ρ (reciprocal (qsub z r0)))
 
-ipra_subst polarModel [subst_length]
-
-private theorem core_expand (P g u v s Su St Su1 St1 Su0 St0 : PTm n) :
-    Γ ⊢[PRAAx]
-      qsub P (qmul (qsub (qmul (qmul (qsub (qsub St Su) qone) g) u)
-        (qmul (qsub (qsub St1 Su1) qone) g)) v) ≐
-      qadd (qadd (qadd (qadd (combo (qnegative g) u v s St St1 St0) (combo g u v s Su Su1 Su0)) P)
-          (qmul (qmul (qsub (qsub St0 Su0) qone) g) u))
-        (qadd (qsub (qmul (qmul g v) (qmul (qsub St1 Su1) (qsub qone (qmul s u))))
-            (qmul (qmul g v) (qsub qone (qmul s u))))
-          (qmul (qmul g u) (qsub qone (qmul (qsub s qone) v)))) := by
-  ipra_gauss_eq using [combo]
-
-private theorem core_absorb (Y1 Y2 A B D1 : PTm n) :
-    Γ ⊢[PRAAx] qadd (qadd Y1 Y2)
-        (qadd (qsub (qmul A (qmul D1 (qsub qone qone))) (qmul A (qsub qone qone)))
-          (qmul B (qsub qone qone))) ≐ qadd Y1 Y2 := by
-  ipra_gauss_eq
+ipra_subst polarModel
 
 /-- The reference formula against the closed forms of the two pole sums, for `s ≠ 0, 1`
 (`u = 1/s`, `v = 1/(s − 1)`). -/
@@ -373,20 +320,19 @@ private theorem core (P g u v s Su St Su1 St1 Su0 St0 : PTm n)
         (qmul (qsub (qsub St1 Su1) qone) g)) v) ≐
       qadd (qadd (qadd (combo (qnegative g) u v s St St1 St0) (combo g u v s Su Su1 Su0)) P)
         (qmul (qmul (qsub (qsub St0 Su0) qone) g) u) :=
-  (core_expand P g u v s Su St Su1 St1 Su0 St0).eqTrans
+  (by ipra_gauss_eq using [combo] : Γ ⊢[PRAAx]
+      qsub P (qmul (qsub (qmul (qmul (qsub (qsub St Su) qone) g) u)
+        (qmul (qsub (qsub St1 Su1) qone) g)) v) ≐
+      qadd (qadd (qadd (qadd (combo (qnegative g) u v s St St1 St0) (combo g u v s Su Su1 Su0)) P)
+          (qmul (qmul (qsub (qsub St0 Su0) qone) g) u))
+        (qadd (qsub (qmul (qmul g v) (qmul (qsub St1 Su1) (qsub qone (qmul s u))))
+            (qmul (qmul g v) (qsub qone (qmul s u))))
+          (qmul (qmul g u) (qsub qone (qmul (qsub s qone) v))))).eqTrans
     ((qadd_congr (.eqRefl _) (qadd_congr
         (qsub_congr (qmul_congr (.eqRefl _) (qmul_congr (.eqRefl _) (qsub_congr (.eqRefl _) hs)))
           (qmul_congr (.eqRefl _) (qsub_congr (.eqRefl _) hs)))
         (qmul_congr (.eqRefl _) (qsub_congr (.eqRefl _) h1)))).eqTrans
-      (core_absorb _ _ (qmul g v) (qmul g u) (qsub St1 Su1)))
-
-private theorem chart_gap (z r0 : PTm n) :
-    Γ ⊢[PRAAx] qsub (qsub z r0) qone ≐ qsub z (chartOne r0) := by
-  ipra_gauss_eq using [chartOne]
-
-private theorem chart_pole_gap (z r0 rb : PTm n) :
-    Γ ⊢[PRAAx] qsub (qsub z r0) (qsub rb r0) ≐ qsub z rb := by
-  ipra_gauss_eq
+      (by ipra_gauss_eq))
 
 /-- **The reference model is a weighted pole sum, regular at `s = 1`.** If the constant is the
 value `κ ≐ G(r1)` of the root-sum form at `s = 1`, the weights are `poleWeight (−1/f) r0 Rt_i` and
@@ -412,26 +358,20 @@ theorem regular_eq_reference (K rb κ f r0 Ru Wu Rt Wt z e F : PTm n)
         Ru Wu Rt Wt z := by
   have hu := reciprocal_identity_of_lower _ e F he hF far0
   have hv := reciprocal_identity_of_lower _ e F he hF far1
-  have pu := pole_sum_closed Ru Wu (reciprocal f) r0 z (length Ru)
-    (term_law Ru Wu _ r0 z _ e F he hF (le_refl _) hWu farU farU0 farU1 hu hv)
-  have pt := pole_sum_closed Rt Wt (qnegative (reciprocal f)) r0 z (length Rt)
-    (term_law Rt Wt _ r0 z _ e F he hF (le_refl _) hWt farT farT0 farT1 hu hv)
-  have mid := core (qmul K (reciprocal (qsub z rb))) (reciprocal f) (reciprocal (qsub z r0))
-    (reciprocal (qsub z (chartOne r0))) (qsub z r0) (rootSum Ru (length Ru) z)
-    (rootSum Rt (length Rt) z) (rootSum Ru (length Ru) (chartOne r0))
-    (rootSum Rt (length Rt) (chartOne r0)) (rootSum Ru (length Ru) r0) (rootSum Rt (length Rt) r0)
-    hu ((qmul_congr (chart_gap z r0) (.eqRefl _)).eqTrans hv)
-  have start : Γ ⊢[PRAAx] chartModel K rb κ f r0 Ru Rt z ≐
-      qsub (qmul K (reciprocal (qsub z rb)))
-        (qmul (qsub (qmul (qmul (qsub (qsub (rootSum Rt (length Rt) z) (rootSum Ru (length Ru) z)) qone)
-            (reciprocal f)) (reciprocal (qsub z r0)))
-          (qmul (qsub (qsub (rootSum Rt (length Rt) (chartOne r0))
-            (rootSum Ru (length Ru) (chartOne r0))) qone) (reciprocal f)))
-          (reciprocal (qsub z (chartOne r0)))) :=
-    qsub_congr (qmul_congr (.eqRefl K) (reciprocal_congr (chart_pole_gap z r0 rb)))
-      (qmul_congr (qsub_congr (.eqRefl _) hκ) (reciprocal_congr (chart_gap z r0)))
-  exact start.eqTrans (mid.eqTrans
-    (qadd_congr (qadd_congr (qadd_congr pt.eqSymm pu.eqSymm) (.eqRefl _)) (.eqRefl _)))
+  have cg : Γ ⊢[PRAAx] qsub (qsub z r0) qone ≐ qsub z (chartOne r0) := by ipra_gauss_eq using [chartOne]
+  exact (qsub_congr (qmul_congr (.eqRefl K) (reciprocal_congr (by ipra_gauss_eq)))
+      (qmul_congr (qsub_congr (.eqRefl _) hκ) (reciprocal_congr cg))).eqTrans
+    ((core (qmul K (reciprocal (qsub z rb))) (reciprocal f) (reciprocal (qsub z r0))
+        (reciprocal (qsub z (chartOne r0))) (qsub z r0) (rootSum Ru (length Ru) z)
+        (rootSum Rt (length Rt) z) (rootSum Ru (length Ru) (chartOne r0))
+        (rootSum Rt (length Rt) (chartOne r0)) (rootSum Ru (length Ru) r0) (rootSum Rt (length Rt) r0)
+        hu ((qmul_congr cg (.eqRefl _)).eqTrans hv)).eqTrans
+      (qadd_congr (qadd_congr (qadd_congr
+        (pole_sum_closed Rt Wt (qnegative (reciprocal f)) r0 z (length Rt)
+          (term_law Rt Wt _ r0 z _ e F he hF (le_refl _) hWt farT farT0 farT1 hu hv)).eqSymm
+        (pole_sum_closed Ru Wu (reciprocal f) r0 z (length Ru)
+          (term_law Ru Wu _ r0 z _ e F he hF (le_refl _) hWu farU farU0 farU1 hu hv)).eqSymm)
+        (.eqRefl _)) (.eqRefl _)))
 
 #print axioms partial_fraction
 #print axioms weighted_term

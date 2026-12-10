@@ -29,18 +29,17 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PoleSumWeights
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence sequence_decode
-  subst_sequence)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence sequence_decode)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianCoefficientNameBounds (bounded_radius_mono)
-open GaussianRationalHorner (positive_product qmul)
-open GaussianRationalLowerBounds (lower subst_lower inverse_bound)
-open GaussianRationalMetric (bounded qsub subst_bounded)
-open GaussianRationalReciprocal (reciprocal bound_congr bounded_product)
-open WeightedContourTables (chartOne subst_chartOne)
-open TubeMarksNodes (factorsApart subst_factorsApart factor_at)
-open PoleSumAlgebra (poleWeight subst_poleWeight weightsFrom subst_weightsFrom weights_at)
-open PoleSumGerm (weightsBounded subst_weightsBounded)
+open GaussianRationalHorner (positive_product)
+open GaussianRationalLowerBounds (lower inverse_bound)
+open GaussianRationalMetric (bounded qsub)
+open GaussianRationalReciprocal (bound_congr bounded_product)
+open WeightedContourTables (chartOne)
+open TubeMarksNodes (factorsApart factor_at)
+open PoleSumAlgebra (poleWeight subst_poleWeight weightsFrom weights_at)
+open PoleSumGerm (weightsBounded)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -54,7 +53,7 @@ def weightListBody : PTm 2 :=
 def weightList (a r0 R : PTm n) : PTm n :=
   sequence weightListBody (length R) (pairT (pairT a r0) R)
 
-ipra_subst weightList [subst_sequence, subst_length]
+ipra_subst weightList
 
 theorem weight_list_body_at (a r0 R i : PTm n) :
     Γ ⊢[PRAAx] inst2 weightListBody i (pairT (pairT a r0) R) ≐ poleWeight a r0 (entry R i) := by
@@ -68,7 +67,7 @@ theorem weight_list_body_at (a r0 R i : PTm n) :
 theorem weight_list_from (a r0 R : PTm n) :
     Γ ⊢[PRAAx] weightsFrom (weightList a r0 R) R a r0 (length R) := by
   unfold weightsFrom
-  ipra_enter [hi] using [subst_weightList, subst_length]
+  ipra_enter [hi]
   exact (sequence_decode weightListBody hi).eqTrans (weight_list_body_at _ _ _ (var 0))
 
 /-! ### The bound of the weights -/
@@ -79,7 +78,7 @@ theorem pole_weight_bound (a r0 p e F A M : PTm n) (he : Γ ⊢[PRAAx] le one e)
     (hF : Γ ⊢[PRAAx] le one F) (ha : Γ ⊢[PRAAx] bounded a A one)
     (far0 : Γ ⊢[PRAAx] lower (qsub r0 p) e F) (far1 : Γ ⊢[PRAAx] lower (qsub (chartOne r0) p) e F)
     (hM : Γ ⊢[PRAAx] le (A*(F*F)) (M*(e*e))) : Γ ⊢[PRAAx] bounded (poleWeight a r0 p) M one :=
-  let hee : Γ ⊢[PRAAx] le one (e*e) := positive_product _ _ he he
+  let hee := positive_product _ _ he he
   bounded_radius_mono _ (A*(F*F)) (one*(e*e)) M one (positive_product _ _ (le_refl one) hee)
     (le_refl one) (le_congr (by ipra_ring) (by ipra_ring) hM)
     (bounded_product a _ A one (F*F) (e*e) (le_refl one) hee ha

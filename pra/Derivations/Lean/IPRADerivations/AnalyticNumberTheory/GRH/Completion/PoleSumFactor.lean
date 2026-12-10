@@ -63,7 +63,7 @@ open LeanProofs.IPRA.Foundations.BackwardDemand (horizon)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianCoefficientNameBounds (unit)
 open GaussianRationalHorner (qadd qmul)
-open GaussianRationalMetric (bounded subst_bounded)
+open GaussianRationalMetric (bounded)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
@@ -92,7 +92,7 @@ open AnchorGermProduct (truncatedProduct product_length)
 open ModelJoinGerms (germ_join_contradiction)
 open ModelJoinProduct (productProgram product_program_at productStageBody productPathInputs
   product_wide_on_schedule product_final_germ)
-open PoleSumChart (polarApart polarBounds subst_polarBounds polarRadius polarCap polarChart
+open PoleSumChart (polarApart polarBounds polarRadius polarCap polarChart
   polar_chart_length polar_overlap)
 open PoleSumStage (polarProgram polar_program_at polar_radius_cap pathSteps)
 
@@ -158,45 +158,19 @@ theorem polar_factor_stage (K rb q0 r0 Ru Wu Rt Wt μ : PTm 1) (ctr : PTm 2) (H 
     (body : Γ ⊢[PRAAx] polarFactorStageBody rb r0 Ru Rt ctr H cap D e F M J Ag Ah b t k x) :
     Γ ⊢[PRAAx] productStageBody (polarProgram K rb q0 r0 Ru Wu Rt Wt μ ctr degreeProgram) H cap D
       Ag Ah b t k x := by
-  have mdl := body.andE₁
-  have fac := body.andE₂.andE₁
-  have prd := body.andE₂.andE₂
-  have far := mdl.andE₁
-  have far' := mdl.andE₂.andE₁
-  have hA := mdl.andE₂.andE₂.andE₁
-  have prec := mdl.andE₂.andE₂.andE₂.andE₁
-  have prec' := mdl.andE₂.andE₂.andE₂.andE₂
-  have lG : Γ ⊢[PRAAx] length
-      (inst3 (polarProgram K rb q0 r0 Ru Wu Rt Wt μ ctr degreeProgram) t (ap3 D t k x) x) ≐
-      succ (inst3 degreeProgram t (ap3 D t k x) x) := by
-    rw [polar_program_at]
-    exact polar_chart_length _ _ _ _ _ _ _ _ _ _ _
-  have lG' : Γ ⊢[PRAAx] length
-      (inst3 (polarProgram K rb q0 r0 Ru Wu Rt Wt μ ctr degreeProgram) (succ t) k x) ≐
-      succ (inst3 degreeProgram (succ t) k x) := by
-    rw [polar_program_at]
-    exact polar_chart_length _ _ _ _ _ _ _ _ _ _ _
-  have wG : Γ ⊢[PRAAx] diskCap
-      (inst3 (polarProgram K rb q0 r0 Ru Wu Rt Wt μ ctr degreeProgram) t (ap3 D t k x) x)
-      (num 64) one Ag one := by
-    rw [polar_program_at]
-    exact polar_radius_cap _ _ _ _ _ _ _ _ _ _ _ e F M U V (num 64) Ag he hF hV far bnd hμ reach hA
-  have wG' : Γ ⊢[PRAAx] diskCap
-      (inst3 (polarProgram K rb q0 r0 Ru Wu Rt Wt μ ctr degreeProgram) (succ t) k x)
-      (num 64) one Ag one := by
-    rw [polar_program_at]
-    exact polar_radius_cap _ _ _ _ _ _ _ _ _ _ _ e F M U V (num 64) Ag he hF hV far' bnd hμ reach hA
-  have ovG : Γ ⊢[PRAAx] chartOverlap
-      (inst3 (polarProgram K rb q0 r0 Ru Wu Rt Wt μ ctr degreeProgram) (succ t) k x)
-      (inst3 (polarProgram K rb q0 r0 Ru Wu Rt Wt μ ctr degreeProgram) t (ap3 D t k x) x)
-      (succ (k+two)+b) := by
-    rw [polar_program_at, polar_program_at]
-    exact polar_overlap _ _ _ _ _ _ _ _ _ _ _ _ _ e F M U V J (succ (k+two)+b) he hF hJ hV far far'
-      bnd hstep hμ (reach_chain U V e F reach) reachJ prec prec'
-  unfold productStageBody
-  exact .andI (.andI lG (.andI fac.andE₁ (.andI lG' fac.andE₂.andE₁)))
-    (.andI (.andI wG (.andI fac.andE₂.andE₂.andE₁ (.andI wG' fac.andE₂.andE₂.andE₂.andE₁)))
-      (.andI (.andI prd.andE₁ (.andI ovG fac.andE₂.andE₂.andE₂.andE₂)) prd.andE₂))
+  simp only [productStageBody, polar_program_at]
+  have mdl := body.andE₁; have fac := body.andE₂.andE₁; have prd := body.andE₂.andE₂
+  exact .andI (.andI (polar_chart_length _ _ _ _ _ _ _ _ _ _ _)
+      (.andI fac.andE₁ (.andI (polar_chart_length _ _ _ _ _ _ _ _ _ _ _) fac.andE₂.andE₁)))
+    (.andI (.andI (polar_radius_cap _ _ _ _ _ _ _ _ _ _ _ e F M U V (num 64) Ag he hF hV mdl.andE₁ bnd hμ reach
+          mdl.andE₂.andE₂.andE₁)
+        (.andI fac.andE₂.andE₂.andE₁
+          (.andI (polar_radius_cap _ _ _ _ _ _ _ _ _ _ _ e F M U V (num 64) Ag he hF hV mdl.andE₂.andE₁ bnd hμ reach
+              mdl.andE₂.andE₂.andE₁) fac.andE₂.andE₂.andE₂.andE₁)))
+      (.andI (.andI prd.andE₁ (.andI (polar_overlap _ _ _ _ _ _ _ _ _ _ _ _ _ e F M U V J (succ (k+two)+b)
+            he hF hJ hV mdl.andE₁ mdl.andE₂.andE₁ bnd hstep hμ (reach_chain U V e F reach) reachJ
+            mdl.andE₂.andE₂.andE₂.andE₁ mdl.andE₂.andE₂.andE₂.andE₂) fac.andE₂.andE₂.andE₂.andE₂))
+        prd.andE₂))
 
 /-! ### The positive stages of the schedule -/
 
@@ -223,8 +197,7 @@ theorem product_path_of_polar (K rb q0 r0 Ru Wu Rt Wt μ : PTm 1) (ctr : PTm 2) 
     Γ ⊢[PRAAx] productPathInputs (polarProgram K rb q0 r0 Ru Wu Rt Wt μ ctr degreeProgram) H cap D
       Ag Ah b T P x := by
   unfold productPathInputs
-  ipra_enter [hlt, hpos] with [he, hF, hV, bnd, hμ, reach, hJ, reachJ] using [subst_bounded,
-    subst_polarBounds, subst_inst1, PTm.subst_num]
+  ipra_enter [hlt, hpos] with [he, hF, hV, bnd, hμ, reach, hJ, reachJ]
   exact polar_factor_stage K rb q0 r0 Ru Wu Rt Wt μ ctr H cap D (Syn.shift e) (Syn.shift F)
     (Syn.shift M) (Syn.shift U) (Syn.shift V) (Syn.shift J) (Syn.shift Ag) (Syn.shift Ah) (Syn.shift b)
     (var 0) _ (Syn.shift x) he hF hV bnd hμ reach hJ reachJ (steps.allOpen.wk.wk.impE hlt)
@@ -257,16 +230,11 @@ theorem polar_factor_final_germ (K rb q0 r0 Ru Wu Rt Wt μ : PTm 1) (ctr : PTm 2
         (inst3 degreeProgram T P x) (succ (inst3 degreeProgram T P x)) ⋏
       diskCap (inst3 (productProgram (polarProgram K rb q0 r0 Ru Wu Rt Wt μ ctr degreeProgram) H) T P x)
         (num 4) one B one := by
-  have lG : Γ ⊢[PRAAx] length (inst3 (polarProgram K rb q0 r0 Ru Wu Rt Wt μ ctr degreeProgram) T P x) ≐
-      succ (inst3 degreeProgram T P x) := by
-    rw [polar_program_at]
-    exact polar_chart_length _ _ _ _ _ _ _ _ _ _ _
-  have wG : Γ ⊢[PRAAx] diskCap (inst3 (polarProgram K rb q0 r0 Ru Wu Rt Wt μ ctr degreeProgram) T P x)
-      (num 8) one Ag one := by
-    rw [polar_program_at]
+  refine product_final_germ _ H T P x B Ag Ah eT ?_ hHT ?_ wHT guardT hB
+  · rw [polar_program_at]; exact polar_chart_length _ _ _ _ _ _ _ _ _ _ _
+  · rw [polar_program_at]
     exact polar_radius_cap _ _ _ _ _ _ _ _ _ _ _ e F M U V (num 8) Ag he hF hV farT bnd hμ
       (ModelJoinFactor.reach_final U V e F reach) hAg
-  exact product_final_germ _ H T P x B Ag Ah eT lG hHT wG wHT guardT hB
 
 /-! ### The endpoint -/
 
@@ -339,32 +307,18 @@ theorem pole_sum_join_contradiction (g : Grid) (s₀ : Inputs) (M c T P : PTm 1)
     (margin : Γ ⊢[PRAAx] le (two*(num 32*scalarAt g.shiftNumerator x+two)*scalarAt g.kernelDenominator x)
       (scalarAt g.kernelNumerator x))
     (hc1 : Γ ⊢[PRAAx] le one (inst2 (constantCap c) zero x)) :
-    Γ ⊢[PRAAx] φ := by
+    Γ ⊢[PRAAx] φ :=
   have fin := polar_factor_final_germ K rb q0 r0 Ru Wu Rt Wt μ ctr H e F Mw U V Ag Ah eT B (scalarAt T x)
     (scalarAt P x) x he hF hV bnd hμ reach farT hAg hHT wHT guardT hB
-  have hC₁ : Γ ⊢[PRAAx] length
-      (inst3 (productProgram (polarProgram K rb q0 r0 Ru Wu Rt Wt μ ctr degreeProgram) H) (succ zero)
-        (nodeStageOne g c T P x) x) ≐
-      succ (inst3 degreeProgram (succ zero) (nodeStageOne g c T P x) x) := by
-    rw [product_program_at]
-    exact product_length _ _ _ _ _
-  have ov : Γ ⊢[PRAAx] chartOverlap
-      (inst3 (productProgram (polarProgram K rb q0 r0 Ru Wu Rt Wt μ ctr degreeProgram) H) (succ zero)
-        (nodeStageOne g c T P x) x)
-      (buffer (nodeJoinWeight (nodeNorm g s₀) g s₀ c T P) (nodeJoinArgument g s₀ c T P)
-        (inst3 degreeProgram zero (ap3 (contDemand g c) zero (nodeStageOne g c T P x) x) x)
-        (inst3 (windowProgram (nodeJoinStage g s₀ c T P) (constantCap c)) zero
-          (ap3 (contDemand g c) zero (nodeStageOne g c T P x) x) x)
-        (pairT zero x)) (nodeStageOne g c T P x+two) := by
-    rw [product_program_at, polar_program_at]
-    exact overlap
-  exact germ_join_contradiction g s₀ M c T P phase
+  germ_join_contradiction g s₀ M c T P phase
     (productProgram (polarProgram K rb q0 r0 Ru Wu Rt Wt μ ctr degreeProgram) H) x B Q z φ srcF srcG clock
     unitAtNodes scalar
     (product_wide_on_schedule _ H (constantCap c) (contDemand g c) Ag Ah b (scalarAt T x) (scalarAt P x) x
       (product_path_of_polar K rb q0 r0 Ru Wu Rt Wt μ ctr H (constantCap c) (contDemand g c) e F Mw U V J
         Ag Ah b (scalarAt T x) (scalarAt P x) x he hF hV bnd hμ reach hJ reachJ steps path))
-    hC₁ ov fin.andE₁ fin.andE₂.andE₁ fin.andE₂.andE₂ hc test hu hv hw final room hT margin hc1
+    (by rw [product_program_at]; exact product_length _ _ _ _ _)
+    (by rw [product_program_at, polar_program_at]; exact overlap)
+    fin.andE₁ fin.andE₂.andE₁ fin.andE₂.andE₂ hc test hu hv hw final room hT margin hc1
 
 #print axioms polar_factor_stage
 #print axioms product_path_of_polar
