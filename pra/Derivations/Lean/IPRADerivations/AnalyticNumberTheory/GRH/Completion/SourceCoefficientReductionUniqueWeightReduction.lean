@@ -39,25 +39,23 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionUniqueWeightReduction
 
 open_ipra
-open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open SourceCoefficientReductionCertificate (increasingTable subst_increasingTable)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
+open SourceCoefficientReductionCertificate (increasingTable)
 open SourceCoefficientReductionInvariant (sourceInputsValid)
-open SourceCoefficientReductionInverseCap (markedHorizon subst_markedHorizon markedTable subst_markedTable)
-open SourceCoefficientReductionPivotIdentity (subst_sourceInputsValid pivotColumns subst_pivotColumns)
+open SourceCoefficientReductionInverseCap (markedHorizon markedTable)
+open SourceCoefficientReductionPivotIdentity (pivotColumns)
 open SourceCoefficientReductionSearch (searchResult)
-open SourceCoefficientReductionSemiClass (semiClass subst_semiClass rowNull subst_rowNull)
-open SourceCoefficientReductionSemiPivotNull (pivotNull subst_pivotNull pivotUniqueness)
+open SourceCoefficientReductionSemiClass (semiClass rowNull)
+open SourceCoefficientReductionSemiPivotNull (pivotNull pivotUniqueness)
 open SourceCoefficientReductionSemiPivotReduction (sourcePivotUniqueness search_result_of_pivot_uniqueness)
-open SourceCoefficientReductionUniqueWeightClass (weightClass subst_weightClass source_class_weight)
-open TerminalBorderingColumns (columnCount subst_columnCount)
-open TerminalDiagramRadix (diagramRadix subst_diagramRadix)
-open TerminalFillingProductAction (retainedFillingCount subst_retainedFillingCount)
+open SourceCoefficientReductionUniqueWeightClass (weightClass source_class_weight)
+open TerminalBorderingColumns (columnCount)
+open TerminalDiagramRadix (diagramRadix)
+open TerminalFillingProductAction (retainedFillingCount)
 open TerminalSourceFamilyRowBounds (subst_familyAt)
-open TerminalSourceFamilyTable
-  (profile subst_profile familyAt rowColours subst_rowColours columnColours subst_columnColours)
-open TerminalSourceRawFibreMarking (rawFibreMarking subst_rawFibreMarking)
+open TerminalSourceFamilyTable (profile familyAt rowColours columnColours)
+open TerminalSourceRawFibreMarking (rawFibreMarking)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -70,15 +68,13 @@ def weightedPivotUniqueness (H b Rc q M B R N Pv D κs d : PTm n) : Fm PTm n :=
       (Syn.shift d) ⟶
     pivotNull (var 0) (Syn.shift H) (Syn.shift Pv) (Syn.shift N) ⟶ rowNull (var 0) (Syn.shift H))
 
-ipra_subst weightedPivotUniqueness [subst_up_shift', subst_semiClass, subst_weightClass, subst_pivotNull,
-  subst_rowNull]
+ipra_subst weightedPivotUniqueness [subst_up_shift']
 
 theorem weighted_pivot_uniqueness_at (H b Rc q M B R N Pv D κs d X : PTm n)
     (h : Γ ⊢[PRAAx] weightedPivotUniqueness H b Rc q M B R N Pv D κs d)
     (member : Γ ⊢[PRAAx] semiClass X H b Rc q M B R N) (weight : Γ ⊢[PRAAx] weightClass X H b Rc q D κs d)
     (null : Γ ⊢[PRAAx] pivotNull X H Pv N) : Γ ⊢[PRAAx] rowNull X H := by
-  ipra_elim h at X with [member, weight, null] using [weightedPivotUniqueness, subst_semiClass, subst_weightClass,
-    subst_pivotNull, subst_rowNull]
+  ipra_elim h at X with [member, weight, null] using [weightedPivotUniqueness]
 
 /-- Uniqueness on the pivot degrees among the rows of the class of the cell `(q, c)` that satisfy
 the weight condition of the cell. -/
@@ -95,10 +91,7 @@ def sourceWeightedUniqueness (D U S r c q : PTm n) : Fm PTm n :=
     (pivotColumns S (diagramRadix D (columnCount (profile S r c))) q c)
     D (columnColours S) (columnCount (profile S r c))
 
-ipra_subst sourceWeightedUniqueness [subst_weightedPivotUniqueness, subst_markedHorizon, subst_rawFibreMarking,
-  subst_familyAt, subst_columnCount, subst_profile, subst_length, subst_diagramRadix, subst_rowColours,
-  subst_increasingTable, subst_markedTable, subst_retainedFillingCount, subst_pivotColumns,
-  subst_columnColours]
+ipra_subst sourceWeightedUniqueness [subst_familyAt]
 
 /-- Under the validity predicate, uniqueness among the rows of the weight of the cell gives
 uniqueness on the pivot degrees in the class. -/
@@ -106,10 +99,7 @@ theorem pivot_uniqueness_of_weighted (D U S r c q : PTm n) (valid : Γ ⊢[PRAAx
     (unique : Γ ⊢[PRAAx] sourceWeightedUniqueness D U S r c q) :
     Γ ⊢[PRAAx] sourcePivotUniqueness D U S r c q := by
   unfold sourcePivotUniqueness pivotUniqueness
-  ipra_enter [member, null] with [valid, unique] using [subst_sourceInputsValid, subst_sourceWeightedUniqueness,
-    subst_semiClass, subst_pivotNull, subst_rowNull, subst_markedHorizon, subst_rawFibreMarking, subst_familyAt,
-    subst_columnCount, subst_profile, subst_length, subst_diagramRadix, subst_rowColours, subst_increasingTable,
-    subst_markedTable, subst_retainedFillingCount, subst_pivotColumns]
+  ipra_enter [member, null] with [valid, unique] using [subst_familyAt]
   exact weighted_pivot_uniqueness_at _ _ _ _ _ _ _ _ _ _ _ _ (var 0) unique member
     (source_class_weight _ _ _ _ _ _ (var 0) valid member.andE₁) null
 
