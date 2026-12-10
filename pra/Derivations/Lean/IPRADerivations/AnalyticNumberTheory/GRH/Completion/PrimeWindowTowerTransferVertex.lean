@@ -60,51 +60,35 @@ theorem rounded_vertex_canonical (J X b H w : PTm n) (hb : Γ ⊢[PRAAx] le one 
 /-- **The real index is at most `3·b`.** -/
 theorem real_index_le (X b w : PTm n) (hX : Γ ⊢[PRAAx] le one X) (hb : Γ ⊢[PRAAx] le one b)
     (hu : Γ ⊢[PRAAx] unitCircle w) :
-    Γ ⊢[PRAAx] le (realIndex X b w) (num 3*b) := by
-  have hE := circle_den_positive (Γ := Γ) X w hX
-  have hDE := den_le_circle (Γ := Γ) X w hX
-  have up := re_upper (Γ := Γ) w hu
-  have da := real_division (Γ := Γ) X b w hX
-  have scaled : Γ ⊢[PRAAx] le (circleDen X w*realIndex X b w) (circleDen X w*(num 3*b)) := by
-    ipra_le 𝔞 b * sl hDE + 𝔞 b * sl up + sl hb * 𝔞 (circleDen X w) + 𝔞 (realRemainder X b w)
-      with natEq (real_numerator_eq X b w hX hu) + natEq da.andE₁
-  exact Common.mul_cancel_le hE scaled
+    Γ ⊢[PRAAx] le (realIndex X b w) (num 3*b) :=
+  Common.mul_cancel_le (circle_den_positive X w hX) (by
+    ipra_le 𝔞 b * sl (den_le_circle X w hX) + 𝔞 b * sl (re_upper w hu) +
+        sl hb * 𝔞 (circleDen X w) + 𝔞 (realRemainder X b w)
+      with natEq (real_numerator_eq X b w hX hu) + natEq (real_division X b w hX).andE₁)
 
 /-- **The imaginary index is below `2·(b·H)`.** -/
 theorem imag_index_lt (X b H w : PTm n) (hX : Γ ⊢[PRAAx] le two X) (hb : Γ ⊢[PRAAx] le one b)
     (hH : Γ ⊢[PRAAx] le one H) (hu : Γ ⊢[PRAAx] unitCircle w) :
-    Γ ⊢[PRAAx] lt (imagIndex X b H w) (two*(b*H)) := by
+    Γ ⊢[PRAAx] lt (imagIndex X b H w) (two*(b*H)) :=
   have hX1 : Γ ⊢[PRAAx] le one X := le_trans Common.one_le_two hX
-  have hE := circle_den_positive (Γ := Γ) X w hX1
-  have hD := raw_den_positive (Γ := Γ) w
-  have up := im_upper (Γ := Γ) w hu
-  have small : Γ ⊢[PRAAx] le (succ (imagNumerator X b H w)) (circleDen X w*(two*(b*H))) := by
-    ipra_le 𝔞 b * sl up + 𝔞 b * 𝔞 (rawDen w) * sl hH * 𝔞 X + 𝔞 b * 𝔞 (rawDen w) * sl hX +
-        sl hb * 𝔞 (rawDen w) + sl hD
-      using (have e := natEq (imag_numerator_eq X b H w hX1 hH hu)
-             simp only [circleDen] at e ⊢
-             ipra_simps
-             linear_combination e)
-  exact Division.quo_lt_of_lt_mul (Common.pos_of_one_le hE) small
+  Division.quo_lt_of_lt_mul (Common.pos_of_one_le (circle_den_positive X w hX1)) (by
+    ipra_le 𝔞 b * sl (im_upper w hu) + 𝔞 b * 𝔞 (rawDen w) * sl hH * 𝔞 X +
+        𝔞 b * 𝔞 (rawDen w) * sl hX + sl hb * 𝔞 (rawDen w) + sl (raw_den_positive (Γ := Γ) w)
+      using (ipra_lc [circleDen] (natEq (imag_numerator_eq X b H w hX1 hH hu))))
 
 /-- **The rounded vertex is within `1/N` of the pole.** -/
 theorem rounded_vertex_within (J X b H N w : PTm n) (hN : Γ ⊢[PRAAx] le one N)
     (hX : Γ ⊢[PRAAx] le (two*N) X) (hb : Γ ⊢[PRAAx] le (num 4*N) b)
     (hH : Γ ⊢[PRAAx] le one H) (hu : Γ ⊢[PRAAx] unitCircle w) :
-    Γ ⊢[PRAAx] withinAxis b H (realIndex X b w) (imagIndex X b H w) N := by
+    Γ ⊢[PRAAx] withinAxis b H (realIndex X b w) (imagIndex X b H w) N :=
   have hX1 : Γ ⊢[PRAAx] le one X := by ipra_le 2 * sl hN + 1 + sl hX
   have hb1 : Γ ⊢[PRAAx] le one b := by ipra_le 4 * sl hN + 3 + sl hb
-  have near := rounded_vertex_near J X b H w hX1 hb1 hH hu
-  have circle := circle_point_near J X w hX1 hu
-  have tri := distance_triangle _ _ _ two b one X hb1 hX1 near circle
-  have pay : Γ ⊢[PRAAx] le ((two*X+one*b)*N) (one*(b*X)) := by
-    ipra_le sl hb * sl hX + sl hb * 𝔞 N + 2 * 𝔞 N * sl hX
-  have close : Γ ⊢[PRAAx] distanceBounded (roundedVertex J X b H w)
-      (centeredVertex J one zero one zero) one N :=
-    distance_radius_mono _ _ _ _ one N (Common.one_le_mul _ _ hb1 hX1) hN pay tri
-  have cleared := bounded_to_cleared _ _ b one N hb1 hN
-    (displacement_represents J b H (realIndex X b w) (imagIndex X b H w) hb1) close
-  exact le_congr (.eqRefl _) (by ipra_ring) cleared
+  le_congr (.eqRefl _) (by ipra_ring) (bounded_to_cleared _ _ b one N hb1 hN
+    (displacement_represents J b H (realIndex X b w) (imagIndex X b H w) hb1)
+    (distance_radius_mono _ _ _ _ one N (Common.one_le_mul _ _ hb1 hX1) hN
+      (by ipra_le sl hb * sl hX + sl hb * 𝔞 N + 2 * 𝔞 N * sl hX)
+      (distance_triangle _ _ _ two b one X hb1 hX1
+        (rounded_vertex_near J X b H w hX1 hb1 hH hu) (circle_point_near J X w hX1 hu))))
 
 /-! ## Deep in the right half plane -/
 
@@ -126,24 +110,19 @@ theorem deep_numerator_eq (X g b w : PTm n) (hg : Γ ⊢[PRAAx] le one g)
 /-- **The real index exceeds `b`.** -/
 theorem real_index_gt (X g b w : PTm n) (hX : Γ ⊢[PRAAx] le one X) (hg : Γ ⊢[PRAAx] le one g)
     (deep : Γ ⊢[PRAAx] deepRight X g w) :
-    Γ ⊢[PRAAx] lt b (realIndex X b w) := by
-  have hE := circle_den_positive (Γ := Γ) X w hX
-  have sign := deep_sign X g w hg deep
-  have below : Γ ⊢[PRAAx] le (circleDen X w*b) (realNumerator X b w) := by
-    ipra_le 𝔞 b * sl sign with natEq (deep_numerator_eq X g b w hg deep)
-  exact Order.succ_le_succ (Division.le_quo_of_mul_le (Common.pos_of_one_le hE) below)
+    Γ ⊢[PRAAx] lt b (realIndex X b w) :=
+  Order.succ_le_succ (Division.le_quo_of_mul_le (Common.pos_of_one_le (circle_den_positive X w hX))
+    (by ipra_le 𝔞 b * sl (deep_sign X g w hg deep) with natEq (deep_numerator_eq X g b w hg deep)))
 
 /-- **The gap of the rounded vertex.** -/
 theorem rounded_vertex_gap (X g b w : PTm n) (hX : Γ ⊢[PRAAx] le one X)
     (hg : Γ ⊢[PRAAx] le one g) (deep : Γ ⊢[PRAAx] deepRight X g w) :
-    Γ ⊢[PRAAx] gap g (realIndex X b w) b := by
-  have hE := circle_den_positive (Γ := Γ) X w hX
+    Γ ⊢[PRAAx] gap g (realIndex X b w) b :=
   have da := real_division (Γ := Γ) X b w hX
-  have scaled : Γ ⊢[PRAAx]
-      le (circleDen X w*(succ g*b)) (circleDen X w*(g*realIndex X b w)) := by
-    ipra_le 𝔞 b * sl deep + 𝔞 g * (sl da.andE₂ + 1)
-      with 𝔞 g * natEq (deep_numerator_eq X g b w hg deep) + 𝔞 g * natEq da.andE₁
-  exact .andI (le_of_lt (real_index_gt X g b w hX hg deep)) (Common.mul_cancel_le hE scaled)
+  .andI (le_of_lt (real_index_gt X g b w hX hg deep))
+    (Common.mul_cancel_le (circle_den_positive X w hX) (by
+      ipra_le 𝔞 b * sl deep + 𝔞 g * (sl da.andE₂ + 1)
+        with 𝔞 g * natEq (deep_numerator_eq X g b w hg deep) + 𝔞 g * natEq da.andE₁))
 
 /-- **The rounded vertex is at distance at least `1/g` from the pole.** -/
 theorem rounded_vertex_outside (X g b H w : PTm n) (hX : Γ ⊢[PRAAx] le one X)
@@ -155,9 +134,6 @@ theorem rounded_vertex_outside (X g b H w : PTm n) (hX : Γ ⊢[PRAAx] le one X)
   unfold outsideAxis axisDisplacement
   ipra_le sl far * (sl far + 2 * 𝔞 b) +
       𝔞 g ^ 2 * 𝔞 (ad (imagIndex X b H w) (b*H)*ad (imagIndex X b H w) (b*H))
-    using (rw [normSq_code]
-           simp only [ZT.toZ] at im ⊢
-           ipra_simps
-           linear_combination Groth.ι (Q.mk Γ g) ^ 2 * im)
+    using (rw [normSq_code]; ipra_lc [ZT.toZ] (𝔞 g ^ 2 * im))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerTransferVertex

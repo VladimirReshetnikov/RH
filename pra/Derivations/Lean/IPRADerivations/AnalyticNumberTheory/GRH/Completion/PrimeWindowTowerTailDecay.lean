@@ -59,48 +59,38 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- A rational above a nonnegative rational is nonnegative. -/
 theorem sign_of_order (a b : PTm n) (ha : Γ ⊢[PRAAx] sign a) (h : Γ ⊢[PRAAx] rationalLE a b) :
-    Γ ⊢[PRAAx] sign b := by
-  have hD := Common.pos_of_one_le (RationalArgmin.denominator_positive (Γ := Γ) a)
-  unfold sign at ha ⊢
-  unfold rationalLE RationalArgmin.left at h
-  apply mul_le_cancel_at hD
-  ipra_le sl h+𝔞 (denominatorOf b)*sl ha
+    Γ ⊢[PRAAx] sign b :=
+  mul_le_cancel_at (Common.pos_of_one_le (RationalArgmin.denominator_positive a)) (by
+    unfold sign at ha; unfold rationalLE RationalArgmin.left at h
+    ipra_le sl h + 𝔞 (denominatorOf b) * sl ha)
 
 /-- **The finite exponential sum at a nonpositive real.** For `|z| ≤ R`, `-z` a nonnegative real
 and `K = rectangleCutoff R T`: `S_K(z) ≤ 1 + 1/2^T`. -/
 theorem scalar_sum_negative (z R T : PTm n) (hR : Γ ⊢[PRAAx] le one R)
     (hz : Γ ⊢[PRAAx] bounded z R one) (hneg : Γ ⊢[PRAAx] positive (qnegative z)) :
     Γ ⊢[PRAAx] upper (fstT (scalarSum z (rectangleCutoff R T))) (fstT (qone : PTm n)) one
-      (pw two T) := by
+      (pw two T) :=
   let K := rectangleCutoff R T
   let a := scalarSum z K
   let b := scalarSum (qnegative z) K
-  have hT : Γ ⊢[PRAAx] le one (pw two T) := pw_one_le Common.one_le_two T
-  have hb : Γ ⊢[PRAAx] positive b := positive_scalar_sum _ K hneg
-  have prod := actual_scalar_product_dyadic z (qnegative z) R T hR hz
-    (bounded_negative _ _ one (le_refl one) hz)
-  have reading : Γ ⊢[PRAAx] distanceBounded (qmul a b) qone one (pw two T) :=
-    distance_congr (.eqRefl _)
-      ((sum_index_congr scalarBody (.eqRefl _) (add_negative_cancel z)).eqTrans
-        (scalar_zero_point K)) (.eqRefl _) (.eqRefl _) prod
-  have top : Γ ⊢[PRAAx] upper (fstT (qmul a b)) (fstT (qone : PTm n)) one (pw two T) :=
-    upper_of_radius _ _ _ _ (scalar_coordinate_distance _ _ _ _ hT reading)
-  have lower : Γ ⊢[PRAAx] rationalLE (fstT (qone : PTm n)) (fstT b) :=
-    rationalLE_congr (congrFst (GaussianScalarExponentialDiagonal.coefficient_zero _)) (.eqRefl _)
-      (original_term_le (qnegative z) zero K hneg (zero_le _))
-  refine .orE (RationalArgmin.total (fstT a) (fstT (qone : PTm n)))
-    (upper_of_order _ _ _ _ Prf.hyp0) ?_
-  have ha : (rationalLE (fstT (qone : PTm n)) (fstT a)::Γ) ⊢[PRAAx] sign (fstT a) :=
-    sign_of_order _ _ positive_one.andE₂ Prf.hyp0
-  have mono := RationalArithmetic.multiply_monotone (fstT a) (fstT (qone : PTm n)) (fstT b) ha
-    lower.wk
-  have unitRight : (rationalLE (fstT (qone : PTm n)) (fstT a)::Γ) ⊢[PRAAx]
-      RationalArithmetic.multiply (fstT a) (fstT (qone : PTm n)) ≐ fstT a :=
-    (real_product a qone RationalGaussianEmbedding.axis_one).eqSymm.eqTrans
-      (congrFst (qmul_one_right a (sum_canonical _ _ _)))
-  have order := rationalLE_congr unitRight (real_product a b hb.andE₁.wk).eqSymm mono
-  exact upper_order_left (fstT a) (fstT (qmul a b)) (fstT (qone : PTm n)) one (pw two T) order
-    top.wk
+  .orE (RationalArgmin.total (fstT a) (fstT (qone : PTm n)))
+    (upper_of_order _ _ _ _ Prf.hyp0)
+    (upper_order_left (fstT a) (fstT (qmul a b)) (fstT (qone : PTm n)) one (pw two T)
+      (rationalLE_congr
+        ((real_product a qone RationalGaussianEmbedding.axis_one).eqSymm.eqTrans
+          (congrFst (qmul_one_right a (sum_canonical _ _ _))))
+        (real_product a b (positive_scalar_sum _ K hneg).andE₁.wk).eqSymm
+        (RationalArithmetic.multiply_monotone (fstT a) (fstT (qone : PTm n)) (fstT b)
+          (sign_of_order _ _ positive_one.andE₂ Prf.hyp0)
+          (rationalLE_congr (congrFst (GaussianScalarExponentialDiagonal.coefficient_zero _))
+            (.eqRefl _) (original_term_le (qnegative z) zero K hneg (zero_le _))).wk))
+      (upper_of_radius _ _ _ _ (scalar_coordinate_distance _ _ _ _ (pw_one_le Common.one_le_two T)
+        (distance_congr (.eqRefl _)
+          ((sum_index_congr scalarBody (.eqRefl _) (add_negative_cancel z)).eqTrans
+            (scalar_zero_point K))
+          (.eqRefl _) (.eqRefl _)
+          (actual_scalar_product_dyadic z (qnegative z) R T hR hz
+            (bounded_negative _ _ one (le_refl one) hz))))).wk)
 
 section Circle
 
@@ -116,13 +106,13 @@ theorem kernel_against_decay (x : PTm n) (hd : Γ ⊢[PRAAx] le one d)
     (hneg : Γ ⊢[PRAAx] positive (qnegative (qadd x (realExponent p l d w)))) :
     Γ ⊢[PRAAx] upper
       (fstT (qmul (kernelNorm p l d T w) (scalarSum x (circleCutoff p l d T))))
-      (fstT (qone : PTm n)) (circleCap p l d+one) (pw two T) := by
+      (fstT (qone : PTm n)) (circleCap p l d+one) (pw two T) :=
   have hT : Γ ⊢[PRAAx] le one (pw two T) := pw_one_le Common.one_le_two T
-  have reading := kernel_times_exponential p l d T w x hd unit hx
-  have first := upper_of_radius _ _ _ _ (scalar_coordinate_distance _ _ _ _ hT reading)
-  have second := scalar_sum_negative (qadd x (realExponent p l d w)) (circleRadius p l d) T
-    (circle_radius_positive p l d hd) hz hneg
-  exact upper_triangle_same hT first second
+  upper_triangle_same hT
+    (upper_of_radius _ _ _ _ (scalar_coordinate_distance _ _ _ _ hT
+      (kernel_times_exponential p l d T w x hd unit hx)))
+    (scalar_sum_negative (qadd x (realExponent p l d w)) (circleRadius p l d) T
+      (circle_radius_positive p l d hd) hz hneg)
 
 end Circle
 

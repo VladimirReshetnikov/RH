@@ -104,11 +104,21 @@ def headDegree (p B : PTm n) : PTm n := num 5*(p+B*monus (outer one) one)
 
 /-- **The degree of the head table pays the degree inequality.** -/
 theorem head_degree_pays (p B : PTm n) :
-    Γ ⊢[PRAAx] le (p+B*monus (outer one) one) (two*quo (succ (headDegree p B)) (num 5)) := by
-  have five : Γ ⊢[PRAAx] (num 5 : PTm n) ≐ succ (num 4) := .eqRefl _
-  have q : Γ ⊢[PRAAx] le (p+B*monus (outer one) one) (quo (succ (headDegree p B)) (num 5)) :=
-    Division.le_quo_of_mul_le five (le_succ_self _)
-  exact le_trans q (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right _ Common.one_le_two))
+    Γ ⊢[PRAAx] le (p+B*monus (outer one) one) (two*quo (succ (headDegree p B)) (num 5)) :=
+  le_trans (Division.le_quo_of_mul_le (c := num 4) (.eqRefl _) (le_succ_self _))
+    (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right _ Common.one_le_two))
+
+private theorem radius_pos (M e J N R : PTm n)
+    (hR : Γ ⊢[PRAAx] le (scheduledRadius (pw M e) N+principalRadius M J) R) :
+    Γ ⊢[PRAAx] le one R :=
+  le_trans Common.one_le_two
+    (le_trans (le_add_left two _) (le_trans (le_add_left (principalRadius M J) _) hR))
+
+private theorem disk_pos (M A J N : PTm n) (hM : Γ ⊢[PRAAx] le two M)
+    (large : Γ ⊢[PRAAx] le (towerThreshold M A J) N) : Γ ⊢[PRAAx] le one N :=
+  le_trans (positive_product _ _ (positive_product _ _ (Common.one_le_succ (num 7))
+      (le_trans Common.one_le_two hM)) (Common.one_le_succ _))
+    (le_trans (le_trans (le_add_left _ (guardThreshold M A)) (le_add_right _ _)) large)
 
 /-- **The function of Newman's method near a vertex against the tail of the class sum.** -/
 theorem transfer_at_vertex (M A e J H N g ρ a j G R K z B m S E Q : PTm n)
@@ -154,7 +164,7 @@ theorem transfer_at_vertex (M A e J H N g ρ a j G R K z B m S E Q : PTm n)
         (qsub (centeredVertex J (unit (beta M e J N g ρ)) H a j)
           (centeredVertex J one zero one zero))
         (classTail M e J H N g ρ a j m))
-      (num 6) Q := by
+      (num 6) Q :=
   let b := unit (beta M e J N g ρ)
   let p := precision M e J H N g ρ
   let c := centeredVertex J one zero one zero
@@ -164,68 +174,43 @@ theorem transfer_at_vertex (M A e J H N g ρ a j G R K z B m S E Q : PTm n)
   let Hd := headTable (pw M e) p (headMesh p B) (headDegree p B) c m
   let Hh := classHead M e J H N g ρ a j m
   let Tl := classTail M e J H N g ρ a j m
-  let CS := PrimeWindowTowerScheduleClassSum.classSum M e J H N g ρ a j
   have hb1 : Γ ⊢[PRAAx] le one b := unit_positive _
-  have hU : Γ ⊢[PRAAx] le one (unit ρ) := unit_positive _
   have hP : Γ ⊢[PRAAx] le one (unit p) := unit_positive _
-  have hM1 : Γ ⊢[PRAAx] le one M := le_trans Common.one_le_two hM
-  have hCollar : Γ ⊢[PRAAx] le (collarScale M J) N :=
-    le_trans (le_trans (le_add_left _ (guardThreshold M A)) (le_add_right _ _)) large
-  have hN1 : Γ ⊢[PRAAx] le one N :=
-    le_trans (positive_product _ _
-      (positive_product _ _ (Common.one_le_succ (num 7)) hM1) (Common.one_le_succ _)) hCollar
-  have hGuard : Γ ⊢[PRAAx] le (guardThreshold M A) N :=
-    le_trans (le_trans (le_add_right _ _) (le_add_right _ _)) large
-  have hR1 : Γ ⊢[PRAAx] le one R :=
-    le_trans Common.one_le_two
-      (le_trans (le_add_left two _) (le_trans (le_add_left (principalRadius M J) _) hR))
+  have hR1 : Γ ⊢[PRAAx] le one R := radius_pos M e J N R hR
   have hz' : Γ ⊢[PRAAx] canonical z' :=
     canonical_pair _ _ (normalize_well_formed _ _ hb1) (normalize_well_formed _ _ hb1)
   have near' : Γ ⊢[PRAAx] distanceBounded z' c one R := distance_to_axis J b H a j R hb1 hR1 nearR
   have nearOne' : Γ ⊢[PRAAx] distanceBounded z' c one one :=
     distance_radius_mono_den (le_refl one) hR1 near'
-  have nearHalf : Γ ⊢[PRAAx] distanceBounded z c one (two*one) :=
-    distance_radius_mono_den (positive_product _ _ Common.one_le_two (le_refl one))
-      (mul_le_mul_left two hR1) nearz
-  have hhalf' : Γ ⊢[PRAAx] le (two*((two*one)*S)) E :=
-    le_trans (mul_le_mul_left two (mul_le_mul_right S (mul_le_mul_left two hR1))) hhalf
   -- the function at `z` against the class sum at the vertex
-  have f₁ := newman_function_transfer M A e J k u N R K z z' S E Q hM h4 he level hGuard
-    (table_stage_uniform M e J N g ρ) (table_stage_clock M e J N g ρ) hz hz' hR nearz near' hE hQ
-    hstep hhalf pay₁ pay₂
-  have f₂ : Γ ⊢[PRAAx] distanceBounded (newmanFunction M e J k (reportStage M J u) z')
-      (qmul (qsub z' c) CS) one Q :=
-    distance_radius_mono _ _ _ (unit ρ) one Q hU hQ
-      (le_congr (.eqRefl _) (one_mul _).eqSymm pay₃)
+  have function := distance_triangle_same _ _ _ _ _ _ hQ
+    (newman_function_transfer M A e J k u N R K z z' S E Q hM h4 he level
+      (le_trans (le_trans (le_add_right _ _) (le_add_right _ _)) large)
+      (table_stage_uniform M e J N g ρ) (table_stage_clock M e J N g ρ) hz hz' hR nearz near' hE hQ
+      hstep hhalf pay₁ pay₂)
+    (distance_radius_mono _ _ _ (unit ρ) one Q (unit_positive _) hQ (by ipra_le sl pay₃)
       (newman_function_within M A e J H N g ρ a j G hM h4 he level large hg hH ha h3 hj hgap near
-        hG apart)
-  have function := distance_triangle_same _ _ _ _ _ _ hQ f₁ f₂
+        hG apart))
   -- the head table at `z` against the head of the class sum at the vertex
-  have h₁ : Γ ⊢[PRAAx] distanceBounded (qmul (qsub z c) (evaluate Hd z))
-      (qmul (qsub z' c) (evaluate Hd z')) one Q :=
-    distance_radius_mono _ _ _ E one Q hE hQ (le_congr (.eqRefl _) (one_mul _).eqSymm pay₄)
+  have head := distance_triangle_same _ _ _ _ _ _ hQ
+    (distance_radius_mono _ _ _ E one Q hE hQ (by ipra_le sl pay₄)
       (head_product_transfer (pw M e) p (headMesh p B) (headDegree p B) c z z' B m S E hmB hz hz'
-        nearHalf nearOne' hE hstep hhalf')
-  have agreement := scheduled_head_agreement M e J H N g ρ a j (headMesh p B) (headDegree p B) B
-    m hN1 near (le_refl _) hmB (head_degree_pays p B)
-  have negative := distance_congr (.eqRefl _)
-    (head_table_evaluation (pw M e) p (headMesh p B) (headDegree p B) c m z').eqSymm (.eqRefl _)
-    (.eqRefl _)
-    (distance_mul_left_one hP (bounded_negative _ one one (le_refl one) qone_bounded) agreement)
-  have h₂ : Γ ⊢[PRAAx] distanceBounded (qmul (qsub z' c) (evaluate Hd z'))
-      (qmul (qsub z' c) (qmul PrimeWindowTowerHeadTable.minusOne Hh)) one Q :=
-    distance_radius_mono _ _ _ (unit p) one Q hP hQ
-      (le_congr (by ipra_ring) (by ipra_ring) pay₅)
-      (distance_mul_left_one hP nearOne' (distance_symmetric _ _ _ _ hP negative))
-  have head := distance_triangle_same _ _ _ _ _ _ hQ h₁ h₂
+        (distance_radius_mono_den (positive_product _ _ Common.one_le_two (le_refl one))
+          (mul_le_mul_left two hR1) nearz)
+        nearOne' hE hstep (by ipra_le 4 * sl hR1 * 𝔞 S + sl hhalf)))
+    (distance_radius_mono _ _ _ (unit p) one Q hP hQ (by ipra_le sl pay₅)
+      (distance_mul_left_one hP nearOne' (distance_symmetric _ _ _ _ hP
+        (distance_congr (.eqRefl _)
+          (head_table_evaluation (pw M e) p (headMesh p B) (headDegree p B) c m z').eqSymm (.eqRefl _)
+          (.eqRefl _)
+          (distance_mul_left_one hP (bounded_negative _ one one (le_refl one) qone_bounded)
+            (scheduled_head_agreement M e J H N g ρ a j (headMesh p B) (headDegree p B) B
+              m (disk_pos M A J N hM large) near (le_refl _) hmB (head_degree_pays p B)))))))
   -- the sum
-  have total := sum_distance _ _ _ _ _ _ Q hQ function head
-  have rhs : Γ ⊢[PRAAx]
-      qadd (qmul (qsub z' c) CS) (qmul (qsub z' c) (qmul PrimeWindowTowerHeadTable.minusOne Hh)) ≐
-        qmul (qsub z' c) Tl :=
-    (qadd_congr (qmul_congr (.eqRefl _) (class_sum_split M e J H N g ρ a j m hmX))
-      (.eqRefl _)).eqTrans (cancel_head (qsub z' c) Hh Tl)
-  exact distance_congr (.eqRefl _) rhs (by ipra_ring) (.eqRefl _) total
+  distance_congr (.eqRefl _)
+    ((qadd_congr (qmul_congr (.eqRefl _) (class_sum_split M e J H N g ρ a j m hmX)) (.eqRefl _)).eqTrans
+      (cancel_head (qsub z' c) Hh Tl))
+    (by ipra_ring) (.eqRefl _) (sum_distance _ _ _ _ _ _ Q hQ function head)
 
 /-- **The function of Newman's method on the circle against the tail of the class sum at the
 rounded vertex.** -/
@@ -267,35 +252,26 @@ theorem transfer_on_circle (M A e J H N g ρ R K X w B m Q : PTm n)
           (centeredVertex J one zero one zero))
         (classTail M e J H N g ρ (realIndex X (unit (beta M e J N g ρ)) w)
           (imagIndex X (unit (beta M e J N g ρ)) H w) m))
-      (num 6) Q := by
+      (num 6) Q :=
   let b := unit (beta M e J N g ρ)
   have hb1 : Γ ⊢[PRAAx] le one b := unit_positive _
-  have hM1 : Γ ⊢[PRAAx] le one M := le_trans Common.one_le_two hM
-  have hCollar : Γ ⊢[PRAAx] le (collarScale M J) N :=
-    le_trans (le_trans (le_add_left _ (guardThreshold M A)) (le_add_right _ _)) large
-  have hN1 : Γ ⊢[PRAAx] le one N :=
-    le_trans (positive_product _ _
-      (positive_product _ _ (Common.one_le_succ (num 7)) hM1) (Common.one_le_succ _)) hCollar
-  have hR1 : Γ ⊢[PRAAx] le one R :=
-    le_trans Common.one_le_two
-      (le_trans (le_add_left two _) (le_trans (le_add_left (principalRadius M J) _) hR))
+  have hR1 : Γ ⊢[PRAAx] le one R := radius_pos M e J N R hR
   have hNR : Γ ⊢[PRAAx] le N R :=
     le_trans (disk_le_scheduled_radius (pw M e) N) (le_trans (le_add_right _ _) hR)
   have hX1 : Γ ⊢[PRAAx] le one X := by ipra_le 2 * sl hR1 + 1 + sl hX
-  have hX2 : Γ ⊢[PRAAx] le two X := by ipra_le 2 * sl hR1 + sl hX
-  have hXN : Γ ⊢[PRAAx] le (two*N) X := le_trans (mul_le_mul_left two hNR) hX
-  have hbR : Γ ⊢[PRAAx] le (num 4*R) b := by ipra_le 4 * 𝔞 R + sl hb
-  have hbN : Γ ⊢[PRAAx] le (num 4*N) b := le_trans (mul_le_mul_left (num 4) hNR) hbR
-  exact transfer_at_vertex M A e J H N g ρ (realIndex X b w) (imagIndex X b H w) g R K
+  transfer_at_vertex M A e J H N g ρ (realIndex X b w) (imagIndex X b H w) g R K
     (circlePoint J X w) B m two b Q hM h4 he level large hg hH
     (real_index_gt X g b w hX1 hg deep) (real_index_le X b w hX1 hb1 hu)
-    (imag_index_lt X b H w hX2 hb1 hH1 hu) (rounded_vertex_gap X g b w hX1 hg deep)
-    (rounded_vertex_within J X b H N w hN1 hXN hbN hH1 hu) hg
-    (rounded_vertex_outside X g b H w hX1 hg deep) hR
-    (rounded_vertex_within J X b H R w hR1 hX hbR hH1 hu) (qadd_canonical _ _)
+    (imag_index_lt X b H w (by ipra_le 2 * sl hR1 + sl hX) hb1 hH1 hu)
+    (rounded_vertex_gap X g b w hX1 hg deep)
+    (rounded_vertex_within J X b H N w (disk_pos M A J N hM large) (by ipra_le 2 * sl hNR + sl hX)
+      (by ipra_le 4 * sl hNR + 4 * 𝔞 R + sl hb) hH1 hu)
+    hg (rounded_vertex_outside X g b H w hX1 hg deep) hR
+    (rounded_vertex_within J X b H R w hR1 hX (by ipra_le 4 * 𝔞 R + sl hb) hH1 hu)
+    (qadd_canonical _ _)
     (distance_radius_mono_den (positive_product _ _ Common.one_le_two hR1) hX
       (circle_point_near J X w hX1 hu))
     hb1 hQ (rounded_vertex_near J X b H w hX1 hb1 hH1 hu)
-    (le_congr (by ipra_ring) (.eqRefl _) hb) hmB hmX pay₁ pay₂ pay₃ pay₄ pay₅
+    (by ipra_le sl hb) hmB hmX pay₁ pay₂ pay₃ pay₄ pay₅
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerTransferCircle

@@ -95,9 +95,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem deep_right_mono (X g g' w : PTm n) (hg' : Γ ⊢[PRAAx] le one g')
     (h : Γ ⊢[PRAAx] le g' g) (deep : Γ ⊢[PRAAx] deepRight X g' w) :
     Γ ⊢[PRAAx] deepRight X g w := by
-  have sign := deep_sign X g' w hg' deep
   unfold deepRight at deep ⊢
-  ipra_le sl deep + sl h * sl sign
+  ipra_le sl deep + sl h * sl (deep_sign X g' w hg' deep)
 
 /-- The kernel cap is positive. -/
 theorem kernel_cap_positive (p l d : PTm n) : Γ ⊢[PRAAx] le one (kernelCap p l d) :=
@@ -149,21 +148,18 @@ theorem deep_right_of_tail (M A e J H N g ρ R K X w B m Us p l d Kq A₁ : PTm 
               (headTable (pw M e) (precision M e J H N g ρ)
                 (headMesh (precision M e J H N g ρ) B) (headDegree (precision M e J H N g ρ) B)
                 (centeredVertex J one zero one zero) m) (circlePoint J X w))))
-        (evaluate (kernelTable p l d Kq) w)) (one+A₁) one := by
+        (evaluate (kernelTable p l d Kq) w)) (one+A₁) one :=
   let Qw := evaluate (kernelTable p l d Kq) w
-  have hCap := kernel_cap_positive (Γ := Γ) p l d
   have hQ : Γ ⊢[PRAAx] le one (num 6*kernelCap p l d) :=
-    positive_product _ _ (Common.one_le_succ (num 5)) hCap
-  have tr := transfer_on_circle M A e J H N g ρ R K X w B m (num 6*kernelCap p l d) hM h4 he
-    level large hg hH1 hH hR hX hb hu (deep_right_mono X g Us w hUs hUg deep) hQ hmB hmX pay₁ pay₂
-    pay₃ pay₄ pay₅
-  have kb : Γ ⊢[PRAAx] bounded Qw (kernelCap p l d) one :=
-    kernel_bounded p l d Kq w hd (unit_bounded w hu)
-  have close := distance_radius_mono _ _ _ _ one one hQ (le_refl one)
-    (le_of_eq_add (d := zero) (by ipra_ring)) (distance_mul_left_one hQ kb tr)
-  have base := bound_congr (qmul_commutative _ Qw) (.eqRefl _) (.eqRefl _) tail
-  exact bound_congr (qmul_commutative Qw _) (.eqRefl _) (.eqRefl _)
-    (norm_from_distance_same (le_refl one) close base)
+    positive_product _ _ (Common.one_le_succ (num 5)) (kernel_cap_positive p l d)
+  bound_congr (qmul_commutative Qw _) (.eqRefl _) (.eqRefl _)
+    (norm_from_distance_same (le_refl one)
+      (distance_radius_mono _ _ _ _ one one hQ (le_refl one) (by ipra_le 0)
+        (distance_mul_left_one hQ (kernel_bounded p l d Kq w hd (unit_bounded w hu))
+          (transfer_on_circle M A e J H N g ρ R K X w B m (num 6*kernelCap p l d) hM h4 he
+            level large hg hH1 hH hR hX hb hu (deep_right_mono X g Us w hUs hUg deep) hQ hmB
+            hmX pay₁ pay₂ pay₃ pay₄ pay₅)))
+      (bound_congr (qmul_commutative _ Qw) (.eqRefl _) (.eqRefl _) tail))
 
 /-! ## The sample point of the contour argument -/
 
@@ -281,42 +277,28 @@ theorem tower_supply_of_tail_bound (T : PTm 2)
               (qmul (qsub (circlePoint J X w) (centeredVertex J one zero one zero))
                 (evaluate Hd (circlePoint J X w))))
             (evaluate (kernelTable p l d (circleCutoff p l d Tq)) w)) A one) :
-    ([] : List (Fm PTm 4)) ⊢[PRAAx] towerSupply T := by
+    ([] : List (Fm PTm 4)) ⊢[PRAAx] towerSupply T :=
   let P := precision (var 1 : PTm 5) (var 3) J H N g ρ
-  let b := unit (beta (var 1 : PTm 5) (var 3) J N g ρ)
   let k := tableStage (var 1 : PTm 5) (var 3) J N g ρ
   let u := principalStage (var 1 : PTm 5) (var 3) J H N g ρ
   let Hd := headTable (pw (var 1 : PTm 5) (var 3)) P (headMesh P B) (headDegree P B)
     (centeredVertex J one zero one zero) mh
   let w := failingPoint J k u N X Hd p l d Tq A
-  have hR1 : towerContext T ⊢[PRAAx] le one R :=
-    le_trans Common.one_le_two
-      (le_trans (le_add_left two _) (le_trans (le_add_left (principalRadius (var 1) J) _) hR))
-  have hRX : towerContext T ⊢[PRAAx] le R X :=
-    le_trans (le_congr (one_mul R) (.eqRefl _) (mul_le_mul_right R Common.one_le_two)) hX
-  have hN : towerContext T ⊢[PRAAx] le (PrimeWindowTowerGuard.guardThreshold (var 1) A₀) N :=
-    le_trans (le_trans (le_add_right _ _) (le_add_right _ _)) large
-  refine tower_supply_of_half_circle_bounds T A₀ J k u N X (pw (var 1) (var 3)) P (headMesh P B)
-    (headDegree P B) mh p l d Tq j A hM h4 he level hN
-    (table_stage_uniform (var 1) (var 3) J N g ρ) (table_stage_clock (var 1) (var 3) J N g ρ)
-    (le_trans hR hRX) hd hj largeK ?_ left
   let Δ := positive (qadd w (point w))::failingGuard J k u N X Hd p l d Tq A::towerContext T
-  have unitW : Δ ⊢[PRAAx] unitCircle w := (failing_point_unit _ J k u N X Hd p l d Tq A).wk
-  have right : Δ ⊢[PRAAx] bounded
-      (qmul
-        (qadd
-          (newmanFunction (var 1) (var 3) J k (reportStage (var 1) J u) (circlePoint J X w))
-          (qmul (qsub (circlePoint J X w) (centeredVertex J one zero one zero))
-            (evaluate Hd (circlePoint J X w))))
-        (evaluate (kernelTable p l d (circleCutoff p l d Tq)) w)) A one := by
-    refine .orE (lt_or_le (Us*rePos w) (circleDen X w+Us*reNeg w)) strip ?_
-    have up {φ : Fm PTm 5} (h : towerContext T ⊢[PRAAx] φ) :
-        (le (circleDen X w+Us*reNeg w) (Us*rePos w)::Δ) ⊢[PRAAx] φ := h.wk.wk.wk
-    exact bounded_radius_mono_same (le_refl one) (up hA)
-      (deep_right_of_tail (var 1) A₀ (var 3) J H N g ρ R Kt X w B mh Us p l d
-        (circleCutoff p l d Tq) A₁ (up hM) (up h4) (up he) (up level) (up large) (up hg) (up hUs)
-        (up hUg) (up hH1) (up hH) (up hR) (up hX) (up hb) (up hd) unitW.wk Prf.hyp0 (up hmB)
-        (up hmX) (up pay₁) (up pay₂) (up pay₃) (up pay₄) (up pay₅) tail)
-  exact right
+  have up {φ : Fm PTm 5} (h : towerContext T ⊢[PRAAx] φ) :
+      (le (circleDen X w+Us*reNeg w) (Us*rePos w)::Δ) ⊢[PRAAx] φ := h.wk.wk.wk
+  tower_supply_of_half_circle_bounds T A₀ J k u N X (pw (var 1) (var 3)) P (headMesh P B)
+    (headDegree P B) mh p l d Tq j A hM h4 he level
+    (le_trans (le_trans (le_add_right _ _) (le_add_right _ _)) large)
+    (table_stage_uniform (var 1) (var 3) J N g ρ) (table_stage_clock (var 1) (var 3) J N g ρ)
+    (le_trans hR (by ipra_le 𝔞 R + sl hX)) hd hj largeK
+    (.orE (lt_or_le (Us*rePos w) (circleDen X w+Us*reNeg w)) strip
+      (bounded_radius_mono_same (le_refl one) (up hA)
+        (deep_right_of_tail (var 1) A₀ (var 3) J H N g ρ R Kt X w B mh Us p l d
+          (circleCutoff p l d Tq) A₁ (up hM) (up h4) (up he) (up level) (up large) (up hg)
+          (up hUs) (up hUg) (up hH1) (up hH) (up hR) (up hX) (up hb) (up hd)
+          (failing_point_unit _ J k u N X Hd p l d Tq A).wk.wk Prf.hyp0 (up hmB)
+          (up hmX) (up pay₁) (up pay₂) (up pay₃) (up pay₄) (up pay₅) tail)))
+    left
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerTailReduction

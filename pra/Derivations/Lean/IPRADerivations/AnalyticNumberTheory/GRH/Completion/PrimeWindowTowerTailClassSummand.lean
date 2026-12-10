@@ -123,8 +123,10 @@ theorem class_tail_summand_absorbed (M e J H N g ρ a₀ δ j m i t₀ v B p l d
           GaussianCoefficientNameBounds.unit Ks))
       ((one*one)*
         ((GaussianCoefficientNameBounds.unit Ks*GaussianCoefficientNameBounds.unit Ks)*
-          GaussianCoefficientNameBounds.unit Ks)) := by
-  intro b Ks
+          GaussianCoefficientNameBounds.unit Ks)) :=
+  let b := GaussianCoefficientNameBounds.unit (beta M e J N g ρ)
+  let Ks := cutoffClock (cutoffX M e J N g ρ) (clockFloorK M e J H N g ρ)
+    (precision M e J H N g ρ) (a₀+δ) b j (b*H) b
   let P := precision M e J H N g ρ
   let t := succ (m+i)
   let Q := evaluate (kernelTable p l d (circleCutoff p l d T)) w
@@ -133,19 +135,16 @@ theorem class_tail_summand_absorbed (M e J H N g ρ a₀ δ j m i t₀ v B p l d
   let PV := progressionValue (pw M e) t
   have hb := unit_positive (Γ := Γ) (beta M e J N g ρ)
   have hD := unit_positive (Γ := Γ) Ks
-  have summand : Γ ⊢[PRAAx]
-      inst2 (offB (progressionBody weightBody)) i (pairT m (classData M e J H N g ρ (a₀+δ) j)) ≐
-        qmul (qmul LW WP) PV :=
-    class_tail_summand M e J H N g ρ (a₀+δ) j m i
-  have factor := summand_beyond_absorbed p l d T w P v Ks t₀ δ b a₀ P j (b*H) b t hd unit ht₀ hcut
-    hb hb hTP hPv (scheduled_root_clock M e J H N g ρ (a₀+δ) j) he hidx hx hz hneg pay
-  have coefficient := bounded_product _ _ _ _ _ _ (le_refl one) (le_refl one)
-    (log_weight_bound P t B hB) (progression_value_bounded (pw M e) t)
-  have all := bounded_product _ _ _ _ _ _ (positive_product _ _ (le_refl one) (le_refl one))
-    (positive_product _ _ (positive_product _ _ hD hD) hD) coefficient factor
-  have shuffle : Γ ⊢[PRAAx] qmul (qmul (qmul LW WP) PV) Q ≐ qmul (qmul LW PV) (qmul WP Q) :=
-    (qmul_congr (swap_last LW WP PV) (.eqRefl Q)).eqTrans (qmul_associative (qmul LW PV) WP Q)
-  exact bound_congr ((qmul_congr summand (.eqRefl Q)).eqTrans shuffle).eqSymm (.eqRefl _)
-    (.eqRefl _) all
+  bound_congr
+    ((qmul_congr (class_tail_summand M e J H N g ρ (a₀+δ) j m i) (.eqRefl Q)).eqTrans
+      ((qmul_congr (swap_last LW WP PV) (.eqRefl Q)).eqTrans
+        (qmul_associative (qmul LW PV) WP Q))).eqSymm
+    (.eqRefl _) (.eqRefl _)
+    (bounded_product _ _ _ _ _ _ (positive_product _ _ (le_refl one) (le_refl one))
+      (positive_product _ _ (positive_product _ _ hD hD) hD)
+      (bounded_product _ _ _ _ _ _ (le_refl one) (le_refl one)
+        (log_weight_bound P t B hB) (progression_value_bounded (pw M e) t))
+      (summand_beyond_absorbed p l d T w P v Ks t₀ δ b a₀ P j (b*H) b t hd unit ht₀ hcut
+        hb hb hTP hPv (scheduled_root_clock M e J H N g ρ (a₀+δ) j) he hidx hx hz hneg pay))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerTailClassSummand

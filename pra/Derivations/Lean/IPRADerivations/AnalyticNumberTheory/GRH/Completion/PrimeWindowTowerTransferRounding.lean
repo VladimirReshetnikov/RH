@@ -50,23 +50,17 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- If `(p - q)² + s ≤ d²` then `q ≤ p + d`. -/
 theorem coordinate_lower (p q s d : PTm n)
-    (h : Γ ⊢[PRAAx] le (ad p q*ad p q+s) (d*d)) : Γ ⊢[PRAAx] le q (p+d) := by
-  refine .orE (lt_or_le (p+d) q) ?_ Prf.hyp0
-  let Δ := lt (p+d) q :: Γ
-  have c : Δ ⊢[PRAAx] le (succ (p+d)) q := Prf.hyp0
-  have big : Δ ⊢[PRAAx] le (succ (d*d)) (ad p q*ad p q+s) := by
-    ipra_le sl c ^ 2 + 2 * sl c * (𝔞 d + 1) + 2 * 𝔞 d + 𝔞 s with natEq (ad_sq (Γ := Δ) p q)
-  exact le_lt_absurd _ h.wk big
+    (h : Γ ⊢[PRAAx] le (ad p q*ad p q+s) (d*d)) : Γ ⊢[PRAAx] le q (p+d) :=
+  .orE (lt_or_le (p+d) q) (le_lt_absurd _ h.wk (by
+    have c : (lt (p+d) q :: Γ) ⊢[PRAAx] le (succ (p+d)) q := Prf.hyp0
+    ipra_le sl c ^ 2 + 2 * sl c * (𝔞 d + 1) + 2 * 𝔞 d + 𝔞 s with natEq (ad_sq p q))) Prf.hyp0
 
 /-- If `(p - q)² + s ≤ d²` then `p ≤ q + d`. -/
 theorem coordinate_upper (p q s d : PTm n)
-    (h : Γ ⊢[PRAAx] le (ad p q*ad p q+s) (d*d)) : Γ ⊢[PRAAx] le p (q+d) := by
-  refine .orE (lt_or_le (q+d) p) ?_ Prf.hyp0
-  let Δ := lt (q+d) p :: Γ
-  have c : Δ ⊢[PRAAx] le (succ (q+d)) p := Prf.hyp0
-  have big : Δ ⊢[PRAAx] le (succ (d*d)) (ad p q*ad p q+s) := by
-    ipra_le sl c ^ 2 + 2 * sl c * (𝔞 d + 1) + 2 * 𝔞 d + 𝔞 s with natEq (ad_sq (Γ := Δ) p q)
-  exact le_lt_absurd _ h.wk big
+    (h : Γ ⊢[PRAAx] le (ad p q*ad p q+s) (d*d)) : Γ ⊢[PRAAx] le p (q+d) :=
+  .orE (lt_or_le (q+d) p) (le_lt_absurd _ h.wk (by
+    have c : (lt (q+d) p :: Γ) ⊢[PRAAx] le (succ (q+d)) p := Prf.hyp0
+    ipra_le sl c ^ 2 + 2 * sl c * (𝔞 d + 1) + 2 * 𝔞 d + 𝔞 s with natEq (ad_sq p q))) Prf.hyp0
 
 /-! ## The numerators of a point of the unit circle -/
 
@@ -86,11 +80,10 @@ def imNeg (w : PTm n) : PTm n := sndT (sndT (rawGaussian w))
 theorem unit_norm (w : PTm n) (hu : Γ ⊢[PRAAx] unitCircle w) :
     Γ ⊢[PRAAx] le (ad (rePos w) (reNeg w)*ad (rePos w) (reNeg w)+
       ad (imPos w) (imNeg w)*ad (imPos w) (imNeg w)) (rawDen w*rawDen w) := by
-  have h : Γ ⊢[PRAAx] le (normSq (rawGaussian w)) (rawDen w*rawDen w) :=
-    le_congr (by ipra_ring) (by ipra_ring)
-      (bounded_to_cleared w (rawGaussian w) (rawDen w) one one (raw_den_positive w) (le_refl one)
-        (raw_represents w) (unit_bounded w hu))
-  exact h
+  have h := bounded_to_cleared w (rawGaussian w) (rawDen w) one one (raw_den_positive w)
+    (le_refl one) (raw_represents w) (unit_bounded w hu)
+  show Γ ⊢[PRAAx] le (normSq (rawGaussian w)) (rawDen w*rawDen w)
+  ipra_le sl h
 
 theorem re_lower (w : PTm n) (hu : Γ ⊢[PRAAx] unitCircle w) :
     Γ ⊢[PRAAx] le (reNeg w) (rePos w+rawDen w) :=
@@ -143,23 +136,15 @@ theorem den_le_circle (X w : PTm n) (hX : Γ ⊢[PRAAx] le one X) :
 /-- The numerator of the real index without truncated subtraction. -/
 theorem real_numerator_eq (X b w : PTm n) (hX : Γ ⊢[PRAAx] le one X)
     (hu : Γ ⊢[PRAAx] unitCircle w) :
-    Γ ⊢[PRAAx] b*circleDen X w+b*rePos w ≐ b*reNeg w+realNumerator X b w := by
-  have low : Γ ⊢[PRAAx] le (reNeg w) (circleDen X w+rePos w) :=
-    le_trans (re_lower w hu)
-      (le_congr (add_comm _ _) (.eqRefl _) (add_le_add_right (rePos w) (den_le_circle X w hX)))
-  exact eq_add_of_le (le_congr (.eqRefl _) (mul_add _ _ _) (mul_le_mul_left b low))
+    Γ ⊢[PRAAx] b*circleDen X w+b*rePos w ≐ b*reNeg w+realNumerator X b w :=
+  eq_add_of_le (by ipra_le 𝔞 b * (sl (re_lower w hu) + sl (den_le_circle X w hX)))
 
 /-- The numerator of the imaginary index without truncated subtraction. -/
 theorem imag_numerator_eq (X b H w : PTm n) (hX : Γ ⊢[PRAAx] le one X)
     (hH : Γ ⊢[PRAAx] le one H) (hu : Γ ⊢[PRAAx] unitCircle w) :
-    Γ ⊢[PRAAx] (b*H)*circleDen X w+b*imPos w ≐ b*imNeg w+imagNumerator X b H w := by
-  have wide : Γ ⊢[PRAAx] le (circleDen X w) (H*circleDen X w) :=
-    le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (circleDen X w) hH)
-  have low : Γ ⊢[PRAAx] le (imNeg w) (H*circleDen X w+imPos w) :=
-    le_trans (im_lower w hu)
-      (le_congr (add_comm _ _) (.eqRefl _)
-        (add_le_add_right (imPos w) (le_trans (den_le_circle X w hX) wide)))
-  exact eq_add_of_le (le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_left b low))
+    Γ ⊢[PRAAx] (b*H)*circleDen X w+b*imPos w ≐ b*imNeg w+imagNumerator X b H w :=
+  eq_add_of_le (by
+    ipra_le 𝔞 b * (sl (im_lower w hu) + sl (den_le_circle X w hX) + sl hH * 𝔞 (circleDen X w)))
 
 /-- The remainder of the division that defines the real index. -/
 def realRemainder (X b w : PTm n) : PTm n := rem (realNumerator X b w) (circleDen X w)
@@ -171,11 +156,9 @@ def imagRemainder (X b H w : PTm n) : PTm n := rem (imagNumerator X b H w) (circ
 theorem real_division (X b w : PTm n) (hX : Γ ⊢[PRAAx] le one X) :
     Γ ⊢[PRAAx] (realNumerator X b w+circleDen X w ≐
         circleDen X w*realIndex X b w+realRemainder X b w) ⋏
-      le (succ (realRemainder X b w)) (circleDen X w) := by
-  have d := div_mod_at (x := realNumerator X b w)
-    (Common.pos_of_one_le (circle_den_positive X w hX))
-  exact .andI ((congrAdd d.andE₁ (.eqRefl _)).eqTrans (by unfold realIndex realRemainder; ipra_ring))
-    d.andE₂
+      le (succ (realRemainder X b w)) (circleDen X w) :=
+  have d := div_mod_at (x := realNumerator X b w) (Common.pos_of_one_le (circle_den_positive X w hX))
+  .andI (by unfold realIndex realRemainder; ipra_lc natEq d.andE₁) d.andE₂
 
 /-- The division that defines the imaginary index. -/
 theorem imag_division (X b H w : PTm n) (hX : Γ ⊢[PRAAx] le one X) :
@@ -190,51 +173,37 @@ theorem rounded_vertex_near (J X b H w : PTm n) (hX : Γ ⊢[PRAAx] le one X)
     Γ ⊢[PRAAx] distanceBounded (roundedVertex J X b H w) (circlePoint J X w) two b := by
   have da := real_division (Γ := Γ) X b w hX
   have dj := imag_division (Γ := Γ) X b H w hX
-  have la := da.andE₂
-  have lj := dj.andE₂
   let Zp : Rep Γ := ⟨roundedVertex J X b H w,
     vertexNumerator J b H (realIndex X b w) (imagIndex X b H w), b, hb,
     centered_vertex_represents J b H (realIndex X b w) (imagIndex X b H w) hb⟩
   let Cc : Rep Γ := ⟨centeredVertex J one zero one zero, vertexNumerator J one zero one zero, one,
     le_refl one, centered_vertex_represents J one zero one zero (le_refl one)⟩
-  let Zr : Rep Γ := Cc.plus ((Rep.fraction one X hX).times (Rep.raw w))
-  let Df : Rep Γ := Zp.plus Zr.minus
-  have e₁ := natEq (real_numerator_eq X b w hX hu)
-  have e₂ := natEq da.andE₁
-  have e₃ := natEq (imag_numerator_eq X b H w hX hH hu)
-  have e₄ := natEq dj.andE₁
+  let Df : Rep Γ := Zp.plus (Cc.plus ((Rep.fraction one X hX).times (Rep.raw w))).minus
   have hre : ZT.toZ Γ (ComplexLogarithmRemainder.re Df.a) =
       𝔞 (circleDen X w) - 𝔞 (realRemainder X b w) := by
-    simp only [Df, Zp, Zr, Cc, Rep.plus, Rep.minus, Rep.times, Rep.fraction, Rep.raw, re_add,
+    have e₁ := natEq (real_numerator_eq X b w hX hu)
+    have e₂ := natEq da.andE₁
+    simp only [Df, Zp, Cc, Rep.plus, Rep.minus, Rep.times, Rep.fraction, Rep.raw, re_add,
       re_scale, re_neg, re_mul, im_mul, vertexNumerator, radiusNumerator, eval_re_code,
       eval_im_code, ZT.toZ_ofNat]
     simp only [ZT.toZ, ComplexLogarithmRemainder.re, ComplexLogarithmRemainder.im, rePos, reNeg,
       imPos, imNeg, circleDen] at e₁ e₂ ⊢
-    ipra_simps
-    linear_combination -e₂ - e₁
+    ipra_simps; linear_combination -e₂ - e₁
   have him : ZT.toZ Γ (ComplexLogarithmRemainder.im Df.a) = -𝔞 (imagRemainder X b H w) := by
-    simp only [Df, Zp, Zr, Cc, Rep.plus, Rep.minus, Rep.times, Rep.fraction, Rep.raw, im_add,
+    have e₃ := natEq (imag_numerator_eq X b H w hX hH hu)
+    have e₄ := natEq dj.andE₁
+    simp only [Df, Zp, Cc, Rep.plus, Rep.minus, Rep.times, Rep.fraction, Rep.raw, im_add,
       im_scale, im_neg, re_mul, im_mul, vertexNumerator, radiusNumerator, eval_re_code,
       eval_im_code, ZT.toZ_ofNat]
     simp only [ZT.toZ, ComplexLogarithmRemainder.re, ComplexLogarithmRemainder.im, rePos, reNeg,
       imPos, imNeg, circleDen] at e₃ e₄ ⊢
-    ipra_simps
-    linear_combination -e₄ - e₃
-  have hn : Groth.ι (Q.mk Γ (normSq Df.a)) =
-      (Groth.ι (Q.mk Γ (circleDen X w)) - Groth.ι (Q.mk Γ (realRemainder X b w))) ^ 2 +
-        (Groth.ι (Q.mk Γ (imagRemainder X b H w))) ^ 2 := by
-    rw [normSq_eval, hre, him]
-    ring
-  have hEq : Groth.ι (Q.mk Γ (circleDen X w)) =
-      Groth.ι (Q.mk Γ X) * Groth.ι (Q.mk Γ (rawDen w)) := by
-    simp only [circleDen]
-    ipra_simps
+    ipra_simps; linear_combination -e₄ - e₃
   refine bounded_of_cleared _ Df.a Df.E two b Df.pos hb Df.rep ?_
   change Γ ⊢[PRAAx] le ((b*b)*normSq Df.a)
     ((two*two)*((b*(one*(X*rawDen w)))*(b*(one*(X*rawDen w)))))
   ipra_le 𝔞 b ^ 2 * (2 * 𝔞 (circleDen X w) ^ 2 +
-      𝔞 (realRemainder X b w) * (𝔞 (circleDen X w) + (sl la + 1)) +
-      (sl lj + 1) * (𝔞 (circleDen X w) + 𝔞 (imagRemainder X b H w)))
-    using (rw [hn, hEq]; ring)
+      𝔞 (realRemainder X b w) * (𝔞 (circleDen X w) + (sl da.andE₂ + 1)) +
+      (sl dj.andE₂ + 1) * (𝔞 (circleDen X w) + 𝔞 (imagRemainder X b H w)))
+    using (rw [normSq_eval, hre, him]; simp only [circleDen]; ipra_simps; ring)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerTransferRounding

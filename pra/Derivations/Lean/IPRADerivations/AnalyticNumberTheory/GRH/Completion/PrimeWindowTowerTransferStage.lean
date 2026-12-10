@@ -38,23 +38,17 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- The binary length is monotone. -/
 theorem binary_length_monotone {x y : PTm n} (h : Γ ⊢[PRAAx] le x y) :
-    Γ ⊢[PRAAx] le (binaryLength x) (binaryLength y) := by
-  refine .orE (lt_or_le (binaryLength y) (binaryLength x)) ?_ Prf.hyp0
-  exact .botE _ (.impE (binary_length_minimal x (binaryLength y) Prf.hyp0)
-    (le_trans h.wk (binary_length_correct y).andE₁))
+    Γ ⊢[PRAAx] le (binaryLength x) (binaryLength y) :=
+  .orE (lt_or_le (binaryLength y) (binaryLength x))
+    (.botE _ (.impE (binary_length_minimal x (binaryLength y) Prf.hyp0)
+      (le_trans h.wk (binary_length_correct y).andE₁))) Prf.hyp0
 
 /-- **The uniform stage is monotone in the mesh.** -/
 theorem uniform_stage_monotone (M e J S : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
-    Γ ⊢[PRAAx] le (uniformStage M e J one) (uniformStage M e J S) := by
-  have dp : Γ ⊢[PRAAx] le
-      (PrimeWindowRealScheduledDerivative.derivativePrecision (pw M e) J one)
-      (PrimeWindowRealScheduledDerivative.derivativePrecision (pw M e) J S) := by
-    unfold PrimeWindowRealScheduledDerivative.derivativePrecision
-    exact binary_length_monotone (mul_le_mul_left two (mul_le_mul_right _ hS))
-  have floor : Γ ⊢[PRAAx] le (PrimeWindowRealScheduledLogDerivative.stageFloor M e J one)
-      (PrimeWindowRealScheduledLogDerivative.stageFloor M e J S) :=
-    add_le_add_right _ (add_le_add_right _ (add_le_add_left _ dp))
-  exact maximum_le (le_trans floor (maximum_left _ _)) (maximum_right _ _)
+    Γ ⊢[PRAAx] le (uniformStage M e J one) (uniformStage M e J S) :=
+  maximum_le (le_trans (add_le_add_right _ (add_le_add_right _ (add_le_add_left _
+    (binary_length_monotone (mul_le_mul_left two (mul_le_mul_right _ hS))))))
+    (maximum_left _ _)) (maximum_right _ _)
 
 /-- **The scheduled stage is above the uniform stage of the mesh `1`.** -/
 theorem table_stage_uniform (M e J N g ρ : PTm n) :
@@ -89,10 +83,10 @@ theorem derivative_cap_positive (q : PTm n) :
     (le_trans (Common.one_le_succ _) (le_add_right _ _))
 
 /-- **The radius of the disk about the pole is at most the scheduled radius.** -/
-theorem disk_le_scheduled_radius (q N : PTm n) : Γ ⊢[PRAAx] le N (scheduledRadius q N) := by
-  have cap := derivative_cap_positive (Γ := Γ) q
-  have step : Γ ⊢[PRAAx] le N (num 16*(PrimeWindowNearOneDerivativeBound.derivativeCap q*N)) := by
-    ipra_le 15 * 𝔞 (PrimeWindowNearOneDerivativeBound.derivativeCap q) * 𝔞 N + sl cap * 𝔞 N
-  exact le_trans step (le_add_right _ _)
+theorem disk_le_scheduled_radius (q N : PTm n) : Γ ⊢[PRAAx] le N (scheduledRadius q N) :=
+  le_trans (by
+    ipra_le 15 * 𝔞 (PrimeWindowNearOneDerivativeBound.derivativeCap q) * 𝔞 N +
+      sl (derivative_cap_positive (Γ := Γ) q) * 𝔞 N)
+    (le_add_right _ _)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerTransferStage

@@ -73,20 +73,18 @@ private theorem scale_one_norm (m : PTm n) : Γ ⊢[PRAAx] normSq (scale m oneCo
 
 /-- **The ceiling weight is within one unit of the root clock of the floor.** -/
 theorem ceil_weight_near (K δ b t : PTm n) :
-    Γ ⊢[PRAAx] distanceBounded (ceilWeight K δ b t) (weight K δ b t) one (unit K) := by
-  let y := rootWeight K δ b t
+    Γ ⊢[PRAAx] distanceBounded (ceilWeight K δ b t) (weight K δ b t) one (unit K) :=
   let D := unit K
   have hD := unit_positive (Γ := Γ) K
-  have diff : Γ ⊢[PRAAx] equal (sub (scale (succ y) oneCode) (scale y oneCode)) oneCode := by
-    apply equal_of_values <;> simp only [re_sub, im_sub, re_scale, im_scale, re_one, im_one]
-    all_goals
-      ipra_simps
-      ring
-  have sq := (GaussianRootAlgebra.normSq_equal diff).eqTrans
-    (ComplexLogarithmRemainder.normSq_one (Γ := Γ))
-  apply (GaussianRationalMetric.bounded_difference_iff _ _ _ _ D one D hD hD
+  (GaussianRationalMetric.bounded_difference_iff _ _ _ _ D one D hD hD
     (ofGaussian_represents _ _ hD) (ofGaussian_represents _ _ hD)).iffMpr
-  exact le_congr (congrMul (.eqRefl _) sq).eqSymm (by ipra_ring) (le_refl ((D*D)*one))
+    (le_congr
+      (congrMul (.eqRefl _)
+        ((GaussianRootAlgebra.normSq_equal (by
+            apply equal_of_values <;> simp only [re_sub, im_sub, re_scale, im_scale, re_one, im_one]
+            all_goals ipra_simps; ring)).eqTrans
+          (ComplexLogarithmRemainder.normSq_one (Γ := Γ)))).eqSymm
+      (by ipra_ring) (le_refl ((D*D)*one)))
 
 /-- **A positive integer factor moved from a bound onto the second factor.** For `m ≥ 1`: from
 `|z| ≤ c·m/D` and `|(m/D')·Q| ≤ A/B` it follows that `|z·Q| ≤ c·A·D'/(D·B)`. -/
@@ -94,7 +92,7 @@ theorem bounded_scale_transfer (z Q c m D D' A B : PTm n) (hm : Γ ⊢[PRAAx] le
     (hD : Γ ⊢[PRAAx] le one D) (hD' : Γ ⊢[PRAAx] le one D') (hB : Γ ⊢[PRAAx] le one B)
     (hz : Γ ⊢[PRAAx] bounded z (c*m) D)
     (hQ : Γ ⊢[PRAAx] bounded (qmul (ofGaussian (scale m oneCode) D') Q) A B) :
-    Γ ⊢[PRAAx] bounded (qmul z Q) (c*A*D') (D*B) := by
+    Γ ⊢[PRAAx] bounded (qmul z Q) (c*A*D') (D*B) :=
   let g := rawGaussian z
   let G := rawDen z
   let q := rawGaussian Q
@@ -103,22 +101,20 @@ theorem bounded_scale_transfer (z Q c m D D' A B : PTm n) (hm : Γ ⊢[PRAAx] le
   have hE := raw_den_positive (Γ := Γ) Q
   have rz := raw_represents (Γ := Γ) z
   have rQ := raw_represents (Γ := Γ) Q
-  have hmm := Common.pos_of_one_le (positive_product m m hm hm)
-  have first := bounded_to_cleared z g G (c*m) D hG hD rz hz
-  have rV := qmul_represents _ _ _ _ _ _ hD' hE (ofGaussian_represents (scale m oneCode) D' hD') rQ
-  have second := bounded_to_cleared _ _ (D'*E) A B (positive_product _ _ hD' hE) hB rV hQ
-  have normV : Γ ⊢[PRAAx] normSq (mul (scale m oneCode) q) ≐ (m*m)*normSq q :=
-    (ComplexLogarithmRemainder.normSq_mul _ _).eqTrans (congrMul (scale_one_norm m) (.eqRefl _))
-  have second' := le_congr (congrMul (.eqRefl (B*B)) normV) (.eqRefl _) second
-  have prod := Common.mul_le_mul first second'
-  have target : Γ ⊢[PRAAx] le (((D*B)*(D*B))*(normSq g*normSq q))
-      (((c*A*D')*(c*A*D'))*((G*E)*(G*E))) := by
-    apply mul_le_cancel_at hmm
-    ipra_le sl prod
-  exact bounded_of_cleared _ _ (G*E) (c*A*D') (D*B) (positive_product _ _ hG hE)
+  have prod := Common.mul_le_mul (bounded_to_cleared z g G (c*m) D hG hD rz hz)
+    (le_congr
+      (congrMul (.eqRefl (B*B))
+        ((ComplexLogarithmRemainder.normSq_mul _ _).eqTrans
+          (congrMul (scale_one_norm m) (.eqRefl _))))
+      (.eqRefl _)
+      (bounded_to_cleared _ _ (D'*E) A B (positive_product _ _ hD' hE) hB
+        (qmul_represents _ _ _ _ _ _ hD' hE (ofGaussian_represents (scale m oneCode) D' hD') rQ)
+        hQ))
+  bounded_of_cleared _ _ (G*E) (c*A*D') (D*B) (positive_product _ _ hG hE)
     (positive_product _ _ hD hB) (qmul_represents _ _ _ _ _ _ hG hE rz rQ)
     (le_congr (congrMul (.eqRefl _) (ComplexLogarithmRemainder.normSq_mul g q)).eqSymm
-      (.eqRefl _) target)
+      (.eqRefl _)
+      (mul_le_cancel_at (Common.pos_of_one_le (positive_product m m hm hm)) (by ipra_le sl prod)))
 
 section Circle
 
@@ -151,21 +147,19 @@ theorem ceil_weight_absorbed (P v K t δ b : PTm n) (hd : Γ ⊢[PRAAx] le one d
     Γ ⊢[PRAAx] bounded
       (qmul (ceilWeight K δ b t) (evaluate (kernelTable p l d (circleCutoff p l d T)) w))
       (kernelCap p l d*one+two*GaussianCoefficientNameBounds.unit K)
-      (GaussianCoefficientNameBounds.unit K) := by
+      (GaussianCoefficientNameBounds.unit K) :=
   let Q := evaluate (kernelTable p l d (circleCutoff p l d T)) w
   have hD := unit_positive (Γ := Γ) K
-  have bQ := kernel_bounded p l d (circleCutoff p l d T) w hd
-    (PrimeWindowTowerKernelCircle.unit_bounded w unit)
-  have floor := tail_factor_absorbed p l d T w P v K t δ b hd unit ht hb hTP hPv hK he hidx hx hz
-    hneg pay
-  have base : Γ ⊢[PRAAx] bounded (qmul Q (weight K δ b t))
-      (two*GaussianCoefficientNameBounds.unit K) (GaussianCoefficientNameBounds.unit K) :=
-    bounded_radius_mono _ _ _ _ _ (le_refl one) hD
-      (le_of_eq_add (d := zero) (by ipra_ring))
-      (bound_congr (qmul_commutative _ _) (.eqRefl _) (.eqRefl _) floor)
-  have near := distance_mul_left_one hD bQ (ceil_weight_near K δ b t)
-  exact bound_congr (qmul_commutative _ _) (.eqRefl _) (.eqRefl _)
-    (norm_from_distance_same hD near base)
+  bound_congr (qmul_commutative _ _) (.eqRefl _) (.eqRefl _)
+    (norm_from_distance_same hD
+      (distance_mul_left_one hD
+        (kernel_bounded p l d (circleCutoff p l d T) w hd
+          (PrimeWindowTowerKernelCircle.unit_bounded w unit))
+        (ceil_weight_near K δ b t))
+      (bounded_radius_mono _ _ _ _ _ (le_refl one) hD (by ipra_le 0)
+        (bound_congr (qmul_commutative _ _) (.eqRefl _) (.eqRefl _)
+          (tail_factor_absorbed p l d T w P v K t δ b hd unit ht hb hTP hPv hK he hidx hx hz
+            hneg pay))))
 
 /-- **A sampled summand beyond the cut times the kernel.** For `1 ≤ t₀ ≤ t`, under the hypotheses
 of `tail_factor_absorbed` at `t₀`:
@@ -201,14 +195,14 @@ theorem summand_beyond_absorbed (P v K t₀ δ b a₀ P' u v' den t : PTm n)
           (kernelCap p l d*one+two*GaussianCoefficientNameBounds.unit K)*
         GaussianCoefficientNameBounds.unit K)
       ((GaussianCoefficientNameBounds.unit K*GaussianCoefficientNameBounds.unit K)*
-        GaussianCoefficientNameBounds.unit K) := by
+        GaussianCoefficientNameBounds.unit K) :=
   have hD := unit_positive (Γ := Γ) K
-  have modulus := weighted_phase_above K P' a₀ δ b u v' den t t₀ hb ht₀ ht hden
-  have ceil := ceil_weight_absorbed p l d T w P v K t₀ δ b hd unit ht₀ hb hTP hPv hK he hidx hx hz
-    hneg pay
-  exact bounded_scale_transfer _ _ (num 3*succ (rootWeight K a₀ b t))
+  bounded_scale_transfer _ _ (num 3*succ (rootWeight K a₀ b t))
     (succ (rootWeight K δ b t₀)) _ _ _ _ (Common.one_le_succ _) (positive_product _ _ hD hD) hD hD
-    (bound_congr (.eqRefl _) (by ipra_ring) (.eqRefl _) modulus) ceil
+    (bound_congr (.eqRefl _) (by ipra_ring) (.eqRefl _)
+      (weighted_phase_above K P' a₀ δ b u v' den t t₀ hb ht₀ ht hden))
+    (ceil_weight_absorbed p l d T w P v K t₀ δ b hd unit ht₀ hb hTP hPv hK he hidx hx hz
+      hneg pay)
 
 end Circle
 
