@@ -34,7 +34,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionInv
 
 open_ipra
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.Analysis.GaussianRationalRightInverseRank (identityCells)
 open SourceCoefficientReductionSearch (searchResult search_result_of_witness search_result_of_certificate)
@@ -42,19 +42,16 @@ open SourceCoefficientReductionBounds (raw_marking_code_bound)
 open TerminalBorderingColumns (columnCount)
 open TerminalDiagramRadix (diagramRadix)
 open TerminalFillingDiagramGrid (markedRowsValid)
-open TerminalFillingMarkingBounds (markingCountBound markingCodeBound)
+open TerminalFillingMarkingBounds (markingCountBound)
 open TerminalFillingMinorAction (selection_in_at)
 open TerminalFillingProductAction
-  (fillingValid dimension height subst_dimension retainedFillingCount subst_retainedFillingCount
-    retained_filling_column compact_rows_in_range)
+  (fillingValid dimension height retainedFillingCount retained_filling_column compact_rows_in_range)
 open TerminalFillingSearchProgram (diagramInverseSearchBound diagramExpansionSearchBound)
 open TerminalIntegralCertificateSearch (boundedCertificate)
 open TerminalIntegralCoefficientCertificate (diagramCertificateBit certificate_reflect)
 open TerminalRowIncreasing (increasingRows increasing_at increasing_word_bit_reflection)
 open TerminalSourceColourCoverage (sourceFibreComplete raw_fibre_coverage_of_complete)
-open TerminalSourceFamilyTable
-  (tableSize profile familyAt columns rowColours columnColours subst_columns subst_rowColours
-    subst_columnColours)
+open TerminalSourceFamilyTable (tableSize profile familyAt columns rowColours columnColours)
 open TerminalSourceRawBranchLayout (tableDiagramShape)
 open TerminalSourceRawFibreCoverage (raw_fibre_marking_valid)
 open TerminalSourceRawFibreMarking (rawFibreMarking)
@@ -78,9 +75,8 @@ def sourceFibreSound (D U S q : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift (columns S)) ⟶
     columnFibreSound (Syn.shift D) (Syn.shift U) (Syn.shift S) (Syn.shift q) (var 0))
 
-ipra_subst columnFibreSound [subst_up_shift', subst_lt, subst_entry, subst_rowColours, subst_columnColours,
-  subst_dimension]
-ipra_subst sourceFibreSound [subst_up_shift', subst_lt, subst_columns, subst_columnFibreSound]
+ipra_subst columnFibreSound [subst_up_shift']
+ipra_subst sourceFibreSound [subst_up_shift']
 
 /-- The bounded validity predicate for the source inputs: the height ordinal is in the table, the
 diagram selections are in range, each diagram column carries the paired labels of its fibre and the
@@ -109,14 +105,13 @@ the count bound. -/
 theorem search_result_of_raw_certificate (D U S r c q : PTm n)
     (valid : Γ ⊢[PRAAx] sourceInputsValid D U S r c q)
     (cert : Γ ⊢[PRAAx] rawCertificate D U S r c q) :
-    Γ ⊢[PRAAx] searchResult D (columnCount (profile S r c)) := by
+    Γ ⊢[PRAAx] searchResult D (columnCount (profile S r c)) :=
   let d := columnCount (profile S r c)
   let F := familyAt S q c
-  have cover := raw_fibre_coverage_of_complete D U S r c q valid.andE₂.andE₂.andE₁
-    valid.andE₂.andE₂.andE₂.andE₁ valid.andE₁
-  exact search_result_of_certificate D d (rawFibreMarking D U F d) (length F)
+  search_result_of_certificate D d (rawFibreMarking D U F d) (length F)
     (raw_marking_code_bound D U F d (le_of_lt cert.andE₁)) cert.andE₁
-    (raw_fibre_marking_valid D U F d cover) cert.andE₂
+    (raw_fibre_marking_valid D U F d (raw_fibre_coverage_of_complete D U S r c q
+      valid.andE₂.andE₂.andE₁ valid.andE₂.andE₂.andE₂.andE₁ valid.andE₁)) cert.andE₂
 
 /-! ## The case without increasing fillings -/
 
@@ -130,38 +125,25 @@ theorem certificate_of_no_rows (D P b d count U Z : PTm n)
     ipra_enter [hi] with [hc]
     exact lt_zero_absurd _ (lt_congr (.eqRefl _) hc hi)
   · unfold coefficientAgreement
-    ipra_enter [hi] with [hR] using [subst_retainedFillingCount]
+    ipra_enter [hi] with [hR]
     exact lt_zero_absurd _ (lt_congr (.eqRefl _) hR hi)
 
 /-- A diagram without increasing fillings: the original marking search succeeds, with the empty
 marking as a witness. No validity hypothesis is needed. -/
 theorem search_result_of_no_fillings (D d : PTm n)
-    (hR : Γ ⊢[PRAAx] retainedFillingCount D d ≐ zero) : Γ ⊢[PRAAx] searchResult D d := by
-  have rows : Γ ⊢[PRAAx] markedRowsValid D zero d zero := by
-    unfold markedRowsValid
-    ipra_enter [hi]
-    exact lt_zero_absurd _ hi
-  exact search_result_of_witness D d zero zero zero zero (Order.lt_succ_of_le (zero_le _))
-    (Order.lt_succ_of_le (zero_le _)) rows (Order.lt_succ_of_le (zero_le _))
-    (Order.lt_succ_of_le (zero_le _)) (certificate_of_no_rows D zero _ d zero zero zero hR (.eqRefl _))
+    (hR : Γ ⊢[PRAAx] retainedFillingCount D d ≐ zero) : Γ ⊢[PRAAx] searchResult D d :=
+  search_result_of_witness D d zero zero zero zero (Order.lt_succ_of_le (zero_le _))
+    (Order.lt_succ_of_le (zero_le _)) (by unfold markedRowsValid; ipra_enter [hi]; exact lt_zero_absurd _ hi)
+    (Order.lt_succ_of_le (zero_le _)) (Order.lt_succ_of_le (zero_le _))
+    (certificate_of_no_rows D zero _ d zero zero zero hR (.eqRefl _))
 
 /-- A strictly increasing word is bounded below by its position. -/
 theorem increasing_entry_ge (P N m : PTm n) (h : Γ ⊢[PRAAx] increasingRows P N)
     (hm : Γ ⊢[PRAAx] lt m N) : Γ ⊢[PRAAx] le m (entry P m) := by
-  ipra_qfind_upto m with (le (var 0) (entry (Syn.shift P) (var 0))) (le_QF _ _) [subst_le, subst_entry]
+  ipra_qfind_upto m with (le (var 0) (entry (Syn.shift P) (var 0)))
   · exact zero_le _
   · ipra_step [ih, hlt] with [h, hm]
     exact lt_of_le_of_lt ih (increasing_at _ _ h (Order.lt_succ_of_le (le_refl _)) (lt_of_le_of_lt hlt hm))
-
-private theorem tall_column_absurd (D d k : PTm n) (φ : Fm PTm n) (hv : Γ ⊢[PRAAx] fillingValid D d)
-    (hk : Γ ⊢[PRAAx] lt k d)
-    (tall : Γ ⊢[PRAAx] lt (dimension (entry D k)) (height (entry D k)))
-    (hi : Γ ⊢[PRAAx] lt zero (retainedFillingCount D d)) : Γ ⊢[PRAAx] φ := by
-  have col := retained_filling_column D d zero k hi hk
-  have inc := (increasing_word_bit_reflection _ _ _).andE₁.impE col.andE₂
-  have range := compact_rows_in_range D d zero k hv hk
-  have lower := increasing_entry_ge _ _ _ inc tall
-  exact lt_irrefl _ _ (lt_of_le_of_lt lower (selection_in_at range tall))
 
 /-- A valid diagram with a column taller than its dimension has no increasing filling. -/
 theorem no_fillings_of_tall_column (D d k : PTm n) (hv : Γ ⊢[PRAAx] fillingValid D d)
@@ -169,8 +151,11 @@ theorem no_fillings_of_tall_column (D d k : PTm n) (hv : Γ ⊢[PRAAx] fillingVa
     (tall : Γ ⊢[PRAAx] lt (dimension (entry D k)) (height (entry D k))) :
     Γ ⊢[PRAAx] retainedFillingCount D d ≐ zero :=
   .orE (zero_or_succ (retainedFillingCount D d)) Prf.hyp0
-    (tall_column_absurd D d k _ hv.wk hk.wk tall.wk
-      (lt_congr (.eqRefl _) Prf.hyp0.eqSymm (Order.lt_succ_of_le (zero_le _))))
+    (let col := retained_filling_column D d zero k
+       (lt_congr (.eqRefl _) Prf.hyp0.eqSymm (Order.lt_succ_of_le (zero_le _))) hk.wk
+     lt_irrefl _ _ (lt_of_le_of_lt
+       (increasing_entry_ge _ _ _ ((increasing_word_bit_reflection _ _ _).andE₁.impE col.andE₂) tall.wk)
+       (selection_in_at (compact_rows_in_range D d zero k hv.wk hk.wk) tall.wk)))
 
 /-- A valid diagram with a column taller than its dimension: the original marking search succeeds,
 with the empty marking. -/
