@@ -27,13 +27,12 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionPivotLayout
 
 open_ipra
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open TerminalBorderingColumns
-  (columnCount subst_columnCount heightAt subst_heightAt shorterHeight subst_shorterHeight)
-open TerminalBorderingSelectedLabel (pairedPrefix subst_pairedPrefix paired_prefix_at)
-open TerminalFillingSourceRowProjection (factorLayout subst_factorLayout)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open TerminalBorderingColumns (columnCount heightAt shorterHeight)
+open TerminalBorderingSelectedLabel (pairedPrefix paired_prefix_at)
+open TerminalFillingSourceRowProjection (factorLayout)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -47,8 +46,8 @@ def rowLabelsBelowAt (V m N a : PTm n) : Fm PTm n :=
 def rowLabelsBelow (V m N : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift m) ⟶ rowLabelsBelowAt (Syn.shift V) (Syn.shift m) (Syn.shift N) (var 0))
 
-ipra_subst rowLabelsBelowAt [subst_up_shift', subst_lt, subst_pairT, subst_entry]
-ipra_subst rowLabelsBelow [subst_up_shift', subst_lt, subst_rowLabelsBelowAt]
+ipra_subst rowLabelsBelowAt [subst_up_shift']
+ipra_subst rowLabelsBelow [subst_up_shift']
 
 theorem row_labels_below_at (V m N a k : PTm n) (h : Γ ⊢[PRAAx] rowLabelsBelow V m N)
     (ha : Γ ⊢[PRAAx] lt a m) (hk : Γ ⊢[PRAAx] lt k m) : Γ ⊢[PRAAx] lt (pairT (entry V a) k) N := by
@@ -71,9 +70,9 @@ def columnLabelRange (F N j : PTm n) : Fm PTm n :=
 def columnsLabelRange (F d N : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift d) ⟶ columnLabelRange (Syn.shift F) (Syn.shift N) (var 0))
 
-ipra_subst columnLabelRangeAt [subst_up_shift', subst_lt, subst_cell, subst_entry, subst_fstT, subst_sndT]
-ipra_subst columnLabelRange [subst_up_shift', subst_lt, subst_entry, subst_sndT, subst_columnLabelRangeAt]
-ipra_subst columnsLabelRange [subst_up_shift', subst_lt, subst_columnLabelRange]
+ipra_subst columnLabelRangeAt [subst_up_shift']
+ipra_subst columnLabelRange [subst_up_shift']
+ipra_subst columnsLabelRange [subst_up_shift']
 
 theorem columns_label_range_at (F d N j a k : PTm n) (h : Γ ⊢[PRAAx] columnsLabelRange F d N)
     (hj : Γ ⊢[PRAAx] lt j d) (ha : Γ ⊢[PRAAx] lt a (sndT (entry F j)))
@@ -97,13 +96,12 @@ def borderLayout (A A' R p w u N : PTm n) : Fm PTm n :=
     borderColumn (Syn.shift A) (Syn.shift A') (Syn.shift R) (Syn.shift p) (Syn.shift w) (Syn.shift u)
       (Syn.shift N) (var 0))
 
-ipra_subst borderColumn [subst_factorLayout, subst_entry, subst_sndT, subst_fstT, subst_shorterHeight,
-  subst_pairedPrefix, subst_rowLabelsBelow, subst_heightAt]
-ipra_subst borderLayout [subst_up_shift', subst_lt, subst_columnCount, subst_borderColumn]
+ipra_subst borderColumn
+ipra_subst borderLayout [subst_up_shift']
 
 theorem border_column_at (A A' R p w u N j : PTm n) (h : Γ ⊢[PRAAx] borderLayout A A' R p w u N)
     (hj : Γ ⊢[PRAAx] lt j (columnCount p)) : Γ ⊢[PRAAx] borderColumn A A' R p w u N j := by
-  ipra_elim h at j with [hj] using [borderLayout, subst_columnCount]
+  ipra_elim h at j with [hj] using [borderLayout]
 
 /-- The height of a parent column in border layout is the height of the profile. -/
 theorem border_parent_height (A A' R p w u N j : PTm n) (col : Γ ⊢[PRAAx] borderColumn A A' R p w u N j) :
@@ -121,12 +119,10 @@ theorem border_columns_label_range (A A' R p w u N d : PTm n)
     (h : Γ ⊢[PRAAx] borderLayout A A' R p w u N) (hd : Γ ⊢[PRAAx] le d (columnCount p)) :
     Γ ⊢[PRAAx] columnsLabelRange A d N := by
   unfold columnsLabelRange columnLabelRange columnLabelRangeAt
-  ipra_enter [hj, ha, hk] with [h, hd] using [subst_borderLayout, subst_columnCount, subst_entry, subst_sndT,
-    subst_fstT, subst_cell]
+  ipra_enter [hj, ha, hk] with [h, hd]
   have col := border_column_at _ _ _ _ _ _ _ (var 2) h (lt_of_lt_of_le hj hd)
   have height := border_parent_height _ _ _ _ _ _ _ _ col
-  have ha' := lt_congr (.eqRefl _) height ha
-  have hk' := lt_congr (.eqRefl _) height hk
+  have ha' := lt_congr (.eqRefl _) height ha; have hk' := lt_congr (.eqRefl _) height hk
   exact lt_congr (paired_prefix_at _ _ _ (var 1) (var 0) (border_parent_paired _ _ _ _ _ _ _ _ col) ha' hk').eqSymm
     (.eqRefl _) (row_labels_below_at _ _ _ (var 1) (var 0) col.andE₂.andE₂.andE₂ ha' hk')
 
