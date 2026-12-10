@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedMarkedGeometryDefs
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Bounds.RetainedNonprincipalReportRightBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHorizontalReportFoldBound
 
@@ -10,6 +11,7 @@ set_option maxHeartbeats 1100000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedNonprincipalReportResidue
 
 open_ipra
+open RetainedMarkedGeometryDefs (markedDenominator markedLeft markedHeight)
 open LeanProofs.IPRA.Analysis
 open CharacterMachinPhaseAlgebra (twiceImaginary)
 open CharacterPiObservation (piSample)
@@ -74,16 +76,9 @@ theorem right_distance_to_residue_at_report_scales (k n₀ y q ordinal H D : PTm
     let J := reportJT q y
     let s := reportSplitStage q J (reportLT n₀)
     let R := nonprincipalRoots q ordinal J s
-    let N := reportLeftDivisions R J y h
-    let M := reportHeightDivisions R
-    let lo := computedBinTable J R false
-    let hi := computedBinTable J R true
-    let a := RetainedLeftMarkAggregate.findMark (reportScoreBody mask chargeBody)
-      (reportScoreData J h R N chargeDenominator q hi lo) J R N (reportBudget chargeBody J h R q)
-    let b := findMark q J R (radiusMark J R true) (radiusMark J R false)
-    let S := meshDenominator N M
-    let L := leftNumerator N M a
-    let U := heightNumerator J N M b
+    let S := markedDenominator R J y h
+    let L := markedLeft q J y h R
+    let U := markedHeight q J y h R
     let B := binaryLength (y+h)
     let C := capOfRoots y h J S U R
     let V := precisionDenominator R D
@@ -97,7 +92,11 @@ theorem right_distance_to_residue_at_report_scales (k n₀ y q ordinal H D : PTm
     Γ ⊢[PRAAx] distanceBounded (quotientSample K y h q ordinal J s (A*S) H (A*U))
       (qmul (residues K y h q ordinal J s (A*S) (A*L) (A*U)) (qmul twiceImaginary (piSample t)))
       ((one*E+F*D)*num 8+num 6*(D*E)) ((D*E)*num 8) := by
-  intro h J s R N M lo hi a b S L U B C V p A K t W E F
+  intro h J s R S L U B C V p A K t W E F
+  let N := reportLeftDivisions R J y h
+  let a := RetainedLeftMarkAggregate.findMark (reportScoreBody mask chargeBody)
+    (reportScoreData J h R N chargeDenominator q (computedBinTable J R true) (computedBinTable J R false))
+    J R N (reportBudget chargeBody J h R q)
   let G := safetyDenominator R
   let X := qsub (horizontalSample K y h q ordinal J s (A*S) (A*L) zero (A*U))
     (horizontalSample K y h q ordinal J s (A*S) (A*L) (A*U) zero)

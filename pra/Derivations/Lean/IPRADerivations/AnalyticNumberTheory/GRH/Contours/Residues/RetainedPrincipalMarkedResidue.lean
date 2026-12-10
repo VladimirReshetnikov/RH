@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedMarkedGeometryDefs
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftExteriorFold850
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.RetainedSelectedSignedRectangleClock
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedReportHarmonicBudget
@@ -12,6 +13,7 @@ set_option maxHeartbeats 820000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedPrincipalMarkedResidue
 
 open_ipra
+open RetainedMarkedGeometryDefs (markedDenominator markedLeft markedHeight)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
@@ -111,16 +113,9 @@ theorem principal_marked_residue_at_report_clock (p r n₀ y q : PTm n)
     let J := reportJT q y
     let T := reportLT n₀
     let R := principalRoots q J T
-    let N := reportLeftDivisions R J y h
-    let M := reportHeightDivisions R
-    let lo := computedBinTable J R false
-    let hi := computedBinTable J R true
-    let a := RetainedLeftMarkAggregate.findMark (reportScoreBody mask chargeBody)
-      (reportScoreData J h R N chargeDenominator q hi lo) J R N (reportBudget chargeBody J h R q)
-    let b := findMark q J R (radiusMark J R true) (radiusMark J R false)
-    let S := meshDenominator N M
-    let X := leftNumerator N M a
-    let U := heightNumerator J N M b
+    let S := markedDenominator R J y h
+    let X := markedLeft q J y h R
+    let U := markedHeight q J y h R
     let s (x : PTm n) := Syn.shift x
     let i : PTm (n+1) := var 0
     let z := entry (s R) i
@@ -128,7 +123,7 @@ theorem principal_marked_residue_at_report_clock (p r n₀ y q : PTm n)
     (Γ ⊢[PRAAx] .all (lt i (length (s R)) ⟶ (hit ⟶ realCut (s J) (s T) z))) →
     (Γ ⊢[PRAAx] le (paidPrecisionAt (num 8) r q J y h h R) p) →
     (Γ ⊢[PRAAx] nativeRootNorm (residueFold p y h J S X U R) y T) := by
-  intro h J T R N M lo hi a b S X U s i z hit cut paid
+  intro h J T R S X U s i z hit cut paid
   have clock := report_length_paid (Γ := Γ) n₀ hn
   have geometry := principal_marked_geometry q J T y h hq clock
   exact principal_residue_at_report_clock p r n₀ y q J T S X U hn hy hyn hq hqn clock
@@ -160,16 +155,9 @@ theorem principal_marked_residue_at_later_clock (D n₀ y q H K : PTm n)
     let J := reportJT q y
     let T := reportLT n₀
     let R := principalRoots q J T
-    let N := reportLeftDivisions R J y h
-    let M := reportHeightDivisions R
-    let lo := computedBinTable J R false
-    let hi := computedBinTable J R true
-    let a := RetainedLeftMarkAggregate.findMark (reportScoreBody mask chargeBody)
-      (reportScoreData J h R N chargeDenominator q hi lo) J R N (reportBudget chargeBody J h R q)
-    let b := findMark q J R (radiusMark J R true) (radiusMark J R false)
-    let S := meshDenominator N M
-    let X := leftNumerator N M a
-    let U := heightNumerator J N M b
+    let S := markedDenominator R J y h
+    let X := markedLeft q J y h R
+    let U := markedHeight q J y h R
     let P := appendPoint R (pole J)
     let C := capOfRoots y h J S U P
     let D' := residueReportDenominator D n₀ y q
@@ -183,7 +171,7 @@ theorem principal_marked_residue_at_later_clock (D n₀ y q H K : PTm n)
     (Γ ⊢[PRAAx] le K₀ K) →
     (Γ ⊢[PRAAx] .all (lt i (length (s R)) ⟶ (hit ⟶ realCut (s J) (s T) z))) →
     (Γ ⊢[PRAAx] nativeRootNorm (residueFold K y h J S X U R) y T) := by
-  intro h J T R N M lo hi a b S X U P C D' V p K₀ s i z hit hK cut
+  intro h J T R S X U P C D' V p K₀ s i z hit hK cut
   have hV : Γ ⊢[PRAAx] le D' V :=
     le_trans (le_congr (one_mul D') (.eqRefl _) (mul_le_mul_right D'
       (positive_product _ _ (le_trans Common.one_le_two (le_add_left _ _)) Common.one_le_two))) (le_succ_self _)
@@ -208,16 +196,9 @@ theorem principal_marked_residue_at_common_clock (D n₀ y q H : PTm n)
     let J := reportJT q y
     let T := reportLT n₀
     let R := principalRoots q J T
-    let N := reportLeftDivisions R J y h
-    let M := reportHeightDivisions R
-    let lo := computedBinTable J R false
-    let hi := computedBinTable J R true
-    let a := RetainedLeftMarkAggregate.findMark (reportScoreBody mask chargeBody)
-      (reportScoreData J h R N chargeDenominator q hi lo) J R N (reportBudget chargeBody J h R q)
-    let b := findMark q J R (radiusMark J R true) (radiusMark J R false)
-    let S := meshDenominator N M
-    let X := leftNumerator N M a
-    let U := heightNumerator J N M b
+    let S := markedDenominator R J y h
+    let X := markedLeft q J y h R
+    let U := markedHeight q J y h R
     let P := appendPoint R (pole J)
     let C := capOfRoots y h J S U P
     let D' := residueReportDenominator D n₀ y q
@@ -230,7 +211,7 @@ theorem principal_marked_residue_at_common_clock (D n₀ y q H : PTm n)
     let hit := crossingBit (s J) (s S) (s X) (s U) z ≐ one
     (Γ ⊢[PRAAx] .all (lt i (length (s R)) ⟶ (hit ⟶ realCut (s J) (s T) z))) →
     (Γ ⊢[PRAAx] nativeRootNorm (residueFold K y h J S X U R) y T) := by
-  intro h J T R N M lo hi a b S X U P C D' V p K s i z hit cut
+  intro h J T R S X U P C D' V p K s i z hit cut
   exact principal_marked_residue_at_later_clock D n₀ y q H K hn hy hyn hq hqn (le_refl _) cut
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedPrincipalMarkedResidue

@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedMarkedGeometryDefs
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedPrincipalMarkedResidue
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalGridCertificate
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Right.RetainedRightCrossingSeparation
@@ -13,6 +14,7 @@ set_option maxHeartbeats 500000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedPrincipalMarkedCut
 
 open_ipra
+open RetainedMarkedGeometryDefs (markedDenominator markedLeft markedHeight)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
@@ -461,22 +463,15 @@ theorem principal_marked_cut_of_certificate (n₀ y q : PTm n)
     let J := reportJT q y
     let T := reportLT n₀
     let R := principalRoots q J T
-    let N := reportLeftDivisions R J y h
-    let M := reportHeightDivisions R
-    let lo := computedBinTable J R false
-    let hi := computedBinTable J R true
-    let a := RetainedLeftMarkAggregate.findMark (reportScoreBody mask chargeBody)
-      (reportScoreData J h R N chargeDenominator q hi lo) J R N (reportBudget chargeBody J h R q)
-    let b := findMark q J R (radiusMark J R true) (radiusMark J R false)
-    let S := meshDenominator N M
-    let X := leftNumerator N M a
-    let U := heightNumerator J N M b
+    let S := markedDenominator R J y h
+    let X := markedLeft q J y h R
+    let U := markedHeight q J y h R
     let s (x : PTm n) := Syn.shift x
     let i : PTm (n+1) := var 0
     let z := entry (s R) i
     let hit := crossingBit (s J) (s S) (s X) (s U) z ≐ one
     Γ ⊢[PRAAx] .all (lt i (length (s R)) ⟶ (hit ⟶ realCut (s J) (s T) z)) := by
-  intro h J T R N M lo hi a b S X U s i z hit
+  intro h J T R S X U s i z hit
   have clock := report_length_paid (Γ := Γ) n₀ hn
   have geometry := RetainedPrincipalMarkedResidue.principal_marked_geometry q J T y h hq clock
   refine .allI (.impI (.impI ?_))

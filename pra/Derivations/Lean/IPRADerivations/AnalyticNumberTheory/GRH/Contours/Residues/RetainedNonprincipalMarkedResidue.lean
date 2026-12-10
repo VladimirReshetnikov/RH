@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedMarkedGeometryDefs
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedNonprincipalGridTransport
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedNonprincipalCrossedRootCharge
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedReportHarmonicBudget
@@ -12,6 +13,7 @@ set_option maxHeartbeats 620000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedNonprincipalMarkedResidue
 
 open_ipra
+open RetainedMarkedGeometryDefs (markedDenominator markedLeft markedHeight)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
@@ -69,19 +71,12 @@ theorem marked_residue_at_paid_clock (p t n₀ y q ordinal : PTm n)
     let L := reportLT n₀
     let k := reportSplitStage q J L
     let R := nonprincipalRoots q ordinal J k
-    let N := reportLeftDivisions R J y h
-    let M := reportHeightDivisions R
-    let lo := computedBinTable J R false
-    let hi := computedBinTable J R true
-    let a := RetainedLeftMarkAggregate.findMark (reportScoreBody mask chargeBody)
-      (reportScoreData J h R N chargeDenominator q hi lo) J R N (reportBudget chargeBody J h R q)
-    let b := findMark q J R (radiusMark J R true) (radiusMark J R false)
-    let S := meshDenominator N M
-    let X := leftNumerator N M a
-    let U := heightNumerator J N M b
+    let S := markedDenominator R J y h
+    let X := markedLeft q J y h R
+    let U := markedHeight q J y h R
     (Γ ⊢[PRAAx] le (paidPrecisionAt (num 8) t q J y h h R) p) →
     (Γ ⊢[PRAAx] nativeRootNorm (residueFold p y h J S X U R) y L) := by
-  intro h J L k R N M lo hi a b S X U hp
+  intro h J L k R S X U hp
   have hk := report_split_stage_paid q J L hq (strictBinaryLength_positive (two*n₀))
   have geom := marked_geometry q ordinal J k y h hq ho hk
   have int := geom.andE₂.andE₂.andE₂
@@ -131,23 +126,16 @@ theorem marked_residue_at_refined_clock (D n₀ y q ordinal H A K : PTm n)
     let L := reportLT n₀
     let k := reportSplitStage q J L
     let R := nonprincipalRoots q ordinal J k
-    let N := reportLeftDivisions R J y h
-    let M := reportHeightDivisions R
-    let lo := computedBinTable J R false
-    let hi := computedBinTable J R true
-    let a := RetainedLeftMarkAggregate.findMark (reportScoreBody mask chargeBody)
-      (reportScoreData J h R N chargeDenominator q hi lo) J R N (reportBudget chargeBody J h R q)
-    let b := findMark q J R (radiusMark J R true) (radiusMark J R false)
-    let S := meshDenominator N M
-    let X := leftNumerator N M a
-    let U := heightNumerator J N M b
+    let S := markedDenominator R J y h
+    let X := markedLeft q J y h R
+    let U := markedHeight q J y h R
     let D' := residueReportDenominator D n₀ y q ordinal
     let C := capOfRoots y h J S U R
     let V := precisionDenominator R D'
     let p := kernelPrecision C y h (safetyDenominator R+commonDenominator R) H V
     (Γ ⊢[PRAAx] le p K) →
     (Γ ⊢[PRAAx] nativeRootNorm (residues K y h q ordinal J k (A*S) (A*X) (A*U)) y L) := by
-  intro h J L k R N M lo hi a b S X U D' C V p hK
+  intro h J L k R S X U D' C V p hK
   have scale := residue_fold_scale K y h J S X U R A hA
   refine native_norm_congr scale.eqSymm ?_
   refine (zero_or_succ (length R)).orE ?_ ?_
@@ -195,16 +183,9 @@ theorem marked_residue_at_common_clock (D n₀ y q ordinal H : PTm n)
     let L := reportLT n₀
     let k := reportSplitStage q J L
     let R := nonprincipalRoots q ordinal J k
-    let N := reportLeftDivisions R J y h
-    let M := reportHeightDivisions R
-    let lo := computedBinTable J R false
-    let hi := computedBinTable J R true
-    let a := RetainedLeftMarkAggregate.findMark (reportScoreBody mask chargeBody)
-      (reportScoreData J h R N chargeDenominator q hi lo) J R N (reportBudget chargeBody J h R q)
-    let b := findMark q J R (radiusMark J R true) (radiusMark J R false)
-    let S := meshDenominator N M
-    let X := leftNumerator N M a
-    let U := heightNumerator J N M b
+    let S := markedDenominator R J y h
+    let X := markedLeft q J y h R
+    let U := markedHeight q J y h R
     let D' := residueReportDenominator D n₀ y q ordinal
     let B := binaryLength (y+h)
     let C := capOfRoots y h J S U R
@@ -213,7 +194,7 @@ theorem marked_residue_at_common_clock (D n₀ y q ordinal H : PTm n)
     let A := scaleFactor C p B H J y h V R
     let K := sampleClock C p B H J y h V R S
     Γ ⊢[PRAAx] nativeRootNorm (residues K y h q ordinal J k (A*S) (A*X) (A*U)) y L := by
-  intro h J L k R N M lo hi a b S X U D' B C V p A K
+  intro h J L k R S X U D' B C V p A K
   have hA := scale_factor_positive (Γ := Γ) C p B H J y h V R
   exact marked_residue_at_refined_clock D n₀ y q ordinal H A K hn hy hyn hq hqn ho hA hcert
     (kernel_precision_le_sample_clock C y h (safetyDenominator R+commonDenominator R) H V B J R S)

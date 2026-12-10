@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedMarkedGeometryDefs
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Bounds.RetainedNonprincipalReportResidue
 import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Schedule.RetainedPerronTurnNormalization
 
@@ -9,6 +10,7 @@ set_option maxHeartbeats 780000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedNonprincipalReportNormalization
 
 open_ipra
+open RetainedMarkedGeometryDefs (markedDenominator markedLeft markedHeight)
 open LeanProofs.IPRA.Analysis
 open CharacterMachinPhaseAlgebra (full_turn_phase_literal)
 open CountedDiskPrincipalSplitChart (reportSplitStage)
@@ -56,16 +58,9 @@ theorem normalized_right_distance_to_residue_at_report_scales (k n₀ y q ordina
     let J := reportJT q y
     let s := reportSplitStage q J (reportLT n₀)
     let R := nonprincipalRoots q ordinal J s
-    let N := reportLeftDivisions R J y h
-    let M := reportHeightDivisions R
-    let lo := computedBinTable J R false
-    let hi := computedBinTable J R true
-    let a := RetainedLeftMarkAggregate.findMark (reportScoreBody mask chargeBody)
-      (reportScoreData J h R N chargeDenominator q hi lo) J R N (reportBudget chargeBody J h R q)
-    let b := findMark q J R (radiusMark J R true) (radiusMark J R false)
-    let S := meshDenominator N M
-    let L := leftNumerator N M a
-    let U := heightNumerator J N M b
+    let S := markedDenominator R J y h
+    let L := markedLeft q J y h R
+    let U := markedHeight q J y h R
     let B := binaryLength (y+h)
     let C := capOfRoots y h J S U R
     let V := precisionDenominator R D
@@ -79,7 +74,7 @@ theorem normalized_right_distance_to_residue_at_report_scales (k n₀ y q ordina
     Γ ⊢[PRAAx] distanceBounded (normalizeContour t z (quotientSample K y h q ordinal J s (A*S) H (A*U)))
       (qnegative (residues K y h q ordinal J s (A*S) (A*L) (A*U)))
       ((one*E+F*D)*num 8+num 6*(D*E)) (num 6*((D*E)*num 8)) := by
-  intro h J s R N M lo hi a b S L U B C V p A K t W E F
+  intro h J s R S L U B C V p A K t W E F
   have hE : Γ ⊢[PRAAx] le one E := positive_product _ _ (Common.one_le_succ (num 15))
     (positive_product _ _ (unit_positive k) (weight_denominator_positive J))
   have den := positive_product _ _ (positive_product _ _ hD hE) (Common.one_le_succ (num 7))

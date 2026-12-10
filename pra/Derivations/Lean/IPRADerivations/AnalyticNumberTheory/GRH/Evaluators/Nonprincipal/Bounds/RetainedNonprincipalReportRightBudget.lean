@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedMarkedGeometryDefs
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Bounds.RetainedNonprincipalRightAverage
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftReportQuotientBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftReportSamplerClock
@@ -11,6 +12,7 @@ set_option maxHeartbeats 640000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedNonprincipalReportRightBudget
 
 open_ipra
+open RetainedMarkedGeometryDefs (markedDenominator markedLeft markedHeight)
 open LeanProofs.IPRA.Analysis
 open CharacterMachinPhaseAlgebra (twiceImaginary)
 open CharacterPiObservation (piSample)
@@ -87,16 +89,9 @@ theorem right_distance_at_report_scales (k n₀ y q ordinal H D : PTm n)
     let J := reportJT q y
     let s := reportSplitStage q J (reportLT n₀)
     let R := nonprincipalRoots q ordinal J s
-    let N := reportLeftDivisions R J y h
-    let M := reportHeightDivisions R
-    let lo := computedBinTable J R false
-    let hi := computedBinTable J R true
-    let a := RetainedLeftMarkAggregate.findMark (reportScoreBody mask chargeBody)
-      (reportScoreData J h R N chargeDenominator q hi lo) J R N (reportBudget chargeBody J h R q)
-    let b := findMark q J R (radiusMark J R true) (radiusMark J R false)
-    let S := meshDenominator N M
-    let L := leftNumerator N M a
-    let U := heightNumerator J N M b
+    let S := markedDenominator R J y h
+    let L := markedLeft q J y h R
+    let U := markedHeight q J y h R
     let B := binaryLength (y+h)
     let C := capOfRoots y h J S U R
     let V := precisionDenominator R D
@@ -109,7 +104,8 @@ theorem right_distance_at_report_scales (k n₀ y q ordinal H D : PTm n)
     let F := ceilingNumerator k y*(num 2301*(W+W))
     Γ ⊢[PRAAx] distanceBounded (quotientSample K y h q ordinal J s (A*S) H (A*U))
       (residueHorizontalTarget t K y h q ordinal J s (A*S) (A*L) (A*U)) (one*E+F*D) (D*E) := by
-  intro h J s R N M lo hi a b S L U B C V p A K t W E F
+  intro h J s R S L U B C V p A K t W E F
+  let b := findMark q J R (radiusMark J R true) (radiusMark J R false)
   have hy₃ : Γ ⊢[PRAAx] le (num 3) y :=
     le_trans (le_of_eq_add (d := num 97) (by ipra_ring)) hy
   have hy₁ := le_trans (Common.one_le_succ (num 2)) hy₃

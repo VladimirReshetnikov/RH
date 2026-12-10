@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedMarkedGeometryDefs
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Bounds.NonprincipalReportGridAcceptance
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftReportQuotientBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.RetainedTaylorSplitValueError
@@ -16,6 +17,7 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedNonprincipalMarkedCut
 
 open_ipra
+open RetainedMarkedGeometryDefs (markedDenominator markedLeft markedHeight)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
@@ -345,16 +347,9 @@ theorem marked_cut_of_certificate_and_transport (n₀ y q ordinal : PTm n)
     let L := reportLT n₀
     let k := reportSplitStage q J L
     let R := nonprincipalRoots q ordinal J k
-    let N := reportLeftDivisions R J y h
-    let M := reportHeightDivisions R
-    let lo := computedBinTable J R false
-    let hi := computedBinTable J R true
-    let a := RetainedLeftMarkAggregate.findMark (reportScoreBody mask chargeBody)
-      (reportScoreData J h R N chargeDenominator q hi lo) J R N (reportBudget chargeBody J h R q)
-    let b := findMark q J R (radiusMark J R true) (radiusMark J R false)
-    let S := meshDenominator N M
-    let X := leftNumerator N M a
-    let U := heightNumerator J N M b
+    let S := markedDenominator R J y h
+    let X := markedLeft q J y h R
+    let U := markedHeight q J y h R
     let s (x : PTm n) := Syn.shift x
     let i : PTm (n+1) := var 0
     let r := entry (s R) i
@@ -371,7 +366,7 @@ theorem marked_cut_of_certificate_and_transport (n₀ y q ordinal : PTm n)
     (Γ ⊢[PRAAx] .all (lt i (length (s R)) ⟶ hit ⟶ bad ⟶
       distanceBounded (evaluate P w) (evaluate P r) one (two*D))) →
     (Γ ⊢[PRAAx] .all (lt i (length (s R)) ⟶ hit ⟶ realCut (s J) (s L) r)) := by
-  intro h J L k R N M lo hi a b S X U s i r hit A P H D V col row w bad transport
+  intro h J L k R S X U s i r hit A P H D V col row w bad transport
   have geom := marked_geometry q ordinal J k y h hq ho
     (report_split_stage_paid q J L hq (strictBinaryLength_positive (two*n₀)))
   refine marked_cut_of_geometry n₀ y q ordinal S X U hq ho hcert geom fun _ _ _ _ _ _ _ cross _ failed => ?_
