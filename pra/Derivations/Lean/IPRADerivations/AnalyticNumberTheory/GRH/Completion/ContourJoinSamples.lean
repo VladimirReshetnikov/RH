@@ -48,10 +48,7 @@ def samplesEqual (f f' : PR 3) (a b u a' b' u' m : PTm n) : Fm PTm n :=
 theorem samples_equal_at (f f' : PR 3) (a b u a' b' u' m j : PTm n)
     (h : Γ ⊢[PRAAx] samplesEqual f f' a b u a' b' u' m) (hj : Γ ⊢[PRAAx] lt j m) :
     Γ ⊢[PRAAx] ap3 f (a+j) b u ≐ ap3 f' (a'+j) b' u' := by
-  have rule : Γ ⊢[PRAAx] lt j m ⟶ ap3 f (a+j) b u ≐ ap3 f' (a'+j) b' u' := by
-    simpa only [Fm.subst_imp, Fm.subst_eq, subst_lt, subst_ap3, PTm.subst_add, Syn.subst_var,
-      Syn.inst_zero, Syn.subst_inst_shift] using h.allE j
-  exact .impE rule hj
+  ipra_elim h at j with [hj] using [PTm.subst_add]
 
 /-- Side sums of rows with equal samples at the nodes are equal. -/
 theorem segment_samples_congr (f f' : PR 3) (a b u a' b' u' m : PTm n)
@@ -59,14 +56,9 @@ theorem segment_samples_congr (f f' : PR 3) (a b u a' b' u' m : PTm n)
     Γ ⊢[PRAAx] segment f a b u m ≐ segment f' a' b' u' m := by
   refine GaussianRationalFiniteSum.sum_congr_bounded (segmentBody f) (segmentBody f') m
     (segmentData a b u) (segmentData a' b' u') (.allI (.impI ?_))
-  let s (z : PTm n) := Syn.shift z
-  let j : PTm (n+1) := var 0
-  let Δ := lt j (s m) :: Γ.map Fm.shift
-  have h' : Δ ⊢[PRAAx] ap3 f (s a+j) (s b) (s u) ≐ ap3 f' (s a'+j) (s b') (s u') :=
-    .impE h.allOpen.wk Prf.hyp0
-  simpa only [s, j, Δ, Syn.shift, subst_segmentData] using
-    (segment_at (Γ := Δ) f (s a) (s b) (s u) j).eqTrans
-      (h'.eqTrans (segment_at (Γ := Δ) f' (s a') (s b') (s u') j).eqSymm)
+  simpa only [Syn.shift, subst_segmentData] using
+    (segment_at f _ _ _ (var 0)).eqTrans
+      ((Prf.impE h.allOpen.wk Prf.hyp0).eqTrans (segment_at f' _ _ _ (var 0)).eqSymm)
 
 /-- Rectangle sums of rows with equal samples at the nodes of the four sides are equal. The two
 rectangles may have different corners and the rows different data. -/

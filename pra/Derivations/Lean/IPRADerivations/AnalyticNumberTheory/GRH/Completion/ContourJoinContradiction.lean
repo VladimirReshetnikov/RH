@@ -63,12 +63,10 @@ theorem target_bounded (f g f' g' : PR 3) (x y u u' w h target e₁ e₂ ε D δ
     (right : Γ ⊢[PRAAx] nodesAgree g g' y (x+w) u u' h ε D)
     (left : Γ ⊢[PRAAx] nodesAgree g g' y x u u' h ε D)
     (perimeter : Γ ⊢[PRAAx] le ((ε*(two*(w+h)))*T) (δ*D)) :
-    Γ ⊢[PRAAx] bounded target (e₁+δ+e₂) T := by
-  have agree := distance_radius_mono _ _ _ _ _ _ hD hT perimeter
-    (rectangle_agreement f g f' g' x y u u' w h ε D hD bottom top right left)
-  have d₁ := distance_symmetric _ _ _ _ hT model
-  have d₂ := distance_triangle_same _ _ _ _ _ _ hT d₁ agree
-  exact norm_from_distance_same hT d₂ window
+    Γ ⊢[PRAAx] bounded target (e₁+δ+e₂) T :=
+  norm_from_distance_same hT (distance_triangle_same _ _ _ _ _ _ hT
+    (distance_symmetric _ _ _ _ hT model) (distance_radius_mono _ _ _ _ _ _ hD hT perimeter
+      (rectangle_agreement f g f' g' x y u u' w h ε D hD bottom top right left))) window
 
 /-- **The pole contradiction for two lists of roots.** The difference row of the two lists winds
 `crossingCount Ru − crossingCount Rt ≠ 0` times; a window row with a small rectangle sum that
@@ -106,15 +104,12 @@ theorem two_list_contradiction (J S L U Rheight Ru Rt F H Q N t z T : PTm n) (f'
     (perimeter : Γ ⊢[PRAAx] le
       ((ε*(two*(widthOn (jointMesh F Ru Rt) S L+heightOn (jointMesh F Ru Rt) U)))*T) (δ*D))
     (budget : Γ ⊢[PRAAx] lt (num 5*length Ru+num 5*length Rt+δ+e₂) (num 6*T)) :
-    Γ ⊢[PRAAx] φ := by
-  have model := rectangle_two_list_count J S L U Rheight Ru Rt F H Q N t z T hS hL hU hF hT offU offT
-    capsU capsT hN hM hm hp
-  have b := target_bounded (differenceF (listF horizontalF) (listF horizontalF))
-    (differenceF (listF verticalF) (listF verticalF)) f' g' (leftOn (jointMesh F Ru Rt) L) zero
-    (pairT (datumOn J S U Ru (jointMesh F Ru Rt)) (datumOn J S U Rt (jointMesh F Ru Rt))) u'
-    (widthOn (jointMesh F Ru Rt) S L) (heightOn (jointMesh F Ru Rt) U) _ _ e₂ ε D δ T hT hD model window
-    bottom top right left perimeter
-  exact counts_differ_absurd (crossingCount J S L U Ru) (crossingCount J S L U Rt) t z _ T φ hT differ b
+    Γ ⊢[PRAAx] φ :=
+  counts_differ_absurd (crossingCount J S L U Ru) (crossingCount J S L U Rt) t z _ T φ hT differ
+    (target_bounded _ _ f' g' _ zero _ u' _ _ _ _ e₂ ε D δ T hT hD
+      (rectangle_two_list_count J S L U Rheight Ru Rt F H Q N t z T hS hL hU hF hT offU offT
+        capsU capsT hN hM hm hp)
+      window bottom top right left perimeter)
     budget
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.ContourJoinContradiction

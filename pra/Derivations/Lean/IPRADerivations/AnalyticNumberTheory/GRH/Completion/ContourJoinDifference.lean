@@ -54,14 +54,13 @@ def differenceF (f f' : PR 3) : PR 3 := PTm.toPR (differenceValue f f' (var 0) (
 /-- The sample of the difference row is the difference of the samples. -/
 theorem difference_at (f f' : PR 3) (x b u u' : PTm n) :
     Γ ⊢[PRAAx] ap3 (differenceF f f') x b (pairT u u') ≐ qsub (ap3 f x b u) (ap3 f' x b u') := by
-  have run : Γ ⊢[PRAAx] ap3 (differenceF f f') x b (pairT u u') ≐
-      differenceValue f f' x b (pairT u u') := by
-    simpa only [differenceF, ap3, subst_differenceValue, Syn.subst_var, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.vecHead, Matrix.vecTail, Function.comp_apply,
-      Fin.succ_zero_eq_one] using
-      toPR_eq (Γ := Γ) (differenceValue f f' (var 0) (var 1) (var 2) : PTm 3) ![x, b, pairT u u']
-  exact run.eqTrans (qsub_congr (congrAp3 f (.eqRefl x) (.eqRefl b) (fst_pair u u'))
-    (congrAp3 f' (.eqRefl x) (.eqRefl b) (snd_pair u u')))
+  dsimp only [differenceF, ap3]
+  refine (toPR_eq (Γ := Γ) (differenceValue f f' (var 0) (var 1) (var 2) : PTm 3)
+    ![x, b, pairT u u']).eqTrans ?_
+  simp only [subst_differenceValue, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_two, Matrix.vecHead, Matrix.vecTail, Function.comp_apply, Fin.succ_zero_eq_one]
+  exact qsub_congr (congrAp3 f (.eqRefl x) (.eqRefl b) (fst_pair u u'))
+    (congrAp3 f' (.eqRefl x) (.eqRefl b) (snd_pair u u'))
 
 /-! ## Side sums -/
 
@@ -70,29 +69,19 @@ private def subLaw (f f' : PR 3) (a b u u' m : PTm n) : Fm PTm n :=
 
 ipra_subst subLaw
 
-private theorem sub_law_zero (f f' : PR 3) (a b u u' : PTm n) : Γ ⊢[PRAAx] subLaw f f' a b u u' zero :=
-  (segment_zero _ _ _ _).eqTrans
-    ((qsub_congr (segment_zero f a b u) (segment_zero f' a b u')).eqTrans
-      (GaussianCoefficientNormOrder.qsub_self (qzero : PTm n))).eqSymm
-
-private theorem sub_law_succ (f f' : PR 3) (a b u u' m : PTm n)
-    (ih : Γ ⊢[PRAAx] subLaw f f' a b u u' m) : Γ ⊢[PRAAx] subLaw f f' a b u u' (succ m) :=
-  (segment_succ (differenceF f f') a b (pairT u u') m).eqTrans
-    ((qadd_congr ih (difference_at f f' (a+m) b u u')).eqTrans
-      ((sum_difference _ _ _ _).eqSymm.eqTrans
-        (qsub_congr (segment_succ f a b u m).eqSymm (segment_succ f' a b u' m).eqSymm)))
-
 /-- A side sum of the difference row is the difference of the two side sums. -/
 theorem segment_difference (f f' : PR 3) (a b u u' m : PTm n) :
     Γ ⊢[PRAAx] segment (differenceF f f') a b (pairT u u') m ≐
       qsub (segment f a b u m) (segment f' a b u' m) := by
-  have all : Γ ⊢[PRAAx] .all (subLaw f f' (Syn.shift a) (Syn.shift b) (Syn.shift u) (Syn.shift u')
-      (var 0)) := by
-    ipra_qfind [subst_subLaw]
-    · exact sub_law_zero f f' a b u u'
-    · exact sub_law_succ f f' _ _ _ _ _ Prf.hyp0
-  change Γ ⊢[PRAAx] subLaw f f' a b u u' m
-  simpa only [subst_subLaw, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using all.allE m
+  ipra_qfind_at m with (subLaw f f' (Syn.shift a) (Syn.shift b) (Syn.shift u) (Syn.shift u')
+      (var 0)) [subLaw, subst_subLaw]
+  · exact (segment_zero _ _ _ _).eqTrans
+      ((qsub_congr (segment_zero f a b u) (segment_zero f' a b u')).eqTrans
+        (GaussianCoefficientNormOrder.qsub_self (qzero : PTm n))).eqSymm
+  · exact (segment_succ (differenceF f f') _ _ (pairT _ _) _).eqTrans
+      ((qadd_congr Prf.hyp0 (difference_at f f' _ _ _ _)).eqTrans
+        ((sum_difference _ _ _ _).eqSymm.eqTrans
+          (qsub_congr (segment_succ f _ _ _ _).eqSymm (segment_succ f' _ _ _ _).eqSymm)))
 
 /-! ## Rectangle sums -/
 

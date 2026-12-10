@@ -132,17 +132,15 @@ theorem rectangle_two_list_count (J S L U Rheight Ru Rt F H Q N t z T : PTm n)
       (num 5*length Ru+num 5*length Rt) T := by
   have hcu := common_denominator_positive (Γ := Γ) Ru
   have hct := common_denominator_positive (Γ := Γ) Rt
-  have u := root_count_on_mesh J S L U Rheight Ru (F*commonDenominator Rt) H Q N t z T
-    (jointMesh F Ru Rt) hS hL hU (positive_product _ _ hF hct) hT offU capsU hN
-    (le_trans hM (refinement_ge F _ hct)) (le_trans hm (refinement_ge F _ hct)) hp (.eqRefl _)
-  have v := root_count_on_mesh J S L U Rheight Rt (F*commonDenominator Ru) H Q N t z T
-    (jointMesh F Ru Rt) hS hL hU (positive_product _ _ hF hcu) hT offT capsT hN
-    (le_trans hM (refinement_ge F _ hcu)) (le_trans hm (refinement_ge F _ hcu)) hp
-    (show Γ ⊢[PRAAx] F*commonDenominator Ru*commonDenominator Rt ≐
-      F*commonDenominator Rt*commonDenominator Ru from by ipra_ring)
   exact distance_congr (rectangle_difference (listF horizontalF) (listF verticalF) (listF horizontalF)
     (listF verticalF) _ zero _ _ _ _).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
-    (difference_distance _ _ _ _ _ _ _ hT u v)
+    (difference_distance _ _ _ _ _ _ _ hT
+      (root_count_on_mesh J S L U Rheight Ru (F*commonDenominator Rt) H Q N t z T (jointMesh F Ru Rt)
+        hS hL hU (by ipra_pos) hT offU capsU hN
+        (le_trans hM (refinement_ge F _ hct)) (le_trans hm (refinement_ge F _ hct)) hp (.eqRefl _))
+      (root_count_on_mesh J S L U Rheight Rt (F*commonDenominator Ru) H Q N t z T (jointMesh F Ru Rt)
+        hS hL hU (by ipra_pos) hT offT capsT hN
+        (le_trans hM (refinement_ge F _ hcu)) (le_trans hm (refinement_ge F _ hcu)) hp (by ipra_ring)))
 
 /-! ## Two different numbers of full turns -/
 
@@ -166,14 +164,11 @@ theorem turn_gap_absurd (Nu Nt t z C T : PTm n) (φ : Fm PTm n) (hT : Γ ⊢[PRA
     (budget : Γ ⊢[PRAAx] lt C (num 6*T)) : Γ ⊢[PRAAx] φ := by
   have split : Γ ⊢[PRAAx] Nu ≐ Nt+(monus Nu (succ Nt)+one) :=
     (eq_add_of_le gt).eqTrans (by ipra_ring)
-  have value := (qsub_congr (natScale_congr split (.eqRefl (ap2 fullTurnName t z))) (.eqRefl _)).eqTrans
-    (turn_gap Nt (monus Nu (succ Nt)) (ap2 fullTurnName t z))
-  have up' := bound_congr value (.eqRefl _) (.eqRefl _) up
-  have far := count_turn_lower (Γ := Γ) (monus Nu (succ Nt)+one) t z
-  exact lower_bounded_absurd _ ((monus Nu (succ Nt)+one)*num 6) (one*one) C T φ
-    (positive_product one one (le_refl one) (le_refl one)) hT far up'
-    (lt_of_lt_of_le (lt_congr (by ipra_ring) (.eqRefl _) budget)
-      (le_of_eq_add (d := monus Nu (succ Nt)*num 6*T) (by ipra_ring)))
+  exact lower_bounded_absurd _ ((monus Nu (succ Nt)+one)*num 6) (one*one) C T φ (by ipra_pos) hT
+    (count_turn_lower (monus Nu (succ Nt)+one) t z)
+    (bound_congr ((qsub_congr (natScale_congr split (.eqRefl (ap2 fullTurnName t z))) (.eqRefl _)).eqTrans
+      (turn_gap Nt (monus Nu (succ Nt)) (ap2 fullTurnName t z))) (.eqRefl _) (.eqRefl _) up)
+    (by ipra_le!)
 
 /-- If `Nu ≠ Nt`, a bound `C/T` with `C < 6·T` on the norm of
 `Nu · fullTurn − Nt · fullTurn` is contradictory. -/
@@ -181,13 +176,10 @@ theorem counts_differ_absurd (Nu Nt t z C T : PTm n) (φ : Fm PTm n) (hT : Γ �
     (differ : Γ ⊢[PRAAx] neg (Nu ≐ Nt))
     (up : Γ ⊢[PRAAx] bounded (qsub (natScale Nu (ap2 fullTurnName t z))
       (natScale Nt (ap2 fullTurnName t z))) C T)
-    (budget : Γ ⊢[PRAAx] lt C (num 6*T)) : Γ ⊢[PRAAx] φ := by
-  refine .orE (Order.lt_or_gt_of_ne differ) ?_ ?_
-  · have back : lt Nu Nt :: Γ ⊢[PRAAx] distanceBounded (natScale Nt (ap2 fullTurnName t z))
-        (natScale Nu (ap2 fullTurnName t z)) C T :=
-      distance_symmetric (natScale Nu (ap2 fullTurnName t z)) (natScale Nt (ap2 fullTurnName t z)) C T
-        hT.wk up.wk
-    exact turn_gap_absurd Nt Nu t z C T φ hT.wk Prf.hyp0 back budget.wk
-  · exact turn_gap_absurd Nu Nt t z C T φ hT.wk Prf.hyp0 up.wk budget.wk
+    (budget : Γ ⊢[PRAAx] lt C (num 6*T)) : Γ ⊢[PRAAx] φ :=
+  .orE (Order.lt_or_gt_of_ne differ)
+    (turn_gap_absurd Nt Nu t z C T φ hT.wk Prf.hyp0
+      (distance_symmetric _ _ C T hT.wk up.wk) budget.wk)
+    (turn_gap_absurd Nu Nt t z C T φ hT.wk Prf.hyp0 up.wk budget.wk)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.ContourJoinTwoLists

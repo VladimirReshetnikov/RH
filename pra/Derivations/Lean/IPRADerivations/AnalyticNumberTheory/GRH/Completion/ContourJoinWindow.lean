@@ -106,32 +106,18 @@ theorem table_vertical_shift (P J l S U a a' b : PTm n) (hS : Γ ⊢[PRAAx] le o
 theorem table_horizontal_samples (P J l S U a a' b m : PTm n) (hS : Γ ⊢[PRAAx] le one S)
     (h : Γ ⊢[PRAAx] zero+a ≐ l+a') :
     Γ ⊢[PRAAx] samplesEqual tableH tableH a b (tableDatum P J zero S U) a' b (tableDatum P J l S U) m := by
-  refine .allI (.impI ?_)
-  let s (x : PTm n) : PTm (n+1) := Syn.shift x
-  let j : PTm (n+1) := var 0
-  let Δ := lt j (s m) :: Γ.map Fm.shift
-  have hS' : Δ ⊢[PRAAx] le one (s S) := (Order.shift_one_le hS).wk
-  have h' : Δ ⊢[PRAAx] zero+s a ≐ s l+s a' := by
-    simpa only [s, Syn.shift, PTm.subst_add, ConciseIPRA.PTm.subst_zero] using (Order.shift_eq h).wk
-  have move : Δ ⊢[PRAAx] zero+(s a+j) ≐ s l+(s a'+j) :=
-    (by ipra_ring : Δ ⊢[PRAAx] zero+(s a+j) ≐ (zero+s a)+j).eqTrans
-      ((congrAdd h' (.eqRefl j)).eqTrans (by ipra_ring))
-  simpa only [s, j, Δ, Syn.shift, subst_tableDatum, ConciseIPRA.PTm.subst_zero] using
-    table_horizontal_shift (Γ := Δ) (s P) (s J) (s l) (s S) (s U) (s a+j) (s a'+j) (s b) hS' move
+  unfold samplesEqual
+  ipra_enter [_hj] with [hS, h] using [subst_tableDatum, PTm.subst_add, ConciseIPRA.PTm.subst_zero]
+  exact table_horizontal_shift _ _ _ _ _ _ _ _ hS
+    ((add_assoc zero _ _).eqSymm.eqTrans ((congrAdd h (.eqRefl _)).eqTrans (add_assoc _ _ _)))
 
 /-- A vertical side: the running index is the ordinate index, the abscissa index is fixed. -/
 theorem table_vertical_samples (P J l S U a a' b m : PTm n) (hS : Γ ⊢[PRAAx] le one S)
     (h : Γ ⊢[PRAAx] zero+a ≐ l+a') :
     Γ ⊢[PRAAx] samplesEqual tableV tableV b a (tableDatum P J zero S U) b a' (tableDatum P J l S U) m := by
-  refine .allI (.impI ?_)
-  let s (x : PTm n) : PTm (n+1) := Syn.shift x
-  let j : PTm (n+1) := var 0
-  let Δ := lt j (s m) :: Γ.map Fm.shift
-  have hS' : Δ ⊢[PRAAx] le one (s S) := (Order.shift_one_le hS).wk
-  have h' : Δ ⊢[PRAAx] zero+s a ≐ s l+s a' := by
-    simpa only [s, Syn.shift, PTm.subst_add, ConciseIPRA.PTm.subst_zero] using (Order.shift_eq h).wk
-  simpa only [s, j, Δ, Syn.shift, subst_tableDatum, ConciseIPRA.PTm.subst_zero] using
-    table_vertical_shift (Γ := Δ) (s P) (s J) (s l) (s S) (s U) (s a) (s a') (s b+j) hS' h'
+  unfold samplesEqual
+  ipra_enter [_hj] with [hS, h] using [subst_tableDatum, PTm.subst_add, ConciseIPRA.PTm.subst_zero]
+  exact table_vertical_shift _ _ _ _ _ _ _ _ hS h
 
 /-- The rectangle sum with base index `0` and corner `(l, 0)` is the rectangle sum with base index
 `l` and corner `(0, 0)`. -/
@@ -156,11 +142,9 @@ theorem table_rectangle_bounded (P d Ld M J l S U K W H e T : PTm n)
     (pay : Γ ⊢[PRAAx] le ((H*(W*(num 16*M)))*T) (e*(S*((Ld*S)*(Ld*S))))) :
     Γ ⊢[PRAAx] bounded (rectangle tableH tableV l zero (tableDatum P J zero S U) W H) e T := by
   have hden := denominator_positive Ld S hLd hS
-  have small := retained_rectangle_small P d Ld M J l S U K W H hP hLd cap hS hc hhalf room
-  have b₀ : Γ ⊢[PRAAx] bounded (rectangle tableH tableV zero zero (tableDatum P J l S U) W H)
-      (H*(W*(num 16*M))) (S*((Ld*S)*(Ld*S))) :=
-    (GaussianReconstructionRoots.distance_zero_iff _ _ _ hden).iffMp small
   exact bound_congr (table_rectangle_shift P J l S U W H hS).eqSymm (.eqRefl _) (.eqRefl _)
-    (bounded_radius_mono _ _ _ _ _ hden hT pay b₀)
+    (bounded_radius_mono _ _ _ _ _ hden hT pay
+      ((GaussianReconstructionRoots.distance_zero_iff _ _ _ hden).iffMp
+        (retained_rectangle_small P d Ld M J l S U K W H hP hLd cap hS hc hhalf room)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.ContourJoinWindow
