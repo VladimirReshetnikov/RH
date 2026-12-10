@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Stirling.Wallis.WallisRecurrence
 import IPRADerivations.Analysis.Integration.Quadrature.BaselRiemann
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # The finite Wallis inequality
@@ -68,19 +69,11 @@ theorem db_le_step {m : PTm n} (ih : Γ ⊢[PRAAx] le (db m) (pw two m * da m)) 
   have p := natEq (pw_succ (Γ := Γ) two m)
   ipra_le 2 * (𝔞 m + 1) * sl ih + 2 * 𝔞 m * (𝔞 (pw two m) * 𝔞 (da m)) using rw [a1, b1, p]; ring
 
-/-- Variable `0 = m`. -/
-private abbrev dbF : Fm PTm 1 := le (db (var 0)) (pw two (var 0) * da (var 0))
-
-private theorem db₀ : ([] : List (Fm PTm 1)) ⊢[PRAAx] dbF := by
-  ipra_ind (le_QF _ _) [subst_le, subst_ap2]
-  · exact db_le_base
-  · exact db_le_step Prf.hyp0
-
 /-- `p_m ≥ 2^{−m}`: `(2m)!! ≤ 2^m (2m − 1)!!`. -/
 theorem db_le (m : PTm n) : Γ ⊢[PRAAx] le (db m) (pw two m * da m) := by
-  have h := inst (Γ := Γ) db₀ (![m] : Fin 1 → PTm n)
-  simp at h
-  exact h
+  ipra_qfind_at m with (le (db (var 0)) (pw two (var 0) * da (var 0))) (le_QF _ _)
+  · exact db_le_base
+  · exact db_le_step Prf.hyp0
 
 /-! ## Monotonicity in the exponent -/
 
@@ -230,32 +223,26 @@ theorem d1_step {j M₀ L : PTm n} (hL : Γ ⊢[PRAAx] le (two * (succ M₀ * su
   have p1 := natEq (pw_one' (Γ := Γ) (sg j (succ M₀) L))
   ipra_le sl ih + sl c using rw [e1, e2, p1]; ring
 
-/-- Variables: `0 = j` (induction), `1 = M₀`, `2 = L`. -/
-private abbrev u1F : Fm PTm 3 :=
-  le (two * (succ (var 1) * succ (var 1))) (var 2) ⟶ le (var 0) (succ (var 1)) ⟶ U1Inv (var 0) (var 1) (var 2)
-
-private abbrev d1F : Fm PTm 3 :=
-  le (two * (succ (var 1) * succ (var 1))) (var 2) ⟶ le (var 0) (succ (var 1)) ⟶ D1Inv (var 0) (var 1) (var 2)
-
-private theorem u1₀ : ([] : List (Fm PTm 3)) ⊢[PRAAx] u1F := by
-  ipra_ind (⟨le_QF _ _, le_QF _ _, le_QF _ _⟩) [subst_le, subst_ap2, subst_pairT, subst_sg, subst_gm, subst_om]
-  · exact .impI (.impI (u1_base _ _))
-  · exact .impI (.impI (u1_step Prf.hyp1 Prf.hyp0
-      (Prf.impE (Prf.impE Prf.hyp1.wk Prf.hyp1) (le_trans (le_succ_self _) Prf.hyp0))))
-
-private theorem d1₀ : ([] : List (Fm PTm 3)) ⊢[PRAAx] d1F := by
-  ipra_ind (⟨le_QF _ _, le_QF _ _, le_QF _ _⟩) [subst_le, subst_ap2, subst_pairT, subst_sg, subst_gm, subst_om]
-  · exact .impI (.impI (d1_base _ _))
-  · exact .impI (.impI (d1_step Prf.hyp1 Prf.hyp0
-      (Prf.impE (Prf.impE Prf.hyp1.wk Prf.hyp1) (le_trans (le_succ_self _) Prf.hyp0))))
-
 /-- `eq:Jrec` for `k = 1`: `|J_1(M) − 1| ≤ 2/M`, cleared: `|𝒥_1 − M F²| ≤ 2F²`. -/
 theorem J1_bounds {M₀ L : PTm n} (hL : Γ ⊢[PRAAx] le (two * (succ M₀ * succ M₀)) L) :
     Γ ⊢[PRAAx] le (succ M₀ * (fact L * fact L)) (J one (succ M₀) L + two * (fact L * fact L)) ⋏
       le (J one (succ M₀) L) (succ M₀ * (fact L * fact L) + two * (fact L * fact L)) := by
-  have hu := inst (Γ := Γ) u1₀ (![succ M₀, M₀, L] : Fin 3 → PTm n)
-  have hd := inst (Γ := Γ) d1₀ (![succ M₀, M₀, L] : Fin 3 → PTm n)
-  simp at hu hd
+  have hu : Γ ⊢[PRAAx] le (two * (succ M₀ * succ M₀)) L ⟶ le (succ M₀) (succ M₀) ⟶ U1Inv (succ M₀) M₀ L := by
+    ipra_qfind_at (succ M₀) with
+      (le (two * (succ (Syn.shift M₀) * succ (Syn.shift M₀))) (Syn.shift L) ⟶
+        le (var 0) (succ (Syn.shift M₀)) ⟶ U1Inv (var 0) (Syn.shift M₀) (Syn.shift L))
+      (by simp [Fm.QF, le_QF]) [subst_sg, subst_gm, subst_om]
+    · exact .impI (.impI (u1_base _ _))
+    · exact .impI (.impI (u1_step Prf.hyp1 Prf.hyp0
+        (Prf.impE (Prf.impE Prf.hyp1.wk Prf.hyp1) (le_trans (le_succ_self _) Prf.hyp0))))
+  have hd : Γ ⊢[PRAAx] le (two * (succ M₀ * succ M₀)) L ⟶ le (succ M₀) (succ M₀) ⟶ D1Inv (succ M₀) M₀ L := by
+    ipra_qfind_at (succ M₀) with
+      (le (two * (succ (Syn.shift M₀) * succ (Syn.shift M₀))) (Syn.shift L) ⟶
+        le (var 0) (succ (Syn.shift M₀)) ⟶ D1Inv (var 0) (Syn.shift M₀) (Syn.shift L))
+      (by simp [Fm.QF, le_QF]) [subst_sg, subst_gm, subst_om]
+    · exact .impI (.impI (d1_base _ _))
+    · exact .impI (.impI (d1_step Prf.hyp1 Prf.hyp0
+        (Prf.impE (Prf.impE Prf.hyp1.wk Prf.hyp1) (le_trans (le_succ_self _) Prf.hyp0))))
   have u := Prf.impE (Prf.impE hu hL) (le_refl (succ M₀))
   have d := Prf.impE (Prf.impE hd hL) (le_refl (succ M₀))
   have gt := natEq (gm_top (Γ := Γ) (succ M₀) L)
@@ -307,19 +294,15 @@ theorem ev_step {m M₀ L : PTm n} (hL : Γ ⊢[PRAAx] le (two * (succ M₀ * su
         8 * ((𝔞 m + 1) * 𝔞 m) * (𝔞 (db m) * 𝔞 (pw (fact L) (succ (succ (succ (two * m)))))) using
       rw [qJ, pF, pF', a1, b1, f3, f2, f1]; ring
 
-/-- Variables: `0 = m` (induction), `1 = M₀`, `2 = L`. -/
-private abbrev evF : Fm PTm 3 :=
-  le (two * (succ (var 1) * succ (var 1))) (var 2) ⟶ EvInv (var 0) (var 1) (var 2)
-
-private theorem ev₀ : ([] : List (Fm PTm 3)) ⊢[PRAAx] evF := by
-  ipra_ind (⟨le_QF _ _, le_QF _ _, le_QF _ _⟩) [subst_le, subst_ap2, subst_pairT]
-  · exact .impI (ev_base _ _)
-  · exact .impI (ev_step Prf.hyp0 (Prf.impE Prf.hyp1 Prf.hyp0))
-
 theorem ev_all {M₀ L : PTm n} (hL : Γ ⊢[PRAAx] le (two * (succ M₀ * succ M₀)) L) (m : PTm n) :
     Γ ⊢[PRAAx] EvInv m M₀ L := by
-  have h := inst (Γ := Γ) ev₀ (![m, M₀, L] : Fin 3 → PTm n)
-  simp at h
+  have h : Γ ⊢[PRAAx] le (two * (succ M₀ * succ M₀)) L ⟶ EvInv m M₀ L := by
+    ipra_qfind_at m with
+      (le (two * (succ (Syn.shift M₀) * succ (Syn.shift M₀))) (Syn.shift L) ⟶
+        EvInv (var 0) (Syn.shift M₀) (Syn.shift L))
+      (by simp [Fm.QF, le_QF])
+    · exact .impI (ev_base _ _)
+    · exact .impI (ev_step Prf.hyp0 (Prf.impE Prf.hyp1 Prf.hyp0))
   exact Prf.impE h hL
 
 /-- The error constant `8m² + 16m + 12` of `eq:odderr`. -/
@@ -373,18 +356,15 @@ theorem od_step {m M₀ L : PTm n} (hL : Γ ⊢[PRAAx] le (two * (succ M₀ * su
         𝔞 (Em m) * (𝔞 (da (succ m)) * 𝔞 (pw (fact L) (succ (succ (succ (succ (two * m))))))) using
       rw [qJ, pF4, pF, a2, b1, g4, g3]; ring
 
-private abbrev odF : Fm PTm 3 :=
-  le (two * (succ (var 1) * succ (var 1))) (var 2) ⟶ OdInv (var 0) (var 1) (var 2)
-
-private theorem od₀ : ([] : List (Fm PTm 3)) ⊢[PRAAx] odF := by
-  ipra_ind (⟨le_QF _ _, le_QF _ _, le_QF _ _⟩) [subst_le, subst_ap2, subst_pairT]
-  · exact .impI (od_base Prf.hyp0)
-  · exact .impI (od_step Prf.hyp0 (Prf.impE Prf.hyp1 Prf.hyp0))
-
 theorem od_all {M₀ L : PTm n} (hL : Γ ⊢[PRAAx] le (two * (succ M₀ * succ M₀)) L) (m : PTm n) :
     Γ ⊢[PRAAx] OdInv m M₀ L := by
-  have h := inst (Γ := Γ) od₀ (![m, M₀, L] : Fin 3 → PTm n)
-  simp at h
+  have h : Γ ⊢[PRAAx] le (two * (succ M₀ * succ M₀)) L ⟶ OdInv m M₀ L := by
+    ipra_qfind_at m with
+      (le (two * (succ (Syn.shift M₀) * succ (Syn.shift M₀))) (Syn.shift L) ⟶
+        OdInv (var 0) (Syn.shift M₀) (Syn.shift L))
+      (by simp [Fm.QF, le_QF])
+    · exact .impI (od_base Prf.hyp0)
+    · exact .impI (od_step Prf.hyp0 (Prf.impE Prf.hyp1 Prf.hyp0))
   exact Prf.impE h hL
 
 /-! ## The finite Wallis inequality (`thm:finitewallis`) -/

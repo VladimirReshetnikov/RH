@@ -1,5 +1,6 @@
 import IPRADerivations.Combinatorics.FibonacciSeries
 import IPRADerivations.Combinatorics.BellPascalInversion
+import IPRADerivations.Core.BinderTactics
 
 /-!
 # Independent sets of a path and tilings by squares and dominoes
@@ -98,19 +99,13 @@ theorem front_base (b : PTm n) :
   exact (one_mul _).eqTrans (((one_mul _).eqSymm.eqTrans (mul_comm _ _)).eqTrans
     (congrMul (.eqRefl _) z'.sndE.eqSymm))
 
-/-- Variables: `0 = N`, `1 = b`. -/
-private abbrev frontF : Fm PTm 2 :=
-  st (succ (var 0)) (var 1) ≐ pairT (fstT (st (var 0) (half (var 1)))) (okp (var 1) * sndT (st (var 0) (half (var 1))))
-
-private theorem front₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] frontF := by
-  ipra_ind [subst_ap2, subst_ap1, subst_pairT, subst_fstT, subst_sndT]
-  · exact front_base _
-  · exact front_step Prf.hyp0
-
 theorem st_front (N b : PTm n) :
     Γ ⊢[PRAAx] st (succ N) b ≐ pairT (fstT (st N (half b))) (okp b * sndT (st N (half b))) := by
-  have h := inst (Γ := Γ) front₀ (![N, b] : Fin 2 → PTm n)
-  simpa using h
+  ipra_qfind_at N with
+    (st (succ (var 0)) (Syn.shift b) ≐
+      pairT (fstT (st (var 0) (half (Syn.shift b)))) (okp (Syn.shift b) * sndT (st (var 0) (half (Syn.shift b)))))
+  · exact front_base _
+  · exact front_step Prf.hyp0
 
 /-- `ok(N + 1, b) = [¬(bit₀ ∧ bit₁)] · ok(N, ⌊b/2⌋)`. -/
 theorem ok_succ (N b : PTm n) : Γ ⊢[PRAAx] ok (succ N) b ≐ okp b * ok N (half b) :=
@@ -151,18 +146,11 @@ theorem pairs_step (f : PTm 2) {M x : PTm n}
   rw [inst2_pair]
   refine congrAdd ih (congrAdd (.eqRefl _) (congrInst2 f (by ipra_ring) (.eqRefl _)))
 
-/-- Variables: `0 = M`, `1 = x`. -/
-private abbrev pairsF (f : PTm 2) : Fm PTm 2 := ap2 (sumF f) (two * var 0) (var 1) ≐ ap2 (sumF (pairB f)) (var 0) (var 1)
-
-private theorem pairs₀ (f : PTm 2) : ([] : List (Fm PTm 2)) ⊢[PRAAx] pairsF f := by
-  ipra_ind [subst_ap2]
-  · exact (congrAp2 (sumF f) (mul_zero _) (.eqRefl _)).eqTrans ((sum_zero _ _).eqTrans (sum_zero _ _).eqSymm)
-  · exact pairs_step f Prf.hyp0
-
 /-- `∑_{b < 2M} f(b) = ∑_{c < M} (f(2c) + f(2c + 1))`. -/
 theorem sum_pairs (f : PTm 2) (M x : PTm n) : Γ ⊢[PRAAx] ap2 (sumF f) (two * M) x ≐ ap2 (sumF (pairB f)) M x := by
-  have h := inst (Γ := Γ) (pairs₀ f) (![M, x] : Fin 2 → PTm n)
-  simpa using h
+  ipra_qfind_at M with (ap2 (sumF f) (two * var 0) (Syn.shift x) ≐ ap2 (sumF (pairB f)) (var 0) (Syn.shift x))
+  · exact (congrAp2 (sumF f) (mul_zero _) (.eqRefl _)).eqTrans ((sum_zero _ _).eqTrans (sum_zero _ _).eqSymm)
+  · exact pairs_step f Prf.hyp0
 
 /-! ## The count -/
 
@@ -221,9 +209,6 @@ theorem C_one : Γ ⊢[PRAAx] C (succ (zero : PTm n)) ≐ two := by
 
 /-! ## `C(N) = F_{N+2}` -/
 
-/-- Variable: `0 = N`. -/
-private abbrev indF : Fm PTm 1 := pairT (C (var 0)) (C (succ (var 0))) ≐ pairT (fibS (succ (var 0))) (fibS (succ (succ (var 0))))
-
 theorem ind_base : Γ ⊢[PRAAx] pairT (C (zero : PTm n)) (C (succ zero)) ≐ pairT (fibS (succ zero)) (fibS (succ (succ zero))) := by
   have a := natEq (fibS_succ (Γ := Γ) (zero : PTm n)); have b := natEq (fibS_succ (Γ := Γ) (succ (zero : PTm n)))
   have c := natEq (fibS_zero (Γ := Γ) (n := n)); have d := natEq (fib_zero (Γ := Γ) (n := n))
@@ -239,16 +224,14 @@ theorem ind_step {N : PTm n} (ih : Γ ⊢[PRAAx] pairT (C N) (C (succ N)) ≐ pa
   refine congrPair i₂ ((C_rec N).eqTrans ((congrAdd i₂ i₁).eqTrans ?_))
   exact ((congrAdd (.eqRefl _) (fib_succ _).eqSymm).eqTrans (fibS_succ _).eqSymm)
 
-private theorem ind₀ : ([] : List (Fm PTm 1)) ⊢[PRAAx] indF := by
-  ipra_ind [subst_ap2, subst_pairT, subst_fibS]
-  · exact ind_base
-  · exact ind_step Prf.hyp0
-
 /-- The number of subsets of `{0, …, N − 1}` with no two adjacent elements is `F_{N+2}`; equivalently
 the tilings of a row of length `N + 1` by squares and dominoes number `F_{N+2}`. -/
 theorem independent_sets (N : PTm n) : Γ ⊢[PRAAx] C N ≐ fibS (succ N) := by
-  have h := inst (Γ := Γ) ind₀ (![N] : Fin 1 → PTm n)
-  have h' : Γ ⊢[PRAAx] pairT (C N) (C (succ N)) ≐ pairT (fibS (succ N)) (fibS (succ (succ N))) := by simpa using h
+  have h' : Γ ⊢[PRAAx] pairT (C N) (C (succ N)) ≐ pairT (fibS (succ N)) (fibS (succ (succ N))) := by
+    ipra_qfind_at N with
+      (pairT (C (var 0)) (C (succ (var 0))) ≐ pairT (fibS (succ (var 0))) (fibS (succ (succ (var 0))))) [subst_fibS]
+    · exact ind_base
+    · exact ind_step Prf.hyp0
   exact (fst_pair _ _).eqSymm.eqTrans h'.fstE
 
 /-! ## A leading zero does not change the scan -/
@@ -293,18 +276,12 @@ theorem ext_step {N : PTm n} (ih : Γ ⊢[PRAAx] ap2 (sumF vB) (pw two N) N ≐ 
   exact LeanProofs.IPRA.AnalyticNumberTheory.EulerProduct.viol_of_eq
     ((ok_succ _ _).eqTrans ((congrMul (.eqRefl _) e).eqTrans (ok_succ _ _).eqSymm))
 
-/-- Variable: `0 = N`. -/
-private abbrev extF : Fm PTm 1 := ap2 (sumF vB) (pw two (var 0)) (var 0) ≐ zero
-
-private theorem ext₀ : ([] : List (Fm PTm 1)) ⊢[PRAAx] extF := by
-  ipra_ind [subst_ap2]
-  · exact ext_base
-  · exact ext_step Prf.hyp0
-
 /-- `ok(N + 1, d) = ok(N, d)` for `d < 2^N`. -/
 theorem ok_ext {N d : PTm n} (h : Γ ⊢[PRAAx] lt d (pw two N)) : Γ ⊢[PRAAx] ok (succ N) d ≐ ok N d := by
-  have Ψ := inst (Γ := Γ) ext₀ (![N] : Fin 1 → PTm n)
-  have Ψ' : Γ ⊢[PRAAx] ap2 (sumF vB) (pw two N) N ≐ zero := by simpa using Ψ
+  have Ψ' : Γ ⊢[PRAAx] ap2 (sumF vB) (pw two N) N ≐ zero := by
+    ipra_qfind_at N with (ap2 (sumF vB) (pw two (var 0)) (var 0) ≐ zero)
+    · exact ext_base
+    · exact ext_step Prf.hyp0
   have v := sum_zero_elim vB Ψ' h
   rw [inst2_v] at v
   exact LeanProofs.IPRA.AnalyticNumberTheory.EulerProduct.eq_of_viol v

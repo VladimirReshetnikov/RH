@@ -96,21 +96,18 @@ theorem run_step {d M K L : PTm n}
   refine le_congr ?_ eS.eqSymm (add_le_add ihd (le_mul_mono hq hq))
   ipra_ring
 
-/-- Variables: `0 = d`, `1 = M`, `2 = K`, `3 = L`. -/
-private abbrev runF : Fm PTm 4 :=
-  le (var 1 + var 0) (var 2) ⟶ le (S (var 1) (var 3) + var 0 * qq (var 2) (var 3)) (S (var 1 + var 0) (var 3))
-
-private theorem run₀ : ([] : List (Fm PTm 4)) ⊢[PRAAx] runF := by
-  ipra_ind (⟨le_QF _ _, le_QF _ _⟩) [subst_le, subst_ap2]
-  · refine .impI (le_congr ?_ (congrAp2 (sumF sB) (add_zero _) (.eqRefl _)).eqSymm (le_refl _))
-    ipra_ring
-  · exact .impI (run_step Prf.hyp1 Prf.hyp0)
-
 /-- For `M + d ≤ K`: `S(M) + d q_K² ≤ S(M + d)`. -/
 theorem run {M d K L : PTm n} (h : Γ ⊢[PRAAx] le (M + d) K) :
     Γ ⊢[PRAAx] le (S M L + d * qq K L) (S (M + d) L) := by
-  have i := inst (Γ := Γ) run₀ (![d, M, K, L] : Fin 4 → PTm n)
-  simp at i
+  have i : Γ ⊢[PRAAx] le (M + d) K ⟶ le (S M L + d * qq K L) (S (M + d) L) := by
+    ipra_qfind_at d with
+      (le (Syn.shift M + var 0) (Syn.shift K) ⟶
+        le (S (Syn.shift M) (Syn.shift L) + var 0 * qq (Syn.shift K) (Syn.shift L))
+          (S (Syn.shift M + var 0) (Syn.shift L)))
+      (by simp [Fm.QF, le_QF])
+    · refine .impI (le_congr ?_ (congrAp2 (sumF sB) (add_zero _) (.eqRefl _)).eqSymm (le_refl _))
+      ipra_ring
+    · exact .impI (run_step Prf.hyp1 Prf.hyp0)
   exact Prf.impE i h
 
 /-- `S` is monotone: `S(N) ≤ S(m)` for `N ≤ m`. -/
@@ -137,27 +134,24 @@ theorem tail_step {N₀ d L : PTm n}
     natEq ((congrAp2 (sumF sB) e (.eqRefl _)).eqTrans (S_succ (Γ := Γ) _ L)) + natEq (pt h') -
     𝔞 (fact L) * natEq (congrAp2 quoF (.eqRefl (fact L)) e)
 
-/-- Variables: `0 = d`, `1 = N₀`, `2 = L`. -/
-private abbrev tailF : Fm PTm 3 :=
-  le (succ (var 1 + var 0)) (var 2) ⟶
-    le (S (succ (var 1 + var 0)) (var 2) + fact (var 2) * qf (succ (var 1 + var 0)) (var 2))
-      (S (succ (var 1)) (var 2) + fact (var 2) * qf (succ (var 1)) (var 2))
-
-private theorem tail₀ : ([] : List (Fm PTm 3)) ⊢[PRAAx] tailF := by
-  ipra_ind (⟨le_QF _ _, le_QF _ _⟩) [subst_le, subst_ap2]
-  · refine .impI (le_congr ?_ (.eqRefl _) (le_refl _))
-    exact congrAdd (congrAp2 (sumF sB) (congrSucc (add_zero _)) (.eqRefl _))
-      (congrMul (.eqRefl _) (congrAp2 quoF (.eqRefl _) (congrSucc (add_zero _)))) |>.eqSymm
-  · exact .impI (tail_step Prf.hyp1 Prf.hyp0)
-
 /-- `lem:tail` (`eq:tail`), cleared by `F = L!`: for `1 ≤ N ≤ m ≤ L` (`N = N₀ + 1`),
 `S(N) ≤ S(m)` and `S(m) + F q_m ≤ S(N) + F q_N`, i.e. `0 ≤ S_m − S_N ≤ 1/N − 1/m`. -/
 theorem tail {N₀ m L : PTm n} (hm : Γ ⊢[PRAAx] le (succ N₀) m) (hL : Γ ⊢[PRAAx] le m L) :
     Γ ⊢[PRAAx] le (S (succ N₀) L) (S m L) ⋏
       le (S m L + fact L * qf m L) (S (succ N₀) L + fact L * qf (succ N₀) L) := by
   refine .andI (S_mono hm) ?_
-  have i := inst (Γ := Γ) tail₀ (![monus m (succ N₀), N₀, L] : Fin 3 → PTm n)
-  simp at i
+  have i : Γ ⊢[PRAAx] le (succ (N₀ + monus m (succ N₀))) L ⟶
+      le (S (succ (N₀ + monus m (succ N₀))) L + fact L * qf (succ (N₀ + monus m (succ N₀))) L)
+        (S (succ N₀) L + fact L * qf (succ N₀) L) := by
+    ipra_qfind_at (monus m (succ N₀)) with
+      (le (succ (Syn.shift N₀ + var 0)) (Syn.shift L) ⟶
+        le (S (succ (Syn.shift N₀ + var 0)) (Syn.shift L) + fact (Syn.shift L) * qf (succ (Syn.shift N₀ + var 0)) (Syn.shift L))
+          (S (succ (Syn.shift N₀)) (Syn.shift L) + fact (Syn.shift L) * qf (succ (Syn.shift N₀)) (Syn.shift L)))
+      (by simp [Fm.QF, le_QF])
+    · refine .impI (le_congr ?_ (.eqRefl _) (le_refl _))
+      exact congrAdd (congrAp2 (sumF sB) (congrSucc (add_zero _)) (.eqRefl _))
+        (congrMul (.eqRefl _) (congrAp2 quoF (.eqRefl _) (congrSucc (add_zero _)))) |>.eqSymm
+    · exact .impI (tail_step Prf.hyp1 Prf.hyp0)
   have e : Γ ⊢[PRAAx] succ (N₀ + monus m (succ N₀)) ≐ m := by
     ipra_lc -natEq (eq_add_of_le hm)
   have r := Prf.impE i (le_congr e.eqSymm (.eqRefl _) hL)
@@ -222,21 +216,17 @@ theorem oe_zero (L : PTm n) : Γ ⊢[PRAAx] two * two * O zero L + S zero L ≐ 
     4 * natEq (congrAp2 (sumF sB) (by ipra_ring : Γ ⊢[PRAAx] two * zero ≐ (zero : PTm n)) (.eqRefl L)) -
     4 * natEq (sum_zero (Γ := Γ) sB L)
 
-/-- Variables: `0 = N`, `1 = L`. -/
-private abbrev oeF : Fm PTm 2 :=
-  le (two * var 0) (var 1) ⟶ two * two * O (var 0) (var 1) + S (var 0) (var 1) ≐ two * two * S (two * var 0) (var 1)
-
-private theorem oe₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] oeF := by
-  ipra_ind (⟨le_QF _ _, trivial⟩) [subst_le, subst_ap2]
-  · exact .impI (oe_zero _)
-  · exact .impI (oe_step Prf.hyp1 Prf.hyp0)
-
 /-- `eq:oddeven`, cleared by `F = L!`: `4 O(N) + S(N) = 4 S(2N)` for `2N ≤ L`, i.e.
 `O_N = S_{2N} − S_N/4`. -/
 theorem odd_even {N L : PTm n} (h : Γ ⊢[PRAAx] le (two * N) L) :
     Γ ⊢[PRAAx] two * two * O N L + S N L ≐ two * two * S (two * N) L := by
-  have i := inst (Γ := Γ) oe₀ (![N, L] : Fin 2 → PTm n)
-  simp at i
+  have i : Γ ⊢[PRAAx] le (two * N) L ⟶ two * two * O N L + S N L ≐ two * two * S (two * N) L := by
+    ipra_qfind_at N with
+      (le (two * var 0) (Syn.shift L) ⟶
+        two * two * O (var 0) (Syn.shift L) + S (var 0) (Syn.shift L) ≐ two * two * S (two * var 0) (Syn.shift L))
+      (by simp [Fm.QF, le_QF])
+    · exact .impI (oe_zero _)
+    · exact .impI (oe_step Prf.hyp1 Prf.hyp0)
   exact Prf.impE i h
 
 /-! ## The uniform comparison -/

@@ -66,27 +66,17 @@ theorem inst2_lift3 (K : PTm 3) (i N L : PTm n) :
 
 /-! ## The parity of a sum -/
 
-/-- Variables: `0 = b`, `1 = a`. `par (a + b) + 2 par a par b = par a + par b`. -/
-private abbrev paF : Fm PTm 2 :=
-  par (var 1 + var 0) + two * (par (var 1) * par (var 0)) ≐ par (var 1) + par (var 0)
-
-private theorem pa₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] paF := by
-  ipra_ind [subst_ap1]
-  · have a := natEq (congrAp1 parF (add_zero (Γ := []) (var 0 : PTm 1)))
-    have z := natEq (par_zero (Γ := ([] : List (Fm PTm 1))))
-    apply deriveNat; ipra_simps
-    linear_combination a + (2 * 𝔞 (par (var 0 : PTm 1)) - 1) * z
-  · have ih := natEq (Prf.hyp0 : [paF] ⊢[PRAAx] paF)
-    have a := natEq ((congrAp1 parF (add_succ (Γ := [paF]) (var 1 : PTm 2) (var 0))).eqTrans (par_succ _))
-    have b := natEq (par_succ (Γ := [paF]) (var 0 : PTm 2))
-    have s1 := natEq (par_sum (Γ := [paF]) ((var 1 : PTm 2) + var 0))
-    have s2 := natEq (par_sum (Γ := [paF]) (var 0 : PTm 2))
-    apply deriveNat; ipra_simps
-    linear_combination a + (2 * 𝔞 (par (var 1 : PTm 2)) - 1) * b + s1 + (2 * 𝔞 (par (var 1 : PTm 2)) - 1) * s2 - ih
-
 theorem par_add (a b : PTm n) : Γ ⊢[PRAAx] par (a + b) + two * (par a * par b) ≐ par a + par b := by
-  have i := inst (Γ := Γ) pa₀ (![b, a] : Fin 2 → PTm n)
-  simpa using i
+  ipra_qfind_at b with
+    (par (Syn.shift a + var 0) + two * (par (Syn.shift a) * par (var 0)) ≐ par (Syn.shift a) + par (var 0))
+  · ipra_lc natEq (congrAp1 parF (add_zero (Γ := Γ) a)) + (2 * 𝔞 (par a) - 1) * natEq (par_zero (Γ := Γ))
+  · let Δ := (par (Syn.shift a + var 0) + two * (par (Syn.shift a) * par (var 0)) ≐
+      par (Syn.shift a) + par (var 0)) :: Γ.map Fm.shift
+    ipra_lc natEq ((congrAp1 parF (add_succ (Γ := Δ) (Syn.shift a) (var 0))).eqTrans (par_succ _)) +
+      (2 * 𝔞 (par (Syn.shift a)) - 1) * natEq (par_succ (Γ := Δ) (var 0 : PTm (n + 1))) +
+      natEq (par_sum (Γ := Δ) (Syn.shift a + var 0)) +
+      (2 * 𝔞 (par (Syn.shift a)) - 1) * natEq (par_sum (Γ := Δ) (var 0 : PTm (n + 1))) -
+      natEq (Prf.hyp0 : Δ ⊢[PRAAx] _)
 
 theorem p_add (a b : PTm n) :
     Γ ⊢[PRAAx] par (a + b) ≐ monus one (par a) * par b + par a * monus one (par b) := by
@@ -143,13 +133,6 @@ theorem rel_step {j K L : PTm n}
       (𝔞 (monus one (par K)) * 𝔞 (par j) + 𝔞 (par K) * 𝔞 (monus one (par j))) * natEq (inst_wS (Γ := Γ) j K L) +
       𝔞 (g (K + j) L) * pa
 
-/-- Variables: `0 = j`, `1 = K`, `2 = L`. -/
-private abbrev relF : Fm PTm 3 :=
-  (Ap (var 1 + var 0) (var 2) ≐ Ap (var 1) (var 2) + monus one (par (var 1)) * Ep (var 0) (var 1) (var 2) +
-      par (var 1) * Om (var 0) (var 1) (var 2)) ⋏
-    (Am (var 1 + var 0) (var 2) ≐ Am (var 1) (var 2) + monus one (par (var 1)) * Om (var 0) (var 1) (var 2) +
-      par (var 1) * Ep (var 0) (var 1) (var 2))
-
 theorem rel_zero (K L : PTm n) :
     Γ ⊢[PRAAx] (Ap (K + zero) L ≐ Ap K L + monus one (par K) * Ep zero K L + par K * Om zero K L) ⋏
       (Am (K + zero) L ≐ Am K L + monus one (par K) * Om zero K L + par K * Ep zero K L) := by
@@ -165,18 +148,20 @@ theorem rel_zero (K L : PTm n) :
       𝔞 (monus one (par K)) * natEq (sum_zero (Γ := Γ) (LeanProofs.IPRA.Analysis.BaselFinite.oB wS) (pairT K L)) -
       𝔞 (par K) * natEq (sum_zero (Γ := Γ) (LeanProofs.IPRA.Analysis.BaselFinite.eB wS) (pairT K L))
 
-private theorem rel₀ : ([] : List (Fm PTm 3)) ⊢[PRAAx] relF := by
-  ipra_ind (⟨trivial, trivial⟩) [subst_ap2, subst_ap1, subst_pairT]
-  · exact rel_zero _ _
-  · exact rel_step Prf.hyp0
-
 /-- `shift_rel`: `A^±(K + j) = A^±(K) + (1 ∸ par K) E'^±(j) + par K · E'^∓(j)`. -/
 theorem shift_rel (j K L : PTm n) :
     Γ ⊢[PRAAx] (Ap (K + j) L ≐ Ap K L + monus one (par K) * Ep j K L + par K * Om j K L) ⋏
       (Am (K + j) L ≐ Am K L + monus one (par K) * Om j K L + par K * Ep j K L) := by
-  have i := inst (Γ := Γ) rel₀ (![j, K, L] : Fin 3 → PTm n)
-  simp at i
-  exact i
+  ipra_qfind_at j with
+    ((Ap (Syn.shift K + var 0) (Syn.shift L) ≐
+        Ap (Syn.shift K) (Syn.shift L) + monus one (par (Syn.shift K)) * Ep (var 0) (Syn.shift K) (Syn.shift L) +
+          par (Syn.shift K) * Om (var 0) (Syn.shift K) (Syn.shift L)) ⋏
+      (Am (Syn.shift K + var 0) (Syn.shift L) ≐
+        Am (Syn.shift K) (Syn.shift L) + monus one (par (Syn.shift K)) * Om (var 0) (Syn.shift K) (Syn.shift L) +
+          par (Syn.shift K) * Ep (var 0) (Syn.shift K) (Syn.shift L)))
+    (by simp [Fm.QF])
+  · exact rel_zero _ _
+  · exact rel_step Prf.hyp0
 
 /-! ## The alternating tail bound -/
 
@@ -376,23 +361,17 @@ theorem refl_step {M L : PTm n}
   rw [r1, r2, ap, am, p1, q1]
   linear_combination i
 
-/-- Variables: `0 = M`, `1 = L`. -/
-private abbrev reflF : Fm PTm 2 :=
-  monus one (par (var 0)) * Rp (var 0) (var 1) + par (var 0) * Rm (var 0) (var 1) + Am (succ (var 0)) (var 1) +
-    fact (var 1) ≐ monus one (par (var 0)) * Rm (var 0) (var 1) + par (var 0) * Rp (var 0) (var 1) +
-    Ap (succ (var 0)) (var 1)
-
-private theorem refl₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] reflF := by
-  ipra_ind [subst_ap2, subst_ap1, subst_pairT]
-  · exact refl_zero _
-  · exact refl_step Prf.hyp0
-
 /-- The signed reflection: `(−1)^M R(M) = ∑_{j=1}^{M} (−1)^j g_j = A(M + 1) − g_0`, with `g_0 = F`. -/
 theorem refl (M L : PTm n) :
     Γ ⊢[PRAAx] monus one (par M) * Rp M L + par M * Rm M L + Am (succ M) L + fact L ≐
       monus one (par M) * Rm M L + par M * Rp M L + Ap (succ M) L := by
-  have i := inst (Γ := Γ) refl₀ (![M, L] : Fin 2 → PTm n)
-  simpa using i
+  ipra_qfind_at M with
+    (monus one (par (var 0)) * Rp (var 0) (Syn.shift L) + par (var 0) * Rm (var 0) (Syn.shift L) +
+        Am (succ (var 0)) (Syn.shift L) + fact (Syn.shift L) ≐
+      monus one (par (var 0)) * Rm (var 0) (Syn.shift L) + par (var 0) * Rp (var 0) (Syn.shift L) +
+        Ap (succ (var 0)) (Syn.shift L))
+  · exact refl_zero _
+  · exact refl_step Prf.hyp0
 
 /-! ## The increment of the averages -/
 
@@ -654,18 +633,13 @@ theorem phi_step {M L : PTm n} (ih : Γ ⊢[PRAAx] le (succ (two * succ M)) L �
     (by linear_combination -c1 - hh1 + hs) (by linear_combination fu) (by linear_combination fg)
     (by linear_combination sp) (by linear_combination pp)
 
-/-- Variables: `0 = M`, `1 = L`. -/
-private abbrev phiF : Fm PTm 2 := le (succ (two * succ (var 0))) (var 1) ⟶ Phi (var 0) (var 1)
-
-private theorem phi₀ : ([] : List (Fm PTm 2)) ⊢[PRAAx] phiF := by
-  ipra_ind (⟨le_QF _ _, trivial⟩) [subst_le, subst_ap2, subst_ap1, subst_pairT]
-  · exact .impI (phi_zero _)
-  · exact .impI (phi_step Prf.hyp1 Prf.hyp0)
-
 /-- `eq:second`, cleared by `F = L!`: for `N = M + 1` and `2N + 1 ≤ L`, `A_N² + T_N = O_N + E_N`. -/
 theorem second {M L : PTm n} (h : Γ ⊢[PRAAx] le (succ (two * succ M)) L) : Γ ⊢[PRAAx] Phi M L := by
-  have i := inst (Γ := Γ) phi₀ (![M, L] : Fin 2 → PTm n)
-  simp at i
+  have i : Γ ⊢[PRAAx] le (succ (two * succ M)) L ⟶ Phi M L := by
+    ipra_qfind_at M with (le (succ (two * succ (var 0))) (Syn.shift L) ⟶ Phi (var 0) (Syn.shift L))
+      (by simp [Fm.QF, le_QF])
+    · exact .impI (phi_zero _)
+    · exact .impI (phi_step Prf.hyp1 Prf.hyp0)
   exact Prf.impE i h
 
 /-! ## The omitted triangle `D_N = A_N² − T_N` (`lem:D`) -/
