@@ -39,37 +39,36 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionPiv
 
 open_ipra
 open LeanProofs.ConciseIPRA.PTm (succ)
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero)
 open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution
-  (exponentCoefficient subst_exponentCoefficient exponent_outside)
-open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (entriesEqual subst_entriesEqual entries_at)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
+  (exponentCoefficient exponent_outside)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open LeanProofs.IPRA.Foundations.RuntimePermutationWords (entriesEqual entries_at)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open SourceCoefficientReductionInvariant (sourceInputsValid)
 open SourceCoefficientReductionInverseCap (markedHorizon markedTable)
 open SourceCoefficientReductionMinorCongruence
-  (cellsEqual subst_cellsEqual rowCellsEqual columnsEqual subst_columnsEqual filling_polynomial_congr)
+  (cellsEqual rowCellsEqual columnsEqual filling_polynomial_congr)
 open SourceCoefficientReductionPivotMember
-  (memberFilling subst_memberFilling member_height_at member_paired heightTotal height_total_prefix)
+  (memberFilling member_height_at member_paired heightTotal height_total_prefix)
 open SourceCoefficientReductionPivotPrefix (heightBody heightPrefix height_body_at)
-open TerminalBorderingColumns (columnCount subst_columnCount heightAt input_column_count input_height_at)
-open TerminalBorderingSelectedLabel (pairedPrefix subst_pairedPrefix paired_prefix_at)
+open TerminalBorderingColumns (columnCount heightAt input_column_count input_height_at)
+open TerminalBorderingSelectedLabel (pairedPrefix paired_prefix_at)
 open TerminalDiagramRadix (diagramRadix diagramDegree marked_column_height)
 open TerminalFillingDiagramGrid (increasingPolynomials)
-open TerminalFillingDiagramRows (diagramPolynomials subst_diagramPolynomials)
+open TerminalFillingDiagramRows (diagramPolynomials)
 open TerminalFillingMarkedPairedRows (markedSourceRows marked_source_paired_prefix)
 open TerminalFillingPolynomialProduct (fillingPolynomial fillingHorizon)
 open TerminalFillingPolynomialRows (coefficient_table_at degree_le_common_right)
-open TerminalFillingProductAction (fillingValid subst_fillingValid height subst_height retainedFillingCount)
+open TerminalFillingProductAction (fillingValid height retainedFillingCount)
 open TerminalSourceColourCoverage (raw_fibre_coverage_of_complete)
 open TerminalSourceFamilyRowBounds (tableRowHeight subst_familyAt)
-open TerminalSourceFamilyTable (tableSize profile subst_profile familyAt columns)
-open TerminalSourceRawBranchLayout (tableDiagramShape subst_tableDiagramShape table_diagram_shape_at)
+open TerminalSourceFamilyTable (tableSize profile familyAt columns)
+open TerminalSourceRawBranchLayout (tableDiagramShape table_diagram_shape_at)
 open TerminalSourceRawFibreCoverage
-  (rawFibreCoverage subst_rawFibreCoverage raw_fibre_marking_valid raw_fibre_marked_entries_equal)
-open TerminalSourceRawFibreMarking (rawFibreMarking subst_rawFibreMarking)
+  (rawFibreCoverage raw_fibre_marking_valid raw_fibre_marked_entries_equal)
+open TerminalSourceRawFibreMarking (rawFibreMarking)
 
 open private originalHeightBody from
   IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalDiagramRadix
@@ -86,15 +85,12 @@ theorem cells_equal_of_paired (E E' R R' m m' m'' : PTm n)
     (same : Γ ⊢[PRAAx] entriesEqual R R' m') (h' : Γ ⊢[PRAAx] m ≐ m') (h'' : Γ ⊢[PRAAx] m ≐ m'') :
     Γ ⊢[PRAAx] cellsEqual E E' m := by
   unfold cellsEqual rowCellsEqual
-  ipra_enter [hr, hk] with [paired, paired', same, h', h''] using [subst_pairedPrefix, subst_entriesEqual,
-    subst_cell]
+  ipra_enter [hr, hk] with [paired, paired', same, h', h'']
   have hr' := lt_congr (.eqRefl _) h' hr
-  have hk' := lt_congr (.eqRefl _) h' hk
-  have hr'' := lt_congr (.eqRefl _) h'' hr
-  have hk'' := lt_congr (.eqRefl _) h'' hk
-  exact (paired_prefix_at _ _ _ (var 1) (var 0) paired hr' hk').eqTrans
+  exact (paired_prefix_at _ _ _ (var 1) (var 0) paired hr' (lt_congr (.eqRefl _) h' hk)).eqTrans
     ((congrPairT (entries_at _ _ _ (var 1) same hr') (.eqRefl _)).eqTrans
-      (paired_prefix_at _ _ _ (var 1) (var 0) paired' hr'' hk'').eqSymm)
+      (paired_prefix_at _ _ _ (var 1) (var 0) paired'
+        (lt_congr (.eqRefl _) h'' hr) (lt_congr (.eqRefl _) h'' hk)).eqSymm)
 
 /-! ## The marked row and the member filling -/
 
@@ -106,9 +102,8 @@ def markedRow (D U S r c q i : PTm n) : PTm n :=
 /-- The filling of member `i` of the family at `(q, c)`. -/
 def memberRow (S q c i : PTm n) : PTm n := memberFilling S c (entry (familyAt S q c) i)
 
-ipra_subst markedRow [subst_entry, subst_diagramPolynomials, subst_rawFibreMarking, subst_familyAt,
-  subst_columnCount, subst_profile, subst_length]
-ipra_subst memberRow [subst_memberFilling, subst_entry, subst_familyAt]
+ipra_subst markedRow [subst_familyAt]
+ipra_subst memberRow [subst_familyAt]
 
 /-- Column `j` of the marked row and of the member filling: equal heights and equal label cells.
 The hypotheses are the conjuncts of the validity predicate that the proof uses, and the fibre
@@ -121,41 +116,23 @@ theorem diagram_member_column (D U S r c q i j : PTm n)
     (hj : Γ ⊢[PRAAx] lt j (columnCount (profile S r c))) :
     Γ ⊢[PRAAx] (sndT (entry (markedRow D U S r c q i) j) ≐ sndT (entry (memberRow S q c i) j)) ⋏
       cellsEqual (fstT (entry (markedRow D U S r c q i) j)) (fstT (entry (memberRow S q c i) j))
-        (sndT (entry (markedRow D U S r c q i) j)) := by
+        (sndT (entry (markedRow D U S r c q i) j)) :=
   let p := profile S r c
   let d := columnCount p
   let F := familyAt S q c
   let P := rawFibreMarking D U F d
   let h := height (entry D j)
-  have hs := table_diagram_shape_at D U p j shape hj
-  have sourceJ : Γ ⊢[PRAAx] lt j (columns S) := lt_congr (.eqRefl _) (input_column_count _ _ _ _ _) hj
-  have hA : Γ ⊢[PRAAx] sndT (entry (markedRow D U S r c q i) j) ≐ h :=
-    marked_column_height D P d (length F) i j hi hj
-  have hTable : Γ ⊢[PRAAx] h ≐ tableRowHeight S c j := hs.andE₂.eqTrans (input_height_at _ _ _ _ _ _)
-  have hM : Γ ⊢[PRAAx] sndT (entry (memberRow S q c i) j) ≐ tableRowHeight S c j :=
-    member_height_at S c (entry F i) j sourceJ
-  have validMarking := raw_fibre_marking_valid D U F d cover
-  have paired : Γ ⊢[PRAAx] pairedPrefix (fstT (entry (markedRow D U S r c q i) j))
-      (entry (markedSourceRows D P U d i) j) h :=
-    marked_source_paired_prefix D P U d (length F) i j hi hj fv validMarking hs.andE₁
-  have eqs : Γ ⊢[PRAAx] entriesEqual (entry (markedSourceRows D P U d i) j) (entry (entry F i) j) h :=
-    raw_fibre_marked_entries_equal D U F d i j cover hi hj
-  have pM : Γ ⊢[PRAAx] pairedPrefix (fstT (entry (memberRow S q c i) j)) (entry (entry F i) j)
-      (tableRowHeight S c j) := member_paired S c (entry F i) j sourceJ
-  exact (hA.eqTrans (hTable.eqTrans hM.eqSymm)).andI
-    (cells_equal_of_paired _ _ _ _ _ h (tableRowHeight S c j) paired pM eqs hA (hA.eqTrans hTable))
-
-private theorem row_columns_equal (D U S r c q i : PTm n)
-    (fv : Γ ⊢[PRAAx] fillingValid D (columnCount (profile S r c)))
-    (shape : Γ ⊢[PRAAx] tableDiagramShape D U (profile S r c))
-    (cover : Γ ⊢[PRAAx] rawFibreCoverage D U (familyAt S q c) (columnCount (profile S r c)))
-    (hi : Γ ⊢[PRAAx] lt i (length (familyAt S q c))) :
-    Γ ⊢[PRAAx] columnsEqual (markedRow D U S r c q i) (memberRow S q c i) (columnCount (profile S r c)) := by
-  unfold columnsEqual
-  ipra_enter [hj] with [fv, shape, cover, hi] using [subst_markedRow, subst_memberRow, subst_columnCount,
-    subst_profile, subst_fillingValid, subst_tableDiagramShape, subst_rawFibreCoverage, subst_length,
-    subst_familyAt, subst_cellsEqual, subst_entry, subst_fstT, subst_sndT]
-  exact diagram_member_column _ _ _ _ _ _ _ (var 0) fv shape cover hi hj
+  let hs := table_diagram_shape_at D U p j shape hj
+  let sourceJ := lt_congr (.eqRefl _) (input_column_count _ _ _ _ _) hj
+  let hA := marked_column_height D P d (length F) i j hi hj
+  let hTable := hs.andE₂.eqTrans (input_height_at _ _ _ _ _ _)
+  let hM := member_height_at S c (entry F i) j sourceJ
+  (hA.eqTrans (hTable.eqTrans hM.eqSymm)).andI
+    (cells_equal_of_paired _ _ _ _ _ h (tableRowHeight S c j)
+      (marked_source_paired_prefix D P U d (length F) i j hi hj fv
+        (raw_fibre_marking_valid D U F d cover) hs.andE₁)
+      (member_paired S c (entry F i) j sourceJ)
+      (raw_fibre_marked_entries_equal D U F d i j cover hi hj) hA (hA.eqTrans hTable))
 
 /-- Under the validity predicate, every live raw row has an ordinal in the original fibre. -/
 theorem valid_fibre_coverage (D U S r c q : PTm n) (valid : Γ ⊢[PRAAx] sourceInputsValid D U S r c q) :
@@ -171,9 +148,14 @@ theorem diagram_member_columns (D U S r c q i : PTm n) (valid : Γ ⊢[PRAAx] so
     Γ ⊢[PRAAx] columnsEqual
       (entry (diagramPolynomials D (rawFibreMarking D U (familyAt S q c) (columnCount (profile S r c)))
         (columnCount (profile S r c)) (length (familyAt S q c))) i)
-      (memberFilling S c (entry (familyAt S q c) i)) (columnCount (profile S r c)) :=
-  row_columns_equal D U S r c q i valid.andE₂.andE₁ valid.andE₂.andE₂.andE₁
-    (valid_fibre_coverage D U S r c q valid) hi
+      (memberFilling S c (entry (familyAt S q c) i)) (columnCount (profile S r c)) := by
+  change Γ ⊢[PRAAx] columnsEqual (markedRow D U S r c q i) (memberRow S q c i) (columnCount (profile S r c))
+  unfold columnsEqual
+  have fv := valid.andE₂.andE₁
+  have shape := valid.andE₂.andE₂.andE₁
+  have cover := valid_fibre_coverage D U S r c q valid
+  ipra_enter [hj] with [fv, shape, cover, hi] using [subst_familyAt]
+  exact diagram_member_column _ _ _ _ _ _ _ (var 0) fv shape cover hi hj
 
 /-- Under the validity predicate, the marked row and the member filling have the same filling
 polynomial, at every radix. -/
@@ -218,12 +200,12 @@ theorem marked_cell_member (D U S r c q t e : PTm n) (valid : Γ ⊢[PRAAx] sour
   let A := entry (diagramPolynomials D P d (length F)) t
   have read : Γ ⊢[PRAAx] cell (markedTable D P d (length F)) t e ≐
       exponentCoefficient (fillingPolynomial A b d) (fillingHorizon A b d) e :=
-    coefficient_table_at (diagramPolynomials D P d (length F)) b d (length F) (markedHorizon D P d (length F)) t e
-      ht he
+    coefficient_table_at (diagramPolynomials D P d (length F)) b d (length F)
+      (markedHorizon D P d (length F)) t e ht he
   refine read.eqTrans ?_
   ipra_congr (exponentCoefficient (var 0) (var 1) (var 2) : PTm 3)
     with [diagram_member_polynomial D U S r c q t b valid ht, diagram_member_horizon D U S r c q t b valid ht,
-      .eqRefl e] using [subst_exponentCoefficient]
+      .eqRefl e]
 
 /-- Under the validity predicate, the horizon of the filling polynomial of a family member, at the
 diagram radix, is at most the marked horizon. -/
@@ -233,16 +215,14 @@ theorem member_horizon_le_marked (D U S r c q t : PTm n) (valid : Γ ⊢[PRAAx] 
       (fillingHorizon (memberFilling S c (entry (familyAt S q c) t)) (diagramRadix D (columnCount (profile S r c)))
         (columnCount (profile S r c)))
       (markedHorizon D (rawFibreMarking D U (familyAt S q c) (columnCount (profile S r c)))
-        (columnCount (profile S r c)) (length (familyAt S q c))) := by
+        (columnCount (profile S r c)) (length (familyAt S q c))) :=
   let d := columnCount (profile S r c)
   let F := familyAt S q c
   let P := rawFibreMarking D U F d
   let b := diagramRadix D d
-  let A := entry (diagramPolynomials D P d (length F)) t
-  have bound : Γ ⊢[PRAAx] le (fillingHorizon A b d) (markedHorizon D P d (length F)) :=
-    degree_le_common_right (increasingPolynomials D d) (diagramPolynomials D P d (length F)) b d
-      (retainedFillingCount D d) (length F) t ht
-  exact le_congr (diagram_member_horizon D U S r c q t b valid ht) (.eqRefl _) bound
+  le_congr (diagram_member_horizon D U S r c q t b valid ht) (.eqRefl _)
+    (degree_le_common_right (increasingPolynomials D d) (diagramPolynomials D P d (length F)) b d
+      (retainedFillingCount D d) (length F) t ht)
 
 /-- Under the validity predicate, a degree at which the filling polynomial of a family member has
 a nonzero coefficient, at the diagram radix, is at most the marked horizon. -/
@@ -254,18 +234,11 @@ theorem supported_degree_le_marked (D U S r c q t e : PTm n)
       (fillingHorizon (memberFilling S c (entry (familyAt S q c) t)) (diagramRadix D (columnCount (profile S r c)))
         (columnCount (profile S r c))) e ≐ qzero)) :
     Γ ⊢[PRAAx] le e (markedHorizon D (rawFibreMarking D U (familyAt S q c) (columnCount (profile S r c)))
-      (columnCount (profile S r c)) (length (familyAt S q c))) := by
-  refine .orE (lt_or_le (fillingHorizon (memberFilling S c (entry (familyAt S q c) t))
-    (diagramRadix D (columnCount (profile S r c))) (columnCount (profile S r c))) e) ?_ ?_
-  · exact .botE _ (.impE support.wk (exponent_outside _ _ _ Prf.hyp0))
-  · exact le_trans Prf.hyp0 (member_horizon_le_marked D U S r c q t valid ht).wk
+      (columnCount (profile S r c)) (length (familyAt S q c))) :=
+  .orE (lt_or_le _ e) (.botE _ (.impE support.wk (exponent_outside _ _ _ Prf.hyp0)))
+    (le_trans Prf.hyp0 (member_horizon_le_marked D U S r c q t valid ht).wk)
 
 /-! ## The diagram radix -/
-
-private theorem original_height_body_at (D j : PTm n) :
-    inst2 originalHeightBody j D = height (entry D j) := by
-  simp only [originalHeightBody, inst2, subst_height, subst_entry, Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one]
 
 /-- The degree of a diagram whose columns have the heights of a profile is the height prefix sum
 of the profile at its column count. -/
@@ -273,9 +246,9 @@ theorem diagram_degree_prefix (D U p : PTm n) (shape : Γ ⊢[PRAAx] tableDiagra
     Γ ⊢[PRAAx] diagramDegree D (columnCount p) ≐ heightPrefix p (columnCount p) := by
   unfold diagramDegree heightPrefix
   refine sum_congr_bounded _ _ _ _ _ ?_
-  ipra_enter [hj] with [shape] using [subst_tableDiagramShape, subst_columnCount]
-  rw [original_height_body_at, height_body_at]
-  exact (table_diagram_shape_at _ _ _ (var 0) shape hj).andE₂
+  ipra_enter [hj] with [shape]
+  rw [height_body_at]
+  simpa [originalHeightBody, inst2] using (table_diagram_shape_at _ _ _ (var 0) shape hj).andE₂
 
 /-- Under the validity predicate, the diagram degree is the height total of the cell. -/
 theorem diagram_degree_height_total (D U S r c q : PTm n) (valid : Γ ⊢[PRAAx] sourceInputsValid D U S r c q) :
@@ -297,10 +270,8 @@ predecessor is at least the height total of the cell. -/
 theorem diagram_radix_large (D U S r c q : PTm n) (valid : Γ ⊢[PRAAx] sourceInputsValid D U S r c q) :
     Γ ⊢[PRAAx] (diagramRadix D (columnCount (profile S r c)) ≐
         succ (pred (diagramRadix D (columnCount (profile S r c))))) ⋏
-      le (heightTotal S c) (pred (diagramRadix D (columnCount (profile S r c)))) := by
-  have back : Γ ⊢[PRAAx] pred (diagramRadix D (columnCount (profile S r c))) ≐
-      succ (diagramDegree D (columnCount (profile S r c))) := pred_succ _
-  exact (congrSucc back).eqSymm.andI
-    (le_congr (.eqRefl _) back.eqSymm (height_total_le_degree D U S r c q valid))
+      le (heightTotal S c) (pred (diagramRadix D (columnCount (profile S r c)))) :=
+  (congrSucc (pred_succ _)).eqSymm.andI
+    (le_congr (.eqRefl _) (pred_succ _).eqSymm (height_total_le_degree D U S r c q valid))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionPivotDiagram

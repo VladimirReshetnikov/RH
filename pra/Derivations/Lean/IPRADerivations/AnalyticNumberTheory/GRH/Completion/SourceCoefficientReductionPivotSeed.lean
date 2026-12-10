@@ -30,20 +30,18 @@ open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminant (wordCode)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (sign_even one_mul_canonical)
 open LeanProofs.IPRA.Analysis.GaussianRationalDegreeConvolution (degreeConvolution degreeTerm)
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qmul)
-open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution
-  (exponentCoefficient subst_exponentCoefficient exponent_inside data)
+open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution (exponentCoefficient exponent_inside data)
 open LeanProofs.IPRA.Analysis.GaussianRationalMonicReduction (singleton_lookup)
-open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qone subst_qone qone_canonical qmul_congr)
+open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qone qone_canonical qmul_congr)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit count count_zero parity_zero)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 open TerminalFillingPolynomialMinor
-  (polynomialMinor signedWordsAtDegree subst_signedWordsAtDegree signedBody signed_body_at
-    signed_term_at_matching_degree term_address_zero computed_minor_coefficient_at_degree)
+  (polynomialMinor signedWordsAtDegree signedBody signed_body_at signed_term_at_matching_degree term_address_zero
+    computed_minor_coefficient_at_degree)
 open TerminalFillingPolynomialProduct
-  (fillingPolynomial subst_fillingPolynomial fillingHorizon subst_fillingHorizon filling_horizon_succ
-    filling_coefficient_succ empty_filling_horizon)
+  (fillingPolynomial fillingHorizon filling_horizon_succ filling_coefficient_succ empty_filling_horizon)
 open TerminalSourceFamilyRowBounds (tableRowHeight)
 open TerminalSourceFamilyTable (tableSize columns familyAt family_at_zero seed_cell_length)
 open TerminalSourceHeightWords (heightRadix decoded_height_at)
@@ -61,21 +59,16 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem zero_minor_coefficient (E b m : PTm n) (hm : Γ ⊢[PRAAx] m ≐ zero) :
     Γ ⊢[PRAAx] exponentCoefficient (polynomialMinor E b m (TerminalFillingPolynomialMinor.horizon E b m))
       (m * TerminalFillingPolynomialMinor.horizon E b m) zero ≐ qone := by
-  have read := (exponent_inside (Γ := Γ) (polynomialMinor E b m (TerminalFillingPolynomialMinor.horizon E b m))
-    (m * TerminalFillingPolynomialMinor.horizon E b m) zero (zero_le _)).eqTrans
-      (computed_minor_coefficient_at_degree E b m zero (zero_le _))
   have empty : Γ ⊢[PRAAx] signedWordsAtDegree E b m zero ≐ signedWordsAtDegree E b zero zero := by
     ipra_congr (signedWordsAtDegree (var 0) (var 1) (var 2) (var 3) : PTm 4)
-      with [.eqRefl E, .eqRefl b, hm, .eqRefl zero] using [subst_signedWordsAtDegree]
-  have term : Γ ⊢[PRAAx] inst2 signedBody zero (pairT E (pairT b (pairT zero zero))) ≐ qone :=
-    (signed_body_at E b zero zero zero).eqTrans
-      ((signed_term_at_matching_degree E b zero zero zero (term_address_zero E b zero (wordCode zero zero))).eqTrans
-        (sign_even zero (wordCode zero zero) (parity_zero _)))
-  have one : Γ ⊢[PRAAx] signedWordsAtDegree E b zero zero ≐ qone := by
-    unfold signedWordsAtDegree
-    exact (GaussianRationalFiniteSum.sum_index_congr signedBody (count_zero (Γ := Γ)) (.eqRefl _)).eqTrans
-      (GaussianRationalFiniteSum.sum_singleton signedBody _ term qone_canonical)
-  exact read.eqTrans (empty.eqTrans one)
+      with [.eqRefl E, .eqRefl b, hm, .eqRefl zero]
+  refine ((exponent_inside _ _ zero (zero_le _)).eqTrans
+    (computed_minor_coefficient_at_degree E b m zero (zero_le _))).eqTrans (empty.eqTrans ?_)
+  exact (GaussianRationalFiniteSum.sum_index_congr signedBody (count_zero (Γ := Γ)) (.eqRefl _)).eqTrans
+    (GaussianRationalFiniteSum.sum_singleton signedBody _
+      ((signed_body_at E b zero zero zero).eqTrans
+        ((signed_term_at_matching_degree E b zero zero zero (term_address_zero E b zero (wordCode zero zero))).eqTrans
+          (sign_even zero (wordCode zero zero) (parity_zero _)))) qone_canonical)
 
 /-! ## Fillings of height zero -/
 
@@ -83,7 +76,7 @@ theorem zero_minor_coefficient (E b m : PTm n) (hm : Γ ⊢[PRAAx] m ≐ zero) :
 def zeroHeights (F d : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift d) ⟶ sndT (entry (Syn.shift F) (var 0)) ≐ zero)
 
-ipra_subst zeroHeights [subst_up_shift', subst_lt, subst_entry, subst_sndT, ConciseIPRA.PTm.subst_zero]
+ipra_subst zeroHeights [subst_up_shift']
 
 theorem zero_heights_at (F d j : PTm n) (h : Γ ⊢[PRAAx] zeroHeights F d) (hj : Γ ⊢[PRAAx] lt j d) :
     Γ ⊢[PRAAx] sndT (entry F j) ≐ zero := by
@@ -94,27 +87,19 @@ private theorem zero_step (F b d : PTm n) (hcol : Γ ⊢[PRAAx] sndT (entry F d)
     (hC : Γ ⊢[PRAAx] exponentCoefficient (fillingPolynomial F b d) (fillingHorizon F b d) zero ≐ qone) :
     Γ ⊢[PRAAx] (fillingHorizon F b (succ d) ≐ zero) ⋏
       (exponentCoefficient (fillingPolynomial F b (succ d)) (fillingHorizon F b (succ d)) zero ≐ qone) := by
-  let P := fillingPolynomial F b d
-  let Q := coefficients (entry F d) b
-  let N := fillingHorizon F b d
-  let M := degree (entry F d) b
-  have flat : Γ ⊢[PRAAx] M ≐ zero := (congrMul hcol (.eqRefl _)).eqTrans (zero_mul _)
-  have horizonZero : Γ ⊢[PRAAx] fillingHorizon F b (succ d) ≐ zero :=
-    (filling_horizon_succ F b d).eqTrans ((congrAdd hH flat).eqTrans (add_zero zero))
-  have left : Γ ⊢[PRAAx] entry P (monus N zero) ≐ qone := (exponent_inside P N zero (zero_le N)).eqSymm.eqTrans hC
+  let P := fillingPolynomial F b d; let Q := coefficients (entry F d) b
+  let N := fillingHorizon F b d; let M := degree (entry F d) b
   have index : Γ ⊢[PRAAx] exponentCoefficient Q M (monus zero zero) ≐ exponentCoefficient Q M zero := by
-    ipra_congr (exponentCoefficient (var 0) (var 1) (var 2) : PTm 3)
-      with [.eqRefl Q, .eqRefl M, monus_zero zero] using [subst_exponentCoefficient]
-  have right : Γ ⊢[PRAAx] exponentCoefficient Q M (monus zero zero) ≐ qone :=
-    index.eqTrans (zero_minor_coefficient (fstT (entry F d)) b (sndT (entry F d)) hcol)
-  have term : Γ ⊢[PRAAx] inst2 degreeBody zero (data P Q N M zero) ≐ qone :=
-    (degree_body_at P Q N M zero zero).eqTrans ((term_inside P Q N M zero zero (le_refl zero)).eqTrans
-      ((qmul_congr left right).eqTrans (one_mul_canonical qone qone_canonical)))
-  have convolution : Γ ⊢[PRAAx] degreeConvolution P Q N M zero ≐ qone := by
-    unfold degreeConvolution
-    exact (GaussianRationalFiniteSum.sum_index_congr degreeBody (congrSucc hH) (.eqRefl _)).eqTrans
-      (GaussianRationalFiniteSum.sum_singleton degreeBody _ term qone_canonical)
-  exact horizonZero.andI ((filling_coefficient_succ F b d zero (zero_le _)).eqTrans convolution)
+    ipra_congr (exponentCoefficient (var 0) (var 1) (var 2) : PTm 3) with [.eqRefl Q, .eqRefl M, monus_zero zero]
+  refine ((filling_horizon_succ F b d).eqTrans
+    ((congrAdd hH ((congrMul hcol (.eqRefl _)).eqTrans (zero_mul _))).eqTrans (add_zero zero))).andI
+    ((filling_coefficient_succ F b d zero (zero_le _)).eqTrans ?_)
+  exact (GaussianRationalFiniteSum.sum_index_congr degreeBody (congrSucc hH) (.eqRefl _)).eqTrans
+    (GaussianRationalFiniteSum.sum_singleton degreeBody _
+      ((degree_body_at P Q N M zero zero).eqTrans ((term_inside P Q N M zero zero (le_refl zero)).eqTrans
+        ((qmul_congr ((exponent_inside P N zero (zero_le N)).eqSymm.eqTrans hC)
+          (index.eqTrans (zero_minor_coefficient (fstT (entry F d)) b (sndT (entry F d)) hcol))).eqTrans
+          (one_mul_canonical qone qone_canonical)))) qone_canonical)
 
 private theorem zero_height_law (F b d : PTm n) (flat : Γ ⊢[PRAAx] zeroHeights F d) :
     Γ ⊢[PRAAx] (fillingHorizon F b d ≐ zero) ⋏
@@ -122,12 +107,11 @@ private theorem zero_height_law (F b d : PTm n) (flat : Γ ⊢[PRAAx] zeroHeight
   ipra_qfind_upto d with ((fillingHorizon (Syn.shift F) (Syn.shift b) (var 0) ≐ zero) ⋏
       (exponentCoefficient (fillingPolynomial (Syn.shift F) (Syn.shift b) (var 0))
         (fillingHorizon (Syn.shift F) (Syn.shift b) (var 0)) zero ≐ qone))
-    (⟨trivial, trivial⟩) [subst_fillingHorizon, subst_fillingPolynomial, subst_exponentCoefficient, subst_qone]
+    (⟨trivial, trivial⟩)
   · exact (empty_filling_horizon F b).andI ((exponent_inside _ _ zero (zero_le _)).eqTrans
       ((entry_congr (fold_zero F b) ((congrMonus (empty_filling_horizon F b) (.eqRefl zero)).eqTrans
         (monus_zero zero))).eqTrans (singleton_lookup qone)))
-  · ipra_step [ih, hlt] with [flat] using [subst_zeroHeights, subst_fillingHorizon, subst_fillingPolynomial,
-      subst_exponentCoefficient, subst_qone]
+  · ipra_step [ih, hlt] with [flat]
     exact zero_step _ _ (var 0) (zero_heights_at _ _ (var 0) flat hlt) ih.andE₁ ih.andE₂
 
 /-- A filling whose first `d` columns have height zero has coefficient horizon zero. -/
@@ -145,24 +129,18 @@ theorem zero_height_coefficient (F b d : PTm n) (flat : Γ ⊢[PRAAx] zeroHeight
 
 /-- The heights decoded from the height ordinal zero are zero. -/
 theorem seed_height_zero (S j : PTm n) (hj : Γ ⊢[PRAAx] lt j (columns S)) :
-    Γ ⊢[PRAAx] tableRowHeight S zero j ≐ zero := by
-  let B := heightRadix (TerminalSourceFamilyTable.horizon S)
-  have read : Γ ⊢[PRAAx] tableRowHeight S zero j ≐ digit B zero j :=
-    decoded_height_at (TerminalSourceFamilyTable.horizon S) (columns S) zero j hj
-  have quotient : Γ ⊢[PRAAx] digit B zero j ≐ rem zero B := congrAp2 remF (quo_zero _) (.eqRefl _)
-  have remainder : Γ ⊢[PRAAx] rem zero B ≐ zero :=
-    (Division.div_mod_of_lt (.eqRefl (succ (TerminalSourceFamilyTable.horizon S)))
-      (Order.lt_succ_of_le (zero_le _))).andE₂
-  exact read.eqTrans (quotient.eqTrans remainder)
+    Γ ⊢[PRAAx] tableRowHeight S zero j ≐ zero :=
+  (decoded_height_at (TerminalSourceFamilyTable.horizon S) (columns S) zero j hj).eqTrans
+    ((congrAp2 remF (quo_zero _) (.eqRefl _)).eqTrans
+      (Division.div_mod_of_lt (.eqRefl (succ (TerminalSourceFamilyTable.horizon S)))
+        (Order.lt_succ_of_le (zero_le _))).andE₂)
 
 /-- A member of a cell at stage zero is the member zero of the cell of the height ordinal zero. -/
 theorem seed_member (S c t : PTm n) (hc : Γ ⊢[PRAAx] lt c (tableSize S))
-    (ht : Γ ⊢[PRAAx] lt t (length (familyAt S zero c))) : Γ ⊢[PRAAx] (c ≐ zero) ⋏ (t ≐ zero) := by
-  have len := (congrFst (family_at_zero S c hc)).eqTrans (seed_cell_length S c)
-  have small : Γ ⊢[PRAAx] lt t (eqb c zero) := lt_congr (.eqRefl _) len ht
-  refine .orE (eq_or_ne c zero) ?_ ?_
-  · have below : (c ≐ zero) :: Γ ⊢[PRAAx] lt t one := lt_congr (.eqRefl _) (eqb_of_eq Prf.hyp0) small.wk
-    exact Prf.hyp0.andI (le_antisymm (Order.le_of_lt_succ below) (zero_le _))
-  · exact lt_zero_absurd _ (lt_congr (.eqRefl _) (eqb_of_ne Prf.hyp0) small.wk)
+    (ht : Γ ⊢[PRAAx] lt t (length (familyAt S zero c))) : Γ ⊢[PRAAx] (c ≐ zero) ⋏ (t ≐ zero) :=
+  let small := lt_congr (.eqRefl _) ((congrFst (family_at_zero S c hc)).eqTrans (seed_cell_length S c)) ht
+  .orE (eq_or_ne c zero)
+    (Prf.hyp0.andI (le_antisymm (Order.le_of_lt_succ (lt_congr (.eqRefl _) (eqb_of_eq Prf.hyp0) small.wk)) (zero_le _)))
+    (lt_zero_absurd _ (lt_congr (.eqRefl _) (eqb_of_ne Prf.hyp0) small.wk))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionPivotSeed

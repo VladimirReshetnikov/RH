@@ -31,40 +31,35 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionPiv
 
 open_ipra
 open LeanProofs.ConciseIPRA.PTm (succ)
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qone)
-open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (delta subst_delta delta_canonical)
+open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (delta delta_canonical)
 open LeanProofs.IPRA.Analysis.GaussianRationalCurveFibers (gaussian_one_nonzero)
 open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution (exponentCoefficient)
-open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode subst_recode recode_congr recode_eq)
-open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
+open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode recode_congr recode_eq)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 open SourceCoefficientReductionCertificate
   (pivotIdentity upperIdentity upperIdentityRow expansionIdentity search_result_of_pivots_and_expansion)
-open SourceCoefficientReductionInvariant (sourceInputsValid subst_sourceFibreSound)
-open SourceCoefficientReductionInverseCap (markedHorizon subst_markedHorizon markedTable subst_markedTable)
+open SourceCoefficientReductionInvariant (sourceInputsValid)
+open SourceCoefficientReductionInverseCap (markedHorizon markedTable)
 open SourceCoefficientReductionPivotDiagram (marked_cell_member supported_degree_le_marked height_total_le_degree)
-open SourceCoefficientReductionPivotMember (memberFilling pivotDegree subst_pivotDegree heightTotal)
+open SourceCoefficientReductionPivotMember (memberFilling pivotDegree heightTotal)
 open SourceCoefficientReductionPivotProduct (prefixCoefficient)
 open SourceCoefficientReductionPivotTriangular (memberCoefficient prefix_coefficient_columns pivot_cell_at)
 open SourceCoefficientReductionSearch (searchResult)
 open SourceCoefficientReductionTriangularIdentity (pivotsBelow)
-open TerminalBorderingColumns (columnCount subst_columnCount input_column_count)
-open TerminalDiagramRadix (diagramRadix subst_diagramRadix diagramDegree)
+open TerminalBorderingColumns (columnCount input_column_count)
+open TerminalDiagramRadix (diagramRadix diagramDegree)
 open TerminalFillingPolynomialProduct (fillingPolynomial fillingHorizon)
-open TerminalFillingProductAction (subst_fillingValid)
-open TerminalSourceColourCoverage (subst_sourceFibreComplete)
 open TerminalSourceFamilyRowBounds (subst_familyAt)
-open TerminalSourceFamilyTable (tableSize subst_tableSize profile subst_profile familyAt columns)
-open TerminalSourceRawBranchLayout (subst_tableDiagramShape)
-open TerminalSourceRawFibreMarking (rawFibreMarking subst_rawFibreMarking)
+open TerminalSourceFamilyTable (tableSize profile familyAt columns)
+open TerminalSourceRawFibreMarking (rawFibreMarking)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-ipra_subst sourceInputsValid [subst_lt, subst_tableSize, subst_fillingValid, subst_columnCount, subst_profile,
-  subst_tableDiagramShape, subst_sourceFibreComplete, subst_sourceFibreSound]
+ipra_subst sourceInputsValid
 
 /-! ## The pivot columns -/
 
@@ -78,19 +73,17 @@ order of the family. -/
 def pivotColumns (S b q c : PTm n) : PTm n :=
   sequence pivotColumnsBody (length (familyAt S q c)) (pairT S (pairT b (pairT q c)))
 
-ipra_subst pivotColumns [subst_sequence, subst_length, subst_familyAt, subst_pairT]
+ipra_subst pivotColumns [subst_familyAt]
 
 /-- The entry `s` of the pivot columns is the pivot degree of the member `s`. -/
 theorem pivot_columns_at (S b q c s : PTm n) (hs : Γ ⊢[PRAAx] lt s (length (familyAt S q c))) :
     Γ ⊢[PRAAx] entry (pivotColumns S b q c) s ≐ pivotDegree S b c (entry (familyAt S q c) s) := by
   refine (sequence_decode pivotColumnsBody hs).eqTrans ?_
-  simp only [pivotColumnsBody, inst2, subst_pivotDegree, subst_entry, subst_familyAt, subst_fstT, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
+  simp only [pivotColumnsBody, inst2]
   have tail := snd_pair (Γ := Γ) S (pairT b (pairT q c))
   have rest := tail.sndE
   ipra_congr (pivotDegree (var 0) (var 1) (var 3) (entry (familyAt (var 0) (var 2) (var 3)) (var 4)) : PTm 5)
-    with [fst_pair S (pairT b (pairT q c)), tail.fstE, rest.fstE, rest.sndE, .eqRefl s]
-    using [subst_pivotDegree, subst_entry, subst_familyAt]
+    with [fst_pair S (pairT b (pairT q c)), tail.fstE, rest.fstE, rest.sndE, .eqRefl s] using [subst_familyAt]
 
 /-! ## The coefficients of the marked rows at the pivot degrees -/
 
@@ -103,30 +96,20 @@ theorem member_pivot_coefficient (D U S r c q t s : PTm n) (valid : Γ ⊢[PRAAx
           (columnCount (profile S r c)))
         (fillingHorizon (memberFilling S c (entry (familyAt S q c) t)) (diagramRadix D (columnCount (profile S r c)))
           (columnCount (profile S r c)))
-        (pivotDegree S (diagramRadix D (columnCount (profile S r c))) c (entry (familyAt S q c) s)) ≐ delta t s := by
-  have colEq : Γ ⊢[PRAAx] columnCount (profile S r c) ≐ columns S := input_column_count _ _ _ _ _
-  have law : Γ ⊢[PRAAx] memberCoefficient S (succ (diagramDegree D (columnCount (profile S r c)))) c
-      (entry (familyAt S q c) t)
-      (pivotDegree S (succ (succ (diagramDegree D (columnCount (profile S r c))))) c (entry (familyAt S q c) s)) ≐
-        delta t s :=
-    pivot_cell_at S (succ (diagramDegree D (columnCount (profile S r c)))) q c t s valid.andE₁
-      (height_total_le_degree D U S r c q valid) hs hts
-  have columns : Γ ⊢[PRAAx] prefixCoefficient (memberFilling S c (entry (familyAt S q c) t))
-      (succ (succ (diagramDegree D (columnCount (profile S r c))))) (columnCount (profile S r c))
-      (pivotDegree S (succ (succ (diagramDegree D (columnCount (profile S r c))))) c (entry (familyAt S q c) s)) ≐
-        delta t s :=
-    (prefix_coefficient_columns _ _ colEq (.eqRefl _)).eqTrans law
-  exact columns
+        (pivotDegree S (diagramRadix D (columnCount (profile S r c))) c (entry (familyAt S q c) s)) ≐ delta t s :=
+  (prefix_coefficient_columns _ _ (input_column_count _ _ _ _ _) (.eqRefl _)).eqTrans
+    (pivot_cell_at S (succ (diagramDegree D (columnCount (profile S r c)))) q c t s valid.andE₁
+      (height_total_le_degree D U S r c q valid) hs hts)
 
 /-- Under the validity predicate, every pivot degree is at most the horizon of the marked table. -/
 theorem pivot_column_below (D U S r c q s : PTm n) (valid : Γ ⊢[PRAAx] sourceInputsValid D U S r c q)
     (hs : Γ ⊢[PRAAx] lt s (length (familyAt S q c))) :
     Γ ⊢[PRAAx] le (pivotDegree S (diagramRadix D (columnCount (profile S r c))) c (entry (familyAt S q c) s))
       (markedHorizon D (rawFibreMarking D U (familyAt S q c) (columnCount (profile S r c)))
-        (columnCount (profile S r c)) (length (familyAt S q c))) := by
-  have diag := member_pivot_coefficient D U S r c q s s valid hs (le_refl s)
-  have one := diag.eqTrans (Analysis.RationalArithmetic.select_one _ _ _ (eqb_of_eq (.eqRefl s)))
-  exact supported_degree_le_marked D U S r c q s _ valid hs
+        (columnCount (profile S r c)) (length (familyAt S q c))) :=
+  let one := (member_pivot_coefficient D U S r c q s s valid hs (le_refl s)).eqTrans
+    (Analysis.RationalArithmetic.select_one _ _ _ (eqb_of_eq (.eqRefl s)))
+  supported_degree_le_marked D U S r c q s _ valid hs
     (.impI (.impE gaussian_one_nonzero (one.wk.eqSymm.eqTrans Prf.hyp0)))
 
 /-- Under the validity predicate, the marked row `t` has the coefficient `delta t s` at the pivot
@@ -135,19 +118,14 @@ theorem marked_pivot_cell (D U S r c q t s : PTm n) (valid : Γ ⊢[PRAAx] sourc
     (hs : Γ ⊢[PRAAx] lt s (length (familyAt S q c))) (hts : Γ ⊢[PRAAx] le t s) :
     Γ ⊢[PRAAx] recode (cell (markedTable D (rawFibreMarking D U (familyAt S q c) (columnCount (profile S r c)))
         (columnCount (profile S r c)) (length (familyAt S q c))) t
-        (entry (pivotColumns S (diagramRadix D (columnCount (profile S r c))) q c) s)) ≐ delta t s := by
-  have ht : Γ ⊢[PRAAx] lt t (length (familyAt S q c)) := lt_of_le_of_lt hts hs
-  have column := pivot_columns_at S (diagramRadix D (columnCount (profile S r c))) q c s hs
-  have read : Γ ⊢[PRAAx] cell (markedTable D (rawFibreMarking D U (familyAt S q c) (columnCount (profile S r c)))
-        (columnCount (profile S r c)) (length (familyAt S q c))) t
-        (entry (pivotColumns S (diagramRadix D (columnCount (profile S r c))) q c) s) ≐
-      cell (markedTable D (rawFibreMarking D U (familyAt S q c) (columnCount (profile S r c)))
-        (columnCount (profile S r c)) (length (familyAt S q c))) t
-        (pivotDegree S (diagramRadix D (columnCount (profile S r c))) c (entry (familyAt S q c) s)) :=
-    entry_congr (.eqRefl _) column
-  have value := (marked_cell_member D U S r c q t _ valid ht (pivot_column_below D U S r c q s valid hs)).eqTrans
-    (member_pivot_coefficient D U S r c q t s valid hs hts)
-  exact (recode_congr (read.eqTrans value)).eqTrans (recode_eq _ (delta_canonical t s))
+        (entry (pivotColumns S (diagramRadix D (columnCount (profile S r c))) q c) s)) ≐ delta t s :=
+  let M := markedTable D (rawFibreMarking D U (familyAt S q c) (columnCount (profile S r c)))
+    (columnCount (profile S r c)) (length (familyAt S q c))
+  let read := entry_congr (.eqRefl (entry M t))
+    (pivot_columns_at S (diagramRadix D (columnCount (profile S r c))) q c s hs)
+  let value := (marked_cell_member D U S r c q t _ valid (lt_of_le_of_lt hts hs)
+    (pivot_column_below D U S r c q s valid hs)).eqTrans (member_pivot_coefficient D U S r c q t s valid hs hts)
+  (recode_congr (read.eqTrans value)).eqTrans (recode_eq _ (delta_canonical t s))
 
 /-! ## The pivot identity and the reduction of the search -/
 
@@ -163,15 +141,11 @@ theorem raw_pivot_identity (D U S r c q : PTm n) (valid : Γ ⊢[PRAAx] sourceIn
         (columnCount (profile S r c)) (length (familyAt S q c)))) := by
   refine .andI ?_ ?_
   · unfold pivotsBelow
-    ipra_enter [hs] with [valid] using [subst_sourceInputsValid, subst_pivotColumns, subst_diagramRadix,
-      subst_columnCount, subst_profile, subst_markedHorizon, subst_rawFibreMarking, subst_familyAt, subst_length,
-      subst_entry, ConciseIPRA.PTm.subst_succ]
+    ipra_enter [hs] with [valid] using [subst_familyAt]
     exact lt_congr (pivot_columns_at _ _ _ _ (var 0) hs).eqSymm (.eqRefl _)
       (Order.lt_succ_of_le (pivot_column_below _ _ _ _ _ _ (var 0) valid hs))
   · unfold upperIdentity upperIdentityRow
-    ipra_enter [ht, hs, hts] with [valid] using [subst_sourceInputsValid, subst_pivotColumns, subst_diagramRadix,
-      subst_columnCount, subst_profile, subst_markedTable, subst_rawFibreMarking, subst_familyAt, subst_length,
-      subst_entry, subst_recode, subst_cell, subst_delta]
+    ipra_enter [ht, hs, hts] with [valid] using [subst_familyAt]
     exact marked_pivot_cell _ _ _ _ _ _ (var 1) (var 0) valid hs hts
 
 /-- For the raw-order marking of the computed family, under the validity predicate of the source
