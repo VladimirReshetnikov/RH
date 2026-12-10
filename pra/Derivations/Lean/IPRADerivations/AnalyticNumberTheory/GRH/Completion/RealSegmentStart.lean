@@ -39,10 +39,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RealSegmentStart
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.SequenceComposition (block)
 open CountedDiskPrincipalSplitChart (reportSplitStage)
-open GaussianRationalFiniteProduct (qprod product_succ)
-open GaussianRationalHorner (evaluate positive_product qmul)
+open GaussianRationalFiniteProduct (product_succ)
+open GaussianRationalHorner (evaluate)
 open GaussianRationalLowerBounds (lower lower_congr product_lower)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GeneratedExponentTables (count)
@@ -70,47 +69,33 @@ theorem family_start (q J k L N : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     Γ ⊢[PRAAx] lower
       (evaluate (characterTable q J k (reportSplitStage q J L)) (belowOne J N))
       (one*two) (pw (num 8*denominator q) (count q)*(num 8*q)) := by
-  have hB : Γ ⊢[PRAAx] le one (num 8*denominator q) :=
-    positive_product _ _ (Common.one_le_succ (num 7)) (denominator_positive q)
-  have ev : Γ ⊢[PRAAx]
-      evaluate (characterTable q J k (reportSplitStage q J L)) (belowOne J N) ≐
-        qmul (qprod (valueBody charTableF) (count q)
-            (blockData (ordinals (succ (count q))) (charData q J k (reportSplitStage q J L))
-              (belowOne J N)))
-          (evaluate (block charTableF (ordinals (succ (count q)))
-            (charData q J k (reportSplitStage q J L)) (count q)) (belowOne J N)) :=
-    (family_value charTableF (ordinals (succ (count q)))
+  have hB : Γ ⊢[PRAAx] le one (num 8*denominator q) := by ipra_pos [denominator_positive q]
+  let bd := blockData (ordinals (succ (count q))) (charData q J k (reportSplitStage q J L)) (belowOne J N)
+  exact lower_congr
+    ((family_value charTableF (ordinals (succ (count q)))
         (charData q J k (reportSplitStage q J L)) (belowOne J N) (succ (count q))
         (succ (count q)) (le_refl _) (character_nonempty q J k (reportSplitStage q J L))).eqTrans
-      ((product_succ (valueBody charTableF) (count q) _).eqTrans
-        (qmul_congr (.eqRefl _) (value_body_at charTableF _ _ _ (count q))))
-  have lowN : Γ ⊢[PRAAx] lower
-      (qprod (valueBody charTableF) (count q)
-        (blockData (ordinals (succ (count q))) (charData q J k (reportSplitStage q J L))
-          (belowOne J N))) one (pw (num 8*denominator q) (count q)) :=
-    product_lower_of_witness (valueBody charTableF) (count q) _ (num 8*denominator q) hB
+      ((product_succ (valueBody charTableF) (count q) bd).eqTrans
+        (qmul_congr (.eqRefl _) (value_body_at charTableF _ _ _ (count q))))).eqSymm
+    (.eqRefl _) (.eqRefl _)
+    (product_lower _ _ _ _ _ _ (pw_one_le hB (count q)) (by ipra_pos)
+      (product_lower_of_witness (valueBody charTableF) (count q) bd (num 8*denominator q) hB
+        (lower_congr
+          ((value_body_at charTableF _ _ _ _).eqTrans
+            (value_congr
+              ((char_block q J k (reportSplitStage q J L) _
+                  (lt_of_lt_of_le Prf.hyp0 (le_succ_self _))).eqTrans
+                (char_table_nonprincipal q _ J k (reportSplitStage q J L) Prf.hyp0))
+              (.eqRefl (belowOne J N)))).eqSymm
+          (.eqRefl _) (.eqRefl _)
+          (own_table_margin_below_one q _ J N k hq.wk Prf.hyp0 hN.wk hfar.wk hk.wk)))
       (lower_congr
-        ((value_body_at charTableF _ _ _ _).eqTrans
-          (value_congr
-            ((char_block q J k (reportSplitStage q J L) _
-                (lt_of_lt_of_le Prf.hyp0 (le_succ_self _))).eqTrans
-              (char_table_nonprincipal q _ J k (reportSplitStage q J L) Prf.hyp0))
-            (.eqRefl (belowOne J N)))).eqSymm
-        (.eqRefl _) (.eqRefl _)
-        (own_table_margin_below_one q _ J N k hq.wk Prf.hyp0 hN.wk hfar.wk hk.wk))
-  have lowP : Γ ⊢[PRAAx] lower
-      (evaluate (block charTableF (ordinals (succ (count q)))
-        (charData q J k (reportSplitStage q J L)) (count q)) (belowOne J N)) two (num 8*q) :=
-    lower_congr
-      (value_congr
-        ((char_block q J k (reportSplitStage q J L) (count q)
-            (Order.lt_succ_of_le (le_refl _))).eqTrans
-          (char_table_principal q J k (reportSplitStage q J L))).eqSymm
-        (.eqRefl (belowOne J N)))
-      (.eqRefl _) (.eqRefl _) (principal_margin_below_one q J L N hq hL hN hfarP)
-  exact lower_congr ev.eqSymm (.eqRefl _) (.eqRefl _)
-    (product_lower _ _ _ _ _ _ (pw_one_le hB (count q))
-      (positive_product _ _ (Common.one_le_succ (num 7)) hq) lowN lowP)
+        (value_congr
+          ((char_block q J k (reportSplitStage q J L) (count q)
+              (Order.lt_succ_of_le (le_refl _))).eqTrans
+            (char_table_principal q J k (reportSplitStage q J L))).eqSymm
+          (.eqRefl (belowOne J N)))
+        (.eqRefl _) (.eqRefl _) (principal_margin_below_one q J L N hq hL hN hfarP)))
 
 /-- **The start with every split at the common stage `commonStage q J u`.** -/
 theorem family_start_common (q J u N : PTm n) (hq : Γ ⊢[PRAAx] le one q)

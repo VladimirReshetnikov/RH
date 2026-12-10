@@ -55,8 +55,8 @@ open GeneratedExponentTables (count)
 open QuarticTaylorCoefficientProgram (anchor subst_anchor)
 open RetainedHorizontalNonprincipalCenter (split_success)
 open FarRightConcat (root_sum_congr)
-open FarRightSums (ownTable ownRoots ordinals)
-open MarginFamilyTable (familyProduct subst_familyProduct value_congr derivative_congr)
+open FarRightSums (ordinals)
+open MarginFamilyTable (subst_familyProduct value_congr derivative_congr)
 open MarginFamilyCap (capBlocks)
 open MarginFamilyLog (quotient_congr)
 open MarginFamilyStep (closeBlocks)
@@ -105,27 +105,25 @@ theorem close_block (q J k kp x Dc a D B Ek o : PTm n)
         (evaluate (block charTableF (ordinals (succ (count q))) (charData q J k kp) o) x))
       (rootSum (block charRootsF (ordinals (succ (count q))) (charData q J k kp) o)
         (length (block charRootsF (ordinals (succ (count q))) (charData q J k kp) o)) x)
-      (two*B+(Dc*charCap q J)*(two*B*B)) Ek := by
-  refine .orE (lt_succ_cases ho) ?_ ?_
-  · have hb : (lt o (count q) :: Γ) ⊢[PRAAx] lt o (count q) := Prf.hyp0
-    exact close_transport
-      ((char_block q J k kp o ho.wk).eqTrans (char_table_nonprincipal q o J k kp hb))
-      ((roots_block q J k kp o ho.wk).eqTrans (char_roots_nonprincipal q o J k kp hb))
+      (two*B+(Dc*charCap q J)*(two*B*B)) Ek :=
+  .orE (lt_succ_cases ho)
+    (close_transport
+      ((char_block q J k kp o ho.wk).eqTrans (char_table_nonprincipal q o J k kp Prf.hyp0))
+      ((roots_block q J k kp o ho.wk).eqTrans (char_roots_nonprincipal q o J k kp Prf.hyp0))
       hEk.wk hEk1.wk
-      (character_close_nonprincipal q J k kp x Dc a D B o hq.wk hb
-        (split_success q o J k (Common.one_le_of_pos hq.wk) hb hk.wk) hx.wk hxρ.wk hDc.wk hD.wk
-        hB.wk caps.wk low.wk floor.wk (le_trans small.wk hEk1.wk))
-  · have hb : ((o ≐ count q) :: Γ) ⊢[PRAAx] o ≐ count q := Prf.hyp0
-    exact close_transport
+      (character_close_nonprincipal q J k kp x Dc a D B o hq.wk Prf.hyp0
+        (split_success q o J k (Common.one_le_of_pos hq.wk) Prf.hyp0 hk.wk) hx.wk hxρ.wk hDc.wk hD.wk
+        hB.wk caps.wk low.wk floor.wk (le_trans small.wk hEk1.wk)))
+    (close_transport
       ((char_block q J k kp o ho.wk).eqTrans
-        ((char_table_congr (.eqRefl q) hb (.eqRefl J) (.eqRefl k) (.eqRefl kp)).eqTrans
+        ((char_table_congr (.eqRefl q) Prf.hyp0 (.eqRefl J) (.eqRefl k) (.eqRefl kp)).eqTrans
           (char_table_principal q J k kp)))
       ((roots_block q J k kp o ho.wk).eqTrans
-        ((char_roots_congr (.eqRefl q) hb (.eqRefl J) (.eqRefl k) (.eqRefl kp)).eqTrans
+        ((char_roots_congr (.eqRefl q) Prf.hyp0 (.eqRefl J) (.eqRefl k) (.eqRefl kp)).eqTrans
           (char_roots_principal q J k kp)))
       hEk.wk hEk2.wk
       (character_close_principal q J k kp x Dc a D B hsp.wk hx.wk hxρ.wk hDc.wk hD.wk hB.wk
-        caps.wk low.wk floor.wk (le_trans small.wk hEk2.wk))
+        caps.wk low.wk floor.wk (le_trans small.wk hEk2.wk)))
 
 /-- **Every table of the family against the root sum of its split**, with one denominator. -/
 theorem character_close_schema (q J k kp x Dc a D B Ek : PTm n)

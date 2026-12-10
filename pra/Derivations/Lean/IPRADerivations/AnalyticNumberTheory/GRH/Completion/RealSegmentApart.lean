@@ -43,7 +43,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RealSegmentApart
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.SequenceComposition (length block)
 open GaussianCoefficientNameBounds (unit)
 open GaussianRationalHorner (canonical evaluate)
 open GaussianRationalMetric (bounded distanceBounded)
@@ -58,8 +57,8 @@ open RetainedHorizontalNonprincipalCenter (split_success)
 open TubeMarksNodes (factorsApart)
 open FarRightSums (ownTable ownRoots ordinals)
 open MarginStepTaylor (circle_of_centre_cap)
-open MarginFamilyTable (familyProduct family_length degreeSum value_congr)
-open MarginFamilyCap (capBlocks family_cap)
+open MarginFamilyTable (family_length value_congr)
+open MarginFamilyCap (family_cap)
 open MarginFamilyApart (gap_of_room)
 open MarginFamilyCharacters (charTableF charData charCap char_block char_table_nonprincipal
   char_table_principal character_nonempty)
@@ -91,7 +90,7 @@ theorem point_factor_nonprincipal (q J k kp x a D o : PTm n)
     (value_congr ((char_block q J k kp o ho').eqTrans (char_table_nonprincipal q o J k kp ho))
       (.eqRefl x))
     (.eqRefl _) (.eqRefl _)
-    (character_factor_lower q J k kp x (num 8) a D o ho' hx (Common.one_le_succ (num 7)) hD
+    (character_factor_lower q J k kp x (num 8) a D o ho' hx (by ipra_pos) hD
       (real_caps q J k kp x hq hxb) low)
 
 /-- **The margin of the principal table at a point of the real segment.** -/
@@ -107,7 +106,7 @@ theorem point_factor_principal (q J k kp x a D : PTm n)
     (value_congr ((char_block q J k kp (count q) ho').eqTrans (char_table_principal q J k kp))
       (.eqRefl x))
     (.eqRefl _) (.eqRefl _)
-    (character_factor_lower q J k kp x (num 8) a D (count q) ho' hx (Common.one_le_succ (num 7))
+    (character_factor_lower q J k kp x (num 8) a D (count q) ho' hx (by ipra_pos)
       hD (real_caps q J k kp x hq hxb) low)
 
 /-! ### The roots of every split -/
@@ -116,8 +115,8 @@ theorem apart_denominator (M D' : PTm n) (hM : Γ ⊢[PRAAx] le one M)
     (hD' : Γ ⊢[PRAAx] le one D') :
     (Γ ⊢[PRAAx] le one (num 32*(num 8*M)*D')) ∧
       (Γ ⊢[PRAAx] le (two*(num 8*one)) (num 32*(num 8*M)*D')) := by
-  have hMD : Γ ⊢[PRAAx] le one (M*D') := Common.one_le_mul _ _ hM hD'
-  exact ⟨by ipra_le 256 * sl hMD + 255, by ipra_le 256 * sl hMD + 240⟩
+  have hMD : Γ ⊢[PRAAx] le one (M*D') := by ipra_pos
+  exact ⟨by ipra_le!, by ipra_le!⟩
 
 /-- **The roots of the split of a nonprincipal table are at distance at least
 `1/(32·8·M·D·M^(count q))` from a point of the real segment where the product has the margin
@@ -130,18 +129,17 @@ theorem point_apart_nonprincipal (q J k kp x a D o : PTm n)
     (low : Γ ⊢[PRAAx] lower (evaluate (characterTable q J k kp) x) a D)
     (room : Γ ⊢[PRAAx] le (two*(D * pw (charCap q J) (count q))) (unit (succ k))) :
     Γ ⊢[PRAAx] factorsApart (ownRoots q o J k) x one
-      (num 32*(num 8*charCap q J)*(D * pw (charCap q J) (count q))) := by
-  have hM := cap_positive (Γ := Γ) q J
-  have hD' : Γ ⊢[PRAAx] le one (D * pw (charCap q J) (count q)) :=
-    Common.one_le_mul _ _ hD (pw_one_le hM _)
-  have den := apart_denominator (charCap q J) (D * pw (charCap q J) (count q)) hM hD'
-  exact character_apart_nonprincipal q J k kp x (num 8) one D o one
+      (num 32*(num 8*charCap q J)*(D * pw (charCap q J) (count q))) :=
+  let hM := cap_positive (Γ := Γ) q J
+  let hD' : Γ ⊢[PRAAx] le one (D * pw (charCap q J) (count q)) := by ipra_pos [hM]
+  let den := apart_denominator (charCap q J) (D * pw (charCap q J) (count q)) hM hD'
+  character_apart_nonprincipal q J k kp x (num 8) one D o one
     (num 32*(num 8*charCap q J)*(D * pw (charCap q J) (count q))) hq ho
     (split_success q o J k (Common.one_le_of_pos hq) ho hk) hx (real_anchor J x hxb)
-    (Common.one_le_succ (num 7)) den.1 hD den.2 (real_caps q J k kp x hq hxb)
+    (by ipra_pos) den.1 hD den.2 (real_caps q J k kp x hq hxb)
     (unit_margin _ a D ha hD low)
     (gap_of_room (num 8) (charCap q J) (unit (succ k)) one (D * pw (charCap q J) (count q))
-      (Common.one_le_succ (num 7)) hM hD' (le_congr (.eqRefl _) (one_mul _).eqSymm room))
+      (by ipra_pos) hM hD' (by ipra_le!))
 
 /-- **The roots of the split of the principal table are at distance at least
 `1/(32·8·M·D·M^(count q))` from a point of the real segment where the product has the margin
@@ -155,17 +153,16 @@ theorem point_apart_principal (q J k kp x a D : PTm n)
     (low : Γ ⊢[PRAAx] lower (evaluate (characterTable q J k kp) x) a D)
     (room : Γ ⊢[PRAAx] le (two*(D * pw (charCap q J) (count q))) (unit (succ kp))) :
     Γ ⊢[PRAAx] factorsApart (PrincipalTaylorSplit.roots q J kp) x one
-      (num 32*(num 8*charCap q J)*(D * pw (charCap q J) (count q))) := by
-  have hM := cap_positive (Γ := Γ) q J
-  have hD' : Γ ⊢[PRAAx] le one (D * pw (charCap q J) (count q)) :=
-    Common.one_le_mul _ _ hD (pw_one_le hM _)
-  have den := apart_denominator (charCap q J) (D * pw (charCap q J) (count q)) hM hD'
-  exact character_apart_principal q J k kp x (num 8) one D one
+      (num 32*(num 8*charCap q J)*(D * pw (charCap q J) (count q))) :=
+  let hM := cap_positive (Γ := Γ) q J
+  let hD' : Γ ⊢[PRAAx] le one (D * pw (charCap q J) (count q)) := by ipra_pos [hM]
+  let den := apart_denominator (charCap q J) (D * pw (charCap q J) (count q)) hM hD'
+  character_apart_principal q J k kp x (num 8) one D one
     (num 32*(num 8*charCap q J)*(D * pw (charCap q J) (count q))) hsp hx (real_anchor J x hxb)
-    (Common.one_le_succ (num 7)) den.1 hD den.2 (real_caps q J k kp x hq hxb)
+    (by ipra_pos) den.1 hD den.2 (real_caps q J k kp x hq hxb)
     (unit_margin _ a D ha hD low)
     (gap_of_room (num 8) (charCap q J) (unit (succ kp)) one (D * pw (charCap q J) (count q))
-      (Common.one_le_succ (num 7)) hM hD' (le_congr (.eqRefl _) (one_mul _).eqSymm room))
+      (by ipra_pos) hM hD' (by ipra_le!))
 
 /-! ### Between two mesh points -/
 
@@ -181,39 +178,23 @@ theorem between_margin (q J k kp x y a D e F : PTm n)
     (room : Γ ⊢[PRAAx] le
       (two*(num 8*(num 8*pw (charCap q J) (succ (count q)))*e*D)) (a*F)) :
     Γ ⊢[PRAAx] lower (evaluate (characterTable q J k kp) y) a (two*D) := by
-  have h8 : Γ ⊢[PRAAx] le one (num 8 : PTm n) := Common.one_le_succ (num 7)
-  have hMN : Γ ⊢[PRAAx] le one (pw (charCap q J) (succ (count q))) :=
-    pw_one_le (cap_positive q J) _
-  have hDF : Γ ⊢[PRAAx] le one (D*F) := Common.one_le_mul _ _ hD hF
-  have capP := family_cap charTableF (ordinals (succ (count q))) (charData q J k kp)
-    (succ (count q)) x one (num 8) (charCap q J) (succ (count q)) (le_refl _)
-    (character_nonempty q J k kp) (real_caps q J k kp x hq hxb)
-  have lip : Γ ⊢[PRAAx] distanceBounded (evaluate (characterTable q J k kp) y)
-      (evaluate (characterTable q J k kp) x)
-      (num 8*(num 8*pw (charCap q J) (succ (count q)))*e) F :=
-    difference_from_circle _ _ x y (num 8) e F (pw (charCap q J) (succ (count q)))
-      (family_length charTableF (ordinals (succ (count q))) (charData q J k kp)
-        (succ (count q))) hx hy h8 hF near hhalf
-      (circle_of_centre_cap _ _ x (num 8) (pw (charCap q J) (succ (count q)))
-        (family_length charTableF (ordinals (succ (count q))) (charData q J k kp)
-          (succ (count q))) h8 capP)
-  have hY : Γ ⊢[PRAAx] le one (num 8*(num 8*pw (charCap q J) (succ (count q)))*e*D) :=
-    Common.one_le_mul _ _
-      (Common.one_le_mul _ _ (Common.one_le_mul _ _ h8 (Common.one_le_mul _ _ h8 hMN)) he) hD
-  have hYa : Γ ⊢[PRAAx] le (num 8*(num 8*pw (charCap q J) (succ (count q)))*e*D) (a*F) := by
-    ipra_le sl room + 𝔞 (num 8*(num 8*pw (charCap q J) (succ (count q)))*e*D)
+  set Y := num 8*(num 8*pw (charCap q J) (succ (count q)))*e*D
+  have hDF : Γ ⊢[PRAAx] le one (D*F) := by ipra_pos
+  have hYa : Γ ⊢[PRAAx] le Y (a*F) := by ipra_le sl room + 𝔞 Y
   have eX' := natEq (eq_add_of_le hYa)
-  have lowF : Γ ⊢[PRAAx] lower (evaluate (characterTable q J k kp) x)
-      (monus (a*F) (num 8*(num 8*pw (charCap q J) (succ (count q)))*e*D)+
-        num 8*(num 8*pw (charCap q J) (succ (count q)))*e*D) (D*F) :=
-    lower_mono _ a D _ (D*F) hD hDF low (by ipra_le 0 with 𝔞 D * eX')
-  have err : Γ ⊢[PRAAx] distanceBounded (evaluate (characterTable q J k kp) x)
-      (evaluate (characterTable q J k kp) y)
-      (num 8*(num 8*pw (charCap q J) (succ (count q)))*e*D) (D*F) :=
-    distance_radius_mono _ _ _ F _ (D*F) hF hDF (le_of_eq_add (d := zero) (by ipra_ring))
-      (distance_symmetric _ _ _ F hF lip)
-  have lowY := lower_after_error _ _ _ _ (D*F) hY hDF lowF err
-  exact lower_mono _ _ (D*F) a (two*D) hDF (Common.one_le_mul _ _ Common.one_le_two hD) lowY
+  have hlen := family_length (Γ := Γ) charTableF (ordinals (succ (count q))) (charData q J k kp) (succ (count q))
+  have lip := difference_from_circle _ _ x y (num 8) e F (pw (charCap q J) (succ (count q))) hlen
+    hx hy (by ipra_pos) hF near hhalf
+    (circle_of_centre_cap _ _ x (num 8) (pw (charCap q J) (succ (count q))) hlen (by ipra_pos)
+      (family_cap charTableF (ordinals (succ (count q))) (charData q J k kp) (succ (count q)) x one
+        (num 8) (charCap q J) (succ (count q)) (le_refl _) (character_nonempty q J k kp)
+        (real_caps q J k kp x hq hxb)))
+  exact lower_mono _ _ (D*F) a (two*D) hDF (by ipra_pos)
+    (lower_after_error _ _ (monus (a*F) Y) Y (D*F)
+      (by dsimp only [Y]; ipra_pos [cap_positive (Γ := Γ) q J]) hDF
+      (lower_mono _ a D _ (D*F) hD hDF low (by ipra_le 0 with 𝔞 D * eX'))
+      (distance_radius_mono _ _ _ F Y (D*F) hF hDF (by dsimp only [Y]; ipra_le 0)
+        (distance_symmetric _ _ _ F hF lip)))
     (by ipra_le 𝔞 D * sl room with 2 * 𝔞 D * eX')
 
 #print axioms point_factor_nonprincipal

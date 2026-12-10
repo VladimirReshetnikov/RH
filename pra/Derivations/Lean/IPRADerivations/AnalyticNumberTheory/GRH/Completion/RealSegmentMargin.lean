@@ -61,27 +61,25 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RealSegmentMargin
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.SequenceComposition (length append subst_append fold subst_fold)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length append subst_append subst_fold)
 open RationalValueBounds (upper upper_congr)
 open GaussianCoefficientNameBounds (unit subst_unit bounded_radius_mono)
-open GaussianRationalHorner (canonical evaluate qzero qmul)
+open GaussianRationalHorner (evaluate qzero qmul)
 open GaussianRationalMetric (bounded)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalLowerBounds (lower)
-open GaussianRationalRootLogDerivative (rootSum subst_rootSum)
+open GaussianRationalRootLogDerivative (rootSum)
 open GeneratedExponentTables (count)
 open QuarticTaylorCoefficientProgram (anchor subst_anchor)
-open FarRightSums (ordinals levelData subst_levelData untwistedRoots)
+open FarRightSums (ordinals subst_levelData untwistedRoots)
 open MarginStepInduction (marginAt allBelow all_below_at)
 open MarginStepPropagation (tableValue table_value_at)
 open MarginStepClosedForm (marginNum marginDen closedNum closedDen closed_num_at closed_den_at)
-open MarginFamilyStep (closeBlocks)
 open MarginFamilyPropagation (familyTable family_table_at cap_program_at rootLogStage rootLogSchema
   transferNum transferDen transfer_num_at transfer_den_at)
-open MarginFamilyCharacters (charTableF charRootsF charData subst_charData subst_ordinals charCap
-  subst_charCap character_caps)
-open MarginFamilyCharacterMargin (characterTable characterRoots outer_at data_at size_at
-  cap_program pointStage pointSchema point_at character_margin_propagation_roots)
+open MarginFamilyCharacters (charTableF charRootsF charData subst_ordinals charCap subst_charCap character_caps)
+open MarginFamilyCharacterMargin (characterTable outer_at data_at size_at
+  cap_program pointSchema point_at character_margin_propagation_roots)
 open RealSegmentRoots (character_root_sum_model)
 open RealSegmentPower (floor_lower)
 open RealSegmentClose (character_close_schema)
@@ -208,48 +206,25 @@ theorem root_stage (c : PTm 2) (q J k kp a D Gn Gd Dc A E B Ek : PTm 1)
       (inst1 (charData q J k kp) x) (inst1 (succ (count q)) x) h (inst1 (closeNum Dc q J B) x)
       (inst1 Ek x) (inst1 Gn x) (inst1 Gd x) i x := by
   have p := point_at c h Rn Rp Nm x i points hi
-  have hx : Γ ⊢[PRAAx] canonical (inst2 c i x) := p.andE₂.andE₁
-  have hxn : Γ ⊢[PRAAx] bounded (inst2 c i x) Rn (num 128) := p.andE₂.andE₂.andE₁
-  have hxp : Γ ⊢[PRAAx] bounded (inst2 c i x) Rp (num 8) := p.andE₂.andE₂.andE₂
   have caps := character_caps (inst1 q x) (inst1 J x) (inst1 k x) (inst1 kp x) (inst2 c i x) Rn Rp
-    (inst1 Dc x) hq hDc hxn fitn hxp fitp
+    (inst1 Dc x) hq hDc p.andE₂.andE₂.andE₁ fitn p.andE₂.andE₂.andE₂ fitp
   have hxρ : Γ ⊢[PRAAx] bounded (inst2 c i x) (anchor (inst1 J x)) one :=
-    bounded_radius_mono _ Rp (num 8) (anchor (inst1 J x)) one (Common.one_le_succ (num 7))
-      (le_refl one) (le_congr (Common.mul_one_right Rp).eqSymm (mul_comm _ _) hRp) hxp
-  have hGd' : Γ ⊢[PRAAx] le one (inst1 E x*inst1 Ek x*inst1 Gd x) :=
-    Common.one_le_mul _ _ (Common.one_le_mul _ _ hE hEk) hGd
-  have low := floor_lower _ _ _ _ _ _ _ _ _ i Nm t jj (le_of_lt hi) hNm hE hD hGd' hrate hG loss
+    bounded_radius_mono _ Rp (num 8) (anchor (inst1 J x)) one (by ipra_pos)
+      (le_refl one) (by ipra_le!) p.andE₂.andE₂.andE₂
+  have low := floor_lower _ _ _ _ _ _ _ _ _ i Nm t jj (le_of_lt hi) hNm hE hD
+    (Common.one_le_mul _ _ (Common.one_le_mul _ _ hE hEk) hGd) hrate hG loss
     (margin_elim c q J k kp a D Gn Gd Dc A E (closeNum Dc q J B) Ek i x
       (all_below_at _ _ _ i x i below (le_refl i)))
-  have hDcut : Γ ⊢[PRAAx] le one (inst1 D x*(two*pw two jj)) :=
-    Common.one_le_mul _ _ hD
-      (Common.one_le_mul _ _ Common.one_le_two (pw_one_le Common.one_le_two jj))
-  have floor : Γ ⊢[PRAAx] le
-      (inst1 D x*(two*pw two jj)*pw (charCap (inst1 q x) (inst1 J x)) (count (inst1 q x)))
-      (inst1 a x*inst1 B x) := by
-    ipra_le sl hBfloor + sl ha * 𝔞 (inst1 B x)
-  have close : Γ ⊢[PRAAx] closeBlocks charTableF charRootsF (inst1 (ordinals (succ (count q))) x)
-      (inst1 (charData q J k kp) x) (inst1 (succ (count q)) x) (inst2 c i x)
-      (inst1 (closeNum Dc q J B) x) (inst1 Ek x) := by
-    rw [outer_at, data_at, size_at, close_num_at]
-    exact character_close_schema (inst1 q x) (inst1 J x) (inst1 k x) (inst1 kp x) (inst2 c i x)
-      (inst1 Dc x) (inst1 a x) (inst1 D x*(two*pw two jj)) (inst1 B x) (inst1 Ek x) hq hk hsp hx
-      hxρ hDc hDcut hB hEk hEk1 hEk2 caps low floor small
-  have sum : Γ ⊢[PRAAx] upper
-      (fstT (qmul h (rootSum
-        (fold charRootsF (inst1 (ordinals (succ (count q))) x) (inst1 (charData q J k kp) x)
-          (inst1 (succ (count q)) x))
-        (length (fold charRootsF (inst1 (ordinals (succ (count q))) x)
-          (inst1 (charData q J k kp) x) (inst1 (succ (count q)) x)))
-        (inst2 c i x)))) (fstT (qzero : PTm n)) (inst1 Gn x) (inst1 Gd x) := by
-    rw [outer_at, data_at, size_at]
-    exact upper_congr
-      (congrFst (qmul_congr (.eqRefl h)
-        (character_root_sum_model (inst1 q x) (inst1 J x) (inst1 k x) (inst1 kp x)
-          (inst2 c i x)).eqSymm))
-      (.eqRefl _) (.eqRefl _) (.eqRefl _) up
-  unfold rootLogStage
-  exact .andI close sum
+  unfold rootLogStage; rw [outer_at, data_at, size_at]
+  exact .andI
+    (by rw [close_num_at]
+        exact character_close_schema (inst1 q x) (inst1 J x) (inst1 k x) (inst1 kp x) (inst2 c i x)
+          (inst1 Dc x) (inst1 a x) (inst1 D x*(two*pw two jj)) (inst1 B x) (inst1 Ek x) hq hk hsp
+          p.andE₂.andE₁ hxρ hDc (by ipra_pos) hB hEk hEk1 hEk2 caps low
+          (by ipra_le sl hBfloor + sl ha * 𝔞 (inst1 B x)) small)
+    (upper_congr (congrFst (qmul_congr (.eqRefl h)
+        (character_root_sum_model (inst1 q x) (inst1 J x) (inst1 k x) (inst1 kp x) (inst2 c i x)).eqSymm))
+      (.eqRefl _) (.eqRefl _) (.eqRefl _) up)
 
 /-! ### The schema of the root form -/
 
@@ -362,8 +337,7 @@ theorem character_margin_floor (c : PTm 2) (q J k kp a D Gn Gd Dc A E B Ek : PTm
     Γ ⊢[PRAAx] lower
       (evaluate (characterTable (inst1 q x) (inst1 J x) (inst1 k x) (inst1 kp x)) (inst2 c j x))
       (inst1 a x) (inst1 D x*(two*pw two jj)) :=
-  floor_lower _ _ _ _ _ _ _ _ _ j Nm t jj hj hNm hE hD
-    (Common.one_le_mul _ _ (Common.one_le_mul _ _ hE hEk) hGd) hrate hG loss
+  floor_lower _ _ _ _ _ _ _ _ _ j Nm t jj hj hNm hE hD (by ipra_pos) hrate hG loss
     (character_margin_propagation_roots c q J k kp a D Gn Gd Dc A E (closeNum Dc q J B) Ek h Rn Rp
       Nm x j hj hq hDc hE hA hh hhalf hD hGd hEk (le_of_lt hrate) fitn fitp points start
       (root_schema c q J k kp a D Gn Gd Dc A E B Ek hq hk hsp hDc hE hD hGd hEk hB ha fitn fitp

@@ -63,7 +63,7 @@ open MarginFamilyPropagation (transferNum transferDen)
 open MarginFamilyTable (value_congr)
 open MarginFamilyCharacters (charCap)
 open MarginFamilyCharacterMargin (characterTable cap_positive)
-open KappaLinkCollar (marginIndex belowOne)
+open KappaLinkCollar (marginIndex)
 open RealSegmentVertex (fit_nonprincipal fit_principal)
 open RealSegmentMesh (meshPoint mesh_start mesh_schema step_bounded)
 open RealSegmentStart (family_start)
@@ -138,9 +138,9 @@ theorem real_segment_margin (q J k kp a D Gn Gd B Ek S a0 : PTm 1) (Nm x j t jj 
   exact character_margin_floor (meshPoint J S a0) q J k kp a D Gn Gd (num 8) one S B Ek
     (radiusPoint one (inst1 S x)) (num 16*monus (num 8*anchor (inst1 J x)) (num 4))
     (monus (num 8*anchor (inst1 J x)) (num 4)) Nm x j t jj hj hq hk hsp
-    (by rw [e8]; exact Common.one_le_succ (num 7)) hS (by rw [e1]; exact le_refl one) hD hGd hEk hB
+    (by rw [e8]; ipra_pos) hS (by rw [e1]; exact le_refl one) hD hGd hEk hB
     ha (by rw [e1]; exact step_bounded _ hS)
-    (by rw [e8, e1]; exact le_congr (by ipra_ring) (.eqRefl _) h16)
+    (by rw [e8, e1]; ipra_le!)
     (by rw [e8]; exact fit_nonprincipal _) (by rw [e8]; exact fit_principal _)
     (Common.monus_le_self _ _) (mesh_schema J S a0 Nm x hS cut hr) start hEk1 hEk2 hBfloor small
     hNm (by rw [e1]; exact hrate) (by rw [e1]; exact hG) (by rw [e8, e1]; exact loss) pos
@@ -186,10 +186,8 @@ theorem real_segment_margin_explicit (q J k kp a D Gn B Ek S a0 : PTm 1) (Nm x j
       (inst1 D x*(two*pw two (two*succ (inst1 Gn x)))) := by
   have hX : Γ ⊢[PRAAx] le one
       (pw (charCap (inst1 q x) (inst1 J x)) (succ (count (inst1 q x)))*inst1 D x*
-        pw two (two*succ (inst1 Gn x))) :=
-    Common.one_le_mul _ _
-      (Common.one_le_mul _ _ (pw_one_le (cap_positive (inst1 q x) (inst1 J x)) _) hD)
-      (pw_one_le Common.one_le_two _)
+        pw two (two*succ (inst1 Gn x))) := by
+    ipra_pos [cap_positive (Γ := Γ) (inst1 q x) (inst1 J x)]
   have ht1 := choice_factor_positive _ t hX ht
   have hS := choice_mesh_positive (inst1 Gn x) (inst1 S x) t eS ht1
   exact real_segment_margin q J k kp a D Gn S B Ek S a0 Nm x j t (two*succ (inst1 Gn x)) hj hq hk
