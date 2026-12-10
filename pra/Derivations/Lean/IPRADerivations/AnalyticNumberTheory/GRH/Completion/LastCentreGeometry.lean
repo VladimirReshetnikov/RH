@@ -62,15 +62,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.LastCentreGeometry
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open RationalSupMetric (numeratorOf denominatorOf)
 open RationalArgmin (rationalLE rationalEq)
 open RationalValueBounds (upper)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (qsub)
-open GaussianPositiveRealArithmetic (sign numerator)
+open GaussianPositiveRealArithmetic (sign)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid)
 open SignedGammaWindowSelection.Grid (scalarAt)
 open ChartDictionaryStages (familyDenominator)
@@ -94,13 +93,10 @@ local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 /-- `re q ≥ e/F` with `e ≥ 1` gives `re q > 0`. -/
 theorem positive_of_gap (q e F : PTm n) (he : Γ ⊢[PRAAx] le one e)
     (hgap : Γ ⊢[PRAAx] gapAbove (fstT q) e F) : Γ ⊢[PRAAx] realPositive q := by
-  have hed := positive_product e (denominatorOf (fstT q)) he
-    (RationalArgmin.denominator_positive (Γ := Γ) (fstT q))
-  have hgap' : Γ ⊢[PRAAx] le (e * denominatorOf (fstT q) + F * (numeratorOf (fstT q)).neg)
-    (F * (numeratorOf (fstT q)).pos) := hgap
   have hlt : Γ ⊢[PRAAx] lt (F * (numeratorOf (fstT q)).neg) (F * (numeratorOf (fstT q)).pos) := by
-    show Γ ⊢[PRAAx] le (succ (F * (numeratorOf (fstT q)).neg)) (F * (numeratorOf (fstT q)).pos)
-    ipra_le sl hgap' + sl hed
+    unfold gapAbove at hgap
+    ipra_le! with [hgap, positive_product e (denominatorOf (fstT q)) he
+      (RationalArgmin.denominator_positive (Γ := Γ) (fstT q))]
   exact .orE (lt_or_le (numeratorOf (fstT q)).neg (numeratorOf (fstT q)).pos) Prf.hyp0
     (le_lt_absurd _ (mul_le_mul_left F Prf.hyp0) hlt.wk)
 
@@ -109,18 +105,17 @@ theorem cone_of_gap (q e F h s : PTm n) (he : Γ ⊢[PRAAx] le one e) (hs : Γ �
     (hgap : Γ ⊢[PRAAx] gapAbove (fstT q) e F)
     (near : Γ ⊢[PRAAx] sizeWithin (sndT q) h s)
     (hhe : Γ ⊢[PRAAx] le (h * F) (e * s)) : Γ ⊢[PRAAx] inCone q := by
-  have hgap' : Γ ⊢[PRAAx] le (e * denominatorOf (fstT q) + F * (numeratorOf (fstT q)).neg)
-    (F * (numeratorOf (fstT q)).pos) := hgap
-  have near' : Γ ⊢[PRAAx] le (s * zabs (numeratorOf (sndT q))) (h * denominatorOf (sndT q)) := near
   have E := natEq (eq_add_of_le (sign_of_positive q (positive_of_gap q e F he hgap)))
+  unfold gapAbove at hgap; unfold sizeWithin at near
   refine Common.mul_cancel_le (positive_product s e hs he) ?_
-  show Γ ⊢[PRAAx] le (s * e * (zabs (numeratorOf (sndT q)) * denominatorOf (fstT q)))
+  show Γ ⊢[PRAAx] le
+    (s * e * (Foundations.GapDecision.zabs (numeratorOf (sndT q)) * denominatorOf (fstT q)))
     (s * e * (monus (numeratorOf (fstT q)).pos (numeratorOf (fstT q)).neg *
       denominatorOf (sndT q)))
   ipra_le (𝔞 (monus (numeratorOf (fstT q)).pos (numeratorOf (fstT q)).neg) *
         𝔞 (denominatorOf (sndT q))) * sl hhe +
-      (𝔞 h * 𝔞 (denominatorOf (sndT q))) * sl hgap' +
-      (𝔞 e * 𝔞 (denominatorOf (fstT q))) * sl near'
+      (𝔞 h * 𝔞 (denominatorOf (sndT q))) * sl hgap +
+      (𝔞 e * 𝔞 (denominatorOf (fstT q))) * sl near
     with (𝔞 h * 𝔞 F * 𝔞 (denominatorOf (sndT q))) * E
 
 /-- The strict form of `within_of_step`. -/
@@ -192,9 +187,7 @@ theorem join_scale_budget (g : Grid) (x e F G : PTm n)
       ((G + G) * (e * familyDenominator g x +
         scalarAt g.shiftNumerator x * scalarAt g.kernelDenominator x * F))
       (F * familyDenominator g x) := by
-  unfold familyDenominator
-  exact le_congr (by ipra_ring) (by ipra_ring)
-    (mul_le_mul_left (scalarAt g.kernelDenominator x) hG)
+  unfold familyDenominator; ipra_le! with [mul_le_mul_left (scalarAt g.kernelDenominator x) hG]
 
 /-- **The exact admissible scale for the gap `64·u/v′`**: `129·G·u ≤ v′`. -/
 theorem scale_of_units (G u v : PTm n) (h : Γ ⊢[PRAAx] le (num 129 * G * u) v) :

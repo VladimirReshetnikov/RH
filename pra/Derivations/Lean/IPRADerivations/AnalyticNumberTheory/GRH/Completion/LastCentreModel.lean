@@ -68,10 +68,6 @@ open PoleSumAlgebra (polarModel weightsFrom regular_eq_reference)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem chart_gap (z r0 : PTm n) :
-    Γ ⊢[PRAAx] qsub (qsub z r0) qone ≐ qsub z (chartOne r0) := by
-  ipra_gauss_eq using [chartOne]
-
 /-- **The chart model, split**: `chartModel … z ≐ C(z − r0) − c(z − r0)·(Σ_u(z) − Σ_t(z))` at a
 point with `|z − (r0 + 1)| ≥ e/F`. -/
 theorem chart_model_split (K rb κ f r0 Ru Rt z e F : PTm n)
@@ -82,7 +78,7 @@ theorem chart_model_split (K rb κ f r0 Ru Rt z e F : PTm n)
         (qmul (factor f (qsub z r0))
           (qsub (rootSum Ru (length Ru) z) (rootSum Rt (length Rt) z))) :=
   have l1 : Γ ⊢[PRAAx] lower (qsub (qsub z r0) qone) e F :=
-    lower_congr (chart_gap z r0).eqSymm (.eqRefl _) (.eqRefl _) far1
+    lower_congr (by ipra_gauss_eq using [chartOne]) (.eqRefl _) (.eqRefl _) far1
   reference_value_split K (qsub rb r0) κ f (rootSum Ru (length Ru) z) (rootSum Rt (length Rt) z)
     (qsub z r0) (reciprocal_identity_of_lower _ e F he hF l1)
     (reciprocal_identity_of_lower _ e F he hF (lower_reflect (qsub z r0) qone e F l1))
@@ -117,10 +113,6 @@ theorem polar_model_split (K rb q0 κ f r0 Ru Wu Rt Wt z e F : PTm n)
         farT0 farT1 far0 far1).eqSymm.eqTrans
       (chart_model_split K rb κ f r0 Ru Rt z e F he hF far1))
 
-private theorem scaled_split (lam C k S : PTm n) :
-    Γ ⊢[PRAAx] qmul lam (qsub C (qmul k S)) ≐ qsub (qmul lam C) (qmul (qmul lam k) S) := by
-  ipra_gauss_eq
-
 /-- **The scaled pole-sum model in the shape of the sign test**:
 `lam·polarModel(z) ≐ lam·C − (lam·c)·(Σ_u − Σ_t)`. -/
 theorem scaled_polar_model (K rb q0 κ f r0 Ru Wu Rt Wt z e F lam : PTm n)
@@ -143,7 +135,7 @@ theorem scaled_polar_model (K rb q0 κ f r0 Ru Wu Rt Wt z e F lam : PTm n)
   (qmul_congr (.eqRefl lam)
       (polar_model_split K rb q0 κ f r0 Ru Wu Rt Wt z e F he hF hq0 hκ hWu hWt farU farU0 farU1
         farT farT0 farT1 far0 far1)).eqTrans
-    (scaled_split lam _ _ _)
+    (by ipra_gauss_eq)
 
 #print axioms chart_model_split
 #print axioms polar_model_split

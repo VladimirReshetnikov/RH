@@ -51,14 +51,13 @@ open GaussianRationalPolynomialExponential (scalarSum)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalRoundedPower (distance_mul_left)
 open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr qmul_zero_right)
-open GaussianReciprocalHorner (qadd_zero_right)
 open GaussianGammaCanonicalTailExponential (scalar_zero_point)
 open ChartDictionaryGerms (productTable product_table_length product_table_evaluation)
 open AnchorGermTable (anchorGerm anchor_evaluation)
 open AnchorGermTruncation (truncatedTable truncated_length)
 open AnchorGermProduct (truncatedProduct)
 open PoleSumAlgebra (polarModel)
-open PoleSumChart (polarApart polarBounds polarRadius polarGerm polarChart polar_chart_length
+open PoleSumChart (polarApart polarBounds polarRadius polarChart polar_chart_length
   polar_chart_evaluation polar_germ_error polar_model_congr)
 open PoleSumAnchor (anchor_scaled_length)
 
@@ -82,8 +81,7 @@ theorem truncated_zero (P D d : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ D) 
   (evaluate_zero (truncatedTable P D d) d (truncated_length P D d)).eqTrans
     ((qadd_congr (.eqRefl qzero)
         ((GaussianPolynomialLowPrefix.polynomial_lookup P D d d (le_refl d)).eqTrans
-          (entry_congr (.eqRefl P)
-            ((congrMonus (.eqRefl D) (monus_self d)).eqTrans (monus_zero D))))).eqTrans
+          (entry_congr (.eqRefl P) (by ipra_rw [monus_self, monus_zero] : Γ ⊢[PRAAx] _ ≐ D)))).eqTrans
       (evaluate_zero P D hP).eqSymm)
 
 /-- **The truncated product at zero is the product of the values at zero.** -/
@@ -108,9 +106,6 @@ theorem anchor_scaled_zero (κ K lam : PTm n) :
       ((anchor_evaluation κ K qzero).eqTrans
         ((scalar_sum_congr (qmul_zero_right κ)).eqTrans (scalar_zero_point K))))
 
-private theorem swap_unit (g l : PTm n) : Γ ⊢[PRAAx] qmul g (qmul l qone) ≐ qmul l g := by
-  ipra_gauss_eq
-
 /-- **The germ of the anchored pole-sum model at zero**: `Q(0) ≐ lam·polarChart(0)`. -/
 theorem germ_zero_value (K rb q0 r0 Ru Wu Rt Wt c μ d κ lam : PTm n) :
     Γ ⊢[PRAAx]
@@ -119,7 +114,7 @@ theorem germ_zero_value (K rb q0 r0 Ru Wu Rt Wt c μ d κ lam : PTm n) :
       qmul lam (evaluate (polarChart K rb q0 r0 Ru Wu Rt Wt c μ d) qzero) :=
   (truncated_product_zero _ _ d d d (polar_chart_length K rb q0 r0 Ru Wu Rt Wt c μ d)
       (anchor_scaled_length κ d lam)).eqTrans
-    ((qmul_congr (.eqRefl _) (anchor_scaled_zero κ d lam)).eqTrans (swap_unit _ lam))
+    ((qmul_congr (.eqRefl _) (anchor_scaled_zero κ d lam)).eqTrans (by ipra_gauss_eq))
 
 /-! ### The chart of the pole sum at zero -/
 
@@ -134,13 +129,11 @@ theorem polar_chart_zero (K rb q0 r0 Ru Wu Rt Wt c μ d e F M J : PTm n)
       (evaluate (polarChart K rb q0 r0 Ru Wu Rt Wt c μ d) qzero)
       (polarRadius Ru Rt F M) (e*pw J (succ d)) :=
   distance_congr
-    (polar_model_congr
-      ((qadd_congr (.eqRefl c) (qmul_zero_right μ)).eqTrans (qadd_zero_right c hc)))
+    (polar_model_congr (by ipra_gauss_eq with [hc]))
     (polar_chart_evaluation K rb q0 r0 Ru Wu Rt Wt c μ d qzero).eqSymm (.eqRefl _) (.eqRefl _)
     (polar_germ_error K rb q0 r0 Ru Wu Rt Wt c d e F M J (qmul μ qzero) he hF hJ far bnd
       (bound_congr (qmul_zero_right μ).eqSymm (.eqRefl _) (.eqRefl _)
-        (GaussianMonicResidualRadius.zero_bounded e (J*F)
-          (positive_product J F (le_trans Common.one_le_two hJ) hF))))
+        (GaussianMonicResidualRadius.zero_bounded e (J*F) (by ipra_pos [hJ, hF]))))
 
 /-! ### The link -/
 
@@ -157,8 +150,7 @@ theorem germ_centre_link (K rb q0 r0 Ru Wu Rt Wt c μ d κ lam e F M J lu ld : P
         (scaled (anchorGerm κ d) lam) d d d) (qmul (radiusPoint one (num 8)) qzero))
       (qmul lam (polarModel K rb q0 r0 Ru Wu Rt Wt c))
       (lu*polarRadius Ru Rt F M) (ld*(e*pw J (succ d))) :=
-  have hden : Γ ⊢[PRAAx] le one (e*pw J (succ d)) :=
-    positive_product _ _ he (pw_one_le (le_trans Common.one_le_two hJ) _)
+  have hden := positive_product _ _ he (pw_one_le (by ipra_le! with [hJ] : Γ ⊢[PRAAx] le one J) (succ d))
   distance_congr
     ((evaluate_congr (qmul_zero_right (radiusPoint one (num 8)))).eqTrans
       (germ_zero_value K rb q0 r0 Ru Wu Rt Wt c μ d κ lam)).eqSymm

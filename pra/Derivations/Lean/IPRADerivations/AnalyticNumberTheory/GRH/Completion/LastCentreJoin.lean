@@ -43,7 +43,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianCoefficientNameBounds (unit)
-open GaussianRationalHorner (evaluate canonical qadd_canonical)
+open GaussianRationalHorner (evaluate qadd_canonical)
 open GaussianRationalMetric (qsub qnegative bounded distanceBounded)
 open GaussianRationalReciprocal (reciprocal)
 open GaussianRationalLowerBounds (lower)
@@ -57,11 +57,11 @@ open TubeMarksNodes (factorsApart)
 open WeightedContourTables (chartOne)
 open ReferenceModelAlgebra (logMean)
 open ModelJoinPath (joinCentre join_centre_at)
-open ModelJoinProduct (productProgram product_program_at)
+open ModelJoinProduct (product_program_at)
 open PoleSumAlgebra (weightsFrom)
 open PoleSumChart (polarApart polarBounds polarRadius)
-open PoleSumStage (polarProgram polar_program_at)
-open PoleSumAnchor (anchorFamily anchor_family_at)
+open PoleSumStage (polar_program_at)
+open PoleSumAnchor (anchor_family_at)
 open RealClusterDominance (rightCount)
 open BoxRightmostGap (gapAbove sizeWithin)
 open BoxRightmostSearch (boxRightmost box_rightmost_bound)
@@ -158,31 +158,26 @@ theorem last_centre_sign_join (g : Grid) (s₀ : Inputs) (cc T P : PTm 1)
         (ll*kl) * (rightCount (inst1 Ru x) (length (inst1 Ru x)) (lastCentre g r0 T x) * Er) *
           unit (lastPrecision T P x))
       ((ll*kl) * G * (unit (lastPrecision T P x) * D))) :
-    Γ ⊢[PRAAx] φ := by
-  have conds := join_stage_conditions g r0 (scalarAt T x) x (boxRoot Ru r0 x Ku H S) e F h s G he hF
+    Γ ⊢[PRAAx] φ :=
+  let conds := join_stage_conditions g r0 (scalarAt T x) x (boxRoot Ru r0 x Ku H S) e F h s G he hF
     hs hw hv gap next near hhe hG
-  have agree : Γ ⊢[PRAAx] distanceBounded (evaluate (lastWindow g s₀ cc T P x) centrePoint)
-      (evaluate (inst3 (productProgram
-          (polarProgram K rb q0 r0 Ru Wu Rt Wt μ (joinCentre g r0) degreeProgram)
-          (anchorFamily κa lam)) (scalarAt T x) (scalarAt P x) x) centrePoint)
-      one (unit (lastPrecision T P x)) := both.andE₁
-  rw [product_program_at, polar_program_at, anchor_family_at] at agree
-  have hc : Γ ⊢[PRAAx] canonical (inst2 (joinCentre g r0) (scalarAt T x) x) := by
-    rw [join_centre_at]
-    exact qadd_canonical _ _
-  exact last_centre_sign_contradiction _ (inst1 K x) (inst1 rb x) (inst1 q0 x) κ f (inst1 r0 x)
+  last_centre_sign_contradiction _ (inst1 K x) (inst1 rb x) (inst1 q0 x) κ f (inst1 r0 x)
     (inst1 Ru x) (inst1 Wu x) (inst1 Rt x) (inst1 Wt x) (lastCentre g r0 T x) (inst1 μ x)
     (inst3 degreeProgram (scalarAt T x) (scalarAt P x) x) (inst1 κa x)
     (inst3 lam (scalarAt T x) (scalarAt P x) x)
     e F M J lu ld ll E (lastPrecision T P x) Bc B Bt ku kl kv G D Er
     (boxRightmost (inst1 Ru x) Ku (inst1 r0 x) H S) φ
-    agree both.andE₂ he hF hJ hc far bnd hE hld lamPos lamUpper lamLower hq0 hκ hWu hWt farU0 farU1
-    farT0 farT1 far1 hkv explicitPart hB weightPos weightUpper weightLower twisted hD hEr
+    (by simpa only [anchoredGerm, product_program_at, polar_program_at, anchor_family_at] using both.andE₁)
+    both.andE₂ he hF hJ
+    (by unfold lastCentre; rw [join_centre_at]; exact qadd_canonical _ _)
+    far bnd hE hld lamPos
+    lamUpper lamLower hq0 hκ hWu hWt farU0 farU1 farT0 farT1 far1 hkv explicitPart hB weightPos
+    weightUpper weightLower twisted hD hEr
     (lt_congr (.eqRefl _) hN.eqSymm
       (Order.lt_succ_of_le (box_rightmost_bound (inst1 Ru x) Ku (inst1 r0 x) H S)))
     conds.andE₁ conds.andE₂.andE₁ conds.andE₂.andE₂
     (join_right_separated g r0 (inst1 Ru x) Ku (scalarAt T x) x H S D Er hw hv hS hEr hDH
-      (le_congr hN.eqSymm (.eqRefl _) (le_refl (succ Ku))) conds.andE₁)
+      (by ipra_le! with [hN]) conds.andE₁)
     budget
 
 #print axioms last_centre_sign_join

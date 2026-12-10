@@ -58,14 +58,14 @@ open LeanProofs.IPRA.Analysis
 open RationalSupMetric (numeratorOf denominatorOf)
 open RationalValueBounds (upper upper_congr)
 open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_represents)
-open GaussianRationalHorner (qadd positive_product)
+open GaussianRationalHorner (qadd)
 open GaussianRationalMetric (qsub)
 open GaussianRationalSyntheticDivision (qsub_congr)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid)
 open SignedGammaWindowSelection.Grid (scalarAt)
 open ActualScheduleFamily (kernel_numerator_at)
 open ChartDictionaryAffine (stageCentre)
-open ChartDictionaryStages (familyNumerator familyDenominator)
+open ChartDictionaryStages (familyDenominator)
 open ModelJoinPath (joinCentre join_centre_at)
 open BoxRightmostGap (gapAbove real_difference)
 open BoxRightmostPath (centre_real family_denominator_positive)
@@ -129,20 +129,13 @@ theorem gap_key_raw (ctr : PTm 2) (i D : PTm n) :
     inst2 (gapKey ctr) i D =
       gapBit (fstT (qsub (inst2 ctr (succ i) (fstT (fstT D))) (sndT (fstT D))))
         (fstT (sndT D)) (sndT (sndT D)) := by
-  show Syn.subst ![i, D] (gapKey ctr) = _
-  simp [gapKey]
+  show Syn.subst ![i, D] (gapKey ctr) = _; simp [gapKey]
 
 theorem gap_key_at (ctr : PTm 2) (i x ρ e F : PTm n) :
     Γ ⊢[PRAAx] inst2 (gapKey ctr) i (gapData x ρ e F) ≐
       gapBit (fstT (qsub (inst2 ctr (succ i) x) ρ)) e F := by
-  rw [gap_key_raw]
-  exact gap_bit_congr
-    (congrFst (qsub_congr
-      (congrInst2 ctr (.eqRefl (succ i))
-        ((congrFst (fst_pair (pairT x ρ) (pairT e F))).eqTrans (fst_pair x ρ)))
-      ((congrSnd (fst_pair (pairT x ρ) (pairT e F))).eqTrans (snd_pair x ρ))))
-    ((congrFst (snd_pair (pairT x ρ) (pairT e F))).eqTrans (fst_pair e F))
-    ((congrSnd (snd_pair (pairT x ρ) (pairT e F))).eqTrans (snd_pair e F))
+  rw [gap_key_raw]; unfold gapData
+  ipra_rw* [fst_pair, snd_pair] using [subst_gapBit, GaussianRationalMetric.subst_qsub, subst_inst2]
 
 /-- **The last stage**: the least `i < N` such that the stage `i + 1` fails
 `re (ctr(i+1,x) − ρ) ≥ e/F`, and `N` if there is none. -/
@@ -165,15 +158,12 @@ theorem last_stage_before (ctr : PTm 2) (N x ρ e F j : PTm n)
 /-- **The last stage has the gap**, if the stage `0` has it. -/
 theorem last_stage_gap (ctr : PTm 2) (N x ρ e F : PTm n)
     (start : Γ ⊢[PRAAx] gapAbove (fstT (qsub (inst2 ctr zero x) ρ)) e F) :
-    Γ ⊢[PRAAx] gapAbove (fstT (qsub (inst2 ctr (lastStage ctr N x ρ e F) x) ρ)) e F :=
-  .orE (zero_or_succ (lastStage ctr N x ρ e F))
-    (gap_stage_congr ctr x ρ e F
-      (Prf.hyp0 : ((lastStage ctr N x ρ e F ≐ zero) :: Γ) ⊢[PRAAx]
-        lastStage ctr N x ρ e F ≐ zero).eqSymm start.wk)
-    (gap_stage_congr ctr x ρ e F
-      (Prf.hyp0 : ((lastStage ctr N x ρ e F ≐ succ (pred (lastStage ctr N x ρ e F))) :: Γ) ⊢[PRAAx]
-        lastStage ctr N x ρ e F ≐ succ (pred (lastStage ctr N x ρ e F))).eqSymm
-      (last_stage_before ctr N x ρ e F (pred (lastStage ctr N x ρ e F)) (Common.pred_lt Prf.hyp0)))
+    Γ ⊢[PRAAx] gapAbove (fstT (qsub (inst2 ctr (lastStage ctr N x ρ e F) x) ρ)) e F := by
+  refine .orE (zero_or_succ (lastStage ctr N x ρ e F)) ?_ ?_
+  · ipra_branch h with [start]; exact gap_stage_congr ctr x ρ e F h.eqSymm start
+  · ipra_branch h
+    exact gap_stage_congr ctr x ρ e F h.eqSymm
+      (last_stage_before ctr N x ρ e F (pred (lastStage ctr N x ρ e F)) (Common.pred_lt h))
 
 /-- **The stage after the last stage fails the gap**, if the search stopped before `N`. -/
 theorem last_stage_next (ctr : PTm 2) (N x ρ e F : PTm n)
@@ -195,14 +185,11 @@ theorem last_stage_passed (ctr : PTm 2) (N x ρ e F i : PTm n) (hi : Γ ⊢[PRAA
 
 /-- `M ∸ t·q ≤ (M ∸ (t+1)·q) + q`. -/
 theorem monus_step (M t q : PTm n) :
-    Γ ⊢[PRAAx] le (monus M (t * q)) (monus M (succ t * q) + q) :=
-  .orE (le_total (t * q) M)
-    (by
-      have e := natEq (eq_add_of_le (Prf.hyp0 : (le (t * q) M :: Γ) ⊢[PRAAx] le (t * q) M))
-      have m := Common.le_add_monus (Γ := le (t * q) M :: Γ) M (succ t * q)
-      ipra_le sl m with e)
-    (le_congr (Prf.hyp0 : (le M (t * q) :: Γ) ⊢[PRAAx] monus M (t * q) ≐ zero).eqSymm (.eqRefl _)
-      (zero_le _))
+    Γ ⊢[PRAAx] le (monus M (t * q)) (monus M (succ t * q) + q) := by
+  refine .orE (le_total (t * q) M) ?_ ?_
+  · ipra_branch h; ipra_le! with [eq_add_of_le h, Common.le_add_monus M (succ t * q)]
+  · ipra_branch h
+    exact le_congr (h : _ ⊢[PRAAx] monus M (t * q) ≐ zero).eqSymm (.eqRefl _) (zero_le _)
 
 /-- **One step of a path `a/b + r`**: `a ≤ a′ + sn` gives
 `re (a/b + r − ρ) ≤ re (a′/b + r − ρ) + sn/b`. -/
@@ -210,34 +197,25 @@ theorem centre_gap_upper (a a' b r ρ sn : PTm n) (hb : Γ ⊢[PRAAx] le one b)
     (h : Γ ⊢[PRAAx] le a (a' + sn)) :
     Γ ⊢[PRAAx] upper (fstT (qsub (qadd (stageCentre a b zero) r) ρ))
       (fstT (qsub (qadd (stageCentre a' b zero) r) ρ)) sn b := by
-  have ra := RationalRepresentations.represents_add _ (RationalArithmetic.negative (fstT ρ)) _ _ _ _
+  let rep (k : PTm n) := RationalRepresentations.represents_add _ (RationalArithmetic.negative (fstT ρ))
+    _ _ _ _
     (RationalRepresentations.represents_add _ (fstT r) _ _ _ _
-      (RationalRepresentations.represents_add (fstT (radiusPoint a b))
+      (RationalRepresentations.represents_add (fstT (radiusPoint k b))
         (RationalArithmetic.negative (fstT (radiusPoint zero one))) _ _ _ _
-        (radius_represents (Γ := Γ) a b hb).andE₁
+        (radius_represents (Γ := Γ) k b hb).andE₁
         (RationalRepresentations.represents_negative _ _ _
           (radius_represents (Γ := Γ) zero one (le_refl one)).andE₁))
       (RationalRepresentations.represents_self (fstT r)))
     (RationalArithmetic.negative_value (fstT ρ))
-  have ra' := RationalRepresentations.represents_add _ (RationalArithmetic.negative (fstT ρ)) _ _ _ _
-    (RationalRepresentations.represents_add _ (fstT r) _ _ _ _
-      (RationalRepresentations.represents_add (fstT (radiusPoint a' b))
-        (RationalArithmetic.negative (fstT (radiusPoint zero one))) _ _ _ _
-        (radius_represents (Γ := Γ) a' b hb).andE₁
-        (RationalRepresentations.represents_negative _ _ _
-          (radius_represents (Γ := Γ) zero one (le_refl one)).andE₁))
-      (RationalRepresentations.represents_self (fstT r)))
-    (RationalArithmetic.negative_value (fstT ρ))
-  have hE : Γ ⊢[PRAAx] le one (b * one * denominatorOf (fstT r) * denominatorOf (fstT ρ)) :=
-    positive_product _ _ (positive_product _ _ (positive_product _ _ hb (le_refl one))
-      (RationalArgmin.denominator_positive _)) (RationalArgmin.denominator_positive _)
+  have hE : Γ ⊢[PRAAx] le one (b * one * denominatorOf (fstT r) * denominatorOf (fstT ρ)) := by
+    ipra_pos [hb, RationalArgmin.denominator_positive (fstT r), RationalArgmin.denominator_positive (fstT ρ)]
   refine upper_congr
     ((real_difference (qadd (stageCentre a b zero) r) ρ).eqTrans
       (RationalAlgebra.add_congr (centre_real a b r) (.eqRefl _))).eqSymm
     ((real_difference (qadd (stageCentre a' b zero) r) ρ).eqTrans
       (RationalAlgebra.add_congr (centre_real a' b r) (.eqRefl _))).eqSymm
     (.eqRefl sn) (.eqRefl b)
-    (RationalRepresentedUpper.from_signed _ _ _ _ _ _ sn b hE hE ra ra'
+    (RationalRepresentedUpper.from_signed _ _ _ _ _ _ sn b hE hE (rep a) (rep a')
       (zle_of_toZ (monus (a' + sn) a *
         ((b * one * denominatorOf (fstT r) * denominatorOf (fstT ρ)) *
           (b * one * denominatorOf (fstT r) * denominatorOf (fstT ρ)))) ?_))
@@ -256,10 +234,8 @@ theorem join_gap_upper (g : Grid) (r0 : PTm 1) (t x ρ : PTm n)
       (fstT (qsub (inst2 (joinCentre g r0) (succ t) x) ρ))
       (scalarAt g.shiftNumerator x * scalarAt g.kernelDenominator x) (familyDenominator g x) := by
   simp only [join_centre_at]
-  exact centre_gap_upper _ _ _ _ ρ _ (family_denominator_positive g x hw hv)
-    (le_congr (kernel_numerator_at g t x).eqSymm
-      (congrAdd (kernel_numerator_at g (succ t) x).eqSymm (.eqRefl _))
-      (monus_step _ t _))
+  refine centre_gap_upper _ _ _ _ ρ _ (family_denominator_positive g x hw hv) ?_
+  ipra_rw [kernel_numerator_at g t x, kernel_numerator_at g (succ t) x]; exact monus_step _ t _
 
 #print axioms last_stage_gap
 #print axioms last_stage_next

@@ -67,11 +67,11 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
+open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianRationalCoefficientScaling (scaled)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
-open GaussianRationalHorner (evaluate qmul qzero canonical positive_product)
+open GaussianRationalHorner (evaluate qmul qzero canonical)
 open GaussianRationalMetric (qsub qnegative bounded distanceBounded)
 open GaussianRationalReciprocal (reciprocal bounded_product)
 open GaussianRationalLowerBounds (lower product_lower)
@@ -120,8 +120,7 @@ theorem last_centre_link (K rb q0 κ f r0 Ru Wu Rt Wt c μ d κa lam e F M J lu 
           (qsub (rootSum Ru (length Ru) c) (rootSum Rt (length Rt) c))))
       E (unit p) :=
   distance_radius_mono _ _ (lu*polarRadius Ru Rt F M) (ld*(e*pw J (succ d))) E (unit p)
-    (positive_product _ _ hld
-      (positive_product _ _ he (pw_one_le (le_trans Common.one_le_two hJ) _)))
+    (by ipra_pos [hld, he, pw_one_le (by ipra_le! with [hJ] : Γ ⊢[PRAAx] le one J) (succ d)])
     (unit_positive p) hE
     (distance_congr (.eqRefl _)
       (scaled_polar_model K rb q0 κ f r0 Ru Wu Rt Wt c e F lam he hF hq0 hκ hWu hWt
@@ -191,11 +190,8 @@ theorem last_centre_sign_contradiction (W K rb q0 κ f r0 Ru Wu Rt Wt c μ d κa
     E p B Bt (lu*ku) (ll*kl) (ld*kv) G (rightCount Ru (length Ru) c * Er) D φ agree window
     (last_centre_link K rb q0 κ f r0 Ru Wu Rt Wt c μ d κa lam e F M J lu ld E p he hF hJ hld hc far
       bnd lamUpper hq0 hκ hWu hWt farU0 farU1 farT0 farT1 far1 hE)
-    (positive_product ld kv hld hkv)
-    (bounded_radius_mono _ (lu*Bc) (ld*unit p) B (unit p)
-      (positive_product _ _ hld (unit_positive p)) (unit_positive p)
-      (le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_right (unit p) hB))
-      (bounded_product lam _ lu ld Bc (unit p) hld (unit_positive p) lamUpper explicitPart))
+    (by ipra_pos [hld, hkv])
+    (by ipra_bound_arith with [lamUpper, explicitPart, mul_le_mul_right (unit p) hB])
     (positive_multiply lam _ lamPos weightPos)
     (bounded_product lam _ lu ld ku kv hld hkv lamUpper weightUpper)
     (product_lower lam _ ll ld kl kv hld hkv lamLower weightLower)
