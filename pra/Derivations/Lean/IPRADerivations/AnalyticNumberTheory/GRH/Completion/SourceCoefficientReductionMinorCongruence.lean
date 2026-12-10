@@ -26,17 +26,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionMin
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminant (determinant subst_determinant)
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
-open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde
-  (table subst_table row subst_row rowBody tableBody row_body_at table_body_at)
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminant (determinant)
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
+open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (table row rowBody tableBody row_body_at table_body_at)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
 open LeanProofs.IPRA.Foundations.SequenceComposition (sequence_congr_bounded)
-open TerminalFillingPolynomialMinor
-  (exponentAt subst_exponentAt polynomialMinor subst_polynomialMinor horizon subst_horizon)
-
-open TerminalFillingPolynomialProduct (fillingPolynomial subst_fillingPolynomial)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open TerminalFillingPolynomialMinor (exponentAt polynomialMinor horizon)
+open TerminalFillingPolynomialProduct (fillingPolynomial)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 
 open private polynomialBody polynomialTable monomial rowHorizonBody rowHorizon horizonBody from
   IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingPolynomialMinor
@@ -81,8 +78,8 @@ def rowCellsEqual (E E' m r : PTm n) : Fm PTm n :=
 def cellsEqual (E E' m : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift m) ⟶ rowCellsEqual (Syn.shift E) (Syn.shift E') (Syn.shift m) (var 0))
 
-ipra_subst rowCellsEqual [subst_up_shift', subst_lt, subst_cell]
-ipra_subst cellsEqual [subst_up_shift', subst_lt, subst_rowCellsEqual]
+ipra_subst rowCellsEqual [subst_up_shift']
+ipra_subst cellsEqual [subst_up_shift']
 
 theorem cells_equal_at (E E' m r j : PTm n) (h : Γ ⊢[PRAAx] cellsEqual E E' m)
     (hr : Γ ⊢[PRAAx] lt r m) (hj : Γ ⊢[PRAAx] lt j m) : Γ ⊢[PRAAx] cell E r j ≐ cell E' r j := by
@@ -91,9 +88,8 @@ theorem cells_equal_at (E E' m r j : PTm n) (h : Γ ⊢[PRAAx] cellsEqual E E' m
 
 theorem exponent_congr (E E' b m r j : PTm n) (h : Γ ⊢[PRAAx] cellsEqual E E' m)
     (hr : Γ ⊢[PRAAx] lt r m) (hj : Γ ⊢[PRAAx] lt j m) :
-    Γ ⊢[PRAAx] exponentAt E b r j ≐ exponentAt E' b r j := by
-  unfold exponentAt
-  exact congrAp2 powF (cells_equal_at E E' m r j h hr hj) (.eqRefl b)
+    Γ ⊢[PRAAx] exponentAt E b r j ≐ exponentAt E' b r j :=
+  congrAp2 powF (cells_equal_at E E' m r j h hr hj) (.eqRefl b)
 
 private theorem polynomial_body_at (E b L r j : PTm n) :
     Γ ⊢[PRAAx] Syn.subst ![r, j, pairT E (pairT b L)] polynomialBody ≐ monomial (exponentAt E b r j) L := by
@@ -102,77 +98,57 @@ private theorem polynomial_body_at (E b L r j : PTm n) :
   ipra_congr (monomial (exponentAt (var 0) (var 1) (var 2) (var 3)) (var 4) : PTm 5)
     with [fst_pair E (pairT b L), tail.fstE, .eqRefl r, .eqRefl j, tail.sndE]
 
-private theorem polynomial_cell_congr (E E' b m L r j : PTm n) (h : Γ ⊢[PRAAx] cellsEqual E E' m)
-    (hr : Γ ⊢[PRAAx] lt r m) (hj : Γ ⊢[PRAAx] lt j m) :
-    Γ ⊢[PRAAx] Syn.subst ![r, j, pairT E (pairT b L)] polynomialBody ≐
-      Syn.subst ![r, j, pairT E' (pairT b L)] polynomialBody := by
-  have monomials : Γ ⊢[PRAAx] monomial (exponentAt E b r j) L ≐ monomial (exponentAt E' b r j) L := by
-    ipra_congr (monomial (var 0) (var 1) : PTm 2) with [exponent_congr E E' b m r j h hr hj, .eqRefl L]
-  exact (polynomial_body_at E b L r j).eqTrans (monomials.eqTrans (polynomial_body_at E' b L r j).eqSymm)
-
-private theorem polynomial_row_congr (E E' b m L r : PTm n) (h : Γ ⊢[PRAAx] cellsEqual E E' m)
-    (hr : Γ ⊢[PRAAx] lt r m) :
-    Γ ⊢[PRAAx] row polynomialBody m (pairT E (pairT b L)) r ≐ row polynomialBody m (pairT E' (pairT b L)) r := by
-  refine row_congr_cells _ _ _ _ _ ?_
-  ipra_enter [hj] with [h, hr] using [subst_cellsEqual, subst_pairT]
-  exact polynomial_cell_congr _ _ _ _ _ _ (var 0) h hr hj
-
 /-- Label matrices with equal cells give the same matrix of monomials. -/
 theorem polynomial_table_congr (E E' b m L : PTm n) (h : Γ ⊢[PRAAx] cellsEqual E E' m) :
     Γ ⊢[PRAAx] polynomialTable E b m L ≐ polynomialTable E' b m L := by
-  unfold polynomialTable
   refine table_congr_rows _ _ _ _ _ ?_
-  ipra_enter [hr] with [h] using [subst_cellsEqual, subst_pairT]
-  exact polynomial_row_congr _ _ _ _ _ (var 0) h hr
+  ipra_enter [hr] with [h]
+  refine row_congr_cells _ _ _ _ _ ?_
+  ipra_enter [hj] with [h, hr]
+  refine (polynomial_body_at _ _ _ _ (var 0)).eqTrans (.eqTrans ?_ (polynomial_body_at _ _ _ _ (var 0)).eqSymm)
+  ipra_congr (monomial (var 0) (var 1) : PTm 2) with [exponent_congr _ _ _ _ _ (var 0) h hr hj, .eqRefl _]
 
 /-- A polynomial minor depends only on the cells of its label matrix. -/
 theorem polynomial_minor_congr (E E' b m L : PTm n) (h : Γ ⊢[PRAAx] cellsEqual E E' m) :
     Γ ⊢[PRAAx] polynomialMinor E b m L ≐ polynomialMinor E' b m L := by
   unfold polynomialMinor
   ipra_congr (determinant (var 0) (var 1) (var 2) : PTm 3)
-    with [polynomial_table_congr E E' b m L h, .eqRefl m, .eqRefl L] using [subst_determinant]
+    with [polynomial_table_congr E E' b m L h, .eqRefl m, .eqRefl L]
 
 /-! ## The computed horizon -/
 
 private theorem row_horizon_body_at (E b r j : PTm n) :
     Γ ⊢[PRAAx] inst2 rowHorizonBody j (pairT E (pairT b r)) ≐ exponentAt E b r j := by
-  simp only [rowHorizonBody, inst2, subst_exponentAt, subst_fstT, subst_sndT, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one]
+  simp [rowHorizonBody, inst2]
   have tail := snd_pair (Γ := Γ) E (pairT b r)
   ipra_congr (exponentAt (var 0) (var 1) (var 2) (var 3) : PTm 4)
     with [fst_pair E (pairT b r), tail.fstE, tail.sndE, .eqRefl j]
 
 private theorem horizon_body_at (E b m r : PTm n) :
     Γ ⊢[PRAAx] inst2 horizonBody r (pairT E (pairT b m)) ≐ rowHorizon E b m r := by
-  simp only [horizonBody, inst2, subst_fstT, subst_sndT, Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one, rowHorizon, subst_ap2, subst_pairT]
+  simp [horizonBody, inst2, rowHorizon]
   have tail := snd_pair (Γ := Γ) E (pairT b m)
   exact congrAp2 _ tail.sndE (congrPairT (fst_pair E (pairT b m)) (congrPairT tail.fstE (.eqRefl r)))
-
-private theorem row_horizon_congr (E E' b m r : PTm n) (h : Γ ⊢[PRAAx] cellsEqual E E' m)
-    (hr : Γ ⊢[PRAAx] lt r m) : Γ ⊢[PRAAx] rowHorizon E b m r ≐ rowHorizon E' b m r := by
-  unfold rowHorizon
-  refine sum_congr_bounded _ _ _ _ _ ?_
-  ipra_enter [hj] with [h, hr] using [subst_cellsEqual, subst_pairT]
-  exact (row_horizon_body_at _ _ _ (var 0)).eqTrans
-    ((exponent_congr _ _ _ _ _ (var 0) h hr hj).eqTrans (row_horizon_body_at _ _ _ (var 0)).eqSymm)
 
 /-- Label matrices with equal cells have the same computed horizon. -/
 theorem horizon_congr (E E' b m : PTm n) (h : Γ ⊢[PRAAx] cellsEqual E E' m) :
     Γ ⊢[PRAAx] horizon E b m ≐ horizon E' b m := by
   unfold horizon
   refine sum_congr_bounded _ _ _ _ _ ?_
-  ipra_enter [hr] with [h] using [subst_cellsEqual, subst_pairT]
-  exact (horizon_body_at _ _ _ (var 0)).eqTrans
-    ((row_horizon_congr _ _ _ _ (var 0) h hr).eqTrans (horizon_body_at _ _ _ (var 0)).eqSymm)
+  ipra_enter [hr] with [h]
+  refine (horizon_body_at _ _ _ (var 0)).eqTrans (.eqTrans ?_ (horizon_body_at _ _ _ (var 0)).eqSymm)
+  unfold rowHorizon
+  refine sum_congr_bounded _ _ _ _ _ ?_
+  ipra_enter [hj] with [h, hr]
+  exact (row_horizon_body_at _ _ _ (var 0)).eqTrans
+    ((exponent_congr _ _ _ _ _ (var 0) h hr hj).eqTrans (row_horizon_body_at _ _ _ (var 0)).eqSymm)
 
 /-- Label matrices with equal cells give the same minor at the computed horizon. -/
 theorem computed_minor_congr (E E' b m : PTm n) (h : Γ ⊢[PRAAx] cellsEqual E E' m) :
     Γ ⊢[PRAAx] polynomialMinor E b m (horizon E b m) ≐ polynomialMinor E' b m (horizon E' b m) := by
-  have fixed : Γ ⊢[PRAAx] polynomialMinor E' b m (horizon E b m) ≐ polynomialMinor E' b m (horizon E' b m) := by
-    ipra_congr (polynomialMinor (var 0) (var 1) (var 2) (var 3) : PTm 4)
-      with [.eqRefl E', .eqRefl b, .eqRefl m, horizon_congr E E' b m h] using [subst_polynomialMinor]
-  exact (polynomial_minor_congr E E' b m (horizon E b m) h).eqTrans fixed
+  refine (polynomial_minor_congr E E' b m (horizon E b m) h).eqTrans ?_
+  ipra_congr (polynomialMinor (var 0) (var 1) (var 2) (var 3) : PTm 4)
+    with [.eqRefl E', .eqRefl b, .eqRefl m, horizon_congr E E' b m h]
 
 /-! ## The filling polynomial -/
 
@@ -184,40 +160,18 @@ def columnsEqual (F F' d : PTm n) : Fm PTm n :=
       cellsEqual (fstT (entry (Syn.shift F) (var 0))) (fstT (entry (Syn.shift F') (var 0)))
         (sndT (entry (Syn.shift F) (var 0)))))
 
-ipra_subst columnsEqual [subst_up_shift', subst_lt, subst_entry, subst_cellsEqual]
+ipra_subst columnsEqual [subst_up_shift']
 
 theorem columns_equal_at (F F' d j : PTm n) (h : Γ ⊢[PRAAx] columnsEqual F F' d) (hj : Γ ⊢[PRAAx] lt j d) :
     Γ ⊢[PRAAx] (sndT (entry F j) ≐ sndT (entry F' j)) ⋏
       cellsEqual (fstT (entry F j)) (fstT (entry F' j)) (sndT (entry F j)) := by
   ipra_elim h at j with [hj] using [columnsEqual]
 
-private theorem column_congr (c c' b : PTm n) (hh : Γ ⊢[PRAAx] sndT c ≐ sndT c')
-    (hc : Γ ⊢[PRAAx] cellsEqual (fstT c) (fstT c') (sndT c)) :
-    Γ ⊢[PRAAx] (coefficients c b ≐ coefficients c' b) ⋏ (degree c b ≐ degree c' b) := by
-  have minors : Γ ⊢[PRAAx] polynomialMinor (fstT c') b (sndT c) (horizon (fstT c') b (sndT c)) ≐
-      polynomialMinor (fstT c') b (sndT c') (horizon (fstT c') b (sndT c')) := by
-    ipra_congr (polynomialMinor (var 0) (var 1) (var 2) (horizon (var 0) (var 1) (var 2)) : PTm 3)
-      with [.eqRefl (fstT c'), .eqRefl b, hh] using [subst_polynomialMinor, subst_horizon]
-  have horizons : Γ ⊢[PRAAx] horizon (fstT c') b (sndT c) ≐ horizon (fstT c') b (sndT c') := by
-    ipra_congr (horizon (var 0) (var 1) (var 2) : PTm 3) with [.eqRefl (fstT c'), .eqRefl b, hh]
-      using [subst_horizon]
-  exact .andI ((computed_minor_congr (fstT c) (fstT c') b (sndT c) hc).eqTrans minors)
-    (congrMul hh ((horizon_congr (fstT c) (fstT c') b (sndT c) hc).eqTrans horizons))
-
-private theorem filling_step_congr (F F' b d : PTm n) (h : Γ ⊢[PRAAx] columnsEqual F F' (succ d))
-    (ih : Γ ⊢[PRAAx] fillingPolynomial F b d ≐ fillingPolynomial F' b d) :
-    Γ ⊢[PRAAx] fillingPolynomial F b (succ d) ≐ fillingPolynomial F' b (succ d) := by
-  have col := columns_equal_at F F' (succ d) d h (Order.lt_succ_of_le (le_refl d))
-  have parts := column_congr (entry F d) (entry F' d) b col.andE₁ col.andE₂
-  exact (fold_succ F b d).eqTrans
-    ((GaussianPolynomialDeterminantTerms.product_congr ih parts.andE₁ (congrPred (congrFst ih)) parts.andE₂).eqTrans
-      (fold_succ F' b d).eqSymm)
-
 /-- Columns that are equal up to `d` are equal up to every smaller bound. -/
 theorem columns_equal_mono (F F' d k : PTm n) (h : Γ ⊢[PRAAx] columnsEqual F F' d) (hk : Γ ⊢[PRAAx] le k d) :
     Γ ⊢[PRAAx] columnsEqual F F' k := by
   unfold columnsEqual
-  ipra_enter [hj] with [h, hk] using [subst_columnsEqual]
+  ipra_enter [hj] with [h, hk]
   exact columns_equal_at _ _ _ (var 0) h (lt_of_lt_of_le hj hk)
 
 /-- Two fillings whose first `d` columns have equal heights and label matrices with equal cells
@@ -225,9 +179,18 @@ have the same filling polynomial. -/
 theorem filling_polynomial_congr (F F' b d : PTm n) (h : Γ ⊢[PRAAx] columnsEqual F F' d) :
     Γ ⊢[PRAAx] fillingPolynomial F b d ≐ fillingPolynomial F' b d := by
   ipra_qfind_upto d with (fillingPolynomial (Syn.shift F) (Syn.shift b) (var 0) ≐
-    fillingPolynomial (Syn.shift F') (Syn.shift b) (var 0)) (trivial) [subst_fillingPolynomial]
+    fillingPolynomial (Syn.shift F') (Syn.shift b) (var 0))
   · exact (fold_zero F b).eqTrans (fold_zero F' b).eqSymm
-  · ipra_step [ih, hlt] with [h] using [subst_columnsEqual, subst_fillingPolynomial]
-    exact filling_step_congr _ _ _ (var 0) (columns_equal_mono _ _ _ _ h hlt) ih
+  · ipra_step [ih, hlt] with [h]
+    have col := columns_equal_at _ _ _ (var 0) (columns_equal_mono _ _ _ _ h hlt) (Order.lt_succ_of_le (le_refl _))
+    refine (fold_succ _ _ (var 0)).eqTrans
+      ((GaussianPolynomialDeterminantTerms.product_congr ih
+          ((computed_minor_congr _ _ _ _ col.andE₂).eqTrans ?_) (congrPred (congrFst ih))
+          (congrMul col.andE₁ ((horizon_congr _ _ _ _ col.andE₂).eqTrans ?_))).eqTrans
+        (fold_succ _ _ (var 0)).eqSymm)
+    · unfold coefficients
+      ipra_congr (polynomialMinor (var 0) (var 1) (var 2) (horizon (var 0) (var 1) (var 2)) : PTm 3)
+        with [.eqRefl _, .eqRefl _, col.andE₁]
+    · ipra_congr (horizon (var 0) (var 1) (var 2) : PTm 3) with [.eqRefl _, .eqRefl _, col.andE₁]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionMinorCongruence

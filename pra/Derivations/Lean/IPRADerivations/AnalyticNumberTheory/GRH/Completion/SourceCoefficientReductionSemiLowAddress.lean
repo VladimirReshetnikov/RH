@@ -39,22 +39,20 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionSem
 
 open_ipra
 open LeanProofs.ConciseIPRA.PTm (succ)
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_zero sel_one)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit digit_bound)
+open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit digit_bound)
 open LeanProofs.IPRA.Foundations.RuntimeAdjacentPermutationSwap
-  (tau tau_left tau_right tau_other tau_congr swapWord subst_swapWord swapped_digit sumSwapBody sum_swap_body_at
-    adjacent_sum digit_congr)
+  (tau tau_left tau_right tau_other tau_congr swapWord swapped_digit sumSwapBody sum_swap_body_at
+    adjacent_sum pair_first pair_second)
 open LeanProofs.IPRA.Probability.ProductPower (dg)
-open TerminalBorderingSelectedLabel (pairedPrefix subst_pairedPrefix paired_prefix_at)
-open TerminalFillingKronecker (labelRange labelCounts label_power_sum_congr label_count_at_column label_count_at)
+open TerminalBorderingSelectedLabel (pairedPrefix paired_prefix_at)
+open TerminalFillingKronecker (labelRange label_power_sum_congr label_count_at_column label_count_at)
 open TerminalFillingPolynomialMinor
-  (selectedLabelWord subst_selectedLabelWord selected_label_at termAddress term_address_as_label_power_sum
-    term_address_digit)
+  (selectedLabelWord selected_label_at termAddress term_address_as_label_power_sum term_address_digit)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -66,33 +64,11 @@ def agreeExcept (f g : PTm 2) (x y m j : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift m) ⟶ neg (var 0 ≐ Syn.shift j) ⟶
     inst2 f (var 0) (Syn.shift x) ≐ inst2 g (var 0) (Syn.shift y))
 
-ipra_subst agreeExcept [subst_up_shift', subst_lt, subst_neg, Syn.subst_shift, Syn.shift_subst]
+ipra_subst agreeExcept [subst_up_shift', Syn.subst_shift, Syn.shift_subst]
 
 theorem agree_except_at (f g : PTm 2) (x y m j i : PTm n) (h : Γ ⊢[PRAAx] agreeExcept f g x y m j)
     (hi : Γ ⊢[PRAAx] lt i m) (hne : Γ ⊢[PRAAx] neg (i ≐ j)) : Γ ⊢[PRAAx] inst2 f i x ≐ inst2 g i y := by
-  ipra_elim h at i with [hi, hne] using [agreeExcept, subst_neg]
-
-private theorem prefix_agree (f g : PTm 2) (x y m j : PTm n) (hj : Γ ⊢[PRAAx] lt j m)
-    (h : Γ ⊢[PRAAx] agreeExcept f g x y m j) : Γ ⊢[PRAAx] ap2 (sumF f) j x ≐ ap2 (sumF g) j y := by
-  apply sum_congr_bounded
-  ipra_enter [hi] with [hj, h] using [subst_agreeExcept]
-  exact agree_except_at f g _ _ _ _ (var 0) h (lt_of_lt_of_le hi (le_of_lt hj)) (Common.ne_of_lt hi)
-
-private theorem tail_agree (f g : PTm 2) (x y m j t : PTm n) (span : Γ ⊢[PRAAx] m ≐ j + one + t)
-    (h : Γ ⊢[PRAAx] agreeExcept f g x y m j) :
-    Γ ⊢[PRAAx] ap2 (sumF (offB f)) t (pairT (j + one) x) ≐ ap2 (sumF (offB g)) t (pairT (j + one) y) := by
-  apply sum_congr_bounded
-  ipra_enter [hi] with [span, h] using [subst_agreeExcept, subst_pairT, PTm.subst_add, one]
-  have inside : lt (var 0) (Syn.shift t) :: Γ.map Fm.shift ⊢[PRAAx]
-      lt (Syn.shift j + one + var 0) (Syn.shift m) :=
-    lt_congr (.eqRefl _) span.eqSymm
-      (le_congr (by ipra_ring) (.eqRefl _) (Common.add_le_add (le_refl (Syn.shift j + one)) hi))
-  have other : lt (var 0) (Syn.shift t) :: Γ.map Fm.shift ⊢[PRAAx]
-      neg (Syn.shift j + one + var 0 ≐ Syn.shift j) :=
-    Order.ne_symm (Common.ne_of_lt (le_congr (.eqRefl _) (by ipra_ring)
-      (le_add_right (succ (Syn.shift j)) (var 0))))
-  exact (inst2_offB_pair f (var 0) _ _).eqTrans
-    ((agree_except_at f g _ _ _ _ _ h inside other).eqTrans (inst2_offB_pair g (var 0) _ _).eqSymm)
+  ipra_elim h at i with [hi, hne] using [agreeExcept]
 
 private theorem middle_term (f : PTm 2) (x j : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF (offB f)) one (pairT j x) ≐ inst2 f j x :=
@@ -111,16 +87,22 @@ theorem sum_single_change (f g : PTm 2) (x y m j : PTm n) (hj : Γ ⊢[PRAAx] lt
     (congrAp2 (sumF f) span (.eqRefl _)).eqTrans
       ((sum_split₃ f j one t x).eqTrans (congrAdd (congrAdd (.eqRefl _) (middle_term f x j)) (.eqRefl _)))
   have right : Γ ⊢[PRAAx] ap2 (sumF g) m y ≐
-      ap2 (sumF f) j x + inst2 g j y + ap2 (sumF (offB f)) t (pairT (j + one) x) :=
-    (congrAp2 (sumF g) span (.eqRefl _)).eqTrans
-      ((sum_split₃ g j one t y).eqTrans
-        (congrAdd (congrAdd (prefix_agree f g x y m j hj h).eqSymm (middle_term g y j))
-          (tail_agree f g x y m j t span h).eqSymm))
-  refine withEq left fun a => withEq right fun b => ?_
-  apply deriveNat
-  ipra_simps
-  rw [a, b]
-  ring
+      ap2 (sumF f) j x + inst2 g j y + ap2 (sumF (offB f)) t (pairT (j + one) x) := by
+    refine (congrAp2 (sumF g) span (.eqRefl _)).eqTrans
+      ((sum_split₃ g j one t y).eqTrans (congrAdd (congrAdd ?_ (middle_term g y j)) ?_))
+    · refine (sum_congr_bounded _ _ _ _ _ ?_).eqSymm
+      ipra_enter [hi] with [hj, h]
+      exact agree_except_at f g _ _ _ _ (var 0) h (lt_of_lt_of_le hi (le_of_lt hj)) (Common.ne_of_lt hi)
+    · refine (sum_congr_bounded _ _ _ _ _ ?_).eqSymm
+      ipra_enter [hi] with [span, h] using [one]
+      exact (inst2_offB_pair f (var 0) _ _).eqTrans
+        ((agree_except_at f g _ _ _ _ (Syn.shift j + one + var 0) h
+          (lt_congr (.eqRefl _) span.eqSymm
+            (le_congr (by ipra_ring) (.eqRefl _) (Common.add_le_add (le_refl (Syn.shift j + one)) hi)))
+          (Order.ne_symm (Common.ne_of_lt (le_congr (.eqRefl _) (by ipra_ring)
+            (le_add_right (succ (Syn.shift j)) (var 0)))))).eqTrans
+          (inst2_offB_pair g (var 0) _ _).eqSymm)
+  ipra_lc natEq left - natEq right
 
 /-! ## The lowered column ordinal -/
 
@@ -139,36 +121,36 @@ theorem lower_other (k j : PTm n) (h : Γ ⊢[PRAAx] neg (j ≐ succ k)) : Γ �
   sel_zero (eqb_of_ne h)
 
 /-- Exchanging `k` and `k + 1` before lowering does not change the lowered ordinal. -/
-theorem lower_tau (k i : PTm n) : Γ ⊢[PRAAx] lower k (tau k i) ≐ lower k i := by
-  have below : Γ ⊢[PRAAx] neg (k ≐ succ k) := Common.ne_of_lt (le_refl (succ k))
-  refine .orE (eq_or_ne i k) ?_ ?_
-  · have hi : (i ≐ k) :: Γ ⊢[PRAAx] i ≐ k := Prf.hyp0
-    exact (lower_congr (.eqRefl k) ((tau_congr (.eqRefl k) hi).eqTrans (tau_left k))).eqTrans
-      ((lower_at k).eqTrans ((lower_other k k below.wk).eqSymm.eqTrans (lower_congr (.eqRefl k) hi.eqSymm)))
-  · refine .orE (eq_or_ne i (succ k)) ?_ ?_
-    · have hi : (i ≐ succ k) :: neg (i ≐ k) :: Γ ⊢[PRAAx] i ≐ succ k := Prf.hyp0
-      exact (lower_congr (.eqRefl k) ((tau_congr (.eqRefl k) hi).eqTrans (tau_right k))).eqTrans
-        ((lower_other k k below.wk.wk).eqTrans ((lower_at k).eqSymm.eqTrans (lower_congr (.eqRefl k) hi.eqSymm)))
-    · exact lower_congr (.eqRefl k) (tau_other k i Prf.hyp1 Prf.hyp0)
+theorem lower_tau (k i : PTm n) : Γ ⊢[PRAAx] lower k (tau k i) ≐ lower k i :=
+  let below : Γ ⊢[PRAAx] neg (k ≐ succ k) := Common.ne_of_lt (le_refl (succ k))
+  .orE (eq_or_ne i k)
+    ((lower_congr (.eqRefl k) ((tau_congr (.eqRefl k) Prf.hyp0).eqTrans (tau_left k))).eqTrans
+      ((lower_at k).eqTrans ((lower_other k k below.wk).eqSymm.eqTrans
+        (lower_congr (.eqRefl k) Prf.hyp0.eqSymm))))
+    (.orE (eq_or_ne i (succ k))
+      ((lower_congr (.eqRefl k) ((tau_congr (.eqRefl k) Prf.hyp0).eqTrans (tau_right k))).eqTrans
+        ((lower_other k k below.wk.wk).eqTrans ((lower_at k).eqSymm.eqTrans
+          (lower_congr (.eqRefl k) Prf.hyp0.eqSymm))))
+      (lower_congr (.eqRefl k) (tau_other k i Prf.hyp1 Prf.hyp0)))
 
 /-! ## The two address sums -/
 
 /-- The power of the radix at the label of the row `R[w_i]` and the column ordinal `j`. -/
 def labelPower (R b m w i j : PTm n) : PTm n := pw b (pairT (entry R (digit m w i)) j)
 
-ipra_subst labelPower [pw, subst_ap2, subst_pairT, subst_entry, subst_digit]
+ipra_subst labelPower [pw]
 
 theorem label_power_congr (R b m : PTm n) {w w' i i' j j' : PTm n} (hw : Γ ⊢[PRAAx] w ≐ w')
     (hi : Γ ⊢[PRAAx] i ≐ i') (hj : Γ ⊢[PRAAx] j ≐ j') :
     Γ ⊢[PRAAx] labelPower R b m w i j ≐ labelPower R b m w' i' j' := by
   ipra_congr (labelPower (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6)
-    with [.eqRefl R, .eqRefl b, .eqRefl m, hw, hi, hj] using [subst_labelPower]
+    with [.eqRefl R, .eqRefl b, .eqRefl m, hw, hi, hj]
 
 /-- The data of the address sums: the row list, the radix, the dimension, the word and the column
 ordinal. -/
 def wordData (R b m w k : PTm n) : PTm n := pairT R (pairT b (pairT m (pairT w k)))
 
-ipra_subst wordData [subst_pairT]
+ipra_subst wordData
 
 /-- The summand of the address: `b ^ pairT R[w_i] i`. -/
 def fullBody : PTm 2 :=
@@ -182,54 +164,41 @@ def lowBody : PTm 2 :=
 
 theorem full_body_at (R b m w k i : PTm n) :
     Γ ⊢[PRAAx] inst2 fullBody i (wordData R b m w k) ≐ labelPower R b m w i i := by
-  simp only [fullBody, wordData, inst2, subst_labelPower, subst_fstT, subst_sndT, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one]
+  simp [fullBody, wordData, inst2]
   have t1 := snd_pair (Γ := Γ) R (pairT b (pairT m (pairT w k)))
   have t2 := t1.sndE
   have t3 := t2.sndE
   ipra_congr (labelPower (var 0) (var 1) (var 2) (var 3) (var 4) (var 4) : PTm 5)
     with [fst_pair R (pairT b (pairT m (pairT w k))), t1.fstE, t2.fstE, t3.fstE, .eqRefl i]
-    using [subst_labelPower]
 
 theorem low_body_at (R b m w k i : PTm n) :
     Γ ⊢[PRAAx] inst2 lowBody i (wordData R b m w k) ≐ labelPower R b m w i (lower k i) := by
-  simp only [lowBody, wordData, inst2, subst_labelPower, subst_lower, subst_fstT, subst_sndT, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one]
+  simp [lowBody, wordData, inst2]
   have t1 := snd_pair (Γ := Γ) R (pairT b (pairT m (pairT w k)))
   have t2 := t1.sndE
   have t3 := t2.sndE
   ipra_congr (labelPower (var 0) (var 1) (var 2) (var 3) (var 5) (lower (var 4) (var 5)) : PTm 6)
     with [fst_pair R (pairT b (pairT m (pairT w k))), t1.fstE, t2.fstE, t3.fstE, t3.sndE, .eqRefl i]
-    using [subst_labelPower, subst_lower]
 
 /-- The address of the word with the column `k + 1` lowered to `k`. -/
 def lowAddress (R b m w k : PTm n) : PTm n := ap2 (sumF lowBody) m (wordData R b m w k)
 
-ipra_subst lowAddress [subst_ap2, subst_wordData]
+ipra_subst lowAddress
 
 theorem low_address_congr (R b m k : PTm n) {w w' : PTm n} (hw : Γ ⊢[PRAAx] w ≐ w') :
     Γ ⊢[PRAAx] lowAddress R b m w k ≐ lowAddress R b m w' k := by
   ipra_congr (lowAddress (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-    with [.eqRefl R, .eqRefl b, .eqRefl m, hw, .eqRefl k] using [subst_lowAddress]
+    with [.eqRefl R, .eqRefl b, .eqRefl m, hw, .eqRefl k]
 
 /-- The address of a word of a paired label matrix is the sum of the powers of its labels. -/
 theorem address_as_full (E R b m w k : PTm n) (paired : Γ ⊢[PRAAx] pairedPrefix E R m) :
     Γ ⊢[PRAAx] termAddress E b m w m ≐ ap2 (sumF fullBody) m (wordData R b m w k) := by
   refine (term_address_as_label_power_sum E b m w m).eqTrans
     (label_power_sum_congr fullBody (wordData R b m w k) (selectedLabelWord E m w m) b m ?_).eqSymm
-  ipra_enter [hi] with [paired] using [subst_pairedPrefix, subst_wordData, subst_selectedLabelWord, pw,
-    subst_ap2, subst_entry]
+  ipra_enter [hi] with [paired] using [pw]
   exact (full_body_at _ _ _ _ _ (var 0)).eqTrans
     (congrPw (.eqRefl _) ((selected_label_at _ _ _ _ (var 0) hi).eqTrans
       (paired_prefix_at _ _ _ _ (var 0) paired (digit_bound _ _ _ hi) hi)).eqSymm)
-
-private theorem bodies_agree (R b m w k : PTm n) :
-    Γ ⊢[PRAAx] agreeExcept fullBody lowBody (wordData R b m w k) (wordData R b m w k) m (succ k) := by
-  unfold agreeExcept
-  ipra_enter [hi, hne] using [subst_wordData, ConciseIPRA.PTm.subst_succ]
-  exact (full_body_at _ _ _ _ _ (var 0)).eqTrans
-    ((label_power_congr _ _ _ (.eqRefl _) (.eqRefl _) (lower_other _ (var 0) hne).eqSymm).eqTrans
-      (low_body_at _ _ _ _ _ (var 0)).eqSymm)
 
 /-- For `k + 1 < m`, lowering the column `k + 1` replaces the power of the label
 `pairT R[w_{k+1}] (k + 1)` in the address by the power of the label `pairT R[w_{k+1}] k`. -/
@@ -237,34 +206,28 @@ theorem address_low (E R b m w k : PTm n) (paired : Γ ⊢[PRAAx] pairedPrefix E
     (hk : Γ ⊢[PRAAx] lt (succ k) m) :
     Γ ⊢[PRAAx] termAddress E b m w m + pw b (pairT (entry R (digit m w (succ k))) k) ≐
       lowAddress R b m w k + pw b (pairT (entry R (digit m w (succ k))) (succ k)) := by
-  have change := sum_single_change fullBody lowBody (wordData R b m w k) (wordData R b m w k) m (succ k) hk
-    (bodies_agree R b m w k)
-  have lowTerm : Γ ⊢[PRAAx] inst2 lowBody (succ k) (wordData R b m w k) ≐
-      pw b (pairT (entry R (digit m w (succ k))) k) :=
-    (low_body_at R b m w k (succ k)).eqTrans
-      (label_power_congr R b m (.eqRefl w) (.eqRefl (succ k)) (lower_at k))
-  exact (congrAdd (address_as_full E R b m w k paired) lowTerm.eqSymm).eqTrans
-    (change.eqTrans (congrAdd (.eqRefl _) (full_body_at R b m w k (succ k))))
+  refine (congrAdd (address_as_full E R b m w k paired)
+    ((low_body_at R b m w k (succ k)).eqTrans
+      (label_power_congr R b m (.eqRefl w) (.eqRefl (succ k)) (lower_at k))).eqSymm).eqTrans
+    ((sum_single_change fullBody lowBody (wordData R b m w k) (wordData R b m w k) m (succ k) hk ?_).eqTrans
+      (congrAdd (.eqRefl _) (full_body_at R b m w k (succ k))))
+  unfold agreeExcept
+  ipra_enter [hi, hne]
+  exact (full_body_at _ _ _ _ _ (var 0)).eqTrans
+    ((label_power_congr _ _ _ (.eqRefl _) (.eqRefl _) (lower_other _ (var 0) hne).eqSymm).eqTrans
+      (low_body_at _ _ _ _ _ (var 0)).eqSymm)
 
 /-- For `k + 1 < m` the lowered address is unchanged if the positions `k` and `k + 1` of the word
 are exchanged. -/
 theorem low_swap (R b m w k : PTm n) (hk : Γ ⊢[PRAAx] lt (succ k) m) :
     Γ ⊢[PRAAx] lowAddress R b m (swapWord m w k) k ≐ lowAddress R b m w k := by
-  have terms : Γ ⊢[PRAAx] ap2 (sumF lowBody) m (wordData R b m (swapWord m w k) k) ≐
-      ap2 (sumF (sumSwapBody lowBody)) m (pairT k (wordData R b m w k)) := by
-    apply sum_congr_bounded
-    ipra_enter [hi] with [hk] using [subst_wordData, subst_pairT, subst_swapWord, ConciseIPRA.PTm.subst_succ]
-    have moved : lt (var 0) (Syn.shift m) :: Γ.map Fm.shift ⊢[PRAAx]
-        labelPower (Syn.shift R) (Syn.shift b) (Syn.shift m) (swapWord (Syn.shift m) (Syn.shift w) (Syn.shift k))
-            (var 0) (lower (Syn.shift k) (var 0)) ≐
-          labelPower (Syn.shift R) (Syn.shift b) (Syn.shift m) (Syn.shift w) (tau (Syn.shift k) (var 0))
-            (lower (Syn.shift k) (tau (Syn.shift k) (var 0))) := by
-      unfold labelPower
-      exact congrPw (.eqRefl _)
-        (congrPairT (entry_congr (.eqRefl _) (swapped_digit _ _ _ (var 0) hk hi)) (lower_tau _ (var 0)).eqSymm)
-    exact (low_body_at _ _ _ _ _ (var 0)).eqTrans
-      (moved.eqTrans ((sum_swap_body_at lowBody _ (var 0) _).eqTrans (low_body_at _ _ _ _ _ _)).eqSymm)
-  exact terms.eqTrans (adjacent_sum lowBody m k (wordData R b m w k) hk)
+  refine (sum_congr_bounded _ _ _ _ _ ?_).eqTrans (adjacent_sum lowBody m k (wordData R b m w k) hk)
+  ipra_enter [hi] with [hk]
+  refine (low_body_at _ _ _ _ _ (var 0)).eqTrans
+    (.eqTrans ?_ ((sum_swap_body_at lowBody _ (var 0) _).eqTrans (low_body_at _ _ _ _ _ _)).eqSymm)
+  unfold labelPower
+  exact congrPw (.eqRefl _)
+    (congrPairT (entry_congr (.eqRefl _) (swapped_digit _ _ _ (var 0) hk hi)) (lower_tau _ (var 0)).eqSymm)
 
 /-! ## The shift of the column-raising derivation and the lowered address -/
 
@@ -307,7 +270,7 @@ theorem shifted_of_low (E R b m w k d : PTm n) (paired : Γ ⊢[PRAAx] pairedPre
 def rowsBelow (R m q : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift m) ⟶ lt (entry (Syn.shift R) (var 0)) (Syn.shift q))
 
-ipra_subst rowsBelow [subst_up_shift', subst_lt, subst_entry]
+ipra_subst rowsBelow [subst_up_shift']
 
 theorem rows_below_at (R m q r : PTm n) (h : Γ ⊢[PRAAx] rowsBelow R m q) (hr : Γ ⊢[PRAAx] lt r m) :
     Γ ⊢[PRAAx] lt (entry R r) q := by
@@ -316,7 +279,7 @@ theorem rows_below_at (R m q r : PTm n) (h : Γ ⊢[PRAAx] rowsBelow R m q) (hr 
 /-- A bound on the labels `pairT a j` with `a ≤ q` and `j ≤ m + (k + 1)`. -/
 def labelBound (q m k : PTm n) : PTm n := succ (pairT q (m + succ k))
 
-ipra_subst labelBound [ConciseIPRA.PTm.subst_succ, subst_pairT, PTm.subst_add]
+ipra_subst labelBound
 
 private theorem selected_paired (E R m w i : PTm n) (paired : Γ ⊢[PRAAx] pairedPrefix E R m)
     (hi : Γ ⊢[PRAAx] lt i m) :
@@ -327,8 +290,7 @@ private theorem word_labels_range (E R m w k q : PTm n) (paired : Γ ⊢[PRAAx] 
     (rows : Γ ⊢[PRAAx] rowsBelow R m q) :
     Γ ⊢[PRAAx] labelRange (selectedLabelWord E m w m) m (labelBound q m k) := by
   unfold labelRange
-  ipra_enter [hi] with [paired, rows] using [subst_pairedPrefix, subst_rowsBelow, subst_selectedLabelWord,
-    subst_labelBound]
+  ipra_enter [hi] with [paired, rows]
   exact lt_congr (selected_paired _ _ _ _ (var 0) paired hi).eqSymm (.eqRefl _)
     (Order.lt_succ_of_le (pairT_mono (le_of_lt (rows_below_at _ _ _ _ rows (digit_bound _ _ _ hi)))
       (le_trans (le_of_lt hi) (le_add_right _ _))))
@@ -336,19 +298,6 @@ private theorem word_labels_range (E R m w k q : PTm n) (paired : Γ ⊢[PRAAx] 
 private theorem target_label_range (q m k a : PTm n) (ha : Γ ⊢[PRAAx] lt a q) :
     Γ ⊢[PRAAx] lt (pairT a (succ k)) (labelBound q m k) :=
   Order.lt_succ_of_le (pairT_mono (le_of_lt ha) (le_add_left (succ k) m))
-
-private theorem word_labels_layout (E R m w : PTm n) (paired : Γ ⊢[PRAAx] pairedPrefix E R m) :
-    Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶
-      sndT (entry (Syn.shift (selectedLabelWord E m w m)) (var 0)) ≐ var 0) := by
-  ipra_enter [hi] with [paired] using [subst_pairedPrefix, subst_selectedLabelWord]
-  exact (congrSnd (selected_paired _ _ _ _ (var 0) paired hi)).eqTrans (snd_pair _ _)
-
-private theorem eqb_pair_left (x y c : PTm n) : Γ ⊢[PRAAx] eqb (pairT x c) (pairT y c) ≐ eqb x y := by
-  refine .orE (eq_or_ne x y) ?_ ?_
-  · exact (eqb_of_eq (congrPairT Prf.hyp0 (.eqRefl c))).eqTrans (eqb_of_eq Prf.hyp0).eqSymm
-  · exact (eqb_of_ne (.impI (.impE Prf.hyp1
-      (LeanProofs.IPRA.Foundations.RuntimeAdjacentPermutationSwap.pair_first Prf.hyp0)))).eqTrans
-      (eqb_of_ne Prf.hyp0).eqSymm
 
 /-- At the radix `succ T` with `m ≤ T`, for `k + 1 < m` and rows below `q`: the digit of the address
 of a word at the label `pairT a (k + 1)`, `a < q`, is the bit `eqb R[w_{k+1}] a`. -/
@@ -358,24 +307,20 @@ theorem address_digit (E R T m w k q a : PTm n) (paired : Γ ⊢[PRAAx] pairedPr
     Γ ⊢[PRAAx] dg (succ T) (pairT a (succ k)) (termAddress E (succ T) m w m) ≐
       eqb (entry R (digit m w (succ k))) a := by
   have hl := target_label_range q m k a ha
-  exact (term_address_digit E T m w m (labelBound q m k) (pairT a (succ k))
+  refine (term_address_digit E T m w m (labelBound q m k) (pairT a (succ k))
       (word_labels_range E R m w k q paired rows) hm hl).eqTrans
-    ((label_count_at_column (selectedLabelWord E m w m) (succ T) m (labelBound q m k) (pairT a (succ k)) (succ k)
-        hl hk (snd_pair a (succ k)) (word_labels_layout E R m w paired)).eqTrans
+    ((label_count_at_column (selectedLabelWord E m w m) (succ T) m (labelBound q m k) (pairT a (succ k))
+        (succ k) hl hk (snd_pair a (succ k)) ?_).eqTrans
       ((Common.congrEqb (selected_paired E R m w (succ k) paired hk) (.eqRefl _)).eqTrans
-        (eqb_pair_left _ a (succ k))))
+        (.orE (eq_or_ne (entry R (digit m w (succ k))) a)
+          ((eqb_of_eq (congrPairT Prf.hyp0 (.eqRefl _))).eqTrans (eqb_of_eq Prf.hyp0).eqSymm)
+          ((eqb_of_ne (.impI (.impE Prf.hyp1 (pair_first Prf.hyp0)))).eqTrans
+            (eqb_of_ne Prf.hyp0).eqSymm))))
+  ipra_enter [hi] with [paired]
+  exact (congrSnd (selected_paired _ _ _ _ (var 0) paired hi)).eqTrans (snd_pair _ _)
 
 open private countLabel count_term_at from
   IPRADerivations.Foundations.KroneckerSubstitution
-
-private theorem absent_term (E R m w k a i : PTm n) (paired : Γ ⊢[PRAAx] pairedPrefix E R m)
-    (hmk : Γ ⊢[PRAAx] le m (succ k)) (hi : Γ ⊢[PRAAx] lt i m) :
-    Γ ⊢[PRAAx] eqb (entry (selectedLabelWord E m w m) i) (pairT a (succ k)) ≐ zero := by
-  refine eqb_of_ne (.impI ?_)
-  have same : (entry (selectedLabelWord E m w m) i ≐ pairT a (succ k)) :: Γ ⊢[PRAAx] i ≐ succ k :=
-    LeanProofs.IPRA.Foundations.RuntimeAdjacentPermutationSwap.pair_second
-      ((selected_paired E R m w i paired.wk hi.wk).eqSymm.eqTrans Prf.hyp0)
-  exact .impE (Common.ne_of_lt (lt_of_lt_of_le hi hmk)).wk same
 
 /-- At the radix `succ T` with `m ≤ T`, for `m ≤ k + 1` and rows below `q`: the digit of the address
 of a word at the label `pairT a (k + 1)`, `a < q`, is zero. -/
@@ -388,8 +333,9 @@ theorem address_digit_absent (E R T m w k q a : PTm n) (paired : Γ ⊢[PRAAx] p
       (word_labels_range E R m w k q paired rows) hm hl).eqTrans
     ((label_count_at (selectedLabelWord E m w m) (succ T) m (labelBound q m k) (pairT a (succ k)) hl).eqTrans
       (sum_zero_of_bounded _ _ _ ?_))
-  ipra_enter [hi] with [paired, hmk] using [subst_pairedPrefix, subst_selectedLabelWord, subst_pairT,
-    ConciseIPRA.PTm.subst_succ]
-  exact (count_term_at _ _ _ (var 0)).eqTrans (absent_term _ _ _ _ _ _ (var 0) paired hmk hi)
+  ipra_enter [hi] with [paired, hmk]
+  refine (count_term_at _ _ _ (var 0)).eqTrans (eqb_of_ne (.impI ?_))
+  exact .impE (Common.ne_of_lt (lt_of_lt_of_le hi hmk)).wk
+    (pair_second ((selected_paired _ _ _ _ (var 0) paired.wk hi.wk).eqSymm.eqTrans Prf.hyp0))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionSemiLowAddress
