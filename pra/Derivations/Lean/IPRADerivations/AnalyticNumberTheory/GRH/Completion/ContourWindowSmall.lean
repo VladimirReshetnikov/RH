@@ -56,9 +56,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- The denominator of the cell bound is positive. -/
 theorem denominator_positive (L E : PTm n) (hL : Γ ⊢[PRAAx] le one L) (hE : Γ ⊢[PRAAx] le one E) :
-    Γ ⊢[PRAAx] le one (E*((L*E)*(L*E))) :=
-  positive_product _ _ hE
-    (positive_product _ _ (positive_product _ _ hL hE) (positive_product _ _ hL hE))
+    Γ ⊢[PRAAx] le one (E*((L*E)*(L*E))) := by
+  ipra_pos
 
 /-- **A strip of cells.** -/
 theorem strip_small (P d L M c p q K A E x y W : PTm n)
@@ -74,12 +73,9 @@ theorem strip_small (P d L M c p q K A E x y W : PTm n)
     (denominator_positive L E hL hE) ?_
   unfold rowCells
   ipra_enter [hi] with [hP,hL,cap,hpc,hqc,hE,hc,hp,hq,hhalf,room] using [subst_length,subst_diskCap,
-    subst_rectangle,subst_meshData,LeanProofs.IPRA.PTm.subst_num,LeanProofs.IPRA.PTm.subst_add,
-    LeanProofs.IPRA.PTm.subst_mul,LeanProofs.ConciseIPRA.PTm.subst_succ,
-    LeanProofs.ConciseIPRA.PTm.subst_zero]
-  exact cell_small _ _ _ _ _ _ _ _ _ _ _ _ hP hL cap hpc hqc hE hc hp hq hhalf
-    (le_trans (add_le_add_left _ (add_le_add_right _ (mul_le_mul_right _
-      (add_le_add_left _ (le_of_lt hi))))) room)
+    subst_rectangle,subst_meshData,PTm.subst_num,PTm.subst_add,PTm.subst_mul,ConciseIPRA.PTm.subst_succ,
+    ConciseIPRA.PTm.subst_zero]
+  exact cell_small _ _ _ _ _ _ _ _ _ _ _ _ hP hL cap hpc hqc hE hc hp hq hhalf (by ipra_le!)
 
 /-- **The contour sum of a polynomial table around a mesh rectangle.** -/
 theorem polynomial_rectangle_small (P d L M c p q K A E x y W H : PTm n)
@@ -95,12 +91,9 @@ theorem polynomial_rectangle_small (P d L M c p q K A E x y W H : PTm n)
     (denominator_positive L E hL hE) ?_
   unfold columnCells
   ipra_enter [hj] with [hP,hL,cap,hpc,hqc,hE,hc,hp,hq,hhalf,room] using [subst_length,subst_diskCap,
-    subst_rectangle,subst_meshData,LeanProofs.IPRA.PTm.subst_num,LeanProofs.IPRA.PTm.subst_add,
-    LeanProofs.IPRA.PTm.subst_mul,LeanProofs.ConciseIPRA.PTm.subst_succ,
-    LeanProofs.ConciseIPRA.PTm.subst_zero]
-  exact strip_small _ _ _ _ _ _ _ _ _ _ _ _ _ hP hL cap hpc hqc hE hc hp hq hhalf
-    (le_trans (add_le_add_left _ (add_le_add_left _ (mul_le_mul_right _
-      (add_le_add_left _ (le_of_lt hj))))) room)
+    subst_rectangle,subst_meshData,PTm.subst_num,PTm.subst_add,PTm.subst_mul,ConciseIPRA.PTm.subst_succ,
+    ConciseIPRA.PTm.subst_zero]
+  exact strip_small _ _ _ _ _ _ _ _ _ _ _ _ _ hP hL cap hpc hqc hE hc hp hq hhalf (by ipra_le!)
 
 /-- **`T` cells per side.** Steps of modulus at most `A/(T·F)` and `T` cells per side from the
 node `(0, 0)`: the contour sum is at most `16·M·A³/(T·F·(L·F)²)`. -/
@@ -115,13 +108,10 @@ theorem polynomial_square_small (P d L M c p q K A T F : PTm n)
     (room : Γ ⊢[PRAAx] le (K+(T*A+T*A)) (L*(T*F))) :
     Γ ⊢[PRAAx] distanceBounded (rectangle horizontalF verticalF zero zero (meshData P c p q) T T) qzero
       (num 16*M*A*A*A) (T*(F*((L*F)*(L*F)))) := by
-  have hE : Γ ⊢[PRAAx] le one (T*F) := positive_product _ _ hT hF
-  have hLF : Γ ⊢[PRAAx] le one (L*F) := positive_product _ _ hL hF
-  have raw := polynomial_rectangle_small P d L M c p q K A (T*F) zero zero T T hP hL cap hpc hqc hE
-    hc hp hq hhalf (le_congr (by ipra_ring) (.eqRefl _) room)
-  exact distance_radius_mono _ _ _ _ _ _ (denominator_positive L (T*F) hL hE)
-    (positive_product _ _ hT (positive_product _ _ hF (positive_product _ _ hLF hLF)))
-    (le_congr (.eqRefl _) (by ipra_ring) (le_refl _)) raw
+  refine distance_radius_mono _ _ _ _ _ _ (denominator_positive L (T*F) hL (by ipra_pos)) (by ipra_pos) ?_
+    (polynomial_rectangle_small P d L M c p q K A (T*F) zero zero T T hP hL cap hpc hqc (by ipra_pos)
+      hc hp hq hhalf (le_congr (by ipra_ring) (.eqRefl _) room))
+  exact le_congr (.eqRefl _) (by ipra_ring) (le_refl _)
 
 #print axioms polynomial_rectangle_small
 #print axioms polynomial_square_small

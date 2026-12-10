@@ -89,31 +89,26 @@ theorem cell_small (P d L M c p q K A E x y : PTm n)
   have zc : Γ ⊢[PRAAx] canonical z := node_canonical c p q x y
   have dh : Γ ⊢[PRAAx] qsub zh z ≐ p := node_step_first c p q x y hpc
   have dv : Γ ⊢[PRAAx] qsub zv z ≐ q := node_step_second c p q x y hqc
-  have rh := disk_second_order P d L M z zh A E hP hL cap hz zc (node_canonical c p q (x+one) y) hE
-    (bound_congr dh.eqSymm (.eqRefl _) (.eqRefl _) hp) hhalf
-  have rv := disk_second_order P d L M z zv A E hP hL cap hz zc (node_canonical c p q x (y+one)) hE
-    (bound_congr dv.eqSymm (.eqRefl _) (.eqRefl _) hq) hhalf
-  have rh' : Γ ⊢[PRAAx] bounded (qsub (qsub (evaluate P zh) (evaluate P z)) (qmul p S))
-      (num 8*M*A*A) ((L*E)*(L*E)) :=
-    bound_congr (qsub_congr (.eqRefl _) (qmul_congr dh (.eqRefl _))) (.eqRefl _) (.eqRefl _) rh
-  have rv' : Γ ⊢[PRAAx] bounded (qsub (qsub (evaluate P zv) (evaluate P z)) (qmul q S))
-      (num 8*M*A*A) ((L*E)*(L*E)) :=
-    bound_congr (qsub_congr (.eqRefl _) (qmul_congr dv (.eqRefl _))) (.eqRefl _) (.eqRefl _) rv
-  have hLE : Γ ⊢[PRAAx] le one (L*E) := positive_product _ _ hL hE
-  have hQ : Γ ⊢[PRAAx] le one ((L*E)*(L*E)) := positive_product _ _ hLE hLE
-  have hD : Γ ⊢[PRAAx] le one (E*((L*E)*(L*E))) := positive_product _ _ hE hQ
-  have t₁ := bounded_product q _ A E _ _ hE hQ hq rh'
-  have t₂ := bounded_product p _ A E _ _ hE hQ hp rv'
-  have total := bounded_sum_same _ _ _ _ _ hD t₁ (bounded_negative _ _ _ hD t₂)
-  have rect := qsub_congr (qadd_congr (qsub_congr
-    ((segment_one (Γ := Γ) horizontalF x y u).eqTrans (qadd_congr (.eqRefl _) (horizontal_at x y P c p q)))
-    ((segment_one (Γ := Γ) horizontalF x (y+one) u).eqTrans
-      (qadd_congr (.eqRefl _) (horizontal_at x (y+one) P c p q))))
-    ((segment_one (Γ := Γ) verticalF y (x+one) u).eqTrans
-      (qadd_congr (.eqRefl _) (vertical_at (x+one) y P c p q))))
-    ((segment_one (Γ := Γ) verticalF y x u).eqTrans (qadd_congr (.eqRefl _) (vertical_at x y P c p q)))
+  have hQ : Γ ⊢[PRAAx] le one ((L*E)*(L*E)) := by ipra_pos
+  have hD : Γ ⊢[PRAAx] le one (E*((L*E)*(L*E))) := by ipra_pos
+  have t₁ := bounded_product q _ A E _ _ hE hQ hq
+    (bound_congr (qsub_congr (.eqRefl _) (qmul_congr dh (.eqRefl _))) (.eqRefl _) (.eqRefl _)
+      (disk_second_order P d L M z zh A E hP hL cap hz zc (node_canonical c p q (x+one) y) hE
+        (bound_congr dh.eqSymm (.eqRefl _) (.eqRefl _) hp) hhalf))
+  have t₂ := bounded_product p _ A E _ _ hE hQ hp
+    (bound_congr (qsub_congr (.eqRefl _) (qmul_congr dv (.eqRefl _))) (.eqRefl _) (.eqRefl _)
+      (disk_second_order P d L M z zv A E hP hL cap hz zc (node_canonical c p q x (y+one)) hE
+        (bound_congr dv.eqSymm (.eqRefl _) (.eqRefl _) hq) hhalf))
   exact bound_congr ((cell_identity p q (evaluate P z) (evaluate P zv) (evaluate P zh) S).eqTrans
-    (qsub_congr rect.eqSymm (.eqRefl _))) (by ipra_ring) (.eqRefl _) total
+    (qsub_congr (qsub_congr (qadd_congr (qsub_congr
+      ((segment_one (Γ := Γ) horizontalF x y u).eqTrans (qadd_congr (.eqRefl _) (horizontal_at x y P c p q)))
+      ((segment_one (Γ := Γ) horizontalF x (y+one) u).eqTrans
+        (qadd_congr (.eqRefl _) (horizontal_at x (y+one) P c p q))))
+      ((segment_one (Γ := Γ) verticalF y (x+one) u).eqTrans
+        (qadd_congr (.eqRefl _) (vertical_at (x+one) y P c p q))))
+      ((segment_one (Γ := Γ) verticalF y x u).eqTrans
+        (qadd_congr (.eqRefl _) (vertical_at x y P c p q)))).eqSymm (.eqRefl _)))
+    (by ipra_ring) (.eqRefl _) (bounded_sum_same _ _ _ _ _ hD t₁ (bounded_negative _ _ _ hD t₂))
 
 #print axioms cell_small
 

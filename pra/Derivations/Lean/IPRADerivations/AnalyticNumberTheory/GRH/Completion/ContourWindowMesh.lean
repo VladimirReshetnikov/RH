@@ -73,37 +73,31 @@ ipra_subst verticalAt
 
 private theorem sample_at (a b P c p q : PTm n) :
     Γ ⊢[PRAAx] sampleAt a b (meshData P c p q) ≐ evaluate P (node c p q a b) := by
-  have f := fst_pair (Γ := Γ) P (pairT c (pairT p q))
   have g := snd_pair (Γ := Γ) P (pairT c (pairT p q))
   unfold sampleAt
   ipra_congr (evaluate (var 0) (node (var 1) (var 2) (var 3) (var 4) (var 5)) : PTm 6)
-    with [f,g.fstE,g.sndE.fstE,g.sndE.sndE,.eqRefl a,.eqRefl b] using [meshData]
+    with [fst_pair (Γ := Γ) P _, g.fstE, g.sndE.fstE, g.sndE.sndE, .eqRefl a, .eqRefl b]
+    using [meshData]
 
 /-- The horizontal sample at the node `(a, b)`. -/
 theorem horizontal_at (a b P c p q : PTm n) :
     Γ ⊢[PRAAx] ap3 horizontalF a b (meshData P c p q) ≐ qmul p (evaluate P (node c p q a b)) := by
-  let u := meshData P c p q
-  have e : Γ ⊢[PRAAx] ap3 horizontalF a b u ≐ horizontalAt a b u := by
-    change Γ ⊢[PRAAx] LeanProofs.ConciseIPRA.PTm.app horizontalF ![a,b,u] ≐ horizontalAt a b u
-    simpa only [horizontalF,subst_horizontalAt,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,
-      Matrix.cons_val_two,Matrix.vecHead,Matrix.vecTail,Function.comp_apply,Fin.succ_zero_eq_one] using
-      toPR_eq (Γ := Γ) (horizontalAt (var 0) (var 1) (var 2) : PTm 3) ![a,b,u]
-  have step : Γ ⊢[PRAAx] fstT (sndT (sndT (meshData P c p q))) ≐ p :=
-    (snd_pair P (pairT c (pairT p q))).sndE.fstE
-  exact e.eqTrans (qmul_congr step (sample_at a b P c p q))
+  dsimp only [horizontalF, ap3]
+  refine (toPR_eq (Γ := Γ) (horizontalAt (var 0) (var 1) (var 2) : PTm 3)
+    ![a, b, meshData P c p q]).eqTrans ?_
+  simp only [subst_horizontalAt, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_two, Matrix.vecHead, Matrix.vecTail, Function.comp_apply, Fin.succ_zero_eq_one]
+  exact qmul_congr (snd_pair P (pairT c (pairT p q))).sndE.fstE (sample_at a b P c p q)
 
 /-- The vertical sample at the node `(a, b)`: the running index `b` is the first argument. -/
 theorem vertical_at (a b P c p q : PTm n) :
     Γ ⊢[PRAAx] ap3 verticalF b a (meshData P c p q) ≐ qmul q (evaluate P (node c p q a b)) := by
-  let u := meshData P c p q
-  have e : Γ ⊢[PRAAx] ap3 verticalF b a u ≐ verticalAt b a u := by
-    change Γ ⊢[PRAAx] LeanProofs.ConciseIPRA.PTm.app verticalF ![b,a,u] ≐ verticalAt b a u
-    simpa only [verticalF,subst_verticalAt,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,
-      Matrix.cons_val_two,Matrix.vecHead,Matrix.vecTail,Function.comp_apply,Fin.succ_zero_eq_one] using
-      toPR_eq (Γ := Γ) (verticalAt (var 0) (var 1) (var 2) : PTm 3) ![b,a,u]
-  have step : Γ ⊢[PRAAx] sndT (sndT (sndT (meshData P c p q))) ≐ q :=
-    (snd_pair P (pairT c (pairT p q))).sndE.sndE
-  exact e.eqTrans (qmul_congr step (sample_at a b P c p q))
+  dsimp only [verticalF, ap3]
+  refine (toPR_eq (Γ := Γ) (verticalAt (var 0) (var 1) (var 2) : PTm 3)
+    ![b, a, meshData P c p q]).eqTrans ?_
+  simp only [subst_verticalAt, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_two, Matrix.vecHead, Matrix.vecTail, Function.comp_apply, Fin.succ_zero_eq_one]
+  exact qmul_congr (snd_pair P (pairT c (pairT p q))).sndE.sndE (sample_at a b P c p q)
 
 /-! ## The nodes -/
 

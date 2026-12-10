@@ -86,44 +86,31 @@ theorem second_order_from_circle (C d z w u v A E M : PTm n)
   let R := radiusPoint v u
   let F := dilated T d r
   let b := qmul R (qsub w z)
-  let a : PTm n := qzero
-  let V := dividedValue F a b
-  let G := GaussianRationalHornerDerivative.evaluate F a
+  let V := dividedValue F qzero b
+  let G := GaussianRationalHornerDerivative.evaluate F qzero
   have hT : Γ ⊢[PRAAx] length T ≐ succ d := translated_length C d z
-  have hF : Γ ⊢[PRAAx] GaussianEuclideanResidualRadius.coefficientBounds F M :=
-    normalized_coefficient_bounds T d r M hT hcirc
-  have bCan : Γ ⊢[PRAAx] canonical b := qmul_canonical _ _
   have hD : Γ ⊢[PRAAx] le one (u*E) := positive_product _ _ hu hE
   have bx : Γ ⊢[PRAAx] bounded b (v*A) (u*E) :=
     bounded_product R (qsub w z) v u A E hu hE (radius_bounded v u hu) hstep
-  have half : Γ ⊢[PRAAx] bounded b one two :=
-    bounded_radius_mono _ _ _ _ _ hD Common.one_le_two
-      (le_congr (by ipra_ring) (one_mul _).eqSymm hhalf) bx
-  have aBound : Γ ⊢[PRAAx] bounded a one two := zero_bounded one two Common.one_le_two
-  have diffB := qsub_zero_right b bCan
-  have ab : Γ ⊢[PRAAx] distanceBounded b a (v*A) (u*E) :=
-    bound_congr diffB.eqSymm (.eqRefl _) (.eqRefl _) bx
-  have err := divided_derivative_bound F a b one M (v*A) (u*E) hF aBound half hD ab
-  have inc : Γ ⊢[PRAAx] qsub (evaluate F b) (evaluate F a) ≐ qmul b V :=
-    (value_increment F a b).eqTrans (qmul_congr diffB (.eqRefl _))
-  have prod := bounded_product b (qsub V G) (v*A) (u*E) _ (u*E) hD hD bx err
-  have inverse : Γ ⊢[PRAAx] qmul r R ≐ GaussianRationalReciprocal.qone := inverse_radius v u hv hu
-  have recover : Γ ⊢[PRAAx] qmul r b ≐ qsub w z :=
-    qmul_roundtrip r R (qsub w z) inverse (qsub_canonical w z)
-  have wRead : Γ ⊢[PRAAx] evaluate F b ≐ evaluate C w :=
-    (dilation_evaluation T d r b hT).eqTrans
-      ((translation_evaluation C d z (qmul r b) hC).eqTrans
-        (evaluate_congr (.eqRefl C) ((qadd_congr (.eqRefl z) recover).eqTrans (add_sub_right z w hw))))
-  have zRead : Γ ⊢[PRAAx] evaluate F a ≐ evaluate C z :=
-    (dilation_evaluation T d r a hT).eqTrans
-      ((translation_evaluation C d z (qmul r a) hC).eqTrans
-        (evaluate_congr (.eqRefl C)
-          ((qadd_congr (.eqRefl z) (qmul_zero_right r)).eqTrans (qadd_zero_right z hz))))
-  have key : Γ ⊢[PRAAx] qmul b (qsub V G) ≐
-      qsub (qsub (evaluate F b) (evaluate F a)) (qmul (qsub w z) (tangent C d z u v)) :=
-    (tangent_identity R (qsub w z) V G).eqSymm.eqTrans (qsub_congr inc.eqSymm (.eqRefl _))
-  exact bound_congr (key.eqTrans (qsub_congr (qsub_congr wRead zRead) (.eqRefl _)))
-    (by ipra_ring) (.eqRefl _) prod
+  have diffB := qsub_zero_right (Γ := Γ) b (qmul_canonical _ _)
+  have err := divided_derivative_bound F qzero b one M (v*A) (u*E)
+    (normalized_coefficient_bounds T d r M hT hcirc) (zero_bounded one two Common.one_le_two)
+    (bounded_radius_mono _ _ _ _ _ hD Common.one_le_two
+      (le_congr (by ipra_ring) (one_mul _).eqSymm hhalf) bx)
+    hD (bound_congr diffB.eqSymm (.eqRefl _) (.eqRefl _) bx)
+  have wRead := (dilation_evaluation T d r b hT).eqTrans
+    ((translation_evaluation C d z (qmul r b) hC).eqTrans
+      (evaluate_congr (.eqRefl C) ((qadd_congr (.eqRefl z)
+        (qmul_roundtrip r R (qsub w z) (inverse_radius v u hv hu) (qsub_canonical w z))).eqTrans
+        (add_sub_right z w hw))))
+  have zRead := (dilation_evaluation T d r qzero hT).eqTrans
+    ((translation_evaluation C d z (qmul r qzero) hC).eqTrans
+      (evaluate_congr (.eqRefl C)
+        ((qadd_congr (.eqRefl z) (qmul_zero_right r)).eqTrans (qadd_zero_right z hz))))
+  exact bound_congr (((tangent_identity R (qsub w z) V G).eqSymm.eqTrans
+    (qsub_congr ((value_increment F qzero b).eqTrans (qmul_congr diffB (.eqRefl _))).eqSymm
+      (.eqRefl _))).eqTrans (qsub_congr (qsub_congr wRead zRead) (.eqRefl _)))
+    (by ipra_ring) (.eqRefl _) (bounded_product b (qsub V G) (v*A) (u*E) _ (u*E) hD hD bx err)
 
 /-! ## The circle of radius `L` about a point of the disk `|z| ≤ L` -/
 
@@ -131,17 +118,13 @@ theorem circle_point (P d L M z w : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ
     (cap : Γ ⊢[PRAAx] diskCap P (two*L) one M one)
     (hz : Γ ⊢[PRAAx] bounded z L one) (hw : Γ ⊢[PRAAx] unitCircle w) :
     Γ ⊢[PRAAx] bounded (evaluate (translated P d z) (qmul (radiusPoint L one) w)) M one := by
-  let t := qmul (radiusPoint L one) w
-  have ht : Γ ⊢[PRAAx] bounded t (L*one) (one*one) :=
-    bounded_product _ _ L one one one (le_refl one) (le_refl one) (radius_bounded L one (le_refl one))
-      (GaussianRationalPowerAlgebra.unit_bounded w hw)
-  refine bound_congr (translation_evaluation P d z t hP).eqSymm (.eqRefl _) (.eqRefl _)
-    (disk_cap_at _ _ _ _ _ _ cap ?_)
-  refine bounded_radius_mono _ _ _ _ _ ?_ (le_refl one) ?_
-    (bounded_sum z t L one (L*one) (one*one) (le_refl one) ?_ hz ht)
+  have hs := bounded_sum (Γ := Γ) z (qmul (radiusPoint L one) w) L one (L*one) (one*one) (le_refl one)
+    (by ipra_pos) hz (bounded_product _ _ L one one one (le_refl one) (le_refl one)
+      (radius_bounded L one (le_refl one)) (GaussianRationalPowerAlgebra.unit_bounded w hw))
+  refine bound_congr (translation_evaluation P d z _ hP).eqSymm (.eqRefl _) (.eqRefl _)
+    (disk_cap_at _ _ _ _ _ _ cap (bounded_radius_mono _ _ _ _ _ ?_ (le_refl one) ?_ hs))
   · ipra_pos
   · ipra_le!
-  · ipra_pos
 
 theorem circle_cap (P d L M z : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ d)
     (cap : Γ ⊢[PRAAx] diskCap P (two*L) one M one)
