@@ -45,7 +45,7 @@ def body : PTm 2 :=
 
 def additiveCycle (p P k : PTm n) : PTm n := sum body P (data p P k)
 
-private theorem row_at (p P k i : PTm n) :
+theorem row_at (p P k i : PTm n) :
     Γ ⊢[PRAAx] inst2 body i (data p P k) ≐ rootSample p P (rem (k*i) P) := by
   let x := data p P k
   have hp : Γ ⊢[PRAAx] fstT x ≐ p := by ipra_pair_simp using [x, data]
