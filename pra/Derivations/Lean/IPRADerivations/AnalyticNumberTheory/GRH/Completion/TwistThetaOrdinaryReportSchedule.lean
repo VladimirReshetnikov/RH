@@ -40,6 +40,18 @@ def startingWidth (q k H : PTm n) : PTm n :=
 def tableStage (X H : PTm n) : PTm n :=
   RetainedTaylorEvaluationName.clock (binaryLength (tableErrorDen one X (factorHeight H)))
 
+ipra_subst TwistThetaGammaStripChart.factorHeight [TwistThetaGammaStripChart.radius, TwistThetaGammaFloor.floorHeight,
+  TwistThetaGammaPiScale.scaleDenominator, GaussianExponentialInverseSamples.disk, TwistThetaGammaPiScale.exponentRadius]
+
+ipra_subst TwistThetaRightGammaUniformWindow.factorCap [TwistThetaGammaStripChart.radius,
+  TwistThetaRightGammaUniformWindow.gammaCap, TwistThetaRightGammaUniformWindow.scaleCap,
+  GaussianExponentialInverseSamples.disk, TwistThetaGammaPiScale.exponentRadius]
+
+ipra_subst startingWidth [width, TwistChoiceCount.widthExponent, TwistChoiceCount.slack, TwistChoiceCount.meanConst,
+  gammaExponent, unit, subst_factorHeight, subst_factorCap]
+
+ipra_subst tableStage [RetainedTaylorEvaluationName.subst_clock, tableErrorDen, gammaExponent, subst_factorHeight]
+
 /-- The bounded prime scan pays the literal analytic conductor at its shell. -/
 theorem cutoff_fits_time (q k V : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hk : Γ ⊢[PRAAx] le one k) :
     Γ ⊢[PRAAx] le (primeCutoff q k V) (pw (q*V) (two*k)) := by
