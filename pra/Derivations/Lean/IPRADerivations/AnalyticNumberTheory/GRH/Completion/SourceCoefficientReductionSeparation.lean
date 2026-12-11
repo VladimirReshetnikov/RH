@@ -41,7 +41,7 @@ open TerminalBorderingColumns
   (columnCount heightBound heightAt colourAt activeColour exponentRadix exponentDigit heightHit
     heightCount height_count_zero height_count_succ removed)
 open TerminalInterlacingWords
-  (interlacingCount interlacingWords interlacingFormula interlacingSyntax wordBound retained_word_bound
+  (interlacingCount interlacingWords interlacingFormula interlacingSyntax retained_word_bound
     retained_interlacing interlacing_words_increasing)
 open TerminalSourceFamilyTable (tableSize familyAt)
 
@@ -58,23 +58,18 @@ private theorem hit_mask_at (p h j : PTm n) :
 
 private theorem sg_of_le_one (v : PTm n) (h : Γ ⊢[PRAAx] le v one) : Γ ⊢[PRAAx] sg v ≐ v :=
   .orE (lt_or_eq_of_le h)
-    (let z : (lt v one) :: Γ ⊢[PRAAx] v ≐ zero :=
-      le_antisymm (Order.le_of_lt_succ Prf.hyp0) (zero_le _)
+    (let z : (lt v one) :: Γ ⊢[PRAAx] v ≐ zero := le_antisymm (Order.le_of_lt_succ Prf.hyp0) (zero_le _)
     ((Common.congrSg z).eqTrans sg_zero).eqTrans z.eqSymm)
     (((Common.congrSg Prf.hyp0).eqTrans (sg_succ zero)).eqTrans Prf.hyp0.eqSymm)
 
 private theorem height_count_rank (p h j : PTm n) :
     Γ ⊢[PRAAx] rank hitMask j (pairT p h) ≐ heightCount p h j := by
-  ipra_qfind_at j with (rank hitMask (var 0) (pairT (Syn.shift p) (Syn.shift h)) ≐
-      heightCount (Syn.shift p) (Syn.shift h) (var 0))
+  ipra_qfind_at j with (rank hitMask (var 0) (pairT (Syn.shift p) (Syn.shift h)) ≐ heightCount (Syn.shift p) (Syn.shift h) (var 0))
   · exact (rank_zero hitMask (pairT p h)).eqTrans (height_count_zero p h).eqSymm
   · ipra_step [ih]
-    exact (rank_succ hitMask _ _).eqTrans
-      ((congrAdd ih ((sg_of_le_one _ (le_congr (hit_mask_at _ _ _).eqSymm (.eqRefl _) (by
-        unfold heightHit
-        exact le_congr (.eqRefl _) (one_mul one)
-          (Common.mul_le_mul (Common.eqb_le_one _ _) (Common.eqb_le_one _ _))))).eqTrans
-        (hit_mask_at _ _ _))).eqTrans (height_count_succ _ _ _).eqSymm)
+    exact (rank_succ hitMask _ _).eqTrans ((congrAdd ih ((sg_of_le_one _ (le_congr (hit_mask_at _ _ _).eqSymm (.eqRefl _)
+      (by unfold heightHit; exact le_congr (.eqRefl _) (one_mul one) (Common.mul_le_mul (Common.eqb_le_one _ _) (Common.eqb_le_one _ _))))).eqTrans
+      (hit_mask_at _ _ _))).eqTrans (height_count_succ _ _ _).eqSymm)
 
 /-- The column that is the `k`-th column of height `h` and the eliminated colour. -/
 private def hitColumn (p h k : PTm n) : PTm n := sel hitMask k (columnCount p) (pairT p h)
@@ -87,11 +82,9 @@ private theorem removed_at_hit (p w I j k : PTm n)
     (cnt : Γ ⊢[PRAAx] heightCount p (succ I) j ≐ k) :
     Γ ⊢[PRAAx] removed p w j ≐ sg (monus (exponentDigit p w I) k) := by
   unfold removed
-  refine (congrMul ((congrMul ((Common.congrSg hEq).eqTrans (sg_succ I)) (eqb_of_eq colour)).eqTrans
-      (one_mul one))
+  refine (congrMul ((congrMul ((Common.congrSg hEq).eqTrans (sg_succ I)) (eqb_of_eq colour)).eqTrans (one_mul one))
     (Common.congrSg (congrMonus ?_ (.eqTrans ?_ cnt)))).eqTrans (one_mul _)
-  · ipra_congr (exponentDigit (var 0) (var 1) (var 2) : PTm 3)
-      with [.eqRefl p, .eqRefl w, (congrMonus hEq (.eqRefl one)).eqTrans ((succ_monus_succ I zero).eqTrans (monus_zero I))]
+  · ipra_congr (exponentDigit (var 0) (var 1) (var 2) : PTm 3) with [.eqRefl p, .eqRefl w, (congrMonus hEq (.eqRefl one)).eqTrans ((succ_monus_succ I zero).eqTrans (monus_zero I))]
   · ipra_congr (heightCount (var 0) (var 1) (var 2) : PTm 3) with [.eqRefl p, hEq, .eqRefl j]
 
 /-! ## A smaller digit gives a different removal -/
@@ -100,34 +93,22 @@ private theorem separated_of_digit_lt (p w₁ w₂ I : PTm n) (hI : Γ ⊢[PRAAx
     (adm : Γ ⊢[PRAAx] interlacingFormula p w₂)
     (hlt : Γ ⊢[PRAAx] lt (exponentDigit p w₁ I) (exponentDigit p w₂ I)) :
     Γ ⊢[PRAAx] removalDiffers p w₁ w₂ ⋏ removalDiffers p w₂ w₁ := by
-  let k := exponentDigit p w₁ I
-  let j := hitColumn p (succ I) k
+  let k := exponentDigit p w₁ I; let j := hitColumn p (succ I) k
   have col := sel_spec hitMask (P := columnCount p) (p := pairT p (succ I))
-    (lt_congr (.eqRefl k) (height_count_rank p (succ I) (columnCount p)).eqSymm
-      (lt_of_lt_of_le hlt (by
-        have a := adm
-        unfold interlacingFormula interlacingSyntax at a
-        simp only [formula, BFm.le] at a
-        ipra_elim a at I with [hI] using [le])))
-  have hit : Γ ⊢[PRAAx] neg (heightHit p (succ I) j ≐ zero) :=
-    .impI (.impE col.andE₂.andE₁.wk ((hit_mask_at p (succ I) _).wk.eqTrans Prf.hyp0))
-  have cnt : Γ ⊢[PRAAx] heightCount p (succ I) j ≐ k :=
-    (height_count_rank p (succ I) _).eqSymm.eqTrans col.andE₂.andE₂
+    (lt_congr (.eqRefl k) (height_count_rank p (succ I) (columnCount p)).eqSymm (lt_of_lt_of_le hlt (by
+      have a := adm; unfold interlacingFormula interlacingSyntax at a; simp only [formula, BFm.le] at a
+      ipra_elim a at I with [hI] using [le])))
+  have hit : Γ ⊢[PRAAx] neg (heightHit p (succ I) j ≐ zero) := .impI (.impE col.andE₂.andE₁.wk ((hit_mask_at p (succ I) _).wk.eqTrans Prf.hyp0))
+  have cnt : Γ ⊢[PRAAx] heightCount p (succ I) j ≐ k := (height_count_rank p (succ I) _).eqSymm.eqTrans col.andE₂.andE₂
   have colour : Γ ⊢[PRAAx] colourAt p j ≐ activeColour p :=
-    .orE (eq_or_ne (colourAt p j) (activeColour p)) Prf.hyp0
-      (.botE _ (.impE hit.wk (mul_eq_zero_of_left (eqb_of_ne Prf.hyp0))))
+    .orE (eq_or_ne (colourAt p j) (activeColour p)) Prf.hyp0 (.botE _ (.impE hit.wk (mul_eq_zero_of_left (eqb_of_ne Prf.hyp0))))
   have hEq : Γ ⊢[PRAAx] heightAt p j ≐ succ I :=
-    .orE (eq_or_ne (heightAt p j) (succ I)) Prf.hyp0
-      (.botE _ (.impE hit.wk (mul_eq_zero_of_right (eqb_of_ne Prf.hyp0))))
-  have r₁ : Γ ⊢[PRAAx] removed p w₁ j ≐ zero :=
-    (removed_at_hit p w₁ I j k colour hEq cnt).eqTrans ((Common.congrSg (monus_self k)).eqTrans sg_zero)
-  have r₂ : Γ ⊢[PRAAx] removed p w₂ j ≐ one :=
-    (removed_at_hit p w₂ I j k colour hEq cnt).eqTrans
-      (sg_of_ne (.impI (le_lt_absurd _ (Prf.hyp0 : _ ⊢[PRAAx] le (exponentDigit p w₂ I) k) hlt.wk)))
-  exact (removal_differs_intro p w₁ w₂ j col.andE₁
-      (.impI (succ_ne_zero' _ (r₂.wk.eqSymm.eqTrans (Prf.hyp0.eqSymm.eqTrans r₁.wk))))).andI
-    (removal_differs_intro p w₂ w₁ j col.andE₁
-      (.impI (succ_ne_zero' _ (r₂.wk.eqSymm.eqTrans (Prf.hyp0.eqTrans r₁.wk)))))
+    .orE (eq_or_ne (heightAt p j) (succ I)) Prf.hyp0 (.botE _ (.impE hit.wk (mul_eq_zero_of_right (eqb_of_ne Prf.hyp0))))
+  have r₁ : Γ ⊢[PRAAx] removed p w₁ j ≐ zero := (removed_at_hit p w₁ I j k colour hEq cnt).eqTrans ((Common.congrSg (monus_self k)).eqTrans sg_zero)
+  have r₂ : Γ ⊢[PRAAx] removed p w₂ j ≐ one := (removed_at_hit p w₂ I j k colour hEq cnt).eqTrans
+    (sg_of_ne (.impI (le_lt_absurd _ (Prf.hyp0 : _ ⊢[PRAAx] le (exponentDigit p w₂ I) k) hlt.wk)))
+  exact (removal_differs_intro p w₁ w₂ j col.andE₁ (.impI (succ_ne_zero' _ (r₂.wk.eqSymm.eqTrans (Prf.hyp0.eqSymm.eqTrans r₁.wk))))).andI
+    (removal_differs_intro p w₂ w₁ j col.andE₁ (.impI (succ_ne_zero' _ (r₂.wk.eqSymm.eqTrans (Prf.hyp0.eqTrans r₁.wk)))))
 
 /-! ## Two different words differ in a digit -/
 
@@ -137,48 +118,33 @@ private def digitBody : PTm 2 :=
 
 private theorem digit_body_at (p w w' i : PTm n) :
     Γ ⊢[PRAAx] inst2 digitBody i (pairT p (pairT w w')) ≐ eqb (exponentDigit p w i) (exponentDigit p w' i) := by
-  simp [digitBody, inst2]
-  have tail := snd_pair (Γ := Γ) p (pairT w w')
-  ipra_congr (eqb (exponentDigit (var 0) (var 1) (var 3)) (exponentDigit (var 0) (var 2) (var 3)) : PTm 4)
-    with [fst_pair p (pairT w w'), tail.fstE, tail.sndE, .eqRefl i]
+  simp [digitBody, inst2]; have tail := snd_pair (Γ := Γ) p (pairT w w')
+  ipra_congr (eqb (exponentDigit (var 0) (var 1) (var 3)) (exponentDigit (var 0) (var 2) (var 3)) : PTm 4) with [fst_pair p (pairT w w'), tail.fstE, tail.sndE, .eqRefl i]
 
 /-- Two interlacing words at different positions of the enumeration differ in whether they remove
 a box from some column. -/
 theorem branch_separation_at (p z z' : PTm n) (hz : Γ ⊢[PRAAx] lt z z')
     (hz' : Γ ⊢[PRAAx] lt z' (interlacingCount p)) :
     Γ ⊢[PRAAx] removalDiffers p (entry (interlacingWords p) z) (entry (interlacingWords p) z') := by
-  let w := entry (interlacingWords p) z
-  let w' := entry (interlacingWords p) z'
-  let L := heightBound p
-  let I := mu digitBody L (pairT p (pairT w w'))
+  let w := entry (interlacingWords p) z; let w' := entry (interlacingWords p) z'
+  let L := heightBound p; let I := mu digitBody L (pairT p (pairT w w'))
   have hzc : Γ ⊢[PRAAx] lt z (interlacingCount p) := lt_of_lt_of_le hz (le_of_lt hz')
-  have order : Γ ⊢[PRAAx] lt w w' := interlacing_words_increasing p z z' hz hz'
-  have bound := retained_word_bound p z hzc
-  have bound' := retained_word_bound p z' hz'
-  have adm := retained_interlacing p z hzc
-  have adm' := retained_interlacing p z' hz'
   refine .orE (lt_or_eq_of_le (mu_le (f := digitBody) L (pairT p (pairT w w')))) ?_ ?_
-  · have off : (lt I L) :: Γ ⊢[PRAAx] eqb (exponentDigit p w I) (exponentDigit p w' I) ≐ zero :=
-      (digit_body_at p w w' I).eqSymm.eqTrans (accepted_of_lt Prf.hyp0)
-    have ne : (lt I L) :: Γ ⊢[PRAAx] neg (exponentDigit p w I ≐ exponentDigit p w' I) :=
-      .impI (succ_ne_zero' _ ((eqb_of_eq Prf.hyp0).eqSymm.eqTrans off.wk))
-    refine .orE (lt_or_le (exponentDigit p w I) (exponentDigit p w' I)) ?_ ?_
-    · exact (separated_of_digit_lt p w w' I Prf.hyp1 adm'.wk.wk Prf.hyp0).andE₁
-    · refine .orE (lt_or_eq_of_le (Prf.hyp0 : (le (exponentDigit p w' I) (exponentDigit p w I)) :: (lt I L) :: Γ
-          ⊢[PRAAx] le (exponentDigit p w' I) (exponentDigit p w I))) ?_ ?_
-      · exact (separated_of_digit_lt p w' w I Prf.hyp1.wk adm.wk.wk.wk Prf.hyp0).andE₂
-      · exact .botE _ (.impE ne.wk.wk Prf.hyp0.eqSymm)
-  · refine lt_irrefl _ _ (lt_congr ?_ (.eqRefl _) order.wk)
-    refine eq_of_digits (exponentRadix p) L w w' (Order.lt_succ_of_le (zero_le _)) bound.wk bound'.wk ?_
+  · refine .orE (lt_or_le (exponentDigit p w I) (exponentDigit p w' I))
+      (separated_of_digit_lt p w w' I Prf.hyp1 (retained_interlacing p z' hz').wk.wk Prf.hyp0).andE₁ ?_
+    refine .orE (lt_or_eq_of_le (Prf.hyp0 : (le (exponentDigit p w' I) (exponentDigit p w I)) :: (lt I L) :: Γ
+        ⊢[PRAAx] le (exponentDigit p w' I) (exponentDigit p w I)))
+      (separated_of_digit_lt p w' w I Prf.hyp1.wk (retained_interlacing p z hzc).wk.wk.wk Prf.hyp0).andE₂ ?_
+    exact .botE _ (succ_ne_zero' _ ((eqb_of_eq Prf.hyp0.eqSymm).eqSymm.eqTrans ((digit_body_at p w w' I).eqSymm.eqTrans (accepted_of_lt Prf.hyp2))))
+  · refine lt_irrefl _ _ (lt_congr ?_ (.eqRefl _) (interlacing_words_increasing p z z' hz hz').wk)
+    refine eq_of_digits (exponentRadix p) L w w' (Order.lt_succ_of_le (zero_le _)) (retained_word_bound p z hzc).wk (retained_word_bound p z' hz').wk ?_
     have open_ := (noW_of_eq (Prf.hyp0 : (I ≐ L) :: Γ ⊢[PRAAx] I ≐ L)).allOpen.wk.impE
       (Prf.hyp0 : lt (var 0) (Syn.shift L) :: ((I ≐ L) :: Γ).map Fm.shift ⊢[PRAAx] lt (var 0) (Syn.shift L))
     rw [shift_pairT, shift_pairT] at open_
-    have same : lt (var 0) (Syn.shift L) :: ((I ≐ L) :: Γ).map Fm.shift ⊢[PRAAx]
-        exponentDigit (Syn.shift p) (Syn.shift w) (var 0) ≐
-          exponentDigit (Syn.shift p) (Syn.shift w') (var 0) :=
-      .orE (eq_or_ne _ _) Prf.hyp0
-        (.botE _ (.impE open_.wk ((digit_body_at _ _ _ _).eqTrans (eqb_of_ne Prf.hyp0))))
-    simpa [exponentDigit, Syn.shift] using same
+    simpa [exponentDigit, Syn.shift] using (.orE (eq_or_ne _ _) Prf.hyp0
+      (.botE _ (.impE open_.wk ((digit_body_at _ _ _ _).eqTrans (eqb_of_ne Prf.hyp0)))) :
+      lt (var 0) (Syn.shift L) :: ((I ≐ L) :: Γ).map Fm.shift ⊢[PRAAx]
+        exponentDigit (Syn.shift p) (Syn.shift w) (var 0) ≐ exponentDigit (Syn.shift p) (Syn.shift w') (var 0))
 
 /-- Different branches of a profile remove the eliminated row from different columns: the closed
 separation statement, with the profile and the two branch ordinals as free variables. -/

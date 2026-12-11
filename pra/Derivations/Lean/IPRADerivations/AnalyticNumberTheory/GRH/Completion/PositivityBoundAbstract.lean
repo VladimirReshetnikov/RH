@@ -52,7 +52,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PositivityBoundAbstract
 open_ipra
 open LeanProofs.IPRA.Analysis
 open RationalValueBounds (upper upper_congr upper_triangle upper_of_radius)
-open RationalArithmetic (represents)
 open GaussianRationalHorner (qzero qadd qmul)
 open GaussianRationalMetric (qsub qnegative bounded distanceBounded)
 open GaussianRationalReciprocal (bound_congr bounded_sum)
@@ -68,13 +67,11 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem real_sub (x r : PTm n) :
     Γ ⊢[PRAAx] fstT (qsub x r) ≐
       RationalArithmetic.add (fstT x) (RationalArithmetic.negative (fstT r)) :=
-  (fst_pair _ _).eqTrans (RationalAlgebra.add_congr (.eqRefl (fstT x))
-    (fst_pair _ _ : Γ ⊢[PRAAx] fstT (qnegative r) ≐ RationalArithmetic.negative (fstT r)))
+  (fst_pair _ _).eqTrans (RationalAlgebra.add_congr (.eqRefl (fstT x)) (fst_pair _ _ : Γ ⊢[PRAAx] fstT (qnegative r) ≐ RationalArithmetic.negative (fstT r)))
 
 private theorem rearrange (G Hp Hm C k Su St : PTm n) :
     Γ ⊢[PRAAx] qadd (qadd (qsub G (qsub C (qmul k (qsub Su St)))) C) Hm ≐
-      qsub (qadd (qsub G (qsub Hp Hm)) Hp) (qmul k (qsub St Su)) := by
-  ipra_gauss_eq
+      qsub (qadd (qsub G (qsub Hp Hm)) Hp) (qmul k (qsub St Su)) := by ipra_gauss_eq
 
 /-- The numerator of `(E₁·ld/ll + E₂ + Bc + Bm)·kv/kl`. -/
 abbrev upperNum (E1n E1d ll ld Bmn Bmd E2n E2d kv Bcn Bcd : PTm n) : PTm n :=
@@ -99,40 +96,25 @@ theorem positivity_upper
     (regular : Γ ⊢[PRAAx] bounded C Bcn Bcd) :
     Γ ⊢[PRAAx] upper (fstT Su) (fstT St)
       (upperNum E1n E1d ll ld Bmn Bmd E2n E2d kv Bcn Bcd) (upperDen E1d ll Bmd E2d kl Bcd) := by
-  have hz : Γ ⊢[PRAAx] represents (fstT (qzero : PTm n)) (ZT.ofNat zero) one :=
-    RationalGaussianRealPart.real_zero_represents one
+  let hz := RationalGaussianRealPart.real_zero_represents (Γ := Γ) one
   -- the window against the scaled value, and the division by the anchor scalar
-  have s3 : Γ ⊢[PRAAx] upper (fstT (qzero : PTm n))
-      (RationalArithmetic.multiply (fstT (qsub G (qsub Hp Hm))) (fstT lam)) E1n E1d :=
-    upper_congr (.eqRefl _) (axis_product_real lam _ lamPos.andE₁) (by ipra_ring) (by ipra_ring)
-      (upper_triangle _ _ _ zero one E1n E1d (upper_of_sign _ _ hz window)
-        (upper_of_radius _ _ _ _
-          (GaussianCoordinateRadius.coordinates W _ E1n E1d hE1 agree).andE₁))
-  have u1 := upper_divide _ _ _ E1n E1d ll ld hz hll lamPos.andE₂
-    (axis_real_lower lam ll ld hld lamPos lamLower) s3
+  have s3 : Γ ⊢[PRAAx] upper (fstT (qzero : PTm n)) (RationalArithmetic.multiply (fstT (qsub G (qsub Hp Hm))) (fstT lam)) E1n E1d :=
+    upper_congr (.eqRefl _) (axis_product_real lam _ lamPos.andE₁) (by ipra_ring) (by ipra_ring) (upper_triangle _ _ _ zero one E1n E1d
+      (upper_of_sign _ _ hz window) (upper_of_radius _ _ _ _ (GaussianCoordinateRadius.coordinates W _ E1n E1d hE1 agree).andE₁))
+  have u1 := upper_divide _ _ _ E1n E1d ll ld hz hll lamPos.andE₂ (axis_real_lower lam ll ld hld lamPos lamLower) s3
   -- the positive half is dropped
-  have u2 : Γ ⊢[PRAAx] upper (fstT (qsub G (qsub Hp Hm)))
-      (fstT (qadd (qsub G (qsub Hp Hm)) Hp)) zero one :=
-    upper_congr (.eqRefl _) (RationalGaussianRealPart.real_add _ Hp).eqSymm (.eqRefl _) (.eqRefl _)
-      (upper_add_nonneg _ _ headPos)
+  have u2 : Γ ⊢[PRAAx] upper (fstT (qsub G (qsub Hp Hm))) (fstT (qadd (qsub G (qsub Hp Hm)) Hp)) zero one :=
+    upper_congr (.eqRefl _) (RationalGaussianRealPart.real_add _ Hp).eqSymm (.eqRefl _) (.eqRefl _) (upper_add_nonneg _ _ headPos)
   -- the model, the regular part and the negative half
-  have hβ : Γ ⊢[PRAAx] le one (E2d*Bcd*Bmd) := by ipra_pos
-  have u3 := upper_of_radius _ _ _ _
-    (GaussianCoordinateRadius.coordinates _ _ _ _ hβ
-      (bound_congr (rearrange G Hp Hm C k Su St) (.eqRefl _) (.eqRefl _)
-        (bounded_sum _ _ _ _ _ _ (by ipra_pos) hBm
-          (bounded_sum _ _ _ _ _ _ hE2 hBc model regular) headNeg))).andE₁
+  have u3 := upper_of_radius _ _ _ _ (GaussianCoordinateRadius.coordinates _ _ _ _ (by ipra_pos) (bound_congr (rearrange G Hp Hm C k Su St)
+    (.eqRefl _) (.eqRefl _) (bounded_sum _ _ _ _ _ _ (by ipra_pos) hBm (bounded_sum _ _ _ _ _ _ hE2 hBc model regular) headNeg))).andE₁
   -- the chain, and the division by the factor
-  have u : Γ ⊢[PRAAx] upper (fstT (qzero : PTm n))
-      (RationalArithmetic.multiply (fstT (qsub St Su)) (fstT k))
-      (E1n*ld*(E2d*Bcd*Bmd) + ((E2n*Bcd+Bcn*E2d)*Bmd+Bmn*(E2d*Bcd))*(E1d*ll))
-      (E1d*ll*(E2d*Bcd*Bmd)) :=
+  have u : Γ ⊢[PRAAx] upper (fstT (qzero : PTm n)) (RationalArithmetic.multiply (fstT (qsub St Su)) (fstT k))
+      (E1n*ld*(E2d*Bcd*Bmd) + ((E2n*Bcd+Bcn*E2d)*Bmd+Bmn*(E2d*Bcd))*(E1d*ll)) (E1d*ll*(E2d*Bcd*Bmd)) :=
     upper_congr (.eqRefl _) (axis_product_real k _ factorPos.andE₁) (by ipra_ring) (by ipra_ring)
       (upper_triangle _ _ _ _ _ _ _ (upper_triangle _ _ _ _ _ _ _ u1 u2) u3)
-  exact upper_move _ _ _ _ _ hz
-    (upper_congr (.eqRefl _) (real_sub St Su) (.eqRefl _) (.eqRefl _)
-      (upper_divide _ _ _ _ _ kl kv hz hkl factorPos.andE₂
-        (axis_real_lower k kl kv hkv factorPos factorLower) u))
+  exact upper_move _ _ _ _ _ hz (upper_congr (.eqRefl _) (real_sub St Su) (.eqRefl _) (.eqRefl _)
+    (upper_divide _ _ _ _ _ kl kv hz hkl factorPos.andE₂ (axis_real_lower k kl kv hkv factorPos factorLower) u))
 
 /-- **The step hypothesis from a ceiling of the real part.** `re Su ≤ 0 + N/D` and a nonnegative
 real step `h` with `|h| ≤ A/E` give `re(h·Su) ≤ 0 + (N·A)/(D·E)`. -/
@@ -141,8 +123,7 @@ theorem step_of_ceiling (h Su N D A E : PTm n) (hE : Γ ⊢[PRAAx] le one E)
     (up : Γ ⊢[PRAAx] upper (fstT Su) (fstT (qzero : PTm n)) N D) :
     Γ ⊢[PRAAx] upper (fstT (qmul h Su)) (fstT (qzero : PTm n)) (N*A) (D*E) :=
   upper_congr (axis_product_real h Su hpos.andE₁).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
-    (upper_scale _ _ _ N D A E (RationalGaussianRealPart.real_zero_represents one) hpos.andE₂ up
-      (real_part_ceiling h A E hE hh))
+    (upper_scale _ _ _ N D A E (RationalGaussianRealPart.real_zero_represents one) hpos.andE₂ up (real_part_ceiling h A E hE hh))
 
 /-- **The step hypothesis.** `re Su ≤ re St + Num/Den`, `|St| ≤ Btn/Btd` and a nonnegative real
 step `h` with `|h| ≤ A/E` give `re(h·Su) ≤ (A/E)·(Btn/Btd + Num/Den)`. -/
@@ -153,8 +134,7 @@ theorem step_upper (h Su St Num Den Btn Btd A E : PTm n)
     (twisted : Γ ⊢[PRAAx] bounded St Btn Btd) :
     Γ ⊢[PRAAx] upper (fstT (qmul h Su)) (fstT (qzero : PTm n))
       ((Num*Btd+Btn*Den)*A) (Den*Btd*E) :=
-  step_of_ceiling h Su (Num*Btd+Btn*Den) (Den*Btd) A E hE hpos hh
-    (upper_triangle _ _ _ Num Den Btn Btd up (real_part_ceiling St Btn Btd hBt twisted))
+  step_of_ceiling h Su (Num*Btd+Btn*Den) (Den*Btd) A E hE hpos hh (upper_triangle _ _ _ Num Den Btn Btd up (real_part_ceiling St Btn Btd hBt twisted))
 
 #print axioms positivity_upper
 #print axioms step_of_ceiling

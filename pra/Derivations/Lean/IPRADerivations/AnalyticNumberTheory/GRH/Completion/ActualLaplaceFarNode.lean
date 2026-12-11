@@ -41,12 +41,11 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (S_mono)
-open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLower
-  (harmonic_suffix_lower harmonic_doubling harmonic_doublings)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLower (harmonic_doublings)
+open GaussianCoefficientNameBounds (unit_positive)
 open GaussianRationalHorner (positive_product)
 open ActualLaplaceFloor (farNode)
-open PrimeRemainderDyadicCutoffBound (dyadic_mesh_factor right_cutoff_bounds)
+open PrimeRemainderDyadicCutoffBound (dyadic_mesh_factor)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid meshScale nodeDen nodeNum sourceReady)
 open PrimeRemainderFractionalHarmonicLog (fractionalLog)
 open SignedGammaWindowSelection.Grid (scalarAt)
@@ -63,34 +62,17 @@ theorem far_node_of_doublings (g : Grid) (M x A k : PTm n) (hs : Γ ⊢[PRAAx] s
     (count : Γ ⊢[PRAAx] le (two*A*scalarAt g.shiftDenominator x+scalarAt g.shiftNumerator x)
       (scalarAt g.shiftNumerator x*k)) :
     Γ ⊢[PRAAx] farNode g M x A := by
-  let u := scalarAt g.shiftNumerator x
-  let v := scalarAt g.shiftDenominator x
-  let b := nodeDen g x
-  let m := meshScale g x
-  let a := nodeNum g M x
-  let F := fact (scalarAt g.source.horizon x)
-  let A0 := b*m
-  let G := fractionalLog a b m F
-  let L := monus (S (pw two k*A0) F) (S A0 F)
-  have hb : Γ ⊢[PRAAx] le one b := unit_positive _
-  have hm : Γ ⊢[PRAAx] le one m :=
-    (dyadic_mesh_factor (scalarAt g.logClock x) (scalarAt g.gridClock x) hs.andE₁).andE₁
-  have doublings : Γ ⊢[PRAAx] le (k*F) (two*L+two*(pw two k*A0)) :=
-    harmonic_doublings A0 F k (positive_product _ _ hb hm)
-  have inside : Γ ⊢[PRAAx] le (pw two k*A0) (a*m) :=
-    le_congr (mul_assoc _ _ _) (.eqRefl _) (mul_le_mul_right m reach)
+  let u := scalarAt g.shiftNumerator x; let v := scalarAt g.shiftDenominator x
+  let b := nodeDen g x; let m := meshScale g x; let F := fact (scalarAt g.source.horizon x)
+  let A0 := b*m; let G := fractionalLog (nodeNum g M x) b m F; let L := monus (S (pw two k*A0) F) (S A0 F)
   have mono : Γ ⊢[PRAAx] le L G :=
-    Order.monus_le_of_le_add (le_trans (S_mono F inside) (Common.le_add_monus _ _))
-  have h1 : Γ ⊢[PRAAx] le ((two*A*v+u)*F) (u*k*F) := mul_le_mul_right F count
-  have h2 : Γ ⊢[PRAAx] le (u*(k*F)) (u*(two*L+two*(pw two k*A0))) := mul_le_mul_left u doublings
+    Order.monus_le_of_le_add (le_trans (S_mono F (le_congr (mul_assoc _ _ _) (.eqRefl _) (mul_le_mul_right m reach))) (Common.le_add_monus _ _))
+  have left : Γ ⊢[PRAAx] le (two*(A*(v*F))+u*F) (u*(k*F)) := le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right F count)
   have h3 : Γ ⊢[PRAAx] le (u*(two*(pw two k*A0))) (u*F) := mul_le_mul_left u large
-  have h4 : Γ ⊢[PRAAx] le (u*(two*L)) (u*(two*G)) := mul_le_mul_left u (mul_le_mul_left two mono)
-  have left : Γ ⊢[PRAAx] le (two*(A*(v*F))+u*F) (u*(k*F)) := le_congr (by ipra_ring) (by ipra_ring) h1
   have right : Γ ⊢[PRAAx] le (u*(two*L+two*(pw two k*A0))) (two*(u*G)+u*F) :=
-    le_congr (by ipra_ring) (by ipra_ring) (add_le_add₂ h4 h3)
-  have doubled : Γ ⊢[PRAAx] le (two*(A*(v*F))) (two*(u*G)) :=
-    le_of_add_le_add_right (le_trans left (le_trans h2 right))
-  exact Common.mul_cancel_le Common.one_le_two doubled
+    le_congr (by ipra_ring) (by ipra_ring) (add_le_add₂ (mul_le_mul_left u (mul_le_mul_left two mono)) h3)
+  exact Common.mul_cancel_le Common.one_le_two (le_of_add_le_add_right (le_trans left (le_trans
+    (mul_le_mul_left u (harmonic_doublings A0 F k (positive_product _ _ (unit_positive _) (dyadic_mesh_factor _ _ hs.andE₁).andE₁))) right)))
 
 #print axioms harmonic_doublings
 #print axioms far_node_of_doublings

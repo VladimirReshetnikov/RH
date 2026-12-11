@@ -56,28 +56,18 @@ open SignedGammaWindowSelection.Grid (scalarAt)
 open TerminalSignedComparison (lowerVolume main_inequality_from_original_rank upperVolume)
 
 private def signedAmount (left : Bool) (s : Inputs) (u c n m logDen : PTm 1) : PTm 1 :=
-  let x : PTm 1 := var 0
-  let N := selectedCutoff s u c
-  let f := originalSource s s.leftModulus
-  let g := originalSource s s.rightModulus
-  let near := nearSource s n
-  let y := pairT N x
-  let df := atCutoff f.arithmetic
-  let dg := atCutoff g.arithmetic
-  let F := remainderDen df y
-  let G := remainderDen dg y
-  let D := remainderDen near x
+  let x : PTm 1 := var 0; let N := selectedCutoff s u c
+  let f := originalSource s s.leftModulus; let g := originalSource s s.rightModulus
+  let near := nearSource s n; let y := pairT N x
+  let df := atCutoff f.arithmetic; let dg := atCutoff g.arithmetic
+  let F := remainderDen df y; let G := remainderDen dg y; let D := remainderDen near x
   let J := u*(m*pw logDen (num 4))
   if left then
-    let cn := scalarAt f.centerNeg x
-    let M := remainderNeg df y (scalarAt f.centerPos x)
-    let R := remainderPos dg y (scalarAt g.centerNeg x)
-    J*(u*F*G*remainderPos near x cn+D*(u*G*M+c*F*R))
+    J*(u*F*G*remainderPos near x (scalarAt f.centerNeg x) +
+      D*(u*G*remainderNeg df y (scalarAt f.centerPos x)+c*F*remainderPos dg y (scalarAt g.centerNeg x)))
   else
-    let cp := scalarAt f.centerPos x
-    let P := remainderPos df y (scalarAt f.centerNeg x)
-    let S := remainderNeg dg y (scalarAt g.centerPos x)
-    J*(u*F*G*remainderNeg near x cp+D*(u*G*P+c*F*S))
+    J*(u*F*G*remainderNeg near x (scalarAt f.centerPos x) +
+      D*(u*G*remainderPos df y (scalarAt f.centerNeg x)+c*F*remainderNeg dg y (scalarAt g.centerPos x)))
 
 /-- The left amount `T` of the terminal comparison: the positive near remainder and the negative far
 remainders at the selected cutoff, cleared of all denominators and scaled by the rank denominator. -/
@@ -90,18 +80,11 @@ def rightAmount (s : Inputs) (u c n m logDen : PTm 1) : PTm 1 :=
 
 /-- The loss unit `U` of the terminal comparison. -/
 def lossUnit (s : Inputs) (u c n logB : PTm 1) : PTm 1 :=
-  let x : PTm 1 := var 0
-  let N := selectedCutoff s u c
-  let f := originalSource s s.leftModulus
-  let g := originalSource s s.rightModulus
-  let near := nearSource s n
-  let y := pairT N x
-  let df := atCutoff f.arithmetic
-  let dg := atCutoff g.arithmetic
-  let F := remainderDen df y
-  let G := remainderDen dg y
-  let D := remainderDen near x
-  (phi (scalarAt near.modulus x)*c*pw logB (num 4))*(D*u*F*G)
+  let x : PTm 1 := var 0; let N := selectedCutoff s u c
+  let f := originalSource s s.leftModulus; let g := originalSource s s.rightModulus
+  let near := nearSource s n; let y := pairT N x
+  let df := atCutoff f.arithmetic; let dg := atCutoff g.arithmetic
+  (phi (scalarAt near.modulus x)*c*pw logB (num 4))*(remainderDen near x*u*remainderDen df y*remainderDen dg y)
 
 section Rows
 
@@ -112,18 +95,11 @@ or rounding error, and with the volume halves `W + U` and `T`. -/
 theorem scalar_rows (N level T W U : PTm k) (h : Δ ⊢[PRAAx] le T (W+num 10*U)) :
     Δ ⊢[PRAAx] le ((two*(N*N)*level)*one) ((two*(N*N)*level+one)*one) ⋏
       le (num 10*(zero+zero)) (one*U) ⋏ upperVolume one zero U T W (W+U) T zero zero zero ⋏
-      lowerVolume one one zero U (W+U) T zero zero zero := by
-  have rank : Δ ⊢[PRAAx] le ((two*(N*N)*level)*one) ((two*(N*N)*level+one)*one) :=
-    le_congr (by ipra_ring) (by ipra_ring) (le_add_right (two*(N*N)*level) one)
-  have reserve : Δ ⊢[PRAAx] le (num 10*(zero+zero)) (one*U) :=
-    le_congr (by ipra_ring) (by ipra_ring) (zero_le U)
-  have upper : Δ ⊢[PRAAx] upperVolume one zero U T W (W+U) T zero zero zero := by
-    unfold upperVolume
-    exact le_of_eq_add (d := zero) (by ipra_ring)
-  have lower : Δ ⊢[PRAAx] lowerVolume one one zero U (W+U) T zero zero zero := by
-    unfold lowerVolume
-    exact le_congr (by ipra_ring) (by ipra_ring) h
-  exact .andI rank (.andI reserve (.andI upper lower))
+      lowerVolume one one zero U (W+U) T zero zero zero :=
+  .andI (le_congr (by ipra_ring) (by ipra_ring) (le_add_right (two*(N*N)*level) one))
+    (.andI (le_congr (by ipra_ring) (by ipra_ring) (zero_le U))
+      (.andI (by unfold upperVolume; exact le_of_eq_add (d := zero) (by ipra_ring))
+        (by unfold lowerVolume; exact le_congr (by ipra_ring) (by ipra_ring) h)))
 
 end Rows
 
@@ -136,8 +112,7 @@ theorem terminal_of_scalar (s : Inputs) (u c n m logB logDen level : PTm 1)
     Γ ⊢[PRAAx] terminalComparisons s u c n m logB logDen one one level zero
       (rightAmount s u c n m logDen+lossUnit s u c n logB) (leftAmount s u c n m logDen)
       zero zero zero zero :=
-  scalar_rows (selectedCutoff s u c) level (leftAmount s u c n m logDen)
-    (rightAmount s u c n m logDen) (lossUnit s u c n logB) h
+  scalar_rows (selectedCutoff s u c) level (leftAmount s u c n m logDen) (rightAmount s u c n m logDen) (lossUnit s u c n logB) h
 
 /-- **The terminal comparison gives the scalar inequality** with the constant eleven, at any selected
 rank, target dimension, main amount, volume, gain and rounding errors. -/
@@ -150,8 +125,7 @@ theorem scalar_of_terminal (s : Inputs)
       vp vm gp gm eu el) :
     Γ ⊢[PRAAx] le (leftAmount s u c n m logDen)
       (rightAmount s u c n m logDen+num 11*lossUnit s u c n logB) :=
-  main_inequality_from_original_rank hr hrv hN hLevel terminal.andE₁ terminal.andE₂.andE₁
-    terminal.andE₂.andE₂.andE₁ terminal.andE₂.andE₂.andE₂
+  main_inequality_from_original_rank hr hrv hN hLevel terminal.andE₁ terminal.andE₂.andE₁ terminal.andE₂.andE₂.andE₁ terminal.andE₂.andE₂.andE₂
 
 /-- **The cofinal near bound from the scalar inequality.** Beyond the cutoff floor, the positive part
 `E` of the centred near remainder satisfies `n^t · E^(2t) ≤ D^(2t) · n` as soon as the cleared near and
@@ -176,18 +150,12 @@ theorem near_bound_of_scalar (s : Inputs) (n t M : PTm 1)
     let D := remainderDen near x
     let E := monus (remainderPos near x (scalarAt f.centerNeg x))
       (remainderNeg near x (scalarAt f.centerPos x))
-    Γ ⊢[PRAAx] le (pw n t*pw E (two*t)) (pw D (two*t)*n) := by
-  intro x config f near D E
-  let u := length (fixedPlaces s n t)
-  let c := totalPlaceCount n
-  let N := selectedCutoff config u c
-  let q := conductor s.leftModulus n
-  exact near_bound_with_computed_places s n t M one one zero
-    (rightAmount config u c n (nearRank n) (logDenominator M N)+
-      lossUnit config u c n (logNumerator M q N))
-    (leftAmount config u c n (nearRank n) (logDenominator M N)) zero zero zero zero
-    srcF srcG large hM (le_refl one) (le_refl one)
-    (terminal_of_scalar config u c n (nearRank n) (logNumerator M q N) (logDenominator M N)
-      (weightBase q N) scalar)
+    Γ ⊢[PRAAx] le (pw n t*pw E (two*t)) (pw D (two*t)*n) :=
+  let config := atNear s n t; let u := length (fixedPlaces s n t); let c := totalPlaceCount n
+  let N := selectedCutoff config u c; let q := conductor s.leftModulus n
+  near_bound_with_computed_places s n t M one one zero
+    (rightAmount config u c n (nearRank n) (logDenominator M N)+lossUnit config u c n (logNumerator M q N))
+    (leftAmount config u c n (nearRank n) (logDenominator M N)) zero zero zero zero srcF srcG large hM (le_refl one) (le_refl one)
+    (terminal_of_scalar config u c n (nearRank n) (logNumerator M q N) (logDenominator M N) (weightBase q N) scalar)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalScalarReduction

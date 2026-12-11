@@ -50,20 +50,17 @@ theorem upper_of_sign (z a : PTm n) (hz : Γ ⊢[PRAAx] represents z (ZT.ofNat z
     (ha : Γ ⊢[PRAAx] sign a) : Γ ⊢[PRAAx] upper z a zero one := by
   refine from_signed z a (ZT.ofNat zero) (ZT.ofNat (numerator a)) one (denominatorOf a) zero one
     (le_refl one) (RationalArgmin.denominator_positive a) hz (natural_representation a ha) ?_
-  apply zle_of_toZ (numerator a)
-  simp only [RationalRepresentedUpper.left, RationalRepresentedUpper.right]; ipra_simps; ring
+  apply zle_of_toZ (numerator a); simp only [RationalRepresentedUpper.left, RationalRepresentedUpper.right]; ipra_simps; ring
 
 /-- `p ≥ 0` gives `y ≤ (y + p) + 0/1`. -/
 theorem upper_add_nonneg (y p : PTm n) (hp : Γ ⊢[PRAAx] sign p) :
     Γ ⊢[PRAAx] upper y (RationalArithmetic.add y p) zero one := by
   refine from_signed y (RationalArithmetic.add y p) (numeratorOf y)
     (numeratorOf y * ZT.ofNat (denominatorOf p) + ZT.ofNat (numerator p) * ZT.ofNat (denominatorOf y))
-    (denominatorOf y) (denominatorOf y * denominatorOf p) zero one
-    (RationalArgmin.denominator_positive y)
+    (denominatorOf y) (denominatorOf y * denominatorOf p) zero one (RationalArgmin.denominator_positive y)
     (by ipra_pos [RationalArgmin.denominator_positive (Γ := Γ) y, RationalArgmin.denominator_positive (Γ := Γ) p])
     (RationalRepresentations.represents_self y)
-    (RationalRepresentations.represents_add y p _ _ _ _ (RationalRepresentations.represents_self y)
-      (natural_representation p hp)) ?_
+    (RationalRepresentations.represents_add y p _ _ _ _ (RationalRepresentations.represents_self y) (natural_representation p hp)) ?_
   apply zle_of_toZ (numerator p * denominatorOf y * denominatorOf y)
   simp only [RationalRepresentedUpper.left, RationalRepresentedUpper.right]; ipra_simps; ring
 
@@ -75,20 +72,15 @@ theorem upper_divide (z f c0 A B ll ld : PTm n)
     (low : Γ ⊢[PRAAx] le (ll * denominatorOf c0) (ld * numerator c0))
     (h : Γ ⊢[PRAAx] upper z (RationalArithmetic.multiply f c0) A B) :
     Γ ⊢[PRAAx] upper z f (A*ld) (B*ll) := by
-  have hcn : Γ ⊢[PRAAx] le one (numerator c0) :=
-    GaussianFieldTactics.pos_right_of_pos_mul
-      (le_trans (by ipra_pos [RationalArgmin.denominator_positive (Γ := Γ) c0]) low)
   obtain ⟨t1, e1⟩ := zle_witness (to_signed z (RationalArithmetic.multiply f c0) (ZT.ofNat zero)
     (numeratorOf f * ZT.ofNat (numerator c0)) one (denominatorOf f * denominatorOf c0) A B hz
-    (RationalRepresentations.represents_multiply f c0 _ _ _ _
-      (RationalRepresentations.represents_self f) (natural_representation c0 hc)) h)
+    (RationalRepresentations.represents_multiply f c0 _ _ _ _ (RationalRepresentations.represents_self f) (natural_representation c0 hc)) h)
   obtain ⟨s, es⟩ := le_witness low
   refine from_signed z f (ZT.ofNat zero) (numeratorOf f) one (denominatorOf f) (A*ld) (B*ll)
-    (le_refl one) (RationalArgmin.denominator_positive f) hz
-    (RationalRepresentations.represents_self f) ?_
-  apply zle_scale_cancel (c := numerator c0) hcn
-  apply zle_of_toZ (ll*t1 + A*denominatorOf f*s)
-  simp only [RationalRepresentedUpper.left, RationalRepresentedUpper.right] at e1 ⊢; ipra_simps
+    (le_refl one) (RationalArgmin.denominator_positive f) hz (RationalRepresentations.represents_self f) ?_
+  apply zle_scale_cancel (c := numerator c0) (GaussianFieldTactics.pos_right_of_pos_mul
+    (le_trans (by ipra_pos [RationalArgmin.denominator_positive (Γ := Γ) c0]) low))
+  apply zle_of_toZ (ll*t1 + A*denominatorOf f*s); simp only [RationalRepresentedUpper.left, RationalRepresentedUpper.right] at e1 ⊢; ipra_simps
   linear_combination 𝔞 ll * e1 + (𝔞 A * 𝔞 (denominatorOf f)) * es
 
 /-- `0 ≤ (t − s) + N/D` gives `s ≤ t + N/D`. -/
@@ -96,18 +88,12 @@ theorem upper_move (z s t N D : PTm n)
     (hz : Γ ⊢[PRAAx] represents z (ZT.ofNat zero) one)
     (h : Γ ⊢[PRAAx] upper z (RationalArithmetic.add t (RationalArithmetic.negative s)) N D) :
     Γ ⊢[PRAAx] upper s t N D := by
-  obtain ⟨t1, e1⟩ := zle_witness (to_signed z
-    (RationalArithmetic.add t (RationalArithmetic.negative s)) (ZT.ofNat zero)
-    (numeratorOf t * ZT.ofNat (denominatorOf s) + (-numeratorOf s) * ZT.ofNat (denominatorOf t))
-    one (denominatorOf t * denominatorOf s) N D hz
-    (RationalRepresentations.represents_add t (RationalArithmetic.negative s) _ _ _ _
-      (RationalRepresentations.represents_self t) (RationalArithmetic.negative_value s)) h)
+  obtain ⟨t1, e1⟩ := zle_witness (to_signed z (RationalArithmetic.add t (RationalArithmetic.negative s)) (ZT.ofNat zero)
+    (numeratorOf t * ZT.ofNat (denominatorOf s) + (-numeratorOf s) * ZT.ofNat (denominatorOf t)) one (denominatorOf t * denominatorOf s) N D hz
+    (RationalRepresentations.represents_add t (RationalArithmetic.negative s) _ _ _ _ (RationalRepresentations.represents_self t) (RationalArithmetic.negative_value s)) h)
   refine from_signed s t (numeratorOf s) (numeratorOf t) (denominatorOf s) (denominatorOf t) N D
-    (RationalArgmin.denominator_positive s) (RationalArgmin.denominator_positive t)
-    (RationalRepresentations.represents_self s) (RationalRepresentations.represents_self t) ?_
-  apply zle_of_toZ t1
-  simp only [RationalRepresentedUpper.left, RationalRepresentedUpper.right] at e1 ⊢; ipra_simps
-  linear_combination e1
+    (RationalArgmin.denominator_positive s) (RationalArgmin.denominator_positive t) (RationalRepresentations.represents_self s) (RationalRepresentations.represents_self t) ?_
+  apply zle_of_toZ t1; simp only [RationalRepresentedUpper.left, RationalRepresentedUpper.right] at e1 ⊢; ipra_simps; linear_combination e1
 
 /-- **Multiplication by a nonnegative real with an upper bound.** `s ≤ 0 + N/D`, `h ≥ 0`,
 `h ≤ 0 + A/E` give `s·h ≤ 0 + (N·A)/(D·E)`. -/
@@ -115,19 +101,13 @@ theorem upper_scale (z s h0 N D A E : PTm n)
     (hz : Γ ⊢[PRAAx] represents z (ZT.ofNat zero) one) (hh : Γ ⊢[PRAAx] sign h0)
     (hs : Γ ⊢[PRAAx] upper s z N D) (hb : Γ ⊢[PRAAx] upper h0 z A E) :
     Γ ⊢[PRAAx] upper (RationalArithmetic.multiply s h0) z (N*A) (D*E) := by
-  obtain ⟨t1, e1⟩ := zle_witness (to_signed s z (numeratorOf s) (ZT.ofNat zero) (denominatorOf s)
-    one N D (RationalRepresentations.represents_self s) hz hs)
-  obtain ⟨t2, e2⟩ := zle_witness (to_signed h0 z (ZT.ofNat (numerator h0)) (ZT.ofNat zero)
-    (denominatorOf h0) one A E (natural_representation h0 hh) hz hb)
-  refine from_signed (RationalArithmetic.multiply s h0) z
-    (numeratorOf s * ZT.ofNat (numerator h0)) (ZT.ofNat zero)
+  obtain ⟨t1, e1⟩ := zle_witness (to_signed s z (numeratorOf s) (ZT.ofNat zero) (denominatorOf s) one N D (RationalRepresentations.represents_self s) hz hs)
+  obtain ⟨t2, e2⟩ := zle_witness (to_signed h0 z (ZT.ofNat (numerator h0)) (ZT.ofNat zero) (denominatorOf h0) one A E (natural_representation h0 hh) hz hb)
+  refine from_signed (RationalArithmetic.multiply s h0) z (numeratorOf s * ZT.ofNat (numerator h0)) (ZT.ofNat zero)
     (denominatorOf s * denominatorOf h0) one (N*A) (D*E)
-    (by ipra_pos [RationalArgmin.denominator_positive (Γ := Γ) s, RationalArgmin.denominator_positive (Γ := Γ) h0])
-    (le_refl one)
-    (RationalRepresentations.represents_multiply s h0 _ _ _ _
-      (RationalRepresentations.represents_self s) (natural_representation h0 hh)) hz ?_
-  apply zle_of_toZ (N*denominatorOf s*t2 + t1*numerator h0*E)
-  simp only [RationalRepresentedUpper.left, RationalRepresentedUpper.right] at e1 e2 ⊢; ipra_simps
+    (by ipra_pos [RationalArgmin.denominator_positive (Γ := Γ) s, RationalArgmin.denominator_positive (Γ := Γ) h0]) (le_refl one)
+    (RationalRepresentations.represents_multiply s h0 _ _ _ _ (RationalRepresentations.represents_self s) (natural_representation h0 hh)) hz ?_
+  apply zle_of_toZ (N*denominatorOf s*t2 + t1*numerator h0*E); simp only [RationalRepresentedUpper.left, RationalRepresentedUpper.right] at e1 e2 ⊢; ipra_simps
   linear_combination (𝔞 (numerator h0) * 𝔞 E) * e1 + (𝔞 N * 𝔞 (denominatorOf s)) * e2
 
 #print axioms upper_of_sign

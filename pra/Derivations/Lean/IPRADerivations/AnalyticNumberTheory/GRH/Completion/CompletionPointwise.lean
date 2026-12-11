@@ -31,11 +31,10 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open CompletionInput (divisor divisorContext PrincipalAtBase PrincipalAtDouble RetainedAtBase
-  RetainedAtDouble grh_of_local_reports)
+open CompletionInput (divisor divisorContext grh_of_local_reports)
 open CountedDiskPrincipalAllModuliRealReport (computedPowerNode computedPowerReport)
 open CountedDiskPrincipalClearanceGrid (mesh)
-open CountedDiskPrincipalRawReport (NodeTest reportTest vertexTest)
+open CountedDiskPrincipalRawReport (NodeTest reportTest)
 open CountedDiskPrincipalReportMargin (separationPrecision)
 open CountedDiskPrincipalSourceClearance (clearanceDenominator)
 open CountedDiskPrincipalSplitChart (reportSplitStage)
@@ -45,11 +44,9 @@ open GaussianCoefficientNameBounds (unit)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalSquareGrid (grid)
 open GeneratedExponentTables (count)
-open GeneratedVertexNormSamples (vertexSamples)
 open OneSidedReportScaleTerms (reportJT reportLT)
-open PrincipalRightGridFormula (denominatorT firstT samplingPrecisionT)
+open PrincipalRightGridFormula (denominatorT)
 open RationalArgmin (rationalLE)
-open RationalIntegerNormalization (normalize)
 open RetainedCharacterPerronGRHEndpoint (reportCutoff)
 open RetainedReportScales (scaleH scaleD scaleS scaleF floorTerm sampleArray)
 open RetainedReportLeftFrontier (firstCovered)
@@ -94,12 +91,8 @@ theorem retained_of_vertices {Γ : List (Fm PTm n)} (N y q : PTm n)
 
 /-- The retained scan gives the per-vertex contract, so the two are equivalent. -/
 theorem vertices_of_retained {Γ : List (Fm PTm n)} (N y q : PTm n)
-    (h : Γ ⊢[PRAAx] remainingOutsideWideOrdinate N y q) : RetainedVertexGoal Γ N y q := by
-  have column := h.allOpen.allOpen.wk.impE Prf.hyp0
-  have row := column.wk.impE Prf.hyp0
-  have first := row.wk.impE Prf.hyp0
-  have frontier := first.wk.impE Prf.hyp0
-  exact frontier.wk.impE Prf.hyp0
+    (h : Γ ⊢[PRAAx] remainingOutsideWideOrdinate N y q) : RetainedVertexGoal Γ N y q :=
+  ((((h.allOpen.allOpen.wk.impE Prf.hyp0).wk.impE Prf.hyp0).wk.impE Prf.hyp0).wk.impE Prf.hyp0).wk.impE Prf.hyp0
 
 /-- The stored squared norm of the retained slot `var 0` at the vertex `(var 2, var 1)` is at
 least `1/D²`. -/
@@ -141,35 +134,20 @@ def principalVertexContext (Γ : List (Fm PTm n)) (N y q : PTm n) : List (Fm PTm
 /-- The hypotheses of a node of the principal scan: the sample `u`, entry `var 0` of the signed
 chart list, lies in the unit disk and within the prescribed distance of the vertex query. -/
 def principalNodeContext (Γ : List (Fm PTm n)) (N y q : PTm n) : List (Fm PTm (n+3)) :=
-  let J := reportJT q y
-  let L := reportLT N
-  let q' := liftGrid q
-  let J' := liftGrid J
-  let L' := liftGrid L
-  let H' := J'+num 8
-  let S := denominatorT q' L' H' (resolutionT q' L' H')
-  let s (v : PTm (n+2)) := Syn.shift v
-  let M := mesh q' J' (succ (reportSplitStage q' J' L')) (clearanceDenominator q' J' L')
-  let B := unit (separationPrecision L')
-  let xs := grid one (s M)
-  let u := entry xs (var 0)
+  let q' := liftGrid q; let J' := liftGrid (reportJT q y); let L' := liftGrid (reportLT N)
+  let S := denominatorT q' L' (J'+num 8) (resolutionT q' L' (J'+num 8))
+  let s (v : PTm (n+2)) := Syn.shift v; let M := mesh q' J' (succ (reportSplitStage q' J' L')) (clearanceDenominator q' J' L')
+  let B := unit (separationPrecision L'); let xs := grid one (s M); let u := entry xs (var 0)
   distanceBounded (s (vertexQuery S (var 1))) u (s M+s B) (s B*s M) :: bounded u one one ::
     lt (var 0) (length xs) :: (principalVertexContext Γ N y q).map Fm.shift
 
 /-- A node test at the node `(var 2, var 1, var 0)`. -/
 def principalNodeTest (test : NodeTest (n+3)) (N y q : PTm n) : Fm PTm (n+3) :=
-  let J := reportJT q y
-  let L := reportLT N
-  let q' := liftGrid q
-  let J' := liftGrid J
-  let L' := liftGrid L
-  let H' := J'+num 8
-  let S := denominatorT q' L' H' (resolutionT q' L' H')
+  let q' := liftGrid q; let J' := liftGrid (reportJT q y); let L' := liftGrid (reportLT N)
   let s (v : PTm (n+2)) := Syn.shift v
   let M := mesh q' J' (succ (reportSplitStage q' J' L')) (clearanceDenominator q' J' L')
-  let xs := grid one (s M)
-  let u := entry xs (var 0)
-  test (s q') (s J') (s L') (s S) (s H') (s (var 0)) u
+  test (s q') (s J') (s L') (s (denominatorT q' L' (J'+num 8) (resolutionT q' L' (J'+num 8)))) (s (J'+num 8)) (s (var 0))
+    (entry (grid one (s M)) (var 0))
 
 /-- A node test derived at every node closes its report scan. -/
 theorem report_of_nodes {Γ : List (Fm PTm n)} (test : NodeTest (n+3)) (N y q : PTm n)
@@ -197,8 +175,7 @@ theorem grh_of_pointwise_reports
     (rN : RetainedVertexGoal divisorContext reportCutoff reportCutoff divisor)
     (r2N : RetainedVertexGoal divisorContext reportCutoff (two*reportCutoff) divisor) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.GRH :=
-  grh_of_local_reports (principal_of_nodes _ _ _ pN) (principal_of_nodes _ _ _ p2N)
-    (retained_of_vertices _ _ _ rN) (retained_of_vertices _ _ _ r2N)
+  grh_of_local_reports (principal_of_nodes _ _ _ pN) (principal_of_nodes _ _ _ p2N) (retained_of_vertices _ _ _ rN) (retained_of_vertices _ _ _ r2N)
 
 /-- The same assembly with the retained contract stated per character slot. -/
 theorem grh_of_pointwise_slot_reports

@@ -21,37 +21,29 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.FinitePolePilotPower
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.Products (fact)
-open LeanProofs.IPRA.Analysis.FactorialPowerBound (self_power power_factorial)
+open LeanProofs.IPRA.Analysis.FactorialPowerBound (power_factorial)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- The cleared payment of one moment entry: `i^j · (2^(3j+1) · 2^i) ≤ 2^(17i+1) · j!`. -/
 theorem node_term (i j : PTm n) :
     Γ ⊢[PRAAx] le (pw i j*(pw two (num 3*j+one)*pw two i)) (pw two (num 17*i+one)*fact j) := by
-  have three : Γ ⊢[PRAAx] le (num 3 : PTm n) (num 4) := le_of_eq_add (d := one) (by ipra_ring)
   have four : Γ ⊢[PRAAx] pw two two ≐ num 4 := (Common.pw_two two).eqTrans (by ipra_ring)
-  have eight : Γ ⊢[PRAAx] pw two (num 3) ≐ num 8 :=
-    (pw_succ two two).eqTrans ((congrMul four (.eqRefl two)).eqTrans (by ipra_ring))
-  have base : Γ ⊢[PRAAx] le (pw (num 8*i) j) (fact j*pw (num 4) (num 8*i)) :=
-    le_trans (power_factorial (num 8*i) j) (mul_le_mul_left (fact j) (pw_le_pw (num 8*i) three))
-  have left : Γ ⊢[PRAAx] pw (num 8*i) j ≐ pw two (num 3*j)*pw i j :=
-    (pw_mul_bases (num 8) i j).eqTrans
-      (congrMul ((congrAp2 powF (.eqRefl j) eight.eqSymm).eqTrans (pw_pow two (num 3) j)) (.eqRefl _))
-  have right : Γ ⊢[PRAAx] pw (num 4) (num 8*i) ≐ pw two (num 16*i) :=
-    (congrAp2 powF (.eqRefl _) four.eqSymm).eqTrans
-      ((pw_pow two two (num 8*i)).eqTrans (congrAp2 powF (by ipra_ring) (.eqRefl two)))
-  have core : Γ ⊢[PRAAx] le (pw two (num 3*j)*pw i j) (fact j*pw two (num 16*i)) :=
-    le_congr left (congrMul (.eqRefl _) right) base
-  have scaled := mul_le_mul_right (two*pw two i) core
-  have lhs : Γ ⊢[PRAAx] pw two (num 3*j)*pw i j*(two*pw two i) ≐ pw i j*(pw two (num 3*j+one)*pw two i) :=
-    (show Γ ⊢[PRAAx] pw two (num 3*j)*pw i j*(two*pw two i) ≐ pw i j*(pw two (num 3*j)*two*pw two i) by ipra_ring).eqTrans
-      (congrMul (.eqRefl _) (congrMul ((congrMul (.eqRefl _) (pw_one two).eqSymm).eqTrans
-        (pw_add two (num 3*j) one).eqSymm) (.eqRefl _)))
-  have rhs : Γ ⊢[PRAAx] fact j*pw two (num 16*i)*(two*pw two i) ≐ pw two (num 17*i+one)*fact j :=
-    (show Γ ⊢[PRAAx] fact j*pw two (num 16*i)*(two*pw two i) ≐ pw two (num 16*i)*pw two i*two*fact j by ipra_ring).eqTrans
+  have core : Γ ⊢[PRAAx] le (pw two (num 3*j)*pw i j) (fact j*pw two (num 16*i)) := le_congr
+    ((pw_mul_bases (num 8) i j).eqTrans (congrMul ((congrAp2 powF (.eqRefl j)
+      ((pw_succ two two).eqTrans ((congrMul four (.eqRefl two)).eqTrans (by ipra_ring))).eqSymm).eqTrans
+      (pw_pow two (num 3) j)) (.eqRefl _)))
+    (congrMul (.eqRefl _) ((congrAp2 powF (.eqRefl _) four.eqSymm).eqTrans
+      ((pw_pow two two (num 8*i)).eqTrans (congrAp2 powF (by ipra_ring) (.eqRefl two)))))
+    (le_trans (power_factorial (num 8*i) j)
+      (mul_le_mul_left (fact j) (pw_le_pw (num 8*i) (le_of_eq_add (d := one) (by ipra_ring) : Γ ⊢[PRAAx] le (num 3) (num 4)))))
+  exact le_congr
+    ((show Γ ⊢[PRAAx] pw two (num 3*j)*pw i j*(two*pw two i) ≐ pw i j*(pw two (num 3*j)*two*pw two i) by ipra_ring).eqTrans
+      (congrMul (.eqRefl _) (congrMul ((congrMul (.eqRefl _) (pw_one two).eqSymm).eqTrans (pw_add two (num 3*j) one).eqSymm) (.eqRefl _))))
+    ((show Γ ⊢[PRAAx] fact j*pw two (num 16*i)*(two*pw two i) ≐ pw two (num 16*i)*pw two i*two*fact j by ipra_ring).eqTrans
       (congrMul ((congrMul (pw_add two (num 16*i) i).eqSymm (pw_one two).eqSymm).eqTrans
-        ((pw_add two (num 16*i+i) one).eqSymm.eqTrans (congrAp2 powF (by ipra_ring) (.eqRefl two)))) (.eqRefl _))
-  exact le_congr lhs rhs scaled
+        ((pw_add two (num 16*i+i) one).eqSymm.eqTrans (congrAp2 powF (by ipra_ring) (.eqRefl two)))) (.eqRefl _)))
+    (mul_le_mul_right (two*pw two i) core)
 
 #print axioms power_factorial
 #print axioms node_term

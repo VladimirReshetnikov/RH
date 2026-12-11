@@ -31,10 +31,8 @@ def intervalEmpty (Q lo hi : PTm n) : Fm PTm n :=
 
 /-- An empty interval contains no prime of the progression. -/
 theorem interval_empty_at (Q lo hi p : PTm n) (empty : Γ ⊢[PRAAx] intervalEmpty Q lo hi)
-    (row : Γ ⊢[PRAAx] intervalRow p Q lo hi) : Γ ⊢[PRAAx] Fm.bot := by
-  have none : Γ ⊢[PRAAx] neg (intervalRow p Q lo hi) := by
-    ipra_elim empty at p using [intervalEmpty, neg, subst_intervalRow]
-  exact none.impE row
+    (row : Γ ⊢[PRAAx] intervalRow p Q lo hi) : Γ ⊢[PRAAx] Fm.bot :=
+  (by ipra_elim empty at p using [intervalEmpty, neg, subst_intervalRow] : Γ ⊢[PRAAx] neg (intervalRow p Q lo hi)).impE row
 
 /-- If the bounded search does not return a prime of the progression in the interval, the
 interval is empty. -/
@@ -42,25 +40,19 @@ theorem interval_empty_of_select (Q lo hi : PTm n)
     (h : Γ ⊢[PRAAx] neg (intervalRow (selectInterval Q lo hi) Q lo hi)) :
     Γ ⊢[PRAAx] intervalEmpty Q lo hi := by
   refine .allI (.impI ?_)
-  let ψ := intervalRow (var 0) (Syn.shift Q) (Syn.shift lo) (Syn.shift hi)
-  have row : (ψ :: Γ.map Fm.shift) ⊢[PRAAx] ψ := Prf.hyp0
-  have found := select_interval_spec (Syn.shift Q) (Syn.shift lo) (Syn.shift hi)
-    (interval_available_intro _ _ _ (var 0) row)
-  have h' : (ψ :: Γ.map Fm.shift) ⊢[PRAAx]
+  have h' : (intervalRow (var 0) (Syn.shift Q) (Syn.shift lo) (Syn.shift hi) :: Γ.map Fm.shift) ⊢[PRAAx]
       neg (intervalRow (selectInterval (Syn.shift Q) (Syn.shift lo) (Syn.shift hi))
         (Syn.shift Q) (Syn.shift lo) (Syn.shift hi)) := by
-    simpa only [Fm.shift, Syn.shift, neg, Fm.subst_imp, Fm.subst_bot, subst_intervalRow,
-      subst_selectInterval] using h.shift.wk (ψ := ψ)
-  exact h'.impE found
+    simpa only [Fm.shift, Syn.shift, neg, Fm.subst_imp, Fm.subst_bot, subst_intervalRow, subst_selectInterval] using
+      h.shift.wk (ψ := intervalRow (var 0) (Syn.shift Q) (Syn.shift lo) (Syn.shift hi))
+  exact h'.impE (select_interval_spec _ _ _ (interval_available_intro _ _ _ (var 0) Prf.hyp0))
 
 private theorem and_em {φ ψ : Fm PTm n} (h₁ : Γ ⊢[PRAAx] φ ⋎ neg φ) (h₂ : Γ ⊢[PRAAx] ψ ⋎ neg ψ) :
-    Γ ⊢[PRAAx] (φ ⋏ ψ) ⋎ neg (φ ⋏ ψ) := by
-  refine .orE h₁ ?_ (.orI₂ (.impI (.impE Prf.hyp1 (Prf.andE₁ Prf.hyp0))))
-  refine .orE h₂.wk ?_ (.orI₂ (.impI (.impE Prf.hyp1 (Prf.andE₂ Prf.hyp0))))
-  exact .orI₁ (.andI Prf.hyp1 Prf.hyp0)
+    Γ ⊢[PRAAx] (φ ⋏ ψ) ⋎ neg (φ ⋏ ψ) :=
+  .orE h₁ (.orE h₂.wk (.orI₁ (.andI Prf.hyp1 Prf.hyp0)) (.orI₂ (.impI (.impE Prf.hyp1 Prf.hyp0.andE₂))))
+    (.orI₂ (.impI (.impE Prf.hyp1 Prf.hyp0.andE₁)))
 
-private theorem le_em (a c : PTm n) : Γ ⊢[PRAAx] le a c ⋎ neg (le a c) :=
-  eq_or_ne (monus a c) zero
+private theorem le_em (a c : PTm n) : Γ ⊢[PRAAx] le a c ⋎ neg (le a c) := eq_or_ne (monus a c) zero
 
 /-- The four conditions on a candidate prime are decidable. -/
 theorem interval_row_decision (Q lo hi p : PTm n) :
@@ -69,11 +61,9 @@ theorem interval_row_decision (Q lo hi p : PTm n) :
 
 /-- A closed interval contains a prime of the progression or it contains none. -/
 theorem interval_decision (Q lo hi : PTm n) :
-    Γ ⊢[PRAAx] intervalAvailable Q lo hi ⋎ intervalEmpty Q lo hi := by
-  let p := selectInterval Q lo hi
-  refine .orE (interval_row_decision Q lo hi p) ?_ ?_
-  · exact .orI₁ (interval_available_intro Q lo hi p Prf.hyp0)
-  · exact .orI₂ (interval_empty_of_select Q lo hi Prf.hyp0)
+    Γ ⊢[PRAAx] intervalAvailable Q lo hi ⋎ intervalEmpty Q lo hi :=
+  .orE (interval_row_decision Q lo hi (selectInterval Q lo hi)) (.orI₁ (interval_available_intro Q lo hi _ Prf.hyp0))
+    (.orI₂ (interval_empty_of_select Q lo hi Prf.hyp0))
 
 /-- Existence of a prime of the progression in an interval follows from a refutation of the empty
 interval. -/
