@@ -12,9 +12,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaOrdinaryUniformRigh
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianAffineExponentialFold (polynomial_fold_length)
 open GaussianGammaEulerHeadShift (shifted)
+open GaussianGammaIntegralCutoffs (top)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalHorner (qmul evaluate)
 open GaussianRationalLowerBounds (lower)
@@ -28,12 +30,13 @@ open TwistChoiceCount (gammaExponent)
 open TwistThetaCommonMellinPolynomialGrid (originPolynomial)
 open TwistThetaCommonMellinPolynomialSlices (originPolynomialSlice)
 open TwistThetaDetectorGrid (meshFactor)
+open TwistThetaGammaFrozenCompact (timeDenominator)
 open TwistThetaGammaStripChart (radius factorHeight)
 open TwistThetaMellinAffinePower (centered)
 open TwistThetaMellinFrozenPower (cutoff)
 open TwistThetaOrdinaryAmplitudes (plainBody mobiusBody)
 open TwistThetaOrdinaryRightGammaChart (phaseShift)
-open TwistThetaOrdinaryRightGammaFactor (factorObservation)
+open TwistThetaOrdinaryRightGammaFactor (compactIndex factorObservation frozenPiClock)
 open TwistThetaOrdinaryRightMeshPolynomial (sharedLogCap)
 open TwistThetaOrdinaryRightMeshSchedule (Schedule accuracyDenominator cutoffDemand scheduleOnWindow)
 open TwistThetaOrdinaryRightVertex (right_at_row)
@@ -91,6 +94,30 @@ theorem stored_lengths (d t z h C : PTm n) :
   · exact polynomial_fold_length _ _ _ _
   · exact polynomial_fold_length _ _ _ _
 
+/-- The common time window and frozen Pi clock pay the native demands at
+any right point of the strip. -/
+theorem right_window_payments (t z Y D : PTm n) (B : ZT n)
+    (hD : Γ ⊢[PRAAx] le one D) (hB : Γ ⊢[PRAAx] le (zabs B) (Y*D)) :
+    let a := binaryLength (accuracyDenominator t)
+    let E := lowerTime t Y
+    let T := upperTime t Y
+    let k := frozenClockCap a Y E T z
+    let b := compactIndex a Y D one B
+    Γ ⊢[PRAAx] le two E ⋏ le (num 16) T ⋏ le (cutoffDemand t) E ⋏ le (cutoffDemand t) T ⋏
+      le (timeDenominator b (num 4) (radius Y)) E ⋏ le (top b (num 4) (radius Y)) T ⋏
+      le (frozenPiClock a Y D one E T z B) k := by
+  intro a E T k b
+  ipra_rcases (endpoint_caps a Y D one B hD hB (le_refl one)) as ⟨gammaE, gammaT⟩
+  ipra_split!
+  · exact le_trans (le_add_right _ _) (le_add_right _ _)
+  · ipra_le! using [T, upperTime]
+  · exact le_trans (le_add_left _ _) (le_add_right _ _)
+  · ipra_le! using [T, upperTime]
+  · exact le_trans gammaE (le_add_left _ _)
+  · have upper : Γ ⊢[PRAAx] le (upperEndpointCap a Y) T := by ipra_le! using [T, a, upperTime]
+    exact le_trans gammaT upper
+  · exact frozen_clock_cap a Y D one E T z B hD hB (le_refl one)
+
 set_option maxHeartbeats 900000 in
 /-- At every indexed right vertex, the same stored product approximates
 the square of the ordinary Gamma factor at its original clock. -/
@@ -114,18 +141,11 @@ theorem right_product_at_vertex (d t z Y b y C : PTm n)
   let u := centered (shifted (phaseShift D B) D) D
   ipra_rcases (right_at_row Y b y hb hy) as ⟨hB, query⟩
   have hD := denominator_positive b hb
-  have hE : Γ ⊢[PRAAx] le two E := le_trans (le_add_right _ _) (le_add_right _ _)
-  have hT : Γ ⊢[PRAAx] le (num 16) T := by ipra_le! using [T, upperTime]
-  have head : Γ ⊢[PRAAx] le (cutoffDemand t) E := le_trans (le_add_left _ _) (le_add_right _ _)
-  have tail : Γ ⊢[PRAAx] le (cutoffDemand t) T := by ipra_le! using [T, upperTime]
-  ipra_rcases (endpoint_caps a Y D one B hD hB (le_refl one)) as ⟨gammaE, gammaT⟩
-  have gammaPi := frozen_clock_cap a Y D one E T z B hD hB (le_refl one)
+  ipra_rcases (right_window_payments t z Y D B hD hB) as ⟨hE, hT, head, tail, gammaE, gammaT, gammaPi⟩
   have readF : Γ ⊢[PRAAx] evaluate P.1 u ≐ evaluate P.1 point := evaluate_congr (.eqRefl P.1) query
   have readM : Γ ⊢[PRAAx] evaluate P.2 u ≐ evaluate P.2 point := evaluate_congr (.eqRefl P.2) query
   have norm := bound_congr readM.eqSymm (.eqRefl C) (.eqRefl one) cap
-  have time : Γ ⊢[PRAAx] le (upperEndpointCap a Y) T := by ipra_le! using [T, a, upperTime]
-  have original := stored_right_product d t z Y D E T k C B hd odd ht hD hB hE hT head tail
-    (le_trans gammaE (le_add_left _ _)) (le_trans gammaT time) gammaPi norm
+  have original := stored_right_product d t z Y D E T k C B hd odd ht hD hB hE hT head tail gammaE gammaT gammaPi norm
   ipra_rcases original as ⟨close, floor⟩
   ipra_split
   · exact distance_congr (qmul_congr readF readM) (.eqRefl _) (.eqRefl _) (.eqRefl _) close
