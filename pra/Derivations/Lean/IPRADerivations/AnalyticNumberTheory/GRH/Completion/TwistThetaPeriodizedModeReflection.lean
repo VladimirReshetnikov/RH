@@ -24,11 +24,11 @@ open TwistThetaSignedPeriodizedRows (positive_pair_residue)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (Q.mk _ t)
 
-private theorem root_congr (p P : PTm n) {a b : PTm n} (eq : Γ ⊢[PRAAx] a ≐ b) :
+theorem root_congr (p P : PTm n) {a b : PTm n} (eq : Γ ⊢[PRAAx] a ≐ b) :
     Γ ⊢[PRAAx] rootSample p P a ≐ rootSample p P b := by
   ipra_congr (rootSample (var 0) (var 1) (var 2) : PTm 3) with [.eqRefl _, .eqRefl _, eq] using [subst_rootSample]
 
-private theorem mode_reflect (p P j r : PTm n)
+theorem mode_reflect (p P j r : PTm n)
     (hP : Γ ⊢[PRAAx] le one P) (hj : Γ ⊢[PRAAx] le j P) (hr : Γ ⊢[PRAAx] le r P) :
     Γ ⊢[PRAAx] mode p P (monus P j) r ≐ mode p P j (monus P r) := by
   have complementJ := eq_add_of_le hj
