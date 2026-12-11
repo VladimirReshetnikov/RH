@@ -186,6 +186,35 @@ theorem choose_of_count_gap (detector : PTm 2) (D x : PTm n)
     exact le_lt_absurd _ conflict gap
   exact chosen_of_hit detector D x hit
 
+/-- Sum a nonnegative integer weight over the candidates up to `D`. -/
+abbrev candidateMass (weight : PTm 2) (D x : PTm n) : PTm n :=
+  ap2 (sumF (candidateBody*weight)) (succ D) x
+
+/-- Sum the same weight over the marked candidates up to `D`. -/
+abbrev markedMass (detector weight : PTm 2) (D x : PTm n) : PTm n :=
+  ap2 (sumF (markedBody detector*weight)) (succ D) x
+
+/-- A strict gap between bounded candidate and marked masses yields the
+same first unmarked prime. The weight can be a rational weight cleared by
+a single positive denominator. -/
+theorem choose_of_mass_gap (detector weight : PTm 2) (D x : PTm n)
+    (gap : Γ ⊢[PRAAx] lt (markedMass detector weight D x) (candidateMass weight D x)) :
+    let d := chosen detector D x
+    Γ ⊢[PRAAx] le d D ⋏ ((candidateBit d x ≐ one) ⋏ (inst2 detector d x ≐ zero)) := by
+  let body := unmarkedBody detector
+  refine chosen_of_hit detector D x (.orE (ex_cases body (succ D) x) ?_ Prf.hyp0)
+  ipra_branch empty with [gap]
+  have conflict := sum_le_params (candidateBody*weight) (markedBody detector*weight) x x (succ D)
+    (by
+      ipra_enter [hi] with [empty] using [BoundedReflection.exB, BoundedReflection.nB,
+        BoundedReflection.allB, BoundedReflection.sgB]
+      have unmarked := ex_none body empty hi
+      have reduction := (candidate_partition (Γ := _) detector (var 0) (Syn.shift x)).eqSymm.eqTrans
+        ((congrAdd (.eqRefl _) unmarked).eqTrans (LeanProofs.IPRA.add_zero _))
+      simp only [inst2, PTm.subst_mul] at reduction ⊢
+      exact le_congr (congrMul reduction.eqSymm (.eqRefl _)) (.eqRefl _) (le_refl _))
+  exact le_lt_absurd _ conflict gap
+
 /-- There is no unmarked candidate smaller than the selector. -/
 theorem before_chosen (detector : PTm 2) (D x i : PTm n)
     (hi : Γ ⊢[PRAAx] lt i (chosen detector D x)) :
@@ -248,6 +277,7 @@ theorem first_passing_of_count_gap (detector failureTest : PTm 2) (D x : PTm n)
 #print axioms candidate_guards
 #print axioms candidate_bit_of_guards
 #print axioms choose_of_count_gap
+#print axioms choose_of_mass_gap
 #print axioms before_chosen
 #print axioms choose_of_schedule
 #print axioms certificate_of_choice
