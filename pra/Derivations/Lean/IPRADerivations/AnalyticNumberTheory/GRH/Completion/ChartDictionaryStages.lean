@@ -39,7 +39,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ChartDictionaryStages
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianDominantPairAlgebra (radiusPoint radius_congr)
 open GaussianRationalHorner (evaluate qadd qmul)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid)
 open SignedGammaWindowSelection.Grid (scalarAt)
@@ -65,8 +64,7 @@ def familyTable (g₀ : Grid) (P N t x cJ : PTm n) : PTm n :=
 
 /-- The denominator of the stage family is the kernel denominator of every stage. -/
 theorem family_denominator_at (g₀ : Grid) (t x : PTm n) :
-    Γ ⊢[PRAAx] scalarAt (stageGrid g₀).kernelDenominator (pairT t x) ≐ familyDenominator g₀ x :=
-  kernel_denominator_at g₀ t x
+    Γ ⊢[PRAAx] scalarAt (stageGrid g₀).kernelDenominator (pairT t x) ≐ familyDenominator g₀ x := kernel_denominator_at g₀ t x
 
 /-- `familyTable g₀ P N t x c_J (z) = P(σ_t - c_J - (u₀/v₀)·z)`. -/
 theorem family_evaluation (g₀ : Grid) (P N t x cJ z : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ N) :

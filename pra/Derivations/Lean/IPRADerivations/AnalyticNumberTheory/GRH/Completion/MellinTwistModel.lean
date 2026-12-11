@@ -34,14 +34,14 @@ open GaussianCoefficientNameBounds (unit)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalFiniteSum (sum)
 open GaussianRationalHorner (qadd qmul)
-open GaussianRationalMetric (qsub subst_qsub distanceBounded)
-open GaussianRationalSyntheticDivision (qadd_congr qsub_congr qmul_congr)
+open GaussianRationalMetric (qsub distanceBounded)
+open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalMatrixFiniteSums (negativeBody sum_negative)
 open GaussianDyadicRowTail (cutoff)
 open GeneratedExponentTables (count)
 open MellinBridgeClassSum (chainNum chainDen quadratureError)
 open MellinBridgePower (mellinPoint atomFactor)
-open MellinTwistColumns (modelBody modelData twistedModel)
+open MellinTwistColumns (modelData twistedModel)
 open MellinTwistQuadrature (twistBridgeError twistTailError twistClassError mellin_against_twisted_class_sum)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeDen)
 open PrimeRemainderLegendreSampleReadback (twistPhaseClock)
@@ -52,8 +52,7 @@ open PrimeRemainderMellinPrimePrimitive (ready)
 open PrimeRemainderMellinPrimeRows (sourceMass)
 open PrimeRemainderMellinPrimeTranspose (covers nodeBody)
 open PrimeRemainderTwistOrdinal (table)
-open PrimeWindowTowerCharactersSum (logDerivative subst_logDerivative characterSum quotientBody quotientData
-  quotient_body_at)
+open PrimeWindowTowerCharactersSum (logDerivative subst_logDerivative characterSum quotientData quotient_body_at)
 open PrincipalRightVaryingMomentRetiming (eulerPrefix)
 open QuadraticRightBoxGrid (centeredVertex)
 open RawCharacterFractionalLogWeight (stride)
@@ -130,14 +129,13 @@ theorem twisted_model_split (q d J k z P : PTm n) :
   let C0 := count q
   let So := sum ownBody C0 y
   let St := sum twistBody C0 y
-  exact (qadd_congr
-      ((GaussianRationalFiniteSum.sum_add ownBody (negativeBody twistBody) C0 y).eqTrans
-        (qadd_congr (.eqRefl So) (sum_negative twistBody C0 y)))
-      (.eqRefl _)).eqTrans
-    ((regroup So P St (logDerivative (q*d) (entry (table q d) C0) J k z)).eqTrans
-      (qsub_congr (qadd_congr (own_sum q d J k z) (.eqRefl P))
-        ((GaussianRationalFiniteSum.sum_succ twistBody C0 y).eqTrans
-          (qadd_congr (.eqRefl St) (twist_at C0 q d J k z))).eqSymm))
+  exact (GaussianRationalSyntheticDivision.qadd_congr ((GaussianRationalFiniteSum.sum_add ownBody
+      (negativeBody twistBody) C0 y).eqTrans (GaussianRationalSyntheticDivision.qadd_congr
+      (.eqRefl So) (sum_negative twistBody C0 y))) (.eqRefl _)).eqTrans ((regroup So P St
+    (logDerivative (q*d) (entry (table q d) C0) J k z)).eqTrans (GaussianRationalSyntheticDivision.qsub_congr
+      (GaussianRationalSyntheticDivision.qadd_congr (own_sum q d J k z) (.eqRefl P))
+      ((GaussianRationalFiniteSum.sum_succ twistBody C0 y).eqTrans
+        (GaussianRationalSyntheticDivision.qadd_congr (.eqRefl St) (twist_at C0 q d J k z))).eqSymm))
 
 /-- **The twisted Mellin quadrature, split.** -/
 theorem mellin_against_twisted_split (g : Grid) (pM zM BM : PTm 1)

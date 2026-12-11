@@ -40,17 +40,14 @@ open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_represents)
 open GaussianPositiveRealArithmetic (positive positive_congr positive_add positive_multiply
   positive_from_representation natural_representation)
-open GaussianRationalHorner (qadd qmul canonical represents qadd_represents qmul_represents qadd_canonical
-  canonical_unique represents_congr represents_rescale positive_product ofGaussian_canonical)
+open GaussianRationalHorner (qadd qmul canonical represents represents_congr represents_rescale)
 open GaussianRationalMetric (qsub bounded qsub_canonical qsub_represents bounded_to_cleared)
-open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
 open GaussianRationalSyntheticDivision (rescale_to)
-open GaussianRootAlgebra (equal_of_values re_add im_add re_sub im_sub re_mul im_mul re_scale im_scale)
+open GaussianRootAlgebra (equal_of_values re_sub im_sub re_scale im_scale)
 open RationalGaussianEmbedding (native)
 open KernelNodesWeighted (relative relative_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
 
 /-! ### The norm bound on the nonnegative axis as a real slack -/
 
@@ -76,7 +73,7 @@ theorem slack_of_bounded (T L : PTm n) (hL : Γ ⊢[PRAAx] le one L) (hc : Γ �
   have sq : Γ ⊢[PRAAx] le ((L*N)*(L*N)) (D*D) :=
     le_congr ((congrMul (.eqRefl _) hn).eqTrans (by ipra_ring)) (by ipra_ring) cleared
   have hle : Γ ⊢[PRAAx] le (L*N) D := Common.le_of_sq_le sq
-  have hE : Γ ⊢[PRAAx] le one (L*D) := positive_product _ _ hL hD
+  have hE : Γ ⊢[PRAAx] le one (L*D) := by ipra_pos [hL, hD]
   have hX : Γ ⊢[PRAAx] represents (radiusPoint one L) (ComplexLogarithmRemainder.scale D (radiusNumerator one)) (L*D) :=
     represents_rescale _ _ _ _ (radius_represents one L hL)
   have hT' : Γ ⊢[PRAAx] represents T (ComplexLogarithmRemainder.scale L (native (ZT.ofNat N))) (L*D) :=
@@ -98,10 +95,8 @@ theorem slack_of_bounded (T L : PTm n) (hL : Γ ⊢[PRAAx] le one L) (hc : Γ �
 theorem half_precision (s : PTm n) :
     Γ ⊢[PRAAx] radiusPoint one (unit s) ≐
       qadd (radiusPoint one (unit (succ s))) (radiusPoint one (unit (succ s))) := by
-  have h0 := unit_positive (Γ := Γ) s
-  have h1 := unit_positive (Γ := Γ) (succ s)
-  have hp := pw_succ (Γ := Γ) two s
-  ipra_gauss_eq with [h0, h1, hp] using [radiusPoint, radiusNumerator, unit]
+  ipra_gauss_eq with [unit_positive (Γ := Γ) s, unit_positive (Γ := Γ) (succ s), pw_succ (Γ := Γ) two s]
+    using [radiusPoint, radiusNumerator, unit]
 
 /-! ### The slack identities -/
 
@@ -152,8 +147,7 @@ theorem relative_of_longer (a w E E' s : PTm n) (hw : Γ ⊢[PRAAx] positive w)
   have right : Γ ⊢[PRAAx] positive (qsub (qadd a (qmul (qadd e e) w)) (qmul w E)) :=
     positive_congr (slack_right a w E E' e).eqSymm
       (positive_add _ _ row.andE₂ (positive_multiply _ _ hw (positive_add _ _ hT he)))
-  have both : Γ ⊢[PRAAx] relative a (qmul w E) w (qadd e e) := .andI left right
-  exact relative_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (half_precision s).eqSymm both
+  exact relative_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (half_precision s).eqSymm (.andI left right)
 
 #print axioms slack_of_bounded
 #print axioms relative_of_longer

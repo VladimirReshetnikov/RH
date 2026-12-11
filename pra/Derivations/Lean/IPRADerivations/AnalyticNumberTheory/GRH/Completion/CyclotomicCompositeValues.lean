@@ -37,19 +37,18 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CyclotomicCompositeValues
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianRationalHorner (qmul evaluate)
-open GaussianRationalSyntheticDivision (qone qmul_congr qone_canonical)
-open GaussianTranslatedNonconstant (recode recode_congr recode_eq zeroPrefix)
+open GaussianRationalSyntheticDivision (qone qone_canonical)
+open GaussianTranslatedNonconstant (recode_eq zeroPrefix)
 open RationalGaussianEmbedding (embed)
 open RationalPolynomialGaussianEmbedding (coefficients coefficient_lookup coefficients_length)
 open RationalPolynomialBuffersGaussianEmbedding (embeddedEntries)
 open RationalPolynomialProductGaussianEmbedding (product product_embedded_entries)
-open CyclotomicRowsConstantBridge (monicList monic_list_length monic_list_lead sameEntries
-  value_of_entries rowList)
-open CyclotomicProgramMonicLists (tailRows binomialFull binomial_full_lookup strip_lookup keptIndex
+open CyclotomicRowsConstantBridge (monicList monic_list_length monic_list_lead sameEntries value_of_entries)
+open CyclotomicProgramMonicLists (tailRows binomial_full_lookup strip_lookup keptIndex
   quotientDigits tail_rows_length tail_rows_shape)
 open CyclotomicProgramCofactor (program_entry_match)
-open CyclotomicProgramTable (table cyclotomicList cyclotomicDegree)
-open CyclotomicExactDivides (exactAt divisorList divisorDegree exactQuotient monic_entry_succ
+open CyclotomicProgramTable (cyclotomicList cyclotomicDegree)
+open CyclotomicExactDivides (exactAt divisorList divisorDegree monic_entry_succ
   zero_case_list binomial_entry_value positive_list positive_divisor)
 open CyclotomicExactQuotient (binomial_lead quotient_entry_lead)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
@@ -139,9 +138,8 @@ theorem product_lead (S P : PTm n) (leadS : Γ ⊢[PRAAx] embed (entry S zero) �
     unfold zeroPrefix; ipra_enter [hi]; exact lt_zero_absurd _ hi
   have front := CyclotomicExactQuotient.product_front cS cP a b zero
     ((coefficient_lookup S (succ a) zero (zero_lt_succ _)).eqTrans leadS) zp (zero_le _)
-  exact (embedded_at zero (product_embedded_entries (Γ := Γ) S P a b) (zero_lt_succ _)).eqTrans
-    (front.eqTrans ((recode_congr ((coefficient_lookup P (succ b) zero
-      (zero_lt_succ _)).eqTrans leadP)).eqTrans (recode_eq _ qone_canonical)))
+  ipra_rw [embedded_at zero (product_embedded_entries (Γ := Γ) S P a b) (zero_lt_succ _), front,
+    coefficient_lookup P (succ b) zero (zero_lt_succ _), leadP, recode_eq (Γ := Γ) qone qone_canonical]
 
 /-- **The value of the monic list of a product** is the product of the values. -/
 theorem product_value (S P z : PTm n) (hS : Γ ⊢[PRAAx] length S ≐ succ (pred (length S)))
@@ -158,10 +156,9 @@ theorem product_value (S P z : PTm n) (hS : Γ ⊢[PRAAx] length S ≐ succ (pre
     (GaussianRationalPolynomialProduct.product_length _ _ _ _).eqTrans hR.eqSymm
   have E : Γ ⊢[PRAAx] embeddedEntries R G (length R) :=
     embedded_congr hR.eqSymm (product_embedded_entries S P a b)
-  have v := monic_value R G z (product_positive S P) (product_lead S P leadS leadP) hG E
-  exact v.eqTrans ((GaussianRationalPolynomialProduct.product_evaluation _ _ a b z (coefficients_length _ _)
-    (coefficients_length _ _)).eqTrans
-      (qmul_congr (coefficients_value S z hS leadS).eqSymm (coefficients_value P z hP leadP).eqSymm))
+  ipra_rw [monic_value R G z (product_positive S P) (product_lead S P leadS leadP) hG E,
+    GaussianRationalPolynomialProduct.product_evaluation _ _ a b z (coefficients_length _ _)
+      (coefficients_length _ _), ← coefficients_value S z hS leadS, ← coefficients_value P z hP leadP]
 
 /-! ### The computed `Φ_m` -/
 
@@ -169,9 +166,8 @@ theorem product_value (S P z : PTm n) (hS : Γ ⊢[PRAAx] length S ≐ succ (pre
 theorem phi_lead (k : PTm n) (hExact : Γ ⊢[PRAAx] exactAt k) :
     Γ ⊢[PRAAx] embed (entry (cyclotomicList (succ k)) zero) ≐ qone := by
   ipra_cases zero_or_succ (divisorDegree k) as [hD0, hDs] with [hExact]
-  · exact (RationalGaussianEmbedding.embed_congr ((entry_congr (zero_case_list k hD0) (.eqRefl _)).eqTrans
-      (binomial_full_lookup k zero (zero_lt_succ _)))).eqTrans
-      ((binomial_entry_value k zero (zero_lt_succ _)).eqSymm.eqTrans (binomial_lead k))
+  · ipra_rw [zero_case_list k hD0, binomial_full_lookup k zero (zero_lt_succ _),
+      ← binomial_entry_value k zero (zero_lt_succ _), binomial_lead k]
   · let Δ := (divisorDegree k ≐ succ (pred (divisorDegree k))) :: Γ
     let P := divisorList k; let D := divisorDegree k; let Q := quotientDigits P k
     have hD := positive_divisor k hDs
@@ -183,7 +179,7 @@ theorem phi_lead (k : PTm n) (hExact : Γ ⊢[PRAAx] exactAt k) :
     have bound : Δ ⊢[PRAAx] le i (succ (succ k)) := le_congr (zero_add _).eqSymm (.eqRefl _) room
     have kept : Δ ⊢[PRAAx] keptIndex D k zero ≐ i :=
       RationalArithmetic.select_zero _ _ _ ((Common.congrSg bound).eqTrans Signum.sg_zero)
-    have hi : Δ ⊢[PRAAx] lt i (succ (succ (succ k))) := Common.lt_succ_of_le bound
+    have hi : Δ ⊢[PRAAx] lt i (succ (succ (succ k))) := by ipra_le! with [bound]
     have a := (entry_congr (positive_list k hDs) (.eqRefl _)).eqTrans
       ((strip_lookup Q D k zero (zero_lt_succ _)).eqTrans (entry_congr (entry_congr (.eqRefl _) kept) (.eqRefl _)))
     have f := program_entry_match (tailRows P) D k i hD (tail_rows_length P) (tail_rows_shape P) hi
@@ -193,10 +189,9 @@ theorem phi_lead (k : PTm n) (hExact : Γ ⊢[PRAAx] exactAt k) :
 
 /-- `deg Φ_d ≥ 1` for every `d ≥ 1`. -/
 theorem phi_degree_positive (d : PTm n) (hd : Γ ⊢[PRAAx] le one d) :
-    Γ ⊢[PRAAx] le one (cyclotomicDegree d) :=
-  le_congr (.eqRefl _) (CyclotomicExactDegree.cyclotomic_degree_phi d hd).eqSymm
-    (lt_congr (.eqRefl _) (LeanProofs.IPRA.AnalyticNumberTheory.Order.phi_pos (Common.pos_of_one_le hd)).eqSymm
-      (zero_lt_succ _))
+    Γ ⊢[PRAAx] le one (cyclotomicDegree d) := by
+  ipra_le! with [CyclotomicExactDegree.cyclotomic_degree_phi d hd,
+    LeanProofs.IPRA.AnalyticNumberTheory.Order.phi_pos (Common.pos_of_one_le hd)]
 
 /-- The computed lists are nonempty. -/
 theorem phi_positive (d : PTm n) :

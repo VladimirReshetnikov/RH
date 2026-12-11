@@ -37,12 +37,11 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanResidualRadius (coefficientBounds)
-open GaussianRationalDistanceOrder (distance_radius_mono)
-open GaussianRationalHorner (evaluate positive_product qmul qzero)
+open GaussianRationalHorner (evaluate qmul qzero)
 open GaussianRationalLowerBounds (lower reciprocal_identity_of_lower)
 open GaussianRationalLowerWithError (lower_after_error)
-open GaussianRationalMetric (bounded distanceBounded qsub)
-open GaussianRationalReciprocal (bound_congr qone reciprocal)
+open GaussianRationalMetric (bounded qsub)
+open GaussianRationalReciprocal (qone reciprocal)
 open LargeValueChain (logDeriv chainData)
 open LargeValueSearch (largeIndex large_log_deriv)
 open LargeValueStep (lower_weaken)
@@ -52,8 +51,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- `1 - v·(1/v) = 0` when `v·(1/v) = 1`. -/
 theorem defect_zero (v : PTm n) (unitEq : Γ ⊢[PRAAx] qmul v (reciprocal v) ≐ qone) :
-    Γ ⊢[PRAAx] qzero ≐ qsub qone (qmul v (reciprocal v)) := by
-  ipra_gauss_eq with [unitEq]
+    Γ ⊢[PRAAx] qzero ≐ qsub qone (qmul v (reciprocal v)) := by ipra_gauss_eq with [unitEq]
 
 theorem le_mul_mono_left {U V : PTm n} (hU : Γ ⊢[PRAAx] le one U) : Γ ⊢[PRAAx] le V (U*V) :=
   le_congr (one_mul V) (.eqRefl _) (mul_le_mul_right V hU)
@@ -67,13 +65,11 @@ theorem germ_large_at (C d K z U V S x : PTm n) (hP : Γ ⊢[PRAAx] length C ≐
     (prec : Γ ⊢[PRAAx] le (S*V) (unit (succ K))) :
     Γ ⊢[PRAAx] lower (evaluate (germTable C d K (reciprocal (evaluate C z))) z) x one := by
   refine lower_after_error _ _ x one one (le_refl one) (le_refl one) big ?_
-  refine distance_radius_mono _ _ _ _ _ _ (unit_positive (succ K)) (le_refl one) ?_
-    (point_error C d K (reciprocal (evaluate C z)) z V S hP hd hV
-      (lower_weaken _ one V U V hV hV (le_congr (one_mul V).eqSymm (.eqRefl _) (le_mul_mono_left hU)) margin)
-      (bound_congr (defect_zero _ (reciprocal_identity_of_lower (evaluate C z) U V hU hV margin))
-        (.eqRefl _) (.eqRefl _) (GaussianMonicResidualRadius.zero_bounded one two Common.one_le_two))
-      slope)
-  ipra_le!
+  ipra_radius_mono (point_error C d K (reciprocal (evaluate C z)) z V S hP hd hV
+    (lower_weaken _ one V U V hV hV (by ipra_le! with [hU]) margin)
+    (by ipra_bound_congr (GaussianMonicResidualRadius.zero_bounded one two Common.one_le_two) with
+      [defect_zero _ (reciprocal_identity_of_lower (evaluate C z) U V hU hV margin)])
+    slope) with [prec, unit_positive (Γ := Γ) (succ K)]
 
 /-- **The germ at the search index.** Under the hypotheses of
 `LargeValueSearch.large_log_deriv` with the threshold `thr(x) = A + 1`, a slope cap `S` at the
@@ -101,12 +97,11 @@ theorem germ_large_of_search (table thr : PTm 1) (point : PTm 2)
       lower (evaluate (germTable (inst1 table x) d K
           (reciprocal (evaluate (inst1 table x) (inst2 point (largeIndex table thr point N x) x))))
         (inst2 point (largeIndex table thr point N x) x)) A one := by
-  have r := large_log_deriv table thr point M p a b c u v N e f x hC hu hv hc hb hf chain start
-    small gap slopePay remainderPay
-  exact .andI r.andE₁
-    (germ_large_at _ d K _ (u*pw c N) (v*pw (succ (succ c)) N) S A hP hd (positive_product _ _ hu (pw_one_le hc N))
-      (positive_product _ _ hv (pw_one_le (Common.one_le_succ (succ c)) N)) r.andE₂.andE₁ slope
-      (GaussianRationalLowerBounds.lower_congr (.eqRefl _) hA (.eqRefl _) r.andE₂.andE₂) prec)
+  ipra_rcases large_log_deriv table thr point M p a b c u v N e f x hC hu hv hc hb hf chain start
+    small gap slopePay remainderPay as ⟨r1, r2, r3⟩
+  exact .andI r1 (germ_large_at _ d K _ (u*pw c N) (v*pw (succ (succ c)) N) S A hP hd
+    (by ipra_pos [hu, pw_one_le hc N]) (by ipra_pos [hv, pw_one_le (Common.one_le_succ (succ c)) N])
+    r2 slope (GaussianRationalLowerBounds.lower_congr (.eqRefl _) hA (.eqRefl _) r3) prec)
 
 #print axioms germ_large_at
 #print axioms germ_large_of_search

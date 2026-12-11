@@ -35,8 +35,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianRationalDistanceOrder (distance_radius_mono distance_symmetric distance_triangle_same)
-open GaussianRationalHorner (canonical evaluate positive_product)
+open GaussianRationalHorner (canonical evaluate)
 open GaussianRationalLowerBounds (lower)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalQuotientPerturbation (quotient quotient_distance)
@@ -57,14 +56,12 @@ theorem table_transfer (P d K L E M D k z X Y Dx My p : PTm n) (hP : Γ ⊢[PRAA
     (tv : Γ ⊢[PRAAx] distanceBounded (evaluate P z) X one (unit p))
     (td : Γ ⊢[PRAAx] distanceBounded (GaussianRationalHornerDerivative.evaluate P z) Y one (unit p))
     (tprec : Γ ⊢[PRAAx] le ((one*(two*D)+My*(two*D*Dx*one))*unit k) (unit p)) :
-    Γ ⊢[PRAAx] distanceBounded (quotient Y X) (evaluate (logGerm P d K) z) (one+one) (unit k) :=
-  distance_triangle_same _ _ _ one one (unit k) (unit_positive k)
-    (distance_symmetric _ _ _ _ (unit_positive k) (distance_radius_mono _ _ _ _ one (unit k)
-      (unit_positive p) (unit_positive k) (le_congr (.eqRefl _) (one_mul _).eqSymm tprec)
-      (quotient_distance (GaussianRationalHornerDerivative.evaluate P z) Y (evaluate P z) X
-        one one (two*D) Dx My (unit p) (positive_product two D Common.one_le_two hD)
-        hDx (unit_positive p) (guard_point P d L E M D z hP hL hD hE cap margin room hc hz) hX hY td tv)))
-    (germ_point P d K L E M D k z hP hd hL hD hE cap margin room prec hc hz)
+    Γ ⊢[PRAAx] distanceBounded (quotient Y X) (evaluate (logGerm P d K) z) (one+one) (unit k) := by
+  have hq := quotient_distance (GaussianRationalHornerDerivative.evaluate P z) Y (evaluate P z) X
+    one one (two*D) Dx My (unit p) (by ipra_metric_pos with [hD])
+    hDx (unit_positive p) (guard_point P d L E M D z hP hL hD hE cap margin room hc hz) hX hY td tv
+  ipra_metric_chain [hq, germ_point P d K L E M D k z hP hd hL hD hE cap margin room prec hc hz]
+    with [tprec, unit_positive (Γ := Γ) k]
 
 #print axioms table_transfer
 

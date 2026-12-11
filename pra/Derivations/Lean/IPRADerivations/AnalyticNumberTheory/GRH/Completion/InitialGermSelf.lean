@@ -54,9 +54,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.InitialGermSelf
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianBalancedRadiusSyntax (coefficient)
-open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianRationalMetric (distanceBounded)
+open GaussianCoefficientNameBounds (unit_positive)
 open GaussianRationalReciprocal (bound_congr)
 open ActualScheduleClock (degreeProgram)
 open FinitePolePilotChain (diskCap subst_diskCap)
@@ -88,9 +86,7 @@ def stageGerm (G₀ : PTm 2) (G' : PTm 3) : PTm 3 :=
 
 theorem stage_germ_at (G₀ : PTm 2) (G' : PTm 3) (t p x : PTm n) :
     inst3 (stageGerm G₀ G') t p x = inst2 G₀ p x*monus (succ zero) t+inst3 G' t p x*Signum.sg t := by
-  show Syn.subst ![t,p,x] (stageGerm G₀ G') = _
-  simp [stageGerm]
-  rfl
+  simp [stageGerm, inst3]
 
 theorem stage_germ_zero (G₀ : PTm 2) (G' : PTm 3) (p x : PTm n) :
     Γ ⊢[PRAAx] inst3 (stageGerm G₀ G') zero p x ≐ inst2 G₀ p x := by
@@ -138,9 +134,8 @@ theorem overlap_of_eq (New New' Old Old' e : PTm n) (hN : Γ ⊢[PRAAx] New ≐ 
 /-! ### The self germ -/
 
 theorem self_length (weight argument : PTm 2) (Nw : PTm 3) (p x : PTm n) :
-    Γ ⊢[PRAAx] length (inst2 (selfGerm weight argument Nw) p x) ≐ succ (inst3 degreeProgram zero p x) := by
-  rw [self_germ_at]
-  exact buffer_length _ _ _ _ _
+    Γ ⊢[PRAAx] length (inst2 (selfGerm weight argument Nw) p x) ≐ succ (inst3 degreeProgram zero p x) :=
+  (self_germ_at weight argument Nw p x).symm ▸ buffer_length _ _ _ _ _
 
 theorem self_canonical (weight argument : PTm 2) (Nw : PTm 3) (p x : PTm n) :
     Γ ⊢[PRAAx] canonicalCoefficients (inst2 (selfGerm weight argument Nw) p x) (inst3 degreeProgram zero p x)

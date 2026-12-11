@@ -34,9 +34,8 @@ open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open CenteredGeometricPrimeModelGuard (totient_positive)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (bounded)
-open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeNum nodeDen integerCutoff)
+open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeNum nodeDen)
 open PrimeRemainderPositiveLaplaceBarrier (barrier barrier_bounds)
 open PrimeRemainderDyadicCutoffBound (rightCutoff meshFactor dyadic_mesh_factor)
 open PrimeRemainderFractionalCenteredBound (fractionalPos fractionalNeg fractionalDen)
@@ -89,11 +88,10 @@ theorem node_density_cap (g : Grid) (S : Inputs) (t : PTm 1) (i x L : PTm n)
     le_trans (Common.monus_le_self _ _)
       (le_congr (.eqRefl _) (by dsimp only [C]; ipra_ring)
         (add_le_add₂ (mul_le_mul_left Q (barrier_bounds a b j _ Db (le_add_right _ _)).andE₁) (mul_le_mul_left Db hN)))
+  have hQ : Γ ⊢[PRAAx] le one Q := by
+    ipra_pos [hb, hh, GammaEulerMesh.factorial_positive (scalarAt data.cutoff X), hF] using [fractionalDen, nodeNum]
   exact radius_cap (a*G) (b*Db*Q) (a*C) b
-    (Common.one_le_mul _ _ (Common.one_le_mul _ _ hb (unit_positive _))
-      (positive_product _ _ (positive_product _ _ (positive_product _ _ hh (le_trans hb (le_add_right _ _)))
-        (GammaEulerMesh.factorial_positive _)) hF))
-    hb (by ipra_le 𝔞 a*𝔞 b*sl hG)
+    (by ipra_pos [hb, unit_positive (Γ := Γ) (scalarAt g.barrierClock x), hQ]) hb (by ipra_le 𝔞 a*𝔞 b*sl hG)
 
 #print axioms node_density_cap
 

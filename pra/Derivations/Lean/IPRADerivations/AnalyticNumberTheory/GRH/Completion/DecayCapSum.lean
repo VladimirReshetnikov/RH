@@ -64,9 +64,7 @@ theorem square_step_arith (X b B j : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
   ipra_le 𝔞 X*𝔞 b*𝔞 b*(𝔞 b+𝔞 j)*𝔞 B*𝔞 B*sl hb+𝔞 X*𝔞 b*𝔞 b*(𝔞 b+𝔞 j)*𝔞 B*𝔞 B*𝔞 j
 
 /-- The arithmetic of the conclusion: `2 X b N/((b+N) B) ≤ 2 X b/B`. -/
-theorem square_final_arith (X b B N : PTm n) :
-    Γ ⊢[PRAAx] le ((two*X*b*N)*B) ((two*X*b)*((b+N)*B)) := by
-  ipra_le 2*𝔞 X*𝔞 b*𝔞 b*𝔞 B
+theorem square_final_arith (X b B N : PTm n) : Γ ⊢[PRAAx] le ((two*X*b*N)*B) ((two*X*b)*((b+N)*B)) := by ipra_le!
 
 /-- The invariant of the inverse-square sum. -/
 def squareLaw (f : PTm 2) (N y X b B j : PTm n) : Fm PTm n :=
@@ -97,10 +95,10 @@ theorem square_sum (f : PTm 2) (N y X b B : PTm n) (hb : Γ ⊢[PRAAx] le one b)
 /-! ### The dyadic index -/
 
 /-- `a ≤ 2a`. -/
-theorem le_double (a : PTm n) : Γ ⊢[PRAAx] le a (two*a) := by ipra_le 𝔞 a
+theorem le_double (a : PTm n) : Γ ⊢[PRAAx] le a (two*a) := by ipra_le!
 
 /-- `P + 1 ≤ 2P` for `P ≥ 1`. -/
-theorem succ_le_double (P : PTm n) (hP : Γ ⊢[PRAAx] le one P) : Γ ⊢[PRAAx] le (succ P) (P*two) := by ipra_le sl hP
+theorem succ_le_double (P : PTm n) (hP : Γ ⊢[PRAAx] le one P) : Γ ⊢[PRAAx] le (succ P) (P*two) := by ipra_le! with [hP]
 
 /-- `2^V ≤ a` gives `V ≤ binaryLength(a)`. -/
 theorem binary_length_above (a V : PTm n) (ha : Γ ⊢[PRAAx] le (pw two V) a) :
@@ -132,8 +130,8 @@ theorem dyadic_index_bounds (a V : PTm n) (ha : Γ ⊢[PRAAx] le (pw two V) a) :
   have e : Γ ⊢[PRAAx] pw two (dyadicIndex a V)*pw two V ≐ pw two β :=
     (pw_add two (monus β V) V).eqSymm.eqTrans
       (congrAp2 powF ((add_comm _ _).eqTrans (eq_add_of_le (binary_length_above a V ha)).eqSymm) (.eqRefl two))
-  .andI (le_congr (.eqRefl _) e.eqSymm (binary_length_correct a).andE₁)
-    (le_congr e.eqSymm (.eqRefl _) (binary_length_double a (le_trans (pw_one_le Common.one_le_two V) ha)))
+  .andI (by ipra_le! with [e, (binary_length_correct a).andE₁])
+    (by ipra_le! with [e, binary_length_double a (by ipra_le! with [pw_one_le Common.one_le_two V, ha])])
 
 #print axioms square_sum
 #print axioms dyadic_index_bounds

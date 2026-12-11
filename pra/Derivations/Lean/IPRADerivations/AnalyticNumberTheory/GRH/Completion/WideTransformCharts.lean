@@ -38,15 +38,13 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open ComplexLogarithmRemainder (code)
-open GaussianCoefficientNameBounds (bounded_radius_mono)
 open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_bounded)
 open GaussianPositiveRealArithmetic (positive_congr positiveTerms)
-open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalFubini (column)
 open GaussianRationalHorner (evaluate qadd qmul ofGaussian)
 open GaussianRationalMetric (bounded)
 open GaussianRationalPolynomialDilation (dilated dilation_evaluation subst_dilated)
-open GaussianRationalReciprocal (bound_congr bounded_product)
+open GaussianRationalReciprocal (bounded_product)
 open GaussianRationalSyntheticDivision (qone)
 open FinitePolePilotBox (phaseBounds)
 open FinitePolePilotChain (diskCap subst_diskCap disk_cap_at)
@@ -93,9 +91,9 @@ theorem scale_turn : Γ ⊢[PRAAx] qmul (chartScale : PTm n) exitTurn ≐ radius
 /-- The point `0/2` used as the displacement `v` at the exit. -/
 def exitShift : PTm n := radiusPoint zero two
 
-theorem exit_shift_bound : Γ ⊢[PRAAx] bounded (exitShift : PTm n) one one :=
-  bounded_radius_mono _ _ _ _ _ Common.one_le_two (le_refl one) (by ipra_le 2)
-    (radius_bounded zero two Common.one_le_two)
+theorem exit_shift_bound : Γ ⊢[PRAAx] bounded (exitShift : PTm n) one one := by
+  unfold exitShift
+  ipra_radius_mono (radius_bounded zero two Common.one_le_two) with [Common.one_le_two]
 
 /-- The exit point of the last vertical chart: `-i · (8/2 + 0/2)/8`. -/
 def exitPoint : PTm n :=
@@ -148,8 +146,8 @@ theorem lift_rows (w a : PTm 2) (N d t X C P : PTm n) (rows : Γ ⊢[PRAAx] coef
     Γ ⊢[PRAAx] coefficientRows (lift w) (lift a) N d (pairT t X) C P := by
   unfold coefficientRows
   ipra_enter [hj] with [rows] using [subst_coefficientRows,subst_pairT]
-  exact distance_congr (lift_column w a (var 0) _ _ _).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
-    (rows_at w a _ _ _ _ _ (var 0) rows hj)
+  ipra_dist_congr (rows_at w a _ _ _ _ _ (var 0) rows hj) with [lift_column w a (var 0)
+    (Syn.subst (fun i => var i.succ) N) (Syn.subst (fun i => var i.succ) t) (Syn.subst (fun i => var i.succ) X)]
 
 /-! ### The chart of the rotated window and its cap -/
 
@@ -186,12 +184,10 @@ theorem window_chart_at (phases w a : PTm 2) (Nw Dg : PTm 1) (t p X : PTm n) :
 private theorem chart_point (R d A' A z : PTm n) (hR : Γ ⊢[PRAAx] length R ≐ succ d)
     (capR : Γ ⊢[PRAAx] diskCap R two one A' one) (hA : Γ ⊢[PRAAx] le A' A)
     (hz : Γ ⊢[PRAAx] bounded z (num 3) (num 4)) :
-    Γ ⊢[PRAAx] bounded (evaluate (dilated R d chartScale) z) A one :=
-  bound_congr (dilation_evaluation R d chartScale z hR).eqSymm (.eqRefl _) (.eqRefl _)
-    (bounded_radius_mono _ _ _ _ _ (le_refl one) (le_refl one) (mul_le_mul_right one hA)
-      (disk_cap_at R two one A' one _ capR
-        (bounded_radius_mono _ _ _ _ _ (by ipra_pos) (le_refl one) (by ipra_le 2)
-          (bounded_product _ _ two one (num 3) (num 4) (le_refl one) (by ipra_pos) chart_scale_bound hz))))
+    Γ ⊢[PRAAx] bounded (evaluate (dilated R d chartScale) z) A one := by
+  have hb : Γ ⊢[PRAAx] bounded (qmul chartScale z) two one := by
+    ipra_radius_mono (bounded_product _ _ two one (num 3) (num 4) (le_refl one) (by ipra_pos) chart_scale_bound hz)
+  ipra_metric_chain [disk_cap_at R two one A' one _ capR hb, dilation_evaluation R d chartScale z hR] with [hA]
 
 /-- **The cap of the vertical chart.** For `A ≥ 2(B+1)`: `|W_t| ≤ A` on `|z| ≤ 3/4`. -/
 theorem window_chart_cap (phases w a : PTm 2) (N d t X C B P A : PTm n)
