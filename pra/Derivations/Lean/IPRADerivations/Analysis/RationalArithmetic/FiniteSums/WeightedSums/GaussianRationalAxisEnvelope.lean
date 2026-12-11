@@ -46,18 +46,15 @@ private theorem lower_crossed (r D : PTm n)
   let E := denominatorOf r
   let left := RationalRepresentedUpper.left (ZT.ofNat zero) E D
   let right := RationalRepresentedUpper.right u one E one D
-  have signed := RationalRepresentedUpper.to_signed scalarZero r _ _ one E one D
-    (scalar_zero_represents one) (RationalRepresentations.represents_self r) h
-  have read : ZT.toZ Γ left + 𝔞(slack left right) = ZT.toZ Γ right := zle_toZ signed
-  have lhs : ZT.toZ Γ left = 0 := by
-    simp [left, RationalRepresentedUpper.left, ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_zero, map_zero]
-  have rhs : ZT.toZ Γ right = ZT.toZ Γ u*𝔞(D) + 𝔞(E) := by
-    simp [right, RationalRepresentedUpper.right, ZT.toZ_add, ZT.toZ_mul, ZT.toZ_ofNat,
-      Q.mk_mul]
-  rw [lhs, rhs] at read
+  have read : ZT.toZ Γ left + 𝔞(slack left right) = ZT.toZ Γ right :=
+    zle_toZ (RationalRepresentedUpper.to_signed scalarZero r _ _ one E one D
+      (scalar_zero_represents one) (RationalRepresentations.represents_self r) h)
+  simp only [left, right, RationalRepresentedUpper.left, RationalRepresentedUpper.right,
+    ZT.toZ_add, ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_zero, Q.mk_one, map_zero, map_one, Q.mk_mul, map_mul] at read
   refine le_of_eq_add (d := slack left right) (deriveNat ?_)
   change 𝔞(D*u.pos+E) = 𝔞(D*u.neg+slack left right)
-  simp only [Q.mk_mul, Q.mk_add, map_mul, map_add]
+  simp only [Q.mk_mul, Q.mk_add, map_mul, map_add, left, right,
+    RationalRepresentedUpper.left, RationalRepresentedUpper.right]
   unfold ZT.toZ at read
   linear_combination -read
 
@@ -74,40 +71,31 @@ theorem dominates_sample (q D : PTm n) (hD : Γ ⊢[PRAAx] le one D)
   have hE := RationalArgmin.denominator_positive (Γ := Γ) r
   have hED := positive_product E D hE hD
   have lower : Γ ⊢[PRAAx] le b (a+E) := lower_crossed r D h
-  have total : Γ ⊢[PRAAx] le b (a+two*E) := by
-    ipra_le! with [lower] using [a, b]
-  have paid : Γ ⊢[PRAAx] a+two*E ≐ b+R := eq_add_of_le total
-  have need : Γ ⊢[PRAAx] le E R := by
-    ipra_le! with [lower, paid] using [a, b, R]
-  have diff : Γ ⊢[PRAAx] le (Probability.Variance.ad a b) R := by
-    apply Probability.MedianWeighted.ad_le_of
-    · ipra_le! with [paid] using [a, b, R]
-    · ipra_le! with [lower, need] using [a, b]
+  have paid : Γ ⊢[PRAAx] a+two*E ≐ b+R := eq_add_of_le (by ipra_le! with [lower] using [a, b])
+  have need : Γ ⊢[PRAAx] le E R := by ipra_le! with [lower, paid] using [a, b, R]
   have absBound : Γ ⊢[PRAAx] le (D*Foundations.GapDecision.zabs u) R :=
-    le_congr (Probability.MedianWeighted.ad_mul D u.pos u.neg) (.eqRefl R) diff
+    le_congr (Probability.MedianWeighted.ad_mul D u.pos u.neg) (.eqRefl R)
+      (Probability.MedianWeighted.ad_le_of (by ipra_le! with [paid] using [a, b, R])
+        (by ipra_le! with [lower, need] using [a, b]))
   have scalar := RationalRepresentations.represents_self (Γ := Γ) r
-  have qRead := (GaussianTranslatedNonconstant.recode_eq q hc).eqSymm.eqTrans (axis_roundtrip q ha)
-  have qr := represents_congr qRead.eqSymm (GaussianRootAlgebra.equal_refl _) (.eqRefl E)
-    (RationalGaussianEmbedding.embed_from_representation r u E scalar)
   have bound : Γ ⊢[PRAAx] bounded q R (E*D) := by
-    refine (bounded_iff _ _ _ _ _ hE hED qr).iffMpr ?_
+    refine (bounded_iff _ _ _ _ _ hE hED
+      (represents_congr ((GaussianTranslatedNonconstant.recode_eq q hc).eqSymm.eqTrans (axis_roundtrip q ha)).eqSymm
+        (GaussianRootAlgebra.equal_refl _) (.eqRefl E)
+        (RationalGaussianEmbedding.embed_from_representation r u E scalar))).iffMpr ?_
     have n : Γ ⊢[PRAAx] normSq (native u) ≐ Foundations.GapDecision.zabs u*Foundations.GapDecision.zabs u := by
       apply deriveNat
       rw [native, normSq_code, Foundations.GapDecision.zabs_sq, ZT.toZ_ofNat, Q.mk_zero, map_zero]
       ring
-    have hmul := Common.mul_le_mul absBound absBound
-    have normRead : Γ ⊢[PRAAx]
-        ((E*D)*(E*D))*normSq (native u) ≐ (E*E)*((D*Foundations.GapDecision.zabs u)*(D*Foundations.GapDecision.zabs u)) :=
-      (congrMul (.eqRefl _) n).eqTrans (by ipra_ring)
-    exact le_congr normRead.eqSymm (by ipra_ring) (Common.mul_le_mul (le_refl (E*E)) hmul)
+    exact le_congr ((congrMul (.eqRefl _) n).eqTrans (by ipra_ring)).eqSymm (by ipra_ring)
+      (Common.mul_le_mul (le_refl (E*E)) (Common.mul_le_mul absBound absBound))
   let f := fraction two D
-  have code := (fst_pair (Γ := Γ) (RationalArithmetic.recode f) scalarZero)
-  have reprFraction := RationalGaussianEmbedding.scalar_recode_represents f _ _
-    (fraction_represents two D hD)
-  have right := GaussianRationalHorner.scalar_congr code.eqSymm (.eqRefl _) (.eqRefl _) reprFraction
-  have sumRepr := RationalRepresentations.represents_add r (fstT (embed f)) u (ZT.ofNat two) E D scalar right
   have natural : Γ ⊢[PRAAx] RationalArithmetic.represents (fstT (envelope q D)) (ZT.ofNat R) (E*D) := by
-    apply GaussianRationalHorner.scalar_congr (real_add q (embed f)).eqSymm ?_ (.eqRefl _) sumRepr
+    apply GaussianRationalHorner.scalar_congr (real_add q (embed f)).eqSymm ?_ (.eqRefl _)
+      (RationalRepresentations.represents_add r (fstT (embed f)) u (ZT.ofNat two) E D scalar
+        (GaussianRationalHorner.scalar_congr (fst_pair (RationalArithmetic.recode f) scalarZero).eqSymm
+          (.eqRefl _) (.eqRefl _)
+          (RationalGaussianEmbedding.scalar_recode_represents f _ _ (fraction_represents two D hD))))
     apply ZT.derive
     have eqn := natEq paid
     simp only [ZT.toZ_add, ZT.toZ_mul, ZT.toZ_ofNat]
@@ -153,23 +141,19 @@ private theorem envelope_sum (f : PTm 2) (M x D : PTm n) :
   have offsets : Γ ⊢[PRAAx] sum repeated M (pairT x D) ≐ sum constantBody M (allowance D) := by
     apply GaussianRationalFiniteSum.sum_congr_bounded
     ipra_enter [_hi] using [repeated, subst_allowance]
-    let Δ := lt (var 0) (Syn.shift M) :: Γ.map Fm.shift
-    have read := congrInst2 (Γ := Δ) (allowance (var 0)) (snd_pair (Syn.shift x) (Syn.shift D)) (.eqRefl (var 0))
-    simpa [repeated, constantBody, inst2, subst_allowance, Syn.shift, Δ] using read
+    simpa [repeated, constantBody, inst2, subst_allowance, Syn.shift] using
+      congrInst2 (Γ := lt (var 0) (Syn.shift M) :: Γ.map Fm.shift) (allowance (var 0))
+        (snd_pair (Syn.shift x) (Syn.shift D)) (.eqRefl (var 0))
   exact (GaussianRationalFiniteSum.sum_add (sampleBody f) repeated M (pairT x D)).eqTrans
     (qadd_congr samples (offsets.eqTrans (constant_sum (allowance D) M)))
 
 private theorem allowance_bound (M D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
     Γ ⊢[PRAAx] bounded (natScale M (allowance D)) (two*M) D := by
-  have value := natScale_represents M _ _ D hD
-    (RationalGaussianEmbedding.embed_from_representation _ _ D (fraction_represents two D hD))
-  apply (bounded_iff _ _ _ _ _ hD hD value).iffMpr
-  have read : Γ ⊢[PRAAx] normSq (ComplexLogarithmRemainder.scale M (native (ZT.ofNat two))) ≐
-      (two*M)*(two*M) := by
-    refine (ComplexLogarithmRemainder.normSq_scale _ _).eqTrans ?_
-    apply deriveNat
-    simp only [native, Q.mk_mul, map_mul, normSq_code, ZT.toZ_ofNat, Q.mk_zero, map_zero]
-    ring
+  apply (bounded_iff _ _ _ _ _ hD hD
+    (natScale_represents M _ _ D hD (RationalGaussianEmbedding.embed_from_representation _ _ D (fraction_represents two D hD)))).iffMpr
+  have read : Γ ⊢[PRAAx] normSq (ComplexLogarithmRemainder.scale M (native (ZT.ofNat two))) ≐ (two*M)*(two*M) :=
+    (ComplexLogarithmRemainder.normSq_scale _ _).eqTrans (deriveNat (by
+      simp only [native, Q.mk_mul, map_mul, normSq_code, ZT.toZ_ofNat, Q.mk_zero, map_zero]; ring))
   exact le_congr ((congrMul (.eqRefl _) read).eqTrans (by ipra_ring)).eqSymm (.eqRefl _) (le_refl _)
 
 /-- The envelope adds exactly 2M/D to the original prefix budget. -/

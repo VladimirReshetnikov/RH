@@ -46,22 +46,20 @@ private theorem quarter_positive (p : PTm n) : Γ ⊢[PRAAx] le one (quarterDeno
 
 private theorem doubled_represents (p x : PTm n) :
     Γ ⊢[PRAAx] represents (ap2 twiceF p (twiceData x))
-      (scale (two*quarterNumerator (exponent two p)) imaginaryCode) (quarterDenominator (exponent two p)) := by
-  let t := exponent two p
-  have q := quarter_represents (Γ := Γ) t x
-  have h := qadd_represents _ _ _ _ _ (quarter_positive t) q q
-  exact represents_congr (add_sample quarterF quarterF x x p).eqSymm
-    (GaussianRootAlgebra.equal_trans (scale_add _ _) (same_scale (by ipra_ring))) (.eqRefl _) h
+      (scale (two*quarterNumerator (exponent two p)) imaginaryCode) (quarterDenominator (exponent two p)) :=
+  let q := quarter_represents (Γ := Γ) (exponent two p) x
+  represents_congr (add_sample quarterF quarterF x x p).eqSymm
+    (GaussianRootAlgebra.equal_trans (scale_add _ _) (same_scale (by ipra_ring))) (.eqRefl _)
+    (qadd_represents _ _ _ _ _ (quarter_positive (exponent two p)) q q)
 
 theorem full_turn_represents (p x : PTm n) :
     Γ ⊢[PRAAx] represents (ap2 fullTurnF p (fullTurnData x))
       (scale (num 4*quarterNumerator (exponent two (exponent two p))) imaginaryCode)
-      (quarterDenominator (exponent two (exponent two p))) := by
-  let t := exponent two (exponent two p)
-  have q := doubled_represents (Γ := Γ) (exponent two p) x
-  have h := qadd_represents _ _ _ _ _ (quarter_positive t) q q
-  exact represents_congr (add_sample twiceF twiceF (twiceData x) (twiceData x) p).eqSymm
-    (GaussianRootAlgebra.equal_trans (scale_add _ _) (same_scale (by ipra_ring))) (.eqRefl _) h
+      (quarterDenominator (exponent two (exponent two p))) :=
+  let q := doubled_represents (Γ := Γ) (exponent two p) x
+  represents_congr (add_sample twiceF twiceF (twiceData x) (twiceData x) p).eqSymm
+    (GaussianRootAlgebra.equal_trans (scale_add _ _) (same_scale (by ipra_ring))) (.eqRefl _)
+    (qadd_represents _ _ _ _ _ (quarter_positive (exponent two (exponent two p))) q q)
 
 theorem axis_at (p r m x : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
     Γ ⊢[PRAAx] fstT (ap2 angleF p (angleData r m x)) ≐ scalarZero := by
@@ -69,25 +67,21 @@ theorem axis_at (p r m x : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
   let w := exponent two (exponent two t)
   let E := quarterDenominator w
   let B := num 4*quarterNumerator w
-  let a := ap2 angleF p (angleData r m x)
   let g := scale (r*B) imaginaryCode
   have hE := quarter_positive (Γ := Γ) w
-  have hD := positive_product _ _ hm hE
-  have b := full_turn_represents (Γ := Γ) t x
   have e : Γ ⊢[PRAAx] equal (mul (scale r oneCode) (scale B imaginaryCode)) g :=
     GaussianRootAlgebra.equal_trans (natural_product_value r (scale B imaginaryCode))
       (by dsimp only [g]; apply equal_of_values <;> simp only [re_scale,im_scale] <;> (try ipra_simps) <;> ring)
-  have rprod := qmul_represents (coefficient r m) _ _ _ m E hm hE (ofGaussian_represents _ _ hm) b
-  have hr : Γ ⊢[PRAAx] represents a g (m*E) := represents_congr (angle_at p r m x).eqSymm e (.eqRefl _) rprod
-  have hc := canonical_congr (angle_at (Γ := Γ) p r m x) (qmul_canonical _ _)
+  have hr := represents_congr (angle_at p r m x).eqSymm e (.eqRefl _)
+    (qmul_represents (coefficient r m) _ _ _ m E hm hE (ofGaussian_represents _ _ hm) (full_turn_represents t x))
   have zr : Γ ⊢[PRAAx] ZT.eq (re g) (ZT.ofNat zero) := by
-    apply ZT.derive
-    simp [g,re_scale,imaginaryCode,eval_re_code,ZT.toZ_ofNat,Q.mk_zero,map_zero]
-  apply RationalFiniteSum.canonical_equal _ _ _ _ _ one hc.andE₂.andE₁
+    apply ZT.derive; simp [g,re_scale,imaginaryCode,eval_re_code,ZT.toZ_ofNat,Q.mk_zero,map_zero]
+  apply RationalFiniteSum.canonical_equal _ _ _ _ _ one
+    (canonical_congr (angle_at p r m x) (qmul_canonical _ _)).andE₂.andE₁
     (RationalNormalForm.normalize_well_formed _ _ (le_refl one))
-    (scalar_congr (.eqRefl _) zr (.eqRefl _) hr.andE₁) (scalar_zero_represents one) hD (le_refl one)
-  apply ZT.derive
-  simp [ZT.toZ_mul,ZT.toZ_ofNat,Q.mk_zero,map_zero]
+    (scalar_congr (.eqRefl _) zr (.eqRefl _) hr.andE₁) (scalar_zero_represents one)
+    (positive_product _ _ hm hE) (le_refl one)
+  apply ZT.derive; simp [ZT.toZ_mul,ZT.toZ_ofNat,Q.mk_zero,map_zero]
 
 theorem imaginary_samples (r m x : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
     Γ ⊢[PRAAx] imaginarySamples angleF (angleData r m x) := by

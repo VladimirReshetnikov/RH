@@ -49,29 +49,23 @@ private theorem width_sum_compensated (V A N : PTm n) (hA : Γ ⊢[PRAAx] le one
   ipra_qfind_at N with (add (widthSum (Syn.shift V) (Syn.shift A) (var 0))
     (fraction (Syn.shift V) (Syn.shift A+var 0)) ≐ fraction (Syn.shift V) (Syn.shift A))
     (by trivial) [subst_widthSum, subst_fraction, subst_add]
-  · have zeroWidth := (RationalFiniteSum.sum_zero (Γ := Γ) widthBody (pairT A V)).eqTrans scalar_zero_code.eqSymm
-    exact (add_congr zeroWidth (fraction_congr (.eqRefl _) (add_zero A))).eqTrans
+  · exact (add_congr ((RationalFiniteSum.sum_zero widthBody (pairT A V)).eqTrans scalar_zero_code.eqSymm)
+      (fraction_congr (.eqRefl _) (add_zero A))).eqTrans
       (scalar_zero_add (fraction V A) (normalize_well_formed _ _ hA))
   · ipra_step [ih] with [hA] using [subst_widthSum, subst_fraction, subst_add]
     let a := Syn.shift A
     let v := Syn.shift V
     let i : PTm (n+1) := var 0
-    let Δ := (add (widthSum v a i) (fraction v (a+i)) ≐ fraction v a) :: Γ.map Fm.shift
-    have ha := le_trans hA (le_add_right a i)
-    have step := (RationalFiniteSum.sum_succ (Γ := Δ) widthBody i (pairT a v)).eqTrans
-      (add_congr (.eqRefl _) (width_at v a i))
-    have lower := fraction_congr (.eqRefl v) (add_succ (Γ := Δ) a i)
-    have grouped := add_associative (Γ := Δ) (widthSum v a i) (imageWidth v (a+i) (succ (a+i))) (fraction v (succ (a+i)))
-    have cell := width_recombines v (a+i) (succ (a+i)) ha (le_succ_self _)
-    exact (add_congr step lower).eqTrans (grouped.eqTrans ((add_congr (.eqRefl _) cell).eqTrans ih))
+    exact (add_congr ((RationalFiniteSum.sum_succ widthBody i (pairT a v)).eqTrans
+        (add_congr (.eqRefl _) (width_at v a i))) (fraction_congr (.eqRefl v) (add_succ a i))).eqTrans
+      ((add_associative (widthSum v a i) (imageWidth v (a+i) (succ (a+i))) (fraction v (succ (a+i)))).eqTrans
+        ((add_congr (.eqRefl _) (width_recombines v (a+i) (succ (a+i)) (le_trans hA (le_add_right a i)) (le_succ_self _))).eqTrans ih))
 
 /-- The sum of these literal finite reciprocal cell widths is the
 width of the whole reversed interval, including the empty partition. -/
 theorem width_sum_exact (V A N : PTm n) (hA : Γ ⊢[PRAAx] le one A) :
-    Γ ⊢[PRAAx] widthSum V A N ≐ imageWidth V A (A+N) := by
-  let terminal := fraction V (A+N)
-  have positive := sum_well_formed (Γ := Γ) widthBody N (pairT A V)
-  exact (add_negative_cancel (widthSum V A N) terminal positive).eqSymm.eqTrans
+    Γ ⊢[PRAAx] widthSum V A N ≐ imageWidth V A (A+N) :=
+  (add_negative_cancel (widthSum V A N) (fraction V (A+N)) (sum_well_formed widthBody N (pairT A V))).eqSymm.eqTrans
     ((add_congr (width_sum_compensated V A N hA) (.eqRefl _)).eqTrans
       (image_width_read V A (A+N) hA (le_add_right A N)))
 

@@ -31,19 +31,19 @@ private theorem normalized_square_represents (S M : PTm n) (hM : Γ ⊢[PRAAx] l
     let E := rawDen S
     Γ ⊢[PRAAx] represents (normalizedSquare S M) (ZT.ofNat (normSq (rawGaussian S))) (M*(E*E)) := by
   intro E
-  have norm := qnormSq_represents (Γ := Γ) S (rawGaussian S) E (raw_den_positive S) (raw_represents S)
-  apply scalar_congr (.eqRefl _) ?_ (.eqRefl _) (represents_multiply _ _ _ _ _ _ (fraction_represents one M hM) norm)
+  apply scalar_congr (.eqRefl _) ?_ (.eqRefl _)
+    (represents_multiply _ _ _ _ _ _ (fraction_represents one M hM)
+      (qnormSq_represents S (rawGaussian S) E (raw_den_positive S) (raw_represents S)))
   apply ZT.derive
   simp only [ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_one, map_one, _root_.one_mul]
 
 /-- The finite kernel contributes a nonnegative scalar weight at each point. -/
 theorem normalized_square_nonnegative (S M : PTm n) (hM : Γ ⊢[PRAAx] le one M) :
-    Γ ⊢[PRAAx] rationalLE (fraction zero one) (normalizedSquare S M) := by
-  let E := rawDen S
-  have hE := raw_den_positive (Γ := Γ) S
-  have hME := positive_product (Γ := Γ) M (E*E) hM (positive_product _ _ hE hE)
-  exact comparison_of_cleared _ _ _ _ _ _ (le_refl one) hME (fraction_represents zero one (le_refl one))
-    (normalized_square_represents S M hM) (le_congr (mul_zero _).eqSymm (Common.mul_one_right _).eqSymm (zero_le _))
+    Γ ⊢[PRAAx] rationalLE (fraction zero one) (normalizedSquare S M) :=
+  let hE := raw_den_positive (Γ := Γ) S
+  comparison_of_cleared _ _ _ _ _ _ (le_refl one) (positive_product M _ hM (positive_product _ _ hE hE))
+    (fraction_represents zero one (le_refl one)) (normalized_square_represents S M hM)
+    (le_congr (mul_zero _).eqSymm (Common.mul_one_right _).eqSymm (zero_le _))
 
 theorem kernel_nonnegative (z M : PTm n) (hM : Γ ⊢[PRAAx] le one M) :
     Γ ⊢[PRAAx] rationalLE (fraction zero one) (kernel z M) :=
@@ -52,16 +52,13 @@ theorem kernel_nonnegative (z M : PTm n) (hM : Γ ⊢[PRAAx] le one M) :
 /-- Normalize the squared norm of an actual finite observation. -/
 theorem normalized_square_bound (S M A D : PTm n) (hM : Γ ⊢[PRAAx] le one M)
     (hD : Γ ⊢[PRAAx] le one D) (size : Γ ⊢[PRAAx] bounded S A D) :
-    Γ ⊢[PRAAx] rationalLE (normalizedSquare S M) (fraction (A*A) (M*(D*D))) := by
-  let E := rawDen S
-  let a := rawGaussian S
-  have hE := raw_den_positive (Γ := Γ) S
-  have hME := positive_product (Γ := Γ) M (E*E) hM (positive_product _ _ hE hE)
-  have hMD := positive_product (Γ := Γ) M (D*D) hM (positive_product _ _ hD hD)
-  have clear := bounded_to_cleared S a E A D hE hD (raw_represents S) size
-  have scaled := mul_le_mul_right M clear
-  exact comparison_of_cleared _ _ _ _ _ _ hME hMD (normalized_square_represents S M hM) (fraction_represents _ _ hMD)
-    (le_congr (by ipra_ring) (by ipra_ring) scaled)
+    Γ ⊢[PRAAx] rationalLE (normalizedSquare S M) (fraction (A*A) (M*(D*D))) :=
+  let hE := raw_den_positive (Γ := Γ) S
+  let hMD := positive_product (Γ := Γ) M (D*D) hM (positive_product _ _ hD hD)
+  comparison_of_cleared _ _ _ _ _ _ (positive_product M _ hM (positive_product _ _ hE hE)) hMD
+    (normalized_square_represents S M hM) (fraction_represents _ _ hMD)
+    (le_congr (by ipra_ring) (by ipra_ring)
+      (mul_le_mul_right M (bounded_to_cleared S (rawGaussian S) (rawDen S) A D hE hD (raw_represents S) size)))
 
 /-- A one-step separation and a bounded wrap defect give the actual
 Fejér weight an explicit inverse-length bound. -/
