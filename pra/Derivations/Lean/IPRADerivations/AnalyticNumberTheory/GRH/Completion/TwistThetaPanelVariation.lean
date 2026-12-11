@@ -75,7 +75,7 @@ private theorem uniform_sample_variation (a N U W V j x p q : PTm n)
   exact distance_congr read (.eqRefl _) (.eqRefl _) (.eqRefl _)
     (distance_radius_mono_same (denominator_positive p q _ hD) charge original)
 
-private theorem prime_sample_at (f : PTm 2) (i r U V j p x z : PTm n) :
+theorem prime_sample_at (f : PTm 2) (i r U V j p x z : PTm n) :
     Γ ⊢[PRAAx] inst2 (primeThetaBody (originalBody f)) i (pairT r (originalData U V j p x z)) ≐
       qmul (qmul (primeCharacter r (succ i)) (inst2 f i x)) (sample (succ i*U) V j z p) := by
   let a := inst2 f i x
