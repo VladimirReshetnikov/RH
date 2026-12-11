@@ -27,7 +27,7 @@ open TwistThetaFixedMargin (marginAtWidth subst_marginAtWidth)
 open TwistThetaGammaStripChart (factorHeight)
 open TwistThetaOrdinaryBoundaryClosure (subst_selectorData)
 open TwistThetaOrdinaryLeftPrefix (cofinalCompactRows subst_cofinalCompactRows subst_precision subst_normClock)
-open TwistThetaOrdinaryReportGrid (points entry_at subst_points)
+open TwistThetaOrdinaryReportGrid (points entry_at at_vertex verticalSpan subst_points)
 open TwistThetaOrdinaryReportRow (passing_cofinal_row_at_vertex)
 open TwistThetaOrdinaryReportSchedule (tableStage subst_tableStage subst_factorCap subst_factorHeight
   report_mesh_gain report_mesh_bounds)
@@ -146,6 +146,21 @@ theorem passing_report_net
     clock₀ off hp hY stage hH gain left paid) hS right ordinate
   ipra_transport rows with [point.eqSymm] using [subst_passRows]
 
+/-- Read the stored table certificate at any actual vertex of the report grid. -/
+theorem pass_rows_at_vertex (P J ks S H first M x y : PTm n)
+    (left : Γ ⊢[PRAAx] le first x) (right : Γ ⊢[PRAAx] le x (num 4*S))
+    (height : Γ ⊢[PRAAx] le y (verticalSpan S H))
+    (passes : Γ ⊢[PRAAx] passNet one P J ks (points J S H first) M) :
+    Γ ⊢[PRAAx] passRows one P J ks (centeredVertex J S H x y) M := by
+  let u := LeanProofs.IPRA.Analysis.RectangularGridIndex.index (TwistThetaOrdinaryReportGrid.horizontalSpan S first)
+    (monus x first) y
+  ipra_rcases at_vertex J S H first x y left right height as ⟨live, exactPoint⟩
+  ipra_specialize passes at u as rows with [live]
+    using [passNet, subst_passRows, LeanProofs.IPRA.Foundations.MasterCertificate.subst_entry,
+      LeanProofs.IPRA.Foundations.SequenceComposition.subst_length]
+  ipra_transport rows with [exactPoint] using [subst_passRows]
+
 #print axioms passing_report_net
+#print axioms pass_rows_at_vertex
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaOrdinaryReportNet
