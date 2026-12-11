@@ -42,7 +42,8 @@ ipra_subst frequencyNumerator [two, piNumerator, GaussianGammaHalfPiName.meshAt,
   GaussianGammaHalfPiName.orderAt, GaussianGammaHalfPiName.orderIndex, GaussianGammaHalfPiName.clearing, WallisFinite.Dm,
   BaselQuadrature.Q]
 
-private theorem sample_distance (negative : Bool) (q h c d P j K x R i : PTm n)
+/-- Retime a single frozen phase observation to the cofinal Fourier grid. -/
+theorem sample_distance (negative : Bool) (q h c d P j K x R i : PTm n)
     (hP : Γ ⊢[PRAAx] le one P) (hd : Γ ⊢[PRAAx] le one d) (hi : Γ ⊢[PRAAx] le i (P*K))
     (cap : Γ ⊢[PRAAx] le (frequencyNumerator h j*K) (R*piDenominator h)) :
     Γ ⊢[PRAAx] distanceBounded (sampleAt negative q h c d P j K x i)
@@ -65,7 +66,8 @@ private theorem sample_distance (negative : Bool) (q h c d P j K x R i : PTm n)
       with [.eqRefl q, .eqRefl R, read, by ipra_ring] using [phase]
   exact distance_congr (.eqRefl _) (qmul_congr (.eqRefl _) readPhase) (by ipra_ring) (.eqRefl _) raw
 
-private theorem sample_endpoint_bound (negative : Bool) (q h c d P j K x R i : PTm n)
+/-- The frozen phase observation has a uniform compact norm bound. -/
+theorem sample_endpoint_bound (negative : Bool) (q h c d P j K x R i : PTm n)
     (hP : Γ ⊢[PRAAx] le one P) (hd : Γ ⊢[PRAAx] le one d) (hR : Γ ⊢[PRAAx] le one R)
     (hi : Γ ⊢[PRAAx] le i (P*K)) (cap : Γ ⊢[PRAAx] le (frequencyNumerator h j*K) (R*piDenominator h)) :
     Γ ⊢[PRAAx] bounded (sampleAt negative q h c d P j K x i) (num 10) one := by
