@@ -127,6 +127,53 @@ theorem original_integrand_on_detector_panel (f : PTm 2) (N T K panel prime A B 
 /-- The detector cutoff and the panel modulus share the same budget:
 `3/J` for the finite panel variation and `1/J` for any appended
 coefficient length, where `J=16384*T`. -/
+theorem original_longer_theta_on_detector_panel (f : PTm 2) (L T K panel prime A B j p q x z : PTm n)
+    (hT : Γ ⊢[PRAAx] le one T) (hK : Γ ⊢[PRAAx] le one K)
+    (hB : Γ ⊢[PRAAx] le one B) (inside : Γ ⊢[PRAAx] lt panel (panelCount K T))
+    (left : Γ ⊢[PRAAx] le ((K+panel)*B) (A*(T*K)))
+    (right : Γ ⊢[PRAAx] le (A*(T*K)) (succ (K+panel)*B))
+    (meshPaid : Γ ⊢[PRAAx] le (panelMesh (coefficientCutoff T) T z) K) (hj : Γ ⊢[PRAAx] le j one)
+    (clockP : Γ ⊢[PRAAx] le (panelPrecision (coefficientCutoff T) T) p)
+    (clockQ : Γ ⊢[PRAAx] le (panelPrecision (coefficientCutoff T) T) q)
+    (coef : Γ ⊢[PRAAx] unitAmplitudes f (coefficientCutoff T+L) x)
+    : let U := K+panel
+    let V := T*K
+    let N := coefficientCutoff T
+    Γ ⊢[PRAAx] le one A ⋏ (le B (T*A) ⋏
+      distanceBounded (thetaSum f (N+L) (succ prime) A B j p x z) (thetaSum f N (succ prime) U V j q x z)
+        one (rootScale T)) := by
+  intro U V
+  let N := coefficientCutoff T
+  let H := rootScale T
+  let J := num 4*H
+  let old := thetaSum f N (succ prime) U V j q x z
+  let short := thetaSum f N (succ prime) A B j p x z
+  let upper := thetaSum f (N+L) (succ prime) A B j p x z
+  have hV : Γ ⊢[PRAAx] le one V := by ipra_pos with [hT, hK] using [V]
+  have hH : Γ ⊢[PRAAx] le one H := by ipra_pos with [hT] using [H, rootScale]
+  have hN : Γ ⊢[PRAAx] le one N := by ipra_pos with [hT] using [N, coefficientCutoff]
+  have hJ : Γ ⊢[PRAAx] le one J := by ipra_pos with [hH] using [J]
+  have finite : Γ ⊢[PRAAx] unitAmplitudes f N x := by
+    unfold unitAmplitudes
+    ipra_enter [hi] with [coef] using [subst_unitAmplitudes]
+    exact amplitude_at f (Syn.shift N+Syn.shift L) (Syn.shift x) (var 0) coef
+      (lt_of_lt_of_le hi (le_add_right (Syn.shift N) (Syn.shift L)))
+  ipra_rcases (original_theta_on_detector_panel f N T K panel prime A B j p q x z hN hT hK hB inside
+    left right meshPaid hj clockP clockQ finite) as ⟨hA, fineScale, near⟩
+  have exactCost : Γ ⊢[PRAAx] (T*T)*J ≐ one*N := by
+    dsimp only [J, H, N, rootScale, coefficientCutoff]
+    ipra_ring
+  have tail := distance_radius_mono upper short (T*T) N one J hN hJ
+    (le_congr (.eqRefl _) exactCost (le_refl _))
+    (cutoff_distance_at_scale f N L (succ prime) A B T j p x z hN hB fineScale hj coef)
+  have nearby := distance_triangle_same upper short old one (num 3) J hJ tail near
+  have paid : Γ ⊢[PRAAx] le ((one+num 3)*H) (one*J) := by
+    dsimp only [J]
+    ipra_le!
+  exact .andI hA (.andI fineScale (distance_radius_mono _ _ _ _ _ _ hJ hH paid nearby))
+
+/-- The literal left detector sample also controls the reciprocal-time
+norm of every longer coefficient prefix. -/
 theorem original_longer_integrand_on_detector_panel (f : PTm 2) (L T K panel prime A B j p q x z r : PTm n)
     (hT : Γ ⊢[PRAAx] le one T) (hK : Γ ⊢[PRAAx] le one K)
     (hB : Γ ⊢[PRAAx] le one B) (inside : Γ ⊢[PRAAx] lt panel (panelCount K T))
@@ -146,35 +193,18 @@ theorem original_longer_integrand_on_detector_panel (f : PTm 2) (L T K panel pri
   intro U V
   let N := coefficientCutoff T
   let H := rootScale T
-  let J := num 4*H
-  let old := thetaSum f N (succ prime) U V j q x z
-  let short := thetaSum f N (succ prime) A B j p x z
   let upper := thetaSum f (N+L) (succ prime) A B j p x z
   let fixed := multiply (lowerSample f N prime U V j q x z H) (fraction V U)
   have hU : Γ ⊢[PRAAx] le one U := by ipra_pos with [hK] using [U]
   have hV : Γ ⊢[PRAAx] le one V := by ipra_pos with [hT, hK] using [V]
   have hH : Γ ⊢[PRAAx] le one H := by ipra_pos with [hT] using [H, rootScale]
-  have hN : Γ ⊢[PRAAx] le one N := by ipra_pos with [hT] using [N, coefficientCutoff]
-  have hJ : Γ ⊢[PRAAx] le one J := by ipra_pos with [hH] using [J]
-  have finite : Γ ⊢[PRAAx] unitAmplitudes f N x := by
-    unfold unitAmplitudes
-    ipra_enter [hi] with [coef] using [subst_unitAmplitudes]
-    exact amplitude_at f (Syn.shift N+Syn.shift L) (Syn.shift x) (var 0) coef
-      (lt_of_lt_of_le hi (le_add_right (Syn.shift N) (Syn.shift L)))
-  ipra_rcases (original_theta_on_detector_panel f N T K panel prime A B j p q x z hN hT hK hB inside
-    left right meshPaid hj clockP clockQ finite) as ⟨hA, fineScale, near⟩
-  have exactCost : Γ ⊢[PRAAx] (T*T)*J ≐ one*N := by
-    dsimp only [J, H, N, rootScale, coefficientCutoff]
-    ipra_ring
-  have tail := distance_radius_mono upper short (T*T) N one J hN hJ
-    (le_congr (.eqRefl _) exactCost (le_refl _))
-    (cutoff_distance_at_scale f N L (succ prime) A B T j p x z hN hB fineScale hj coef)
-  have nearby := distance_triangle_same upper short old one (num 3) J hJ tail near
+  ipra_rcases (original_longer_theta_on_detector_panel f L T K panel prime A B j p q x z hT hK hB inside
+    left right meshPaid hj clockP clockQ coef) as ⟨hA, _fineScale, near⟩
   have floor : Γ ⊢[PRAAx] le V (T*U) := mul_le_mul_left T (le_add_right K panel)
-  have bound := detector_integrand_upper f N prime U zero V T j q x z H upper (one+num 3) J r hV hT hH hJ
-    floor (sum_canonical _ _ _) nearby (transitive witness (integrand_time_order upper U V A B hU hA left))
-  have paid := fraction_order (one+num 3) J one H hJ hH (by ipra_le! using [J])
-  exact transitive bound (add_monotone fixed fixed _ _ (reflexive fixed) (integrand_error_paid T _ hT paid))
+  have bound := detector_integrand_upper f N prime U zero V T j q x z H upper one H r hV hT hH hH
+    floor (sum_canonical _ _ _) near (transitive witness (integrand_time_order upper U V A B hU hA left))
+  exact transitive bound (add_monotone fixed fixed _ _ (reflexive fixed)
+    (integrand_error_paid T _ hT (reflexive _)))
 
 #print axioms original_integrand_on_detector_panel
 #print axioms original_longer_integrand_on_detector_panel
