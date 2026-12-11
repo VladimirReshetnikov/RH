@@ -53,7 +53,7 @@ def denominatorSquare (h V : PTm n) : PTm n := denominator h V*denominator h V
 ipra_subst numeratorSquare [subst_numerator]
 ipra_subst denominatorSquare [subst_denominator]
 
-private theorem physical_coordinate (P i U V : PTm n)
+theorem physical_coordinate (P i U V : PTm n)
     (hP : Γ ⊢[PRAAx] le one P) (hV : Γ ⊢[PRAAx] le one V) :
     Γ ⊢[PRAAx] qmul (fraction (P*U) V) (fraction i P) ≐ radiusPoint (i*U) V := by
   have hVP := positive_product (Γ := Γ) V P hV hP
@@ -64,7 +64,7 @@ private theorem physical_coordinate (P i U V : PTm n)
     ((fraction_is_radius_point ((P*U)*i) (V*P) hVP).eqSymm.eqTrans
       (eq.eqTrans (fraction_is_radius_point (i*U) V hV))))
 
-private theorem physical_gaussian (p h P i U V : PTm n)
+theorem physical_gaussian (p h P i U V : PTm n)
     (hP : Γ ⊢[PRAAx] le one P) (hV : Γ ⊢[PRAAx] le one V) :
     let a := numerator h (i*U)
     let b := denominator h V
@@ -193,6 +193,8 @@ theorem spatial_bilateral (p h q P K U V T x : PTm n)
   exact distance_congr read.eqSymm (.eqRefl _) (by unfold N; ipra_ring) (.eqRefl _)
     (qsum_distance_add_same (coefficient_units_positive p h q) half half)
 
+#print axioms physical_coordinate
+#print axioms physical_gaussian
 #print axioms spatial_bilateral
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaOrdinaryOddSpatialNamed
