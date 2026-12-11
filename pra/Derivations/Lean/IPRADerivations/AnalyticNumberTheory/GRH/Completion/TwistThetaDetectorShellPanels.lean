@@ -35,7 +35,7 @@ theorem offset_step (K T k g : PTm n) :
     Γ ⊢[PRAAx] offset K T k (succ g) ≐ offset K T k g+shellPanels K T k g :=
   eq_add_of_le (monus_mono (clipped_mono K T k g))
 
-private theorem numerator_at_offset (K T k g : PTm n) (hT : Γ ⊢[PRAAx] le one T) :
+theorem numerator_at_offset (K T k g : PTm n) (hT : Γ ⊢[PRAAx] le one T) :
     Γ ⊢[PRAAx] K+offset K T k g ≐ clippedStart K T k g := by
   let s := shellStart K k g
   let E := gridEnd K T
