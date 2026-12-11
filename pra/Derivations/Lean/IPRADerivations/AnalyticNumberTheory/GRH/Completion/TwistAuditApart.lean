@@ -73,17 +73,16 @@ theorem twist_block_apart (q d J k z B M Rn Dc e F o : PTm n)
     (gap : Γ ⊢[PRAAx] lt ((num 8*(Dc*charCap (q*d) J)*e*unit (succ k)+F)*B)
       (one*(unit (succ k)*F)))
     (row : Γ ⊢[PRAAx] twistRow q d J k z B M o) :
-    Γ ⊢[PRAAx] factorsApart (ownRoots (q*d) (entry (table q d) o) J k) z e F := by
+    Γ ⊢[PRAAx] factorsApart (ownRoots (q*d) (entry (table q d) o) J k) z e F :=
   have hqd : Γ ⊢[PRAAx] le one (q*d) := by
     ipra_pos [hq, LeanProofs.IPRA.AnalyticNumberTheory.Mobius.prime_two hd]
-  have hQ : Γ ⊢[PRAAx] q*d ≐ succ (pred (q*d)) := Common.pos_of_one_le hqd
-  have live : Γ ⊢[PRAAx] lt (entry (table q d) o) (count (q*d)) :=
-    (twist_table_live q d o hq hd hpar hc ho).andE₁
-  exact nonprincipal_apart (q*d) (entry (table q d) o) J k z Dc (charCap (q*d) J) one B e F hQ
-    live (RetainedHorizontalNonprincipalCenter.split_success (q*d) (entry (table q d) o) J k hqd
-      live hk)
+  let live := (twist_table_live q d o hq hd hpar hc ho).andE₁
+  nonprincipal_apart (q*d) (entry (table q d) o) J k z Dc (charCap (q*d) J) one B e F
+    (Common.pos_of_one_le hqd) live
+    (RetainedHorizontalNonprincipalCenter.split_success (q*d) (entry (table q d) o) J k hqd live hk)
     hzc hza hDc hF hB hhalf
-    (nonprincipal_centre_cap (q*d) (entry (table q d) o) J k z Rn Dc hQ live hDc hzn fit)
+    (nonprincipal_centre_cap (q*d) (entry (table q d) o) J k z Rn Dc (Common.pos_of_one_le hqd)
+      live hDc hzn fit)
     row.andE₁ gap
 
 /-- **The twisted roots are away from a point where the twisted tables have their rows.** -/
@@ -101,17 +100,14 @@ theorem twisted_apart_of_rows (q d J k z B M Rn Dc e F : PTm n)
     (rows : Γ ⊢[PRAAx] twistRows q d J k z B M) :
     Γ ⊢[PRAAx] factorsApart (twistedRoots q d J k) z e F := by
   have hc' : Γ ⊢[PRAAx] coprimeTo q d := hc
-  have blocks : Γ ⊢[PRAAx] blocksApart rootsF (table q d) (levelData (q*d) J k) (succ (count q))
-      z e F := by
-    unfold blocksApart
-    ipra_enter [ho] with [hq, hd, hpar, hc', hk, hzc, hza, hzn, fit, hDc, hF, hB, hhalf, gap,
-        rows]
-      using [AnalyticNumberTheory.Fermat.subst_prime, subst_coprimeTo, subst_unit, subst_anchor,
-        GeneratedExponentTables.subst_count, RetainedTaylorDegreeBudget.subst_innerNumerator]
-    exact apart_congr _ _ _ (twisted_block _ _ _ _ (var 0)).eqSymm
-      (twist_block_apart _ _ _ _ _ _ _ _ _ _ _ (var 0) hq hd hpar hc' hk ho hzc hza hzn fit hDc
-        hF hB hhalf gap (twist_row_at _ _ _ _ _ _ _ (var 0) rows ho))
-  exact fold_apart rootsF (table q d) (levelData (q*d) J k) (succ (count q)) z e F blocks
+  refine fold_apart rootsF (table q d) (levelData (q*d) J k) (succ (count q)) z e F ?_
+  unfold blocksApart
+  ipra_enter [ho] with [hq, hd, hpar, hc', hk, hzc, hza, hzn, fit, hDc, hF, hB, hhalf, gap, rows]
+    using [AnalyticNumberTheory.Fermat.subst_prime, subst_coprimeTo, subst_unit, subst_anchor,
+      GeneratedExponentTables.subst_count, RetainedTaylorDegreeBudget.subst_innerNumerator]
+  exact apart_congr _ _ _ (twisted_block _ _ _ _ (var 0)).eqSymm
+    (twist_block_apart _ _ _ _ _ _ _ _ _ _ _ (var 0) hq hd hpar hc' hk ho hzc hza hzn fit hDc
+      hF hB hhalf gap (twist_row_at _ _ _ _ _ _ _ (var 0) rows ho))
 
 #print axioms twist_block_apart
 #print axioms twisted_apart_of_rows

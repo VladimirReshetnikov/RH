@@ -98,29 +98,22 @@ theorem two_pow_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) : Γ ⊢[PRAAx] 
 /-- `50·2^(2g) ≤ (2^(g+(t+50)))²`. -/
 theorem fifty_le (g t : PTm n) :
     Γ ⊢[PRAAx] le (num 50*pw two (two*g))
-      (pw two (g+(t+num 50))*pw two (g+(t+num 50))) := by
-  have e2 : Γ ⊢[PRAAx] two*g+succ (two*t+num 99) ≐ (g+(t+num 50))+(g+(t+num 50)) := by
-    ipra_ring
-  have h50 : Γ ⊢[PRAAx] le (num 50) (pw two (succ (two*t+num 99))) :=
-    le_trans (by ipra_le!) (RationalClosure.succ_le_two_pow (succ (two*t+num 99)))
-  have eWW : Γ ⊢[PRAAx] pw two (succ (two*t+num 99))*pw two (two*g) ≐
-      pw two (g+(t+num 50))*pw two (g+(t+num 50)) :=
-    (mul_comm _ _).eqTrans ((pw_add two (two*g) (succ (two*t+num 99))).eqSymm.eqTrans
-      ((two_pow_congr e2).eqTrans (pw_add two (g+(t+num 50)) (g+(t+num 50)))))
-  exact le_congr (.eqRefl _) eWW (mul_le_mul_right (pw two (two*g)) h50)
+      (pw two (g+(t+num 50))*pw two (g+(t+num 50))) :=
+  le_congr (.eqRefl _)
+    ((mul_comm _ _).eqTrans ((pw_add two (two*g) (succ (two*t+num 99))).eqSymm.eqTrans
+      ((two_pow_congr (by ipra_ring)).eqTrans (pw_add two (g+(t+num 50)) (g+(t+num 50))))))
+    (mul_le_mul_right (pw two (two*g))
+      (le_trans (by ipra_le!) (RationalClosure.succ_le_two_pow (succ (two*t+num 99)))))
 
 /-! ### The strict comparison of the schedule -/
 
 /-- **`12·C_k·q²·k·(q + ℓ) < 2^ℓ`** for the schedule of the report. -/
 theorem dominance (q k h : PTm n) :
-    Γ ⊢[PRAAx] lt (slack q k*(q+widthExponent q k h)) (width q k h) := by
-  have e : Γ ⊢[PRAAx] widthExponent q k h ≐
-      slack q k+succ (slack q k+(q*q*(q*q)+q+gammaExponent h+num 49)) := by
-    unfold widthExponent; ipra_ring
-  have hx : Γ ⊢[PRAAx] le (q+widthExponent q k h)
-      (two*succ (slack q k+(q*q*(q*q)+q+gammaExponent h+num 49))) := by
-    unfold widthExponent; ipra_le!
-  exact lt_congr (.eqRefl _) (two_pow_congr e).eqSymm (prod_lt_pow (slack q k) _ _ hx)
+    Γ ⊢[PRAAx] lt (slack q k*(q+widthExponent q k h)) (width q k h) :=
+  lt_congr (.eqRefl _)
+    (two_pow_congr (by unfold widthExponent; ipra_ring)).eqSymm
+    (prod_lt_pow (slack q k) _ (slack q k+(q*q*(q*q)+q+gammaExponent h+num 49))
+      (by unfold widthExponent; ipra_le!))
 
 /-! ### The counting step -/
 
@@ -134,16 +127,9 @@ theorem count_gap (q k C ℓ W D P Z : PTm n) (hD : Γ ⊢[PRAAx] le one D)
     Γ ⊢[PRAAx] lt Z P := by
   refine .orE (lt_or_le Z P) Prf.hyp0 ?_
   have hPZ : (le P Z :: Γ) ⊢[PRAAx] le P Z := Prf.hyp0
-  have b1 : (le P Z :: Γ) ⊢[PRAAx] le (W*P) (num 3*q*C*D) :=
-    le_trans (mul_le_mul_left W hPZ) marked.wk
-  have b2 : (le P Z :: Γ) ⊢[PRAAx] le (W*D) (W*(num 4*q*k*(q+ℓ)*P)) :=
-    mul_le_mul_left W supply.wk
-  have b3 : (le P Z :: Γ) ⊢[PRAAx]
-      le (num 4*q*k*(q+ℓ)*(W*P)) (num 4*q*k*(q+ℓ)*(num 3*q*C*D)) :=
-    mul_le_mul_left (num 4*q*k*(q+ℓ)) b1
-  have b4 : (le P Z :: Γ) ⊢[PRAAx] le (W*D) (num 12*C*(q*q)*k*(q+ℓ)*D) :=
-    le_trans b2 (le_congr (by ipra_ring) (by ipra_ring) b3)
-  exact le_lt_absurd _ b4 (Order.mul_lt_mul_right hD.wk dom.wk)
+  exact le_lt_absurd _ (show _ ⊢[PRAAx] le (W*D) (num 12*C*(q*q)*k*(q+ℓ)*D) from by
+    ipra_le 𝔞 W * sl supply.wk + 4 * 𝔞 q * 𝔞 k * (𝔞 q + 𝔞 ℓ) * (sl marked.wk + 𝔞 W * sl hPZ))
+    (Order.mul_lt_mul_right hD.wk dom.wk)
 
 /-- **The counting step at the schedule of the report**: the strict comparison is `dominance`. -/
 theorem schedule_gap (q k h D P Z : PTm n) (hD : Γ ⊢[PRAAx] le one D)
@@ -157,29 +143,18 @@ theorem schedule_gap (q k h D P Z : PTm n) (hD : Γ ⊢[PRAAx] le one D)
 
 /-- **`50·2^(2g) ≤ R`**: the detector threshold is below the square of the Gamma floor. -/
 theorem detector_guard (q k h : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
-    Γ ⊢[PRAAx] le (num 50*pw two (two*gammaExponent h)) (detectorBound q k h) := by
-  have eℓ : Γ ⊢[PRAAx] gammaExponent h+((q*q*(q*q)+q+two*slack q k)+num 50) ≐
-      widthExponent q k h := by
-    unfold widthExponent; ipra_ring
-  have eW : Γ ⊢[PRAAx]
-      pw two (gammaExponent h+((q*q*(q*q)+q+two*slack q k)+num 50))*
-        pw two (gammaExponent h+((q*q*(q*q)+q+two*slack q k)+num 50)) ≐
-      width q k h*width q k h :=
-    congrMul (two_pow_congr eℓ) (two_pow_congr eℓ)
-  have first : Γ ⊢[PRAAx] le (num 50*pw two (two*gammaExponent h)) (width q k h*width q k h) :=
-    le_congr (.eqRefl _) eW (fifty_le (gammaExponent h) (q*q*(q*q)+q+two*slack q k))
-  have hW : Γ ⊢[PRAAx] le (one*width q k h) (q*width q k h) :=
-    mul_le_mul_right (width q k h) hq
-  have second : Γ ⊢[PRAAx] le (width q k h*width q k h) (q*width q k h*(q*width q k h)) :=
-    le_congr (by ipra_ring) (.eqRefl _) (Common.mul_le_mul hW hW)
-  exact le_trans first second
+    Γ ⊢[PRAAx] le (num 50*pw two (two*gammaExponent h)) (detectorBound q k h) :=
+  let eW := two_pow_congr (a := gammaExponent h+((q*q*(q*q)+q+two*slack q k)+num 50))
+    (b := widthExponent q k h) (by unfold widthExponent; ipra_ring)
+  le_trans
+    (le_congr (.eqRefl _) (congrMul eW eW)
+      (fifty_le (gammaExponent h) (q*q*(q*q)+q+two*slack q k)))
+    (by unfold detectorBound; change Γ ⊢[PRAAx] le (width q k h*width q k h) _; ipra_le 𝔞 (width q k h) * 𝔞 (width q k h) * (sl hq * (𝔞 q + 1)))
 
 /-- **`2^(q⁴+40) ≤ W`**: the width is in the range of the lower count of primes. -/
 theorem supply_threshold (q k h : PTm n) :
-    Γ ⊢[PRAAx] le (pw two (q*q*(q*q)+num 40)) (width q k h) := by
-  have hexp : Γ ⊢[PRAAx] le (q*q*(q*q)+num 40) (widthExponent q k h) := by
-    unfold widthExponent; ipra_le!
-  exact pw_le_pw_exp Common.one_le_two hexp
+    Γ ⊢[PRAAx] le (pw two (q*q*(q*q)+num 40)) (width q k h) :=
+  pw_le_pw_exp Common.one_le_two (by unfold widthExponent; ipra_le!)
 
 #print axioms dominance
 #print axioms count_gap

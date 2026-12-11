@@ -100,13 +100,11 @@ def stageBudget : PTm n := comparisonBudget
 ipra_subst stageBudget [comparisonBudget, NonprincipalTaylorCoefficientCauchy.cauchyBudget,
   CharacterRootPhaseCutoffs.productBudget, PTm.subst_num]
 
-theorem lip_cap_positive (Q J : PTm n) : Γ ⊢[PRAAx] le one (lipCap Q J) := by
-  have hmag : Γ ⊢[PRAAx] le one (magnitude Q J) :=
-    le_trans (le_add_left one _) (RetainedTaylorOuterBudget.corrected_outer_cap_le_magnitude Q J)
-  have hR : Γ ⊢[PRAAx] le one (outerNumerator J) := (radius_numerators J).andE₁
-  have hX : Γ ⊢[PRAAx] le one (derivativeCap Q J) :=
-    Common.one_le_mul _ _ (Common.one_le_mul _ _ hmag hR) hR
-  exact le_trans hX (le_add_left _ _)
+theorem lip_cap_positive (Q J : PTm n) : Γ ⊢[PRAAx] le one (lipCap Q J) :=
+  let hR := (radius_numerators (Γ := Γ) J).andE₁
+  le_trans (Common.one_le_mul _ _ (Common.one_le_mul _ _
+    (le_trans (le_add_left one _) (RetainedTaylorOuterBudget.corrected_outer_cap_le_magnitude Q J))
+    hR) hR) (le_add_left _ _)
 
 theorem stage_budget_positive : Γ ⊢[PRAAx] le one (stageBudget : PTm n) :=
   le_trans (le_add_right one _) (le_add_left _ _)
@@ -126,33 +124,20 @@ theorem table_transfer (Q b J ks k v z w B Dn : PTm n)
     (stage : Γ ⊢[PRAAx] le (stageBudget*B) (unit v))
     (pass : Γ ⊢[PRAAx] lower (evaluate (ownTable Q b J ks) w) (num 4) B) :
     Γ ⊢[PRAAx] lower (evaluate (ownTable Q b J k) z) one B ⋏
-      bounded (deriv (ownTable Q b J k) z) (derivativeCap Q J) one := by
-  have srcz : Γ ⊢[PRAAx] RetainedTaylorEvaluationName.source Q b J z :=
-    .andI hQ (.andI hb (.andI hzc hz))
-  have srcw : Γ ⊢[PRAAx] RetainedTaylorEvaluationName.source Q b J w :=
-    .andI hQ (.andI hb (.andI hwc hw))
-  -- the point
-  have lip : Γ ⊢[PRAAx] distanceBounded (evaluate (ownTable Q b J ks) w)
-      (evaluate (ownTable Q b J ks) z) (lipCap Q J) Dn :=
-    RetainedTaylorValueLipschitz.scheduled_distance Q b J (succ ks) z w Dn srcz srcw hDn near
-  have room1 : Γ ⊢[PRAAx] le (two*(lipCap Q J*B)) (num 4*Dn) := by ipra_le! with [space]
-  have atZ : Γ ⊢[PRAAx] lower (evaluate (ownTable Q b J ks) z) (num 4) (two*B) :=
-    lower_transfer _ _ (num 4) B (lipCap Q J) Dn hB (lip_cap_positive Q J) hDn pass lip room1
-  -- the stage
-  have ref : Γ ⊢[PRAAx] distanceBounded (evaluate (ownTable Q b J k) z)
-      (evaluate (ownTable Q b J ks) z) stageBudget (unit v) :=
-    RetainedTaylorOuterBound.scheduled_degree_refinement Q b J (succ ks) (succ k) v z hQ hb hv
-      (Common.succ_le_succ hk) hzc hz
-  have h2B : Γ ⊢[PRAAx] le one (two*B) := Common.one_le_mul _ _ Common.one_le_two hB
-  have room2 : Γ ⊢[PRAAx] le (two*(stageBudget*(two*B))) (num 4*unit v) := by
-    ipra_le! with [stage]
-  have atK : Γ ⊢[PRAAx] lower (evaluate (ownTable Q b J k) z) (num 4) (two*(two*B)) :=
-    lower_transfer _ _ (num 4) (two*B) stageBudget (unit v) h2B stage_budget_positive
-      (unit_positive v) atZ (distance_symmetric _ _ _ _ (unit_positive v) ref) room2
-  have h4B : Γ ⊢[PRAAx] le one (two*(two*B)) := Common.one_le_mul _ _ Common.one_le_two h2B
-  have fit : Γ ⊢[PRAAx] le (one*(two*(two*B))) (num 4*B) := by ipra_le!
-  exact .andI
-    (JoinNoGoOrder.lower_mono _ (num 4) (two*(two*B)) one B h4B hB atK fit)
+      bounded (deriv (ownTable Q b J k) z) (derivativeCap Q J) one :=
+  let atZ := lower_transfer _ _ (num 4) B (lipCap Q J) Dn hB (lip_cap_positive Q J) hDn pass
+    (RetainedTaylorValueLipschitz.scheduled_distance Q b J (succ ks) z w Dn
+      (.andI hQ (.andI hb (.andI hzc hz))) (.andI hQ (.andI hb (.andI hwc hw))) hDn near)
+    (by ipra_le! with [space])
+  .andI
+    (JoinNoGoOrder.lower_mono _ (num 4) (two*(two*B)) one B (by ipra_pos [hB]) hB
+      (lower_transfer _ _ (num 4) (two*B) stageBudget (unit v) (by ipra_pos [hB])
+        stage_budget_positive (unit_positive v) atZ
+        (distance_symmetric _ _ _ _ (unit_positive v)
+          (RetainedTaylorOuterBound.scheduled_degree_refinement Q b J (succ ks) (succ k) v z hQ hb
+            hv (Common.succ_le_succ hk) hzc hz))
+        (by ipra_le! with [stage]))
+      (by ipra_le!))
     (split_source_derivative_bounded Q b J k z hQ hb hz)
 
 /-! ### The certificate at one point -/
@@ -190,14 +175,11 @@ theorem twist_row_of_pass (q d J ks k v z w B M Dn o : PTm n)
     (stage : Γ ⊢[PRAAx] le (stageBudget*B) (unit v))
     (hM : Γ ⊢[PRAAx] le (derivativeCap (q*d) J) M)
     (pass : Γ ⊢[PRAAx] passRow q d J ks w B o) :
-    Γ ⊢[PRAAx] twistRow q d J k z B M o := by
-  have hqd : Γ ⊢[PRAAx] le one (q*d) := by
-    ipra_pos [hq, LeanProofs.IPRA.AnalyticNumberTheory.Mobius.prime_two hd]
-  have live : Γ ⊢[PRAAx] lt (entry (table q d) o) (count (q*d)) :=
-    (twist_table_live q d o hq hd hpar hc ho).andE₁
-  have t := table_transfer (q*d) (entry (table q d) o) J ks k v z w B Dn
-    (Common.pos_of_one_le hqd) live hv hk hzc hz hwc hw hB hDn near space stage pass
-  exact .andI t.andE₁ (bounded_radius_mono_one hM t.andE₂)
+    Γ ⊢[PRAAx] twistRow q d J k z B M o :=
+  let t := table_transfer (q*d) (entry (table q d) o) J ks k v z w B Dn
+    (Common.pos_of_one_le (by ipra_pos [hq, LeanProofs.IPRA.AnalyticNumberTheory.Mobius.prime_two hd]))
+    (twist_table_live q d o hq hd hpar hc ho).andE₁ hv hk hzc hz hwc hw hB hDn near space stage pass
+  .andI t.andE₁ (bounded_radius_mono_one hM t.andE₂)
 
 /-! ### The rows -/
 
@@ -238,16 +220,9 @@ theorem twisted_sum_uniform (q d J kt z B M : PTm n) (hq : Γ ⊢[PRAAx] le one 
     (small : Γ ⊢[PRAAx] le (two*B) (unit (succ kt)))
     (rows : Γ ⊢[PRAAx] twistRows q d J kt z B M) :
     Γ ⊢[PRAAx] bounded (rootSum (twistedRoots q d J kt) (length (twistedRoots q d J kt)) z)
-      (succ (count q)*(two*M*B+one)) one := by
-  have h2 : Γ ⊢[PRAAx] le (M*B*(two*B)) (M*B*unit (succ kt)) := mul_le_mul_left (M*B) small
-  have inner : Γ ⊢[PRAAx] le (M*B*unit (succ kt)+(two*B+M*(two*B*B)))
-      ((two*M*B+one)*unit (succ kt)) := by ipra_le! with [small, h2]
-  have outer := mul_le_mul_left (succ (count q)) inner
-  have hrad : Γ ⊢[PRAAx] le (twistedNum q kt B M*one)
-      (succ (count q)*(two*M*B+one)*unit (succ kt)) := by
-    unfold twistedNum
-    ipra_le! with [outer]
-  exact bounded_radius_mono _ _ _ _ _ (unit_positive _) (le_refl one) hrad
+      (succ (count q)*(two*M*B+one)) one :=
+  bounded_radius_mono _ _ _ _ _ (unit_positive _) (le_refl one)
+    (by unfold twistedNum; ipra_le (𝔞 (count q) + 1) * (𝔞 M * 𝔞 B + 1) * sl small)
     (twisted_bound_rows q d J kt z B M hq hd hpar hc hk hz hB small rows)
 
 /-- **The twisted root sum at a point near a certified point, at every later stage.** -/

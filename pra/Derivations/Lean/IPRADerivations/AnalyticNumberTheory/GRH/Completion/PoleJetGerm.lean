@@ -53,7 +53,7 @@ open GaussianRationalMonicReduction (singleton singleton_length singleton_lookup
 open GaussianRationalLinearProduct (padded_outside)
 open PrimeWindowTowerModelGeometric (table table_length)
 open PrimeWindowTowerModelReciprocal (defect reciprocalTable subst_reciprocalTable)
-open ModelGermPole (poleFactor poleGerm subst_poleGerm pole_factor_length)
+open ModelGermPole (poleFactor poleGerm pole_factor_length)
 open PoleJetGeometric (scaled_table_low)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -91,17 +91,17 @@ theorem reciprocal_table_entry_low (V r₀ d J e : PTm n) (hV : Γ ⊢[PRAAx] le
     (h0 : Γ ⊢[PRAAx] qmul r₀ (qadd qone (qmul (qnegative r₀) (entry V one))) ≐ qzero)
     (hJ : Γ ⊢[PRAAx] le J d) (he : Γ ⊢[PRAAx] le e J) :
     Γ ⊢[PRAAx] entry (reciprocalTable V one d r₀) (monus d e) ≐
-      entry (reciprocalTable V one J r₀) (monus J e) := by
-  have hu : Γ ⊢[PRAAx] qmul r₀ (entry (defect V one r₀) one) ≐ qzero :=
-    (qmul_congr (.eqRefl r₀) (defect_constant V r₀ hV)).eqTrans h0
-  have lookup : ∀ D x : PTm n, Γ ⊢[PRAAx] entry (reciprocalTable V one D r₀) (monus D x) ≐
-      qmul r₀ (entry (table (defect V one r₀) one D) (monus D x)) := fun D x =>
+      entry (reciprocalTable V one J r₀) (monus J e) :=
+  let lookup (D x : PTm n) : Γ ⊢[PRAAx] entry (reciprocalTable V one D r₀) (monus D x) ≐
+      qmul r₀ (entry (table (defect V one r₀) one D) (monus D x)) :=
     scaled_lookup _ r₀ _ (lt_congr (.eqRefl _)
       ((table_length (defect V one r₀) one D).eqTrans
         (congrSucc (Common.mul_one_right D))).eqSymm
       (Common.lt_succ_of_le (Common.monus_le_self D x)))
-  exact (lookup d e).eqTrans
-    ((scaled_table_low r₀ _ d J e hu hJ he).eqTrans (lookup J e).eqSymm)
+  (lookup d e).eqTrans
+    ((scaled_table_low r₀ _ d J e
+      ((qmul_congr (.eqRefl r₀) (defect_constant V r₀ hV)).eqTrans h0) hJ he).eqTrans
+      (lookup J e).eqSymm)
 
 /-- **The reciprocal tables of a linear table of the degrees `d` and `J ≤ d` have the same jet of
 the order `J`**, if `r₀·(1 − r₀·V_1) = 0`. -/
@@ -143,12 +143,9 @@ theorem pole_germ_entry_low (r c d K e : PTm n) (hK : Γ ⊢[PRAAx] le K d)
 /-- **The pole germs of the degrees `d` and `K ≤ d` at the same centre have the same jet of the
 order `K`**: the hypotheses `jb`, `j0` of `FootLowerPolar.polar_chart_low`. -/
 theorem pole_germ_jet (r c d K : PTm n) (hK : Γ ⊢[PRAAx] le K d) :
-    Γ ⊢[PRAAx] jetEqual (poleGerm r c d) d (poleGerm r c K) K K := by
-  unfold jetEqual
-  ipra_enter [he0] with [hK] using [subst_poleGerm]
-  have he := Order.le_of_lt_succ he0
-  exact (exponent_inside _ _ _ (le_trans he hK)).eqTrans
-    ((pole_germ_entry_low _ _ _ _ (var 0) hK he).eqTrans (exponent_inside _ _ _ he).eqSymm)
+    Γ ⊢[PRAAx] jetEqual (poleGerm r c d) d (poleGerm r c K) K K :=
+  reciprocal_table_jet (poleFactor r c) (reciprocal (qsub c r)) d K
+    (pole_factor_length r c) (pole_annihilated r c) hK
 
 #print axioms reciprocal_table_entry_low
 #print axioms reciprocal_table_jet

@@ -103,35 +103,30 @@ theorem backward_demand_step (base floor r : PTm n)
     (hb : Γ ⊢[PRAAx] le (num 513) base) :
     Γ ⊢[PRAAx] le (num 512 * backwardDemand base floor r + floor)
       (backwardDemand base floor (succ r)) := by
-  have hb1 : Γ ⊢[PRAAx] le one base :=
-    le_trans (le_of_eq_add (d := num 512) (by ipra_ring)) hb
-  have hf := backward_demand_floor base floor r hb1
-  have step : Γ ⊢[PRAAx] backwardDemand base floor (succ r) ≐
-      base * backwardDemand base floor r :=
-    (congrMul (pw_succ base r) (.eqRefl _)).eqTrans (by ipra_ring)
-  refine le_congr (.eqRefl _) step.eqSymm ?_
-  ipra_le 𝔞 (backwardDemand base floor r) * sl hb + sl hf
+  refine le_congr (.eqRefl _)
+    ((congrMul (pw_succ base r) (.eqRefl _)).eqTrans
+      (show Γ ⊢[PRAAx] _ ≐ base * backwardDemand base floor r by ipra_ring)).eqSymm ?_
+  ipra_le 𝔞 (backwardDemand base floor r) * sl hb +
+    sl (backward_demand_floor base floor r (by ipra_le sl hb + 512))
 
 private theorem sixty_four_power (p : PTm n) :
     Γ ⊢[PRAAx] pw (num 64) p ≐ pw two (num 6*p) :=
   ((congrAp2 powF (.eqRefl p) (pw_numeral (Γ := Γ) 2 6)).eqSymm).eqTrans
     (pw_pow two (num 6) p)
 
+private theorem geometric_gap_of_exp (A a e p : PTm n)
+    (hA : Γ ⊢[PRAAx] le A (pw two a)) (hexp : Γ ⊢[PRAAx] le (a+e) (num 6*p)) :
+    Γ ⊢[PRAAx] le (A*pw two e) (pw (num 64) p) :=
+  le_trans (le_congr (.eqRefl _) (pw_add two a e).eqSymm (mul_le_mul_right (pw two e) hA))
+    (le_congr (.eqRefl _) (sixty_four_power p).eqSymm (pw_le_pw_exp (le_succ_self one) hexp))
+
 /-- With a geometric denominator 64^p, the demand cost 2^(5p+b+5)
 leaves p bits of reserve. A ≤ 2^a and a+b+5 ≤ p are lower bounds only. -/
 theorem geometric_gap_exact (A a b p : PTm n)
     (hA : Γ ⊢[PRAAx] le A (pw two a))
     (reserve : Γ ⊢[PRAAx] le (a+b+num 5) p) :
-    Γ ⊢[PRAAx] le (A*pw two (num 5*p+b+num 5)) (pw (num 64) p) := by
-  have exp : Γ ⊢[PRAAx] le (a+(num 5*p+b+num 5)) (num 6*p) := by
-    ipra_le sl reserve
-  have product : Γ ⊢[PRAAx] le (A*pw two (num 5*p+b+num 5))
-      (pw two (a+(num 5*p+b+num 5))) :=
-    le_congr (.eqRefl _) (pw_add two a (num 5*p+b+num 5)).eqSymm
-      (mul_le_mul_right (pw two (num 5*p+b+num 5)) hA)
-  exact le_trans product
-    (le_congr (.eqRefl _) (sixty_four_power p).eqSymm
-      (pw_le_pw_exp (le_succ_self one) exp))
+    Γ ⊢[PRAAx] le (A*pw two (num 5*p+b+num 5)) (pw (num 64) p) :=
+  geometric_gap_of_exp A a _ p hA (by ipra_le sl reserve)
 
 /-- The quotient remainder costs four extra bits: if k ≤ 5p+4, then
 p ≥ a+b+9 pays A*2^(k+b+5) with 64^p. In the analytic application
@@ -140,16 +135,8 @@ theorem geometric_gap_remainder (A a b k p : PTm n)
     (hA : Γ ⊢[PRAAx] le A (pw two a))
     (hk : Γ ⊢[PRAAx] le k (num 5*p+num 4))
     (reserve : Γ ⊢[PRAAx] le (a+b+num 9) p) :
-    Γ ⊢[PRAAx] le (A*pw two (k+b+num 5)) (pw (num 64) p) := by
-  have exp : Γ ⊢[PRAAx] le (a+(k+b+num 5)) (num 6*p) := by
-    ipra_le sl hk + sl reserve
-  have product : Γ ⊢[PRAAx] le (A*pw two (k+b+num 5))
-      (pw two (a+(k+b+num 5))) :=
-    le_congr (.eqRefl _) (pw_add two a (k+b+num 5)).eqSymm
-      (mul_le_mul_right (pw two (k+b+num 5)) hA)
-  exact le_trans product
-    (le_congr (.eqRefl _) (sixty_four_power p).eqSymm
-      (pw_le_pw_exp (le_succ_self one) exp))
+    Γ ⊢[PRAAx] le (A*pw two (k+b+num 5)) (pw (num 64) p) :=
+  geometric_gap_of_exp A a _ p hA (by ipra_le sl hk + sl reserve)
 
 theorem geometric_gap_with_positive_factor (A a b k p e : PTm n)
     (hA : Γ ⊢[PRAAx] le A (pw two a))
