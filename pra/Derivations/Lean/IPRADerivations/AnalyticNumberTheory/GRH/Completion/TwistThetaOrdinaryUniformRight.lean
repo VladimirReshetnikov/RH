@@ -1,0 +1,114 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaOrdinaryStoredRightProduct
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaRightGammaUniformWindow
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaOrdinaryRightVertex
+import IPRADerivations.Core.LogicTactics
+
+/-! One stored polynomial pair and one clock serve every right-edge
+vertex of the ordinary strip. -/
+
+set_option autoImplicit false
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaOrdinaryUniformRight
+
+open_ipra
+open LeanProofs.IPRA.Analysis
+open GaussianGammaEulerHeadShift (shifted)
+open GaussianRationalDistanceOrder (distance_congr)
+open GaussianRationalHorner (qmul evaluate)
+open GaussianRationalLowerBounds (lower)
+open GaussianRationalMetric (bounded distanceBounded)
+open GaussianRationalMonicReduction (evaluate_congr)
+open GaussianRationalReciprocal (bound_congr)
+open GaussianRationalSyntheticDivision (qmul_congr)
+open GaussianRootSchedule (binaryLength)
+open RectangularGridIndex (index)
+open TwistChoiceCount (gammaExponent)
+open TwistThetaCommonMellinPolynomialGrid (originPolynomial)
+open TwistThetaCommonMellinPolynomialSlices (originPolynomialSlice)
+open TwistThetaDetectorGrid (meshFactor)
+open TwistThetaGammaStripChart (radius factorHeight)
+open TwistThetaMellinAffinePower (centered)
+open TwistThetaOrdinaryAmplitudes (plainBody mobiusBody)
+open TwistThetaOrdinaryRightGammaChart (phaseShift)
+open TwistThetaOrdinaryRightGammaFactor (factorObservation)
+open TwistThetaOrdinaryRightMeshPolynomial (sharedLogCap)
+open TwistThetaOrdinaryRightMeshSchedule (Schedule accuracyDenominator cutoffDemand scheduleOnWindow)
+open TwistThetaOrdinaryRightVertex (right_at_row)
+open TwistThetaOrdinaryStoredRightProduct (polynomialRowFloor stored_right_product)
+open TwistThetaRightGammaUniformWindow (lowerEndpointCap upperEndpointCap frozenClockCap endpoint_caps frozen_clock_cap)
+open TwistThetaStripGrid (origin denominator denominator_positive width height imaginaryNumerator)
+open TwistThetaTruncationGrid (coefficientCutoff)
+
+variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+def lowerTime (t h : PTm n) : PTm n :=
+  two+cutoffDemand t+lowerEndpointCap (binaryLength (accuracyDenominator t)) h
+
+def upperTime (t h : PTm n) : PTm n :=
+  num 16+cutoffDemand t+upperEndpointCap (binaryLength (accuracyDenominator t)) h+radius h
+
+def uniformSchedule (t z h C : PTm n) : Schedule n :=
+  let a := binaryLength (accuracyDenominator t)
+  let E := lowerTime t h
+  let T := upperTime t h
+  let k := frozenClockCap a h E T z
+  scheduleOnWindow t z h E T k (polynomialRowFloor t z h E T k C) zero
+
+/-- The polynomial bodies depend on the strip height and the detector,
+with no parameter from the finite vertex grid. -/
+def storedPolynomials (d t z h C : PTm n) : PTm n × PTm n :=
+  let J := uniformSchedule t z h C
+  let K := meshFactor t (coefficientCutoff t)
+  let R := J.detectorRefinement
+  let V := J.timeDenominator
+  let S := pred (K*R)
+  let H := J.upperTime*V
+  let r := J.rowClock
+  let M := radius h+one
+  let L := sharedLogCap S H V K t R
+  (originPolynomial plainBody (S+H) J.columns d V one r zero z M L r,
+    originPolynomialSlice mobiusBody S H J.columns d V one r zero z M L r)
+
+set_option maxHeartbeats 900000 in
+/-- At every indexed right vertex, the same stored product approximates
+the square of the ordinary Gamma factor at its original clock. -/
+theorem right_product_at_vertex (d t z Y b y C : PTm n)
+    (hd : Γ ⊢[PRAAx] Primes.prime (succ d)) (odd : Γ ⊢[PRAAx] par (succ d) ≐ one)
+    (ht : Γ ⊢[PRAAx] le one t) (hb : Γ ⊢[PRAAx] le one b)
+    (hy : Γ ⊢[PRAAx] le y (height Y b)) :
+    let D := denominator b
+    let B := imaginaryNumerator Y b y
+    let point := GaussianSquareGrid.node (origin Y) D (width b) (index (width b) (width b) y)
+    let P := storedPolynomials d t z Y C
+    let G := factorObservation (binaryLength (accuracyDenominator t)) Y D one B
+    (Γ ⊢[PRAAx] bounded (evaluate P.2 point) C one) →
+    (Γ ⊢[PRAAx] distanceBounded (qmul (evaluate P.1 point) (evaluate P.2 point)) (qmul G G) (num 25) t ⋏
+      lower G one (pw two (gammaExponent (factorHeight Y)))) := by
+  intro D B point P G cap
+  let a := binaryLength (accuracyDenominator t)
+  let E := lowerTime t Y
+  let T := upperTime t Y
+  let k := frozenClockCap a Y E T z
+  let u := centered (shifted (phaseShift D B) D) D
+  ipra_rcases (right_at_row Y b y hb hy) as ⟨hB, query⟩
+  have hD := denominator_positive b hb
+  have hE : Γ ⊢[PRAAx] le two E := le_trans (le_add_right _ _) (le_add_right _ _)
+  have hT : Γ ⊢[PRAAx] le (num 16) T := by ipra_le! using [T, upperTime]
+  have head : Γ ⊢[PRAAx] le (cutoffDemand t) E := le_trans (le_add_left _ _) (le_add_right _ _)
+  have tail : Γ ⊢[PRAAx] le (cutoffDemand t) T := by ipra_le! using [T, upperTime]
+  ipra_rcases (endpoint_caps a Y D one B hD hB (le_refl one)) as ⟨gammaE, gammaT⟩
+  have gammaPi := frozen_clock_cap a Y D one E T z B hD hB (le_refl one)
+  have readF : Γ ⊢[PRAAx] evaluate P.1 u ≐ evaluate P.1 point := evaluate_congr (.eqRefl P.1) query
+  have readM : Γ ⊢[PRAAx] evaluate P.2 u ≐ evaluate P.2 point := evaluate_congr (.eqRefl P.2) query
+  have norm := bound_congr readM.eqSymm (.eqRefl C) (.eqRefl one) cap
+  have time : Γ ⊢[PRAAx] le (upperEndpointCap a Y) T := by ipra_le! using [T, a, upperTime]
+  have original := stored_right_product d t z Y D E T k C B hd odd ht hD hB hE hT head tail
+    (le_trans gammaE (le_add_left _ _)) (le_trans gammaT time) gammaPi norm
+  ipra_rcases original as ⟨close, floor⟩
+  ipra_split
+  · exact distance_congr (qmul_congr readF readM) (.eqRefl _) (.eqRefl _) (.eqRefl _) close
+  · exact floor
+
+#print axioms right_product_at_vertex
+
+end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaOrdinaryUniformRight
