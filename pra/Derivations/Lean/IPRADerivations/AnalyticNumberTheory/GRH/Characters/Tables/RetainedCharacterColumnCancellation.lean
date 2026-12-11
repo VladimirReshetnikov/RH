@@ -1,6 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RetainedCharacterColumnReindex
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RetainedCharacterColumnSeparation
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterCyclicRootMultiplication
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! The original augmented character column at a nonidentity unit is
 small at the original cyclic-root precision. Its rotation is supplied
@@ -15,7 +17,6 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Multiplicative (rem_lt')
 open LeanProofs.IPRA.AnalyticNumberTheory.Order (phi_pos)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open GeneratedExponentTables (count subst_count)
 open RawExponentTableProgram (totientT rawDigit subst_rawDigit)
 open RawCharacterVerifier (nonzeroT)
@@ -67,11 +68,10 @@ private theorem order_positive (q : PTm n) (hq : Γ ⊢[PRAAx] le two q) : Γ �
 
 private theorem exponent_lt (q a u : PTm n) (hq : Γ ⊢[PRAAx] le two q) :
     Γ ⊢[PRAAx] lt (exponent q a u) (totientT q) := by
-  let h := totientT q
   have hpos := phi_pos (Common.pos_of_two_le hq)
-  have hd : Γ ⊢[PRAAx] lt (digit q a u) (succ h) := rem_lt' (Common.pos_of_succ (.eqRefl (succ h))) _
+  have hd : Γ ⊢[PRAAx] lt (digit q a u) (succ (totientT q)) := rem_lt' (Common.pos_of_succ (.eqRefl _)) _
   have m := LeanProofs.IPRA.Order.monus_le_of_le_add
-    (le_congr (.eqRefl _) ((hpos.eqTrans (succ_eq_add_one _)).eqTrans (add_comm _ _)) (LeanProofs.IPRA.Order.le_of_lt_succ hd))
+    (by ipra_le! with [hpos, hd] using [totientT] : Γ ⊢[PRAAx] le (digit q a u) (one+pred (totientT q)))
   exact lt_congr (.eqRefl _) hpos.eqSymm (LeanProofs.IPRA.Order.lt_succ_of_le m)
 
 /-- At a unit the augmented observation is the original root sample at
@@ -164,27 +164,19 @@ theorem nonidentity_column_bound (q p u t : PTm n) (hq : Γ ⊢[PRAAx] le two q)
   let x' := data q' p' u' b'
   let R' := augmentedSample q' p' u' b'
   let a : PTm (n+1) := var 0
-  let Δ := lt a (succ (count q')) :: Γ.map Fm.shift
-  have hq' : Δ ⊢[PRAAx] le two q' := by
-    simpa only [Δ,a,q',Syn.shift,PTm.subst_succ,PTm.subst_zero] using
-      (LeanProofs.IPRA.Order.shift_le hq).wk (ψ := lt a (succ (count q')))
-  have hu' : Δ ⊢[PRAAx] gcd u' q' ≐ one := (Gcd.shift_coprime hu).wk
-  have hb' : Δ ⊢[PRAAx] lt b' (succ (count q')) := by
-    simpa only [Δ,a,b',q',N,Syn.shift,PTm.subst_succ,subst_count] using
-      (LeanProofs.IPRA.Order.shift_lt hb).wk (ψ := lt a (succ (count q')))
-  have hp' : Δ ⊢[PRAAx] le (phasePrecisionFloor t') p' := by
-    simpa [Δ,a,t',p',phasePrecisionFloor,Syn.shift] using
-      (LeanProofs.IPRA.Order.shift_le hp).wk (ψ := lt a (succ (count q')))
-  have ha : Δ ⊢[PRAAx] lt a (succ (count q')) := Prf.hyp0
-  have left := (multiply_body_at (Γ := Δ) sampleBody R' a x').eqTrans
-    (qmul_congr (.eqRefl R') (sample_body_at q' p' u' b' a))
-  have right := translated_sample_at (Γ := Δ) q' p' u' b' a
-  have out := distance_congr left.eqSymm right.eqSymm (.eqRefl _) (.eqRefl _)
-    (translated_sample_error q' p' u' a b' t' hq' hu' ha hb' hp')
   have hx : Syn.shift x = x' := by simp only [x,x',q',p',u',b',Syn.shift,subst_data]
   have hR : Syn.shift R = R' := by simp only [R,R',q',p',u',b',Syn.shift,subst_augmentedSample]
   have hN : Syn.shift N = succ (count q') := by simp only [N,q',Syn.shift,PTm.subst_succ,subst_count]
   rw [hN,shift_pairT,hR,hx,shift_budget]
+  let Δ := lt a (succ (count q')) :: Γ.map Fm.shift
+  ipra_wk [hq' := hq, hb' := hb, hp' := hp]
+  have hb' : Δ ⊢[PRAAx] lt b' (succ (count q')) := hN ▸ (hb' : Δ ⊢[PRAAx] lt b' (Syn.shift N))
+  have hp' : Δ ⊢[PRAAx] le (phasePrecisionFloor t') p' := by
+    simpa only [t',p',phasePrecisionFloor,Syn.shift,PTm.subst_add,PTm.subst_num] using hp'
+  have left := (multiply_body_at (Γ := Δ) sampleBody R' a x').eqTrans
+    (qmul_congr (.eqRefl R') (sample_body_at q' p' u' b' a))
+  have out := distance_congr left.eqSymm (translated_sample_at (Γ := Δ) q' p' u' b' a).eqSymm (.eqRefl _) (.eqRefl _)
+    (translated_sample_error q' p' u' a b' t' hq' (Gcd.shift_coprime hu).wk Prf.hyp0 hb' hp')
   simpa only [Δ,a,x',D,t',Syn.shift,subst_ap2,PTm.subst_succ,PTm.subst_zero] using out
 
 private def columnNumerator (q : PTm n) : PTm n :=
@@ -210,13 +202,9 @@ private theorem column_budget (q s : PTm n) :
     Γ ⊢[PRAAx] le (columnNumerator q*pw two s) (one*pw two (columnPrecision q s)) := by
   let l := GaussianRootSchedule.binaryLength (columnNumerator q)
   have h := (GaussianRootSchedule.binary_length_correct (Γ := Γ) (columnNumerator q)).andE₁
-  have hp : Γ ⊢[PRAAx] le (l+s) (columnPrecision q s) := by
-    unfold columnPrecision
-    exact le_congr (.eqRefl _) (by dsimp only [l]; ipra_ring)
-      (le_add_left (l+s) (separationPrecision (totientT q)))
-  exact le_trans
-    (le_congr (.eqRefl _) (pw_add two l s).eqSymm (mul_le_mul_right (pw two s) h))
-    (le_congr (.eqRefl _) (one_mul _).eqSymm (pw_le_pw_exp (le_succ_self one) hp))
+  have hp : Γ ⊢[PRAAx] le (l+s) (columnPrecision q s) := by ipra_le! using [l, columnPrecision]
+  exact le_congr (.eqRefl _) (one_mul _).eqSymm (le_trans (le_congr (.eqRefl _) (pw_add two l s).eqSymm
+    (mul_le_mul_right (pw two s) h)) (pw_le_pw_exp (le_succ_self one) hp))
 
 /-- The original nonidentity unit column has any prescribed dyadic
 error at the computed common root clock. -/
@@ -257,21 +245,16 @@ theorem nonidentity_column_dyadic_relative (q p u s : PTm n) (hq : Γ ⊢[PRAAx]
     Γ ⊢[PRAAx] bounded (characterColumn q p u) (succ (count q)) (pw two s) := by
   let t := relativeColumnPrecision q s
   let l := GaussianRootSchedule.binaryLength (relativeColumnNumerator q)
-  let C := succ (count q)
-  have ht : Γ ⊢[PRAAx] le (separationPrecision (totientT q)) t :=
-    le_trans (le_add_right _ _) (le_add_right _ _)
-  have hp' : Γ ⊢[PRAAx] le (l+s) t := by
-    unfold t relativeColumnPrecision
-    exact le_congr (.eqRefl _) (by dsimp only [l]; ipra_ring)
-      (le_add_left (l+s) (separationPrecision (totientT q)))
-  have scale : Γ ⊢[PRAAx] le (relativeColumnNumerator q*pw two s) (pw two t) :=
-    le_trans (le_congr (.eqRefl _) (pw_add two l s).eqSymm
-      (mul_le_mul_right (pw two s) (GaussianRootSchedule.binary_length_correct _).andE₁))
-      (pw_le_pw_exp (le_succ_self one) hp')
+  have ht : Γ ⊢[PRAAx] le (separationPrecision (totientT q)) t := by ipra_le! using [t, relativeColumnPrecision]
+  have hp' : Γ ⊢[PRAAx] le (l+s) t := by ipra_le! using [t, l, relativeColumnPrecision]
+  have scale := le_trans (le_congr (.eqRefl _) (pw_add two l s).eqSymm
+    (mul_le_mul_right (pw two s) (GaussianRootSchedule.binary_length_correct _).andE₁))
+    (pw_le_pw_exp (le_succ_self one) hp')
   refine bounded_radius_mono _ _ _ _ _ (unit_positive t) (unit_positive s) ?_
     (nonidentity_column_bound q p u t hq hu hne ht hp)
-  exact le_congr (by dsimp only [C,relativeColumnNumerator]; ipra_ring) (.eqRefl _)
-    (mul_le_mul_left C scale)
+  refine le_congr ?_ (.eqRefl _) (mul_le_mul_left (succ (count q)) scale)
+  unfold relativeColumnNumerator
+  ipra_ring
 
 private theorem binary_length_le_of_unit {x b : PTm n} (h : Γ ⊢[PRAAx] le x (unit b)) :
     Γ ⊢[PRAAx] le (GaussianRootSchedule.binaryLength x) b :=
@@ -316,7 +299,6 @@ theorem relative_column_precision_bound (q s b : PTm n)
     binary_length_le_of_unit (le_congr sepEq.eqSymm (.eqRefl _) (scale _ sf))
   have hr : Γ ⊢[PRAAx] le (GaussianRootSchedule.binaryLength (relativeColumnNumerator q)) (num 60+b) :=
     binary_length_le_of_unit (le_congr relEq.eqSymm (.eqRefl _) (scale _ rf))
-  unfold relativeColumnPrecision
-  exact le_congr (.eqRefl _) (by ipra_ring) (add_le_add_right s (add_le_add₂ hs hr))
+  ipra_le! with [hs, hr] using [relativeColumnPrecision]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCharacterColumnCancellation

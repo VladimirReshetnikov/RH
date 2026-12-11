@@ -1,5 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.RetainedContourOccurrenceReserve
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedUniformRootPhaseCaps
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
 /-! # One explicit original contour schedule for both crossing branches -/
 
@@ -14,7 +17,6 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianRationalHorner (qmul qzero qmul_canonical canonical positive_product)
 open GaussianRationalMetric (distanceBounded)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalLinearProduct (qadd_zero_right)
 open GaussianRationalSyntheticDivision (qmul_zero_left)
@@ -67,23 +69,16 @@ theorem scale_factor_positive (C p B H J y h V R : PTm n) :
 theorem binary_length_le_kernel_precision (C y h W H V c : PTm n)
     (hy : Γ ⊢[PRAAx] le one y) (hW : Γ ⊢[PRAAx] le one W) (hc : Γ ⊢[PRAAx] le c V) :
     Γ ⊢[PRAAx] le (binaryLength c) (kernelPrecision C y h W H V) := by
-  have Bpos : Γ ⊢[PRAAx] le one (RetainedRightContourKernelError.phaseBudget y h) :=
-    le_trans (pw_one_le (le_trans hy (le_add_right y h)) (num 3)) (le_add_right _ _)
-  have hcost : Γ ⊢[PRAAx] le one (RetainedInteriorRegularRows.cost y h W) :=
-    positive_product _ _ (positive_product _ _ (Common.one_le_succ (num 165)) hW) Bpos
-  have h2V : Γ ⊢[PRAAx] le V (two*V) :=
-    le_congr (one_mul V) (.eqRefl _) (mul_le_mul_right V Common.one_le_two)
-  have lhs : Γ ⊢[PRAAx] le one ((num 4*(H+one))*RetainedInteriorRegularRows.cost y h W) :=
-    positive_product _ _ (positive_product _ _ (Common.one_le_succ (num 3))
-      (le_trans (le_refl one) (le_add_left one H))) hcost
+  have Bpos : Γ ⊢[PRAAx] le one (RetainedRightContourKernelError.phaseBudget y h) := by
+    ipra_pos [hy] using [RetainedRightContourKernelError.phaseBudget]
+  have lhs : Γ ⊢[PRAAx] le one ((num 4*(H+one))*RetainedInteriorRegularRows.cost y h W) := by
+    ipra_pos [hW, Bpos] using [RetainedInteriorRegularRows.cost]
   let M := (num 4*(H+one))*RetainedInteriorRegularRows.cost y h W*(two*V)
-  have enough : Γ ⊢[PRAAx] le c M :=
-    le_trans hc (le_trans h2V (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (two*V) lhs)))
-  have fits : Γ ⊢[PRAAx] le (binaryLength c) (binaryLength M) := by
-    refine .orE (lt_or_le (binaryLength M) (binaryLength c)) ?_ Prf.hyp0
-    exact .botE _ ((binary_length_minimal c (binaryLength M) Prf.hyp0).impE
-      (le_trans enough.wk (binary_length_correct (Γ := Γ) M).andE₁.wk))
-  exact le_trans fits (le_add_right _ _)
+  have enough : Γ ⊢[PRAAx] le c M := by ipra_le! with [hc, mul_le_mul_right (two*V) lhs] using [M]
+  ipra_rcases lt_or_le (binaryLength M) (binaryLength c) as hlt | hle with *
+  · exact .botE _ ((binary_length_minimal c (binaryLength M) hlt).impE
+      (le_trans enough (binary_length_correct (Γ := _) M).andE₁))
+  · exact le_trans hle (le_add_right _ _)
 
 /-- The scheduled sample clock always pays its underlying kernel precision. -/
 theorem kernel_precision_le_sample_clock (C y h E H V B J R S : PTm n) :
@@ -122,46 +117,36 @@ theorem scheduled_column_of_crossed_clearance_at (y h B E H J S L U R i z V F K 
   have hF : Γ ⊢[PRAAx] le one F := le_trans (refinement_positive C C H C V P) hFpaid
   have hA : Γ ⊢[PRAAx] le one A := positive_product _ _ hF (common_denominator_positive R)
   have hAS := positive_product _ _ hA hS
-  have hAL : Γ ⊢[PRAAx] le (A*L) (two*(A*S)) :=
-    le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_left A hL)
-  have hlo' : Γ ⊢[PRAAx] le (A*S) (num 4*(A*L)) :=
-    le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_left A hlo)
-  have hAU : Γ ⊢[PRAAx] le (A*U) ((A*S)*H) :=
-    le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_left A hU)
+  have hAL : Γ ⊢[PRAAx] le (A*L) (two*(A*S)) := by ipra_le! with [mul_le_mul_left A hL]
+  have hlo' : Γ ⊢[PRAAx] le (A*S) (num 4*(A*L)) := by ipra_le! with [mul_le_mul_left A hlo]
+  have hAU : Γ ⊢[PRAAx] le (A*U) ((A*S)*H) := by ipra_le! with [mul_le_mul_left A hU]
   have clockMesh : Γ ⊢[PRAAx] le (requiredClock p B (H+two) (A*S)) K :=
     le_trans (le_add_right _ P) hK
   have clockRoot : Γ ⊢[PRAAx] le (requiredClock p B (H+two) (rawDen r)) K :=
     le_trans hP.andE₂.andE₂ (le_trans (le_add_left P _) hK)
   have pF : Γ ⊢[PRAAx] le P F := le_trans (reserve_paid C C H C V P) hFpaid
-  have fS : Γ ⊢[PRAAx] le F (A*S) :=
-    le_trans (le_congr (Common.mul_one_right F) (.eqRefl _) (mul_le_mul_left F (common_denominator_positive R)))
-      (le_congr (Common.mul_one_right A) (.eqRefl _) (mul_le_mul_left A hS))
+  have fS : Γ ⊢[PRAAx] le F (A*S) := by
+    ipra_le! with [mul_le_mul_left F (common_denominator_positive R), mul_le_mul_left A hS] using [A]
   have cap := uniform_caps K y h J S U R i hy live
   have pole := common_mesh_phase K y h J S L U H R i F C C (degree C C H C V) C one t z V
     hS hL hU hF live cap.andE₁ cap.andE₂.andE₁ (le_refl _) cap.andE₂.andE₂ hV (le_refl _)
     (le_trans (mesh_paid C C H C V P) hFpaid) (le_trans (square_paid C C H C V P) hFpaid)
     (le_trans (phase_paid C V) (GaussianExponentialReference.unit_monotone htClock)) strict
-  refine .orE (crossing_bit_cases J S L U r) ?_ ?_
-  · have miss : (crossingBit J S L U r ≐ zero) :: Γ ⊢[PRAAx] crossingBit J S L U r ≐ zero := .hyp0
-    have ext := common_mesh_excluded p K B H C C y h J S L U F R i H V hy.wk hh.wk hB.wk hS.wk hL.wk hlo.wk
-      hU.wk hU.wk hF.wk live.wk cap.andE₁.wk cap.andE₂.andE₁.wk hV.wk (le_add_left _ _)
-      (le_trans hP.andE₂.andE₁ pF).wk clockMesh.wk miss
+  ipra_rcases crossing_bit_cases J S L U r as miss | hit with *
+  · have ext := common_mesh_excluded p K B H C C y h J S L U F R i H V hy hh hB hS hL hlo
+      hU hU hF live cap.andE₁ cap.andE₂.andE₁ hV (le_add_left _ _) (le_trans hP.andE₂.andE₁ pF) clockMesh miss
     have zero : _ ⊢[PRAAx] target ≐ qzero :=
       (qmul_congr (residue_row_rejected K y h J S L U r miss) (.eqRefl _)).eqTrans (qmul_zero_left _)
-    exact distance_radius_mono actual target one V two V hV.wk hV.wk
-      (mul_le_mul_right V Common.one_le_two) (distance_congr (.eqRefl _) zero.eqSymm (.eqRefl _) (.eqRefl _) ext)
-  · have hit : (crossingBit J S L U r ≐ one) :: Γ ⊢[PRAAx] crossingBit J S L U r ≐ one := .hyp0
-    have inr := Prf.impE strict.wk hit
-    have f : RetainedInteriorRegularRows.Inputs ((crossingBit J S L U r ≐ one) :: Γ)
-        p K B y h J S L U H R i (A*S) (A*L) (A*U) one E :=
-      ⟨hy.wk,hh.wk,hB.wk,hS.wk,hlo.wk,hU.wk,inr,can.wk,clockRoot.wk,hAS.wk,hlo'.wk,hAL.wk,hAU.wk,
-        clockMesh.wk,le_refl one,hE.wk⟩
+    ipra_radius_mono ext with [zero.eqSymm]
+  · have inr := Prf.impE strict hit
+    have f : RetainedInteriorRegularRows.Inputs _ p K B y h J S L U H R i (A*S) (A*L) (A*U) one E :=
+      ⟨hy,hh,hB,hS,hlo,hU,inr,can,clockRoot,hAS,hlo',hAL,hAU,clockMesh,le_refl one,hE⟩
     have reg := original_interior_regular_tolerance_of_local_clearance p K B y h J S L U H R i (A*S) (A*L) (A*U) H one E V f
-      live.wk hAU.wk hb.wk ht.wk (Prf.impE hr.wk hit) hl.wk hV.wk (le_add_right _ _) (le_trans hP.andE₁ (le_trans pF fS)).wk
+      live hAU hb ht (Prf.impE hr hit) hl hV (le_add_right _ _) (le_trans hP.andE₁ (le_trans pF fS))
     have d := GaussianNameArithmetic.sum_distance (originalPole K y h J (A*S) (A*L) (A*U) H R i) target
-      (regularColumn K y h J (A*S) (A*L) (A*U) H R i) qzero one one V hV.wk pole.wk reg
-    exact distance_congr (weighted_column_split K y h J (A*S) (A*L) (A*U) H R i).eqSymm
-      (qadd_zero_right target (qmul_canonical _ _)) (by ipra_ring) (.eqRefl _) d
+      (regularColumn K y h J (A*S) (A*L) (A*U) H R i) qzero one one V hV pole reg
+    ipra_dist_congr d with [(weighted_column_split K y h J (A*S) (A*L) (A*U) H R i).eqSymm,
+      qadd_zero_right target (qmul_canonical _ _)]
 
 /-- The actual weighted column and the actual masked Machin contribution
 agree at the joint primitive-recursive schedule, with error 2/V per

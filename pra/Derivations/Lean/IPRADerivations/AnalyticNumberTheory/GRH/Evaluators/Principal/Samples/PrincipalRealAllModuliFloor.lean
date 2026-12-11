@@ -1,6 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Samples.PrincipalRealRepeatedPrimeTransfer
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Samples.PrincipalRealSieveUniformBudget
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.FactorVector
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! The corrected real principal numerator has a strictly signed
 finite margin at every positive modulus. The proof uses bounded
@@ -82,16 +84,11 @@ ipra_subst admissible [Fm.subst_and,subst_le,PTm.subst_mul,subst_rootWeight,subs
 
 private theorem initial (Q K a b t : PTm n) (h : Γ ⊢[PRAAx] admissible Q K a b t) :
     Γ ⊢[PRAAx] floorAt one K a b t := by
-  have hQ := h.andE₁
-  have ha := h.andE₂.andE₁
-  have ab := h.andE₂.andE₂.andE₁
-  have half := h.andE₂.andE₂.andE₂.andE₁
-  have later := h.andE₂.andE₂.andE₂.andE₂
-  have ht := later.andE₁
-  have clock := later.andE₂.andE₁
-  have tQ : Γ ⊢[PRAAx] le t (Q*t) := le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right t hQ)
-  have cQ : Γ ⊢[PRAAx] le (num 4) (num 512*pw Q (num 3)) := le_trans (le_of_eq_add (d := num 508) (by ipra_ring))
-    (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left (num 512) (pw_one_le hQ _)))
+  dsimp only [admissible] at h
+  ipra_rcases h as ⟨hQ, ha, ab, half, ht, clock, _⟩
+  have tQ : Γ ⊢[PRAAx] le t (Q*t) := by ipra_le! with [mul_le_mul_right t hQ]
+  have cQ : Γ ⊢[PRAAx] le (num 4) (num 512*pw Q (num 3)) := by
+    ipra_le! with [mul_le_mul_left (num 512) (pw_one_le hQ (num 3))]
   have pay := le_trans (Common.mul_le_mul cQ (Common.mul_le_mul tQ tQ)) clock
   have home := PrincipalRealLeftPrefix.boundary_mass K a b t ha ab ht
   have ph := natEq (phi_one (Γ := Γ) (n := n))
@@ -123,12 +120,9 @@ private theorem factor_case (Q K a b t u : PTm n) (h : Γ ⊢[PRAAx] admissible 
     ((entry m K a b t).eqSymm.eqTrans (sum_zero_elim body prior less))
   have state : Γ ⊢[PRAAx] floorAt m K a b (m*t) := base
   have fit := le_congr (form.eqTrans (mul_comm _ _)) (.eqRefl _) lim
-  have ha := h.andE₂.andE₁
-  have ab := h.andE₂.andE₂.andE₁
-  have half := h.andE₂.andE₂.andE₂.andE₁
-  have later := h.andE₂.andE₂.andE₂.andE₂
-  have ht := later.andE₁
-  have pay := PrincipalRealSieveUniformBudget.factor Q K a b m d t hm hd ht fit later.andE₂.andE₁ later.andE₂.andE₂
+  dsimp only [admissible] at h
+  ipra_rcases h as ⟨_, ha, ab, half, ht, clock, weight⟩
+  have pay := PrincipalRealSieveUniformBudget.factor Q K a b m d t hm hd ht fit clock weight
   have target : Γ ⊢[PRAAx] floorAt (m*d) K a b (d*(m*t)) := by
     refine (eq_or_ne (rem m d) zero).orE ?_ ?_
     · exact .impE (.impE (PrincipalRealRepeatedPrimeTransfer.floor_step m K a b d t ha.wk ab.wk hm.wk hp.wk Prf.hyp0 ht.wk) pay.wk) state.wk

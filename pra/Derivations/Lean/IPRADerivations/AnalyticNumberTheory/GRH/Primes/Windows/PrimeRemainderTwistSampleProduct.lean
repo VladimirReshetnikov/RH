@@ -1,6 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderTwistValidity
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterCyclicRootMultiplication
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RetainedCharacterColumnReindex
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! Exact transport of both lifted root samples to the common product
 order, followed by the checked error for a reduced sum of exponents. -/
@@ -77,12 +79,10 @@ private theorem lifted_congr (q Q : PTm n) {A B : PTm n} (h : Γ ⊢[PRAAx] A �
 
 private theorem exponent_bound (q A r : PTm n) (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) :
     Γ ⊢[PRAAx] lt (exponent q A r) (totientT q) := by
-  let h := totientT q
   have hpos := Order.phi_pos hq
-  have hd : Γ ⊢[PRAAx] lt (digit q A r) (succ h) := rem_lt' (Common.pos_of_succ (.eqRefl (succ h))) _
+  have hd : Γ ⊢[PRAAx] lt (digit q A r) (succ (totientT q)) := rem_lt' (Common.pos_of_succ (.eqRefl _)) _
   have cut := LeanProofs.IPRA.Order.monus_le_of_le_add
-    (le_congr (.eqRefl _) ((hpos.eqTrans (succ_eq_add_one _)).eqTrans (add_comm _ _))
-      (LeanProofs.IPRA.Order.le_of_lt_succ hd))
+    (by ipra_le! with [hpos, hd] using [totientT] : Γ ⊢[PRAAx] le (digit q A r) (one+pred (totientT q)))
   exact lt_congr (.eqRefl _) hpos.eqSymm (LeanProofs.IPRA.Order.lt_succ_of_le cut)
 
 theorem sample_at_raw (q a p t : PTm n)
@@ -157,30 +157,27 @@ private theorem lifted_augmented (q Q a p t : PTm n)
     Γ ⊢[PRAAx] (nonzeroT (digit Q B r) ≐ one) ⋏
       (rootSample p (totientT Q) (exponent Q B r) ≐ augmentedSample q p t a) := by
   intro r B
-  refine (LeanProofs.IPRA.Order.lt_succ_cases ha).orE ?_ ?_
-  · have read := lifted_retained q Q a p t (augmentedRaw q a) hq.wk hQ.wk hdiv.wk Prf.hyp0
-      (augmented_retained q a Prf.hyp0) hu.wk
-    exact .andI read.andE₁ (read.andE₂.eqTrans (augmented_sample_retained q p t a Prf.hyp0).eqSymm)
-  · let Δ := (a ≐ count q)::Γ
-    have ha' : Δ ⊢[PRAAx] a ≐ count q := Prf.hyp0
+  ipra_rcases LeanProofs.IPRA.Order.lt_succ_cases ha as hlt | ha' with *
+  · have read := lifted_retained q Q a p t (augmentedRaw q a) hq hQ hdiv hlt (augmented_retained q a hlt) hu
+    exact .andI read.andE₁ (read.andE₂.eqTrans (augmented_sample_retained q p t a hlt).eqSymm)
+  · let Δ := (a ≐ count q) :: Γ
     have Bcode : Δ ⊢[PRAAx] B ≐ principalRaw Q :=
-      (lifted_congr q Q (augmented_principal q a ha')).eqTrans (principal_lift q Q hq.wk hQ.wk hdiv.wk)
-    have rUnit : Δ ⊢[PRAAx] gcd r Q ≐ one := (gcd_rem hQ.wk t).eqTrans hu.wk
+      (lifted_congr q Q (augmented_principal q a ha')).eqTrans (principal_lift q Q hq hQ hdiv)
     have targetDigit : Δ ⊢[PRAAx] digit Q B r ≐ one :=
       (digit_congr Q Bcode (.eqRefl r)).eqTrans
-        ((principal_digit Q r hQ.wk (rem_lt' hQ.wk t)).eqTrans (eqb_of_eq rUnit))
+        ((principal_digit Q r hQ (rem_lt' hQ t)).eqTrans (eqb_of_eq ((gcd_rem hQ t).eqTrans hu)))
     have read : Δ ⊢[PRAAx] augmentedSample q p t a ≐ augmentedSample q p t (count q) := by
       ipra_congr (augmentedSample (var 0) (var 1) (var 2) (var 3) : PTm 4)
         with [.eqRefl q,.eqRefl p,.eqRefl t,ha'] using [subst_augmentedSample]
     have mask : Δ ⊢[PRAAx] eqb (gcd t q) one ≐ one :=
-      eqb_of_eq ((gcd_rem hq.wk t).eqSymm.eqTrans (unit_project hq.wk hdiv.wk hu.wk))
+      eqb_of_eq ((gcd_rem hq t).eqSymm.eqTrans (unit_project hq hdiv hu))
     have point : Δ ⊢[PRAAx] naturalPoint (eqb (gcd t q) one) ≐ naturalPoint one := by
       ipra_congr (naturalPoint (var 0) : PTm 1) with [mask] using [subst_naturalPoint]
-    have source := read.eqTrans ((augmented_sample_principal q p t).eqTrans point)
     have target := (root_congr (.eqRefl (totientT Q))
       ((congrMonus targetDigit (.eqRefl _)).eqTrans (monus_self one))).eqTrans
-      (root_at_zero p (totientT Q) (Common.one_le_of_pos (Order.phi_pos hQ.wk)))
-    exact .andI (successor_bit targetDigit) (target.eqTrans source.eqSymm)
+      (root_at_zero p (totientT Q) (Common.one_le_of_pos (Order.phi_pos hQ)))
+    exact .andI (successor_bit targetDigit)
+      (target.eqTrans (read.eqTrans ((augmented_sample_principal q p t).eqTrans point)).eqSymm)
 
 /-- The numerical sample at the actual product-table ordinal is within
 the cyclic multiplication error of the ordinary level-q sample times
@@ -203,11 +200,10 @@ theorem twist_sample_product (q d a p t s : PTm n)
   let B := lifted d Q (legendreRaw d)
   let x := exponent Q A r
   let y := exponent Q B r
-  have qpos := Common.pos_of_one_le hq
-  have dpos := Common.pos_of_two_le (prime_two hd)
-  have hQ2 : Γ ⊢[PRAAx] le two Q := le_congr (one_mul two) (.eqRefl _) (Common.mul_le_mul hq (prime_two hd))
-  have hQ := Common.pos_of_two_le hQ2
-  have hH := Common.one_le_of_pos (Order.phi_pos hQ)
+  have qpos : Γ ⊢[PRAAx] q ≐ succ (pred q) := by ipra_pos [hq]
+  have dpos : Γ ⊢[PRAAx] d ≐ succ (pred d) := by ipra_pos [prime_two hd]
+  have hQ : Γ ⊢[PRAAx] Q ≐ succ (pred Q) := by ipra_pos [hq, prime_two hd] using [Q]
+  have hH : Γ ⊢[PRAAx] le one H := by ipra_pos [Order.phi_pos hQ] using [H]
   have qDiv : Γ ⊢[PRAAx] dvd q Q := DiophantineNumberTheory.Coprime.dvd_mul' qpos d (DiophantineNumberTheory.Coprime.dvd_self' qpos)
   have dDiv : Γ ⊢[PRAAx] dvd d Q := dvd_congr (mul_comm d q) (DiophantineNumberTheory.Coprime.dvd_mul' dpos q (DiophantineNumberTheory.Coprime.dvd_self' dpos))
   have left := lifted_augmented q Q a p t qpos hQ qDiv ha hu

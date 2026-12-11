@@ -1,6 +1,10 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderComputedJet
 import IPRADerivations.Analysis.RationalArithmetic.Translations.GaussianRationalTranslation
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRationalWeightedApartness
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
+import IPRADerivations.Foundations.PowerTactics
 
 /-! Bounds for the computed quotient jet after translating finite Horner polynomials
 to a rational center. The translated coefficient cap depends on the requested
@@ -19,15 +23,15 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
 open GaussianRationalHorner (horner horner_zero horner_succ evaluate qzero qadd qmul positive_product subst_horner)
 open GaussianRationalMetric (bounded boundedSyntax distanceBounded subst_bounded)
-open GaussianRationalReciprocal (bound_congr bounded_product bounded_sum reciprocal)
-open GaussianCoefficientNameBounds (bounded_radius_mono bounded_radius_mono_den bounded_radius_mono_one)
+open GaussianRationalReciprocal (bound_congr bounded_product reciprocal)
+open GaussianCoefficientNameBounds (bounded_radius_mono_den bounded_radius_mono_one)
 open GaussianEuclideanResidualRadius (coefficientBounds coefficient_at subst_coefficientBounds)
 open GaussianMonicResidualRadius (zero_bounded)
 open GaussianRationalSyntheticDivision (quotient quotient_length quotient_lookup)
 open GaussianRationalTranslation (translated translated_length translated_canonical)
 open GaussianRationalTranslationStages (stage stage_zero stage_succ remaining)
 open GaussianRationalLowCoefficientConvolution
-  (exponentCoefficient exponent_inside exponent_outside subst_exponentCoefficient)
+  (exponentCoefficient exponent_inside exponent_outside)
 open GaussianRationalLowerBounds (lower)
 open GaussianRationalNaturalScale (natScale)
 open GaussianRationalDistanceOrder (distance_symmetric)
@@ -61,13 +65,8 @@ private theorem horner_half_bound (C t M k : PTm n)
       let c := entry (sh C) j
       let Δ := lt j (length (sh C)) :: bounded y (sh M*two) one :: Γ.map Fm.shift
       have hc : Δ ⊢[PRAAx] bounded c (sh M) one := coefficient_at _ _ _ cs.wk.wk Prf.hyp0
-      have htwo : Δ ⊢[PRAAx] le one two := Common.one_le_succ one
-      have mul := bound_congr (.eqRefl _) (.eqRefl _) (one_mul two)
-        (bounded_product y (sh t) (sh M*two) one one two (le_refl _) htwo Prf.hyp1 ht')
-      have add := bounded_sum (qmul y (sh t)) c (sh M*two*one) two (sh M) one htwo (le_refl _) mul hc
-      have res : Δ ⊢[PRAAx] bounded (qadd (qmul y (sh t)) c) (sh M*two) one :=
-        bounded_radius_mono _ _ _ _ _ (positive_product two one htwo (le_refl _)) (le_refl _)
-          (le_congr (by ipra_ring) (.eqRefl _) (le_refl ((sh M*two)*(two*one)))) add
+      have res : Δ ⊢[PRAAx] bounded (qadd (qmul y (sh t)) c) (sh M*two) one := by
+        ipra_bound_arith with [(Prf.hyp1 : Δ ⊢[PRAAx] bounded y (sh M*two) one), ht', hc]
       exact bound_congr (horner_succ _ _ _).eqSymm (.eqRefl _) (.eqRefl _) res
   ipra_simpa_inst [subst_bounded,subst_horner,PTm.subst_mul,PTm.subst_succ,PTm.subst_zero,sh] using ind
 
@@ -113,9 +112,7 @@ private theorem stage_cap_step (C d t M j : PTm n)
   let Δ := le (succ j) d :: Γ
   have live : Δ ⊢[PRAAx] le j d := le_trans (le_succ_self _) Prf.hyp0
   have ls := GaussianRationalTranslationStages.stage_length C d t j hLen.wk live
-  have cap : Δ ⊢[PRAAx] shiftCap M j*two ≐ shiftCap M (succ j) := by
-    unfold shiftCap
-    exact ((mul_assoc M (pw two j) two).eqTrans (congrMul (.eqRefl M) (pw_succ two j).eqSymm))
+  have cap : Δ ⊢[PRAAx] shiftCap M j*two ≐ shiftCap M (succ j) := by ipra_pow_eq using [shiftCap]
   exact quotient_half_bound (stage C d t j) t (remaining d j) (shiftCap M j) (stage C d t (succ j))
     (shiftCap M (succ j)) ls (.impE old.wk live) ht.wk (stage_succ _ _ _ _) cap
 
@@ -138,8 +135,7 @@ private theorem stage_cap (C d t M j : PTm n)
     have cs : Δ ⊢[PRAAx] coefficientBounds (sh C) (sh M) := by
       simpa only [Δ,sh,Fm.shift,Syn.shift,subst_coefficientBounds] using hC.wk.shift.wk
     have read := stage_zero (Γ := Δ) (sh C) (sh d) (sh t)
-    have cap0 : Δ ⊢[PRAAx] sh M ≐ shiftCap (sh M) zero :=
-      ((congrMul (.eqRefl _) (pw_zero _)).eqTrans (Common.mul_one_right _)).eqSymm
+    have cap0 : Δ ⊢[PRAAx] sh M ≐ shiftCap (sh M) zero := by ipra_pow_eq using [shiftCap]
     exact bound_congr (entry_congr read.eqSymm (.eqRefl _)) cap0 (.eqRefl _)
       (coefficient_at _ _ _ cs (lt_congr (.eqRefl _) (congrFst read) Prf.hyp0))
   have ls : Γ.map Fm.shift ⊢[PRAAx] length (sh C) ≐ succ (sh d) := by
@@ -170,23 +166,16 @@ private theorem translated_coefficient_bound (C d t M K i : PTm n)
     (hC : Γ ⊢[PRAAx] coefficientBounds C M) (ht : Γ ⊢[PRAAx] bounded t one two)
     (hi : Γ ⊢[PRAAx] le i K) :
     Γ ⊢[PRAAx] bounded (exponentCoefficient (translated C d t) d i) (translatedCap M K) one := by
-  refine .orE (lt_or_le d i) ?_ ?_
-  · exact bound_congr (exponent_outside _ _ _ Prf.hyp0).eqSymm (.eqRefl _) (.eqRefl _)
+  ipra_rcases lt_or_le d i as out | live with *
+  · exact bound_congr (exponent_outside _ _ _ out).eqSymm (.eqRefl _) (.eqRefl _)
       (zero_bounded _ one (le_refl _))
-  · have live : le i d :: Γ ⊢[PRAAx] le i d := Prf.hyp0
-    let S := stage C d t i
-    have cs := stage_cap C d t M i hLen.wk hC.wk ht.wk live
-    have eval : le i d :: Γ ⊢[PRAAx] bounded (evaluate S t) (shiftCap M i*two) one :=
-      horner_half_bound S t (shiftCap M i) (length S) cs ht.wk (le_refl _)
-    have atI := (exponent_inside (translated C d t) d i live).eqTrans
-      (GaussianRationalTranslation.ascending_coefficient C d t i live)
-    have hp : le i d :: Γ ⊢[PRAAx] le (succ i) (succ K) := (succ_monus_succ i K).eqTrans hi.wk
-    have grow := pw_le_pw_exp (Common.one_le_succ one) hp
+  · have eval := horner_half_bound (stage C d t i) t (shiftCap M i) (length (stage C d t i))
+      (stage_cap C d t M i hLen hC ht live) ht (le_refl _)
     have cap : le i d :: Γ ⊢[PRAAx] le (shiftCap M i*two) (translatedCap M K) := by
-      unfold translatedCap shiftCap
-      exact le_congr ((congrMul (.eqRefl M) (pw_succ two i)).eqTrans (mul_assoc _ _ _).eqSymm)
-        (.eqRefl _) (Common.mul_le_mul (le_refl M) grow)
-    exact bound_congr atI.eqSymm (.eqRefl _) (.eqRefl _) (bounded_radius_mono_one cap eval)
+      ipra_pow_le with [hi] using [translatedCap, shiftCap]
+    exact bound_congr ((exponent_inside (translated C d t) d i live).eqTrans
+      (GaussianRationalTranslation.ascending_coefficient C d t i live)).eqSymm
+      (.eqRefl _) (.eqRefl _) (bounded_radius_mono_one cap eval)
 
 /-- All the actual translated Taylor coefficients through order K have the
 same degree-independent cap, even if the original degree is below K. -/
@@ -209,9 +198,7 @@ def shiftDenominator (M D : PTm n) : PTm n := num 8*D*succ M
 
 private theorem shift_denominator_at_least_two (M D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
     Γ ⊢[PRAAx] le two (shiftDenominator M D) := by
-  have base : Γ ⊢[PRAAx] le two (num 8) := le_of_eq_add (d := num 6) (by ipra_ring)
-  unfold shiftDenominator
-  exact le_congr (by ipra_ring) (.eqRefl _) (Common.mul_le_mul (Common.mul_le_mul base hD) (Common.one_le_succ M))
+  ipra_le! with [hD] using [shiftDenominator]
 
 private theorem small_is_half (t M D : PTm n) (hD : Γ ⊢[PRAAx] le one D)
     (ht : Γ ⊢[PRAAx] bounded t one (shiftDenominator M D)) :
@@ -231,7 +218,7 @@ private theorem denominator_shift_error (Q d t M D : PTm n)
   let B := shiftDenominator M D
   have htwo : Γ ⊢[PRAAx] le one two := Common.one_le_succ one
   have hB : Γ ⊢[PRAAx] le one B := le_trans htwo (shift_denominator_at_least_two M D hD)
-  have h2D := positive_product two D htwo hD
+  have h2D : Γ ⊢[PRAAx] le one (two*D) := by ipra_pos [hD]
   have cs : Γ ⊢[PRAAx] coefficientBounds S (M*two) :=
     quotient_half_bound Q qzero d M S (M*two) hLen hQ (zero_bounded _ _ htwo) (.eqRefl _) (.eqRefl _)
   have vv : Γ ⊢[PRAAx] bounded v (M*two*two) one :=
@@ -247,13 +234,8 @@ private theorem denominator_shift_error (Q d t M D : PTm n)
       ((GaussianNameArithmetic.sum_difference_cancel_right (qmul t v) qzero r).eqTrans
         (GaussianRationalReconstruction.qsub_zero_right _ can))
   have raw := bounded_product t v one B (M*two*two) one hB (le_refl _) ht vv
-  have cross : Γ ⊢[PRAAx] le ((one*(M*two*two))*(two*D)) (one*(B*one)) := by
-    have m : Γ ⊢[PRAAx] le M (succ M) := le_succ_self M
-    have grow := Common.mul_le_mul (le_refl (num 8*D)) m
-    exact le_congr (by ipra_ring) (by dsimp only [B,shiftDenominator]; ipra_ring) grow
-  have rDistance : Γ ⊢[PRAAx] distanceBounded (evaluate Q t) r one (two*D) :=
-    bound_congr delta.eqSymm (.eqRefl _) (.eqRefl _)
-      (bounded_radius_mono _ _ _ _ _ (positive_product B one hB (le_refl _)) h2D cross raw)
+  have rDistance : Γ ⊢[PRAAx] bounded (GaussianRationalMetric.qsub (evaluate Q t) r) one (two*D) := by
+    ipra_radius_mono raw with [delta.eqSymm] using [B, shiftDenominator]
   exact distance_symmetric _ _ _ _ h2D rDistance
 
 /-- The actual translated denominator retains half its center margin on the

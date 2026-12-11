@@ -1,5 +1,9 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.RetainedPrimePowerEulerTail
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.RetainedPrimePowerObservationRetiming
+import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Core.RewriteTactics
+import IPRADerivations.Foundations.PowerTactics
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
 /-! A primitive-recursive Gaussian Cauchy name of the literal right-line prime-power series. -/
 
@@ -16,7 +20,7 @@ open GeneratedExponentTables (count subst_count)
 open GaussianCoefficientNameBounds (unit subst_unit unit_positive)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder
-  (distance_congr distance_triangle_same distance_radius_mono distance_from_later_observations)
+  (distance_congr distance_from_later_observations)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianExponentialReference (unit_monotone)
 open GaussianRootSchedule (binaryLength binary_length_correct binary_length_minimal)
@@ -58,76 +62,45 @@ private theorem binary_length_unit (j : PTm n) : Γ ⊢[PRAAx] binaryLength (uni
       (AnalyticNumberTheory.WeightedMangoldt.pw_lt_exp (le_refl two) Prf.hyp0)
 
 private theorem row_cost_linear (j : PTm n) : Γ ⊢[PRAAx] rowCost (two*j) ≐ num 78760*j+num 12 := by
-  have f : Γ ⊢[PRAAx] (productBudget : PTm n) ≐ num 13124 :=
-    (congrAdd (congrMul (.eqRefl two) (pw_numeral 3 8)) (.eqRefl two)).eqTrans (by ipra_ring)
+  have f : Γ ⊢[PRAAx] (productBudget : PTm n) ≐ num 13124 := by ipra_pow_eq using [productBudget]
   have g := binary_length_unit (Γ := Γ) (two*j)
-  have e : Γ ⊢[PRAAx] rowCost (two*j) ≐
-      (num 13124*(two*j)+num 4)*num 3+(two*(two*j))*num 4 :=
-    congrAdd (congrMul (congrAdd (congrMul f (.eqRefl _)) (.eqRefl _)) (.eqRefl _))
-      (congrMul (congrMul (.eqRefl _) g) (.eqRefl _))
-  exact e.eqTrans (by ipra_ring)
+  unfold rowCost
+  ipra_rw! [f, g]
 
 private theorem row_cost_power (j : PTm n) : Γ ⊢[PRAAx] le (rowCost (two*j)) (unit (num 17+j)) := by
-  have linear : Γ ⊢[PRAAx] le (num 78760*j+num 12) (num 131072*succ j) :=
-    le_of_eq_add (d := num 52312*j+num 131060) (by ipra_ring)
-  have pay := mul_le_mul_left (num 131072) (RationalClosure.succ_le_two_pow (Γ := Γ) j)
   have pow : Γ ⊢[PRAAx] unit (num 17+j) ≐ num 131072*unit j :=
     (pw_add two (num 17) j).eqTrans (congrMul (pw_numeral 2 17) (.eqRefl _))
-  exact le_congr (row_cost_linear j).eqSymm pow.eqSymm (le_trans linear pay)
+  exact le_congr (row_cost_linear j).eqSymm pow.eqSymm
+    (le_trans (by ipra_le!) (mul_le_mul_left (num 131072) (RationalClosure.succ_le_two_pow (Γ := Γ) j)))
 
 private theorem clock_paid (s : PTm n) :
     Γ ⊢[PRAAx] le (dyadic (shell s)*rowCost (two*shell s)*unit (succ s)) (unit (clock s)) := by
-  let j := shell s
-  have clocks : Γ ⊢[PRAAx] unit (clock s) ≐ (dyadic j*unit (num 17+j))*unit (succ s) := by
-    have exponent : Γ ⊢[PRAAx] clock s ≐ (two*j+(num 17+j))+succ s := by dsimp only [clock,j]; ipra_ring
-    exact (congrAp2 powF exponent (.eqRefl _)).eqTrans
-      ((pw_add two _ _).eqTrans (congrMul (pw_add two _ _) (.eqRefl _)))
-  exact le_congr (.eqRefl _) clocks.eqSymm
-    (mul_le_mul_right (unit (succ s)) (mul_le_mul_left (dyadic j) (row_cost_power j)))
+  have e : Γ ⊢[PRAAx] (dyadic (shell s)*unit (num 17+shell s))*unit (succ s) ≐ unit (clock s) := by
+    ipra_pow_eq using [dyadic, unit, clock]
+  exact le_congr (.eqRefl _) e (mul_le_mul_right (unit (succ s)) (mul_le_mul_left _ (row_cost_power (shell s))))
 
 private theorem fixed_weight_clock_paid (E v s L : PTm n)
     (hs : Γ ⊢[PRAAx] le (v+binaryLength E) s)
     (weight : Γ ⊢[PRAAx] le L (unit (num 16+shell s))) :
     Γ ⊢[PRAAx] le (E*L*dyadic (shell s)*unit (v+two)) (unit (clock s)) := by
-  let j := shell s
-  let X := dyadic j
-  have budget : Γ ⊢[PRAAx] le (binaryLength E+(v+two)) (s+two) :=
-    le_congr (by ipra_ring) (.eqRefl _) (Common.add_le_add hs (le_refl two))
+  have budget : Γ ⊢[PRAAx] le (binaryLength E+(v+two)) (s+two) := by ipra_le! with [hs]
   have hE : Γ ⊢[PRAAx] le (E*unit (v+two)) (unit (s+two)) :=
-    le_trans (le_congr (.eqRefl _) (pw_add two (binaryLength E) (v+two)).eqSymm
-      (mul_le_mul_right (unit (v+two)) (binary_length_correct E).andE₁))
-      (unit_monotone budget)
-  have exponent : Γ ⊢[PRAAx] clock s ≐ (num 16+j+two*j)+(s+two) := by
-    dsimp only [clock,j]
-    ipra_ring
-  have power : Γ ⊢[PRAAx] unit (clock s) ≐ (unit (num 16+j)*X)*unit (s+two) :=
-    (congrAp2 powF exponent (.eqRefl _)).eqTrans
-      ((pw_add two _ _).eqTrans (congrMul (pw_add two (num 16+j) (two*j)) (.eqRefl _)))
-  exact le_congr (by ipra_ring) power.eqSymm
-    (Common.mul_le_mul (mul_le_mul_right X weight) hE)
+    le_trans (le_congr (.eqRefl _) (by ipra_pow_eq using [unit])
+      (mul_le_mul_right (unit (v+two)) (binary_length_correct E).andE₁)) (unit_monotone budget)
+  exact le_congr (by ipra_ring) (by ipra_pow_eq using [dyadic, unit, clock])
+    (Common.mul_le_mul (mul_le_mul_right (dyadic (shell s)) weight) hE)
 
 private theorem shell_square_bound (s : PTm n) :
     Γ ⊢[PRAAx] le (shell s*shell s) (unit (succ (shell s))) := by
   have all : ([] : List (Fm PTm 1)) ⊢[PRAAx]
       le (shell (var 0)*shell (var 0)) (unit (succ (shell (var 0)))) := by
     ipra_ind (le_QF _ _) [subst_le, subst_shell, subst_unit]
-    · have base : ([] : List (Fm PTm 0)) ⊢[PRAAx] le (num 25) (num 64) :=
-        le_of_eq_add (d := num 39) (by ipra_ring)
-      have exponent : ([] : List (Fm PTm 0)) ⊢[PRAAx] num 6 ≐ succ (shell zero) := by
-        dsimp only [shell]
-        ipra_ring
-      exact le_congr (by dsimp only [shell]; ipra_ring)
-        ((pw_numeral 2 6).eqSymm.eqTrans (congrAp2 powF exponent (.eqRefl two))) base
+    · ipra_pow_le using [shell, unit]
     · let k : PTm 1 := var 0
       let j := shell k
       let Δ : List (Fm PTm 1) := [le (j*j) (unit (succ j))]
-      have step : Δ ⊢[PRAAx] le (shell (succ k)*shell (succ k)) (two*(j*j)) :=
-        le_of_eq_add (d := k*k+num 8*k+num 14) (by dsimp only [shell,j]; ipra_ring)
-      have ej : Δ ⊢[PRAAx] succ j ≐ shell (succ k) := by dsimp only [shell,j]; ipra_ring
-      have power := (mul_comm two (unit (succ j))).eqTrans
-        ((pw_succ two (succ j)).eqSymm.eqTrans (congrAp2 powF (congrSucc ej) (.eqRefl two)))
-      exact le_trans step (le_congr (.eqRefl _) power
-        (mul_le_mul_left two Prf.hyp0))
+      have step : Δ ⊢[PRAAx] le (shell (succ k)*shell (succ k)) (two*(j*j)) := by ipra_le! using [shell, j]
+      exact le_trans step (le_congr (.eqRefl _) (by ipra_pow_eq using [shell, j, unit]) (mul_le_mul_left two Prf.hyp0))
   ipra_simpa_inst [subst_le, PTm.subst_mul, PTm.subst_succ, subst_shell, subst_unit, Matrix.cons_val_zero]
     using (inst (Γ := Γ) all (![s] : Fin 1 → PTm n))
 
@@ -138,25 +111,20 @@ theorem fixed_sampling_square_clock_paid (E v s : PTm n)
     let X := dyadic (shell s)
     let L := num 65*binaryLength X
     Γ ⊢[PRAAx] le (E*L*L*X*unit (v+two)) (unit (clock s)) := by
+  intro X L
   let j := shell s
-  let X := dyadic j
-  let L := num 65*binaryLength X
-  have length : Γ ⊢[PRAAx] binaryLength X ≐ two*j := binary_length_unit (two*j)
-  have h16900 : Γ ⊢[PRAAx] le (num 16900) (num 32768) :=
-    le_of_eq_add (d := num 15868) (by ipra_ring)
   have weight : Γ ⊢[PRAAx] num 16900*(j*j) ≐ L*L := by
     have e : Γ ⊢[PRAAx] num 130*j ≐ L :=
       (by ipra_ring : Γ ⊢[PRAAx] num 130*j ≐ num 65*(two*j)).eqTrans
-        (congrMul (.eqRefl _) length.eqSymm)
-    exact (by ipra_ring : Γ ⊢[PRAAx] num 16900*(j*j) ≐ (num 130*j)*(num 130*j)).eqTrans
-      (congrMul e e)
-  have exponent : Γ ⊢[PRAAx] num 16+j ≐ num 15+succ j := by ipra_ring
+        (congrMul (.eqRefl _) (binary_length_unit (two*j)).eqSymm)
+    exact (by ipra_ring : Γ ⊢[PRAAx] num 16900*(j*j) ≐ (num 130*j)*(num 130*j)).eqTrans (congrMul e e)
   have power : Γ ⊢[PRAAx] unit (num 16+j) ≐ num 32768*unit (succ j) :=
-    (congrAp2 powF exponent (.eqRefl _)).eqTrans
+    (congrAp2 powF (by ipra_ring : Γ ⊢[PRAAx] num 16+j ≐ num 15+succ j) (.eqRefl _)).eqTrans
       ((pw_add two (num 15) (succ j)).eqTrans (congrMul (pw_numeral 2 15) (.eqRefl _)))
-  have cap := le_congr weight power.eqSymm (Common.mul_le_mul h16900 (shell_square_bound s))
-  change Γ ⊢[PRAAx] le (E*L*L*X*unit (v+two)) (unit (clock s))
-  exact le_congr (by dsimp only [X,j]; ipra_ring) (.eqRefl _) (fixed_weight_clock_paid E v s (L*L) hs cap)
+  have cap := le_congr weight power.eqSymm (Common.mul_le_mul (by ipra_le!) (shell_square_bound s))
+  refine le_congr ?_ (.eqRefl _) (fixed_weight_clock_paid E v s (L*L) hs cap)
+  dsimp only [X,j]
+  ipra_ring
 
 /-- The literal cutoff and its prime-power coefficient cap charge at most
 one quarter of the requested dyadic tolerance for any fixed row cost. -/
@@ -164,38 +132,25 @@ theorem fixed_sampling_clock_paid (E v s : PTm n)
     (hs : Γ ⊢[PRAAx] le (v+binaryLength E) s) :
     let X := dyadic (shell s)
     Γ ⊢[PRAAx] le (E*(num 65*binaryLength X)*X*unit (v+two)) (unit (clock s)) := by
+  intro X
   let j := shell s
-  let X := dyadic j
   let L := num 65*binaryLength X
-  have hj : Γ ⊢[PRAAx] le one j :=
-    le_trans (Common.one_le_succ (num 4)) (le_add_left (num 5) s)
-  have length : Γ ⊢[PRAAx] le one (binaryLength X) :=
-    le_congr (.eqRefl _) (binary_length_unit (two*j)).eqSymm (Common.one_le_two_mul j hj)
-  have hL : Γ ⊢[PRAAx] le one L :=
-    le_congr (one_mul one) (.eqRefl _) (Common.mul_le_mul (Common.one_le_succ (num 64)) length)
+  have hj : Γ ⊢[PRAAx] le one j := by ipra_pos using [j, shell]
+  have hL : Γ ⊢[PRAAx] le one L := by ipra_pos [binary_length_unit (two*j), hj] using [L, X, dyadic]
   have larger := le_congr (Common.mul_one_right (E*L)) (.eqRefl _) (mul_le_mul_left (E*L) hL)
   exact le_trans (mul_le_mul_right (unit (v+two)) (mul_le_mul_right X larger))
     (fixed_sampling_square_clock_paid E v s hs)
 
 private theorem tail_paid (s : PTm n) : Γ ⊢[PRAAx] le (num 14*unit (succ s)) (unit (shell s)) := by
-  have cap : Γ ⊢[PRAAx] le (num 28) (num 32) := le_of_eq_add (d := num 4) (by ipra_ring)
-  have left : Γ ⊢[PRAAx] num 28*unit s ≐ num 14*unit (succ s) :=
-    (by ipra_ring : Γ ⊢[PRAAx] num 28*unit s ≐ num 14*(unit s*two)).eqTrans
-      (congrMul (.eqRefl _) (pw_succ two s)).eqSymm
-  have right : Γ ⊢[PRAAx] unit (shell s) ≐ num 32*unit s :=
-    (pw_add two s (num 5)).eqTrans ((congrMul (.eqRefl _) (pw_numeral 2 5)).eqTrans (mul_comm _ _))
-  exact le_congr left right.eqSymm (mul_le_mul_right (unit s) cap)
+  ipra_pow_le using [shell, unit]
 
 private theorem clock_mono (s t : PTm n) (h : Γ ⊢[PRAAx] le s t) :
-    Γ ⊢[PRAAx] le (clock s) (clock t) :=
-  Common.add_le_add (Order.succ_le_succ h)
-    (add_le_add_left (num 17) (mul_le_mul_left (num 3) (add_le_add_right (num 5) h)))
+    Γ ⊢[PRAAx] le (clock s) (clock t) := by
+  ipra_le! with [h] using [clock, shell]
 
 private theorem sample_source (q ordinal s D : PTm n) (h : Γ ⊢[PRAAx] source q ordinal D) :
     Γ ⊢[PRAAx] RetainedPrimePowerEulerLine.source q ordinal (charClock s) (clock s) D := by
-  have extra : Γ ⊢[PRAAx] le (num 7) (num 17) := le_of_eq_add (d := num 10) (by ipra_ring)
-  have prec : Γ ⊢[PRAAx] le (num 7) (clock s) :=
-    le_trans extra (le_trans (le_add_right (num 17) _) (le_add_left _ _))
+  have prec : Γ ⊢[PRAAx] le (num 7) (clock s) := by ipra_le! using [clock, shell]
   exact .andI h.andE₁ (.andI h.andE₂.andE₁
     (.andI (le_add_left (num 552) _) (.andI prec h.andE₂.andE₂)))
 
@@ -211,8 +166,7 @@ theorem prefix_against_sample (s X q ordinal c l K p tpos tneg D : PTm n)
   let j := shell s
   let v := clock s
   have floor : Γ ⊢[PRAAx] le (phasePrecisionFloor v) (charClock s) := by
-    have cap : Γ ⊢[PRAAx] le (num 526) (num 552) := le_of_eq_add (d := num 26) (by ipra_ring)
-    exact add_le_add_left v cap
+    ipra_le! using [phasePrecisionFloor, charClock]
   have hr : Γ ⊢[PRAAx] retimes v (charClock s) c v l v K v p :=
     .andI (.andI floor hc)
       (.andI (.andI (le_refl _) hl) (.andI (.andI (le_refl _) hK) (.andI (le_refl _) hp)))
@@ -221,25 +175,16 @@ theorem prefix_against_sample (s X q ordinal c l K p tpos tneg D : PTm n)
     .andI canonical.andE₁ (.andI canonical.andE₂.andE₁
       (.andI (le_trans canonical.andE₂.andE₂.andE₁ hc)
         (.andI (le_trans canonical.andE₂.andE₂.andE₂.andE₁ hp) canonical.andE₂.andE₂.andE₂.andE₂)))
-  have twoLe : Γ ⊢[PRAAx] le two (unit (two*j)) := by
-    have jOne : Γ ⊢[PRAAx] le one j :=
-      le_trans (le_of_eq_add (d := num 4) (by ipra_ring)) (le_add_left (num 5) s)
-    have expOne : Γ ⊢[PRAAx] le one (two*j) :=
-      le_trans jOne (le_congr (one_mul j) (.eqRefl _) (mul_le_mul_right j Common.one_le_two))
-    exact le_congr (pw_one two) (.eqRefl _) (unit_monotone expOne)
+  have twoLe : Γ ⊢[PRAAx] le two (unit (two*j)) := by ipra_pow_le using [unit, j, shell]
   have same := same_cutoff (dyadic j) q ordinal (charClock s) c v l v K v p tpos tneg D
     (two*j) v canonical hr twoLe (le_refl _)
   have tail := finite_tail X j q ordinal c l K p tpos tneg D later hX
-  have hnext := unit_positive (Γ := Γ) (succ s)
-  have tailPaid := distance_radius_mono _ _ _ _ one (unit (succ s)) (unit_positive j) hnext
-    (le_congr (.eqRefl _) (one_mul _).eqSymm (tail_paid s)) tail
-  have samePaid := distance_radius_mono _ _ _ _ one (unit (succ s)) (unit_positive v) hnext
-    (le_congr (.eqRefl _) (one_mul _).eqSymm (clock_paid s)) same
-  have both := distance_triangle_same _ _ _ _ _ _ hnext tailPaid samePaid
-  exact distance_radius_mono _ _ _ _ one (unit s) hnext (unit_positive s)
-    (le_of_eq_add (d := zero) (by
-      have twice : Γ ⊢[PRAAx] unit (succ s) ≐ unit s*two := pw_succ two s
-      exact (congrMul (.eqRefl _) twice).eqTrans (by ipra_ring))) both
+  let M := prefixSample (dyadic j) q ordinal c l K p tpos tneg D
+  have tailPaid : Γ ⊢[PRAAx] distanceBounded (prefixSample X q ordinal c l K p tpos tneg D) M one (unit (succ s)) := by
+    ipra_radius_mono tail with [tail_paid s] using [j]
+  have samePaid : Γ ⊢[PRAAx] distanceBounded M (sample s q ordinal tpos tneg D) one (unit (succ s)) := by
+    ipra_radius_mono same with [clock_paid s] using [j, v]
+  ipra_metric_chain [tailPaid, samePaid] with [pw_succ two s, unit_positive s]
 
 /-- The actual later Euler observation is within the requested single
 dyadic unit of the earlier observation. -/

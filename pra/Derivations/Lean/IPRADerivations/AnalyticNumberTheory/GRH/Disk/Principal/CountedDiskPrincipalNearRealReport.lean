@@ -105,9 +105,8 @@ older retained test with the same near-real exclusion. -/
 theorem retained_of_remaining (q N y S H j u : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (hN : Γ ⊢[PRAAx] le (num 100) N) (hH : Γ ⊢[PRAAx] le H (reportJT q y+num 8))
     (test : Γ ⊢[PRAAx] remainingNode q (reportJT q y) (reportLT N) S H j u) :
-    Γ ⊢[PRAAx] retainedTest q (reportJT q y) (reportLT N) S H j u := by
-  refine .impI ?_
-  exact CountedDiskPrincipalLeftStripReport.payable q y N S H j u hq.wk hN.wk hH.wk (test.wk.impE Prf.hyp0)
+    Γ ⊢[PRAAx] retainedTest q (reportJT q y) (reportLT N) S H j u :=
+  .impI (CountedDiskPrincipalLeftStripReport.payable q y N S H j u hq.wk hN.wk hH.wk (test.wk.impE Prf.hyp0))
 
 /-- The reduced scan at any original cutoff gives the literal principal
 bit, with all signed mesh and Euler comparisons supplied in iPRA. -/
@@ -118,13 +117,7 @@ theorem certificate (q N y : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hN : Γ ⊢[P
   intro Δ S j u pos large
   dsimp only
   intro h
-  have eJ : liftParameter (reportJT q y) = reportJT (liftParameter q) (liftParameter y) := by
-    simp only [liftParameter,liftGrid,Syn.shift,subst_reportJT]
-  have eL : liftParameter (reportLT N) = reportLT (liftParameter N) := by
-    simp only [liftParameter,liftGrid,Syn.shift,subst_reportLT]
-  have eH : Syn.shift (liftGrid (reportJT q y)+num 8) = reportJT (liftParameter q) (liftParameter y)+num 8 := by
-    simp only [liftParameter,liftGrid,Syn.shift,subst_reportJT,PTm.subst_add,PTm.subst_num]
-  rw [eJ,eL,eH] at h ⊢
+  simp only [liftParameter,liftGrid,Syn.shift,subst_reportJT,subst_reportLT,PTm.subst_add,PTm.subst_num] at h ⊢
   exact retained_of_remaining _ _ _ S _ j u pos large (le_refl _) h
 
 /-- Both original cutoff bits follow from the narrowed principal scans. -/
@@ -159,16 +152,13 @@ private theorem geometry_at_cutoff (q N y : PTm n) (f : Fm PTm n) (hf : Γ ⊢[P
   intro h
   let J := liftParameter (reportJT q y)
   let L := liftParameter (reportLT N)
-  let H := Syn.shift (liftGrid (reportJT q y)+num 8)
-  let z := chartPoint (vertexCenter J S H j) u
+  let z := chartPoint (vertexCenter J S (Syn.shift (liftGrid (reportJT q y)+num 8)) j) u
   let b := rawDen z
   let a := realNumerator (anchor J) z
-  apply geometry_suffices (liftParameter q) J L S H j u h
+  apply geometry_suffices (liftParameter q) J L S _ j u h
   refine .impI (.impI ?_)
-  let Θ := lt a b :: le b (two*a) :: Δ
-  have ha : Θ ⊢[PRAAx] le one a := Common.one_le_of_pos (LeanProofs.IPRA.DiophantineNumberTheory.Coprime.pos_of_eq_mul
-    (Common.pos_of_one_le (le_trans (raw_den_positive z) Prf.hyp1)) (.eqRefl (two*a)))
-  exact ref J L a b fact.wk.wk ha Prf.hyp0 Prf.hyp1
+  exact ref J L a b fact.wk.wk (Common.one_le_of_pos (LeanProofs.IPRA.DiophantineNumberTheory.Coprime.pos_of_eq_mul
+    (Common.pos_of_one_le (le_trans (raw_den_positive z) Prf.hyp1)) (.eqRefl (two*a)))) Prf.hyp0 Prf.hyp1
 
 /-- At modulus one the previous strict-left check is needed solely
 outside the stated geometric near-real region. -/
@@ -184,16 +174,13 @@ theorem unity_geometric (N y : PTm n) (hN : Γ ⊢[PRAAx] le (num 100) N)
 positive prime power, leaving only the physical geometric region. -/
 theorem prime_power_geometric (d e N y : PTm n) (hp : Γ ⊢[PRAAx] prime d) (hN : Γ ⊢[PRAAx] le (num 100) N)
     (test : Γ ⊢[PRAAx] geometricReport (pw d (succ e)) N y) : Γ ⊢[PRAAx] remainingReport (pw d (succ e)) N y := by
-  have hd := le_trans Common.one_le_two hp.andE₁
-  apply geometry_at_cutoff _ N y (prime d) hp (pw_one_le hd _) hN _ test
+  apply geometry_at_cutoff _ N y (prime d) hp (pw_one_le (le_trans Common.one_le_two hp.andE₁) _) hN _ test
   intro Δ J L a b shifted ha left half
-  have primeD : Δ ⊢[PRAAx] prime (liftParameter d) := by
-    simpa [liftParameter,liftGrid,Fm.shift,Syn.shift] using shifted
-  have h := PrincipalRealPrimePowerMargin.scheduled_lower (liftParameter d) (liftParameter e)
-    J L a b zero (b*zero) primeD ha left half (mul_zero b).eqSymm
-  have v := lower_weaken _ one (num 32) one (num 16) (Common.one_le_succ _) (Common.one_le_succ _)
-    (le_of_eq_add (d := num 16) (by ipra_ring)) h
-  simpa only [liftParameter,liftGrid,Syn.shift,pw,subst_ap2,PTm.subst_succ] using v
+  have primeD : Δ ⊢[PRAAx] prime (liftParameter d) := by simpa [liftParameter,liftGrid,Fm.shift,Syn.shift] using shifted
+  simpa only [liftParameter,liftGrid,Syn.shift,pw,subst_ap2,PTm.subst_succ] using lower_weaken _ one (num 32) one (num 16)
+    (Common.one_le_succ _) (Common.one_le_succ _) (le_of_eq_add (d := num 16) (by ipra_ring))
+    (PrincipalRealPrimePowerMargin.scheduled_lower _ (liftParameter e) J L a b zero (b*zero)
+      primeD ha left half (mul_zero b).eqSymm)
 
 /-- At any prime modulus the auxiliary center test also drops directly
 from the scan, with no arithmetic rewriting of the modulus. -/
@@ -201,11 +188,9 @@ theorem prime_geometric (q N y : PTm n) (hp : Γ ⊢[PRAAx] prime q) (hN : Γ �
     (test : Γ ⊢[PRAAx] geometricReport q N y) : Γ ⊢[PRAAx] remainingReport q N y := by
   apply geometry_at_cutoff q N y (prime q) hp (le_trans Common.one_le_two hp.andE₁) hN _ test
   intro Δ J L a b shifted ha left half
-  have primeQ : Δ ⊢[PRAAx] prime (liftParameter q) := by
-    simpa [liftParameter,liftGrid,Fm.shift,Syn.shift] using shifted
   exact lower_weaken _ one (num 32) one (num 16) (Common.one_le_succ _) (Common.one_le_succ _)
-    (le_of_eq_add (d := num 16) (by ipra_ring))
-    (PrincipalRealPrimeMargin.scheduled_lower (liftParameter q) J L a b zero (b*zero) primeQ ha left half (mul_zero b).eqSymm)
+    (le_of_eq_add (d := num 16) (by ipra_ring)) (PrincipalRealPrimeMargin.scheduled_lower (liftParameter q) J L a b
+      zero (b*zero) (by simpa [liftParameter,liftGrid,Fm.shift,Syn.shift] using shifted) ha left half (mul_zero b).eqSymm)
 
 /-- The literal pair of principal bits for the trivial modulus, with
 all near-real samples in the critical strip removed from the premise. -/
