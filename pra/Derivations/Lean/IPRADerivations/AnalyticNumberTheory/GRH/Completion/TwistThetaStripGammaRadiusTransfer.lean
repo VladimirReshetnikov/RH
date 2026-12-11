@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaStripGammaWindow
-import IPRADerivations.Analysis.Gamma.Names.PoleFree.Regularity.GaussianGammaRadiusOverlap
+import IPRADerivations.Analysis.Euler.Logarithms.Improper.GaussianEulerLogarithmicImproperInputProperness
+import IPRADerivations.Analysis.Euler.Logarithms.Improper.GaussianEulerLogarithmicZeroIdentification
 import IPRADerivations.Analysis.Names.Arithmetic.NameTactics
 import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
@@ -18,11 +19,12 @@ open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono_den)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
 open GaussianEulerIntegralGammaIdentification (source)
 open GaussianExponentialInverse (negative_input)
-open GaussianNameEquivalence (crossEquivalent cross_at cross_trans cross_symm)
+open GaussianNameEquivalence (crossEquivalent cross_at cross_trans cross_symm cross_data_congr)
 open GaussianNameRingLaws (negativeF negativeData)
 open GaussianRationalDistanceOrder (distance_radius_mono distance_symmetric distance_triangle_same)
 open GaussianRationalHorner (ofGaussian qmul positive_product)
 open GaussianRationalLowerBounds (lower)
+open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalMetric (bounded bounded_of_cleared distanceBounded)
 open TwistChoiceCount (gammaExponent)
 open TwistThetaFineGammaFactor (referencePrecision factorClock literal_factor_sample)
@@ -77,25 +79,44 @@ theorem pi_scale_radius_overlap (R S w : PTm n)
   exact cross_trans _ _ _ _ _ _ sx (cross_trans _ _ _ _ _ _ (NameTactics.multiply_cross ac power)
     (cross_symm _ _ _ _ sy))
 
+/-- A change of denominator preserves the original Mellin factor when the
+rational Gamma argument is unchanged. -/
+theorem factor_argument_overlap (z w R S B D A V : PTm n)
+    (hR : Γ ⊢[PRAAx] source z R B A) (hS : Γ ⊢[PRAAx] source w S D V)
+    (same : Γ ⊢[PRAAx] ofGaussian z B ≐ ofGaussian w D) :
+    Γ ⊢[PRAAx] crossEquivalent factorF factorF (factorData z R B A) (factorData w S D V) := by
+  let x := ofGaussian z B
+  let y := ofGaussian w D
+  have srcR := GaussianEulerLogarithmicZeroIdentification.original_logarithmic_order_zero_is_Gamma z R B A hR
+  have srcS := GaussianEulerLogarithmicZeroIdentification.original_logarithmic_order_zero_is_Gamma w S D V hS
+  have integrals := GaussianEulerLogarithmicImproperInputProperness.original_improper_proper zero
+    z w R S B D A V (.andI hR.andE₁ (.andI hS.andE₁ same))
+  have gamma := cross_trans _ _ _ _ _ _ (cross_symm _ _ _ _ srcR) (cross_trans _ _ _ _ _ _ integrals srcS)
+  have pi := pi_scale_radius_overlap R S x (chart_point z R B A hR)
+    (bound_congr same.eqSymm (.eqRefl _) (.eqRefl _) (chart_point w S D V hS))
+  have piData : Γ ⊢[PRAAx] scaleData S x ≐ scaleData S y := by
+    ipra_congr (scaleData (var 0) (var 1) : PTm 2) with [.eqRefl S, same]
+      using [scaleData, negativeExpData, TwistThetaGammaPiScale.subst_exponentData,
+        TwistThetaGammaPiScale.subst_exponentRadius, GaussianNameRingLaws.subst_negativeData,
+        GaussianRadiusExponentialName.subst_data, GaussianBoundedConstantProductName.subst_data]
+  exact NameTactics.multiply_cross
+    (cross_data_congr scaleF scaleF (scaleData R x) (scaleData R x) (scaleData S x) (scaleData S y)
+      (.eqRefl _) piData pi) gamma
+
 theorem factor_radius_overlap (z R S B A : PTm n)
     (hR : Γ ⊢[PRAAx] source z R B A) (hS : Γ ⊢[PRAAx] source z S B A) :
-    Γ ⊢[PRAAx] crossEquivalent factorF factorF (factorData z R B A) (factorData z S B A) := by
-  have srcR := GaussianGammaRightHalfPlane.original_right_half_plane_source z R B A
-    (.andI hR.andE₂ hR.andE₁.andE₂.andE₁) hR.andE₁.andE₁ hR.andE₁.andE₂.andE₂
-  have srcS := GaussianGammaRightHalfPlane.original_right_half_plane_source z S B A
-    (.andI hS.andE₂ hS.andE₁.andE₂.andE₁) hS.andE₁.andE₁ hS.andE₁.andE₂.andE₂
-  have gamma := GaussianGammaRadiusOverlap.original_Gamma_overlap z R S B one A one A srcR srcS
-  exact NameTactics.multiply_cross (pi_scale_radius_overlap R S (ofGaussian z B)
-    (chart_point z R B A hR) (chart_point z S B A hS)) gamma
+    Γ ⊢[PRAAx] crossEquivalent factorF factorF (factorData z R B A) (factorData z S B A) :=
+  factor_argument_overlap z z R S B B A A hR hS (.eqRefl _)
 
 /-- Compare literal raw Gamma products at two independently paid clocks
-on overlapping charts. -/
-theorem factor_sample_radius_overlap (s p q z R S B A : PTm n)
-    (hR : Γ ⊢[PRAAx] source z R B A) (hS : Γ ⊢[PRAAx] source z S B A)
+on overlapping rational representations. -/
+theorem factor_sample_argument_overlap (s p q z w R S B D A V : PTm n)
+    (hR : Γ ⊢[PRAAx] source z R B A) (hS : Γ ⊢[PRAAx] source w S D V)
+    (same : Γ ⊢[PRAAx] ofGaussian z B ≐ ofGaussian w D)
     (hp : Γ ⊢[PRAAx] le (factorClock s z R B A) p)
-    (hq : Γ ⊢[PRAAx] le (factorClock s z S B A) q) :
+    (hq : Γ ⊢[PRAAx] le (factorClock s w S D V) q) :
     let a := qmul (gammaSample z R B A p) (scaleSample R (ofGaussian z B) p)
-    let b := qmul (gammaSample z S B A q) (scaleSample S (ofGaussian z B) q)
+    let b := qmul (gammaSample w S D V q) (scaleSample S (ofGaussian w D) q)
     Γ ⊢[PRAAx] distanceBounded a b one (unit s) := by
   intro a b
   let l := referencePrecision s
@@ -108,17 +129,26 @@ theorem factor_sample_radius_overlap (s p q z R S B A : PTm n)
     GaussianExponentialReference.unit_monotone (le_trans (le_add_right _ _) hp)
   have qLate : Γ ⊢[PRAAx] le U Q :=
     GaussianExponentialReference.unit_monotone (le_trans (le_add_right _ _) hq)
-  have core := cross_at _ _ _ _ p q (factor_radius_overlap z R S B A hR hS)
+  have core := cross_at _ _ _ _ p q (factor_argument_overlap z w R S B D A V hR hS same)
   have paid : Γ ⊢[PRAAx] le ((P+Q)*U) (two*(P*Q)) :=
     le_congr (by ipra_ring) (by ipra_ring) (add_le_add₂ (mul_le_mul_left P qLate) (mul_le_mul_left Q pLate))
   have across := distance_radius_mono _ _ _ _ _ _ hD hU paid core
   have left := distance_symmetric _ _ _ _ hU (literal_factor_sample s p z R B A hR hp)
-  have right := literal_factor_sample s q z S B A hS hq
+  have right := literal_factor_sample s q w S D V hS hq
   have near := distance_triangle_same _ _ _ _ _ _ hU left (distance_triangle_same _ _ _ _ _ _ hU across right)
   have scale : Γ ⊢[PRAAx] U ≐ unit s*num 8 :=
     (pw_add two s (num 3)).eqTrans (congrMul (.eqRefl _) (pw_numeral 2 3))
   exact distance_radius_mono _ _ _ _ _ _ hU (unit_positive s)
     (le_congr (.eqRefl _) (congrMul (.eqRefl one) scale).eqSymm (by ipra_le!)) near
+
+theorem factor_sample_radius_overlap (s p q z R S B A : PTm n)
+    (hR : Γ ⊢[PRAAx] source z R B A) (hS : Γ ⊢[PRAAx] source z S B A)
+    (hp : Γ ⊢[PRAAx] le (factorClock s z R B A) p)
+    (hq : Γ ⊢[PRAAx] le (factorClock s z S B A) q) :
+    let a := qmul (gammaSample z R B A p) (scaleSample R (ofGaussian z B) p)
+    let b := qmul (gammaSample z S B A q) (scaleSample S (ofGaussian z B) q)
+    Γ ⊢[PRAAx] distanceBounded a b one (unit s) :=
+  factor_sample_argument_overlap s p q z z R S B B A A hR hS (.eqRefl _) hp hq
 
 /-- Transport from the tall-strip sample to the original observation
 whose local Gamma floor depends on the height of the target region. -/
@@ -148,6 +178,7 @@ theorem strip_factor_at_local_height (s Y h A D j : PTm n) (B : ZT n)
 
 #print axioms pi_scale_radius_overlap
 #print axioms factor_radius_overlap
+#print axioms factor_sample_argument_overlap
 #print axioms factor_sample_radius_overlap
 #print axioms strip_factor_at_local_height
 
