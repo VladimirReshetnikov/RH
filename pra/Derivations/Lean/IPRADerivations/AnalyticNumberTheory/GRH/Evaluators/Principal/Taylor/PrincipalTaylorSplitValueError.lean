@@ -2,6 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.RetainedTaylor
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.GaussianTaylorSplitValueError
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Taylor.PrincipalTaylorSplit
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Taylor.PrincipalTaylorCoefficientCutoff
+import IPRADerivations.Core.OrderTactics
 
 /-! The actual principal split clock pays its returned polynomial
 error on the original integer-radius scorer disk. -/
@@ -19,7 +20,7 @@ open GaussianDominantPairAlgebra (radius_bounded)
 open GaussianEuclideanDistanceName (fraction fraction_represents)
 open GaussianPositiveRealArithmetic (numerator natural_representation)
 open GaussianRationalDistanceOrder (distance_radius_mono distance_congr norm_from_distance_same)
-open GaussianRationalHorner (evaluate qmul_canonical positive_product)
+open GaussianRationalHorner (evaluate qmul_canonical)
 open GaussianRationalL1 (qL1)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalPowerDifference (bounded_sum_same)
@@ -38,12 +39,10 @@ open RationalSupMetric (denominatorOf)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 private theorem anchor_three (J : PTm n) : Γ ⊢[PRAAx] le (num 3) (anchor J) := by
-  have base : Γ ⊢[PRAAx] le one (J+num 12) :=
-    le_trans (Common.one_le_succ (num 11)) (le_add_left _ _)
   have cap : Γ ⊢[PRAAx] le (num 3) (pw two (num 10)) :=
-    le_congr (.eqRefl _) (pw_numeral 2 10).eqSymm (le_of_eq_add (d := num 1021) (by ipra_ring))
+    le_congr (.eqRefl _) (pw_numeral 2 10).eqSymm (by ipra_le! : Γ ⊢[PRAAx] le (num 3) (num 1024))
   exact le_trans cap (le_congr (Common.mul_one_right _) (.eqRefl _)
-    (mul_le_mul_left (pw two (num 10)) (pw_one_le base two)))
+    (mul_le_mul_left (pw two (num 10)) (by ipra_pos)))
 
 private theorem head_bound (q J s j : PTm n) : Γ ⊢[PRAAx] bounded (headApprox q J s j) two one := by
   let A := anchor J
@@ -51,8 +50,7 @@ private theorem head_bound (q J s j : PTm n) : Γ ⊢[PRAAx] bounded (headApprox
   let p := QuarticTaylorCoefficientProgram.logStage N j (PrincipalTaylorCoefficientProgram.headStage J s)
   let w := PrincipalTaylorCoefficientProgram.summand p q A j one
   let C (L : PTm n) := PrincipalTaylorCoefficientProgram.coefficient L p q A j
-  have hN : Γ ⊢[PRAAx] le one N :=
-    positive_product _ _ (le_trans (anchor_positive J) (le_add_right _ _)) (unit_positive (succ s))
+  have hN : Γ ⊢[PRAAx] le one N := by ipra_pos [anchor_positive J] using [N, cutoff]
   have hA : Γ ⊢[PRAAx] le (num 3) A := anchor_three J
   have dist : Γ ⊢[PRAAx] distanceBounded (C N) (C one) one one :=
     PrincipalTaylorCoefficientCutoff.cutoff_distance p q A j one N hA (le_refl one) hN
@@ -76,19 +74,11 @@ theorem coefficient_bound (q J s j : PTm n) :
   have right := bounded_product_one (Γ := Γ) (radius_bounded B one (le_refl one)) (head_bound q J s (monus j one))
   have both := bounded_sum_same _ _ _ _ _ (le_refl one) left right
   have sum : Γ ⊢[PRAAx] le (monus A one*two+B*two) (two*R) := by
-    have first := Common.monus_le_self (Γ := Γ) A one
-    have next := Common.monus_le_self (Γ := Γ) one (eqb j zero)
-    have le := add_le_add₂ (mul_le_mul_right two first) (mul_le_mul_right two next)
-    exact le_congr (.eqRefl _) (by unfold R; ipra_ring) le
-  have hR : Γ ⊢[PRAAx] le one R := Common.one_le_succ _
-  have hq' : Γ ⊢[PRAAx] le one (succ q) := Common.one_le_succ _
+    ipra_le! with [Common.monus_le_self (Γ := Γ) A one, Common.monus_le_self (Γ := Γ) one (eqb j zero)] using [R, B]
   have h₂ : Γ ⊢[PRAAx] le two (pw two (num 11)) :=
-    le_congr (.eqRefl _) (pw_numeral 2 11).eqSymm (le_of_eq_add (d := num 2046) (by ipra_ring))
-  have step : Γ ⊢[PRAAx] le two (pw two (num 11)*succ q) :=
-    le_trans h₂ (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left (pw two (num 11)) hq'))
-  have square : Γ ⊢[PRAAx] le R (pw R two) :=
-    le_congr (Common.mul_one_right R) (Common.pw_two R).eqSymm (mul_le_mul_left R hR)
-  exact bounded_radius_mono_one (le_trans sum (le_mul_mono step square)) both
+    le_congr (.eqRefl _) (pw_numeral 2 11).eqSymm (by ipra_le! : Γ ⊢[PRAAx] le two (num 2048))
+  have step : Γ ⊢[PRAAx] le two (pw two (num 11)*succ q) := by ipra_le!
+  exact bounded_radius_mono_one (le_trans sum (le_mul_mono step (le_base_pw Common.one_le_two))) both
 
 private theorem leading_bound (q J k : PTm n)
     (hs : Γ ⊢[PRAAx] GaussianTaylorSplitCore.status (source q J k) (horizon q J k) ≐ one) :
@@ -207,10 +197,9 @@ theorem scheduled_inner_error (q J k z : PTm n) (hs : Γ ⊢[PRAAx] status q J k
   let B := horizon q J K
   let t := splitStage q J k
   have hA := anchor_positive (Γ := Γ) J
-  have hV : Γ ⊢[PRAAx] le (succ A) V := by
-    unfold V RetainedTaylorDegreeBudget.blockSize
-    refine le_congr (.eqRefl _) (congrMul (pw_numeral 2 7) (.eqRefl _)).eqSymm ?_
-    ipra_le sl hA+126*sl (zero_le A)
+  have hV : Γ ⊢[PRAAx] le (succ A) V :=
+    le_congr (.eqRefl _) (congrMul (pw_numeral 2 7) (.eqRefl _)).eqSymm
+      (by ipra_le! : Γ ⊢[PRAAx] le (succ A) (num 128*A))
   have raw := RetainedTaylorDegreeBudget.block_power A V T hV
   have small := GaussianExponentialReference.unit_monotone (Γ := Γ) (le_add_right K (strictBinaryLength (two*M*V)))
   have gain : Γ ⊢[PRAAx] le (unit K*pw A (termCountFor q J K)) (pw (succ A) (termCountFor q J K)) :=

@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.RetainedTaylorDegreeBudget
+import IPRADerivations.Core.OrderTactics
 
 /-!
 # Upper bound on the scheduled Taylor term count
@@ -44,27 +45,23 @@ private theorem double_bound (a u : PTm n) (hu : Γ ⊢[PRAAx] le one u) :
 
 private theorem anchor_upper (J u : PTm n) (hbig : Γ ⊢[PRAAx] le (num 1024) u)
     (hJ : Γ ⊢[PRAAx] le (J+num 12) u) :
-    Γ ⊢[PRAAx] le (anchor J) (unit (num 3*u)) := by
-  have hc : Γ ⊢[PRAAx] le (num 10) u :=
-    le_trans (le_of_eq_add (d := num 1014) (by ipra_ring)) hbig
-  have base := product_bound (unit_mono hc) (square_bound (le_trans hJ (unit_self u)))
-  exact le_congr (.eqRefl _) (congrAp2 powF (by ipra_ring) (.eqRefl _)) base
+    Γ ⊢[PRAAx] le (anchor J) (unit (num 3*u)) :=
+  le_congr (.eqRefl _) (congrAp2 powF (by ipra_ring) (.eqRefl _))
+    (product_bound (unit_mono (by ipra_le! : Γ ⊢[PRAAx] le (num 10) u))
+      (square_bound (le_trans hJ (unit_self u))))
 
 private theorem stride_upper (J u : PTm n) (hbig : Γ ⊢[PRAAx] le (num 1024) u)
     (hJ : Γ ⊢[PRAAx] le (J+num 12) u) :
     Γ ⊢[PRAAx] le (blockSize J) (unit (num 4*u)) := by
-  have hc : Γ ⊢[PRAAx] le (num 7) u :=
-    le_trans (le_of_eq_add (d := num 1017) (by ipra_ring)) hbig
   exact le_congr (.eqRefl _) (congrAp2 powF (by ipra_ring) (.eqRefl _))
-    (product_bound (unit_mono hc) (anchor_upper J u hbig hJ))
+    (product_bound (unit_mono (by ipra_le! : Γ ⊢[PRAAx] le (num 7) u)) (anchor_upper J u hbig hJ))
 
 /-- The literal report coefficient magnitude is at most `2^(8*u)`
 under the same scale guards as the term count. -/
 theorem magnitude_upper (q J u : PTm n) (hbig : Γ ⊢[PRAAx] le (num 1024) u)
     (hq : Γ ⊢[PRAAx] le (succ q) u) (hJ : Γ ⊢[PRAAx] le (J+num 12) u) :
     Γ ⊢[PRAAx] le (magnitude q J) (unit (num 8*u)) := by
-  have hc : Γ ⊢[PRAAx] le (num 11) u :=
-    le_trans (le_of_eq_add (d := num 1013) (by ipra_ring)) hbig
+  have hc : Γ ⊢[PRAAx] le (num 11) u := by ipra_le!
   let a := num 10+u*two
   have ha : Γ ⊢[PRAAx] le (anchor J) (unit a) :=
     product_bound (le_refl (unit (num 10))) (square_bound (le_trans hJ (unit_self u)))
@@ -72,27 +69,22 @@ theorem magnitude_upper (q J u : PTm n) (hbig : Γ ⊢[PRAAx] le (num 1024) u)
     le_trans (le_congr (succ_eq_add_one _).eqSymm (.eqRefl _)
       (add_le_add₂ ha (unit_positive a))) (double_bound a one (le_refl one))
   have ha3 : Γ ⊢[PRAAx] le (succ (anchor J)) (unit (num 3*u)) :=
-    le_trans hs (unit_mono (le_congr (by dsimp only [a]; ipra_ring) (by ipra_ring)
-      (add_le_add_right (u*two) hc)))
-  have linear := product_bound (unit_mono hc) (le_trans hq (unit_self u))
-  have all := product_bound linear (square_bound ha3)
-  exact le_congr (.eqRefl _) (congrAp2 powF (by ipra_ring) (.eqRefl _)) all
+    le_trans hs (unit_mono (by ipra_le! using [a]))
+  exact le_congr (.eqRefl _) (congrAp2 powF (by ipra_ring) (.eqRefl _))
+    (product_bound (product_bound (unit_mono hc) (le_trans hq (unit_self u))) (square_bound ha3))
 
 private theorem strict_length_upper (q J u : PTm n) (hbig : Γ ⊢[PRAAx] le (num 1024) u)
     (hq : Γ ⊢[PRAAx] le (succ q) u) (hJ : Γ ⊢[PRAAx] le (J+num 12) u) :
     Γ ⊢[PRAAx] le (strictBinaryLength (two*magnitude q J*blockSize J)) (unit (num 16*u)) := by
   let X := two*magnitude q J*blockSize J
-  have hu := le_trans (Common.one_le_succ q) hq
-  have ht : Γ ⊢[PRAAx] le two u :=
-    le_trans (le_of_eq_add (d := num 1022) (by ipra_ring)) hbig
-  have a : Γ ⊢[PRAAx] le X (unit (num 15*u)) := by
-    have pay : Γ ⊢[PRAAx] le (num 8*u) (num 10*u) := le_of_eq_add (d := two*u) (by ipra_ring)
-    have mag := le_trans (magnitude_upper q J u hbig hq hJ) (unit_mono pay)
-    have b := product_bound (product_bound (le_trans ht (unit_self u)) mag) (stride_upper J u hbig hJ)
-    exact le_congr (.eqRefl _) (congrAp2 powF (by ipra_ring) (.eqRefl _)) b
-  have hU : Γ ⊢[PRAAx] le u (num 15*u) :=
-    le_of_eq_add (d := num 14*u) (by ipra_ring)
-  have c := le_trans (le_trans ht (unit_self u)) (unit_mono hU)
+  have hu : Γ ⊢[PRAAx] le one u := by ipra_le!
+  have ht : Γ ⊢[PRAAx] le two u := by ipra_le!
+  have a : Γ ⊢[PRAAx] le X (unit (num 15*u)) :=
+    le_congr (.eqRefl _) (congrAp2 powF (by ipra_ring) (.eqRefl _))
+      (product_bound (product_bound (le_trans ht (unit_self u))
+        (le_trans (magnitude_upper q J u hbig hq hJ) (unit_mono (by ipra_le! : Γ ⊢[PRAAx] le (num 8*u) (num 10*u)))))
+        (stride_upper J u hbig hJ))
+  have c := le_trans (le_trans ht (unit_self u)) (unit_mono (by ipra_le! : Γ ⊢[PRAAx] le u (num 15*u)))
   have d := le_trans (Common.monus_le_self X (succ zero)) a
   have total := le_trans (add_le_add₂ c d) (double_bound (num 15*u) u hu)
   exact le_trans (binary_length_correct (two+monus X (succ zero))).andE₂
@@ -101,10 +93,8 @@ private theorem strict_length_upper (q J u : PTm n) (hbig : Γ ⊢[PRAAx] le (nu
 theorem term_count_upper (q J u : PTm n)
     (hbig : Γ ⊢[PRAAx] le (num 1024) u) (hq : Γ ⊢[PRAAx] le (succ q) u) (hJ : Γ ⊢[PRAAx] le (J+num 12) u) :
     Γ ⊢[PRAAx] le (termCountFor q J (unit u)) (unit (num 21*u)) := by
-  have hu := le_trans (Common.one_le_succ q) hq
-  have hU : Γ ⊢[PRAAx] le u (num 16*u) :=
-    le_of_eq_add (d := num 15*u) (by ipra_ring)
-  have hs := add_le_add₂ (unit_mono hU) (strict_length_upper q J u hbig hq hJ)
+  have hu : Γ ⊢[PRAAx] le one u := by ipra_le!
+  have hs := add_le_add₂ (unit_mono (by ipra_le! : Γ ⊢[PRAAx] le u (num 16*u))) (strict_length_upper q J u hbig hq hJ)
   have sum : Γ ⊢[PRAAx] le (unit u+strictBinaryLength (two*magnitude q J*blockSize J)) (unit (num 17*u)) :=
     le_trans hs (le_congr (.eqRefl _) (congrAp2 powF (by ipra_ring) (.eqRefl _)) (double_bound (num 16*u) u hu))
   exact le_congr (.eqRefl _) (congrAp2 powF (by ipra_ring) (.eqRefl _))

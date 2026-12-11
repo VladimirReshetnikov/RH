@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorBudgets
 import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.RightGridVertexTranslation
+import IPRADerivations.Core.OrderTactics
 
 /-! The original grid only activates columns at or to the right of
 one half. Its literal rational queries therefore have a stronger
@@ -24,9 +25,7 @@ local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 
 theorem three_le_eight_anchor (J : PTm n) :
     Γ ⊢[PRAAx] le (num 3) (num 8*anchor J) :=
-  le_trans (le_of_eq_add (d := num 5) (by ipra_ring))
-    (le_congr (Common.mul_one_right _) (.eqRefl _)
-      (mul_le_mul_left (num 8) (QuarticTaylorBudgets.anchor_positive J)))
+  by ipra_le! with [QuarticTaylorBudgets.anchor_positive (Γ := Γ) J]
 
 /-- The actual vertex with real part in `[1/2, 4]` has centered
 rational radius at most `A - 1/4` over the full report height. -/
@@ -41,14 +40,9 @@ theorem centered_vertex_three_eighths_gap_extended (J S H i j : PTm n)
   let X := monus (S*A) i
   let Y := S*H
   let Z := code (ZT.ofNat zero) ⟨j,Y⟩
-  have hq : Γ ⊢[PRAAx] le (num 8) A :=
-    le_trans (le_of_eq_add (d := num 1016) (by ipra_ring)) (anchor_at_least_1024 J)
-  have hA : Γ ⊢[PRAAx] le i (S*A) :=
-    le_trans hr (le_congr (mul_comm _ _) (.eqRefl _) (mul_le_mul_left S
-      (le_trans (le_of_eq_add (d := num 4) (by ipra_ring)) hq)))
-  have h64 : Γ ⊢[PRAAx] le (num 8*num 8) (num 8*A) := mul_le_mul_left (num 8) hq
-  have hG : Γ ⊢[PRAAx] le (num 4) (num 8*A) :=
-    le_trans (le_of_eq_add (d := num 60) (by ipra_ring)) h64
+  have hq : Γ ⊢[PRAAx] le (num 8) A := by ipra_le! with [anchor_at_least_1024 (Γ := Γ) J]
+  have hA : Γ ⊢[PRAAx] le i (S*A) := by ipra_le! with [hr, mul_le_mul_left S hq]
+  have hG : Γ ⊢[PRAAx] le (num 4) (num 8*A) := by ipra_le!
   have ex := natEq (eq_add_of_le hA)
   have eg := natEq (eq_add_of_le hG)
   have er := natEq (eq_add_of_le (three_le_eight_anchor (Γ := Γ) J))
@@ -88,7 +82,7 @@ theorem centered_vertex_three_eighths_gap_extended (J S H i j : PTm n)
     ipra_simps
     rw [ex]
     ring
-  apply bounded_of_cleared _ _ _ _ _ hS (Common.one_le_succ (num 7)) (centered_vertex_represents J S H i j hS)
+  apply bounded_of_cleared _ _ _ _ _ hS (by ipra_pos) (centered_vertex_represents J S H i j hS)
   have eNorm' := natEq eNorm
   have eNext := natEq hRNext
   ipra_simps
@@ -107,7 +101,7 @@ theorem centered_vertex_three_eighths_gap (J S H i j : PTm n)
     (hr : Γ ⊢[PRAAx] le i (num 4*S)) (hj : Γ ⊢[PRAAx] le j (two*(H*S)))
     (hH : Γ ⊢[PRAAx] le H (J+num 8)) : Γ ⊢[PRAAx]
     bounded (centeredVertex J S H i j) (monus (num 8*anchor J) (num 3)) (num 8) :=
-  centered_vertex_three_eighths_gap_extended J S H i j hS hl hr hj (le_trans hH (le_of_eq_add (d := num 4) (by ipra_ring)))
+  centered_vertex_three_eighths_gap_extended J S H i j hS hl hr hj (by ipra_le!)
 
 theorem centered_vertex_quarter_gap_extended (J S H i j : PTm n)
     (hS : Γ ⊢[PRAAx] le one S) (hl : Γ ⊢[PRAAx] le S (two*i))
@@ -115,17 +109,9 @@ theorem centered_vertex_quarter_gap_extended (J S H i j : PTm n)
     (hH : Γ ⊢[PRAAx] le H (J+num 12)) : Γ ⊢[PRAAx]
     bounded (centeredVertex J S H i j) (monus (num 4*anchor J) one) (num 4) := by
   let A := anchor J
-  have hA : Γ ⊢[PRAAx] le one A := QuarticTaylorBudgets.anchor_positive J
-  have h4 : Γ ⊢[PRAAx] le one (num 4*A) :=
-    le_trans (Common.one_le_succ (num 3))
-      (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left (num 4) hA))
-  have e₄ := natEq (eq_add_of_le h4)
-  have e₈ := natEq (eq_add_of_le (three_le_eight_anchor (Γ := Γ) J))
-  have pay : Γ ⊢[PRAAx] le (monus (num 8*A) (num 3)*num 4) (monus (num 4*A) one*num 8) := by
-    ipra_le 4 using
-      linear_combination 4*e₈ - 8*e₄
-  exact GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _
-    (Common.one_le_succ (num 7)) (Common.one_le_succ (num 3)) pay
+  have h4 : Γ ⊢[PRAAx] le one (num 4*A) := by ipra_pos [QuarticTaylorBudgets.anchor_positive (Γ := Γ) J]
+  exact GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _ (by ipra_pos) (by ipra_pos)
+    (by ipra_le! with [eq_add_of_le h4, eq_add_of_le (three_le_eight_anchor (Γ := Γ) J)])
     (centered_vertex_three_eighths_gap_extended J S H i j hS hl hr hj hH)
 
 theorem centered_vertex_quarter_gap (J S H i j : PTm n)
@@ -133,6 +119,6 @@ theorem centered_vertex_quarter_gap (J S H i j : PTm n)
     (hr : Γ ⊢[PRAAx] le i (num 4*S)) (hj : Γ ⊢[PRAAx] le j (two*(H*S)))
     (hH : Γ ⊢[PRAAx] le H (J+num 8)) : Γ ⊢[PRAAx]
     bounded (centeredVertex J S H i j) (monus (num 4*anchor J) one) (num 4) :=
-  centered_vertex_quarter_gap_extended J S H i j hS hl hr hj (le_trans hH (le_of_eq_add (d := num 4) (by ipra_ring)))
+  centered_vertex_quarter_gap_extended J S H i j hS hl hr hj (by ipra_le!)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalTaylorActiveRadius

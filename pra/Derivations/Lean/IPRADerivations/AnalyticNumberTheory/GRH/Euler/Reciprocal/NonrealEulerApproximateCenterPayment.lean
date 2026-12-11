@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.Reciprocal.NonrealEulerCenterPayment
 import IPRADerivations.Analysis.Names.Rates.Order.GaussianRationalLowerPerturbation
 import IPRADerivations.Analysis.RationalArithmetic.Scaling.GaussianRationalNaturalScale
+import IPRADerivations.Core.OrderTactics
 
 /-! The nonreal center payment with a finite error in the Euler product. -/
 
@@ -10,18 +11,17 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.NonrealEulerApproximateCenter
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (canonical positive_product qmul qmul_represents)
-open GaussianRationalLowerBounds (lower lower_congr lower_to_cleared lower_from_representation product_lower)
-open GaussianRationalMetric (bounded bounded_of_cleared bounded_to_cleared distanceBounded
+open GaussianRationalHorner (canonical qmul)
+open GaussianRationalLowerBounds (lower lower_congr lower_from_representation product_lower)
+open GaussianRationalMetric (bounded bounded_of_cleared distanceBounded
   squaredTolerance squared_tolerance_represents comparison_of_cleared)
 open GaussianRationalReciprocal (power qone bounded_product_one)
-open GaussianRationalDistanceOrder (distance_symmetric distance_radius_mono)
-open GaussianRationalL1 (rawGaussian rawDen raw_den_positive raw_represents)
-open GaussianRationalNaturalScale (naturalPoint natural_point_represents natural_point_one)
+open GaussianRationalDistanceOrder (distance_radius_mono)
+open GaussianRationalNaturalScale (naturalPoint natural_point_represents)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianReciprocalHorner (qmul_associative)
 open NonrealEulerCenterPayment (center_lower eulerCombination requiredDenominator cubeScale cube_scale_pays)
-open ComplexLogarithmRemainder (normSq normSq_mul normSq_scale normSq_one scale oneCode)
+open ComplexLogarithmRemainder (normSq normSq_scale normSq_one scale oneCode)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
@@ -31,28 +31,23 @@ private theorem point_norm (t : PTm n) : Γ ⊢[PRAAx] normSq (scale t oneCode) 
 
 private theorem point_lower (t : PTm n) : Γ ⊢[PRAAx] lower (naturalPoint t) t one :=
   lower_from_representation _ _ _ _ _ (le_refl one) (le_refl one) (natural_point_represents t)
-    (le_congr (by ipra_ring) (((congrMul (.eqRefl _) (point_norm t)).eqTrans (by ipra_ring)).eqSymm)
-      (le_refl (t*t)))
+    (by ipra_le! with [congrMul (.eqRefl one) (point_norm t)])
 
 private theorem point_upper (t : PTm n) : Γ ⊢[PRAAx] bounded (naturalPoint t) t one :=
   bounded_of_cleared _ _ _ _ _ (le_refl one) (le_refl one) (natural_point_represents t)
-    (le_congr (((congrMul (.eqRefl _) (point_norm t)).eqTrans (by ipra_ring)).eqSymm)
-      (by ipra_ring) (le_refl (t*t)))
+    (by ipra_le! with [congrMul (.eqRefl one) (point_norm t)])
 
 private theorem squared_radius_rescale (A D E C : PTm n)
     (hD : Γ ⊢[PRAAx] le one D) (hE : Γ ⊢[PRAAx] le one E)
     (h : Γ ⊢[PRAAx] le (E*E*(A*A)) (C*C*(D*D))) :
     Γ ⊢[PRAAx] RationalArgmin.rationalLE (squaredTolerance A D) (squaredTolerance C E) :=
-  comparison_of_cleared _ _ _ _ _ _ (positive_product D D hD hD) (positive_product E E hE hE)
+  comparison_of_cleared _ _ _ _ _ _ (by ipra_pos) (by ipra_pos)
     (squared_tolerance_represents A D hD) (squared_tolerance_represents C E hE) h
 
 private theorem lower_cancel_scale (z A B C : PTm n)
     (hB : Γ ⊢[PRAAx] le one B) (hC : Γ ⊢[PRAAx] le one C)
     (h : Γ ⊢[PRAAx] lower z (C*A) (C*B)) : Γ ⊢[PRAAx] lower z A B :=
-  RationalArgmin.transitive
-    (squared_radius_rescale A B (C*B) (C*A) hB (positive_product C B hC hB)
-      (le_congr (by ipra_ring) (by ipra_ring) (le_refl ((C*C)*(A*A)*(B*B)))))
-    h
+  RationalArgmin.transitive (squared_radius_rescale A B (C*B) (C*A) hB (by ipra_pos) (by ipra_le!)) h
 
 /-- An upper bound for a factor transfers the product's lower bound back
 to the other factor. -/
@@ -68,14 +63,12 @@ theorem approximate_inverse_lower (z w : PTm n)
     (hw : Γ ⊢[PRAAx] bounded w (num 3) two)
     (hUnit : Γ ⊢[PRAAx] distanceBounded (qmul z w) qone one (num 4)) :
     Γ ⊢[PRAAx] lower z one two := by
-  have h2 : Γ ⊢[PRAAx] le one (two : PTm n) := Common.one_le_succ one
-  have h3 : Γ ⊢[PRAAx] le one (num 3 : PTm n) := Common.one_le_succ two
-  have h4 : Γ ⊢[PRAAx] le one (num 4 : PTm n) := Common.one_le_succ (num 3)
   have product : Γ ⊢[PRAAx] lower (qmul z w) (num 3) (num 4) :=
     lower_congr (.eqRefl _) (Common.monus_of_eq (by ipra_ring : Γ ⊢[PRAAx] (num 4 : PTm n) ≐ one + num 3)) (.eqRefl _)
-      (GaussianRationalLowerPerturbation.lower_near_unit (qmul z w) one (num 4) h4 h4 hUnit)
-  have zLower := lower_of_bounded_factor z w (num 3) (num 4) (num 3) two h4 h3 h2 product hw
-  exact lower_cancel_scale z one two (num 6) h2 (Common.one_le_succ (num 5))
+      (GaussianRationalLowerPerturbation.lower_near_unit (qmul z w) one (num 4) (by ipra_pos) (by ipra_pos) hUnit)
+  have zLower := lower_of_bounded_factor z w (num 3) (num 4) (num 3) two (by ipra_pos) (by ipra_pos) (by ipra_pos)
+    product hw
+  exact lower_cancel_scale z one two (num 6) (by ipra_pos) (by ipra_pos)
     (lower_congr (.eqRefl _) (by ipra_ring) (by ipra_ring) zLower)
 
 /-- The strict center budget can use a finite lower bound 1/B for the
@@ -91,10 +84,9 @@ theorem center_lower_with_slack (p shifted square center E C L M B : PTm n)
     Γ ⊢[PRAAx] lower center L E := by
   let b := naturalPoint B
   let s := qmul square b
-  have hCE : Γ ⊢[PRAAx] le one (C*E) := positive_product _ _ hC hE
+  have hCE : Γ ⊢[PRAAx] le one (C*E) := by ipra_pos
   have close : Γ ⊢[PRAAx] distanceBounded shifted center (C*L) (C*E) :=
-    distance_radius_mono _ _ _ _ _ _ hE hCE
-      (le_congr (by ipra_ring) (by ipra_ring) (le_refl (C*(E*L)))) hNear
+    distance_radius_mono _ _ _ _ _ _ hE hCE (by ipra_le!) hNear
   have forth : Γ ⊢[PRAAx]
       qmul (eulerCombination p shifted square) b ≐ eulerCombination p shifted s :=
     (qmul_associative (power p (num 3)) (qmul (power shifted (num 4)) square) b).eqTrans

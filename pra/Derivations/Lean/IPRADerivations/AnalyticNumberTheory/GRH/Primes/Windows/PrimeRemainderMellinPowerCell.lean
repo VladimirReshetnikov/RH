@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.Euler.Integration.Parameters.GaussianEulerPowerIncrement
 import IPRADerivations.Analysis.Euler.Integration.Parts.Recurrences.GaussianEulerIntegrationByPartsParameterShift
 import IPRADerivations.Analysis.Euler.Integration.Decay.Damping.GaussianEulerWeightedHalfDecay
+import IPRADerivations.Core.OrderTactics
 
 /-! The finite power primitive on the actual one-cell rational grid.
 The extra exponent from a primitive cancels the denominator from the
@@ -27,7 +28,7 @@ open GaussianPositiveRationalLogarithm (fraction)
 open GaussianNameArithmetic (multiply_at multiplyModulus recode_congr)
 open GaussianNameEquivalence (cross_at point_at)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
-open GaussianRationalHorner (qmul qmul_canonical positive_product)
+open GaussianRationalHorner (qmul qmul_canonical)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalRoundedPower (distance_mul_left distance_mul_left_one)
@@ -58,15 +59,13 @@ theorem power_shift_diagonal (p z B a b T : PTm n)
   let V := unit u
   have hp : Γ ⊢[PRAAx] le one U := unit_positive p
   have hv : Γ ⊢[PRAAx] le one V := unit_positive u
-  have hUU := positive_product _ _ hp hp
   have grow : Γ ⊢[PRAAx] le U V := GaussianExponentialReference.unit_monotone (le_add_right _ _)
   have leftRaw := cross_at _ _ _ _ p p (original_power_parameter_shift z B a b h)
-  have left := distance_radius_mono _ _ _ _ two U hUU hp
-    (le_congr (by ipra_ring) (.eqRefl _) (le_refl (two*(U*U)))) leftRaw
+  have left := distance_radius_mono _ _ _ _ two U (by ipra_pos) hp (by ipra_le!) leftRaw
   have points := point_at powerF (powerData z B a b) u p (power_regular z B a b h)
   have cap := GaussianEulerExponentCompactBounds.fraction_bound a b T h.andE₂.andE₂ ht
-  have raw := distance_mul_left_one (positive_product _ _ hv hp) cap points
-  have right := distance_radius_mono _ _ _ _ (two*T) U (positive_product _ _ hv hp) hp
+  have raw := distance_mul_left_one (by ipra_pos) cap points
+  have right := distance_radius_mono _ _ _ _ (two*T) U (by ipra_pos) hp
     (show Γ ⊢[PRAAx] le ((T*(V+U))*U) ((two*T)*(V*U)) by
       ipra_le (𝔞 T*𝔞 U)*sl grow) raw
   have align := distance_congr (product_at p z B a b).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _) right
@@ -109,24 +108,19 @@ theorem primitive_cell (p z R B T a b : PTm n)
   have ha : Γ ⊢[PRAAx] le one a := h.andE₂.andE₁.andE₁.andE₁
   have hb : Γ ⊢[PRAAx] le one b := h.andE₂.andE₁.andE₁.andE₂
   have hp : Γ ⊢[PRAAx] le one U := unit_positive p
-  have hbb := positive_product _ _ hb hb
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ hbb hp
+  have hD : Γ ⊢[PRAAx] le one D := by ipra_pos using [D, denominator]
   have Bpos : Γ ⊢[PRAAx] le one B := h.andE₁.andE₁
   have shift := power_shift_diagonal p z B a b T (.andI Bpos (.andI ha hb)) h.andE₂.andE₁.andE₂.andE₂
   have lin := linear_bound y R B a one Bpos h.andE₁.andE₂.andE₂ ha
   have rightRaw := distance_mul_left ha hp lin shift
   have read := cell_product y B a b (point p z B a b) ha hb
+  have hmul := mul_le_mul_left (E*(b*b)*U) ha
   have right : Γ ⊢[PRAAx] distanceBounded (slopeTerm p y B a b one) (value p z B a b) (E*(b*b)) D :=
-    distance_congr (qmul_commutative (linear y B a one) (point p y B a b))
-      read (.eqRefl _) (.eqRefl _)
-      (distance_radius_mono _ _ _ _ _ _ (positive_product _ _ ha hp) hD
-        (show Γ ⊢[PRAAx] le ((((R+one)*one)*S)*D) ((E*(b*b))*(a*U)) by
-          dsimp only [D,denominator,E]
-          ipra_le (𝔞 (R+one)*𝔞 S*𝔞 b*𝔞 b*𝔞 U)*sl ha) rightRaw)
-  have uq := positive_product _ _ hp hp
+    distance_congr (qmul_commutative (linear y B a one) (point p y B a b)) read (.eqRefl _) (.eqRefl _)
+      (distance_radius_mono _ _ _ _ _ _ (by ipra_pos) hD (by ipra_le! using [D, denominator, E, S]) rightRaw)
   have left : Γ ⊢[PRAAx] distanceBounded (increment p p y B a b one) (slopeTerm p y B a b one)
       (K*U+num 6*(b*b)) D :=
-    distance_radius_mono _ _ _ _ _ _ (positive_product _ _ hbb uq) hD
+    distance_radius_mono _ _ _ _ _ _ (by ipra_pos : Γ ⊢[PRAAx] le one ((b*b)*(U*U))) hD
       (le_congr (by dsimp only [D,denominator,compactNumerator,K,U]; unfold unit; ipra_ring)
         (.eqRefl _) (le_refl _)) (compact_power_increment p p y R B one T a b one h)
   exact distance_congr (.eqRefl _) (.eqRefl _)

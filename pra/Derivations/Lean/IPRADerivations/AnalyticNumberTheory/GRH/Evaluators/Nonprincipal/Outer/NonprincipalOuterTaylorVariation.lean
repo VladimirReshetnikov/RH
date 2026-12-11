@@ -3,6 +3,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Outer.No
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Bounds.NonprincipalPositiveCoefficientIncrement
 
 import IPRADerivations.Analysis.RationalArithmetic.Scaling.GaussianRationalDivisionByNatural
+import IPRADerivations.Core.OrderTactics
 
 /-!
 # Variation of the original Taylor weight at the outer radius
@@ -25,7 +26,7 @@ open GaussianDominantPairAlgebra (radiusNumerator radius_numerator_norm)
 open GaussianFactorBudget (power_positive)
 open GaussianPositiveExponentialProduct (positive_coefficient)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_same distance_symmetric)
-open GaussianRationalHorner (ofGaussian ofGaussian_represents positive_product qadd qmul qmul_canonical
+open GaussianRationalHorner (ofGaussian ofGaussian_represents qadd qmul qmul_canonical
   represents_congr represents_rescale)
 open GaussianRationalMetric (bounded bounded_of_same_denominator distanceBounded qsub qsub_represents)
 open GaussianRationalPowerDifference (distance_refl_zero product_difference)
@@ -78,9 +79,8 @@ private theorem factorial_distance_succ_at (f : ℕ) (N Q a j : PTm n) (hN : Γ 
   have hd := coefficient_distance_of_order _ _ _ H D j P E (qmul_canonical _ _) (qmul_canonical _ _)
     hD hE rep.andE₁ rep.andE₂
     (factorial_order_at f (succ N) Q a j (Common.one_le_succ N) hQ)
-  have pay : Γ ⊢[PRAAx] le ((H*P)*(N*E)) ((succ a*P)*(D*E)) :=
-    le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right (P*E) (scaled_log_increment_bound_at f N Q a hQ))
-  exact bounded_radius_mono _ _ _ _ _ (positive_product _ _ hD hE) (positive_product _ _ hN hE) pay hd
+  have hmul := mul_le_mul_right (P*E) (scaled_log_increment_bound_at f N Q a hQ)
+  exact bounded_radius_mono _ _ _ _ _ (by ipra_pos) (by ipra_pos) (by ipra_le! using [P]) hd
 
 private theorem factorial_distance_at (f : ℕ) (N Q a j : PTm n) (hN : Γ ⊢[PRAAx] le one N)
     (hQ : Γ ⊢[PRAAx] le one Q) : Γ ⊢[PRAAx]
@@ -91,11 +91,12 @@ private theorem factorial_distance_at (f : ℕ) (N Q a j : PTm n) (hN : Γ ⊢[P
     exact distance_congr (coefficient_congr (.eqRefl _) e.eqSymm)
       (coefficient_congr (.eqRefl _) e.eqSymm) (.eqRefl _) (.eqRefl _)
       (factorial_distance_succ_at f N Q a (pred j) hN.wk hQ.wk)
-  · exact distance_radius_mono_same
-      (positive_product _ _ hN.wk (gain_positive_at f _ _)) (zero_le _)
+  · have hNE : ((zero ≐ j) :: Γ) ⊢[PRAAx] le one (N*gainDenAt f (succ N) Q) :=
+      by ipra_pos [hN.wk, gain_positive_at f (succ N) Q]
+    exact distance_radius_mono_same hNE (zero_le _)
       (distance_congr ((coefficient_zero _).eqSymm.eqTrans (coefficient_congr (.eqRefl _) Prf.hyp0))
-        ((coefficient_zero _).eqSymm.eqTrans (coefficient_congr (.eqRefl _) Prf.hyp0)) (.eqRefl _) (.eqRefl _)
-        (distance_refl_zero qone _ (positive_product _ _ hN.wk (gain_positive_at f _ _))))
+        ((coefficient_zero _).eqSymm.eqTrans (coefficient_congr (.eqRefl _) Prf.hyp0))
+        (.eqRefl _) (.eqRefl _) (distance_refl_zero qone _ hNE))
 
 private def inverseAnchor (N a : PTm n) : PTm n := ofGaussian oneCode (pw N (succ a))
 
@@ -109,7 +110,7 @@ theorem inverse_anchor_distance (N a : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
   let G := gd (succ N) N (succ a)
   have hU := power_positive N (succ a) hN
   have hV := power_positive (Γ := Γ) (succ N) (succ a) (Common.one_le_succ N)
-  have hUV := positive_product _ _ hU hV
+  have hUV : Γ ⊢[PRAAx] le one (U*V) := by ipra_pos
   have hu := represents_rescale _ _ U V (ofGaussian_represents oneCode U hU)
   have hv := represents_congr (.eqRefl _) (GaussianRootAlgebra.equal_refl _) (mul_comm V U)
     (represents_rescale _ _ V U (ofGaussian_represents oneCode V hV))
@@ -130,13 +131,9 @@ theorem inverse_anchor_distance (N a : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     (qsub_represents (inverseAnchor N a) (inverseAnchor (succ N) a) _ _ _ hUV hu hv)
   have near := bounded_of_same_denominator hUV rep
     (le_congr (radius_numerator_norm G).eqSymm (.eqRefl _) (le_refl (G*G)))
-  have pay : Γ ⊢[PRAAx] le (G*(U*succ N)) (succ a*(U*V)) :=
-    le_congr (by ipra_ring)
-      ((by ipra_ring : Γ ⊢[PRAAx] ((succ a*pw (succ N) a)*(U*succ N)) ≐
-        succ a*(U*(pw (succ N) a*succ N))).eqTrans (congrMul (.eqRefl _)
-          (congrMul (.eqRefl _) (pw_succ (succ N) a).eqSymm)))
-      (mul_le_mul_right (U*succ N) (gd_le a (le_refl (succ N)) (le_succ_self N)))
-  exact bounded_radius_mono _ _ _ _ _ hUV (positive_product _ _ hU (Common.one_le_succ N)) pay near
+  have hgd := mul_le_mul_right (U*succ N) (gd_le (Γ := Γ) a (le_refl (succ N)) (le_succ_self N))
+  have hpw := congrMul (.eqRefl (succ a*U)) (pw_succ (Γ := Γ) (succ N) a)
+  exact bounded_radius_mono _ _ _ _ _ hUV (by ipra_pos) (by ipra_le! with [hgd, hpw] using [G, V]) near
 
 private theorem inverse_anchor_bound (N a : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] bounded (inverseAnchor N a) one (pw N (succ a)) :=
@@ -162,25 +159,22 @@ theorem radial_weight_distance_at (f : ℕ) (N Q a j : PTm n) (hN : Γ ⊢[PRAAx
   let s := inverseAnchor (succ N) a
   have hd : Γ ⊢[PRAAx] le one D := gain_positive_at f _ _
   have hd' : Γ ⊢[PRAAx] le one D' := gain_positive_at f _ _
-  have hNd := positive_product _ _ hN hd
-  have hNd' := positive_product _ _ hN hd'
-  have hU := power_positive N (succ a) hN
-  have hV := power_positive (Γ := Γ) (succ N) (succ a) (Common.one_le_succ N)
-  have raw1 := bounded_product _ _ _ _ _ _ (positive_product _ _ hU (Common.one_le_succ N)) hd
+  have hNd : Γ ⊢[PRAAx] le one (N*D) := by ipra_pos
+  have hNd' : Γ ⊢[PRAAx] le one (N*D') := by ipra_pos
+  have hU : Γ ⊢[PRAAx] le one U := by ipra_pos using [U]
+  have hV : Γ ⊢[PRAAx] le one V := by ipra_pos using [V]
+  have raw1 := bounded_product _ _ _ _ _ _ (by ipra_pos) hd
     (inverse_anchor_distance N a hN) (factorial_bound_at f N Q a j hN hQ)
   have term1 : Γ ⊢[PRAAx] bounded (qmul (qsub r s) x) (succ a*P) (N*D) :=
-    bounded_radius_mono _ _ _ _ _ (positive_product _ _ (positive_product _ _ hU (Common.one_le_succ N)) hd) hNd
-      (le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right (succ a*P*U*D) (le_succ_self N))) raw1
+    bounded_radius_mono _ _ _ _ _ (by ipra_pos) hNd (by ipra_le!) raw1
   have reverse := distance_symmetric _ _ _ _ hNd' (factorial_distance_at f N Q a j hN hQ)
-  have raw2 := bounded_product _ _ _ _ _ _ hV hNd' (inverse_anchor_bound (succ N) a (Common.one_le_succ N)) reverse
+  have raw2 := bounded_product _ _ _ _ _ _ hV hNd' (inverse_anchor_bound (succ N) a (by ipra_pos)) reverse
   have term2 : Γ ⊢[PRAAx] bounded (qmul s (qsub x y)) (succ a*P') (N*D') :=
-    bounded_radius_mono _ _ _ _ _ (positive_product _ _ hV hNd') hNd'
-      (le_congr (by ipra_ring) (by ipra_ring) (le_refl (succ a*P'*(N*D')*V))) raw2
+    bounded_radius_mono _ _ _ _ _ (by ipra_pos) hNd' (by ipra_le!) raw2
   have total := bounded_sum _ _ _ _ _ _ hNd hNd' term1 term2
   have budget : Γ ⊢[PRAAx] bounded (qadd (qmul (qsub r s) x) (qmul s (qsub x y)))
       (succ a*(P*D'+P'*D)) (N*D*D') :=
-    bounded_radius_mono _ _ _ _ _ (positive_product _ _ hNd hNd') (positive_product _ _ hNd hd')
-      (le_congr (by ipra_ring) (.eqRefl _) (le_refl (succ a*(P*D'+P'*D)*(N*D*(N*D'))))) total
+    bounded_radius_mono _ _ _ _ _ (by ipra_pos) (by ipra_pos) (by ipra_le!) total
   exact bound_congr (product_difference r s x y).eqSymm (.eqRefl _) (.eqRefl _) budget
 
 /-- Consecutive original signed weights at the report outer scale,
@@ -193,8 +187,8 @@ theorem literal_scaled_weight_distance_at (f : ℕ) (p N a j : PTm n) (hN : Γ �
       (succ a*(gainNumAt f N Q*gainDenAt f (succ N) Q+gainNumAt f (succ N) Q*gainDenAt f N Q))
       (N*gainDenAt f N Q*gainDenAt f (succ N) Q) := by
   let Q := GammaEulerConstantName.mesh p
-  exact scaled_weight_distance p (succ a) j N (succ N) (outerScaleAt (num f) a) _ _ hN (Common.one_le_succ N)
-    (positive_product _ _ (positive_product _ _ hN (gain_positive_at f N Q)) (gain_positive_at f (succ N) Q))
+  exact scaled_weight_distance p (succ a) j N (succ N) (outerScaleAt (num f) a) _ _ hN (by ipra_pos)
+    (by ipra_pos [gain_positive_at f N Q, gain_positive_at f (succ N) Q])
     (radial_weight_distance_at f N Q a j hN (GammaEulerConstantName.mesh_positive p))
 
 def gainNum (N Q : PTm n) : PTm n := gainNumerator Q (meshLength N Q)

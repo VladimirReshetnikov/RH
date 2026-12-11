@@ -4,6 +4,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.TrivialRange
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.LocalEulerScheduledUnit
 import IPRADerivations.Analysis.Series.ReciprocalSquares.GaussianScaledReciprocalSquareInterval
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.ComplexPhaseMagnitude
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! # Sharp absolute row decay of the original sampler on the right strip -/
 
@@ -16,7 +18,6 @@ open LeanProofs.IPRA.Analysis
 open ComplexQuarticVariation (weight weightedPhase weight_bound)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
 open GaussianRationalMetric (bounded)
-open GaussianRationalHorner (positive_product)
 open GaussianRationalReciprocal (bounded_product bound_congr)
 open GeneratedExponentTables (count)
 open ChangedLevelCharacterSamples (sample)
@@ -63,21 +64,18 @@ theorem phase_bound (p N tpos tneg den : PTm n)
     (hN : Γ ⊢[PRAAx] le one N) (hd : Γ ⊢[PRAAx] le one den) (hp : Γ ⊢[PRAAx] le (num 7) p) :
     Γ ⊢[PRAAx] bounded (ComplexPhase.sample p N tpos tneg den) (num 65) (num 64) := by
   have hu : Γ ⊢[PRAAx] le (num 128) (unit p) :=
-    le_congr (pw_numeral 2 7) (.eqRefl _) (pw_le_pw_exp (le_succ_self one) hp)
-  exact bounded_radius_mono _ _ _ _ _ (unit_positive p) (Common.one_le_succ (num 63))
-    (le_congr (by ipra_ring) (by ipra_ring) (Common.add_le_add (le_refl (num 64*unit p)) hu))
+    le_congr (pw_numeral 2 7) (.eqRefl _) (pw_le_pw_exp Common.one_le_two hp)
+  exact bounded_radius_mono _ _ _ _ _ (unit_positive p) (by ipra_pos) (by ipra_le!)
     (ComplexPhaseMagnitude.sample_bound p N tpos tneg den (.andI hN hd))
 
 theorem weighted_phase_of_weight (P K p N a b tpos tneg den : PTm n)
     (hp : Γ ⊢[PRAAx] le (num 7) p) (hN : Γ ⊢[PRAAx] le one N) (hP : Γ ⊢[PRAAx] le one P)
     (hw : Γ ⊢[PRAAx] le (P*rootWeight K a b N) (unit K)) (hd : Γ ⊢[PRAAx] le one den) :
     Γ ⊢[PRAAx] bounded (weightedPhase K p a b tpos tneg den N) (num 65) (P*num 64) := by
-  have h64 : Γ ⊢[PRAAx] le one (num 64) := Common.one_le_succ (num 63)
   have hReal : Γ ⊢[PRAAx] bounded (weight K a b N) one P :=
-    bounded_radius_mono _ _ _ _ _ (unit_positive K) hP
-      (le_congr (mul_comm _ _) (one_mul _).eqSymm hw) (weight_bound K a b N)
+    bounded_radius_mono _ _ _ _ _ (unit_positive K) hP (by ipra_le!) (weight_bound K a b N)
   exact bound_congr (.eqRefl _) (one_mul _) (.eqRefl _)
-    (bounded_product _ _ _ _ _ _ hP h64 hReal (phase_bound p N tpos tneg den hN hd hp))
+    (bounded_product _ _ _ _ _ _ hP (by ipra_pos) hReal (phase_bound p N tpos tneg den hN hd hp))
 
 /-- The raw weighted phase at real part at least two has a reciprocal-square bound. -/
 theorem weighted_phase_square_bound (K p N a b tpos tneg den : PTm n)
@@ -92,16 +90,10 @@ theorem factor_of_weight (P q ordinal c K p N a b tpos tneg den : PTm n)
     (hN : Γ ⊢[PRAAx] le one N) (hP : Γ ⊢[PRAAx] le one P)
     (hw : Γ ⊢[PRAAx] le (P*rootWeight K a b N) (unit K)) (hd : Γ ⊢[PRAAx] le one den) :
     Γ ⊢[PRAAx] bounded (primeSample q ordinal c K p N a b tpos tneg den) (num 17) (num 16*P) := by
-  have h64 : Γ ⊢[PRAAx] le one (num 64) := Common.one_le_succ (num 63)
   have hPhase := weighted_phase_of_weight P K p N a b tpos tneg den hp hN hP hw hd
   have hChar := LocalEulerScheduledUnit.sample_unit_reserve q ordinal c N hq ho hc
-  have all := bounded_product _ _ _ _ _ _ h64 (positive_product _ _ hP h64) hChar hPhase
-  have su : Γ ⊢[PRAAx] le (num 65*num 65*(num 16*P)) (num 17*(num 64*(P*num 64))) := by
-    have e : Γ ⊢[PRAAx] le (num 65*num 65*num 16) (num 17*num 64*num 64) :=
-      le_of_eq_add (d := num 2032) (by ipra_ring)
-    exact le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_left P e)
-  exact bounded_radius_mono _ _ _ _ _ (positive_product _ _ h64 (positive_product _ _ hP h64))
-    (positive_product _ _ (Common.one_le_succ (num 15)) hP) su all
+  have all := bounded_product _ _ _ _ _ _ (by ipra_pos) (by ipra_pos) hChar hPhase
+  exact bounded_radius_mono _ _ _ _ _ (by ipra_pos) (by ipra_pos) (by ipra_le!) all
 
 theorem strip_factor_bound (q ordinal c K p N a b tpos tneg den : PTm n)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ho : Γ ⊢[PRAAx] lt ordinal (count q))
@@ -120,7 +112,7 @@ theorem fraction_factor_bound (q ordinal c K p N a b tpos tneg den r : PTm n)
     (hN : Γ ⊢[PRAAx] le (unit (r*b)) N) (hd : Γ ⊢[PRAAx] le one den) :
     Γ ⊢[PRAAx] bounded (primeSample q ordinal c K p N a b tpos tneg den) (num 17) (num 16*(N*unit r)) := by
   have hn := le_trans (unit_positive (r*b)) hN
-  exact factor_of_weight _ _ _ _ _ _ _ _ _ _ _ _ hq ho hc hp hn (positive_product _ _ hn (unit_positive r))
+  exact factor_of_weight _ _ _ _ _ _ _ _ _ _ _ _ hq ho hc hp hn (by ipra_pos [unit_positive r])
     (fraction_weight r K a b N hb ha hN) hd
 
 open CorrectedCharacterWeightedTail (body)
@@ -140,7 +132,7 @@ theorem tail_after_three (q ordinal c K p L a b tpos tneg den : PTm n)
       (num 17) (num 16*num 3) := by
   let x := prefixData q ordinal c K p a b tpos tneg den
   refine tail_bound (offB body) (num 3) L (num 17) (num 16) (pairT (num 3) x)
-    (Common.one_le_succ (num 2)) (Common.one_le_succ (num 15)) (.allI ?_)
+    (by ipra_pos) (by ipra_pos) (.allI ?_)
   let sh (v : PTm n) := Syn.shift v
   let Δ := Γ.map Fm.shift
   let i : PTm (n+1) := var 0
@@ -214,14 +206,10 @@ theorem strip_prefix_against_first (q ordinal c K p L a b tpos tneg den : PTm n)
   have e3 : Γ ⊢[PRAAx] distanceBounded w v (num 17) (num 144) :=
     distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _)
       ((congrMul (.eqRefl (num 16)) (Common.pw_two (num 3))).eqTrans (by ipra_ring)) (step two)
-  have h576 : Γ ⊢[PRAAx] le one (num 576) := Common.one_le_succ (num 575)
-  have bTail := distance_radius_mono z w (num 17) (num 16*num 3) (num 204) (num 576)
-    (positive_product _ _ (Common.one_le_succ (num 15)) (Common.one_le_succ (num 2))) h576
-    (le_of_eq_add (d := zero) (by ipra_ring)) eTail
-  have b3 := distance_radius_mono w v (num 17) (num 144) (num 68) (num 576)
-    (Common.one_le_succ (num 143)) h576 (le_of_eq_add (d := zero) (by ipra_ring)) e3
-  have b2 := distance_radius_mono v u (num 17) (num 64) (num 153) (num 576)
-    (Common.one_le_succ (num 63)) h576 (le_of_eq_add (d := zero) (by ipra_ring)) e2
+  have h576 : Γ ⊢[PRAAx] le one (num 576) := by ipra_pos
+  have bTail := distance_radius_mono z w (num 17) (num 16*num 3) (num 204) (num 576) (by ipra_pos) h576 (by ipra_le!) eTail
+  have b3 := distance_radius_mono w v (num 17) (num 144) (num 68) (num 576) (by ipra_pos) h576 (by ipra_le!) e3
+  have b2 := distance_radius_mono v u (num 17) (num 64) (num 153) (num 576) (by ipra_pos) h576 (by ipra_le!) e2
   exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
     (distance_triangle_same z v u _ _ _ h576 (distance_triangle_same z w v _ _ _ h576 bTail b3) b2)
 
@@ -251,33 +239,25 @@ theorem named_against_first_of_prefix (s q ordinal a b tpos tneg den R stride m 
   let N := q*ComplexQuarticDyadicTail.dyadic t
   let L := monus N m
   let x := prefixData q ordinal c K p a b tpos tneg den
-  have hs₁ : Γ ⊢[PRAAx] le s stage := le_add_right _ _
-  have hs₂ : Γ ⊢[PRAAx] le stage t :=
-    le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right stage h.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂)
-  have ht := le_trans hs (le_trans hs₁ hs₂)
-  have htp : Γ ⊢[PRAAx] le t p := le_trans
-    (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right t (Common.one_le_succ (num 2))))
-    (le_add_left (num 3*t) q)
-  have hpc : Γ ⊢[PRAAx] le (p+num 526) c :=
-    add_le_add_right (num 526) (le_add_left p _)
-  have hc : Γ ⊢[PRAAx] le (num 552) c :=
-    le_trans (le_congr (by ipra_ring) (.eqRefl _) (add_le_add_right (num 526) (le_trans ht htp))) hpc
-  have hp : Γ ⊢[PRAAx] le (num 7) p :=
-    le_trans (le_of_eq_add (d := num 19) (by ipra_ring)) (le_trans ht htp)
-  have h1 : Γ ⊢[PRAAx] le one t :=
-    le_trans (le_congr (.eqRefl _) (by ipra_ring) (le_add_right one (num 25))) ht
-  have dm : Γ ⊢[PRAAx] le m (ComplexQuarticDyadicTail.dyadic one) := by
-    have e : Γ ⊢[PRAAx] ComplexQuarticDyadicTail.dyadic one ≐ num 4 :=
-      (congrAp2 powF (Common.mul_one_right two) (.eqRefl two)).eqTrans
-        ((Common.pw_two two).eqTrans (by ipra_ring))
-    exact le_trans hm (le_congr (.eqRefl _) e.eqSymm (le_refl (num 4)))
+  dsimp only [RawCharacterStridedName.source] at h
+  ipra_rcases h as ⟨hq₁, _, _, _, _, _, hstr⟩
+  have hst := mul_le_mul_right stage hstr
+  have ht : Γ ⊢[PRAAx] le (num 26) t := by ipra_le! using [t, stage, RawCharacterStridedName.stage]
+  have hc : Γ ⊢[PRAAx] le (num 552) c := by
+    ipra_le! using [c, RetainedCharacterDyadicCycle.cycleSamplePrecision,
+      CharacterRootPhaseCutoffs.phasePrecisionFloor, RetainedCharacterDyadicCycle.cyclePrecision,
+      p, RawCharacterPrecision.cutoffClock]
+  have hp : Γ ⊢[PRAAx] le (num 7) p := by ipra_le! using [p, RawCharacterPrecision.cutoffClock]
+  have h1 : Γ ⊢[PRAAx] le one t := by ipra_le!
+  have h4 : Γ ⊢[PRAAx] ComplexQuarticDyadicTail.dyadic one ≐ num 4 :=
+    (congrAp2 powF (Common.mul_one_right two) (.eqRefl two)).eqTrans ((Common.pw_two two).eqTrans (by ipra_ring))
   have hN : Γ ⊢[PRAAx] le m N :=
-    le_trans (le_trans dm (ComplexQuarticDyadicTail.dyadic_monotone h1))
-      (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right _ h.andE₁))
+    le_trans (le_trans (le_congr (.eqRefl _) h4.eqSymm hm) (ComplexQuarticDyadicTail.dyadic_monotone h1))
+      (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right _ hq₁))
   have split : Γ ⊢[PRAAx] sum body N x ≐ sum body (m+L) x := by
     ipra_congr (sum body (var 0) (var 1) : PTm 2)
       with [eq_add_of_le hN,.eqRefl x] using [GaussianRationalFiniteSum.subst_sum]
-  have hq := Common.pos_of_one_le h.andE₁
+  have hq := Common.pos_of_one_le hq₁
   have read := (RawCharacterStridedName.sample_at (Γ := Γ) s q ordinal a b tpos tneg den R stride).eqTrans split
   have first := GaussianRationalFiniteSum.sum_singleton body x
     (source_row q ordinal c K p a b tpos tneg den zero hq) (GaussianRationalHorner.qmul_canonical _ _)

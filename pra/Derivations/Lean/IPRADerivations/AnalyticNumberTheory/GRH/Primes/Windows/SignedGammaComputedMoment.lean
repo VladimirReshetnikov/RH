@@ -1,6 +1,8 @@
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.SignedGammaComputedMesh
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.SignedGammaPhysicalJetRows
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! Refine the original finite-difference run until its signed moment
 agrees with the paid physical chart at the requested dyadic precision. -/
@@ -19,7 +21,7 @@ open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianPolynomialForwardDifferenceGridError (rowBound)
 open GaussianRationalDistanceOrder (distance_radius_mono)
-open GaussianRationalHorner (positive_product qmul)
+open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (distanceBounded qsub)
 open GaussianRationalNaturalScale (natScale)
 open GaussianRationalQuotientPerturbation (quotient)
@@ -62,10 +64,9 @@ theorem denominator_bounds (grid : Grid) (H : PTm 1) (fpos fneg : PTm 2) (x E fl
     Γ ⊢[PRAAx] le one Q ⋏ le (rateFloor S a (scalarAt H x)) Q ⋏ le floor Q ⋏
       le (errorNumerator grid H fpos fneg x a E*unit r) Q := by
   intro a S Q
-  let J := errorNumerator grid H fpos fneg x a E*unit r
-  have h := fine_denominator_bounds (Γ := Γ) S a (scalarAt H x) (floor+J)
-  exact .andI h.andE₁ (.andI h.andE₂.andE₂ (.andI (le_trans (le_add_right _ _) h.andE₂.andE₁)
-    (le_trans (le_add_left _ _) h.andE₂.andE₁)))
+  ipra_rcases fine_denominator_bounds (Γ := Γ) S a (scalarAt H x)
+    (floor+errorNumerator grid H fpos fneg x a E*unit r) as ⟨hQ, hfl, hrate⟩
+  exact .andI hQ (.andI hrate (.andI (le_trans (le_add_right _ _) hfl) (le_trans (le_add_left _ _) hfl)))
 
 private theorem error_congr (grid : Grid) (H : PTm 1) (fpos fneg : PTm 2)
     (x y a E : PTm n) (h : Γ ⊢[PRAAx] x ≐ y) :
@@ -115,27 +116,24 @@ theorem moment_at_precision_at (grid : Grid) (H : PTm 1) (fpos fneg : PTm 2)
   let T := nodeCount grid p
   let V := literalRows grid H fpos fneg p
   let W := modelBuffer grid H fpos fneg physicalBody p y
-  have paid := denominator_bounds (Γ := Γ) grid H fpos fneg x E floor r
-  have hQ : Γ ⊢[PRAAx] le one Q := paid.andE₁
-  have cut := mesh_step_at grid H fpos fneg x Q l hS ha hQ paid.andE₂.andE₁
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ (positive_product _ _
-    (Common.one_le_succ one) (Common.one_le_succ S)) hQ
+  ipra_rcases denominator_bounds (Γ := Γ) grid H fpos fneg x E floor r as ⟨hQ, hrate, _, herr⟩
+  ipra_rcases mesh_step_at grid H fpos fneg x Q l hS ha hQ hrate as ⟨hu, hdist, hlow, _, hbd, hstep, _⟩
+  have hD : Γ ⊢[PRAAx] le one D := by ipra_pos using [D]
   have zEq : Γ ⊢[PRAAx] z ≐ x := mesh_pair_at_input grid H fpos fneg x Q l
   have index : Γ ⊢[PRAAx] T ≐ succ (scalarAt grid.order x) :=
     congrSucc (Prf.eqCongr grid.order (fun _ => zEq))
   have actual : Γ ⊢[PRAAx] rowBound V W T one (pw Q (succ (scalarAt grid.order x))) :=
-    literal_approximation_at grid H fpos fneg x Q l hS ha hQ paid.andE₂.andE₁ hl
+    literal_approximation_at grid H fpos fneg x Q l hS ha hQ hrate hl
   have literal : Γ ⊢[PRAAx] rowBound V W T one (pw Q T) := by
     ipra_eqSubst (rowBound (Syn.shift V) (Syn.shift W) (Syn.shift T) one (pw (Syn.shift Q) (var 0))) using
       index.eqSymm, actual [pw]
   have md := model_buffer_rows (Γ := Γ) grid H fpos fneg physicalBody p y
   have cmp := signed_moment_against_physical_chart grid H fpos fneg physicalBody p y W C Q
     (stepCap a) (stepCap a) D one E
-    hQ hD cut.andE₁ cut.andE₂.andE₂.andE₁ cut.andE₂.andE₁ cut.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
-    cut.andE₂.andE₂.andE₂.andE₂.andE₁ (hC.eqTrans index.eqSymm) literal md chart
+    hQ hD hu hlow hdist hstep hbd (hC.eqTrans index.eqSymm) literal md chart
   have err := error_congr grid H fpos fneg z x a E zEq
-  have transport := le_congr (congrMul err.eqSymm (.eqRefl (unit r))) (one_mul Q).eqSymm paid.andE₂.andE₂.andE₂
-  exact distance_radius_mono _ _ _ _ _ _ hQ (unit_positive r) transport cmp
+  exact distance_radius_mono _ _ _ _ _ _ hQ (unit_positive r)
+    (le_congr (congrMul err.eqSymm (.eqRefl (unit r))) (one_mul Q).eqSymm herr) cmp
 
 theorem moment_at_precision (grid : Grid) (H : PTm 1) (fpos fneg : PTm 2)
     (x C E floor r : PTm n)

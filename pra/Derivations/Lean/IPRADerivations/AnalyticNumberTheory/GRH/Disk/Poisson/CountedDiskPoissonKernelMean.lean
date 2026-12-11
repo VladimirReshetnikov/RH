@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Poisson.CountedDiskPoissonFiniteMean
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Poisson.CountedDiskPoissonNormalization
+import IPRADerivations.Core.OrderTactics
 
 /-! # The rational Poisson kernel on the actual circle -/
 
@@ -11,7 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskPoissonKernelMean
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open GaussianRationalHorner (qmul positive_product subst_qmul)
+open GaussianRationalHorner (qmul subst_qmul)
 open GaussianRationalMetric (bounded distanceBounded qnormSq subst_bounded)
 open GaussianRationalReciprocal (power powerF subst_power bound_congr)
 open GaussianRationalConjugation (point)
@@ -54,7 +55,7 @@ private theorem scalar_norm : Γ ⊢[PRAAx] qnormSq (naturalPoint (num 14) : PTm
   apply RationalFiniteSum.canonical_equal _ _ _ _ (one*one) one
     (GaussianRationalMetric.qnormSq_canonical _) (RationalNormalForm.normalize_well_formed _ _ (le_refl one))
     rep (fraction_represents (num 196) one (le_refl one))
-    (positive_product _ _ (le_refl _) (le_refl _)) (le_refl _)
+    (by ipra_pos) (le_refl _)
   have eq := natEq scaleNorm
   apply ZT.derive
   simp only [ZT.toZ_mul, ZT.toZ_ofNat, IPRA.Q.mk_mul, IPRA.Q.mk_one, map_mul, map_one]
@@ -68,18 +69,17 @@ theorem circle_norm (ξ : PTm n) (hξ : Γ ⊢[PRAAx] qnormSq ξ ≐ fraction on
 
 theorem query_bound (v : PTm n) (hv : Γ ⊢[PRAAx] bounded v (num 12) one) :
     Γ ⊢[PRAAx] bounded (query v) one one := by
-  have h14 : Γ ⊢[PRAAx] le one (num 14) := Common.one_le_succ (num 13)
+  have h14 : Γ ⊢[PRAAx] le one (num 14) := by ipra_pos
   have q : Γ ⊢[PRAAx] bounded (query v) (num 12) (num 14) :=
     bound_congr (qmul_commutative (inversePoint (num 14)) v) (.eqRefl _) (Common.mul_one_right _)
       (GaussianRationalDivisionByNatural.division_bound v (num 12) one (num 14) h14 (le_refl one) hv)
   exact GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _ h14 (le_refl one)
-    (le_of_eq_add (d := two) (by ipra_ring)) q
+    (by ipra_le!) q
 
 def tailOrder (k : PTm n) : PTm n := pred (order k)
 
-theorem order_succ (k : PTm n) : Γ ⊢[PRAAx] order k ≐ succ (tailOrder k) :=
-  Common.pos_of_one_le (positive_product _ _ (Common.one_le_succ (num 4))
-    (le_trans (Common.one_le_succ (num 3)) (le_add_left (num 4) k)))
+theorem order_succ (k : PTm n) : Γ ⊢[PRAAx] order k ≐ succ (tailOrder k) := by
+  ipra_pos using [tailOrder, order]
 
 /-- Substitute a radius-fourteen sample made from the exact unit orbit
 point in the existing rational kernel error theorem. -/
@@ -170,9 +170,7 @@ private theorem truncation_error (a T v e k : PTm n) (hv : Γ ⊢[PRAAx] bounded
   have hN : Γ ⊢[PRAAx] le one N := unit_positive _
   have divided := GaussianRationalRoundedPower.distance_mul_left hN (unit_positive k)
     (GaussianRationalDivisionByNatural.inverse_bound N hN) raw
-  exact distance_radius_mono _ _ _ _ _ _
-    (positive_product _ _ hN (unit_positive k)) (unit_positive k)
-    (le_of_eq_add (d := zero) (by ipra_ring)) divided
+  exact distance_radius_mono _ _ _ _ _ _ (by ipra_pos [unit_positive k]) (unit_positive k) (by ipra_le!) divided
 
 /-- The actual rational Poisson evaluator reproduces a monomial on
 the computed orbit up to twice the requested dyadic error. -/
@@ -224,10 +222,8 @@ theorem common_mean_error (v e d k : PTm n) (hv : Γ ⊢[PRAAx] bounded v (num 1
   let r := meanPrecision d k
   let M := tailOrder r
   let a := meanDepth d k
-  have hd : Γ ⊢[PRAAx] lt d r := by
-    exact Order.lt_succ_of_le (le_add_left d k)
-  have cap : Γ ⊢[PRAAx] le r (order r) := le_trans (le_add_right r (num 4))
-    (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right _ (Common.one_le_succ (num 4))))
+  have hd : Γ ⊢[PRAAx] lt d r := by ipra_le! using [r, meanPrecision]
+  have cap : Γ ⊢[PRAAx] le r (order r) := by ipra_le! using [order]
   have degree : Γ ⊢[PRAAx] lt e (succ M) :=
     lt_congr (.eqRefl _) (order_succ r) (lt_of_le_of_lt he (lt_of_lt_of_le hd cap))
   have enough : Γ ⊢[PRAAx] le (succ (d+M)) (unit a) := (binary_length_correct (succ (d+M))).andE₁
@@ -235,8 +231,7 @@ theorem common_mean_error (v e d k : PTm n) (hv : Γ ⊢[PRAAx] bounded v (num 1
     pw_le_pw_exp (Common.one_le_succ one) (le_succ_self a)
   have freq : Γ ⊢[PRAAx] lt (e+M) (sampleCount a) :=
     lt_of_le_of_lt (add_le_add_right M he) (le_trans enough count)
-  have kr : Γ ⊢[PRAAx] le (succ k) r := le_congr (succ_eq_add_one k).eqSymm
-    (succ_eq_add_one (k+d)).eqSymm (add_le_add_right one (le_add_right k d))
+  have kr : Γ ⊢[PRAAx] le (succ k) r := by ipra_le! using [r, meanPrecision]
   have paid : Γ ⊢[PRAAx] le (two*unit k) (one*unit r) :=
     le_congr ((pw_succ two k).eqTrans (mul_comm _ _)) (one_mul _).eqSymm
       (pw_le_pw_exp (Common.one_le_succ one) kr)
