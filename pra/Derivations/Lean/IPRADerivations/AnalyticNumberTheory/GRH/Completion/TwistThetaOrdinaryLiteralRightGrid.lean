@@ -37,7 +37,8 @@ open TwistThetaRightScheduledGridCap (grid_columns)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem radius_from_unit_amplitudes (f : PTm 2) (C x : PTm n)
+/-- A unit coefficient also fits the radius used by the inverse-square grid cap. -/
+theorem radius_from_unit_amplitudes (f : PTm 2) (C x : PTm n)
     (amp : Γ ⊢[PRAAx] unitAmplitudes f C x) :
     Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift C) ⟶ bounded (inst2 f (var 0) (Syn.shift x)) (num 8) (num 7)) := by
   ipra_enter [hi] with [amp] using [subst_unitAmplitudes]
@@ -63,29 +64,41 @@ theorem literal_grid_caps (H C E T K D N d p z r w B : PTm n)
     (grid_bound mobiusBody H C d V one p zero z y hC fm cols)
 
 /-- Removing a short initial prefix costs exactly the available 3/T bound
+for any unit-coefficient row program. -/
+theorem unit_short_cut_error (f phase : PTm 2) (S H L N d T j p x z y : PTm n)
+    (hN : Γ ⊢[PRAAx] le one N) (hT : Γ ⊢[PRAAx] le one T)
+    (hH : Γ ⊢[PRAAx] le one H) (short : Γ ⊢[PRAAx] le S H)
+    (hj : Γ ⊢[PRAAx] le j one) (amp : Γ ⊢[PRAAx] unitAmplitudes f N x)
+    (phases : Γ ⊢[PRAAx] unitAmplitudes phase H y) :
+    Γ ⊢[PRAAx] distanceBounded (originGrid f phase (S+L) N d (T*H) j p x z y)
+      (mollifierGrid f phase S L N d (T*H) j p x z y) (num 3) T := by
+  let V := T*H
+  let rows := gridBody f phase
+  let args := gridData N d V j p x z y
+  let tail := sum (offB rows) L (pairT S args)
+  have hV : Γ ⊢[PRAAx] le one V := positive_product _ _ hT hH
+  have cut : Γ ⊢[PRAAx] bounded (originGrid f phase S N d V j p x z y) (num 3) T := by
+    apply origin_prefix_bound f phase S H N d T j p x z y (num 3) hT hH short phases
+    ipra_enter [_hi] with [hN,hV,hj,amp] using [V,subst_thetaSum,subst_unitAmplitudes]
+    ipra_scope i sh Δ shifting [N,d,T,H,j,p,x,z]
+    exact theta_origin_bound f N' d' (succ i) (T'*H') j' p' x' z' hN
+      (Common.one_le_succ i) hV hj amp
+  have split := GaussianRationalMatrixFiniteSums.sum_split (Γ := Γ) rows S L args
+  have ordered := split.eqTrans (qadd_commutative (sum rows S args) tail)
+  have cancel := (qsub_congr ordered (.eqRefl tail)).eqTrans
+    (qadd_sub_cancel tail (sum rows S args) (sum_canonical rows S args))
+  exact bound_congr cancel.eqSymm (.eqRefl _) (.eqRefl _) cut
+
+/-- Removing a short initial prefix costs exactly the available 3/T bound
 for the ordinary unit-coefficient Möbius rows. -/
 theorem literal_mobius_short_cut_error (phase : PTm 2) (S H L N d T p z y : PTm n)
     (hN : Γ ⊢[PRAAx] le one N) (hT : Γ ⊢[PRAAx] le one T)
     (hH : Γ ⊢[PRAAx] le one H) (short : Γ ⊢[PRAAx] le S H)
     (phases : Γ ⊢[PRAAx] unitAmplitudes phase H y) :
     Γ ⊢[PRAAx] distanceBounded (originGrid mobiusBody phase (S+L) N d (T*H) one p zero z y)
-      (mollifierGrid mobiusBody phase S L N d (T*H) one p zero z y) (num 3) T := by
-  let V := T*H
-  let rows := gridBody mobiusBody phase
-  let args := gridData N d V one p zero z y
-  let tail := sum (offB rows) L (pairT S args)
-  have hV : Γ ⊢[PRAAx] le one V := positive_product _ _ hT hH
-  have cut : Γ ⊢[PRAAx] bounded (originGrid mobiusBody phase S N d V one p zero z y) (num 3) T := by
-    apply origin_prefix_bound mobiusBody phase S H N d T one p zero z y (num 3) hT hH short phases
-    ipra_enter [_hi] with [hN,hV] using [V,subst_thetaSum]
-    ipra_scope i sh Δ shifting [N,d,T,H,p,z]
-    exact theta_origin_bound mobiusBody N' d' (succ i) (T'*H') one p' zero z' hN
-      (Common.one_le_succ i) hV (le_refl one) (mobius_unit_amplitudes N' zero)
-  have split := GaussianRationalMatrixFiniteSums.sum_split (Γ := Γ) rows S L args
-  have ordered := split.eqTrans (qadd_commutative (sum rows S args) tail)
-  have cancel := (qsub_congr ordered (.eqRefl tail)).eqTrans
-    (qadd_sub_cancel tail (sum rows S args) (sum_canonical rows S args))
-  exact bound_congr cancel.eqSymm (.eqRefl _) (.eqRefl _) cut
+      (mollifierGrid mobiusBody phase S L N d (T*H) one p zero z y) (num 3) T :=
+  unit_short_cut_error mobiusBody phase S H L N d T one p zero z y hN hT hH short (le_refl one)
+    (mobius_unit_amplitudes N zero) phases
 
 /-- The literal ordinary cut uses the same completed-L grid and Gamma
 square as the full product comparison. -/
@@ -131,6 +144,7 @@ theorem literal_right_suffix (S K H C d T r z B w G : PTm n)
 
 #print axioms literal_right_suffix_sharp
 #print axioms literal_grid_caps
+#print axioms unit_short_cut_error
 #print axioms literal_right_suffix
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaOrdinaryLiteralRightGrid
