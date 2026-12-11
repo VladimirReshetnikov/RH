@@ -54,7 +54,7 @@ private theorem augmented_congr (c N : PTm n) {o j : PTm n} (h : Γ ⊢[PRAAx] o
   ipra_congr (augmentedSample (var 0) (var 1) (var 2) (var 3) : PTm 4)
     with [.eqRefl (modulus : PTm n), .eqRefl c, .eqRefl N, h] using [subst_augmentedSample]
 
-private theorem signed_at_later_clock (o c t : PTm n) (ho : Γ ⊢[PRAAx] lt o (succ (count modulus)))
+theorem signed_at_later_clock (o c t : PTm n) (ho : Γ ⊢[PRAAx] lt o (succ (count modulus)))
     (hc : Γ ⊢[PRAAx] le (halfTurnClock (totientT modulus) t) c) :
     Γ ⊢[PRAAx] distanceBounded (augmentedSample modulus c residue o) (sign o) one (unit t) := by
   ipra_rcases (Order.lt_succ_cases ho) as retained | principal with [hc]
@@ -75,7 +75,7 @@ private theorem signed_at_later_clock (o c t : PTm n) (ho : Γ ⊢[PRAAx] lt o (
     exact distance_congr sampleOne.eqSymm exactOne.eqSymm (.eqRefl _) (.eqRefl _)
       (distance_radius_mono_same (unit_positive t) (zero_le one) (distance_refl_zero qone (unit t) (unit_positive t)))
 
-private theorem augmented_unit_bound (c N o : PTm n) (ho : Γ ⊢[PRAAx] lt o (succ (count modulus)))
+theorem augmented_unit_bound (c N o : PTm n) (ho : Γ ⊢[PRAAx] lt o (succ (count modulus)))
     (hc : Γ ⊢[PRAAx] le (RetainedCharacterDyadicRadius.phaseClock zero) c) :
     Γ ⊢[PRAAx] bounded (augmentedSample modulus c N o) two one := by
   ipra_rcases (Order.lt_succ_cases ho) as retained | principal with [hc]
