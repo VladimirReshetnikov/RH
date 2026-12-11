@@ -48,7 +48,7 @@ private theorem natural_as_fraction (a : PTm n) : Γ ⊢[PRAAx] naturalPoint a �
     (embed_canonical _) (le_refl one) (ofGaussian_represents _ _ (le_refl one))
     (embed_from_representation _ _ _ (fraction_represents _ _ (le_refl one)))
 
-private theorem signed_as_difference (a b : PTm n) :
+theorem signed_as_difference (a b : PTm n) :
     Γ ⊢[PRAAx] signedPoint a b ≐ qsub (naturalPoint a) (naturalPoint b) := by
   let A := fraction a one
   let B := fraction b one

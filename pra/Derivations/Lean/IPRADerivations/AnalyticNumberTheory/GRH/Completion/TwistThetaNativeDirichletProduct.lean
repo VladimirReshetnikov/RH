@@ -60,7 +60,7 @@ theorem positive_at (q o d c a r s w B : PTm n)
         with [Prf.eqRefl q, Prf.eqRefl o, Prf.eqRefl c, ha.eqSymm] using [ChangedLevelCharacterSamples.subst_sample]))
   exact read.eqTrans (qmul_congr coefficientRead (.eqRefl (coefficient (pred a) r w B)))
 
-private theorem twist_bound (q o d c a r : PTm n)
+theorem twist_bound (q o d c a r : PTm n)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ho : Γ ⊢[PRAAx] lt o (count q))
     (late : Γ ⊢[PRAAx] le (phaseClock r) c) :
     Γ ⊢[PRAAx] bounded (nativeTwist q o d c a) two one := by
