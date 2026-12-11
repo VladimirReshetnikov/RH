@@ -42,7 +42,7 @@ def nativeTwist (q o d c N : PTm n) : PTm n := qmul (primeCharacter d N) (observ
 
 ipra_subst nativeTwist [ChangedLevelCharacterSamples.subst_sample, subst_primeCharacter]
 
-private theorem sample_congr_residue (q o c x y : PTm n) (same : Γ ⊢[PRAAx] rem x q ≐ rem y q) :
+theorem sample_congr_residue (q o c x y : PTm n) (same : Γ ⊢[PRAAx] rem x q ≐ rem y q) :
     Γ ⊢[PRAAx] observedCharacter q o c x ≐ observedCharacter q o c y := by
   let T := entry (block q) o
   change Γ ⊢[PRAAx] valueRow (sndT T) (fstT T) c (rem x q) ≐ valueRow (sndT T) (fstT T) c (rem y q)
