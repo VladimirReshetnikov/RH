@@ -30,7 +30,7 @@ open TwistThetaPeriodizedCofinalModels (body data subst_data model_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem half_tail (f : PTm 2) (N L C D x : PTm n)
+theorem half_tail (f : PTm 2) (N L C D x : PTm n)
     (hN : Γ ⊢[PRAAx] le one N) (hD : Γ ⊢[PRAAx] le one D)
     (rows : Γ ⊢[PRAAx] scaledRowsBoundedOn (offB f) N L C D (pairT N x)) :
     Γ ⊢[PRAAx] distanceBounded (sum f (N+L) x) (sum f N x) C (D*N) := by
@@ -98,6 +98,7 @@ theorem bilateral_bound (p e b c d z A N : PTm n)
   exact bound_congr (.eqRefl _) (by unfold B; ipra_ring) (.eqRefl _)
     (bounded_sum_same (le_refl one) zeroBound (bounded_sum_same (le_refl one) prefixBound prefixBound))
 
+#print axioms half_tail
 #print axioms bilateral_tail
 #print axioms bilateral_bound
 
