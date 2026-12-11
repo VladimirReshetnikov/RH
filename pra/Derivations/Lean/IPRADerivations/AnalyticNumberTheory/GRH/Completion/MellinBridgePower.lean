@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawCharacterDyadicRate
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderMellinEulerPower
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.RetainedVaryingEulerCutoffClock
 
@@ -90,16 +91,29 @@ theorem raw_clock_paid (X p a b u v den : PTm n) (hX : Γ ⊢[PRAAx] le one X) :
     GaussianFastValueCut.exponent RawCharacterRealWeightAgreement.comparisonBit
   exact add_le_add_right _ (Order.succ_le_succ (mul_le_mul_right b (le_add_right p _)))
 
+/-- A certified lower margin `1/g` also works for every larger denominator
+`W ≥ g`. The mesh denominator `b` need not be smaller than `W`. -/
+theorem point_gap_of_rate (a b u v den g W : PTm n)
+    (ha : Γ ⊢[PRAAx] RawCharacterDyadicRate.gap g a b) (hW : Γ ⊢[PRAAx] le g W) :
+    Γ ⊢[PRAAx] PrimeRemainderMellinStrictRight.gap (mellinPoint a b u v den) (b*den) W := by
+  have h : Γ ⊢[PRAAx] le (succ W*b) (W*a) := by
+    ipra_rw [eq_add_of_le hW]
+    ipra_le! with [ha.andE₂, mul_le_mul_left (monus W g) ha.andE₁]
+  have ea := natEq (eq_add_of_le h)
+  apply zle_of_toZ (den*monus (W*a) (succ W*b))
+  simp only [mellinPoint,spectralNumerator,ZT.toZ_mul,ZT.toZ_add,ZT.toZ_neg,ZT.toZ_ofNat,
+    GaussianRootAlgebra.re_neg,GaussianRootAlgebra.re_add,GaussianRootAlgebra.re_scale,
+    GaussianDominantPairAlgebra.radiusNumerator,ComplexPhase.numerator,ComplexLogarithmRemainder.eval_re_code]
+  ipra_lc (-𝔞 den)*ea
+
 /-- **Gap matching.** The strict-right margin `Re s ≥ 1 + 1/W` of the Mellin quadrature at the
 point of the class sum, from `b < a` and `b ≤ W`. -/
 theorem point_gap (a b u v den W : PTm n) (ha : Γ ⊢[PRAAx] lt b a) (hW : Γ ⊢[PRAAx] le b W) :
     Γ ⊢[PRAAx] PrimeRemainderMellinStrictRight.gap (mellinPoint a b u v den) (b*den) W := by
-  have ea := natEq (eq_add_of_le ha)
-  have ew := natEq (eq_add_of_le hW)
-  apply zle_of_toZ (b*den*monus a (succ b)+monus W b*den*succ (monus a (succ b)))
-  simp only [mellinPoint,spectralNumerator,ZT.toZ_mul,ZT.toZ_add,ZT.toZ_neg,ZT.toZ_ofNat,
-    GaussianRootAlgebra.re_neg,GaussianRootAlgebra.re_add,GaussianRootAlgebra.re_scale,
-    GaussianDominantPairAlgebra.radiusNumerator,ComplexPhase.numerator,ComplexLogarithmRemainder.eval_re_code]
-  ipra_lc (-(𝔞 W*𝔞 den))*ea+(-(𝔞 den*(𝔞 (monus a (succ b))+1)))*ew
+  exact point_gap_of_rate a b u v den b W
+    (.andI (le_of_lt ha) (by ipra_le! with [mul_le_mul_left b ha])) hW
+
+#print axioms point_gap_of_rate
+#print axioms point_gap
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.MellinBridgePower
