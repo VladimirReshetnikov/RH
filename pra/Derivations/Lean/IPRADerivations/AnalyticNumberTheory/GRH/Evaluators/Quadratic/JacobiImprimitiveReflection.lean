@@ -51,7 +51,8 @@ private theorem gcd_complement (w v b t : PTm n)
   le_antisymm (gcd_le_of_complement v w b t hv hw ((add_comm v w).eqTrans eq))
     (gcd_le_of_complement w v b t hw hv eq)
 
-private theorem negative_argument (d w v t : PTm n)
+/-- A positive modulus reads any representative of −v by (d−1)v. -/
+theorem negative_argument (d w v t : PTm n)
     (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (eq : Γ ⊢[PRAAx] w+v ≐ d*t) :
     Γ ⊢[PRAAx] rem w d ≐ rem (pred d*v) d := by
   have balanced : Γ ⊢[PRAAx] w+d*v ≐ pred d*v+d*t := by
