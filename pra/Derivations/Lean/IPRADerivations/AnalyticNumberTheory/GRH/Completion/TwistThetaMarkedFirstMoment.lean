@@ -89,7 +89,7 @@ private theorem multiply_nat_zero (r : PTm n) : Γ ⊢[PRAAx] multiply (natCode 
     (positive_product (le_refl one) hd) (le_refl one)
   ipra_lc
 
-private def primeNorm (f : PTm 2) (N i x : PTm n) : PTm n :=
+def primeNorm (f : PTm 2) (N i x : PTm n) : PTm n :=
   qnormSq (gsum (primeThetaBody f) N (pairT (succ i) x))
 
 /-- Only actual positive candidates with a detector mark need a
