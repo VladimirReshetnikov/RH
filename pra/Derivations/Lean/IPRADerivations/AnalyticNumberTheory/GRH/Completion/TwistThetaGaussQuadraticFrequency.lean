@@ -44,7 +44,7 @@ open TwistThetaResidueClasses (nativeTwist)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem signed_negative_one : Γ ⊢[PRAAx] (signedPoint zero one : PTm n) ≐ minusOne := by
+theorem signed_negative_one : Γ ⊢[PRAAx] (signedPoint zero one : PTm n) ≐ minusOne := by
   let t : ZT n := ⟨zero, one⟩
   let g := RationalGaussianEmbedding.native t
   let u : PTm n := ComplexLogarithmRemainder.oneCode
