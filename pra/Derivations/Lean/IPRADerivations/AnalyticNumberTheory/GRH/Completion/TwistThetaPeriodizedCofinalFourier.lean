@@ -70,17 +70,18 @@ private theorem frozen_clock_payment (s h J j K x : PTm n)
 cutoff have the literal Gaussian Fourier coefficients to dyadic accuracy.
 The Gaussian parameter, spatial cutoff, and rational π clock are chosen
 before the common panel count and before reading an individual mode. -/
-theorem periodized_fourier (t J j c d x y : PTm n)
+theorem periodized_fourier_at (p t J j c d x y : PTm n)
     (hJ : Γ ⊢[PRAAx] le one J) (hj : Γ ⊢[PRAAx] le j J)
-    (hc : Γ ⊢[PRAAx] le one c) (hd : Γ ⊢[PRAAx] le one d) :
+    (hc : Γ ⊢[PRAAx] le one c) (hd : Γ ⊢[PRAAx] le one d)
+    (hp : Γ ⊢[PRAAx] le (phasePrecisionFloor (phaseClock t J c d)) p) :
     let g := grid t J c d x
     let h := piClock t J c d x
-    let s := phaseClock t J c d
     let P := (g.spatialDenominator*g.spatialPanels)*J
-    Γ ⊢[PRAAx] distanceBounded (spatialCoefficient (phasePrecisionFloor s) g.clock c d P j g.height)
+    Γ ⊢[PRAAx] distanceBounded (spatialCoefficient p g.clock c d P j g.height)
       (gaussian g.clock ((two*piNumerator h)*j) (piDenominator h) c d (initialReference g.cutoff c d))
       (num 9) (unit t) := by
-  intro g h s P
+  intro g h P
+  let s := phaseClock t J c d
   let K := g.height
   let R := g.phaseRadius
   let C := g.width
@@ -129,8 +130,8 @@ theorem periodized_fourier (t J j c d x y : PTm n)
     frozen_clock_payment s h J j K x hj (query_budget (factor (radius J K x)*(two*(J*K))) s)
   have spatialFunds : Γ ⊢[PRAAx] le (A*unit t) (num 5*D) :=
     spatial_payment q t s R c C E N J K B hE hJ left mesh hour
-  have original := periodized_to_coarse_mass (phasePrecisionFloor s) s q h c d C E N J j K x y R B
-    hR chartShape.andE₂.andE₁ hE hN hJ hd phaseLater (le_refl _) chartShape.andE₁ freeze range coarseStep modeRatio
+  have original := periodized_to_coarse_mass p s q h c d C E N J j K x y R B
+    hR chartShape.andE₂.andE₁ hE hN hJ hd phaseLater hp chartShape.andE₁ freeze range coarseStep modeRatio
   have hD : Γ ⊢[PRAAx] le one D :=
     positive_product _ _ hE (positive_product _ _ (positive_product _ _ (positive_product _ _ hE hN) hJ) (unit_positive q))
   have combined : Γ ⊢[PRAAx] le (((K*cellBudget)*D+A*unit s)*unit t) (num 6*(unit s*D)) := by
@@ -147,6 +148,19 @@ theorem periodized_fourier (t J j c d x y : PTm n)
     (distance_triangle_same _ _ _ _ _ _ (unit_positive t)
       (distance_congr (.eqRefl _) read (.eqRefl _) (.eqRefl _) approx) transform)
 
+theorem periodized_fourier (t J j c d x y : PTm n)
+    (hJ : Γ ⊢[PRAAx] le one J) (hj : Γ ⊢[PRAAx] le j J)
+    (hc : Γ ⊢[PRAAx] le one c) (hd : Γ ⊢[PRAAx] le one d) :
+    let g := grid t J c d x
+    let h := piClock t J c d x
+    let s := phaseClock t J c d
+    let P := (g.spatialDenominator*g.spatialPanels)*J
+    Γ ⊢[PRAAx] distanceBounded (spatialCoefficient (phasePrecisionFloor s) g.clock c d P j g.height)
+      (gaussian g.clock ((two*piNumerator h)*j) (piDenominator h) c d (initialReference g.cutoff c d))
+      (num 9) (unit t) :=
+  periodized_fourier_at (phasePrecisionFloor (phaseClock t J c d)) t J j c d x y hJ hj hc hd (le_refl _)
+
+#print axioms periodized_fourier_at
 #print axioms periodized_fourier
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaPeriodizedCofinalFourier
