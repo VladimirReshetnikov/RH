@@ -2807,6 +2807,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourRealMass
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourRealGrid
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourRealPath
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourMellinTaylor
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourMellinFactor
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourMellinSeed
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourWindowWeight
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourEnvelope
