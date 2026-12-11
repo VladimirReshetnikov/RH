@@ -69,7 +69,7 @@ private theorem full_shift (p P k : PTm n) (hP : Γ ⊢[PRAAx] P ≐ succ (pred 
   exact (qadd_sub_cancel _ _ (sum_canonical (shiftBody body) P x)).eqSymm.eqTrans
     ((qsub_congr whole (.eqRefl _)).eqTrans (qadd_sub_cancel _ _ (sum_canonical body P x)))
 
-private theorem rotated_row (p P k i s : PTm n) (hP : Γ ⊢[PRAAx] le one P)
+theorem rotated_row (p P k i s : PTm n) (hP : Γ ⊢[PRAAx] le one P)
     (hp : Γ ⊢[PRAAx] le (phasePrecisionFloor s) p) :
     let x := data p P k
     let w := rootSample p P (rem k P)
