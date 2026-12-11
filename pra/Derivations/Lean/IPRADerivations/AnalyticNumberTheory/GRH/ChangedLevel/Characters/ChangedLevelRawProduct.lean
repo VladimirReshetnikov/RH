@@ -19,8 +19,7 @@ open ChangedLevelExponentPacket
 open ChangedLevelExponentPacketBounds (totient_scale)
 open ChangedLevelExponentPacketValidity (digitMul_units)
 open ChangedLevelUnitProducts (unit_project)
-open RawExponentTableProgram (rawBound rawDigit rawTable rawTable_entry totientT subst_rawTable subst_rawDigit subst_totientT)
-open RawCharacterVerifier (digitMulT)
+open RawExponentTableProgram (rawDigit rawTable rawTable_entry totientT subst_rawTable subst_totientT)
 open RetainedCharacterDigitProduct (successor_bit zero_bit digit_product_zero_left)
 open RetainedCharacterRawProduct (laws subst_laws rawProduct raw_product_digit raw_product_bound support_at subst_rawProduct)
 open RetainedCharacterRawExtensionality (raw_ext)
@@ -40,20 +39,15 @@ private theorem lift_digit_bound (q Q A r : PTm n)
     Γ ⊢[PRAAx] lt (liftDigit (rawTable A q (totientT q)) q Q r) (succ (totientT Q)) := by
   let h := totientT q
   let H := totientT Q
-  let v := quo H h
   let a := entry (rawTable A q h) (rem r q)
-  let b := eqb (gcd r Q) one
-  have he := rawTable_entry A q h (rem r q) (rem_lt' hq r)
-  have hd : Γ ⊢[PRAAx] lt (digit q A (rem r q)) (succ h) := rem_lt' (Common.succ_pos h) _
-  have ha : Γ ⊢[PRAAx] le a h := Order.le_of_lt_succ (lt_congr he.eqSymm (.eqRefl _) hd)
+  have ha := Order.le_of_lt_succ (lt_congr (rawTable_entry A q h (rem r q) (rem_lt' hq r)).eqSymm (.eqRefl _)
+    (rem_lt' (Common.succ_pos h) _))
   have hh := AnalyticNumberTheory.Order.phi_pos hq
-  have before : Γ ⊢[PRAAx] lt (monus a one) h := by
-    have hle := le_congr (.eqRefl a) ((hh.eqTrans (succ_eq_add_one _)).eqTrans (add_comm _ _)) ha
-    exact lt_congr (.eqRefl _) hh.eqSymm (Order.lt_succ_of_le (Order.monus_le_of_le_add hle))
+  have before := lt_congr (.eqRefl _) hh.eqSymm (Order.lt_succ_of_le (Order.monus_le_of_le_add
+    (le_congr (.eqRefl a) ((hh.eqTrans (succ_eq_add_one _)).eqTrans (add_comm _ _)) ha)))
   have scale := totient_scale q Q hq hQ divides
-  have small : Γ ⊢[PRAAx] lt (monus a one*v) H :=
-    lt_congr (.eqRefl _) scale.andE₂.eqSymm (Order.mul_lt_mul_right scale.andE₁ before)
-  have left : Γ ⊢[PRAAx] le (b*succ (monus a one*v)) (succ (monus a one*v)) :=
+  have small := lt_congr (.eqRefl _) scale.andE₂.eqSymm (Order.mul_lt_mul_right scale.andE₁ before)
+  have left : Γ ⊢[PRAAx] le (eqb (gcd r Q) one*succ (monus a one*quo H h)) (succ (monus a one*quo H h)) :=
     le_congr (.eqRefl _) (one_mul _) (mul_le_mul_right _ (Common.eqb_le_one _ _))
   exact Order.lt_succ_of_le (le_trans left small)
 
@@ -71,8 +65,7 @@ theorem lift_code_at (q Q A r : PTm n)
     (divides : Γ ⊢[PRAAx] dvd q Q) (hr : Γ ⊢[PRAAx] lt r Q) :
     Γ ⊢[PRAAx] digit Q (liftCode q Q A) r ≐
       eqb (gcd r Q) one * succ (monus (digit q A (rem r q)) one * quo (totientT Q) (totientT q)) := by
-  let C := rawTable A q (totientT q)
-  have e := liftRaw_table_entry C q Q r (digit_bounds q Q A hq hQ divides) hr
+  have e := liftRaw_table_entry (rawTable A q (totientT q)) q Q r (digit_bounds q Q A hq hQ divides) hr
   have read := rawTable_entry A q (totientT q) (rem r q) (rem_lt' hq r)
   exact (rawTable_entry (liftCode q Q A) Q (totientT Q) r hr).eqSymm.eqTrans
     (e.eqTrans (congrMul (.eqRefl _) (congrSucc (congrMul (congrMonus read (.eqRefl one)) (.eqRefl _)))))
@@ -97,24 +90,19 @@ private theorem product_lift_at (q Q A B r : PTm n)
   let s := rem r q
   let a := digit q A s
   let b := digit q B s
-  let x := monus a one
-  let y := monus b one
-  let C := liftCode q Q A
-  let D := liftCode q Q B
   have hrq := rem_lt' hq r
   have readA := lift_code_at q Q A r hq hQ divides hr
   have readB := lift_code_at q Q B r hq hQ divides hr
   have readProd := lift_code_at q Q (rawProduct q A B) r hq hQ divides hr
-  have right := raw_product_digit Q C D r hQ hr
+  have right := raw_product_digit Q (liftCode q Q A) (liftCode q Q B) r hQ hr
   have scale := totient_scale q Q hq hQ divides
   ipra_rcases (eq_or_ne (gcd r Q) one) as unitR | nonunit
     with [hq, divides, hA, hB, hrq, readA, readB, readProd, right, scale]
   · have u := eqb_of_eq unitR
     have unitS := unit_project hq divides unitR
-    have left := raw_product_digit q A B s hq hrq
     have posA := (support_at q A s hA hrq).eqTrans (eqb_of_eq unitS)
     have posB := (support_at q B s hB hrq).eqTrans (eqb_of_eq unitS)
-    have prod := left.eqTrans (digitMul_units h a b posA posB)
+    have prod := (raw_product_digit q A B s hq hrq).eqTrans (digitMul_units h a b posA posB)
     have ex := (congrMonus prod (.eqRefl one)).eqTrans ((succ_monus_succ _ _).eqTrans (monus_zero _))
     have first := readA.eqTrans ((congrMul u (.eqRefl _)).eqTrans (one_mul _))
     have second := readB.eqTrans ((congrMul u (.eqRefl _)).eqTrans (one_mul _))
@@ -124,13 +112,13 @@ private theorem product_lift_at (q Q A B r : PTm n)
       (congrSucc (congrAp2 remF
         (congrAdd ((congrMonus first (.eqRefl one)).eqTrans ((succ_monus_succ _ _).eqTrans (monus_zero _)))
           ((congrMonus second (.eqRefl one)).eqTrans ((succ_monus_succ _ _).eqTrans (monus_zero _)))) (.eqRefl _))))
-    have same := (rem_scale h v (x+y) (AnalyticNumberTheory.Order.phi_pos hq) scale.andE₁).eqSymm.eqTrans
-      (congrAp2 remF (add_mul x y v) scale.andE₂.eqSymm)
+    have same := (rem_scale h v (monus a one+monus b one) (AnalyticNumberTheory.Order.phi_pos hq) scale.andE₁).eqSymm.eqTrans
+      (congrAp2 remF (add_mul (monus a one) (monus b one) v) scale.andE₂.eqSymm)
     exact leftScaled.eqTrans ((congrSucc same).eqTrans rightScaled.eqSymm)
   · have u := eqb_of_ne nonunit
     have first := readA.eqTrans (mul_eq_zero_of_left u)
-    have z := readProd.eqTrans (mul_eq_zero_of_left u)
-    exact z.eqTrans (right.eqTrans (digit_product_zero_left H _ _ (zero_bit first))).eqSymm
+    exact (readProd.eqTrans (mul_eq_zero_of_left u)).eqTrans
+      (right.eqTrans (digit_product_zero_left H _ _ (zero_bit first))).eqSymm
 
 /-- The native changed-level operation preserves the raw product of two
 source packets with the prescribed unit support. -/

@@ -1,5 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mobius.MobiusBounds
 import IPRADerivations.Core.InductTactics
+import IPRADerivations.Core.EvalTactics
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.RewriteTactics
 
 /-! Expand the coprimality mask of the imprimitive Jacobi character
 on the fixed divisor range of its square root. Splitting by Möbius signs
@@ -37,38 +40,30 @@ ipra_subst coefficient [subst_inst2]
 theorem divisor_at (f : PTm 2) (b v e : PTm n) :
     Γ ⊢[PRAAx] inst2 (divisorBody f) e (pairT b v) ≐
       coefficient f b e*eqb (rem v e) zero := by
-  have coeff := congrInst2 (coefficient f (var 0) (var 1)) (fst_pair (Γ := Γ) b v) (.eqRefl e)
-  have read : Γ ⊢[PRAAx] coefficient f (fstT (pairT b v)) e ≐ coefficient f b e := by
-    simpa only [inst2, subst_coefficient, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] using coeff
-  have remainder := Common.congrEqb (congrAp2 remF (snd_pair (Γ := Γ) b v) (.eqRefl e)) (.eqRefl zero)
-  simpa only [divisorBody, inst2, PTm.subst_mul, subst_coefficient, subst_inst2, subst_eqb,
-    subst_fstT, subst_sndT, subst_ap2, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-    PTm.subst_zero] using congrMul read remainder
+  ipra_eval [divisorBody]
 
 private theorem common_divisibility (v b e : PTm n) (hv : Γ ⊢[PRAAx] le one v)
     (he : Γ ⊢[PRAAx] e ≐ succ (pred e)) :
     Γ ⊢[PRAAx] eqb (rem (gcd v b) e) zero ≐ eqb (rem b e) zero*eqb (rem v e) zero := by
   let k := gcd v b
-  have vPos := Common.pos_of_one_le hv
-  have kPos := gcd_pos (B := b) vPos
-  have parts := gcd_dvd' (b := b) vPos
-  ipra_cases (eq_or_ne (rem k e) zero) as [both, missing] with [he, kPos, parts]
-  · have bv := dvd_trans' he kPos both parts.andE₁
-    have bb := dvd_trans' he kPos both parts.andE₂
-    exact (eqb_of_eq both).eqTrans (((congrMul (eqb_of_eq bb) (eqb_of_eq bv)).eqTrans (one_mul one)).eqSymm)
-  · ipra_cases (eq_or_ne (rem b e) zero) as [bGood, bBad] with [missing, he]
-    · ipra_cases (eq_or_ne (rem v e) zero) as [vGood, vBad] with [bGood, missing, he]
+  have kPos := gcd_pos (B := b) (Common.pos_of_one_le hv)
+  have parts := gcd_dvd' (b := b) (Common.pos_of_one_le hv)
+  ipra_rcases (eq_or_ne (rem k e) zero) as both | missing with [he, kPos, parts]
+  · have bv := eqb_of_eq (dvd_trans' he kPos both parts.andE₁)
+    have bb := eqb_of_eq (dvd_trans' he kPos both parts.andE₂)
+    ipra_rw! [eqb_of_eq both, bv, bb]
+  · ipra_rcases (eq_or_ne (rem b e) zero) as bGood | bBad with [missing, he]
+    · ipra_rcases (eq_or_ne (rem v e) zero) as vGood | vBad with [bGood, missing, he]
       · exact .botE _ (missing.impE (gcd_greatest' he vGood bGood))
-      · exact (eqb_of_ne missing).eqTrans (mul_eq_zero_of_right (eqb_of_ne vBad)).eqSymm
-    · exact (eqb_of_ne missing).eqTrans (mul_eq_zero_of_left (eqb_of_ne bBad)).eqSymm
+      · ipra_rw! [eqb_of_ne missing, eqb_of_ne vBad]
+    · ipra_rw! [eqb_of_ne missing, eqb_of_ne bBad]
 
 private theorem common_mask (v b e : PTm n) (hv : Γ ⊢[PRAAx] le one v) :
     Γ ⊢[PRAAx] sg e*eqb (rem (gcd v b) e) zero ≐
       (sg e*eqb (rem b e) zero)*eqb (rem v e) zero := by
-  ipra_cases (zero_or_succ e) as [zeroIndex, positiveIndex] with [hv]
-  · have dead := (Common.congrSg zeroIndex).eqTrans sg_zero
-    exact (mul_eq_zero_of_left dead).eqTrans (mul_eq_zero_of_left (mul_eq_zero_of_left dead)).eqSymm
-  · exact (congrMul (.eqRefl _) (common_divisibility v b e hv positiveIndex)).eqTrans (mul_assoc _ _ _).eqSymm
+  ipra_rcases (zero_or_succ e) as zeroIndex | positiveIndex with [hv]
+  · ipra_rw! [(Common.congrSg zeroIndex).eqTrans sg_zero]
+  · ipra_rw! [common_divisibility v b e hv positiveIndex]
 
 private theorem mobius_reads (b v e : PTm n) (hv : Γ ⊢[PRAAx] le one v) :
     let N := succ b
@@ -79,16 +74,16 @@ private theorem mobius_reads (b v e : PTm n) (hv : Γ ⊢[PRAAx] le one v) :
   intro N k
   have weights := G_at (Γ := Γ) e N k
   have mask := common_mask v b e hv
-  have pos : Γ ⊢[PRAAx] inst2 positiveMobius e N ≐ muP N e := by
-    simpa [inst2, positiveMobius] using (Prf.eqRefl (Γ := Γ) (Ax := PRAAx) (muP N e))
-  have neg : Γ ⊢[PRAAx] inst2 negativeMobius e N ≐ muN N e := by
-    simpa [inst2, negativeMobius] using (Prf.eqRefl (Γ := Γ) (Ax := PRAAx) (muN N e))
-  refine .andI ?_ ?_
-  · refine weights.andE₁.eqTrans (.eqTrans ?_ (divisor_at positiveMobius b v e).eqSymm)
+  ipra_split
+  · ipra_rw [weights.andE₁, divisor_at positiveMobius b v e]
     unfold coefficient
+    have pos : Γ ⊢[PRAAx] inst2 positiveMobius e N ≐ muP N e := by
+      simpa [inst2, positiveMobius] using (Prf.eqRefl (Γ := Γ) (Ax := PRAAx) (muP N e))
     ipra_lc 𝔞 (muP N e)*natEq mask - 𝔞 (sg e)*𝔞 (eqb (rem b e) zero)*𝔞 (eqb (rem v e) zero)*natEq pos
-  · refine weights.andE₂.eqTrans (.eqTrans ?_ (divisor_at negativeMobius b v e).eqSymm)
+  · ipra_rw [weights.andE₂, divisor_at negativeMobius b v e]
     unfold coefficient
+    have neg : Γ ⊢[PRAAx] inst2 negativeMobius e N ≐ muN N e := by
+      simpa [inst2, negativeMobius] using (Prf.eqRefl (Γ := Γ) (Ax := PRAAx) (muN N e))
     ipra_lc 𝔞 (muN N e)*natEq mask - 𝔞 (sg e)*𝔞 (eqb (rem b e) zero)*𝔞 (eqb (rem v e) zero)*natEq neg
 
 /-- The original mask `[gcd(v,b)=1]` is the difference between the two
@@ -111,7 +106,7 @@ theorem mask_expansion (b v : PTm n) (hb : Γ ⊢[PRAAx] le one b) (hv : Γ ⊢[
       ipra_enter [within] with [hv] using [N, k]
       rw [packed]
       exact mobius_reads (Syn.shift b) (Syn.shift v) (var 0) hv)
-  exact read.andE₁.eqSymm.eqTrans (expand.eqTrans (congrAdd read.andE₂ (.eqRefl _)))
+  ipra_rw [← read.andE₁, expand, read.andE₂]
 
 #print axioms mask_expansion
 

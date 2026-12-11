@@ -3,6 +3,9 @@ import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.Totative
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.OrderTactics
 import IPRADerivations.Core.SumSplit
+import IPRADerivations.Core.EvalTactics
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.RewriteTactics
 
 /-!
 # Complete Legendre correlation at an odd prime
@@ -70,33 +73,31 @@ private theorem scaled_positive (p h x : PTm n) (hx : Γ ⊢[PRAAx] le one x) :
   (congrMul (Common.sg_of_one_le hx) (.eqRefl _)).eqTrans (one_mul _)
 
 theorem scaled_inverse_lt (p h x : PTm n) (hp : Γ ⊢[PRAAx] le two p) :
-    Γ ⊢[PRAAx] lt (scaledInverse p h x) p :=
-  .orE (eq_or_ne x zero)
-    (lt_congr (scaled_zero p h x Prf.hyp0).eqSymm (.eqRefl _)
-      (le_trans Common.one_le_two hp.wk))
-    (lt_congr (scaled_positive p h x (LeanProofs.IPRA.OrderTactics.one_le_of_ne_zero Prf.hyp0)).eqSymm (.eqRefl _)
-      (res_lt hp.wk))
+    Γ ⊢[PRAAx] lt (scaledInverse p h x) p := by
+  ipra_rcases (eq_or_ne x zero) as zeroX | nonzero with [hp]
+  · ipra_rw [scaled_zero p h x zeroX]
+    exact le_trans Common.one_le_two hp
+  · ipra_rw [scaled_positive p h x (LeanProofs.IPRA.OrderTactics.one_le_of_ne_zero nonzero)]
+    exact res_lt hp
 
 /-- Multiplying by a fixed unit after inversion gives a self-inverse map. -/
 theorem scaled_inverse_twice (p h x : PTm n) (hp : Γ ⊢[PRAAx] Primes.prime p)
     (hh : Γ ⊢[PRAAx] gcd h p ≐ one) (hx : Γ ⊢[PRAAx] lt x p) :
     Γ ⊢[PRAAx] scaledInverse p h (scaledInverse p h x) ≐ x := by
-  refine .orE (eq_or_ne x zero) ?_ ?_
-  · exact (scaled_zero p h _ (scaled_zero p h x Prf.hyp0)).eqTrans Prf.hyp0.eqSymm
-  · ipra_branch nonzero with [hp, hh, hx]
+  ipra_rcases (eq_or_ne x zero) as zeroX | nonzero with [hp, hh, hx]
+  · exact (scaled_zero p h _ (scaled_zero p h x zeroX)).eqTrans zeroX.eqSymm
+  · let Δ := neg (x ≐ zero) :: Γ
     have hp2 := hp.andE₁
     have positive := LeanProofs.IPRA.OrderTactics.one_le_of_ne_zero nonzero
     have unitX := unit_of_small p x hp hx positive
     have read := scaled_positive p h x positive
-    have unitR := res_cop hp2 unitX hh
-    have unit := (congrGcd read (.eqRefl p)).eqTrans unitR
-    have positiveY : (neg (x ≐ zero)) :: Γ ⊢[PRAAx] le one (scaledInverse p h x) := by
+    have unit : Δ ⊢[PRAAx] gcd (scaledInverse p h x) p ≐ one := by ipra_rw [read, res_cop hp2 unitX hh]
+    have positiveY : Δ ⊢[PRAAx] le one (scaledInverse p h x) := by
       refine LeanProofs.IPRA.OrderTactics.one_le_of_ne_zero (.impI ?_)
-      exact .impE (not_unit_at_zero p hp2.wk)
-        ((congrGcd Prf.hyp0 (.eqRefl p)).eqSymm.eqTrans unit.wk)
-    have product := (congrAp2 remF (congrMul read (.eqRefl x)) (.eqRefl p)).eqTrans
-      ((congrAp2 remF (mul_comm _ _) (.eqRefl p)).eqTrans (res_spec hp2 unitX))
-    exact (scaled_positive p h _ positiveY).eqTrans (res_unique hp2 unit hx product).eqSymm
+      exact .impE (not_unit_at_zero p hp2.wk) ((congrGcd Prf.hyp0 (.eqRefl p)).eqSymm.eqTrans unit.wk)
+    have product : Δ ⊢[PRAAx] rem (scaledInverse p h x*x) p ≐ rem h p := by
+      ipra_rw [read, mul_comm, res_spec hp2 unitX]
+    ipra_rw [scaled_positive p h _ positiveY, ← res_unique hp2 unit hx product]
 
 private theorem character_remainder (p x : PTm n) (hp : Γ ⊢[PRAAx] p ≐ succ (pred p)) :
     Γ ⊢[PRAAx] (inst2 quadP (rem x p) p ≐ inst2 quadP x p) ⋏
@@ -161,27 +162,22 @@ private theorem positive_row (p h x : PTm n)
   have hp2 := hp.andE₁
   have pos := Common.pos_of_two_le hp2
   have unit := unit_of_small p x hp hx positive
-  have root : Γ ⊢[PRAAx] rem (x*scaledInverse p h x) p ≐ rem h p :=
-    (congrAp2 remF (congrMul (.eqRefl x) (scaled_positive p h x positive)) (.eqRefl p)).eqTrans
-      (res_spec hp2 unit)
-  have shift : Γ ⊢[PRAAx] rem (x+h) p ≐ rem (x*y) p := by
-    refine (rem_add_congr pos (.eqRefl (rem x p)) root.eqSymm).eqTrans ?_
-    exact congrAp2 remF (by dsimp only [y]; ipra_ring) (.eqRefl p)
-  have products : Γ ⊢[PRAAx] rem (x*(x+h)) p ≐ rem (r*y) p := by
-    refine (rem_mul_congr_both pos (.eqRefl (rem x p)) shift).eqTrans ?_
-    refine (congrAp2 remF (mul_assoc x x y).eqSymm (.eqRefl p)).eqTrans ?_
-    exact rem_mul_congr_both pos (Division.rem_idempotent (x := x*x) pos).eqSymm (.eqRefl (rem y p))
+  have root : Γ ⊢[PRAAx] rem (x*scaledInverse p h x) p ≐ rem h p := by
+    ipra_rw [scaled_positive p h x positive, res_spec hp2 unit]
+  have shift : Γ ⊢[PRAAx] rem (x+h) p ≐ rem (x*y) p :=
+    (rem_add_congr pos (.eqRefl (rem x p)) root.eqSymm).eqTrans
+      (congrAp2 remF (by
+        dsimp only [y]
+        ipra_ring) (.eqRefl p))
+  have products : Γ ⊢[PRAAx] rem (x*(x+h)) p ≐ rem (r*y) p :=
+    (rem_mul_congr_both pos (.eqRefl (rem x p)) shift).eqTrans
+      ((congrAp2 remF (mul_assoc x x y).eqSymm (.eqRefl p)).eqTrans
+        (rem_mul_congr_both pos (Division.rem_idempotent (x := x*x) pos).eqSymm (.eqRefl (rem y p))))
   have here := character_square p x hp2 hx unit
-  have atP : Γ ⊢[PRAAx] inst2 quadP (rem (r*y) p) p ≐ inst2 quadP y p :=
-    (qc_quad_mul_atP hp odd).eqTrans
-      ((congrAdd (congrMul here.andE₁ (.eqRefl _)) (mul_eq_zero_of_left here.andE₂)).eqTrans (by ipra_ring))
-  have atM : Γ ⊢[PRAAx] inst2 quadM (rem (r*y) p) p ≐ inst2 quadM y p :=
-    (qc_quad_mul_atM hp odd).eqTrans
-      ((congrAdd (congrMul here.andE₁ (.eqRefl _)) (mul_eq_zero_of_left here.andE₂)).eqTrans (by ipra_ring))
-  exact .andI ((qc_quad_mul_atP hp odd).eqSymm.eqTrans
-      ((congrInst2 quadP products (.eqRefl p)).eqTrans atP))
-    ((qc_quad_mul_atM hp odd).eqSymm.eqTrans
-      ((congrInst2 quadM products (.eqRefl p)).eqTrans atM))
+  unfold correlationPos correlationNeg productPositive productNegative
+  ipra_split
+  · ipra_rw! [← qc_quad_mul_atP hp odd, products, qc_quad_mul_atP hp odd, here.andE₁, here.andE₂]
+  · ipra_rw! [← qc_quad_mul_atM hp odd, products, qc_quad_mul_atM hp odd, here.andE₁, here.andE₂]
 
 /-- The complete row relation, including the exceptional positive correction at zero. -/
 theorem correlation_row (p h x : PTm n)
@@ -190,39 +186,34 @@ theorem correlation_row (p h x : PTm n)
     Γ ⊢[PRAAx] ((correlationPos p h x+eqb x zero) ≐ inst2 quadP y p) ⋏
       (correlationNeg p h x ≐ inst2 quadM y p) := by
   intro y
-  refine .orE (eq_or_ne x zero) ?_ ?_
-  · ipra_branch zeroX with [hp]
+  ipra_rcases (eq_or_ne x zero) as zeroX | nonzero with [hp, odd, hx]
+  · let Δ := (x ≐ zero) :: Γ
     have atZero := character_zero p hp.andE₁
-    have zP := (congrInst2 quadP zeroX (.eqRefl p)).eqTrans atZero.andE₁
-    have zM := (congrInst2 quadM zeroX (.eqRefl p)).eqTrans atZero.andE₂
-    have image := congrSucc (scaled_zero p h x zeroX)
     have atOne := character_one p hp
-    refine .andI (congrAdd ?_ (eqb_of_eq zeroX) |>.eqTrans (zero_add one) |>.eqTrans
-      ((congrInst2 quadP image (.eqRefl p)).eqTrans atOne.andE₁).eqSymm) ?_
-    · exact (congrAdd (mul_eq_zero_of_left zP) (mul_eq_zero_of_left zM)).eqTrans (zero_add zero)
-    · exact ((congrAdd (mul_eq_zero_of_left zP) (mul_eq_zero_of_left zM)).eqTrans (zero_add zero)).eqTrans
-        ((congrInst2 quadM image (.eqRefl p)).eqTrans atOne.andE₂).eqSymm
-  · ipra_branch nonzero with [hp, odd, hx]
-    have row := positive_row p h x hp odd hx (LeanProofs.IPRA.OrderTactics.one_le_of_ne_zero nonzero)
-    exact .andI ((congrAdd (.eqRefl _) (eqb_of_ne nonzero)).eqTrans ((add_zero _).eqTrans row.andE₁))
-      row.andE₂
+    have im : Δ ⊢[PRAAx] y ≐ one := by
+      dsimp only [y]
+      ipra_rw [scaled_zero p h x zeroX]
+    unfold correlationPos correlationNeg productPositive productNegative
+    ipra_split
+    · ipra_rw! [eqb_of_eq zeroX, zeroX, atZero.andE₁, atZero.andE₂, im, atOne.andE₁]
+    · ipra_rw! [zeroX, atZero.andE₁, atZero.andE₂, im, atOne.andE₂]
+  · have row := positive_row p h x hp odd hx (LeanProofs.IPRA.OrderTactics.one_le_of_ne_zero nonzero)
+    ipra_split
+    · ipra_rw! [eqb_of_ne nonzero, row.andE₁]
+    · exact row.andE₂
 
 private def inverseBody : PTm 2 := scaledInverse (fstT (var 1)) (sndT (var 1)) (var 0)
 
 private theorem inverse_body_at (p h x : PTm n) :
     Γ ⊢[PRAAx] inst2 inverseBody x (pairT p h) ≐ scaledInverse p h x := by
-  simp only [inst2, inverseBody, subst_scaledInverse, subst_fstT, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  ipra_congr (scaledInverse (var 0) (var 1) (var 2) : PTm 3)
-    with [fst_pair _ _, snd_pair _ _, .eqRefl x] using [subst_scaledInverse]
+  ipra_eval [inverseBody]
 
 private def shiftedCharacter (f : PTm 2) : PTm 2 := inst2 f (succ (var 0)) (fstT (var 1))
 
 private theorem shifted_character_at (f : PTm 2) (p h x : PTm n) :
     Γ ⊢[PRAAx] inst2 (shiftedCharacter f) x (pairT p h) ≐ inst2 f (succ x) p := by
-  change Γ ⊢[PRAAx] Syn.subst ![x, pairT p h] (shiftedCharacter f) ≐ _
-  simpa only [shiftedCharacter, subst_inst2, subst_fstT, PTm.subst_succ, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one] using congrInst2 f (.eqRefl (succ x)) (fst_pair p h)
+  ipra_eval [shiftedCharacter]
+  exact congrInst2 f (.eqRefl (succ x)) (fst_pair p h)
 
 private theorem inverse_substitution (f : PTm 2) (p h : PTm n)
     (hp : Γ ⊢[PRAAx] Primes.prime p) (hh : Γ ⊢[PRAAx] gcd h p ≐ one)
@@ -234,27 +225,25 @@ private theorem inverse_substitution (f : PTm 2) (p h : PTm n)
   have range : Γ ⊢[PRAAx] Permutation.rangeAll inverseBody p data := by
     unfold Permutation.rangeAll
     ipra_enter with [hp2] using [data]
-    exact lt_congr (inverse_body_at _ _ _).eqSymm (.eqRefl _) (scaled_inverse_lt _ _ _ hp2)
+    ipra_rw [inverse_body_at]
+    exact scaled_inverse_lt _ _ _ hp2
   have hh' : Γ.map Fm.shift ⊢[PRAAx] gcd (Syn.shift h) (Syn.shift p) ≐ one := by
     simpa only [Fm.shift, Fm.subst_eq, Syn.shift, gcd_subst, one, PTm.subst_succ, PTm.subst_zero] using hh.shift
   have ret : Γ ⊢[PRAAx] Permutation.retAll inverseBody inverseBody p data := by
     unfold Permutation.retAll
     ipra_enter [hx] with [hp] using [data, Fermat.subst_prime]
-    let Δ := lt (var 0) (Syn.shift p) :: Γ.map Fm.shift
-    have stage := inverse_body_at (Γ := Δ) (Syn.shift p) (Syn.shift h) (var 0)
-    exact (congrInst2 inverseBody stage (.eqRefl _)).eqTrans
-      ((inverse_body_at _ _ _).eqTrans (scaled_inverse_twice _ _ _ hp hh'.wk hx))
+    ipra_rw* [inverse_body_at]
+    exact scaled_inverse_twice _ _ _ hp hh'.wk hx
   have inv : Γ ⊢[PRAAx] Permutation.invAll inverseBody inverseBody p data :=
     .allI (.impI (.andI range.allOpen.wk (ret.allOpen.wk.impE Prf.hyp0)))
   have first := Totatives.sum_perm (f := shiftedCharacter f) range inv ret
-  have second : Γ ⊢[PRAAx] ap2 (sumF (shiftedCharacter f)) p data ≐ ap2 (sumF (shiftBody f)) p p :=
-    sum_congr_bounded _ _ _ _ _ (by
-      ipra_enter [_hi] using [data]
-      rw [inst2_shiftBody]
-      exact shifted_character_at f _ _ _)
+  have second : Γ ⊢[PRAAx] ap2 (sumF (shiftedCharacter f)) p data ≐ ap2 (sumF (shiftBody f)) p p := by
+    refine sum_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [_hi] using [data]
+    rw [inst2_shiftBody]
+    exact shifted_character_at f _ _ _
   have third : Γ ⊢[PRAAx] ap2 (sumF (shiftBody f)) p p ≐ ap2 (sumF f) p p := by
-    have balance := sum_shift_balance (Γ := Γ) f p p
-    ipra_lc natEq balance - natEq atZero + natEq atEnd
+    ipra_lc natEq (sum_shift_balance (Γ := Γ) f p p) - natEq atZero + natEq atEnd
   exact first.eqTrans (second.eqTrans third)
 
 private abbrev posBody : PTm 2 := correlationPos (fstT (var 1)) (sndT (var 1)) (var 0)
@@ -262,8 +251,7 @@ private abbrev negBody : PTm 2 := correlationNeg (fstT (var 1)) (sndT (var 1)) (
 private abbrev delta : PTm 2 := eqb (var 0) zero
 
 private theorem delta_body_at (data x : PTm n) : Γ ⊢[PRAAx] inst2 delta x data ≐ eqb x zero := by
-  simp only [inst2, subst_eqb, Syn.subst_var, Matrix.cons_val_zero, PTm.subst_zero]
-  exact .eqRefl _
+  ipra_eval
 
 /-- Sum of the positive parts of the products of the shifted Legendre values. -/
 def correlationPositive (p h : PTm n) : PTm n := ap2 (sumF posBody) p (pairT p h)
@@ -273,17 +261,11 @@ def correlationNegative (p h : PTm n) : PTm n := ap2 (sumF negBody) p (pairT p h
 
 private theorem pos_body_at (p h x : PTm n) :
     Γ ⊢[PRAAx] inst2 posBody x (pairT p h) ≐ correlationPos p h x := by
-  simp only [inst2, subst_correlationPos, subst_fstT, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  ipra_congr (correlationPos (var 0) (var 1) (var 2) : PTm 3)
-    with [fst_pair _ _, snd_pair _ _, .eqRefl x] using [subst_correlationPos]
+  ipra_eval
 
 private theorem neg_body_at (p h x : PTm n) :
     Γ ⊢[PRAAx] inst2 negBody x (pairT p h) ≐ correlationNeg p h x := by
-  simp only [inst2, subst_correlationNeg, subst_fstT, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  ipra_congr (correlationNeg (var 0) (var 1) (var 2) : PTm 3)
-    with [fst_pair _ _, snd_pair _ _, .eqRefl x] using [subst_correlationNeg]
+  ipra_eval
 
 private theorem delta_sum (p h : PTm n) (hp : Γ ⊢[PRAAx] le two p) :
     Γ ⊢[PRAAx] ap2 (sumF delta) p (pairT p h) ≐ one := by
@@ -301,53 +283,41 @@ theorem correlation_unit_shift (p h : PTm n) (hp : Γ ⊢[PRAAx] Primes.prime p)
   have pos := Common.pos_of_two_le hp.andE₁
   have atZero := character_zero p hp.andE₁
   have endReduction := character_remainder p p pos
-  have atEndP := endReduction.andE₁.eqSymm.eqTrans
-    ((congrInst2 quadP (dvd_self' pos) (.eqRefl p)).eqTrans atZero.andE₁)
-  have atEndM := endReduction.andE₂.eqSymm.eqTrans
-    ((congrInst2 quadM (dvd_self' pos) (.eqRefl p)).eqTrans atZero.andE₂)
+  have atEndP : Γ ⊢[PRAAx] inst2 quadP p p ≐ zero := by
+    ipra_rw [← endReduction.andE₁, dvd_self' pos, atZero.andE₁]
+  have atEndM : Γ ⊢[PRAAx] inst2 quadM p p ≐ zero := by
+    ipra_rw [← endReduction.andE₂, dvd_self' pos, atZero.andE₂]
   have positive : Γ ⊢[PRAAx] ap2 (sumF (addBody posBody delta)) p data ≐
       ap2 (sumF (Permutation.FS (shiftedCharacter quadP) inverseBody)) p data := by
     refine sum_congr_bounded _ _ _ _ _ ?_
     ipra_enter [hx] with [hp, odd] using [data, Fermat.subst_prime]
     rw [inst2_addBody, Permutation.inst2_FS]
-    let Q := Syn.shift p
-    let H := Syn.shift h
-    let x : PTm (n+1) := var 0
-    have clause := correlation_row Q H x hp odd hx
-    exact (congrAdd (pos_body_at Q H x) (delta_body_at (pairT Q H) x)).eqTrans (clause.andE₁.eqTrans
-      ((shifted_character_at quadP Q H _).eqTrans
-        (congrInst2 quadP (congrSucc (inverse_body_at Q H x)) (.eqRefl Q))).eqSymm)
+    ipra_rw [pos_body_at, delta_body_at, (correlation_row _ _ _ hp odd hx).andE₁,
+      shifted_character_at, inverse_body_at]
   have negative : Γ ⊢[PRAAx] correlationNegative p h ≐
       ap2 (sumF (Permutation.FS (shiftedCharacter quadM) inverseBody)) p data := by
     unfold correlationNegative
     refine sum_congr_bounded _ _ _ _ _ ?_
     ipra_enter [hx] with [hp, odd] using [data, Fermat.subst_prime]
     rw [Permutation.inst2_FS]
-    let Q := Syn.shift p
-    let H := Syn.shift h
-    let x : PTm (n+1) := var 0
-    have clause := correlation_row Q H x hp odd hx
-    exact (neg_body_at Q H x).eqTrans (clause.andE₂.eqTrans
-      ((shifted_character_at quadM Q H _).eqTrans
-        (congrInst2 quadM (congrSucc (inverse_body_at Q H x)) (.eqRefl Q))).eqSymm)
+    ipra_rw [neg_body_at, (correlation_row _ _ _ hp odd hx).andE₂, shifted_character_at, inverse_body_at]
   have pTotal := (sum_add posBody delta p data).eqTrans
     (congrAdd (.eqRefl _) (delta_sum p h hp.andE₁))
-  exact pTotal.eqSymm.eqTrans (positive.eqTrans
-    ((inverse_substitution quadP p h hp unit atZero.andE₁ atEndP).eqTrans
-      ((quad_orth hp odd).eqTrans
-        ((inverse_substitution quadM p h hp unit atZero.andE₂ atEndM).eqSymm.eqTrans negative.eqSymm))))
+  exact pTotal.eqSymm.eqTrans (by
+    ipra_rw [positive, inverse_substitution quadP p h hp unit atZero.andE₁ atEndP,
+      quad_orth hp odd, ← inverse_substitution quadM p h hp unit atZero.andE₂ atEndM, ← negative])
 
 private theorem scaled_inverse_zero_shift (p h x : PTm n) (hp : Γ ⊢[PRAAx] Primes.prime p)
     (hx : Γ ⊢[PRAAx] lt x p) (diagonal : Γ ⊢[PRAAx] rem h p ≐ zero) :
     Γ ⊢[PRAAx] scaledInverse p h x ≐ zero := by
-  refine .orE (eq_or_ne x zero) (scaled_zero p h x Prf.hyp0) ?_
-  ipra_branch nonzero with [hp, hx, diagonal]
-  have positive := LeanProofs.IPRA.OrderTactics.one_le_of_ne_zero nonzero
-  have unit := unit_of_small p x hp hx positive
-  have modulusPositive := le_trans Common.one_le_two hp.andE₁
-  have solution := (congrAp2 remF (mul_zero x) (.eqRefl p)).eqTrans
-    ((rem_zero p).eqTrans diagonal.eqSymm)
-  exact (scaled_positive p h x positive).eqTrans (res_unique hp.andE₁ unit modulusPositive solution).eqSymm
+  ipra_rcases (eq_or_ne x zero) as zeroX | nonzero with [hp, hx, diagonal]
+  · exact scaled_zero p h x zeroX
+  · let Δ := neg (x ≐ zero) :: Γ
+    have positive := LeanProofs.IPRA.OrderTactics.one_le_of_ne_zero nonzero
+    have unit := unit_of_small p x hp hx positive
+    have solution : Δ ⊢[PRAAx] rem (x*zero) p ≐ rem h p := by ipra_rw [mul_zero, rem_zero, diagonal]
+    ipra_rw [scaled_positive p h x positive,
+      ← res_unique hp.andE₁ unit (le_trans Common.one_le_two hp.andE₁) solution]
 
 /-- A shift divisible by the prime gives a positive product at every nonzero residue. -/
 theorem correlation_diagonal (p h : PTm n) (hp : Γ ⊢[PRAAx] Primes.prime p)
@@ -364,12 +334,11 @@ theorem correlation_diagonal (p h : PTm n) (hp : Γ ⊢[PRAAx] Primes.prime p)
     let H := Syn.shift h
     let x : PTm (n+1) := var 0
     have row := correlation_row Q H x hp odd hx
-    have unitArgument := congrSucc (scaled_inverse_zero_shift Q H x hp hx diagonal)
+    have unitArg := congrSucc (scaled_inverse_zero_shift Q H x hp hx diagonal)
     have atOne := character_one Q hp
-    exact .andI ((congrAdd (pos_body_at Q H x) (delta_body_at (pairT Q H) x)).eqTrans
-        (row.andE₁.eqTrans ((congrInst2 quadP unitArgument (.eqRefl Q)).eqTrans atOne.andE₁)))
-      ((neg_body_at Q H x).eqTrans
-        (row.andE₂.eqTrans ((congrInst2 quadM unitArgument (.eqRefl Q)).eqTrans atOne.andE₂)))
+    ipra_split
+    · ipra_rw [pos_body_at, delta_body_at, row.andE₁, unitArg, atOne.andE₁]
+    · ipra_rw [neg_body_at, row.andE₂, unitArg, atOne.andE₂]
   have positive : Γ ⊢[PRAAx] ap2 (sumF (addBody posBody delta)) p data ≐
       ap2 (sumF (one : PTm 2)) p data := by
     refine sum_congr_bounded _ _ _ _ _ ?_
@@ -389,19 +358,13 @@ theorem correlation_diagonal (p h : PTm n) (hp : Γ ⊢[PRAAx] Primes.prime p)
 theorem complete_correlation (p h : PTm n) (hp : Γ ⊢[PRAAx] Primes.prime p)
     (odd : Γ ⊢[PRAAx] par p ≐ one) :
     Γ ⊢[PRAAx] correlationPositive p h+one ≐ correlationNegative p h+p*eqb (rem h p) zero := by
-  refine .orE (eq_or_ne (rem h p) zero) ?_ ?_
-  · ipra_branch diagonal with [hp, odd]
-    have total := correlation_diagonal p h hp odd diagonal
-    exact total.andE₁.eqTrans
-      (((congrAdd total.andE₂
-        ((congrMul (.eqRefl p) (eqb_of_eq diagonal)).eqTrans (Common.mul_one_right p))).eqTrans
-        (zero_add p)).eqSymm)
-  · ipra_branch nonzero with [hp, odd]
-    have pos := Common.pos_of_two_le hp.andE₁
+  ipra_rcases (eq_or_ne (rem h p) zero) as diagonal | nonzero with [hp, odd]
+  · have total := correlation_diagonal p h hp odd diagonal
+    ipra_rw! [total.andE₁, total.andE₂, eqb_of_eq diagonal]
+  · have pos := Common.pos_of_two_le hp.andE₁
     have unit := (gcd_rem pos h).eqSymm.eqTrans (unit_of_small p (rem h p) hp
       (rem_lt' pos h) (LeanProofs.IPRA.OrderTactics.one_le_of_ne_zero nonzero))
-    exact (correlation_unit_shift p h hp odd unit).eqTrans
-      (((congrAdd (.eqRefl _) (mul_eq_zero_of_right (eqb_of_ne nonzero))).eqTrans (add_zero _)).eqSymm)
+    ipra_rw! [correlation_unit_shift p h hp odd unit, eqb_of_ne nonzero]
 
 private theorem remainder_period (p x : PTm n) (pos : Γ ⊢[PRAAx] p ≐ succ (pred p)) :
     Γ ⊢[PRAAx] rem (p+x) p ≐ rem x p :=
@@ -414,18 +377,20 @@ private theorem character_period (p x : PTm n) (pos : Γ ⊢[PRAAx] p ≐ succ (
   have before := character_remainder p (p+x) pos
   have after := character_remainder p x pos
   have period := remainder_period p x pos
-  exact .andI (before.andE₁.eqSymm.eqTrans ((congrInst2 quadP period (.eqRefl p)).eqTrans after.andE₁))
-    (before.andE₂.eqSymm.eqTrans ((congrInst2 quadM period (.eqRefl p)).eqTrans after.andE₂))
+  ipra_split
+  · ipra_rw [← before.andE₁, period, after.andE₁]
+  · ipra_rw [← before.andE₂, period, after.andE₂]
 
 private theorem correlation_period (p h x : PTm n) (pos : Γ ⊢[PRAAx] p ≐ succ (pred p)) :
     Γ ⊢[PRAAx] (correlationPos p h (p+x) ≐ correlationPos p h x) ⋏
       (correlationNeg p h (p+x) ≐ correlationNeg p h x) := by
   have first := character_period p x pos
   have second := character_period p (x+h) pos
-  have ep := (congrInst2 quadP (add_assoc p x h) (.eqRefl p)).eqTrans second.andE₁
-  have em := (congrInst2 quadM (add_assoc p x h) (.eqRefl p)).eqTrans second.andE₂
-  exact .andI (congrAdd (congrMul first.andE₁ ep) (congrMul first.andE₂ em))
-    (congrAdd (congrMul first.andE₁ em) (congrMul first.andE₂ ep))
+  have assoc : Γ ⊢[PRAAx] p+x+h ≐ p+(x+h) := add_assoc p x h
+  unfold correlationPos correlationNeg productPositive productNegative
+  ipra_split
+  · ipra_rw [first.andE₁, first.andE₂, assoc, second.andE₁, second.andE₂]
+  · ipra_rw [first.andE₁, first.andE₂, assoc, second.andE₁, second.andE₂]
 
 private theorem sum_full_period (f : PTm 2) (p a data : PTm n)
     (periodic : Γ ⊢[PRAAx] Fm.all
@@ -457,21 +422,14 @@ theorem offset_correlation (p h a : PTm n) (hp : Γ ⊢[PRAAx] Primes.prime p)
   have positive : Γ ⊢[PRAAx] offsetPositive p h a ≐ correlationPositive p h := by
     refine sum_full_period posBody p a data ?_
     ipra_enter with [pos] using [data]
-    let i : PTm (n+1) := var 0
-    let P := Syn.shift p
-    let H := Syn.shift h
-    exact (pos_body_at P H (P+i)).eqTrans
-      ((correlation_period P H i pos).andE₁.eqTrans (pos_body_at P H i).eqSymm)
+    ipra_rw* [pos_body_at]
+    exact (correlation_period _ _ _ pos).andE₁
   have negative : Γ ⊢[PRAAx] offsetNegative p h a ≐ correlationNegative p h := by
     refine sum_full_period negBody p a data ?_
     ipra_enter with [pos] using [data]
-    let i : PTm (n+1) := var 0
-    let P := Syn.shift p
-    let H := Syn.shift h
-    exact (neg_body_at P H (P+i)).eqTrans
-      ((correlation_period P H i pos).andE₂.eqTrans (neg_body_at P H i).eqSymm)
-  exact (congrAdd positive (.eqRefl one)).eqTrans ((complete_correlation p h hp odd).eqTrans
-    (congrAdd negative.eqSymm (.eqRefl _)))
+    ipra_rw* [neg_body_at]
+    exact (correlation_period _ _ _ pos).andE₂
+  ipra_rw [positive, negative, complete_correlation p h hp odd]
 
 /-- Positive correlation summand at index `i` and parameter `⟨p,⟨a,b⟩⟩`. -/
 abbrev pairPosBody : PTm 2 :=
@@ -492,24 +450,12 @@ def pairNegative (p a b : PTm n) : PTm n :=
 theorem pair_pos_body_at (p a b x : PTm n) :
     Γ ⊢[PRAAx] inst2 pairPosBody x (pairT p (pairT a b)) ≐
       productPositive p (a+x) (b+x) := by
-  simp only [inst2, subst_productPositive, subst_fstT, subst_sndT, PTm.subst_add,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  ipra_congr (productPositive (var 0) (var 1) (var 2) : PTm 3)
-    with [fst_pair _ _,
-      congrAdd ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _)) (.eqRefl x),
-      congrAdd ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _)) (.eqRefl x)]
-    using [subst_productPositive]
+  ipra_eval
 
 theorem pair_neg_body_at (p a b x : PTm n) :
     Γ ⊢[PRAAx] inst2 pairNegBody x (pairT p (pairT a b)) ≐
       productNegative p (a+x) (b+x) := by
-  simp only [inst2, subst_productNegative, subst_fstT, subst_sndT, PTm.subst_add,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  ipra_congr (productNegative (var 0) (var 1) (var 2) : PTm 3)
-    with [fst_pair _ _,
-      congrAdd ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _)) (.eqRefl x),
-      congrAdd ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _)) (.eqRefl x)]
-    using [subst_productNegative]
+  ipra_eval
 
 private theorem pair_product (p h a b x : PTm n) (pos : Γ ⊢[PRAAx] p ≐ succ (pred p))
     (align : Γ ⊢[PRAAx] a+h ≐ p+b) :
@@ -517,27 +463,26 @@ private theorem pair_product (p h a b x : PTm n) (pos : Γ ⊢[PRAAx] p ≐ succ
       (correlationNeg p h (a+x) ≐ productNegative p (a+x) (b+x)) := by
   have second : Γ ⊢[PRAAx] a+x+h ≐ p+(b+x) := by ipra_lc natEq align
   have period := character_period p (b+x) pos
-  have ep := (congrInst2 quadP second (.eqRefl p)).eqTrans period.andE₁
-  have em := (congrInst2 quadM second (.eqRefl p)).eqTrans period.andE₂
-  exact .andI (congrAdd (congrMul (.eqRefl _) ep) (congrMul (.eqRefl _) em))
-    (congrAdd (congrMul (.eqRefl _) em) (congrMul (.eqRefl _) ep))
+  unfold correlationPos correlationNeg productPositive productNegative
+  ipra_split
+  · ipra_rw [second, period.andE₁, period.andE₂]
+  · ipra_rw [second, period.andE₁, period.andE₂]
 
 private theorem pair_indicator (p h a b : PTm n) (pos : Γ ⊢[PRAAx] p ≐ succ (pred p))
     (ha : Γ ⊢[PRAAx] lt a p) (hb : Γ ⊢[PRAAx] lt b p) (align : Γ ⊢[PRAAx] a+h ≐ p+b) :
     Γ ⊢[PRAAx] eqb (rem h p) zero ≐ eqb a b := by
   have remA := (Division.div_mod_of_lt pos ha).andE₂
   have remB := (Division.div_mod_of_lt pos hb).andE₂
-  have reread := (congrAp2 remF align (.eqRefl p)).eqTrans ((remainder_period p b pos).eqTrans remB)
+  have reread : Γ ⊢[PRAAx] rem (a+h) p ≐ b := by ipra_rw [align, remainder_period p b pos, remB]
   refine eqb_iff (.impI ?_) (.impI ?_)
-  · have shift : (rem h p ≐ zero) :: Γ ⊢[PRAAx] rem h p ≐ rem zero p :=
-      Prf.hyp0.eqTrans (rem_zero p).wk.eqSymm
+  · have h0 : (rem h p ≐ zero) :: Γ ⊢[PRAAx] rem h p ≐ zero := Prf.hyp0
+    have shift : (rem h p ≐ zero) :: Γ ⊢[PRAAx] rem h p ≐ rem zero p := by ipra_rw [h0, rem_zero p]
     have dropShift := (rem_add_congr pos.wk (.eqRefl (rem a p)) shift).eqTrans
       ((congrAp2 remF (add_zero a) (.eqRefl p)).eqTrans remA.wk)
     exact dropShift.eqSymm.eqTrans reread.wk
-  · have equal : (a ≐ b) :: Γ ⊢[PRAAx] a ≐ b := .hyp0
-    have congruent : (a ≐ b) :: Γ ⊢[PRAAx] h ≐ p := by
-      ipra_lc natEq (align.wk (ψ := a ≐ b)) - natEq equal
-    exact (congrAp2 remF congruent (.eqRefl p)).eqTrans (dvd_self' pos.wk)
+  · have congruent : (a ≐ b) :: Γ ⊢[PRAAx] h ≐ p := by
+      ipra_lc natEq (align.wk (ψ := a ≐ b)) - natEq (Prf.hyp0 : (a ≐ b) :: Γ ⊢[PRAAx] a ≐ b)
+    ipra_rw [congruent, dvd_self' pos.wk]
 
 /-- The complete two-offset correlation is `p * [a = b] − 1` on the residue interval. -/
 theorem pair_correlation (p a b : PTm n) (hp : Γ ⊢[PRAAx] Primes.prime p)
@@ -552,25 +497,12 @@ theorem pair_correlation (p a b : PTm n) (hp : Γ ⊢[PRAAx] Primes.prime p)
   have positive : Γ ⊢[PRAAx] offsetPositive p h a ≐ pairPositive p a b := by
     refine sum_congr_bounded (offB posBody) pairPosBody data pairData p ?_
     ipra_enter [_hi] with [pos, align] using [data, pairData]
-    let P := Syn.shift p
-    let H := Syn.shift h
-    let A := Syn.shift a
-    let B := Syn.shift b
-    let i : PTm (n+1) := var 0
-    exact (inst2_offB_pair posBody i A (pairT P H)).eqTrans ((pos_body_at P H (A+i)).eqTrans
-      ((pair_product P H A B i pos align).andE₁.eqTrans (pair_pos_body_at P A B i).eqSymm))
+    ipra_rw [inst2_offB_pair, pos_body_at, (pair_product _ _ _ _ _ pos align).andE₁, pair_pos_body_at]
   have negative : Γ ⊢[PRAAx] offsetNegative p h a ≐ pairNegative p a b := by
     refine sum_congr_bounded (offB negBody) pairNegBody data pairData p ?_
     ipra_enter [_hi] with [pos, align] using [data, pairData]
-    let P := Syn.shift p
-    let H := Syn.shift h
-    let A := Syn.shift a
-    let B := Syn.shift b
-    let i : PTm (n+1) := var 0
-    exact (inst2_offB_pair negBody i A (pairT P H)).eqTrans ((neg_body_at P H (A+i)).eqTrans
-      ((pair_product P H A B i pos align).andE₂.eqTrans (pair_neg_body_at P A B i).eqSymm))
-  exact (congrAdd positive.eqSymm (.eqRefl one)).eqTrans ((offset_correlation p h a hp odd).eqTrans
-    (congrAdd negative (congrMul (.eqRefl p) (pair_indicator p h a b pos ha hb align))))
+    ipra_rw [inst2_offB_pair, neg_body_at, (pair_product _ _ _ _ _ pos align).andE₂, pair_neg_body_at]
+  ipra_rw [← positive, ← negative, offset_correlation p h a hp odd, pair_indicator p h a b pos ha hb align]
 
 #print axioms pair_correlation
 #print axioms offset_correlation

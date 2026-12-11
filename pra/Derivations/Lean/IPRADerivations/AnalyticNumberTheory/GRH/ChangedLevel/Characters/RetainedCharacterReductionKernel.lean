@@ -1,6 +1,7 @@
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Characters.RetainedCharacterUnitExponent
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RetainedCyclicCharacter
+import IPRADerivations.Core.RewriteTactics
 
 /-! If a retained character is trivial on the unit kernel of reduction,
 its exponents are constant on the fibers and divide by the totient ratio. -/
@@ -48,13 +49,12 @@ theorem kernel_at (Q o m u : PTm n)
     Γ ⊢[PRAAx] exponent Q o u ≐ zero := by
   let r := rem u Q
   have live := rem_lt' hQ u
-  have unit := (gcd_rem hQ u).eqTrans hu
-  have reduced := (remdvd (x := u) hm hQ hmQ).eqTrans hr
+  have unit : Γ ⊢[PRAAx] gcd r Q ≐ one := by ipra_rw [gcd_rem hQ u, hu]
+  have reduced : Γ ⊢[PRAAx] rem r m ≐ rem one m := by ipra_rw [remdvd (x := u) hm hQ hmQ, hr]
   have rule : Γ ⊢[PRAAx] lt r Q ⟶ gcd r Q ≐ one ⟶ rem r m ≐ rem one m ⟶ exponent Q o r ≐ zero := by
-    simpa only [kernelTrivial, Fm.subst_imp, Fm.subst_eq, subst_lt, subst_gcd', subst_exponent,
-      rem, subst_ap2, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift, one, PTm.subst_succ,
-      PTm.subst_zero] using ht.allE r
-  exact (exponent_reduce Q o u hQ).eqSymm.eqTrans (((rule.impE live).impE unit).impE reduced)
+    simpa only [kernelTrivial, Fm.subst_imp, Fm.subst_eq, subst_lt, subst_gcd', subst_exponent, rem,
+      subst_ap2, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift, one, PTm.subst_succ, PTm.subst_zero] using ht.allE r
+  ipra_rw [← exponent_reduce Q o u hQ, ((rule.impE live).impE unit).impE reduced]
 
 /-- Equal reductions of units have equal original exponents. -/
 theorem exponent_fiber (Q o m u v : PTm n)
@@ -67,22 +67,17 @@ theorem exponent_fiber (Q o m u v : PTm n)
   let z := pw v (pred H)
   have hH : Γ ⊢[PRAAx] H ≐ succ (pred H) := phi_pos hQ
   have hz : Γ ⊢[PRAAx] gcd z Q ≐ one := (exponent_power Q o v (pred H) hQ ho hv).andE₁
-  have inv : Γ ⊢[PRAAx] rem (z*v) Q ≐ rem one Q :=
-    (congrAp2 remF ((pw_succ v (pred H)).eqSymm.eqTrans
-      (congrAp2 powF hH.eqSymm (.eqRefl v))) (.eqRefl Q)).eqTrans (euler_at hv hQ)
+  have expEq : Γ ⊢[PRAAx] z*v ≐ pw v H := by ipra_rw [hH, pw_succ]
+  have inv : Γ ⊢[PRAAx] rem (z*v) Q ≐ rem one Q := by ipra_rw [expEq, euler_at hv hQ]
   have reduced : Γ ⊢[PRAAx] rem (u*z) m ≐ rem one m :=
-    (rem_mul_congr2 hm same (.eqRefl (rem z m))).eqTrans
-      (rem_down hm hQ hmQ ((congrAp2 remF (mul_comm v z) (.eqRefl Q)).eqTrans inv))
+    (rem_mul_congr2 hm same (.eqRefl (rem z m))).eqTrans (rem_down hm hQ hmQ (by ipra_rw [mul_comm v z, inv]))
   have unit := cop_mul hQ hu hz
   have zeroExp := kernel_at Q o m (u*z) hQ hm hmQ ht unit reduced
   have back : Γ ⊢[PRAAx] rem ((u*z)*v) Q ≐ rem u Q :=
     (congrAp2 remF (mul_assoc u z v) (.eqRefl Q)).eqTrans
-      ((rem_mul_congr2 hQ (.eqRefl (rem u Q)) inv).eqTrans
-        (congrAp2 remF (Common.mul_one_right u) (.eqRefl Q)))
-  have compact := (exponent_product Q o (u*z) v hQ ho unit hv).eqTrans
-    ((congrAp2 remF ((congrAdd zeroExp (.eqRefl _)).eqTrans (zero_add _)) (.eqRefl H)).eqTrans
-      (rem_small hH (exponent_lt Q o v hQ ho hv)))
-  exact (exponent_residue Q o ((u*z)*v) u back).eqSymm.eqTrans compact
+      ((rem_mul_congr2 hQ (.eqRefl (rem u Q)) inv).eqTrans (by ipra_rw [Common.mul_one_right]))
+  ipra_rw [← exponent_residue Q o ((u*z)*v) u back, exponent_product Q o (u*z) v hQ ho unit hv,
+    zeroExp, zero_add, rem_small hH (exponent_lt Q o v hQ ho hv)]
 
 /-- The exponent of any unit is the exact totient-ratio multiple of a
 reduced exponent at the divisor's order. -/
@@ -100,13 +95,12 @@ theorem exponent_quotient (Q o m u : PTm n)
     (gcd_rem hm u).eqSymm.eqTrans (unit_project hm hmQ hu)
   have pow := exponent_power Q o u h hQ ho hu
   have zeroExp := kernel_at Q o m (pw u h) hQ hm hmQ ht pow.andE₁ (euler_at small hm)
-  have killed : Γ ⊢[PRAAx] rem (h*e) H ≐ zero :=
-    (congrAp2 remF (mul_comm h e) (.eqRefl H)).eqTrans (pow.andE₂.eqSymm.eqTrans zeroExp)
   have scale := totient_scale m Q hm hQ hmQ
   have hv := Common.pos_of_one_le scale.andE₁
   have swap : Γ ⊢[PRAAx] H ≐ v*h := scale.andE₂.eqTrans (mul_comm _ _)
   have qRead := Division.quo_eq_mul hv swap
-  have killed' := (congrAp2 remF (congrMul qRead (.eqRefl e)) (.eqRefl H)).eqTrans killed
+  have killed' : Γ ⊢[PRAAx] rem (quo H v*e) H ≐ zero := by
+    ipra_rw [qRead, mul_comm h e, ← pow.andE₂, zeroExp]
   have read := lift_exponent H v e (Common.one_le_of_pos (phi_pos hQ)) scale.andE₁
     (dvd_of_eq' hv swap) (exponent_lt Q o u hQ ho hu) killed'
   exact .andI (lt_congr (.eqRefl _) qRead read.andE₁) read.andE₂
