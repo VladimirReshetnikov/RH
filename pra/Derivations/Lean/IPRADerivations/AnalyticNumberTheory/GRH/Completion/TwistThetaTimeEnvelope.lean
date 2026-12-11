@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Euler.PositiveAxis.PositiveScaling.GaussianEulerInversePowerEnvelope
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.GaussianRationalAxisEnvelope
+import IPRADerivations.Core.LogicTactics
 
 /-! A common finite positive radius for the theta time factor, at the original inverse clock. -/
 
@@ -12,17 +13,17 @@ open LeanProofs.IPRA.Analysis
 open GaussianEulerPositiveScalingConstant (inverseF inverseData inverse_regular)
 open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_bounded radius_represents)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianRationalAxisMajorant (dominates)
+open GaussianRationalAxisMajorant (dominates pad pad_representation)
 open GaussianRationalAxisEnvelope (envelope)
 open GaussianPositiveRealArithmetic (positive numerator)
-open GaussianRationalHorner (qadd qmul canonical_unique ofGaussian_canonical positive_product)
+open GaussianRationalHorner (qadd qadd_canonical qmul canonical_unique ofGaussian_canonical positive_product)
 open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalReciprocal (bound_congr bounded_sum)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
 open GaussianRationalSyntheticDivision (qsub_congr)
 open GaussianReciprocalHorner (qadd_commutative qsub_add_cancel)
 open GaussianEuclideanDistanceName (fraction fraction_represents)
-open RationalGaussianEmbedding (embed embed_canonical embed_from_representation)
+open RationalGaussianEmbedding (axis_add axis_roundtrip embed embed_axis embed_canonical embed_from_representation)
 open RationalSupMetric (denominatorOf)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -127,9 +128,65 @@ theorem later_time_radius (p q k U V : PTm n) (hk : Γ ⊢[PRAAx] le two k)
     (GaussianNameRingLaws.negativeData (GaussianEulerPositiveScalingConstant.exponentData z (two*k) U V))
   exact bound_congr (GaussianRationalLinearProduct.add_sub_right w v canon) (.eqRefl _) (.eqRefl _) final
 
+/-- The fixed radius for all observations at or after the time clock. -/
+abbrev lateTimeNumerator (p k U V : PTm n) : PTm n :=
+  timeNumerator p k U V*unit p+two*timeDenominator p k U V
+
+abbrev lateTimeDenominator (p k U V : PTm n) : PTm n :=
+  timeDenominator p k U V*unit p
+
+/-- The shared later radius also pays one unit of observation error at
+the initial time clock. -/
+theorem late_time_radius (p q k U V : PTm n) (hk : Γ ⊢[PRAAx] le two k)
+    (hU : Γ ⊢[PRAAx] le one U) (hV : Γ ⊢[PRAAx] le one V) (later : Γ ⊢[PRAAx] le p q) :
+    let M := lateTimeNumerator p k U V
+    let H := lateTimeDenominator p k U V
+    Γ ⊢[PRAAx] le one H ⋏ le H (M*unit p) ⋏ bounded (timeSample q k U V) M H := by
+  intro M H
+  let D := timeDenominator p k U V
+  have hD : Γ ⊢[PRAAx] le one D := RationalArgmin.denominator_positive _
+  have hH : Γ ⊢[PRAAx] le one H := positive_product D (unit p) hD (unit_positive p)
+  have doubled : Γ ⊢[PRAAx] le D (two*D) :=
+    le_congr (one_mul D) (.eqRefl _) (mul_le_mul_right D Common.one_le_two)
+  have padded : Γ ⊢[PRAAx] le D M := le_trans doubled (le_add_left _ _)
+  exact .andI hH (.andI (mul_le_mul_right (unit p) padded) (later_time_radius p q k U V hk hU hV later))
+
+/-- The shared later radius differs from any independently observed time
+sample by at most 5/2^p + 1/2^q. -/
+theorem late_time_radius_distance (p q k U V : PTm n) (hk : Γ ⊢[PRAAx] le two k)
+    (hU : Γ ⊢[PRAAx] le one U) (hV : Γ ⊢[PRAAx] le one V) :
+    Γ ⊢[PRAAx] distanceBounded
+      (radiusPoint (lateTimeNumerator p k U V) (lateTimeDenominator p k U V))
+      (timeSample q k U V) (num 5*unit q+unit p) (unit p*unit q) := by
+  let w := timeMajorant p k U V
+  let P := unit p
+  let Qr := unit q
+  let M := lateTimeNumerator p k U V
+  let H := lateTimeDenominator p k U V
+  let v := pad w two P
+  let allowance := embed (fraction two P)
+  have hP := unit_positive (Γ := Γ) p
+  have hPQ := positive_product P Qr hP (unit_positive q)
+  ipra_rcases (time_radius p k U V hk hU hV) as ⟨positiveMajorant, hD, _⟩
+  have hH : Γ ⊢[PRAAx] le one H := positive_product _ P hD hP
+  have repr := pad_representation w two P hP positiveMajorant.andE₂
+  have hc := qadd_canonical (Γ := Γ) w allowance
+  have read := (GaussianTranslatedNonconstant.recode_eq v hc).eqSymm.eqTrans
+    (axis_roundtrip v (axis_add w allowance positiveMajorant.andE₁ (embed_axis (fraction two P))))
+  have radius : Γ ⊢[PRAAx] v ≐ radiusPoint M H := read.eqTrans
+    (canonical_unique _ _ (radiusNumerator M) H (embed_canonical _)
+      (ofGaussian_canonical _ _ hH) hH (embed_from_representation _ _ _ repr) (radius_represents M H hH))
+  have offset : Γ ⊢[PRAAx] distanceBounded v w (two*Qr) (P*Qr) :=
+    distance_radius_mono _ _ _ _ _ _ hP hPQ
+      (le_of_eq_add (d := zero) (by ipra_ring)) (offset_distance w P hP)
+  exact distance_congr radius (.eqRefl _) (by dsimp only [P, Qr]; ipra_ring) (.eqRefl _)
+    (distance_triangle_same _ _ _ _ _ _ hPQ offset (time_majorant_distance p q k U V hk hU hV))
+
 #print axioms time_radius
 #print axioms time_majorant_distance
 #print axioms time_product_dominated
 #print axioms later_time_radius
+#print axioms late_time_radius
+#print axioms late_time_radius_distance
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaTimeEnvelope
