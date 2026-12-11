@@ -2,6 +2,7 @@ import IPRADerivations.Core.BinderTactics
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderMellinPowerCell
 import IPRADerivations.Analysis.Series.Telescoping.GaussianRationalParameterTelescope
 import IPRADerivations.Analysis.Names.Rates.DifferenceQuotients.GaussianNamedDifferenceQuotient
+import IPRADerivations.Core.LogicTactics
 
 /-! Telescope the original complex rational power across a finite
 Mellin grid. The mesh and observation errors remain separately paid. -/
@@ -56,23 +57,19 @@ private theorem fields (p z B a b : PTm n) :
     Γ ⊢[PRAAx] (field0 x ≐ p) ⋏ (field1 x ≐ z) ⋏ (field2 x ≐ B) ⋏ (field3 x ≐ a) ⋏ (field4 x ≐ b) := by
   intro x
   have t1 := snd_pair (Γ := Γ) p (pairT z (pairT B (pairT a b)))
-  have t2 := t1.sndE
-  have t3 := t2.sndE
-  exact .andI (fst_pair _ _) (.andI t1.fstE (.andI t2.fstE (.andI t3.fstE t3.sndE)))
+  exact .andI (fst_pair _ _) (.andI t1.fstE (.andI t1.sndE.fstE (.andI t1.sndE.sndE.fstE t1.sndE.sndE.sndE)))
 
 theorem primitive_body_at (p z B a b i : PTm n) : Γ ⊢[PRAAx]
     inst2 primitiveBody i (data p z B a b) ≐ point p (shifted z B) B (a+i) b := by
-  have h := fields (Γ := Γ) p z B a b
-  ipra_congr (point (var 0) (shifted (var 1) (var 2)) (var 2) (var 3+var 4) (var 5) : PTm 6) with
-    [h.andE₁,h.andE₂.andE₁,h.andE₂.andE₂.andE₁,h.andE₂.andE₂.andE₂.andE₁,.eqRefl i,h.andE₂.andE₂.andE₂.andE₂]
-    using [primitiveBody,inst2,point]
+  ipra_rcases fields (Γ := Γ) p z B a b as ⟨h0, h1, h2, h3, h4⟩
+  ipra_congr (point (var 0) (shifted (var 1) (var 2)) (var 2) (var 3+var 4) (var 5) : PTm 6)
+    with [h0, h1, h2, h3, .eqRefl i, h4] using [primitiveBody, inst2, point]
 
 theorem panel_body_at (p z B a b i : PTm n) : Γ ⊢[PRAAx]
     inst2 panelBody i (data p z B a b) ≐ panel p z B (a+i) b := by
-  have h := fields (Γ := Γ) p z B a b
-  ipra_congr (panel (var 0) (var 1) (var 2) (var 3+var 4) (var 5) : PTm 6) with
-    [h.andE₁,h.andE₂.andE₁,h.andE₂.andE₂.andE₁,h.andE₂.andE₂.andE₂.andE₁,.eqRefl i,h.andE₂.andE₂.andE₂.andE₂]
-    using [panelBody,inst2,panel,point]
+  ipra_rcases fields (Γ := Γ) p z B a b as ⟨h0, h1, h2, h3, h4⟩
+  ipra_congr (panel (var 0) (var 1) (var 2) (var 3+var 4) (var 5) : PTm 6)
+    with [h0, h1, h2, h3, .eqRefl i, h4] using [panelBody, inst2, panel, point]
 
 def quadrature (p z B a b N : PTm n) : PTm n := sum panelBody N (data p z B a b)
 def boundary (p z B a b N : PTm n) : PTm n :=
@@ -146,8 +143,7 @@ theorem finite_primitive (p z R B T a b N : PTm n)
     (local_rows p z R B T a b N hc hb hab ht small)
   have left := (primitive_body_at (Γ := Γ) p z B a b zero).eqTrans
     (point_time_congr p (shifted z B) B b (add_zero a))
-  exact distance_congr (qsub_congr (primitive_body_at p z B a b N) left)
-    (.eqRefl _) (.eqRefl _) (.eqRefl _) raw
+  exact distance_congr (qsub_congr (primitive_body_at p z B a b N) left) (.eqRefl _) (.eqRefl _) (.eqRefl _) raw
 
 /-- At dyadic mesh 2^v and clock p≥2v the total error is O(2^-v),
 uniform in all panels through the compact endpoint. -/
@@ -196,11 +192,11 @@ theorem dyadic_mellin_power (p z R B T a v N : PTm n) (sep : Γ ⊢[PRAAx] separ
   have rescale := scale_distance I _ _ B _ b (unit_positive v) (inverse_bound z B sep) raw
   have cancel : Γ ⊢[PRAAx] qmul I c ≐ qone :=
     (qmul_congr (.eqRefl _) (old_exponent z B sep.andE₁)).eqTrans (actual_inverse z B sep)
-  have can : Γ ⊢[PRAAx] GaussianRationalHorner.canonical Q := sum_canonical _ _ _
   have read : Γ ⊢[PRAAx] qmul I (qmul c Q) ≐ Q :=
     (GaussianReciprocalHorner.qmul_associative I c Q).eqSymm.eqTrans
       ((qmul_congr cancel (.eqRefl _)).eqTrans
-        ((GaussianRationalPowerAlgebra.qmul_commutative qone Q).eqTrans (GaussianReciprocalHorner.qmul_one_right Q can)))
+        ((GaussianRationalPowerAlgebra.qmul_commutative qone Q).eqTrans
+          (GaussianReciprocalHorner.qmul_one_right Q (sum_canonical _ _ _))))
   exact distance_congr (.eqRefl _) read (.eqRefl _) (.eqRefl _) rescale
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderMellinPowerSum

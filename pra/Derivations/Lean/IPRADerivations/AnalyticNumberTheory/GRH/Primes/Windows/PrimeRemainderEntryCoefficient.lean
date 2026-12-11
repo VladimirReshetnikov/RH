@@ -1,5 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderEntryLogPowers
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarticVariation
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
 /-! A single finite error for the weight and logarithm power of each
 coefficient charged at the geometric entry row. -/
@@ -20,14 +23,13 @@ open PrimeRemainderEntryLogPowers (prime_entry_log_power_error)
 open RationalHarmonicInterval (horizon)
 open GaussianHarmonicLogarithmName (clock)
 open LeanProofs.IPRA.Analysis.Products (fact)
-open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
+open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (fraction fraction_represents)
 open RationalGaussianEmbedding (embed embed_from_representation)
 open GaussianRationalHorner (qmul positive_product)
 open GaussianRationalMetric (bounded distanceBounded qsub)
-open GaussianRationalReciprocal (power bound_congr bounded_product_one_left bounded_product_one_right)
-open GaussianRationalPowerDifference (budget bounded_power_integer bounded_sum_same product_difference)
-open GaussianRationalDistanceOrder (distance_congr)
+open GaussianRationalReciprocal (power bounded_product_one_left bounded_product_one_right)
+open GaussianRationalPowerDifference (budget bounded_power_integer product_difference)
 open ComplexQuarticVariation (weight)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -64,20 +66,23 @@ theorem entry_weight_near_sample (grid : Grid) (horizonTerm p : PTm 1) (x K P : 
   let R := N*V
   let D := unit K
   let w := rootWeight K (succ E) E N
-  have hR : Γ ⊢[PRAAx] le one R := positive_product _ _ hp (pw_one_le (le_trans hS (le_succ_self S)) j)
+  have hR : Γ ⊢[PRAAx] le one R := by
+    unfold R
+    ipra_pos with [hp, hS]
   have hD : Γ ⊢[PRAAx] le one D := unit_positive K
   have q : Γ ⊢[PRAAx] le (P*(D*xg)) (P*(w*N*V)+D*N*V) ⋏
       le (P*(w*N*V)) (P*(D*xg)+D*N*V) :=
     prime_entry_dirichlet_error grid horizonTerm p x K P hS ha hp hj hP.andE₂
-  have left : Γ ⊢[PRAAx] le (P*(w*R)) (P*(xg*D)+D*R) :=
-    le_congr (by dsimp only [R]; ipra_ring) (by dsimp only [R]; ipra_ring) q.andE₂
-  have right : Γ ⊢[PRAAx] le (P*(xg*D)) (P*(w*R)+R*D) :=
-    le_congr (by ipra_ring) (by dsimp only [R]; ipra_ring) q.andE₁
   have signed := RationalValueBounds.radius_of_upper _ _ _ _
-    (fraction_upper w xg D R P hD hR left) (fraction_upper xg w R D P hR hD right)
-  have metric := RationalGaussianNameEmbedding.distance_from_radius _ _ _ _ hP.andE₁ signed
-  exact distance_congr (GaussianStirlingOddCoefficients.fraction_embed w D hD) (.eqRefl _)
-    (.eqRefl _) (.eqRefl _) metric
+    (fraction_upper w xg D R P hD hR (by
+      unfold R
+      ipra_le! with [q.andE₂]))
+    (fraction_upper xg w R D P hR hD (by
+      unfold R
+      ipra_le! with [q.andE₁]))
+  exact GaussianRationalDistanceOrder.distance_congr (GaussianStirlingOddCoefficients.fraction_embed w D hD)
+    (.eqRefl _) (.eqRefl _) (.eqRefl _)
+    (RationalGaussianNameEmbedding.distance_from_radius _ _ _ _ hP.andE₁ signed)
 
 private theorem entry_weight_bound (j S N : PTm n) (hS : Γ ⊢[PRAAx] le one S) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] bounded (entryWeight j S N) one one := by
@@ -85,12 +90,13 @@ private theorem entry_weight_bound (j S N : PTm n) (hS : Γ ⊢[PRAAx] le one S)
   let V := pw (succ S) j
   let B := N*V
   have hB : Γ ⊢[PRAAx] le one B := positive_product _ _ hN (pw_one_le (le_trans hS (le_succ_self S)) j)
-  have top : Γ ⊢[PRAAx] le a B := le_trans (pw_le_pw j (le_succ_self S))
-    (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right V hN))
+  have top : Γ ⊢[PRAAx] le a B := by
+    unfold a B V
+    ipra_le! with [pw_le_pw j (le_succ_self S), mul_le_mul_right (pw (succ S) j) hN]
   have raw := GaussianRationalMetric.bounded_of_same_denominator hB
     (embed_from_representation _ _ _ (fraction_represents a B hB))
     (le_congr (GaussianDominantPairAlgebra.radius_numerator_norm a).eqSymm (.eqRefl _) (le_refl (a*a)))
-  exact bounded_radius_mono _ _ _ _ _ hB (le_refl _) (le_congr (Common.mul_one_right a).eqSymm (one_mul B).eqSymm top) raw
+  ipra_radius_mono raw with [hB, top]
 
 /-- Compare the actual rounded Dirichlet coefficient with the geometric
 entry coefficient at every numerical logarithm order, at a common denominator. -/
@@ -123,30 +129,27 @@ theorem entry_coefficient_error
   let w := weight K (succ E) E t
   let g := entryWeight j s t
   let M := budget (T+two) A k
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ hS (unit_positive l)
+  have hD : Γ ⊢[PRAAx] le one D := by
+    unfold D
+    ipra_pos with [hS]
   have hPD : Γ ⊢[PRAAx] le one (P*D) := positive_product _ _ hP.andE₁ hD
-  have wError : Γ ⊢[PRAAx] distanceBounded w g one P :=
-    entry_weight_near_sample grid horizonTerm p x K P hS ha hp hj hP
-  have lError : Γ ⊢[PRAAx] distanceBounded (power u k) (power v k) M D :=
-    prime_entry_log_power_error grid horizonTerm p x l L T k hS hp hpT hj hL hStep hObs
+  have wError := entry_weight_near_sample grid horizonTerm p x K P hS ha hp hj hP
+  have lError := prime_entry_log_power_error grid horizonTerm p x l L T k hS hp hpT hj hL hStep hObs
   have uBound : Γ ⊢[PRAAx] bounded (power u k) (pw T k) one :=
     bounded_power_integer u T k (NonprincipalHarmonicLogDyadicBound.log_sample_bounded (clock l) t T hp hpT)
-  have gBound := entry_weight_bound j s t hS hp
-  have A₁ : Γ ⊢[PRAAx] bounded (qmul (qsub w g) (power u k)) (pw T k) P :=
-    bound_congr (.eqRefl _) (one_mul _) (.eqRefl _) (bounded_product_one_right hP.andE₁ wError uBound)
-  have A₂ : Γ ⊢[PRAAx] bounded (qmul g (qsub (power u k) (power v k))) M D :=
-    bound_congr (.eqRefl _) (one_mul _) (.eqRefl _) (bounded_product_one_left hD gBound lError)
-  have r₁ := bounded_radius_mono _ _ _ (pw T k*D) (P*D) hP.andE₁ hPD
-    (le_of_eq_add (d := zero) (by ipra_ring)) A₁
-  have r₂ := bounded_radius_mono _ _ _ (M*P) (P*D) hD hPD
-    (le_of_eq_add (d := zero) (by ipra_ring)) A₂
-  exact bound_congr (product_difference w g (power u k) (power v k)).eqSymm
-    (.eqRefl _) (.eqRefl _) (bounded_sum_same _ _ _ _ _ hPD r₁ r₂)
+  have A₁ := bounded_product_one_right hP.andE₁ wError uBound
+  have A₂ := bounded_product_one_left hD (entry_weight_bound j s t hS hp) lError
+  have r₁ : Γ ⊢[PRAAx] bounded (qmul (qsub w g) (power u k)) (pw T k*D) (P*D) := by
+    ipra_radius_mono A₁ with [hP.andE₁, hPD]
+  have r₂ : Γ ⊢[PRAAx] bounded (qmul g (qsub (power u k) (power v k))) (M*P) (P*D) := by
+    ipra_radius_mono A₂ with [hD, hPD]
+  exact GaussianRationalReciprocal.bound_congr (product_difference w g (power u k) (power v k)).eqSymm
+    (.eqRefl _) (.eqRefl _) (GaussianRationalPowerDifference.bounded_sum_same _ _ _ _ _ hPD r₁ r₂)
 
 open ComplexLogarithmRemainder (oneCode code scale eval_re_code eval_im_code mul)
 open GaussianRootAlgebra (equal_of_values re_mul im_mul re_scale im_scale re_one im_one)
 open GaussianRationalHorner
-  (ofGaussian ofGaussian_represents ofGaussian_canonical qmul_represents qmul_canonical represents_congr canonical_unique)
+  (ofGaussian_represents ofGaussian_canonical qmul_represents qmul_canonical represents_congr canonical_unique)
 open StandardGaussianFiniteFolds (naturalPoint)
 
 def normalizedWeight (j S : PTm n) : PTm n :=
@@ -208,26 +211,23 @@ private theorem normalized_enclosure (grid : Grid) (horizonTerm p : PTm 1) (x K 
   have low : Γ ⊢[PRAAx] le B (A+t*V) :=
     le_congr (.eqRefl _) (by dsimp only [A]; ipra_ring) h.andE₁
   have high : Γ ⊢[PRAAx] le (S*A) (S*B+B) :=
-    le_congr (by dsimp only [A]; ipra_ring) (by dsimp only [B,S,D,j,unit]; ipra_ring) h.andE₂
+    le_congr (by
+      dsimp only [A]
+      ipra_ring) (by
+      dsimp only [B, S, D, j, unit]
+      ipra_ring) h.andE₂
   have cap : Γ ⊢[PRAAx] le B (D*V) := mul_le_mul_left D (pw_le_pw j (le_succ_self S))
-  refine .andI ?_ ?_
-  · refine .orE (le_total A B) ?_ ?_
-    · exact le_trans (mul_le_mul_left P Prf.hyp0) (le_add_right _ _)
-    · let Δ := le B A :: Γ
-      let δ := monus A B
-      have decomp : Δ ⊢[PRAAx] A ≐ B+δ := eq_add_of_le Prf.hyp0
-      have balance : Δ ⊢[PRAAx] S*A ≐ S*δ+S*B :=
-        (congrMul (.eqRefl _) decomp).eqTrans (by ipra_ring)
-      have cost : Δ ⊢[PRAAx] le (S*δ) B :=
-        le_of_add_le_add_right (c := S*B) (le_congr balance (add_comm _ _) high.wk)
-      have fit : Δ ⊢[PRAAx] le (P*δ) (D*V) :=
-        le_trans (mul_le_mul_right δ hPS.wk) (le_trans cost cap.wk)
-      exact le_congr ((congrMul (.eqRefl _) decomp).eqTrans (mul_add _ _ _)).eqSymm
-        (.eqRefl _) (add_le_add_left (P*B) fit)
-  · have pay : Γ ⊢[PRAAx] le (P*(t*V)) (D*V) :=
-      le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_right V hPK)
-    exact le_trans (le_congr (.eqRefl _) (mul_add _ _ _) (mul_le_mul_left P low))
-      (add_le_add_left (P*A) pay)
+  ipra_split
+  · refine .orE (le_total A B) (le_trans (mul_le_mul_left P Prf.hyp0) (le_add_right _ _)) ?_
+    let δ := monus A B
+    have decomp : (le B A :: Γ) ⊢[PRAAx] A ≐ B+δ := eq_add_of_le Prf.hyp0
+    have cost : (le B A :: Γ) ⊢[PRAAx] le (S*δ) B :=
+      le_of_add_le_add_right (c := S*B)
+        (le_congr ((congrMul (.eqRefl _) decomp).eqTrans (by ipra_ring)) (add_comm _ _) high.wk)
+    have fit : (le B A :: Γ) ⊢[PRAAx] le (P*δ) (D*V) :=
+      le_trans (mul_le_mul_right δ hPS.wk) (le_trans cost cap.wk)
+    ipra_le! with [congrMul (.eqRefl P) decomp, fit]
+  · ipra_le! with [mul_le_mul_left P low, mul_le_mul_right V hPK]
 
 /-- Compare the geometric entry with the normalized actual root weight.
 The extra integer precision pays the removal of the reciprocal factor. -/
@@ -247,17 +247,16 @@ theorem normalized_weight_error (grid : Grid) (horizonTerm p : PTm 1) (x K P : P
   let v := pw S j
   let D := unit K
   let V := pw (succ S) j
+  ipra_rcases hP as ⟨hP1, hPS, hPK⟩
   have hD := unit_positive (Γ := Γ) K
   have hV : Γ ⊢[PRAAx] le one V := pw_one_le (le_trans hS (le_succ_self S)) j
-  have h := normalized_enclosure grid horizonTerm p x K P hS ha hp hj hP.andE₂.andE₁ hP.andE₂.andE₂
-  have left : Γ ⊢[PRAAx] le (P*(u*V)) (P*(v*D)+D*V) :=
-    le_congr (.eqRefl _) (congrAdd (congrMul (.eqRefl _) (mul_comm D v)) (.eqRefl _)) h.andE₁
-  have right : Γ ⊢[PRAAx] le (P*(v*D)) (P*(u*V)+V*D) :=
-    le_congr (congrMul (.eqRefl _) (mul_comm D v)) (congrAdd (.eqRefl _) (mul_comm D V)) h.andE₂
+  have h : Γ ⊢[PRAAx] le (P*(u*V)) (P*(D*v)+D*V) ⋏ le (P*(D*v)) (P*(u*V)+D*V) :=
+    normalized_enclosure grid horizonTerm p x K P hS ha hp hj hPS hPK
   have rr := RationalValueBounds.radius_of_upper _ _ _ _
-    (fraction_upper u v D V P hD hV left) (fraction_upper v u V D P hV hD right)
-  exact distance_congr (normalized_sample_fraction K E t).eqSymm (.eqRefl _)
-    (.eqRefl _) (.eqRefl _) (RationalGaussianNameEmbedding.distance_from_radius _ _ _ _ hP.andE₁ rr)
+    (fraction_upper u v D V P hD hV (by ipra_le! with [h.andE₁]))
+    (fraction_upper v u V D P hV hD (by ipra_le! with [h.andE₂]))
+  ipra_dist_congr RationalGaussianNameEmbedding.distance_from_radius _ _ _ _ hP1 rr
+    with [(normalized_sample_fraction K E t).eqSymm]
 
 theorem normalized_weight_bound (j S : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
     Γ ⊢[PRAAx] bounded (normalizedWeight j S) one one := by
@@ -267,8 +266,7 @@ theorem normalized_weight_bound (j S : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
   have raw := GaussianRationalMetric.bounded_of_same_denominator hV
     (embed_from_representation _ _ _ (fraction_represents U V hV))
     (le_congr (GaussianDominantPairAlgebra.radius_numerator_norm U).eqSymm (.eqRefl _) (le_refl (U*U)))
-  exact bounded_radius_mono _ _ _ _ _ hV (le_refl _)
-    (le_congr (Common.mul_one_right U).eqSymm (one_mul V).eqSymm (pw_le_pw j (le_succ_self S))) raw
+  ipra_radius_mono raw with [hV, pw_le_pw j (le_succ_self S)]
 
 /-- The normalized entry error retains the sampled log power, with the
 factor 1/n left entirely in the original harmonic multiplier. -/
@@ -298,22 +296,18 @@ theorem normalized_coefficient_error
       (qmul (normalizedSample K E t) (power u k)) (qmul (normalizedWeight j s) (power v k))
       (pw T k*D+budget (T+two) A k*P) (P*D) := by
   intro j s a E C t u v A D
-  let w := normalizedSample K E t
-  let g := normalizedWeight j s
-  let M := budget (T+two) A k
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ hS (unit_positive l)
+  have hD : Γ ⊢[PRAAx] le one D := by
+    unfold D
+    ipra_pos with [hS]
   have hPD : Γ ⊢[PRAAx] le one (P*D) := positive_product _ _ hP.andE₁ hD
-  have wError : Γ ⊢[PRAAx] distanceBounded w g one P :=
-    normalized_weight_error grid horizonTerm p x K P hS ha hp hj hP
-  have lError : Γ ⊢[PRAAx] distanceBounded (power u k) (power v k) M D :=
-    prime_entry_log_power_error grid horizonTerm p x l L T k hS hp hpT hj hL hStep hObs
+  have wError := normalized_weight_error grid horizonTerm p x K P hS ha hp hj hP
+  have lError := prime_entry_log_power_error grid horizonTerm p x l L T k hS hp hpT hj hL hStep hObs
   have uBound : Γ ⊢[PRAAx] bounded (power u k) (pw T k) one :=
     bounded_power_integer u T k (NonprincipalHarmonicLogDyadicBound.log_sample_bounded (clock l) t T hp hpT)
-  have gBound := normalized_weight_bound j s hS
-  have wScaled := GaussianRationalDistanceOrder.distance_radius_scale hP.andE₁ hD wError
-  have lScaled := GaussianRationalDistanceOrder.distance_radius_scale hD hP.andE₁ lError
-  have lFixed := distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (mul_comm D P) lScaled
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-    (GaussianNameArithmetic.product_distance _ _ _ _ _ _ _ _ _ hPD wScaled lFixed uBound gBound)
+  have lScaled : Γ ⊢[PRAAx] distanceBounded (power u k) (power v k) (budget (T+two) A k*P) (P*D) := by
+    ipra_radius_mono lError with [hD, hPD]
+  ipra_dist_congr GaussianNameArithmetic.product_distance _ _ _ _ _ _ _ _ _ hPD
+    (GaussianRationalDistanceOrder.distance_radius_scale hP.andE₁ hD wError) lScaled uBound
+    (normalized_weight_bound j s hS)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderEntryCoefficient

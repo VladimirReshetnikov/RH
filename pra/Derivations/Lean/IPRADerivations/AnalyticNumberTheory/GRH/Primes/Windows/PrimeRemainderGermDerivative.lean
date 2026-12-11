@@ -1,5 +1,9 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderGermPolynomial
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderShiftedQuotientJet
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Core.RewriteTactics
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
 /-! Propagate the original center-chart coefficient and denominator bounds to
 the actual canceled polynomials and their computed jet on the cubic mesh. -/
@@ -15,10 +19,10 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open GaussianRationalHorner (horner horner_succ evaluate qzero positive_product)
 open GaussianRationalMetric (bounded subst_bounded)
-open GaussianRationalReciprocal (bound_congr bounded_product_one bounded_difference_one)
+open GaussianRationalReciprocal (bounded_product_one bounded_difference_one)
 open GaussianRationalPowerDifference (bounded_sum_one)
 open GaussianCoefficientNameBounds (bounded_radius_mono_one)
-open GaussianEuclideanResidualRadius (coefficientBounds coefficient_at subst_coefficientBounds)
+open GaussianEuclideanResidualRadius (coefficientBounds coefficient_at)
 open GaussianMonicResidualRadius (zero_bounded)
 open GaussianRationalSyntheticDivision (quotient quotient_length quotient_lookup qmul_zero_right qadd_congr)
 open GaussianRationalLinearProduct (padded_inside padded_outside)
@@ -32,139 +36,99 @@ open PrimeRemainderShiftedQuotientJet (derivative derivativeCap meshPoint shiftD
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem shifted_rows (C M : PTm n) (h : Γ ⊢[PRAAx] coefficientBounds C M)
-    (A : Fm PTm (n+1)) : A :: Γ.map Fm.shift ⊢[PRAAx] coefficientBounds (Syn.shift C) (Syn.shift M) := by
-  simpa only [Fm.shift,Syn.shift,subst_coefficientBounds] using h.shift.wk
-
-private theorem shifted_length (C L : PTm n) (h : Γ ⊢[PRAAx] length C ≐ L)
-    (A : Fm PTm (n+1)) : A :: Γ.map Fm.shift ⊢[PRAAx] length (Syn.shift C) ≐ Syn.shift L := by
-  simpa only [Fm.shift,Syn.shift,Fm.subst_eq,subst_length] using h.shift.wk
-
 private theorem zero_prefix_row (C M i : PTm n) (h : Γ ⊢[PRAAx] coefficientBounds C M)
     (hi : Γ ⊢[PRAAx] lt i (length C)) : Γ ⊢[PRAAx] bounded (horner C qzero (succ i)) M one := by
   have e := (horner_succ (Γ := Γ) C qzero i).eqTrans (qadd_congr (qmul_zero_right _) (.eqRefl (entry C i)))
-  exact bound_congr e.eqSymm (zero_add M) (.eqRefl _)
-    (bounded_sum_one (zero_bounded zero one (le_refl one)) (coefficient_at C M i h hi))
+  ipra_bound_congr bounded_sum_one (zero_bounded zero one (le_refl one)) (coefficient_at C M i h hi) with [e.eqSymm]
 
 private theorem zero_evaluation_bound (C d M : PTm n) (hL : Γ ⊢[PRAAx] length C ≐ succ d)
     (h : Γ ⊢[PRAAx] coefficientBounds C M) : Γ ⊢[PRAAx] bounded (evaluate C qzero) M one :=
-  bound_congr (congrAp3 GaussianRationalHorner.hornerF hL (.eqRefl C) (.eqRefl qzero)).eqSymm (.eqRefl _) (.eqRefl _)
-    (zero_prefix_row C M d h (lt_congr (.eqRefl _) hL.eqSymm (le_refl (succ d))))
+  GaussianRationalReciprocal.bound_congr (congrAp3 GaussianRationalHorner.hornerF hL (.eqRefl C) (.eqRefl qzero)).eqSymm
+    (.eqRefl _) (.eqRefl _) (zero_prefix_row C M d h (lt_congr (.eqRefl _) hL.eqSymm (le_refl (succ d))))
 
 private theorem zero_quotient_bounds (C d M : PTm n) (hL : Γ ⊢[PRAAx] length C ≐ succ d)
     (h : Γ ⊢[PRAAx] coefficientBounds C M) : Γ ⊢[PRAAx] coefficientBounds (quotient C qzero d) M := by
-  refine .allI (.impI ?_)
-  let sh (u : PTm n) := Syn.shift u
-  let i : PTm (n+1) := var 0
-  let A := lt i (length (quotient (sh C) qzero (sh d)))
-  have k : A :: Γ.map Fm.shift ⊢[PRAAx] lt i (sh d) :=
-    lt_congr (.eqRefl _) (quotient_length _ _ _) Prf.hyp0
-  have hl : A :: Γ.map Fm.shift ⊢[PRAAx] length (sh C) ≐ succ (sh d) := by
-    simpa only [sh,Syn.shift,PTm.subst_succ] using shifted_length C (succ d) hL A
-  have live := lt_congr (.eqRefl i) hl.eqSymm (lt_of_lt_of_le k (le_succ_self (sh d)))
-  simpa only [A,sh,i,Syn.shift,GaussianRationalSyntheticDivision.subst_quotient,GaussianRationalHorner.subst_qzero]
-    using bound_congr (quotient_lookup (sh C) qzero (sh d) i k).eqSymm (.eqRefl _) (.eqRefl _)
-      (zero_prefix_row (sh C) (sh M) i (shifted_rows C M h A) live)
+  unfold coefficientBounds
+  ipra_enter [hi] with [hL, h] using [subst_length, GaussianRationalSyntheticDivision.subst_quotient,
+    GaussianRationalHorner.subst_qzero, PTm.subst_succ]
+  have k := lt_congr (.eqRefl (var 0)) (quotient_length _ _ _) hi
+  exact GaussianRationalReciprocal.bound_congr (quotient_lookup _ _ _ (var 0) k).eqSymm
+    (.eqRefl _) (.eqRefl _) (zero_prefix_row _ _ (var 0) h
+      (lt_congr (.eqRefl _) hL.eqSymm (lt_of_lt_of_le k (le_succ_self _))))
 
 private theorem leading_zeros_bound (C T M : PTm n) (h : Γ ⊢[PRAAx] coefficientBounds C M) :
     Γ ⊢[PRAAx] coefficientBounds (leftPad C T) M := by
-  refine .allI (.impI ?_)
-  let sh (u : PTm n) := Syn.shift u
+  unfold coefficientBounds
+  ipra_enter [hi] with [h] using [subst_length, GaussianRationalPolynomialBuffers.subst_leftPad]
   let i : PTm (n+1) := var 0
-  let A := lt i (length (leftPad (sh C) (sh T)))
-  let Δ := A :: Γ.map Fm.shift
-  have cs := shifted_rows C M h A
-  have hi : Δ ⊢[PRAAx] lt i (sh T+length (sh C)) := lt_congr (.eqRefl _) (pad_length _ _) Prf.hyp0
-  have atEntry := pad_lookup (sh C) (sh T) i hi
-  have bnd : Δ ⊢[PRAAx] bounded (entry (leftPad (sh C) (sh T)) i) (sh M) one := by
-    refine .orE (lt_or_le i (sh T)) ?_ ?_
-    · exact bound_congr (atEntry.wk.eqTrans (pad_coefficient_before _ _ _ Prf.hyp0)).eqSymm (.eqRefl _) (.eqRefl _)
-        (zero_bounded _ _ (le_refl _))
-    · let j := monus i (sh T)
-      have e : le (sh T) i :: Δ ⊢[PRAAx] i ≐ sh T+j := eq_add_of_le Prf.hyp0
-      have grow : le (sh T) i :: Δ ⊢[PRAAx] le (sh T+succ j) (sh T+length (sh C)) :=
-        le_congr ((congrSucc e).eqTrans (by ipra_ring)) (.eqRefl _) hi.wk
-      have live : le (sh T) i :: Δ ⊢[PRAAx] lt j (length (sh C)) := by
-        apply le_of_eq_add (d := monus (sh T+length (sh C)) (sh T+succ j))
-        exact add_left_cancel ((eq_add_of_le grow).eqTrans (by ipra_ring))
-      exact bound_congr (atEntry.wk.eqTrans (pad_coefficient_after _ _ _ Prf.hyp0)).eqSymm (.eqRefl _) (.eqRefl _)
-        (coefficient_at _ _ _ cs.wk live)
-  simpa only [Δ,A,sh,i,Syn.shift,GaussianRationalPolynomialBuffers.subst_leftPad] using bnd
+  let C' := Syn.shift C
+  let T' := Syn.shift T
+  have hi' := lt_congr (.eqRefl _) (pad_length C' T') hi
+  have atEntry := pad_lookup C' T' i hi'
+  refine .orE (lt_or_le i T') ?_ ?_
+  · exact GaussianRationalReciprocal.bound_congr (atEntry.wk.eqTrans (pad_coefficient_before _ _ _ Prf.hyp0)).eqSymm
+      (.eqRefl _) (.eqRefl _) (zero_bounded _ _ (le_refl _))
+  · let Δ := le T' i :: lt i (length (leftPad C' T')) :: Γ.map Fm.shift
+    let j := monus i T'
+    have grow : Δ ⊢[PRAAx] le (T'+succ j) (T'+length C') :=
+      le_congr ((congrSucc (eq_add_of_le (Prf.hyp0 : Δ ⊢[PRAAx] le T' i))).eqTrans (add_succ T' j).eqSymm)
+        (.eqRefl _) hi'.wk
+    have live : Δ ⊢[PRAAx] lt j (length C') := by ipra_le! with [grow]
+    exact GaussianRationalReciprocal.bound_congr (atEntry.wk.eqTrans (pad_coefficient_after _ _ _ Prf.hyp0)).eqSymm
+      (.eqRefl _) (.eqRefl _) (coefficient_at C' (Syn.shift M) j h.wk live)
 
 private theorem trailing_zero_bound (C M : PTm n) (h : Γ ⊢[PRAAx] coefficientBounds C M) :
     Γ ⊢[PRAAx] coefficientBounds (appendZero C) M := by
-  refine .allI (.impI ?_)
-  let sh (u : PTm n) := Syn.shift u
+  unfold coefficientBounds
+  ipra_enter [hi] with [h] using [subst_length, GaussianRationalPolynomialBuffers.subst_appendZero]
   let i : PTm (n+1) := var 0
-  let A := lt i (length (appendZero (sh C)))
-  let Δ := A :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] le i (length (sh C)) := Order.le_of_lt_succ
-    (lt_congr (.eqRefl _) (append_length _) Prf.hyp0)
-  have atEntry := append_lookup (sh C) i hi
-  have bnd : Δ ⊢[PRAAx] bounded (entry (appendZero (sh C)) i) (sh M) one := by
-    refine .orE (lt_or_le i (length (sh C))) ?_ ?_
-    · exact bound_congr (atEntry.wk.eqTrans (padded_inside _ _ _ Prf.hyp0)).eqSymm (.eqRefl _) (.eqRefl _)
-        (coefficient_at _ _ _ (shifted_rows C M h A).wk Prf.hyp0)
-    · exact bound_congr (atEntry.wk.eqTrans (padded_outside _ _ _ Prf.hyp0)).eqSymm (.eqRefl _) (.eqRefl _)
-        (zero_bounded _ _ (le_refl _))
-  simpa only [Δ,A,sh,i,Syn.shift,GaussianRationalPolynomialBuffers.subst_appendZero] using bnd
+  let C' := Syn.shift C
+  have atEntry := append_lookup C' i (Order.le_of_lt_succ (lt_congr (.eqRefl _) (append_length _) hi))
+  refine .orE (lt_or_le i (length C')) ?_ ?_
+  · exact GaussianRationalReciprocal.bound_congr (atEntry.wk.eqTrans (padded_inside _ _ _ Prf.hyp0)).eqSymm
+      (.eqRefl _) (.eqRefl _) (coefficient_at C' (Syn.shift M) i h.wk Prf.hyp0)
+  · exact GaussianRationalReciprocal.bound_congr (atEntry.wk.eqTrans (padded_outside _ _ _ Prf.hyp0)).eqSymm
+      (.eqRefl _) (.eqRefl _) (zero_bounded _ _ (le_refl _))
 
 private theorem scaled_bounds (C q M B : PTm n) (h : Γ ⊢[PRAAx] coefficientBounds C M)
     (hq : Γ ⊢[PRAAx] bounded q B one) : Γ ⊢[PRAAx] coefficientBounds (scaled C q) (B*M) := by
-  ipra_enter [hin] with [qs := hq] using [subst_bounded, PTm.subst_succ, PTm.subst_zero]
-  let sh (u : PTm n) := Syn.shift u
-  let i : PTm (n+1) := var 0
-  let A := lt i (length (scaled (sh C) (sh q)))
-  let Δ := A :: Γ.map Fm.shift
-  have cs := shifted_rows C M h A
-  have hi : Δ ⊢[PRAAx] lt i (length (sh C)) := lt_congr (.eqRefl _) (scaled_length _ _) Prf.hyp0
-  simpa only [Δ,A,i,sh,Syn.shift,PTm.subst_mul,GaussianRationalCoefficientScaling.subst_scaled] using
-    bound_congr (scaled_lookup (sh C) (sh q) i hi).eqSymm (.eqRefl _) (.eqRefl _)
-      (bounded_product_one qs (coefficient_at _ _ _ cs hi))
+  unfold coefficientBounds
+  ipra_enter [hi] with [h, qs := hq] using [subst_bounded, subst_length, PTm.subst_mul,
+    GaussianRationalCoefficientScaling.subst_scaled, PTm.subst_succ, PTm.subst_zero]
+  have k := lt_congr (.eqRefl (var 0)) (scaled_length _ _) hi
+  ipra_bound_congr bounded_product_one qs (coefficient_at _ _ (var 0) h k)
+    with [(scaled_lookup (Syn.shift C) (Syn.shift q) (var 0) k).eqSymm]
 
 private theorem added_bounds (C D L M B : PTm n)
     (lc : Γ ⊢[PRAAx] length C ≐ L) (ld : Γ ⊢[PRAAx] length D ≐ L)
     (hc : Γ ⊢[PRAAx] coefficientBounds C M) (hd : Γ ⊢[PRAAx] coefficientBounds D B) :
     Γ ⊢[PRAAx] coefficientBounds (added C D L) (M+B) := by
-  refine .allI (.impI ?_)
-  let sh (u : PTm n) := Syn.shift u
-  let i : PTm (n+1) := var 0
-  let A := lt i (length (added (sh C) (sh D) (sh L)))
-  let Δ := A :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt i (sh L) := lt_congr (.eqRefl _) (added_length _ _ _) Prf.hyp0
-  have cs := coefficient_at _ _ _ (shifted_rows C M hc A) (lt_congr (.eqRefl _) (shifted_length C L lc A).eqSymm hi)
-  have ds := coefficient_at _ _ _ (shifted_rows D B hd A) (lt_congr (.eqRefl _) (shifted_length D L ld A).eqSymm hi)
-  simpa only [Δ,A,i,sh,Syn.shift,PTm.subst_add,GaussianRationalPolynomialBuffers.subst_added] using
-    bound_congr (added_lookup (sh C) (sh D) (sh L) i hi).eqSymm (.eqRefl _) (.eqRefl _) (bounded_sum_one cs ds)
+  unfold coefficientBounds
+  ipra_enter [hi] with [lc, ld, hc, hd] using [subst_length, PTm.subst_add,
+    GaussianRationalPolynomialBuffers.subst_added]
+  have k := lt_congr (.eqRefl (var 0)) (added_length _ _ _) hi
+  have cs := coefficient_at _ _ (var 0) hc (lt_congr (.eqRefl _) lc.eqSymm k)
+  have ds := coefficient_at _ _ (var 0) hd (lt_congr (.eqRefl _) ld.eqSymm k)
+  ipra_bound_congr bounded_sum_one cs ds with [(added_lookup (Syn.shift C) (Syn.shift D) (Syn.shift L) (var 0) k).eqSymm]
 
 private theorem difference_bounds (C D d M B : PTm n)
     (lc : Γ ⊢[PRAAx] length C ≐ succ d) (ld : Γ ⊢[PRAAx] length D ≐ succ d)
     (hc : Γ ⊢[PRAAx] coefficientBounds C M) (hd : Γ ⊢[PRAAx] coefficientBounds D B) :
     Γ ⊢[PRAAx] coefficientBounds (difference C D d) (M+B) := by
-  refine .allI (.impI ?_)
-  let sh (u : PTm n) := Syn.shift u
-  let i : PTm (n+1) := var 0
-  let A := lt i (length (difference (sh C) (sh D) (sh d)))
-  let Δ := A :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt i (succ (sh d)) := lt_congr (.eqRefl _) (difference_length _ _ _) Prf.hyp0
-  have Lc : Δ ⊢[PRAAx] length (sh C) ≐ succ (sh d) := by
-    simpa only [sh,Syn.shift,PTm.subst_succ] using shifted_length C (succ d) lc A
-  have Ld : Δ ⊢[PRAAx] length (sh D) ≐ succ (sh d) := by
-    simpa only [sh,Syn.shift,PTm.subst_succ] using shifted_length D (succ d) ld A
-  have cs := coefficient_at _ _ _ (shifted_rows C M hc A) (lt_congr (.eqRefl _) Lc.eqSymm hi)
-  have ds := coefficient_at _ _ _ (shifted_rows D B hd A) (lt_congr (.eqRefl _) Ld.eqSymm hi)
-  simpa only [Δ,A,i,sh,Syn.shift,PTm.subst_add,GaussianRationalGridCoefficientEquality.subst_difference] using
-    bound_congr (difference_coefficient (sh C) (sh D) (sh d) i Ld (Order.le_of_lt_succ hi)).eqSymm
-      (.eqRefl _) (.eqRefl _) (bounded_difference_one cs ds)
-
+  unfold coefficientBounds
+  ipra_enter [hi] with [lc, ld, hc, hd] using [subst_length, PTm.subst_add, PTm.subst_succ,
+    GaussianRationalGridCoefficientEquality.subst_difference]
+  have k := lt_congr (.eqRefl (var 0)) (difference_length _ _ _) hi
+  have cs := coefficient_at _ _ (var 0) hc (lt_congr (.eqRefl _) lc.eqSymm k)
+  have ds := coefficient_at _ _ (var 0) hd (lt_congr (.eqRefl _) ld.eqSymm k)
+  ipra_bound_congr bounded_difference_one cs ds
+    with [(difference_coefficient (Syn.shift C) (Syn.shift D) (Syn.shift d) (var 0) ld (Order.le_of_lt_succ k)).eqSymm]
 
 private theorem bounds_mono (C M B : PTm n) (h : Γ ⊢[PRAAx] coefficientBounds C M)
     (hm : Γ ⊢[PRAAx] le M B) : Γ ⊢[PRAAx] coefficientBounds C B := by
-  refine .allI (.impI ?_)
-  let i : PTm (n+1) := var 0
-  let A := lt i (length (Syn.shift C))
-  exact bounded_radius_mono_one (Order.shift_le hm).wk
-    (coefficient_at _ _ i (shifted_rows C M h A) Prf.hyp0)
+  unfold coefficientBounds
+  ipra_enter [hi] with [h, hm] using [subst_length]
+  exact bounded_radius_mono_one hm (coefficient_at _ _ (var 0) h hi)
 
 /-- A common coefficient cap for both canceled chart polynomials. -/
 def coefficientCap (M : PTm n) : PTm n := M*M+M*(M+M)
@@ -181,14 +145,11 @@ theorem numerator_coefficients (P Q dP dQ M : PTm n)
   let R := scaled E (evaluate P qzero)
   let A := leftPad L (succ dQ)
   let B := leftPad R dP
-  have fLen : Γ ⊢[PRAAx] length F ≐ succ dQ :=
-    (pad_length Q₁ one).eqTrans ((congrAdd (.eqRefl _) (quotient_length Q qzero dQ)).eqTrans (by ipra_ring))
-  have aLen : Γ ⊢[PRAAx] length A ≐ succ (dP+dQ) :=
-    (pad_length L _).eqTrans
-      ((congrAdd (.eqRefl _) ((scaled_length P₁ _).eqTrans (quotient_length P qzero dP))).eqTrans (by ipra_ring))
-  have bLen : Γ ⊢[PRAAx] length B ≐ succ (dP+dQ) :=
-    (pad_length R _).eqTrans
-      ((congrAdd (.eqRefl _) ((scaled_length E _).eqTrans (added_length F Q _))).eqTrans (by ipra_ring))
+  have fLen : Γ ⊢[PRAAx] length F ≐ succ dQ := by ipra_rw! [pad_length Q₁ one, quotient_length Q qzero dQ]
+  have aLen : Γ ⊢[PRAAx] length A ≐ succ (dP+dQ) := by
+    ipra_rw! [pad_length L _, scaled_length P₁ _, quotient_length P qzero dP]
+  have bLen : Γ ⊢[PRAAx] length B ≐ succ (dP+dQ) := by
+    ipra_rw! [pad_length R _, scaled_length E _, added_length F Q _]
   have p1 := zero_quotient_bounds P dP M lp hp
   have q1 := zero_quotient_bounds Q dQ M lq hq
   have q0 := zero_evaluation_bound Q dQ M lq hq
@@ -204,13 +165,11 @@ theorem denominator_coefficients (Q dQ M : PTm n) (lq : Γ ⊢[PRAAx] length Q �
   let P := leftPad Q one
   let R := appendZero Q
   let E := added P R (succ (succ dQ))
-  have pLen : Γ ⊢[PRAAx] length P ≐ succ (succ dQ) :=
-    (pad_length Q one).eqTrans ((congrAdd (.eqRefl _) lq).eqTrans (by ipra_ring))
+  have pLen : Γ ⊢[PRAAx] length P ≐ succ (succ dQ) := by ipra_rw! [pad_length Q one, lq]
   have rLen : Γ ⊢[PRAAx] length R ≐ succ (succ dQ) := (append_length Q).eqTrans (congrSucc lq)
   have eBounds := added_bounds P R (succ (succ dQ)) M M pLen rLen
     (leading_zeros_bound Q one M hq) (trailing_zero_bound Q M hq)
-  have q0 := zero_evaluation_bound Q dQ M lq hq
-  have b := scaled_bounds E (evaluate Q qzero) (M+M) M eBounds q0
+  have b := scaled_bounds E (evaluate Q qzero) (M+M) M eBounds (zero_evaluation_bound Q dQ M lq hq)
   exact bounds_mono (denominator Q dQ) (M*(M+M)) (coefficientCap M) b (le_add_left _ _)
 
 /-- Actual factorial-scaled Taylor coefficient of the centered transform
@@ -240,10 +199,9 @@ theorem computed_germ_mesh_derivative_bound_closed : ([] : List (Fm PTm 0)) ⊢[
       le one (var 6) ⋏ lower (evaluate (var 1) qzero) one (var 6) ⋏
       le (shiftDenominator (coefficientCap (var 5)) (var 6*var 6)) (pw (var 4) (num 3)) ⋏ le (var 8) (var 7) ⟶
       bounded (meshDerivative (var 0) (var 1) (var 2) (var 3) (var 4) (var 7) (var 8))
-        (derivativeCap (coefficientCap (var 5)) (var 6*var 6) (var 7) (var 8)) one) :=
-  closeUniv 9 (.impI (computed_germ_mesh_derivative_bound _ _ _ _ _ _ _ _ _
-    Prf.hyp0.andE₁ Prf.hyp0.andE₂.andE₁ Prf.hyp0.andE₂.andE₂.andE₁ Prf.hyp0.andE₂.andE₂.andE₂.andE₁
-    Prf.hyp0.andE₂.andE₂.andE₂.andE₂.andE₁ Prf.hyp0.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
-    Prf.hyp0.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁ Prf.hyp0.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂))
+        (derivativeCap (coefficientCap (var 5)) (var 6*var 6) (var 7) (var 8)) one) := by
+  refine closeUniv 9 (.impI ?_)
+  ipra_rcases (Prf.hyp0 : _ ⊢[PRAAx] _) as ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩
+  exact computed_germ_mesh_derivative_bound _ _ _ _ _ _ _ _ _ h1 h2 h3 h4 h5 h6 h7 h8
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderGermDerivative

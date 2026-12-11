@@ -1,6 +1,9 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarticDyadicTail
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarticPrecision
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.LogReading
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
 /-!
 # A complex quartic Cauchy name for `Re(s) ≥ 1/2`
@@ -19,8 +22,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same
-  distance_from_later_observations)
+open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_from_later_observations)
 open GaussianRationalHorner (positive_product)
 open GaussianReconstructionRoots (distance_triangle)
 open GaussianEuclideanDistanceName (pointCN)
@@ -32,8 +34,9 @@ variable {k : Nat} {Γ : List (Fm PTm k)}
 private def precNumerator (N K p : PTm k) : PTm k := N*(unit K+num 3*unit p)
 private def precDenominator (K p : PTm k) : PTm k := unit p*unit K
 
-private theorem precDenominator_pos (K p : PTm k) : Γ ⊢[PRAAx] le one (precDenominator K p) :=
-  positive_product _ _ (unit_positive p) (unit_positive K)
+private theorem precDenominator_pos (K p : PTm k) : Γ ⊢[PRAAx] le one (precDenominator K p) := by
+  unfold precDenominator
+  ipra_pos
 
 private theorem root_precision_congr (N p m a b tpos tneg den : PTm k) {K L : PTm k}
     (h : Γ ⊢[PRAAx] K ≐ L) : Γ ⊢[PRAAx]
@@ -45,11 +48,11 @@ private theorem uniform_refinement (N K r p P m a b tpos tneg den : PTm k)
     (hp : Γ ⊢[PRAAx] Primes.prime (qchP m)) (hb : Γ ⊢[PRAAx] le one b) (hd : Γ ⊢[PRAAx] le one den)
     (hle : Γ ⊢[PRAAx] le p P) : Γ ⊢[PRAAx]
     distanceBounded (finiteValue N (K+r) P m a b tpos tneg den)
-      (finiteValue N K p m a b tpos tneg den) (precNumerator N K p) (precDenominator K p) :=
-  distance_congr (.eqRefl _) (.eqRefl _) (by unfold precNumerator; ipra_ring) (.eqRefl _)
-    (distance_triangle _ _ _ _ _ _ _ (unit_positive p) (unit_positive K)
-      (prefix_phase_error N (K+r) a b tpos tneg den hp hle)
-      (prefix_root_error_uniform N K r p a tpos tneg den hp hb hd))
+      (finiteValue N K p m a b tpos tneg den) (precNumerator N K p) (precDenominator K p) := by
+  unfold precNumerator precDenominator
+  ipra_dist_congr (distance_triangle _ _ _ _ _ _ _ (unit_positive p) (unit_positive K)
+    (prefix_phase_error N (K+r) a b tpos tneg den hp hle)
+    (prefix_root_error_uniform N K r p a tpos tneg den hp hb hd))
 
 /-- Compare two aligned cutoff values with independently chosen root and phase precisions.
 The bound is `2·cost/2^t` plus `N(2^-p + 3·2^-K)` at each original endpoint. -/
@@ -73,17 +76,18 @@ theorem aligned_comparison (M t s K₀ K₁ p₀ p₁ m a b tpos tneg den R : PT
   let N₁ := qchP m*M
   let K := K₀+K₁
   let P := p₀+p₁+two*(t+s)
-  have phase₀ : Γ ⊢[PRAAx] le p₀ P := le_trans (le_add_right _ _) (le_add_right _ _)
-  have phase₁ : Γ ⊢[PRAAx] le p₁ P := le_trans (le_add_left _ _) (le_add_right _ _)
-  have phaseTail : Γ ⊢[PRAAx] le (two*(t+s)) P := le_add_left _ _
   have d₀ := precDenominator_pos (Γ := Γ) K₀ p₀
   have d₁ := precDenominator_pos (Γ := Γ) K₁ p₁
   have dt := unit_positive (Γ := Γ) t
-  have r₀ := uniform_refinement N₀ K₀ K₁ p₀ P m a b tpos tneg den hp hb hd phase₀
-  have r₁ := uniform_refinement N₁ K₁ K₀ p₁ P m a b tpos tneg den hp hb hd phase₁
-  have r₁' := distance_congr (root_precision_congr N₁ P m a b tpos tneg den (add_comm K₁ K₀ : Γ ⊢[PRAAx] _))
-    (.eqRefl _) (.eqRefl _) (.eqRefl _) r₁
-  have tail := aligned_finite_tail M t s K P m a b tpos tneg den R hp hb hab hd hR hRs hStart hEnd phaseTail
+  have r₀ := uniform_refinement N₀ K₀ K₁ p₀ P m a b tpos tneg den hp hb hd
+    (le_trans (le_add_right _ _) (le_add_right _ _))
+  have r₁ := uniform_refinement N₁ K₁ K₀ p₁ P m a b tpos tneg den hp hb hd
+    (le_trans (le_add_left _ _) (le_add_right _ _))
+  have r₁' : Γ ⊢[PRAAx] distanceBounded (finiteValue N₁ (K₀+K₁) P m a b tpos tneg den)
+      (finiteValue N₁ K₁ p₁ m a b tpos tneg den) (precNumerator N₁ K₁ p₁) (precDenominator K₁ p₁) := by
+    ipra_dist_congr r₁ with [root_precision_congr N₁ P m a b tpos tneg den (add_comm K₁ K₀)]
+  have tail := aligned_finite_tail M t s K P m a b tpos tneg den R hp hb hab hd hR hRs hStart hEnd
+    (le_add_left _ _)
   exact distance_triangle _ _ _ _ _ _ _ d₁ (positive_product _ _ dt d₀)
     (distance_symmetric _ _ _ _ d₁ r₁') (distance_triangle _ _ _ _ _ _ _ dt d₀ tail r₀)
 
@@ -111,27 +115,26 @@ theorem stage_later (t s m a b tpos tneg den R : PTm k)
     distanceBounded (stageValue (t+s) m a b tpos tneg den) (stageValue t m a b tpos tneg den)
       (errorConstant m R) (unit t) := by
   let q := qchP m
-  let N := q*unit (two*t)
-  let M := unit (two*(t+s))
-  let u := precision t
-  let v := precision (t+s)
-  have htv : Γ ⊢[PRAAx] le t (t+s) := le_add_right t s
-  have hN := GaussianExponentialReference.unit_monotone (mul_le_mul_left two htv)
-  have phase : Γ ⊢[PRAAx] le (two*(t+s)) v :=
-    le_congr (.eqRefl _) (by dsimp only [v,precision]; ipra_ring) (le_add_right (two*(t+s)) (t+s))
-  have tail := aligned_finite_tail M t s v v m a b tpos tneg den R hp hb hab hd hR hRs hN (le_refl _) phase
-  have root : Γ ⊢[PRAAx] u+precision s ≐ v := by unfold u v precision; ipra_ring
-  have ordered : Γ ⊢[PRAAx] le u v := mul_le_mul_left (num 3) htv
-  have refined := prefix_diagonal_error N (precision s) a tpos tneg den hp hb hd ordered
-  have fine := distance_congr (root_precision_congr N v m a b tpos tneg den root) (.eqRefl _) (.eqRefl _) (.eqRefl _) refined
-  have units : Γ ⊢[PRAAx] unit u ≐ unit (two*t)*unit t :=
-    (congrAp2 powF (by unfold u precision; ipra_ring) (.eqRefl _)).eqTrans (pw_add two (two*t) t)
-  have budget : Γ ⊢[PRAAx] (N*num 4)*unit t ≐ (num 4*q)*unit u :=
-    (show Γ ⊢[PRAAx] (N*num 4)*unit t ≐ (num 4*q)*(unit (two*t)*unit t) by dsimp only [N]; ipra_ring).eqTrans
+  have htv : Γ ⊢[PRAAx] le t (t+s) := by ipra_le!
+  have tail := aligned_finite_tail (unit (two*(t+s))) t s (precision (t+s)) (precision (t+s))
+    m a b tpos tneg den R hp hb hab hd hR hRs
+    (GaussianExponentialReference.unit_monotone (mul_le_mul_left two htv)) (le_refl _)
+    (mul_le_mul_right (t+s) (le_succ_self two))
+  have refined := prefix_diagonal_error (q*unit (two*t)) (num 3*s) a tpos tneg den hp hb hd
+    (mul_le_mul_left (num 3) htv)
+  have units : Γ ⊢[PRAAx] unit (num 3*t) ≐ unit (two*t)*unit t :=
+    (congrAp2 powF (by ipra_ring : Γ ⊢[PRAAx] num 3*t ≐ two*t+t) (.eqRefl two)).eqTrans (pw_add two (two*t) t)
+  have rad : Γ ⊢[PRAAx] (q*unit (two*t))*num 4*unit t ≐ num 4*q*unit (num 3*t) :=
+    (by ipra_ring : Γ ⊢[PRAAx] (q*unit (two*t))*num 4*unit t ≐ num 4*q*(unit (two*t)*unit t)).eqTrans
       (congrMul (.eqRefl _) units.eqSymm)
-  have spend := le_of_eq_add (d := zero) (budget.eqSymm.eqTrans (add_zero _).eqSymm)
-  have final := distance_radius_mono _ _ _ _ _ _ (unit_positive u) (unit_positive t) spend fine
-  exact distance_triangle_same _ _ _ _ _ _ (unit_positive t) tail final
+  have final : Γ ⊢[PRAAx] distanceBounded
+      (finiteValue (q*unit (two*t)) (precision (t+s)) (precision (t+s)) m a b tpos tneg den)
+      (stageValue t m a b tpos tneg den) (num 4*q) (unit t) := by
+    ipra_radius_mono refined with [unit_positive t, rad]
+    exact root_precision_congr _ (precision (t+s)) m a b tpos tneg den
+      (by ipra_ring : Γ ⊢[PRAAx] num 3*t+num 3*s ≐ num 3*(t+s))
+  unfold errorConstant
+  ipra_metric_chain [tail, final]
 
 private def reserve (m R : PTm k) : PTm k := succ (blog (succ (R+errorConstant m R)))
 
@@ -159,17 +162,15 @@ private theorem cutoff_mul_bound (m t W : PTm k) (hp : Γ ⊢[PRAAx] Primes.prim
     (hW : Γ ⊢[PRAAx] le W (unit (two*t))) : Γ ⊢[PRAAx] le W (qchP m*unit (two*t)) := by
   have hq : Γ ⊢[PRAAx] le one (qchP m) :=
     le_congr (.eqRefl _) (prime_eq_succ_pred hp).eqSymm (Common.one_le_succ _)
-  exact le_trans hW (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (unit (two*t)) hq))
+  ipra_le! with [hW, mul_le_mul_right (unit (two*t)) hq]
 
-private theorem stage_double (t : PTm k) : Γ ⊢[PRAAx] le t (two*t) :=
-  le_congr (.eqRefl _) (by ipra_ring) (le_add_right t t)
+private theorem stage_double (t : PTm k) : Γ ⊢[PRAAx] le t (two*t) := by ipra_le!
 
 /-- The literal scheduled cutoff is at least the requested precision index. -/
 theorem cutoff_cofinal (s m R : PTm k) (hp : Γ ⊢[PRAAx] Primes.prime (qchP m)) : Γ ⊢[PRAAx]
-    le s (qchP m*unit (two*clock s m R)) := by
-  have h : Γ ⊢[PRAAx] le s (two*clock s m R) := le_trans (le_add_right _ _) (stage_double _)
-  exact cutoff_mul_bound m _ _ hp (le_trans (le_trans (le_succ_self _) (RationalClosure.succ_le_two_pow s))
-    (GaussianExponentialReference.unit_monotone h))
+    le s (qchP m*unit (two*clock s m R)) :=
+  cutoff_mul_bound m _ _ hp (le_trans (le_trans (le_succ_self _) (RationalClosure.succ_le_two_pow s))
+    (GaussianExponentialReference.unit_monotone (le_trans (le_add_right _ _) (stage_double _))))
 
 private theorem stage_congr (m a b tpos tneg den : PTm k) {t u : PTm k} (h : Γ ⊢[PRAAx] t ≐ u) :
     Γ ⊢[PRAAx] stageValue t m a b tpos tneg den ≐ stageValue u m a b tpos tneg den := by
@@ -180,26 +181,23 @@ private theorem stage_congr (m a b tpos tneg den : PTm k) {t u : PTm k} (h : Γ 
 theorem later_sample (s v m a b tpos tneg den R : PTm k) (h : Γ ⊢[PRAAx] source m a b tpos tneg den R)
     (hsv : Γ ⊢[PRAAx] le s v) : Γ ⊢[PRAAx]
     distanceBounded (sample v m a b tpos tneg den R) (sample s m a b tpos tneg den R) one (unit s) := by
+  unfold source at h
+  ipra_rcases h as ⟨hp, hb, hab, hd, hord⟩
   let t := clock s m R
-  let u := clock v m R
   let j := monus v s
   let r := reserve m R
   let C := errorConstant m R
-  have hp := h.andE₁
-  have hb := h.andE₂.andE₁
-  have hab := h.andE₂.andE₂.andE₁
-  have hd := h.andE₂.andE₂.andE₂.andE₁
-  have hR := ComplexPhaseVariation.coefficient_bound tpos tneg den R hd h.andE₂.andE₂.andE₂.andE₂
+  have hR := ComplexPhaseVariation.coefficient_bound tpos tneg den R hd hord
   have ample := reserve_bound (Γ := Γ) m R
-  have hr : Γ ⊢[PRAAx] le r t := le_add_left r s
-  have rCut := GaussianExponentialReference.unit_monotone (le_trans hr (stage_double t))
+  have rCut : Γ ⊢[PRAAx] _ := GaussianExponentialReference.unit_monotone (le_trans (le_add_left r s) (stage_double t))
   have hRs := cutoff_mul_bound m t R hp (le_trans (le_trans (le_add_right R C) ample) rCut)
-  have tEq : Γ ⊢[PRAAx] u ≐ t+j :=
-    (congrAdd (eq_add_of_le hsv) (.eqRefl r)).eqTrans (by dsimp only [t,clock]; ipra_ring)
+  have tEq : Γ ⊢[PRAAx] clock v m R ≐ t+j :=
+    (congrAdd (eq_add_of_le hsv) (.eqRefl r)).eqTrans (by
+      dsimp only [t, clock, r]
+      ipra_ring)
   have bound := distance_congr (stage_congr m a b tpos tneg den tEq.eqSymm) (.eqRefl _) (.eqRefl _) (.eqRefl _)
     (stage_later t j m a b tpos tneg den R hp hb hab hd hR hRs)
-  have hC : Γ ⊢[PRAAx] le C (unit r) := le_trans (le_add_left C R) ample
-  exact GaussianExponentialReference.dyadic_rescale hC (le_refl t) bound
+  exact GaussianExponentialReference.dyadic_rescale (le_trans (le_add_left C R) ample) (le_refl t) bound
 
 /-- Numerical parameters of the primitive-recursive name. -/
 def data (m a b tpos tneg den R : PTm k) : PTm k :=
@@ -227,16 +225,16 @@ theorem sample_at (s m a b tpos tneg den R : PTm k) : Γ ⊢[PRAAx]
       toPR_eq (Γ := Γ) (packed (var 0) (var 1) : PTm 2) ![s,x]
   have eu : Γ ⊢[PRAAx] fstT x ≐ u := fst_pair u v
   have ev : Γ ⊢[PRAAx] sndT x ≐ v := snd_pair u v
-  have mEq := (congrFst eu).eqTrans (fst_pair m (pairT a b))
   have ab := (congrSnd eu).eqTrans (snd_pair m (pairT a b))
   have tp := (congrFst ev).eqTrans (fst_pair (pairT tpos tneg) (pairT den R))
   have dn := (congrSnd ev).eqTrans (snd_pair (pairT tpos tneg) (pairT den R))
   refine run.eqTrans ?_
   unfold packed
   ipra_congr (sample (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) : PTm 8)
-    with [.eqRefl _,mEq,(congrFst ab).eqTrans (fst_pair a b),(congrSnd ab).eqTrans (snd_pair a b),
-      (congrFst tp).eqTrans (fst_pair tpos tneg),(congrSnd tp).eqTrans (snd_pair tpos tneg),
-      (congrFst dn).eqTrans (fst_pair den R),(congrSnd dn).eqTrans (snd_pair den R)]
+    with [.eqRefl _, (congrFst eu).eqTrans (fst_pair m (pairT a b)),
+      (congrFst ab).eqTrans (fst_pair a b), (congrSnd ab).eqTrans (snd_pair a b),
+      (congrFst tp).eqTrans (fst_pair tpos tneg), (congrSnd tp).eqTrans (snd_pair tpos tneg),
+      (congrFst dn).eqTrans (fst_pair den R), (congrSnd dn).eqTrans (snd_pair den R)]
 
 /-- The two independent observation precisions satisfy the object-theory Cauchy condition. -/
 theorem name_pointCN (m a b tpos tneg den R : PTm k) (h : Γ ⊢[PRAAx] source m a b tpos tneg den R) :
