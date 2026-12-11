@@ -54,7 +54,7 @@ private theorem negative_one_odd (b : PTm n) (hb : Γ ⊢[PRAAx] rem b two ≐ o
         ((GaussianRationalPowerAlgebra.qmul_commutative qone minusOne).eqTrans
           (GaussianReciprocalHorner.qmul_one_right minusOne (qnegative_canonical qone)))))
 
-private theorem negative_one_chord : Γ ⊢[PRAAx] lower (qsub (minusOne : PTm n) qone) one one := by
+theorem negative_one_chord : Γ ⊢[PRAAx] lower (qsub (minusOne : PTm n) qone) one one := by
   let a : PTm n := ComplexLogarithmRemainder.neg oneCode
   let c := scale two a
   have oneRep := ofGaussian_represents (Γ := Γ) (oneCode : PTm n) one (le_refl _)

@@ -1,3 +1,4 @@
+import IPRADerivations.Core.LogicTactics
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderLegendrePacket
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RetainedCharacterDigitProduct
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticOrthogonality
@@ -189,12 +190,11 @@ private theorem half_positive (d : PTm n) (hp : Γ ⊢[PRAAx] Primes.prime d)
 
 def negativeResidue (d : PTm n) : PTm n := LeanProofs.IPRA.Foundations.BoundedReflection.wit quadM d d
 
-/-- A negative digit is at an actual unit of the odd prime field. -/
-theorem negative_residue (d : PTm n) (hp : Γ ⊢[PRAAx] Primes.prime d)
+/-- The selected quadratic nonresidue is a unit with literal sign −1. -/
+theorem negative_residue_parts (d : PTm n) (hp : Γ ⊢[PRAAx] Primes.prime d)
     (ho : Γ ⊢[PRAAx] par d ≐ one) :
     let r := negativeResidue d
-    Γ ⊢[PRAAx] lt r d ⋏ (gcd r d ≐ one) ⋏
-      (rawDigit (legendreRaw d) (totientT d) r ≐ B d) := by
+    Γ ⊢[PRAAx] lt r d ⋏ (gcd r d ≐ one) ⋏ (P d r ≐ zero) ⋏ (M d r ≐ one) := by
   intro r
   have sumPos : Γ ⊢[PRAAx] le one (ap2 (sumF quadM) d d) := le_congr (.eqRefl _) (quad_orth_neg hp ho).eqSymm (half_positive d hp ho)
   have hsum : Γ ⊢[PRAAx] neg (ap2 (sumF quadM) d d ≐ zero) :=
@@ -210,6 +210,16 @@ theorem negative_residue (d : PTm n) (hp : Γ ⊢[PRAAx] Primes.prime d)
   have unit : Γ ⊢[PRAAx] gcd r d ≐ one :=
     Common.eq_of_eqb ((qc_quad_split r d).eqSymm.eqTrans
       ((congrAdd hp0 hm).eqTrans (zero_add one)))
+  exact .andI hr (.andI unit (.andI hp0 hm))
+
+/-- A negative digit is at an actual unit of the odd prime field. -/
+theorem negative_residue (d : PTm n) (hp : Γ ⊢[PRAAx] Primes.prime d)
+    (ho : Γ ⊢[PRAAx] par d ≐ one) :
+    let r := negativeResidue d
+    Γ ⊢[PRAAx] lt r d ⋏ (gcd r d ≐ one) ⋏
+      (rawDigit (legendreRaw d) (totientT d) r ≐ B d) := by
+  intro r
+  ipra_rcases negative_residue_parts d hp ho as ⟨hr, unit, hp0, hm⟩
   exact .andI hr (.andI unit ((raw_digit_at d r (Common.pos_of_two_le (prime_two hp)) hr).eqTrans
     ((digit_congr d r zero one hp0 hm).eqTrans (by ipra_ring))))
 
