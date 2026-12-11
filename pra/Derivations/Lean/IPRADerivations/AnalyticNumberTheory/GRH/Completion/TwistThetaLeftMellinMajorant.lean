@@ -75,6 +75,41 @@ private theorem square_margin (R S H : PTm n)
   exact comparison_of_cleared _ _ _ _ _ _ hTT hTT left right
     (le_congr (mul_comm _ _) (.eqRefl _) (mul_le_mul_right (T*T) (le_trans sq expand)))
 
+/-- Convert a paid squared-norm excess into the literal detector majorant.
+The lower-root readback and its two dyadic units are uniform in the input. -/
+theorem majorized_of_squared_bound (q v a b H : PTm n)
+    (ha : Γ ⊢[PRAAx] le one a) (hH : Γ ⊢[PRAAx] le one H)
+    (paid : Γ ⊢[PRAAx] rationalLE (qnormSq q) (add (weightedNorm v b a) (fraction one (H*H)))) :
+    Γ ⊢[PRAAx] majorized q (add (lower v b a H) (fraction two H)) := by
+  let w := weightedNorm v b a
+  let l := lower v b a H
+  let r := upper v b a H
+  let U := rawDen v
+  let G := a*(U*U)
+  let R := RationalSquareRootBounds.root (b*normSq (rawGaussian v)) G H
+  let S := RationalSquareRootBounds.denominator G H
+  let majorant := add l (fraction two H)
+  have hU : Γ ⊢[PRAAx] le one U := raw_den_positive v
+  have hG : Γ ⊢[PRAAx] le one G := by ipra_pos with [ha, hU] using [G]
+  have hS := positive_product G H hG hH
+  have hHS : Γ ⊢[PRAAx] le H S := le_congr (one_mul _ ) (.eqRefl _) (mul_le_mul_right H hG)
+  have strict : Γ ⊢[PRAAx] neg (rationalLE (square r) w) :=
+    (TwistThetaMarkedEnvelope.bracket v b a H ha hH).andE₂.andE₂.andE₁
+  have genuine : Γ ⊢[PRAAx] rationalLE w (square r) := by
+    ipra_cases RationalArgmin.total w (square r) as [bound, impossible] with [strict]
+    · exact bound
+    · exact .botE _ (strict.impE impossible)
+  have lifted := add_monotone _ _ _ _ genuine (RationalArgmin.reflexive (fraction one (H*H)))
+  have last : Γ ⊢[PRAAx] rationalLE (add (square r) (fraction one (H*H))) (square majorant) :=
+    square_margin R S H hS hH hHS
+  have sq : Γ ⊢[PRAAx] rationalLE (qnormSq q) (square majorant) :=
+    RationalArgmin.transitive paid (RationalArgmin.transitive lifted last)
+  have rep : Γ ⊢[PRAAx] represents majorant (ZT.ofNat (R*H+two*S)) (S*H) :=
+    padded_representation R S H hS hH
+  have hDen := positive_product S H hS hH
+  have bounded := bound_from_normLE _ _ _ _ hDen rep (.andI (scalar_nonnegative _ _ _ hDen rep) sq)
+  exact from_representation _ _ _ _ hDen (nonnegative_of_representation _ _ _ hDen rep) rep bounded
+
 /-- The clock condition pays the squared-norm error with (1/H)^2.
 The remaining (1/H) is the detector's own square-root rounding width. -/
 theorem original_cell_majorized (v p z B a b A D H : PTm n)
@@ -87,42 +122,15 @@ theorem original_cell_majorized (v p z B a b A D H : PTm n)
     let u := ap2 powerF (squarePrecision powerF p x) x
     Γ ⊢[PRAAx] majorized (qmul u v) (add (lower v b a H) (fraction two H)) := by
   intro x u
-  let w := weightedNorm v b a
-  let l := lower v b a H
-  let r := upper v b a H
-  let U := rawDen v
-  let G := a*(U*U)
-  let R := RationalSquareRootBounds.root (b*normSq (rawGaussian v)) G H
-  let S := RationalSquareRootBounds.denominator G H
-  let majorant := add l (fraction two H)
-  have hU : Γ ⊢[PRAAx] le one U := raw_den_positive v
-  have ha := hs.andE₂.andE₁
-  have hG : Γ ⊢[PRAAx] le one G := by ipra_pos with [ha, hU] using [G]
-  have hS := positive_product G H hG hH
-  have hHS : Γ ⊢[PRAAx] le H S := le_congr (one_mul _ ) (.eqRefl _) (mul_le_mul_right H hG)
-  have strict : Γ ⊢[PRAAx] neg (rationalLE (square r) w) :=
-    (TwistThetaMarkedEnvelope.bracket v b a H ha hH).andE₂.andE₂.andE₁
-  have genuine : Γ ⊢[PRAAx] rationalLE w (square r) := by
-    ipra_cases RationalArgmin.total w (square r) as [bound, impossible] with [strict]
-    · exact bound
-    · exact .botE _ (strict.impE impossible)
   have errorDen := positive_product _ _ (positive_product D D hD hD) (unit_positive p)
   have hHH := positive_product H H hH hH
-  have error : Γ ⊢[PRAAx] rationalLE (fraction (two*(A*A)) ((D*D)*unit p)) (fraction one (H*H)) :=
-    GaussianEuclideanDistanceName.fraction_order _ _ _ _ errorDen hHH
-      (le_congr (mul_comm _ _) (one_mul _).eqSymm paid)
+  have error := GaussianEuclideanDistanceName.fraction_order _ _ _ _ errorDen hHH
+    (le_congr (mul_comm _ _) (one_mul _).eqSymm paid)
   have old := TwistThetaLeftMellinCellNorm.original_cell_squared_bound v p z B a b A D hs half hD cap
-  have lifted := add_monotone _ _ _ _ genuine error
-  have last : Γ ⊢[PRAAx] rationalLE (add (square r) (fraction one (H*H))) (square majorant) :=
-    square_margin R S H hS hH hHS
-  have sq : Γ ⊢[PRAAx] rationalLE (qnormSq (qmul u v)) (square majorant) :=
-    RationalArgmin.transitive old (RationalArgmin.transitive lifted last)
-  have rep : Γ ⊢[PRAAx] represents majorant (ZT.ofNat (R*H+two*S)) (S*H) :=
-    padded_representation R S H hS hH
-  have hDen := positive_product S H hS hH
-  have bounded := bound_from_normLE _ _ _ _ hDen rep (.andI (scalar_nonnegative _ _ _ hDen rep) sq)
-  exact from_representation _ _ _ _ hDen (nonnegative_of_representation _ _ _ hDen rep) rep bounded
+  exact majorized_of_squared_bound (qmul u v) v a b H hs.andE₂.andE₁ hH
+    (RationalArgmin.transitive old (add_monotone _ _ _ _ (RationalArgmin.reflexive _) error))
 
+#print axioms majorized_of_squared_bound
 #print axioms original_cell_majorized
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaLeftMellinMajorant

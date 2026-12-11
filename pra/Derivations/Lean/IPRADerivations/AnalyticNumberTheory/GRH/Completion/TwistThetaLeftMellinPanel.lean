@@ -112,6 +112,25 @@ private theorem mesh_slack (V R H : PTm n)
   exact combine.eqTrans ((fraction_congr (by ipra_ring) (by ipra_ring)).eqTrans
     (fraction_rescale two (V*H) R (positive_product _ _ hV hH) hR))
 
+/-- Scaling and summing the actual complex detector panel preserves the
+row majorant and the paid nearest-root rounding term. -/
+theorem majorized_of_cells (f : PTm 2) (N prime U V R j p x z H T w B : PTm n)
+    (hV : Γ ⊢[PRAAx] le one V) (hR : Γ ⊢[PRAAx] le one R) (hH : Γ ⊢[PRAAx] le one H)
+    (each : Γ ⊢[PRAAx] termsMajorized (panelBody f) (addedBody (fineBody f) constantBody) R
+      (panelData N prime U V R j p x z H T w B) (pairT (refinementData N prime U V R j p x z H) (fraction two H))) :
+    Γ ⊢[PRAAx] majorized (panelIntegral f N prime U V R j p x z H T w B)
+      (add (refinedPanel f N prime U V R j p x z H) (fraction two (V*H))) := by
+  let d := refinementData N prime U V R j p x z H
+  let ε := fraction two H
+  let scale := fraction one (V*R)
+  have scaleMajorant := fraction_majorized _ _ _ (positive_product _ _ hV hR)
+    (radius_bounded one (V*R) (positive_product _ _ hV hR))
+  have total := majorized_multiply _ _ _ _ scaleMajorant (sum_majorized _ _ _ _ _ each)
+  have read := (multiply_congr (.eqRefl scale) (sum_additive (fineBody f) constantBody R d ε)).eqTrans
+    ((multiply_add scale (RationalFiniteSum.sum (fineBody f) R d) (RationalFiniteSum.sum constantBody R ε)).eqTrans
+      (add_congr (.eqRefl _) (mesh_slack V R H hV hR hH)))
+  exact majorized_congr (.eqRefl _) read total
+
 /-- Complex norm is bounded by the actual refined panel score plus
 2/(T*K*H), independently of the number of subpanels. -/
 theorem original_panel_majorized (f : PTm 2) (N prime K T panel R j p x z H w B : PTm n)
@@ -128,7 +147,6 @@ theorem original_panel_majorized (f : PTm 2) (N prime K T panel R j p x z H w B 
   let s := panelData N prime U V R j p x z H T w B
   let ε := fraction two H
   let S := addedBody (fineBody f) constantBody
-  let scale := fraction one (V*R)
   have hV : Γ ⊢[PRAAx] le one V := positive_product _ _ hT hK
   have each : Γ ⊢[PRAAx] termsMajorized (panelBody f) S R s (pairT d ε) := by
     unfold termsMajorized
@@ -146,13 +164,7 @@ theorem original_panel_majorized (f : PTm 2) (N prime K T panel R j p x z H w B 
         (by rw [term_constant]; exact .eqRefl e))
     exact majorized_congr (panel_cell_at f (var 0) (sh N) (sh prime) u v (sh R)
       (sh j) (sh p) (sh x) (sh z) (sh H) (sh T) (sh w) (sh B)).eqSymm scalar.eqSymm sample
-  have scaleMajorant := fraction_majorized _ _ _ (positive_product _ _ hV hR)
-    (radius_bounded one (V*R) (positive_product _ _ hV hR))
-  have total := majorized_multiply _ _ _ _ scaleMajorant (sum_majorized _ _ _ _ _ each)
-  have read := (multiply_congr (.eqRefl scale) (sum_additive (fineBody f) constantBody R d ε)).eqTrans
-    ((multiply_add scale (RationalFiniteSum.sum (fineBody f) R d) (RationalFiniteSum.sum constantBody R ε)).eqTrans
-      (add_congr (.eqRefl _) (mesh_slack V R H hV hR hH)))
-  exact majorized_congr (.eqRefl _) read total
+  exact majorized_of_cells f N prime U V R j p x z H T w B hV hR hH each
 
 #print axioms original_panel_majorized
 
