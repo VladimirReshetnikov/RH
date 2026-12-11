@@ -50,19 +50,19 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.BridgeGuardsPowerCap
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit_positive)
 open GaussianEulerIntegrandName (coefficient powerF powerData powerExponentF powerExponentData powerRadius
   powerClock power_exponent_at power_input)
 open GaussianEulerExponentCompactBounds (source)
 open GaussianGammaEulerHeadShift (shifted)
 open GaussianRationalHorner (ofGaussian)
 open GaussianRationalMetric (bounded)
-open GaussianRationalReciprocal (bound_congr bounded_product_one)
+open GaussianRationalReciprocal (bounded_product_one)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeDen nodeNum meshScale)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open ClosedFormsBarrierSum (start start_node)
 open ClosedFormsBarrierWindow (capAt powerCap)
-open ClosedFormsLogSum (logGuards logGuardAt)
+open ClosedFormsLogSum (logGuards)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -84,22 +84,21 @@ ipra_subst powerCapBound [subst_exponentCap,pw,subst_ap2,PTm.subst_num]
 /-- `coefficient(z/B + 1) = z/B` (restated: private in `PrimeRemainderMellinPowerSum`). -/
 theorem shifted_coefficient (z B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] coefficient (shifted z B) B ≐ ofGaussian z B :=
-  (GaussianEulerIntegrationByPartsParameterShift.shifted_coefficient z B hB).eqTrans
-    (by ipra_gauss_eq with [hB])
+  (GaussianEulerIntegrationByPartsParameterShift.shifted_coefficient z B hB).eqTrans (by ipra_gauss_eq with [hB])
 
 /-- `|z/B| ≤ R` from `|z| ≤ R·B`. -/
 theorem coefficient_bound (z R B : PTm n) (hz : Γ ⊢[PRAAx] source z R B one) :
-    Γ ⊢[PRAAx] bounded (coefficient (shifted z B) B) R one :=
-  bound_congr (shifted_coefficient z B hz.andE₁).eqSymm (.eqRefl _) (.eqRefl _)
-    (GaussianGammaEulerHead.fraction_disk z R B hz.andE₁ hz.andE₂.andE₂)
+    Γ ⊢[PRAAx] bounded (coefficient (shifted z B) B) R one := by
+  ipra_bound_congr (GaussianGammaEulerHead.fraction_disk z R B hz.andE₁ hz.andE₂.andE₂)
+    with [(shifted_coefficient z B hz.andE₁).eqSymm]
 
 /-- Every sample of the exponent name `c·L(a/b)` has modulus at most `R·Λ(T)`. -/
 theorem exponent_sample_bound (p z R B a b T : PTm n) (hz : Γ ⊢[PRAAx] source z R B one)
     (hd : Γ ⊢[PRAAx] GaussianCompactLogarithmBounds.domain a b one T) :
-    Γ ⊢[PRAAx] bounded (ap2 powerExponentF p (powerExponentData (shifted z B) B a b)) (R*logCap T) one :=
-  bound_congr (power_exponent_at p (shifted z B) B a b).eqSymm (.eqRefl _) (.eqRefl _)
-    (bounded_product_one (coefficient_bound z R B hz)
+    Γ ⊢[PRAAx] bounded (ap2 powerExponentF p (powerExponentData (shifted z B) B a b)) (R*logCap T) one := by
+  ipra_bound_congr (bounded_product_one (coefficient_bound z R B hz)
       (GaussianCompactLogarithmBounds.sample_bound (powerClock p (shifted z B) B a b) a b one T (le_refl one) hd))
+    with [(power_exponent_at p (shifted z B) B a b).eqSymm]
 
 /-- The computed disk of the exponent name: `U(E) ≤ 2·R·Λ(T) + 2`. -/
 theorem exponent_radius_le (z R B a b T : PTm n) (hz : Γ ⊢[PRAAx] source z R B one)
@@ -136,8 +135,7 @@ theorem node_cap (g : Grid) (z B : PTm 1) (R T i x : PTm n)
 
 /-- A node of the window `i < N` is at most the right end `a₀ + N`. -/
 theorem node_le_end (g : Grid) (N i x : PTm n) (hi : Γ ⊢[PRAAx] lt i N) :
-    Γ ⊢[PRAAx] le (nodeNum g i x) (start g x+N) :=
-  le_congr (start_node g i x) (.eqRefl _) (add_le_add_left (start g x) (le_of_lt hi))
+    Γ ⊢[PRAAx] le (nodeNum g i x) (start g x+N) := by ipra_le! with [start_node g i x, hi]
 
 /-- **The cap over the window**: `powerCap g z B N x (powerCapBound R T)`. -/
 theorem window_power_cap (g : Grid) (z B : PTm 1) (R T N x : PTm n)

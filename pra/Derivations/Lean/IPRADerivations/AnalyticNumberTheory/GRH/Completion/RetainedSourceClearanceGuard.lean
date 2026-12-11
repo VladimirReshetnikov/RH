@@ -45,11 +45,7 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open CountedDiskPrincipalTaylorChart (vertexCenter)
 open CountedDiskRetainedTaylorChart (chartPoint)
-open GaussianRationalHorner (canonical)
-open GaussianRationalLowerBounds (lower)
-open GaussianRationalMetric (bounded distanceBounded qsub)
 open GeneratedExponentTables (count)
-open GeneratedVertexNormSamples (values)
 open RetainedCountedMarginBoundary (subst_vertexCenter subst_packet)
 open RetainedCountedMarginGoal (separated)
 open RetainedCountedMarginReference (selectedRoots selected_root_radii)
@@ -101,8 +97,7 @@ theorem separated_of_root_floor (q b J t S H j w B : PTm n)
       (length (selectedRoots q b J t (vertexCenter J S H j))) w B := by
   unfold separated
   ipra_enter [hk] with [hq, hb, ht, hS, hH, hj]
-    using [GeneratedExponentTables.subst_count, subst_vertexCenter, subst_selectedRoots, subst_length,
-      subst_lt, subst_le, PTm.subst_add, PTm.subst_mul, PTm.subst_num, PTm.subst_succ, PTm.subst_zero, one, two]
+    using [GeneratedExponentTables.subst_count, subst_vertexCenter, subst_selectedRoots, subst_length, one, two]
   have hroot := (selected_root_radii (Γ := Γ) q b J t (vertexCenter J S H j)).allOpen.wk.impE Prf.hyp0
   have hfl := hfloor.allOpen.wk.impE Prf.hyp0
   simp only [Syn.shift, subst_length, subst_selectedRoots, subst_vertexCenter] at hroot hfl

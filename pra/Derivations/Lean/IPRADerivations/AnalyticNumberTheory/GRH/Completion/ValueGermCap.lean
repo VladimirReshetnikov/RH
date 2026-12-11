@@ -59,14 +59,13 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.Foundations.DyadicGain (amplitude_absorb)
-open GaussianCoefficientNameBounds (unit bounded_radius_mono)
+open GaussianCoefficientNameBounds (unit)
 open GaussianDominantPairAlgebra (radiusPoint)
-open GaussianRationalHorner (evaluate positive_product qmul)
+open GaussianRationalHorner (evaluate qmul)
 open GaussianRationalLowerBounds (lower)
 open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (reciprocal)
 open FinitePolePilotChain (diskCap disk_cap_at subst_diskCap)
-open LargeValueChain (logDeriv)
 open LargeValueSearch (largeIndex)
 open LargeValueStep (lower_weaken)
 open LogDerivGermPoint (germTable)
@@ -83,12 +82,11 @@ theorem cap_shrink (P R S R' S' M D : PTm n) (hS : Γ ⊢[PRAAx] le one S)
     (cap : Γ ⊢[PRAAx] diskCap P R' S' M D) : Γ ⊢[PRAAx] diskCap P R S M D := by
   unfold diskCap
   ipra_enter [hw] with [hS,hS',fit,cap] using [subst_diskCap]
-  exact disk_cap_at _ _ _ _ _ _ cap (bounded_radius_mono _ _ _ _ _ hS hS' fit hw)
+  exact disk_cap_at _ _ _ _ _ (var 0) cap (by ipra_radius_mono hw with [hS, hS', fit])
 
 /-- `R/S ≤ 2R/1` for `S ≥ 1`. -/
 theorem radius_fit (R S : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
-    Γ ⊢[PRAAx] le (R*one) ((two*R)*S) := by
-  ipra_le! with [mul_le_mul_right R (positive_product two S Common.one_le_two hS)]
+    Γ ⊢[PRAAx] le (R*one) ((two*R)*S) := by ipra_le! with [mul_le_mul_right R hS]
 
 /-- `Rp/(S(p+1)) ≤ R/S`. -/
 theorem point_fit (R S p : PTm n) : Γ ⊢[PRAAx] le ((R*p)*S) (R*(S*succ p)) := by ipra_le!
@@ -97,8 +95,7 @@ theorem point_fit (R S p : PTm n) : Γ ⊢[PRAAx] le ((R*p)*S) (R*(S*succ p)) :=
 def germPrecision (M v c N : PTm n) : PTm n := M*(v*pw (succ (succ c)) N)
 
 /-- `X ≤ 2^(X+1)`. -/
-theorem precision_pays (X : PTm n) : Γ ⊢[PRAAx] le X (unit (succ X)) :=
-  le_trans (le_succ_self X) (amplitude_absorb (succ X))
+theorem precision_pays (X : PTm n) : Γ ⊢[PRAAx] le X (unit (succ X)) := le_trans (le_succ_self X) (amplitude_absorb (succ X))
 
 /-- **The large germ at the found point.** See the module documentation. -/
 theorem large_germ_of_cap (table deg R S thr z0 h : PTm 1) (M p a b c u v N e f r s A x : PTm n)
@@ -138,20 +135,15 @@ theorem large_germ_of_cap (table deg R S thr z0 h : PTm 1) (M p a b c u v N e f 
             (segPoint (inst1 z0 x) (inst1 h x)
               (largeIndex (capTable table deg R S) thr (segment z0 h) N x)))
             (inst1 R x*p) (inst1 S x*succ p))) := by
-  have res := large_log_deriv_of_cap table deg R S thr z0 h M p a b c u v N e f r s x hP hR hS
+  ipra_rcases large_log_deriv_of_cap table deg R S thr z0 h M p a b c u v N e f r s x hP hR hS
     (cap_shrink _ _ _ _ _ _ _ hS (le_refl one) (radius_fit _ _ hS) cap)
-    hu hv hc hb hf hs hρ inside0 insideN hh start small gap slopePay remainderPay
-  have slope := disk_slope _ _ _ _ M _ hP hd hR hS cap
-    (bounded_radius_mono _ _ _ _ _ (positive_product _ _ hS (Common.one_le_succ p)) hS
-      (point_fit _ _ _) res.andE₂.andE₂.andE₂)
-  exact .andI res.andE₁ (.andI
-    (germ_large_at _ _ (germPrecision M v c N) _ (u*pw c N) (v*pw (succ (succ c)) N)
-      M A hP hd (positive_product _ _ hu (pw_one_le hc N))
-      (positive_product _ _ hv (pw_one_le (Common.one_le_succ (succ c)) N))
-      res.andE₂.andE₁ slope
-      (lower_weaken _ (A+one) one _ _ (le_refl one) (positive_product _ _ hR (le_refl one))
-        thrPay res.andE₂.andE₂.andE₁)
-      (precision_pays _))
-    (.andI res.andE₂.andE₁ res.andE₂.andE₂.andE₂))
+    hu hv hc hb hf hs hρ inside0 insideN hh start small gap slopePay remainderPay as ⟨hk, hval, hld, hw⟩
+  let w := qmul (radiusPoint (inst1 R x) (inst1 S x))
+    (segPoint (inst1 z0 x) (inst1 h x) (largeIndex (capTable table deg R S) thr (segment z0 h) N x))
+  have slope := disk_slope _ _ _ _ M w hP hd hR hS cap (by ipra_radius_mono hw with [hS])
+  exact .andI hk (.andI (germ_large_at _ _ (germPrecision M v c N) w (u*pw c N) (v*pw (succ (succ c)) N) M A hP hd
+    (by ipra_pos [hu, hc]) (by ipra_pos [hv]) hval slope
+    (lower_weaken _ (A+one) one _ (inst1 R x*one) (le_refl one) (by ipra_pos [hR]) thrPay hld)
+    (precision_pays _)) (.andI hval hw))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.ValueGermCap

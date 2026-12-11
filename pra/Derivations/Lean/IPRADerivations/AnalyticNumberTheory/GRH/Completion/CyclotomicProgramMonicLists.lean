@@ -36,16 +36,15 @@ open LeanProofs.IPRA.Analysis
 open RationalSupMetric (denominatorOf)
 open GaussianPolynomialMonicCompanion (rowShape)
 open GaussianRationalMonicReduction (singleton singleton_lookup singleton_length)
-open RationalGaussianEmbedding (scalarZero scalarOne)
 open RationalPolynomialProductGaussianEmbedding (product product_length)
 open CyclotomicRowsIntegerScalars
 open CyclotomicRowsIntegerCompanion (integerRows integerEntriesSyntax)
-open CyclotomicProgramBinomialRows (binomialValue binomial_value_congr)
-open CyclotomicProgramCofactor (cofactorProgram cofactorValue program_entry)
+open CyclotomicProgramBinomialRows (binomialValue)
+open CyclotomicProgramCofactor (cofactorProgram program_entry)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode
   subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr subst_length)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -65,8 +64,7 @@ theorem good_congr {C D : PTm n} (h : Γ ⊢[PRAAx] C ≐ D) (hC : Γ ⊢[PRAAx]
   ipra_eqSubst (goodList (var 0) : Fm PTm (n+1)) using h, hC
 
 theorem good_positive {C : PTm n} (hC : Γ ⊢[PRAAx] goodList C) :
-    Γ ⊢[PRAAx] length C ≐ succ (pred (length C)) :=
-  Common.pos_of_one_le hC.andE₁
+    Γ ⊢[PRAAx] length C ≐ succ (pred (length C)) := Common.pos_of_one_le hC.andE₁
 
 /-- A list of length `L ≥ 1` whose first `L` entries are integers is good. -/
 theorem good_of_entries {C L : PTm n} (hL : Γ ⊢[PRAAx] length C ≐ succ L)
@@ -82,8 +80,7 @@ def tailRows (C : PTm n) : PTm n := sequence tailBody (pred (length C)) C
 
 ipra_subst tailRows
 
-theorem tail_rows_length (C : PTm n) : Γ ⊢[PRAAx] length (tailRows C) ≐ pred (length C) :=
-  sequence_length _ _ _
+theorem tail_rows_length (C : PTm n) : Γ ⊢[PRAAx] length (tailRows C) ≐ pred (length C) := sequence_length _ _ _
 
 theorem tail_row_lookup (C r : PTm n) (hr : Γ ⊢[PRAAx] lt r (pred (length C))) :
     Γ ⊢[PRAAx] entry (tailRows C) r ≐ singleton (entry C (succ r)) := by
@@ -100,10 +97,9 @@ theorem tail_entry_integer (C r s : PTm n) (hC : Γ ⊢[PRAAx] goodList C)
     (hr : Γ ⊢[PRAAx] lt r (pred (length C))) (hs : Γ ⊢[PRAAx] lt s (succ zero)) :
     Γ ⊢[PRAAx] denominatorOf (entry (entry (tailRows C) r) s) ≐ one := by
   have s0 := le_antisymm ((succ_monus_succ _ _).eqSymm.eqTrans hs) (zero_le _)
-  have inside : Γ ⊢[PRAAx] lt (succ r) (length C) :=
-    lt_congr (.eqRefl _) (good_positive hC).eqSymm ((succ_monus_succ _ _).eqTrans hr)
-  exact (denominator_congr ((entry_congr (tail_row_lookup C r hr) s0).eqTrans (singleton_lookup _))).eqTrans
-    (integer_entry_at _ _ _ hC.andE₂ inside)
+  have inside : Γ ⊢[PRAAx] lt (succ r) (length C) := by ipra_le! with [good_positive hC, hr]
+  ipra_rw [tail_row_lookup C r hr, s0, singleton_lookup _]
+  exact integer_entry_at _ _ _ hC.andE₂ inside
 
 theorem tail_rows_integer (C : PTm n) (hC : Γ ⊢[PRAAx] goodList C) :
     Γ ⊢[PRAAx] integerRows (tailRows C) (pred (length C)) zero := by
@@ -137,8 +133,8 @@ theorem binomial_full_good (k : PTm n) : Γ ⊢[PRAAx] goodList (binomialFull k)
 
 theorem product_entry_integer (A B k : PTm n) (hA : Γ ⊢[PRAAx] goodList A) (hB : Γ ⊢[PRAAx] goodList B)
     (hk : Γ ⊢[PRAAx] lt k (length (product A B (pred (length A)) (pred (length B))))) :
-    Γ ⊢[PRAAx] denominatorOf (entry (product A B (pred (length A)) (pred (length B))) k) ≐ one := by
-  exact product_integer A B _ _ k (entries_congr (.eqRefl A) (good_positive hA) hA.andE₂)
+    Γ ⊢[PRAAx] denominatorOf (entry (product A B (pred (length A)) (pred (length B))) k) ≐ one :=
+  product_integer A B _ _ k (entries_congr (.eqRefl A) (good_positive hA) hA.andE₂)
     (entries_congr (.eqRefl B) (good_positive hB) hB.andE₂)
     ((succ_monus_succ _ _).eqSymm.eqTrans (lt_congr (.eqRefl _) (product_length _ _ _ _) hk))
 
@@ -168,20 +164,16 @@ ipra_subst strip
 
 theorem kept_index_range (D k i : PTm n) :
     Γ ⊢[PRAAx] lt (keptIndex D k i) (succ (succ (succ k))) := by
-  refine .orE (lt_or_le (succ (succ k)) (i+succ D)) ?_ ?_
-  · exact lt_congr (RationalArithmetic.select_one _ _ _ (Totatives.sg_lt Prf.hyp0)).eqSymm (.eqRefl _)
-      (le_refl _)
-  · exact lt_congr (RationalArithmetic.select_zero _ _ _ (Totatives.sg_le Prf.hyp0)).eqSymm (.eqRefl _)
-      ((succ_monus_succ _ _).eqTrans Prf.hyp0)
+  ipra_rcases lt_or_le (succ (succ k)) (i+succ D) as hlt | hle
+  · exact lt_congr (RationalArithmetic.select_one _ _ _ (Totatives.sg_lt hlt)).eqSymm (.eqRefl _) (le_refl _)
+  · exact lt_congr (RationalArithmetic.select_zero _ _ _ (Totatives.sg_le hle)).eqSymm (.eqRefl _) (by ipra_le! with [hle])
 
 theorem strip_lookup (Q D k i : PTm n) (hi : Γ ⊢[PRAAx] lt i (succ (monus (succ k) D))) :
     Γ ⊢[PRAAx] entry (strip Q D k) i ≐ entry (entry Q (keptIndex D k i)) zero := by
   refine (sequence_decode stripBody hi).eqTrans ?_
   simp only [stripBody, inst2, subst_entry, subst_keptIndex, subst_fstT, subst_sndT, Syn.subst_var,
     PTm.subst_zero, Matrix.cons_val_zero, Matrix.cons_val_one]
-  ipra_congr (entry (entry (var 0) (keptIndex (var 1) (var 2) (var 3))) zero : PTm 4)
-    with [fst_pair Q (pairT D k), (congrFst (snd_pair Q (pairT D k))).eqTrans (fst_pair D k),
-      (congrSnd (snd_pair Q (pairT D k))).eqTrans (snd_pair D k), Prf.eqRefl i]
+  ipra_rw [fst_pair Q (pairT D k), snd_pair Q (pairT D k), fst_pair D k, snd_pair D k]
 
 /-! ### One division step -/
 
@@ -219,6 +211,6 @@ theorem cyclotomic_step_good (P k : PTm n) (hP : Γ ⊢[PRAAx] goodList P) :
       ((Common.congrSg h0).eqTrans Signum.sg_zero)).eqSymm (binomial_full_good k)
   · exact good_congr (RationalArithmetic.select_one _ _ _
       ((Common.congrSg hs).eqTrans (Signum.sg_succ _))).eqSymm
-      (strip_good P k hP (lt_congr (.eqRefl _) hs.eqSymm (zero_lt_succ _)))
+      (strip_good P k hP (by ipra_le! with [hs]))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CyclotomicProgramMonicLists

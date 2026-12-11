@@ -49,9 +49,7 @@ open_ipra exports
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.BackwardDemand (horizon)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open GaussianCoefficientNameBounds (unit_positive bounded_radius_mono)
 open GaussianPositiveRealArithmetic (positiveTerms subst_positiveTerms)
-open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalFiniteSum (sum_index_congr)
 open GaussianRationalHorner (evaluate)
 open GaussianRationalLowerBounds (lower)
@@ -120,9 +118,8 @@ def germStageBody (W Q Dg Aw Aq : PTm 3) (D : PR 3) (t k x : PTm n) : Fm PTm n :
   le (stepDemand (inst3 Aw t p x+inst3 Aq t p x) (inst3 Dg t p x) k) p
 
 private theorem chart_length (phases w a : PTm 2) (Nw Dg : PTm 1) (t p X : PTm n) :
-    Γ ⊢[PRAAx] length (inst3 (windowChart phases w a Nw Dg) t p X) ≐ succ (inst3 (onDatum Dg) t p X) := by
-  rw [window_chart_at,on_datum]
-  exact dilated_length _ _ _
+    Γ ⊢[PRAAx] length (inst3 (windowChart phases w a Nw Dg) t p X) ≐ succ (inst3 (onDatum Dg) t p X) :=
+  (on_datum Dg t p X).symm ▸ (window_chart_at phases w a Nw Dg t p X).symm ▸ dilated_length _ _ _
 
 /-- One stage: the germ inputs and the data of the final quadrature give the full stage inputs. -/
 theorem stage_body_of (phases w a : PTm 2) (Nw Dg Aw : PTm 1) (Q Aq : PTm 3) (D : PR 3) (t k X C B P : PTm n)
@@ -136,10 +133,8 @@ theorem stage_body_of (phases w a : PTm 2) (Nw Dg Aw : PTm 1) (Q Aq : PTm 3) (D 
     (hc : Γ ⊢[PRAAx] phaseBounds phases (inst1 Nw X) (pairT t X))
     (body : Γ ⊢[PRAAx] germStageBody (windowChart phases w a Nw Dg) Q (onDatum Dg) (onDatum Aw) Aq D t k X) :
     Γ ⊢[PRAAx] pairStageBody (windowChart phases w a Nw Dg) Q (onDatum Dg) (onDatum Aw) Aq D t k X := by
-  have cap : Γ ⊢[PRAAx] diskCap (inst3 (windowChart phases w a Nw Dg) t (ap3 D t k X) X) (num 3) (num 4)
-      (inst3 (onDatum Aw) t (ap3 D t k X) X) one := by
-    rw [window_chart_at,on_datum]
-    exact window_chart_cap phases w a _ _ t X C B P _ hw ha hC hcan germ rows hP hc hA
+  have cap := (on_datum Aw t (ap3 D t k X) X).symm ▸ (window_chart_at phases w a Nw Dg t (ap3 D t k X) X).symm ▸
+    window_chart_cap phases w a _ _ t X C B P _ hw ha hC hcan germ rows hP hc hA
   exact .andI (chart_length phases w a Nw Dg t (ap3 D t k X) X) (.andI body.andE₁
     (.andI (chart_length phases w a Nw Dg (succ t) k X) (.andI body.andE₂.andE₁
       (.andI cap (.andI body.andE₂.andE₂.andE₁ (.andI body.andE₂.andE₂.andE₂.andE₁
@@ -201,16 +196,19 @@ theorem germ_test_of_chain (phases w a : PTm 2) (Nw Dg Aw Tp : PTm 1) (Q Aq : PT
   have hc : Γ ⊢[PRAAx] phaseBounds phases (inst1 Nw X) (pairT T X) := by
     simpa only [subst_phaseBounds,subst_inst1,subst_pairT,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using
       phasesBound.allE T
-  refine .andI big (distance_congr ?_ (.eqRefl _) (.eqRefl _) (.eqRefl _)
-    (bounded_radius_mono _ _ _ _ _ (unit_positive _) (le_refl one) (mul_le_mul_left one (unit_positive _))
-      (chain_exit W Q (onDatum Dg) (onDatum Aw) Aq D T K X zero exitTurn exitShift
-        (chart_inputs phases w a Nw Dg Aw Q Aq D T K X C B P hw ha hC hcan germ rows hP hA phasesBound germInputs)
-        base (chart_length phases w a Nw Dg T K X) (by rw [on_datum]; exact hQT)
-        (by rw [window_chart_at, on_datum]; exact window_chart_cap phases w a _ _ T X C B P _ hw ha hC hcan germ rows hP hc hA)
-        capQT (by rw [on_datum, on_datum]; exact final) exit_turn_bound exit_shift_bound)))
-  rw [window_chart_at]
-  exact (dilation_evaluation _ _ _ _ (buffer_length _ _ _ _ _)).eqTrans
-    ((GaussianRationalTranslation.evaluate_congr (.eqRefl _) exit_point).eqTrans
-      ((rotated_value_one phases (lift w) (lift a) _ _ _).eqTrans (final_window_eq phases w a Tp _ _ X)))
+  have hcap := (on_datum Aw T K X).symm ▸ (window_chart_at phases w a Nw Dg T K X).symm ▸
+    window_chart_cap phases w a _ _ T X C B P _ hw ha hC hcan germ rows hP hc hA
+  have hexit := chain_exit W Q (onDatum Dg) (onDatum Aw) Aq D T K X zero exitTurn exitShift
+    (chart_inputs phases w a Nw Dg Aw Q Aq D T K X C B P hw ha hC hcan germ rows hP hA phasesBound germInputs)
+    base (chart_length phases w a Nw Dg T K X) (by simpa only [on_datum] using hQT) hcap capQT
+    (by simpa only [on_datum] using final) exit_turn_bound exit_shift_bound
+  have heq : Γ ⊢[PRAAx] evaluate (inst3 W T K X) exitPoint ≐
+      shiftedPrefix (phasedWeight (finalPhase phases Tp) w) a (inst1 Nw X) (succ (inst1 Dg X)) X := by
+    rw [window_chart_at]
+    exact (dilation_evaluation _ _ _ _ (buffer_length _ _ _ _ _)).eqTrans
+      ((GaussianRationalTranslation.evaluate_congr (.eqRefl _) exit_point).eqTrans
+        ((rotated_value_one phases (lift w) (lift a) _ _ _).eqTrans (final_window_eq phases w a Tp _ _ X)))
+  dsimp only [exitPoint] at heq
+  exact .andI big (by ipra_radius_mono hexit with [heq, GaussianCoefficientNameBounds.unit_positive (zero+two)])
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.WideTransformTest

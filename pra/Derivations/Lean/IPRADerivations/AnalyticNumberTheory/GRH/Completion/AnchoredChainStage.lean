@@ -59,7 +59,7 @@ open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radiusPoint radius_congr)
 open GaussianPositiveExponentialTermBound (actual_positive_fraction)
-open GaussianPositiveRealArithmetic (positive positive_multiply)
+open GaussianPositiveRealArithmetic (positive_multiply)
 open GaussianRationalHorner (qmul)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeNum nodeDen density kernel argument argumentBody
@@ -74,10 +74,9 @@ open KernelNodesTerm (halfPoint)
 open KernelNodesIdentity (truncatedExp)
 open KernelNodesWeighted (relative relative_congr relative_scale)
 open KernelNodesStage (stage_argument)
-open NodeArgumentsHarmonic (halfBounded)
 open NodeArgumentsReduction (nodeKernelExp near_rows_mono)
 open SlackScheduleProgram (taylorRadius)
-open SlackScheduleStage (kernelRoom subst_kernelRoom kernelUnsaturated)
+open SlackScheduleStage (subst_kernelRoom kernelUnsaturated)
 open KernelExpWeights (shiftComparison stepNumerator stepShift stepDenominator windowShift sample_congr
   stage_kernel stage_node_num node_den_congr node_num_congr density_step density_positive regroup_weight
   regroup_exp)
@@ -160,8 +159,7 @@ theorem anchored_stage_kernel_exp (g : Grid) (r : PTm 1) (M t K s x : PTm n)
     Γ ⊢[PRAAx] nodeKernelExp (anchoredWeightBody g r) (anchoredArgumentBody g r) M K
       (pairT t x) (pairT (succ t) x) s := by
   unfold nodeKernelExp
-  ipra_enter [hi] with [hs, room] using [subst_sourceReady, subst_pairT, kernelUnsaturated,
-    subst_kernelRoom, ConciseIPRA.PTm.subst_succ]
+  ipra_enter [hi] with [hs, room] using [subst_sourceReady, kernelUnsaturated, subst_kernelRoom]
   have near := hn.allOpen.wk.impE hi
   simp only [Syn.shift, subst_pairT] at near
   simpa only [Syn.shift, subst_pairT, ConciseIPRA.PTm.subst_succ] using

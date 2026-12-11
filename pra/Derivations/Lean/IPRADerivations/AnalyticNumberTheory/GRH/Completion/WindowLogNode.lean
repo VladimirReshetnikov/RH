@@ -44,26 +44,25 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.WindowLogNode
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono subst_unit)
+open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
 open GaussianPositiveExponentialTermBound (actual_positive_fraction)
-open GaussianRationalHorner (qmul canonical positive_product)
-open GaussianRationalMetric (qsub qnegative bounded distanceBounded)
+open GaussianRationalHorner (qmul)
+open GaussianRationalMetric (qnegative bounded distanceBounded)
 open GaussianRationalDistanceOrder (distance_radius_mono)
 open RationalGaussianEmbedding (axis axis_congr axis_add axis_negative axis_multiply axis_one)
-open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeNum nodeDen)
+open PrimeRemainderDyadicLaplaceQuadrature (Grid)
 open PrimeRemainderPositiveLaplaceExponentialRepresentative (sample sample_positive)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open KernelNodesTerm (halfPoint)
 open KernelNodesIdentity (truncatedExp)
-open KernelExpWeights (shiftComparison stepNumerator stepShift stepDenominator)
+open KernelExpWeights (shiftComparison stepNumerator stepShift)
 open KernelExpLog (logSample windowLog relative_of_close exp_axis)
 open WindowLogSlack (relative_of_absolute lower_of_product)
 open WindowLogProduct (factor product_law rep_zero factor_canonical)
 open WindowLogFactor (halfRate rate_step rate_zero factor_close low_factor)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
 
 /-! ### One node -/
 
@@ -95,17 +94,15 @@ theorem node_comparison (q N b J u v w P U T s d : PTm n)
   let κ₀ := sample q N b zero W
   let Z := factor N b (radiusPoint (J+c) W) (qnegative ρ) q
   let Z' := factor N b (radiusPoint (J+c) W) (qnegative (qmul γ ρ)) q
-  have hc : Γ ⊢[PRAAx] le one c := positive_product _ _ hu hw
-  have hW : Γ ⊢[PRAAx] le one W := positive_product _ _ hw (positive_product _ _ Common.one_le_two hv)
+  have hc : Γ ⊢[PRAAx] le one c := by ipra_pos [hu, hw]
+  have hW : Γ ⊢[PRAAx] le one W := by ipra_pos [hw, hv]
   have hB' : Γ ⊢[PRAAx] le one B' := le_add_right _ _
-  have h2B' : Γ ⊢[PRAAx] le one (two*B') := positive_product _ _ Common.one_le_two hB'
-  have hq := unit_positive (Γ := Γ) q
+  have h2B' : Γ ⊢[PRAAx] le one (two*B') := by ipra_pos [hB']
   -- the factor `Z` against `E_(d+1)(h)`, and the product law at `J`
   have fc := factor_close N b u v (J+c) W P q U (succ (succ s)) d hN hb hv hh gP gq gm gd
   have pl := product_law q N b J (J+c) W (qnegative ρ) B hN hb hW (rate_step J u v w hv hw) fc.andE₂.andE₂
   -- the lower bound of `κ(J+c)`
-  have hγ : Γ ⊢[PRAAx] bounded γ T one :=
-    bounded_radius_mono _ _ _ _ _ hc (le_refl one) (le_congr (Common.mul_one_right' _) (.eqRefl _) hT) (radius_bounded _ _ hc)
+  have hγ : Γ ⊢[PRAAx] bounded γ T one := by ipra_radius_mono (radius_bounded (J+c) c hc) with [hT]
   have lf := low_factor N b u v (J+c) W γ T P q U (succ (succ s)) hN hb hv hγ
     (actual_positive_fraction _ _ hc).andE₁ hh gP gq
   have pl0 := product_law q N b zero (J+c) W (qnegative (qmul γ ρ)) B' hN hb hW (rate_zero J u v w hu hv hw) lf.andE₁
@@ -113,10 +110,10 @@ theorem node_comparison (q N b J u v w P U T s d : PTm n)
   have a₀ : Γ ⊢[PRAAx] axis κ₀ := (sample_positive q N b zero W).andE₁
   have a₁ : Γ ⊢[PRAAx] axis κ₁ := (sample_positive q N b (J+c) W).andE₁
   have aJ : Γ ⊢[PRAAx] axis κJ := (sample_positive q N b J W).andE₁
-  have d0 : Γ ⊢[PRAAx] distanceBounded κ₀ (qmul κ₁ Z') one (num 4) :=
-    distance_radius_mono _ _ _ _ _ _ hq (by ipra_le 3) (by dsimp only [B']; ipra_le sl g8) pl0
+  have d0 : Γ ⊢[PRAAx] distanceBounded κ₀ (qmul κ₁ Z') one (num 4) := by ipra_radius_mono pl0 with [g8]
   have d1 : Γ ⊢[PRAAx] distanceBounded κ₀ GaussianRationalSyntheticDivision.qone one (num 4) :=
-    distance_radius_mono _ _ _ _ _ _ hq (by ipra_le 3) (by ipra_le sl g8+8*𝔞 (pw (num 3) (T*(U+one))*(T*(U+one)))+8) z0
+    distance_radius_mono _ _ _ _ _ _ (unit_positive _) (by ipra_le 3)
+      (by ipra_le sl g8+8*Groth.ι (Q.mk Γ (pw (num 3) (T*(U+one))*(T*(U+one))))+8) z0
   have low := lower_of_product κ₁ κ₀ Z' B' hB' (sample_positive q N b (J+c) W) lf.andE₂.andE₁ lf.andE₂.andE₂ lf.andE₁
     (axis_add _ _ a₀ (axis_negative _ (axis_multiply _ _ a₁ lf.andE₂.andE₁))) d0
     (axis_add _ _ a₀ (axis_negative _ axis_one)) d1
@@ -127,9 +124,8 @@ theorem node_comparison (q N b J u v w P U T s d : PTm n)
   have aZ : Γ ⊢[PRAAx] axis Z :=
     axis_congr (GaussianRationalLinearProduct.add_sub_right _ _ (factor_canonical _ _ _ _ _))
       (axis_add _ _ (exp_axis h _ ah) fc.andE₂.andE₁)
-  have dJ : Γ ⊢[PRAAx] distanceBounded κJ (qmul κ₁ Z) one (unit (succ (succ s))*(two*B')) :=
-    distance_radius_mono _ _ _ _ _ _ hq (positive_product _ _ (unit_positive _) h2B')
-      (by dsimp only [B, B']; ipra_le sl gK) pl
+  have dJ : Γ ⊢[PRAAx] distanceBounded κJ (qmul κ₁ Z) one (unit (succ (succ s))*(two*B')) := by
+    ipra_radius_mono pl with [gK, h2B']
   exact relative_of_close κJ κ₁ (truncatedExp h (succ d)) Z (succ s) (sample_positive q N b (J+c) W)
     (relative_of_absolute κJ κ₁ Z (succ (succ s)) (two*B') h2B' low
       (axis_add _ _ aJ (axis_negative _ (axis_multiply _ _ a₁ aZ))) dJ)

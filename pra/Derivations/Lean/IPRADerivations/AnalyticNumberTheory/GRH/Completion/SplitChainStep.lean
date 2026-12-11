@@ -44,7 +44,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SplitChainStep
 open_ipra exports
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations
-open LeanProofs.IPRA.Foundations.BackwardDemand (horizon observation)
+open LeanProofs.IPRA.Foundations.BackwardDemand (horizon)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianRationalFiniteSum (sum)
 open GaussianRationalLowerBounds (lower)
@@ -56,9 +56,8 @@ open ActualScheduleOnSchedule (scheduleStep transfer_on_schedule)
 open FinitePolePilotBox (phaseBody phaseBounds witness_contradiction)
 open FinitePolePilotChain (diskCap)
 open FinitePolePilotDisk (innerAgreement)
-open FinitePolePilotIteration (localInputs stageBody stageObservation obsCode obs_correct stage_step
-  rows_window_congr)
-open FinitePolePilotTransfer (chartOverlap coefficientRows coefficients_of_disk disk_of_coefficients)
+open FinitePolePilotIteration (stageBody stageObservation obs_correct stage_step rows_window_congr)
+open FinitePolePilotTransfer (chartOverlap coefficients_of_disk disk_of_coefficients)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid argumentBody nearRows sourceReady)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients)
 open PrimeRemainderLaplaceCoefficientBuffer (buffer)
@@ -184,8 +183,7 @@ theorem split_observed_pole_contradiction (gd gk : Grid) (phase : PTm 2) (Nw Dg 
   have pay := five_payment (succ (inst3 Dg T P x)) P hpay
   exact split_witness_contradiction gd gk phase (inst3 Nw T P x) zero (inst3 Dg T P x) (pairT T x) (inst3 G T P x) B
     (monus P (succ (inst3 Dg T P x))) φ hs
-    (near_prefix gd (inst3 Nw T P x+zero) (inst3 Nw T P x) (pairT T x)
-      (le_congr (add_zero _).eqSymm (.eqRefl _) (le_refl _)) hn)
+    (near_prefix gd (inst3 Nw T P x+zero) (inst3 Nw T P x) (pairT T x) (by ipra_le!) hn)
     hv hC hcan germ
     (disk_of_coefficients (splitWeightBody gd gk) (argumentBody gk) (inst3 Nw T P x+zero) (inst3 Dg T P x)
       (pairT T x) (inst3 G T P x) P hC pay.andE₁

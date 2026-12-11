@@ -34,20 +34,17 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.JoinNoGoMass
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit_positive)
 open GaussianDominantPairAlgebra (radiusPoint subst_radiusPoint)
 open GaussianPositiveExponentialTermBound (actual_positive_fraction positive_prefix)
 open GaussianPositiveRealArithmetic (positive positive_congr positive_multiply positiveTerms subst_positiveTerms)
 open GaussianRationalFiniteSum (sum)
-open GaussianRationalHorner (qmul)
 open GaussianRationalLowerBounds (lower lower_congr product_lower)
-open GaussianRationalPolynomialExponential (scalarBody)
-open GaussianRationalSyntheticDivision (qmul_congr)
-open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeNum nodeDen density kernel argument argumentBody
+open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeNum nodeDen kernel argument argumentBody
   argument_body_at nearAt nearRows sourceReady subst_sourceReady)
-open PrimeRemainderPositiveLaplaceMoments (shiftedBody shifted_entry)
+open PrimeRemainderPositiveLaplaceMoments (shifted_entry)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
-open AnchoredChainGrid (splitWeight splitWeightBody split_weight_body_at split_positive_row)
+open AnchoredChainGrid (splitWeightBody split_weight_body_at split_positive_row)
 open FinitePolePilotBox (phaseBody phase_at)
 open JoinNoGoOrder (lower_radius lower_mono lower_exp_prefix lower_sum lowerTerms lower_term subst_lowerTerms)
 open JoinNoGoDensity (density_floor)
@@ -95,32 +92,30 @@ theorem node_floor (gd gk : Grid) (i M d y H K : PTm n) (hi : Γ ⊢[PRAAx] lt i
     Γ ⊢[PRAAx] positive (inst2 (phaseBody unitPhase (splitWeightBody gd gk) (argumentBody gk)) i (pairT (succ d) y)) ⋏
       lower (inst2 (phaseBody unitPhase (splitWeightBody gd gk) (argumentBody gk)) i (pairT (succ d) y)) one
         (nodeDen gd y*H*K) := by
-  let b := nodeDen gd y; let o := scalarAt gd.offset y; let j := scalarAt gd.nearOrder y
-  let w := succ (j+succ j); let a := nodeNum gd i y
+  let b := nodeDen gd y
+  let a := nodeNum gd i y
+  unfold lowRoom at low
+  ipra_rcases low as ⟨hH, hK, hlow⟩
   have hb : Γ ⊢[PRAAx] le one b := unit_positive _
   have ha1 : Γ ⊢[PRAAx] le one a := le_trans hb (le_add_right _ _)
-  have hbH : Γ ⊢[PRAAx] le one (b*H) := Common.one_le_mul _ _ hb low.andE₁
-  have hbig : Γ ⊢[PRAAx] le one ((b*H)*(a*K)) := Common.one_le_mul _ _ hbH (Common.one_le_mul _ _ ha1 low.andE₂.andE₁)
-  have hρ := density_floor gd i y H low.andE₁ hs hn
-    (le_trans low.andE₂.andE₂ (add_le_add_left b (le_add_right o i)))
-    (le_trans (mul_le_mul_left (pw two w) (pw_le_pw j (add_le_add_left b (add_le_add_left o (le_of_lt hi))))) high)
-  have hph := product_lower _ _ one one _ _ (le_refl one) (Common.one_le_mul _ _ hbig (le_refl one))
+  have hbig : Γ ⊢[PRAAx] le one ((b*H)*(a*K)) := by ipra_pos [hb, ha1, hH, hK]
+  have hρ := density_floor gd i y H hH hs hn (le_trans hlow (add_le_add_left b (le_add_right _ i)))
+    (le_trans (mul_le_mul_left _ (pw_le_pw _ (add_le_add_left b (add_le_add_left _ (le_of_lt hi))))) high)
+  have hph := product_lower _ _ one one (a*(one*one)*one) (((b*H)*(a*K))*one) (le_refl one) (by ipra_pos [hbig])
     (lower_radius one one one one (le_refl one) (le_refl one) (le_refl _))
-    (product_lower _ _ _ _ one one hbig (le_refl one)
-      (product_lower _ _ a (b*H) (one*one) (a*K) hbH (Common.one_le_mul _ _ ha1 low.andE₂.andE₁) hρ
-        (product_lower _ _ one a one K ha1 low.andE₂.andE₁ (lower_radius one a one a ha1 ha1 (by ipra_le!)) hk))
+    (product_lower _ _ (a*(one*one)) ((b*H)*(a*K)) one one hbig (le_refl one)
+      (product_lower _ _ a (b*H) (one*one) (a*K) (by ipra_pos [hb, hH]) (by ipra_pos [ha1, hK]) hρ
+        (product_lower _ _ one a one K ha1 hK (lower_radius one a one a ha1 ha1 (by ipra_le!)) hk))
       (lower_exp_prefix (argument gk i y) d ha))
   have se := shifted_entry (Γ := Γ) (splitWeightBody gd gk) (argumentBody gk) i (succ d) y
   rw [split_weight_body_at, argument_body_at] at se
-  have eq : Γ ⊢[PRAAx] inst2 (phaseBody unitPhase (splitWeightBody gd gk) (argumentBody gk)) i (pairT (succ d) y) ≐
-      qmul (radiusPoint one one) (qmul (splitWeight gd gk i y) (sum scalarBody (succ d) (argument gk i y))) := by
-    have p := phase_at (Γ := Γ) unitPhase (splitWeightBody gd gk) (argumentBody gk) i (succ d) y
-    rw [unit_phase_at] at p; exact p.eqTrans (qmul_congr (.eqRefl _) se)
+  have eq := phase_at (Γ := Γ) unitPhase (splitWeightBody gd gk) (argumentBody gk) i (succ d) y
+  rw [unit_phase_at] at eq
+  ipra_rw [se] at eq
   exact .andI (positive_congr eq.eqSymm (positive_multiply _ _ (actual_positive_fraction one one (le_refl one))
       (positive_multiply _ _ (split_positive_row gd gk i y hs hn) (positive_prefix _ _ ha))))
     (lower_congr eq.eqSymm (.eqRefl _) (.eqRefl _)
-      (lower_mono _ _ _ one (b*H*K) (Common.one_le_mul _ _ (le_refl one) (Common.one_le_mul _ _ hbig (le_refl one)))
-        (Common.one_le_mul _ _ hbH low.andE₂.andE₁) hph (by ipra_le!)))
+      (lower_mono _ _ _ one (b*H*K) (by ipra_pos [hbig]) (by ipra_pos [hb, hH, hK]) hph (by ipra_le!)))
 
 /-! ### The window -/
 
@@ -146,7 +141,7 @@ theorem split_mass (gd gk : Grid) (M d y H K : PTm n)
       (hn.allOpen.wk.impE hi) low high hk harg
   refine lower_congr (.eqRefl _) (Common.mul_one_right M) (.eqRefl _)
     (lower_sum _ _ M (pairT (succ d) y) one (nodeDen gd y*H*K)
-      (Common.one_le_mul _ _ (Common.one_le_mul _ _ (unit_positive _) low.andE₁) low.andE₂.andE₁) ?_ ?_)
+      (by ipra_pos [(unit_positive _ : Γ ⊢[PRAAx] le one (nodeDen gd y)), low.andE₁, low.andE₂.andE₁]) ?_ ?_)
   · ipra_enter [hi]; exact (node.allOpen.wk.impE hi).andE₁
   · ipra_enter [hi] using [nodeDen, subst_scalarAt]; exact (node.allOpen.wk.impE hi).andE₂
 

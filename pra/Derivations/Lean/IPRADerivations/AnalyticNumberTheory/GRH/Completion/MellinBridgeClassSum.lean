@@ -57,9 +57,9 @@ open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianGammaEulerHeadShift (shifted)
 open GaussianNamedDifferenceQuotient (separated)
-open GaussianRationalHorner (qmul qadd positive_product)
+open GaussianRationalHorner (qmul qadd)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_triangle_same distance_radius_scale)
+open GaussianRationalDistanceOrder (distance_symmetric)
 open GaussianRationalFiniteSum (sum)
 open GaussianRationalRoundedPower (distance_mul_left_one)
 open GaussianRootSchedule (binaryLength)
@@ -68,18 +68,15 @@ open GeneratedExponentTables (count)
 open MellinBridgePower (mellinPoint atomFactor atom_factor_bound raw_clock_paid point_gap)
 open MellinBridgeSum (costSum dirichlet_against_class)
 open MellinBridgeTail (rowCap progression_tail)
-open PrimeRemainderComplexFiniteEuler (weightBody weightData)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeDen)
-open PrimeRemainderEulerCharacterFubini (parameters)
 open PrimeRemainderMellinActivePrimitive (primitiveCost)
 open PrimeRemainderMellinCutoffKernel (cost)
 open PrimeRemainderMellinDirichletPrefix (panels)
-open PrimeRemainderMellinFiniteDirichlet (dirichletSum finite_strict_right_dirichlet)
+open PrimeRemainderMellinFiniteDirichlet (finite_strict_right_dirichlet)
 open PrimeRemainderMellinPrimePrimitive (ready mass)
 open PrimeRemainderMellinPrimeRows (sourceMass source_mass_positive)
 open PrimeRemainderMellinPrimeTranspose (covers nodeBody)
 open PrimeWindowTowerCharactersSum (characterSum)
-open PrimeWindowTowerOrthogonality (progressionBody)
 open PrincipalRightVaryingMomentRetiming (eulerPrefix)
 open QuadraticRightBoxGrid (centeredVertex)
 open RawCharacterFractionalLogName (characterClock)
@@ -115,9 +112,7 @@ def classError (q b X r s' : PTm n) : PTm n :=
 
 theorem triangle {z y w A B C D : PTm n} (hB : Γ ⊢[PRAAx] le one B) (hD : Γ ⊢[PRAAx] le one D)
     (h₁ : Γ ⊢[PRAAx] distanceBounded z y A B) (h₂ : Γ ⊢[PRAAx] distanceBounded y w C D) :
-    Γ ⊢[PRAAx] distanceBounded z w (A*D+C*B) (B*D) :=
-  distance_triangle_same _ _ _ _ _ _ (positive_product _ _ hB hD) (distance_radius_scale hB hD h₁)
-    (distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (mul_comm D B) (distance_radius_scale hD hB h₂))
+    Γ ⊢[PRAAx] distanceBounded z w (A*D+C*B) (B*D) := by ipra_metric_chain [h₁, h₂] with [hB, hD]
 
 /-- **The untwisted Mellin quadrature against the logarithmic derivatives right of one.** -/
 theorem mellin_against_class_sum (g : Grid) (pM zM BM : PTm 1)
@@ -165,11 +160,9 @@ theorem mellin_against_class_sum (g : Grid) (pM zM BM : PTm 1)
       (chainDen (sourceMass g.source x*E) (unit p) (unit t) (unit r*unit s')) := by
   intro p K X I
   let T := pw E W
-  let Cn := StandardGaussianFiniteFolds.naturalPoint (succ (count q))
   let z := mellinPoint a b j (b*H) b
-  let P := parameters q (characterClock p) (weightData p K p a b j (b*H) b)
-  have hS1 : Γ ⊢[PRAAx] le one (sourceMass g.source x*E) := positive_product _ _ (source_mass_positive _ x) hE
-  have hRS : Γ ⊢[PRAAx] le one (unit r*unit s') := positive_product _ _ (unit_positive r) (unit_positive s')
+  have hS1 : Γ ⊢[PRAAx] le one (sourceMass g.source x*E) := by ipra_metric_pos with [source_mass_positive g.source x]
+  have hRS : Γ ⊢[PRAAx] le one (unit r*unit s') := by ipra_metric_pos
   -- separation of the Mellin point, from the quadrature
   have sep : Γ ⊢[PRAAx] separated z (b*b) := by
     ipra_eqSubsts (separated (var 0) (var 1) : Fm PTm 2) with [hZ,hB] from hready.andE₁
@@ -195,8 +188,8 @@ theorem mellin_against_class_sum (g : Grid) (pM zM BM : PTm 1)
   -- 4. the class sum at X against the logarithmic derivatives
   have step₄ := distance_symmetric _ _ _ _ hRS (distance_mul_left_one hRS Ibound
     (class_sum_right r q J k a b H j s' hq hb ha h3 hj hH hk hcol))
-  exact triangle (positive_product _ _ (positive_product _ _ hS1 (unit_positive p)) (unit_positive t)) hRS
-    (triangle (positive_product _ _ hS1 (unit_positive p)) (unit_positive t)
+  exact triangle (B := sourceMass g.source x*E*unit p*unit t) (by ipra_metric_pos) hRS
+    (triangle (B := sourceMass g.source x*E*unit p) (by ipra_metric_pos) (unit_positive t)
       (triangle hS1 (unit_positive p) step₁ step₂) step₃) step₄
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.MellinBridgeClassSum
