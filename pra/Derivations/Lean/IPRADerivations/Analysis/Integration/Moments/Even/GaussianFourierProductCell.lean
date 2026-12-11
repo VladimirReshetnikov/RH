@@ -23,7 +23,7 @@ open GaussianFourierQuadraticIncrement (original_gaussian_linear_increment)
 open GaussianGammaCanonicalExponent (constantF)
 open GaussianNameArithmetic (product_distance)
 open GaussianNameRingLaws (three)
-open GaussianPiRationalScale (point point_bound)
+open GaussianFourierPhasePoint (point point_bound)
 open GaussianRationalCoefficientScaling (qmul_add)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_scale distance_radius_mono distance_triangle_same)
 open GaussianRationalHorner (canonical qadd qmul positive_product ofGaussian_canonical)
@@ -137,7 +137,7 @@ theorem original_product_linear_increment (negative : Bool) (p R k b A E B c d M
     change Γ ⊢[PRAAx] phase negative p R (k*A+P) H ≐ phase negative p R (k*(A+E)) H
     ipra_congr (phase negative (var 0) (var 1) (var 2) (var 3) : PTm 4)
       with [.eqRefl p, .eqRefl R, (by dsimp only [P]; ipra_ring), .eqRefl H]
-      using [phase, GaussianRadiusExponentialName.sample, GaussianRadiusExponentialName.subst_data, GaussianPiRationalScale.subst_point, subst_ap2]
+      using [phase, GaussianRadiusExponentialName.sample, GaussianRadiusExponentialName.subst_data, GaussianFourierPhasePoint.subst_point, subst_ap2]
   have phaseReady := distance_congr phaseNext (.eqRefl _) (.eqRefl _) (.eqRefl _) phaseNear
   have gaussScaled : Γ ⊢[PRAAx] distanceBounded W' (qmul W (qadd qone g)) (G*(H*H)) V :=
     distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (by simp only [V]; ipra_ring)

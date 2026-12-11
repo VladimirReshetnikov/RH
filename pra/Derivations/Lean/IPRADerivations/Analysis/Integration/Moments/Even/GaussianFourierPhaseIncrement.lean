@@ -1,7 +1,7 @@
 import IPRADerivations.Core.EvalTactics
 import IPRADerivations.Analysis.Exponential.Names.Derivatives.GaussianNamedExponentialTaylorTransport
 import IPRADerivations.Analysis.Exponential.PositiveAxis.NamedValues.GaussianSignedNameExponentialOrder
-import IPRADerivations.Analysis.Trigonometry.Pi.GaussianPiRationalScale
+import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierPhasePoint
 
 /-! The named imaginary exponential has the exact linearized phase on
 each compact rational cell. The phase frequency can be supplied through
@@ -23,7 +23,7 @@ open GaussianNameEquivalence (cross_diagonal_at)
 open GaussianNameRingLaws (multiply_sample_error)
 open GaussianNamedExponentialTaylorTransport (radius_from_sample)
 open GaussianNamedGammaHalfShift (constant_sum)
-open GaussianPiRationalScale (point point_add point_bound)
+open GaussianFourierPhasePoint (point point_add point_bound)
 open GaussianRadiusExponentialName (nameF data input sample name_regular)
 open GaussianRationalDistanceOrder
   (distance_congr distance_radius_mono distance_radius_mono_same distance_symmetric distance_triangle_same)
