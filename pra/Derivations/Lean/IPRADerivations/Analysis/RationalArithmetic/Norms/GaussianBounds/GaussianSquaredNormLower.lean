@@ -33,18 +33,16 @@ theorem half_of_square (z A B : PTm n) (hA : Γ ⊢[PRAAx] le one A)
   let W := normSq (rawGaussian z)
   let X := A*A*F
   have hE := raw_den_positive (Γ := Γ) z
-  have cmp := GaussianLinearDistanceName.upper_to_cleared _ _ _ _ _ _ _ _
-    (squared_tolerance_represents A one (le_refl one))
-    (qnormSq_represents z (rawGaussian z) E hE (raw_represents z)) h
   have raw : Γ ⊢[PRAAx] le (B*X) (B*W+two*F) :=
-    le_congr (by dsimp only [X,F]; ipra_ring) (by dsimp only [W,F]; ipra_ring) cmp
-  have mass : Γ ⊢[PRAAx] le F X :=
-    le_congr (by ipra_ring) (.eqRefl _)
-      (mul_le_mul_right F (sq_le_sq hA))
+    le_congr (by dsimp only [X,F]; ipra_ring) (by dsimp only [W,F]; ipra_ring)
+      (GaussianLinearDistanceName.upper_to_cleared _ _ _ _ _ _ _ _
+        (squared_tolerance_represents A one (le_refl one))
+        (qnormSq_represents z (rawGaussian z) E hE (raw_represents z)) h)
   apply lower_from_representation _ (rawGaussian z) E _ _ hE Common.one_le_two (raw_represents z)
-  apply positive_cancel (le_trans (by ipra_le!) hB)
+  apply positive_cancel (show Γ ⊢[PRAAx] le one B by ipra_pos [hB])
   change Γ ⊢[PRAAx] le (B*X) (B*(two*two*W))
-  ipra_le 4*sl raw + 3*𝔞 X*sl hB + 8*sl mass + 16*𝔞 X
+  dsimp only [X] at raw ⊢
+  ipra_le 4*sl raw + 3*𝔞 (A*A*F)*sl hB + 8*(𝔞 A + 1)*𝔞 F*sl hA + 16*𝔞 (A*A*F)
 
 /-- A later lower bound at `A/2` survives a distance `4/B` from
 the original observation, at radius `A/4`. -/
@@ -52,27 +50,21 @@ theorem quarter_from_nearby (z v A B : PTm n) (hA : Γ ⊢[PRAAx] le one A)
     (hB : Γ ⊢[PRAAx] le (num 32) B)
     (near : Γ ⊢[PRAAx] distanceBounded v z (num 4) B) (late : Γ ⊢[PRAAx] lower v A two) :
     Γ ⊢[PRAAx] lower z A (num 4) := by
-  have Bpos : Γ ⊢[PRAAx] le one B := le_trans (by ipra_le!) hB
   have fourPos : Γ ⊢[PRAAx] le one (num 4) := by ipra_pos
   have eightPos : Γ ⊢[PRAAx] le one (num 8) := by ipra_pos
-  have allowance : Γ ⊢[PRAAx] le (num 4*num 8) (A*B) := by ipra_le! with [hA, hB]
-  have close := distance_radius_mono v z (num 4) B A (num 8) Bpos eightPos allowance near
+  have close := distance_radius_mono v z (num 4) B A (num 8) (by ipra_pos [hB]) eightPos
+    (by ipra_le! with [hA, hB]) near
   ipra_cases (RationalArgmin.total (qnormSq z) (squaredTolerance A (num 4))) as [small, enough] with
     [close, late, hA, fourPos, eightPos]
-  · have widened := bounded_radius_mono z A (num 4) (two*A) (num 8)
-      fourPos eightPos (by ipra_le!) small
-    have over : _ ⊢[PRAAx] bounded v (num 3*A) (num 8) :=
-      GaussianRationalReciprocal.bound_congr (.eqRefl _) (by ipra_ring) (.eqRefl _)
-        (norm_from_distance_same eightPos close widened)
-    have fractional := comparison_to_cleared _ _ _ _ _ _
+  · have fractional := comparison_to_cleared _ _ _ _ _ _
       (squared_tolerance_represents A two Common.one_le_two)
       (squared_tolerance_represents (num 3*A) (num 8) eightPos)
-      (RationalArgmin.transitive late over)
-    have falseBound : _ ⊢[PRAAx] le (num 64*(A*A)) (num 36*(A*A)) :=
-      le_congr (by ipra_ring) (by ipra_ring) fractional
-    have strict : _ ⊢[PRAAx] lt (num 36*(A*A)) (num 64*(A*A)) :=
-      Order.mul_lt_mul_right (le_congr (by ipra_ring) (.eqRefl _) (sq_le_sq hA)) (by ipra_le!)
-    exact le_lt_absurd _ falseBound strict
+      (RationalArgmin.transitive late
+        (GaussianRationalReciprocal.bound_congr (.eqRefl _) (by ipra_ring) (.eqRefl _)
+          (norm_from_distance_same eightPos close
+            (bounded_radius_mono z A (num 4) (two*A) (num 8) fourPos eightPos (by ipra_le!) small))))
+    exact lt_zero_absurd _ (show _ ⊢[PRAAx] lt zero zero from by
+      ipra_le sl fractional + 28*(𝔞 A + 1)*sl hA + 27)
   · exact enough
 
 #print axioms half_of_square

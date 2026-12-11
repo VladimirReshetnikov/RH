@@ -90,18 +90,12 @@ theorem inverse_data_native_congr (z w B a b : PTm n) (hB : Γ ⊢[PRAAx] le one
       hB (GaussianRationalHorner.represents_congr (.eqRefl _) same (.eqRefl _)
         (GaussianRationalHorner.ofGaussian_represents _ _ hB))
       (GaussianRationalHorner.ofGaussian_represents _ _ hB)
-  have exp : Γ ⊢[PRAAx] exponentData z B a b ≐ exponentData w B a b := by
-    unfold exponentData
-    ipra_congr (multiplyData constantF logarithmF (var 0) (var 1) : PTm 2)
-      with [coefficient, .eqRefl (GaussianPositiveRationalLogarithm.data a b)]
-      using [GaussianNameArithmetic.subst_multiplyData]
-  have rad : Γ ⊢[PRAAx] radius z B a b ≐ radius w B a b := by
-    unfold radius
-    ipra_congr (GaussianNameBounds.U exponentF (var 0) : PTm 1) with [exp]
-      using [GaussianNameBounds.subst_U]
-  unfold inverseData
-  ipra_congr (GaussianRadiusExponentialName.data (var 0) (negativeData (var 1)) : PTm 2)
-    with [rad, exp]
+  unfold inverseData radius exponentData
+  ipra_congr (GaussianRadiusExponentialName.data
+    (GaussianNameBounds.U exponentF (multiplyData constantF logarithmF (var 0) (var 1)))
+    (negativeData (multiplyData constantF logarithmF (var 0) (var 1))) : PTm 2)
+    with [coefficient, .eqRefl (GaussianPositiveRationalLogarithm.data a b)]
+    using [GaussianNameArithmetic.subst_multiplyData, GaussianNameBounds.subst_U]
 
 theorem shifted_coefficient (z B : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PRAAx]
     coefficient (GaussianGammaEulerHeadShift.shifted z B) B ≐ ofGaussian z B :=
@@ -110,17 +104,16 @@ theorem shifted_coefficient (z B : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢
 
 theorem shifted_exponent_data (z B c d : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PRAAx]
     powerExponentData (GaussianGammaEulerHeadShift.shifted z B) B c d ≐ exponentData z B c d := by
-  simpa only [powerExponentData,exponentData,GaussianNameArithmetic.subst_multiplyData,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using
-    Prf.eqCongr1 (multiplyData constantF logarithmF (var 0) (Syn.shift (GaussianPositiveRationalLogarithm.data c d)))
-      (shifted_coefficient z B hB)
+  unfold powerExponentData exponentData
+  ipra_congr (multiplyData constantF logarithmF (var 0) (var 1) : PTm 2)
+    with [shifted_coefficient z B hB, .eqRefl (GaussianPositiveRationalLogarithm.data c d)]
+    using [GaussianNameArithmetic.subst_multiplyData]
 
 theorem shifted_power_data (z B c d : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PRAAx]
     powerData (GaussianGammaEulerHeadShift.shifted z B) B c d ≐ data z B c d := by
-  have e := shifted_exponent_data z B c d hB
-  have r : Γ ⊢[PRAAx] GaussianNameBounds.U exponentF (powerExponentData (GaussianGammaEulerHeadShift.shifted z B) B c d) ≐ radius z B c d := by
-    simpa only [radius,GaussianNameBounds.subst_U,Syn.subst_var,Syn.inst_zero] using
-      Prf.eqCongr1 (GaussianNameBounds.U exponentF (var 0)) e
-  exact congrPairT r e
+  unfold powerData data radius GaussianEulerIntegrandName.powerRadius
+  ipra_congr (GaussianRadiusExponentialName.data (GaussianNameBounds.U exponentF (var 0)) (var 0) : PTm 1)
+    with [shifted_exponent_data z B c d hB] using [GaussianNameBounds.subst_U]
 
 theorem original_scaling_constant (z B c d : PTm n) (h : Γ ⊢[PRAAx] source B c d) : Γ ⊢[PRAAx]
     crossEquivalent scaleF nameF (scaleData z B c d) (data z B c d) :=
@@ -167,24 +160,26 @@ theorem inverse_sample_bound (p z B c d : PTm n) (h : Γ ⊢[PRAAx] source B c d
     bounded (ap2 inverseF p (inverseData z B c d)) (inverseBound z B c d) one :=
   GaussianNameBounds.sample_bound inverseF _ p (inverse_regular z B c d h)
 
-theorem original_reciprocal_input (z B c d : PTm n) (h : Γ ⊢[PRAAx] source B c d) : Γ ⊢[PRAAx]
-    GaussianNameReciprocal.input nameF (anchor z B c d) (data z B c d) := by
-  have bound : Γ ⊢[PRAAx] GaussianExponentialSmallPerturbation.smallSamples inverseF (inverseData z B c d) (inverseBound z B c d) one := by
-    simpa only [GaussianExponentialSmallPerturbation.smallSamples,GaussianRootApproximationWitness.pointBounds,inverseBound,
-      Syn.shift,one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
-      GaussianNameBounds.all_samples_bounded inverseF _ (inverse_regular z B c d h)
-  have product := cross_trans _ _ _ _ _ _ (inverse_product z B c d h)
+private theorem inverse_product_at_data (z B c d : PTm n) (h : Γ ⊢[PRAAx] source B c d) : Γ ⊢[PRAAx]
+    crossEquivalent productF oneF (productData z B c d) (data z B c d) :=
+  cross_trans _ _ _ _ _ _ (inverse_product z B c d h)
     (GaussianBoundedInverseApartness.ones_equivalent (exponentData z B c d) (data z B c d))
-  exact GaussianBoundedInverseApartness.bounded_inverse_input nameF inverseF _ _ _ one
-    (GaussianNameBounds.U_positive inverseF _) (le_refl one) (name_regular z B c d h) (inverse_regular z B c d h) bound product
+
+theorem original_reciprocal_input (z B c d : PTm n) (h : Γ ⊢[PRAAx] source B c d) : Γ ⊢[PRAAx]
+    GaussianNameReciprocal.input nameF (anchor z B c d) (data z B c d) :=
+  GaussianBoundedInverseApartness.bounded_inverse_input nameF inverseF _ _ _ one
+    (GaussianNameBounds.U_positive inverseF _) (le_refl one) (name_regular z B c d h) (inverse_regular z B c d h)
+    (by simpa only [GaussianExponentialSmallPerturbation.smallSamples,GaussianRootApproximationWitness.pointBounds,
+      inverseBound,Syn.shift,one,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
+      GaussianNameBounds.all_samples_bounded inverseF _ (inverse_regular z B c d h))
+    (inverse_product_at_data z B c d h)
 
 theorem original_reciprocal_is_inverse (z B c d : PTm n) (h : Γ ⊢[PRAAx] source B c d) : Γ ⊢[PRAAx]
     crossEquivalent (GaussianNameReciprocal.nameF nameF) inverseF
-      (GaussianNameReciprocal.nameData (anchor z B c d) (data z B c d)) (inverseData z B c d) := by
-  have product := cross_trans _ _ _ _ _ _ (inverse_product z B c d h)
-    (GaussianBoundedInverseApartness.ones_equivalent (exponentData z B c d) (data z B c d))
-  exact GaussianBoundedInverseApartness.reciprocal_matches_inverse nameF inverseF _ _ _
-    (name_regular z B c d h) (inverse_regular z B c d h) (original_reciprocal_input z B c d h).andE₂ product
+      (GaussianNameReciprocal.nameData (anchor z B c d) (data z B c d)) (inverseData z B c d) :=
+  GaussianBoundedInverseApartness.reciprocal_matches_inverse nameF inverseF _ _ _
+    (name_regular z B c d h) (inverse_regular z B c d h) (original_reciprocal_input z B c d h).andE₂
+    (inverse_product_at_data z B c d h)
 
 theorem actual_original_positive_scaling_constant_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4
     (source (var 1) (var 2) (var 3) ⟶ crossEquivalent scaleF nameF

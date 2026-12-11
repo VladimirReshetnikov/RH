@@ -26,13 +26,10 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 def growth (Z k : PTm n) : PTm n := pw (one+Z) k
 ipra_subst growth
 
-theorem growth_positive (Z k : PTm n) : Γ ⊢[PRAAx] le one (growth Z k) := by
-  unfold growth
-  ipra_pos
+theorem growth_positive (Z k : PTm n) : Γ ⊢[PRAAx] le one (growth Z k) := by unfold growth; ipra_pos
 
 theorem growth_mono (Z i j : PTm n) (h : Γ ⊢[PRAAx] le i j) : Γ ⊢[PRAAx] le (growth Z i) (growth Z j) := by
-  unfold growth
-  ipra_pow_le with [h]
+  unfold growth; ipra_pow_le with [h]
 
 private theorem prefix_step (C z A Z k : PTm n)
     (hCoeff : Γ ⊢[PRAAx] rationalLE (qL1 (entry C k)) (natCode A))
@@ -41,22 +38,16 @@ private theorem prefix_step (C z A Z k : PTm n)
     Γ ⊢[PRAAx] rationalLE (qL1 (horner C z (succ k))) (natCode (A*growth Z (succ k))) := by
   let w := horner C z k
   let M := A*growth Z k
-  have product := transitive (GaussianRationalL1Algebra.qL1_multiply (Γ := Γ) w z)
-    (RationalAlgebra.multiply_monotone₂ (qL1 w) (qL1 z) _ _ (qL1_nonnegative z)
-      (natCode_nonnegative _) ih hz)
-  have upper := transitive (GaussianRationalL1Algebra.qL1_add (Γ := Γ) (qmul w z) (entry C k))
-    (add_monotone _ _ _ _ product hCoeff)
-  have left := qL1_congr (horner_succ (Γ := Γ) C z k)
-  have right := (RationalAlgebra.add_congr (natCode_multiply (Γ := Γ) M Z) (.eqRefl (natCode A))).eqTrans
-    (natCode_add _ _)
-  have paid : Γ ⊢[PRAAx] le (M*Z+A) (A*growth Z (succ k)) := by
-    have pos := growth_positive (Γ := Γ) Z k
-    have order : Γ ⊢[PRAAx] le A M := by ipra_le! with [pos] using [M]
-    refine le_congr (.eqRefl _) ?_ (add_le_add₂ (le_refl (M*Z)) order)
-    unfold M growth
-    exact (show Γ ⊢[PRAAx] _ ≐ A*(pw (one+Z) k*(one+Z)) from by ipra_ring).eqTrans
-      (congrMul (.eqRefl A) (pw_succ (one+Z) k).eqSymm)
-  exact transitive (rationalLE_congr left.eqSymm right upper) (natCode_order _ _ paid)
+  have pos := growth_positive (Γ := Γ) Z k
+  unfold growth at pos
+  exact transitive (rationalLE_congr (qL1_congr (horner_succ C z k)).eqSymm
+      ((RationalAlgebra.add_congr (natCode_multiply M Z) (.eqRefl (natCode A))).eqTrans (natCode_add _ _))
+      (transitive (GaussianRationalL1Algebra.qL1_add (qmul w z) (entry C k))
+        (add_monotone _ _ _ _ (transitive (GaussianRationalL1Algebra.qL1_multiply w z)
+          (RationalAlgebra.multiply_monotone₂ (qL1 w) (qL1 z) _ _ (qL1_nonnegative z)
+            (natCode_nonnegative _) ih hz)) hCoeff)))
+    (natCode_order _ _ (le_congr (.eqRefl _) (congrMul (.eqRefl A) (pw_succ (one+Z) k)).eqSymm
+      (by unfold M growth; ipra_le 𝔞 A * sl pos)))
 
 private def prefixLaw (C z A Z k : PTm n) : Fm PTm n :=
   rationalLE (qL1 (horner C z k)) (natCode (A*growth Z k))

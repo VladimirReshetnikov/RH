@@ -51,15 +51,12 @@ theorem below_absolute (q : PTm n) : Γ ⊢[PRAAx] rationalLE q (absolute q) := 
     (RationalRepresentations.represents_self q) (fraction_represents _ _ (denominator_positive q))
     (denominator_positive q) (denominator_positive q)
   apply zle_of_toZ (two*D*monus u.neg u.pos)
-  have balance : Γ ⊢[PRAAx] u.pos+monus u.neg u.pos ≐ u.neg+monus u.pos u.neg := by
-    refine .orE (le_total u.pos u.neg) ?_ ?_
-    · have h : (le u.pos u.neg :: Γ) ⊢[PRAAx] le u.pos u.neg := Prf.hyp0
-      exact (eq_add_of_le h).eqSymm.eqTrans ((add_zero _).eqSymm.eqTrans (congrAdd (.eqRefl _) h.eqSymm))
-    · have h : (le u.neg u.pos :: Γ) ⊢[PRAAx] le u.neg u.pos := Prf.hyp0
-      exact (congrAdd (.eqRefl _) h).eqTrans ((add_zero _).eqTrans (eq_add_of_le h))
+  have balance : Γ ⊢[PRAAx] u.pos+monus u.neg u.pos ≐ u.neg+monus u.pos u.neg :=
+    .orE (le_total u.pos u.neg)
+      ((eq_add_of_le Prf.hyp0).eqSymm.eqTrans ((add_zero _).eqSymm.eqTrans (congrAdd (.eqRefl _) Prf.hyp0.eqSymm)))
+      ((congrAdd (.eqRefl _) Prf.hyp0).eqTrans ((add_zero _).eqTrans (eq_add_of_le Prf.hyp0)))
   have e := natEq balance
-  simp only [ZT.toZ_mul,ZT.toZ_ofNat]
-  simp only [ZT.toZ,zabs,LeanProofs.IPRA.Probability.Variance.ad]
+  simp only [ZT.toZ_mul,ZT.toZ_ofNat]; simp only [ZT.toZ,zabs,LeanProofs.IPRA.Probability.Variance.ad]
   ipra_simps
   linear_combination 𝔞 D*e
 
@@ -68,13 +65,11 @@ theorem observed_nonnegative (a b : PTm n) : Γ ⊢[PRAAx] nonnegative (observed
 
 theorem original_observation_bound (a b : PTm n) : Γ ⊢[PRAAx]
     rationalLE a (natCode (coarseCeiling a b)) ⋏ rationalLE b (natCode (coarseCeiling a b)) := by
-  let C := observedBound a b
-  let J := coarseCeiling a b
-  have hc : Γ ⊢[PRAAx] rationalLE C (natCode J) := by
-    apply GaussianRationalMetric.comparison_of_cleared _ _ _ _ (denominatorOf C) one
-      (denominator_positive C) (le_refl _) (nonnegative_representation C (observed_nonnegative a b))
-      (natCode_represents J)
-    exact le_congr (one_mul _).eqSymm (mul_comm _ _) (ceiling_lower _ _ (denominator_positive C))
+  have hc : Γ ⊢[PRAAx] rationalLE (observedBound a b) (natCode (coarseCeiling a b)) :=
+    GaussianRationalMetric.comparison_of_cleared _ _ _ _ (denominatorOf (observedBound a b)) one
+      (denominator_positive _) (le_refl _) (nonnegative_representation _ (observed_nonnegative a b))
+      (natCode_represents _)
+      (le_congr (one_mul _).eqSymm (mul_comm _ _) (ceiling_lower _ _ (denominator_positive _)))
   have h := maximum_bounds (Γ := Γ) (absolute a) (absolute b)
   exact .andI (RationalArgmin.transitive (below_absolute a) (RationalArgmin.transitive h.andE₁ hc))
     (RationalArgmin.transitive (below_absolute b) (RationalArgmin.transitive h.andE₂ hc))
@@ -85,14 +80,13 @@ theorem order_of_upper (a b U V : PTm n) (hV : Γ ⊢[PRAAx] le one V)
     Γ ⊢[PRAAx] rationalLE a (add b (fraction U V)) := by
   let A := denominatorOf a
   let B := denominatorOf b
-  have hb := RationalRepresentations.represents_add (Γ := Γ) b (fraction U V) _ _ B V
-    (RationalRepresentations.represents_self b) (fraction_represents U V hV)
   apply RationalArithmetic.order_of_representations _ _ _ _ A (B*V) (RationalRepresentations.represents_self a)
-    hb (denominator_positive a) (RationalAlgebra.positive_product (denominator_positive b) hV)
+    (RationalRepresentations.represents_add b (fraction U V) _ _ B V
+      (RationalRepresentations.represents_self b) (fraction_represents U V hV))
+    (denominator_positive a) (RationalAlgebra.positive_product (denominator_positive b) hV)
   apply zle_of_toZ (monus (V*crossLeft b a+U*A*B) (V*crossLeft a b))
   have e := natEq (eq_add_of_le h)
-  simp only [ZT.toZ_add,ZT.toZ_mul,ZT.toZ_ofNat]
-  simp only [ZT.toZ]
+  simp only [ZT.toZ_add,ZT.toZ_mul,ZT.toZ_ofNat]; simp only [ZT.toZ]
   unfold crossLeft at e ⊢
   dsimp only [A,B] at e ⊢
   ipra_simps
@@ -108,49 +102,45 @@ theorem upper_of_add_order (a b A B : PTm n) (hB : Γ ⊢[PRAAx] le one B)
   let x := numeratorOf a
   let y := numeratorOf b
   let u := numeratorOf c
-  have ha := RationalRepresentations.represents_self (Γ := Γ) a
-  have hb := RationalRepresentations.represents_self (Γ := Γ) b
-  have ep := ZT.toZ_eq (RationalRepresentations.represents_add b (fraction A B) y (ZT.ofNat A) Q B hb
-    (fraction_represents _ _ hB))
+  have ep := ZT.toZ_eq (RationalRepresentations.represents_add b (fraction A B) y (ZT.ofNat A) Q B
+    (RationalRepresentations.represents_self b) (fraction_represents _ _ hB))
   have eo := natEq (eq_add_of_le h)
-  apply RationalRepresentedUpper.from_signed _ _ _ _ P Q _ _ (denominator_positive a) (denominator_positive b) ha hb
+  apply RationalRepresentedUpper.from_signed _ _ _ _ P Q _ _ (denominator_positive a) (denominator_positive b)
+    (RationalRepresentations.represents_self a) (RationalRepresentations.represents_self b)
   apply PolynomialBisection.zle_scale_cancel (c := C) (denominator_positive c)
   apply zle_of_toZ (Q*B*monus (RationalArgmin.left c a) (RationalArgmin.left a c))
   simp only [RationalRepresentedUpper.left,RationalRepresentedUpper.right,ZT.toZ_mul,ZT.toZ_add,ZT.toZ_ofNat] at ep ⊢
-  unfold RationalArgmin.left at eo ⊢
-  simp only [ZT.toZ] at ep ⊢
+  unfold RationalArgmin.left at eo ⊢; simp only [ZT.toZ] at ep ⊢
   dsimp only [P,Q,x,y,u,C,c] at ep ⊢
   ipra_simps
   linear_combination -𝔞(P)*ep-𝔞(Q)*𝔞(B)*eo
 
 theorem move_integer_unit (J V : PTm n) (hV : Γ ⊢[PRAAx] le one V) : Γ ⊢[PRAAx]
     add (natCode J) (fraction (V+one) V) ≐ add (natCode (succ J)) (fraction one V) := by
-  have jl := RationalRepresentations.represents_add (Γ := Γ) (natCode J) (fraction (V+one) V) _ _ one V
-    (natCode_represents J) (fraction_represents _ V hV)
-  have jr := RationalRepresentations.represents_add (Γ := Γ) (natCode (succ J)) (fraction one V) _ _ one V
-    (natCode_represents (succ J)) (fraction_represents _ V hV)
   have h := RationalAlgebra.positive_product (le_refl one) hV
   apply RationalFiniteSum.canonical_equal _ _ _ _ _ _ (RationalArithmetic.add_guard _ _)
-    (RationalArithmetic.add_guard _ _) jl jr h h
+    (RationalArithmetic.add_guard _ _)
+    (RationalRepresentations.represents_add (natCode J) (fraction (V+one) V) _ _ one V
+      (natCode_represents J) (fraction_represents _ V hV))
+    (RationalRepresentations.represents_add (natCode (succ J)) (fraction one V) _ _ one V
+      (natCode_represents (succ J)) (fraction_represents _ V hV)) h h
   ipra_lc
 
 /-- The supplied upper regularity instance at (p,0) produces the original coarse bound plus (2^{-p}). -/
 theorem endpoint_sample_bound (a b q s p : PTm n) (h₀ : Γ ⊢[PRAAx] rationalLE q (natCode (coarseCeiling a b)))
     (h : Γ ⊢[PRAAx] upper s q (pw two p+one) (pw two p)) :
-    Γ ⊢[PRAAx] rationalLE s (add (natCode (coarseBudget a b)) (fraction one (pw two p))) := by
-  have hp : Γ ⊢[PRAAx] le one (pw two p) := GaussianPolynomialPerturbation.power_positive two p (le_succ_self one)
-  exact RationalArgmin.rationalLE_congr (.eqRefl _) (move_integer_unit (coarseCeiling a b) (pw two p) hp)
+    Γ ⊢[PRAAx] rationalLE s (add (natCode (coarseBudget a b)) (fraction one (pw two p))) :=
+  let hp := GaussianPolynomialPerturbation.power_positive (Γ := Γ) two p (le_succ_self one)
+  RationalArgmin.rationalLE_congr (.eqRefl _) (move_integer_unit (coarseCeiling a b) (pw two p) hp)
     (order_of_upper _ _ _ _ hp (upper_order_right _ _ _ _ _ h h₀))
 
 theorem actual_two_endpoint_sample_bounds (A : PR 3) (D P Q p x : PTm n)
     (ha : Γ ⊢[PRAAx] upper (sample A (leftPoint D P) p x) (sample A (leftPoint D P) zero x) (pw two p+one) (pw two p))
     (hb : Γ ⊢[PRAAx] upper (sample A (rightPoint D Q) p x) (sample A (rightPoint D Q) zero x) (pw two p+one) (pw two p)) :
     Γ ⊢[PRAAx] rationalLE (sample A (leftPoint D P) p x) (add (natCode (M A D P Q x)) (fraction one (pw two p))) ⋏
-      rationalLE (sample A (rightPoint D Q) p x) (add (natCode (M A D P Q x)) (fraction one (pw two p))) := by
-  let a := sample A (leftPoint D P) zero x
-  let b := sample A (rightPoint D Q) zero x
-  have h := original_observation_bound (Γ := Γ) a b
-  exact .andI (endpoint_sample_bound a b a _ p h.andE₁ ha) (endpoint_sample_bound a b b _ p h.andE₂ hb)
+      rationalLE (sample A (rightPoint D Q) p x) (add (natCode (M A D P Q x)) (fraction one (pw two p))) :=
+  let h := original_observation_bound (Γ := Γ) (sample A (leftPoint D P) zero x) (sample A (rightPoint D Q) zero x)
+  .andI (endpoint_sample_bound _ _ _ _ p h.andE₁ ha) (endpoint_sample_bound _ _ _ _ p h.andE₂ hb)
 
 def output (A : PR 3) (D P Q k x : PTm n) : PTm n :=
   pairT (leftPoint D P) (pairT (rightPoint D Q) (pairT (M A D P Q x) (localModulus A D P Q k x)))
@@ -160,9 +150,8 @@ def run (A : PR 3) (D P Q k x : PTm n) : PTm n := app (outputF A) ![D,P,Q,k,x]
 
 @[simp] theorem subst_absolute {j : ℕ} (σ : Fin n → PTm j) (q : PTm n) :
     Syn.subst σ (absolute q) = absolute (Syn.subst σ q) := by
-  unfold absolute
-  rw [RationalCubeMidpoint.subst_fraction,LeanProofs.IPRA.Foundations.GapDecision.subst_zabs,
-    RationalSupMetric.subst_numeratorOf,RationalSupMetric.subst_denominatorOf]
+  unfold absolute; rw [RationalCubeMidpoint.subst_fraction, LeanProofs.IPRA.Foundations.GapDecision.subst_zabs,
+    RationalSupMetric.subst_numeratorOf, RationalSupMetric.subst_denominatorOf]
 
 ipra_subst coarseBudget [coarseCeiling, observedBound, naturalNumerator, numeratorOf]
 
