@@ -36,7 +36,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- Read the original signed prefix by the positive integer itself. -/
 def signedBody : PTm 2 := inst2 (prefixBody rawMobiusCharacterBody) (pred (var 0)) (var 1)
 
-private theorem pred_reader (f : PTm 2) (i x : PTm n) :
+theorem pred_reader (f : PTm 2) (i x : PTm n) :
     Γ ⊢[PRAAx] inst2 (inst2 f (pred (var 0)) (var 1)) (succ i) x ≐ inst2 f i x := by
   change Γ ⊢[PRAAx] Syn.subst ![succ i,x] (inst2 f (pred (var 0)) (var 1)) ≐ _
   simp only [subst_inst2, PTm.subst_pred, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
