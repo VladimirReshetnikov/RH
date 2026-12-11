@@ -27,12 +27,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionUni
 open_ipra
 open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qmul)
+open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left qmul_zero_right)
 open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution
-  (exponentCoefficient exponent_inside exponent_outside data)
+  (exponentCoefficient exponent_inside exponent_outside)
 open LeanProofs.IPRA.Analysis.GaussianRationalDegreeConvolution (degreeTerm)
-open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (zeroTerms sum_zero_of_terms)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm)
 open LeanProofs.IPRA.Foundations.BoundedSyntaxInduction (induction_of_formula)
@@ -98,36 +97,28 @@ theorem row_degree_succ (b L a e : PTm n) :
 private theorem row_add_next (b L a x i j J : PTm n) (h : Γ ⊢[PRAAx] rowSplit b L a x i j) (hJ : Γ ⊢[PRAAx] lt J L)
     (ih : Γ ⊢[PRAAx] rowDegree b J a x ≐ rowDegree b J a i + rowDegree b J a j) :
     Γ ⊢[PRAAx] rowDegree b (succ J) a x ≐ rowDegree b (succ J) a i + rowDegree b (succ J) a j := by
-  have sx := row_degree_succ (Γ := Γ) b J a x
-  have si := row_degree_succ (Γ := Γ) b J a i
-  have sj := row_degree_succ (Γ := Γ) b J a j
+  have sx := row_degree_succ (Γ := Γ) b J a x; have si := row_degree_succ (Γ := Γ) b J a i; have sj := row_degree_succ (Γ := Γ) b J a j
   have digits := congrMul (row_split_at b L a x i j J h hJ) (.eqRefl (pw b (pairT a J)))
   ipra_lc natEq sx - natEq si - natEq sj + natEq ih + natEq digits
 
 private theorem row_add (b L a x i j J : PTm n) (h : Γ ⊢[PRAAx] rowSplit b L a x i j) (hJ : Γ ⊢[PRAAx] le J L) :
     Γ ⊢[PRAAx] rowDegree b J a x ≐ rowDegree b J a i + rowDegree b J a j := by
   ipra_induct_upto J
-  · exact (row_degree_zero b a x).eqTrans
-      ((congrAdd (row_degree_zero b a i) (row_degree_zero b a j)).eqTrans (add_zero zero)).eqSymm
-  · ipra_step [ih, hlt] with [h, hJ]
-    exact row_add_next _ _ _ _ _ _ (var 0) h (lt_of_lt_of_le hlt hJ) ih
+  · exact (row_degree_zero b a x).eqTrans ((congrAdd (row_degree_zero b a i) (row_degree_zero b a j)).eqTrans (add_zero zero)).eqSymm
+  · ipra_step [ih, hlt] with [h, hJ]; exact row_add_next _ _ _ _ _ _ (var 0) h (lt_of_lt_of_le hlt hJ) ih
 
 private theorem low_add_next (b L q x i j u : PTm n) (h : Γ ⊢[PRAAx] rowsSplit b L q x i j) (hu : Γ ⊢[PRAAx] lt u q)
     (ih : Γ ⊢[PRAAx] lowDegree b L u x ≐ lowDegree b L u i + lowDegree b L u j) :
     Γ ⊢[PRAAx] lowDegree b L (succ u) x ≐ lowDegree b L (succ u) i + lowDegree b L (succ u) j := by
-  have sx := low_degree_succ (Γ := Γ) b L u x
-  have si := low_degree_succ (Γ := Γ) b L u i
-  have sj := low_degree_succ (Γ := Γ) b L u j
+  have sx := low_degree_succ (Γ := Γ) b L u x; have si := low_degree_succ (Γ := Γ) b L u i; have sj := low_degree_succ (Γ := Γ) b L u j
   have row := row_add b L u x i j L (rows_split_at b L q x i j u h hu) (le_refl L)
   ipra_lc natEq sx - natEq si - natEq sj + natEq ih + natEq row
 
 private theorem low_add (b L q x i j u : PTm n) (h : Γ ⊢[PRAAx] rowsSplit b L q x i j) (hu : Γ ⊢[PRAAx] le u q) :
     Γ ⊢[PRAAx] lowDegree b L u x ≐ lowDegree b L u i + lowDegree b L u j := by
   ipra_induct_upto u
-  · exact (low_degree_zero b L x).eqTrans
-      ((congrAdd (low_degree_zero b L i) (low_degree_zero b L j)).eqTrans (add_zero zero)).eqSymm
-  · ipra_step [ih, hlt] with [h, hu]
-    exact low_add_next _ _ _ _ _ _ (var 0) h (lt_of_lt_of_le hlt hu) ih
+  · exact (low_degree_zero b L x).eqTrans ((congrAdd (low_degree_zero b L i) (low_degree_zero b L j)).eqTrans (add_zero zero)).eqSymm
+  · ipra_step [ih, hlt] with [h, hu]; exact low_add_next _ _ _ _ _ _ (var 0) h (lt_of_lt_of_le hlt hu) ih
 
 /-- If the digits of `x` at the labels of the rows below `q` and the columns below `L` are the sums of the digits of `i`
 and `j`, the part of `x` is the sum of the parts of `i` and `j`. -/
@@ -135,11 +126,8 @@ theorem low_degree_add (b L q x i j : PTm n) (h : Γ ⊢[PRAAx] rowsSplit b L q 
     Γ ⊢[PRAAx] lowDegree b L q x ≐ lowDegree b L q i + lowDegree b L q j := low_add b L q x i j q h (le_refl q)
 
 theorem low_degree_empty (b L q : PTm n) : Γ ⊢[PRAAx] lowDegree b L q zero ≐ zero := by
-  ipra_sum_zero [ha]
-  refine (low_part_at _ _ _ (var 0)).eqTrans ?_
-  ipra_sum_zero [hk]
-  exact (row_part_at _ _ _ (var 0)).eqTrans
-    (mul_eq_zero_of_left ((congrAp2 remF (quo_zero _) (.eqRefl _)).eqTrans (rem_zero _)))
+  ipra_sum_zero [ha]; refine (low_part_at _ _ _ (var 0)).eqTrans ?_; ipra_sum_zero [hk]
+  exact (row_part_at _ _ _ (var 0)).eqTrans (mul_eq_zero_of_left ((congrAp2 remF (quo_zero _) (.eqRefl _)).eqTrans (rem_zero _)))
 
 /-! ## The sum over the columns first -/
 
@@ -148,9 +136,7 @@ private def cellPart : PTm 3 :=
 
 private theorem cell_part_at (b e a k : PTm n) :
     Γ ⊢[PRAAx] inst3 cellPart a k (pairT b e) ≐ dg b (pairT a k) e * pw b (pairT a k) := by
-  simp only [cellPart, inst3]
-  ipra_congr (dg (var 0) (pairT (var 1) (var 2)) (var 3) * pw (var 0) (pairT (var 1) (var 2)) : PTm 4)
-    with [fst_pair b e, .eqRefl a, .eqRefl k, snd_pair b e]
+  simp only [cellPart, inst3]; ipra_congr (dg (var 0) (pairT (var 1) (var 2)) (var 3) * pw (var 0) (pairT (var 1) (var 2)) : PTm 4) with [fst_pair b e, .eqRefl a, .eqRefl k, snd_pair b e]
 
 /-- The part of the monomial of degree `e` in the column `k` and the rows below `q`. -/
 def columnPart (b q e k : PTm n) : PTm n := ap2 (sumF (colB cellPart)) q (pairT k (pairT b e))
@@ -159,22 +145,16 @@ ipra_subst columnPart
 
 private theorem column_term_at (b e a k : PTm n) :
     Γ ⊢[PRAAx] inst2 (colB cellPart) a (pairT k (pairT b e)) ≐ dg b (pairT a k) e * pw b (pairT a k) := by
-  rw [inst2_colB]
-  exact (congrInst3 cellPart (.eqRefl a) (fst_pair _ _) (snd_pair _ _)).eqTrans (cell_part_at b e a k)
+  rw [inst2_colB]; exact (congrInst3 cellPart (.eqRefl a) (fst_pair _ _) (snd_pair _ _)).eqTrans (cell_part_at b e a k)
 
 private theorem row_as_cells (b L a e : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF (rowB cellPart)) L (pairT a (pairT b e)) ≐ rowDegree b L a e := by
-  unfold rowDegree
-  ipra_sum_congr [hk]
-  rw [inst2_rowB]
-  exact (congrInst3 cellPart (fst_pair _ _) (.eqRefl _) (snd_pair _ _)).eqTrans
-    ((cell_part_at _ _ _ (var 0)).eqTrans (row_part_at _ _ _ (var 0)).eqSymm)
+  unfold rowDegree; ipra_sum_congr [hk]; rw [inst2_rowB]
+  exact (congrInst3 cellPart (fst_pair _ _) (.eqRefl _) (snd_pair _ _)).eqTrans ((cell_part_at _ _ _ (var 0)).eqTrans (row_part_at _ _ _ (var 0)).eqSymm)
 
 private theorem low_as_columns (b L q e : PTm n) :
     Γ ⊢[PRAAx] lowDegree b L q e ≐ ap2 (sumF (pB cellPart)) L (pairT q (pairT b e)) := by
-  refine Prf.eqTrans ?_ (fubini cellPart q L (pairT b e))
-  unfold lowDegree
-  ipra_sum_congr [ha]
+  refine Prf.eqTrans ?_ (fubini cellPart q L (pairT b e)); unfold lowDegree; ipra_sum_congr [ha]
   exact (low_part_at _ _ _ (var 0)).eqTrans ((row_as_cells _ _ (var 0) _).eqSymm.eqTrans (oB_at cellPart (var 0) _ _).eqSymm)
 
 /-! ## The address of a word -/
@@ -195,30 +175,22 @@ private theorem word_column (k : PTm n) (paired : Γ ⊢[PRAAx] pairedPrefix E R
     (rows : Γ ⊢[PRAAx] rowsBelow R m q) (hk : Γ ⊢[PRAAx] lt k m) :
     Γ ⊢[PRAAx] columnPart (succ T) q (termAddress E (succ T) m w m) k ≐
       pw (succ T) (pairT (entry R (digit m w k)) k) := by
-  refine Prf.eqTrans ?_ ((sum_delta labelPower (rows_below_at R m q _ rows (digit_bound m w k hk))).eqTrans
-    (label_power_at (succ T) k _))
-  unfold columnPart
-  ipra_sum_congr [ha] with [paired, hm, rows, hk]
-  rw [inst2_dB]
-  exact (column_term_at _ _ (var 0) _).eqTrans
-    ((congrMul (address_digit_at _ _ _ _ _ _ _ (var 0) paired hm rows ha hk) (.eqRefl _)).eqTrans
-      (congrMul (Common.congrEqb (fst_pair _ _).eqSymm (.eqRefl (var 0)))
-        ((congrInst2 labelPower (.eqRefl (var 0)) (snd_pair _ _)).eqTrans (label_power_at _ _ (var 0))).eqSymm))
+  refine Prf.eqTrans ?_ ((sum_delta labelPower (rows_below_at R m q _ rows (digit_bound m w k hk))).eqTrans (label_power_at (succ T) k _))
+  unfold columnPart; ipra_sum_congr [ha] with [paired, hm, rows, hk]; rw [inst2_dB]
+  exact (column_term_at _ _ (var 0) _).eqTrans ((congrMul (address_digit_at _ _ _ _ _ _ _ (var 0) paired hm rows ha hk) (.eqRefl _)).eqTrans
+    (congrMul (Common.congrEqb (fst_pair _ _).eqSymm (.eqRefl (var 0))) ((congrInst2 labelPower (.eqRefl (var 0)) (snd_pair _ _)).eqTrans (label_power_at _ _ (var 0))).eqSymm))
 
 private theorem word_prefix_next (J e : PTm n) (paired : Γ ⊢[PRAAx] pairedPrefix E R m) (hm : Γ ⊢[PRAAx] le m T)
     (rows : Γ ⊢[PRAAx] rowsBelow R m q) (hJ : Γ ⊢[PRAAx] lt J m)
     (he : Γ ⊢[PRAAx] e ≐ termAddress E (succ T) m w m)
     (ih : Γ ⊢[PRAAx] ap2 (sumF (pB cellPart)) J (pairT q (pairT (succ T) e)) ≐ termAddress E (succ T) m w J) :
     Γ ⊢[PRAAx] ap2 (sumF (pB cellPart)) (succ J) (pairT q (pairT (succ T) e)) ≐ termAddress E (succ T) m w (succ J) := by
-  have column : Γ ⊢[PRAAx] columnPart (succ T) q e J ≐ pw (succ T) (pairT (entry R (digit m w J)) J) := by
-    refine Prf.eqTrans ?_ (word_column E R T m w q J paired hm rows hJ)
-    ipra_congr (columnPart (var 0) (var 1) (var 2) (var 3) : PTm 4) with [.eqRefl (succ T), .eqRefl q, he, .eqRefl J]
-  have label : Γ ⊢[PRAAx] TerminalFillingPolynomialMinor.exponentAt E (succ T) (digit m w J) J ≐
-      pw (succ T) (pairT (entry R (digit m w J)) J) :=
-    congrAp2 powF (paired_prefix_at E R m _ J paired (digit_bound m w J hJ) hJ) (.eqRefl _)
-  exact (sum_succ' (pB cellPart) J _).eqTrans
-    ((congrAdd ih ((pB_at cellPart J q _).eqTrans (column.eqTrans label.eqSymm))).eqTrans
-      (term_address_succ E (succ T) m w J).eqSymm)
+  have column : Γ ⊢[PRAAx] columnPart (succ T) q e J ≐ pw (succ T) (pairT (entry R (digit m w J)) J) :=
+    (show Γ ⊢[PRAAx] columnPart (succ T) q e J ≐ columnPart (succ T) q (termAddress E (succ T) m w m) J by
+      ipra_congr (columnPart (var 0) (var 1) (var 2) (var 3) : PTm 4) with [.eqRefl (succ T), .eqRefl q, he, .eqRefl J]).eqTrans
+      (word_column E R T m w q J paired hm rows hJ)
+  have label := congrAp2 powF (paired_prefix_at E R m _ J paired (digit_bound m w J hJ) hJ) (.eqRefl (succ T))
+  exact (sum_succ' (pB cellPart) J _).eqTrans ((congrAdd ih ((pB_at cellPart J q _).eqTrans (column.eqTrans label.eqSymm))).eqTrans (term_address_succ E (succ T) m w J).eqSymm)
 
 private theorem word_prefix (J e : PTm n) (paired : Γ ⊢[PRAAx] pairedPrefix E R m) (hm : Γ ⊢[PRAAx] le m T)
     (rows : Γ ⊢[PRAAx] rowsBelow R m q) (hJ : Γ ⊢[PRAAx] le J m)
@@ -226,8 +198,7 @@ private theorem word_prefix (J e : PTm n) (paired : Γ ⊢[PRAAx] pairedPrefix E
     Γ ⊢[PRAAx] ap2 (sumF (pB cellPart)) J (pairT q (pairT (succ T) e)) ≐ termAddress E (succ T) m w J := by
   ipra_induct_upto J
   · exact (sum_zero _ _).eqTrans (term_address_zero _ _ _ _).eqSymm
-  · ipra_step [ih, hlt] with [paired, hm, rows, hJ, he]
-    exact word_prefix_next _ _ _ _ _ _ (var 0) _ paired hm rows (lt_of_lt_of_le hlt hJ) he ih
+  · ipra_step [ih, hlt] with [paired, hm, rows, hJ, he]; exact word_prefix_next _ _ _ _ _ _ (var 0) _ paired hm rows (lt_of_lt_of_le hlt hJ) he ih
 
 /-- The address of a word of a label matrix with rows below `q` and a block of at most `L` columns is its part in the rows
 below `q` and the columns below `L`. -/
@@ -235,13 +206,11 @@ theorem word_monomial (L : PTm n) (paired : Γ ⊢[PRAAx] pairedPrefix E R m) (h
     (rows : Γ ⊢[PRAAx] rowsBelow R m q) (hL : Γ ⊢[PRAAx] le m L) :
     Γ ⊢[PRAAx] lowDegree (succ T) L q (termAddress E (succ T) m w m) ≐ termAddress E (succ T) m w m := by
   refine (low_as_columns (succ T) L q _).eqTrans ((congrAp2 (sumF (pB cellPart)) (eq_add_of_le hL) (.eqRefl _)).eqTrans
-    ((sum_split (pB cellPart) m (monus L m) _).eqTrans
-      ((congrAdd (word_prefix E R T m w q m _ paired hm rows (le_refl m) (.eqRefl _)) ?_).eqTrans (add_zero _))))
+    ((sum_split (pB cellPart) m (monus L m) _).eqTrans ((congrAdd (word_prefix E R T m w q m _ paired hm rows (le_refl m) (.eqRefl _)) ?_).eqTrans (add_zero _))))
   ipra_sum_zero [hk] with [paired, hm, rows]
   refine (inst2_offB_pair (pB cellPart) (var 0) _ _).eqTrans ((pB_at cellPart _ _ _).eqTrans ?_)
   ipra_sum_zero [ha] with [paired, hm, rows]
-  exact (column_term_at _ _ (var 0) _).eqTrans
-    (mul_eq_zero_of_left (address_digit_absent_at _ _ _ _ _ _ _ (var 0) paired hm rows ha (le_add_right _ _)))
+  exact (column_term_at _ _ (var 0) _).eqTrans (mul_eq_zero_of_left (address_digit_absent_at _ _ _ _ _ _ _ (var 0) paired hm rows ha (le_add_right _ _)))
 
 /-- The same statement for a degree with a nonzero coefficient in the minor. -/
 theorem minor_monomial (L x : PTm n) (paired : Γ ⊢[PRAAx] pairedPrefix E R m) (hm : Γ ⊢[PRAAx] le m T)
@@ -266,9 +235,7 @@ ipra_subst monomialRow [subst_up_shift']
 
 theorem monomial_row_at (X N b L q e : PTm n) (h : Γ ⊢[PRAAx] monomialRow X N b L q)
     (hx : Γ ⊢[PRAAx] neg (exponentCoefficient X N e ≐ qzero)) : Γ ⊢[PRAAx] lowDegree b L q e ≐ e := by
-  have he : Γ ⊢[PRAAx] lt e (succ N) :=
-    .orE (lt_or_le N e) (.botE _ (.impE hx.wk (exponent_outside X N e Prf.hyp0)))
-      (Order.lt_succ_of_le Prf.hyp0)
+  have he : Γ ⊢[PRAAx] lt e (succ N) := .orE (lt_or_le N e) (.botE _ (.impE hx.wk (exponent_outside X N e Prf.hyp0))) (Order.lt_succ_of_le Prf.hyp0)
   ipra_elim h at e with [he, hx] using [monomialRow]
 
 /-- The heights of the first `D` columns of the filling are at most `L`. -/
@@ -300,15 +267,13 @@ private theorem split_monomial (i : PTm n) (layout : Γ ⊢[PRAAx] colouredFilli
       (columnDegree (entry F d) (succ T)) (monus x i) ≐ qzero)) :
     Γ ⊢[PRAAx] lowDegree (succ T) L q x ≐ x := by
   have col := coloured_column_at F Rw Rc κs q D d layout hd
-  have first := monomial_row_at _ _ _ _ _ i ih hP
-  have second := minor_monomial (fstT (entry F d)) (entry Rw d) T (sndT (entry F d)) q L (monus x i) col.andE₁
-    (column_height_le F D T d heights hd) (rows_below_of_colour _ _ _ _ _ col.andE₂)
-    (heights_within_at F D L d within hd) hQ
   have rows : Γ ⊢[PRAAx] rowsSplit (succ T) L q x i (monus x i) := by
-    unfold rowsSplit rowSplit
-    ipra_enter [ha, hk] with [layout, heights, hd, hi, hP, hQ]
+    unfold rowsSplit rowSplit; ipra_enter [ha, hk] with [layout, heights, hd, hi, hP, hQ]
     exact split_digit_at _ _ _ _ _ _ _ _ _ (var 1) _ _ layout heights hd ha hi hP hQ
-  exact (low_degree_add _ _ _ _ _ _ rows).eqTrans ((congrAdd first second).eqTrans (eq_add_of_le hi).eqSymm)
+  exact (low_degree_add _ _ _ _ _ _ rows).eqTrans ((congrAdd (monomial_row_at _ _ _ _ _ i ih hP)
+    (minor_monomial (fstT (entry F d)) (entry Rw d) T (sndT (entry F d)) q L (monus x i) col.andE₁
+      (column_height_le F D T d heights hd) (rows_below_of_colour _ _ _ _ _ col.andE₂) (heights_within_at F D L d within hd) hQ)).eqTrans
+    (eq_add_of_le hi).eqSymm)
 
 private theorem term_zero (i : PTm n) (layout : Γ ⊢[PRAAx] colouredFilling F Rw Rc κs q D)
     (heights : Γ ⊢[PRAAx] le (heightSum F D) T) (within : Γ ⊢[PRAAx] heightsWithin F D L) (hd : Γ ⊢[PRAAx] lt d D)
@@ -320,8 +285,7 @@ private theorem term_zero (i : PTm n) (layout : Γ ⊢[PRAAx] colouredFilling F 
   · exact term_after _ _ _ _ x i after
   · have factor := (term_inside (fillingPolynomial F (succ T) d) (columnMinor (entry F d) (succ T))
         (fillingHorizon F (succ T) d) (columnDegree (entry F d) (succ T)) x i he).eqTrans
-      (qmul_congr (exponent_inside (fillingPolynomial F (succ T) d) (fillingHorizon F (succ T) d) i hi).eqSymm
-        (.eqRefl _))
+      (qmul_congr (exponent_inside (fillingPolynomial F (succ T) d) (fillingHorizon F (succ T) d) i hi).eqSymm (.eqRefl _))
     ipra_cases eq_or_ne (exponentCoefficient (fillingPolynomial F (succ T) d) (fillingHorizon F (succ T) d) i)
         qzero as [hz, hP] with [layout, heights, within, hd, ih, hne, he, factor]
     · exact factor.eqTrans ((qmul_congr hz (.eqRefl _)).eqTrans (qmul_zero_left _))
@@ -336,14 +300,9 @@ private theorem coefficient_zero (layout : Γ ⊢[PRAAx] colouredFilling F Rw Rc
     (ih : Γ ⊢[PRAAx] prefixMonomial F q T L d) (hne : Γ ⊢[PRAAx] neg (lowDegree (succ T) L q x ≐ x)) :
     Γ ⊢[PRAAx] exponentCoefficient (fillingPolynomial F (succ T) (succ d)) (fillingHorizon F (succ T) (succ d))
       x ≐ qzero := by
-  refine (filling_coefficient_convolution F (succ T) d x).eqTrans
-    (sum_zero_of_terms degreeBody (succ (fillingHorizon F (succ T) d))
-      (data (fillingPolynomial F (succ T) d) (columnMinor (entry F d) (succ T)) (fillingHorizon F (succ T) d)
-        (columnDegree (entry F d) (succ T)) x) ?_)
-  unfold zeroTerms
-  ipra_enter [hi] with [layout, heights, within, hd, ih, hne]
-  exact (degree_body_at _ _ _ _ _ (var 0)).eqTrans
-    (term_zero _ _ _ _ _ _ _ _ _ _ (var 0) layout heights within hd ih hne (Order.le_of_lt_succ hi))
+  refine (filling_coefficient_convolution F (succ T) d x).eqTrans ?_
+  ipra_qsum_zero [hi] with [layout, heights, within, hd, ih, hne] using [GaussianRationalDegreeConvolution.degreeConvolution]
+  exact (degree_body_at _ _ _ _ _ (var 0)).eqTrans (term_zero _ _ _ _ _ _ _ _ _ _ (var 0) layout heights within hd ih hne (Order.le_of_lt_succ hi))
 
 private theorem step_at (layout : Γ ⊢[PRAAx] colouredFilling F Rw Rc κs q D)
     (heights : Γ ⊢[PRAAx] le (heightSum F D) T) (within : Γ ⊢[PRAAx] heightsWithin F D L) (hd : Γ ⊢[PRAAx] lt d D)
@@ -373,11 +332,8 @@ private theorem next_invariant (F Rw Rc κs q D T L d : PTm n)
     (layout : Γ ⊢[PRAAx] colouredFilling F Rw Rc κs q D) (heights : Γ ⊢[PRAAx] le (heightSum F D) T)
     (within : Γ ⊢[PRAAx] heightsWithin F D L) (ih : Γ ⊢[PRAAx] monomialInvariant F q D T L d) :
     Γ ⊢[PRAAx] monomialInvariant F q D T L (succ d) := by
-  unfold monomialInvariant
-  ipra_enter [hd] with [layout, heights, within, ih]
-  have prev := Prf.impE ih (le_of_lt hd)
-  unfold prefixMonomial monomialRow
-  ipra_enter [he, hx] with [layout, heights, within, hd, prev]
+  unfold monomialInvariant; ipra_enter [hd] with [layout, heights, within, ih]
+  have prev := Prf.impE ih (le_of_lt hd); unfold prefixMonomial monomialRow; ipra_enter [he, hx] with [layout, heights, within, hd, prev]
   exact step_at _ _ _ _ _ _ _ _ _ (var 0) layout heights within hd prev hx
 
 /-- For a filling coloured by rows below `q`, whose heights are at most `L` and add up to at most `T`, at the radix
@@ -388,24 +344,19 @@ theorem filling_monomial (F Rw Rc κs q D T L d e : PTm n)
     (within : Γ ⊢[PRAAx] heightsWithin F D L) (hd : Γ ⊢[PRAAx] le d D)
     (support : Γ ⊢[PRAAx] neg (exponentCoefficient (fillingPolynomial F (succ T) d)
       (fillingHorizon F (succ T) d) e ≐ qzero)) : Γ ⊢[PRAAx] lowDegree (succ T) L q e ≐ e := by
-  let P : Fm PTm (n + 1) := monomialInvariant (Syn.shift F) (Syn.shift q) (Syn.shift D) (Syn.shift T) (Syn.shift L)
-    (var 0)
+  let P : Fm PTm (n + 1) := monomialInvariant (Syn.shift F) (Syn.shift q) (Syn.shift D) (Syn.shift T) (Syn.shift L) (var 0)
   have h0 : Γ ⊢[PRAAx] P.subst (Syn.inst zero) := by
-    have b0 : Γ ⊢[PRAAx] monomialInvariant F q D T L zero := by
-      unfold monomialInvariant prefixMonomial monomialRow
-      ipra_enter [_hd, he, hx]
+    simpa [P, Syn.inst_zero, Syn.subst_inst_shift] using show Γ ⊢[PRAAx] monomialInvariant F q D T L zero from by
+      unfold monomialInvariant prefixMonomial monomialRow; ipra_enter [_hd, he, hx]
       have degree := empty_filling_supported_degree _ _ (var 0) hx
       exact (low_degree_congr _ _ _ degree).eqTrans ((low_degree_empty _ _ _).eqTrans degree.eqSymm)
-    simpa [P, Syn.inst_zero, Syn.subst_inst_shift] using b0
   have step : Γ ⊢[PRAAx] .all (P ⟶ P.subst (repl (succ (var 0)))) := by
-    simp only [P, subst_monomialInvariant, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-    ipra_enter [ih] with [layout, heights, within]
+    simp only [P, subst_monomialInvariant, Syn.subst_var, Syn.repl_zero, subst_repl_shift]; ipra_enter [ih] with [layout, heights, within]
     exact next_invariant _ _ _ _ _ _ _ _ (var 0) layout heights within ih
-  have all : Γ ⊢[PRAAx] .all P :=
-    induction_of_formula (invariantSyntax (Syn.shift F) (Syn.shift q) (Syn.shift D) (Syn.shift T) (Syn.shift L)
-      (var 0)) (P := P) rfl h0 (step1_of_all step)
-  have law : Γ ⊢[PRAAx] monomialInvariant F q D T L d := by
-    simpa [P, Syn.inst_zero, Syn.subst_inst_shift] using all.allE d
+  have all : Γ ⊢[PRAAx] .all P := induction_of_formula
+    (invariantSyntax (Syn.shift F) (Syn.shift q) (Syn.shift D) (Syn.shift T) (Syn.shift L) (var 0))
+    (P := P) rfl h0 (step1_of_all step)
+  have law : Γ ⊢[PRAAx] monomialInvariant F q D T L d := by simpa [P, Syn.inst_zero, Syn.subst_inst_shift] using all.allE d
   exact monomial_row_at _ _ _ _ _ e (Prf.impE law hd) support
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionUniqueMonomial

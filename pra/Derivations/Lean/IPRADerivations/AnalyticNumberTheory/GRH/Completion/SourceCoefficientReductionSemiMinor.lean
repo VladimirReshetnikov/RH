@@ -46,7 +46,7 @@ open LeanProofs.IPRA.Analysis.GaussianRationalPowerAlgebra (qmul_commutative)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (delta)
 open LeanProofs.IPRA.Analysis.GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum (termsEqual)
-open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (zeroTerms sum_zero_of_terms sum_delta_canonical)
+open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (sum_delta_canonical)
 open LeanProofs.IPRA.Analysis.GaussianRationalPermutationSum (boundedRange inverseLaw)
 open LeanProofs.IPRA.Analysis.GaussianInverseBinomialRows (negative_congr negative_product)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminant (wordCode)
@@ -93,9 +93,7 @@ theorem colour_rows_at (R Rc κ m q r : PTm n) (h : Γ ⊢[PRAAx] colourRows R R
 
 theorem rows_below_of_colour (R Rc κ m q : PTm n) (h : Γ ⊢[PRAAx] colourRows R Rc κ m q) :
     Γ ⊢[PRAAx] rowsBelow R m q := by
-  unfold rowsBelow
-  ipra_enter [hr] with [h]
-  exact (colour_rows_at _ _ _ _ _ (var 0) h hr).andE₁
+  unfold rowsBelow; ipra_enter [hr] with [h]; exact (colour_rows_at _ _ _ _ _ (var 0) h hr).andE₁
 
 /-! ## Products with a zero or unit factor -/
 
@@ -167,9 +165,7 @@ theorem cell_absent (paired : Γ ⊢[PRAAx] pairedPrefix E R m) (hm : Γ ⊢[PRA
     Γ ⊢[PRAAx] wordCell E (succ T) m Rc τ k d a t ≐ qzero :=
   .orE (eq_or_ne (termAddress E (succ T) m (wordCode m t) m) (d + shiftAt (succ T) a k))
     (left_zero_of_digit _ _ _ ((digit_scalar_address E (succ T) m k d a t Prf.hyp0).eqTrans
-      ((signed_congr_parts
-        (address_digit_absent E R T m (wordCode m t) k q a paired.wk hm.wk rows.wk ha.wk hmk.wk)
-        (.eqRefl zero)).eqTrans signed_zero)))
+      ((signed_congr_parts (address_digit_absent E R T m (wordCode m t) k q a paired.wk hm.wk rows.wk ha.wk hmk.wk) (.eqRefl zero)).eqTrans signed_zero)))
     (cell_miss_address E (succ T) m Rc τ k d a t Prf.hyp0)
 
 /-- The digit scalar of a cell whose word has the shifted degree as its address, for `k + 1 < m`:
@@ -191,30 +187,20 @@ private theorem cell_hit (paired : Γ ⊢[PRAAx] pairedPrefix E R m) (hm : Γ �
     (h : Γ ⊢[PRAAx] termAddress E (succ T) m (wordCode m t) m ≐ d + shiftAt (succ T) a k)
     (hs : Γ ⊢[PRAAx] entry R (digit m (wordCode m t) (succ k)) ≐ a) :
     Γ ⊢[PRAAx] wordCell E (succ T) m Rc τ k d a t ≐
-      qmul (delta (entry R (digit m (wordCode m t) (succ k))) a) (wordValue R (succ T) m τ κ k d t) := by
-  have colour := (colour_rows_at R Rc κ m q _ rows (digit_bound m (wordCode m t) (succ k) hk)).andE₂
-  have scalar : Γ ⊢[PRAAx] signed (eqb (entry Rc a) τ) zero ≐ signed (eqb κ τ) zero :=
-    signed_congr_parts (Common.congrEqb ((entry_congr (.eqRefl Rc) hs.eqSymm).eqTrans colour) (.eqRefl τ))
-      (.eqRefl zero)
-  have digitOne : Γ ⊢[PRAAx] digitScalar (succ T) (pairT a (succ k)) (d + shiftAt (succ T) a k) ≐ qone :=
-    (digit_scalar_bit E R T m k q d a t paired hm (rows_below_of_colour R Rc κ m q rows) ha hk h).eqTrans
-      ((signed_congr_parts (eqb_of_eq hs) (.eqRefl zero)).eqTrans signed_one)
-  have low : Γ ⊢[PRAAx] lowAddress R (succ T) m (wordCode m t) k ≐ d :=
-    low_of_shifted E R (succ T) m (wordCode m t) k d paired hk (radix_positive T)
-      (h.eqTrans (congrAdd (.eqRefl d) (shift_at_congr (succ T) k hs.eqSymm)))
-  have left : Γ ⊢[PRAAx] wordCell E (succ T) m Rc τ k d a t ≐
-      qmul (signed (eqb κ τ) zero) (signPoint m (wordCode m t)) :=
-    qmul_congr scalar ((qmul_congr digitOne (signed_term_at_matching_degree E (succ T) m t _ h)).eqTrans
-      (one_left _ (sign_canonical m (wordCode m t))))
-  have right : Γ ⊢[PRAAx]
-      qmul (delta (entry R (digit m (wordCode m t) (succ k))) a) (wordValue R (succ T) m τ κ k d t) ≐
-        qmul (signPoint m (wordCode m t)) (signed (eqb κ τ) zero) :=
-    (qmul_congr (delta_equal _ _ hs)
+      qmul (delta (entry R (digit m (wordCode m t) (succ k))) a) (wordValue R (succ T) m τ κ k d t) :=
+  let scalar := signed_congr_parts (Common.congrEqb ((entry_congr (.eqRefl Rc) hs.eqSymm).eqTrans
+    (colour_rows_at R Rc κ m q _ rows (digit_bound m (wordCode m t) (succ k) hk)).andE₂) (.eqRefl τ)) (.eqRefl zero)
+  let digitOne := (digit_scalar_bit E R T m k q d a t paired hm (rows_below_of_colour R Rc κ m q rows) ha hk h).eqTrans
+    ((signed_congr_parts (eqb_of_eq hs) (.eqRefl zero)).eqTrans signed_one)
+  let low := low_of_shifted E R (succ T) m (wordCode m t) k d paired hk (radix_positive T)
+    (h.eqTrans (congrAdd (.eqRefl d) (shift_at_congr (succ T) k hs.eqSymm)))
+  (qmul_congr scalar ((qmul_congr digitOne (signed_term_at_matching_degree E (succ T) m t _ h)).eqTrans
+    (one_left _ (sign_canonical m (wordCode m t))))).eqTrans
+    ((qmul_commutative _ _).eqTrans ((qmul_congr (delta_equal _ _ hs)
       (qmul_congr (.eqRefl (signPoint m (wordCode m t)))
         ((qmul_congr (.eqRefl (signed (eqb κ τ) zero)) (delta_equal _ _ low)).eqTrans
           (GaussianReciprocalHorner.qmul_one_right _ (signed_canonical _ _))))).eqTrans
-      (one_left _ (qmul_canonical _ _))
-  exact left.eqTrans ((qmul_commutative _ _).eqTrans right.eqSymm)
+      (one_left _ (qmul_canonical _ _))).eqSymm)
 
 /-- The value of a word times the indicator of a row is zero if the row is the one assigned to the
 column `k + 1` and the address of the word is not the shifted degree. -/
@@ -250,14 +236,11 @@ theorem cell_single (paired : Γ ⊢[PRAAx] pairedPrefix E R m) (hm : Γ ⊢[PRA
   .orE (eq_or_ne (termAddress E (succ T) m (wordCode m t) m) (d + shiftAt (succ T) a k))
     (.orE (eq_or_ne (entry R (digit m (wordCode m t) (succ k))) a)
       (cell_hit E R T m Rc τ κ k q d a t paired.wk.wk hm.wk.wk rows.wk.wk ha.wk.wk hk.wk.wk Prf.hyp1 Prf.hyp0)
-      ((cell_miss_row E R T m Rc τ k q d a t paired.wk.wk hm.wk.wk
-          (rows_below_of_colour R Rc κ m q rows).wk.wk ha.wk.wk hk.wk.wk Prf.hyp1 Prf.hyp0).eqTrans
+      ((cell_miss_row E R T m Rc τ k q d a t paired.wk.wk hm.wk.wk (rows_below_of_colour R Rc κ m q rows).wk.wk ha.wk.wk hk.wk.wk Prf.hyp1 Prf.hyp0).eqTrans
         (right_zero_of_unit _ _ (delta_unequal _ _ Prf.hyp0)).eqSymm))
     (.orE (eq_or_ne (entry R (digit m (wordCode m t) (succ k))) a)
-      ((cell_miss_address E (succ T) m Rc τ k d a t Prf.hyp1).eqTrans
-        (value_miss_low E R T m τ κ k d a t paired.wk.wk hk.wk.wk Prf.hyp1 Prf.hyp0).eqSymm)
-      ((cell_miss_address E (succ T) m Rc τ k d a t Prf.hyp1).eqTrans
-        (right_zero_of_unit _ _ (delta_unequal _ _ Prf.hyp0)).eqSymm))
+      ((cell_miss_address E (succ T) m Rc τ k d a t Prf.hyp1).eqTrans (value_miss_low E R T m τ κ k d a t paired.wk.wk hk.wk.wk Prf.hyp1 Prf.hyp0).eqSymm)
+      ((cell_miss_address E (succ T) m Rc τ k d a t Prf.hyp1).eqTrans (right_zero_of_unit _ _ (delta_unequal _ _ Prf.hyp0)).eqSymm))
 
 /-! ## The programs of the word values and of the exchange of ranks -/
 
@@ -279,18 +262,15 @@ variable (b : PTm n)
 
 theorem word_body_at :
     Γ ⊢[PRAAx] inst2 wordBody t (cellData E R b m Rc τ κ k d) ≐ wordValue R b m τ κ k d t := by
-  simp [wordBody, inst2]
-  exact word_value_congr (field_at E R b m Rc τ κ k d 1) (field_at E R b m Rc τ κ k d 2)
-    (field_at E R b m Rc τ κ k d 3) (field_at E R b m Rc τ κ k d 5) (field_at E R b m Rc τ κ k d 6)
-    (field_at E R b m Rc τ κ k d 7) (field_at E R b m Rc τ κ k d 8) (.eqRefl t)
+  simp [wordBody, inst2]; exact word_value_congr (field_at E R b m Rc τ κ k d 1) (field_at E R b m Rc τ κ k d 2) (field_at E R b m Rc τ κ k d 3)
+    (field_at E R b m Rc τ κ k d 5) (field_at E R b m Rc τ κ k d 6) (field_at E R b m Rc τ κ k d 7) (field_at E R b m Rc τ κ k d 8) (.eqRefl t)
 
 private theorem rank_congr {m m' k k' t t' : PTm n} (hm : Γ ⊢[PRAAx] m ≐ m') (hk : Γ ⊢[PRAAx] k ≐ k')
     (ht : Γ ⊢[PRAAx] t ≐ t') : Γ ⊢[PRAAx] rankSwap m k t ≐ rankSwap m' k' t' := by
   ipra_congr (rankSwap (var 0) (var 1) (var 2) : PTm 3) with [hm, hk, ht]
 
 theorem rank_body_at : Γ ⊢[PRAAx] inst2 rankBody t (cellData E R b m Rc τ κ k d) ≐ rankSwap m k t := by
-  simp [rankBody, inst2]
-  exact rank_congr (field_at E R b m Rc τ κ k d 3) (field_at E R b m Rc τ κ k d 7) (.eqRefl t)
+  simp [rankBody, inst2]; exact rank_congr (field_at E R b m Rc τ κ k d 3) (field_at E R b m Rc τ κ k d 7) (.eqRefl t)
 
 /-! ## The sum over the rows -/
 
@@ -301,18 +281,13 @@ theorem column_value (paired : Γ ⊢[PRAAx] pairedPrefix E R m) (hm : Γ ⊢[PR
     Γ ⊢[PRAAx] GaussianRationalFubini.column cellBody t q (cellData E R (succ T) m Rc τ κ k d) ≐
       wordValue R (succ T) m τ κ k d t := by
   have selected := sum_delta_canonical (Γ := Γ) constBody q (entry R (digit m (wordCode m t) (succ k)))
-    (wordValue R (succ T) m τ κ k d t)
-    (colour_rows_at R Rc κ m q _ rows (digit_bound m (wordCode m t) (succ k) hk)).andE₁
+    (wordValue R (succ T) m τ κ k d t) (colour_rows_at R Rc κ m q _ rows (digit_bound m (wordCode m t) (succ k) hk)).andE₁
     (by rw [const_body_at]; exact word_value_canonical _ _ _ _ _ _ _ _)
   rw [const_body_at] at selected
-  refine (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_).eqTrans selected
-  unfold termsEqual
-  ipra_enter [ha] with [paired, hm, rows, hk]
-  rw [← GaussianRationalFubini.column_body_at]
-  refine (GaussianRationalFubini.column_entry cellBody (var 0) _ _).eqTrans
-    ((cell_body_at _ _ _ _ _ _ _ _ _ (var 0) _).eqTrans
-      ((cell_single _ _ _ _ _ _ _ _ _ _ (var 0) _ paired hm rows ha hk).eqTrans ?_))
-  simpa [const_body_at] using (GaussianRationalMatrixFiniteSums.delta_body_at constBody _ (var 0) _).eqSymm
+  refine Prf.eqTrans ?_ selected
+  ipra_qsum_congr [ha] with [paired, hm, rows, hk]
+  rw [const_body_at]
+  exact (cell_body_at _ _ _ _ _ _ _ _ _ (var 0) _).eqTrans (cell_single _ _ _ _ _ _ _ _ _ _ (var 0) _ paired hm rows ha hk)
 
 /-- For `k + 1 < m` the double sum of the cells, columns first, is the sum of the values of the
 retained words. -/
@@ -320,47 +295,31 @@ theorem columns_value (paired : Γ ⊢[PRAAx] pairedPrefix E R m) (hm : Γ ⊢[P
     (rows : Γ ⊢[PRAAx] colourRows R Rc κ m q) (hk : Γ ⊢[PRAAx] lt (succ k) m) :
     Γ ⊢[PRAAx] GaussianRationalFubini.columnFirst cellBody q (count m) (cellData E R (succ T) m Rc τ κ k d) ≐
       GaussianRationalFiniteSum.sum wordBody (count m) (cellData E R (succ T) m Rc τ κ k d) := by
-  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
-  unfold termsEqual
-  ipra_enter [ht] with [paired, hm, rows, hk]
-  rw [← GaussianRationalFubini.column_sum_body_at]
-  exact (GaussianRationalFubini.column_sum_at cellBody (var 0) _ _).eqTrans
-    ((column_value _ _ _ _ _ _ _ _ _ _ (var 0) paired hm rows hk).eqTrans
-      (word_body_at _ _ _ _ _ _ _ _ (var 0) _).eqSymm)
+  ipra_qsum_congr [ht] with [paired, hm, rows, hk]
+  exact (column_value _ _ _ _ _ _ _ _ _ _ (var 0) paired hm rows hk).eqTrans (word_body_at _ _ _ _ _ _ _ _ (var 0) _).eqSymm
 
 /-! ## The sum over the words -/
 
 /-- The value of the word with the positions `k` and `k + 1` exchanged is the negative of the value
 of the word. -/
 theorem flip_value (ht : Γ ⊢[PRAAx] lt t (count m)) (hk : Γ ⊢[PRAAx] lt (succ k) m) :
-    Γ ⊢[PRAAx] wordValue R b m τ κ k d (rankSwap m k t) ≐ qnegative (wordValue R b m τ κ k d t) := by
-  have moved := (retained_transport m k t ht hk).andE₂
-  have low : Γ ⊢[PRAAx] lowAddress R b m (wordCode m (rankSwap m k t)) k ≐ lowAddress R b m (wordCode m t) k :=
-    (low_address_congr R b m k moved).eqTrans (low_swap R b m (wordCode m t) k hk)
-  exact (qmul_congr (retained_sign_flip m k t ht hk)
-    (qmul_congr (.eqRefl (signed (eqb κ τ) zero)) (delta_congr low (.eqRefl d)))).eqTrans
-    (negative_product _ _).eqSymm
+    Γ ⊢[PRAAx] wordValue R b m τ κ k d (rankSwap m k t) ≐ qnegative (wordValue R b m τ κ k d t) :=
+  (qmul_congr (retained_sign_flip m k t ht hk) (qmul_congr (.eqRefl (signed (eqb κ τ) zero))
+    (delta_congr ((low_address_congr R b m k (retained_transport m k t ht hk).andE₂).eqTrans (low_swap R b m (wordCode m t) k hk))
+      (.eqRefl d)))).eqTrans (negative_product _ _).eqSymm
 
 /-- For `k + 1 < m` the sum of the values of the retained words is zero. -/
 theorem words_cancel (hk : Γ ⊢[PRAAx] lt (succ k) m) :
     Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum wordBody (count m) (cellData E R b m Rc τ κ k d) ≐ qzero := by
   refine involution_cancel wordBody rankBody (count m) _ ?_ ?_ ?_
-  · unfold boundedRange
-    ipra_enter [ht] with [hk]
-    exact lt_congr (rank_body_at _ _ _ _ _ _ _ _ (var 0) _).eqSymm (.eqRefl _)
-      (retained_transport _ _ _ ht hk).andE₁
-  · unfold inverseLaw
-    ipra_enter [ht] with [hk]
-    exact (rank_body_at _ _ _ _ _ _ _ _ _ _).eqTrans
-      ((rank_congr (.eqRefl _) (.eqRefl _) (rank_body_at _ _ _ _ _ _ _ _ (var 0) _)).eqTrans
-        (rank_involution _ _ _ ht hk))
-  · unfold termsEqual
-    ipra_enter [ht] with [hk]
+  · unfold boundedRange; ipra_enter [ht] with [hk]
+    exact lt_congr (rank_body_at _ _ _ _ _ _ _ _ (var 0) _).eqSymm (.eqRefl _) (retained_transport _ _ _ ht hk).andE₁
+  · unfold inverseLaw; ipra_enter [ht] with [hk]
+    exact (rank_body_at _ _ _ _ _ _ _ _ _ _).eqTrans ((rank_congr (.eqRefl _) (.eqRefl _) (rank_body_at _ _ _ _ _ _ _ _ (var 0) _)).eqTrans (rank_involution _ _ _ ht hk))
+  · unfold termsEqual; ipra_enter [ht] with [hk]
     exact (word_body_at _ _ _ _ _ _ _ _ _ _).eqTrans
-      ((word_value_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (.eqRefl _) (.eqRefl _) (.eqRefl _) (.eqRefl _)
-        (rank_body_at _ _ _ _ _ _ _ _ (var 0) _)).eqTrans
-        ((flip_value _ _ _ _ _ _ (var 0) _ ht hk).eqTrans
-          (negative_congr (word_body_at _ _ _ _ _ _ _ _ (var 0) _)).eqSymm))
+      ((word_value_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (.eqRefl _) (.eqRefl _) (.eqRefl _) (.eqRefl _) (rank_body_at _ _ _ _ _ _ _ _ (var 0) _)).eqTrans
+        ((flip_value _ _ _ _ _ _ (var 0) _ ht hk).eqTrans (negative_congr (word_body_at _ _ _ _ _ _ _ _ (var 0) _)).eqSymm))
 
 /-! ## The rows without the column `k + 1` -/
 
@@ -369,19 +328,9 @@ theorem cells_absent (paired : Γ ⊢[PRAAx] pairedPrefix E R m) (hm : Γ ⊢[PR
     (rows : Γ ⊢[PRAAx] rowsBelow R m q) (hmk : Γ ⊢[PRAAx] le m (succ k)) :
     Γ ⊢[PRAAx] GaussianRationalFubini.rowFirst cellBody q (count m) (cellData E R (succ T) m Rc τ κ k d) ≐
       qzero := by
-  refine sum_zero_of_terms (GaussianRationalFubini.rowSumBody cellBody) q
-    (pairT (count m) (cellData E R (succ T) m Rc τ κ k d)) ?_
-  unfold zeroTerms
-  ipra_enter [ha] with [paired, hm, rows, hmk]
-  rw [← GaussianRationalFubini.row_sum_body_at]
-  refine (GaussianRationalFubini.row_sum_at cellBody (var 0) _ _).eqTrans
-    (sum_zero_of_terms (GaussianRationalFubini.rowBody cellBody) _ _ ?_)
-  unfold zeroTerms
-  ipra_enter [ht] with [paired, hm, rows, ha, hmk]
-  rw [← GaussianRationalFubini.row_body_at]
-  exact (GaussianRationalFubini.row_entry cellBody _ (var 0) _).eqTrans
-    ((cell_body_at _ _ _ _ _ _ _ _ _ _ (var 0)).eqTrans
-      (cell_absent _ _ _ _ _ _ _ _ _ _ (var 0) paired hm rows ha hmk))
+  ipra_qsum_zero [ha] with [paired, hm, rows, hmk]
+  ipra_qsum_zero [ht] with [paired, hm, rows, ha, hmk]
+  exact (cell_body_at _ _ _ _ _ _ _ _ _ _ (var 0)).eqTrans (cell_absent _ _ _ _ _ _ _ _ _ _ (var 0) paired hm rows ha hmk)
 
 /-! ## The derivation kills the minor -/
 
@@ -392,12 +341,10 @@ theorem raising_sum_minor_zero (paired : Γ ⊢[PRAAx] pairedPrefix E R m) (hm :
     Γ ⊢[PRAAx] raisingSum colourBody labelBody shiftBody
         (polynomialMinor E (succ T) m (horizon E (succ T) m)) (m * horizon E (succ T) m) (succ T)
         (columnData (succ T) Rc τ k) q d ≐ qzero :=
-  (raising_sum_cells E R (succ T) m Rc τ κ k q d).eqTrans
-    (.orE (lt_or_le (succ k) m)
-      ((GaussianRationalFubini.fubini cellBody q (count m) _).eqTrans
-        ((columns_value E R T m Rc τ κ k q d paired.wk hm.wk rows.wk Prf.hyp0).eqTrans
-          (words_cancel E R m Rc τ κ k d (succ T) Prf.hyp0)))
-      (cells_absent E R T m Rc τ κ k q d paired.wk hm.wk (rows_below_of_colour R Rc κ m q rows).wk Prf.hyp0))
+  (raising_sum_cells E R (succ T) m Rc τ κ k q d).eqTrans (.orE (lt_or_le (succ k) m)
+    ((GaussianRationalFubini.fubini cellBody q (count m) _).eqTrans ((columns_value E R T m Rc τ κ k q d paired.wk hm.wk rows.wk Prf.hyp0).eqTrans
+      (words_cancel E R m Rc τ κ k d (succ T) Prf.hyp0)))
+    (cells_absent E R T m Rc τ κ k q d paired.wk hm.wk (rows_below_of_colour R Rc κ m q rows).wk Prf.hyp0))
 
 /-- The column-raising derivation of every colour `τ` and every column `k`, over the rows below
 `q`, kills the minor of a paired label matrix whose rows are below `q` and have one colour, at a
@@ -408,10 +355,8 @@ theorem column_raising_kills_minor (paired : Γ ⊢[PRAAx] pairedPrefix E R m) (
       (columnDerived (polynomialMinor E (succ T) m (horizon E (succ T) m)) (m * horizon E (succ T) m) (succ T)
         Rc τ k q)
       (m * horizon E (succ T) m) := by
-  unfold rowVanishes
-  ipra_enter [he] with [paired, hm, rows] using [columnDerived]
-  exact (derived_row_coefficient colourBody labelBody shiftBody _ _ _ _ _ (var 0)).eqTrans
-    (raising_sum_minor_zero _ _ _ _ _ _ _ _ _ (var 0) paired hm rows)
+  unfold rowVanishes; ipra_enter [he] with [paired, hm, rows] using [columnDerived]
+  exact (derived_row_coefficient colourBody labelBody shiftBody _ _ _ _ _ (var 0)).eqTrans (raising_sum_minor_zero _ _ _ _ _ _ _ _ _ (var 0) paired hm rows)
 
 end Minor
 

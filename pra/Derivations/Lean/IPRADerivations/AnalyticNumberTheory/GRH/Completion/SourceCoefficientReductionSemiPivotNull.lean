@@ -47,7 +47,6 @@ open LeanProofs.IPRA.Analysis.GaussianRationalPowerAlgebra (qmul_commutative)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (table table_lookup)
 open LeanProofs.IPRA.Analysis.GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
 open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution (exponentCoefficient)
-open LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum (termsEqual)
 open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (scalarBody scalarData scalar_body_at scalarDot)
 open LeanProofs.IPRA.Analysis.GaussianRationalRightMapComposition (right_map_assoc_at)
 open LeanProofs.IPRA.Analysis.GaussianRationalRightMapRank (rightMap right_map_cell)
@@ -57,8 +56,7 @@ open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 open LeanProofs.IPRA.Foundations.BoundedSyntaxInduction (induction_of_formula)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open SourceCoefficientReductionSemiClass
-  (pairing pairingBody pairingData pairing_body_at annihilated annihilated_at semiClass rowNull uniqueness)
+open SourceCoefficientReductionSemiClass (pairing pairing_body_at annihilated annihilated_at semiClass rowNull uniqueness)
 open SourceCoefficientReductionSemiSolutionUnit (solution_zero_above solution_unit_diagonal)
 open SourceCoefficientReductionSignedScalar (signed_of_equal signed_of_succ)
 open SourceCoefficientReductionTriangularIdentity
@@ -68,16 +66,13 @@ open TerminalIntegralCoefficientCertificate (integerTable)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-local notation "deltaBody" => GaussianRationalMatrixFiniteSums.deltaBody
-
 /-! ## The pivot columns of a row -/
 
 /-- The program that reads the cell `(i, c)` of the table `A` from the data `pairT A i`. -/
 def cellReader : PTm 2 := cell (fstT (var 1)) (sndT (var 1)) (var 0)
 
 theorem cell_reader_at (A i c : PTm n) : Γ ⊢[PRAAx] inst2 cellReader c (pairT A i) ≐ cell A i c := by
-  simp [cellReader, inst2]
-  ipra_congr (cell (var 0) (var 1) (var 2) : PTm 3) with [fst_pair A i, snd_pair A i, .eqRefl c]
+  simp [cellReader, inst2]; ipra_congr (cell (var 0) (var 1) (var 2) : PTm 3) with [fst_pair A i, snd_pair A i, .eqRefl c]
 
 /-- The cell `(i, s)` of the product of a table `A` with the selector of the pivot columns is the
 canonical form of the cell of `A` at the pivot column `Pv[s]`. -/
@@ -85,15 +80,11 @@ theorem selection_cell (A Pv N L R i s : PTm n) (hi : Γ ⊢[PRAAx] lt i R) (hs 
     (below : Γ ⊢[PRAAx] lt (entry Pv s) L) :
     Γ ⊢[PRAAx] cell (rightMap A (selector Pv N L) R L N) i s ≐ recode (cell A i (entry Pv s)) := by
   refine (right_map_cell A (selector Pv N L) R L N i s hi hs).eqTrans
-    ((GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_).eqTrans
-      ((GaussianRationalMatrixFiniteSums.sum_delta cellReader L (entry Pv s) (pairT A i) below).eqTrans
-        (recode_congr (cell_reader_at A i (entry Pv s)))))
-  unfold termsEqual; ipra_enter [hc] with [hs]
+    (Prf.eqTrans ?_ ((GaussianRationalMatrixFiniteSums.sum_delta cellReader L (entry Pv s) (pairT A i) below).eqTrans (recode_congr (cell_reader_at A i (entry Pv s)))))
+  ipra_qsum_congr [hc] with [hs] using [scalarDot]
   exact (scalar_body_at _ _ _ _ (var 0)).eqTrans
     ((qmul_congr (.eqRefl _) ((selector_at _ _ _ (var 0) _ hc hs).eqTrans (delta_symm _ _))).eqTrans
-      ((qmul_commutative _ _).eqTrans
-        ((qmul_congr (.eqRefl _) (cell_reader_at _ _ (var 0)).eqSymm).eqTrans
-          (GaussianRationalMatrixFiniteSums.delta_body_at cellReader _ (var 0) _).eqSymm)))
+      ((qmul_commutative _ _).eqTrans (qmul_congr (.eqRefl _) (cell_reader_at _ _ (var 0)).eqSymm)))
 
 /-! ## The inverse as the selection of the solution -/
 
@@ -103,16 +94,11 @@ theorem inverse_dot (A B T Pv N L R i s : PTm n) (sys : Γ ⊢[PRAAx] pivotSyste
     (hi : Γ ⊢[PRAAx] lt i R) (hs : Γ ⊢[PRAAx] lt s N) :
     Γ ⊢[PRAAx] scalarDot A (integerTable (triangularInverse T Pv N L) L N) L i s ≐
       scalarDot (rightMap A (selector Pv N L) R L N) (integerTable (solutionTable T N) N N) N i s := by
-  refine (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_).eqTrans
-    ((right_map_cell A (rightMap (selector Pv N L) (integerTable (solutionTable T N) N N) L N N) R L N i s hi
-        hs).eqSymm.eqTrans
-      ((right_map_assoc_at A (selector Pv N L) (integerTable (solutionTable T N) N N) R L N N i s hi hs).eqSymm.eqTrans
-        (right_map_cell (rightMap A (selector Pv N L) R L N) (integerTable (solutionTable T N) N N) R N N i s hi
-          hs)))
-  unfold termsEqual; ipra_enter [hc] with [sys, hs]
-  exact (scalar_body_at _ _ _ _ (var 0)).eqTrans
-    ((qmul_congr (.eqRefl _) (inverse_as_selection _ _ _ _ _ (var 0) _ sys hc hs)).eqTrans
-      (scalar_body_at _ _ _ _ (var 0)).eqSymm)
+  refine Prf.eqTrans ?_ ((right_map_cell A (rightMap (selector Pv N L) (integerTable (solutionTable T N) N N) L N N) R L N i s hi hs).eqSymm.eqTrans
+    ((right_map_assoc_at A (selector Pv N L) (integerTable (solutionTable T N) N N) R L N N i s hi hs).eqSymm.eqTrans
+      (right_map_cell (rightMap A (selector Pv N L) R L N) (integerTable (solutionTable T N) N N) R N N i s hi hs)))
+  ipra_qsum_congr [hc] with [sys, hs] using [scalarDot]
+  exact (scalar_body_at _ _ _ _ (var 0)).eqTrans ((qmul_congr (.eqRefl _) (inverse_as_selection _ _ _ _ _ (var 0) _ sys hc hs)).eqTrans (scalar_body_at _ _ _ _ (var 0)).eqSymm)
 
 /-! ## The solution table is unitriangular -/
 
@@ -151,28 +137,22 @@ theorem dots_null_at (Z W N i j : PTm n) (h : Γ ⊢[PRAAx] dotsNull Z W N i) (h
 private theorem column_term (Z T N i j k s : PTm n) (ih : Γ ⊢[PRAAx] tailNull Z i N k)
     (hj : Γ ⊢[PRAAx] lt j N) (hk : Γ ⊢[PRAAx] le N (j + succ k)) (hs : Γ ⊢[PRAAx] lt s N) :
     Γ ⊢[PRAAx] inst2 scalarBody s (scalarData Z (integerTable (solutionTable T N) N N) i j) ≐
-      inst2 (deltaBody cellReader) s (pairT j (pairT Z i)) := by
-  have left := scalar_body_at (Γ := Γ) Z (integerTable (solutionTable T N) N N) i j s
-  have right := (GaussianRationalMatrixFiniteSums.delta_body_at (Γ := Γ) cellReader j s (pairT Z i)).eqTrans
-    (qmul_congr (.eqRefl _) (cell_reader_at Z i s))
-  refine left.eqTrans (Prf.eqTrans ?_ right.eqSymm)
+      qmul (GaussianRationalFiberVandermonde.delta j s) (inst2 cellReader s (pairT Z i)) := by
+  refine (scalar_body_at (Γ := Γ) Z (integerTable (solutionTable T N) N N) i j s).eqTrans
+    (Prf.eqTrans ?_ (qmul_congr (.eqRefl _) (cell_reader_at Z i s)).eqSymm)
   refine .orE (lt_or_le s j) ?_ ?_
-  · exact ((qmul_congr (.eqRefl _) (solution_cell_above T N s j hs.wk hj.wk Prf.hyp0)).eqTrans
-      (qmul_zero_right _)).eqTrans
-      ((qmul_congr (delta_unequal j s (Order.ne_symm (Common.ne_of_lt Prf.hyp0))) (.eqRefl _)).eqTrans
-        (qmul_zero_left _)).eqSymm
+  · exact ((qmul_congr (.eqRefl _) (solution_cell_above T N s j hs.wk hj.wk Prf.hyp0)).eqTrans (qmul_zero_right _)).eqTrans
+      ((qmul_congr (delta_unequal j s (Order.ne_symm (Common.ne_of_lt Prf.hyp0))) (.eqRefl _)).eqTrans (qmul_zero_left _)).eqSymm
   · ipra_branch hle with [ih, hj, hk, hs]
     refine .orE (lt_or_eq_of_le hle) ?_ ?_
     · ipra_branch hlt with [ih, hk, hs]
-      have zero := tail_null_at Z i N k s ih hs (le_trans hk (le_congr (by ipra_ring) (.eqRefl _)
-        (Common.add_le_add hlt (le_refl k))))
+      have zero := tail_null_at Z i N k s ih hs (le_trans hk (le_congr (by ipra_ring) (.eqRefl _) (Common.add_le_add hlt (le_refl k))))
       exact ((qmul_recode_left _ _).eqSymm.eqTrans ((qmul_congr zero (.eqRefl _)).eqTrans (qmul_zero_left _))).eqTrans
         ((qmul_congr (delta_unequal j s (Common.ne_of_lt hlt)) (.eqRefl _)).eqTrans (qmul_zero_left _)).eqSymm
     · ipra_branch same with [hj]
       have unit : _ ⊢[PRAAx] cell (integerTable (solutionTable T N) N N) s j ≐ qone :=
         (entry_congr (entry_congr (.eqRefl _) same.eqSymm) (.eqRefl j)).eqTrans (solution_cell_diagonal T N j hj)
-      exact ((qmul_congr (.eqRefl _) unit).eqTrans (qmul_commutative _ _)).eqTrans
-        (qmul_congr (delta_equal j s same) (.eqRefl _)).eqSymm
+      exact ((qmul_congr (.eqRefl _) unit).eqTrans (qmul_commutative _ _)).eqTrans (qmul_congr (delta_equal j s same) (.eqRefl _)).eqSymm
 
 private theorem column_null (Z T N i j k : PTm n)
     (dots : Γ ⊢[PRAAx] dotsNull Z (integerTable (solutionTable T N) N N) N i)
@@ -180,9 +160,8 @@ private theorem column_null (Z T N i j k : PTm n)
     Γ ⊢[PRAAx] recode (cell Z i j) ≐ qzero := by
   refine (recode_congr (cell_reader_at Z i j)).eqSymm.eqTrans
     ((GaussianRationalMatrixFiniteSums.sum_delta cellReader N j (pairT Z i) hj).eqSymm.eqTrans
-      ((GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_).eqSymm.eqTrans
-        (dots_null_at Z _ N i j dots hj)))
-  unfold termsEqual; ipra_enter [hs] with [ih, hj, hk]
+      ((Prf.eqSymm ?_).eqTrans (dots_null_at Z _ N i j dots hj)))
+  ipra_qsum_congr [hs] with [ih, hj, hk] using [scalarDot]
   exact column_term _ _ _ _ _ _ (var 0) ih hj hk hs
 
 private def tailSyntax (Z i N k : PTm n) : BFm n :=
@@ -194,9 +173,7 @@ private theorem tail_formula (Z i N k : PTm n) : formula (tailSyntax Z i N k) = 
 private theorem tail_next (Z T N i k : PTm n)
     (dots : Γ ⊢[PRAAx] dotsNull Z (integerTable (solutionTable T N) N N) N i)
     (ih : Γ ⊢[PRAAx] tailNull Z i N k) : Γ ⊢[PRAAx] tailNull Z i N (succ k) := by
-  unfold tailNull
-  ipra_enter [hs, hk] with [dots, ih]
-  exact column_null _ _ _ _ (var 0) _ dots ih hs hk
+  unfold tailNull; ipra_enter [hs, hk] with [dots, ih]; exact column_null _ _ _ _ (var 0) _ dots ih hs hk
 
 /-- A row whose products with all columns of the solution table are zero has zero entries. -/
 theorem tail_null_all (Z T N i k : PTm n)
@@ -204,15 +181,11 @@ theorem tail_null_all (Z T N i k : PTm n)
     Γ ⊢[PRAAx] tailNull Z i N k := by
   let P := tailNull (Syn.shift Z) (Syn.shift i) (Syn.shift N) (var 0)
   have h0 : Γ ⊢[PRAAx] P.subst (Syn.inst zero) := by
-    simp [P, Syn.inst_zero, Syn.subst_inst_shift]; unfold tailNull
-    ipra_enter [hs, hk]
+    simp [P, Syn.inst_zero, Syn.subst_inst_shift]; unfold tailNull; ipra_enter [hs, hk]
     exact le_lt_absurd _ (le_congr (.eqRefl _) (add_zero _) hk) hs
   have step : Γ ⊢[PRAAx] .all (P ⟶ P.subst (repl (succ (var 0)))) := by
-    simp [P, Syn.repl_zero]
-    ipra_enter [ih] with [dots]
-    exact tail_next _ _ _ _ (var 0) dots ih
-  have all : Γ ⊢[PRAAx] .all P :=
-    induction_of_formula _ (tail_formula (Syn.shift Z) (Syn.shift i) (Syn.shift N) (var 0)) h0 (step1_of_all step)
+    simp [P, Syn.repl_zero]; ipra_enter [ih] with [dots]; exact tail_next _ _ _ _ (var 0) dots ih
+  have all : Γ ⊢[PRAAx] .all P := induction_of_formula _ (tail_formula (Syn.shift Z) (Syn.shift i) (Syn.shift N) (var 0)) h0 (step1_of_all step)
   ipra_elim all at k using [P]
 
 /-! ## The buffer as a table with one row -/
@@ -227,19 +200,15 @@ ipra_subst bufferTable [one]
 
 theorem buffer_table_at (X H c : PTm n) (hc : Γ ⊢[PRAAx] lt c (succ H)) :
     Γ ⊢[PRAAx] cell (bufferTable X H) zero c ≐ exponentCoefficient X H c := by
-  refine (table_lookup bufferBody one (succ H) (pairT X H) zero c (le_refl one) hc).eqTrans ?_
-  simp [bufferBody]
+  refine (table_lookup bufferBody one (succ H) (pairT X H) zero c (le_refl one) hc).eqTrans ?_; simp [bufferBody]
   ipra_congr (exponentCoefficient (var 0) (var 1) (var 2) : PTm 3) with [fst_pair X H, snd_pair X H, .eqRefl c]
 
 /-- The pairing of a buffer with a column of `V` is the product of its one-row table with that
 column. -/
 theorem pairing_as_dot (X H V s : PTm n) :
     Γ ⊢[PRAAx] pairing X H V s ≐ scalarDot (bufferTable X H) V (succ H) zero s := by
-  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
-  unfold termsEqual; ipra_enter [hc]
-  exact (pairing_body_at _ _ _ _ (var 0)).eqTrans
-    ((qmul_congr (buffer_table_at _ _ (var 0) hc).eqSymm (.eqRefl _)).eqTrans
-      (scalar_body_at _ _ zero _ (var 0)).eqSymm)
+  ipra_qsum_congr [hc] using [pairing, scalarDot]
+  exact (pairing_body_at _ _ _ _ (var 0)).eqTrans ((qmul_congr (buffer_table_at _ _ (var 0) hc).eqSymm (.eqRefl _)).eqTrans (scalar_body_at _ _ zero _ (var 0)).eqSymm)
 
 /-! ## The statement -/
 
@@ -255,31 +224,27 @@ private theorem pivot_dots (B T Pv N H X : PTm n) (sys : Γ ⊢[PRAAx] pivotSyst
     (ann : Γ ⊢[PRAAx] annihilated X H (integerTable (triangularInverse T Pv N (succ H)) (succ H) N) N) :
     Γ ⊢[PRAAx] dotsNull (rightMap (bufferTable X H) (selector Pv N (succ H)) one (succ H) N)
       (integerTable (solutionTable T N) N N) N zero := by
-  unfold dotsNull
-  ipra_enter [hj] with [sys, ann] using [one]
+  unfold dotsNull; ipra_enter [hj] with [sys, ann] using [one]
   exact (inverse_dot _ _ _ _ _ _ one zero (var 0) sys (le_refl one) hj).eqSymm.eqTrans
     ((pairing_as_dot _ _ _ (var 0)).eqSymm.eqTrans (annihilated_at _ _ _ _ (var 0) ann hj))
 
 private theorem pivot_null_at (B T Pv N H X s : PTm n) (sys : Γ ⊢[PRAAx] pivotSystem B T Pv N (succ H))
     (ann : Γ ⊢[PRAAx] annihilated X H (integerTable (triangularInverse T Pv N (succ H)) (succ H) N) N)
     (hs : Γ ⊢[PRAAx] lt s N) :
-    Γ ⊢[PRAAx] recode (exponentCoefficient X H (entry Pv s)) ≐ qzero := by
-  have below := pivot_below B T Pv N (succ H) s sys hs
-  have tail := tail_null_all (rightMap (bufferTable X H) (selector Pv N (succ H)) one (succ H) N) T N zero N
-    (pivot_dots B T Pv N H X sys ann)
-  have entryZero := tail_null_at _ zero N N s tail hs (le_add_left N s)
-  have read := (selection_cell (bufferTable X H) Pv N (succ H) one zero s (le_refl one) hs below).eqTrans
-    (recode_congr (buffer_table_at X H (entry Pv s) below))
-  exact (recode_eq _ (recode_canonical _)).eqSymm.eqTrans ((recode_congr read).eqSymm.eqTrans entryZero)
+    Γ ⊢[PRAAx] recode (exponentCoefficient X H (entry Pv s)) ≐ qzero :=
+  let below := pivot_below B T Pv N (succ H) s sys hs
+  (recode_eq _ (recode_canonical _)).eqSymm.eqTrans
+    ((recode_congr ((selection_cell (bufferTable X H) Pv N (succ H) one zero s (le_refl one) hs below).eqTrans
+      (recode_congr (buffer_table_at X H (entry Pv s) below)))).eqSymm.eqTrans
+      (tail_null_at _ zero N N s (tail_null_all (rightMap (bufferTable X H) (selector Pv N (succ H)) one (succ H) N) T N zero N
+        (pivot_dots B T Pv N H X sys ann)) hs (le_add_left N s)))
 
 /-- A buffer that is annihilated by the triangular inverse of a pivot system has zero coefficients
 at the pivot columns. -/
 theorem pivot_null_of_annihilated (B T Pv N H X : PTm n) (sys : Γ ⊢[PRAAx] pivotSystem B T Pv N (succ H))
     (ann : Γ ⊢[PRAAx] annihilated X H (integerTable (triangularInverse T Pv N (succ H)) (succ H) N) N) :
     Γ ⊢[PRAAx] pivotNull X H Pv N := by
-  unfold pivotNull
-  ipra_enter [hs] with [sys, ann]
-  exact pivot_null_at _ _ _ _ _ _ (var 0) sys ann hs
+  unfold pivotNull; ipra_enter [hs] with [sys, ann]; exact pivot_null_at _ _ _ _ _ _ (var 0) sys ann hs
 
 /-! ## Uniqueness on the pivot columns -/
 
@@ -303,9 +268,7 @@ theorem uniqueness_of_pivot_uniqueness (B' T Pv H b Rc q M B R N : PTm n)
     (sys : Γ ⊢[PRAAx] pivotSystem B' T Pv N (succ H))
     (h : Γ ⊢[PRAAx] pivotUniqueness H b Rc q M B R N Pv) :
     Γ ⊢[PRAAx] uniqueness H b Rc q M B R N (integerTable (triangularInverse T Pv N (succ H)) (succ H) N) := by
-  unfold uniqueness
-  ipra_enter [member, ann] with [sys, h]
-  exact pivot_uniqueness_at _ _ _ _ _ _ _ _ _ (var 0) h member
-    (pivot_null_of_annihilated _ _ _ _ _ (var 0) sys ann)
+  unfold uniqueness; ipra_enter [member, ann] with [sys, h]
+  exact pivot_uniqueness_at _ _ _ _ _ _ _ _ _ (var 0) h member (pivot_null_of_annihilated _ _ _ _ _ (var 0) sys ann)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionSemiPivotNull

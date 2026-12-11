@@ -40,7 +40,6 @@ open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero)
 open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution (exponentCoefficient exponent_outside)
-open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (zeroTerms sum_zero_of_terms)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Probability.ProductPower (dg)
@@ -70,9 +69,7 @@ ipra_subst leveled [subst_up_shift']
 theorem leveled_at (Y N b Rc τ k q m lam mu e : PTm n) (h : Γ ⊢[PRAAx] leveled Y N b Rc τ k q m lam mu)
     (hx : Γ ⊢[PRAAx] neg (exponentCoefficient Y N e ≐ qzero)) :
     Γ ⊢[PRAAx] (colourDigits b Rc τ k q e + m ≐ lam) ⋏ (colourDigits b Rc τ (succ k) q e ≐ mu + m) := by
-  have he : Γ ⊢[PRAAx] lt e (succ N) :=
-    .orE (lt_or_le N e) (.botE _ (.impE hx.wk (exponent_outside Y N e Prf.hyp0)))
-      (Order.lt_succ_of_le Prf.hyp0)
+  have he : Γ ⊢[PRAAx] lt e (succ N) := .orE (lt_or_le N e) (.botE _ (.impE hx.wk (exponent_outside Y N e Prf.hyp0))) (Order.lt_succ_of_le Prf.hyp0)
   ipra_elim h at e with [he, hx] using [leveled]
 
 /-! ## The multiplicities after a legitimate lowering of one row -/
@@ -85,12 +82,10 @@ private theorem other_terms (j : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
     (hβ : Γ ⊢[PRAAx] lt zero (dg b (pairT a (succ k)) d)) (hα : Γ ⊢[PRAAx] lt (succ (dg b (pairT a k) d)) b) :
     Γ ⊢[PRAAx] agreeExcept digitBody digitBody (digitData b Rc τ j (monus d (shiftOf b k a)))
       (digitData b Rc τ j d) q a := by
-  unfold agreeExcept
-  ipra_enter [_hr, hne] with [hb, hβ, hα]
+  unfold agreeExcept; ipra_enter [_hr, hne] with [hb, hβ, hα]
   exact (digit_body_at _ _ _ _ _ (var 0)).eqTrans
-    ((congrMul (.eqRefl _)
-      (minus_move_other _ (pairT (Syn.shift a) (Syn.shift k)) (pairT (Syn.shift a) (succ (Syn.shift k))) _
-        (pairT (var 0) (Syn.shift j)) hb (label_lt _ _) hβ hα (label_ne _ _ _ _ hne) (label_ne _ _ _ _ hne))).eqTrans
+    ((congrMul (.eqRefl _) (minus_move_other _ (pairT (Syn.shift a) (Syn.shift k)) (pairT (Syn.shift a) (succ (Syn.shift k))) _
+      (pairT (var 0) (Syn.shift j)) hb (label_lt _ _) hβ hα (label_ne _ _ _ _ hne) (label_ne _ _ _ _ hne))).eqTrans
       (digit_body_at _ _ _ _ _ (var 0)).eqSymm)
 
 /-- After a legitimate lowering of a row of the colour `τ`, the multiplicity of the column `k` has
@@ -99,21 +94,14 @@ theorem lowered_column (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (ha : Γ ⊢[PRA
     (hc : Γ ⊢[PRAAx] entry Rc a ≐ τ) (hβ : Γ ⊢[PRAAx] lt zero (dg b (pairT a (succ k)) d))
     (hα : Γ ⊢[PRAAx] lt (succ (dg b (pairT a k) d)) b) :
     Γ ⊢[PRAAx] colourDigits b Rc τ k q (monus d (shiftOf b k a)) ≐ succ (colourDigits b Rc τ k q d) := by
-  have change : Γ ⊢[PRAAx] colourDigits b Rc τ k q (monus d (shiftOf b k a)) +
-        inst2 digitBody a (digitData b Rc τ k d) ≐
+  have change : Γ ⊢[PRAAx] colourDigits b Rc τ k q (monus d (shiftOf b k a)) + inst2 digitBody a (digitData b Rc τ k d) ≐
       colourDigits b Rc τ k q d + inst2 digitBody a (digitData b Rc τ k (monus d (shiftOf b k a))) :=
     sum_single_change digitBody digitBody (digitData b Rc τ k (monus d (shiftOf b k a)))
       (digitData b Rc τ k d) q a ha (other_terms b Rc τ k q d a k hb hβ hα)
-  have unit (x : PTm n) : Γ ⊢[PRAAx] eqb (entry Rc a) τ * x ≐ x :=
-    (congrMul (eqb_of_eq hc) (.eqRefl x)).eqTrans (one_mul x)
-  have after : Γ ⊢[PRAAx] inst2 digitBody a (digitData b Rc τ k (monus d (shiftOf b k a))) ≐
-      succ (dg b (pairT a k) d) :=
-    (digit_body_at b Rc τ k _ a).eqTrans
-      ((unit _).eqTrans (minus_move_lo b (pairT a k) (pairT a (succ k)) d hb (label_lt a k) hβ hα))
-  have before : Γ ⊢[PRAAx] inst2 digitBody a (digitData b Rc τ k d) ≐ dg b (pairT a k) d :=
-    (digit_body_at b Rc τ k d a).eqTrans (unit _)
-  refine add_right_cancel (c := dg b (pairT a k) d) ?_
-  ipra_lc natEq change + natEq after - natEq before
+  have unit (x : PTm n) : Γ ⊢[PRAAx] eqb (entry Rc a) τ * x ≐ x := (congrMul (eqb_of_eq hc) (.eqRefl x)).eqTrans (one_mul x)
+  have after := (digit_body_at b Rc τ k _ a).eqTrans ((unit _).eqTrans (minus_move_lo b (pairT a k) (pairT a (succ k)) d hb (label_lt a k) hβ hα))
+  have before := (digit_body_at b Rc τ k d a).eqTrans (unit _)
+  refine add_right_cancel (c := dg b (pairT a k) d) ?_; ipra_lc natEq change + natEq after - natEq before
 
 /-- After a legitimate lowering of a row of the colour `τ`, the multiplicity of the column `k + 1`
 has dropped by one. -/
@@ -122,20 +110,13 @@ theorem lowered_next_column (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (ha : Γ �
     (hα : Γ ⊢[PRAAx] lt (succ (dg b (pairT a k) d)) b) :
     Γ ⊢[PRAAx] colourDigits b Rc τ (succ k) q d ≐
       succ (colourDigits b Rc τ (succ k) q (monus d (shiftOf b k a))) := by
-  have change : Γ ⊢[PRAAx] colourDigits b Rc τ (succ k) q (monus d (shiftOf b k a)) +
-        inst2 digitBody a (digitData b Rc τ (succ k) d) ≐
-      colourDigits b Rc τ (succ k) q d +
-        inst2 digitBody a (digitData b Rc τ (succ k) (monus d (shiftOf b k a))) :=
+  have change : Γ ⊢[PRAAx] colourDigits b Rc τ (succ k) q (monus d (shiftOf b k a)) + inst2 digitBody a (digitData b Rc τ (succ k) d) ≐
+      colourDigits b Rc τ (succ k) q d + inst2 digitBody a (digitData b Rc τ (succ k) (monus d (shiftOf b k a))) :=
     sum_single_change digitBody digitBody (digitData b Rc τ (succ k) (monus d (shiftOf b k a)))
       (digitData b Rc τ (succ k) d) q a ha (other_terms b Rc τ k q d a (succ k) hb hβ hα)
-  have unit (x : PTm n) : Γ ⊢[PRAAx] eqb (entry Rc a) τ * x ≐ x :=
-    (congrMul (eqb_of_eq hc) (.eqRefl x)).eqTrans (one_mul x)
-  have after : Γ ⊢[PRAAx] succ (inst2 digitBody a (digitData b Rc τ (succ k) (monus d (shiftOf b k a)))) ≐
-      dg b (pairT a (succ k)) d :=
-    (congrSucc ((digit_body_at b Rc τ (succ k) _ a).eqTrans (unit _))).eqTrans
-      (minus_move_hi b (pairT a k) (pairT a (succ k)) d hb (label_lt a k) hβ hα)
-  have before : Γ ⊢[PRAAx] inst2 digitBody a (digitData b Rc τ (succ k) d) ≐ dg b (pairT a (succ k)) d :=
-    (digit_body_at b Rc τ (succ k) d a).eqTrans (unit _)
+  have unit (x : PTm n) : Γ ⊢[PRAAx] eqb (entry Rc a) τ * x ≐ x := (congrMul (eqb_of_eq hc) (.eqRefl x)).eqTrans (one_mul x)
+  have after := (congrSucc ((digit_body_at b Rc τ (succ k) _ a).eqTrans (unit _))).eqTrans (minus_move_hi b (pairT a k) (pairT a (succ k)) d hb (label_lt a k) hβ hα)
+  have before := (digit_body_at b Rc τ (succ k) d a).eqTrans (unit _)
   refine add_right_cancel (c := inst2 digitBody a (digitData b Rc τ (succ k) (monus d (shiftOf b k a)))) ?_
   ipra_lc -natEq change + natEq before - natEq after
 
@@ -153,24 +134,15 @@ private theorem term_level (a : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
     (live : Γ ⊢[PRAAx] neg (loweringTerm Y N b Rc τ k d a ≐ qzero)) :
     Γ ⊢[PRAAx] (colourDigits b Rc τ k q d + succ m ≐ lam) ⋏
       (colourDigits b Rc τ (succ k) q d ≐ mu + succ m) := by
-  have hc : Γ ⊢[PRAAx] entry Rc a ≐ τ :=
-    .orE (eq_or_ne (entry Rc a) τ) Prf.hyp0
-      (.botE _ (.impE live.wk (lowering_term_other_colour Y N b Rc τ k d a Prf.hyp0)))
-  have hβ : Γ ⊢[PRAAx] lt zero (dg b (pairT a (succ k)) d) :=
-    .orE (lt_or_le zero (dg b (pairT a (succ k)) d)) Prf.hyp0
-      (.botE _ (.impE live.wk (lowering_term_absent Y N b Rc τ k d a (le_antisymm Prf.hyp0 (zero_le _)))))
-  have hα : Γ ⊢[PRAAx] lt (succ (dg b (pairT a k) d)) b :=
-    .orE (lt_or_eq_of_le (digit_lt b (pairT a k) d hb)) Prf.hyp0
-      (.botE _ (.impE live.wk (lowering_term_digit_zero Y N b Rc τ k d a
-        (minus_move_carry b (pairT a k) (pairT a (succ k)) d hb.wk (label_lt a k) hβ.wk Prf.hyp0))))
-  have hY : Γ ⊢[PRAAx] neg (exponentCoefficient Y N (monus d (shiftOf b k a)) ≐ qzero) :=
-    .impI (.impE live.wk (lowering_term_null Y N b Rc τ k d a Prf.hyp0))
+  have hc : Γ ⊢[PRAAx] entry Rc a ≐ τ := .orE (eq_or_ne (entry Rc a) τ) Prf.hyp0 (.botE _ (.impE live.wk (lowering_term_other_colour Y N b Rc τ k d a Prf.hyp0)))
+  have hβ : Γ ⊢[PRAAx] lt zero (dg b (pairT a (succ k)) d) := .orE (lt_or_le zero (dg b (pairT a (succ k)) d)) Prf.hyp0 (.botE _ (.impE live.wk (lowering_term_absent Y N b Rc τ k d a (le_antisymm Prf.hyp0 (zero_le _)))))
+  have hα : Γ ⊢[PRAAx] lt (succ (dg b (pairT a k) d)) b := .orE (lt_or_eq_of_le (digit_lt b (pairT a k) d hb)) Prf.hyp0
+    (.botE _ (.impE live.wk (lowering_term_digit_zero Y N b Rc τ k d a (minus_move_carry b (pairT a k) (pairT a (succ k)) d hb.wk (label_lt a k) hβ.wk Prf.hyp0))))
+  have hY : Γ ⊢[PRAAx] neg (exponentCoefficient Y N (monus d (shiftOf b k a)) ≐ qzero) := .impI (.impE live.wk (lowering_term_null Y N b Rc τ k d a Prf.hyp0))
   have source := leveled_at Y N b Rc τ k q m lam mu _ level hY
   have first := lowered_column b Rc τ k q d a hb ha hc hβ hα
   have second := lowered_next_column b Rc τ k q d a hb ha hc hβ hα
-  refine .andI ?_ ?_
-  · ipra_lc natEq source.andE₁ - natEq first
-  · ipra_lc natEq second + natEq source.andE₂
+  exact .andI (by ipra_lc natEq source.andE₁ - natEq first) (by ipra_lc natEq second + natEq source.andE₂)
 
 private theorem term_dead (a : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
     (level : Γ ⊢[PRAAx] leveled Y N b Rc τ k q m lam mu) (ha : Γ ⊢[PRAAx] lt a q)
@@ -185,11 +157,8 @@ private theorem sum_dead (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
     (miss : Γ ⊢[PRAAx] neg ((colourDigits b Rc τ k q d + succ m ≐ lam) ⋏
       (colourDigits b Rc τ (succ k) q d ≐ mu + succ m))) :
     Γ ⊢[PRAAx] loweringSum Y N b Rc τ k q d ≐ qzero := by
-  refine sum_zero_of_terms loweringBody q _ ?_
-  unfold zeroTerms
-  ipra_enter [ha] with [hb, level, miss]
-  exact (lowering_body_at _ _ _ _ _ _ _ (var 0)).eqTrans
-    (term_dead _ _ _ _ _ _ _ _ _ _ _ (var 0) hb level ha miss)
+  ipra_qsum_zero [ha] with [hb, level, miss] using [loweringSum]
+  exact (lowering_body_at _ _ _ _ _ _ _ (var 0)).eqTrans (term_dead _ _ _ _ _ _ _ _ _ _ _ (var 0) hb level ha miss)
 
 /-- If `Y` is leveled at `m`, a degree at which the lowering sum is not zero satisfies the two
 equations at the level `m + 1`. -/
@@ -200,10 +169,8 @@ theorem lowering_sum_leveled (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
       (colourDigits b Rc τ (succ k) q d ≐ mu + succ m) :=
   .orE (eq_or_ne (colourDigits b Rc τ k q d + succ m) lam)
     (.orE (eq_or_ne (colourDigits b Rc τ (succ k) q d) (mu + succ m)) (.andI Prf.hyp1 Prf.hyp0)
-      (.botE _ (.impE live.wk.wk (sum_dead Y N b Rc τ k q m lam mu d hb.wk.wk level.wk.wk
-        (.impI (.impE Prf.hyp1 Prf.hyp0.andE₂))))))
-    (.botE _ (.impE live.wk (sum_dead Y N b Rc τ k q m lam mu d hb.wk level.wk
-      (.impI (.impE Prf.hyp1 Prf.hyp0.andE₁)))))
+      (.botE _ (.impE live.wk.wk (sum_dead Y N b Rc τ k q m lam mu d hb.wk.wk level.wk.wk (.impI (.impE Prf.hyp1 Prf.hyp0.andE₂))))))
+    (.botE _ (.impE live.wk (sum_dead Y N b Rc τ k q m lam mu d hb.wk level.wk (.impI (.impE Prf.hyp1 Prf.hyp0.andE₁)))))
 
 end Level
 
@@ -215,24 +182,20 @@ private theorem lowered_level_at (Y N L b Rc τ k q m lam mu e : PTm n) (hb : Γ
     Γ ⊢[PRAAx] (colourDigits b Rc τ k q e + succ m ≐ lam) ⋏
       (colourDigits b Rc τ (succ k) q e ≐ mu + succ m) :=
   lowering_sum_leveled Y N b Rc τ k q m lam mu e hb level
-    (.impI (.impE hx.wk
-      ((lowered_row_inside Y N L b Rc τ k q e (Order.le_of_lt_succ he)).wk.eqTrans Prf.hyp0)))
+    (.impI (.impE hx.wk ((lowered_row_inside Y N L b Rc τ k q e (Order.le_of_lt_succ he)).wk.eqTrans Prf.hyp0)))
 
 /-- If `Y` is leveled at `m`, the lowered buffer is leveled at `m + 1`. -/
 theorem lowered_leveled (Y N L b Rc τ k q m lam mu : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
     (level : Γ ⊢[PRAAx] leveled Y N b Rc τ k q m lam mu) :
     Γ ⊢[PRAAx] leveled (loweredRow Y N L b Rc τ k q) L b Rc τ k q (succ m) lam mu := by
-  unfold leveled
-  ipra_enter [he, hx] with [hb, level]
-  exact lowered_level_at _ _ _ _ _ _ _ _ _ _ _ (var 0) hb level he hx
+  unfold leveled; ipra_enter [he, hx] with [hb, level]; exact lowered_level_at _ _ _ _ _ _ _ _ _ _ _ (var 0) hb level he hx
 
 /-! ## Buffers above the weight -/
 
 /-- A buffer that is leveled at some `m > λ` has no nonzero coefficient. -/
 theorem leveled_null (Y N b Rc τ k q m lam mu e : PTm n) (level : Γ ⊢[PRAAx] leveled Y N b Rc τ k q m lam mu)
-    (hm : Γ ⊢[PRAAx] lt lam m) : Γ ⊢[PRAAx] exponentCoefficient Y N e ≐ qzero := by
-  refine .orE (eq_or_ne (exponentCoefficient Y N e) qzero) Prf.hyp0 ?_
-  have source := (leveled_at Y N b Rc τ k q m lam mu e level.wk Prf.hyp0).andE₁
-  exact lt_irrefl lam _ (lt_of_lt_of_le hm.wk (le_congr (.eqRefl m) source (le_add_left m _)))
+    (hm : Γ ⊢[PRAAx] lt lam m) : Γ ⊢[PRAAx] exponentCoefficient Y N e ≐ qzero :=
+  .orE (eq_or_ne (exponentCoefficient Y N e) qzero) Prf.hyp0
+    (lt_irrefl lam _ (lt_of_lt_of_le hm.wk (le_congr (.eqRefl m) (leveled_at Y N b Rc τ k q m lam mu e level.wk Prf.hyp0).andE₁ (le_add_left m _))))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionUniqueLoweredWeight
