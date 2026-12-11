@@ -54,13 +54,13 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit subst_unit unit_positive bounded_radius_mono)
 open GaussianDominantPairAlgebra (radiusPoint subst_radiusPoint)
-open GaussianPositiveRadiusFiniteSum (boundBy rowBounds subst_rowBounds)
-open GaussianPositiveRadiusSumDistance (rowDistances subst_rowDistances)
+open GaussianPositiveRadiusFiniteSum (boundBy rowBounds)
+open GaussianPositiveRadiusSumDistance (rowDistances)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianRationalFiniteSum (multiplyBody)
 open GaussianRationalHorner (evaluate qadd qmul subst_qmul subst_qadd)
 open GaussianRationalMetric (bounded distanceBounded qsub subst_bounded)
-open GaussianRationalPolynomialExponential (scalarBody scalarSum)
+open GaussianRationalPolynomialExponential (scalarBody)
 open GaussianRationalReciprocal (bound_congr bounded_product)
 open GaussianRationalRoundedPower (multiplication_difference)
 open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
@@ -89,12 +89,10 @@ theorem mass_cap_node (weight argument m : PTm 2) (d y z ζ ρ A i : PTm n)
     (hζ : Γ ⊢[PRAAx] bounded ζ ρ one) :
     Γ ⊢[PRAAx] boundBy (inst2 (nodeBody weight argument) i (nodeData (succ d) ζ y))
       (inst2 (multiplyBody m) i (pairT (radiusPoint (pw (num 3) (ρ*A)) one) z)) :=
-  GaussianPositiveRadiusFiniteSum.bound_congr (node_at weight argument i (succ d) ζ y).eqSymm
-    (.eqRefl _)
-    (scaled_row m _ _ _ one i z (le_refl one) hw
-      (GaussianPositiveExponentialMajorant.disk_bound _ _ d
-        (bound_congr (.eqRefl _) (.eqRefl _) (one_mul one)
-          (bounded_product ζ _ ρ one A one (le_refl one) (le_refl one) hζ ha))))
+  GaussianPositiveRadiusFiniteSum.bound_congr (node_at weight argument i (succ d) ζ y).eqSymm (.eqRefl _)
+    (scaled_row m _ _ _ one i z (le_refl one) hw (GaussianPositiveExponentialMajorant.disk_bound _ _ d
+      (bound_congr (.eqRefl _) (.eqRefl _) (one_mul one)
+        (bounded_product ζ _ ρ one A one (le_refl one) (le_refl one) hζ ha))))
 
 /-- **One point of the cap**: `|F_y(ζ)| ≤ 3^(ρ·A)·Mn/Md` for `|ζ| ≤ ρ`. -/
 theorem mass_cap_point (weight argument m : PTm 2) (N d y z ζ ρ A Mn Md : PTm n)
@@ -134,11 +132,9 @@ theorem mass_half_cap (weight argument m : PTm 2) (N d y z A Mn Md Aw : PTm n)
     (rowsA : Γ ⊢[PRAAx] summandsBounded argument N y A one)
     (hA : Γ ⊢[PRAAx] le (Mn*pw (num 3) A) (Aw*Md)) :
     Γ ⊢[PRAAx] diskCap (buffer weight argument d N y) (num 3) (num 4) Aw one := by
-  have hA' : Γ ⊢[PRAAx] le (Mn*pw (num 3) (one*A)) (Aw*Md) :=
-    le_congr (congrMul (.eqRefl _) (congrAp2 powF (one_mul A).eqSymm (.eqRefl _))) (.eqRefl _) hA
-  unfold diskCap
-  ipra_enter [hz] with [hMd, mass, rowsA, hA'] using [subst_massBounded, subst_summandsBounded,
-    subst_buffer, LeanProofs.IPRA.PTm.subst_num]
+  have hA' : Γ ⊢[PRAAx] le (Mn*pw (num 3) (one*A)) (Aw*Md) := le_congr (congrMul (.eqRefl _) (congrAp2 powF (one_mul A).eqSymm (.eqRefl _))) (.eqRefl _) hA
+  unfold diskCap; ipra_enter [hz] with [hMd, mass, rowsA, hA'] using
+    [subst_massBounded, subst_summandsBounded, subst_buffer, LeanProofs.IPRA.PTm.subst_num]
   exact bounded_radius_mono _ _ _ _ _ (by ipra_pos) (le_refl one) (by ipra_le!)
     (mass_cap_point weight argument m _ _ _ _ (var 0) one _ _ _ hMd mass rowsA
       (bounded_radius_mono _ _ _ _ _ (by ipra_pos) (le_refl one) (by ipra_le!) hz))
@@ -170,13 +166,10 @@ theorem mass_overlap_node (weight argument m : PTm 2) (N d y y' z R p i v : PTm 
   have eY := (node_at weight argument i (succ d)
       (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v)) y).eqTrans
     (qmul_congr (.eqRefl _) (GaussianRationalFiniteSum.sum_index_congr scalarBody hK (.eqRefl _)))
-  have core := scaled_row m (inst2 weight i y) _ one (unit p) i z (unit_positive p) hw
-    (node_addition (inst2 argument i y) R p v hR ha hv)
-  exact GaussianPositiveRadiusFiniteSum.bound_congr
-    (((multiplication_difference _ _ _).eqSymm.eqTrans
-      (qsub_congr (qmul_associative _ _ _).eqSymm (.eqRefl _))).eqTrans
-        (qsub_congr eX.eqSymm eY.eqSymm))
-    (.eqRefl _) core
+  exact GaussianPositiveRadiusFiniteSum.bound_congr (((multiplication_difference _ _ _).eqSymm.eqTrans
+      (qsub_congr (qmul_associative _ _ _).eqSymm (.eqRefl _))).eqTrans (qsub_congr eX.eqSymm eY.eqSymm))
+    (.eqRefl _) (scaled_row m (inst2 weight i y) _ one (unit p) i z (unit_positive p) hw
+      (node_addition (inst2 argument i y) R p v hR ha hv))
 
 /-- The change of centre at one chart point. -/
 theorem mass_overlap_point (weight argument m : PTm 2) (N d y y' z R p Mn Md e v : PTm n)
@@ -190,20 +183,16 @@ theorem mass_overlap_point (weight argument m : PTm 2) (N d y y' z R p Mn Md e v
     Γ ⊢[PRAAx] distanceBounded (evaluate (buffer weight argument d N y') (qmul (radiusPoint one (num 8)) v))
       (evaluate (buffer weight argument d N y)
         (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v)))
-      one (unit e) := by
-  have hden : Γ ⊢[PRAAx] le one (unit p*Md) := by ipra_pos
-  exact distance_radius_mono _ _ (one*Mn) (unit p*Md) one (unit e) hden (by ipra_pos) (by ipra_le!)
+      one (unit e) :=
+  distance_radius_mono _ _ (one*Mn) (unit p*Md) one (unit e) (by ipra_pos) (by ipra_pos) (by ipra_le!)
     (distance_congr (buffer_as_nodes weight argument d N y' _).eqSymm
       (buffer_as_nodes weight argument d N y _).eqSymm (.eqRefl _) (.eqRefl _)
       (mass_scaled_distance _ _ m N _ _ z one (unit p) Mn Md (unit_positive p) hMd (by
-        unfold rowDistances
-        ipra_enter [hi] with [hR, hd, mass, rowsA, step, hv] using [subst_massBounded,
+        unfold rowDistances; ipra_enter [hi] with [hR, hd, mass, rowsA, step, hv] using [subst_massBounded,
           subst_summandsBounded, subst_verticalStep, subst_bounded, subst_nodeData, subst_qmul,
-          subst_qadd, subst_radiusPoint, subst_unit, subst_anchorDegree,
-          LeanProofs.IPRA.PTm.subst_num]
+          subst_qadd, subst_radiusPoint, subst_unit, subst_anchorDegree, LeanProofs.IPRA.PTm.subst_num]
         exact mass_overlap_node weight argument m _ _ _ _ _ _ _ (var 0) _ hR hd
-          (mass_row_at weight m _ _ _ _ _ (var 0) mass hi)
-          (summand_bound_at argument _ _ _ _ (var 0) rowsA hi) step hi hv) mass.andE₂))
+          (mass_row_at weight m _ _ _ _ _ (var 0) mass hi) (summand_bound_at argument _ _ _ _ (var 0) rowsA hi) step hi hv) mass.andE₂))
 
 /-- **The change of centre of a quadrature with complex weights and arguments, from the mass.**
 If `1 ≤ R`, `|a_i(y)| ≤ R` on the node range, the mass of the weights at `y` is at most `Mn/Md`,
@@ -218,12 +207,10 @@ theorem mass_half_overlap (weight argument m : PTm 2) (N d y y' z R p Mn Md e : 
     (step : Γ ⊢[PRAAx] verticalStep weight argument N d y y')
     (pay : Γ ⊢[PRAAx] le (Mn*unit e) (Md*unit p)) :
     Γ ⊢[PRAAx] chartOverlap (buffer weight argument d N y') (buffer weight argument d N y) e := by
-  unfold chartOverlap
-  ipra_enter [hv] with [hR, hMd, hd, mass, rowsA, step, pay] using [subst_massBounded,
+  unfold chartOverlap; ipra_enter [hv] with [hR, hMd, hd, mass, rowsA, step, pay] using [subst_massBounded,
     subst_summandsBounded, subst_verticalStep, subst_buffer, subst_radiusPoint, subst_unit,
     subst_anchorDegree, LeanProofs.IPRA.PTm.subst_num]
-  exact mass_overlap_point weight argument m _ _ _ _ _ _ _ _ _ _ (var 0) hR hMd hd mass rowsA step
-    pay hv
+  exact mass_overlap_point weight argument m _ _ _ _ _ _ _ _ _ _ (var 0) hR hMd hd mass rowsA step pay hv
 
 #print axioms mass_wide_cap
 #print axioms mass_half_cap

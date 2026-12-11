@@ -57,14 +57,13 @@ theorem anchor_germ_side_split (κ Kp : PTm 1) (lam : PTm 3) (D : PR 3)
       qmul (inst3 lam t (ap3 D t k x) x) (stepConstant (inst1 κ x) (inst1 Kp x)))
     (hq : Γ ⊢[PRAAx] le (Λ*unit (succ (succ E))) (unit q)) :
     Γ ⊢[PRAAx] germSide (vertAnchor κ Kp lam) Kp D Ah E t k x := by
-  have hκR : Γ ⊢[PRAAx] bounded (inst1 κ x) R one :=
-    bounded_radius_mono _ _ _ _ _ (le_refl one) (le_refl one) (mul_le_mul_right one hRk) hκ
   unfold germSide; simp only [vert_anchor_at]
   exact .andI (anchor_scaled_length _ _ _) (.andI (anchor_scaled_length _ _ _)
     (.andI (anchor_scaled_cap _ _ _ two Rk one (Rk*two) Λ Ah (le_refl one) hκ (by ipra_le!) hlam hAh)
-      (.andI
-        (anchor_scaled_cap _ _ _ two Rk one (Rk*two) Λ Ah (le_refl one) hκ (by ipra_le!) hlam' hAh)
-        (anchor_same_overlap _ _ _ _ Λ R E q hR hκR hK hΛ hlam' hlam compat hq))))
+      (.andI (anchor_scaled_cap _ _ _ two Rk one (Rk*two) Λ Ah (le_refl one) hκ (by ipra_le!) hlam' hAh)
+        (anchor_same_overlap _ _ _ _ Λ R E q hR
+          (bounded_radius_mono _ _ _ _ _ (le_refl one) (le_refl one) (mul_le_mul_right one hRk) hκ)
+          hK hΛ hlam' hlam compat hq))))
 
 #print axioms anchor_germ_side_split
 

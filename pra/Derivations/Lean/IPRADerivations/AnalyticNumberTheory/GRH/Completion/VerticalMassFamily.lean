@@ -55,7 +55,7 @@ open GaussianCoefficientNameBounds (unit)
 open GaussianUniformFiniteSumBound (summandsBounded subst_summandsBounded)
 open PrimeRemainderLaplaceCoefficientBuffer (buffer_length)
 open AnchorGermOverlap (anchorDegree subst_anchorDegree)
-open WideTransformCharts (lift onDatum on_datum)
+open WideTransformCharts (onDatum on_datum)
 open AgreementChainModel (chartSide)
 open AgreementChain (sideInputs)
 open VerticalWindowFamily (verticalWeight vertWindow vert_window_at vertical_step_holds lift_bounded)
@@ -119,8 +119,7 @@ theorem mass_side_of_inputs (W a m : PTm 2) (Nw Kp : PTm 1) (Aw : PTm 3) (D : PR
     (rowsA : Γ ⊢[PRAAx] summandsBounded a (inst1 Nw x) x R one)
     (inputs : Γ ⊢[PRAAx] massInputs W a m Nw Kp Aw D R q Mn Md z T P x) :
     Γ ⊢[PRAAx] sideInputs (vertWindow W a Nw Kp) (onDatum Kp) Aw D T P x := by
-  unfold sideInputs
-  ipra_enter [hlt] with [hR, hMd, hK, rowsA] using [subst_summandsBounded, subst_anchorDegree]
+  unfold sideInputs; ipra_enter [hlt] with [hR, hMd, hK, rowsA] using [subst_summandsBounded, subst_anchorDegree]
   exact mass_side_stage W a m Nw Kp Aw D (Syn.shift R) (Syn.shift q) (Syn.shift Mn) (Syn.shift Md)
     (Syn.shift z) (var 0) _ (Syn.shift x) hR hMd hK rowsA (inputs.allOpen.wk.impE hlt)
 
@@ -140,15 +139,13 @@ theorem mass_germ_side (w a m : PTm 2) (Nh Kp : PTm 1) (D : PR 3)
       Mn Md)
     (pay : Γ ⊢[PRAAx] le (Mn*unit E) (Md*unit q)) :
     Γ ⊢[PRAAx] germSide (vertWindow w a Nh Kp) Kp D A E t k x := by
+  let rA := lift_bounded a _ t x R one rowsA
   unfold germSide; simp only [vert_window_at]
   exact .andI (buffer_length _ _ _ _ _) (.andI (buffer_length _ _ _ _ _)
-    (.andI
-      (mass_wide_cap _ _ m _ _ _ z two R Mn Md A hMd mass (lift_bounded a _ t x R one rowsA) hA)
-      (.andI
-        (mass_wide_cap _ _ m _ _ _ z' two R Mn Md A hMd mass'
-          (lift_bounded a _ (succ t) x R one rowsA) hA)
-        (mass_half_overlap _ _ m _ _ _ _ z R q Mn Md E hR hMd hK mass
-          (lift_bounded a _ t x R one rowsA) (vertical_step_holds w a Kp _ t x _ (.eqRefl _)) pay))))
+    (.andI (mass_wide_cap _ _ m _ _ _ z two R Mn Md A hMd mass rA hA)
+      (.andI (mass_wide_cap _ _ m _ _ _ z' two R Mn Md A hMd mass' (lift_bounded a _ (succ t) x R one rowsA) hA)
+        (mass_half_overlap _ _ m _ _ _ _ z R q Mn Md E hR hMd hK mass rA
+          (vertical_step_holds w a Kp _ t x _ (.eqRefl _)) pay))))
 
 #print axioms mass_side_stage
 #print axioms mass_side_of_inputs

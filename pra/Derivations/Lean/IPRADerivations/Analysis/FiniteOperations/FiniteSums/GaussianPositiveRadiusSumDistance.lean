@@ -72,8 +72,7 @@ ipra_subst rowDistances [Syn.subst_shift, Syn.shift_subst]
 
 theorem row_distance_at (f g m : PTm 2) (N x y z k : PTm n)
     (h : Γ ⊢[PRAAx] rowDistances f g m N x y z) (hk : Γ ⊢[PRAAx] lt k N) :
-    Γ ⊢[PRAAx] boundBy (qsub (inst2 f k x) (inst2 g k y)) (inst2 m k z) := by
-  ipra_elim h at k with [hk] using [rowDistances]
+    Γ ⊢[PRAAx] boundBy (qsub (inst2 f k x) (inst2 g k y)) (inst2 m k z) := by ipra_elim h at k with [hk] using [rowDistances]
 
 /-- **The distance of two finite sums is at most the sum of the comparators of the terms.** -/
 theorem sum_distance_bound (f g m : PTm 2) (N x y z : PTm n)
@@ -85,14 +84,12 @@ theorem sum_distance_bound (f g m : PTm 2) (N x y z : PTm n)
     (by simp [boundBy, positive, RationalGaussianEmbedding.axis, RationalArgmin.rationalEq,
       GaussianPositiveRealArithmetic.sign, GaussianRationalMetric.bounded,
       RationalArgmin.rationalLE, Fm.QF, le_QF])
-  · exact bound_congr
-      ((GaussianCoefficientNormOrder.qsub_self qzero).eqSymm.eqTrans
-        (qsub_congr (GaussianRationalFiniteSum.sum_zero f x).eqSymm (GaussianRationalFiniteSum.sum_zero g y).eqSymm))
+  · exact bound_congr ((GaussianCoefficientNormOrder.qsub_self qzero).eqSymm.eqTrans (qsub_congr
+        (GaussianRationalFiniteSum.sum_zero f x).eqSymm (GaussianRationalFiniteSum.sum_zero g y).eqSymm))
       (GaussianRationalFiniteSum.sum_zero m z).eqSymm zero_bound
   · ipra_step [ih, hlt] with [h] using [subst_rowDistances]
-    exact bound_congr
-      ((GaussianNameArithmetic.sum_difference _ _ _ _).eqSymm.eqTrans
-        (qsub_congr (GaussianRationalFiniteSum.sum_succ f _ _).eqSymm (GaussianRationalFiniteSum.sum_succ g _ _).eqSymm))
+    exact bound_congr ((GaussianNameArithmetic.sum_difference _ _ _ _).eqSymm.eqTrans (qsub_congr
+        (GaussianRationalFiniteSum.sum_succ f _ _).eqSymm (GaussianRationalFiniteSum.sum_succ g _ _).eqSymm))
       (GaussianRationalFiniteSum.sum_succ m _ _).eqSymm
       (add_bound _ _ _ _ ih (row_distance_at f g m _ _ _ _ (var 0) h hlt))
 

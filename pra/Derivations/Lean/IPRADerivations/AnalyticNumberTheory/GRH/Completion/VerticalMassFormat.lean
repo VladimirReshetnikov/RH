@@ -54,7 +54,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (bounded_radius_mono)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
-open GaussianPositiveRadiusFiniteSum (boundBy rowBounds subst_rowBounds row_at sum_bound)
+open GaussianPositiveRadiusFiniteSum (boundBy rowBounds row_at sum_bound)
 open GaussianPositiveRadiusSumDistance (scaled_bound rowDistances sum_distance_bound)
 open GaussianRationalFiniteSum (sum multiplyBody multiply_body_at sum_multiply)
 open GaussianRationalHorner (qmul qmul_canonical)
@@ -97,8 +97,7 @@ theorem mass_mono (w m : PTm 2) (N y z Mn Md Mn' Md' : PTm n)
 theorem scaled_row (m : PTm 2) (w μ C D i z : PTm n) (hD : Γ ⊢[PRAAx] le one D)
     (hw : Γ ⊢[PRAAx] boundBy w (inst2 m i z)) (hμ : Γ ⊢[PRAAx] bounded μ C D) :
     Γ ⊢[PRAAx] boundBy (qmul w μ) (inst2 (multiplyBody m) i (pairT (radiusPoint C D) z)) :=
-  GaussianPositiveRadiusFiniteSum.bound_congr (.eqRefl _) (multiply_body_at m _ i z).eqSymm
-    (scaled_bound w μ _ C D hD hw hμ)
+  GaussianPositiveRadiusFiniteSum.bound_congr (.eqRefl _) (multiply_body_at m _ i z).eqSymm (scaled_bound w μ _ C D hD hw hμ)
 
 /-! ### The weighted estimates -/
 
@@ -110,10 +109,8 @@ theorem mass_scaled_sum (f m : PTm 2) (N x z C D Mn Md : PTm n)
     (total : Γ ⊢[PRAAx] bounded (sum m N z) Mn Md) :
     Γ ⊢[PRAAx] bounded (sum f N x) (C*Mn) (D*Md) :=
   dominated_radius _ _ _ _
-    (GaussianPositiveRadiusFiniteSum.bound_congr (.eqRefl _) (sum_multiply m _ N z)
-      (sum_bound _ _ N _ _ rows))
-    (qmul_canonical _ _) (by ipra_pos)
-    (bounded_product _ _ C D Mn Md hD hMd (radius_bounded C D hD) total)
+    (GaussianPositiveRadiusFiniteSum.bound_congr (.eqRefl _) (sum_multiply m _ N z) (sum_bound _ _ N _ _ rows))
+    (qmul_canonical _ _) (by ipra_pos) (bounded_product _ _ C D Mn Md hD hMd (radius_bounded C D hD) total)
 
 /-- **The weighted estimate of the distance of two finite sums**: rows
 `boundBy (f_i(x) − g_i(y)) ((C/D)·m_i(z))`, `i < N`, and `|Σ_{i<N} m_i(z)| ≤ Mn/Md` give
@@ -124,10 +121,8 @@ theorem mass_scaled_distance (f g m : PTm 2) (N x y z C D Mn Md : PTm n)
     (total : Γ ⊢[PRAAx] bounded (sum m N z) Mn Md) :
     Γ ⊢[PRAAx] distanceBounded (sum f N x) (sum g N y) (C*Mn) (D*Md) :=
   dominated_radius (qsub (sum f N x) (sum g N y)) _ _ _
-    (GaussianPositiveRadiusFiniteSum.bound_congr (.eqRefl _) (sum_multiply m _ N z)
-      (sum_distance_bound _ _ _ N _ _ _ rows))
-    (qmul_canonical _ _) (by ipra_pos)
-    (bounded_product _ _ C D Mn Md hD hMd (radius_bounded C D hD) total)
+    (GaussianPositiveRadiusFiniteSum.bound_congr (.eqRefl _) (sum_multiply m _ N z) (sum_distance_bound _ _ _ N _ _ _ rows))
+    (qmul_canonical _ _) (by ipra_pos) (bounded_product _ _ C D Mn Md hD hMd (radius_bounded C D hD) total)
 
 #print axioms mass_mono
 #print axioms mass_scaled_sum

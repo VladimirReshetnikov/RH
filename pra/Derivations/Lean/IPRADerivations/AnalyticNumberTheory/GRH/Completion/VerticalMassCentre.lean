@@ -94,8 +94,7 @@ theorem stage_mass_rows (W a : PTm 2) (Kp : PTm 1) (N t x R p : PTm n)
     (imagA : Γ ⊢[PRAAx] imaginaryTerms a N x) :
     Γ ⊢[PRAAx] rowBounds (verticalWeight W a Kp) (multiplyBody W) N (pairT t x)
       (pairT (radiusPoint (num 3) one) x) := by
-  unfold rowBounds
-  ipra_enter [hi] with [hR, hK, ht, posW, rowsA, imagA] using [subst_summandsBounded, subst_pairT,
+  unfold rowBounds; ipra_enter [hi] with [hR, hK, ht, posW, rowsA, imagA] using [subst_summandsBounded, subst_pairT,
     subst_imaginaryTerms, subst_anchorDegree, subst_positiveTerms, subst_radiusPoint,
     LeanProofs.IPRA.PTm.subst_num]
   exact stage_mass_node W a Kp (var 0) _ _ _ _ hR hK ht (positive_term W _ _ (var 0) posW hi)
@@ -135,15 +134,12 @@ theorem mass_of_centre_bound (W a : PTm 2) (Nw Kp : PTm 1) (Aw : PTm 3) (D : PR 
     (pay : Γ ⊢[PRAAx] massPayments Aw D R q Mn Md T P x) :
     Γ ⊢[PRAAx] massInputs W a (multiplyBody W) Nw Kp Aw D R q Mn Md
       (pairT (radiusPoint (num 3) one) x) T P x := by
-  have hsum : Γ ⊢[PRAAx] bounded (sum W (inst1 Nw x) x) Bn Bd := by
-    rw [vert_window_at] at h0
-    exact bound_congr (stage_zero_centre W a Kp _ _ x) (.eqRefl _) (.eqRefl _) h0
-  unfold massInputs
-  ipra_enter [hlt] with [hR, hBd, hMd, hK, hT, posW, rowsA, imagA, hsum, hM] using
+  rw [vert_window_at] at h0
+  have hsum := bound_congr (stage_zero_centre W a Kp _ _ x) (.eqRefl _) (.eqRefl _) h0
+  unfold massInputs; ipra_enter [hlt] with [hR, hBd, hMd, hK, hT, posW, rowsA, imagA, hsum, hM] using
     [subst_summandsBounded, subst_imaginaryTerms, subst_positiveTerms, subst_anchorDegree,
       subst_bounded, subst_pairT, subst_radiusPoint, LeanProofs.IPRA.PTm.subst_num]
-  exact .andI
-    (stage_mass W a Kp _ (var 0) _ _ _ _ _ _ _ hR hBd hMd hK (by ipra_le!) posW rowsA imagA hsum hM)
+  exact .andI (stage_mass W a Kp _ (var 0) _ _ _ _ _ _ _ hR hBd hMd hK (by ipra_le!) posW rowsA imagA hsum hM)
     (pay.allOpen.wk.impE hlt)
 
 /-- **The window side of the agreement chain from one bound at the first centre.** -/

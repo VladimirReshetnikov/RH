@@ -47,24 +47,21 @@ theorem qmul_left_commutative (p q r : PTm n) :
 /-- `(w·μ)·(ν·c) ≐ (w·c)·(μ·ν)`. -/
 theorem qmul_interchange (w μ ν c : PTm n) :
     Γ ⊢[PRAAx] qmul (qmul w μ) (qmul ν c) ≐ qmul (qmul w c) (qmul μ ν) :=
-  (qmul_associative w μ (qmul ν c)).eqTrans
-    ((qmul_congr (.eqRefl w)
-      ((qmul_associative μ ν c).eqSymm.eqTrans (qmul_commutative (qmul μ ν) c))).eqTrans
-      (qmul_associative w c (qmul μ ν)).eqSymm)
+  (qmul_associative w μ (qmul ν c)).eqTrans ((qmul_congr (.eqRefl w)
+    ((qmul_associative μ ν c).eqSymm.eqTrans (qmul_commutative (qmul μ ν) c))).eqTrans
+    (qmul_associative w c (qmul μ ν)).eqSymm)
 
 /-- **The term of degree `j` at the argument `v·b`** is `v^j` times the term at `b`. -/
 theorem scaled_coefficient (v b j : PTm n) :
-    Γ ⊢[PRAAx] coefficient (qmul v b) j ≐ qmul (power v j) (coefficient b j) := by
-  unfold coefficient
-  exact (qmul_congr (.eqRefl _) (power_product v b j)).eqTrans (qmul_left_commutative _ _ _)
+    Γ ⊢[PRAAx] coefficient (qmul v b) j ≐ qmul (power v j) (coefficient b j) :=
+  (qmul_congr (.eqRefl _) (power_product v b j)).eqTrans (qmul_left_commutative _ _ _)
 
 /-- A weighted term at a scaled argument:
 `(w·μ)·coefficient (v·b) j ≐ (w·coefficient b j)·(μ·v^j)`. -/
 theorem scaled_term (w μ v b j : PTm n) :
     Γ ⊢[PRAAx] qmul (qmul w μ) (coefficient (qmul v b) j) ≐
       qmul (qmul w (coefficient b j)) (qmul μ (power v j)) :=
-  (qmul_congr (.eqRefl _) (scaled_coefficient v b j)).eqTrans
-    (qmul_interchange w μ (power v j) (coefficient b j))
+  (qmul_congr (.eqRefl _) (scaled_coefficient v b j)).eqTrans (qmul_interchange w μ (power v j) (coefficient b j))
 
 #print axioms scaled_coefficient
 #print axioms scaled_term

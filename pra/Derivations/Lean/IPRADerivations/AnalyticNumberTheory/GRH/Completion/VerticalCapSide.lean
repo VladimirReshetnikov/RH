@@ -58,7 +58,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.VerticalCapSide
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.BackwardDemand (horizon)
-open GaussianCoefficientNameBounds (unit subst_unit unit_positive)
+open GaussianCoefficientNameBounds (unit subst_unit)
 open GaussianExponentialImaginaryAxis (imaginary subst_imaginary)
 open GaussianPositiveRealArithmetic (positiveTerms subst_positiveTerms)
 open GaussianRationalFiniteSum (sum multiplyBody)
@@ -66,12 +66,12 @@ open GaussianRationalMetric (bounded subst_bounded)
 open GaussianUniformFiniteSumBound (summandsBounded subst_summandsBounded)
 open PrimeRemainderLaplaceCoefficientBuffer (buffer_length)
 open AnchorGermOverlap (anchorDegree subst_anchorDegree)
-open WideTransformCharts (lift onDatum on_datum)
+open WideTransformCharts (onDatum on_datum)
 open WideCapCoefficients (columnCaps subst_columnCaps)
 open AgreementChainModel (chartSide)
 open AgreementChain (sideInputs)
 open VerticalAgreementModel (germSide)
-open VerticalWindowFamily (verticalWeight vertWindow vert_window_at vertical_step_holds lift_bounded)
+open VerticalWindowFamily (vertWindow vert_window_at vertical_step_holds lift_bounded)
 open VerticalTurnArguments (turnedTerms subst_turnedTerms turned_imaginary_positive)
 open VerticalMassHalf (mass_half_overlap)
 open VerticalMassCentre (stage_mass)
@@ -99,17 +99,13 @@ theorem dominated_side_stage (W a b : PTm 2) (Nw Kp Ap : PTm 1) (D : PR 3)
     (hM : Γ ⊢[PRAAx] le (num 3*Bn*Md) (Mn*Bd))
     (pay : Γ ⊢[PRAAx] le (Mn*unit (k+two)) (Md*unit q)) :
     Γ ⊢[PRAAx] chartSide (vertWindow W a Nw Kp) (onDatum Kp) (onDatum Ap) D t k x := by
-  have imagA := turned_imaginary_positive a b _ x v turned hv posB
-  have mass := stage_mass W a Kp (inst1 Nw x) t x R q Bn Bd Mn Md hR hBd hMd hK ht posW rowsA imagA
-    h0 hM
-  have rA := lift_bounded a (inst1 Nw x) t x R one rowsA
+  have mass := stage_mass W a Kp (inst1 Nw x) t x R q Bn Bd Mn Md hR hBd hMd hK ht posW rowsA
+    (turned_imaginary_positive a b _ x v turned hv posB) h0 hM
   unfold chartSide; simp only [vert_window_at, on_datum]
   exact .andI (buffer_length _ _ _ _ _) (.andI (buffer_length _ _ _ _ _)
-    (.andI
-      (vert_buffer_dominated_cap W a b Kp _ _ t x v R q A _ hR hK ht posW posB turned hv hU rowsA
-        caps hAw)
-      (mass_half_overlap _ _ (multiplyBody W) _ _ _ _ _ R q Mn Md (k+two) hR hMd hK mass rA
-        (vertical_step_holds W a Kp _ t x _ (.eqRefl _)) pay)))
+    (.andI (vert_buffer_dominated_cap W a b Kp _ _ t x v R q A _ hR hK ht posW posB turned hv hU rowsA caps hAw)
+      (mass_half_overlap _ _ (multiplyBody W) _ _ _ _ _ R q Mn Md (k+two) hR hMd hK mass
+        (lift_bounded a (inst1 Nw x) t x R one rowsA) (vertical_step_holds W a Kp _ t x _ (.eqRefl _)) pay)))
 
 /-- The instance `Mn/Md = 3·A`: everything from the table of the real moments; the payment is
 `3·A·2^(k+2) ≤ 2^q`. -/
@@ -128,8 +124,7 @@ theorem dominated_side_stage_table (W a b : PTm 2) (Nw Kp Ap : PTm 1) (D : PR 3)
     Γ ⊢[PRAAx] chartSide (vertWindow W a Nw Kp) (onDatum Kp) (onDatum Ap) D t k x :=
   dominated_side_stage W a b Nw Kp Ap D R q A A one (num 3*A) one v t k x hR (le_refl one)
     (le_refl one) hK ht posW posB turned hv hU rowsA caps hAw
-    (weights_sum_cap W b _ _ x A caps) (le_refl _)
-    (le_congr (.eqRefl _) (one_mul _).eqSymm pay)
+    (weights_sum_cap W b _ _ x A caps) (le_refl _) (by ipra_le! with [pay])
 
 /-! ### Every stage of the backward schedule -/
 
@@ -155,8 +150,7 @@ theorem dominated_side_of_inputs (W a b : PTm 2) (Nw Kp Ap : PTm 1) (D : PR 3)
     (hM : Γ ⊢[PRAAx] le (num 3*Bn*Md) (Mn*Bd))
     (pay : Γ ⊢[PRAAx] dominatedPayments D q Mn Md T P x) :
     Γ ⊢[PRAAx] sideInputs (vertWindow W a Nw Kp) (onDatum Kp) (onDatum Ap) D T P x := by
-  unfold sideInputs
-  ipra_enter [hlt] with [hR, hBd, hMd, hK, hT, posW, posB, turned, hv, hU, rowsA, caps, hAw, h0, hM]
+  unfold sideInputs; ipra_enter [hlt] with [hR, hBd, hMd, hK, hT, posW, posB, turned, hv, hU, rowsA, caps, hAw, h0, hM]
     using [subst_summandsBounded, subst_anchorDegree, subst_positiveTerms, subst_turnedTerms,
       subst_imaginary, subst_bounded, subst_columnCaps, LeanProofs.IPRA.PTm.subst_num]
   exact dominated_side_stage W a b Nw Kp Ap D _ _ _ _ _ _ _ _ (var 0) _ _
@@ -193,11 +187,9 @@ theorem payments_of_top (D : PR 3) (q Mn Md T P x k0 : PTm n)
     (top : Γ ⊢[PRAAx] demandTop D T P x k0)
     (pay : Γ ⊢[PRAAx] le (Mn*unit (k0+two)) (Md*unit q)) :
     Γ ⊢[PRAAx] dominatedPayments D q Mn Md T P x := by
-  unfold dominatedPayments
-  ipra_enter [hlt] with [pay] using [subst_unit]
-  have hk := top.allOpen.wk.impE hlt
+  unfold dominatedPayments; ipra_enter [hlt] with [pay] using [subst_unit]
   exact le_trans
-    (mul_le_mul_left _ (pw_le_pw_exp Common.one_le_two (add_le_add_right two hk))) pay
+    (mul_le_mul_left _ (pw_le_pw_exp Common.one_le_two (add_le_add_right two (top.allOpen.wk.impE hlt)))) pay
 
 /-- **The window side of the agreement chain from the table of the real moments and one payment**:
 `6·A ≤ Ap(x)`, every demand at most `k₀`, and `3·A·2^(k₀+2) ≤ 2^q`. -/
@@ -216,8 +208,7 @@ theorem dominated_side_of_top (W a b : PTm 2) (Nw Kp Ap : PTm 1) (D : PR 3)
     (pay : Γ ⊢[PRAAx] le (num 3*A*unit (k0+two)) (unit q)) :
     Γ ⊢[PRAAx] sideInputs (vertWindow W a Nw Kp) (onDatum Kp) (onDatum Ap) D T P x :=
   dominated_side_of_table W a b Nw Kp Ap D R q A v T P x hR hK hT posW posB turned hv hU rowsA caps
-    hAw (payments_of_top D q (num 3*A) one T P x k0 top
-      (le_congr (.eqRefl _) (one_mul _).eqSymm pay))
+    hAw (payments_of_top D q (num 3*A) one T P x k0 top (by ipra_le! with [pay]))
 
 /-! ### A half of the head -/
 
@@ -240,20 +231,14 @@ theorem dominated_germ_side (w a b : PTm 2) (Nh Kp : PTm 1) (D : PR 3)
     (pay : Γ ⊢[PRAAx] le (Mn*unit E) (Md*unit q)) :
     Γ ⊢[PRAAx] germSide (vertWindow w a Nh Kp) Kp D Ah E t k x := by
   have ht0 : Γ ⊢[PRAAx] le t (pw two q) := le_trans (le_succ_self t) ht
-  have imagA := turned_imaginary_positive a b _ x v turned hv posB
   have mass := stage_mass w a Kp (inst1 Nh x) t x R q Bn Bd Mn Md hR hBd hMd hK ht0 posW rowsA
-    imagA h0 hM
+    (turned_imaginary_positive a b _ x v turned hv posB) h0 hM
   unfold germSide; simp only [vert_window_at]
   exact .andI (buffer_length _ _ _ _ _) (.andI (buffer_length _ _ _ _ _)
-    (.andI
-      (vert_buffer_dominated_wide w a b Kp _ _ t x v R q A Ah hR hK ht0 posW posB turned hv hU
-        rowsA caps hA)
-      (.andI
-        (vert_buffer_dominated_wide w a b Kp _ _ (succ t) x v R q A Ah hR hK ht posW posB turned
-          hv hU rowsA caps hA)
+    (.andI (vert_buffer_dominated_wide w a b Kp _ _ t x v R q A Ah hR hK ht0 posW posB turned hv hU rowsA caps hA)
+      (.andI (vert_buffer_dominated_wide w a b Kp _ _ (succ t) x v R q A Ah hR hK ht posW posB turned hv hU rowsA caps hA)
         (mass_half_overlap _ _ (multiplyBody w) _ _ _ _ _ R q Mn Md E hR hMd hK mass
-          (lift_bounded a _ t x R one rowsA) (vertical_step_holds w a Kp _ t x _ (.eqRefl _))
-          pay))))
+          (lift_bounded a _ t x R one rowsA) (vertical_step_holds w a Kp _ t x _ (.eqRefl _)) pay))))
 
 #print axioms dominated_side_stage
 #print axioms dominated_side_stage_table

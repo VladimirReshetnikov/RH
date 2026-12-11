@@ -60,21 +60,19 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open GaussianBalancedRadiusSyntax (coefficient)
 open GaussianBivariatePowerExpansion (evaluate_power_sum)
-open GaussianCoefficientNameBounds (unit subst_unit unit_positive bounded_radius_mono)
-open GaussianDominantPairAlgebra (radiusPoint subst_radiusPoint)
+open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
+open GaussianDominantPairAlgebra (subst_radiusPoint)
 open GaussianExponentialImaginaryAxis (imaginary subst_imaginary)
 open GaussianPositiveRealArithmetic (positiveTerms subst_positiveTerms)
 open GaussianRationalFiniteSum (sum_canonical)
-open GaussianRationalFubini (column)
 open GaussianRationalHorner (evaluate canonical_congr)
 open GaussianRationalMetric (bounded subst_bounded)
 open GaussianRationalPowerExpansion (termBody term_body_at)
 open GaussianRationalReciprocal (bound_congr bounded_product bounded_power)
 open GaussianUniformFiniteSumBound (summandsBounded subst_summandsBounded)
-open FinitePolePilotChain (diskCap subst_diskCap disk_cap_at)
-open PrimeRemainderCauchyScaledCircle (evaluatedCircle subst_evaluatedCircle coefficient_bound)
+open FinitePolePilotChain (diskCap)
+open PrimeRemainderCauchyScaledCircle (subst_evaluatedCircle coefficient_bound)
 open PrimeRemainderLaplaceCoefficientBuffer (buffer buffer_length coefficient_at subst_buffer)
-open PrimeRemainderPositiveLaplaceMoments (matrix)
 open PrimeRemainderTwoRadiusSum (decayingRows decaying_sum)
 open AnchorGermOverlap (anchorDegree subst_anchorDegree)
 open WideTransformCharts (lift)
@@ -96,8 +94,7 @@ ipra_subst decayCaps [Syn.shift_subst,Syn.subst_shift]
 
 theorem decay_at (R d A j : PTm n) (h : Γ ⊢[PRAAx] decayCaps R d A)
     (hj : Γ ⊢[PRAAx] lt j (succ d)) :
-    Γ ⊢[PRAAx] bounded (coefficient R d j) A (unit (two*j)) := by
-  ipra_elim h at j with [hj] using [decayCaps]
+    Γ ⊢[PRAAx] bounded (coefficient R d j) A (unit (two*j)) := by ipra_elim h at j with [hj] using [decayCaps]
 
 private theorem decay_term (R d A h j : PTm n) (caps : Γ ⊢[PRAAx] decayCaps R d A)
     (hh : Γ ⊢[PRAAx] bounded h two one) (hj : Γ ⊢[PRAAx] lt j (succ d)) :
@@ -126,8 +123,7 @@ theorem decay_point (R d A h : PTm n) (hR : Γ ⊢[PRAAx] length R ≐ succ d)
 theorem decay_disk_cap (R d A Aw : PTm n) (hR : Γ ⊢[PRAAx] length R ≐ succ d)
     (caps : Γ ⊢[PRAAx] decayCaps R d A) (hAw : Γ ⊢[PRAAx] le (two*A) Aw) :
     Γ ⊢[PRAAx] diskCap R two one Aw one := by
-  unfold diskCap
-  ipra_enter [hh] with [hR,caps,hAw] using [subst_length,subst_decayCaps]
+  unfold diskCap; ipra_enter [hh] with [hR,caps,hAw] using [subst_length,subst_decayCaps]
   exact bounded_radius_mono _ _ _ _ _ (le_refl one) (le_refl one) (by ipra_le!)
     (decay_point _ _ _ (var 0) hR caps hh)
 
@@ -135,9 +131,7 @@ theorem decay_disk_cap (R d A Aw : PTm n) (hR : Γ ⊢[PRAAx] length R ≐ succ 
 theorem decay_inner_cap (R d A Aw : PTm n) (hR : Γ ⊢[PRAAx] length R ≐ succ d)
     (caps : Γ ⊢[PRAAx] decayCaps R d A) (hAw : Γ ⊢[PRAAx] le (two*A) Aw) :
     Γ ⊢[PRAAx] diskCap R (num 3) (num 4) Aw one := by
-  unfold diskCap
-  ipra_enter [hh] with [hR,caps,hAw] using [subst_length,subst_decayCaps,
-    LeanProofs.IPRA.PTm.subst_num]
+  unfold diskCap; ipra_enter [hh] with [hR,caps,hAw] using [subst_length,subst_decayCaps,LeanProofs.IPRA.PTm.subst_num]
   exact bounded_radius_mono _ _ _ _ _ (le_refl one) (le_refl one) (by ipra_le!)
     (decay_point _ _ _ (var 0) hR caps
       (bounded_radius_mono _ _ _ _ _ (by ipra_pos) (le_refl one) (by ipra_le!) hh))
@@ -175,8 +169,7 @@ theorem vert_buffer_dominated_wide (W a b : PTm 2) (Kp : PTm 1) (N d t x v R q A
     (hAw : Γ ⊢[PRAAx] le (num 6*A) Aw) :
     Γ ⊢[PRAAx] diskCap (buffer (verticalWeight W a Kp) (lift a) d N (pairT t x)) two one Aw one :=
   decay_disk_cap _ d (num 3*A) Aw (buffer_length _ _ d N _)
-    (vert_decay_caps W a b Kp N d t x v R q A hR hK ht posW posB turned hv hU rowsA caps)
-    (by ipra_le!)
+    (vert_decay_caps W a b Kp N d t x v R q A hR hK ht posW posB turned hv hU rowsA caps) (by ipra_le!)
 
 /-- **The vertical chart of the stage `t` on the disk `|ζ| ≤ 3/4`**: capped by every `Aw ≥ 6·A`. -/
 theorem vert_buffer_dominated_cap (W a b : PTm 2) (Kp : PTm 1) (N d t x v R q A Aw : PTm n)
@@ -191,8 +184,7 @@ theorem vert_buffer_dominated_cap (W a b : PTm 2) (Kp : PTm 1) (N d t x v R q A 
     Γ ⊢[PRAAx] diskCap (buffer (verticalWeight W a Kp) (lift a) d N (pairT t x)) (num 3) (num 4)
       Aw one :=
   decay_inner_cap _ d (num 3*A) Aw (buffer_length _ _ d N _)
-    (vert_decay_caps W a b Kp N d t x v R q A hR hK ht posW posB turned hv hU rowsA caps)
-    (by ipra_le!)
+    (vert_decay_caps W a b Kp N d t x v R q A hR hK ht posW posB turned hv hU rowsA caps) (by ipra_le!)
 
 /-! ### The window family -/
 
@@ -210,9 +202,7 @@ theorem vert_window_dominated_cap (W a b : PTm 2) (Nw Kp : PTm 1) (t qd x v R q 
     (caps : Γ ⊢[PRAAx] columnCaps W b (inst1 Nw x) (succ (inst1 Kp x)) x A one)
     (hAw : Γ ⊢[PRAAx] le (num 6*A) Aw) :
     Γ ⊢[PRAAx] diskCap (inst3 (vertWindow W a Nw Kp) t qd x) (num 3) (num 4) Aw one := by
-  rw [vert_window_at]
-  exact vert_buffer_dominated_cap W a b Kp _ _ t x v R q A Aw hR hK ht posW posB turned hv hU
-    rowsA caps hAw
+  rw [vert_window_at]; exact vert_buffer_dominated_cap W a b Kp _ _ t x v R q A Aw hR hK ht posW posB turned hv hU rowsA caps hAw
 
 /-- The same on the disk `|ζ| ≤ 2`. -/
 theorem vert_window_dominated_wide (W a b : PTm 2) (Nw Kp : PTm 1) (t qd x v R q A Aw : PTm n)
@@ -226,9 +216,7 @@ theorem vert_window_dominated_wide (W a b : PTm 2) (Nw Kp : PTm 1) (t qd x v R q
     (caps : Γ ⊢[PRAAx] columnCaps W b (inst1 Nw x) (succ (inst1 Kp x)) x A one)
     (hAw : Γ ⊢[PRAAx] le (num 6*A) Aw) :
     Γ ⊢[PRAAx] diskCap (inst3 (vertWindow W a Nw Kp) t qd x) two one Aw one := by
-  rw [vert_window_at]
-  exact vert_buffer_dominated_wide W a b Kp _ _ t x v R q A Aw hR hK ht posW posB turned hv hU
-    rowsA caps hAw
+  rw [vert_window_at]; exact vert_buffer_dominated_wide W a b Kp _ _ t x v R q A Aw hR hK ht posW posB turned hv hU rowsA caps hAw
 
 /-- **The cap by domination for the argument program `turnedArgument u b`**: the direction is
 `u(x)`, purely imaginary with `|u(x)| ≤ 1/2`. -/
@@ -251,8 +239,7 @@ theorem turned_window_dominated_cap (W b : PTm 2) (u Nw Kp : PTm 1) (t qd x R q 
 /-- A table up to `J` is a table up to every `J' ≤ J`. -/
 theorem column_caps_restrict (W b : PTm 2) (N J J' x A s : PTm n) (hJ : Γ ⊢[PRAAx] le J' J)
     (caps : Γ ⊢[PRAAx] columnCaps W b N J x A s) : Γ ⊢[PRAAx] columnCaps W b N J' x A s := by
-  unfold columnCaps
-  ipra_enter [hj] with [hJ, caps] using [subst_columnCaps]
+  unfold columnCaps; ipra_enter [hj] with [hJ, caps] using [subst_columnCaps]
   exact caps_at W b _ _ _ _ _ (var 0) caps (lt_of_lt_of_le hj hJ)
 
 /-- The table from the quarter caps `|c_j| ≤ (B+1)/4^j` of the real chart of degree `d`
@@ -260,8 +247,7 @@ theorem column_caps_restrict (W b : PTm 2) (N J J' x A s : PTm n) (hJ : Γ ⊢[P
 theorem column_caps_of_quarter (W b : PTm 2) (N d x B : PTm n)
     (caps : Γ ⊢[PRAAx] quarterCaps (buffer W b d N x) d B) :
     Γ ⊢[PRAAx] columnCaps W b N (succ d) x (B+one) one := by
-  unfold columnCaps
-  ipra_enter [hj] with [caps] using [subst_quarterCaps, subst_buffer]
+  unfold columnCaps; ipra_enter [hj] with [caps] using [subst_quarterCaps, subst_buffer]
   exact bound_congr (coefficient_at W b _ _ _ (var 0) hj) (.eqRefl _) (.eqRefl _)
     (bounded_radius_mono _ _ _ _ _ (unit_positive _) (unit_positive _)
       (mul_le_mul_left _ (pw_le_pw_exp Common.one_le_two (by ipra_le!)))
@@ -273,17 +259,14 @@ theorem column_caps_of_disk (W b : PTm 2) (N d x ρ B : PTm n) (hρ : Γ ⊢[PRA
     (cap : Γ ⊢[PRAAx] diskCap (buffer W b d N x) ρ one B one) :
     Γ ⊢[PRAAx] columnCaps W b N (succ d) x B one := by
   have circle := disk_circle _ two B (disk_cap_mono _ ρ two B hρ cap)
-  unfold columnCaps
-  ipra_enter [hj] with [circle] using [subst_evaluatedCircle, subst_radiusPoint, subst_buffer]
+  unfold columnCaps; ipra_enter [hj] with [circle] using [subst_evaluatedCircle, subst_radiusPoint, subst_buffer]
   have hcoef := coefficient_at W b (Syn.shift d) (Syn.shift N) (Syn.shift x) (var 0) hj
   exact bound_congr hcoef
-    ((congrMul (LeanProofs.IPRA.AnalyticNumberTheory.Order.pw_one_base _) (.eqRefl _)).eqTrans
-      (one_mul _))
+    ((congrMul (LeanProofs.IPRA.AnalyticNumberTheory.Order.pw_one_base _) (.eqRefl _)).eqTrans (one_mul _))
     ((Common.mul_one_right _).eqTrans (congrAp2 powF (one_mul _).eqSymm (.eqRefl two)))
     (coefficient_bound _ _ (var 0) two one _ one
       (buffer_length W b (Syn.shift d) (Syn.shift N) (Syn.shift x)) hj
-      (canonical_congr hcoef (sum_canonical _ _ _)) Common.one_le_two (le_refl one) (le_refl one)
-      circle)
+      (canonical_congr hcoef (sum_canonical _ _ _)) Common.one_le_two (le_refl one) (le_refl one) circle)
 
 #print axioms decay_disk_cap
 #print axioms decay_inner_cap

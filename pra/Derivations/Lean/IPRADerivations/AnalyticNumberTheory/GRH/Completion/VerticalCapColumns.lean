@@ -58,7 +58,7 @@ open LeanProofs.IPRA.Analysis
 open GaussianBalancedRadiusSyntax (coefficient)
 open GaussianCoefficientNameBounds (unit subst_unit unit_positive)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded subst_radiusPoint)
-open GaussianExponentialImaginaryAxis (imaginary subst_imaginary)
+open GaussianExponentialImaginaryAxis (imaginary)
 open GaussianPositiveExponentialProduct (positive_coefficient)
 open GaussianPositiveRadiusFiniteSum (boundBy rowBounds sum_bound)
 open GaussianPositiveRadiusSumDistance (scaled_bound)
@@ -70,10 +70,8 @@ open GaussianRationalFubini (column columnBody column_entry)
 open GaussianRationalHorner (qmul qmul_canonical)
 open GaussianRationalMetric (bounded subst_bounded)
 open GaussianRationalPolynomialExponential (scalarSum)
-open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalReciprocal (power bound_congr bounded_product bounded_power)
 open GaussianRationalSyntheticDivision (qone qmul_congr)
-open GaussianReciprocalHorner (qmul_one_right)
 open GaussianScalarExponentialDiagonal (coefficient_congr coefficient_zero)
 open GaussianScalarExponentialScaling (scaled_term)
 open GaussianUniformFiniteSumBound (summandsBounded subst_summandsBounded summand_bound_at)
@@ -82,10 +80,10 @@ open PrimeRemainderPositiveLaplaceMoments (matrix entry subst_entry)
 open PrimeRemainderPositiveLaplaceTail (positive_self_radius)
 open AnchorGermOverlap (anchorDegree subst_anchorDegree)
 open WideTransformCharts (lift lift_eq)
-open WideCapCoefficients (columnCaps subst_columnCaps caps_at)
+open WideCapCoefficients (columnCaps caps_at)
 open VerticalWindowFamily (verticalWeight vertical_weight_at)
 open VerticalDominationPower (step_power_three)
-open VerticalDominationRows (imaginaryTerms subst_imaginaryTerms imaginary_term_at)
+open VerticalDominationRows (subst_imaginaryTerms imaginary_term_at)
 open VerticalDominationCentre (dominated_radius)
 open VerticalTurnArguments (turnedTerms subst_turnedTerms turned_term_at turned_imaginary_positive)
 
@@ -99,10 +97,8 @@ private theorem matrix_entry (weight argument : PTm 2) (i j x : PTm n) :
 /-- The entry of a column body, as an entry of the matrix. -/
 private theorem column_body_entry (weight argument : PTm 2) (i j x : PTm n) :
     Γ ⊢[PRAAx] inst2 (columnBody (matrix weight argument)) i (pairT j x) ≐
-      entry weight argument i j x := by
-  have h := column_entry (Γ := Γ) (matrix weight argument) i j x
-  rw [matrix_entry] at h
-  exact h
+      entry weight argument i j x :=
+  matrix_entry weight argument i j x ▸ column_entry (matrix weight argument) i j x
 
 /-! ### The scalar factor -/
 
@@ -130,11 +126,9 @@ theorem turned_entry (W a b : PTm 2) (Kp : PTm 1) (i j t x v : PTm n)
     Γ ⊢[PRAAx] entry (verticalWeight W a Kp) (lift a) i j (pairT t x) ≐
       qmul (entry W b i j x)
         (qmul (power (scalarSum (qmul (inst2 a i x) LogDerivGermOverlap.half) (inst1 Kp x)) t)
-          (power v j)) := by
-  unfold entry
-  exact (qmul_congr (vertical_weight_at W a Kp i t x)
-    (coefficient_congr ((lift_eq a i t x).eqTrans hab) (.eqRefl j))).eqTrans
-      (scaled_term _ _ v _ j)
+          (power v j)) :=
+  (qmul_congr (vertical_weight_at W a Kp i t x)
+    (coefficient_congr ((lift_eq a i t x).eqTrans hab) (.eqRefl j))).eqTrans (scaled_term _ _ v _ j)
 
 /-- **One entry**: `boundBy (W_i·λ_i^t·(v·b_i)^j/j!) ((3/2^j)·W_i·b_i^j/j!)`. -/
 theorem dominated_entry (W a b : PTm 2) (Kp : PTm 1) (i j t x v R q : PTm n)
@@ -147,17 +141,15 @@ theorem dominated_entry (W a b : PTm 2) (Kp : PTm 1) (i j t x v R q : PTm n)
     Γ ⊢[PRAAx] boundBy
       (inst2 (columnBody (matrix (verticalWeight W a Kp) (lift a))) i (pairT j (pairT t x)))
       (inst2 (multiplyBody (columnBody (matrix W b))) i
-        (pairT (radiusPoint (num 3) (unit j)) (pairT j x))) := by
+        (pairT (radiusPoint (num 3) (unit j)) (pairT j x))) :=
   have left := column_body_entry (Γ := Γ) (verticalWeight W a Kp) (lift a) i j (pairT t x)
   have right := column_body_entry (Γ := Γ) W b i j x
-  have pos : Γ ⊢[PRAAx] positive (entry W b i j x) := by
-    unfold entry; exact positive_multiply _ _ hw (positive_coefficient _ _ hb)
-  have can : Γ ⊢[PRAAx] GaussianRationalHorner.canonical (entry W b i j x) := by
-    unfold entry; exact qmul_canonical _ _
-  exact GaussianPositiveRadiusFiniteSum.bound_congr
+  GaussianPositiveRadiusFiniteSum.bound_congr
     (left.eqTrans (turned_entry W a b Kp i j t x v hab)).eqSymm
     ((multiply_body_at _ _ i (pairT j x)).eqTrans (qmul_congr (.eqRefl _) right)).eqSymm
-    (scaled_bound _ _ _ (num 3) (unit j) (unit_positive j) (positive_self_radius _ pos can)
+    (scaled_bound _ _ _ (num 3) (unit j) (unit_positive j)
+      (positive_self_radius _ (by unfold entry; exact positive_multiply _ _ hw (positive_coefficient _ _ hb))
+        (by unfold entry; exact qmul_canonical _ _))
       (turn_factor_bound (inst2 a i x) v R q (inst1 Kp x) t j hR hK ha himag ht hv))
 
 /-- The rows of the domination on the node range. -/
@@ -196,11 +188,9 @@ theorem vertical_column_dominated (W a b : PTm 2) (Kp : PTm 1) (N j t x v R q : 
     (hv : Γ ⊢[PRAAx] imaginary v) (hU : Γ ⊢[PRAAx] bounded v one two)
     (rowsA : Γ ⊢[PRAAx] summandsBounded a N x R one) :
     Γ ⊢[PRAAx] boundBy (column (matrix (verticalWeight W a Kp) (lift a)) j N (pairT t x))
-      (qmul (radiusPoint (num 3) (unit j)) (column (matrix W b) j N x)) := by
-  unfold column
-  exact GaussianPositiveRadiusFiniteSum.bound_congr (.eqRefl _) (sum_multiply _ _ N (pairT j x))
-    (sum_bound _ _ N _ _
-      (dominated_rows W a b Kp N j t x v R q hR hK ht posW posB turned hv hU rowsA))
+      (qmul (radiusPoint (num 3) (unit j)) (column (matrix W b) j N x)) :=
+  GaussianPositiveRadiusFiniteSum.bound_congr (.eqRefl _) (sum_multiply _ _ N (pairT j x))
+    (sum_bound _ _ N _ _ (dominated_rows W a b Kp N j t x v R q hR hK ht posW posB turned hv hU rowsA))
 
 /-- A bound `A/D` of the real moment gives the bound `3·A/(2^j·D)` of the vertical coefficient. -/
 theorem vertical_column_bound (W a b : PTm 2) (Kp : PTm 1) (N j t x v R q A D : PTm n)
@@ -235,8 +225,7 @@ theorem vertical_coefficient_cap (W a b : PTm 2) (Kp : PTm 1) (N d j t x v R q A
       (coefficient (buffer (verticalWeight W a Kp) (lift a) d N (pairT t x)) d j)
       (num 3*A) (unit (two*j)) := by
   have e : Γ ⊢[PRAAx] unit j*unit (one*j) ≐ unit (two*j) := by
-    dsimp only [unit]
-    exact (pw_add two j (one*j)).eqSymm.eqTrans (congrAp2 powF (by ipra_ring) (.eqRefl two))
+    dsimp only [unit]; exact (pw_add two j (one*j)).eqSymm.eqTrans (congrAp2 powF (by ipra_ring) (.eqRefl two))
   exact bound_congr (coefficient_at _ _ d N _ j hj).eqSymm (.eqRefl _) e
     (vertical_column_bound W a b Kp N j t x v R q A (unit (one*j)) hR hK ht posW posB turned hv hU
       rowsA (unit_positive _) (caps_at W b N (succ d) x A one j caps hj))
@@ -245,9 +234,8 @@ theorem vertical_coefficient_cap (W a b : PTm 2) (Kp : PTm 1) (N d j t x v R q A
 
 /-- The entry of degree zero is the weight: `W_i·(b_i^0/0!) ≐ 1·W_i`. -/
 theorem zero_entry (W b : PTm 2) (i x : PTm n) :
-    Γ ⊢[PRAAx] entry W b i zero x ≐ qmul qone (inst2 W i x) := by
-  unfold entry
-  exact (qmul_congr (.eqRefl _) (coefficient_zero _)).eqTrans (qmul_commutative _ _)
+    Γ ⊢[PRAAx] entry W b i zero x ≐ qmul qone (inst2 W i x) :=
+  (qmul_congr (.eqRefl _) (coefficient_zero _)).eqTrans (by ipra_gauss_eq)
 
 /-- **The moment of degree zero is the sum of the weights.** -/
 theorem zero_moment (W b : PTm 2) (N x : PTm n) :
@@ -255,26 +243,19 @@ theorem zero_moment (W b : PTm 2) (N x : PTm n) :
   have terms : Γ ⊢[PRAAx] termsEqual (columnBody (matrix W b)) (multiplyBody W) N
       (pairT zero x) (pairT qone x) := by
     unfold termsEqual
-    ipra_enter [] using [subst_pairT, GaussianRationalSyntheticDivision.subst_qone]
-    refine .impI ?_
+    ipra_enter [hi] using [subst_pairT, GaussianRationalSyntheticDivision.subst_qone]
     rw [← GaussianRationalFubini.column_body_at]
     exact (column_body_entry W b (var 0) zero (Syn.shift x)).eqTrans
-      ((zero_entry W b (var 0) (Syn.shift x)).eqTrans
-        (multiply_body_at W qone (var 0) (Syn.shift x)).eqSymm)
-  unfold column
+      ((zero_entry W b (var 0) (Syn.shift x)).eqTrans (multiply_body_at W qone (var 0) (Syn.shift x)).eqSymm)
   exact (GaussianRationalFiniteSum.sum_congr_bounded _ _ N _ _ terms).eqTrans
-    ((sum_multiply W qone N x).eqTrans
-      ((qmul_commutative _ _).eqTrans (qmul_one_right _ (sum_canonical _ _ _))))
+    ((sum_multiply W qone N x).eqTrans (by ipra_gauss_eq with [sum_canonical W N x]))
 
 /-- The table of the real moments bounds the sum of the weights: `|Σ_{i<N} W_i(x)| ≤ A`. -/
 theorem weights_sum_cap (W b : PTm 2) (N d x A : PTm n)
     (caps : Γ ⊢[PRAAx] columnCaps W b N (succ d) x A one) :
-    Γ ⊢[PRAAx] bounded (sum W N x) A one := by
-  have e : Γ ⊢[PRAAx] unit (one*zero) ≐ one := by
-    dsimp only [unit]
-    exact (congrAp2 powF (by ipra_ring : Γ ⊢[PRAAx] one*zero ≐ zero) (.eqRefl two)).eqTrans
-      (pw_zero two)
-  exact bound_congr (zero_moment W b N x) (.eqRefl _) e
+    Γ ⊢[PRAAx] bounded (sum W N x) A one :=
+  bound_congr (zero_moment W b N x) (.eqRefl _)
+    ((congrAp2 powF (by ipra_ring : Γ ⊢[PRAAx] one*zero ≐ zero) (.eqRefl two)).eqTrans (pw_zero two))
     (caps_at W b N (succ d) x A one zero caps (zero_lt_succ d))
 
 #print axioms turn_factor_bound
