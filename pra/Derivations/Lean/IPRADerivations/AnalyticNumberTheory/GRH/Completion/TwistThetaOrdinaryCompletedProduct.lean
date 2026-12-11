@@ -36,7 +36,7 @@ open TwistThetaStripMollifierVertex (phaseNumerator phaseDenominator)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem product_payments (X t h : PTm n)
+theorem product_payments (X t h : PTm n)
     (hX : Γ ⊢[PRAAx] le two X) (scale : Γ ⊢[PRAAx] le (X*X*(X*X)) t)
     (cap : Γ ⊢[PRAAx] le (factorCap h) X) :
     let S := X*X
