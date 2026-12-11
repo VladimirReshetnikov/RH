@@ -62,9 +62,9 @@ private theorem score_reserve (X H : PTm n) (hX : Γ ⊢[PRAAx] le (num 4) X)
   exact transitive (rationalLE_congr (.eqRefl _) collapsed near)
     (fraction_order (X+two) two Y one Common.one_le_two (le_refl one) payment)
 
-/-- The checked ordinary unmarked selector gives the actual Möbius refined
-score, with its strip rounding paid by the detector's original reserve. -/
-theorem ordinary_unmarked_mollifier_score (i q a k width s p₀ p z E R H : PTm n)
+/-- The original unmarked selector pays both literal refined scores,
+including the root rounding reserve for each part. -/
+theorem ordinary_unmarked_scores (i q a k width s p₀ p z E R H : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hW : Γ ⊢[PRAAx] le one width) (hsize : Γ ⊢[PRAAx] le two (q*width))
     (large : Γ ⊢[PRAAx] le (num 48) (pw (q*width) k))
     (hR : Γ ⊢[PRAAx] le one R) (hH : Γ ⊢[PRAAx] le (num 4) H)
@@ -74,9 +74,10 @@ theorem ordinary_unmarked_mollifier_score (i q a k width s p₀ p z E R H : PTm 
     let N := coefficientCutoff T
     let K := meshFactor T N
     let X := (q*width)*(q*width)
-    Γ ⊢[PRAAx] rationalLE (add (refinedGrid mobiusBody (N+E) i K T R one p zero z H) (fraction two H))
-      (fraction (monus X one) one) := by
-  intro T N K X
+    let ceiling := fraction (monus X one) one
+    Γ ⊢[PRAAx] rationalLE (add (refinedGrid plainBody (N+E) i K T R one p zero z H) (fraction two H)) ceiling ⋏
+      rationalLE (add (refinedGrid mobiusBody (N+E) i K T R one p zero z H) (fraction two H)) ceiling := by
+  intro T N K X ceiling
   let l := refinedGrid plainBody (N+E) i K T R one p zero z H
   let m := refinedGrid mobiusBody (N+E) i K T R one p zero z H
   have hT : Γ ⊢[PRAAx] le one T := le_trans (by ipra_le!) large
@@ -88,18 +89,42 @@ theorem ordinary_unmarked_mollifier_score (i q a k width s p₀ p z E R H : PTm 
       pairedLongerRefinementAtTime plainBody mobiusBody i T E R one p zero z H :=
     selectAt_of_eq_succ _ _ (eqb_of_eq (.eqRefl _))
   have pairScore := rationalLE_congr read (.eqRefl _) selected
-  have plain := refined_grid_nonnegative plainBody (N+E) i K T R one p zero z H hK hT hR hH₁
+  have plainSign := refined_grid_nonnegative plainBody (N+E) i K T R one p zero z H hK hT hR hH₁
+  have mobiusSign := refined_grid_nonnegative mobiusBody (N+E) i K T R one p zero z H hK hT hR hH₁
+  have plain : Γ ⊢[PRAAx] RationalNormalForm.wellFormed l := RationalFiniteSum.sum_well_formed _ _ _
   have mobius : Γ ⊢[PRAAx] RationalNormalForm.wellFormed m := RationalFiniteSum.sum_well_formed _ _ _
+  have plainAlone := rationalLE_congr (RationalReciprocalPowerTail.add_zero_right l plain) (.eqRefl _)
+    (GaussianRationalSyntheticBounds.add_monotone _ _ _ _ (reflexive l) mobiusSign)
   have zeroOnLeft := (add_commutative (Γ := Γ) (fraction zero one) m).eqTrans
     (RationalReciprocalPowerTail.add_zero_right m mobius)
-  have alone := rationalLE_congr zeroOnLeft (.eqRefl _)
-    (GaussianRationalSyntheticBounds.add_monotone _ _ _ _ plain (reflexive m))
-  have score := transitive alone pairScore
+  have mobiusAlone := rationalLE_congr zeroOnLeft (.eqRefl _)
+    (GaussianRationalSyntheticBounds.add_monotone _ _ _ _ plainSign (reflexive m))
   have hX : Γ ⊢[PRAAx] le (num 4) X := le_congr (by ipra_ring) (.eqRefl _)
     (LeanProofs.IPRA.AnalyticNumberTheory.PhiLower.le_mul_mono hsize hsize)
-  exact transitive (GaussianRationalSyntheticBounds.add_monotone _ _ _ _ score (reflexive (fraction two H)))
-    (score_reserve X H hX hH)
+  have reserve := score_reserve X H hX hH
+  ipra_split
+  · exact transitive (GaussianRationalSyntheticBounds.add_monotone _ _ _ _
+      (transitive plainAlone pairScore) (reflexive (fraction two H))) reserve
+  · exact transitive (GaussianRationalSyntheticBounds.add_monotone _ _ _ _
+      (transitive mobiusAlone pairScore) (reflexive (fraction two H))) reserve
 
+/-- The checked ordinary unmarked selector gives the actual Möbius refined
+score with its strip rounding paid by the original reserve. -/
+theorem ordinary_unmarked_mollifier_score (i q a k width s p₀ p z E R H : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hW : Γ ⊢[PRAAx] le one width) (hsize : Γ ⊢[PRAAx] le two (q*width))
+    (large : Γ ⊢[PRAAx] le (num 48) (pw (q*width) k))
+    (hR : Γ ⊢[PRAAx] le one R) (hH : Γ ⊢[PRAAx] le (num 4) H)
+    (clock₀ : Γ ⊢[PRAAx] le (widthPrecision q k width) p₀) (clock : Γ ⊢[PRAAx] le (widthPrecision q k width) p)
+    (off : Γ ⊢[PRAAx] inst2 selector (succ i) (parameters q a (selectorData q k width s p₀ z)) ≐ zero) :
+    let T := pw (q*width) k
+    let N := coefficientCutoff T
+    let K := meshFactor T N
+    let X := (q*width)*(q*width)
+    Γ ⊢[PRAAx] rationalLE (add (refinedGrid mobiusBody (N+E) i K T R one p zero z H) (fraction two H))
+      (fraction (monus X one) one) :=
+  (ordinary_unmarked_scores i q a k width s p₀ p z E R H hq hW hsize large hR hH clock₀ clock off).andE₂
+
+#print axioms ordinary_unmarked_scores
 #print axioms ordinary_unmarked_mollifier_score
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaOrdinaryStripMollifierScore
