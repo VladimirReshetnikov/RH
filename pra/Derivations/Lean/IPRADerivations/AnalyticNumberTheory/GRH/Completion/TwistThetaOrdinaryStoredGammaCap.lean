@@ -11,6 +11,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaOrdinaryStoredGamma
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open ComplexLogarithmRemainder (re)
+open GaussianGammaEulerHeadShift (shifted)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono_one)
 open GaussianRationalDistanceOrder (distance_radius_mono distance_symmetric norm_from_distance_same)
 open GaussianRationalHorner (evaluate positive_product)
@@ -30,7 +32,8 @@ open TwistThetaOrdinaryStoredResidual (storedGamma)
 open TwistThetaOrdinaryStoredRightProduct (polynomialRowFloor polynomial_row_payments)
 open TwistThetaOrdinaryUniformRight (lowerTime upperTime uniformSchedule storedLogCap)
 open TwistThetaRightCommonInterval (fineStart)
-open TwistThetaRightGammaPolynomial (compact_gamma_polynomial_distance)
+open TwistThetaRightCommonQuadrature (compactQuadrature)
+open TwistThetaRightGammaPolynomial (compactGammaPolynomial compact_gamma_polynomial_distance)
 open TwistThetaStripGrid (denominator denominator_positive height imaginaryNumerator origin width)
 open TwistThetaStripMollifierVertex (indexed_vertex phaseNumerator phaseDenominator)
 open TwistThetaTruncationGrid (coefficientCutoff)
@@ -38,11 +41,26 @@ open TwistThetaTruncationGrid (coefficientCutoff)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 set_option maxHeartbeats 1000000 in
-theorem indexed_gamma_cap (t z Y C b i : PTm n)
+/-- Transfer a native compact Gamma bound to the stored polynomial
+at the actual strip vertex. The Taylor observation costs one unit,
+independently of the parity of the Gamma sample. -/
+theorem indexed_gamma_cap_of_norm (j t z Y C b i bound : PTm n)
     (ht : Γ ⊢[PRAAx] le one t) (hb : Γ ⊢[PRAAx] le one b)
-    (hi : Γ ⊢[PRAAx] le i (last (width b) (height Y b))) :
-    Γ ⊢[PRAAx] bounded (evaluate (storedGamma t z Y C)
-      (GaussianSquareGrid.node (origin Y) (denominator b) (width b) i)) (num 18) one := by
+    (hi : Γ ⊢[PRAAx] le i (last (width b) (height Y b))) (hj : Γ ⊢[PRAAx] le j one)
+    (norm : ∀ (F W E T V q r w R B : PTm n),
+      (Γ ⊢[PRAAx] GaussianEulerLowerPowerCoefficients.source (shifted w B) R B two) →
+      (Γ ⊢[PRAAx] GaussianEulerUpperPowerCoefficients.source w R B) →
+      (Γ ⊢[PRAAx] le one E) → (Γ ⊢[PRAAx] le one T) → (Γ ⊢[PRAAx] le one V) →
+      (Γ ⊢[PRAAx] le one (fineStart F W)) → (Γ ⊢[PRAAx] zle (re w) (ZT.ofNat B)) →
+      (Γ ⊢[PRAAx] V ≐ E*fineStart F W) →
+      (Γ ⊢[PRAAx] bounded (compactQuadrature F W E T V j q z r w B) bound one)) :
+    let J := uniformSchedule t z Y C
+    let W := rightMesh t (meshFactor t (coefficientCutoff t)) J.meshDemand J.eulerPanels
+    let G := compactGammaPolynomial J.columns W J.lowerTimeDenominator J.upperTime J.timeDenominator
+      j J.rowClock z (radius Y+one) (storedLogCap t J) J.rowClock
+    Γ ⊢[PRAAx] bounded (evaluate G (GaussianSquareGrid.node (origin Y) (denominator b) (width b) i))
+      (one+bound) one := by
+  intro J₀ W₀ G
   let J := uniformSchedule t z Y C
   let E := J.lowerTimeDenominator
   let T := J.upperTime
@@ -87,8 +105,7 @@ theorem indexed_gamma_cap (t z Y C b i : PTm n)
   have logs : Γ ⊢[PRAAx] le (TwistThetaRightMellinPolynomial.logCap (S+stop) V) L :=
     le_trans (common_log_paid (S+stop) V K t J.detectorRefinement).andE₁ (le_add_left _ _)
   have diskM := bounded_radius_mono_one (le_add_right (radius Y) one) disk
-  have approx := compact_gamma_polynomial_distance F W E T V one r z M L r w d (S+stop) hd hV
-    (le_refl one) diskM room logs
+  have approx := compact_gamma_polynomial_distance F W E T V j r z M L r w d (S+stop) hd hV hj diskM room logs
   have late : Γ ⊢[PRAAx] le (polynomialRowFloor t z Y E T k C) r := le_add_left _ _
   have budget := (polynomial_row_payments t z Y E T k C r late).andE₂.andE₂.andE₂
   have cost : Γ ⊢[PRAAx] le (num 3*T) ((C+num 8)*originPolynomialError T V*t) := by
@@ -101,10 +118,22 @@ theorem indexed_gamma_cap (t z Y C b i : PTm n)
       (le_trans weighted (mul_le_mul_left V (le_trans cost budget)))
   have den := positive_product V (unit r) hV (unit_positive r)
   have near := distance_radius_mono _ _ _ _ one one den (le_refl one) paid approx
-  have actual := compact_gamma_norm F W E T V r z (precision M r) w (radius Y) d
-    lower upper hE hT hV realUpper (.eqRefl V)
+  have hA : Γ ⊢[PRAAx] le one A := by ipra_pos with [hFact, hW] using [A, fineStart]
+  have actual := norm F W E T V r (precision M r) w (radius Y) d lower upper hE hT hV hA realUpper (.eqRefl V)
   have cap := norm_from_distance_same (le_refl one) (distance_symmetric _ _ _ _ (le_refl one) near) actual
-  exact bound_congr (evaluate_congr (.eqRefl (storedGamma t z Y C)) point) (by ipra_ring) (.eqRefl _) cap
+  exact bound_congr (evaluate_congr (.eqRefl G) point) (.eqRefl _) (.eqRefl _) cap
+
+#print axioms indexed_gamma_cap_of_norm
+
+theorem indexed_gamma_cap (t z Y C b i : PTm n)
+    (ht : Γ ⊢[PRAAx] le one t) (hb : Γ ⊢[PRAAx] le one b)
+    (hi : Γ ⊢[PRAAx] le i (last (width b) (height Y b))) :
+    Γ ⊢[PRAAx] bounded (evaluate (storedGamma t z Y C)
+      (GaussianSquareGrid.node (origin Y) (denominator b) (width b) i)) (num 18) one := by
+  have raw := indexed_gamma_cap_of_norm one t z Y C b i (num 17) ht hb hi (le_refl one)
+    (fun F W E T V q r w R B lower upper hE hT hV _ right mesh =>
+      compact_gamma_norm F W E T V q z r w R B lower upper hE hT hV right mesh)
+  exact bound_congr (.eqRefl _) (by ipra_ring) (.eqRefl _) raw
 
 #print axioms indexed_gamma_cap
 
