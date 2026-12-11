@@ -31,7 +31,6 @@ open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qmul_congr)
 open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution
   (exponentCoefficient exponent_inside exponent_outside)
-open LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum (termsEqual)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
 open LeanProofs.IPRA.Foundations.MasterCertificate (sequence sequence_decode)
 open SourceCoefficientReductionSemiColumn (rowVanishes vanishes_at)
@@ -95,9 +94,7 @@ variable (cB lB dB : PTm 2)
 at every degree. -/
 theorem raising_sum_agreement (C N C' N' b y K d : PTm n) (h : Γ ⊢[PRAAx] sameCoefficients C N C' N') :
     Γ ⊢[PRAAx] raisingSum cB lB dB C N b y K d ≐ raisingSum cB lB dB C' N' b y K d := by
-  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
-  unfold termsEqual
-  ipra_enter [ha] with [h]
+  ipra_qsum_congr [ha] with [h] using [raisingSum]
   exact (raising_body_at cB lB dB _ _ _ _ _ (var 0)).eqTrans
     ((qmul_congr (.eqRefl _) (qmul_congr (.eqRefl _) (same_coefficients_at _ _ _ _ _ h))).eqTrans
       (raising_body_at cB lB dB _ _ _ _ _ (var 0)).eqSymm)

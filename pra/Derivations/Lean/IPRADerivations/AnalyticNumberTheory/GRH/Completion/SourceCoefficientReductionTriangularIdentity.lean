@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionTriangularInverse
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
 
 /-!
 # A table that is unitriangular on its pivot columns has a bounded integral right inverse
@@ -38,8 +39,7 @@ open LeanProofs.IPRA.Analysis.GaussianRationalCurveFibers (gaussian_one_nonzero)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (table table_lookup delta delta_canonical)
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (canonical_congr)
 open LeanProofs.IPRA.Analysis.GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
-open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums
-  (scalarBody scalar_body_at zeroTerms sum_zero_of_terms)
+open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (scalarBody scalar_body_at scalarDot sum_delta_canonical)
 open LeanProofs.IPRA.Analysis.GaussianRationalPowerAlgebra (qmul_commutative)
 open LeanProofs.IPRA.Analysis.GaussianRationalRightInverseRank (identityCells identityRow)
 open LeanProofs.IPRA.Analysis.GaussianRationalRightMapComposition (right_map_assoc_at)
@@ -53,7 +53,7 @@ open SourceCoefficientReductionSignedScalar
   (signed signed_canonical signed_congr signed_congr_parts signed_mul signed_zero signed_one signed_of_equal
     signed_of_succ signed_sum)
 open SourceCoefficientReductionTriangularInverse
-  (pivotIndex pivot_index_le pivot_index_hit pivot_index_miss inverseCell triangularInverse
+  (pivotIndex pivot_index_le pivot_index_hit pivot_index_miss triangularInverse
     triangular_inverse_at inverse_scalar_found inverse_scalar_missing triangular_inverse_code_lt)
 open SourceCoefficientReductionTriangularSolve
   (solutionColumn posBody negBody rowData pos_body_at neg_body_at rowUpperZero row_upper_zero_at
@@ -174,8 +174,7 @@ theorem solution_scalar_at (T N s j : PTm n) (hs : Γ ⊢[PRAAx] lt s N) (hj : �
     Γ ⊢[PRAAx] cell (integerTable (solutionTable T N) N N) s j ≐ solutionScalar T N j s :=
   (integer_at (solutionTable T N) N N s j hs hj).eqTrans (signed_congr_parts (congrFst (solution_table_at T N s j hs hj)) (congrSnd (solution_table_at T N s j hs hj)))
 
-private def columnScalarBody : PTm 2 :=
-  solutionScalar (fstT (var 1)) (fstT (sndT (var 1))) (sndT (sndT (var 1))) (var 0)
+private def columnScalarBody : PTm 2 := solutionScalar (fstT (var 1)) (fstT (sndT (var 1))) (sndT (sndT (var 1))) (var 0)
 
 private theorem column_scalar_at (T N j s : PTm n) :
     Γ ⊢[PRAAx] inst2 columnScalarBody s (pairT T (pairT N j)) ≐ solutionScalar T N j s := by
@@ -194,31 +193,29 @@ theorem inverse_as_selection (B T Pv N L c j : PTm n) (sys : Γ ⊢[PRAAx] pivot
     (hc : Γ ⊢[PRAAx] lt c L) (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] cell (integerTable (triangularInverse T Pv N L) L N) c j ≐
       cell (rightMap (selector Pv N L) (integerTable (solutionTable T N) N N) L N N) c j := by
-  have read : Γ ⊢[PRAAx] cell (integerTable (triangularInverse T Pv N L) L N) c j ≐
-      signed (fstT (inverseCell T Pv N c j)) (sndT (inverseCell T Pv N c j)) :=
-    (integer_at _ L N c j hc hj).eqTrans (signed_congr_parts (congrFst (triangular_inverse_at T Pv N L c j hc hj))
-      (congrSnd (triangular_inverse_at T Pv N L c j hc hj)))
-  refine read.eqTrans (.eqTrans ?_ (right_map_cell _ _ L N N c j hc hj).eqSymm)
+  let h := triangular_inverse_at (Γ := Γ) T Pv N L c j hc hj
+  refine ((integer_at _ L N c j hc hj).eqTrans (signed_congr_parts (congrFst h) (congrSnd h))).eqTrans
+    (.eqTrans ?_ (right_map_cell _ _ L N N c j hc hj).eqSymm)
   refine .orE (lt_or_eq_of_le (pivot_index_le (Γ := Γ) Pv N c)) ?_ ?_
-  · have found : lt (pivotIndex Pv N c) N :: Γ ⊢[PRAAx] lt (pivotIndex Pv N c) N := Prf.hyp0
-    have sys' := sys.wk (ψ := lt (pivotIndex Pv N c) N); have hc' := hc.wk (ψ := lt (pivotIndex Pv N c) N); have hj' := hj.wk (ψ := lt (pivotIndex Pv N c) N)
-    refine (inverse_scalar_found T Pv N c j found).eqTrans (((GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_).eqTrans
-      ((GaussianRationalMatrixFiniteSums.sum_delta_canonical columnScalarBody N (pivotIndex Pv N c) (pairT T (pairT N j)) found
-        (canonical_congr (column_scalar_at T N j _) (signed_canonical _ _))).eqTrans (column_scalar_at T N j _))).eqSymm)
-    unfold GaussianRationalFiniteSum.termsEqual; ipra_enter [hs] with [sys', hc', hj', found]
+  · ipra_branch found with [sys, hc, hj]
+    refine (inverse_scalar_found T Pv N c j found).eqTrans (Prf.eqTrans ?_ ((sum_delta_canonical columnScalarBody
+      N _ _ found (canonical_congr (column_scalar_at T N j _) (signed_canonical _ _))).eqTrans
+      (column_scalar_at T N j _))).eqSymm
+    ipra_qsum_congr [hs] with [sys, hc, hj, found] using [scalarDot]
     have hit := pivot_index_hit _ _ _ found
-    refine (scalar_body_at _ _ _ _ (var 0)).eqTrans ((qmul_congr ((selector_at _ _ _ _ (var 0) hc' hs).eqTrans ?_)
-      ((solution_scalar_at _ _ (var 0) _ hs hj').eqTrans (column_scalar_at _ _ _ (var 0)).eqSymm)).eqTrans
-      (GaussianRationalMatrixFiniteSums.delta_body_at columnScalarBody _ (var 0) _).eqSymm)
-    refine .orE (eq_or_ne (pivotIndex (Syn.shift Pv) (Syn.shift N) (Syn.shift c)) (var 0))
-      ((delta_equal _ _ (hit.wk.eqSymm.eqTrans (entry_congr (.eqRefl _) Prf.hyp0))).eqTrans (delta_equal _ _ Prf.hyp0).eqSymm) ?_
-    exact (delta_unequal _ _ (.impI (.impE Prf.hyp1 (pivots_injective _ _ _ _ _ _ (var 0) sys'.wk.wk found.wk.wk hs.wk.wk (hit.wk.wk.eqTrans Prf.hyp0))))).eqTrans
-      (delta_unequal _ _ Prf.hyp0).eqSymm
-  · have missing : (pivotIndex Pv N c ≐ N) :: Γ ⊢[PRAAx] pivotIndex Pv N c ≐ N := Prf.hyp0; have hc' := hc.wk (ψ := pivotIndex Pv N c ≐ N)
-    refine (inverse_scalar_missing T Pv N c j missing).eqTrans (sum_zero_of_terms _ _ _ ?_).eqSymm
-    unfold zeroTerms; ipra_enter [hs] with [hc', missing]
-    exact (scalar_body_at _ _ _ _ (var 0)).eqTrans ((qmul_congr ((selector_at _ _ _ _ (var 0) hc' hs).eqTrans
-      (delta_unequal _ _ (.impI (.impE (pivot_index_miss _ _ _ (var 0) missing hs).wk Prf.hyp0.eqSymm)))) (.eqRefl _)).eqTrans (qmul_zero_left _))
+    refine (scalar_body_at _ _ _ _ (var 0)).eqTrans (qmul_congr ((selector_at _ _ _ _ (var 0) hc hs).eqTrans ?_)
+      ((solution_scalar_at _ _ (var 0) _ hs hj).eqTrans (column_scalar_at _ _ _ (var 0)).eqSymm))
+    exact .orE (eq_or_ne (pivotIndex (Syn.shift Pv) (Syn.shift N) (Syn.shift c)) (var 0))
+      ((delta_equal _ _ (hit.wk.eqSymm.eqTrans (entry_congr (.eqRefl _) Prf.hyp0))).eqTrans
+        (delta_equal _ _ Prf.hyp0).eqSymm)
+      ((delta_unequal _ _ (.impI (.impE Prf.hyp1 (pivots_injective _ _ _ _ _ _ (var 0) sys.wk.wk found.wk.wk
+        hs.wk.wk (hit.wk.wk.eqTrans Prf.hyp0))))).eqTrans (delta_unequal _ _ Prf.hyp0).eqSymm)
+  · ipra_branch missing with [hc]
+    refine (inverse_scalar_missing T Pv N c j missing).eqTrans (Prf.eqSymm ?_)
+    ipra_qsum_zero [hs] with [hc, missing] using [scalarDot]
+    exact (scalar_body_at _ _ _ _ (var 0)).eqTrans ((qmul_congr ((selector_at _ _ _ _ (var 0) hc hs).eqTrans
+      (delta_unequal _ _ (.impI (.impE (pivot_index_miss _ _ _ (var 0) missing hs).wk Prf.hyp0.eqSymm))))
+      (.eqRefl _)).eqTrans (qmul_zero_left _))
 
 /-! ## The table on its pivot columns -/
 
@@ -233,12 +230,13 @@ theorem pivot_block_at (B T Pv N L i s : PTm n) (sys : Γ ⊢[PRAAx] pivotSystem
     (hi : Γ ⊢[PRAAx] lt i N) (hs : Γ ⊢[PRAAx] lt s N) :
     Γ ⊢[PRAAx] cell (rightMap B (selector Pv N L) N L N) i s ≐
       signed (fstT (cell T i s)) (sndT (cell T i s)) := by
-  refine (right_map_cell B _ N L N i s hi hs).eqTrans ((GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_).eqTrans
-    ((GaussianRationalMatrixFiniteSums.sum_delta pivotCellBody L (entry Pv s) (pairT B i) (pivot_below B T Pv N L s sys hs)).eqTrans
+  refine (right_map_cell B _ N L N i s hi hs).eqTrans (Prf.eqTrans ?_
+    ((GaussianRationalMatrixFiniteSums.sum_delta pivotCellBody L (entry Pv s) (pairT B i)
+        (pivot_below B T Pv N L s sys hs)).eqTrans
       ((recode_congr (pivot_cell_at B i _)).eqTrans (pivot_reading_at B T Pv N L i s sys hi hs))))
-  unfold GaussianRationalFiniteSum.termsEqual; ipra_enter [hc] with [hs]
-  exact (scalar_body_at _ _ _ _ (var 0)).eqTrans ((qmul_congr (.eqRefl _) ((selector_at _ _ _ (var 0) _ hc hs).eqTrans (delta_symm _ _))).eqTrans
-    ((qmul_commutative _ _).eqTrans ((qmul_congr (.eqRefl _) (pivot_cell_at _ _ (var 0)).eqSymm).eqTrans (GaussianRationalMatrixFiniteSums.delta_body_at pivotCellBody _ (var 0) _).eqSymm)))
+  ipra_qsum_congr [hc] with [hs] using [scalarDot]
+  exact (scalar_body_at _ _ _ _ (var 0)).eqTrans ((qmul_congr (.eqRefl _) ((selector_at _ _ _ (var 0) _ hc hs).eqTrans
+    (delta_symm _ _))).eqTrans ((qmul_commutative _ _).eqTrans (qmul_congr (.eqRefl _) (pivot_cell_at _ _ (var 0)).eqSymm)))
 
 /-! ## The product with the inverse -/
 
@@ -251,19 +249,19 @@ theorem signed_bit (i j : PTm n) : Γ ⊢[PRAAx] signed (eqb i j) zero ≐ delta
 theorem inverse_product_at (B T Pv N L i j : PTm n) (sys : Γ ⊢[PRAAx] pivotSystem B T Pv N L)
     (hi : Γ ⊢[PRAAx] lt i N) (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] cell (rightMap B (integerTable (triangularInverse T Pv N L) L N) N L N) i j ≐ delta i j := by
-  refine (right_map_cell B _ N L N i j hi hj).eqTrans
-    ((GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_).eqTrans
-      ((right_map_cell B _ N L N i j hi hj).eqSymm.eqTrans
-        ((right_map_assoc_at B (selector Pv N L) (integerTable (solutionTable T N) N N) N L N N i j hi hj).eqSymm.eqTrans
-          ((right_map_cell _ _ N N N i j hi hj).eqTrans
-            ((signed_sum scalarBody posBody negBody N _ (rowData T (solutionColumn T N j) i) ?_).eqTrans
-              ((signed_congr ((add_zero _).eqTrans (solution_row_identity T N j i hi
-                (unit_diagonal_at B T Pv N L i sys hi) (row_upper_zero B T Pv N L i sys hi)))).eqTrans (signed_bit i j)))))))
-  · unfold GaussianRationalFiniteSum.termsEqual; ipra_enter [hc] with [sys, hj]
-    exact (scalar_body_at _ _ _ _ (var 0)).eqTrans ((qmul_congr (.eqRefl _) (inverse_as_selection _ _ _ _ _ (var 0) _ sys hc hj)).eqTrans (scalar_body_at _ _ _ _ (var 0)).eqSymm)
+  refine (right_map_cell B _ N L N i j hi hj).eqTrans (Prf.eqTrans ?_
+    ((right_map_cell B _ N L N i j hi hj).eqSymm.eqTrans ((right_map_assoc_at B (selector Pv N L)
+      (integerTable (solutionTable T N) N N) N L N N i j hi hj).eqSymm.eqTrans ((right_map_cell _ _ N N N i j hi hj).eqTrans
+        ((signed_sum scalarBody posBody negBody N _ (rowData T (solutionColumn T N j) i) ?_).eqTrans
+          ((signed_congr ((add_zero _).eqTrans (solution_row_identity T N j i hi
+            (unit_diagonal_at B T Pv N L i sys hi) (row_upper_zero B T Pv N L i sys hi)))).eqTrans (signed_bit i j)))))))
+  · ipra_qsum_congr [hc] with [sys, hj] using [scalarDot]
+    exact (scalar_body_at _ _ _ _ (var 0)).eqTrans ((qmul_congr (.eqRefl _)
+      (inverse_as_selection _ _ _ _ _ (var 0) _ sys hc hj)).eqTrans (scalar_body_at _ _ _ _ (var 0)).eqSymm)
   · ipra_enter [hs] with [sys, hi, hj]
-    exact (scalar_body_at _ _ _ _ (var 0)).eqTrans ((qmul_congr (pivot_block_at _ _ _ _ _ _ (var 0) sys hi hs) (solution_scalar_at _ _ (var 0) _ hs hj)).eqTrans
-      ((signed_mul _ _ _ _).eqTrans (signed_congr_parts (pos_body_at _ _ _ _).eqSymm (neg_body_at _ _ _ _).eqSymm)))
+    exact (scalar_body_at _ _ _ _ (var 0)).eqTrans
+      ((qmul_congr (pivot_block_at _ _ _ _ _ _ (var 0) sys hi hs) (solution_scalar_at _ _ (var 0) _ hs hj)).eqTrans
+        ((signed_mul _ _ _ _).eqTrans (signed_congr_parts (pos_body_at _ _ _ _).eqSymm (neg_body_at _ _ _ _).eqSymm)))
 
 /-- A table that is unitriangular on its pivot columns has the signed table
 `triangularInverse T Pv N L` as a right inverse, in the format read by the integral certificate. -/

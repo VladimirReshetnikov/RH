@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionPivotPrefix
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalPartialReindex
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
 
 /-!
 # The convolution of a filling fold at every degree, and its comparison under a shift of degrees
@@ -38,7 +39,6 @@ open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision
 open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution
   (exponentCoefficient exponent_inside exponent_outside data getP getQ getN getM getE)
 open LeanProofs.IPRA.Analysis.GaussianRationalDegreeConvolution (degreeTerm degreeConvolution)
-open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (zeroTerms sum_zero_of_terms)
 open LeanProofs.IPRA.Analysis.GaussianRationalPartialReindex (crossed rowSupport columnSupport partial_reindex_sum)
 open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode recode_congr recode_eq)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
@@ -95,9 +95,7 @@ private theorem term_beyond (P Q N M e i : PTm n) (hi : Γ ⊢[PRAAx] le i N) (h
 /-- The Cauchy sum is zero at every degree above the product horizon. -/
 theorem convolution_beyond (P Q N M e : PTm n) (he : Γ ⊢[PRAAx] lt (N + M) e) :
     Γ ⊢[PRAAx] degreeConvolution P Q N M e ≐ qzero := by
-  refine sum_zero_of_terms degreeBody (succ N) (data P Q N M e) ?_
-  unfold zeroTerms
-  ipra_enter [hi] with [he]
+  ipra_qsum_zero [hi] with [he] using [degreeConvolution]
   exact (degree_body_at _ _ _ _ _ (var 0)).eqTrans
     (term_beyond _ _ _ _ _ (var 0) (Order.le_of_lt_succ hi) he)
 
@@ -250,20 +248,19 @@ private theorem parent_term_outside (P Q N M P' Q' N' M' e' a c i : PTm n)
 private theorem positions_cross (N' a i j : PTm n) (hj : Γ ⊢[PRAAx] lt j (succ N')) :
     Γ ⊢[PRAAx] Fm.iff (monus i a + succ N' * monus a i ≐ j) (j + a ≐ i) := by
   refine .andI (.impI ?_) (.impI ?_)
-  · refine .orE (lt_or_le i a) ?_ ?_
-    · have positive := Common.one_le_monus_of_lt i a
-        (Prf.hyp0 (φ := lt i a) (Γ := (monus i a + succ N' * monus a i ≐ j) :: Γ))
-      have large := le_trans (le_congr (Common.mul_one_right _) (.eqRefl _)
-        (Common.mul_le_mul (le_refl (succ N')) positive)) (le_add_left (succ N' * monus a i) (monus i a))
-      exact lt_irrefl _ _ (lt_of_lt_of_le hj.wk.wk (le_congr (.eqRefl _) Prf.hyp1 large))
-    · have inside := Prf.hyp0 (Ax := PRAAx) (φ := le a i) (Γ := (monus i a + succ N' * monus a i ≐ j) :: Γ)
-      have position := ((congrAdd (.eqRefl (monus i a)) ((congrMul (.eqRefl (succ N')) inside).eqTrans
+  · ipra_cases (lt_or_le i a) as [hlt, inside] with [hj := hj.wk]
+    · have large := le_trans (le_congr (Common.mul_one_right _) (.eqRefl _)
+        (Common.mul_le_mul (le_refl (succ N')) (Common.one_le_monus_of_lt i a hlt)))
+        (le_add_left (succ N' * monus a i) (monus i a))
+      exact lt_irrefl _ _ (lt_of_lt_of_le hj (le_congr (.eqRefl _) Prf.hyp1 large))
+    · have position := ((congrAdd (.eqRefl (monus i a)) ((congrMul (.eqRefl (succ N')) inside).eqTrans
         (mul_zero _))).eqTrans (add_zero _)).eqSymm.eqTrans Prf.hyp1
-      exact ((congrAdd position.eqSymm (.eqRefl a)).eqTrans (add_comm _ _)).eqTrans (eq_add_of_le inside).eqSymm
-  · have image := Prf.hyp0 (Ax := PRAAx) (φ := j + a ≐ i) (Γ := Γ)
-    have inside := le_of_eq_add (image.eqSymm.eqTrans (add_comm _ _))
-    have back := (congrMonus image.eqSymm (.eqRefl a)).eqTrans (add_monus j a)
-    exact (congrAdd back ((congrMul (.eqRefl _) inside).eqTrans (mul_zero _))).eqTrans (add_zero _)
+      exact ((congrAdd position.eqSymm (.eqRefl a)).eqTrans (add_comm _ _)).eqTrans
+        (eq_add_of_le inside).eqSymm
+  · have inside := le_of_eq_add
+      ((Prf.hyp0 (Ax := PRAAx) (φ := j + a ≐ i) (Γ := Γ)).eqSymm.eqTrans (add_comm _ _))
+    exact (congrAdd ((congrMonus Prf.hyp0.eqSymm (.eqRefl a)).eqTrans (add_monus j a))
+      ((congrMul (.eqRefl _) inside).eqTrans (mul_zero _))).eqTrans (add_zero _)
 
 /-! ## The packed data and the four programs of the reindexing -/
 
@@ -378,16 +375,16 @@ theorem convolution_shift (P Q N M P' Q' N' M' e' a c : PTm n)
       (.impI (column_outside _ _ _ _ _ _ _ _ _ _ _ (var 0) child.wk hj.wk Prf.hyp0))
   have total := partial_reindex_sum parentBody childBody backwardBody forwardBody (succ N) (succ N') x
     cross rows cols
-  have left : Γ ⊢[PRAAx] degreeConvolution P Q N M e ≐ GaussianRationalFiniteSum.sum parentBody (succ N) x := by
-    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
-    unfold GaussianRationalFiniteSum.termsEqual
-    ipra_enter [hi] using [x, e]
-    exact (degree_body_at _ _ _ _ _ (var 0)).eqTrans (parent_body_at _ _ _ _ _ _ _ _ _ _ _ (var 0)).eqSymm
-  have right : Γ ⊢[PRAAx] degreeConvolution P' Q' N' M' e' ≐ GaussianRationalFiniteSum.sum childBody (succ N') x := by
-    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
-    unfold GaussianRationalFiniteSum.termsEqual
-    ipra_enter [hi] using [x, e]
-    exact (degree_body_at _ _ _ _ _ (var 0)).eqTrans (child_body_at _ _ _ _ _ _ _ _ _ _ _ (var 0)).eqSymm
+  have left : Γ ⊢[PRAAx] degreeConvolution P Q N M e ≐
+      GaussianRationalFiniteSum.sum parentBody (succ N) x := by
+    ipra_qsum_congr [hi] using [degreeConvolution, x, e]
+    exact (degree_body_at _ _ _ _ _ (var 0)).eqTrans
+      (parent_body_at _ _ _ _ _ _ _ _ _ _ _ (var 0)).eqSymm
+  have right : Γ ⊢[PRAAx] degreeConvolution P' Q' N' M' e' ≐
+      GaussianRationalFiniteSum.sum childBody (succ N') x := by
+    ipra_qsum_congr [hi] using [degreeConvolution, x, e]
+    exact (degree_body_at _ _ _ _ _ (var 0)).eqTrans
+      (child_body_at _ _ _ _ _ _ _ _ _ _ _ (var 0)).eqSymm
   exact left.eqTrans (total.eqTrans right.eqSymm)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionPivotConvolution

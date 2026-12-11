@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WindowBridgeSum
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderMellinPowerSum
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
 
 /-!
 # The centre quadrature of the window bridge in closed form
@@ -48,21 +49,20 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.KernelShiftCentre
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.Products (fact)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit_positive)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
 open GaussianEulerPowerIncrement (point)
 open GaussianGammaEulerHeadShift (shifted)
 open GaussianNamedDifferenceQuotient (inverse separated)
-open GaussianRationalFiniteSum (sum multiplyBody multiply_body_at termsEqual)
-open GaussianRationalHorner (qadd qmul positive_product)
-open GaussianRationalMetric (qsub bounded distanceBounded)
+open GaussianRationalFiniteSum (sum)
+open GaussianRationalHorner (qmul positive_product)
+open GaussianRationalMetric (qsub distanceBounded)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
 open GaussianRationalRoundedPower (distance_mul_left)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeNum nodeDen)
 open PrimeRemainderMellinPowerCell (panel)
-open PrimeRemainderMellinPowerSum (panelBody quadrature primitiveDiff boundary cost panel_body_at
-  dyadic_mellin_power)
+open PrimeRemainderMellinPowerSum (quadrature primitiveDiff cost panel_body_at dyadic_mellin_power)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open WindowBridgeNode (centreShare)
 open WindowBridgeSum (times times_at centreBody centre_body_at mellinBody mellinPower)
@@ -101,20 +101,16 @@ theorem centre_sum (g : Grid) (p z B : PTm 1) (N x : PTm n) :
     Γ ⊢[PRAAx] sum (times (mellinBody g p z B) (centreBody g)) N x ≐
       qmul (centreConstant g x)
         (quadrature (scalarAt p x) (shifted (scalarAt z x) (scalarAt B x)) (scalarAt B x) (lowNode g x) (nodeDen g x) N) := by
-  refine (GaussianRationalFiniteSum.sum_congr_bounded _ _ N x _ ?_).eqTrans
-    (GaussianRationalFiniteSum.sum_multiply panelBody _ N _)
-  unfold termsEqual
-  refine .allI (.impI ?_)
-  let x' : PTm (n+1) := Syn.shift x
-  let D := PrimeRemainderMellinPowerSum.data (scalarAt p x') (shifted (scalarAt z x') (scalarAt B x'))
-    (scalarAt B x') (lowNode g x') (nodeDen g x')
+  ipra_qsum_congr [_hi] using [quadrature]
+  let x' : PTm (n + 1) := Syn.shift x
   have row := centre_row (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) g p z B (var 0) x'
-  have rhs := (multiply_body_at (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) panelBody
-    (centreConstant g x') (var 0) D).eqTrans
-    (qmul_congr (.eqRefl _) (panel_body_at _ _ _ _ _ (var 0)))
+  have rhs := qmul_congr (.eqRefl (centreConstant g x'))
+    (panel_body_at (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) (scalarAt p x')
+      (shifted (scalarAt z x') (scalarAt B x')) (scalarAt B x') (lowNode g x') (nodeDen g x') (var 0))
   simp only [times_at, mellin_body_at, centre_body_at]
-  simpa [x', D, Syn.shift, centreConstant, lowNode, nodeDen, subst_scalarAt, GaussianCoefficientNameBounds.subst_unit,
-    PrimeRemainderMellinPowerSum.subst_data, GaussianDominantPairAlgebra.subst_radiusPoint] using row.eqTrans rhs.eqSymm
+  simpa [x', Syn.shift, centreConstant, lowNode, nodeDen, subst_scalarAt,
+    GaussianCoefficientNameBounds.subst_unit, PrimeRemainderMellinPowerSum.subst_data,
+    GaussianDominantPairAlgebra.subst_radiusPoint] using row.eqTrans rhs.eqSymm
 
 /-- **The centre quadrature in closed form**, within `c₋ · cost/(F 2^v)`. -/
 theorem centre_closed_form (g : Grid) (p z B : PTm 1) (N x R T : PTm n)

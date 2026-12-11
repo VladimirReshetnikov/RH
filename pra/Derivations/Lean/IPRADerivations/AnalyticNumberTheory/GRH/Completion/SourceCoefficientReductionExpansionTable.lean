@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionIntegerReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionBounds
 import IPRADerivations.Analysis.RationalArithmetic.Spans.RankAndAnnihilators.GaussianRationalRightMapRank
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
 
 /-!
 # The signed table of the product of an integral Gaussian table with a signed table
@@ -180,10 +181,11 @@ theorem expansion_product_at (M U B R L N K A i j : PTm n) (hM : Γ ⊢[PRAAx] t
     Γ ⊢[PRAAx] cell (rightMap (integerTable (expansionTable M U R L N) R N) B R N K) i j ≐
       cell (rightMap (rightMap M (integerTable U L N) R L N) B R N K) i j := by
   refine (right_map_cell _ B R N K i j hi hj).eqTrans
-    ((GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_).eqTrans (right_map_cell _ B R N K i j hi hj).eqSymm)
-  unfold GaussianRationalFiniteSum.termsEqual; ipra_enter [hs] with [hM, hi]
+    (Prf.eqTrans ?_ (right_map_cell _ B R N K i j hi hj).eqSymm)
+  ipra_qsum_congr [hs] with [hM, hi] using [GaussianRationalMatrixFiniteSums.scalarDot]
   exact (scalar_body_at _ _ _ _ (var 0)).eqTrans
-    ((qmul_congr (expansion_scalar _ _ _ _ _ _ _ (var 0) hM hi hs) (.eqRefl _)).eqTrans (scalar_body_at _ _ _ _ (var 0)).eqSymm)
+    ((qmul_congr (expansion_scalar _ _ _ _ _ _ _ (var 0) hM hi hs) (.eqRefl _)).eqTrans
+      (scalar_body_at _ _ _ _ (var 0)).eqSymm)
 
 /-! ## The size of the table -/
 
@@ -207,15 +209,11 @@ signed table with `R` rows, `N` columns and entry cap `cap`. -/
 theorem expansion_code_lt (M U R L N A β cap : PTm n) (hM : Γ ⊢[PRAAx] tableIntegral M R L A)
     (hU : Γ ⊢[PRAAx] tableSmall U L N β) (hcap : Γ ⊢[PRAAx] le (L * (A * β)) cap) :
     Γ ⊢[PRAAx] lt (expansionTable M U R L N) (signedTableSearchBound R N cap) := by
-  refine table_lt_signed_bound productBody R N (pairT M (pairT U L)) cap ?_
-  let Δ : List (Fm PTm (n + 1 + 1)) := lt (var 0) (Syn.shift (Syn.shift N)) :: (lt (var 0) (Syn.shift R) :: Γ.map Fm.shift).map Fm.shift
-  have hM' : Δ ⊢[PRAAx] tableIntegral (Syn.shift (Syn.shift M)) (Syn.shift (Syn.shift R)) (Syn.shift (Syn.shift L)) (Syn.shift (Syn.shift A)) := by
-    simpa [Δ, Fm.shift, Syn.shift] using hM.shift.shift.wk.wk
-  have hU' : Δ ⊢[PRAAx] tableSmall (Syn.shift (Syn.shift U)) (Syn.shift (Syn.shift L)) (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift β)) := by
-    simpa [Δ, Fm.shift, Syn.shift] using hU.shift.shift.wk.wk
-  have hcap' : Δ ⊢[PRAAx] le (Syn.shift (Syn.shift L) * (Syn.shift (Syn.shift A) * Syn.shift (Syn.shift β))) (Syn.shift (Syn.shift cap)) := by
-    simpa [Δ, Fm.shift, Syn.shift] using hcap.shift.shift.wk.wk
-  have hi : Δ ⊢[PRAAx] lt (var 1) (Syn.shift (Syn.shift R)) := by simpa [Δ, Fm.shift, Syn.shift, Syn.subst_var] using (Prf.hyp1 : Δ ⊢[PRAAx] (lt (var 0) (Syn.shift R)).shift)
-  simpa [Δ, Syn.shift] using le_congr (product_body_at _ _ _ _ _).eqSymm (.eqRefl _) (product_pair_le _ _ _ _ _ _ _ _ (var 1) (var 0) hM' hU' hcap' hi Prf.hyp0)
+  refine table_lt_signed_bound productBody R N (pairT M (pairT U L)) cap
+    (((?_ : Γ ⊢[PRAAx] _).allOpen.wk.impE Prf.hyp0).allOpen.wk.impE Prf.hyp0)
+  ipra_enter [hi] with [hM, hU, hcap]
+  ipra_enter [hj] with [hM, hU, hcap, hi]
+  exact le_congr (product_body_at _ _ _ _ _).eqSymm (.eqRefl _)
+    (product_pair_le _ _ _ _ _ _ _ _ (var 1) (var 0) hM hU hcap hi hj)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionExpansionTable

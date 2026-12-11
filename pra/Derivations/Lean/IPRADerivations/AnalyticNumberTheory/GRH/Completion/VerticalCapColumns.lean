@@ -64,8 +64,7 @@ open GaussianPositiveRadiusFiniteSum (boundBy rowBounds sum_bound)
 open GaussianPositiveRadiusSumDistance (scaled_bound)
 open GaussianPositiveRealArithmetic (positive positive_multiply positiveTerms subst_positiveTerms
   positive_term)
-open GaussianRationalFiniteSum (sum multiplyBody multiply_body_at sum_multiply sum_canonical
-  termsEqual)
+open GaussianRationalFiniteSum (sum multiplyBody multiply_body_at sum_multiply sum_canonical)
 open GaussianRationalFubini (column columnBody column_entry)
 open GaussianRationalHorner (qmul qmul_canonical)
 open GaussianRationalMetric (bounded subst_bounded)
@@ -240,15 +239,11 @@ theorem zero_entry (W b : PTm 2) (i x : PTm n) :
 /-- **The moment of degree zero is the sum of the weights.** -/
 theorem zero_moment (W b : PTm 2) (N x : PTm n) :
     Γ ⊢[PRAAx] column (matrix W b) zero N x ≐ sum W N x := by
-  have terms : Γ ⊢[PRAAx] termsEqual (columnBody (matrix W b)) (multiplyBody W) N
-      (pairT zero x) (pairT qone x) := by
-    unfold termsEqual
-    ipra_enter [hi] using [subst_pairT, GaussianRationalSyntheticDivision.subst_qone]
-    rw [← GaussianRationalFubini.column_body_at]
-    exact (column_body_entry W b (var 0) zero (Syn.shift x)).eqTrans
-      ((zero_entry W b (var 0) (Syn.shift x)).eqTrans (multiply_body_at W qone (var 0) (Syn.shift x)).eqSymm)
-  exact (GaussianRationalFiniteSum.sum_congr_bounded _ _ N _ _ terms).eqTrans
-    ((sum_multiply W qone N x).eqTrans (by ipra_gauss_eq with [sum_canonical W N x]))
+  refine Prf.eqTrans ?_ (by ipra_gauss_eq with [sum_canonical W N x] :
+    Γ ⊢[PRAAx] qmul qone (sum W N x) ≐ sum W N x)
+  ipra_qsum_congr [hi]
+  rw [matrix_entry]
+  exact zero_entry W b (var 0) (Syn.shift x)
 
 /-- The table of the real moments bounds the sum of the weights: `|Σ_{i<N} W_i(x)| ≤ A`. -/
 theorem weights_sum_cap (W b : PTm 2) (N d x A : PTm n)

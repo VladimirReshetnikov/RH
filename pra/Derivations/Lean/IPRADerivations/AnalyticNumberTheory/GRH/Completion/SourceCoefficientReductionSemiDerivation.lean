@@ -49,12 +49,8 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qadd qmul)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qadd_congr qmul_congr qmul_zero_left qmul_zero_right)
 open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution
-  (exponentCoefficient exponent_inside exponent_outside data)
+  (exponentCoefficient exponent_inside exponent_outside)
 open LeanProofs.IPRA.Analysis.GaussianRationalDegreeConvolution (degreeTerm degreeConvolution)
-open LeanProofs.IPRA.Analysis.GaussianReciprocalHorner (qmul_associative)
-open LeanProofs.IPRA.Analysis.GaussianRationalPowerAlgebra (qmul_commutative)
-open LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum (termsEqual multiplyBody multiply_body_at)
-open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (zeroTerms sum_zero_of_terms)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode)
 open SourceCoefficientReductionSemiEuler (digitScalar eulerCoefficient digitSplits)
@@ -67,12 +63,9 @@ variable {n : ℕ} {Γ : List (Fm PTm n)} (cB lB dB : PTm 2)
 
 /-! ## Scalars -/
 
-private theorem scale_right (c e w : PTm n) : Γ ⊢[PRAAx] qmul c (qmul e w) ≐ qmul w (qmul c e) :=
-  (qmul_associative c e w).eqSymm.eqTrans (qmul_commutative (qmul c e) w)
+private theorem scale_right (c e w : PTm n) : Γ ⊢[PRAAx] qmul c (qmul e w) ≐ qmul w (qmul c e) := by ipra_gauss_eq
 
-private theorem scale_left (c u e : PTm n) : Γ ⊢[PRAAx] qmul c (qmul u e) ≐ qmul u (qmul c e) :=
-  (qmul_associative c u e).eqSymm.eqTrans
-    ((qmul_congr (qmul_commutative c u) (.eqRefl e)).eqTrans (qmul_associative u c e))
+private theorem scale_left (c u e : PTm n) : Γ ⊢[PRAAx] qmul c (qmul u e) ≐ qmul u (qmul c e) := by ipra_gauss_eq
 
 /-! ## The factor of a Cauchy summand that does not depend on one of the buffers -/
 
@@ -351,21 +344,12 @@ private theorem product_body_split (P Q N M b y d a : PTm n) (hb : Γ ⊢[PRAAx]
     (hδ : Γ ⊢[PRAAx] le (inst2 dB a y) (pw b (inst2 lB a y)))
     (splits : Γ ⊢[PRAAx] digitSplits P Q N M b (inst2 lB a y) (d + inst2 dB a y)) :
     Γ ⊢[PRAAx] inst2 (productBody cB lB dB) a (productData P Q N M b y d) ≐
-      qadd
-        (GaussianRationalFubini.row (leftCellBody cB lB dB) a
-          (fstT (pairT (succ N) (productData P Q N M b y d))) (sndT (pairT (succ N) (productData P Q N M b y d))))
-        (GaussianRationalFubini.row (rightCellBody cB lB dB) a
-          (fstT (pairT (succ N) (productData P Q N M b y d)))
-          (sndT (pairT (succ N) (productData P Q N M b y d)))) := by
-  rw [← GaussianRationalFubini.row_sum_body_at, ← GaussianRationalFubini.row_sum_body_at]
-  exact (product_body_at cB lB dB P Q N M b y d a).eqTrans
+      qadd (GaussianRationalFubini.row (leftCellBody cB lB dB) a (succ N) (productData P Q N M b y d))
+        (GaussianRationalFubini.row (rightCellBody cB lB dB) a (succ N) (productData P Q N M b y d)) :=
+  (product_body_at cB lB dB P Q N M b y d a).eqTrans
     ((qmul_congr (.eqRefl _) (raise_convolution P Q N M b _ _ d hb hδ splits)).eqTrans
       ((GaussianRationalCoefficientScaling.qmul_add _ _ _).eqTrans
-        (qadd_congr
-          ((left_row cB lB dB P Q N M b y d a).eqTrans
-            (GaussianRationalFubini.row_sum_at (leftCellBody cB lB dB) a (succ N) _).eqSymm)
-          ((right_row cB lB dB P Q N M b y d a).eqTrans
-            (GaussianRationalFubini.row_sum_at (rightCellBody cB lB dB) a (succ N) _).eqSymm))))
+        (qadd_congr (left_row cB lB dB P Q N M b y d a) (right_row cB lB dB P Q N M b y d a))))
 
 /-! ## The columns of the two double sums -/
 
@@ -375,13 +359,14 @@ theorem left_column (P Q N M b y K d i : PTm n) (hi : Γ ⊢[PRAAx] le i N) :
     Γ ⊢[PRAAx] GaussianRationalFubini.column (leftCellBody cB lB dB) i K (productData P Q N M b y d) ≐
       degreeTerm (derivedRow cB lB dB P N b y K) Q N M d i := by
   refine Prf.eqTrans ?_
-    ((qmul_congr (.eqRefl _) (derived_row_coefficient cB lB dB P N b y K i).eqSymm).eqTrans
-      ((qmul_commutative _ _).eqTrans (term_right_weight _ Q N M d i hi).eqSymm))
-  ipra_qsum_congr [ha] with [hi] using [raisingSum]
-  exact (left_cell_at cB lB dB _ _ _ _ _ _ _ (var 0) _).eqTrans
-    (((qmul_congr (.eqRefl _) ((term_right_weight _ _ _ _ _ _ hi).eqTrans
-      (qmul_congr (raise_row_coefficient _ _ _ _ _ _) (.eqRefl _)))).eqTrans (scale_right _ _ _)).eqTrans
-      (qmul_congr (.eqRefl _) (raising_body_at cB lB dB _ _ _ _ _ (var 0))).eqSymm)
+    ((qmul_congr (.eqRefl (rightWeight Q M d i)) (derived_row_coefficient cB lB dB P N b y K i).eqSymm).eqTrans
+      (Prf.eqTrans ?_ (term_right_weight _ Q N M d i hi).eqSymm))
+  · ipra_qsum_congr [ha] with [hi] using [raisingSum]
+    exact (left_cell_at cB lB dB _ _ _ _ _ _ _ (var 0) _).eqTrans
+      (((qmul_congr (.eqRefl _) ((term_right_weight _ _ _ _ _ _ hi).eqTrans
+        (qmul_congr (raise_row_coefficient _ _ _ _ _ _) (.eqRefl _)))).eqTrans (scale_right _ _ _)).eqTrans
+        (qmul_congr (.eqRefl _) (raising_body_at cB lB dB _ _ _ _ _ (var 0))).eqSymm)
+  · ipra_gauss_eq
 
 /-- The column `i` of the double sum for the right factor is the summand `i` of the Cauchy sum of
 `P` and the derivative of `Q`. -/
@@ -428,12 +413,9 @@ theorem derivation_convolution (P Q N M b y K d : PTm n) (hb : Γ ⊢[PRAAx] b �
     Γ ⊢[PRAAx] productSum cB lB dB P Q N M b y K d ≐
       qadd (degreeConvolution (derivedRow cB lB dB P N b y K) Q N M d)
         (degreeConvolution P (derivedRow cB lB dB Q M b y K) N M d) := by
-  refine (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_).eqTrans
-    ((GaussianRationalFiniteSum.sum_add (GaussianRationalFubini.rowSumBody (leftCellBody cB lB dB))
-        (GaussianRationalFubini.rowSumBody (rightCellBody cB lB dB)) K
-        (pairT (succ N) (productData P Q N M b y d))).eqTrans
-      (qadd_congr (left_total cB lB dB P Q N M b y K d) (right_total cB lB dB P Q N M b y K d)))
-  unfold termsEqual; ipra_enter [ha] with [hb, shifts, splits]
+  refine Prf.eqTrans ?_
+    (qadd_congr (left_total cB lB dB P Q N M b y K d) (right_total cB lB dB P Q N M b y K d))
+  ipra_qsum_congr [ha] with [hb, shifts, splits] using [productSum]
   exact product_body_split cB lB dB _ _ _ _ _ _ _ (var 0) hb
     (shifts_below_at lB dB _ _ _ (var 0) shifts ha)
     (family_splits_at lB dB _ _ _ _ _ _ _ _ (var 0) splits ha)

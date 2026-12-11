@@ -40,17 +40,15 @@ open_ipra
 open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qmul canonical qmul_canonical)
-open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qone qmul_congr qmul_zero_left qmul_zero_right)
+open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left qmul_zero_right)
 open LeanProofs.IPRA.Analysis.GaussianRationalMetric (qnegative)
-open LeanProofs.IPRA.Analysis.GaussianRationalPowerAlgebra (qmul_commutative)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (delta)
 open LeanProofs.IPRA.Analysis.GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
-open LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum (termsEqual)
 open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (sum_delta_canonical)
 open LeanProofs.IPRA.Analysis.GaussianRationalPermutationSum (boundedRange inverseLaw)
 open LeanProofs.IPRA.Analysis.GaussianInverseBinomialRows (negative_congr negative_product)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminant (wordCode)
-open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (signPoint sign_canonical)
+open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (signPoint)
 open LeanProofs.IPRA.Analysis.GaussianDeterminantSignTransport (retained_sign_flip)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
@@ -66,7 +64,7 @@ open SourceCoefficientReductionSemiLowAddress
   (lowAddress low_address_congr low_swap low_of_shifted shifted_of_low address_digit address_digit_absent rowsBelow)
 open SourceCoefficientReductionSemiMinorCells
   (shiftAt wordCell cellData fields field_at cellBody cell_body_at raising_sum_cells)
-open SourceCoefficientReductionSignedScalar (signed signed_congr_parts signed_zero signed_one signed_canonical)
+open SourceCoefficientReductionSignedScalar (signed signed_congr_parts signed_zero signed_one)
 open TerminalBorderingSelectedLabel (pairedPrefix)
 open TerminalFillingPolynomialMinor
   (polynomialMinor horizon termAddress signed_term_at_matching_degree signed_term_at_other_degree)
@@ -107,9 +105,6 @@ private theorem left_zero_of_term (C G X : PTm n) (h : Γ ⊢[PRAAx] X ≐ qzero
 
 private theorem right_zero_of_unit (D X : PTm n) (h : Γ ⊢[PRAAx] D ≐ qzero) : Γ ⊢[PRAAx] qmul D X ≐ qzero :=
   (qmul_congr h (.eqRefl X)).eqTrans (qmul_zero_left X)
-
-private theorem one_left (X : PTm n) (hX : Γ ⊢[PRAAx] canonical X) : Γ ⊢[PRAAx] qmul qone X ≐ X :=
-  (GaussianRationalFiniteProduct.raw_one_left X).eqTrans (GaussianTranslatedNonconstant.recode_eq X hX)
 
 private theorem delta_congr {x x' y y' : PTm n} (hx : Γ ⊢[PRAAx] x ≐ x') (hy : Γ ⊢[PRAAx] y ≐ y') :
     Γ ⊢[PRAAx] delta x y ≐ delta x' y' := by
@@ -194,13 +189,8 @@ private theorem cell_hit (paired : Γ ⊢[PRAAx] pairedPrefix E R m) (hm : Γ �
     ((signed_congr_parts (eqb_of_eq hs) (.eqRefl zero)).eqTrans signed_one)
   let low := low_of_shifted E R (succ T) m (wordCode m t) k d paired hk (radix_positive T)
     (h.eqTrans (congrAdd (.eqRefl d) (shift_at_congr (succ T) k hs.eqSymm)))
-  (qmul_congr scalar ((qmul_congr digitOne (signed_term_at_matching_degree E (succ T) m t _ h)).eqTrans
-    (one_left _ (sign_canonical m (wordCode m t))))).eqTrans
-    ((qmul_commutative _ _).eqTrans ((qmul_congr (delta_equal _ _ hs)
-      (qmul_congr (.eqRefl (signPoint m (wordCode m t)))
-        ((qmul_congr (.eqRefl (signed (eqb κ τ) zero)) (delta_equal _ _ low)).eqTrans
-          (GaussianReciprocalHorner.qmul_one_right _ (signed_canonical _ _))))).eqTrans
-      (one_left _ (qmul_canonical _ _))).eqSymm)
+  by ipra_gauss_eq with [scalar, digitOne, signed_term_at_matching_degree E (succ T) m t _ h,
+    delta_equal _ _ hs, delta_equal _ _ low] using [wordCell, wordValue]
 
 /-- The value of a word times the indicator of a row is zero if the row is the one assigned to the
 column `k + 1` and the address of the word is not the shifted degree. -/
@@ -262,8 +252,9 @@ variable (b : PTm n)
 
 theorem word_body_at :
     Γ ⊢[PRAAx] inst2 wordBody t (cellData E R b m Rc τ κ k d) ≐ wordValue R b m τ κ k d t := by
-  simp [wordBody, inst2]; exact word_value_congr (field_at E R b m Rc τ κ k d 1) (field_at E R b m Rc τ κ k d 2) (field_at E R b m Rc τ κ k d 3)
-    (field_at E R b m Rc τ κ k d 5) (field_at E R b m Rc τ κ k d 6) (field_at E R b m Rc τ κ k d 7) (field_at E R b m Rc τ κ k d 8) (.eqRefl t)
+  let f := field_at (Γ := Γ) E R b m Rc τ κ k d
+  simp [wordBody, inst2]
+  exact word_value_congr (f 1) (f 2) (f 3) (f 5) (f 6) (f 7) (f 8) (.eqRefl t)
 
 private theorem rank_congr {m m' k k' t t' : PTm n} (hm : Γ ⊢[PRAAx] m ≐ m') (hk : Γ ⊢[PRAAx] k ≐ k')
     (ht : Γ ⊢[PRAAx] t ≐ t') : Γ ⊢[PRAAx] rankSwap m k t ≐ rankSwap m' k' t' := by
@@ -316,10 +307,12 @@ theorem words_cancel (hk : Γ ⊢[PRAAx] lt (succ k) m) :
     exact lt_congr (rank_body_at _ _ _ _ _ _ _ _ (var 0) _).eqSymm (.eqRefl _) (retained_transport _ _ _ ht hk).andE₁
   · unfold inverseLaw; ipra_enter [ht] with [hk]
     exact (rank_body_at _ _ _ _ _ _ _ _ _ _).eqTrans ((rank_congr (.eqRefl _) (.eqRefl _) (rank_body_at _ _ _ _ _ _ _ _ (var 0) _)).eqTrans (rank_involution _ _ _ ht hk))
-  · unfold termsEqual; ipra_enter [ht] with [hk]
+  · ipra_qsum_congr [ht] with [hk]
     exact (word_body_at _ _ _ _ _ _ _ _ _ _).eqTrans
-      ((word_value_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (.eqRefl _) (.eqRefl _) (.eqRefl _) (.eqRefl _) (rank_body_at _ _ _ _ _ _ _ _ (var 0) _)).eqTrans
-        ((flip_value _ _ _ _ _ _ (var 0) _ ht hk).eqTrans (negative_congr (word_body_at _ _ _ _ _ _ _ _ (var 0) _)).eqSymm))
+      ((word_value_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (.eqRefl _) (.eqRefl _) (.eqRefl _) (.eqRefl _)
+          (rank_body_at _ _ _ _ _ _ _ _ (var 0) _)).eqTrans
+        ((flip_value _ _ _ _ _ _ (var 0) _ ht hk).eqTrans
+          (negative_congr (word_body_at _ _ _ _ _ _ _ _ (var 0) _)).eqSymm))
 
 /-! ## The rows without the column `k + 1` -/
 

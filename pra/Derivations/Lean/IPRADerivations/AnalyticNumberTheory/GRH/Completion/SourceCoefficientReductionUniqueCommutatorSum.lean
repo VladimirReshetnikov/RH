@@ -41,18 +41,17 @@ open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qadd qmul canonical qmul_canonical)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision
-  (qone qadd_congr qmul_congr qmul_zero_left qmul_zero_right)
+  (qadd_congr qmul_congr qmul_zero_left qmul_zero_right)
 open LeanProofs.IPRA.Analysis.GaussianRationalPowerAlgebra (qmul_commutative)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (delta)
 open LeanProofs.IPRA.Analysis.GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
-open LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum (termsEqual multiplyBody multiply_body_at)
+open LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum (multiplyBody)
 open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (sum_delta_canonical)
-open LeanProofs.IPRA.Analysis.GaussianRationalFubini (rowBody row_entry row rowSumBody row_sum_at rowFirst columnFirst)
+open LeanProofs.IPRA.Analysis.GaussianRationalFubini (row rowFirst columnFirst)
 open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution (exponentCoefficient exponent_outside)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Probability.ProductPower (dg)
-open SourceCoefficientReductionSemiEuler (sum_pair_add leftData rightData left_data_at right_data_at)
 open SourceCoefficientReductionSemiMinor (constBody const_body_at)
 open SourceCoefficientReductionSignedScalar (signed signed_congr_parts signed_zero signed_sum)
 open SourceCoefficientReductionUniqueDiagonalCell (diagonal_cells)
@@ -62,7 +61,6 @@ open SourceCoefficientReductionUniqueWeight (digitTerm digitData digitBody digit
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-local notation "deltaBody" => GaussianRationalMatrixFiniteSums.deltaBody
 local notation "deltaSum" => GaussianRationalMatrixFiniteSums.deltaSum
 
 /-! ## The cell programs -/
@@ -184,9 +182,6 @@ private theorem off_diagonal (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
     (.impI (support_free_at Y N b Rc τ k q _ a free.wk.wk ha.wk.wk hc.wk Prf.hyp0).andE₁)
     (.impI (support_free_at Y N b Rc τ k q _ a free.wk.wk ha.wk.wk hc.wk Prf.hyp0).andE₁)
 
-private theorem one_left (X : PTm n) (hX : Γ ⊢[PRAAx] canonical X) : Γ ⊢[PRAAx] qmul qone X ≐ X :=
-  (GaussianRationalFiniteProduct.raw_one_left X).eqTrans (GaussianTranslatedNonconstant.recode_eq X hX)
-
 /-- The two cells of a pair of rows `a`, `a'` with the correction of the diagonal. -/
 theorem cell_pair (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (free : Γ ⊢[PRAAx] supportFree Y N b Rc τ k q)
     (ha : Γ ⊢[PRAAx] lt a q) :
@@ -194,8 +189,9 @@ theorem cell_pair (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (free : Γ ⊢[PRAAx]
       qadd (feCell Y N b Rc τ k d a' a) (qmul (delta a a') (weightCell Y N b Rc τ k d a)) := by
   refine .orE (eq_or_ne a a') ?_ ?_
   · ipra_branch h with [hb, free, ha]
-    have unit (X : PTm n) (hX : (a ≐ a') :: Γ ⊢[PRAAx] canonical X) : (a ≐ a') :: Γ ⊢[PRAAx] qmul (delta a a') X ≐ X :=
-      (qmul_congr (delta_equal a a' h) (.eqRefl X)).eqTrans (one_left X hX)
+    have unit (X : PTm n) (hX : (a ≐ a') :: Γ ⊢[PRAAx] canonical X) :
+        (a ≐ a') :: Γ ⊢[PRAAx] qmul (delta a a') X ≐ X :=
+      (qmul_congr (delta_equal a a' h) (.eqRefl X)).eqTrans (by ipra_gauss_eq with [hX])
     have diagonal := diagonal_cells Y N b Rc τ k d a hb (.impI (.impI (support_free_at Y N b Rc τ k q d a free.wk.wk ha.wk.wk Prf.hyp1 Prf.hyp0)))
     exact (qadd_congr (ef_cell_congr (.eqRefl Y) (.eqRefl N) (.eqRefl b) (.eqRefl Rc) (.eqRefl τ) (.eqRefl k) (.eqRefl d) (.eqRefl a) h.eqSymm)
         (unit _ (weight_cell_canonical Y N b Rc τ (succ k) d a))).eqTrans
@@ -217,33 +213,20 @@ private theorem selected (u : PTm n) (ha : Γ ⊢[PRAAx] lt a q) (hu : Γ ⊢[PR
     Γ ⊢[PRAAx] deltaSum constBody q a u ≐ u := by
   have h := sum_delta_canonical (Γ := Γ) constBody q a u ha (by rw [const_body_at]; exact hu); rwa [const_body_at] at h
 
-private theorem combined_at (body : PTm 3) (u c : PTm n) :
-    Γ ⊢[PRAAx] qadd (inst2 (leftData (rowBody body)) c (pairT (pairT a (loweringData Y N b Rc τ k d)) (pairT a u)))
-        (inst2 (rightData (deltaBody constBody)) c (pairT (pairT a (loweringData Y N b Rc τ k d)) (pairT a u))) ≐
-      qadd (inst3 body a c (loweringData Y N b Rc τ k d)) (qmul (delta a c) u) := by
-  refine (qadd_congr (left_data_at _ _ _ c) (right_data_at _ _ _ c)).eqTrans
-    (qadd_congr (row_entry body a c _) ((GaussianRationalMatrixFiniteSums.delta_body_at constBody a c u).eqTrans (qmul_congr (.eqRefl _) ?_)))
-  rw [const_body_at]; exact .eqRefl u
-
 /-- The sums over the second row, with the contributions of the row `a` to the two weights. -/
 theorem row_pair (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (free : Γ ⊢[PRAAx] supportFree Y N b Rc τ k q)
     (ha : Γ ⊢[PRAAx] lt a q) :
     Γ ⊢[PRAAx] qadd (row efBody a q (loweringData Y N b Rc τ k d)) (weightCell Y N b Rc τ (succ k) d a) ≐
       qadd (row feBody a q (loweringData Y N b Rc τ k d)) (weightCell Y N b Rc τ k d a) := by
   refine (qadd_congr (.eqRefl _) (selected q a _ ha (weight_cell_canonical Y N b Rc τ (succ k) d a)).eqSymm).eqTrans
-    (Prf.eqTrans ?_ (qadd_congr (.eqRefl _) (selected q a _ ha (weight_cell_canonical Y N b Rc τ k d a))))
-  refine (sum_pair_add (rowBody efBody) (deltaBody constBody) q (pairT a (loweringData Y N b Rc τ k d))
-      (pairT a (weightCell Y N b Rc τ (succ k) d a))).eqTrans
-    ((GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_).eqTrans
-      (sum_pair_add (rowBody feBody) (deltaBody constBody) q (pairT a (loweringData Y N b Rc τ k d))
-        (pairT a (weightCell Y N b Rc τ k d a))).eqSymm)
-  unfold termsEqual
-  ipra_enter [_ha'] with [hb, free, ha]
-  exact (combined_at _ _ _ _ _ _ _ _ efBody _ (var 0)).eqTrans
-    (((qadd_congr (ef_body_at _ _ _ _ _ _ _ _ (var 0)) (.eqRefl _)).eqTrans
-      ((cell_pair _ _ _ _ _ _ _ _ _ (var 0) hb free ha).eqTrans
-        (qadd_congr (fe_body_at _ _ _ _ _ _ _ _ (var 0)).eqSymm (.eqRefl _)))).eqTrans
-      (combined_at _ _ _ _ _ _ _ _ feBody _ (var 0)).eqSymm)
+    (Prf.eqTrans ?_ ((GaussianReciprocalHorner.qadd_commutative _ _).eqTrans
+      (qadd_congr (.eqRefl _) (selected q a _ ha (weight_cell_canonical Y N b Rc τ k d a)))))
+  ipra_qsum_congr [_ha'] with [hb, free, ha]
+  rw [const_body_at, const_body_at]
+  exact ((qadd_congr (ef_body_at _ _ _ _ _ _ _ _ (var 0)) (.eqRefl _)).eqTrans
+    ((cell_pair _ _ _ _ _ _ _ _ _ (var 0) hb free ha).eqTrans
+      (qadd_congr (fe_body_at _ _ _ _ _ _ _ _ (var 0)).eqSymm (.eqRefl _)))).eqTrans
+    (GaussianReciprocalHorner.qadd_commutative _ _)
 
 end Row
 
@@ -260,11 +243,11 @@ section Weight
 variable (Y N b Rc τ k q d : PTm n)
 
 private theorem weight_term (a : PTm n) :
-    Γ ⊢[PRAAx] inst2 (multiplyBody scalarBody) a (pairT (exponentCoefficient Y N d) (digitData b Rc τ k d)) ≐
+    Γ ⊢[PRAAx] qmul (exponentCoefficient Y N d) (inst2 scalarBody a (digitData b Rc τ k d)) ≐
       weightCell Y N b Rc τ k d a := by
-  refine (multiply_body_at scalarBody _ a _).eqTrans ?_
   rw [scalar_body_at]
-  exact (qmul_commutative _ _).eqTrans (qmul_congr (signed_congr_parts (digit_body_at b Rc τ k d a) (.eqRefl zero)) (.eqRefl _))
+  exact (qmul_commutative _ _).eqTrans
+    (qmul_congr (signed_congr_parts (digit_body_at b Rc τ k d a) (.eqRefl zero)) (.eqRefl _))
 
 /-- The sum of the contributions of the rows below `q` is the multiplicity times the coefficient. -/
 theorem weight_sum :
@@ -276,7 +259,8 @@ theorem weight_sum :
     refine signed_sum scalarBody digitBody (zero : PTm 2) q _ _ (.allI (.impI ?_))
     rw [scalar_body_at]; exact signed_congr_parts (.eqRefl _) (by simp [inst2]; exact .eqRefl _)
   have none : Γ ⊢[PRAAx] ap2 (sumF (zero : PTm 2)) q (digitData b Rc τ k d) ≐ zero := by
-    refine sum_zero_of_bounded _ _ _ (.allI (.impI ?_)); simp [inst2]; exact .eqRefl _
+    ipra_sum_zero [_ha] using [inst2]
+    exact .eqRefl _
   exact (GaussianRationalFiniteSum.sum_multiply scalarBody _ q _).eqTrans
     ((qmul_commutative _ _).eqTrans (qmul_congr (codes.eqTrans (signed_congr_parts (.eqRefl _) none)) (.eqRefl _)))
 
@@ -288,16 +272,6 @@ section Total
 
 variable (Y N b Rc τ k q d : PTm n)
 
-private theorem total_at (body : PTm 3) (k' a : PTm n) :
-    Γ ⊢[PRAAx] qadd
-        (inst2 (leftData (rowSumBody body)) a
-          (pairT (pairT q (loweringData Y N b Rc τ k d)) (pairT (exponentCoefficient Y N d) (digitData b Rc τ k' d))))
-        (inst2 (rightData (multiplyBody scalarBody)) a
-          (pairT (pairT q (loweringData Y N b Rc τ k d)) (pairT (exponentCoefficient Y N d) (digitData b Rc τ k' d)))) ≐
-      qadd (row body a q (loweringData Y N b Rc τ k d)) (weightCell Y N b Rc τ k' d a) :=
-  (qadd_congr (left_data_at _ _ _ a) (right_data_at _ _ _ a)).eqTrans
-    (qadd_congr (row_sum_at body a q _) (weight_term Y N b Rc τ k' d a))
-
 /-- The commutator identity for the double sums of the cells, at the degree `d`:
 `E F Y + λ_{k+1}(d) · Y = F E Y + λ_k(d) · Y`, where `λ_j(d)` is the multiplicity
 `colourDigits b Rc τ j q d` of the variables of the colour `τ` and the column `j` in `d`. -/
@@ -307,16 +281,13 @@ theorem commutator_sum (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (free : Γ ⊢[P
       qadd (columnFirst feBody q q (loweringData Y N b Rc τ k d))
         (qmul (signed (colourDigits b Rc τ k q d) zero) (exponentCoefficient Y N d)) := by
   refine (qadd_congr (.eqRefl _) (weight_sum Y N b Rc τ (succ k) q d).eqSymm).eqTrans
-    (Prf.eqTrans ?_ (qadd_congr (GaussianRationalFubini.fubini feBody q q _) (weight_sum Y N b Rc τ k q d)))
-  refine (sum_pair_add (rowSumBody efBody) (multiplyBody scalarBody) q (pairT q (loweringData Y N b Rc τ k d))
-      (pairT (exponentCoefficient Y N d) (digitData b Rc τ (succ k) d))).eqTrans
-    ((GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_).eqTrans
-      (sum_pair_add (rowSumBody feBody) (multiplyBody scalarBody) q (pairT q (loweringData Y N b Rc τ k d))
-        (pairT (exponentCoefficient Y N d) (digitData b Rc τ k d))).eqSymm)
-  unfold termsEqual
-  ipra_enter [ha] with [hb, free]
-  exact (total_at _ _ _ _ _ _ _ _ efBody _ (var 0)).eqTrans
-    ((row_pair _ _ _ _ _ _ _ _ (var 0) hb free ha).eqTrans (total_at _ _ _ _ _ _ _ _ feBody _ (var 0)).eqSymm)
+    (Prf.eqTrans ?_ ((GaussianReciprocalHorner.qadd_commutative _ _).eqTrans
+      (qadd_congr (GaussianRationalFubini.fubini feBody q q _) (weight_sum Y N b Rc τ k q d))))
+  ipra_qsum_congr [ha] with [hb, free]
+  exact ((qadd_congr (.eqRefl _) (weight_term _ _ _ _ _ (succ _) _ (var 0))).eqTrans
+    ((row_pair _ _ _ _ _ _ _ _ (var 0) hb free ha).eqTrans
+      (qadd_congr (.eqRefl _) (weight_term _ _ _ _ _ _ _ (var 0)).eqSymm))).eqTrans
+    (GaussianReciprocalHorner.qadd_commutative _ _)
 
 end Total
 
