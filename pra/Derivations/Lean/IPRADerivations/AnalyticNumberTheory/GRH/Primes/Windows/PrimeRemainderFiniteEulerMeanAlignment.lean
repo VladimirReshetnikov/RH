@@ -2,6 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderFin
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderFiniteEulerRetainedName
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderTwistValidity
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderCenterName
+import IPRADerivations.Core.LogicTactics
 
 /-! Compare the original direct zeroth finite character mean to the
 complete strict-right named mean at one common actual cutoff. -/
@@ -107,9 +108,10 @@ private theorem twist_head (q d j b X floor p s t : PTm n)
     (hf : Γ ⊢[PRAAx] floors b X floor p s t) :
     Γ ⊢[PRAAx] distanceBounded (eulerHead (q*d) (twist q d j) (p+num 552) p (realRootClock X floor p b) p
       (succ b) b zero zero b X) (retained s (q*d) (twist q d j) b one) (rowError (q*d) (twist q d j) b) (unit s) := by
-  have hqd : Γ ⊢[PRAAx] le one (q*d) := positive_product _ _ hs.andE₁ (le_trans Common.one_le_two (prime_two hs.andE₂.andE₁))
-  have ho := (twist_table_live q d j hs.andE₁ hs.andE₂.andE₁ hs.andE₂.andE₂.andE₁ hs.andE₂.andE₂.andE₂ hj).andE₁
-  exact retained_head_against_name s (q*d) (twist q d j) b floor X p (retained_source _ _ _ hqd ho hb)
+  ipra_rcases hs.andE₂ as ⟨hp, ho, hc⟩
+  exact retained_head_against_name s (q*d) (twist q d j) b floor X p
+    (retained_source _ _ _ (positive_product _ _ hs.andE₁ (le_trans Common.one_le_two (prime_two hp)))
+      (twist_table_live q d j hs.andE₁ hp ho hc hj).andE₁ hb)
     hf.andE₁ hf.andE₂.andE₁ hf.andE₂.andE₂.andE₁
 
 private theorem retained_column_against_name (o : Observation) (q d j b X x floor p s t : PTm n)
@@ -117,15 +119,14 @@ private theorem retained_column_against_name (o : Observation) (q d j b X x floo
     (ha : Γ ⊢[PRAAx] originals o x b X floor p) (hf : Γ ⊢[PRAAx] floors b X floor p s t) :
     Γ ⊢[PRAAx] distanceBounded (column (matrix (observedBody o)) j X (parameters q d (p+num 552) x))
       (qsub (retained s q j b one) (retained s (q*d) (twist q d j) b one)) (retainedCost q d j b) (unit s) := by
-  have origDen := le_congr (.eqRefl one) ha.andE₁.eqSymm hb
-  have read := retained_column_readback o q d (p+num 552) p X x j hj ha.andE₂.andE₂.andE₂ origDen
+  unfold originals at ha
+  ipra_rcases ha as ⟨ha1, ha2, ha3, ha4⟩
+  have read := retained_column_readback o q d (p+num 552) p X x j hj ha4 (le_congr (.eqRefl one) ha1.eqSymm hb)
   have left := retained_head_against_name s q j b floor X p (retained_source _ _ _ hs.andE₁ hj hb)
     hf.andE₁ hf.andE₂.andE₁ hf.andE₂.andE₂.andE₁
   have right := twist_head q d j b X floor p s t hs (lt_of_lt_of_le hj (le_succ_self _)) hb hf
-  have move := qsub_congr
-    (retained_read (q := q) (j := j) (c := p+num 552) (p := p) (X := X) ha.andE₂.andE₁ ha.andE₂.andE₂.andE₁ ha.andE₁)
-    (retained_read (q := q*d) (j := twist q d j) (c := p+num 552) (p := p) (X := X)
-      ha.andE₂.andE₁ ha.andE₂.andE₂.andE₁ ha.andE₁)
+  have move := qsub_congr (retained_read (q := q) (j := j) (c := p+num 552) (p := p) (X := X) ha2 ha3 ha1)
+    (retained_read (q := q*d) (j := twist q d j) (c := p+num 552) (p := p) (X := X) ha2 ha3 ha1)
   exact distance_congr (read.eqTrans move).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
     (difference_distance _ _ _ _ _ _ _ (unit_positive s) left right)
 
@@ -136,15 +137,15 @@ private theorem principal_column_against_name (o : Observation) (q d b X x floor
     Γ ⊢[PRAAx] distanceBounded (column (matrix (observedBody o)) (count q) X (parameters q d (p+num 552) x))
       (qsub E (retained s (q*d) (twist q d (count q)) b one)) (one+rowError (q*d) (twist q d (count q)) b) (unit s) := by
   intro E
-  have origDen := le_congr (.eqRefl one) ha.andE₁.eqSymm hb
-  have read := principal_column_readback o q d (p+num 552) p X x ha.andE₂.andE₂.andE₂ origDen
-  have hMain := hf.andE₂.andE₂.andE₂
+  unfold originals at ha
+  ipra_rcases ha as ⟨ha1, ha2, ha3, ha4⟩
+  ipra_rcases hf.andE₂.andE₂.andE₂ as ⟨hm1, hm2, hm3, hm4⟩
+  have read := principal_column_readback o q d (p+num 552) p X x ha4 (le_congr (.eqRefl one) ha1.eqSymm hb)
   have left := prefix_against_name s t q p (realRootClock X floor p b) p (succ b) b zero zero b X zero hb (le_refl _) hb
-    hMain.andE₂.andE₂.andE₂ hMain.andE₁ hMain.andE₂.andE₁ hMain.andE₂.andE₂.andE₁ hMain.andE₂.andE₁
+    hm4 hm1 hm2 hm3 hm2
   have right := twist_head q d (count q) b X floor p s t hs (le_refl _) hb hf
-  have move := qsub_congr (principal_read (q := q) (p := p) (X := X) ha.andE₂.andE₁ ha.andE₂.andE₂.andE₁ ha.andE₁)
-    (retained_read (q := q*d) (j := twist q d (count q)) (c := p+num 552) (p := p) (X := X)
-      ha.andE₂.andE₁ ha.andE₂.andE₂.andE₁ ha.andE₁)
+  have move := qsub_congr (principal_read (q := q) (p := p) (X := X) ha2 ha3 ha1)
+    (retained_read (q := q*d) (j := twist q d (count q)) (c := p+num 552) (p := p) (X := X) ha2 ha3 ha1)
   exact distance_congr (read.eqTrans move).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
     (difference_distance _ _ _ _ _ _ _ (unit_positive s) left right)
 
@@ -164,9 +165,8 @@ theorem observed_against_named_mean (o : Observation) (smoothing : SmoothingData
     (Γ ⊢[PRAAx] distanceBounded (totientProjection o smoothing x (p+num 552)) (strictRightEulerMean s q d b one E)
       (succ (count q)*A) (unit s)) := by
   intro q d X hs ha hf hA E
-  let c := p+num 552
   let m := matrix (observedBody o)
-  let v := parameters q d c x
+  let v := parameters q d (p+num 552) x
   let y := PrimeRemainderRealMeanRows.parameters s zero q d zero b one
   have first : Γ ⊢[PRAAx] termsDistance (columnSumBody m) rowBody (count q) (pairT X v) y A (unit s) := by
     refine .allI (.impI ?_)
@@ -176,29 +176,26 @@ theorem observed_against_named_mean (o : Observation) (smoothing : SmoothingData
     have hs' : Δ ⊢[PRAAx] source (sh q) (sh d) := .andI (Order.shift_one_le hs.andE₁).wk
       (.andI (AnalyticNumberTheory.Fermat.prime_shift hs.andE₂.andE₁).wk
         (.andI (qc_shift_odd hs.andE₂.andE₂.andE₁).wk (Gcd.shift_coprime hs.andE₂.andE₂.andE₂).wk))
-    have ha' : Δ ⊢[PRAAx] originals o (sh x) (sh b) (sh X) (sh floor) (sh p) := by
-      simpa only [sh,Syn.shift,Fm.shift,subst_originals] using ha.shift.wk
-    have hf' : Δ ⊢[PRAAx] floors (sh b) (sh X) (sh floor) (sh p) (sh s) (sh t) := by
-      simpa only [sh,Syn.shift,Fm.shift,subst_floors] using hf.shift.wk
-    have hi : Δ ⊢[PRAAx] lt i (count (sh q)) := by
-      have start : Δ ⊢[PRAAx] lt i (sh (count q)) := Prf.hyp0
-      have same : sh (count q) = count (sh q) := by simp only [sh,Syn.shift,subst_count]
-      exact same ▸ start
+    have ha' : Δ ⊢[PRAAx] originals o (sh x) (sh b) (sh X) (sh floor) (sh p) :=
+      by simpa only [sh, Syn.shift, Fm.shift, subst_originals] using ha.shift.wk
+    have hf' : Δ ⊢[PRAAx] floors (sh b) (sh X) (sh floor) (sh p) (sh s) (sh t) :=
+      by simpa only [sh, Syn.shift, Fm.shift, subst_floors] using hf.shift.wk
+    have hi : Δ ⊢[PRAAx] lt i (count (sh q)) :=
+      (show sh (count q) = count (sh q) by simp only [sh, Syn.shift, subst_count]) ▸ (Prf.hyp0 : Δ ⊢[PRAAx] _)
     have budget : Δ ⊢[PRAAx] le (retainedCost (sh q) (sh d) i (sh b)) (sh A) := by
-      simpa only [Δ,i,sh,Syn.shift,subst_le,subst_retainedCost,Syn.subst_var,Syn.subst_inst_shift]
+      simpa only [Δ, i, sh, Syn.shift, subst_le, subst_retainedCost, Syn.subst_var, Syn.subst_inst_shift]
         using Prf.impE hA.andE₁.allOpen.wk (Prf.hyp0 : Δ ⊢[PRAAx] lt i (sh (count q)))
     have near := retained_column_against_name o (sh q) (sh d) i (sh b) (sh X) (sh x) (sh floor) (sh p) (sh s) (sh t)
       hs' hi (Order.shift_one_le hb).wk ha' hf'
     let vv := parameters (sh q) (sh d) (sh p+num 552) (sh x)
-    let yy := PrimeRemainderRealMeanRows.parameters (sh s) zero (sh q) (sh d) zero (sh b) one
     have read := (row_at (Γ := Δ) (sh s) zero (sh q) (sh d) zero (sh b) one i).eqTrans
       (qsub_congr (base_retained (sh s) zero (sh q) i zero (sh b) one hi) (.eqRefl _))
     have point := distance_congr (column_sum_at (Γ := Δ) m i (sh X) vv).eqSymm read.eqSymm (.eqRefl _) (.eqRefl _)
       (distance_radius_mono_same (unit_positive (sh s)) budget near)
-    simpa only [i,sh,Δ,Syn.shift,c,v,vv,y,yy,subst_pairT,subst_parameters,PrimeRemainderRealMeanRows.subst_parameters,
-      subst_unit,PTm.subst_num,PTm.subst_add,PTm.subst_succ,PTm.subst_zero,one] using point
+    simpa only [i, sh, Δ, Syn.shift, v, vv, y, subst_pairT, subst_parameters, PrimeRemainderRealMeanRows.subst_parameters,
+      subst_unit, PTm.subst_num, PTm.subst_add, PTm.subst_succ, PTm.subst_zero, one] using point
   have last := distance_radius_mono_same (unit_positive s) hA.andE₂
     (principal_column_against_name o q d b X x floor p s t hs hb ha hf)
-  exact projection_against_named_mean o smoothing x c s b E A (unit s) (unit_positive s) hs.andE₁ first last
+  exact projection_against_named_mean o smoothing x (p+num 552) s b E A (unit s) (unit_positive s) hs.andE₁ first last
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderFiniteEulerMeanAlignment

@@ -1,5 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.HarmonicDyadic
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.WeightedWindow
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-!
 # Harmonic weights for the literal GRH exponent table
@@ -15,7 +17,7 @@ open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
 open PacketLanguage RiemannIPRA
-open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
+open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (hB)
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.ConciseIPRA.PTm (app zero succ)
 open LeanProofs.IPRA.PTm (monus num pred)
@@ -48,30 +50,25 @@ private theorem scaled_sum_bounds {a b : String} {ac bc : List String}
   refine qfIndUpTo (P := P) N ⟨le_QF _ _, le_QF _ _⟩ ?_ ?_
   · simp only [P, l, r, us, vs, Fm.subst_and, subst_le, PTm.subst_mul, PTm.subst_add,
       subst_aggAt, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
-    have eL := (congrMul (Prf.eqRefl (Γ := Γ) S) (agg_zero_total left u)).eqTrans (mul_zero _)
-    have eR := (congrMul (Prf.eqRefl (Γ := Γ) T) (agg_zero_total right v)).eqTrans (mul_zero _)
-    exact .andI
-      (le_congr eL.eqSymm ((congrAdd eR (zero_mul _)).eqTrans (add_zero _)).eqSymm (le_refl zero))
-      (le_congr eR.eqSymm ((congrAdd eL (zero_mul _)).eqTrans (add_zero _)).eqSymm (le_refl zero))
+    have eL := congrMul (Prf.eqRefl (Γ := Γ) S) (agg_zero_total left u)
+    have eR := congrMul (Prf.eqRefl (Γ := Γ) T) (agg_zero_total right v)
+    ipra_split
+    · ipra_le! with [eL, eR]
+    · ipra_le! with [eL, eR]
   · simp only [P, l, r, us, vs, Fm.subst_and, subst_le, PTm.subst_mul, PTm.subst_add,
       subst_aggAt, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
     refine .impI ?_
     let Δ := lt (var 0) (Syn.shift N) :: P :: Γ.map Fm.shift
-    have ih : Δ ⊢[PRAAx] P := Prf.hyp1
-    have cur := h.weaken (List.cons_subset_cons _ (List.subset_cons_self P _))
-    have eL := (congrMul (Prf.eqRefl (Γ := Δ) (Syn.shift S)) (agg_sum_succ left (var 0) us)).eqTrans
-      (mul_add _ _ _)
-    have eR := (congrMul (Prf.eqRefl (Γ := Δ) (Syn.shift T)) (agg_sum_succ right (var 0) vs)).eqTrans
-      (mul_add _ _ _)
+    ipra_rcases (Prf.hyp1 : Δ ⊢[PRAAx] P) as ⟨ih1, ih2⟩
+    ipra_rcases h.weaken (List.cons_subset_cons _ (List.subset_cons_self P _)) as ⟨cur1, cur2⟩
+    have eL := (congrMul (Prf.eqRefl (Γ := Δ) (Syn.shift S)) (agg_sum_succ left (var 0) us)).eqTrans (mul_add _ _ _)
+    have eR := (congrMul (Prf.eqRefl (Γ := Δ) (Syn.shift T)) (agg_sum_succ right (var 0) vs)).eqTrans (mul_add _ _ _)
     have push {L L' R R' a b c : PTm (k + 1)}
         (el : Δ ⊢[PRAAx] L' ≐ L + a) (er : Δ ⊢[PRAAx] R' ≐ R + b)
         (hi : Δ ⊢[PRAAx] le L (R + var 0 * c)) (atIndex : Δ ⊢[PRAAx] le a (b + c)) :
-        Δ ⊢[PRAAx] le L' (R' + succ (var 0) * c) :=
-      le_congr el.eqSymm
-        ((by ipra_ring : Δ ⊢[PRAAx] (R + var 0 * c) + (b + c) ≐ (R + b) + (var 0 * c + c)).eqTrans
-          (congrAdd er.eqSymm (succ_mul _ _).eqSymm))
-        (Common.add_le_add hi atIndex)
-    exact .andI (push eL eR ih.andE₁ cur.andE₁) (push eR eL ih.andE₂ cur.andE₂)
+        Δ ⊢[PRAAx] le L' (R' + succ (var 0) * c) := by
+      ipra_le! with [el, er, hi, atIndex, succ_mul (var 0) c]
+    exact .andI (push eL eR ih1 cur1) (push eR eL ih2 cur2)
 
 private abbrev harmonicWeightContext := ["p", "M", "F", "d", "H", "u", "v", "x"]
 
@@ -144,28 +141,18 @@ private theorem harmonic_point_bounds (p D m y X : PTm k) (hp : Γ ⊢[PRAAx] le
     refine .orE (zero_or_succ (ap1 primeCode p)) ?_ ?_
     · have ez : ((ap1 primeCode p ≐ zero) :: Γ) ⊢[PRAAx] e ≐ zero :=
         outer_weight_exponent_nonprime p w Prf.hyp0
-      have z (a : PTm k) : ((ap1 primeCode p ≐ zero) :: Γ) ⊢[PRAAx] e * a ≐ zero :=
-        mul_eq_zero_of_left ez
+      have z (a : PTm k) : ((ap1 primeCode p ≐ zero) :: Γ) ⊢[PRAAx] e * a ≐ zero := mul_eq_zero_of_left ez
       exact .andI (le_congr (z _).eqSymm (z _).eqSymm (le_refl zero))
         (le_congr (z _).eqSymm (z _).eqSymm (le_refl zero))
     · have good : ((ap1 primeCode p ≐ succ (pred (ap1 primeCode p))) :: Γ) ⊢[PRAAx]
           le (succ zero) p := le_trans le_one_two (test_facts (Common.one_le_of_pos Prf.hyp0)).andE₁
-      have h0 := harmonic_dyadic_floor_at_cutoff (D := D) good hp.wk
-      exact .andI (mul_le_mul_left e h0.andE₁) (mul_le_mul_left e h0.andE₂)
+      ipra_rcases harmonic_dyadic_floor_at_cutoff (D := D) good hp.wk as ⟨h1, h2⟩
+      exact .andI (mul_le_mul_left e h1) (mul_le_mul_left e h2)
+  ipra_rcases weighted as ⟨w1, w2⟩
   have cost : Γ ⊢[PRAAx] le e E := outer_weight_exponent_le p m y
-  have ml : Γ ⊢[PRAAx] U * l ≐ e * (b * U) :=
-    (congrMul (.eqRefl U) readL).eqTrans (by ipra_ring)
-  have mh : Γ ⊢[PRAAx] D * h ≐ e * (D * n) :=
-    (congrMul (.eqRefl D) readH).eqTrans (by ipra_ring)
-  have bound₁ : Γ ⊢[PRAAx] e * (D * n + U) ≐ D * h + U * e :=
-    (by ipra_ring : _ ⊢[PRAAx] e * (D * n + U) ≐ D * (e * n) + U * e).eqTrans
-      (congrAdd (congrMul (.eqRefl D) readH.eqSymm) (.eqRefl _))
-  have bound₂ : Γ ⊢[PRAAx] e * (succ (succ b) * U) ≐ U * l + num 2 * U * e :=
-    (by ipra_ring : _ ⊢[PRAAx] e * (succ (succ b) * U) ≐ U * (e * b) + num 2 * U * e).eqTrans
-      (congrAdd (congrMul (.eqRefl U) readL.eqSymm) (.eqRefl _))
-  exact .andI
-    (le_trans (le_congr ml.eqSymm bound₁ weighted.andE₁) (add_le_add_left _ (mul_le_mul_left U cost)))
-    (le_trans (le_congr mh.eqSymm bound₂ weighted.andE₂) (add_le_add_left _ (mul_le_mul_left _ cost)))
+  ipra_split
+  · ipra_le! with [congrMul (.eqRefl U) readL, congrMul (.eqRefl D) readH, w1, mul_le_mul_left U cost]
+  · ipra_le! with [congrMul (.eqRefl U) readL, congrMul (.eqRefl D) readH, w2, mul_le_mul_left (num 2 * U) cost]
 
 private theorem shift_weight_envs (D M F m y : PTm k) :
     let w := five m zero zero (succ zero) y
@@ -195,13 +182,9 @@ theorem harmonic_dyadic_weight_sums (D m y X : PTm k) (hy : Γ ⊢[PRAAx] le y X
   let N := y + num 1
   let C := m * blog y
   let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-  have bound : Δ ⊢[PRAAx] le (var 0) (Syn.shift X) := by
-    have h0 : Δ ⊢[PRAAx] le (succ (var 0)) (Syn.shift y + num 1) := by
-      have shape : Syn.shift N = Syn.shift y + num 1 := by
-        simp only [N, Syn.shift, PTm.subst_add, PTm.subst_num]
-      simpa only [Δ, shape, lt] using (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift N))
-    exact le_trans (le_of_add_le_add_right (le_congr (succ_eq_add_one _) (.eqRefl _) h0))
-      (Order.shift_le hy).wk
+  have h0 : Δ ⊢[PRAAx] le (succ (var 0)) (Syn.shift y + num 1) := by
+    simpa only [Δ, N, lt, Syn.shift, PTm.subst_add, PTm.subst_num] using (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift N))
+  have bound : Δ ⊢[PRAAx] le (var 0) (Syn.shift X) := by ipra_le! with [h0, (Order.shift_le hy).wk]
   have shifted := shift_weight_envs D M F m y
   have point := harmonic_point_bounds (var 0) (Syn.shift D) (Syn.shift m) (Syn.shift y) (Syn.shift X) bound
   have scales :
@@ -217,22 +200,22 @@ theorem harmonic_dyadic_weight_sums (D m y X : PTm k) (hy : Γ ⊢[PRAAx] le y X
       subst_ap2, PTm.subst_num]
   have shiftC : Syn.shift C = Syn.shift m * blog (Syn.shift y) := by
     simp only [C, Syn.shift, PTm.subst_mul, blog, subst_ap1]
-  have bounds := scaled_sum_bounds (Γ := Γ) lowerPrimeWeight harmonicPrimeWeight
+  ipra_rcases scaled_sum_bounds (Γ := Γ) lowerPrimeWeight harmonicPrimeWeight
     (Fin.cases D w) (harmonicEnv M F w) N U D (U * C) (num 2 * U * C) (by
       erw [shifted.1, shifted.2]
       simp only [show Syn.shift (U * C) = Syn.shift U * Syn.shift C from PTm.subst_mul _ _ _,
         show Syn.shift (num 2 * U * C) = num 2 * Syn.shift U * Syn.shift C from
           by simp only [Syn.shift, PTm.subst_mul, PTm.subst_num],
         shiftU, shiftC, M, F, scales.1, scales.2]
-      exact point)
+      exact point) as ⟨b1, b2⟩
   have lhs₁ : Γ ⊢[PRAAx] N * (U * C) ≐ U * weightRoundingCost m y := by
     dsimp only [N, C, weightRoundingCost]
     ipra_ring
   have lhs₂ : Γ ⊢[PRAAx] N * (num 2 * U * C) ≐ num 2 * U * weightRoundingCost m y := by
     dsimp only [N, C, weightRoundingCost]
     ipra_ring
-  exact .andI (le_congr (.eqRefl _) (congrAdd (.eqRefl _) lhs₁) bounds.andE₁)
-    (le_congr (.eqRefl _) (congrAdd (.eqRefl _) lhs₂) bounds.andE₂)
+  exact .andI (le_congr (.eqRefl _) (congrAdd (.eqRefl _) lhs₁) b1)
+    (le_congr (.eqRefl _) (congrAdd (.eqRefl _) lhs₂) b2)
 
 
 private theorem harmonic_unit_positive (X D : PTm k) :
@@ -243,17 +226,14 @@ private theorem harmonic_unit_positive (X D : PTm k) :
   let M := harmonicDyadicMesh X D
   let L := harmonicDyadicHorizon X D
   let F := fact L
-  let U := harmonicLogNumerator M (num 2) F
   have hM : Γ ⊢[PRAAx] le one M :=
     Common.one_le_two_mul _ (le_trans (Common.one_le_succ _) (le_add_left B D))
   have hB : Γ ⊢[PRAAx] le (num 2) (pw (num 2) B) :=
     le_congr (pw_one _) (.eqRefl _) (pw_le_pw_exp le_one_two (Common.one_le_succ _))
-  have half := (harmonic_dyadic_unit_bounds hM (mul_le_mul_left M hB)).andE₁
+  have h2U := (harmonic_dyadic_unit_bounds hM (mul_le_mul_left M hB)).andE₁
   have pos : Γ ⊢[PRAAx] le one F :=
     Common.one_le_of_pos (AnalyticNumberTheory.Primes.fact_pos L)
-  refine .orE (zero_or_succ U) ?_ (Common.one_le_of_pos Prf.hyp0)
-  have bad := le_congr (.eqRefl _) (mul_eq_zero_of_right Prf.hyp0) half.wk
-  exact le_lt_absurd _ (le_trans pos.wk bad) (zero_lt_succ zero)
+  ipra_pos with [h2U, pos]
 
 private abbrev harmonicLowArgs (d t : PTm k) : Fin 5 → PTm k :=
   five (degreeTm d) zero zero (succ zero) (cutoffTm t)
@@ -281,14 +261,13 @@ private theorem harmonic_gaps_transfer {D U a b A B e E Q : PTm k}
     (c₁ : Γ ⊢[PRAAx] le (E + num 4 * e) (num 2 * D))
     (c₂ : Γ ⊢[PRAAx] le (num 2 * e + num 2 * E) (num 2 * D)) :
     Γ ⊢[PRAAx] le b (a + a + (Q + num 2) * D) ⋏ le (a + a) (b + (Q + num 2) * D) := by
-  have l₁ := lo.andE₁
-  have l₂ := lo.andE₂
-  have h₁ := hi.andE₁
-  have h₂ := hi.andE₂
-  refine .andI (mul_le_cancel_at (Common.pos_of_one_le pos) ?_)
-    (mul_le_cancel_at (Common.pos_of_one_le pos) ?_)
-  · ipra_le sl h₁ + 𝔞 D * sl hf + 2 * sl l₂ + 𝔞 U * sl c₁
-  · ipra_le 2 * sl l₁ + 𝔞 D * sl hb + sl h₂ + 𝔞 U * sl c₂
+  ipra_rcases lo as ⟨l1, l2⟩
+  ipra_rcases hi as ⟨h1, h2⟩
+  ipra_split
+  · refine mul_le_cancel_at (Common.pos_of_one_le pos) ?_
+    ipra_le! with [h1, mul_le_mul_left D hf, l2, mul_le_mul_left U c₁]
+  · refine mul_le_cancel_at (Common.pos_of_one_le pos) ?_
+    ipra_le! with [l1, mul_le_mul_left D hb, h2, mul_le_mul_left U c₂]
 
 /-- Two units pay for the harmonic-to-dyadic transfer at the explicit
 precision. The output consists of the exact lower dyadic table estimates. -/
@@ -301,10 +280,7 @@ theorem lower_weight_gap_of_harmonic_weight_gap (Q d t : PTm k)
   let X := num 2 * n
   let e := weightRoundingCost m n
   let E := weightRoundingCost m X
-  have range : Γ ⊢[PRAAx] le n X := by
-    dsimp only [X]
-    ipra_le 𝔞 n
-  have lo := harmonic_dyadic_weight_sums D m n X range
+  have lo := harmonic_dyadic_weight_sums D m n X (by ipra_le 𝔞 n : Γ ⊢[PRAAx] le n (num 2 * n))
   have hi := harmonic_dyadic_weight_sums (Γ := Γ) D m X X (le_refl X)
   have eD : D = succ (E + (e + e)) := rfl
   have c₁ : Γ ⊢[PRAAx] le (E + num 4 * e) (num 2 * D) := by
@@ -313,7 +289,8 @@ theorem lower_weight_gap_of_harmonic_weight_gap (Q d t : PTm k)
   have c₂ : Γ ⊢[PRAAx] le (num 2 * e + num 2 * E) (num 2 * D) := by
     rw [eD]
     ipra_le 2 * 𝔞 e + 2
-  exact harmonic_gaps_transfer (harmonic_unit_positive X D) lo hi h.andE₁ h.andE₂ c₁ c₂
+  ipra_rcases h as ⟨h1, h2⟩
+  exact harmonic_gaps_transfer (harmonic_unit_positive X D) lo hi h1 h2 c₁ c₂
 
 /-- A four-unit reserve pays for both finite transfers to the exact
 half-open window, above the original pair of cutoffs. -/
@@ -322,9 +299,10 @@ theorem grh_of_harmonic_weight_sieve_gap (Q : PTm 2)
       (le (Q + num 4) (windowRadius (var 1) (var 0)) ⋏ harmonicWeightGap Q (var 1) (var 0))) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] RiemannIPRA.GRH := by
   refine grh_of_lower_weight_sieve_gap (Q + num 2) (.impI ?_)
-  have H := Prf.impE h.wk Prf.hyp0
-  exact .andI (le_congr (by ipra_ring) (.eqRefl _) H.andE₁)
-    (lower_weight_gap_of_harmonic_weight_gap Q (var 1) (var 0) H.andE₂)
+  ipra_rcases Prf.impE h.wk Prf.hyp0 as ⟨h1, h2⟩
+  ipra_split
+  · ipra_le! with [h1]
+  · exact lower_weight_gap_of_harmonic_weight_gap Q (var 1) (var 0) h2
 
 /-- Exact window radius with the four units needed for the finite transfers reserved. -/
 abbrev harmonicReservedRadius (d t : PTm k) : PTm k := monus (windowRadius d t) (num 4)

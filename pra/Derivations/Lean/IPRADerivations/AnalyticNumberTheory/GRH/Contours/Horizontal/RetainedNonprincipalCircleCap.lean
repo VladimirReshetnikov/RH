@@ -2,6 +2,9 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Bounds.R
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHorizontalNonprincipalChart
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHorizontalRawChart
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalBoundaryPhase
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Foundations.PowerTactics
 
 /-! # The actual nonprincipal cap on both original horizontal circles -/
 
@@ -47,21 +50,18 @@ private theorem raw_clock_room (q t : PTm n) (ht : Γ ⊢[PRAAx] le two t) :
     Γ ⊢[PRAAx] le (q*M) (unit p) ⋏ le (num 3*M) (unit p) := by
   intro M p
   have eq : Γ ⊢[PRAAx] unit p ≐ (unit q*unit t)*M := by
-    unfold p cutoffClock M dyadic
-    refine (pw_add two q (num 3*t)).eqTrans ?_
-    have e : Γ ⊢[PRAAx] unit (num 3*t) ≐ unit t*unit (two*t) :=
-      (congrAp2 powF (by ipra_ring) (.eqRefl two)).eqTrans (pw_add two t (two*t))
-    exact (congrMul (.eqRefl _) e).eqTrans (mul_assoc _ _ _).eqSymm
-  have qbig : Γ ⊢[PRAAx] le q (unit q*unit t) :=
-    le_trans (le_trans (le_succ_self q) (RationalClosure.succ_le_two_pow q))
-      (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left (unit q) (unit_positive t)))
+    unfold p cutoffClock M dyadic unit
+    ipra_pow_eq
+  have qbig : Γ ⊢[PRAAx] le q (unit q*unit t) := by
+    have hq : Γ ⊢[PRAAx] le (succ q) (unit q) := RationalClosure.succ_le_two_pow q
+    ipra_le! with [hq, mul_le_mul_left (unit q) (unit_positive (Γ := Γ) t)]
   have t4 : Γ ⊢[PRAAx] le (num 4) (unit t) :=
     le_congr (pw_numeral 2 2) (.eqRefl _) (GaussianExponentialReference.unit_monotone ht)
   have three : Γ ⊢[PRAAx] le (num 3) (unit q*unit t) :=
-    le_trans (le_succ_self (num 3)) (le_trans t4
-      (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (unit t) (unit_positive q))))
-  exact .andI (le_congr (.eqRefl _) eq.eqSymm (mul_le_mul_right M qbig))
-    (le_congr (.eqRefl _) eq.eqSymm (mul_le_mul_right M three))
+    by ipra_le! with [t4, mul_le_mul_right (unit t) (unit_positive q)]
+  ipra_split
+  · ipra_le! with [eq, mul_le_mul_right M qbig]
+  · ipra_le! with [eq, mul_le_mul_right M three]
 
 /-- A cap for the literal later strided name on the original positive raw
 arguments. The initial cutoff still starts at term one. -/
@@ -77,30 +77,26 @@ theorem strided_cap_of_phase_bound (q ordinal a b tpos tneg den R Rclock V s : P
   let M := dyadic t
   let p := cutoffClock q t
   let K := RawCharacterWeightPrecision.weightClock q t
-  have hI : Γ ⊢[PRAAx] le I t := le_congr (one_mul _) (.eqRefl _)
-    (mul_le_mul_right I (Common.one_le_succ (num 15)))
+  unfold RawCharacterStridedName.source at hRaw
+  ipra_rcases hRaw as ⟨hq, ho, ha, hab', hD, _⟩
+  have hI : Γ ⊢[PRAAx] le I t := by
+    dsimp only [t]
+    ipra_le!
   have hS : Γ ⊢[PRAAx] le s I := le_add_right _ _
-  have h26 := le_trans hs (le_trans hS hI)
-  have h2 : Γ ⊢[PRAAx] le two t :=
-    le_trans (le_of_eq_add (d := num 24) (by ipra_ring)) h26
-  have hVt : Γ ⊢[PRAAx] le V t := le_trans hVs
-    (le_trans (le_congr (.eqRefl _) (by unfold I RawCharacterStridedName.stage RawCharacterStridedName.reserve; ipra_ring)
-      (le_add_right (s+Rclock) (GaussianRootSchedule.binaryLength
-        (RawCharacterWeightPrecision.stridedWeightCost q Rclock (num 16))))) hI)
+  have h26 : Γ ⊢[PRAAx] le (num 26) t := by ipra_le! with [hs, hS, hI]
+  have h2 : Γ ⊢[PRAAx] le two t := by ipra_le! with [h26]
+  have hVt : Γ ⊢[PRAAx] le V t := by
+    dsimp only [I, t, RawCharacterStridedName.stage, RawCharacterStridedName.reserve]
+    ipra_le! with [hVs]
   have htM : Γ ⊢[PRAAx] le t M := le_congr (.eqRefl _) (one_mul M)
     (RawCharacterCofinalTail.cutoff_cofinal one t (le_refl one))
-  have hV' := le_trans hVt htM
   have hp : Γ ⊢[PRAAx] le (num 26) p := by
-    have grow : Γ ⊢[PRAAx] le t p := by
-      dsimp only [p,cutoffClock]
-      ipra_le sl (zero_le q) + 2*sl (zero_le t)
-    exact le_trans h26 grow
-  have clocks := raw_clock_room q t h2
-  have hab : Γ ⊢[PRAAx] le b (num 32*a) :=
-    le_congr (.eqRefl _) (by ipra_ring) hRaw.andE₂.andE₂.andE₂.andE₁
-  have cap := raw_finite_cap M V q ordinal p K p a b tpos tneg den R (num 32) hRaw.andE₁
-    hRaw.andE₂.andE₁ hp hV hV' hRaw.andE₂.andE₂.andE₁ hab hRaw.andE₂.andE₂.andE₂.andE₂.andE₁
-    (Common.one_le_succ (num 31)) hPhase hStart clocks.andE₁ clocks.andE₂
+    unfold p cutoffClock
+    ipra_le! with [h26]
+  ipra_rcases raw_clock_room q t h2 as ⟨c1, c2⟩
+  have hab : Γ ⊢[PRAAx] le b (num 32*a) := by ipra_le! with [hab']
+  have cap := raw_finite_cap M V q ordinal p K p a b tpos tneg den R (num 32) hq ho hp hV (le_trans hVt htM)
+    ha hab hD (Common.one_le_succ (num 31)) hPhase hStart c1 c2
   exact bound_congr (RawCharacterStridedName.sample_at s q ordinal a b tpos tneg den Rclock (num 16)).eqSymm
     (.eqRefl _) (.eqRefl _) cap
 
@@ -137,58 +133,49 @@ theorem bin_scorer_cap_at (q ordinal J j k w : PTm n) (top : Bool)
   let s : PTm n := num 26
   let prec : PTm n := two
   let B := num 200*q*V
-  have geom := bin_query_guards J j w top hw
-  have hD := geom.andE₁
-  have hLeft : Γ ⊢[PRAAx] le b ((two*num 16)*a) :=
-    le_congr (.eqRefl _) (by ipra_ring) geom.andE₂.andE₁
-  have e := geom.andE₂.andE₂.andE₁
-  have phase := phase_bound_from_coordinate a b p t R hD geom.andE₂.andE₂.andE₂.andE₁
+  ipra_rcases bin_query_guards J j w top hw as ⟨hD, hLeft', e, hCoord, _⟩
+  have hLeft : Γ ⊢[PRAAx] le b ((two*num 16)*a) := by ipra_le! with [hLeft']
+  have phase := phase_bound_from_coordinate a b p t R hD hCoord
   have hRclock : Γ ⊢[PRAAx] le R Rclock := add_le_add_right (num 5) hj
   have hRaw : Γ ⊢[PRAAx] RawCharacterStridedName.source q ordinal a b p t b Rclock (num 16) :=
     .andI hq (.andI ho (.andI hD (.andI hLeft (.andI hD
       (.andI (bounded_radius_mono_one hRclock phase) (Common.one_le_succ (num 15)))))))
   have hInner := bound_congr e.eqSymm (.eqRefl _) (.eqRefl _) (bin_query_inside J j w top hj hw)
   have hClock : Γ ⊢[PRAAx] le (RetainedTaylorEvaluationName.clock prec) (succ k) := by
-    have arithmetic : Γ ⊢[PRAAx] le (RetainedTaylorEvaluationName.clock prec) (num 550) :=
-      le_of_eq_add (d := num 5) (by unfold RetainedTaylorEvaluationName.clock prec; ipra_ring)
-    exact le_trans (le_trans arithmetic hk) (le_succ_self k)
-  have h8 : Γ ⊢[PRAAx] le (num 8) V := le_add_left _ _
-  have hV : Γ ⊢[PRAAx] le one V := le_trans (Common.one_le_succ (num 7)) h8
-  have hVs : Γ ⊢[PRAAx] le V (s+R) :=
-    le_of_eq_add (d := num 23) (by dsimp only [V,s,R]; ipra_ring)
-  have hStart : Γ ⊢[PRAAx] le R (q*V) :=
-    le_trans (le_of_eq_add (d := num 3) (by dsimp only [V,R]; ipra_ring))
-      (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right V hq))
+    unfold RetainedTaylorEvaluationName.clock prec
+    ipra_le! with [hk]
+  have hV : Γ ⊢[PRAAx] le one V := by ipra_pos
+  have hVs : Γ ⊢[PRAAx] le V (s+R) := by
+    dsimp only [V, s, R]
+    ipra_le!
+  have hStart : Γ ⊢[PRAAx] le R (q*V) := by
+    dsimp only [V, R]
+    ipra_le! with [mul_le_mul_right (j+num 8) hq]
   have raw := strided_cap_of_phase_bound q ordinal a b p t b R Rclock V s hRaw phase (le_refl s) hV
-    (le_trans hVs (add_le_add_left s hRclock)) hStart
+    (by ipra_le! with [hVs, hRclock]) hStart
   have pay : Γ ⊢[PRAAx] le (two+num 32*(two*q*(num 3*R+num 5))+(q*V)*num 4) B := by
-    let scalar := fun u => Groth.ι (IPRA.Q.mk Γ u)
-    ipra_le 4*scalar q*sl (zero_le j) + 286*sl (zero_le q) + 2*sl hq using
-      dsimp only [scalar,B,V,R]
-      ipra_simps
-      ring
+    dsimp only [B, V, R]
+    ipra_le! with [hq]
   have hDist := scorer_against_raw_at q ordinal J k (binAtPoint J j w top) prec s a b p t b Rclock
-    (.andI hRaw hInner) e
-    (le_of_eq_add (d := num 24) (by dsimp only [prec,s]; ipra_ring)) hClock
+    (.andI hRaw hInner) e (by ipra_le! : Γ ⊢[PRAAx] le two (num 26)) hClock
   have hd : Γ ⊢[PRAAx] le (num 3) (unit prec) :=
     le_congr (.eqRefl _) (pw_numeral 2 2).eqSymm (le_succ_self (num 3))
   have closeOne := GaussianRationalDistanceOrder.distance_radius_mono _ _ _ _ _ _
-    (unit_positive prec) (le_refl one)
-    (le_congr (Common.mul_one_right _).eqSymm (one_mul _).eqSymm hd)
-    hDist
+    (unit_positive prec) (le_refl one) (le_congr (Common.mul_one_right _).eqSymm (one_mul _).eqSymm hd) hDist
   have source := norm_from_distance_same (le_refl one) closeOne (bounded_radius_mono_one pay raw)
   have hBig : Γ ⊢[PRAAx] le two B := by
-    have h200 := mul_le_mul_left (num 200) (Common.one_le_mul _ _ hq hV)
-    exact le_trans (le_of_eq_add (d := num 198) (by ipra_ring))
-      (le_congr (Common.mul_one_right _) (by dsimp only [B]; ipra_ring) h200)
-  have hV2 : Γ ⊢[PRAAx] le two V :=
-    le_trans (le_of_eq_add (d := num 6) (by ipra_ring)) h8
-  have large : Γ ⊢[PRAAx] le (one+B+one) (chartBudget q j) :=
-    le_trans (le_congr (by ipra_ring) (by ipra_ring) (add_le_add_left B hBig))
-      (mul_le_mul_left B hV2)
-  have paySplit : Γ ⊢[PRAAx] le (one+B) (scorerBudget q j) :=
-    le_of_add_le_add_right
-      (le_congr (.eqRefl _) ((eq_add_of_le (le_trans (le_add_left one (one+B)) large)).eqTrans (add_comm _ _)) large)
+    dsimp only [B, V]
+    ipra_le! with [mul_le_mul_right (j+num 8) hq]
+  have hV2 : Γ ⊢[PRAAx] le two V := by
+    dsimp only [V]
+    ipra_le!
+  have large : Γ ⊢[PRAAx] le (one+B+one) (chartBudget q j) := by
+    change Γ ⊢[PRAAx] le (one+B+one) (B*V)
+    ipra_le! with [hBig, mul_le_mul_left B hV2]
+  have paySplit : Γ ⊢[PRAAx] le (one+B) (scorerBudget q j) := by
+    unfold scorerBudget
+    have hge := le_trans (le_add_left one (one+B)) large
+    ipra_le! with [large, eq_add_of_le hge]
   exact bounded_radius_mono_one paySplit source
 
 theorem scorer_cap_at (q ordinal J k w : PTm n) (top : Bool)
@@ -231,10 +218,9 @@ theorem actual_bin_circle_cap (q ordinal J j k : PTm n) (top : Bool)
   let P := nonprincipalBinChart (sndT A) q (fstT A) J j k top
   let T := one+scorerBudget q j
   let M := chartBudget q j
-  have hV : Γ ⊢[PRAAx] le one (j+num 8) :=
-    le_trans (Common.one_le_succ (num 7)) (le_add_left _ _)
-  have hM : Γ ⊢[PRAAx] le one M :=
-    Common.one_le_mul _ _ (Common.one_le_mul _ _ (Common.one_le_mul _ _ (Common.one_le_succ (num 199)) hq) hV) hV
+  have hM : Γ ⊢[PRAAx] le one M := by
+    unfold M chartBudget
+    ipra_pos with [hq]
   have e : Γ ⊢[PRAAx] T ≐ M := (eq_add_of_le hM).eqSymm
   have bound := bin_split_circle_cap q ordinal J j k (scorerBudget q j) top hj hq ho hk
     (bin_scorer_circle_cap q ordinal J j k top hj hq ho hk)

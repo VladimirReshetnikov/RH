@@ -2,6 +2,9 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.LiteralRatio
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.WeightedWindow
 import IPRADerivations.DiophantineNumberTheory.GcdNormalize
 import IPRADerivations.Core.SumOrder
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Foundations.PowerTactics
 
 /-!
 # Dyadic weights of the actual cutoff comparator
@@ -22,7 +25,7 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open PrimePowerComparator (gcdRow gcd_row_at)
 open PrimePowerComparatorTailBounds (gcd_weight_le)
 open PrimePowerCutoffTable (cutoffTable retainedIndices retainedCount cutoff_retained cutoff_table_row baseAt
-  row shift_cutoffTable shift_retainedCount)
+  shift_cutoffTable shift_retainedCount)
 open LiteralRatioBudget (comparatorAt comparatorPrice comparatorForward comparatorBackward
   grh_of_large_comparator_ratios)
 
@@ -44,15 +47,11 @@ private theorem weight_body_at (upper : Bool) (D R m i : PTm n) :
     let c := if upper then succ b else b
     Γ ⊢[PRAAx] inst2 (weightBody upper) i (pairT D (pairT R m)) ≐
       gcd m (monus (sndT r) one) * c := by
-  let x := pairT D (pairT R m)
   have h := snd_pair (Γ := Γ) D (pairT R m)
-  have hD := fst_pair (Γ := Γ) D (pairT R m)
-  have hR := (congrFst h).eqTrans (fst_pair R m)
-  have hm := (congrSnd h).eqTrans (snd_pair R m)
-  have hr : Γ ⊢[PRAAx] entry (fstT (sndT x)) i ≐ entry R i := by
-    ipra_congr (entry (var 0) (var 1) : PTm 2) with [hR, .eqRefl i]
-  have hg := congrGcd hm (congrMonus (congrSnd hr) (.eqRefl one))
-  have hb := congrAp1 Riemann.PacketLanguage.logCode (congrAp2 powF hD (congrFst hr))
+  have hr : Γ ⊢[PRAAx] entry (fstT (sndT (pairT D (pairT R m)))) i ≐ entry R i := by
+    ipra_congr (entry (var 0) (var 1) : PTm 2) with [(congrFst h).eqTrans (fst_pair R m), .eqRefl i]
+  have hg := congrGcd ((congrSnd h).eqTrans (snd_pair R m)) (congrMonus (congrSnd hr) (.eqRefl one))
+  have hb := congrAp1 Riemann.PacketLanguage.logCode (congrAp2 powF (fst_pair (Γ := Γ) D (pairT R m)) (congrFst hr))
   cases upper
   · simpa only [weightBody, inst2, Bool.false_eq_true, ↓reduceIte, blog, pw, gcd,
       subst_ap1, subst_ap2, subst_ex2, subst_fstT, subst_sndT, subst_entry, Syn.subst_var,
@@ -85,22 +84,19 @@ private theorem dyadic_cell (D m y i : PTm n) (hi : Γ ⊢[PRAAx] lt i (retained
   let e := gcd m (monus (sndT a) one)
   let X := pw p D
   let b := blog X
-  have hrow := cutoff_table_row y i hi
-  have readP : Γ ⊢[PRAAx] p ≐ baseAt y (entry (retainedIndices y) i) := by
-    exact (congrFst hrow).eqTrans (fst_pair _ _)
+  have readP : Γ ⊢[PRAAx] p ≐ baseAt y (entry (retainedIndices y) i) :=
+    (congrFst (cutoff_table_row y i hi)).eqTrans (fst_pair _ _)
   have hp : Γ ⊢[PRAAx] le one p :=
     le_trans le_one_two (le_congr (.eqRefl _) readP.eqSymm (cutoff_retained y i hi).andE₁.andE₁)
-  have f : Γ ⊢[PRAAx] pw (inst2 gcdRow i (pairT R m)) D ≐ pw X e := by
-    exact ((congrAp2 powF (.eqRefl D) (gcd_row_at i R m)).eqTrans (pw_pow p e D)).eqTrans
+  have f : Γ ⊢[PRAAx] pw (inst2 gcdRow i (pairT R m)) D ≐ pw X e :=
+    ((congrAp2 powF (.eqRefl D) (gcd_row_at i R m)).eqTrans (pw_pow p e D)).eqTrans
       ((congrAp2 powF (mul_comm e D) (.eqRefl p)).eqTrans (pw_pow p D e).eqSymm)
   have power {r t : PTm n} (h : Γ ⊢[PRAAx] r ≐ e*t) :
       Γ ⊢[PRAAx] pw (num 2) r ≐ pw (pw (num 2) t) e :=
-    ((congrAp2 powF h (.eqRefl _)).eqTrans
-      (congrAp2 powF (mul_comm e t) (.eqRefl _))).eqTrans (pw_pow _ _ _).eqSymm
+    (congrAp2 powF h (.eqRefl _)).eqTrans (by ipra_pow_eq)
   have lo := power (weight_body_at (Γ := Γ) false D R m i)
   have up := power (weight_body_at (Γ := Γ) true D R m i)
-  have lower : Γ ⊢[PRAAx] le (pw (num 2) b) X :=
-    blog_le_of_succ (Common.pos_of_one_le (pw_one_le hp D))
+  have lower : Γ ⊢[PRAAx] le (pw (num 2) b) X := blog_le_of_succ (Common.pos_of_one_le (pw_one_le hp D))
   exact .andI (le_congr lo.eqSymm f.eqSymm (pw_le_pw e lower))
     (le_congr f.eqSymm up.eqSymm (pw_le_pw e (le_of_lt (lt_blog_all X))))
 
@@ -125,14 +121,13 @@ private theorem product_dyadic_bounds (body lo up : PTm 2) (N D x v : PTm n)
     have p0 := (congrAp2 powF (.eqRefl D) (prod_zero (Γ := Γ) body x)).eqTrans (pw_base_one D)
     have s0 (f : PTm 2) : Γ ⊢[PRAAx] pw (num 2) (ap2 (sumF f) zero v) ≐ one :=
       (congrAp2 powF (sum_zero f v) (.eqRefl _)).eqTrans (pw_zero _)
-    exact .andI (le_congr (s0 lo).eqSymm p0.eqSymm (le_refl _))
-      (le_congr p0.eqSymm (s0 up).eqSymm (le_refl _))
+    exact .andI (by ipra_le! with [p0, s0 lo]) (by ipra_le! with [p0, s0 up])
   · simp only [I, Fm.subst_and, subst_le, pw, subst_ap2, PTm.subst_num,
       Syn.subst_var, Syn.repl_zero, subst_repl_shift]
     refine .impI ?_
     let Δ := lt (var 0) (Syn.shift N) :: I :: Γ.map Fm.shift
-    have ih : Δ ⊢[PRAAx] I := Prf.hyp1
-    have point := Prf.impE (h.allOpen.wk.wk : Δ ⊢[PRAAx] _) Prf.hyp0
+    ipra_rcases (Prf.hyp1 : Δ ⊢[PRAAx] I) as ⟨ih1, ih2⟩
+    ipra_rcases Prf.impE (h.allOpen.wk.wk : Δ ⊢[PRAAx] _) Prf.hyp0 as ⟨pt1, pt2⟩
     have pstep := (congrAp2 powF (.eqRefl (Syn.shift D))
       (prod_succ (Γ := Δ) body (var 0) (Syn.shift x))).eqTrans (pw_mul_bases _ _ _)
     have sstep (f : PTm 2) : Δ ⊢[PRAAx]
@@ -140,9 +135,8 @@ private theorem product_dyadic_bounds (body lo up : PTm 2) (N D x v : PTm n)
           pw (num 2) (ap2 (sumF f) (var 0) (Syn.shift v)) *
             pw (num 2) (inst2 f (var 0) (Syn.shift v)) :=
       (congrAp2 powF (sum_succ' f (var 0) (Syn.shift v)) (.eqRefl _)).eqTrans (pw_add _ _ _)
-    exact .andI
-      (le_congr (sstep lo).eqSymm pstep.eqSymm (Common.mul_le_mul ih.andE₁ point.andE₁))
-      (le_congr pstep.eqSymm (sstep up).eqSymm (Common.mul_le_mul ih.andE₂ point.andE₂))
+    exact .andI (le_congr (sstep lo).eqSymm pstep.eqSymm (Common.mul_le_mul ih1 pt1))
+      (le_congr pstep.eqSymm (sstep up).eqSymm (Common.mul_le_mul ih2 pt2))
 
 /-- The weighted finite tables enclose the scaled product of the actual cutoff comparator. -/
 theorem comparator_weight_bounds (D m y : PTm n) :
@@ -174,15 +168,15 @@ theorem comparator_ratios_of_weight_gap {Δ : List (Fm PTm 2)} {D : PTm 2}
   let y := cutoffTm (var 0 : PTm 2)
   let A := comparatorAt m y
   let B := comparatorAt m (num 2*y)
-  have lo := comparator_weight_bounds (Γ := Δ) D m y
-  have hi := comparator_weight_bounds (Γ := Δ) D m (num 2*y)
+  ipra_rcases comparator_weight_bounds (Γ := Δ) D m y as ⟨lo1, lo2⟩
+  ipra_rcases comparator_weight_bounds (Γ := Δ) D m (num 2*y) as ⟨hi1, hi2⟩
+  ipra_rcases h as ⟨hf, hb⟩
   have square := (pw_mul_bases (Γ := Δ) A A D).eqSymm
   have twice := le_congr (pw_mul_bases (Γ := Δ) (num 2) B D).eqSymm (pw_add _ _ _).eqSymm
-    (mul_le_mul_left (pw (num 2) D) hi.andE₂)
-  have lower := le_congr (pw_add _ _ _).eqSymm square (Common.mul_le_mul lo.andE₁ lo.andE₁)
-  have upper := le_congr square (pw_add _ _ _).eqSymm (Common.mul_le_mul lo.andE₂ lo.andE₂)
-  exact .andI (ratio_of_weight_bounds hD twice lower h.andE₁)
-    (ratio_of_weight_bounds hD upper hi.andE₁ h.andE₂)
+    (mul_le_mul_left (pw (num 2) D) hi2)
+  have lower := le_congr (pw_add _ _ _).eqSymm square (Common.mul_le_mul lo1 lo1)
+  have upper := le_congr square (pw_add _ _ _).eqSymm (Common.mul_le_mul lo2 lo2)
+  exact .andI (ratio_of_weight_bounds hD twice lower hf) (ratio_of_weight_bounds hD upper hi1 hb)
 
 /-- At a positive dyadic scale the finite comparison above both
 elementary cutoffs suffices for the compiled GRH sentence. -/
@@ -191,9 +185,7 @@ theorem grh_of_comparator_weight_gap {D : PTm 2}
     (h : ([] : List (Fm PTm 2)) ⊢[PRAAx]
       (largeRange ⋏ sieveLargeRange) ⟶ comparatorWeightGap D) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.GRH := by
-  let Δ := [largeRange ⋏ sieveLargeRange]
-  have ranges : Δ ⊢[PRAAx] largeRange ⋏ sieveLargeRange := Prf.hyp0
-  have ratios := comparator_ratios_of_weight_gap hD.wk (.impE h.wk ranges)
+  have ratios := comparator_ratios_of_weight_gap hD.wk (.impE h.wk (Prf.hyp0 : [largeRange ⋏ sieveLargeRange] ⊢[PRAAx] _))
   exact grh_of_large_comparator_ratios (.impI ratios.andE₁) (.impI ratios.andE₂)
 
 private def degreeBody : PTm 2 :=
@@ -204,13 +196,12 @@ private def degreeBody : PTm 2 :=
 private theorem degree_body_at (D R m i : PTm n) :
     Γ ⊢[PRAAx] inst2 degreeBody i (pairT D (pairT R m)) ≐ gcd m (monus (sndT (entry R i)) one) := by
   have h := snd_pair (Γ := Γ) D (pairT R m)
-  have hR := (congrFst h).eqTrans (fst_pair R m)
-  have hm := (congrSnd h).eqTrans (snd_pair R m)
   have hr : Γ ⊢[PRAAx] entry (fstT (sndT (pairT D (pairT R m)))) i ≐ entry R i := by
-    ipra_congr (entry (var 0) (var 1) : PTm 2) with [hR, .eqRefl i]
+    ipra_congr (entry (var 0) (var 1) : PTm 2) with [(congrFst h).eqTrans (fst_pair R m), .eqRefl i]
   simpa only [degreeBody, inst2, gcd, subst_ex2, subst_fstT, subst_sndT, subst_entry, Syn.subst_var,
     PTm.subst_monus, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero,
-    Matrix.cons_val_zero, Matrix.cons_val_one] using congrGcd hm (congrMonus (congrSnd hr) (.eqRefl one))
+    Matrix.cons_val_zero, Matrix.cons_val_one] using
+    congrGcd ((congrSnd h).eqTrans (snd_pair R m)) (congrMonus (congrSnd hr) (.eqRefl one))
 
 /-- The gap between the upper and lower table sums is bounded by the
 total allowed gcd degree of all retained rows. -/
@@ -239,9 +230,8 @@ theorem comparator_weight_rounding (D m y : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     refine sum_le_uniform_bound degreeBody (.allI (.impI ?_))
     rw [show Syn.shift x = pairT (Syn.shift D) (pairT (Syn.shift R) (Syn.shift m)) from by
       simp only [x, shift_pairT]]
-    exact le_congr (degree_body_at _ _ _ _).eqSymm (.eqRefl _)
-      (gcd_weight_le _ _ (Order.shift_one_le hm).wk)
-  exact le_congr pair.eqSymm (.eqRefl _) (add_le_add_left _ bound)
+    exact le_congr (degree_body_at _ _ _ _).eqSymm (.eqRefl _) (gcd_weight_le _ _ (Order.shift_one_le hm).wk)
+  ipra_le! with [pair, bound]
 
 /-- A positive dyadic precision that pays the rounding at both cutoffs
 using the actual retained row counts. -/
@@ -281,25 +271,19 @@ theorem comparator_weight_gap_of_floor_gap {Δ : List (Fm PTm 2)}
   have q2 : Δ ⊢[PRAAx] le (num 2) Q := by
     unfold Q comparatorPrice
     exact le_add_left _ _
-  have eq : Δ ⊢[PRAAx] Q ≐ r+num 2 := by
-    exact (eq_add_of_le q2).eqTrans (add_comm _ _)
+  have eq := (eq_add_of_le q2).eqTrans (add_comm _ _)
   have hL : Δ ⊢[PRAAx] le (num 2*(L*m)) D := by
     change Δ ⊢[PRAAx] le (num 2*(L*m)) (succ (num 2*m*(L+H)))
     ipra_le 1 + 2 * 𝔞 m * 𝔞 H
   have hH : Δ ⊢[PRAAx] le (H*m) D := by
     change Δ ⊢[PRAAx] le (H*m) (succ (num 2*m*(L+H)))
     ipra_le 1 + 2 * 𝔞 m * 𝔞 L + 𝔞 m * 𝔞 H
-  have cLo : Δ ⊢[PRAAx] le loUp (lo+L*m) := comparator_weight_rounding D m y hm
-  have cHi : Δ ⊢[PRAAx] le hiUp (hi+H*m) := comparator_weight_rounding D m (num 2*y) hm
-  have forward : Δ ⊢[PRAAx] le (D+hiUp) (lo+lo+(r+num 2)*D) := by
-    have hf : Δ ⊢[PRAAx] le hi (lo+lo+r*D) := h.andE₁
-    ipra_le sl hf + sl cHi + sl hH
-  have backward : Δ ⊢[PRAAx] le (loUp+loUp) (hi+(r+num 2)*D) := by
-    have hb : Δ ⊢[PRAAx] le (lo+lo) (hi+r*D) := h.andE₂
-    ipra_le sl hb + 2 * sl cLo + sl hL + 𝔞 D
-  exact .andI
-    (le_congr (.eqRefl _) (congrAdd (.eqRefl _) (congrMul eq.eqSymm (.eqRefl _))) forward)
-    (le_congr (.eqRefl _) (congrAdd (.eqRefl _) (congrMul eq.eqSymm (.eqRefl _))) backward)
+  have cLo := comparator_weight_rounding D m y hm
+  have cHi := comparator_weight_rounding D m (num 2*y) hm
+  ipra_rcases h as ⟨hf, hb⟩
+  ipra_split
+  · ipra_le! with [congrMul eq.eqSymm (.eqRefl D), hf, cHi, hH]
+  · ipra_le! with [congrMul eq.eqSymm (.eqRefl D), hb, cLo, hL, zero_le D]
 
 /-- The closed GRH judgment reduces to the two finite floor comparisons.
 The scale and rounding reserve are computed from the actual input. -/

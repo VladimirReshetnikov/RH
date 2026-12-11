@@ -1,5 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Reports.ChangedLevelStoredValueError
 import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Reports.GeneratedChangedLevelMargin
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-!
 # A scheduled pointwise margin for the actual stored divisor sample
@@ -46,13 +48,11 @@ def numerator (Q A T : PTm n) : PTm n := (A*A)*pw T (count Q)
 /-- The actual margin denominator is independent of the inflated sampling stage. -/
 theorem denominator_at (Q K l w B P : PTm n) :
     Γ ⊢[PRAAx] marginDenominator Q K l w B P ≐ denominator Q B P :=
-  congrMul (.eqRefl _) (congrAp2 powF
-    ((congrPred (samples_length Q K l w)).eqTrans (pred_succ _)) (.eqRefl _))
+  congrMul (.eqRefl _) (congrAp2 powF ((congrPred (samples_length Q K l w)).eqTrans (pred_succ _)) (.eqRefl _))
 
 theorem numerator_at (Q K l w A T : PTm n) :
     Γ ⊢[PRAAx] marginNumerator Q K l w A T ≐ numerator Q A T :=
-  congrMul (.eqRefl _) (congrAp2 powF
-    ((congrPred (samples_length Q K l w)).eqTrans (pred_succ _)) (.eqRefl _))
+  congrMul (.eqRefl _) (congrAp2 powF ((congrPred (samples_length Q K l w)).eqTrans (pred_succ _)) (.eqRefl _))
 
 /-- One common requested precision for both stored values and the correction. -/
 def precision (q Q ordinal J S H i j B P : PTm n) : PTm n :=
@@ -65,20 +65,16 @@ def stage (q Q ordinal J S H i j B P : PTm n) : PTm n :=
 theorem precision_pays (V W U : PTm n) (hU : Γ ⊢[PRAAx] le one U) :
     let r := num 23+binaryLength (V*W*W)
     Γ ⊢[PRAAx] le (V*(W*W)) ((unit r*unit r)*U) := by
-  let x := V*W*W
-  let r := num 23+binaryLength x
-  have initial : Γ ⊢[PRAAx] le x (unit (binaryLength x)) := (binary_length_correct x).andE₁
-  have shift : Γ ⊢[PRAAx] le (unit (binaryLength x)) (unit r) :=
-    GaussianExponentialReference.unit_monotone (le_add_left (binaryLength x) (num 23))
-  have grow : Γ ⊢[PRAAx] le (unit r) ((unit r*unit r)*U) :=
-    le_congr (by ipra_ring) (.eqRefl _)
-      (le_mul_mono (mul_le_mul_left (unit r) (unit_positive r)) hU)
-  exact le_congr (mul_assoc V W W) (.eqRefl _) (le_trans (le_trans initial shift) grow)
+  intro r
+  have initial : Γ ⊢[PRAAx] le (V*W*W) (unit (binaryLength (V*W*W))) := (binary_length_correct _).andE₁
+  have shift : Γ ⊢[PRAAx] le (unit (binaryLength (V*W*W))) (unit r) :=
+    GaussianExponentialReference.unit_monotone (le_add_left _ (num 23))
+  have grow := le_mul_mono (mul_le_mul_left (unit r) (unit_positive (Γ := Γ) r)) hU
+  ipra_le! with [initial, shift, grow]
 
 private theorem sample_slot (Q K l w a : PTm n) (ha : Γ ⊢[PRAAx] lt a (count Q)) :
     Γ ⊢[PRAAx] lt (succ a) (length (samples Q K l w)) :=
-  lt_congr (.eqRefl _) (samples_length Q K l w).eqSymm
-    ((succ_monus_succ (succ a) (count Q)).eqTrans ha)
+  lt_congr (.eqRefl _) (samples_length Q K l w).eqSymm ((succ_monus_succ (succ a) (count Q)).eqTrans ha)
 
 private theorem stored_cap (r q Q ordinal S H i j : PTm n)
     (hQ : Γ ⊢[PRAAx] Q ≐ succ (pred Q)) :
@@ -130,27 +126,23 @@ theorem stored_margin_of_error (r q Q ordinal J K k l S H i j A B P T W : PTm n)
   let e := stored r q Q ordinal S H i j
   let U₀ := marginNumerator Q K l w A T
   let V₀ := marginDenominator Q K l w B P
-  have hB := hprod.andE₁.andE₂.andE₁
-  have hP := hprod.andE₁.andE₂.andE₂.andE₁
-  have hT := hprod.andE₁.andE₂.andE₂.andE₂
+  unfold productInputAt at hprod
+  ipra_rcases hprod as ⟨⟨_, hB, hP, hT⟩, hc1, hc2⟩
   have hQp := Common.pos_of_one_le hQ
   have ha := (changedIndex_live (Common.pos_of_one_le hq) hQp hd ho).andE₁
-  have positiveV : Γ ⊢[PRAAx] le one V :=
-    positive_product _ _ (positive_product _ _ hB hB) (pw_one_le hP _)
+  have positiveV : Γ ⊢[PRAAx] le one V := by ipra_pos with [hB, hP]
   have eu : Γ ⊢[PRAAx] U₀ ≐ U := numerator_at Q K l w A T
   have ev : Γ ⊢[PRAAx] V₀ ≐ V := denominator_at Q K l w B P
   have pay : Γ ⊢[PRAAx] le (V₀*(W*W)) ((unit r*unit r)*U₀) :=
-    le_congr (congrMul ev.eqSymm (.eqRefl _)) (congrMul (.eqRefl _) eu.eqSymm) payment
+    by ipra_le! with [payment, congrMul ev.eqSymm (.eqRefl (W*W)), congrMul (.eqRefl (unit r*unit r)) eu.eqSymm]
   have squared := GaussianChangedLevelError.squared_error_of_budget _ _ W (unit r) U₀ V₀
     (unit_positive r) (le_congr (.eqRefl _) ev.eqSymm positiveV) err pay
   have lower := divisor_sample_margin Q K l w q J k v (succ a) (succ ordinal)
     A B P T (Q*Q) one e (sample_slot Q K l w a ha) (sample_slot q J k v ordinal ho)
-    hB hP hT (positive_product _ _ hQ hQ) (le_refl one) hprod.andE₂.andE₁ hprod.andE₂.andE₂
-    squared (stored_cap r q Q ordinal S H i j hQp)
-  have read : Γ ⊢[PRAAx] normalize (ZT.ofNat (U₀*one)) (V₀*(Q*Q)) ≐
-      normalize (ZT.ofNat U) (V*(Q*Q)) := by
+    hB hP hT (positive_product _ _ hQ hQ) (le_refl one) hc1 hc2 squared (stored_cap r q Q ordinal S H i j hQp)
+  have read : Γ ⊢[PRAAx] normalize (ZT.ofNat (U₀*one)) (V₀*(Q*Q)) ≐ normalize (ZT.ofNat U) (V*(Q*Q)) := by
     ipra_congr (normalize (ZT.ofNat (var 0)) (var 1) : PTm 2)
-      with [(Common.mul_one_right _).eqTrans eu,congrMul ev (.eqRefl _)] using [subst_normalize,ZT.subst,ZT.ofNat]
+      with [(Common.mul_one_right _).eqTrans eu, congrMul ev (.eqRefl _)] using [subst_normalize, ZT.subst, ZT.ofNat]
   exact rationalLE_congr read (.eqRefl _) lower
 
 /-- The scheduled pointwise margin follows from the actual inflated
@@ -164,16 +156,15 @@ theorem stored_margin (q Q ordinal J K S H i j A B P T : PTm n)
   let W := cost q Q ordinal J S H i j
   let r := precision q Q ordinal J S H i j B P
   let k := stage q Q ordinal J S H i j B P
-  have hA := hprod.andE₁.andE₁
-  have hT := hprod.andE₁.andE₂.andE₂.andE₂
-  have positiveU : Γ ⊢[PRAAx] le one (numerator Q A T) :=
-    positive_product _ _ (positive_product _ _ hA hA) (pw_one_le hT _)
-  have hr : Γ ⊢[PRAAx] le (num 23) r := le_add_right _ _
-  have d := stored_error r q Q ordinal J K k k S H i j hq hQ hd ho
-    hs.andE₁ hs.andE₂.andE₁ hs.andE₂.andE₂.andE₁ hs.andE₂.andE₂.andE₂.andE₁
-    hs.andE₂.andE₂.andE₂.andE₂.andE₁ hs.andE₂.andE₂.andE₂.andE₂.andE₂ hr
-    (le_refl _) (le_refl _)
-  exact stored_margin_of_error r q Q ordinal J K k k S H i j A B P T W hq hQ hd ho hprod
+  unfold strip at hs
+  ipra_rcases hs as ⟨s1, s2, s3, s4, s5, s6⟩
+  have hprod' := hprod
+  unfold productInput productInputAt at hprod
+  ipra_rcases hprod as ⟨⟨hA, _, _, hT⟩, _⟩
+  have positiveU : Γ ⊢[PRAAx] le one (numerator Q A T) := by ipra_pos with [hA, hT]
+  have d := stored_error r q Q ordinal J K k k S H i j hq hQ hd ho s1 s2 s3 s4 s5 s6
+    (le_add_right _ _) (le_refl _) (le_refl _)
+  exact stored_margin_of_error r q Q ordinal J K k k S H i j A B P T W hq hQ hd ho hprod'
     (precision_pays (denominator Q B P) W (numerator Q A T) positiveU) d
 
 theorem actual_scheduled_stored_margin_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 13
@@ -182,8 +173,9 @@ theorem actual_scheduled_stored_margin_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx
      productInput (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) (var 8)
        (var 9) (var 10) (var 11) (var 12) ⟶
      conclusion (var 0) (var 1) (var 2) (var 3) (var 5) (var 6) (var 7) (var 8)
-       (var 9) (var 10) (var 11) (var 12)) :=
-  closeUniv 13 (.impI (.impI (.impI (stored_margin _ _ _ _ _ _ _ _ _ _ _ _ _
-    hyp2.andE₁ hyp2.andE₂.andE₁ hyp2.andE₂.andE₂.andE₁ hyp2.andE₂.andE₂.andE₂ Prf.hyp1 Prf.hyp0))))
+       (var 9) (var 10) (var 11) (var 12)) := by
+  refine closeUniv 13 (.impI (.impI (.impI ?_)))
+  ipra_rcases (hyp2 : _ ⊢[PRAAx] _) as ⟨h1, h2, h3, h4⟩
+  exact stored_margin _ _ _ _ _ _ _ _ _ _ _ _ _ h1 h2 h3 h4 Prf.hyp1 Prf.hyp0
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.ChangedLevelStoredMargin

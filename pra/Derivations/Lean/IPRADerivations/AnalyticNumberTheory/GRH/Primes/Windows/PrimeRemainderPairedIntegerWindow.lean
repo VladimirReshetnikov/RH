@@ -4,6 +4,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderPai
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.CenteredGeometricPrimeChosenMoments
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.CenteredGeometricPrimeIntegerWindow
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderWindowFloorReadiness
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! The two configured original sources use one cutoff and one
 ordinary signed integer window. -/
@@ -110,18 +112,17 @@ private theorem source_moments (s : Inputs) (q : PTm 1)
       (scalarAt s.length x) (scalarAt data.grid.scale x) Q (scalarAt data.grid.order x) := by
     simp only [x, scalar_variable]
     rfl
-  have guards := source_guards_of_floor_ready f x ready
+  ipra_rcases source_guards_of_floor_ready f x ready as ⟨g1, g2, g3, g4⟩
   have scanBound := shared_scan_payments (commonGrid s) (fineDenominator s) (centerBound s) (scanDemand s)
-    x hScale hS (by simpa only [x,scalar_variable] using hQ)
+    x hScale hS (by simpa only [x, scalar_variable] using hQ)
   have cut : Γ ⊢[PRAAx] le N (S*T) := by
     have h := scanBound.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂
     simp only [x, scalar_variable] at h
     simp only [N, S, x, scalar_variable, T, scanRatio]
     exact h
-  have growth := linear_rows_at_chosen_center data z s.length x Q hSource hScale hQ hS readCenter
-    guards.andE₁ guards.andE₂.andE₁ guards.andE₂.andE₂.andE₁ guards.andE₂.andE₂.andE₂
+  have growth := linear_rows_at_chosen_center data z s.length x Q hSource hScale hQ hS readCenter g1 g2 g3 g4
   have result := chosen_moments data z s.length x Q (sourceStages s q).log T hSource hScale hS hQ readCenter
-    guards.andE₁ guards.andE₂.andE₁ guards.andE₂.andE₂.andE₁ guards.andE₂.andE₂.andE₂ cut
+    g1 g2 g3 g4 cut
   have center' : Γ ⊢[PRAAx] le (coarseFloor (scalarAt data.arithmetic.modulus x)
        (scalarAt data.arithmetic.twist x) (scalarAt s.length x) one)
        (pw (scalarAt data.grid.scale x) (num 3)) := by
@@ -156,47 +157,45 @@ theorem integer_window_from_rows (s : Inputs) (u c : PTm 1)
   let H := scan s
   let a := s.geometry.scale
   let Q := fineDenominator s
-  have scaleGuards := pair_scale_guards s.leftModulus s.rightModulus s.twist s.length s.exponent a scale
-  have ha : Γ ⊢[PRAAx] le one a :=
-    le_trans (Common.one_le_succ (num 7)) (le_trans (le_add_left (num 8) s.exponent) scaleGuards.andE₁)
-  have fine := fine_clock_paid s ha
+  ipra_rcases pair_scale_guards s.leftModulus s.rightModulus s.twist s.length s.exponent a scale
+    as ⟨sg1, sg2, sg3, sg4, sg5, sg6, sg7⟩
+  have ha : Γ ⊢[PRAAx] le one a := by ipra_le! with [sg1]
+  ipra_rcases fine_clock_paid s ha as ⟨f1, f2, f3, f4, _⟩
   have hS := (coarse_grid_paid (Γ := Γ) s x).andE₁
-  have fs := pair_floor_paid s x (by simpa only [x,scalar_variable] using ha)
-    (by simpa only [x,scalar_variable] using fine.andE₁)
-  have params := pair_matches_physical_window (Γ := Γ) s u c x
-  have left := source_moments s s.leftModulus srcF ha hS fine.andE₁ fs.andE₁.andE₁ rowsF
-    scaleGuards.andE₂.andE₂.andE₂.andE₁
-    scaleGuards.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁ fine.andE₂.andE₁ fine.andE₂.andE₂.andE₁
-  have right := source_moments s s.rightModulus srcG ha hS fine.andE₁ fs.andE₂.andE₁ rowsG
-    scaleGuards.andE₂.andE₂.andE₂.andE₂.andE₁
-    scaleGuards.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂ fine.andE₂.andE₁ fine.andE₂.andE₂.andE₂.andE₁
+  ipra_rcases pair_floor_paid s x (by simpa only [x, scalar_variable, a] using ha)
+    (by simpa only [x, scalar_variable] using f1) as ⟨⟨fs11, fs12⟩, ⟨fs21, fs22⟩⟩
+  ipra_rcases pair_matches_physical_window (Γ := Γ) s u c x as ⟨p1, p2, p3, p4⟩
+  ipra_rcases source_moments s s.leftModulus srcF ha hS f1 fs11 rowsF sg4 sg6 f2 f3 as ⟨l1, l2, _, l4⟩
+  ipra_rcases source_moments s s.rightModulus srcG ha hS f1 fs21 rowsG sg5 sg7 f2 f4 as ⟨r1, _, r3, r4⟩
   have hN := shared_scan_covers_two_steps grid Q (centerBound s) (scanDemand s) x
-    (by simp only [x,scalar_variable]; exact ha) hS (by simp only [x,scalar_variable]; exact fine.andE₁)
+    (by simp only [x, scalar_variable]
+        exact ha)
+    hS (by simpa only [x, scalar_variable] using f1)
   have weighted := integer_window_of_paid_moments grid H f g s.exponent u c cf cg x
-    (allowance s s.leftModulus) (allowance s s.rightModulus)
-    params.andE₁ params.andE₂.andE₁ hS hN
-    (by simp only [x,scalar_variable]; exact scaleGuards.andE₁)
-    (by simp only [x,scalar_variable]; exact hu)
-    (by simp only [x,scalar_variable]; exact srcF.andE₁)
-    (by simp only [x,scalar_variable]; exact srcG.andE₁)
-    params.andE₂.andE₂.andE₁ params.andE₂.andE₂.andE₂
-    (by simp only [x,scalar_variable]; exact scaleGuards.andE₂.andE₁)
-    (by simp only [x,scalar_variable]; exact place)
-    (by simp only [x,scalar_variable]; exact left.andE₁)
-    (by simp only [x,scalar_variable]; exact right.andE₁)
-    fs.andE₁.andE₁ fs.andE₂.andE₁ fs.andE₁.andE₂ fs.andE₂.andE₂
-    left.andE₂.andE₁ right.andE₂.andE₂.andE₁
+    (allowance s s.leftModulus) (allowance s s.rightModulus) p1 p2 hS hN
+    (by simp only [x, scalar_variable]
+        exact sg1)
+    (by simpa only [x, scalar_variable] using hu)
+    (by simp only [x, scalar_variable]
+        exact srcF.andE₁)
+    (by simp only [x, scalar_variable]
+        exact srcG.andE₁)
+    p3 p4
+    (by simp only [x, scalar_variable]
+        exact sg2)
+    (by simp only [x, scalar_variable]
+        exact place)
+    (by simpa only [x, scalar_variable] using l1)
+    (by simpa only [x, scalar_variable] using r1)
+    fs11 fs21 fs12 fs22 l2 r3
   have checked := weighted
-    (by
-      have paid := left.andE₂.andE₂.andE₂
-      simp only [x,scalar_variable] at paid ⊢
-      exact paid)
-    (by
-      have paid := right.andE₂.andE₂.andE₂
-      simp only [x,scalar_variable] at paid ⊢
-      exact paid)
-    (by simp only [x,scalar_variable]; exact scaleGuards.andE₂.andE₂.andE₁)
-  simp only [x,scalar_variable] at checked
+    (by simp only [x, scalar_variable] at l4 ⊢
+        exact l4)
+    (by simp only [x, scalar_variable] at r4 ⊢
+        exact r4)
+    (by simp only [x, scalar_variable]
+        exact sg3)
+  simp only [x, scalar_variable] at checked
   exact checked
 
 /-- Construct the original shared integer window from just the
@@ -215,11 +214,10 @@ theorem paired_integer_window (s : Inputs) (u c : PTm 1)
     let cg := cap s.rightModulus s.twist s.length
     let i := selectedIndex (commonGrid s) (scan s) f g s.exponent u c cf cg x
     Γ ⊢[PRAAx] integerWindow f g x s.geometry.scale s.exponent u c (rowCutoff (commonGrid s) i x) := by
-  have scaleGuards := pair_scale_guards s.leftModulus s.rightModulus s.twist s.length s.exponent s.geometry.scale scale
-  have ha : Γ ⊢[PRAAx] le one s.geometry.scale :=
-    le_trans (Common.one_le_succ (num 7)) (le_trans (le_add_left (num 8) s.exponent) scaleGuards.andE₁)
-  have rows := paired_projected_rows s srcF srcG ha scaleGuards.andE₂.andE₂.andE₂.andE₁
-    scaleGuards.andE₂.andE₂.andE₂.andE₂.andE₁
-  exact integer_window_from_rows s u c srcF srcG scale hu place rows.andE₁ rows.andE₂
+  ipra_rcases pair_scale_guards s.leftModulus s.rightModulus s.twist s.length s.exponent s.geometry.scale scale
+    as ⟨sg1, _, _, sg4, sg5, _, _⟩
+  have ha : Γ ⊢[PRAAx] le one s.geometry.scale := by ipra_le! with [sg1]
+  ipra_rcases paired_projected_rows s srcF srcG ha sg4 sg5 as ⟨r1, r2⟩
+  exact integer_window_from_rows s u c srcF srcG scale hu place r1 r2
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderPairedIntegerWindow
