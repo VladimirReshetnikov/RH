@@ -21,7 +21,7 @@ open CutTransferFinal (rh_of_high_stage_cut)
 open GaussianRationalMetric (bounded)
 open HighStageRootsCut (high_stage_cut_of_left)
 open OneSidedReportScaleTerms (reportJT reportLT)
-open OrdinaryInvolutionTowerContour (Chart chart at_high_stage)
+open OrdinaryInvolutionTowerContour (Chart chart at_high_stage_selected selected_at_high_stage)
 open PrincipalTaylorPrescribedAgreement (report_length_paid)
 open RHContourModelBound (meshFloor model excludes_five)
 open RHContourTowerContext (context)
@@ -55,12 +55,12 @@ theorem length_paid (N y L : PTm n) (length : Γ ⊢[PRAAx] le (lengthFloor N y)
 
 /-- Recover the precise high-stage cut, including the part to the
 right of two, from the two analytic inputs at this cutoff. -/
-theorem high_cut (re im g m : PTm 2) (N y L : PTm n) (k s z x F : PTm (n+1))
+theorem high_cut_selected (N y L : PTm n) (k F : PTm (n+1))
     (hN : Γ ⊢[PRAAx] le (num 100) N) (hy : Γ ⊢[PRAAx] le (num 100) y)
     (length : Γ ⊢[PRAAx] le (lengthFloor N y) L)
     (late : context Γ N y L ⊢[PRAAx] le (chart N y L k).r.split k)
     (mesh : context Γ N y L ⊢[PRAAx] le (minimumMesh (chart N y L k)) F)
-    (reports : context Γ N y L ⊢[PRAAx] (chart N y L k).r.reports re im g m s z x)
+    (ok : context Γ N y L ⊢[PRAAx] (chart N y L k).r.selected)
     (upper : context Γ N y L ⊢[PRAAx] small (chart N y L k) F) :
     HighStageCut Γ N y one (reportSplitStage one (reportJT one y) L) (num 15)
       (gapDenominator (reportLT N)) := by
@@ -69,7 +69,19 @@ theorem high_cut (re im g m : PTm 2) (N y L : PTm n) (k s z x F : PTm (n+1))
   have gap : Γ ⊢[PRAAx] le ((num 16*reportLT N)*num 15) (gapDenominator (reportLT N)) := by
     ipra_le! with [gap_small _ hT,hT] using [gapDenominator]
   exact high_stage_cut_of_left N y one L _ _ hN (le_refl one) hL (gap_denominator_positive _) gap
-    ((large _ F (at_high_stage re im g m N y L k s z x hN hy length late reports) mesh).impE upper)
+    ((large _ F (at_high_stage_selected N y L k hN hy length late ok) mesh).impE upper)
+
+theorem high_cut (re im g m : PTm 2) (N y L : PTm n) (k s z x F : PTm (n+1))
+    (hN : Γ ⊢[PRAAx] le (num 100) N) (hy : Γ ⊢[PRAAx] le (num 100) y)
+    (length : Γ ⊢[PRAAx] le (lengthFloor N y) L)
+    (late : context Γ N y L ⊢[PRAAx] le (chart N y L k).r.split k)
+    (mesh : context Γ N y L ⊢[PRAAx] le (minimumMesh (chart N y L k)) F)
+    (reports : context Γ N y L ⊢[PRAAx] (chart N y L k).r.reports re im g m s z x)
+    (upper : context Γ N y L ⊢[PRAAx] small (chart N y L k) F) :
+    HighStageCut Γ N y one (reportSplitStage one (reportJT one y) L) (num 15)
+      (gapDenominator (reportLT N)) :=
+  high_cut_selected N y L k F hN hy length late mesh
+    (selected_at_high_stage re im g m N y L k s z x hN reports) upper
 
 /-- Stage and mesh choices can be made independently at the two cutoffs.
 The principal length is chosen before introducing the root index. -/
@@ -89,6 +101,26 @@ def schedule (y lengthExtra : PTm 1) (splitExtra meshExtra : PTm 2) : Schedule y
   let F := minimumMesh (chart cutoff y L k)+meshExtra
   ⟨L,k,F,le_add_right _ _,le_add_right _ _,le_add_right _ _⟩
 
+/-- A candidate that passed the actual net test and a bound on
+the corresponding determinant model suffice at each cutoff. -/
+structure SelectedInputs (y : PTm 1) extends Schedule y where
+  selected : context unitContext cutoff y L ⊢[PRAAx] (chart cutoff y L k).r.selected
+  upper : context unitContext cutoff y L ⊢[PRAAx] small (chart cutoff y L k) F
+
+private theorem cutoff_cut (y : PTm 1) (a : SelectedInputs y) (hy : unitContext ⊢[PRAAx] le (num 100) y) :
+    HighStageCut unitContext cutoff y one (reportSplitStage one (reportJT one y) a.L) (num 15)
+      (gapDenominator (reportLT cutoff)) :=
+  high_cut_selected cutoff y a.L a.k a.F (le_add_left _ _) hy
+    a.length a.late a.mesh a.selected a.upper
+
+/-- The two-cutoff reduction. It does not supply the selected prime
+or prove the upper bound on the rectangular sum of the model. -/
+theorem rh_of_selected_and_contours (a : SelectedInputs cutoff) (b : SelectedInputs (two*cutoff)) :
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH := by
+  have hn : unitContext ⊢[PRAAx] le (num 100) cutoff := le_add_left (num 100) (var 0)
+  exact rh_of_high_stage_cut a.L b.L (length_paid _ _ _ a.length) (length_paid _ _ _ b.length)
+    (cutoff_cut _ a hn) (cutoff_cut _ b (le_trans hn cutoff_le_double))
+
 /-- The two remaining analytic derivations at a chosen schedule. -/
 structure Inputs (y : PTm 1) extends Schedule y where
   re : PTm 2
@@ -101,20 +133,16 @@ structure Inputs (y : PTm 1) extends Schedule y where
   reports : context unitContext cutoff y L ⊢[PRAAx] (chart cutoff y L k).r.reports re im g m s z x
   upper : context unitContext cutoff y L ⊢[PRAAx] small (chart cutoff y L k) F
 
-private theorem cutoff_cut (y : PTm 1) (a : Inputs y) (hy : unitContext ⊢[PRAAx] le (num 100) y) :
-    HighStageCut unitContext cutoff y one (reportSplitStage one (reportJT one y) a.L) (num 15)
-      (gapDenominator (reportLT cutoff)) :=
-  high_cut a.re a.im a.g a.m cutoff y a.L a.k a.s a.z a.x a.F (le_add_left _ _) hy
-    a.length a.late a.mesh a.reports a.upper
+def Inputs.toSelectedInputs {y : PTm 1} (a : Inputs y) : SelectedInputs y :=
+  ⟨a.toSchedule,selected_at_high_stage a.re a.im a.g a.m cutoff y a.L a.k a.s a.z a.x
+    (le_add_left _ _) a.reports,a.upper⟩
 
-/-- The two-cutoff reduction. It does not supply the primitive reports
-or prove the upper bound on the rectangular sum of the model. -/
 theorem rh_of_reports_and_contours (a : Inputs cutoff) (b : Inputs (two*cutoff)) :
-    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH := by
-  have hn : unitContext ⊢[PRAAx] le (num 100) cutoff := le_add_left (num 100) (var 0)
-  exact rh_of_high_stage_cut a.L b.L (length_paid _ _ _ a.length) (length_paid _ _ _ b.length)
-    (cutoff_cut _ a hn) (cutoff_cut _ b (le_trans hn cutoff_le_double))
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH :=
+  rh_of_selected_and_contours a.toSelectedInputs b.toSelectedInputs
 
+#print axioms high_cut_selected
+#print axioms rh_of_selected_and_contours
 #print axioms large
 #print axioms high_cut
 #print axioms rh_of_reports_and_contours

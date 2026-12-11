@@ -102,14 +102,10 @@ def facts : Fm PTm n :=
     le one c.S ⋏ lt c.X c.S ⋏ le (c.S*(c.J+num 4)) c.U ⋏ le c.U (c.S*(c.J+num 5)) ⋏
     offSides c.J c.S c.X c.U c.Ru ⋏ offSides c.J c.S c.X c.U c.Rt ⋏ c.counts
 
-/-- All the side and count hypotheses of the pole contradiction.
-The report premise ranges over every augmented ordinal. -/
-theorem assemble (re im g m : PTm 2) (s z x : PTm n)
-    (hT : Γ ⊢[PRAAx] le one c.T) (hL : Γ ⊢[PRAAx] le (num 8) c.L)
-    (late : Γ ⊢[PRAAx] le c.r.split c.k)
-    (rows : Γ ⊢[PRAAx] c.r.reports re im g m s z x)
-    (pos : Γ ⊢[PRAAx] le one (crossingCount c.J c.S c.X c.U (principalRoots towerLevel c.J c.L))) :
-    Γ ⊢[PRAAx] c.facts := by
+theorem select (re im g m : PTm 2) (s z x : PTm n)
+    (hT : Γ ⊢[PRAAx] le one c.T)
+    (rows : Γ ⊢[PRAAx] c.r.reports re im g m s z x) :
+    Γ ⊢[PRAAx] c.r.selected := by
   have len : Γ ⊢[PRAAx] le one c.r.L :=
     Common.one_le_mul _ _ Common.one_le_two (Common.one_le_mul _ _ Common.one_le_two hT)
   have hk : Γ ⊢[PRAAx] le two c.r.k := by
@@ -117,7 +113,20 @@ theorem assemble (re im g m : PTm 2) (s z x : PTm n)
     ipra_le! with [len]
   have hW : Γ ⊢[PRAAx] le (width modulus c.r.k c.r.h) c.r.W := le_add_left _ _
   have height : Γ ⊢[PRAAx] le (c.J+num 5) (c.J+num 8) := by ipra_le!
-  have ok := c.r.select re im g m s z x hk hW len height rows
+  exact c.r.select re im g m s z x hk hW len height rows
+
+/-- All the side and count hypotheses of the pole contradiction
+from the actual output of the selector. -/
+theorem assemble_selected
+    (hT : Γ ⊢[PRAAx] le one c.T) (hL : Γ ⊢[PRAAx] le (num 8) c.L)
+    (late : Γ ⊢[PRAAx] le c.r.split c.k)
+    (ok : Γ ⊢[PRAAx] c.r.selected)
+    (pos : Γ ⊢[PRAAx] le one (crossingCount c.J c.S c.X c.U (principalRoots towerLevel c.J c.L))) :
+    Γ ⊢[PRAAx] c.facts := by
+  have len : Γ ⊢[PRAAx] le one c.r.L :=
+    Common.one_le_mul _ _ Common.one_le_two (Common.one_le_mul _ _ Common.one_le_two hT)
+  have hW : Γ ⊢[PRAAx] le (width modulus c.r.k c.r.h) c.r.W := le_add_left _ _
+  have height : Γ ⊢[PRAAx] le (c.J+num 5) (c.J+num 8) := by ipra_le!
   ipra_rcases determinant_guards c.d c.r.data ok.andE₂.andE₁ as ⟨src,first,second⟩
   ipra_rcases geometry c.J c.T c.R hT as ⟨hS,hX,low,high,_,inside⟩
   have wide : Γ ⊢[PRAAx] le (c.J+num 5) (c.J+num 12) := by ipra_le!
@@ -137,31 +146,60 @@ theorem assemble (re im g m : PTm 2) (s z x : PTm n)
   exact .andI ok (.andI src (.andI first (.andI second (.andI hS (.andI hX
     (.andI low (.andI high (.andI offU (.andI offT both)))))))))
 
+/-- All the side and count hypotheses of the pole contradiction.
+The report premise ranges over every augmented ordinal. -/
+theorem assemble (re im g m : PTm 2) (s z x : PTm n)
+    (hT : Γ ⊢[PRAAx] le one c.T) (hL : Γ ⊢[PRAAx] le (num 8) c.L)
+    (late : Γ ⊢[PRAAx] le c.r.split c.k)
+    (rows : Γ ⊢[PRAAx] c.r.reports re im g m s z x)
+    (pos : Γ ⊢[PRAAx] le one (crossingCount c.J c.S c.X c.U (principalRoots towerLevel c.J c.L))) :
+    Γ ⊢[PRAAx] c.facts :=
+  c.assemble_selected hT hL late (c.select re im g m s z x hT rows) pos
+
 end Chart
 
 def chart (N y L : PTm n) (k : PTm (n+1)) : Chart (n+1) :=
   ⟨Syn.shift (reportJT one y),num 16*Syn.shift (reportLT N),Syn.shift L,k⟩
 
+theorem chart_length (N y L : PTm n) (k : PTm (n+1)) (hN : Γ ⊢[PRAAx] le (num 100) N) :
+    context Γ N y L ⊢[PRAAx] le one (chart N y L k).T :=
+  Common.one_le_mul _ _ (by ipra_pos)
+    (Order.shift_one_le (le_trans (by ipra_pos) (report_length_paid N hN))).wk.wk.wk.wk.wk.wk.wk
+
+theorem selected_at_high_stage (re im g m : PTm 2) (N y L : PTm n) (k s z x : PTm (n+1))
+    (hN : Γ ⊢[PRAAx] le (num 100) N)
+    (rows : context Γ N y L ⊢[PRAAx] (chart N y L k).r.reports re im g m s z x) :
+    context Γ N y L ⊢[PRAAx] (chart N y L k).r.selected :=
+  (chart N y L k).select re im g m s z x (chart_length _ _ _ k hN) rows
+
 /-- The original level-one high-stage root implies unequal counts for
 the exact determinant lists, without identifying roots across levels. -/
+theorem at_high_stage_selected (N y L : PTm n) (k : PTm (n+1))
+    (hN : Γ ⊢[PRAAx] le (num 100) N) (hy : Γ ⊢[PRAAx] le (num 100) y)
+    (hL : Γ ⊢[PRAAx] le (minimumLength (reportJT one y) (num 16*reportLT N)) L)
+    (late : context Γ N y L ⊢[PRAAx] le (chart N y L k).r.split k)
+    (ok : context Γ N y L ⊢[PRAAx] (chart N y L k).r.selected) :
+    context Γ N y L ⊢[PRAAx] (chart N y L k).facts := by
+  let c := chart N y L k
+  let Δ := context Γ N y L
+  have hT := chart_length N y L k hN
+  have h8 : Γ ⊢[PRAAx] le (num 8) L := le_trans (le_trans (le_add_left _ _) (le_add_right _ _)) hL
+  have large : Δ ⊢[PRAAx] le (num 8) c.L :=
+    (HighStageRootsCut.shifted_length L h8).wk.wk.wk.wk.wk.wk.wk
+  ipra_rcases geometry c.J c.T c.R hT as ⟨_,_,low,_,left,_⟩
+  exact c.assemble_selected hT large late ok
+    (count_in_context N y L c.S c.X c.U hN hy hL left low)
+
 theorem at_high_stage (re im g m : PTm 2) (N y L : PTm n) (k s z x : PTm (n+1))
     (hN : Γ ⊢[PRAAx] le (num 100) N) (hy : Γ ⊢[PRAAx] le (num 100) y)
     (hL : Γ ⊢[PRAAx] le (minimumLength (reportJT one y) (num 16*reportLT N)) L)
     (late : context Γ N y L ⊢[PRAAx] le (chart N y L k).r.split k)
     (rows : context Γ N y L ⊢[PRAAx] (chart N y L k).r.reports re im g m s z x) :
-    context Γ N y L ⊢[PRAAx] (chart N y L k).facts := by
-  let c := chart N y L k
-  let Δ := context Γ N y L
-  have hT : Δ ⊢[PRAAx] le one c.T :=
-    Common.one_le_mul _ _ (by ipra_pos)
-      (Order.shift_one_le (le_trans (by ipra_pos) (report_length_paid N hN))).wk.wk.wk.wk.wk.wk.wk
-  have h8 : Γ ⊢[PRAAx] le (num 8) L := le_trans (le_trans (le_add_left _ _) (le_add_right _ _)) hL
-  have large : Δ ⊢[PRAAx] le (num 8) c.L :=
-    (HighStageRootsCut.shifted_length L h8).wk.wk.wk.wk.wk.wk.wk
-  ipra_rcases geometry c.J c.T c.R hT as ⟨_,_,low,_,left,_⟩
-  exact c.assemble re im g m s z x hT large late rows
-    (count_in_context N y L c.S c.X c.U hN hy hL left low)
+    context Γ N y L ⊢[PRAAx] (chart N y L k).facts :=
+  at_high_stage_selected N y L k hN hy hL late (selected_at_high_stage re im g m N y L k s z x hN rows)
 
+#print axioms Chart.assemble_selected
+#print axioms at_high_stage_selected
 #print axioms geometry
 #print axioms Chart.assemble
 #print axioms at_high_stage

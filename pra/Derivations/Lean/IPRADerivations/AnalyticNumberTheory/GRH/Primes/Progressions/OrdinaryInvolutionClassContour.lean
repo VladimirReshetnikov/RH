@@ -94,7 +94,44 @@ def report (J T : PTm n) : Report n :=
 
 /-- The exact marked cut used by the ordinary contour pole test.
 The same selected prime works for every first list and every funded
-later twisted split. Selection still uses the full primitive reports. -/
+later twisted split. -/
+theorem at_marked_cut_selected (N y : PTm n) (Ru extra : PTm (n+1))
+    (hN : Γ ⊢[PRAAx] le (num 100) N) :
+    let J := anchorJ y one
+    let r := report J (Syn.shift (reportLT N))
+    let Rt := twistedRoots modulus r.prime J (r.split+extra)
+    let S := markedS N y one Ru Rt
+    let X := markedL N y one Ru Rt
+    let U := markedU N y one Ru Rt
+    (rootContext Γ N y one ⊢[PRAAx] r.selected) →
+    (rootContext Γ N y one ⊢[PRAAx] r.selected ⋏ source modulus r.prime ⋏
+      dvd (num 18480) modulus ⋏ dvd modulus (two*(r.prime+one)) ⋏
+      le one S ⋏ le X (two*S) ⋏ le U (S*r.H) ⋏ strictInterior J S X U (theRoot N y one) ⋏
+      (crossingCount J S X U Rt ≐ zero) ⋏ offSides J S X U Rt) := by
+  intro J r Rt S X U ok
+  let Δ := rootContext Γ N y one
+  let T := Syn.shift (reportLT N)
+  have hT : Δ ⊢[PRAAx] le one T := of_outer N y one (Order.shift_one_le
+    (le_trans (Common.one_le_succ (num 7)) (report_length_paid N hN)))
+  have hL : Δ ⊢[PRAAx] le one r.L := Common.one_le_mul _ _ Common.one_le_two hT
+  have hW : Δ ⊢[PRAAx] le (width modulus r.k r.h) r.W := le_add_left _ _
+  ipra_rcases determinant_guards r.prime r.data ok.andE₂.andE₁ as ⟨src,first,second⟩
+  have hMesh : Δ ⊢[PRAAx] le two (meshS N y one) :=
+    of_outer N y one (by
+      simpa only [Syn.shift,two,one,PTm.subst_succ,PTm.subst_zero,RHRootGuardExclusion.rectS] using
+        Order.shift_le (mesh_two _ _ (rect_geometry N y one hN (le_refl one)).andE₁))
+  ipra_rcases cut_rectangle N y one hN (le_refl one) as ⟨hS₀,hU₀,inside⟩
+  ipra_rcases marked_rectangle J (cutS N y one) (cutL N y one) (cutU N y one) (succ J)
+    (theRoot N y one) (append Ru Rt) hS₀ (cut_left_positive N y one hN (le_refl one)) hU₀ inside as
+    ⟨hS,hX,hU,strict⟩
+  have empty := selected_empty r (r.split+extra) S X U hW hL (by
+    change Δ ⊢[PRAAx] le (succ (succ J)) (J+num 12)
+    ipra_le!) ok (le_add_right _ _) hS (doubled_cut J T _ (append Ru Rt) hMesh) hU
+  exact .andI ok (.andI src (.andI first (.andI second
+    (.andI hS (.andI hX (.andI hU (.andI strict empty)))))))
+
+/-- A sufficient way of obtaining the selected candidate is to
+establish all the primitive character reports. -/
 theorem at_marked_cut (re im g m : PTm 2) (N y : PTm n) (Ru s z x extra : PTm (n+1))
     (hN : Γ ⊢[PRAAx] le (num 100) N) :
     let J := anchorJ y one
@@ -121,21 +158,9 @@ theorem at_marked_cut (re im g m : PTm 2) (N y : PTm n) (Ru s z x extra : PTm (n
   have ok := r.select re im g m s z x hk hW hL (by
     change Δ ⊢[PRAAx] le (succ (succ J)) (J+num 8)
     ipra_le!) rows
-  ipra_rcases determinant_guards r.prime r.data ok.andE₂.andE₁ as ⟨src,first,second⟩
-  have hMesh : Δ ⊢[PRAAx] le two (meshS N y one) :=
-    of_outer N y one (by
-      simpa only [Syn.shift,two,one,PTm.subst_succ,PTm.subst_zero,RHRootGuardExclusion.rectS] using
-        Order.shift_le (mesh_two _ _ (rect_geometry N y one hN (le_refl one)).andE₁))
-  ipra_rcases cut_rectangle N y one hN (le_refl one) as ⟨hS₀,hU₀,inside⟩
-  ipra_rcases marked_rectangle J (cutS N y one) (cutL N y one) (cutU N y one) (succ J)
-    (theRoot N y one) (append Ru Rt) hS₀ (cut_left_positive N y one hN (le_refl one)) hU₀ inside as
-    ⟨hS,hX,hU,strict⟩
-  have empty := selected_empty r (r.split+extra) S X U hW hL (by
-    change Δ ⊢[PRAAx] le (succ (succ J)) (J+num 12)
-    ipra_le!) ok (le_add_right _ _) hS (doubled_cut J T _ (append Ru Rt) hMesh) hU
-  exact .andI ok (.andI src (.andI first (.andI second
-    (.andI hS (.andI hX (.andI hU (.andI strict empty)))))))
+  exact at_marked_cut_selected N y Ru extra hN ok
 
+#print axioms at_marked_cut_selected
 #print axioms selected_empty
 #print axioms doubled_cut
 #print axioms at_marked_cut
