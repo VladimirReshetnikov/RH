@@ -1,3 +1,4 @@
+import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.GaussianCyclicExponentialRoots
 import IPRADerivations.Analysis.Trigonometry.Arctangent.DivisionAngles.GaussianArctangentDivisionAngles
 
@@ -52,7 +53,7 @@ private theorem doubled_represents (p x : PTm n) :
   exact represents_congr (add_sample quarterF quarterF x x p).eqSymm
     (GaussianRootAlgebra.equal_trans (scale_add _ _) (same_scale (by ipra_ring))) (.eqRefl _) h
 
-private theorem full_turn_represents (p x : PTm n) :
+theorem full_turn_represents (p x : PTm n) :
     Γ ⊢[PRAAx] represents (ap2 fullTurnF p (fullTurnData x))
       (scale (num 4*quarterNumerator (exponent two (exponent two p))) imaginaryCode)
       (quarterDenominator (exponent two (exponent two p))) := by
