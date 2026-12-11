@@ -48,7 +48,7 @@ def reciprocalPrefix (t c d x : PTm n) : PTm n :=
   let J := modes a c d
   bilateral body (reciprocalHead t c d) (scheduledData (accuracy a c d) J c d x)
 
-private theorem modes_cover_units (t c d : PTm n) :
+theorem modes_cover_units (t c d : PTm n) :
     Γ ⊢[PRAAx] le (unit t) (modes t c d) := by
   let H := collar t c d
   let N := head t d
