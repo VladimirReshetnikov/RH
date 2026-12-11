@@ -30,11 +30,14 @@ theorem prime_bound_positive (q k h : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] le one (primeBound q k h) := by
   ipra_pos with [hq] using [primeBound, width]
 
-theorem time_cutoff_square (q k h : PTm n) (hk : Γ ⊢[PRAAx] le one k) :
-    Γ ⊢[PRAAx] timeCutoff q k h*timeCutoff q k h ≐ q*primeBound q k h := by
+theorem time_cutoff_square_at_width (q k W : PTm n) (hk : Γ ⊢[PRAAx] le one k) :
+    Γ ⊢[PRAAx] pw (q*W) k*pw (q*W) k ≐ q*(pw q (pred (two*k))*pw W (two*k)) := by
   have index := Common.pos_of_one_le (Common.one_le_two_mul k hk)
-  unfold timeCutoff timeRoot primeBound
   ipra_pow_eq with [index]
+
+theorem time_cutoff_square (q k h : PTm n) (hk : Γ ⊢[PRAAx] le one k) :
+    Γ ⊢[PRAAx] timeCutoff q k h*timeCutoff q k h ≐ q*primeBound q k h :=
+  time_cutoff_square_at_width q k (width q k h) hk
 
 theorem prime_bound_in_family (q k h : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hk : Γ ⊢[PRAAx] le one k) :
     Γ ⊢[PRAAx] le (primeBound q k h) (timeCutoff q k h*timeCutoff q k h) :=
@@ -45,26 +48,34 @@ theorem moment_cost_read (k : PTm n) :
   unfold meanConst
   ipra_pow_eq
 
+/-- Convert the detector moment into a marked-count bound for any positive
+width. The same arithmetic applies on successive dyadic windows. -/
+theorem paid_marked_at_width (q k W Z : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+    (hk : Γ ⊢[PRAAx] le one k) (hW : Γ ⊢[PRAAx] le one W)
+    (charged : Γ ⊢[PRAAx] le ((q*W)*(q*W)*Z)
+      (two*q*meanConst k*(pw (q*W) k*pw (q*W) k)*(q*W))) :
+    Γ ⊢[PRAAx] le (W*Z) (two*q*meanConst k*(pw q (pred (two*k))*pw W (two*k))) := by
+  let D := pw q (pred (two*k))*pw W (two*k)
+  let C := meanConst k
+  let factor := q*q*W
+  have hf : Γ ⊢[PRAAx] le one factor := by ipra_pos with [hq, hW] using [factor]
+  have lhs : Γ ⊢[PRAAx] (q*W)*(q*W)*Z ≐ factor*(W*Z) := by
+    unfold factor
+    ipra_ring
+  have rhs : Γ ⊢[PRAAx] two*q*C*(pw (q*W) k*pw (q*W) k)*(q*W) ≐ factor*(two*q*C*D) := by
+    have square := time_cutoff_square_at_width (Γ := Γ) q k W hk
+    unfold factor C D
+    ipra_lc 2*𝔞 q*𝔞 q*𝔞 (meanConst k)*𝔞 W*natEq square
+  exact Common.mul_cancel_le hf (le_congr lhs rhs charged)
+
 /-- The computed rational score threshold pays the scheduled count
 with a factor of two. The published choice margin has room for three. -/
 theorem paid_marked_at_schedule (q k h Z : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (hk : Γ ⊢[PRAAx] le one k)
     (charged : Γ ⊢[PRAAx] le (detectorBound q k h*Z)
       (two*q*meanConst k*(timeCutoff q k h*timeCutoff q k h)*timeRoot q k h)) :
-    Γ ⊢[PRAAx] le (width q k h*Z) (two*q*meanConst k*primeBound q k h) := by
-  let W := width q k h
-  let D := primeBound q k h
-  let C := meanConst k
-  let factor := q*q*W
-  have hf : Γ ⊢[PRAAx] le one factor := by ipra_pos with [hq] using [factor, W, width]
-  have lhs : Γ ⊢[PRAAx] detectorBound q k h*Z ≐ factor*(W*Z) := by
-    unfold detectorBound factor W
-    ipra_ring
-  have rhs : Γ ⊢[PRAAx] two*q*C*(timeCutoff q k h*timeCutoff q k h)*timeRoot q k h ≐ factor*(two*q*C*D) := by
-    have square := time_cutoff_square q k h hk
-    unfold timeRoot factor W D C
-    ipra_lc 2*𝔞 q*𝔞 q*𝔞 (meanConst k)*𝔞 (width q k h)*natEq square
-  exact Common.mul_cancel_le hf (le_congr lhs rhs charged)
+    Γ ⊢[PRAAx] le (width q k h*Z) (two*q*meanConst k*primeBound q k h) :=
+  paid_marked_at_width q k (width q k h) Z hq hk (by ipra_pos using [width]) charged
 
 theorem schedule_gap_of_scores (q k h P Z : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (hk : Γ ⊢[PRAAx] le one k)
@@ -77,6 +88,7 @@ theorem schedule_gap_of_scores (q k h P Z : PTm n) (hq : Γ ⊢[PRAAx] le one q)
   exact le_trans paid (by ipra_le!)
 
 #print axioms time_cutoff_square
+#print axioms paid_marked_at_width
 #print axioms paid_marked_at_schedule
 #print axioms schedule_gap_of_scores
 
