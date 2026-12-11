@@ -2,7 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaPanelVariat
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaRightGaussianBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaTruncationGrid
 
-/-! The actual finite parity-one Gaussian tails on the compact reciprocal
+/-! The actual finite Gaussian tails on the compact reciprocal
 time interval have an inverse-tenth cutoff bound. -/
 
 set_option autoImplicit false
@@ -24,16 +24,17 @@ open TwistThetaOriginalCoefficients (originalBody originalData subst_originalDat
 open TwistThetaAmplitudes (unitAmplitudes amplitude_at subst_unitAmplitudes)
 open TwistThetaOriginalTruncation (character_unit thetaSum)
 open TwistThetaPanelVariation (prime_sample_at)
-open TwistThetaRightGaussianBounds (parity_one_inverse_eleventh)
+open TwistThetaRightGaussianBounds (inverse_eleventh)
 open TwistThetaTruncationGrid (coefficientCutoff)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem row_bound (f : PTm 2) (i N d U V M p x z : PTm n)
+private theorem row_bound (f : PTm 2) (i N d U V M k p x z : PTm n)
     (hN : Γ ⊢[PRAAx] le two N) (hU : Γ ⊢[PRAAx] le one U) (hV : Γ ⊢[PRAAx] le one V)
     (hM : Γ ⊢[PRAAx] le V (M*U)) (hi : Γ ⊢[PRAAx] le N (succ i))
+    (hk : Γ ⊢[PRAAx] le k one)
     (amp : Γ ⊢[PRAAx] bounded (inst2 f i x) one one) :
-    Γ ⊢[PRAAx] bounded (inst2 (primeThetaBody (originalBody f)) i (pairT d (originalData U V one p x z)))
+    Γ ⊢[PRAAx] bounded (inst2 (primeThetaBody (originalBody f)) i (pairT d (originalData U V k p x z)))
       (fact (num 6)*pw M (num 11)) (pw N (num 9)*(succ i*succ i)) := by
   let a := succ i
   let T := a*U
@@ -58,40 +59,41 @@ private theorem row_bound (f : PTm 2) (i N d U V M p x z : PTm n)
     have into : Γ ⊢[PRAAx] le ((C*pw V (num 11))*D) ((C*pw M (num 11))*(D*pw U (num 11))) :=
       le_congr (by ipra_ring) (by ipra_pow_eq) (mul_le_mul_right (C*D) time)
     exact le_trans into (mul_le_mul_left (C*pw M (num 11)) arranged)
-  have sample := parity_one_inverse_eleventh T V z p hT hV
+  have sample := inverse_eleventh T V k z p hT hV hk
   have weight := bounded_radius_mono _ _ _ _ _ hE hD comparison sample
   have coeff := bound_congr (.eqRefl _) (one_mul one) (.eqRefl _)
     (bounded_product_one_right (le_refl one) (character_unit d a) amp)
   have product := GaussianRationalReciprocal.bounded_product_one_left hD coeff weight
-  exact bound_congr (prime_sample_at f i d U V one p x z).eqSymm (one_mul _) (.eqRefl _) product
+  exact bound_congr (prime_sample_at f i d U V k p x z).eqSymm (one_mul _) (.eqRefl _) product
 
 set_option maxHeartbeats 550000 in
 /-- At time at least 1/M, every appended finite tail of the actual
-parity-one theta sum has error at most 6! M^11 / N^10. -/
-theorem cutoff_distance (f : PTm 2) (N L d U V M p x z : PTm n)
+parity-weighted theta sum has error at most 6! M^11 / N^10. -/
+theorem cutoff_distance_at_parity (f : PTm 2) (N L d U V M k p x z : PTm n)
     (hN : Γ ⊢[PRAAx] le two N) (hU : Γ ⊢[PRAAx] le one U) (hV : Γ ⊢[PRAAx] le one V)
-    (hM : Γ ⊢[PRAAx] le V (M*U)) (amp : Γ ⊢[PRAAx] unitAmplitudes f (N+L) x) :
-    Γ ⊢[PRAAx] distanceBounded (thetaSum f (N+L) d U V one p x z) (thetaSum f N d U V one p x z)
+    (hM : Γ ⊢[PRAAx] le V (M*U)) (hk : Γ ⊢[PRAAx] le k one)
+    (amp : Γ ⊢[PRAAx] unitAmplitudes f (N+L) x) :
+    Γ ⊢[PRAAx] distanceBounded (thetaSum f (N+L) d U V k p x z) (thetaSum f N d U V k p x z)
       (fact (num 6)*pw M (num 11)) (pw N (num 10)) := by
   let g := primeThetaBody (originalBody f)
-  let y := pairT d (originalData U V one p x z)
+  let y := pairT d (originalData U V k p x z)
   let D := pw N (num 9)
   let C := fact (num 6)*pw M (num 11)
   have hN₁ := le_trans Common.one_le_two hN
   have hD := pw_one_le hN₁ (num 9)
   have rows : Γ ⊢[PRAAx] scaledRowsBoundedOn (offB g) N L C D (pairT N y) := by
     unfold scaledRowsBoundedOn
-    ipra_enter [hi] with [hN, hU, hV, hM, amp]
+    ipra_enter [hi] with [hN, hU, hV, hM, hk, amp]
       using [C, D, y, subst_originalData, subst_unitAmplitudes, fact, pw, subst_ap1, subst_ap2, PTm.subst_num]
     ipra_scope i sh Δ
     let j := sh N+i
     have live : Δ ⊢[PRAAx] lt j (sh N+sh L) :=
       le_congr (add_succ (sh N) i) (.eqRefl _) (add_le_add_left (sh N) hi)
     have inside : Δ ⊢[PRAAx] le (sh N) (succ j) := le_trans (le_add_right (sh N) i) (le_succ_self j)
-    have row := row_bound f j (sh N) (sh d) (sh U) (sh V) (sh M) (sh p) (sh x) (sh z)
-      hN hU hV hM inside (amplitude_at f (sh N+sh L) (sh x) j amp live)
+    have row := row_bound f j (sh N) (sh d) (sh U) (sh V) (sh M) (sh k) (sh p) (sh x) (sh z)
+      hN hU hV hM inside hk (amplitude_at f (sh N+sh L) (sh x) j amp live)
     have read := inst2_offB_pair (Γ := Δ) g i (sh N)
-      (pairT (sh d) (originalData (sh U) (sh V) one (sh p) (sh x) (sh z)))
+      (pairT (sh d) (originalData (sh U) (sh V) (sh k) (sh p) (sh x) (sh z)))
     exact bound_congr read.eqSymm (.eqRefl _) (.eqRefl _) row
   have tail := scaled_tail_bound_on (offB g) N L C D (pairT N y) hN₁ hD rows
   have split := GaussianRationalMatrixFiniteSums.sum_split (Γ := Γ) g N L y
@@ -103,12 +105,13 @@ theorem cutoff_distance (f : PTm 2) (N L d U V M p x z : PTm n)
 set_option maxHeartbeats 550000 in
 /-- On the original compact reciprocal window the conductor guard and
 literal coefficient cutoff fund a uniform tail of 1/T^8. -/
-theorem cutoff_on_compact_window (f : PTm 2) (N L d U V P T p x z : PTm n)
+theorem cutoff_on_compact_window_at_parity (f : PTm 2) (N L d U V P T k p x z : PTm n)
     (ht : Γ ⊢[PRAAx] le one T) (hU : Γ ⊢[PRAAx] le one U) (hV : Γ ⊢[PRAAx] le one V)
     (conductor : Γ ⊢[PRAAx] le P (T*T))
     (start : Γ ⊢[PRAAx] le V ((num 16*P)*U))
-    (cut : Γ ⊢[PRAAx] le (coefficientCutoff T) N) (amp : Γ ⊢[PRAAx] unitAmplitudes f (N+L) x) :
-    Γ ⊢[PRAAx] distanceBounded (thetaSum f (N+L) d U V one p x z) (thetaSum f N d U V one p x z)
+    (cut : Γ ⊢[PRAAx] le (coefficientCutoff T) N) (hk : Γ ⊢[PRAAx] le k one)
+    (amp : Γ ⊢[PRAAx] unitAmplitudes f (N+L) x) :
+    Γ ⊢[PRAAx] distanceBounded (thetaSum f (N+L) d U V k p x z) (thetaSum f N d U V k p x z)
       one (pw T (num 8)) := by
   let M := num 16*P
   let C := fact (num 6)*pw M (num 11)
@@ -118,7 +121,7 @@ theorem cutoff_on_compact_window (f : PTm 2) (N L d U V P T p x z : PTm n)
       ipra_le! with [ht] using [coefficientCutoff]
     exact le_trans floor cut
   have hDen := pw_one_le (le_trans Common.one_le_two hN) (num 10)
-  have bound := cutoff_distance f N L d U V M p x z hN hU hV start amp
+  have bound := cutoff_distance_at_parity f N L d U V M k p x z hN hU hV start hk amp
   have freq : Γ ⊢[PRAAx] le M (num 16*(T*T)) := mul_le_mul_left _ conductor
   have expense : Γ ⊢[PRAAx] le (C*pw T (num 8)) ((fact (num 6)*pw (num 16) (num 11))*pw T (num 30)) := by
     have read : Γ ⊢[PRAAx] (fact (num 6)*pw (num 16*(T*T)) (num 11))*pw T (num 8) ≐
@@ -152,6 +155,24 @@ theorem cutoff_on_compact_window (f : PTm 2) (N L d U V P T p x z : PTm n)
   exact distance_radius_mono _ _ _ _ _ _ hDen (pw_one_le ht (num 8))
     (le_congr (.eqRefl _) (one_mul _).eqSymm enough) bound
 
+theorem cutoff_distance (f : PTm 2) (N L d U V M p x z : PTm n)
+    (hN : Γ ⊢[PRAAx] le two N) (hU : Γ ⊢[PRAAx] le one U) (hV : Γ ⊢[PRAAx] le one V)
+    (hM : Γ ⊢[PRAAx] le V (M*U)) (amp : Γ ⊢[PRAAx] unitAmplitudes f (N+L) x) :
+    Γ ⊢[PRAAx] distanceBounded (thetaSum f (N+L) d U V one p x z) (thetaSum f N d U V one p x z)
+      (fact (num 6)*pw M (num 11)) (pw N (num 10)) :=
+  cutoff_distance_at_parity f N L d U V M one p x z hN hU hV hM (le_refl _) amp
+
+theorem cutoff_on_compact_window (f : PTm 2) (N L d U V P T p x z : PTm n)
+    (ht : Γ ⊢[PRAAx] le one T) (hU : Γ ⊢[PRAAx] le one U) (hV : Γ ⊢[PRAAx] le one V)
+    (conductor : Γ ⊢[PRAAx] le P (T*T))
+    (start : Γ ⊢[PRAAx] le V ((num 16*P)*U))
+    (cut : Γ ⊢[PRAAx] le (coefficientCutoff T) N) (amp : Γ ⊢[PRAAx] unitAmplitudes f (N+L) x) :
+    Γ ⊢[PRAAx] distanceBounded (thetaSum f (N+L) d U V one p x z) (thetaSum f N d U V one p x z)
+      one (pw T (num 8)) :=
+  cutoff_on_compact_window_at_parity f N L d U V P T one p x z ht hU hV conductor start cut (le_refl _) amp
+
+#print axioms cutoff_distance_at_parity
+#print axioms cutoff_on_compact_window_at_parity
 #print axioms cutoff_distance
 #print axioms cutoff_on_compact_window
 

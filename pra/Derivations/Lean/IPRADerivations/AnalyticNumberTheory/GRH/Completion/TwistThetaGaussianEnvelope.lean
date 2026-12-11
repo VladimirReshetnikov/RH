@@ -86,15 +86,15 @@ private theorem quartic_bound (A B U V K : PTm n) (hV : Γ ⊢[PRAAx] le one V)
     le_congr (.eqRefl _) (by ipra_pow_eq using [b]) (taylor_quadratic a b K hb hK)
   exact Common.mul_cancel_le (by ipra_pos [hV] : Γ ⊢[PRAAx] le one ((two*V)*V)) (le_trans lower upper)
 
-private theorem compare_power (A B N D e : PTm n) (hB : Γ ⊢[PRAAx] le one B)
-    (h0 : Γ ⊢[PRAAx] le D N) (h4 : Γ ⊢[PRAAx] le (pw A (num 4)*D) (pw B (num 4)*N))
-    (he : Γ ⊢[PRAAx] le e (num 4)) : Γ ⊢[PRAAx] le (pw A e*D) (pw B e*N) := by
-  ipra_rcases lt_or_le B A as large | small with [hB, h0, h4, he]
-  · let t := monus (num 4) e
+private theorem compare_power (A B N D e r : PTm n) (hB : Γ ⊢[PRAAx] le one B)
+    (h0 : Γ ⊢[PRAAx] le D N) (hr : Γ ⊢[PRAAx] le (pw A r*D) (pw B r*N))
+    (he : Γ ⊢[PRAAx] le e r) : Γ ⊢[PRAAx] le (pw A e*D) (pw B e*N) := by
+  ipra_rcases lt_or_le B A as large | small with [hB, h0, hr, he]
+  · let t := monus r e
     have split := eq_add_of_le he
     have powers : lt B A :: Γ ⊢[PRAAx] le (pw B t) (pw A t) := by ipra_pow_le with [le_of_lt large]
     have expanded : lt B A :: Γ ⊢[PRAAx] le (pw A t*(pw A e*D)) (pw B t*(pw B e*N)) :=
-      le_congr (by ipra_pow_eq with [split]) (by ipra_pow_eq with [split]) h4
+      le_congr (by ipra_pow_eq with [split]) (by ipra_pow_eq with [split]) hr
     exact Common.mul_cancel_le (pw_one_le hB t)
       (le_trans (mul_le_mul_right (pw A e*D) powers) expanded)
   · exact Common.mul_le_mul (by ipra_pow_le with [small]) h0
@@ -115,9 +115,9 @@ theorem envelope (A B U V j K : PTm n) (hB : Γ ⊢[PRAAx] le one B)
   have zeroth := taylor_constant a b K hb
   have fourth := quartic_bound A B U V K hV hB hc hK
   have positive := le_trans (RationalArgmin.denominator_positive (Γ := Γ) (fstT (taylor a b K))) zeroth
-  have unit := compare_power A B _ _ j hB zeroth fourth (le_trans hj (by ipra_le 3))
+  have unit := compare_power A B _ _ j (num 4) hB zeroth fourth (le_trans hj (by ipra_le 3))
   refine .andI (by ipra_pos [hB, positive]) (.andI unit ?_)
-  have square := compare_power A B _ _ (two+j) hB zeroth fourth (by ipra_le! with [hj])
+  have square := compare_power A B _ _ (two+j) (num 4) hB zeroth fourth (by ipra_le! with [hj])
   dsimp only [C, D, weightNumerator, weightDenominator]
   exact le_congr (by ipra_pow_eq using [a, b]) (by ipra_pow_eq using [a, b]) square
 
@@ -134,7 +134,7 @@ theorem cubic_envelope (A B U V j K : PTm n) (hB : Γ ⊢[PRAAx] le one B)
   have hb : Γ ⊢[PRAAx] le one b := by ipra_pos with [hV, hB] using [b]
   have zeroth := taylor_constant a b K hb
   have fourth := quartic_bound A B U V K hV hB hc hK
-  have cubic := compare_power A B _ _ (num 3+j) hB zeroth fourth (by ipra_le! with [hj])
+  have cubic := compare_power A B _ _ (num 3+j) (num 4) hB zeroth fourth (by ipra_le! with [hj])
   dsimp only [weightNumerator, weightDenominator]
   exact le_congr (by ipra_pow_eq using [a, b]) (by ipra_pow_eq using [a, b]) cubic
 
@@ -152,6 +152,31 @@ theorem parity_one_eleventh_envelope (A B U V K : PTm n)
   · ipra_pow_le with [hPi]
   · ipra_pow_le
 
+/-- Interpolate the degree-six term with the constant term. The
+resulting inverse-eleventh-power bound covers either input parity. -/
+theorem eleventh_envelope (A B U V j K : PTm n)
+    (hB : Γ ⊢[PRAAx] le one B) (hV : Γ ⊢[PRAAx] le one V)
+    (hPi : Γ ⊢[PRAAx] le V U) (hj : Γ ⊢[PRAAx] le j one) (hK : Γ ⊢[PRAAx] le (num 6) K) :
+    Γ ⊢[PRAAx] le (pw A (num 11)*weightNumerator A B U V j K)
+      ((fact (num 6)*pw B (num 11))*weightDenominator A B U V j K) := by
+  let a := U*(A*A)
+  let b := V*(B*B)
+  let N := taylorNum a b K
+  let D := taylorDen a b K
+  let C : PTm n := fact (num 6)
+  have zeroBound : Γ ⊢[PRAAx] le D (C*N) :=
+    le_trans (taylor_constant a b K (by ipra_pos with [hV, hB] using [b]))
+      (le_congr (one_mul N) (.eqRefl _)
+        (mul_le_mul_right N (GaussianRationalPolynomialExponential.factorial_positive _)))
+  have top : Γ ⊢[PRAAx] le (pw A (num 12)*D) (pw B (num 12)*(C*N)) :=
+    le_congr (by ipra_pow_eq using [D, a, b, weightNumerator])
+      (by ipra_pow_eq using [C, N, a, b, weightDenominator])
+      (parity_one_eleventh_envelope A B U V K hB hV hPi hK)
+  have middle := compare_power A B (C*N) D (num 11+j) (num 12) hB zeroBound top (by ipra_le! with [hj])
+  exact le_congr (by ipra_pow_eq using [D, a, b, weightNumerator])
+    (by ipra_pow_eq using [C, N, a, b, weightDenominator]) middle
+
+#print axioms eleventh_envelope
 #print axioms parity_one_eleventh_envelope
 #print axioms envelope
 #print axioms cubic_envelope

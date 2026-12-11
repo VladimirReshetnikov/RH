@@ -49,9 +49,9 @@ theorem sample_bounds (A V j z p : PTm n)
 
 /-- A positive address at least two admits the degree-six Taylor
 estimate at its own original sampling clock. -/
-theorem parity_one_inverse_eleventh (A V z p : PTm n)
-    (hA : Γ ⊢[PRAAx] le two A) (hV : Γ ⊢[PRAAx] le one V) :
-    Γ ⊢[PRAAx] bounded (sample A V one z p) (Products.fact (num 6)*pw V (num 11)) (pw A (num 11)) := by
+theorem inverse_eleventh (A V j z p : PTm n)
+    (hA : Γ ⊢[PRAAx] le two A) (hV : Γ ⊢[PRAAx] le one V) (hj : Γ ⊢[PRAAx] le j one) :
+    Γ ⊢[PRAAx] bounded (sample A V j z p) (Products.fact (num 6)*pw V (num 11)) (pw A (num 11)) := by
   let t := piClock A z p
   let K := weightCutoff A z p
   let U := piNumerator t
@@ -75,14 +75,20 @@ theorem parity_one_inverse_eleventh (A V z p : PTm n)
   have h2 := weight_cutoff_guard (Γ := Γ) A z p
   have hU : Γ ⊢[PRAAx] le W U := by
     ipra_le! with [hPi]
-  have hD := (envelope A V U W one K hV hW hPi (le_refl one) h2).andE₁
-  have read := (weight_at A V one z p hV).eqTrans (weight_readback A V U W one K hV hW hPi h2)
-  have cap := radius_bounded (weightNumerator A V U W one K) (weightDenominator A V U W one K) hD
-  have cost := TwistThetaGaussianEnvelope.parity_one_eleventh_envelope A V U W K hV hW hU enough
+  have hD := (envelope A V U W j K hV hW hPi hj h2).andE₁
+  have read := (weight_at A V j z p hV).eqTrans (weight_readback A V U W j K hV hW hPi h2)
+  have cap := radius_bounded (weightNumerator A V U W j K) (weightDenominator A V U W j K) hD
+  have cost := TwistThetaGaussianEnvelope.eleventh_envelope A V U W j K hV hW hU hj enough
   exact bound_congr read.eqSymm (.eqRefl _) (.eqRefl _)
     (bounded_radius_mono _ _ _ _ _ hD (pw_one_le (le_trans Common.one_le_two hA) (num 11))
       (le_congr (mul_comm _ _) (.eqRefl _) cost) cap)
 
+theorem parity_one_inverse_eleventh (A V z p : PTm n)
+    (hA : Γ ⊢[PRAAx] le two A) (hV : Γ ⊢[PRAAx] le one V) :
+    Γ ⊢[PRAAx] bounded (sample A V one z p) (Products.fact (num 6)*pw V (num 11)) (pw A (num 11)) :=
+  inverse_eleventh A V one z p hA hV (le_refl _)
+
+#print axioms inverse_eleventh
 #print axioms parity_one_inverse_eleventh
 #print axioms sample_bounds
 
