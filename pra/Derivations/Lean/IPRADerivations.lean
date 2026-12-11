@@ -8141,6 +8141,9 @@ import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierMassBoun
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierQuadraticIncrement
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierPhasePoint
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierPhaseIncrement
+import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierPhaseContinuity
+import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierSpatialContinuity
+import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierSpatialRefinement
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierPhaseConjugation
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierProductCell
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierFrequencyCell
@@ -8166,6 +8169,8 @@ import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierFundedMe
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierUniformSpatialResidual
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierCofinalTransform
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierIntegerMesh
+import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierAlignedSpatialGrid
+import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierOmittedSpatialPrefix
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierFrequencyCancellation
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierSqrtNormalization
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierPeriodization

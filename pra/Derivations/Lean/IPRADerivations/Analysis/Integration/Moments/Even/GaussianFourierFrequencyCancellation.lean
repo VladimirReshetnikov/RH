@@ -39,7 +39,7 @@ open MetricTactics (qnegative_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem point_cancel (negative : Bool) (A B F : PTm n)
+theorem point_cancel (negative : Bool) (A B F : PTm n)
     (hB : Γ ⊢[PRAAx] le one B) (hF : Γ ⊢[PRAAx] le one F) :
     Γ ⊢[PRAAx] point negative (A*F) (B*F) ≐ point negative A B :=
   (point_scale negative A B F F hB hF).eqSymm.eqTrans
