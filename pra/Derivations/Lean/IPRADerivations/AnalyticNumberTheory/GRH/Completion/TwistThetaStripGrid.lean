@@ -65,6 +65,17 @@ private theorem imaginary_cap (Y b y : PTm n) (hy : Γ ⊢[PRAAx] le y (height Y
     (ad_le_of (le_congr (.eqRefl _) (by unfold height; dsimp only [H]; ipra_ring) hy)
       (le_add_left H y))
 
+/-- The indexed mesh supplies precisely the horizontal strip width and
+vertical ordinate bounds for the native Mellin parameter. -/
+theorem indexed_domain (Y b i : PTm n) (hb : Γ ⊢[PRAAx] le one b)
+    (hi : Γ ⊢[PRAAx] le i (last (width b) (height Y b))) :
+    let D := denominator b
+    let A := column (width b) i
+    let B := imaginaryNumerator Y b (row (width b) i)
+    Γ ⊢[PRAAx] le one D ⋏ (le (two*A) (num 3*D) ⋏ le (zabs B) (Y*D)) :=
+  .andI (denominator_positive b hb)
+    (.andI (width_bound Y b i hi) (imaginary_cap Y b _ (coordinate_bounds _ _ _ hi).andE₂))
+
 theorem horizontal_edge_read (Y b y : PTm n)
     (hy : Γ ⊢[PRAAx] (y ≐ zero) ⋎ (y ≐ height Y b)) :
     Γ ⊢[PRAAx] zabs (imaginaryNumerator Y b y) ≐ Y*denominator b := by
