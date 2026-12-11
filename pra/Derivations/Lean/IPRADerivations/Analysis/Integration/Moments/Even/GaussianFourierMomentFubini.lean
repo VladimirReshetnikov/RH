@@ -1,3 +1,4 @@
+import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Analysis.Exponential.FiniteSeries.ScalarSeries.GaussianScalarExponentialEvenTaylor
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalFubini
 
@@ -80,7 +81,7 @@ def momentBody (nodes weights : PTm 2) : PTm 2 :=
 def moment (nodes weights : PTm 2) (j N x : PTm n) : PTm n :=
   sum (momentBody nodes weights) N (pairT j x)
 
-private theorem moment_at (nodes weights : PTm 2) (i j x : PTm n) :
+theorem moment_at (nodes weights : PTm 2) (i j x : PTm n) :
     Γ ⊢[PRAAx] inst2 (momentBody nodes weights) i (pairT j x) ≐
       qmul (inst2 weights i x) (power (inst2 nodes i x) (two*j)) := by
   let t := pairT j x

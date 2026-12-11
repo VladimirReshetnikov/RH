@@ -1,3 +1,4 @@
+import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianEvenMomentWholeLineValue
 import IPRADerivations.Analysis.Exponential.Polynomials.GaussianRationalPolynomialExponential
 
@@ -46,7 +47,7 @@ private theorem quarter_power (j : PTm n) :
     ((radius_congr (GaussianPolynomialPerturbation.one_power j) (pw_mul_bases two two j)).eqTrans
       (fraction_is_radius_point one _ hU).eqSymm))
 
-private theorem inverse_factorial_fraction (j : PTm n) :
+theorem inverse_factorial_fraction (j : PTm n) :
     Γ ⊢[PRAAx] inverseFactorial j ≐ fraction one (fact j) := by
   apply GaussianGammaFiniteValueProperness.fraction_equal _ _ _ (factorial_positive j)
   apply GaussianRootAlgebra.equal_of_values <;>
