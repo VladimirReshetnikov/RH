@@ -214,6 +214,14 @@ theorem wide_same_precision (q ordinal J a b tpos tneg den R s : PTm n)
     hRaw hTaylor clocks.taylorStage clocks.rawCutoff clocks.start fold clocks.root (le_add_right P C)
     (le_refl P) (weight_rows_at_anchor_radius H B M P K j J a b tpos tneg den hInputs hAnchor)
 
+/-- A valid wide query supplies the domain of the same original Taylor name. -/
+theorem taylor_source_of_wide (q ordinal J a b tpos tneg den R : PTm n)
+    (h : Γ ⊢[PRAAx] wideSource q ordinal J a b tpos tneg den R) :
+    Γ ⊢[PRAAx] RetainedTaylorEvaluationName.source q ordinal J (centeredQuery J a b tpos tneg den) :=
+  .andI (Common.pos_of_one_le h.andE₁.andE₁)
+    (.andI h.andE₁.andE₂.andE₁
+      (.andI (qsub_canonical _ _) (report_and_integral_radius J _ h.andE₂).andE₁))
+
 /-- The two original retained evaluator names agree in iPRA at all
 precisions for every admissible rational query in the wider clipped disk. -/
 theorem wide_cross_agreement (q ordinal J a b tpos tneg den R : PTm n)
@@ -226,8 +234,7 @@ theorem wide_cross_agreement (q ordinal J a b tpos tneg den R : PTm n)
   let x := taylorData q ordinal J a b tpos tneg den
   let y := rawData q ordinal a b tpos tneg den R
   have hTaylor : Γ ⊢[PRAAx] RetainedTaylorEvaluationName.source q ordinal J z :=
-    .andI (Common.pos_of_one_le h.andE₁.andE₁)
-      (.andI h.andE₁.andE₂.andE₁ (.andI (qsub_canonical _ _) (report_and_integral_radius J z h.andE₂).andE₁))
+    taylor_source_of_wide q ordinal J a b tpos tneg den R h
   have cf := RetainedTaylorEvaluationName.name_pointCN q ordinal J z hTaylor
   have cg := RawCharacterGrowingWeightName.name_pointCN q ordinal a b tpos tneg den R h.andE₁
   have diagonal : Γ ⊢[PRAAx] diagonalRate f g x y (comparisonCost q R) := by
@@ -264,3 +271,5 @@ theorem agreement_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 9
   closeUniv 9 (.impI (cross_agreement _ _ _ _ _ _ _ _ _ Prf.hyp0))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedLocalEvaluatorAgreement
+
+#print axioms LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedLocalEvaluatorAgreement.taylor_source_of_wide

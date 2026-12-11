@@ -22,7 +22,7 @@ open TwistThetaTruncationGrid (coefficientCutoff)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem square_le_reflect (a b : PTm n) (h : Γ ⊢[PRAAx] le (a*a) (b*b)) :
+theorem square_le_reflect (a b : PTm n) (h : Γ ⊢[PRAAx] le (a*a) (b*b)) :
     Γ ⊢[PRAAx] le a b := by
   ipra_rcases lt_or_le b a as larger | small with [h]
   · have ha := le_trans (Common.one_le_succ b) larger
@@ -55,6 +55,23 @@ private theorem logarithmic_cap (d X k : PTm n)
   have grow := add_le_add₂ (mul_le_mul_left (two*k) hℓ.andE₂) (mul_le_mul_left two hX)
   exact le_trans (add_le_add₂ log (le_refl two))
     (le_congr (by ipra_ring) (by ipra_ring) grow)
+
+/-- The lower edge of the base-four shell already exceeds the cubic
+cutoff divided by four. -/
+theorem cubic_cutoff_height (N t : PTm n)
+    (ht : Γ ⊢[PRAAx] le one t)
+    (cutoff : Γ ⊢[PRAAx] le (coefficientCutoff t) N) :
+    Γ ⊢[PRAAx] le (num 4096*(t*t*t)) (unit (two*quarterIndex N)) := by
+  let u := quarterIndex N
+  have hcut : Γ ⊢[PRAAx] le one (coefficientCutoff t) := by ipra_pos with [ht] using [coefficientCutoff]
+  have nPos := le_trans hcut cutoff
+  have band := (quarter_band N nPos).andE₂
+  have e : Γ ⊢[PRAAx] unit (two*succ u) ≐ num 4*unit (two*u) :=
+    (congrAp2 powF (by ipra_ring) (.eqRefl two)).eqTrans
+      ((pw_add two two (two*u)).eqTrans (congrMul (pw_numeral 2 2) (.eqRefl _)))
+  have cover := le_trans cutoff (le_congr (.eqRefl _) e band)
+  exact Common.mul_cancel_le (show Γ ⊢[PRAAx] le one (num 4 : PTm n) by ipra_le!)
+      (le_congr (by unfold coefficientCutoff; ipra_ring) (.eqRefl _) cover)
 
 /-- With width X, the time X^k, and a prime of conductor at most its
 square, the native cubic cutoff pays every Legendre shell to precision D. -/
@@ -94,17 +111,7 @@ theorem cubic_tail_payment (N d X k h D : PTm n)
   have small : Γ ⊢[PRAAx] le (A*A) (num 256*(t*t*t)) :=
     le_trans (Common.mul_le_mul weighted weighted)
       (le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_left (num 256*(t*t)) bigSquare))
-  have hcut : Γ ⊢[PRAAx] le one (coefficientCutoff t) := by ipra_pos with [ht] using [coefficientCutoff]
-  have nPos := le_trans hcut cutoff
-  have band := (quarter_band N nPos).andE₂
-  let Y := unit (two*u)
-  have e : Γ ⊢[PRAAx] unit (two*succ u) ≐ num 4*Y :=
-    (congrAp2 powF (by ipra_ring) (.eqRefl two)).eqTrans
-      ((pw_add two two (two*u)).eqTrans (congrMul (pw_numeral 2 2) (.eqRefl _)))
-  have cover := le_trans cutoff (le_congr (.eqRefl _) e band)
-  have big : Γ ⊢[PRAAx] le (num 4096*(t*t*t)) Y :=
-    Common.mul_cancel_le (show Γ ⊢[PRAAx] le one (num 4 : PTm n) by ipra_le!)
-      (le_congr (by unfold coefficientCutoff; ipra_ring) (.eqRefl _) cover)
+  have big := cubic_cutoff_height N t ht cutoff
   have hi := le_trans small (le_trans
     (le_of_eq_add (d := num 3840*(t*t*t)) (by ipra_ring)) big)
   exact square_le_reflect A (unit u)
