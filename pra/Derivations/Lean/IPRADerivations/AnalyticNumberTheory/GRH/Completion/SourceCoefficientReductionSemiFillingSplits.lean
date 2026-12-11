@@ -95,26 +95,20 @@ private theorem forward_height_at (F j : PTm n) : inst2 forwardHeightBody j F = 
 
 private theorem sum_prefix_le (g : PTm 2) (M K x : PTm n) (h : Γ ⊢[PRAAx] le M K) :
     Γ ⊢[PRAAx] le (ap2 (sumF g) M x) (ap2 (sumF g) K x) :=
-  le_congr (.eqRefl _)
-    ((congrAp2 (sumF g) (eq_add_of_le h) (.eqRefl x)).eqTrans (sum_split g M (monus K M) x)).eqSymm
-    (le_add_right _ _)
+  le_congr (.eqRefl _) ((congrAp2 (sumF g) (eq_add_of_le h) (.eqRefl x)).eqTrans (sum_split g M (monus K M) x)).eqSymm (le_add_right _ _)
 
 /-- A column of a filling whose heights add up to at most `T` has height at most `T`. -/
 theorem column_height_le (F D T j : PTm n) (heights : Γ ⊢[PRAAx] le (heightSum F D) T)
     (hj : Γ ⊢[PRAAx] lt j D) : Γ ⊢[PRAAx] le (sndT (entry F j)) T := by
-  have term := term_le_sum forwardHeightBody (x := F) hj
-  rw [forward_height_at] at term
-  exact le_trans term heights
+  have term := term_le_sum forwardHeightBody (x := F) hj; rw [forward_height_at] at term; exact le_trans term heights
 
 /-- For `d < D` the heights of the first `d + 1` columns add up to at most the bound on all
 heights. -/
 theorem prefix_height_le (F D T d : PTm n) (heights : Γ ⊢[PRAAx] le (heightSum F D) T)
     (hd : Γ ⊢[PRAAx] lt d D) : Γ ⊢[PRAAx] le (traceHeightSum F d d + sndT (entry F d)) T := by
-  have step := sum_succ' (Γ := Γ) forwardHeightBody d F
-  rw [forward_height_at] at step
-  exact le_trans
-    (le_congr ((congrAdd (full_trace_height_sum F d) (.eqRefl _)).eqTrans step.eqSymm).eqSymm (.eqRefl _)
-      (sum_prefix_le forwardHeightBody (succ d) D F hd)) heights
+  have step := sum_succ' (Γ := Γ) forwardHeightBody d F; rw [forward_height_at] at step
+  exact le_trans (le_congr ((congrAdd (full_trace_height_sum F d) (.eqRefl _)).eqTrans step.eqSymm).eqSymm (.eqRefl _)
+    (sum_prefix_le forwardHeightBody (succ d) D F hd)) heights
 
 /-! ## Label bounds -/
 
@@ -125,19 +119,16 @@ private theorem row_label_below (F Rw Rc κs q D T k j a i : PTm n)
     Γ ⊢[PRAAx] lt (pairT (entry (entry Rw j) a) i) (labelBound q T k) := by
   have col := coloured_column_at F Rw Rc κs q D j layout hj
   have row := (colour_rows_at (entry Rw j) Rc (entry κs j) (sndT (entry F j)) q a col.andE₂ ha).andE₁
-  exact Order.lt_succ_of_le (pairT_mono (le_of_lt row)
-    (le_trans (le_of_lt hi) (le_trans (column_height_le F D T j heights hj) (le_add_right T (succ k)))))
+  exact Order.lt_succ_of_le (pairT_mono (le_of_lt row) (le_trans (le_of_lt hi) (le_trans (column_height_le F D T j heights hj) (le_add_right T (succ k)))))
 
 /-- The cells of the label matrices of the first `d ≤ D` columns of a coloured filling are below the
 label bound. -/
 theorem columns_label_range (F Rw Rc κs q D T k d : PTm n)
     (layout : Γ ⊢[PRAAx] colouredFilling F Rw Rc κs q D) (heights : Γ ⊢[PRAAx] le (heightSum F D) T)
     (hd : Γ ⊢[PRAAx] le d D) : Γ ⊢[PRAAx] columnsLabelRange F d (labelBound q T k) := by
-  unfold columnsLabelRange columnLabelRange columnLabelRangeAt
-  ipra_enter [hj, ha, hi] with [layout, heights, hd]
+  unfold columnsLabelRange columnLabelRange columnLabelRangeAt; ipra_enter [hj, ha, hi] with [layout, heights, hd]
   have hjD := lt_of_lt_of_le hj hd
-  exact lt_congr (paired_prefix_at _ _ _ (var 1) (var 0)
-      (coloured_column_at _ _ _ _ _ _ (var 2) layout hjD).andE₁ ha hi).eqSymm
+  exact lt_congr (paired_prefix_at _ _ _ (var 1) (var 0) (coloured_column_at _ _ _ _ _ _ (var 2) layout hjD).andE₁ ha hi).eqSymm
     (.eqRefl _) (row_label_below _ _ _ _ _ _ _ _ (var 2) (var 1) (var 0) layout heights hjD ha hi)
 
 /-- The labels of the rows of a column of a coloured filling are below the label bound. -/
@@ -145,8 +136,7 @@ theorem rows_label_range (F Rw Rc κs q D T k j : PTm n)
     (layout : Γ ⊢[PRAAx] colouredFilling F Rw Rc κs q D) (heights : Γ ⊢[PRAAx] le (heightSum F D) T)
     (hj : Γ ⊢[PRAAx] lt j D) :
     Γ ⊢[PRAAx] rowLabelsBelow (entry Rw j) (sndT (entry F j)) (labelBound q T k) := by
-  unfold rowLabelsBelow rowLabelsBelowAt
-  ipra_enter [ha, hi] with [layout, heights, hj]
+  unfold rowLabelsBelow rowLabelsBelowAt; ipra_enter [ha, hi] with [layout, heights, hj]
   exact row_label_below _ _ _ _ _ _ _ _ _ (var 1) (var 0) layout heights hj ha hi
 
 /-! ## One split -/
@@ -167,16 +157,12 @@ private theorem split_digit (F Rw Rc κs q D T k d a x i : PTm n)
       (columnDegree (entry F d) (succ T)) (monus x i) ≐ qzero)) :
     Γ ⊢[PRAAx] dg (succ T) (pairT a (succ k)) x ≐
       dg (succ T) (pairT a (succ k)) i + dg (succ T) (pairT a (succ k)) (monus x i) := by
-  have col := coloured_column_at F Rw Rc κs q D d layout hd
-  have range := trace_labels_bound_of_columns F (succ T) d i (labelBound q T k)
-    (columns_label_range F Rw Rc κs q D T k d layout heights (le_of_lt hd))
-  have rep₁ := supported_counts F d i (labelBound q T k) T hP range
+  have rep₁ := supported_counts F d i (labelBound q T k) T hP (trace_labels_bound_of_columns F (succ T) d i (labelBound q T k)
+    (columns_label_range F Rw Rc κs q D T k d layout heights (le_of_lt hd)))
   have rep₂ := raw_counts (fstT (entry F d)) (entry Rw d) (sndT (entry F d)) T (labelBound q T k) (monus x i)
-    col.andE₁ (rows_label_range F Rw Rc κs q D T k d layout heights hd) hQ
-  have total := le_congr (congrAdd rep₁.andE₂ rep₂.andE₂).eqSymm (.eqRefl T)
-    (prefix_height_le F D T d heights hd)
-  exact digit_split_of_counts _ _ T (labelBound q T k) (pairT a (succ k)) x i (Order.le_of_lt_succ hi)
-    rep₁.andE₁ rep₂.andE₁ total
+    (coloured_column_at F Rw Rc κs q D d layout hd).andE₁ (rows_label_range F Rw Rc κs q D T k d layout heights hd) hQ
+  exact digit_split_of_counts _ _ T (labelBound q T k) (pairT a (succ k)) x i (Order.le_of_lt_succ hi) rep₁.andE₁ rep₂.andE₁
+    (le_congr (congrAdd rep₁.andE₂ rep₂.andE₂).eqSymm (.eqRefl T) (prefix_height_le F D T d heights hd))
     (Order.lt_succ_of_le (pairT_mono (le_of_lt ha) (le_add_left (succ k) T)))
 
 /-! ## The digit hypothesis -/
@@ -188,12 +174,9 @@ theorem digit_splits_of_layout (F Rw Rc κs q D T τ k d a x : PTm n)
     Γ ⊢[PRAAx] digitSplits (fillingPolynomial F (succ T) d) (columnMinor (entry F d) (succ T))
       (fillingHorizon F (succ T) d) (columnDegree (entry F d) (succ T)) (succ T)
       (inst2 labelBody a (columnData (succ T) Rc τ k)) x := by
-  unfold digitSplits
-  ipra_enter [hi, hP, hQ] with [layout, heights, hd, ha]
-  exact (dg_label_congr _ _ (label_body_at _ _ _ _ _)).eqTrans
-    ((split_digit _ _ _ _ _ _ _ _ _ _ _ (var 0) layout heights hd ha hi hP hQ).eqTrans
-      (congrAdd (dg_label_congr _ _ (label_body_at _ _ _ _ _)).eqSymm
-        (dg_label_congr _ _ (label_body_at _ _ _ _ _)).eqSymm))
+  unfold digitSplits; ipra_enter [hi, hP, hQ] with [layout, heights, hd, ha]
+  exact (dg_label_congr _ _ (label_body_at _ _ _ _ _)).eqTrans ((split_digit _ _ _ _ _ _ _ _ _ _ _ (var 0) layout heights hd ha hi hP hQ).eqTrans
+    (congrAdd (dg_label_congr _ _ (label_body_at _ _ _ _ _)).eqSymm (dg_label_congr _ _ (label_body_at _ _ _ _ _)).eqSymm))
 
 /-- The digit hypothesis of the product rule for every row below `q` at a degree `e`. -/
 theorem family_splits_of_layout (F Rw Rc κs q D T τ k d e : PTm n)
@@ -202,9 +185,7 @@ theorem family_splits_of_layout (F Rw Rc κs q D T τ k d e : PTm n)
     Γ ⊢[PRAAx] familySplits labelBody shiftBody (fillingPolynomial F (succ T) d)
       (columnMinor (entry F d) (succ T)) (fillingHorizon F (succ T) d) (columnDegree (entry F d) (succ T))
       (succ T) (columnData (succ T) Rc τ k) q e := by
-  unfold familySplits
-  ipra_enter [ha] with [layout, heights, hd]
-  exact digit_splits_of_layout _ _ _ _ _ _ _ _ _ _ (var 0) _ layout heights hd ha
+  unfold familySplits; ipra_enter [ha] with [layout, heights, hd]; exact digit_splits_of_layout _ _ _ _ _ _ _ _ _ _ (var 0) _ layout heights hd ha
 
 /-- For a coloured filling whose heights add up to at most `T`, at the radix `succ T`: the digit
 hypothesis of the product rule for the column-raising derivation of the colour `τ` and the column
@@ -214,8 +195,6 @@ theorem fold_splits_of_layout (F Rw Rc κs q D T τ k d : PTm n)
     (layout : Γ ⊢[PRAAx] colouredFilling F Rw Rc κs q D) (heights : Γ ⊢[PRAAx] le (heightSum F D) T)
     (hd : Γ ⊢[PRAAx] lt d D) :
     Γ ⊢[PRAAx] foldSplits labelBody shiftBody F (succ T) d (columnData (succ T) Rc τ k) q := by
-  unfold foldSplits
-  ipra_enter [he] with [layout, heights, hd]
-  exact family_splits_of_layout _ _ _ _ _ _ _ _ _ _ (var 0) layout heights hd
+  unfold foldSplits; ipra_enter [he] with [layout, heights, hd]; exact family_splits_of_layout _ _ _ _ _ _ _ _ _ _ (var 0) layout heights hd
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionSemiFillingSplits

@@ -40,13 +40,11 @@ open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qmul_congr qmul
 open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution (exponentCoefficient)
 open LeanProofs.IPRA.Analysis.GaussianReciprocalHorner (qmul_associative)
 open LeanProofs.IPRA.Analysis.GaussianRationalPowerAlgebra (qmul_commutative)
-open LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum (termsEqual multiplyBody multiply_body_at)
-open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (zeroTerms sum_zero_of_terms scalarBody scalarData scalar_body_at)
+open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (scalar_body_at)
 open LeanProofs.IPRA.Analysis.GaussianRationalRightMapRank (rightMap right_map_cell)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
 open SourceCoefficientReductionSemiColumn (rowVanishes)
-open SourceCoefficientReductionSemiDerivation
-  (raisingTerm raisingData raisingBody raising_body_at raisingSum derivedRow derived_row_coefficient)
+open SourceCoefficientReductionSemiDerivation (raisingTerm raising_body_at raisingSum derivedRow derived_row_coefficient)
 open SourceCoefficientReductionSemiEuler (digitScalar eulerCoefficient)
 open SourceCoefficientReductionSemiRowBuffer (rowBuffer row_buffer_inside row_buffer_outside killed_at)
 
@@ -80,9 +78,7 @@ def spanBody : PTm 2 :=
 theorem span_body_at (A B i H x s : PTm n) :
     Γ ⊢[PRAAx] inst2 spanBody s (spanData A B i H x) ≐ spanTerm A B i H x s := by
   simp [spanBody, spanData, inst2]
-  have t1 := snd_pair (Γ := Γ) A (pairT B (pairT i (pairT H x)))
-  have t2 := t1.sndE
-  have t3 := t2.sndE
+  have t1 := snd_pair (Γ := Γ) A (pairT B (pairT i (pairT H x))); have t2 := t1.sndE; have t3 := t2.sndE
   exact span_term_congr (fst_pair A (pairT B (pairT i (pairT H x)))) t1.fstE t2.fstE t3.fstE t3.sndE (.eqRefl s)
 
 /-- The coefficient of every degree `x` of the buffer of the row `i < R` of the combination
@@ -92,19 +88,12 @@ theorem span_coefficient (A B R N H i x : PTm n) (hi : Γ ⊢[PRAAx] lt i R) :
     Γ ⊢[PRAAx] exponentCoefficient (rowBuffer (rightMap A B R N (succ H)) i H) H x ≐
       GaussianRationalFiniteSum.sum spanBody N (spanData A B i H x) := by
   refine .orE (lt_or_le H x) ?_ ?_
-  · refine (row_buffer_outside _ i H x Prf.hyp0).eqTrans (sum_zero_of_terms spanBody N (spanData A B i H x) ?_).eqSymm
-    unfold zeroTerms
-    ipra_enter [hs] with [hx := (Prf.hyp0 : lt H x :: Γ ⊢[PRAAx] lt H x)]
-    exact (span_body_at _ _ _ _ _ (var 0)).eqTrans
-      ((qmul_congr (.eqRefl _) (row_buffer_outside _ (var 0) _ _ hx)).eqTrans (qmul_zero_right _))
-  · refine (row_buffer_inside _ i H x Prf.hyp0).eqTrans
-      ((right_map_cell A B R N (succ H) i x hi.wk (Order.lt_succ_of_le Prf.hyp0)).eqTrans
-        (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_))
-    unfold termsEqual
-    ipra_enter [hs] with [hx := (Prf.hyp0 : le x H :: Γ ⊢[PRAAx] le x H)]
-    exact (scalar_body_at _ _ _ _ (var 0)).eqTrans
-      ((qmul_congr (.eqRefl _) (row_buffer_inside _ (var 0) _ _ hx).eqSymm).eqTrans
-        (span_body_at _ _ _ _ _ (var 0)).eqSymm)
+  · refine (row_buffer_outside _ i H x Prf.hyp0).eqTrans (Prf.eqSymm ?_)
+    ipra_qsum_zero [hs] with [hx := (Prf.hyp0 : lt H x :: Γ ⊢[PRAAx] lt H x)]
+    exact (span_body_at _ _ _ _ _ (var 0)).eqTrans ((qmul_congr (.eqRefl _) (row_buffer_outside _ (var 0) _ _ hx)).eqTrans (qmul_zero_right _))
+  · refine (row_buffer_inside _ i H x Prf.hyp0).eqTrans ((right_map_cell A B R N (succ H) i x hi.wk (Order.lt_succ_of_le Prf.hyp0)).eqTrans ?_)
+    ipra_qsum_congr [hs] with [hx := (Prf.hyp0 : le x H :: Γ ⊢[PRAAx] le x H)] using [GaussianRationalMatrixFiniteSums.scalarDot]
+    exact (scalar_body_at _ _ _ _ (var 0)).eqTrans ((qmul_congr (.eqRefl _) (row_buffer_inside _ (var 0) _ _ hx).eqSymm).eqTrans (span_body_at _ _ _ _ _ (var 0)).eqSymm)
 
 /-! ## The cells of the double sum -/
 
@@ -153,9 +142,8 @@ theorem span_cell_at (A B i H b y d a s : PTm n) :
     Γ ⊢[PRAAx] inst3 (spanCellBody cB lB dB) a s (cellData A B i H b y d) ≐
       spanCell cB lB dB A B i H b y d a s := by
   simp [spanCellBody, inst3]
-  exact span_cell_congr cB lB dB (field_at A B i H b y d 0) (field_at A B i H b y d 1)
-    (field_at A B i H b y d 2) (field_at A B i H b y d 3) (field_at A B i H b y d 4)
-    (field_at A B i H b y d 5) (field_at A B i H b y d 6) (.eqRefl a) (.eqRefl s)
+  exact span_cell_congr cB lB dB (field_at A B i H b y d 0) (field_at A B i H b y d 1) (field_at A B i H b y d 2)
+    (field_at A B i H b y d 3) (field_at A B i H b y d 4) (field_at A B i H b y d 5) (field_at A B i H b y d 6) (.eqRefl a) (.eqRefl s)
 
 /-! ## The rows of the double sum -/
 
@@ -165,56 +153,30 @@ theorem raising_term_row (A B R N H b y d i a : PTm n) (hi : Γ ⊢[PRAAx] lt i 
     Γ ⊢[PRAAx] raisingTerm cB lB dB (rowBuffer (rightMap A B R N (succ H)) i H) H b y d a ≐
       GaussianRationalFubini.row (spanCellBody cB lB dB) a N (cellData A B i H b y d) := by
   refine (qmul_congr (.eqRefl _) (qmul_congr (.eqRefl _) (span_coefficient A B R N H i _ hi))).eqTrans ?_
-  refine ((qmul_congr (.eqRefl _)
-      (GaussianRationalFiniteSum.sum_multiply spanBody _ N (spanData A B i H (d + inst2 dB a y))).eqSymm).eqTrans
-    (GaussianRationalFiniteSum.sum_multiply (multiplyBody spanBody) _ N _).eqSymm).eqTrans
-    (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_)
-  unfold termsEqual
-  ipra_enter [hs]
-  rw [← GaussianRationalFubini.row_body_at]
-  exact (multiply_body_at (multiplyBody spanBody) _ (var 0) _).eqTrans
-    ((qmul_congr (.eqRefl _)
-      ((multiply_body_at spanBody _ (var 0) _).eqTrans (qmul_congr (.eqRefl _) (span_body_at _ _ _ _ _ (var 0))))).eqTrans
-      ((GaussianRationalFubini.row_entry (spanCellBody cB lB dB) _ (var 0) _).eqTrans
-        (span_cell_at cB lB dB _ _ _ _ _ _ _ _ (var 0))).eqSymm)
+  ipra_qsum_congr [hs]
+  exact (qmul_congr (.eqRefl _) (qmul_congr (.eqRefl _) (span_body_at _ _ _ _ _ (var 0)))).eqTrans (span_cell_at cB lB dB _ _ _ _ _ _ _ _ (var 0)).eqSymm
 
 /-- The coefficient of degree `d` of the derivation applied to the combination is the double sum of
 the cells, rows first. -/
 theorem raising_sum_cells (A B R N H b y K d i : PTm n) (hi : Γ ⊢[PRAAx] lt i R) :
     Γ ⊢[PRAAx] raisingSum cB lB dB (rowBuffer (rightMap A B R N (succ H)) i H) H b y K d ≐
       GaussianRationalFubini.rowFirst (spanCellBody cB lB dB) K N (cellData A B i H b y d) := by
-  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
-  unfold termsEqual
-  ipra_enter [ha] with [hi]
-  rw [← GaussianRationalFubini.row_sum_body_at]
-  exact (raising_body_at cB lB dB _ _ _ _ _ (var 0)).eqTrans
-    ((raising_term_row cB lB dB _ _ _ _ _ _ _ _ _ (var 0) hi).eqTrans
-      (GaussianRationalFubini.row_sum_at (spanCellBody cB lB dB) (var 0) _ _).eqSymm)
+  ipra_qsum_congr [ha] with [hi] using [raisingSum]
+  exact (raising_body_at cB lB dB _ _ _ _ _ (var 0)).eqTrans (raising_term_row cB lB dB _ _ _ _ _ _ _ _ _ (var 0) hi)
 
 /-! ## The columns of the double sum -/
 
 private theorem scale_left (c u e : PTm n) : Γ ⊢[PRAAx] qmul c (qmul u e) ≐ qmul u (qmul c e) :=
-  (qmul_associative c u e).eqSymm.eqTrans
-    ((qmul_congr (qmul_commutative c u) (.eqRefl e)).eqTrans (qmul_associative u c e))
+  (qmul_associative c u e).eqSymm.eqTrans ((qmul_congr (qmul_commutative c u) (.eqRefl e)).eqTrans (qmul_associative u c e))
 
 /-- The column `s` of the double sum is `A[i][s]` times the coefficient of degree `d` of the
 derivation applied to the buffer of the row `s` of `B`. -/
 theorem column_value (A B i H b y K d s : PTm n) :
     Γ ⊢[PRAAx] GaussianRationalFubini.column (spanCellBody cB lB dB) s K (cellData A B i H b y d) ≐
       qmul (cell A i s) (raisingSum cB lB dB (rowBuffer B s H) H b y K d) := by
-  refine (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_).eqTrans
-    (GaussianRationalFiniteSum.sum_multiply (raisingBody cB lB dB) (cell A i s) K
-      (raisingData (rowBuffer B s H) H b y d))
-  unfold termsEqual
-  ipra_enter [ha]
-  rw [← GaussianRationalFubini.column_body_at]
-  refine (GaussianRationalFubini.column_entry (spanCellBody cB lB dB) (var 0) _ _).eqTrans
-    ((span_cell_at cB lB dB _ _ _ _ _ _ _ (var 0) _).eqTrans
-      (Prf.eqTrans ?_
-        ((multiply_body_at (raisingBody cB lB dB) _ (var 0) _).eqTrans
-          (qmul_congr (.eqRefl _) (raising_body_at cB lB dB _ _ _ _ _ (var 0)))).eqSymm))
-  unfold spanCell spanTerm raisingTerm eulerCoefficient
-  exact (qmul_congr (.eqRefl _) (scale_left _ _ _)).eqTrans (scale_left _ _ _)
+  ipra_qsum_congr [ha] using [raisingSum]
+  refine (span_cell_at cB lB dB _ _ _ _ _ _ _ (var 0) _).eqTrans (Prf.eqTrans ?_ (qmul_congr (.eqRefl _) (raising_body_at cB lB dB _ _ _ _ _ (var 0))).eqSymm)
+  unfold spanCell spanTerm raisingTerm eulerCoefficient; exact (qmul_congr (.eqRefl _) (scale_left _ _ _)).eqTrans (scale_left _ _ _)
 
 /-! ## The derivation kills the combination -/
 
@@ -235,27 +197,17 @@ theorem rows_killed_at (B H b y K N s : PTm n) (h : Γ ⊢[PRAAx] rowsKilled cB 
 theorem span_raising_zero (A B R N H b y K d i : PTm n) (hi : Γ ⊢[PRAAx] lt i R)
     (rows : Γ ⊢[PRAAx] rowsKilled cB lB dB B H b y K N) :
     Γ ⊢[PRAAx] raisingSum cB lB dB (rowBuffer (rightMap A B R N (succ H)) i H) H b y K d ≐ qzero := by
-  refine (raising_sum_cells cB lB dB A B R N H b y K d i hi).eqTrans
-    ((GaussianRationalFubini.fubini (spanCellBody cB lB dB) K N _).eqTrans
-      (sum_zero_of_terms (GaussianRationalFubini.columnSumBody (spanCellBody cB lB dB)) N
-        (pairT K (cellData A B i H b y d)) ?_))
-  unfold zeroTerms
-  ipra_enter [hs] with [rows]
-  rw [← GaussianRationalFubini.column_sum_body_at]
-  exact (GaussianRationalFubini.column_sum_at (spanCellBody cB lB dB) (var 0) _ _).eqTrans
-    ((column_value cB lB dB _ _ _ _ _ _ _ _ (var 0)).eqTrans
-      ((qmul_congr (.eqRefl _)
-        (killed_at cB lB dB _ _ _ _ _ _ (rows_killed_at cB lB dB _ _ _ _ _ _ _ rows hs))).eqTrans
-        (qmul_zero_right _)))
+  refine (raising_sum_cells cB lB dB A B R N H b y K d i hi).eqTrans ?_
+  ipra_qsum_fubini; ipra_qsum_zero [hs] with [rows]
+  exact (column_value cB lB dB _ _ _ _ _ _ _ _ (var 0)).eqTrans
+    ((qmul_congr (.eqRefl _) (killed_at cB lB dB _ _ _ _ _ _ (rows_killed_at cB lB dB _ _ _ _ _ _ _ rows hs))).eqTrans (qmul_zero_right _))
 
 /-- A finite sum of derivations that kills the buffer of every row of `B` kills the buffer of every
 row of a combination `rightMap A B R N (H + 1)` of the rows of `B`. -/
 theorem span_killed (A B R N H b y K i : PTm n) (hi : Γ ⊢[PRAAx] lt i R)
     (rows : Γ ⊢[PRAAx] rowsKilled cB lB dB B H b y K N) :
     Γ ⊢[PRAAx] rowVanishes (derivedRow cB lB dB (rowBuffer (rightMap A B R N (succ H)) i H) H b y K) H := by
-  unfold rowVanishes
-  ipra_enter [he] with [hi, rows]
-  exact (derived_row_coefficient cB lB dB _ _ _ _ _ (var 0)).eqTrans
-    (span_raising_zero cB lB dB _ _ _ _ _ _ _ _ (var 0) _ hi rows)
+  unfold rowVanishes; ipra_enter [he] with [hi, rows]
+  exact (derived_row_coefficient cB lB dB _ _ _ _ _ (var 0)).eqTrans (span_raising_zero cB lB dB _ _ _ _ _ _ _ _ (var 0) _ hi rows)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionSemiSpan

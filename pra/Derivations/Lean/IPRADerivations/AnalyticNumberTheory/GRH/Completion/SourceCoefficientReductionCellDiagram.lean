@@ -67,8 +67,7 @@ ipra_subst cellFibres
 
 theorem cell_fibres_body_at (S q j : PTm n) :
     Γ ⊢[PRAAx] inst2 cellFibresBody j (pairT S q) ≐ fibreRows S q j := by
-  simp [cellFibresBody, inst2]
-  ipra_congr (fibreRows (var 0) (var 1) (var 2) : PTm 3) with [fst_pair S q, snd_pair S q, .eqRefl j]
+  simp [cellFibresBody, inst2]; ipra_congr (fibreRows (var 0) (var 1) (var 2) : PTm 3) with [fst_pair S q, snd_pair S q, .eqRefl j]
 
 theorem cell_fibres_at (S q j : PTm n) (hj : Γ ⊢[PRAAx] lt j (columns S)) :
     Γ ⊢[PRAAx] entry (cellFibres S q) j ≐ fibreRows S q j :=
@@ -114,10 +113,8 @@ ipra_subst cellDiagram
 
 theorem cell_column_body_at (S q c j : PTm n) :
     Γ ⊢[PRAAx] inst2 cellColumnBody j (pairT S (pairT q c)) ≐ cellColumn S q c j := by
-  simp [cellColumnBody, inst2]
-  have tail := snd_pair (Γ := Γ) S (pairT q c)
-  ipra_congr (cellColumn (var 0) (var 1) (var 2) (var 3) : PTm 4)
-    with [fst_pair S (pairT q c), tail.fstE, tail.sndE, .eqRefl j]
+  simp [cellColumnBody, inst2]; have tail := snd_pair (Γ := Γ) S (pairT q c)
+  ipra_congr (cellColumn (var 0) (var 1) (var 2) (var 3) : PTm 4) with [fst_pair S (pairT q c), tail.fstE, tail.sndE, .eqRefl j]
 
 theorem cell_diagram_at (S q c j : PTm n) (hj : Γ ⊢[PRAAx] lt j (columns S)) :
     Γ ⊢[PRAAx] entry (cellDiagram S q c) j ≐ cellColumn S q c j :=
@@ -152,8 +149,7 @@ theorem cell_label_at (S q c j r k : PTm n) (hj : Γ ⊢[PRAAx] lt j (columns S)
     (hr : Γ ⊢[PRAAx] lt r (fibreSize S q j)) (hk : Γ ⊢[PRAAx] lt k (fibreSize S q j)) :
     Γ ⊢[PRAAx] cell (scalarFields (fstT (entry (cellDiagram S q c) j)) 0) r k ≐
       pairT (entry (fibreRows S q j) r) k :=
-  (entry_congr (entry_congr (cell_field_at S q c j 0 hj) (.eqRefl r)) (.eqRefl k)).eqTrans
-    (label_matrix_at _ _ r k hr hk)
+  (entry_congr (entry_congr (cell_field_at S q c j 0 hj) (.eqRefl r)) (.eqRefl k)).eqTrans (label_matrix_at _ _ r k hr hk)
 
 /-- Both selectors of a column of the cell diagram read the initial ordinals. -/
 theorem cell_selector_at (S q c j i : PTm n) (hj : Γ ⊢[PRAAx] lt j (columns S))
@@ -169,18 +165,14 @@ private theorem label_matrix_paired (V m : PTm n) : Γ ⊢[PRAAx] pairedPrefix (
   show Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶ .all (lt (var 0) (Syn.shift (Syn.shift m)) ⟶
     cell (Syn.shift (Syn.shift (labelMatrix V m))) (Syn.shift (var 0)) (var 0) ≐
       pairT (entry (Syn.shift (Syn.shift V)) (Syn.shift (var 0))) (var 0)))
-  ipra_enter [hr, hk]
-  exact label_matrix_at _ _ _ _ hr hk
+  ipra_enter [hr, hk]; exact label_matrix_at _ _ _ _ hr hk
 
 private theorem prefix_word_initial (h : PTm n) : Γ ⊢[PRAAx] initialColumns (prefixWord h) h := by
-  unfold initialColumns
-  ipra_enter [hi]
-  exact prefix_word_at _ _ hi
+  unfold initialColumns; ipra_enter [hi]; exact prefix_word_at _ _ hi
 
 private theorem prefix_word_selection (h b : PTm n) (hb : Γ ⊢[PRAAx] le h b) :
     Γ ⊢[PRAAx] selectionIn (prefixWord h) h b := by
-  unfold selectionIn
-  ipra_enter [hi] with [hb]
+  unfold selectionIn; ipra_enter [hi] with [hb]
   exact lt_of_lt_of_le (lt_congr (prefix_word_at _ _ hi).eqSymm (.eqRefl _) hi) hb
 
 /-- Each column of the cell diagram carries the paired labels of its fibre and initial column
@@ -190,14 +182,12 @@ theorem cell_source_pairs (S q c j : PTm n) (hj : Γ ⊢[PRAAx] lt j (columns S)
   have paired : Γ ⊢[PRAAx] pairedPrefix (scalarFields (fstT (entry (cellDiagram S q c) j)) 0)
       (entry (cellFibres S q) j) (dimension (entry (cellDiagram S q c) j)) := by
     ipra_eqSubsts (pairedPrefix (var 0) (var 1) (var 2) : Fm PTm 3)
-      with [(cell_field_at S q c j 0 hj).eqSymm, (cell_fibres_at S q j hj).eqSymm,
-        (cell_dimension_at S q c j hj).eqSymm]
+      with [(cell_field_at S q c j 0 hj).eqSymm, (cell_fibres_at S q j hj).eqSymm, (cell_dimension_at S q c j hj).eqSymm]
       from label_matrix_paired (fibreRows S q j) (fibreSize S q j)
   have initial : Γ ⊢[PRAAx] initialColumns (scalarFields (fstT (entry (cellDiagram S q c) j)) 3)
       (height (entry (cellDiagram S q c) j)) := by
     ipra_eqSubsts (initialColumns (var 0) (var 1) : Fm PTm 2)
-      with [(cell_field_at S q c j 3 hj).eqSymm, (cell_height_at S q c j hj).eqSymm]
-      from prefix_word_initial (tableRowHeight S c j)
+      with [(cell_field_at S q c j 3 hj).eqSymm, (cell_height_at S q c j hj).eqSymm] from prefix_word_initial (tableRowHeight S c j)
   exact paired.andI initial
 
 /-- A column that is not taller than its fibre has both selectors in range. -/
@@ -205,38 +195,29 @@ theorem cell_column_valid (S q c j : PTm n) (hj : Γ ⊢[PRAAx] lt j (columns S)
     (fit : Γ ⊢[PRAAx] le (tableRowHeight S c j) (fibreSize S q j)) :
     Γ ⊢[PRAAx] columnValid (entry (cellDiagram S q c) j) := by
   have base := prefix_word_selection (tableRowHeight S c j) (fibreSize S q j) fit
-  have rows : Γ ⊢[PRAAx] selectionIn (scalarFields (fstT (entry (cellDiagram S q c) j)) 2)
-      (height (entry (cellDiagram S q c) j)) (dimension (entry (cellDiagram S q c) j)) := by
-    ipra_eqSubsts (selectionIn (var 0) (var 1) (var 2) : Fm PTm 3)
-      with [(cell_field_at S q c j 2 hj).eqSymm, (cell_height_at S q c j hj).eqSymm,
-        (cell_dimension_at S q c j hj).eqSymm] from base
-  have cols : Γ ⊢[PRAAx] selectionIn (scalarFields (fstT (entry (cellDiagram S q c) j)) 3)
-      (height (entry (cellDiagram S q c) j)) (dimension (entry (cellDiagram S q c) j)) := by
-    ipra_eqSubsts (selectionIn (var 0) (var 1) (var 2) : Fm PTm 3)
-      with [(cell_field_at S q c j 3 hj).eqSymm, (cell_height_at S q c j hj).eqSymm,
-        (cell_dimension_at S q c j hj).eqSymm] from base
-  exact rows.andI cols
+  refine Prf.andI ?_ ?_
+  · ipra_eqSubsts (selectionIn (var 0) (var 1) (var 2) : Fm PTm 3)
+      with [(cell_field_at S q c j 2 hj).eqSymm, (cell_height_at S q c j hj).eqSymm, (cell_dimension_at S q c j hj).eqSymm] from base
+  · ipra_eqSubsts (selectionIn (var 0) (var 1) (var 2) : Fm PTm 3)
+      with [(cell_field_at S q c j 3 hj).eqSymm, (cell_height_at S q c j hj).eqSymm, (cell_dimension_at S q c j hj).eqSymm] from base
 
 /-- A row below the row count with the colour of the column has a representative in the fibre. -/
 theorem cell_fibre_representative (S q c j g : PTm n) (hj : Γ ⊢[PRAAx] lt j (columns S))
     (hg : Γ ⊢[PRAAx] lt g q)
     (colour : Γ ⊢[PRAAx] entry (rowColours S) g ≐ entry (columnColours S) j) :
     Γ ⊢[PRAAx] fibreRepresentative (entry (cellFibres S q) j)
-      (dimension (entry (cellDiagram S q c) j)) g := by
+      (dimension (entry (cellDiagram S q c) j)) g :=
   have listed := fibre_row_listed S q j g hg colour
-  exact fibre_representative_of_entry _ _ g (fibreSize S g j)
-    (lt_congr (.eqRefl _) (cell_dimension_at S q c j hj).eqSymm listed.andE₁)
-    ((entry_congr (cell_fibres_at S q j hj) (.eqRefl _)).eqTrans listed.andE₂)
+  fibre_representative_of_entry _ _ g (fibreSize S g j)
+    (lt_congr (.eqRefl _) (cell_dimension_at S q c j hj).eqSymm listed.andE₁) ((entry_congr (cell_fibres_at S q j hj) (.eqRefl _)).eqTrans listed.andE₂)
 
 /-- Every local ordinal of a fibre names a row below the row count with the colour of the column. -/
 theorem cell_fibre_sound_at (S q c j k : PTm n) (hj : Γ ⊢[PRAAx] lt j (columns S))
     (hk : Γ ⊢[PRAAx] lt k (dimension (entry (cellDiagram S q c) j))) :
     Γ ⊢[PRAAx] lt (entry (entry (cellFibres S q) j) k) q ⋏
-      (entry (rowColours S) (entry (entry (cellFibres S q) j) k) ≐ entry (columnColours S) j) := by
-  have hk' := lt_congr (.eqRefl k) (cell_dimension_at S q c j hj) hk
-  have read := entry_congr (cell_fibres_at S q j hj) (.eqRefl k)
-  exact .andI (lt_congr read.eqSymm (.eqRefl _) (fibre_row_below S q j k hk'))
-    ((entry_congr (.eqRefl _) read).eqTrans (fibre_row_colour S q j k hk'))
+      (entry (rowColours S) (entry (entry (cellFibres S q) j) k) ≐ entry (columnColours S) j) :=
+  have hk' := lt_congr (.eqRefl k) (cell_dimension_at S q c j hj) hk; have read := entry_congr (cell_fibres_at S q j hj) (.eqRefl k)
+  .andI (lt_congr read.eqSymm (.eqRefl _) (fibre_row_below S q j k hk')) ((entry_congr (.eqRefl _) read).eqTrans (fibre_row_colour S q j k hk'))
 
 /-- No column of the cell is taller than its fibre. -/
 def cellFits (S q c : PTm n) : Fm PTm n :=
@@ -253,31 +234,25 @@ theorem cell_fits_at (S q c j : PTm n) (fits : Γ ⊢[PRAAx] cellFits S q c)
 /-- The label pairing and the height alignment of the cell diagram, at every profile row. -/
 theorem cell_diagram_shape (S r c q : PTm n) :
     Γ ⊢[PRAAx] tableDiagramShape (cellDiagram S q c) (cellFibres S q) (profile S r c) := by
-  unfold tableDiagramShape
-  ipra_enter [hj]
+  unfold tableDiagramShape; ipra_enter [hj]
   have hj' := lt_congr (.eqRefl _) (input_column_count _ _ _ _ _) hj
-  exact (cell_source_pairs _ _ _ _ hj').andI
-    ((cell_height_at _ _ _ _ hj').eqTrans (input_height_at _ _ _ _ _ _).eqSymm)
+  exact (cell_source_pairs _ _ _ _ hj').andI ((cell_height_at _ _ _ _ hj').eqTrans (input_height_at _ _ _ _ _ _).eqSymm)
 
 /-- The fibre table of the cell lists every row below the row count with the matching colour. -/
 theorem cell_fibre_complete (S q c : PTm n) :
     Γ ⊢[PRAAx] sourceFibreComplete (cellDiagram S q c) (cellFibres S q) S q := by
-  unfold sourceFibreComplete columnFibreComplete
-  ipra_enter [hj, hg, colour]
+  unfold sourceFibreComplete columnFibreComplete; ipra_enter [hj, hg, colour]
   exact cell_fibre_representative _ _ _ _ _ hj hg colour
 
 /-- The fibre table of the cell lists only rows below the row count with the matching colour. -/
 theorem cell_fibre_sound (S q c : PTm n) :
     Γ ⊢[PRAAx] sourceFibreSound (cellDiagram S q c) (cellFibres S q) S q := by
-  unfold sourceFibreSound columnFibreSound
-  ipra_enter [hj, hk]
-  exact cell_fibre_sound_at _ _ _ _ _ hj hk
+  unfold sourceFibreSound columnFibreSound; ipra_enter [hj, hk]; exact cell_fibre_sound_at _ _ _ _ _ hj hk
 
 /-- The selections of the cell diagram are in range when no column is taller than its fibre. -/
 theorem cell_filling_valid (S r c q : PTm n) (fits : Γ ⊢[PRAAx] cellFits S q c) :
     Γ ⊢[PRAAx] fillingValid (cellDiagram S q c) (columnCount (profile S r c)) := by
-  unfold fillingValid
-  ipra_enter [hj] with [fits]
+  unfold fillingValid; ipra_enter [hj] with [fits]
   have hj' := lt_congr (.eqRefl _) (input_column_count _ _ _ _ _) hj
   exact cell_column_valid _ _ _ _ hj' (cell_fits_at _ _ _ _ fits hj')
 
@@ -286,7 +261,6 @@ every height ordinal in the table whose columns are not taller than their fibres
 theorem cell_inputs_valid (S r c q : PTm n) (hc : Γ ⊢[PRAAx] lt c (tableSize S))
     (fits : Γ ⊢[PRAAx] cellFits S q c) :
     Γ ⊢[PRAAx] sourceInputsValid (cellDiagram S q c) (cellFibres S q) S r c q :=
-  hc.andI ((cell_filling_valid S r c q fits).andI ((cell_diagram_shape S r c q).andI
-    ((cell_fibre_complete S q c).andI (cell_fibre_sound S q c))))
+  hc.andI ((cell_filling_valid S r c q fits).andI ((cell_diagram_shape S r c q).andI ((cell_fibre_complete S q c).andI (cell_fibre_sound S q c))))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionCellDiagram

@@ -28,7 +28,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (table table_lookup)
-open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (scalarBody scalarData scalar_body_at)
+open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (scalarBody scalar_body_at)
 open LeanProofs.IPRA.Analysis.GaussianRationalRightMapRank (rightMap right_map_cell)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticCoefficientValues (qmul_recode_left)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qmul_congr)
@@ -111,17 +111,13 @@ def crossNegBody : PTm 2 :=
 
 theorem cross_pos_at (M U i j c : PTm n) :
     Γ ⊢[PRAAx] inst2 crossPosBody c (crossData M U i j) ≐ crossPos M U i j c := by
-  simp [crossPosBody, crossData, inst2]
-  have tail := snd_pair (Γ := Γ) M (pairT U (pairT i j))
-  ipra_congr (crossPos (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-    with [fst_pair M (pairT U (pairT i j)), tail.fstE, tail.sndE.fstE, tail.sndE.sndE, .eqRefl c]
+  simp [crossPosBody, crossData, inst2]; have tail := snd_pair (Γ := Γ) M (pairT U (pairT i j))
+  ipra_congr (crossPos (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5) with [fst_pair M (pairT U (pairT i j)), tail.fstE, tail.sndE.fstE, tail.sndE.sndE, .eqRefl c]
 
 theorem cross_neg_at (M U i j c : PTm n) :
     Γ ⊢[PRAAx] inst2 crossNegBody c (crossData M U i j) ≐ crossNeg M U i j c := by
-  simp [crossNegBody, crossData, inst2]
-  have tail := snd_pair (Γ := Γ) M (pairT U (pairT i j))
-  ipra_congr (crossNeg (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-    with [fst_pair M (pairT U (pairT i j)), tail.fstE, tail.sndE.fstE, tail.sndE.sndE, .eqRefl c]
+  simp [crossNegBody, crossData, inst2]; have tail := snd_pair (Γ := Γ) M (pairT U (pairT i j))
+  ipra_congr (crossNeg (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5) with [fst_pair M (pairT U (pairT i j)), tail.fstE, tail.sndE.fstE, tail.sndE.sndE, .eqRefl c]
 
 /-- The positive part of `Σ_{c < L} M[i][c] · U[c][j]`. -/
 def sumPos (M U L i j : PTm n) : PTm n := ap2 (sumF crossPosBody) L (crossData M U i j)
@@ -137,16 +133,11 @@ theorem product_cell (M U R L N A i j : PTm n) (hM : Γ ⊢[PRAAx] tableIntegral
     (hi : Γ ⊢[PRAAx] lt i R) (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] cell (rightMap M (integerTable U L N) R L N) i j ≐
       signed (sumPos M U L i j) (sumNeg M U L i j) := by
-  refine (right_map_cell M _ R L N i j hi hj).eqTrans
-    (signed_sum scalarBody crossPosBody crossNegBody L _ (crossData M U i j) ?_)
+  refine (right_map_cell M _ R L N i j hi hj).eqTrans (signed_sum scalarBody crossPosBody crossNegBody L _ (crossData M U i j) ?_)
   ipra_enter [hc] with [hM, hi, hj]
-  exact (scalar_body_at _ _ _ _ (var 0)).eqTrans
-    ((qmul_congr (.eqRefl _) (integer_at _ _ _ (var 0) _ hc hj)).eqTrans
-      ((qmul_recode_left _ _).eqSymm.eqTrans
-        ((qmul_congr (table_integral_at _ _ _ _ _ (var 0) hM hi hc).andE₁ (.eqRefl _)).eqTrans
-          ((signed_mul _ _ _ _).eqTrans
-            (signed_congr_parts (cross_pos_at _ _ _ _ (var 0)).eqSymm
-              (cross_neg_at _ _ _ _ (var 0)).eqSymm)))))
+  exact (scalar_body_at _ _ _ _ (var 0)).eqTrans ((qmul_congr (.eqRefl _) (integer_at _ _ _ (var 0) _ hc hj)).eqTrans
+    ((qmul_recode_left _ _).eqSymm.eqTrans ((qmul_congr (table_integral_at _ _ _ _ _ (var 0) hM hi hc).andE₁ (.eqRefl _)).eqTrans
+      ((signed_mul _ _ _ _).eqTrans (signed_congr_parts (cross_pos_at _ _ _ _ (var 0)).eqSymm (cross_neg_at _ _ _ _ (var 0)).eqSymm)))))
 
 /-! ## The table -/
 
@@ -166,10 +157,8 @@ ipra_subst expansionTable
 
 private theorem product_body_at (M U L i j : PTm n) :
     Γ ⊢[PRAAx] Syn.subst ![i, j, pairT M (pairT U L)] productBody ≐ productPair M U L i j := by
-  simp [productBody]
-  have tail := snd_pair (Γ := Γ) M (pairT U L)
-  ipra_congr (productPair (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-    with [fst_pair M (pairT U L), tail.fstE, tail.sndE, .eqRefl i, .eqRefl j]
+  simp [productBody]; have tail := snd_pair (Γ := Γ) M (pairT U L)
+  ipra_congr (productPair (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5) with [fst_pair M (pairT U L), tail.fstE, tail.sndE, .eqRefl i, .eqRefl j]
 
 theorem expansion_table_at (M U R L N i j : PTm n) (hi : Γ ⊢[PRAAx] lt i R) (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] cell (expansionTable M U R L N) i j ≐ productPair M U L i j :=
@@ -181,28 +170,20 @@ theorem expansion_scalar (M U R L N A i j : PTm n) (hM : Γ ⊢[PRAAx] tableInte
     Γ ⊢[PRAAx] cell (integerTable (expansionTable M U R L N) R N) i j ≐
       cell (rightMap M (integerTable U L N) R L N) i j :=
   let read := expansion_table_at M U R L N i j hi hj
-  (integer_at _ R N i j hi hj).eqTrans
-    (((signed_congr_parts ((congrFst read).eqTrans (fst_pair _ _))
-        ((congrSnd read).eqTrans (snd_pair _ _))).eqTrans
-      (signed_congr ((monus_max _ _).eqTrans (add_comm _ _)))).eqTrans
-      (product_cell M U R L N A i j hM hi hj).eqSymm)
+  (integer_at _ R N i j hi hj).eqTrans (((signed_congr_parts ((congrFst read).eqTrans (fst_pair _ _))
+    ((congrSnd read).eqTrans (snd_pair _ _))).eqTrans (signed_congr ((monus_max _ _).eqTrans (add_comm _ _)))).eqTrans
+    (product_cell M U R L N A i j hM hi hj).eqSymm)
 
 /-- The embedded expansion table and the Gaussian product have the same product with any table. -/
 theorem expansion_product_at (M U B R L N K A i j : PTm n) (hM : Γ ⊢[PRAAx] tableIntegral M R L A)
     (hi : Γ ⊢[PRAAx] lt i R) (hj : Γ ⊢[PRAAx] lt j K) :
     Γ ⊢[PRAAx] cell (rightMap (integerTable (expansionTable M U R L N) R N) B R N K) i j ≐
       cell (rightMap (rightMap M (integerTable U L N) R L N) B R N K) i j := by
-  have terms : Γ ⊢[PRAAx] GaussianRationalFiniteSum.termsEqual scalarBody scalarBody N
-      (scalarData (integerTable (expansionTable M U R L N) R N) B i j)
-      (scalarData (rightMap M (integerTable U L N) R L N) B i j) := by
-    unfold GaussianRationalFiniteSum.termsEqual
-    ipra_enter [hs] with [hM, hi]
-    exact (scalar_body_at _ _ _ _ (var 0)).eqTrans
-      ((qmul_congr (expansion_scalar _ _ _ _ _ _ _ (var 0) hM hi hs) (.eqRefl _)).eqTrans
-        (scalar_body_at _ _ _ _ (var 0)).eqSymm)
-  exact (right_map_cell _ B R N K i j hi hj).eqTrans
-    ((GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ terms).eqTrans
-      (right_map_cell _ B R N K i j hi hj).eqSymm)
+  refine (right_map_cell _ B R N K i j hi hj).eqTrans
+    ((GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_).eqTrans (right_map_cell _ B R N K i j hi hj).eqSymm)
+  unfold GaussianRationalFiniteSum.termsEqual; ipra_enter [hs] with [hM, hi]
+  exact (scalar_body_at _ _ _ _ (var 0)).eqTrans
+    ((qmul_congr (expansion_scalar _ _ _ _ _ _ _ (var 0) hM hi hs) (.eqRefl _)).eqTrans (scalar_body_at _ _ _ _ (var 0)).eqSymm)
 
 /-! ## The size of the table -/
 
@@ -214,18 +195,12 @@ theorem product_pair_le (M U R L N A β cap i j : PTm n) (hM : Γ ⊢[PRAAx] tab
   have total : Γ ⊢[PRAAx] le (sumPos M U L i j + sumNeg M U L i j) cap := by
     refine le_trans (le_congr (sum_add crossPosBody crossNegBody L (crossData M U i j)) (.eqRefl _)
       (sum_le_uniform_bound (addBody crossPosBody crossNegBody) (L := A * β) ?_)) hcap
-    ipra_enter [hc] with [hM, hU, hi, hj]
-    rw [inst2_addBody]
-    refine le_congr (congrAdd (cross_pos_at _ _ _ _ (var 0)) (cross_neg_at _ _ _ _ (var 0))).eqSymm
-      (.eqRefl _) ?_
+    ipra_enter [hc] with [hM, hU, hi, hj]; rw [inst2_addBody]
+    refine le_congr (congrAdd (cross_pos_at _ _ _ _ (var 0)) (cross_neg_at _ _ _ _ (var 0))).eqSymm (.eqRefl _) ?_
     unfold crossPos crossNeg
-    exact le_congr (by ipra_ring) (.eqRefl _)
-      (Common.mul_le_mul (table_integral_at _ _ _ _ _ (var 0) hM hi hc).andE₂
-        (table_small_at _ _ _ _ (var 0) _ hU hc hj))
+    exact le_congr (by ipra_ring) (.eqRefl _) (Common.mul_le_mul (table_integral_at _ _ _ _ _ (var 0) hM hi hc).andE₂ (table_small_at _ _ _ _ (var 0) _ hU hc hj))
   unfold productPair
-  exact pairT_mono
-    (le_trans (Common.monus_le_self _ _) (le_trans (le_add_right _ _) total))
-    (le_trans (Common.monus_le_self _ _) (le_trans (le_add_left _ _) total))
+  exact pairT_mono (le_trans (Common.monus_le_self _ _) (le_trans (le_add_right _ _) total)) (le_trans (Common.monus_le_self _ _) (le_trans (le_add_left _ _) total))
 
 /-- The code of the expansion table is below the bound that the certificate search uses for a
 signed table with `R` rows, `N` columns and entry cap `cap`. -/
@@ -233,22 +208,14 @@ theorem expansion_code_lt (M U R L N A β cap : PTm n) (hM : Γ ⊢[PRAAx] table
     (hU : Γ ⊢[PRAAx] tableSmall U L N β) (hcap : Γ ⊢[PRAAx] le (L * (A * β)) cap) :
     Γ ⊢[PRAAx] lt (expansionTable M U R L N) (signedTableSearchBound R N cap) := by
   refine table_lt_signed_bound productBody R N (pairT M (pairT U L)) cap ?_
-  let Δ : List (Fm PTm (n + 1 + 1)) :=
-    lt (var 0) (Syn.shift (Syn.shift N)) :: (lt (var 0) (Syn.shift R) :: Γ.map Fm.shift).map Fm.shift
-  have hM' : Δ ⊢[PRAAx] tableIntegral (Syn.shift (Syn.shift M)) (Syn.shift (Syn.shift R))
-      (Syn.shift (Syn.shift L)) (Syn.shift (Syn.shift A)) := by
+  let Δ : List (Fm PTm (n + 1 + 1)) := lt (var 0) (Syn.shift (Syn.shift N)) :: (lt (var 0) (Syn.shift R) :: Γ.map Fm.shift).map Fm.shift
+  have hM' : Δ ⊢[PRAAx] tableIntegral (Syn.shift (Syn.shift M)) (Syn.shift (Syn.shift R)) (Syn.shift (Syn.shift L)) (Syn.shift (Syn.shift A)) := by
     simpa [Δ, Fm.shift, Syn.shift] using hM.shift.shift.wk.wk
-  have hU' : Δ ⊢[PRAAx] tableSmall (Syn.shift (Syn.shift U)) (Syn.shift (Syn.shift L))
-      (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift β)) := by
+  have hU' : Δ ⊢[PRAAx] tableSmall (Syn.shift (Syn.shift U)) (Syn.shift (Syn.shift L)) (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift β)) := by
     simpa [Δ, Fm.shift, Syn.shift] using hU.shift.shift.wk.wk
-  have hcap' : Δ ⊢[PRAAx] le (Syn.shift (Syn.shift L) * (Syn.shift (Syn.shift A) * Syn.shift (Syn.shift β)))
-      (Syn.shift (Syn.shift cap)) := by
+  have hcap' : Δ ⊢[PRAAx] le (Syn.shift (Syn.shift L) * (Syn.shift (Syn.shift A) * Syn.shift (Syn.shift β))) (Syn.shift (Syn.shift cap)) := by
     simpa [Δ, Fm.shift, Syn.shift] using hcap.shift.shift.wk.wk
-  have hi : Δ ⊢[PRAAx] lt (var 1) (Syn.shift (Syn.shift R)) := by
-    simpa [Δ, Fm.shift, Syn.shift, Syn.subst_var] using
-      (Prf.hyp1 : Δ ⊢[PRAAx] (lt (var 0) (Syn.shift R)).shift)
-  have hj : Δ ⊢[PRAAx] lt (var 0) (Syn.shift (Syn.shift N)) := Prf.hyp0
-  have small := product_pair_le _ _ _ _ _ _ _ _ (var 1) (var 0) hM' hU' hcap' hi hj
-  simpa [Δ, Syn.shift] using le_congr (product_body_at _ _ _ _ _).eqSymm (.eqRefl _) small
+  have hi : Δ ⊢[PRAAx] lt (var 1) (Syn.shift (Syn.shift R)) := by simpa [Δ, Fm.shift, Syn.shift, Syn.subst_var] using (Prf.hyp1 : Δ ⊢[PRAAx] (lt (var 0) (Syn.shift R)).shift)
+  simpa [Δ, Syn.shift] using le_congr (product_body_at _ _ _ _ _).eqSymm (.eqRefl _) (product_pair_le _ _ _ _ _ _ _ _ (var 1) (var 0) hM' hU' hcap' hi Prf.hyp0)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionExpansionTable

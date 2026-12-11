@@ -50,7 +50,6 @@ open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution
 open LeanProofs.IPRA.Analysis.GaussianRationalDegreeConvolution (degreeConvolution)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
 open LeanProofs.IPRA.Foundations.MasterCertificate (sequence sequence_decode)
-open LeanProofs.IPRA.Probability.ProductPower (dg)
 open SourceCoefficientReductionPivotConvolution (parentSplits childSplits convolution_shift)
 open SourceCoefficientReductionSemiEuler
   (digitScalar eulerCoefficient eulerRow euler_row_coefficient digitSplits euler_convolution)
@@ -66,8 +65,7 @@ private theorem coefficient_congr (C N : PTm n) {e e' : PTm n} (h : Γ ⊢[PRAAx
 
 private theorem convolution_congr (P Q N M : PTm n) {e e' : PTm n} (h : Γ ⊢[PRAAx] e ≐ e') :
     Γ ⊢[PRAAx] degreeConvolution P Q N M e ≐ degreeConvolution P Q N M e' := by
-  ipra_congr (degreeConvolution (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-    with [.eqRefl P, .eqRefl Q, .eqRefl N, .eqRefl M, h]
+  ipra_congr (degreeConvolution (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5) with [.eqRefl P, .eqRefl Q, .eqRefl N, .eqRefl M, h]
 
 /-! ## The buffer shifted down by `δ` -/
 
@@ -89,22 +87,16 @@ ipra_subst lowerRow
 
 theorem lower_body_at (A N δ j : PTm n) :
     Γ ⊢[PRAAx] inst2 lowerBody j (lowerData A N δ) ≐ exponentCoefficient A N (monus N j + δ) := by
-  simp [lowerBody, lowerData, inst2]
-  have t1 := snd_pair (Γ := Γ) A (pairT N δ)
-  ipra_congr (exponentCoefficient (var 0) (var 1) (monus (var 1) (var 3) + var 2) : PTm 4)
-    with [fst_pair A (pairT N δ), t1.fstE, t1.sndE, .eqRefl j]
+  simp [lowerBody, lowerData, inst2]; have t1 := snd_pair (Γ := Γ) A (pairT N δ)
+  ipra_congr (exponentCoefficient (var 0) (var 1) (monus (var 1) (var 3) + var 2) : PTm 4) with [fst_pair A (pairT N δ), t1.fstE, t1.sndE, .eqRefl j]
 
 /-- The coefficient of degree `e` of `lowerRow A N δ` is the coefficient of `A` at `e + δ`, at
 every degree. -/
 theorem lower_row_coefficient (A N δ e : PTm n) :
     Γ ⊢[PRAAx] exponentCoefficient (lowerRow A N δ) N e ≐ exponentCoefficient A N (e + δ) :=
-  .orE (lt_or_le N e)
-    ((exponent_outside _ _ _ Prf.hyp0).eqTrans
-      (exponent_outside A N (e + δ) (lt_of_lt_of_le Prf.hyp0 (le_add_right e δ))).eqSymm)
-    ((exponent_inside _ _ _ Prf.hyp0).eqTrans
-      ((sequence_decode lowerBody (Order.lt_succ_of_le (Common.monus_le_self N e)) (x := lowerData A N δ)).eqTrans
-        ((lower_body_at A N δ _).eqTrans
-          (coefficient_congr A N (congrAdd (Common.monus_monus_of_le Prf.hyp0) (.eqRefl δ))))))
+  .orE (lt_or_le N e) ((exponent_outside _ _ _ Prf.hyp0).eqTrans (exponent_outside A N (e + δ) (lt_of_lt_of_le Prf.hyp0 (le_add_right e δ))).eqSymm)
+    ((exponent_inside _ _ _ Prf.hyp0).eqTrans ((sequence_decode lowerBody (Order.lt_succ_of_le (Common.monus_le_self N e)) (x := lowerData A N δ)).eqTrans
+      ((lower_body_at A N δ _).eqTrans (coefficient_congr A N (congrAdd (Common.monus_monus_of_le Prf.hyp0) (.eqRefl δ))))))
 
 /-! ## Supports above a degree -/
 
@@ -119,8 +111,7 @@ ipra_subst supportAbove [subst_up_shift']
 theorem support_above_at (C N δ i : PTm n) (h : Γ ⊢[PRAAx] supportAbove C N δ)
     (hC : Γ ⊢[PRAAx] neg (exponentCoefficient C N i ≐ qzero)) : Γ ⊢[PRAAx] le δ i := by
   have inside : Γ ⊢[PRAAx] lt i (succ N) :=
-    .orE (lt_or_le N i) (.botE _ (.impE hC.wk (exponent_outside C N i Prf.hyp0)))
-      (Order.lt_succ_of_le Prf.hyp0)
+    .orE (lt_or_le N i) (.botE _ (.impE hC.wk (exponent_outside C N i Prf.hyp0))) (Order.lt_succ_of_le Prf.hyp0)
   ipra_elim h at i with [inside, hC] using [supportAbove]
 
 /-! ## The Cauchy sum with a shifted left factor -/
@@ -129,17 +120,12 @@ theorem support_above_at (C N δ i : PTm n) (h : Γ ⊢[PRAAx] supportAbove C N 
 of `lowerRow A N δ` and `Q` at `d`. -/
 theorem lower_convolution_left (A Q N M δ d : PTm n) (support : Γ ⊢[PRAAx] supportAbove A N δ) :
     Γ ⊢[PRAAx] degreeConvolution A Q N M (d + δ) ≐ degreeConvolution (lowerRow A N δ) Q N M d := by
-  refine (convolution_congr A Q N M (congrAdd (.eqRefl d) (add_zero δ).eqSymm)).eqTrans
-    (convolution_shift A Q N M (lowerRow A N δ) Q N M d δ zero ?_ ?_)
-  · unfold parentSplits
-    ipra_enter [hi, hP, hQ] with [support]
+  refine (convolution_congr A Q N M (congrAdd (.eqRefl d) (add_zero δ).eqSymm)).eqTrans (convolution_shift A Q N M (lowerRow A N δ) Q N M d δ zero ?_ ?_)
+  · unfold parentSplits; ipra_enter [hi, hP, hQ] with [support]
     have above := support_above_at _ _ _ (var 0) support hP
-    exact .andI above (.andI (zero_le _) (.andI
-      ((coefficient_congr _ _ ((eq_add_of_le above).eqTrans (add_comm _ _))).eqTrans
-        (lower_row_coefficient _ _ _ (monus (var 0) _)).eqSymm)
-      (coefficient_congr _ _ (monus_zero _).eqSymm)))
-  · unfold childSplits
-    ipra_enter [hi, hP, hQ]
+    exact .andI above (.andI (zero_le _) (.andI ((coefficient_congr _ _ ((eq_add_of_le above).eqTrans (add_comm _ _))).eqTrans
+      (lower_row_coefficient _ _ _ (monus (var 0) _)).eqSymm) (coefficient_congr _ _ (monus_zero _).eqSymm)))
+  · unfold childSplits; ipra_enter [hi, hP, hQ]
     exact .andI (lower_row_coefficient _ _ _ (var 0)).eqSymm (coefficient_congr _ _ (add_zero _))
 
 /-! ## The Cauchy sum with a shifted right factor -/
@@ -148,17 +134,12 @@ theorem lower_convolution_left (A Q N M δ d : PTm n) (support : Γ ⊢[PRAAx] s
 of `P` and `lowerRow B M δ` at `d`. -/
 theorem lower_convolution_right (P B N M δ d : PTm n) (support : Γ ⊢[PRAAx] supportAbove B M δ) :
     Γ ⊢[PRAAx] degreeConvolution P B N M (d + δ) ≐ degreeConvolution P (lowerRow B M δ) N M d := by
-  refine (convolution_congr P B N M (congrAdd (.eqRefl d) (zero_add δ).eqSymm)).eqTrans
-    (convolution_shift P B N M P (lowerRow B M δ) N M d zero δ ?_ ?_)
-  · unfold parentSplits
-    ipra_enter [hi, hP, hQ] with [support]
+  refine (convolution_congr P B N M (congrAdd (.eqRefl d) (zero_add δ).eqSymm)).eqTrans (convolution_shift P B N M P (lowerRow B M δ) N M d zero δ ?_ ?_)
+  · unfold parentSplits; ipra_enter [hi, hP, hQ] with [support]
     have above := support_above_at _ _ _ _ support hQ
-    exact .andI (zero_le _) (.andI above (.andI
-      (coefficient_congr _ _ (monus_zero _).eqSymm)
-      ((coefficient_congr _ _ ((eq_add_of_le above).eqTrans (add_comm _ _))).eqTrans
-        (lower_row_coefficient _ _ _ _).eqSymm)))
-  · unfold childSplits
-    ipra_enter [hi, hP, hQ]
+    exact .andI (zero_le _) (.andI above (.andI (coefficient_congr _ _ (monus_zero _).eqSymm)
+      ((coefficient_congr _ _ ((eq_add_of_le above).eqTrans (add_comm _ _))).eqTrans (lower_row_coefficient _ _ _ _).eqSymm)))
+  · unfold childSplits; ipra_enter [hi, hP, hQ]
     exact .andI (coefficient_congr _ _ (add_zero _)) (lower_row_coefficient _ _ _ (monus _ (var 0))).eqSymm
 
 /-! ## The support of the Euler buffer -/
@@ -168,18 +149,15 @@ theorem lower_convolution_right (P B N M δ d : PTm n) (support : Γ ⊢[PRAAx] 
 theorem euler_support (C N b l i : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
     (h : Γ ⊢[PRAAx] neg (eulerCoefficient C N b l i ≐ qzero)) : Γ ⊢[PRAAx] le (pw b l) i :=
   .orE (lt_or_le i (pw b l))
-    (.botE _ (.impE h.wk ((qmul_congr ((signed_congr_parts
-      ((congrAp2 remF (Division.div_mod_of_lt (Common.pos_pw hb.wk l) Prf.hyp0).andE₁ (.eqRefl b)).eqTrans
-        (rem_zero b)) (.eqRefl zero)).eqTrans signed_zero) (.eqRefl _)).eqTrans (qmul_zero_left _))))
+    (.botE _ (.impE h.wk ((qmul_congr ((signed_congr_parts ((congrAp2 remF (Division.div_mod_of_lt (Common.pos_pw hb.wk l) Prf.hyp0).andE₁ (.eqRefl b)).eqTrans
+      (rem_zero b)) (.eqRefl zero)).eqTrans signed_zero) (.eqRefl _)).eqTrans (qmul_zero_left _))))
     Prf.hyp0
 
 /-- At a positive radix the support of `eulerRow C N b l` is above every `δ ≤ b ^ l`. -/
 theorem euler_support_above (C N b l δ : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
     (hδ : Γ ⊢[PRAAx] le δ (pw b l)) : Γ ⊢[PRAAx] supportAbove (eulerRow C N b l) N δ := by
-  unfold supportAbove
-  ipra_enter [hi, hC] with [hb, hδ]
-  exact le_trans hδ (euler_support _ _ _ _ (var 0) hb
-    (.impI (.impE hC.wk ((euler_row_coefficient _ _ _ _ (var 0)).eqTrans Prf.hyp0))))
+  unfold supportAbove; ipra_enter [hi, hC] with [hb, hδ]
+  exact le_trans hδ (euler_support _ _ _ _ (var 0) hb (.impI (.impE hC.wk ((euler_row_coefficient _ _ _ _ (var 0)).eqTrans Prf.hyp0))))
 
 /-! ## The derivation `x_{l'} ∂/∂x_l` -/
 
@@ -202,8 +180,7 @@ theorem raise_convolution (P Q N M b l δ d : PTm n) (hb : Γ ⊢[PRAAx] b ≐ s
     (hδ : Γ ⊢[PRAAx] le δ (pw b l)) (splits : Γ ⊢[PRAAx] digitSplits P Q N M b l (d + δ)) :
     Γ ⊢[PRAAx] qmul (digitScalar b l (d + δ)) (degreeConvolution P Q N M (d + δ)) ≐
       qadd (degreeConvolution (raiseRow P N b l δ) Q N M d) (degreeConvolution P (raiseRow Q M b l δ) N M d) :=
-  (euler_convolution P Q N M b l (d + δ) splits).eqTrans
-    (qadd_congr (lower_convolution_left (eulerRow P N b l) Q N M δ d (euler_support_above P N b l δ hb hδ))
-      (lower_convolution_right P (eulerRow Q M b l) N M δ d (euler_support_above Q M b l δ hb hδ)))
+  (euler_convolution P Q N M b l (d + δ) splits).eqTrans (qadd_congr (lower_convolution_left (eulerRow P N b l) Q N M δ d
+    (euler_support_above P N b l δ hb hδ)) (lower_convolution_right P (eulerRow Q M b l) N M δ d (euler_support_above Q M b l δ hb hδ)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionSemiRaising

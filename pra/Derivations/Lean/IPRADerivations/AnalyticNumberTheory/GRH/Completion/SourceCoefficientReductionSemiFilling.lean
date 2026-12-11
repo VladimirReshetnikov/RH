@@ -40,7 +40,6 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left qmul_zero_right)
 open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution (exponentCoefficient)
-open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (zeroTerms sum_zero_of_terms)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 open LeanProofs.IPRA.Foundations.BoundedSyntaxInduction (induction_of_formula)
@@ -79,17 +78,13 @@ theorem empty_prefix_killed (cB lB dB : PTm 2) (F b y K e : PTm n) :
     Γ ⊢[PRAAx] exponentCoefficient
       (derivedRow cB lB dB (fillingPolynomial F b zero) (fillingHorizon F b zero) b y K)
       (fillingHorizon F b zero) e ≐ qzero := by
-  refine (derived_row_coefficient cB lB dB _ _ b y K e).eqTrans (sum_zero_of_terms _ _ _ ?_)
-  unfold zeroTerms
-  ipra_enter [ha]
-  refine (raising_body_at cB lB dB _ _ _ _ _ (var 0)).eqTrans
-    ((qmul_congr (.eqRefl _) ?_).eqTrans (qmul_zero_right _))
+  refine (derived_row_coefficient cB lB dB _ _ b y K e).eqTrans ?_
+  ipra_qsum_zero [ha] using [SourceCoefficientReductionSemiDerivation.raisingSum]
+  refine (raising_body_at cB lB dB _ _ _ _ _ (var 0)).eqTrans ((qmul_congr (.eqRefl _) ?_).eqTrans (qmul_zero_right _))
   exact .orE (eq_or_ne (exponentCoefficient (fillingPolynomial _ _ zero) (fillingHorizon _ _ zero) _) qzero)
     ((qmul_congr (.eqRefl _) Prf.hyp0).eqTrans (qmul_zero_right _))
-    ((qmul_congr ((signed_congr_parts
-        ((digit_congr _ _ (empty_filling_supported_degree _ _ _ Prf.hyp0)).eqTrans
-          ((congrAp2 remF (quo_zero (pw _ _)) (.eqRefl _)).eqTrans (rem_zero _)))
-        (.eqRefl zero)).eqTrans signed_zero) (.eqRefl _)).eqTrans (qmul_zero_left _))
+    ((qmul_congr ((signed_congr_parts ((digit_congr _ _ (empty_filling_supported_degree _ _ _ Prf.hyp0)).eqTrans
+      ((congrAp2 remF (quo_zero (pw _ _)) (.eqRefl _)).eqTrans (rem_zero _))) (.eqRefl zero)).eqTrans signed_zero) (.eqRefl _)).eqTrans (qmul_zero_left _))
 
 /-! ## The invariant -/
 
@@ -122,17 +117,13 @@ private theorem invariant_formula (F T Rc τ k q D d : PTm n) :
     formula (invariantSyntax F T Rc τ k q D d) = raisedInvariant F T Rc τ k q D d := rfl
 
 private theorem base_invariant (F T Rc τ k q D : PTm n) : Γ ⊢[PRAAx] raisedInvariant F T Rc τ k q D zero := by
-  unfold raisedInvariant vanishesBelow
-  refine .impI ?_
-  ipra_enter [he]
+  unfold raisedInvariant vanishesBelow; refine .impI ?_; ipra_enter [he]
   exact empty_prefix_killed colourBody labelBody shiftBody _ _ _ _ (var 0)
 
 private theorem next_invariant (F Rw Rc κs q D T τ k d : PTm n)
     (layout : Γ ⊢[PRAAx] colouredFilling F Rw Rc κs q D) (heights : Γ ⊢[PRAAx] le (heightSum F D) T)
     (ih : Γ ⊢[PRAAx] raisedInvariant F T Rc τ k q D d) : Γ ⊢[PRAAx] raisedInvariant F T Rc τ k q D (succ d) := by
-  refine .impI ?_
-  have col := coloured_column_at F Rw Rc κs q D d layout.wk Prf.hyp0
-  rw [vanishes_below_succ]
+  refine .impI ?_; have col := coloured_column_at F Rw Rc κs q D d layout.wk Prf.hyp0; rw [vanishes_below_succ]
   exact column_raising_kills_fold_step F (succ T) d Rc τ k q (congrSucc (pred_succ T).eqSymm)
     (fold_splits_of_layout F Rw Rc κs q D T τ k d layout.wk heights.wk Prf.hyp0)
     (vanishes_below_succ _ _ ▸ Prf.impE ih.wk (le_of_lt Prf.hyp0))
@@ -143,24 +134,17 @@ private theorem next_invariant (F Rw Rc κs q D T τ k d : PTm n)
 theorem invariant_holds (F Rw Rc κs q D T τ k d : PTm n)
     (layout : Γ ⊢[PRAAx] colouredFilling F Rw Rc κs q D) (heights : Γ ⊢[PRAAx] le (heightSum F D) T) :
     Γ ⊢[PRAAx] raisedInvariant F T Rc τ k q D d := by
-  let P := raisedInvariant (Syn.shift F) (Syn.shift T) (Syn.shift Rc) (Syn.shift τ) (Syn.shift k) (Syn.shift q)
-    (Syn.shift D) (var 0)
-  have h0 : Γ ⊢[PRAAx] P.subst (Syn.inst zero) := by
-    simpa [P, Syn.inst_zero, Syn.subst_inst_shift] using base_invariant F T Rc τ k q D
-  have layout' : P :: Γ.map Fm.shift ⊢[PRAAx] colouredFilling (Syn.shift F) (Syn.shift Rw) (Syn.shift Rc)
-      (Syn.shift κs) (Syn.shift q) (Syn.shift D) := by
-    simpa [Fm.shift, Syn.shift] using layout.shift.wk
-  have heights' : P :: Γ.map Fm.shift ⊢[PRAAx] le (heightSum (Syn.shift F) (Syn.shift D)) (Syn.shift T) := by
-    simpa [Fm.shift, Syn.shift] using heights.shift.wk
-  have hs : P :: Γ.map Fm.shift ⊢[PRAAx] P.subst (repl (succ (var 0))) := by
-    simpa [P, Syn.repl_zero, subst_repl_shift] using
-      next_invariant (Syn.shift F) (Syn.shift Rw) (Syn.shift Rc) (Syn.shift κs) (Syn.shift q) (Syn.shift D)
-        (Syn.shift T) (Syn.shift τ) (Syn.shift k) (var 0) layout' heights'
-        (show P :: Γ.map Fm.shift ⊢[PRAAx] P from Prf.hyp0)
-  have all := induction_of_formula _ (invariant_formula (Syn.shift F) (Syn.shift T) (Syn.shift Rc) (Syn.shift τ)
-    (Syn.shift k) (Syn.shift q) (Syn.shift D) (var 0)) h0 hs
-  rw [invariant_formula] at all
-  ipra_elim all at d
+  let P := raisedInvariant (Syn.shift F) (Syn.shift T) (Syn.shift Rc) (Syn.shift τ) (Syn.shift k) (Syn.shift q) (Syn.shift D) (var 0)
+  have all := induction_of_formula (Γ := Γ) _ (invariant_formula (Syn.shift F) (Syn.shift T) (Syn.shift Rc) (Syn.shift τ)
+      (Syn.shift k) (Syn.shift q) (Syn.shift D) (var 0))
+    (by simpa [P, Syn.inst_zero, Syn.subst_inst_shift] using base_invariant (Γ := Γ) F T Rc τ k q D)
+    (by
+      simpa [P, Syn.repl_zero, subst_repl_shift] using next_invariant (Γ := P :: Γ.map Fm.shift)
+        (Syn.shift F) (Syn.shift Rw) (Syn.shift Rc) (Syn.shift κs) (Syn.shift q)
+        (Syn.shift D) (Syn.shift T) (Syn.shift τ) (Syn.shift k) (var 0)
+        (by simpa [Fm.shift, Syn.shift] using layout.shift.wk)
+        (by simpa [Fm.shift, Syn.shift] using heights.shift.wk) Prf.hyp0)
+  rw [invariant_formula] at all; ipra_elim all at d
 
 /-! ## The statement -/
 
