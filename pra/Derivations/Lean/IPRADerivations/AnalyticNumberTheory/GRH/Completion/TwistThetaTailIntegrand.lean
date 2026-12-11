@@ -53,6 +53,24 @@ theorem theta_bound (f : PTm 2) (N d U V j p x z : PTm n)
   exact bound_congr (.eqRefl _) (.eqRefl _)
     (congrMul (.eqRefl _) (congrMul index.eqSymm index.eqSymm)) r
 
+/-- The reciprocal-time weight does not increase the sampled norm after time one. -/
+theorem lower_reciprocal_of_norm_bound (v U V H A B : PTm n)
+    (hV : Γ ⊢[PRAAx] le one V) (ht : Γ ⊢[PRAAx] le V U) (hH : Γ ⊢[PRAAx] le one H)
+    (hB : Γ ⊢[PRAAx] le one B) (cap : Γ ⊢[PRAAx] bounded v A B) :
+    Γ ⊢[PRAAx] rationalLE (lower v V U H) (fraction A B) := by
+  have hU := le_trans hV ht
+  have weight := fraction_order V U one one hU (le_refl one)
+    (le_congr (one_mul V).eqSymm (one_mul U).eqSymm ht)
+  have weighted : Γ ⊢[PRAAx] rationalLE (weightedNorm v V U) (qnormSq v) := by
+    have smaller := multiply_monotone_right (fraction V U) (fraction one one) (qnormSq v)
+      (nonnegative_of_lower _ _ (natCode_nonnegative zero) (squared_norm_nonnegative v)) weight
+    have unit := (multiply_commutative (Γ := Γ) (fraction one one) (qnormSq v)).eqTrans
+      (multiply_one_right (qnormSq v) (qnormSq_canonical v))
+    exact rationalLE_congr (.eqRefl _) unit smaller
+  apply scalar_le_of_square_bound _ A B hB
+  exact transitive (bracket v V U H hU hH).andE₂.andE₁
+    (transitive weighted cap)
+
 /-- Beyond time one the reciprocal square-root weight can only decrease
 the norm. The same inverse-square envelope bounds the lower observation. -/
 theorem lower_reciprocal_integrand_le (f : PTm 2) (N d U V j p x z H : PTm n)
@@ -61,24 +79,12 @@ theorem lower_reciprocal_integrand_le (f : PTm 2) (N d U V j p x z H : PTm n)
     (coef : Γ ⊢[PRAAx] unitAmplitudes f N x) :
     Γ ⊢[PRAAx] rationalLE (lower (thetaSum f N d U V j p x z) V U H)
       (fraction (two*(V*V)) (U*U)) := by
-  let v := thetaSum f N d U V j p x z
-  let A := two*(V*V)
-  let B := U*U
   have hU := le_trans hV ht
-  have hB : Γ ⊢[PRAAx] le one B := by ipra_pos with [hU] using [B]
-  have weight := fraction_order V U one one hU (le_refl one)
-    (le_congr (one_mul V).eqSymm (one_mul U).eqSymm ht)
-  have cap : Γ ⊢[PRAAx] rationalLE (weightedNorm v V U) (qnormSq v) := by
-    have smaller := multiply_monotone_right (fraction V U) (fraction one one) (qnormSq v)
-      (nonnegative_of_lower _ _ (natCode_nonnegative zero) (squared_norm_nonnegative v)) weight
-    have unit := (multiply_commutative (Γ := Γ) (fraction one one) (qnormSq v)).eqTrans
-      (multiply_one_right (qnormSq v) (qnormSq_canonical v))
-    exact rationalLE_congr (.eqRefl _) unit smaller
-  apply scalar_le_of_square_bound _ A B hB
-  exact transitive (bracket v V U H hU hH).andE₂.andE₁
-    (transitive cap (theta_bound f N d U V j p x z hN hU hV hj coef))
+  exact lower_reciprocal_of_norm_bound _ U V H _ _ hV ht hH (by ipra_pos with [hU])
+    (theta_bound f N d U V j p x z hN hU hV hj coef)
 
 #print axioms theta_bound
+#print axioms lower_reciprocal_of_norm_bound
 #print axioms lower_reciprocal_integrand_le
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaTailIntegrand

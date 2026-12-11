@@ -35,7 +35,7 @@ open RationalNonnegativePowers (fraction_congr fraction_multiply)
 open TwistThetaAmplitudes (unitAmplitudes subst_unitAmplitudes)
 open TwistThetaMarkedEnvelope (lower bracket subst_lower)
 open TwistThetaOriginalTruncation (thetaSum subst_thetaSum)
-open TwistThetaTailIntegrand (lower_reciprocal_integrand_le)
+open TwistThetaTailIntegrand (lower_reciprocal_of_norm_bound theta_bound)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -101,12 +101,14 @@ theorem tail_value_at (f : PTm 2) (i N prime V j p x z H : PTm n) :
     subst_fstT, subst_sndT, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
   ipra_pair_simp
 
-private theorem weighted_value_bound (f : PTm 2) (i N prime V j p x z H : PTm n)
-    (hN : Γ ⊢[PRAAx] le one N) (hV : Γ ⊢[PRAAx] le one V) (hH : Γ ⊢[PRAAx] le one H)
-    (hj : Γ ⊢[PRAAx] le j one) (coef : Γ ⊢[PRAAx] unitAmplitudes f N x) :
+private theorem weighted_value_bound (f : PTm 2) (i N prime V j p x z H C : PTm n)
+    (hV : Γ ⊢[PRAAx] le one V) (hH : Γ ⊢[PRAAx] le one H)
+    (cap :
+      let U := num 16*V+i
+      Γ ⊢[PRAAx] bounded (thetaSum f N (succ prime) U V j p x z) (C*(V*V)) (U*U)) :
     let U := num 16*V+i
     Γ ⊢[PRAAx] nonnegative (weightedValue f i N prime V j p x z H) ⋏
-      rationalLE (weightedValue f i N prime V j p x z H) (fraction (two*V) (U*U)) := by
+      rationalLE (weightedValue f i N prime V j p x z H) (fraction (C*V) (U*U)) := by
   intro U
   let y := thetaSum f N (succ prime) U V j p x z
   have ht : Γ ⊢[PRAAx] le V U := by ipra_le! using [U]
@@ -115,9 +117,9 @@ private theorem weighted_value_bound (f : PTm 2) (i N prime V j p x z H : PTm n)
   have root := bracket y V U H hU hH
   have sign := nonnegative_of_representation (fraction one V) one V hV (fraction_represents one V hV)
   have upper := multiply_monotone (fraction one V) _ _ sign
-    (lower_reciprocal_integrand_le f N (succ prime) U V j p x z H hN hV ht hH hj coef)
-  have cancel := (fraction_multiply one V (two*(V*V)) (U*U) hV hD).eqTrans
-    ((fraction_congr (by ipra_ring) (by ipra_ring)).eqTrans (fraction_rescale (two*V) (U*U) V hD hV))
+    (lower_reciprocal_of_norm_bound y U V H _ _ hV ht hH hD cap)
+  have cancel := (fraction_multiply one V (C*(V*V)) (U*U) hV hD).eqTrans
+    ((fraction_congr (by ipra_ring) (by ipra_ring)).eqTrans (fraction_rescale (C*V) (U*U) V hD hV))
   have nonneg := multiply_monotone (fraction one V) _ _ sign root.andE₁
   have zeroProduct := (fraction_multiply one V zero one hV (le_refl one)).eqTrans
     ((fraction_congr (by ipra_ring) (by ipra_ring)).eqTrans (fraction_rescale zero one V (le_refl one) hV))
@@ -128,12 +130,21 @@ private theorem weighted_value_bound (f : PTm 2) (i N prime V j p x z H : PTm n)
 def tailGrid (f : PTm 2) (M N prime V j p x z H : PTm n) : PTm n :=
   sum (tailBody f) M (tailData N prime V j p x z H)
 
-/-- Every finite extension of the refined time grid beyond 16 costs at
-most 1/4 for one of the two original theta integrands. -/
-theorem tail_grid_upper (f : PTm 2) (M N prime V j p x z H : PTm n)
-    (hN : Γ ⊢[PRAAx] le one N) (hV : Γ ⊢[PRAAx] le one V) (hH : Γ ⊢[PRAAx] le one H)
-    (hj : Γ ⊢[PRAAx] le j one) (coef : Γ ⊢[PRAAx] unitAmplitudes f N x) :
-    Γ ⊢[PRAAx] rationalLE (tailGrid f M N prime V j p x z H) (fraction one (num 4)) := by
+/-- A norm bound on the actual coefficient sum at every tail row. -/
+def tailNormBounds (f : PTm 2) (M N prime V j p x z C : PTm n) : Fm PTm n :=
+  .all (lt (var 0) (Syn.shift M) ⟶
+    let U := num 16*Syn.shift V+var 0
+    bounded (thetaSum f (Syn.shift N) (succ (Syn.shift prime)) U (Syn.shift V)
+      (Syn.shift j) (Syn.shift p) (Syn.shift x) (Syn.shift z))
+      (Syn.shift C*(Syn.shift V*Syn.shift V)) (U*U))
+
+ipra_subst tailNormBounds [Syn.subst_shift, Syn.shift_subst, subst_thetaSum]
+
+/-- Sum the original tail observations with a supplied pointwise inverse-square norm envelope. -/
+theorem tail_grid_of_norm_bounds (f : PTm 2) (M N prime V j p x z H C : PTm n)
+    (hV : Γ ⊢[PRAAx] le one V) (hH : Γ ⊢[PRAAx] le one H)
+    (bounds : Γ ⊢[PRAAx] tailNormBounds f M N prime V j p x z C) :
+    Γ ⊢[PRAAx] rationalLE (tailGrid f M N prime V j p x z H) (fraction C (num 8)) := by
   let L := pred (num 16*V)
   let data := tailData N prime V j p x z H
   have hP : Γ ⊢[PRAAx] le one (num 16*V) := by ipra_pos with [hV]
@@ -145,12 +156,14 @@ theorem tail_grid_upper (f : PTm 2) (M N prime V j p x z H : PTm n)
   have paid : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift M) ⟶
       (nonnegative (term (tailBody f) (var 0) (Syn.shift data)) ⋏
         rationalLE (term (tailBody f) (var 0) (Syn.shift data))
-          (fraction (Syn.shift (two*V)) (succ (Syn.shift L+var 0)*succ (Syn.shift L+var 0))))) := by
-    ipra_enter [_hi] with [hN, hV, hH, hj, coef, hP] using [L, data, subst_tailData, subst_fraction, subst_unitAmplitudes]
+          (fraction (Syn.shift (C*V)) (succ (Syn.shift L+var 0)*succ (Syn.shift L+var 0))))) := by
+    ipra_enter [hi] with [hV, hH, bounds, hP] using [L, data, subst_tailData, subst_fraction, subst_tailNormBounds]
     let i : PTm (n+1) := var 0
     let V' := Syn.shift V
+    ipra_specialize bounds at i as cap with [hi]
+      using [tailNormBounds, subst_thetaSum, Syn.subst_shift, Syn.shift_subst, Syn.subst_subst]
     have row := weighted_value_bound f i (Syn.shift N) (Syn.shift prime) V' (Syn.shift j)
-      (Syn.shift p) (Syn.shift x) (Syn.shift z) (Syn.shift H) hN hV hH hj coef
+      (Syn.shift p) (Syn.shift x) (Syn.shift z) (Syn.shift H) (Syn.shift C) hV hH cap
     have read := tail_value_at (Γ := lt i (Syn.shift M) :: Γ.map Fm.shift) f i (Syn.shift N) (Syn.shift prime) V' (Syn.shift j)
       (Syn.shift p) (Syn.shift x) (Syn.shift z) (Syn.shift H)
     have addr : _ ⊢[PRAAx] num 16*V'+i ≐ succ (pred (num 16*V')+i) :=
@@ -164,13 +177,33 @@ theorem tail_grid_upper (f : PTm 2) (M N prime V j p x z H : PTm n)
     exact point.andE₁
   have caps : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift M) ⟶
       rationalLE (term (tailBody f) (var 0) (Syn.shift data))
-        (fraction (Syn.shift (two*V)) (succ (Syn.shift L+var 0)*succ (Syn.shift L+var 0)))) := by
+        (fraction (Syn.shift (C*V)) (succ (Syn.shift L+var 0)*succ (Syn.shift L+var 0)))) := by
     ipra_enter [hi] with [paid]
     ipra_specialize paid at (var 0) as point with [hi] using [nonnegative, term, subst_fraction, Syn.subst_subst]
     exact point.andE₂
-  exact transitive (scalar_inverse_square_tail (tailBody f) L M (two*V) data hL rows caps)
-    (fraction_order _ _ _ _ hL (by ipra_pos) (le_congr (by ipra_ring) (one_mul L).eqSymm hEight))
+  exact transitive (scalar_inverse_square_tail (tailBody f) L M (C*V) data hL rows caps)
+    (fraction_order _ _ _ _ hL (by ipra_pos)
+      (le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left C hEight)))
 
+/-- Every finite extension of the refined time grid beyond 16 costs at
+most 1/4 for one of the two original theta integrands. -/
+theorem tail_grid_upper (f : PTm 2) (M N prime V j p x z H : PTm n)
+    (hN : Γ ⊢[PRAAx] le one N) (hV : Γ ⊢[PRAAx] le one V) (hH : Γ ⊢[PRAAx] le one H)
+    (hj : Γ ⊢[PRAAx] le j one) (coef : Γ ⊢[PRAAx] unitAmplitudes f N x) :
+    Γ ⊢[PRAAx] rationalLE (tailGrid f M N prime V j p x z H) (fraction one (num 4)) := by
+  have norms : Γ ⊢[PRAAx] tailNormBounds f M N prime V j p x z two := by
+    unfold tailNormBounds
+    ipra_enter [_hi] with [hN, hV, hj, coef] using [subst_unitAmplitudes]
+    let U := num 16*Syn.shift V+var 0
+    have hU : lt (var 0) (Syn.shift M) :: Γ.map Fm.shift ⊢[PRAAx] le one U := by
+      exact le_trans (Common.one_le_mul (num 16) (Syn.shift V) (by ipra_pos) hV) (le_add_right _ _)
+    exact theta_bound f (Syn.shift N) (succ (Syn.shift prime)) U (Syn.shift V) (Syn.shift j)
+      (Syn.shift p) (Syn.shift x) (Syn.shift z) hN hU hV hj coef
+  have read : Γ ⊢[PRAAx] fraction two (num 8) ≐ fraction one (num 4) :=
+    (fraction_congr (by ipra_ring) (by ipra_ring)).eqTrans (fraction_rescale one (num 4) two (by ipra_pos) (by ipra_pos))
+  exact rationalLE_congr (.eqRefl _) read (tail_grid_of_norm_bounds f M N prime V j p x z H two hV hH norms)
+
+#print axioms tail_grid_of_norm_bounds
 #print axioms tail_grid_upper
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaTailQuadrature

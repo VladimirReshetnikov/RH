@@ -74,15 +74,14 @@ private theorem phase_row_distance (f g : PTm 2) (i r U V j p x y z C D : PTm n)
     (prime_sample_at g i r U V j p y z).eqSymm
   exact distance_congr readL readR (.eqRefl _) (by dsimp only [a]; ipra_ring) afterGaussian
 
-/-- Entrywise amplitude perturbations pass through both literal prime
-phases and the original Gaussian weights at no cost growing with the
-finite theta cutoff. -/
-theorem theta_phase_transfer (f g : PTm 2) (N r U V T j p x y z C D : PTm n)
-    (hN : Γ ⊢[PRAAx] le one N) (hV : Γ ⊢[PRAAx] le one V) (hD : Γ ⊢[PRAAx] le one D)
-    (scale : Γ ⊢[PRAAx] le V (T*U)) (hj : Γ ⊢[PRAAx] le j one)
+/-- Retain the reciprocal square of the actual time when transporting
+entrywise coefficient errors through the finite Gaussian sum. -/
+theorem theta_phase_transfer_at_time (f g : PTm 2) (N r U V j p x y z C D : PTm n)
+    (hN : Γ ⊢[PRAAx] le one N) (hU : Γ ⊢[PRAAx] le one U) (hV : Γ ⊢[PRAAx] le one V)
+    (hD : Γ ⊢[PRAAx] le one D) (hj : Γ ⊢[PRAAx] le j one)
     (near : Γ ⊢[PRAAx] termsDistance f g N x y C D) :
     Γ ⊢[PRAAx] distanceBounded (thetaSum f N r U V j p x z) (thetaSum g N r U V j p y z)
-      (two*(T*T)*C) D := by
+      (two*((V*V)*C)) (U*U*D) := by
   let l := primeThetaBody (originalBody f)
   let m := primeThetaBody (originalBody g)
   let left := pairT r (originalData U V j p x z)
@@ -91,8 +90,6 @@ theorem theta_phase_transfer (f g : PTm 2) (N r U V T j p x y z C D : PTm n)
   let data := pairT left right
   let B := U*U*D
   let A := (V*V)*C
-  have hU := Common.one_le_of_pos (DiophantineNumberTheory.Coprime.pos_of_eq_mul
-    (Common.pos_of_one_le (le_trans hV scale)) (.eqRefl (T*U)))
   have hB : Γ ⊢[PRAAx] le one B := by ipra_pos with [hU,hD] using [B]
   have rows : Γ ⊢[PRAAx] squareRows F zero N A B data := by
     unfold squareRows GaussianReciprocalSquareInterval.scaledRowsBoundedOn
@@ -109,11 +106,24 @@ theorem theta_phase_transfer (f g : PTm 2) (N r U V T j p x y z C D : PTm n)
     exact bound_congr read.eqSymm (.eqRefl _) (by dsimp only [sh, Syn.shift, i]; ipra_ring) row
   have total := prefix_bound F N A B data hN hB rows
   have difference := qsum_compile_sub (Γ := Γ) l m N left right (.eqRefl _) (.eqRefl _)
-  have bound : Γ ⊢[PRAAx] distanceBounded (thetaSum f N r U V j p x z) (thetaSum g N r U V j p y z)
-      (two*A) B := bound_congr difference.eqSymm (.eqRefl _) (.eqRefl _) total
+  exact bound_congr difference.eqSymm (.eqRefl _) (.eqRefl _) total
+
+/-- Entrywise amplitude perturbations pass through both literal prime
+phases and the original Gaussian weights at no cost growing with the
+finite theta cutoff. -/
+theorem theta_phase_transfer (f g : PTm 2) (N r U V T j p x y z C D : PTm n)
+    (hN : Γ ⊢[PRAAx] le one N) (hV : Γ ⊢[PRAAx] le one V) (hD : Γ ⊢[PRAAx] le one D)
+    (scale : Γ ⊢[PRAAx] le V (T*U)) (hj : Γ ⊢[PRAAx] le j one)
+    (near : Γ ⊢[PRAAx] termsDistance f g N x y C D) :
+    Γ ⊢[PRAAx] distanceBounded (thetaSum f N r U V j p x z) (thetaSum g N r U V j p y z)
+      (two*(T*T)*C) D := by
+  have hU := Common.one_le_of_pos (DiophantineNumberTheory.Coprime.pos_of_eq_mul
+    (Common.pos_of_one_le (le_trans hV scale)) (.eqRefl (T*U)))
+  have bound := theta_phase_transfer_at_time f g N r U V j p x y z C D hN hU hV hD hj near
+  have hB : Γ ⊢[PRAAx] le one (U*U*D) := by ipra_pos with [hU,hD]
   have pay := mul_le_mul_right (two*C*D) (Common.mul_le_mul scale scale)
   exact distance_radius_mono _ _ _ _ _ _ hB hD
-    (le_congr (by dsimp only [A]; ipra_ring) (by dsimp only [B]; ipra_ring) pay) bound
+    (le_congr (by ipra_ring) (by ipra_ring) pay) bound
 
 /-- The original selected primitive packet and its Möbius product can
 both use later unshrunk native phase clocks in the actual theta sum. -/
@@ -135,6 +145,7 @@ theorem selected_theta_phase_transfer (Q o c s N r U V T p z : PTm n)
     (theta_phase_transfer rawMobiusCharacterBody mobiusCharacterBody N r U V T j p x y z rowError (unit s)
       hN hV (unit_positive s) scale (theta_parity_le_one Q o) mobius)
 
+#print axioms theta_phase_transfer_at_time
 #print axioms theta_phase_transfer
 #print axioms selected_theta_phase_transfer
 
