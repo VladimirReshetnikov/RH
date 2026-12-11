@@ -1,8 +1,5 @@
 import IPRADerivations.Analysis.Polynomials.RootFinding.Descent.GaussianDescentClockArithmetic
 import IPRADerivations.Analysis.Polynomials.RootFinding.Deflation.FactorTransport.GaussianFactorBudget
-import IPRADerivations.Core.InductTactics
-import IPRADerivations.Core.OrderTactics
-import IPRADerivations.Core.RewriteTactics
 
 /-!
 # Actual finite precision schedule for collision-tolerant root support
@@ -57,16 +54,23 @@ theorem binary_length_minimal (x i : PTm n) (hi : Γ ⊢[PRAAx] lt i (binaryLeng
 /-- The dyadic ceiling of a positive input is bounded by twice that input. -/
 theorem binary_length_double (x : PTm n) (hx : Γ ⊢[PRAAx] le one x) :
     Γ ⊢[PRAAx] le (pw two (binaryLength x)) (two*x) := by
-  ipra_cases (zero_or_succ (binaryLength x)) as [h0, hs] with [hx]
-  · ipra_rw [h0, pw_zero two]
-    ipra_le! with [hx]
-  · let j := pred (binaryLength x)
-    ipra_cases (lt_or_le (pw two j) x) as [hlt, hle] with [hs]
-    · ipra_rw [hs, pw_succ two j]
-      ipra_le! with [hlt]
-    · have hj : _ ⊢[PRAAx] lt j (binaryLength x) :=
-        le_congr (.eqRefl _) hs.eqSymm (le_refl (succ j))
-      exact .botE _ ((binary_length_minimal x j hj).impE hle)
+  let J := binaryLength x
+  let j := pred J
+  refine .orE (zero_or_succ J) ?_ ?_
+  · have atZero : (J ≐ zero) :: Γ ⊢[PRAAx] pw two J ≐ one :=
+      (congrAp2 powF Prf.hyp0 (.eqRefl two)).eqTrans (pw_zero two)
+    have twice : (J ≐ zero) :: Γ ⊢[PRAAx] le x (two*x) :=
+      le_congr (.eqRefl _) (by ipra_ring) (le_add_right x x)
+    exact le_congr atZero.eqSymm (.eqRefl _) (le_trans hx.wk twice)
+  · let Δ := (J ≐ succ j) :: Γ
+    have read : Δ ⊢[PRAAx] J ≐ succ j := Prf.hyp0
+    refine .orE (lt_or_le (pw two j) x) ?_ ?_
+    · have step : (lt (pw two j) x) :: Δ ⊢[PRAAx] pw two J ≐ pw two j*two :=
+        (congrAp2 powF read.wk (.eqRefl two)).eqTrans (pw_succ two j)
+      exact le_congr step.eqSymm (mul_comm _ _) (le_mul_mono (le_of_lt Prf.hyp0) (le_refl two))
+    · have smaller : (le x (pw two j)) :: Δ ⊢[PRAAx] lt j J :=
+        le_congr (.eqRefl _) read.wk.eqSymm (le_refl (succ j))
+      exact .botE _ ((binary_length_minimal x j smaller).impE Prf.hyp0)
 
 theorem shift_budget (N R : PTm n) : Γ ⊢[PRAAx] le (four*coefficientConstant N R) (pw two (shiftIndex N R)) :=
   Prf.andE₁ (binary_length_correct _)
