@@ -82,10 +82,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- The phase bounds of a window give those of every shorter window. -/
 theorem phase_bounds_mono (phase : PTm 2) (M L x : PTm n) (h : Γ ⊢[PRAAx] phaseBounds phase (M+L) x) :
     Γ ⊢[PRAAx] phaseBounds phase M x := by
-  refine .allI (.impI (h.allOpen.wk.impE ?_))
-  simpa only [Syn.shift, PTm.subst_add] using
-    lt_of_lt_of_le (Prf.hyp0 : lt (var 0) (Syn.shift M) :: Γ.map Fm.shift ⊢[PRAAx] lt (var 0) (Syn.shift M))
-      (le_add_right (Syn.shift M) (Syn.shift L))
+  ipra_enter [hi]
+  exact h.allOpen.wk.impE (by simpa only [Syn.shift, PTm.subst_add] using lt_of_lt_of_le hi (le_add_right _ _))
 
 /-- **The off-axis test of the short window from the long window.** -/
 theorem germ_test_of_long_window (phase weight argument : PTm 2) (N K J x Q z B R E D : PTm n)
@@ -97,8 +95,8 @@ theorem germ_test_of_long_window (phase weight argument : PTm 2) (N K J x Q z B 
       (evaluate Q z) E D)
     (pay : Γ ⊢[PRAAx] le (R+E) D)
     (big : Γ ⊢[PRAAx] lower (evaluate Q z) (testLevel B) one) :
-    Γ ⊢[PRAAx] germTest phase weight argument N J x Q z B := by
-  exact .andI big (distance_radius_mono _ _ (R+E) D one one hD (le_refl one) (by ipra_le sl pay)
+    Γ ⊢[PRAAx] germTest phase weight argument N J x Q z B :=
+  .andI big (distance_radius_mono _ _ (R+E) D one one hD (le_refl one) (by ipra_le sl pay)
     (distance_triangle_same _ _ _ R E D hD (short_long_distance phase weight argument N K J x R D hw ha hc hD tail) long))
 
 /-- **The off-axis test of the short window from the table of the long window.** The block of the
@@ -135,9 +133,9 @@ theorem tail_contradiction (phase weight argument : PTm 2) (N K d x C B P t Q z 
       (evaluate Q z) E (unit t))
     (pay : Γ ⊢[PRAAx] le (two*(two*(B+one))+E) (unit t))
     (big : Γ ⊢[PRAAx] lower (evaluate Q z) (testLevel B) one) :
-    Γ ⊢[PRAAx] φ := by
+    Γ ⊢[PRAAx] φ :=
   have five := five_payment (succ d) P hP
-  exact germ_test_contradiction phase weight argument N K d x C B (monus P (succ d)) Q z φ hw ha hC hcan germ
+  germ_test_contradiction phase weight argument N K d x C B (monus P (succ d)) Q z φ hw ha hC hcan germ
     (disk_of_coefficients weight argument (N+K) d x C P hC five.andE₁ rows) five.andE₂
     (phase_bounds_mono phase N K x hc)
     (germ_test_of_table phase weight argument N K d x C B P t Q z E hw ha hC hcan germ rows hP hc
@@ -155,9 +153,9 @@ theorem table_test_contradiction (phase weight argument : PTm 2) (N d x C B P Q 
     (hP : Γ ⊢[PRAAx] le (num 5*succ d) P)
     (hc : Γ ⊢[PRAAx] phaseBounds phase N x)
     (test : Γ ⊢[PRAAx] germTest phase weight argument N (succ d) x Q z B) :
-    Γ ⊢[PRAAx] φ := by
+    Γ ⊢[PRAAx] φ :=
   have five := five_payment (succ d) P hP
-  exact germ_test_contradiction phase weight argument N zero d x C B (monus P (succ d)) Q z φ
+  germ_test_contradiction phase weight argument N zero d x C B (monus P (succ d)) Q z φ
     (positive_terms_mono weight (N+zero) N x (by ipra_le 0) hw) (positive_terms_mono argument (N+zero) N x (by ipra_le 0) ha)
     hC hcan germ (disk_of_coefficients weight argument (N+zero) d x C P hC five.andE₁
       (rows_window_congr weight argument d x C P (add_zero N).eqSymm rows))

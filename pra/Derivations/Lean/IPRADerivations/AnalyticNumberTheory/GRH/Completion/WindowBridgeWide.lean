@@ -49,7 +49,7 @@ open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit)
 open GaussianRationalHorner (qadd qmul)
 open GaussianRationalMetric (distanceBounded qsub)
-open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr qadd_sub_cancel)
+open GaussianRationalSyntheticDivision (qmul_congr qsub_congr qadd_sub_cancel)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRootSchedule (binaryLength)
 open GeneratedExponentTables (count)
@@ -60,8 +60,8 @@ open MellinTwistPrincipal (principalName)
 open PrimeRemainderDyadicLaplaceQuadrature (sourceReady nearRows)
 open PrimeRemainderMellinDirichletPrefix (panels)
 open PrimeRemainderMellinPrimeTranspose (nodeBody)
-open StageOneOverlapClassSum (headPrecision nameClock)
-open WideRightConcrete (wideGrid widePoint widePrecision wideMesh mellin_against_twisted_wide)
+open StageOneOverlapClassSum (nameClock)
+open WideRightConcrete (wideGrid widePoint widePrecision mellin_against_twisted_wide)
 open WideRightNames (characterNames twistedNames)
 open WindowBridgeSum (times windowBody centreBody barrierBody mellinBody window_mellin_bridge)
 
@@ -70,11 +70,9 @@ variable {Γ : List (Fm PTm 1)}
 /-- **The dyadic clock of the wide grid is at most its Mellin precision.** -/
 theorem wide_clock_ready (S q d a b H j m : PTm 1) :
     Γ ⊢[PRAAx] le (decayClock q a b j H m) (widePoint S q d a b j H m) :=
-  le_trans (le_trans
-      (le_trans (le_add_right (decayClock q a b j H m) _) (le_trans (le_add_left _ _) (le_add_left _ _)))
-      (WideRightSchedule.level_decay S q d b (decayCutoff q b b m) b (succ m)
-        (binaryLength (b*b*(b*b))+succ m) (decayClock q a b j H m)))
-    (MellinCostSchedule.head_precision_later _ b)
+  le_trans (le_trans (le_trans (le_add_right _ _) (le_trans (le_add_left _ _) (le_add_left _ _)))
+    (WideRightSchedule.level_decay S q d b (decayCutoff q b b m) b (succ m)
+      (binaryLength (b*b*(b*b))+succ m) (decayClock q a b j H m))) (MellinCostSchedule.head_precision_later _ b)
 
 /-- **The source of the wide grid is ready** for `1 ≤ q`. -/
 theorem wide_source_ready (S q d a b H j m : PTm 1) (hq : Γ ⊢[PRAAx] le one q) :
@@ -113,10 +111,7 @@ theorem window_against_names_wide (S q d a b H j m : PTm 1)
   let SP := GaussianRationalFiniteSum.sum
     (nodeBody g (widePoint S q d a b j H m) (mellinPoint a b j (b*H) b) (b*b)) N (var 0)
   let SC := GaussianRationalFiniteSum.sum (times M (centreBody g)) N (var 0)
-  have shuffle : Γ ⊢[PRAAx] qadd (qadd SW SC) SP ≐ qadd (qadd SW SP) SC :=
-    (GaussianRationalSumAlgebra.qadd_associative SW SC SP).eqTrans
-      ((qadd_congr (.eqRefl SW) (GaussianReciprocalHorner.qadd_commutative SC SP)).eqTrans
-        (GaussianRationalSumAlgebra.qadd_associative SW SP SC).eqSymm)
+  have shuffle : Γ ⊢[PRAAx] qadd (qadd SW SC) SP ≐ qadd (qadd SW SP) SC := by ipra_gauss_eq
   exact distance_congr
     (qmul_congr (.eqRefl _) ((qsub_congr (shuffle.eqTrans
         (window_mellin_bridge g (widePoint S q d a b j H m) (mellinPoint a b j (b*H) b) (b*b) N (var 0)

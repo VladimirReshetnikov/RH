@@ -55,7 +55,6 @@ open GaussianPositiveRationalLogarithm (fraction sample)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_radius_scale distance_triangle_same)
 open GaussianRationalHorner (qadd qmul positive_product)
 open GaussianRationalMetric (qsub bounded distanceBounded)
-open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalReciprocal (bound_congr bounded_product bounded_product_one bounded_difference_one)
 open GaussianRationalRoundedPower (distance_mul_left distance_mul_left_one)
 open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr)
@@ -100,19 +99,16 @@ theorem log_radius (a b V : PTm n) (hab : Γ ⊢[PRAAx] le b a) :
 
 /-- `X/(a·U) ≤ X·b·V/(b²·U·V)` for `b ≤ a`, cleared. -/
 theorem shift_radius (X a b U V : PTm n) (hab : Γ ⊢[PRAAx] le b a) :
-    Γ ⊢[PRAAx] le (X*((b*b)*(U*V))) ((X*(b*V))*(a*U)) := by
-  ipra_le! with [hab]
+    Γ ⊢[PRAAx] le (X*((b*b)*(U*V))) ((X*(b*V))*(a*U)) := by ipra_le! with [hab]
 
 /-- `(V + 2b² + bV)·b + b²V` over `b³V` is `(V + 2b² + bV)` over `b²V`. -/
 theorem increment_radius (b V : PTm n) :
-    Γ ⊢[PRAAx] le (((V+two*(b*b))*b+one*((b*b)*V))*((b*b)*V)) (((V+two*(b*b))+b*V)*(((b*b)*V)*b)) := by
-  ipra_le!
+    Γ ⊢[PRAAx] le (((V+two*(b*b))*b+one*((b*b)*V))*((b*b)*V)) (((V+two*(b*b))+b*V)*(((b*b)*V)*b)) := by ipra_le!
 
 /-- `M·(V + 2b² + bV)/(b³V) ≤ M·(2V + 2b)·U/(b²·U·V)` for `1 ≤ b`, cleared. -/
 theorem panel_radius (M b U V : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
     Γ ⊢[PRAAx] le (((one*M)*((V+two*(b*b))+b*V))*((b*b)*(U*V)))
-      (((M*(two*V+two*b))*U)*((b*one)*((b*b)*V))) := by
-  ipra_le! with [hb]
+      (((M*(two*V+two*b))*U)*((b*one)*((b*b)*V))) := by ipra_le! with [hb]
 
 /-! ### Exact identities -/
 
@@ -125,18 +121,15 @@ theorem inverse_cancel (Z B : PTm n) (sep : Γ ⊢[PRAAx] separated Z B) :
 
 /-- `A(y') − A(y) = I·(L' − L)`. -/
 theorem shape_difference (I L L' : PTm n) :
-    Γ ⊢[PRAAx] qsub (qsub (qmul I L') (qmul I I)) (qsub (qmul I L) (qmul I I)) ≐ qmul I (qsub L' L) := by
-  ipra_gauss_eq
+    Γ ⊢[PRAAx] qsub (qsub (qmul I L') (qmul I I)) (qsub (qmul I L) (qmul I I)) ≐ qmul I (qsub L' L) := by ipra_gauss_eq
 
 /-- `(c·f)·(I·L' − I·I) = f·L' − f·I` when `I·c = 1`. -/
 theorem value_shape (c f I L' : PTm n) (hcI : Γ ⊢[PRAAx] qmul I c ≐ qone) :
-    Γ ⊢[PRAAx] qmul (qmul c f) (qsub (qmul I L') (qmul I I)) ≐ qsub (qmul f L') (qmul f I) := by
-  ipra_gauss_eq with [hcI]
+    Γ ⊢[PRAAx] qmul (qmul c f) (qsub (qmul I L') (qmul I I)) ≐ qsub (qmul f L') (qmul f I) := by ipra_gauss_eq with [hcI]
 
 /-- `(f·X − f·I) + I·f = f·X`. -/
 theorem shape_close (f I X : PTm n) :
-    Γ ⊢[PRAAx] qadd (qsub (qmul f X) (qmul f I)) (qmul I f) ≐ qmul f X := by
-  ipra_gauss_eq
+    Γ ⊢[PRAAx] qadd (qsub (qmul f X) (qmul f I)) (qmul I f) ≐ qmul f X := by ipra_gauss_eq
 
 /-- `(1/a)·((a/b)·w) = (1/b)·w`. -/
 theorem fraction_cancel (a b w : PTm n) (ha : Γ ⊢[PRAAx] le one a) (hb : Γ ⊢[PRAAx] le one b) :
@@ -159,18 +152,13 @@ theorem log_primitive_cell (p t Z R B T a b : PTm n)
   let L := sample t a b; let L' := sample t (a+one) b; let A' := qsub (qmul I L') (qmul I I)
   let w := point p Z B a b; let f := panel p Z B a b; let r := fraction one a
   -- positivity and the two compact domains
-  have ha : Γ ⊢[PRAAx] le one a := le_trans hb hab
-  have hU := unit_positive (Γ := Γ) p
-  have hV := unit_positive (Γ := Γ) t
-  have hbb := positive_product _ _ hb hb
-  have hbV : Γ ⊢[PRAAx] le one ((b*b)*unit t) := positive_product _ _ hbb hV
-  have hDc := cell_denominator_positive (Γ := Γ) p t b hb
-  have hT : Γ ⊢[PRAAx] le a (T*b) := le_trans (le_add_right a one) ht
+  have ha : Γ ⊢[PRAAx] le one a := le_trans hb hab; have hT : Γ ⊢[PRAAx] le a (T*b) := le_trans (le_add_right a one) ht
+  have hU := unit_positive (Γ := Γ) p; have hV := unit_positive (Γ := Γ) t; have hbb := positive_product _ _ hb hb
+  have hbV : Γ ⊢[PRAAx] le one ((b*b)*unit t) := positive_product _ _ hbb hV; have hDc := cell_denominator_positive (Γ := Γ) p t b hb
   have domA : Γ ⊢[PRAAx] GaussianCompactLogarithmBounds.domain a b one T :=
-    .andI (.andI ha hb) (.andI (le_congr (.eqRefl _) (one_mul a).eqSymm hab) hT)
+    .andI (.andI ha hb) (.andI (by ipra_le! with [hab]) hT)
   have domA' : Γ ⊢[PRAAx] GaussianCompactLogarithmBounds.domain (a+one) b one T :=
-    .andI (.andI (le_trans ha (le_add_right a one)) hb)
-      (.andI (le_congr (.eqRefl _) (one_mul (a+one)).eqSymm (le_trans hab (le_add_right a one))) ht)
+    .andI (.andI (by ipra_le! with [ha]) hb) (.andI (by ipra_le! with [hab]) ht)
   -- caps
   have bI : Γ ⊢[PRAAx] bounded I B one := inverse_bound Z B sep
   have bA' : Γ ⊢[PRAAx] bounded A' (shapeCap B T) one :=
@@ -188,12 +176,11 @@ theorem log_primitive_cell (p t Z R B T a b : PTm n)
   have hD1 : Γ ⊢[PRAAx] le one (PrimeRemainderMellinPowerCell.denominator p b) := positive_product _ _ hbb hU
   have t1 : Γ ⊢[PRAAx] distanceBounded (qmul (qsub P' P) A') (qmul (value p Z B a b) A')
       ((shapeCap B T*PrimeRemainderMellinPowerCell.numerator p R T b)*unit t) (cellDenominator p t b) :=
-    distance_congr (qmul_commutative _ _) (qmul_commutative _ _) (.eqRefl _)
+    distance_congr (by ipra_gauss_eq) (by ipra_gauss_eq) (.eqRefl _)
       (by dsimp only [PrimeRemainderMellinPowerCell.denominator,cellDenominator]; ipra_ring)
       (distance_radius_scale hD1 hV
         (distance_mul_left_one hD1 bA'
-          (primitive_cell p Z R B T a b
-            (.andI hc (.andI domA (.andI domA' (le_congr (Common.mul_one_right _).eqSymm (.eqRefl _) small)))))))
+          (primitive_cell p Z R B T a b (.andI hc (.andI domA (.andI domA' (by ipra_le! with [small])))))))
   -- the log increment: `L' − L ≈ 1/a`, carried by `P·I`
   have incN : Γ ⊢[PRAAx] distanceBounded (qsub L' L) r (unit t+two*(b*b)) ((b*b)*unit t) :=
     distance_radius_mono _ _ _ _ _ _

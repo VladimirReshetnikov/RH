@@ -38,20 +38,18 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.KernelFloorWindow
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianRationalReciprocal (power power_canonical)
 open GaussianRationalLowerBounds (lower lower_congr)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeNum nodeDen kernel)
 open PrimeRemainderPositiveLaplaceRationalExponential (target powerCost sample_power_error)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
-open JoinNoGoOrder (lower_radius lowerTerms subst_lowerTerms)
-open JoinNoGoMass (kernelBody kernel_body_at kernelFloor)
+open JoinNoGoOrder (lower_radius lowerTerms)
+open JoinNoGoMass (kernel_body_at kernelFloor)
 open DensityUpperMass (nodeRange subst_nodeRange)
 open KernelCapSample (halfClock halfSample rep_square half_clock_le)
-open KernelCapWindow (nodeCost subst_nodeCost)
+open KernelCapWindow (nodeCost)
 open KernelFloorRoot (norm_square_lower near_lower root_floor)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
 
 /-! ### One sample -/
 
@@ -70,7 +68,7 @@ theorem half_sample_floor (q a b J W L m : PTm n) (ha : Γ ⊢[PRAAx] le one a) 
     Γ ⊢[PRAAx] lower (halfSample q a b J W) one (pw two m) := by
   let T := pw two (L*J)
   have hT : Γ ⊢[PRAAx] le one T := pw_one_le Common.one_le_two _
-  exact root_floor _ _ _ _ (pw_one_le Common.one_le_two m) (Common.one_le_mul _ _ Common.one_le_two hT)
+  exact root_floor _ _ _ _ (pw_one_le Common.one_le_two m) (by ipra_le! with [hT])
     (near_lower _ _ _ _ T (GaussianRationalHorner.ofGaussian_canonical _ _ (pw_one_le ha J))
       (unit_positive _) hT (target_lower a b J L ha hr)
       (sample_power_error (halfClock q a b J W) a b J (two*W) ha hb (by ipra_le 2*sl hW+1))
@@ -114,8 +112,7 @@ theorem window_floor (g : Grid) (M L m x : PTm n)
     (hm : Γ ⊢[PRAAx] le (L*scalarAt g.kernelNumerator x+two) (m*(two*scalarAt g.kernelDenominator x)))
     (guard : Γ ⊢[PRAAx] floorGuard g M L x) :
     Γ ⊢[PRAAx] kernelFloor g M x (pw two (m+m)) := by
-  show Γ ⊢[PRAAx] lowerTerms (kernelBody g) M x one (pw two (m+m))
-  unfold lowerTerms
+  unfold kernelFloor lowerTerms
   ipra_enter [hi] with [hw, hr, hm] using [subst_nodeRange, subst_scalarAt]
   rw [kernel_body_at]
   simpa [Syn.shift] using lower_congr (.eqRefl _) (.eqRefl _) (pw_add two (Syn.shift m) (Syn.shift m)).eqSymm

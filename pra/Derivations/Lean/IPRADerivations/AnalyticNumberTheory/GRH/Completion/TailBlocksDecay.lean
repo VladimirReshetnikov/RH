@@ -48,8 +48,8 @@ open GaussianPositiveRealArithmetic
 open GaussianRationalExponentialTail (scalarPrefix)
 open GaussianRationalFiniteProduct (offset_at)
 open GaussianRationalFiniteSum (sum sum_canonical sum_index_congr multiplyBody multiply_body_at sum_multiply)
-open GaussianRationalHorner (canonical evaluate qmul qmul_canonical ofGaussian_canonical)
-open GaussianRationalMetric (bounded comparison_to_cleared)
+open GaussianRationalHorner (evaluate qmul qmul_canonical ofGaussian_canonical)
+open GaussianRationalMetric (comparison_to_cleared)
 open GaussianRationalPolynomialExponential (scalarBody)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalSyntheticDivision (qmul_congr qsub_congr qadd_sub_cancel qone subst_qone)
@@ -85,8 +85,7 @@ theorem node_double_decay (a t J : PTm n) (ha : Γ ⊢[PRAAx] positive a)
     (hJ : Γ ⊢[PRAAx] le (two*t) J) :
     Γ ⊢[PRAAx] rationalLE (fstT (scalarPrefix (qmul qone a) J))
       (fstT (qmul (gain t) (scalarPrefix (qmul twoPoint a) J))) := by
-  let Y := qmul qone a
-  let α := GaussianPositiveRealArithmetic.numerator (fstT Y)
+  let Y := qmul qone a; let α := GaussianPositiveRealArithmetic.numerator (fstT Y)
   let β := denominatorOf (fstT Y)
   have hβ : Γ ⊢[PRAAx] le one β := RationalArgmin.denominator_positive _
   have hYp : Γ ⊢[PRAAx] positive Y := positive_multiply _ _ positive_one ha
@@ -113,11 +112,10 @@ theorem double_decay (w a t J : PTm n) (hw : Γ ⊢[PRAAx] positive w) (ha : Γ 
     (floor : Γ ⊢[PRAAx] rationalLE (fstT (radiusPoint (two*t) one)) (fstT a))
     (hJ : Γ ⊢[PRAAx] le (two*t) J) :
     Γ ⊢[PRAAx] rationalLE (fstT (qmul w (scalarPrefix (qmul qone a) J)))
-      (fstT (qmul (gain t) (qmul w (scalarPrefix (qmul twoPoint a) J)))) := by
-  let F := scalarPrefix (qmul twoPoint a) J
-  exact rationalLE_congr (.eqRefl _)
-    (congrFst ((qmul_associative w (gain t) F).eqSymm.eqTrans
-      ((qmul_congr (qmul_commutative w (gain t)) (.eqRefl F)).eqTrans (qmul_associative (gain t) w F))))
+      (fstT (qmul (gain t) (qmul w (scalarPrefix (qmul twoPoint a) J)))) :=
+  rationalLE_congr (.eqRefl _)
+    (congrFst ((qmul_associative w (gain t) _).eqSymm.eqTrans
+      ((qmul_congr (qmul_commutative w (gain t)) (.eqRefl _)).eqTrans (qmul_associative (gain t) w _))))
     (scale_monotone w _ _ hw (positive_prefix _ J (positive_multiply _ _ positive_one ha))
       (positive_multiply _ _ (gain_positive t) (positive_prefix _ J (positive_multiply _ _ two_positive ha)))
       (node_double_decay a t J ha floor hJ))
@@ -141,8 +139,7 @@ private theorem decay_row (weight argument : PTm 2) (N i J x t : PTm n)
     Γ ⊢[PRAAx] rationalLE (fstT (inst2 (offB (nodeBody weight argument)) i (pairT N (nodeData J qone x))))
       (fstT (inst2 (multiplyBody (offB (nodeBody weight argument))) i
         (pairT (gain t) (pairT N (nodeData J twoPoint x))))) := by
-  let w := inst2 weight (N+i) x
-  let a := inst2 argument (N+i) x
+  let w := inst2 weight (N+i) x; let a := inst2 argument (N+i) x
   exact rationalLE_congr
     (congrFst ((offset_at (nodeBody weight argument) N i (nodeData J qone x)).eqTrans
       (node_at weight argument (N+i) J qone x))).eqSymm
@@ -176,11 +173,8 @@ theorem block_decay (weight argument : PTm 2) (N K d x t W : PTm n)
       (fstT (radiusPoint W one))) :
     Γ ⊢[PRAAx] rationalLE (fstT (shiftedPrefix (offB weight) (offB argument) K (succ d) (pairT N x)))
       (fstT (radiusPoint (two*W) (unit t))) := by
-  let nb := nodeBody weight argument
-  let D1 := nodeData (succ d) qone x
-  let D2 := nodeData (succ d) twoPoint x
-  let OFF1 := sum (offB nb) K (pairT N D1)
-  let OFF2 := sum (offB nb) K (pairT N D2)
+  let nb := nodeBody weight argument; let D1 := nodeData (succ d) qone x; let D2 := nodeData (succ d) twoPoint x
+  let OFF1 := sum (offB nb) K (pairT N D1); let OFF2 := sum (offB nb) K (pairT N D2)
   -- the block in the shifted form is the block in the node form at displacement one
   have asNodes : ∀ M : PTm n, Γ ⊢[PRAAx] shiftedPrefix weight argument M (succ d) x ≐ sum nb M D1 := fun M =>
     (WideTransformCap.value_one weight argument d M x).eqSymm.eqTrans (buffer_as_nodes weight argument d M x qone)

@@ -38,18 +38,17 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.LogQuadratureSum
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit_positive)
 open GaussianEulerPowerIncrement (point)
 open GaussianGammaEulerHeadShift (shifted)
-open GaussianNamedDifferenceQuotient (separated inverse)
+open GaussianNamedDifferenceQuotient (separated)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
-open GaussianRationalHorner (qadd qmul positive_product)
-open GaussianRationalMetric (qsub distanceBounded)
+open GaussianRationalHorner (qadd qmul)
+open GaussianRationalMetric (distanceBounded)
 open GaussianRationalParameterTelescope (forward forward_at forward_sum)
 open GaussianRationalRiemannRefinement (termsDistance)
 open GaussianRationalSyntheticDivision (qsub_congr)
 open GaussianDominantPairAlgebra (radiusPoint)
-open PrimeRemainderMellinPowerCell (panel)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeDen)
 open SignedGammaWindowSelection.Grid (scalarAt)
 open ClosedFormsBarrierSum (start)
@@ -99,10 +98,9 @@ theorem row_at (p t Z R B T a b N i : PTm n) (h : Γ ⊢[PRAAx] cellGuards Z R B
     (hi : Γ ⊢[PRAAx] lt i N) :
     Γ ⊢[PRAAx] distanceBounded (inst2 (forward primitiveBody) i (logDatum p Z B t a b))
       (inst2 namedBody i (logDatum p Z B t a b)) (cellNumerator p t R B T b) (cellDenominator p t b) := by
-  have next : Γ ⊢[PRAAx] a+succ i ≐ a+i+one := by ipra_ring
   rw [forward_at]
   exact distance_congr
-    (qsub_congr ((primitive_at p Z B t a b (succ i)).eqTrans (primitive_congr p Z B t b next))
+    (qsub_congr ((primitive_at p Z B t a b (succ i)).eqTrans (primitive_congr p Z B t b (by ipra_ring)))
       (primitive_at p Z B t a b i)).eqSymm
     (named_at p Z B t a b i).eqSymm (.eqRefl _) (.eqRefl _)
     (log_primitive_cell p t Z R B T (a+i) b h.andE₁ h.andE₂.andE₁ h.andE₂.andE₂.andE₁
@@ -113,11 +111,9 @@ theorem row_at (p t Z R B T a b N i : PTm n) (h : Γ ⊢[PRAAx] cellGuards Z R B
 theorem rows (p t Z R B T a b N : PTm n) (h : Γ ⊢[PRAAx] cellGuards Z R B T a b N) :
     Γ ⊢[PRAAx] termsDistance (forward primitiveBody) namedBody N (logDatum p Z B t a b)
       (logDatum p Z B t a b) (cellNumerator p t R B T b) (cellDenominator p t b) := by
-  unfold termsDistance
-  refine .allI (.impI ?_)
+  unfold termsDistance; refine .allI (.impI ?_)
   have h' : Γ.map Fm.shift ⊢[PRAAx] cellGuards (Syn.shift Z) (Syn.shift R) (Syn.shift B) (Syn.shift T)
-      (Syn.shift a) (Syn.shift b) (Syn.shift N) := by
-    simpa only [Fm.shift, Syn.shift, subst_cellGuards] using h.shift
+      (Syn.shift a) (Syn.shift b) (Syn.shift N) := by simpa only [Fm.shift, Syn.shift, subst_cellGuards] using h.shift
   simpa only [Syn.shift, subst_logDatum, subst_cellNumerator, subst_cellDenominator] using
     row_at (Syn.shift p) (Syn.shift t) (Syn.shift Z) (Syn.shift R) (Syn.shift B) (Syn.shift T)
       (Syn.shift a) (Syn.shift b) (Syn.shift N) (var 0) h'.wk Prf.hyp0
@@ -133,8 +129,7 @@ theorem log_quadrature (p t Z R B T a b N : PTm n)
     (hb : Γ ⊢[PRAAx] le one b) (hab : Γ ⊢[PRAAx] le b a)
     (ht : Γ ⊢[PRAAx] le (a+N) (T*b)) (small : Γ ⊢[PRAAx] le (R+one) a) :
     Γ ⊢[PRAAx] logQuadrature p Z B t a b N (N*cellNumerator p t R B T b) (cellDenominator p t b) :=
-  let X := logDatum p Z B t a b
-  have hD := cell_denominator_positive (Γ := Γ) p t b hb
+  let X := logDatum p Z B t a b; have hD := cell_denominator_positive (Γ := Γ) p t b hb
   distance_symmetric _ _ _ _ hD
     (distance_congr
       ((forward_sum primitiveBody N X).eqTrans

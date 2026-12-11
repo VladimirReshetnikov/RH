@@ -61,22 +61,18 @@ open GaussianDyadicRowTail (cutoff)
 open GaussianFastValueCut (distance_difference_same)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
 open GaussianRationalHorner (canonical canonical_pair evaluate positive_product qadd qmul qmul_canonical)
-open GaussianRationalMetric (bounded distanceBounded qsub qsub_canonical)
+open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalPowerDifference (distance_refl_zero)
-open GaussianRationalReciprocal (bound_congr bounded_product reciprocal)
-open GaussianRationalSyntheticDivision (qadd_congr)
-open GaussianRationalInvertibleNorm (qmul_roundtrip)
+open GaussianRationalReciprocal (bounded_product reciprocal)
 open RationalNormalForm (normalize_well_formed)
 open LargeValueChain (logDeriv)
 open PrimeRemainderPrincipalLogDerivative (reportStage)
-open PrimeRemainderPrincipalPrefixStep (logHead)
 open PrimeRemainderPrincipalRealDerivative (meshError)
 open PrimeRemainderPrincipalRealLogDerivative (collarScale poleDenominator)
 open PrincipalPrescribedCofinalComparison (length phaseFloor weightFloor)
 open PrincipalRightUniformDerivative (derivativeCap)
 open PrincipalRightVaryingMomentName (momentCutoff momentClock prefix_against_name)
 open PrincipalRightVaryingMomentProduct (phaseClock)
-open PrincipalRightVaryingMomentRetiming (eulerPrefix)
 open PrincipalTaylorSplit (source)
 open PrincipalTaylorStageAgreement (queryStage)
 open QuadraticRightBoxGrid (centeredVertex)
@@ -87,7 +83,7 @@ open RetainedVaryingEulerLogTail (rate mass)
 open PrimeWindowTowerPrincipalColumn (outsideAxis principalModel principal_column_at_vertex)
 open PrimeWindowTowerPrincipalValue (tailCost witnessLength)
 open MellinTwistPrincipal (principalName)
-open PrincipalPoleChart (poleCentre poleScale four_positive pole_centre_canonical)
+open PrincipalPoleChart (poleCentre poleScale)
 open PrincipalPoleGerm (poleRoom principalGerm principal_germ_at room_two)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -103,11 +99,9 @@ def poleModel (q J u k z : PTm n) : PTm n :=
     (qmul (radiusPoint (num 4) one) (evaluate (principalGerm q J u k) (poleCoordinate J z)))
 
 theorem pole_coordinate_point (J z : PTm n) (hz : Γ ⊢[PRAAx] canonical z) :
-    Γ ⊢[PRAAx] qadd (poleCentre J) (qmul poleScale (poleCoordinate J z)) ≐ z :=
-  (qadd_congr (.eqRefl _) (qmul_roundtrip _ _ _
-      (GaussianRationalTravelScaling.inverse_radius (num 4) one four_positive (le_refl one))
-      (qsub_canonical _ _))).eqTrans
-    (GaussianRationalLinearProduct.add_sub_right _ _ hz)
+    Γ ⊢[PRAAx] qadd (poleCentre J) (qmul poleScale (poleCoordinate J z)) ≐ z := by
+  have _ := hz
+  ipra_gauss_eq using [poleCoordinate, poleScale, radiusPoint, GaussianDominantPairAlgebra.radiusNumerator]
 
 /-- **The Taylor model against the germ.** -/
 theorem model_against_germ (q J u k z : PTm n) (hq : Γ ⊢[PRAAx] le one q)
@@ -129,9 +123,9 @@ theorem vertex_coordinate_small (q J S H i j N : PTm n) (hq : Γ ⊢[PRAAx] le o
     (hS : Γ ⊢[PRAAx] le one S) (hNE : Γ ⊢[PRAAx] le (num 4*poleRoom q J) N)
     (near : Γ ⊢[PRAAx] withinAxis S H i j N) :
     Γ ⊢[PRAAx] bounded (poleCoordinate J (centeredVertex J S H i j)) one (poleRoom q J) := by
-  have hE : Γ ⊢[PRAAx] le one (poleRoom q J) := le_trans Common.one_le_two (room_two q J hq)
+  have hE : Γ ⊢[PRAAx] le one (poleRoom q J) := by ipra_le! with [room_two q J hq]
   have hN : Γ ⊢[PRAAx] le one N := by ipra_le! with [hE, hNE]
-  exact bounded_radius_mono _ _ _ _ _ (positive_product _ _ (le_refl one) hN) hE (by ipra_le! with [hNE])
+  exact bounded_radius_mono _ _ _ _ _ (by ipra_le! with [hN]) hE (by ipra_le! with [hNE])
     (bounded_product _ _ (num 4) one one N (le_refl one) hN (radius_bounded (num 4) one (le_refl one))
       (distance_to_axis J S H i j N hS hN near))
 

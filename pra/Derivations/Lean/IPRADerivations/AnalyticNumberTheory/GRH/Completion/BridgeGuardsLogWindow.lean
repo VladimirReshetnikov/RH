@@ -61,7 +61,7 @@ open PrimeRemainderMellinPowerSum (primitiveDiff cost)
 open SignedGammaWindowSelection.Grid (scalarAt)
 open ClosedFormsBarrierSum (start)
 open ClosedFormsLogSum (logPrimitiveDiff logTerm tot horizonFact logClockOf panelZ logGuards)
-open LogQuadratureCell (cellNumerator cellDenominator shapeCap cell_denominator_positive)
+open LogQuadratureCell (cellNumerator shapeCap cell_denominator_positive)
 open LogQuadratureSum (log_window_closed)
 open BridgeGuardsPowerCap (powerCapBound log_guards_window)
 open BridgeGuardsHalfPlane (compact_of_shifted compact_mono)
@@ -82,8 +82,7 @@ theorem cell_poly (S K C M B T b U V : PTm n) (hb : Γ ⊢[PRAAx] le one b) (hU 
     (hV : Γ ⊢[PRAAx] le (b*b) V) :
     Γ ⊢[PRAAx] le ((S*(K*U+C*(b*b)))*V+(M*(B*(V+two*(b*b))))*U+(B*(one*(two*(T+one))))*(b*V)+
         (M*(two*V+two*b))*U)
-      ((S*(K+C)+(two*(M*B)+M*B+(two*(B*(T+one))+two*(two*M))))*(U*V)) := by
-  ipra_le! with [hb, hU, hV]
+      ((S*(K+C)+(two*(M*B)+M*B+(two*(B*(T+one))+two*(two*M))))*(U*V)) := by ipra_le! with [hb, hU, hV]
 
 /-- **One cell at fine clocks**: `cellNumerator ≤ cellCost·U·V` for `b² ≤ U`, `b² ≤ V`. -/
 theorem cell_cost_le (p t R B T b : PTm n) (hb : Γ ⊢[PRAAx] le one b) (hU : Γ ⊢[PRAAx] le (b*b) (unit p))
@@ -102,7 +101,7 @@ theorem window_poly (N K X Y c C F b U V T : PTm n) (hb : Γ ⊢[PRAAx] le one b
       ((((N*(one*((one*K)*num 8)))*((b*b)*(U*V))+(one*(N*X))*((b*one)*V))*(F*b)+
           (c*C)*(((b*one)*V)*((b*b)*(U*V))))*(F*b))
       ((F*(T*(num 8*K+Y))+c*C)*((((b*one)*V)*((b*b)*(U*V)))*(F*b))) := by
-  have hNV : Γ ⊢[PRAAx] le N (T*V) := le_trans hN (mul_le_mul_left T (by ipra_le! with [hb, hV]))
+  have hNV : Γ ⊢[PRAAx] le N (T*V) := by ipra_le! with [hb, hV, hN]
   ipra_le! with [hNV, hN, hX]
 
 /-- `b² ≤ 2^c` from `2v ≤ c`, `b = 2^v`. -/
@@ -131,9 +130,8 @@ theorem log_window_dyadic (g : Grid) (p z B : PTm 1) (R T K N x : PTm n)
   have hV : Γ ⊢[PRAAx] le (nodeDen g x*nodeDen g x) (unit (logClockOf g x)) := square_le_unit _ _ tclock
   have hFb := positive_product _ _ (GammaEulerMesh.factorial_positive (Γ := Γ) (scalarAt g.source.horizon x)) hb
   distance_radius_mono _ _ _ _ _ _
-    (positive_product _ _ (positive_product _ _
-        (positive_product _ _ (positive_product _ _ hb (le_refl one)) (unit_positive _))
-        (cell_denominator_positive (scalarAt p x) (logClockOf g x) _ hb)) hFb)
+    (by ipra_pos with [unit_positive (Γ := Γ) (logClockOf g x), cell_denominator_positive (scalarAt p x) (logClockOf g x) _ hb]
+      using [ClosedFormsLogSum.logScale, LogQuadratureSum.windowLogDen])
     hFb
     (window_poly N K _ (cellCost R (scalarAt B x) T) (scalarAt g.centerPos x) (cost R (scalarAt B x) T)
       (horizonFact g x) (nodeDen g x) (unit (scalarAt p x)) (unit (logClockOf g x)) T hb hV
