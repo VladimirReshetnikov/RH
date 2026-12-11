@@ -39,7 +39,7 @@ def majorantBody (k : PTm 2) : PTm 2 :=
   let x := var 1
   add (multiply (fstT (sndT x)) (inst2 k (var 0) (fstT x))) (sndT (sndT x))
 
-private theorem majorant_at (k : PTm 2) (i x α β : PTm n) : Γ ⊢[PRAAx]
+theorem majorant_at (k : PTm 2) (i x α β : PTm n) : Γ ⊢[PRAAx]
     inst2 (majorantBody k) i (data x α β) ≐ add (multiply α (inst2 k i x)) β := by
   change Γ ⊢[PRAAx] Syn.subst ![i,data x α β] (majorantBody k) ≐ _
   simp only [majorantBody, subst_inst2, subst_add, subst_multiply, subst_sndT, subst_fstT, Syn.subst_var,

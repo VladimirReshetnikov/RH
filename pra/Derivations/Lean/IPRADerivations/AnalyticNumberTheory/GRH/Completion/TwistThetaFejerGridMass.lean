@@ -38,24 +38,31 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 def data (p P M : PTm n) : PTm n := pairT M (pairT p P)
 ipra_subst data
 
-def kernelBody : PTm 2 := embed (nativeKernel (fstT (sndT (var 1))) (sndT (sndT (var 1))) (fstT (var 1)) (var 0))
+def realKernelBody : PTm 2 := nativeKernel (fstT (sndT (var 1))) (sndT (sndT (var 1))) (fstT (var 1)) (var 0)
+def kernelBody : PTm 2 := RationalGaussianRealPart.embedBody realKernelBody
 
-theorem kernel_at (p P M k : PTm n) : Γ ⊢[PRAAx] inst2 kernelBody k (data p P M) ≐ embed (nativeKernel p P M k) := by
+private theorem subst_kernel {i j : ℕ} (σ : Fin i → PTm j) (a b c d : PTm i) :
+    Syn.subst σ (nativeKernel a b c d) =
+      nativeKernel (Syn.subst σ a) (Syn.subst σ b) (Syn.subst σ c) (Syn.subst σ d) := by
+  simp only [nativeKernel, normalizedSquare, CharacterAdditivePrefixCancellation.prefixSum,
+    subst_multiply, subst_fraction, subst_qnormSq, subst_sum, CharacterAdditiveCycleCancellation.subst_data,
+    one, PTm.subst_succ, PTm.subst_zero]
+
+theorem real_kernel_at (p P M k : PTm n) : Γ ⊢[PRAAx] inst2 realKernelBody k (data p P M) ≐ nativeKernel p P M k := by
   let x := data p P M
   have hM : Γ ⊢[PRAAx] fstT x ≐ M := by ipra_pair_simp using [x, data]
   have hp : Γ ⊢[PRAAx] fstT (sndT x) ≐ p := by ipra_pair_simp using [x, data]
   have hP : Γ ⊢[PRAAx] sndT (sndT x) ≐ P := by ipra_pair_simp using [x, data]
-  change Γ ⊢[PRAAx] inst2 kernelBody k x ≐ _
-  have subst_kernel {i j : ℕ} (σ : Fin i → PTm j) (a b c d : PTm i) :
-      Syn.subst σ (nativeKernel a b c d) =
-        nativeKernel (Syn.subst σ a) (Syn.subst σ b) (Syn.subst σ c) (Syn.subst σ d) := by
-    simp only [nativeKernel, normalizedSquare, CharacterAdditivePrefixCancellation.prefixSum,
-      subst_multiply, subst_fraction, subst_qnormSq, subst_sum, CharacterAdditiveCycleCancellation.subst_data,
-      one, PTm.subst_succ, PTm.subst_zero]
-  simp only [kernelBody, inst2, subst_embed, subst_kernel, subst_fstT, subst_sndT, Syn.subst_var,
+  change Γ ⊢[PRAAx] inst2 realKernelBody k x ≐ _
+  simp only [realKernelBody, inst2, subst_kernel, subst_fstT, subst_sndT, Syn.subst_var,
     Matrix.cons_val_zero, Matrix.cons_val_one]
-  ipra_congr (embed (nativeKernel (var 0) (var 1) (var 2) (var 3)) : PTm 4)
-    with [hp, hP, hM, .eqRefl k] using [subst_embed, subst_kernel]
+  ipra_congr (nativeKernel (var 0) (var 1) (var 2) (var 3) : PTm 4)
+    with [hp, hP, hM, .eqRefl k] using [subst_kernel]
+
+theorem kernel_at (p P M k : PTm n) : Γ ⊢[PRAAx] inst2 kernelBody k (data p P M) ≐ embed (nativeKernel p P M k) := by
+  simp only [kernelBody, RationalGaussianRealPart.embedBody, inst2, subst_embed]
+  change Γ ⊢[PRAAx] embed (inst2 realKernelBody k (data p P M)) ≐ embed (nativeKernel p P M k)
+  ipra_congr (embed (var 0) : PTm 1) with [real_kernel_at p P M k] using [subst_embed]
 
 /-- Average of the literal real kernel weights on the period grid. -/
 def gridMass (p P M : PTm n) : PTm n := qmul (weight one one P) (sum kernelBody P (data p P M))
