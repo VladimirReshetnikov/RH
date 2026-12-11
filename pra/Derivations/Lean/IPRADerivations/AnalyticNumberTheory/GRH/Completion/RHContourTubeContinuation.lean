@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourContinuation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourSweepOrder
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourTube
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourSeparation
 
 /-! Continuation with scale S independent of raw root denominators.
 If both lists and the reference pole avoid the tubes, only the
@@ -27,7 +27,8 @@ open RHContourSweepDegree (pay demand_grows all_costs)
 open RHContourSweepExit (bits target all_points)
 open RHContourSweepOrder (order pays)
 open RHContourThreeSides (base base_at)
-open RHContourTube (guarded outside separation exterior_distance)
+open RHContourTube (guarded outside exterior_distance)
+open RHContourSeparation (separated of_guarded at_node)
 open RHContourWeightedNodes (uniform)
 open RHContourWindow (Window)
 open WeightedContourNode (window_table_length)
@@ -35,35 +36,52 @@ open WeightedContourTables (polyTable)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
+theorem centre_of_separated (J S X U A x j Ru Rt rb : PTm n)
+    (hS : Γ ⊢[PRAAx] le one S) (hA : Γ ⊢[PRAAx] le one A)
+    (gu : Γ ⊢[PRAAx] separated J S X U Ru) (gt : Γ ⊢[PRAAx] separated J S X U Rt)
+    (gap : Γ ⊢[PRAAx] outside J S X U rb)
+    (on : Γ ⊢[PRAAx] onContour A S X U x j) :
+    Γ ⊢[PRAAx] centreApart rb Ru Rt (centered J x (A*S) j (A*U)) one S :=
+  .andI (at_node _ _ _ _ _ _ _ _ gu hA on)
+    (.andI (at_node _ _ _ _ _ _ _ _ gt hA on)
+      (exterior_distance _ _ _ _ _ _ _ _ hS hA gap on))
+
 theorem centre (J S X U A x j Ru Rt rb : PTm n)
     (hS : Γ ⊢[PRAAx] le one S) (hA : Γ ⊢[PRAAx] le one A)
     (gu : Γ ⊢[PRAAx] guarded J S X U Ru) (gt : Γ ⊢[PRAAx] guarded J S X U Rt)
     (gap : Γ ⊢[PRAAx] outside J S X U rb)
     (on : Γ ⊢[PRAAx] onContour A S X U x j) :
     Γ ⊢[PRAAx] centreApart rb Ru Rt (centered J x (A*S) j (A*U)) one S :=
-  .andI (separation _ _ _ _ _ _ _ _ hS hA gu on)
-    (.andI (separation _ _ _ _ _ _ _ _ hS hA gt on)
-      (exterior_distance _ _ _ _ _ _ _ _ hS hA gap on))
+  centre_of_separated J S X U A x j Ru Rt rb hS hA
+    (of_guarded _ _ _ _ _ hS gu) (of_guarded _ _ _ _ _ hS gt) gap on
 
 private theorem apart_congr {c z rb Ru Rt S : PTm n}
     (eq : Γ ⊢[PRAAx] c ≐ z) (h : Γ ⊢[PRAAx] centreApart rb Ru Rt c one S) :
     Γ ⊢[PRAAx] centreApart rb Ru Rt z one S := by
   ipra_transport h with [eq]
 
-theorem at_base (J S X U Ru Rt rb : PTm n)
+theorem base_of_separated (J S X U Ru Rt rb : PTm n)
     (hS : Γ ⊢[PRAAx] le one S) (hX : Γ ⊢[PRAAx] le X (two*S))
-    (gu : Γ ⊢[PRAAx] guarded J S X U Ru) (gt : Γ ⊢[PRAAx] guarded J S X U Rt)
+    (gu : Γ ⊢[PRAAx] separated J S X U Ru) (gt : Γ ⊢[PRAAx] separated J S X U Rt)
     (gap : Γ ⊢[PRAAx] outside J S X U rb) :
     Γ ⊢[PRAAx] centreApart rb Ru Rt (base J) one S := by
   have on : Γ ⊢[PRAAx] onContour one S X U (two*(one*S)) (one*U) :=
     .andI (.andI (by ipra_le! with [hX]) (.andI (le_refl _) (by ipra_le!)))
       (.orI₁ (.orI₂ (.eqRefl _)))
   exact apart_congr (base_at J one S U (le_refl _) hS).eqSymm
-    (centre J S X U _ _ _ Ru Rt rb hS (le_refl _) gu gt gap on)
+    (centre_of_separated J S X U _ _ _ Ru Rt rb hS (le_refl _) gu gt gap on)
 
-theorem of_caps (J S X U H P K rb κ f r0 Ru Rt B : PTm n)
-    (hS : Γ ⊢[PRAAx] le one S) (hX : Γ ⊢[PRAAx] le X (two*S)) (hU : Γ ⊢[PRAAx] le U (S*H))
+theorem at_base (J S X U Ru Rt rb : PTm n)
+    (hS : Γ ⊢[PRAAx] le one S) (hX : Γ ⊢[PRAAx] le X (two*S))
     (gu : Γ ⊢[PRAAx] guarded J S X U Ru) (gt : Γ ⊢[PRAAx] guarded J S X U Rt)
+    (gap : Γ ⊢[PRAAx] outside J S X U rb) :
+    Γ ⊢[PRAAx] centreApart rb Ru Rt (base J) one S :=
+  base_of_separated J S X U Ru Rt rb hS hX
+    (of_guarded _ _ _ _ _ hS gu) (of_guarded _ _ _ _ _ hS gt) gap
+
+theorem control (J S X U H P K rb κ f r0 Ru Rt B : PTm n)
+    (hS : Γ ⊢[PRAAx] le one S) (hX : Γ ⊢[PRAAx] le X (two*S)) (hU : Γ ⊢[PRAAx] le U (S*H))
+    (gu : Γ ⊢[PRAAx] separated J S X U Ru) (gt : Γ ⊢[PRAAx] separated J S X U Rt)
     (gap : Γ ⊢[PRAAx] outside J S X U rb)
     (upper : Γ ⊢[PRAAx] caps J S X U P S B) :
     Γ ⊢[PRAAx] controls J S X U P K rb κ f r0 Ru Rt S (diskBound J H (polyTable K rb κ f r0)) B := by
@@ -74,8 +92,17 @@ theorem of_caps (J S X U H P K rb κ f r0 Ru Rt B : PTm n)
   ipra_enter [on] with [hA,hS,hX,hU,gu,gt,gap,cols]
   ipra_specialize cols at (var 1) as col using [meshCap]
   ipra_specialize col at (var 0) as win with [on] using [columnCap]
-  exact .andI (centre _ _ _ _ _ _ _ _ _ _ hS hA gu gt gap on)
+  exact .andI (centre_of_separated _ _ _ _ _ _ _ _ _ _ hS hA gu gt gap on)
     (.andI (local_bound _ _ _ _ _ _ _ _ _ _ hS hA hX hU hS on) win)
+
+theorem of_caps (J S X U H P K rb κ f r0 Ru Rt B : PTm n)
+    (hS : Γ ⊢[PRAAx] le one S) (hX : Γ ⊢[PRAAx] le X (two*S)) (hU : Γ ⊢[PRAAx] le U (S*H))
+    (gu : Γ ⊢[PRAAx] guarded J S X U Ru) (gt : Γ ⊢[PRAAx] guarded J S X U Rt)
+    (gap : Γ ⊢[PRAAx] outside J S X U rb)
+    (upper : Γ ⊢[PRAAx] caps J S X U P S B) :
+    Γ ⊢[PRAAx] controls J S X U P K rb κ f r0 Ru Rt S (diskBound J H (polyTable K rb κ f r0)) B :=
+  control J S X U H P K rb κ f r0 Ru Rt B hS hX hU
+    (of_guarded _ _ _ _ _ hS gu) (of_guarded _ _ _ _ _ hS gt) gap upper
 
 variable (w : Window n) (B : PTm n)
 
@@ -90,11 +117,11 @@ def estimates :=
   caps w.J w.S w.X w.U table w.S B ⋏
   seed table w.K w.rb w.κ w.f w.r0 w.Ru w.Rt (base w.J) w.S (first w B)
 
-theorem nodes
+theorem nodes_of_separated
     (hS : Γ ⊢[PRAAx] le one w.S) (hX : Γ ⊢[PRAAx] le w.X (two*w.S))
     (hU : Γ ⊢[PRAAx] le one w.U) (high : Γ ⊢[PRAAx] le w.U (w.S*w.H))
-    (gu : Γ ⊢[PRAAx] guarded w.J w.S w.X w.U w.Ru)
-    (gt : Γ ⊢[PRAAx] guarded w.J w.S w.X w.U w.Rt)
+    (gu : Γ ⊢[PRAAx] separated w.J w.S w.X w.U w.Ru)
+    (gt : Γ ⊢[PRAAx] separated w.J w.S w.X w.U w.Rt)
     (gap : Γ ⊢[PRAAx] outside w.J w.S w.X w.U w.rb)
     (given : Γ ⊢[PRAAx] estimates w B) :
     Γ ⊢[PRAAx] uniform w.J w.S w.X w.U w.K w.rb w.κ w.f w.Ru w.Rt w.Pw (degree w B) w.D := by
@@ -103,9 +130,9 @@ theorem nodes
   have hN : Γ ⊢[PRAAx] le one n := by ipra_pos using [n,N]
   have hP := window_table_length (Γ := Γ) w.Pw d w.f w.r0
   have res := residue_bound (Γ := Γ) w
-  have control := of_caps w.J w.S w.X w.U w.H (P (sized w B)) w.K w.rb w.κ w.f w.r0 w.Ru w.Rt B
+  have control := control w.J w.S w.X w.U w.H (P (sized w B)) w.K w.rb w.κ w.f w.r0 w.Ru w.Rt B
     hS hX high gu gt gap given.andE₁
-  have far := at_base _ _ _ _ _ _ _ hS hX gu gt gap
+  have far := base_of_separated _ _ _ _ _ _ _ hS hX gu gt gap
   have enough := pays (Γ := Γ) w.Ru w.Rt w.S w.Bc (L w) B (T w) w.D
   have obs := start _ _ _ _ _ _ _ _ _ _ _ _ _ hS hN hP far res enough given.andE₂
   ipra_rcases all_costs w.Ru w.Rt w.S w.Bc (L w) B n (T w) (last w B) enough as ⟨costs,hp⟩
@@ -114,8 +141,20 @@ theorem nodes
     (.andI (le_add_right _ _) (.andI paid (.andI hS (.andI hX (.andI hU (.andI high
       (.andI hS (.andI hN (.andI hP (.andI res (.andI control (.andI costs obs))))))))))))
 
+theorem nodes
+    (hS : Γ ⊢[PRAAx] le one w.S) (hX : Γ ⊢[PRAAx] le w.X (two*w.S))
+    (hU : Γ ⊢[PRAAx] le one w.U) (high : Γ ⊢[PRAAx] le w.U (w.S*w.H))
+    (gu : Γ ⊢[PRAAx] guarded w.J w.S w.X w.U w.Ru)
+    (gt : Γ ⊢[PRAAx] guarded w.J w.S w.X w.U w.Rt)
+    (gap : Γ ⊢[PRAAx] outside w.J w.S w.X w.U w.rb)
+    (given : Γ ⊢[PRAAx] estimates w B) :
+    Γ ⊢[PRAAx] uniform w.J w.S w.X w.U w.K w.rb w.κ w.f w.Ru w.Rt w.Pw (degree w B) w.D :=
+  nodes_of_separated w B hS hX hU high
+    (of_guarded _ _ _ _ _ hS gu) (of_guarded _ _ _ _ _ hS gt) gap given
+
 #print axioms centre
 #print axioms of_caps
+#print axioms nodes_of_separated
 #print axioms nodes
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RHContourTubeContinuation
