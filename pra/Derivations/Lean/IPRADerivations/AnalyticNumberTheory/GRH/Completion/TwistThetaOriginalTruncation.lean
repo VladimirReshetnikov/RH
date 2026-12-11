@@ -34,7 +34,7 @@ def thetaSum (f : PTm 2) (N q U V j p x z : PTm n) : PTm n :=
 
 ipra_subst thetaSum [GaussianRationalFiniteSum.subst_sum, subst_originalData]
 
-private theorem character_unit (q a : PTm n) : Γ ⊢[PRAAx] bounded (primeCharacter q a) one one := by
+theorem character_unit (q a : PTm n) : Γ ⊢[PRAAx] bounded (primeCharacter q a) one one := by
   have parts := parts_bounded (Γ := Γ) q a
   exact bounded_radius_mono_same (le_refl one)
     (absd_le (by ipra_le! with [parts.andE₁]) (by ipra_le! with [parts.andE₂]))
