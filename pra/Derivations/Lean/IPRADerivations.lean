@@ -720,6 +720,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiMeanZ
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiNumeratorProduct
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiCoprimeMobius
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiPositiveMultiplePrefix
+import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiImprimitivePrefix
+import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.TwistPrimeResidues
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RealCharClosure
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CrtTwist
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.DyadicCharacterIntervals
