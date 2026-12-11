@@ -4,6 +4,9 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.LogReading
 import IPRADerivations.Core.BoundedSums
 import IPRADerivations.Core.CommonLemmas
 import IPRADerivations.Core.OrderCertificates
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Core.RewriteTactics
 
 /-!
 # GRH in iPRA, step 5: bounds for compiled products and their binary logarithms
@@ -26,7 +29,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
 open PacketLanguage
 open scoped Fm
 open LeanProofs.ConciseIPRA.PTm (app zero succ)
-open LeanProofs.IPRA.PTm (monus num pred)
+open LeanProofs.IPRA.PTm (num pred)
 open LeanProofs.ConciseIPRA.Syn (var)
 
 variable {k : Nat} {Γ : List (Fm PTm k)} {ctx : List String}
@@ -101,60 +104,50 @@ theorem agg_prod_le {name : String} (body : E (name :: ctx)) (w : Fin ctx.length
 /-! ## Comparing powers of two -/
 
 theorem pw_two_lt_succ (b : PTm k) : Γ ⊢[PRAAx] lt (pw (num 2) b) (pw (num 2) (succ b)) := by
-  have hp := pw_one_le (Γ := Γ) le_one_two b
-  have e := pw_succ (Γ := Γ) (num 2) b
-  exact le_congr (.eqRefl _) e.eqSymm (by ipra_le sl hp)
+  ipra_rw [pw_succ (num 2) b]
+  ipra_le! with [pw_one_le (Γ := Γ) le_one_two b]
 
 /-- `2^b < 2^{a}` is impossible when `a ≤ b`; so `2^a ≤ 2^b` gives `a ≤ b`. -/
 theorem le_of_pw_two_le {a b : PTm k} (h : Γ ⊢[PRAAx] le (pw (num 2) a) (pw (num 2) b)) :
     Γ ⊢[PRAAx] le a b := by
-  refine .orE (lt_or_le b a) ?_ Prf.hyp0
-  have hba : (lt b a :: Γ) ⊢[PRAAx] lt b a := Prf.hyp0
-  exact le_lt_absurd _ (le_trans (pw_le_pw_exp le_one_two hba) h.wk) (pw_two_lt_succ b)
+  ipra_rcases lt_or_le b a as hba | hle with [h]
+  · exact le_lt_absurd _ (le_trans (pw_le_pw_exp le_one_two hba) h) (pw_two_lt_succ b)
+  · exact hle
 
 /-- `2^a < 2^{b+1}` gives `a ≤ b`. -/
 theorem le_of_pw_two_lt_succ {a b : PTm k} (h : Γ ⊢[PRAAx] lt (pw (num 2) a) (pw (num 2) (succ b))) :
     Γ ⊢[PRAAx] le a b := by
-  refine .orE (lt_or_le b a) ?_ Prf.hyp0
-  have hba : (lt b a :: Γ) ⊢[PRAAx] lt b a := Prf.hyp0
-  exact le_lt_absurd _ (pw_le_pw_exp le_one_two hba) h.wk
+  ipra_rcases lt_or_le b a as hba | hle with [h]
+  · exact le_lt_absurd _ (pw_le_pw_exp le_one_two hba) h
+  · exact hle
 
 /-! ## The binary logarithm: zero, upper bounds, monotonicity -/
 
 theorem blog_zero : Γ ⊢[PRAAx] blog (zero : PTm k) ≐ zero := by
-  refine (readLog zero).eqTrans ((logAgg_succ zero zero).eqTrans ?_)
-  refine (congrAdd (logAgg_zero _) (congrMonus (zero_mul _) (logAgg_zero _))).eqTrans ?_
-  exact (congrAdd (.eqRefl _) (zero_monus _)).eqTrans (zero_add _)
+  ipra_rw [readLog zero, logAgg_succ zero zero, logAgg_zero, zero_mul, zero_monus, zero_add]
 
 /-- `A ≤ 2^E` gives `b(A) ≤ E`. -/
 theorem blog_le_of_le_pw {A E : PTm k} (h : Γ ⊢[PRAAx] le A (pw (num 2) E)) :
     Γ ⊢[PRAAx] le (blog A) E := by
-  refine .orE (zero_or_succ A) ?_ ?_
-  · have hA : ((A ≐ zero) :: Γ) ⊢[PRAAx] A ≐ zero := Prf.hyp0
-    exact le_congr ((congrAp1 logCode hA).eqTrans blog_zero).eqSymm (.eqRefl _) (zero_le E)
-  · have hA : ((A ≐ succ (pred A)) :: Γ) ⊢[PRAAx] A ≐ succ (pred A) := Prf.hyp0
-    have e : ((A ≐ succ (pred A)) :: Γ) ⊢[PRAAx] blog (succ (pred A)) ≐ blog A :=
-      (congrAp1 logCode hA).eqSymm
-    have h1 := le_congr (congrAp2 powF e (.eqRefl _)) hA.eqSymm (blog_le (pred A))
-    exact le_of_pw_two_le (le_trans h1 h.wk)
+  ipra_rcases zero_or_succ A as hA | hA with [h]
+  · ipra_rw [hA, blog_zero]
+    exact zero_le E
+  · have h1 := le_congr (.eqRefl _) hA.eqSymm (blog_le (pred A))
+    ipra_rw [← hA] at h1
+    exact le_of_pw_two_le (le_trans h1 h)
 
 /-- The compiled binary logarithm is nondecreasing. -/
 theorem blog_mono {x y : PTm k} (h : Γ ⊢[PRAAx] le x y) : Γ ⊢[PRAAx] le (blog x) (blog y) := by
-  refine .orE (zero_or_succ x) ?_ ?_
-  · have hx : ((x ≐ zero) :: Γ) ⊢[PRAAx] x ≐ zero := Prf.hyp0
-    exact le_congr ((congrAp1 logCode hx).eqTrans blog_zero).eqSymm (.eqRefl _) (zero_le _)
-  · have hx : ((x ≐ succ (pred x)) :: Γ) ⊢[PRAAx] x ≐ succ (pred x) := Prf.hyp0
-    -- `y = (y ∸ 1) + 1` because `1 ≤ x ≤ y`.
-    have hy1 : ((x ≐ succ (pred x)) :: Γ) ⊢[PRAAx] le (succ zero) y :=
-      le_trans (le_congr (.eqRefl _) hx.eqSymm (Order.succ_le_succ (zero_le _))) h.wk
-    have hy : ((x ≐ succ (pred x)) :: Γ) ⊢[PRAAx] y ≐ succ (pred y) :=
-      Common.pos_of_one_le hy1
-    have ex : ((x ≐ succ (pred x)) :: Γ) ⊢[PRAAx] blog (succ (pred x)) ≐ blog x :=
-      (congrAp1 logCode hx).eqSymm
-    have ey : ((x ≐ succ (pred x)) :: Γ) ⊢[PRAAx] blog (succ (pred y)) ≐ blog y :=
-      (congrAp1 logCode hy).eqSymm
-    have lo := le_congr (congrAp2 powF ex (.eqRefl _)) hx.eqSymm (blog_le (pred x))
-    have hi := lt_congr hy.eqSymm (congrAp2 powF (congrSucc ey) (.eqRefl _)) (lt_blog (pred y))
-    exact le_of_pw_two_lt_succ (lt_of_le_of_lt (le_trans lo h.wk) hi)
+  ipra_rcases zero_or_succ x as hx | hx with [h]
+  · ipra_rw [hx, blog_zero]
+    exact zero_le _
+  · -- `y = (y ∸ 1) + 1` because `1 ≤ x ≤ y`.
+    have hy1 : ((x ≐ succ (pred x)) :: Γ) ⊢[PRAAx] le (succ zero) y := by ipra_le! with [hx, h]
+    have hy := Common.pos_of_one_le hy1
+    have lo := le_congr (.eqRefl _) hx.eqSymm (blog_le (pred x))
+    have hi := lt_congr hy.eqSymm (.eqRefl _) (lt_blog (pred y))
+    ipra_rw [← hx] at lo
+    ipra_rw [← hy] at hi
+    exact le_of_pw_two_lt_succ (lt_of_le_of_lt (le_trans lo h) hi)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH

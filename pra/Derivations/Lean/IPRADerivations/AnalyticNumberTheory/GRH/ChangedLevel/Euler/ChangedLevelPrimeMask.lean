@@ -1,6 +1,9 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Euler.ChangedLevelPrimeChain
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.EulerProduct
 import IPRADerivations.Core.CongruenceTactic
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.RewriteTactics
 
 /-!
 # First introductions of the primes in the correction mask
@@ -49,7 +52,7 @@ private theorem mask_on {p A : PTm n} (h : Γ ⊢[PRAAx] isP p ≐ one) (hd : Γ
     Γ ⊢[PRAAx] mask p A ≐ one := by
   unfold mask
   rw [inst2_e]
-  exact (congrMul h (eqb_of_eq hd)).eqTrans (one_mul one)
+  ipra_rw [h, eqb_of_eq hd, one_mul]
 
 private theorem mask_off {p A : PTm n} (h : Γ ⊢[PRAAx] neg (dvd p A)) :
     Γ ⊢[PRAAx] mask p A ≐ zero := by
@@ -60,54 +63,34 @@ private theorem mask_off {p A : PTm n} (h : Γ ⊢[PRAAx] neg (dvd p A)) :
 private theorem nonmatching_edge {p d : PTm n} (hp : Γ ⊢[PRAAx] prime p)
     (hd : Γ ⊢[PRAAx] d ≐ one ⋎ prime d) (hne : Γ ⊢[PRAAx] neg (p ≐ d)) :
     Γ ⊢[PRAAx] neg (dvd p d) := by
-  refine .orE hd ?_ ?_
-  · exact .impI (.impE (not_dvd_one hp.andE₁.wk.wk) (dvd_congr Prf.hyp1 Prf.hyp0))
-  · exact .impI (.impE hne.wk.wk (prime_eq_of_dvd Prf.hyp1 hp.andE₁.wk.wk Prf.hyp0))
+  ipra_rcases hd as h1 | hpd with [hp, hne]
+  · exact .impI (.impE (not_dvd_one hp.andE₁.wk) (dvd_congr h1.wk Prf.hyp0))
+  · exact .impI (.impE hne.wk (prime_eq_of_dvd hpd.wk hp.andE₁.wk Prf.hyp0))
 
 /-- The exact correction mask grows by the first-introduction bit
 when a prime (or the padding value one) multiplies the level. -/
 theorem mask_multiply (p A d : PTm n) (hd : Γ ⊢[PRAAx] d ≐ one ⋎ prime d) :
     Γ ⊢[PRAAx] mask p (A*d) ≐ mask p A+firstPrimeBit p A d := by
-  refine .orE (isP_01 p) ?_ ?_
-  · let Δ := (isP p ≐ zero) :: Γ
-    have hz : Δ ⊢[PRAAx] firstPrimeBit p A d ≐ zero :=
-      mul_eq_zero_of_left (mul_eq_zero_of_left Prf.hyp0)
-    exact (mask_nonprime Prf.hyp0).eqTrans
-      (((congrAdd (mask_nonprime Prf.hyp0) hz).eqTrans (zero_add zero)).eqSymm)
-  · let Δ := (isP p ≐ one) :: Γ
-    have hP : Δ ⊢[PRAAx] isP p ≐ one := Prf.hyp0
-    have hp := prime_of_isP hP
+  ipra_rcases isP_01 p as hp0 | hP with [hd]
+  · dsimp only [firstPrimeBit]
+    ipra_rw [mask_nonprime (A := A*d) hp0, mask_nonprime (A := A) hp0, hp0, zero_mul, zero_mul, add_zero]
+  · have hp := prime_of_isP hP
     have pp := Common.pos_of_two_le hp.andE₁
-    refine .orE (eq_or_ne (rem A p) zero) ?_ ?_
-    · let E := dvd p A :: Δ
-      have divA : E ⊢[PRAAx] dvd p A := Prf.hyp0
-      have a := mask_on hP.wk divA
-      have b := mask_on hP.wk (dvd_mul' pp.wk d divA)
-      have z : E ⊢[PRAAx] firstPrimeBit p A d ≐ zero :=
-        mul_eq_zero_of_right ((congrMonus (.eqRefl one) a).eqTrans (monus_self one))
-      exact b.eqTrans (((congrAdd a z).eqTrans (add_zero one)).eqSymm)
-    · let E := neg (dvd p A) :: Δ
-      have ndA : E ⊢[PRAAx] neg (dvd p A) := Prf.hyp0
-      have a := mask_off ndA
-      refine .orE (eq_or_ne p d) ?_ ?_
-      · let Θ := (p ≐ d) :: E
-        have de : Θ ⊢[PRAAx] dvd p d := dvd_congr Prf.hyp0 (dvd_self' pp.wk.wk)
-        have mul := dvd_congr (mul_comm d A) (dvd_mul' pp.wk.wk A de)
-        have b := mask_on hP.wk.wk mul
-        have chosen : Θ ⊢[PRAAx] firstPrimeBit p A d ≐ one :=
-          (congrMul (congrMul hP.wk.wk (eqb_of_eq Prf.hyp0))
-            ((congrMonus (.eqRefl one) a.wk).eqTrans (monus_zero one))).eqTrans
-              (by ipra_ring)
-        exact b.eqTrans (((congrAdd a.wk chosen).eqTrans (zero_add one)).eqSymm)
-      · let Θ := neg (p ≐ d) :: E
-        have z : Θ ⊢[PRAAx] firstPrimeBit p A d ≐ zero :=
-          mul_eq_zero_of_left (mul_eq_zero_of_right (eqb_of_ne Prf.hyp0))
-        have nd := nonmatching_edge hp.wk.wk hd.wk.wk.wk (Prf.hyp0 : Θ ⊢[PRAAx] neg (p ≐ d))
+    ipra_rcases eq_or_ne (rem A p) zero as divA | ndA with [hd, hP, hp, pp]
+    · dsimp only [firstPrimeBit]
+      ipra_rw [mask_on hP (dvd_mul' pp d divA), mask_on hP divA, monus_self, mul_zero, add_zero]
+    · ipra_rcases eq_or_ne p d as hpd | hne with [hd, hP, hp, pp, ndA]
+      · have de := dvd_congr hpd (dvd_self' pp)
+        have b := mask_on hP (dvd_congr (mul_comm d A) (dvd_mul' pp A de))
+        dsimp only [firstPrimeBit]
+        ipra_rw [b, mask_off ndA, hP, eqb_of_eq hpd, monus_zero, one_mul, one_mul, zero_add]
+      · let Θ := neg (p ≐ d) :: neg (rem A p ≐ zero) :: (isP p ≐ one) :: Γ
         have off : Θ ⊢[PRAAx] neg (dvd p (A*d)) := by
-          refine .impI (.orE (euclid_lemma_at hp.wk.wk.wk Prf.hyp0) ?_ ?_)
-          · exact .impE ndA.wk.wk.wk Prf.hyp0
-          · exact .impE nd.wk.wk Prf.hyp0
-        exact (mask_off off).eqTrans (((congrAdd a.wk z).eqTrans (zero_add zero)).eqSymm)
+          refine .impI (.orE (euclid_lemma_at hp.wk Prf.hyp0) ?_ ?_)
+          · exact .impE ndA.wk.wk Prf.hyp0
+          · exact .impE (nonmatching_edge hp hd hne).wk.wk Prf.hyp0
+        dsimp only [firstPrimeBit]
+        ipra_rw [mask_off off, mask_off ndA, eqb_of_ne hne, mul_zero, zero_mul, zero_add]
 
 theorem mask_edge (p q m i : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
     Γ ⊢[PRAAx] mask p (level q m (succ i)) ≐
@@ -131,11 +114,8 @@ theorem introduction_at (p q m i : PTm n) :
     Γ ⊢[PRAAx] inst2 introductionBody i (pairT q (pairT m p)) ≐
       firstPrimeBit p (level q m i) (edge m i) := by
   have r := snd_pair (Γ := Γ) q (pairT m p)
-  have eQ := fst_pair (Γ := Γ) q (pairT m p)
-  have eM := (congrFst r).eqTrans (fst_pair m p)
-  have eP := (congrSnd r).eqTrans (snd_pair m p)
   ipra_congr (firstPrimeBit (var 0) (level (var 1) (var 2) (var 3)) (edge (var 2) (var 3)) : PTm 4)
-    with [eP,eQ,eM,.eqRefl i] using
+    with [r.sndE, fst_pair q (pairT m p), r.fstE, .eqRefl i] using
       [introductionBody,inst2,subst_firstPrimeBit,subst_level,subst_edge]
 
 theorem introductions_succ (p q m i : PTm n) :
@@ -151,37 +131,25 @@ ipra_subst countLaw
 
 theorem mask_count (p q m i : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
     Γ ⊢[PRAAx] mask p q+introductions p q m i ≐ mask p (level q m i) := by
-  let sh (x : PTm n) := Syn.shift x
-  let P := countLaw (sh p) (sh q) (sh m) (var 0)
-  suffices out : Γ ⊢[PRAAx] P.subst (Syn.inst i) by
-    simpa only [P,countLaw,sh,Fm.subst_eq,PTm.subst_add,subst_mask,subst_introductions,subst_level,
-      Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using out
-  refine qfIndUpTo (P := P) i (by simp [P,countLaw,Fm.QF]) ?_ ?_
-  · have start : Γ ⊢[PRAAx] countLaw p q m zero :=
-      ((congrAdd (.eqRefl _) (sum_zero introductionBody (pairT q (pairT m p)))).eqTrans (add_zero _)).eqTrans
-        (mask_congr p (level_start q m hm)).eqSymm
-    simpa only [P,sh,subst_countLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using start
-  · refine .impI ?_
-    let j : PTm (n+1) := var 0
-    let Δ := lt j (sh i) :: P :: Γ.map Fm.shift
-    let B := firstPrimeBit (sh p) (level (sh q) (sh m) j) (edge (sh m) j)
-    let a := mask (sh p) (sh q)
-    let I := introductions (sh p) (sh q) (sh m) j
-    have hm' : Δ ⊢[PRAAx] le one (sh m) := (Order.shift_one_le hm).wk.wk
-    have prev : Δ ⊢[PRAAx] a+I ≐ mask (sh p) (level (sh q) (sh m) j) := Prf.hyp1
-    have rearrange : Δ ⊢[PRAAx] a+(I+B) ≐ (a+I)+B := by ipra_ring
-    have next : Δ ⊢[PRAAx] countLaw (sh p) (sh q) (sh m) (succ j) :=
-      (congrAdd (.eqRefl a) (introductions_succ (sh p) (sh q) (sh m) j)).eqTrans
-        (rearrange.eqTrans ((congrAdd prev (.eqRefl B)).eqTrans (mask_edge (sh p) (sh q) (sh m) j hm').eqSymm))
-    simpa only [P,Δ,j,sh,subst_countLaw,Syn.subst_var,Syn.repl_zero,subst_repl_shift] using next
+  change Γ ⊢[PRAAx] countLaw p q m i
+  ipra_qfind_upto i with (countLaw (Syn.shift p) (Syn.shift q) (Syn.shift m) (var 0))
+    (by simp [countLaw, Fm.QF]) [subst_countLaw]
+  · dsimp only [countLaw, introductions]
+    ipra_rw [sum_zero introductionBody (pairT q (pairT m p)), add_zero, level_start q m hm]
+  · ipra_step [prev, hi] with [hm' := hm]
+      using [subst_countLaw, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+    dsimp only [countLaw] at prev ⊢
+    ipra_rw [introductions_succ (Syn.shift p) (Syn.shift q) (Syn.shift m) (var 0),
+      mask_edge (Syn.shift p) (Syn.shift q) (Syn.shift m) (var 0) hm']
+    dsimp only [Syn.shift]
+    ipra_rw [← prev]
+    ipra_ring
 
 /-- The quotient chain introduces each prime exactly as many times as
 its correction mask changes between the source and target moduli. -/
 theorem introduction_count (p q m : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
     Γ ⊢[PRAAx] introductions p q m m ≐ monus (mask p (q*m)) (mask p q) := by
-  have e := (mask_count p q m m hm).eqTrans (mask_congr p (level_end q m hm))
-  exact (add_monus' (introductions p q m m) (mask p q)).eqSymm.eqTrans
-    (congrMonus e (.eqRefl _))
+  ipra_rw [← mask_congr p (level_end q m hm), ← mask_count p q m m hm, add_monus']
 
 theorem introduction_count_at_quotient (p q Q : PTm n) (hq : Γ ⊢[PRAAx] q ≐ succ (pred q))
     (hQ : Γ ⊢[PRAAx] Q ≐ succ (pred Q)) (hd : Γ ⊢[PRAAx] dvd q Q) :

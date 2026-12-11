@@ -1,5 +1,8 @@
 import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianRationalMetric
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.RationalValueBounds
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Core.RewriteTactics
 
 /-! A reciprocal-cutoff interpolation error preserves the near
 power exponent and only doubles its leading coefficient. -/
@@ -19,21 +22,13 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 private theorem doubled_power_sum (P E F B w : PTm n)
     (he : Γ ⊢[PRAAx] le (P*pw E w) B) (hf : Γ ⊢[PRAAx] le (P*pw F w) B) :
     Γ ⊢[PRAAx] le (P*pw (E+F) w) (pw two w*B) := by
-  refine .orE (le_total E F) ?_ ?_
-  · let Δ := le E F :: Γ
-    have pair : Δ ⊢[PRAAx] le (E+F) (two*F) :=
-      le_congr (.eqRefl _) (by ipra_ring) (add_le_add_right F Prf.hyp0)
-    exact (show Δ ⊢[PRAAx] le (P*pw (E+F) w) (pw two w*B) from
-      le_trans (mul_le_mul_left P (pw_le_pw w pair))
-        (le_congr ((congrMul (.eqRefl P) (pw_mul_bases two F w)).eqTrans (by ipra_ring)).eqSymm
-          (.eqRefl _) (mul_le_mul_left (pw two w) hf.wk)))
-  · let Δ := le F E :: Γ
-    have pair : Δ ⊢[PRAAx] le (E+F) (two*E) :=
-      le_congr (.eqRefl _) (by ipra_ring) (add_le_add_left E Prf.hyp0)
-    exact (show Δ ⊢[PRAAx] le (P*pw (E+F) w) (pw two w*B) from
-      le_trans (mul_le_mul_left P (pw_le_pw w pair))
-        (le_congr ((congrMul (.eqRefl P) (pw_mul_bases two E w)).eqTrans (by ipra_ring)).eqSymm
-          (.eqRefl _) (mul_le_mul_left (pw two w) he.wk)))
+  ipra_rcases le_total E F as hEF | hFE with [he, hf]
+  · have h1 := mul_le_mul_left P (pw_le_pw w (by ipra_le! with [hEF] : (le E F :: Γ) ⊢[PRAAx] le (E+F) (two*F)))
+    ipra_rw [pw_mul_bases two F w] at h1
+    ipra_le! with [h1, hf]
+  · have h1 := mul_le_mul_left P (pw_le_pw w (by ipra_le! with [hFE] : (le F E :: Γ) ⊢[PRAAx] le (E+F) (two*E)))
+    ipra_rw [pw_mul_bases two E w] at h1
+    ipra_le! with [h1, he]
 
 /-- For `y=a/b≥1` below the integer cutoff k, an upper bound of
 `E/D+1/y` on the positive remainder `R/Q` transports the original
@@ -56,42 +51,33 @@ theorem interpolated_power_budget (a b k E D R Q j : PTm n)
   let y := b*D
   let B := L*pw d w
   have hpower : Γ ⊢[PRAAx] le (pw k j*pw E w) (pw D w) := by
-    have left : Γ ⊢[PRAAx] pw k t*pw E w ≐ k*(pw k j*pw E w) :=
-      (congrMul (pw_succ k j) (.eqRefl _)).eqTrans (by ipra_ring)
-    exact positive_cancel hk (le_congr left (mul_comm _ _) near)
+    ipra_rw [pw_succ k j] at near
+    exact positive_cancel hk (le_congr (by ipra_ring) (by ipra_ring) near)
   have hLeft : Γ ⊢[PRAAx] le (P*pw x w) B := by
-    have rearrange : Γ ⊢[PRAAx] pw (k*b) j*pw x w ≐ (L*pw a w)*(pw k j*pw E w) :=
-      (congrMul (pw_mul_bases k b j) (pw_mul_bases E a w)).eqTrans (by dsimp only [L]; ipra_ring)
-    have denominator : Γ ⊢[PRAAx] (L*pw a w)*pw D w ≐ B :=
-      (by ipra_ring : Γ ⊢[PRAAx] (L*pw a w)*pw D w ≐ L*(pw D w*pw a w)).eqTrans
-        (congrMul (.eqRefl _) (pw_mul_bases D a w).eqSymm)
-    exact le_trans (mul_le_mul_right (pw x w) (pw_le_pw j ceil))
-      (le_congr rearrange.eqSymm denominator (mul_le_mul_left (L*pw a w) hpower))
+    have h1 := mul_le_mul_left (L*pw a w) hpower
+    have h2 := mul_le_mul_left (pw x w) (pw_le_pw j ceil)
+    dsimp only [P, L, x, d, B] at h1 h2 ⊢
+    ipra_rw [pw_mul_bases E a w, pw_mul_bases k b j] at h2
+    ipra_rw [pw_mul_bases E a w, pw_mul_bases D a w]
+    ipra_le! with [h1, h2]
   have hRight : Γ ⊢[PRAAx] le (P*pw y w) B := by
     let v := j+two
-    have exp : Γ ⊢[PRAAx] w ≐ j+v := by dsimp only [w,t,v]; ipra_ring
-    have readA : Γ ⊢[PRAAx] pw a w ≐ P*pw a v :=
-      (congrAp2 powF exp (.eqRefl a)).eqTrans (pw_add a j v)
-    have readB : Γ ⊢[PRAAx] pw b w ≐ L*pw b v :=
-      (congrAp2 powF exp (.eqRefl b)).eqTrans (pw_add b j v)
-    have low : Γ ⊢[PRAAx] P*pw y w ≐ (P*L*pw D w)*pw b v :=
-      (congrMul (.eqRefl _) ((pw_mul_bases b D w).eqTrans (congrMul readB (.eqRefl _)))).eqTrans (by ipra_ring)
-    have high : Γ ⊢[PRAAx] B ≐ (P*L*pw D w)*pw a v :=
-      (congrMul (.eqRefl L) ((pw_mul_bases D a w).eqTrans (congrMul (.eqRefl _) readA))).eqTrans (by ipra_ring)
-    exact le_congr low.eqSymm high.eqSymm (mul_le_mul_left _ (pw_le_pw v ha))
+    have exp : Γ ⊢[PRAAx] w ≐ j+v := by
+      dsimp only [w, t, v]
+      ipra_ring
+    dsimp only [B, P, L, y, d]
+    ipra_rw [pw_mul_bases b D w, pw_mul_bases D a w, exp, pw_add a j v, pw_add b j v, ← exp]
+    exact le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_left (pw a j*pw b j*pw D w) (pw_le_pw v ha))
   have sum := doubled_power_sum P x y B w hLeft hRight
-  have norm : Γ ⊢[PRAAx] le (P*pw (R*d) w) (P*pw (Q*(x+y)) w) :=
-    mul_le_mul_left P (pw_le_pw w interpolate)
-  have left : Γ ⊢[PRAAx] P*pw (R*d) w ≐ pw d w*(P*pw R w) :=
-    (congrMul (.eqRefl _) (pw_mul_bases R d w)).eqTrans (by ipra_ring)
-  have middle : Γ ⊢[PRAAx] P*pw (Q*(x+y)) w ≐ pw Q w*(P*pw (x+y) w) :=
-    (congrMul (.eqRefl _) (pw_mul_bases Q (x+y) w)).eqTrans (by ipra_ring)
-  have right : Γ ⊢[PRAAx] pw Q w*(pw two w*B) ≐ pw d w*(L*pw (two*Q) w) :=
-    (by unfold B; ipra_ring : Γ ⊢[PRAAx] pw Q w*(pw two w*B) ≐ pw d w*(L*(pw two w*pw Q w))).eqTrans
-      (congrMul (.eqRefl _) (congrMul (.eqRefl _) (pw_mul_bases two Q w).eqSymm))
-  have denominatorPositive : Γ ⊢[PRAAx] le one (pw d w) :=
-    pw_one_le (positive_product _ _ hD (le_trans hb ha)) w
-  exact positive_cancel denominatorPositive (le_trans (le_congr left middle norm)
-    (le_congr (.eqRefl _) right (mul_le_mul_left (pw Q w) sum)))
+  have norm := mul_le_mul_left P (pw_le_pw w interpolate)
+  ipra_rw [pw_mul_bases R d w, pw_mul_bases Q (x+y) w] at norm
+  have scaled := mul_le_mul_left (pw Q w) sum
+  ipra_rw [pw_mul_bases two Q w]
+  dsimp only [P, d] at norm
+  have norm' : Γ ⊢[PRAAx] le (pw (D*a) w*(pw a j*pw R w)) (pw Q w*(pw a j*pw (x+y) w)) :=
+    le_congr (by ipra_ring) (by ipra_ring) norm
+  dsimp only [B, L, d] at scaled
+  exact positive_cancel (pw_one_le (positive_product _ _ hD (le_trans hb ha)) w)
+    (le_trans norm' (le_congr (.eqRefl _) (by ipra_ring) scaled))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderFractionalPowerEnvelope

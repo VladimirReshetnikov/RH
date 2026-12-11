@@ -1,5 +1,9 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.SignedGammaWindow
 import IPRADerivations.Core.Search
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Core.RewriteTactics
 
 /-! Locate a favorable grid row by bounded search on the two cleared moment sums. -/
 
@@ -30,21 +34,17 @@ theorem strict_row_of_sum_lt (p m : PTm 2) (N x : PTm n)
   intro j
   have spec := Search.search_spec (Γ := Γ) (f := rowTest p m) N j x
   have hit : Γ ⊢[PRAAx] lt j N := by
-    refine .orE (lt_or_eq_of_le (Prf.andE₁ spec)) Prf.hyp0 ?_
-    have miss : ((j ≐ N) :: Γ) ⊢[PRAAx] j ≐ N := Prf.hyp0
-    have rev := sum_le_params (Γ := (j ≐ N) :: Γ) m p x x N (.allI (.impI (by
-      let i : PTm (n+1) := var 0
-      let y := Syn.shift x
-      refine .orE (lt_or_le (inst2 p i y) (inst2 m i y)) ?_ Prf.hyp0
-      let Δ := lt (inst2 p i y) (inst2 m i y) :: lt i (Syn.shift N) :: List.map Fm.shift ((j ≐ N) :: Γ)
-      have early : Δ ⊢[PRAAx] lt i (Syn.shift j) :=
-        lt_congr (.eqRefl i) (Order.shift_eq miss).wk.wk.eqSymm Prf.hyp1
-      have early' : Δ ⊢[PRAAx] lt i (Search.mu (rowTest p m) (Syn.shift N) y) := by
-        simpa only [j, y, index, Search.mu, Syn.shift, subst_ap2] using early
-      have nohit := Search.search_minimal early'
-      rw [test_at] at nohit
-      exact .botE _ (.impE nohit Prf.hyp0))))
-    exact lt_irrefl _ _ (lt_of_lt_of_le gap.wk rev)
+    ipra_rcases lt_or_eq_of_le (Prf.andE₁ spec) as hlt | miss with [gap]
+    · exact hlt
+    · have rev := sum_le_params (Γ := (j ≐ N) :: Γ) m p x x N (by
+        ipra_enter [hi] with [miss] using [j, index, Search.mu, subst_ap2]
+        ipra_rcases lt_or_le (inst2 p (var 0) (Syn.shift x)) (inst2 m (var 0) (Syn.shift x)) as hlt | hle
+          with [hi, miss]
+        · have nohit := Search.search_minimal (lt_congr (.eqRefl _) miss.eqSymm hi)
+          rw [test_at] at nohit
+          exact .botE _ (.impE nohit hlt)
+        · exact hle)
+      exact lt_irrefl _ _ (lt_of_lt_of_le gap rev)
   refine .andI hit ?_
   have atHit := Prf.impE (Prf.andE₁ (Prf.andE₂ spec)) hit
   rwa [test_at] at atHit
@@ -59,20 +59,21 @@ theorem centralBit_one {i S : PTm n} (lo : Γ ⊢[PRAAx] le S i)
 
 private theorem centralBit_le_one (i S : PTm n) : Γ ⊢[PRAAx] le (centralBit i S) one := by
   have small {a b : PTm n} : Γ ⊢[PRAAx] le (eqb a b) one := by
-    refine .orE (eq_or_ne a b) ?_ ?_
-    · exact le_congr (eqb_of_eq Prf.hyp0).eqSymm (.eqRefl _) (le_refl one)
-    · exact le_congr (eqb_of_ne Prf.hyp0).eqSymm (.eqRefl _) (zero_le one)
+    ipra_rcases eq_or_ne a b as h | h
+    · ipra_rw [eqb_of_eq h]
+      exact le_refl one
+    · ipra_rw [eqb_of_ne h]
+      exact zero_le one
   exact le_congr (.eqRefl _) (one_mul one) (Common.mul_le_mul small small)
 
 private theorem centralBit_zero {i S : PTm n}
     (outside : Γ ⊢[PRAAx] lt i S ⋎ lt (two*S) i) : Γ ⊢[PRAAx] centralBit i S ≐ zero := by
-  refine .orE outside ?_ ?_
-  · have h : (lt i S :: Γ) ⊢[PRAAx] neg (le S i) :=
-      .impI (lt_irrefl _ _ (lt_of_lt_of_le Prf.hyp1 Prf.hyp0))
-    exact (congrMul (eqb_of_ne h) (.eqRefl _)).eqTrans (zero_mul _)
-  · have h : (lt (two*S) i :: Γ) ⊢[PRAAx] neg (le i (two*S)) :=
-      .impI (lt_irrefl _ _ (lt_of_lt_of_le Prf.hyp1 Prf.hyp0))
-    exact (congrMul (.eqRefl _) (eqb_of_ne h)).eqTrans (mul_zero _)
+  dsimp only [centralBit]
+  ipra_rcases outside as hlo | hhi
+  · have h : (lt i S :: Γ) ⊢[PRAAx] neg (le S i) := .impI (lt_irrefl _ _ (lt_of_lt_of_le hlo.wk Prf.hyp0))
+    ipra_rw [eqb_of_ne h, zero_mul]
+  · have h : (lt (two*S) i :: Γ) ⊢[PRAAx] neg (le i (two*S)) := .impI (lt_irrefl _ _ (lt_of_lt_of_le hhi.wk Prf.hyp0))
+    ipra_rw [eqb_of_ne h, mul_zero]
 
 open SignedGammaWindow (kernelWeight tailWeight signed_tail_row)
 
@@ -114,34 +115,28 @@ theorem favorable_cutoff_of_row (a i S k w C E U c fpos fneg gpos gneg : PTm n)
       ipra_lc 𝔞 E * 𝔞 (pw a k*kernelWeight i S k w) * natEq Prf.hyp0
     exact lt_irrefl _ _ (lt_of_lt_of_le gap.wk.wk (le_congr bare.eqSymm (.eqRefl _) tail))
   have lo : Γ ⊢[PRAAx] le S (a*i) := by
-    refine .orE (lt_or_le (a*i) S) ?_ Prf.hyp0
-    have step : (lt (a*i) S :: Γ) ⊢[PRAAx] le i (a*i) :=
-      le_congr (one_mul i) (.eqRefl _) (mul_le_mul_right i ha₁.wk)
-    exact .botE _ (.impE (.impE impossible.wk (.orI₁ (le_of_lt Prf.hyp0)))
-      (centralBit_zero (.orI₁ (lt_of_le_of_lt step Prf.hyp0))))
+    ipra_rcases lt_or_le (a*i) S as hlt | hle with [ha₁, impossible]
+    · exact .botE _ (.impE (.impE impossible (.orI₁ (le_of_lt hlt)))
+        (centralBit_zero (.orI₁ (by ipra_le! with [le_congr (one_mul i) (.eqRefl _) (mul_le_mul_right i ha₁), hlt]))))
+    · exact hle
   have hi : Γ ⊢[PRAAx] le i (a*S) := by
-    refine .orE (lt_or_le (a*S) i) ?_ Prf.hyp0
-    have step : (lt (a*S) i :: Γ) ⊢[PRAAx] le (two*S) (a*S) := mul_le_mul_right S ha.wk
-    exact .botE _ (.impE (.impE impossible.wk (.orI₂ (le_of_lt Prf.hyp0)))
-      (centralBit_zero (.orI₂ (lt_of_le_of_lt step Prf.hyp0))))
+    ipra_rcases lt_or_le (a*S) i as hlt | hle with [ha, impossible]
+    · exact .botE _ (.impE (.impE impossible (.orI₂ (le_of_lt hlt)))
+        (centralBit_zero (.orI₂ (by ipra_le! with [mul_le_mul_right S ha, hlt]))))
+    · exact hle
   refine .andI (.andI ?_ ?_) ?_
-  · have cubic : Γ ⊢[PRAAx] pw a (num 2)*a ≐ pw a (num 3) :=
-      (pw_succ a (num 2)).eqSymm
-    exact le_congr (.eqRefl _) ((mul_assoc _ _ _).eqSymm.eqTrans (congrMul cubic (.eqRefl i)))
-      (mul_le_mul_left (pw a (num 2)) lo)
-  · have quartic : Γ ⊢[PRAAx] pw a (num 3)*a ≐ pw a (num 4) :=
-      (pw_succ a (num 3)).eqSymm
-    exact le_congr (.eqRefl _) ((mul_assoc _ _ _).eqSymm.eqTrans (congrMul quartic (.eqRefl S)))
-      (mul_le_mul_left (pw a (num 3)) hi)
-  · refine .orE (lt_or_le (M+E) P) ?_ Prf.hyp0
-    have extra := mul_le_mul_left E (centralBit_le_one (Γ := lt (M+E) P :: Γ) i S)
-    have bound : (lt (M+E) P :: Γ) ⊢[PRAAx] le target (P*K) := by
-      have tol : (lt (M+E) P :: Γ) ⊢[PRAAx] le (M+E*centralBit i S) (M+E) :=
-        le_congr (.eqRefl _) (by ipra_ring) (add_le_add_left M extra)
-      exact mul_le_mul_right K (le_trans tol (le_of_lt Prf.hyp0))
-    have rev : (lt (M+E) P :: Γ) ⊢[PRAAx] le target paid :=
-      le_trans bound (le_add_right (P*K) charge)
-    exact lt_irrefl _ _ (lt_of_lt_of_le gap.wk rev)
+  · ipra_rw [pw_succ a (num 2)]
+    exact le_congr (.eqRefl _) (mul_assoc _ _ _).eqSymm (mul_le_mul_left (pw a (num 2)) lo)
+  · ipra_rw [pw_succ a (num 3)]
+    exact le_congr (.eqRefl _) (mul_assoc _ _ _).eqSymm (mul_le_mul_left (pw a (num 3)) hi)
+  · ipra_rcases lt_or_le (M+E) P as hlt | hle with [gap]
+    · have extra := mul_le_mul_left E (centralBit_le_one (Γ := lt (M+E) P :: Γ) i S)
+      have tol : (lt (M+E) P :: Γ) ⊢[PRAAx] le target (P*K) :=
+        mul_le_mul_right K (by
+          dsimp only [target, targetRow, M, P, K] at hlt ⊢
+          ipra_le! with [extra, le_of_lt hlt])
+      exact lt_irrefl _ _ (lt_of_lt_of_le gap (le_trans tol (le_add_right (P*K) charge)))
+    · exact hle
 
 /-- A rational grid and two signed sample tables at a common denominator.
 The seven scalar terms read the packed parameter. The other terms read

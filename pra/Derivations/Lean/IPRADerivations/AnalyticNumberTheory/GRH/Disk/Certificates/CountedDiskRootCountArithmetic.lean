@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.PowerCleared
+import IPRADerivations.Core.RewriteTactics
 
 /-! # Cleared root count at the report radii
 
@@ -17,15 +18,14 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 private theorem eleven_block :
     Γ ⊢[PRAAx] le (two*pw (num 14) (num 11)) (pw (num 15) (num 11)) := by
-  have h : Γ ⊢[PRAAx] le (two*num (14^11)) (num (15^11)) :=
-    le_of_eq_add (d := num (15^11-2*14^11)) (by ipra_ring)
-  exact le_congr (congrMul (.eqRefl _) (pw_numeral 14 11).eqSymm) (pw_numeral 15 11).eqSymm h
+  ipra_rw [pw_numeral 14 11, pw_numeral 15 11]
+  exact le_of_eq_add (d := num (15^11-2*14^11)) (by ipra_ring)
 
 private theorem blocks (β : PTm n) :
     Γ ⊢[PRAAx] le (pw two β*pw (num 14) (num 11*β)) (pw (num 15) (num 11*β)) := by
-  have left := (pw_mul_bases (Γ := Γ) two (pw (num 14) (num 11)) β).eqTrans
-    (congrMul (.eqRefl _) (pw_pow (num 14) (num 11) β))
-  exact le_congr left (pw_pow (num 15) (num 11) β) (pw_le_pw β eleven_block)
+  ipra_rw [← pw_pow (num 14) (num 11) β, ← pw_pow (num 15) (num 11) β,
+    ← pw_mul_bases two (pw (num 14) (num 11)) β]
+  exact pw_le_pw β eleven_block
 
 private theorem excess_with_block (N β K : PTm n) (hK : Γ ⊢[PRAAx] le one K)
     (hblock : Γ ⊢[PRAAx] le (K*(pw two β*pw (num 14) (num 11*β))) (pw (num 15) (num 11*β)))
@@ -36,20 +36,16 @@ private theorem excess_with_block (N β K : PTm n) (hK : Γ ⊢[PRAAx] le one K)
   let C := K*(pw two β*pw (num 14) p)
   have dpos : Γ ⊢[PRAAx] le one d := Common.one_le_monus_of_lt p N h
   have deq := Common.pos_of_one_le dpos
-  have base : Γ ⊢[PRAAx] lt (num 14) (num 15) := le_refl _
-  have strict : Γ ⊢[PRAAx] lt (pw (num 14) d) (pw (num 15) d) :=
-    lt_congr (congrAp2 powF deq.eqSymm (.eqRefl _)) (congrAp2 powF deq.eqSymm (.eqRefl _))
-      (AnalyticNumberTheory.PowerCleared.pw_lt_pw (pred d) base)
+  have strict : Γ ⊢[PRAAx] lt (pw (num 14) d) (pw (num 15) d) := by
+    ipra_rw [deq]
+    exact AnalyticNumberTheory.PowerCleared.pw_lt_pw (pred d) (le_refl _ : Γ ⊢[PRAAx] lt (num 14) (num 15))
   have positive : Γ ⊢[PRAAx] le one C := Common.one_le_mul _ _ hK
     (Common.one_le_mul _ _ (pw_one_le Common.one_le_two β) (pw_one_le (Common.one_le_succ (num 13)) p))
-  have hN : Γ ⊢[PRAAx] N ≐ p+d := eq_add_of_le (le_of_lt h)
-  have shift (b : PTm n) : Γ ⊢[PRAAx] pw b N ≐ pw b p*pw b d :=
-    (congrAp2 powF hN (.eqRefl _)).eqTrans (pw_add b p d)
-  have left : Γ ⊢[PRAAx] K*(pw two β*pw (num 14) N) ≐ C*pw (num 14) d :=
-    (congrMul (.eqRefl K) (congrMul (.eqRefl _) (shift (num 14)))).eqTrans (by unfold C; ipra_ring)
-  exact lt_congr left.eqSymm (shift (num 15)).eqSymm
-    (lt_of_lt_of_le (Order.mul_lt_mul_left positive strict)
-      (mul_le_mul_right (pw (num 15) d) hblock))
+  ipra_rw [eq_add_of_le (le_of_lt h), pw_add (num 14) p d, pw_add (num 15) p d]
+  exact lt_congr (by
+    dsimp only [C]
+    ipra_ring) (.eqRefl _)
+    (lt_of_lt_of_le (Order.mul_lt_mul_left positive strict) (mul_le_mul_right (pw (num 15) d) hblock))
 
 private theorem excess (N β : PTm n) (h : Γ ⊢[PRAAx] lt (num 11*β) N) :
     Γ ⊢[PRAAx] lt (pw two β*pw (num 14) N) (pw (num 15) N) :=
@@ -66,42 +62,33 @@ theorem count_of_cleared_center (N β : PTm n)
 
 private theorem eleven_block_with_slack :
     Γ ⊢[PRAAx] le (num 17*(two*pw (num 14) (num 11))) (num 16*pw (num 15) (num 11)) := by
-  have h : Γ ⊢[PRAAx] le (num 17*(two*num (14^11))) (num 16*num (15^11)) :=
-    le_of_eq_add (d := num (16*15^11-17*2*14^11)) (by ipra_ring)
-  exact le_congr (congrMul (.eqRefl _) (congrMul (.eqRefl _) (pw_numeral 14 11).eqSymm))
-    (congrMul (.eqRefl _) (pw_numeral 15 11).eqSymm) h
+  ipra_rw [pw_numeral 14 11, pw_numeral 15 11]
+  exact le_of_eq_add (d := num (16*15^11-17*2*14^11)) (by ipra_ring)
 
 private theorem slack_power (β : PTm n) (hβ : Γ ⊢[PRAAx] le (num 36) β) :
     Γ ⊢[PRAAx] le (num 8*pw (num 16) β) (pw (num 17) β) := by
   let d := monus β (num 36)
-  have split : Γ ⊢[PRAAx] β ≐ num 36+d := eq_add_of_le hβ
-  have e (b : PTm n) : Γ ⊢[PRAAx] pw b β ≐ pw b (num 36)*pw b d :=
-    (congrAp2 powF split (.eqRefl _)).eqTrans (pw_add b (num 36) d)
   have fixed : Γ ⊢[PRAAx] le (num 8*pw (num 16) (num 36)) (pw (num 17) (num 36)) := by
-    have base : Γ ⊢[PRAAx] le (num 8*num (16^36)) (num (17^36)) :=
-      le_of_eq_add (d := num (17^36-8*16^36)) (by ipra_ring)
-    exact le_congr (congrMul (.eqRefl _) (pw_numeral 16 36).eqSymm) (pw_numeral 17 36).eqSymm base
+    ipra_rw [pw_numeral 16 36, pw_numeral 17 36]
+    exact le_of_eq_add (d := num (17^36-8*16^36)) (by ipra_ring)
   have pair := AnalyticNumberTheory.PhiLower.le_mul_mono fixed (pw_le_pw d (le_succ_self (num 16)))
-  exact le_congr ((mul_assoc _ _ _).eqTrans (congrMul (.eqRefl _) (e (num 16)).eqSymm))
-    (e (num 17)).eqSymm pair
+  ipra_rw [eq_add_of_le hβ, pw_add (num 16) (num 36) d, pw_add (num 17) (num 36) d]
+  exact le_congr (mul_assoc _ _ _) (.eqRefl _) pair
 
 private theorem blocks_with_slack (β : PTm n) (hβ : Γ ⊢[PRAAx] le (num 36) β) :
     Γ ⊢[PRAAx] le (num 8*(pw two β*pw (num 14) (num 11*β))) (pw (num 15) (num 11*β)) := by
   let W := pw two β*pw (num 14) (num 11*β)
-  let B := pw (num 15) (num 11*β)
   let A := pw (num 16) β
-  have split : Γ ⊢[PRAAx] pw (two*pw (num 14) (num 11)) β ≐ W :=
-    (pw_mul_bases two (pw (num 14) (num 11)) β).eqTrans (congrMul (.eqRefl _) (pw_pow (num 14) (num 11) β))
-  have eL : Γ ⊢[PRAAx] pw (num 17*(two*pw (num 14) (num 11))) β ≐ pw (num 17) β*W :=
-    (pw_mul_bases _ _ _).eqTrans (congrMul (.eqRefl _) split)
-  have eR : Γ ⊢[PRAAx] pw (num 16*pw (num 15) (num 11)) β ≐ A*B :=
-    (pw_mul_bases _ _ _).eqTrans (congrMul (.eqRefl _) (pw_pow (num 15) (num 11) β))
-  have paid := le_congr eL eR (pw_le_pw β eleven_block_with_slack)
-  have grow : Γ ⊢[PRAAx] le ((num 8*A)*W) (A*B) :=
-    le_trans (mul_le_mul_right W (slack_power β hβ)) paid
-  have rearrange : Γ ⊢[PRAAx] (num 8*A)*W ≐ A*(num 8*W) := by ipra_ring
+  have paid : Γ ⊢[PRAAx] le (pw (num 17) β*W) (A*pw (num 15) (num 11*β)) := by
+    have base := pw_le_pw (Γ := Γ) β eleven_block_with_slack
+    ipra_rw [pw_mul_bases (num 17) _ β, pw_mul_bases two _ β, pw_pow (num 14) (num 11) β,
+      pw_mul_bases (num 16) _ β, pw_pow (num 15) (num 11) β] at base
+    exact base
+  have grow := le_trans (mul_le_mul_right W (slack_power β hβ)) paid
   exact Common.mul_cancel_le (c := A) (pw_one_le (Common.one_le_succ (num 15)) β)
-    (le_congr rearrange (.eqRefl _) grow)
+    (le_congr (by
+      dsimp only [W, A]
+      ipra_ring) (.eqRefl _) grow)
 
 /-- For report-sized exponents, the same eleven-root count absorbs
 eight extra units of center comparison. -/

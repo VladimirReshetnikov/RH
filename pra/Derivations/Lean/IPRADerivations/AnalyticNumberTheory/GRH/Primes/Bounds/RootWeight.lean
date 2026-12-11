@@ -3,6 +3,9 @@ import IPRADerivations.Core.SumOrder
 import IPRADerivations.Core.CommonLemmas
 import IPRADerivations.Core.Search
 import IPRADerivations.Core.SumSplit
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.RewriteTactics
 
 /-!
 # GRH in iPRA, step 62: the evaluator weights `w = ⌊2^k n^(−a/b)⌋`
@@ -34,8 +37,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA
 open scoped Fm
-open LeanProofs.ConciseIPRA.PTm (app zero succ)
-open LeanProofs.IPRA.PTm (monus num pred)
+open LeanProofs.ConciseIPRA.PTm (zero succ)
+open LeanProofs.IPRA.PTm (monus pred)
 open LeanProofs.ConciseIPRA.Syn (var)
 
 variable {d : Nat} {Γ : List (Fm PTm d)}
@@ -61,25 +64,22 @@ private theorem sum_eq_first_zero (f : PTm 2) (hf : AntitoneBits f) (M x : PTm d
   let R := monus M T
   have s := Search.search_spec (Γ := Γ) (f := f) M T x
   have prefixSum : Γ ⊢[PRAAx] ap2 (sumF f) T x ≐ T := by
-    refine (sum_congr_bounded f (one : PTm 2) x x T (.allI (.impI ?_))).eqTrans (sum_one_body T x)
-    have hj : lt (var 0) (Syn.shift T) :: Γ.map Fm.shift ⊢[PRAAx]
-        lt (var 0) (Search.mu f (Syn.shift M) (Syn.shift x)) := by
-      simpa only [T, Search.mu, Syn.shift, subst_ap2] using
-        (Prf.hyp0 : lt (var 0) (Syn.shift T) :: Γ.map Fm.shift ⊢[PRAAx] lt (var 0) (Syn.shift T))
+    refine (sum_congr_bounded f (one : PTm 2) x x T ?_).eqTrans (sum_one_body T x)
+    ipra_enter [hj] using [T, Search.mu, subst_ap2]
     simpa only [inst2, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using first_zero_one f hf hj
-  refine .orE (lt_or_eq_of_le s.andE₁) ?_
-    ((congrAp2 (sumF f) Prf.hyp0.eqSymm (.eqRefl _)).eqTrans prefixSum.wk)
-  let Δ := lt T M :: Γ
-  have atZero : Δ ⊢[PRAAx] inst2 f T x ≐ zero := .impE s.andE₂.andE₁.wk Prf.hyp0
-  have shiftedZero : Δ.map Fm.shift ⊢[PRAAx] inst2 f (Syn.shift T) (Syn.shift x) ≐ zero := by
-    simpa only [Syn.shift, subst_inst2, ConciseIPRA.PTm.subst_zero] using Order.shift_eq atZero
-  have suffixSum : Δ ⊢[PRAAx] ap2 (sumF (offB f)) R (pairT T x) ≐ zero := by
-    refine sum_zero_of_all (offB f) (pairT T x) (.allI ?_) R
-    simp only [Syn.shift, subst_pairT]
-    exact (inst2_offB_pair f _ _ _).eqTrans
-      (le_antisymm (le_congr (.eqRefl _) shiftedZero (hf.anti _ (le_add_right _ _))) (zero_le _))
-  exact (congrAp2 (sumF f) (eq_add_of_le s.andE₁).wk (.eqRefl _)).eqTrans
-    ((sum_split f T R x).eqTrans ((congrAdd prefixSum.wk suffixSum).eqTrans (add_zero _)))
+  ipra_rcases lt_or_eq_of_le s.andE₁ as hlt | heq with [s, prefixSum]
+  · let Δ := lt T M :: Γ
+    have atZero : Δ ⊢[PRAAx] inst2 f T x ≐ zero := .impE s.andE₂.andE₁ hlt
+    have shiftedZero : Δ.map Fm.shift ⊢[PRAAx] inst2 f (Syn.shift T) (Syn.shift x) ≐ zero := by
+      simpa only [Syn.shift, subst_inst2, ConciseIPRA.PTm.subst_zero] using Order.shift_eq atZero
+    have suffixSum : Δ ⊢[PRAAx] ap2 (sumF (offB f)) R (pairT T x) ≐ zero := by
+      refine sum_zero_of_all (offB f) (pairT T x) (.allI ?_) R
+      simp only [Syn.shift, subst_pairT]
+      exact (inst2_offB_pair f _ _ _).eqTrans
+        (le_antisymm (le_congr (.eqRefl _) shiftedZero (hf.anti _ (le_add_right _ _))) (zero_le _))
+    refine (congrAp2 (sumF f) (eq_add_of_le s.andE₁) (.eqRefl x)).eqTrans ?_
+    ipra_rw [sum_split f T R x, prefixSum, suffixSum, add_zero]
+  · exact (congrAp2 (sumF f) heq.eqSymm (.eqRefl x)).eqTrans prefixSum
 
 /-- The threshold count: for `t = Σ_{j<M} f(j, x)` with an antitone 0/1 body, `t ≤ M`, every term
 below `t` is `1`, and the term at `t` is `0` when `t < M`. -/
@@ -130,10 +130,11 @@ theorem rwLe_lt_of_zero {x y : PTm d} (h : Γ ⊢[PRAAx] rwLe x y ≐ zero) : Γ
 /-- The bit is antitone in its left argument. -/
 theorem rwLe_anti {x x' y : PTm d} (h : Γ ⊢[PRAAx] le x x') :
     Γ ⊢[PRAAx] le (rwLe x' y) (rwLe x y) := by
-  refine .orE (lt_or_le y x') ?_ ?_
-  · exact le_congr (rwLe_of_lt Prf.hyp0).eqSymm (.eqRefl _) (zero_le _)
-  · have hx' : (le x' y :: Γ) ⊢[PRAAx] le x' y := Prf.hyp0
-    exact le_congr (rwLe_of_le hx').eqSymm (rwLe_of_le (le_trans h.wk hx')).eqSymm (le_refl _)
+  ipra_rcases lt_or_le y x' as hlt | hx' with [h]
+  · ipra_rw [rwLe_of_lt hlt]
+    exact zero_le _
+  · ipra_rw [rwLe_of_le hx', rwLe_of_le (le_trans h hx')]
+    exact le_refl _
 
 /-! ## The weight -/
 
@@ -168,12 +169,8 @@ theorem shift_rwPack (b A T : PTm d) :
 theorem rw_term (j b A T : PTm d) :
     Γ ⊢[PRAAx] inst2 rwB j (rwPack b A T) ≐ rwLe (pw (succ j) b * A) T := by
   rw [inst2_rwB]
-  have hb : Γ ⊢[PRAAx] fstT (rwPack b A T) ≐ b := fst_pair _ _
-  have hA : Γ ⊢[PRAAx] fstT (sndT (rwPack b A T)) ≐ A :=
-    (congrFst (snd_pair b (pairT A T))).eqTrans (fst_pair A T)
-  have hT : Γ ⊢[PRAAx] sndT (sndT (rwPack b A T)) ≐ T :=
-    (congrSnd (snd_pair b (pairT A T))).eqTrans (snd_pair A T)
-  exact congrMonus (.eqRefl _) (congrMonus (congrMul (congrAp2 powF hb (.eqRefl _)) hA) hT)
+  have hs := snd_pair (Γ := Γ) b (pairT A T)
+  ipra_rw [fst_pair (Γ := Γ) b (pairT A T), hs.fstE, hs.sndE]
 
 theorem rwB_bit {m : ℕ} {Δ : List (Fm PTm m)} (j y : PTm m) :
     Δ ⊢[PRAAx] (inst2 rwB j y ≐ zero) ⋎ (inst2 rwB j y ≐ one) := by
@@ -206,16 +203,14 @@ private theorem rw_succ_admissible (k a b n : PTm d) {j : PTm d}
 /-- The weight is admissible: `w^b n^a ≤ 2^(kb)` (for `b ≥ 1`). -/
 theorem rw_spec_le (k a b n : PTm d) (hb : Γ ⊢[PRAAx] le one b) :
     Γ ⊢[PRAAx] le (pw (rootWeight k a b n) b * pw n a) (pw two (k * b)) := by
-  let w := rootWeight k a b n
-  refine .orE (zero_or_succ w) ?_ ?_
-  · have e := (congrAp2 powF (.eqRefl b) (Prf.hyp0 (Γ := Γ) (φ := w ≐ zero))).eqTrans
-      (rw_pw_zero_base hb.wk)
-    exact le_congr (mul_eq_zero_of_left e).eqSymm (.eqRefl _) (zero_le _)
-  · have hw : ((w ≐ succ (pred w)) :: Γ) ⊢[PRAAx] w ≐ succ (pred w) := Prf.hyp0
-    have hlt : ((w ≐ succ (pred w)) :: Γ) ⊢[PRAAx] lt (pred w) w :=
+  ipra_rcases zero_or_succ (rootWeight k a b n) as hw0 | hw with [hb]
+  · ipra_rw [hw0, rw_pw_zero_base hb, zero_mul]
+    exact zero_le _
+  · let Δ := (rootWeight k a b n ≐ succ (pred (rootWeight k a b n))) :: Γ
+    have hlt : Δ ⊢[PRAAx] lt (pred (rootWeight k a b n)) (rootWeight k a b n) :=
       le_congr (.eqRefl _) hw.eqSymm (le_refl _)
-    exact le_congr (congrMul (congrAp2 powF (.eqRefl b) hw.eqSymm) (.eqRefl _)) (.eqRefl _)
-      (rw_succ_admissible k a b n hlt)
+    ipra_rw [hw]
+    exact rw_succ_admissible k a b n hlt
 
 /-- The weight is at most `2^k`. -/
 theorem rw_le (k a b n : PTm d) : Γ ⊢[PRAAx] le (rootWeight k a b n) (pw two k) :=
@@ -239,16 +234,9 @@ theorem rw_term_anti {j b A A' T : PTm d} (h : Γ ⊢[PRAAx] le A A') :
 /-- The weights decrease along `n`. -/
 theorem rw_anti (k a b : PTm d) {n n' : PTm d} (h : Γ ⊢[PRAAx] le n n') :
     Γ ⊢[PRAAx] le (rootWeight k a b n') (rootWeight k a b n) := by
-  have hA : Γ ⊢[PRAAx] le (pw n a) (pw n' a) := pw_le_pw a h
-  have hs : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift (pw n a)) (Syn.shift (pw n' a)) :=
-    Order.shift_le hA
-  have hpt : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift (pw two k)) ⟶
-      le (inst2 rwB (var 0) (Syn.shift (rwPack b (pw n' a) (pw two (k * b)))))
-        (inst2 rwB (var 0) (Syn.shift (rwPack b (pw n a) (pw two (k * b)))))) := by
-    simp only [shift_rwPack]
-    exact .allI (.impI (rw_term_anti hs.wk))
-  exact sum_le_params rwB rwB (rwPack b (pw n' a) (pw two (k * b)))
-    (rwPack b (pw n a) (pw two (k * b))) (pw two k) hpt
+  apply sum_le_params
+  ipra_enter [_hi] with [h] using [shift_rwPack]
+  exact rw_term_anti (pw_le_pw (Syn.shift a) h)
 
 /-- Uniqueness: an admissible `j ≤ 2^k` whose successor is not admissible (when `j < 2^k`) is the
 weight. -/
@@ -257,29 +245,19 @@ theorem rw_unique (k a b n : PTm d) {j : PTm d} (hj : Γ ⊢[PRAAx] le j (pw two
     (h2 : Γ ⊢[PRAAx] (lt j (pw two k) ⟶ lt (pw two (k * b)) (pw (succ j) b * pw n a))) :
     Γ ⊢[PRAAx] rootWeight k a b n ≐ j := by
   refine le_antisymm ?_ ?_
-  · refine .orE (lt_or_le j (rootWeight k a b n)) ?_ Prf.hyp0
-    have hlt : (lt j (rootWeight k a b n) :: Γ) ⊢[PRAAx] lt j (rootWeight k a b n) := Prf.hyp0
-    have hle := rw_succ_admissible k a b n hlt
-    have hjM : (lt j (rootWeight k a b n) :: Γ) ⊢[PRAAx] lt j (pw two k) :=
-      lt_of_lt_of_le hlt (rw_le k a b n)
-    exact le_lt_absurd _ hle (.impE h2.wk hjM)
-  · refine .orE (lt_or_le (rootWeight k a b n) j) ?_ Prf.hyp0
-    have hlt : (lt (rootWeight k a b n) j :: Γ) ⊢[PRAAx] lt (rootWeight k a b n) j := Prf.hyp0
-    have hwM : (lt (rootWeight k a b n) j :: Γ) ⊢[PRAAx] lt (rootWeight k a b n) (pw two k) :=
-      lt_of_lt_of_le hlt hj.wk
-    have hgt : (lt (rootWeight k a b n) j :: Γ) ⊢[PRAAx]
-        lt (pw two (k * b)) (pw (succ (rootWeight k a b n)) b * pw n a) :=
-      rw_spec_gt k a b n hwM
-    have hle : (lt (rootWeight k a b n) j :: Γ) ⊢[PRAAx]
-        le (pw (succ (rootWeight k a b n)) b * pw n a) (pw two (k * b)) :=
-      le_trans (mul_le_mul_right (pw n a) (pw_le_pw b hlt)) h1.wk
-    exact le_lt_absurd _ hle hgt
+  · ipra_rcases lt_or_le j (rootWeight k a b n) as hlt | hle with [hj, h2]
+    · exact le_lt_absurd _ (rw_succ_admissible k a b n hlt)
+        (Prf.impE h2 (lt_of_lt_of_le hlt (rw_le k a b n)))
+    · exact hle
+  · ipra_rcases lt_or_le (rootWeight k a b n) j as hlt | hle with [hj, h1]
+    · exact le_lt_absurd _ (le_trans (mul_le_mul_right (pw n a) (pw_le_pw b hlt)) h1)
+        (rw_spec_gt k a b n (lt_of_lt_of_le hlt hj))
+    · exact hle
 
 /-- At `n = 1` every candidate is admissible: the weight is `2^k`. -/
 theorem rw_one (k a b : PTm d) : Γ ⊢[PRAAx] rootWeight k a b one ≐ pw two k := by
   refine rw_unique k a b one (le_refl _) ?_ (.impI (lt_irrefl _ _ Prf.hyp0))
-  have e : Γ ⊢[PRAAx] pw (pw two k) b * pw one a ≐ pw two (k * b) :=
-    (congrMul (.eqRefl _) (pw_base_one a)).eqTrans ((Common.mul_one_right _).eqTrans (pw_pow two k b))
-  exact le_congr e.eqSymm (.eqRefl _) (le_refl _)
+  ipra_rw [pw_base_one a, Common.mul_one_right, pw_pow two k b]
+  exact le_refl _
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH

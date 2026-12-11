@@ -4,6 +4,8 @@ import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.CrtBijection
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.RSA
 import IPRADerivations.Foundations.ChineseRemainder
+import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Core.RewriteTactics
 
 /-! Exact growth of the original dyadic place generator by repeated
 squaring. Its residual cofactor stays odd at each level. -/
@@ -41,32 +43,24 @@ theorem level_succ (k j : PTm n) : Γ ⊢[PRAAx] level k (succ j) ≐ two*level 
   ipra_lc 𝔞 ((two : PTm n)*two) * natEq h
 
 private theorem one_lt_level (k j : PTm n) : Γ ⊢[PRAAx] lt one (level k j) := by
-  have initial : Γ ⊢[PRAAx] le two ((two : PTm n)*two) :=
-    le_congr (Common.mul_one_right two) (.eqRefl _) (Common.mul_le_mul (le_refl two) Common.one_le_two)
-  exact le_trans initial (le_congr (Common.mul_one_right (two*two)) (.eqRefl _)
-    (Common.mul_le_mul (le_refl (two*two)) (pw_one_le Common.one_le_two (k+j))))
+  dsimp only [level]
+  ipra_le! with [pw_one_le (Γ := Γ) Common.one_le_two (k+j)]
 
 private theorem residue_of_witness (k j x u : PTm n)
     (witness : Γ ⊢[PRAAx] x ≐ one+level k j*(one+two*u)) :
     Γ ⊢[PRAAx] rem x (two*level k j) ≐ one+level k j := by
   let P := level k j
-  have lowP := one_lt_level (Γ := Γ) k j
-  have low : Γ ⊢[PRAAx] lt (one+P) (two*P) := by
-    have upper : Γ ⊢[PRAAx] P+P ≐ two*P := by ipra_ring
-    have lower : Γ ⊢[PRAAx] succ (one+P) ≐ (two : PTm n)+P := by ipra_ring
-    exact le_congr lower.eqSymm upper (add_le_add₂ lowP (le_refl P))
+  have low : Γ ⊢[PRAAx] lt (one+P) (two*P) := by ipra_le! with [one_lt_level (Γ := Γ) k j]
   have pos : Γ ⊢[PRAAx] two*P ≐ succ (pred (two*P)) :=
-    Common.pos_of_one_le (Common.one_le_mul _ _ Common.one_le_two (le_of_lt lowP))
-  have eq : Γ ⊢[PRAAx] x ≐ (two*P)*u+(one+P) := by
-    ipra_lc natEq witness
+    Common.pos_of_one_le (Common.one_le_mul _ _ Common.one_le_two (le_of_lt (one_lt_level k j)))
+  have eq : Γ ⊢[PRAAx] x ≐ (two*P)*u+(one+P) := by ipra_lc natEq witness
   exact (div_mod_unique_at pos eq low).andE₂
 
 private theorem witness_of_residue (k j x : PTm n)
     (residue : Γ ⊢[PRAAx] rem x (two*level k j) ≐ one+level k j) :
     Γ ⊢[PRAAx] x ≐ one+level k j*(one+two*quo x (two*level k j)) := by
   let P := level k j
-  have hP : Γ ⊢[PRAAx] le one P :=
-    le_trans Common.one_le_two (one_lt_level k j)
+  have hP : Γ ⊢[PRAAx] le one P := le_trans Common.one_le_two (one_lt_level k j)
   have pos : Γ ⊢[PRAAx] two*P ≐ succ (pred (two*P)) :=
     Common.pos_of_one_le (Common.one_le_mul _ _ Common.one_le_two hP)
   have read := (LeanProofs.IPRA.div_mod_at (x := x) pos).andE₁
@@ -77,11 +71,13 @@ private theorem pw_two (x : PTm n) : Γ ⊢[PRAAx] pw x two ≐ x*x :=
 
 private theorem repeat_base (k u : PTm n) (odd : Γ ⊢[PRAAx] rem u two ≐ one) :
     Γ ⊢[PRAAx] rem (pw (generator k u) (pw two zero)) (two*level k zero) ≐ one+level k zero := by
-  have e := (div_mod u one).andE₁.eqTrans (congrAdd (.eqRefl _) odd)
-  have first : Γ ⊢[PRAAx] pw (generator k u) (pw two zero) ≐ generator k u :=
-    (congrPw (.eqRefl (generator k u)) (pw_zero two)).eqTrans (Common.pw_one _)
   apply residue_of_witness k zero _ (quo u two)
-  exact first.eqTrans (congrAdd (.eqRefl one) (congrMul (.eqRefl _) (e.eqTrans (add_comm _ _))))
+  dsimp only [generator]
+  ipra_rw [pw_zero two, Common.pw_one]
+  refine (congrAdd (.eqRefl one)
+    (congrMul (.eqRefl _) (((div_mod u one).andE₁).eqTrans (congrAdd (.eqRefl _) odd)))).eqTrans ?_
+  dsimp only [two]
+  ipra_ring
 
 private theorem repeat_step (k u j : PTm n)
     (prev : Γ ⊢[PRAAx] rem (pw (generator k u) (pw two j)) (two*level k j) ≐ one+level k j) :
@@ -91,17 +87,11 @@ private theorem repeat_step (k u j : PTm n)
   let q := quo x (two*level k j)
   let C := one+two*q
   let D := pw two (k+j)
-  have read : Γ ⊢[PRAAx] x ≐ one+level k j*C := witness_of_residue k j x prev
-  have next : Γ ⊢[PRAAx] pw g (pw two (succ j)) ≐ x*x :=
-    (congrPw (.eqRefl g) (pw_succ two j)).eqTrans
-      ((pw_mul g (pw two j) two).eqSymm.eqTrans (pw_two x))
   let Q := q+D*C*C
-  have expansion : Γ ⊢[PRAAx] (one+level k j*C)*(one+level k j*C) ≐ one+(two*level k j)*(one+two*Q) := by
-    dsimp only [Q,C,D,level]
-    ipra_ring
-  exact residue_of_witness k (succ j) _ Q (next.eqTrans
-    ((congrMul read read).eqTrans (expansion.eqTrans
-      (congrAdd (.eqRefl one) (congrMul (level_succ k j).eqSymm (.eqRefl _))))))
+  apply residue_of_witness k (succ j) _ Q
+  ipra_rw [pw_succ two j, ← pw_mul g (pw two j) two, pw_two x, witness_of_residue k j x prev, level_succ k j]
+  dsimp only [q, Q, C, D, level]
+  ipra_ring
 
 /-- Repeated squaring gives the exact residue at the next dyadic
 level, including the final nonzero bit of the cofactor. -/
@@ -134,27 +124,22 @@ theorem preceding_power_nontrivial (k u j : PTm n) (odd : Γ ⊢[PRAAx] rem u tw
     Γ ⊢[PRAAx] neg (rem (pw (generator k u) (pw two j)) (level k (succ j)) ≐
       rem one (level k (succ j))) := by
   let M := level k (succ j)
-  have small := one_lt_level (Γ := Γ) k (succ j)
-  have pos : Γ ⊢[PRAAx] M ≐ succ (pred M) := Common.pos_of_one_le (le_of_lt small)
-  have proper := (congrAp2 remF (.eqRefl _) (level_succ k j)).eqTrans
-    (repeated_square_residue k u j odd)
-  have exactOne := rem_small pos small
+  have pos : Γ ⊢[PRAAx] M ≐ succ (pred M) := Common.pos_of_one_le (le_of_lt (one_lt_level k (succ j)))
   refine .impI ?_
-  let Δ := (rem (pw (generator k u) (pw two j)) M ≐ rem one M) :: Γ
-  have contradiction : Δ ⊢[PRAAx] one+level k j ≐ one :=
-    proper.wk.eqSymm.eqTrans (Prf.hyp0.eqTrans exactOne.wk)
-  have zeroLevel : Δ ⊢[PRAAx] level k j ≐ zero := by
-    ipra_lc natEq contradiction
+  have eq : ((rem (pw (generator k u) (pw two j)) M ≐ rem one M) :: Γ) ⊢[PRAAx]
+      one+level k j ≐ one := by
+    have h0 : ((rem (pw (generator k u) (pw two j)) M ≐ rem one M) :: Γ) ⊢[PRAAx]
+        rem (pw (generator k u) (pw two j)) (level k (succ j)) ≐ one :=
+      Prf.hyp0.eqTrans (rem_small pos.wk (one_lt_level k (succ j)))
+    ipra_rw [(repeated_square_residue k u j odd).wk.eqSymm, ← level_succ k j, h0]
   have posLevel : Γ ⊢[PRAAx] level k j ≐ succ (pred (level k j)) :=
     Common.pos_of_one_le (le_of_lt (one_lt_level k j))
-  exact succ_ne_zero (posLevel.wk.eqSymm.eqTrans zeroLevel)
-
+  exact succ_ne_zero (posLevel.wk.eqSymm.eqTrans (by ipra_lc natEq eq))
 
 theorem level_power (k j : PTm n) :
     Γ ⊢[PRAAx] level k j ≐ pw two (succ (succ (k+j))) := by
-  unfold level
-  refine ((pw_succ two (succ (k+j))).eqTrans
-    ((congrMul (pw_succ two (k+j)) (.eqRefl two)).eqTrans ?_)).eqSymm
+  dsimp only [level]
+  ipra_rw [pw_succ two (succ (k+j)), pw_succ two (k+j)]
   ipra_ring
 
 /-- The generator is a unit at every level of the original dyadic
@@ -166,21 +151,14 @@ theorem generator_coprime (k u j : PTm n) :
   have evenForm : Γ ⊢[PRAAx] G ≐ one+two*D := by
     dsimp only [G,generator,level,D]
     ipra_ring
-  have gPos : Γ ⊢[PRAAx] G ≐ succ (pred G) :=
-    Common.pos_of_one_le (le_add_right one _)
+  have gPos : Γ ⊢[PRAAx] G ≐ succ (pred G) := Common.pos_of_one_le (le_add_right one _)
   have twoPos : Γ ⊢[PRAAx] (two : PTm n) ≐ succ (pred two) := Common.succ_pos one
-  have remG : Γ ⊢[PRAAx] rem G two ≐ one :=
-    (congrAp2 remF evenForm (.eqRefl _)).eqTrans
-      ((LeanProofs.IPRA.Division.div_mod_add_mul (x := one) (k := D) twoPos).andE₂.eqTrans
-        (rem_small twoPos (le_refl two)))
-  have notEven : Γ ⊢[PRAAx] neg (dvd two G) :=
-    .impI (succ_ne_zero (remG.wk.eqSymm.eqTrans Prf.hyp0))
-  have powCop := coprime_pow gPos (gcd_comm_one gPos (gcd_prime prime_two notEven)) (succ (succ (k+j)))
-  have modulus := level_power (Γ := Γ) k j
-  have read : Γ ⊢[PRAAx] gcd G (level k j) ≐ gcd G (pw two (succ (succ (k+j)))) := by
-    simpa only [inst2,gcd,subst_ex2,PTm.subst_succ,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-      using congrInst2 (gcd (var 0) (var 1) : PTm 2) (.eqRefl G) modulus
-  exact read.eqTrans powCop
+  have remG : Γ ⊢[PRAAx] rem G two ≐ one := by
+    ipra_rw [evenForm, (LeanProofs.IPRA.Division.div_mod_add_mul (x := one) (k := D) twoPos).andE₂,
+      rem_small twoPos (le_refl two)]
+  have notEven : Γ ⊢[PRAAx] neg (dvd two G) := .impI (succ_ne_zero (remG.wk.eqSymm.eqTrans Prf.hyp0))
+  ipra_rw [level_power k j]
+  exact coprime_pow gPos (gcd_comm_one gPos (gcd_prime prime_two notEven)) (succ (succ (k+j)))
 
 /-- The original generator 1+2^(k+2)u for odd u has exact order
 2^j modulo 2^(k+2+j). -/
@@ -188,16 +166,14 @@ theorem order_at_level (k u j : PTm n) (odd : Γ ⊢[PRAAx] rem u two ≐ one) :
     Γ ⊢[PRAAx] ord (generator k u) (level k j) ≐ pw two j := by
   let G := generator k u
   let M := level k j
-  have pM : Γ ⊢[PRAAx] M ≐ succ (pred M) :=
-    Common.pos_of_one_le (le_of_lt (one_lt_level k j))
+  have pM : Γ ⊢[PRAAx] M ≐ succ (pred M) := Common.pos_of_one_le (le_of_lt (one_lt_level k j))
   apply exact_order two G M j prime_two pM (generator_coprime k u j) (power_at_level k u j odd)
   refine .impI (.impI ?_)
-  let t := pred j
-  have jPos : le one j :: Γ ⊢[PRAAx] j ≐ succ t := Common.pos_of_one_le Prf.hyp0
-  have modEq : le one j :: Γ ⊢[PRAAx] M ≐ level k (succ t) :=
-    congrMul (.eqRefl (two*two)) (congrPw (.eqRefl two) (congrAdd (.eqRefl k) jPos))
-  exact .impE (preceding_power_nontrivial k u t odd).wk.wk
-    ((congrAp2 remF (.eqRefl _) modEq.wk.eqSymm).eqTrans
-      (Prf.hyp0.eqTrans (congrAp2 remF (.eqRefl one) modEq.wk)))
+  have modEq : (le one j :: Γ) ⊢[PRAAx] M ≐ level k (succ (pred j)) :=
+    congrMul (.eqRefl (two*two)) (congrPw (.eqRefl two) (congrAdd (.eqRefl k) (Common.pos_of_one_le Prf.hyp0)))
+  have hneq := preceding_power_nontrivial (Γ := (rem (pw G (pw two (pred j))) M ≐ rem one M) :: le one j :: Γ)
+    k u (pred j) odd.wk.wk
+  ipra_rw [← modEq.wk] at hneq
+  exact .impE hneq Prf.hyp0
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.BehrendDyadicGenerator
