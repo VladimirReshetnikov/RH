@@ -1,4 +1,5 @@
 import IPRADerivations.Analysis.Optimization.Convexity.Secants.RationalConvexSecants
+import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalRepresentedUpper
 
 /-!
 # The source local modulus from two precision-zero samples
@@ -96,6 +97,31 @@ theorem order_of_upper (a b U V : PTm n) (hV : Γ ⊢[PRAAx] le one V)
   dsimp only [A,B] at e ⊢
   ipra_simps
   linear_combination -e
+
+/-- An additive upper inequality on the original rational codes gives the corresponding radius bound. -/
+theorem upper_of_add_order (a b A B : PTm n) (hB : Γ ⊢[PRAAx] le one B)
+    (h : Γ ⊢[PRAAx] rationalLE a (add b (fraction A B))) : Γ ⊢[PRAAx] upper a b A B := by
+  let P := denominatorOf a
+  let Q := denominatorOf b
+  let c := add b (fraction A B)
+  let C := denominatorOf c
+  let x := numeratorOf a
+  let y := numeratorOf b
+  let u := numeratorOf c
+  have ha := RationalRepresentations.represents_self (Γ := Γ) a
+  have hb := RationalRepresentations.represents_self (Γ := Γ) b
+  have ep := ZT.toZ_eq (RationalRepresentations.represents_add b (fraction A B) y (ZT.ofNat A) Q B hb
+    (fraction_represents _ _ hB))
+  have eo := natEq (eq_add_of_le h)
+  apply RationalRepresentedUpper.from_signed _ _ _ _ P Q _ _ (denominator_positive a) (denominator_positive b) ha hb
+  apply PolynomialBisection.zle_scale_cancel (c := C) (denominator_positive c)
+  apply zle_of_toZ (Q*B*monus (RationalArgmin.left c a) (RationalArgmin.left a c))
+  simp only [RationalRepresentedUpper.left,RationalRepresentedUpper.right,ZT.toZ_mul,ZT.toZ_add,ZT.toZ_ofNat] at ep ⊢
+  unfold RationalArgmin.left at eo ⊢
+  simp only [ZT.toZ] at ep ⊢
+  dsimp only [P,Q,x,y,u,C,c] at ep ⊢
+  ipra_simps
+  linear_combination -𝔞(P)*ep-𝔞(Q)*𝔞(B)*eo
 
 theorem move_integer_unit (J V : PTm n) (hV : Γ ⊢[PRAAx] le one V) : Γ ⊢[PRAAx]
     add (natCode J) (fraction (V+one) V) ≐ add (natCode (succ J)) (fraction one V) := by
