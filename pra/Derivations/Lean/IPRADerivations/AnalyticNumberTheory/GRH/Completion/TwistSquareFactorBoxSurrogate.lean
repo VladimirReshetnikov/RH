@@ -23,12 +23,11 @@ open TwistSquarePairIndex
 open TwistSquarePairReindex (squareRows boxRows box_kept)
 open TwistSquareFactorBoxMajorant (productRows product_row_at product_row_indices boxData subst_boxData occupiedRows)
 open TwistSquareFactorBoxDiscrepancy (occupiedDistance)
-open GaussianRationalHorner (qmul qzero)
-open GaussianRationalAxisMajorant (dominates dominates_congr rows row_at)
+open GaussianRationalHorner (qzero)
+open GaussianRationalAxisMajorant (dominates dominates_congr product_dominated rows row_at)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_same)
 open LeanProofs.IPRA.Foundations.FiniteQueryDemand (finiteMaximum finiteMaximum_at)
-open RationalGaussianEmbedding (axis_roundtrip axis_multiply)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -67,16 +66,6 @@ theorem occupied_surrogate_at (g : PTm 2) (N x j : PTm n) (hN : Γ ⊢[PRAAx] le
   have index := (forward_present N i hit.andE₁).eqTrans hit.andE₂
   exact (occupied_pair_at (pairBody g) N (pairT N x) j hN hj inside).eqTrans
     ((pair_body_at g N x i).eqTrans (congrInst2 g index (.eqRefl x)))
-
-private theorem product_dominated (u v q r : PTm n)
-    (hq : Γ ⊢[PRAAx] dominates u q) (hr : Γ ⊢[PRAAx] dominates v r) :
-    Γ ⊢[PRAAx] dominates (qmul u v) (qmul q r) := by
-  have hc := GaussianRationalSyntheticDivision.qmul_congr (.eqRefl q) (axis_roundtrip r hr.andE₁)
-  have read := (congrFst ((GaussianRationalSyntheticCoefficientValues.qmul_recode_right q r).eqSymm.eqTrans hc)).eqTrans
-    (RationalGaussianRealPart.real_product q (fstT r))
-  exact .andI (axis_multiply _ _ hq.andE₁ hr.andE₁)
-    (GaussianRationalSumMajorant.majorized_congr (.eqRefl _) read.eqSymm
-      (GaussianRationalSumMajorant.majorized_multiply _ _ _ _ hq.andE₂ hr.andE₂))
 
 private theorem product_row_dominated (scale factor scaleMajorant factorMajorant : PTm 2)
     (N s x S X j : PTm n) (hN : Γ ⊢[PRAAx] le one N) (hj : Γ ⊢[PRAAx] lt j (boxSize N))
