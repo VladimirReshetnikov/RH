@@ -79,7 +79,7 @@ theorem matrix_at (w : PTm 2) (q a p x i j : PTm n) :
     Matrix.head_cons, Matrix.tail_cons, z] using
     qmul_congr (congrInst2 w (.eqRefl i) last.sndE) (congrInst2 weightedBody (.eqRefl j) fields)
 
-private def classBody (w : PTm 2) : PTm 2 :=
+def classBody (w : PTm 2) : PTm 2 :=
   let z := var 1
   qmul (inst2 w (var 0) (sndT (sndT z)))
     (classValue (fstT (fstT z)) (fstT (sndT z)) (succ (var 0)))
@@ -88,7 +88,7 @@ private def classBody (w : PTm 2) : PTm 2 :=
 def classSum (w : PTm 2) (q a X x : PTm n) : PTm n :=
   sum (classBody w) X (parameters q a zero x)
 
-private theorem class_body_at (w : PTm 2) (q a X i : PTm n) :
+theorem class_body_at (w : PTm 2) (q a X i : PTm n) :
     Γ ⊢[PRAAx] inst2 (classBody w) i (parameters q a zero X) ≐
       qmul (inst2 w i X) (classValue q a (succ i)) := by
   let z := parameters q a zero X
