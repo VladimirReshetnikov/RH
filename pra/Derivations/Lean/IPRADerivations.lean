@@ -710,6 +710,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.DyadicChar
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.DyadicCharacterPrefix
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CrtProductSum
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CrtResidueDecode
+import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.SignedGridProduct
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.GroupAlgebra
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.GroupAlgebraAssoc
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.GroupAlgebraSigned
