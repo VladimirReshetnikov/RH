@@ -28,7 +28,7 @@ open TwistThetaStripTimePhase (phase_bounds)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem high_weight_norm (r w R B a V : PTm n)
+theorem high_weight_norm (r w R B a V : PTm n)
     (hR : Γ ⊢[PRAAx] GaussianEulerUpperPowerCoefficients.source w R B)
     (ha : Γ ⊢[PRAAx] le one a) (hV : Γ ⊢[PRAAx] le one V)
     (right : Γ ⊢[PRAAx] zle (re w) (ZT.ofNat B)) (above : Γ ⊢[PRAAx] le V a) :
