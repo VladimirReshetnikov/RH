@@ -43,26 +43,20 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.KernelNodesReduction
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit unit_positive subst_unit bounded_radius_mono)
-open GaussianDominantPairAlgebra (radiusPoint radius_bounded subst_radiusPoint)
-open GaussianPositiveRealArithmetic (positive positiveTerms positive_term positive_multiply subst_positiveTerms)
-open GaussianRationalHorner (qmul subst_qmul qmul_canonical positive_product)
-open GaussianRationalMetric (bounded distanceBounded qsub subst_bounded subst_distanceBounded)
-open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
-open GaussianRationalReciprocal (bound_congr bounded_product)
-open GaussianRationalDistanceOrder (distance_congr)
-open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianRationalFiniteSum (sum)
-open GaussianRationalFubini (column columnBody column_entry subst_column)
+open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
+open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
+open GaussianPositiveRealArithmetic (positiveTerms positive_term positive_multiply subst_positiveTerms)
+open GaussianRationalHorner (qmul qmul_canonical)
+open GaussianRationalMetric (bounded distanceBounded qsub)
+open GaussianRationalSyntheticDivision (qmul_congr)
+open GaussianRationalFubini (column columnBody column_entry)
 open GaussianScalarExponentialDiagonal (coefficient)
 open PrimeRemainderPositiveLaplaceMoments (matrix)
-open WideCapTruncation (recentred subst_recentred)
-open ChartRecentringCoefficients (coefficientRecentring qsub_mul_right)
-open KernelNodesTerm (halfPoint subst_halfPoint)
-open KernelNodesIdentity (truncatedExp subst_truncatedExp nodeBody nodeData nodeSum node_body_at matrix_at
-  recentred_nodes)
-open KernelNodesWeighted (relative subst_relative relative_congr relative_scale termsRelative sum_relative
-  relative_distance)
+open WideCapTruncation (recentred)
+open ChartRecentringCoefficients (coefficientRecentring)
+open KernelNodesTerm (halfPoint)
+open KernelNodesIdentity (truncatedExp nodeBody nodeData nodeSum node_body_at matrix_at recentred_nodes)
+open KernelNodesWeighted (relative relative_congr relative_scale termsRelative sum_relative relative_distance)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -133,7 +127,9 @@ theorem node_relative (weight argument : PTm 2) (M d y y' s j i : PTm n) (hi : �
       (GaussianScalarExponentialDiagonal.coefficient_congr (agree_at argument M y y' i agree hi) (.eqRefl j)))
   have u : Γ ⊢[PRAAx] inst2 (columnBody (matrix weight argument)) i (pairT j y) ≐
       qmul (inst2 weight i y) (coefficient (inst2 argument i y) j) := by
-    have e := column_entry (Γ := Γ) (matrix weight argument) i j y; rw [matrix_at] at e; exact e
+    have e := column_entry (Γ := Γ) (matrix weight argument) i j y
+    rw [matrix_at] at e
+    exact e
   exact relative_congr f.eqSymm (node_body_at weight argument i j (monus (succ d) j) y).eqSymm u.eqSymm (.eqRefl _)
     (relative_scale _ _ _ _ _ (row_at weight argument M d y y' s j i row hi)
       (GaussianPositiveExponentialProduct.positive_coefficient _ j (positive_term argument M y i ha hi)))
@@ -164,22 +160,21 @@ theorem coefficient_at (weight argument : PTm 2) (M d y y' s L j : PTm n)
   let R := nodeSum weight argument M d y j
   let R8 := radiusPoint one (pw (num 8) j)
   have p8 : Γ ⊢[PRAAx] le one (pw (num 8) j) := by ipra_pow_le
-  have hb : Γ ⊢[PRAAx] bounded (qmul (radiusPoint one (unit (s+L))) c) (one*unit L) (unit (s+L)*one) :=
-    bounded_product _ _ _ _ _ _ (unit_positive _) (le_refl one) (radius_bounded one _ (unit_positive _)) cap
-  have d2 : Γ ⊢[PRAAx] bounded (qmul (qsub c' R) R8) (one*unit L*one) (unit (s+L)*one*pw (num 8) j) :=
-    bounded_product _ _ _ _ _ _ (positive_product _ _ (unit_positive _) (le_refl one)) p8
-      (relative_distance c' R _ _ _ (positive_product _ _ (unit_positive _) (le_refl one))
-        (positive_multiply _ _ (GaussianPositiveExponentialTermBound.actual_positive_fraction one _ (unit_positive _))
-          (PrimeRemainderPositiveLaplaceDisk.positive_moment weight argument j M y hw ha))
-        (qmul_canonical _ _) hb rel.andE₁ rel.andE₂)
-      (radius_bounded one _ p8)
-  have rad : Γ ⊢[PRAAx] le (one*unit L*one*unit s) (one*(unit (s+L)*one*pw (num 8) j)) := by
-    unfold unit; ipra_pow_le
-  have sub : Γ ⊢[PRAAx] qsub (qmul R8 c') (qmul R8 R) ≐ qmul (qsub c' R) R8 := by ipra_gauss_eq
-  exact distance_congr (.eqRefl _) (recentred_nodes weight argument M d y j).eqSymm (.eqRefl _) (.eqRefl _)
-    (bound_congr sub.eqSymm (.eqRefl _) (.eqRefl _)
-      (bounded_radius_mono _ _ _ _ _ (positive_product _ _ (positive_product _ _ (unit_positive _) (le_refl one)) p8)
-        (unit_positive _) rad d2))
+  have rel1 := relative_distance c' R (qmul (radiusPoint one (unit (s+L))) c) (unit L) (unit (s+L))
+    (unit_positive _)
+    (positive_multiply _ _ (GaussianPositiveExponentialTermBound.actual_positive_fraction one _ (unit_positive _))
+      (PrimeRemainderPositiveLaplaceDisk.positive_moment weight argument j M y hw ha))
+    (qmul_canonical _ _) (by ipra_bound_arith with [radius_bounded one _ (unit_positive (Γ := Γ) (s+L))])
+    rel.andE₁ rel.andE₂
+  have d2 : Γ ⊢[PRAAx] bounded (qsub (qmul R8 c') (qmul R8 R)) (unit L) (unit (s+L)*pw (num 8) j) := by
+    have _hrel : Γ ⊢[PRAAx] bounded (qsub c' R) (unit L) (unit (s+L)) := rel1
+    ipra_bound_arith with [radius_bounded one (pw (num 8) j) p8,
+      (by ipra_gauss_eq : Γ ⊢[PRAAx] qsub (qmul R8 c') (qmul R8 R) ≐ qmul (qsub c' R) R8)]
+  have d3 : Γ ⊢[PRAAx] bounded (qsub (qmul R8 c') (qmul R8 R)) one (unit s) := by
+    ipra_radius_mono d2
+    unfold unit
+    ipra_pow_le
+  ipra_dist_congr d3 with [recentred_nodes weight argument M d y j]
 
 /-- `coefficientRecentring … s` from the per-node kernel recentring at precision `s+L`, the
 moment caps `c_j ≤ 2^L`, the agreement of the arguments, and positivity at `y`. -/

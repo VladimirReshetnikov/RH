@@ -43,18 +43,15 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.LargeValueStep
 open_ipra
 open LeanProofs.IPRA.Analysis
 open ComplexLogarithmRemainder (normSq_one oneCode)
-open GaussianCoefficientNameBounds (bounded_radius_mono)
 open GaussianEuclideanResidualRadius (coefficientBounds)
 open GaussianRationalContractiveDifference (dividedValue divided_derivative_bound value_increment)
-open GaussianRationalDistanceOrder (distance_symmetric)
-open GaussianRationalHorner (evaluate positive_product qadd qmul)
+open GaussianRationalHorner (evaluate qadd qmul)
 open GaussianRationalLowerBounds (lower lower_congr lower_from_representation product_lower
   reciprocal_identity_of_lower)
 open GaussianRationalLowerWithError (lower_after_error)
 open GaussianRationalMetric (bounded distanceBounded qnegative qsub)
 open GaussianRationalQuotientPerturbation (quotient)
-open GaussianRationalReciprocal (bound_congr bounded_negative bounded_product qone reciprocal
-  normNumerator)
+open GaussianRationalReciprocal (qone reciprocal normNumerator)
 open GaussianRationalReciprocalLower (quotient_lower)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -62,20 +59,19 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-! ## Scalars -/
 
 /-- `|1| ≥ 2/2`. -/
-theorem one_lower : Γ ⊢[PRAAx] lower (qone : PTm n) (one+one) two :=
-  lower_from_representation qone oneCode one (one+one) two (le_refl one) Common.one_le_two
-    (GaussianRationalHorner.ofGaussian_represents _ _ (le_refl _))
-    (le_congr (by ipra_ring)
-      ((congrMul (.eqRefl (two*two)) normSq_one).eqTrans (by ipra_ring)).eqSymm
-      (le_refl (num 4)))
+theorem one_lower : Γ ⊢[PRAAx] lower (qone : PTm n) (one+one) two := by
+  have rep := GaussianRationalHorner.ofGaussian_represents (Γ := Γ) oneCode one (le_refl one)
+  refine lower_from_representation qone oneCode one (one+one) two (le_refl one) Common.one_le_two rep ?_
+  ipra_rw [normSq_one]
+  ipra_le!
 
 /-- Weaken a lower bound: `|z| ≥ c/d` and `a·d ≤ c·b` give `|z| ≥ a/b`. -/
 theorem lower_weaken (z a b c d : PTm n) (hb : Γ ⊢[PRAAx] le one b) (hd : Γ ⊢[PRAAx] le one d)
     (fit : Γ ⊢[PRAAx] le (a*d) (c*b)) (h : Γ ⊢[PRAAx] lower z c d) :
     Γ ⊢[PRAAx] lower z a b := by
   apply RationalArgmin.transitive (b := GaussianRationalMetric.squaredTolerance c d) _ h
-  exact GaussianRationalMetric.comparison_of_cleared _ _ _ _ (b*b) (d*d) (positive_product _ _ hb hb)
-    (positive_product _ _ hd hd) (GaussianRationalMetric.squared_tolerance_represents a b hb)
+  exact GaussianRationalMetric.comparison_of_cleared _ _ _ _ (b*b) (d*d) (by ipra_metric_pos)
+    (by ipra_metric_pos) (GaussianRationalMetric.squared_tolerance_represents a b hb)
     (GaussianRationalMetric.squared_tolerance_represents c d hd)
     (le_congr (by ipra_ring) (by ipra_ring) (PhiLower.le_mul_mono fit fit))
 
@@ -89,9 +85,8 @@ theorem bound_against_lower (q a b c d : PTm n) (φ : Fm PTm n) (hb : Γ ⊢[PRA
       (GaussianRationalMetric.squared_tolerance_represents c d hd)
       (GaussianRationalMetric.squared_tolerance_represents a b hb)
       (RationalArgmin.transitive hl hq)
-  have hlt : Γ ⊢[PRAAx] lt ((a*d)*(a*d)) ((c*b)*(c*b)) := by
-    ipra_le! with [PhiLower.le_mul_mono gap gap]
-  refine le_lt_absurd φ ?_ hlt; ipra_le!
+  exact le_lt_absurd (a := (c*b)*(c*b)) (b := (a*d)*(a*d)) φ
+    (by ipra_le! with [cmp]) (by ipra_le! with [PhiLower.le_mul_mono gap gap])
 
 /-! ## The direct route -/
 
@@ -109,16 +104,15 @@ theorem large_quotient (D V η₁ η₂ ε₁ ε₂ : PTm n) (hη₂ : Γ ⊢[PR
 
 /-- `qone - (qone + e) = -e`. -/
 theorem unit_difference (e : PTm n) :
-    Γ ⊢[PRAAx] qnegative e ≐ qsub qone (qadd qone e) := by
-  ipra_gauss_eq
+    Γ ⊢[PRAAx] qnegative e ≐ qsub qone (qadd qone e) := by ipra_gauss_eq
 
 /-- **The unit factor.** If `|e| ≤ 1/(c+2)`, then `|1 + e| ≥ (c+1)/(c+2)`. -/
 theorem unit_factor_lower (e c : PTm n) (he : Γ ⊢[PRAAx] bounded e one (succ (succ c))) :
     Γ ⊢[PRAAx] lower (qadd qone e) (succ c) (succ (succ c)) := by
-  have hc₂ : Γ ⊢[PRAAx] le one (succ (succ c)) := Common.one_le_succ (succ c)
+  have hc₂ : Γ ⊢[PRAAx] le one (succ (succ c)) := by ipra_metric_pos
   refine lower_after_error qone (qadd qone e) (succ c) one (succ (succ c)) (le_refl one) hc₂
     (lower_weaken qone (succ c+one) (succ (succ c)) (one+one) two hc₂ Common.one_le_two ?_ one_lower)
-    (bound_congr (unit_difference e) (.eqRefl _) (.eqRefl _) (bounded_negative e one _ hc₂ he))
+    (by ipra_bound_arith with [unit_difference e])
   ipra_le!
 
 /-! ## The step -/
@@ -156,26 +150,25 @@ theorem step_lower (C z w M p a b A c X Y : PTm n)
   let h := qsub w z
   let q := quotient Dz Pz
   let K := M*succ p*succ p*a*succ p
-  have hc₂ : Γ ⊢[PRAAx] le one (succ (succ c)) := Common.one_le_succ (succ c)
-  have hY₂ : Γ ⊢[PRAAx] le one (Y*succ (succ c)) := positive_product _ _ hY hc₂
+  have hc₂ : Γ ⊢[PRAAx] le one (succ (succ c)) := by ipra_metric_pos
+  have hY₂ : Γ ⊢[PRAAx] le one (Y*succ (succ c)) := by ipra_metric_pos
+  have hstep : Γ ⊢[PRAAx] bounded h a b := step
+  have htame : Γ ⊢[PRAAx] bounded q A one := tame
+  have b0 : Γ ⊢[PRAAx] bounded (qmul h q) (a*A) (b*one) := by ipra_bound_arith
   -- the unit factor `1 + (w - z) q`
-  have factor : Γ ⊢[PRAAx] lower (qadd qone (qmul h q)) (succ c) (succ (succ c)) := by
-    refine unit_factor_lower (qmul h q) c (bounded_radius_mono _ _ _ _ _ ?_ hc₂ ?_
-      (bounded_product h q a b A one hb (le_refl one) step tame))
-    · ipra_pos
-    · ipra_le!
+  have factor := unit_factor_lower (Γ := Γ) (qmul h q) c (by ipra_radius_mono b0)
   -- the linear part `P(z)·(1 + (w - z) q)`
   have base : Γ ⊢[PRAAx] lower (qmul Pz (qadd qone (qmul h q))) (X*c+X) (Y*succ (succ c)) :=
     lower_congr (.eqRefl _) (by ipra_ring) (.eqRefl _)
       (product_lower Pz _ X Y (succ c) (succ (succ c)) hY hc₂ floor factor)
   -- the second-order remainder `(w - z)(P'(z) - V)`
-  refine lower_after_error _ Pw (X*c) X (Y*succ (succ c)) hX hY₂ base
-    (bound_congr (step_identity Pz Pw Dz V h (reciprocal_identity_of_lower Pz X Y hX hY floor)
-      (value_increment C z w)) (.eqRefl _) (.eqRefl _) ?_)
-  refine bounded_radius_mono _ _ _ _ _ ?_ hY₂ remainderPay
-    (bounded_product h (qsub Dz V) a b K b hb hb step
-      (distance_symmetric V Dz K b hb (divided_derivative_bound C z w p M a b hC hz hw hb step)))
-  ipra_pos
+  have hid := step_identity Pz Pw Dz V h (reciprocal_identity_of_lower Pz X Y hX hY floor)
+    (value_increment C z w)
+  have hd : Γ ⊢[PRAAx] bounded (qsub Dz V) K b :=
+    GaussianRationalDistanceOrder.distance_symmetric V Dz K b hb
+      (divided_derivative_bound C z w p M a b hC hz hw hb step)
+  exact lower_after_error _ Pw (X*c) X (Y*succ (succ c)) hX hY₂ base
+    (by ipra_bound_arith with [hid])
 
 #print axioms large_quotient
 #print axioms unit_factor_lower

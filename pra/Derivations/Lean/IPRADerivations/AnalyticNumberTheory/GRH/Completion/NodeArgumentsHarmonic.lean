@@ -50,21 +50,19 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.NodeArgumentsHarmonic
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.Products (fact)
-open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
+open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (S_mono)
-open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
-open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
-open GaussianRationalMetric (bounded subst_bounded)
-open GaussianRationalHorner (positive_product)
-open GaussianRationalReciprocal (bounded_product)
+open GaussianCoefficientNameBounds (unit_positive)
+open GaussianDominantPairAlgebra (radius_bounded)
+open GaussianRationalMetric (bounded)
 open PrimeRemainderDyadicCutoffBound (dyadic_mesh_factor)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid meshScale nodeDen nodeNum sourceReady subst_sourceReady
   argumentBody argument_body_at)
 open PrimeRemainderDyadicLaplaceLogNode (logPoint)
 open PrimeRemainderFractionalHarmonicLog (fractionalLog harmonic_suffix_bound)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
-open KernelNodesTerm (halfPoint subst_halfPoint)
-open ActualScheduleWindow (doublings windowAt windowProgram window_at floorAt succ_pred)
+open KernelNodesTerm (halfPoint)
+open ActualScheduleWindow (doublings windowProgram window_at floorAt succ_pred)
 open ActualScheduleFamily (stageGrid at_stage doublings_stage)
 open SlackScheduleProgram (shiftCeil taylorRadius radius_floor)
 
@@ -88,22 +86,29 @@ theorem harmonic_doublings_upper (A F k : PTm n) (hA : Γ ⊢[PRAAx] le one A) :
   have all : Γ ⊢[PRAAx] .all (upperLaw (Syn.shift A) (Syn.shift F) (var 0)) := by
     ipra_qfind (le_QF _ _) [subst_upperLaw]
     · unfold upperLaw S
-      ipra_rw [pw_zero two, one_mul A, monus_self _, zero_mul F]; exact le_refl zero
-    · let a := Syn.shift A; let f := Syn.shift F; let i : PTm (n+1) := var 0
-      let Δ := upperLaw a f i :: Γ.map Fm.shift; let P := pw two i*a
-      let e := monus (S P f) (S a f); let δ := monus (S (P+P) f) (S P f)
+      ipra_rw [pw_zero two, one_mul A, monus_self _, zero_mul F]
+      exact le_refl zero
+    · let a := Syn.shift A
+      let f := Syn.shift F
+      let i : PTm (n+1) := var 0
+      let Δ := upperLaw a f i :: Γ.map Fm.shift
+      let P := pw two i*a
+      let δ := monus (S (P+P) f) (S P f)
       have ha : Δ ⊢[PRAAx] le one a := by simpa [Δ,a,Fm.shift,Syn.shift,one] using hA.shift.wk
-      have hpow : Δ ⊢[PRAAx] le one (pw two i) := unit_positive i
-      have hP := positive_product _ _ hpow ha
-      have below : Δ ⊢[PRAAx] le a P := le_congr (one_mul a) (.eqRefl _) (mul_le_mul_right a hpow)
-      have start := eq_add_of_le (S_mono f below)
+      have hP : Δ ⊢[PRAAx] le one P := by ipra_metric_pos
+      have start := eq_add_of_le (S_mono f (le_congr (one_mul a) (.eqRefl P)
+        (mul_le_mul_right a (unit_positive (Γ := Δ) i))))
       have read : Δ ⊢[PRAAx] S (P+P) f ≐ S P f+δ := eq_add_of_le (S_mono f (le_add_right P P))
-      have next : Δ ⊢[PRAAx] monus (S (P+P) f) (S a f) ≐ e+δ :=
+      have double : Δ ⊢[PRAAx] pw two (succ i)*a ≐ P+P := by
+        dsimp only [P]
+        ipra_rw [pw_succ two i]
+        ipra_ring
+      unfold upperLaw
+      ipra_rw [double]
+      have target : Δ ⊢[PRAAx] monus (S (P+P) f) (S a f) ≐ monus (S P f) (S a f)+δ :=
         Common.monus_of_eq (read.eqTrans ((congrAdd start (.eqRefl δ)).eqTrans (add_assoc _ _ _)))
-      have double : Δ ⊢[PRAAx] pw two (succ i)*a ≐ P+P := by dsimp only [P]; ipra_rw [pw_succ two i]; ipra_ring
-      have target : Δ ⊢[PRAAx] monus (S (pw two (succ i)*a) f) (S a f) ≐ e+δ :=
-        (congrMonus (congrAp2 (sumF hB) double (.eqRefl f)) (.eqRefl _)).eqTrans next
-      exact le_congr target.eqSymm (succ_mul i f).eqSymm (add_le_add₂ Prf.hyp0 (harmonic_doubling_upper P f hP))
+      ipra_rw [target]
+      exact le_congr (.eqRefl _) (succ_mul i f).eqSymm (add_le_add₂ Prf.hyp0 (harmonic_doubling_upper P f hP))
   change Γ ⊢[PRAAx] upperLaw A F k
   ipra_simpa_inst [subst_upperLaw] using all.allE k
 
@@ -112,11 +117,10 @@ theorem harmonic_doublings_upper (A F k : PTm n) (hA : Γ ⊢[PRAAx] le one A) :
 theorem log_upper (a b m F k : PTm n) (hb : Γ ⊢[PRAAx] le one b) (hm : Γ ⊢[PRAAx] le one m)
     (reach : Γ ⊢[PRAAx] le a (pw two k*b)) :
     Γ ⊢[PRAAx] le (fractionalLog a b m F) (k*F) := by
-  have inside : Γ ⊢[PRAAx] le (a*m) (pw two k*(b*m)) :=
-    le_congr (.eqRefl _) (mul_assoc _ _ _) (mul_le_mul_right m reach)
+  have inside : Γ ⊢[PRAAx] le (a*m) (pw two k*(b*m)) := by ipra_le! with [mul_le_mul_right m reach]
   have mono : Γ ⊢[PRAAx] le (fractionalLog a b m F) (monus (S (pw two k*(b*m)) F) (S (b*m) F)) :=
     Order.monus_le_of_le_add (le_trans (S_mono F inside) (Common.le_add_monus _ _))
-  exact le_trans mono (harmonic_doublings_upper (b*m) F k (positive_product _ _ hb hm))
+  exact le_trans mono (harmonic_doublings_upper (b*m) F k (by ipra_metric_pos))
 
 /-! ### One node -/
 
@@ -135,19 +139,8 @@ theorem half_argument_bound (g : Grid) (i y k R : PTm n) (hs : Γ ⊢[PRAAx] sou
     (dyadic_mesh_factor (scalarAt g.logClock y) (scalarAt g.gridClock y) hs.andE₁).andE₁
   have hF : Γ ⊢[PRAAx] le one F := GammaEulerMesh.factorial_positive _
   have hG : Γ ⊢[PRAAx] le G (k*F) := log_upper _ _ _ F k (unit_positive _) hm reach
-  have b1 : Γ ⊢[PRAAx] bounded (radiusPoint u v) u v := radius_bounded u v hv
-  have b2 : Γ ⊢[PRAAx] bounded
-      (logPoint (nodeNum g i y) (nodeDen g y) (meshScale g y) (scalarAt g.source.horizon y)) G F :=
-    radius_bounded G F hF
-  have b3 : Γ ⊢[PRAAx] bounded (PrimeRemainderDyadicLaplaceQuadrature.argument g i y) (u*G) (v*F) :=
-    bounded_product _ _ _ _ _ _ hv hF b1 b2
-  have b4 : Γ ⊢[PRAAx] bounded (radiusPoint one two) one two := radius_bounded one two Common.one_le_two
-  have b5 : Γ ⊢[PRAAx] bounded (halfPoint (PrimeRemainderDyadicLaplaceQuadrature.argument g i y))
-      (one*(u*G)) (two*(v*F)) :=
-    bounded_product _ _ _ _ _ _ Common.one_le_two (positive_product _ _ hv hF) b4 b3
-  have rad : Γ ⊢[PRAAx] le (one*(u*G)*one) (R*(two*(v*F))) := by ipra_le 𝔞 F*sl pay+𝔞 u*sl hG
-  exact bounded_radius_mono _ _ _ _ _ (positive_product _ _ Common.one_le_two (positive_product _ _ hv hF))
-    (le_refl one) rad b5
+  unfold halfPoint PrimeRemainderDyadicLaplaceQuadrature.argument logPoint
+  ipra_bound_arith with [radius_bounded u v hv, radius_bounded G F hF, radius_bounded one two Common.one_le_two]
 
 /-! ### The window -/
 
@@ -168,10 +161,11 @@ theorem half_bounded_point (g : Grid) (i y M D b R : PTm n) (hs : Γ ⊢[PRAAx] 
     Γ ⊢[PRAAx] bounded (halfPoint (inst2 (argumentBody g) i y)) R one := by
   unfold windowRoom at room
   ipra_rcases room as ⟨hM, hden, hoff, hD, pay⟩
-  have hi : Γ ⊢[PRAAx] lt i (pw two D*b) := lt_of_lt_of_le hi' (le_congr (.eqRefl _) hM (le_refl M))
-  have h2b : Γ ⊢[PRAAx] le (two*b) (pw two D*b) := mul_le_mul_right b hD
+  ipra_rw [hM] at hi'
   have reach : Γ ⊢[PRAAx] le (nodeNum g i y) (pw two (succ D)*nodeDen g y) := by
-    unfold nodeNum; ipra_rw [hden, pw_succ two D]; ipra_le sl hi+sl hoff+sl h2b+1
+    unfold nodeNum
+    ipra_rw [hden, pw_succ two D]
+    ipra_le sl hi'+sl hoff+sl (mul_le_mul_right b hD)+1
   exact half_argument_bound g i y (succ D) R hs reach pay
 
 /-- `|a_i/2| ≤ R` at every node of the window `M = 2^D b`. -/
@@ -203,37 +197,40 @@ theorem stage_half_bounded (g₀ : Grid) (cap : PTm 2) (t k x : PTm n)
   let v := scalarAt g₀.shiftDenominator x
   let q := quo (two*A*v) (succ (pred u))
   let c := shiftCeil g x
-  let c' := quo (u+pred v) (succ (pred v))
   rw [window_at]
-  have hgrid : Γ ⊢[PRAAx] scalarAt g.gridClock y ≐ scalarAt g₀.gridClock x := at_stage _ t x
-  have hgrid0 : Γ ⊢[PRAAx] scalarAt g.gridClock (pairT zero x) ≐ scalarAt g₀.gridClock x := at_stage _ zero x
-  have hb0 : Γ ⊢[PRAAx] nodeDen g (pairT zero x) ≐ nodeDen g₀ x := congrAp2 powF hgrid0 (.eqRefl two)
-  have hden : Γ ⊢[PRAAx] nodeDen g y ≐ nodeDen g (pairT zero x) :=
-    congrAp2 powF (hgrid.eqTrans hgrid0.eqSymm) (.eqRefl two)
-  have hoff : Γ ⊢[PRAAx] le (scalarAt g.offset y) (nodeDen g (pairT zero x)) :=
-    le_congr (at_stage g₀.offset t x).eqSymm hb0.eqSymm offset
-  have hD : Γ ⊢[PRAAx] le two (pw two (doublings g A x)) := by unfold doublings; ipra_pow_le
+  have hden : Γ ⊢[PRAAx] nodeDen g y ≐ nodeDen g (pairT zero x) := by
+    unfold nodeDen
+    ipra_rw [at_stage g₀.gridClock t x, at_stage g₀.gridClock zero x]
+  have hoff : Γ ⊢[PRAAx] le (scalarAt g.offset y) (nodeDen g (pairT zero x)) := by
+    unfold nodeDen
+    ipra_rw [at_stage g₀.offset t x, at_stage g₀.gridClock zero x]
+    exact offset
+  have hD : Γ ⊢[PRAAx] le two (pw two (doublings g A x)) := by
+    unfold doublings
+    ipra_pow_le
   have hu : Γ ⊢[PRAAx] scalarAt g.shiftNumerator y ≐ u := at_stage _ t x
   have hv : Γ ⊢[PRAAx] scalarAt g.shiftDenominator y ≐ v := at_stage _ t x
-  have hu0 : Γ ⊢[PRAAx] scalarAt g.shiftNumerator (pairT zero x) ≐ u := at_stage _ zero x
-  have hv0 : Γ ⊢[PRAAx] scalarAt g.shiftDenominator (pairT zero x) ≐ v := at_stage _ zero x
   have pos' : Γ ⊢[PRAAx] le one u := le_congr (.eqRefl _) hu pos
   have hv1 : Γ ⊢[PRAAx] le one v := le_congr (.eqRefl _) hv hs.andE₂.andE₂.andE₁
-  have hdoub : Γ ⊢[PRAAx] doublings g A x ≐ two+q := doublings_stage g₀ A x
-  have hq : Γ ⊢[PRAAx] le (succ (pred u)*q) (two*A*v) := Division.mul_quo_le (.eqRefl _)
-  have hq' : Γ ⊢[PRAAx] le (u*q) (two*A*v) := le_congr (congrMul (succ_pred pos') (.eqRefl q)) (.eqRefl _) hq
-  have hc : Γ ⊢[PRAAx] c ≐ c' :=
-    congrAp2 quoF (congrAdd hu0 (congrPred hv0)) (congrSucc (congrPred hv0))
-  have hlt : Γ ⊢[PRAAx] lt (u+pred v) (succ (pred v)*succ c') := Division.lt_mul_succ_quo (.eqRefl _)
-  have hcv0 : Γ ⊢[PRAAx] le u (succ (pred v)*c') := by ipra_le sl hlt
-  have hcv : Γ ⊢[PRAAx] le u (v*c) := le_congr (.eqRefl _) (congrMul (succ_pred hv1) hc.eqSymm) hcv0
-  have hR : Γ ⊢[PRAAx] taylorRadius cap g t k x ≐ A+two*c := radius_floor cap g t k x
-  have main : Γ ⊢[PRAAx] le (u*succ (two+q)) (two*(A+two*c)*v) := by
-    ipra_le sl hq'+3*sl hcv+𝔞 v*𝔞 c
+  have hq' : Γ ⊢[PRAAx] le (u*q) (two*A*v) := by
+    have hq : Γ ⊢[PRAAx] le (succ (pred u)*q) (two*A*v) := Division.mul_quo_le (.eqRefl _)
+    ipra_rw [succ_pred pos'] at hq
+    exact hq
+  have hcv : Γ ⊢[PRAAx] le u (v*c) := by
+    have hc : Γ ⊢[PRAAx] c ≐ quo (u+pred v) (succ (pred v)) := by
+      unfold c shiftCeil
+      ipra_rw [at_stage g₀.shiftNumerator zero x, at_stage g₀.shiftDenominator zero x]
+    have hlt : Γ ⊢[PRAAx] lt (u+pred v) (succ (pred v)*succ (quo (u+pred v) (succ (pred v)))) :=
+      Division.lt_mul_succ_quo (.eqRefl _)
+    have hcv0 : Γ ⊢[PRAAx] le u (succ (pred v)*quo (u+pred v) (succ (pred v))) := by ipra_le sl hlt
+    ipra_rw [← hc] at hcv0
+    ipra_rw [succ_pred hv1] at hcv0
+    exact hcv0
   have pay : Γ ⊢[PRAAx] le (scalarAt g.shiftNumerator y*succ (doublings g A x))
-      (two*taylorRadius cap g t k x*scalarAt g.shiftDenominator y) :=
-    le_congr (congrMul hu.eqSymm (congrSucc hdoub.eqSymm))
-      (congrMul (congrMul (.eqRefl two) hR.eqSymm) hv.eqSymm) main
+      (two*taylorRadius cap g t k x*scalarAt g.shiftDenominator y) := by
+    ipra_rw [hu, hv, doublings_stage g₀ A x, radius_floor cap g t k x]
+    change Γ ⊢[PRAAx] le (u*succ (two+q)) (two*(A+two*c)*v)
+    ipra_le sl hq'+3*sl hcv+𝔞 v*𝔞 c
   exact half_bounded_of_window g y _ (doublings g A x) (nodeDen g (pairT zero x)) _ hs
     (.andI (.eqRefl _) (.andI hden (.andI hoff (.andI hD pay))))
 

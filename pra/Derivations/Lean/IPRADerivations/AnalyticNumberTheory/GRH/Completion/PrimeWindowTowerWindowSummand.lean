@@ -38,23 +38,20 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
 open LeanProofs.IPRA.PairedSum (mixB mix_at sum_mix)
-open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open ComplexQuarticVariation (weightedPhase)
 open GeneratedExponentTables (count subst_count)
-open GaussianCoefficientNameBounds (bounded_radius_mono subst_unit unit unit_positive)
-open GaussianMonicResidualRadius (zero_bounded)
+open GaussianCoefficientNameBounds (subst_unit unit unit_positive)
 open GaussianRationalFiniteSum (sum)
-open GaussianRationalHorner (positive_product qmul qzero subst_qmul)
+open GaussianRationalHorner (qmul qzero subst_qmul)
 open GaussianRationalMetric (bounded subst_bounded)
 open StandardGaussianFiniteFolds (naturalPoint)
 open GaussianRationalPowerAlgebra (swap_last)
-open GaussianRationalReciprocal (bound_congr bounded_product)
 open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left qmul_zero_right)
+open GaussianRationalReciprocal (bound_congr)
 open GaussianReciprocalHorner (qmul_associative)
-open GaussianRootSchedule (binaryLength binary_length_correct subst_binaryLength)
+open GaussianRootSchedule (binaryLength binary_length_correct)
 open RawCharacterDyadicRate (gap)
-open RetainedCharacterProgressionColumn (progressionValue residueBit residue_iff_identity
-  subst_progressionValue)
+open RetainedCharacterProgressionColumn (progressionValue residue_iff_identity)
 open RetainedEulerWeightedProduct (logWeight)
 open RetainedPrimePowerCoefficients (base exponent indicator indicator_support)
 open RetainedPrimePowerConvolution (log_weight_bound)
@@ -85,8 +82,9 @@ def rowConstant (q K A : PTm n) : PTm n := num 3*succ (count q)*(A*unit K)
 /-- The denominator `8^K`. -/
 def rowBottom (K : PTm n) : PTm n := (unit K*unit K)*unit K
 
-theorem row_bottom_positive (K : PTm n) : Γ ⊢[PRAAx] le one (rowBottom K) :=
-  positive_product _ _ (positive_product _ _ (unit_positive K) (unit_positive K)) (unit_positive K)
+theorem row_bottom_positive (K : PTm n) : Γ ⊢[PRAAx] le one (rowBottom K) := by
+  unfold rowBottom
+  ipra_metric_pos
 
 /-- **A summand beyond a cut.** -/
 theorem entry_beyond (q l K P a b u v den t t₀ a₀ δ Z A : PTm n) (hb : Γ ⊢[PRAAx] le one b)
@@ -106,18 +104,13 @@ theorem entry_beyond (q l K P a b u v den t t₀ a₀ δ Z A : PTm n) (hb : Γ �
   have modulus := weighted_phase_above K P a₀ δ b u v den t t₀ hb ht₀ ht hden
   have factor := bounded_scale_transfer WP Z (num 3*succ (rootWeight K a₀ b t))
     (succ (rootWeight K δ b t₀)) (unit K*unit K) (unit K) A (unit K) (Common.one_le_succ _)
-    (positive_product _ _ hD hD) hD hD
-    (bound_congr phase.eqSymm (by ipra_ring) (.eqRefl _) modulus) absorbed
-  have coefficient : Γ ⊢[PRAAx] bounded (qmul LW PV) (binaryLength t*succ (count q)) (one*one) :=
-    bounded_product _ _ _ _ _ _ (le_refl one) (le_refl one)
-    (log_weight_bound l t (binaryLength t) (binary_length_correct t).andE₁)
-    (progression_value_bounded q t)
-  have all := bounded_product _ _ _ _ _ _ (positive_product _ _ (le_refl one) (le_refl one))
-    (row_bottom_positive K) coefficient factor
+    (by ipra_metric_pos) hD hD (by ipra_bound_congr modulus with [phase]) absorbed
+  have lw := log_weight_bound l t (binaryLength t) (binary_length_correct (Γ := Γ) t).andE₁
+  have pv := progression_value_bounded (Γ := Γ) q t
   have shuffle : Γ ⊢[PRAAx] qmul (qmul (qmul LW WP) PV) Z ≐ qmul (qmul LW PV) (qmul WP Z) :=
     (qmul_congr (swap_last LW WP PV) (.eqRefl Z)).eqTrans (qmul_associative (qmul LW PV) WP Z)
-  exact bound_congr shuffle.eqSymm (by unfold rowConstant; ipra_ring)
-    (by unfold rowBottom; ipra_ring) all
+  unfold entryTerm entryWeight rowConstant rowBottom
+  ipra_bound_arith with [shuffle, lw, pv, factor]
 
 /-! ## The window -/
 
@@ -149,10 +142,7 @@ theorem progression_value_zero (q t : PTm n) (hq : Γ ⊢[PRAAx] le two q) (ht :
   have off' : Γ ⊢[PRAAx] neg (rem (monus t one) q ≐ zero) :=
     .impI (.impE off.wk
       (((residue_iff_identity t q ht hq1).wk.iffMp Prf.hyp0).eqTrans r1.wk))
-  have bit : Γ ⊢[PRAAx] residueBit t q ≐ zero := eqb_of_ne off'
-  have value : Γ ⊢[PRAAx] succ (count q)*residueBit t q ≐ zero :=
-    (congrMul (.eqRefl _) bit).eqTrans (mul_zero _)
-  exact natural_zero value
+  exact natural_zero ((congrMul (.eqRefl _) (eqb_of_ne off')).eqTrans (mul_zero _))
 
 /-- **The summand vanishes in a window without primes of the class**, except at the prime powers
 with the exponent at least `2`. -/
@@ -171,8 +161,9 @@ theorem entry_vanishes (q l K P a b u v den t lo hi : PTm n) (hq : Γ ⊢[PRAAx]
       le one (ap1 LeanProofs.IPRA.AnalyticNumberTheory.Riemann.PacketLanguage.primeCode t) :=
     le_congr (.eqRefl _) (congrAp1 _ value)
       (le_congr (.eqRefl _) (test_of_prime support.andE₁).eqSymm (le_refl one))
-  have ht : Γ ⊢[PRAAx] le one t :=
-    le_congr (.eqRefl _) value (le_trans Common.one_le_two support.andE₁.andE₁)
+  have ht : Γ ⊢[PRAAx] le one t := by
+    ipra_rw [← value]
+    exact le_trans Common.one_le_two support.andE₁.andE₁
   have off : Γ ⊢[PRAAx] neg (rem t q ≐ one) :=
     .impI (interval_empty_at q lo hi t empty.wk
       (.andI code.wk (.andI Prf.hyp0 (.andI hlo.wk hhi.wk))))
@@ -206,16 +197,17 @@ theorem entry_row (q l K P a b u v den i N t₁ t₂ a₁ a₂ δ₁ δ₂ Z A :
   have split : Γ ⊢[PRAAx] G ≐ inst2 ceilBody i (massData K a₁ b)+
       inst2 powerBody i (pairT N (massData K a₂ b)) := mix_at _ _ _ _ _
   have enlarge {Δ : List (Fm PTm n)} {x y : PTm n} (h : Δ ⊢[PRAAx] bounded x (C*y) (rowBottom K))
-      (hy : Δ ⊢[PRAAx] le y G) : Δ ⊢[PRAAx] bounded x (C*G) (rowBottom K) :=
-    bounded_radius_mono _ _ _ _ _ (row_bottom_positive K) (row_bottom_positive K)
-      (mul_le_mul_right _ (mul_le_mul_left C hy)) h
+      (hy : Δ ⊢[PRAAx] le y G) : Δ ⊢[PRAAx] bounded x (C*G) (rowBottom K) := by
+    have _hb := row_bottom_positive (Γ := Δ) K
+    ipra_radius_mono h with [hy]
   have nothing {Δ : List (Fm PTm n)}
       (h : Δ ⊢[PRAAx] entryTerm q l K P a b u v den t ≐ qzero) :
-      Δ ⊢[PRAAx] bounded (qmul (entryTerm q l K P a b u v den t) Z) (C*G) (rowBottom K) :=
-    bound_congr ((qmul_congr h (.eqRefl Z)).eqTrans (qmul_zero_left Z)).eqSymm (.eqRefl _)
-      (.eqRefl _) (zero_bounded _ _ (row_bottom_positive K))
+      Δ ⊢[PRAAx] bounded (qmul (entryTerm q l K P a b u v den t) Z) (C*G) (rowBottom K) := by
+    have _hb := row_bottom_positive (Γ := Δ) K
+    ipra_bound_arith with [(qmul_congr h (.eqRefl Z)).eqTrans (qmul_zero_left Z)]
   have cases : Γ ⊢[PRAAx] (indicator t ≐ zero) ⋎ (indicator t ≐ one) := by
-    unfold indicator; apply LeanProofs.IPRA.Foundations.BoundedSyntax.bit_cases
+    unfold indicator
+    apply LeanProofs.IPRA.Foundations.BoundedSyntax.bit_cases
   have row₂ := entry_beyond q l K P a b u v den t t₂ a₂ δ₂ Z A hb hden h₂ ht e₂ near
   ipra_cases lt_or_le t t₁ as [hlt, hge] with [hq, empty, ht, hi, hb, hden, h₁, e₁, far, split, cases, row₂]
   · ipra_cases cases as [h0, h1] with [hq, empty, ht, hi, hlt, split, row₂]
@@ -223,10 +215,13 @@ theorem entry_row (q l K P a b u v den i N t₁ t₂ a₁ a₂ δ₁ δ₂ Z A :
     · ipra_cases lt_or_le (exponent t) two as [hsmall, hbig] with [hq, empty, ht, hi, hlt, h1, split, row₂]
       · exact nothing (entry_vanishes q l K P a b u v den t t₂ t₁ hq empty ht (le_of_lt hlt) h1 hsmall)
       · have point := power_point K a₂ b N i hi h1 hbig
-        exact enlarge row₂ (le_trans (le_congr (ceil_body_at i K a₂ b) (.eqRefl _) point)
-          (le_congr (.eqRefl _) split.eqSymm (le_add_left _ _)))
+        exact enlarge row₂ (by
+          ipra_rw [split, ← ceil_body_at i K a₂ b]
+          ipra_le! with [point])
   · have row₁ := entry_beyond q l K P a b u v den t t₁ a₁ δ₁ Z A hb hden h₁ hge e₁ far
-    exact enlarge row₁ (le_congr (ceil_body_at i K a₁ b) split.eqSymm (le_add_right _ _))
+    exact enlarge row₁ (by
+      ipra_rw [split, ← ceil_body_at i K a₁ b]
+      ipra_le!)
 
 /-! ## The tail -/
 
@@ -282,11 +277,8 @@ theorem tail_bound (q c l K P a b u v den m N g t₁ t₂ a₁ a₂ δ₁ δ₂ 
   have cut := tail_sum_le (Γ := Γ) G m N y hN
   have weights : Γ ⊢[PRAAx] le (ap2 (sumF (offB G)) (monus N m) (pairT m y))
       ((num 16*(g*g)+num 398)*unit K) := by
-    have split : Γ ⊢[PRAAx] ap2 (sumF G) N y ≐ ap2 (sumF ceilBody) N (massData K a₁ b)+
-        ap2 (sumF powerBody) N (pairT N (massData K a₂ b)) := sum_mix _ _ _ _ _
-    have whole := le_congr (.eqRefl _) split cut
-    ipra_le sl whole+sl far_sum+sl power_sum
-  refine bounded_radius_mono _ _ _ _ _ hE (le_refl one) ?_ total
+    ipra_le! with [le_congr (.eqRefl _) (sum_mix _ _ _ _ _) cut, far_sum, power_sum]
+  ipra_radius_mono total
   unfold rowConstant rowBottom
   ipra_le 3*𝔞 (succ (count q))*𝔞 A*𝔞 (unit K)*sl weights+
     3*𝔞 (succ (count q))*𝔞 (unit K)*𝔞 (unit K)*(16*𝔞 g*𝔞 g+398)*sl hA

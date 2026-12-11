@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.PrimeWindowNearOneVariation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.FinitePolePilotChain
 import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
 /-!
 # Increment and slope of a table from a cap on a larger disk
@@ -31,15 +32,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.LogDerivGermCauchy
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open GaussianCoefficientNameBounds (bounded_radius_mono bounded_radius_mono_den)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded subst_radiusPoint)
-open GaussianMonicResidualRadius (zero_bounded)
-open GaussianRationalDistanceOrder (distance_congr)
-open GaussianRationalHorner (canonical evaluate positive_product qadd qmul qmul_canonical qzero)
+open GaussianRationalHorner (canonical evaluate qadd qmul qmul_canonical qzero)
 open GaussianRationalInvertibleNorm (qmul_roundtrip)
-open GaussianRationalMetric (bounded distanceBounded)
+open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalPolynomialDilation (dilated dilated_length dilation_evaluation subst_dilated)
-open GaussianRationalReciprocal (bound_congr bounded_product bounded_sum)
 open GaussianRationalReconstruction (qsub_zero_right)
 open GaussianRationalSyntheticDivision (qmul_zero_right qzero_canonical)
 open GaussianRationalTranslation (translated translation_evaluation evaluate_congr subst_translated)
@@ -53,10 +50,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- A point of the unit circle, multiplied by the radius `1/1`. -/
 theorem unit_step (w : PTm n) (hw : Γ ⊢[PRAAx] unitCircle w) :
-    Γ ⊢[PRAAx] bounded (qmul (radiusPoint one one) w) one one :=
-  bound_congr (.eqRefl _) (one_mul one) (one_mul one)
-    (bounded_product _ _ one one one one (le_refl one) (le_refl one)
-      (radius_bounded one one (le_refl one)) (GaussianRationalPowerAlgebra.unit_bounded w hw))
+    Γ ⊢[PRAAx] bounded (qmul (radiusPoint one one) w) one one := by
+  ipra_bound_arith with [radius_bounded one one (le_refl one), GaussianRationalPowerAlgebra.unit_bounded w hw]
 
 /-! ## The slope -/
 
@@ -66,13 +61,8 @@ theorem slope_point (P d L E M z w : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ suc
     (hw : Γ ⊢[PRAAx] unitCircle w) :
     Γ ⊢[PRAAx] bounded (evaluate (translated P d z) (qmul (radiusPoint one one) w)) M one := by
   let t := qmul (radiusPoint one one) w
-  refine bound_congr (translation_evaluation P d z t hP).eqSymm (.eqRefl _) (.eqRefl _)
-    (disk_cap_at _ _ _ _ _ _ cap ?_)
-  refine bounded_radius_mono _ _ _ _ _ ?_ (le_refl one) ?_
-    (bounded_sum z t L one one one (le_refl one) (le_refl one)
-      (bounded_radius_mono_den (le_refl one) hE hz) (unit_step w hw))
-  · ipra_pos
-  · ipra_le!
+  ipra_bound_congr (disk_cap_at _ _ _ _ _ (qadd z t) cap (by ipra_bound_arith with [unit_step w hw]))
+    with [translation_evaluation P d z t hP]
 
 theorem slope_circle (P d L E M z : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ d)
     (hL : Γ ⊢[PRAAx] le one L) (hE : Γ ⊢[PRAAx] le one E)
@@ -87,9 +77,8 @@ theorem slope_circle (P d L E M z : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ
 theorem disk_slope (P d L E M z : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ d)
     (hd : Γ ⊢[PRAAx] le one d) (hL : Γ ⊢[PRAAx] le one L) (hE : Γ ⊢[PRAAx] le one E)
     (cap : Γ ⊢[PRAAx] diskCap P (two*L) one M one) (hz : Γ ⊢[PRAAx] bounded z L E) :
-    Γ ⊢[PRAAx] bounded (GaussianRationalHornerDerivative.evaluate P z) M one :=
-  bound_congr (.eqRefl _) (one_mul M) (.eqRefl _)
-    (derivative_bound P d z one M hd (le_refl one) hP (slope_circle P d L E M z hP hL hE cap hz))
+    Γ ⊢[PRAAx] bounded (GaussianRationalHornerDerivative.evaluate P z) M one := by
+  ipra_radius_mono (derivative_bound P d z one M hd (le_refl one) hP (slope_circle P d L E M z hP hL hE cap hz))
 
 /-! ## The increment -/
 
@@ -100,13 +89,11 @@ theorem dilated_point (P d L M w : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ 
       (qmul (radiusPoint one one) w)) M one := by
   let r := radiusPoint L one
   let t := qmul (radiusPoint one one) w
-  refine bound_congr ((translation_evaluation (dilated P d r) d qzero t (dilated_length P d r)).eqTrans
-    (dilation_evaluation P d r (qadd qzero t) hP)).eqSymm (.eqRefl _) (.eqRefl _) (disk_cap_at _ _ _ _ _ _ cap ?_)
-  refine bounded_radius_mono _ _ _ _ _ ?_ (le_refl one) ?_
-    (bounded_product r (qadd qzero t) L one _ _ (le_refl one) ?_ (radius_bounded L one (le_refl one))
-      (bounded_sum qzero t zero one one one (le_refl one) (le_refl one)
-        (zero_bounded zero one (le_refl one)) (unit_step w hw)))
-  all_goals first | ipra_pos | ipra_le!
+  have heq := (translation_evaluation (dilated P d r) d qzero t (dilated_length P d r)).eqTrans
+    (dilation_evaluation P d r (qadd qzero t) hP)
+  have _ := hL
+  ipra_bound_congr (disk_cap_at _ _ _ _ _ (qmul r (qadd qzero t)) cap
+    (by ipra_bound_arith with [radius_bounded L one (le_refl one), unit_step w hw])) with [heq]
 
 theorem dilated_circle (P d L M : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ d)
     (hL : Γ ⊢[PRAAx] le one L) (cap : Γ ⊢[PRAAx] diskCap P (two*L) one M one) :
@@ -130,19 +117,15 @@ theorem disk_increment (P d L E M z : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ su
   let Ps := dilated P d r
   have hE1 : Γ ⊢[PRAAx] le one E := le_trans Common.one_le_two hE
   have hu' : Γ ⊢[PRAAx] bounded u one E := by
-    refine bounded_radius_mono _ _ _ _ _ ?_ hE1 ?_
-      (bounded_product s z one L L E hL hE1 (radius_bounded one L hL) hz)
-    · ipra_pos
-    · ipra_le!
+    ipra_bound_arith with [radius_bounded one L hL, hE1]
+  have hu0 : Γ ⊢[PRAAx] bounded (qsub u qzero) one E := by
+    ipra_bound_congr hu' with [qsub_zero_right u (qmul_canonical s z)]
   have diff := difference_from_circle Ps d qzero u one one E M (dilated_length P d r)
-    qzero_canonical (qmul_canonical s z) (le_refl one) hE1
-    (bound_congr (qsub_zero_right u (qmul_canonical s z)).eqSymm (.eqRefl _) (.eqRefl _) hu')
-    (by ipra_le!) (dilated_circle P d L M hP hL cap)
-  exact distance_congr
-    ((dilation_evaluation P d r u hP).eqTrans (evaluate_congr (.eqRefl P)
-      (qmul_roundtrip r s z (inverse_radius one L (le_refl one) hL) hzc)))
-    ((dilation_evaluation P d r qzero hP).eqTrans (evaluate_congr (.eqRefl P) (qmul_zero_right r)))
-    (by ipra_ring) (.eqRefl _) diff
+    qzero_canonical (qmul_canonical s z) (le_refl one) hE1 hu0 (by ipra_le!) (dilated_circle P d L M hP hL cap)
+  ipra_radius_mono diff with [
+    (dilation_evaluation P d r u hP).eqTrans
+      (evaluate_congr (.eqRefl P) (qmul_roundtrip r s z (inverse_radius one L (le_refl one) hL) hzc)),
+    (dilation_evaluation P d r qzero hP).eqTrans (evaluate_congr (.eqRefl P) (qmul_zero_right r))]
 
 #print axioms disk_slope
 #print axioms disk_increment

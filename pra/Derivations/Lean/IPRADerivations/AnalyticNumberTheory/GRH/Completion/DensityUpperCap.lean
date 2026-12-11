@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.JoinNoGoDensity
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
 /-!
 # An upper bound for the density of the dyadic quadrature
@@ -53,9 +54,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (S_mono)
 open CenteredGeometricPrimeModelGuard (totient_positive)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radiusPoint radius_represents radius_numerator_norm)
-open GaussianRationalHorner (positive_product)
-open GaussianRationalMetric (bounded bounded_of_cleared bounded_to_cleared)
-open GaussianRationalL1 (rawGaussian rawDen raw_represents raw_den_positive)
+open GaussianRationalMetric (bounded bounded_of_cleared)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeNum nodeDen density sourceReady)
 open PrimeRemainderPositiveLaplaceBarrier (barrier barrier_bounds)
 open PrimeRemainderDyadicCutoffBound (rightCutoff meshFactor dyadic_mesh_factor)
@@ -78,12 +77,7 @@ theorem radius_cap (X Y A B : PTm n) (hY : Γ ⊢[PRAAx] le one Y) (hB : Γ ⊢[
 /-- **Weakening a magnitude bound**: `|q| ≤ A/B` and `A B' ≤ A' B` give `|q| ≤ A'/B'`. -/
 theorem bounded_rescale (q A B A' B' : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hB' : Γ ⊢[PRAAx] le one B')
     (h : Γ ⊢[PRAAx] bounded q A B) (hAB : Γ ⊢[PRAAx] le (A*B') (A'*B)) : Γ ⊢[PRAAx] bounded q A' B' := by
-  have hE : Γ ⊢[PRAAx] le one (rawDen q) := raw_den_positive q
-  have c : Γ ⊢[PRAAx] le ((B*B)*ComplexLogarithmRemainder.normSq (rawGaussian q))
-      ((A*A)*(rawDen q*rawDen q)) := bounded_to_cleared q _ (rawDen q) A B hE hB (raw_represents q) h
-  exact bounded_of_cleared q _ (rawDen q) A' B' hE hB' (raw_represents q)
-    (Common.mul_cancel_le (Common.one_le_mul _ _ hB hB)
-      (by ipra_le sl (Common.mul_le_mul hAB hAB)*(𝔞 (rawDen q)*𝔞 (rawDen q))+𝔞 B'*𝔞 B'*sl c))
+  ipra_radius_mono h
 
 /-! ### The harmonic logarithm, dyadically -/
 
@@ -99,8 +93,8 @@ theorem harmonic_dyadic_upper (A F k : PTm n) (hA : Γ ⊢[PRAAx] le one A) :
       ((add_zero _).eqSymm.eqTrans (congrAdd (.eqRefl _) (zero_mul F).eqSymm)) (le_refl _)
   · ipra_step [ih] with [hA]
     let B := pw two (var 0)*Syn.shift A
-    have inc := Common.mul_cancel_le (Common.one_le_mul _ _ (pw_one_le Common.one_le_two (var 0)) hA)
-      (harmonic_suffix_bound B (Syn.shift F) B)
+    have hB1 := Common.one_le_mul _ _ (unit_positive (var 0)) hA
+    have inc := Common.mul_cancel_le hB1 (harmonic_suffix_bound B (Syn.shift F) B)
     refine le_congr (congrAp2 (sumF hB) ?_ (.eqRefl _)).eqSymm (by dsimp only [Syn.shift]; ipra_ring)
       (le_trans (le_trans (Common.le_add_monus _ _) (add_le_add_left _ inc)) (add_le_add_right _ ih))
     exact (congrMul (pw_succ two (var 0)) (.eqRefl _)).eqTrans (by dsimp only [B, Syn.shift]; ipra_ring)
@@ -109,7 +103,7 @@ theorem harmonic_dyadic_upper (A F k : PTm n) (hA : Γ ⊢[PRAAx] le one A) :
 theorem fractional_log_cap (a b m F L : PTm n) (hb : Γ ⊢[PRAAx] le one b) (hm : Γ ⊢[PRAAx] le one m)
     (hL : Γ ⊢[PRAAx] le a (pw two L*b)) : Γ ⊢[PRAAx] le (fractionalLog a b m F) (L*F) :=
   Order.monus_le_of_le_add (le_trans (S_mono F (le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_right m hL)))
-    (harmonic_dyadic_upper (b*m) F L (Common.one_le_mul _ _ hb hm)))
+    (harmonic_dyadic_upper (b*m) F L (by ipra_metric_pos)))
 
 /-! ### The density -/
 
@@ -136,24 +130,25 @@ theorem density_cap (g : Grid) (i y L : PTm n) (hs : Γ ⊢[PRAAx] sourceReady g
   have hb : Γ ⊢[PRAAx] le one b := unit_positive v
   have hh : Γ ⊢[PRAAx] le one h := totient_positive _ hs.andE₂.andE₁
   have hF : Γ ⊢[PRAAx] le one F := GammaEulerMesh.factorial_positive _
-  have hQ : Γ ⊢[PRAAx] le one Q :=
-    positive_product _ _ (positive_product _ _
-      (positive_product _ _ hh (le_trans hb ha)) (GammaEulerMesh.factorial_positive _)) hF
+  have hQ : Γ ⊢[PRAAx] le one Q := by
+    unfold Q fractionalDen
+    ipra_metric_pos
   -- `ℓ + φ c₊ ≤ φ F (L + c₊)`
   have inner : Γ ⊢[PRAAx] le (fractionalLog a b m F+h*cpos) (h*F*(L+cpos)) := by
     ipra_le sl (fractional_log_cap a b m F L hb (dyadic_mesh_factor _ v hs.andE₁).andE₁ hL)+
       𝔞 L*𝔞 F*sl hh+𝔞 h*𝔞 cpos*sl hF
   -- `N ≤ Q (L + c₊)`
-  have hN : Γ ⊢[PRAAx] le N (Q*(L+cpos)) :=
-    le_congr (.eqRefl _) (by dsimp only [Q]; unfold fractionalDen; dsimp only [h, F]; ipra_ring)
-      (mul_le_mul_left (a*fact (scalarAt data.cutoff y)) inner)
+  have hN : Γ ⊢[PRAAx] le N (Q*(L+cpos)) := by
+    refine le_congr (.eqRefl _) ?_ (mul_le_mul_left (a*fact (scalarAt data.cutoff y)) inner)
+    dsimp only [Q, h, F]
+    unfold fractionalDen
+    ipra_ring
   -- `G ≤ D Q (2 + L + c₊)`
   have hG : Γ ⊢[PRAAx] le G (Db*Q*C) :=
-    le_trans (Common.monus_le_self _ _)
-      (le_congr (.eqRefl _) (by dsimp only [C]; ipra_ring)
-        (add_le_add₂ (mul_le_mul_left Q (barrier_bounds a b j _ Db ha).andE₁) (mul_le_mul_left Db hN)))
-  exact radius_cap (a*G) (b*Db*Q) (a*C) b
-    (Common.one_le_mul _ _ (Common.one_le_mul _ _ hb (unit_positive _)) hQ) hb (by ipra_le 𝔞 a*𝔞 b*sl hG)
+    le_trans (Common.monus_le_self _ _) (le_congr (.eqRefl _) (by
+      dsimp only [C]
+      ipra_ring) (add_le_add₂ (mul_le_mul_left Q (barrier_bounds a b j _ Db ha).andE₁) (mul_le_mul_left Db hN)))
+  exact radius_cap (a*G) (b*Db*Q) (a*C) b (by ipra_metric_pos) hb (by ipra_le 𝔞 a*𝔞 b*sl hG)
 
 #print axioms radius_cap
 #print axioms bounded_rescale

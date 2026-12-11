@@ -42,7 +42,7 @@ open CenteredGeometricPrimeModelGuard (totient_positive)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radiusPoint radius_congr)
 open GaussianEulerIncompleteFactorialDenominator (radius_rescale)
-open GaussianRationalHorner (qadd qmul positive_product)
+open GaussianRationalHorner (qadd qmul)
 open GaussianRationalSyntheticDivision (qadd_congr)
 open PrimeRemainderDyadicCutoffBound (meshFactor)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeDen nodeNum integerCutoff)
@@ -51,7 +51,7 @@ open PrimeRemainderFractionalHarmonicLog (fractionalLog)
 open PrimeRemainderMellinPrimeRows (normalizedPrefix)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
 open PrimeRemainderPositiveLaplaceBarrier (barrier)
-open PrimeRemainderPositiveLaplaceDensity (gap dyadic_density_from_near)
+open PrimeRemainderPositiveLaplaceDensity (dyadic_density_from_near)
 open NearRowsCofinal (movingSource movingNeg movingPos movingPower)
 open NodeSourceDensity (nodeLog nodeInput nodeDensity nodeReady node_mesh node_near)
 open NearRowsBlockGrid (cutoff_coordinate_at)
@@ -91,20 +91,18 @@ theorem node_source_bridge (g : Grid) (S : Inputs) (t : PTm 1) (i x : PTm n)
   have hX : Γ ⊢[PRAAx] le one Xf := GammaEulerMesh.factorial_positive _
   have hF : Γ ⊢[PRAAx] le one F := GammaEulerMesh.factorial_positive _
   have hD : Γ ⊢[PRAAx] le one D := unit_positive _
-  have hQ : Γ ⊢[PRAAx] le one (fractionalDen σ a X) :=
-    positive_product _ _ (positive_product _ _ (positive_product _ _ hh ha) hX) hF
+  have hQ : Γ ⊢[PRAAx] le one (fractionalDen σ a X) := by ipra_metric_pos using [fractionalDen]
   have split := split_cleared a b D (fractionalDen σ a X) (barrier a b j (succ (j+succ j)) D)
     (fractionalNeg σ a b m X cpos) (fractionalPos σ a b k X cneg) _ ha hb hD hQ
     (dyadic_density_from_near σ a v (scalarAt (nodeLog S t) X) j X cneg cpos D ha'
       ready.andE₁ hq hD (node_mesh S t X)
       (le_congr (.eqRefl k) (cutoff_coordinate_at k x).eqSymm (le_refl k))
       (node_near S t k x _ ready.andE₂.andE₂ near)).andE₁
+  have hscale := radius_rescale (Γ := Γ) (L+h*cpos) (b*h*F) (a*Xf) (by ipra_metric_pos) (by ipra_metric_pos)
   exact ((GaussianRationalSumAlgebra.qadd_associative _ _ _).eqTrans
       (qadd_congr (.eqRefl _) (prime_share σ a b k X cneg ha hb hq).eqSymm)).eqTrans
     (split.eqTrans (qadd_congr (.eqRefl _)
       ((radius_congr (by ipra_ring : Γ ⊢[PRAAx] a*Xf*(L+h*cpos) ≐ (L+h*cpos)*(a*Xf))
-          (by ipra_ring : Γ ⊢[PRAAx] b*(h*a*Xf*F) ≐ (b*h*F)*(a*Xf))).eqTrans
-        (radius_rescale (L+h*cpos) (b*h*F) (a*Xf)
-          (positive_product _ _ (positive_product _ _ hb hh) hF) (positive_product _ _ ha hX)))))
+          (by ipra_ring : Γ ⊢[PRAAx] b*(h*a*Xf*F) ≐ (b*h*F)*(a*Xf))).eqTrans hscale)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.WindowBridgeNodeSource

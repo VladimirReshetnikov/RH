@@ -2,6 +2,7 @@ import IPRADerivations.Analysis.Euler.Integration.Parts.Recurrences.GaussianEule
 import IPRADerivations.Analysis.Gamma.EulerProducts.Exponents.Folded.GaussianGammaFoldedApproximantBalance
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderPositiveLaplaceExponentialRepresentative
 import IPRADerivations.Analysis.Stirling.Duplication.GaussianStirlingDuplicationLogs
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 
 /-!
 # Products of power names, and the barrier's exponential as a power name
@@ -50,10 +51,8 @@ open GaussianGammaEulerHeadShift (shifted)
 open GaussianNameArithmetic (addF addData add_fast multiplyF multiplyData multiply_fast multiplyModulus)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
 open GaussianPositiveRationalLogarithm (logF source)
-open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_triangle_same)
 open GaussianRationalHorner (qadd qmul qzero)
 open GaussianRationalMetric (qnegative qsub distanceBounded bounded)
-open GaussianRationalSyntheticDivision (qmul_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -74,18 +73,12 @@ ipra_subst swapLeft
 ipra_subst swapRight
 ipra_subst swapBudget
 
-theorem negative_move (x y : PTm n) : Γ ⊢[PRAAx] qmul (qnegative x) y ≐ qmul x (qnegative y) :=
-  (GaussianInverseBinomialRows.negative_product x y).eqSymm.eqTrans
-    ((GaussianInverseBinomialRows.negative_congr (GaussianRationalPowerAlgebra.qmul_commutative x y)).eqTrans
-      ((GaussianInverseBinomialRows.negative_product y x).eqTrans (GaussianRationalPowerAlgebra.qmul_commutative _ _)))
+theorem negative_move (x y : PTm n) : Γ ⊢[PRAAx] qmul (qnegative x) y ≐ qmul x (qnegative y) := by ipra_gauss_eq
 
-theorem zero_sub (a : PTm n) : Γ ⊢[PRAAx] qsub qzero a ≐ qnegative a :=
-  (GaussianReciprocalHorner.qadd_commutative qzero (qnegative a)).eqTrans
-    (GaussianReciprocalHorner.qadd_zero_right _ (GaussianRationalMetric.qnegative_canonical a))
+theorem zero_sub (a : PTm n) : Γ ⊢[PRAAx] qsub qzero a ≐ qnegative a := by ipra_gauss_eq
 
-theorem constant_bound (c : PTm n) : Γ ⊢[PRAAx] bounded c (GaussianNameBounds.U constantF c) one :=
-  GaussianRationalReciprocal.bound_congr (constant_at zero c) (.eqRefl _) (.eqRefl _)
-    (GaussianNameBounds.sample_bound constantF c zero (constant_regular c))
+theorem constant_bound (c : PTm n) : Γ ⊢[PRAAx] bounded c (GaussianNameBounds.U constantF c) one := by
+  ipra_bound_congr (GaussianNameBounds.sample_bound constantF c zero (constant_regular c)) with [constant_at zero c]
 
 theorem swap_at (c a b k : PTm n) (h : Γ ⊢[PRAAx] source a b) :
     Γ ⊢[PRAAx] distanceBounded (ap2 powerExponentF k (swapLeft c a b)) (ap2 powerExponentF k (swapRight c a b))
@@ -96,25 +89,24 @@ theorem swap_at (c a b k : PTm n) (h : Γ ⊢[PRAAx] source a b) :
   have hL := GaussianPositiveRationalLogarithm.name_regular a b h
   have hk := unit_positive (Γ := Γ) k
   have d1 : Γ ⊢[PRAAx] distanceBounded (ap2 powerExponentF k (swapLeft c a b)) (qmul c (ap2 logF k M₀))
-      (multiplyModulus constantF logF c M₀+one) (unit k) :=
-    distance_congr (.eqRefl _) (qmul_congr (constant_at k c) (.eqRefl _)) (.eqRefl _) (.eqRefl _)
-      (GaussianNameRingLaws.multiply_sample_error constantF logF c M₀ k (constant_regular c)
-        (GaussianPositiveRationalLogarithm.name_regular b a hr))
-  have d2 : Γ ⊢[PRAAx] distanceBounded (ap2 logF k M₀) (qnegative (ap2 logF k L₀)) (two+(two+one)) (unit k) :=
-    distance_congr (.eqRefl _) (zero_sub _) (.eqRefl _) (.eqRefl _)
-      (distance_triangle_same _ _ _ _ _ _ hk
-        (GaussianNameEquivalence.cross_diagonal_at k (GaussianStirlingDuplicationLogs.rational_inverse b a hr))
-        (GaussianNameRingLaws.negative_sample_error logF L₀ k hL))
+      (multiplyModulus constantF logF c M₀+one) (unit k) := by
+    ipra_dist_congr (GaussianNameRingLaws.multiply_sample_error constantF logF c M₀ k
+      (constant_regular c) (GaussianPositiveRationalLogarithm.name_regular b a hr))
+      with [constant_at k c] using [swapLeft]
+  have d2 : Γ ⊢[PRAAx] distanceBounded (ap2 logF k M₀) (qnegative (ap2 logF k L₀)) (two+(two+one)) (unit k) := by
+    have c1 := GaussianNameEquivalence.cross_diagonal_at k (GaussianStirlingDuplicationLogs.rational_inverse b a hr)
+    have c2 := GaussianNameRingLaws.negative_sample_error logF L₀ k hL
+    ipra_metric_chain [c1, c2, zero_sub (ap2 logF k L₀)] using [GaussianNameRingLaws.three]
   have d3 : Γ ⊢[PRAAx] distanceBounded (qmul c (ap2 logF k M₀)) (qmul (qnegative c) (ap2 logF k L₀))
-      (GaussianNameBounds.U constantF c*(two+(two+one))) (unit k) :=
-    distance_congr (.eqRefl _) (negative_move c _).eqSymm (.eqRefl _) (.eqRefl _)
-      (GaussianRationalRoundedPower.distance_mul_left_one hk (constant_bound c) d2)
+      (GaussianNameBounds.U constantF c*(two+(two+one))) (unit k) := by
+    ipra_dist_congr (GaussianRationalRoundedPower.distance_mul_left_one hk (constant_bound c) d2)
+      with [negative_move c (ap2 logF k L₀)]
   have d4 : Γ ⊢[PRAAx] distanceBounded (qmul (qnegative c) (ap2 logF k L₀)) (ap2 powerExponentF k (swapRight c a b))
-      (multiplyModulus constantF logF (qnegative c) L₀+one) (unit k) :=
-    distance_symmetric _ _ _ _ hk
-      (distance_congr (.eqRefl _) (qmul_congr (constant_at k _) (.eqRefl _)) (.eqRefl _) (.eqRefl _)
-        (GaussianNameRingLaws.multiply_sample_error constantF logF (qnegative c) L₀ k (constant_regular _) hL))
-  exact distance_triangle_same _ _ _ _ _ _ hk (distance_triangle_same _ _ _ _ _ _ hk d1 d3) d4
+      (multiplyModulus constantF logF (qnegative c) L₀+one) (unit k) := by
+    ipra_dist_congr (GaussianNameRingLaws.multiply_sample_error constantF logF (qnegative c) L₀ k
+      (constant_regular _) hL) with [constant_at k (qnegative c)] using [swapRight]
+  unfold swapBudget
+  ipra_metric_chain [d1, d3, d4]
 
 theorem swap_left_regular (c a b : PTm n) (h : Γ ⊢[PRAAx] source a b) :
     Γ ⊢[PRAAx] pointCN powerExponentF (swapLeft c a b) :=

@@ -37,8 +37,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CyclotomicProgramCofactor
 open_ipra
 open LeanProofs.IPRA.Analysis
 open RationalSupMetric (denominatorOf)
-open GaussianRationalHorner (qzero qadd qmul evaluate hornerF canonical)
-open GaussianRationalSyntheticDivision (qadd_congr qmul_congr canonicalCoefficients)
+open GaussianRationalHorner (qadd qmul evaluate hornerF canonical)
+open GaussianRationalSyntheticDivision (canonicalCoefficients)
 open GaussianPolynomialMonicCompanion (rowShape)
 open GaussianPolynomialMonicHornerReduction (width)
 open GaussianRationalMonicReduction (singleton singleton_lookup singleton_length reducedRemainder)
@@ -56,8 +56,7 @@ open CyclotomicRowsConstantBridge (monicList rowList sameEntries monic_list_leng
 open CyclotomicProgramBinomialRows (binomialRows binomial_rows_shape binomial_rows_integer
   binomial_rows_match binomial_input row_list_entry)
 open CyclotomicProgramQuotientUniqueness (quotient_entry_unique)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode
-  subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 
 local notation "binomial" => GaussianRationalPowerMinusOne.polynomial
@@ -118,8 +117,8 @@ theorem program_row_lookup (F f k i : PTm n) (hi : Γ ⊢[PRAAx] lt i (succ (suc
       (congrSnd (snd_pair F (pairT f k))).eqTrans (snd_pair f k), Prf.eqRefl i]
 
 theorem program_entry (F f k i : PTm n) (hi : Γ ⊢[PRAAx] lt i (succ (succ (succ k)))) :
-    Γ ⊢[PRAAx] entry (entry (cofactorProgram F f k) i) zero ≐ cofactorValue F f k i :=
-  (entry_congr (program_row_lookup F f k i hi) (.eqRefl _)).eqTrans (singleton_lookup _)
+    Γ ⊢[PRAAx] entry (entry (cofactorProgram F f k) i) zero ≐ cofactorValue F f k i := by
+  ipra_rw [program_row_lookup F f k i hi, singleton_lookup]
 
 theorem program_length (F f k : PTm n) :
     Γ ⊢[PRAAx] length (cofactorProgram F f k) ≐ succ (succ (succ k)) :=
@@ -148,8 +147,7 @@ theorem value_integer (F f k i : PTm n) (hf : Γ ⊢[PRAAx] le one f)
   ipra_cases zero_or_succ i as [hi0, his] with [hf, fRows, iF, hi]
   · exact (denominator_congr ((value_congr hi0).eqTrans (value_zero _ _ _))).eqTrans integer_zero
   · exact (denominator_congr ((value_congr his).eqTrans (value_succ _ _ _ _))).eqTrans
-      (top_integer _ _ _ _ hf fRows iF
-        (le_trans (le_congr (.eqRefl _) his.eqSymm (le_succ_self _)) ((succ_monus_succ _ _).eqSymm.eqTrans hi)))
+      (top_integer _ _ _ _ hf fRows iF (by ipra_le! with [his, hi]))
 
 /-- **The cofactor rows of a monic integer row list are integers.** -/
 theorem program_integer (F f k : PTm n) (hf : Γ ⊢[PRAAx] le one f)
@@ -165,12 +163,13 @@ theorem program_integer (F f k : PTm n) (hf : Γ ⊢[PRAAx] le one f)
 
 /-- A list of length one evaluates to its entry. -/
 theorem single_value (D z : PTm n) (hD : Γ ⊢[PRAAx] length D ≐ one)
-    (canon : Γ ⊢[PRAAx] canonical (entry D zero)) : Γ ⊢[PRAAx] evaluate D z ≐ entry D zero :=
-  (congrAp3 hornerF hD (.eqRefl _) (.eqRefl _)).eqTrans
-    ((GaussianRationalHorner.horner_succ D z zero).eqTrans
-      ((qadd_congr ((qmul_congr (GaussianRationalHorner.horner_zero D z) (.eqRefl _)).eqTrans
-        (GaussianRationalSyntheticDivision.qmul_zero_left z)) (.eqRefl _)).eqTrans
-        (GaussianRationalSyntheticDivision.qzero_add _ canon)))
+    (canon : Γ ⊢[PRAAx] canonical (entry D zero)) : Γ ⊢[PRAAx] evaluate D z ≐ entry D zero := by
+  have h1 := (congrAp3 hornerF hD (.eqRefl _) (.eqRefl _)).eqTrans (GaussianRationalHorner.horner_succ D z zero)
+  have h2 : Γ ⊢[PRAAx] qadd (qmul (ap3 hornerF zero D z) z) (entry D zero) ≐
+      qadd (qmul GaussianRationalHorner.qzero z) (entry D zero) := by
+    ipra_qcongr
+    exact GaussianRationalHorner.horner_zero D z
+  exact h1.eqTrans (h2.eqTrans (by ipra_gauss_eq))
 
 /-- The `j`-th entry of the Gaussian quotient of the rational fold is the embedded digit. -/
 theorem quotient_entry (F f k j : PTm n) (hf : Γ ⊢[PRAAx] le one f)
@@ -209,15 +208,14 @@ theorem padded_entry (F f k i : PTm n) (hf : Γ ⊢[PRAAx] le one f)
     Γ ⊢[PRAAx] entry (leftPad (remainderQuotient F (binomialRows k) f (succ k)) one) i ≐
       embed (cofactorValue F f k i) := by
   let Q := remainderQuotient F (binomialRows k) f (succ k)
-  have step : Γ ⊢[PRAAx] succ (pred i) ≐ one+pred i := by ipra_ring
-  ipra_cases zero_or_succ i as [hi0, his] with [hf, fRows, hi, step]
+  ipra_cases zero_or_succ i as [hi0, his] with [hf, fRows, hi]
   · exact (entry_congr (.eqRefl _) hi0).eqTrans
       ((GaussianRationalPolynomialBuffers.pad_leading Q one zero (zero_lt_succ zero)).eqTrans
         (RationalGaussianEmbedding.embed_zero.eqSymm.eqTrans (RationalGaussianEmbedding.embed_congr
           ((value_congr hi0).eqTrans (value_zero _ _ _)).eqSymm)))
   · let j := pred i
     have hj := (succ_monus_succ _ _).eqSymm.eqTrans (lt_congr his (.eqRefl _) hi)
-    exact (entry_congr (.eqRefl _) (his.eqTrans step)).eqTrans
+    exact (entry_congr (.eqRefl _) (his.eqTrans (by ipra_ring))).eqTrans
       ((GaussianRationalPolynomialBuffers.pad_tail Q one j
         (lt_congr (.eqRefl _) (remainder_quotient_length _ _ _ _).eqSymm hj)).eqTrans
         ((quotient_entry F f k j hf fRows hj).eqTrans (RationalGaussianEmbedding.embed_congr
@@ -233,12 +231,12 @@ theorem decomposition_point (F f k z : PTm n) (hf : Γ ⊢[PRAAx] le one f)
         (evaluate (reducedRemainder (monicList F f) (binomial (succ k)) f (succ k)) z) ≐
       qadd (qmul (evaluate (monicList F f) z)
           (evaluate (leftPad (remainderQuotient F (binomialRows k) f (succ k)) one) z))
-        (evaluate (rowList (remainder F (binomialRows k) f zero zero (succ k)) f) z) :=
-  (CyclotomicRowsEulerRows.remainder_point F (binomialRows k) (binomial (succ k)) f (succ k) z hf
+        (evaluate (rowList (remainder F (binomialRows k) f zero zero (succ k)) f) z) := by
+  refine (CyclotomicRowsEulerRows.remainder_point F (binomialRows k) (binomial (succ k)) f (succ k) z hf
     (binomial_input F f k hf len fRows) (GaussianRationalPowerMinusOne.polynomial_length _)
-    (binomial_rows_match k)).eqSymm.eqTrans
-    (qadd_congr (qmul_congr (.eqRefl _) (GaussianRationalPolynomialBuffers.pad_evaluation _ _ _).eqSymm)
-      (.eqRefl _))
+    (binomial_rows_match k)).eqSymm.eqTrans ?_
+  ipra_qcongr
+  exact (GaussianRationalPolynomialBuffers.pad_evaluation _ _ _).eqSymm
 
 theorem cofactor_decomposition (F f k : PTm n) (hf : Γ ⊢[PRAAx] le one f)
     (len : Γ ⊢[PRAAx] length F ≐ f) (fRows : Γ ⊢[PRAAx] rowShape F f zero) :
@@ -256,9 +254,9 @@ theorem program_entry_match (F f k i : PTm n) (hf : Γ ⊢[PRAAx] le one f)
     Γ ⊢[PRAAx] entry (rowList (cofactorProgram F f k) (succ (succ (succ k)))) i ≐
       entry (cofactor (monicList F f) f k) i := by
   let Q := remainderQuotient F (binomialRows k) f (succ k)
-  have hP : Γ ⊢[PRAAx] length (leftPad Q one) ≐ succ (succ (succ k)) :=
-    (GaussianRationalPolynomialBuffers.pad_length _ _).eqTrans
-      ((congrAdd (.eqRefl _) (remainder_quotient_length _ _ _ _)).eqTrans (by ipra_ring))
+  have hP : Γ ⊢[PRAAx] length (leftPad Q one) ≐ succ (succ (succ k)) := by
+    ipra_rw [GaussianRationalPolynomialBuffers.pad_length _ _, remainder_quotient_length _ _ _ _]
+    ipra_ring
   have same := quotient_entry_unique (monicList F f) (cofactor (monicList F f) f k) (leftPad Q one)
     (reducedRemainder (monicList F f) (binomial (succ k)) f (succ k))
     (rowList (remainder F (binomialRows k) f zero zero (succ k)) f) f (succ (succ k)) i
