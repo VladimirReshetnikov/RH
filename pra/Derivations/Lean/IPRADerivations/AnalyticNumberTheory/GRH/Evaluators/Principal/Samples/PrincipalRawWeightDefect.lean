@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Bounds.PrincipalWeightRatioError
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Bounds.PrincipalZetaBoundaryBand
+import IPRADerivations.Core.OrderTactics
 
 /-! The original phase and root-weight observations satisfy the
 principal boundary defect at one common precision. -/
@@ -11,7 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalRawWeightDefect
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qadd qmul qadd_canonical positive_product)
+open GaussianRationalHorner (qadd qmul qadd_canonical)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same)
@@ -80,14 +81,7 @@ def payment (H a b tpos tneg den B t : PTm n) : PTm n :=
 def defectCost (B : PTm n) : PTm n := num 3*ratioCost B+one
 
 private theorem sample_cost_positive (H a b tpos tneg den B : PTm n) :
-    Γ ⊢[PRAAx] le one (sampleCost H a b tpos tneg den B) := by
-  let s := coordinate a b tpos tneg den
-  let x := ratioData H s B
-  let y := data (succ H) s
-  apply le_of_eq_add (d := U ratioF x*observationCost (succ H) a b tpos tneg den+
-    (multiplyModulus ratioF nameF x y+two+observationCost H a b tpos tneg den))
-  dsimp only [sampleCost, s, x, y]
-  ipra_ring
+    Γ ⊢[PRAAx] le one (sampleCost H a b tpos tneg den B) := by ipra_pos using [sampleCost]
 
 theorem weighted_decay (N K p a b tpos tneg den d t : PTm n)
     (hN : Γ ⊢[PRAAx] le one N) (hd : Γ ⊢[PRAAx] le one den)
@@ -120,13 +114,9 @@ private theorem paid_ratio_comparison (H K p a b tpos tneg den B C E Q : PTm n)
   let D := H*H*Q
   let Uₚ := unit p
   have hUₚ : Γ ⊢[PRAAx] le one Uₚ := unit_positive p
-  have hposN := le_trans hpos (le_succ_self H)
-  have hHH := positive_product _ _ hpos hpos
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ hHH hQ
-  have hF : Γ ⊢[PRAAx] le one F := sample_cost_positive H a b tpos tneg den B
-  have hDF : Γ ⊢[PRAAx] le D (D*F) :=
-    le_congr (Common.mul_one_right D) (.eqRefl _) (mul_le_mul_left D hF)
-  have hDpaid := le_trans hDF hp
+  have hposN : Γ ⊢[PRAAx] le one N := by ipra_pos
+  have hHH : Γ ⊢[PRAAx] le one (H*H) := by ipra_pos
+  have hD : Γ ⊢[PRAAx] le one D := by ipra_pos using [D]
   have hR := GaussianRadiusExponentialName.name_regular ratioExponentF _ (ratioExponentData H s B)
     (GaussianGammaFiniteApproximantName.exponential_input _ _ (ratio_exponent_regular H s B hpos hs))
   have hN := name_regular N s hposN
@@ -143,7 +133,7 @@ private theorem paid_ratio_comparison (H K p a b tpos tneg den B C E Q : PTm n)
       (distance_triangle_same _ _ _ _ _ _ hUₚ
         (distance_triangle_same _ _ _ _ _ _ hUₚ normalized restore) old)
   have last : Γ ⊢[PRAAx] distanceBounded (qmul Y (W N)) (W H) one D :=
-    distance_radius_mono _ _ _ _ _ _ hUₚ hD (le_congr (mul_comm D F) (one_mul Uₚ).eqSymm hp) roundoff
+    distance_radius_mono _ _ _ _ _ _ hUₚ hD (by ipra_le! with [hp] using [D, F, Uₚ]) roundoff
   exact distance_triangle_same _ _ _ _ _ _ hD initial last
 
 /-- The actual adjacent first-order defect with exactly the denominator
@@ -161,28 +151,19 @@ theorem raw_defect (H K p a b tpos tneg den A z B d t : PTm n)
   let P := firstOrderRatio H s
   let W := weightedPhase K p a b tpos tneg den
   let D := H*H*unit t
-  have hpos := le_trans (unit_positive (Γ := Γ) (d*t)) hH
-  have hposN := le_trans hpos (le_succ_self H)
+  have hpos : Γ ⊢[PRAAx] le one H := by ipra_pos [unit_positive (d*t)]
   have hT := unit_positive (Γ := Γ) t
-  have hHH := positive_product _ _ hpos hpos
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ hHH hT
-  have hDF : Γ ⊢[PRAAx] le D (D*sampleCost H a b tpos tneg den B) :=
-    le_congr (Common.mul_one_right D) (.eqRefl _) (mul_le_mul_left D (sample_cost_positive H a b tpos tneg den B))
+  have hD : Γ ⊢[PRAAx] le one D := by ipra_pos using [D]
+  have hDF := mul_le_mul_left D (sample_cost_positive (Γ := Γ) H a b tpos tneg den B)
   have hSquared : Γ ⊢[PRAAx] le (H*H) (unit p) :=
-    le_trans (le_congr (Common.mul_one_right (H*H)) (.eqRefl _) (mul_le_mul_left _ hT)) (le_trans hDF hp)
-  have weighted := weighted_decay N K p a b tpos tneg den d t hposN hd hb hab (le_trans hH (le_succ_self H))
+    by ipra_le! with [mul_le_mul_left (H*H) hT, hDF, hp] using [D, payment]
+  have weighted := weighted_decay N K p a b tpos tneg den d t (by ipra_pos) hd hb hab (by ipra_le! using [N])
   have tight := paid_ratio_comparison H K p a b tpos tneg den B (num 3) (ratioCost B) (unit t)
     hpos hT hs hb hK hp (ratio_error H s B p hpos hB hs hSquared) weighted
-  have hU := unit_positive (Γ := Γ) (d*t)
-  have target := positive_product _ _ hpos (positive_product _ _ hU hT)
   have finished : Γ ⊢[PRAAx] distanceBounded (qmul P (W N)) (W H) (defectCost B)
-      (H*(unit (d*t)*unit t)) := by
-    refine distance_radius_mono _ _ _ _ _ _ hD target ?_
-      tight
-    ipra_le (3*𝔞 (ratioCost B)+1)*𝔞 H*𝔞 (unit t)*sl hH using
-      dsimp only [D, defectCost]
-      ipra_simps
-      ring
+      (H*(unit (d*t)*unit t)) :=
+    distance_radius_mono _ _ _ _ _ _ hD (by ipra_pos [unit_positive (d*t)])
+      (by ipra_le! with [mul_le_mul_left (defectCost B*H*unit t) hH] using [D, defectCost]) tight
   have chart : Γ ⊢[PRAAx] firstOrderRatio H s ≐ firstOrderRatio H (qadd (regularizingFactor A z) qone) :=
     qadd_congr (.eqRefl _) (qmul_congr (.eqRefl _) hz.eqSymm)
   exact distance_congr (qmul_congr chart (.eqRefl _)) (.eqRefl _) (.eqRefl _) (.eqRefl _) finished
@@ -198,16 +179,13 @@ private theorem weighted_decay_five_fourths (N K p a b tpos tneg den d t : PTm n
   have h8 : Γ ⊢[PRAAx] le (num 8) u :=
     le_congr (show Γ ⊢[PRAAx] unit (num 3) ≐ num 8 from pw_numeral 2 3) (.eqRefl _)
       (GaussianExponentialReference.unit_monotone hp)
-  have h4 := Common.one_le_succ (Γ := Γ) (num 3)
-  have hT := unit_positive (Γ := Γ) t
-  have hU := unit_positive (Γ := Γ) p
-  have hV := unit_positive (Γ := Γ) K
   have product := GaussianRationalReciprocal.bounded_product
-    _ _ _ _ _ _ hV hU (ComplexQuarticVariation.weight_bound K a b N)
+    _ _ _ _ _ _ (unit_positive K) (unit_positive p) (ComplexQuarticVariation.weight_bound K a b N)
       (ComplexPhaseMagnitude.sample_bound p N tpos tneg den (.andI hN hd))
-  refine bounded_radius_mono W _ _ _ _ (positive_product _ _ hV hU) (positive_product _ _ h4 hT) ?_ product
+  refine bounded_radius_mono W _ _ _ _ (by ipra_pos [unit_positive K, unit_positive p])
+    (by ipra_pos [unit_positive t]) ?_ product
   have decay := weight_relative_decay K a b N d t hb hab ht
-  have four : Γ ⊢[PRAAx] le (num 4*(u+two)) (num 5*u) := by ipra_le sl h8
+  have four : Γ ⊢[PRAAx] le (num 4*(u+two)) (num 5*u) := by ipra_le!
   ipra_le 𝔞 (unit t)*𝔞 w*sl four + 5*𝔞 u*sl decay using ring
 
 /-- The tighter adjacent pole difference keeps the actual index in
@@ -225,25 +203,22 @@ theorem raw_defect_sharp (H K p a b tpos tneg den A z B d t H₀ : PTm n)
   let S := coordinate a b tpos tneg den
   let D := H*H
   let Q := num 4*unit t
-  have hpos := le_trans (unit_positive (Γ := Γ) (d*t)) hH
-  have hD := positive_product _ _ hpos hpos
-  have hQ := positive_product (Γ := Γ) _ _ (Common.one_le_succ (num 3)) (unit_positive t)
-  have hDQ := positive_product _ _ hD hQ
+  have hpos : Γ ⊢[PRAAx] le one H := by ipra_pos [unit_positive (d*t)]
+  have hQ : Γ ⊢[PRAAx] le one Q := by ipra_pos [unit_positive t] using [Q]
   have pay : Γ ⊢[PRAAx] le ((H*H*Q)*sampleCost H a b tpos tneg den B) (unit p) :=
-    le_congr (by dsimp only [Q,payment]; ipra_ring) (.eqRefl _) hp
-  have hpaidD : Γ ⊢[PRAAx] le D (unit p) := by
-    have oneQF := positive_product _ _ hQ (sample_cost_positive H a b tpos tneg den B)
-    exact le_trans (le_congr (Common.mul_one_right _) (mul_assoc _ _ _).eqSymm (mul_le_mul_left D oneQF)) pay
+    by ipra_le! with [hp] using [Q, payment]
+  have hQF : Γ ⊢[PRAAx] le one (Q*sampleCost H a b tpos tneg den B) :=
+    by ipra_pos [sample_cost_positive H a b tpos tneg den B]
+  have hpaidD : Γ ⊢[PRAAx] le D (unit p) :=
+    by ipra_le! with [mul_le_mul_left D hQF, pay] using [D]
   have Wcap := weighted_decay_five_fourths (succ H) K p a b tpos tneg den d t
-    (le_trans hpos (le_succ_self H)) hd hb hab (le_trans hH (le_succ_self H)) hp0
+    (by ipra_pos) hd hb hab (by ipra_le!) hp0
   have ratio := PrincipalWeightRatioError.ratio_error_sharp H S B p hB0 hB hs hpaidD
   have joint := paid_ratio_comparison H K p a b tpos tneg den B (num 5) (two*(B*B)) Q hpos hQ
     hs hb hK pay ratio Wcap
   have chart : Γ ⊢[PRAAx] firstOrderRatio H S ≐ firstOrderRatio H (qadd (regularizingFactor A z) qone) :=
     qadd_congr (.eqRefl _) (qmul_congr (.eqRefl _) hz.eqSymm)
-  have hden := positive_product _ _ hpos
-    (positive_product _ _ h₀ (positive_product _ _ Common.one_le_two (unit_positive (Γ := Γ) t)))
-  refine distance_radius_mono _ _ _ _ _ _ hDQ hden ?_
+  refine distance_radius_mono _ _ _ _ _ _ (by ipra_pos using [D, Q]) (by ipra_pos [unit_positive t]) ?_
     (distance_congr (qmul_congr chart (.eqRefl _)) (.eqRefl _) (.eqRefl _) (.eqRefl _) joint)
   ipra_le 2*𝔞 H*𝔞 (unit t)*(10*𝔞 (B*B)+1)*sl hclip + 2*𝔞 (unit t)*sl (zero_le D) using
     dsimp only [D,Q]

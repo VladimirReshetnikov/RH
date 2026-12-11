@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedCrossedRootSlope
+import IPRADerivations.Core.OrderTactics
 
 /-! The radial change keeps the principal 15/8 amplitude coefficient and explicit rounding. -/
 
@@ -18,7 +19,6 @@ open GaussianRationalNaturalScale (natScale natScale_as_product natScale_represe
 open GaussianRootAlgebra (equal sub equal_of_values normSq_equal re_sub im_sub re_scale im_scale re_neg im_neg re_one im_one)
 open ComplexQuarticVariation (weight)
 open RetainedHorizontalContourKernel (powerSample)
-open GaussianRationalHorner (positive_product)
 open RetainedCrossedRootAmplitude (amplitude amplitude_le_later_add_rounding)
 open RetainedCrossedRootPowerCap (root_weight_at_cut)
 open RetainedCrossedRootSlope (root_amplitude_slope)
@@ -46,7 +46,7 @@ theorem radial_difference (p x d y h L B : PTm n) (hd : Γ ⊢[PRAAx] le one d)
   let u := amplitude p a d M
   let v := amplitude p a d y
   let T := num 15*B*h*U+num 16*M3
-  have hW : Γ ⊢[PRAAx] le one W := positive_product (num 3) y (Common.one_le_succ (num 2)) hy
+  have hW : Γ ⊢[PRAAx] le one W := by ipra_pos using [W]
   have hM := le_add_right (Γ := Γ) y h
   have cube : Γ ⊢[PRAAx] N3 ≐ (y*y)*y :=
     (pw_succ y two).eqTrans (congrMul (Common.pw_two y) (.eqRefl _))
@@ -55,15 +55,9 @@ theorem radial_difference (p x d y h L B : PTm n) (hd : Γ ⊢[PRAAx] le one d)
     have read : Γ ⊢[PRAAx] num 8*v ≐ (num 8*(y*y)*rootWeight p a d y)*y :=
       (congrMul (.eqRefl _) (congrMul cube (.eqRefl _))).eqTrans (by ipra_ring)
     exact le_congr read.eqSymm (by ipra_ring) pay
-  have h5 : Γ ⊢[PRAAx] le (num 5*h) y :=
-    le_trans (mul_le_mul_right h (le_of_eq_add (d := num 3) (by ipra_ring))) short
-  have hZ : Γ ⊢[PRAAx] le Z (num 4*y) :=
-    le_congr (.eqRefl _) (by dsimp only [W]; ipra_ring) (add_le_add_left W h5)
-  have hRound : Γ ⊢[PRAAx] le (num 8*Z*N3) (W*(num 16*M3)) := by
-    have src : Γ ⊢[PRAAx] le (num 8*Z*N3) (num 32*y*M3) := by
-      exact le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_left (num 8)
-        (Common.mul_le_mul hZ (pw_le_pw (num 3) hM)))
-    exact le_trans src (le_of_eq_add (d := num 16*y*M3) (by dsimp only [W]; ipra_ring))
+  have hZ : Γ ⊢[PRAAx] le Z (num 4*y) := by ipra_le! using [Z, W]
+  have hRound : Γ ⊢[PRAAx] le (num 8*Z*N3) (W*(num 16*M3)) :=
+    by ipra_le! with [Common.mul_le_mul hZ (pw_le_pw (num 3) hM)] using [W]
   refine .orE (le_total v u) ?_ ?_
   · let Δ := le v u :: Γ
     let e := monus u v
@@ -71,31 +65,22 @@ theorem radial_difference (p x d y h L B : PTm n) (hd : Γ ⊢[PRAAx] le one d)
     have repr : Δ ⊢[PRAAx] ad u v ≐ e := (congrAdd (.eqRefl _) hvu).eqTrans (add_zero e)
     have atU : Δ ⊢[PRAAx] u ≐ v+e := eq_add_of_le hvu
     have slope : Δ ⊢[PRAAx] le (W*u) (Z*(v+N3)) := root_amplitude_slope p x d y h hd.wk hy.wk short.wk hx.wk ht.wk
-    have upper : Δ ⊢[PRAAx] le (W*e) (num 5*h*v+Z*N3) := by
-      refine le_of_add_le_add_right (c := W*v) (le_congr ?_ ?_ slope)
-      · exact (congrMul (.eqRefl W) atU).eqTrans (by ipra_ring)
-      · dsimp only [Z]; ipra_ring
+    have upper : Δ ⊢[PRAAx] le (W*e) (num 5*h*v+Z*N3) :=
+      by ipra_le! with [slope, congrMul (.eqRefl W) atU] using [Z]
     have main : Δ ⊢[PRAAx] le (num 8*(num 5*h*v)) (W*(num 15*B*h*U)) :=
-      le_congr (by ipra_ring) (by dsimp only [W]; ipra_ring) (mul_le_mul_left (num 5*h) upperV.wk)
-    have pay : Δ ⊢[PRAAx] le ((W*e)*num 8) (W*T) := le_trans (mul_le_mul_right (num 8) upper) (le_congr (by ipra_ring) (by dsimp only [T]; ipra_ring)
-      (add_le_add₂ main hRound.wk))
+      by ipra_le! with [mul_le_mul_left (num 5*h) upperV.wk] using [W]
+    have pay : Δ ⊢[PRAAx] le ((W*e)*num 8) (W*T) :=
+      by ipra_le! with [mul_le_mul_right (num 8) upper, main, hRound.wk] using [T]
     exact le_congr (congrMul (.eqRefl (num 8)) repr.eqSymm) (.eqRefl _)
       (Common.mul_cancel_le hW.wk (le_congr (by ipra_ring) (.eqRefl _) pay))
   · let Δ := le u v :: Γ
     let e := monus v u
     have huv : Δ ⊢[PRAAx] le u v := Prf.hyp0
     have av : Δ ⊢[PRAAx] ad u v ≐ e := (congrAdd huv (.eqRefl _)).eqTrans (zero_add _)
-    have xsum : Γ ⊢[PRAAx] x+a ≐ two*d := (eq_add_of_le ht).eqSymm
-    have ha : Γ ⊢[PRAAx] le a (num 3*d) := le_of_eq_add (d := d+x) (by
-      apply deriveNat
-      have hs := natEq xsum
-      ipra_simps
-      linear_combination -hs)
+    have ha : Γ ⊢[PRAAx] le a (num 3*d) := by ipra_le! with [eq_add_of_le ht]
     have down := amplitude_le_later_add_rounding (Γ := Δ) p a d y M hd.wk hy.wk hM.wk ha.wk
-    have err : Δ ⊢[PRAAx] le e M3 := le_of_add_le_add_right (c := u)
-      (le_congr ((eq_add_of_le huv).eqTrans (add_comm _ _)) (add_comm _ _) down)
-    have room : Δ ⊢[PRAAx] le (num 8*M3) T := le_of_eq_add (d := num 15*B*h*U+num 8*M3) (by
-      dsimp only [T]; ipra_ring)
+    have err : Δ ⊢[PRAAx] le e M3 := by ipra_le! with [down, eq_add_of_le huv]
+    have room : Δ ⊢[PRAAx] le (num 8*M3) T := by ipra_le! using [T]
     exact le_congr (congrMul (.eqRefl (num 8)) av.eqSymm) (.eqRefl _)
       (le_trans (mul_le_mul_left (num 8) err) room)
 
@@ -155,7 +140,7 @@ theorem radial_sample_bound (p x d N L B : PTm n) (hd : Γ ⊢[PRAAx] le one d)
   have bound : Γ ⊢[PRAAx] le (num 8*A) (W*U) :=
     le_congr read.eqSymm (by dsimp only [W,U]; ipra_ring)
       (mul_le_mul_right N (root_weight_at_cut p N x d L B hN hd hL ht cut hdyadic hsquare))
-  exact radial_bound_from_amplitude p a d N W (num 8) (Common.one_le_succ (num 7)) bound
+  exact radial_bound_from_amplitude p a d N W (num 8) (by ipra_pos) bound
 
 private theorem radial_numerator_difference (A B : PTm n) :
     Γ ⊢[PRAAx] normSq (GaussianRootAlgebra.sub (scale A oneCode) (scale B oneCode)) ≐ ad A B*ad A B := by
@@ -209,9 +194,7 @@ theorem radial_sample_distance (p x d y h L B : PTm n) (hd : Γ ⊢[PRAAx] le on
   let U := unit p
   let C := num 8*U
   let E := num 15*B*h*U+num 16*pw (y+h) (num 3)
-  have hU := unit_positive (Γ := Γ) p
-  have hC := positive_product _ _ (Common.one_le_succ (num 7)) hU
-  apply radial_distance_from_amplitude p a d (y+h) y E C hC
+  apply radial_distance_from_amplitude p a d (y+h) y E C (by ipra_pos [unit_positive p] using [C])
   exact le_congr (by dsimp only [C]; ipra_ring) (.eqRefl _)
     (mul_le_mul_right U (radial_difference p x d y h L B hd hy hL short hx ht cut hdyadic hsquare))
 

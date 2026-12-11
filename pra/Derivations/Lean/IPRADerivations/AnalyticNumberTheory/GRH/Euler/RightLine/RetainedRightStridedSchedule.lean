@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Right.RetainedRightShortCutoffAlignment
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.SlackRemoval.RationalClosure
+import IPRADerivations.Core.OrderTactics
 
 /-! Mesh and cutoff guards for a shared dyadic schedule on the
 original retained right edge. -/
@@ -14,7 +15,6 @@ open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open GeneratedExponentTables (count)
-open GaussianRationalHorner (positive_product)
 open GaussianExponentialReference (unit_monotone)
 open CharacterRootPhaseCutoffs (phasePrecisionFloor)
 open RawCharacterPrunedSampling (shortCutoff inputPrecision)
@@ -48,8 +48,7 @@ theorem short_side_power (L : PTm n) :
 
 theorem cutoff_binary_length (q L : PTm n) (hqL : Γ ⊢[PRAAx] le (binaryLength q) L) :
     Γ ⊢[PRAAx] le (binaryLength (cutoff q L)) (num 257*L) :=
-  le_trans (short_cutoff_binary_length_bound q (stage L))
-    (le_congr (.eqRefl _) (by unfold stage; ipra_ring) (add_le_add_right (num 32*stage L) hqL))
+  le_trans (short_cutoff_binary_length_bound q (stage L)) (by ipra_le! using [stage])
 
 theorem cutoff_upper (q L : PTm n) (hqL : Γ ⊢[PRAAx] le (binaryLength q) L) :
     Γ ⊢[PRAAx] le (cutoff q L) (unit (num 257*L)) :=
@@ -57,8 +56,7 @@ theorem cutoff_upper (q L : PTm n) (hqL : Γ ⊢[PRAAx] le (binaryLength q) L) :
 
 theorem cutoff_positive (q L : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] le one (cutoff q L) :=
-  le_congr (.eqRefl _) (cutoff_power q L).eqSymm
-    (positive_product q (unit (num 256*L)) hq (unit_positive _))
+  le_congr (.eqRefl _) (cutoff_power q L).eqSymm (by ipra_pos [unit_positive (num 256*L)])
 
 /-- A power-of-two upper bound convenient for paying the squared
 binary length in the mesh error. -/
@@ -66,10 +64,10 @@ theorem cutoff_binary_length_dyadic (q L : PTm n) (hqL : Γ ⊢[PRAAx] le (binar
     Γ ⊢[PRAAx] le (binaryLength (cutoff q L)) (unit (L+num 9)) := by
   have self : Γ ⊢[PRAAx] le L (unit L) := le_trans (le_succ_self L) (RationalClosure.succ_le_two_pow L)
   have constant : Γ ⊢[PRAAx] le (num 257) (unit (num 9)) :=
-    le_congr (.eqRefl _) (pw_numeral 2 9).eqSymm (le_of_eq_add (d := num 255) (by ipra_ring))
-  have product := le_trans (mul_le_mul_left (num 257) self) (mul_le_mul_right (unit L) constant)
+    le_congr (.eqRefl _) (pw_numeral 2 9).eqSymm (by ipra_le! : Γ ⊢[PRAAx] le (num 257) (num 512))
   exact le_trans (cutoff_binary_length q L hqL)
-    (le_congr (.eqRefl _) ((mul_comm _ _).eqTrans (pw_add two L (num 9)).eqSymm) product)
+    (le_congr (.eqRefl _) ((mul_comm _ _).eqTrans (pw_add two L (num 9)).eqSymm)
+      (Common.mul_le_mul constant self))
 
 theorem mesh_lower (S L : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
     Γ ⊢[PRAAx] le (unit (num 4*L)) (mesh S L) :=
@@ -89,39 +87,32 @@ theorem mesh_positive (S L : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
 /-- Finite derivative guard at the original strided cutoff. -/
 theorem mesh_guard (q S L : PTm n) (hS : Γ ⊢[PRAAx] le one S)
     (hqL : Γ ⊢[PRAAx] le (binaryLength q) L) (hL : Γ ⊢[PRAAx] le (num 3) L) :
-    Γ ⊢[PRAAx] le (binaryLength (cutoff q L)) (mesh S L) := by
-  have exp : Γ ⊢[PRAAx] le (L+num 9) (num 4*L) :=
-    le_congr (by ipra_ring) (by ipra_ring) (add_le_add_left L (mul_le_mul_left (num 3) hL))
-  exact le_trans (le_trans (cutoff_binary_length_dyadic q L hqL)
-    (unit_monotone exp)) (mesh_lower S L hS)
+    Γ ⊢[PRAAx] le (binaryLength (cutoff q L)) (mesh S L) :=
+  le_trans (le_trans (cutoff_binary_length_dyadic q L hqL) (unit_monotone (by ipra_le!)))
+    (mesh_lower S L hS)
 
 /-- The initial tail height is within the original short cutoff. -/
 theorem height_guard (q H L : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (hHL : Γ ⊢[PRAAx] le (binaryLength H) L) :
     Γ ⊢[PRAAx] le H (cutoff q L) :=
-  short_cutoff_height q H (stage L) hq
-    (le_trans hHL (le_of_eq_add (d := num 255*L) (by unfold stage; ipra_ring)))
+  short_cutoff_height q H (stage L) hq (by ipra_le! using [stage])
 
 /-- The common phase clock accepts the exact input precision of the
 strided name comparison at the scheduled cutoff. -/
 theorem phase_guard (q L : PTm n) (hqL : Γ ⊢[PRAAx] le (binaryLength q) L) :
-    Γ ⊢[PRAAx] le (inputPrecision (stage L) (cutoff q L)) (precision L) := by
-  have cap : Γ ⊢[PRAAx] le (stage L+num 257*L) (precision L) :=
-    le_of_eq_add (d := num 759*L) (by unfold stage precision; ipra_ring)
-  exact le_trans (add_le_add_left (stage L) (cutoff_binary_length q L hqL)) cap
+    Γ ⊢[PRAAx] le (inputPrecision (stage L) (cutoff q L)) (precision L) :=
+  le_trans (add_le_add_left (stage L) (cutoff_binary_length q L hqL)) (by ipra_le! using [stage, precision])
 
 theorem character_guard (L : PTm n) :
     Γ ⊢[PRAAx] le (phasePrecisionFloor (precision L)) (characterPrecision L) :=
-  add_le_add_left (precision L) (le_of_eq_add (d := num 26) (by ipra_ring))
+  add_le_add_left (precision L) (by ipra_le!)
 
 theorem source_guards (q ordinal S L : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hi : Γ ⊢[PRAAx] lt ordinal (count q))
     (hS : Γ ⊢[PRAAx] le one S) (hL : Γ ⊢[PRAAx] le one L) :
-    Γ ⊢[PRAAx] RetainedPrimePowerEulerLine.source q ordinal (characterPrecision L) (precision L) (mesh S L) := by
-  have p : Γ ⊢[PRAAx] le (num 7) (precision L) :=
-    le_trans (le_of_eq_add (d := num 1017) (by ipra_ring))
-      (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left (num 1024) hL))
-  exact .andI hq (.andI hi (.andI (le_add_left _ _) (.andI p (mesh_positive S L hS))))
+    Γ ⊢[PRAAx] RetainedPrimePowerEulerLine.source q ordinal (characterPrecision L) (precision L) (mesh S L) :=
+  .andI hq (.andI hi (.andI (le_add_left _ _)
+    (.andI (by ipra_le! using [precision]) (mesh_positive S L hS))))
 
 /-- Refining an original vertex inside the right edge preserves room
 for one forward grid step on the refined mesh. -/
@@ -129,9 +120,6 @@ theorem vertex_guard (S H j L : PTm n) (hj : Γ ⊢[PRAAx] lt j (two*(S*H))) :
     Γ ⊢[PRAAx] lt (j*refinement L) (two*(mesh S L*H)) := by
   let m := refinement L
   have hm : Γ ⊢[PRAAx] le one m := unit_positive _
-  have step : Γ ⊢[PRAAx] le (succ (j*m)) (succ j*m) :=
-    le_congr (by ipra_ring) (by ipra_ring) (Common.add_le_add (le_refl (j*m)) hm)
-  exact le_trans step
-    (le_congr (.eqRefl _) (by unfold mesh m; ipra_ring) (mul_le_mul_right m hj))
+  ipra_le! with [hm, mul_le_mul_right m hj] using [mesh]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedRightStridedSchedule

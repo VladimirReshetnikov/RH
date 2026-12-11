@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionPivotColumnRaw
+import IPRADerivations.Core.LogicTactics
 
 /-!
 # One column of a border layout at an arbitrary large radix
@@ -108,12 +109,12 @@ theorem column_support_counts (A A' R p w u N T j x : PTm n)
     (col : Γ ⊢[PRAAx] borderColumn A A' R p w u N j)
     (support : Γ ⊢[PRAAx] neg (columnCoefficient (entry A j) (succ T) x ≐ qzero)) :
     Γ ⊢[PRAAx] (substitutedExponent (columnCounts (entry A j) (succ T) N x) (succ T) N ≐ x) ⋏
-      (totalDegree (columnCounts (entry A j) (succ T) N x) N ≐ heightAt p j) :=
-  let height := col.andE₁.andE₁
-  let counts := raw_counts (fstT (entry A j)) (entry R j) (sndT (entry A j)) T N x
-    (paired_congr _ _ height.eqSymm col.andE₁.andE₂.andE₁)
-    (below_congr _ _ height.eqSymm col.andE₂.andE₂.andE₂) support
-  counts.andE₁.andI (counts.andE₂.eqTrans height)
+      (totalDegree (columnCounts (entry A j) (succ T) N x) N ≐ heightAt p j) := by
+  dsimp only [borderColumn, TerminalFillingSourceRowProjection.factorLayout] at col
+  ipra_rcases col as ⟨⟨height, hPA, _, _, _⟩, _, _, hBelow⟩
+  ipra_rcases raw_counts (fstT (entry A j)) (entry R j) (sndT (entry A j)) T N x
+    (paired_congr _ _ height.eqSymm hPA) (below_congr _ _ height.eqSymm hBelow) support as ⟨hc1, hc2⟩
+  exact hc1.andI (hc2.eqTrans height)
 
 /-! ## A column that the word does not shorten -/
 
@@ -199,19 +200,16 @@ theorem column_projection_le (A A' R p w u N T j x : PTm n)
     (col : Γ ⊢[PRAAx] borderColumn A A' R p w u N j) (radix : Γ ⊢[PRAAx] le (heightAt p j) T)
     (support : Γ ⊢[PRAAx] neg (columnCoefficient (entry A j) (succ T) x ≐ qzero)) :
     Γ ⊢[PRAAx] le (degreeRowProjection (succ T) x N u (exponentRadix p)) (upperAtom p w j) := by
-  refine .orE (removed_cases p w j) ?_ ?_
-  · exact Common.le_of_eq_zero (kept_projection A A' R p w u N T j x col.wk radix.wk Prf.hyp0 support.wk)
-  · let E := fstT (entry A j); let s := shorterHeight p w j
-    have chosen := Prf.hyp0 (Ax := PRAAx) (φ := removed p w j ≐ one) (Γ := Γ)
+  ipra_rcases removed_cases p w j as chosen | chosen with *
+  · exact Common.le_of_eq_zero (kept_projection A A' R p w u N T j x col radix chosen support)
+  · dsimp only [borderColumn, TerminalFillingSourceRowProjection.factorLayout] at col
+    ipra_rcases col as ⟨⟨_, hPA, hDist, _, hTop⟩, _, _, hBelow⟩
     have height := restored_height p w j chosen
     exact le_congr (.eqRefl _) (restored_upper p w j chosen).eqSymm
-      (raw_top_projection_le E (entry R j) s T N u (exponentRadix p) x
-        (paired_congr E (entry R j) height col.wk.andE₁.andE₂.andE₁)
-        (distinct_congr (entry R j) height col.wk.andE₁.andE₂.andE₂.andE₁)
-        (below_congr (entry R j) N height col.wk.andE₂.andE₂.andE₂)
-        (le_congr height (.eqRefl _) radix.wk)
-        (.impE col.wk.andE₁.andE₂.andE₂.andE₂.andE₂ chosen) (radix_two p)
-        (.impI (.impE support.wk.wk ((restored_parent A A' R p w u N T j x col.wk chosen).wk.eqTrans Prf.hyp0))))
+      (raw_top_projection_le (fstT (entry A j)) (entry R j) (shorterHeight p w j) T N u (exponentRadix p) x
+        (paired_congr _ _ height hPA) (distinct_congr _ height hDist) (below_congr _ N height hBelow)
+        (le_congr height (.eqRefl _) radix) (.impE hTop chosen) (radix_two p)
+        (.impI (.impE support.wk ((restored_parent A A' R p w u N T j x col chosen).wk.eqTrans Prf.hyp0))))
 
 /-- At the top row projection the degree contains the exponent of the restored box, and the
 coefficient of the parent column is the coefficient of the child column at the remaining degree. -/
@@ -222,28 +220,24 @@ theorem column_top_split (A A' R p w u N T j x : PTm n)
     Γ ⊢[PRAAx] le (topAtom (succ T) p w u j) x ⋏
       (columnCoefficient (entry A j) (succ T) x ≐
         columnCoefficient (entry A' j) (succ T) (monus x (topAtom (succ T) p w u j))) := by
-  refine .orE (removed_cases p w j) ?_ ?_
-  · have chosen := Prf.hyp0 (Ax := PRAAx) (φ := removed p w j ≐ zero) (Γ := Γ)
-    have atom := mul_eq_zero_of_left chosen (b := pw (succ T) (pairT u (shorterHeight p w j)))
+  ipra_rcases removed_cases p w j as chosen | chosen with *
+  · have atom := mul_eq_zero_of_left chosen (b := pw (succ T) (pairT u (shorterHeight p w j)))
     have rest := (congrMonus (.eqRefl x) atom).eqTrans (monus_zero x)
     exact (le_congr atom.eqSymm (.eqRefl x) (zero_le x)).andI
-      ((kept_same A A' R p w u N T j x col.wk chosen).andE₂.eqTrans
+      ((kept_same A A' R p w u N T j x col chosen).andE₂.eqTrans
         (column_coefficient_congr (entry A' j) (succ T) rest.eqSymm))
-  · let E := fstT (entry A j); let s := shorterHeight p w j
-    have chosen := Prf.hyp0 (Ax := PRAAx) (φ := removed p w j ≐ one) (Γ := Γ)
+  · dsimp only [borderColumn, TerminalFillingSourceRowProjection.factorLayout] at col
+    ipra_rcases col as ⟨⟨_, hPA, hDist, _, hTop⟩, _, _, hBelow⟩
     have height := restored_height p w j chosen
     have atom := restored_top p w u T j chosen
-    have split := raw_top_split E (entry R j) s T N u (exponentRadix p) x
-      (paired_congr E (entry R j) height col.wk.andE₁.andE₂.andE₁)
-      (distinct_congr (entry R j) height col.wk.andE₁.andE₂.andE₂.andE₁)
-      (below_congr (entry R j) N height col.wk.andE₂.andE₂.andE₂)
-      (le_congr height (.eqRefl _) radix.wk)
-      (.impE col.wk.andE₁.andE₂.andE₂.andE₂.andE₂ chosen) (radix_two p)
-      (.impI (.impE support.wk.wk ((restored_parent A A' R p w u N T j x col.wk chosen).wk.eqTrans Prf.hyp0)))
-      (top.wk.eqTrans (restored_upper p w j chosen))
-    exact (le_congr atom.eqSymm (.eqRefl x) split.andE₁).andI
-      ((restored_parent A A' R p w u N T j x col.wk chosen).eqTrans (split.andE₂.eqTrans
-        ((restored_child A A' R p w u N T j _ col.wk chosen).eqTrans
+    ipra_rcases raw_top_split (fstT (entry A j)) (entry R j) (shorterHeight p w j) T N u (exponentRadix p) x
+      (paired_congr _ _ height hPA) (distinct_congr _ height hDist) (below_congr _ N height hBelow)
+      (le_congr height (.eqRefl _) radix) (.impE hTop chosen) (radix_two p)
+      (.impI (.impE support.wk ((restored_parent A A' R p w u N T j x col chosen).wk.eqTrans Prf.hyp0)))
+      (top.eqTrans (restored_upper p w j chosen)) as ⟨hLe, hEq⟩
+    exact (le_congr atom.eqSymm (.eqRefl x) hLe).andI
+      ((restored_parent A A' R p w u N T j x col chosen).eqTrans (hEq.eqTrans
+        ((restored_child A A' R p w u N T j _ col chosen).eqTrans
           (column_coefficient_congr (entry A' j) (succ T) (congrMonus (.eqRefl x) atom.eqSymm)))))
 
 /-- A degree with a nonzero coefficient in the child column lifts to the parent column by adding
@@ -256,33 +250,28 @@ theorem column_top_lift (A A' R p w u N T j x' : PTm n)
         columnCoefficient (entry A' j) (succ T) x') ⋏
       (degreeRowProjection (succ T) (x' + topAtom (succ T) p w u j) N u (exponentRadix p) ≐
         upperAtom p w j) := by
-  refine .orE (removed_cases p w j) ?_ ?_
-  · have chosen := Prf.hyp0 (Ax := PRAAx) (φ := removed p w j ≐ zero) (Γ := Γ)
-    have atom := mul_eq_zero_of_left chosen (b := pw (succ T) (pairT u (shorterHeight p w j)))
+  ipra_rcases removed_cases p w j as chosen | chosen with *
+  · have atom := mul_eq_zero_of_left chosen (b := pw (succ T) (pairT u (shorterHeight p w j)))
     have upper := mul_eq_zero_of_left chosen (b := pw (exponentRadix p) (shorterHeight p w j))
     have lifted := (congrAdd (.eqRefl x') atom).eqTrans (add_zero x')
-    have same := (kept_same A A' R p w u N T j x' col.wk chosen).andE₂
+    have same := (kept_same A A' R p w u N T j x' col chosen).andE₂
     exact ((column_coefficient_congr (entry A j) (succ T) lifted).eqTrans same).andI
       ((projection_congr (succ T) N u (exponentRadix p) lifted).eqTrans
-        ((kept_projection A A' R p w u N T j x' col.wk radix.wk chosen
-          (.impI (.impE support.wk.wk (same.wk.eqSymm.eqTrans Prf.hyp0)))).eqTrans upper.eqSymm))
-  · let E := fstT (entry A j); let s := shorterHeight p w j
-    have chosen := Prf.hyp0 (Ax := PRAAx) (φ := removed p w j ≐ one) (Γ := Γ)
+        ((kept_projection A A' R p w u N T j x' col radix chosen
+          (.impI (.impE support.wk (same.wk.eqSymm.eqTrans Prf.hyp0)))).eqTrans upper.eqSymm))
+  · dsimp only [borderColumn, TerminalFillingSourceRowProjection.factorLayout] at col
+    ipra_rcases col as ⟨⟨_, hPA, hDist, _, hTop⟩, _, _, hBelow⟩
     have height := restored_height p w j chosen
-    have atom := restored_top p w u T j chosen
-    have lifted := congrAdd (.eqRefl x') atom
-    have lift := raw_top_lift E (entry R j) s T N u (exponentRadix p) x'
-      (paired_congr E (entry R j) height col.wk.andE₁.andE₂.andE₁)
-      (distinct_congr (entry R j) height col.wk.andE₁.andE₂.andE₂.andE₁)
-      (below_congr (entry R j) N height col.wk.andE₂.andE₂.andE₂)
-      (le_congr height (.eqRefl _) radix.wk)
-      (.impE col.wk.andE₁.andE₂.andE₂.andE₂.andE₂ chosen)
-      (.impI (.impE support.wk.wk ((restored_child A A' R p w u N T j x' col.wk chosen).wk.eqSymm.eqTrans
-        Prf.hyp0)))
+    have lifted := congrAdd (.eqRefl x') (restored_top p w u T j chosen)
+    ipra_rcases raw_top_lift (fstT (entry A j)) (entry R j) (shorterHeight p w j) T N u (exponentRadix p) x'
+      (paired_congr _ _ height hPA) (distinct_congr _ height hDist) (below_congr _ N height hBelow)
+      (le_congr height (.eqRefl _) radix) (.impE hTop chosen)
+      (.impI (.impE support.wk ((restored_child A A' R p w u N T j x' col chosen).wk.eqSymm.eqTrans
+        Prf.hyp0))) as ⟨hC, hP⟩
     exact ((column_coefficient_congr (entry A j) (succ T) lifted).eqTrans
-        ((restored_parent A A' R p w u N T j _ col.wk chosen).eqTrans
-          (lift.andE₁.eqTrans (restored_child A A' R p w u N T j x' col.wk chosen)))).andI
+        ((restored_parent A A' R p w u N T j _ col chosen).eqTrans
+          (hC.eqTrans (restored_child A A' R p w u N T j x' col chosen)))).andI
       ((projection_congr (succ T) N u (exponentRadix p) lifted).eqTrans
-        (lift.andE₂.eqTrans (restored_upper p w j chosen).eqSymm))
+        (hP.eqTrans (restored_upper p w j chosen).eqSymm))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionPivotColumn

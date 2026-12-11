@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftPoleDyadicLayers
 import IPRADerivations.Analysis.FiniteOperations.FiniteSums.NaturalBinaryDecaySum
+import IPRADerivations.Core.OrderTactics
 
 /-!
 # Area bound for one returned pole in a signed left bin
@@ -34,27 +35,20 @@ open RetainedLeftPoleDyadicLayers
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 private theorem safety_positive (R : PTm n) : Γ ⊢[PRAAx] le one (safetyDenominator R) :=
-  Common.one_le_mul _ _ (Common.one_le_succ (num 1023)) (Common.one_le_succ (length R))
+  by ipra_pos using [safetyDenominator]
 
 private theorem safety_le_height (R : PTm n) :
-    Γ ⊢[PRAAx] le (safetyDenominator R) (reportHeightDivisions R) := by
-  have steps : Γ ⊢[PRAAx] le one (radiusSteps R) :=
-    Common.one_le_mul _ _ (safety_positive R) (Common.one_le_succ (length R))
-  exact le_congr (Common.mul_one_right _) (height_divisions_factor R).eqSymm
-    (mul_le_mul_left (safetyDenominator R) steps)
+    Γ ⊢[PRAAx] le (safetyDenominator R) (reportHeightDivisions R) :=
+  le_congr (Common.mul_one_right _) (height_divisions_factor R).eqSymm
+    (mul_le_mul_left (safetyDenominator R) (by ipra_pos using [radiusSteps]))
 
 private theorem safety_le_left (R J y h : PTm n) :
     Γ ⊢[PRAAx] le (safetyDenominator R) (reportLeftDivisions R J y h) := by
   let G := safetyDenominator R
   have hp : Γ ⊢[PRAAx] le G (pw G (num 2)) :=
     le_congr (Common.mul_one_right G) (Common.pw_two G).eqSymm (mul_le_mul_left G (safety_positive R))
-  have j : Γ ⊢[PRAAx] le one (J+num 2) :=
-    le_trans Common.one_le_two (le_add_left (num 2) J)
-  have pow := pw_one_le (Γ := Γ) (Common.one_le_succ (y+h)) (num 2)
-  have f := Common.one_le_mul _ _ (Common.one_le_mul _ _
-    (Common.one_le_mul _ _ (Common.one_le_succ (num 9999)) j) pow)
-    (Common.one_le_succ (Γ := Γ) (length R))
-  exact le_trans hp (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left (pw G (num 2)) f))
+  exact le_trans hp (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left (pw G (num 2))
+    (by ipra_pos : Γ ⊢[PRAAx] le one (num 10000*(J+num 2)*pw (succ (y+h)) (num 2)*succ (length R)))))
 
 private theorem no_large_cell (J j R N a i r T : PTm n) (top : Bool)
     (cap : Γ ⊢[PRAAx] le (safetyDenominator R) T) :
@@ -124,14 +118,10 @@ private theorem rectangle_layer_scaled (J j R N r T : PTm n) (top : Bool)
     have tN := le_trans tG hGN.wk
     have tQ : Δ ⊢[PRAAx] le T Q := le_trans tG (safety_le_height R)
     have small := large_count_scaled (Γ := Δ) J j R N r T top hN.wk hT.wk
-    have rectangle := Common.mul_le_mul (add_le_add_left (two*(num 8*N)) tN)
-      (add_le_add_left (two*Q) tQ)
-    have area := mul_le_mul_left (num 51*(Q*W)) (le_succ_self (Γ := Δ) N)
+    have rectangle := Common.mul_le_mul (add_le_add_left (two*(num 8*N)) tN) (add_le_add_left (two*Q) tQ)
     have paid := mul_le_mul_right W (le_trans small rectangle)
-    have e : Δ ⊢[PRAAx] ((two*(num 8*N)+N)*(two*Q+Q))*W ≐ num 51*(Q*W)*N := by
-      ipra_ring
-    exact le_trans (le_congr (by unfold layerCost; ipra_ring) e paid)
-      (le_congr (.eqRefl _) (by dsimp only [Q, W]; ipra_ring) area)
+    unfold layerCost
+    ipra_le! with [paid, mul_le_mul_left (num 51*(Q*W)) (le_succ_self (Γ := Δ) N)] using [Q, W]
   · let Δ := le G T :: Γ
     have z := (congrMul (.eqRefl T) (no_layer_cost (Γ := Δ) J j R N r T top Prf.hyp0)).eqTrans (mul_zero T)
     exact le_congr z.eqSymm (.eqRefl _) (zero_le _)
@@ -157,8 +147,7 @@ private theorem sum_pole_layers (J j R N r E : PTm n) (top : Bool)
     have hN : Δ ⊢[PRAAx] le one (s N) := by
       simpa only [Δ, s, Fm.shift, Syn.shift, subst_le, one, PTm.subst_succ, PTm.subst_zero] using
         (le_trans (safety_positive R) hGN).shift.wk
-    have localBound := ordinate_layer_le (s J) (s j) (s R) (s N) (s r) (pw two (var 0)) top hN
-      (pw_one_le Common.one_le_two (var 0))
+    have localBound := ordinate_layer_le (s J) (s j) (s R) (s N) (s r) (pw two (var 0)) top hN (by ipra_pos)
     simpa only [A, x, S, Δ, s, Syn.shift, subst_costData, subst_reportHeightDivisions,
       subst_valueRounding, PTm.subst_num, PTm.subst_succ, PTm.subst_mul] using
       le_congr (layer_at (s J) (s j) (s R) (s N) (s r) (var 0) top).eqSymm (.eqRefl _) localBound
@@ -172,17 +161,13 @@ private theorem sum_pole_layers (J j R N r E : PTm n) (top : Bool)
     let U : PTm (n+1) := pw two (var 0)
     let C := layerCost (s J) (s j) (s R) (s N) (s r) T top
     let S' := succ (s N)*reportHeightDivisions (s R)*valueRounding (s R)
-    have paid := rectangle_layer_scaled (s J) (s j) (s R) (s N) (s r) T top hgn
-      (pw_one_le Common.one_le_two (num 4+var 0))
+    have paid := rectangle_layer_scaled (s J) (s j) (s R) (s N) (s r) T top hgn (by ipra_pos)
     have split : Δ ⊢[PRAAx] T ≐ num 16*U :=
       (pw_add two (num 4) (var 0)).eqTrans (congrMul (pw_numeral 2 4) (.eqRefl U))
-    have constant : Δ ⊢[PRAAx] le (num 51) (num 64) :=
-      le_congr (.eqRefl _) (by ipra_ring) (le_add_right (num 51) (num 13))
-    have bound : Δ ⊢[PRAAx] le (num 16*(U*C)) (num 16*(num 4*S')) := by
-      refine le_congr ?_ ?_ (le_trans paid (mul_le_mul_right S' constant))
-      · exact (congrMul split (.eqRefl C)).eqTrans (by ipra_ring)
-      · ipra_ring
-    have simple := Common.mul_cancel_le (Common.one_le_succ (num 15)) bound
+    have bound : Δ ⊢[PRAAx] le (num 16*(U*C)) (num 16*(num 4*S')) :=
+      le_trans (le_congr ((congrMul split (.eqRefl C)).eqTrans (by ipra_ring)) (.eqRefl _) paid)
+        (by ipra_le! using [S'])
+    have simple := Common.mul_cancel_le (by ipra_pos) bound
     have read := (inst2_offB_pair (Γ := Δ) A (var 0) (num 4) X).eqTrans
       (layer_at (s J) (s j) (s R) (s N) (s r) (num 4+var 0) top)
     simpa only [A, x, X, S, S', U, Δ, s, Syn.shift, subst_pairT, subst_costData,

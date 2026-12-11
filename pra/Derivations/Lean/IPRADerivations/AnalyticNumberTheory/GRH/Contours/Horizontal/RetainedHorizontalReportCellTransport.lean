@@ -1,5 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHorizontalReturnedCost
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHorizontalCostGridBounds
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! Compare a literal horizontal grid sample with its report quadrature node. -/
 
@@ -12,7 +14,7 @@ open LeanProofs.IPRA.Analysis
 open ComplexLogarithmRemainder (code scale normSq normSq_code eval_re_code eval_im_code)
 open GaussianRootAlgebra (equal_of_values re_scale im_scale re_sub im_sub)
 open GaussianRationalHorner (canonical_unique represents_congr represents_rescale ofGaussian
-  ofGaussian_canonical ofGaussian_represents positive_product)
+  ofGaussian_canonical ofGaussian_represents)
 open GaussianRationalMetric (qsub qsub_represents distanceBounded bounded_of_same_denominator)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianCoefficientNameBounds (bounded_radius_mono)
@@ -47,7 +49,7 @@ private theorem centered_scale (J x S u v F : PTm n)
     Γ ⊢[PRAAx] centered J x S u v ≐ centered J (x*F) (S*F) (u*F) (v*F) := by
   let a := numerator J x S u v
   let b := numerator J (x*F) (S*F) (u*F) (v*F)
-  have hd := positive_product S F hS hF
+  have hd : Γ ⊢[PRAAx] le one (S*F) := by ipra_pos
   have e : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (scale F a) b := by
     apply equal_of_values
     · rw [re_scale]
@@ -145,10 +147,9 @@ theorem fine_point_distance (J R b i F δ : PTm n) (top : Bool)
   have hM := height_mesh_positive (Γ := Γ) R
   have hQ : Γ ⊢[PRAAx] le one Q :=
     le_congr (.eqRefl _) (quadrature_count_eq_height_divisions R).eqSymm hM
-  have four : Γ ⊢[PRAAx] le one (num 4 : PTm n) := Common.one_le_succ (num 3)
-  have hS : Γ ⊢[PRAAx] le one S := positive_product _ _ four hM
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ (positive_product _ _ four hF) hM
-  have he : Γ ⊢[PRAAx] le one e := positive_product _ _ four hQ
+  have hS : Γ ⊢[PRAAx] le one S := by ipra_pos using [S]
+  have hD : Γ ⊢[PRAAx] le one D := by ipra_pos using [D]
+  have he : Γ ⊢[PRAAx] le one e := by ipra_pos using [e]
   have eQ := quadrature_count_eq_height_divisions (Γ := Γ) R
   have eqe : Γ ⊢[PRAAx] e ≐ S := congrMul (.eqRefl _) eQ
   have node_eq : Γ ⊢[PRAAx] reportPoint J R b Q i top ≐ signedPoint J x S V top := by
@@ -164,9 +165,8 @@ theorem fine_point_distance (J R b i F δ : PTm n) (top : Bool)
     cases top
     · exact horizontal_step J (x*F) D zero U' δ hD
     · exact horizontal_step J (x*F) D U' zero δ hD
-  have paid : Γ ⊢[PRAAx] le (δ*e) (num 7*D) :=
-    le_congr (congrMul (.eqRefl _) eqe).eqSymm (by unfold S D; ipra_ring) (mul_le_mul_right S hδ)
-  exact bounded_radius_mono _ _ _ _ _ hD he paid
+  exact bounded_radius_mono _ _ _ _ _ hD he
+    (by ipra_le! with [congrMul (.eqRefl δ) eqe, mul_le_mul_right S hδ] using [S, D, e, Q])
     (bound_congr (qsub_congr (.eqRefl _) coarse).eqSymm (.eqRefl _) (.eqRefl _) step)
 
 /-- At the same native signed mark, each literal fine cell's rounded pole
@@ -188,14 +188,13 @@ theorem fine_pole_cost_le_report (J R b i F δ r : PTm n) (top : Bool)
   have hM := height_mesh_positive (Γ := Γ) R
   have hQ : Γ ⊢[PRAAx] le one Q :=
     le_congr (.eqRefl _) (quadrature_count_eq_height_divisions R).eqSymm hM
-  have four : Γ ⊢[PRAAx] le one (num 4 : PTm n) := Common.one_le_succ (num 3)
   have lower_at (C x : PTm n) (hC : Γ ⊢[PRAAx] le one C) :
       Γ ⊢[PRAAx] lower (qsub (signedPoint J x (C*M) (C*U) top) r) one G := by
     have g := scale_clearance C M r one G _ _ (scale_signed_gap C J R b r top) gap
     exact factor_lower J x (C*M) (if top then C*U else zero) (if top then zero else C*U)
-      r one G (positive_product _ _ hC hM) hG g
-  have loc := lower_at (num 4*F) ((M+num 7*i)*F+δ) (positive_product _ _ four hF)
-  have report := lower_at (num 4*Q) ((Q+num 7*i)*M) (positive_product _ _ four hQ)
+      r one G (by ipra_pos) hG g
+  have loc := lower_at (num 4*F) ((M+num 7*i)*F+δ) (by ipra_pos)
+  have report := lower_at (num 4*Q) ((Q+num 7*i)*M) (by ipra_pos)
   have dx := fine_point_distance J R b i F δ top hF hδ
   have e := GaussianNameArithmetic.sum_difference_cancel_right (Γ := Γ) (finePoint J R b i F δ top)
     (reportPoint J R b Q i top) (GaussianRationalMetric.qnegative r)
@@ -245,8 +244,7 @@ theorem actual_report_cell (J R N a b A j : PTm n) (top : Bool)
   intro M F S L U V i δ
   let e := cellOffset M a A j
   let D := num 7*F
-  have hF : Γ ⊢[PRAAx] le one F := positive_product _ _ (positive_product _ _ hA (le_succ_self one)) hN
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ (Common.one_le_succ (num 6)) hF
+  have hD : Γ ⊢[PRAAx] le one D := by ipra_pos using [D, F]
   have div : Γ ⊢[PRAAx] (e ≐ D*i+δ) ⋏ lt δ D :=
     div_mod_at (Common.pos_of_one_le hD)
   have actual_x : Γ ⊢[PRAAx] L+j ≐ (M+num 7*i)*F+δ := by
@@ -255,10 +253,8 @@ theorem actual_report_cell (J R N a b A j : PTm n) (top : Bool)
   have actual_D : Γ ⊢[PRAAx] S ≐ (num 4*F)*M := by unfold S F meshDenominator; ipra_ring
   have actual_U : Γ ⊢[PRAAx] U ≐ (num 4*F)*(J*M+b) := by unfold U F heightNumerator; ipra_ring
   have hrow := (row_index_bounds S L j hL hj).andE₂
-  have ofs_lt : Γ ⊢[PRAAx] lt e (D*M) := by
-    apply le_of_add_le_add_right (c := F*M)
-    exact le_congr (by unfold e F L cellOffset leftNumerator; ipra_ring)
-      (by unfold D F S meshDenominator; ipra_ring) hrow
+  have ofs_lt : Γ ⊢[PRAAx] lt e (D*M) :=
+    by ipra_le! with [hrow] using [e, D, F, L, S, cellOffset, leftNumerator, meshDenominator]
   have hcoarse : Γ ⊢[PRAAx] lt i (quadratureCount R) :=
     lt_congr (.eqRefl _) (quadrature_count_eq_height_divisions R).eqSymm
       (Division.quo_lt_of_lt_mul (Common.pos_of_one_le hD) ofs_lt)
@@ -297,18 +293,19 @@ theorem marked_actual_pole_cost_le_report (q J R N a atop abot A j k : PTm n) (t
   let W := valueRounding R
   let G := safetyDenominator R
   have ready := find_mark_accepted q J R atop abot hb
-  have hF : Γ ⊢[PRAAx] le one F := positive_product _ _ (positive_product _ _ hA (le_succ_self one)) hN
-  have cell := actual_report_cell J R N a b A j top hA hN hL hj
+  dsimp only [RetainedHorizontalMarkSearch.eligible] at ready
+  ipra_rcases ready as ⟨hTop, hBot, _⟩
+  ipra_rcases actual_report_cell J R N a b A j top hA hN hL hj as ⟨hCoarse, hFine, hEntry⟩
   have gap : Γ ⊢[PRAAx] le (one*rootGapDenominator M r) (G*signedGap J R b r top) := by
     cases top
-    · exact height_guard_at R M zero (J*M+b) one G k ready.andE₂.andE₁ hk
-    · exact height_guard_at R M (J*M+b) zero one G k ready.andE₁ hk
-  have paid := fine_pole_cost_le_report J R b i F δ r top hF (le_of_lt cell.andE₂.andE₁) gap
+    · exact height_guard_at R M zero (J*M+b) one G k hBot hk
+    · exact height_guard_at R M (J*M+b) zero one G k hTop hk
+  have paid := fine_pole_cost_le_report J R b i F δ r top (by ipra_pos using [F]) (le_of_lt hFine) gap
   have exactNumerator {x y : PTm n} (e : Γ ⊢[PRAAx] x ≐ y) :
       Γ ⊢[PRAAx] roundedNumerator W G (qsub x r) ≐ roundedNumerator W G (qsub y r) := by
     ipra_congr (roundedNumerator (var 0) (var 1) (qsub (var 2) (var 3)) : PTm 4)
       with [.eqRefl W,.eqRefl G,e,.eqRefl r]
       using [RetainedHorizontalCostSample.subst_roundedNumerator,GaussianRationalMetric.subst_qsub]
-  exact .andI cell.andE₁ (le_congr (exactNumerator cell.andE₂.andE₂).eqSymm (.eqRefl _) paid)
+  exact .andI hCoarse (le_congr (exactNumerator hEntry).eqSymm (.eqRefl _) paid)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalReportCellTransport

@@ -1,6 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Schedule.RetainedPerronMixedRowError
 import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Averages.RetainedRightPerronSmoothedAverage
 import IPRADerivations.Analysis.Exponential.Names.Evaluators.GaussianExponentialReference
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! Separate the payments for the summed Perron side, winding and phase errors. -/
 
@@ -14,7 +16,7 @@ open LeanProofs.IPRA.Analysis
 open ComplexQuarticDyadicTail (dyadic)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianExponentialReference (unit_monotone)
-open GaussianRationalHorner (positive_product qmul)
+open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (distanceBounded qnegative)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open RetainedPrimePowerEulerName (clock shell fixed_sampling_square_clock_paid)
@@ -73,7 +75,7 @@ theorem mixed_aggregate_payments_at_height (s p b h M Mh T v : PTm n)
   let W := h*(T*P)
   have weak (k a : PTm n) (hk : Γ ⊢[PRAAx] le one k) : Γ ⊢[PRAAx] le a (k*a) :=
     le_congr (one_mul a) (.eqRefl _) (mul_le_mul_right a hk)
-  have hQ : Γ ⊢[PRAAx] le one Q := positive_product _ _ (Common.one_le_succ (num 5)) hh
+  have hQ : Γ ⊢[PRAAx] le one Q := by ipra_pos using [Q]
   have w₁ : Γ ⊢[PRAAx] le (C*(num 22*P)*L) (W*L) :=
     le_congr (by ipra_ring) (by dsimp only [W]; ipra_ring)
       (mul_le_mul_right (P*L) (le_trans winding_height (weak h T hh)))
@@ -87,17 +89,14 @@ theorem mixed_aggregate_payments_at_height (s p b h M Mh T v : PTm n)
     le_congr (by ipra_ring) (by dsimp only [L,phaseErrorDenominator,Q,P,J]; ipra_ring)
       (mul_le_mul_right (J*W) (le_trans phase (weak Q P hQ)))
   have hside : Γ ⊢[PRAAx] le (coefficientCap s*(num 16*b)*unit (succ v)) (num 64*(h*M)) :=
-    le_trans side (le_congr (.eqRefl _) (by ipra_ring)
-      (weak (num 64*h) M (positive_product _ _ (Common.one_le_succ (num 63)) hh)))
+    by ipra_le! with [side, mul_le_mul_right M (by ipra_pos : Γ ⊢[PRAAx] le one (num 64*h))]
   have sum := Common.add_le_add (Common.add_le_add w₁ w₂) (Common.add_le_add r₁ r₂)
   have small : Γ ⊢[PRAAx] le
       (coefficientCap s*refinedBudgetNumerator b X Mh T s p h*pred X*unit (succ v))
       (num 4*(W*L)) :=
     le_congr (by dsimp only [C,uniformMultiplier,refinedBudgetNumerator,windingBudget,phaseBudget,X,P,J,W]; ipra_ring)
       (by ipra_ring) sum
-  exact .andI hside (le_trans small
-    (le_congr (.eqRefl _) (.eqRefl (num 64*refinedBudgetDenominator s p h T))
-      (mul_le_mul_right (W*L) (le_of_eq_add (d := num 60) (by ipra_ring)))))
+  exact .andI hside (by ipra_le! with [small] using [X, W, L, P, refinedBudgetDenominator])
 
 /-- Each of the four uniform contributions is paid separately. The
 inverse-square side contribution only uses the selected height. -/
@@ -118,8 +117,7 @@ theorem mixed_aggregate_payments (s p b h M T v : PTm n)
 /-- This height pays the side term using the actual coefficient cutoff. -/
 theorem closingHeight_pays (b s v : PTm n) :
     Γ ⊢[PRAAx] le (coefficientCap s*(num 16*b)*unit (succ v)) (closingHeight b s v) :=
-  le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_right (coefficientCap s)
-    (le_add_right (num 16*b*unit (succ v)) two))
+  by ipra_le! using [closingHeight, heightScale]
 
 /-- The fixed phase cost after paying the outer height is quadratic
 in the coefficient bound. Its remaining factor is independent of s. -/
@@ -132,10 +130,8 @@ private theorem original_rounding_at_height_pays (b s v Mh : PTm n)
   let X := dyadic (shell s)
   let L := coefficientCap s
   let E := roundingCost b v
-  have xeq : Γ ⊢[PRAAx] X ≐ succ (pred X) :=
-    Common.pos_of_one_le (unit_positive (two*shell s))
   have predX : Γ ⊢[PRAAx] le (pred X) X :=
-    le_congr (.eqRefl _) xeq.eqSymm (le_succ_self _)
+    by ipra_le! with [Common.pos_of_one_le (unit_positive (Γ := Γ) (two*shell s))] using [X, dyadic]
   have time : Γ ⊢[PRAAx] two*unit (succ v) ≐ unit (v+two) :=
     (mul_comm _ _).eqTrans ((pw_succ two (succ v)).eqSymm.eqTrans
       (congrAp2 powF (by ipra_ring) (.eqRefl two)))
@@ -151,8 +147,7 @@ private theorem original_rounding_at_height_pays (b s v Mh : PTm n)
 theorem original_rounding_pays (b s v : PTm n)
     (hs : Γ ⊢[PRAAx] le (v+binaryLength (roundingCost b v)) s) :
     Γ ⊢[PRAAx] le (num 24*uniformMultiplier s v*closingHeight b s v*b) (unit (clock s)) :=
-  original_rounding_at_height_pays b s v (closingHeight b s v)
-    (le_congr (.eqRefl _) (by ipra_ring) (le_add_right (closingHeight b s v) (closingHeight b s v))) hs
+  original_rounding_at_height_pays b s v (closingHeight b s v) (by ipra_le!) hs
 
 /-- One later winding index pays the height-independent winding term. -/
 def closingWindingIndex (s v : PTm n) : PTm n := succ (num 22*uniformMultiplier s v)
@@ -181,10 +176,8 @@ def observationFloor (b y h v : PTm n) : PTm n :=
 theorem observation_covers_cutoff (b y h v s : PTm n)
     (hs : Γ ⊢[PRAAx] le (observationFloor b y h v) s) :
     Γ ⊢[PRAAx] le (y+h) (dyadic (shell s)) := by
-  have index := le_trans (le_add_left (binaryLength (y+h)) (v+binaryLength (roundingCost b v))) hs
-  have shellIndex : Γ ⊢[PRAAx] le s (two*shell s) :=
-    le_of_eq_add (d := s+num 10) (by unfold shell; ipra_ring)
-  exact le_trans (binary_length_correct (y+h)).andE₁ (unit_monotone (le_trans index shellIndex))
+  exact le_trans (binary_length_correct (y+h)).andE₁
+    (unit_monotone (by ipra_le! using [observationFloor, shell]))
 
 private theorem scheduled_tolerance_at_height_paid (s p b y h v Mh : PTm n)
     (hMh : Γ ⊢[PRAAx] le Mh (two*closingHeight b s v))
@@ -197,11 +190,10 @@ private theorem scheduled_tolerance_at_height_paid (s p b y h v Mh : PTm n)
     Γ ⊢[PRAAx] le (coefficientCap s*(num 16*b)*unit (succ v)) (num 64*(h*M)) ⋏
       le (coefficientCap s*refinedBudgetNumerator b X Mh T s p h*pred X*unit (succ v))
         (num 64*refinedBudgetDenominator s p h T) := by
-  have late := le_trans (le_add_right (v+binaryLength (roundingCost b v)) (binaryLength (y+h))) hs
-  have precise := common_precision_pays s b Mh v p hp
+  ipra_rcases common_precision_pays s b Mh v p hp as ⟨hp1, hp2⟩
   exact mixed_aggregate_payments_at_height s p b h (closingHeight b s v) Mh (closingWindingIndex s v) v hh
-    (closingHeight_pays b s v) (closingWindingIndex_pays s v) precise.andE₁
-    (original_rounding_at_height_pays b s v Mh hMh late) precise.andE₂
+    (closingHeight_pays b s v) (closingWindingIndex_pays s v) hp1
+    (original_rounding_at_height_pays b s v Mh hMh (by ipra_le! using [observationFloor])) hp2
 
 theorem scheduled_tolerance_paid (s p b y h v : PTm n)
     (hh : Γ ⊢[PRAAx] le one h)
@@ -213,8 +205,7 @@ theorem scheduled_tolerance_paid (s p b y h v : PTm n)
     Γ ⊢[PRAAx] le (coefficientCap s*(num 16*b)*unit (succ v)) (num 64*(h*M)) ⋏
       le (coefficientCap s*refinedBudgetNumerator b X M T s p h*pred X*unit (succ v))
         (num 64*refinedBudgetDenominator s p h T) :=
-  scheduled_tolerance_at_height_paid s p b y h v (closingHeight b s v)
-    (le_congr (.eqRefl _) (by ipra_ring) (le_add_right (closingHeight b s v) (closingHeight b s v))) hh hs hp
+  scheduled_tolerance_at_height_paid s p b y h v (closingHeight b s v) (by ipra_le!) hh hs hp
 
 /-- The marked rational height may reach M+1. The original sampling
 clock still pays the later phase using its two-bit reserve. -/
@@ -228,11 +219,8 @@ theorem scheduled_tolerance_at_marked_height_paid (s p b y h v : PTm n)
     let T := closingWindingIndex s v
     Γ ⊢[PRAAx] le (coefficientCap s*(num 16*b)*unit (succ v)) (num 64*(h*M)) ⋏
       le (coefficientCap s*refinedBudgetNumerator b X (succ M) T s p h*pred X*unit (succ v))
-        (num 64*refinedBudgetDenominator s p h T) := by
-  let M := closingHeight b s v
-  have hMh : Γ ⊢[PRAAx] le (succ M) (two*M) :=
-    le_congr (succ_eq_add_one M).eqSymm (by ipra_ring) (add_le_add_left M hM)
-  exact scheduled_tolerance_at_height_paid s p b y h v (succ M) hMh hh hs hp
+        (num 64*refinedBudgetDenominator s p h T) :=
+  scheduled_tolerance_at_height_paid s p b y h v (succ (closingHeight b s v)) (by ipra_le!) hh hs hp
 
 /-- The two numerators in the pointwise original cutoff comparison. -/
 def cutoffSideBudget (B : PTm n) : PTm n := num 8*(two*pw B (num 3))
@@ -267,10 +255,9 @@ theorem two_cutoff_average_at_height_paid (k s y h q o S H U Z p M Mh T v : PTm 
   let E₂ := cutoffUniformBudget y X Mh T s p h
   let D := h*M
   let F := refinedBudgetDenominator s p h T
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ hh hM
-  have hF : Γ ⊢[PRAAx] le one F := positive_product _ _
-    (positive_product _ _ hh (positive_product _ _ hT (unit_positive p)))
-    (phase_error_denominator_positive s p h hh)
+  have hD : Γ ⊢[PRAAx] le one D := by ipra_pos using [D]
+  have hF : Γ ⊢[PRAAx] le one F :=
+    by ipra_pos [unit_positive p, phase_error_denominator_positive s p h hh] using [F]
   have square : Γ ⊢[PRAAx] le (coefficientCap s*(A₁+A₂)*unit (succ v)) (num 64*D) :=
     le_congr (by dsimp only [A₁,A₂,cutoffSideBudget]; ipra_ring) (.eqRefl _) pays.andE₁
   have fixed : Γ ⊢[PRAAx] le (coefficientCap s*(E₁+E₂)*pred X*unit (succ v)) (num 64*F) :=

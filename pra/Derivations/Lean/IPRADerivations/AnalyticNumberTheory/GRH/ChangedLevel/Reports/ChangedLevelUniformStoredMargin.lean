@@ -1,6 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Reports.ChangedLevelUniformStoredError
 import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Reports.ChangedLevelStoredMargin
 import IPRADerivations.Geometry.HypercubeSplit
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! # One paid report resolution for the retained divisor margin -/
 
@@ -11,10 +13,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ChangedLevelUniformStoredMarg
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open GaussianCoefficientNameBounds (unit)
 open GaussianRootSchedule (binaryLength binary_length_correct)
-open GaussianRationalHorner (positive_product)
 open RationalArgmin (rationalLE)
 open RationalIntegerNormalization (normalize)
 open GeneratedExponentTables (count)
@@ -64,14 +64,12 @@ theorem stored_margin (q Q ordinal J K k l S H i j A B P T : PTm n)
     Γ ⊢[PRAAx] conclusionAt q Q ordinal J k (centeredVertex J S H i j) A B P T := by
   let r := precision q Q J B P
   let W := cost q Q J
-  have hA := hprod.andE₁.andE₁
-  have hT := hprod.andE₁.andE₂.andE₂.andE₂
-  have hU : Γ ⊢[PRAAx] le one (numerator Q A T) :=
-    positive_product _ _ (positive_product _ _ hA hA) (pw_one_le hT _)
-  have hr : Γ ⊢[PRAAx] le (num 23) r := le_add_right _ _
+  dsimp only [productInputAt, strip] at hprod hs
+  ipra_rcases hprod as ⟨⟨hA, _, _, hT⟩, _, _⟩
+  ipra_rcases hs as ⟨hs1, hs2, hs3, hs4, hs5, hs6⟩
+  have hU : Γ ⊢[PRAAx] le one (numerator Q A T) := by ipra_pos using [numerator]
   have err := stored_error r q Q ordinal J K k l S H i j hq hQ hd ho
-    hs.andE₁ hs.andE₂.andE₁ hs.andE₂.andE₂.andE₁ hs.andE₂.andE₂.andE₂.andE₁
-    hs.andE₂.andE₂.andE₂.andE₂.andE₁ hs.andE₂.andE₂.andE₂.andE₂.andE₂ hr hk hl
+    hs1 hs2 hs3 hs4 hs5 hs6 (le_add_right _ _) hk hl
   exact stored_margin_of_error r q Q ordinal J K k l S H i j A B P T W hq hQ hd ho hprod
     (precision_pays (denominator Q B P) W (numerator Q A T) hU) err
 
@@ -90,21 +88,16 @@ theorem stored_threshold (q Q ordinal J K S H i j A B P T : PTm n)
   let k := samplingPrecisionT D
   let U := numerator Q A T
   let V := denominator Q B P*(Q*Q)
-  have hA := hprod.andE₁.andE₁
-  have hB := hprod.andE₁.andE₂.andE₁
-  have hP := hprod.andE₁.andE₂.andE₂.andE₁
-  have hT := hprod.andE₁.andE₂.andE₂.andE₂
-  have hU : Γ ⊢[PRAAx] le one U :=
-    positive_product _ _ (positive_product _ _ hA hA) (pw_one_le hT _)
-  have hV : Γ ⊢[PRAAx] le one V := positive_product _ _
-    (positive_product _ _ (positive_product _ _ hB hB) (pw_one_le hP _))
-    (positive_product _ _ hQ hQ)
+  dsimp only [productInputAt] at hprod
+  ipra_rcases hprod as ⟨⟨hA, hB, hP, hT⟩, _, _⟩
+  have hU : Γ ⊢[PRAAx] le one U := by ipra_pos using [U, numerator]
+  have hV : Γ ⊢[PRAAx] le one V := by ipra_pos using [V, denominator]
   have hVD : Γ ⊢[PRAAx] le V D := le_add_left V _
   have hD : Γ ⊢[PRAAx] le one D := le_trans hV hVD
-  have pay : Γ ⊢[PRAAx] le V ((D*D)*U) := le_trans hVD
-    (le_congr (by ipra_ring) (.eqRefl _) (le_mul_mono (mul_le_mul_left D hD) hU))
+  have hDU : Γ ⊢[PRAAx] le one (D*U) := by ipra_pos
+  have pay : Γ ⊢[PRAAx] le V ((D*D)*U) := le_trans hVD (by ipra_le! with [mul_le_mul_left D hDU])
   have paid := stage_paid (Γ := Γ) q Q J B P
-  have margin := stored_margin q Q ordinal J K k k S H i j A B P T hq hQ hd ho hs paid paid hprod
-  exact threshold_of_margin _ U V D hV hD margin pay
+  exact threshold_of_margin _ U V D hV hD
+    (stored_margin q Q ordinal J K k k S H i j A B P T hq hQ hd ho hs paid paid hprod) pay
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.ChangedLevelUniformStoredMargin
