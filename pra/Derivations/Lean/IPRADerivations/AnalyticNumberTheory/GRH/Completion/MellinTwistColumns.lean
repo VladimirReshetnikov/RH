@@ -46,11 +46,10 @@ open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianFastValueCut (distance_difference_same)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalFiniteSum (sum)
-open GaussianRationalFubini (column columnSumBody columnFirst column_sum_at)
-open GaussianRationalHorner (qadd positive_product)
+open GaussianRationalFubini (columnSumBody columnFirst column_sum_at)
+open GaussianRationalHorner (qadd)
 open GaussianRationalMetric (distanceBounded qsub subst_qsub)
 open GaussianRationalPowerDifference (distance_refl_zero)
-open GaussianRationalSyntheticDivision (qadd_congr)
 open GeneratedExponentTables (count)
 open PrimeRemainderComplexFiniteEuler (weightBody weightData)
 open PrimeRemainderDirectTwistedFubini (matrix parameters)
@@ -61,7 +60,6 @@ open PrimeWindowTowerCharactersSum (logDerivative subst_logDerivative)
 open PrincipalRightVaryingMomentRetiming (eulerPrefix)
 open QuadraticRightBoxGrid (centeredVertex)
 open RawCharacterFractionalLogName (characterClock)
-open RetainedVaryingEulerProduct (eulerHead)
 open StageOneOverlapClassSum (headCutoff headPrecision headClock euler_head_against_log_derivative)
 open StageOneOverlapLogDerivative (taylorStage)
 
@@ -133,8 +131,7 @@ theorem signed_against_model (r q d J k a b H j : PTm n)
   let E := eulerPrefix q p K p a b j (b*H) b X zero
   let C0 := count q
   have hU : Γ ⊢[PRAAx] le one (unit r) := unit_positive r
-  have hqd : Γ ⊢[PRAAx] le one (q*d) :=
-    positive_product _ _ hq (le_trans Common.one_le_two (LeanProofs.IPRA.AnalyticNumberTheory.Mobius.prime_two hd))
+  have hqd : Γ ⊢[PRAAx] le one (q*d) := by ipra_pos [hq, LeanProofs.IPRA.AnalyticNumberTheory.Mobius.prime_two hd]
   -- the nonprincipal columns
   have heads : Γ ⊢[PRAAx] distanceBounded (sum f C0 (pairT X P)) (sum modelBody C0 y) (C0*(num 3+num 3)) (unit r) := by
     refine sum_distance_of_counterexample f modelBody C0 (pairT X P) y (num 3+num 3) (unit r) hU ?_

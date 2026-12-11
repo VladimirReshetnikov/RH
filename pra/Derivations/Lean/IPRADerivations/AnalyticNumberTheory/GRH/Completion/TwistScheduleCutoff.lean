@@ -39,10 +39,8 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianExponentialReference (unit_monotone)
-open GaussianRationalHorner (positive_product)
-open GaussianRootSchedule (binaryLength binary_length_correct binary_length_minimal)
+open GaussianRootSchedule (binaryLength binary_length_minimal)
 open GaussianRootScheduleOrder (binary_length_le_of_le_pow)
-open GaussianDyadicRowTail (cutoff)
 open RawCharacterFractionalLogWeight (stride)
 open RawCharacterFractionalLogTail (stage strideBudget)
 open StageOneOverlapClassSum (headCutoff headPrecision nameClock)
@@ -136,35 +134,34 @@ theorem cutoff_bits (r b : PTm n) :
       (high_scale_le r b) (low_scale_le r b) (name_clock_later r b))
 
 /-- The head cutoff is at least `2`. -/
-theorem cutoff_two (r b : PTm n) (hb : Γ ⊢[PRAAx] le one b) : Γ ⊢[PRAAx] le (unit one) (headCutoff r b) :=
-  le_trans (unit_monotone (positive_product _ _ (le_trans (Common.one_le_succ (nameClock r b)) (le_add_right _ _))
-      (positive_product _ _ (Common.one_le_succ one) hb)))
+theorem cutoff_two (r b : PTm n) (hb : Γ ⊢[PRAAx] le one b) : Γ ⊢[PRAAx] le (unit one) (headCutoff r b) := by
+  refine le_trans (unit_monotone ?_)
     (le_trans (le_add_left _ (stage (RawCharacterFractionalLogName.tailIndex (nameClock r b) zero b) zero b))
       (le_add_left _ _))
+  ipra_pos [hb] using [stride]
 
 /-! ### The room in the head precision -/
 
 /-- `2^{binaryLength a} ≤ 2a` for `a ≥ 1`. -/
 theorem unit_length_double (a : PTm n) (ha : Γ ⊢[PRAAx] le one a) :
     Γ ⊢[PRAAx] le (unit (binaryLength a)) (two*a) := by
-  refine .orE (zero_or_succ (binaryLength a)) ?_ ?_
-  · refine le_congr ((congrAp2 powF (Prf.hyp0 : (binaryLength a ≐ zero) :: Γ ⊢[PRAAx] binaryLength a ≐ zero)
-        (.eqRefl _)).eqTrans (pw_zero two)).eqSymm (.eqRefl _) ?_
-    ipra_le! with [ha.wk]
+  ipra_rcases zero_or_succ (binaryLength a) as h0 | hs with [ha]
+  · unfold unit
+    ipra_rw [h0, pw_zero two]
+    ipra_le! with [ha]
   · let k := pred (binaryLength a)
-    let Δ := (binaryLength a ≐ succ k) :: Γ
-    have hB : Δ ⊢[PRAAx] binaryLength a ≐ succ k := Prf.hyp0
-    have small : Δ ⊢[PRAAx] lt (pw two k) a :=
+    have small : (binaryLength a ≐ succ k) :: Γ ⊢[PRAAx] lt (pw two k) a :=
       .orE (lt_or_le (pw two k) a) Prf.hyp0
-        (.botE _ (.impE (binary_length_minimal a k (le_congr (.eqRefl _) hB.eqSymm (le_refl (succ k))).wk) Prf.hyp0))
-    refine le_congr ((congrAp2 powF hB (.eqRefl _)).eqTrans (pw_succ two k)).eqSymm (.eqRefl _) ?_
+        (.botE _ (.impE (binary_length_minimal a k (le_congr (.eqRefl _) hs.eqSymm (le_refl (succ k))).wk) Prf.hyp0))
+    unfold unit
+    ipra_rw [hs, pw_succ two k]
     ipra_le! with [small]
 
 private theorem square_room {u X ur l B sc lg : PTm n} (hu : Γ ⊢[PRAAx] le u (two*X))
     (hl : Γ ⊢[PRAAx] le one l) (hB : Γ ⊢[PRAAx] le one B) (hsc : Γ ⊢[PRAAx] le one sc) :
     Γ ⊢[PRAAx] le (u*u*ur) (num 4*ur*l*(X*(succ X*(B*sc)+lg))) := by
   ipra_le! with [mul_le_mul_right ur (Common.mul_le_mul hu hu),
-    mul_le_mul_left (num 4*ur*X*succ X) (positive_product _ _ hB hsc),
+    mul_le_mul_left (num 4*ur*X*succ X) (by ipra_pos [hB, hsc] : Γ ⊢[PRAAx] le one (B*sc)),
     mul_le_mul_left (num 4*ur*(X*(succ X*(B*sc)+lg))) hl]
 
 /-- **Room in the head precision.** `2(s+1) + 2·binaryLength X + r ≤ p`. -/
@@ -176,12 +173,12 @@ theorem precision_room (r b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
   let B := binaryLength X
   let M := num 4*unit r*RetainedEulerQuotientSchedule.lowerDen b*RetainedEulerQuotientSchedule.coefficientCost X
   have h2X : Γ ⊢[PRAAx] le (unit one) X := cutoff_two r b hb
-  have hsc : Γ ⊢[PRAAx] le one (ChangedLevelPrimeFactor.sampleCost : PTm n) :=
-    le_trans (positive_product _ _ (pw_one_le (Common.one_le_succ (num 2)) (num 8)) (Common.one_le_succ (num 315)))
-      (le_add_left _ _)
+  have hsc : Γ ⊢[PRAAx] le one (ChangedLevelPrimeFactor.sampleCost : PTm n) := by
+    unfold ChangedLevelPrimeFactor.sampleCost
+    ipra_pos
   have hM : Γ ⊢[PRAAx] le ((B+B)+r) (binaryLength M) :=
-    le_binary_length _ M (le_congr ((congrMul (pw_add two B B).eqSymm (.eqRefl _)).eqTrans (pw_add two (B+B) r).eqSymm)
-      (.eqRefl _) (square_room (ur := unit r) (lg := RetainedVaryingEulerCoefficient.logError X)
+    le_binary_length _ M (le_congr (by ipra_pow_eq) (.eqRefl _)
+      (square_room (ur := unit r) (lg := RetainedVaryingEulerCoefficient.logError X)
         (unit_length_double X (le_trans (unit_positive one) h2X)) (lower_den_positive b)
         (le_binary_length one X h2X) hsc))
   exact le_trans (add_le_add₂ (add_le_add₂ (le_add_right _ _) (le_add_right _ _)) hM) (le_add_left _ (num 7))

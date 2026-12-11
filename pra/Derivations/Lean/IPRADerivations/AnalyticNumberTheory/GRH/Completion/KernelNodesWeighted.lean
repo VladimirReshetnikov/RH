@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ChartRecentringCoefficients
+import IPRADerivations.Core.LogicTactics
 
 /-!
 # A weighted finite sum-distance lemma on the real axis
@@ -37,16 +38,11 @@ open LeanProofs.IPRA.Analysis
 open RationalSupMetric (numeratorOf denominatorOf)
 open GaussianPositiveRealArithmetic (positive sign positive_congr sign_congr positive_add positive_multiply
   positive_zero subst_positive)
-open GaussianRationalHorner (qadd qmul qzero canonical subst_qadd subst_qmul qadd_canonical qmul_canonical
-  qadd_represents canonical_unique represents_congr positive_product)
-open GaussianRationalMetric (qsub qnegative bounded distanceBounded qsub_canonical qsub_represents subst_qsub)
-open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
-open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr rescale_to)
+open GaussianRationalHorner (qadd qmul qzero canonical subst_qadd subst_qmul)
+open GaussianRationalMetric (qsub qnegative bounded distanceBounded qsub_canonical subst_qsub)
+open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr)
 open GaussianRationalFiniteSum (sum)
-open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianReciprocalHorner (qmul_associative)
 open RationalGaussianEmbedding (axis axis_add axis_negative axis_congr)
-open ChartRecentringCoefficients (qsub_mul_right)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
@@ -186,12 +182,12 @@ theorem relative_distance (a b X K L : PTm n) (hL : Γ ⊢[PRAAx] le one L) (hX 
   have axD : Γ ⊢[PRAAx] axis (qsub a b) :=
     axis_congr (difference a b X) (axis_add _ _ hX.andE₁ (axis_negative _ hP.andE₁))
   have rev : Γ ⊢[PRAAx] qnegative (qsub a b) ≐ qsub b a := GaussianRationalDistanceOrder.reversed_difference a b
-  refine .orE (le_total (numeratorOf (fstT (qsub a b))).neg (numeratorOf (fstT (qsub a b))).pos) ?_ ?_
-  · exact one_side a b X K L hL.wk hX.wk hXc.wk hb.wk hP.wk (.andI axD.wk Prf.hyp0)
-  · exact GaussianRationalDistanceOrder.distance_symmetric b a K L hL.wk
-      (one_side b a X K L hL.wk hX.wk hXc.wk hb.wk hQ.wk
-        (.andI (axis_congr rev.wk (axis_negative _ axD.wk))
-          (sign_congr ((fst_pair _ _).eqSymm.eqTrans (congrFst rev.wk)) (sign_negative _ Prf.hyp0))))
+  ipra_rcases le_total (numeratorOf (fstT (qsub a b))).neg (numeratorOf (fstT (qsub a b))).pos as hpos | hneg with *
+  · exact one_side a b X K L hL hX hXc hb hP (.andI axD hpos)
+  · exact GaussianRationalDistanceOrder.distance_symmetric b a K L hL
+      (one_side b a X K L hL hX hXc hb hQ
+        (.andI (axis_congr rev (axis_negative _ axD))
+          (sign_congr ((fst_pair _ _).eqSymm.eqTrans (congrFst rev)) (sign_negative _ hneg))))
 
 #print axioms sum_relative
 #print axioms relative_scale

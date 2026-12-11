@@ -41,19 +41,16 @@ open LeanProofs.IPRA.Analysis
 open GeneratedExponentTables (count)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianExponentialReference (unit_monotone)
-open GaussianRationalDistanceOrder (distance_radius_mono)
 open GaussianRationalHorner (evaluate qmul)
 open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalReciprocal (bound_congr bounded_product)
 open GaussianReciprocalHorner (qmul_associative)
-open GaussianReconstructionRoots (distance_triangle)
 open GaussianRootSchedule (binaryLength)
 open RawCharacterDyadicRate (gap)
-open RawCharacterRealWeightAgreement (rawClock)
 open RetainedVaryingEulerCutoffClock (cutoffClock)
 open PrimeRemainderCauchyScaledCircle (unitCircle)
 open PrimeWindowSupplyDecision (intervalEmpty)
-open PrimeWindowTowerContourFunction (circlePoint circle_point_near)
+open PrimeWindowTowerContourFunction (circle_point_near)
 open PrimeWindowTowerExponentCut
 open PrimeWindowTowerExponentOrder (index_condition)
 open PrimeWindowTowerExponentReading (logBottom logTop)
@@ -63,9 +60,9 @@ open PrimeWindowTowerKernelCircle (circleCap circleCutoff circleRadius unit_prod
 open PrimeWindowTowerKernelSquare (kernelCap)
 open PrimeWindowTowerScheduleClassSum (beta cap clockFloorK cutoffX delta precision
   precision_increment)
-open PrimeWindowTowerTailSummand (ceilWeight ceil_weight_absorbed)
+open PrimeWindowTowerTailSummand (ceil_weight_absorbed)
 open PrimeWindowTowerTransferRounding
-open PrimeWindowTowerTransferSplit (classData classTail)
+open PrimeWindowTowerTransferSplit (classTail)
 open PrimeWindowTowerTransferVertex (deepRight deep_sign real_index_gt rounded_vertex_gap)
 open PrimeWindowTowerWindowPowers (length_below)
 open PrimeWindowTowerWindowSummand (tail_bound)
@@ -94,13 +91,13 @@ theorem far_anchor_gap (b V : PTm n) (hV : Γ ⊢[PRAAx] le one V) (hb : Γ ⊢[
 theorem window_anchor_eq (β : PTm n) (hβ : Γ ⊢[PRAAx] le (num 4) (unit β)) :
     Γ ⊢[PRAAx] num 4*windowAnchor (unit β) ≐ num 3*unit β := by
   have two_le : Γ ⊢[PRAAx] le two β := by
-    refine .orE (lt_or_le β two) ?_ Prf.hyp0
-    have strict : (lt β two::Γ) ⊢[PRAAx] le (succ (unit β)) (num 4) := by
-      ipra_le! with [le_congr (.eqRefl _) (pw_one two) (unit_monotone (Order.le_of_lt_succ Prf.hyp0))]
-    exact le_lt_absurd _ hβ.wk strict
-  have split : Γ ⊢[PRAAx] unit β ≐ num 4*unit (monus β two) :=
-    (congrAp2 powF (eq_add_of_le two_le) (.eqRefl two)).eqTrans
-      ((pw_add two two _).eqTrans (congrMul PrimeWindowTowerScheduleTerms.unit_two (.eqRefl _)))
+    ipra_cases lt_or_le β two as [hlt, hge] with [hβ]
+    · exact le_lt_absurd _ hβ (by
+        ipra_le! with [le_congr (.eqRefl _) (pw_one two) (unit_monotone (Order.le_of_lt_succ hlt))])
+    · exact hge
+  have split : Γ ⊢[PRAAx] unit β ≐ num 4*unit (monus β two) := by
+    unfold unit
+    ipra_pow_eq with [eq_add_of_le two_le, PrimeWindowTowerScheduleTerms.unit_two]
   have quarter : Γ ⊢[PRAAx] quo (unit β) (num 4) ≐ unit (monus β two) :=
     Division.quo_eq_mul (.eqRefl (succ (num 3))) split
   unfold windowAnchor
@@ -230,9 +227,8 @@ theorem vertex_displacement_unit (b : PTm n) (hX : Γ ⊢[PRAAx] le (num 4) X)
       one := by
   have hX1 : Γ ⊢[PRAAx] le one X := by ipra_pos
   have hb1 : Γ ⊢[PRAAx] le one b := by ipra_pos
-  exact distance_radius_mono _ _ (two*X+one*b) (b*X) one one (by ipra_pos) (le_refl one) (by ipra_le! with [hX, hb])
-    (distance_triangle _ _ _ two b one X hb1 hX1 (rounded_vertex_near J X b H w hX1 hb1 hH hu)
-      (circle_point_near J X w hX1 hu))
+  change Γ ⊢[PRAAx] distanceBounded (roundedVertex J X b H w) (centeredVertex J one zero one zero) one one
+  ipra_metric_chain [rounded_vertex_near J X b H w hX1 hb1 hH hu, circle_point_near J X w hX1 hu] with [hX, hb]
 
 /-- **The displacement of the vertex times the tail of the class sum times the kernel.** -/
 theorem displaced_tail_bound (hH : Γ ⊢[PRAAx] le one H)

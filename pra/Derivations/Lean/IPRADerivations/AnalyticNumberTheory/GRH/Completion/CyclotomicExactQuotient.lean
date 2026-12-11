@@ -33,18 +33,16 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CyclotomicExactQuotient
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qzero qmul evaluate canonical)
-open GaussianRationalSyntheticDivision (qone qmul_congr qone_canonical canonicalCoefficients
-  canonical_coefficient_at)
+open GaussianRationalHorner (qzero)
+open GaussianRationalSyntheticDivision (qone qone_canonical canonicalCoefficients canonical_coefficient_at)
 open GaussianRationalFiniteGridIdentity (gridPoint)
-open GaussianRationalGridCoefficientEquality (gridEqual coefficient_recode_equal subst_gridEqual)
+open GaussianRationalGridCoefficientEquality (gridEqual coefficient_recode_equal)
 open GaussianRationalPolynomialBuffers (leftPad pad_length pad_evaluation pad_leading pad_tail subst_leftPad)
 open GaussianRationalPolynomialProduct (product product_length subst_product)
 open GaussianRationalPolynomialProductDegree (product_entry_at)
 open GaussianRationalPolynomialDegree (flag flag_cases first all_zero_of_flag_zero found_of_flag_one
   first_zero_prefix first_nonzero)
-open GaussianTranslatedNonconstant (recode recode_congr recode_canonical recode_eq zeroPrefix
-  zero_prefix_at)
+open GaussianTranslatedNonconstant (recode recode_canonical recode_eq zeroPrefix zero_prefix_at)
 open GaussianRationalMonicReconstruction (recode_zero)
 open GaussianPowerFactorMonicQuotient (cofactor cofactor_length zeroRemainder power_product_evaluation
   subst_cofactor subst_zeroRemainder)
@@ -98,9 +96,9 @@ theorem exact_grid (M D k : PTm n) (hD : Γ ⊢[PRAAx] le one D) (hM : Γ ⊢[PR
     hD hM lead hZero).eqTrans (pad_evaluation (binomial (succ (Syn.shift k))) (succ (Syn.shift D)) _).eqSymm
 
 theorem padded_length (D k : PTm n) :
-    Γ ⊢[PRAAx] length (leftPad (binomial (succ k)) (succ D)) ≐ succ (D+succ (succ k)) :=
-  (pad_length _ _).eqTrans ((congrAdd (.eqRefl _) (GaussianRationalPowerMinusOne.polynomial_length _)).eqTrans
-    (by ipra_ring))
+    Γ ⊢[PRAAx] length (leftPad (binomial (succ k)) (succ D)) ≐ succ (D+succ (succ k)) := by
+  ipra_rw [pad_length _ _, GaussianRationalPowerMinusOne.polynomial_length _]
+  ipra_ring
 
 /-- At a place `j ≤ D + k + 2`, the recoded coefficients of `M·V` and of the padded binomial agree. -/
 theorem exact_coefficient (M D k j : PTm n) (hD : Γ ⊢[PRAAx] le one D)

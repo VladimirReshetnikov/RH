@@ -1,6 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerExponentCut
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerLeftAbsorption
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerLeftOrder
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 
 /-!
 # The rows of the head table against the kernel, left of the line `Re w = X/Us`
@@ -34,25 +36,16 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerLeftRows
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open ComplexLogarithmRemainder (eval_im_code eval_re_code)
-open GaussianCoefficientNameBounds (bounded_radius_mono bounded_radius_mono_den
-  bounded_radius_mono_same)
-open GaussianDominantPairAlgebra (radiusNumerator radiusPoint radius_bounded)
+open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
 open GaussianGammaCanonicalTailExponential (scalar_zero_point)
 open GaussianRationalConjugation (point point_bound)
 open GaussianRationalExponentialTail (lastIndex)
-open GaussianRationalFiniteSum (sum_index_congr)
-open GaussianRationalHorner (evaluate positive_product qadd qmul qmul_canonical qzero)
-open GaussianRationalL1 (rawDen raw_den_positive)
-open GaussianRationalMetric (bounded qnegative qnegative_canonical qsub)
-open GaussianRationalPolynomialExponential (scalarBody scalarSum)
-open GaussianRationalPowerAlgebra (qmul_commutative)
+open GaussianRationalHorner (evaluate qadd qmul qzero)
+open GaussianRationalL1 (rawDen)
+open GaussianRationalMetric (bounded qnegative qsub)
+open GaussianRationalPolynomialExponential (scalarSum)
 open GaussianRationalPowerDifference (bounded_sum_one)
-open GaussianRationalReciprocal (bound_congr bounded_negative bounded_product_one)
-open GaussianRationalSyntheticDivision (qadd_sub_cancel qmul_congr)
-open GaussianReciprocalHorner (qmul_one_right)
-open GaussianRootAlgebra (equal_of_values im_mul im_neg im_one im_scale im_zero re_mul re_neg re_one
-  re_scale re_zero)
+open GaussianRationalReciprocal (bounded_negative bounded_product_one)
 open QuarticTaylorCoefficientProgram (negativeLog)
 open PrimeRemainderCauchyScaledCircle (unitCircle)
 open PrimeWindowTowerContourFunction (circlePoint)
@@ -60,7 +53,6 @@ open PrimeWindowTowerExponentOrder (nonneg_of_eq)
 open PrimeWindowTowerExponentReading
 open PrimeWindowTowerKernel (kernelTable)
 open PrimeWindowTowerKernelCircle (circleCap circleCutoff circleRadius unit_bounded unit_product)
-open PrimeWindowTowerKernelCircleAlgebra (Rep)
 open PrimeWindowTowerKernelSquare (kernelCap)
 open PrimeWindowTowerLeftAbsorption (exponential_absorbed)
 open PrimeWindowTowerLeftOrder
@@ -208,56 +200,32 @@ theorem fraction_absorbed (A F h i : PTm n) (hd : Γ ⊢[PRAAx] le one d) (hX : 
   have hX1 : Γ ⊢[PRAAx] le one X := le_trans Common.one_le_two hX
   have unit := unit_product w hu
   have bw := unit_bounded w unit
-  have b₁ : Γ ⊢[PRAAx] bounded (radiusPoint A F) B one :=
-    bounded_radius_mono _ _ _ _ _ hF (le_refl one)
-      (le_congr (Common.mul_one_right A).eqSymm (.eqRefl _) top) (radius_bounded A F hF)
-  have b₂ : Γ ⊢[PRAAx] bounded (radiusPoint one X) one one :=
-    bounded_radius_mono_den (le_refl one) hX1 (radius_bounded one X hX1)
-  have bh : Γ ⊢[PRAAx] bounded h B one :=
-    bound_congr e.eqSymm (by ipra_ring) (.eqRefl _)
-      (bounded_negative _ _ one (le_refl one)
-        (bounded_product_one b₁ (bounded_product_one b₂ bw)))
+  have b₁ : Γ ⊢[PRAAx] bounded (radiusPoint A F) B one := by ipra_radius_mono (radius_bounded A F hF) with [top]
+  have b₂ : Γ ⊢[PRAAx] bounded (radiusPoint one X) one one := by ipra_radius_mono (radius_bounded one X hX1)
+  have bh : Γ ⊢[PRAAx] bounded h B one := by
+    ipra_bound_congr (bounded_negative _ _ one (le_refl one) (bounded_product_one b₁ (bounded_product_one b₂ bw)))
+      with [e]
   have bx : Γ ⊢[PRAAx] bounded (qadd h (point h)) (B+B) one :=
     bounded_sum_one bh (point_bound _ _ one (le_refl one) bh)
-  have small : Γ ⊢[PRAAx] le B R := by ipra_le sl radius+𝔞 B+4
-  have double : Γ ⊢[PRAAx] le (B+B) R := by ipra_le sl radius+4
-  have bhR := bounded_radius_mono_same (le_refl one) small bh
-  have bxR := bounded_radius_mono_same (le_refl one) double bx
-  refine .orE (le_total (rePos w) (reNeg w)) ?_ ?_
-  · obtain ⟨o₁, o₂⟩ := left_gap p l d X w A F hd.wk hX.wk hu.wk Prf.hyp0 near.wk
-    obtain ⟨hz, hneg⟩ := sum_conditions p l d X w A F h hd.wk hX1.wk hF.wk e.wk o₁ o₂
-    exact exponential_absorbed p l d T w h i hd.wk unit.wk bhR.wk hi.wk bxR.wk hz hneg pay.wk
-  · obtain ⟨o₁, o₂⟩ := strip_gap p l d X w A F Us B hX1.wk hUs.wk hu.wk Prf.hyp0 side.wk curvature.wk
-      shift.wk wide.wk top.wk radius.wk
-    obtain ⟨hz, hneg⟩ := sum_conditions p l d X w A F h hd.wk hX1.wk hF.wk e.wk o₁ o₂
-    exact exponential_absorbed p l d T w h i hd.wk unit.wk bhR.wk hi.wk bxR.wk hz hneg pay.wk
+  have bhR : Γ ⊢[PRAAx] bounded h R one := by ipra_radius_mono bh with [radius]
+  have bxR : Γ ⊢[PRAAx] bounded (qadd h (point h)) R one := by ipra_radius_mono bx with [radius]
+  ipra_rcases le_total (rePos w) (reNeg w) as hle | hge with *
+  · obtain ⟨o₁, o₂⟩ := left_gap p l d X w A F hd hX hu hle near
+    obtain ⟨hz, hneg⟩ := sum_conditions p l d X w A F h hd hX1 hF e o₁ o₂
+    exact exponential_absorbed p l d T w h i hd unit bhR hi bxR hz hneg pay
+  · obtain ⟨o₁, o₂⟩ := strip_gap p l d X w A F Us B hX1 hUs hu hge side curvature shift wide top radius
+    obtain ⟨hz, hneg⟩ := sum_conditions p l d X w A F h hd hX1 hF e o₁ o₂
+    exact exponential_absorbed p l d T w h i hd unit bhR hi bxR hz hneg pay
 
 /-- `(-1)·x·y = -(x·y)`. -/
 private theorem negative_product (x y : PTm n) :
     Γ ⊢[PRAAx] qmul (qmul (GaussianRationalHorner.ofGaussian
         (ComplexLogarithmRemainder.code ⟨zero,one⟩ (ZT.ofNat zero)) one) x) y ≐
-      qnegative (qmul x y) := by
-  let m : Rep Γ := ⟨_, ComplexLogarithmRemainder.code ⟨zero,one⟩ (ZT.ofNat zero), one, le_refl one,
-    GaussianRationalHorner.ofGaussian_represents _ _ (le_refl one)⟩
-  let L : Rep Γ := (m.times (Rep.raw x)).times (Rep.raw y)
-  let R : Rep Γ := ((Rep.raw x).times (Rep.raw y)).minus
-  apply Rep.equal L R (qmul_canonical _ _) (qnegative_canonical _)
-  apply equal_of_values <;>
-    simp only [L, R, m, Rep.raw, Rep.times, Rep.minus, re_mul, im_mul, re_scale, im_scale, re_neg,
-      im_neg, eval_re_code, eval_im_code, ZT.toZ_ofNat] <;>
-    simp only [ZT.toZ] <;> ipra_simps <;> ring
+      qnegative (qmul x y) := by ipra_gauss_eq
 
 /-- `0 = -((0/1)·y)`. -/
 private theorem zero_product (y : PTm n) :
-    Γ ⊢[PRAAx] qzero ≐ qnegative (qmul (radiusPoint zero one) y) := by
-  let R : Rep Γ := ((Rep.fraction zero one (le_refl one)).times (Rep.raw y)).minus
-  apply Rep.equal Rep.null R GaussianRationalSyntheticDivision.qzero_canonical
-    (qnegative_canonical _)
-  apply equal_of_values <;>
-    simp only [R, Rep.raw, Rep.null, Rep.times, Rep.minus, Rep.fraction, radiusNumerator, re_mul,
-      im_mul, re_scale, im_scale, re_neg, im_neg, re_zero, im_zero, eval_re_code, eval_im_code,
-      ZT.toZ_ofNat] <;>
-    ipra_simps <;> ring
+    Γ ⊢[PRAAx] qzero ≐ qnegative (qmul (radiusPoint zero one) y) := by ipra_gauss_eq
 
 /-- **The kernel left of the line `Re w = X/Us`.** -/
 theorem kernel_shallow (hd : Γ ⊢[PRAAx] le one d) (hX : Γ ⊢[PRAAx] le two X)
@@ -274,12 +242,11 @@ theorem kernel_shallow (hd : Γ ⊢[PRAAx] le one d) (hX : Γ ⊢[PRAAx] le two 
   let i := lastIndex (circleRadius p l d) T
   let Z := evaluate (kernelTable p l d (circleCutoff p l d T)) w
   have h := fraction_absorbed p l d T X w Us B zero one qzero i hd hX hUs (le_refl one) hu side
-    (zero_product _) (le_congr (mul_zero d).eqSymm (.eqRefl _) (zero_le _)) (zero_le _) curvature
-    shift wide radius (le_refl _) pay
-  exact bound_congr
-    ((qmul_congr (scalar_zero_point i) (.eqRefl Z)).eqTrans
-      ((qmul_commutative _ _).eqTrans (qmul_one_right Z (GaussianRationalHorner.horner_canonical _ _ _))))
-    (.eqRefl _) (.eqRefl _) h
+    (zero_product _) (by ipra_le!) (zero_le _) curvature shift wide radius (le_refl _) pay
+  have h1 : Γ ⊢[PRAAx] qmul (scalarSum qzero i) Z ≐ Z := by
+    have _hc : Γ ⊢[PRAAx] GaussianRationalHorner.canonical Z := GaussianRationalHorner.horner_canonical _ _ _
+    ipra_gauss_eq with [scalar_zero_point i, _hc]
+  ipra_bound_congr h with [h1]
 
 /-- **One row of the head table left of the line `Re w = X/Us`.** The logarithm of the row is
 sampled at the mesh `jm`, the logarithm in the parameter `l` at the stage `c₀`. -/
@@ -307,16 +274,15 @@ theorem row_absorbed (J jm c₀ t L i : PTm n) (hd : Γ ⊢[PRAAx] le one d) (hX
   have hL : Γ ⊢[PRAAx] le one L := le_trans ht htL
   have e : Γ ⊢[PRAAx]
       qmul (negativeLog jm t) (qsub (circlePoint J X w) (centeredVertex J one zero one zero)) ≐
-        qnegative (qmul (radiusPoint A F) (qmul (radiusPoint one X) w)) :=
-    (qmul_congr (.eqRefl _) (qadd_sub_cancel _ _ (qmul_canonical _ _))).eqTrans
-      ((negative_product _ _).eqTrans
-        (RationalGaussianEmbedding.negative_congr (qmul_congr (log_reading jm t ht) (.eqRefl _))))
+        qnegative (qmul (radiusPoint A F) (qmul (radiusPoint one X) w)) := by
+    unfold negativeLog circlePoint
+    ipra_gauss_eq with [log_reading jm t ht]
   have mono := log_monotone jm t L ht htL
   have stage := log_restage jm c₀ L hL
   have hc := log_bottom_positive (Γ := Γ) jm L
   have h₀ := log_bottom_positive (Γ := Γ) c₀ L
   have near : Γ ⊢[PRAAx] le (d*A) (F*(succ l*X+two*d)) := by
-    apply Common.mul_cancel_le (positive_product _ _ h₀ hc)
+    apply Common.mul_cancel_le (by ipra_pos [h₀, hc] : Γ ⊢[PRAAx] le one (logBottom c₀ L*logBottom jm L))
     ipra_le 𝔞 d*𝔞 (logBottom c₀ L)*sl mono+𝔞 d*𝔞 F*sl stage+𝔞 F*𝔞 (logBottom jm L)*sl next
   exact fraction_absorbed p l d T X w Us B A F _ i hd hX hUs (log_bottom_positive jm t) hu side e near
     (log_top_le jm t B (le_trans htL hLB)) curvature shift wide radius hi pay

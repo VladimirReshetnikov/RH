@@ -30,11 +30,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.MellinTwistBridge
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_one)
+open GaussianDominantPairAlgebra (radius_congr radius_one)
 open GaussianGammaEulerHeadShift (shifted)
 open GaussianNamedDifferenceQuotient (separated)
-open GaussianRationalHorner (qmul qzero qmul_canonical positive_product)
-open GaussianRationalMetric (bounded distanceBounded)
+open GaussianRationalHorner (qmul qmul_canonical)
+open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_same)
 open GaussianRationalFiniteSum (sum multiplyBody multiply_body_at sum_multiply)
 open GaussianRationalPowerAlgebra (qmul_commutative)
@@ -50,25 +50,15 @@ open MellinTwistCoefficient (residueValue residueBody residue_at twisted_prime_r
 open PrimeRemainderComplexFiniteEuler (weightBody weight_at entryWeight)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid)
 open PrimeRemainderDirectTwistedFubini (parameters)
-open PrimeRemainderMellinCutoffKernel (mask)
 open PrimeRemainderMellinDirichletAtom (atom)
 open PrimeRemainderMellinFiniteDirichlet (dirichletBody dirichletColumn dirichletSum dirichlet_body_at)
 open PrimeWindowTowerCharactersPointwise (counterexample sum_distance_of_counterexample)
 open RawCharacterRealWeightAgreement (rawClock)
 open RawCharacterWeightedPhaseAgreement (rowCost)
-open RetainedEulerWeightedProduct (logWeight)
 open RetainedPrimePowerConvolution (log_weight_bound)
 open SignedGammaWindowSelection.Grid (scalarAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem swap_left (X I Y : PTm n) : Γ ⊢[PRAAx] qmul X (qmul I Y) ≐ qmul I (qmul X Y) :=
-  (qmul_associative X I Y).eqSymm.eqTrans
-    ((qmul_congr (qmul_commutative X I) (.eqRefl _)).eqTrans (qmul_associative I X Y))
-
-private theorem swap_right (W P V : PTm n) : Γ ⊢[PRAAx] qmul (qmul W P) V ≐ qmul (qmul W V) P :=
-  (qmul_associative W P V).eqTrans
-    ((qmul_congr (.eqRefl _) (qmul_commutative P V)).eqTrans (qmul_associative W V P).eqSymm)
 
 /-- **One column.** The scaled twisted Mellin column against the atom factor times the residue
 term. -/
@@ -101,7 +91,11 @@ theorem term_bridge (g : Grid) (pM zM BM : PTm 1) (q d l K p a b u v den T x j :
       ((qmul_associative _ _ _).eqSymm.eqTrans
         (qmul_congr (twisted_prime_row g.source q d l (succ j) x (Common.one_le_succ j) (le_trans hj hT)
           twist modulus mesh (le_trans (mul_le_mul_left _ hj) horizon)) (.eqRefl _)))).eqSymm
-    ((swap_left _ _ _).eqTrans (qmul_congr (.eqRefl _) (swap_right _ _ _))) (.eqRefl _) (.eqRefl _)
+    (((qmul_associative _ _ _).eqSymm.eqTrans
+      ((qmul_congr (qmul_commutative _ _) (.eqRefl _)).eqTrans (qmul_associative _ _ _))).eqTrans
+      (qmul_congr (.eqRefl _) ((qmul_associative _ _ _).eqTrans
+        ((qmul_congr (.eqRefl _) (qmul_commutative _ _)).eqTrans (qmul_associative _ _ _).eqSymm))))
+    (.eqRefl _) (.eqRefl _)
     (distance_mul_left_one (unit_positive p)
       (bounded_product_one (log_weight_bound l (succ j) (binaryLength T)
         (le_trans hj (binary_length_correct (Γ := Γ) T).andE₁)) (residue_value_bound q d (succ j)))
@@ -139,6 +133,7 @@ theorem dirichlet_against_residue (g : Grid) (pM zM BM : PTm 1) (q d c l K p a b
       (sum_distance_of_counterexample (multiplyBody f) (multiplyBody h) T (pairT C y) (pairT I P) A (unit p)
         (unit_positive p) ?_)
   let w := counterexample (multiplyBody f) (multiplyBody h) T (pairT C y) (pairT I P) A (unit p)
+  ipra_wk *
   exact distance_congr
     ((multiply_body_at f C w y).eqTrans (qmul_congr (.eqRefl _) (dirichlet_body_at g pM zM BM T w x))).eqSymm
     ((multiply_body_at h I w P).eqTrans (qmul_congr (.eqRefl _)
@@ -147,7 +142,7 @@ theorem dirichlet_against_residue (g : Grid) (pM zM BM : PTm 1) (q d c l K p a b
     (.eqRefl _) (.eqRefl _)
     (distance_radius_mono_same (unit_positive p)
       (mul_le_mul_left _ (mul_le_mul_left _ (add_le_add_right _ (row_cost_le T a b u v den w Prf.hyp0))))
-      (term_bridge g pM zM BM q d l K p a b u v den T x w hb.wk hd.wk hP.wk hZ.wk hB.wk
-        twist.wk modulus.wk mesh.wk horizon.wk hT.wk paid.wk s.wk s'.wk Prf.hyp0))
+      (term_bridge g pM zM BM q d l K p a b u v den T x w hb hd hP hZ hB
+        twist modulus mesh horizon hT paid s s' Prf.hyp0))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.MellinTwistBridge

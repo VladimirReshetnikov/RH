@@ -1,6 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.FinitePolePilotBox
 import IPRADerivations.Core.InductTactics
 import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Core.RewriteTactics
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 
 /-!
 # Lower bounds for nonnegative real Gaussian rationals and their finite sums
@@ -39,7 +41,7 @@ open GaussianRationalLowerBounds (lower lower_from_representation lower_to_clear
 open GaussianRationalL1 (rawGaussian rawDen raw_represents raw_den_positive)
 open GaussianDominantPairAlgebra (radiusPoint radius_represents radius_numerator_norm)
 open GaussianRationalFiniteSum (sum sum_canonical sum_shift_first)
-open GaussianRationalPolynomialExponential (scalarBody scalar_body_at inverseFactorial inverse_factorial_zero)
+open GaussianRationalPolynomialExponential (scalarBody scalar_body_at inverse_factorial_zero)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -64,10 +66,10 @@ theorem axis_represents (x S D : PTm n) (hc : Γ ⊢[PRAAx] canonical x) (hax : 
 theorem lower_of_scalar (x S D A B : PTm n) (hc : Γ ⊢[PRAAx] canonical x) (hax : Γ ⊢[PRAAx] axis x)
     (hD : Γ ⊢[PRAAx] le one D) (hB : Γ ⊢[PRAAx] le one B)
     (hr : Γ ⊢[PRAAx] RationalArithmetic.represents (fstT x) (ZT.ofNat S) D)
-    (h : Γ ⊢[PRAAx] le (A*D) (B*S)) : Γ ⊢[PRAAx] lower x A B :=
-  lower_from_representation x _ D A B hD hB (axis_represents x S D hc hax hr)
-    (le_congr (by ipra_ring) ((by ipra_ring : Γ ⊢[PRAAx] (B*S)*(B*S) ≐ B*B*(S*S)).eqTrans
-      (congrMul (.eqRefl _) (native_norm S)).eqSymm) (Common.mul_le_mul h h))
+    (h : Γ ⊢[PRAAx] le (A*D) (B*S)) : Γ ⊢[PRAAx] lower x A B := by
+  refine lower_from_representation x _ D A B hD hB (axis_represents x S D hc hax hr) ?_
+  ipra_rw [native_norm S]
+  exact le_congr (by ipra_ring) (by ipra_ring) (Common.mul_le_mul h h)
 
 /-- **The cleared form of a lower bound** of a canonical nonnegative real. -/
 theorem cleared_of_lower (x A B : PTm n) (hc : Γ ⊢[PRAAx] canonical x) (hx : Γ ⊢[PRAAx] positive x)
@@ -98,18 +100,16 @@ theorem lower_add (q r A C B : PTm n) (hq : Γ ⊢[PRAAx] canonical q) (hr : Γ 
     simp only [ZT.toZ_add,ZT.toZ_mul,ZT.toZ_ofNat,Q.mk_add,Q.mk_mul,map_add,map_mul]
     rfl
   exact lower_of_scalar (qadd q r) (Na*Db+Nb*Da) (Da*Db) (A+C) B (qadd_canonical q r)
-    (positive_add q r pq pr).andE₁
-    (Common.one_le_mul _ _ (RationalArgmin.denominator_positive _) (RationalArgmin.denominator_positive _))
+    ((positive_add q r pq pr).andE₁) (by ipra_pos [RationalArgmin.denominator_positive _])
     hB rep (by dsimp only [Na, Nb, Da, Db, a, b] at ca cb ⊢; ipra_le! with [ca, cb])
 
 /-- **Weakening a lower bound**: `A'/B' ≤ A/B`. -/
 theorem lower_mono (q A B A' B' : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hB' : Γ ⊢[PRAAx] le one B')
     (h : Γ ⊢[PRAAx] lower q A B) (hAB : Γ ⊢[PRAAx] le (A'*B) (A*B')) : Γ ⊢[PRAAx] lower q A' B' := by
   let E := rawDen q; let N := ComplexLogarithmRemainder.normSq (rawGaussian q)
-  have hE : Γ ⊢[PRAAx] le one E := raw_den_positive q
-  have c : Γ ⊢[PRAAx] le (A*A*(E*E)) (B*B*N) := lower_to_cleared q _ E A B hE hB (raw_represents q) h
-  exact lower_from_representation q _ E A' B' hE hB' (raw_represents q)
-    (Common.mul_cancel_le (Common.one_le_mul _ _ hB hB)
+  have c : Γ ⊢[PRAAx] le (A*A*(E*E)) (B*B*N) := lower_to_cleared q _ E A B (raw_den_positive q) hB (raw_represents q) h
+  exact lower_from_representation q _ E A' B' (raw_den_positive q) hB' (raw_represents q)
+    (Common.mul_cancel_le (by ipra_pos [hB] : Γ ⊢[PRAAx] le one (B*B))
       (by dsimp only [E, N] at c ⊢; ipra_le! with [Common.mul_le_mul hAB hAB, c]))
 
 /-- The rational point `X/Y` is at least `A/B` when `A Y ≤ B X`. -/
@@ -164,17 +164,15 @@ theorem lower_exp_prefix (a d : PTm n) (ha : Γ ⊢[PRAAx] positive a) :
     Γ ⊢[PRAAx] lower (sum scalarBody (succ d) a) one one := by
   have first : Γ ⊢[PRAAx] inst2 scalarBody zero a ≐ GaussianRationalReciprocal.qone := by
     rw [scalar_body_at]
-    exact (GaussianRationalSyntheticDivision.qmul_congr (inverse_factorial_zero (Γ := Γ))
-      (GaussianRationalReciprocal.power_zero a)).eqTrans
-      (GaussianPolynomialDeterminantTerms.one_mul_canonical _ GaussianRationalSyntheticDivision.qone_canonical)
-  have pfirst : Γ ⊢[PRAAx] positive (inst2 scalarBody zero a) := by
-    rw [scalar_body_at]; exact positive_multiply _ _ (positive_inverse_factorial _) (positive_power _ _ ha)
+    ipra_gauss_eq with [inverse_factorial_zero, GaussianRationalReciprocal.power_zero a]
   have prest : Γ ⊢[PRAAx] positive (sum (shiftBody scalarBody) d a) := by
     apply positive_sum; ipra_enter [_hi] with [ha]; rw [inst2_shiftBody, scalar_body_at]
     exact positive_multiply _ _ (positive_inverse_factorial _) (positive_power _ _ ha)
   exact lower_congr (sum_shift_first scalarBody d a).eqSymm (add_zero one) (.eqRefl _)
     (lower_add _ _ one zero one (by rw [scalar_body_at]; exact qmul_canonical _ _) (sum_canonical _ _ _)
-      pfirst prest (le_refl one) (lower_congr first.eqSymm (.eqRefl _) (.eqRefl _) lower_one)
+      (GaussianPositiveRealArithmetic.positive_congr
+        (first.eqTrans (GaussianRationalReciprocal.power_zero a).eqSymm).eqSymm (positive_power a zero ha))
+      prest (le_refl one) (lower_congr first.eqSymm (.eqRefl _) (.eqRefl _) lower_one)
       (lower_zero _ _ (le_refl one)))
 
 #print axioms lower_add

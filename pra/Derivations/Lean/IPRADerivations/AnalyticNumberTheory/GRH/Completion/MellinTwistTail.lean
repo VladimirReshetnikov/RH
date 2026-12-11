@@ -26,12 +26,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.MellinTwistTail
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
+open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianExponentialReference (unit_monotone)
-open GaussianRationalHorner (qmul positive_product)
+open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalReciprocal (bound_congr bounded_product bounded_product_one_left)
-open GaussianRationalSyntheticDivision (qmul_congr)
+open GaussianRationalReciprocal (bounded_product bounded_product_one_left)
 open GaussianRationalFiniteSum (sum)
 open GaussianRootSchedule (binaryLength binary_length_correct binary_length_minimal)
 open GaussianDyadicRowTail (rows cutoff subst_cutoff)
@@ -59,16 +58,14 @@ private theorem bit_length_bound (N S : PTm n) (hN : Γ ⊢[PRAAx] le one N)
   have hPos := Common.pos_of_one_le hS
   have lower := unit_monotone (Division.quo_mul_le (x := pred B) hPos)
   have upper := Division.lt_mul_succ_quo (x := pred B) hPos
-  refine .orE (zero_or_succ B) ?_ ?_
-  · have read : (B ≐ zero) :: Γ ⊢[PRAAx] pred B ≐ pred zero := by
-      ipra_congr (pred (var 0) : PTm 1) with [Prf.hyp0]
-    exact .andI (le_trans lower.wk (le_congr ((congrAp2 powF (read.eqTrans pred_zero) (.eqRefl _)).eqTrans (pw_zero two)).eqSymm
-      (.eqRefl _) hN.wk)) (le_congr Prf.hyp0.eqSymm (.eqRefl _) (zero_le _))
-  · let Δ := (B ≐ succ (pred B)) :: Γ
-    have exactB : Δ ⊢[PRAAx] B ≐ succ (pred B) := Prf.hyp0
-    exact .andI (le_trans lower.wk (.orE (le_total (unit (pred B)) N) Prf.hyp0
-        (.botE _ (.impE (binary_length_minimal N (pred B) (le_congr (.eqRefl _) exactB.eqSymm (le_refl _)).wk) Prf.hyp0))))
-      (le_congr exactB.eqSymm (.eqRefl _) upper.wk)
+  ipra_rcases zero_or_succ B as h0 | hs with [hN, lower, upper]
+  · have h1 : (B ≐ zero) :: Γ ⊢[PRAAx] unit (pred B) ≐ one := by
+      unfold unit
+      ipra_rw [h0, pred_zero, pw_zero two]
+    exact .andI (le_trans lower (le_congr h1.eqSymm (.eqRefl _) hN)) (le_congr h0.eqSymm (.eqRefl _) (zero_le _))
+  · exact .andI (le_trans lower (.orE (le_total (unit (pred B)) N) Prf.hyp0
+        (.botE _ (.impE (binary_length_minimal N (pred B) (le_congr (.eqRefl _) hs.eqSymm (le_refl _)).wk) Prf.hyp0))))
+      (le_congr hs.eqSymm (.eqRefl _) upper)
 
 /-- One term `w(N)·Y` with `|Y| ≤ Cb` at a dyadic level `r' ≥ r`. -/
 theorem entry_at_level (Y Cb l K p a b u v den N r r' : PTm n)
@@ -82,25 +79,19 @@ theorem entry_at_level (Y Cb l K p a b u v den N r r' : PTm n)
   have hJN : Γ ⊢[PRAAx] le (pw two ((r'+r')*b)) N :=
     le_congr (congrAp2 powF (show Γ ⊢[PRAAx] r'*stride one b ≐ (r'+r')*b by unfold stride; ipra_ring) (.eqRefl _))
       (.eqRefl _) height
-  have hP : Γ ⊢[PRAAx] le one (N*unit (r'+r')) := positive_product _ _ hN (unit_positive _)
-  have hD : Γ ⊢[PRAAx] le one ((N*unit (r'+r'))*num 64) := positive_product _ _ hP (Common.one_le_succ (num 63))
-  refine bounded_radius_mono _ _ _ _ _ ?_ ?_ ?_
-    (bounded_product _ _ _ _ _ _ hD (le_refl one)
-      (bounded_product_one_left hD
-        (log_weight_bound l N (binaryLength N) (binary_length_correct (Γ := Γ) N).andE₁)
-        (weighted_phase_of_weight (N*unit (r'+r')) K p N a b u v den hp hN hP
-          (fraction_weight (r'+r') K a b N hb ha hJN) hd))
-      hY)
-  · ipra_pos [hD]
-  · ipra_pos [hN, unit_positive (Γ := Γ) r]
-  · have w1 := le_trans width (mul_le_mul_left _ (RationalClosure.succ_le_two_pow r'))
-    have w2 := unit_monotone order
-    have eqR : Γ ⊢[PRAAx] ((stride one b*num 65)*Cb)*(((N*(unit r'*unit r'))*num 64)*one) ≐
-        ((stride one b*num 65)*Cb)*(((N*unit (r'+r'))*num 64)*one) :=
-      congrMul (.eqRefl _) (congrMul (congrMul (congrMul (.eqRefl N) (pw_add two r' r').eqSymm) (.eqRefl _)) (.eqRefl _))
-    dsimp only [unit] at w1 w2 eqR ⊢
-    refine le_congr (.eqRefl _) eqR ?_
-    ipra_le! with [mul_le_mul_left (num 65*Cb*N) (AnalyticNumberTheory.PhiLower.le_mul_mono w1 w2)]
+  have hP : Γ ⊢[PRAAx] le one (N*unit (r'+r')) := by ipra_metric_pos
+  have hD : Γ ⊢[PRAAx] le one ((N*unit (r'+r'))*num 64) := by ipra_metric_pos
+  ipra_radius_mono (bounded_product _ _ _ _ _ _ hD (le_refl one)
+    (bounded_product_one_left hD
+      (log_weight_bound l N (binaryLength N) (binary_length_correct (Γ := Γ) N).andE₁)
+      (weighted_phase_of_weight (N*unit (r'+r')) K p N a b u v den hp hN hP
+        (fraction_weight (r'+r') K a b N hb ha hJN) hd))
+    hY)
+  have w1 := le_trans width (mul_le_mul_left _ (RationalClosure.succ_le_two_pow r'))
+  have w2 := unit_monotone order
+  dsimp only [unit] at w1 w2 ⊢
+  ipra_rw [pw_add two r' r']
+  ipra_le! with [mul_le_mul_left (num 65*Cb*N) (AnalyticNumberTheory.PhiLower.le_mul_mono w1 w2)]
 
 /-- One term of the residue sum, at any dyadic level. -/
 theorem row_point (q d c l K p a b u v den i r : PTm n)
@@ -108,19 +99,20 @@ theorem row_point (q d c l K p a b u v den i r : PTm n)
     (hd : Γ ⊢[PRAAx] le one den) (hN : Γ ⊢[PRAAx] le (cutoff (stride one b) r) (succ i)) :
     Γ ⊢[PRAAx] bounded (inst2 (residueBody weightBody) i (parameters q d c (weightData l K p a b u v den)))
       (residueCap q b) (succ i*unit r) := by
-  have read : Γ ⊢[PRAAx] inst2 (residueBody weightBody) i (parameters q d c (weightData l K p a b u v den)) ≐
-      qmul (entryWeight l K p a b u v den (succ i)) (residueValue q d (succ i)) :=
-    (residue_at weightBody q d c (weightData l K p a b u v den) i).eqTrans
-      (qmul_congr (weight_at l K p a b u v den i) (.eqRefl _))
-  refine bound_congr read.eqSymm (.eqRefl _) (.eqRefl _) ?_
   have hY := residue_value_bound (Γ := Γ) q d (succ i)
-  have hS : Γ ⊢[PRAAx] le one (stride one b) := positive_product _ _ Common.one_le_two hb
+  have hS : Γ ⊢[PRAAx] le one (stride one b) := by ipra_pos [hb] using [stride]
   have cover := bit_length_bound (succ i) (stride one b) (Common.one_le_succ i) hS
-  refine .orE (le_total (quo (pred (binaryLength (succ i))) (stride one b)) r) ?_ ?_
-  · exact entry_at_level _ _ l K p a b u v den (succ i) r r hY.wk hb.wk ha.wk hp.wk hd.wk (le_refl _) hN.wk
-      (le_trans cover.andE₂.wk (mul_le_mul_left _ (Order.succ_le_succ Prf.hyp0)))
-  · exact entry_at_level _ _ l K p a b u v den (succ i) r _ hY.wk hb.wk ha.wk hp.wk hd.wk Prf.hyp0
-      cover.andE₁.wk cover.andE₂.wk
+  have main : Γ ⊢[PRAAx] bounded (qmul (entryWeight l K p a b u v den (succ i)) (residueValue q d (succ i)))
+      (residueCap q b) (succ i*unit r) := by
+    ipra_rcases le_total (quo (pred (binaryLength (succ i))) (stride one b)) r as hle | hge
+        with [hb, ha, hp, hd, hN, hY, cover]
+    · exact entry_at_level _ _ l K p a b u v den (succ i) r r hY hb ha hp hd (le_refl _) hN
+        (le_trans cover.andE₂ (mul_le_mul_left _ (Order.succ_le_succ hle)))
+    · exact entry_at_level _ _ l K p a b u v den (succ i) r _ hY hb ha hp hd hge
+        cover.andE₁ cover.andE₂
+  ipra_bound_congr main with
+    [(residue_at weightBody q d c (weightData l K p a b u v den) i).eqTrans
+      (GaussianRationalSyntheticDivision.qmul_congr (weight_at l K p a b u v den i) (.eqRefl _))]
 
 /-- **Dyadic rows.** The residue body decays at rate `2b` with constant `residueCap q b`. -/
 theorem residue_rows (q d c l K p a b u v den : PTm n)
@@ -144,7 +136,7 @@ theorem residue_tail (q d c l K p a b u v den M N t : PTm n)
     Γ ⊢[PRAAx] distanceBounded (sum (residueBody weightBody) M (parameters q d c (weightData l K p a b u v den)))
       (sum (residueBody weightBody) N (parameters q d c (weightData l K p a b u v den)))
       (num 4*(residueCap q b*stride one b)) (unit t) :=
-  after_cutoff_linear _ _ _ _ M N t (positive_product _ _ Common.one_le_two hb)
+  after_cutoff_linear _ _ _ _ M N t (by ipra_pos [hb] using [stride])
     (residue_rows q d c l K p a b u v den hb ha hp hd) hM hN
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.MellinTwistTail
