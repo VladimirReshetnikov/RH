@@ -1,6 +1,8 @@
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRationalFullRowInverse
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianValueRows
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarDeterminant
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.RewriteTactics
 
 /-!
 # Coefficient marking of the terminal filling matrix
@@ -30,8 +32,7 @@ open LeanProofs.IPRA.Analysis.GaussianScalarDeterminant (scalarDet subst_scalarD
 open LeanProofs.IPRA.Analysis.GaussianRationalFiniteProduct (qprod subst_qprod)
 open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (scalarDot subst_scalarData scalar_body_at)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticCoefficientValues (qmul_recode_left)
-open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qmul_congr)
-open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode subst_recode recode_congr recode_eq)
+open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode subst_recode recode_eq)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (delta_canonical)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 
@@ -51,11 +52,10 @@ ipra_subst identityMinorTable [subst_table,subst_pairT]
 theorem identity_minor_lookup (P Q h i j : PTm n) (hi : Γ ⊢[PRAAx] lt i h)
     (hj : Γ ⊢[PRAAx] lt j h) :
     Γ ⊢[PRAAx] cell (identityMinorTable P Q h) i j ≐ delta (entry P i) (entry Q j) := by
-  refine (table_lookup identityMinorBody h h (pairT P Q) i j hi hj).eqTrans ?_
-  simp only [identityMinorBody,subst_delta,subst_entry,subst_fstT,subst_sndT,Syn.subst_var,
-    Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two]
+  ipra_rw [table_lookup identityMinorBody h h (pairT P Q) i j hi hj]
   ipra_congr (delta (entry (var 0) (var 1)) (entry (var 2) (var 3)) : PTm 4)
-    with [fst_pair P Q,.eqRefl i,snd_pair P Q,.eqRefl j]
+    with [fst_pair P Q, .eqRefl i, snd_pair P Q, .eqRefl j]
+    using [identityMinorBody, subst_delta, subst_entry]
 
 /-- The actual identity minor selected by the two ordered row lists.
 A column in a chosen marking may use an arbitrary row order. -/
@@ -79,11 +79,10 @@ ipra_subst identityFilling [subst_qprod,subst_pairT]
 theorem identity_filling_body_at (P Q H k : PTm n) :
     Γ ⊢[PRAAx] inst2 identityFillingBody k (pairT P (pairT Q H)) ≐
       identityMinor (entry P k) (entry Q k) (entry H k) := by
-  simp only [identityFillingBody,inst2,subst_identityMinor,subst_entry,subst_fstT,subst_sndT,Syn.subst_var,
-    Matrix.cons_val_zero,Matrix.cons_val_one]
   have tail := snd_pair (Γ := Γ) P (pairT Q H)
   ipra_congr (identityMinor (entry (var 0) (var 3)) (entry (var 1) (var 3)) (entry (var 2) (var 3)) : PTm 4)
-    with [fst_pair P (pairT Q H),tail.fstE,tail.sndE,.eqRefl k]
+    with [fst_pair P (pairT Q H), tail.fstE, tail.sndE, .eqRefl k]
+    using [identityFillingBody, inst2, subst_identityMinor, subst_entry]
 
 private def splittingBody : PTm 3 :=
   identityFilling
@@ -102,17 +101,12 @@ theorem splitting_at (P Q H d N b i j : PTm n) (hi : Γ ⊢[PRAAx] lt i N)
     (hj : Γ ⊢[PRAAx] lt j b) :
     Γ ⊢[PRAAx] cell (splitting P Q H d N b) i j ≐
       identityFilling (entry P i) (entry Q j) H d := by
-  refine (table_lookup splittingBody N b (pairT P (pairT Q (pairT H d))) i j hi hj).eqTrans ?_
-  simp only [splittingBody,subst_identityFilling,subst_entry,subst_fstT,subst_sndT,Syn.subst_var,
-    Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two]
-  have left := fst_pair (Γ := Γ) P (pairT Q (pairT H d))
+  ipra_rw [table_lookup splittingBody N b (pairT P (pairT Q (pairT H d))) i j hi hj]
   have tail := snd_pair (Γ := Γ) P (pairT Q (pairT H d))
-  have right := (congrFst tail).eqTrans (fst_pair Q (pairT H d))
-  have shape := (congrSnd tail).eqTrans (snd_pair Q (pairT H d))
-  have heights := (congrFst shape).eqTrans (fst_pair H d)
-  have count := (congrSnd shape).eqTrans (snd_pair H d)
+  have shape := tail.sndE
   ipra_congr (identityFilling (entry (var 0) (var 1)) (entry (var 2) (var 3)) (var 4) (var 5) : PTm 6)
-    with [left, .eqRefl i, right, .eqRefl j, heights, count]
+    with [fst_pair P (pairT Q (pairT H d)), .eqRefl i, tail.fstE, .eqRefl j, shape.fstE, shape.sndE]
+    using [splittingBody, subst_identityFilling, subst_entry]
 
 /-- Coefficient readout of all increasing filling polynomials in the selected basis. -/
 def fillingCoordinates (M B b N L : PTm n) : PTm n := rightMap M (inverse B N L) b L N
@@ -133,28 +127,18 @@ ipra_subst coefficientAgreement [Syn.subst_shift,Syn.shift_subst,subst_equalRow]
 theorem agreement_at (A B N L i j : PTm n) (h : Γ ⊢[PRAAx] coefficientAgreement A B N L)
     (hi : Γ ⊢[PRAAx] lt i N) (hj : Γ ⊢[PRAAx] lt j L) :
     Γ ⊢[PRAAx] recode (cell A i j) ≐ recode (cell B i j) := by
-  have hr : Γ ⊢[PRAAx] lt i N ⟶ equalRow A B L i := by
-    simpa only [coefficientAgreement,Fm.subst_imp,subst_lt,subst_equalRow,Syn.subst_var,
-      Syn.inst_zero,Syn.subst_inst_shift] using h.allE i
-  have hc : Γ ⊢[PRAAx] lt j L ⟶ recode (cell A i j) ≐ recode (cell B i j) := by
-    simpa only [equalRow,Fm.subst_imp,Fm.subst_eq,subst_lt,subst_recode,subst_cell,Syn.subst_var,
-      Syn.inst_zero,Syn.subst_inst_shift] using (Prf.impE hr hi).allE j
-  exact .impE hc hj
+  have hr : Γ ⊢[PRAAx] equalRow A B L i := by
+    ipra_elim h at i with [hi] using [coefficientAgreement]
+  ipra_elim hr at j with [hj] using [equalRow]
 
 theorem dot_agreement (A B U N L i j : PTm n) (h : Γ ⊢[PRAAx] coefficientAgreement A B N L)
     (hi : Γ ⊢[PRAAx] lt i N) :
     Γ ⊢[PRAAx] scalarDot A U L i j ≐ scalarDot B U L i j := by
   unfold scalarDot
   refine LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
-  ipra_enter [hin] with [hs := h] using [subst_coefficientAgreement]
-  let Δ := lt (var 0) (Syn.shift L) :: Γ.map Fm.shift
-  have e := agreement_at (Γ := Δ) (Syn.shift A) (Syn.shift B) (Syn.shift N) (Syn.shift L) (Syn.shift i)
-    (var 0) hs (Order.shift_lt hi).wk Prf.hyp0
-  have a := scalar_body_at (Γ := Δ) (Syn.shift A) (Syn.shift U) (Syn.shift i) (Syn.shift j) (var 0)
-  have b := scalar_body_at (Γ := Δ) (Syn.shift B) (Syn.shift U) (Syn.shift i) (Syn.shift j) (var 0)
-  simpa only [Δ,Syn.shift,subst_scalarData] using a.eqTrans
-    ((qmul_recode_left _ _).eqSymm.eqTrans
-      ((qmul_congr e (.eqRefl _)).eqTrans ((qmul_recode_left _ _).eqTrans b.eqSymm)))
+  ipra_enter [hin] with [hs := h, hi] using [subst_coefficientAgreement, subst_scalarData]
+  ipra_rw [scalar_body_at, scalar_body_at, ← qmul_recode_left,
+    agreement_at _ _ _ _ _ _ hs hi hin, qmul_recode_left]
 
 /-- A table that expands every filling polynomial into the basis has the same
 entries as the computed filling coordinates. -/
@@ -165,11 +149,12 @@ theorem coordinate_readback (F M B b N L i j : PTm n)
     Γ ⊢[PRAAx] cell (fillingCoordinates M B b N L) i j ≐ recode (cell F i j) := by
   let U := inverse B N L
   let Y := rightMap F B b N L
-  have product := (right_map_cell M U b L N i j hi hj).eqTrans
+  dsimp only [fillingCoordinates]
+  exact (right_map_cell M U b L N i j hi hj).eqTrans
     ((dot_agreement Y M U b L i j h hi).eqSymm.eqTrans
-      (right_map_cell Y U b L N i j hi hj).eqSymm)
-  exact product.eqTrans (LeanProofs.IPRA.Analysis.GaussianRationalFullRowInverse.multiply_inverse_right_at
-    F B b N L i j hRank hi hj)
+      ((right_map_cell Y U b L N i j hi hj).eqSymm.eqTrans
+        (LeanProofs.IPRA.Analysis.GaussianRationalFullRowInverse.multiply_inverse_right_at
+          F B b N L i j hRank hi hj)))
 
 /-- The reverse coefficient expansion makes the displayed action a left inverse.
 The basis rank is computed from its original coefficient table. -/
@@ -178,36 +163,15 @@ theorem coefficient_split (S M B b N L : PTm n)
     (h : Γ ⊢[PRAAx] coefficientAgreement (rightMap S M N b L) B N L) :
     Γ ⊢[PRAAx] identityCells (rightMap S (fillingCoordinates M B b N L) N b N) N := by
   unfold identityCells identityRow
-  refine .allI (.impI (.allI (.impI ?_)))
-  let S' := Syn.shift (Syn.shift S)
-  let M' := Syn.shift (Syn.shift M)
-  let B' := Syn.shift (Syn.shift B)
-  let b' := Syn.shift (Syn.shift b)
-  let N' := Syn.shift (Syn.shift N)
-  let L' := Syn.shift (Syn.shift L)
-  let Δ := lt (var 0) N' :: (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift).map Fm.shift
-  let i : PTm (n + 1 + 1) := var (Fin.succ 0)
-  let j : PTm (n + 1 + 1) := var 0
-  have hi : Δ ⊢[PRAAx] lt i N' :=
-    (Order.shift_lt (Prf.hyp0 : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
-       lt (var 0) (Syn.shift N))).wk
-  have hj : Δ ⊢[PRAAx] lt j N' := Prf.hyp0
-  have hr : Δ ⊢[PRAAx] rank (transpose B' N' L') L' N' ≐ N' := by
-    simpa only [Δ,B',N',L',Fm.shift,Fm.subst_eq,Syn.shift,
-      LeanProofs.IPRA.Analysis.GaussianRationalRowIndependence.subst_transpose,
-      LeanProofs.IPRA.Analysis.GaussianRationalRankNullityCriterion.subst_rank] using hRank.shift.wk.shift.wk
-  have hc : Δ ⊢[PRAAx] coefficientAgreement (rightMap S' M' N' b' L') B' N' L' := by
-    simpa only [Δ,S',M',B',b',N',L',Fm.shift,Syn.shift,subst_coefficientAgreement,subst_rightMap]
-      using h.shift.wk.shift.wk
-  let Y := rightMap S' M' N' b' L'
-  let U := inverse B' N' L'
-  have e := (right_map_assoc_at S' M' U N' b' L' N' i j hi hj).eqSymm.eqTrans
-    ((right_map_cell Y U N' L' N' i j hi hj).eqTrans
-      ((dot_agreement Y B' U N' L' i j hc hi).eqTrans
-        ((right_map_cell B' U N' L' N' i j hi hj).eqSymm.eqTrans (inverse_cell B' N' L' i j hr hi hj))))
-  simpa only [Δ,S',M',B',b',N',L',Y,U,i,j,Syn.shift,subst_recode,subst_cell,subst_rightMap,
-    subst_fillingCoordinates,fillingCoordinates,subst_inverse,subst_delta,Syn.subst_var,subst_lt] using
-    (recode_congr e).eqTrans (recode_eq _ (delta_canonical i j))
+  ipra_enter [hi, hj] with [hRank, h] using
+    [LeanProofs.IPRA.Analysis.GaussianRationalRowIndependence.subst_transpose,
+     LeanProofs.IPRA.Analysis.GaussianRationalRankNullityCriterion.subst_rank,
+     subst_coefficientAgreement, subst_rightMap, subst_recode, subst_cell,
+     subst_fillingCoordinates, fillingCoordinates, subst_inverse, subst_delta]
+  ipra_rw [← right_map_assoc_at _ _ _ _ _ _ _ _ _ hi hj,
+    right_map_cell _ _ _ _ _ _ _ hi hj, dot_agreement _ _ _ _ _ _ _ h hi,
+    ← right_map_cell _ _ _ _ _ _ _ hi hj, inverse_cell _ _ _ _ _ hRank hi hj,
+    recode_eq _ (delta_canonical _ _)]
 
 theorem coordinate_readback_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 8
     (rank (transpose (var 2) (var 4) (var 5)) (var 5) (var 4) ≐ var 4 ⟶

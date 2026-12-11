@@ -1,5 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Certificates.CountedDiskRationalBlaschke
 import IPRADerivations.Analysis.Polynomials.Translation.GaussianInverseBinomialRows
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 
 /-! # Strict Mercator radii of the literal counted-disk factors -/
 
@@ -10,18 +12,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskMercatorFactor
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qmul qadd canonical qmul_canonical represents positive_product)
+open GaussianRationalHorner (qmul qadd canonical represents positive_product)
 open GaussianRationalMetric (bounded bounded_iff qsub qnegative qnegative_represents)
 open GaussianRationalReciprocal
-  (qone reciprocal reciprocal_represents reciprocal_identity inverseNumerator bounded_product bounded_negative bound_congr)
+  (qone reciprocal reciprocal_represents inverseNumerator bounded_product bounded_negative bound_congr)
 open GaussianRationalL1 (rawGaussian rawDen raw_represents raw_den_positive)
-open GaussianRationalSyntheticDivision (qmul_congr qadd_congr qsub_congr)
 open GaussianRationalConjugation (point point_bound)
-open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianReciprocalHorner (qmul_associative qmul_one_right)
 open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_numerator_norm radius_bounded radius_represents)
 open ComplexLogarithmRemainder (normSq normSq_scale normSq_mul normSq_neg mul)
-open GaussianInverseBinomialRows (negative_product)
 open CountedDiskRationalBlaschke (denominator)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -44,21 +42,14 @@ theorem radius_of_strict (q g E : PTm n) (hE : Γ ⊢[PRAAx] le one E)
   have readN : Γ ⊢[PRAAx] N ≐ two*succ t := congrMul (.eqRefl two) hE'
   have readR : Γ ⊢[PRAAx] succ R ≐ two*succ t := by
     dsimp only [R, unitNumerator, t]
-    apply deriveNat
-    ipra_simps
-    ring
+    ipra_ring
   have ltRN : Γ ⊢[PRAAx] lt R N := le_congr (.eqRefl _) (readR.eqTrans readN.eqSymm) (le_refl (succ R))
   have small : Γ ⊢[PRAAx] le (normSq g) t := Order.le_of_lt_succ (lt_congr (.eqRefl _) hE' h)
   have exactPad : Γ ⊢[PRAAx] (N*N)*t+(E*E) ≐ (R*R)*(E*E) := by
-    have left := natEq readN
-    have sq := natEq hE'
-    apply deriveNat
-    change 𝔞(N*N*t+(E*E)) = 𝔞((two*t+one)*(two*t+one)*(E*E))
-    ipra_simps
-    rw [left,sq]
-    ring
-  have room : Γ ⊢[PRAAx] le ((N*N)*t) ((R*R)*(E*E)) :=
-    le_congr (.eqRefl _) exactPad (le_add_right _ _)
+    dsimp only [N, R, unitDenominator, unitNumerator, t]
+    ipra_rw [hE', pred_succ]
+    ipra_ring
+  have room : Γ ⊢[PRAAx] le ((N*N)*t) ((R*R)*(E*E)) := by ipra_le! with [exactPad]
   exact .andI hN (.andI ltRN
     ((bounded_iff q g E R N hE hN rep).iffMpr (le_trans (mul_le_mul_left (N*N) small) room)))
 
@@ -86,11 +77,8 @@ theorem selected_radius (a : PTm n) (ha : Γ ⊢[PRAAx] bounded a (num 14) (num 
     (bounded_negative _ _ _ (positive_product _ _ p p) b)
 
 theorem selected_affine (a ξ : PTm n) :
-    Γ ⊢[PRAAx] qadd qone (qmul (selectedSlope a) ξ) ≐ denominator a (chartPoint ξ) :=
-  qadd_congr (.eqRefl _)
-    ((negative_product (qmul (point a) circleRadius) ξ).eqSymm.eqTrans (by
-      unfold chartPoint
-      ipra_congr (qnegative (var 0) : PTm 1) with [qmul_associative (point a) circleRadius ξ]))
+    Γ ⊢[PRAAx] qadd qone (qmul (selectedSlope a) ξ) ≐ denominator a (chartPoint ξ) := by
+  ipra_gauss_eq using [selectedSlope, chartPoint, denominator]
 
 /-- The complement of the original weak inside-circle test supplies the strict outside radius. -/
 theorem outside_of_not_inside (a : PTm n) (ha : Γ ⊢[PRAAx] neg (bounded a (num 14) (num 15))) :
@@ -100,10 +88,9 @@ theorem outside_of_not_inside (a : PTm n) (ha : Γ ⊢[PRAAx] neg (bounded a (nu
   have read : Γ ⊢[PRAAx] Fm.iff (bounded a (num 14) (num 15))
       (le ((num 15*num 15)*G) ((num 14*num 14)*(E*E))) :=
     bounded_iff _ _ _ _ _ (raw_den_positive a) radius_positive (raw_represents a)
-  refine .orE (lt_or_le (num 196*(E*E)) (num 225*G)) Prf.hyp0 ?_
-  have hi : (le (num 225*G) (num 196*(E*E)) :: Γ) ⊢[PRAAx] bounded a (num 14) (num 15) :=
-    read.wk.iffMpr (le_congr (by ipra_ring) (by ipra_ring) Prf.hyp0)
-  exact .botE _ (.impE ha.wk hi)
+  ipra_rcases lt_or_le (num 196*(E*E)) (num 225*G) as hlt | hle with [ha, read]
+  · exact hlt
+  · exact .botE _ (.impE ha (read.iffMpr (by ipra_le! with [hle])))
 
 private theorem outside_nonzero (a : PTm n) (h : Γ ⊢[PRAAx] outsideCut a) :
     Γ ⊢[PRAAx] le one (normSq (rawGaussian a)) := by
@@ -130,21 +117,15 @@ theorem outside_radius (a : PTm n) (h : Γ ⊢[PRAAx] outsideCut a) :
   have rep : Γ ⊢[PRAAx] represents (outsideSlope a) g D :=
     qnegative_represents _ _ _ (GaussianRationalHorner.qmul_represents _ _ _ _ _ _ radius_positive hG
       (radius_represents _ _ radius_positive) (reciprocal_represents a hG))
-  have aNorm : Γ ⊢[PRAAx] normSq (radiusNumerator (num 14)) ≐ num 196 :=
-    (radius_numerator_norm (num 14)).eqTrans (by ipra_ring)
-  have invNorm : Γ ⊢[PRAAx] normSq (inverseNumerator a) ≐ (E*E)*G :=
-    (normSq_scale _ _).eqTrans (congrMul (.eqRefl _) (GaussianRationalReciprocal.norm_conjugate A))
-  have gn : Γ ⊢[PRAAx] normSq g ≐ (num 196*(E*E))*G :=
-    (normSq_neg _).eqTrans ((normSq_mul _ _).eqTrans
-      ((congrMul aNorm invNorm).eqTrans (by ipra_ring)))
-  have cut : Γ ⊢[PRAAx] lt (num 196*(E*E)) (num 225*G) := h
-  have scaledCut : Γ ⊢[PRAAx] lt ((num 196*(E*E))*G) ((num 225*G)*G) :=
-    Order.mul_lt_mul_right hG cut
-  have right : Γ ⊢[PRAAx] (num 225*G)*G ≐ D*D := by
+  have gn : Γ ⊢[PRAAx] normSq g ≐ (num 196*(E*E))*G := by
+    dsimp only [g, inverseNumerator, E, G, A]
+    refine (normSq_neg _).eqTrans ((normSq_mul _ _).eqTrans ?_)
+    exact (congrMul (radius_numerator_norm _)
+      ((normSq_scale _ _).eqTrans (congrMul (.eqRefl _) (GaussianRationalReciprocal.norm_conjugate _)))).eqTrans
+      (by ipra_ring)
+  have gap : Γ ⊢[PRAAx] lt (normSq g) (D*D) := by
     dsimp only [D, outerDenominator, G, A]
-    ipra_ring
-  have gap : Γ ⊢[PRAAx] lt (normSq g) (D*D) :=
-    lt_congr gn.eqSymm right scaledCut
+    exact lt_congr gn.eqSymm (by ipra_ring) (Order.mul_lt_mul_right hG h)
   exact radius_of_strict (outsideSlope a) g D hD rep gap
 
 /-- At a larger common denominator the same factor is bounded by
@@ -154,13 +135,8 @@ theorem common_radius (q R N D : PTm n)
     (hRN : Γ ⊢[PRAAx] lt R N) (hq : Γ ⊢[PRAAx] bounded q R N) :
     Γ ⊢[PRAAx] bounded q (pred D) D := by
   have hD := le_trans hN hND
-  have afterAdding := le_trans (add_le_add_left (R*D) hND)
-    (le_congr (succ_mul _ _) (.eqRefl _) (mul_le_mul_right D hRN))
-  have normal : Γ ⊢[PRAAx] N*D ≐ pred D*N+N := by
-    have pos : Γ ⊢[PRAAx] D ≐ succ (pred D) := Common.pos_of_one_le hD
-    exact (congrMul (.eqRefl _) pos).eqTrans (by ipra_ring)
-  have beforeAdding : Γ ⊢[PRAAx] le (R*D) (pred D*N) :=
-    le_of_add_le_add_right (le_congr (.eqRefl _) normal afterAdding)
+  have beforeAdding : Γ ⊢[PRAAx] le (R*D) (pred D*N) := by
+    ipra_le! with [hND, mul_le_mul_right D hRN, Common.pos_of_one_le hD]
   exact GaussianCoefficientNameBounds.bounded_radius_mono q R N (pred D) D
     hN hD beforeAdding hq
 
@@ -170,26 +146,8 @@ theorem outside_affine (a ξ : PTm n) (ha : Γ ⊢[PRAAx] canonical a)
     (h : Γ ⊢[PRAAx] outsideCut a) :
     Γ ⊢[PRAAx] qmul (qnegative a) (qadd qone (qmul (outsideSlope a) ξ)) ≐
       qsub (chartPoint ξ) a := by
-  let z := chartPoint ξ
-  let t := qmul (reciprocal a) z
-  have inner : Γ ⊢[PRAAx] qmul (outsideSlope a) ξ ≐ qnegative t := by
-    refine (negative_product (qmul circleRadius (reciprocal a)) ξ).eqSymm.eqTrans ?_
-    have turn : Γ ⊢[PRAAx] qmul (qmul circleRadius (reciprocal a)) ξ ≐ t :=
-      (qmul_congr (qmul_commutative circleRadius (reciprocal a)) (.eqRefl ξ)).eqTrans
-        (qmul_associative (reciprocal a) circleRadius ξ)
-    ipra_congr (qnegative (var 0) : PTm 1) with [turn]
-  have cancel : Γ ⊢[PRAAx] qmul a t ≐ z :=
-    (qmul_associative a (reciprocal a) z).eqSymm.eqTrans
-      ((qmul_congr (reciprocal_identity a (outside_nonzero a h)) (.eqRefl z)).eqTrans
-        ((qmul_commutative qone z).eqTrans
-          (qmul_one_right z (qmul_canonical circleRadius ξ))))
-  have differ : Γ ⊢[PRAAx] qmul a (qsub qone t) ≐ qsub a z :=
-    (GaussianRationalRoundedPower.multiplication_difference a qone t).eqSymm.eqTrans
-      (qsub_congr (qmul_one_right a ha) cancel)
-  have reflect : Γ ⊢[PRAAx] qnegative (qmul a (qsub qone t)) ≐ qnegative (qsub a z) := by
-    ipra_congr (qnegative (var 0) : PTm 1) with [differ]
-  exact (qmul_congr (.eqRefl _) (qadd_congr (.eqRefl _) inner)).eqTrans
-    ((negative_product a (qsub qone t)).eqSymm.eqTrans
-      (reflect.eqTrans (GaussianRationalDistanceOrder.reversed_difference a z)))
+  let _ := ha
+  have hpos : Γ ⊢[PRAAx] le one (GaussianRationalReciprocal.normNumerator a) := outside_nonzero a h
+  ipra_gauss_eq with [hpos] using [outsideSlope, chartPoint]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskMercatorFactor

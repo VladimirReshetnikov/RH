@@ -1,4 +1,6 @@
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRationalLowerBounds
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! # Cleared Poisson bounds on the counted disk -/
 
@@ -35,18 +37,9 @@ theorem denominator_lower (u v E : PTm n)
     (hu : Γ ⊢[PRAAx] normSq u ≐ num 196*(E*E))
     (hv : Γ ⊢[PRAAx] le (normSq v) (num 144*(E*E))) :
     Γ ⊢[PRAAx] le (num 4*(E*E)) (normSq (sub u v)) := by
-  let D := normSq (sub u v)
-  let U := normSq u
-  let V := normSq v
-  let t := normSq (sub (scale (num 7) v) (scale (num 6) u))
-  have base : Γ ⊢[PRAAx] le (num 42*(num 4*(E*E))+num 7*V) (num 6*U) :=
-    le_congr (.eqRefl _)
-      ((show Γ ⊢[PRAAx] num 42*(num 4*(E*E))+num 7*(num 144*(E*E)) ≐ num 6*(num 196*(E*E))
-          by ipra_ring).eqTrans (congrMul (.eqRefl _) hu.eqSymm))
-      (Common.add_le_add (le_refl _) (mul_le_mul_left (num 7) hv))
-  have compare : Γ ⊢[PRAAx] le (num 42*(num 4*(E*E))+num 7*V) (num 42*D+num 7*V) :=
-    le_trans base
-      (le_congr (.eqRefl _) (squared_identity u v).eqSymm (le_add_right (num 6*U) t))
+  have compare : Γ ⊢[PRAAx] le (num 42*(num 4*(E*E))+num 7*normSq v)
+      (num 42*normSq (sub u v)+num 7*normSq v) := by
+    ipra_le! with [hu, hv, squared_identity u v]
   exact RationalValueBounds.positive_cancel (Common.one_le_succ (num 41))
     (le_of_add_le_add_right compare)
 
@@ -56,21 +49,9 @@ theorem numerator_le_thirteen (u v E : PTm n)
     (hu : Γ ⊢[PRAAx] normSq u ≐ num 196*(E*E))
     (hv : Γ ⊢[PRAAx] le (normSq v) (num 144*(E*E))) :
     Γ ⊢[PRAAx] le (normSq u) (normSq v+num 13*normSq (sub u v)) := by
-  let D := normSq (sub u v)
-  let U := normSq u
-  let V := normSq v
-  let t := normSq (sub (scale (num 7) v) (scale (num 6) u))
-  have base : Γ ⊢[PRAAx] le (num 42*U+num 49*V) (num 78*U) := by
-    have read : Γ ⊢[PRAAx] num 42*U+num 49*(num 144*(E*E)) ≐ num 78*U :=
-      (congrAdd (congrMul (.eqRefl _) hu) (.eqRefl _)).eqTrans
-        ((show Γ ⊢[PRAAx] num 42*(num 196*(E*E))+num 49*(num 144*(E*E)) ≐ num 78*(num 196*(E*E))
-            by ipra_ring).eqTrans (congrMul (.eqRefl _) hu.eqSymm))
-    exact le_congr (.eqRefl _) read (Common.add_le_add (le_refl _) (mul_le_mul_left (num 49) hv))
-  have read : Γ ⊢[PRAAx] num 42*(V+num 13*D)+num 49*V ≐ num 78*U+num 13*t :=
-    (show Γ ⊢[PRAAx] num 42*(V+num 13*D)+num 49*V ≐ num 13*(num 42*D+num 7*V)
-      by ipra_ring).eqTrans ((congrMul (.eqRefl _) (squared_identity u v)).eqTrans (by ipra_ring))
-  have compare : Γ ⊢[PRAAx] le (num 42*U+num 49*V) (num 42*(V+num 13*D)+num 49*V) :=
-    le_trans base (le_congr (.eqRefl _) read.eqSymm (le_add_right (num 78*U) (num 13*t)))
+  have compare : Γ ⊢[PRAAx] le (num 42*normSq u+num 49*normSq v)
+      (num 42*(normSq v+num 13*normSq (sub u v))+num 49*normSq v) := by
+    ipra_le! with [hu, hv, squared_identity u v]
   exact RationalValueBounds.positive_cancel (Common.one_le_succ (num 41))
     (le_of_add_le_add_right compare)
 
@@ -132,14 +113,11 @@ theorem rational_kernel_bounds (u v : PTm n)
     (positive_product _ _ (Common.one_le_succ (num 3)) oneE) (denominator_lower U V E hU hV)
   have cap : Γ ⊢[PRAAx] le (normSq U) (normSq V+num 13*D) := numerator_le_thirteen U V E hU hV
   have hA : Γ ⊢[PRAAx] le A (num 13*D) := by
-    refine .orE (lt_or_le (normSq U) (normSq V)) ?_ ?_
-    · have zeroed : (lt (normSq U) (normSq V) :: Γ) ⊢[PRAAx] A ≐ zero :=
-        (le_of_lt Prf.hyp0 : (lt (normSq U) (normSq V) :: Γ) ⊢[PRAAx] le (normSq U) (normSq V))
-      exact le_congr zeroed.eqSymm (.eqRefl _) (zero_le _)
-    · let Δ := le (normSq V) (normSq U) :: Γ
-      have e : Δ ⊢[PRAAx] normSq U ≐ normSq V+A := eq_add_of_le Prf.hyp0
-      exact le_of_add_le_add_right
-        (le_congr (e.eqTrans (add_comm _ _)) (add_comm _ _) cap.wk)
+    ipra_rcases lt_or_le (normSq U) (normSq V) as hlt | hle with [cap]
+    · have h0 : (lt (normSq U) (normSq V) :: Γ) ⊢[PRAAx] A ≐ zero := le_of_lt hlt
+      exact le_congr h0.eqSymm (.eqRefl _) (zero_le _)
+    · dsimp only [A, kernelNumerator]
+      ipra_le! with [eq_add_of_le hle, cap]
   exact .andI hD (comparison_of_cleared _ _ A (num 13) D one hD (le_refl one)
     (fraction_represents _ _ hD) (fraction_represents _ _ (le_refl one))
     (le_congr (one_mul A).eqSymm (.eqRefl _) hA))

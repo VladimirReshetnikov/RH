@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.Zeta.NonrealEulerGaussianDiskFactor
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.Reciprocal.NonrealEulerCenterPayment
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianIntegerFractionPowers
+import IPRADerivations.Foundations.PowerTactics
 
 /-! The local inequality for the original rational Gaussian product. -/
 
@@ -14,7 +15,7 @@ open LeanProofs.IPRA.Analysis
 open ComplexLogarithmRemainder
   (mul normSq normSq_one normSq_mul normSq_scale congr_normSq scale oneCode re)
 open GaussianRationalHorner
-  (ofGaussian ofGaussian_represents qmul qmul_represents positive_product represents)
+  (ofGaussian ofGaussian_represents qmul_represents positive_product)
 open GaussianRationalMetric (bounded bounded_of_cleared)
 open GaussianIntegerFractionPowers (power_represents)
 open NonrealEulerGaussianDiskFactor (firstCode secondCode gaussian_disk_factor)
@@ -51,28 +52,16 @@ private theorem power_add_fixed (D : PTm n) (a b : ℕ) :
 
 private theorem principal_power_norm (V : PTm n) :
     Γ ⊢[PRAAx] normSq (ComplexLogarithmRemainder.power (scale V oneCode) (num 3)) ≐ pw V (num 6) := by
-  have norm : Γ ⊢[PRAAx] normSq (scale V oneCode) ≐ pw V two :=
-    (normSq_scale V oneCode).eqTrans ((congrMul (.eqRefl _) normSq_one).eqTrans
-      (((pw_succ V one).eqTrans (congrMul (pw_one V) (.eqRefl V))).eqTrans (by ipra_ring)).eqSymm)
-  exact (power_norm_numeral (scale V oneCode) 3).eqTrans
-    ((congrAp2 powF (.eqRefl _) norm).eqTrans
-      ((pw_pow V two (num 3)).eqTrans (congrAp2 powF (by ipra_ring) (.eqRefl V))))
+  have norm : Γ ⊢[PRAAx] normSq (scale V oneCode) ≐ pw V two := by
+    ipra_rw [normSq_scale V oneCode, normSq_one]
+    ipra_pow_eq
+  ipra_rw [power_norm_numeral (scale V oneCode) 3, norm]
+  ipra_pow_eq
 
 private theorem den_square (D L : PTm n) :
     let Q := pw D (num 3)*(pw (D*L) (num 4)*(D*(L*L)))
     Γ ⊢[PRAAx] Q*Q ≐ pw D (num 16)*pw L (num 12) := by
-  have mid := natEq (pw_mul_bases (Γ := Γ) D L (num 4))
-  have dx : Γ ⊢[PRAAx] pw D (num 8) ≐ (pw D (num 3)*pw D (num 4))*D :=
-    (pw_succ D (num 7)).eqTrans (congrMul (power_add_fixed D 3 4) (.eqRefl D))
-  have lx : Γ ⊢[PRAAx] pw L (num 6) ≐ (pw L (num 4)*L)*L :=
-    (pw_succ L (num 5)).eqTrans (congrMul (pw_succ L (num 4)) (.eqRefl L))
-  have d2 := natEq (power_add_fixed (Γ := Γ) D 8 8)
-  have l2 := natEq (power_add_fixed (Γ := Γ) L 6 6)
-  apply deriveNat
-  ipra_simps
-  rw [mid,d2,l2,natEq dx,natEq lx]
-  ipra_simps
-  ring
+  ipra_pow_eq
 
 /-- The actual normalized rational product of these three template
 factors has norm at most one. -/
@@ -102,23 +91,14 @@ theorem rational_factor_bound (T V U W a : PTm n)
   have repX := power_represents x D (num 3) hD
   have repY := power_represents y (D*L) (num 4) hY
   have repZ := ofGaussian_represents z denZ hdenZ
-  have repYZ := qmul_represents _ _ Y z denY denZ hdenY hdenZ repY repZ
-  have rep : Γ ⊢[PRAAx] represents
-      (eulerCombination (principal T V) (original T V L a) (square T V L a))
-      (mul X (mul Y z)) den :=
-    qmul_represents _ _ X (mul Y z) denX (denY*denZ) hdenX hYZ repX repYZ
-  have clear := gaussian_disk_factor T V U W a hCoord hNorm
+  have rep := qmul_represents _ _ X (mul Y z) denX (denY*denZ) hdenX hYZ repX
+    (qmul_represents _ _ Y z denY denZ hdenY hdenZ repY repZ)
   have numerator : Γ ⊢[PRAAx] normSq (mul X (mul Y z)) ≐ pw V (num 6)*pw (normSq y) (num 4)*normSq z := by
-    refine (normSq_mul X (mul Y z)).eqTrans ((congrMul (principal_power_norm V)
-      ((normSq_mul Y z).eqTrans (congrMul (power_norm_numeral y 4) (.eqRefl _)))).eqTrans ?_)
+    ipra_rw [normSq_mul X (mul Y z), normSq_mul Y z, principal_power_norm V, power_norm_numeral y 4]
     ipra_ring
-  have denominator : Γ ⊢[PRAAx] den*den ≐ pw D (num 16)*pw L (num 12) := den_square D L
-  have numeratorCleared : Γ ⊢[PRAAx] (one*one)*normSq (mul X (mul Y z)) ≐
-      pw V (num 6)*pw (normSq y) (num 4)*normSq z :=
-    (congrMul (one_mul one) (.eqRefl _)).eqTrans ((one_mul _).eqTrans numerator)
-  have denominatorCleared : Γ ⊢[PRAAx] (one*one)*(den*den) ≐ pw D (num 16)*pw L (num 12) :=
-    (congrMul (one_mul one) (.eqRefl _)).eqTrans ((one_mul _).eqTrans denominator)
-  exact bounded_of_cleared _ _ _ _ _ hden (le_refl one) rep
-    (le_congr numeratorCleared.eqSymm denominatorCleared.eqSymm clear)
+  refine bounded_of_cleared _ _ _ _ _ hden (le_refl one) rep ?_
+  exact le_congr ((congrMul (one_mul (one : PTm n)) numerator).eqTrans (one_mul _)).eqSymm
+    ((congrMul (one_mul (one : PTm n)) (den_square (Γ := Γ) D L)).eqTrans (one_mul _)).eqSymm
+    (gaussian_disk_factor T V U W a hCoord hNorm)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.NonrealEulerRationalFactor
