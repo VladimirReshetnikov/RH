@@ -2,6 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.RightLine.P
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.RetainedVaryingEulerLogTail
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.RootWeightRational
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.RootWeightExponent
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
 /-! Fixed-gap tails for the actual principal Euler and Dirichlet moment
 prefixes. They use the same dyadic shells as the retained moments. -/
@@ -14,11 +15,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalRightVaryingLogTail
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA (shiftBody inst2_shiftBody)
-open GaussianRationalHorner (qmul positive_product)
+open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalReciprocal (power bounded_product_one bounded_product_one_left bounded_product_one_right bound_congr)
 open GaussianRationalPowerDifference (bounded_power_integer)
-open GaussianCoefficientNameBounds (unit unit_positive subst_unit bounded_radius_mono bounded_radius_mono_one bounded_radius_mono_den)
+open GaussianCoefficientNameBounds (unit subst_unit bounded_radius_mono_one bounded_radius_mono_den)
 open GaussianRationalFiniteSum (sum)
 open GaussianDominantPairAlgebra (radius_bounded)
 open GaussianReciprocalHorner (qmul_associative)
@@ -50,8 +51,8 @@ theorem fraction_weight_at_gap (r K a b d N : PTm n)
     (hGap : Γ ⊢[PRAAx] le (succ d*b) (a*d))
     (hN : Γ ⊢[PRAAx] le (unit (r*d)) N) :
     Γ ⊢[PRAAx] le ((N*unit r)*rootWeight K a b N) (unit K) := by
-  have hbd : Γ ⊢[PRAAx] le one (b*d) := positive_product _ _ hb hd
-  have hn := le_trans (unit_positive _) hN
+  have hbd : Γ ⊢[PRAAx] le one (b*d) := by ipra_pos
+  have hn : Γ ⊢[PRAAx] le one N := by ipra_metric_pos with [hN]
   have actual : Γ ⊢[PRAAx] rootWeight K a b N ≐ rootWeight K (a*d) (b*d) N :=
     rw_equivalent_exponents K N hb hbd (by ipra_ring)
   have reference : Γ ⊢[PRAAx] rootWeight K (succ d) d N ≐ rootWeight K (succ d*b) (b*d) N :=
@@ -64,9 +65,8 @@ theorem fraction_weight_at_gap (r K a b d N : PTm n)
 horizontal rational step on the right. -/
 theorem gap_survives_right_step (a b d D : PTm n)
     (hGap : Γ ⊢[PRAAx] le (succ d*b) (a*d)) :
-    Γ ⊢[PRAAx] le (succ d*(b*D)) ((a*D+b)*d) :=
-  le_congr (by ipra_ring) (by ipra_ring)
-    (le_trans (mul_le_mul_right D hGap) (le_add_right ((a*d)*D) (b*d)))
+    Γ ⊢[PRAAx] le (succ d*(b*D)) ((a*D+b)*d) := by
+  ipra_le! with [mul_le_mul_right D hGap]
 
 private theorem actual_band (N d r : PTm n) (hd : Γ ⊢[PRAAx] le one d)
     (hN : Γ ⊢[PRAAx] le (unit (r*d)) N) :
@@ -101,29 +101,21 @@ theorem weighted_factor_bound_at_gap (z q K p N a b d u v den B k r : PTm n)
   let C := pw (stride k d) k
   have height : Γ ⊢[PRAAx] le (unit (J*d)) N :=
     le_congr (congrAp2 powF (by unfold J stride; ipra_ring) (.eqRefl _)) (.eqRefl _) hN
-  have hn := le_trans (unit_positive _) height
-  have denPos (i : PTm n) : Γ ⊢[PRAAx] le one (N*unit i) := positive_product _ _ hn (unit_positive i)
+  have hn : Γ ⊢[PRAAx] le one N := by ipra_metric_pos with [height]
   have hw := fraction_weight_at_gap J K a b d N hb hd hGap height
-  have weight : Γ ⊢[PRAAx] bounded (weight K a b N) one (N*unit J) :=
-    bounded_radius_mono _ _ _ _ _ (unit_positive K) (denPos J)
-      (le_congr (mul_comm _ _) (one_mul _).eqSymm hw) (weight_bound K a b N)
+  have weight : Γ ⊢[PRAAx] bounded (weight K a b N) one (N*unit J) := by
+    ipra_radius_mono weight_bound K a b N with [hw]
   have phase := ComplexPhaseMagnitude.sample_bound_three p N u v den (.andI hn hden)
   have mask : Γ ⊢[PRAAx] bounded (unitSample q N) one one :=
     bounded_radius_mono_one (Common.eqb_le_one _ _) (radius_bounded _ _ (le_refl one))
-  have raw : Γ ⊢[PRAAx] bounded (unitDirichletRow q K p N a b u v den) (num 3) (N*unit J) :=
-    bound_congr (.eqRefl _) ((one_mul _).eqTrans (one_mul _)) (.eqRefl _)
-      (bounded_product_one_left (denPos J) mask (bounded_product_one_right (denPos J) weight phase))
-  have small := bounded_product_one_left (denPos J) hz raw
+  have raw : Γ ⊢[PRAAx] bounded (unitDirichletRow q K p N a b u v den) (num 3) (N*unit J) := by
+    ipra_bound_congr (bounded_product_one_left (by ipra_metric_pos) mask
+      (bounded_product_one_right (by ipra_metric_pos) weight phase))
+  have small := bounded_product_one_left (by ipra_metric_pos) hz raw
   have exp : Γ ⊢[PRAAx] unit (r*k)*unit r ≐ unit J :=
     (pw_add two (r*k) r).eqSymm.eqTrans (congrAp2 powF (by unfold J; ipra_ring) (.eqRefl _))
-  have cross : Γ ⊢[PRAAx] le ((pw B k*num 3)*(N*unit r)) ((C*num 17)*(N*unit J)) := by
-    have pay := mul_le_mul_right (num 3*N*unit r) (log_power_budget B (stride k d) r k hB)
-    have h : Γ ⊢[PRAAx] le ((pw B k*num 3)*(N*unit r)) ((C*num 3)*(N*unit J)) :=
-      le_congr (by ipra_ring)
-        ((show Γ ⊢[PRAAx] (C*unit (r*k))*(num 3*N*unit r) ≐ (C*num 3*N)*(unit (r*k)*unit r) by ipra_ring).eqTrans
-          ((congrMul (.eqRefl _) exp).eqTrans (by ipra_ring))) pay
-    exact le_trans h (mul_le_mul_right _ (mul_le_mul_left _ (le_of_eq_add (d := num 14) (by ipra_ring))))
-  exact bounded_radius_mono _ _ _ _ _ (denPos J) (denPos r) cross small
+  ipra_radius_mono small with [mul_le_mul_right (num 3*N*unit r) (log_power_budget B (stride k d) r k hB),
+    congrMul (.eqRefl (C*num 3*N)) exp] using [C]
 
 theorem weighted_factor_bound (z q K p N a b u v den B k r : PTm n)
     (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢[PRAAx] lt b a) (hden : Γ ⊢[PRAAx] le one den)
@@ -146,9 +138,9 @@ theorem factors_at_shell_at_gap (q l K p a b g u v den N k j r : PTm n)
   let j₀ := r+stepsTo N one d r
   let B := d*succ j₀
   let L := logWeight l N
-  have hd : Γ ⊢[PRAAx] le one d := positive_product _ _ (Common.one_le_succ _) hg
-  have hB : Γ ⊢[PRAAx] le one B := positive_product _ _ hd (Common.one_le_succ j₀)
-  have hn := le_trans (unit_positive _) hN
+  have hd : Γ ⊢[PRAAx] le one d := by ipra_pos using [d, rate, stride]
+  have hB : Γ ⊢[PRAAx] le one B := by ipra_pos
+  have hn : Γ ⊢[PRAAx] le one N := by ipra_metric_pos with [hN]
   have band := actual_band N d r hd hN
   have powerBound : Γ ⊢[PRAAx] bounded P (pw B j) one :=
     bounded_power_integer _ B j (log_sample_bounded l N B hn band.andE₂)
@@ -157,10 +149,9 @@ theorem factors_at_shell_at_gap (q l K p a b g u v den N k j r : PTm n)
   have exp : Γ ⊢[PRAAx] le (pw B j*B) (pw B (succ k)) :=
     le_congr (pw_succ B j) (.eqRefl _) (pw_le_pw_exp hB (Order.succ_le_succ hj))
   have euler := bounded_radius_mono_one exp (bounded_product_one powerBound logBound)
-  have pay : Γ ⊢[PRAAx] le (N*unit r) (N*unit j₀) := mul_le_mul_left N (unit_monotone (le_add_right _ _))
   have read (z : PTm n) (hz : Γ ⊢[PRAAx] bounded z (pw B (succ k)) one) :
       Γ ⊢[PRAAx] bounded (qmul z A) (mass g k) (N*unit r) :=
-    bounded_radius_mono_den (positive_product _ _ hn (unit_positive r)) pay
+    bounded_radius_mono_den (by ipra_metric_pos) (mul_le_mul_left N (unit_monotone (le_add_right _ _)))
       (weighted_factor_bound_at_gap z q K p N a b g u v den B (succ k) j₀ hb hg hGap hden band.andE₁ (le_refl _) hz)
   exact .andI (read P dirichlet)
     (bound_congr (qmul_associative P L A) (.eqRefl _) (.eqRefl _) (read (qmul P L) euler))
@@ -229,7 +220,7 @@ theorem weighted_tail_at_gap (euler : Bool) (q l K p a b g u v den k j s M r : P
     let w := shiftBody (if euler then eulerOrderBody else dirichletOrderBody)
     Γ ⊢[PRAAx] distanceBounded (sum w M x) (sum w (cutoff (rate g k) r) x)
       (two*(mass g k*rate g k)) (unit r) :=
-  finite_tail_linear _ _ _ _ M r (positive_product _ _ (Common.one_le_succ _) hg) hm
+  finite_tail_linear _ _ _ _ M r (by ipra_pos using [rate, stride]) hm
     (dyadic_factor_rows_at_gap euler q l K p a b g u v den k j s hb hg hGap hden hj hs)
 
 theorem weighted_tail (euler : Bool) (q l K p a b u v den k j s M r : PTm n)
@@ -251,7 +242,7 @@ theorem rectangular_near_hyperbola (q l K p a b u v den k j s X E : PTm n)
     Γ ⊢[PRAAx] distanceBounded (rectangularProduct eulerOrderBody dirichletOrderBody X x)
       (hyperbolicProduct eulerOrderBody dirichletOrderBody X x) two E :=
   rectangular_at_hyperbola_at eulerOrderBody dirichletOrderBody X _ (rate b k) (mass b k) (mass b k) E
-    (positive_product _ _ (Common.one_le_succ _) hb)
+    (by ipra_pos using [rate, stride])
     (dyadic_factor_rows true q l K p a b u v den k j s hb ha hden hj hs)
     (dyadic_factor_rows false q l K p a b u v den k j s hb ha hden hj hs) hE hX
 

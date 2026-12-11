@@ -1,5 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderLocalQuotientTail
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderPhysicalGermScale
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
+import IPRADerivations.Core.LogicTactics
 
 /-! A single actual local jet at the physical center g/a³ serves all of
 the independently spaced points g/a³+j/S. -/
@@ -13,7 +15,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open GaussianRationalHorner (evaluate qadd qmul qzero canonical positive_product)
+open GaussianRationalHorner (evaluate qadd qmul qzero canonical)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalLowerBounds (lower lower_congr)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
@@ -22,7 +24,6 @@ open GaussianRationalTranslation (translated ascending_constant evaluate_congr)
 open GaussianRationalPolynomialDilation (dilated dilated_length dilated_lookup dilation_evaluation)
 open GaussianRationalCoefficientScaling (scaled scaled_length scaled_lookup evaluation_linearity qmul_add)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_congr radius_multiply)
-open GaussianCoefficientNameBounds (bounded_radius_mono bounded_radius_mono_den)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianEuclideanResidualRadius (coefficientBounds coefficient_at)
 open PrimeRemainderGermDerivative (coefficientCap numerator_coefficients denominator_coefficients)
@@ -33,7 +34,7 @@ open PrimeRemainderShiftedQuotientJet (shiftDenominator shifted_denominator_lowe
 open PrimeRemainderLocalQuotientTail (localTable local_table_length localThreshold localTailCap
   local_denominator_floor local_quotient_tail local_table_bounds)
 open PrimeRemainderComputedQuotientTail (tableCap)
-open GaussianRationalReciprocal (bound_congr bounded_power bounded_product_one powerF)
+open GaussianRationalReciprocal (bounded_power bounded_product_one powerF)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -136,23 +137,22 @@ private theorem paid_local_center (P Q dP dQ B a g M D : PTm n)
   let I := two*C
   let R := shiftDenominator A C
   let L := pw a (num 3)
-  have h2 : Γ ⊢[PRAAx] le one two := Common.one_le_succ one
-  have hC := positive_product D D hD hD
-  have e8 : Γ ⊢[PRAAx] le two (num 8) := le_of_eq_add (d := num 6) (by ipra_ring)
-  have twoR : Γ ⊢[PRAAx] le two R :=
-    le_congr (by ipra_ring) (.eqRefl _) (Common.mul_le_mul (Common.mul_le_mul e8 hC) (Common.one_le_succ A))
-  have hR := le_trans h2 twoR
-  have hL := pw_one_le ha (num 3)
-  have cp : Γ ⊢[PRAAx] le ((g*B)*R) (one*L) := le_congr (mul_assoc g B R).eqSymm (one_mul L).eqSymm centerPay
-  have cb := bounded_radius_mono _ _ _ _ _ hL hR cp (radius_bounded (g*B) L hL)
+  have hC : Γ ⊢[PRAAx] le one C := by ipra_pos
+  have twoR : Γ ⊢[PRAAx] le two R := by
+    ipra_le! with [mul_le_mul_left (num 8) hC, mul_le_mul_left (num 8*C) (Common.one_le_succ A)]
+      using [R, shiftDenominator]
+  have hL : Γ ⊢[PRAAx] le one L := by ipra_pos
+  have cb : Γ ⊢[PRAAx] bounded z one R := by
+    ipra_radius_mono radius_bounded (g*B) L hL with [centerPay, twoR] using [meshThreshold]
   have cz : Γ ⊢[PRAAx] canonical z := GaussianRationalHorner.ofGaussian_canonical _ _ hL
-  have half := bounded_radius_mono_den h2 twoR cb
+  have half : Γ ⊢[PRAAx] bounded z one two := by ipra_radius_mono cb with [twoR]
   have lx : Γ ⊢[PRAAx] length X ≐ succ (succ dP) := linear_factor_length _ _ _
   have ly : Γ ⊢[PRAAx] length Y ≐ succ (succ dQ) := linear_factor_length _ _ _
   have lqn : Γ ⊢[PRAAx] length q ≐ succ qD := PrimeRemainderGermPolynomial.denominator_length _ _
   have bx : Γ ⊢[PRAAx] coefficientBounds X (M+M) :=
     linear_factor_coefficients P dP _ M lp hp GaussianRationalReciprocal.qone_bounded
-  have inv := bounded_radius_mono_den (le_refl one) hB (radius_bounded one B hB)
+  have inv : Γ ⊢[PRAAx] bounded (radiusPoint one B) one one := by
+    ipra_radius_mono radius_bounded one B hB
   have by' : Γ ⊢[PRAAx] coefficientBounds Y (M+M) := linear_factor_coefficients Q dQ _ M lq hq inv
   have bp : Γ ⊢[PRAAx] coefficientBounds p A := numerator_coefficients X Y _ _ _ lx ly bx by'
   have bq : Γ ⊢[PRAAx] coefficientBounds q A := denominator_coefficients Y _ _ ly by'
@@ -187,15 +187,11 @@ theorem physical_local_leading_bound (P Q dP dQ B a g M D K : PTm n)
   let t := radiusPoint (two*B) one
   let H := dilated T L t
   let s := radiusPoint B one
-  have ready := paid_local_center P Q dP dQ B a g M D lp lq hp hq hB ha hD h0 centerPay
-  have num := ready.andE₁
-  have den := ready.andE₂.andE₁
-  have half := ready.andE₂.andE₂.andE₂.andE₁
-  have floor := ready.andE₂.andE₂.andE₂.andE₂
-  have hI := positive_product two (D*D) (Common.one_le_succ one) (positive_product D D hD hD)
+  ipra_rcases paid_local_center P Q dP dQ B a g M D lp lq hp hq hB ha hD h0 centerPay as
+    ⟨num, den, _, half, floor⟩
   have cap : Γ ⊢[PRAAx] coefficientBounds T C :=
     local_table_bounds _ _ _ _ _ _ _ K (PrimeRemainderGermPolynomial.numerator_length _ _ _ _)
-      (PrimeRemainderGermPolynomial.denominator_length _ _) num den half hI floor kp kq
+      (PrimeRemainderGermPolynomial.denominator_length _ _) num den half (by ipra_pos) floor kp kq
   have ht : Γ ⊢[PRAAx] lt zero (length T) :=
     lt_congr (.eqRefl _) (local_table_length _ _ _ _ _ _).eqSymm (zero_lt_succ L)
   have hH : Γ ⊢[PRAAx] lt zero (length H) :=
@@ -204,11 +200,12 @@ theorem physical_local_leading_bound (P Q dP dQ B a g M D K : PTm n)
     ((dilated_lookup T L t zero (zero_le L)).eqTrans (qmul_congr (.eqRefl _)
       (congrAp2 powerF ((monus_zero L).eqTrans (pred_succ K)) (.eqRefl t)))))
   have radius := bounded_power (Γ := Γ) t (two*B) one K (le_refl one) (radius_bounded _ _ (le_refl one))
-  have powerBound : Γ ⊢[PRAAx] bounded (GaussianRationalReciprocal.power t K) (pw (two*B) K) one :=
-    bound_congr (.eqRefl _) (.eqRefl _) (LeanProofs.IPRA.AnalyticNumberTheory.Order.pw_one_base K) radius
-  exact bound_congr read.eqSymm (.eqRefl _) (.eqRefl _)
-    (bounded_product_one (radius_bounded B one (le_refl one))
-      (bounded_product_one (coefficient_at T C zero cap ht) powerBound))
+  have powerBound : Γ ⊢[PRAAx] bounded (GaussianRationalReciprocal.power t K) (pw (two*B) K) one := by
+    ipra_bound_congr radius with [LeanProofs.IPRA.AnalyticNumberTheory.Order.pw_one_base K]
+  ipra_bound_congr (bounded_product_one (radius_bounded B one (le_refl one))
+    (bounded_product_one (coefficient_at T C zero cap ht) powerBound))
+  · exact read.eqSymm
+  · exact .eqRefl _
 
 /-- The coarse-center radius and the fine-step radius are independent.
 The latter controls the explicit order-(K+1) remainder at j/S. -/
@@ -236,22 +233,16 @@ theorem physical_local_tail (P Q dP dQ B a g S j M D K : PTm n)
   let C := D*D
   let I := two*C
   let F := localThreshold A I
-  have hI := positive_product two C (Common.one_le_succ one) (positive_product D D hD hD)
+  have hI : Γ ⊢[PRAAx] le one I := by ipra_pos
   have lpn : Γ ⊢[PRAAx] length p ≐ succ pD := PrimeRemainderGermPolynomial.numerator_length _ _ _ _
   have lqn : Γ ⊢[PRAAx] length q ≐ succ qD := PrimeRemainderGermPolynomial.denominator_length _ _
-  have ready := paid_local_center P Q dP dQ B a g M D lp lq hp hq hB ha hD h0 centerPay
-  have bp := ready.andE₁
-  have bq := ready.andE₂.andE₁
-  have cz := ready.andE₂.andE₂.andE₁
-  have half := ready.andE₂.andE₂.andE₂.andE₁
-  have qCenter := ready.andE₂.andE₂.andE₂.andE₂
+  ipra_rcases paid_local_center P Q dP dQ B a g M D lp lq hp hq hB ha hD h0 centerPay as
+    ⟨bp, bq, cz, half, qCenter⟩
   have cv : Γ ⊢[PRAAx] canonical v := GaussianRationalHorner.ofGaussian_canonical _ _ hS
   have vb : Γ ⊢[PRAAx] bounded v (j*(two*B)) S := radius_bounded _ _ hS
-  have fp : Γ ⊢[PRAAx] le ((j*(two*B))*F) S := le_congr (mul_assoc j (two*B) F).eqSymm (.eqRefl _) finePay
-  have hF : Γ ⊢[PRAAx] le one F :=
-    positive_product _ _ (positive_product _ _ (Common.one_le_succ (num 7)) hI) (Common.one_le_succ _)
-  have vSmall : Γ ⊢[PRAAx] bounded v one F :=
-    bounded_radius_mono _ _ _ _ _ hS hF (le_congr (.eqRefl _) (one_mul S).eqSymm fp) vb
+  have fp : Γ ⊢[PRAAx] le ((j*(two*B))*F) S := by ipra_le! with [finePay] using [fineThreshold]
+  have hF : Γ ⊢[PRAAx] le one F := by ipra_pos using [F, localThreshold]
+  have vSmall : Γ ⊢[PRAAx] bounded v one F := by ipra_radius_mono vb with [fp]
   have sample : Γ ⊢[PRAAx] qadd z (qmul (radiusPoint one two) v) ≐ w :=
     qadd_congr (.eqRefl z) (half_increment B S j hS)
   have pf := local_denominator_floor q qD z v A I lqn bq cz half hI qCenter cv vSmall
@@ -262,9 +253,10 @@ theorem physical_local_tail (P Q dP dQ B a g S j M D K : PTm n)
     (.eqRefl (evaluate T v)) (.eqRefl _) (.eqRefl _) t
   have scaled := GaussianRationalRoundedPower.distance_mul_left_one (pw_one_le hS (succ K))
     (radius_bounded B one (le_refl _)) replaced
-  have f := (scaled_jet_zero_value (Γ := Γ) P Q dP dQ B w K).eqSymm
-  exact .andI dFloor (distance_congr f (local_truncation_evaluation P Q dP dQ B a g K S j hS).eqSymm
-    (.eqRefl _) (.eqRefl _) scaled)
+  refine .andI dFloor ?_
+  ipra_dist_congr scaled with [local_truncation_evaluation P Q dP dQ B a g K S j hS]
+  · exact (scaled_jet_zero_value P Q dP dQ B w K).eqSymm
+  · exact .eqRefl _
 
 
 private theorem fine_cap_mono (M D B K : PTm n) {j J : PTm n} (h : Γ ⊢[PRAAx] le j J) :
@@ -289,8 +281,8 @@ theorem physical_local_tail_block (P Q dP dQ B a g S j J M D K : PTm n)
       distanceBounded (scaledJetAt P Q dP dQ B w K zero) (evaluate (physicalLocalTruncation P Q dP dQ B a g K) h)
         (fineTailCap M D B J K) (pw S (succ K)) := by
   have step := physical_local_tail P Q dP dQ B a g S j M D K lp lq hp hq hB ha hS hD h0 kp kq centerPay
-    (le_trans (Common.mul_le_mul hj (le_refl (fineThreshold M D B))) finePay)
-  exact .andI step.andE₁ (GaussianRationalDistanceOrder.distance_radius_mono_same (pw_one_le hS (succ K))
+    (by ipra_le! with [mul_le_mul_right (fineThreshold M D B) hj, finePay])
+  exact .andI step.andE₁ (GaussianRationalDistanceOrder.distance_radius_mono_same (by ipra_pos)
     (fine_cap_mono M D B K hj) step.andE₂)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderPhysicalLocalTail

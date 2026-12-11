@@ -1,6 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.RightLine.RetainedPrincipalFiniteEulerSchedule
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.RightLine.PrincipalRightBareEulerWindow
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.RightLine.PrincipalRightRefinedQueries
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
+import IPRADerivations.Core.LogicTactics
 
 /-! Compare the original right vertex with the bare Euler row on an independently refined real query. -/
 
@@ -16,10 +18,7 @@ open ComplexQuarticDyadicTail (dyadic)
 open CountedGridResolutionTerm (resolutionT)
 open GaussianCoefficientNameBounds (unit)
 open GaussianExponentialReference (unit_monotone)
-open GaussianRationalDistanceOrder (distance_congr)
-open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (distanceBounded)
-open GaussianReconstructionRoots (distance_triangle)
 open GaussianRootSchedule (binaryLength)
 open PrincipalRightBareEuler (bareValue mixedBareValue mixedModelValue mixed_model_row_against_bare model_row_against_bare)
 open PrincipalRightBareEulerWindow
@@ -58,10 +57,9 @@ ipra_subst refinedRowDenominator [subst_rowDenominator,subst_cancellationDenomin
 
 theorem refined_row_denominator_positive (q J L T X p Y : PTm n)
     (hT : Γ ⊢[PRAAx] le one T) (hX : Γ ⊢[PRAAx] le one X) (hY : Γ ⊢[PRAAx] le one Y) :
-    Γ ⊢[PRAAx] le one (refinedRowDenominator q J L T X p Y) :=
-  positive_product _ _
-    (row_denominator_positive q J L T X p Y hT hX hY)
-    (cancellation_denominator_positive q J L T X hT hX)
+    Γ ⊢[PRAAx] le one (refinedRowDenominator q J L T X p Y) := by
+  ipra_pos with [row_denominator_positive q J L T X p Y hT hX hY,
+    cancellation_denominator_positive q J L T X hT hX] using [refinedRowDenominator]
 
 /-- The real step may be refined while the scheduled row is still the
 original geometric vertex and the two refined queries use its exact ordinate. -/
@@ -82,20 +80,17 @@ theorem scheduled_refined_row_against_bare (q J L S H j m r p Y : PTm n)
   let j' := j*m
   let z' := centeredVertex J T H (two*T) j'
   let C := source q J (succ (reportSplitStage q J L))
-  have geom := refined_queries q J L S H j m hS hm hj
-  have hT := geom.andE₁
-  have hj' := geom.andE₂.andE₁
-  have same := geom.andE₂.andE₂.andE₂.andE₂
-  have hX₁ := Common.one_le_succ (Γ := Γ) r
-  have hD := row_denominator_positive q J L T X p Y hT hX₁ hY
-  have hDc := cancellation_denominator_positive q J L T X hT hX₁
+  ipra_rcases refined_queries q J L S H j m hS hm hj as ⟨hT, hj', _, _, same⟩
   have first : Γ ⊢[PRAAx] distanceBounded (scheduledPrincipalRow q J L z') (modelValue q J C T H X p j')
       (rowNumerator q J L T X p Y) (rowDenominator q J L T X p Y) :=
     scheduled_corrected_row_against_euler q J L T H j' r p Y hq hL hT hj' hH hX hB hClock hY hYY
-  have second := model_row_against_bare q J L T H j' X p hq hL hT hj' hH hX₁ hX hClock
-  exact distance_congr same.eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
-    (distance_triangle _ _ _ _ _ (cancellationNumerator q J L T X) (cancellationDenominator q J L T X)
-      hD hDc first second)
+  have second : Γ ⊢[PRAAx] distanceBounded (modelValue q J C T H X p j') (bareValue q T H X p j')
+      (cancellationNumerator q J L T X) (cancellationDenominator q J L T X) :=
+    model_row_against_bare q J L T H j' X p hq hL hT hj' hH (by ipra_pos) hX hClock
+  ipra_metric_chain [same, first, second] with
+    [row_denominator_positive q J L T X p Y hT (by ipra_pos) hY,
+     cancellation_denominator_positive q J L T X hT (by ipra_pos)]
+    using [refinedRowNumerator, refinedRowDenominator]
 
 
 /-- At the exact original ordinate and report stage, the bare Euler sample uses an
@@ -114,14 +109,16 @@ theorem scheduled_mixed_row_against_bare (q J L S H j T r p Y : PTm n)
       (mixedBareValue q S H X p j T) (refinedRowNumerator q J L T X p Y) (refinedRowDenominator q J L T X p Y) := by
   intro X z
   let C := source q J (succ (reportSplitStage q J L))
-  have hX₁ := Common.one_le_succ (Γ := Γ) r
-  have hD := row_denominator_positive q J L T X p Y hT hX₁ hY
-  have hDc := cancellation_denominator_positive q J L T X hT hX₁
   have first : Γ ⊢[PRAAx] distanceBounded (scheduledPrincipalRow q J L z) (mixedModelValue q J C S H X p j T)
       (rowNumerator q J L T X p Y) (rowDenominator q J L T X p Y) :=
     scheduled_corrected_mixed_row_against_euler q J L S H j r p Y T hq hL hS hT hj hH hX hB hClock hY hYY
-  exact distance_triangle _ _ _ _ _ _ _ hD hDc first
-    (mixed_model_row_against_bare q J L S H j X p T hq hL hS hT hj hH hX₁ hX hClock)
+  have second : Γ ⊢[PRAAx] distanceBounded (mixedModelValue q J C S H X p j T) (mixedBareValue q S H X p j T)
+      (cancellationNumerator q J L T X) (cancellationDenominator q J L T X) :=
+    mixed_model_row_against_bare q J L S H j X p T hq hL hS hT hj hH (by ipra_pos) hX hClock
+  ipra_metric_chain [first, second] with
+    [row_denominator_positive q J L T X p Y hT (by ipra_pos) hY,
+     cancellation_denominator_positive q J L T X hT (by ipra_pos)]
+    using [refinedRowNumerator, refinedRowDenominator]
 
 private theorem power_product {x y a b : PTm n}
     (hx : Γ ⊢[PRAAx] le x (unit a)) (hy : Γ ⊢[PRAAx] le y (unit b)) :
@@ -163,75 +160,50 @@ theorem report_refined_row_paid (q J L : PTm n)
   let cd := cancellationDenominator q J L T X
   let cn := cancellationNumerator q J L T X
 
-  have caps := majorant_caps q J hq
-  have hB : Γ ⊢[PRAAx] le (num 18) B := caps.andE₁
-  have hA : Γ ⊢[PRAAx] le A V := caps.andE₂.andE₁
-  have scales := mixed_euler_error_scales q J L hq hL
-  have hU : Γ ⊢[PRAAx] le (unit (num 120*B)) U := scales.andE₁
-  have hP : Γ ⊢[PRAAx] le (unit (num 120*B)) P := le_trans hU scales.andE₂.andE₁
-  have hD : Γ ⊢[PRAAx] le (unit (num 120*B)) D := scales.andE₂.andE₂.andE₁
-  have hLx : Γ ⊢[PRAAx] le Lx (unit (two*B)) := scales.andE₂.andE₂.andE₂.andE₁
-  have hX : Γ ⊢[PRAAx] le X (unit (num 26*B)) := scales.andE₂.andE₂.andE₂.andE₂.andE₁
-  have hXs : Γ ⊢[PRAAx] le (succ X) (unit (num 27*B)) := scales.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
+  ipra_rcases majorant_caps q J hq as ⟨hB, hA, _⟩
+  ipra_rcases mixed_euler_error_scales q J L hq hL as ⟨hU, hUP, hD, hLx, hX, hXs, hQ₀, hY₀⟩
+  have hP : Γ ⊢[PRAAx] le (unit (num 120*B)) P := le_trans hU hUP
   have hQ : Γ ⊢[PRAAx] le (unit (num 24*B)) Q :=
-    le_trans scales.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
-      (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right X (Common.one_le_succ (num 63))))
-  have hY : Γ ⊢[PRAAx] le (unit (num 12*B)) (num 256*Y) :=
-    le_trans scales.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂
-      (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right Y (Common.one_le_succ (num 255))))
+    le_trans hQ₀ (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right X (Common.one_le_succ (num 63))))
+  have hY : Γ ⊢[PRAAx] le (unit (num 12*B)) (num 256*Y) := by ipra_le! with [hY₀]
   have hT : Γ ⊢[PRAAx] le T (unit (num 10*B)) := le_refl _
   have hV : Γ ⊢[PRAAx] le V (unit B) := le_refl _
-  have constant (j : PTm n) (hj : Γ ⊢[PRAAx] le j (num 16384)) :
-      Γ ⊢[PRAAx] le j (unit B) :=
-    le_trans hj (le_congr (pw_numeral 2 14) (.eqRefl _)
-      (unit_monotone (le_trans (show Γ ⊢[PRAAx] le (num 14) (num 18) from
-        le_of_eq_add (d := num 4) (by ipra_ring)) hB)))
+  have constant (j : ℕ) (hj : j ≤ 16384) : Γ ⊢[PRAAx] le (num j) (unit B) :=
+    le_trans (LeanProofs.IPRA.OrderTactics.num_le_num hj)
+      (le_congr (pw_numeral 2 14) (.eqRefl _) (unit_monotone (by ipra_le! with [hB])))
   have into {w a b d : PTm n} (hw : Γ ⊢[PRAAx] le w (unit a))
       (hab : Γ ⊢[PRAAx] le a b) (hbd : Γ ⊢[PRAAx] le (unit b) d) : Γ ⊢[PRAAx] le w d :=
     le_trans hw (le_trans (unit_monotone hab) hbd)
 
-  have num16 : Γ ⊢[PRAAx] le (num 16) (unit B) :=
-    constant (num 16) (le_of_eq_add (d := num 16368) (by ipra_ring))
-  have a16 := power_product num16 hA
+  have a16 := power_product (constant 16 (by decide)) hA
   have weightCap := power_product a16 hV
   have prefix0 : Γ ⊢[PRAAx] le (num 2080*A*V*T) Q :=
-    into (power_product (power_product (power_product
-      (constant (num 2080) (le_of_eq_add (d := num 14304) (by ipra_ring))) hA) hV) hT)
-      (by ipra_le 11*sl (zero_le B)) hQ
+    into (power_product (power_product (power_product (constant 2080 (by decide)) hA) hV) hT) (by ipra_le!) hQ
   have prefix1 : Γ ⊢[PRAAx] le (num 416*A*V*T*X) U :=
     into (power_product (power_product (power_product (power_product
-      (constant (num 416) (le_of_eq_add (d := num 15968) (by ipra_ring))) hA) hV) hT) hX)
-      (by ipra_le 81*sl (zero_le B)) hU
-  have prefixPaid : Γ ⊢[PRAAx] le ((num 16*A)*prefixErr*V) (two*(Q*U)) :=
-    le_congr (by dsimp only [prefixErr]; ipra_ring) (by ipra_ring)
-      (add_le_add₂ (mul_le_mul_right U prefix0) (mul_le_mul_right Q prefix1))
+      (constant 416 (by decide)) hA) hV) hT) hX) (by ipra_le!) hU
+  have prefixPaid : Γ ⊢[PRAAx] le ((num 16*A)*prefixErr*V) (two*(Q*U)) := by
+    ipra_le! with [mul_le_mul_right U prefix0, mul_le_mul_right Q prefix1] using [prefixErr]
 
   have sample0 : Γ ⊢[PRAAx] le (N*num 6*(Lx*Lx)) T :=
-    into (power_product (power_product weightCap
-      (constant (num 6) (le_of_eq_add (d := num 16378) (by ipra_ring)))) (power_product hLx hLx))
-      (by ipra_le 2*sl (zero_le B)) hT
+    into (power_product (power_product weightCap (constant 6 (by decide))) (power_product hLx hLx)) (by ipra_le!) hT
   have sample1 : Γ ⊢[PRAAx] le (N*num 174*T*(X*X)) P :=
     into (power_product (power_product (power_product weightCap
-      (constant (num 174) (le_of_eq_add (d := num 16210) (by ipra_ring)))) hT) (power_product hX hX))
-      (by ipra_le 54*sl (zero_le B)) hP
+      (constant 174 (by decide))) hT) (power_product hX hX)) (by ipra_le!) hP
   have sample2 : Γ ⊢[PRAAx] le (N*num 867*Lx) (num 256*Y) :=
-    into (power_product (power_product weightCap
-      (constant (num 867) (le_of_eq_add (d := num 15517) (by ipra_ring)))) hLx)
-      (by ipra_le 6*sl (zero_le B)) hY
+    into (power_product (power_product weightCap (constant 867 (by decide))) hLx) (by ipra_le!) hY
   have smallK : Γ ⊢[PRAAx] le (succ X*(Lx*num 316)) (unit (num 30*B)) :=
-    into (power_product hXs (power_product hLx
-      (constant (num 316) (le_of_eq_add (d := num 16068) (by ipra_ring))))) (le_congr (by ipra_ring) (.eqRefl _) (le_refl _)) (le_refl _)
+    into (power_product hXs (power_product hLx (constant 316 (by decide)))) (by ipra_le!) (le_refl _)
   have restK : Γ ⊢[PRAAx] le (num 9) (unit (num 30*B)) :=
-    into (constant (num 9) (le_of_eq_add (d := num 16375) (by ipra_ring)))
-      (by ipra_le 29*sl (zero_le B)) (le_refl _)
+    into (constant 9 (by decide)) (by ipra_le!) (le_refl _)
   let e := num 30*B
   have k : Γ ⊢[PRAAx] le K (unit (num 31*B)) :=
     into (le_congr (.eqRefl _) ((pw_succ two e).eqTrans (by unfold unit; ipra_ring)).eqSymm (add_le_add₂ smallK restK))
-      (by dsimp only [e]; ipra_le sl hB + sl (zero_le (num 17))) (le_refl _)
+      (by ipra_le! with [hB] using [e]) (le_refl _)
   have sample3₀ : Γ ⊢[PRAAx] le (N*X*K) P :=
-    into (power_product (power_product weightCap hX) k) (by ipra_le 60*sl (zero_le B)) hP
-  have sample3 : Γ ⊢[PRAAx] le (N*X*rowBudget X Lx p p) (P*P) :=
-    le_congr (by dsimp only [rowBudget,K,P]; ipra_ring) (.eqRefl _) (mul_le_mul_right P sample3₀)
+    into (power_product (power_product weightCap hX) k) (by ipra_le!) hP
+  have sample3 : Γ ⊢[PRAAx] le (N*X*rowBudget X Lx p p) (P*P) := by
+    ipra_le! with [mul_le_mul_right P sample3₀] using [rowBudget, K, P]
   have samplesPaid : Γ ⊢[PRAAx] le (N*err) (num 4*eulerDen) :=
     le_congr (by dsimp only [err]; ipra_ring) (by dsimp only [eulerDen,F]; ipra_ring)
       (add_le_add₂ (add_le_add₂ (mul_le_mul_right (P*F) sample0) (mul_le_mul_right (T*F) sample1))
@@ -245,27 +217,25 @@ theorem report_refined_row_paid (q J L : PTm n)
           (sourceErr*modelDen+(num 16*A)*(prefixErr*eulerDen+err*(Q*U))*(T*D))*V
         dsimp only [N]
         ipra_ring)
-      (by change Γ ⊢[PRAAx] _ ≐ num 7*((T*D)*modelDen); dsimp only [modelDen]; ipra_ring)
+      (by
+        change Γ ⊢[PRAAx] _ ≐ num 7*((T*D)*modelDen)
+        dsimp only [modelDen]
+        ipra_ring)
       (add_le_add₂ (mul_le_mul_right modelDen sourcePaid)
         (add_le_add₂ (mul_le_mul_right (eulerDen*(T*D)) prefixPaid)
           (mul_le_mul_right ((Q*U)*(T*D)) samplesPaid)))
 
   let M := num 34*Lx*V
   let W := D*(Q*U)
-  have cancelCap := power_product (power_product
-    (constant (num 34) (le_of_eq_add (d := num 16350) (by ipra_ring))) hLx) hV
+  have cancelCap := power_product (power_product (constant 34 (by decide)) hLx) hV
   have cancel0 : Γ ⊢[PRAAx] le (M*(num 16*A)*num 9) D :=
-    into (power_product (power_product cancelCap a16) (constant (num 9) (le_of_eq_add (d := num 16375) (by ipra_ring))))
-      (by ipra_le 113*sl (zero_le B)) hD
+    into (power_product (power_product cancelCap a16) (constant 9 (by decide))) (by ipra_le!) hD
   have cancel1 : Γ ⊢[PRAAx] le (M*(num 16*A)*num 65) Q :=
-    into (power_product (power_product cancelCap a16)
-      (constant (num 65) (le_of_eq_add (d := num 16319) (by ipra_ring))))
-      (by ipra_le 17*sl (zero_le B)) hQ
+    into (power_product (power_product cancelCap a16) (constant 65 (by decide))) (by ipra_le!) hQ
   have cancel2 : Γ ⊢[PRAAx] le (M*(num 16*A)*num 22*X) U :=
-    into (power_product (power_product (power_product cancelCap a16)
-      (constant (num 22) (le_of_eq_add (d := num 16362) (by ipra_ring)))) hX)
-      (by ipra_le 87*sl (zero_le B)) hU
-  have cancel3 : Γ ⊢[PRAAx] le M T := into cancelCap (by ipra_le 6*sl (zero_le B)) hT
+    into (power_product (power_product (power_product cancelCap a16) (constant 22 (by decide))) hX)
+      (by ipra_le!) hU
+  have cancel3 : Γ ⊢[PRAAx] le M T := into cancelCap (by ipra_le!) hT
   have cancellation : Γ ⊢[PRAAx] le (cn*V) (num 4*(W*T)) :=
     le_congr
       (by
@@ -273,15 +243,22 @@ theorem report_refined_row_paid (q J L : PTm n)
           ((num 34*Lx)*(((num 16*A)*(num 9*(Q*U)+(num 65*U+(X*num 4)*Q+(X*num 18)*Q)*D))*T+W))*V
         dsimp only [M]
         ipra_ring)
-      (by dsimp only [W]; ipra_ring)
+      (by
+        dsimp only [W]
+        ipra_ring)
       (add_le_add₂
         (add_le_add₂ (mul_le_mul_right ((Q*U)*T) cancel0) (mul_le_mul_right ((U*D)*T) cancel1))
         (add_le_add₂ (mul_le_mul_right ((Q*D)*T) cancel2) (mul_le_mul_right W cancel3)))
   have cancelPaid : Γ ⊢[PRAAx] le (cn*V) (num 4*cd) :=
     le_trans cancellation (mul_le_mul_left (num 4)
       (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (W*T) (Common.one_le_succ (num 15)))))
-  exact le_congr (by change Γ ⊢[PRAAx] _ ≐ (rn*cd+cn*rd)*V; ipra_ring)
-    (by change Γ ⊢[PRAAx] _ ≐ num 11*(rd*cd); ipra_ring)
+  exact le_congr
+    (by
+      change Γ ⊢[PRAAx] _ ≐ (rn*cd+cn*rd)*V
+      ipra_ring)
+    (by
+      change Γ ⊢[PRAAx] _ ≐ num 11*(rd*cd)
+      ipra_ring)
     (add_le_add₂ (mul_le_mul_right cd rowPaid) (mul_le_mul_right rd cancelPaid))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalRightRefinedBareEulerRow
