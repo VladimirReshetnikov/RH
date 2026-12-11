@@ -18,7 +18,8 @@ open RationalFiniteCauchySchwarz (nonnegativeRows)
 open RationalSumConstants (sum_nat_codes)
 open RationalSumSegments (sum_congr split)
 open RationalReciprocalPowerTail (add_zero_right)
-open RationalArithmetic (add multiply)
+open RationalArithmetic (add multiply order_of_representations)
+open RationalSupMetric (numeratorOf denominatorOf)
 open GaussianRationalFiniteProduct (offset_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -82,8 +83,42 @@ theorem product_nonnegative (a b : PTm n) (ha : Γ ⊢[PRAAx] nonnegative a)
   exact rationalLE_congr ((natCode_multiply zero zero).eqTrans (natCode_congr (mul_zero zero)))
     (.eqRefl _) ord
 
+private theorem le_zero_add (v : PTm n) : Γ ⊢[PRAAx] rationalLE v (add (natCode zero) v) := by
+  let Z := natCode (zero : PTm n)
+  let a := numeratorOf v
+  let D := denominatorOf v
+  have raw := RationalRepresentations.represents_self (Γ := Γ) v
+  have repr := RationalRepresentations.represents_add Z v (ZT.ofNat zero) a one D
+    (GaussianRationalSyntheticBounds.natCode_represents zero) raw
+  have added : Γ ⊢[PRAAx] RationalArithmetic.represents (add Z v) a D := by
+    apply GaussianRationalHorner.scalar_congr (.eqRefl _) ?_ (one_mul D) repr
+    apply ZT.derive
+    simp only [ZT.toZ_add, ZT.toZ_mul, ZT.toZ_ofNat, IPRA.Q.mk_zero, IPRA.Q.mk_one,
+      map_zero, map_one]
+    ring
+  have hD := RationalArgmin.denominator_positive (Γ := Γ) v
+  exact order_of_representations _ _ a a D D raw added hD hD (le_refl _)
+
+/-- Each literal entry is bounded by the finite sum of nonnegative entries. -/
+theorem entry_le_sum (f : PTm 2) (i N x : PTm n) (hi : Γ ⊢[PRAAx] lt i N)
+    (rows : Γ ⊢[PRAAx] nonnegativeRows f N x) :
+    Γ ⊢[PRAAx] rationalLE (inst2 f i x) (sum f N x) := by
+  let v := inst2 f i x
+  let s := sum f i x
+  have before : Γ ⊢[PRAAx] nonnegative s := by
+    apply sum_nonnegative
+    unfold nonnegativeRows
+    ipra_enter [hj] with [hi]
+    exact Prf.impE rows.allOpen.wk (lt_of_lt_of_le hj (le_of_lt hi))
+  have step : Γ ⊢[PRAAx] sum f (succ i) x ≐ add s v := RationalFiniteSum.sum_succ f i x
+  have added : Γ ⊢[PRAAx] rationalLE v (add s v) :=
+    RationalArgmin.transitive (le_zero_add v) (add_monotone _ _ _ _ before (reflexive v))
+  exact RationalArgmin.transitive (rationalLE_congr (.eqRefl _) step.eqSymm added)
+    (prefix_le f (succ i) N x hi rows)
+
 #print axioms sum_nonnegative
 #print axioms prefix_le
+#print axioms entry_le_sum
 #print axioms product_nonnegative
 
 end LeanProofs.IPRA.Analysis.RationalNonnegativeFiniteSums
