@@ -8017,6 +8017,7 @@ import IPRADerivations.Analysis.Integration.Moments.Even.GaussianEvenMomentUnitV
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierMomentCommonGrid
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierZeroFrequency
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierInitialMass
+import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierMassBound
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierQuadraticIncrement
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierPhasePoint
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierPhaseIncrement
@@ -8035,6 +8036,7 @@ import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierMomentSo
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierFrequencyGrid
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierRealFrequencyDrift
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierFrequencyRecurrence
+import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierCandidateCell
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierOddCoefficient
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierEvenCoefficient
 import IPRADerivations.Analysis.Exponential.Estimates.Magnitude.GaussianNamedNegativeExponentialBound
