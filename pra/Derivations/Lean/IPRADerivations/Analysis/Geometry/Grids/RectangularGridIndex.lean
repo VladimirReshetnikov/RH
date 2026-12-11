@@ -87,7 +87,26 @@ theorem interior (W H i : PTm n) (hi : Γ ⊢[PRAAx] le i (last W H))
   have x := face_off W (column W i) bounds.andE₁ xOff
   exact .andI x.andE₁ (.andI x.andE₂ (face_off H (row W i) bounds.andE₂ yOff))
 
+private theorem face_cases (m x : PTm n) (hit : Γ ⊢[PRAAx] face m x ≐ one) :
+    Γ ⊢[PRAAx] (x ≐ zero) ⋎ (x ≐ m) := by
+  have bit := LeanProofs.IPRA.Foundations.BooleanBits.cases_of_bor
+    (Common.eqb_zero_or_one x zero) (Common.eqb_zero_or_one x m) hit
+  exact .orE bit (.orI₁ (Common.eq_of_eqb Prf.hyp0)) (.orI₂ (Common.eq_of_eqb Prf.hyp0))
+
+/-- A marked boundary index lies on one of the four explicitly named faces. -/
+theorem edge_cases (W H i : PTm n) (hit : Γ ⊢[PRAAx] edge W H i ≐ one) :
+    Γ ⊢[PRAAx] ((column W i ≐ zero) ⋎ (column W i ≐ W)) ⋎
+      ((row W i ≐ zero) ⋎ (row W i ≐ H)) := by
+  let x := column W i
+  let y := row W i
+  have b (m z : PTm n) : Γ ⊢[PRAAx] LeanProofs.IPRA.Foundations.BooleanBits.Bit (face m z) :=
+    LeanProofs.IPRA.Foundations.BooleanBits.bor_bit
+      (Common.eqb_zero_or_one z zero) (Common.eqb_zero_or_one z m)
+  have hits := LeanProofs.IPRA.Foundations.BooleanBits.cases_of_bor (b W x) (b H y) hit
+  exact .orE hits (.orI₁ (face_cases W x Prf.hyp0)) (.orI₂ (face_cases H y Prf.hyp0))
+
 #print axioms at_index
 #print axioms interior
+#print axioms edge_cases
 
 end LeanProofs.IPRA.Analysis.RectangularGridIndex
