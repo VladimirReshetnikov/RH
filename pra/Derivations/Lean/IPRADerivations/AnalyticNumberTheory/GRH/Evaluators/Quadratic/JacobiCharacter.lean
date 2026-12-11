@@ -126,6 +126,46 @@ theorem denominator_product (m N x : PTm n)
   exact mu_alg units ((Common.congrEqb sameParity (.eqRefl zero)).eqTrans parities.andE₁)
     ((Common.congrEqb sameParity (.eqRefl one)).eqTrans parities.andE₂)
 
+private theorem eqb_square (a b : PTm n) :
+    Γ ⊢[PRAAx] eqb a b*eqb a b ≐ eqb a b := by
+  refine .orE (Common.eqb_zero_or_one a b) ?_ ?_
+  · ipra_branch h
+    exact (mul_eq_zero_of_left h).eqTrans h.eqSymm
+  · ipra_branch h
+    exact (congrMul h h).eqTrans ((one_mul one).eqTrans h.eqSymm)
+
+/-- A square denominator gives the coprimality indicator as its positive part. -/
+theorem square_parts (b x : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) :
+    Γ ⊢[PRAAx] (positive (b*b) x ≐ eqb (gcd x b) one) ⋏ (negative (b*b) x ≐ zero) := by
+  have double : Γ ⊢[PRAAx] score (b*b) x ≐ two*score b x :=
+    (lw_mul weight (y := x) hb hb).eqTrans (by dsimp only [score]; ipra_ring)
+  have even := (congrAp2 remF double (.eqRefl two)).eqTrans
+    ((Mobius.rem_par (two*score b x)).eqTrans (par_double (score b x)))
+  have units := (Multiplicative.cop_split hb hb x).eqSymm.eqTrans (eqb_square (gcd x b) one)
+  have odd := (Common.congrEqb (even.eqTrans (rem_zero two).eqSymm) (.eqRefl one)).eqTrans
+    parity_at_zero.andE₂
+  exact .andI ((congrMul units (eqb_of_eq even)).eqTrans (Common.mul_one_right _)) (mul_eq_zero_of_right odd)
+
+/-- Removing a square factor of the denominator leaves only a coprimality mask. -/
+theorem square_factor_parts (d b x : PTm n)
+    (hd : Γ ⊢[PRAAx] d ≐ succ (pred d)) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) :
+    Γ ⊢[PRAAx] (positive (d*(b*b)) x ≐ positive d x*eqb (gcd x b) one) ⋏
+      (negative (d*(b*b)) x ≐ negative d x*eqb (gcd x b) one) := by
+  have product := denominator_product d (b*b) x hd (Common.pos_mul hb hb)
+  have square := square_parts b x hb
+  exact .andI (product.andE₁.eqTrans
+    ((congrAdd (congrMul (.eqRefl _) square.andE₁) (mul_eq_zero_of_right square.andE₂)).eqTrans (add_zero _)))
+    (product.andE₂.eqTrans
+      ((congrAdd (mul_eq_zero_of_right square.andE₂) (congrMul (.eqRefl _) square.andE₁)).eqTrans (zero_add _)))
+
+/-- Each natural sign part of the literal Jacobi evaluator is at most one. -/
+theorem parts_bounded (m x : PTm n) :
+    Γ ⊢[PRAAx] le (positive m x) one ⋏ le (negative m x) one := by
+  have unit := Common.eqb_le_one (Γ := Γ) (gcd x m) one
+  have bound (a : PTm n) : Γ ⊢[PRAAx] le (eqb (gcd x m) one*eqb (rem (score m x) two) a) one :=
+    le_congr (.eqRefl _) (one_mul one) (Common.mul_le_mul unit (Common.eqb_le_one _ _))
+  exact .andI (bound zero) (bound one)
+
 private theorem weight_remainder (p x : PTm n) (hp : Γ ⊢[PRAAx] p ≐ succ (pred p)) :
     Γ ⊢[PRAAx] inst2 weight p (rem x p) ≐ inst2 weight p x := by
   rw [weight_at, weight_at]
@@ -188,6 +228,9 @@ theorem congr_argument {m x y : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
 #print axioms prime_parts
 #print axioms one_parts
 #print axioms denominator_product
+#print axioms square_parts
+#print axioms square_factor_parts
+#print axioms parts_bounded
 #print axioms remainder_parts
 #print axioms congr_argument
 
