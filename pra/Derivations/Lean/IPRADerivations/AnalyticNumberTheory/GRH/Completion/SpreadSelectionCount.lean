@@ -70,11 +70,10 @@ theorem rank_fraction (ρ : PTm 2) (K E dim dimR x : PTm n)
     (seq : Γ ⊢[PRAAx] rankSequence ρ K dim x)
     (spread : Γ ⊢[PRAAx] spreadDecay ρ K E dim dimR x)
     (enough : Γ ⊢[PRAAx] decayEnough E dim dimR K) :
-    Γ ⊢[PRAAx] le (E * dim) ((E + one) * inst2 ρ K x) := by
-  have hb : Γ ⊢[PRAAx] le one (num 5 * dim) := by ipra_le 4 * 𝔞 dim + sl hdim
-  exact rank_fraction_of_spread ρ (monus (num 5 * dim) (two * dimR)) (num 5 * dim) (two * dimR)
-    E (E + one) dim K x hb (Common.le_add_monus (num 5 * dim) (two * dimR)) (le_refl (E + one))
-    seq spread enough
+    Γ ⊢[PRAAx] le (E * dim) ((E + one) * inst2 ρ K x) :=
+  rank_fraction_of_spread ρ (monus (num 5 * dim) (two * dimR)) (num 5 * dim) (two * dimR)
+    E (E + one) dim K x (by ipra_pos : Γ ⊢[PRAAx] le one (num 5 * dim))
+    (Common.le_add_monus (num 5 * dim) (two * dimR)) (le_refl (E + one)) seq spread enough
 
 /-! ### More steps keep the decay -/
 
@@ -82,15 +81,10 @@ theorem rank_fraction (ρ : PTm 2) (K E dim dimR x : PTm n)
 theorem enough_mono (a b E1 K K' : PTm n)
     (hab : Γ ⊢[PRAAx] le a b) (hK : Γ ⊢[PRAAx] le K K')
     (h : Γ ⊢[PRAAx] le (E1 * pw a K) (pw b K)) :
-    Γ ⊢[PRAAx] le (E1 * pw a K') (pw b K') := by
-  have ea : Γ ⊢[PRAAx] pw a K' ≐ pw a K * pw a (monus K' K) :=
-    (congrAp2 powF (eq_add_of_le hK) (.eqRefl a)).eqTrans (pw_add a K (monus K' K))
-  have eb : Γ ⊢[PRAAx] pw b K' ≐ pw b K * pw b (monus K' K) :=
-    (congrAp2 powF (eq_add_of_le hK) (.eqRefl b)).eqTrans (pw_add b K (monus K' K))
-  have more : Γ ⊢[PRAAx] le (pw a (monus K' K)) (pw b (monus K' K)) := pw_le_pw (monus K' K) hab
-  have main : Γ ⊢[PRAAx] le (E1 * (pw a K * pw a (monus K' K))) (pw b K * pw b (monus K' K)) := by
-    ipra_le sl h * 𝔞 (pw a (monus K' K)) + 𝔞 (pw b K) * sl more
-  exact le_congr (congrMul (.eqRefl E1) ea.eqSymm) eb.eqSymm main
+    Γ ⊢[PRAAx] le (E1 * pw a K') (pw b K') :=
+  le_congr (congrMul (.eqRefl E1) ((congrAp2 powF (eq_add_of_le hK) (.eqRefl a)).eqTrans (pw_add a K (monus K' K))).eqSymm)
+    ((congrAp2 powF (eq_add_of_le hK) (.eqRefl b)).eqTrans (pw_add b K (monus K' K))).eqSymm
+    (by ipra_le sl h * 𝔞 (pw a (monus K' K)) + 𝔞 (pw b K) * sl (pw_le_pw (monus K' K) hab))
 
 theorem decay_enough_mono (E dim dimR K K' : PTm n)
     (hK : Γ ⊢[PRAAx] le K K')
@@ -110,21 +104,17 @@ def stepCount (dim dimR logB logDen : PTm n) : PTm n :=
 theorem step_count_le (dim dimR logB logDen : PTm n)
     (hR : Γ ⊢[PRAAx] le one dimR) (hD : Γ ⊢[PRAAx] le one logDen) :
     Γ ⊢[PRAAx] le (stepCount dim dimR logB logDen * dimR * logDen) (num 3 * dim * logB) := by
-  have h := Division.quo_mul_le (x := num 3 * dim * logB)
-    (Common.pos_of_one_le (Common.one_le_mul dimR logDen hR hD))
   unfold stepCount
-  exact le_congr (by ipra_ring) (.eqRefl _) h
+  exact le_congr (by ipra_ring) (.eqRefl _) (Division.quo_mul_le (x := num 3 * dim * logB)
+    (Common.pos_of_one_le (by ipra_pos : Γ ⊢[PRAAx] le one (dimR * logDen))))
 
 /-- Every number of translates that satisfies the count is at most `stepCount`. -/
 theorem le_step_count (dim dimR logB logDen t : PTm n)
     (hR : Γ ⊢[PRAAx] le one dimR) (hD : Γ ⊢[PRAAx] le one logDen)
     (count : Γ ⊢[PRAAx] le (t * dimR * logDen) (num 3 * dim * logB)) :
-    Γ ⊢[PRAAx] le t (stepCount dim dimR logB logDen) := by
-  have cleared : Γ ⊢[PRAAx] le ((dimR * logDen) * t) (num 3 * dim * logB) :=
-    le_congr (by ipra_ring) (.eqRefl _) count
-  unfold stepCount
-  exact Division.le_quo_of_mul_le
-    (Common.pos_of_one_le (Common.one_le_mul dimR logDen hR hD)) cleared
+    Γ ⊢[PRAAx] le t (stepCount dim dimR logB logDen) :=
+  Division.le_quo_of_mul_le (Common.pos_of_one_le (by ipra_pos : Γ ⊢[PRAAx] le one (dimR * logDen)))
+    (le_congr (by ipra_ring) (.eqRefl _) count)
 
 /-- If some number of translates satisfies the count and suffices for the decay, then `stepCount`
 suffices for the decay. -/
@@ -133,7 +123,6 @@ theorem decay_enough_at_step_count (E dim dimR logB logDen t : PTm n)
     (count : Γ ⊢[PRAAx] le (t * dimR * logDen) (num 3 * dim * logB))
     (enough : Γ ⊢[PRAAx] decayEnough E dim dimR t) :
     Γ ⊢[PRAAx] decayEnough E dim dimR (stepCount dim dimR logB logDen) :=
-  decay_enough_mono E dim dimR t (stepCount dim dimR logB logDen)
-    (le_step_count dim dimR logB logDen t hR hD count) enough
+  decay_enough_mono E dim dimR t _ (le_step_count dim dimR logB logDen t hR hD count) enough
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadSelectionCount

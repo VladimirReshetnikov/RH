@@ -40,7 +40,7 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianRationalFiniteSum (sum)
 open GaussianRationalLowerBounds (lower)
 open ActualScheduleAssembly (densityInputs onSchedule)
-open ActualScheduleClock (demand degreeProgram tail halfDegree)
+open ActualScheduleClock (demand degreeProgram tail)
 open ActualScheduleWindow (windowProgram gridGuards)
 open FinitePolePilotBox (phaseBody phaseBounds)
 open FinitePolePilotChain (diskCap)
@@ -48,19 +48,17 @@ open FinitePolePilotDisk (innerAgreement)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid argumentBody nearRows sourceReady weightBody)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients)
 open PrimeRemainderLaplaceCoefficientBuffer (buffer)
-open WideCapOverlap (chartRecentring schedule_orders)
+open WideCapOverlap (schedule_orders)
 open WideCapAssembly (wideGermInputs wide_pole_contradiction)
 open ChartRecentringGuard (constantCap capAt noSlack lengthSum truncation_on_schedule)
 open ChartRecentringHead (kernelRecentring recentring_of_kernel)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
 
 /-- On the schedule the degree of the stage `t+1` is at most the degree of the stage `t`. -/
 theorem degree_order (cap : PTm 2) (extra : PTm 3) (t k x : PTm n) :
     Γ ⊢[PRAAx] le (inst3 degreeProgram (succ t) k x) (inst3 degreeProgram t (ap3 (demand cap extra) t k x) x) := by
-  have o := schedule_orders (Γ := Γ) cap extra t k x
-  ipra_le! with [o.andE₁, o.andE₂.andE₂.andE₂]
+  have o := schedule_orders (Γ := Γ) cap extra t k x; ipra_le! with [o.andE₁, o.andE₂.andE₂.andE₂]
 
 /-- The next-stage horizon `k_t` on the constant-cap no-slack schedule under the stage binder. -/
 abbrev constantNextHorizon (c : PTm 1) (T P x : PTm n) : PTm (n + 1) :=
@@ -119,8 +117,7 @@ theorem chart_pole_contradiction (g : Grid) (phase : PTm 2) (c : PTm 1) (G : PTm
       (succ (two*(B+one))) one) :
     Γ ⊢[PRAAx] φ :=
   wide_pole_contradiction g phase (constantCap c) noSlack G T P x B φ density germs guards
-    (truncation_on_schedule c T P x final)
-    (.allI (.impI (recentring_of_kernel _ _ _ _ _ _ _ _
+    (truncation_on_schedule c T P x final) (.allI (.impI (recentring_of_kernel _ _ _ _ _ _ _ _
       (degree_order (constantCap c) noSlack (var 0) _ (Syn.shift x)) (kernel.allOpen.wk.impE Prf.hyp0))))
     hC₀ initial hs hn hC hcan germ (by ipra_le! with [final]) hc witness
 

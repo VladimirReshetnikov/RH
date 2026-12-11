@@ -37,13 +37,12 @@ open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq' dvd_trans' eq_o
 open LeanProofs.IPRA.Foundations.DyadicGain (amplitude_absorb)
 open PrimeRemainderAdmissibleRanks (fieldExponent)
 open PrimeRemainderCenterName (source)
-open PrimeRemainderCofinalNearScale (atNear cofinal_guards nearExponent)
+open PrimeRemainderCofinalNearScale (cofinal_guards nearExponent)
 open PrimeRemainderCofinalPrincipalLevel (cofinalBase cofinal_modulus_bound cofinal_window_range
   cutoffWithPrincipal principal_norm_at_cofinal_base windowWidth)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
-open PrimeRemainderPrincipalPrimeWindows (lower upper)
 open PrincipalLevelComputedNorm (classCount normData)
-open PrincipalLevelModulus (progressionModulus twist_residue windowPower)
+open PrincipalLevelModulus (progressionModulus windowPower)
 open PrincipalLevelPrimeWindowScan (allAvailable)
 open PrimeWindowSupplyReduction (all_available_of_start_supply startSupply)
 open PrimeWindowSupplyTower (start_supply_of_tower towerSupply)
@@ -69,14 +68,11 @@ theorem progression_modulus_eq (s : Inputs) (x : PTm 1) :
 length of the cutoff. -/
 theorem width_ge (s : Inputs) (x t R : PTm 1)
     (wide : Γ ⊢[PRAAx] le (pw two (nearExponent t*R)) x) :
-    Γ ⊢[PRAAx] le R (windowWidth s x t) := by
-  let k := nearExponent t
-  have hk : Γ ⊢[PRAAx] le one k := le_trans (Common.one_le_succ (num 62500)) (le_add_right _ _)
-  have budget := le_of_pw_two_lt_succ (lt_of_le_of_lt wide (lt_blog_all (Γ := Γ) x))
-  have bits := Division.le_quo_of_mul_le (Common.pos_of_one_le hk) budget
-  have fits : Γ ⊢[PRAAx] le R (atNear s x t).geometry.scale :=
-    le_trans (amplitude_absorb R) (pw_le_pw_exp Common.one_le_two bits)
-  exact le_trans fits (le_base_pw Common.one_le_two)
+    Γ ⊢[PRAAx] le R (windowWidth s x t) :=
+  le_trans (le_trans (amplitude_absorb R) (pw_le_pw_exp Common.one_le_two
+    (Division.le_quo_of_mul_le (Common.pos_of_one_le (le_trans (Common.one_le_succ (num 62500))
+      (le_add_right _ _))) (le_of_pw_two_lt_succ (lt_of_le_of_lt wide (lt_blog_all (Γ := Γ) x))))))
+    (le_base_pw Common.one_le_two)
 
 /-- The literal supply hypothesis of `principal_norm_at_cofinal_base` from the supply of primes in
 dyadic windows with a free start, at the same modulus and width. -/
@@ -92,20 +88,16 @@ theorem cofinal_all_available_of_start_supply (s : Inputs) (x t E : PTm 1)
     let Q := progressionModulus s.leftModulus s.twist x
     let b := cofinalBase s x t
     let W := windowWidth s x t
-    Γ ⊢[PRAAx] allAvailable Q b W (classCount s.twist Q b W) := by
-  intro Q b W
-  let H := classCount s.twist Q b W
-  have floor := le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)
-  have aLarge := (cofinal_guards s x t floor).andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
-  have hW : Γ ⊢[PRAAx] le one W :=
-    pw_one_le (le_trans (Common.one_le_succ (num 62500)) aLarge) two
-  have first := (cofinal_window_range s x t zero srcF srcG large sixteen twistDivides
-    (zero_le H)).andE₁
-  have last := (cofinal_window_range s x t H srcF srcG large sixteen twistDivides
-    (le_refl H)).andE₂
-  have top : Γ ⊢[PRAAx] le (upper b W H) (pw two (pw W E)) :=
-    le_trans last (pw_le_pw_exp Common.one_le_two (pw_le_pw_exp hW hE))
-  exact all_available_of_start_supply Q b W H E first top supply
+    Γ ⊢[PRAAx] allAvailable Q b W (classCount s.twist Q b W) :=
+  let Q := progressionModulus s.leftModulus s.twist x
+  let b := cofinalBase s x t; let W := windowWidth s x t; let H := classCount s.twist Q b W
+  let hW : Γ ⊢[PRAAx] le one W := pw_one_le (le_trans (Common.one_le_succ (num 62500))
+    (cofinal_guards s x t (le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large))).andE₂.andE₂.andE₂.andE₂.andE₂.andE₁) two
+  all_available_of_start_supply Q b W H E
+    (cofinal_window_range s x t zero srcF srcG large sixteen twistDivides (zero_le H)).andE₁
+    (le_trans (cofinal_window_range s x t H srcF srcG large sixteen twistDivides (le_refl H)).andE₂
+      (pw_le_pw_exp Common.one_le_two (pw_le_pw_exp hW hE)))
+    supply
 
 /-- The literal supply hypothesis of `principal_norm_at_cofinal_base` from the fixed-base tower
 statement with threshold `T`. The inequality `wide` on the cutoff is the only additional
@@ -123,39 +115,23 @@ theorem cofinal_all_available_of_tower (T : PTm 2)
     let Q := progressionModulus s.leftModulus s.twist x
     let b := cofinalBase s x t
     let W := windowWidth s x t
-    Γ ⊢[PRAAx] allAvailable Q b W (classCount s.twist Q b W) := by
-  intro Q b W
-  let q := s.leftModulus
-  let d := s.twist
-  let M := towerBase s
-  let e := towerLevel x
-  let A := towerExponent s t
-  have floor := le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)
-  have aLarge := (cofinal_guards s x t floor).andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
-  have hW : Γ ⊢[PRAAx] le one W :=
-    pw_one_le (le_trans (Common.one_le_succ (num 62500)) aLarge) two
-  have hq : Γ ⊢[PRAAx] le one q := srcF.andE₁
-  have hd : Γ ⊢[PRAAx] le one d := le_trans Common.one_le_two srcF.andE₂.andE₁.andE₁
-  have hM : Γ ⊢[PRAAx] le one M := Common.one_le_mul q d hq hd
-  have h4 := Common.pos_of_one_le
-    (Common.one_le_mul (Γ := Γ) two two Common.one_le_two Common.one_le_two)
-  have h16 : Γ ⊢[PRAAx] num 16 ≐ succ (pred (num 16)) := Common.succ_pos (num 15)
-  have fourQ : Γ ⊢[PRAAx] dvd (two*two) q :=
-    dvd_trans' h4 h16
-      (dvd_of_eq' h4 (show Γ ⊢[PRAAx] num 16 ≐ (two*two)*(two*two) by ipra_ring)) sixteen
-  have four : Γ ⊢[PRAAx] dvd (two*two) M :=
-    dvd_of_eq' h4 ((congrMul (eq_of_dvd' h4 fourQ) (.eqRefl d)).eqTrans (mul_assoc _ _ _))
-  have he : Γ ⊢[PRAAx] le two e :=
-    le_congr (Common.mul_one_right two) (.eqRefl _)
-      (mul_le_mul_left two (le_trans (Common.one_le_succ (num 5)) (le_add_left _ _)))
-  have level : Γ ⊢[PRAAx] le (pw M e) (pw W A) :=
-    le_trans (cofinal_modulus_bound s x t floor)
-      (pw_le_pw_exp hW (le_add_right _ _))
-  have threshold : Γ ⊢[PRAAx] le (inst2 T M A) W := width_ge s x t _ wide
-  have supply : Γ ⊢[PRAAx] startSupply Q W A :=
-    start_supply_of_tower T tower M A e W hM four he level threshold
-  exact cofinal_all_available_of_start_supply s x t A srcF srcG large sixteen twistDivides
-    (le_add_left _ _) supply
+    Γ ⊢[PRAAx] allAvailable Q b W (classCount s.twist Q b W) :=
+  let q := s.leftModulus; let d := s.twist; let M := towerBase s; let A := towerExponent s t
+  let floor := le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)
+  let hW : Γ ⊢[PRAAx] le one (windowWidth s x t) :=
+    pw_one_le (le_trans (Common.one_le_succ (num 62500))
+      (cofinal_guards s x t floor).andE₂.andE₂.andE₂.andE₂.andE₂.andE₁) two
+  let h4 := Common.pos_of_one_le (Common.one_le_mul (Γ := Γ) two two Common.one_le_two Common.one_le_two)
+  cofinal_all_available_of_start_supply s x t A srcF srcG large sixteen twistDivides (le_add_left _ _)
+    (start_supply_of_tower T tower M A (towerLevel x) (windowWidth s x t)
+      (Common.one_le_mul q d srcF.andE₁ (le_trans Common.one_le_two srcF.andE₂.andE₁.andE₁))
+      (dvd_of_eq' h4 ((congrMul (eq_of_dvd' h4 (dvd_trans' h4 (Common.succ_pos (num 15))
+        (dvd_of_eq' h4 (show Γ ⊢[PRAAx] num 16 ≐ (two*two)*(two*two) by ipra_ring)) sixteen))
+        (.eqRefl d)).eqTrans (mul_assoc _ _ _)))
+      (le_congr (Common.mul_one_right two) (.eqRefl _)
+        (mul_le_mul_left two (le_trans (Common.one_le_succ (num 5)) (le_add_left _ _))))
+      (le_trans (cofinal_modulus_bound s x t floor) (pw_le_pw_exp hW (le_add_right _ _)))
+      (width_ge s x t _ wide))
 
 /-- The principal norm data at the cofinal base from the fixed-base tower statement: the
 prime-distribution hypothesis of `principal_norm_at_cofinal_base` is replaced by the tower

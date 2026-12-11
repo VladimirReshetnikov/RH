@@ -74,25 +74,18 @@ theorem newman_function_transfer (M A e J k u N R K z z' S E Q : PTm n)
     Γ ⊢[PRAAx] distanceBounded (newmanFunction M e J k (reportStage M J u) z)
       (newmanFunction M e J k (reportStage M J u) z') (num 3) Q := by
   have hR1 : Γ ⊢[PRAAx] le one R :=
-    le_trans Common.one_le_two
-      (le_trans (le_add_left two _) (le_trans (le_add_left (principalRadius M J) _) hR))
-  have nearR : Γ ⊢[PRAAx] distanceBounded z (centeredVertex J one zero one zero) one R := by
-    ipra_radius_mono near
-  have e₁ := newman_model_error M A e J k u N R K z hM h4 he level hN hk hk0 hz hR nearR
-  have e₂ := newman_model_lipschitz M A e J k u N R K z z' S E hM h4 he level hN hk hk0 hz hz' hR
-    near hE hstep hhalf
+    le_trans Common.one_le_two (le_trans (le_add_left two _) (le_trans (le_add_left (principalRadius M J) _) hR))
+  have e₁ := newman_model_error M A e J k u N R K z hM h4 he level hN hk hk0 hz hR (by ipra_radius_mono near)
+  have e₂ := newman_model_lipschitz M A e J k u N R K z z' S E hM h4 he level hN hk hk0 hz hz' hR near hE hstep hhalf
   have e₃ := newman_model_error M A e J k u N R K z' hM h4 he level hN hk hk0 hz' hR near'
   have hU : Γ ⊢[PRAAx] le one (unit (succ K)) := GaussianCoefficientNameBounds.unit_positive _
   have a₁ : Γ ⊢[PRAAx] distanceBounded (newmanFunction M e J k (reportStage M J u) z)
-      (evaluate (PrimeWindowTowerModelNewman.newmanModel M e J k (reportStage M J u) K) z)
-      one Q := by ipra_metric_chain [e₁] with [pay₁, hU] using [diskCap]
+      (evaluate (PrimeWindowTowerModelNewman.newmanModel M e J k (reportStage M J u) K) z) one Q := by ipra_metric_chain [e₁] with [pay₁, hU] using [diskCap]
   have a₂ : Γ ⊢[PRAAx] distanceBounded
       (evaluate (PrimeWindowTowerModelNewman.newmanModel M e J k (reportStage M J u) K) z')
-      (evaluate (PrimeWindowTowerModelNewman.newmanModel M e J k (reportStage M J u) K) z)
-      one Q := by ipra_metric_chain [e₂] with [pay₂]
+      (evaluate (PrimeWindowTowerModelNewman.newmanModel M e J k (reportStage M J u) K) z) one Q := by ipra_metric_chain [e₂] with [pay₂]
   have a₃ : Γ ⊢[PRAAx] distanceBounded (newmanFunction M e J k (reportStage M J u) z')
-      (evaluate (PrimeWindowTowerModelNewman.newmanModel M e J k (reportStage M J u) K) z')
-      one Q := by ipra_metric_chain [e₃] with [pay₁, hU] using [diskCap]
+      (evaluate (PrimeWindowTowerModelNewman.newmanModel M e J k (reportStage M J u) K) z') one Q := by ipra_metric_chain [e₃] with [pay₁, hU] using [diskCap]
   ipra_metric_chain [a₁, a₂, a₃]
 
 /-- **The head table times the displacement at two nearby points.** -/
@@ -107,21 +100,16 @@ theorem head_product_transfer (q l jm d c z z' B m S E : PTm n)
     Γ ⊢[PRAAx] distanceBounded
       (qmul (qsub z c) (evaluate (headTable q l jm d c m) z))
       (qmul (qsub z' c) (evaluate (headTable q l jm d c m) z'))
-      (S*(m*rowCap q B)+one*(num 8*((two*one)*(m*rowCap q B))*S)) E := by
-  have lip := distance_symmetric _ _ _ _ hE
-    (head_table_lipschitz q l jm d c z z' B m S E hm hz hz' near hE hstep hhalf)
-  have dx : Γ ⊢[PRAAx] distanceBounded (qsub z c) (qsub z' c) S E :=
-    distance_congr (.eqRefl _) (.eqRefl _) (add_zero S) (.eqRefl _)
+      (S*(m*rowCap q B)+one*(num 8*((two*one)*(m*rowCap q B))*S)) E :=
+  product_distance _ _ _ _ S _ E (m*rowCap q B) one hE
+    (distance_congr (.eqRefl _) (.eqRefl _) (add_zero S) (.eqRefl _)
       (sum_distance z z' (qnegative c) (qnegative c) S zero E hE
-        (distance_symmetric _ _ _ _ hE hstep) (distance_refl_zero (qnegative c) E hE))
-  have nearOne : Γ ⊢[PRAAx] distanceBounded z c one one := by
-    ipra_radius_mono near
-  exact product_distance _ _ _ _ S _ E (m*rowCap q B) one hE dx lip
-    (head_table_bounded q l jm d c z B m hm nearOne) near'
+        (distance_symmetric _ _ _ _ hE hstep) (distance_refl_zero (qnegative c) E hE)))
+    (distance_symmetric _ _ _ _ hE (head_table_lipschitz q l jm d c z z' B m S E hm hz hz' near hE hstep hhalf))
+    (head_table_bounded q l jm d c z B m hm (by ipra_radius_mono near)) near'
 
 /-- **Cancellation of the head.** `x·(h + t) + x·((-1)·h) = x·t`. -/
 theorem cancel_head (x h t : PTm n) :
-    Γ ⊢[PRAAx] qadd (qmul x (qadd h t)) (qmul x (qmul minusOne h)) ≐ qmul x t := by
-  ipra_gauss_eq
+    Γ ⊢[PRAAx] qadd (qmul x (qadd h t)) (qmul x (qmul minusOne h)) ≐ qmul x t := by ipra_gauss_eq
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerTransferFunction

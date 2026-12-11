@@ -47,25 +47,20 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ChartRecentringCoefficients
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.BackwardDemand (horizon)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianCoefficientNameBounds (unit unit_positive subst_unit bounded_radius_mono)
 open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_power subst_radiusPoint)
-open GaussianRationalHorner (qadd qmul canonical evaluate represents canonical_unique represents_congr
-  qmul_represents qmul_canonical subst_qmul subst_evaluate)
-open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
-open GaussianRationalMetric (bounded distanceBounded qsub qsub_canonical qsub_represents subst_bounded
-  subst_distanceBounded)
-open GaussianRationalSyntheticDivision (qmul_congr rescale_to)
+open GaussianRationalHorner (qmul evaluate subst_qmul)
+open GaussianRationalMetric (bounded distanceBounded qsub)
+open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalReciprocal (power bound_congr bounded_power bounded_product_one_right)
 open GaussianRationalDistanceOrder (distance_congr)
-open GaussianRationalPowerAlgebra (qmul_commutative power_product)
-open GaussianReciprocalHorner (qmul_associative)
+open GaussianRationalPowerAlgebra (power_product)
 open GaussianRationalFiniteSum (sum)
-open GaussianRationalFubini (column subst_column)
+open GaussianRationalFubini (column)
 open GaussianRationalLowerBounds (lower)
-open GaussianRationalRiemannRefinement (termsDistance sum_distance subst_termsDistance)
-open GaussianRootSchedule (binaryLength binary_length_correct)
+open GaussianRationalRiemannRefinement (termsDistance sum_distance)
+open GaussianRootSchedule (binary_length_correct)
 open PrimeRemainderLaplaceCoefficientBuffer (buffer buffer_length subst_buffer)
 open PrimeRemainderPositiveLaplaceMoments (matrix)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid argumentBody nearRows sourceReady weightBody)
@@ -76,10 +71,10 @@ open ActualScheduleWindow (windowProgram gridGuards)
 open FinitePolePilotBox (phaseBody phaseBounds)
 open FinitePolePilotChain (diskCap)
 open FinitePolePilotDisk (innerAgreement)
-open WideCapTruncation (recentred tailBody tailData tail_body_at subst_recentred subst_tailData)
+open WideCapTruncation (recentred tailBody tailData tail_body_at subst_tailData)
 open WideCapAssembly (wideGermInputs)
 open ChartRecentringExpansion (tail_term_congr)
-open ChartRecentringHead (headValue kernelRecentring subst_headValue subst_kernelRecentring)
+open ChartRecentringHead (headValue kernelRecentring subst_headValue)
 open ChartRecentringGuard (constantCap capAt noSlack lengthSum)
 open ChartRecentringAssembly (chart_pole_contradiction constantNextHorizon constantStartHorizon)
 
@@ -99,8 +94,7 @@ ipra_subst coefficientRecentring [Syn.shift_subst,Syn.subst_shift]
 theorem coefficients_at (weight argument : PTm 2) (M d d' y y' s j : PTm n)
     (h : Γ ⊢[PRAAx] coefficientRecentring weight argument M d d' y y' s) (hj : Γ ⊢[PRAAx] lt j (succ d')) :
     Γ ⊢[PRAAx] distanceBounded (qmul (radiusPoint one (pw (num 8) j)) (column (matrix weight argument) j M y'))
-      (recentred weight argument M d y j) one (unit s) := by
-  ipra_elim h at j with [hj] using [coefficientRecentring]
+      (recentred weight argument M d y j) one (unit s) := by ipra_elim h at j with [hj] using [coefficientRecentring]
 
 /-! ### One summand -/
 
@@ -118,30 +112,22 @@ theorem summand_distance (weight argument : PTm 2) (M d d' y y' s v j : PTm n) (
     Γ ⊢[PRAAx] distanceBounded
       (inst2 GaussianRationalPowerExpansion.termBody j
         (GaussianRationalPowerExpansion.data (buffer weight argument d' M y') d' (qmul (radiusPoint one (num 8)) v)))
-      (inst2 (tailBody weight argument) j (tailData zero v d M y)) one (unit s) := by
-  let V := power v j
-  let R := radiusPoint one (pw (num 8) j)
-  let c := column (matrix weight argument) j M y'
-  have pu : Γ ⊢[PRAAx] power (qmul (radiusPoint one (num 8)) v) j ≐ qmul R V :=
-    (power_product _ _ j).eqTrans (qmul_congr ((radius_power one (num 8) j (by ipra_le!)).eqTrans
-      (radius_congr (Order.pw_one_base j) (.eqRefl _))) (.eqRefl _))
-  have left : Γ ⊢[PRAAx] inst2 GaussianRationalPowerExpansion.termBody j
-        (GaussianRationalPowerExpansion.data (buffer weight argument d' M y') d' (qmul (radiusPoint one (num 8)) v)) ≐
-      qmul (qmul R c) V := by
-    refine (GaussianRationalPowerExpansion.term_body_at _ _ _ _).eqTrans ?_
-    unfold GaussianOffDominantTerms.term
-    exact (qmul_congr (PrimeRemainderLaplaceCoefficientBuffer.coefficient_at weight argument d' M y' j hj) pu).eqTrans
-      ((qmul_associative c R V).eqSymm.eqTrans (qmul_congr (qmul_commutative c R) (.eqRefl V)))
-  exact distance_congr left.eqSymm
+      (inst2 (tailBody weight argument) j (tailData zero v d M y)) one (unit s) :=
+  let V := power v j; let R := radiusPoint one (pw (num 8) j); let c := column (matrix weight argument) j M y'
+  distance_congr ((GaussianRationalPowerExpansion.term_body_at _ _ _ _).eqTrans
+    ((qmul_congr (PrimeRemainderLaplaceCoefficientBuffer.coefficient_at weight argument d' M y' j hj)
+      ((power_product _ _ j).eqTrans (qmul_congr ((radius_power one (num 8) j (by ipra_le!)).eqTrans
+        (radius_congr (Order.pw_one_base j) (.eqRefl _))) (.eqRefl _)))).eqTrans
+      (by ipra_gauss_eq : Γ ⊢[PRAAx] qmul c (qmul R V) ≐ qmul (qmul R c) V))).eqSymm
     ((tail_body_at weight argument zero v d M y j).eqTrans (tail_term_congr weight argument M d y v (zero_add j))).eqSymm
     (.eqRefl _) (.eqRefl _) (bound_congr (qsub_mul_right _ _ _).eqSymm (Common.mul_one_right _) (.eqRefl _)
       (bounded_product_one_right (unit_positive s) hc (unit_power v j hv)))
 
 /-! ### The kernel recentring from the coefficients -/
 
-theorem self_le_power (x : PTm n) : Γ ⊢[PRAAx] le x (pw two x) := by
-  have b := binary_length_correct (Γ := Γ) x
-  exact le_trans b.andE₁ (pw_le_pw_exp Common.one_le_two b.andE₂)
+theorem self_le_power (x : PTm n) : Γ ⊢[PRAAx] le x (pw two x) :=
+  let b := binary_length_correct (Γ := Γ) x
+  le_trans b.andE₁ (pw_le_pw_exp Common.one_le_two b.andE₂)
 
 theorem kernel_point (weight argument : PTm 2) (M d d' y y' k v : PTm n) (hv : Γ ⊢[PRAAx] bounded v one one)
     (h : Γ ⊢[PRAAx] coefficientRecentring weight argument M d d' y y' (succ (k+two)+succ d')) :
@@ -150,19 +136,16 @@ theorem kernel_point (weight argument : PTm 2) (M d d' y y' k v : PTm n) (hv : �
   have terms : Γ ⊢[PRAAx] termsDistance GaussianRationalPowerExpansion.termBody (tailBody weight argument) (succ d')
       (GaussianRationalPowerExpansion.data (buffer weight argument d' M y') d' (qmul (radiusPoint one (num 8)) v))
       (tailData zero v d M y) one (unit (succ (k+two)+succ d')) := by
-    unfold termsDistance
-    ipra_enter [hj] with [hv,h] using [GaussianRationalPowerExpansion.subst_data,subst_buffer,subst_qmul,
-      subst_radiusPoint,subst_tailData,subst_unit,subst_coefficientRecentring,PTm.subst_num]
+    unfold termsDistance; ipra_enter [hj] with [hv,h] using [GaussianRationalPowerExpansion.subst_data, subst_buffer,
+      subst_qmul, subst_radiusPoint, subst_tailData, subst_unit, subst_coefficientRecentring, PTm.subst_num]
     exact summand_distance weight argument (Syn.shift M) (Syn.shift d) (Syn.shift d') (Syn.shift y) (Syn.shift y')
       (succ (Syn.shift k+two)+succ (Syn.shift d')) (Syn.shift v) (var 0) hv hj
       (coefficients_at weight argument (Syn.shift M) (Syn.shift d) (Syn.shift d') (Syn.shift y) (Syn.shift y')
         (succ (Syn.shift k+two)+succ (Syn.shift d')) (var 0) h hj)
-  have small : Γ ⊢[PRAAx] le (succ d'*one*unit (succ (k+two))) (one*unit (succ (k+two)+succ d')) :=
-    le_congr (by ipra_ring : Γ ⊢[PRAAx] unit (succ (k+two))*succ d' ≐ succ d'*one*unit (succ (k+two)))
-      (by unfold unit; ipra_pow_eq :
-        Γ ⊢[PRAAx] unit (succ (k+two))*pw two (succ d') ≐ one*unit (succ (k+two)+succ d'))
-      (mul_le_mul_left _ (self_le_power (succ d')))
-  exact bounded_radius_mono _ _ _ _ _ (unit_positive _) (unit_positive _) small
+  exact bounded_radius_mono _ _ _ _ _ (unit_positive _) (unit_positive _)
+    (le_congr (by ipra_ring : Γ ⊢[PRAAx] unit (succ (k+two))*succ d' ≐ succ d'*one*unit (succ (k+two)))
+      (by unfold unit; ipra_pow_eq : Γ ⊢[PRAAx] unit (succ (k+two))*pw two (succ d') ≐ one*unit (succ (k+two)+succ d'))
+      (mul_le_mul_left _ (self_le_power (succ d'))))
     (distance_congr (GaussianBivariatePowerExpansion.evaluate_power_sum _ d' _
       (buffer_length weight argument d' M y')).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
       (sum_distance GaussianRationalPowerExpansion.termBody (tailBody weight argument) (succ d')
@@ -173,9 +156,8 @@ theorem kernel_point (weight argument : PTm 2) (M d d' y y' k v : PTm n) (hv : �
 theorem kernel_of_coefficients (weight argument : PTm 2) (M d d' y y' k : PTm n)
     (h : Γ ⊢[PRAAx] coefficientRecentring weight argument M d d' y y' (succ (k+two)+succ d')) :
     Γ ⊢[PRAAx] kernelRecentring weight argument M d d' y y' k := by
-  unfold kernelRecentring
-  ipra_enter [hv] with [h] using [subst_coefficientRecentring,subst_buffer,subst_radiusPoint,subst_unit,
-    subst_headValue,PTm.subst_num]
+  unfold kernelRecentring; ipra_enter [hv] with [h] using [subst_coefficientRecentring, subst_buffer,
+    subst_radiusPoint, subst_unit, subst_headValue, PTm.subst_num]
   exact kernel_point weight argument _ _ _ _ _ _ (var 0) hv h
 
 /-! ### The finite pole argument from the coefficient recentring -/

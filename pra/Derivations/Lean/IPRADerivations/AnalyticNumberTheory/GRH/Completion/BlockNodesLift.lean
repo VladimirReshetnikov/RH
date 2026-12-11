@@ -163,9 +163,7 @@ theorem lift_cutoff_with_places
         pairScaleFloor (Syn.subst σ q) (Syn.subst σ m) (Syn.subst σ d) (Syn.subst σ J) (Syn.subst σ b))
     (s : Inputs) (t : PTm 1) :
     lift (cutoffWithPlaces s t) = cutoffWithPlaces (liftInputs s) (lift t) := by
-  unfold lift scalarAt
-  block_nodes_subst_unfold [substPair]
-  all_goals rfl
+  unfold lift scalarAt; block_nodes_subst_unfold [substPair]; all_goals rfl
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -177,32 +175,25 @@ theorem floor_at_packed
         pairScaleFloor (Syn.subst σ q) (Syn.subst σ m) (Syn.subst σ d) (Syn.subst σ J) (Syn.subst σ b))
     (s : Inputs) (t : PTm 1) (k x : PTm n) :
     Γ ⊢[PRAAx] scalarAt (cutoffWithPlaces (liftInputs s) (lift t)) (pairT k x) ≐
-      scalarAt (cutoffWithPlaces s t) x := by
-  rw [← lift_cutoff_with_places substPair]
-  exact agree_lift (cutoffWithPlaces s t) k x
+      scalarAt (cutoffWithPlaces s t) x := by rw [← lift_cutoff_with_places substPair]; exact agree_lift _ k x
 
 /-! ### The source guards -/
 
 theorem subst_gcd {m : ℕ} (σ : Fin n → PTm m) (u v : PTm n) :
-    Syn.subst σ (gcd u v) = gcd (Syn.subst σ u) (Syn.subst σ v) := by
-  simp only [gcd, subst_ex2, PTm.subst_succ]
+    Syn.subst σ (gcd u v) = gcd (Syn.subst σ u) (Syn.subst σ v) := by simp only [gcd, subst_ex2, PTm.subst_succ]
 
 theorem subst_source {m : ℕ} (σ : Fin n → PTm m) (q d : PTm n) :
     (source q d).subst σ = source (Syn.subst σ q) (Syn.subst σ d) := by
-  simp only [source, Fm.subst_and, Fm.subst_eq, subst_le, AnalyticNumberTheory.Fermat.subst_prime,
-    subst_gcd, subst_ap1, PTm.subst_succ, PTm.subst_zero]
+  simp only [source, Fm.subst_and, Fm.subst_eq, subst_le, AnalyticNumberTheory.Fermat.subst_prime, subst_gcd, subst_ap1, PTm.subst_succ, PTm.subst_zero]
 
 /-- **The source guard of the lifted configuration at a packed input**, from the source guard of
 the configuration at the datum. -/
 theorem source_at_packed (q d : PTm 1) (k x : PTm n)
     (h : Γ ⊢[PRAAx] source (scalarAt q x) (scalarAt d x)) :
     Γ ⊢[PRAAx] (source (lift q) (lift d)).subst (fun _ => pairT k x) := by
-  have atX : Γ ⊢[PRAAx] (source q d).subst (fun _ => x) := by
-    simpa only [subst_source, scalarAt] using h
-  have moved : Γ ⊢[PRAAx] (source q d).subst (fun _ => sndT (pairT k x)) :=
-    .eqSubst (source q d) (fun _ => x) (fun _ => sndT (pairT k x))
-      (fun _ => (snd_pair k x).eqSymm) atX
-  simpa only [subst_source, lift, scalarAt, Syn.subst_subst, subst_sndT, Syn.subst_var] using moved
+  simpa only [subst_source, lift, scalarAt, Syn.subst_subst, subst_sndT, Syn.subst_var] using
+    Prf.eqSubst (source q d) (fun _ => x) (fun _ => sndT (pairT k x)) (fun _ => (snd_pair k x).eqSymm)
+      (by simpa only [subst_source, scalarAt] using h)
 
 #print axioms lift_cutoff_with_places
 #print axioms floor_at_packed

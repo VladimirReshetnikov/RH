@@ -50,10 +50,7 @@ def selection (N level dim dimR logB logDen r t : PTm n) : Fm PTm n :=
 
 theorem one_le_rank_factor (N level : PTm n)
     (hN : Γ ⊢[PRAAx] le one N) (hLevel : Γ ⊢[PRAAx] le one level) :
-    Γ ⊢[PRAAx] le one (rankFactor N level) := by
-  unfold rankFactor
-  exact Common.one_le_mul (two * (N * N)) level
-    (Common.one_le_mul two (N * N) Common.one_le_two (Common.one_le_mul N N hN hN)) hLevel
+    Γ ⊢[PRAAx] le one (rankFactor N level) := by ipra_pos using [rankFactor]
 
 /-- The rank fraction at the rank after `K` steps. -/
 theorem selected_rank (ρ : PTm 2) (N level dim dimR K x : PTm n)
@@ -72,13 +69,10 @@ theorem selected_family (ρ : PTm 2) (N level dim dimR logB logDen K x : PTm n)
     (spread : Γ ⊢[PRAAx] spreadDecay ρ K (rankFactor N level) dim dimR x)
     (enough : Γ ⊢[PRAAx] decayEnough (rankFactor N level) dim dimR K)
     (count : Γ ⊢[PRAAx] le (K * dimR * logDen) (num 3 * dim * logB)) :
-    Γ ⊢[PRAAx] selection N level dim dimR logB logDen (inst2 ρ K x) K := by
-  have rank := selected_rank ρ N level dim dimR K x hdim seq spread enough
-  have positive : Γ ⊢[PRAAx] le one (inst2 ρ K x) :=
-    one_le_rank (rankFactor N level) (rankFactor N level + one) dim (inst2 ρ K x)
-      (one_le_rank_factor N level hN hLevel) hdim rank
-  have bounded : Γ ⊢[PRAAx] le (inst2 ρ K x) dim := rank_le_of_sequence ρ K dim x seq
-  exact .andI rank (.andI positive (.andI bounded count))
+    Γ ⊢[PRAAx] selection N level dim dimR logB logDen (inst2 ρ K x) K :=
+  let rank := selected_rank ρ N level dim dimR K x hdim seq spread enough
+  .andI rank (.andI (one_le_rank (rankFactor N level) (rankFactor N level + one) dim (inst2 ρ K x)
+    (one_le_rank_factor N level hN hLevel) hdim rank) (.andI (rank_le_of_sequence ρ K dim x seq) count))
 
 /-- **The selected family at the largest number of translates allowed by the count.** The
 translate count is derived; the spread inequality and the power inequality `decayEnough` at this
@@ -94,7 +88,6 @@ theorem selected_family_at_step_count (ρ : PTm 2) (N level dim dimR logB logDen
       decayEnough (rankFactor N level) dim dimR (stepCount dim dimR logB logDen)) :
     Γ ⊢[PRAAx] selection N level dim dimR logB logDen
       (inst2 ρ (stepCount dim dimR logB logDen) x) (stepCount dim dimR logB logDen) :=
-  selected_family ρ N level dim dimR logB logDen (stepCount dim dimR logB logDen) x hN hLevel hdim
-    seq spread enough (step_count_le dim dimR logB logDen hR hD)
+  selected_family ρ N level dim dimR logB logDen _ x hN hLevel hdim seq spread enough (step_count_le dim dimR logB logDen hR hD)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadSelectionFamily

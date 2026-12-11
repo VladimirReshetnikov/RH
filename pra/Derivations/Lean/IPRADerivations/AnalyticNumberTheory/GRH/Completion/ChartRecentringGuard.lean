@@ -40,7 +40,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ChartRecentringGuard
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.BackwardDemand (horizon horizon_final horizon_step)
+open LeanProofs.IPRA.Foundations.BackwardDemand (horizon)
 open GaussianCoefficientNameBounds (unit)
 open GaussianRootSchedule (binaryLength binary_length_correct subst_binaryLength)
 open ActualLaplaceStep (stepClock stepTail)
@@ -53,7 +53,6 @@ open WideCapOverlap (truncationGuard)
 open LeanProofs.IPRA.DiophantineNumberTheory.KhinchinReduced (sq_le_two_pow)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
 
 /-! ### The programs -/
 
@@ -73,8 +72,7 @@ theorem constant_cap_at (c : PTm 1) (t x : PTm n) : inst2 (constantCap c) t x = 
 /-- The schedule without slack: `extra = 0`. -/
 def noSlack : PTm 3 := zero
 
-theorem no_slack_at (t k x : PTm n) : inst3 noSlack t k x = zero := by
-  simp [noSlack,inst3]
+theorem no_slack_at (t k x : PTm n) : inst3 noSlack t k x = zero := by simp [noSlack,inst3]
 
 /-- `b₃ + b₄ = binaryLength (3(B+1)) + binaryLength (4(B+1))`. -/
 def lengthSum (B : PTm n) : PTm n := binaryLength (num 3*(B+one))+binaryLength (two*(two*(B+one)))
@@ -84,34 +82,24 @@ ipra_subst lengthSum [subst_binaryLength]
 
 theorem step_precision_closed (M c : PTm n) :
     Γ ⊢[PRAAx] stepPrecision M c ≐ two*c+binaryLength M+num 4 := by
-  unfold stepPrecision inputPrecision splitDegree
-  ipra_ring
+  unfold stepPrecision inputPrecision splitDegree; ipra_ring
 
-private theorem clock_step {M k j c c' : PTm n} (h : Γ ⊢[PRAAx] clock M k j ≐ c)
-    (e : Γ ⊢[PRAAx] two*c+binaryLength M+num 4 ≐ c') : Γ ⊢[PRAAx] clock M k (succ j) ≐ c' :=
+private theorem clock_step {M k j c : PTm n} (h : Γ ⊢[PRAAx] clock M k j ≐ c) :
+    Γ ⊢[PRAAx] clock M k (succ j) ≐ two*c+binaryLength M+num 4 :=
   (clock_succ M k _).eqTrans ((step_precision_closed M _).eqTrans
-    ((congrAdd (congrAdd (congrMul (.eqRefl two) h) (.eqRefl _)) (.eqRefl _)).eqTrans e))
+    (congrAdd (congrAdd (congrMul (.eqRefl two) h) (.eqRefl _)) (.eqRefl _)))
 
 /-- Eight doublings: `clock M k 8 = 256 k + 255 (binaryLength M + 4)`. -/
 theorem clock_eight (M k : PTm n) :
-    Γ ⊢[PRAAx] clock M k (num 8) ≐ num 256*k+num 255*binaryLength M+num 1020 := by
-  let b := binaryLength M
-  have c1 : Γ ⊢[PRAAx] clock M k (num 1) ≐ two*k+b+num 4 := clock_step (clock_zero M k) (.eqRefl _)
-  have c2 : Γ ⊢[PRAAx] clock M k (num 2) ≐ num 4*k+num 3*b+num 12 := clock_step c1 (by ipra_ring)
-  have c3 : Γ ⊢[PRAAx] clock M k (num 3) ≐ num 8*k+num 7*b+num 28 := clock_step c2 (by ipra_ring)
-  have c4 : Γ ⊢[PRAAx] clock M k (num 4) ≐ num 16*k+num 15*b+num 60 := clock_step c3 (by ipra_ring)
-  have c5 : Γ ⊢[PRAAx] clock M k (num 5) ≐ num 32*k+num 31*b+num 124 := clock_step c4 (by ipra_ring)
-  have c6 : Γ ⊢[PRAAx] clock M k (num 6) ≐ num 64*k+num 63*b+num 252 := clock_step c5 (by ipra_ring)
-  have c7 : Γ ⊢[PRAAx] clock M k (num 7) ≐ num 128*k+num 127*b+num 508 := clock_step c6 (by ipra_ring)
-  exact clock_step c7 (by ipra_ring)
+    Γ ⊢[PRAAx] clock M k (num 8) ≐ num 256*k+num 255*binaryLength M+num 1020 :=
+  (clock_step (clock_step (clock_step (clock_step
+    (clock_step (clock_step (clock_step (clock_step (clock_zero M k))))))))).eqTrans (by ipra_ring)
 
 /-- `stepTail B (k+2) = 512 k + 511 b₃ + b₄ + 3068`. -/
 theorem tail_closed (B k : PTm n) :
     Γ ⊢[PRAAx] stepTail B (k+two) ≐
       num 512*k+num 511*binaryLength (num 3*(B+one))+binaryLength (two*(two*(B+one)))+num 3068 := by
-  have c := clock_eight (Γ := Γ) (num 3*(B+one)) (k+two)
-  unfold stepTail stepClock inputPrecision splitDegree
-  ipra_lc 2*natEq c
+  unfold stepTail stepClock inputPrecision splitDegree; ipra_lc 2*natEq (clock_eight (Γ := Γ) (num 3*(B+one)) (k+two))
 
 /-! ### The arithmetic of the guard -/
 
@@ -124,21 +112,17 @@ theorem guard_arith (k m q b3 b4 B D : PTm n)
     (hk : Γ ⊢[PRAAx] le k (num 5*q+num 4))
     (hq : Γ ⊢[PRAAx] le (num 52+num 4*(b3+b4)) q) :
     Γ ⊢[PRAAx] le (D*(D*(B+one))*unit (succ (k+two))) (pw two (num 7*q)) := by
-  have p15 : Γ ⊢[PRAAx] pw two (num 15) ≐ num 32768 :=
-    (by ipra_pow_eq : Γ ⊢[PRAAx] pw two (num 15) ≐ num 1024*num 32).eqTrans (by ipra_ring)
+  have p15 : Γ ⊢[PRAAx] pw two (num 15) ≐ num 32768 := (by ipra_pow_eq : Γ ⊢[PRAAx] pw two (num 15) ≐ num 1024*num 32).eqTrans (by ipra_ring)
   have s1 : Γ ⊢[PRAAx] le D (pw two (num 15)*q) := by ipra_rw [p15]; ipra_le! with [hD, hm, hk, hq]
   have s2 : Γ ⊢[PRAAx] le (D*(D*(B+one))) (pw two (num 15)*q*(pw two (num 15)*q*pw two b4)) :=
     le_trans (mul_le_mul_right _ s1) (mul_le_mul_left _ (le_trans (mul_le_mul_right _ s1) (mul_le_mul_left _ hB)))
-  have s5 := sq_le_two_pow (by ipra_le! with [hq] : Γ ⊢[PRAAx] le (num 4) q)
   have s8 : Γ ⊢[PRAAx] le (D*(D*(B+one))) (pw two (num 30)*pw two q*pw two b4) :=
     le_trans (le_congr (.eqRefl _) (by ipra_pow_eq : Γ ⊢[PRAAx]
       pw two (num 15)*q*(pw two (num 15)*q*pw two b4) ≐ pw two (num 30)*(q*q)*pw two b4) s2)
-      (mul_le_mul_right _ (mul_le_mul_left _ s5))
-  have hk' : Γ ⊢[PRAAx] le (succ (k+two)) (num 5*q+num 7) := by ipra_le! with [hk]
-  have s9 : Γ ⊢[PRAAx] le (unit (succ (k+two))) (pw two (num 5*q+num 7)) := by
-    unfold unit; ipra_pow_le with [hk']
-  have hexp : Γ ⊢[PRAAx] le (num 30+q+b4+(num 5*q+num 7)) (num 7*q) := by ipra_le! with [hq]
-  exact le_trans (le_trans (mul_le_mul_right _ s8) (mul_le_mul_left _ s9)) (by ipra_pow_le with [hexp])
+      (mul_le_mul_right _ (mul_le_mul_left _ (sq_le_two_pow (by ipra_le! with [hq] : Γ ⊢[PRAAx] le (num 4) q))))
+  exact le_trans (le_trans (mul_le_mul_right _ s8) (mul_le_mul_left _ (pw_le_pw_exp Common.one_le_two
+      (by ipra_le! with [hk] : Γ ⊢[PRAAx] le (succ (k+two)) (num 5*q+num 7)))))
+    (by ipra_pow_le with [(by ipra_le! with [hq] : Γ ⊢[PRAAx] le (num 30+q+b4+(num 5*q+num 7)) (num 7*q))])
 
 /-! ### The guard at one stage -/
 
@@ -147,26 +131,19 @@ theorem half_degree_closed (cap : PTm 2) (t k x : PTm n) :
     Γ ⊢[PRAAx] halfDegree cap noSlack t k x ≐
       num 2049*k+num 2044*binaryLength (num 3*(inst2 cap t x+one))+
         num 4*binaryLength (two*(two*(inst2 cap t x+one)))+num 12272 := by
-  have c := tail_closed (Γ := Γ) (inst2 cap t x) k
-  unfold halfDegree tail
-  rw [no_slack_at]
-  ipra_lc 4*natEq c
+  unfold halfDegree tail; rw [no_slack_at]; ipra_lc 4*natEq (tail_closed (Γ := Γ) (inst2 cap t x) k)
 
 theorem guard_of_room (cap : PTm 2) (t k x : PTm n)
     (room : Γ ⊢[PRAAx] le (num 52+num 4*lengthSum (inst2 cap t x)) (quo k (num 5))) :
     Γ ⊢[PRAAx] truncationGuard (inst3 degreeProgram t (ap3 (demand cap noSlack) t k x) x)
       (inst3 degreeProgram (succ t) k x) (inst2 cap t x) k := by
-  let B := inst2 cap t x
-  let q := quo k (num 5)
-  have hB : Γ ⊢[PRAAx] le (B+one) (pw two (binaryLength (two*(two*(B+one))))) :=
-    le_trans (by ipra_le!) (binary_length_correct (two*(two*(B+one)))).andE₁
-  have hk : Γ ⊢[PRAAx] le k (num 5*q+num 4) := by
-    have h := Division.lt_mul_succ_quo (Γ := Γ) (x := k) (.eqRefl _ : Γ ⊢[PRAAx] (num 5 : PTm n) ≐ succ (num 4))
-    ipra_le! with [h]
-  have core := guard_arith k _ q _ _ B _ (degree_succ cap noSlack t k x) (half_degree_closed cap t k x) hB hk room
+  let B := inst2 cap t x; let q := quo k (num 5)
+  have core := guard_arith k _ q _ _ B _ (degree_succ cap noSlack t k x) (half_degree_closed cap t k x)
+    (le_trans (by ipra_le!) (binary_length_correct (two*(two*(B+one)))).andE₁)
+    (by have h := Division.lt_mul_succ_quo (Γ := Γ) (x := k) (.eqRefl _ : Γ ⊢[PRAAx] (num 5 : PTm n) ≐ succ (num 4))
+        ipra_le! with [h]) room
   unfold truncationGuard; rw [degree_at (succ t) k x]
-  ipra_rw [← Common.pos_of_one_le (by ipra_le! with [room] : Γ ⊢[PRAAx] le one q)]
-  exact core
+  ipra_rw [← Common.pos_of_one_le (by ipra_le! with [room] : Γ ⊢[PRAAx] le one q)]; exact core
 
 /-! ### The guard on the schedule -/
 
@@ -174,13 +151,12 @@ theorem guard_of_room (cap : PTm 2) (t k x : PTm n)
 theorem intermediate_room (c : PTm 1) (t k x : PTm n) :
     Γ ⊢[PRAAx] le (num 52+num 4*lengthSum (capAt c x))
       (quo (ap3 (demand (constantCap c) noSlack) (succ t) k x) (num 5)) := by
-  have hm := half_degree_closed (Γ := Γ) (constantCap c) (succ t) k x
-  rw [constant_cap_at] at hm
-  have hq : Γ ⊢[PRAAx] quo (ap3 (demand (constantCap c) noSlack) (succ t) k x) (num 5) ≐
-      num 2*halfDegree (constantCap c) noSlack (succ t) k x :=
-    Division.quo_eq_mul (.eqRefl _ : Γ ⊢[PRAAx] (num 5 : PTm n) ≐ succ (num 4))
-      ((demand_at (constantCap c) noSlack (succ t) k x).eqTrans (by ipra_ring))
-  ipra_rw [hq]; unfold lengthSum; ipra_le! with [hm]
+  have hm := half_degree_closed (Γ := Γ) (constantCap c) (succ t) k x; rw [constant_cap_at] at hm
+  ipra_rw [(Division.quo_eq_mul (.eqRefl _ : Γ ⊢[PRAAx] (num 5 : PTm n) ≐ succ (num 4))
+      ((demand_at (constantCap c) noSlack (succ t) k x).eqTrans (by ipra_ring)) :
+    Γ ⊢[PRAAx] quo (ap3 (demand (constantCap c) noSlack) (succ t) k x) (num 5) ≐
+      num 2*halfDegree (constantCap c) noSlack (succ t) k x)]
+  unfold lengthSum; ipra_le! with [hm]
 
 /-- The room at every stage `t < T`, from the lower bound on the final demand. -/
 theorem stage_room (c : PTm 1) (T P x t : PTm n) (ht : Γ ⊢[PRAAx] lt t T)
@@ -205,12 +181,10 @@ theorem truncation_on_schedule (c : PTm 1) (T P x : PTm n)
           (Syn.shift x))
         (inst2 (constantCap c) (var 0) (Syn.shift x))
         (horizon (demand (constantCap c) noSlack) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x))) := by
-  unfold onSchedule
-  ipra_enter [ht] with [final] using [subst_lengthSum]
-  have room := stage_room c (Syn.shift T) (Syn.shift P) (Syn.shift x) (var 0) ht final
+  unfold onSchedule; ipra_enter [ht] with [final] using [subst_lengthSum]
   exact guard_of_room (constantCap c) (var 0)
     (horizon (demand (constantCap c) noSlack) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x))
-    (Syn.shift x) (by rw [constant_cap_at]; exact room)
+    (Syn.shift x) (by rw [constant_cap_at]; exact stage_room c (Syn.shift T) (Syn.shift P) (Syn.shift x) (var 0) ht final)
 
 #print axioms tail_closed
 #print axioms guard_of_room
