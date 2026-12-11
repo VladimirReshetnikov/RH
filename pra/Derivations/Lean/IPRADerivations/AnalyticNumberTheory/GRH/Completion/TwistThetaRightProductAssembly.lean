@@ -27,10 +27,10 @@ private theorem replace_gamma (L J G A C P : PTm n)
     (hP : Γ ⊢[PRAAx] le one P) (cap : Γ ⊢[PRAAx] bounded A C one)
     (grid : Γ ⊢[PRAAx] distanceBounded L (qmul J A) one P)
     (gamma : Γ ⊢[PRAAx] distanceBounded J G one P) :
-    Γ ⊢[PRAAx] distanceBounded L (qmul G A) (one+C) P := by
-  have moved := distance_mul_left_one hP cap gamma
-  have ordered := distance_congr (qmul_commutative A J) (qmul_commutative A G) (Common.mul_one_right C) (.eqRefl _) moved
-  exact distance_triangle_same _ _ _ _ _ _ hP grid ordered
+    Γ ⊢[PRAAx] distanceBounded L (qmul G A) (one+C) P :=
+  distance_triangle_same _ _ _ _ _ _ hP grid
+    (distance_congr (qmul_commutative A J) (qmul_commutative A G) (Common.mul_one_right C) (.eqRefl _)
+      (distance_mul_left_one hP cap gamma))
 
 def productError (C M : PTm n) : PTm n := (one+C)*(two*(M*C)+(one+C))+M*M
 
@@ -46,29 +46,19 @@ theorem right_grid_product (L R J G A B C M P : PTm n)
     Γ ⊢[PRAAx] distanceBounded (qmul L R) (qmul G G) (productError C M) P := by
   let E := one+C
   let N := M*C
-  let S := qmul G G
-  have nearL := replace_gamma L J G A C P hP aCap left gamma
   have nearR := replace_gamma R J G B C P hP bCap right gamma
-  have lCap := bounded_product_one gCap aCap
-  have rCap := bounded_product_one gCap bCap
-  have scaled : Γ ⊢[PRAAx] bounded (qmul G B) (N*P) P :=
-    bounded_radius_mono _ _ _ _ _ (le_refl one) hP
-      (le_congr (.eqRefl _) (Common.mul_one_right (N*P)).eqSymm (le_refl _)) rCap
-  have actual : Γ ⊢[PRAAx] bounded R (N+E) one := by
-    have norm := norm_from_distance_same hP nearR scaled
-    have cost : Γ ⊢[PRAAx] le E (E*P) :=
-      le_congr (Common.mul_one_right E) (.eqRefl _) (mul_le_mul_left E hP)
-    have pay : Γ ⊢[PRAAx] le ((E+N*P)*one) ((N+E)*P) :=
-      le_congr (by ipra_ring) (by ipra_ring) (add_le_add₂ cost (le_refl (N*P)))
-    exact bounded_radius_mono _ _ _ _ _ hP (le_refl one) pay norm
-  have moved := product_distance _ _ _ _ E E P (N+E) N hP nearL nearR actual lCap
-  have pair := qmul_shuffle (Γ := Γ) G A G B
-  have near := distance_congr (.eqRefl _) pair (.eqRefl _) (.eqRefl _) moved
-  have last := distance_mul_left_one hP (bounded_product_one gCap gCap) inverse
-  have unit := qmul_one_right S (qmul_canonical (Γ := Γ) G G)
-  have square := distance_congr (.eqRefl _) unit (Common.mul_one_right (M*M)) (.eqRefl _) last
-  have joined := distance_triangle_same _ _ _ _ _ _ hP near square
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by dsimp only [productError, E, N]; ipra_ring) (.eqRefl _) joined
+  have actual : Γ ⊢[PRAAx] bounded R (N+E) one :=
+    bounded_radius_mono _ _ _ _ _ hP (le_refl one)
+      (le_congr (by dsimp only [E]; ipra_ring) (by ipra_ring) (add_le_add₂ (le_congr (Common.mul_one_right E) (.eqRefl _) (mul_le_mul_left E hP)) (le_refl (N*P))))
+      (norm_from_distance_same hP nearR (bounded_radius_mono _ _ _ _ _ (le_refl one) hP
+        (le_congr (.eqRefl _) (Common.mul_one_right (N*P)).eqSymm (le_refl _)) (bounded_product_one gCap bCap)))
+  exact distance_congr (.eqRefl _) (.eqRefl _) (by dsimp only [productError, E, N]; ipra_ring) (.eqRefl _)
+    (distance_triangle_same _ _ _ _ _ _ hP
+      (distance_congr (.eqRefl _) (qmul_shuffle G A G B) (.eqRefl _) (.eqRefl _)
+        (product_distance _ _ _ _ E E P (N+E) N hP (replace_gamma L J G A C P hP aCap left gamma)
+          nearR actual (bounded_product_one gCap aCap)))
+      (distance_congr (.eqRefl _) (qmul_one_right (qmul G G) (qmul_canonical G G)) (Common.mul_one_right (M*M)) (.eqRefl _)
+        (distance_mul_left_one hP (bounded_product_one gCap gCap) inverse)))
 
 #print axioms right_grid_product
 

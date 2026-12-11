@@ -53,19 +53,16 @@ private theorem decay_observation_congr (p a b c d : PTm n)
     with [h] using [exponentialInputData]
 
 private theorem affine_distance (L E D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
-    Γ ⊢[PRAAx] distanceBounded (qadd qone (decayPoint (L+E) D)) (qadd qone (decayPoint L D)) E D := by
+    Γ ⊢[PRAAx] distanceBounded (qadd qone (decayPoint (L+E) D)) (qadd qone (decayPoint L D)) E D :=
   let a := decayPoint L D
   let b := decayPoint E D
-  have split : Γ ⊢[PRAAx] decayPoint (L+E) D ≐ qadd a b :=
-    ((decay_point_add L D E D hD hD).eqTrans
-      ((decay_point_congr (by ipra_ring) (.eqRefl _)).eqTrans (decay_point_cancel D (L+E) D hD hD))).eqSymm
-  have diff : Γ ⊢[PRAAx] GaussianRationalMetric.qsub (qadd qone (decayPoint (L+E) D))
-      (qadd qone a) ≐ b :=
-    (qsub_congr ((qadd_congr (.eqRefl qone) split).eqTrans (qadd_associative qone a b).eqSymm) (.eqRefl _)).eqTrans
-      (qadd_sub_cancel _ _ (qnegative_canonical _))
-  have radius := bound_congr (fraction_is_radius_point E D hD).eqSymm (.eqRefl _) (.eqRefl _)
-    (radius_bounded E D hD)
-  exact bound_congr diff.eqSymm (.eqRefl _) (.eqRefl _) (bounded_negative _ _ _ hD radius)
+  bound_congr
+    ((qsub_congr ((qadd_congr (.eqRefl qone)
+        ((decay_point_add L D E D hD hD).eqTrans
+          ((decay_point_congr (by ipra_ring) (.eqRefl _)).eqTrans (decay_point_cancel D (L+E) D hD hD))).eqSymm).eqTrans
+        (qadd_associative qone a b).eqSymm) (.eqRefl _)).eqTrans (qadd_sub_cancel _ _ (qnegative_canonical _))).eqSymm
+    (.eqRefl _) (.eqRefl _) (bounded_negative _ _ _ hD
+      (bound_congr (fraction_is_radius_point E D hD).eqSymm (.eqRefl _) (.eqRefl _) (radius_bounded E D hD)))
 
 /-- On a positive cell of width `E/B`, compare the next original
 Gaussian sample with its linear step using the unchanged earlier sample.
@@ -88,32 +85,26 @@ theorem original_gaussian_linear_increment (p A E B c d M : PTm n)
   let T := c*(A*A)
   let P := unit p
   let Q := D*D*P
-  let W := weight p A B c d
   have hD : Γ ⊢[PRAAx] le one D := by ipra_pos with [hB, hd] using [D]
   have hT : Γ ⊢[PRAAx] le one T := by ipra_pos with [hA, hc] using [T]
   have hF : Γ ⊢[PRAAx] le one F := by ipra_pos with [hA, hE, hc] using [F]
   have hQ := positive_product (Γ := Γ) _ _ (positive_product _ _ hD hD) (unit_positive p)
-  have aligned : Γ ⊢[PRAAx] ap2 decayF p (decayData (T*D+F*D) (D*D)) ≐ weight p (A+E) B c d := by
-    apply decay_observation_congr
-    exact (decay_point_congr (show Γ ⊢[PRAAx] T*D+F*D ≐ D*(c*((A+E)*(A+E))) by
-      dsimp only [T, F]; ipra_ring) (.eqRefl _)).eqTrans (decay_point_cancel D _ D hD hD)
-  have raw := decay_linear_increment T D F D p hT hD hF hD small
-  have first := distance_congr aligned (.eqRefl _) (.eqRefl _) (.eqRefl _) raw
+  have aligned : Γ ⊢[PRAAx] ap2 decayF p (decayData (T*D+F*D) (D*D)) ≐ weight p (A+E) B c d :=
+    decay_observation_congr _ _ _ _ _ ((decay_point_congr
+      (show Γ ⊢[PRAAx] T*D+F*D ≐ D*(c*((A+E)*(A+E))) by dsimp only [T, F]; ipra_ring) (.eqRefl _)).eqTrans
+      (decay_point_cancel D _ D hD hD))
   have split : Γ ⊢[PRAAx] F ≐ L+C := by dsimp only [F, L, C]; ipra_ring
-  have direct := distance_congr (qadd_congr (.eqRefl qone) (decay_point_congr split.eqSymm (.eqRefl D)))
-    (.eqRefl _) (.eqRefl _) (.eqRefl _) (affine_distance L C D hD)
-  have bridge := distance_mul_left_one hD (decay_observation_uniform_bound T D p hT hD) direct
-  have scale := distance_radius_mono _ _ (three*C) D (three*C*D*P) Q hD hQ
-    (le_of_eq_add (d := zero) (by dsimp only [Q]; ipra_ring)) bridge
-  have both := distance_triangle_same _ _ _ _ _ Q hQ first scale
   have linCap : Γ ⊢[PRAAx] le F (S*E) :=
     le_congr (.eqRefl _) (by dsimp only [S]; ipra_ring) (mul_le_mul_left c (mul_le_mul_left E cap))
-  have squareCap := mul_le_mul_right P (mul_le_mul_left three (Common.mul_le_mul linCap linCap))
-  have clears : Γ ⊢[PRAAx] le (three*F*F*P+num 20*(D*D)+three*C*D*P)
-      ((three*(S*S)+three*c*D)*(E*E)*P+num 20*(D*D)) :=
-    le_congr (by dsimp only [C]; ipra_ring) (by dsimp only [C]; ipra_ring)
-      (add_le_add_right (num 20*(D*D)+three*C*D*P) squareCap)
-  exact distance_radius_mono_same hQ clears both
+  exact distance_radius_mono_same hQ
+    (le_congr (by dsimp only [C]; ipra_ring) (by dsimp only [C]; ipra_ring)
+      (add_le_add_right (num 20*(D*D)+three*C*D*P) (mul_le_mul_right P (mul_le_mul_left three (Common.mul_le_mul linCap linCap)))))
+    (distance_triangle_same _ _ _ _ _ Q hQ
+      (distance_congr aligned (.eqRefl _) (.eqRefl _) (.eqRefl _) (decay_linear_increment T D F D p hT hD hF hD small))
+      (distance_radius_mono _ _ (three*C) D (three*C*D*P) Q hD hQ (le_of_eq_add (d := zero) (by dsimp only [Q]; ipra_ring))
+        (distance_mul_left_one hD (decay_observation_uniform_bound T D p hT hD)
+          (distance_congr (qadd_congr (.eqRefl qone) (decay_point_congr split.eqSymm (.eqRefl D)))
+            (.eqRefl _) (.eqRefl _) (.eqRefl _) (affine_distance L C D hD)))))
 
 #print axioms original_gaussian_linear_increment
 

@@ -56,13 +56,11 @@ theorem half_weight (K a b N : PTm n)
   have base : Γ ⊢[PRAAx] le ((w*w)*N) (u*u) := by
     ipra_rw [← Common.pw_two w, ← pw_one N, ← Common.pw_two u, pw_pow two K two]
     exact rw_spec_le K one two N Common.one_le_two
-  have fit : Γ ⊢[PRAAx] le (num 49) (num 25*N) := by ipra_le! with [hN]
-  have clear := le_trans (mul_le_mul_right (w*w) fit)
-    (le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left (num 25) base))
-  have square : Γ ⊢[PRAAx] le (pw (num 7*w) two) (pw (num 5*u) two) := by
-    ipra_rw* [Common.pw_two]
-    exact le_congr (by ipra_ring) (by ipra_ring) clear
-  exact le_trans (mul_le_mul_left (num 7) capped) (PowerCleared.pw_le_cancel square)
+  refine le_trans (mul_le_mul_left (num 7) capped) (PowerCleared.pw_le_cancel (k := one) ?_)
+  ipra_rw* [Common.pw_two]
+  exact le_congr (by ipra_ring) (by ipra_ring) (le_trans
+    (mul_le_mul_right (w*w) (show Γ ⊢[PRAAx] le (num 49) (num 25*N) by ipra_le! with [hN]))
+    (le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left (num 25) base)))
 
 private theorem prime_sample_bound (q j c K p N a b u v den : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hj : Γ ⊢[PRAAx] lt j (count q))
@@ -72,12 +70,12 @@ private theorem prime_sample_bound (q j c K p N a b u v den : PTm n)
     Γ ⊢[PRAAx] bounded (primeSample q j c K p N a b u v den) (num 3) (num 4) := by
   have realWeight : Γ ⊢[PRAAx] bounded (weight K a b N) (num 5) (num 7) := by
     ipra_radius_mono (weight_bound K a b N) with [half_weight K a b N hb hσ hN]
-  have phase := phase_bound p N u v den (le_trans Common.one_le_two hN) hden hp
-  have coeff := sample_unit_reserve q j c N (Common.pos_of_one_le hq) hj hc
   have h7 : Γ ⊢[PRAAx] le one (num 7) := by ipra_pos
   have h64 : Γ ⊢[PRAAx] le one (num 64) := by ipra_pos
-  ipra_radius_mono (bounded_product _ _ _ _ _ _ h64 (positive_product _ _ h7 h64) coeff
-    (bounded_product _ _ _ _ _ _ h7 h64 realWeight phase))
+  ipra_radius_mono (bounded_product _ _ _ _ _ _ h64 (positive_product _ _ h7 h64)
+    (sample_unit_reserve q j c N (Common.pos_of_one_le hq) hj hc)
+    (bounded_product _ _ _ _ _ _ h7 h64 realWeight
+      (phase_bound p N u v den (le_trans Common.one_le_two hN) hden hp)))
 
 /-- The literal named factor has the local quarter lower bound. -/
 theorem named_factor_lower (r q j N a b u v den : PTm n)
@@ -89,37 +87,27 @@ theorem named_factor_lower (r q j N a b u v den : PTm n)
   let p := GaussianFastValueCut.exponent ChangedLevelEulerFactorName.cost r
   let c := phasePrecisionFloor p
   let K := RawCharacterRealWeightAgreement.rawClock p b
-  let e := primeSample q j c K p N a b u v den
   let f := factor q j c K p N a b u v den
   have later : Γ ⊢[PRAAx] le (num 26) p := le_trans hr (le_add_right _ _)
-  have hc : Γ ⊢[PRAAx] le (num 552) c := by
-    unfold c phasePrecisionFloor
-    ipra_le! with [later]
-  have hp : Γ ⊢[PRAAx] le (num 7) p := by ipra_le! with [later]
-  have small := prime_sample_bound q j c K p N a b u v den hq hj hc hp hb hσ hN hden
+  have hc : Γ ⊢[PRAAx] le (num 552) c := by unfold c phasePrecisionFloor; ipra_le! with [later]
   have near : Γ ⊢[PRAAx] bounded (qsub qone f) (num 3) (num 4) := by
-    have eq : Γ ⊢[PRAAx] qsub qone f ≐ e := by
-      unfold f factor e primeSample
-      ipra_gauss_eq
-    ipra_metric_congr small with [eq]
+    have eq : Γ ⊢[PRAAx] qsub qone f ≐ primeSample q j c K p N a b u v den := by
+      unfold f factor primeSample; ipra_gauss_eq
+    ipra_metric_congr (prime_sample_bound q j c K p N a b u v den hq hj hc (by ipra_le! with [later]) hb hσ hN hden) with [eq]
   have h4 := Common.one_le_succ (Γ := Γ) (num 3)
-  have start := LargeValueStep.lower_weaken qone (one+num 3) (num 4) (one+one) two
-    h4 Common.one_le_two (by ipra_le!) LargeValueStep.one_lower
   ipra_rw [name_at_literal_factor r q j N a b u v den]
-  exact lower_after_error qone f one (num 3) (num 4) (Common.one_le_succ (num 2)) h4 start near
+  exact lower_after_error qone f one (num 3) (num 4) (Common.one_le_succ (num 2)) h4
+    (LargeValueStep.lower_weaken qone (one+num 3) (num 4) (one+one) two h4 Common.one_le_two (by ipra_le!) LargeValueStep.one_lower) near
 
 /-- Every observation at a nonunit is the exact neutral factor. -/
 theorem named_factor_one_of_nonunit (r q j N a b u v den : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hj : Γ ⊢[PRAAx] lt j (count q))
     (hu : Γ ⊢[PRAAx] neg (gcd N q ≐ one)) :
-    Γ ⊢[PRAAx] ap2 nameF r (data q j N a b u v den) ≐ qone := by
-  let p := GaussianFastValueCut.exponent ChangedLevelEulerFactorName.cost r
-  let c := phasePrecisionFloor p
-  let w := weightedPhase (RawCharacterRealWeightAgreement.rawClock p b) p a b u v den N
-  have zero := source_sample_zero q j c N (Common.pos_of_one_le hq) hj hu
-  have product := (qmul_congr zero (.eqRefl w)).eqTrans (qmul_zero_left w)
-  exact (name_at_literal_factor r q j N a b u v den).eqTrans
-    ((qsub_congr (.eqRefl qone) product).eqTrans (qsub_zero_right qone qone_canonical))
+    Γ ⊢[PRAAx] ap2 nameF r (data q j N a b u v den) ≐ qone :=
+  (name_at_literal_factor r q j N a b u v den).eqTrans
+    ((qsub_congr (.eqRefl qone)
+      ((qmul_congr (source_sample_zero q j _ N (Common.pos_of_one_le hq) hj hu) (.eqRefl _)).eqTrans (qmul_zero_left _))).eqTrans
+      (qsub_zero_right qone qone_canonical))
 
 #print axioms half_weight
 #print axioms named_factor_lower

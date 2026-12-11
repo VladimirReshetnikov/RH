@@ -64,12 +64,10 @@ private theorem point_body_at (J S H first u : PTm n) :
   have height : Γ ⊢[PRAAx] sndT (sndT (fstT data)) ≐ H := by ipra_pair_simp using [data, gridData]
   have left : Γ ⊢[PRAAx] fstT (sndT data) ≐ first := by ipra_pair_simp using [data, gridData]
   have span : Γ ⊢[PRAAx] sndT (sndT data) ≐ horizontalSpan S first := by ipra_pair_simp using [data, gridData]
+  change Γ ⊢[PRAAx] inst2 pointBody u data ≐ _
   simp only [pointBody, inst2, subst_centeredVertex, RectangularGridIndex.subst_column,
     RectangularGridIndex.subst_row, subst_fstT, subst_sndT, PTm.subst_add, Syn.subst_var,
     Matrix.cons_val_zero, Matrix.cons_val_one]
-  change Γ ⊢[PRAAx] centeredVertex (fstT (fstT data)) (fstT (sndT (fstT data))) (sndT (sndT (fstT data)))
-    (fstT (sndT data)+column (sndT (sndT data)) u) (row (sndT (sndT data)) u) ≐
-    centeredVertex J S H (first+column (horizontalSpan S first) u) (row (horizontalSpan S first) u)
   ipra_congr! with [chart, scale, height, left, span] using [subst_centeredVertex]
 
 theorem entry_at (J S H first u : PTm n)
@@ -81,13 +79,12 @@ theorem entry_at (J S H first u : PTm n)
     Γ ⊢[PRAAx] (entry (points J S H first) u ≐ centeredVertex J S H x y) ⋏
       le first x ⋏ le x (num 4*S) ⋏ le y (verticalSpan S H) := by
   intro W x y
-  have actual := lt_congr (.eqRefl _) (points_length J S H first) hu
-  have indexFits := Order.le_of_lt_succ (lt_congr (.eqRefl _) (points_length_last J S H first) hu)
-  ipra_rcases coordinate_bounds W (verticalSpan S H) u indexFits as ⟨realFits, imagFits⟩
-  have read := (sequence_decode pointBody actual).eqTrans (point_body_at J S H first u)
-  have bound : Γ ⊢[PRAAx] le x (num 4*S) :=
-    le_congr (.eqRefl _) (eq_add_of_le firstFits).eqSymm (add_le_add_left first realFits)
-  exact .andI read (.andI (le_add_right _ _) (.andI bound imagFits))
+  ipra_rcases coordinate_bounds W (verticalSpan S H) u
+    (Order.le_of_lt_succ (lt_congr (.eqRefl _) (points_length_last J S H first) hu)) as ⟨realFits, imagFits⟩
+  exact .andI ((sequence_decode pointBody (lt_congr (.eqRefl _) (points_length J S H first) hu)).eqTrans
+      (point_body_at J S H first u))
+    (.andI (le_add_right _ _) (.andI
+      (le_congr (.eqRefl _) (eq_add_of_le firstFits).eqSymm (add_le_add_left first realFits)) imagFits))
 
 /-- Every displayed report vertex has its exact stored address. -/
 theorem at_vertex (J S H first x y : PTm n)
@@ -99,16 +96,12 @@ theorem at_vertex (J S H first x y : PTm n)
       (entry (points J S H first) u ≐ centeredVertex J S H x y) := by
   intro W u
   have firstFits := le_trans hfirst hx
-  have sumFits : Γ ⊢[PRAAx] le (first+monus x first) (first+W) :=
-    le_congr (eq_add_of_le hfirst) (eq_add_of_le firstFits) hx
-  have offsetFits : Γ ⊢[PRAAx] le (monus x first) W := by ipra_le! with [sumFits]
-  ipra_rcases at_index W (verticalSpan S H) (monus x first) y offsetFits hy as ⟨within, atX, atY⟩
+  ipra_rcases at_index W (verticalSpan S H) (monus x first) y
+    (Order.monus_le_of_le_add (le_congr (.eqRefl _) (eq_add_of_le firstFits) hx)) hy as ⟨within, atX, atY⟩
   have live := lt_congr (.eqRefl _) (points_length_last J S H first).eqSymm (Order.lt_succ_of_le within)
-  have read := (entry_at J S H first u (le_trans hfirst hx) live).andE₁
-  have horizontal := (congrAdd (.eqRefl first) atX).eqTrans (eq_add_of_le hfirst).eqSymm
-  have point : Γ ⊢[PRAAx] centeredVertex J S H (first+column W u) (row W u) ≐ centeredVertex J S H x y := by
-    ipra_congr! with [horizontal, atY] using [subst_centeredVertex]
-  exact .andI live (read.eqTrans point)
+  exact .andI live ((entry_at J S H first u firstFits live).andE₁.eqTrans (by
+    ipra_congr! with [(congrAdd (.eqRefl first) atX).eqTrans (eq_add_of_le hfirst).eqSymm, atY]
+      using [subst_centeredVertex]))
 
 #print axioms entry_at
 #print axioms at_vertex
