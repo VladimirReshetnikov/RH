@@ -2884,6 +2884,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.GridCoverVertical
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.StripGridFar
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.StripGridFinal
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.StripGridColumns
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.NearOneGridGeometry
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.StripGridChoice
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.StripGridFeet
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.VerticalAgreementTurn
