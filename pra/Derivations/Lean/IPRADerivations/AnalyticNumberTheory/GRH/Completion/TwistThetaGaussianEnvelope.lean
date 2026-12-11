@@ -1,0 +1,145 @@
+import IPRADerivations.Analysis.Exponential.PositiveAxis.FiniteEstimates.GaussianPositiveExponentialTermBound
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Foundations.PowerTactics
+
+/-! A finite rational Gaussian weight and the two bounds for power interpolation. -/
+
+set_option autoImplicit false
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaGaussianEnvelope
+
+open_ipra
+open LeanProofs.IPRA.Analysis
+open GaussianPositiveExponentialTermBound (actual_positive_fraction original_monomial_lower)
+open GaussianPositiveExponentialProduct (positive_scalar_sum)
+open GaussianRationalPolynomialExponential (scalarSum scalarBody)
+open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_numerator_norm)
+open GaussianPositiveRealArithmetic (numerator natural_representation)
+open GaussianRationalHorner (represents represents_congr)
+open RationalGaussianEmbedding (axis_roundtrip embed_from_representation)
+open RationalSupMetric (denominatorOf)
+open Products (fact)
+
+variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+private abbrev taylor (a b K : PTm n) : PTm n := scalarSum (radiusPoint a b) K
+private abbrev taylorNum (a b K : PTm n) : PTm n := numerator (fstT (taylor a b K))
+private abbrev taylorDen (a b K : PTm n) : PTm n := denominatorOf (fstT (taylor a b K))
+
+/-- The real numerator of the positive Taylor sum and its positive denominator
+are exchanged to form the reciprocal. Here A/B is the theta argument and
+U/V is the Gaussian parameter. -/
+def weightNumerator (A B U V j K : PTm n) : PTm n :=
+  pw A j * taylorDen (U*(A*A)) (V*(B*B)) K
+
+def weightDenominator (A B U V j K : PTm n) : PTm n :=
+  pw B j * taylorNum (U*(A*A)) (V*(B*B)) K
+
+private theorem taylor_represents (a b K : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
+    Γ ⊢[PRAAx] represents (taylor a b K) (radiusNumerator (taylorNum a b K)) (taylorDen a b K) := by
+  let s := taylor a b K
+  have hs := positive_scalar_sum _ K (actual_positive_fraction a b hb)
+  have can := GaussianRationalFiniteSum.sum_canonical (Γ := Γ) scalarBody (succ K) (radiusPoint a b)
+  have axis := (GaussianTranslatedNonconstant.recode_eq s can).eqSymm.eqTrans (axis_roundtrip s hs.andE₁)
+  exact represents_congr axis.eqSymm (GaussianRootAlgebra.equal_refl _) (.eqRefl _)
+    (embed_from_representation _ _ _ (natural_representation _ hs.andE₂))
+
+private theorem term_cleared (a b K j : PTm n) (hb : Γ ⊢[PRAAx] le one b)
+    (hj : Γ ⊢[PRAAx] le j K) :
+    Γ ⊢[PRAAx] le (pw a j*taylorDen a b K) ((fact j*pw b j)*taylorNum a b K) := by
+  let N := taylorNum a b K
+  let D := taylorDen a b K
+  let u := pw a j
+  let v := fact j*pw b j
+  have hD := RationalArgmin.denominator_positive (Γ := Γ) (fstT (taylor a b K))
+  have hv := Common.mul_le_mul (GaussianRationalPolynomialExponential.factorial_positive (Γ := Γ) j) (pw_one_le hb j)
+  have h := GaussianRationalLowerBounds.lower_to_cleared (taylor a b K) (radiusNumerator N) D u v
+    hD (le_congr (one_mul one) (.eqRefl _) hv) (taylor_represents a b K hb)
+    (original_monomial_lower a b j K hb hj)
+  change Γ ⊢[PRAAx] le (u*D) (v*N)
+  apply Common.le_of_sq_le
+  exact le_congr (by ipra_ring)
+    ((congrMul (.eqRefl _) (radius_numerator_norm N)).eqTrans (by ipra_ring)) h
+
+private theorem taylor_constant (a b K : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
+    Γ ⊢[PRAAx] le (taylorDen a b K) (taylorNum a b K) := by
+  have h := term_cleared a b K zero hb (zero_le K)
+  exact le_congr ((congrMul (pw_zero a) (.eqRefl _)).eqTrans (one_mul _))
+    ((congrMul (congrMul (fact_zero zero) (pw_zero b)) (.eqRefl _)).eqTrans (by ipra_ring)) h
+
+private theorem taylor_quadratic (a b K : PTm n) (hb : Γ ⊢[PRAAx] le one b)
+    (hK : Γ ⊢[PRAAx] le two K) :
+    Γ ⊢[PRAAx] le ((a*a)*taylorDen a b K) ((two*(b*b))*taylorNum a b K) := by
+  have factorialOne : Γ ⊢[PRAAx] fact one ≐ one :=
+    (fact_succ zero zero).eqTrans ((congrMul (fact_zero zero) (.eqRefl _)).eqTrans (one_mul _))
+  have factorialTwo : Γ ⊢[PRAAx] fact two ≐ two :=
+    (fact_succ one zero).eqTrans ((congrMul factorialOne (.eqRefl _)).eqTrans (one_mul _))
+  exact le_congr (by ipra_pow_eq) (by ipra_pow_eq with [factorialTwo])
+    (term_cleared a b K two hb hK)
+
+private theorem quartic_bound (A B U V K : PTm n) (hV : Γ ⊢[PRAAx] le one V)
+    (hB : Γ ⊢[PRAAx] le one B) (hc : Γ ⊢[PRAAx] le (two*V) U) (hK : Γ ⊢[PRAAx] le two K) :
+    Γ ⊢[PRAAx] le (pw A (num 4)*taylorDen (U*(A*A)) (V*(B*B)) K)
+      (pw B (num 4)*taylorNum (U*(A*A)) (V*(B*B)) K) := by
+  let a := U*(A*A)
+  let b := V*(B*B)
+  let N := taylorNum a b K
+  let D := taylorDen a b K
+  have hb := GaussianRationalHorner.positive_product V (B*B) hV
+    (GaussianRationalHorner.positive_product B B hB hB)
+  have hVle : Γ ⊢[PRAAx] le V U :=
+    le_trans (le_congr (one_mul V) (.eqRefl _) (Common.mul_le_mul Common.one_le_two (le_refl V))) hc
+  have factor : Γ ⊢[PRAAx] le ((two*V)*V) (U*U) := Common.mul_le_mul hc hVle
+  have spread := mul_le_mul_right (pw A (num 4)*D) factor
+  have lower : Γ ⊢[PRAAx] le (((two*V)*V)*(pw A (num 4)*D)) ((a*a)*D) :=
+    le_congr (.eqRefl _) (by ipra_pow_eq using [a]) spread
+  have upper : Γ ⊢[PRAAx] le ((a*a)*D) (((two*V)*V)*(pw B (num 4)*N)) :=
+    le_congr (.eqRefl _) (by ipra_pow_eq using [b]) (taylor_quadratic a b K hb hK)
+  have pos := GaussianRationalHorner.positive_product (two*V) V
+    (GaussianRationalHorner.positive_product two V (le_succ_self one) hV) hV
+  exact Common.mul_cancel_le pos (le_trans lower upper)
+
+private theorem compare_power (A B N D e : PTm n) (hB : Γ ⊢[PRAAx] le one B)
+    (h0 : Γ ⊢[PRAAx] le D N) (h4 : Γ ⊢[PRAAx] le (pw A (num 4)*D) (pw B (num 4)*N))
+    (he : Γ ⊢[PRAAx] le e (num 4)) : Γ ⊢[PRAAx] le (pw A e*D) (pw B e*N) := by
+  ipra_rcases lt_or_le B A as large | small with [hB, h0, h4, he]
+  · let t := monus (num 4) e
+    have split := eq_add_of_le he
+    have order := le_of_lt large
+    have powers : lt B A :: Γ ⊢[PRAAx] le (pw B t) (pw A t) := by ipra_pow_le with [order]
+    have expanded : lt B A :: Γ ⊢[PRAAx] le (pw A t*(pw A e*D)) (pw B t*(pw B e*N)) :=
+      le_congr (by ipra_pow_eq with [split]) (by ipra_pow_eq with [split]) h4
+    exact Common.mul_cancel_le (pw_one_le hB t)
+      (le_trans (mul_le_mul_right (pw A e*D) powers) expanded)
+  · exact Common.mul_le_mul (by ipra_pow_le with [small]) h0
+
+/-- The finite rational weight has positive denominator, is at most one, and
+remains at most one after multiplication by (A/B)^2. The two orders are
+exactly the cleared inputs of TwistThetaWeightPower.interpolate. -/
+theorem envelope (A B U V j K : PTm n) (hB : Γ ⊢[PRAAx] le one B)
+    (hV : Γ ⊢[PRAAx] le one V) (hc : Γ ⊢[PRAAx] le (two*V) U)
+    (hj : Γ ⊢[PRAAx] le j one) (hK : Γ ⊢[PRAAx] le two K) :
+    let C := weightNumerator A B U V j K
+    let D := weightDenominator A B U V j K
+    Γ ⊢[PRAAx] le one D ⋏ (le C D ⋏ le (A*A*C) (B*B*D)) := by
+  intro C D
+  let a := U*(A*A)
+  let b := V*(B*B)
+  let N := taylorNum a b K
+  let d := taylorDen a b K
+  have hb := GaussianRationalHorner.positive_product V (B*B) hV
+    (GaussianRationalHorner.positive_product B B hB hB)
+  have zeroth := taylor_constant a b K hb
+  have fourth := quartic_bound A B U V K hV hB hc hK
+  have positive := le_trans (RationalArgmin.denominator_positive (Γ := Γ) (fstT (taylor a b K))) zeroth
+  have combined := GaussianRationalHorner.positive_product (pw B j) N (pw_one_le hB j) positive
+  have unit := compare_power A B N d j hB zeroth fourth (le_trans hj (by ipra_le 3))
+  have limit : Γ ⊢[PRAAx] le (two+j) (num 4) := by ipra_le! with [hj]
+  have square := compare_power A B N d (two+j) hB zeroth fourth limit
+  refine .andI combined (.andI unit ?_)
+  change Γ ⊢[PRAAx] le (A*A*(pw A j*d)) (B*B*(pw B j*N))
+  exact le_congr (by ipra_pow_eq) (by ipra_pow_eq) square
+
+#print axioms envelope
+
+end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaGaussianEnvelope
