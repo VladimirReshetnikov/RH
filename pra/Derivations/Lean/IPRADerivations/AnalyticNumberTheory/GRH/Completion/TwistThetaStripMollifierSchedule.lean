@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaOrdinaryStripMollifierCap
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaCommonMellinPolynomialSlices
 import IPRADerivations.Core.RewriteTactics
 
 /-! Read the exact high-time count from an already computed complete right
@@ -13,21 +14,28 @@ open LeanProofs.IPRA.Analysis
 open ComplexLogarithmRemainder (re)
 open GaussianCoefficientNameBounds (unit)
 open GaussianEulerIntegrandName (coefficient)
+open GaussianEuclideanDistanceName (fraction)
 open GaussianGammaEulerHeadShift (shifted)
 open GaussianRationalHorner (evaluate)
 open GaussianRationalMetric (bounded)
+open GaussianRationalMonicReduction (evaluate_congr)
 open GaussianRationalReciprocal (bound_congr)
+open RationalArgmin (rationalLE)
+open RationalArithmetic (add)
+open TwistThetaAmplitudes (unitAmplitudes)
 open TwistChoiceSelection (parameters)
 open TwistThetaDetectorGrid (meshFactor mesh_factor_positive)
 open TwistThetaLeftMellinFineCells (powerPrecision)
 open TwistThetaMellinAffinePower (centered)
-open TwistThetaOrdinaryAmplitudes (mobiusBody)
+open TwistThetaOrdinaryAmplitudes (mobiusBody mobius_unit_amplitudes)
+open TwistThetaOrdinaryStripMollifierScore (ordinary_unmarked_mollifier_score)
 open TwistThetaPrimitiveCatalogueWidth (selector selectorData)
+open TwistThetaRefinedGridQuadrature (refinedGrid)
 open TwistThetaTruncationGrid (coefficientCutoff)
 open TwistThetaWidthRefinedScores (widthPrecision)
 open TwistThetaCommonMellinPolynomialSlices (originPolynomialSlice subst_originPolynomialSlice)
 open TwistThetaStripMollifierLowGrid (lowCount)
-open TwistThetaStripMollifierPolynomialCap (mollifierPolynomial time_one_address approximationCost)
+open TwistThetaStripMollifierPolynomialCap (mollifierPolynomial time_one_address approximationCost polynomial_bound)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -69,6 +77,42 @@ theorem scheduled_mollifier_polynomial (f : PTm 2) (H N prime K T R j p x z M L 
       .eqRefl N,.eqRefl prime,.eqRefl _, .eqRefl j,.eqRefl p,.eqRefl x,.eqRefl z,.eqRefl M,.eqRefl L,.eqRefl r]
     using [subst_originPolynomialSlice]
 
+/-- The original detector score bounds either stored polynomial suffix on
+the same exact mesh from the detector start through the upper endpoint. -/
+theorem scheduled_polynomial_bound (f : PTm 2) (H N prime K T R j p x z Hroot w W U B M L r pPower A : PTm n)
+    (hN : Γ ⊢[PRAAx] le one N) (hK : Γ ⊢[PRAAx] le one K) (hT : Γ ⊢[PRAAx] le one T)
+    (hR : Γ ⊢[PRAAx] le one R) (hj : Γ ⊢[PRAAx] le j one) (hH : Γ ⊢[PRAAx] le one Hroot)
+    (amp : Γ ⊢[PRAAx] unitAmplitudes f N x)
+    (hPower : Γ ⊢[PRAAx] GaussianEulerUpperPowerCoefficients.source w W B)
+    (hStrip : Γ ⊢[PRAAx] GaussianEulerLowerPowerCoefficients.source (shifted w B) U B two)
+    (right : Γ ⊢[PRAAx] zle (re w) (ZT.ofNat B))
+    (disk : Γ ⊢[PRAAx] bounded (coefficient (shifted w B) B) M one)
+    (lowClock : Γ ⊢[PRAAx] le r (powerPrecision T Hroot)) (highClock : Γ ⊢[PRAAx] le r pPower)
+    (score : Γ ⊢[PRAAx] rationalLE (add (refinedGrid f N prime K T R j p x z Hroot) (fraction two Hroot))
+      (fraction A one)) :
+    let V := (T*K)*R
+    let start := pred (K*R)
+    (Γ ⊢[PRAAx] le two V) → (Γ ⊢[PRAAx] lt V H) →
+    (Γ ⊢[PRAAx] le (TwistThetaLeftMellinPolynomialGrid.logCap K T R) L) →
+    (Γ ⊢[PRAAx] le (TwistThetaRightMellinPolynomial.logCap (start+H) V) L) →
+    (Γ ⊢[PRAAx] le (start+H) (U*V)) → (Γ ⊢[PRAAx] le (approximationCost T U) (unit r)) →
+    (Γ ⊢[PRAAx] bounded (evaluate (originPolynomialSlice f start H N prime V j p x z M L r)
+      (centered (shifted w B) B)) (A+num 4) one) := by
+  intro V start hV nonempty lowLogs highLogs room budget
+  let J := highLength H K T R
+  let point := centered (shifted w B) B
+  have endPoint := (scheduled_cut_counts H K T R hK hT hR nonempty).andE₂
+  have logRead : Γ ⊢[PRAAx] TwistThetaRightMellinPolynomial.logCap (pred V+succ J) V ≐
+      TwistThetaRightMellinPolynomial.logCap (start+H) V := by
+    ipra_congr (TwistThetaRightMellinPolynomial.logCap (var 0) (var 1) : PTm 2) with [endPoint, .eqRefl V]
+      using [TwistThetaRightMellinPolynomial.subst_logCap]
+  have norm := polynomial_bound f J N prime K T R j p x z Hroot w W U B M L r pPower A
+    hN hK hT hR hj hH amp hV hPower hStrip right disk lowLogs
+    (le_congr logRead.eqSymm (.eqRefl _) highLogs) lowClock highClock
+    (le_congr endPoint.eqSymm (.eqRefl _) room) budget score
+  have read := scheduled_mollifier_polynomial f H N prime K T R j p x z M L r hK hT hR nonempty
+  exact bound_congr (evaluate_congr read (.eqRefl point)) (.eqRefl _) (.eqRefl _) norm
+
 /-- Reuse the exact complete suffix length chosen for the ordinary right
 product when bounding its stored Möbius polynomial throughout the strip. -/
 theorem ordinary_scheduled_mollifier_bound
@@ -96,26 +140,22 @@ theorem ordinary_scheduled_mollifier_bound
     (Γ ⊢[PRAAx] bounded (evaluate (originPolynomialSlice mobiusBody start Htime (N+E) i V one p zero z M L r)
       (centered (shifted w B) B)) (X+num 3) one) := by
   intro T N K V start X hV nonempty lowLogs highLogs room budget
-  let J := highLength Htime K T R
-  let point := centered (shifted w B) B
   have hT : Γ ⊢[PRAAx] le one T := le_trans (by ipra_le!) large
+  have hN : Γ ⊢[PRAAx] le one (N+E) := by ipra_pos with [hT] using [N, coefficientCutoff]
   have hK := mesh_factor_positive T N hT
-  have endPoint := (scheduled_cut_counts Htime K T R hK hT hR nonempty).andE₂
-  have logRead : Γ ⊢[PRAAx] TwistThetaRightMellinPolynomial.logCap (pred V+succ J) V ≐
-      TwistThetaRightMellinPolynomial.logCap (start+Htime) V := by
-    ipra_congr (TwistThetaRightMellinPolynomial.logCap (var 0) (var 1) : PTm 2) with [endPoint,.eqRefl V]
-      using [TwistThetaRightMellinPolynomial.subst_logCap]
-  have bound := TwistThetaOrdinaryStripMollifierCap.ordinary_unmarked_polynomial_bound
-    i q a k width s p₀ p z E R Hroot J w W U B M L r pPower hq hW hsize large hR hH clock₀ clock off
-    hPower hStrip right disk lowClock highClock hV lowLogs (le_congr logRead.eqSymm (.eqRefl _) highLogs)
-    (le_congr endPoint.eqSymm (.eqRefl _) room) budget
-  have read := scheduled_mollifier_polynomial mobiusBody Htime (N+E) i K T R one p zero z M L r hK hT hR nonempty
-  have evaluation : Γ ⊢[PRAAx] evaluate (mollifierPolynomial mobiusBody J (N+E) i K T R one p zero z M L r) point ≐
-      evaluate (originPolynomialSlice mobiusBody start Htime (N+E) i V one p zero z M L r) point := by
-    ipra_congr (evaluate (var 0) (var 1) : PTm 2) with [read,.eqRefl point]
-  exact bound_congr evaluation (.eqRefl _) (.eqRefl _) bound
+  have hH₁ := le_trans (by ipra_le! : Γ ⊢[PRAAx] le one (num 4)) hH
+  have score := ordinary_unmarked_mollifier_score i q a k width s p₀ p z E R Hroot hq hW hsize large hR hH clock₀ clock off
+  have norm := scheduled_polynomial_bound mobiusBody Htime (N+E) i K T R one p zero z Hroot w W U B M L r pPower
+    (monus X one) hN hK hT hR (le_refl one) hH₁ (mobius_unit_amplitudes (N+E) zero)
+    hPower hStrip right disk lowClock highClock score hV nonempty lowLogs highLogs room budget
+  have hX : Γ ⊢[PRAAx] le one X := by ipra_pos with [hsize] using [X]
+  have read : Γ ⊢[PRAAx] monus X one+num 4 ≐ X+num 3 :=
+    (by ipra_ring : Γ ⊢[PRAAx] monus X one+num 4 ≐ (one+monus X one)+num 3).eqTrans
+      (congrAdd (eq_add_of_le hX).eqSymm (.eqRefl (num 3)))
+  exact bound_congr (.eqRefl _) read (.eqRefl _) norm
 
 #print axioms ordinary_scheduled_mollifier_bound
+#print axioms scheduled_polynomial_bound
 #print axioms scheduled_mollifier_polynomial
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaStripMollifierSchedule

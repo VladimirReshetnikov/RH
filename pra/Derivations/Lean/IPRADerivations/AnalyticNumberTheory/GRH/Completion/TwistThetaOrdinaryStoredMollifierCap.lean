@@ -14,25 +14,32 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaOrdinaryStoredMolli
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono_one)
+open GaussianEuclideanDistanceName (fraction)
 open GaussianGammaEulerHeadShift (shifted)
 open GaussianRationalHorner (evaluate positive_product)
 open GaussianRationalMetric (bounded)
+open GaussianRationalMonicReduction (evaluate_congr)
 open GaussianRationalReciprocal (bound_congr)
+open RationalArgmin (rationalLE)
+open RationalArithmetic (add)
 open RectangularGridIndex (last)
 open TwistChoiceSelection (parameters)
+open TwistThetaAmplitudes (unitAmplitudes)
 open TwistThetaCommonChartMesh (common_denominator detector_refinement_positive)
 open TwistThetaCommonMellinChart (common_log_paid)
 open TwistThetaCommonMellinPolynomialSlices (originPolynomialSlice subst_originPolynomialSlice)
 open TwistThetaDetectorGrid (meshFactor mesh_factor_positive)
 open TwistThetaGammaStripChart (radius)
 open TwistThetaLeftMellinFineCells (thetaRadius powerPrecision)
-open TwistThetaOrdinaryAmplitudes (mobiusBody)
+open TwistThetaOrdinaryAmplitudes (plainBody plain_unit_amplitudes mobiusBody mobius_unit_amplitudes)
 open TwistThetaOrdinaryRightMeshPolynomial (sharedLogCap)
 open TwistThetaOrdinaryRightMeshSchedule (scheduleOnWindow)
 open TwistThetaOrdinaryStoredRightProduct (polynomialRowFloor polynomial_row_payments)
+open TwistThetaOrdinaryStripMollifierScore (ordinary_unmarked_scores)
 open TwistThetaPrimitiveCatalogueWidth (selector selectorData)
+open TwistThetaRefinedGridQuadrature (refinedGrid)
 open TwistThetaStripGrid (width height origin denominator)
-open TwistThetaStripMollifierSchedule (ordinary_scheduled_mollifier_bound)
+open TwistThetaStripMollifierSchedule (scheduled_polynomial_bound)
 open TwistThetaTruncationGrid (coefficientCutoff)
 open TwistThetaWidthRefinedScores (widthPrecision)
 
@@ -50,10 +57,9 @@ private theorem measure_power_clock (t r : PTm n) (ht : Γ ⊢[PRAAx] le one t) 
     le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right _ hA)
   exact MellinCostSchedule.le_binary_length r (A*(H*H)) (le_trans (le_add_left _ _) (le_trans h₁ h₂))
 
-/-- On the exact shared right-window geometry, the stored mollifier
-used by the right product has the original unmarked norm cap
-at every indexed strip vertex. -/
-theorem indexed_mollifier_cap (d q a g W s p₀ z Y b i E T k : PTm n)
+/-- Both original detector scores bound their stored suffixes at every
+indexed strip vertex on the exact common time mesh. -/
+theorem indexed_suffix_caps (d q a g W s p₀ z Y b i E T k : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hW : Γ ⊢[PRAAx] le one W) (size : Γ ⊢[PRAAx] le two (q*W))
     (large : Γ ⊢[PRAAx] le (num 48) (pw (q*W) g))
     (hE : Γ ⊢[PRAAx] le one E) (hT : Γ ⊢[PRAAx] le two T) (wide : Γ ⊢[PRAAx] le (radius Y) (T+one))
@@ -72,8 +78,9 @@ theorem indexed_mollifier_cap (d q a g W s p₀ z Y b i E T k : PTm n)
     let M := radius Y+one
     let L := sharedLogCap S H V K t R
     let point := GaussianSquareGrid.node (origin Y) (denominator b) (width b) i
-    Γ ⊢[PRAAx] bounded (evaluate (originPolynomialSlice mobiusBody S H J.columns d V one r zero z M L r) point) C one := by
-  intro t C J K R V S H r M L point
+    let P (f : PTm 2) := originPolynomialSlice f S H J.columns d V one r zero z M L r
+    Γ ⊢[PRAAx] bounded (evaluate (P plainBody) point) C one ⋏ bounded (evaluate (P mobiusBody) point) C one := by
+  intro t C J K R V S H r M L point P
   let N := coefficientCutoff t
   let U := T+one
   let X := (t*K)*R
@@ -83,6 +90,7 @@ theorem indexed_mollifier_cap (d q a g W s p₀ z Y b i E T k : PTm n)
     (TwistThetaStripGrid.imaginaryNumerator Y b (RectangularGridIndex.row (width b) i))
   let B := TwistThetaStripMollifierVertex.phaseDenominator D
   let H₀ := num 4+unit r
+  let A := (q*W)*(q*W)
   have ht : Γ ⊢[PRAAx] le two t := le_trans (by ipra_le!) large
   have ht₁ := le_trans Common.one_le_two ht
   have hK := mesh_factor_positive t N ht₁
@@ -126,17 +134,59 @@ theorem indexed_mollifier_cap (d q a g W s p₀ z Y b i E T k : PTm n)
   have diskM : Γ ⊢[PRAAx] bounded (GaussianEulerIntegrandName.coefficient (shifted w B) B) M one :=
     bounded_radius_mono_one (le_add_right W₀ one) disk
   let E₀ := TwistThetaCommonChartSchedule.appendedColumns J.accuracyDenominator
-  have norm := ordinary_scheduled_mollifier_bound d q a g W s p₀ r z E₀ R H₀ H w W₀ U B M L r r
-    hq hW size large hR (le_add_right _ _) clock₀ panelClock off upper lowSource realUpper diskM
-    (measure_power_clock t r ht₁) (le_refl r) hX more lowLogs highLogs room allowance
-  have polynomial : Γ ⊢[PRAAx] originPolynomialSlice mobiusBody S H J.columns d X one r zero z M L r ≐
-      originPolynomialSlice mobiusBody S H J.columns d V one r zero z M L r := by
-    ipra_congr (originPolynomialSlice mobiusBody (var 0) (var 1) (var 2) (var 3) (var 4)
-      (var 5) (var 6) (var 7) (var 8) (var 9) (var 10) (var 11) : PTm 12)
-      with [.eqRefl S,.eqRefl H,.eqRefl J.columns,.eqRefl d,read.eqSymm,.eqRefl one,
-        .eqRefl r,.eqRefl zero,.eqRefl z,.eqRefl M,.eqRefl L,.eqRefl r] using [subst_originPolynomialSlice]
-  exact bound_congr (GaussianRationalMonicReduction.evaluate_congr polynomial pointRead) (.eqRefl _) (.eqRefl _) norm
+  ipra_rcases ordinary_unmarked_scores d q a g W s p₀ r z E₀ R H₀ hq hW size large hR
+    (le_add_right _ _) clock₀ panelClock off as ⟨plainScore, mobiusScore⟩
+  have hColumns : Γ ⊢[PRAAx] le one J.columns := by
+    change Γ ⊢[PRAAx] le one (N+E₀)
+    ipra_pos with [ht₁] using [N, coefficientCutoff]
+  have hA : Γ ⊢[PRAAx] le one A := by ipra_pos with [hq, hW] using [A]
+  have radiusRead : Γ ⊢[PRAAx] monus A one+num 4 ≐ C :=
+    (by ipra_ring : Γ ⊢[PRAAx] monus A one+num 4 ≐ (one+monus A one)+num 3).eqTrans
+      (congrAdd (eq_add_of_le hA).eqSymm (.eqRefl (num 3)))
+  have suffix (f : PTm 2) (amp : Γ ⊢[PRAAx] unitAmplitudes f J.columns zero)
+      (score : Γ ⊢[PRAAx] rationalLE (add (refinedGrid f J.columns d K t R one r zero z H₀) (fraction two H₀))
+        (fraction (monus A one) one)) :
+      Γ ⊢[PRAAx] bounded (evaluate (P f) point) C one := by
+    have norm := scheduled_polynomial_bound f H J.columns d K t R one r zero z H₀ w W₀ U B M L r r
+      (monus A one) hColumns hK ht₁ hR (le_refl one) (le_trans (unit_positive r) (le_add_left _ _))
+      amp upper lowSource realUpper diskM (measure_power_clock t r ht₁) (le_refl r) score
+      hX more lowLogs highLogs room allowance
+    have polynomial : Γ ⊢[PRAAx] originPolynomialSlice f S H J.columns d X one r zero z M L r ≐ P f := by
+      change Γ ⊢[PRAAx] originPolynomialSlice f S H J.columns d X one r zero z M L r ≐
+        originPolynomialSlice f S H J.columns d V one r zero z M L r
+      ipra_congr (originPolynomialSlice f (var 0) (var 1) (var 2) (var 3) (var 4)
+        (var 5) (var 6) (var 7) (var 8) (var 9) (var 10) (var 11) : PTm 12)
+        with [.eqRefl S,.eqRefl H,.eqRefl J.columns,.eqRefl d,read.eqSymm,.eqRefl one,
+          .eqRefl r,.eqRefl zero,.eqRefl z,.eqRefl M,.eqRefl L,.eqRefl r] using [subst_originPolynomialSlice]
+    exact bound_congr (evaluate_congr polynomial pointRead) radiusRead (.eqRefl _) norm
+  ipra_split
+  · exact suffix plainBody (plain_unit_amplitudes J.columns zero) plainScore
+  · exact suffix mobiusBody (mobius_unit_amplitudes J.columns zero) mobiusScore
 
+/-- The existing right-product consumer uses the Möbius suffix. -/
+theorem indexed_mollifier_cap (d q a g W s p₀ z Y b i E T k : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hW : Γ ⊢[PRAAx] le one W) (size : Γ ⊢[PRAAx] le two (q*W))
+    (large : Γ ⊢[PRAAx] le (num 48) (pw (q*W) g))
+    (hE : Γ ⊢[PRAAx] le one E) (hT : Γ ⊢[PRAAx] le two T) (wide : Γ ⊢[PRAAx] le (radius Y) (T+one))
+    (hb : Γ ⊢[PRAAx] le one b) (hi : Γ ⊢[PRAAx] le i (last (width b) (height Y b)))
+    (clock₀ : Γ ⊢[PRAAx] le (widthPrecision q g W) p₀)
+    (off : Γ ⊢[PRAAx] inst2 selector (succ d) (parameters q a (selectorData q g W s p₀ z)) ≐ zero) :
+    let t := pw (q*W) g
+    let C := (q*W)*(q*W)+num 3
+    let J := scheduleOnWindow t z Y E T k (polynomialRowFloor t z Y E T k C) zero
+    let K := meshFactor t (coefficientCutoff t)
+    let R := J.detectorRefinement
+    let V := J.timeDenominator
+    let S := pred (K*R)
+    let H := T*V
+    let r := J.rowClock
+    let M := radius Y+one
+    let L := sharedLogCap S H V K t R
+    let point := GaussianSquareGrid.node (origin Y) (denominator b) (width b) i
+    Γ ⊢[PRAAx] bounded (evaluate (originPolynomialSlice mobiusBody S H J.columns d V one r zero z M L r) point) C one :=
+  (indexed_suffix_caps d q a g W s p₀ z Y b i E T k hq hW size large hE hT wide hb hi clock₀ off).andE₂
+
+#print axioms indexed_suffix_caps
 #print axioms indexed_mollifier_cap
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaOrdinaryStoredMollifierCap
