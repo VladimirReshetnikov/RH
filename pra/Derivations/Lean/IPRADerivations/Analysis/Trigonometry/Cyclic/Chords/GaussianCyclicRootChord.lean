@@ -155,9 +155,11 @@ theorem chord_error (p d m x : PTm n) (h : Γ ⊢[PRAAx] source d m) :
   exact distance_congr (.eqRefl _) (.eqRefl _) (by unfold budget inverseBudget; dsimp only [H]; ipra_ring) (.eqRefl _)
     (distance_triangle_same _ _ _ _ _ _ hp delta last)
 
-theorem root_minus_one_margin (p d m x : PTm n) (h : Γ ⊢[PRAAx] source d m)
+/-- On the first half of the circle the certified chord margin scales
+with the angular numerator. -/
+theorem root_minus_one_proportional_margin (p d m x : PTm n) (h : Γ ⊢[PRAAx] source d m)
     (hd : Γ ⊢[PRAAx] le one d) (hp : Γ ⊢[PRAAx] le (reserve m) (unit p)) :
-    Γ ⊢[PRAAx] lower (qsub (sample p d m x) qone) one (denominator m) := by
+    Γ ⊢[PRAAx] lower (qsub (sample p d m x) qone) (two*d) (denominator m) := by
   let a := GaussianArctangentDivisionAngles.data d m x
   let u := ap2 (E D) p (positiveData d m x)
   let s := sineSample p d m x
@@ -185,12 +187,19 @@ theorem root_minus_one_margin (p d m x : PTm n) (h : Γ ⊢[PRAAx] source d m)
     le_trans (le_trans (le_add_left _ _) hp)
       (le_congr (one_mul U) (.eqRefl _) (le_mul_mono (le_trans hd (le_of_eq_add (d := d) (by ipra_ring))) (le_refl U)))
   have hD : Γ ⊢[PRAAx] le one (phaseDenominator m) := positive_product _ _ hb hm
-  exact name_lower _ _ _ (le_trans hd (le_of_eq_add (d := d) (by ipra_ring)))
-    (positive_product _ _ (le_succ_self _) hD)
-    (lower_under_half_error _ _ _ _ _ _ hD (unit_positive p) low (chord_error p d m x h) margin)
+  exact lower_under_half_error _ _ _ _ _ _ hD (unit_positive p) low (chord_error p d m x h) margin
 
 theorem denominator_positive (m : PTm n) (hm : Γ ⊢[PRAAx] le one m) : Γ ⊢[PRAAx] le one (denominator m) :=
   positive_product _ _ (le_succ_self _) (positive_product _ _ (positive_product _ _ (le_succ_self _)
     (RationalNonnegativePowers.denominator_positive _ _ (by ipra_le 2))) hm)
+
+theorem root_minus_one_margin (p d m x : PTm n) (h : Γ ⊢[PRAAx] source d m)
+    (hd : Γ ⊢[PRAAx] le one d) (hp : Γ ⊢[PRAAx] le (reserve m) (unit p)) :
+    Γ ⊢[PRAAx] lower (qsub (sample p d m x) qone) one (denominator m) :=
+  name_lower _ _ _ (le_trans hd (le_of_eq_add (d := d) (by ipra_ring)))
+    (denominator_positive m h.andE₁) (root_minus_one_proportional_margin p d m x h hd hp)
+
+#print axioms root_minus_one_proportional_margin
+
 
 end LeanProofs.IPRA.Analysis.GaussianCyclicRootChord
