@@ -38,7 +38,7 @@ open TwistThetaSquareRootMesh (increment incrementBody scale increment_at increm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem power_radius (p w R B b V Q : PTm n)
+theorem power_radius (p w R B b V Q : PTm n)
     (source : Γ ⊢[PRAAx] GaussianEulerLowerPowerOrder.source w R B two b V)
     (pay : Γ ⊢[PRAAx] le (two*V) (Q*Q*b)) :
     let x := powerData w B b V
