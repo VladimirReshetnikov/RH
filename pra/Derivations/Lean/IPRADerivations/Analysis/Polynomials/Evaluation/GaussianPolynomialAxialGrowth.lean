@@ -243,6 +243,56 @@ theorem improving_neighbor (C N z V U A B b E F : PTm n)
     · exact .orI₂ (.orI₁ l)
   · exact .orI₁ r
 
+/-- Bound the actual perturbed score by the given integer radii. -/
+theorem score_upper_of_bounds (C z E F M R : PTm n)
+    (hp : Γ ⊢[PRAAx] bounded (evaluate C z) M one)
+    (hz : Γ ⊢[PRAAx] bounded z R one) :
+    Γ ⊢[PRAAx] rationalLE (score C z E F)
+      (GaussianRationalSyntheticBounds.natCode (F*(M*M)+E*(R*R))) := by
+  let q := evaluate C z
+  let U := rawDen q
+  let V := rawDen z
+  let D := U*V
+  let p := scale V (rawGaussian q)
+  let a := scale U (rawGaussian z)
+  have hD := Common.one_le_mul (Γ := Γ) U V (raw_den_positive q) (raw_den_positive z)
+  have rp : Γ ⊢[PRAAx] represents q p D := scaled_raw q V D (.eqRefl D)
+  have ra : Γ ⊢[PRAAx] represents z a D := scaled_raw z U D (mul_comm _ _)
+  have cp := bounded_to_cleared q p D M one hD (le_refl one) rp hp
+  have ca := bounded_to_cleared z a D R one hD (le_refl one) ra hz
+  have paid : Γ ⊢[PRAAx] le (F*normSq p+E*normSq a) ((F*(M*M)+E*(R*R))*(D*D)) := by
+    have sum := add_le_add₂ (mul_le_mul_left F cp) (mul_le_mul_left E ca)
+    exact le_congr (by ipra_ring) (by ipra_ring) sum
+  exact GaussianRationalMetric.comparison_of_cleared _ _ _ _ _ _
+    (Common.one_le_mul _ _ hD hD) (le_refl one) (score_represents C z p a E F D hD rp ra)
+    (GaussianRationalSyntheticBounds.natCode_represents _)
+    (le_congr (one_mul _).eqSymm (.eqRefl _) paid)
+
+/-- A score cap of `F M²` gives the norm bound `M`, with the positive
+score multiplier canceled in the object theory. -/
+theorem bound_of_score_upper (C z E F M : PTm n)
+    (hF : Γ ⊢[PRAAx] le one F)
+    (hs : Γ ⊢[PRAAx] rationalLE (score C z E F) (GaussianRationalSyntheticBounds.natCode (F*(M*M)))) :
+    Γ ⊢[PRAAx] bounded (evaluate C z) M one := by
+  let q := evaluate C z
+  let U := rawDen q
+  let V := rawDen z
+  let D := U*V
+  let p := scale V (rawGaussian q)
+  let a := scale U (rawGaussian z)
+  have hD := Common.one_le_mul (Γ := Γ) U V (raw_den_positive q) (raw_den_positive z)
+  have rp : Γ ⊢[PRAAx] represents q p D := scaled_raw q V D (.eqRefl D)
+  have ra : Γ ⊢[PRAAx] represents z a D := scaled_raw z U D (mul_comm _ _)
+  have cap := GaussianRationalMetric.comparison_to_cleared _ _ _ _ _ _
+    (score_represents C z p a E F D hD rp ra) (GaussianRationalSyntheticBounds.natCode_represents _) hs
+  have core : Γ ⊢[PRAAx] le (F*normSq p) (F*((M*M)*(D*D))) :=
+    le_trans (le_add_right _ _)
+      (le_congr (one_mul _) (by ipra_ring) cap)
+  exact GaussianRationalMetric.bounded_of_cleared _ _ _ _ _ hD (le_refl one) rp
+    (le_congr (by ipra_ring) (.eqRefl _) (Common.mul_cancel_le hF core))
+
+#print axioms score_upper_of_bounds
+#print axioms bound_of_score_upper
 #print axioms no_axial_maximum
 #print axioms improving_neighbor
 
