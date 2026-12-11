@@ -2931,6 +2931,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.VerticalCapAnchor
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistAuditTransfer
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistAuditApart
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistChoiceCount
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistDetectorCount
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistChoiceSelection
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PositivityFreeDensityPoint
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PositivityFreeNode
