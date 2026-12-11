@@ -35,9 +35,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ValuePathSegment
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (bounded_radius_mono)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded subst_radiusPoint)
-open GaussianRationalHorner (qadd qmul canonical qadd_canonical positive_product subst_qadd subst_qmul)
+open GaussianRationalHorner (qadd qmul qadd_canonical subst_qadd subst_qmul)
 open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalReciprocal (bound_congr bounded_product)
 open LargeValueChain (chainData)
@@ -87,21 +86,20 @@ theorem segment_disk (z0 h r s p N k : PTm n) (hs : Γ ⊢[PRAAx] le one s)
       (GaussianRationalPowerDifference.bounded_sum_same _ _ _ _ _ hs1
         (bounded_product _ _ (monus N k) one r s (le_refl one) hs (radius_bounded _ one (le_refl one)) start)
         (bounded_product _ _ k one r s (le_refl one) hs (radius_bounded k one (le_refl one)) finish))
-  refine bounded_radius_mono _ _ _ _ _ ?_ (Common.one_le_succ p) ?_
-    (bound_congr (GaussianRationalInvertibleNorm.qmul_roundtrip (radiusPoint one N) (radiusPoint N one)
-      (segPoint z0 h k) (GaussianRationalTravelScaling.inverse_radius N one hN (le_refl one))
-      (qadd_canonical _ _)) (.eqRefl _) (.eqRefl _)
-      (bounded_product (radiusPoint one N) _ one N _ _ hN hs1 (radius_bounded one N hN) scaled))
-  · ipra_pos
-  · exact le_congr ((congrMul eN (.eqRefl _)).eqTrans (by ipra_ring)) (by ipra_ring) (mul_le_mul_left N hρ)
+  have hmul : Γ ⊢[PRAAx] le ((monus N k*r+k*r)*succ p) (N*(p*s)) :=
+    le_congr ((congrMul eN (.eqRefl _)).eqTrans (by ipra_ring)) (.eqRefl _) (mul_le_mul_left N hρ)
+  ipra_radius_mono (bound_congr (GaussianRationalInvertibleNorm.qmul_roundtrip (radiusPoint one N) (radiusPoint N one)
+    (segPoint z0 h k) (GaussianRationalTravelScaling.inverse_radius N one hN (le_refl one))
+    (qadd_canonical _ _)) (.eqRefl _) (.eqRefl _)
+    (bounded_product (radiusPoint one N) _ one N _ _ hN hs1 (radius_bounded one N hN) scaled)) with [hmul]
 
 /-- **The step.** `|h| ≤ a/b` gives `|z_{k+1} - z_k| ≤ a/b`. -/
 theorem segment_step (z0 h a b k : PTm n) (hb : Γ ⊢[PRAAx] le one b)
     (hh : Γ ⊢[PRAAx] bounded h a b) :
-    Γ ⊢[PRAAx] distanceBounded (segPoint z0 h (succ k)) (segPoint z0 h k) a b :=
-  bound_congr (segment_increment z0 h k) (one_mul a) (one_mul b)
-    (bounded_product (radiusPoint one one) h one one a b (le_refl one) hb
-      (radius_bounded one one (le_refl one)) hh)
+    Γ ⊢[PRAAx] distanceBounded (segPoint z0 h (succ k)) (segPoint z0 h k) a b := by
+  unfold distanceBounded
+  ipra_bound_congr (bounded_product (radiusPoint one one) h one one a b (le_refl one) hb
+    (radius_bounded one one (le_refl one)) hh) with [segment_increment z0 h k]
 
 /-! ## The chain -/
 

@@ -46,17 +46,16 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.LogDerivGermDisk
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open GaussianCoefficientNameBounds (unit unit_positive subst_unit bounded_radius_mono)
-open GaussianRationalDistanceOrder (distance_radius_mono distance_symmetric norm_from_distance_same)
-open GaussianRationalHorner (canonical evaluate positive_product qadd qadd_canonical qmul qzero
-  subst_canonical)
+open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
+open GaussianRationalDistanceOrder (distance_symmetric norm_from_distance_same)
+open GaussianRationalHorner (canonical evaluate qadd qadd_canonical qzero)
 open GaussianRationalLowerBounds (lower inverse_bound subst_lower)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalQuotientPerturbation (quotient subst_quotient)
+open GaussianRationalQuotientPerturbation (quotient)
 open GaussianRationalReciprocal (bound_congr bounded_product_one bounded_sum)
-open GaussianRationalSyntheticDivision (qzero_add qzero_canonical)
+open GaussianRationalSyntheticDivision (qzero_add)
 open GaussianMonicResidualRadius (zero_bounded)
-open FinitePolePilotChain (diskCap disk_cap_at subst_diskCap)
+open FinitePolePilotChain (diskCap subst_diskCap)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients)
 open LogDerivGermPoint (centre germDegree logGerm germ_length germ_coefficients centred_error
   centred_guard subst_logGerm subst_centre)
@@ -94,9 +93,7 @@ theorem margin_at (P R S D w : PTm n) (h : Γ ⊢[PRAAx] diskMargin P R S D)
 /-- A margin on a disk gives the margin at the centre. -/
 theorem centre_margin (P R S D : PTm n) (hS : Γ ⊢[PRAAx] le one S)
     (h : Γ ⊢[PRAAx] diskMargin P R S D) : Γ ⊢[PRAAx] lower (centre P) one D :=
-  margin_at P R S D qzero h
-    (bounded_radius_mono _ zero one R S (le_refl one) hS
-      (le_of_eq_add (d := R*one) (by ipra_ring)) (zero_bounded zero one (le_refl one)))
+  margin_at P R S D qzero h (by ipra_radius_mono (zero_bounded zero one (le_refl one)))
 
 /-! ## One point of the disk -/
 
@@ -109,11 +106,10 @@ theorem germ_point (P d K L E M D k z : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ 
     Γ ⊢[PRAAx] distanceBounded
       (quotient (GaussianRationalHornerDerivative.evaluate P z) (evaluate P z))
       (evaluate (logGerm P d K) z) one (unit k) := by
-  have hE1 : Γ ⊢[PRAAx] le one E := le_trans Common.one_le_two hE
-  refine distance_radius_mono _ _ _ _ _ _ (unit_positive _) (unit_positive _) ?_
-    (centred_error P d K z D (num 8*M) E M hP hd hD hE1 margin
-      (disk_increment P d L E M z hP hL hE cap hz hc) (by ipra_le!)
-      (disk_slope P d L E M z hP hd hL hE1 cap hz)); ipra_le!
+  have hE1 : Γ ⊢[PRAAx] le one E := by ipra_pos
+  ipra_radius_mono (centred_error P d K z D (num 8*M) E M hP hd hD hE1 margin
+    (disk_increment P d L E M z hP hL hE cap hz hc) (by ipra_le!)
+    (disk_slope P d L E M z hP hd hL hE1 cap hz))
 
 /-- The guard on the disk: `|P(z)| ≥ 1/(2D)`. -/
 theorem guard_point (P d L E M D z : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ d)
@@ -134,12 +130,11 @@ theorem germ_cap_point (P d K L E M D k z : PTm n) (hP : Γ ⊢[PRAAx] length P 
     (hc : Γ ⊢[PRAAx] canonical z) (hz : Γ ⊢[PRAAx] bounded z L E) :
     Γ ⊢[PRAAx] bounded (evaluate (logGerm P d K) z) (one+M*(two*D)) one := by
   refine norm_from_distance_same (le_refl one) (distance_symmetric _ _ _ _ (le_refl one) ?_)
-    (bounded_product_one (disk_slope P d L E M z hP hd hL (le_trans Common.one_le_two hE) cap hz)
-      (inverse_bound _ one (two*D) (le_refl one) (positive_product two D Common.one_le_two hD)
+    (bounded_product_one (disk_slope P d L E M z hP hd hL (by ipra_pos) cap hz)
+      (inverse_bound _ one (two*D) (le_refl one) (by ipra_pos)
         (guard_point P d L E M D z hP hL hD hE cap margin room hc hz)))
-  refine distance_radius_mono _ _ _ _ one one (unit_positive k) (le_refl one) ?_
-    (germ_point P d K L E M D k z hP hd hL hD hE cap margin room prec hc hz)
-  ipra_le! with [unit_positive (Γ := Γ) k]
+  ipra_radius_mono (germ_point P d K L E M D k z hP hd hL hD hE cap margin room prec hc hz)
+    with [unit_positive (Γ := Γ) k]
 
 /-! ## The disk -/
 
@@ -168,10 +163,7 @@ theorem germ_cap_any (P d K L E M D k w : PTm n) (hP : Γ ⊢[PRAAx] length P �
   have cw : Γ ⊢[PRAAx] canonical w' := qadd_canonical qzero w
   refine bound_congr (GaussianRationalValueEquality.evaluation_query_proper _ w w' (qzero_add w' cw).eqSymm).eqSymm
     (.eqRefl _) (.eqRefl _) (germ_cap_point P d K L E M D k w' hP hd hL hD hE cap margin room prec cw ?_)
-  refine bounded_radius_mono _ _ _ _ _ ?_ hE1 ?_
-    (bounded_sum qzero w zero one L E (le_refl one) hE1 (zero_bounded zero one (le_refl one)) hw)
-  · ipra_pos
-  · ipra_le!
+  ipra_radius_mono (bounded_sum qzero w zero one L E (le_refl one) hE1 (zero_bounded zero one (le_refl one)) hw)
 
 theorem germ_disk_cap (P d K L E M D k : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ d)
     (hd : Γ ⊢[PRAAx] le one d) (hL : Γ ⊢[PRAAx] le one L) (hD : Γ ⊢[PRAAx] le one D)

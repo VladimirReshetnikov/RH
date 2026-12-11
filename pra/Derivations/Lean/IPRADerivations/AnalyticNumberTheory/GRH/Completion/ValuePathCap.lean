@@ -37,7 +37,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ValuePathCap
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_bounded radius_represents
   radius_numerator_norm subst_radiusPoint)
 open GaussianEuclideanResidualRadius (coefficientBounds)
@@ -46,8 +46,7 @@ open GaussianRationalLowerBounds (lower lower_congr lower_from_representation pr
 open GaussianRationalMetric (bounded)
 open GaussianRationalPolynomialDilation (dilated dilation_evaluation)
 open GaussianRationalQuotientPerturbation (quotient)
-open GaussianRationalReciprocal (bound_congr bounded_product)
-open GaussianRationalSyntheticDivision (qmul_congr)
+open GaussianRationalReciprocal (bounded_product)
 open FinitePolePilotChain (diskCap disk_cap_at subst_diskCap)
 open PrimeRemainderCauchyScaledCircle (evaluatedCircle unitCircle subst_unitCircle
   normalized_coefficient_bounds)
@@ -60,11 +59,10 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- A point `(R/S)·w` of the circle of radius `R/S` lies in the capped disk. -/
 theorem circle_point (P R S M w : PTm n) (hS : Γ ⊢[PRAAx] le one S)
     (cap : Γ ⊢[PRAAx] diskCap P R S M one) (hw : Γ ⊢[PRAAx] unitCircle w) :
-    Γ ⊢[PRAAx] bounded (evaluate P (qmul (radiusPoint R S) w)) M one :=
-  disk_cap_at P R S M one _ cap
-    (bound_congr (.eqRefl _) (Common.mul_one_right R) (Common.mul_one_right S)
-      (bounded_product _ _ R S one one hS (le_refl one) (radius_bounded R S hS)
-        (GaussianRationalPowerAlgebra.unit_bounded w hw)))
+    Γ ⊢[PRAAx] bounded (evaluate P (qmul (radiusPoint R S) w)) M one := by
+  refine disk_cap_at P R S M one _ cap ?_
+  ipra_bound_congr (bounded_product _ _ R S one one hS (le_refl one) (radius_bounded R S hS)
+    (GaussianRationalPowerAlgebra.unit_bounded w hw))
 
 /-- The cap on the circle of radius `R/S`. -/
 theorem cap_circle (P R S M : PTm n) (hS : Γ ⊢[PRAAx] le one S)
@@ -94,17 +92,9 @@ theorem derivative_dilation (P d R S u : PTm n) (hP : Γ ⊢[PRAAx] length P ≐
     Γ ⊢[PRAAx] GaussianRationalHornerDerivative.evaluate P (qmul (radiusPoint R S) u) ≐
       qmul (radiusPoint S R)
         (GaussianRationalHornerDerivative.evaluate (dilated P d (radiusPoint R S)) u) := by
-  have at_u : Γ ⊢[PRAAx]
-      GaussianRationalHornerDerivative.evaluate (dilated P d (radiusPoint R S))
-        (qmul (radiusPoint S R) (qmul (radiusPoint R S) u)) ≐
-      GaussianRationalHornerDerivative.evaluate (dilated P d (radiusPoint R S)) u := by
-    ipra_congr (GaussianRationalHornerDerivative.evaluate (var 0) (var 1) : PTm 2) with
-      [Prf.eqRefl (dilated P d (radiusPoint R S)),
-       (show Γ ⊢[PRAAx] qmul (radiusPoint S R) (qmul (radiusPoint R S) u) ≐ u from
-         GaussianRationalInvertibleNorm.qmul_roundtrip _ _ u
-           (GaussianRationalTravelScaling.inverse_radius R S hR hS) hu)]
-  exact (GaussianRationalHornerDerivativeDilation.derivative_unscaled P d R S _ hP hR hS).eqSymm.eqTrans
-    (qmul_congr (.eqRefl _) at_u)
+  ipra_rw [← GaussianRationalHornerDerivativeDilation.derivative_unscaled P d R S _ hP hR hS,
+    GaussianRationalInvertibleNorm.qmul_roundtrip (radiusPoint S R) (radiusPoint R S) u
+      (GaussianRationalTravelScaling.inverse_radius R S hR hS) hu]
 
 /-- **The logarithmic derivative under the dilation.** For canonical `u`,
 `P'/P((R/S)·u) = (S/R)·(Q'/Q)(u)`. -/
@@ -119,13 +109,11 @@ theorem logDeriv_dilation (P d R S u : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ s
 
 /-- `|S/R| ≥ S/R`. -/
 theorem radius_lower (S R : PTm n) (hR : Γ ⊢[PRAAx] le one R) :
-    Γ ⊢[PRAAx] lower (radiusPoint S R) S R :=
-  lower_from_representation (radiusPoint S R) (radiusNumerator S) R S R hR hR
-    (radius_represents S R hR)
-    (le_congr (.eqRefl _)
-      ((by ipra_ring : Γ ⊢[PRAAx] S*S*(R*R) ≐ R*R*(S*S)).eqTrans
-        (congrMul (.eqRefl _) (radius_numerator_norm S).eqSymm))
-      (le_refl _))
+    Γ ⊢[PRAAx] lower (radiusPoint S R) S R := by
+  refine lower_from_representation (radiusPoint S R) (radiusNumerator S) R S R hR hR
+    (radius_represents S R hR) ?_
+  ipra_rw [radius_numerator_norm S]
+  ipra_le!
 
 /-- **A large logarithmic derivative read back through the dilation.** For canonical `u`,
 `|Q'/Q(u)| ≥ A/B` gives `|P'/P((R/S)·u)| ≥ (S·A)/(R·B)`. -/

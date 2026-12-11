@@ -42,16 +42,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.StageOneOverlapClassSum
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open CharacterRootPhaseCutoffs (phasePrecisionFloor)
 open GeneratedExponentTables (count)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianExponentialReference (unit_monotone)
 open GaussianInverseBinomialRows (negative_product)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_radius_scale distance_symmetric
-  distance_triangle_same)
+open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric)
 open GaussianRationalFiniteSum (sum)
 open GaussianRationalFubini (columnSumBody columnFirst column_sum_at)
-open GaussianRationalHorner (positive_product qadd)
+open GaussianRationalHorner (qadd)
 open GaussianRationalMetric (distanceBounded qnegative)
 open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianRationalQuotientPerturbation (quotient)
@@ -60,7 +58,7 @@ open QuadraticRightBoxGrid (centeredVertex)
 open RawCharacterFractionalLogName (characterClock data nameF source)
 open RetainedCharacterColumnCancellation (columnPrecision)
 open RetainedEulerFixedGapQuotientBudget (costCap cost_le_cap)
-open RetainedEulerLogarithmicDerivative (cost quotientData quotientF sampled_quotient)
+open RetainedEulerLogarithmicDerivative (quotientData quotientF sampled_quotient)
 open RetainedMobiusRightStripLower (denominatorLinear)
 open RetainedVaryingEulerCutoffClock (cutoffClock)
 open RetainedVaryingEulerProduct (eulerHead)
@@ -72,7 +70,7 @@ open PrimeWindowTowerCharactersSum (characterSum quotientBody quotient_body_at)
 open PrimeWindowTowerClassSum (retained_column_readback class_euler_sum_capped)
 open PrimeWindowTowerOrthogonality (progressionBody)
 open StageOneOverlapLogDerivative (comparisonCost logDerivative logarithmic_derivative_against_progression
-  progressionPrecision taylorStage workingPrecision)
+  progressionPrecision taylorStage)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -147,12 +145,10 @@ theorem euler_head_against_log_derivative (r q o J k a b H j : PTm n)
         (le_trans (mul_le_mul_right (unit r) (le_trans (cost_le_cap q o a b b j (b*H) b hs hb gap) (cap_le b)))
           (paid r b s late)))
       (sampled_quotient s q o a b j (b*H) b hs (le_trans (divisor_le b) big))
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _) (distance_triangle_same _ _ _ _ _ _ hU
-    (RetainedEulerQuotientSchedule.approximation q o a b j (b*H) b (progressionPrecision r b) (unit r) hs hU)
-    (distance_triangle_same _ _ _ _ _ _ hU named
-      (distance_congr (.eqRefl _) (log_derivative_read q o J k a b H j).eqSymm (.eqRefl _) (.eqRefl _)
-        (distance_symmetric _ _ _ _ hU
-          (logarithmic_derivative_against_progression r q o J k s a b H j hq ho hb ha h3 hj hH hk late)))))
+  refine distance_congr (.eqRefl _) (log_derivative_read q o J k a b H j).eqSymm (.eqRefl _) (.eqRefl _) ?_
+  ipra_metric_chain
+    [RetainedEulerQuotientSchedule.approximation q o a b j (b*H) b (progressionPrecision r b) (unit r) hs hU,
+     named, logarithmic_derivative_against_progression r q o J k s a b H j hq ho hb ha h3 hj hH hk late]
 
 /-! ### All characters -/
 
@@ -210,14 +206,11 @@ theorem class_sum_right (r q J k a b H j s' : PTm n)
   let principal := eulerPrefix q p K p a b j (b*H) b X zero
   have hD : Γ ⊢[PRAAx] le one D := unit_positive r
   have hS : Γ ⊢[PRAAx] le one S := unit_positive s'
-  refine distance_triangle_same _ _ _ _ _ _ (positive_product D S hD hS)
-    (distance_radius_scale hD hS (distance_congr (.eqRefl _) (.eqRefl _) (add_zero R) (.eqRefl _)
-      (GaussianNameArithmetic.sum_distance _ _ _ _ R zero D hD
-        (distance_symmetric _ _ _ _ hD (heads_against_log_derivatives r q J k a b H j hq hb ha h3 hj hH hk))
-        (distance_refl_zero principal D hD)))) ?_
-  refine distance_congr (.eqRefl _) (.eqRefl _) ?_ (mul_comm S D)
-    (distance_radius_scale hS hD (class_euler_sum_capped q (characterClock p) p K p a b j (b*H) b X s'
-      (binaryLength X) hq hb (binary_length_correct X).andE₁ (le_trans (add_le_add_right _ hcol) (le_add_left _ _))))
-  ipra_ring
+  have h1 := GaussianNameArithmetic.sum_distance _ _ _ _ R zero D hD
+    (distance_symmetric _ _ _ _ hD (heads_against_log_derivatives r q J k a b H j hq hb ha h3 hj hH hk))
+    (distance_refl_zero principal D hD)
+  have h2 := class_euler_sum_capped q (characterClock p) p K p a b j (b*H) b X s'
+    (binaryLength X) hq hb (binary_length_correct X).andE₁ (le_trans (add_le_add_right _ hcol) (le_add_left _ _))
+  ipra_metric_chain [h1, h2]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.StageOneOverlapClassSum

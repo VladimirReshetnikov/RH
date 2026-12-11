@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.LargeValueChain
+import IPRADerivations.Core.LogicTactics
 
 /-!
 # A large logarithmic derivative from a small value, by a finite search along a chain
@@ -50,9 +51,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.LargeValueSearch
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianEuclideanResidualRadius (coefficientBounds)
-open GaussianRationalHorner (evaluate positive_product)
+open GaussianRationalHorner (evaluate)
 open GaussianRationalLowerBounds (lower lower_congr)
-open GaussianRationalMetric (bounded distanceBounded check checker_boolean checker_reflection
+open GaussianRationalMetric (bounded check checker_boolean checker_reflection
   qnormSq squaredTolerance)
 open LargeValueChain (logDeriv chainData tameUpTo floor_along power_ratio)
 open LargeValueStep (lower_weaken bound_against_lower)
@@ -119,27 +120,23 @@ theorem large_log_deriv (table thr : PTm 1) (point : PTm 2) (M p a b c u v N e f
           (inst1 thr x) one) := by
   have s := Search.search_spec (Γ := Γ) (f := largeBody table thr point) N zero x
   have hμN : Γ ⊢[PRAAx] le (largeIndex table thr point N x) N := s.andE₁
-  have hc₂ : Γ ⊢[PRAAx] le one (succ (succ c)) := Common.one_le_succ (succ c)
-  have hYN : Γ ⊢[PRAAx] le one (v*pw (succ (succ c)) N) := positive_product _ _ hv (pw_one_le hc₂ N)
+  have hYN : Γ ⊢[PRAAx] le one (v*pw (succ (succ c)) N) := by ipra_pos
   have floorN : Γ ⊢[PRAAx] lower (evaluate (inst1 table x) (inst2 point (largeIndex table thr point N x) x))
       (u*pw c N) (v*pw (succ (succ c)) N) := by
-    refine lower_weaken _ _ _ _ _ hYN (positive_product _ _ hv (pw_one_le hc₂ _)) ?_
+    refine lower_weaken _ _ _ _ _ hYN
+      (by ipra_pos : Γ ⊢[PRAAx] le one (v*pw (succ (succ c)) (largeIndex table thr point N x))) ?_
       (floor_along (inst1 table x) M point p a b (inst1 thr x) c u v (largeIndex table thr point N x) N x
         hC hu hv hc hb hμN chain (tame_before table thr point N x) start slopePay remainderPay)
     ipra_le! with [mul_le_mul_left (u*v) (power_ratio c (succ (succ c)) _ N (by ipra_le!) hμN)]
-  refine .orE (lt_or_eq_of_le hμN) ?_ ?_
+  ipra_rcases lt_or_eq_of_le hμN as hlt | heq with *
   · -- the search found a node below `N`
-    have z := (s.andE₂.andE₁.wk : (lt (largeIndex table thr point N x) N :: Γ) ⊢[PRAAx] _).impE Prf.hyp0
+    have z := s.andE₂.andE₁.impE hlt
     rw [body_at] at z
-    exact .andI Prf.hyp0 (.andI floorN.wk (large_of_failed _ _ z))
+    exact .andI hlt (.andI floorN (large_of_failed _ _ z))
   · -- no node below `N`: the floor at `z_N` contradicts the small value
-    have atN : ((largeIndex table thr point N x ≐ N) :: Γ) ⊢[PRAAx]
-        evaluate (inst1 table x) (inst2 point (largeIndex table thr point N x) x) ≐
-          evaluate (inst1 table x) (inst2 point N x) := by
-      ipra_congr (evaluate (var 0) (inst2 point (var 1) (var 2)) : PTm 3)
-        with [Prf.eqRefl (inst1 table x), Prf.hyp0, Prf.eqRefl x]
-    exact bound_against_lower _ e f (u*pw c N) (v*pw (succ (succ c)) N) _ hf.wk hYN.wk small.wk
-      (lower_congr atN (.eqRefl _) (.eqRefl _) floorN.wk) gap.wk
+    exact bound_against_lower _ e f (u*pw c N) (v*pw (succ (succ c)) N) _ hf hYN small
+      (lower_congr (by ipra_congr (evaluate (var 0) (inst2 point (var 1) (var 2)) : PTm 3)
+        with [Prf.eqRefl (inst1 table x), heq, Prf.eqRefl x]) (.eqRefl _) (.eqRefl _) floorN) gap
 
 #print axioms large_log_deriv
 

@@ -1,4 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.FinitePolePilotBox
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.RewriteTactics
 
 /-!
 # The finite pole test from an off-axis test on the continued germ
@@ -76,12 +78,11 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianPositiveRealArithmetic (positiveTerms)
-open GaussianRationalDistanceOrder (distance_congr distance_symmetric norm_from_distance_same)
+open GaussianRationalDistanceOrder (distance_symmetric norm_from_distance_same)
 open GaussianRationalFiniteSum (sum termsEqual)
 open GaussianRationalHorner (evaluate qmul subst_qmul)
 open GaussianRationalLowerBounds (lower)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianReciprocalHorner (qmul_associative)
 open FinitePolePilotBox (phaseBody phaseBounds phase_at bound_against_witness witness_contradiction)
 open FinitePolePilotChain (diskCap disk_cap_at)
@@ -107,21 +108,17 @@ theorem phase_entry (phase weight argument : PTm 2) (i J x : PTm n) :
       inst2 (shiftedBody (phasedWeight phase weight) argument) i (pairT J x) := by
   have rotated := shifted_entry (Γ := Γ) (phasedWeight phase weight) argument i J x
   rw [phased_weight_at] at rotated
-  exact (phase_at phase weight argument i J x).eqTrans
-    ((qmul_congr (.eqRefl _) (shifted_entry weight argument i J x)).eqTrans
-      ((qmul_associative _ _ _).eqSymm.eqTrans rotated.eqSymm))
+  ipra_rw [phase_at phase weight argument i J x, shifted_entry weight argument i J x, ← qmul_associative, ← rotated]
 
 /-- **The phase-modulated quadrature is the positive quadrature with rotated weights.** -/
 theorem phase_sum_eq (phase weight argument : PTm 2) (N J x : PTm n) :
     Γ ⊢[PRAAx] sum (phaseBody phase weight argument) N (pairT J x) ≐
       shiftedPrefix (phasedWeight phase weight) argument N J x := by
   unfold shiftedPrefix
-  apply GaussianRationalFiniteSum.sum_congr_bounded
+  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
   unfold termsEqual
-  exact .allI (.impI (by
-    simpa only [Syn.shift, subst_pairT] using
-      phase_entry (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) phase weight argument (var 0)
-        (Syn.shift J) (Syn.shift x)))
+  ipra_enter [hlt] using [subst_pairT]
+  exact phase_entry phase weight argument (var 0) _ _
 
 /-! ### A lower bound from a nearby large value -/
 
@@ -129,13 +126,12 @@ theorem phase_sum_eq (phase weight argument : PTm 2) (N J x : PTm n) :
 `E + C < A`, then `|X| ≥ C`. -/
 theorem lower_of_near (X Q A E C : PTm n) (big : Γ ⊢[PRAAx] lower Q A one)
     (near : Γ ⊢[PRAAx] distanceBounded X Q E one) (gap : Γ ⊢[PRAAx] lt (E+C) A) :
-    Γ ⊢[PRAAx] lower X C one :=
-  .orE (RationalArgmin.total (GaussianRationalMetric.qnormSq X)
-    (GaussianRationalMetric.squaredTolerance C one))
-    (bound_against_witness Q (E+C) A _
-      (norm_from_distance_same (le_refl one) (distance_symmetric X Q E one (le_refl one) near.wk) Prf.hyp0)
-      big.wk gap.wk)
-    Prf.hyp0
+    Γ ⊢[PRAAx] lower X C one := by
+  ipra_rcases RationalArgmin.total (GaussianRationalMetric.qnormSq X)
+    (GaussianRationalMetric.squaredTolerance C one) as hle | hge with [big, near, gap]
+  · exact bound_against_witness Q (E+C) A _
+      (norm_from_distance_same (le_refl one) (distance_symmetric X Q E one (le_refl one) near) hle) big gap
+  · exact hge
 
 /-! ### The off-axis test -/
 
@@ -153,10 +149,10 @@ def germTest (phase weight argument : PTm 2) (N J x Q z B : PTm n) : Fm PTm n :=
 theorem witness_of_germ_test (phase weight argument : PTm 2) (N J x Q z B : PTm n)
     (test : Γ ⊢[PRAAx] germTest phase weight argument N J x Q z B) :
     Γ ⊢[PRAAx] lower (sum (phaseBody phase weight argument) N (pairT J x)) (succ (two*(B+one))) one := by
-  exact lower_of_near _ (evaluate Q z) (testLevel B) one (succ (two*(B+one))) test.andE₁
-    (distance_congr (phase_sum_eq phase weight argument N J x).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
-      test.andE₂)
-    (by unfold testLevel; ipra_le 0)
+  ipra_rw [phase_sum_eq phase weight argument N J x] using [GaussianRationalLowerBounds.subst_lower]
+  refine lower_of_near _ (evaluate Q z) (testLevel B) one (succ (two*(B+one))) test.andE₁ test.andE₂ ?_
+  unfold testLevel
+  ipra_le 0
 
 /-- **The off-axis test is refuted by the finite continuation step.** Under the hypotheses of
 `FinitePolePilotBox.witness_contradiction` (positivity of the long window, the germ cap `B` on

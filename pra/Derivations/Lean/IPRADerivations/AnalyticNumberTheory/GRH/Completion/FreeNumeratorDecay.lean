@@ -51,7 +51,7 @@ open GaussianRationalReciprocal (bounded_product)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeNum nodeDen kernel sourceReady)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
-open ActualScheduleFamily (stageGrid kernel_denominator_at)
+open ActualScheduleFamily (stageGrid)
 open BlockCoverStage (node_den_stage)
 open AnchoredChainGrid (anchorGrid anchor_den_at anchor_node_num split_weight_body_at)
 open KernelExpWeights (stage_node_num node_num_congr)
@@ -82,9 +82,9 @@ theorem free_stage_margin (G : Grid) (s₀ : Inputs) (c T P : PTm 1) (x m : PTm 
 theorem free_stage_kernel_den (G : Grid) (s₀ : Inputs) (c T P : PTm 1) (x : PTm n)
     (hw : Γ ⊢[PRAAx] le one (scalarAt G.kernelDenominator x))
     (hv : Γ ⊢[PRAAx] le one (scalarAt G.shiftDenominator x)) :
-    Γ ⊢[PRAAx] le one (scalarAt (freeStage G s₀ c T P).kernelDenominator (pairT zero x)) :=
-  le_congr (.eqRefl one) (free_kernel_denominator G s₀ c T P zero x).eqSymm
-    (Common.one_le_mul _ _ hw (Common.one_le_mul _ _ Common.one_le_two hv))
+    Γ ⊢[PRAAx] le one (scalarAt (freeStage G s₀ c T P).kernelDenominator (pairT zero x)) := by
+  ipra_rw [free_kernel_denominator G s₀ c T P zero x]
+  ipra_pos
 
 /-- **The decay at a node of the free stage zero** from `w ≥ 1`, `v ≥ 1`, the margin `2 m w ≤ j`
 and the decay guard at the node. -/
@@ -225,9 +225,8 @@ theorem free_decay_node_paid (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (i x : P
     eq ▸ ActualScheduleFamily.at_stage _ zero x
   unfold decayRoom
   exact le_trans (h1 : Γ ⊢[PRAAx] le (decayCost (freePayStage (freeDecayGrid g s₀ c T P) s₀ c T P) i (pairT zero x)) S)
-    (le_trans
-      (le_trans (le_trans (le_succ_self _) (RationalClosure.succ_le_two_pow _))
-        (GaussianExponentialReference.unit_monotone (by ipra_le 𝔞 q+𝔞 kr)))
+    (le_trans (le_trans (le_trans (le_succ_self _) (RationalClosure.succ_le_two_pow _))
+        (GaussianExponentialReference.unit_monotone (by ipra_le!)))
       (le_trans (GaussianExponentialReference.unit_monotone (le_congr (.eqRefl _) e.eqSymm (le_refl _)))
         (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left _ (pw_one_le (unit_positive _) _)))))
 
@@ -238,11 +237,8 @@ theorem free_decay_guard_paid (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (x : PT
   show Γ ⊢[PRAAx] decayGuard (freePayStage (freeDecayGrid g s₀ c T P) s₀ c T P) (freePayWindow g s₀ c T P x)
     (pairT zero x)
   unfold decayGuard
-  refine .allI (.impI ?_)
-  rw [show (Syn.shift (freePayWindow g s₀ c T P x) : PTm (n+1)) = freePayWindow g s₀ c T P (Syn.shift x) by
-      simp only [Syn.shift, subst_freePayWindow],
-    show (Syn.shift (pairT zero x) : PTm (n+1)) = pairT zero (Syn.shift x) by simp [Syn.shift]]
-  exact free_decay_node_paid g s₀ c T P (var 0) (Syn.shift x) Prf.hyp0
+  ipra_enter [hi] using [subst_freePayWindow, subst_pairT, ConciseIPRA.PTm.subst_zero]
+  exact free_decay_node_paid g s₀ c T P (var 0) (Syn.shift x) (by simpa only [Syn.shift, subst_scalarAt] using hi)
 
 #print axioms free_stage_margin
 #print axioms free_stage_node_decay

@@ -58,39 +58,29 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.DecayCapDisk
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.Products (fact)
-open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
-open GaussianRootSchedule (binaryLength binary_length_correct subst_binaryLength)
-open GaussianRationalFiniteSum (sum)
-open GaussianRationalHorner (evaluate qmul)
+open GaussianCoefficientNameBounds (unit_positive)
+open GaussianDominantPairAlgebra (radius_bounded)
+open GaussianRootSchedule (binaryLength binary_length_correct)
+open GaussianRationalHorner (evaluate)
 open GaussianRationalMetric (bounded subst_bounded)
 open GaussianRationalReciprocal (bound_congr bounded_product)
-open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeNum nodeDen kernel argument argument_body_at meshScale
+open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeNum nodeDen argument argument_body_at meshScale
   sourceReady subst_sourceReady)
-open PrimeRemainderDyadicLaplaceLogNode (logPoint)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
 open PrimeRemainderLaplaceCoefficientBuffer (buffer subst_buffer)
-open PrimeRemainderCenterName (source)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open ActualScheduleFamily (stageGrid)
-open ActualScheduleClock (degreeProgram)
 open BlockCoverStage (node_den_stage)
-open NearRowsBlockGrid (lift liftInputs)
-open NearRowsCofinal (guardRows scalarAtCutoff)
-open ChartRecentringGuard (constantCap)
-open ContinuationAssembly (saturatedGrid contDemand firstDemand)
-open OneBlockRows (oneOrder)
-open OneBlockJoin (joinBound joinInputs joinGrid joinAnchor joinStage joinArgument joinWindowProgram joinWindow)
-open OneBlockNodesClocks (kernelGrid logInputs)
+open OneBlockJoin (joinGrid joinAnchor joinStage joinArgument)
 open NormalisedJoinPole (normJoinWeight)
 open FinitePolePilotChain (diskCap)
 open FinitePolePilotTail (nodeBody nodeData subst_nodeData buffer_as_nodes node_at)
 open DensityUpperCap (bounded_rescale fractional_log_cap)
 open DecayCapSum (square_sum squareTerms)
-open DecayCapWindow (decayCost decayRoom decayGuard payStage payWindow decayGrid decay_guard_paid)
+open DecayCapWindow (decayCost decayRoom decayGuard)
 open DecayCapNode (nodeIndex node_core stage_weight_decay stage_den_gk stage_node_range)
 open DecayCapMass (kDen subst_kDen normDen subst_normDen baseConst subst_baseConst logConst logNorm
-  log_norm_pow norm_arith stage_ready)
+  log_norm_pow norm_arith)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
@@ -145,8 +135,9 @@ theorem cap_constant_le (G : Grid) (s₀ : Inputs) (c T P : PTm 1) (x : PTm n) :
     Γ ⊢[PRAAx] le (two*capEnvelope G s₀ c T P x) (pw two (binaryLength (logConst G s₀ c T P x))) := by
   have e : Γ ⊢[PRAAx] two*capEnvelope G s₀ c T P x ≐ logConst G s₀ c T P x := by
     unfold capEnvelope logConst
-    ipra_rw! [congrAp2 powF (by ipra_ring : Γ ⊢[PRAAx] two*(num 32*scalarAt G.shiftNumerator x+one) ≐ num 64*scalarAt G.shiftNumerator x+two) (.eqRefl two),
-      pw_add two _ two, pw_succ two one, pw_one two]
+    ipra_rw! [congrAp2 powF
+      (by ipra_ring : Γ ⊢[PRAAx] two*(num 32*scalarAt G.shiftNumerator x+one) ≐ num 64*scalarAt G.shiftNumerator x+two)
+      (.eqRefl two), pw_add two _ two, pw_succ two one, pw_one two]
   exact le_congr e.eqSymm (.eqRefl _) (binary_length_correct (logConst G s₀ c T P x)).andE₁
 
 /-! ### One node -/

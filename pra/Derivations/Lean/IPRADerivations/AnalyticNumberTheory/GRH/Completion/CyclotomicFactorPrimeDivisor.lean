@@ -34,13 +34,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CyclotomicFactorPrimeDivisor
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qmul evaluate)
-open GaussianRationalSyntheticDivision (qone qmul_congr qadd_congr)
+open GaussianRationalHorner (evaluate)
+open GaussianRationalSyntheticDivision (qmul_congr qadd_congr)
 open GaussianRationalMonicReduction (singleton singleton_length singleton_lookup)
-open RationalGaussianEmbedding (embed scalarZero scalarOne)
+open RationalGaussianEmbedding (embed scalarOne)
 open RationalPolynomialProductGaussianEmbedding (product product_length product_lookup coefficient_succ
   coefficient_zero contribution_inside)
-open CyclotomicRowsConstantBridge (monicList monic_list_length monic_list_lead sameEntries value_of_entries)
+open CyclotomicRowsConstantBridge (monic_list_length monic_list_lead sameEntries value_of_entries)
 open CyclotomicProgramMonicLists (binomialFull binomial_full_lookup)
 open CyclotomicProgramBinomialRows (binomialValue)
 open CyclotomicProgramDivisorProduct (divisorStage divisorStep divisorStageF stage_zero stage_succ)
@@ -127,11 +127,9 @@ theorem stage_law_step (T m j : PTm n) (hnd : Γ ⊢[PRAAx] noDivisor m)
     (ih : Γ ⊢[PRAAx] stageLaw T m j) : Γ ⊢[PRAAx] stageLaw T m (succ j) := by
   refine .impI ?_
   let e := succ (succ j)
-  have prev : _ ⊢[PRAAx] divisorStage T m e ≐ divisorStage T m (succ (succ zero)) :=
-    .impE ih.wk (le_trans (le_succ_self _) Prf.hyp0)
-  have nd : _ ⊢[PRAAx] neg (dvd e m) :=
-    no_divisor_at m e hnd.wk (Order.succ_le_succ (Order.succ_le_succ (zero_le j))) Prf.hyp0
-  exact (stage_succ T m e).eqTrans ((step_keep T m e _ (Signum.sg_succ _) (remainder_sign m e nd)).eqTrans prev)
+  exact (stage_succ T m e).eqTrans ((step_keep T m e _ (Signum.sg_succ _) (remainder_sign m e
+    (no_divisor_at m e hnd.wk (Order.succ_le_succ (Order.succ_le_succ (zero_le j))) Prf.hyp0))).eqTrans
+    (.impE ih.wk (le_trans (le_succ_self _) Prf.hyp0)))
 
 /-- **The fold is constant from step two to step `m`** when `m` has no divisor in `[2, m)`. -/
 theorem stage_constant (T m j : PTm n) (hnd : Γ ⊢[PRAAx] noDivisor m)
@@ -151,10 +149,8 @@ theorem stage_constant (T m j : PTm n) (hnd : Γ ⊢[PRAAx] noDivisor m)
 theorem prime_divisor_list (k : PTm n) (hk : Γ ⊢[PRAAx] le (succ zero) k)
     (hnd : Γ ⊢[PRAAx] noDivisor (succ k)) : Γ ⊢[PRAAx] divisorList k ≐ primeDivisor := by
   have kp : Γ ⊢[PRAAx] k ≐ succ (pred k) := Common.pos_of_one_le hk
-  have hj : Γ ⊢[PRAAx] le (succ (succ (pred k))) (succ k) :=
-    le_congr (congrSucc kp) (.eqRefl _) (le_refl _)
   exact (congrAp2 divisorStageF (congrSucc kp) (.eqRefl _)).eqTrans
-    ((stage_constant (table k) (succ k) (pred k) hnd hj).eqTrans (stage_two k (succ k) hk))
+    ((stage_constant (table k) (succ k) (pred k) hnd (by ipra_le! with [kp])).eqTrans (stage_two k (succ k) hk))
 
 theorem prime_divisor_length : Γ ⊢[PRAAx] length (primeDivisor : PTm n) ≐ succ (succ zero) :=
   (product_length _ _ _ _).eqTrans (congrSucc (zero_add _))
