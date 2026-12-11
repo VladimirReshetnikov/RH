@@ -161,9 +161,8 @@ theorem long_height_budget_of_ceiling (s : Inputs)
     (payRead : Γ ⊢[PRAAx] readingPrecision Dc readError p)
     (pay : Γ ⊢[PRAAx] errorPrecision Dc readError p deg S el) :
     Γ ⊢[PRAAx] longHeightBudget s n t M levelNumerator r dim height vp vm gp gm translates dimR el :=
-  height_budget_of_paid_completion_ceiling F G T W C S deg K p Dc (farCutoff s n t) (base s n t)
-    levelNumerator r dim height (loss s n t M) vp vm gp gm (charge s n t M translates dimR) readError
-    el k pCap capError a e hdeg hS hDc fullRank coverage places paid roots finite finitePaid payRead pay
+  height_budget_of_paid_completion_ceiling F G T W C S deg K p Dc (farCutoff s n t) (base s n t) levelNumerator r dim
+    height (loss s n t M) vp vm gp gm (charge s n t M translates dimR) readError el k pCap capError a e hdeg hS hDc fullRank coverage places paid roots finite finitePaid payRead pay
 
 /-- **The cofinal near bound from the product formula of the long completion.** Beyond the cutoff
 floor, `n^t · E^(2t) ≤ D^(2t) · n`, from the public guards and: the selected family (`hr`, `hrv`,
@@ -201,11 +200,10 @@ theorem near_bound_of_completion_ceiling (s : Inputs)
     let E := monus (remainderPos near x (scalarAt f.centerNeg x))
       (remainderNeg near x (scalarAt f.centerPos x))
     Γ ⊢[PRAAx] le (pw n t*pw E (two*t)) (pw D (two*t)*n) :=
-  near_bound_of_height_budget s n t M r dim height vp vm gp gm eu el levelNumerator translates dimR
-    srcF srcG large hM hr hrv rank count reserve levelPay upper
-    (long_height_budget_of_ceiling s n t M levelNumerator r dim height vp vm gp gm translates dimR el
-      F G T W C S deg K p Dc readError k pCap capError a e hdeg hS hDc fullRank coverage places finite
-      roots finitePaid paid payRead pay)
+  near_bound_of_height_budget s n t M r dim height vp vm gp gm eu el levelNumerator translates dimR srcF srcG
+    large hM hr hrv rank count reserve levelPay upper (long_height_budget_of_ceiling s n t M levelNumerator r dim
+      height vp vm gp gm translates dimR el F G T W C S deg K p Dc readError k pCap capError a e hdeg hS hDc
+      fullRank coverage places finite roots finitePaid paid payRead pay)
 
 /-- **The same with no short-side volume row.** At the volume halves of the short exponent the upper
 row is an identity. The short-side estimate then enters only through `finitePaid`, where these halves
@@ -242,11 +240,10 @@ theorem near_bound_of_completion_ceiling_at_short_halves (s : Inputs)
     let E := monus (remainderPos near x (scalarAt f.centerNeg x))
       (remainderNeg near x (scalarAt f.centerPos x))
     Γ ⊢[PRAAx] le (pw n t*pw E (two*t)) (pw D (two*t)*n) :=
-  near_bound_at_short_halves s n t M r dim height gp gm eu el levelNumerator translates dimR
-    srcF srcG large hM hr hrv rank count reserve levelPay
-    (long_height_budget_of_ceiling s n t M levelNumerator r dim height _ _ gp gm translates dimR el
-      F G T W C S deg K p Dc readError k pCap capError a e hdeg hS hDc fullRank coverage places finite
-      roots finitePaid paid payRead pay)
+  near_bound_at_short_halves s n t M r dim height gp gm eu el levelNumerator translates dimR srcF srcG large
+    hM hr hrv rank count reserve levelPay (long_height_budget_of_ceiling s n t M levelNumerator r dim height
+      _ _ gp gm translates dimR el F G T W C S deg K p Dc readError k pCap capError a e hdeg hS hDc fullRank
+      coverage places finite roots finitePaid paid payRead pay)
 
 /-- **The main inequality `T ≤ W + 11·U`** at the computed places, the selected far cutoff and the
 weight base, from the same hypotheses. -/
@@ -275,10 +272,9 @@ theorem near_scalar_of_completion_ceiling_at_short_halves (s : Inputs)
     (payRead : Γ ⊢[PRAAx] readingPrecision Dc readError p)
     (pay : Γ ⊢[PRAAx] errorPrecision Dc readError p deg S el) :
     Γ ⊢[PRAAx] le (left s n t M) (right s n t M+num 11*loss s n t M) :=
-  near_scalar_at_short_halves s n t M r dim height gp gm eu el levelNumerator translates dimR
-    srcF srcG large hM hr hrv rank count reserve levelPay
-    (long_height_budget_of_ceiling s n t M levelNumerator r dim height _ _ gp gm translates dimR el
-      F G T W C S deg K p Dc readError k pCap capError a e hdeg hS hDc fullRank coverage places finite
-      roots finitePaid paid payRead pay)
+  near_scalar_at_short_halves s n t M r dim height gp gm eu el levelNumerator translates dimR srcF srcG large
+    hM hr hrv rank count reserve levelPay (long_height_budget_of_ceiling s n t M levelNumerator r dim height
+      _ _ gp gm translates dimR el F G T W C S deg K p Dc readError k pCap capError a e hdeg hS hDc fullRank
+      coverage places finite roots finitePaid paid payRead pay)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalJoinCeiling

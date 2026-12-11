@@ -80,24 +80,15 @@ open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_le')
 open LeanProofs.IPRA.DiophantineNumberTheory.GcdList (zero_dvd)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open FinalLevelCofinalLog (cofinal_weight_guards)
-open FinalLevelCofinalPower (integralDenominator integralNumerator piBracketConclusion piPrecision)
+open FinalLevelCofinalPower (integralNumerator piBracketConclusion piPrecision)
 open FinalLevelDifferentNorm (discriminant discriminant_of_cofactor_remainder normMagnitude)
 open FinalLevelPlaceCount (fullCount)
-open FinalLevelPowerWindow (upper)
-open FinalLevelRationalCutoff (roundUp)
-open FinalLevelTargetPower (levelPower scaledExponent)
+open FinalLevelTargetPower (levelPower)
 open PrimeRemainderAdmissibleConductor (conductor)
 open PrimeRemainderAdmissibleRanks (nearRank)
 open PrimeRemainderCenterName (source)
-open PrimeRemainderCofinalPlaces (fixedPlaces)
-open PrimeRemainderCofinalPrincipalLevel (cofinalBase cofinal_cutoff_bounds cutoffWithPrincipal
-  farCutoff windowWidth)
+open PrimeRemainderCofinalPrincipalLevel (cofinal_cutoff_bounds cutoffWithPrincipal)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
-open PrimeRemainderPlaceWeights (offWeight)
-open PrincipalLevelComputedNorm (principalProduct)
-open PrincipalLevelModulus (progressionModulus)
-open PrincipalLevelPrimeWindowScan (intervalRow selectInterval)
-open PrincipalLevelSplitRoot (betaReal betaImag)
 open PrimeWindowSupplyCofinal (cutoffWithSupply)
 open PrimeWindowTowerFinalSubstitution (supplyThreshold)
 open SelectedLevelFinalPrime (selected_level_at_pi_bracket)
@@ -107,9 +98,7 @@ open SelectedLevelFinalPrime (selected_level_at_pi_bracket)
 /-- A divisor of a positive number is positive. -/
 private theorem divisor_positive {n : ℕ} {Θ : List (Fm PTm n)} (a c : PTm n)
     (hc : Θ ⊢[PRAAx] le one c) (h : Θ ⊢[PRAAx] dvd a c) : Θ ⊢[PRAAx] a ≐ succ (pred a) :=
-  (zero_or_succ a).orE
-    (succ_ne_zero' _ ((Common.pos_of_one_le hc).wk.eqSymm.eqTrans (zero_dvd (dvd_congr_left Prf.hyp0 h.wk))))
-    Prf.hyp0
+  (zero_or_succ a).orE (succ_ne_zero' _ ((Common.pos_of_one_le hc).wk.eqSymm.eqTrans (zero_dvd (dvd_congr_left Prf.hyp0 h.wk)))) Prf.hyp0
 
 /-- If the norm magnitude of the row `G` modulo `F` divides `q^f`, then
 `discriminant F G d f = d^f · |N(G)|²` lies between `1` and `(q·d)^(2·f)`. -/
@@ -118,13 +107,10 @@ theorem discriminant_bounds_of_norm_dvd {n : ℕ} {Θ : List (Fm PTm n)} (F G q 
     (normDivides : Θ ⊢[PRAAx] dvd (normMagnitude F G f) (pw q f)) :
     Θ ⊢[PRAAx] le one (discriminant F G d f) ⋏
       le (discriminant F G d f) (pw (q*d) (levelPower f)) :=
-  let X := normMagnitude F G f
-  let hqf := pw_one_le hq f
-  let Xpos := divisor_positive X (pw q f) hqf normDivides
+  let X := normMagnitude F G f; let hqf := pw_one_le hq f; let Xpos := divisor_positive X (pw q f) hqf normDivides
   .andI (Common.one_le_mul _ _ (pw_one_le hd f) (pw_one_le (Common.one_le_of_pos Xpos) two))
     (le_congr (.eqRefl _) (by unfold levelPower; ipra_pow_eq)
-      (Common.mul_le_mul (le_base_pw Common.one_le_two)
-        (pw_le_pw two (dvd_le' Xpos normDivides (Common.pos_of_one_le hqf)))))
+      (Common.mul_le_mul (le_base_pw Common.one_le_two) (pw_le_pw two (dvd_le' Xpos normDivides (Common.pos_of_one_le hqf)))))
 
 /-- The row data of `discriminant_of_cofactor_remainder` give the divisibility of the norm
 magnitude; the twist plays no part in it. -/
@@ -139,8 +125,7 @@ theorem norm_dvd_of_cofactor_remainder {n : ℕ} {Θ : List (Fm PTm n)} (F G H q
       (LeanProofs.IPRA.Analysis.RationalRowSpanGaussianEmbedding.matrix (productRemainder F G H f) f one)
         f (embed scalarZero) (embed (natCode q))) :
     Θ ⊢[PRAAx] dvd (normMagnitude F G f) (pw q f) :=
-  (discriminant_of_cofactor_remainder F G H q one f hf len hq (le_refl one) fRows gRows hRows
-    gInt hInt constant).andE₂.andE₂
+  (discriminant_of_cofactor_remainder F G H q one f hf len hq (le_refl one) fRows gRows hRows gInt hInt constant).andE₂.andE₂
 
 variable {Γ : List (Fm PTm 1)}
 
@@ -151,8 +136,7 @@ variable {Γ : List (Fm PTm 1)}
 theorem integral_numerator_discriminant_factor (s : Inputs) (x t D T : PTm 1) :
     Γ ⊢[PRAAx] integralNumerator s x t D T ≐
       integralNumerator s x t one T*pw D (pred (nearRank x)) := by
-  dsimp only [integralNumerator, FinalLevelTargetPower.weightedNumerator,
-    FinalLevelScaledArgument.discriminantNumerator]; ipra_pow_eq
+  dsimp only [integralNumerator, FinalLevelTargetPower.weightedNumerator, FinalLevelScaledArgument.discriminantNumerator]; ipra_pow_eq
 
 /-! ### The guards give the positivity of the conductor and of the twist -/
 
@@ -179,13 +163,11 @@ theorem selected_level_at_norm_divisor (s : Inputs) (x t F G j : PTm 1)
       (pw (conductor s.leftModulus x) (fullCount s.leftModulus x)))
     (later : Γ ⊢[PRAAx] le (piPrecision s x) j) :
     let D := discriminant F G s.twist (fullCount s.leftModulus x)
-    Γ ⊢[PRAAx] piBracketConclusion s x t D j := by
-  intro D
-  have positive := conductor_twist_positive s x t srcF srcG (le_trans (le_add_right _ _) large)
-  have bounds := discriminant_bounds_of_norm_dvd F G (conductor s.leftModulus x) s.twist
+    Γ ⊢[PRAAx] piBracketConclusion s x t D j :=
+  let positive := conductor_twist_positive s x t srcF srcG (le_trans (le_add_right _ _) large)
+  let bounds := discriminant_bounds_of_norm_dvd F G (conductor s.leftModulus x) s.twist
     (fullCount s.leftModulus x) positive.andE₁ positive.andE₂ normDivides
-  exact selected_level_at_pi_bracket s x t D j srcF srcG large orig twistDivides bounds.andE₁
-    bounds.andE₂ later
+  selected_level_at_pi_bracket s x t _ j srcF srcG large orig twistDivides bounds.andE₁ bounds.andE₂ later
 
 /-- **The final level at the discriminant computed from a relative different row and its
 cofactor.** The row hypotheses are those of `discriminant_of_cofactor_remainder` at the conductor
@@ -212,11 +194,9 @@ theorem selected_level_at_cofactor_remainder (s : Inputs) (x t F G H j : PTm 1)
     let D := discriminant F G s.twist (fullCount s.leftModulus x)
     Γ ⊢[PRAAx] piBracketConclusion s x t D j :=
   let principal : Γ ⊢[PRAAx] le (cutoffWithPrincipal s t) x := le_trans (le_add_right _ _) large
-  selected_level_at_norm_divisor s x t F G j srcF srcG large orig twistDivides
-    (norm_dvd_of_cofactor_remainder F G H (conductor s.leftModulus x) (fullCount s.leftModulus x)
-      (cofinal_weight_guards s x t one srcF srcG principal orig).andE₂.andE₁ len
-      (conductor_twist_positive s x t srcF srcG principal).andE₁ fRows gRows hRows gInt hInt constant)
-    later
+  selected_level_at_norm_divisor s x t F G j srcF srcG large orig twistDivides (norm_dvd_of_cofactor_remainder
+    F G H (conductor s.leftModulus x) (fullCount s.leftModulus x) (cofinal_weight_guards s x t one srcF srcG
+      principal orig).andE₂.andE₁ len (conductor_twist_positive s x t srcF srcG principal).andE₁ fRows gRows hRows gInt hInt constant) later
 
 /-- **The final level at discriminant term `1`.** No hypothesis on the discriminant remains,
 because `Dlo` and `Dhi` are trivial at `1`. The target is that of the source proof with the root
@@ -230,7 +210,6 @@ theorem selected_level_at_unit_discriminant (s : Inputs) (x t j : PTm 1)
     (later : Γ ⊢[PRAAx] le (piPrecision s x) j) :
     Γ ⊢[PRAAx] piBracketConclusion s x t one j :=
   let positive := conductor_twist_positive s x t srcF srcG (le_trans (le_add_right _ _) large)
-  selected_level_at_pi_bracket s x t one j srcF srcG large orig twistDivides (le_refl one)
-    (pw_one_le (Common.one_le_mul _ _ positive.andE₁ positive.andE₂) _) later
+  selected_level_at_pi_bracket s x t one j srcF srcG large orig twistDivides (le_refl one) (by ipra_pos [positive.andE₁, positive.andE₂]) later
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SelectedLevelDiscriminant

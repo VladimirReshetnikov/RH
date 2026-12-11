@@ -77,26 +77,19 @@ def retainedBudget (N level levelNumerator r v H U t s idx eu el : PTm k) : Fm P
 /-- At the halves of the short exponent the upper volume row is an identity. -/
 theorem upper_volume_at_short_halves (r H U t s gp gm eu : PTm k) :
     Γ ⊢[PRAAx] upperVolume r H U t s (shortPos r H U s gp eu) (shortNeg r t gm) gp gm eu := by
-  unfold upperVolume shortPos shortNeg
-  exact le_congr (by ipra_ring) (by ipra_ring) (le_refl ((r*H+r*s+r*U+two*r*gp+eu)+(r*t+two*r*gm)))
+  unfold upperVolume shortPos shortNeg; exact le_congr (by ipra_ring) (by ipra_ring) (le_refl ((r*H+r*s+r*U+two*r*gp+eu)+(r*t+two*r*gm)))
 
 /-- At the halves of the short exponent the height budget follows from the retained inequality. -/
 theorem height_of_retained (N level levelNumerator r v H U t s gp gm idx eu el : PTm k)
     (h : Γ ⊢[PRAAx] retainedBudget N level levelNumerator r v H U t s idx eu el) :
     Γ ⊢[PRAAx] heightBudget N level levelNumerator r v H U (shortPos r H U s gp eu) (shortNeg r t gm)
-      gp gm idx el := by
-  unfold retainedBudget at h
-  unfold heightBudget shortPos shortNeg
-  ipra_le sl h
+      gp gm idx el := by unfold retainedBudget at h; unfold heightBudget shortPos shortNeg; ipra_le sl h
 
 /-- At the halves of the short exponent the height budget gives the retained inequality. -/
 theorem retained_of_height (N level levelNumerator r v H U t s gp gm idx eu el : PTm k)
     (h : Γ ⊢[PRAAx] heightBudget N level levelNumerator r v H U (shortPos r H U s gp eu)
       (shortNeg r t gm) gp gm idx el) :
-    Γ ⊢[PRAAx] retainedBudget N level levelNumerator r v H U t s idx eu el := by
-  unfold heightBudget shortPos shortNeg at h
-  unfold retainedBudget
-  ipra_le sl h
+    Γ ⊢[PRAAx] retainedBudget N level levelNumerator r v H U t s idx eu el := by unfold heightBudget shortPos shortNeg at h; unfold retainedBudget; ipra_le sl h
 
 /-- The upper volume row and the height budget at the same volume halves give the retained
 inequality: the halves and the gains cancel. -/
@@ -105,10 +98,7 @@ theorem retained_of_upper_and_height
     (upper : Γ ⊢[PRAAx] upperVolume r H U t s vp vm gp gm eu)
     (h : Γ ⊢[PRAAx] heightBudget N level levelNumerator r v H U vp vm gp gm idx el) :
     Γ ⊢[PRAAx] retainedBudget N level levelNumerator r v H U t s idx eu el := by
-  unfold upperVolume at upper
-  unfold heightBudget at h
-  unfold retainedBudget
-  ipra_le sl upper + sl h
+  unfold upperVolume at upper; unfold heightBudget at h; unfold retainedBudget; ipra_le sl upper + sl h
 
 /-- **The join.** The four terminal rows at a loss `(A·logB⁴)·Z` from the rank fraction, the reserve,
 the upper row at the halves `vp`, `vm`, the level allowance, the translate count and the height budget
@@ -123,11 +113,9 @@ theorem rows_of_height_budget
     (count : Γ ⊢[PRAAx] le (translates*dimR*logDen) (num 3*v*logB))
     (height : Γ ⊢[PRAAx] heightBudget N level levelNumerator r v H ((A*pw logB (num 4))*Z) vp vm gp gm
       (indexCharge translates dimR A logB logDen Z) el) :
-    Γ ⊢[PRAAx] rows N level r v H ((A*pw logB (num 4))*Z) t s vp vm gp gm eu el := by
-  have lower := lower_volume_of_index_charge N level levelNumerator r v H vp vm gp gm el translates
-    dimR A logB logDen Z hrv rank levelPay count height
-  unfold rows
-  exact .andI rank (.andI reserve (.andI upper lower))
+    Γ ⊢[PRAAx] rows N level r v H ((A*pw logB (num 4))*Z) t s vp vm gp gm eu el :=
+  .andI rank (.andI reserve (.andI upper (lower_volume_of_index_charge N level levelNumerator r v H
+    vp vm gp gm el translates dimR A logB logDen Z hrv rank levelPay count height)))
 
 /-- **The join at the halves of the short exponent.** No short-side hypothesis remains: the upper row
 is an identity and the height budget is taken at the halves `shortPos`, `shortNeg`. -/
@@ -143,8 +131,7 @@ theorem rows_at_short_halves
       (indexCharge translates dimR A logB logDen Z) el) :
     Γ ⊢[PRAAx] rows N level r v H ((A*pw logB (num 4))*Z) t s
       (shortPos r H ((A*pw logB (num 4))*Z) s gp eu) (shortNeg r t gm) gp gm eu el :=
-  rows_of_height_budget N level levelNumerator r v H t s _ _ gp gm eu el translates dimR A logB logDen Z
-    hrv rank reserve (upper_volume_at_short_halves r H _ t s gp gm eu) levelPay count height
+  rows_of_height_budget N level levelNumerator r v H t s _ _ gp gm eu el translates dimR A logB logDen Z hrv rank reserve (upper_volume_at_short_halves r H _ t s gp gm eu) levelPay count height
 
 /-- The four rows give the main inequality `t ≤ s + 11·U`, for a positive selected rank at most the
 target dimension, a positive cutoff and a level at least five. -/
@@ -152,9 +139,7 @@ theorem main_of_rows (N level r v H U t s vp vm gp gm eu el : PTm k)
     (hr : Γ ⊢[PRAAx] le one r) (hrv : Γ ⊢[PRAAx] le r v)
     (hN : Γ ⊢[PRAAx] le one N) (hLevel : Γ ⊢[PRAAx] le (num 5) level)
     (h : Γ ⊢[PRAAx] rows N level r v H U t s vp vm gp gm eu el) :
-    Γ ⊢[PRAAx] le t (s+num 11*U) := by
-  unfold rows at h
-  exact main_inequality_from_original_rank hr hrv hN hLevel h.andE₁ h.andE₂.andE₁
-    h.andE₂.andE₂.andE₁ h.andE₂.andE₂.andE₂
+    Γ ⊢[PRAAx] le t (s+num 11*U) :=
+  main_inequality_from_original_rank hr hrv hN hLevel h.andE₁ h.andE₂.andE₁ h.andE₂.andE₂.andE₁ h.andE₂.andE₂.andE₂
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalJoinRows

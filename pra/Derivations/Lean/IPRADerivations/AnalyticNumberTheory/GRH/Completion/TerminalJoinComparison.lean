@@ -52,7 +52,7 @@ open TerminalLongFormBudget (rankFactor heightBudget)
 open EffectiveIndexPayment (indexCharge)
 open TerminalScalarReduction (leftAmount rightAmount lossUnit)
 open TerminalJoinRows (rows shortPos shortNeg retainedBudget rows_of_height_budget rows_at_short_halves
-  height_of_retained main_of_rows)
+  height_of_retained)
 
 variable {Γ : List (Fm PTm 1)}
 
@@ -116,9 +116,8 @@ theorem terminal_of_height_budget (s : Inputs)
     (budget : Γ ⊢[PRAAx] heightBudget (selectedCutoff s u c) level levelNumerator r dim height
       (lossUnit s u c n logB) vp vm gp gm (terminalIndexCharge s u c n logB logDen translates dimR) el) :
     Γ ⊢[PRAAx] terminalComparisons s u c n m logB logDen r dim level height vp vm gp gm eu el :=
-  rows_of_height_budget (selectedCutoff s u c) level levelNumerator r dim height
-    (leftAmount s u c n m logDen) (rightAmount s u c n m logDen) vp vm gp gm eu el translates dimR
-    (lossWeight s c n) logB logDen (lossScale s u c n) hrv rank reserve upper levelPay count budget
+  rows_of_height_budget (selectedCutoff s u c) level levelNumerator r dim height (leftAmount s u c n m logDen)
+    (rightAmount s u c n m logDen) vp vm gp gm eu el translates dimR (lossWeight s c n) logB logDen (lossScale s u c n) hrv rank reserve upper levelPay count budget
 
 /-- **The join at the halves of the short exponent.** The literal terminal comparison with no
 short-side hypothesis: the upper row is an identity, and the height budget is taken at these halves. -/
@@ -137,9 +136,8 @@ theorem terminal_at_short_halves (s : Inputs)
     Γ ⊢[PRAAx] terminalComparisons s u c n m logB logDen r dim level height
       (shortPosAt s u c n m logB logDen r height gp eu) (shortNegAt s u c n m logDen r gm)
       gp gm eu el :=
-  rows_at_short_halves (selectedCutoff s u c) level levelNumerator r dim height
-    (leftAmount s u c n m logDen) (rightAmount s u c n m logDen) gp gm eu el translates dimR
-    (lossWeight s c n) logB logDen (lossScale s u c n) hrv rank reserve levelPay count budget
+  rows_at_short_halves (selectedCutoff s u c) level levelNumerator r dim height (leftAmount s u c n m logDen)
+    (rightAmount s u c n m logDen) gp gm eu el translates dimR (lossWeight s c n) logB logDen (lossScale s u c n) hrv rank reserve levelPay count budget
 
 /-- The same from the retained inequality
 `dim·height + r·T ≤ r·height + r·W + r·U + 2·idx + completionCost + dim·(ℓ+U) + eu + el`,
@@ -158,9 +156,8 @@ theorem terminal_of_retained_budget (s : Inputs)
     Γ ⊢[PRAAx] terminalComparisons s u c n m logB logDen r dim level height
       (shortPosAt s u c n m logB logDen r height gp eu) (shortNegAt s u c n m logDen r gm)
       gp gm eu el :=
-  terminal_at_short_halves s u c n m logB logDen r dim level height gp gm eu el levelNumerator
-    translates dimR hrv rank reserve levelPay count
-    (height_of_retained (selectedCutoff s u c) level levelNumerator r dim height
+  terminal_at_short_halves s u c n m logB logDen r dim level height gp gm eu el levelNumerator translates dimR
+    hrv rank reserve levelPay count (height_of_retained (selectedCutoff s u c) level levelNumerator r dim height
       (lossUnit s u c n logB) (leftAmount s u c n m logDen) (rightAmount s u c n m logDen) gp gm
       (terminalIndexCharge s u c n logB logDen translates dimR) eu el retained)
 
@@ -182,9 +179,8 @@ theorem scalar_of_height_budget (s : Inputs)
       (lossUnit s u c n logB) vp vm gp gm (terminalIndexCharge s u c n logB logDen translates dimR) el) :
     Γ ⊢[PRAAx] le (leftAmount s u c n m logDen)
       (rightAmount s u c n m logDen+num 11*lossUnit s u c n logB) :=
-  TerminalScalarReduction.scalar_of_terminal s u c n m logB logDen r dim level height vp vm gp gm
-    eu el hr hrv hN hLevel
-    (terminal_of_height_budget s u c n m logB logDen r dim level height vp vm gp gm eu el
+  TerminalScalarReduction.scalar_of_terminal s u c n m logB logDen r dim level height vp vm gp gm eu el hr hrv
+    hN hLevel (terminal_of_height_budget s u c n m logB logDen r dim level height vp vm gp gm eu el
       levelNumerator translates dimR hrv rank reserve upper levelPay count budget)
 
 /-- The main inequality `T ≤ W + 11·U` from the join at the halves of the short exponent. -/
@@ -204,9 +200,8 @@ theorem scalar_at_short_halves (s : Inputs)
       (terminalIndexCharge s u c n logB logDen translates dimR) el) :
     Γ ⊢[PRAAx] le (leftAmount s u c n m logDen)
       (rightAmount s u c n m logDen+num 11*lossUnit s u c n logB) :=
-  TerminalScalarReduction.scalar_of_terminal s u c n m logB logDen r dim level height _ _ gp gm
-    eu el hr hrv hN hLevel
-    (terminal_at_short_halves s u c n m logB logDen r dim level height gp gm eu el
-      levelNumerator translates dimR hrv rank reserve levelPay count budget)
+  TerminalScalarReduction.scalar_of_terminal s u c n m logB logDen r dim level height _ _ gp gm eu el hr hrv
+    hN hLevel (terminal_at_short_halves s u c n m logB logDen r dim level height gp gm eu el levelNumerator
+      translates dimR hrv rank reserve levelPay count budget)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalJoinComparison

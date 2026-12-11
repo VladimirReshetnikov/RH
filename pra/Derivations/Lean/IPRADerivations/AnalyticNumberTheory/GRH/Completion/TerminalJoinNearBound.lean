@@ -177,9 +177,8 @@ theorem near_terminal_of_height_budget (s : Inputs)
       dimR el) :
     Γ ⊢[PRAAx] terminalComparisons (atNear s n t) (placeCount s n t) (totalPlaceCount n) n (nearRank n)
       (baseLogNum s n t M) (baseLogDen s n t M) r dim (base s n t) height vp vm gp gm eu el :=
-  terminal_of_height_budget (atNear s n t) (placeCount s n t) (totalPlaceCount n) n (nearRank n)
-    (baseLogNum s n t M) (baseLogDen s n t M) r dim (base s n t) height vp vm gp gm eu el
-    levelNumerator translates dimR hrv rank reserve upper levelPay count budget
+  terminal_of_height_budget (atNear s n t) (placeCount s n t) (totalPlaceCount n) n (nearRank n) (baseLogNum s n t M)
+    (baseLogDen s n t M) r dim (base s n t) height vp vm gp gm eu el levelNumerator translates dimR hrv rank reserve upper levelPay count budget
 
 /-- The terminal comparison at the arguments of `near_bound_with_computed_places` and at the halves of
 the short exponent. -/
@@ -195,9 +194,8 @@ theorem near_terminal_at_short_halves (s : Inputs)
     Γ ⊢[PRAAx] terminalComparisons (atNear s n t) (placeCount s n t) (totalPlaceCount n) n (nearRank n)
       (baseLogNum s n t M) (baseLogDen s n t M) r dim (base s n t) height
       (shortPosHalf s n t M r height gp eu) (shortNegHalf s n t M r gm) gp gm eu el :=
-  terminal_at_short_halves (atNear s n t) (placeCount s n t) (totalPlaceCount n) n (nearRank n)
-    (baseLogNum s n t M) (baseLogDen s n t M) r dim (base s n t) height gp gm eu el
-    levelNumerator translates dimR hrv rank reserve levelPay count budget
+  terminal_at_short_halves (atNear s n t) (placeCount s n t) (totalPlaceCount n) n (nearRank n) (baseLogNum s n t M)
+    (baseLogDen s n t M) r dim (base s n t) height gp gm eu el levelNumerator translates dimR hrv rank reserve levelPay count budget
 
 /-- **The cofinal near bound from the arithmetic height budget.** Beyond the cutoff floor, the
 positive part `E` of the centred near remainder satisfies `n^t · E^(2t) ≤ D^(2t) · n`, given a
@@ -225,11 +223,9 @@ theorem near_bound_of_height_budget (s : Inputs)
     let D := remainderDen near x
     let E := monus (remainderPos near x (scalarAt f.centerNeg x))
       (remainderNeg near x (scalarAt f.centerPos x))
-    Γ ⊢[PRAAx] le (pw n t*pw E (two*t)) (pw D (two*t)*n) := by
-  intro x config f near D E
-  exact near_bound_with_computed_places s n t M r dim height vp vm gp gm eu el srcF srcG large hM hr
-    hrv (near_terminal_of_height_budget s n t M r dim height vp vm gp gm eu el levelNumerator
-      translates dimR hrv rank count reserve levelPay upper budget)
+    Γ ⊢[PRAAx] le (pw n t*pw E (two*t)) (pw D (two*t)*n) :=
+  near_bound_with_computed_places s n t M r dim height vp vm gp gm eu el srcF srcG large hM hr hrv
+    (near_terminal_of_height_budget s n t M r dim height vp vm gp gm eu el levelNumerator translates dimR hrv rank count reserve levelPay upper budget)
 
 /-- **The cofinal near bound with no short-side hypothesis.** The same at the volume halves of the
 short exponent: the upper volume row is an identity there, and the whole determinant content is the
@@ -254,11 +250,9 @@ theorem near_bound_at_short_halves (s : Inputs)
     let D := remainderDen near x
     let E := monus (remainderPos near x (scalarAt f.centerNeg x))
       (remainderNeg near x (scalarAt f.centerPos x))
-    Γ ⊢[PRAAx] le (pw n t*pw E (two*t)) (pw D (two*t)*n) := by
-  intro x config f near D E
-  exact near_bound_with_computed_places s n t M r dim height _ _ gp gm eu el srcF srcG large hM hr hrv
-    (near_terminal_at_short_halves s n t M r dim height gp gm eu el levelNumerator translates dimR
-      hrv rank count reserve levelPay budget)
+    Γ ⊢[PRAAx] le (pw n t*pw E (two*t)) (pw D (two*t)*n) :=
+  near_bound_with_computed_places s n t M r dim height _ _ gp gm eu el srcF srcG large hM hr hrv
+    (near_terminal_at_short_halves s n t M r dim height gp gm eu el levelNumerator translates dimR hrv rank count reserve levelPay budget)
 
 /-! ## The main inequality at the consumer's arguments -/
 
@@ -268,13 +262,12 @@ theorem far_cutoff_and_base (s : Inputs) (n t M : PTm 1)
     (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
     (large : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) n)
     (hM : Γ ⊢[PRAAx] le one M) :
-    Γ ⊢[PRAAx] le one (farCutoff s n t) ⋏ le (num 5) (base s n t) := by
-  have baseLarge : Γ ⊢[PRAAx] le (cutoffFloor s t) n := le_trans (le_add_right _ _) large
-  have ratio := fixed_place_ratio s n t baseLarge (radix_room s n t large)
-  have scales := selected_scale_separation s n t (placeCount s n t) (totalPlaceCount n)
+    Γ ⊢[PRAAx] le one (farCutoff s n t) ⋏ le (num 5) (base s n t) :=
+  let baseLarge : Γ ⊢[PRAAx] le (cutoffFloor s t) n := le_trans (le_add_right _ _) large
+  let ratio := fixed_place_ratio s n t baseLarge (radix_room s n t large)
+  let scales := selected_scale_separation s n t (placeCount s n t) (totalPlaceCount n)
     (atNear s n t).geometry.scale M srcF srcG baseLarge ratio.andE₁ (le_refl _) ratio.andE₂ hM
-  exact .andI (le_trans (pw_one_le scales.andE₁ (num 1000000)) scales.andE₂.andE₁)
-    scales.andE₂.andE₂.andE₂.andE₁
+  .andI (le_trans (pw_one_le scales.andE₁ (num 1000000)) scales.andE₂.andE₁) scales.andE₂.andE₂.andE₂.andE₁
 
 /-- **The main inequality `T ≤ W + 11·U`** at the computed places, the selected far cutoff and the
 weight base, from the public guards and the six formulas owed by the determinant branch. -/
@@ -292,13 +285,12 @@ theorem near_scalar_of_height_budget (s : Inputs)
     (upper : Γ ⊢[PRAAx] shortVolumeRow s n t M r height vp vm gp gm eu)
     (budget : Γ ⊢[PRAAx] longHeightBudget s n t M levelNumerator r dim height vp vm gp gm translates
       dimR el) :
-    Γ ⊢[PRAAx] le (left s n t M) (right s n t M+num 11*loss s n t M) := by
-  have guards := far_cutoff_and_base s n t M srcF srcG large hM
-  exact TerminalScalarReduction.scalar_of_terminal (atNear s n t) (placeCount s n t)
-    (totalPlaceCount n) n (nearRank n) (baseLogNum s n t M) (baseLogDen s n t M) r dim (base s n t)
-    height vp vm gp gm eu el hr hrv guards.andE₁ guards.andE₂
-    (near_terminal_of_height_budget s n t M r dim height vp vm gp gm eu el levelNumerator
-      translates dimR hrv rank count reserve levelPay upper budget)
+    Γ ⊢[PRAAx] le (left s n t M) (right s n t M+num 11*loss s n t M) :=
+  let guards := far_cutoff_and_base s n t M srcF srcG large hM
+  TerminalScalarReduction.scalar_of_terminal (atNear s n t) (placeCount s n t) (totalPlaceCount n) n
+    (nearRank n) (baseLogNum s n t M) (baseLogDen s n t M) r dim (base s n t) height vp vm gp gm eu el hr hrv
+    guards.andE₁ guards.andE₂ (near_terminal_of_height_budget s n t M r dim height vp vm gp gm eu el
+      levelNumerator translates dimR hrv rank count reserve levelPay upper budget)
 
 /-- The main inequality `T ≤ W + 11·U` with no short-side hypothesis, from the height budget at the
 halves of the short exponent. -/
@@ -315,12 +307,11 @@ theorem near_scalar_at_short_halves (s : Inputs)
     (levelPay : Γ ⊢[PRAAx] levelAllowance s n t M levelNumerator)
     (budget : Γ ⊢[PRAAx] longHeightBudget s n t M levelNumerator r dim height
       (shortPosHalf s n t M r height gp eu) (shortNegHalf s n t M r gm) gp gm translates dimR el) :
-    Γ ⊢[PRAAx] le (left s n t M) (right s n t M+num 11*loss s n t M) := by
-  have guards := far_cutoff_and_base s n t M srcF srcG large hM
-  exact TerminalScalarReduction.scalar_of_terminal (atNear s n t) (placeCount s n t)
-    (totalPlaceCount n) n (nearRank n) (baseLogNum s n t M) (baseLogDen s n t M) r dim (base s n t)
-    height _ _ gp gm eu el hr hrv guards.andE₁ guards.andE₂
-    (near_terminal_at_short_halves s n t M r dim height gp gm eu el levelNumerator translates dimR
-      hrv rank count reserve levelPay budget)
+    Γ ⊢[PRAAx] le (left s n t M) (right s n t M+num 11*loss s n t M) :=
+  let guards := far_cutoff_and_base s n t M srcF srcG large hM
+  TerminalScalarReduction.scalar_of_terminal (atNear s n t) (placeCount s n t) (totalPlaceCount n) n
+    (nearRank n) (baseLogNum s n t M) (baseLogDen s n t M) r dim (base s n t) height _ _ gp gm eu el hr hrv
+    guards.andE₁ guards.andE₂ (near_terminal_at_short_halves s n t M r dim height gp gm eu el levelNumerator
+      translates dimR hrv rank count reserve levelPay budget)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalJoinNearBound

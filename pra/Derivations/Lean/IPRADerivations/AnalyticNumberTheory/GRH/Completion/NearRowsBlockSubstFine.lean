@@ -42,15 +42,14 @@ open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit subst_unit)
 open GaussianRootSchedule (binaryLength subst_binaryLength)
 open GeneratedExponentTables (count)
-open PrimeRemainderChartCutoffGrowth (chartCutoff cutoffCoefficient cutoffExponent)
+open PrimeRemainderChartCutoffGrowth (cutoffCoefficient cutoffExponent)
 open PrimeRemainderChartProgramReadback (subst_chartCutoff subst_uniformCenterCap)
 open PrimeRemainderChartRadiusReadback (subst_fineFloor)
-open PrimeRemainderDyadicScanClock (fineIndex scanCoefficient)
+open PrimeRemainderDyadicScanClock (scanCoefficient)
 open PrimeRemainderFixedGapCutoffGrowth (degree)
-open PrimeRemainderPairFineClock (chosenRowError cutoffDemand pairFineDenominator)
+open PrimeRemainderPairFineClock (chosenRowError cutoffDemand)
 open PrimeRemainderPairScale (pairFineExtra)
 open PrimeRemainderSignedLocalMean (tailCost retainedTailCost principalTailCost)
-open PrimeRemainderUniformCenterCap (cap)
 open PrimeRemainderVariableFiniteEulerMesh (finiteCutoff)
 open PrimeRemainderVariableFiniteEulerName (columnQuadraticCoefficient)
 open PrincipalRightVaryingMomentName (subst_momentCutoff)
@@ -61,71 +60,53 @@ open SignedGammaMomentBudget (order)
 variable {n m : ℕ}
 
 theorem subst_order (σ : Fin n → PTm m) (b : PTm n) :
-    Syn.subst σ (order b) = order (Syn.subst σ b) := by
-  simp [order, PTm.subst_num]
+    Syn.subst σ (order b) = order (Syn.subst σ b) := by simp [order, PTm.subst_num]
 
 theorem subst_pairFineExtra (σ : Fin n → PTm m) (q r d J a K : PTm n) :
-    Syn.subst σ (pairFineExtra q r d J a K) =
-      pairFineExtra (Syn.subst σ q) (Syn.subst σ r) (Syn.subst σ d) (Syn.subst σ J)
-        (Syn.subst σ a) (Syn.subst σ K) := by
-  simp [pairFineExtra, subst_fineFloor, PTm.subst_num]
+    Syn.subst σ (pairFineExtra q r d J a K) = pairFineExtra (Syn.subst σ q) (Syn.subst σ r)
+      (Syn.subst σ d) (Syn.subst σ J) (Syn.subst σ a) (Syn.subst σ K) := by simp [pairFineExtra, subst_fineFloor, PTm.subst_num]
 
 theorem subst_cutoffDemand (σ : Fin n → PTm m) (q r a Q K ext : PTm n) :
-    Syn.subst σ (cutoffDemand q r a Q K ext) =
-      cutoffDemand (Syn.subst σ q) (Syn.subst σ r) (Syn.subst σ a) (Syn.subst σ Q)
-        (Syn.subst σ K) (Syn.subst σ ext) := by
-  simp [cutoffDemand, subst_chartCutoff]
+    Syn.subst σ (cutoffDemand q r a Q K ext) = cutoffDemand (Syn.subst σ q) (Syn.subst σ r)
+      (Syn.subst σ a) (Syn.subst σ Q) (Syn.subst σ K) (Syn.subst σ ext) := by simp [cutoffDemand, subst_chartCutoff]
 
 theorem subst_paidFineIndex (σ : Fin n → PTm m) (a K L E C extra : PTm n) :
     Syn.subst σ (paidFineIndex a K L E C extra) =
-      paidFineIndex (Syn.subst σ a) (Syn.subst σ K) (Syn.subst σ L) (Syn.subst σ E)
-        (Syn.subst σ C) (Syn.subst σ extra) := by
+      paidFineIndex (Syn.subst σ a) (Syn.subst σ K) (Syn.subst σ L) (Syn.subst σ E) (Syn.subst σ C) (Syn.subst σ extra) := by
   simp [paidFineIndex, dominatingIndex, SignedGammaSharpPhysicalStep.fineFloor,
     SignedGammaPhysicalWindowClock.splitCost, CenteredGeometricPrimeLiteralDirections.literalError,
-    CenteredGeometricPrimePhysicalWindow.linearMassCap, SignedGammaNormalizedErrorPayment.kernelCost,
-    PTm.subst_num]
+    CenteredGeometricPrimePhysicalWindow.linearMassCap, SignedGammaNormalizedErrorPayment.kernelCost, PTm.subst_num]
 
 theorem subst_scanCoefficient (σ : Fin n → PTm m) (A K W B e : PTm n) :
     Syn.subst σ (scanCoefficient A K W B e) =
-      scanCoefficient (Syn.subst σ A) (Syn.subst σ K) (Syn.subst σ W) (Syn.subst σ B)
-        (Syn.subst σ e) := by
-  let body {k : ℕ} (A K W B e : PTm k) : PTm k :=
-    succ (two*((num 2+binaryLength A+binaryLength (num 40*succ A)+
-      binaryLength (W*A+num 4*A*A+B))+(succ K+(succ K+e))))
-  change Syn.subst σ (body A K W B e) =
-    body (Syn.subst σ A) (Syn.subst σ K) (Syn.subst σ W) (Syn.subst σ B) (Syn.subst σ e)
+      scanCoefficient (Syn.subst σ A) (Syn.subst σ K) (Syn.subst σ W) (Syn.subst σ B) (Syn.subst σ e) := by
+  let body {k : ℕ} (A K W B e : PTm k) : PTm k := succ (two*((num 2+binaryLength A+
+    binaryLength (num 40*succ A)+binaryLength (W*A+num 4*A*A+B))+(succ K+(succ K+e))))
+  change Syn.subst σ (body A K W B e) = body (Syn.subst σ A) (Syn.subst σ K) (Syn.subst σ W) (Syn.subst σ B) (Syn.subst σ e)
   simp [body, subst_binaryLength, PTm.subst_num]
 
 theorem subst_chartCutoffExponent (σ : Fin n → PTm m) (a K : PTm n) :
-    Syn.subst σ (cutoffExponent a K) = cutoffExponent (Syn.subst σ a) (Syn.subst σ K) := by
-  simp [cutoffExponent, degree, PTm.subst_num]
+    Syn.subst σ (cutoffExponent a K) = cutoffExponent (Syn.subst σ a) (Syn.subst σ K) := by simp [cutoffExponent, degree, PTm.subst_num]
 
 theorem subst_chosenRowError (σ : Fin n → PTm m) (q d J A K : PTm n) :
     Syn.subst σ (chosenRowError q d J A K) =
-      chosenRowError (Syn.subst σ q) (Syn.subst σ d) (Syn.subst σ J) (Syn.subst σ A)
-        (Syn.subst σ K) := by
+      chosenRowError (Syn.subst σ q) (Syn.subst σ d) (Syn.subst σ J) (Syn.subst σ A) (Syn.subst σ K) := by
   simp [chosenRowError, subst_uniformCenterCap, tailCost, retainedTailCost, principalTailCost,
     PrimeRemainderPhysicalLocalTail.fineTailCap, PrimeRemainderLocalQuotientTail.localTailCap,
     PrimeRemainderComputedQuotientTail.tailCap, PrimeRemainderComputedQuotientTail.tableCap,
-    PrimeRemainderPoleDerivativeChart.retainedPairCap,
-    PrimeRemainderPoleDerivativeChart.principalPairCap,
-    PrimeRemainderOriginalChartNormalization.retainedCap,
-    PrimeRemainderOriginalChartNormalization.principalCap, RetainedAxisCenter.centerDenominator,
-    RetainedNonrealAxisCenter.shift, RetainedTaylorDegreeBudget.magnitude,
+    PrimeRemainderPoleDerivativeChart.retainedPairCap, PrimeRemainderPoleDerivativeChart.principalPairCap,
+    PrimeRemainderOriginalChartNormalization.retainedCap, PrimeRemainderOriginalChartNormalization.principalCap,
+    RetainedAxisCenter.centerDenominator, RetainedNonrealAxisCenter.shift, RetainedTaylorDegreeBudget.magnitude,
     RetainedTaylorDegreeBudget.outerNumerator, RetainedTaylorDegreeBudget.innerNumerator,
     PrincipalTaylorUniformCoefficientBound.sourceCoefficientCap,
-    PrincipalRightUniformDerivative.outerNumerator, PrincipalRightUniformDerivative.innerNumerator,
-    PTm.subst_num]
+    PrincipalRightUniformDerivative.outerNumerator, PrincipalRightUniformDerivative.innerNumerator, PTm.subst_num]
 
 theorem subst_cutoffCoefficient (σ : Fin n → PTm m) (q a : PTm n) :
     Syn.subst σ (cutoffCoefficient q a) = cutoffCoefficient (Syn.subst σ q) (Syn.subst σ a) := by
-  let body {k : ℕ} (q a : PTm k) : PTm k :=
-    finiteCutoff zero (pw a (num 3))*
-      pw ((num 8*unit (binaryLength (pw a (num 3))))*
-        unit (binaryLength (succ (count q)*columnQuadraticCoefficient (pw a (num 3))))*
-          ((num 768*pw a (num 3))*(num 768*pw a (num 3)))) (degree (pw a (num 3)))
+  let body {k : ℕ} (q a : PTm k) : PTm k := finiteCutoff zero (pw a (num 3))*
+    pw ((num 8*unit (binaryLength (pw a (num 3))))*unit (binaryLength (succ (count q)*columnQuadraticCoefficient (pw a (num 3))))*
+      ((num 768*pw a (num 3))*(num 768*pw a (num 3)))) (degree (pw a (num 3)))
   change Syn.subst σ (body q a) = body (Syn.subst σ q) (Syn.subst σ a)
-  simp [body, finiteCutoff, subst_namedCutoff, subst_momentCutoff, degree,
-    columnQuadraticCoefficient, subst_binaryLength, subst_unit, PTm.subst_num]
+  simp [body, finiteCutoff, subst_namedCutoff, subst_momentCutoff, degree, columnQuadraticCoefficient, subst_binaryLength, subst_unit, PTm.subst_num]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.NearRowsBlockSubstFine

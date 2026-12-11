@@ -31,7 +31,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.KernelNodesPole
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.BackwardDemand (horizon)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianRationalFiniteSum (sum)
 open GaussianRationalLowerBounds (lower)
@@ -48,7 +47,7 @@ open FinitePolePilotTail (positive_terms_mono)
 open WideCapAssembly (wideGermInputs)
 open ChartRecentringGuard (constantCap capAt noSlack lengthSum)
 open ChartRecentringAssembly (constantNextHorizon constantStartHorizon)
-open ChartRecentringCoefficients (coefficientRecentring coefficient_pole_contradiction)
+open ChartRecentringCoefficients (coefficient_pole_contradiction)
 open KernelNodesReduction (nodeKernelRecentring argumentsAgree momentCaps coefficients_of_nodes)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -103,14 +102,12 @@ theorem node_pole_contradiction (g : Grid) (phase : PTm 2) (c : PTm 1) (G : PTm 
         (pairT (succ (inst3 degreeProgram T P x)) (pairT T x)))
       (succ (two*(B+one))) one) :
     Γ ⊢[PRAAx] φ :=
-  coefficient_pole_contradiction g phase c G T P x B φ density germs guards (.allI (.impI (by
-    have dens := density.allOpen.wk.impE Prf.hyp0
-    have pos := positive_grid g _ _ dens.andE₁ dens.andE₂
-    have hMN := window_guard (Γ := lt (var 0) (Syn.shift T) :: Γ.map Fm.shift) g (constantCap c) noSlack (var 0)
-      (constantNextHorizon c T P x) (Syn.shift x)
-    exact coefficients_of_nodes _ _ _ _ _ _ _ _ _ (positive_terms_mono _ _ _ _ hMN pos.andE₁)
-      (positive_terms_mono _ _ _ _ hMN pos.andE₂) (agree.allOpen.wk.impE Prf.hyp0) (caps.allOpen.wk.impE Prf.hyp0)
-      (nodes.allOpen.wk.impE Prf.hyp0)))) hC₀ initial hs hn hC hcan germ final hc witness
+  coefficient_pole_contradiction g phase c G T P x B φ density germs guards (.allI (.impI
+    (let dens := density.allOpen.wk.impE Prf.hyp0; let pos := positive_grid g _ _ dens.andE₁ dens.andE₂
+     let hMN := window_guard (Γ := lt (var 0) (Syn.shift T) :: Γ.map Fm.shift) g (constantCap c) noSlack (var 0) (constantNextHorizon c T P x) (Syn.shift x)
+     coefficients_of_nodes _ _ _ _ _ _ _ _ _ (positive_terms_mono _ _ _ _ hMN pos.andE₁) (positive_terms_mono _ _ _ _ hMN pos.andE₂)
+       (agree.allOpen.wk.impE Prf.hyp0) (caps.allOpen.wk.impE Prf.hyp0) (nodes.allOpen.wk.impE Prf.hyp0))))
+    hC₀ initial hs hn hC hcan germ final hc witness
 
 #print axioms node_pole_contradiction
 

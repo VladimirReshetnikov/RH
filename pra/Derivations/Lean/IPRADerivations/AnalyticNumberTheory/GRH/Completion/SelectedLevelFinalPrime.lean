@@ -67,10 +67,9 @@ open PrimeRemainderAdmissibleConductor (conductor)
 open PrimeRemainderAdmissibleRanks (nearRank)
 open PrimeRemainderCenterName (source)
 open PrimeRemainderCofinalPlaces (fixedPlaces)
-open PrimeRemainderCofinalPrincipalLevel (cofinalBase cutoffWithPrincipal farCutoff windowWidth)
+open PrimeRemainderCofinalPrincipalLevel (cofinalBase cutoffWithPrincipal windowWidth)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
-open PrimeRemainderPlaceWeights (offWeight)
-open PrincipalLevelComputedNorm (normData principalProduct principal_product_bounds)
+open PrincipalLevelComputedNorm (normData principal_product_bounds)
 open PrincipalLevelModulus (progressionModulus)
 open PrincipalLevelPrimeWindowScan (intervalAvailable intervalRow selectInterval)
 open PrincipalLevelSplitRoot (betaReal betaImag)
@@ -110,21 +109,19 @@ theorem integral_power_bounds (s : Inputs) (x t D P T : PTm 1)
     let b := cofinalBase s x t
     let m := nearRank x
     Γ ⊢[PRAAx] le one V ⋏ le one E ⋏ le (V*pw (pw b m) E) U ⋏
-      le U (V*pw (pw b (num 24*m)) E) := by
-  intro U V E b m
-  let f := fullCount s.leftModulus x; let Q := progressionModulus s.leftModulus s.twist x
-  let M := principalProduct s.twist Q b (windowWidth s x t); let w := offWeight x (farCutoff s x t) b
-  have guards := cofinal_weight_guards s x t one srcF srcG large orig
-  have weights := guards.andE₂.andE₂.andE₂.andE₂
-  have hB := le_trans weights.andE₂.andE₁ weights.andE₂.andE₂
-  have product := principal_product_bounds _ _ _ _ pair
-  have args := FinalLevelScaledArgument.discriminant_argument_bounds m f b M D P T
-    product.andE₁ product.andE₂ Dlo (le_trans Dhi (pw_le_pw E guards.andE₂.andE₂.andE₁)) Plo Phi
-  exact .andI (Common.one_le_mul _ _ (pw_one_le hB (num 15*f))
-      (pw_one_le (le_trans hT Plo) (scaledExponent m f)))
+      le U (V*pw (pw b (num 24*m)) E) :=
+  let f := fullCount s.leftModulus x
+  let guards := cofinal_weight_guards s x t one srcF srcG large orig
+  let weights := guards.andE₂.andE₂.andE₂.andE₂
+  let hB := le_trans weights.andE₂.andE₁ weights.andE₂.andE₂
+  let product := principal_product_bounds _ _ _ _ pair
+  let args := FinalLevelScaledArgument.discriminant_argument_bounds (nearRank x) f (cofinalBase s x t) _ D P T
+    product.andE₁ product.andE₂ Dlo (le_trans Dhi (pw_le_pw (levelPower f) guards.andE₂.andE₂.andE₁)) Plo Phi
+  .andI (Common.one_le_mul _ _ (pw_one_le hB (num 15*f))
+      (pw_one_le (le_trans hT Plo) (scaledExponent (nearRank x) f)))
     (.andI (Common.one_le_mul two f Common.one_le_two guards.andE₂.andE₁)
-      (weighted_power_bounds m f (length (fixedPlaces s x t)) b w _ _ guards.andE₁ hB
-        weights.andE₂.andE₁ weights.andE₂.andE₂ weights.andE₁ args.andE₁ args.andE₂))
+      (weighted_power_bounds (nearRank x) f (length (fixedPlaces s x t)) (cofinalBase s x t) _ _ _
+        guards.andE₁ hB weights.andE₂.andE₁ weights.andE₂.andE₂ weights.andE₁ args.andE₁ args.andE₂))
 
 /-- The powered target built from two rational observations lies between the `E`-th powers of
 `b^m` and `b^(24·m)`. -/
@@ -144,19 +141,16 @@ theorem cofinal_power_bounds (s : Inputs) (x t R S P T : PTm 1)
     let b := cofinalBase s x t
     let m := nearRank x
     Γ ⊢[PRAAx] le one V ⋏ le one E ⋏ le (V*pw (pw b m) E) U ⋏
-      le U (V*pw (pw b (num 24*m)) E) := by
-  intro U V E b m
-  let f := fullCount s.leftModulus x; let Q := progressionModulus s.leftModulus s.twist x
-  let M := principalProduct s.twist Q b (windowWidth s x t); let w := offWeight x (farCutoff s x t) b
-  have guards := cofinal_weight_guards s x t one srcF srcG large orig
-  have weights := guards.andE₂.andE₂.andE₂.andE₂
-  have wLo := weights.andE₂.andE₁; have wHi := weights.andE₂.andE₂
-  have hB := le_trans wLo wHi
-  have args := cofinal_argument_bounds s x t R S P T pair Rlo Rhi Plo Phi
-  exact .andI (Common.one_le_mul _ _ (pw_one_le hB (num 15*f))
-      (pw_one_le (Common.one_le_mul S P hS (le_trans hT Plo)) (scaledExponent m f)))
+      le U (V*pw (pw b (num 24*m)) E) :=
+  let f := fullCount s.leftModulus x
+  let guards := cofinal_weight_guards s x t one srcF srcG large orig
+  let weights := guards.andE₂.andE₂.andE₂.andE₂
+  let wLo := weights.andE₂.andE₁; let wHi := weights.andE₂.andE₂; let hB := le_trans wLo wHi
+  let args := cofinal_argument_bounds s x t R S P T pair Rlo Rhi Plo Phi
+  .andI (Common.one_le_mul _ _ (pw_one_le hB (num 15*f))
+      (pw_one_le (Common.one_le_mul S P hS (le_trans hT Plo)) (scaledExponent (nearRank x) f)))
     (.andI (Common.one_le_mul two f Common.one_le_two guards.andE₂.andE₁)
-      (target_power_bounds m f (length (fixedPlaces s x t)) b w (M*R*T) (S*P)
+      (target_power_bounds (nearRank x) f (length (fixedPlaces s x t)) (cofinalBase s x t) _ _ _
         guards.andE₁ hB wLo wHi weights.andE₁ args.andE₁ args.andE₂))
 
 /-! ### The prime of the rounded interval -/
@@ -178,12 +172,11 @@ theorem integral_supply (s : Inputs) (x t D P T : PTm 1)
     let E := levelPower (fullCount s.leftModulus x)
     let W := windowWidth s x t
     Γ ⊢[PRAAx] intervalAvailable (progressionModulus s.leftModulus s.twist x) (roundUp U V E)
-      (upper U V E W) := by
-  intro U V E W
+      (upper U V E W) :=
   let sixteen := sixteen_of_orig s.leftModulus orig
   let bounds := integral_power_bounds s x t D P T srcF srcG (le_trans (le_add_right _ _) large)
     orig hT Dlo Dhi Plo Phi (principal_norm_above_cutoff s x t srcF srcG large sixteen twistDivides)
-  exact supply_of_power_bounds s x t U V srcF srcG large sixteen twistDivides bounds.andE₁
+  supply_of_power_bounds s x t _ _ srcF srcG large sixteen twistDivides bounds.andE₁
     bounds.andE₂.andE₁ bounds.andE₂.andE₂.andE₁ bounds.andE₂.andE₂.andE₂
 
 /-! ### The final level -/
@@ -211,9 +204,8 @@ theorem selected_level_at_cofinal_power (s : Inputs) (x t R S P T : PTm 1)
   let principal : Γ ⊢[PRAAx] le (cutoffWithPrincipal s t) x := le_trans (le_add_right _ _) large
   let pair := principal_norm_above_cutoff s x t srcF srcG large sixteen twistDivides
   let bounds := cofinal_power_bounds s x t R S P T srcF srcG principal orig hS hT Rlo Rhi Plo Phi pair
-  final_level_at_cofinal_power s x t R S P T srcF srcG principal orig hS hT Rlo Rhi Plo Phi
-    pair (supply_of_power_bounds s x t _ _ srcF srcG large sixteen twistDivides bounds.andE₁
-      bounds.andE₂.andE₁ bounds.andE₂.andE₂.andE₁ bounds.andE₂.andE₂.andE₂)
+  final_level_at_cofinal_power s x t R S P T srcF srcG principal orig hS hT Rlo Rhi Plo Phi pair
+    (supply_of_power_bounds s x t _ _ srcF srcG large sixteen twistDivides bounds.andE₁ bounds.andE₂.andE₁ bounds.andE₂.andE₂.andE₁ bounds.andE₂.andE₂.andE₂)
 
 /-- **The final level from the integral discriminant and one observation of `2π`**, with no
 prime-supply hypothesis. -/
@@ -237,10 +229,8 @@ theorem selected_level_at_integral_discriminant (s : Inputs) (x t D P T : PTm 1)
     Γ ⊢[PRAAx] intervalRow p Q (roundUp U V E) (upper U V E W) ⋏
       (betaReal p*betaReal p+betaImag p*betaImag p ≐ p) ⋏
       le U (V*pw p E) ⋏ le (V*pw p E) (U*pw (pw two (succ W)) E) :=
-  let sixteen := sixteen_of_orig s.leftModulus orig
-  let principal : Γ ⊢[PRAAx] le (cutoffWithPrincipal s t) x := le_trans (le_add_right _ _) large
-  final_level_at_integral_discriminant s x t D P T srcF srcG principal orig hT Dlo Dhi Plo
-    Phi (principal_norm_above_cutoff s x t srcF srcG large sixteen twistDivides)
+  final_level_at_integral_discriminant s x t D P T srcF srcG (le_trans (le_add_right _ _) large) orig hT
+    Dlo Dhi Plo Phi (principal_norm_above_cutoff s x t srcF srcG large (sixteen_of_orig s.leftModulus orig) twistDivides)
     (integral_supply s x t D P T srcF srcG large orig twistDivides hT Dlo Dhi Plo Phi)
 
 /-- **The final level at the computed observation of `2π`**, with no prime-supply hypothesis: the
@@ -256,21 +246,18 @@ theorem selected_level_at_pi_bracket (s : Inputs) (x t D j : PTm 1)
     (Dhi : Γ ⊢[PRAAx] le D (pw (conductor s.leftModulus x*s.twist)
       (levelPower (fullCount s.leftModulus x))))
     (later : Γ ⊢[PRAAx] le (piPrecision s x) j) :
-    Γ ⊢[PRAAx] piBracketConclusion s x t D j := by
-  let k := piPrecision s x; let P := FinalLevelPiBracket.numerator k
-  let T := FinalLevelPiBracket.denominator k
-  have principal : Γ ⊢[PRAAx] le (cutoffWithPrincipal s t) x := le_trans (le_add_right _ _) large
-  have sixteen := sixteen_of_orig s.leftModulus orig
-  have pair := principal_norm_above_cutoff s x t srcF srcG large sixteen twistDivides
-  have sizes := FinalLevelPiBracket.size_bounds k
+    Γ ⊢[PRAAx] piBracketConclusion s x t D j :=
+  let k := piPrecision s x
+  let principal : Γ ⊢[PRAAx] le (cutoffWithPrincipal s t) x := le_trans (le_add_right _ _) large
+  let sizes := FinalLevelPiBracket.size_bounds k
     (FinalLevelPiBracket.precision_positive (Γ := Γ) (scaledExponent (nearRank x) (fullCount s.leftModulus x)))
-  have bEight : Γ ⊢[PRAAx] le (num 8) (cofinalBase s x t) :=
-    le_trans (le_congr (pw_numeral 2 3) (.eqRefl _) (pw_le_pw_exp Common.one_le_two
-      (by ipra_le! with [Common.pw_two (Γ := Γ) (windowWidth s x t + two)])))
-      (cofinal_width_reserve s x t srcF srcG (le_trans (le_add_right _ _) principal))
-  exact final_level_at_pi_bracket s x t D j srcF srcG principal orig Dlo Dhi pair later
-    (integral_supply s x t D P T srcF srcG large orig twistDivides sizes.andE₁ Dlo Dhi
-      (by ipra_le! with [sizes.andE₂.andE₁])
-      (le_trans sizes.andE₂.andE₂ (mul_le_mul_right T bEight)))
+  final_level_at_pi_bracket s x t D j srcF srcG principal orig Dlo Dhi
+    (principal_norm_above_cutoff s x t srcF srcG large (sixteen_of_orig s.leftModulus orig) twistDivides) later
+    (integral_supply s x t D (FinalLevelPiBracket.numerator k) (FinalLevelPiBracket.denominator k)
+      srcF srcG large orig twistDivides sizes.andE₁ Dlo Dhi (by ipra_le! with [sizes.andE₂.andE₁])
+      (le_trans sizes.andE₂.andE₂ (mul_le_mul_right _
+        (le_trans (le_congr (pw_numeral 2 3) (.eqRefl _) (pw_le_pw_exp Common.one_le_two
+          (by ipra_le! with [Common.pw_two (Γ := Γ) (windowWidth s x t + two)])))
+          (cofinal_width_reserve s x t srcF srcG (le_trans (le_add_right _ _) principal))))))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SelectedLevelFinalPrime
