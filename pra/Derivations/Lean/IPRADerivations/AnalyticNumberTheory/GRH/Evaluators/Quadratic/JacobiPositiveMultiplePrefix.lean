@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.GcdFiber
 import IPRADerivations.Core.InductTactics
+import IPRADerivations.Core.RewriteTactics
 
 /-! Exact reindexing of a finite sum over positive multiples. -/
 
@@ -53,15 +54,12 @@ theorem masked_positive_at (f : PTm 2) (e x i : PTm n) :
     Γ ⊢[PRAAx] inst2 (maskedPositive f) i (pairT e x) ≐
       eqb (rem (succ i) e) zero*inst2 f (succ i) x := by
   rw [maskedPositive, inst2_shiftBody]
-  exact (masked_at f e x (succ i)).eqTrans
-    (congrMul (.eqRefl _) ((congrMul (sg_succ i) (.eqRefl _)).eqTrans (one_mul _)))
+  ipra_rw [masked_at, sg_succ, one_mul]
 
 theorem positive_multiple_at (f : PTm 2) (e x i : PTm n) (he : Γ ⊢[PRAAx] le one e) :
     Γ ⊢[PRAAx] inst2 (positiveMultiples f) i (pairT e x) ≐ inst2 f (e*succ i) x := by
   rw [positiveMultiples, inst2_shiftBody]
-  have positive := Common.one_le_mul e (succ i) he (Common.one_le_succ i)
-  exact (multiples_at f e x (succ i)).eqTrans
-    ((congrMul (Common.sg_of_one_le positive) (.eqRefl _)).eqTrans (one_mul _))
+  ipra_rw [multiples_at, Common.sg_of_one_le (Common.one_le_mul e (succ i) he (Common.one_le_succ i)), one_mul]
 
 private theorem same_row (f : PTm 2) (e x i : PTm n)
     (he : Γ ⊢[PRAAx] e ≐ succ (pred e)) :
@@ -72,8 +70,7 @@ private theorem same_row (f : PTm 2) (e x i : PTm n)
   ipra_cases (eq_or_ne (rem i e) zero) as [hit, miss] with [he]
   · have read := eq_of_dvd' he hit
     exact congrMul (.eqRefl _) (congrMul (Common.congrSg read) (congrInst2 f read (.eqRefl x)))
-  · have absent := eqb_of_ne miss
-    exact (mul_eq_zero_of_left absent).eqTrans (mul_eq_zero_of_left absent).eqSymm
+  · ipra_rw* [eqb_of_ne miss, zero_mul]
 
 /-- Reindex a positive prefix, keeping exactly `quo X e` multiples. -/
 theorem multiple_prefix_sum (f : PTm 2) (X e x : PTm n) (he : Γ ⊢[PRAAx] le one e) :
@@ -84,27 +81,25 @@ theorem multiple_prefix_sum (f : PTm 2) (X e x : PTm n) (he : Γ ⊢[PRAAx] le o
   let u := masked f
   let v := multiples f
   have hE := Common.pos_of_one_le he
-  have initial := (masked_at (Γ := Γ) f e x zero).eqTrans
-    (mul_eq_zero_of_right (mul_eq_zero_of_left sg_zero))
-  have shifted := (sum_shift (Γ := Γ) u X p).eqTrans
-    ((congrAdd initial (.eqRefl _)).eqTrans (zero_add _))
+  have initial : Γ ⊢[PRAAx] inst2 u zero p ≐ zero := by
+    ipra_rw [masked_at, sg_zero, zero_mul, mul_zero]
+  have shifted : Γ ⊢[PRAAx] ap2 (sumF u) (succ X) p ≐ ap2 (sumF (maskedPositive f)) X p := by
+    ipra_rw [sum_shift u X p, initial, zero_add]
   have across : Γ ⊢[PRAAx] ap2 (sumF u) (succ X) p ≐ ap3 (sum2F (rB v)) (succ X) e p := by
     refine (sum2_eq_sum_ignore_parameter u (succ X) e p).eqSymm.eqTrans ?_
     refine sum2_congr_bounded _ _ _ _ _ _ _ ?_
     ipra_enter [inRange] with [hE] using [p]
     rw [inst3_ignore_parameter]
     exact same_row f (Syn.shift e) (Syn.shift x) (var 0) hE
-  have reindexed := reindex v (K := succ X) (x := p) hE
   have d := div_mod_at (x := X) hE
   have endAt : Γ ⊢[PRAAx] quo (succ X+pred e) e ≐ succ K := by
     refine (div_mod_unique_at hE ?_ d.andE₂).andE₁
     ipra_lc natEq d.andE₁ - natEq hE
-  have removeZero := (multiples_at (Γ := Γ) f e x zero).eqTrans
-    ((congrMul (Common.congrSg (mul_zero e)) (.eqRefl _)).eqTrans (mul_eq_zero_of_left sg_zero))
-  have last := (sum_shift (Γ := Γ) v K p).eqTrans
-    ((congrAdd removeZero (.eqRefl _)).eqTrans (zero_add _))
-  exact shifted.eqSymm.eqTrans (across.eqTrans (reindexed.eqTrans
-    ((congrAp2 (sumF v) endAt (.eqRefl p)).eqTrans last)))
+  have removeZero : Γ ⊢[PRAAx] inst2 v zero p ≐ zero := by
+    ipra_rw [multiples_at, mul_zero, sg_zero, zero_mul]
+  have last : Γ ⊢[PRAAx] ap2 (sumF v) (succ K) p ≐ ap2 (sumF (positiveMultiples f)) K p := by
+    ipra_rw [sum_shift v K p, removeZero, zero_add]
+  ipra_rw [← shifted, across, reindex v (K := succ X) (x := p) hE, endAt, last]
 
 #print axioms multiple_prefix_sum
 

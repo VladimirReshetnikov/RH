@@ -23,13 +23,11 @@ open CharacterCyclicRootMultiplication (cyclicProductBudget)
 open CharacterRootPhaseCutoffs (phasePrecisionFloor)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalDistanceOrder (distance_congr)
-open GaussianRationalFiniteSum (sum subst_sum sum_congr_bounded multiplyBody multiply_body_at sum_multiply)
-open GaussianRationalFubini (column columnBody column_entry columnFirst fubini row rowBody
-  row_entry rowFirst rowSumBody row_sum_at column_sum_at)
+open GaussianRationalFiniteSum (sum subst_sum)
+open GaussianRationalFubini (column columnFirst row)
 open GaussianRationalHorner (qmul subst_qmul)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianRationalRiemannRefinement (sum_distance termsDistance)
 open GaussianRationalRoundedPower (distance_mul_left_one)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianReciprocalHorner (qmul_associative)
@@ -106,22 +104,8 @@ theorem class_body_at (w : PTm 2) (q a X i : PTm n) :
 private theorem row_at (w : PTm 2) (q a p x i : PTm n) :
     Γ ⊢[PRAAx] row (matrix w) i (succ (count q)) (parameters q a p x) ≐
       qmul (inst2 w i x) (sum weightedBody (succ (count q)) (weightedData q a (succ i) p)) := by
-  let C := succ (count q)
-  let v := inst2 w i x
-  let y := weightedData q a (succ i) p
-  refine (GaussianRationalFiniteSum.sum_congr_bounded (rowBody (matrix w)) (multiplyBody weightedBody) C
-    (pairT i (parameters q a p x)) (pairT v y) ?_).eqTrans (sum_multiply _ v C y)
-  ipra_enter [_hj] using [parameters, subst_weightedData, y, v]
-  rw [← GaussianRationalFubini.row_body_at]
-  let j : PTm (n+1) := var 0
-  let q' := Syn.shift q
-  let a' := Syn.shift a
-  let p' := Syn.shift p
-  let x' := Syn.shift x
-  let i' := Syn.shift i
-  exact ((row_entry (matrix w) i' j (parameters q' a' p' x')).eqTrans
-    (matrix_at w q' a' p' x' i' j)).eqTrans
-      (multiply_body_at weightedBody (inst2 w i' x') j (weightedData q' a' (succ i') p')).eqSymm
+  ipra_qsum_congr using [subst_parameters, subst_weightedData, subst_inst2]
+  exact matrix_at w _ _ _ _ _ _
 
 /-- The actual cutoff summand for one character, before multiplication
 by that character's value at the involution. -/
@@ -172,29 +156,17 @@ theorem signed_euler_body_at (w : PTm 2) (q a p X x j : PTm n) :
 private theorem character_at (w : PTm 2) (q a p X x j : PTm n) :
     Γ ⊢[PRAAx] column (matrix w) j X (parameters q a p x) ≐
       qmul (augmentedSample q p a j) (sum (eulerBody w) X (pairT j (parameters q a p x))) := by
-  let z := parameters q a p x
-  let sign := augmentedSample q p a j
-  refine (GaussianRationalFiniteSum.sum_congr_bounded (columnBody (matrix w)) (multiplyBody (eulerBody w))
-    X (pairT j z) (pairT sign (pairT j z)) ?_).eqTrans (sum_multiply _ sign X _)
-  ipra_enter [_hi] using [z, sign, subst_parameters, subst_augmentedSample]
+  ipra_qsum_congr using [subst_parameters, subst_augmentedSample]
   let q' := Syn.shift q
   let a' := Syn.shift a
   let p' := Syn.shift p
   let x' := Syn.shift x
   let j' := Syn.shift j
   let i : PTm (n+1) := var 0
-  let Δ := lt i (Syn.shift X) :: Γ.map Fm.shift
-  have entry := (column_entry (Γ := Δ) (matrix w) i j' (parameters q' a' p' x')).eqTrans
-    ((matrix_at w q' a' p' x' i j').eqTrans
-      (qmul_congr (.eqRefl _) (weighted_body_at q' a' (succ i) p' j')))
-  rw [← GaussianRationalFubini.column_body_at]
-  refine entry.eqTrans ?_
-  let S := augmentedSample q' p' a' j'
-  let T := augmentedSample q' p' (succ i) j'
-  let W := inst2 w i x'
-  exact (qmul_commutative W (qmul S T)).eqTrans ((qmul_associative S T W).eqTrans
-    ((qmul_congr (.eqRefl _) (euler_body_at w q' a' p' x' i j').eqSymm).eqTrans
-      (multiply_body_at (eulerBody w) S i (pairT j' (parameters q' a' p' x'))).eqSymm))
+  exact ((matrix_at w q' a' p' x' i j').eqTrans
+    (qmul_congr (.eqRefl _) (weighted_body_at q' a' (succ i) p' j'))).eqTrans
+      ((qmul_commutative _ _).eqTrans ((qmul_associative _ _ _).eqTrans
+        (qmul_congr (.eqRefl _) (euler_body_at w q' a' p' x' i j').eqSymm)))
 
 /-- The transposed finite sum factors the constant involution weight out
 of every exact individual character cutoff. -/
@@ -202,10 +174,7 @@ theorem character_first_eq (w : PTm 2) (q a p X x : PTm n) :
     Γ ⊢[PRAAx] columnFirst (matrix w) X (succ (count q)) (parameters q a p x) ≐
       sum (signedEulerBody w) (succ (count q)) (pairT X (parameters q a p x)) := by
   ipra_qsum_congr using [subst_parameters]
-  let j : PTm (n+1) := var 0
-  exact (character_at w (Syn.shift q) (Syn.shift a) (Syn.shift p) (Syn.shift X)
-    (Syn.shift x) j).eqTrans (signed_euler_body_at w (Syn.shift q) (Syn.shift a) (Syn.shift p)
-    (Syn.shift X) (Syn.shift x) j).eqSymm
+  exact (character_at w _ _ _ _ _ _).eqTrans (signed_euler_body_at w _ _ _ _ _ _).eqSymm
 
 /-- The character-first reading is within the explicit finite error of the
 weighted residue-class sum. The input weights may in particular be sampled
@@ -218,33 +187,25 @@ theorem class_sum_through_characters (w : PTm 2) (q a p X x s B : PTm n)
       bounded (inst2 w (var 0) (Syn.shift x)) (Syn.shift B) one)) :
     Γ ⊢[PRAAx] distanceBounded (columnFirst (matrix w) X (succ (count q)) (parameters q a p x))
       (classSum w q a X x) (X*(B*(succ (count q)*cyclicProductBudget+one))) (unit s) := by
-  let C := succ (count q)
-  let z := parameters q a p x
-  let E := C*cyclicProductBudget+one
-  have rows := sum_distance (rowSumBody (matrix w)) (classBody w) X (pairT C z)
-    (parameters q a zero x) (B*E) (unit s) (unit_positive s) (by
-      unfold termsDistance
-      ipra_enter [hi] with [hq, ha, haq, coprime, square, hp] using [C, z, E,
-        subst_parameters, phasePrecisionFloor, cyclicProductBudget, CharacterRootWrappedProduct.wrapBudget,
-        CharacterRootPhaseCutoffs.productBudget, LeanProofs.IPRA.AnalyticNumberTheory.SievePairSum.subst_gcd']
-      have units : (fun i : Fin 2 => Syn.subst (fun j : Fin n => var j.succ) (![a, q] i)) =
-          ![Syn.shift a, Syn.shift q] := by
-        funext i
-        fin_cases i <;> rfl
-      rw [units] at coprime
-      rw [← GaussianRationalFubini.row_sum_body_at]
-      let i : PTm (n+1) := var 0
-      let Δ := lt i (Syn.shift X) :: Γ.map Fm.shift
-      have entry := (row_sum_at (Γ := Δ) (matrix w) i
-        (succ (count (Syn.shift q))) (parameters (Syn.shift q) (Syn.shift a) (Syn.shift p) (Syn.shift x))).eqTrans
-        (row_at w (Syn.shift q) (Syn.shift a) (Syn.shift p) (Syn.shift x) i)
-      have capsAt := caps.allOpen.wk.impE hi
-      exact distance_congr entry.eqSymm (class_body_at w _ _ _ (var 0)).eqSymm (.eqRefl _) (.eqRefl _)
-        (distance_mul_left_one (unit_positive _) capsAt
-          (weighted_column_against_involution _ _ (succ (var 0)) _ _ hq ha haq
-            (Common.one_le_succ _) coprime square hp)))
-  exact distance_congr (GaussianRationalFubini.fubini (matrix w) X C z)
-    (.eqRefl _) (.eqRefl _) (.eqRefl _) rows
+  ipra_qsum_fubini
+  unfold classSum
+  ipra_qsum_dist (B*(succ (count q)*cyclicProductBudget+one)) (unit s) [hi]
+    with [hq, ha, haq, coprime, square, hp]
+    using [subst_parameters, phasePrecisionFloor, LeanProofs.IPRA.AnalyticNumberTheory.SievePairSum.subst_gcd']
+  have hcb : Syn.subst (fun j : Fin n => var j.succ) (cyclicProductBudget : PTm n) =
+      cyclicProductBudget := by
+    simp only [cyclicProductBudget, CharacterRootWrappedProduct.wrapBudget,
+      CharacterRootPhaseCutoffs.productBudget, pw, subst_ap2, PTm.subst_add, PTm.subst_mul,
+      PTm.subst_succ, PTm.subst_zero, PTm.subst_num]
+  rw [hcb]
+  have units : (fun i : Fin 2 => Syn.subst (fun j : Fin n => var j.succ) (![a, q] i)) =
+      ![Syn.shift a, Syn.shift q] :=
+    funext fun | 0 => rfl | 1 => rfl
+  rw [units] at coprime
+  exact distance_congr (row_at w _ _ _ _ _).eqSymm (class_body_at w _ _ _ _).eqSymm (.eqRefl _) (.eqRefl _)
+    (distance_mul_left_one (unit_positive _) (caps.allOpen.wk.impE hi)
+      (weighted_column_against_involution _ _ (succ (var 0)) _ _ hq ha haq
+        (Common.one_le_succ _) coprime square hp))
 
 #print axioms class_sum_through_characters
 #print axioms character_first_eq

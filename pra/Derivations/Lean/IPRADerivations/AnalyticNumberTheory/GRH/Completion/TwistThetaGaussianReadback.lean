@@ -1,5 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaGaussianEnvelope
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalPowerAlgebra
+import IPRADerivations.Core.RewriteTactics
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 
 /-! Identify the natural-magnitude encoding with the literal finite Gaussian weight. -/
 
@@ -13,7 +15,7 @@ open TwistThetaGaussianEnvelope (envelope weightNumerator weightDenominator)
 open GaussianPositiveExponentialTermBound (actual_positive_fraction original_monomial_lower)
 open GaussianPositiveExponentialProduct (positive_scalar_sum)
 open GaussianRationalPolynomialExponential (scalarSum scalarBody)
-open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_represents radius_multiply radius_congr radius_power)
+open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_represents radius_multiply radius_power)
 open GaussianPositiveRealArithmetic (numerator natural_representation)
 open GaussianRationalHorner (qmul canonical_unique ofGaussian_canonical positive_product represents_congr)
 open GaussianRationalSyntheticDivision (qmul_congr qone qone_canonical)
@@ -37,10 +39,7 @@ private theorem radius_diagonal (E : PTm n) (hE : Γ ⊢[PRAAx] le one E) :
   apply canonical_unique _ _ (radiusNumerator E) E (ofGaussian_canonical _ _ hE) qone_canonical hE
     (radius_represents E E hE)
   apply represents_congr (.eqRefl _) _ (.eqRefl _) (qone_represents_scaled E)
-  apply GaussianRootAlgebra.equal_of_values <;>
-    simp only [radiusNumerator, GaussianRootAlgebra.re_scale, GaussianRootAlgebra.im_scale,
-      GaussianRootAlgebra.re_one, GaussianRootAlgebra.im_one, ComplexLogarithmRemainder.eval_re_code,
-      ComplexLogarithmRemainder.eval_im_code, ZT.toZ_ofNat] <;> (try ipra_simps) <;> ring
+  ipra_gauss_val_eq using [radiusNumerator]
 
 private theorem taylor_as_radius (a b K : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
     let s := scalarSum (radiusPoint a b) K
@@ -66,22 +65,20 @@ private theorem taylor_reciprocal (a b K : PTm n) (hb : Γ ⊢[PRAAx] le one b) 
   let D := denominatorOf (fstT s)
   let v := radiusPoint D N
   have hD := RationalArgmin.denominator_positive (Γ := Γ) (fstT s)
-  have read := taylor_as_radius a b K hb
-  have product : Γ ⊢[PRAAx] qmul v s ≐ qone :=
-    (qmul_congr (.eqRefl v) read).eqTrans ((radius_multiply D N N D hN hD).eqTrans
-      ((radius_congr (mul_comm D N) (.eqRefl _)).eqTrans (radius_diagonal (N*D) (positive_product N D hN hD))))
-  have factAtZero : Γ ⊢[PRAAx] fact zero*pw b zero ≐ one :=
-    (congrMul (fact_zero zero) (pw_zero b)).eqTrans (one_mul one)
+  have product : Γ ⊢[PRAAx] qmul v s ≐ qone := by
+    ipra_rw [taylor_as_radius a b K hb, radius_multiply D N N D hN hD, mul_comm D N,
+      radius_diagonal (N*D) (positive_product N D hN hD)]
+  have factAtZero : Γ ⊢[PRAAx] fact zero*pw b zero ≐ one := by
+    ipra_rw [fact_zero, pw_zero, one_mul]
   have low : Γ ⊢[PRAAx] lower s one one :=
     lower_congr (.eqRefl s) (pw_zero a) factAtZero (original_monomial_lower a b zero K hb (zero_le K))
   have reciprocalProduct := reciprocal_identity_of_lower s one one (le_refl one) (le_refl one) low
-  have comm := qmul_commutative (Γ := Γ) qone (reciprocal s)
-  have start := (qmul_one_right v (ofGaussian_canonical _ _ hN)).eqSymm
-  have insert := qmul_congr (.eqRefl v) reciprocalProduct.eqSymm
-  have associate := (qmul_associative (Γ := Γ) v s (reciprocal s)).eqSymm
-  have reduce := qmul_congr product (.eqRefl (reciprocal s))
-  have finish := comm.eqTrans (qmul_one_right _ (reciprocal_canonical s))
-  exact (start.eqTrans (insert.eqTrans (associate.eqTrans (reduce.eqTrans finish)))).eqSymm
+  have rhs : Γ ⊢[PRAAx] qmul v (qmul s (reciprocal s)) ≐ reciprocal s :=
+    (qmul_associative v s (reciprocal s)).eqSymm.eqTrans
+      ((qmul_congr product (.eqRefl _)).eqTrans
+        ((qmul_commutative qone _).eqTrans (qmul_one_right _ (reciprocal_canonical s))))
+  exact ((qmul_one_right v (ofGaussian_canonical _ _ hN)).eqSymm.eqTrans
+    ((qmul_congr (.eqRefl v) reciprocalProduct.eqSymm).eqTrans rhs)).eqSymm
 
 /-- The two natural numbers in the envelope give exactly the literal quotient. -/
 theorem weight_readback (A B U V j K : PTm n) (hB : Γ ⊢[PRAAx] le one B)
@@ -95,11 +92,10 @@ theorem weight_readback (A B U V j K : PTm n) (hB : Γ ⊢[PRAAx] le one B)
   let D := denominatorOf (fstT s)
   have hb := positive_product V (B*B) hV (positive_product B B hB hB)
   have denominator := (envelope A B U V zero K hB hV hc (zero_le one) hK).andE₁
-  have positiveN : Γ ⊢[PRAAx] le one N :=
-    le_congr (.eqRefl one) ((congrMul (pw_zero B) (.eqRefl N)).eqTrans (one_mul N)) denominator
-  have reciprocalAt := taylor_reciprocal a b K hb positiveN
-  exact (qmul_congr (radius_power A B j hB) reciprocalAt).eqTrans
-    (radius_multiply (pw A j) (pw B j) D N (pw_one_le hB j) positiveN)
+  dsimp only [weightDenominator] at denominator
+  ipra_rw [pw_zero B, one_mul N] at denominator
+  exact (qmul_congr (radius_power A B j hB) (taylor_reciprocal a b K hb denominator)).eqTrans
+    (radius_multiply (pw A j) (pw B j) D N (pw_one_le hB j) denominator)
 
 #print axioms weight_readback
 
