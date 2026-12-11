@@ -66,13 +66,11 @@ theorem progression_gap_of_bounds (d t q : PTm k)
     Γ ⊢[PRAAx] progressionFloorGap (precision d t) (cutoffTm t) q (floorAllowance d t) :=
   let counts := precision_counts (Γ := Γ) d t
   let gap := progression_floor_gap_of_harmonic (precision d t) (cutoffTm t) q _
-    (harmonic_gap_of_bounds zero zero (cutoffTm t) q (precision d t)
-      (le_add_left (num 100) t) hq hqN (Common.one_le_succ _) counts.andE₁ counts.andE₂ (zero_le _)
-      (zero_le _) pN p2N (report_accepted_of_wide_ordinate _ _ q hq rN)
-      (report_accepted_of_wide_ordinate _ _ q hq r2N))
+    (harmonic_gap_of_bounds zero zero (cutoffTm t) q (precision d t) (le_add_left (num 100) t) hq hqN
+      (Common.one_le_succ _) counts.andE₁ counts.andE₂ (zero_le _) (zero_le _) pN p2N
+      (report_accepted_of_wide_ordinate _ _ q hq rN) (report_accepted_of_wide_ordinate _ _ q hq r2N))
   let cap := harmonic_allowance_le (Γ := Γ) d t
-  .andI (le_trans gap.andE₁ (add_le_add_left _ cap))
-    (le_trans gap.andE₂ (add_le_add_left _ cap))
+  .andI (le_trans gap.andE₁ (add_le_add_left _ cap)) (le_trans gap.andE₂ (add_le_add_left _ cap))
 
 /-- **The matrix at degree one from the two principal average bounds at modulus one.** -/
 theorem excess_zero_of_unit_bounds (t : PTm k)
@@ -82,8 +80,7 @@ theorem excess_zero_of_unit_bounds (t : PTm k)
     Γ ⊢[PRAAx] app Riemann.RiemannIPRA.excess (five zero zero zero (succ zero) t) ≐ zero :=
   excess_zero_of_unit_gap t (progression_gap_of_bounds zero t one (le_refl one)
     (le_trans (Common.one_le_succ (num 99)) (le_add_left (num 100) t)) pN p2N
-    (retained_report_at_one (cutoffTm t) (cutoffTm t))
-    (retained_report_at_one (cutoffTm t) (two*cutoffTm t)))
+    (retained_report_at_one (cutoffTm t) (cutoffTm t)) (retained_report_at_one (cutoffTm t) (two*cutoffTm t)))
 
 /-- **`RiemannIPRA.RH` from the two principal average bounds at modulus one.** -/
 theorem rh_of_unit_bounds
@@ -93,8 +90,7 @@ theorem rh_of_unit_bounds
   .allI (excess_zero_of_unit_bounds (Γ := []) (var 0) pN p2N)
 
 /-- The cutoff is at most the doubled cutoff. -/
-theorem cutoff_le_double : unitContext ⊢[PRAAx] le cutoff (two*cutoff) :=
-  le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right cutoff Common.one_le_two)
+theorem cutoff_le_double : unitContext ⊢[PRAAx] le cutoff (two*cutoff) := by ipra_le!
 
 /-- The modulus one is at most the cutoff. -/
 theorem one_le_cutoff : unitContext ⊢[PRAAx] le one cutoff :=
@@ -108,9 +104,7 @@ theorem rh_of_root_clearance
     (cut2N : unitContext ⊢[PRAAx] markedCut cutoff (two*cutoff) one) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH :=
   rh_of_unit_bounds
-    (average_bound_of_cut cutoff cutoff one cutoff_ge (le_refl _) cutoff_le_double (le_refl one)
-      one_le_cutoff cutN)
-    (average_bound_of_cut cutoff (two*cutoff) one cutoff_ge cutoff_le_double (le_refl _) (le_refl one)
-      one_le_cutoff cut2N)
+    (average_bound_of_cut cutoff cutoff one cutoff_ge (le_refl _) cutoff_le_double (le_refl one) one_le_cutoff cutN)
+    (average_bound_of_cut cutoff (two*cutoff) one cutoff_ge cutoff_le_double (le_refl _) (le_refl one) one_le_cutoff cut2N)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RHRootGuardEndpoint

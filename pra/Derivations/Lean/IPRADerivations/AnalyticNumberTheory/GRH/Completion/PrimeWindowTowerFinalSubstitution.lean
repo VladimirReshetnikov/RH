@@ -78,14 +78,12 @@ def supplyThreshold : PTm 2 := threshold (var 0) (var 1)
 /-- The threshold at two terms. -/
 theorem inst_supply_threshold {n : ℕ} (M A : PTm n) :
     inst2 supplyThreshold M A = threshold M A := by
-  simp only [inst2, supplyThreshold, subst_threshold, Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one]
+  simp only [inst2, supplyThreshold, subst_threshold, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
 
 /-- `threshold M A ≤ W`. -/
 theorem context_large :
-    towerContext supplyThreshold ⊢[PRAAx] le (threshold (var 1) (var 2)) (var 4) := by
-  refine Prf.hyp ?_
-  simp [towerContext, towerGuards, Fm.shift, inst_supply_threshold, subst_threshold]
+    towerContext supplyThreshold ⊢[PRAAx] le (threshold (var 1) (var 2)) (var 4) :=
+  Prf.hyp (by simp [towerContext, towerGuards, Fm.shift, inst_supply_threshold, subst_threshold])
 
 /-- `M^e ≤ W^A`. -/
 theorem context_level_bound (T : PTm 2) :

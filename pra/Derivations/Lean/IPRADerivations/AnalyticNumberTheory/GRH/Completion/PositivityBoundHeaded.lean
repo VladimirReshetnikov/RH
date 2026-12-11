@@ -54,10 +54,10 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open RationalValueBounds (upper)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianPositiveRealArithmetic (sign positive positiveTerms)
-open GaussianRationalHorner (evaluate qmul qzero canonical positive_product)
-open GaussianRationalMetric (bounded distanceBounded qsub qnegative)
+open GaussianRationalHorner (evaluate canonical)
+open GaussianRationalMetric (bounded qsub qnegative)
 open GaussianRationalReciprocal (reciprocal)
 open GaussianRationalLowerBounds (lower)
 open GaussianRationalRootLogDerivative (rootSum)
@@ -94,7 +94,7 @@ open PoleSumAnchor (anchorFamily anchor_family_at anchor_scaled_length)
 open AgreementEndpointCentre (centrePoint centre_positive window_positive lastWindow lastPrecision)
 open HeadGermFactor (headedTable)
 open HeadGermStage (headedPathInputs)
-open HeadGermNodes (headPosWeight headNegWeight headArgument headCount head_positive)
+open HeadGermNodes (headPosWeight headArgument headCount head_positive)
 open HeadGermCentre (lastDegree half_centre_bound headed_centre)
 open PositivityBoundAbstract (upperNum upperDen)
 open PositivityBoundCentre (centre_upper)
@@ -111,9 +111,7 @@ abbrev headedErrorDen (T P : PTm 1) (x : PTm n) : PTm n :=
   unit (lastPrecision T P x)*((one*one)*unit (succ (lastDegree T P x)))
 
 theorem headed_error_den_positive (T P : PTm 1) (x : PTm n) :
-    Γ ⊢[PRAAx] le one (headedErrorDen T P x) :=
-  positive_product _ _ (unit_positive _)
-    (positive_product _ _ (positive_product _ _ (le_refl one) (le_refl one)) (unit_positive _))
+    Γ ⊢[PRAAx] le one (headedErrorDen T P x) := by ipra_pos using [headedErrorDen, unit]
 
 /-- **The value at the centre of a half with nonnegative weights and arguments has nonnegative
 real part.** -/
@@ -243,41 +241,21 @@ theorem headed_centre_upper (g : Grid) (s₀ : Inputs) (M c T P : PTm 1)
       (upperNum (headedErrorNum T P x Af AhT) (headedErrorDen T P x) ll ld (inst1 Nh x*Wn) Wd
         (polarRadius (inst1 Ru x) (inst1 Rt x) F Mw) (e*pw J (succ (lastDegree T P x))) kv Bcn Bcd)
       (upperDen (headedErrorDen T P x) ll Wd (e*pw J (succ (lastDegree T P x))) kl Bcd) := by
-  have hGT : Γ ⊢[PRAAx] length
-      (inst3 (polarProgram K rb q0 r0 Ru Wu Rt Wt μ ctr degreeProgram) (scalarAt T x)
-        (scalarAt P x) x) ≐ succ (lastDegree T P x) := by
-    rw [polar_program_at]
-    exact polar_chart_length _ _ _ _ _ _ _ _ _ _ _
-  have hHT : Γ ⊢[PRAAx] length (inst3 (anchorFamily κa lam) (scalarAt T x) (scalarAt P x) x) ≐
-      succ (lastDegree T P x) := by
-    rw [anchor_family_at]
-    exact anchor_scaled_length _ _ _
-  have both := headed_centre g s₀ M c T P (polarProgram K rb q0 r0 Ru Wu Rt Wt μ ctr degreeProgram)
-    wp ap wm am Nh (anchorFamily κa lam) x Ag Ap Am A Ah b R Af AhT srcF srcG clock unitAtNodes
-    scalar hA path overlap hu hv hw final room hT margin hc1 hGT hHT hR capFT capHT
-  have ag := both.andE₁
-  rw [polar_program_at, anchor_family_at] at ag
-  exact centre_upper (W := evaluate (lastWindow g s₀ c T P x) centrePoint)
-    (K := inst1 K x) (rb := inst1 rb x) (q0 := inst1 q0 x) (κ := κ) (f := f) (r0 := inst1 r0 x)
-    (Ru := inst1 Ru x) (Wu := inst1 Wu x) (Rt := inst1 Rt x) (Wt := inst1 Wt x)
-    (c := inst2 ctr (scalarAt T x) x) (μ := inst1 μ x) (d := lastDegree T P x)
-    (κa := inst1 κa x) (lam := inst3 lam (scalarAt T x) (scalarAt P x) x)
-    (Hp := evaluate (buffer wp ap (lastDegree T P x) (inst1 Nh x) (pairT (scalarAt T x) x))
-      centrePoint)
-    (Hm := evaluate (buffer wm am (lastDegree T P x) (inst1 Nh x) (pairT (scalarAt T x) x))
-      centrePoint)
-    (e := e) (F := F) (Mw := Mw) (J := J) (E1n := headedErrorNum T P x Af AhT)
-    (E1d := headedErrorDen T P x) (ll := ll) (ld := ld) (Bmn := inst1 Nh x*Wn) (Bmd := Wd)
-    (kl := kl) (kv := kv) (Bcn := Bcn) (Bcd := Bcd)
-    (window := both.andE₂) (agree := ag) (hE1 := headed_error_den_positive T P x)
-    (headPos := head_value_sign wp ap _ _ _ posW posA)
-    (headNeg := half_centre_bound wm am (inst1 Nh x) (lastDegree T P x) (pairT (scalarAt T x) x)
-      Aarg Wn Wd hWd rowsW rowsA)
-    (hBm := hWd) (hll := hll) (hld := hld) (lamPos := lamPos) (lamLower := lamLower)
-    (he := he) (hF := hF) (hJ := hJ) (hc := hcan) (far := far) (bnd := bnd) (hq0 := hq0)
-    (hκ := hκ) (hWu := hWu) (hWt := hWt) (farU0 := farU0) (farU1 := farU1) (farT0 := farT0)
-    (farT1 := farT1) (far1 := far1) (hkl := hkl) (hkv := hkv) (hBc := hBc)
-    (explicitPart := explicitPart) (weightPos := weightPos) (weightLower := weightLower)
+  have both := headed_centre g s₀ M c T P (polarProgram K rb q0 r0 Ru Wu Rt Wt μ ctr degreeProgram) wp ap
+    wm am Nh (anchorFamily κa lam) x Ag Ap Am A Ah b R Af AhT srcF srcG clock unitAtNodes scalar hA path
+    overlap hu hv hw final room hT margin hc1 (by rw [polar_program_at]; exact polar_chart_length _ _ _ _ _ _ _ _ _ _ _)
+    (by rw [anchor_family_at]; exact anchor_scaled_length _ _ _) hR capFT capHT
+  have ag := both.andE₁; rw [polar_program_at, anchor_family_at] at ag
+  exact centre_upper (evaluate (lastWindow g s₀ c T P x) centrePoint) (inst1 K x) (inst1 rb x) (inst1 q0 x)
+    κ f (inst1 r0 x) (inst1 Ru x) (inst1 Wu x) (inst1 Rt x) (inst1 Wt x) (inst2 ctr (scalarAt T x) x)
+    (inst1 μ x) (lastDegree T P x) (inst1 κa x) (inst3 lam (scalarAt T x) (scalarAt P x) x)
+    (evaluate (buffer wp ap (lastDegree T P x) (inst1 Nh x) (pairT (scalarAt T x) x)) centrePoint)
+    (evaluate (buffer wm am (lastDegree T P x) (inst1 Nh x) (pairT (scalarAt T x) x)) centrePoint)
+    e F Mw J (headedErrorNum T P x Af AhT) (headedErrorDen T P x) ll ld (inst1 Nh x*Wn) Wd kl kv Bcn Bcd
+    both.andE₂ ag (headed_error_den_positive T P x) (head_value_sign wp ap _ _ _ posW posA)
+    (half_centre_bound wm am (inst1 Nh x) (lastDegree T P x) (pairT (scalarAt T x) x) Aarg Wn Wd hWd rowsW rowsA)
+    hWd hll hld lamPos lamLower he hF hJ hcan far bnd hq0 hκ hWu hWt farU0 farU1 farT0 farT1 far1
+    hkl hkv hBc explicitPart weightPos weightLower
 
 #print axioms head_value_sign
 #print axioms cont_head_positive

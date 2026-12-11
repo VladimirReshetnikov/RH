@@ -29,7 +29,6 @@ open GaussianRationalMetric (qsub)
 open SignedGammaWindowSelection.Grid (scalarAt)
 open BoxRightmostGap (gapAbove)
 open LastCentreStage (gapData lastStage last_stage_gap last_stage_next)
-open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -37,9 +36,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 def lastStageProgram (ctr : PTm 2) (N ρ e F : PTm 1) : PTm 1 := lastStage ctr N (var 0) ρ e F
 
 theorem last_stage_program_at (ctr : PTm 2) (N ρ e F : PTm 1) (x : PTm n) :
-    scalarAt (lastStageProgram ctr N ρ e F) x =
-      lastStage ctr (scalarAt N x) x (scalarAt ρ x) (scalarAt e x) (scalarAt F x) := by
-  simp [lastStageProgram, lastStage, gapData, scalarAt, LeanProofs.IPRA.Search.mu]
+    scalarAt (lastStageProgram ctr N ρ e F) x = lastStage ctr (scalarAt N x) x (scalarAt ρ x)
+      (scalarAt e x) (scalarAt F x) := by simp [lastStageProgram, lastStage, gapData, scalarAt, LeanProofs.IPRA.Search.mu]
 
 /-- **The gap at the last stage read by a program.** -/
 theorem stage_gap_of_eq (ctr : PTm 2) (T : PTm 1) (N x ρ e F : PTm n)

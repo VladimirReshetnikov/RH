@@ -72,7 +72,7 @@ open RationalValueBounds (upper)
 open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianRationalCoefficientScaling (scaled)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
-open GaussianRationalHorner (evaluate qmul qzero canonical positive_product)
+open GaussianRationalHorner (evaluate qmul qzero canonical)
 open GaussianRationalMetric (qsub qnegative bounded distanceBounded qsub_canonical)
 open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalReciprocal (reciprocal)
@@ -102,11 +102,6 @@ theorem anchor_centre_value (κa d lam : PTm n) :
       qmul lam qone :=
   (LastCentreGerm.evaluate_congr centre_code).eqTrans (anchor_scaled_zero κa d lam)
 
-private theorem collect (g hp hm l : PTm n) :
-    Γ ⊢[PRAAx] qsub (qmul g (qmul l qone)) (qmul (qsub hp hm) (qmul l qone)) ≐
-      qmul l (qsub g (qsub hp hm)) := by
-  ipra_gauss_eq
-
 /-- **The value of the headed product at the centre**:
 `Gc(0)·Ha(0) − (Hp − Hm)·Ha(0) ≐ lam·(Gc(0) − (Hp − Hm))`. -/
 theorem headed_value_form (Gc κa d lam Hp Hm : PTm n) :
@@ -118,8 +113,7 @@ theorem headed_value_form (Gc κa d lam Hp Hm : PTm n) :
       qmul lam (qsub (evaluate Gc qzero) (qsub Hp Hm)) :=
   (qsub_congr
       (qmul_congr (LastCentreGerm.evaluate_congr centre_code) (anchor_centre_value κa d lam))
-      (qmul_congr (.eqRefl _) (anchor_centre_value κa d lam))).eqTrans
-    (collect _ Hp Hm lam)
+      (qmul_congr (.eqRefl _) (anchor_centre_value κa d lam))).eqTrans (by ipra_gauss_eq)
 
 /-- **The chart of the pole sum at the centre against the split model**:
 `|Gc(0) − (C − k·(Σ_u − Σ_t)(c))| ≤ A/(e·J^(d+1))`. -/
@@ -143,13 +137,11 @@ theorem chart_centre_model (K rb q0 κ f r0 Ru Wu Rt Wt c μ d e F Mw J : PTm n)
         (qmul (ReferenceModelAlgebra.factor f (qsub c r0))
           (qsub (rootSum Ru (length Ru) c) (rootSum Rt (length Rt) c))))
       (polarRadius Ru Rt F Mw) (e*pw J (succ d)) :=
-  distance_symmetric _ _ _ _
-    (positive_product _ _ he (pw_one_le (le_trans Common.one_le_two hJ) _))
-    (distance_congr
-      (polar_model_split K rb q0 κ f r0 Ru Wu Rt Wt c e F he hF hq0 hκ hWu hWt far.andE₂.andE₁
-        farU0 farU1 far.andE₁ farT0 farT1 far.andE₂.andE₂.andE₂ far1)
-      (.eqRefl _) (.eqRefl _) (.eqRefl _)
-      (polar_chart_zero K rb q0 r0 Ru Wu Rt Wt c μ d e F Mw J he hF hJ hc far bnd))
+  distance_symmetric _ _ _ _ (by ipra_pos) (distance_congr
+    (polar_model_split K rb q0 κ f r0 Ru Wu Rt Wt c e F he hF hq0 hκ hWu hWt far.andE₂.andE₁
+      farU0 farU1 far.andE₁ farT0 farT1 far.andE₂.andE₂.andE₂ far1)
+    (.eqRefl _) (.eqRefl _) (.eqRefl _)
+    (polar_chart_zero K rb q0 r0 Ru Wu Rt Wt c μ d e F Mw J he hF hJ hc far bnd))
 
 /-- **The one-sided bound of the untwisted root sum at the centre of a germ of the headed model.**
 `re Σ_u(c) ≤ re Σ_t(c) + (E₁·ld/ll + A/(e·J^(d+1)) + Bc + Bm)·kv/kl`. -/
@@ -198,15 +190,12 @@ theorem centre_upper (W K rb q0 κ f r0 Ru Wu Rt Wt c μ d κa lam Hp Hm : PTm n
       (upperNum E1n E1d ll ld Bmn Bmd (polarRadius Ru Rt F Mw) (e*pw J (succ d)) kv Bcn Bcd)
       (upperDen E1d ll Bmd (e*pw J (succ d)) kl Bcd) :=
   positivity_upper W (evaluate (polarChart K rb q0 r0 Ru Wu Rt Wt c μ d) qzero) Hp Hm lam
-    (ReferenceModelAlgebra.regular K (qsub rb r0) κ f (qsub c r0))
-    (ReferenceModelAlgebra.factor f (qsub c r0)) (rootSum Ru (length Ru) c)
-    (rootSum Rt (length Rt) c) E1n E1d ll ld Bmn Bmd (polarRadius Ru Rt F Mw) (e*pw J (succ d))
-    kl kv Bcn Bcd hE1 hll hld hBm
-    (positive_product _ _ he (pw_one_le (le_trans Common.one_le_two hJ) _)) hkl hkv hBc window
+    (ReferenceModelAlgebra.regular K (qsub rb r0) κ f (qsub c r0)) (ReferenceModelAlgebra.factor f (qsub c r0))
+    (rootSum Ru (length Ru) c) (rootSum Rt (length Rt) c) E1n E1d ll ld Bmn Bmd (polarRadius Ru Rt F Mw)
+    (e*pw J (succ d)) kl kv Bcn Bcd hE1 hll hld hBm (by ipra_pos) hkl hkv hBc window
     (distance_congr (.eqRefl _) (headed_value_form _ κa d lam Hp Hm) (.eqRefl _) (.eqRefl _) agree)
-    lamPos lamLower headPos headNeg
-    (chart_centre_model K rb q0 κ f r0 Ru Wu Rt Wt c μ d e F Mw J he hF hJ hc far bnd hq0 hκ hWu
-      hWt farU0 farU1 farT0 farT1 far1)
+    lamPos lamLower headPos headNeg (chart_centre_model K rb q0 κ f r0 Ru Wu Rt Wt c μ d e F Mw J
+      he hF hJ hc far bnd hq0 hκ hWu hWt farU0 farU1 farT0 farT1 far1)
     weightPos weightLower explicitPart
 
 /-- **The one-sided bound at a real point of `[1/2, 1)`**, `f = naturalPoint Q`:
@@ -258,22 +247,12 @@ theorem centre_upper_real (W K rb q0 κ Q r0 Ru Wu Rt Wt c μ d κa lam Hp Hm : 
       (upperNum E1n E1d ll ld Bmn Bmd (polarRadius Ru Rt F Mw) (e*pw J (succ d)) Q
         ((Kn*m₁+kn*m₂)*Q+two*m₂) Q)
       (upperDen E1d ll Bmd (e*pw J (succ d)) one Q) :=
-  centre_upper (W := W) (K := K) (rb := rb) (q0 := q0) (κ := κ) (f := naturalPoint Q) (r0 := r0)
-    (Ru := Ru) (Wu := Wu) (Rt := Rt) (Wt := Wt) (c := c) (μ := μ) (d := d) (κa := κa) (lam := lam)
-    (Hp := Hp) (Hm := Hm) (e := e) (F := F) (Mw := Mw) (J := J) (E1n := E1n) (E1d := E1d)
-    (ll := ll) (ld := ld) (Bmn := Bmn) (Bmd := Bmd) (kl := one) (kv := Q)
-    (Bcn := (Kn*m₁+kn*m₂)*Q+two*m₂) (Bcd := Q)
-    (window := window) (agree := agree) (hE1 := hE1) (headPos := headPos) (headNeg := headNeg)
-    (hBm := hBm) (hll := hll) (hld := hld) (lamPos := lamPos) (lamLower := lamLower)
-    (he := he) (hF := hF) (hJ := hJ) (hc := hc) (far := far) (bnd := bnd) (hq0 := hq0) (hκ := hκ)
-    (hWu := hWu) (hWt := hWt) (farU0 := farU0) (farU1 := farU1) (farT0 := farT0) (farT1 := farT1)
-    (far1 := far1) (hkl := le_refl one) (hkv := hQ) (hBc := hQ)
-    (explicitPart := ReferenceModelReal.regular_bounded K (qsub rb r0) κ Q (qsub c r0) Kn kn m₁ m₂
-      hQ hm₁ hm₂ lx l1 lb hK hκb)
-    (weightPos := ReferenceModelReal.factor_positive Q (qsub c r0) m₂ hQ hm₂ (qsub_canonical c r0)
-      px lx p1 l1)
-    (weightLower := ReferenceModelReal.factor_lower Q (qsub c r0) m₂ hQ hm₂ (qsub_canonical c r0)
-      px lx p1 l1)
+  centre_upper W K rb q0 κ (naturalPoint Q) r0 Ru Wu Rt Wt c μ d κa lam Hp Hm e F Mw J E1n E1d ll ld Bmn Bmd
+    one Q ((Kn*m₁+kn*m₂)*Q+two*m₂) Q window agree hE1 headPos headNeg hBm hll hld lamPos lamLower he hF hJ
+    hc far bnd hq0 hκ hWu hWt farU0 farU1 farT0 farT1 far1 (le_refl one) hQ hQ
+    (ReferenceModelReal.regular_bounded K (qsub rb r0) κ Q (qsub c r0) Kn kn m₁ m₂ hQ hm₁ hm₂ lx l1 lb hK hκb)
+    (ReferenceModelReal.factor_positive Q (qsub c r0) m₂ hQ hm₂ (qsub_canonical c r0) px lx p1 l1)
+    (ReferenceModelReal.factor_lower Q (qsub c r0) m₂ hQ hm₂ (qsub_canonical c r0) px lx p1 l1)
 
 #print axioms anchor_centre_value
 #print axioms chart_centre_model

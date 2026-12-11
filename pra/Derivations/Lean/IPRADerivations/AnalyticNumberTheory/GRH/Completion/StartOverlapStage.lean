@@ -69,9 +69,7 @@ abbrev oldPoint : PTm (n+1) := qmul (radiusPoint one (num 8)) (qadd (radiusPoint
 theorem overlap_of_generic_point (New Old k : PTm n)
     (h : diskContext Γ ⊢[PRAAx] distanceBounded (evaluate (Syn.shift New) newPoint)
       (evaluate (Syn.shift Old) oldPoint) one (unit (Syn.shift k))) :
-    Γ ⊢[PRAAx] chartOverlap New Old k := by
-  unfold chartOverlap
-  exact .allI (.impI h)
+    Γ ⊢[PRAAx] chartOverlap New Old k := .allI (.impI h)
 
 /-- **The overlap of two polynomials from the links at the generic point.** -/
 theorem start_overlap_of_links (New Old k : PTm n)
@@ -86,9 +84,8 @@ theorem start_overlap_of_links (New Old k : PTm n)
     (head : diskContext Γ ⊢[PRAAx] bounded (qmul Av Hd) ε₇ D)
     (pay : diskContext Γ ⊢[PRAAx] le ((ε₁+BΨ*ε₃+BA*(ε₄+ε₅)+ε₆+ε₇)*unit (Syn.shift k)) (one*D)) :
     Γ ⊢[PRAAx] chartOverlap New Old k :=
-  overlap_of_generic_point New Old k
-    (start_point_overlap _ Ψv Hv Av S T Hd _ ε₁ ε₃ ε₄ ε₅ ε₆ ε₇ BΨ BA D _ hD bΨ bA model anchor far cut
-      window head pay)
+  overlap_of_generic_point New Old k (start_point_overlap _ Ψv Hv Av S T Hd _ ε₁ ε₃ ε₄ ε₅ ε₆ ε₇
+    BΨ BA D _ hD bΨ bA model anchor far cut window head pay)
 
 /-- **The starting overlap of the truncated product of a chart of the pole sum and a factor germ**,
 with the model side discharged. -/
@@ -127,13 +124,11 @@ theorem stage_one_overlap
       (Syn.shift ε₆) (Syn.shift D))
     (head : diskContext Γ ⊢[PRAAx] bounded (qmul Av Hd) (Syn.shift ε₇) (Syn.shift D)) :
     Γ ⊢[PRAAx] chartOverlap (truncatedProduct (polarChart K rb q0 r0 Ru Wu Rt Wt c μ d) H d d d) Old k := by
-  unfold chartOverlap
-  ipra_enter [hv] with [he, hF, hJ, hV, apart, bnd, hμ, reachJ, hH, hR, capG, capH, hD, payModel, pay]
-    using [subst_polarApart, subst_polarBounds, subst_bounded, subst_length, subst_diskCap,
-      subst_polarChart, subst_truncatedProduct, subst_radiusPoint, subst_unit, PTm.subst_num]
-  exact start_point_overlap _ _ _ Av S T Hd _ _ _ _ _ _ _ _ _ _ _ hD bΨ bA
-    (model_point_scaled _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (var 0) _ _ he hF hJ hV apart bnd hμ
-      reachJ hH hR capG capH hD payModel hv)
+  unfold chartOverlap; ipra_enter [hv] with [he, hF, hJ, hV, apart, bnd, hμ, reachJ, hH, hR, capG, capH, hD,
+    payModel, pay] using [subst_polarApart, subst_polarBounds, subst_bounded, subst_length, subst_diskCap,
+    subst_polarChart, subst_truncatedProduct, subst_radiusPoint, subst_unit, PTm.subst_num]
+  exact start_point_overlap _ _ _ Av S T Hd _ _ _ _ _ _ _ _ _ _ _ hD bΨ bA (model_point_scaled _ _ _ _ _ _ _
+    _ _ _ _ _ _ _ _ _ _ _ _ _ _ (var 0) _ _ he hF hJ hV apart bnd hμ reachJ hH hR capG capH hD payModel hv)
     anchor far cut window head pay
 
 #print axioms overlap_of_generic_point

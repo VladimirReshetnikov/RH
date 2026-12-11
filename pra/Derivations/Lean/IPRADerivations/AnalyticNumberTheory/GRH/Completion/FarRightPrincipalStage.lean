@@ -34,17 +34,13 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- The Taylor stage of the twisted identity is at least the requested precision. -/
 theorem stage_ge_precision (r q d J b : PTm n) : Γ ⊢[PRAAx] le r (twistStage r q d J b) := by
-  unfold twistStage StageOneOverlapLogDerivative.taylorStage RetainedTaylorEvaluationName.clock
-    StageOneOverlapLogDerivative.progressionPrecision
-    PrimeRemainderRetainedDerivativeClock.logPrecision StageOneOverlapLogDerivative.workingPrecision
-  ipra_le!
+  unfold twistStage StageOneOverlapLogDerivative.taylorStage RetainedTaylorEvaluationName.clock StageOneOverlapLogDerivative.progressionPrecision
+    PrimeRemainderRetainedDerivativeClock.logPrecision StageOneOverlapLogDerivative.workingPrecision; ipra_le!
 
 /-- The requested precision of the concrete grid is at least the level `m`. -/
 theorem level_le_precision (q d a b j H m : PTm n) :
     Γ ⊢[PRAAx] le m (decayPrecision q d a b j H m) := by
-  unfold decayPrecision DecayScheduleSmall.decayPrecisionLevel
-    TwistScheduleSmall.twistPrecisionLevel
-  ipra_le!
+  unfold decayPrecision DecayScheduleSmall.decayPrecisionLevel TwistScheduleSmall.twistPrecisionLevel; ipra_le!
 
 /-- **The level is at most the Taylor stage** (`hm` of `far_right_point_concrete`). -/
 theorem level_le_stage (q d J a b H j m : PTm n) :

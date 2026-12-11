@@ -193,7 +193,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.StartOverlapLinks
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianCoefficientNameBounds (unit)
 open GaussianRationalHorner (evaluate qadd qmul)
 open GaussianRationalMetric (bounded distanceBounded)
@@ -291,16 +290,13 @@ theorem anchored_start_overlap (g : Grid) (s₀ : Inputs) (c T P : PTm 1)
         (inst3 degreeProgram zero (ap3 (contDemand g c) zero (nodeStageOne g c T P x) x) x)
         (inst3 (windowProgram (nodeJoinStage g s₀ c T P) (constantCap c)) zero
           (ap3 (contDemand g c) zero (nodeStageOne g c T P x) x) x)
-        (pairT zero x)) (nodeStageOne g c T P x+two) := by
-  have hH : Γ ⊢[PRAAx] length (inst3 (anchorFamily κ lam) (succ zero) (nodeStageOne g c T P x) x) ≐
-      succ (inst3 degreeProgram (succ zero) (nodeStageOne g c T P x) x) := by
-    rw [anchor_family_at]
-    exact anchor_scaled_length _ _ _
-  exact stage_one_overlap (inst1 K x) (inst1 rb x) (inst1 q0 x) (inst1 r0 x) (inst1 Ru x) (inst1 Wu x)
+        (pairT zero x)) (nodeStageOne g c T P x+two) :=
+  stage_one_overlap (inst1 K x) (inst1 rb x) (inst1 q0 x) (inst1 r0 x) (inst1 Ru x) (inst1 Wu x)
     (inst1 Rt x) (inst1 Wt x) (inst2 ctr (succ zero) x) (inst1 μ x) (oneDegree g c T P x)
     (oneAnchor g c T P κ lam x) (zeroWindow g s₀ c T P x) (nodeStageOne g c T P x+two) e F M J U V R Ag Ah
-    ε₁ ε₃ ε₄ ε₅ ε₆ ε₇ BΨ BA D Av S Tr Hd he hF hJ hV apart bnd hμ reachJ hH hR capG capH hD payModel pay
-    bΨ bA anchor far cut window head
+    ε₁ ε₃ ε₄ ε₅ ε₆ ε₇ BΨ BA D Av S Tr Hd he hF hJ hV apart bnd hμ reachJ
+    (by dsimp only [oneAnchor, oneDegree]; rw [anchor_family_at]; exact anchor_scaled_length _ _ _) hR capG capH hD
+    payModel pay bΨ bA anchor far cut window head
 
 /-- The conclusion of `anchored_start_overlap` is the hypothesis `overlap` of
 `PoleSumAnchor.anchored_pole_sum_join_contradiction` (a check of the statement; the model bound and
@@ -309,12 +305,11 @@ example (g : Grid) (s₀ : Inputs) (M c T P : PTm 1) (phase : PTm 2)
     (K rb q0 r0 Ru Wu Rt Wt μ κ : PTm 1) (ctr : PTm 2) (lam : PTm 3)
     (x B Q z e F Mw U V J Ag Ah b eT Uk Vk R Λ Rc ε₁ ε₃ ε₄ ε₅ ε₆ ε₇ BΨ BA D : PTm n) (φ : Fm PTm n)
     (Av S Tr Hd : PTm (n+1)) : True := by
-  have ov := @anchored_start_overlap n Γ g s₀ c T P K rb q0 r0 Ru Wu Rt Wt μ κ ctr lam x e F Mw J U V Rc
-    Ag Ah ε₁ ε₃ ε₄ ε₅ ε₆ ε₇ BΨ BA D Av S Tr Hd
   have _chk := fun a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 =>
-    PoleSumAnchor.anchored_pole_sum_join_contradiction (Γ := Γ) g s₀ M c T P phase K rb q0 r0 Ru Wu Rt Wt
-      μ κ ctr lam x B Q z e F Mw U V J Ag Ah b eT Uk Vk R Λ φ
-      (overlap := ov a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21)
+    PoleSumAnchor.anchored_pole_sum_join_contradiction (Γ := Γ) g s₀ M c T P phase K rb q0 r0 Ru Wu Rt Wt μ κ
+      ctr lam x B Q z e F Mw U V J Ag Ah b eT Uk Vk R Λ φ (overlap := @anchored_start_overlap n Γ g s₀ c T P K
+      rb q0 r0 Ru Wu Rt Wt μ κ ctr lam x e F Mw J U V Rc Ag Ah ε₁ ε₃ ε₄ ε₅ ε₆ ε₇ BΨ BA D Av S Tr Hd a1 a2 a3
+      a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21)
   trivial
 
 #print axioms anchored_start_overlap

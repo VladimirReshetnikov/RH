@@ -95,8 +95,7 @@ theorem step_log (q h Ru Rt c Num Den Btn Btd A E Ee Ek : PTm n)
     (twisted : Γ ⊢[PRAAx] bounded (rootSum Rt (length Rt) c) Btn Btd) :
     Γ ⊢[PRAAx] upper (fstT (qmul h q)) (fstT (qzero : PTm n))
       (A*Ee*stepDen Den Btd E+stepNum Num Den Btn Btd A*(E*Ek)) (E*Ek*stepDen Den Btd E) :=
-  log_bound_transfer h q _ A E Ee Ek _ _ hE hEk hh close
-    (step_hypothesis h Ru Rt c Num Den Btn Btd A E hBt hE hpos hh up twisted)
+  log_bound_transfer h q _ A E Ee Ek _ _ hE hEk hh close (step_hypothesis h Ru Rt c Num Den Btn Btd A E hBt hE hpos hh up twisted)
 
 /-- **The margin step of a table from positivity**: `MarginStepTable.margin_step_split` with the
 upper bound of `Re (h·Σ_i 1/(x − R_i))` supplied by `step_hypothesis`. -/
@@ -129,9 +128,8 @@ theorem margin_step_positivity (S bound t x h ρ p B M₁ Dc A E M m D Rt Num De
           (A*(two*B+M₁*(two*B*B))*stepDen Den Btd E+stepNum Num Den Btn Btd A*(E*unit p)) * (E*E))
         (num 8*(Dc*Dc*M)*(A*A)*(D*(E*unit p*stepDen Den Btd E))))
       (D*(E*unit p*stepDen Den Btd E)*(E*E)) :=
-  margin_step_split S bound t x h ρ p B M₁ Dc A E M m D (stepNum Num Den Btn Btd A)
-    (stepDen Den Btd E) hS hd hs budget hz hB margin slope small hx hDc hE hA hM hh hhalf cap hD
-    (Common.one_le_mul _ _ (Common.one_le_mul _ _ hDen hBt) hE) hG low
+  margin_step_split S bound t x h ρ p B M₁ Dc A E M m D (stepNum Num Den Btn Btd A) (stepDen Den Btd E) hS hd
+    hs budget hz hB margin slope small hx hDc hE hA hM hh hhalf cap hD (by ipra_pos) hG low
     (step_hypothesis h _ Rt x Num Den Btn Btd A E hBt hE hpos hh up twisted)
 
 #print axioms step_hypothesis

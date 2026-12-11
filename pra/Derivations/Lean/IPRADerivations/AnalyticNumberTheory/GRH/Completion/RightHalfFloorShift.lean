@@ -104,18 +104,15 @@ open RightHalfFloorRoot (floorBound)
 
 theorem shift_floorBound (q J H : PTm n) :
     (Syn.shift (floorBound q J H) : PTm (n+1)) =
-      floorBound (Syn.shift q) (Syn.shift J) (Syn.shift H) := by
-  simp only [Syn.shift, Root.subst_floorBound]
+      floorBound (Syn.shift q) (Syn.shift J) (Syn.shift H) := by simp only [Syn.shift, Root.subst_floorBound]
 
 theorem shift_stripWidth (q J H : PTm n) :
     (Syn.shift (stripWidth q J H) : PTm (n+1)) =
-      stripWidth (Syn.shift q) (Syn.shift J) (Syn.shift H) := by
-  simp only [Syn.shift, Line.subst_stripWidth]
+      stripWidth (Syn.shift q) (Syn.shift J) (Syn.shift H) := by simp only [Syn.shift, Line.subst_stripWidth]
 
 theorem shift_cost (q J : PTm n) :
     (Syn.shift (PrincipalPrescribedCofinalComparison.cost q J) : PTm (n+1)) =
-      PrincipalPrescribedCofinalComparison.cost (Syn.shift q) (Syn.shift J) := by
-  simp only [Syn.shift, Cost.subst_cost]
+      PrincipalPrescribedCofinalComparison.cost (Syn.shift q) (Syn.shift J) := by simp only [Syn.shift, Cost.subst_cost]
 
 /-- **The stage payment under a binder.** -/
 theorem shifted_payment {Γ : List (Fm PTm n)} (q J L H : PTm n)
@@ -125,9 +122,8 @@ theorem shifted_payment {Γ : List (Fm PTm n)} (q J L H : PTm n)
       (PrincipalPrescribedCofinalComparison.cost (Syn.shift q) (Syn.shift J)*
         floorBound (Syn.shift q) (Syn.shift J) (Syn.shift H))
       (unit (prescribedStage (Syn.shift q) (Syn.shift J) (Syn.shift L))) := by
-  simpa only [Fm.shift, Syn.shift, subst_le, PTm.subst_mul, Cost.subst_cost,
-    Root.subst_floorBound, subst_unit, PrimeWindowTowerScheduleUniform.subst_prescribedStage]
-    using pay.shift
+  simpa only [Fm.shift, Syn.shift, subst_le, PTm.subst_mul, Cost.subst_cost, Root.subst_floorBound,
+    subst_unit, PrimeWindowTowerScheduleUniform.subst_prescribedStage] using pay.shift
 
 #print axioms shifted_payment
 
