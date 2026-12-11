@@ -54,7 +54,7 @@ private def bound (K k F h : PTm n) : Fm PTm n :=
 
 ipra_subst bound [subst_ap2]
 
-private theorem weighted_bound (K k F h : PTm n) (hK : Γ ⊢[PRAAx] le one K) :
+theorem weighted_bound (K k F h : PTm n) (hK : Γ ⊢[PRAAx] le one K) :
     Γ ⊢[PRAAx] le (weighted K k F h+k*F) (k*F*pw two h) := by
   suffices q : Γ ⊢[PRAAx] bound K k F h from q.impE hK
   ipra_qfind_at h with (bound (Syn.shift K) (Syn.shift k) (Syn.shift F) (var 0))
