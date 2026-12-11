@@ -56,21 +56,25 @@ theorem mode_at (p P M k a : PTm n) :
   ipra_congr (rootSample (var 0) (var 1) (var 2) : PTm 3)
     with [readp, readP, congrAp2 remF (congrMul (.eqRefl a) readK) readP] using [subst_rootSample, y]
 
+/-- Read the original pair of mode samples in one row of the energy matrix. -/
+theorem energy_pair_at (p P M k t : PTm n) : Γ ⊢[PRAAx]
+    inst3 (energyMatrix modeBody) k t (pairT M (pairT p P)) ≐
+      inst2 CharacterAdditiveGram.body k (CharacterAdditiveGram.data p P (quo t M) (rem t M)) := by
+  let a := quo t M
+  let b := rem t M
+  let z := pairT (pairT k M) (pairT p P)
+  refine (matrix_at modeBody M k t (pairT p P)).eqTrans ?_
+  rw [entry_at, point_body_at]
+  exact (qmul_congr ((congrInst2 _ (.eqRefl a) (fst_pair z z)).eqTrans (mode_at p P M k a))
+    (point_congr ((congrInst2 _ (.eqRefl b) (snd_pair z z)).eqTrans (mode_at p P M k b)))).eqTrans
+    (CharacterAdditiveGram.row_at p P a b k).eqSymm
+
 private theorem gram_column (p P M t : PTm n) :
     Γ ⊢[PRAAx] column (energyMatrix modeBody) t P (pairT M (pairT p P)) ≐ gram p P (quo t M) (rem t M) := by
   unfold column gram
   ipra_qsum_congr [_live] using [Syn.shift, subst_ap2, subst_pairT, CharacterAdditiveGram.subst_data]
   let sh (u : PTm n) := Syn.shift u
-  let k : PTm (n+1) := var 0
-  let a := quo (sh t) (sh M)
-  let b := rem (sh t) (sh M)
-  let z := pairT (pairT k (sh M)) (pairT (sh p) (sh P))
-  refine (matrix_at modeBody (sh M) k (sh t) (pairT (sh p) (sh P))).eqTrans ?_
-  rw [entry_at, point_body_at]
-  let Δ := lt k (sh P) :: Γ.map Fm.shift
-  have h := CharacterAdditiveGram.row_at (Γ := Δ) (sh p) (sh P) a b k
-  exact (qmul_congr ((congrInst2 _ (.eqRefl a) (fst_pair z z)).eqTrans (mode_at (sh p) (sh P) (sh M) k a))
-    (point_congr ((congrInst2 _ (.eqRefl b) (snd_pair z z)).eqTrans (mode_at (sh p) (sh P) (sh M) k b)))).eqTrans h.eqSymm
+  exact energy_pair_at (sh p) (sh P) (sh M) (var 0) (sh t)
 
 private def diagonal : PTm 3 := slot (var 1) (var 0) (naturalPoint (var 2))
 

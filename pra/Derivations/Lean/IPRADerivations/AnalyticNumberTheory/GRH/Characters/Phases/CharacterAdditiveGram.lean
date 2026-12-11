@@ -84,7 +84,7 @@ private theorem difference_mod (h a b k : PTm n) (hh : Γ ⊢[PRAAx] le one h)
   unfold frequency
   ipra_lc natEq qa.andE₁ - natEq qb.andE₁ - 𝔞 k * natEq bSplit + natEq remSplit
 
-private theorem gram_row (p h a b k s : PTm n) (hh : Γ ⊢[PRAAx] le one h)
+theorem gram_row (p h a b k s : PTm n) (hh : Γ ⊢[PRAAx] le one h)
     (hb : Γ ⊢[PRAAx] lt b h) (hp : Γ ⊢[PRAAx] le (phasePrecisionFloor s) p) :
     Γ ⊢[PRAAx] distanceBounded (inst2 body k (data p h a b))
       (inst2 CharacterAdditiveCycleCancellation.body k (CharacterAdditiveCycleCancellation.data p h (frequency h a b)))
