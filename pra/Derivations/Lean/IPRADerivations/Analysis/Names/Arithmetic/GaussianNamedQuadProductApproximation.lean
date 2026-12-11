@@ -29,6 +29,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 private def nextCost (f g : PR 2) (x y C : PTm n) : PTm n :=
   (multiplyModulus f g x y+one)+U g y*C
+ipra_subst nextCost
 
 private theorem next_error (f g : PR 2) (x y p a C : PTm n)
     (hf : Γ ⊢[PRAAx] pointCN f x) (hg : Γ ⊢[PRAAx] pointCN g y)
@@ -55,6 +56,7 @@ def cost (f₁ f₂ f₃ f₄ : PR 2) (x₁ x₂ x₃ x₄ : PTm n) : PTm n :=
   let f₁₂₃ := multiplyF f₁₂ f₃
   let x₁₂₃ := multiplyData f₁₂ f₃ x₁₂ x₃
   nextCost f₁₂₃ f₄ x₁₂₃ x₄ (nextCost f₁₂ f₃ x₁₂ x₃ (multiplyModulus f₁ f₂ x₁ x₂+one))
+ipra_subst cost [subst_nextCost]
 
 /-- Compare the named observation to exact left-associated multiplication of the same-clock observations. -/
 theorem sample_error (f₁ f₂ f₃ f₄ : PR 2) (x₁ x₂ x₃ x₄ p : PTm n)
