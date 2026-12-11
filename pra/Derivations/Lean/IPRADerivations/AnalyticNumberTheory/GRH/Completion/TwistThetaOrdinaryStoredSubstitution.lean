@@ -16,7 +16,7 @@ open TwistThetaOrdinaryStoredMellinBounds (storedPlainPrefix)
 
 variable {n m : ℕ}
 
-private def substSchedule (σ : Fin n → PTm m) (J : Schedule n) : Schedule m :=
+def substSchedule (σ : Fin n → PTm m) (J : Schedule n) : Schedule m :=
   ⟨Syn.subst σ J.accuracyDenominator, Syn.subst σ J.gammaPrecision, Syn.subst σ J.columns,
     Syn.subst σ J.lowerTimeDenominator, Syn.subst σ J.upperTime, Syn.subst σ J.frozenPiClock,
     Syn.subst σ J.eulerPanels, Syn.subst σ J.meshDemand, Syn.subst σ J.detectorRefinement,
@@ -84,7 +84,7 @@ private theorem subst_row_floor (σ : Fin n → PTm m) (t z h E T k C : PTm n) :
     TwistThetaLeftMellinFineCells.thetaRadius, one] at chart ⊢
   rw [chart]
 
-private theorem subst_uniform (σ : Fin n → PTm m) (t z h C : PTm n) :
+theorem subst_uniform (σ : Fin n → PTm m) (t z h C : PTm n) :
     substSchedule σ (uniformSchedule t z h C) =
       uniformSchedule (Syn.subst σ t) (Syn.subst σ z) (Syn.subst σ h) (Syn.subst σ C) := by
   unfold uniformSchedule
