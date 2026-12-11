@@ -1,4 +1,5 @@
 import IPRADerivations.Analysis.Geometry.DiskNames.GaussianExactDiskShrinking
+import IPRADerivations.Analysis.Integration.RiemannSums.GaussianRationalRiemannRefinement
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.RetainedCharacterDyadicRadius
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaOrdinaryAmplitudes
 
@@ -13,12 +14,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaCharacterAmplitudes
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianExactDiskShrinking (shrink shrink_bound shrink_distance)
+open GaussianExactDiskShrinking (shrink shrink_bound shrink_distance subst_shrink)
 open GaussianRationalHorner (qmul subst_qmul)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianRationalReciprocal (bound_congr bounded_product_one_left)
 open GaussianRationalRoundedPower (multiply_distance_bound)
+open GaussianRationalRiemannRefinement (termsDistance)
 open ChangedLevelCharacterSamples (sample subst_sample)
 open GeneratedExponentTables (count subst_count)
 open RetainedCharacterDyadicRadius (phaseClock sample_bound)
@@ -38,33 +40,61 @@ ipra_subst characterData
 
 /-- As in the original theta coefficient program, index `i` represents
 the positive integer `i+1`. -/
-def characterBody : PTm 2 :=
+def rawCharacterBody : PTm 2 :=
   let a := fstT (var 1)
   let b := sndT (var 1)
-  characterValue (fstT a) (sndT a) (fstT b) (sndT b) (succ (var 0))
+  sample (fstT a) (sndT a) (fstT b) (succ (var 0))
+
+def characterBody : PTm 2 := shrink rawCharacterBody one one one (succ (sndT (sndT (var 1))))
 
 def mobiusCharacterBody : PTm 2 := qmul mobiusBody characterBody
+
+def rawMobiusCharacterBody : PTm 2 := qmul mobiusBody rawCharacterBody
+
+theorem raw_character_at (q ordinal c s i : PTm n) :
+    Γ ⊢[PRAAx] inst2 rawCharacterBody i (characterData q ordinal c s) ≐ sample q ordinal c (succ i) := by
+  simp only [rawCharacterBody, characterData, inst2, subst_sample, subst_fstT, subst_sndT,
+    PTm.subst_succ, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
+  have a := fst_pair (Γ := Γ) (pairT q ordinal) (pairT c s)
+  have b := snd_pair (Γ := Γ) (pairT q ordinal) (pairT c s)
+  ipra_congr (sample (var 0) (var 1) (var 2) (var 3) : PTm 4)
+    with [(congrFst a).eqTrans (fst_pair q ordinal), (congrSnd a).eqTrans (snd_pair q ordinal),
+      (congrFst b).eqTrans (fst_pair c s), .eqRefl _] using [subst_sample]
 
 theorem character_at (q ordinal c s i : PTm n) :
     Γ ⊢[PRAAx] inst2 characterBody i (characterData q ordinal c s) ≐
       characterValue q ordinal c s (succ i) := by
-  simp only [characterBody, characterData, inst2, subst_characterValue, subst_fstT, subst_sndT,
-    PTm.subst_succ, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  have a := fst_pair (Γ := Γ) (pairT q ordinal) (pairT c s)
-  have b := snd_pair (Γ := Γ) (pairT q ordinal) (pairT c s)
-  ipra_congr (characterValue (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-    with [(congrFst a).eqTrans (fst_pair q ordinal), (congrSnd a).eqTrans (snd_pair q ordinal),
-      (congrFst b).eqTrans (fst_pair c s), (congrSnd b).eqTrans (snd_pair c s), .eqRefl _]
-    using [subst_characterValue]
+  unfold characterBody characterValue
+  change _ ⊢[PRAAx] Syn.subst ![i, characterData q ordinal c s]
+    (shrink rawCharacterBody one one one (succ (sndT (sndT (var 1))))) ≐ _
+  simp only [subst_shrink, subst_sndT, PTm.subst_succ, PTm.subst_zero, one,
+    Syn.subst_var, Matrix.cons_val_one]
+  change _ ⊢[PRAAx]
+    shrink (inst2 rawCharacterBody i (characterData q ordinal c s)) one one one
+      (succ (sndT (sndT (characterData q ordinal c s)))) ≐ _
+  have hs : Γ ⊢[PRAAx] sndT (sndT (characterData q ordinal c s)) ≐ s :=
+    (congrSnd (snd_pair (pairT q ordinal) (pairT c s))).eqTrans (snd_pair c s)
+  ipra_congr (shrink (var 0) one one one (succ (var 1)) : PTm 2)
+    with [raw_character_at q ordinal c s i, hs] using [subst_shrink]
+
+private theorem mobius_mul_at (f : PTm 2) (i x : PTm n) :
+    inst2 (qmul mobiusBody f) i x = qmul (mobiusValue (succ i)) (inst2 f i x) := by
+  change Syn.subst ![i, x] (qmul mobiusBody f) = _
+  rw [subst_qmul]
+  change qmul (inst2 mobiusBody i x) (inst2 f i x) = _
+  rw [mobius_at]
 
 theorem mobius_character_at (q ordinal c s i : PTm n) :
     Γ ⊢[PRAAx] inst2 mobiusCharacterBody i (characterData q ordinal c s) ≐
       qmul (mobiusValue (succ i)) (characterValue q ordinal c s (succ i)) := by
-  change _ ⊢[PRAAx] Syn.subst ![i, characterData q ordinal c s] (qmul mobiusBody characterBody) ≐ _
-  rw [subst_qmul]
-  change _ ⊢[PRAAx] qmul (inst2 mobiusBody i _) (inst2 characterBody i _) ≐ _
-  rw [mobius_at]
+  rw [mobiusCharacterBody, mobius_mul_at]
   exact GaussianRationalSyntheticDivision.qmul_congr (.eqRefl _) (character_at q ordinal c s i)
+
+theorem raw_mobius_character_at (q ordinal c s i : PTm n) :
+    Γ ⊢[PRAAx] inst2 rawMobiusCharacterBody i (characterData q ordinal c s) ≐
+      qmul (mobiusValue (succ i)) (sample q ordinal c (succ i)) := by
+  rw [rawMobiusCharacterBody, mobius_mul_at]
+  exact GaussianRationalSyntheticDivision.qmul_congr (.eqRefl _) (raw_character_at q ordinal c s i)
 
 private theorem sample_envelope (q ordinal c s d : PTm n)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ho : Γ ⊢[PRAAx] lt ordinal (count q))
@@ -122,8 +152,32 @@ theorem mobius_character_unit_amplitudes (q ordinal c s N : PTm n)
     (bounded_product_one_left (le_refl one) (mobius_bounded _)
       (character_bounded _ _ _ _ _ hq ho hc))
 
+/-- The entrywise distance certificate used by finite theta sums. -/
+theorem character_terms_distance (q ordinal c s N : PTm n)
+    (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ho : Γ ⊢[PRAAx] lt ordinal (count q))
+    (hc : Γ ⊢[PRAAx] le (phaseClock (succ s)) c) :
+    let data := characterData q ordinal c s
+    Γ ⊢[PRAAx] termsDistance characterBody rawCharacterBody N data data one (unit s) := by
+  dsimp only [termsDistance]
+  ipra_enter [_hi] with [hq, ho, hc] using [subst_characterData, subst_count,
+    RetainedCharacterDyadicRadius.phaseClock, CharacterRootPhaseCutoffs.subst_phasePrecisionFloor]
+  exact distance_congr (character_at _ _ _ _ _).eqSymm (raw_character_at _ _ _ _ _).eqSymm
+    (.eqRefl _) (.eqRefl _) (character_distance _ _ _ _ _ hq ho hc)
+
+theorem mobius_character_terms_distance (q ordinal c s N : PTm n)
+    (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ho : Γ ⊢[PRAAx] lt ordinal (count q))
+    (hc : Γ ⊢[PRAAx] le (phaseClock (succ s)) c) :
+    let data := characterData q ordinal c s
+    Γ ⊢[PRAAx] termsDistance mobiusCharacterBody rawMobiusCharacterBody N data data one (unit s) := by
+  dsimp only [termsDistance]
+  ipra_enter [_hi] with [hq, ho, hc] using [subst_characterData, subst_count,
+    RetainedCharacterDyadicRadius.phaseClock, CharacterRootPhaseCutoffs.subst_phasePrecisionFloor]
+  exact distance_congr (mobius_character_at _ _ _ _ _).eqSymm (raw_mobius_character_at _ _ _ _ _).eqSymm
+    (.eqRefl _) (.eqRefl _) (mobius_character_distance _ _ _ _ _ hq ho hc)
+
 #print axioms character_unit_amplitudes
 #print axioms mobius_character_unit_amplitudes
 #print axioms mobius_character_distance
+#print axioms mobius_character_terms_distance
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaCharacterAmplitudes

@@ -73,11 +73,17 @@ private theorem signed_norm (p q : PTm n) :
   rw [native, normSq_code, zabs_sq]
   simp [ZT.toZ_ofNat, pow_two]
 
+/-- An absolute bound on the signed numerator bounds the original
+Gaussian rational point at unit denominator. -/
+theorem signed_point_bounded (p q M : PTm n) (h : Γ ⊢[PRAAx] le (zabs (⟨p, q⟩ : ZT n)) M) :
+    Γ ⊢[PRAAx] bounded (signedPoint p q) M one :=
+  bounded_of_same_denominator (le_refl one) (signed_represents p q)
+    (le_congr (signed_norm p q).eqSymm (.eqRefl _) (Common.mul_le_mul h h))
+
 theorem mobius_bounded (d : PTm n) : Γ ⊢[PRAAx] bounded (mobiusValue d) one one := by
   have h := le_trans (ad_le_add (Γ := Γ) (muP (succ d) d) (muN (succ d) d))
     (mu_parts_le_one (succ d) d)
-  exact bounded_of_same_denominator (le_refl one) (mobius_represents d)
-    (le_congr (signed_norm _ _).eqSymm (.eqRefl _) (Common.mul_le_mul h h))
+  exact signed_point_bounded _ _ _ h
 
 theorem plain_unit_amplitudes (N x : PTm n) :
     Γ ⊢[PRAAx] unitAmplitudes plainBody N x := by
