@@ -34,7 +34,9 @@ open TwistThetaWeightedNormVariation (weightedNorm)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem upper_from_axis_distance (x y C D : PTm n)
+/-- A finite distance on two embedded scalars yields an upper scalar
+order with its full rational error allowance. -/
+theorem upper_from_axis_distance (x y C D : PTm n)
     (hD : Γ ⊢[PRAAx] le one D) (near : Γ ⊢[PRAAx] distanceBounded (embed x) (embed y) C D) :
     Γ ⊢[PRAAx] rationalLE x (add y (fraction C D)) := by
   let X := denominatorOf x
@@ -89,6 +91,7 @@ theorem original_cell_squared_bound (v p z B a b A D : PTm n)
   exact upper_from_axis_distance _ _ _ _ (positive_product _ _ hDD hP)
     (distance_congr readActual readWeight (mul_comm (A*A) two) (.eqRefl _) nearProduct)
 
+#print axioms upper_from_axis_distance
 #print axioms original_cell_squared_bound
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaLeftMellinCellNorm
