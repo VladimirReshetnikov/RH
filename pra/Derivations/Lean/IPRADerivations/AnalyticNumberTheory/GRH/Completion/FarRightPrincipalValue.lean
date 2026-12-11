@@ -68,7 +68,7 @@ open PrimeWindowTowerPrincipalValue (corrected_against_raw_product_at vertex_val
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem guards (J b H a j : PTm n) (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢[PRAAx] le b a)
+theorem guards (J b H a j : PTm n) (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢[PRAAx] le b a)
     (h4 : Γ ⊢[PRAAx] le a (num 4*b)) (hj : Γ ⊢[PRAAx] le j (two*(b*H)))
     (hH : Γ ⊢[PRAAx] le H (J+num 8)) :
     Γ ⊢[PRAAx] bounded (ComplexPhase.coefficient j (b*H) b) (anchor J) one ⋏

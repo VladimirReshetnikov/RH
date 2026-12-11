@@ -50,7 +50,7 @@ open RetainedVaryingEulerCutoff (cutoffClocks)
 open RetainedVaryingEulerLogTail (rate mass)
 open PrimeWindowTowerPrincipalColumn (principalModel)
 open PrimeWindowTowerPrincipalSlope (forwardVertex forward_increment_at)
-open PrimeWindowTowerPrincipalValue (tailCost witnessLength)
+open PrimeWindowTowerPrincipalValue (tailCost)
 open RHContourPrincipalStage (stage value)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -67,19 +67,13 @@ theorem column (q J L steps K p b a j t D B s m r : PTm n)
     (hXB : Γ ⊢[PRAAx] le (cutoff one t) (unit B)) (hBD : Γ ⊢[PRAAx] le B D)
     (hms : Γ ⊢[PRAAx] le m s)
     (hk : Γ ⊢[PRAAx] le (stage q J s) (succ (reportSplitStage q J L)))
-    (hshell : Γ ⊢[PRAAx] le (tailCost (num 3+one+one+one) one*unit (succ s)) (unit t))
-    (hN₀ : Γ ⊢[PRAAx] le (cutoff one t)
-      (length q J (witnessLength (succ s) q J a j (b*one)) steps))
-    (hN₁ : Γ ⊢[PRAAx] le (cutoff one t)
-      (length q J (witnessLength (succ s) q J (a*D+b) (j*D) ((b*D)*one)) steps))
-    (hp₀ : Γ ⊢[PRAAx] le
-      (phaseFloor q J (witnessLength (succ s) q J a j (b*one)) steps a b j (b*one) b) p)
+    (hshell : Γ ⊢[PRAAx] le (tailCost (num 3+one+one+one) one*unit s) (unit t))
+    (hN : Γ ⊢[PRAAx] le (cutoff one t) (length q J L steps))
+    (hp₀ : Γ ⊢[PRAAx] le (phaseFloor q J L steps a b j (b*one) b) p)
     (hp₁ : Γ ⊢[PRAAx] le
-      (phaseFloor q J (witnessLength (succ s) q J (a*D+b) (j*D) ((b*D)*one)) steps (a*D+b) (b*D)
-        (j*D) ((b*D)*one) (b*D)) p)
-    (hK₀ : Γ ⊢[PRAAx] le (weightFloor q J (witnessLength (succ s) q J a j (b*one)) p b) K)
-    (hK₁ : Γ ⊢[PRAAx] le
-      (weightFloor q J (witnessLength (succ s) q J (a*D+b) (j*D) ((b*D)*one)) p (b*D)) K)
+      (phaseFloor q J L steps (a*D+b) (b*D) (j*D) ((b*D)*one) (b*D)) p)
+    (hK₀ : Γ ⊢[PRAAx] le (weightFloor q J L p b) K)
+    (hK₁ : Γ ⊢[PRAAx] le (weightFloor q J L p (b*D)) K)
     (hKstep : Γ ⊢[PRAAx] le (PrimeRemainderRealWeightStep.weightFloor p b D) K)
     (payValue : Γ ⊢[PRAAx] le ((D*(num 4+num 4))*unit m) (two*unit s))
     (payDelta : Γ ⊢[PRAAx] le
@@ -116,11 +110,11 @@ theorem column (q J L steps K p b a j t D B s m r : PTm n)
         (qadd_commutative _ _))).eqSymm (.eqRefl _) (.eqRefl _)
     (bounded_sum_one hx (bounded_radius_mono_den (le_refl one) hD (radius_bounded one D hD)))
   have hgap : Γ ⊢[PRAAx] le (succ one*b) (a*one) := by ipra_le! with [hleft]
-  have chart₀ := value s q J k steps K p b a j t (C+one) hq hb hba a4 hj hP
-    (strip_gap a b hleft) hx' hk hshell hN₀ hp₀ hK₀
-  have chart₁ := value s q J k steps K p (b*D) (a*D+b) (j*D) t (C+one) hq
+  have chart₀ := value s q J L steps K p b a j t (C+one) hq hb hba a4 hj hP
+    (strip_gap a b hleft) hx' hL hk hshell hN hp₀ hK₀
+  have chart₁ := value s q J L steps K p (b*D) (a*D+b) (j*D) t (C+one) hq
     (positive_product _ _ hb hD) (by ipra_le! with [hba]) (forward_chart_guard a b D h3 hD)
-    (by ipra_le! with [hj]) hP (strip_gap _ _ (by ipra_le! with [hleft])) hC₁ hk hshell hN₁ hp₁ hK₁
+    (by ipra_le! with [hj]) hP (strip_gap _ _ (by ipra_le! with [hleft])) hC₁ hL hk hshell hN hp₁ hK₁
   have der := derivative_against_raw_slope_cap q J k K p b one a j D B X s m C
     hq hb hba h3 hj hH hD hP hXB hBD hKstep hx chart₀ chart₁ payValue payDelta logPay meshPay
   have hu := unit_positive (Γ := Γ) m

@@ -1,117 +1,84 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.FarRightPrincipalColumn
 
-/-! Replace the denominator-dependent report stage for the principal
-Euler product by a fixed observation on the entire rectangle. A temporary
-later report may still depend on the vertex. -/
+/-! Use the prescribed column at the actual report length. The fixed
+observation floor grows linearly in the requested precision and does
+not depend on the denominator of the query. -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1000000
+set_option maxHeartbeats 850000
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RHContourPrincipalStage
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open FarRightPrincipalValue (report_against_raw_product_strip)
-open GaussianCoefficientNameBounds (bounded_radius_mono unit unit_positive)
-open GaussianDominantPairAlgebra (radius_bounded)
+open CountedDiskPrincipalSplitChart (reportSplitStage source_value)
+open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDyadicRowTail (cutoff)
+open GaussianExponentialReference (unit_monotone)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric
   distance_triangle_same)
-open GaussianRationalHorner (evaluate qmul ofGaussian_canonical)
+open GaussianRationalHorner (evaluate qmul)
 open GaussianRationalMetric (bounded distanceBounded qsub)
-open GaussianRationalPowerDifference (bounded_sum_one)
-open GaussianRationalReciprocal (bound_congr bounded_negative)
+open GaussianRationalReciprocal (bound_congr)
+open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
 open GaussianRationalTranslation (evaluate_congr)
-open PrimeRemainderPrincipalLogDerivative (reportStage report_stage_late)
-open PrimeWindowTowerPrincipalValue (tailCost witnessLength)
-open PrincipalPrescribedCofinalComparison (length phaseFloor weightFloor)
-open PrincipalRightUniformDerivative (innerNumerator)
-open PrincipalTaylorActiveRadius (centered_vertex_three_eighths_gap three_le_eight_anchor)
+open GaussianRootSchedule (binaryLength binary_length_correct)
+open PrimeRemainderChartCenter (pole_point_eq_vertex)
+open PrimeWindowTowerPrincipalValue (corrected_against_raw_product_at tailCost)
+open PrincipalPrescribedCofinalComparison (against_prescribed cost length phaseFloor weightFloor)
 open PrincipalTaylorCommonRowError (rawHead)
-open PrincipalTaylorScheduledTable (scheduled_table_at)
+open PrincipalTaylorPrescribedBudget (prescribedStage)
 open PrincipalTaylorSplit (source)
-open PrincipalTaylorStageAgreement (later_observation observationStage queryStage)
 open QuadraticRightBoxGrid (centeredVertex)
-open QuarticTaylorCoefficientProgram (anchor)
 open RawCharacterDyadicRate (gap)
-open RawCharacterWeightedPhaseAgreement (ordinate coordinate)
 open RetainedLocalEvaluatorAgreement (centeredQuery)
-open RetainedWideVertexAgreement (query_eq_vertex vertex_ordinate_bound)
+open RetainedWideVertexAgreement (query_eq_vertex)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def stage (q J s : PTm n) : PTm n := observationStage q J (succ s) one (num 5)
+def stage (q J s : PTm n) : PTm n := s+binaryLength (cost q J)
 
-private theorem report_radius (J z : PTm n) (hz : Γ ⊢[PRAAx] bounded z (innerNumerator J) (num 8)) :
-    Γ ⊢[PRAAx] bounded z (RetainedTaylorDegreeBudget.innerNumerator J) (num 128) := by
-  have ei := natEq (eq_add_of_le (three_le_eight_anchor (Γ := Γ) J))
-  have ep : Γ ⊢[PRAAx] num 128*anchor J ≐ two+RetainedTaylorDegreeBudget.innerNumerator J :=
-    (congrMul (pw_numeral 2 7).eqSymm (.eqRefl _)).eqTrans
-      ((RetainedTaylorDegreeBudget.radius_numerators J).andE₂.andE₂.eqTrans
-        (by dsimp only [RetainedTaylorDegreeBudget.outerNumerator]; ipra_ring))
-  have ep' := natEq ep
-  exact bounded_radius_mono _ _ _ _ _ (Common.one_le_succ (num 7)) (Common.one_le_succ (num 127))
-    (by dsimp only [innerNumerator]; ipra_le 368 with 128 * ei - 8 * ep') hz
-
-theorem compare (q J s a b j k l : PTm n) (hq : Γ ⊢[PRAAx] le one q)
-    (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢[PRAAx] le b a)
-    (h4 : Γ ⊢[PRAAx] le a (num 4*b)) (hj : Γ ⊢[PRAAx] le j (two*(b*one)))
-    (hk : Γ ⊢[PRAAx] le (stage q J s) k) (hl : Γ ⊢[PRAAx] le (stage q J s) l) :
-    let z := centeredVertex J b one a j
-    Γ ⊢[PRAAx] distanceBounded (evaluate (source q J k) z) (evaluate (source q J l) z)
-      two (unit (succ s)) := by
-  intro z
-  have phase := vertex_ordinate_bound b one j hb hj
-  have coord : Γ ⊢[PRAAx] bounded (coordinate a b j (b*one) b) (num 5) one :=
-    bound_congr (.eqRefl _) (by ipra_ring) (.eqRefl _)
-      (bounded_sum_one
-        (bounded_radius_mono _ _ _ (num 4) one hb (le_refl _)
-          (by ipra_le! with [h4]) (radius_bounded a b hb))
-        (bound_congr (GaussianDeterminantSignTransport.negative_involution (ordinate j (b*one) b)
-          (ofGaussian_canonical _ b hb)) (.eqRefl _) (.eqRefl _)
-          (bounded_negative _ _ _ (le_refl one) phase)))
-  have xy := query_eq_vertex J b one a j hb
-  have hbox := bound_congr xy.eqSymm (.eqRefl _) (.eqRefl _) (report_radius J z
-    (centered_vertex_three_eighths_gap J b one a j hb (by ipra_le! with [ha]) h4
-      (by ipra_le! with [hj]) (by ipra_le!)))
-  have ab : Γ ⊢[PRAAx] le b (num 32*a) := by ipra_le! with [ha]
-  have hU := unit_positive (Γ := Γ) (succ s)
-  have model (r : PTm n) := evaluate_congr (scheduled_table_at (Γ := Γ) q J r) xy
-  have atStage := later_observation (Γ := Γ) q J (succ s) one (num 5) a b j (b*one) b
-  exact distance_congr (model k) (model l) (by ipra_ring) (.eqRefl _)
-    (distance_triangle_same _ _ _ _ _ _ hU
-      (atStage k hq hb hb ab phase coord hbox hk)
-      (distance_symmetric _ _ _ _ hU (atStage l hq hb hb ab phase coord hbox hl)))
-
-theorem value (s q J k steps K p b a j t C : PTm n)
+theorem value (s q J L steps K p b a j t C : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢[PRAAx] le b a)
     (h4 : Γ ⊢[PRAAx] le a (num 4*b)) (hj : Γ ⊢[PRAAx] le j (two*(b*one)))
     (hP : Γ ⊢[PRAAx] le (num 7) p) (hg : Γ ⊢[PRAAx] gap one a b)
     (hC : Γ ⊢[PRAAx] bounded
       (qsub (centeredVertex J b one a j) (centeredVertex J one zero one zero)) C one)
-    (hk : Γ ⊢[PRAAx] le (stage q J s) k)
-    (hshell : Γ ⊢[PRAAx] le (tailCost C one*unit (succ s)) (unit t))
-    (hN : Γ ⊢[PRAAx] le (cutoff one t)
-      (length q J (witnessLength (succ s) q J a j (b*one)) steps))
-    (hp : Γ ⊢[PRAAx] le
-      (phaseFloor q J (witnessLength (succ s) q J a j (b*one)) steps a b j (b*one) b) p)
-    (hK : Γ ⊢[PRAAx] le (weightFloor q J (witnessLength (succ s) q J a j (b*one)) p b) K) :
+    (hL : Γ ⊢[PRAAx] le (num 8) L)
+    (hk : Γ ⊢[PRAAx] le (stage q J s) (succ (reportSplitStage q J L)))
+    (hshell : Γ ⊢[PRAAx] le (tailCost C one*unit s) (unit t))
+    (hN : Γ ⊢[PRAAx] le (cutoff one t) (length q J L steps))
+    (hp : Γ ⊢[PRAAx] le (phaseFloor q J L steps a b j (b*one) b) p)
+    (hK : Γ ⊢[PRAAx] le (weightFloor q J L p b) K) :
     let z := centeredVertex J b one a j
-    Γ ⊢[PRAAx] distanceBounded (evaluate (source q J k) z)
+    Γ ⊢[PRAAx] distanceBounded (evaluate (source q J (succ (reportSplitStage q J L))) z)
       (qmul (qsub z (centeredVertex J one zero one zero))
         (rawHead (cutoff one t) q K p a b j (b*one) b)) (num 4) (unit s) := by
   intro z
-  let u := stage q J s + queryStage q J (succ s) a j (b*one)
-  have old := report_against_raw_product_strip (succ s) q J u steps K p b one a j one t C
-    hq hb ha h4 hj (by ipra_le!) hP (le_refl _) hg hC (le_add_left _ _) hshell hN hp hK
-  have move := compare q J s a b j k (reportStage q J u) hq hb ha h4 hj hk
-    (le_trans (le_add_right _ _) (report_stage_late q J u hq))
-  have hu := unit_positive (Γ := Γ) (succ s)
-  exact distance_radius_mono _ _ (two+num 4) (unit (succ s)) (num 4) (unit s) hu (unit_positive s)
-    (by dsimp only [unit]; ipra_rw [pw_succ two s]; ipra_le!)
-    (distance_triangle_same _ _ _ _ _ _ hu move old)
+  let x := centeredQuery J a b j (b*one) b
+  let k := prescribedStage q J L
+  have hu := unit_positive (Γ := Γ) s
+  have hk' : Γ ⊢[PRAAx] le one k := le_trans Common.one_le_two (le_add_right two _)
+  have paid : Γ ⊢[PRAAx] le (cost q J*unit s) (unit k) :=
+    le_trans (le_congr (mul_comm _ _) (pw_add two s (binaryLength (cost q J))).eqSymm
+      (mul_le_mul_left (unit s) (binary_length_correct (cost q J)).andE₁))
+      (unit_monotone (le_congr (.eqRefl _) (Common.pos_of_one_le hk').eqSymm hk))
+  ipra_rcases FarRightPrincipalValue.guards J b one a j hb ha h4 hj (by ipra_le!) as
+    ⟨phase,coord,box⟩
+  have sample := against_prescribed q J L steps K p a b j (b*one) b hq hL hb hb ha
+    phase coord box hp hK
+  have eq := query_eq_vertex J b one a j hb
+  have read := (source_value (Γ := Γ) q J L x).eqSymm.eqTrans (evaluate_congr (.eqRefl _) eq)
+  have shift := qsub_congr eq (pole_point_eq_vertex J)
+  have raw := corrected_against_raw_product_at q J K p b one a j one _ t C hq hb hP (le_refl _)
+    hg hN (bound_congr shift.eqSymm (.eqRefl _) (.eqRefl _) hC)
+  exact distance_congr read (qmul_congr shift (.eqRefl _)) (by ipra_ring) (.eqRefl _)
+    (distance_triangle_same _ _ _ _ _ _ hu
+      (distance_symmetric _ _ _ _ hu (distance_radius_mono _ _ (cost q J) (unit k) two (unit s)
+        (unit_positive k) hu (by ipra_le! with [paid]) sample))
+      (distance_radius_mono _ _ (tailCost C one) (unit t) two (unit s) (unit_positive t) hu
+        (by ipra_le! with [hshell]) raw))
 
-#print axioms compare
 #print axioms value
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RHContourPrincipalStage
