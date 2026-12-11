@@ -41,6 +41,22 @@ private theorem weighted_represents (z U V : PTm n) (hV : Γ ⊢[PRAAx] le one V
   apply ZT.derive
   simp only [ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_mul, map_mul]
 
+/-- Rescale an upper bound for `sqrt(U/V) * ‖z‖` to an upper bound
+for `sqrt(V/U) * ‖z‖`. The bound remains a square of a rational. -/
+theorem reciprocal_weighted_cap (z U V S H : PTm n)
+    (hU : Γ ⊢[PRAAx] le one U) (hV : Γ ⊢[PRAAx] le one V) (hH : Γ ⊢[PRAAx] le one H)
+    (cap : Γ ⊢[PRAAx] rationalLE (weightedNorm z U V) (fraction (S*S) (H*H))) :
+    Γ ⊢[PRAAx] rationalLE (weightedNorm z V U) (fraction ((S*V)*(S*V)) ((H*U)*(H*U))) := by
+  have hE := raw_den_positive (Γ := Γ) z
+  have hOld : Γ ⊢[PRAAx] le one (H*H) := by ipra_pos with [hH]
+  have hNew : Γ ⊢[PRAAx] le one ((H*U)*(H*U)) := by ipra_pos with [hH, hU]
+  have hDen : Γ ⊢[PRAAx] le one (U*(rawDen z*rawDen z)) := by ipra_pos with [hU, hE]
+  have cleared := comparison_to_cleared _ _ _ _ _ _ (weighted_represents z U V hV)
+    (fraction_represents _ _ hOld) cap
+  apply comparison_of_cleared _ _ _ _ _ _ hDen hNew (weighted_represents z V U hU)
+    (fraction_represents _ _ hNew)
+  exact le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right (V*U) cleared)
+
 /-- If `U/V ≤ J²`, a perturbation of radius `C/D` adds at most
 `J*C/D` to any upper bound for the weighted norm. The statement uses
 squared norm comparisons on both sides. -/
@@ -117,6 +133,7 @@ theorem scalar_le_of_square_bound (r A B : PTm n) (hB : Γ ⊢[PRAAx] le one B)
   apply order_of_representations _ _ z (ZT.ofNat A) D B rep (fraction_represents A B hB) hD hB
   ipra_zle! with [signed, rooted] using [M]
 
+#print axioms reciprocal_weighted_cap
 #print axioms weighted_norm_upper
 #print axioms scalar_le_of_square_bound
 
