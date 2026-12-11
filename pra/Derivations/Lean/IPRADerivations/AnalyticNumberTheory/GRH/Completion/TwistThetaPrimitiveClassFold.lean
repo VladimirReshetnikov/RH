@@ -41,7 +41,7 @@ def kernelBody : PTm 2 :=
 def kernelSum (P a K U V j p z : PTm n) : PTm n :=
   sum kernelBody K (pairT P (pairT a (originalData U V j p zero z)))
 
-private theorem kernel_at (P a b U V j p z : PTm n) :
+theorem kernel_at (P a b U V j p z : PTm n) :
     Γ ⊢[PRAAx] inst2 kernelBody b (pairT P (pairT a (originalData U V j p zero z))) ≐
       gaussianWeight ((P*b+succ a)*U) V j z p := by
   let x := pairT P (pairT a (originalData U V j p zero z))

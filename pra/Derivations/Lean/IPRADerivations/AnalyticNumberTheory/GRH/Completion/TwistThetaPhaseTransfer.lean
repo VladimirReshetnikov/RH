@@ -37,7 +37,7 @@ open TwistThetaRetainedPrimitiveData (data thetaParity theta_parity_le_one)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem gaussian_inverse_square (i U V j p z : PTm n)
+theorem gaussian_inverse_square (i U V j p z : PTm n)
     (hU : Γ ⊢[PRAAx] le one U) (hV : Γ ⊢[PRAAx] le one V) (hj : Γ ⊢[PRAAx] le j one) :
     Γ ⊢[PRAAx] bounded (sample (succ i*U) V j z p) (V*V) (U*U*(succ i*succ i)) := by
   let f : PTm 2 := qone
