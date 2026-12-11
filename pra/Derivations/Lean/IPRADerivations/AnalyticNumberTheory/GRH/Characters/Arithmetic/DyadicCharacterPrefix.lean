@@ -44,6 +44,19 @@ theorem prefix_reduce (f g : PTm 2) (N q x : PTm n)
     (quo N q*ap2 (sumF f) q x)
   ipra_transport cancel with [add_comm _ _, add_comm _ _]
 
+/-- Congruent starts give equal windows of every length. -/
+theorem window_congr_residue (f : PTm 2) (s t L m x : PTm n)
+    (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (same : Γ ⊢[PRAAx] rem s m ≐ rem t m) :
+    Γ ⊢[PRAAx] window (perB f) s L (pairT m x) ≐ window (perB f) t L (pairT m x) := by
+  refine sum_congr_bounded _ _ _ _ L ?_
+  ipra_enter [_hi] with [hm, same] using [subst_pairT, subst_ap2]
+  let i : PTm (n+1) := var 0
+  let M := Syn.shift m
+  let X := Syn.shift x
+  have residue := rem_add_congr hm same (.eqRefl (rem i M))
+  exact (offPer_at f i (Syn.shift s) M X).eqTrans
+    ((congrInst2 f residue (.eqRefl X)).eqTrans (offPer_at f i (Syn.shift t) M X).eqSymm)
+
 /-- Adding a multiple of the period to the start leaves every window unchanged. -/
 theorem window_shift_period (f : PTm 2) (s N q x k : PTm n)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) :
@@ -60,7 +73,8 @@ theorem window_shift_period (f : PTm 2) (s N q x k : PTm n)
   exact (offPer_at f i (S+Q*K) Q X).eqTrans
     ((congrInst2 f indices (.eqRefl X)).eqTrans (offPer_at f i S Q X).eqSymm)
 
-private theorem whole_period (f : PTm 2) (s q x : PTm n)
+/-- Reading one whole period gives the complete sum at any starting point. -/
+theorem whole_period (f : PTm 2) (s q x : PTm n)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) :
     Γ ⊢[PRAAx] window (perB f) s q (pairT q x) ≐ ap2 (sumF f) q x := by
   let w := pairT q x
@@ -111,5 +125,6 @@ theorem window_reduce (f g : PTm 2) (s N q x : PTm n)
 
 #print axioms prefix_reduce
 #print axioms window_reduce
+#print axioms window_congr_residue
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.DyadicCharacterPrefix
