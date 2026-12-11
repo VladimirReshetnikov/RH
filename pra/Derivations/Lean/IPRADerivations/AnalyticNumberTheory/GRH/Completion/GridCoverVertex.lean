@@ -18,6 +18,8 @@ its Gaussian numerator over `S`).
 * `signed_vertex_canonical`, `signed_vertex_represents`;
 * `signed_upper`: if `b ≐ 0`, then `signedVertex J S i p b ≐ centeredVertex J S 0 i p`;
 * `signed_lower`: if `p ≐ 0`, then `signedVertex J S i p b ≐ mirrorVertex J S i b`;
+* `signed_raw_distance`: the signed vertex represents the point with zero error even for a
+  noncanonical input code;
 * `canonical_signed`: a canonical `ρ` with `Re s ≥ 0` (`realNegative ρ ≤ realPositive J ρ`) IS
   `signedVertex J (rawDen ρ) (rootAbscissa J ρ) (imagPositive ρ) (imagNegative ρ)`
   (`HighStageRootsRegion.canonical_vertex` without the shift of the ordinate by a height `H`);
@@ -29,7 +31,7 @@ its Gaussian numerator over `S`).
                                                    inequalities between natural numbers),
 
   then the distance of the two points is at most `2/S` (the sharp bound is `√2/S`);
-* `signed_position`: if `1/2 ≤ a/S ≤ 4` and `p, b ≤ (J+12)·S`, then
+* `signed_position_of_difference`, `signed_position`: if `1/2 ≤ a/S ≤ 4` and `|p − b| ≤ (J+12)·S`, then
   `|signedVertex J S a p b| ≤ (40·anchor J − 19)/40`, the position that
   `FloorFromMarginCaps.wide_caps` asks for. (Cleared, with `R = 40·anchor J − 19`:
   `R²S² − 1600·((S·anchor J − a)² + (p − b)²)` is a sum of products of slacks; the height enters
@@ -117,6 +119,34 @@ theorem signed_lower (J S i p b : PTm n) (hS : Γ ⊢[PRAAx] le one S)
 
 /-! ### The readback of a canonical point -/
 
+private theorem raw_at_signed_numerator (J r : PTm n)
+    (order : Γ ⊢[PRAAx] le (realNegative r) (realPositive J r)) :
+    Γ ⊢[PRAAx] represents r
+      (signedNumerator J (rawDen r) (rootAbscissa J r) (imagPositive r) (imagNegative r)) (rawDen r) :=
+  represents_congr (.eqRefl _) (equal_symm (by
+      apply equal_of_values
+      · rw [signedNumerator, eval_re_code]; simp only [ZT.toZ]
+        have ex := natEq (eq_add_of_le order)
+        change Groth.ι (Q.mk Γ (realPositive J r)) =
+          Groth.ι (Q.mk Γ (realNegative r+rootAbscissa J r)) at ex
+        simp only [realPositive,realNegative,Q.mk_add,Q.mk_mul,map_add,map_mul] at ex
+        ipra_simps; linear_combination -ex
+      · dsimp only [imagPositive, imagNegative]; rw [signedNumerator, eval_im_code]))
+      (.eqRefl _) (raw_represents r)
+
+/-- The signed vertex with the raw coordinates has distance zero from
+the original point, even if its code is not in canonical form. -/
+theorem signed_raw_distance (J r : PTm n)
+    (order : Γ ⊢[PRAAx] le (realNegative r) (realPositive J r)) :
+    Γ ⊢[PRAAx] distanceBounded
+      (signedVertex J (rawDen r) (rootAbscissa J r) (imagPositive r) (imagNegative r)) r zero one := by
+  have hd := raw_den_positive (Γ := Γ) r
+  refine (bounded_difference_iff _ _ _ _ _ zero one hd (le_refl one)
+    (signed_vertex_represents _ _ _ _ _ hd) (raw_at_signed_numerator J r order)).iffMpr ?_
+  ipra_le 0 using
+    simp only [normSq_eval, re_sub, im_sub]
+    ring
+
 /-- **A canonical point with `Re s ≥ 0` is the signed vertex of its own denominator and
 coordinates.** -/
 theorem canonical_signed (J r : PTm n) (hc : Γ ⊢[PRAAx] canonical r)
@@ -128,16 +158,7 @@ theorem canonical_signed (J r : PTm n) (hc : Γ ⊢[PRAAx] canonical r)
     (signedNumerator J (rawDen r) (rootAbscissa J r) (imagPositive r) (imagNegative r)) (rawDen r)
     (signed_vertex_canonical J (rawDen r) (rootAbscissa J r) (imagPositive r) (imagNegative r) hd) hc hd
     (signed_vertex_represents J (rawDen r) (rootAbscissa J r) (imagPositive r) (imagNegative r) hd)
-    (represents_congr (.eqRefl _) (equal_symm (by
-      apply equal_of_values
-      · rw [signedNumerator, eval_re_code]; simp only [ZT.toZ]
-        have ex := natEq (eq_add_of_le order)
-        change Groth.ι (Q.mk Γ (realPositive J r)) =
-          Groth.ι (Q.mk Γ (realNegative r+rootAbscissa J r)) at ex
-        simp only [realPositive,realNegative,Q.mk_add,Q.mk_mul,map_add,map_mul] at ex
-        ipra_simps; linear_combination -ex
-      · dsimp only [imagPositive, imagNegative]; rw [signedNumerator, eval_im_code]))
-      (.eqRefl _) (raw_represents r))
+    (raw_at_signed_numerator J r order)
 
 /-! ### The distance of two signed vertices -/
 
@@ -174,9 +195,9 @@ theorem signed_norm (J S a p b : PTm n) :
 
 /-- **The position of a signed vertex with `1/2 ≤ a/S ≤ 4` and ordinate at most `J + 12` in
 modulus**: `|c| ≤ (40·anchor J − 19)/40`. -/
-theorem signed_position (J S a p b : PTm n) (hS : Γ ⊢[PRAAx] le one S)
+theorem signed_position_of_difference (J S a p b : PTm n) (hS : Γ ⊢[PRAAx] le one S)
     (half : Γ ⊢[PRAAx] le S (two*a)) (hr : Γ ⊢[PRAAx] le a (num 4*S))
-    (hp : Γ ⊢[PRAAx] le p ((J+num 12)*S)) (hb : Γ ⊢[PRAAx] le b ((J+num 12)*S)) :
+    (hp : Γ ⊢[PRAAx] le p ((J+num 12)*S+b)) (hb : Γ ⊢[PRAAx] le b ((J+num 12)*S+p)) :
     Γ ⊢[PRAAx] bounded (signedVertex J S a p b) (monus (num 40*anchor J) (num 39)+num 20)
       (num 40) := by
   refine bounded_of_cleared _ _ _ _ _ hS (by ipra_pos) (signed_vertex_represents J S a p b hS) ?_
@@ -188,9 +209,20 @@ theorem signed_position (J S a p b : PTm n) (hS : Γ ⊢[PRAAx] le one S)
     linear_combination (norm := ipra_close) -natEq (eq_add_of_le h39)
   ipra_le 𝔞 S*𝔞 S*(39359*((𝔞 J+12)*(𝔞 J+12))+sl hJ2+125)+40*𝔞 S*sl hA+
       20*sl half*((𝔞 (monus (num 40*anchor J) (num 39))+20)*𝔞 S+40*sl hA)+
-      1600*(sl hp+𝔞 b)*(sl hb+𝔞 p) using
+      1600*sl hp*sl hb using
     (rw [signed_norm, eMo, natEq (QuarticTaylorBudgets.anchor_eq_square (Γ := Γ) J)]; ipra_simps; ring)
 
+/-- The coordinatewise height bounds suffice without comparing the two signs. -/
+theorem signed_position (J S a p b : PTm n) (hS : Γ ⊢[PRAAx] le one S)
+    (half : Γ ⊢[PRAAx] le S (two*a)) (hr : Γ ⊢[PRAAx] le a (num 4*S))
+    (hp : Γ ⊢[PRAAx] le p ((J+num 12)*S)) (hb : Γ ⊢[PRAAx] le b ((J+num 12)*S)) :
+    Γ ⊢[PRAAx] bounded (signedVertex J S a p b) (monus (num 40*anchor J) (num 39)+num 20)
+      (num 40) :=
+  signed_position_of_difference J S a p b hS half hr
+    (le_trans hp (le_add_right _ _)) (le_trans hb (le_add_right _ _))
+
+#print axioms signed_raw_distance
+#print axioms signed_position_of_difference
 #print axioms signed_upper
 #print axioms signed_lower
 #print axioms canonical_signed
