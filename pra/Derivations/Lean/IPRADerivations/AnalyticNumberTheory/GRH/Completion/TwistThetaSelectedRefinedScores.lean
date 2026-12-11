@@ -17,6 +17,7 @@ open RationalAlgebra (add_associative add_commutative add_congr)
 open RationalArgmin (rationalLE rationalLE_congr reflexive transitive)
 open RationalArithmetic (add)
 open RationalConvexClockRescale (fraction_rescale)
+open RationalFiniteFubini (row)
 open RationalNonnegativePowers (fraction_congr)
 open GeneratedExponentTables (count)
 open Riemann.ZeroTest (selectAt selectAt_of_eq_zero selectAt_of_eq_succ)
@@ -24,18 +25,20 @@ open TwistChoiceCount (detectorBound primeBound)
 open TwistChoiceSelection (chosen parameters)
 open TwistThetaAmplitudes (unitAmplitudes)
 open TwistThetaCharacterAmplitudes (characterBody mobiusCharacterBody)
-open TwistThetaDetectorGrid (meshFactor mesh_factor_positive)
+open TwistThetaDetectorFubini (weightedEntries)
+open TwistThetaDetectorGrid (panelCount meshFactor mesh_factor_positive)
+open TwistThetaDetectorSamples (gridData samplePanels harmonicWeight)
 open TwistThetaDetectorPanelMass (add_fraction_same)
 open TwistThetaDetectorPanelSchedule (scheduled_detector_mesh_paid)
 open TwistThetaDetectorSchedule (timeCutoff timeRoot time_root_positive)
 open TwistThetaOrdinaryAmplitudes (plainBody mobiusBody plain_unit_amplitudes mobius_unit_amplitudes)
-open TwistThetaPanelIntegralBound (panelPrecision)
+open TwistThetaPanelIntegralBound (panelMesh panelPrecision)
 open TwistThetaPrimitiveCatalogueChoice (supply selected_primitive_entry)
-open TwistThetaPrimitiveCatalogueEntries (chart scoreAt pairedScore score_at_chart retained_entry principal_entry catalogueData scores)
+open TwistThetaPrimitiveCatalogueEntries (chart chartAtTime scoreAt pairedScore score_at_chart retained_entry principal_entry catalogueData scores)
 open TwistThetaPrimitiveCatalogueSelector (selectorData selector)
 open TwistThetaRefinedGridQuadrature (refinedGrid original_refined_grid_upper original_longer_refined_grid_upper)
 open TwistThetaRetainedPrimitiveData (data thetaParity theta_parity_le_one selected_amplitudes)
-open TwistThetaTruncationGrid (coefficientCutoff)
+open TwistThetaTruncationGrid (coefficientCutoff rootScale)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -130,11 +133,50 @@ theorem selected_principal_refinement_le (q a k h s p z pᵣ R H : PTm n)
   have literal := rationalLE_congr (principal_entry (pred d) (count q) q k h s p₀ z (.eqRefl _)) (.eqRefl _) score
   exact transitive seen (add_monotone _ _ _ _ literal (reflexive _))
 
-def pairedLongerRefinement (f g : PTm 2) (i q k h L R j p x z H : PTm n) : PTm n :=
-  let T := timeCutoff q k h
+def pairedLongerRefinementAtTime (f g : PTm 2) (i T L R j p x z H : PTm n) : PTm n :=
   let N := coefficientCutoff T
   let K := meshFactor T N
   add (refinedGrid f (N+L) i K T R j p x z H) (refinedGrid g (N+L) i K T R j p x z H)
+
+def pairedLongerRefinement (f g : PTm 2) (i q k h L R j p x z H : PTm n) : PTm n :=
+  pairedLongerRefinementAtTime f g i (timeCutoff q k h) L R j p x z H
+
+private theorem score_at_time (f : PTm 2) (i T j p x z : PTm n) :
+    let N := coefficientCutoff T
+    let K := meshFactor T N
+    Γ ⊢[PRAAx] scoreAt f i (chartAtTime T j p x z) ≐
+      row (weightedEntries (samplePanels f) harmonicWeight) i (panelCount K T)
+        (gridData N K T j p x z (rootScale T)) := by
+  intro N K
+  let P := panelCount K T
+  let d := gridData N K T j p x z (rootScale T)
+  let values := weightedEntries (samplePanels f) harmonicWeight
+  change Γ ⊢[PRAAx] row values i (fstT (pairT P d)) (sndT (pairT P d)) ≐ row values i P d
+  ipra_congr (row values (var 0) (var 1) (var 2) : PTm 3) with [.eqRefl i, fst_pair P d, snd_pair P d]
+
+/-- The paired detector score pays both refined integrals for any compatible
+mesh and for independent detector and integration Gaussian clocks. -/
+theorem paired_longer_refinement_le_at_time (f g : PTm 2) (i T L R j p p₀ x z H : PTm n)
+    (hT : Γ ⊢[PRAAx] le one T) (hR : Γ ⊢[PRAAx] le one R) (hH : Γ ⊢[PRAAx] le one H)
+    (hj : Γ ⊢[PRAAx] le j one)
+    (mesh : Γ ⊢[PRAAx] le (panelMesh (coefficientCutoff T) T z) (meshFactor T (coefficientCutoff T)))
+    (clock : Γ ⊢[PRAAx] le (panelPrecision (coefficientCutoff T) T) p)
+    (clock₀ : Γ ⊢[PRAAx] le (panelPrecision (coefficientCutoff T) T) p₀)
+    (first : Γ ⊢[PRAAx] unitAmplitudes f (coefficientCutoff T+L) x)
+    (second : Γ ⊢[PRAAx] unitAmplitudes g (coefficientCutoff T+L) x) :
+    Γ ⊢[PRAAx] rationalLE (pairedLongerRefinementAtTime f g i T L R j p x z H)
+      (add (pairedScore f g i (chartAtTime T j p₀ x z)) (fraction one (num 64))) := by
+  let N := coefficientCutoff T
+  let K := meshFactor T N
+  let a := chartAtTime T j p₀ x z
+  have hK := mesh_factor_positive T N hT
+  have left := original_longer_refined_grid_upper f L K T i R j p p₀ x z H hK hT hR hH mesh hj clock clock₀ first
+  have right := original_longer_refined_grid_upper g L K T i R j p p₀ x z H hK hT hR hH mesh hj clock clock₀ second
+  have readL := score_at_time (Γ := Γ) f i T j p₀ x z
+  have readR := score_at_time (Γ := Γ) g i T j p₀ x z
+  have l := rationalLE_congr (.eqRefl _) (add_congr readL.eqSymm (.eqRefl _)) left
+  have r := rationalLE_congr (.eqRefl _) (add_congr readR.eqSymm (.eqRefl _)) right
+  exact rationalLE_congr (.eqRefl _) (pair_allowance (scoreAt f i a) (scoreAt g i a)) (add_monotone _ _ _ _ l r)
 
 /-- The same paired score controls the finite integrals for every longer
 coefficient cutoff, with no additional panel allowance. -/
@@ -150,18 +192,9 @@ theorem paired_longer_refinement_le (f g : PTm 2) (i q k h L R j p x z H : PTm n
     Γ ⊢[PRAAx] rationalLE (pairedLongerRefinement f g i q k h L R j p x z H)
       (add (pairedScore f g i (chart q k h j p₀ x z)) (fraction one (num 64))) := by
   intro T N p₀
-  let K := meshFactor T N
-  let a := chart q k h j p₀ x z
   have hT : Γ ⊢[PRAAx] le one T := pw_one_le (time_root_positive q k h hq) k
-  have hK := mesh_factor_positive T N hT
-  have mesh := scheduled_detector_mesh_paid q k h N z hq hk
-  have left := original_longer_refined_grid_upper f L K T i R j p p₀ x z H hK hT hR hH mesh hj clock (le_refl p₀) first
-  have right := original_longer_refined_grid_upper g L K T i R j p p₀ x z H hK hT hR hH mesh hj clock (le_refl p₀) second
-  have readL := score_at_chart (Γ := Γ) f i q k h j p₀ x z
-  have readR := score_at_chart (Γ := Γ) g i q k h j p₀ x z
-  have l := rationalLE_congr (.eqRefl _) (add_congr readL.eqSymm (.eqRefl _)) left
-  have r := rationalLE_congr (.eqRefl _) (add_congr readR.eqSymm (.eqRefl _)) right
-  exact rationalLE_congr (.eqRefl _) (pair_allowance (scoreAt f i a) (scoreAt g i a)) (add_monotone _ _ _ _ l r)
+  exact paired_longer_refinement_le_at_time f g i T L R j p p₀ x z H hT hR hH hj
+    (scheduled_detector_mesh_paid q k h N z hq hk) clock (le_refl p₀) first second
 
 /-- Refined integrals for a catalogue ordinal, with the same retained or
 principal branch as the literal matrix entry. -/
