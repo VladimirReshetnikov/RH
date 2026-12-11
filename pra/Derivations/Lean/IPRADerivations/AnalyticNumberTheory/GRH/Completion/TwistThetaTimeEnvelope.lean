@@ -135,6 +135,10 @@ abbrev lateTimeNumerator (p k U V : PTm n) : PTm n :=
 abbrev lateTimeDenominator (p k U V : PTm n) : PTm n :=
   timeDenominator p k U V*unit p
 
+ipra_subst lateTimeNumerator [timeNumerator, timeDenominator, timeMajorant, timeSample,
+  timeData, numerator, RationalSupMetric.numeratorOf, ZT.subst]
+ipra_subst lateTimeDenominator [timeDenominator, timeMajorant, timeSample, timeData]
+
 /-- The shared later radius also pays one unit of observation error at
 the initial time clock. -/
 theorem late_time_radius (p q k U V : PTm n) (hk : Γ ⊢[PRAAx] le two k)
