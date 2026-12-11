@@ -3,6 +3,7 @@ import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.Gauss
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.HarmonicUpper
 import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Moduli.HarmonicChebyshev
 import IPRADerivations.Core.InductTactics
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
 /-! The harmonic-shell bound on the actual native Dirichlet samples,
 with their finite-precision error kept on the original row clock. -/
@@ -15,20 +16,19 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistReciprocalSampleBudget
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.Products (fact)
-open Harmonic (S hB)
+open Harmonic (hB)
 open GammaEulerMesh (factorial_positive factorial_quotient)
-open GaussianCoefficientNameBounds (unit unit_positive subst_unit bounded_radius_mono)
+open GaussianCoefficientNameBounds (unit bounded_radius_mono)
 open GaussianEulerPositiveScalingConstant (inverseF inverseData)
 open GaussianGammaEulerHeadShift (shifted subst_shifted)
 open GaussianGammaZetaDirichletRowDecay (block block_positive row_decay subst_block)
 open GaussianGammaZetaDirichletBlock (value block_succ)
 open GaussianGammaZetaMellinDampedImproper (dirichletBody parameters dirichlet_at subst_parameters)
-open GaussianNamedFiniteSumFamily (body finite term_at)
+open GaussianNamedFiniteSumFamily (body term_at)
 open GaussianNamedFiniteSumFamilyRange (rangeBody range_row_at finite_split)
 open GaussianRationalFiniteSum (sum sum_canonical)
-open GaussianRationalHorner (positive_product qmul)
-open GaussianRationalSyntheticDivision (qone subst_qone)
-open GaussianRationalMetric (bounded distanceBounded qsub subst_bounded)
+open GaussianRationalSyntheticDivision (qone)
+open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalReciprocal (bound_congr)
 open PrimeWindowTowerTailSumTransfer (weightedRows weighted_sum_bound)
 
@@ -45,17 +45,11 @@ private theorem normalized_row (p z R B A h j L : PTm n)
   let H := unit h
   let U := unit p
   have hj := le_trans (block_positive A h) lower
-  have hH := unit_positive (Γ := Γ) h
-  have hU := unit_positive (Γ := Γ) p
-  have hF := factorial_positive (Γ := Γ) L
-  have clear := factorial_quotient j L hj upper
-  refine bounded_radius_mono _ _ _ _ _
-    (positive_product _ _ (positive_product _ _ hj hH) hU)
-    (positive_product _ _ (positive_product _ _ hF hH) hU) ?_
-    (row_decay p z R B A h j hz lower)
+  refine bounded_radius_mono _ _ _ _ _ (by ipra_metric_pos)
+    (by ipra_metric_pos with [factorial_positive (Γ := Γ) L]) ?_ (row_decay p z R B A h j hz lower)
   change Γ ⊢[PRAAx] le ((U+num 3*(j*H))*(F*H*U))
     ((U*quo F j+num 3*(F*H))*(j*H*U))
-  exact le_of_eq_add (d := zero) (by ipra_lc 𝔞 U*𝔞 H*𝔞 U*natEq clear)
+  exact le_of_eq_add (d := zero) (by ipra_lc 𝔞 U*𝔞 H*𝔞 U*natEq (factorial_quotient j L hj upper))
 
 private def chargeBody : PTm 2 :=
   fstT (var 1) * inst2 (offB hB) (var 0) (fstT (sndT (var 1))) + sndT (sndT (var 1))
@@ -68,18 +62,13 @@ ipra_subst chargeData
 private theorem charge_at (i U C M F : PTm n) :
     Γ ⊢[PRAAx] inst2 chargeBody i (chargeData U C M F) ≐
       U*inst2 (offB hB) i (pairT M F)+C := by
-  let data := chargeData U C M F
-  have hs : Γ ⊢[PRAAx] sndT data ≐ pairT (pairT M F) C := snd_pair _ _
-  have hm := (congrFst hs).eqTrans (fst_pair (pairT M F) C)
-  have hc := (congrSnd hs).eqTrans (snd_pair (pairT M F) C)
-  have hU : Γ ⊢[PRAAx] fstT data ≐ U := fst_pair _ _
-  have read : inst2 chargeBody i data =
-      fstT data*inst2 (offB hB) i (fstT (sndT data))+sndT (sndT data) := by
+  rw [show inst2 chargeBody i (chargeData U C M F) =
+      fstT (chargeData U C M F)*inst2 (offB hB) i (fstT (sndT (chargeData U C M F)))+sndT (sndT (chargeData U C M F)) by
     simp only [chargeBody, inst2, PTm.subst_add, PTm.subst_mul, subst_fstT, subst_sndT,
       Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Syn.subst_subst,
-      subst_vecCons, subst_vecEmpty]
-  rw [read]
-  exact congrAdd (congrMul hU (congrInst2 (offB hB) (.eqRefl i) hm)) hc
+      subst_vecCons, subst_vecEmpty]]
+  dsimp only [chargeData]
+  ipra_rw [fst_pair U _, snd_pair U _, fst_pair (pairT M F) C, snd_pair (pairT M F) C]
 
 private theorem charge_sum (r U C M F : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF chargeBody) r (chargeData U C M F) ≐
@@ -121,8 +110,7 @@ private theorem samples_on_interval (p M r z R B A h L : PTm n)
   let x := parameters (shifted z B) (R+one) B A
   let y := pairT p (pairT M x)
   let t := body inverseF (rangeBody dirichletBody)
-  have hD : Γ ⊢[PRAAx] le one D :=
-    positive_product _ _ (positive_product _ _ (factorial_positive L) (unit_positive h)) (unit_positive p)
+  have hD : Γ ⊢[PRAAx] le one D := by ipra_metric_pos with [factorial_positive (Γ := Γ) L]
   have rows : Γ ⊢[PRAAx] weightedRows t chargeBody r y (chargeData U C M F) qone one D := by
     unfold weightedRows
     ipra_enter [hi] with [hz, lower, upper] using
@@ -179,11 +167,8 @@ theorem shell_sample_budget (p r z R B A h : PTm n)
   have split := sum_split (Γ := Γ) hB J r F
   have cap : Γ ⊢[PRAAx] le (ap2 (sumF (offB hB)) r (pairT J F)) (A*F) := by
     ipra_le sl harmonic with natEq split
-  have hH := unit_positive (Γ := Γ) h
-  have hU := unit_positive (Γ := Γ) p
   refine GaussianRationalDistanceOrder.distance_radius_mono _ _ _ _ _ _
-    (positive_product _ _ (positive_product _ _ (factorial_positive L) hH) hU)
-    (positive_product _ _ hH hU) ?_
+    (by ipra_metric_pos with [factorial_positive (Γ := Γ) L]) (by ipra_metric_pos) ?_
     (samples_on_interval p J r z R B A h L hz (le_refl J) upper)
   change Γ ⊢[PRAAx] le ((U*ap2 (sumF (offB hB)) r (pairT J F)+num 3*r*(F*H))*(H*U))
     ((A*U+num 3*r*H)*(F*H*U))

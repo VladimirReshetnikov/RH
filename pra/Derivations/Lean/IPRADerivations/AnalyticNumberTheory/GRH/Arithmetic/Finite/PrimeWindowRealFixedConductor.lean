@@ -2,6 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Kernel.RetainedRealAxis
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Kernel.RetainedCenterVertexCollar
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.RetainedTaylorUniformDerivativeBound
 import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
 /-!
 # A near-one logarithmic-derivative bound at an arbitrary fixed conductor
@@ -20,10 +21,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowRealFixedConductor
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianExponentialReference (unit_monotone)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric
-  distance_triangle_same)
 open GaussianRationalHorner (qmul)
 open GaussianRationalHornerDerivative (evaluate)
 open GaussianRationalLowerBounds (lower lower_congr inverse_bound)
@@ -36,7 +35,7 @@ open QuadraticRightBoxGrid (centeredVertex)
 open QuarticTaylorBudgets (coefficientPrecisionFor)
 open RetainedCenterVertexCollar (vertex_source)
 open RetainedRealAxisCenter (centerClock centerData center_lower)
-open RetainedTaylorEvaluationName (clock data later_observation nameF sample_at scheduled source)
+open RetainedTaylorEvaluationName (clock later_observation nameF sample_at scheduled source)
 open RetainedTaylorHornerRefinement (tableAt)
 open RetainedTaylorUniformDerivativeBound (derivativeCap scheduled_derivative_bounded)
 open RetainedTaylorValueLipschitz (cap scheduled_distance)
@@ -81,18 +80,12 @@ theorem scheduled_guard (q o J k w : PTm n)
       (by ipra_le!) (zero_le _) (zero_le _)
   have power : Γ ⊢[PRAAx] le (two*B) (unit s) :=
     le_trans (binary_length_correct (two*B)).andE₁ (unit_monotone (le_add_left _ _))
-  have atCenter : Γ ⊢[PRAAx] distanceBounded V A one (unit s) :=
-    distance_congr (.eqRefl _) (sample_at s q o J z).eqSymm (.eqRefl _) (.eqRefl _)
-      (later_observation s k q o J z hz hk)
-  have centerError : Γ ⊢[PRAAx] distanceBounded A V one (two*B) :=
-    distance_radius_mono _ _ _ _ _ _ (unit_positive s) h2B (by ipra_le! with [power])
-      (distance_symmetric _ _ _ _ (unit_positive s) atCenter)
-  have spatialError : Γ ⊢[PRAAx] distanceBounded V F one (two*B) :=
-    distance_radius_mono _ _ _ _ _ _ hR h2B (by unfold R radiusDen; ipra_le!)
-      (distance_symmetric _ _ _ _ hR (scheduled_distance q o J k z w R hz hw hR near))
-  have totalError : Γ ⊢[PRAAx] distanceBounded A F one B :=
-    distance_radius_mono _ _ _ _ _ _ h2B hB (by ipra_le!)
-      (distance_triangle_same A V F one one (two*B) h2B centerError spatialError)
+  have centerError : Γ ⊢[PRAAx] distanceBounded A V one (two*B) := by
+    ipra_metric_chain [sample_at s q o J z, later_observation s k q o J z hz hk] with [power]
+  have spatialError : Γ ⊢[PRAAx] distanceBounded V F one (two*B) := by
+    ipra_metric_chain [scheduled_distance q o J k z w R hz hw hR near] using [R, radiusDen]
+  have totalError : Γ ⊢[PRAAx] distanceBounded A F one B := by
+    ipra_metric_chain [centerError, spatialError]
   have margin : Γ ⊢[PRAAx] lower A (one+one) B :=
     lower_congr (.eqRefl _) (by ipra_ring) (.eqRefl _)
       (center_lower q o J s hw.andE₁ ho real (le_add_right _ _))

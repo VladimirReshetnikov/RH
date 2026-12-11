@@ -44,10 +44,7 @@ theorem shifted_window_at (f : PTm 2) (i s L x : PTm n) :
     Γ ⊢[PRAAx] inst2 (shiftedWindow f) i (pairT L (pairT s x)) ≐ window f (s+i) L x := by
   simp only [shiftedWindow, window, inst2, subst_ap2, subst_pairT, subst_fstT, subst_sndT,
     PTm.subst_add, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  have tail := snd_pair (Γ := Γ) L (pairT s x)
-  exact congrAp2 (sumF (offB f)) (fst_pair L _) (Common.congrPairT
-    (congrAdd ((congrFst tail).eqTrans (fst_pair s x)) (.eqRefl i))
-    ((congrSnd tail).eqTrans (snd_pair s x)))
+  ipra_rw [fst_pair L (pairT s x), snd_pair L (pairT s x), fst_pair s x, snd_pair s x]
 
 private theorem window_start (f : PTm 2) (L x : PTm n) {s t : PTm n}
     (h : Γ ⊢[PRAAx] s ≐ t) : Γ ⊢[PRAAx] window f s L x ≐ window f t L x :=
@@ -59,9 +56,8 @@ theorem window_split (f : PTm 2) (s L h x : PTm n) :
   refine (sum_split (offB f) L h (pairT s x)).eqTrans (congrAdd (.eqRefl _) ?_)
   refine sum_congr_bounded (offB (offB f)) (offB f) (pairT L (pairT s x)) (pairT (s+L) x) h ?_
   ipra_enter [_hi] using [subst_pairT]
-  exact (inst2_offB_pair (offB f) _ _ _).eqTrans
-    ((inst2_offB_pair f _ _ _).eqTrans
-      ((congrInst2 f (by ipra_ring) (.eqRefl _)).eqTrans (inst2_offB_pair f _ _ _).eqSymm))
+  ipra_rw [inst2_offB_pair (offB f), inst2_offB_pair f, inst2_offB_pair f]
+  exact congrInst2 f (by ipra_ring) (.eqRefl _)
 
 private theorem rectangle_split (f : PTm 2) (s h L x : PTm n) :
     Γ ⊢[PRAAx] rectangle f s (two*h) L x ≐ rectangle f s h L x + rectangle f (s+h) h L x := by
@@ -71,9 +67,8 @@ private theorem rectangle_split (f : PTm 2) (s h L x : PTm n) :
   refine sum_congr_bounded (offB (shiftedWindow f)) (shiftedWindow f)
     (pairT h (pairT L (pairT s x))) (pairT L (pairT (s+h) x)) h ?_
   ipra_enter [_hi] using [subst_pairT]
-  exact (inst2_offB_pair (shiftedWindow f) _ _ _).eqTrans
-    ((shifted_window_at f _ _ _ _).eqTrans ((window_start f _ _ (by ipra_ring)).eqTrans
-      (shifted_window_at f _ _ _ _).eqSymm))
+  ipra_rw [inst2_offB_pair (shiftedWindow f), shifted_window_at f, shifted_window_at f]
+  exact window_start f _ _ (by ipra_ring)
 
 private theorem paired_windows_at (f : PTm 2) (i s t L K x : PTm n) :
     Γ ⊢[PRAAx] inst2 (PairedSum.mixB (shiftedWindow f) (shiftedWindow f)) i
@@ -100,14 +95,14 @@ private theorem endpoint_balance (f : PTm 2) (s h L x : PTm n) :
   let x' := Syn.shift x
   let i := (var 0 : PTm (n+1))
   let Δ := lt i (Syn.shift h) :: Γ.map Fm.shift
-  have lengthOrder : Δ ⊢[PRAAx] window f (s'+i) (L'+h') x' ≐ window f (s'+i) (h'+L') x' :=
-    congrAp2 (sumF (offB f)) (add_comm _ _) (.eqRefl _)
-  have balance := (window_split f (s'+i) L' h' x').eqSymm.eqTrans
-    (lengthOrder.eqTrans ((window_split f (s'+i) h' L' x').eqTrans (add_comm _ _)))
-  exact (paired_windows_at f i s' (s'+L') L' h' x').eqTrans
-    ((congrAdd (.eqRefl _) (window_start f h' x' (by ipra_ring))).eqTrans
-      (balance.eqTrans ((congrAdd (window_start f L' x' (by ipra_ring)) (.eqRefl _)).eqTrans
-        (paired_windows_at f i (s'+h') s' L' h' x').eqSymm)))
+  ipra_rw [paired_windows_at f i s' (s'+L') L' h' x',
+    paired_windows_at f i (s'+h') s' L' h' x',
+    window_start f h' x' (by ipra_ring : Δ ⊢[PRAAx] (s'+L')+i ≐ (s'+i)+L'),
+    window_start f L' x' (by ipra_ring : Δ ⊢[PRAAx] (s'+h')+i ≐ (s'+i)+h'),
+    ← window_split f (s'+i) L' h' x',
+    add_comm (window f ((s'+i)+h') L' x') (window f (s'+i) h' x'),
+    ← window_split f (s'+i) h' L' x']
+  exact congrAp2 (sumF (offB f)) (add_comm _ _) (.eqRefl _)
 
 /-- The exact difference of two consecutive dyadic averages after clearing the denominators. -/
 theorem dyadic_balance (f : PTm 2) (s h L x : PTm n) :

@@ -3,6 +3,8 @@ import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.GcdFiber
 import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Reports.ChangedLevelSampleProduct
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
+import IPRADerivations.Core.LogicTactics
 
 /-!
 # Reading character orthogonality in a residue class of order two
@@ -26,16 +28,11 @@ open ChangedLevelSampleProduct (sample_product)
 open ChangedLevelUnitProducts (unit_rem_product)
 open CharacterCyclicRootMultiplication (cyclicProductBudget)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianRationalHorner (qmul subst_qmul ofGaussian_canonical)
-open GaussianRationalDistanceOrder (distance_radius_mono_same distance_triangle_same)
+open GaussianRationalHorner (qmul subst_qmul)
 open GaussianRationalFiniteSum (sum)
-open GaussianRationalSyntheticDivision (qmul_congr qone)
-open GaussianReciprocalHorner (qmul_one_right)
-open GaussianRationalPowerAlgebra (qmul_commutative)
 open RetainedCharacterColumnReindex (augmentedSample subst_augmentedSample augmented_sample_retained
   augmented_sample_principal sampleBody sample_body_at augmented_sum)
 open GeneratedExponentTables (subst_count)
-open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalMetric (distanceBounded)
 open GeneratedExponentTables (count)
 open CharacterRootPhaseCutoffs (phasePrecisionFloor)
@@ -57,21 +54,16 @@ theorem residue_bit_at_involution (q a t : PTm n)
     Γ ⊢[PRAAx] residueBit (a*t) q ≐ eqb (rem t q) a := by
   have pos := Common.pos_of_two_le hq
   have repr := (Division.div_mod_of_lt pos haq).andE₂
-  have moved : Γ ⊢[PRAAx] rem (a*rem (a*t) q) q ≐ rem t q :=
-    (Euler.rem_mul_rem hq a (a*t)).eqTrans
-      ((congrAp2 remF (mul_assoc a a t).eqSymm (.eqRefl _)).eqTrans
-        ((LeanProofs.IPRA.Foundations.ChineseRemainder.rem_mul_congr_both pos square (.eqRefl (rem t q))).eqTrans
-          (congrAp2 remF (one_mul t) (.eqRefl _))))
+  have moved : Γ ⊢[PRAAx] rem (a*rem (a*t) q) q ≐ rem t q := by
+    ipra_rw [Euler.rem_mul_rem hq a (a*t), ← mul_assoc a a t,
+      LeanProofs.IPRA.Foundations.ChineseRemainder.rem_mul_congr_both pos square (.eqRefl (rem t q)), one_mul t]
   have identity : Γ ⊢[PRAAx] rem (a*rem one q) q ≐ a :=
-    (Euler.rem_mul_rem hq a one).eqTrans
-      ((congrAp2 remF (Common.mul_one_right a) (.eqRefl _)).eqTrans repr)
+    (Euler.rem_mul_rem hq a one).eqTrans (by ipra_rw [Common.mul_one_right a, repr])
   have read := residue_iff_identity (a*t) q (by ipra_pos [ha, ht]) (le_of_lt hq)
   refine eqb_iff (.impI ?_) (.impI ?_)
-  · have translated := Prf.iffMp read.wk Prf.hyp0
-    exact moved.wk.eqSymm.eqTrans ((congrAp2 remF (congrMul (.eqRefl a) translated) (.eqRefl q)).eqTrans identity.wk)
-  · have translated := (Euler.rem_mul_rem hq.wk a t).eqSymm.eqTrans
-      ((congrAp2 remF (congrMul (.eqRefl a) Prf.hyp0) (.eqRefl q)).eqTrans square.wk)
-    exact Prf.iffMpr read.wk translated
+  · ipra_rw [← moved.wk, Prf.iffMp read.wk Prf.hyp0, identity.wk]
+  · have h0 : (rem t q ≐ a) :: Γ ⊢[PRAAx] rem t q ≐ a := .hyp0
+    exact Prf.iffMpr read.wk (by ipra_rw [← Euler.rem_mul_rem hq.wk a t, h0, square.wk])
 
 /-- The scaled indicator of the prescribed residue class. -/
 def classValue (q a t : PTm n) : PTm n := naturalPoint (succ (count q)*eqb (rem t q) a)
@@ -86,15 +78,9 @@ theorem column_against_involution (q a t p s : PTm n)
     Γ ⊢[PRAAx] distanceBounded (characterColumn q p (a*t)) (classValue q a t) one (pw two s) := by
   have value : Γ ⊢[PRAAx] progressionValue q (a*t) ≐ classValue q a t := by
     unfold progressionValue classValue
-    ipra_congr (naturalPoint (var 0) : PTm 1)
-      with [congrMul (.eqRefl _) (residue_bit_at_involution q a t hq ha haq ht square)]
-      using [subst_naturalPoint]
-  exact distance_congr (.eqRefl _) value (.eqRefl _) (.eqRefl _)
-    (column_against_progression q p (a*t) s (le_of_lt hq) (by ipra_pos [ha, ht]) hp)
-
-private theorem natural_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
-    Γ ⊢[PRAAx] naturalPoint a ≐ naturalPoint b := by
-  ipra_congr (naturalPoint (var 0) : PTm 1) with [h] using [subst_naturalPoint]
+    ipra_rw [residue_bit_at_involution q a t hq ha haq ht square] using [subst_naturalPoint]
+  ipra_dist_congr (column_against_progression q p (a*t) s (le_of_lt hq) (by ipra_pos [ha, ht]) hp)
+    with [value]
 
 private theorem principal_translation (q a t p : PTm n)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (ha : Γ ⊢[PRAAx] gcd a q ≐ one) :
@@ -105,14 +91,9 @@ private theorem principal_translation (q a t p : PTm n)
   have bit : Γ ⊢[PRAAx] eqb (gcd t q) one ≐ eqb (gcd (a*t) q) one :=
     eqb_iff (.impI (e.wk.eqSymm.eqTrans (.impE unit.andE₂.wk (.andI ha.wk Prf.hyp0))))
       (.impI (Prf.impE unit.andE₁.wk (e.wk.eqTrans Prf.hyp0)).andE₂)
-  have atA := (augmented_sample_principal q p a).eqTrans (natural_congr (eqb_of_eq ha))
-  have atT := augmented_sample_principal (Γ := Γ) q p t
-  have atProduct := augmented_sample_principal (Γ := Γ) q p (a*t)
-  let P := naturalPoint (eqb (gcd t q) one)
-  have left : Γ ⊢[PRAAx] qmul qone P ≐ P :=
-    (qmul_commutative _ _).eqTrans (qmul_one_right _ (ofGaussian_canonical _ _ (le_refl one)))
-  exact (qmul_congr atA atT).eqTrans
-    (left.eqTrans ((natural_congr bit).eqTrans atProduct.eqSymm))
+  ipra_rw [augmented_sample_principal q p a, augmented_sample_principal q p t,
+    augmented_sample_principal q p (a*t), eqb_of_eq ha, bit] using [subst_naturalPoint]
+  ipra_gauss_eq using [naturalPoint]
 
 /-- The two sampled factors approximate the character evaluated at the
 product, including the principal row. -/
@@ -122,22 +103,15 @@ theorem augmented_sample_product (q a t p s o : PTm n)
     Γ ⊢[PRAAx] distanceBounded
       (qmul (augmentedSample q p a o) (augmentedSample q p t o))
       (augmentedSample q p (a*t) o) cyclicProductBudget (unit s) := by
-  refine .orE (Order.lt_succ_cases ho) ?_ ?_
-  · ipra_branch retained with [hq, ha, hp]
-    exact distance_congr
-      (qmul_congr (augmented_sample_retained q p a o retained) (augmented_sample_retained q p t o retained)).eqSymm
-      (augmented_sample_retained q p (a*t) o retained).eqSymm (.eqRefl _) (.eqRefl _)
-      (sample_product q o p a t s hq retained ha hp)
-  · ipra_branch principal with [hq, ha]
-    have read (v : PTm n) :
-        (o ≐ count q) :: Γ ⊢[PRAAx] augmentedSample q p v o ≐ augmentedSample q p v (count q) := by
-      ipra_congr (augmentedSample (var 0) (var 1) (var 2) (var 3) : PTm 4)
-        with [.eqRefl q, .eqRefl p, .eqRefl v, principal] using [subst_augmentedSample]
-    have eq := (qmul_congr (read a) (read t)).eqTrans
-      ((principal_translation q a t p hq ha).eqTrans (read (a*t)).eqSymm)
-    exact distance_radius_mono_same (unit_positive s) (zero_le _)
-      (distance_congr eq.eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
-        (GaussianRationalPowerDifference.distance_refl_zero _ _ (unit_positive s)))
+  ipra_rcases Order.lt_succ_cases ho as retained | principal with [hq, ha, hp]
+  · ipra_dist_congr (sample_product q o p a t s hq retained ha hp)
+      with [augmented_sample_retained q p a o retained, augmented_sample_retained q p t o retained,
+        augmented_sample_retained q p (a*t) o retained]
+  · have eq : (o ≐ count q) :: Γ ⊢[PRAAx]
+        qmul (augmentedSample q p a o) (augmentedSample q p t o) ≐ augmentedSample q p (a*t) o := by
+      ipra_rw [principal] using [subst_augmentedSample]
+      exact principal_translation q a t p hq ha
+    ipra_metric_chain [] with [eq]
 
 /-- Pack the parameters for the two character samples in one row. -/
 def weightedData (q a t p : PTm n) : PTm n :=
@@ -154,9 +128,8 @@ theorem weighted_body_at (q a t p o : PTm n) :
     subst_fstT, subst_sndT, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
   change Γ ⊢[PRAAx] qmul (inst2 sampleBody o (fstT (weightedData q a t p)))
     (inst2 sampleBody o (sndT (weightedData q a t p))) ≐ _
-  exact qmul_congr
-    ((congrInst2 sampleBody (.eqRefl o) (fst_pair _ _)).eqTrans (sample_body_at q p a zero o))
-    ((congrInst2 sampleBody (.eqRefl o) (snd_pair _ _)).eqTrans (sample_body_at q p t zero o))
+  dsimp only [weightedData]
+  ipra_rw [fst_pair _ _, snd_pair _ _, sample_body_at q p a zero o, sample_body_at q p t zero o]
 
 /-- A weighted character column for an involution class. Each ordinal is
 weighted by its sample at the representative, which represents its own
@@ -187,14 +160,14 @@ theorem weighted_column_against_involution (q a t p s : PTm n)
         funext i
         fin_cases i <;> rfl
       rw [fields] at unitA
-      exact distance_congr (weighted_body_at _ _ _ _ (var 0)).eqSymm
-        (sample_body_at _ _ _ _ (var 0)).eqSymm (.eqRefl _) (.eqRefl _)
-        (augmented_sample_product _ _ _ _ _ (var 0) hq' unitA ho stage))
-  have translated : Γ ⊢[PRAAx] distanceBounded (sum weightedBody N x) (characterColumn q p (a*t))
-      (N*cyclicProductBudget) (unit s) :=
-    distance_congr (.eqRefl _) (augmented_sum q p (a*t) zero) (.eqRefl _) (.eqRefl _) observation
-  exact distance_triangle_same _ _ _ _ _ _ (unit_positive s) translated
-    (column_against_involution q a t p s hq ha haq ht square hp)
+      ipra_dist_congr
+        (augmented_sample_product _ _ (Syn.shift t) _ _ (var 0) hq' unitA ho stage)
+        with [weighted_body_at (Syn.shift q) (Syn.shift a) (Syn.shift t) (Syn.shift p) (var 0),
+          sample_body_at (Syn.shift q) (Syn.shift p) (Syn.shift a * Syn.shift t) zero (var 0)]
+        using [weightedData, cyclicProductBudget, CharacterRootWrappedProduct.wrapBudget,
+          CharacterRootPhaseCutoffs.productBudget])
+  ipra_metric_chain [observation, augmented_sum q p (a*t) zero,
+    column_against_involution q a t p s hq ha haq ht square hp] using [N, x, y, unit]
 
 /-- The ordinary RH twist class is a unit of order two in its conductor. -/
 theorem ordinary_twist_class :

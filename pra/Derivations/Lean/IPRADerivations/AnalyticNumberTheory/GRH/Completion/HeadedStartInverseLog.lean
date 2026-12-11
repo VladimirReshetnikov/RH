@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.GaussianPositiveRationalLogarithmSign
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianDeterminantSignTransport
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 
 /-! The rational logarithm samples used at the kernel and argument have
 opposite ratios. At one mesh they compare by exact interval inversion. -/
@@ -12,15 +13,10 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GammaEulerConstantName (mesh)
 open GammaEulerMesh (factorial_positive)
-open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianNameArithmetic (sum_distance)
+open GaussianCoefficientNameBounds (unit)
 open GaussianPositiveRationalLogarithm (sample sample_canonical)
 open GaussianPositiveRationalLogarithmProperness (sample_interval_error)
-open GaussianRationalDistanceOrder (distance_symmetric distance_congr)
-open GaussianRationalHorner (qzero)
-open GaussianRationalMetric (bounded distanceBounded qnegative qsub)
-open GaussianRationalReciprocal (bound_congr)
-open GaussianRationalSyntheticDivision (qadd_congr)
+open GaussianRationalMetric (distanceBounded qnegative qsub)
 open RationalHarmonicInterval (interval common horizon at_common numerator common_canonical common_value)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -48,25 +44,15 @@ the argument's ratio with the opposite sign and an explicit error. -/
 theorem inverse_log_samples (p a b : PTm n)
     (ha : Γ ⊢[PRAAx] le one a) (hb : Γ ⊢[PRAAx] le one b) :
     Γ ⊢[PRAAx] distanceBounded (sample p b a) (qnegative (sample p a b)) (num 16) (unit p) := by
-  let P := sample p a b
-  let N := sample p b a
-  let Q := mesh p
-  let L := RationalGaussianEmbedding.embed (interval a b Q)
-  let L' := RationalGaussianEmbedding.embed (interval b a Q)
-  have hU := unit_positive (Γ := Γ) p
-  have L'Eq : Γ ⊢[PRAAx] L' ≐ qnegative L :=
-    (RationalGaussianEmbedding.embed_congr (inverse_interval a b Q)).eqTrans
-      (RationalGaussianEmbedding.embed_negative _)
-  have h := sum_distance N L' P L (num 8) (num 8) (unit p) hU
-    (sample_interval_error p b a (.andI hb ha)) (sample_interval_error p a b (.andI ha hb))
-  have vanish : Γ ⊢[PRAAx] GaussianRationalHorner.qadd L' L ≐ qzero :=
-    (GaussianReciprocalHorner.qadd_commutative _ _).eqTrans
-      ((qadd_congr (.eqRefl _) L'Eq).eqTrans (GaussianCoefficientNormOrder.qsub_self L))
-  have read : Γ ⊢[PRAAx] qsub N (qnegative P) ≐ GaussianRationalHorner.qadd N P :=
-    qadd_congr (.eqRefl _) (GaussianDeterminantSignTransport.negative_involution P (sample_canonical p a b))
-  exact bound_congr (GaussianRationalSyntheticDivision.qsub_congr (.eqRefl _) vanish |>.eqTrans
-      (GaussianRationalReconstruction.qsub_zero_right _ (GaussianRationalHorner.qadd_canonical _ _)) |>.eqTrans read.eqSymm)
-    (by ipra_ring) (.eqRefl _) h
+  let L := RationalGaussianEmbedding.embed (interval a b (mesh p))
+  have h1 := sample_interval_error p b a (.andI hb ha)
+  ipra_rw [inverse_interval a b (mesh p), RationalGaussianEmbedding.embed_negative _] at h1
+  have h2 := sample_interval_error p a b (.andI ha hb)
+  unfold distanceBounded at *
+  have zEq : Γ ⊢[PRAAx] qsub (sample p b a) (qnegative (sample p a b)) ≐
+      GaussianRationalHorner.qadd (qsub (sample p b a) (qnegative L)) (qsub (sample p a b) L) := by
+    ipra_gauss_eq with [sample_canonical p a b, sample_canonical p b a]
+  ipra_bound_arith with [zEq]
 
 #print axioms inverse_log_samples
 

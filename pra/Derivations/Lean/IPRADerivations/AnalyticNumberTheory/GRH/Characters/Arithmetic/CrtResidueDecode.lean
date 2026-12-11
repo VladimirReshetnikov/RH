@@ -3,6 +3,7 @@ import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.CrtBijection
 import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeCriteria.PowerResidue
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Core.RewriteTactics
 
 /-!
 # A term for the inverse CRT coordinates
@@ -79,13 +80,9 @@ theorem decode_transport (m N x : PTm n) (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)
     (hx : Γ ⊢[PRAAx] lt x (m*N)) :
     Γ ⊢[PRAAx] decodeIndex m N (rem x m+m*rem x N) ≐ x := by
   have digits := crt_sig_rq hm x N
-  have read : Γ ⊢[PRAAx] decodeIndex m N (rem x m+m*rem x N) ≐ decode m N (rem x m) (rem x N) := by
-    unfold decodeIndex decode
-    have atA := (congrAp2 remF digits.andE₁ (.eqRefl N))
-    have fuel := congrAdd digits.andE₂ (congrMonus (.eqRefl N) atA)
-    have inverse := congrAp2 remF (congrMul (.eqRefl (PowerResidue.inv m N)) fuel) (.eqRefl N)
-    exact congrAdd (congrMul inverse (.eqRefl m)) digits.andE₁
-  exact read.eqTrans (decode_residues m N x hm hN coprime hx)
+  unfold decodeIndex
+  ipra_rw [digits.andE₁, digits.andE₂]
+  exact decode_residues m N x hm hN coprime hx
 
 /-- The value of an arbitrary body on the grid, with outer coordinate `b` and inner coordinate `a`. -/
 def decodedBody (f : PTm 2) : PTm 3 :=
@@ -96,9 +93,7 @@ theorem decoded_body_at (f : PTm 2) (m N a b x : PTm n) :
   change Γ ⊢[PRAAx] Syn.subst ![b, a, pairT (pairT m N) x] (decodedBody f) ≐ _
   simp only [decodedBody, subst_inst2, subst_decode, subst_fstT, subst_sndT,
     Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
-  refine congrInst2 f ?_ (snd_pair _ _)
-  ipra_congr (decode (var 0) (var 1) (var 2) (var 3) : PTm 4)
-    with [ct_ff m N x, ct_sf m N x, .eqRefl a, .eqRefl b] using [subst_decode]
+  ipra_rw [ct_ff m N x, ct_sf m N x, snd_pair _ _] using [subst_decode]
 
 /-- A sum over the original period equals the sum over the rectangular CRT coordinates. -/
 theorem sum_decoded_grid (f : PTm 2) (m N x : PTm n) (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
@@ -120,12 +115,11 @@ theorem sum_decoded_grid (f : PTm 2) (m N x : PTm n) (hm : Γ ⊢[PRAAx] m ≐ s
     let j := rem i M + M*rem i Q
     have unit := (AnalyticNumberTheory.Euler.shift_cop coprime).wk (ψ := lt i (M*Q))
     have read := decode_transport M Q i hm hN unit hi
-    exact ((crtB_at flat i M Q (pairT M (pairT (pairT M Q) X))).eqTrans
-      ((BlockSum.flat_at (decodedBody f) j M (pairT (pairT M Q) X)).eqTrans
-        ((decoded_body_at f M Q (rem j M) (quo j M) X).eqTrans
-          (congrInst2 f read (.eqRefl X))))).eqSymm
-  refine changeIndex.eqTrans ((crt_transport hm posN coprime flat data).eqTrans ?_)
-  exact (congrAp2 (sumF flat) (mul_comm m N) (.eqRefl data)).eqTrans (BlockSum.flatten (decodedBody f) hm)
+    ipra_rw [crtB_at flat i M Q (pairT M (pairT (pairT M Q) X)),
+      BlockSum.flat_at (decodedBody f) j M (pairT (pairT M Q) X),
+      decoded_body_at f M Q (rem j M) (quo j M) X, read]
+  ipra_rw [changeIndex, crt_transport hm posN coprime flat data, mul_comm m N]
+  exact BlockSum.flatten (decodedBody f) hm
 
 #print axioms decode_coordinates
 #print axioms decode_residues

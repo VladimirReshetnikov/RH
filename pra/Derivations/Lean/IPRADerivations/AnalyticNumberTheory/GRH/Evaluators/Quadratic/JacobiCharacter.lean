@@ -20,7 +20,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.JacobiCharacter
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory
-open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (Lw ellB)
+open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (Lw)
 open LeanProofs.IPRA.AnalyticNumberTheory.FactorialLambda (congrLw ell_at lw_mul)
 open LeanProofs.IPRA.AnalyticNumberTheory.MobiusMult (ev od mu_alg)
 open LeanProofs.IPRA.DiophantineNumberTheory.GaussLemma (rb)
@@ -61,12 +61,10 @@ private theorem weight_at (p x : PTm n) : inst2 weight p x = monus one (rb p x) 
 /-- At a prime the score reduces to a single nonsquare bit. -/
 theorem score_prime (p x : PTm n) (hp : Γ ⊢[PRAAx] Primes.prime p) :
     Γ ⊢[PRAAx] score p x ≐ monus one (rb p x) := by
-  have expo : Γ ⊢[PRAAx] (one : PTm n) ≐ succ (pred one) := Common.succ_pos zero
-  have first := congrLw (w := weight) x (pw_one (Γ := Γ) p).eqSymm
-  have read := PrimePowerMangoldt.lw_pw (w := weight) hp expo x
+  have read := PrimePowerMangoldt.lw_pw (w := weight) hp (Common.succ_pos zero) x
   rw [weight_at] at read
-  exact first.eqTrans (read.eqTrans ((one_mul _).eqTrans
-    ((congrMul (Valuation.isP_of_prime hp) (.eqRefl _)).eqTrans (one_mul _))))
+  ipra_rw [(congrLw (w := weight) x (pw_one p).eqSymm).eqTrans read, Valuation.isP_of_prime hp]
+  ipra_ring
 
 private theorem parity_at_zero : Γ ⊢[PRAAx] (ev (zero : PTm n) ≐ one) ⋏ (od zero ≐ zero) := by
   have remainder := rem_zero (Γ := Γ) (two : PTm n)
@@ -84,25 +82,11 @@ theorem prime_parts (p x : PTm n) (hp : Γ ⊢[PRAAx] Primes.prime p) :
     Γ ⊢[PRAAx] (positive p x ≐ inst2 quadP x p) ⋏ (negative p x ≐ inst2 quadM x p) := by
   rw [positive, negative, inst2_quadP, inst2_quadM]
   have raw := score_prime p x hp
-  refine .orE (qc_rb_cases p x) ?_ ?_
-  · ipra_branch nonsquare with [raw]
-    have complement := (congrMonus (.eqRefl one) nonsquare).eqTrans (monus_zero one)
-    have scoreOne := raw.eqTrans complement
-    have evOne := (Common.congrEqb (congrAp2 remF scoreOne (.eqRefl two)) (.eqRefl zero)).eqTrans
-      parity_at_one.andE₁
-    have odOne := (Common.congrEqb (congrAp2 remF scoreOne (.eqRefl two)) (.eqRefl one)).eqTrans
-      parity_at_one.andE₂
-    exact .andI (congrMul (.eqRefl _) (evOne.eqTrans nonsquare.eqSymm))
-      (congrMul (.eqRefl _) (odOne.eqTrans complement.eqSymm))
-  · ipra_branch square with [raw]
-    have complement := (congrMonus (.eqRefl one) square).eqTrans (monus_self one)
-    have scoreZero := raw.eqTrans complement
-    have evZero := (Common.congrEqb (congrAp2 remF scoreZero (.eqRefl two)) (.eqRefl zero)).eqTrans
-      parity_at_zero.andE₁
-    have odZero := (Common.congrEqb (congrAp2 remF scoreZero (.eqRefl two)) (.eqRefl one)).eqTrans
-      parity_at_zero.andE₂
-    exact .andI (congrMul (.eqRefl _) (evZero.eqTrans square.eqSymm))
-      (congrMul (.eqRefl _) (odZero.eqTrans complement.eqSymm))
+  ipra_rcases qc_rb_cases p x as h | h with [raw]
+  · ipra_rw* [raw, h, monus_zero one, parity_at_one.andE₁, parity_at_one.andE₂]
+    exact .andI (.eqRefl _) (.eqRefl _)
+  · ipra_rw* [raw, h, monus_self one, parity_at_zero.andE₁, parity_at_zero.andE₂]
+    exact .andI (.eqRefl _) (.eqRefl _)
 
 /-- The character with denominator one has value one everywhere. -/
 theorem one_parts (x : PTm n) : Γ ⊢[PRAAx] (positive one x ≐ one) ⋏ (negative one x ≐ zero) := by
@@ -174,24 +158,17 @@ private theorem weight_remainder (p x : PTm n) (hp : Γ ⊢[PRAAx] p ≐ succ (p
 private theorem weight_at_factor (p m x : PTm n) (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) :
     Γ ⊢[PRAAx] (Valuation.isP p * Valuation.val p m) * inst2 weight p (rem x m) ≐
       (Valuation.isP p * Valuation.val p m) * inst2 weight p x := by
-  refine .orE (Valuation.isP_01 p) ?_ ?_
-  · have nonprime : (Valuation.isP p ≐ zero) :: Γ ⊢[PRAAx] Valuation.isP p ≐ zero := .hyp0
-    exact (mul_eq_zero_of_left (mul_eq_zero_of_left nonprime)).eqTrans
-      (mul_eq_zero_of_left (mul_eq_zero_of_left nonprime)).eqSymm
-  · ipra_branch primeBit with [hm]
-    have hp := Valuation.prime_of_isP primeBit
-    have hp2 := hp.andE₁
+  ipra_rcases Valuation.isP_01 p as h0 | hpBit with [hm]
+  · ipra_rw [h0]
+    ipra_ring
+  · have hp2 := (Valuation.prime_of_isP hpBit).andE₁
     have pos := Common.pos_of_two_le hp2
-    refine .orE (eq_or_ne (rem m p) zero) ?_ ?_
-    · ipra_branch divides with [hm, pos]
-      have factor := DiophantineNumberTheory.Coprime.eq_of_dvd' pos divides
-      have reduced := Division.rem_rem_of_mul (x := x) pos hm factor
-      exact congrMul (.eqRefl _) ((weight_remainder p (rem x m) pos).eqSymm.eqTrans
-        ((congrInst2 weight (.eqRefl p) reduced).eqTrans (weight_remainder p x pos)))
-    · ipra_branch noDivide with [hm, hp2]
-      have vanishes := ValuationMul.val_zero_of_not_dvd hp2 hm noDivide
-      exact (mul_eq_zero_of_left (mul_eq_zero_of_right vanishes)).eqTrans
-        (mul_eq_zero_of_left (mul_eq_zero_of_right vanishes)).eqSymm
+    ipra_rcases eq_or_ne (rem m p) zero as hdiv | hndiv with [hm, hp2, pos]
+    · have fac := DiophantineNumberTheory.Coprime.eq_of_dvd' pos hdiv
+      ipra_rw [← weight_remainder p (rem x m) pos, Division.rem_rem_of_mul (x := x) pos hm fac,
+        weight_remainder p x pos]
+    · ipra_rw [ValuationMul.val_zero_of_not_dvd hp2 hm hndiv]
+      ipra_ring
 
 private theorem score_remainder (m x : PTm n) (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) :
     Γ ⊢[PRAAx] score m (rem x m) ≐ score m x := by
@@ -218,12 +195,8 @@ theorem congr_argument {m x y : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
     Γ ⊢[PRAAx] (positive m x ≐ positive m y) ⋏ (negative m x ≐ negative m y) := by
   have before := remainder_parts m x hm
   have after := remainder_parts m y hm
-  have samePositive : Γ ⊢[PRAAx] positive m (rem x m) ≐ positive m (rem y m) := by
-    ipra_congr (positive (var 0) (var 1) : PTm 2) with [.eqRefl m, same] using [subst_positive]
-  have sameNegative : Γ ⊢[PRAAx] negative m (rem x m) ≐ negative m (rem y m) := by
-    ipra_congr (negative (var 0) (var 1) : PTm 2) with [.eqRefl m, same] using [subst_negative]
-  exact .andI (before.andE₁.eqSymm.eqTrans (samePositive.eqTrans after.andE₁))
-    (before.andE₂.eqSymm.eqTrans (sameNegative.eqTrans after.andE₂))
+  ipra_rw [← before.andE₁, ← after.andE₁, ← before.andE₂, ← after.andE₂, same]
+  exact .andI (.eqRefl _) (.eqRefl _)
 
 #print axioms prime_parts
 #print axioms one_parts

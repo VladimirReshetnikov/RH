@@ -1,4 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.Valuation
+import IPRADerivations.Foundations.PowerTactics
+import IPRADerivations.Core.LogicTactics
 
 /-! Reduce the square odd-part branch to ordinary squares. A single bit
 from the 2-valuation chooses whether to multiply the input by two. -/
@@ -23,32 +25,17 @@ part into an actual square. -/
 theorem scaled_odd_part_square (m t : PTm n)
     (h : Γ ⊢[PRAAx] oddPart m ≐ t*t) :
     Γ ⊢[PRAAx] pw two (par (val two m))*m ≐ liftRoot m t*liftRoot m t := by
-  let e := val two m
-  let f := par e
-  let k := half e+f
-  have expEq : Γ ⊢[PRAAx] e+f ≐ k+k :=
-    (congrAdd (half_par e) (.eqRefl _)).eqTrans (by dsimp only [k]; ipra_ring)
-  have factored : Γ ⊢[PRAAx] m ≐ pw two e*(t*t) :=
-    (cof_eq (le_refl two)).eqTrans (congrMul (.eqRefl _) h)
-  have combine : Γ ⊢[PRAAx] pw two f*(pw two e*(t*t)) ≐ pw two (e+f)*(t*t) :=
-    (by ipra_ring : Γ ⊢[PRAAx] pw two f*(pw two e*(t*t)) ≐ (pw two e*pw two f)*(t*t)).eqTrans
-      (congrMul (pw_add two e f).eqSymm (.eqRefl _))
-  have square : Γ ⊢[PRAAx] pw two (e+f)*(t*t) ≐ (pw two k*pw two k)*(t*t) :=
-    congrMul ((congrAp2 powF expEq (.eqRefl _)).eqTrans (pw_add two k k)) (.eqRefl _)
-  exact (congrMul (.eqRefl _) factored).eqTrans
-    (combine.eqTrans (square.eqTrans (by dsimp only [liftRoot, k, f, e]; ipra_ring)))
+  refine (congrMul (.eqRefl _) ((cof_eq (le_refl two)).eqTrans (congrMul (.eqRefl _) h))).eqTrans ?_
+  ipra_pow_eq with [half_par (val two m)] using [liftRoot]
 
 /-- A square odd part determines an ordinary square at either the
 original input or twice that input. -/
 theorem odd_part_square_cases (m t : PTm n) (h : Γ ⊢[PRAAx] oddPart m ≐ t*t) :
     Γ ⊢[PRAAx] (m ≐ liftRoot m t*liftRoot m t) ⋎ (two*m ≐ liftRoot m t*liftRoot m t) := by
   have scaled := scaled_odd_part_square m t h
-  refine .orE (par_cases (val two m)) ?_ ?_
-  · exact .orI₁ <|
-      ((congrMul ((congrAp2 powF Prf.hyp0 (.eqRefl _)).eqTrans (pw_zero _)) (.eqRefl _)).eqTrans
-        (by ipra_ring)).eqSymm.eqTrans scaled.wk
-  · exact .orI₂ <|
-      (congrMul ((congrAp2 powF Prf.hyp0 (.eqRefl _)).eqTrans (pw_one _)) (.eqRefl _)).eqSymm.eqTrans scaled.wk
+  ipra_rcases par_cases (val two m) as h0 | h1 with [scaled]
+  · exact .orI₁ (by ipra_rw! [← scaled, h0, pw_zero])
+  · exact .orI₂ (by ipra_rw! [← scaled, h1, pw_one])
 
 #print axioms scaled_odd_part_square
 #print axioms odd_part_square_cases

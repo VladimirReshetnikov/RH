@@ -1,4 +1,5 @@
 import IPRADerivations.DiophantineNumberTheory.Coprime
+import IPRADerivations.Core.LogicTactics
 
 /-! A deterministic factorization for the square branch of the quadratic
 twist second moment. It uses one gcd and three quotients. -/
@@ -36,10 +37,8 @@ theorem square_pair_factors (a b t : PTm n)
   have hv := pos_of_eq_mul ht et
   have cop := coprime_quotients (c := t) ha'
   have eb₀ := Common.mul_cancel_eq hd (square_alg₂ h ea et)
-  have dvdU : Γ ⊢[PRAAx] dvd u ((v*v)*d) :=
-    dvd_of_eq' hu ((mul_comm (v*v) d).eqTrans eb₀.eqSymm)
-  have ed : Γ ⊢[PRAAx] d ≐ u*g :=
-    eq_of_dvd' hu (gauss hu (coprime_mul hu cop cop) dvdU)
+  have ed : Γ ⊢[PRAAx] d ≐ u*g := eq_of_dvd' hu <|
+    gauss hu (coprime_mul hu cop cop) (dvd_of_eq' hu ((mul_comm (v*v) d).eqTrans eb₀.eqSymm))
   have hg := pos_of_eq_mul hd ed
   have ea' : Γ ⊢[PRAAx] a ≐ g*(u*u) :=
     ea.eqTrans ((congrMul ed (.eqRefl _)).eqTrans (by ipra_ring))
@@ -59,16 +58,15 @@ theorem square_pair_factor_bounds (a b t X : PTm n)
     let g := quo d u
     Γ ⊢[PRAAx] le g X ⋏ le u X ⋏ le v X := by
   intro d u v g
-  have eq := square_pair_factors a b t ha hb h
-  have hg := Common.pos_of_one_le eq.andE₂.andE₂.andE₁
-  have hu := Common.pos_of_one_le eq.andE₂.andE₂.andE₂.andE₁
-  have hv := Common.pos_of_one_le eq.andE₂.andE₂.andE₂.andE₂
-  have gd : Γ ⊢[PRAAx] dvd g a := dvd_of_eq' hg eq.andE₁
-  have ud : Γ ⊢[PRAAx] dvd u a := dvd_of_eq' hu (w := g*u) (eq.andE₁.eqTrans (by ipra_ring))
-  have vd : Γ ⊢[PRAAx] dvd v b := dvd_of_eq' hv (w := g*v) (eq.andE₂.andE₁.eqTrans (by ipra_ring))
-  exact .andI (le_trans (dvd_le' hg gd (Common.pos_of_one_le ha)) haX)
-    (.andI (le_trans (dvd_le' hu ud (Common.pos_of_one_le ha)) haX)
-      (le_trans (dvd_le' hv vd (Common.pos_of_one_le hb)) hbX))
+  ipra_rcases square_pair_factors a b t ha hb h as ⟨ea, eb, hg, hu, hv⟩
+  have pg := Common.pos_of_one_le hg
+  have pu := Common.pos_of_one_le hu
+  have pv := Common.pos_of_one_le hv
+  have pa := Common.pos_of_one_le ha
+  dsimp only [g, u, v, d]
+  exact .andI (le_trans (dvd_le' pg (dvd_of_eq' pg ea) pa) haX)
+    (.andI (le_trans (dvd_le' pu (dvd_of_eq' pu (w := g*u) (ea.eqTrans (by ipra_ring))) pa) haX)
+      (le_trans (dvd_le' pv (dvd_of_eq' pv (w := g*v) (eb.eqTrans (by ipra_ring))) (Common.pos_of_one_le hb)) hbX))
 
 #print axioms square_pair_factors
 #print axioms square_pair_factor_bounds
