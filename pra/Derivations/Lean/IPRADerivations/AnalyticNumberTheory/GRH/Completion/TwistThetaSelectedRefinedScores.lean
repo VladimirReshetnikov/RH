@@ -42,6 +42,13 @@ open TwistThetaTruncationGrid (coefficientCutoff rootScale)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
+theorem sum_score_with_common_allowance (l m ε : PTm n) :
+    Γ ⊢[PRAAx] add (add l ε) (add m ε) ≐ add (add l m) (add ε ε) :=
+  (add_associative l ε (add m ε)).eqTrans
+    ((add_congr (.eqRefl l) ((add_associative ε m ε).eqSymm.eqTrans
+      ((add_congr (add_commutative ε m) (.eqRefl ε)).eqTrans (add_associative m ε ε)))).eqTrans
+      (add_associative l m (add ε ε)).eqSymm)
+
 private theorem pair_allowance (l m : PTm n) :
     let ε := fraction one (num 128)
     Γ ⊢[PRAAx] add (add l ε) (add m ε) ≐ add (add l m) (fraction one (num 64)) := by
@@ -49,10 +56,7 @@ private theorem pair_allowance (l m : PTm n) :
   have combine := (add_fraction_same (Γ := Γ) one one (num 128) (by ipra_pos)).eqTrans
     ((fraction_congr (by ipra_ring) (by ipra_ring)).eqTrans
       (fraction_rescale one (num 64) two (by ipra_pos) (by ipra_pos)))
-  exact (add_associative l ε (add m ε)).eqTrans
-    ((add_congr (.eqRefl l) ((add_associative ε m ε).eqSymm.eqTrans
-      ((add_congr (add_commutative ε m) (.eqRefl ε)).eqTrans (add_associative m ε ε)))).eqTrans
-      ((add_associative l m (add ε ε)).eqSymm.eqTrans (add_congr (.eqRefl _) combine)))
+  exact (sum_score_with_common_allowance l m ε).eqTrans (add_congr (.eqRefl _) combine)
 
 def pairedRefinement (f g : PTm 2) (i q k h R j p x z H : PTm n) : PTm n :=
   let T := timeCutoff q k h
@@ -141,7 +145,7 @@ def pairedLongerRefinementAtTime (f g : PTm 2) (i T L R j p x z H : PTm n) : PTm
 def pairedLongerRefinement (f g : PTm 2) (i q k h L R j p x z H : PTm n) : PTm n :=
   pairedLongerRefinementAtTime f g i (timeCutoff q k h) L R j p x z H
 
-private theorem score_at_time (f : PTm 2) (i T j p x z : PTm n) :
+theorem score_at_time (f : PTm 2) (i T j p x z : PTm n) :
     let N := coefficientCutoff T
     let K := meshFactor T N
     Γ ⊢[PRAAx] scoreAt f i (chartAtTime T j p x z) ≐
