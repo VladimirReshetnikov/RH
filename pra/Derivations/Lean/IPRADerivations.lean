@@ -7970,6 +7970,7 @@ import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierMomentCo
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierQuadraticIncrement
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierPhaseIncrement
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierProductCell
+import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierFrequencyCell
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierOddCoefficient
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierEvenCoefficient
 import IPRADerivations.Analysis.Exponential.Estimates.Magnitude.GaussianNamedNegativeExponentialBound
