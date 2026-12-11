@@ -30,7 +30,7 @@ open MetricTactics (qnegative_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem point_scale (negative : Bool) (A B C D : PTm n)
+theorem point_scale (negative : Bool) (A B C D : PTm n)
     (hB : Γ ⊢[PRAAx] le one B) (hD : Γ ⊢[PRAAx] le one D) :
     Γ ⊢[PRAAx] qmul (point negative A B) (fraction C D) ≐ point negative (A*C) (B*D) := by
   have parts := qmul_represents (Γ := Γ) (point negative A B) (fraction C D) (native negative A)

@@ -8005,6 +8005,7 @@ import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierEndpoint
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierMomentRelation
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierCofinalMoments
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierMomentSolve
+import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierFrequencyGrid
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierOddCoefficient
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierEvenCoefficient
 import IPRADerivations.Analysis.Exponential.Estimates.Magnitude.GaussianNamedNegativeExponentialBound

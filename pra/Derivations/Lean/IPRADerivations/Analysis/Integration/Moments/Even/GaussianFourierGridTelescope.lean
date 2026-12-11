@@ -119,7 +119,7 @@ theorem cell_den_positive (p b B d : PTm n) (hb : Γ ⊢[PRAAx] le one b)
   exact positive_product _ _ (positive_product _ _ (positive_product _ _ D D) (positive_product _ _ H H))
     (unit_positive p)
 
-private theorem step_to_difference (u v L A D : PTm n) (hv : Γ ⊢[PRAAx] canonical v)
+theorem step_to_difference (u v L A D : PTm n) (hv : Γ ⊢[PRAAx] canonical v)
     (h : Γ ⊢[PRAAx] distanceBounded u (qmul v (qadd qone L)) A D) :
     Γ ⊢[PRAAx] distanceBounded (qsub u v) (qmul v L) A D := by
   let w := qmul v L
