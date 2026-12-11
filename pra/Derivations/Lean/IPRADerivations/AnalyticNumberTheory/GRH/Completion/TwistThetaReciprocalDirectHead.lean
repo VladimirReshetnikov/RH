@@ -63,28 +63,28 @@ private theorem power_radius (p w R B b V Q : PTm n)
 
 /-- A row-wise theta cap proportional to the square root of the
 conductor yields an integrated native head cap proportional only to C. -/
-theorem direct_head_bound (f : PTm 2) (P A V C N prime k p x z Hpow w R B : PTm n)
+theorem direct_head_prefix_bound (f : PTm 2) (P A L V C N prime k p x z Hpow w R B : PTm n)
     (hP : Γ ⊢[PRAAx] le one P) (hA : Γ ⊢[PRAAx] le one A) (hV : Γ ⊢[PRAAx] le one V)
-    (seam : Γ ⊢[PRAAx] num 16*(P*A) ≐ V)
+    (short : Γ ⊢[PRAAx] le L A) (seam : Γ ⊢[PRAAx] num 16*(P*A) ≐ V)
     (phase : Γ ⊢[PRAAx] GaussianEulerLowerPowerCoefficients.source w R B two)
-    (thetaCaps : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift A) ⟶
+    (thetaCaps : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift L) ⟶
       bounded (thetaSum f (Syn.shift N) (succ (Syn.shift prime)) (succ (var 0)) (Syn.shift V)
         (Syn.shift k) (Syn.shift p) (Syn.shift x) (Syn.shift z)) (Syn.shift (C*scale P)) one)) :
-    Γ ⊢[PRAAx] bounded (sum (originalBody f) A (originalData N prime zero V k p x z Hpow V w B)) (num 40*C) one := by
+    Γ ⊢[PRAAx] bounded (sum (originalBody f) L (originalData N prime zero V k p x z Hpow V w B)) (num 40*C) one := by
   let d := originalData N prime zero V k p x z Hpow V w B
   let F := num 128*C*P
-  have rows : Γ ⊢[PRAAx] radiusRows (originalBody f) incrementBody A d (scale A) F V := by
+  have rows : Γ ⊢[PRAAx] radiusRows (originalBody f) incrementBody L d (scale A) F V := by
     unfold radiusRows
-    ipra_enter [hi] with [hP, hA, hV, seam, phase, thetaCaps]
+    ipra_enter [hi] with [hP, hA, hV, short, seam, phase, thetaCaps]
       using [d, F, subst_originalData, TwistThetaSquareRootMesh.subst_scale,
         GaussianEulerLowerPowerCoefficients.subst_source, subst_thetaSum]
     let sh (x : PTm n) := Syn.shift x
     let i : PTm (n+1) := var 0
-    let Δ := lt i (sh A) :: Γ.map Fm.shift
+    let Δ := lt i (sh L) :: Γ.map Fm.shift
     let b := succ i
     let M := scale (sh P)
-    let L := scale (sh A)
-    let inc := increment L i
+    let rootScale := scale (sh A)
+    let inc := increment rootScale i
     let Q := num 32*M*inc
     let s := powerPrecision (sh V) (sh Hpow)
     let u := powerData (sh w) (sh B) b (sh V)
@@ -95,13 +95,13 @@ theorem direct_head_bound (f : PTm 2) (P A V C N prime k p x z Hpow w R B : PTm 
       (num 16) (sh P) (by ipra_pos) hP
     have inside : Δ ⊢[PRAAx] le (sh A) (num 16*(sh P*sh A)) :=
       le_congr (one_mul (sh A)) (by ipra_ring) (mul_le_mul_right (sh A) pos)
-    have bV : Δ ⊢[PRAAx] le b (sh V) := le_trans hi (le_congr (.eqRefl _) seam inside)
+    have bV : Δ ⊢[PRAAx] le b (sh V) := le_trans (le_trans hi short) (le_congr (.eqRefl _) seam inside)
     have hs : Δ ⊢[PRAAx] GaussianEulerLowerPowerOrder.source (sh w) (sh R) (sh B) two b (sh V) :=
       .andI phase (.andI (.andI hb hV) bV)
-    have hL : Δ ⊢[PRAAx] le one L := by ipra_pos using [L, scale]
+    have hL : Δ ⊢[PRAAx] le one rootScale := by ipra_pos using [rootScale, scale]
     have MLower : Δ ⊢[PRAAx] le (sh P) (M*M) := le_of_lt (lt_isqrt_succ_sq (sh P))
     have edge : Δ ⊢[PRAAx] le (sh A) ((num 4*inc)*(num 4*inc)*b) :=
-      le_trans (increment_budget (sh A) hA).andE₁ (increment_square_lower L i hL)
+      le_trans (increment_budget (sh A) hA).andE₁ (increment_square_lower rootScale i hL)
     have coins : Δ ⊢[PRAAx] le (two*sh V) (Q*Q*b) := by
       have prod := Common.mul_le_mul MLower edge
       have factor : Δ ⊢[PRAAx] le (num 512) (num 1024) := by ipra_le!
@@ -136,15 +136,33 @@ theorem direct_head_bound (f : PTm 2) (P A V C N prime k p x z Hpow w R B : PTm 
         (mul_le_mul_left (num 32*sh C*inc) cap))
     exact bound_congr read.eqSymm (.eqRefl _) (.eqRefl _)
       (bounded_radius_mono _ _ _ _ _ hV hV clear scaled)
-  have result := bounded_by_natural_fold (originalBody f) incrementBody A d (scale A) F V hV rows
-  have count := (increment_budget A hA).andE₂
-  have total : Γ ⊢[PRAAx] le (F*ap2 (sumF incrementBody) A (scale A)) ((num 40*C)*V) :=
+  have result := bounded_by_natural_fold (originalBody f) incrementBody L d (scale A) F V hV rows
+  let r := scale A
+  have endpoint : Γ ⊢[PRAAx] le (TwistThetaSquareRootMesh.root r L) (TwistThetaSquareRootMesh.root r A) :=
+    Isqrt.le_of_sq_le (le_trans (isqrt_le (r*r*L)) (mul_le_mul_left (r*r) short))
+  have partialCount : Γ ⊢[PRAAx] le (ap2 (sumF incrementBody) L r) (ap2 (sumF incrementBody) A r) :=
+    le_congr (TwistThetaSquareRootMesh.increment_sum L r).eqSymm
+      (TwistThetaSquareRootMesh.increment_sum A r).eqSymm (add_le_add₂ endpoint short)
+  have count := le_trans partialCount (increment_budget A hA).andE₂
+  have total : Γ ⊢[PRAAx] le (F*ap2 (sumF incrementBody) L (scale A)) ((num 40*C)*V) :=
     le_trans (mul_le_mul_left F count)
       (le_congr (.eqRefl _) (congrMul (.eqRefl _) seam)
         (by unfold F; ipra_le!))
   refine bounded_radius_mono _ _ V (num 40*C) one hV (le_refl one) ?_ result
   exact le_congr (Common.mul_one_right _).eqSymm (.eqRefl _) total
 
+/-- Integrate the full prefix ending at the exact reciprocal seam. -/
+theorem direct_head_bound (f : PTm 2) (P A V C N prime k p x z Hpow w R B : PTm n)
+    (hP : Γ ⊢[PRAAx] le one P) (hA : Γ ⊢[PRAAx] le one A) (hV : Γ ⊢[PRAAx] le one V)
+    (seam : Γ ⊢[PRAAx] num 16*(P*A) ≐ V)
+    (phase : Γ ⊢[PRAAx] GaussianEulerLowerPowerCoefficients.source w R B two)
+    (thetaCaps : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift A) ⟶
+      bounded (thetaSum f (Syn.shift N) (succ (Syn.shift prime)) (succ (var 0)) (Syn.shift V)
+        (Syn.shift k) (Syn.shift p) (Syn.shift x) (Syn.shift z)) (Syn.shift (C*scale P)) one)) :
+    Γ ⊢[PRAAx] bounded (sum (originalBody f) A (originalData N prime zero V k p x z Hpow V w B)) (num 40*C) one :=
+  direct_head_prefix_bound f P A A V C N prime k p x z Hpow w R B hP hA hV (le_refl A) seam phase thetaCaps
+
+#print axioms direct_head_prefix_bound
 #print axioms direct_head_bound
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaReciprocalDirectHead
