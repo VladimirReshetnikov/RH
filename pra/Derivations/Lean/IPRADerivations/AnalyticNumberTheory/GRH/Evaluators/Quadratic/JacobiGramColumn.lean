@@ -46,16 +46,18 @@ private theorem character_congr (m : PTm n) {a b : PTm n} (same : Γ ⊢[PRAAx] 
   · ipra_congr (JacobiCharacter.negative (var 0) (var 1) : PTm 2)
       with [.eqRefl m, same] using [JacobiCharacter.subst_negative]
 
-/-- Read a literal weighted entry as the product of its character and input values. -/
-theorem kernel_at (f : ZB) (m u j x : PTm n) :
-    ZT.toZ Γ (entry (kernel f) u j (pairT m x)) = ZT.toZ Γ (character m (u+j) * f.val j x) := by
+/-- Read both natural parts of a weighted entry before taking their signed difference. -/
+theorem kernel_parts_at (f : ZB) (m u j x : PTm n) :
+    let a := entry (kernel f) u j (pairT m x)
+    let b := character m (u+j) * f.val j x
+    Γ ⊢[PRAAx] (a.pos ≐ b.pos) ⋏ (a.neg ≐ b.neg) := by
   have readPos : Γ ⊢[PRAAx] JacobiCharacter.positive (fstT (pairT m x)) (u+j) ≐ JacobiCharacter.positive m (u+j) := by
     ipra_congr (JacobiCharacter.positive (var 0) (var 1) : PTm 2)
       with [fst_pair _ _, .eqRefl (u+j)] using [JacobiCharacter.subst_positive]
   have readNeg : Γ ⊢[PRAAx] JacobiCharacter.negative (fstT (pairT m x)) (u+j) ≐ JacobiCharacter.negative m (u+j) := by
     ipra_congr (JacobiCharacter.negative (var 0) (var 1) : PTm 2)
       with [fst_pair _ _, .eqRefl (u+j)] using [JacobiCharacter.subst_negative]
-  apply toZ_parts
+  refine .andI ?_ ?_
   · change Γ ⊢[PRAAx] Syn.subst ![u,j,pairT m x] ((kernelCharacter * kernelWeight f).pos) ≐ _
     change Γ ⊢[PRAAx] Syn.subst ![u,j,pairT m x]
       (JacobiCharacter.positive (fstT (var 2)) (var 0+var 1) * inst2 f.pos (var 1) (sndT (var 2)) +
@@ -72,6 +74,12 @@ theorem kernel_at (f : ZB) (m u j x : PTm n) :
       subst_inst2, subst_fstT, subst_sndT, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
     exact congrAdd (congrMul readPos (congrInst2 f.neg (.eqRefl j) (snd_pair _ _)))
       (congrMul readNeg (congrInst2 f.pos (.eqRefl j) (snd_pair _ _)))
+
+/-- Read a literal weighted entry as the product of its character and input values. -/
+theorem kernel_at (f : ZB) (m u j x : PTm n) :
+    ZT.toZ Γ (entry (kernel f) u j (pairT m x)) = ZT.toZ Γ (character m (u+j) * f.val j x) := by
+  have parts := kernel_parts_at (Γ := Γ) f m u j x
+  exact toZ_parts parts.andE₁ parts.andE₂
 
 private def correlation (m j k : PTm n) : ZT n :=
   ⟨JacobiCorrelationComposition.positive m j k, JacobiCorrelationComposition.negative m j k⟩
@@ -151,6 +159,7 @@ theorem column_prime (f : ZB) (p i L x : PTm n) (hp : Γ ⊢[PRAAx] Primes.prime
     linear_combination balance
   exact (column_eq (Γ := Γ) f p i L x).trans (congrArg (ZT.toZ Γ (f.val j x * f.val k x) * ·) value)
 
+#print axioms kernel_parts_at
 #print axioms kernel_at
 #print axioms column_eq
 #print axioms column_prime
