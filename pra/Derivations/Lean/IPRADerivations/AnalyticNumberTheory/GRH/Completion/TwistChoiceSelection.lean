@@ -28,7 +28,7 @@ open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.PacketLanguage (primeCode)
 open LeanProofs.IPRA.Foundations.BooleanBits (Bit band_bit left_of_band right_of_band)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (and_both)
-open LeanProofs.IPRA.Foundations.BoundedReflection (ex_cases ex_elim ex_least ex_none wit)
+open LeanProofs.IPRA.Foundations.BoundedReflection (ex_cases ex_intro ex_elim ex_least ex_none wit)
 open LeanProofs.IPRA.Foundations
 open LeanProofs.IPRA.Common (eq_of_eqb eqb_compl_add eqb_zero_or_one)
 open TwistChoiceCount (meanConst primeBound schedule_gap two_pow_positive width widthExponent)
@@ -151,6 +151,19 @@ private theorem candidate_partition (detector : PTm 2) (d x : PTm n) :
   exact ((mul_add _ _ _).eqSymm.eqTrans
     (congrMul (.eqRefl _) (eqb_compl_add (inst2 detector d x) zero))).eqTrans (by ipra_ring)
 
+private theorem chosen_of_hit (test : PTm 2) (D x : PTm n)
+    (hit : Γ ⊢[PRAAx] BoundedReflection.exB (unmarkedBody test) (succ D) x ≐ one) :
+    let d := chosen test D x
+    Γ ⊢[PRAAx] le d D ⋏ ((candidateBit d x ≐ one) ⋏ (inst2 test d x ≐ zero)) := by
+  intro d
+  have accepted := ex_elim (unmarkedBody test) hit
+  have bit : Γ ⊢[PRAAx] inst2 (unmarkedBody test) d x ≐ one :=
+    .orE (unmarked_cases test d x) (.botE _ (.impE accepted.andE₂.wk Prf.hyp0)) Prf.hyp0
+  rw [unmarked_body_at] at bit
+  exact .andI (Order.le_of_lt_succ accepted.andE₁)
+    (.andI (left_of_band (candidate_cases d x) bit)
+      (eq_of_eqb (right_of_band (eqb_zero_or_one _ _) bit)))
+
 /-- A strict count gap produces an explicit prime candidate with zero detector
 output. Every index smaller than the selected one has zero unmarked indicator. -/
 theorem choose_of_count_gap (detector : PTm 2) (D x : PTm n)
@@ -171,13 +184,7 @@ theorem choose_of_count_gap (detector : PTm 2) (D x : PTm n)
           ((congrAdd (.eqRefl _) unmarked).eqTrans (LeanProofs.IPRA.add_zero _))).eqSymm
         (.eqRefl _) (le_refl _))
     exact le_lt_absurd _ conflict gap
-  have accepted := ex_elim body hit
-  have bit : Γ ⊢[PRAAx] inst2 body d x ≐ one :=
-    .orE (unmarked_cases detector d x) (.botE _ (.impE accepted.andE₂.wk Prf.hyp0)) Prf.hyp0
-  rw [unmarked_body_at] at bit
-  exact .andI (Order.le_of_lt_succ accepted.andE₁)
-    (.andI (left_of_band (candidate_cases d x) bit)
-      (eq_of_eqb (right_of_band (eqb_zero_or_one _ _) bit)))
+  exact chosen_of_hit detector D x hit
 
 /-- There is no unmarked candidate smaller than the selector. -/
 theorem before_chosen (detector : PTm 2) (D x i : PTm n)
@@ -215,11 +222,35 @@ theorem certificate_of_choice (detector : PTm 2) (D x : PTm n) (certificate : Fm
     with [witness.andE₁, witness.andE₂.andE₁, witness.andE₂.andE₂]
     using [subst_candidateBit]
 
+/-- The count argument proves that a separate table search succeeds. The returned prime is the
+first candidate passing the table test, whose success is encoded by zero. -/
+theorem first_passing_of_count_gap (detector failureTest : PTm 2) (D x : PTm n)
+    (gap : Γ ⊢[PRAAx] lt (markedCount detector D x) (candidateCount D x))
+    (bridge : Γ ⊢[PRAAx] .all (le (var 0) (Syn.shift D) ⟶
+      (candidateBit (var 0) (Syn.shift x) ≐ one) ⟶
+      (inst2 detector (var 0) (Syn.shift x) ≐ zero) ⟶
+      (inst2 failureTest (var 0) (Syn.shift x) ≐ zero))) :
+    let d := chosen failureTest D x
+    Γ ⊢[PRAAx] le d D ⋏ ((candidateBit d x ≐ one) ⋏ (inst2 failureTest d x ≐ zero)) := by
+  let witness := chosen detector D x
+  have hw := choose_of_count_gap detector D x gap
+  have pass : Γ ⊢[PRAAx] inst2 failureTest witness x ≐ zero := by
+    ipra_elim bridge at witness with [hw.andE₁, hw.andE₂.andE₁, hw.andE₂.andE₂]
+      using [subst_candidateBit]
+  have accepted : Γ ⊢[PRAAx] inst2 (unmarkedBody failureTest) witness x ≐ one := by
+    rw [unmarked_body_at]
+    exact and_both hw.andE₂.andE₁ (eqb_of_eq pass)
+  have nonzero : Γ ⊢[PRAAx] neg (inst2 (unmarkedBody failureTest) witness x ≐ zero) :=
+    .impI (BoundedReflection.one_ne_zero _ (accepted.wk.eqSymm.eqTrans Prf.hyp0))
+  exact chosen_of_hit failureTest D x
+    (ex_intro (unmarkedBody failureTest) nonzero (Order.lt_succ_of_le hw.andE₁))
+
 #print axioms candidate_guards
 #print axioms candidate_bit_of_guards
 #print axioms choose_of_count_gap
 #print axioms before_chosen
 #print axioms choose_of_schedule
 #print axioms certificate_of_choice
+#print axioms first_passing_of_count_gap
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistChoiceSelection
