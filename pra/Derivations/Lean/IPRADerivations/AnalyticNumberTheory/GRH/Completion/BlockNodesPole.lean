@@ -153,20 +153,13 @@ theorem nodes_pole_contradiction
         (inst3 (windowProgram (stageGrid (nodesGrid g s₀ cap extra T P)) cap) (scalarAt T x) (scalarAt P x) x)
         (pairT (succ (inst3 degreeProgram (scalarAt T x) (scalarAt P x) x)) (pairT (scalarAt T x) x)))
       (succ (two*(B+one))) one) :
-    Γ ⊢[PRAAx] φ := by
-  have all : [cofinalGuard g s₀ M] ⊢[PRAAx]
-      (source (liftInputs s₀).leftModulus (liftInputs s₀).twist ⋏
-        source (liftInputs s₀).rightModulus (liftInputs s₀).twist ⋏
-        le (PrimeRemainderCofinalPlaces.cutoffWithPlaces (liftInputs s₀) (lift (blockOrder g)))
-          NearRowsCofinal.cutoffCoordinate ⋏
-        le one M ⋏ scalarAtCutoff (liftInputs s₀) (lift (blockOrder g)) M) := Prf.hyp0
-  exact chosen_pole_contradiction g s₀ (demandProgram cap extra T P) (blockFloor g s₀) M
-    (cofinalGuard g s₀ M) phase cap extra G (scalarAt T x) (scalarAt P x) x B φ
-    all.andE₁ all.andE₂.andE₁ all.andE₂.andE₂.andE₁ all.andE₂.andE₂.andE₂.andE₁
-    all.andE₂.andE₂.andE₂.andE₂
-    (node_guards substPair g s₀ (demandProgram cap extra T P) M _ x srcF srcG unitAtNodes scalar)
-    hu hv (demand_floor cap extra T P x)
-    germs overlap hC₀ initial hC hcan germ hP hc witness
+    Γ ⊢[PRAAx] φ :=
+  let all : [cofinalGuard g s₀ M] ⊢[PRAAx] cofinalGuard g s₀ M := Prf.hyp0
+  chosen_pole_contradiction g s₀ (demandProgram cap extra T P) (blockFloor g s₀) M
+    (cofinalGuard g s₀ M) phase cap extra G (scalarAt T x) (scalarAt P x) x B φ all.andE₁
+    all.andE₂.andE₁ all.andE₂.andE₂.andE₁ all.andE₂.andE₂.andE₂.andE₁ all.andE₂.andE₂.andE₂.andE₂
+    (node_guards substPair g s₀ (demandProgram cap extra T P) M _ x srcF srcG unitAtNodes scalar) hu hv
+    (demand_floor cap extra T P x) germs overlap hC₀ initial hC hcan germ hP hc witness
 
 #print axioms nodes_pole_contradiction
 

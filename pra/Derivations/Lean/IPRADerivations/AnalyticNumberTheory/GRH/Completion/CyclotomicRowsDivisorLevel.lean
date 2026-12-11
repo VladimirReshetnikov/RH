@@ -55,19 +55,13 @@ open CyclotomicRowsEulerRows (differentRows cofactorRows different_shape cofacto
   different_integer cofactor_integer different_match cofactor_match)
 open CyclotomicRowsFinalLevel (discriminant_of_cyclotomic_rows selected_level_at_cyclotomic_rows)
 open FinalLevelCofinalLog (cofinal_weight_guards)
-open FinalLevelCofinalPower (integralDenominator integralNumerator piBracketConclusion piPrecision)
+open FinalLevelCofinalPower (piBracketConclusion piPrecision)
 open FinalLevelDifferentNorm (discriminant normMagnitude)
 open FinalLevelPlaceCount (fullCount)
-open FinalLevelPowerWindow (upper)
-open FinalLevelRationalCutoff (roundUp)
 open FinalLevelTargetPower (levelPower)
 open PrimeRemainderAdmissibleConductor (conductor)
 open PrimeRemainderCenterName (source)
-open PrimeRemainderCofinalPrincipalLevel (cutoffWithPrincipal windowWidth)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
-open PrincipalLevelModulus (progressionModulus)
-open PrincipalLevelPrimeWindowScan (intervalRow selectInterval)
-open PrincipalLevelSplitRoot (betaReal betaImag)
 open PrimeWindowSupplyCofinal (cutoffWithSupply)
 open PrimeWindowTowerFinalSubstitution (supplyThreshold)
 
@@ -85,11 +79,10 @@ theorem discriminant_of_integer_divisor {n : ℕ} {Θ : List (Fm PTm n)} (F C q 
     let D := discriminant F (differentRows F f) d f
     Θ ⊢[PRAAx] le one D ⋏ le D (pw (q*d) (levelPower f)) ⋏
       dvd (normMagnitude F (differentRows F f) f) (pw q f) :=
-  discriminant_of_cyclotomic_rows F (differentRows F f) (cofactorRows F C f (pred q)) q d f hf hq hd
-    len fRows (different_shape F f) (cofactor_shape F C f (pred q)) iF
-    (different_integer F f hf len fRows iF)
-    (cofactor_integer F C f (pred q) hf len fRows cLen cRows iF iC) divides
-    (different_match F f hf len fRows) (cofactor_match F C f (pred q) hf len fRows cLen cRows cMatch)
+  discriminant_of_cyclotomic_rows F (differentRows F f) (cofactorRows F C f (pred q)) q d f hf hq hd len fRows
+    (different_shape F f) (cofactor_shape F C f (pred q)) iF (different_integer F f hf len fRows iF)
+    (cofactor_integer F C f (pred q) hf len fRows cLen cRows iF iC) divides (different_match F f hf len fRows)
+    (cofactor_match F C f (pred q) hf len fRows cLen cRows cMatch)
 
 variable {Γ : List (Fm PTm 1)}
 
@@ -117,16 +110,13 @@ theorem selected_level_at_integer_divisor (s : Inputs) (x t F C j : PTm 1)
     (later : Γ ⊢[PRAAx] le (piPrecision s x) j) :
     let D := discriminant F (differentRows F (fullCount s.leftModulus x)) s.twist
       (fullCount s.leftModulus x)
-    Γ ⊢[PRAAx] piBracketConclusion s x t D j := by
-  have principal : Γ ⊢[PRAAx] le (cutoffWithPrincipal s t) x := le_trans (le_add_right _ _) large
+    Γ ⊢[PRAAx] piBracketConclusion s x t D j :=
   have hf : Γ ⊢[PRAAx] le one (fullCount s.leftModulus x) :=
-    (cofinal_weight_guards s x t one srcF srcG principal orig).andE₂.andE₁
-  let f := fullCount s.leftModulus x
-  let k := pred (conductor s.leftModulus x)
-  exact selected_level_at_cyclotomic_rows s x t F (differentRows F f) (cofactorRows F C f k) j
-    srcF srcG large orig twistDivides len fRows (different_shape F f) (cofactor_shape F C f k) iF
-    (different_integer F f hf len fRows iF) (cofactor_integer F C f k hf len fRows cLen cRows iF iC)
-    divides (different_match F f hf len fRows)
+    (cofinal_weight_guards s x t one srcF srcG (le_trans (le_add_right _ _) large) orig).andE₂.andE₁
+  let f := fullCount s.leftModulus x; let k := pred (conductor s.leftModulus x)
+  selected_level_at_cyclotomic_rows s x t F (differentRows F f) (cofactorRows F C f k) j srcF srcG large orig
+    twistDivides len fRows (different_shape F f) (cofactor_shape F C f k) iF (different_integer F f hf len fRows iF)
+    (cofactor_integer F C f k hf len fRows cLen cRows iF iC) divides (different_match F f hf len fRows)
     (cofactor_match F C f k hf len fRows cLen cRows cMatch) later
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CyclotomicRowsDivisorLevel

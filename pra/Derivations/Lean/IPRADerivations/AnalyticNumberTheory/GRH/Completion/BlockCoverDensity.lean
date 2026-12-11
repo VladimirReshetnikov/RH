@@ -56,15 +56,13 @@ open ActualScheduleAssembly (densityInputs germInputs onSchedule quadratureOverl
 open ActualScheduleClock (capProgram tail demand degreeProgram)
 open ActualScheduleFamily (source_ready_stage stageGrid)
 open ActualScheduleWindow (windowProgram gridGuards)
-open BlockCoverFloor
-  (firstWindow subst_firstWindow gridRoom subst_gridRoom scheduleFloor subst_scheduleFloor
-    stage_window_le final_window_le stage_guards)
+open BlockCoverFloor (firstWindow subst_firstWindow gridRoom subst_gridRoom scheduleFloor subst_scheduleFloor
+  stage_window_le final_window_le stage_guards)
 open BlockCoverStage (near_rows_stage subst_nearRows)
 open FinitePolePilotBox (phaseBody phaseBounds)
 open FinitePolePilotChain (diskCap)
 open FinitePolePilotDisk (innerAgreement)
-open PrimeRemainderDyadicLaplaceQuadrature
-  (Grid argumentBody nearRows sourceReady subst_sourceReady weightBody)
+open PrimeRemainderDyadicLaplaceQuadrature (Grid argumentBody nearRows sourceReady subst_sourceReady weightBody)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients)
 open PrimeRemainderLaplaceCoefficientBuffer (buffer)
 
@@ -84,8 +82,7 @@ theorem stage_density (g₀ : Grid) (cap : PTm 2) (extra : PTm 3) (T P t x : PTm
     Γ ⊢[PRAAx] densityInputs (stageGrid g₀) (windowProgram (stageGrid g₀) cap) (demand cap extra) t
       (horizon (demand cap extra) T P (succ t) x) x :=
   .andI (source_ready_stage g₀ t x ready)
-    (near_rows_stage g₀ _ t x
-      (near_prefix g₀ _ _ x (stage_window_le g₀ cap extra T P t x ht) rows))
+    (near_rows_stage g₀ _ t x (near_prefix g₀ _ _ x (stage_window_le g₀ cap extra T P t x ht) rows))
 
 /-- The density inputs of the stage `T` at the final demand `P`. -/
 theorem final_density (g₀ : Grid) (cap : PTm 2) (extra : PTm 3) (T P x : PTm n)
@@ -106,13 +103,11 @@ private theorem shifted_base (g₀ : Grid) (cap : PTm 2) (extra : PTm 3) (T P x 
       (Δ ⊢[PRAAx] nearRows g₀ (largestWindow g₀ cap extra (Syn.shift T) (Syn.shift P) (Syn.shift x))
         (Syn.shift x)) ∧
       (Δ ⊢[PRAAx] gridRoom g₀
-        (scheduleFloor cap extra (Syn.shift T) (Syn.shift P) zero (Syn.shift x)) (Syn.shift x)) := by
-  refine ⟨?_, ?_, ?_⟩
-  · simpa only [Fm.shift, subst_sourceReady, Syn.shift] using ready.shift.wk
-  · simpa only [Fm.shift, subst_nearRows, largestWindow, subst_firstWindow, subst_scheduleFloor,
-      PTm.subst_zero, Syn.shift] using rows.shift.wk
-  · simpa only [Fm.shift, subst_gridRoom, subst_scheduleFloor, PTm.subst_zero, Syn.shift] using
-      room.shift.wk
+        (scheduleFloor cap extra (Syn.shift T) (Syn.shift P) zero (Syn.shift x)) (Syn.shift x)) :=
+  ⟨by simpa only [Fm.shift, subst_sourceReady, Syn.shift] using ready.shift.wk,
+   by simpa only [Fm.shift, subst_nearRows, largestWindow, subst_firstWindow, subst_scheduleFloor,
+      PTm.subst_zero, Syn.shift] using rows.shift.wk,
+   by simpa only [Fm.shift, subst_gridRoom, subst_scheduleFloor, PTm.subst_zero, Syn.shift] using room.shift.wk⟩
 
 /-- **The density inputs on the schedule** (the hypothesis `density` of
 `concrete_pole_contradiction` for the stage family). -/
@@ -123,10 +118,9 @@ theorem schedule_density (g₀ : Grid) (cap : PTm 2) (extra : PTm 3) (T P x : PT
     Γ ⊢[PRAAx] onSchedule T
       (densityInputs (stageGrid g₀) (windowProgram (stageGrid g₀) cap) (demand cap extra) (var 0)
         (horizon (demand cap extra) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x))
-        (Syn.shift x)) := by
-  obtain ⟨ready', rows', -⟩ := shifted_base g₀ cap extra T P x ready rows room
-  exact .allI (.impI (stage_density g₀ cap extra (Syn.shift T) (Syn.shift P) (var 0) (Syn.shift x)
-    Prf.hyp0 ready' rows'))
+        (Syn.shift x)) :=
+  let ⟨ready', rows', _⟩ := shifted_base g₀ cap extra T P x ready rows room
+  .allI (.impI (stage_density g₀ cap extra (Syn.shift T) (Syn.shift P) (var 0) (Syn.shift x) Prf.hyp0 ready' rows'))
 
 /-- **The grid guards on the schedule** (the hypothesis `guards` of `concrete_pole_contradiction`
 for the stage family). -/
@@ -139,10 +133,9 @@ theorem schedule_guards (g₀ : Grid) (cap : PTm 2) (extra : PTm 3) (T P x : PTm
         (num 32*tail cap (var 0)
           (horizon (demand cap extra) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x))
           (Syn.shift x))
-        (var 0) (Syn.shift x)) := by
-  obtain ⟨-, -, room'⟩ := shifted_base g₀ cap extra T P x ready rows room
-  exact .allI (.impI (stage_guards g₀ cap extra (Syn.shift T) (Syn.shift P) (var 0) (Syn.shift x)
-    Prf.hyp0 room'))
+        (var 0) (Syn.shift x)) :=
+  .allI (.impI (stage_guards g₀ cap extra (Syn.shift T) (Syn.shift P) (var 0) (Syn.shift x) Prf.hyp0
+    (shifted_base g₀ cap extra T P x ready rows room).2.2))
 
 /-- **The finite pole argument on the stage family, with the density inputs and the grid guards
 read from the base grid.** `concrete_pole_contradiction` for `stageGrid g₀`, with its hypotheses
@@ -181,9 +174,8 @@ theorem stage_pole_contradiction (g₀ : Grid) (phase cap : PTm 2) (extra G : PT
     Γ ⊢[PRAAx] φ :=
   have last := final_density g₀ cap extra T P x ready rows
   concrete_pole_contradiction (stageGrid g₀) phase cap extra G T P x B φ
-    (schedule_density g₀ cap extra T P x ready rows room) germs overlap
-    (schedule_guards g₀ cap extra T P x ready rows room) hC₀ initial last.andE₁ last.andE₂ hC hcan germ
-    hP hc witness
+    (schedule_density g₀ cap extra T P x ready rows room) germs overlap (schedule_guards g₀ cap extra T P x
+    ready rows room) hC₀ initial last.andE₁ last.andE₂ hC hcan germ hP hc witness
 
 #print axioms stage_density
 #print axioms schedule_density

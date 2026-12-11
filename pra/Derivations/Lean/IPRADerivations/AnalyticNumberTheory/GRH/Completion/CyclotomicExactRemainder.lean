@@ -30,8 +30,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CyclotomicExactRemainder
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qzero qadd qmul evaluate)
-open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr)
+open GaussianRationalHorner (qadd qmul evaluate)
+open GaussianRationalSyntheticDivision (qone qadd_congr)
 open GaussianRationalMonicReduction (reducedQuotient reducedRemainder reduction_evaluation)
 open GaussianRationalMonicRemainderUniqueness (sameDecomposition remainder_coefficients_unique_lengths)
 open GaussianRationalPolynomialBuffers (zeros zeros_length zeros_evaluation)
@@ -50,12 +50,11 @@ theorem sequence_ext (f g : PTm 2) (N x y A B : PTm n)
     (hA : Γ ⊢[PRAAx] A ≐ sequence f N x) (hB : Γ ⊢[PRAAx] B ≐ sequence g N y)
     (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
       entry (Syn.shift A) (var 0) ≐ entry (Syn.shift B) (var 0))) :
-    Γ ⊢[PRAAx] A ≐ B := by
-  refine hA.eqTrans ((sequence_congr_bounded f g N x y ?_).eqTrans hB.eqSymm)
-  have rule := h.allOpen
-  ipra_enter [hi] with [hA, hB]
-  exact (sequence_decode f hi).eqSymm.eqTrans ((entry_congr hA.eqSymm (.eqRefl _)).eqTrans
-    ((Prf.impE rule.wk hi).eqTrans ((entry_congr hB (.eqRefl _)).eqTrans (sequence_decode g hi))))
+    Γ ⊢[PRAAx] A ≐ B :=
+  hA.eqTrans ((sequence_congr_bounded f g N x y (by
+    have rule := h.allOpen; ipra_enter [hi] with [hA, hB]
+    exact (sequence_decode f hi).eqSymm.eqTrans ((entry_congr hA.eqSymm (.eqRefl _)).eqTrans
+      ((Prf.impE rule.wk hi).eqTrans ((entry_congr hB (.eqRefl _)).eqTrans (sequence_decode g hi)))))).eqTrans hB.eqSymm)
 
 /-! ### The two decompositions -/
 
@@ -67,9 +66,8 @@ theorem decomposition_point (W C e k z : PTm n) (he : Γ ⊢[PRAAx] le one e)
       qadd (qmul (evaluate W z) (evaluate C z)) (evaluate (zeros e) z) :=
   (reduction_evaluation W (binomial (succ k)) e (succ k) z he hW lead
     (GaussianRationalPowerMinusOne.polynomial_length (succ k))).eqSymm.eqTrans
-    (factor.eqTrans ((GaussianReciprocalHorner.qadd_zero_right _
-      (GaussianRationalHorner.qmul_canonical _ _)).eqSymm.eqTrans
-        (qadd_congr (.eqRefl _) (zeros_evaluation e z).eqSymm)))
+    (factor.eqTrans ((GaussianReciprocalHorner.qadd_zero_right _ (GaussianRationalHorner.qmul_canonical _ _)).eqSymm.eqTrans
+      (qadd_congr (.eqRefl _) (zeros_evaluation e z).eqSymm)))
 
 theorem same_decomposition (W C e k : PTm n) (he : Γ ⊢[PRAAx] le one e)
     (hW : Γ ⊢[PRAAx] length W ≐ succ e) (lead : Γ ⊢[PRAAx] entry W zero ≐ qone)
@@ -77,8 +75,7 @@ theorem same_decomposition (W C e k : PTm n) (he : Γ ⊢[PRAAx] le one e)
       qmul (evaluate (Syn.shift W) (var 0)) (evaluate (Syn.shift C) (var 0)))) :
     Γ ⊢[PRAAx] sameDecomposition W (reducedQuotient W (binomial (succ k)) e (succ k)) C
       (reducedRemainder W (binomial (succ k)) e (succ k)) (zeros e) := by
-  have point := factor.allOpen
-  unfold sameDecomposition
+  have point := factor.allOpen; unfold sameDecomposition
   ipra_enter with [he, hW, lead] using [GaussianRationalPowerMinusOne.subst_polynomial]
   exact decomposition_point (Syn.shift W) (Syn.shift C) (Syn.shift e) (Syn.shift k) (var 0) he hW lead point
 
@@ -93,11 +90,9 @@ theorem remainder_entries (W C e c k : PTm n) (he : Γ ⊢[PRAAx] le one e)
         entry (Syn.shift (zeros e)) (var 0)) :=
   remainder_coefficients_unique_lengths W (reducedQuotient W (binomial (succ k)) e (succ k)) C
     (reducedRemainder W (binomial (succ k)) e (succ k)) (zeros e) e (succ (succ k)) c hW lead
-    (GaussianRationalMonicReduction.quotient_length _ _ _ _) hC
-    (GaussianRationalMonicReduction.remainder_length _ _ _ _) (zeros_length e)
-    (GaussianRationalMonicReduction.remainder_canonical _ _ _ _)
-    (GaussianRationalMonicReduction.zeros_canonical e)
-    (same_decomposition W C e k he hW lead factor)
+    (GaussianRationalMonicReduction.quotient_length _ _ _ _) hC (GaussianRationalMonicReduction.remainder_length _ _ _ _)
+    (zeros_length e) (GaussianRationalMonicReduction.remainder_canonical _ _ _ _)
+    (GaussianRationalMonicReduction.zeros_canonical e) (same_decomposition W C e k he hW lead factor)
 
 /-! ### The zero remainder -/
 
@@ -110,7 +105,6 @@ theorem zero_remainder_of_factor (W C e c k : PTm n) (he : Γ ⊢[PRAAx] le one 
       qmul (evaluate (Syn.shift W) (var 0)) (evaluate (Syn.shift C) (var 0)))) :
     Γ ⊢[PRAAx] zeroRemainder W e k :=
   sequence_ext _ _ e _ _ (reducedRemainder W (binomial (succ k)) e (succ k)) (zeros e)
-    (GaussianRationalMonicReduction.remainder_succ W (binomial (succ k)) e (succ k)) (.eqRefl _)
-    (remainder_entries W C e c k he hW lead hC factor)
+    (GaussianRationalMonicReduction.remainder_succ W _ _ _) (.eqRefl _) (remainder_entries W C e c k he hW lead hC factor)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CyclotomicExactRemainder

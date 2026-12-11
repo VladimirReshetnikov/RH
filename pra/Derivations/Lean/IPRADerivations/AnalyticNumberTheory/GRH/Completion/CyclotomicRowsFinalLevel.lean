@@ -61,19 +61,14 @@ open CyclotomicRowsIntegerCompanion (integerRows multiplication_matrix_integer)
 open CyclotomicRowsConstantBridge (monicList rowList derivativeRemainder cofactorRemainder sameEntries
   constant_of_cyclotomic_rows)
 open FinalLevelCofinalLog (cofinal_weight_guards)
-open FinalLevelCofinalPower (integralDenominator integralNumerator piBracketConclusion piPrecision)
+open FinalLevelCofinalPower (piBracketConclusion piPrecision)
 open FinalLevelDifferentNorm (discriminant discriminant_of_cofactor_remainder normMagnitude)
 open FinalLevelPlaceCount (fullCount)
-open FinalLevelPowerWindow (upper)
-open FinalLevelRationalCutoff (roundUp)
 open FinalLevelTargetPower (levelPower)
 open PrimeRemainderAdmissibleConductor (conductor)
 open PrimeRemainderCenterName (source)
-open PrimeRemainderCofinalPrincipalLevel (cutoffWithPrincipal windowWidth)
+open PrimeRemainderCofinalPrincipalLevel (cutoffWithPrincipal)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
-open PrincipalLevelModulus (progressionModulus)
-open PrincipalLevelPrimeWindowScan (intervalRow selectInterval)
-open PrincipalLevelSplitRoot (betaReal betaImag)
 open PrimeWindowSupplyCofinal (cutoffWithSupply)
 open PrimeWindowTowerFinalSubstitution (supplyThreshold)
 open SelectedLevelDiscriminant (selected_level_at_cofactor_remainder conductor_twist_positive)
@@ -93,10 +88,8 @@ theorem discriminant_of_cyclotomic_rows {n : ℕ} {Θ : List (Fm PTm n)} (F G H 
     let C := discriminant F G d f
     Θ ⊢[PRAAx] le one C ⋏ le C (pw (q*d) (levelPower f)) ⋏ dvd (normMagnitude F G f) (pw q f) :=
   discriminant_of_cofactor_remainder F G H q d f hf len hq hd fRows gRows hRows
-    (multiplication_matrix_integer F G f hf fRows gRows iF iG)
-    (multiplication_matrix_integer F H f hf fRows hRows iF iH)
-    (constant_of_cyclotomic_rows F G H f (pred q) q hf len fRows (Common.pos_of_one_le hq).eqSymm divides
-      gMatch hMatch)
+    (multiplication_matrix_integer F G f hf fRows gRows iF iG) (multiplication_matrix_integer F H f hf fRows hRows iF iH)
+    (constant_of_cyclotomic_rows F G H f (pred q) q hf len fRows (Common.pos_of_one_le hq).eqSymm divides gMatch hMatch)
 
 variable {Γ : List (Fm PTm 1)}
 
@@ -126,17 +119,15 @@ theorem selected_level_at_cyclotomic_rows (s : Inputs) (x t F G H j : PTm 1)
       (fullCount s.leftModulus x))
     (later : Γ ⊢[PRAAx] le (piPrecision s x) j) :
     let D := discriminant F G s.twist (fullCount s.leftModulus x)
-    Γ ⊢[PRAAx] piBracketConclusion s x t D j := by
+    Γ ⊢[PRAAx] piBracketConclusion s x t D j :=
   have principal : Γ ⊢[PRAAx] le (cutoffWithPrincipal s t) x := le_trans (le_add_right _ _) large
-  have positive := conductor_twist_positive s x t srcF srcG principal
   have hf : Γ ⊢[PRAAx] le one (fullCount s.leftModulus x) :=
     (cofinal_weight_guards s x t one srcF srcG principal orig).andE₂.andE₁
-  exact selected_level_at_cofactor_remainder s x t F G H j srcF srcG large orig twistDivides len
-    fRows gRows hRows
+  selected_level_at_cofactor_remainder s x t F G H j srcF srcG large orig twistDivides len fRows gRows hRows
     (multiplication_matrix_integer F G _ hf fRows gRows iF iG)
     (multiplication_matrix_integer F H _ hf fRows hRows iF iH)
     (constant_of_cyclotomic_rows F G H _ _ _ hf len fRows
-      (Common.pos_of_one_le positive.andE₁).eqSymm divides gMatch hMatch)
+      (Common.pos_of_one_le (conductor_twist_positive s x t srcF srcG principal).andE₁).eqSymm divides gMatch hMatch)
     later
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CyclotomicRowsFinalLevel

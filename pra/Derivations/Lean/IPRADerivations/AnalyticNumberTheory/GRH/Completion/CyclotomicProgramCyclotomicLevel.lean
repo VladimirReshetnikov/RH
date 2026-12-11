@@ -39,25 +39,19 @@ open_ipra
 open LeanProofs.IPRA.Analysis.GaussianPolynomialMonicCompanion (rowShape)
 open LeanProofs.IPRA.Analysis.GaussianPowerFactorMonicQuotient (zeroRemainder)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open CyclotomicRowsIntegerCompanion (integerRows subst_integerRows)
+open CyclotomicRowsIntegerCompanion (integerRows)
 open CyclotomicRowsConstantBridge (monicList)
 open CyclotomicRowsEulerRows (differentRows)
 open CyclotomicProgramDivisorLevel (discriminant_of_monic_divisor selected_level_at_monic_divisor)
 open CyclotomicProgramTable (cyclotomicRow cyclotomicDegree cyclotomic_row_length
   cyclotomic_row_shape cyclotomic_row_integer)
-open FinalLevelCofinalPower (integralDenominator integralNumerator piBracketConclusion piPrecision)
+open FinalLevelCofinalPower (piBracketConclusion piPrecision)
 open FinalLevelDifferentNorm (discriminant normMagnitude)
 open FinalLevelPlaceCount (fullCount)
-open FinalLevelPowerWindow (upper)
-open FinalLevelRationalCutoff (roundUp)
 open FinalLevelTargetPower (levelPower)
 open PrimeRemainderAdmissibleConductor (conductor)
 open PrimeRemainderCenterName (source)
-open PrimeRemainderCofinalPrincipalLevel (windowWidth)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
-open PrincipalLevelModulus (progressionModulus)
-open PrincipalLevelPrimeWindowScan (intervalRow selectInterval)
-open PrincipalLevelSplitRoot (betaReal betaImag)
 open PrimeWindowSupplyCofinal (cutoffWithSupply)
 open PrimeWindowTowerFinalSubstitution (supplyThreshold)
 
@@ -66,10 +60,8 @@ open PrimeWindowTowerFinalSubstitution (supplyThreshold)
 theorem integer_rows_count {n : ℕ} {Θ : List (Fm PTm n)} {F m m' c : PTm n}
     (hm : Θ ⊢[PRAAx] m ≐ m') (h : Θ ⊢[PRAAx] integerRows F m c) :
     Θ ⊢[PRAAx] integerRows F m' c := by
-  have out := Prf.eqSubst (Ax := PRAAx) (Γ := Θ) (integerRows (var 0) (var 1) (var 2) : Fm PTm 3)
-    ![F,m,c] ![F,m',c] (fun i => by fin_cases i; exact .eqRefl _; exact hm; exact .eqRefl _)
-    (by simpa using h)
-  simpa using out
+  simpa using Prf.eqSubst (Ax := PRAAx) (Γ := Θ) (integerRows (var 0) (var 1) (var 2) : Fm PTm 3)
+    ![F,m,c] ![F,m',c] (fun i => by fin_cases i; exact .eqRefl _; exact hm; exact .eqRefl _) (by simpa using h)
 
 /-- The rows of the computed `Φ_q`, read at a degree `f` equal to the computed degree. -/
 theorem cyclotomic_rows_at {n : ℕ} {Θ : List (Fm PTm n)} (q f : PTm n)
@@ -90,10 +82,9 @@ theorem discriminant_of_cyclotomic_program {n : ℕ} {Θ : List (Fm PTm n)} (q d
     let Φ := cyclotomicRow q
     let D := discriminant Φ (differentRows Φ f) d f
     Θ ⊢[PRAAx] le one D ⋏ le D (pw (q*d) (levelPower f)) ⋏
-      dvd (normMagnitude Φ (differentRows Φ f) f) (pw q f) := by
+      dvd (normMagnitude Φ (differentRows Φ f) f) (pw q f) :=
   have rows := cyclotomic_rows_at q f degree
-  exact discriminant_of_monic_divisor (cyclotomicRow q) q d f hf hq hd rows.andE₁ rows.andE₂.andE₁
-    rows.andE₂.andE₂ divides
+  discriminant_of_monic_divisor (cyclotomicRow q) q d f hf hq hd rows.andE₁ rows.andE₂.andE₁ rows.andE₂.andE₂ divides
 
 variable {Γ : List (Fm PTm 1)}
 
@@ -112,9 +103,9 @@ theorem selected_level_at_cyclotomic_program (s : Inputs) (x t j : PTm 1)
     let Φ := cyclotomicRow (conductor s.leftModulus x)
     let D := discriminant Φ (differentRows Φ (fullCount s.leftModulus x)) s.twist
       (fullCount s.leftModulus x)
-    Γ ⊢[PRAAx] piBracketConclusion s x t D j := by
+    Γ ⊢[PRAAx] piBracketConclusion s x t D j :=
   have rows := cyclotomic_rows_at (conductor s.leftModulus x) (fullCount s.leftModulus x) degree
-  exact selected_level_at_monic_divisor s x t (cyclotomicRow (conductor s.leftModulus x)) j srcF srcG
-    large orig twistDivides rows.andE₁ rows.andE₂.andE₁ rows.andE₂.andE₂ divides later
+  selected_level_at_monic_divisor s x t (cyclotomicRow (conductor s.leftModulus x)) j srcF srcG large orig
+    twistDivides rows.andE₁ rows.andE₂.andE₁ rows.andE₂.andE₂ divides later
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CyclotomicProgramCyclotomicLevel

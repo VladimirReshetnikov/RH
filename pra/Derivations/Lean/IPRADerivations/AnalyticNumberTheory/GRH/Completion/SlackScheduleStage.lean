@@ -58,7 +58,7 @@ open FinitePolePilotChain (diskCap)
 open FinitePolePilotDisk (innerAgreement)
 open WideCapAssembly (wideGermInputs)
 open ChartRecentringGuard (constantCap capAt lengthSum)
-open KernelNodesReduction (nodeKernelRecentring argumentsAgree momentCaps)
+open KernelNodesReduction (nodeKernelRecentring momentCaps)
 open KernelNodesStage (stage_arguments_agree)
 open SlackScheduleProgram (taylorSlack slackOffset)
 open SlackSchedulePole (taylor_node_pole_contradiction)
@@ -124,21 +124,11 @@ theorem taylor_stage_node_pole_contradiction (g₀ : Grid) (phase : PTm 2) (c �
         (pairT (succ (inst3 degreeProgram T P x)) (pairT T x)))
       (succ (two*(B+one))) one) :
     Γ ⊢[PRAAx] φ := by
-  have nodes' : Γ ⊢[PRAAx] onSchedule T
-      (nodeKernelRecentring (weightBody (stageGrid g₀)) (argumentBody (stageGrid g₀))
-        (inst3 (windowProgram (stageGrid g₀) (constantCap c)) (succ (var 0)) (horizon (demand (constantCap c) (taylorSlack (constantCap c) (stageGrid g₀) ℓ)) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x))
-        (inst3 degreeProgram (var 0) (ap3 (demand (constantCap c) (taylorSlack (constantCap c) (stageGrid g₀) ℓ)) (var 0) (horizon (demand (constantCap c) (taylorSlack (constantCap c) (stageGrid g₀) ℓ)) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x)) (Syn.shift x))
-        (inst3 degreeProgram (succ (var 0)) (horizon (demand (constantCap c) (taylorSlack (constantCap c) (stageGrid g₀) ℓ)) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x))
-        (pairT (var 0) (Syn.shift x)) (pairT (succ (var 0)) (Syn.shift x))
-        (succ ((horizon (demand (constantCap c) (taylorSlack (constantCap c) (stageGrid g₀) ℓ)) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x))+two)+succ (inst3 degreeProgram (succ (var 0)) (horizon (demand (constantCap c) (taylorSlack (constantCap c) (stageGrid g₀) ℓ)) (Syn.shift T) (Syn.shift P) (succ (var 0)) (Syn.shift x)) (Syn.shift x))+Syn.shift (capAt ℓ x))) := by
-    refine .allI (.impI ?_)
-    have sat : Γ.map Fm.shift ⊢[PRAAx] kernelRoom g₀ (Syn.shift T) (Syn.shift x) := by
-      simpa only [Fm.shift,subst_kernelRoom,Syn.shift] using saturation.shift
-    have unsat : (lt (var 0) (Syn.shift T) :: Γ.map Fm.shift) ⊢[PRAAx] kernelUnsaturated g₀ (var 0) (Syn.shift x) :=
-      le_trans (mul_le_mul_right _ Prf.hyp0) sat.wk
-    exact (nodes.allOpen.wk.impE Prf.hyp0).impE unsat
-  exact taylor_node_pole_contradiction (stageGrid g₀) phase c ℓ G T P x B φ density germs guards nodes'
+  refine taylor_node_pole_contradiction (stageGrid g₀) phase c ℓ G T P x B φ density germs guards ?_
     (.allI (.impI (stage_arguments_agree g₀ _ _ _))) caps hC₀ initial hs hn hC hcan germ final hc witness
+  have sat : Γ.map Fm.shift ⊢[PRAAx] kernelRoom g₀ (Syn.shift T) (Syn.shift x) := by
+    simpa only [Fm.shift, subst_kernelRoom, Syn.shift] using saturation.shift
+  exact .allI (.impI ((nodes.allOpen.wk.impE Prf.hyp0).impE (le_trans (mul_le_mul_right _ Prf.hyp0) sat.wk)))
 
 #print axioms taylor_stage_node_pole_contradiction
 

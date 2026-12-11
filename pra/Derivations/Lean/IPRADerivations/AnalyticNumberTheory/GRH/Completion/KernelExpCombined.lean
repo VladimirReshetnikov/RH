@@ -125,16 +125,13 @@ theorem exp_stage_pole_contradiction (g₀ : Grid) (phase : PTm 2) (c : PTm 1) (
         (pairT (succ (inst3 degreeProgram T P x)) (pairT T x)))
       (succ (two*(B+one))) one) :
     Γ ⊢[PRAAx] φ := by
-  have offset' : Γ.map Fm.shift ⊢[PRAAx] offsetRoom g₀ (Syn.shift x) := by
-    simpa only [Fm.shift,subst_offsetRoom,Syn.shift] using offset.shift
-  have hcap : Syn.shift (capAt (capLength c) x) = capAt (capLength c) (Syn.shift x) := by
-    simp only [Syn.shift,subst_capAt]
-  refine capped_stage_pole_contradiction g₀ phase c G T P x B φ density germs guards ?_ saturation hC₀ initial
-    hs hn hC hcan germ final hc witness
-  refine .allI (.impI (.impI (.impI ?_)))
-  rw [hcap]
+  refine capped_stage_pole_contradiction g₀ phase c G T P x B φ density germs guards
+    (.allI (.impI (.impI (.impI ?_)))) saturation hC₀ initial hs hn hC hcan germ final hc witness
+  rw [show Syn.shift (capAt (capLength c) x) = capAt (capLength c) (Syn.shift x) by
+    simp only [Syn.shift, subst_capAt]]
   exact stage_recentring g₀ (constantCap c) (capLength c) (var 0) _ (Syn.shift x) _
-    (density.allOpen.wk.wk.wk.impE Prf.hyp2) (guards.allOpen.wk.wk.wk.impE Prf.hyp2) offset'.wk.wk.wk
+    (density.allOpen.wk.wk.wk.impE Prf.hyp2) (guards.allOpen.wk.wk.wk.impE Prf.hyp2)
+    (by simpa only [Fm.shift, subst_offsetRoom, Syn.shift] using offset.shift : Γ.map Fm.shift ⊢[PRAAx] _).wk.wk.wk
     (((nodes.allOpen.wk.wk.wk.impE Prf.hyp2).impE Prf.hyp1).impE Prf.hyp0)
 
 #print axioms exp_stage_pole_contradiction

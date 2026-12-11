@@ -36,10 +36,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.AnchorGermProduct
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
+open GaussianCoefficientNameBounds (unit)
 open GaussianRationalDistanceOrder (distance_congr)
-open GaussianRationalHorner (evaluate qmul positive_product)
+open GaussianRationalHorner (evaluate qmul)
 open GaussianRationalMetric (bounded distanceBounded)
 open FinitePolePilotChain (diskCap)
 open FinitePolePilotTransfer (chartOverlap)
@@ -58,8 +58,7 @@ theorem product_length (G H N M d : PTm n) : Γ ⊢[PRAAx] length (truncatedProd
 
 theorem product_canonical (G H N M d J : PTm n) :
     Γ ⊢[PRAAx] canonicalCoefficients (truncatedProduct G H N M d) d J :=
-  truncated_canonical _ _ d J (product_table_length G H N M)
-    (GaussianRationalPolynomialProduct.product_canonical G H N M)
+  truncated_canonical _ _ d J (product_table_length G H N M) (GaussianRationalPolynomialProduct.product_canonical G H N M)
 
 /-- The exact product inherits the caps of the factors on the wide disk. -/
 theorem wide_product_cap (G H N M R A A' D D' : PTm n) (hG : Γ ⊢[PRAAx] length G ≐ succ N)
@@ -79,7 +78,7 @@ theorem product_tail (G H N M d w r R A A' D D' : PTm n) (hG : Γ ⊢[PRAAx] len
       (monus (N+M) d*(A*A')) ((D*D')*unit (succ d)) :=
   distance_congr (product_table_evaluation G H N M w hG hH) (.eqRefl _) (.eqRefl _) (.eqRefl _)
     (truncation_tail _ _ d w _ _ r R (product_table_length G H N M)
-      (GaussianRationalPolynomialProduct.product_canonical G H N M) hd (positive_product _ _ hD hD') hr hR
+      (GaussianRationalPolynomialProduct.product_canonical G H N M) hd (by ipra_pos) hr hR
       (wide_product_cap G H N M R A A' D D' hG hH hD hD' capG capH) hw)
 
 /-- **Cap of the truncated product** on `|w| ≤ r`, from the caps of the factors on `|w| ≤ R`. -/
@@ -90,7 +89,7 @@ theorem product_disk_cap (G H N M d r R A A' D D' : PTm n) (hG : Γ ⊢[PRAAx] l
     (capG : Γ ⊢[PRAAx] diskCap G R one A D) (capH : Γ ⊢[PRAAx] diskCap H R one A' D') :
     Γ ⊢[PRAAx] diskCap (truncatedProduct G H N M d) r one (A*A'+monus (N+M) d*(A*A')) (D*D') :=
   truncated_disk_cap _ _ d _ _ r R (product_table_length G H N M)
-    (GaussianRationalPolynomialProduct.product_canonical G H N M) hd (positive_product _ _ hD hD') hr hR
+    (GaussianRationalPolynomialProduct.product_canonical G H N M) hd (by ipra_pos) hr hR
     (wide_product_cap G H N M R A A' D D' hG hH hD hD' capG capH)
 
 /-- **Closeness of the truncated product** on the unit disk, at error `2^-s`. -/
@@ -101,7 +100,7 @@ theorem product_close (G H N M d s R A A' D D' : PTm n) (hG : Γ ⊢[PRAAx] leng
     (guard : Γ ⊢[PRAAx] le (monus (N+M) d*(A*A')*unit s) ((D*D')*unit (succ d))) :
     Γ ⊢[PRAAx] truncationClose (productTable G H N M) (N+M) d s :=
   truncation_close_unit _ _ d _ _ R s (product_table_length G H N M)
-    (GaussianRationalPolynomialProduct.product_canonical G H N M) hd (positive_product _ _ hD hD') hR
+    (GaussianRationalPolynomialProduct.product_canonical G H N M) hd (by ipra_pos) hR
     (wide_product_cap G H N M R A A' D D' hG hH hD hD' capG capH) guard
 
 /-- **Overlap of truncated products.** The new pair `G'`, `H'` (degrees `N'`, `M'`, truncated to
@@ -122,10 +121,9 @@ theorem product_overlap (G' H' N' M' d' G H N M d B k e R A1 A1' D1 D1' A2 A2' D
     (guard' : Γ ⊢[PRAAx] le (monus (N'+M') d'*(A1*A1')*unit (succ (succ e))) ((D1*D1')*unit (succ d')))
     (guard : Γ ⊢[PRAAx] le (monus (N+M) d*(A2*A2')*unit (succ (succ e))) ((D2*D2')*unit (succ d))) :
     Γ ⊢[PRAAx] chartOverlap (truncatedProduct G' H' N' M' d') (truncatedProduct G H N M d) e :=
-  truncated_overlap _ (N'+M') d' _ (N+M) d e
-    (ChartDictionaryGerms.product_overlap G' H' N' M' G H N M B k (succ e) hG' hH' hG hH capG' capH hB ovG ovH)
-    (product_close G' H' N' M' d' _ R A1 A1' D1 D1' hG' hH' hd' hD1 hD1' hR wideG' wideH' guard')
-    (product_close G H N M d _ R A2 A2' D2 D2' hG hH hd hD2 hD2' hR wideG wideH guard)
+  truncated_overlap _ (N'+M') d' _ (N+M) d e (ChartDictionaryGerms.product_overlap G' H' N' M' G H N M B k
+    (succ e) hG' hH' hG hH capG' capH hB ovG ovH) (product_close G' H' N' M' d' _ R A1 A1' D1 D1' hG' hH' hd'
+    hD1 hD1' hR wideG' wideH' guard') (product_close G H N M d _ R A2 A2' D2 D2' hG hH hd hD2 hD2' hR wideG wideH guard)
 
 #print axioms product_canonical
 #print axioms product_tail

@@ -48,19 +48,13 @@ open CyclotomicRowsDivisorLevel (discriminant_of_integer_divisor selected_level_
 open CyclotomicProgramCofactor (cofactorProgram program_length program_shape program_integer
   program_match)
 open FinalLevelCofinalLog (cofinal_weight_guards)
-open FinalLevelCofinalPower (integralDenominator integralNumerator piBracketConclusion piPrecision)
+open FinalLevelCofinalPower (piBracketConclusion piPrecision)
 open FinalLevelDifferentNorm (discriminant normMagnitude)
 open FinalLevelPlaceCount (fullCount)
-open FinalLevelPowerWindow (upper)
-open FinalLevelRationalCutoff (roundUp)
 open FinalLevelTargetPower (levelPower)
 open PrimeRemainderAdmissibleConductor (conductor)
 open PrimeRemainderCenterName (source)
-open PrimeRemainderCofinalPrincipalLevel (cutoffWithPrincipal windowWidth)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
-open PrincipalLevelModulus (progressionModulus)
-open PrincipalLevelPrimeWindowScan (intervalRow selectInterval)
-open PrincipalLevelSplitRoot (betaReal betaImag)
 open PrimeWindowSupplyCofinal (cutoffWithSupply)
 open PrimeWindowTowerFinalSubstitution (supplyThreshold)
 
@@ -75,8 +69,7 @@ theorem discriminant_of_monic_divisor {n : ℕ} {Θ : List (Fm PTm n)} (F q d f 
     Θ ⊢[PRAAx] le one D ⋏ le D (pw (q*d) (levelPower f)) ⋏
       dvd (normMagnitude F (differentRows F f) f) (pw q f) :=
   discriminant_of_integer_divisor F (cofactorProgram F f (pred q)) q d f hf hq hd len fRows iF divides
-    (program_length _ _ _) (program_shape _ _ _) (program_integer _ _ _ hf fRows iF)
-    (program_match _ _ _ hf len fRows)
+    (program_length _ _ _) (program_shape _ _ _) (program_integer _ _ _ hf fRows iF) (program_match _ _ _ hf len fRows)
 
 variable {Γ : List (Fm PTm 1)}
 
@@ -96,13 +89,11 @@ theorem selected_level_at_monic_divisor (s : Inputs) (x t F j : PTm 1)
     (later : Γ ⊢[PRAAx] le (piPrecision s x) j) :
     let D := discriminant F (differentRows F (fullCount s.leftModulus x)) s.twist
       (fullCount s.leftModulus x)
-    Γ ⊢[PRAAx] piBracketConclusion s x t D j := by
-  have principal : Γ ⊢[PRAAx] le (cutoffWithPrincipal s t) x := le_trans (le_add_right _ _) large
+    Γ ⊢[PRAAx] piBracketConclusion s x t D j :=
   have hf : Γ ⊢[PRAAx] le one (fullCount s.leftModulus x) :=
-    (cofinal_weight_guards s x t one srcF srcG principal orig).andE₂.andE₁
-  let f := fullCount s.leftModulus x
-  let k := pred (conductor s.leftModulus x)
-  exact selected_level_at_integer_divisor s x t F (cofactorProgram F f k) j srcF srcG large orig
+    (cofinal_weight_guards s x t one srcF srcG (le_trans (le_add_right _ _) large) orig).andE₂.andE₁
+  selected_level_at_integer_divisor s x t F
+    (cofactorProgram F (fullCount s.leftModulus x) (pred (conductor s.leftModulus x))) j srcF srcG large orig
     twistDivides len fRows iF divides (program_length _ _ _) (program_shape _ _ _)
     (program_integer _ _ _ hf fRows iF) (program_match _ _ _ hf len fRows) later
 

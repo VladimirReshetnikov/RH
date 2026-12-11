@@ -28,7 +28,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.KernelNodesStage
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.BackwardDemand (horizon)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianRationalFiniteSum (sum)
 open GaussianRationalLowerBounds (lower)
@@ -46,28 +45,24 @@ open FinitePolePilotDisk (innerAgreement)
 open WideCapAssembly (wideGermInputs)
 open ChartRecentringGuard (constantCap capAt noSlack lengthSum)
 open ChartRecentringAssembly (constantNextHorizon constantStartHorizon)
-open KernelNodesReduction (nodeKernelRecentring argumentsAgree momentCaps subst_argumentsAgree)
+open KernelNodesReduction (nodeKernelRecentring argumentsAgree momentCaps)
 open KernelNodesPole (node_pole_contradiction)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem stage_argument (g₀ : Grid) (i y : PTm n) :
-    argument (stageGrid g₀) i y = argument g₀ i (sndT y) := by
-  simp only [argument,nodeNum,nodeDen,meshScale,stageGrid,at_datum]
+    argument (stageGrid g₀) i y = argument g₀ i (sndT y) := by simp only [argument, nodeNum, nodeDen, meshScale, stageGrid, at_datum]
 
 theorem stage_argument_step (g₀ : Grid) (i t x : PTm n) :
     Γ ⊢[PRAAx] inst2 (argumentBody (stageGrid g₀)) i (pairT (succ t) x) ≐
       inst2 (argumentBody (stageGrid g₀)) i (pairT t x) := by
-  have e := congrInst2 (Γ := Γ) (argumentBody g₀) (.eqRefl i)
-    ((snd_pair (succ t) x).eqTrans (snd_pair t x).eqSymm)
-  simp only [argument_body_at,stage_argument] at e ⊢
-  exact e
+  simpa only [argument_body_at, stage_argument] using congrInst2 (Γ := Γ) (argumentBody g₀)
+    (.eqRefl i) ((snd_pair (succ t) x).eqTrans (snd_pair t x).eqSymm)
 
 /-- The arguments of the stage family agree at `(t,x)` and `(t+1,x)`. -/
 theorem stage_arguments_agree (g₀ : Grid) (M t x : PTm n) :
     Γ ⊢[PRAAx] argumentsAgree (argumentBody (stageGrid g₀)) M (pairT t x) (pairT (succ t) x) := by
-  unfold argumentsAgree
-  ipra_enter [hi] using [subst_pairT,Syn.subst_shift,Syn.shift_subst]
+  unfold argumentsAgree; ipra_enter [hi] using [subst_pairT, Syn.subst_shift, Syn.shift_subst]
   exact stage_argument_step g₀ (var 0) _ _
 
 /-- `node_pole_contradiction` for the stage family `stageGrid g₀`, with the agreement of the
