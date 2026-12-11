@@ -3,7 +3,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistAuditTransfer
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHEndpointCharacters
 import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeCriteria.PowerResidue
 
-/-! The selected modulus-one report controls the literal twisted root
+/-! The selected report controls the literal twisted root
 sum at a guarded rational query and at every funded later split stage. -/
 
 set_option autoImplicit false
@@ -80,6 +80,46 @@ private theorem resolution_le_mesh (Q L H R : PTm n)
   unfold M
   ipra_ring
 
+/-- The complete report controls all twisted columns together, provided
+the mesh covers the product of the base modulus and the chosen prime. -/
+theorem twisted_class_sum_at_rounded_row (q d Q L H J B ks k z : PTm n)
+    (prime : Γ ⊢[PRAAx] Primes.prime d) (odd : Γ ⊢[PRAAx] par d ≐ one)
+    (hq : Γ ⊢[PRAAx] le one q) (cop : Γ ⊢[PRAAx] gcd q d ≐ one)
+    (hQ : Γ ⊢[PRAAx] le one Q) (hL : Γ ⊢[PRAAx] le one L) (hd : Γ ⊢[PRAAx] le (q*d) Q)
+    (hB : Γ ⊢[PRAAx] le one B) (hH : Γ ⊢[PRAAx] le H (J+num 8))
+    (lateness : Γ ⊢[PRAAx] le (minimumSplitStage ks B) k)
+    (phase : Γ ⊢[PRAAx] le (phasePrecisionFloor (phaseClock B)) (succ ks))
+    (hc : Γ ⊢[PRAAx] canonical z) (hz : Γ ⊢[PRAAx] bounded z (innerNumerator J) (num 128))
+    (hza : Γ ⊢[PRAAx] bounded z (anchor J) one)
+    (cut : Γ ⊢[PRAAx] le ((num 8*L+one)*rawDen z+(num 16*L)*realNegative z)
+      ((num 16*L)*realPositive J z))
+    (right : Γ ⊢[PRAAx] lt (realPositive J z) (two*rawDen z+realNegative z))
+    (up : Γ ⊢[PRAAx] le (imagPositive z) (rawDen z*H+imagNegative z))
+    (down : Γ ⊢[PRAAx] le (imagNegative z) (rawDen z*H+imagPositive z)) :
+    let R := resolution Q J B
+    let S := denominatorT Q L H R
+    let w := centeredVertex J S H (gridAbscissa J S z) (roundedRow S H z)
+    (Γ ⊢[PRAAx] passRows q d J ks w B) →
+    (Γ ⊢[PRAAx] bounded (rootSum (twistedRoots q d J k) (length (twistedRoots q d J k)) z)
+      (succ (count q)*(two*derivativeCap Q J*B+one)) one) := by
+  intro R S w passed
+  let M := derivativeCap Q J
+  let Dn := halfDenominator Q L H R
+  let v := phaseClock B
+  have hR : Γ ⊢[PRAAx] le one R := Common.one_le_succ _
+  have cap := derivative_mono (q*d) Q J hd
+  have lip : Γ ⊢[PRAAx] le (lipCap (q*d) J) (lipCap Q J) :=
+    add_le_add₂ (mul_le_mul_right (outerNumerator J) cap) cap
+  have paid : Γ ⊢[PRAAx] le (lipCap (q*d) J*B) (two*Dn) :=
+    le_trans (mul_le_mul_right B lip) (le_trans (le_succ_self _)
+      (le_congr (.eqRefl _) (denominator_twice Q L H R) (resolution_le_mesh Q L H R hQ hL)))
+  have clock := (binary_length_correct (Γ := Γ) (stageBudget*B)).andE₁
+  ipra_rcases split_stage_guards ks B k lateness as ⟨late,h550,small⟩
+  ipra_rcases rounded_report_vertex Q L H R J z hQ hL hR hH hc cut right up down as
+    ⟨_,_,_,hwc,hw,hDn,near⟩
+  exact twisted_sum_of_pass q d J ks k v z w B M Dn
+    hq prime odd cop phase late h550 small hc hz hza hwc hw hB hDn near paid clock cap passed
+
 /-- The rounded report coefficient floor bounds the root sum of the
 exact twisted table for the chosen prime at the original query. -/
 theorem twisted_sum_at_rounded_row (d Q L H J B ks k z : PTm n)
@@ -103,28 +143,16 @@ theorem twisted_sum_at_rounded_row (d Q L H J B ks k z : PTm n)
       (two*derivativeCap Q J*B+one) one) := by
   intro R S w passed
   let M := derivativeCap Q J
-  let Dn := halfDenominator Q L H R
-  let v := phaseClock B
-  have hR : Γ ⊢[PRAAx] le one R := Common.one_le_succ _
   have hLevel : Γ ⊢[PRAAx] le (one*d) Q := le_congr (one_mul d).eqSymm (.eqRefl _) hd
-  have cap := derivative_mono (one*d) Q J hLevel
-  have lip : Γ ⊢[PRAAx] le (lipCap (one*d) J) (lipCap Q J) :=
-    add_le_add₂ (mul_le_mul_right (outerNumerator J) cap) cap
-  have paid : Γ ⊢[PRAAx] le (lipCap (one*d) J*B) (two*Dn) :=
-    le_trans (mul_le_mul_right B lip) (le_trans (le_succ_self _)
-      (le_congr (.eqRefl _) (denominator_twice Q L H R) (resolution_le_mesh Q L H R hQ hL)))
-  have clock := (binary_length_correct (Γ := Γ) (stageBudget*B)).andE₁
-  ipra_rcases split_stage_guards ks B k lateness as ⟨late,h550,small⟩
-  ipra_rcases rounded_report_vertex Q L H R J z hQ hL hR hH hc cut right up down as
-    ⟨_,_,_,hwc,hw,hDn,near⟩
-  have cop : Γ ⊢[PRAAx] gcd one d ≐ one := PowerResidue.gcd_one_left d
-  have bound := twisted_sum_of_pass one d J ks k v z w B M Dn
-    (le_refl one) prime odd cop phase late h550 small hc hz hza hwc hw hB hDn near paid clock cap passed
+  have bound := (twisted_class_sum_at_rounded_row one d Q L H J B ks k z
+    prime odd (le_refl one) (PowerResidue.gcd_one_left d) hQ hL hLevel hB hH lateness phase hc hz hza
+    cut right up down) passed
   have solo : Γ ⊢[PRAAx] succ (count (one : PTm n))*(two*M*B+one) ≐ two*M*B+one :=
     (congrMul (congrSucc RHEndpointCharacters.count_one) (.eqRefl _)).eqTrans (one_mul _)
   exact bound_congr (.eqRefl _) solo (.eqRefl _) bound
 
 #print axioms reference_stage_guards
+#print axioms twisted_class_sum_at_rounded_row
 #print axioms twisted_sum_at_rounded_row
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaOrdinarySelectedRow

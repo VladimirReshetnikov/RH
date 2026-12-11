@@ -147,11 +147,11 @@ theorem passing_report_net
   ipra_transport rows with [point.eqSymm] using [subst_passRows]
 
 /-- Read the stored table certificate at any actual vertex of the report grid. -/
-theorem pass_rows_at_vertex (P J ks S H first M x y : PTm n)
+theorem pass_rows_at_vertex {q : PTm n} (P J ks S H first M x y : PTm n)
     (left : Γ ⊢[PRAAx] le first x) (right : Γ ⊢[PRAAx] le x (num 4*S))
     (height : Γ ⊢[PRAAx] le y (verticalSpan S H))
-    (passes : Γ ⊢[PRAAx] passNet one P J ks (points J S H first) M) :
-    Γ ⊢[PRAAx] passRows one P J ks (centeredVertex J S H x y) M := by
+    (passes : Γ ⊢[PRAAx] passNet q P J ks (points J S H first) M) :
+    Γ ⊢[PRAAx] passRows q P J ks (centeredVertex J S H x y) M := by
   let u := LeanProofs.IPRA.Analysis.RectangularGridIndex.index (TwistThetaOrdinaryReportGrid.horizontalSpan S first)
     (monus x first) y
   ipra_rcases at_vertex J S H first x y left right height as ⟨live, exactPoint⟩
