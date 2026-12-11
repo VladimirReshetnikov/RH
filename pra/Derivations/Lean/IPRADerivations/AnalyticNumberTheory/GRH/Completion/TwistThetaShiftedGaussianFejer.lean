@@ -46,7 +46,7 @@ private theorem local_radius (q c d P K H r : PTm n) {v w : PTm n}
   dsimp only [localNumerator, localDenominator, incrementError, incrementUnits]
   ipra_le 32*(𝔞 K)^2*𝔞 c*𝔞 d*(𝔞 (unit q))^2*sl near
 
-private theorem shifted_alternative (p q s P M c d K H a r : PTm n)
+theorem shifted_alternative (p q s P M c d K H a r : PTm n)
     (hP : Γ ⊢[PRAAx] le one P) (hM : Γ ⊢[PRAAx] le one M) (hd : Γ ⊢[PRAAx] le one d)
     (hH : Γ ⊢[PRAAx] le one H) (ha : Γ ⊢[PRAAx] lt a P) (hr : Γ ⊢[PRAAx] lt r P)
     (budget : Γ ⊢[PRAAx] phaseBudget p s P M H) :
@@ -116,6 +116,7 @@ theorem periodization_at_residue (p q s P M c d K H a : PTm n)
     hP hM size clock budget.andE₁ hB (le_refl one) hM (le_refl one) (period_canonical _ _ _ _ _ _)
     (period_bound q c d P K a hP hd) controls
 
+#print axioms shifted_alternative
 #print axioms periodization_at_residue
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaShiftedGaussianFejer

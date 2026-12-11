@@ -56,6 +56,37 @@ theorem long_period_bound (q c d P r N L : PTm n)
   exact bounded_radius_mono _ _ _ _ _ hD (le_refl one)
     (by unfold headNorm A T; ipra_le 16*𝔞 d*sl hD) norm
 
+/-- Extend any fixed-head near-or-far estimate to the original longer
+period. This also covers a translated evaluation with b = (a+r) mod P. -/
+theorem transfer_row (p q P M c d N L H r a b w : PTm n)
+    (hP : Γ ⊢[PRAAx] le one P) (hc : Γ ⊢[PRAAx] le one c)
+    (hd : Γ ⊢[PRAAx] le one d) (hN : Γ ⊢[PRAAx] le one N) (hH : Γ ⊢[PRAAx] le one H)
+    (ha : Γ ⊢[PRAAx] le a P) (hb : Γ ⊢[PRAAx] le b P)
+    (read : Γ ⊢[PRAAx] w ≐ period q c d P (N+L) b)
+    (alternative : Γ ⊢[PRAAx] distanceBounded (period q c d P N b) (period q c d P N a)
+      (localNumerator q c d N H) (localDenominator q d H) ⋎
+      rationalLE (TwistThetaFejerNativeFar.nativeKernel p P M r) (GaussianEuclideanDistanceName.fraction (farWeightNumerator H) M))
+    (hour : Γ ⊢[PRAAx] le (two*c*((N+L)*(N+L))) (unit q)) :
+    let v := period q c d P (N+L) a
+    Γ ⊢[PRAAx] distanceBounded w v (two*headNorm N d) one ⋏
+      (distanceBounded w v (nearNumerator q c d N H) (nearDenominator q c d N H) ⋎
+        rationalLE (inst2 realKernelBody r (TwistThetaFejerGridMass.data p P M)) (GaussianEuclideanDistanceName.fraction (farWeightNumerator H) M)) := by
+  intro v
+  let A := headNorm N d
+  have rBound := long_period_bound q c d P b N L hP hc hd hN hb hour
+  have zBound := long_period_bound q c d P a N L hP hc hd hN ha hour
+  have globalBound := bounded_difference _ _ A one A one (le_refl one) (le_refl one) rBound zBound
+  refine .andI (distance_congr read.eqSymm (.eqRefl _) (by ipra_ring) (one_mul one) globalBound) ?_
+  ipra_rcases alternative as near | far with [hP, hc, hd, hN, hH, ha, hb, hour, read]
+  · have first := periodization_tail q c d P b N L hP hc hd hN hb hour
+    have last := periodization_tail q c d P a N L hP hc hd hN ha hour
+    have hD := positive_product _ _ hc hN
+    have hU := positive_product _ _ (positive_product _ _ hd hH) (unit_positive q)
+    have together := distance_from_model_comparison _ _ _ _ _ hU hD first near last
+    exact .orI₁ (distance_congr read.eqSymm (.eqRefl _)
+      (by unfold nearNumerator localNumerator localDenominator; ipra_ring) (.eqRefl _) together)
+  · exact .orI₂ (RationalArgmin.rationalLE_congr (real_kernel_at p P M r).eqSymm (.eqRefl _) far)
+
 private theorem controlled_long_row (p q s P M c d N L H r : PTm n)
     (hP : Γ ⊢[PRAAx] le one P) (hM : Γ ⊢[PRAAx] le one M) (hc : Γ ⊢[PRAAx] le one c)
     (hd : Γ ⊢[PRAAx] le one d) (hN : Γ ⊢[PRAAx] le one N) (hH : Γ ⊢[PRAAx] le one H)
@@ -67,22 +98,8 @@ private theorem controlled_long_row (p q s P M c d N L H r : PTm n)
       (distanceBounded w v (nearNumerator q c d N H) (nearDenominator q c d N H) ⋎
         rationalLE (inst2 realKernelBody r (TwistThetaFejerGridMass.data p P M)) (GaussianEuclideanDistanceName.fraction (farWeightNumerator H) M)) := by
   intro v w
-  let A := headNorm N d
-  have read := period_at (Γ := Γ) q c d P (N+L) r
-  have rBound := long_period_bound q c d P r N L hP hc hd hN (le_of_lt hr) hour
-  have zBound := long_period_bound q c d P zero N L hP hc hd hN (zero_le P) hour
-  have globalBound := bounded_difference _ _ A one A one (le_refl one) (le_refl one) rBound zBound
-  refine .andI (distance_congr read.eqSymm (.eqRefl _) (by ipra_ring) (one_mul one) globalBound) ?_
-  have alternative := row_alternative p q s P M c d N H r hP hM hd hH hr budget
-  ipra_rcases alternative as near | far with [hP, hc, hd, hN, hH, hr, hour, read]
-  · have first := periodization_tail q c d P r N L hP hc hd hN (le_of_lt hr) hour
-    have last := periodization_tail q c d P zero N L hP hc hd hN (zero_le P) hour
-    have hD := positive_product _ _ hc hN
-    have hU := positive_product _ _ (positive_product _ _ hd hH) (unit_positive q)
-    have together := distance_from_model_comparison _ _ _ _ _ hU hD first near last
-    exact .orI₁ (distance_congr read.eqSymm (.eqRefl _)
-      (by unfold nearNumerator localNumerator localDenominator; ipra_ring) (.eqRefl _) together)
-  · exact .orI₂ (RationalArgmin.rationalLE_congr (real_kernel_at p P M r).eqSymm (.eqRefl _) far)
+  exact transfer_row p q P M c d N L H r zero r w hP hc hd hN hH (zero_le P) (le_of_lt hr)
+    (period_at q c d P (N+L) r) (row_alternative p q s P M c d N H r hP hM hd hH hr budget) hour
 
 /-- The literal Fejér convolution is compared to the full seam value,
 while all norm and local variation estimates use the fixed head. -/
@@ -118,6 +135,7 @@ theorem periodization_seam_fixed_head (p q s P M c d N L H : PTm n)
     hP hM size clock budget.andE₁ den (le_refl one) hM (le_refl one)
     (period_canonical _ _ _ _ _ _) (long_period_bound q c d P zero N L hP hc hd hN (zero_le P) hour) controls
 
+#print axioms transfer_row
 #print axioms periodization_seam_fixed_head
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaFejerFixedHead

@@ -25,7 +25,7 @@ open TwistThetaGaussianPeriodizedFejer (phaseBudget localNumerator localDenomina
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (Q.mk _ t)
 
-private theorem local_payment (q t c d N H : PTm n) (hd : Γ ⊢[PRAAx] le one d)
+theorem local_payment (q t c d N H : PTm n) (hd : Γ ⊢[PRAAx] le one d)
     (collar : Γ ⊢[PRAAx] le (num 32*c*N*N*unit t) H)
     (clock : Γ ⊢[PRAAx] le (num 28*N*unit t) (unit q))
     (tail : Γ ⊢[PRAAx] le (num 32*d*unit t) (c*N)) :
@@ -107,6 +107,7 @@ theorem seam_paid (p q s t P M c d N L H : PTm n)
   exact convolution_paid _ _ s t P M H _ _ _ hP hM hA hB (local_payment q t c d N H hd collar localClock tail)
     far mass (periodization_seam_fixed_head p q s P M c d N L H hP hM hc hd hN hH size clock budget hour)
 
+#print axioms local_payment
 #print axioms convolution_paid
 #print axioms seam_paid
 
