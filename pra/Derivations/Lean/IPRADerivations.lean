@@ -710,6 +710,9 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiTrans
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiTransformTensor
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiTransformEnergy
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiTensorEnergy
+import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiStageSlice
+import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiStageTrace
+import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiStageEndpoints
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiSquarefreePeel
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiMeanZero
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiNumeratorProduct
