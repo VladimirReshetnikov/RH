@@ -29,10 +29,10 @@ open TwistThetaDetectorFubini (weightedEntries weighted_entry_at)
 open TwistThetaDetectorGrid (panelCount subst_panelCount)
 open TwistThetaDetectorSamples (gridData subst_gridData harmonicWeight harmonic_weight_at samplePanels sample_panel_at)
 open TwistThetaPanelIntegralBound (panelMesh panelPrecision)
-open TwistThetaRefinedPanelQuadrature (refinementData subst_refinementData refinedPanel refined_panel_upper
+open TwistThetaRefinedPanelQuadrature (refinementData subst_refinementData refinedPanel refined_panel_upper longer_refined_panel_upper
   subst_panelMesh subst_panelPrecision)
 open TwistThetaTruncationAtNode (lowerSample)
-open TwistThetaTruncationGrid (rootScale)
+open TwistThetaTruncationGrid (coefficientCutoff rootScale)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -72,6 +72,31 @@ private theorem coarse_term (f : PTm 2) (a N prime K T j p x z : PTm n) :
   exact multiply_congr (harmonic_weight_at a N K T j p x z (rootScale T))
     (sample_panel_at f prime a N K T j p x z (rootScale T))
 
+private theorem refined_grid_from_order (f : PTm 2) (N M K T prime R j p q x z H : PTm n)
+    (hK : Γ ⊢[PRAAx] le one K) (hT : Γ ⊢[PRAAx] le one T)
+    (each : Γ ⊢[PRAAx] termwiseLE (refinedGridBody f)
+      (addedBody (rowBody (weightedEntries (samplePanels f) harmonicWeight)) constantBody) (panelCount K T)
+      (refinementData M prime K T R j p x z H)
+      (pairT (pairT prime (gridData N K T j q x z (rootScale T))) (fraction one (num 2048*(T*K))))) :
+    Γ ⊢[PRAAx] rationalLE (refinedGrid f M prime K T R j p x z H)
+      (add (row (weightedEntries (samplePanels f) harmonicWeight) prime (panelCount K T)
+        (gridData N K T j q x z (rootScale T))) (fraction one (num 128))) := by
+  let P := panelCount K T
+  let D := num 2048*(T*K)
+  let ε := fraction one D
+  let coarse := pairT prime (gridData N K T j q x z (rootScale T))
+  have hD : Γ ⊢[PRAAx] le one D := by ipra_pos with [hK, hT] using [D]
+  have summed := sum_monotone _ _ _ _ _ each
+  have count : Γ ⊢[PRAAx] le P (num 16*T*K) := mul_le_mul_right K (Common.monus_le_self _ _)
+  have paid : Γ ⊢[PRAAx] le (num 128*P) (one*D) :=
+    le_congr (.eqRefl _) (by dsimp only [D]; ipra_ring) (mul_le_mul_left (num 128) count)
+  have errorRead := (sum_constant P ε (normalize_well_formed _ _ hD)).eqTrans
+    ((fraction_multiply one D P one hD (le_refl one)).eqTrans (fraction_congr (one_mul P) (Common.mul_one_right D)))
+  have error := rationalLE_congr errorRead.eqSymm (.eqRefl _)
+    (fraction_order P D one (num 128) hD (by ipra_pos) paid)
+  exact transitive (rationalLE_congr (.eqRefl _) (sum_additive _ _ P coarse ε) summed)
+    (add_monotone _ _ _ _ (reflexive _) error)
+
 /-- At every positive uniform refinement, integrating the original computed
 reciprocal-time norm samples over `[1/T,16]` costs the literal left detector
 score and at most `1/128` for this series. -/
@@ -91,7 +116,6 @@ theorem original_refined_grid_upper (f : PTm 2) (N K T prime R j p q x z H : PTm
   let ε := fraction one D
   let fine := refinementData N prime K T R j p x z H
   let coarse := pairT prime data
-  have hD : Γ ⊢[PRAAx] le one D := by ipra_pos with [hK, hT] using [D]
   have each : Γ ⊢[PRAAx] termwiseLE (refinedGridBody f) (addedBody c constantBody) P fine (pairT coarse ε) := by
     unfold termwiseLE
     ipra_enter [hi] with [hN, hK, hT, hR, hH, meshPaid, hj, clockP, clockQ, coef]
@@ -108,17 +132,45 @@ theorem original_refined_grid_upper (f : PTm 2) (N K T prime R j p q x z H : PTm
     exact rationalLE_congr lhs.eqSymm rhs.eqSymm
       (refined_panel_upper f (sh N) (sh T) (sh K) a (sh prime) (sh R) (sh j) (sh p) (sh q) (sh x) (sh z) (sh H)
         hN hT hK hR hH hi meshPaid hj clockP clockQ coef)
-  have summed := sum_monotone _ _ _ _ _ each
-  have count : Γ ⊢[PRAAx] le P (num 16*T*K) := mul_le_mul_right K (Common.monus_le_self _ _)
-  have paid : Γ ⊢[PRAAx] le (num 128*P) (one*D) :=
-    le_congr (.eqRefl _) (by dsimp only [D]; ipra_ring) (mul_le_mul_left (num 128) count)
-  have errorRead := (sum_constant P ε (normalize_well_formed _ _ hD)).eqTrans
-    ((fraction_multiply one D P one hD (le_refl one)).eqTrans (fraction_congr (one_mul P) (Common.mul_one_right D)))
-  have error := rationalLE_congr errorRead.eqSymm (.eqRefl _)
-    (fraction_order P D one (num 128) hD (by ipra_pos) paid)
-  exact transitive (rationalLE_congr (.eqRefl _) (sum_additive _ _ P coarse ε) summed)
-    (add_monotone _ _ _ _ (reflexive _) error)
+  exact refined_grid_from_order f N N K T prime R j p q x z H hK hT each
+
+/-- Uniformly in the refinement factor and the appended theta cutoff. -/
+theorem original_longer_refined_grid_upper (f : PTm 2) (L K T prime R j p q x z H : PTm n)
+    (hK : Γ ⊢[PRAAx] le one K) (hT : Γ ⊢[PRAAx] le one T)
+    (hR : Γ ⊢[PRAAx] le one R) (hH : Γ ⊢[PRAAx] le one H)
+    (meshPaid : Γ ⊢[PRAAx] le (panelMesh (coefficientCutoff T) T z) K) (hj : Γ ⊢[PRAAx] le j one)
+    (clockP : Γ ⊢[PRAAx] le (panelPrecision (coefficientCutoff T) T) p) (clockQ : Γ ⊢[PRAAx] le (panelPrecision (coefficientCutoff T) T) q)
+    (coef : Γ ⊢[PRAAx] unitAmplitudes f (coefficientCutoff T+L) x) :
+    let N := coefficientCutoff T
+    let data := gridData N K T j q x z (rootScale T)
+    Γ ⊢[PRAAx] rationalLE (refinedGrid f (N+L) prime K T R j p x z H)
+      (add (row (weightedEntries (samplePanels f) harmonicWeight) prime (panelCount K T) data) (fraction one (num 128))) := by
+  intro N data
+  let c := rowBody (weightedEntries (samplePanels f) harmonicWeight)
+  let P := panelCount K T
+  let D := num 2048*(T*K)
+  let ε := fraction one D
+  let fine := refinementData (N+L) prime K T R j p x z H
+  let coarse := pairT prime data
+  have each : Γ ⊢[PRAAx] termwiseLE (refinedGridBody f) (addedBody c constantBody) P fine (pairT coarse ε) := by
+    unfold termwiseLE
+    ipra_enter [hi] with [hK, hT, hR, hH, meshPaid, hj, clockP, clockQ, coef]
+      using [subst_panelCount, subst_panelMesh, subst_panelPrecision, subst_unitAmplitudes, subst_refinementData,
+        subst_gridData, subst_fraction, data, coarse, fine, D, ε, P, N, coefficientCutoff, rootScale]
+    let sh (w : PTm n) := Syn.shift w
+    let a : PTm (n+1) := var 0
+    let Δ := lt a (panelCount (sh K) (sh T)) :: Γ.map Fm.shift
+    let ε' := fraction one (num 2048*(sh T*sh K))
+    let data' := gridData (coefficientCutoff (sh T)) (sh K) (sh T) (sh j) (sh q) (sh x) (sh z) (rootScale (sh T))
+    have lhs := refined_grid_term (Γ := Δ) f a (coefficientCutoff (sh T)+sh L) (sh prime) (sh K) (sh T) (sh R) (sh j) (sh p) (sh x) (sh z) (sh H)
+    have rhs := (added_term (Γ := Δ) c constantBody a (pairT (sh prime) data') ε').eqTrans
+      (add_congr (coarse_term f a (coefficientCutoff (sh T)) (sh prime) (sh K) (sh T) (sh j) (sh q) (sh x) (sh z)) (by rw [term_constant]; exact .eqRefl _))
+    exact rationalLE_congr lhs.eqSymm rhs.eqSymm
+      (longer_refined_panel_upper f (sh L) (sh T) (sh K) a (sh prime) (sh R) (sh j) (sh p) (sh q) (sh x) (sh z) (sh H)
+        hT hK hR hH hi meshPaid hj clockP clockQ coef)
+  exact refined_grid_from_order f N (N+L) K T prime R j p q x z H hK hT each
 
 #print axioms original_refined_grid_upper
+#print axioms original_longer_refined_grid_upper
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaRefinedGridQuadrature

@@ -25,10 +25,11 @@ open TwistThetaAmplitudes (unitAmplitudes subst_unitAmplitudes)
 open TwistThetaDetectorGrid (panelCount harmonic_factor subst_panelCount)
 open TwistThetaMarkedEnvelope (lower bracket subst_lower)
 open TwistThetaOriginalTruncation (thetaSum subst_thetaSum)
-open TwistThetaPanelIntegralBound (panelMesh panelPrecision original_integrand_on_detector_panel)
+open TwistThetaPanelIntegralBound (panelMesh panelPrecision original_integrand_on_detector_panel
+  original_longer_integrand_on_detector_panel)
 open TwistThetaPanelSchedule (mesh precision slope)
 open TwistThetaTruncationAtNode (lowerSample)
-open TwistThetaTruncationGrid (rootScale)
+open TwistThetaTruncationGrid (coefficientCutoff rootScale)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -67,6 +68,22 @@ theorem fine_value_at (f : PTm 2) (a N prime U V R j p x z H : PTm n) :
 def refinedPanel (f : PTm 2) (N prime U V R j p x z H : PTm n) : PTm n :=
   multiply (fraction one (V*R)) (sum (fineBody f) R (refinementData N prime U V R j p x z H))
 
+private theorem fine_panel_geometry (a U V R : PTm n) (hU : Γ ⊢[PRAAx] le one U)
+    (hV : Γ ⊢[PRAAx] le one V) (hR : Γ ⊢[PRAAx] le one R) (ha : Γ ⊢[PRAAx] lt a R) :
+    let A := U*R+a
+    let B := V*R
+    Γ ⊢[PRAAx] le one A ⋏ (le one B ⋏ (le (U*B) (A*V) ⋏ le (A*V) (succ U*B))) := by
+  intro A B
+  have hA : Γ ⊢[PRAAx] le one A := by ipra_pos with [hU, hR] using [A]
+  have hB : Γ ⊢[PRAAx] le one B := by ipra_pos with [hV, hR] using [B]
+  have left : Γ ⊢[PRAAx] le (U*B) (A*V) :=
+    le_congr (by dsimp only [B]; ipra_ring) (.eqRefl _) (mul_le_mul_right V (le_add_right (U*R) a))
+  have right : Γ ⊢[PRAAx] le (A*V) (succ U*B) := by
+    have leR := add_le_add_left (U*R) (le_of_lt ha)
+    exact le_congr (.eqRefl _) ((congrMul (succ_mul U R) (.eqRefl V)).eqSymm.eqTrans
+      (by dsimp only [B]; ipra_ring)) (mul_le_mul_right V leR)
+  exact .andI hA (.andI hB (.andI left right))
+
 private theorem fine_value_bound (f : PTm 2) (a N T K panel prime R j p q x z H : PTm n)
     (hN : Γ ⊢[PRAAx] le one N) (hT : Γ ⊢[PRAAx] le one T) (hK : Γ ⊢[PRAAx] le one K)
     (hR : Γ ⊢[PRAAx] le one R) (hH : Γ ⊢[PRAAx] le one H)
@@ -83,15 +100,34 @@ private theorem fine_value_bound (f : PTm 2) (a N T K panel prime R j p q x z H 
   let A := U*R+a
   let B := V*R
   let t := thetaSum f N (succ prime) A B j p x z
-  have hA : Γ ⊢[PRAAx] le one A := by ipra_pos with [hK, hR] using [A, U]
-  have hB : Γ ⊢[PRAAx] le one B := by ipra_pos with [hK, hT, hR] using [B, V]
-  have left : Γ ⊢[PRAAx] le (U*B) (A*V) :=
-    le_congr (by dsimp only [B]; ipra_ring) (.eqRefl _) (mul_le_mul_right V (le_add_right (U*R) a))
-  have right : Γ ⊢[PRAAx] le (A*V) (succ U*B) := by
-    have leR := add_le_add_left (U*R) (le_of_lt ha)
-    exact le_congr (.eqRefl _) ((congrMul (succ_mul U R) (.eqRefl V)).eqSymm.eqTrans
-      (by dsimp only [B]; ipra_ring)) (mul_le_mul_right V leR)
+  have hU : Γ ⊢[PRAAx] le one U := by ipra_pos with [hK] using [U]
+  have hV : Γ ⊢[PRAAx] le one V := by ipra_pos with [hK,hT] using [V]
+  ipra_rcases (fine_panel_geometry a U V R hU hV hR ha) as ⟨hA, hB, left, right⟩
   exact original_integrand_on_detector_panel f N T K panel prime A B j p q x z _ hN hT hK hB inside left right
+    meshPaid hj clockP clockQ coef (bracket t B A H hA hH).andE₂.andE₁
+
+private theorem longer_fine_value_bound (f : PTm 2) (a L T K panel prime R j p q x z H : PTm n)
+    (hT : Γ ⊢[PRAAx] le one T) (hK : Γ ⊢[PRAAx] le one K)
+    (hR : Γ ⊢[PRAAx] le one R) (hH : Γ ⊢[PRAAx] le one H)
+    (inside : Γ ⊢[PRAAx] lt panel (panelCount K T)) (ha : Γ ⊢[PRAAx] lt a R)
+    (meshPaid : Γ ⊢[PRAAx] le (panelMesh (coefficientCutoff T) T z) K) (hj : Γ ⊢[PRAAx] le j one)
+    (clockP : Γ ⊢[PRAAx] le (panelPrecision (coefficientCutoff T) T) p)
+    (clockQ : Γ ⊢[PRAAx] le (panelPrecision (coefficientCutoff T) T) q)
+    (coef : Γ ⊢[PRAAx] unitAmplitudes f (coefficientCutoff T+L) x) :
+    let N := coefficientCutoff T
+    let U := K+panel
+    let V := T*K
+    let old := lowerSample f N prime U V j q x z (rootScale T)
+    Γ ⊢[PRAAx] rationalLE (fineValue f a (N+L) prime U V R j p x z H)
+      (add (multiply old (fraction V U)) (fraction one (num 2048))) := by
+  intro N U V old
+  let A := U*R+a
+  let B := V*R
+  let t := thetaSum f (N+L) (succ prime) A B j p x z
+  have hU : Γ ⊢[PRAAx] le one U := by ipra_pos with [hK] using [U]
+  have hV : Γ ⊢[PRAAx] le one V := by ipra_pos with [hK,hT] using [V]
+  ipra_rcases (fine_panel_geometry a U V R hU hV hR ha) as ⟨hA, hB, left, right⟩
+  exact original_longer_integrand_on_detector_panel f L T K panel prime A B j p q x z _ hT hK hB inside left right
     meshPaid hj clockP clockQ coef (bracket t B A H hA hH).andE₂.andE₁
 
 private theorem cancel_refined_weight (V R c : PTm n) (hV : Γ ⊢[PRAAx] le one V)
@@ -104,6 +140,32 @@ private theorem cancel_refined_weight (V R c : PTm n) (hV : Γ ⊢[PRAAx] le one
     (fraction_congr (.eqRefl _) (Common.mul_one_right _))
   have cancel := fraction_rescale one V R hV hR
   exact rearrange.eqTrans ((multiply_congr (.eqRefl _) (split.eqTrans cancel)).eqTrans (multiply_commutative _ _))
+
+private theorem refined_panel_from_order (f : PTm 2) (M prime U V R j p x z H detector : PTm n)
+    (hU : Γ ⊢[PRAAx] le one U) (hV : Γ ⊢[PRAAx] le one V) (hR : Γ ⊢[PRAAx] le one R)
+    (each : Γ ⊢[PRAAx] termwiseLE (fineBody f) constantBody R
+      (refinementData M prime U V R j p x z H)
+      (add (multiply detector (fraction V U)) (fraction one (num 2048)))) :
+    Γ ⊢[PRAAx] rationalLE (refinedPanel f M prime U V R j p x z H)
+      (add (multiply (fraction one U) detector) (fraction one (num 2048*V))) := by
+  let e : PTm n := fraction one (num 2048)
+  let bound := add (multiply detector (fraction V U)) e
+  have hD : Γ ⊢[PRAAx] le one (V*R) := by ipra_pos with [hV, hR]
+  have sign := nonnegative_of_representation (fraction one (V*R)) one (V*R) hD (fraction_represents _ _ hD)
+  have eachSum := sum_monotone _ _ _ _ _ each
+  have weighted := multiply_monotone (fraction one (V*R)) _ _ sign eachSum
+  have const := sum_constant (Γ := Γ) R bound (RationalArithmetic.add_guard _ _)
+  have scaled := (multiply_congr (.eqRefl (fraction one (V*R))) const).eqTrans
+    ((cancel_refined_weight V R bound hV hR).eqTrans (multiply_add _ _ _))
+  have scaleRead := (fraction_multiply one V V U hV hU).eqTrans
+    ((fraction_congr (.eqRefl _) (mul_comm V U)).eqTrans (fraction_rescale one U V hU hV))
+  have detectorRead := (multiply_congr (Γ := Γ) (.eqRefl _) (multiply_commutative detector (fraction V U))).eqTrans
+    ((multiply_associative (fraction one V) (fraction V U) detector).eqSymm.eqTrans
+      (multiply_congr scaleRead (.eqRefl detector)))
+  have errorRead : Γ ⊢[PRAAx] multiply (fraction one V) e ≐ fraction one (num 2048*V) :=
+    (fraction_multiply one V one (num 2048) hV (by ipra_pos)).eqTrans
+      (fraction_congr (one_mul one) (mul_comm V (num 2048)))
+  exact rationalLE_congr (.eqRefl _) (scaled.eqTrans (add_congr detectorRead errorRead)) weighted
 
 /-- Every uniform refinement of one detector panel, using computed
 lower observations of the literal integrand, is bounded by the detector
@@ -138,25 +200,47 @@ theorem refined_panel_upper (f : PTm 2) (N T K panel prime R j p q x z H : PTm n
     exact rationalLE_congr read.eqSymm (.eqRefl _)
       (fine_value_bound f a (sh N) (sh T) (sh K) (sh panel) (sh prime) (sh R) (sh j) (sh p) (sh q) (sh x) (sh z) (sh H)
         hN hT hK hR hH inside ha meshPaid hj clockP clockQ coef)
-  have hV : Γ ⊢[PRAAx] le one V := by ipra_pos with [hT, hK] using [V]
-  have hD : Γ ⊢[PRAAx] le one (V*R) := by ipra_pos with [hV, hR]
-  have sign := nonnegative_of_representation (fraction one (V*R)) one (V*R) hD (fraction_represents _ _ hD)
-  have eachSum := sum_monotone _ _ _ _ _ each
-  have weighted := multiply_monotone (fraction one (V*R)) _ _ sign eachSum
-  have const := sum_constant (Γ := Γ) R bound (RationalArithmetic.add_guard _ _)
-  have scaled := (multiply_congr (.eqRefl (fraction one (V*R))) const).eqTrans
-    ((cancel_refined_weight V R bound hV hR).eqTrans (multiply_add _ _ _))
   have hU : Γ ⊢[PRAAx] le one U := by ipra_pos with [hK] using [U]
-  have scaleRead := (fraction_multiply one V V U hV hU).eqTrans
-    ((fraction_congr (.eqRefl _) (mul_comm V U)).eqTrans (fraction_rescale one U V hU hV))
-  have detectorRead := (multiply_congr (Γ := Γ) (.eqRefl _) (multiply_commutative detector (fraction V U))).eqTrans
-    ((multiply_associative (fraction one V) (fraction V U) detector).eqSymm.eqTrans
-      (multiply_congr scaleRead (.eqRefl detector)))
-  have errorRead : Γ ⊢[PRAAx] multiply (fraction one V) e ≐ fraction one (num 2048*V) :=
-    (fraction_multiply one V one (num 2048) hV (by ipra_pos)).eqTrans
-      (fraction_congr (one_mul one) (mul_comm V (num 2048)))
-  exact rationalLE_congr (.eqRefl _) (scaled.eqTrans (add_congr detectorRead errorRead)) weighted
+  have hV : Γ ⊢[PRAAx] le one V := by ipra_pos with [hT,hK] using [V]
+  exact refined_panel_from_order f _ prime U V R j p x z H detector hU hV hR each
+
+/-- The same weighted panel estimate holds at every longer coefficient cutoff. -/
+theorem longer_refined_panel_upper (f : PTm 2) (L T K panel prime R j p q x z H : PTm n)
+    (hT : Γ ⊢[PRAAx] le one T) (hK : Γ ⊢[PRAAx] le one K)
+    (hR : Γ ⊢[PRAAx] le one R) (hH : Γ ⊢[PRAAx] le one H)
+    (inside : Γ ⊢[PRAAx] lt panel (panelCount K T))
+    (meshPaid : Γ ⊢[PRAAx] le (panelMesh (coefficientCutoff T) T z) K) (hj : Γ ⊢[PRAAx] le j one)
+    (clockP : Γ ⊢[PRAAx] le (panelPrecision (coefficientCutoff T) T) p) (clockQ : Γ ⊢[PRAAx] le (panelPrecision (coefficientCutoff T) T) q)
+    (coef : Γ ⊢[PRAAx] unitAmplitudes f (coefficientCutoff T+L) x) :
+    let N := coefficientCutoff T
+    let U := K+panel
+    let V := T*K
+    let detector := lowerSample f N prime U V j q x z (rootScale T)
+    Γ ⊢[PRAAx] rationalLE (refinedPanel f (N+L) prime U V R j p x z H)
+      (add (multiply (fraction one U) detector) (fraction one (num 2048*V))) := by
+  intro N U V detector
+  let data := refinementData (N+L) prime U V R j p x z H
+  let e : PTm n := fraction one (num 2048)
+  let bound := add (multiply detector (fraction V U)) e
+  have each : Γ ⊢[PRAAx] termwiseLE (fineBody f) constantBody R data bound := by
+    unfold termwiseLE
+    ipra_enter [ha] with [hT, hK, hR, hH, inside, meshPaid, hj, clockP, clockQ, coef]
+      using [subst_refinementData, subst_panelCount, subst_panelMesh, subst_panelPrecision, subst_unitAmplitudes,
+        subst_lowerSample, RationalArithmetic.subst_add, RationalArithmetic.subst_multiply,
+        GaussianEuclideanDistanceName.subst_fraction, data, N, U, V, e, bound, detector, coefficientCutoff, rootScale]
+    let sh (w : PTm n) := Syn.shift w
+    let a : PTm (n+1) := var 0
+    simp only [term_constant]
+    have read := fine_value_at (Γ := lt a (sh R) :: Γ.map Fm.shift) f a (coefficientCutoff (sh T)+sh L) (sh prime) (sh K+sh panel)
+      (sh T*sh K) (sh R) (sh j) (sh p) (sh x) (sh z) (sh H)
+    exact rationalLE_congr read.eqSymm (.eqRefl _)
+      (longer_fine_value_bound f a (sh L) (sh T) (sh K) (sh panel) (sh prime) (sh R) (sh j) (sh p) (sh q) (sh x) (sh z) (sh H)
+        hT hK hR hH inside ha meshPaid hj clockP clockQ coef)
+  have hU : Γ ⊢[PRAAx] le one U := by ipra_pos with [hK] using [U]
+  have hV : Γ ⊢[PRAAx] le one V := by ipra_pos with [hT,hK] using [V]
+  exact refined_panel_from_order f _ prime U V R j p x z H detector hU hV hR each
 
 #print axioms refined_panel_upper
+#print axioms longer_refined_panel_upper
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaRefinedPanelQuadrature
