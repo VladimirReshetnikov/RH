@@ -22,9 +22,9 @@ open ContourCountContradiction (lower_bounded_absurd)
 open FarRightSums (twistedRoots)
 open FloorFromMarginCaps (fit_nonprincipal_wide wide_inner)
 open GaussianCoefficientNameBounds (bounded_radius_mono unit unit_positive)
-open GaussianRationalHorner (positive_product)
+open GaussianRationalHorner (canonical positive_product)
 open GaussianRationalL1 (rawDen)
-open GaussianRationalMetric (bounded)
+open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRootSchedule (binary_length_correct)
 open GridCoverNearest (nearest)
 open MarginFamilyCharacterMargin (cap_positive)
@@ -34,7 +34,7 @@ open QuarticTaylorCoefficientProgram (anchor)
 open RetainedInteriorRootSquare (realPositive realNegative imagPositive imagNegative)
 open RetainedTaylorDegreeBudget (innerNumerator outerNumerator)
 open RetainedTaylorUniformDerivativeBound (derivativeCap)
-open TubeMarksNodes (factor_at)
+open TubeMarksNodes (factor_at factorsApart)
 open TwistAuditApart (twisted_apart_of_rows)
 open TwistAuditCertificate (passNet)
 open TwistAuditTransfer (lipCap stageBudget rows_of_pass)
@@ -62,17 +62,21 @@ private theorem gap (C B k : PTm n) (hC : Γ ⊢[PRAAx] le one C) (hB : Γ ⊢[P
     positive_product _ _ (positive_product _ _ hC hB) (unit_positive _)
   ipra_le! with [h1,h2]
 
-/-- Apply the margin at the canonical recoding of a hypothetical root.
-Its distance from the raw list entry is zero, contradicting separation. -/
-theorem entry_outside (q d Q J L H B ks k i : PTm n)
+/-- The scale of the separation depends on the level and the
+report margin, independently of the later split stage. -/
+def scale (q d J B : PTm n) := num 32*(num 10*charCap (q*d) J)*B
+
+theorem scale_positive (q d J B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
+    Γ ⊢[PRAAx] le one (scale q d J B) := by
+  ipra_pos with [hB,cap_positive (Γ := Γ) (q*d) J] using [scale]
+
+theorem at_recoded (q d Q J L H B ks k z : PTm n)
     (prime : Γ ⊢[PRAAx] Primes.prime d) (odd : Γ ⊢[PRAAx] par d ≐ one)
     (hq : Γ ⊢[PRAAx] le one q) (cop : Γ ⊢[PRAAx] gcd q d ≐ one)
     (hQ : Γ ⊢[PRAAx] le one Q) (hL : Γ ⊢[PRAAx] le one L) (hd : Γ ⊢[PRAAx] le (q*d) Q)
     (hB : Γ ⊢[PRAAx] le one B) (hH : Γ ⊢[PRAAx] le H (J+num 12))
     (lateness : Γ ⊢[PRAAx] le (minimumSplitStage ks B) k)
-    (phase : Γ ⊢[PRAAx] le (phasePrecisionFloor (phaseClock B)) (succ ks))
-    (hi : Γ ⊢[PRAAx] lt i (length (twistedRoots q d J k))) :
-    let z := entry (twistedRoots q d J k) i
+    (phase : Γ ⊢[PRAAx] le (phasePrecisionFloor (phaseClock B)) (succ ks)) :
     let R := resolution Q J B
     (Γ ⊢[PRAAx] passNet q d J ks (points J (denominatorT Q L H R) H (firstT Q L H R)) B) →
     (Γ ⊢[PRAAx] le ((num 8*L+one)*rawDen z+(num 16*L)*realNegative z)
@@ -80,8 +84,9 @@ theorem entry_outside (q d Q J L H B ks k i : PTm n)
     (Γ ⊢[PRAAx] le (realPositive J z) (two*rawDen z+realNegative z)) →
     (Γ ⊢[PRAAx] le (imagPositive z) (rawDen z*H+imagNegative z)) →
     (Γ ⊢[PRAAx] le (imagNegative z) (rawDen z*H+imagPositive z)) →
-    (Γ ⊢[PRAAx] Fm.bot) := by
-  intro z R passes cut right up down
+    (Γ ⊢[PRAAx] distanceBounded (recoded J z) z zero one ⋏
+      factorsApart (twistedRoots q d J k) (recoded J z) one (scale q d J B)) := by
+  intro R passes cut right up down
   let y := recoded J z
   let w := nearest J (denominatorT Q L H R) z
   let M := derivativeCap Q J
@@ -111,9 +116,60 @@ theorem entry_outside (q d Q J L H B ks k i : PTm n)
   have apart := twisted_apart_of_rows q d J k y B M _ (num 10) one F
     hq prime odd cop h550 hyc hyA (wide_inner J y hy) (fit_nonprincipal_wide J) (by ipra_pos)
     hF hB half (gap C B k hC hB small) rows
+  exact .andI zeroErr apart
+
+theorem at_point (q d Q J L H B ks k z : PTm n)
+    (prime : Γ ⊢[PRAAx] Primes.prime d) (odd : Γ ⊢[PRAAx] par d ≐ one)
+    (hq : Γ ⊢[PRAAx] le one q) (cop : Γ ⊢[PRAAx] gcd q d ≐ one)
+    (hQ : Γ ⊢[PRAAx] le one Q) (hL : Γ ⊢[PRAAx] le one L) (hd : Γ ⊢[PRAAx] le (q*d) Q)
+    (hB : Γ ⊢[PRAAx] le one B) (hH : Γ ⊢[PRAAx] le H (J+num 12))
+    (lateness : Γ ⊢[PRAAx] le (minimumSplitStage ks B) k)
+    (phase : Γ ⊢[PRAAx] le (phasePrecisionFloor (phaseClock B)) (succ ks))
+    (hz : Γ ⊢[PRAAx] canonical z) :
+    let R := resolution Q J B
+    (Γ ⊢[PRAAx] passNet q d J ks (points J (denominatorT Q L H R) H (firstT Q L H R)) B) →
+    (Γ ⊢[PRAAx] le ((num 8*L+one)*rawDen z+(num 16*L)*realNegative z)
+      ((num 16*L)*realPositive J z)) →
+    (Γ ⊢[PRAAx] le (realPositive J z) (two*rawDen z+realNegative z)) →
+    (Γ ⊢[PRAAx] le (imagPositive z) (rawDen z*H+imagNegative z)) →
+    (Γ ⊢[PRAAx] le (imagNegative z) (rawDen z*H+imagPositive z)) →
+    (Γ ⊢[PRAAx] factorsApart (twistedRoots q d J k) z one (scale q d J B)) := by
+  intro R passes cut right up down
+  have bound := at_recoded q d Q J L H B ks k z prime odd hq cop hQ hL hd hB hH lateness phase
+    passes cut right up down
+  have mul : Γ ⊢[PRAAx] le one (num 16*L) := by ipra_pos with [hL]
+  have lo := Common.mul_cancel_le mul (le_trans (le_add_left _ _) cut)
+  have eq : Γ ⊢[PRAAx] recoded J z ≐ z := GridCoverVertex.canonical_signed J z hz lo
+  ipra_transport bound.andE₂ with [eq]
+
+/-- Apply the margin at the canonical recoding of a hypothetical root.
+Its distance from the raw list entry is zero, contradicting separation. -/
+theorem entry_outside (q d Q J L H B ks k i : PTm n)
+    (prime : Γ ⊢[PRAAx] Primes.prime d) (odd : Γ ⊢[PRAAx] par d ≐ one)
+    (hq : Γ ⊢[PRAAx] le one q) (cop : Γ ⊢[PRAAx] gcd q d ≐ one)
+    (hQ : Γ ⊢[PRAAx] le one Q) (hL : Γ ⊢[PRAAx] le one L) (hd : Γ ⊢[PRAAx] le (q*d) Q)
+    (hB : Γ ⊢[PRAAx] le one B) (hH : Γ ⊢[PRAAx] le H (J+num 12))
+    (lateness : Γ ⊢[PRAAx] le (minimumSplitStage ks B) k)
+    (phase : Γ ⊢[PRAAx] le (phasePrecisionFloor (phaseClock B)) (succ ks))
+    (hi : Γ ⊢[PRAAx] lt i (length (twistedRoots q d J k))) :
+    let z := entry (twistedRoots q d J k) i
+    let R := resolution Q J B
+    (Γ ⊢[PRAAx] passNet q d J ks (points J (denominatorT Q L H R) H (firstT Q L H R)) B) →
+    (Γ ⊢[PRAAx] le ((num 8*L+one)*rawDen z+(num 16*L)*realNegative z)
+      ((num 16*L)*realPositive J z)) →
+    (Γ ⊢[PRAAx] le (realPositive J z) (two*rawDen z+realNegative z)) →
+    (Γ ⊢[PRAAx] le (imagPositive z) (rawDen z*H+imagNegative z)) →
+    (Γ ⊢[PRAAx] le (imagNegative z) (rawDen z*H+imagPositive z)) →
+    (Γ ⊢[PRAAx] Fm.bot) := by
+  intro z R passes cut right up down
+  let F := scale q d J B
+  have hF := scale_positive q d J B hB
+  ipra_rcases at_recoded q d Q J L H B ks k z prime odd hq cop hQ hL hd hB hH lateness phase
+    passes cut right up down as ⟨zeroErr,apart⟩
   exact lower_bounded_absurd _ one F zero one Fm.bot hF (le_refl _)
     (factor_at _ _ _ _ i apart hi) zeroErr (by ipra_le!)
 
+#print axioms at_point
 #print axioms entry_outside
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaReportClearance
