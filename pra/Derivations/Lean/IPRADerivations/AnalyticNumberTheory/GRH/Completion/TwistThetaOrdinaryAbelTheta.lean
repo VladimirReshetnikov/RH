@@ -9,6 +9,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaOrdinaryAbelTheta
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open GaussianAbelVariation (prefixRadius)
 open GaussianCoefficientNameBounds (unit bounded_radius_mono)
 open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_multiply radius_bounded)
 open GaussianEuclideanDistanceName (fraction)
@@ -122,6 +123,49 @@ private theorem ordinary_abel_read (N P U V p z : PTm n) (hV : Γ ⊢[PRAAx] le 
   rw [show g = productBody cBody (linearBody fBody) from rfl, product_at, linear_at]
   exact left.eqTrans ((qmul_congr (.eqRefl S) swap).eqTrans rearrange).eqSymm
 
+private theorem embedded_bound (R : PTm n) :
+    Γ ⊢[PRAAx] bounded (embed (fraction R one)) R one :=
+  bound_congr (((GaussianStirlingOddCoefficients.fraction_embed R one (le_refl one)).eqTrans
+    (GaussianEulerDecayFactorBounds.fraction_is_radius_point R one (le_refl one))).eqSymm)
+    (.eqRefl _) (.eqRefl _) (radius_bounded R one (le_refl one))
+
+/-- For the even Gaussian the first observation bounds all variation. -/
+theorem descending_bound (c : PTm 2) (N P U V p z R : PTm n)
+    (hN : Γ ⊢[PRAAx] le one N) (hV : Γ ⊢[PRAAx] le one V)
+    (late : Γ ⊢[PRAAx] le N (unit p))
+    (prefixes : Γ ⊢[PRAAx] prefixRadius c N (data P U V p z) R one) :
+    Γ ⊢[PRAAx] bounded (sum (productBody c fBody) N (data P U V p z)) R one := by
+  have first := GaussianRationalHorner.canonical_congr (f_at (Γ := Γ) P U V p z zero) (qmul_canonical _ _)
+  have raw := TwistThetaAbelLinearBound.descending_abel_bound c fBody N (data P U V p z) R one
+    hN (le_refl _) prefixes first (f_sorted N P U V p z hV late)
+  have scaled := bounded_product_one_left (le_refl one) (embedded_bound R) (even_unit P U V p z zero hV)
+  exact bound_from_positive_radius _ _ _ _ (le_refl _) raw
+    (bound_congr (.eqRefl _) (Common.mul_one_right R) (.eqRefl _) scaled)
+
+/-- At odd parity the input coordinate contributes a factor U/V
+which cancels the inverse-time mass of the even weights. -/
+theorem linear_bound (c : PTm 2) (N P U V p z R : PTm n)
+    (hN : Γ ⊢[PRAAx] le one N) (hU : Γ ⊢[PRAAx] le one U) (hV : Γ ⊢[PRAAx] le one V)
+    (below : Γ ⊢[PRAAx] le U V) (late : Γ ⊢[PRAAx] le N (unit p))
+    (prefixes : Γ ⊢[PRAAx] prefixRadius c N (data P U V p z) R one) :
+    Γ ⊢[PRAAx] bounded
+      (qmul (radiusPoint U V) (sum (productBody c (linearBody fBody)) N (data P U V p z))) (num 8*R) one := by
+  let x := data P U V p z
+  let S := qadd (sum fBody N x) (qadd (sum (shiftBody fBody) N x) (inst2 fBody N x))
+  let r := embed (fraction R one)
+  have raw := TwistThetaAbelLinearBound.weighted_abel_bound c fBody N x R one hN (le_refl one)
+    prefixes (f_canonical N P U V p z) (f_sorted N P U V p z hV late)
+  have rBound := embedded_bound (Γ := Γ) R
+  have mass := variation_mass N P U V p z hN hU hV below
+  have major : Γ ⊢[PRAAx] bounded (qmul r S) (R*(num 8*V)) U := bounded_product_one_left hU rBound mass
+  have abel := bound_from_positive_radius _ _ _ _ hU raw major
+  have timed := bounded_product _ _ _ _ _ _ hV hU (radius_bounded U V hV) abel
+  have hVU : Γ ⊢[PRAAx] le one (V*U) := by ipra_pos with [hV, hU]
+  exact bounded_radius_mono _ _ _ _ _ hVU (le_refl one) (le_congr (by ipra_ring) (.eqRefl _) (le_refl _)) timed
+
+#print axioms descending_bound
+#print axioms linear_bound
+
 /-- The true finite odd Gaussian theta sum at the ordinary twist prime
 has uniform norm at most eight times the character-prefix radius. -/
 theorem odd_theta_abel_bound (N P U V p z : PTm n)
@@ -129,24 +173,8 @@ theorem odd_theta_abel_bound (N P U V p z : PTm n)
     (below : Γ ⊢[PRAAx] le U V) (hp : Γ ⊢[PRAAx] Primes.prime P) (odd : Γ ⊢[PRAAx] par P ≐ one)
     (late : Γ ⊢[PRAAx] le N (unit p)) :
     Γ ⊢[PRAAx] bounded (thetaSum plainBody N P U V one p zero z) (num 8*radius P) one := by
-  let x := data P U V p z
-  let S := qadd (sum fBody N x) (qadd (sum (shiftBody fBody) N x) (inst2 fBody N x))
-  let R := radius P
-  let r := embed (fraction R one)
-  let g := productBody cBody (linearBody fBody)
-  have raw := TwistThetaAbelLinearBound.weighted_abel_bound cBody fBody N x R one hN (le_refl one)
-    (c_prefixes N P U V p z hp odd) (f_canonical N P U V p z) (f_sorted N P U V p z hV late)
-  have rBound : Γ ⊢[PRAAx] bounded r R one :=
-    bound_congr (((GaussianStirlingOddCoefficients.fraction_embed R one (le_refl one)).eqTrans
-      (GaussianEulerDecayFactorBounds.fraction_is_radius_point R one (le_refl one))).eqSymm)
-      (.eqRefl _) (.eqRefl _) (radius_bounded R one (le_refl one))
-  have mass := variation_mass N P U V p z hN hU hV below
-  have major : Γ ⊢[PRAAx] bounded (qmul r S) (R*(num 8*V)) U := bounded_product_one_left hU rBound mass
-  have abel := bound_from_positive_radius _ _ _ _ hU raw major
-  have timed := bounded_product _ _ _ _ _ _ hV hU (radius_bounded U V hV) abel
-  have hVU : Γ ⊢[PRAAx] le one (V*U) := by ipra_pos with [hV, hU]
   exact bound_congr (ordinary_abel_read N P U V p z hV).eqSymm (.eqRefl _) (.eqRefl _)
-    (bounded_radius_mono _ _ _ _ _ hVU (le_refl one) (le_congr (by ipra_ring) (.eqRefl _) (le_refl _)) timed)
+    (linear_bound cBody N P U V p z (radius P) hN hU hV below late (c_prefixes N P U V p z hp odd))
 
 #print axioms odd_theta_abel_bound
 
