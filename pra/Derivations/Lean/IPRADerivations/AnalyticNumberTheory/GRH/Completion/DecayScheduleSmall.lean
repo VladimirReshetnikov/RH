@@ -110,7 +110,7 @@ end Levels
 
 /-- **`ready` from the point conditions and the clocks.** The panel condition holds at the zero offset, the
 radius condition `R + 1 ≤ 2^v` is paid by the grid level, and `2v ≤ p` by the precision. -/
-theorem ready_of_point (g : Grid) (pM zM BM : PTm 1) (R E W N l x : PTm n)
+theorem ready_of_point_later (g : Grid) (pM zM BM : PTm 1) (R E W N l x : PTm n)
     (hE : Γ ⊢[PRAAx] le one E) (hN : Γ ⊢[PRAAx] le one N)
     (hpoint : Γ ⊢[PRAAx] separated (scalarAt zM x) (scalarAt BM x) ⋏
       separated (shifted (scalarAt zM x) (scalarAt BM x)) (scalarAt BM x) ⋏
@@ -118,8 +118,8 @@ theorem ready_of_point (g : Grid) (pM zM BM : PTm 1) (R E W N l x : PTm n)
       GaussianEulerExponentCompactBounds.source (shifted (shifted (scalarAt zM x) (scalarAt BM x)) (scalarAt BM x))
         R (scalarAt BM x) one)
     (zeroOffset : Γ ⊢[PRAAx] scalarAt g.offset x ≐ zero)
-    (hv : Γ ⊢[PRAAx] scalarAt g.gridClock x ≐
-      gridLevel E N l (quadratureCost R (scalarAt BM x) (pw E W)))
+    (hv : Γ ⊢[PRAAx] le (gridLevel E N l (quadratureCost R (scalarAt BM x) (pw E W)))
+      (scalarAt g.gridClock x))
     (hp : Γ ⊢[PRAAx] le (scalarAt g.gridClock x+scalarAt g.gridClock x) (scalarAt pM x)) :
     Γ ⊢[PRAAx] ready g pM zM BM R (pw E W) (panels g (pw E W) x) x := by
   let T := pw E W
@@ -131,7 +131,27 @@ theorem ready_of_point (g : Grid) (pM zM BM : PTm 1) (R E W N l x : PTm n)
   refine le_trans (le_add_left (R+one) _ : Γ ⊢[PRAAx] le (R+one) C)
     (le_trans (le_congr ((congrMul (.eqRefl one) (one_mul C)).eqTrans (one_mul C)) (.eqRefl _)
         (Common.mul_le_mul hE (Common.mul_le_mul hN4 (le_refl C))))
-      (le_trans (binary_length_correct _).andE₁ (unit_monotone (le_congr (.eqRefl _) hv.eqSymm (le_refl _)))))
+      (le_trans (binary_length_correct _).andE₁ (unit_monotone hv)))
+
+/-- **`ready` from the point conditions and the clocks.** The panel condition holds at the zero offset, the
+radius condition `R + 1 ≤ 2^v` is paid by the grid level, and `2v ≤ p` by the precision. -/
+theorem ready_of_point (g : Grid) (pM zM BM : PTm 1) (R E W N l x : PTm n)
+    (hE : Γ ⊢[PRAAx] le one E) (hN : Γ ⊢[PRAAx] le one N)
+    (hpoint : Γ ⊢[PRAAx] separated (scalarAt zM x) (scalarAt BM x) ⋏
+      separated (shifted (scalarAt zM x) (scalarAt BM x)) (scalarAt BM x) ⋏
+      GaussianEulerExponentCompactBounds.source (shifted (scalarAt zM x) (scalarAt BM x)) R (scalarAt BM x) one ⋏
+      GaussianEulerExponentCompactBounds.source (shifted (shifted (scalarAt zM x) (scalarAt BM x)) (scalarAt BM x))
+        R (scalarAt BM x) one)
+    (zeroOffset : Γ ⊢[PRAAx] scalarAt g.offset x ≐ zero)
+    (hv : Γ ⊢[PRAAx] scalarAt g.gridClock x ≐
+      gridLevel E N l (quadratureCost R (scalarAt BM x) (pw E W)))
+    (hp : Γ ⊢[PRAAx] le (scalarAt g.gridClock x+scalarAt g.gridClock x) (scalarAt pM x)) :
+    Γ ⊢[PRAAx] ready g pM zM BM R (pw E W) (panels g (pw E W) x) x :=
+  ready_of_point_later g pM zM BM R E W N l x hE hN hpoint zeroOffset
+    (le_congr hv (.eqRefl _) (le_refl _)) hp
+
+#print axioms ready_of_point_later
+#print axioms ready_of_point
 
 /-! ### The combined statement -/
 

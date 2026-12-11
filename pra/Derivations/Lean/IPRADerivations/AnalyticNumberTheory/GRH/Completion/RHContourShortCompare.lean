@@ -29,7 +29,7 @@ open RHContourShortGrid
 open SignedGammaWindowSelection.Grid (scalarAt)
 open StageOneOverlapClassSum (nameClock)
 open WideRightNames (characterNames twistedNames)
-open WideRightSchedule (mellin_against_names_wide_small_at_gap)
+open WideRightSchedule (mellin_against_names_wide_on_finer_grid)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -67,7 +67,7 @@ theorem compare (qF dF bF mF extraF aF jF : PTm 1) (x : PTm n) :
     .andI (le_of_lt lo) (by ipra_le! with [left])
   have zeroOffset : scalarAt g.offset x = zero := PTm.subst_zero _
   have cutoffRead : scalarAt g.source.cutoff x = cutoff q b m := subst_cutoff _ _ _ _
-  have gridRead : scalarAt g.gridClock x = gridClock q b m := subst_gridClock _ _ _ _
+  have gridRead : scalarAt g.gridClock x = gridClock q b m extra := subst_gridClock _ _ _ _ _
   have logRead : scalarAt g.logClock x = logClock q d b m extra := subst_logClock _ _ _ _ _ _
   have meshRead : scalarAt g.source.mesh x = mesh q d b m extra := subst_mesh _ _ _ _ _ _
   have horizon : scalarAt g.source.horizon x =
@@ -76,13 +76,13 @@ theorem compare (qF dF bF mF extraF aF jF : PTm 1) (x : PTm n) :
       two,one,pw,subst_ap2,q,d,b,m,extra]
   have sz : scalarAt (spectralPoint aF bF jF) x = spectralPoint a b j := subst_spectralPoint _ _ _ _
   have sB : scalarAt (bF*bF) x = b*b := PTm.subst_mul ..
-  refine mellin_against_names_wide_small_at_gap g g.logClock (spectralPoint aF bF jF) (bF*bF)
+  refine mellin_against_names_wide_on_finer_grid g g.logClock (spectralPoint aF bF jF) (bF*bF)
     (num 3) (precision q d b m extra) r₀ r₀ q d a b one j (commonRadius b) E one (bits q b m) x m one
     hq hd odd cop hb lo right (RHContourShortCutoff.large _ _ _) (RHContourShortCutoff.tail _ _ _)
     (le_refl _) hb gap (le_refl _) (le_refl _) (le_refl _) ?_
-    (radius_positive (num 3*b) b (two*b) one hb) ?_ ?_ ?_ ?_ ?_ ?_ ?_ (.eqRefl _) (.eqRefl _) ?_ ?_ ?_ ?_
+    (radius_positive (num 3*b) b (two*b) one hb) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ (.eqRefl _) (.eqRefl _) ?_ ?_ ?_ ?_
   · rw [cutoffRead,sB]
-    exact le_add_right _ _
+    exact le_trans (le_add_right _ _) (le_add_right _ _)
   · rw [sz,sB]
     exact point_ready a b j hb lo right vert
   · rw [zeroOffset]
@@ -90,7 +90,9 @@ theorem compare (qF dF bF mF extraF aF jF : PTm 1) (x : PTm n) :
   · exact cover_of_cutoff g _ x (by rw [zeroOffset]; exact .eqRefl _) (pw_one_le (unit_positive _) one)
       (by rw [cutoffRead]; exact le_refl _)
   · rw [gridRead,cutoffRead,sB]
-    exact .eqRefl _
+    exact le_add_right _ _
+  · rw [gridRead]
+    ipra_le! using [precision]
   · rw [logRead]
     exact .eqRefl _
   · rw [sz]

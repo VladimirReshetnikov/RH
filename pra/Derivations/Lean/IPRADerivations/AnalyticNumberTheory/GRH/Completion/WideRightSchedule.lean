@@ -54,7 +54,7 @@ open GeneratedExponentTables (count)
 open DecayScheduleFeasible (decayCutoff decayLog cutoff_power decay_cutoff_large decay_cutoff_tail)
 open DecayScheduleHarmonic (gridLevel grid_paid_of_level decay_error_small_cutoff)
 open DecayScheduleSmall (quadratureCost decayPrecisionLevel level_twisted level_observation level_grid
-  ready_of_point)
+  ready_of_point_later)
 open MellinBridgePower (mellinPoint atomFactor)
 open MellinCostSchedule (pays head_precision_later head_cutoff_large power_cutoff_large)
 open MellinCostSmall (chain_small)
@@ -95,7 +95,7 @@ theorem level_wide_bridge (S q d b E W m r₀ v : PTm n) :
 
 /-- Pay the residue tail and the Mellin decay at any certified rate `V ≤ b`.
 The mesh denominator stays in the error constants but drops out of the exponent. -/
-theorem mellin_against_names_wide_small_at_gap (g : Grid) (pM zM BM : PTm 1)
+theorem mellin_against_names_wide_on_finer_grid (g : Grid) (pM zM BM : PTm 1)
     (S r r₀ s₀ q d a b H j R E W l x m V : PTm n)
     -- the point, the level and the twist
     (hq : Γ ⊢[PRAAx] le one q) (hd : Γ ⊢[PRAAx] Primes.prime d)
@@ -120,8 +120,9 @@ theorem mellin_against_names_wide_small_at_gap (g : Grid) (pM zM BM : PTm 1)
         R (scalarAt BM x) one)
     (zeroOffset : Γ ⊢[PRAAx] scalarAt g.offset x ≐ zero)
     (cover : Γ ⊢[PRAAx] covers g (panels g (pw E W) x) x)
-    (hv : Γ ⊢[PRAAx] scalarAt g.gridClock x ≐
-      gridLevel E (scalarAt g.source.cutoff x) l (quadratureCost R (scalarAt BM x) (pw E W)))
+    (hv : Γ ⊢[PRAAx] le (gridLevel E (scalarAt g.source.cutoff x) l (quadratureCost R (scalarAt BM x) (pw E W)))
+      (scalarAt g.gridClock x))
+    (hv₂ : Γ ⊢[PRAAx] le (scalarAt g.gridClock x+scalarAt g.gridClock x) r)
     -- matching the Mellin data with the point and the source
     (hP : Γ ⊢[PRAAx] scalarAt pM x ≐ headPrecision r b)
     (hZ : Γ ⊢[PRAAx] scalarAt zM x ≐ mellinPoint a b j (b*H) b)
@@ -175,12 +176,11 @@ theorem mellin_against_names_wide_small_at_gap (g : Grid) (pM zM BM : PTm 1)
       (le_trans (binary_length_correct (T*E)).andE₁
         (unit_monotone (le_trans (le_trans (level_observation q d b E W (succ m) r₀ v) hrd) hpr))))
     zeroOffset
-    (ready_of_point g pM zM BM R E W N l x hE hN hpoint zeroOffset hv
-      (le_congr (congrAdd hv hv).eqSymm hP.eqSymm
-        (le_trans (le_trans (level_grid q d b E W (succ m) r₀ v) hrd) hpr)))
+    (ready_of_point_later g pM zM BM R E W N l x hE hN hpoint zeroOffset hv
+      (le_congr (.eqRefl _) hP.eqSymm (le_trans hv₂ hpr)))
     cover
     (le_trans (mul_le_mul_left E (mul_le_mul_left _ (le_add_right _ _)))
-      (grid_paid_of_level g l E (quadratureCost R B T) x hN hM hL hCheb' hl (le_congr (.eqRefl _) hv.eqSymm (le_refl _))))
+      (grid_paid_of_level g l E (quadratureCost R B T) x hN hM hL hCheb' hl hv))
     hP hZ hB hV hVb hgap hVW twist modulus mesh (le_trans (mul_le_mul_left Mh (le_trans hT hN4)) hCheb) hT
     (power_cutoff_large E W V t hVW hEt)
     (head_cutoff_large r b t hb (le_trans (level_tail q d b E W (succ m) r₀) hrt))
@@ -198,6 +198,63 @@ theorem mellin_against_names_wide_small_at_gap (g : Grid) (pM zM BM : PTm 1)
         (twist_class_small q b r (succ m) (le_trans (level_column q d b E W (succ m) r₀) hrt)))
       (principal_small b (succ m) r₀ hr₀))
     main
+
+/-- Pay the residue tail and the Mellin decay at any certified rate `V ≤ b`.
+The mesh denominator stays in the error constants but drops out of the exponent. -/
+theorem mellin_against_names_wide_small_at_gap (g : Grid) (pM zM BM : PTm 1)
+    (S r r₀ s₀ q d a b H j R E W l x m V : PTm n)
+    -- the point, the level and the twist
+    (hq : Γ ⊢[PRAAx] le one q) (hd : Γ ⊢[PRAAx] Primes.prime d)
+    (ho : Γ ⊢[PRAAx] par d ≐ one) (hc : Γ ⊢[PRAAx] gcd q d ≐ one)
+    (hb : Γ ⊢[PRAAx] le one b)
+    (ha : Γ ⊢[PRAAx] lt b a) (hσ : Γ ⊢[PRAAx] le a (S*b))
+    -- the parameter choices
+    (hEd : Γ ⊢[PRAAx] le ((succ (count q)*((two*(l+num 4))*((num 12)*(b*b))+one))*unit (succ m+two)) E)
+    (hEt : Γ ⊢[PRAAx] le (unit (two*twistTailLevel q b (succ m))) E)
+    (hV : Γ ⊢[PRAAx] le one V) (hVb : Γ ⊢[PRAAx] le V b)
+    (hgap : Γ ⊢[PRAAx] RawCharacterDyadicRate.gap V a b) (hVW : Γ ⊢[PRAAx] le V W)
+    (hr₀ : Γ ⊢[PRAAx] le (binaryLength (b*b*(b*b))+succ m) r₀)
+    (hrs : Γ ⊢[PRAAx] le r₀ s₀)
+    (hr : Γ ⊢[PRAAx] le (widePrecisionLevel S q d b E W (succ m) r₀
+      (gridLevel E (scalarAt g.source.cutoff x) l (quadratureCost R (scalarAt BM x) (pw E W)))) r)
+    -- the Mellin quadrature
+    (hR : Γ ⊢[PRAAx] le one R)
+    (hpoint : Γ ⊢[PRAAx] separated (scalarAt zM x) (scalarAt BM x) ⋏
+      separated (shifted (scalarAt zM x) (scalarAt BM x)) (scalarAt BM x) ⋏
+      GaussianEulerExponentCompactBounds.source (shifted (scalarAt zM x) (scalarAt BM x)) R (scalarAt BM x) one ⋏
+      GaussianEulerExponentCompactBounds.source (shifted (shifted (scalarAt zM x) (scalarAt BM x)) (scalarAt BM x))
+        R (scalarAt BM x) one)
+    (zeroOffset : Γ ⊢[PRAAx] scalarAt g.offset x ≐ zero)
+    (cover : Γ ⊢[PRAAx] covers g (panels g (pw E W) x) x)
+    (hv : Γ ⊢[PRAAx] scalarAt g.gridClock x ≐
+      gridLevel E (scalarAt g.source.cutoff x) l (quadratureCost R (scalarAt BM x) (pw E W)))
+    -- matching the Mellin data with the point and the source
+    (hP : Γ ⊢[PRAAx] scalarAt pM x ≐ headPrecision r b)
+    (hZ : Γ ⊢[PRAAx] scalarAt zM x ≐ mellinPoint a b j (b*H) b)
+    (hB : Γ ⊢[PRAAx] scalarAt BM x ≐ b*b)
+    (twist : Γ ⊢[PRAAx] scalarAt g.source.twist x ≐ d)
+    (modulus : Γ ⊢[PRAAx] scalarAt g.source.modulus x ≐ q)
+    (mesh : Γ ⊢[PRAAx] scalarAt g.source.mesh x ≐ GammaEulerConstantName.mesh (headPrecision r b))
+    (hCheb : Γ ⊢[PRAAx] le (GammaEulerConstantName.mesh (headPrecision r b)*
+      pw two (two*(two*scalarAt g.source.cutoff x))) (scalarAt g.source.horizon x))
+    (hT : Γ ⊢[PRAAx] le (pw E W) (scalarAt g.source.cutoff x))
+    (hl : Γ ⊢[PRAAx] le (scalarAt g.source.cutoff x) (pw two l)) :
+    let s := nameClock r b
+    let I := atomFactor (mellinPoint a b j (b*H) b) (b*b)
+    Γ ⊢[PRAAx] distanceBounded
+      (qmul (StandardGaussianFiniteFolds.naturalPoint (succ (count q)))
+        (sum (nodeBody g pM zM BM) (panels g (pw E W) x) x))
+      (qmul I (qsub (qadd (characterNames q d s a b j (b*H)) (principalName q a b j H s₀))
+        (twistedNames q d s a b j (b*H))))
+      one (unit m) :=
+  mellin_against_names_wide_on_finer_grid g pM zM BM S r r₀ s₀ q d a b H j R E W l x m V
+    hq hd ho hc hb ha hσ hEd hEt hV hVb hgap hVW hr₀ hrs hr hR hpoint zeroOffset cover
+    (le_congr hv (.eqRefl _) (le_refl _))
+    (le_congr (congrAdd hv hv).eqSymm (.eqRefl _) (le_trans (level_grid _ _ _ _ _ _ _ _)
+      (le_trans (level_decay _ _ _ _ _ _ _ _ _) hr)))
+    hP hZ hB twist modulus mesh hCheb hT hl
+
+#print axioms mellin_against_names_wide_on_finer_grid
 
 /-- **The twisted Mellin quadrature against the Dirichlet names and the principal name, within
 `2^{-m}`, on the strip `1 < Re s ≤ S`.** -/

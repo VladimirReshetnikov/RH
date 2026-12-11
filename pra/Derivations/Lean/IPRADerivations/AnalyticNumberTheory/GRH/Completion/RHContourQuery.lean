@@ -73,7 +73,7 @@ theorem shared (q d b r extra : PTm 1) (x a j : PTm n) :
     simp [fixed,grid,RHContourShortGrid.source,lift,scalarAt]
   have hor : (fixed q d b r extra).source.horizon = lift (grid q d b r extra).source.horizon := by
     simp [fixed,grid,RHContourShortGrid.source,lift,scalarAt,pw]
-  have clk : (fixed q d b r extra).gridClock = lift (RHContourShortGrid.gridClock q b r) := by
+  have clk : (fixed q d b r extra).gridClock = lift (RHContourShortGrid.gridClock q b r extra) := by
     simp [fixed,grid,lift,scalarAt]
   have log : (fixed q d b r extra).logClock = lift (RHContourShortGrid.logClock q d b r extra) := by
     simp [fixed,grid,lift,scalarAt]
