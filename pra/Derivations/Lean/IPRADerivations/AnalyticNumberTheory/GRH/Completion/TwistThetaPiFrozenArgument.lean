@@ -107,7 +107,7 @@ theorem scaled_input (T z x : PTm n) (hz : Γ ⊢[PRAAx] bounded z T one) :
   have raw := bounded_product_one hz (GaussianNameBounds.sample_bound piF (sh x) (clock p (sh T)) regular)
   exact bound_congr (sample_at piF p (sh T) (sh z) (sh x)).eqSymm (.eqRefl _) (.eqRefl _) raw
 
-private theorem frozen_input (T z x h : PTm n) (hz : Γ ⊢[PRAAx] bounded z T one) :
+theorem frozen_input (T z x h : PTm n) (hz : Γ ⊢[PRAAx] bounded z T one) :
     Γ ⊢[PRAAx] GaussianRadiusExponentialName.input constantF (scaleRadius T x) (frozen h z) := by
   have original := GaussianNameBounds.sample_bound (Γ := Γ) piF x h (GaussianGammaHalfPiName.name_regular x)
   have fixed := bound_congr (pi_input_independence h x) (.eqRefl _) (.eqRefl _) original

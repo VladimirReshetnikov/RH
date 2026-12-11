@@ -39,16 +39,17 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 def radius (j K x : PTm n) : PTm n := scaleRadius (two*(j*K)) x
 ipra_subst radius [subst_scaleRadius]
 
-def cell (s h c d P j K x t : PTm n) : PTm n :=
-  let R := radius j K x
-  let u := reflectedIndex P t
-  let B := P*piDenominator h
-  qadd (qmul (weight s t P c d) (phase false s R ((two*(j*t))*piNumerator h) B))
-    (qmul (weight s u P c d) (phase true s R ((two*(j*u))*piNumerator h) B))
-ipra_subst cell [subst_reflectedIndex, subst_weight, phase, two, one, TwistThetaGaussianSchedule.piNumerator,
+def sampleAt (negative : Bool) (s h c d P j K x t : PTm n) : PTm n :=
+  qmul (weight s t P c d)
+    (phase negative s (radius j K x) ((two*(j*t))*piNumerator h) (P*piDenominator h))
+ipra_subst sampleAt [subst_weight, phase, two, one, TwistThetaGaussianSchedule.piNumerator,
   TwistThetaGaussianSchedule.piDenominator, GaussianArctangentDivisionAngles.quarterDenominator,
   GaussianGammaHalfPiName.meshAt, GaussianGammaHalfPiName.meshIndex, GaussianGammaHalfPiName.orderAt,
   GaussianGammaHalfPiName.orderIndex, GaussianGammaHalfPiName.clearing, WallisFinite.Dm, BaselQuadrature.Q]
+
+def cell (s h c d P j K x t : PTm n) : PTm n :=
+  qadd (sampleAt false s h c d P j K x t) (sampleAt true s h c d P j K x (reflectedIndex P t))
+ipra_subst cell [subst_reflectedIndex]
 
 private def cellTerm : PTm 9 :=
   cell (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) (var 8) (var 0)
