@@ -87,7 +87,7 @@ ipra_subst pairWeight [TwistSquarePairIndex.subst_leftIndex, TwistSquarePairInde
 def weightBody (f : PTm 2) : PTm 2 :=
   pairWeight f (fstT (var 1)) (fstT (sndT (var 1))) (var 0) (sndT (sndT (var 1)))
 
-private theorem weight_at (f : PTm 2) (N X j x : PTm n) :
+theorem weight_at (f : PTm 2) (N X j x : PTm n) :
     Γ ⊢[PRAAx] inst2 (weightBody f) j (familyData N X x) ≐ pairWeight f N X j x := by
   simp only [weightBody, inst2, subst_pairWeight, subst_fstT, subst_sndT, Syn.subst_var,
     Matrix.cons_val_zero, Matrix.cons_val_one, familyData]

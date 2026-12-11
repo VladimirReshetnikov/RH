@@ -37,7 +37,7 @@ private theorem singleton_vec (x : PTm n) : (fun _ : Fin 1 => x) = ![x] := by
   fin_cases j
   rfl
 
-private theorem square_at (f : PTm 2) (N x i : PTm n) :
+theorem square_at (f : PTm 2) (N x i : PTm n) :
     Γ ⊢[PRAAx] inst2 (squareRows f) i (pairT N x) ≐
       selectAt (squareBit N i) qzero (inst2 f i x) := by
   have read := congrInst3
