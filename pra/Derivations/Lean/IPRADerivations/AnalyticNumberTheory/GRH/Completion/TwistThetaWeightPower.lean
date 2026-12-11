@@ -13,6 +13,12 @@ open_ipra
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
+/-- Cleared unit and inverse-square bounds for C/D at the argument A/B. -/
+abbrev weightBounds (A B C D : PTm n) : Fm PTm n :=
+  le one D ⋏ (le C D ⋏ le (A*A*C) (B*B*D))
+
+ipra_subst weightBounds [one, PTm.subst_succ, PTm.subst_zero]
+
 private theorem split_power (A C k e t : PTm n)
     (split : Γ ⊢[PRAAx] two*k ≐ e+t) :
     Γ ⊢[PRAAx] pw (A*A*C) k ≐ pw A t*(pw A e*pw C k) := by
@@ -41,6 +47,13 @@ theorem interpolate (A B C D k e : PTm n) (hB : Γ ⊢[PRAAx] le one B)
       (le_trans (le_congr (split_power A C k e t split) (split_power B D k e t split) paid)
         (mul_le_mul_right (pw B e*pw D k) tailOrder))
   · exact Common.mul_le_mul (by ipra_pow_le with [small]) (by ipra_pow_le with [unitBound])
+
+/-- Apply the same power interpolation to any certified weight. -/
+theorem interpolate_of_bounds (A B C D k e : PTm n) (hB : Γ ⊢[PRAAx] le one B)
+    (bounds : Γ ⊢[PRAAx] weightBounds A B C D)
+    (hexponent : Γ ⊢[PRAAx] le e (two*k)) :
+    Γ ⊢[PRAAx] le (pw A e*pw C k) (pw B e*pw D k) :=
+  interpolate A B C D k e hB bounds.andE₂.andE₁ bounds.andE₂.andE₂ hexponent
 
 #print axioms interpolate
 

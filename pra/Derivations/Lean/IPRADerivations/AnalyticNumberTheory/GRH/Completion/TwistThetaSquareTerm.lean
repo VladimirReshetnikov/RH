@@ -14,9 +14,30 @@ open TwistOddPartSquare (oddPart)
 open TwistOddPartSquareTest (squarePairBit)
 open TwistReflectedJacobiBound (magnitude)
 open TwistThetaGaussianEnvelope (envelope weightNumerator weightDenominator)
-open TwistThetaWeightPower (interpolate)
+open TwistThetaWeightPower (weightBounds interpolate_of_bounds)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+/-- The reflected square term bound for two independently certified weights. -/
+theorem square_term_bound_of_weights (X a b k U V Cₐ Dₐ Cᵦ Dᵦ : PTm n)
+    (ha : Γ ⊢[PRAAx] le one a) (hb : Γ ⊢[PRAAx] le one b) (hk : Γ ⊢[PRAAx] le two k)
+    (hV : Γ ⊢[PRAAx] le one V)
+    (leftWeight : Γ ⊢[PRAAx] weightBounds (a*U) V Cₐ Dₐ)
+    (rightWeight : Γ ⊢[PRAAx] weightBounds (b*U) V Cᵦ Dᵦ)
+    (square : Γ ⊢[PRAAx] squarePairBit a b ≐ one) :
+    let P := magnitude X (oddPart (a*b))
+    Γ ⊢[PRAAx] le (pw (P*Cₐ*Cᵦ) (two*k)*pw (a*b) (k+two)*pw U (two*k+num 4))
+      (pw (X*Dₐ*Dᵦ) (two*k)*pw V (two*k+num 4)) := by
+  intro P
+  have exponent : Γ ⊢[PRAAx] le (k+two) (two*(two*k)) := by ipra_le! with [hk]
+  have prefixBound : Γ ⊢[PRAAx] le P X :=
+    ((TwistPairCharacterBounds.pair_bounds X a b k ha hb (le_trans (le_succ_self one) hk)).andE₁).impE square
+  have character : Γ ⊢[PRAAx] le (pw P (two*k)) (pw X (two*k)) := by ipra_pow_le with [prefixBound]
+  have aWeight := interpolate_of_bounds (a*U) V Cₐ Dₐ (two*k) (k+two) hV leftWeight exponent
+  have bWeight := interpolate_of_bounds (b*U) V Cᵦ Dᵦ (two*k) (k+two) hV rightWeight exponent
+  have doubled : Γ ⊢[PRAAx] two*(k+two) ≐ two*k+num 4 := by ipra_ring
+  exact le_congr (by ipra_pow_eq with [doubled]) (by ipra_pow_eq with [doubled])
+    (Common.mul_le_mul character (Common.mul_le_mul aWeight bWeight))
 
 /-- At a square pair, pay for the reflected character by the prefix length.
 The two finite Taylor cutoffs can be chosen independently. -/
@@ -32,24 +53,11 @@ theorem square_term_bound (X a b k U V G H j Kₐ Kᵦ : PTm n)
     let Cᵦ := weightNumerator (b*U) V G H j Kᵦ
     let Dᵦ := weightDenominator (b*U) V G H j Kᵦ
     Γ ⊢[PRAAx] le (pw (P*Cₐ*Cᵦ) (two*k)*pw (a*b) (k+two)*pw U (two*k+num 4))
-      (pw (X*Dₐ*Dᵦ) (two*k)*pw V (two*k+num 4)) := by
-  intro P Cₐ Dₐ Cᵦ Dᵦ
-  have exponent : Γ ⊢[PRAAx] le (k+two) (two*(two*k)) := by ipra_le! with [hk]
-  have weightAt (m K : PTm n) (hK : Γ ⊢[PRAAx] le two K) :=
-    let C := weightNumerator (m*U) V G H j K
-    let D := weightDenominator (m*U) V G H j K
-    let bounds := envelope (m*U) V G H j K hV hH hc hj hK
-    interpolate (m*U) V C D (two*k) (k+two) hV bounds.andE₂.andE₁ bounds.andE₂.andE₂ exponent
-  have prefixBound : Γ ⊢[PRAAx] le P X :=
-    ((TwistPairCharacterBounds.pair_bounds X a b k ha hb (le_trans (le_succ_self one) hk)).andE₁).impE square
-  have character : Γ ⊢[PRAAx] le (pw P (two*k)) (pw X (two*k)) := by ipra_pow_le with [prefixBound]
-  have aWeight : Γ ⊢[PRAAx] le (pw (a*U) (k+two)*pw Cₐ (two*k))
-      (pw V (k+two)*pw Dₐ (two*k)) := weightAt a Kₐ hKₐ
-  have bWeight : Γ ⊢[PRAAx] le (pw (b*U) (k+two)*pw Cᵦ (two*k))
-      (pw V (k+two)*pw Dᵦ (two*k)) := weightAt b Kᵦ hKᵦ
-  have doubled : Γ ⊢[PRAAx] two*(k+two) ≐ two*k+num 4 := by ipra_ring
-  exact le_congr (by ipra_pow_eq with [doubled]) (by ipra_pow_eq with [doubled])
-    (Common.mul_le_mul character (Common.mul_le_mul aWeight bWeight))
+      (pw (X*Dₐ*Dᵦ) (two*k)*pw V (two*k+num 4)) :=
+  square_term_bound_of_weights X a b k U V _ _ _ _ ha hb hk hV
+    (envelope (a*U) V G H j Kₐ hV hH hc hj hKₐ)
+    (envelope (b*U) V G H j Kᵦ hV hH hc hj hKᵦ)
+    square
 
 #print axioms square_term_bound
 
