@@ -90,7 +90,7 @@ ipra_subst gramBudget [innerProductBudget, conjugateBudget, cyclicProductBudget,
   CharacterRootComplement.complementProductBudget, CharacterRootWrappedProduct.wrapBudget,
   CharacterRootPhaseCutoffs.productBudget, pw, subst_ap2, PTm.subst_num]
 
-private theorem subst_separation_precision {m : ℕ} (σ : Fin n → PTm m) (H : PTm n) :
+theorem subst_separation_precision {m : ℕ} (σ : Fin n → PTm m) (H : PTm n) :
     Syn.subst σ (separationPrecision H) = separationPrecision (Syn.subst σ H) := by
   simp only [separationPrecision, GaussianRootSchedule.subst_binaryLength, PTm.subst_mul, PTm.subst_add,
     CharacterRootQuarterSeparation.halfTurnDenominator, CharacterRootQuarterFactors.separationFactor,
@@ -116,7 +116,7 @@ private theorem coefficient_pair_bound (q o d c C a b : PTm n)
     Γ ⊢[PRAAx] bounded (coefficientPair q o d c a b) (C*C) one :=
   bounded_product_one_left (le_refl one) ha (point_bound _ _ _ (le_refl one) hb)
 
-private theorem gram_target (p H a b s : PTm n)
+theorem gram_target (p H a b s : PTm n)
     (hH : Γ ⊢[PRAAx] le one H) (ha : Γ ⊢[PRAAx] lt a H) (hb : Γ ⊢[PRAAx] lt b H)
     (hs : Γ ⊢[PRAAx] le (separationPrecision H) s) (hp : Γ ⊢[PRAAx] le (phasePrecisionFloor s) p) :
     Γ ⊢[PRAAx] distanceBounded (gram p H a b) (slot b a (naturalPoint H)) (gramBudget H) (unit s) := by
