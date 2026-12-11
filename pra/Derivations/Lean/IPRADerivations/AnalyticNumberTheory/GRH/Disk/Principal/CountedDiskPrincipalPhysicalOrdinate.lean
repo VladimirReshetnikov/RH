@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalOrdinateBand
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalPhysicalCoordinates
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalUniformPole
+import IPRADerivations.Core.OrderTactics
 
 /-! A vertical strip for the principal comparator on the entire moving
 report contour. Each node uses its own imaginary coordinate. Near zero
@@ -15,7 +16,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.GapDecision (zabs_sq)
 open ComplexLogarithmRemainder (normSq normSq_code)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalHorner (positive_product qadd_canonical)
+open GaussianRationalHorner (qadd_canonical)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalL1 (raw_den_positive rawDen)
 open GaussianRationalDistanceOrder (distance_triangle_same distance_radius_mono)
@@ -55,9 +56,8 @@ private theorem axis_at_row (J b H j R : PTm n) (hb : Γ ⊢[PRAAx] le one b) (h
     dsimp only [ZT.toZ]
     ring
   apply distance_to_axis J b H b j R hb hR
-  exact le_congr ((by ipra_ring : Γ ⊢[PRAAx] (R*height j (b*H))*(R*height j (b*H)) ≐
-    (R*R)*(height j (b*H)*height j (b*H))).eqTrans (congrMul (.eqRefl _) norm.eqSymm)) (.eqRefl _)
-    (Common.mul_le_mul small small)
+  dsimp only [RetainedAxisGridDistance.withinAxis]
+  ipra_le! with [congrMul (.eqRefl (R*R)) norm, Common.mul_le_mul small small]
 
 /-- At its original signed mesh comparison every sample close enough to
 the vertical line through one attains the raw comparator floor. The
@@ -91,34 +91,30 @@ theorem node_floor (q J L S H i j u : PTm n)
   let C := CountedDiskPrincipalUniformPole.denominator q J
   have hb := raw_den_positive (Γ := Γ) z
   have hE : Γ ⊢[PRAAx] le one E := Common.one_le_succ _
-  have hC : Γ ⊢[PRAAx] le one C := positive_product _ _ (positive_product _ _ (Common.one_le_succ _) hq) (Common.one_le_succ _)
-  have hR : Γ ⊢[PRAAx] le one R := positive_product _ _ (positive_product _ _ (Common.one_le_succ _) hq) (Common.one_le_succ _)
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ (positive_product _ _ (Common.one_le_succ _) hE) (Common.one_le_succ _)
+  have hC : Γ ⊢[PRAAx] le one C := by ipra_pos using [C, CountedDiskPrincipalUniformPole.denominator]
+  have hR : Γ ⊢[PRAAx] le one R := by ipra_pos using [R, rate]
+  have hD : Γ ⊢[PRAAx] le one D := by ipra_pos using [D, width]
   have bound := chart_height J S H j u hS hH hj hu
   have rowData := row_coordinates b T tp tn bound
   have dist := horizontal_distance J T z (chart_query_radius J S H j u hS hH hj hu) bound
-  have hxR : Γ ⊢[PRAAx] le (X*R) (one*b) := le_congr (mul_comm _ _) (one_mul b).eqSymm
-    (le_trans (mul_le_mul_right X (le_add_left R D)) strip)
-  have hxD : Γ ⊢[PRAAx] le (X*D) (one*b) := le_congr (mul_comm _ _) (one_mul b).eqSymm
-    (le_trans (mul_le_mul_right X (le_add_right D R)) strip)
-  have nearW := distance_radius_mono z w X b one D hb hD hxD dist
-  have wide : Γ ⊢[PRAAx] le T (J+num 12) := by dsimp only [T]; ipra_le sl hH
+  have nearW := distance_radius_mono z w X b one D hb hD (by ipra_le! using [stripDenominator, D, R, T]) dist
+  have wide : Γ ⊢[PRAAx] le T (J+num 12) := by ipra_le! using [T]
   refine (le_total (R*Y) b).orE ?_ ?_
   · have ysmall := le_congr (Γ := le (R*Y) b :: Γ) (congrMul (.eqRefl R) rowData.andE₂.andE₂.eqSymm.wk) (.eqRefl b) Prf.hyp0
     have vertical := axis_at_row J b T v R hb.wk hR.wk ysmall
-    have horizontal := distance_radius_mono (Γ := le (R*Y) b :: Γ) z w X b one R hb.wk hR.wk hxR.wk dist.wk
+    have horizontal := distance_radius_mono (Γ := le (R*Y) b :: Γ) z w X b one R hb.wk hR.wk
+      (by ipra_le! with [strip.wk] using [stripDenominator, D, R, T]) dist.wk
     have near := distance_radius_mono z P (one+one) R one C hR.wk hC.wk
-      (le_of_eq_add (d := zero) (by dsimp only [R,C,rate,CountedDiskPrincipalUniformPole.denominator]; ipra_ring))
+      (by ipra_le! using [R, C, rate, CountedDiskPrincipalUniformPole.denominator])
       (distance_triangle_same z w P one one R hR.wk horizontal vertical)
     refine (CountedDiskPrincipalUniformPole.node_floor_or_outside q J L S H i j u hq.wk hL.wk hS.wk hH.wk hl.wk hr.wk hj.wk hu.wk meshNear.wk).orE Prf.hyp0 ?_
     exact not_succ_le_self _ _ (le_trans Prf.hyp0 near.wk)
   · have far := le_congr (Γ := le b (R*Y) :: Γ) (.eqRefl b) (congrMul (.eqRefl R) rowData.andE₂.andE₂.eqSymm.wk) Prf.hyp0
     have floor := stored_lower_extended q J L b T v R z hq.wk hL.wk hb.wk hR.wk rowData.andE₁.wk wide.wk far pay.wk
       (qadd_canonical _ _) nearW.wk
-    let U := unit (meshExponent q J L+two)
-    have fit := original_payment q J L T R hq pay
     exact raw_floor_from_source q J L _ _
-      (lower_weaken _ (num 3) U (num 3) E (unit_positive _) hE.wk (mul_le_mul_left (num 3) fit.wk) floor)
+      (lower_weaken _ (num 3) (unit (meshExponent q J L+two)) (num 3) E (unit_positive _) hE.wk
+        (mul_le_mul_left (num 3) (original_payment q J L T R hq pay).wk) floor)
       (eligible_node_comparison q J L S H i j u hq.wk hL.wk hS.wk hH.wk hl.wk hr.wk hj.wk hu.wk meshNear.wk)
 
 /-- The original stored precision and the physical horizontal numerator

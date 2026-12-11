@@ -1,6 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.PrincipalRealChartBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.PrincipalRealChartCoordinates
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Taylor.PrincipalPrescribedChartComparison
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! The height-zero chart supplies a modulus-only near-real neighborhood
 for every original principal contour and both prescribed Taylor stages. -/
@@ -23,7 +25,7 @@ open CountedDiskPrincipalTaylorChart (vertexCenter vertexQuery)
 open CountedDiskRetainedTaylorChart (chartPoint)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalDistanceOrder (distance_radius_mono)
-open GaussianRationalHorner (evaluate positive_product)
+open GaussianRationalHorner (evaluate)
 open GaussianRationalL1 (rawDen raw_den_positive)
 open GaussianRationalLowerBounds (lower lower_congr)
 open GaussianRationalLowerWithError (lower_after_error)
@@ -43,16 +45,12 @@ open RetainedLocalEvaluatorAgreement (centeredQuery)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 private theorem raw_positive (q : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
-    Γ ⊢[PRAAx] le one (rawDenominator q) :=
-  positive_product _ _ (positive_product _ _ (positive_product _ _ (Common.one_le_succ (num 3)) hq) hq) hq
+    Γ ⊢[PRAAx] le one (rawDenominator q) := by ipra_pos using [rawDenominator]
 
 private theorem eight_le_margin (q : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] le (num 8) (marginDenominator q) := by
-  have cube := Common.mul_le_mul (Common.mul_le_mul hq hq) hq
-  have x := mul_le_mul_left (num 16) cube
-  exact le_trans (le_of_eq_add (d := num 8) (by ipra_ring))
-    (le_congr (by ipra_ring : Γ ⊢[PRAAx] num 16*(one*one*one) ≐ num 16)
-      (by unfold marginDenominator; ipra_ring) x)
+  have hq3 : Γ ⊢[PRAAx] le one (q*q*q) := by ipra_pos
+  ipra_le! using [marginDenominator]
 
 /-- The height-zero derivative only pays the selected real margin, so
 a sharper real floor gives a wider band on every chart of that modulus. -/
@@ -72,37 +70,33 @@ theorem stored_with_floor (q J L a b u v R C : PTm n) (hq : Γ ⊢[PRAAx] le one
   let localZ := centeredQuery zero a b u v b
   let reportZ := centeredQuery J a b u v b
   let W := centeredVertex zero b zero a zero
-  have hc := le_trans (Common.one_le_succ (num 7)) c8
-  have dd : Γ ⊢[PRAAx] le C D := le_congr (Common.mul_one_right _) (.eqRefl _)
-    (mul_le_mul_left C (Common.one_le_succ _))
+  have hc : Γ ⊢[PRAAx] le one C := by ipra_le!
+  have dd : Γ ⊢[PRAAx] le C D := by ipra_le! using [D]
   have hd := le_trans hc dd
   have y8 := le_trans (mul_le_mul_right Y (le_trans c8 dd)) band
   have y1 := le_trans (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right Y hd)) band
-  have hlocal := PrincipalRealChartCoordinates.coordinate_bounds zero a b u v hb (le_of_lt right) y1
-  have hreport := PrincipalRealChartCoordinates.coordinate_bounds J a b u v hb (le_of_lt right) y1
+  ipra_rcases PrincipalRealChartCoordinates.coordinate_bounds zero a b u v hb (le_of_lt right) y1 as ⟨hloc1, hloc2⟩
+  ipra_rcases PrincipalRealChartCoordinates.coordinate_bounds J a b u v hb (le_of_lt right) y1 as ⟨hrep1, hrep2⟩
   have cen := CountedDiskPrincipalUnityRealBand.center_with_budget q zero L a b R C
-    hq hL hb half right hR hc
-    (le_congr (by ipra_ring) (one_mul _).eqSymm floorFits)
+    hq hL hb half right hR hc (by ipra_le!)
     (le_trans (mul_le_mul_left two chartFits) (reserve q zero L hq)) raw
   have localFloor := CountedDiskPrincipalUnityRealBand.stored_with_budget q zero L a b localZ C hq hb half right
     (GaussianRationalMetric.qsub_canonical _ _) c8
-    (distance_radius_mono localZ W Y b one D hb hd (le_congr (mul_comm _ _) (one_mul b).eqSymm band)
+    (distance_radius_mono localZ W Y b one D hb hd (by ipra_le! using [D, Y])
       (PrincipalRealChartCoordinates.vertical zero a b u v hb)) cen
-  have c2 := positive_product (Γ := Γ) two C Common.one_le_two hc
-  have c4 := positive_product (Γ := Γ) (num 4) C (Common.one_le_succ _) hc
+  have c2 : Γ ⊢[PRAAx] le one (two*C) := by ipra_pos
+  have c4 : Γ ⊢[PRAAx] le one (num 4*C) := by ipra_pos
   have cmp := PrincipalPrescribedChartComparison.prescribed q zero J L L a b u v b (num 4*C)
-    hq hL hL hb hb half c4 hlocal.andE₁ hlocal.andE₂
+    hq hL hL hb hb half c4 hloc1 hloc2
     (PrincipalRealChartCoordinates.admitted zero a b u v hb half (le_of_lt right) y8)
-    hreport.andE₁ hreport.andE₂ (PrincipalRealChartCoordinates.admitted J a b u v hb half (le_of_lt right) y8)
+    hrep1 hrep2 (PrincipalRealChartCoordinates.admitted J a b u v hb half (le_of_lt right) y8)
     (le_trans (mul_le_mul_left _ (mul_le_mul_left _ chartFits)) (PrincipalRealChartBudget.paid q zero L hq))
     (le_trans (mul_le_mul_left _ (mul_le_mul_left _ chartFits)) (PrincipalRealChartBudget.paid q J L hq))
   have transfer := GaussianRationalDistanceOrder.distance_congr (source_value q zero L localZ).eqSymm
     (source_value q J L reportZ).eqSymm (.eqRefl _) (.eqRefl _) cmp
   exact lower_after_error _ _ (num 3) one (two*C) (le_refl one) c2
-    (lower_weaken _ (num 3+one) (two*C) two C c2 hc
-      (le_of_eq_add (d := zero) (by ipra_ring)) localFloor)
-    (distance_radius_mono _ _ two (num 4*C) one (two*C) c4 c2
-      (le_of_eq_add (d := zero) (by ipra_ring)) transfer)
+    (lower_weaken _ (num 3+one) (two*C) two C c2 hc (by ipra_le!) localFloor)
+    (distance_radius_mono _ _ two (num 4*C) one (two*C) c4 c2 (by ipra_le!) transfer)
 
 /-- The stored principal value in every chart is bounded away from zero
 throughout the same modulus-only band. -/
@@ -112,11 +106,10 @@ theorem stored (q J L a b u v : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (band : Γ ⊢[PRAAx] le (widthDenominator q zero*height u v) b) :
     Γ ⊢[PRAAx] lower (evaluate (source q J (succ (reportSplitStage q J L))) (centeredQuery J a b u v b))
       (num 3) (two*marginDenominator q) := by
-  have ha := Common.one_le_of_pos (LeanProofs.IPRA.DiophantineNumberTheory.Coprime.pos_of_eq_mul
-    (Common.pos_of_one_le (le_trans hb half)) (.eqRefl (two*a)))
+  have ha : Γ ⊢[PRAAx] le one a := by ipra_pos [le_trans hb half]
   exact stored_with_floor q J L a b u v (rawDenominator q) (marginDenominator q) hq hL hb half right
     (raw_positive q hq) (eight_le_margin q hq)
-    (le_of_eq_add (d := zero) (by unfold rawDenominator marginDenominator; ipra_ring)) (le_refl _)
+    (by ipra_le! using [rawDenominator, marginDenominator]) (le_refl _)
     (PrincipalRealAllModuliMargin.scheduled_lower q zero L a b zero (b*zero) hq ha right half (mul_zero b).eqSymm) band
 
 /-- Sharper real margins transfer to the actual signed mesh nodes in the
@@ -140,15 +133,15 @@ theorem node_with_floor (q J L S H i j u R C : PTm n) (hq : Γ ⊢[PRAAx] le one
     (Γ ⊢[PRAAx] le ((C*succ (valueCap q zero))*height (imaginaryPositive z) (imaginaryNegative z)) b) →
     (Γ ⊢[PRAAx] nodeFloor q J L S H j u) := by
   intro M B z b a meshNear left right raw band
-  have read := CountedDiskPrincipalBoundaryCoordinates.chart_readback J S H j u hS hH hj hu
+  ipra_rcases CountedDiskPrincipalBoundaryCoordinates.chart_readback J S H j u hS hH hj hu as ⟨hb, _, hread⟩
   have here := stored_with_floor q J L a b (imaginaryPositive z) (imaginaryNegative z) R C hq hL
-    read.andE₁ left right hR c8 floorFits chartFits raw band
+    hb left right hR c8 floorFits chartFits raw band
   let W := unit (meshExponent q J L+two)
-  have c2 := positive_product (Γ := Γ) two C Common.one_le_two (le_trans (Common.one_le_succ (num 7)) c8)
-  have fit : Γ ⊢[PRAAx] le (num 3*(two*C)) (num 3*W) := mul_le_mul_left (num 3) (le_trans (mul_le_mul_left two chartFits) (reserve q J L hq))
+  have hc : Γ ⊢[PRAAx] le one C := by ipra_le!
   exact raw_floor_from_source q J L _ _
-    (lower_weaken _ (num 3) W (num 3) (two*C) (unit_positive _) c2 fit
-      (lower_congr (evaluate_congr (.eqRefl _) read.andE₂.andE₂) (.eqRefl _) (.eqRefl _) here))
+    (lower_weaken _ (num 3) W (num 3) (two*C) (unit_positive _) (by ipra_pos)
+      (mul_le_mul_left (num 3) (le_trans (mul_le_mul_left two chartFits) (reserve q J L hq)))
+      (lower_congr (evaluate_congr (.eqRefl _) hread) (.eqRefl _) (.eqRefl _) here))
     (eligible_node_comparison q J L S H i j u hq hL hS hH hl hr hj hu meshNear)
 
 /-- The actual signed raw query clears its original floor throughout
@@ -167,11 +160,10 @@ theorem node_floor (q J L S H i j u : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hL :
     (Γ ⊢[PRAAx] le (widthDenominator q zero*height (imaginaryPositive z) (imaginaryNegative z)) b) →
     (Γ ⊢[PRAAx] nodeFloor q J L S H j u) := by
   intro M B z b a meshNear left right band
-  have ha := Common.one_le_of_pos (LeanProofs.IPRA.DiophantineNumberTheory.Coprime.pos_of_eq_mul
-    (Common.pos_of_one_le (le_trans (raw_den_positive z) left)) (.eqRefl (two*a)))
+  have ha : Γ ⊢[PRAAx] le one a := by ipra_pos [raw_den_positive z]
   exact node_with_floor q J L S H i j u (rawDenominator q) (marginDenominator q)
     hq hL hS hH hl hr hj hu (raw_positive q hq) (eight_le_margin q hq)
-    (le_of_eq_add (d := zero) (by unfold rawDenominator marginDenominator; ipra_ring)) (le_refl _)
+    (by ipra_le! using [rawDenominator, marginDenominator]) (le_refl _)
     meshNear left right
     (PrincipalRealAllModuliMargin.scheduled_lower q zero L a b zero (b*zero) hq ha right left (mul_zero b).eqSymm) band
 

@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Reports.ChangedLevelUniformStoredMargin
 import IPRADerivations.DiophantineNumberTheory.Coprime
+import IPRADerivations.Core.OrderTactics
 
 /-! A single report resolution pays the stored Taylor margin at every
 positive divisor and every report center up to the inflated center. -/
@@ -16,7 +17,6 @@ open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open GaussianCoefficientNameBounds (unit_positive)
 open GaussianRootSchedule (binaryLength binary_length_correct binary_length_minimal)
-open GaussianRationalHorner (positive_product)
 open RationalArgmin (rationalLE)
 open RationalIntegerNormalization (normalize)
 open GeneratedExponentTables (count)
@@ -82,10 +82,9 @@ theorem stage_paid (q Q J K B P : PTm n)
     (hd : Γ ⊢[PRAAx] dvd q Q) (hJK : Γ ⊢[PRAAx] le J K) :
     Γ ⊢[PRAAx] le (ChangedLevelUniformStoredMargin.stage q Q J B P)
       (samplingPrecisionT (resolution Q K B P)) := by
-  let V := denominator Q B P
   have hW := cost_le q Q J K hq hQ hd hJK
   exact le_trans (add_le_add_right (num 543) (add_le_add_left (num 23)
-    (binary_length_le (le_mul_mono (mul_le_mul_left V hW) hW))))
+    (binary_length_le (le_mul_mono (mul_le_mul_left (denominator Q B P) hW) hW))))
     (ChangedLevelUniformStoredMargin.stage_paid Q Q K B P)
 
 private theorem sampling_precision_le {D E : PTm n} (h : Γ ⊢[PRAAx] le D E) :
@@ -105,18 +104,16 @@ theorem stored_threshold_at (q Q ordinal J K S H i j A B P T D : PTm n)
     Γ ⊢[PRAAx] rationalLE (normalize (ZT.ofNat one) (D*D))
       (entry (samples q J (samplingPrecisionT D) (centeredVertex J S H i j)) (succ ordinal)) := by
   let k := samplingPrecisionT D; let U := numerator Q A T; let V := denominator Q B P*(Q*Q)
-  have hU : Γ ⊢[PRAAx] le one U := positive_product _ _
-    (positive_product _ _ hprod.andE₁.andE₁ hprod.andE₁.andE₁) (pw_one_le hprod.andE₁.andE₂.andE₂.andE₂ _)
-  have hV : Γ ⊢[PRAAx] le one V := positive_product _ _
-    (positive_product _ _ (positive_product _ _ hprod.andE₁.andE₂.andE₁ hprod.andE₁.andE₂.andE₁)
-      (pw_one_le hprod.andE₁.andE₂.andE₂.andE₁ _)) (positive_product _ _ hQ hQ)
+  have hp := hprod.andE₁
+  have hV : Γ ⊢[PRAAx] le one V := by ipra_pos [hp.andE₂.andE₁, hp.andE₂.andE₂.andE₁] using [V, denominator]
   have hVD : Γ ⊢[PRAAx] le V D := le_trans (le_add_left V _) hD
   have hpos : Γ ⊢[PRAAx] le one D := le_trans hV hVD
+  have hDU : Γ ⊢[PRAAx] le one (D*U) := by ipra_pos [hp.andE₁, hp.andE₂.andE₂.andE₂] using [U, numerator]
   have paid := le_trans (stage_paid q Q J K B P hq hQ hd hJK) (sampling_precision_le hD)
   exact threshold_of_margin _ U V D hV hpos
     (ChangedLevelUniformStoredMargin.stored_margin q Q ordinal J K k k S H i j A B P T
       hq hQ hd ho hs paid paid hprod)
-    (le_trans hVD (le_congr (by ipra_ring) (.eqRefl _) (le_mul_mono (mul_le_mul_left D hpos) hU)))
+    (le_trans hVD (le_congr (Common.mul_one_right D) (mul_assoc D D U).eqSymm (mul_le_mul_left D hDU)))
 
 /-- The actual stored divisor row clears the threshold at the common resolution. -/
 theorem stored_threshold (q Q ordinal J K S H i j A B P T : PTm n)

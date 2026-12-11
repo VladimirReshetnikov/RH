@@ -1,5 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftExteriorFold850
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftReportRemainderBudget
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! Pay the complete returned-root left fold on the same computed passing
 mark, with the selected and exterior pieces using the same stored weights. -/
@@ -12,7 +14,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedLeftFullPoleBudget
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (bounded_radius_mono bounded_radius_mono_same)
-open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalPowerDifference (bounded_sum_same)
@@ -88,50 +89,44 @@ theorem complete_left_pole_fold_at_mark (p y h q J H R b A C E : PTm n)
   let sCenter := reportNodeCost mask J H R N a hi zero true
   let mCenter := inst2 (weightedChargeBody chargeBody) zero z
   have hQ := RetainedHorizontalMarkedResidual.height_mesh_positive (Γ := Γ) R
-  have hW : Γ ⊢[PRAAx] le one W := Common.one_le_succ _
-  have hP : Γ ⊢[PRAAx] le one P := Common.one_le_succ (num 15)
-  have d0 := positive_product _ _ hE hW
-  have d1 := positive_product _ _ hP hE
-  have hd := positive_product _ _ hP d0
-  have mark := find_weighted_mark_of_bin_caps mask chargeBody J H R y h P q hi lo hiCap loCap
+  have hW : Γ ⊢[PRAAx] le one W := by ipra_pos using [W, valueRounding]
+  have hP : Γ ⊢[PRAAx] le one P := by ipra_pos using [P, chargeDenominator]
+  have hd : Γ ⊢[PRAAx] le one d := by ipra_pos using [d]
+  ipra_rcases find_weighted_mark_of_bin_caps mask chargeBody J H R y h P q hi lo hiCap loCap as
+    ⟨hmarkA, hguard, _⟩
   have selected : Γ ⊢[PRAAx] bounded inside (C*cost) (E*W) :=
     actual_left_masked_pole_fold_bound mask p y h J H R N a b A lo hi C E
-      hA hN hE mark.andE₂.andE₁ weights
+      hA hN hE hguard weights
   have exterior : Γ ⊢[PRAAx] bounded outside ((num 850*C)*mass) (P*E) :=
-    actual_exterior_fold_850 p y h q J H R N a b A C E hA hN mark.andE₁ hb hq hE caps
+    actual_exterior_fold_850 p y h q J H R N a b A C E hA hN hmarkA hb hq hE caps
       (signed_count_caps_of_report q J R loCap hiCap) weights
   have selectedPay : Γ ⊢[PRAAx] bounded inside (C*(P*cost)) d :=
-    bounded_radius_mono _ _ _ _ _ d0 hd (le_of_eq_add (d := zero) (by dsimp only [d]; ipra_ring)) selected
+    bounded_radius_mono _ _ _ _ _ (by ipra_pos) hd (by ipra_le! using [d]) selected
   have exteriorPay : Γ ⊢[PRAAx] bounded outside (C*((num 850*W)*mass)) d :=
-    bounded_radius_mono _ _ _ _ _ d1 hd (le_of_eq_add (d := zero) (by dsimp only [d]; ipra_ring)) exterior
+    bounded_radius_mono _ _ _ _ _ (by ipra_pos) hd (by ipra_le! using [d]) exterior
   have rawSplit := computed_left_pole_partition p y h J R N a b A (radiusTable J R false) (radiusTable J R true) hA hN hb
   have together : Γ ⊢[PRAAx] bounded (perRootFold R V T (two*U))
       (C*(P*cost+(num 850*W)*mass)) d :=
     bound_congr rawSplit.eqSymm (by ipra_ring) (.eqRefl _)
       (bounded_sum_same _ _ _ _ d hd selectedPay exteriorPay)
   have gridSelected : Γ ⊢[PRAAx] le cost (F*(low+high)+sCenter) :=
-    weighted_left_rows_le_report mask J H R N a b A lo hi hA hN hb hU mark.andE₂.andE₁
-  have nativeHigh : Γ ⊢[PRAAx] lt zero (succ J*Q) := positive_product _ _ (Common.one_le_succ J) hQ
+    weighted_left_rows_le_report mask J H R N a b A lo hi hA hN hb hU hguard
   have sAtMost : Γ ⊢[PRAAx] le sCenter high :=
     le_congr (report_row_at mask J H R N a hi zero true) (.eqRefl _)
-      (sum_term_le (reportRowBody mask true) nativeHigh)
+      (sum_term_le (reportRowBody mask true) (by ipra_pos))
   have mAtMost : Γ ⊢[PRAAx] le mCenter M :=
     sum_term_le (weightedChargeBody chargeBody) (Common.one_le_succ J)
   have gridCharge : Γ ⊢[PRAAx] le mass ((F*Q)*(M+M)+mCenter) :=
     actual_charge_mass_le_report chargeBody J H R N b A q hA hN hb hU
-  have Sfit : Γ ⊢[PRAAx] le cost (succ F*(low+high)) :=
-    le_trans gridSelected (le_congr (.eqRefl _) (by ipra_ring)
-      (add_le_add_left (F*(low+high)) (le_trans sAtMost (le_add_left high low))))
+  have Sfit : Γ ⊢[PRAAx] le cost (succ F*(low+high)) := by ipra_le! using [F]
   have Cfit : Γ ⊢[PRAAx] le mass (succ F*(Q*(M+M))) := by
-    have ctr : Γ ⊢[PRAAx] le mCenter (Q*(M+M)) :=
-      le_trans (le_trans mAtMost (le_add_right M M))
-        (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (M+M) hQ))
+    have ctr : Γ ⊢[PRAAx] le mCenter (Q*(M+M)) := le_trans (le_trans mAtMost (le_add_right M M))
+      (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (M+M) hQ))
     exact le_trans gridCharge (le_congr (.eqRefl _) (by ipra_ring) (add_le_add_left ((F*Q)*(M+M)) ctr))
   have markPay : Γ ⊢[PRAAx] le (P*(low+high)+(num 850*Q*W)*(M+M)) (num 2045*(Q*W)*(M+M)) :=
     report_nodes_with_remainder_at_mark mask chargeBody J H R y h lo hi P q loCap hiCap
   have budget : Γ ⊢[PRAAx] le (P*cost+(num 850*W)*mass) (succ F*(num 2045*(Q*W)*(M+M))) :=
-    le_trans (le_congr (.eqRefl _) (by ipra_ring)
-      (add_le_add₂ (mul_le_mul_left P Sfit) (mul_le_mul_left (num 850*W) Cfit)))
+    le_trans (by ipra_le! with [mul_le_mul_left P Sfit, mul_le_mul_left (num 850*W) Cfit] using [F])
       (mul_le_mul_left (succ F) markPay)
   exact bounded_radius_mono_same hd (mul_le_mul_left C budget) together
 
@@ -142,14 +137,9 @@ theorem cancel_left_mesh_scale (z C F Q W M P D : PTm n)
     (hP : Γ ⊢[PRAAx] le one P) (hD : Γ ⊢[PRAAx] le one D)
     (h : Γ ⊢[PRAAx] bounded z (C*(succ F*(num 2045*(Q*W)*(M+M)))) (P*(((F*Q)*D)*W))) :
     Γ ⊢[PRAAx] bounded z (C*(num 2301*(M+M))) (P*D) := by
-  have hF' := le_trans (Common.one_le_succ (num 7)) hF
-  have hOld := positive_product P (((F*Q)*D)*W) hP
-    (positive_product _ _ (positive_product _ _ (positive_product _ _ hF' hQ) hD) hW)
-  have extra : Γ ⊢[PRAAx] le (num 2045) (num 256*F) :=
-    le_trans (le_of_eq_add (d := num 3) (by ipra_ring)) (mul_le_mul_left (num 256) hF)
-  have ratio : Γ ⊢[PRAAx] le (num 2045*succ F) (num 2301*F) :=
-    le_congr (by ipra_ring) (by ipra_ring) (add_le_add_left (num 2045*F) extra)
-  exact bounded_radius_mono z _ _ _ _ hOld (positive_product _ _ hP hD)
-    (le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_left (P*D*C*(M+M)*Q*W) ratio)) h
+  have hF' : Γ ⊢[PRAAx] le one F := by ipra_le!
+  have ratio : Γ ⊢[PRAAx] le (num 2045*succ F) (num 2301*F) := by ipra_le!
+  exact bounded_radius_mono z _ _ _ _ (by ipra_pos) (by ipra_pos)
+    (by ipra_le! with [mul_le_mul_left (P*D*C*(M+M)*Q*W) ratio]) h
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedLeftFullPoleBudget

@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.TwoResidueCharacterAxis
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Kernel.RetainedCenterVertexCollar
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.RetainedReportVertexAgreement
+import IPRADerivations.Core.OrderTactics
 
 /-! From two live residue classes to the original raw name and stored
 Taylor vertex in the real half-plane σ ≥ 1/2. -/
@@ -11,7 +12,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwoResidueCharacterName
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (distanceBounded)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianExponentialReference (unit_monotone)
@@ -49,8 +49,7 @@ theorem raw_lower (period : TwoResidueCharacterAxis.periodLaw modulus residue)
   have hM := unit_positive (Γ := Γ) (two*t)
   have eM := Common.pos_of_one_le hM
   have region : Γ ⊢[PRAAx] le R H :=
-    le_trans (le_trans (binary_length_correct R).andE₁ (unit_monotone (le_trans (le_add_left (binaryLength R) s)
-      (le_congr (one_mul t) (.eqRefl _) (mul_le_mul_right t Common.one_le_two)))))
+    le_trans (le_trans (binary_length_correct R).andE₁ (unit_monotone (by ipra_le! using [t])))
       (le_congr (one_mul M) (.eqRefl _) (mul_le_mul_right M hq))
   have compare : Γ ⊢[PRAAx] distanceBounded raw (P H) C (unit s) :=
     name_against_prefix s t (num modulus) o c k k a b tp tn den R source (le_add_right _ _)
@@ -65,12 +64,10 @@ theorem raw_lower (period : TwoResidueCharacterAxis.periodLaw modulus residue)
     sum_index_congr CorrectedCharacterWeightedTail.body
       ((congrMul eM.eqSymm (.eqRefl _)).eqTrans (mul_comm M (num modulus))) (.eqRefl _)
   have base := lower_congr plen (.eqRefl _) (.eqRefl _) floor
-  have h16 : Γ ⊢[PRAAx] le one (two*num 8 : PTm n) :=
-    positive_product _ _ Common.one_le_two (Common.one_le_succ (num 7))
-  have near := distance_radius_mono (P H) raw C (unit s) (one*one) (two*num 8) (unit_positive s) h16
-    (le_congr (by ipra_ring) (by ipra_ring) cost) (distance_symmetric _ _ _ _ (unit_positive _) compare)
+  have near := distance_radius_mono (P H) raw C (unit s) (one*one) (two*num 8) (unit_positive s) (by ipra_pos)
+    (by ipra_le!) (distance_symmetric _ _ _ _ (unit_positive _) compare)
   exact lower_congr (.eqRefl _) (.eqRefl _) (by ipra_ring)
-    (lower_after_relative_error (P H) raw one (num 8) one (Common.one_le_succ (num 7)) (le_refl one) base near)
+    (lower_after_relative_error (P H) raw one (num 8) one (by ipra_pos) (le_refl one) base near)
 
 /-- The raw observation for the analytic tail can be arbitrarily late.
 The original Taylor stage only needs to pay the fixed observation s=8. -/
@@ -90,8 +87,7 @@ theorem stored_lower (period : TwoResidueCharacterAxis.periodLaw modulus residue
   let y := RawCharacterGrowingWeightName.data q o i S j (S*H) S H
   let A := ap2 RetainedTaylorEvaluationName.nameF s x
   let B := ap2 RawCharacterGrowingWeightName.nameF r y
-  have hj : Γ ⊢[PRAAx] le j (two*(S*H)) :=
-    le_congr real.eqSymm (.eqRefl _) (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right _ Common.one_le_two))
+  have hj : Γ ⊢[PRAAx] le j (two*(S*H)) := by ipra_le!
   have src : Γ ⊢[PRAAx] RawCharacterCauchyName.source q o i S j (S*H) S H :=
     .andI hq (.andI ho (.andI hS (.andI half (.andI hS
       (RetainedWideVertexAgreement.vertex_ordinate_bound S H j hS hj)))))
@@ -102,23 +98,21 @@ theorem stored_lower (period : TwoResidueCharacterAxis.periodLaw modulus residue
   have hu := unit_positive (Γ := Γ) s
   have hv := unit_positive (Γ := Γ) r
   have radius : Γ ⊢[PRAAx] le ((unit s+unit r)*unit s) (two*(unit s*unit r)) := by
-    have h := mul_le_mul_left (unit s) (unit_monotone (Γ := Γ) (le_add_right s (observation modulus H)))
-    ipra_le sl h
+    ipra_le! with [mul_le_mul_left (unit s) (unit_monotone (Γ := Γ) (le_add_right s (observation modulus H)))]
   have ca : Γ ⊢[PRAAx] distanceBounded A B two (unit s) :=
-    distance_radius_mono _ _ _ _ _ _ (positive_product _ _ hu hv) hu radius comparison
-  have hl : Γ ⊢[PRAAx] le S (num 32*i) := by ipra_le sl half + 30*sl (zero_le i)
+    distance_radius_mono _ _ _ _ _ _ (by ipra_pos) hu radius comparison
+  have hl : Γ ⊢[PRAAx] le S (num 32*i) := by ipra_le!
   have tSrc := RetainedCenterVertexCollar.vertex_source q o J S H i j hq ho hS hl hr hj hH
   have ta : Γ ⊢[PRAAx] distanceBounded T A one (unit s) :=
     distance_congr (.eqRefl _) (RetainedTaylorEvaluationName.sample_at s q o J z).eqSymm (.eqRefl _) (.eqRefl _)
       (RetainedTaylorEvaluationName.later_observation s k q o J z tSrc hk)
   have entire := distance_triangle_same B A T two one (unit s) hu (distance_symmetric _ _ _ _ hu ca)
     (distance_symmetric _ _ _ _ hu ta)
-  have d := positive_product (Γ := Γ) two (num 16) Common.one_le_two (Common.one_le_succ (num 15))
-  have room : Γ ⊢[PRAAx] le ((two+one)*(two*num 16)) ((one*one)*unit s) := by
-    exact le_congr (.eqRefl _) (congrMul (.eqRefl (one*one)) (pw_numeral 2 8)).eqSymm
-      (le_of_eq_add (d := num 160) (by ipra_ring))
-  have near := distance_radius_mono B T _ _ (one*one) (two*num 16) hu d room entire
+  have room : Γ ⊢[PRAAx] le ((two+one)*(two*num 16)) ((one*one)*unit s) :=
+    le_congr (.eqRefl _) (congrMul (.eqRefl _) (pw_numeral 2 8)).eqSymm
+      (by ipra_le! : Γ ⊢[PRAAx] le ((two+one)*(two*num 16)) ((one*one)*num 256))
+  have near := distance_radius_mono B T _ _ (one*one) (two*num 16) hu (by ipra_pos) room entire
   exact lower_congr (.eqRefl _) (.eqRefl _) (by ipra_ring)
-    (lower_after_relative_error B T one (num 16) one (Common.one_le_succ (num 15)) (le_refl one) floor near)
+    (lower_after_relative_error B T one (num 16) one (by ipra_pos) (le_refl one) floor near)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwoResidueCharacterName

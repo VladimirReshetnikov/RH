@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHorizontalReportFoldBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.RetainedCorrectedContourEdges
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.PrincipalPoleContourGuards
+import IPRADerivations.Core.OrderTactics
 
 /-! The regularizing pole on both horizontal edges of the marked principal report. -/
 
@@ -15,7 +16,7 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open GaussianCoefficientNameBounds (bounded_radius_mono)
 open GaussianRationalFubini (column_entry)
-open GaussianRationalHorner (qmul positive_product)
+open GaussianRationalHorner (qmul)
 open GaussianRationalLowerBounds (inverse_bound)
 open GaussianRationalMetric (bounded qsub)
 open GaussianRationalPowerDifference (bounded_sum_same)
@@ -43,8 +44,8 @@ open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem report_height_positive (q y : PTm n) : Γ ⊢[PRAAx] le one (reportJT q y) :=
-  le_trans (le_trans (Common.one_le_succ (num 9)) (le_add_left (num 10) (reportHT y))) (le_add_right _ _)
+private theorem report_height_positive (q y : PTm n) : Γ ⊢[PRAAx] le one (reportJT q y) := by
+  ipra_pos using [reportJT]
 
 private theorem fixed_pole_horizontal_bound (p y h J S L U R : PTm n) (top : Bool)
     (hy : Γ ⊢[PRAAx] le one y) (hh : Γ ⊢[PRAAx] le one h)
@@ -61,8 +62,8 @@ private theorem fixed_pole_horizontal_bound (p y h J S L U R : PTm n) (top : Boo
   let M := rowCount S L
   let C := num 3*(pw (y+h) (num 3)+pw y (num 3))
   let D := h*(J*J)
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ hh (positive_product _ _ hJ hJ)
-  have hE := positive_product _ _ hS hD
+  have hD : Γ ⊢[PRAAx] le one D := by ipra_pos using [D]
+  have hE : Γ ⊢[PRAAx] le one (S*D) := by ipra_pos
   have raw : Γ ⊢[PRAAx] bounded (rootContribution P V T M (length R)) (M*C) (S*D) := by
     refine GaussianUniformFiniteSumBound.uniform_sum_bound _ _ _ _ _ hE (.allI (.impI ?_))
     let s (u : PTm n) := Syn.shift u
@@ -115,37 +116,25 @@ private theorem fixed_pole_horizontal_bound (p y h J S L U R : PTm n) (top : Boo
       PTm.subst_num,PTm.subst_succ,PTm.subst_zero,pw,subst_ap2,RetainedRightContourRootSum.subst_foldData,
       RetainedContourAppendPoint.subst_appendPoint,PrincipalPoleContourGuards.subst_pole,
       RetainedHorizontalContourFold.subst_queryRows,RetainedHorizontalContourFold.subst_weightRows] using out
-  have pay : Γ ⊢[PRAAx] le ((M*C)*D)
-      ((num 6*(pw (y+h) (num 3)+pw y (num 3)))*(S*D)) := by
-    have mesh : Γ ⊢[PRAAx] le M (two*S) := GaussianRationalMonicReconstruction.monus_le_left _ _
-    exact le_congr (.eqRefl _) (by unfold C; ipra_ring) (mul_le_mul_right D (mul_le_mul_right C mesh))
-  exact bounded_radius_mono _ _ _ _ _ hE hD pay raw
+  have mesh : Γ ⊢[PRAAx] le M (two*S) := GaussianRationalMonicReconstruction.monus_le_left _ _
+  have hmul := mul_le_mul_right (C*D) mesh
+  exact bounded_radius_mono _ _ _ _ _ hE hD (by ipra_le! using [C, D]) raw
 
 private theorem pole_payment (q y : PTm n) (hh : Γ ⊢[PRAAx] le one (reportHT y)) :
     let J := reportJT q y
     let h := reportHT y
     Γ ⊢[PRAAx] le (num 8*(num 6*(pw (y+h) (num 3)+pw y (num 3)))) (h*(J*J)) := by
   intro J h
-  let Q := q+num 20
   let Y := pw (y+h+one) (num 3)
-  have hQ : Γ ⊢[PRAAx] le one Q := le_trans (Common.one_le_succ (num 19)) (le_add_left _ _)
-  have hQ₂ : Γ ⊢[PRAAx] le one (pw Q two) := BlockChain.one_le_pw' hQ two
   have z₁ : Γ ⊢[PRAAx] le (pw (y+h) (num 3)) Y := pw_le_pw _ (le_add_right _ _)
-  have z₂ : Γ ⊢[PRAAx] le (pw y (num 3)) Y :=
-    le_trans (pw_le_pw _ (le_add_right _ _)) z₁
-  have numerator : Γ ⊢[PRAAx] le (num 8*(num 6*(pw (y+h) (num 3)+pw y (num 3)))) (num 96*Y) :=
-    le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_left (num 48) (add_le_add₂ z₁ z₂))
-  have h96 : Γ ⊢[PRAAx] le (num 96) (num 1000000) := le_of_eq_add (d := num 999904) (by ipra_ring)
-  have scaled : Γ ⊢[PRAAx] le (num 96*Y) (num 1000000*pw Q two*Y) :=
-    le_trans (mul_le_mul_right Y h96) (le_congr (by ipra_ring) (by ipra_ring)
-      (mul_le_mul_left (num 1000000*Y) hQ₂))
-  have cap : Γ ⊢[PRAAx] le (num 1000000*pw Q two*Y) J :=
-    le_congr (congrMul (congrMul (pw_numeral 10 6) (.eqRefl _)) (.eqRefl _)) (.eqRefl _)
-      (le_add_left _ _)
+  have z₂ : Γ ⊢[PRAAx] le (pw y (num 3)) Y := le_trans (pw_le_pw _ (le_add_right _ _)) z₁
+  have hQ : Γ ⊢[PRAAx] le one (pw (q+num 20) two) := by ipra_pos
+  have hQmul := mul_le_mul_left (num 1000000*Y) hQ
+  have cap : Γ ⊢[PRAAx] le (num 1000000*pw (q+num 20) two*Y) J :=
+    le_congr (congrMul (congrMul (pw_numeral 10 6) (.eqRefl _)) (.eqRefl _)) (.eqRefl _) (le_add_left _ _)
   have hJ := report_height_positive (Γ := Γ) q y
-  have larger : Γ ⊢[PRAAx] le J (h*(J*J)) := le_congr (one_mul J) (mul_assoc h J J)
-    (mul_le_mul_right J (positive_product _ _ hh hJ))
-  exact le_trans numerator (le_trans scaled (le_trans cap larger))
+  have hJmul := mul_le_mul_right J (by ipra_pos : Γ ⊢[PRAAx] le one (h*J))
+  ipra_le!
 
 /-- The actual corrected principal horizontal edge has norm at most one
 half, including the sign change for the appended regularizing pole. -/
@@ -171,24 +160,21 @@ theorem principal_corrected_marked_edge_bound (p q y cut N a A : PTm n) (top : B
       (qmul (radiusPoint two one) (rootContribution P V T M (length R)))) (num 4) (num 8) := by
   intro J h R P Q b S L U pos neg V T M
   let D := h*(J*J)
-  have h8 : Γ ⊢[PRAAx] le one (num 8) := Common.one_le_succ (num 7)
+  have h8 : Γ ⊢[PRAAx] le one (num 8) := by ipra_pos
   have hJ := report_height_positive (Γ := Γ) q y
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ hh (positive_product _ _ hJ hJ)
-  have hS : Γ ⊢[PRAAx] le one S := positive_product _ _ hA
-    (positive_product _ _ (positive_product _ _ h8 hN) (height_mesh_positive R))
-  have mark : Γ ⊢[PRAAx] le b Q := (actual_principal_mark q J cut hq hl).andE₁
-  have height : Γ ⊢[PRAAx] le (S*J) U :=
-    le_congr (mul_assoc A (meshDenominator N Q) J).eqSymm (.eqRefl _)
-      (mul_le_mul_left A (selected_height_interval J N Q b mark).andE₁)
+  have hD : Γ ⊢[PRAAx] le one D := by ipra_pos using [D]
+  have hS : Γ ⊢[PRAAx] le one S := by
+    ipra_pos [height_mesh_positive (Γ := Γ) R] using [S, meshDenominator]
+  have height : Γ ⊢[PRAAx] le (S*J) U := by
+    have mark := (actual_principal_mark q J cut hq hl).andE₁
+    ipra_le! with [mul_le_mul_left A (selected_height_interval J N Q b mark).andE₁] using [S, U]
   let c := rootContribution P V T M (length R)
   let f := perRootFold R V T M
   have fcap : Γ ⊢[PRAAx] bounded f (num 3) (num 8) :=
     principal_marked_edge_bound p q y cut N a A top hy hh hq hl hA hN ha
   have cost := fixed_pole_horizontal_bound p y h J S L U R top hy hh hJ hS height
-  have pay : Γ ⊢[PRAAx] le ((num 6*(pw (y+h) (num 3)+pw y (num 3)))*num 8) (one*D) :=
-    le_congr (by ipra_ring) (one_mul D).eqSymm (pole_payment q y hh)
   have cap : Γ ⊢[PRAAx] bounded c one (num 8) :=
-    bounded_radius_mono _ _ _ _ _ hD h8 pay cost
+    bounded_radius_mono _ _ _ _ _ hD h8 (by ipra_le! with [pole_payment q y hh] using [D, h, J]) cost
   exact bound_congr (corrected_appended_edge R (pole J) V T M).eqSymm (by ipra_ring) (.eqRefl _)
     (bounded_sum_same f _ (num 3) one (num 8) h8 fcap (bounded_negative c one _ h8 cap))
 

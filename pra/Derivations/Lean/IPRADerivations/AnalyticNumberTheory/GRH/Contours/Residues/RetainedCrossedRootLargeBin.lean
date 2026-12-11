@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedCrossedRootPowerCap
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftBinWeights
+import IPRADerivations.Core.OrderTactics
 
 /-! The large-height part of the residue kernel budget, on the original root sample. -/
 
@@ -10,13 +11,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCrossedRootLargeBin
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
-open GaussianRationalHorner (positive_product)
+open GaussianCoefficientNameBounds (unit bounded_radius_mono)
 open GaussianRationalMetric (bounded qsub)
 open GaussianRationalReciprocal (bound_congr bounded_difference bounded_product)
 open GaussianRationalL1 (rawDen raw_den_positive)
 open RetainedHorizontalContourGeometry (kernelDenominator)
-open RetainedHorizontalContourKernel (kernel powerSample)
+open RetainedHorizontalContourKernel (powerSample)
 open RetainedRectangleResidueSampling (rootKernel)
 open RetainedInteriorRootSquare (strictInterior imagPositive imagNegative)
 open RetainedInteriorKernelCoordinates (rootAbscissa root_kernel_at coordinate_bounds)
@@ -51,9 +51,9 @@ theorem root_kernel_large_bin_bound_sharp (p y h J S X U L H B r : PTm n)
   let z := qsub (powerSample p Y x d a b) (powerSample p y x d a b)
   have hY : Γ ⊢[PRAAx] le one Y := le_trans hy (le_add_right y h)
   have hd := raw_den_positive (Γ := Γ) r
-  have hE := positive_product (Γ := Γ) (num 8) (unit p) (Common.one_le_succ (num 7)) (unit_positive p)
-  have hZ : Γ ⊢[PRAAx] le one Z := positive_product _ _ hj hj
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ hh hZ
+  have hE : Γ ⊢[PRAAx] le one E := by ipra_pos using [E, unit]
+  have hZ : Γ ⊢[PRAAx] le one Z := by ipra_pos using [Z]
+  have hD : Γ ⊢[PRAAx] le one D := by ipra_pos using [D, Z]
   have hx := (coordinate_bounds J S X U (succ J) r hS hX hU hi).andE₂.andE₁
   have geom := crossed_bin_kernel_geometry J S X U L h r hS hX hU hL hi cut
   have den := GaussianRationalLowerBounds.inverse_bound (kernelDenominator h x d a b) D one hD (le_refl one)
@@ -62,20 +62,14 @@ theorem root_kernel_large_bin_bound_sharp (p y h J S X U L H B r : PTm n)
     (le_trans (le_add_right y h) hdyadic) (le_trans (le_add_right y h) hsqrt)
   have pY := power_sample_at_double_cut p Y x d a b L B hY hd hL hx cut hdyadic hsqrt
   have sum : Γ ⊢[PRAAx] bounded z A E :=
-    bounded_radius_mono _ _ _ _ _ (positive_product E E hE hE) hE
-      (le_of_eq_add (d := zero) (by dsimp only [A]; ipra_ring))
+    bounded_radius_mono _ _ _ _ _ (by ipra_pos) hE (by ipra_le! using [A, Y, E])
       (bounded_difference _ _ _ _ _ _ hE hE pY py)
   have prod : Γ ⊢[PRAAx] bounded (rootKernel p y h J r) A (E*D) :=
     bound_congr (root_kernel_at p y h J r).eqSymm (Common.mul_one_right A) (.eqRefl _)
       (bounded_product _ _ _ _ _ _ hE hD sum den)
-  have growth : Γ ⊢[PRAAx] le (Y+y) (num 3*(h*H)) := by
-    have first : Γ ⊢[PRAAx] le (Y+y) (num 3*y) :=
-      le_congr (by dsimp only [Y]; ipra_ring) (by ipra_ring) (add_le_add_left (two*y) hsmall)
-    exact le_trans first (mul_le_mul_left (num 3) hH)
-  have pay : Γ ⊢[PRAAx] le (A*(E*Z)) (((num 9*B*(unit p+two))*(num 3*H))*(E*D)) :=
-    le_congr (by dsimp only [A]; ipra_ring) (by dsimp only [D,Z]; ipra_ring)
-      (mul_le_mul_left (num 9*B*(unit p+two)*(E*Z)) growth)
-  exact bounded_radius_mono _ _ _ _ _ (positive_product E D hE hD) (positive_product E Z hE hZ) pay prod
+  have growth : Γ ⊢[PRAAx] le (Y+y) (num 3*(h*H)) := by ipra_le! using [Y]
+  have hmul := mul_le_mul_left (num 9*B*(unit p+two)*(E*Z)) growth
+  exact bounded_radius_mono _ _ _ _ _ (by ipra_pos) (by ipra_pos) (by ipra_le! using [A, Y, E, D, Z]) prod
 
 /-- The original high-bin envelope also follows from the sharper endpoint sum. -/
 theorem root_kernel_large_bin_bound_double (p y h J S X U L H B r : PTm n)
@@ -90,14 +84,9 @@ theorem root_kernel_large_bin_bound_double (p y h J S X U L H B r : PTm n)
     Γ ⊢[PRAAx] bounded (rootKernel p y h J r) ((num 9*B*(unit p+two))*(num 4*H))
       ((num 8*unit p)*(j*j)) := by
   intro j
-  let A := num 9*B*(unit p+two)
-  let E := (num 8*unit p)*(j*j)
-  have den : Γ ⊢[PRAAx] le one E := positive_product _ _
-    (positive_product _ _ (Common.one_le_succ (num 7)) (unit_positive p)) (positive_product _ _ hj hj)
-  refine bounded_radius_mono _ _ E _ E den den ?_
+  have den : Γ ⊢[PRAAx] le one ((num 8*unit p)*(j*j)) := by ipra_pos using [unit]
+  exact bounded_radius_mono _ _ _ _ _ den den (by ipra_le!)
     (root_kernel_large_bin_bound_sharp p y h J S X U L H B r hy hh hS hX hU hL hi cut hj hdyadic hsqrt hsmall hH)
-  change Γ ⊢[PRAAx] le ((A*(num 3*H))*E) ((A*(num 4*H))*E)
-  exact le_of_eq_add (d := A*H*E) (by ipra_ring)
 
 /-- Transfer the high-bin estimate to the exact common denominator of the
 original three-branch harmonic bin weights. -/
@@ -116,19 +105,12 @@ theorem root_kernel_at_original_upper_weight_double (p y h J S X U L H B r : PTm
   intro j
   let W := RetainedLeftBinWeights.weightNumerator J H j
   let D := RetainedLeftBinWeights.weightDenominator J
-  let A := num 9*B*(unit p+two)
-  let E := num 8*unit p
   have hj : Γ ⊢[PRAAx] le one j := le_trans hpos hbin
-  have hE : Γ ⊢[PRAAx] le one E := positive_product _ _ (Common.one_le_succ (num 7)) (unit_positive p)
   have hD := RetainedLeftBinWeights.weight_denominator_positive (Γ := Γ) J
-  have bins := RetainedCrossedRootBin.crossed_bin_bounds J S X U r hU hi
-  have weight : Γ ⊢[PRAAx] (j*j)*W ≐ (num 4*H)*D :=
-    RetainedLeftBinWeights.weight_numerator_above J H j hj hbin bins.andE₁
-  have pay : Γ ⊢[PRAAx] le ((A*(num 4*H))*(E*D)) ((A*W)*(E*(j*j))) :=
-    le_of_eq_add (d := zero) ((by ipra_ring : Γ ⊢[PRAAx] (A*W)*(E*(j*j)) ≐
-      (A*E)*((j*j)*W)).eqTrans ((congrMul (.eqRefl _) weight).eqTrans (by ipra_ring)))
-  exact bounded_radius_mono _ _ _ _ _ (positive_product _ _ hE (positive_product _ _ hj hj))
-    (positive_product _ _ hE hD) pay
+  have weight : Γ ⊢[PRAAx] (j*j)*W ≐ (num 4*H)*D := RetainedLeftBinWeights.weight_numerator_above J H j hj hbin
+    (RetainedCrossedRootBin.crossed_bin_bounds J S X U r hU hi).andE₁
+  have hmul := congrMul (.eqRefl (num 9*B*(unit p+two)*(num 8*unit p))) weight
+  exact bounded_radius_mono _ _ _ _ _ (by ipra_pos using [unit]) (by ipra_pos using [unit]) (by ipra_le!)
     (root_kernel_large_bin_bound_double p y h J S X U L H B r hy hh hS hX hU hL hi cut hj hdyadic hsqrt hsmall hH)
 
 /-- The actual high-bin weight has leading coefficient `27/32`, using the
@@ -148,27 +130,16 @@ theorem root_kernel_at_original_upper_weight_sharp (p y h J S X U L H B r : PTm 
   intro j
   let W := RetainedLeftBinWeights.weightNumerator J H j
   let D := RetainedLeftBinWeights.weightDenominator J
-  let A := num 9*B*(unit p+two)
-  let E := num 8*unit p
   have hj : Γ ⊢[PRAAx] le one j := le_trans hpos hbin
-  have hE : Γ ⊢[PRAAx] le one E := positive_product _ _ (Common.one_le_succ (num 7)) (unit_positive p)
   have hD := RetainedLeftBinWeights.weight_denominator_positive (Γ := Γ) J
-  have bins := RetainedCrossedRootBin.crossed_bin_bounds J S X U r hU hi
-  have weight : Γ ⊢[PRAAx] (j*j)*W ≐ (num 4*H)*D :=
-    RetainedLeftBinWeights.weight_numerator_above J H j hj hbin bins.andE₁
-  have pay : Γ ⊢[PRAAx] le ((A*(num 3*H))*((num 32*unit p)*D))
-      (((num 27*B*(unit p+two))*W)*(E*(j*j))) := by
-    refine le_of_eq_add (d := zero) ?_
-    exact (by dsimp only [E]; ipra_ring : Γ ⊢[PRAAx] (((num 27*B*(unit p+two))*W)*(E*(j*j))) ≐
-      (num 216*B*(unit p+two)*unit p)*((j*j)*W)).eqTrans
-      ((congrMul (.eqRefl _) weight).eqTrans (by dsimp only [A]; ipra_ring))
-  have den := positive_product _ _ (positive_product _ _ (Common.one_le_succ (num 31)) (unit_positive p)) hD
-  exact bounded_radius_mono _ _ _ _ _ (positive_product _ _ hE (positive_product _ _ hj hj)) den pay
+  have weight : Γ ⊢[PRAAx] (j*j)*W ≐ (num 4*H)*D := RetainedLeftBinWeights.weight_numerator_above J H j hj hbin
+    (RetainedCrossedRootBin.crossed_bin_bounds J S X U r hU hi).andE₁
+  have hmul := congrMul (.eqRefl (num 216*B*(unit p+two)*unit p)) weight
+  exact bounded_radius_mono _ _ _ _ _ (by ipra_pos using [unit]) (by ipra_pos using [unit]) (by ipra_le!)
     (root_kernel_large_bin_bound_sharp p y h J S X U L H B r hy hh hS hX hU hL hi cut hj hdyadic hsqrt hsmall hH)
 
 private theorem unit_le_double (L : PTm n) : Γ ⊢[PRAAx] le (unit L) (unit (two*L)) :=
-  pw_le_pw_exp (Common.one_le_succ one)
-    (le_congr (.eqRefl _) (by ipra_ring) (le_add_right L L))
+  pw_le_pw_exp Common.one_le_two (by ipra_le!)
 
 theorem root_kernel_large_bin_bound (p y h J S X U L H B r : PTm n)
     (hy : Γ ⊢[PRAAx] le one y) (hh : Γ ⊢[PRAAx] le one h)

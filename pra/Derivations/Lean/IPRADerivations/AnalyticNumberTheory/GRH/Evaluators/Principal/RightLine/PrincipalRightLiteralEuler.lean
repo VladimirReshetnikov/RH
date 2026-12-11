@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.RightLine.PrincipalRightLiteralDifference
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.RightLine.PrincipalRightLiteralPrefix
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.RightLine.PrincipalRightRealEulerDifference
+import IPRADerivations.Core.OrderTactics
 
 /-! The actual pole-corrected Taylor row compared with the original finite Euler head. -/
 
@@ -13,10 +14,10 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open CountedDiskPrincipalSplitChart (reportSplitStage)
 open CountedGridResolutionTerm (resolutionT)
-open GaussianCoefficientNameBounds (bounded_radius_mono_one unit unit_positive)
+open GaussianCoefficientNameBounds (bounded_radius_mono_one unit)
 open GaussianDominantPairAlgebra (radius_bounded radiusPoint)
 open GaussianRationalDistanceOrder (distance_congr)
-open GaussianRationalHorner (evaluate positive_product qmul)
+open GaussianRationalHorner (evaluate qmul)
 open GaussianRationalLowerBounds (inverse_bound)
 open GaussianRationalMetric (bounded distanceBounded qnegative qsub)
 open GaussianRationalPowerDifference (bounded_sum_same)
@@ -92,13 +93,9 @@ theorem scheduled_corrected_mixed_row_against_euler (q J L S H j r p Y T : PTm n
   have hCommon := le_trans hClock (le_trans (clock_le_anchor_floor p T) hFloor)
   have hX₁ := Common.one_le_succ (Γ := Γ) r
   have prefixNear := literal_mixed_adjacent_against_normalized q J L S H j X K p T hq hS hT hX₁ hX hp hCommon hFloor
-  have hpU := unit_positive (Γ := Γ) p
-  have hF : Γ ⊢[PRAAx] le one F := positive_product _ _
-    (positive_product _ _ (Common.one_le_succ (num 255)) hY) (positive_product _ _ hpU hpU)
-  have hEuler : Γ ⊢[PRAAx] le one eulerDen := positive_product _ _ (positive_product _ _ hT hpU) hF
-  have hPrefix : Γ ⊢[PRAAx] le one (Q*U) := positive_product _ _
-    (positive_product _ _ (Common.one_le_succ (num 63)) hX₁) (unit_positive _)
-  have hModel : Γ ⊢[PRAAx] le one modelDen := positive_product _ _ hPrefix hEuler
+  have hEuler : Γ ⊢[PRAAx] le one eulerDen := by ipra_pos using [eulerDen, F, unit]
+  have hPrefix : Γ ⊢[PRAAx] le one (Q*U) := by ipra_pos using [Q, U, unit]
+  have hModel : Γ ⊢[PRAAx] le one modelDen := by ipra_pos using [modelDen]
   have read : Γ ⊢[PRAAx] rawHead X q K p (two*(one*T)+one) (one*T) j (S*H) S ≐
       rawHead X q K p (i+one) T j (S*H) S := by
     have e := one_mul (Γ := Γ) T
@@ -108,26 +105,20 @@ theorem scheduled_corrected_mixed_row_against_euler (q J L S H j r p Y T : PTm n
   have euler := distance_congr (qmul_congr (.eqRefl _) (qsub_congr read (.eqRefl _))) (.eqRefl _) (.eqRefl _) (.eqRefl _)
     (real_prefix_euler q p one T j (S*H) S r Y hq p7 (le_refl one) hT hS hB hY hYY)
   have model := distance_triangle _ _ _ prefixError (Q*U) eulerError eulerDen hPrefix hEuler prefixNear euler
-  have hiNext : Γ ⊢[PRAAx] le (succ i) (num 4*T) := by
-    have h := mul_le_mul_right two hT
-    dsimp only [i]
-    ipra_le sl h+sl (zero_le one)
-  have hi : Γ ⊢[PRAAx] le (two*S) (num 4*S) := by ipra_le 2*sl (zero_le S)
-  have base := strip_evaluator_data q J L S H (two*S) j hq hL hS (le_refl _) hi hj hH
+  have hiNext : Γ ⊢[PRAAx] le (succ i) (num 4*T) := by ipra_le! using [i]
+  have base := strip_evaluator_data q J L S H (two*S) j hq hL hS (le_refl _) (by ipra_le!) hj hH
   have adj := mixed_query_strip J S H j (succ i) T hS hT (le_succ_self _) hiNext hj hH
   have aff := bounded_sum_same (radiusPoint (monus P one) one) w (monus P one) P one (le_refl one)
     (radius_bounded (monus P one) one (le_refl one)) adj.andE₂.andE₂.andE₁
   have hf : Γ ⊢[PRAAx] bounded f (two*P) one :=
     bound_congr (pole_difference J w).eqSymm (.eqRefl _) (.eqRefl _)
-      (bounded_radius_mono_one (le_congr (.eqRefl _) (by ipra_ring)
-        (add_le_add_right P (Common.monus_le_self P one))) aff)
-  have inv := inverse_bound A one (num 8) (le_refl one) (Common.one_le_succ (num 7)) base.andE₂.andE₂.andE₁
+      (bounded_radius_mono_one (by ipra_le! with [Common.monus_le_self (Γ := Γ) P one]) aff)
+  have inv := inverse_bound A one (num 8) (le_refl one) (by ipra_pos) base.andE₂.andE₂.andE₁
   have lifted := distance_congr (.eqRefl _) (.eqRefl _)
     (show Γ ⊢[PRAAx] num 8*(two*P*modelError) ≐ (num 16*P)*modelError by ipra_ring) (.eqRefl _)
     (distance_mul_left_one hModel inv (distance_mul_left_one hModel hf model))
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ (Common.one_le_succ (num 15)) (unit_positive _)
   exact distance_triangle _ _ _ sourceError (T*D) ((num 16*P)*modelError) modelDen
-    (positive_product _ _ hT hD) hModel
+    (by ipra_pos using [D, resolutionT]) hModel
     (scheduled_corrected_row_against_mixed_unit_prefix q J L S H j T hq hL hS hT hj hH) lifted
 
 /-- Both Taylor queries, their common ordinate, and the real step are
