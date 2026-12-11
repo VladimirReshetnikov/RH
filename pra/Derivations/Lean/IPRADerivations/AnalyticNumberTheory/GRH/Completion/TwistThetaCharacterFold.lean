@@ -70,6 +70,12 @@ private theorem signed_sum (p q : PTm 2) (X x : PTm n) : Γ ⊢[PRAAx] sumLaw p 
     · exact signed_sum_step p q (var 0) (Syn.shift x) Prf.hyp0
   simpa only [subst_sumLaw, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using all.allE X
 
+/-- Summing literal signed Gaussian points retains the separate exact
+natural sums of the positive and negative parts. -/
+theorem signed_prefix (p q : PTm 2) (N x : PTm n) :
+    Γ ⊢[PRAAx] gsum (signedPoint p q) N x ≐ signedPoint (ap2 (sumF p) N x) (ap2 (sumF q) N x) :=
+  signed_sum p q N x
+
 /-- The coefficient product uses the original unshifted input slots. -/
 def coefficient (f : PTm 2) (N j x : PTm n) : PTm n :=
   qmul (inst2 f (quo j N) x) (point (inst2 f (rem j N) x))
