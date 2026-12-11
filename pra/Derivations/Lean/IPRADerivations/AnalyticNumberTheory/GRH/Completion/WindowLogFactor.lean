@@ -1,5 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WindowLogProduct
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WindowLogAntisymmetry
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
+import IPRADerivations.Foundations.PowerTactics
 
 /-!
 # The factor of the product law against the truncated exponential of the named-log argument
@@ -41,15 +43,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.WindowLogFactor
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
+open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_bounded)
 open GaussianPositiveExponentialTermBound (actual_positive_fraction)
-open GaussianRationalHorner (qadd qmul canonical positive_product qmul_canonical)
+open GaussianRationalHorner (qadd qmul canonical qmul_canonical)
 open GaussianRationalMetric (qsub qnegative bounded distanceBounded)
 open GaussianRationalSyntheticDivision (qsub_congr)
-open GaussianRationalReciprocal (bound_congr bounded_product)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_radius_mono_den
-  distance_triangle_same distance_symmetric)
+open GaussianRationalReciprocal (bounded_product)
+open GaussianRationalDistanceOrder (distance_symmetric)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianReciprocalHorner (qmul_associative)
 open RationalGaussianEmbedding (axis axis_congr axis_add axis_negative axis_multiply)
@@ -67,7 +68,6 @@ open WindowLogProduct (expData expRadius productClock factor logClock query_at f
   product_clock_le exp_bound)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
 
 /-- Half the shift: `ρ = (1/2)(u/v)`. -/
 def halfRate (u v : PTm n) : PTm n := qmul (radiusPoint one two) (radiusPoint u v)
@@ -110,10 +110,12 @@ theorem sample_close (N b u v P e : PTm n) (hN : Γ ⊢[PRAAx] le one N) (hb : �
       (num 7*(unit P+unit e)*(one*u)) (unit P*unit e*(two*v)) := by
   let l := GaussianPositiveRationalLogarithm.sample P N b
   let l' := GaussianPositiveRationalLogarithm.sample e b N
-  have hB : Γ ⊢[PRAAx] le one (unit P*unit e) := positive_product _ _ (unit_positive P) (unit_positive e)
-  exact bound_congr ((qsub_congr (neg_mul _ l') (half_eq u v l)).eqTrans (qsub_mul_right _ _ _)).eqSymm (.eqRefl _) (.eqRefl _)
-    (bounded_product _ _ _ _ _ _ hB (positive_product _ _ Common.one_le_two hv)
-      (distance_symmetric _ _ _ _ hB (log_antisymmetry N b P e hN hb)) (rate_bounded u v hv))
+  have hB : Γ ⊢[PRAAx] le one (unit P*unit e) := by ipra_metric_pos
+  change Γ ⊢[PRAAx] bounded (qsub (qmul (qnegative (halfRate u v)) l')
+    (halfPoint (qmul (radiusPoint u v) l))) (num 7*(unit P+unit e)*(one*u)) (unit P*unit e*(two*v))
+  ipra_bound_congr (bounded_product _ _ _ _ _ _ hB (by ipra_metric_pos)
+    (distance_symmetric _ _ _ _ hB (log_antisymmetry N b P e hN hb)) (rate_bounded u v hv))
+  exact ((qsub_congr (neg_mul _ l') (half_eq u v l)).eqTrans (qsub_mul_right _ _ _)).eqSymm
 
 /-- Under `|h| ≤ U` and the two clock guards, every exponent sample at a clock `e ≥ q` is within
 `1/(3^V 2^(m+2))` of `h` and has modulus at most `V = U + 1`. -/
@@ -126,16 +128,15 @@ theorem sample_near (N b u v P e q U m : PTm n) (hN : Γ ⊢[PRAAx] le one N) (h
         (halfPoint (qmul (radiusPoint u v) (GaussianPositiveRationalLogarithm.sample P N b)))
         one (pw (num 3) (U+one)*unit (succ (succ m))) ⋏
       bounded (qmul (qnegative (halfRate u v)) (GaussianPositiveRationalLogarithm.sample e b N)) (U+one) one := by
-  have h3 : Γ ⊢[PRAAx] le one (pw (num 3) (U+one)) := pw_one_le (by ipra_le 2) _
-  have d : Γ ⊢[PRAAx] distanceBounded (qmul (qnegative (halfRate u v)) (GaussianPositiveRationalLogarithm.sample e b N))
-      (halfPoint (qmul (radiusPoint u v) (GaussianPositiveRationalLogarithm.sample P N b)))
-      one (pw (num 3) (U+one)*unit (succ (succ m))) := by
-    refine distance_radius_mono _ _ _ _ one _ (by ipra_pos [unit_positive P, unit_positive e, hv])
-      (positive_product _ _ h3 (unit_positive _))
-      (by ipra_le 𝔞 (unit P)*sl (le_trans gq (mul_le_mul_right v (unit_monotone hqe)))+𝔞 (unit e)*sl gP)
-      (sample_close N b u v P e hN hb hv)
-  exact .andI d (unit_near_bound _ _ U _ (qmul_canonical _ _) hh
-    (distance_radius_mono_den (unit_positive _) (by ipra_le 𝔞 (unit (succ (succ m))) * sl h3) d))
+  let z := qmul (qnegative (halfRate u v)) (GaussianPositiveRationalLogarithm.sample e b N)
+  let h := halfPoint (qmul (radiusPoint u v) (GaussianPositiveRationalLogarithm.sample P N b))
+  have h3 : Γ ⊢[PRAAx] le one (pw (num 3) (U+one)) := by ipra_pos
+  have d : Γ ⊢[PRAAx] distanceBounded z h one (pw (num 3) (U+one)*unit (succ (succ m))) := by
+    ipra_radius_mono (sample_close N b u v P e hN hb hv)
+      with [mul_le_mul_left (unit P) (le_trans gq (mul_le_mul_right v (unit_monotone hqe))), mul_le_mul_left (unit e) gP]
+  have dm : Γ ⊢[PRAAx] distanceBounded z h one (unit (succ (succ m))) := by
+    ipra_radius_mono d with [mul_le_mul_left (unit (succ (succ m))) h3]
+  exact .andI d (unit_near_bound _ _ U (succ (succ m)) (qmul_canonical _ _) hh dm)
 
 /-! ### The factor -/
 
@@ -163,39 +164,36 @@ theorem factor_close (N b u v J₁ W P q U m d : PTm n) (hN : Γ ⊢[PRAAx] le o
     (le_trans hqk (by dsimp only [e, logClock, j, inputPrecision, GaussianFastValueCut.exponent, k]; ipra_le!)) hh gP gq
   have eq_q : Γ ⊢[PRAAx] ap2 exponentF j y ≐ z := query_at N b r j
   have hm : Γ ⊢[PRAAx] le one (unit (succ (succ m))) := unit_positive _
-  have hQ : Γ ⊢[PRAAx] le one (pw (num 3) (U+one)*unit (succ (succ m))) :=
-    positive_product _ _ (pw_one_le (by ipra_le 2) _) hm
+  have hQ : Γ ⊢[PRAAx] le one (pw (num 3) (U+one)*unit (succ (succ m))) := by ipra_metric_pos
   -- the factor against a long truncation at the sample `z`
   have ref' : Γ ⊢[PRAAx] distanceBounded Z (truncatedExp z (succ d+i)) one (unit (succ (succ m))) :=
-    distance_symmetric _ _ _ _ hm (dyadic_weaken _ _ _ _ _ (le_trans gm hqk) (distance_congr
-      (GaussianRationalFiniteSum.sum_index_congr scalarBody (by ipra_ring) eq_q) (.eqRefl _) (.eqRefl _) (.eqRefl _)
-      (factor_reference N b r₁ r q j (i+d) hN hb (le_refl _) (le_add_right _ _))))
+    GaussianRationalDistanceOrder.distance_congr (.eqRefl _)
+      (GaussianRationalFiniteSum.sum_index_congr scalarBody (by ipra_ring) eq_q) (.eqRefl _) (.eqRefl _)
+      (distance_symmetric _ _ _ _ hm (dyadic_weaken _ _ _ _ _ (le_trans gm hqk)
+        (factor_reference N b r₁ r q j (i+d) hN hb (le_refl _) (le_add_right _ _))))
   -- the tail of the long truncation
   have tail := SlackScheduleTail.taylor_tail_precision z (U+one) (succ d) (succ (succ m)) i near.andE₂ gd
   -- the Lipschitz step from `z` to `h`
-  have lip' : Γ ⊢[PRAAx] distanceBounded (truncatedExp z (succ d)) (truncatedExp h (succ d)) one (unit (succ (succ m))) :=
-    distance_radius_mono _ _ _ _ _ _ hQ hm (by ipra_le 0)
-      (GaussianRationalUniformExponentialLipschitz.scalar_sum_lipschitz z h (U+one) one _ d hQ near.andE₂
-        (bounded_radius_mono _ _ _ _ _ (le_refl one) (le_refl one) (by ipra_le!) hh) near.andE₁)
-  have e2 : Γ ⊢[PRAAx] unit (succ (succ m)) ≐ two*(two*unit m) :=
-    (pw_succ two (succ m)).eqTrans ((congrMul (pw_succ two m) (.eqRefl two)).eqTrans
-      (by unfold GaussianCoefficientNameBounds.unit; ipra_ring))
-  have h2 := natEq e2
-  have close : Γ ⊢[PRAAx] distanceBounded Z (truncatedExp h (succ d)) one (unit m) :=
-    distance_radius_mono _ _ _ _ _ _ hm (unit_positive m) (by ipra_le 𝔞 (unit m) with -h2)
-      (distance_triangle_same _ _ _ _ _ _ hm (distance_triangle_same _ _ _ _ _ _ hm ref' tail) lip')
+  have lip' : Γ ⊢[PRAAx] distanceBounded (truncatedExp z (succ d)) (truncatedExp h (succ d))
+      one (unit (succ (succ m))) :=
+    GaussianRationalDistanceOrder.distance_radius_mono _ _ _ _ _ _ hQ hm (by ipra_le 0)
+      (GaussianRationalUniformExponentialLipschitz.scalar_sum_lipschitz z h (U+one) one _ d hQ
+        near.andE₂ (by ipra_radius_mono hh : Γ ⊢[PRAAx] bounded h (U+one) one) near.andE₁)
+  have e2 : Γ ⊢[PRAAx] unit (succ (succ m)) ≐ num 4*unit m := by ipra_pow_eq using [unit]
+  have close : Γ ⊢[PRAAx] distanceBounded Z (truncatedExp h (succ d)) one (unit m) := by
+    ipra_metric_chain [ref', tail, lip'] with [e2]
   -- reality and size of the factor
   have eZ := factor_at (Γ := Γ) N b r₁ r q
-  exact .andI close (.andI (axis_add _ _
+  refine .andI close (.andI (axis_add _ _
       (axis_congr (eZ.eqTrans (GaussianRationalFiniteSum.sum_index_congr scalarBody (.eqRefl _) eq_q)).eqSymm
         (exp_axis z (succ i) (axis_multiply _ _ (axis_negative _ (rate_axis u v hv))
           (GaussianPositiveRationalLogarithm.sample_axis _ _ _))))
       (axis_negative _ (exp_axis h _ (axis_multiply _ _ (actual_positive_fraction one two Common.one_le_two).andE₁
         (axis_multiply _ _ (actual_positive_fraction u v hv).andE₁
-          (GaussianPositiveRationalLogarithm.sample_axis _ _ _))))))
-    (bound_congr eZ.eqSymm (.eqRefl _) (.eqRefl _)
-      (exp_bound _ (U+one) i (GaussianNameArithmetic.multiply_canonical _ _ _ _ _)
-        (bound_congr eq_q.eqSymm (.eqRefl _) (.eqRefl _) near.andE₂))))
+          (GaussianPositiveRationalLogarithm.sample_axis _ _ _)))))) ?_)
+  have bq : Γ ⊢[PRAAx] bounded (ap2 exponentF j y) (U+one) one := by ipra_bound_congr near.andE₂ with [eq_q]
+  ipra_bound_congr (exp_bound (ap2 exponentF j y) (U+one) i (GaussianNameArithmetic.multiply_canonical _ _ _ _ _) bq)
+    with [eZ]
 
 /-- For a real `γ` with `|γ| ≤ T`, the factor `Z'` of the exponent `-(γρ) log(b/N)` is real,
 canonical and `|Z'| ≤ 1 + 3^(TV) (TV)`. -/
@@ -216,14 +214,14 @@ theorem low_factor (N b u v J₁ W γ T P q U m : PTm n) (hN : Γ ⊢[PRAAx] le 
   have eq_q : Γ ⊢[PRAAx] ap2 exponentF j y ≐ qmul γ (qmul (qnegative (halfRate u v)) l') :=
     (query_at N b r j).eqTrans (neg_product γ (halfRate u v) l')
   have eZ := factor_at (Γ := Γ) N b r₁ r q
-  exact .andI (bound_congr eZ.eqSymm (.eqRefl _) (.eqRefl _)
-      (exp_bound _ (T*(U+one)) i (GaussianNameArithmetic.multiply_canonical _ _ _ _ _)
-        (bound_congr eq_q.eqSymm (.eqRefl _) (by ipra_ring)
-          (bounded_product _ _ _ _ _ _ (le_refl one) (le_refl one) hγ near.andE₂))))
-    (.andI (axis_congr eZ.eqSymm (exp_axis _ (succ i) (axis_congr eq_q.eqSymm (axis_multiply _ _ aγ
-      (axis_multiply _ _ (axis_negative _ (rate_axis u v hv))
-        (GaussianPositiveRationalLogarithm.sample_axis _ _ _))))))
-      (WindowLogProduct.factor_canonical _ _ _ _ _))
+  refine .andI ?_ (.andI (axis_congr eZ.eqSymm (exp_axis _ (succ i) (axis_congr eq_q.eqSymm (axis_multiply _ _ aγ
+    (axis_multiply _ _ (axis_negative _ (rate_axis u v hv))
+      (GaussianPositiveRationalLogarithm.sample_axis _ _ _))))))
+    (WindowLogProduct.factor_canonical _ _ _ _ _))
+  have bq : Γ ⊢[PRAAx] bounded (ap2 exponentF j y) (T*(U+one)) one := by
+    ipra_bound_congr (bounded_product _ _ _ _ _ _ (le_refl one) (le_refl one) hγ near.andE₂) with [eq_q]
+  ipra_bound_congr (exp_bound (ap2 exponentF j y) (T*(U+one)) i
+    (GaussianNameArithmetic.multiply_canonical _ _ _ _ _) bq) with [eZ]
 
 #print axioms rate_step
 #print axioms rate_zero

@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ClosedFormsLogSum
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.Increments.GaussianPositiveRationalLogarithmIncrement
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
 /-!
 # One cell of the power-times-log quadrature
@@ -44,7 +45,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.LogQuadratureCell
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono bounded_radius_mono_den)
+open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_bounded)
 open GaussianEulerDecayFactorBounds (fraction_is_radius_point)
 open GaussianEulerIntegrandName (coefficient)
@@ -52,8 +53,8 @@ open GaussianEulerPowerIncrement (point)
 open GaussianGammaEulerHeadShift (shifted)
 open GaussianNamedDifferenceQuotient (separated inverse inverse_bound actual_inverse)
 open GaussianPositiveRationalLogarithm (fraction sample)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_radius_scale distance_triangle_same)
-open GaussianRationalHorner (qadd qmul positive_product)
+open GaussianRationalDistanceOrder (distance_congr distance_radius_scale)
+open GaussianRationalHorner (qadd qmul)
 open GaussianRationalMetric (qsub bounded distanceBounded)
 open GaussianRationalReciprocal (bound_congr bounded_product bounded_product_one bounded_difference_one)
 open GaussianRationalRoundedPower (distance_mul_left distance_mul_left_one)
@@ -87,8 +88,7 @@ ipra_subst cellNumerator [subst_shapeCap,PrimeRemainderMellinPowerCell.numerator
   GaussianCoefficientNameBounds.subst_unit]
 
 theorem cell_denominator_positive (p t b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
-    Γ ⊢[PRAAx] le one (cellDenominator p t b) :=
-  positive_product _ _ (positive_product _ _ hb hb) (positive_product _ _ (unit_positive p) (unit_positive t))
+    Γ ⊢[PRAAx] le one (cellDenominator p t b) := by ipra_metric_pos using [cellDenominator]
 
 /-! ### Arithmetic of the radii -/
 
@@ -153,8 +153,10 @@ theorem log_primitive_cell (p t Z R B T a b : PTm n)
   let w := point p Z B a b; let f := panel p Z B a b; let r := fraction one a
   -- positivity and the two compact domains
   have ha : Γ ⊢[PRAAx] le one a := le_trans hb hab; have hT : Γ ⊢[PRAAx] le a (T*b) := le_trans (le_add_right a one) ht
-  have hU := unit_positive (Γ := Γ) p; have hV := unit_positive (Γ := Γ) t; have hbb := positive_product _ _ hb hb
-  have hbV : Γ ⊢[PRAAx] le one ((b*b)*unit t) := positive_product _ _ hbb hV; have hDc := cell_denominator_positive (Γ := Γ) p t b hb
+  have hU := unit_positive (Γ := Γ) p
+  have hV := unit_positive (Γ := Γ) t
+  have hbV : Γ ⊢[PRAAx] le one ((b*b)*unit t) := by ipra_metric_pos
+  have hDc := cell_denominator_positive (Γ := Γ) p t b hb
   have domA : Γ ⊢[PRAAx] GaussianCompactLogarithmBounds.domain a b one T :=
     .andI (.andI ha hb) (.andI (by ipra_le! with [hab]) hT)
   have domA' : Γ ⊢[PRAAx] GaussianCompactLogarithmBounds.domain (a+one) b one T :=
@@ -170,28 +172,28 @@ theorem log_primitive_cell (p t Z R B T a b : PTm n)
   have bf : Γ ⊢[PRAAx] bounded f (one*GaussianEulerCompactPowerMajorant.majorant R one T) (b*one) :=
     bounded_product _ _ _ _ _ _ hb (le_refl one) (radius_bounded one b hb)
       (GaussianEulerCompactPowerMajorant.original_power_observation p Z R B one T a b hz domA)
-  have br : Γ ⊢[PRAAx] bounded r one a :=
-    bound_congr (fraction_is_radius_point one a ha).eqSymm (.eqRefl _) (.eqRefl _) (radius_bounded one a ha)
+  have br : Γ ⊢[PRAAx] bounded r one a := by
+    ipra_bound_congr (radius_bounded one a ha) with [fraction_is_radius_point one a ha]
   -- the power cell: `P' − P ≈ c·f`, carried by `A'`
-  have hD1 : Γ ⊢[PRAAx] le one (PrimeRemainderMellinPowerCell.denominator p b) := positive_product _ _ hbb hU
+  have hD1 : Γ ⊢[PRAAx] le one (PrimeRemainderMellinPowerCell.denominator p b) := by
+    ipra_metric_pos using [PrimeRemainderMellinPowerCell.denominator]
   have t1 : Γ ⊢[PRAAx] distanceBounded (qmul (qsub P' P) A') (qmul (value p Z B a b) A')
-      ((shapeCap B T*PrimeRemainderMellinPowerCell.numerator p R T b)*unit t) (cellDenominator p t b) :=
-    distance_congr (by ipra_gauss_eq) (by ipra_gauss_eq) (.eqRefl _)
-      (by dsimp only [PrimeRemainderMellinPowerCell.denominator,cellDenominator]; ipra_ring)
-      (distance_radius_scale hD1 hV
-        (distance_mul_left_one hD1 bA'
-          (primitive_cell p Z R B T a b (.andI hc (.andI domA (.andI domA' (by ipra_le! with [small])))))))
+      ((shapeCap B T*PrimeRemainderMellinPowerCell.numerator p R T b)*unit t) (cellDenominator p t b) := by
+    refine distance_congr (by ipra_gauss_eq) (by ipra_gauss_eq) (.eqRefl _) ?_
+      (distance_radius_scale hD1 hV (distance_mul_left_one hD1 bA'
+        (primitive_cell p Z R B T a b (.andI hc (.andI domA (.andI domA' (by ipra_le! with [small])))))))
+    dsimp only [PrimeRemainderMellinPowerCell.denominator, cellDenominator]
+    ipra_ring
   -- the log increment: `L' − L ≈ 1/a`, carried by `P·I`
-  have incN : Γ ⊢[PRAAx] distanceBounded (qsub L' L) r (unit t+two*(b*b)) ((b*b)*unit t) :=
-    distance_radius_mono _ _ _ _ _ _
-      (positive_product _ _ (positive_product _ _ ha ha) (positive_product _ _ hV hV)) hbV
-      (log_radius a b (unit t) hab)
-      (GaussianPositiveRationalLogarithmIncrement.original_increment t t a b one ha hb)
+  have incN : Γ ⊢[PRAAx] distanceBounded (qsub L' L) r (unit t+two*(b*b)) ((b*b)*unit t) := by
+    ipra_radius_mono (GaussianPositiveRationalLogarithmIncrement.original_increment t t a b one ha hb)
+      with [log_radius a b (unit t) hab]
+      using [GaussianPositiveRationalLogarithmIncrement.errorNumerator,
+        GaussianPositiveRationalLogarithmIncrement.errorDenominator]
   have t2 : Γ ⊢[PRAAx] distanceBounded (qmul P (qmul I (qsub L' L))) (qmul P (qmul I r))
-      ((GaussianEulerCompactPowerMajorant.majorant R one T*(B*(unit t+two*(b*b))))*unit p)
-      (cellDenominator p t b) :=
-    distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (by dsimp only [cellDenominator]; ipra_ring)
-      (distance_radius_scale hbV hU (distance_mul_left_one hbV bP (distance_mul_left_one hbV bI incN)))
+      ((GaussianEulerCompactPowerMajorant.majorant R one T*(B*(unit t+two*(b*b))))*unit p) (cellDenominator p t b) := by
+    ipra_dist_congr (distance_radius_scale hbV hU
+      (distance_mul_left_one hbV bP (distance_mul_left_one hbV bI incN))) using [cellDenominator]
   -- the exact split of `Φ' − Φ` and the first two errors
   have d12' : Γ ⊢[PRAAx] distanceBounded (qsub (logPrimitive p Z B t (a+one) b) (logPrimitive p Z B t a b))
       (qadd (qsub (qmul f L') (qmul f I)) (qmul P (qmul I r)))
@@ -201,38 +203,35 @@ theorem log_primitive_cell (p t Z R B T a b : PTm n)
     distance_congr
       ((GaussianRationalPowerDifference.product_difference P' P A' (qsub (qmul I L) (qmul I I))).eqTrans
         (qadd_congr (.eqRefl _) (qmul_congr (.eqRefl _) (shape_difference I L L')))).eqSymm
-      (qadd_congr (value_shape (coefficient (shifted Z B) B) f I L' (inverse_cancel Z B sep))
-        (.eqRefl (qmul P (qmul I r))))
+      (qadd_congr (value_shape (coefficient (shifted Z B) B) f I L' (inverse_cancel Z B sep)) (.eqRefl _))
       (.eqRefl _) (.eqRefl _) (GaussianNameArithmetic.sum_distance _ _ _ _ _ _ _ hDc t1 t2)
   -- the power shift: `P/a ≈ f`, carried by `I`
-  have haU := positive_product _ _ ha hU
+  have haU : Γ ⊢[PRAAx] le one (a*unit p) := by ipra_metric_pos
   have t3 : Γ ⊢[PRAAx] distanceBounded (qmul P (qmul I r)) (qmul I f)
-      ((B*(one*(two*(T+one))))*(b*unit t)) (cellDenominator p t b) :=
-    distance_congr (by ipra_gauss_eq) (.eqRefl _) (.eqRefl _) (.eqRefl _)
-      (distance_radius_mono _ _ _ _ _ _ haU hDc (shift_radius _ a b (unit p) (unit t) hab)
-        (distance_mul_left_one haU bI
-          (distance_congr (.eqRefl _) (fraction_cancel a b w ha hb) (.eqRefl _) (.eqRefl _)
-            (distance_mul_left ha hU br (power_shift_diagonal p Z B a b T (.andI sep.andE₁ (.andI ha hb)) hT)))))
+      ((B*(one*(two*(T+one))))*(b*unit t)) (cellDenominator p t b) := by
+    ipra_radius_mono (distance_congr (by ipra_gauss_eq : Γ ⊢[PRAAx] qmul I (qmul r P) ≐ qmul P (qmul I r))
+        (qmul_congr (.eqRefl _) (fraction_cancel a b w ha hb)) (.eqRefl _) (.eqRefl _)
+        (distance_mul_left_one haU bI (distance_mul_left ha hU br
+          (power_shift_diagonal p Z B a b T (.andI sep.andE₁ (.andI ha hb)) hT))))
+      with [shift_radius (B*(one*(two*(T+one)))) a b (unit p) (unit t) hab] using [cellDenominator]
   have d3 : Γ ⊢[PRAAx] distanceBounded (qadd (qsub (qmul f L') (qmul f I)) (qmul P (qmul I r)))
-      (qadd (qsub (qmul f L') (qmul f I)) (qmul I f)) ((B*(one*(two*(T+one))))*(b*unit t))
-      (cellDenominator p t b) :=
-    bound_congr (GaussianNameArithmetic.sum_difference_cancel_left (qsub (qmul f L') (qmul f I))
-      (qmul P (qmul I r)) (qmul I f)).eqSymm (.eqRefl _) (.eqRefl _) t3
+      (qmul f L') ((B*(one*(two*(T+one))))*(b*unit t)) (cellDenominator p t b) :=
+    distance_congr (.eqRefl _) (shape_close f I L') (.eqRefl _) (.eqRefl _)
+      (bound_congr (GaussianNameArithmetic.sum_difference_cancel_left (qsub (qmul f L') (qmul f I))
+        (qmul P (qmul I r)) (qmul I f)).eqSymm (.eqRefl _) (.eqRefl _) t3)
   -- the panel drift: `f·L' ≈ f·L`
-  have hb1 : Γ ⊢[PRAAx] le one (b*one) := positive_product _ _ hb (le_refl one)
+  have hb1 : Γ ⊢[PRAAx] le one (b*one) := by ipra_metric_pos
+  have incB : Γ ⊢[PRAAx] bounded (qsub L' L) ((unit t+two*(b*b))+b*unit t) ((b*b)*unit t) := by
+    ipra_radius_mono (GaussianReconstructionRoots.norm_from_distance (qsub L' L) r
+      (unit t+two*(b*b)) ((b*b)*unit t) one b hbV hb incN (by ipra_radius_mono br))
+      with [increment_radius b (unit t)]
   have t4 : Γ ⊢[PRAAx] distanceBounded (qmul f L') (qmul f L)
-      ((GaussianEulerCompactPowerMajorant.majorant R one T*(two*unit t+two*b))*unit p)
-      (cellDenominator p t b) :=
-    distance_radius_mono _ _ _ _ _ _ (positive_product _ _ hb1 hbV) hDc
-      (panel_radius _ b (unit p) (unit t) hb)
-      (distance_mul_left hb1 hbV bf
-        (bounded_radius_mono _ _ _ _ _ (positive_product _ _ hbV hb) hbV (increment_radius b (unit t))
-          (GaussianReconstructionRoots.norm_from_distance (qsub L' L) r _ _ _ _ hbV hb incN
-            (bounded_radius_mono_den hb hab br))))
+      ((GaussianEulerCompactPowerMajorant.majorant R one T*(two*unit t+two*b))*unit p) (cellDenominator p t b) := by
+    ipra_radius_mono (distance_mul_left hb1 hbV bf incB)
+      with [panel_radius (GaussianEulerCompactPowerMajorant.majorant R one T) b (unit p) (unit t) hb]
+      using [cellDenominator]
   -- assemble
-  exact distance_triangle_same _ _ _ _ _ _ hDc
-    (distance_congr (.eqRefl _) (shape_close f I L') (.eqRefl _) (.eqRefl _)
-      (distance_triangle_same _ _ _ _ _ _ hDc d12' d3))
-    t4
+  dsimp only [cellNumerator]
+  ipra_metric_chain [d12', d3, t4]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.LogQuadratureCell

@@ -1,4 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.MarginStepClosedForm
+import IPRADerivations.Foundations.PowerTactics
+import IPRADerivations.Core.OrderTactics
 
 /-!
 # A lower bound of the closed-form margin that does not decay with the mesh
@@ -50,16 +52,13 @@ local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 
 theorem reverse_bernoulli_base (u g : PTm n) :
     Γ ⊢[PRAAx] le (pw (u+g) (succ zero)) (pw u zero * (u+g) + zero * g * pw (u+g) zero) := by
-  ipra_le 0 with (𝔞 u + 𝔞 g) * natEq (pw_zero (Γ := Γ) u) - natEq (pw_succ (Γ := Γ) (u+g) zero) -
-    (𝔞 u + 𝔞 g) * natEq (pw_zero (Γ := Γ) (u+g))
+  ipra_pow_le
 
 theorem reverse_bernoulli_step {u g m : PTm n}
     (ih : Γ ⊢[PRAAx] le (pw (u+g) (succ m)) (pw u m * (u+g) + m * g * pw (u+g) m)) :
     Γ ⊢[PRAAx] le (pw (u+g) (succ (succ m)))
       (pw u (succ m) * (u+g) + succ m * g * pw (u+g) (succ m)) := by
-  ipra_le 𝔞 u * sl ih + 𝔞 m * 𝔞 g * 𝔞 g * 𝔞 (pw (u+g) m)
-    with (𝔞 u + 𝔞 g) * natEq (pw_succ (Γ := Γ) u m) - natEq (pw_succ (Γ := Γ) (u+g) (succ m)) +
-      𝔞 m * 𝔞 g * natEq (pw_succ (Γ := Γ) (u+g) m)
+  ipra_le! with [mul_le_mul_left u ih, pw_succ u m, pw_succ (u+g) (succ m), pw_succ (u+g) m]
 
 /-- **The reverse Bernoulli inequality**, cleared of denominators:
 `(u + g)^(m+1) ≤ u^m·(u + g) + m·g·(u + g)^m`. -/
@@ -76,26 +75,22 @@ theorem reverse_bernoulli (u g m : PTm n) :
 theorem half_power (u g m : PTm n) (hd : Γ ⊢[PRAAx] le one (u+g))
     (hg : Γ ⊢[PRAAx] le (two*(m*g)) (u+g)) :
     Γ ⊢[PRAAx] le (pw (u+g) m) (two * pw u m) :=
-  Common.mul_cancel_le hd (by
-    ipra_le 2 * sl (reverse_bernoulli (Γ := Γ) u g m) + 𝔞 (pw (u+g) m) * sl hg
-      with 2 * natEq (pw_succ (Γ := Γ) (u+g) m))
+  Common.mul_cancel_le hd
+    (by ipra_le! with [reverse_bernoulli (Γ := Γ) u g m, mul_le_mul_left (pw (u+g) m) hg, pw_succ (u+g) m])
 
 /-- `(u + g)^(m·j) ≤ 2^j·u^(m·j)` if `2·m·g ≤ u + g`. -/
 theorem block_power (u g m j : PTm n) (hd : Γ ⊢[PRAAx] le one (u+g))
     (hg : Γ ⊢[PRAAx] le (two*(m*g)) (u+g)) :
-    Γ ⊢[PRAAx] le (pw (u+g) (m*j)) (pw two j * pw u (m*j)) :=
-  le_congr (pw_pow (u+g) m j)
-    ((pw_mul_bases two (pw u m) j).eqTrans (congrMul (.eqRefl _) (pw_pow u m j)))
-    (pw_le_pw j (half_power u g m hd hg))
+    Γ ⊢[PRAAx] le (pw (u+g) (m*j)) (pw two j * pw u (m*j)) := by
+  ipra_pow_chain with [pw_le_pw j (half_power u g m hd hg)]
 
 theorem decay_split (u g N i r T : PTm n) (hu : Γ ⊢[PRAAx] le one u)
     (eN : Γ ⊢[PRAAx] N ≐ i + r)
     (blk : Γ ⊢[PRAAx] le (pw (u+g) N) (T * pw u N)) :
     Γ ⊢[PRAAx] le (pw (u+g) i) (T * pw u i) :=
-  Common.mul_cancel_le (pw_one_le hu r) (by
-    ipra_le sl blk + 𝔞 (pw (u+g) i) * sl (pw_le_pw r (le_add_right u g))
-      with natEq ((congrAp2 powF eN (.eqRefl (u+g))).eqTrans (pw_add (u+g) i r)) -
-        𝔞 T * natEq ((congrAp2 powF eN (.eqRefl u)).eqTrans (pw_add u i r)))
+  Common.mul_cancel_le (pw_one_le hu r) (le_trans
+    (le_congr (.eqRefl _) (by ipra_pow_eq with [eN]) (mul_le_mul_right (pw (u+g) i) (pw_le_pw r (le_add_right u g))))
+    (le_congr (.eqRefl _) (by ipra_pow_eq with [eN]) blk))
 
 /-- **The powers do not decay below `2^(−j)` on `m·j` steps**: `(u + g)^i ≤ 2^j·u^i` for
 `i ≤ m·j`, if `2·m·g ≤ u + g` and `1 ≤ u`. -/
@@ -117,11 +112,10 @@ theorem closed_margin_floor (a D Gn Gd Dc A E M i Nm t j : PTm n)
       (marginNum a D Gn Gd Dc A E M i * (D * (two * pw two j))) := by
   have ebase : Γ ⊢[PRAAx] Gd*(E*E) ≐ monus Gd Gn*(E*E) + Gn*(E*E) :=
     (congrMul (eq_add_of_le (le_of_lt hlt)) (.eqRefl (E*E))).eqTrans (by ipra_ring)
-  have hg : Γ ⊢[PRAAx] le (two*(t*(Gn*(E*E)))) (monus Gd Gn*(E*E) + Gn*(E*E)) :=
-    le_congr (by ipra_ring) ebase (Common.mul_le_mul hG (le_refl (E*E)))
-  have dl : Γ ⊢[PRAAx] le (pw (Gd*(E*E)) i) (pw two j * pw (monus Gd Gn*(E*E)) i) :=
-    le_congr (congrAp2 powF (.eqRefl i) ebase.eqSymm) (.eqRefl _)
-      (decay_lower (monus Gd Gn*(E*E)) (Gn*(E*E)) t j i (by ipra_pos) hg (le_trans hi hNm))
+  have hg : Γ ⊢[PRAAx] le (two*(t*(Gn*(E*E)))) (monus Gd Gn*(E*E) + Gn*(E*E)) := by
+    ipra_le! with [mul_le_mul_right (E*E) hG, ebase]
+  have dl := le_congr (congrAp2 powF (.eqRefl i) ebase.eqSymm) (.eqRefl _)
+    (decay_lower (monus Gd Gn*(E*E)) (Gn*(E*E)) t j i (by ipra_pos) hg (le_trans hi hNm))
   unfold marginNum marginDen
   ipra_le 2 * 𝔞 a * 𝔞 D * 𝔞 E * 𝔞 E * sl dl +
     𝔞 D * 𝔞 (pw (Gd*(E*E)) i) *

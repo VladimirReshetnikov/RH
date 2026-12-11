@@ -1,6 +1,9 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRetainedRealLogDerivative
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.RetainedEulerFixedGapQuotientBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.StageOneOverlapDerivative
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
+import IPRADerivations.Foundations.PowerTactics
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 
 /-!
 # The Taylor logarithmic derivative against the progression quotient at complex points
@@ -39,14 +42,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.StageOneOverlapLogDerivative
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianDeterminantSignTransport (negative_involution)
 open GaussianExponentialReference (unit_monotone)
-open GaussianInverseBinomialRows (negative_congr negative_product)
 open GaussianNamedDifference (negative_distance)
 open GaussianNameEquivalence (point_at_later)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same)
-open GaussianRationalHorner (positive_product qmul_canonical)
-open GaussianRationalMetric (bounded distanceBounded qnegative)
+open GaussianRationalDistanceOrder (distance_symmetric)
+open GaussianRationalHorner (qmul qmul_canonical)
+open GaussianRationalMetric (distanceBounded qnegative)
 open GaussianRationalQuotientPerturbation (quotient quotient_distance)
 open GaussianRationalReciprocal (bounded_negative)
 open GaussianRationalWeightedApartness (lower_after_relative_error)
@@ -115,8 +116,8 @@ theorem logarithmic_derivative_against_progression (r q o J k t a b H j : PTm n)
   let dV := ap2 nameF s (data q o a b j (b*H) b one)
   let y := quotientData q o a b j (b*H) b
   have hs : Γ ⊢[PRAAx] source q o a b b := .andI hq (.andI ho (.andI hb (.andI ha hb)))
-  have hB : Γ ⊢[PRAAx] le one B := positive_product _ _ Common.one_le_two (denominator_positive b)
-  have h2B := positive_product _ _ Common.one_le_two hB
+  have hB : Γ ⊢[PRAAx] le one B := by ipra_metric_pos with [denominator_positive b] using [B, divisor]
+  have h2B : Γ ⊢[PRAAx] le one (two*B) := by ipra_metric_pos
   have hU : Γ ⊢[PRAAx] le one U := unit_positive s
   have payA : Γ ⊢[PRAAx] le (A*unit r) U :=
     le_trans (le_congr (mul_comm (unit r) A) (pw_add two r (binaryLength A)).eqSymm
@@ -132,33 +133,23 @@ theorem logarithmic_derivative_against_progression (r q o J k t a b H j : PTm n)
     (le_trans (le_add_left _ _) hk)
   have floorT : Γ ⊢[PRAAx] GaussianRationalLowerBounds.lower T one (two*B) :=
     lower_after_relative_error V T one B one hB (le_refl _) floorV
-      (distance_congr (.eqRefl _) (.eqRefl _) (one_mul one).eqSymm (.eqRefl _)
-        (distance_symmetric _ _ _ _ h2B (distance_radius_mono T V (num 3) U one (two*B) hU h2B
-          (by ipra_le!) value)))
-  have unitScale : Γ ⊢[PRAAx] U ≐ unit p * num 16 :=
-    (pw_add two p (num 4)).eqTrans (congrMul (.eqRefl _) (pw_numeral 2 4))
-  have derivErr := distance_radius_mono dT (qnegative dV) one (unit p) (num 16) U (unit_positive p) hU
-    (by ipra_rw [unitScale]; ipra_le!)
-    (derivative_against_log_name p q o J k a b H j hq ho hb ha h3 hj hH (le_trans (le_add_right _ _) hk))
-  have linked := distance_congr (.eqRefl _)
-    ((negative_congr (negative_product dV (GaussianRationalReciprocal.reciprocal V)).eqSymm).eqTrans
-      (negative_involution _ (qmul_canonical _ _)))
-    (show Γ ⊢[PRAAx] num 16*(two*B)+M*(two*B*B*num 3) ≐ Q by
-      dsimp only [Q, perturbationCost]; ipra_ring)
-    (.eqRefl _)
-    (negative_distance _ _ _ _ hU (quotient_distance dT (qnegative dV) T V (num 16) (num 3) (two*B) B M U
-      h2B hB hU floorT floorV
-      (bounded_negative _ _ _ (le_refl _)
+      (by ipra_radius_mono (distance_symmetric _ _ _ _ hU value))
+  have unitScale : Γ ⊢[PRAAx] U ≐ unit p * num 16 := by ipra_pow_eq using [U, s, logPrecision, unit]
+  have derivErr : Γ ⊢[PRAAx] distanceBounded dT (qnegative dV) (num 16) U := by
+    ipra_radius_mono (derivative_against_log_name p q o J k a b H j hq ho hb ha h3 hj hH
+      (le_trans (le_add_right _ _) hk)) with [unitScale]
+  have linked : Γ ⊢[PRAAx] distanceBounded (qnegative (logDerivative q o J k a b H j))
+      (qmul dV (GaussianRationalReciprocal.reciprocal V)) Q U := by
+    ipra_dist_congr (negative_distance _ _ _ _ hU (quotient_distance dT (qnegative dV) T V (num 16) (num 3)
+      (two*B) B M U h2B hB hU floorT floorV (bounded_negative _ _ _ (le_refl _)
         (RetainedVaryingEulerNamedReadback.logarithmic_name_bound s q o a b j (b*H) b hs))
-      derivErr value))
-  refine distance_radius_mono _ _ _ _ one (unit r) hU (unit_positive r) ?_
-    (distance_triangle_same _ _ _ _ _ _ hU linked (distance_triangle_same _ _ _ _ _ _ hU
-      (sampled_quotient s q o a b j (b*H) b hs smallB)
-      (distance_symmetric _ _ _ _ hU (point_at_later quotientF y s t (quotient_pointCN q o a b j (b*H) b hs) ht))))
-  have room : Γ ⊢[PRAAx] le (Q+(cost q o a b j (b*H) b+two)) A :=
-    le_trans (add_le_add_left Q (add_le_add_right two (cost_le_cap q o a b b j (b*H) b hs hb gap)))
-      (le_of_eq_add (d := num 6*B) (by dsimp only [A, Q, B, comparisonCost]; ipra_ring))
-  exact le_congr (.eqRefl _) (one_mul _).eqSymm (le_trans (mul_le_mul_right (unit r) room) payA)
+      derivErr value)) using [Q, perturbationCost]
+    ipra_gauss_eq with [qmul_canonical dV (GaussianRationalReciprocal.reciprocal V)] using [quotient]
+  have hcap : Γ ⊢[PRAAx] le (cost q o a b j (b*H) b) (costCap b b) := cost_le_cap q o a b b j (b*H) b hs hb gap
+  have room : Γ ⊢[PRAAx] le (Q+(cost q o a b j (b*H) b+two)) A := by ipra_le! with [hcap] using [A, Q, comparisonCost]
+  ipra_metric_chain [linked, sampled_quotient s q o a b j (b*H) b hs smallB,
+      point_at_later quotientF y s t (quotient_pointCN q o a b j (b*H) b hs) ht]
+    with [payA, mul_le_mul_right (unit r) room]
 
 /-- The same Taylor quantity against a literal finite prime-power sum
 `Σ_{p^ν ≤ X} χ(p^ν) log p · p^{-νs}` with computed cutoff and clocks, within `2/2^r`. -/
@@ -173,10 +164,10 @@ theorem logarithmic_derivative_against_euler_head (r q o J k a b H j : PTm n)
   let s₀ := progressionPrecision r b
   let t := RetainedEulerLogarithmicDerivative.clock q o a b j (b*H) b s₀ (unit r)
   have hU := unit_positive (Γ := Γ) r
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _) (distance_triangle_same _ _ _ _ _ _ hU
-    (logarithmic_derivative_against_progression r q o J k t a b H j hq ho hb ha h3 hj hH hk
-      (RetainedEulerLogarithmicDerivative.clock_later q o a b j (b*H) b s₀ (unit r)))
-    (distance_symmetric _ _ _ _ hU (RetainedEulerLogarithmicDerivative.approximation_at
-      q o a b j (b*H) b s₀ (unit r) (.andI hq (.andI ho (.andI hb (.andI ha hb)))) hU)))
+  ipra_metric_chain
+    [logarithmic_derivative_against_progression r q o J k t a b H j hq ho hb ha h3 hj hH hk
+      (RetainedEulerLogarithmicDerivative.clock_later q o a b j (b*H) b s₀ (unit r)),
+     RetainedEulerLogarithmicDerivative.approximation_at
+      q o a b j (b*H) b s₀ (unit r) (.andI hq (.andI ho (.andI hb (.andI ha hb)))) hU]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.StageOneOverlapLogDerivative

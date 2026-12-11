@@ -2,6 +2,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerHeadB
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerLeftRows
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.GaussianWeightedSumTransfer
 import IPRADerivations.DiophantineNumberTheory.KhinchinConvergence
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
+import IPRADerivations.Core.OrderTactics
 
 /-!
 # The head table times the kernel, left of the line `Re w = X/Us`
@@ -28,24 +30,17 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerLeftHead
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
+open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (hB)
 open LeanProofs.IPRA.Analysis.Products (fact)
 open GeneratedExponentTables (count subst_count)
 open GammaEulerMesh (factorial_positive)
-open GaussianCoefficientNameBounds (bounded_radius_mono bounded_radius_mono_den)
 open GaussianRationalExponentialTail (lastIndex subst_lastIndex)
-open GaussianRationalHorner (evaluate positive_product qmul)
+open GaussianRationalHorner (evaluate qmul)
 open GaussianRationalMetric (bounded qsub)
-open GaussianRationalPolynomialExponential (scalarSum)
-open GaussianRationalReciprocal (bound_congr bounded_negative bounded_product bounded_product_one
-  qone_bounded)
+open GaussianRationalReciprocal (bound_congr bounded_negative bounded_product bounded_product_one qone_bounded)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianReciprocalHorner (qmul_associative)
-open QuarticTaylorCoefficientProgram (negativeLog)
-open RetainedCharacterProgressionColumn (progressionValue)
-open RetainedEulerWeightedProduct (logWeight)
 open RetainedPrimePowerConvolution (log_weight_bound)
-open RetainedTaylorAnchorFold (reciprocal)
 open PrimeRemainderCauchyScaledCircle (subst_unitCircle unitCircle)
 open PrimeWindowTowerContourFunction (circlePoint circle_point_near)
 open PrimeWindowTowerExponentReading
@@ -103,18 +98,15 @@ theorem weighted_row (o : PTm n) (hd : Γ ⊢[PRAAx] le one d) (hX : Γ ⊢[PRAA
       ((two*(B*succ (count q)))*inst2 hB o (fact L)) (fact L) := by
   let ht : Γ ⊢[PRAAx] le one (succ o) := Common.one_le_succ o
   rw [show inst2 hB o (fact L) = quo (fact L) (succ o) by simp [hB, inst2]]
-  refine bounded_radius_mono _ _ _ _ _ (positive_product _ _ ht (le_refl one))
-    (factorial_positive L) ?_
-    (bound_congr
-      ((qmul_associative _ _ _).eqSymm.eqTrans
-        (qmul_congr (row_value_at q lh jm i _ o _).eqSymm (.eqRefl _)))
-      (.eqRefl _) (.eqRefl _)
-      (bounded_product _ _ _ _ _ _ ht (le_refl one)
-        (row_coefficient_bounded q lh (succ o) B ht (le_trans ho hLB))
-        (row_absorbed p l d T X w Us B J jm c₀ (succ o) L i hd hX hUs hu side ht ho hLB
-          next curvature shift wide radius hi pay)))
-  ipra_le 0 with (2*(𝔞 B*(𝔞 (count q)+1)))*natEq
-    (DiophantineNumberTheory.KhinchinConvergence.fact_dvd ht ho)
+  have prod := bounded_product _ _ _ _ _ _ ht (le_refl one)
+    (row_coefficient_bounded q lh (succ o) B ht (le_trans ho hLB))
+    (row_absorbed p l d T X w Us B J jm c₀ (succ o) L i hd hX hUs hu side ht ho hLB
+      next curvature shift wide radius hi pay)
+  have aligned := bound_congr
+    ((qmul_associative _ _ _).eqSymm.eqTrans
+      (qmul_congr (row_value_at q lh jm i _ o _).eqSymm (.eqRefl _))) (.eqRefl _) (.eqRefl _) prod
+  ipra_radius_mono aligned with
+    [DiophantineNumberTheory.KhinchinConvergence.fact_dvd ht ho, factorial_positive (Γ := Γ) L]
 
 /-- **The head table times the kernel.** -/
 theorem head_shallow (hd : Γ ⊢[PRAAx] le one d) (hX : Γ ⊢[PRAAx] le two X)
@@ -149,16 +141,15 @@ theorem head_shallow (hd : Γ ⊢[PRAAx] le one d) (hX : Γ ⊢[PRAAx] le two X)
         GaussianRationalHorner.subst_evaluate, fact]
     exact weighted_row _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hd hX hUs hu side ho hLB next curvature
       shift wide radius hi pay
+  have hsum := weighted_sum_bound (valueBody rowF) hB L _ F Z C F hF rows
+  have bsum : Γ ⊢[PRAAx] bounded (qmul (evaluate (plusTable q lh jm i c L) z) Z) (C*(one+B)) one := by
+    ipra_radius_mono hsum
+      with [plus_table_evaluation q lh jm i c L z, mul_le_mul_left C (RationalHarmonicDyadicUpper.upper L B F hLB)]
   exact bound_congr
     ((qmul_associative _ _ Z).eqSymm.eqTrans
       (qmul_congr (head_table_evaluation q lh jm i c L z).eqSymm (.eqRefl Z)))
     (one_mul _) (.eqRefl _)
-    (bounded_product_one (bounded_negative _ one one (le_refl one) qone_bounded)
-      (bounded_radius_mono _ _ _ _ _ hF (le_refl one)
-        (by change Γ ⊢[PRAAx] le ((C*S L F)*one) ((C*(one+B))*F)
-            ipra_le 𝔞 C*sl (RationalHarmonicDyadicUpper.upper L B F hLB))
-        (bound_congr (qmul_congr (plus_table_evaluation q lh jm i c L z).eqSymm (.eqRefl Z))
-          (.eqRefl _) (.eqRefl _) (weighted_sum_bound (valueBody rowF) hB L _ F Z C F hF rows))))
+    (bounded_product_one (bounded_negative _ one one (le_refl one) qone_bounded) bsum)
 
 /-- **The displacement times the head table times the kernel.** -/
 theorem displaced_head_shallow (hd : Γ ⊢[PRAAx] le one d) (hX : Γ ⊢[PRAAx] le two X)
@@ -178,13 +169,13 @@ theorem displaced_head_shallow (hd : Γ ⊢[PRAAx] le one d) (hX : Γ ⊢[PRAAx]
         (qmul (qsub (circlePoint J X w) (centeredVertex J one zero one zero))
           (evaluate (headTable q lh jm i (centeredVertex J one zero one zero) L)
             (circlePoint J X w)))
-        (evaluate (kernelTable p l d (circleCutoff p l d T)) w)) (headCap q B) one :=
-  have hX1 : Γ ⊢[PRAAx] le one X := le_trans Common.one_le_two hX
-  bound_congr (qmul_associative _ _ _).eqSymm (one_mul _) (.eqRefl _)
-    (bounded_product_one
-      (bounded_radius_mono_den (le_refl one) hX1 (circle_point_near J X w hX1 hu))
-      (head_shallow p l d T X w Us B q lh J jm c₀ L i hd hX hUs hu side hLB next curvature shift wide
-        radius hi pay))
+        (evaluate (kernelTable p l d (circleCutoff p l d T)) w)) (headCap q B) one := by
+  have hX1 : Γ ⊢[PRAAx] le one X := by ipra_pos
+  have near : Γ ⊢[PRAAx] bounded (qsub (circlePoint J X w) (centeredVertex J one zero one zero)) one one := by
+    ipra_radius_mono (circle_point_near J X w hX1 hu)
+  exact bound_congr (qmul_associative _ _ _).eqSymm (one_mul _) (.eqRefl _)
+    (bounded_product_one near (head_shallow p l d T X w Us B q lh J jm c₀ L i
+      hd hX hUs hu side hLB next curvature shift wide radius hi pay))
 
 end Head
 

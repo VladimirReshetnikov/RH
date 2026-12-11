@@ -2,6 +2,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.MellinBridgePower
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.MellinBridgeCoefficient
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.MellinBridgeTail
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerCharactersSum
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
+import IPRADerivations.Core.RewriteTactics
 
 /-!
 # The finite Mellin Dirichlet sum against the class sum, at the Mellin cutoff
@@ -46,15 +48,13 @@ open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radius_congr radius_one)
 open GaussianGammaEulerHeadShift (shifted)
 open GaussianNamedDifferenceQuotient (separated)
-open GaussianRationalHorner (qmul qzero qmul_canonical)
-open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_same)
+open GaussianRationalHorner (qmul qzero)
+open GaussianRationalMetric (distanceBounded)
 open GaussianRationalFiniteSum (sum multiplyBody multiply_body_at sum_multiply)
-open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalReciprocal (bounded_product_one)
 open GaussianRationalRoundedPower (distance_mul_left_one)
 open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left qmul_zero_right)
-open GaussianReciprocalHorner (qmul_associative qmul_one_right)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open GeneratedExponentTables (count)
 open MellinBridgeCoefficient (scaled_prime_row)
@@ -98,17 +98,11 @@ def costSum (T a b u v den : PTm n) : PTm n := ap2 (sumF costBody) T (costData a
 
 theorem cost_body_at (a b u v den j : PTm n) :
     Γ ⊢[PRAAx] inst2 costBody j (costData a b u v den) ≐ rowCost (succ j) a b u v den := by
-  let y := costData a b u v den
-  have h1 : Γ ⊢[PRAAx] fstT y ≐ pairT a b := fst_pair _ _
-  have h2 : Γ ⊢[PRAAx] sndT y ≐ pairT (pairT u v) den := snd_pair _ _
-  have h3 : Γ ⊢[PRAAx] fstT (sndT y) ≐ pairT u v := (congrFst h2).eqTrans (fst_pair _ _)
-  change Γ ⊢[PRAAx] Syn.subst ![j, y] costBody ≐ _
-  simp only [costBody, subst_rowCost, subst_fstT, subst_sndT, Syn.subst_var, PTm.subst_succ,
+  simp only [inst2, costBody, costData, subst_rowCost, subst_fstT, subst_sndT, Syn.subst_var, PTm.subst_succ,
     Matrix.cons_val_zero, Matrix.cons_val_one]
-  ipra_congr (rowCost (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6)
-    with [.eqRefl _, (congrFst h1).eqTrans (fst_pair _ _), (congrSnd h1).eqTrans (snd_pair _ _),
-      (congrFst h3).eqTrans (fst_pair _ _), (congrSnd h3).eqTrans (snd_pair _ _),
-      (congrSnd h2).eqTrans (snd_pair _ _)] using [subst_rowCost]
+  ipra_rw! [fst_pair (pairT a b) (pairT (pairT u v) den), snd_pair (pairT a b) (pairT (pairT u v) den),
+    fst_pair a b, snd_pair a b, fst_pair (pairT u v) den, snd_pair (pairT u v) den,
+    fst_pair u v, snd_pair u v]
 
 theorem row_cost_le (T a b u v den j : PTm n) (hj : Γ ⊢[PRAAx] lt j T) :
     Γ ⊢[PRAAx] le (rowCost (succ j) a b u v den) (costSum T a b u v den) :=
@@ -161,18 +155,18 @@ theorem term_bridge (g : Grid) (pM zM BM : PTm 1) (q l K p a b u v den T x j : P
       atom p (mellinPoint a b u v den) (b*den) (succ j) one := by
     ipra_congr (atom (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
       with [hP,hZ,hB,.eqRefl _,.eqRefl _] using [atom,GaussianEulerPowerIncrement.point]
-  exact distance_congr
-    ((qmul_congr (.eqRefl _) (qmul_congr (.eqRefl _)
-      ((qmul_congr ((radius_congr (eqb_of_eq hj) (.eqRefl one)).eqTrans radius_one) atomEq).eqTrans
-        ((qmul_commutative _ _).eqTrans (qmul_one_right _ (qmul_canonical _ _)))))).eqTrans
-      ((qmul_associative _ _ _).eqSymm.eqTrans (qmul_congr
-        (scaled_prime_row g.source q l (succ j) x hq (Common.one_le_succ j) (le_trans hj hT)
-          twist modulus mesh (le_trans (mul_le_mul_left _ hj) horizon)) (.eqRefl _)))).eqSymm
-    (swap_lr _ _ _ _) (.eqRefl _) (.eqRefl _)
-    (distance_mul_left_one (unit_positive p)
-      (bounded_product_one (log_weight_bound l (succ j) (binaryLength T)
-        (le_trans hj (binary_length_correct (Γ := Γ) T).andE₁)) (progression_value_bound q (succ j)))
+  have hrow := scaled_prime_row g.source q l (succ j) x hq (Common.one_le_succ j) (le_trans hj hT)
+    twist modulus mesh (le_trans (mul_le_mul_left _ hj) horizon)
+  have h1 := (radius_congr (eqb_of_eq hj) (.eqRefl one)).eqTrans radius_one
+  have bnd := bounded_product_one (log_weight_bound l (succ j) (binaryLength T)
+    (le_trans hj (binary_length_correct (Γ := Γ) T).andE₁)) (progression_value_bound q (succ j))
+  refine distance_congr ?_ (swap_lr _ _ _ _) (.eqRefl _) (.eqRefl _)
+    (distance_mul_left_one (unit_positive p) bnd
       (atom_against_phase p K (succ j) a b u v den (Common.one_le_succ j) hb hd paid s s'))
+  exact ((qmul_congr (.eqRefl _) (qmul_congr (.eqRefl _)
+    ((qmul_congr h1 atomEq).eqTrans ((GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans
+      (GaussianReciprocalHorner.qmul_one_right _ (GaussianRationalHorner.qmul_canonical _ _)))))).eqTrans
+    ((GaussianReciprocalHorner.qmul_associative _ _ _).eqSymm.eqTrans (qmul_congr hrow (.eqRefl _)))).eqSymm
 
 /-! ### The sum -/
 
@@ -202,22 +196,23 @@ theorem dirichlet_against_class (g : Grid) (pM zM BM : PTm 1) (q c l K p a b u v
   let y := pairT T x
   let P := parameters q c (PrimeRemainderComplexFiniteEuler.weightData l K p a b u v den)
   let A := (binaryLength T*succ (count q))*((b*den*(b*den))*(costSum T a b u v den+two))
-  refine distance_congr
-    ((qmul_congr (.eqRefl _) (dirichlet_at_cutoff g pM zM BM T x hT)).eqTrans (sum_multiply f C T y).eqSymm).eqSymm
-    (sum_multiply h I T P) (.eqRefl _) (.eqRefl _)
-    (sum_distance_of_counterexample (multiplyBody f) (multiplyBody h) T (pairT C y) (pairT I P) A (unit p)
-      (unit_positive p) ?_)
-  let w := counterexample (multiplyBody f) (multiplyBody h) T (pairT C y) (pairT I P) A (unit p)
-  ipra_wk *
+  have sumD : Γ ⊢[PRAAx] distanceBounded (sum (multiplyBody f) T (pairT C y))
+      (sum (multiplyBody h) T (pairT I P)) (T*A) (unit p) := by
+    refine sum_distance_of_counterexample (multiplyBody f) (multiplyBody h) T (pairT C y) (pairT I P)
+      A (unit p) (unit_positive p) ?_
+    let w := counterexample (multiplyBody f) (multiplyBody h) T (pairT C y) (pairT I P) A (unit p)
+    ipra_wk *
+    refine distance_congr ?_ ?_ (.eqRefl _) (.eqRefl _)
+      (distance_radius_mono_same (unit_positive p)
+        (mul_le_mul_left _ (mul_le_mul_left _ (add_le_add_right _ (row_cost_le T a b u v den w Prf.hyp0))))
+        (term_bridge g pM zM BM q l K p a b u v den T x w hq hb hd hP hZ hB
+          twist modulus mesh horizon hT paid s s' Prf.hyp0))
+    · exact ((multiply_body_at f C w y).eqTrans (qmul_congr (.eqRefl _) (dirichlet_body_at g pM zM BM T w x))).eqSymm
+    · exact ((multiply_body_at h I w P).eqTrans (qmul_congr (.eqRefl _)
+        ((progression_body_at weightBody w q c (PrimeRemainderComplexFiniteEuler.weightData l K p a b u v den)).eqTrans
+          (qmul_congr (weight_at l K p a b u v den w) (.eqRefl _))))).eqSymm
   exact distance_congr
-    ((multiply_body_at f C w y).eqTrans (qmul_congr (.eqRefl _) (dirichlet_body_at g pM zM BM T w x))).eqSymm
-    ((multiply_body_at h I w P).eqTrans (qmul_congr (.eqRefl _)
-      ((progression_body_at weightBody w q c (PrimeRemainderComplexFiniteEuler.weightData l K p a b u v den)).eqTrans
-        (qmul_congr (weight_at l K p a b u v den w) (.eqRefl _))))).eqSymm
-    (.eqRefl _) (.eqRefl _)
-    (distance_radius_mono_same (unit_positive p)
-      (mul_le_mul_left _ (mul_le_mul_left _ (add_le_add_right _ (row_cost_le T a b u v den w Prf.hyp0))))
-      (term_bridge g pM zM BM q l K p a b u v den T x w hq hb hd hP hZ hB
-        twist modulus mesh horizon hT paid s s' Prf.hyp0))
+    ((qmul_congr (.eqRefl _) (dirichlet_at_cutoff g pM zM BM T x hT)).eqTrans (sum_multiply f C T y).eqSymm).eqSymm
+    (sum_multiply h I T P) (.eqRefl _) (.eqRefl _) sumD
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.MellinBridgeSum

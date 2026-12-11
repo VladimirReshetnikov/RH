@@ -1,5 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.JoinNoGoOrder
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderDyadicLaplaceQuadrature
+import IPRADerivations.Foundations.PowerTactics
+import IPRADerivations.Core.LogicTactics
 
 /-!
 # A quantitative floor for the density of the dyadic quadrature
@@ -58,9 +60,8 @@ private theorem doubled (P E F B w : PTm n)
   have go {Δ : List (Fm PTm n)} {X : PTm n} (hsum : Δ ⊢[PRAAx] le (E+F) (two*X))
       (hB : Δ ⊢[PRAAx] le (P*pw X w) B) : Δ ⊢[PRAAx] le (P*pw (E+F) w) (pw two w*B) :=
     le_trans (mul_le_mul_left P (pw_le_pw w hsum))
-      (le_congr ((congrMul (.eqRefl P) (pw_mul_bases two X w)).eqTrans (by ipra_ring)).eqSymm
-        (.eqRefl _) (mul_le_mul_left (pw two w) hB))
-  ipra_cases le_total E F as [hle, hge] with [he, hf]
+      (le_congr (by ipra_pow_eq) (.eqRefl _) (mul_le_mul_left (pw two w) hB))
+  ipra_rcases le_total E F as hle | hge with [he, hf]
   · exact go (by ipra_le!) hf
   · exact go (by ipra_le!) he
 
@@ -83,8 +84,8 @@ theorem margin (a b H I E Q β Db P N G k j : PTm n)
   have hbj : Γ ⊢[PRAAx] le one (pw b j) := pw_one_le hb j
   -- the near row without the factor `k`
   have hpow : Γ ⊢[PRAAx] le (pw k j*pw E w) (pw I w) :=
-    Common.mul_cancel_le hk (le_congr ((congrMul (pw_succ k j) (.eqRefl _)).eqTrans (by ipra_ring)) (mul_comm _ _) F3)
-  have haj : Γ ⊢[PRAAx] le (pw a j) (pw k j*pw b j) := le_congr (.eqRefl _) (pw_mul_bases k b j) (pw_le_pw j F5)
+    Common.mul_cancel_le hk (le_congr (by ipra_pow_eq using [w]) (by ipra_pow_eq using [w]) F3)
+  have haj : Γ ⊢[PRAAx] le (pw a j) (pw k j*pw b j) := le_congr (.eqRefl _) (by ipra_pow_eq) (pw_le_pw j F5)
   -- (A) `(2D)^w ≤ k^j β^w` and `E^w (2D)^w ≤ I^w β^w`
   have A1 : Γ ⊢[PRAAx] le (pw (two*Db) w) (pw k j*pw β w) :=
     Common.mul_cancel_le hbj (by dsimp only [w]; ipra_le! with [F4, haj])
@@ -93,34 +94,23 @@ theorem margin (a b H I E Q β Db P N G k j : PTm n)
   have B1 : Γ ⊢[PRAAx] le (pw two w*pw (two*Db) w) (pw β w*pw H w) :=
     Common.mul_cancel_le hbj (by dsimp only [w]; ipra_le! with [F4, F7])
   have hB : Γ ⊢[PRAAx] le (pw ((b*H+a)*(two*Db)) w) (pw (β*(a*H)) w) :=
-    le_trans (pw_le_pw w (mul_le_mul_right _ (by ipra_le! with [F6])))
-      (le_congr ((pw_mul_bases _ _ w).eqTrans ((congrMul (pw_mul_bases two a w) (.eqRefl _)).eqTrans (by ipra_ring))).eqSymm
-        ((pw_mul_bases β (a*H) w).eqTrans ((congrMul (.eqRefl _) (pw_mul_bases a H w)).eqTrans (by ipra_ring))).eqSymm
-        (mul_le_mul_left (pw a w) B1))
+    le_trans (pw_le_pw w (mul_le_mul_right (two*Db) (by ipra_le! with [F6] : Γ ⊢[PRAAx] le (b*H+a) (two*a))))
+      (le_congr (by ipra_pow_eq) (by ipra_pow_eq) (mul_le_mul_left (pw a w) B1))
   -- (C) the two halves of `D (E a H + I (b H + a)) ≤ β I a H`
-  let x₁ := E*(a*H); let x₂ := I*(b*H+a); let V := I*(a*H)
-  let Pp := pw (two*Db) w; let Bb := pw (β*V) w
-  have eV : Γ ⊢[PRAAx] pw (β*V) w ≐ pw β w*(pw I w*pw (a*H) w) :=
-    (pw_mul_bases β V w).eqTrans (congrMul (.eqRefl _) (pw_mul_bases I (a*H) w))
-  have C1 : Γ ⊢[PRAAx] le (Pp*pw x₁ w) Bb :=
-    le_congr ((congrMul (.eqRefl _) (pw_mul_bases E (a*H) w)).eqTrans (by ipra_ring)).eqSymm
-      (eV.eqTrans (by ipra_ring)).eqSymm (mul_le_mul_right (pw (a*H) w) hA)
-  have C2 : Γ ⊢[PRAAx] le (Pp*pw x₂ w) Bb :=
-    le_congr ((congrMul (.eqRefl Pp) (pw_mul_bases I (b*H+a) w)).eqTrans
-        ((by ipra_ring : Γ ⊢[PRAAx] Pp*(pw I w*pw (b*H+a) w) ≐ pw I w*(pw (b*H+a) w*Pp)).eqTrans
-          (congrMul (.eqRefl _) (pw_mul_bases (b*H+a) (two*Db) w).eqSymm))).eqSymm
-      ((congrMul (.eqRefl _) (pw_mul_bases β (a*H) w)).eqTrans (eV.eqTrans (by ipra_ring)).eqSymm)
-      (mul_le_mul_left (pw I w) hB)
-  have hC : Γ ⊢[PRAAx] le (Db*(E*(a*H)+I*(b*H+a))) (β*(I*(a*H))) :=
-    pw_le_cancel (Common.mul_cancel_le (pw_one_le Common.one_le_two w)
-      (le_congr ((congrMul (pw_mul_bases two Db w) (.eqRefl _)).eqTrans
-          ((by ipra_ring : Γ ⊢[PRAAx] (pw two w*pw Db w)*pw (x₁+x₂) w ≐ pw two w*(pw Db w*pw (x₁+x₂) w)).eqTrans
-            (congrMul (.eqRefl _) (pw_mul_bases Db (x₁+x₂) w).eqSymm)))
-        (.eqRefl _) (doubled Pp x₁ x₂ Bb w C1 C2)))
+  let x₁ := E*(a*H)
+  let x₂ := I*(b*H+a)
+  have C1 : Γ ⊢[PRAAx] le (pw (two*Db) w*pw x₁ w) (pw (β*(I*(a*H))) w) :=
+    le_congr (by ipra_pow_eq using [x₁]) (by ipra_pow_eq) (mul_le_mul_right (pw (a*H) w) hA)
+  have C2 : Γ ⊢[PRAAx] le (pw (two*Db) w*pw x₂ w) (pw (β*(I*(a*H))) w) :=
+    le_congr (by ipra_pow_eq using [x₂]) (by ipra_pow_eq) (mul_le_mul_left (pw I w) hB)
+  have hC : Γ ⊢[PRAAx] le (Db*(E*(a*H)+I*(b*H+a))) (β*(I*(a*H))) := pw_le_cancel (k := j+succ j)
+    (Common.mul_cancel_le (pw_one_le Common.one_le_two w)
+      (le_congr (by ipra_pow_eq using [x₁, x₂]) (.eqRefl _) (doubled _ x₁ x₂ _ w C1 C2)))
   -- (D) the gap
   have hQβ : Γ ⊢[PRAAx] le (Q*β) (Db*monus P N+G) := by ipra_le! with [Common.le_add_monus P N, F1]
-  exact Common.mul_cancel_le (Common.one_le_mul _ _ hI (le_trans (Common.one_le_mul _ _ hH hb) F6))
-    (by ipra_le! with [hC, hQβ, mul_le_mul_left (Db*H) F2])
+  have hIa : Γ ⊢[PRAAx] le one (I*a) := Common.one_le_mul _ _ hI (le_trans (Common.one_le_mul _ _ hH hb) F6)
+  exact Common.mul_cancel_le hIa
+    (by ipra_le! with [mul_le_mul_left Q hC, mul_le_mul_left (I*a*H) hQβ, mul_le_mul_left (Db*H) F2])
 
 /-- **The density floor** `ρ_i ≥ a/(bH)` at a node with `H b ≤ a` and `2^w a^j ≤ H^w b^j`. -/
 theorem density_floor (g : Grid) (i y H : PTm n) (hH : Γ ⊢[PRAAx] le one H)
@@ -150,10 +140,8 @@ theorem density_floor (g : Grid) (i y H : PTm n) (hH : Γ ⊢[PRAAx] le one H)
   have F2 : Γ ⊢[PRAAx] le (monus P N*(I*a)) (Q*(E*a+b*I)) :=
     fractional_remainder_against_ceiling data a b m k y cneg cpos meshRead factor.andE₁ ha hq
       cut.andE₂.andE₁ cut.andE₂.andE₂ hn.andE₁
-  have exp : Γ ⊢[PRAAx] two*t ≐ w := by dsimp only [w,t]; ipra_ring
   have F3 : Γ ⊢[PRAAx] le (pw k (succ j)*pw E w) (pw I w*k) :=
-    le_congr (congrMul (.eqRefl _) (congrAp2 powF exp (.eqRefl _)))
-      (congrMul (congrAp2 powF exp (.eqRefl _)) (.eqRefl _)) hn.andE₂
+    le_congr (by ipra_pow_eq using [w, t]) (by ipra_pow_eq using [w, t]) hn.andE₂
   have hI : Γ ⊢[PRAAx] le one I := le_congr (.eqRefl _)
     (integer_readback data b m k y cneg cpos meshRead).andE₁.eqSymm (by ipra_pos [totient_positive (Γ := Γ) _ hq, cut.andE₁])
   have hQ : Γ ⊢[PRAAx] le one Q := by ipra_pos [totient_positive (Γ := Γ) _ hq, le_trans hb ha]
