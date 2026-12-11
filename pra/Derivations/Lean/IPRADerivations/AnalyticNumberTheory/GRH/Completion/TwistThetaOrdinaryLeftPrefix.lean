@@ -90,6 +90,14 @@ def cofinalCompactRows (d t z Y C pLow pHigh extraLow extraHigh : PTm n) : Fm PT
     poissonRows plainBody plainBody (succ d) V A (monus I A)
       (J.columns+extraLow) (coefficientCutoff t+extraHigh) d one pLow pHigh zero zero z t (num 4*(two*num 64))
 
+@[simp] theorem subst_cofinalCompactRows {m : ℕ} (σ : Fin n → PTm m)
+    (d t z Y C pLow pHigh extraLow extraHigh : PTm n) :
+    Fm.subst (cofinalCompactRows d t z Y C pLow pHigh extraLow extraHigh) σ =
+      cofinalCompactRows (Syn.subst σ d) (Syn.subst σ t) (Syn.subst σ z) (Syn.subst σ Y)
+        (Syn.subst σ C) (Syn.subst σ pLow) (Syn.subst σ pHigh) (Syn.subst σ extraLow) (Syn.subst σ extraHigh) := by
+  have chart := subst_uniform σ t z Y C
+  simp [cofinalCompactRows, ← chart, substSchedule, one, two]
+
 /-- The compact part of the exact prefix starts only after the Abel seam. -/
 def storedCompactRows (d t z Y C p : PTm n) : Fm PTm n :=
   let J := uniformSchedule t z Y C
@@ -124,7 +132,7 @@ private theorem compact_guards (d t z Y C : PTm n)
   have readSeam : Γ ⊢[PRAAx] (num 16*P)*A ≐ num 16*(P*A) := by ipra_ring
   exact .andI hA (.andI hV (.andI below (readSeam.eqTrans seam)))
 
-private theorem stored_of_extended (d t z Y C p extraLow extraHigh : PTm n)
+theorem stored_of_extended (d t z Y C p extraLow extraHigh : PTm n)
     (scale : Γ ⊢[PRAAx] le (num 64) t) (conductor : Γ ⊢[PRAAx] le (succ d) (t*t))
     (comparison : Γ ⊢[PRAAx] extendedCompactRows d t z Y C p extraLow extraHigh) :
     Γ ⊢[PRAAx] storedCompactRows d t z Y C p := by
@@ -338,7 +346,7 @@ theorem left_prefix_of_compact (d q a g W s p₀ p z h b extraLow extraHigh : PT
 set_option maxHeartbeats 850000 in
 /-- The compact reciprocal comparison supplies the original stored residual
 bound at the literal rational target. -/
-private theorem target_of_rows (d q a g W s p₀ p z h clock j A D : PTm n) (B : ZT n)
+theorem target_of_stored_rows (d q a g W s p₀ p z h clock j A D : PTm n) (B : ZT n)
     (hd : Γ ⊢[PRAAx] Primes.prime (succ d)) (odd : Γ ⊢[PRAAx] par (succ d) ≐ one)
     (hq : Γ ⊢[PRAAx] le one q) (hW : Γ ⊢[PRAAx] le one W) (size : Γ ⊢[PRAAx] le two (q*W))
     (hg : Γ ⊢[PRAAx] le one g) (large : Γ ⊢[PRAAx] le (num 48) (pw (q*W) g))
@@ -394,7 +402,7 @@ theorem target_of_compact (d q a g W s p₀ p z h clock j A D extraLow extraHigh
   have scale : Γ ⊢[PRAAx] le (num 64) t := le_trans (by ipra_le!) (time_floor q g W h hq hg scheduled)
   have paid : Γ ⊢[PRAAx] le (succ d) (t*t) :=
     le_congr (.eqRefl _) (by unfold t; ipra_pow_eq) conductor
-  exact (target_of_rows d q a g W s p₀ p z h clock j A D B hd odd hq hW size hg large scheduled conductor
+  exact (target_of_stored_rows d q a g W s p₀ p z h clock j A D B hd odd hq hW size hg large scheduled conductor
     clock₀ clockP off hD hp hj hA hRight hB) later
     (stored_of_extended d t z Y C p extraLow extraHigh scale paid comparison)
 
@@ -423,7 +431,7 @@ theorem target_of_cofinal (d q a g W s p₀ pLow p z h clock j A D extraLow extr
   intro S Y t C later comparison
   have paid : Γ ⊢[PRAAx] le (succ d) (t*t) :=
     le_congr (.eqRefl _) (by unfold t; ipra_pow_eq) conductor
-  exact (target_of_rows d q a g W s p₀ p z h clock j A D B hd odd hq hW size hg large scheduled conductor
+  exact (target_of_stored_rows d q a g W s p₀ p z h clock j A D B hd odd hq hW size hg large scheduled conductor
     clock₀ clockP off hD hp hj hA hRight hB) later
     (stored_of_cofinal d t z Y C pLow p extraLow extraHigh (time_floor q g W h hq hg scheduled) paid comparison)
 
