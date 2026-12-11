@@ -27,7 +27,7 @@ open TwistThetaWeightedNormVariation (weightedNorm)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem cell_squared_bound (u v a b A D p : PTm n)
+theorem cell_squared_bound (u v a b A D p : PTm n)
     (hD : Γ ⊢[PRAAx] le one D) (hθ : Γ ⊢[PRAAx] bounded v A D)
     (hu : Γ ⊢[PRAAx] RationalValueBounds.upper (qnormSq u) (fraction b a) one (unit p)) :
     Γ ⊢[PRAAx] rationalLE (qnormSq (qmul u v))

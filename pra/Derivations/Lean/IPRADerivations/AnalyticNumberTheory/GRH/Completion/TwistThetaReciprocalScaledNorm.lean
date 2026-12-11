@@ -98,25 +98,19 @@ private theorem high_weight_read (v P V b : PTm n)
   exact (multiply_associative (thetaScaleSquare P V b) (fraction V U) (qnormSq v)).eqSymm.eqTrans
     (multiply_congr read (.eqRefl _))
 
-set_option maxHeartbeats 600000 in
-/-- The direct weighted comparison for the old and reflected theta
-observations implies the norm order needed by the reciprocal cell
-bound, with both errors paid at their actual scaling. -/
-theorem original_scaled_squared_bound (v reflected p z B P V b A D E : PTm n)
-    (hs : Γ ⊢[PRAAx] GaussianEulerIntegrandName.source z B b V) (half : Γ ⊢[PRAAx] halfReal z B)
-    (hP : Γ ⊢[PRAAx] le one P) (hD : Γ ⊢[PRAAx] le one D) (cap : Γ ⊢[PRAAx] bounded v A D)
+/-- Both the low-time power bound and the sampled Poisson comparison
+retain their errors under the exact reciprocal time scaling. -/
+theorem scaled_squared_bound (v reflected u p P V b A D E : PTm n)
+    (hb : Γ ⊢[PRAAx] le one b) (hV : Γ ⊢[PRAAx] le one V) (hP : Γ ⊢[PRAAx] le one P)
+    (power : Γ ⊢[PRAAx] rationalLE (qnormSq (qmul u v))
+      (add (weightedNorm v V b) (fraction (two*(A*A)) ((D*D)*unit p))))
     (poisson : Γ ⊢[PRAAx] rationalLE (weightedNorm v b V) (add (weightedNorm reflected V (P*b)) E)) :
-    let x := powerData z B b V
-    let u := ap2 powerF (squarePrecision powerF p x) x
     Γ ⊢[PRAAx] rationalLE (qnormSq (qmul (timeScale P V b) (qmul u v)))
       (add (weightedNorm reflected (P*b) V) (reflectedError P V b E p A D)) := by
-  intro x u
   let ℓ := timeScaleSquare P V b
   let r := thetaScaleSquare P V b
   let e := fraction (two*(A*A)) ((D*D)*unit p)
   let hi := weightedNorm reflected (P*b) V
-  have hb : Γ ⊢[PRAAx] le one b := hs.andE₂.andE₁
-  have hV : Γ ⊢[PRAAx] le one V := hs.andE₂.andE₂
   have hVV : Γ ⊢[PRAAx] le one (V*V) := by ipra_pos with [hV]
   have hVVVV : Γ ⊢[PRAAx] le one ((V*V)*(V*V)) := by ipra_pos with [hV]
   have read : Γ ⊢[PRAAx] qnormSq (qmul (timeScale P V b) (qmul u v)) ≐ multiply ℓ (qnormSq (qmul u v)) :=
@@ -125,9 +119,7 @@ theorem original_scaled_squared_bound (v reflected p z B P V b A D E : PTm n)
     nonnegative_of_representation ℓ _ _ hVVVV (fraction_represents _ _ hVVVV)
   have signR : Γ ⊢[PRAAx] le (numeratorOf r).neg (numeratorOf r).pos :=
     nonnegative_of_representation r _ _ hVV (fraction_represents _ _ hVV)
-  have original : Γ ⊢[PRAAx] rationalLE (qnormSq (qmul u v)) (add (weightedNorm v V b) e) :=
-    TwistThetaLeftMellinCellNorm.original_cell_squared_bound v p z B b V A D hs half hD cap
-  have scaled := multiply_monotone ℓ _ _ signℓ original
+  have scaled := multiply_monotone ℓ _ _ signℓ power
   have lowRead := (multiply_add ℓ (weightedNorm v V b) e).eqTrans
     (add_congr (low_weight_read v P V b hV hb) (.eqRefl _))
   have low : Γ ⊢[PRAAx] rationalLE (qnormSq (qmul (timeScale P V b) (qmul u v)))
@@ -139,6 +131,20 @@ theorem original_scaled_squared_bound (v reflected p z B P V b A D E : PTm n)
     rationalLE_congr (.eqRefl _) highRead (multiply_monotone r _ _ signR poisson)
   have both := add_monotone _ _ _ _ high (reflexive (multiply ℓ e))
   exact transitive low (rationalLE_congr (.eqRefl _) (add_associative hi (multiply r E) (multiply ℓ e)) both)
+
+/-- The original critical-line power uses the same reciprocal scaling
+and the same sampled Poisson comparison as a strip power. -/
+theorem original_scaled_squared_bound (v reflected p z B P V b A D E : PTm n)
+    (hs : Γ ⊢[PRAAx] GaussianEulerIntegrandName.source z B b V) (half : Γ ⊢[PRAAx] halfReal z B)
+    (hP : Γ ⊢[PRAAx] le one P) (hD : Γ ⊢[PRAAx] le one D) (cap : Γ ⊢[PRAAx] bounded v A D)
+    (poisson : Γ ⊢[PRAAx] rationalLE (weightedNorm v b V) (add (weightedNorm reflected V (P*b)) E)) :
+    let x := powerData z B b V
+    let u := ap2 powerF (squarePrecision powerF p x) x
+    Γ ⊢[PRAAx] rationalLE (qnormSq (qmul (timeScale P V b) (qmul u v)))
+      (add (weightedNorm reflected (P*b) V) (reflectedError P V b E p A D)) := by
+  intro x u
+  exact scaled_squared_bound v reflected u p P V b A D E hs.andE₂.andE₁ hs.andE₂.andE₂ hP
+    (TwistThetaLeftMellinCellNorm.original_cell_squared_bound v p z B b V A D hs half hD cap) poisson
 
 /-- Consume the two paid finite errors in the original critical-line
 Mellin cell and output its reflected detector row with exact width. -/
