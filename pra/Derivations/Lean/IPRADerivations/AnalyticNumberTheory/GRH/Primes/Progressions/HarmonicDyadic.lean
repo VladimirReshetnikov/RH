@@ -1,5 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RatioEndpoint
 import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Moduli.HarmonicChebyshev
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-!
 # Harmonic numerators at the exact dyadic prime-log weights
@@ -72,24 +74,14 @@ theorem harmonic_log_numerator_mul_bounds {M a b L : PTm k}
       le (harmonicLogNumerator M a F + harmonicLogNumerator M b F) (harmonicLogNumerator M (a * b) F) ⋏
       le (harmonicLogNumerator M (a * b) F)
         (harmonicLogNumerator M a F + harmonicLogNumerator M b F + quo F M) := by
-  let F := fact L
-  let z := S M F
-  have bounds := harmonic_log_mul_bounds (Common.pos_of_one_le hM)
-    (Common.pos_of_one_le ha) (Common.pos_of_one_le hb) hL
+  intro F
+  ipra_rcases harmonic_log_mul_bounds (Common.pos_of_one_le hM)
+    (Common.pos_of_one_le ha) (Common.pos_of_one_le hb) hL as ⟨b1, b2⟩
   have aRead := harmonic_log_expand M a F ha
   have bRead := harmonic_log_expand M b F hb
   have productRead := harmonic_log_expand M (a * b) F (Common.one_le_mul a b ha hb)
-  have tab : Γ ⊢[PRAAx] S (M * a) F + S (M * b) F ≐
-      (harmonicLogNumerator M a F + harmonicLogNumerator M b F) + (z + z) :=
-    (congrAdd aRead bRead).eqTrans (by dsimp only [z]; ipra_ring)
-  have product : Γ ⊢[PRAAx] S (M * (a * b)) F + z ≐
-      harmonicLogNumerator M (a * b) F + (z + z) :=
-    (congrAdd productRead (.eqRefl z)).eqTrans (by dsimp only [z]; ipra_ring)
-  have upper : Γ ⊢[PRAAx] S (M * a) F + S (M * b) F + quo F M ≐
-      (harmonicLogNumerator M a F + harmonicLogNumerator M b F + quo F M) + (z + z) :=
-    (congrAdd tab (.eqRefl _)).eqTrans (by ipra_ring)
-  exact .andI (le_of_add_le_add_right (le_congr tab product bounds.andE₁))
-    (le_of_add_le_add_right (le_congr product upper bounds.andE₂))
+  exact .andI (by ipra_le! with [aRead, bRead, productRead, b1])
+    (by ipra_le! with [aRead, bRead, productRead, b2])
 
 
 private theorem harmonic_log_numerator_pow_zero (M x F : PTm k) :
@@ -112,17 +104,13 @@ private theorem harmonic_log_numerator_pow_step {M x j L : PTm k}
   intro F b
   let g := harmonicLogNumerator M (pw x j) F
   let next := harmonicLogNumerator M (pw x j * x) F
+  ipra_rcases ih as ⟨ih1, ih2⟩
   have atPower := congrMul (Prf.eqRefl (Γ := Γ) M) (pw_succ x j)
   have e : Γ ⊢[PRAAx] harmonicLogNumerator M (pw x (succ j)) F ≐ next :=
     congrMonus (congrAp2 (sumF hB) atPower (.eqRefl F)) (.eqRefl (S M F))
-  have step := harmonic_log_numerator_mul_bounds hM (pw_one_le hx j) hx
-    (le_congr atPower (.eqRefl _) hL)
-  refine .andI (le_congr (succ_mul _ _).eqSymm e.eqSymm
-    (le_trans (add_le_add_right b ih.andE₁) step.andE₁)) ?_
-  have upper : Γ ⊢[PRAAx] le next (g + (b + quo F M)) :=
-    le_congr (.eqRefl _) (add_assoc _ _ _) step.andE₂
-  exact le_congr e.eqSymm (succ_mul _ _).eqSymm
-    (le_trans upper (add_le_add_right (b + quo F M) ih.andE₂))
+  ipra_rcases harmonic_log_numerator_mul_bounds hM (pw_one_le hx j) hx
+    (le_congr atPower (.eqRefl _) hL) as ⟨s1, s2⟩
+  exact .andI (by ipra_le! with [e, ih1, s1]) (by ipra_le! with [e, ih2, s2])
 
 /-- Compare the harmonic numerator at x^D with D copies of the numerator
 at x. The entire computation uses one denominator, the factorial of a
@@ -147,8 +135,8 @@ theorem harmonic_log_numerator_pow_bounds {M x D L : PTm k}
   refine qfIndUpTo (P := P) D ⟨le_QF _ _, le_QF _ _⟩ ?_ ?_
   · simp only [P, A, B, Ms, xs, F, harmonicLogNumerator, pw, quo, Fm.subst_and, subst_le, subst_ap2,
       PTm.subst_monus, PTm.subst_mul, PTm.subst_add, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
-    exact .andI (le_congr (zero_mul _).eqSymm (harmonic_log_numerator_pow_zero M x _).eqSymm (le_refl zero))
-      (le_congr (harmonic_log_numerator_pow_zero M x _).eqSymm (zero_mul _).eqSymm (le_refl zero))
+    have z0 := harmonic_log_numerator_pow_zero (Γ := Γ) M x (fact L)
+    exact .andI (by ipra_le! with [z0]) (by ipra_le! with [z0])
   · simp only [P, A, B, Ms, xs, F, harmonicLogNumerator, pw, quo, Fm.subst_and, subst_le, subst_ap2,
       PTm.subst_monus, PTm.subst_mul, PTm.subst_add, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
     refine .impI ?_
@@ -183,12 +171,11 @@ theorem harmonic_dyadic_floor_bounds {M x D L : PTm k}
     blog_le_of_succ (Common.pos_of_one_le (pw_one_le hx D))
   have hi : Γ ⊢[PRAAx] le (pw x D) (pw (num 2) (succ b)) := le_of_lt (lt_blog_all (pw x D))
   have hxL := le_trans (mul_le_mul_left M hi) hL
-  have h2L := le_trans (mul_le_mul_left M lo) hxL
-  have xPowers := harmonic_log_numerator_pow_bounds hM hx hxL
-  have lowPowers := harmonic_log_numerator_pow_bounds hM le_one_two h2L
-  have highPowers := harmonic_log_numerator_pow_bounds hM le_one_two hL
-  exact .andI (le_trans lowPowers.andE₁ (le_trans (harmonic_log_numerator_mono lo) xPowers.andE₂))
-    (le_trans xPowers.andE₁ (le_trans (harmonic_log_numerator_mono hi) highPowers.andE₂))
+  ipra_rcases harmonic_log_numerator_pow_bounds hM hx hxL as ⟨x1, x2⟩
+  exact .andI
+    (le_trans (harmonic_log_numerator_pow_bounds hM le_one_two (le_trans (mul_le_mul_left M lo) hxL)).andE₁
+      (le_trans (harmonic_log_numerator_mono lo) x2))
+    (le_trans x1 (le_trans (harmonic_log_numerator_mono hi) (harmonic_log_numerator_pow_bounds hM le_one_two hL).andE₂))
 
 
 /-- The harmonic numerator for two is between half and all of the common
@@ -211,10 +198,9 @@ theorem harmonic_dyadic_unit_bounds {M L : PTm k}
   have lower' := le_of_add_le_add_right
     (le_congr (add_comm _ _) (read.eqTrans (expansion.eqTrans (add_comm _ _))) lower)
   have denominator := LeanProofs.IPRA.DiophantineNumberTheory.Coprime.eq_of_dvd' pos divides
-  have lhs : Γ ⊢[PRAAx] num 2 * (M * quo F K) ≐ F :=
-    (by dsimp only [K]; ipra_ring : _ ⊢[PRAAx] num 2 * (M * quo F K) ≐ K * quo F K).eqTrans
-      denominator.eqSymm
-  exact .andI (le_congr lhs (.eqRefl _) (mul_le_mul_left (num 2) lower'))
+  have mul := mul_le_mul_left (num 2) lower'
+  dsimp only [K] at denominator mul
+  exact .andI (by ipra_le! with [mul, denominator])
     (Order.monus_le_of_le_add
       (le_congr read (.eqRefl _) (AnalyticNumberTheory.HarmonicUpper.double_upper M F)))
 
@@ -246,11 +232,8 @@ theorem harmonic_dyadic_floor_mesh_bounds {M x D L : PTm k}
   have unit := (harmonic_dyadic_unit_bounds hM (le_trans (mul_le_mul_left M range) hL)).andE₁
   have h1 := harmonic_dyadic_error_le_unit hM hD unit
   have h2 := harmonic_dyadic_error_le_unit hM hB unit
-  have bnd := harmonic_dyadic_floor_bounds hM hx hL
-  refine .andI (le_trans bnd.andE₁ (le_congr (mul_add D lx _).eqSymm (.eqRefl _)
-    (add_le_add_left (D * lx) h1))) ?_
-  exact le_trans bnd.andE₂ (le_congr (mul_add (succ b) l2 _).eqSymm (succ_mul (succ b) l2).eqSymm
-    (add_le_add_left (succ b * l2) h2))
+  ipra_rcases harmonic_dyadic_floor_bounds hM hx hL as ⟨b1, b2⟩
+  exact .andI (by ipra_le! with [b1, h1]) (by ipra_le! with [b2, h2])
 
 
 /-- Common mesh for comparing the dyadic and harmonic weights of all indices

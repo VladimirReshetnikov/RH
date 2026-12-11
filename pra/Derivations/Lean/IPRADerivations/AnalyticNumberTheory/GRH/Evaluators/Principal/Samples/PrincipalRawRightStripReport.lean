@@ -1,5 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Samples.PrincipalRawRightStripMargin
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Taylor.PrincipalTaylorActiveAcceptance
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! The original active principal sample pays its exact report margin
 on every column whose real coordinate is at least two. -/
@@ -16,9 +18,9 @@ open CountedGridResolutionTerm (precisionExponentT resolutionT)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_represents)
 open GaussianExponentialReference (unit_monotone)
-open GaussianRationalHorner (qadd represents qadd_represents represents_congr positive_product)
+open GaussianRationalHorner (qadd represents qadd_represents represents_congr)
 open GaussianRationalLowerBounds (lower lower_from_representation)
-open GaussianRationalMetric (comparison_of_cleared squaredTolerance squared_tolerance_represents)
+open GaussianRationalMetric (comparison_of_cleared squared_tolerance_represents)
 open GaussianRootAlgebra (equal_of_values re_add im_add re_scale im_scale)
 open GaussianRootSchedule (binaryLength)
 open OneSidedReportScaleTerms (reportJT reportLT)
@@ -29,7 +31,7 @@ open PrincipalTaylorActiveAcceptance (principal_vertex)
 open PrincipalTaylorPrescribedAcceptance (principal_accepts_of_vertices)
 open PrincipalTaylorOuterRows (samplingClock)
 open PrincipalTaylorPrescribedAgreement (report_length_paid workingPrecision)
-open PrincipalTaylorPrescribedBudget (activeShell majorant_caps prescribedStage prescribed_stage_eq suffixPrecision)
+open PrincipalTaylorPrescribedBudget (activeShell majorant_caps prescribedStage prescribed_stage_eq)
 open QuadraticRightBoxGrid (centeredVertex)
 open QuarticTaylorBudgets (anchor_positive)
 open QuarticTaylorCoefficientProgram (anchor)
@@ -89,37 +91,29 @@ theorem original_precision (q J L : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] le (num 7) (prescribedStage q J L) ⋏ le (num 12) D := by
   let E := precisionExponentT q L (J+num 8)
   let B := PrincipalTaylorPrescribedBudget.majorantBits q J
-  let T := num 13+num 11*binaryLength (num 128*L)
-  have hT : Γ ⊢[PRAAx] le one T :=
-    le_trans (Common.one_le_succ (num 12)) (le_add_right _ _)
+  have hT : Γ ⊢[PRAAx] le one (num 13+num 11*binaryLength (num 128*L)) := by ipra_le!
   have large : Γ ⊢[PRAAx] le (num 18) E :=
-    le_trans (majorant_caps q J hq).andE₁
-      (le_congr (Common.mul_one_right B) (.eqRefl _) (mul_le_mul_left B hT))
+    le_trans (majorant_caps q J hq).andE₁ (le_congr (Common.mul_one_right B) (.eqRefl _) (mul_le_mul_left B hT))
   have below : Γ ⊢[PRAAx] le E (prescribedStage q J L) :=
     le_congr (.eqRefl _) (prescribed_stage_eq q J L).eqSymm (le_add_right E (num 4))
-  have h4 : Γ ⊢[PRAAx] le (num 4) (succ E) :=
-    le_trans (le_of_eq_add (d := num 14) (by ipra_ring)) (le_trans large (le_succ_self E))
+  have h4 : Γ ⊢[PRAAx] le (num 4) (succ E) := by ipra_le! with [large]
   have big : Γ ⊢[PRAAx] le (num 12) (resolutionT q L (J+num 8)) :=
-    le_trans (le_of_eq_add (d := num 4) (by ipra_ring))
-      (le_congr (pw_numeral 2 4) (.eqRefl _) (unit_monotone h4))
-  exact .andI (le_trans (le_of_eq_add (d := num 11) (by ipra_ring)) (le_trans large below)) big
+    le_trans (by ipra_le! : Γ ⊢[PRAAx] le (num 12) (num 16)) (le_congr (pw_numeral 2 4) (.eqRefl _) (unit_monotone h4))
+  exact .andI (by ipra_le! with [large, below]) big
 
 private theorem threshold_paid (v D : PTm n) (hD : Γ ⊢[PRAAx] le (num 12) D)
     (h : Γ ⊢[PRAAx] lower v two (num 16)) : Γ ⊢[PRAAx] lower v (num 23) (num 16*D) := by
   let B := num 16*D
-  have h16 : Γ ⊢[PRAAx] le one (num 16) := Common.one_le_succ (num 15)
-  have hB : Γ ⊢[PRAAx] le one B :=
-    positive_product _ _ h16 (le_trans (Common.one_le_succ (num 11)) hD)
-  have enough : Γ ⊢[PRAAx] le (num 23) (two*D) :=
-    le_trans (le_succ_self (num 23))
-      (le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left two hD))
-  have cross : Γ ⊢[PRAAx] le (num 23*num 16) (two*B) :=
-    le_congr (.eqRefl _) (by unfold B; ipra_ring) (mul_le_mul_right (num 16) enough)
-  have amount : Γ ⊢[PRAAx] RationalArgmin.rationalLE (squaredTolerance (num 23) B) (squaredTolerance two (num 16)) :=
-    comparison_of_cleared _ _ _ _ _ _ (positive_product _ _ hB hB) (positive_product _ _ h16 h16)
-      (squared_tolerance_represents (num 23) B hB) (squared_tolerance_represents two (num 16) h16)
-      (le_congr (by ipra_ring) (by ipra_ring) (AnalyticNumberTheory.PhiLower.le_mul_mono cross cross))
-  exact RationalArgmin.transitive amount h
+  have hB : Γ ⊢[PRAAx] le one B := by
+    dsimp only [B]
+    ipra_le! with [hD]
+  have cross : Γ ⊢[PRAAx] le (num 23*num 16) (two*B) := by
+    dsimp only [B]
+    ipra_le! with [hD]
+  exact RationalArgmin.transitive
+    (comparison_of_cleared _ _ _ _ _ _ (by ipra_pos with [hB]) (by ipra_pos)
+      (squared_tolerance_represents (num 23) B hB) (squared_tolerance_represents two (num 16) (by ipra_pos))
+      (le_congr (by ipra_ring) (by ipra_ring) (AnalyticNumberTheory.PhiLower.le_mul_mono cross cross))) h
 
 /-- At any exact right-strip query the literal active observation has
 its uniform lower bound with the full report stage and precision. -/
@@ -130,26 +124,20 @@ theorem active_sample_lower (q J L a b tpos tneg den z : PTm n)
     Γ ⊢[PRAAx] lower (sample q J L a b tpos tneg den z) (num 11) (num 64) := by
   let k := prescribedStage q J L
   let s := workingPrecision q J k
-  let r := suffixPrecision q J s k
   let t := activeShell q J s k
   let N := shortCutoff q t
   let B := binaryLength q+two*t
   let p := inputPrecision s N
   let K := samplingClock q J k B p b
-  have prec := original_precision q J L hq
-  have hk : Γ ⊢[PRAAx] le (num 7) k := prec.andE₁
-  have hs : Γ ⊢[PRAAx] le k s := le_add_right _ _
-  have hp : Γ ⊢[PRAAx] le (num 7) p := le_trans (le_trans hk hs) (le_add_right _ _)
-  have hgeom : Γ ⊢[PRAAx] le r (two*t) := by
-    change Γ ⊢[PRAAx] le r (two*(num 5*r))
-    ipra_le 9*sl (zero_le r)
-  have h5 : Γ ⊢[PRAAx] le (num 5) (two*t) :=
-    le_trans (le_of_eq_add (d := two) (by ipra_ring)) (le_trans hk (le_trans hs (le_trans (le_add_right _ _) hgeom)))
+  ipra_rcases original_precision q J L hq as ⟨hk, _⟩
+  have h5 : Γ ⊢[PRAAx] le (num 5) (two*t) := by
+    ipra_le! with [hk] using [t, activeShell, PrincipalTaylorPrescribedBudget.suffixPrecision, s, workingPrecision, k]
   have length : Γ ⊢[PRAAx] le (num 17) N :=
-    le_trans (le_of_eq_add (d := num 15) (by ipra_ring))
+    le_trans (by ipra_le! : Γ ⊢[PRAAx] le (num 17) (num 32))
       (le_trans (le_congr (pw_numeral 2 5) (.eqRefl _) (unit_monotone h5))
         (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (unit (two*t)) hq)))
-  exact corrected_lower_sharp N q K p a b tpos tneg den (anchor J) z hq length hp hb ha hd hshift
+  exact corrected_lower_sharp N q K p a b tpos tneg den (anchor J) z hq length
+    (le_trans (le_trans hk (le_add_right k _)) (le_add_right _ _)) hb ha hd hshift
 
 /-- The pole-corrected raw sample has an absolute one-eighth lower
 bound at every original scorer column with real part at least two. -/
@@ -162,9 +150,8 @@ theorem scorer_uniform_lower_sharp (q J L i j : PTm n)
     let z := centeredVertex J S H i j
     Γ ⊢[PRAAx] lower (sample q J L i S j (S*H) S z) (num 11) (num 64) := by
   intro H D S hi z
-  have hD := (original_precision q J L hq).andE₂
-  have hS := denominator_positive q L H D hq (le_trans (Common.one_le_succ (num 7)) hL)
-    (le_trans (Common.one_le_succ (num 11)) hD)
+  have hS := denominator_positive q L H D hq (by ipra_le! with [hL])
+    (by ipra_le! with [(original_precision q J L hq).andE₂])
   exact active_sample_lower q J L i S j (S*H) S z hq hS hi hS (pole_multiplier_lower J S H i j hS hi)
 
 theorem scorer_uniform_lower (q J L i j : PTm n)
@@ -174,9 +161,8 @@ theorem scorer_uniform_lower (q J L i j : PTm n)
     let S := denominatorT q L H D
     (Γ ⊢[PRAAx] le (two*S) i) →
     let z := centeredVertex J S H i j
-    Γ ⊢[PRAAx] lower (sample q J L i S j (S*H) S z) two (num 16) := by
-  intro H D S hi z
-  exact lower_of_sharp_right_margin _ (scorer_uniform_lower_sharp q J L i j hq hL hi)
+    Γ ⊢[PRAAx] lower (sample q J L i S j (S*H) S z) two (num 16) := fun hi =>
+  lower_of_sharp_right_margin _ (scorer_uniform_lower_sharp q J L i j hq hL hi)
 
 /-- Every original scorer sample in the closed right strip satisfies
 the exact raw margin required by the principal acceptance receiver. -/
@@ -187,9 +173,8 @@ theorem scorer_margin (q J L i j : PTm n)
     let S := denominatorT q L H D
     (Γ ⊢[PRAAx] le (two*S) i) →
     let z := centeredVertex J S H i j
-    Γ ⊢[PRAAx] lower (sample q J L i S j (S*H) S z) (num 23) (num 16*D) := by
-  intro H D S hi z
-  exact threshold_paid _ D (original_precision q J L hq).andE₂ (scorer_uniform_lower q J L i j hq hL hi)
+    Γ ⊢[PRAAx] lower (sample q J L i S j (S*H) S z) (num 23) (num 16*D) := fun hi =>
+  threshold_paid _ _ (original_precision q J L hq).andE₂ (scorer_uniform_lower q J L i j hq hL hi)
 
 theorem report_margin (q N y i j : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hN : Γ ⊢[PRAAx] le (num 100) N) :

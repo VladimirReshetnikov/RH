@@ -1,6 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.RetainedVaryingEulerLogProduct
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.RetainedVaryingEulerCutoffClock
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawCharacterFractionalLogPrefixAgreement
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! Explicit primitive recursive cutoff and sample clocks for the
 cofinal comparison of all orders of the literal sampled Euler product. -/
@@ -17,10 +19,9 @@ open GeneratedExponentTables (count)
 open ChangedLevelPrimeFactor (sampleCost)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianExponentialReference (unit_monotone)
-open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
-open GaussianRationalFiniteSum (sum termsEqual)
+open GaussianRationalFiniteSum (sum)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open CharacterRootPhaseCutoffs (phasePrecisionFloor)
@@ -56,9 +57,8 @@ private theorem row_clock_pays (X k E p : PTm n) (hp : Γ ⊢[PRAAx] le (precisi
     Γ ⊢[PRAAx] le ((X*momentBudget X B p p k)*(two*E)) (one*(U*(U*U))) := by
   intro B U
   let C := rowCost X B k
-  have length : Γ ⊢[PRAAx] le (binaryLength ((two*E)*C)) p :=
-    le_trans (le_add_left _ _) hp
-  have cap := le_trans (binary_length_correct ((two*E)*C)).andE₁ (unit_monotone length)
+  have cap := le_trans (binary_length_correct ((two*E)*C)).andE₁
+    (unit_monotone (le_trans (le_add_left _ _) hp))
   have numerator : Γ ⊢[PRAAx] (X*momentBudget X B p p k)*(two*E) ≐ ((two*E)*C)*(U*U) := by
     dsimp only [momentBudget,rowBudget,C,rowCost,U]
     ipra_ring
@@ -88,34 +88,29 @@ theorem comparison_at_refined_clocks_at_gap (q o a b g u v den floor X k E p : P
   let hyper := sum hyperbolaOrderBody (succ k) z
   let log := sum RawCharacterFractionalLogWeight.body X w
   have hp : Γ ⊢[PRAAx] le (num 7) p := le_trans (le_add_right _ _) hP
-  have hc : Γ ⊢[PRAAx] le (num 552) c := le_add_left _ _
-  have phase : Γ ⊢[PRAAx] le (phasePrecisionFloor p) c :=
-    add_le_add_left p (le_of_eq_add (d := num 26) (by ipra_ring))
-  have src : Γ ⊢[PRAAx] source q o c p den := .andI hq (.andI ho (.andI hc (.andI hp hd)))
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ (unit_positive p)
-    (positive_product _ _ (unit_positive p) (unit_positive p))
-  have hT : Γ ⊢[PRAAx] le one T := positive_product _ _ Common.one_le_two hE
-  have hR : Γ ⊢[PRAAx] le one R := positive_product _ _ (Common.one_le_succ k)
-    (positive_product _ _ (unit_positive k) Common.one_le_two)
-  have hV : Γ ⊢[PRAAx] le one V := positive_product _ _ hT hR
+  have phase : Γ ⊢[PRAAx] le (phasePrecisionFloor p) c := by
+    dsimp only [c, phasePrecisionFloor]
+    ipra_le!
+  have src : Γ ⊢[PRAAx] source q o c p den := .andI hq (.andI ho (.andI (le_add_left _ _) (.andI hp hd)))
+  have hD : Γ ⊢[PRAAx] le one D := by ipra_pos
+  have hT : Γ ⊢[PRAAx] le one T := by ipra_pos with [hE]
+  have hV : Γ ⊢[PRAAx] le one V := by
+    dsimp only [V, rectangularClock, rectangularRadius]
+    ipra_pos with [hE]
   have first : Γ ⊢[PRAAx] distanceBounded rect hyper R V :=
     rectangular_orders_near_hyperbolas_at_gap q o c p K p a b g u v den X k V src hb hg hgap hV hX
   have second : Γ ⊢[PRAAx] distanceBounded hyper log (X*momentBudget X B p p k) D :=
     hyperbolas_near_log_head q o c p K p a b u v den X B k src hb phase
       (cutoff_clock_valid X floor p a b u v den) (binary_length_correct X).andE₁
-  have ratio : Γ ⊢[PRAAx] R*T ≐ one*V := by
-    dsimp only [V,rectangularClock,R,T]
-    ipra_ring
-  have p1 : Γ ⊢[PRAAx] distanceBounded rect hyper one T :=
-    distance_radius_mono _ _ _ _ _ _ hV hT (le_congr (.eqRefl _) ratio (le_refl _)) first
+  have p1 : Γ ⊢[PRAAx] distanceBounded rect hyper one T := by
+    refine distance_radius_mono _ _ _ _ _ _ hV hT ?_ first
+    dsimp only [V, rectangularClock, R, T]
+    ipra_le!
   have p2 : Γ ⊢[PRAAx] distanceBounded hyper log one T :=
     distance_radius_mono _ _ _ _ _ _ hD hT (row_clock_pays X k E p hP) second
-  have sum : Γ ⊢[PRAAx] distanceBounded rect log (one+one) T :=
-    distance_triangle_same _ _ _ _ _ _ hT p1 p2
-  have total : Γ ⊢[PRAAx] (one+one)*E ≐ one*T := by
-    dsimp only [T]
-    ipra_ring
-  exact distance_radius_mono _ _ _ _ _ _ hT hE (le_congr (.eqRefl _) total (le_refl _)) sum
+  refine distance_radius_mono _ _ _ _ _ _ hT hE ?_ (distance_triangle_same _ _ _ _ _ _ hT p1 p2)
+  dsimp only [T]
+  ipra_le!
 
 /-- The same bound holds at any independently refined phase and logarithm
 clock, so the finite comparison can be aligned with another observation. -/
@@ -130,9 +125,8 @@ theorem comparison_at_refined_clocks (q o a b u v den floor X k E p : PTm n)
     let w := RawCharacterFractionalLogWeight.data q o c K p p a b u v den (succ k)
     Γ ⊢[PRAAx] distanceBounded (sum rectangularOrderBody (succ k) z)
       (sum RawCharacterFractionalLogWeight.body X w) one E := by
-  have hgap : Γ ⊢[PRAAx] gap b a b :=
-    .andI (le_trans (le_succ_self b) ha) (le_congr (mul_comm b (succ b)) (.eqRefl _) (mul_le_mul_left b ha))
-  exact comparison_at_refined_clocks_at_gap q o a b b u v den floor X k E p hq ho hb hb hgap hd hE hX hP
+  exact comparison_at_refined_clocks_at_gap q o a b b u v den floor X k E p hq ho hb hb
+    (.andI (by ipra_le! with [ha]) (by ipra_le! with [mul_le_mul_left b ha])) hd hE hX hP
 
 /-- At each later cutoff use the explicit common phase and log clock
 computed for the requested precision. -/
@@ -169,20 +163,18 @@ theorem comparison_against_dirichlet_moment (s q o a b u v den floor X k : PTm n
     Γ ⊢[PRAAx] distanceBounded (sum rectangularOrderBody (succ k) z)
       (ap2 RawCharacterFractionalLogName.nameF s w) two (unit s) := by
   intro p c K z w
+  dsimp only [RawCharacterFractionalLogName.source] at hs
+  ipra_rcases hs as ⟨hq, ho, hb, ha, hd⟩
   let g := observationClock s (succ k) b
   have hP : Γ ⊢[PRAAx] le (precision X k (unit s)) p := le_add_left _ _
   have hg : Γ ⊢[PRAAx] le (phasePrecisionFloor g) p := le_add_right _ _
   have p0 : Γ ⊢[PRAAx] le g p := le_trans (le_add_right _ _) hg
-  have c0 : Γ ⊢[PRAAx] le (characterClock g) c :=
-    le_congr (.eqRefl _) (add_comm _ _) (add_le_add_left (num 552) hg)
+  have c0 : Γ ⊢[PRAAx] le (characterClock g) c := le_congr (.eqRefl _) (add_comm _ _) (add_le_add_left (num 552) hg)
   have K0 : Γ ⊢[PRAAx] le g K :=
     le_trans p0 (le_trans (le_add_left _ _) (clock_accepts_floor X (floor+p) p a b u v den))
-  have hp : Γ ⊢[PRAAx] le (num 7) p := le_trans (le_add_right _ _) hP
   have src : Γ ⊢[PRAAx] source q o c p den :=
-    .andI hs.andE₁ (.andI hs.andE₂.andE₁ (.andI (le_add_left _ _) (.andI hp hs.andE₂.andE₂.andE₂.andE₂)))
-  have finite := comparison_at_refined_clocks q o a b u v den (floor+p) X k (unit s) p
-    hs.andE₁ hs.andE₂.andE₁ hs.andE₂.andE₂.andE₁ hs.andE₂.andE₂.andE₂.andE₁
-    hs.andE₂.andE₂.andE₂.andE₂ (unit_positive s) hX hP
+    .andI hq (.andI ho (.andI (le_add_left _ _) (.andI (le_trans (le_add_right _ _) hP) hd)))
+  have finite := comparison_at_refined_clocks q o a b u v den (floor+p) X k (unit s) p hq ho hb ha hd (unit_positive s) hX hP
   have name := RawCharacterFractionalLogPrefixAgreement.prefix_against_name s X q o c K p p a b u v den
     (succ k) hs src hName c0 K0 p0 p0
   exact distance_congr (.eqRefl _) (RawCharacterFractionalLogName.sample_at s q o a b u v den (succ k)).eqSymm
@@ -196,22 +188,18 @@ theorem dirichlet_factor_as_log_prefix (q o c l K p a b u v den X r t : PTm n)
     let y := RawCharacterFractionalLogWeight.data q o c K p l a b u v den t
     Γ ⊢[PRAAx] sum (shiftBody dirichletOrderBody) X x ≐ sum RawCharacterFractionalLogWeight.body X y := by
   intro x y
-  have same : Γ ⊢[PRAAx] termsEqual (shiftBody dirichletOrderBody) RawCharacterFractionalLogWeight.body X x y := by
-    refine .allI (.impI ?_)
-    simp only [x,y,Syn.shift,subst_orderData,subst_data,RawCharacterFractionalLogWeight.subst_data]
-    rw [inst2_shiftBody]
-    let sh (w : PTm n) := Syn.shift w
-    let i : PTm (n+1) := var 0
-    let Δ := lt i (sh X) :: Γ.map Fm.shift
-    let d := data (sh q) (sh o) (sh c) (sh l) (sh K) (sh p) (sh a) (sh b) (sh u) (sh v) (sh den)
-    have left := (weighted_body_at (Γ := Δ) false dirichletBody (sh l) (sh r) (sh t) d (succ i)).eqTrans
-      (qmul_congr (.eqRefl _) (dirichlet_body_at (sh q) (sh o) (sh c) (sh l) (sh K) (sh p)
-        (sh a) (sh b) (sh u) (sh v) (sh den) (succ i)))
-    have hq' : Δ ⊢[PRAAx] le one (sh q) := (Order.shift_one_le hq).wk
-    have right := RawCharacterFractionalLogWeight.body_at (Γ := Δ) (sh q) (sh o) (sh c) (sh K) (sh p)
-      (sh l) (sh a) (sh b) (sh u) (sh v) (sh den) (sh t) i hq'
-    exact left.eqTrans right.eqSymm
-  exact GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ same
+  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
+  simp only [x,y,Syn.shift,subst_orderData,subst_data,RawCharacterFractionalLogWeight.subst_data]
+  rw [inst2_shiftBody]
+  let sh (w : PTm n) := Syn.shift w
+  let i : PTm (n+1) := var 0
+  let Δ := lt i (sh X) :: Γ.map Fm.shift
+  let d := data (sh q) (sh o) (sh c) (sh l) (sh K) (sh p) (sh a) (sh b) (sh u) (sh v) (sh den)
+  have left := (weighted_body_at (Γ := Δ) false dirichletBody (sh l) (sh r) (sh t) d (succ i)).eqTrans
+    (qmul_congr (.eqRefl _) (dirichlet_body_at (sh q) (sh o) (sh c) (sh l) (sh K) (sh p)
+      (sh a) (sh b) (sh u) (sh v) (sh den) (succ i)))
+  exact left.eqTrans (RawCharacterFractionalLogWeight.body_at (Γ := Δ) (sh q) (sh o) (sh c) (sh K) (sh p)
+    (sh l) (sh a) (sh b) (sh u) (sh v) (sh den) (sh t) i (Order.shift_one_le hq).wk).eqSymm
 
 /-- Each original rectangular Dirichlet factor compares to the Cauchy
 name at its own complementary log order. -/
@@ -248,11 +236,9 @@ theorem dirichlet_factor_against_name (s q o c l K p a b u v den X r t : PTm n)
     let w := RawCharacterFractionalLogName.data q o a b u v den t
     Γ ⊢[PRAAx] distanceBounded (sum (shiftBody dirichletOrderBody) X x)
       (ap2 RawCharacterFractionalLogName.nameF s w) one (unit s) := by
-  have hb := hs.andE₂.andE₂.andE₁
-  have ha := hs.andE₂.andE₂.andE₂.andE₁
-  have hgap : Γ ⊢[PRAAx] gap b a b :=
-    .andI (le_trans (le_succ_self b) ha) (le_congr (mul_comm b (succ b)) (.eqRefl _) (mul_le_mul_left b ha))
+  dsimp only [RawCharacterFractionalLogName.source] at hs
+  ipra_rcases hs as ⟨_, _, hb, ha, _⟩
   exact dirichlet_factor_against_name_at_gap s q o c l K p a b b u v den X r t hs hs'
-    hb (le_refl _) hgap hX hC hK hP hL
+    hb (le_refl _) (.andI (by ipra_le! with [ha]) (by ipra_le! with [mul_le_mul_left b ha])) hX hC hK hP hL
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedVaryingEulerLogPrecision

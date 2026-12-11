@@ -1,5 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.RetainedReportVertexAgreement
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawCharacterStridedName
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-!
 # Agreement through the full report rectangle
@@ -21,7 +23,6 @@ open GaussianRationalMetric (bounded distanceBounded qsub_canonical)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_two_errors distance_triangle_same)
 open GaussianNameEquivalence (crossEquivalent cross_at cross_data_congr)
 open GaussianNamedDiagonalRate (diagonalRate cross_of_diagonal_rate)
-open QuarticTaylorBudgets (termCountFor)
 open RetainedTaylorDegreeBudget (innerNumerator)
 open RetainedLocalEvaluatorAgreement (centeredQuery taylorData subst_taylorData)
 open RetainedLocalComparisonSchedule (scale degreeStage scale_lower outerShell outerPrecision outer_bounds)
@@ -30,8 +31,8 @@ open RetainedExponentialFoldComparison (prefixComparisonCost)
 open RetainedTaylorCommonSampling (rootClock errorCost)
 open RetainedTaylorOuterSuffix (suffixCost)
 open RawCharacterPrunedSampling
-  (shortCutoff shortPrefix inputPrecision stridedComparisonCost subst_stridedComparisonCost strided_name_against_prefix)
-open CharacterRootPhaseCutoffs (phasePrecisionFloor productBudget)
+  (shortCutoff shortPrefix inputPrecision stridedComparisonCost strided_name_against_prefix)
+open CharacterRootPhaseCutoffs (productBudget)
 open GeneratedExponentTables (count)
 open QuadraticRightBoxGrid (centeredVertex)
 open RetainedWideVertexAgreement (query_eq_vertex vertex_ordinate_bound)
@@ -72,32 +73,33 @@ theorem same_precision (q ordinal J a b tpos tneg den R s : PTm n)
   let K := prefixWeightClock q J b s R
   let c := rootClock q J k
   let p := inputPrecision s W
-  have hRaw := h.andE₁
-  have lo := scale_lower (Γ := Γ) q J s R
-  have hDegree : Γ ⊢[PRAAx] le (termCountFor q J k) (unit (num 21*u)) :=
-    RetainedLocalTermCountBound.term_count_upper q J u lo.andE₁ lo.andE₂.andE₁ lo.andE₂.andE₂.andE₁
-  have clocks := outer_bounds q J s R hRaw.andE₁ hDegree
-  have hsr : Γ ⊢[PRAAx] le s r :=
-    le_trans lo.andE₂.andE₂.andE₂.andE₁ (by dsimp only [r]; ipra_le 511*sl (zero_le u))
-  have eShell : Γ ⊢[PRAAx] num 16*r ≐ t := by dsimp only [r,t,outerShell,u]; ipra_ring
+  dsimp only [source] at h
+  ipra_rcases h as ⟨hRaw, hDisk⟩
+  dsimp only [RawCharacterStridedName.source] at hRaw
+  ipra_rcases hRaw as ⟨hq, ho, hb, _, hden, _⟩
+  ipra_rcases scale_lower (Γ := Γ) q J s R as ⟨l1, l2, l3, l4, _⟩
+  have clocks := outer_bounds q J s R hq (RetainedLocalTermCountBound.term_count_upper q J u l1 l2 l3)
+  have hsr : Γ ⊢[PRAAx] le s r := by
+    dsimp only [r]
+    ipra_le! with [l4]
+  have eShell : Γ ⊢[PRAAx] num 16*r ≐ t := by
+    dsimp only [r, t, outerShell, u]
+    ipra_ring
   have eH : Γ ⊢[PRAAx] W ≐ H :=
     congrMul (.eqRefl _) (congrAp2 powF (congrMul (.eqRefl _) eShell) (.eqRefl _))
   have eP : Γ ⊢[PRAAx] p ≐ P := by
     refine congrAdd (.eqRefl _) ?_
     ipra_congr (GaussianRootSchedule.binaryLength (var 0) : PTm 1) with [eH]
-  have ePhase : Γ ⊢[PRAAx] phasePrecisionFloor p ≐ phasePrecisionFloor P := congrAdd eP (.eqRefl _)
-  have hK : Γ ⊢[PRAAx] le P K := le_add_right _ _
   have raw := strided_name_against_prefix s r q ordinal c K P a b tpos tneg den R (num 16)
     hRaw hsr (le_congr (.eqRefl _) eH.eqSymm clocks.start)
-    (le_congr ePhase.eqSymm (.eqRefl _) clocks.root)
-    (le_congr eP.eqSymm (.eqRefl _) hK) (le_congr eP.eqSymm (.eqRefl _) (le_refl P))
+    (le_congr (congrAdd eP (.eqRefl _)).eqSymm (.eqRefl _) clocks.root)
+    (le_congr eP.eqSymm (.eqRefl _) (le_add_right P _)) (le_congr eP.eqSymm (.eqRefl _) (le_refl P))
   have ePrefix : Γ ⊢[PRAAx] shortPrefix W q ordinal c K P a b tpos tneg den ≐
       shortPrefix H q ordinal c K P a b tpos tneg den := by
     unfold shortPrefix CorrectedCharacterScheduledTail.rawFiniteValue
     exact GaussianRationalFiniteSum.sum_index_congr CorrectedCharacterWeightedTail.body eH (.eqRefl _)
-  exact same_precision_of_raw_prefix q ordinal J a b tpos tneg den R s _ _
-    hRaw.andE₁ hRaw.andE₂.andE₁ hRaw.andE₂.andE₂.andE₁ hRaw.andE₂.andE₂.andE₂.andE₂.andE₁
-    h.andE₂ clocks (distance_congr (.eqRefl _) ePrefix (.eqRefl _) (.eqRefl _) raw)
+  exact same_precision_of_raw_prefix q ordinal J a b tpos tneg den R s _ _ hq ho hb hden hDisk clocks
+    (distance_congr (.eqRefl _) ePrefix (.eqRefl _) (.eqRefl _) raw)
 
 /-- The literal Taylor query is admissible under the combined report guard. -/
 theorem taylor_source (q ordinal J a b tpos tneg den R : PTm n)
@@ -115,16 +117,15 @@ theorem cross_agreement (q ordinal J a b tpos tneg den R : PTm n)
   let g := RawCharacterStridedName.nameF
   let x := taylorData q ordinal J a b tpos tneg den
   let y := rawData q ordinal a b tpos tneg den R
-  have hTaylor := taylor_source q ordinal J a b tpos tneg den R h
-  have cf := RetainedTaylorEvaluationName.name_pointCN q ordinal J z hTaylor
-  have cg := RawCharacterStridedName.name_pointCN q ordinal a b tpos tneg den R (num 16) h.andE₁
   have diagonal : Γ ⊢[PRAAx] diagonalRate f g x y (comparisonCost q J R) := by
     ipra_enter with [hs := h] using [subst_source]
     let sh (v : PTm n) := Syn.shift v
     simpa only [diagonalRate,f,g,x,y,sh,Syn.shift,subst_taylorData,subst_rawData,subst_comparisonCost] using
       distance_symmetric _ _ _ _ (unit_positive (var 0))
         (same_precision (sh q) (sh ordinal) (sh J) (sh a) (sh b) (sh tpos) (sh tneg) (sh den) (sh R) (var 0) hs)
-  exact cross_of_diagonal_rate f g x y (comparisonCost q J R) cf cg diagonal
+  exact cross_of_diagonal_rate f g x y (comparisonCost q J R)
+    (RetainedTaylorEvaluationName.name_pointCN q ordinal J z (taylor_source q ordinal J a b tpos tneg den R h))
+    (RawCharacterStridedName.name_pointCN q ordinal a b tpos tneg den R (num 16) h.andE₁) diagonal
 
 /-- The finite Taylor observation and a later raw observation spend one
 Taylor error and two errors from the common name comparison. -/
@@ -139,16 +140,13 @@ theorem scheduled_against_raw (r s q ordinal J k z y : PTm n)
   let g := RawCharacterStridedName.nameF
   let x := RetainedTaylorEvaluationName.data q ordinal J z
   let U := ap2 f r x
-  let V := ap2 g s y
   have hU := unit_positive (Γ := Γ) r
-  have rawClose : Γ ⊢[PRAAx] distanceBounded U V two (unit r) :=
-    distance_two_errors U V _ _ _ hU (unit_positive s) hU
-      (le_refl _) (GaussianExponentialReference.unit_monotone hrs) (cross_at f g x y r s agreement)
-  have stored := distance_congr (.eqRefl _)
-    (RetainedTaylorEvaluationName.sample_at r q ordinal J z).eqSymm (.eqRefl _) (.eqRefl _)
-    (RetainedTaylorEvaluationName.later_observation r k q ordinal J z hTaylor hk)
   exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-    (distance_triangle_same _ U V _ _ _ hU stored rawClose)
+    (distance_triangle_same _ U _ _ _ _ hU
+      (distance_congr (.eqRefl _) (RetainedTaylorEvaluationName.sample_at r q ordinal J z).eqSymm (.eqRefl _) (.eqRefl _)
+        (RetainedTaylorEvaluationName.later_observation r k q ordinal J z hTaylor hk))
+      (distance_two_errors U (ap2 g s y) _ _ _ hU (unit_positive s) hU
+        (le_refl _) (GaussianExponentialReference.unit_monotone hrs) (cross_at f g x y r s agreement)))
 
 /-- Every original report vertex from real part 1/32 to 4 uses the same
 value in the Taylor evaluator and the retimed literal raw name. -/
@@ -159,20 +157,15 @@ theorem cross_agreement_at_vertex (q ordinal J S H i j : PTm n)
     (hH : Γ ⊢[PRAAx] le H (J+num 8)) :
     Γ ⊢[PRAAx] crossEquivalent RetainedTaylorEvaluationName.nameF RawCharacterStridedName.nameF
       (RetainedTaylorEvaluationName.data q ordinal J (centeredVertex J S H i j)) (rawData q ordinal i S j (S*H) S H) := by
-  let z := centeredQuery J i S j (S*H) S
   have e := query_eq_vertex J S H i j hS
-  have ordinate : Γ ⊢[PRAAx] le j (two*(H*S)) :=
-    le_congr (.eqRefl _) (congrMul (.eqRefl _) (mul_comm _ _)) hj
-  have hDisk := centered_vertex_inner_disk J S H i j hS hl hr ordinate hH
-  have hz : Γ ⊢[PRAAx] bounded z (innerNumerator J) (num 128) :=
-    GaussianRationalReciprocal.bound_congr e.eqSymm (.eqRefl _) (.eqRefl _)
-      (equivalent_inner_radius J _ hDisk)
-  have hLeft : Γ ⊢[PRAAx] le S ((two*num 16)*i) := le_congr (.eqRefl _) (by ipra_ring) hl
+  have hz : Γ ⊢[PRAAx] bounded (centeredQuery J i S j (S*H) S) (innerNumerator J) (num 128) :=
+    GaussianRationalReciprocal.bound_congr e.eqSymm (.eqRefl _) (.eqRefl _) (equivalent_inner_radius J _
+      (centered_vertex_inner_disk J S H i j hS hl hr (by ipra_le! with [hj]) hH))
   have hRaw : Γ ⊢[PRAAx] RawCharacterStridedName.source q ordinal i S j (S*H) S H (num 16) :=
-    .andI hq (.andI ho (.andI hS (.andI hLeft (.andI hS
-      (.andI (vertex_ordinate_bound S H j hS hj) (Common.one_le_succ (num 15)))))))
-  have target := cross_agreement q ordinal J i S j (S*H) S H (.andI hRaw hz)
-  exact cross_data_congr _ _ _ _ _ _ (congrPairT (.eqRefl _) (congrPairT (.eqRefl _) e)) (.eqRefl _) target
+    .andI hq (.andI ho (.andI hS (.andI (by ipra_le! with [hl]) (.andI hS
+      (.andI (vertex_ordinate_bound S H j hS hj) (by ipra_pos))))))
+  exact cross_data_congr _ _ _ _ _ _ (congrPairT (.eqRefl _) (congrPairT (.eqRefl _) e)) (.eqRefl _)
+    (cross_agreement q ordinal J i S j (S*H) S H (.andI hRaw hz))
 
 theorem vertex_agreement_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 7
     ((le one (var 0) ⋏ lt (var 1) (count (var 0)) ⋏ le one (var 3) ⋏
@@ -184,9 +177,7 @@ theorem vertex_agreement_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 7
         (rawData (var 0) (var 1) (var 5) (var 3) (var 6) (var 3*var 4) (var 3) (var 4))) := by
   apply closeUniv 7
   refine .impI ?_
-  exact cross_agreement_at_vertex (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6)
-    Prf.hyp0.andE₁ Prf.hyp0.andE₂.andE₁ Prf.hyp0.andE₂.andE₂.andE₁
-    Prf.hyp0.andE₂.andE₂.andE₂.andE₁ Prf.hyp0.andE₂.andE₂.andE₂.andE₂.andE₁
-    Prf.hyp0.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁ Prf.hyp0.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂
+  ipra_rcases (Prf.hyp0 : _ ⊢[PRAAx] _) as ⟨h0, h1, h2, h3, h4, h5, h6⟩
+  exact cross_agreement_at_vertex (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) h0 h1 h2 h3 h4 h5 h6
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedFullReportEvaluatorAgreement

@@ -1,5 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.RetainedVaryingEulerCutoff
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.GaussianDyadicRowTail
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! Dyadic decay of the literal varying Euler and Dirichlet rows for
 the rectangular product comparison. -/
@@ -12,7 +14,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedVaryingEulerDyadicRow
 open_ipra
 open LeanProofs.IPRA (shiftBody inst2_shiftBody)
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianCoefficientNameBounds (unit unit_positive subst_unit bounded_radius_mono_den bounded_radius_mono_same)
@@ -46,13 +47,11 @@ private theorem bit_length_bound (N S : PTm n) (hN : Γ ⊢[PRAAx] le one N)
     exact .andI (le_trans lower.wk (le_congr U.eqSymm (.eqRefl _) hN.wk))
       (le_congr Prf.hyp0.eqSymm (.eqRefl _) (zero_le _))
   · let Δ := (B ≐ succ (pred B)) :: Γ
-    have exactB : Δ ⊢[PRAAx] B ≐ succ (pred B) := Prf.hyp0
-    have prev : Δ ⊢[PRAAx] lt (pred B) B := le_congr (.eqRefl _) exactB.eqSymm (le_refl _)
+    have prev : Δ ⊢[PRAAx] lt (pred B) B := le_congr (.eqRefl _) (Prf.hyp0 : Δ ⊢[PRAAx] _).eqSymm (le_refl _)
     have hPrev : Δ ⊢[PRAAx] le (unit (pred B)) N :=
       .orE (le_total (unit (pred B)) N) Prf.hyp0
         (.botE _ (.impE (binary_length_minimal N (pred B) prev.wk) Prf.hyp0))
-    exact .andI (le_trans lower.wk hPrev)
-      (le_congr exactB.eqSymm (.eqRefl _) upper.wk)
+    exact .andI (le_trans lower.wk hPrev) (by ipra_le! with [(Prf.hyp0 : Δ ⊢[PRAAx] _), upper.wk])
 
 private theorem row_point (logarithmic : Bool) (q o c l K p a b u v den N r : PTm n)
     (hs : Γ ⊢[PRAAx] source q o c p den) (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢[PRAAx] lt b a)
@@ -62,46 +61,41 @@ private theorem row_point (logarithmic : Bool) (q o c l K p a b u v den N r : PT
   let S := stride one b
   let C := S*num 17
   let B := binaryLength N
-  have hS : Γ ⊢[PRAAx] le one S := positive_product _ _ Common.one_le_two hb
+  have hS : Γ ⊢[PRAAx] le one S := by ipra_pos with [hb]
   have hP : Γ ⊢[PRAAx] le one N := le_trans (unit_positive _) hN
-  have hU : Γ ⊢[PRAAx] le one (N*unit r) := positive_product _ _ hP (unit_positive r)
-  have h16 : Γ ⊢[PRAAx] le one (num 16) := Common.one_le_succ (num 15)
+  have hU : Γ ⊢[PRAAx] le one (N*unit r) := by ipra_pos with [hP]
   cases logarithmic with
   | false =>
-    have hbS : Γ ⊢[PRAAx] le b S :=
-      le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right b Common.one_le_two)
-    have n0 := le_trans (unit_monotone (mul_le_mul_left r hbS)) hN
+    dsimp only [source] at hs
+    ipra_rcases hs as ⟨hq, ho, hc, hp, hd⟩
+    have n0 := le_trans (unit_monotone (mul_le_mul_left r (by ipra_le! using [S, stride] : Γ ⊢[PRAAx] le b S))) hN
     have raw := RawCharacterRightStripTail.fraction_factor_bound q o c K p N a b u v den r
-      (Common.pos_of_one_le hs.andE₁) hs.andE₂.andE₁ hs.andE₂.andE₂.andE₁ hs.andE₂.andE₂.andE₂.andE₁
-      hb ha n0 hs.andE₂.andE₂.andE₂.andE₂
-    have radius := bounded_radius_mono_den hU
-      (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (N*unit r) h16)) raw
+      (Common.pos_of_one_le hq) ho hc hp hb ha n0 hd
+    have radius := bounded_radius_mono_den hU (by ipra_le! with [zero_le (N*unit r)]) raw
     exact bound_congr (dirichlet_body_at q o c l K p a b u v den N).eqSymm (.eqRefl _) (.eqRefl _)
-      (bounded_radius_mono_same hU (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (num 17) hS)) radius)
+      (bounded_radius_mono_same hU (by ipra_le! with [mul_le_mul_right (num 17) hS]) radius)
   | true =>
     have pay {Δ : List (Fm PTm n)} (src : Δ ⊢[PRAAx] source q o c p den)
         (bPos : Δ ⊢[PRAAx] le one b) (aPos : Δ ⊢[PRAAx] lt b a)
         (r' : PTm n) (order : Δ ⊢[PRAAx] le r r')
         (height : Δ ⊢[PRAAx] le (cutoff S r') N) (width : Δ ⊢[PRAAx] le B (S*succ r')) :
         Δ ⊢[PRAAx] bounded (inst2 eulerBody N (data q o c l K p a b u v den)) C (N*unit r) := by
-      have lb := log_weight_bound (Γ := Δ) l N B (binary_length_correct N).andE₁
-      have cap := bound_congr (.eqRefl _) (pw_one B).eqSymm (.eqRefl _) lb
+      dsimp only [source] at src
+      ipra_rcases src as ⟨hq, ho, hc, hp, hd⟩
+      have cap := bound_congr (.eqRefl _) (pw_one B).eqSymm (.eqRefl _)
+        (log_weight_bound (Γ := Δ) l N B (binary_length_correct N).andE₁)
       have near := weighted_factor_bound (RetainedEulerWeightedProduct.logWeight l N) q o c K p N a b u v den
-        B one r' src.andE₁ src.andE₂.andE₁ src.andE₂.andE₂.andE₁ src.andE₂.andE₂.andE₂.andE₁
-        bPos aPos src.andE₂.andE₂.andE₂.andE₂ height width cap
-      have smaller : Δ ⊢[PRAAx] le (N*unit r) (num 16*(N*unit r')) :=
-        le_trans (mul_le_mul_left N (unit_monotone order))
-          (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (N*unit r') (Common.one_le_succ (num 15))))
-      have read := euler_body_at (Γ := Δ) q o c l K p a b u v den N
-      exact bound_congr read.eqSymm (congrMul (pw_one S) (.eqRefl _)) (.eqRefl _)
-        (bounded_radius_mono_den (positive_product _ _ (le_trans (unit_positive _) height) (unit_positive r))
-          smaller near)
+        B one r' hq ho hc hp bPos aPos hd height width cap
+      have smaller : Δ ⊢[PRAAx] le (N*unit r) (num 16*(N*unit r')) := by
+        ipra_le! with [mul_le_mul_left N (unit_monotone order), zero_le (N*unit r')]
+      exact bound_congr (euler_body_at (Γ := Δ) q o c l K p a b u v den N).eqSymm
+        (congrMul (pw_one S) (.eqRefl _)) (.eqRefl _)
+        (bounded_radius_mono_den (by ipra_pos with [le_trans (unit_positive _) height]) smaller near)
     let j := quo (pred B) S
-    have cover := bit_length_bound N S hP hS
+    ipra_rcases bit_length_bound N S hP hS as ⟨c1, c2⟩
     refine .orE (le_total j r) ?_ ?_
-    · exact pay hs.wk hb.wk ha.wk r (le_refl _) hN.wk
-        (le_trans cover.andE₂.wk (mul_le_mul_left S (Order.succ_le_succ Prf.hyp0)))
-    · exact pay hs.wk hb.wk ha.wk j Prf.hyp0 cover.andE₁.wk cover.andE₂.wk
+    · exact pay hs.wk hb.wk ha.wk r (le_refl _) hN.wk (le_trans c2.wk (mul_le_mul_left S (Order.succ_le_succ Prf.hyp0)))
+    · exact pay hs.wk hb.wk ha.wk j Prf.hyp0 c1.wk c2.wk
 
 /-- The two original finite rows obey the same lower-cutoff profile,
 even with the logarithm in the literal prime-power row. -/

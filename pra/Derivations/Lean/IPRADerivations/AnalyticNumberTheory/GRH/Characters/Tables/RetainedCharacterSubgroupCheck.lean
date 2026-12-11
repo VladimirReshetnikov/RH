@@ -1,5 +1,6 @@
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RetainedCharacterSubgroupScan
+import IPRADerivations.Core.LogicTactics
 
 /-! The fixed-width table's subgroup laws become a quantifier-free
 test through bounded reflection. -/
@@ -91,11 +92,10 @@ private theorem checking (q T : PTm n) :
 
 private theorem units_at (q T a : PTm n) (h : Γ ⊢[PRAAx] formula (units q T))
     (har : Γ ⊢[PRAAx] lt a q) (ha : Γ ⊢[PRAAx] member tableBody T a) :
-    Γ ⊢[PRAAx] gcd a q ≐ one := by
-  have next : Γ ⊢[PRAAx] lt a q ⟶ (member tableBody T a ⟶ (gcd a q ≐ one)) := by
-    ipra_simpa_inst [units,formula,memberTest,member,Fm.subst_imp,Fm.subst_eq,subst_inst2,
-      subst_lt,subst_gcd',ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using h.allE a
-  exact .impE (.impE next har) ha
+    Γ ⊢[PRAAx] gcd a q ≐ one :=
+  .impE (.impE (by
+    ipra_simpa_inst [units, formula, memberTest, member, Fm.subst_imp, Fm.subst_eq, subst_inst2,
+      subst_lt, subst_gcd', ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using h.allE a) har) ha
 
 private theorem products_at (q T a b : PTm n) (h : Γ ⊢[PRAAx] formula (products q T))
     (har : Γ ⊢[PRAAx] lt a q) (hbr : Γ ⊢[PRAAx] lt b q)
@@ -133,31 +133,28 @@ private theorem quotient_closed (q T : PTm n) (w : Γ ⊢[PRAAx] length T ≐ q)
 theorem subgroup_of_check (q T : PTm n) (h : Γ ⊢[PRAAx] check q T ≐ one) :
     Γ ⊢[PRAAx] (length T ≐ q) ⋏ subgroup tableBody q T := by
   have valid := (checking q T).iffMp h
-  have w : Γ ⊢[PRAAx] length T ≐ q := valid.andE₁
-  have hs : Γ ⊢[PRAAx] unitSupported tableBody q T := by
-    unfold unitSupported
-    ipra_enter [ha] with [w, hu := valid.andE₂.andE₂.andE₁]
-      using [← LeanProofs.IPRA.Foundations.BoundedSyntax.formula_subst, subst_units]
-    have range := lt_congr (.eqRefl (var 0)) w (table_member_range _ (var 0) ha)
-    exact .andI range (units_at _ _ (var 0) hu range ha)
-  exact .andI w (.andI valid.andE₂.andE₁ (.andI hs (.andI
-    (product_closed q T w valid.andE₂.andE₂.andE₂.andE₁)
-    (quotient_closed q T w valid.andE₂.andE₂.andE₂.andE₂))))
+  dsimp only [specification, formula] at valid
+  ipra_rcases valid as ⟨w, h1, hu, hp, hq'⟩
+  refine .andI w (.andI h1 (.andI ?_ (.andI (product_closed q T w hp) (quotient_closed q T w hq'))))
+  unfold unitSupported
+  ipra_enter [ha] with [w, hu]
+    using [← LeanProofs.IPRA.Foundations.BoundedSyntax.formula_subst, subst_units]
+  have range := lt_congr (.eqRefl (var 0)) w (table_member_range _ (var 0) ha)
+  exact .andI range (units_at _ _ (var 0) hu range ha)
 
 theorem check_of_subgroup (q T : PTm n) (w : Γ ⊢[PRAAx] length T ≐ q)
     (h : Γ ⊢[PRAAx] subgroup tableBody q T) : Γ ⊢[PRAAx] check q T ≐ one := by
-  have hs : Γ ⊢[PRAAx] formula (units q T) := by
-    unfold units formula memberTest
+  refine (checking q T).iffMpr (.andI w (.andI h.andE₁ ?_))
+  dsimp only [formula]
+  ipra_split!
+  · unfold units formula memberTest
     ipra_enter [_har, ha] with [h]
     exact (unit_supported_at tableBody _ _ (var 0) h.andE₂.andE₁ ha).andE₂
-  have hp : Γ ⊢[PRAAx] formula (products q T) := by
-    unfold products productWith formula memberTest
+  · unfold products productWith formula memberTest
     ipra_enter [_har, _hbr, H] with [h]
     exact product_at tableBody _ _ _ _ h.andE₂.andE₂.andE₁ H.andE₁ H.andE₂
-  have hc : Γ ⊢[PRAAx] formula (quotients q T) := by
-    unfold quotients quotientWith formula memberTest
+  · unfold quotients quotientWith formula memberTest
     ipra_enter [_har, hbr, H] with [h]
     exact quotient_at tableBody _ _ _ _ h.andE₂.andE₂.andE₂ hbr H.andE₁ H.andE₂
-  exact (checking q T).iffMpr (.andI w (.andI h.andE₁ (.andI hs (.andI hp hc))))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedCharacterSubgroupCheck

@@ -1,4 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Euler.ChangedLevelPrimePrefix
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-!
 # Common cutoff for the original and induced raw character
@@ -28,7 +30,6 @@ open ComplexQuarticDyadicTail (dyadic)
 open CorrectedCharacterScheduledTail (tableData literal_raw_window_geometric_at_clock)
 open CorrectedCharacterWeightedTail (body)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianRationalHorner (positive_product)
 open GaussianRationalDistanceOrder
   (distance_congr distance_radius_mono_den distance_symmetric distance_triangle_same)
 open GaussianRationalMetric (distanceBounded qsub)
@@ -108,6 +109,8 @@ theorem source_prefix_extension (t q d ordinal c K p a b tpos tneg den R stride 
       (shortPrefix (alignedCutoff q d t stride) q ordinal c K p a b tpos tneg den)
       (shortPrefix (shortCutoff q (stride*t)) q ordinal c K p a b tpos tneg den)
       (extensionCost q d R) (unit t) := by
+  dsimp only [RawCharacterStridedName.source] at h
+  ipra_rcases h as ⟨h1, h2, h3, h4, h5, h6, _⟩
   let D := two*stride
   let J := dyadic (stride*t)
   let U := (D+one)*t
@@ -115,24 +118,18 @@ theorem source_prefix_extension (t q d ordinal c K p a b tpos tneg den R stride 
   let S := q*pred d
   have base : Γ ⊢[PRAAx] unit (D*t) ≐ J :=
     congrAp2 powF (by dsimp only [D]; ipra_ring) (.eqRefl two)
-  have jL : Γ ⊢[PRAAx] le J (q*J) :=
-    le_congr (one_mul J) (.eqRefl _) (mul_le_mul_right J h.andE₁)
-  have enough : Γ ⊢[PRAAx] le (unit (D*t)) (q*J) :=
-    le_congr base.eqSymm (.eqRefl _) jL
-  have lenEq : Γ ⊢[PRAAx] q*W ≐ S*J := by dsimp only [W,S]; ipra_ring
-  have len : Γ ⊢[PRAAx] le (q*W) (S*unit (D*t)) :=
-    le_congr (.eqRefl _) (lenEq.eqTrans (congrMul (.eqRefl S) base.eqSymm)) (le_refl (q*W))
+  have enough : Γ ⊢[PRAAx] le (unit (D*t)) (q*J) := by ipra_le! with [base, mul_le_mul_right J h1]
+  have len : Γ ⊢[PRAAx] le (q*W) (S*unit (D*t)) := by
+    ipra_le! with [congrMul (.eqRefl (q*pred d)) base] using [W, S]
   have split : Γ ⊢[PRAAx] d ≐ pred d+one :=
     (Common.pos_of_one_le hd).eqTrans (succ_eq_add_one (pred d))
   have aligned : Γ ⊢[PRAAx] q*J+q*W ≐ (pred d+one)*(q*J) := by dsimp only [W]; ipra_ring
   have cutoff : Γ ⊢[PRAAx] q*J+q*W ≐ alignedCutoff q d t stride :=
     aligned.eqTrans (congrMul split.eqSymm (.eqRefl (q*J)))
-  have tail := literal_raw_window_geometric_at_clock J W q ordinal c U K p a b tpos tneg den R D t S
-    h.andE₁ h.andE₂.andE₁ h.andE₂.andE₂.andE₁ h.andE₂.andE₂.andE₂.andE₁
-    h.andE₂.andE₂.andE₂.andE₂.andE₁ h.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
-    hStart enough len hPhase (le_refl U) hRoot
   exact distance_congr (short_prefix_congr q ordinal c K p a b tpos tneg den cutoff)
-    (.eqRefl _) (.eqRefl _) (.eqRefl _) tail
+    (.eqRefl _) (.eqRefl _) (.eqRefl _)
+    (literal_raw_window_geometric_at_clock J W q ordinal c U K p a b tpos tneg den R D t S
+      h1 h2 h3 h4 h5 h6 hStart enough len hPhase (le_refl U) hRoot)
 
 /-- One pair of shared row clocks suffices for the original strided
 name, its ordinary prefix of length (L), and its extended prefix of
@@ -160,20 +157,18 @@ theorem source_name_against_aligned_prefix (s t q d ordinal c K p a b tpos tneg 
   have increase := cutoffs_ordered (Γ := Γ) q d t stride hd
   have read : Γ ⊢[PRAAx] le (inputPrecision s L) (inputPrecision s N) :=
     add_le_add_left s (binary_length_mono increase)
-  have clock : Γ ⊢[PRAAx] le (phasePrecisionFloor (inputPrecision s L)) c :=
-    le_trans (add_le_add_right (num 526) read) hc
   have near := strided_name_against_prefix s t q ordinal c K p a b tpos tneg den R stride
-    h hst hStart clock (le_trans read hK) (le_trans read hp)
+    h hst hStart (le_trans (add_le_add_right (num 526) read) hc) (le_trans read hK) (le_trans read hp)
   have base : Γ ⊢[PRAAx] unit (D*t) ≐ J :=
     congrAp2 powF (by dsimp only [D]; ipra_ring) (.eqRefl two)
-  have jL : Γ ⊢[PRAAx] le J L :=
-    le_congr (one_mul J) (.eqRefl _) (mul_le_mul_right J h.andE₁)
-  have e : Γ ⊢[PRAAx] le (D*t) B :=
-    exponent_le _ _ (le_trans (le_congr base.eqSymm (.eqRefl _) (le_trans jL increase))
-      (binary_length_correct N).andE₁)
-  have hPhase : Γ ⊢[PRAAx] le (D*t) p :=
-    le_trans (le_trans e (le_add_left B s)) hp
-  have ext := source_prefix_extension t q d ordinal c K p a b tpos tneg den R stride h hd hStart hRoot hPhase
+  have e : Γ ⊢[PRAAx] le (D*t) B := by
+    refine exponent_le _ _ (le_trans ?_ (binary_length_correct N).andE₁)
+    dsimp only [N]
+    dsimp only [J] at base
+    dsimp only [shortCutoff] at increase
+    ipra_le! with [base, mul_le_mul_right (dyadic (stride*t)) h.andE₁, increase]
+  have ext := source_prefix_extension t q d ordinal c K p a b tpos tneg den R stride h hd hStart hRoot
+    (le_trans (le_trans e (le_add_left B s)) hp)
   have far := distance_radius_mono_den (unit_positive s) (GaussianExponentialReference.unit_monotone hst)
     (distance_symmetric _ _ _ _ (unit_positive t) ext)
   exact .andI (distance_triangle_same _ _ _ _ _ _ (unit_positive s) near far) near
@@ -197,26 +192,22 @@ theorem induced_name_against_filtered_prefix (s t q d ordinal c K p a b tpos tne
   let Q := q*d
   let j := changedIndex q Q ordinal
   let N := alignedCutoff q d t stride
+  dsimp only [RawCharacterStridedName.source] at h
+  ipra_rcases h as ⟨hq1, ho, hrest⟩
   have he := aligned_cutoff_exact (Γ := Γ) q d t stride
-  have hq := Common.pos_of_one_le h.andE₁
-  have hQ1 : Γ ⊢[PRAAx] le one Q := positive_product q d h.andE₁ hd
+  have hq := Common.pos_of_one_le hq1
+  have hQ1 : Γ ⊢[PRAAx] le one Q := by ipra_pos with [hq1, hd]
   have hQ := Common.pos_of_one_le hQ1
   have hdiv : Γ ⊢[PRAAx] dvd q Q := dvd_of_eq' hq (.eqRefl Q)
-  have live := (changedIndex_live hq hQ hdiv h.andE₂.andE₁).andE₁
-  have h' : Γ ⊢[PRAAx] RawCharacterStridedName.source Q j a b tpos tneg den R stride :=
-    .andI hQ1 (.andI live h.andE₂.andE₂)
-  have hP : Γ ⊢[PRAAx] inputPrecision s N ≐ inputPrecision s (shortCutoff Q (stride*t)) :=
-    by ipra_congr (inputPrecision (var 0) (var 1) : PTm 2)
+  have live := (changedIndex_live hq hQ hdiv ho).andE₁
+  have hP : Γ ⊢[PRAAx] inputPrecision s N ≐ inputPrecision s (shortCutoff Q (stride*t)) := by
+    ipra_congr (inputPrecision (var 0) (var 1) : PTm 2)
       with [.eqRefl s,he] using [inputPrecision,GaussianRootSchedule.subst_binaryLength]
-  have hS : Γ ⊢[PRAAx] le R (shortCutoff Q (stride*t)) :=
-    le_congr (.eqRefl _) he (le_trans hStart (cutoffs_ordered q d t stride hd))
-  have new := strided_name_against_prefix s t Q j c K p a b tpos tneg den R stride h' hst hS
-    (le_congr (congrAdd hP (.eqRefl (num 526))) (.eqRefl _) hc)
-    (le_congr hP (.eqRefl _) hK) (le_congr hP (.eqRefl _) hp)
-  have filtered := induced_short_prefix N q Q ordinal c K p a b tpos tneg den hq hQ hdiv h.andE₂.andE₁
-  exact distance_congr (.eqRefl _)
-    ((short_prefix_congr Q j c K p a b tpos tneg den he.eqSymm).eqTrans filtered)
-    (.eqRefl _) (.eqRefl _) new
+  have new := strided_name_against_prefix s t Q j c K p a b tpos tneg den R stride
+    (.andI hQ1 (.andI live hrest)) hst (le_congr (.eqRefl _) he (le_trans hStart (cutoffs_ordered q d t stride hd)))
+    (le_congr (congrAdd hP (.eqRefl (num 526))) (.eqRefl _) hc) (le_congr hP (.eqRefl _) hK) (le_congr hP (.eqRefl _) hp)
+  exact distance_congr (.eqRefl _) ((short_prefix_congr Q j c K p a b tpos tneg den he.eqSymm).eqTrans
+    (induced_short_prefix N q Q ordinal c K p a b tpos tneg den hq hQ hdiv ho)) (.eqRefl _) (.eqRefl _) new
 
 set_option maxHeartbeats 300000 in
 /-- Subtracting the literal fold on the prime multiples at the common
@@ -248,26 +239,24 @@ theorem induced_name_against_deleted_multiples (s t q d ordinal c K p a b tpos t
   let removed := removedPrefix L q d ordinal c K p a b tpos tneg den
   have hq := Common.pos_of_one_le h.andE₁
   have hd1 := Common.one_le_of_pos (prime_eq_succ_pred hd)
-  have hQ := Common.pos_of_one_le (positive_product q d h.andE₁ hd1)
+  have hQ := Common.pos_of_one_le (by ipra_pos with [h.andE₁, hd1] : Γ ⊢[PRAAx] le one Q)
   have hdiv : Γ ⊢[PRAAx] dvd q Q := dvd_of_eq' hq (.eqRefl Q)
-  have raw := induced_name_against_filtered_prefix s t q d ordinal c K p a b tpos tneg den R stride
-    h hd1 hst hStart hc hK hp
-  have partition := aligned_prefix_partition L q d ordinal c K p a b tpos tneg den hq hd h.andE₂.andE₁
   have erased : Γ ⊢[PRAAx] qsub (shortPrefix N q ordinal c K p a b tpos tneg den) removed ≐ kept :=
-    (qsub_congr (partition.eqTrans (qadd_commutative kept removed)) (.eqRefl removed)).eqTrans
+    (qsub_congr ((aligned_prefix_partition L q d ordinal c K p a b tpos tneg den hq hd h.andE₂.andE₁).eqTrans
+      (qadd_commutative kept removed)) (.eqRefl removed)).eqTrans
       (qadd_sub_cancel removed kept (GaussianRationalFiniteSum.sum_canonical body N x))
-  have filtered := induced_short_prefix N q Q ordinal c K p a b tpos tneg den hq hQ hdiv h.andE₂.andE₁
-  exact distance_congr (.eqRefl _) (erased.eqTrans filtered).eqSymm (.eqRefl _) (.eqRefl _) raw
+  exact distance_congr (.eqRefl _)
+    (erased.eqTrans (induced_short_prefix N q Q ordinal c K p a b tpos tneg den hq hQ hdiv h.andE₂.andE₁)).eqSymm
+    (.eqRefl _) (.eqRefl _)
+    (induced_name_against_filtered_prefix s t q d ordinal c K p a b tpos tneg den R stride h hd1 hst hStart hc hK hp)
 
 /-- A concrete geometric stage that dominates both the requested
 precision and the initial ordinate threshold. -/
 theorem cofinal_start (s q R stride : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hstride : Γ ⊢[PRAAx] le one stride) :
-    Γ ⊢[PRAAx] le R (shortCutoff q (stride*(s+R))) := by
-  have lift : Γ ⊢[PRAAx] le (s+R) (stride*(s+R)) :=
-    le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right _ hstride)
-  exact le_trans (RawCharacterCofinalTail.cutoff_cofinal q R hq)
-    (mul_le_mul_left q (ComplexQuarticDyadicTail.dyadic_monotone (le_trans (le_add_left R s) lift)))
+    Γ ⊢[PRAAx] le R (shortCutoff q (stride*(s+R))) :=
+  le_trans (RawCharacterCofinalTail.cutoff_cofinal q R hq) (mul_le_mul_left q
+    (ComplexQuarticDyadicTail.dyadic_monotone (by ipra_le! with [mul_le_mul_right (s+R) hstride])))
 
 /-- At every requested precision there is an explicit cutoff and
 shared-clock observation for the prime deletion identity. -/
