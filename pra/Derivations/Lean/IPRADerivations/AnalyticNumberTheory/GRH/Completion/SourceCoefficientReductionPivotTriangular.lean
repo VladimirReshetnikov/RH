@@ -43,25 +43,23 @@ open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qone)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (delta)
 open LeanProofs.IPRA.Analysis.GaussianRationalCurveFibers (gaussian_one_nonzero)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
-open LeanProofs.IPRA.Foundations.BoundedSyntaxInduction (induction_of_formula)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 open SourceCoefficientReductionPivotBranchOrder (upper_row_code_increasing)
 open SourceCoefficientReductionPivotDigits (projection_congr)
 open SourceCoefficientReductionPivotMember
-  (memberFilling member_height_at pivotBody columnPivot column_pivot_zero pivotPrefix pivotDegree
+  (memberFilling member_height_at pivotBody column_pivot_zero pivotPrefix pivotDegree
     pivot_column_body_at stageLabelBound heightTotal height_total_prefix height_total_child branchIndex
     childIndex childCell memberWord childWord member_child_live member_border_layout pivot_degree_border
     member_branch_le member_child_lt)
-open SourceCoefficientReductionPivotPrefix (topPrefix heightPrefix upper_prefix_full)
+open SourceCoefficientReductionPivotPrefix (topPrefix upper_prefix_full)
 open SourceCoefficientReductionPivotProduct
   (prefixCoefficient prefix_coefficient_congr child_top_coefficient product_top_coefficient product_above_zero)
 open SourceCoefficientReductionPivotSeed (zeroHeights zero_height_coefficient seed_height_zero seed_member)
 open TerminalBorderingColumns (columnCount exponentRadix input_column_count)
 open TerminalBorderingProjectedExponent (upperRowCode)
 open TerminalFillingRowProjection (degreeRowProjection)
-open TerminalInterlacingWords (interlacingCount interlacingWords)
+open TerminalInterlacingWords (interlacingWords)
 open TerminalSourceFamilyRowBounds (tableRowHeight subst_familyAt)
 open TerminalSourceFamilyTable (tableSize profile familyAt columns childAddress)
 open TerminalSourceRawBranchLayout (rawBranchWord)
@@ -101,23 +99,6 @@ def pivotTableLaw (S T q : PTm n) : Fm PTm n :=
 ipra_subst pivotRowLaw [subst_up_shift', subst_familyAt]
 ipra_subst pivotCellLaw [subst_up_shift', subst_familyAt]
 ipra_subst pivotTableLaw [subst_up_shift']
-
-private def tableSyntax (S T q : PTm n) : BFm n :=
-  let S₁ := Syn.shift S
-  let T₁ := Syn.shift T
-  let q₁ := Syn.shift q
-  let c₁ : PTm (n + 1) := var 0
-  let S₃ := Syn.shift (Syn.shift S₁)
-  let T₃ := Syn.shift (Syn.shift T₁)
-  let q₃ := Syn.shift (Syn.shift q₁)
-  let c₃ := Syn.shift (Syn.shift c₁)
-  let s₂ : PTm (n + 1 + 1) := var 0
-  let s₃ := Syn.shift s₂
-  .all (tableSize S) (.imp (.le (heightTotal S₁ c₁) T₁)
-    (.all (length (familyAt S₁ q₁ c₁)) (.all (succ s₂)
-      (.eq (memberCoefficient S₃ T₃ c₃ (entry (familyAt S₃ q₃ c₃) (var 0))
-          (pivotDegree S₃ (succ T₃) c₃ (entry (familyAt S₃ q₃ c₃) s₃)))
-        (delta (var 0) s₃)))))
 
 /-- Read the table law at a cell and two member indices. -/
 theorem pivot_table_at (S T q c t s : PTm n) (all : Γ ⊢[PRAAx] pivotTableLaw S T q)
@@ -310,14 +291,10 @@ private theorem next_table (S T r : PTm n) (prev : Γ ⊢[PRAAx] pivotTableLaw S
 a member, at the radix `succ T`, has the coefficient `delta t s` at the pivot degree of every
 member `s` from itself on: for an arbitrary packed shape, radix parameter and row count. -/
 theorem pivot_table (S T q : PTm n) : Γ ⊢[PRAAx] pivotTableLaw S T q := by
-  have all : Γ ⊢[PRAAx] .all (pivotTableLaw (Syn.shift S) (Syn.shift T) (var 0)) :=
-    induction_of_formula (tableSyntax (Syn.shift S) (Syn.shift T) (var 0))
-      (P := pivotTableLaw (Syn.shift S) (Syn.shift T) (var 0)) rfl
-      (by simpa [Syn.inst_zero, Syn.subst_inst_shift] using seed_table (Γ := Γ) S T)
-      (by
-        simpa [Syn.repl_zero, subst_repl_shift] using
-          next_table (Syn.shift S) (Syn.shift T) (var 0) Prf.hyp0)
-  ipra_elim all at q
+  ipra_binduct q using [subst_familyAt]
+  · exact seed_table S T
+  · ipra_step [ih] using [subst_familyAt]
+    exact next_table _ _ (var 0) ih
 
 /-- The same statement at a cell and two member indices `t ≤ s`. -/
 theorem pivot_cell_at (S T q c t s : PTm n) (hc : Γ ⊢[PRAAx] lt c (tableSize S))

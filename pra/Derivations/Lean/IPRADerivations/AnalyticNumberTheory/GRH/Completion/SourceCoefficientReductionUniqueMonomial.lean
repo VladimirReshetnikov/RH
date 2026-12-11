@@ -33,8 +33,6 @@ open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution
   (exponentCoefficient exponent_inside exponent_outside)
 open LeanProofs.IPRA.Analysis.GaussianRationalDegreeConvolution (degreeTerm)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm)
-open LeanProofs.IPRA.Foundations.BoundedSyntaxInduction (induction_of_formula)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit digit_bound)
 open LeanProofs.IPRA.Probability.ProductPower (dg)
@@ -320,22 +318,6 @@ def monomialInvariant (F q D T L d : PTm n) : Fm PTm n := le d D ⟶ prefixMonom
 
 ipra_subst monomialInvariant
 
-private def invariantSyntax (F q D T L d : PTm n) : BFm n :=
-  .imp (.le d D)
-    (.all (succ (fillingHorizon F (succ T) d))
-      (.imp
-        (.not (.eq (exponentCoefficient (Syn.shift (fillingPolynomial F (succ T) d))
-          (Syn.shift (fillingHorizon F (succ T) d)) (var 0)) qzero))
-        (.eq (lowDegree (Syn.shift (succ T)) (Syn.shift L) (Syn.shift q) (var 0)) (var 0))))
-
-private theorem next_invariant (F Rw Rc κs q D T L d : PTm n)
-    (layout : Γ ⊢[PRAAx] colouredFilling F Rw Rc κs q D) (heights : Γ ⊢[PRAAx] le (heightSum F D) T)
-    (within : Γ ⊢[PRAAx] heightsWithin F D L) (ih : Γ ⊢[PRAAx] monomialInvariant F q D T L d) :
-    Γ ⊢[PRAAx] monomialInvariant F q D T L (succ d) := by
-  unfold monomialInvariant; ipra_enter [hd] with [layout, heights, within, ih]
-  have prev := Prf.impE ih (le_of_lt hd); unfold prefixMonomial monomialRow; ipra_enter [he, hx] with [layout, heights, within, hd, prev]
-  exact step_at _ _ _ _ _ _ _ _ _ (var 0) layout heights within hd prev hx
-
 /-- For a filling coloured by rows below `q`, whose heights are at most `L` and add up to at most `T`, at the radix
 `succ T`: every degree with a nonzero coefficient of the polynomial of the first `d ≤ D` columns is its part in the rows
 below `q` and the columns below `L`. -/
@@ -344,19 +326,14 @@ theorem filling_monomial (F Rw Rc κs q D T L d e : PTm n)
     (within : Γ ⊢[PRAAx] heightsWithin F D L) (hd : Γ ⊢[PRAAx] le d D)
     (support : Γ ⊢[PRAAx] neg (exponentCoefficient (fillingPolynomial F (succ T) d)
       (fillingHorizon F (succ T) d) e ≐ qzero)) : Γ ⊢[PRAAx] lowDegree (succ T) L q e ≐ e := by
-  let P : Fm PTm (n + 1) := monomialInvariant (Syn.shift F) (Syn.shift q) (Syn.shift D) (Syn.shift T) (Syn.shift L) (var 0)
-  have h0 : Γ ⊢[PRAAx] P.subst (Syn.inst zero) := by
-    simpa [P, Syn.inst_zero, Syn.subst_inst_shift] using show Γ ⊢[PRAAx] monomialInvariant F q D T L zero from by
-      unfold monomialInvariant prefixMonomial monomialRow; ipra_enter [_hd, he, hx]
+  have law : Γ ⊢[PRAAx] monomialInvariant F q D T L d := by
+    ipra_binduct d
+    · ipra_enter [_hd, _he, hx]
       have degree := empty_filling_supported_degree _ _ (var 0) hx
       exact (low_degree_congr _ _ _ degree).eqTrans ((low_degree_empty _ _ _).eqTrans degree.eqSymm)
-  have step : Γ ⊢[PRAAx] .all (P ⟶ P.subst (repl (succ (var 0)))) := by
-    simp only [P, subst_monomialInvariant, Syn.subst_var, Syn.repl_zero, subst_repl_shift]; ipra_enter [ih] with [layout, heights, within]
-    exact next_invariant _ _ _ _ _ _ _ _ (var 0) layout heights within ih
-  have all : Γ ⊢[PRAAx] .all P := induction_of_formula
-    (invariantSyntax (Syn.shift F) (Syn.shift q) (Syn.shift D) (Syn.shift T) (Syn.shift L) (var 0))
-    (P := P) rfl h0 (step1_of_all step)
-  have law : Γ ⊢[PRAAx] monomialInvariant F q D T L d := by simpa [P, Syn.inst_zero, Syn.subst_inst_shift] using all.allE d
+    · ipra_step [ih] with [layout, heights, within]
+      ipra_enter [hd, _he, hx] with [layout, heights, within, ih]
+      exact step_at _ _ _ _ _ _ _ _ _ (var 0) layout heights within hd (Prf.impE ih (le_of_lt hd)) hx
   exact monomial_row_at _ _ _ _ _ e (Prf.impE law hd) support
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionUniqueMonomial

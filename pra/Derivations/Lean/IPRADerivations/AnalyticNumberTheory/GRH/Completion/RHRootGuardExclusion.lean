@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHRootGuardEndpoint
+import IPRADerivations.Foundations.BoundedInductTactic
 
 /-!
 # `RiemannIPRA.RH` from the exclusion of a crossed root to the right of the cut
@@ -60,11 +61,9 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula bounded_decidable)
 open GaussianRationalL1 (rawDen)
 open OneSidedReportScaleTerms (reportHT reportJT reportLT)
 open PrincipalTaylorPrescribedAgreement (report_length_paid)
-open RetainedCrossedRootBin (realCut)
 open RetainedHorizontalMarkSearch (findMark)
 open RetainedInteriorKernelCoordinates (rootAbscissa)
 open RetainedInteriorRootSquare (strictInterior)
@@ -188,30 +187,11 @@ def crossedRootRight (n₀ y q : PTm n) : Fm PTm n :=
     ((crossingBit J (s (rectS n₀ y q)) (s (rectX n₀ y q)) (s (rectU n₀ y q)) z ≐ one) ⋏
       lt ((num 8*T+one)*rawDen z) ((num 16*T)*rootAbscissa J z)))
 
-/-- The bounded syntax of `crossedRootRight`, at arbitrary terms. -/
-private def rootSyntax (J S X U T R : PTm n) : BFm n :=
-  .ex (length R)
-    (.and (.eq (crossingBit (Syn.shift J) (Syn.shift S) (Syn.shift X) (Syn.shift U)
-        (entry (Syn.shift R) (var 0))) one)
-      (BFm.lt ((num 8*Syn.shift T+one)*rawDen (entry (Syn.shift R) (var 0)))
-        ((num 16*Syn.shift T)*rootAbscissa (Syn.shift J) (entry (Syn.shift R) (var 0)))))
-
-private theorem formula_rootSyntax (J S X U T R : PTm n) :
-    formula (rootSyntax J S X U T R) =
-      Fm.ex (lt (var 0) (length (Syn.shift R)) ⋏
-        ((crossingBit (Syn.shift J) (Syn.shift S) (Syn.shift X) (Syn.shift U)
-            (entry (Syn.shift R) (var 0)) ≐ one) ⋏
-          lt ((num 8*Syn.shift T+one)*rawDen (entry (Syn.shift R) (var 0)))
-            ((num 16*Syn.shift T)*rootAbscissa (Syn.shift J) (entry (Syn.shift R) (var 0))))) := by
-  simp only [rootSyntax, formula, BFm.lt, BFm.le, lt, le, Syn.shift, subst_length]
-
 /-- The existence of a crossed root to the right of the cut is decidable. -/
 theorem root_decidable {Γ : List (Fm PTm n)} (n₀ y q : PTm n) :
     Γ ⊢[PRAAx] crossedRootRight n₀ y q ⋎ neg (crossedRootRight n₀ y q) := by
-  have h := bounded_decidable (Γ := Γ) (rootSyntax (reportJT q y) (rectS n₀ y q) (rectX n₀ y q)
-    (rectU n₀ y q) (reportLT n₀) (roots n₀ y q)) var
-  rw [Fm.subst_id, formula_rootSyntax] at h
-  exact h
+  dsimp only [crossedRootRight]
+  ipra_bdec using [subst_length]
 
 private theorem ex_shift_intro {a : Fm PTm (n+1)} {Δ : List (Fm PTm (n+1))}
     (h : Δ ⊢[PRAAx] a) : Δ ⊢[PRAAx] (Fm.ex a).shift :=

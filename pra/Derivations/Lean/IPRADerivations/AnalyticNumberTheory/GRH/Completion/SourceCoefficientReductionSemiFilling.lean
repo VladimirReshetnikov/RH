@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionSemiFillingSplits
 import IPRADerivations.Foundations.BoundedSyntaxInduction
+import IPRADerivations.Foundations.BoundedInductTactic
 
 /-!
 # The column-raising derivations kill the polynomial of a coloured filling
@@ -41,8 +42,6 @@ open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left qmul_zero_right)
 open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution (exponentCoefficient)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
-open LeanProofs.IPRA.Foundations.BoundedSyntaxInduction (induction_of_formula)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open SourceCoefficientReductionSemiColumn (rowVanishes columnDerived columnData colourBody labelBody shift_body_at)
 open SourceCoefficientReductionSemiDerivation (raising_body_at derivedRow derived_row_coefficient)
@@ -106,20 +105,6 @@ def raisedInvariant (F T Rc τ k q D d : PTm n) : Fm PTm n :=
 
 ipra_subst raisedInvariant
 
-private def invariantSyntax (F T Rc τ k q D d : PTm n) : BFm n :=
-  .imp (.le d D)
-    (.all (succ (fillingHorizon F (succ T) d))
-      (.eq (exponentCoefficient
-        (Syn.shift (columnDerived (fillingPolynomial F (succ T) d) (fillingHorizon F (succ T) d) (succ T) Rc τ k q))
-        (Syn.shift (fillingHorizon F (succ T) d)) (var 0)) qzero))
-
-private theorem invariant_formula (F T Rc τ k q D d : PTm n) :
-    formula (invariantSyntax F T Rc τ k q D d) = raisedInvariant F T Rc τ k q D d := rfl
-
-private theorem base_invariant (F T Rc τ k q D : PTm n) : Γ ⊢[PRAAx] raisedInvariant F T Rc τ k q D zero := by
-  unfold raisedInvariant vanishesBelow; refine .impI ?_; ipra_enter [he]
-  exact empty_prefix_killed colourBody labelBody shiftBody _ _ _ _ (var 0)
-
 private theorem next_invariant (F Rw Rc κs q D T τ k d : PTm n)
     (layout : Γ ⊢[PRAAx] colouredFilling F Rw Rc κs q D) (heights : Γ ⊢[PRAAx] le (heightSum F D) T)
     (ih : Γ ⊢[PRAAx] raisedInvariant F T Rc τ k q D d) : Γ ⊢[PRAAx] raisedInvariant F T Rc τ k q D (succ d) := by
@@ -134,17 +119,11 @@ private theorem next_invariant (F Rw Rc κs q D T τ k d : PTm n)
 theorem invariant_holds (F Rw Rc κs q D T τ k d : PTm n)
     (layout : Γ ⊢[PRAAx] colouredFilling F Rw Rc κs q D) (heights : Γ ⊢[PRAAx] le (heightSum F D) T) :
     Γ ⊢[PRAAx] raisedInvariant F T Rc τ k q D d := by
-  let P := raisedInvariant (Syn.shift F) (Syn.shift T) (Syn.shift Rc) (Syn.shift τ) (Syn.shift k) (Syn.shift q) (Syn.shift D) (var 0)
-  have all := induction_of_formula (Γ := Γ) _ (invariant_formula (Syn.shift F) (Syn.shift T) (Syn.shift Rc) (Syn.shift τ)
-      (Syn.shift k) (Syn.shift q) (Syn.shift D) (var 0))
-    (by simpa [P, Syn.inst_zero, Syn.subst_inst_shift] using base_invariant (Γ := Γ) F T Rc τ k q D)
-    (by
-      simpa [P, Syn.repl_zero, subst_repl_shift] using next_invariant (Γ := P :: Γ.map Fm.shift)
-        (Syn.shift F) (Syn.shift Rw) (Syn.shift Rc) (Syn.shift κs) (Syn.shift q)
-        (Syn.shift D) (Syn.shift T) (Syn.shift τ) (Syn.shift k) (var 0)
-        (by simpa [Fm.shift, Syn.shift] using layout.shift.wk)
-        (by simpa [Fm.shift, Syn.shift] using heights.shift.wk) Prf.hyp0)
-  rw [invariant_formula] at all; ipra_elim all at d
+  ipra_binduct d
+  · ipra_enter [_hd, _he]
+    exact empty_prefix_killed colourBody labelBody shiftBody _ _ _ _ (var 0)
+  · ipra_step [ih] with [layout, heights]
+    exact next_invariant _ _ _ _ _ _ _ _ _ (var 0) layout heights ih
 
 /-! ## The statement -/
 

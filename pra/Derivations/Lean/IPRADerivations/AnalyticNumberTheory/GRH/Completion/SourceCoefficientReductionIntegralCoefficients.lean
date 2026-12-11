@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionIntegerReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingPolynomialRows
 import IPRADerivations.Foundations.BoundedSyntaxInduction
+import IPRADerivations.Foundations.BoundedInductTactic
 
 /-!
 # Every coefficient of a filling polynomial is an integer
@@ -38,10 +39,8 @@ open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution
 open LeanProofs.IPRA.Analysis.GaussianRationalMetric (qnegative qnegative_canonical)
 open LeanProofs.IPRA.Analysis.GaussianRationalMonicReduction (singleton_lookup)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qone)
-open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode recode_eq)
+open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode_eq)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm)
-open LeanProofs.IPRA.Foundations.BoundedSyntaxInduction (induction_of_formula)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (count parity_cases)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
@@ -49,7 +48,7 @@ open LeanProofs.IPRA.Signum (sg)
 open SourceCoefficientReductionIntegerReading
   (integerPos integerNeg integral integral_of_reading integral_zero integral_one integral_congr integral_add
     integral_mul integer_parts_le)
-open SourceCoefficientReductionSignedScalar (signed signed_one signed_neg)
+open SourceCoefficientReductionSignedScalar (signed_one signed_neg)
 open TerminalDiagramRadix (entry_le_code)
 open TerminalFillingPolynomialMinor
   (polynomialMinor horizon signedTermAtDegree signedBody signed_body_at signedWordsAtDegree
@@ -141,35 +140,18 @@ theorem convolution_integral (P N E b m e : PTm n) (h : Γ ⊢[PRAAx] prefixInte
 
 /-! ## The filling polynomial -/
 
-private def fillingSyntax (F b d : PTm n) : BFm n :=
-  let X := exponentCoefficient (Syn.shift (fillingPolynomial F b d)) (Syn.shift (fillingHorizon F b d)) (var 0)
-  .all (succ (fillingHorizon F b d)) (.eq (recode X) (signed (integerPos X) (integerNeg X)))
-
 theorem filling_prefix_integral (F b d : PTm n) :
     Γ ⊢[PRAAx] prefixIntegral (fillingPolynomial F b d) (fillingHorizon F b d) := by
-  let P := prefixIntegral (fillingPolynomial (Syn.shift F) (Syn.shift b) (var 0))
-    (fillingHorizon (Syn.shift F) (Syn.shift b) (var 0))
-  have hstep {Δ : List (Fm PTm (n + 1))} (d' : PTm (n + 1))
-      (prev : Δ ⊢[PRAAx] prefixIntegral (fillingPolynomial (Syn.shift F) (Syn.shift b) d')
-        (fillingHorizon (Syn.shift F) (Syn.shift b) d')) :
-      Δ ⊢[PRAAx] prefixIntegral (fillingPolynomial (Syn.shift F) (Syn.shift b) (succ d'))
-        (fillingHorizon (Syn.shift F) (Syn.shift b) (succ d')) := by
-    unfold prefixIntegral
-    ipra_enter [he] with [prev]
+  ipra_binduct d
+  · ipra_enter [he]
+    exact integral_congr ((exponent_inside _ _ _ (Order.le_of_lt_succ he)).eqTrans
+      ((entry_congr (fold_zero _ _)
+        ((congrMonus (empty_filling_horizon _ _) (.eqRefl _)).eqTrans (zero_monus _))).eqTrans
+        (singleton_lookup _))).eqSymm integral_one
+  · ipra_step [ih]
+    ipra_enter [he] with [ih]
     exact integral_congr (filling_coefficient_succ _ _ _ (var 0) (Order.le_of_lt_succ he)).eqSymm
-      (convolution_integral _ _ _ _ _ _ prev)
-  have all : Γ ⊢[PRAAx] .all P :=
-    induction_of_formula (fillingSyntax (Syn.shift F) (Syn.shift b) (var 0)) (P := P) rfl
-      (by
-        simp [P, Syn.inst_zero, Syn.subst_inst_shift]
-        unfold prefixIntegral
-        ipra_enter [he]
-        exact integral_congr ((exponent_inside _ _ _ (Order.le_of_lt_succ he)).eqTrans
-          ((entry_congr (fold_zero _ _)
-            ((congrMonus (empty_filling_horizon _ _) (.eqRefl _)).eqTrans (zero_monus _))).eqTrans
-            (singleton_lookup _))).eqSymm integral_one)
-      (by simpa [P, Syn.repl_zero, subst_repl_shift] using hstep (var 0) (Prf.hyp0 : P :: Γ.map Fm.shift ⊢[PRAAx] P))
-  simpa [P, Syn.inst_zero, Syn.subst_inst_shift] using all.allE d
+      (convolution_integral _ _ _ _ _ _ ih)
 
 /-- Every coefficient of a filling polynomial is integral. -/
 theorem filling_coefficient_integral (F b d e : PTm n) :

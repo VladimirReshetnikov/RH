@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionDiffer
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Families.TerminalSourceFamilyRowOrder
+import IPRADerivations.Foundations.BoundedInductTactic
 
 /-!
 # The computed source family has no repeated word, given branch separation
@@ -28,13 +29,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionDis
 open_ipra
 open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
-open LeanProofs.IPRA.Foundations.BoundedSyntaxInduction (induction_of_formula)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr flattenedPrefix)
 open LeanProofs.IPRA.Foundations.SequenceFlattenInverse (flatten_indices)
 open SourceCoefficientReductionDiffer
-  (wordsDiffer differColumn words_differ_intro words_differ_elim removalColumn removal_differs_elim
+  (wordsDiffer words_differ_intro words_differ_elim removalColumn removal_differs_elim
     branchSeparationFormula separation_at removed_zero_or_one removed_row_differ)
 open TerminalBorderingColumns
   (columnCount shorterHeight shorter_height_balance input_column_count input_height_at)
@@ -71,17 +70,6 @@ def familyDistinct (S q : PTm n) : Fm PTm n :=
 ipra_subst earlierDiffer [subst_up_shift']
 ipra_subst cellDistinct [subst_up_shift', subst_familyAt]
 ipra_subst familyDistinct [subst_up_shift']
-
-private def distinctSyntax (S q : PTm n) : BFm n :=
-  let S₁ := Syn.shift S; let S₃ := Syn.shift (Syn.shift S₁)
-  let q₁ := Syn.shift q; let c₁ : PTm (n + 1) := var 0
-  let c₃ := Syn.shift (Syn.shift c₁); let F₃ := familyAt S₃ (Syn.shift (Syn.shift q₁)) c₃
-  .all (tableSize S) (.all (length (familyAt S₁ q₁ c₁)) (.all (var 0)
-    (.lt (differColumn S₃ c₃ (entry F₃ (var 0)) (entry F₃ (var 1))) (columns S₃))))
-
-private theorem distinct_formula (S q : PTm n) : formula (distinctSyntax S q) = familyDistinct S q := by
-  simp [distinctSyntax, familyDistinct, cellDistinct, earlierDiffer, wordsDiffer, formula, BFm.lt, BFm.le,
-    lt, le, subst_familyAt, Syn.shift]
 
 /-- Read the invariant at two positions of a cell. -/
 theorem family_distinct_at (S q c t t' : PTm n) (all : Γ ⊢[PRAAx] familyDistinct S q)
@@ -219,18 +207,13 @@ private theorem next_differ (sep : ([] : List (Fm PTm 3)) ⊢[PRAAx] branchSepar
 provided that different branches of a profile remove the eliminated row from different columns. -/
 theorem family_distinct (sep : ([] : List (Fm PTm 3)) ⊢[PRAAx] branchSeparationFormula)
     (S q : PTm n) : Γ ⊢[PRAAx] familyDistinct S q := by
-  let P := familyDistinct (Syn.shift S) (var 0)
-  have seed : Γ ⊢[PRAAx] familyDistinct S zero := by
-    unfold familyDistinct cellDistinct earlierDiffer; ipra_enter [hc, ht', htt] using [subst_familyAt]
+  ipra_binduct q using [subst_familyAt]
+  · ipra_enter [hc, ht', htt] using [subst_familyAt]
     exact lt_zero_absurd _ (lt_of_lt_of_le htt (Order.le_of_lt_succ (lt_of_lt_of_le
       (lt_congr (.eqRefl _) ((congrFst (family_at_zero _ _ hc)).eqTrans (seed_cell_length _ _)) ht') (Common.eqb_le_one _ _))))
-  have next : P :: Γ.map Fm.shift ⊢[PRAAx] familyDistinct (Syn.shift S) (succ (var 0)) := by
-    have prev : P :: Γ.map Fm.shift ⊢[PRAAx] familyDistinct (Syn.shift S) (var 0) := Prf.hyp0
-    unfold familyDistinct cellDistinct earlierDiffer; ipra_enter [hc, ht', htt] with [prev] using [subst_familyAt]
-    exact next_differ sep _ _ _ _ _ prev hc ht' htt
-  have all := induction_of_formula _ (distinct_formula (Syn.shift S) (var 0))
-    (by simpa [P, Syn.inst_zero, Syn.subst_inst_shift] using seed) (by simpa [P, Syn.repl_zero, subst_repl_shift] using next)
-  rw [distinct_formula] at all; ipra_elim all at q
+  · ipra_step [ih] using [subst_familyAt]
+    ipra_enter [hc, ht', htt] with [ih] using [subst_familyAt]
+    exact next_differ sep _ _ _ _ _ ih hc ht' htt
 
 /-- Two members at different positions of a cell differ at a live slot, in either order. -/
 theorem family_members_differ (sep : ([] : List (Fm PTm 3)) ⊢[PRAAx] branchSeparationFormula)

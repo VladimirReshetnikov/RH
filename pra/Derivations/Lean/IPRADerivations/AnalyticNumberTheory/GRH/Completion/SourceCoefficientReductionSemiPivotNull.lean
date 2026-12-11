@@ -2,6 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientRedu
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianSemiSolutionUnit
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionTriangularIdentity
 import IPRADerivations.Analysis.RationalArithmetic.Spans.RankAndAnnihilators.GaussianRationalRightMapComposition
+import IPRADerivations.Foundations.BoundedInductTactic
 
 /-!
 # A row annihilated by the triangular inverse vanishes at the pivot columns
@@ -52,8 +53,6 @@ open LeanProofs.IPRA.Analysis.GaussianRationalRightMapComposition (right_map_ass
 open LeanProofs.IPRA.Analysis.GaussianRationalRightMapRank (rightMap right_map_cell)
 open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode recode_congr recode_eq recode_canonical)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
-open LeanProofs.IPRA.Foundations.BoundedSyntaxInduction (induction_of_formula)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open SourceCoefficientReductionSemiClass (pairing pairing_body_at annihilated annihilated_at semiClass rowNull uniqueness)
@@ -164,29 +163,16 @@ private theorem column_null (Z T N i j k : PTm n)
   ipra_qsum_congr [hs] with [ih, hj, hk] using [scalarDot]
   exact column_term _ _ _ _ _ _ (var 0) ih hj hk hs
 
-private def tailSyntax (Z i N k : PTm n) : BFm n :=
-  .all N (.imp (.le (Syn.shift N) (var 0 + Syn.shift k))
-    (.eq (recode (cell (Syn.shift Z) (Syn.shift i) (var 0))) qzero))
-
-private theorem tail_formula (Z i N k : PTm n) : formula (tailSyntax Z i N k) = tailNull Z i N k := rfl
-
-private theorem tail_next (Z T N i k : PTm n)
-    (dots : Γ ⊢[PRAAx] dotsNull Z (integerTable (solutionTable T N) N N) N i)
-    (ih : Γ ⊢[PRAAx] tailNull Z i N k) : Γ ⊢[PRAAx] tailNull Z i N (succ k) := by
-  unfold tailNull; ipra_enter [hs, hk] with [dots, ih]; exact column_null _ _ _ _ (var 0) _ dots ih hs hk
-
 /-- A row whose products with all columns of the solution table are zero has zero entries. -/
 theorem tail_null_all (Z T N i k : PTm n)
     (dots : Γ ⊢[PRAAx] dotsNull Z (integerTable (solutionTable T N) N N) N i) :
     Γ ⊢[PRAAx] tailNull Z i N k := by
-  let P := tailNull (Syn.shift Z) (Syn.shift i) (Syn.shift N) (var 0)
-  have h0 : Γ ⊢[PRAAx] P.subst (Syn.inst zero) := by
-    simp [P, Syn.inst_zero, Syn.subst_inst_shift]; unfold tailNull; ipra_enter [hs, hk]
+  ipra_binduct k
+  · ipra_enter [hs, hk]
     exact le_lt_absurd _ (le_congr (.eqRefl _) (add_zero _) hk) hs
-  have step : Γ ⊢[PRAAx] .all (P ⟶ P.subst (repl (succ (var 0)))) := by
-    simp [P, Syn.repl_zero]; ipra_enter [ih] with [dots]; exact tail_next _ _ _ _ (var 0) dots ih
-  have all : Γ ⊢[PRAAx] .all P := induction_of_formula _ (tail_formula (Syn.shift Z) (Syn.shift i) (Syn.shift N) (var 0)) h0 (step1_of_all step)
-  ipra_elim all at k using [P]
+  · ipra_step [ih] with [dots]
+    ipra_enter [hs, hk] with [dots, ih]
+    exact column_null _ _ _ _ (var 0) _ dots ih hs hk
 
 /-! ## The buffer as a table with one row -/
 

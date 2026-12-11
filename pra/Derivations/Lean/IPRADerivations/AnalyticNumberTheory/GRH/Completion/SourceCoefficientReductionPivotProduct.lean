@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionPivotColumn
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionPivotConvolution
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionPivotSeed
+import IPRADerivations.Foundations.BoundedInductTactic
 
 /-!
 # The top coefficients of a bordered filling polynomial
@@ -45,12 +46,10 @@ open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution (exponen
 open LeanProofs.IPRA.Analysis.GaussianRationalDegreeConvolution
   (degreeConvolution degreeSplit degree_split_supported)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
-open LeanProofs.IPRA.Foundations.BoundedSyntaxInduction (induction_of_formula)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open SourceCoefficientReductionPivotBranchOrder (upperPrefix)
 open SourceCoefficientReductionPivotColumn
-  (columnCounts column_support_counts column_projection_le column_top_split column_top_lift)
+  (column_support_counts column_projection_le column_top_split column_top_lift)
 open SourceCoefficientReductionPivotConvolution
   (filling_coefficient_convolution parentSplits childSplits convolution_shift)
 open SourceCoefficientReductionPivotDigits
@@ -64,12 +63,12 @@ open SourceCoefficientReductionPivotSeed (zeroHeights zero_height_coefficient)
 open TerminalBorderingColumns (columnCount heightAt exponentRadix)
 open TerminalBorderingProjectedExponent (upperAtom upperRowCode)
 open TerminalFillingKronecker
-  (totalDegree zeroCounts zero_counts_exponent zero_counts_total_degree weighted_counts_zero)
+  (zeroCounts zero_counts_exponent zero_counts_total_degree weighted_counts_zero)
 open TerminalFillingPolynomialProduct
   (fillingPolynomial fillingHorizon filling_horizon_succ empty_filling_supported_degree)
 open TerminalFillingRowProjection (degreeRowProjection rowWeight)
 open TerminalFillingTraceLabelCounts
-  (traceCounts traceHeightSum full_trace_height_sum forwardHeightBody)
+  (traceHeightSum full_trace_height_sum forwardHeightBody)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -107,8 +106,7 @@ private theorem horizon_congr (F b : PTm n) {d d' : PTm n} (h : Γ ⊢[PRAAx] d 
 
 private theorem horizon_add (F b d k : PTm n) :
     Γ ⊢[PRAAx] le (fillingHorizon F b d) (fillingHorizon F b (d + k)) := by
-  ipra_qfind_at k with (le (fillingHorizon (Syn.shift F) (Syn.shift b) (Syn.shift d))
-      (fillingHorizon (Syn.shift F) (Syn.shift b) (Syn.shift d + var 0))) (le_QF _ _)
+  ipra_induct k
   · exact le_congr (.eqRefl _) (horizon_congr F b (add_zero d).eqSymm) (le_refl _)
   · ipra_step [ih]
     exact le_trans ih (le_congr (.eqRefl _)
@@ -172,29 +170,6 @@ def invariant (A A' p w u N T d : PTm n) : Fm PTm n :=
       childLaws A A' p w u N T (succ (fillingHorizon A' (succ T) (columnCount p))) d)
 
 ipra_subst invariant
-
-private def parentLawSyntax (A A' p w u N T d e : PTm n) : BFm n :=
-  .imp (.not (.eq (prefixCoefficient A (succ T) d e) qzero))
-    (.and (.le (rowProjection p u N T e) (upperPrefix p w d))
-      (.imp (.eq (rowProjection p u N T e) (upperPrefix p w d))
-        (.and (.le (topPrefix (succ T) p w u d) e)
-          (.eq (prefixCoefficient A (succ T) d e)
-            (prefixCoefficient A' (succ T) d (monus e (topPrefix (succ T) p w u d)))))))
-
-private def childLawSyntax (A A' p w u N T d e : PTm n) : BFm n :=
-  .imp (.not (.eq (prefixCoefficient A' (succ T) d e) qzero))
-    (.and (.eq (prefixCoefficient A (succ T) d (e + topPrefix (succ T) p w u d)) (prefixCoefficient A' (succ T) d e))
-      (.eq (rowProjection p u N T (e + topPrefix (succ T) p w u d)) (upperPrefix p w d)))
-
-private def invariantSyntax (A A' p w u N T d : PTm n) : BFm n :=
-  .imp (.le d (columnCount p))
-    (.and
-      (.all (succ (fillingHorizon A (succ T) (columnCount p)))
-        (parentLawSyntax (Syn.shift A) (Syn.shift A') (Syn.shift p) (Syn.shift w) (Syn.shift u) (Syn.shift N)
-          (Syn.shift T) (Syn.shift d) (var 0)))
-      (.all (succ (fillingHorizon A' (succ T) (columnCount p)))
-        (childLawSyntax (Syn.shift A) (Syn.shift A') (Syn.shift p) (Syn.shift w) (Syn.shift u) (Syn.shift N)
-          (Syn.shift T) (Syn.shift d) (var 0))))
 
 /-- Read the parent law from the invariant at an arbitrary degree. -/
 private theorem parent_law_of_invariant (A A' p w u N T d e : PTm n)
@@ -456,19 +431,10 @@ private theorem base_invariant (A A' p w u N T : PTm n) : Γ ⊢[PRAAx] invarian
 theorem invariant_holds (A A' R p w u N T d : PTm n)
     (layout : Γ ⊢[PRAAx] borderLayout A A' R p w u N)
     (radix : Γ ⊢[PRAAx] le (heightPrefix p (columnCount p)) T) : Γ ⊢[PRAAx] invariant A A' p w u N T d := by
-  have all : Γ ⊢[PRAAx] .all (invariant (Syn.shift A) (Syn.shift A') (Syn.shift p) (Syn.shift w)
-      (Syn.shift u) (Syn.shift N) (Syn.shift T) (var 0)) :=
-    induction_of_formula (invariantSyntax (Syn.shift A) (Syn.shift A') (Syn.shift p) (Syn.shift w) (Syn.shift u)
-        (Syn.shift N) (Syn.shift T) (var 0)) (P := invariant (Syn.shift A) (Syn.shift A') (Syn.shift p)
-        (Syn.shift w) (Syn.shift u) (Syn.shift N) (Syn.shift T) (var 0)) rfl
-      (by simpa [Syn.inst_zero, Syn.subst_inst_shift] using base_invariant (Γ := Γ) A A' p w u N T)
-      (by
-        simpa [Syn.repl_zero, subst_repl_shift] using
-          next_invariant (Syn.shift A) (Syn.shift A') (Syn.shift R) (Syn.shift p) (Syn.shift w) (Syn.shift u)
-            (Syn.shift N) (Syn.shift T) (var 0)
-            (by simpa [Fm.shift, Syn.shift] using layout.shift.wk)
-            (by simpa [Fm.shift, Syn.shift] using radix.shift.wk) Prf.hyp0)
-  ipra_elim all at d
+  ipra_binduct d
+  · exact base_invariant A A' p w u N T
+  · ipra_step [ih] with [layout, radix]
+    exact next_invariant _ _ _ _ _ _ _ _ (var 0) layout radix ih
 
 /-! ## The statements -/
 

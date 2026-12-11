@@ -2,6 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientRedu
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionUniqueLoweredWeight
 import IPRADerivations.Core.OrderTactics
 import IPRADerivations.Core.InductTactics
+import IPRADerivations.Foundations.BoundedInductTactic
 
 /-!
 # The iterates of the column-lowering operator on a buffer killed by the raising derivation
@@ -83,8 +84,6 @@ open LeanProofs.IPRA.Analysis.GaussianRationalPowerAlgebra (qmul_commutative)
 open LeanProofs.IPRA.Analysis.GaussianRationalCoefficientScaling (qmul_add)
 open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution (exponentCoefficient exponent_outside)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
-open LeanProofs.IPRA.Foundations.BoundedSyntaxInduction (induction_of_formula)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Probability.ProductPower (dg)
 open SourceCoefficientReductionSemiColumn (rowVanishes vanishes_at columnDerived)
@@ -282,33 +281,16 @@ private theorem leveled_congr (b Rc τ k q m lam mu : PTm n) {Y Y' N N' : PTm n}
   ipra_eqSubsts (leveled (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) (var 8) (var 9) : Fm PTm 10)
     with [hY, hN, .eqRefl b, .eqRefl Rc, .eqRefl τ, .eqRefl k, .eqRefl q, .eqRefl m, .eqRefl lam, .eqRefl mu] from h
 
-private def leveledSyntax (Y N b Rc τ k q m lam mu : PTm n) : BFm n :=
-  .all (succ N) (.imp (.not (.eq (exponentCoefficient (Syn.shift Y) (Syn.shift N) (var 0)) qzero))
-    (.and
-      (.eq (colourDigits (Syn.shift b) (Syn.shift Rc) (Syn.shift τ) (Syn.shift k) (Syn.shift q) (var 0) +
-        Syn.shift m) (Syn.shift lam))
-      (.eq (colourDigits (Syn.shift b) (Syn.shift Rc) (Syn.shift τ) (succ (Syn.shift k)) (Syn.shift q) (var 0))
-        (Syn.shift mu + Syn.shift m))))
-
-private theorem leveled_formula (Y N b Rc τ k q m lam mu : PTm n) :
-    formula (leveledSyntax Y N b Rc τ k q m lam mu) = leveled Y N b Rc τ k q m lam mu := rfl
-
 /-- If `X` has the weights `λ`, `μ`, the iterate `m` is leveled at `m`. -/
 theorem iterate_leveled (X H s b Rc τ k q lam mu m : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
     (level : Γ ⊢[PRAAx] leveled X H b Rc τ k q zero lam mu) :
     Γ ⊢[PRAAx] leveled (iterate X H s b Rc τ k q m) (iterateHorizon H s m) b Rc τ k q m lam mu := by
-  let P : Fm PTm (n + 1) := leveled
-    (iterate (Syn.shift X) (Syn.shift H) (Syn.shift s) (Syn.shift b) (Syn.shift Rc) (Syn.shift τ) (Syn.shift k)
-      (Syn.shift q) (var 0))
-    (iterateHorizon (Syn.shift H) (Syn.shift s) (var 0)) (Syn.shift b) (Syn.shift Rc) (Syn.shift τ) (Syn.shift k)
-    (Syn.shift q) (var 0) (Syn.shift lam) (Syn.shift mu)
-  have h0 : Γ ⊢[PRAAx] P.subst (Syn.inst zero) := by
-    simp [P, Syn.inst_zero, Syn.subst_inst_shift]
-    exact leveled_congr _ _ _ _ _ _ _ _ (iterate_zero X H s b Rc τ k q).eqSymm (by unfold iterateHorizon; ipra_ring) level
-  have step : Γ ⊢[PRAAx] .all (P ⟶ P.subst (repl (succ (var 0)))) := by
-    simp [P, Syn.repl_zero]; ipra_enter [ih] with [hb]
-    exact leveled_congr _ _ _ _ _ _ _ _ (iterate_succ _ _ _ _ _ _ _ _ (var 0)).eqSymm (.eqRefl _) (lowered_leveled _ _ _ _ _ _ _ _ _ _ _ hb ih)
-  simpa [leveled_formula, P, Syn.inst_zero, Syn.subst_inst_shift] using (induction_of_formula _ (leveled_formula _ _ _ _ _ _ _ _ _ _) h0 (step1_of_all step)).allE m
+  ipra_binduct m
+  · exact leveled_congr _ _ _ _ _ _ _ _ (iterate_zero X H s b Rc τ k q).eqSymm
+      (by unfold iterateHorizon; ipra_ring) level
+  · ipra_step [ih] with [hb]
+    exact leveled_congr _ _ _ _ _ _ _ _ (iterate_succ _ _ _ _ _ _ _ _ (var 0)).eqSymm (.eqRefl _)
+      (lowered_leveled _ _ _ _ _ _ _ _ _ _ _ hb ih)
 
 /-! ## The bound on the digits -/
 
@@ -355,15 +337,6 @@ def iterateLaw (X H s b Rc τ k q lam mu m : PTm n) : Fm PTm n :=
     (rightScalar lam m)
 
 ipra_subst iterateLaw
-
-private def relationSyntax (A N B M α β : PTm n) : BFm n :=
-  .all (succ N)
-    (.eq (qadd (exponentCoefficient (Syn.shift A) (Syn.shift N) (var 0))
-        (multiple (Syn.shift α) (exponentCoefficient (Syn.shift B) (Syn.shift M) (var 0))))
-      (multiple (Syn.shift β) (exponentCoefficient (Syn.shift B) (Syn.shift M) (var 0))))
-
-private theorem relation_formula (A N B M α β : PTm n) :
-    formula (relationSyntax A N B M α β) = relationRow A N B M α β := rfl
 
 private theorem derived_buffer (N b Rc τ k q : PTm n) {C C' : PTm n} (h : Γ ⊢[PRAAx] C ≐ C') :
     Γ ⊢[PRAAx] columnDerived C N b Rc τ k q ≐ columnDerived C' N b Rc τ k q := by
@@ -440,14 +413,10 @@ theorem iterate_law (X H s b Rc τ k q lam mu m : PTm n) (hb : Γ ⊢[PRAAx] b �
     (level : Γ ⊢[PRAAx] leveled X H b Rc τ k q zero lam mu)
     (killed : Γ ⊢[PRAAx] rowVanishes (columnDerived X H b Rc τ k q) H) :
     Γ ⊢[PRAAx] iterateLaw X H s b Rc τ k q lam mu m := by
-  let P : Fm PTm (n + 1) := iterateLaw (Syn.shift X) (Syn.shift H) (Syn.shift s) (Syn.shift b) (Syn.shift Rc)
-    (Syn.shift τ) (Syn.shift k) (Syn.shift q) (Syn.shift lam) (Syn.shift mu) (var 0)
-  have h0 : Γ ⊢[PRAAx] P.subst (Syn.inst zero) := by
-    simpa [P, Syn.inst_zero, Syn.subst_inst_shift] using law_zero X H s b Rc τ k q lam mu hb shifts room level killed
-  have step : Γ ⊢[PRAAx] .all (P ⟶ P.subst (repl (succ (var 0)))) := by
-    simp [P, Syn.repl_zero]; ipra_enter [ih] with [hb, shifts, room, level]; exact law_succ _ _ _ _ _ _ _ _ _ _ (var 0) hb shifts room level ih
-  simpa [iterateLaw, relation_formula, P, Syn.inst_zero, Syn.subst_inst_shift] using
-    (induction_of_formula _ (relation_formula _ _ _ _ _ _) h0 (step1_of_all step)).allE m
+  ipra_binduct m
+  · exact law_zero X H s b Rc τ k q lam mu hb shifts room level killed
+  · ipra_step [ih] with [hb, shifts, room, level]
+    exact law_succ _ _ _ _ _ _ _ _ _ _ (var 0) hb shifts room level ih
 
 /-- For a buffer `X` of the weights `λ`, `μ` that is killed by the raising derivation `E`, with
 `λ + μ + 1 < b` and all shifts at most `s`: for every `m` and every degree `d`,
