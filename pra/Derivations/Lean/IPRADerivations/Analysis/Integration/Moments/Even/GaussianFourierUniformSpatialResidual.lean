@@ -44,7 +44,7 @@ private theorem spatial_row (s p R F i e b₀ C E N c d T : PTm n)
     (hC : Γ ⊢[PRAAx] le one C) (hE : Γ ⊢[PRAAx] le one E) (hN : Γ ⊢[PRAAx] le one N)
     (hc : Γ ⊢[PRAAx] le one c) (hd : Γ ⊢[PRAAx] le one d) (hi : Γ ⊢[PRAAx] lt i F)
     (endpoint : Γ ⊢[PRAAx] one+C ≐ E*T) (phaseCap : Γ ⊢[PRAAx] le (e*T) (R*b₀))
-    (left : Γ ⊢[PRAAx] le (num 18*e*unit (s+num 3)) E)
+    (left : Γ ⊢[PRAAx] le (num 18*e*unit (s+num 3)) (b₀*E))
     (right : Γ ⊢[PRAAx] le (num 6*d*unit (s+num 3)) T)
     (mesh : Γ ⊢[PRAAx] le (panels (s+num 3) R (e*F) (b₀*F) one C E c d) N)
     (clock : Γ ⊢[PRAAx] le (rounding R*N*unit (succ (s+num 3))) (unit p))
@@ -67,7 +67,6 @@ private theorem spatial_row (s p R F i e b₀ C E N c d T : PTm n)
   have hb := positive_product (Γ := Γ) b₀ F hb₀ hF
   have hU := unit_positive (Γ := Γ) t
   have hk : Γ ⊢[PRAAx] le k K := mul_le_mul_left e (le_of_lt hi)
-  have growB : Γ ⊢[PRAAx] le F b := le_congr (one_mul F) (.eqRefl b) (mul_le_mul_right F hb₀)
   have radius : Γ ⊢[PRAAx] le (k*(one+C)) (R*(b*E)) := by
     have high := mul_le_mul_right (F*E) phaseCap
     have eq : Γ ⊢[PRAAx] (e*T)*(F*E) ≐ K*(one+C) :=
@@ -94,11 +93,10 @@ private theorem spatial_row (s p R F i e b₀ C E N c d T : PTm n)
   have inner : Γ ⊢[PRAAx] le ((num 18*(k*one))*U) (b*E) := by
     have first := mul_le_mul_right U (mul_le_mul_left (num 18) hk)
     have second := mul_le_mul_right F left
-    have third := mul_le_mul_right E growB
     change Γ ⊢[PRAAx] le ((num 18*(k*one))*U) (b*E)
     unfold K U t at first
-    unfold U t
-    ipra_le sl first + sl second + sl third
+    unfold U t b
+    ipra_le sl first + sl second
   have y : Γ ⊢[PRAAx] X ≐ T*B :=
     (congrMul endpoint (.eqRefl N)).eqTrans (by unfold B; ipra_ring)
   have hT : Γ ⊢[PRAAx] le one T := le_trans
@@ -135,12 +133,12 @@ ipra_subst rounding [sampleBound, PTm.subst_num, pw, subst_ap2]
 
 /-- A fixed well-funded spatial grid realizes the moment identity at
 every frequency needed by the comparison mesh. -/
-theorem funded_spatial_residuals (s p R F e b₀ C E N c d T : PTm n)
+theorem funded_spatial_residuals_ratio (s p R F e b₀ C E N c d T : PTm n)
     (hR : Γ ⊢[PRAAx] le one R) (hb₀ : Γ ⊢[PRAAx] le one b₀) (hF : Γ ⊢[PRAAx] le one F)
     (hC : Γ ⊢[PRAAx] le one C) (hE : Γ ⊢[PRAAx] le one E) (hN : Γ ⊢[PRAAx] le one N)
     (hc : Γ ⊢[PRAAx] le one c) (hd : Γ ⊢[PRAAx] le one d)
     (endpoint : Γ ⊢[PRAAx] one+C ≐ E*T) (phaseCap : Γ ⊢[PRAAx] le (e*T) (R*b₀))
-    (left : Γ ⊢[PRAAx] le (num 18*e*unit (s+num 3)) E)
+    (left : Γ ⊢[PRAAx] le (num 18*e*unit (s+num 3)) (b₀*E))
     (right : Γ ⊢[PRAAx] le (num 6*d*unit (s+num 3)) T)
     (mesh : Γ ⊢[PRAAx] le (panels (s+num 3) R (e*F) (b₀*F) one C E c d) N)
     (clock : Γ ⊢[PRAAx] le (rounding R*N*unit (succ (s+num 3))) (unit p))
@@ -151,6 +149,22 @@ theorem funded_spatial_residuals (s p R F e b₀ C E N c d T : PTm n)
   let sh (u : PTm n) := Syn.shift u
   exact spatial_row (sh s) (sh p) (sh R) (sh F) (var 0) (sh e) (sh b₀) (sh C) (sh E) (sh N) (sh c) (sh d)
     (sh T) hR hb₀ hF hC hE hN hc hd hi endpoint phaseCap left right mesh clock outerClock
+
+theorem funded_spatial_residuals (s p R F e b₀ C E N c d T : PTm n)
+    (hR : Γ ⊢[PRAAx] le one R) (hb₀ : Γ ⊢[PRAAx] le one b₀) (hF : Γ ⊢[PRAAx] le one F)
+    (hC : Γ ⊢[PRAAx] le one C) (hE : Γ ⊢[PRAAx] le one E) (hN : Γ ⊢[PRAAx] le one N)
+    (hc : Γ ⊢[PRAAx] le one c) (hd : Γ ⊢[PRAAx] le one d)
+    (endpoint : Γ ⊢[PRAAx] one+C ≐ E*T) (phaseCap : Γ ⊢[PRAAx] le (e*T) (R*b₀))
+    (left : Γ ⊢[PRAAx] le (num 18*e*unit (s+num 3)) E)
+    (right : Γ ⊢[PRAAx] le (num 6*d*unit (s+num 3)) T)
+    (mesh : Γ ⊢[PRAAx] le (panels (s+num 3) R (e*F) (b₀*F) one C E c d) N)
+    (clock : Γ ⊢[PRAAx] le (rounding R*N*unit (succ (s+num 3))) (unit p))
+    (outerClock : Γ ⊢[PRAAx] le (num 12*(d*((E*N)*(E*N)))*unit (s+num 3)) (unit p)) :
+    Γ ⊢[PRAAx] spatialResiduals s F p R e b₀ one C E N c d :=
+  funded_spatial_residuals_ratio s p R F e b₀ C E N c d T hR hb₀ hF hC hE hN hc hd endpoint phaseCap
+    (le_trans left (le_congr (one_mul E) (.eqRefl _) (mul_le_mul_right E hb₀))) right mesh clock outerClock
+
+#print axioms funded_spatial_residuals_ratio
 
 #print axioms funded_spatial_residuals
 

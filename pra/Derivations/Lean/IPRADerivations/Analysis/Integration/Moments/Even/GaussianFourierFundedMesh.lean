@@ -16,7 +16,7 @@ open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEulerIntegrandName (decayPoint subst_decayPoint)
 open GaussianFourierCandidateErrorBudget (candidateCost candidateClockCost stepSizeCost funded_gaussian_step)
 open GaussianFourierFrequencyErrorBudget (frequencyCost frequencyClockCost residualCost funded_frequency_step)
-open GaussianFourierFrequencyMesh (finite_fourier_frequency_mesh meshSteps subst_mass)
+open GaussianFourierFrequencyMesh (finite_fourier_frequency_prefix meshSteps subst_mass)
 open GaussianFourierFrequencyRecurrence (mass moment)
 open GaussianFourierGaussianRecurrence (gaussian multiplier)
 open GaussianFourierGridTelescope (subst_gridData)
@@ -113,8 +113,40 @@ private theorem mesh_row (t s p R F i e b₀ a C E N c d T Z L : PTm n)
       (GaussianRationalDistanceOrder.distance_congr readG (.eqRefl _) (.eqRefl _) (.eqRefl _) comparison.andE₂))
 
 set_option maxHeartbeats 750000 in
-/-- Apply the two checked local estimates along one finite frequency
-mesh. Both step errors are paid before the induction starts. -/
+/-- With both local errors paid on one finite frequency mesh, the
+Gaussian comparison holds at any prefix without changing the grid. -/
+theorem funded_fourier_prefix (t s p R F i e b₀ a C E N c d T Z L V : PTm n)
+    (hi : Γ ⊢[PRAAx] le i F) (hR : Γ ⊢[PRAAx] le one R) (hb₀ : Γ ⊢[PRAAx] le one b₀) (hF : Γ ⊢[PRAAx] le one F)
+    (he : Γ ⊢[PRAAx] le one e) (ha : Γ ⊢[PRAAx] le one a) (hE : Γ ⊢[PRAAx] le one E)
+    (hN : Γ ⊢[PRAAx] le one N) (hc : Γ ⊢[PRAAx] le one c) (hd : Γ ⊢[PRAAx] le one d)
+    (width : Γ ⊢[PRAAx] le (a+C) (E*T))
+    (phaseCap : Γ ⊢[PRAAx] le (e*T) (R*b₀)) (phaseStep : Γ ⊢[PRAAx] le (e*T) F)
+    (meshPay : Γ ⊢[PRAAx] le (frequencyCost t R e T) F)
+    (clockPay : Γ ⊢[PRAAx] le (frequencyClockCost t R F T) (unit p))
+    (residualPay : Γ ⊢[PRAAx] le (residualCost t e d) (b₀*((two*c)*unit s)))
+    (stepPay : Γ ⊢[PRAAx] le (stepSizeCost e d) F)
+    (gaussianPay : Γ ⊢[PRAAx] le (candidateCost t L e b₀ c d) F)
+    (gaussianClock : Γ ⊢[PRAAx] le (candidateClockCost t L F) (unit p))
+    (anchor : Γ ⊢[PRAAx] bounded Z L one) (anchorCode : Γ ⊢[PRAAx] canonical Z)
+    (rows : Γ ⊢[PRAAx] spatialResiduals s F p R e b₀ a C E N c d)
+    (initial : Γ ⊢[PRAAx] distanceBounded (mass p R zero (b₀*F) a C E N c d) Z V (F*unit t)) :
+    Γ ⊢[PRAAx] distanceBounded (mass p R (e*i) (b₀*F) a C E N c d)
+      (gaussian p (e*i) (b₀*F) c d Z) (V+two*i) (F*unit t) := by
+  have steps : Γ ⊢[PRAAx] meshSteps F p R e (b₀*F) a C E N c d Z one one (F*unit t) := by
+    ipra_enter [hi] with [hR, hb₀, hF, he, ha, hE, hN, hc, hd, width, phaseCap, phaseStep, meshPay, clockPay,
+      residualPay, stepPay, gaussianPay, gaussianClock, anchor, rows]
+      using [meshSteps, subst_spatialResiduals, GaussianFourierFrequencyErrorBudget.subst_frequencyCost,
+        GaussianFourierFrequencyErrorBudget.subst_frequencyClockCost, GaussianFourierFrequencyErrorBudget.subst_residualCost,
+        GaussianFourierCandidateErrorBudget.subst_candidateCost, GaussianFourierCandidateErrorBudget.subst_candidateClockCost,
+        GaussianFourierCandidateErrorBudget.subst_stepSizeCost, unit, pw, subst_ap2, one, two]
+    let sh (u : PTm n) := Syn.shift u
+    exact mesh_row (sh t) (sh s) (sh p) (sh R) (sh F) (var 0) (sh e) (sh b₀) (sh a) (sh C) (sh E) (sh N)
+      (sh c) (sh d) (sh T) (sh Z) (sh L) hR hb₀ hF he ha hE hN hc hd hi width phaseCap phaseStep meshPay
+      clockPay residualPay stepPay gaussianPay gaussianClock anchor rows
+  exact GaussianRationalDistanceOrder.distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
+    (finite_fourier_frequency_prefix F i p R e (b₀*F) a C E N c d Z V one one (F*unit t)
+      hi (positive_product _ _ hb₀ hF) hc anchorCode (positive_product _ _ hF (unit_positive t)) initial steps)
+
 theorem funded_fourier_mesh (t s p R F e b₀ a C E N c d T Z L V : PTm n)
     (hR : Γ ⊢[PRAAx] le one R) (hb₀ : Γ ⊢[PRAAx] le one b₀) (hF : Γ ⊢[PRAAx] le one F)
     (he : Γ ⊢[PRAAx] le one e) (ha : Γ ⊢[PRAAx] le one a) (hE : Γ ⊢[PRAAx] le one E)
@@ -131,24 +163,45 @@ theorem funded_fourier_mesh (t s p R F e b₀ a C E N c d T Z L V : PTm n)
     (rows : Γ ⊢[PRAAx] spatialResiduals s F p R e b₀ a C E N c d)
     (initial : Γ ⊢[PRAAx] distanceBounded (mass p R zero (b₀*F) a C E N c d) Z V (F*unit t)) :
     Γ ⊢[PRAAx] distanceBounded (mass p R (e*F) (b₀*F) a C E N c d)
-      (gaussian p (e*F) (b₀*F) c d Z) (V+two*F) (F*unit t) := by
-  have steps : Γ ⊢[PRAAx] meshSteps F p R e (b₀*F) a C E N c d Z one one (F*unit t) := by
-    ipra_enter [hi] with [hR, hb₀, hF, he, ha, hE, hN, hc, hd, width, phaseCap, phaseStep, meshPay, clockPay,
-      residualPay, stepPay, gaussianPay, gaussianClock, anchor, rows]
-      using [meshSteps, subst_spatialResiduals, GaussianFourierFrequencyErrorBudget.subst_frequencyCost,
-        GaussianFourierFrequencyErrorBudget.subst_frequencyClockCost, GaussianFourierFrequencyErrorBudget.subst_residualCost,
-        GaussianFourierCandidateErrorBudget.subst_candidateCost, GaussianFourierCandidateErrorBudget.subst_candidateClockCost,
-        GaussianFourierCandidateErrorBudget.subst_stepSizeCost, unit, pw, subst_ap2, one, two]
-    let sh (u : PTm n) := Syn.shift u
-    exact mesh_row (sh t) (sh s) (sh p) (sh R) (sh F) (var 0) (sh e) (sh b₀) (sh a) (sh C) (sh E) (sh N)
-      (sh c) (sh d) (sh T) (sh Z) (sh L) hR hb₀ hF he ha hE hN hc hd hi width phaseCap phaseStep meshPay
-      clockPay residualPay stepPay gaussianPay gaussianClock anchor rows
-  exact GaussianRationalDistanceOrder.distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-    (finite_fourier_frequency_mesh F p R e (b₀*F) a C E N c d Z V one one (F*unit t)
-      (positive_product _ _ hb₀ hF) hc anchorCode (positive_product _ _ hF (unit_positive t)) initial steps)
+      (gaussian p (e*F) (b₀*F) c d Z) (V+two*F) (F*unit t) :=
+  funded_fourier_prefix t s p R F F e b₀ a C E N c d T Z L V (le_refl F) hR hb₀ hF he ha hE hN hc hd
+    width phaseCap phaseStep meshPay clockPay residualPay stepPay gaussianPay gaussianClock anchor anchorCode rows initial
 
 /-- Normalize against the literal zero-frequency mass from this same
 spatial grid. It supplies the exact initial observation. -/
+theorem funded_fourier_prefix_zero_anchor (t s p R F i e b₀ a C E N c d T : PTm n)
+    (hi : Γ ⊢[PRAAx] le i F) (hR : Γ ⊢[PRAAx] le one R) (hb₀ : Γ ⊢[PRAAx] le one b₀) (hF : Γ ⊢[PRAAx] le one F)
+    (he : Γ ⊢[PRAAx] le one e) (ha : Γ ⊢[PRAAx] le one a) (hE : Γ ⊢[PRAAx] le one E)
+    (hN : Γ ⊢[PRAAx] le one N) (hc : Γ ⊢[PRAAx] le one c) (hd : Γ ⊢[PRAAx] le one d)
+    (width : Γ ⊢[PRAAx] le (a+C) (E*T))
+    (phaseCap : Γ ⊢[PRAAx] le (e*T) (R*b₀)) (phaseStep : Γ ⊢[PRAAx] le (e*T) F)
+    (meshPay : Γ ⊢[PRAAx] le (frequencyCost t R e T) F)
+    (clockPay : Γ ⊢[PRAAx] le (frequencyClockCost t R F T) (unit p))
+    (residualPay : Γ ⊢[PRAAx] le (residualCost t e d) (b₀*((two*c)*unit s)))
+    (stepPay : Γ ⊢[PRAAx] le (stepSizeCost e d) F)
+    (gaussianPay : Γ ⊢[PRAAx] le (candidateCost t (num 18*T) e b₀ c d) F)
+    (gaussianClock : Γ ⊢[PRAAx] le (candidateClockCost t (num 18*T) F) (unit p))
+    (rows : Γ ⊢[PRAAx] spatialResiduals s F p R e b₀ a C E N c d) :
+    let b := b₀*F
+    let Z := mass p R zero b a C E N c d
+    Γ ⊢[PRAAx] distanceBounded (mass p R (e*i) b a C E N c d) (gaussian p (e*i) b c d Z) two (unit t) := by
+  intro b Z
+  have hb := positive_product (Γ := Γ) b₀ F hb₀ hF
+  have hU := unit_positive (Γ := Γ) t
+  have hW := positive_product (Γ := Γ) F (unit t) hF hU
+  have zeroPhase : Γ ⊢[PRAAx] le (zero*(a+C)) (R*(b*E)) :=
+    le_congr (zero_mul _).eqSymm (.eqRefl _) (zero_le _)
+  have cap : Γ ⊢[PRAAx] le C (T*E) := le_congr (.eqRefl _) (mul_comm E T) (le_trans (le_add_left C a) width)
+  have anchor := mass_bound p R zero b a C E N c d T hR hb ha hE hN hc hd zeroPhase cap
+  have zc : Γ ⊢[PRAAx] canonical Z := qadd_canonical _ _
+  have initial := GaussianRationalPowerDifference.distance_refl_zero Z (F*unit t) hW
+  have near := funded_fourier_prefix t s p R F i e b₀ a C E N c d T Z (num 18*T) zero
+    hi hR hb₀ hF he ha hE hN hc hd width phaseCap phaseStep meshPay clockPay residualPay stepPay
+    gaussianPay gaussianClock anchor zc rows initial
+  have compare : Γ ⊢[PRAAx] le ((zero+two*i)*unit t) (two*(F*unit t)) := by
+    ipra_le (2*Groth.ι (Q.mk Γ (unit t)))*sl hi
+  exact distance_radius_mono _ _ _ _ _ _ hW hU compare near
+
 theorem funded_fourier_mesh_zero_anchor (t s p R F e b₀ a C E N c d T : PTm n)
     (hR : Γ ⊢[PRAAx] le one R) (hb₀ : Γ ⊢[PRAAx] le one b₀) (hF : Γ ⊢[PRAAx] le one F)
     (he : Γ ⊢[PRAAx] le one e) (ha : Γ ⊢[PRAAx] le one a) (hE : Γ ⊢[PRAAx] le one E)
@@ -164,21 +217,11 @@ theorem funded_fourier_mesh_zero_anchor (t s p R F e b₀ a C E N c d T : PTm n)
     (rows : Γ ⊢[PRAAx] spatialResiduals s F p R e b₀ a C E N c d) :
     let b := b₀*F
     let Z := mass p R zero b a C E N c d
-    Γ ⊢[PRAAx] distanceBounded (mass p R (e*F) b a C E N c d) (gaussian p (e*F) b c d Z) two (unit t) := by
-  intro b Z
-  have hb := positive_product (Γ := Γ) b₀ F hb₀ hF
-  have hU := unit_positive (Γ := Γ) t
-  have hW := positive_product (Γ := Γ) F (unit t) hF hU
-  have zeroPhase : Γ ⊢[PRAAx] le (zero*(a+C)) (R*(b*E)) :=
-    le_congr (zero_mul _).eqSymm (.eqRefl _) (zero_le _)
-  have cap : Γ ⊢[PRAAx] le C (T*E) := le_congr (.eqRefl _) (mul_comm E T) (le_trans (le_add_left C a) width)
-  have anchor := mass_bound p R zero b a C E N c d T hR hb ha hE hN hc hd zeroPhase cap
-  have zc : Γ ⊢[PRAAx] canonical Z := qadd_canonical _ _
-  have initial := GaussianRationalPowerDifference.distance_refl_zero Z (F*unit t) hW
-  have near := funded_fourier_mesh t s p R F e b₀ a C E N c d T Z (num 18*T) zero
-    hR hb₀ hF he ha hE hN hc hd width phaseCap phaseStep meshPay clockPay residualPay stepPay
-    gaussianPay gaussianClock anchor zc rows initial
-  exact distance_radius_mono _ _ _ _ _ _ hW hU (by ipra_le 0) near
+    Γ ⊢[PRAAx] distanceBounded (mass p R (e*F) b a C E N c d) (gaussian p (e*F) b c d Z) two (unit t) :=
+  funded_fourier_prefix_zero_anchor t s p R F F e b₀ a C E N c d T (le_refl F) hR hb₀ hF he ha hE hN hc hd
+    width phaseCap phaseStep meshPay clockPay residualPay stepPay gaussianPay gaussianClock rows
+
+#print axioms funded_fourier_prefix_zero_anchor
 
 #print axioms funded_fourier_mesh_zero_anchor
 

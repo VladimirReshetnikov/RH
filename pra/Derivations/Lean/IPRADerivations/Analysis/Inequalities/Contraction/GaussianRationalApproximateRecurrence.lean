@@ -58,12 +58,12 @@ private def invariant (f g : PTm 2) (i N x y T S D : PTm n) : Fm PTm n :=
 
 ipra_subst invariant
 
-/-- An (N)-step stable recurrence propagates the initial error and
-adds at most (N) times the sum of the two local error numerators. -/
-theorem accumulated_error (f g m : PTm 2) (N x y z T A C D : PTm n)
-    (hD : Γ ⊢[PRAAx] le one D) (initial : Γ ⊢[PRAAx] distanceBounded (inst2 f zero x) (inst2 g zero y) T D)
+/-- A prefix of a stable recurrence accumulates the two local errors
+only through the selected endpoint. -/
+theorem accumulated_error_at (f g m : PTm 2) (N i x y z T A C D : PTm n)
+    (hi : Γ ⊢[PRAAx] le i N) (hD : Γ ⊢[PRAAx] le one D) (initial : Γ ⊢[PRAAx] distanceBounded (inst2 f zero x) (inst2 g zero y) T D)
     (rows : Γ ⊢[PRAAx] step f g m N x y z A C D) :
-    Γ ⊢[PRAAx] distanceBounded (inst2 f N x) (inst2 g N y) (T+N*(A+C)) D := by
+    Γ ⊢[PRAAx] distanceBounded (inst2 f i x) (inst2 g i y) (T+i*(A+C)) D := by
   let sh (u : PTm n) := Syn.shift u
   have rows' : Γ.map Fm.shift ⊢[PRAAx] step f g m (sh N) (sh x) (sh y) (sh z) (sh A) (sh C) (sh D) := by
     simpa only [Fm.shift, Syn.shift, sh, subst_step] using rows.shift
@@ -84,9 +84,15 @@ theorem accumulated_error (f g m : PTm 2) (N x y z T A C D : PTm n)
           stepData.andE₁ ih stepData.andE₂.andE₁ stepData.andE₂.andE₂
         exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _) resultStep
       simpa only [i, sh, Δ, stepInv, subst_repl_shift] using advance
-  have result : Γ ⊢[PRAAx] invariant f g N N x y T (A+C) D := by
-    simpa only [subst_invariant, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift, sh, PTm.subst_add] using all.allE N
-  exact result.impE (le_refl N)
+  have result : Γ ⊢[PRAAx] invariant f g i N x y T (A+C) D := by
+    simpa only [subst_invariant, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift, sh, PTm.subst_add] using all.allE i
+  exact result.impE hi
+
+theorem accumulated_error (f g m : PTm 2) (N x y z T A C D : PTm n)
+    (hD : Γ ⊢[PRAAx] le one D) (initial : Γ ⊢[PRAAx] distanceBounded (inst2 f zero x) (inst2 g zero y) T D)
+    (rows : Γ ⊢[PRAAx] step f g m N x y z A C D) :
+    Γ ⊢[PRAAx] distanceBounded (inst2 f N x) (inst2 g N y) (T+N*(A+C)) D :=
+  accumulated_error_at f g m N N x y z T A C D (le_refl N) hD initial rows
 
 #print axioms accumulated_error
 

@@ -8153,6 +8153,7 @@ import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierCandidat
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierFundedMesh
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierUniformSpatialResidual
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierCofinalTransform
+import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierIntegerMesh
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierFrequencyCancellation
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierSqrtNormalization
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierPeriodization

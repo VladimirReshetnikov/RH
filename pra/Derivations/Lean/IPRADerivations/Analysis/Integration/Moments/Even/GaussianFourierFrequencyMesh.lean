@@ -16,7 +16,7 @@ open GaussianFourierFrequencyRecurrence (mass)
 open GaussianFourierGaussianRecurrence (gaussian gaussian_zero multiplier subst_gaussian subst_multiplier)
 open GaussianFourierGridTelescope (subst_gridData)
 open GaussianFourierMomentGrid (zeroMoment)
-open GaussianRationalApproximateRecurrence (accumulated_error step)
+open GaussianRationalApproximateRecurrence (accumulated_error_at step)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalFiniteSum (subst_sum)
 open GaussianRationalHorner (canonical subst_qadd subst_qmul)
@@ -111,14 +111,14 @@ private theorem compiled_steps (F p R e b a C E N c d Z U V D : PTm n)
       (distance_congr (g (succ i)).eqSymm (GaussianRationalSyntheticDivision.qmul_congr w (g i)).eqSymm
         (.eqRefl _) (.eqRefl _) old.andE₂.andE₂))
 
-/-- Paid local errors on the finite mesh imply a global comparison
-with the original Gaussian observation at its last frequency. -/
-theorem finite_fourier_frequency_mesh (F p R e b a C E N c d Z T U V D : PTm n)
-    (hb : Γ ⊢[PRAAx] le one b) (hc : Γ ⊢[PRAAx] le one c) (hz : Γ ⊢[PRAAx] canonical Z)
+/-- Paid local errors on the finite mesh give the original Gaussian
+comparison at every retained prefix. -/
+theorem finite_fourier_frequency_prefix (F i p R e b a C E N c d Z T U V D : PTm n)
+    (hi : Γ ⊢[PRAAx] le i F) (hb : Γ ⊢[PRAAx] le one b) (hc : Γ ⊢[PRAAx] le one c) (hz : Γ ⊢[PRAAx] canonical Z)
     (hD : Γ ⊢[PRAAx] le one D)
     (initial : Γ ⊢[PRAAx] distanceBounded (mass p R zero b a C E N c d) Z T D)
     (rows : Γ ⊢[PRAAx] meshSteps F p R e b a C E N c d Z U V D) :
-    Γ ⊢[PRAAx] distanceBounded (mass p R (e*F) b a C E N c d) (gaussian p (e*F) b c d Z) (T+F*(U+V)) D := by
+    Γ ⊢[PRAAx] distanceBounded (mass p R (e*i) b a C E N c d) (gaussian p (e*i) b c d Z) (T+i*(U+V)) D := by
   let x := massData p R e b a C E N c d
   let y := gaussianData p e b c d Z
   let z := multiplierData e b c d
@@ -134,9 +134,17 @@ theorem finite_fourier_frequency_mesh (F p R e b a C E N c d Z T U V D : PTm n)
   have start : Γ ⊢[PRAAx] distanceBounded (inst2 massBody zero x) (inst2 gaussianBody zero y) T D :=
     distance_congr (f.eqTrans f0).eqSymm ((g.eqTrans g0).eqTrans (gaussian_zero p b c d Z hb hc hz)).eqSymm
       (.eqRefl _) (.eqRefl _) initial
-  have near := accumulated_error massBody gaussianBody multiplierBody F x y z T U V D hD start
+  have near := accumulated_error_at massBody gaussianBody multiplierBody F i x y z T U V D hi hD start
     (compiled_steps F p R e b a C E N c d Z U V D rows)
-  exact distance_congr (mass_at F p R e b a C E N c d) (gaussian_at F p e b c d Z) (.eqRefl _) (.eqRefl _) near
+  exact distance_congr (mass_at i p R e b a C E N c d) (gaussian_at i p e b c d Z) (.eqRefl _) (.eqRefl _) near
+
+theorem finite_fourier_frequency_mesh (F p R e b a C E N c d Z T U V D : PTm n)
+    (hb : Γ ⊢[PRAAx] le one b) (hc : Γ ⊢[PRAAx] le one c) (hz : Γ ⊢[PRAAx] canonical Z)
+    (hD : Γ ⊢[PRAAx] le one D)
+    (initial : Γ ⊢[PRAAx] distanceBounded (mass p R zero b a C E N c d) Z T D)
+    (rows : Γ ⊢[PRAAx] meshSteps F p R e b a C E N c d Z U V D) :
+    Γ ⊢[PRAAx] distanceBounded (mass p R (e*F) b a C E N c d) (gaussian p (e*F) b c d Z) (T+F*(U+V)) D :=
+  finite_fourier_frequency_prefix F F p R e b a C E N c d Z T U V D (le_refl F) hb hc hz hD initial rows
 
 #print axioms finite_fourier_frequency_mesh
 
