@@ -1,6 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaTimedMarkedMoment
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.RationalFiniteCauchySchwarz
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.RationalSumConstants
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.RationalSumAdditivity
 
 /-! Cauchy–Schwarz at the positive candidate indices of the original marked
 prime detector and the exact time-scaled theta moment. -/
@@ -119,6 +121,13 @@ def envelopeBound (f detector r : PTm 2) (N X U V x y z : PTm n) : Fm PTm n :=
 def firstMoment (detector r : PTm 2) (X y z : PTm n) : PTm n :=
   sum (weightedBody (mask detector) (envelope r)) X (pairT y z)
 
+private theorem first_moment_read (detector r : PTm 2) (i y z : PTm n) :
+    Γ ⊢[PRAAx] inst2 (weightedBody (mask detector) (envelope r)) i (pairT y z) ≐
+      scale (inst2 (markedBody detector) (succ i) y) (inst2 r i z) := by
+  rw [RationalFiniteCauchySchwarz.weighted_at]
+  exact multiply_congr (GaussianRationalSyntheticBounds.natCode_congr (mask_at detector i y z))
+    (envelope_at r i y z)
+
 /-- A rational fold of the same positive candidate slots and the same mask
 is the original marked first moment. -/
 theorem first_moment_congr (f detector r : PTm 2) (X y z x : PTm n)
@@ -130,13 +139,103 @@ theorem first_moment_congr (f detector r : PTm 2) (X y z x : PTm n)
   unfold firstMoment
   ipra_qsum_congr [hi] using [subst_pairT]
   let Δ := lt (var 0) (Syn.shift X) :: Γ.map Fm.shift
-  have read := mask_at (Γ := Δ) detector (var 0) (Syn.shift y) (Syn.shift z)
-  have mark := by ipra_congr (natCode (var 0) : PTm 1) with [read] using [subst_natCode]
-  have weighted := multiply_congr mark
-    (envelope_at (Γ := Δ) r (var 0) (Syn.shift y) (Syn.shift z))
-  have actual := (Prf.impE rows.allOpen.wk hi).eqTrans weighted.eqSymm
-  simpa only [RationalFiniteSum.term, RationalFiniteCauchySchwarz.weighted_at, scale, Syn.shift] using
-    GaussianRationalLinearProduct.rational_eq_of_code actual
+  have read := first_moment_read (Γ := Δ) detector r (var 0) (Syn.shift y) (Syn.shift z)
+  have actual := (Prf.impE rows.allOpen.wk hi).eqTrans read.eqSymm
+  simpa only [RationalFiniteSum.term, Syn.shift, Δ] using GaussianRationalLinearProduct.rational_eq_of_code actual
+
+/-- The marked sum of a constant is that constant multiplied by
+the inclusive marked count. -/
+theorem first_moment_constant (detector : PTm 2) (X q a y c : PTm n) :
+    Γ ⊢[PRAAx] firstMoment detector RationalSumConstants.constantBody X (parameters q a y) c ≐
+      scale (markedCount detector X (parameters q a y)) c := by
+  let w := parameters q a y
+  let r := RationalSumConstants.constantBody
+  let f := natCode (mask detector)
+  let x := pairT w c
+  have rescale : Γ ⊢[PRAAx] RationalSumLinearity.scaledSum f X c x ≐
+      firstMoment detector r X w c := by
+    apply first_moment_congr
+    ipra_enter [_hi] using [w, x, subst_pairT]
+    let Δ := lt (var 0) (Syn.shift X) :: Γ.map Fm.shift
+    let i : PTm (n+1) := var 0
+    let v := Syn.shift w
+    let d := Syn.shift c
+    have maskCode := GaussianRationalSyntheticBounds.natCode_congr
+      (mask_at (Γ := Δ) detector i v d)
+    have unfoldCode : inst2 f i (pairT v d) = natCode (inst2 (mask detector) i (pairT v d)) := by
+      simp only [f, inst2, subst_natCode]
+    have read := (RationalSumLinearity.scaled_term (Γ := Δ) f i d (pairT v d)).eqTrans
+      (multiply_congr (.eqRefl _) ((show Δ ⊢[PRAAx] inst2 f i (pairT v d) ≐ _ by
+        rw [unfoldCode]; exact .eqRefl _).eqTrans maskCode))
+    simpa only [RationalFiniteSum.term, RationalSumConstants.constantBody, r, scale, inst2, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Syn.shift,
+      i, v, d, w, Δ, TwistChoiceSelection.parameters, subst_pairT] using
+      read.eqTrans (RationalAlgebra.multiply_commutative _ _)
+  have code := (RationalSumConstants.sum_nat_codes (Γ := Γ) (mask detector) X x).eqTrans
+    (GaussianRationalSyntheticBounds.natCode_congr (mask_count detector X q a y c))
+  exact rescale.eqSymm.eqTrans ((RationalSumLinearity.sum_homogeneous f X c x).eqTrans
+    ((multiply_congr (.eqRefl _) code).eqTrans (RationalAlgebra.multiply_commutative _ _)))
+
+/-- Any lower bound valid at the marked candidates funds the same
+bound times their original count. -/
+theorem first_moment_lower_of_marks (detector r : PTm 2) (X q a y z c : PTm n)
+    (funding : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift X) ⟶
+      (inst2 (markedBody detector) (succ (var 0)) (Syn.shift (parameters q a y)) ≐ one) ⟶
+      rationalLE (Syn.shift c) (inst2 r (var 0) (Syn.shift z)))) :
+    Γ ⊢[PRAAx] rationalLE (scale (markedCount detector X (parameters q a y)) c)
+      (firstMoment detector r X (parameters q a y) z) := by
+  refine rationalLE_congr (first_moment_constant detector X q a y c) (.eqRefl _) ?_
+  unfold firstMoment
+  ipra_qsum_congr [hi] using [subst_pairT]
+  let Δ := lt (var 0) (Syn.shift X) :: Γ.map Fm.shift
+  let i : PTm (n+1) := var 0
+  let x := parameters (Syn.shift q) (Syn.shift a) (Syn.shift y)
+  let C := Syn.shift c
+  let d := inst2 r i (Syn.shift z)
+  let b := inst2 (markedBody detector) (succ i) x
+  have left := first_moment_read (Γ := Δ) detector RationalSumConstants.constantBody i x C
+  have right := first_moment_read (Γ := Δ) detector r i x (Syn.shift z)
+  have lower : Δ ⊢[PRAAx] (b ≐ one) ⟶ rationalLE C d := by
+    simpa only [x, b, C, d, i, Δ, Syn.shift, TwistChoiceSelection.parameters, subst_pairT] using Prf.impE funding.allOpen.wk hi
+  have constantAt : inst2 RationalSumConstants.constantBody i C = C := RationalSumConstants.term_constant i C
+  rw [constantAt] at left
+  refine rationalLE_congr left.eqSymm right.eqSymm ?_
+  change Δ ⊢[PRAAx] rationalLE (scale b C) (scale b d)
+  ipra_cases (mark_cases detector (succ i) x) as [off, on] with [lower]
+  · have bz := GaussianRationalSyntheticBounds.natCode_congr off
+    have low := (multiply_congr bz (.eqRefl C)).eqTrans (multiply_nat_zero C)
+    have high := (multiply_congr bz (.eqRefl d)).eqTrans (multiply_nat_zero d)
+    exact rationalLE_congr low.eqSymm high.eqSymm (reflexive _)
+  · exact RationalArithmetic.multiply_monotone (natCode b) C d
+      (GaussianRationalSyntheticBounds.natCode_nonnegative b) (Prf.impE lower on)
+
+/-- Adding two scores before applying the fixed detector mask adds their
+two exact marked first moments. -/
+theorem first_moment_additive (detector f g : PTm 2) (X y z : PTm n) :
+    Γ ⊢[PRAAx] firstMoment detector (RationalArithmetic.add f g) X y z ≐
+      RationalArithmetic.add (firstMoment detector f X y z) (firstMoment detector g X y z) := by
+  let u := weightedBody (mask detector) (envelope f)
+  let v := weightedBody (mask detector) (envelope g)
+  let x := pairT y z
+  have together : Γ ⊢[PRAAx] RationalSumAdditivity.addedSum u v X x x ≐
+      firstMoment detector (RationalArithmetic.add f g) X y z := by
+    apply first_moment_congr
+    ipra_enter [_hi] using [x, subst_pairT]
+    let Δ := lt (var 0) (Syn.shift X) :: Γ.map Fm.shift
+    let i : PTm (n+1) := var 0
+    let y' := Syn.shift y
+    let z' := Syn.shift z
+    let x' := pairT y' z'
+    let b := natCode (inst2 (markedBody detector) (succ i) y')
+    let F := inst2 f i z'
+    let G := inst2 g i z'
+    have read := RationalSumAdditivity.added_term (Γ := Δ) u v i x' x'
+    have taken := RationalAlgebra.add_congr (first_moment_read (Γ := Δ) detector f i y' z')
+      (first_moment_read detector g i y' z')
+    have dist := RationalAlgebra.multiply_add (Γ := Δ) b F G
+    simpa only [RationalFiniteSum.term, Syn.shift, Δ, i, x', y', z', scale, b, F, G,
+      inst2, RationalArithmetic.subst_add] using
+      read.eqTrans (taken.eqTrans dist.eqSymm)
+  exact together.eqSymm.eqTrans (RationalSumAdditivity.sum_additive u v X x x)
 
 private theorem square_row_le (f detector r : PTm 2) (N U V i x y z : PTm n)
     (domination : Γ ⊢[PRAAx] (inst2 (markedBody detector) (succ i) y ≐ one) ⟶
@@ -211,6 +310,9 @@ theorem marked_first_moment_le (f detector r : PTm 2) (N X U V x q a y z : PTm n
   ipra_congr (natCode (var 0) : PTm 1) with [mask_count detector X q a y z] using [subst_natCode, d, w]
 
 #print axioms first_moment_congr
+#print axioms first_moment_constant
+#print axioms first_moment_lower_of_marks
+#print axioms first_moment_additive
 #print axioms marked_count_le
 #print axioms marked_first_moment_le
 

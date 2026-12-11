@@ -1,3 +1,4 @@
+import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.RationalSumLinearity
 import IPRADerivations.Analysis.RationalArithmetic.Powers.RationalPowerBounds.RationalReciprocalPowerTail
 
@@ -13,6 +14,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.RationalSumConstants
 
 open_ipra
+open GaussianRationalSyntheticBounds (natCode natCode_add natCode_congr subst_natCode)
 open GaussianEuclideanDistanceName (fraction fraction_represents)
 open GaussianRationalHorner (positive_product)
 open RationalAlgebra (add_congr multiply_congr)
@@ -83,5 +85,27 @@ theorem sum_constant (K c : PTm n) (hc : Γ ⊢[PRAAx] RationalNormalForm.wellFo
     exact RationalArgmin.rationalEq_congr (.eqRefl _) (multiply_one_right _ hc'.wk).eqSymm (.eqRefl _)
   exact (RationalFiniteSum.sum_ext _ _ _ _ _ h).eqTrans ((RationalSumLinearity.sum_homogeneous oneBody K c zero).eqTrans
     (multiply_congr (.eqRefl _) (sum_ones K)))
+
+/-- Summing natural values as rational codes is the natural sum
+embedded in the rational representation. -/
+theorem sum_nat_codes (f : PTm 2) (N x : PTm n) :
+    Γ ⊢[PRAAx] sum (GaussianRationalSyntheticBounds.natCode f) N x ≐
+      GaussianRationalSyntheticBounds.natCode (ap2 (sumF f) N x) := by
+  ipra_qfind_at N with (sum (natCode f) (var 0) (Syn.shift x) ≐ natCode (ap2 (sumF f) (var 0) (Syn.shift x)))
+    (by trivial) [RationalFiniteSum.subst_sum, subst_natCode, subst_ap2]
+  · exact (RationalFiniteSum.sum_zero _ _).eqTrans
+      (RationalReciprocalPowerTail.zero_fraction.eqSymm.eqTrans
+        (natCode_congr (LeanProofs.IPRA.sum_zero f x).eqSymm))
+  · ipra_step [ih] using [RationalFiniteSum.subst_sum, subst_natCode, subst_ap2]
+    let j : PTm (n+1) := var 0
+    have row : term (natCode f) j (Syn.shift x) = natCode (inst2 f j (Syn.shift x)) := by
+      simp only [term, inst2, subst_natCode]
+    exact (RationalFiniteSum.sum_succ _ _ _).eqTrans
+      ((add_congr ih (show _ ⊢[PRAAx] term (natCode f) j (Syn.shift x) ≐ natCode (inst2 f j (Syn.shift x)) by
+        rw [row]
+        exact .eqRefl _)).eqTrans
+        ((natCode_add _ _).eqTrans (natCode_congr (sum_succ' f j (Syn.shift x)).eqSymm)))
+
+#print axioms sum_nat_codes
 
 end LeanProofs.IPRA.Analysis.RationalSumConstants
