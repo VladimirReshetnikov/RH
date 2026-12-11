@@ -83,7 +83,7 @@ abbrev weights : PTm 2 := sampleBody weightF
 def commonData (p M a C E c d : PTm n) : PTm n := sampleData p M a C E (pairT c d)
 ipra_subst commonData
 
-private theorem common_moment_at (p i j M a C E c d : PTm n) :
+theorem common_moment_at (p i j M a C E c d : PTm n) :
     let t := grid i M a C E
     Γ ⊢[PRAAx] inst2 (momentBody nodes weights) i (pairT j (commonData p M a C E c d)) ≐
       qmul (weight p (fstT t) (sndT t) c d) (power (fraction (fstT t) (sndT t)) (two*j)) := by
