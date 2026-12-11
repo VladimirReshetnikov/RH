@@ -37,6 +37,7 @@ local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 /-- The first-moment coefficient leaves room for both sequences and the
 dyadic quadrature within the original detector schedule. -/
 def firstCost (k : PTm n) : PTm n := num 8*pw (succ (two*k)) two
+ipra_subst firstCost
 
 theorem cost_squared (k : PTm n) (hk : Γ ⊢[PRAAx] le two k) :
     Γ ⊢[PRAAx] le (totalCost k) (firstCost k*firstCost k) := by

@@ -84,6 +84,30 @@ theorem sample_panel_at (f : PTm 2) (i t N K T j p x z H : PTm n) :
       (congrSnd values).eqTrans (snd_pair (pairT x z) H)]
     using [subst_nodeSample, g, s]
 
+/-- The unweighted column is the original sampled first moment at this grid node. -/
+theorem sampled_first_moment (detector f : PTm 2) (X t y N K T j p x z H : PTm n) :
+    let U := K+t
+    let V := T*K
+    let d := gridData N K T j p x z H
+    let obs := sampleData N U V (originalData U V j p x z) H
+    Γ ⊢[PRAAx] column (markedEntries detector (samplePanels f)) t X (pairT y d) ≐
+      firstMoment detector (lowerBody (originalBody f)) X y obs := by
+  intro U V d obs
+  let a := samplePanels f
+  apply first_moment_congr
+  ipra_enter [_hi] using [d, obs, U, V, subst_gridData, subst_sampleData, subst_originalData, subst_pairT]
+  let Δ := lt (var 0) (Syn.shift X) :: Γ.map Fm.shift
+  let i : PTm (n+1) := var 0
+  let d' := gridData (Syn.shift N) (Syn.shift K) (Syn.shift T) (Syn.shift j) (Syn.shift p)
+    (Syn.shift x) (Syn.shift z) (Syn.shift H)
+  have read := (GaussianRationalFubini.column_entry (Γ := Δ) (markedEntries detector a)
+    i (Syn.shift t) (pairT (Syn.shift y) d')).eqTrans
+      (marked_entry_at detector a i (Syn.shift t) (Syn.shift y) d')
+  have sample := sample_panel_at (Γ := Δ) f i (Syn.shift t) (Syn.shift N) (Syn.shift K) (Syn.shift T)
+    (Syn.shift j) (Syn.shift p) (Syn.shift x) (Syn.shift z) (Syn.shift H)
+  simpa only [GaussianRationalFubini.column_body_at, scale, Syn.shift, Δ, a, d', i] using
+    read.eqTrans (multiply_congr (.eqRefl _) sample)
+
 /-- The column of the actual quadrature matrix reads the original sampled
 first moment with exactly the harmonic weight of that panel. -/
 theorem weighted_sample_column (detector f : PTm 2) (X t y N K T j p x z H : PTm n) :
@@ -95,26 +119,13 @@ theorem weighted_sample_column (detector f : PTm 2) (X t y N K T j p x z H : PTm
       (pairT y d) ≐ multiply (fraction one U) (firstMoment detector (lowerBody (originalBody f)) X y obs) := by
   intro U V d obs
   let a := samplePanels f
-  have original : Γ ⊢[PRAAx] column (markedEntries detector a) t X (pairT y d) ≐
-      firstMoment detector (lowerBody (originalBody f)) X y obs := by
-    apply first_moment_congr
-    ipra_enter [_hi] using [d, obs, U, V, subst_gridData, subst_sampleData, subst_originalData, subst_pairT]
-    let Δ := lt (var 0) (Syn.shift X) :: Γ.map Fm.shift
-    let i : PTm (n+1) := var 0
-    let d' := gridData (Syn.shift N) (Syn.shift K) (Syn.shift T) (Syn.shift j) (Syn.shift p)
-      (Syn.shift x) (Syn.shift z) (Syn.shift H)
-    have read := (GaussianRationalFubini.column_entry (Γ := Δ) (markedEntries detector a)
-      i (Syn.shift t) (pairT (Syn.shift y) d')).eqTrans
-        (marked_entry_at detector a i (Syn.shift t) (Syn.shift y) d')
-    have sample := sample_panel_at (Γ := Δ) f i (Syn.shift t) (Syn.shift N) (Syn.shift K) (Syn.shift T)
-      (Syn.shift j) (Syn.shift p) (Syn.shift x) (Syn.shift z) (Syn.shift H)
-    simpa only [GaussianRationalFubini.column_body_at, scale, Syn.shift, Δ, a, d', i] using
-      read.eqTrans (multiply_congr (.eqRefl _) sample)
   have fixedWeight := harmonic_weight_at (Γ := Γ) t N K T j p x z H
-  have sameFirst := (column_first_moment detector a t X y d).eqSymm.eqTrans original
+  have sameFirst := (column_first_moment (Γ := Γ) detector a t X y d).eqSymm.eqTrans
+    (sampled_first_moment detector f X t y N K T j p x z H)
   exact (weighted_first_moment_at detector harmonicWeight a t X y d).eqTrans (multiply_congr fixedWeight sameFirst)
 
 #print axioms sample_panel_at
+#print axioms sampled_first_moment
 #print axioms weighted_sample_column
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaDetectorSamples
