@@ -56,7 +56,7 @@ private theorem inverse_decay_bound (p a b : PTm n)
         (one_mul_canonical y yCan))
   exact bound_congr cancel (Common.mul_one_right _) (Common.mul_one_right _) raw
 
-private theorem node_decay (p a P c d k K : PTm n)
+theorem node_decay (p a P c d k K : PTm n)
     (hP : Γ ⊢[PRAAx] le one P) (hc : Γ ⊢[PRAAx] le one c) (hd : Γ ⊢[PRAAx] le one d)
     (hk : Γ ⊢[PRAAx] le one k) (space : Γ ⊢[PRAAx] le (k*P) a) (range : Γ ⊢[PRAAx] le k K)
     (hour : Γ ⊢[PRAAx] le (two*c*(K*K)) (unit p)) :

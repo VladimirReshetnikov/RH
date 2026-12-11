@@ -82,7 +82,7 @@ private theorem majorant_sum (k : PTm 2) (N x α β : PTm n) :
 
 def average (f : PTm 2) (N x : PTm n) : PTm n := qmul (weight one one N) (sum f N x)
 
-private theorem scaled_constant (q N : PTm n) (hN : Γ ⊢[PRAAx] le one N) (hq : Γ ⊢[PRAAx] canonical q) :
+theorem scaled_constant (q N : PTm n) (hN : Γ ⊢[PRAAx] le one N) (hq : Γ ⊢[PRAAx] canonical q) :
     Γ ⊢[PRAAx] qmul (weight one one N) (natScale N q) ≐ q := by
   have hOne : Γ ⊢[PRAAx] weight one one one ≐ GaussianRationalReciprocal.qone :=
     (unit_weight one (le_refl one)).eqSymm.eqTrans RationalGaussianEmbedding.embed_one
