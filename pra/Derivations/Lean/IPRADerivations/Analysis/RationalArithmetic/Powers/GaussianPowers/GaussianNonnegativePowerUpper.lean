@@ -36,7 +36,8 @@ theorem radius_real_represents (a b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
     simp only [radiusNumerator, ComplexLogarithmRemainder.eval_re_code]) (.eqRefl _)
     (radius_represents a b hb).andE₁
 
-private theorem natural_upper (x y a b c d A B : PTm n)
+/-- Clear a one-sided error bound between nonnegative rational representations. -/
+theorem natural_upper (x y a b c d A B : PTm n)
     (hx : Γ ⊢[PRAAx] RationalArithmetic.represents x (ZT.ofNat a) b)
     (hy : Γ ⊢[PRAAx] RationalArithmetic.represents y (ZT.ofNat c) d)
     (h : Γ ⊢[PRAAx] upper x y A B) :
