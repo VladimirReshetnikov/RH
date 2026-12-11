@@ -1,5 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ModelGermPole
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRationalMatrixFiniteSums
+import IPRADerivations.Core.InductTactics
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
 
 /-!
 # The low coefficients of the finite geometric sum of a linear table
@@ -45,18 +47,15 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
-open GaussianRationalHorner (qzero qadd qmul qmul_canonical)
-open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qmul_zero_left qmul_zero_right)
+open GaussianRationalHorner (qzero qadd qmul)
+open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalPolynomialPowers (powerPrefix prefix_zero prefix_succ prefix_coefficient_succ)
 open GaussianRationalPolynomialBuffers (leftPad added added_lookup pad_tail)
-open GaussianRationalPolynomialProduct (coefficient contribution contributionBody
+open GaussianRationalPolynomialProduct (coefficient contribution
   contribution_body_at contribution_inside contribution_outside)
-open GaussianRationalLinearProduct (padded padded_inside padded_outside padded_congr)
-open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianReciprocalHorner (qmul_associative)
-open GaussianRationalCoefficientScaling (qmul_add)
+open GaussianRationalLinearProduct (padded padded_inside padded_outside)
 open PrimeWindowTowerModelGeometric (advance stage table stage_zero
-  stage_succ stage_length stage_congr)
+  stage_succ stage_length)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -71,21 +70,17 @@ ipra_subst prefixCapLaw
 /-- **The stored power `C^j` does not depend on the cap.** -/
 theorem prefix_cap (C N K K' j : PTm n) (hK : Γ ⊢[PRAAx] le j K) (hK' : Γ ⊢[PRAAx] le j K') :
     Γ ⊢[PRAAx] powerPrefix C N K j ≐ powerPrefix C N K' j := by
-  have all : Γ ⊢[PRAAx]
-      .all (prefixCapLaw (Syn.shift C) (Syn.shift N) (Syn.shift K) (Syn.shift K') (var 0)) := by
-    ipra_qfind (by trivial) [subst_prefixCapLaw]
-    · exact .impI (.impI ((prefix_zero C N K).eqTrans (prefix_zero C N K').eqSymm))
-    · refine .impI (.impI ?_)
-      exact (prefix_succ _ _ _ _ Prf.hyp1).eqTrans
-        ((GaussianPolynomialDeterminantTerms.product_congr
-            (.impE (.impE Prf.hyp2 (le_trans (le_succ_self _) Prf.hyp1))
-              (le_trans (le_succ_self _) Prf.hyp0))
-            (.eqRefl _) (.eqRefl _) (.eqRefl _)).eqTrans
-          (prefix_succ _ _ _ _ Prf.hyp0).eqSymm)
-  have gate : Γ ⊢[PRAAx] prefixCapLaw C N K K' j := by
-    simpa only [subst_prefixCapLaw, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using
-      all.allE j
-  exact .impE (.impE gate hK) hK'
+  suffices h : Γ ⊢[PRAAx] prefixCapLaw C N K K' j from (h.impE hK).impE hK'
+  unfold prefixCapLaw
+  ipra_induct j
+  · exact .impI (.impI ((prefix_zero C N K).eqTrans (prefix_zero C N K').eqSymm))
+  · ipra_step [ih]
+    ipra_enter [h1, h2] with [ih]
+    exact (prefix_succ _ _ _ _ h1).eqTrans
+      ((GaussianPolynomialDeterminantTerms.product_congr
+          ((ih.impE (by ipra_le!)).impE (by ipra_le!))
+          (.eqRefl _) (.eqRefl _) (.eqRefl _)).eqTrans
+        (prefix_succ _ _ _ _ h2).eqSymm)
 
 /-- One step of the geometric sum with the stored power read at another cap. -/
 theorem advance_cap {C N K K' j Q Q' : PTm n} (hQ : Γ ⊢[PRAAx] Q ≐ Q')
@@ -105,21 +100,16 @@ ipra_subst stageCapLaw
 /-- **The stage `j` of the geometric sum does not depend on the cap.** -/
 theorem stage_cap (C N K K' j : PTm n) (hK : Γ ⊢[PRAAx] le j K) (hK' : Γ ⊢[PRAAx] le j K') :
     Γ ⊢[PRAAx] stage C N K j ≐ stage C N K' j := by
-  have all : Γ ⊢[PRAAx]
-      .all (stageCapLaw (Syn.shift C) (Syn.shift N) (Syn.shift K) (Syn.shift K') (var 0)) := by
-    ipra_qfind (by trivial) [subst_stageCapLaw]
-    · exact .impI (.impI ((stage_zero C N K).eqTrans (stage_zero C N K').eqSymm))
-    · refine .impI (.impI ?_)
-      exact (stage_succ _ _ _ _).eqTrans
-        ((advance_cap
-            (.impE (.impE Prf.hyp2 (le_trans (le_succ_self _) Prf.hyp1))
-              (le_trans (le_succ_self _) Prf.hyp0))
-            (prefix_cap _ _ _ _ _ Prf.hyp1 Prf.hyp0)).eqTrans
-          (stage_succ _ _ _ _).eqSymm)
-  have gate : Γ ⊢[PRAAx] stageCapLaw C N K K' j := by
-    simpa only [subst_stageCapLaw, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using
-      all.allE j
-  exact .impE (.impE gate hK) hK'
+  suffices h : Γ ⊢[PRAAx] stageCapLaw C N K K' j from (h.impE hK).impE hK'
+  unfold stageCapLaw
+  ipra_induct j
+  · exact .impI (.impI ((stage_zero C N K).eqTrans (stage_zero C N K').eqSymm))
+  · ipra_step [ih]
+    ipra_enter [h1, h2] with [ih]
+    exact (stage_succ _ _ _ _).eqTrans
+      ((advance_cap ((ih.impE (by ipra_le!)).impE (by ipra_le!))
+        (prefix_cap _ _ _ _ _ h1 h2)).eqTrans
+        (stage_succ _ _ _ _).eqSymm)
 
 /-! ### The entries of a stage of the sum of a linear table -/
 
@@ -135,17 +125,12 @@ theorem stage_entry_succ (C K j e : PTm n) (he : Γ ⊢[PRAAx] le e j) :
     Γ ⊢[PRAAx] entry (stage C one K (succ j)) (monus (succ j) e) ≐
       qadd (entry (stage C one K j) (monus j e))
         (entry (powerPrefix C one K (succ j)) (monus (succ j) e)) := by
-  have hlt : Γ ⊢[PRAAx] lt (monus (succ j) e) (succ (succ j*one)) :=
-    Common.lt_succ_of_le
-      (le_congr (.eqRefl _) (Common.mul_one_right' _) (Common.monus_le_self _ _))
-  have hin : Γ ⊢[PRAAx] lt (monus j e) (length (stage C one K j)) :=
-    lt_congr (.eqRefl _)
-      ((stage_length C one K j).eqTrans (congrSucc (Common.mul_one_right j))).eqSymm
-      (Common.lt_succ_of_le (Common.monus_le_self _ _))
-  exact (entry_congr (stage_succ C one K j) (.eqRefl _)).eqTrans
-    ((added_lookup _ _ _ _ hlt).eqTrans
-      (qadd_congr ((entry_congr (.eqRefl _) (index_succ j e he)).eqTrans (pad_tail _ one _ hin))
-        (.eqRefl _)))
+  have hlt : Γ ⊢[PRAAx] lt (monus (succ j) e) (succ (succ j*one)) := by
+    ipra_le! with [Common.monus_le_self (succ j) e]
+  have hin : Γ ⊢[PRAAx] lt (monus j e) (length (stage C one K j)) := by
+    ipra_rw [stage_length]
+    ipra_le! with [Common.monus_le_self j e]
+  ipra_rw [stage_succ, added_lookup _ _ _ _ hlt, index_succ j e he, pad_tail _ one _ hin]
 
 /-! ### A scalar that annihilates every term of a convolution -/
 
@@ -166,23 +151,17 @@ is.** -/
 theorem scaled_coefficient_zero (u P Q M T k : PTm n)
     (h : Γ ⊢[PRAAx] annihilated u P Q M k T) :
     Γ ⊢[PRAAx] qmul u (coefficient P Q M T k) ≐ qzero := by
-  refine (GaussianRationalFiniteSum.sum_multiply contributionBody u T
-      (GaussianRationalPolynomialProduct.data P Q M k)).eqSymm.eqTrans
-    (GaussianRationalMatrixFiniteSums.sum_zero_of_terms _ _ _ ?_)
-  unfold GaussianRationalMatrixFiniteSums.zeroTerms
-  ipra_enter [hi] with [h] using [subst_annihilated, GaussianRationalPolynomialProduct.subst_data,
-    subst_pairT]
-  exact (GaussianRationalFiniteSum.multiply_body_at contributionBody _ (var 0) _).eqTrans
-    ((qmul_congr (.eqRefl _) (contribution_body_at _ _ _ _ (var 0))).eqTrans
-      (annihilated_at _ _ _ _ _ _ (var 0) h hi))
+  ipra_qsum_zero [hi] with [h] using [coefficient]
+  ipra_rw [contribution_body_at]
+  exact annihilated_at _ _ _ _ _ _ (var 0) h hi
 
 theorem scaled_left (u p x : PTm n) (h : Γ ⊢[PRAAx] qmul u p ≐ qzero) :
-    Γ ⊢[PRAAx] qmul u (qmul p x) ≐ qzero :=
-  (qmul_associative u p x).eqSymm.eqTrans ((qmul_congr h (.eqRefl x)).eqTrans (qmul_zero_left x))
+    Γ ⊢[PRAAx] qmul u (qmul p x) ≐ qzero := by
+  ipra_gauss_eq with [h]
 
 theorem scaled_right (u p x : PTm n) (h : Γ ⊢[PRAAx] qmul u x ≐ qzero) :
-    Γ ⊢[PRAAx] qmul u (qmul p x) ≐ qzero :=
-  (qmul_congr (.eqRefl u) (qmul_commutative p x)).eqTrans (scaled_left u x p h)
+    Γ ⊢[PRAAx] qmul u (qmul p x) ≐ qzero := by
+  ipra_gauss_eq with [h]
 
 /-! ### The powers of a linear table whose constant coefficient is annihilated -/
 
@@ -192,18 +171,14 @@ theorem scaled_padded_zero (u C t i : PTm n) (hu : Γ ⊢[PRAAx] qmul u (entry C
     Γ ⊢[PRAAx] qmul u (padded C (succ one) (monus t i)) ≐ qzero := by
   have hd : Γ ⊢[PRAAx] monus t i ≐ succ (monus t (succ i)) := by
     ipra_lc natEq (eq_add_of_le hit) - natEq (eq_add_of_le (le_of_lt hit))
-  refine .orE (zero_or_succ (monus t (succ i))) ?_ ?_
-  · have hone : ((monus t (succ i) ≐ zero) :: Γ) ⊢[PRAAx] monus t i ≐ one :=
-      hd.wk.eqTrans (congrSucc Prf.hyp0)
-    exact (qmul_congr (.eqRefl u)
-      ((padded_congr (.eqRefl C) (.eqRefl _) hone).eqTrans
-        (padded_inside C (succ one) one (Common.lt_succ_of_le (le_refl one))))).eqTrans hu.wk
-  · have htwo : ((monus t (succ i) ≐ succ (pred (monus t (succ i)))) :: Γ) ⊢[PRAAx]
-        le (succ one) (monus t i) :=
-      le_of_eq_add (d := pred (monus t (succ i)))
-        (hd.wk.eqTrans ((congrSucc Prf.hyp0).eqTrans (by ipra_ring)))
-    exact (qmul_congr (.eqRefl u) (padded_outside C (succ one) _ htwo)).eqTrans
-      (qmul_zero_right u)
+  ipra_cases zero_or_succ (monus t (succ i)) as [h0, hs] with [hu, hd]
+  · ipra_rw [hd, h0]
+    ipra_rw [padded_inside C (succ one) (succ zero) (Common.lt_succ_of_le (le_refl _))]
+    exact hu
+  · ipra_rw [hd, hs]
+    refine (qmul_congr (.eqRefl u) (padded_outside C (succ one) _ ?_)).eqTrans ?_
+    · ipra_le!
+    · ipra_gauss_eq
 
 /-- One term of the convolution of `P` with the linear table `C`, times `u`: zero if `u·C_1 = 0`
 and `u·P_t = 0` at the index `t` of the coefficient. -/
@@ -211,14 +186,13 @@ theorem scaled_contribution_zero (u C P t i : PTm n)
     (hu : Γ ⊢[PRAAx] qmul u (entry C one) ≐ qzero)
     (ih : Γ ⊢[PRAAx] le t i ⟶ le i t ⟶ qmul u (entry P i) ≐ qzero) :
     Γ ⊢[PRAAx] qmul u (contribution P C one t i) ≐ qzero := by
-  refine .orE (lt_or_le t i) ?_ ?_
-  · exact (qmul_congr (.eqRefl u) (contribution_outside P C one t i Prf.hyp0)).eqTrans
-      (qmul_zero_right u)
-  · refine .orE (lt_or_le i t) ?_ ?_
-    · exact (qmul_congr (.eqRefl u) (contribution_inside P C one t i Prf.hyp1)).eqTrans
-        (scaled_right u _ _ (scaled_padded_zero u C t i hu.wk.wk Prf.hyp0))
-    · exact (qmul_congr (.eqRefl u) (contribution_inside P C one t i Prf.hyp1)).eqTrans
-        (scaled_left u _ _ (.impE (.impE ih.wk.wk Prf.hyp0) Prf.hyp1))
+  ipra_cases lt_or_le t i as [h1, h2] with [hu, ih]
+  · ipra_rw [contribution_outside P C one t i h1]
+    ipra_gauss_eq
+  · ipra_rw [contribution_inside P C one t i h2]
+    ipra_cases lt_or_le i t as [h3, h4] with [hu, ih, h2]
+    · exact scaled_right u _ _ (scaled_padded_zero u C t i hu h3)
+    · exact scaled_left u _ _ ((ih.impE h4).impE h2)
 
 /-- The step of `power_lower_zero`. -/
 theorem power_step (u C K t m : PTm n) (hu : Γ ⊢[PRAAx] qmul u (entry C one) ≐ qzero)
@@ -248,17 +222,14 @@ coefficient of `C^m` except the leading one is zero.** -/
 theorem power_lower_zero (u C K t m : PTm n) (hu : Γ ⊢[PRAAx] qmul u (entry C one) ≐ qzero)
     (hm : Γ ⊢[PRAAx] le m K) (h1 : Γ ⊢[PRAAx] le one t) (ht : Γ ⊢[PRAAx] le t m) :
     Γ ⊢[PRAAx] qmul u (entry (powerPrefix C one K m) t) ≐ qzero := by
-  have all : Γ ⊢[PRAAx]
-      .all (powerLaw (Syn.shift u) (Syn.shift C) (Syn.shift K) (Syn.shift t) (var 0)) := by
-    ipra_qfind (by trivial) [subst_powerLaw]
-    · exact .impI (.impI (.impI (.impI (lt_irrefl zero _ (le_trans Prf.hyp1 Prf.hyp0)))))
-    · refine .impI (.impI (.impI (.impI ?_)))
-      exact power_step _ _ _ _ _ Prf.hyp3 Prf.hyp2 Prf.hyp0
-        (.impE (.impE (.impE Prf.hyp3.wk Prf.hyp3) (le_trans (le_succ_self _) Prf.hyp2)) Prf.hyp1)
-  have gate : Γ ⊢[PRAAx] powerLaw u C K t m := by
-    simpa only [subst_powerLaw, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using
-      all.allE m
-  exact .impE (.impE (.impE (.impE gate hu) hm) h1) ht
+  suffices h : Γ ⊢[PRAAx] powerLaw u C K t m from (((h.impE hu).impE hm).impE h1).impE ht
+  unfold powerLaw
+  ipra_induct m
+  · ipra_enter [_hu, _hK, h1', ht']
+    exact lt_irrefl zero _ (le_trans h1' ht')
+  · ipra_step [ih]
+    ipra_enter [hu', hK', h1', ht'] with [ih]
+    exact power_step _ _ _ _ _ hu' hK' ht' (((ih.impE hu').impE (by ipra_le!)).impE h1')
 
 /-! ### The scaled low coefficients of the stages -/
 
@@ -267,14 +238,11 @@ theorem power_lower_zero (u C K t m : PTm n) (hu : Γ ⊢[PRAAx] qmul u (entry C
 theorem scaled_stage_succ (u C K j e : PTm n) (hu : Γ ⊢[PRAAx] qmul u (entry C one) ≐ qzero)
     (hj : Γ ⊢[PRAAx] lt j K) (he : Γ ⊢[PRAAx] le e j) :
     Γ ⊢[PRAAx] qmul u (entry (stage C one K (succ j)) (monus (succ j) e)) ≐
-      qmul u (entry (stage C one K j) (monus j e)) :=
-  (qmul_congr (.eqRefl u) (stage_entry_succ C K j e he)).eqTrans
-    ((qmul_add u _ _).eqTrans
-      ((qadd_congr (.eqRefl _)
-          (power_lower_zero u C K (monus (succ j) e) (succ j) hu hj
-            (le_of_eq_add (d := monus j e) (index_succ j e he))
-            (Common.monus_le_self _ _))).eqTrans
-        (GaussianReciprocalHorner.qadd_zero_right _ (qmul_canonical _ _))))
+      qmul u (entry (stage C one K j) (monus j e)) := by
+  ipra_rw [stage_entry_succ C K j e he]
+  have hz := power_lower_zero u C K (monus (succ j) e) (succ j) hu hj
+    (le_of_eq_add (d := monus j e) (index_succ j e he)) (Common.monus_le_self _ _)
+  ipra_gauss_eq with [hz]
 
 /-- The step of `scaled_stage_low`. -/
 theorem scaled_stage_offset (u C K J e i X : PTm n)
@@ -283,12 +251,9 @@ theorem scaled_stage_offset (u C K J e i X : PTm n)
     (ih : Γ ⊢[PRAAx] le (J+i) K ⟶ qmul u (entry (stage C one K (J+i)) (monus (J+i) e)) ≐ X) :
     Γ ⊢[PRAAx] qmul u (entry (stage C one K (J+succ i)) (monus (J+succ i) e)) ≐ X := by
   have hs : Γ ⊢[PRAAx] J+succ i ≐ succ (J+i) := by ipra_ring
-  have hlt : Γ ⊢[PRAAx] lt (J+i) K := le_congr hs (.eqRefl K) hK
-  exact (qmul_congr (.eqRefl u)
-      (entry_congr (stage_congr (.eqRefl C) (.eqRefl one) (.eqRefl K) hs)
-        (congrMonus hs (.eqRefl e)))).eqTrans
-    ((scaled_stage_succ u C K (J+i) e hu hlt (le_trans he (le_add_right J i))).eqTrans
-      (.impE ih (le_of_lt hlt)))
+  have hlt : Γ ⊢[PRAAx] lt (J+i) K := by ipra_le!
+  ipra_rw [hs, scaled_stage_succ u C K (J+i) e hu hlt (by ipra_le!)]
+  exact ih.impE (by ipra_le!)
 
 /-- The statement of `scaled_stage_low` at the offset `i`. -/
 def stageLaw (u C K J e i : PTm n) : Fm PTm n :=
@@ -304,19 +269,14 @@ theorem scaled_stage_low (u C K J e i : PTm n) (hu : Γ ⊢[PRAAx] qmul u (entry
     (he : Γ ⊢[PRAAx] le e J) (hK : Γ ⊢[PRAAx] le (J+i) K) :
     Γ ⊢[PRAAx] qmul u (entry (stage C one K (J+i)) (monus (J+i) e)) ≐
       qmul u (entry (stage C one K J) (monus J e)) := by
-  have all : Γ ⊢[PRAAx] .all (stageLaw (Syn.shift u) (Syn.shift C) (Syn.shift K) (Syn.shift J)
-      (Syn.shift e) (var 0)) := by
-    ipra_qfind (by trivial) [subst_stageLaw]
-    · exact .impI (.impI (.impI (qmul_congr (.eqRefl u)
-        (entry_congr (stage_congr (.eqRefl C) (.eqRefl one) (.eqRefl K) (add_zero J))
-          (congrMonus (add_zero J) (.eqRefl e))))))
-    · refine .impI (.impI (.impI ?_))
-      exact scaled_stage_offset _ _ _ _ _ _ _ Prf.hyp2 Prf.hyp1 Prf.hyp0
-        (.impE (.impE Prf.hyp3 Prf.hyp2) Prf.hyp1)
-  have gate : Γ ⊢[PRAAx] stageLaw u C K J e i := by
-    simpa only [subst_stageLaw, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using
-      all.allE i
-  exact .impE (.impE (.impE gate hu) he) hK
+  suffices h : Γ ⊢[PRAAx] stageLaw u C K J e i from ((h.impE hu).impE he).impE hK
+  unfold stageLaw
+  ipra_induct i
+  · ipra_enter [_hu, _he, _hK]
+    ipra_rw [add_zero]
+  · ipra_step [ih]
+    ipra_enter [hu', he', hK'] with [ih]
+    exact scaled_stage_offset _ _ _ _ _ _ _ hu' he' hK' ((ih.impE hu').impE he')
 
 /-- **`u` times the coefficient of the exponent `e ≤ J` of the geometric sum of a linear table
 does not depend on the cap `d ≥ J`**, if `u·C_1 = 0`. -/
@@ -325,17 +285,11 @@ theorem scaled_table_low (u C d J e : PTm n) (hu : Γ ⊢[PRAAx] qmul u (entry C
     Γ ⊢[PRAAx] qmul u (entry (table C one d) (monus d e)) ≐
       qmul u (entry (table C one J) (monus J e)) := by
   have hd : Γ ⊢[PRAAx] d ≐ J+monus d J := eq_add_of_le hJ
-  have first : Γ ⊢[PRAAx] qmul u (entry (stage C one d d) (monus d e)) ≐
-      qmul u (entry (stage C one d (J+monus d J)) (monus (J+monus d J) e)) :=
-    qmul_congr (.eqRefl u)
-      (entry_congr (stage_congr (.eqRefl C) (.eqRefl one) (.eqRefl d) hd)
-        (congrMonus hd (.eqRefl e)))
-  have last : Γ ⊢[PRAAx] qmul u (entry (stage C one d J) (monus J e)) ≐
-      qmul u (entry (stage C one J J) (monus J e)) :=
-    qmul_congr (.eqRefl u) (entry_congr (stage_cap C one d J J hJ (le_refl J)) (.eqRefl _))
-  exact first.eqTrans
-    ((scaled_stage_low u C d J e (monus d J) hu he (le_congr hd (.eqRefl d) (le_refl d))).eqTrans
-      last)
+  have hlow := scaled_stage_low u C d J e (monus d J) hu he (by ipra_le!)
+  have hcap := stage_cap C one d J J hJ (le_refl J)
+  unfold table
+  ipra_rw [← hcap, ← hlow]
+  ipra_rw* [← hd]
 
 #print axioms prefix_cap
 #print axioms stage_cap

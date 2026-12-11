@@ -39,8 +39,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PoleJetZeroFree
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
+open LeanProofs.IPRA.Foundations.MasterCertificate (sequence)
+open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open LeanProofs.IPRA.Foundations.SequenceEquality (agree sequence_equal)
 open GaussianPolynomialLowJetProduct (jetEqual subst_jetEqual)
 open GaussianRationalCoefficientScaling (scaled)
@@ -88,20 +88,19 @@ theorem sum_low (G₁ H₁ D G₂ H₂ d : PTm n) (hd : Γ ⊢[PRAAx] le d D)
   show Γ ⊢[PRAAx] sequence GaussianPolynomialLowPrefix.body (succ d)
       (GaussianPolynomialLowPrefix.data (sumTable G₁ H₁ D) D d) ≐
     sequence (GaussianCoefficientL1.zipBody GaussianCoefficientL1.addF) (succ d) (pairT G₂ H₂)
-  refine sequence_equal _ _ _ _ _ ?_; unfold agree
+  refine sequence_equal _ _ _ _ _ ?_
+  unfold agree
   ipra_enter [hi] with [hd, hG, hH] using [GaussianPolynomialLowPrefix.subst_data, subst_sumTable,
     subst_jetEqual, subst_pairT]
   have hi' := Order.le_of_lt_succ hi
-  refine (GaussianPolynomialLowPrefix.body_at _ _ _ (var 0)).eqTrans
-    ((sum_entry _ _ _ _).eqTrans
-      ((qadd_congr
-          ((jet_entry _ _ _ _ _ _ hG hd (le_refl _) (Common.monus_le_self _ (var 0))).eqTrans
-            (entry_congr (.eqRefl _) (GaussianRationalMonicReconstruction.complement _ _ hi')))
-          ((jet_entry _ _ _ _ _ _ hH hd (le_refl _) (Common.monus_le_self _ (var 0))).eqTrans
-            (entry_congr (.eqRefl _)
-              (GaussianRationalMonicReconstruction.complement _ _ hi')))).eqTrans
-        ((GaussianCoefficientL1.zip_body_at GaussianCoefficientL1.addF _ _ (var 0)).eqTrans
-          (GaussianCoefficientL1.add_at _ _)).eqSymm))
+  have hcmp := GaussianRationalMonicReconstruction.complement (Syn.shift d) (var 0) hi'
+  ipra_rw [GaussianPolynomialLowPrefix.body_at, sum_entry, GaussianCoefficientL1.zip_body_at,
+    GaussianCoefficientL1.add_at]
+  exact qadd_congr
+    ((jet_entry _ _ _ _ _ _ hG hd (le_refl _) (Common.monus_le_self _ (var 0))).eqTrans
+      (entry_congr (.eqRefl _) hcmp))
+    ((jet_entry _ _ _ _ _ _ hH hd (le_refl _) (Common.monus_le_self _ (var 0))).eqTrans
+      (entry_congr (.eqRefl _) hcmp))
 
 /-! ### The chart of the model -/
 

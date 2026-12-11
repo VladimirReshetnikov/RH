@@ -49,12 +49,11 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open RationalValueBounds (upper)
-open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianPositiveRealArithmetic (sign positive positiveTerms)
 open GaussianRationalCoefficientScaling (scaled)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
-open GaussianRationalHorner (evaluate qmul qzero canonical positive_product)
+open GaussianRationalHorner (evaluate qmul qzero canonical)
 open GaussianRationalMetric (bounded distanceBounded qsub qnegative)
 open GaussianRationalReciprocal (reciprocal)
 open GaussianRationalLowerBounds (lower)
@@ -84,7 +83,7 @@ open WeightedContourTables (chartOne)
 open ReferenceModelAlgebra (logMean)
 open PoleSumChart (polarApart)
 open PoleSumAnchor (anchorFamily anchor_family_at anchor_scaled_length)
-open AgreementEndpointCentre (centrePoint lastWindow lastPrecision)
+open AgreementEndpointCentre (centrePoint lastWindow)
 open HeadGermFactor (headedTable)
 open HeadGermStage (headedPathInputs)
 open HeadGermCentre (lastDegree half_centre_bound)
@@ -143,8 +142,7 @@ theorem prefix_centre_model (K rb κ f r0 Ru Wu Rt Wt c μ D d e F e₀ F₀ M J
           (qsub (rootSum Ru (length Ru) c) (rootSum Rt (length Rt) c))))
       (centreNum Ru Rt e F e₀ F₀ M) ((e*e₀)*pw J (succ D)) :=
   distance_symmetric _ _ _ _
-    (positive_product _ _ (positive_product _ _ he he₀)
-      (pw_one_le (le_trans Common.one_le_two hJ) _))
+    (by ipra_metric_pos)
     (distance_congr
       (zero_free_split K rb κ f r0 Ru Wu Rt Wt c e F e₀ F₀ he hF he₀ hF₀ hκ hWu hWt far.andE₂.andE₁
         farU1 far.andE₁ farT1 far0 far1)
@@ -205,8 +203,7 @@ theorem prefix_centre_upper (W K rb κ f r0 Ru Wu Rt Wt c μ D d κa lam Hp Hm :
     (ReferenceModelAlgebra.factor f (qsub c r0)) (rootSum Ru (length Ru) c)
     (rootSum Rt (length Rt) c) E1n E1d ll ld Bmn Bmd (centreNum Ru Rt e F e₀ F₀ M)
     ((e*e₀)*pw J (succ D)) kl kv Bcn Bcd hE1 hll hld hBm
-    (positive_product _ _ (positive_product _ _ he he₀)
-      (pw_one_le (le_trans Common.one_le_two hJ) _)) hkl hkv hBc window
+    (by ipra_metric_pos) hkl hkv hBc window
     (distance_congr (.eqRefl _) (headed_value_form _ κa d lam Hp Hm) (.eqRefl _) (.eqRefl _) agree)
     lamPos lamLower headPos headNeg
     (prefix_centre_model K rb κ f r0 Ru Wu Rt Wt c μ D d e F e₀ F₀ M J he hF he₀ hF₀ hJ hc far far0
@@ -323,19 +320,15 @@ theorem prefix_headed_centre_upper_free (g : Grid) (s₀ : Inputs) (c T P : PTm 
         ((e*e₀)*pw J (succ (inst3 Dl (scalarAt T x) (scalarAt P x) x))) kv Bcn Bcd)
       (upperDen (headedErrorDen T P x) ll Wd
         ((e*e₀)*pw J (succ (inst3 Dl (scalarAt T x) (scalarAt P x) x))) kl Bcd) := by
-  have hGT : Γ ⊢[PRAAx] length
-      (inst3 (prefixProgram K rb κ r0 Ru Wu Rt Wt μ ctr Dl degreeProgram) (scalarAt T x)
-        (scalarAt P x) x) ≐ succ (lastDegree T P x) := by
-    rw [prefix_program_at]
-    exact prefix_chart_length _ _ _ _ _ _ _ _ _ _ _ _
-  have hHT : Γ ⊢[PRAAx] length (inst3 (anchorFamily κa lam) (scalarAt T x) (scalarAt P x) x) ≐
-      succ (lastDegree T P x) := by
-    rw [anchor_family_at]
-    exact anchor_scaled_length _ _ _
   have both := headed_centre_free g s₀ c T P
     (prefixProgram K rb κ r0 Ru Wu Rt Wt μ ctr Dl degreeProgram)
     wp ap wm am Nh (anchorFamily κa lam) x Ag Ap Am A Ah b R Af AhT srcF clock
-    hA path overlap hu hv hw final room hT margin hc1 hGT hHT hR capFT capHT
+    hA path overlap hu hv hw final room hT margin hc1
+    (by rw [prefix_program_at]
+        exact prefix_chart_length _ _ _ _ _ _ _ _ _ _ _ _)
+    (by rw [anchor_family_at]
+        exact anchor_scaled_length _ _ _)
+    hR capFT capHT
   have ag := both.andE₁
   rw [prefix_program_at, anchor_family_at] at ag
   exact prefix_centre_upper (W := evaluate (lastWindow g s₀ c T P x) centrePoint)

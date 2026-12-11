@@ -3,6 +3,7 @@ import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.Gaussian
 import IPRADerivations.Analysis.Polynomials.Coefficients.Norms.GaussianCoefficientNormOrder
 import IPRADerivations.Analysis.RationalArithmetic.Fibers.GaussianRationalFiberRightInverse
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.RationalGaussianEmbedding
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 
 /-!
 # The reciprocal program at a point of norm zero
@@ -27,12 +28,10 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianRationalReciprocalZero
 
 open_ipra
-open GaussianRationalHorner (qzero qadd qmul canonical_unique represents_congr)
-open GaussianRationalMetric (qnegative qsub)
-open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr qmul_zero_left qmul_zero_right
-  qzero_canonical)
-open GaussianRationalReciprocal (normNumerator inverseNumerator inverseDenominator reciprocal
-  reciprocal_canonical reciprocal_identity re_conjugate im_conjugate)
+open GaussianRationalHorner (qzero qadd qmul)
+open GaussianRationalMetric (qnegative)
+open GaussianRationalSyntheticDivision (qone)
+open GaussianRationalReciprocal (normNumerator inverseNumerator inverseDenominator reciprocal)
 open GaussianRationalL1 (rawGaussian)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -41,38 +40,26 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem reciprocal_norm_zero (q : PTm n) (h0 : Γ ⊢[PRAAx] normNumerator q ≐ zero) :
     Γ ⊢[PRAAx] reciprocal q ≐ qzero := by
   have values := GaussianProductNorm.norm_zero_values (rawGaussian q) h0
-  have same : Γ ⊢[PRAAx]
-      GaussianRootAlgebra.equal (inverseNumerator q) ComplexLogarithmRemainder.zeroCode := by
-    apply GaussianRootAlgebra.equal_of_values
-    · simp only [inverseNumerator, GaussianRootAlgebra.re_scale, re_conjugate,
-        GaussianRootAlgebra.re_zero, values.1]
-      ring
-    · simp only [inverseNumerator, GaussianRootAlgebra.im_scale, im_conjugate,
-        GaussianRootAlgebra.im_zero, values.2]
-      ring
-  exact canonical_unique (reciprocal q) qzero ComplexLogarithmRemainder.zeroCode
-    (inverseDenominator q) (reciprocal_canonical q) qzero_canonical (zero_lt_succ _)
-    (represents_congr (.eqRefl _) same (.eqRefl _)
-      (GaussianRationalHorner.ofGaussian_represents _ _ (zero_lt_succ _)))
-    (GaussianRationalHorner.zero_represents _)
+  have _ : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (rawGaussian q) ComplexLogarithmRemainder.zeroCode :=
+    GaussianRootAlgebra.equal_of_values
+      (values.1.trans (GaussianRootAlgebra.re_zero (Γ := Γ)).symm)
+      (values.2.trans (GaussianRootAlgebra.im_zero (Γ := Γ)).symm)
+  have _ : Γ ⊢[PRAAx]
+      GaussianRationalHorner.represents (reciprocal q) (inverseNumerator q) (inverseDenominator q) :=
+    GaussianRationalHorner.ofGaussian_represents _ _ (zero_lt_succ _)
+  ipra_gauss_eq using [inverseNumerator]
 
 /-- **`u·(1 − u·q) = 0` for `u = reciprocal q`**, with no hypothesis on `q`. -/
 theorem reciprocal_defect_zero (q : PTm n) :
     Γ ⊢[PRAAx] qmul (reciprocal q) (qadd qone (qmul (qnegative (reciprocal q)) q)) ≐ qzero := by
   refine .orE (zero_or_succ (normNumerator q)) ?_ ?_
-  · exact (qmul_congr (reciprocal_norm_zero q Prf.hyp0) (.eqRefl _)).eqTrans (qmul_zero_left _)
-  · have hN : ((normNumerator q ≐ succ (pred (normNumerator q))) :: Γ) ⊢[PRAAx]
-        le one (normNumerator q) :=
-      le_of_eq_add (d := pred (normNumerator q)) (Prf.hyp0.eqTrans (by ipra_ring))
-    have inner : ((normNumerator q ≐ succ (pred (normNumerator q))) :: Γ) ⊢[PRAAx]
-        qsub qone qone ≐ qzero := GaussianCoefficientNormOrder.qsub_self qone
-    have product : ((normNumerator q ≐ succ (pred (normNumerator q))) :: Γ) ⊢[PRAAx]
-        qmul (qnegative (reciprocal q)) q ≐ qnegative qone :=
-      ((GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans
-        (GaussianRationalFiberRightInverse.multiply_negative_right q (reciprocal q))).eqTrans
-        (RationalGaussianEmbedding.negative_congr (reciprocal_identity q hN))
-    exact (qmul_congr (.eqRefl _) ((qadd_congr (.eqRefl qone) product).eqTrans inner)).eqTrans
-      (qmul_zero_right _)
+  · have _ := reciprocal_norm_zero q (Prf.hyp0 (Γ := Γ))
+    ipra_gauss_eq
+  · have _ : ((normNumerator q ≐ succ (pred (normNumerator q))) :: Γ) ⊢[PRAAx]
+        normNumerator q ≐ succ (pred (normNumerator q)) := Prf.hyp0
+    have _ : ((normNumerator q ≐ succ (pred (normNumerator q))) :: Γ) ⊢[PRAAx]
+        le one (normNumerator q) := by ipra_le!
+    ipra_gauss_eq
 
 #print axioms reciprocal_norm_zero
 #print axioms reciprocal_defect_zero

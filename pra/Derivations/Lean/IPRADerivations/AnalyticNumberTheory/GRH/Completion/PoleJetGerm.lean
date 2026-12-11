@@ -44,8 +44,8 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_
 open GaussianPolynomialLowJetProduct (jetEqual)
 open GaussianRationalLowCoefficientConvolution (exponent_inside)
 open GaussianRationalHorner (qzero qadd qmul)
-open GaussianRationalMetric (qnegative qsub qsub_canonical)
-open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr qzero_add)
+open GaussianRationalMetric (qnegative qsub)
+open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr)
 open GaussianRationalReciprocal (reciprocal)
 open GaussianRationalCoefficientScaling (scaled_lookup)
 open GaussianRationalPolynomialBuffers (added_lookup pad_tail append_lookup leftPad appendZero)
@@ -120,19 +120,17 @@ theorem reciprocal_table_jet (V r₀ d J : PTm n) (hV : Γ ⊢[PRAAx] length V �
 
 /-- The constant coefficient of the factor `w + (c − r)`. -/
 theorem pole_factor_constant (r c : PTm n) :
-    Γ ⊢[PRAAx] entry (poleFactor r c) one ≐ qsub c r :=
-  (added_lookup _ _ two one (Common.lt_succ_of_le (le_refl one))).eqTrans
-    ((qadd_congr (append_singleton_one _) (pad_singleton_one _)).eqTrans
-      (qzero_add _ (qsub_canonical c r)))
+    Γ ⊢[PRAAx] entry (poleFactor r c) one ≐ qsub c r := by
+  ipra_rw [added_lookup _ _ two one (Common.lt_succ_of_le (le_refl one)), append_singleton_one, pad_singleton_one]
+  ipra_gauss_eq
 
 /-- `u·(1 − u·(c − r)) = 0` for `u = reciprocal (c − r)`, with no hypothesis on `c − r`. -/
 theorem pole_annihilated (r c : PTm n) :
     Γ ⊢[PRAAx] qmul (reciprocal (qsub c r))
       (qadd qone (qmul (qnegative (reciprocal (qsub c r))) (entry (poleFactor r c) one))) ≐
-        qzero :=
-  (qmul_congr (.eqRefl _)
-      (qadd_congr (.eqRefl qone) (qmul_congr (.eqRefl _) (pole_factor_constant r c)))).eqTrans
-    (GaussianRationalReciprocalZero.reciprocal_defect_zero (qsub c r))
+        qzero := by
+  ipra_rw [pole_factor_constant]
+  exact GaussianRationalReciprocalZero.reciprocal_defect_zero (qsub c r)
 
 /-- **The coefficient of the exponent `e ≤ K` of the pole germ does not depend on the degree
 `d ≥ K`.** -/

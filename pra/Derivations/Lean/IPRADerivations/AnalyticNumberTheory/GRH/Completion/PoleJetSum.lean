@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PoleJetGerm
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PoleSumGerm
+import IPRADerivations.Core.InductTactics
 
 /-!
 # The low coefficients of the germ of a weighted pole sum do not depend on its degree
@@ -30,14 +31,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PoleJetSum
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
+open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open GaussianPolynomialLowJetProduct (jetEqual)
 open GaussianRationalLowCoefficientConvolution (exponent_inside)
 open GaussianRationalHorner (qadd qmul)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
 open GaussianRationalCoefficientScaling (scaled_lookup)
 open GaussianRationalPolynomialBuffers (added_lookup zeros_lookup)
-open PrimeWindowTowerModelTableSum (tableSum table_sum_zero table_sum_succ)
+open PrimeWindowTowerModelTableSum (table_sum_zero table_sum_succ)
 open ModelGermPole (poleGerm pole_germ_length)
 open PoleSumGerm (poleSumGerm subst_poleSumGerm sumData weightedRowF row_at row_zero_length)
 open PoleJetGerm (pole_germ_entry_low)
@@ -98,20 +99,16 @@ theorem pole_sum_entry_low (P W N c d K e : PTm n) (hK : Γ ⊢[PRAAx] le K d)
     (he : Γ ⊢[PRAAx] le e K) :
     Γ ⊢[PRAAx] entry (poleSumGerm P W N c d) (monus d e) ≐
       entry (poleSumGerm P W N c K) (monus K e) := by
-  have all : Γ ⊢[PRAAx] .all (sumLaw (Syn.shift P) (Syn.shift W) (Syn.shift c) (Syn.shift d)
-      (Syn.shift K) (Syn.shift e) (var 0)) := by
-    ipra_qfind (by trivial) [subst_sumLaw]
-    · exact .impI (.impI
-        ((pole_sum_entry_zero P W c d e).eqTrans (pole_sum_entry_zero P W c K e).eqSymm))
-    · refine .impI (.impI ?_)
-      exact (pole_sum_entry_succ _ _ _ _ _ _).eqTrans
-        ((qadd_congr (.impE (.impE Prf.hyp2 Prf.hyp1) Prf.hyp0)
-            (row_entry_low _ _ _ _ _ _ _ Prf.hyp1 Prf.hyp0)).eqTrans
-          (pole_sum_entry_succ _ _ _ _ _ _).eqSymm)
-  have gate : Γ ⊢[PRAAx] sumLaw P W c d K e N := by
-    simpa only [subst_sumLaw, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using
-      all.allE N
-  exact .impE (.impE gate hK) he
+  suffices h : Γ ⊢[PRAAx] sumLaw P W c d K e N from (h.impE hK).impE he
+  unfold sumLaw
+  ipra_induct N
+  · exact .impI (.impI
+      ((pole_sum_entry_zero P W c d e).eqTrans (pole_sum_entry_zero P W c K e).eqSymm))
+  · ipra_step [ih]
+    ipra_enter [hK', he'] with [ih]
+    exact (pole_sum_entry_succ _ _ _ _ _ _).eqTrans
+      ((qadd_congr ((ih.impE hK').impE he') (row_entry_low _ _ _ _ _ _ _ hK' he')).eqTrans
+        (pole_sum_entry_succ _ _ _ _ _ _).eqSymm)
 
 /-- **The germs of a weighted pole sum of the degrees `d` and `K ≤ d` at the same centre have the
 same jet of the order `K`**: the hypotheses `jt`, `ju` of `FootLowerPolar.polar_chart_low`. -/

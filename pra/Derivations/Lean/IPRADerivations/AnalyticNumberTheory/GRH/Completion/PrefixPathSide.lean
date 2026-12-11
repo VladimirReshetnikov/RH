@@ -143,8 +143,8 @@ def prefixSide (K rb κ r0 Ru Wu Rt Wt μ : PTm 1) (ctr : PTm 2) (Dl : PTm 3) (D
 
 /-- A guard with a factor at least one gives the guard without the factor. -/
 theorem guard_plain (X Y Z : PTm n) (hY : Γ ⊢[PRAAx] le one Y) (h : Γ ⊢[PRAAx] le (X*Y) Z) :
-    Γ ⊢[PRAAx] le X Z :=
-  le_trans (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left X hY)) h
+    Γ ⊢[PRAAx] le X Z := by
+  ipra_le!
 
 /-- **The base inputs of the prefix charts at one stage.** The lengths of the root lists occur in
 the two guards of `prefixSide` only (lower bounds on the two long degrees); the cap `Ag ≥ 4·A`
@@ -165,25 +165,12 @@ theorem prefix_base_side (K rb κ r0 Ru Wu Rt Wt μ : PTm 1) (ctr : PTm 2) (Dl :
       inst2 ctr (succ t) x)
     (mdl : Γ ⊢[PRAAx] prefixSide K rb κ r0 Ru Wu Rt Wt μ ctr Dl D e F e₀ F₀ M r Bn Bd A J b t k x) :
     Γ ⊢[PRAAx] baseSide (prefixProgram K rb κ r0 Ru Wu Rt Wt μ ctr Dl degreeProgram) D Ag b t k x := by
-  have far := mdl.andE₁
-  have far' := mdl.andE₂.andE₁
-  have far0 := mdl.andE₂.andE₂.andE₁
-  have far0' := mdl.andE₂.andE₂.andE₂.andE₁
-  have model := mdl.andE₂.andE₂.andE₂.andE₂.andE₁
-  have model' := mdl.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
-  have rest := mdl.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂
-  have hA := rest.andE₁
-  have hd := rest.andE₂.andE₁
-  have hd' := rest.andE₂.andE₂.andE₁
-  have guard := rest.andE₂.andE₂.andE₂.andE₁
-  have guard' := rest.andE₂.andE₂.andE₂.andE₂.andE₁
-  have prec := rest.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
-  have prec' := rest.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂
-  have hr2 : Γ ⊢[PRAAx] le two r := le_trans (by ipra_le 126) hr
-  have hr1 : Γ ⊢[PRAAx] le one r := le_trans Common.one_le_two hr2
-  have hρ : Γ ⊢[PRAAx] le (two*num 64) (r*one) :=
-    le_trans (by ipra_le 0 : Γ ⊢[PRAAx] le (two*num 64) (num 128))
-      (le_congr (.eqRefl _) (Common.mul_one_right r).eqSymm hr)
+  unfold prefixSide at mdl
+  ipra_rcases mdl as ⟨far, far', far0, far0', model, model', hA, hd, hd', guard, guard',
+    prec, prec'⟩
+  have hr2 : Γ ⊢[PRAAx] le two r := by ipra_le!
+  have hr1 : Γ ⊢[PRAAx] le one r := by ipra_le!
+  have hρ : Γ ⊢[PRAAx] le (two*num 64) (r*one) := by ipra_le!
   unfold baseSide
   simp only [prefix_program_at]
   exact .andI (prefix_chart_length _ _ _ _ _ _ _ _ _ _ _ _)

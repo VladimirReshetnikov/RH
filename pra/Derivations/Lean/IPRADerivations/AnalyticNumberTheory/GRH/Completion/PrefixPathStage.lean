@@ -42,10 +42,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrefixPathStage
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.BackwardDemand (horizon)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianCoefficientNameBounds (unit)
-open GaussianRationalHorner (qadd qmul)
-open GaussianRationalMetric (bounded subst_bounded)
+open GaussianRationalMetric (bounded)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
 open PrimeRemainderLaplaceCoefficientBuffer (buffer)
@@ -70,12 +67,12 @@ open ScalarElevenCofinal (scalarAtCutoff11)
 open AnchorGermProduct (truncatedProduct)
 open ModelJoinProduct (productProgram)
 open HeadGermFactor (headedTable)
-open HeadGermStage (headHalf headedFactor baseSide halfSide headedPathInputs)
+open HeadGermStage (headHalf headedFactor halfSide headedPathInputs)
 open HeadGermAgreement (headed_agreement)
 open PositivityFreeHeaded (headed_agreement_free)
 open PoleSumStage (pathSteps)
 open PoleSumFactor (factorSide productSide)
-open ZeroFreeModelChart (zeroFreeBounds subst_zeroFreeBounds)
+open ZeroFreeModelChart (zeroFreeBounds)
 open UniformCapPrefix (prefixChart)
 open PrefixPathSide (prefixProgram prefix_program_at prefixSide prefix_base_side)
 
@@ -124,13 +121,10 @@ theorem headed_prefix_path (K rb κ r0 Ru Wu Rt Wt μ : PTm 1) (ctr : PTm 2) (Dl
       am Nh H cap extra Ag Ap Am A Ah b T P x := by
   unfold headedPathInputs
   ipra_enter [hlt, hpos] with [he, hF, he₀, hF₀, hV, hBd, hJ, hr, hJr, bnd, hμ, reach, reach₀, hAg]
-    using [subst_bounded, subst_zeroFreeBounds, subst_inst1, PTm.subst_num]
   have h := (path.allOpen.wk.wk.impE hlt).impE hpos
   exact .andI
-    (prefix_base_side K rb κ r0 Ru Wu Rt Wt μ ctr Dl (demand cap extra) (Syn.shift e) (Syn.shift F)
-      (Syn.shift e₀) (Syn.shift F₀) (Syn.shift M) (Syn.shift U) (Syn.shift V) (Syn.shift r)
-      (Syn.shift Bn) (Syn.shift Bd) (Syn.shift Ac) (Syn.shift J) (Syn.shift Ag) (Syn.shift b) (var 0) _
-      (Syn.shift x) he hF he₀ hF₀ hV hBd hJ hr hJr bnd hμ reach reach₀ hAg
+    (prefix_base_side K rb κ r0 Ru Wu Rt Wt μ ctr Dl _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (var 0) _ _
+      he hF he₀ hF₀ hV hBd hJ hr hJr bnd hμ reach reach₀ hAg
       (steps.allOpen.wk.wk.impE hlt) h.andE₁)
     h.andE₂
 

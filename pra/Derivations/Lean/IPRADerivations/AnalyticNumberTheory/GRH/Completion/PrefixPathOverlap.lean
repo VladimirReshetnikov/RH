@@ -71,17 +71,15 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrefixPathOverlap
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open GaussianCoefficientNameBounds (unit unit_positive subst_unit bounded_radius_mono)
-open GaussianDominantPairAlgebra (radiusPoint radius_bounded subst_radiusPoint radius_multiply
-  radius_congr)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same
-  norm_from_distance_same distance_symmetric)
-open GaussianRationalHorner (evaluate positive_product qadd qmul)
+open GaussianCoefficientNameBounds (unit subst_unit bounded_radius_mono)
+open GaussianDominantPairAlgebra (radiusPoint radius_bounded subst_radiusPoint)
+open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
+open GaussianRationalHorner (evaluate qadd qmul)
 open GaussianRationalLowerBounds (lower subst_lower)
 open GaussianRationalMetric (bounded distanceBounded qsub subst_bounded)
 open GaussianRationalReciprocal (bound_congr bounded_product)
-open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
-open GaussianTranslatedNonconstant (recode recode_congr)
+open GaussianRationalSyntheticDivision (qadd_congr)
+open GaussianTranslatedNonconstant (recode)
 open GaussianRationalValueEquality (evaluation_query_proper qmul_right_recode_equal)
 open FinitePolePilotChain (diskCap)
 open FinitePolePilotTransfer (chartOverlap)
@@ -92,7 +90,7 @@ open AnchorGermTruncation (truncatedTable)
 open PoleSumChart (polarApart subst_polarApart)
 open ZeroFreeModelPole (overlap_of_model)
 open ZeroFreeModelAlgebra (zeroFreeModel)
-open ZeroFreeModelChart (zeroFreeBounds subst_zeroFreeBounds zeroFreeChart zero_free_chart_length)
+open ZeroFreeModelChart (zeroFreeBounds subst_zeroFreeBounds zero_free_chart_length)
 open UniformCapChart (modelCircle subst_modelCircle chartErrNum zero_free_chart_error
   zero_free_long_circle half_point)
 open UniformCapPrefix (prefixChart subst_prefixChart prefix_chart_cap)
@@ -104,19 +102,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- `r·((1/r)·ζ)` and `ζ` have the same canonical recode, for every number `ζ`. -/
 theorem point_rescale (r ζ : PTm n) (hr : Γ ⊢[PRAAx] le one r) :
     Γ ⊢[PRAAx] recode (qmul (radiusPoint r one) (qmul (radiusPoint one r) ζ)) ≐ recode ζ := by
-  have h1 : Γ ⊢[PRAAx] qmul (radiusPoint r one) (qmul (radiusPoint one r) ζ) ≐
-      qmul (radiusPoint one one) ζ :=
-    (GaussianReciprocalHorner.qmul_associative _ _ _).eqSymm.eqTrans
-      (qmul_congr
-        ((radius_multiply r one one r (le_refl one) hr).eqTrans
-          ((radius_congr ((Common.mul_one_right r).eqTrans (one_mul r).eqSymm)
-              (.eqRefl (one*r))).eqTrans
-            (GaussianEulerIncompleteFactorialDenominator.radius_rescale one one r (le_refl one) hr)))
-        (.eqRefl ζ))
-  have h2 : Γ ⊢[PRAAx] recode (qmul (radiusPoint one one) ζ) ≐ recode ζ := by
-    unfold recode
-    ipra_gauss_eq
-  exact (recode_congr h1).eqTrans h2
+  unfold recode
+  ipra_gauss_eq using [radiusPoint, GaussianDominantPairAlgebra.radiusNumerator]
 
 /-- The model at two equal points. -/
 theorem model_congr (K rb κ r0 Ru Wu Rt Wt : PTm n) {z z' : PTm n} (hz : Γ ⊢[PRAAx] z ≐ z') :
@@ -138,7 +125,7 @@ theorem rescaled_bound (r J ρ S ζ : PTm n) (hr : Γ ⊢[PRAAx] le one r) (hJ :
     (hS : Γ ⊢[PRAAx] le one S) (hρ : Γ ⊢[PRAAx] le (J*ρ) (r*S))
     (hζ : Γ ⊢[PRAAx] bounded ζ ρ S) :
     Γ ⊢[PRAAx] bounded (qmul (radiusPoint one r) ζ) one J :=
-  bounded_radius_mono _ (one*ρ) (r*S) one J (positive_product _ _ hr hS) hJ
+  bounded_radius_mono _ (one*ρ) (r*S) one J (by ipra_metric_pos) hJ
     (le_congr (by ipra_ring) (by ipra_ring) hρ)
     (bounded_product _ ζ one r ρ S hr hS (radius_bounded one r hr) hζ)
 
@@ -159,12 +146,9 @@ theorem circle_ratio_tail (P D d t A J w : PTm n) (hP : Γ ⊢[PRAAx] length P �
 
 /-- `2·A/J^(d+1)` over the denominator `J^(d+1)`. -/
 private theorem tail_ratio (A J d : PTm n) :
-    Γ ⊢[PRAAx] le ((A*succ one*pw one (succ d))*pw J (succ d)) ((A*succ one)*pw J (succ d)) :=
-  le_congr
-    ((congrMul ((congrMul (.eqRefl (A*succ one))
-        (GaussianPolynomialPerturbation.one_power (succ d))).eqTrans
-      (Common.mul_one_right (A*succ one))) (.eqRefl (pw J (succ d)))).eqSymm)
-    (.eqRefl _) (le_refl ((A*succ one)*pw J (succ d)))
+    Γ ⊢[PRAAx] le ((A*succ one*pw one (succ d))*pw J (succ d)) ((A*succ one)*pw J (succ d)) := by
+  ipra_rw [GaussianPolynomialPerturbation.one_power]
+  ipra_le!
 
 /-- **The prefix chart against the model at `r·w`, `|w| ≤ 1/J`**: `(1 + 2·A)/J^(d+1)`, if
 `chartErrNum·J^(d+1) ≤ e·e₀·2^(D+1)`. The root counts occur in this guard only: a lower bound on
@@ -190,18 +174,13 @@ theorem prefix_error_ratio
       (evaluate (prefixChart K rb κ r0 Ru Wu Rt Wt c μ D d) (qmul (radiusPoint r one) w))
       (one+A*succ one) (pw J (succ d)) :=
   let hJ1 : Γ ⊢[PRAAx] le one J := le_trans Common.one_le_two hJ
-  let hPJ : Γ ⊢[PRAAx] le one (pw J (succ d)) := pw_one_le hJ1 _
-  let hDn : Γ ⊢[PRAAx] le one ((e*e₀)*unit (succ D)) :=
-    positive_product _ _ (positive_product _ _ he he₀) (unit_positive _)
+  let hPJ : Γ ⊢[PRAAx] le one (pw J (succ d)) := by ipra_metric_pos
   let guard1 : Γ ⊢[PRAAx] le (chartErrNum Ru Rt D e F e₀ F₀ M) ((e*e₀)*unit (succ D)) :=
     le_trans (le_congr (Common.mul_one_right _) (.eqRefl _)
       (mul_le_mul_left (chartErrNum Ru Rt D e F e₀ F₀ M) hPJ)) guard
-  let hw2 : Γ ⊢[PRAAx] bounded w one two :=
-    bounded_radius_mono _ _ _ _ _ hJ1 Common.one_le_two
-      (le_congr (one_mul _).eqSymm (one_mul _).eqSymm hJ) hw
+  let hw2 : Γ ⊢[PRAAx] bounded w one two := by ipra_radius_mono hw
   distance_triangle_same _ _ _ one (A*succ one) (pw J (succ d)) hPJ
-    (distance_radius_mono _ _ _ _ one (pw J (succ d)) hDn hPJ
-      (le_congr (.eqRefl _) (one_mul _).eqSymm guard)
+    (distance_radius_mono _ _ _ _ one (pw J (succ d)) (by ipra_metric_pos) hPJ (by ipra_le!)
       (zero_free_chart_error K rb κ r0 Ru Wu Rt Wt c μ D e F e₀ F₀ M U V r _ he hF he₀ hF₀ hV hr
         far far0 bnd hμ reach reach₀ (half_point r w hw2)))
     (distance_radius_mono _ _ _ _ (A*succ one) (pw J (succ d)) hPJ hPJ (tail_ratio A J d)
@@ -322,27 +301,21 @@ theorem prefix_overlap_point
       (evaluate (prefixChart K rb κ r0 Ru Wu Rt Wt c' μ D' d') (qmul (radiusPoint one (num 8)) v))
       (evaluate (prefixChart K rb κ r0 Ru Wu Rt Wt c μ D d)
         (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v))) one (unit E) :=
-  let h8 : Γ ⊢[PRAAx] le one (num 8) := by ipra_pos
-  let h16 : Γ ⊢[PRAAx] le one (num 16) := by ipra_pos
   let hr1 : Γ ⊢[PRAAx] le one r := le_trans Common.one_le_two hr
   let hz : Γ ⊢[PRAAx] qadd c' (qmul μ (qmul (radiusPoint one (num 8)) v)) ≐
       qadd c (qmul μ (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v))) :=
     (qadd_congr hstep.eqSymm (.eqRefl _)).eqTrans (chart_point_shift c μ v).eqSymm
   overlap_of_model _ _ _ _ (one+A*succ one) (pw J (succ d')) (unit (succ d)) E
-    (pw_one_le (le_trans Common.one_le_two hJ) _) (unit_positive _)
+    (by ipra_metric_pos) (by ipra_metric_pos)
     (model_congr K rb κ r0 Ru Wu Rt Wt hz)
     (prefix_error_at K rb κ r0 Ru Wu Rt Wt c' μ D' d' e F e₀ F₀ M U V r Bn Bd A J (one*one)
       (num 8*one) _ he hF he₀ hF₀ hV hr1 hBd hJ hd' far' far0' bnd hμ reach reach₀ guard' hA
-      model' (positive_product _ _ h8 (le_refl one))
-      (le_congr (by ipra_ring) (by ipra_ring) hJr)
-      (bounded_product _ v one (num 8) one one h8 (le_refl one) (radius_bounded one (num 8) h8)
-        hv))
+      model' (by ipra_metric_pos) (by ipra_le!)
+      (bounded_product _ v one (num 8) one one (by ipra_pos) (le_refl one)
+        (radius_bounded one (num 8) (by ipra_pos)) hv))
     (prefix_error_at K rb κ r0 Ru Wu Rt Wt c μ D d e F e₀ F₀ M U V r Bn Bd A two (num 10)
       (num 16) _ he hF he₀ hF₀ hV hr1 hBd (le_refl two) hd far far0 bnd hμ reach reach₀ guard hA
-      model h16
-      (le_trans (by ipra_le 12 : Γ ⊢[PRAAx] le (two*num 10) (two*num 16))
-        (mul_le_mul_right (num 16) hr))
-      (old_point_bound v hv))
+      model (by ipra_pos) (by ipra_le!) (old_point_bound v hv))
     prec' prec
 
 /-- **The change of centre of two consecutive prefix charts.** If `c' = c + μ/2`, the hypotheses of
