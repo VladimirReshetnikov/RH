@@ -51,14 +51,13 @@ theorem prefix_at (c : PTm 2) (N x R E i : PTm n)
       ConciseIPRA.PTm.subst_succ, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using b
   exact .impE rule hi
 
-/-- The weighted finite sum has an explicit bound when its unweighted
-boundary term vanishes and the weight differences have a summable budget. -/
-theorem zero_boundary_scaled_bound (c g v : PTm 2) (N x y R E P C D : PTm n)
+/-- The variation term of finite Abel summation inherits the prefix
+radius and the telescoping budget of the weight differences. -/
+theorem monotone_variation_bound (c g v : PTm 2) (N x y R E P C D : PTm n)
     (hE : Γ ⊢[PRAAx] le one E) (hD : Γ ⊢[PRAAx] le one D)
-    (hzero : Γ ⊢[PRAAx] sum c N x ≐ qzero)
     (hPrefix : Γ ⊢[PRAAx] prefixRadius c N x R E)
     (hDrops : Γ ⊢[PRAAx] monotoneDropRows (weightDifference g) v N x y P C D) :
-    Γ ⊢[PRAAx] bounded (sum (productBody c g) N x)
+    Γ ⊢[PRAAx] bounded (sum (dropBody c g) N x)
       (R*P*monus (inst2 v zero y) (inst2 v N y)+N*(R*C)) (E*D) := by
   have hRows : Γ ⊢[PRAAx] monotoneDropRows (dropBody c g) v N x y (R*P) (R*C) (E*D) := by
     ipra_enter [hi]
@@ -83,8 +82,35 @@ theorem zero_boundary_scaled_bound (c g v : PTm 2) (N x y R E P C D : PTm n)
         (bounded_product _ _ _ _ _ _ denE denD hc hg.andE₂.andE₂)
     simpa [Δi,Δ,sh,Syn.shift,i,LeanProofs.IPRA.PTm.subst_mul] using
       (Prf.andI hg.andE₁ (Prf.andI hg.andE₂.andE₁ prod))
-  have hb := sum_bound_of_monotone_drops (dropBody c g) v N x y (R*P) (R*C) (E*D)
+  exact sum_bound_of_monotone_drops (dropBody c g) v N x y (R*P) (R*C) (E*D)
     (positive_product _ _ hE hD) hRows
+
+/-- The weighted sum includes the terminal term when the full
+unweighted sum is only bounded. -/
+theorem bounded_terminal_scaled_bound (c g v : PTm 2) (N x y R E P C D A : PTm n)
+    (hE : Γ ⊢[PRAAx] le one E) (hD : Γ ⊢[PRAAx] le one D)
+    (hTerminal : Γ ⊢[PRAAx] bounded (sum c N x) R E)
+    (hWeight : Γ ⊢[PRAAx] bounded (inst2 g N x) A D)
+    (hPrefix : Γ ⊢[PRAAx] prefixRadius c N x R E)
+    (hDrops : Γ ⊢[PRAAx] monotoneDropRows (weightDifference g) v N x y P C D) :
+    Γ ⊢[PRAAx] bounded (sum (productBody c g) N x)
+      (R*A+(R*P*monus (inst2 v zero y) (inst2 v N y)+N*(R*C))) (E*D) := by
+  have terminal := bounded_product _ _ _ _ _ _ hE hD hTerminal hWeight
+  have variation := monotone_variation_bound c g v N x y R E P C D hE hD hPrefix hDrops
+  exact bound_congr (finite_abel_eq c g x N).eqSymm (.eqRefl _) (.eqRefl _)
+    (GaussianRationalHornerPerturbation.bounded_sum_same_den _ _ _ _ _
+      (positive_product _ _ hE hD) terminal variation)
+
+/-- The weighted finite sum simplifies when its unweighted boundary
+term vanishes and the weight differences have a summable budget. -/
+theorem zero_boundary_scaled_bound (c g v : PTm 2) (N x y R E P C D : PTm n)
+    (hE : Γ ⊢[PRAAx] le one E) (hD : Γ ⊢[PRAAx] le one D)
+    (hzero : Γ ⊢[PRAAx] sum c N x ≐ qzero)
+    (hPrefix : Γ ⊢[PRAAx] prefixRadius c N x R E)
+    (hDrops : Γ ⊢[PRAAx] monotoneDropRows (weightDifference g) v N x y P C D) :
+    Γ ⊢[PRAAx] bounded (sum (productBody c g) N x)
+      (R*P*monus (inst2 v zero y) (inst2 v N y)+N*(R*C)) (E*D) := by
+  have hb := monotone_variation_bound c g v N x y R E P C D hE hD hPrefix hDrops
   have he := (finite_abel_eq c g x N).eqTrans
     ((qadd_congr ((qmul_congr hzero (.eqRefl _)).eqTrans (qmul_zero_left _)) (.eqRefl _)).eqTrans
       (qzero_add _ (sum_canonical _ _ _)))
