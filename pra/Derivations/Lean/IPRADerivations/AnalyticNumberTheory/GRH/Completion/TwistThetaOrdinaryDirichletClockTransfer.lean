@@ -31,13 +31,15 @@ open TwistThetaOrdinaryDirichletTarget (observationClock power_prefix_to_name)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- The original Taylor and growing-weight names refer to the same
-Legendre query, with the original admissibility guards. -/
-def evaluatorInputs (d J a b tpos tneg den R : PTm n) : Fm PTm n :=
-  let o := indexOfRaw d (legendreRaw d)
+character query, with the original admissibility guards. -/
+def characterInputs (d o J a b tpos tneg den R : PTm n) : Fm PTm n :=
   RawCharacterCauchyName.source d o a b tpos tneg den R ⋏
     RetainedTaylorEvaluationName.source d o J (centeredQuery J a b tpos tneg den) ⋏
     crossEquivalent RetainedTaylorEvaluationName.nameF RawCharacterGrowingWeightName.nameF
       (taylorData d o J a b tpos tneg den) (rawData d o a b tpos tneg den R)
+
+def evaluatorInputs (d J a b tpos tneg den R : PTm n) : Fm PTm n :=
+  characterInputs d (indexOfRaw d (legendreRaw d)) J a b tpos tneg den R
 
 theorem evaluator_inputs_of_wide (d J a b tpos tneg den R : PTm n)
     (wide : Γ ⊢[PRAAx] RetainedWideEvaluatorAgreement.source d (indexOfRaw d (legendreRaw d)) J a b tpos tneg den R) :
@@ -48,12 +50,11 @@ theorem evaluator_inputs_of_wide (d J a b tpos tneg den R : PTm n)
 
 /-- At real part at least one half, the full report comparison through
 the stride-16 sampler also identifies the original growing-weight name. -/
-theorem evaluator_inputs_of_report (d J a b tpos tneg den R : PTm n)
+theorem character_inputs_of_report (d o J a b tpos tneg den R : PTm n)
     (right : Γ ⊢[PRAAx] le b (two*a))
-    (report : Γ ⊢[PRAAx] RetainedFullReportEvaluatorAgreement.source d (indexOfRaw d (legendreRaw d)) J a b tpos tneg den R) :
-    Γ ⊢[PRAAx] evaluatorInputs d J a b tpos tneg den R := by
-  let o := indexOfRaw d (legendreRaw d)
-  let h := report.andE₁
+    (report : Γ ⊢[PRAAx] RetainedFullReportEvaluatorAgreement.source d o J a b tpos tneg den R) :
+    Γ ⊢[PRAAx] characterInputs d o J a b tpos tneg den R := by
+  have h := report.andE₁
   have raw : Γ ⊢[PRAAx] RawCharacterCauchyName.source d o a b tpos tneg den R :=
     .andI h.andE₁ (.andI h.andE₂.andE₁ (.andI h.andE₂.andE₂.andE₁ (.andI right
       (.andI h.andE₂.andE₂.andE₂.andE₂.andE₁ h.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁))))
@@ -62,7 +63,13 @@ theorem evaluator_inputs_of_report (d J a b tpos tneg den R : PTm n)
   exact .andI raw (.andI (RetainedFullReportEvaluatorAgreement.taylor_source d o J a b tpos tneg den R report)
     (cross_trans _ _ _ _ _ _ agree (cross_symm _ _ _ _ stride)))
 
-private theorem combine_clocks (x y z D Q U V : PTm n)
+theorem evaluator_inputs_of_report (d J a b tpos tneg den R : PTm n)
+    (right : Γ ⊢[PRAAx] le b (two*a))
+    (report : Γ ⊢[PRAAx] RetainedFullReportEvaluatorAgreement.source d (indexOfRaw d (legendreRaw d)) J a b tpos tneg den R) :
+    Γ ⊢[PRAAx] evaluatorInputs d J a b tpos tneg den R :=
+  character_inputs_of_report d _ J a b tpos tneg den R right report
+
+theorem combine_clocks (x y z D Q U V : PTm n)
     (hD : Γ ⊢[PRAAx] le one D) (hQ : Γ ⊢[PRAAx] le one Q)
     (hU : Γ ⊢[PRAAx] le one U) (hV : Γ ⊢[PRAAx] le one V)
     (hDU : Γ ⊢[PRAAx] le D U) (hFine : Γ ⊢[PRAAx] le (num 16*Q) D)
@@ -130,6 +137,8 @@ theorem power_prefix_at_earlier_taylor
     hp odd hB hD hQ hFine hTaylor align lo hi hRs tailPay rowPay
     (evaluator_inputs_of_wide d J a b tpos tneg den R wide)
 
+#print axioms character_inputs_of_report
+#print axioms combine_clocks
 #print axioms power_prefix_at_earlier_taylor
 #print axioms evaluator_inputs_of_report
 
