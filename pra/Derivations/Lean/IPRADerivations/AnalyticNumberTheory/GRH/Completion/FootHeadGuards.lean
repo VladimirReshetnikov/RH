@@ -35,15 +35,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.FootHeadGuards
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeDen meshScale)
-open AnchoredChainGrid (anchor_offset_room)
-open NodeJoinGrid (node_anchor_room)
+open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeDen)
+open AnchoredChainGrid (anchorGrid anchor_offset_room)
+open NodeJoinGrid (nodeGrid nodeExp node_anchor_room)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
 open SignedGammaWindowSelection.Grid (scalarAt)
 open ActualScheduleWindow (doublings gridGuards)
-open ActualScheduleFamily (stageGrid at_stage baseDoublings doublings_stage grid_guards_stage)
-open AnchoredChainGrid (anchorGrid)
-open NodeJoinGrid (nodeGrid nodeExp)
+open ActualScheduleFamily (stageGrid at_stage doublings_stage grid_guards_stage)
 open NodeJoinMass (nodeJoinStage)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -56,30 +54,19 @@ theorem doublings_mono (G : Grid) (A A' x : PTm n) (h : Γ ⊢[PRAAx] le A A') :
 /-- **The grid guards are monotone in the argument floor.** -/
 theorem grid_guards_mono (G : Grid) (A A' t x : PTm n) (h : Γ ⊢[PRAAx] le A A')
     (guards : Γ ⊢[PRAAx] gridGuards G A' t x) : Γ ⊢[PRAAx] gridGuards G A t x :=
-  .andI guards.andE₁
-    (.andI guards.andE₂.andE₁
-      (le_trans
-        (mul_le_mul_left two
-          (mul_le_mul_right _ (pw_le_pw_exp Common.one_le_two (doublings_mono G A A' x h))))
-        guards.andE₂.andE₂))
+  .andI guards.andE₁ (.andI guards.andE₂.andE₁ (le_trans
+    (mul_le_mul_left two (mul_le_mul_right _ (pw_le_pw_exp Common.one_le_two (doublings_mono G A A' x h)))) guards.andE₂.andE₂))
 
 /-- **On a stage family the grid guards do not depend on the stage.** -/
 theorem stage_guards_transfer (g₀ : Grid) (A t t' x : PTm n)
     (guards : Γ ⊢[PRAAx] gridGuards (stageGrid g₀) A t' x) :
     Γ ⊢[PRAAx] gridGuards (stageGrid g₀) A t x :=
-  let y := pairT t' x
-  let hgrid : Γ ⊢[PRAAx] scalarAt (stageGrid g₀).gridClock y ≐ scalarAt g₀.gridClock x :=
-    at_stage _ t' x
-  grid_guards_stage g₀ A t x
-    (le_congr (.eqRefl _) (at_stage g₀.shiftNumerator t' x) guards.andE₂.andE₁)
-    (le_congr
-      (congrMul (.eqRefl two)
-        (congrMul (congrAp2 powF (doublings_stage g₀ A x).eqSymm (.eqRefl two))
-          (congrMul (congrAp2 powF hgrid.eqSymm (.eqRefl two))
-            (congrMul (.eqRefl (num 4)) (congrAp2 powF
-              (congrMonus (at_stage g₀.logClock t' x).eqSymm hgrid.eqSymm) (.eqRefl two)))))).eqSymm
-      (congrAp2 factF (at_stage g₀.source.horizon t' x).eqSymm (.eqRefl zero)).eqSymm
-      guards.andE₂.andE₂)
+  let hgrid : Γ ⊢[PRAAx] scalarAt (stageGrid g₀).gridClock (pairT t' x) ≐ scalarAt g₀.gridClock x := at_stage _ t' x
+  grid_guards_stage g₀ A t x (le_congr (.eqRefl _) (at_stage g₀.shiftNumerator t' x) guards.andE₂.andE₁)
+    (le_congr (congrMul (.eqRefl two) (congrMul (congrAp2 powF (doublings_stage g₀ A x).eqSymm (.eqRefl two))
+      (congrMul (congrAp2 powF hgrid.eqSymm (.eqRefl two))
+        (congrMul (.eqRefl (num 4)) (congrAp2 powF (congrMonus (at_stage g₀.logClock t' x).eqSymm hgrid.eqSymm) (.eqRefl two)))))).eqSymm
+      (congrAp2 factF (at_stage g₀.source.horizon t' x).eqSymm (.eqRefl zero)).eqSymm guards.andE₂.andE₂)
 
 /-- **The grid guards of the head of the last real window from the grid guards of the real
 continuation** at any stage `t'` and any argument floor `A' ≥ 32·tt(x)`. -/
@@ -96,8 +83,7 @@ theorem foot_head_offset (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (t x : PTm n
     Γ ⊢[PRAAx] le (scalarAt (nodeJoinStage g s₀ c T P).offset (pairT t x))
       (nodeDen (nodeJoinStage g s₀ c T P) (pairT zero x)) :=
   let g₀ := anchorGrid (nodeGrid g s₀ c T P) (nodeExp g s₀)
-  le_congr (at_stage g₀.offset t x).eqSymm
-    (congrAp2 powF (at_stage g₀.gridClock zero x) (.eqRefl two)).eqSymm
+  le_congr (at_stage g₀.offset t x).eqSymm (congrAp2 powF (at_stage g₀.gridClock zero x) (.eqRefl two)).eqSymm
     (anchor_offset_room (nodeGrid g s₀ c T P) (nodeExp g s₀) x (node_anchor_room g s₀ c T P x))
 
 #print axioms grid_guards_mono

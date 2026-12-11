@@ -104,13 +104,10 @@ theorem foot_stage_zero (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (u Kp : PTm 1
       (evaluate (inst3 (vertWindow (footWeight g s₀ c T P)
         (turnedArgument u (footArgument g s₀ c T P)) (footCount g s₀ c T P) Kp) zero qd x)
         centrePoint) Bn Bd := by
-  rw [vert_window_at]
-  exact bound_congr
+  rw [vert_window_at]; exact bound_congr
     ((value_congr (foot_window g s₀ c T P x).eqSymm (.eqRefl _)).eqTrans
-      ((window_centre_value (footWeight g s₀ c T P) (footArgument g s₀ c T P) (lastDegree T P x)
-          (inst1 (footCount g s₀ c T P) x) x).eqTrans
-        (stage_zero_centre (footWeight g s₀ c T P) (turnedArgument u (footArgument g s₀ c T P)) Kp
-          _ _ x).eqSymm))
+      ((window_centre_value (footWeight g s₀ c T P) (footArgument g s₀ c T P) (lastDegree T P x) (inst1 (footCount g s₀ c T P) x) x).eqTrans
+        (stage_zero_centre (footWeight g s₀ c T P) (turnedArgument u (footArgument g s₀ c T P)) Kp _ _ x).eqSymm))
     (.eqRefl _) (.eqRefl _) hW
 
 /-- **The window side of the vertical agreement chain for the window of the foot, from the value
@@ -132,8 +129,7 @@ theorem mass_side_at_foot_value (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (u Kp
         (footCount g s₀ c T P) Kp) (onDatum Kp) Aw D Tv Pv x :=
   mass_side_of_centre_three (footWeight g s₀ c T P) (turnedArgument u (footArgument g s₀ c T P))
     (footCount g s₀ c T P) Kp Aw D R q zero Bn Bd Tv Pv x hR hBd hK hT posW rowsA
-    (turned_imaginary_positive _ (footArgument g s₀ c T P) _ x (inst1 u x)
-      (turned_argument_terms u (footArgument g s₀ c T P) _ x) himag posB)
+    (turned_imaginary_positive _ (footArgument g s₀ c T P) _ x (inst1 u x) (turned_argument_terms u (footArgument g s₀ c T P) _ x) himag posB)
     (foot_stage_zero g s₀ c T P u Kp zero x Bn Bd hW) pay
 
 /-- **The two-sided bound of the untwisted root sum at a centre of the vertical path from the
@@ -202,14 +198,11 @@ theorem foot_centre_two_sided (g : Grid) (s₀ : Inputs) (cg T P : PTm 1) (u Kp 
       (twoSidedNum (Bn*num 3) Bd E1n E1d ll ld Bpn Bpd Bmn Bmd (polarRadius Ru Rt F Mw)
         (e*pw J (succ d)) kl kv Bcn Bcd Btn Btd)
       (twoSidedDen Bd E1d ll Bpd Bmd (e*pw J (succ d)) kl Bcd Btd) :=
-  centre_two_sided_window (footWeight g s₀ cg T P) (turnedArgument u (footArgument g s₀ cg T P))
-    (footCount g s₀ cg T P) Kp t qd zero x R p Bn Bd K rb q0 κ f r0 Ru Wu Rt Wt c μ d κa lam Hp Hm
-    e F Mw J E1n E1d ll ld Bpn Bpd Bmn Bmd kl kv Bcn Bcd Btn Btd hR hBd hK ht posW rowsA
-    (turned_imaginary_positive _ (footArgument g s₀ cg T P) _ x (inst1 u x)
-      (turned_argument_terms u (footArgument g s₀ cg T P) _ x) himag posB)
-    (foot_stage_zero g s₀ cg T P u Kp zero x Bn Bd hW)
-    agree hE1 hBp hBm headPos headNeg hll hld lamLower he hF hJ hc far bnd hq0 hκ hWu hWt farU0
-    farU1 farT0 farT1 far1 hkl hkv hBc explicitPart weightLower hBt twisted
+  centre_two_sided_window (footWeight g s₀ cg T P) (turnedArgument u (footArgument g s₀ cg T P)) (footCount g s₀ cg T P) Kp t qd zero x R p Bn Bd
+    K rb q0 κ f r0 Ru Wu Rt Wt c μ d κa lam Hp Hm e F Mw J E1n E1d ll ld Bpn Bpd Bmn Bmd kl kv Bcn Bcd Btn Btd hR hBd hK ht posW rowsA
+    (turned_imaginary_positive _ (footArgument g s₀ cg T P) _ x (inst1 u x) (turned_argument_terms u (footArgument g s₀ cg T P) _ x) himag posB)
+    (foot_stage_zero g s₀ cg T P u Kp zero x Bn Bd hW) agree hE1 hBp hBm headPos headNeg hll hld lamLower he hF hJ hc far bnd
+    hq0 hκ hWu hWt farU0 farU1 farT0 farT1 far1 hkl hkv hBc explicitPart weightLower hBt twisted
 
 #print axioms foot_stage_zero
 #print axioms mass_side_at_foot_value

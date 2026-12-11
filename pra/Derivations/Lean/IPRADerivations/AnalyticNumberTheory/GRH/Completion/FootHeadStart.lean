@@ -77,7 +77,7 @@ open PrimeRemainderLaplaceCoefficientBuffer (buffer)
 open PrimeRemainderPositiveLaplaceMoments (shiftedPrefix)
 open SignedGammaWindowSelection.Grid (scalarAt)
 open ActualScheduleClock (degreeProgram)
-open ActualScheduleWindow (windowAt gridGuards)
+open ActualScheduleWindow (gridGuards)
 open ChartRecentringGuard (constantCap)
 open NodeJoinMass (nodeJoinStage)
 open FinitePolePilotChain (diskCap)
@@ -121,12 +121,9 @@ theorem foot_cap_of_window (g : Grid) (s₀ : Inputs) (c T P : PTm 1) (x W : PTm
       (fstT (shiftedPrefix (footWeight g s₀ c T P) (footArgument g s₀ c T P)
         (inst1 (footCount g s₀ c T P) x) (succ (lastDegree T P x)) x))
       (fstT (radiusPoint W one)) :=
-  real_of_bounded _ W (sum_canonical _ _ _)
-    (positive_sum _ _ _ (shifted_positive_terms _ _ _ (succ (lastDegree T P x)) x posW posB))
-    (bound_congr
-      ((evaluate_congr (foot_window g s₀ c T P x).eqSymm (.eqRefl qone)).eqTrans
-        (value_one (footWeight g s₀ c T P) (footArgument g s₀ c T P) (lastDegree T P x)
-          (inst1 (footCount g s₀ c T P) x) x))
+  real_of_bounded _ W (sum_canonical _ _ _) (positive_sum _ _ _ (shifted_positive_terms _ _ _ (succ (lastDegree T P x)) x posW posB))
+    (bound_congr ((evaluate_congr (foot_window g s₀ c T P x).eqSymm (.eqRefl qone)).eqTrans
+      (value_one (footWeight g s₀ c T P) (footArgument g s₀ c T P) (lastDegree T P x) (inst1 (footCount g s₀ c T P) x) x))
       (.eqRefl _) (.eqRefl _) h)
 
 /-! ### The head against the model of the last real stage -/
@@ -199,8 +196,7 @@ theorem foot_head_degree (g : Grid) (s₀ : Inputs) (c T P : PTm 1)
       (footProduct K rb q0 r0 Ru Wu Rt Wt μr κr ctrr lamr wp bp wm bm Nh T P (inst1 Kp x) x)
       (succ p) :=
   head_degree_down _ _ _ _ _ _ x _ _ W t p _ hMN posW posB floor hd cap pay hprec
-    (foot_agreement g s₀ c T P K rb q0 r0 Ru Wu Rt Wt μr κr ctrr lamr wp bp wm bm Nh x realAg)
-    hK guardW closeQ
+    (foot_agreement g s₀ c T P K rb q0 r0 Ru Wu Rt Wt μr κr ctrr lamr wp bp wm bm Nh x realAg) hK guardW closeQ
 
 /-! ### The starting agreement -/
 
@@ -280,12 +276,9 @@ theorem vertical_start_head_core (g : Grid) (s₀ : Inputs) (c T P : PTm 1)
       (inst3 (vertModel K rb q0 r0 Ru Wu Rt Wt μ κ ctr (restage T wp)
           (turnedArgument u (restage T bp)) (restage T wm) (turnedArgument u (restage T bm))
           Nh Kp lam) zero qd x) p :=
-  vertical_start_half_core (footWeight g s₀ c T P) (footArgument g s₀ c T P) Mh
-    K rb q0 r0 Ru Wu Rt Wt μr κr ctrr lamr wp bp wm bm Nh T P μ κ u ctr Kp lam
-    qd x p R Af Ah Af' Ah' hv
-    (foot_head_degree g s₀ c T P K rb q0 r0 Ru Wu Rt Wt μr κr ctrr lamr wp bp wm bm Nh Mh Kp x W t p
-      realAg hMN posW posB floor hd cap pay hprec hK guardW closeQ)
-    foot step rate lamFoot hR wideF' wideH' wideF wideH guard' guard
+  vertical_start_half_core (footWeight g s₀ c T P) (footArgument g s₀ c T P) Mh K rb q0 r0 Ru Wu Rt Wt μr κr ctrr lamr wp bp wm bm Nh T P μ κ u ctr Kp lam
+    qd x p R Af Ah Af' Ah' hv (foot_head_degree g s₀ c T P K rb q0 r0 Ru Wu Rt Wt μr κr ctrr lamr wp bp wm bm Nh Mh Kp x W t p
+      realAg hMN posW posB floor hd cap pay hprec hK guardW closeQ) foot step rate lamFoot hR wideF' wideH' wideF wideH guard' guard
 
 /-- **The starting agreement of the vertical chain for the head `footHead g s₀ c T P tt` of the last
 real window**: the nodes below the argument floor `32·tt(x)`. The head is inside the last window if
@@ -366,14 +359,11 @@ theorem vertical_start_head (g : Grid) (s₀ : Inputs) (c T P tt : PTm 1)
           (turnedArgument u (restage T bp)) (restage T wm) (turnedArgument u (restage T bm))
           Nh Kp lam) zero qd x) p :=
   let G := nodeJoinStage g s₀ c T P
-  let cover : Γ ⊢[PRAAx] le (windowAt G (num 32*scalarAt tt x) x) (inst1 (headCount G tt) x) := by
-    rw [head_count_at]; exact le_refl _
   vertical_start_head_core g s₀ c T P K rb q0 r0 Ru Wu Rt Wt μr κr ctrr lamr wp bp wm bm Nh
     (footHead g s₀ c T P tt) μ κ u ctr Kp lam qd x p R Af Ah Af' Ah' W (scalarAt tt x) hv realAg
     (head_count_le G (constantCap c) T P tt x hP) posW posB
-    (head_floor G T (num 32*scalarAt tt x) _ _ x hs guards cover)
-    hd cap pay hprec hK guardW closeQ foot step rate lamFoot hR wideF' wideH' wideF wideH guard'
-    guard
+    (head_floor G T (num 32*scalarAt tt x) _ _ x hs guards (by rw [head_count_at]; exact le_refl _))
+    hd cap pay hprec hK guardW closeQ foot step rate lamFoot hR wideF' wideH' wideF wideH guard' guard
 
 #print axioms foot_cap_of_window
 #print axioms foot_head_half_agreement

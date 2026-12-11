@@ -111,16 +111,12 @@ theorem foot_centre_bound (g : Grid) (s₀ : Inputs) (c T P : PTm 1)
       (evaluate (inst3 (vertWindow (footWeight g s₀ c T P)
         (turnedArgument u (footArgument g s₀ c T P)) (footCount g s₀ c T P) Kp) zero qd x)
         centrePoint) (one+Aq) one := by
-  have fa := foot_agreement g s₀ c T P K rb q0 r0 Ru Wu Rt Wt μr κr ctrr lamr wp bp wm bm Nh x
-    realAg
-  have at0 := inner_cap_at _ _ _ qzero (cap_of_inner _ _ _ Aq fa capQ) centre_bounded
   rw [vert_window_at]
   exact bound_congr
-    ((window_centre_value (footWeight g s₀ c T P) (footArgument g s₀ c T P) (lastDegree T P x)
-        (inst1 (footCount g s₀ c T P) x) x).eqTrans
-      (stage_zero_centre (footWeight g s₀ c T P) (turnedArgument u (footArgument g s₀ c T P)) Kp
-        _ _ x).eqSymm)
-    (.eqRefl _) (.eqRefl _) at0
+    ((window_centre_value (footWeight g s₀ c T P) (footArgument g s₀ c T P) (lastDegree T P x) (inst1 (footCount g s₀ c T P) x) x).eqTrans
+      (stage_zero_centre (footWeight g s₀ c T P) (turnedArgument u (footArgument g s₀ c T P)) Kp _ _ x).eqSymm)
+    (.eqRefl _) (.eqRefl _)
+    (inner_cap_at _ _ _ qzero (cap_of_inner _ _ _ Aq (foot_agreement g s₀ c T P K rb q0 r0 Ru Wu Rt Wt μr κr ctrr lamr wp bp wm bm Nh x realAg) capQ) centre_bounded)
 
 /-- **The window side of the vertical agreement chain for the window of the foot**, from the
 conclusion of the real continuation and a cap `Aq` of its model on the inner disk: the mass is
@@ -150,13 +146,10 @@ theorem mass_side_at_foot (g : Grid) (s₀ : Inputs) (c T P : PTm 1)
     Γ ⊢[PRAAx] sideInputs
       (vertWindow (footWeight g s₀ c T P) (turnedArgument u (footArgument g s₀ c T P))
         (footCount g s₀ c T P) Kp) (onDatum Kp) Aw D Tv Pv x :=
-  mass_side_of_centre_three (footWeight g s₀ c T P) (turnedArgument u (footArgument g s₀ c T P))
-    (footCount g s₀ c T P) Kp Aw D R q zero (one+Aq) one Tv Pv x hR (le_refl one) hK hT posW rowsA
-    (turned_imaginary_positive _ (footArgument g s₀ c T P) _ x (inst1 u x)
-      (turned_argument_terms u (footArgument g s₀ c T P) _ x) himag posB)
-    (foot_centre_bound g s₀ c T P K rb q0 r0 Ru Wu Rt Wt μr κr ctrr lamr wp bp wm bm Nh u Kp zero x
-      Aq realAg capQ)
-    pay
+  mass_side_of_centre_three (footWeight g s₀ c T P) (turnedArgument u (footArgument g s₀ c T P)) (footCount g s₀ c T P) Kp Aw D R q zero (one+Aq) one Tv Pv x
+    hR (le_refl one) hK hT posW rowsA
+    (turned_imaginary_positive _ (footArgument g s₀ c T P) _ x (inst1 u x) (turned_argument_terms u (footArgument g s₀ c T P) _ x) himag posB)
+    (foot_centre_bound g s₀ c T P K rb q0 r0 Ru Wu Rt Wt μr κr ctrr lamr wp bp wm bm Nh u Kp zero x Aq realAg capQ) pay
 
 #print axioms foot_centre_bound
 #print axioms mass_side_at_foot

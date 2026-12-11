@@ -89,7 +89,7 @@ open FootJoinHalf (innerCap)
 open VerticalMassFamily (massPayments)
 open VerticalMassCentre (mass_side_of_centre_three)
 open VerticalMassFoot (foot_centre_bound)
-open FootHeadWindow (headCount head_count_at head_count_le head_arguments_bounded)
+open FootHeadWindow (head_count_at head_count_le head_arguments_bounded)
 open FootHeadStart (footHead)
 open FootHeadGuards (foot_head_offset)
 
@@ -103,11 +103,8 @@ theorem head_sum_bounded (W : PTm 2) (M N x Bn : PTm n) (hMN : Γ ⊢[PRAAx] le 
     (posW : Γ ⊢[PRAAx] positiveTerms W N x) (h : Γ ⊢[PRAAx] bounded (sum W N x) Bn one) :
     Γ ⊢[PRAAx] bounded (sum W M x) Bn one :=
   explicit_radius (sum W M x) (sum W M x) Bn one
-    (positive_self_radius _ (positive_sum W M x (positive_terms_mono W M N x hMN posW))
-      (sum_canonical W M x))
-    (le_refl one)
-    (transitive (positive_prefix_order W M N x hMN posW)
-      (real_of_bounded (sum W N x) Bn (sum_canonical W N x) (positive_sum W N x posW) h))
+    (positive_self_radius _ (positive_sum W M x (positive_terms_mono W M N x hMN posW)) (sum_canonical W M x)) (le_refl one)
+    (transitive (positive_prefix_order W M N x hMN posW) (real_of_bounded (sum W N x) Bn (sum_canonical W N x) (positive_sum W N x posW) h))
 
 /-- **The value of the first chart of the head family at its centre is bounded by a bound of the
 value of the first chart of the whole family.** -/
@@ -117,10 +114,8 @@ theorem head_centre_bound (W a : PTm 2) (Nw Mh Kp : PTm 1) (q0 x Bn : PTm n)
     (h0 : Γ ⊢[PRAAx] bounded (evaluate (inst3 (vertWindow W a Nw Kp) zero q0 x) centrePoint) Bn
       one) :
     Γ ⊢[PRAAx] bounded (evaluate (inst3 (vertWindow W a Mh Kp) zero q0 x) centrePoint) Bn one := by
-  rw [vert_window_at] at h0 ⊢
-  exact bound_congr (stage_zero_centre W a Kp _ _ x).eqSymm (.eqRefl _) (.eqRefl _)
-    (head_sum_bounded W _ _ x Bn hMN posW
-      (bound_congr (stage_zero_centre W a Kp _ _ x) (.eqRefl _) (.eqRefl _) h0))
+  rw [vert_window_at] at h0 ⊢; exact bound_congr (stage_zero_centre W a Kp _ _ x).eqSymm (.eqRefl _) (.eqRefl _)
+    (head_sum_bounded W _ _ x Bn hMN posW (bound_congr (stage_zero_centre W a Kp _ _ x) (.eqRefl _) (.eqRefl _) h0))
 
 /-! ### The window side for a head -/
 
@@ -152,17 +147,12 @@ theorem mass_side_at_foot_head (g : Grid) (s₀ : Inputs) (c T P : PTm 1)
     Γ ⊢[PRAAx] sideInputs
       (vertWindow (footWeight g s₀ c T P) (turnedArgument u (footArgument g s₀ c T P)) Mh Kp)
       (onDatum Kp) Aw D Tv Pv x :=
-  mass_side_of_centre_three (footWeight g s₀ c T P) (turnedArgument u (footArgument g s₀ c T P))
-    Mh Kp Aw D R q zero (one+Aq) one Tv Pv x hR (le_refl one) hK hT
-    (positive_terms_mono _ _ _ x hMN posW) rowsA
-    (turned_imaginary_positive _ (footArgument g s₀ c T P) _ x (inst1 u x)
-      (turned_argument_terms u (footArgument g s₀ c T P) _ x) himag
+  mass_side_of_centre_three (footWeight g s₀ c T P) (turnedArgument u (footArgument g s₀ c T P)) Mh Kp Aw D R q zero (one+Aq) one Tv Pv x
+    hR (le_refl one) hK hT (positive_terms_mono _ _ _ x hMN posW) rowsA
+    (turned_imaginary_positive _ (footArgument g s₀ c T P) _ x (inst1 u x) (turned_argument_terms u (footArgument g s₀ c T P) _ x) himag
       (positive_terms_mono _ _ _ x hMN posB))
-    (head_centre_bound (footWeight g s₀ c T P) (turnedArgument u (footArgument g s₀ c T P))
-      (footCount g s₀ c T P) Mh Kp zero x (one+Aq) hMN posW
-      (foot_centre_bound g s₀ c T P K rb q0 r0 Ru Wu Rt Wt μr κr ctrr lamr wp bp wm bm Nh u Kp zero
-        x Aq realAg capQ))
-    pay
+    (head_centre_bound (footWeight g s₀ c T P) (turnedArgument u (footArgument g s₀ c T P)) (footCount g s₀ c T P) Mh Kp zero x (one+Aq)
+      hMN posW (foot_centre_bound g s₀ c T P K rb q0 r0 Ru Wu Rt Wt μr κr ctrr lamr wp bp wm bm Nh u Kp zero x Aq realAg capQ)) pay
 
 /-! ### The head of an argument floor -/
 
@@ -213,15 +203,11 @@ theorem mass_side_at_foot_window (g : Grid) (s₀ : Inputs) (c T P tt : PTm 1)
     Γ ⊢[PRAAx] sideInputs
       (vertWindow (footWeight g s₀ c T P) (turnedArgument u (footArgument g s₀ c T P))
         (footHead g s₀ c T P tt) Kp)
-      (onDatum Kp) Aw D Tv Pv x := by
-  have rows : Γ ⊢[PRAAx] summandsBounded (turnedArgument u (footArgument g s₀ c T P))
-      (inst1 (headCount (nodeJoinStage g s₀ c T P) tt) x) x R one := by
-    rw [head_count_at]
-    exact head_arguments_of_guards (nodeJoinStage g s₀ c T P) T u _ x Un Ud R hs guards
-      (foot_head_offset g s₀ c T P (scalarAt T x) x) hUd hu hRu
-  exact mass_side_at_foot_head g s₀ c T P K rb q0 r0 Ru Wu Rt Wt μr κr ctrr lamr wp bp wm bm Nh
-    (footHead g s₀ c T P tt) u Kp Aw D R q x Aq Tv Pv realAg capQ hR hK hT
-    (head_count_le (nodeJoinStage g s₀ c T P) (constantCap c) T P tt x hP) posW posB himag rows pay
+      (onDatum Kp) Aw D Tv Pv x :=
+  mass_side_at_foot_head g s₀ c T P K rb q0 r0 Ru Wu Rt Wt μr κr ctrr lamr wp bp wm bm Nh (footHead g s₀ c T P tt) u Kp Aw D R q x Aq Tv Pv
+    realAg capQ hR hK hT (head_count_le (nodeJoinStage g s₀ c T P) (constantCap c) T P tt x hP) posW posB himag
+    (by rw [head_count_at]; exact head_arguments_of_guards (nodeJoinStage g s₀ c T P) T u _ x Un Ud R hs guards
+          (foot_head_offset g s₀ c T P (scalarAt T x) x) hUd hu hRu) pay
 
 #print axioms head_sum_bounded
 #print axioms head_centre_bound

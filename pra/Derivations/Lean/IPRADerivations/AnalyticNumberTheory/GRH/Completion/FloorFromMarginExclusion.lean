@@ -97,7 +97,6 @@ open RHLevelTowerChain (towerLevel)
 open FloorFromMarginCaps (node_caps)
 open FloorFromMarginNode (tower_modulus guards_half guards_left small_of_guards node_margin_absurd
   node_margin_absurd_near node_margin_absurd_close)
-open scoped Fm
 
 variable {n : ℕ}
 
@@ -143,9 +142,7 @@ theorem exclusion_context_eq (Γ : List (Fm PTm n)) (N y : PTm n) :
       failedFloorAt one (nodeJ y) (nodeL N) (nodeS N y) (nodeH y) nodeRow (nodeSample N y) ::
         (remainingGuards one (nodeJ y) (nodeL N) (nodeS N y) (nodeH y) nodeRow (nodeSample N y) ++
           principalNodeContext Γ N y one) := by
-  unfold exclusionContext nodeJ nodeL nodeS nodeH nodeRow nodeSample
-  dsimp only
-  rw [shift_lift_one, lift_J, lift_L]
+  unfold exclusionContext nodeJ nodeL nodeS nodeH nodeRow nodeSample; dsimp only; rw [shift_lift_one, lift_J, lift_L]
 
 variable {Γ : List (Fm PTm n)}
 
@@ -154,9 +151,7 @@ theorem eligible_node (N y : PTm n) (hN : Γ ⊢[PRAAx] le (num 100) N) :
     Eligible (principalNodeContext Γ N y one) one (nodeJ y) (nodeL N) (nodeS N y) (nodeH y)
       nodeColumn nodeRow (nodeSample N y) := by
   have e := eligible_at_node (Γ := Γ) N y one (le_refl one) hN
-  unfold nodeJ nodeL nodeS nodeH nodeColumn nodeRow nodeSample
-  dsimp only at e ⊢; rw [shift_lift_one, lift_J, lift_L] at e
-  exact e
+  unfold nodeJ nodeL nodeS nodeH nodeColumn nodeRow nodeSample; dsimp only at e ⊢; rwa [shift_lift_one, lift_J, lift_L] at e
 
 /-- The facts of the node in the exclusion context: eligibility, the eight formulas of the
 remaining region, and the failed floor. -/
@@ -168,8 +163,7 @@ theorem node_facts (N y : PTm n) (hN : Γ ⊢[PRAAx] le (num 100) N) :
       (exclusionContext Γ N y one ⊢[PRAAx]
         failedFloorAt one (nodeJ y) (nodeL N) (nodeS N y) (nodeH y) nodeRow (nodeSample N y)) := by
   rw [exclusion_context_eq]
-  exact ⟨(eligible_node N y hN).weaken
-      (fun φ hφ => List.mem_cons_of_mem _ (List.mem_append_right _ hφ)),
+  exact ⟨(eligible_node N y hN).weaken (fun φ hφ => List.mem_cons_of_mem _ (List.mem_append_right _ hφ)),
     fun φ hφ => .hyp (List.mem_cons_of_mem _ (List.mem_append_left _ hφ)), Prf.hyp0⟩
 
 /-- **The small value of the principal table of the level 18480 at every node of the remaining
@@ -180,8 +174,7 @@ theorem small_at_node (N y : PTm n) (hN : Γ ⊢[PRAAx] le (num 100) N) :
           (succ (reportSplitStage towerLevel (nodeJ y) (nodeL N)))) (nodePoint N y))
         (num 4779*costCap towerLevel (nodeJ y)) (unit (prescribedStage one (nodeJ y) (nodeL N))) :=
   have f := node_facts (Γ := Γ) N y hN
-  small_of_guards (nodeJ y) (nodeL N) (nodeS N y) (nodeH y) nodeRow (nodeSample N y) nodeColumn
-    f.1 f.2.1 f.2.2
+  small_of_guards (nodeJ y) (nodeL N) (nodeS N y) (nodeH y) nodeRow (nodeSample N y) nodeColumn f.1 f.2.1 f.2.2
 
 /-! ### The exclusion from a margin -/
 
@@ -204,9 +197,8 @@ theorem exclusion_of_node_margin (N y : PTm n) (hN : Γ ⊢[PRAAx] le (num 100) 
       (a*unit (prescribedStage one (nodeJ y) (nodeL N)))) :
     SourceFloorExclusion Γ N y :=
   have f := node_facts (Γ := Γ) N y hN
-  node_margin_absurd (nodeJ y) (nodeL N) (nodeS N y) (nodeH y) nodeRow (nodeSample N y) k Dc a D x
-    Fm.bot f.1.hL f.1.hS f.1.hH f.1.hj f.1.hu (guards_half _ _ _ _ _ _ f.1.hL f.2.1)
-    (guards_left _ _ _ _ _ _ f.2.1) f.2.2 hDc hD ex caps low size
+  node_margin_absurd (nodeJ y) (nodeL N) (nodeS N y) (nodeH y) nodeRow (nodeSample N y) k Dc a D x Fm.bot f.1.hL f.1.hS f.1.hH f.1.hj f.1.hu
+    (guards_half _ _ _ _ _ _ f.1.hL f.2.1) (guards_left _ _ _ _ _ _ f.2.1) f.2.2 hDc hD ex caps low size
 
 /-- **The caps of the tables of all characters modulo 18480 about the node**, on the disk of
 radius `1/10`, for arbitrary stages `k`, `kp`. -/
@@ -216,9 +208,8 @@ theorem caps_at_node (N y : PTm n) (hN : Γ ⊢[PRAAx] le (num 100) N) (k kp : P
         (charData towerLevel (nodeJ y) k kp) (succ (count towerLevel)) (nodePoint N y) one
         (num 10) (charCap towerLevel (nodeJ y)) :=
   have f := node_facts (Γ := Γ) N y hN
-  node_caps towerLevel (nodeJ y) k kp (nodeS N y) (nodeH y) nodeRow (nodeSample N y) tower_modulus
-    f.1.hS f.1.hH f.1.hj f.1.hu (guards_half _ _ _ _ _ _ f.1.hL f.2.1)
-    (guards_left _ _ _ _ _ _ f.2.1)
+  node_caps towerLevel (nodeJ y) k kp (nodeS N y) (nodeH y) nodeRow (nodeSample N y) tower_modulus f.1.hS f.1.hH f.1.hj f.1.hu
+    (guards_half _ _ _ _ _ _ f.1.hL f.2.1) (guards_left _ _ _ _ _ _ f.2.1)
 
 /-- **The exclusion from a margin at the node and the size inequality.** The caps are derived. -/
 theorem exclusion_of_margin_at_node (N y : PTm n) (hN : Γ ⊢[PRAAx] le (num 100) N)
@@ -233,8 +224,7 @@ theorem exclusion_of_margin_at_node (N y : PTm n) (hN : Γ ⊢[PRAAx] le (num 10
         (D * pw (charCap towerLevel (nodeJ y)) (count towerLevel)))
       (a*unit (prescribedStage one (nodeJ y) (nodeL N)))) :
     SourceFloorExclusion Γ N y :=
-  exclusion_of_node_margin N y hN k (num 10) a D x (Common.one_le_succ (num 9)) hD ex
-    (caps_at_node N y hN k _) low size
+  exclusion_of_node_margin N y hN k (num 10) a D x (Common.one_le_succ (num 9)) hD ex (caps_at_node N y hN k _) low size
 
 /-- **The exclusion from a margin at a point near the node.** -/
 theorem exclusion_of_near_margin (N y : PTm n) (hN : Γ ⊢[PRAAx] le (num 100) N)
@@ -259,9 +249,9 @@ theorem exclusion_of_near_margin (N y : PTm n) (hN : Γ ⊢[PRAAx] le (num 100) 
       (a*(F*unit (prescribedStage one (nodeJ y) (nodeL N))))) :
     SourceFloorExclusion Γ N y :=
   have f := node_facts (Γ := Γ) N y hN
-  node_margin_absurd_near (nodeJ y) (nodeL N) (nodeS N y) (nodeH y) nodeRow (nodeSample N y) k Dc
-    a D x e F Fm.bot f.1.hL f.1.hS f.1.hH f.1.hj f.1.hu (guards_half _ _ _ _ _ _ f.1.hL f.2.1)
-    (guards_left _ _ _ _ _ _ f.2.1) f.2.2 hx hDc hD hF near hstep caps low size
+  node_margin_absurd_near (nodeJ y) (nodeL N) (nodeS N y) (nodeH y) nodeRow (nodeSample N y) k Dc a D x e F Fm.bot
+    f.1.hL f.1.hS f.1.hH f.1.hj f.1.hu (guards_half _ _ _ _ _ _ f.1.hL f.2.1) (guards_left _ _ _ _ _ _ f.2.1) f.2.2
+    hx hDc hD hF near hstep caps low size
 
 /-- **The exclusion from a margin of the tables of another stage, or at another point**, with the
 closeness of the two values as a hypothesis. -/
@@ -288,9 +278,9 @@ theorem exclusion_of_close_margin (N y : PTm n) (hN : Γ ⊢[PRAAx] le (num 100)
       (a*(F*unit (prescribedStage one (nodeJ y) (nodeL N))))) :
     SourceFloorExclusion Γ N y :=
   have f := node_facts (Γ := Γ) N y hN
-  node_margin_absurd_close (nodeJ y) (nodeL N) (nodeS N y) (nodeH y) nodeRow (nodeSample N y) k kp
-    Dc a D x e F Fm.bot f.1.hL f.1.hS f.1.hH f.1.hj f.1.hu (guards_half _ _ _ _ _ _ f.1.hL f.2.1)
-    (guards_left _ _ _ _ _ _ f.2.1) f.2.2 hx hDc hD hF caps low close size
+  node_margin_absurd_close (nodeJ y) (nodeL N) (nodeS N y) (nodeH y) nodeRow (nodeSample N y) k kp Dc a D x e F Fm.bot
+    f.1.hL f.1.hS f.1.hH f.1.hj f.1.hu (guards_half _ _ _ _ _ _ f.1.hL f.2.1) (guards_left _ _ _ _ _ _ f.2.1) f.2.2
+    hx hDc hD hF caps low close size
 
 /-! ### The hypothesis schema: a mesh that covers the nodes -/
 
@@ -343,15 +333,14 @@ structure MeshCover (Γ : List (Fm PTm n)) (N y : PTm n) where
 /-- **The exclusion of a failed source floor from a mesh with margins that covers the nodes.** -/
 theorem exclusion_of_mesh_cover (N y : PTm n) (hN : Γ ⊢[PRAAx] le (num 100) N)
     (m : MeshCover Γ N y) : SourceFloorExclusion Γ N y :=
-  exclusion_of_near_margin N y hN m.k m.Dc m.a m.D (inst2 m.c m.sel m.d) m.e m.F m.point_canonical
-    m.radius_positive m.margin_positive m.distance_positive m.cover m.step m.caps m.margin m.size
+  exclusion_of_near_margin N y hN m.k m.Dc m.a m.D (inst2 m.c m.sel m.d) m.e m.F
+    m.point_canonical m.radius_positive m.margin_positive m.distance_positive m.cover m.step m.caps m.margin m.size
 
 /-- **`RiemannIPRA.RH` from meshes with margins that cover the nodes at the two cutoffs.** -/
 theorem rh_of_mesh_covers (mN : MeshCover unitContext cutoff cutoff)
     (m2N : MeshCover unitContext cutoff (two*cutoff)) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH :=
-  rh_of_exclusion (exclusion_of_mesh_cover cutoff cutoff cutoff_ge mN)
-    (exclusion_of_mesh_cover cutoff (two*cutoff) cutoff_ge m2N)
+  rh_of_exclusion (exclusion_of_mesh_cover cutoff cutoff cutoff_ge mN) (exclusion_of_mesh_cover cutoff (two*cutoff) cutoff_ge m2N)
 
 #print axioms exclusion_context_eq
 #print axioms small_at_node
