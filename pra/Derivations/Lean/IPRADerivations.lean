@@ -716,6 +716,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiStage
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiSquarefreePeel
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiMeanZero
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiNumeratorProduct
+import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiCoprimeMobius
+import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiPositiveMultiplePrefix
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RealCharClosure
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CrtTwist
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.DyadicCharacterIntervals
