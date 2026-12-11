@@ -71,17 +71,20 @@ structure Schedule (n : ℕ) where
   characterPrecision : PTm n
   characterClock : PTm n
 
-def scheduleForParity (j t z h D rowFloor phaseFloor : PTm n) (B : ZT n) : Schedule n :=
-  let P := succ (productError (num 8) (num 3)*t)
+def accuracyDenominator (t : PTm n) : PTm n := succ (productError (num 8) (num 3)*t)
+
+def cutoffDemand (t : PTm n) : PTm n :=
+  let P := accuracyDenominator t
+  num 4*gridDemand (columns t P) P
+
+/-- The detector mesh and observation clocks depend on the supplied
+compact window and frozen Pi clock. They do not use the vertex. -/
+def scheduleOnWindow (t z h E T k rowFloor phaseFloor : PTm n) : Schedule n :=
+  let P := accuracyDenominator t
   let a := binaryLength P
   let C := columns t P
   let K := meshFactor t (coefficientCutoff t)
   let R := radius h
-  let b := compactIndex a h D j B
-  let cutDemand := num 4*gridDemand C P
-  let E := two+cutDemand+timeDenominator b (num 4) R
-  let T := num 16+cutDemand+top b (num 4) R
-  let k := frozenPiClock a h D j E T z B
   let N := eulerMesh a h E T k
   let A := meshDemand C P R E T z+(T*eulerLipschitz h E T k)*unit (TwistThetaFineGammaFactor.referencePrecision a)
   let W := rightMesh t K A N
@@ -91,8 +94,30 @@ def scheduleForParity (j t z h D rowFloor phaseFloor : PTm n) (B : ZT n) : Sched
   let c := phaseClock (succ s)+phaseClock r+phaseFloor
   ⟨P, a, C, E, T, k, N, A, detectorRefinement C E A N, V, r, s, c⟩
 
+def scheduleForParity (j t z h D rowFloor phaseFloor : PTm n) (B : ZT n) : Schedule n :=
+  let a := binaryLength (accuracyDenominator t)
+  let R := radius h
+  let b := compactIndex a h D j B
+  let E := two+cutoffDemand t+timeDenominator b (num 4) R
+  let T := num 16+cutoffDemand t+top b (num 4) R
+  let k := frozenPiClock a h D j E T z B
+  scheduleOnWindow t z h E T k rowFloor phaseFloor
+
 def schedule (Q o t z h D rowFloor phaseFloor : PTm n) (B : ZT n) : Schedule n :=
   scheduleForParity (thetaParity Q o) t z h D rowFloor phaseFloor B
+
+private theorem reciprocal_payments (t : PTm n) (ht : Γ ⊢[PRAAx] le one t) :
+    let P := accuracyDenominator t
+    Γ ⊢[PRAAx] le two P ⋏ le (productError (num 8) (num 3)*t) (num 9*P) ⋏
+      le P (unit (binaryLength P)) ⋏ le (tailScale P*tailScale P) (columns t P) := by
+  intro P
+  let cost := productError (num 8) (num 3)*t
+  have positive : Γ ⊢[PRAAx] le one cost := by ipra_pos with [ht] using [cost, productError]
+  have pay : Γ ⊢[PRAAx] le cost (num 9*P) := by
+    have step : Γ ⊢[PRAAx] le cost P := le_succ_self cost
+    exact le_trans step (by ipra_le!)
+  exact .andI (Common.succ_le_succ positive)
+    (.andI pay (.andI (binary_length_correct P).andE₁ (reciprocal_columns_paid t P)))
 
 private theorem accuracy_and_cutoffs (j t z h D rowFloor phaseFloor : PTm n) (B : ZT n)
     (ht : Γ ⊢[PRAAx] le one t) :
@@ -107,16 +132,12 @@ private theorem accuracy_and_cutoffs (j t z h D rowFloor phaseFloor : PTm n) (B 
       le two E ⋏ le (num 16) T ⋏ le X E ⋏ le X T ⋏
       le (timeDenominator b (num 4) (radius h)) E ⋏ le (top b (num 4) (radius h)) T := by
   intro J P E T b X
-  let cost := productError (num 8) (num 3)*t
-  have positive : Γ ⊢[PRAAx] le one cost := by ipra_pos with [ht] using [cost, productError]
-  have pay : Γ ⊢[PRAAx] le cost (num 9*P) := by
-    have step : Γ ⊢[PRAAx] le cost P := le_succ_self cost
-    exact le_trans step (by ipra_le!)
+  ipra_rcases (reciprocal_payments t ht) as ⟨hP, pay, prec, hC⟩
   ipra_split!
-  · exact Common.succ_le_succ positive
+  · exact hP
   · exact pay
-  · exact (binary_length_correct P).andE₁
-  · exact reciprocal_columns_paid t P
+  · exact prec
+  · exact hC
   · exact le_trans (le_add_right two X) (le_add_right _ _)
   · exact le_trans (le_add_right (num 16) X) (le_add_right _ _)
   · exact le_trans (le_add_left X two) (le_add_right _ _)
@@ -206,13 +227,17 @@ theorem scheduled_detector_comparison (Q o d t z h D rowFloor phaseFloor : PTm n
 
 #print axioms scheduled_detector_comparison
 
-/-- On the computed ordinary detector mesh, the principal and Möbius
-programs give the sharp right suffix comparison at the same Gamma sample. -/
-theorem literal_scheduled_detector_comparison (d t z h D rowFloor : PTm n) (B : ZT n)
+/-- On one paid compact window and frozen clock, the ordinary coefficient
+bodies give the sharp right suffix comparison at the same Gamma sample. -/
+theorem literal_detector_comparison_on_window (d t z h D E T k rowFloor : PTm n) (B : ZT n)
     (hd : Γ ⊢[PRAAx] Primes.prime d) (odd : Γ ⊢[PRAAx] par d ≐ one)
     (ht : Γ ⊢[PRAAx] le one t) (hD : Γ ⊢[PRAAx] le one D)
-    (hB : Γ ⊢[PRAAx] le (zabs B) (h*D)) :
-    let J := scheduleForParity one t z h D rowFloor zero B
+    (hB : Γ ⊢[PRAAx] le (zabs B) (h*D))
+    (hE : Γ ⊢[PRAAx] le two E) (hT : Γ ⊢[PRAAx] le (num 16) T)
+    (head : Γ ⊢[PRAAx] le (cutoffDemand t) E) (tail : Γ ⊢[PRAAx] le (cutoffDemand t) T) :
+    let a := binaryLength (accuracyDenominator t)
+    let b := compactIndex a h D one B
+    let J := scheduleOnWindow t z h E T k rowFloor zero
     let K := meshFactor t (coefficientCutoff t)
     let R := J.detectorRefinement
     let V := J.timeDenominator
@@ -223,17 +248,16 @@ theorem literal_scheduled_detector_comparison (d t z h D rowFloor : PTm n) (B : 
     let F := originGrid plainBody gridPhase (S+H) J.columns d V one r zero z y
     let M := mollifierGrid mobiusBody gridPhase S H J.columns d V one r zero z y
     let G := factorObservation J.gammaPrecision h D one B
-    Γ ⊢[PRAAx] (V ≐ t*(K*R)) ⋏ le one R ⋏ le (num 16*V) (S+H) ⋏
+    (Γ ⊢[PRAAx] le (timeDenominator b (num 4) (radius h)) E) →
+    (Γ ⊢[PRAAx] le (top b (num 4) (radius h)) T) →
+    (Γ ⊢[PRAAx] le (frozenPiClock a h D one E T z B) k) →
+    (Γ ⊢[PRAAx] (V ≐ t*(K*R)) ⋏ le one R ⋏ le (num 16*V) (S+H) ⋏
       le rowFloor r ⋏ bounded F (num 4) one ⋏
       distanceBounded (qmul F M) (qmul G G) (num 21) t ⋏
-      lower G one (pw two (gammaExponent (factorHeight h))) := by
-  intro J K R V S H r y F M G
+      lower G one (pw two (gammaExponent (factorHeight h)))) := by
+  intro a b J K R V S H r y F M G gammaE gammaT gammaPi
   let P := J.accuracyDenominator
-  let a := J.gammaPrecision
   let C := J.columns
-  let E := J.lowerTimeDenominator
-  let T := J.upperTime
-  let k := J.frozenPiClock
   let N := J.eulerPanels
   let A := J.meshDemand
   let W := rightMesh t K A N
@@ -241,8 +265,7 @@ theorem literal_scheduled_detector_comparison (d t z h D rowFloor : PTm n) (B : 
   let w := phaseShift D B
   let demand := meshDemand C P (radius h) E T z
   let correction := (T*eulerLipschitz h E T k)*unit (TwistThetaFineGammaFactor.referencePrecision a)
-  have paid := accuracy_and_cutoffs one t z h D rowFloor zero B ht
-  ipra_rcases paid as ⟨hP, productPay, gammaAccuracy, hColumns, hE, hT, head, tail, gammaE, gammaT⟩
+  ipra_rcases (reciprocal_payments t ht) as ⟨hP, productPay, gammaAccuracy, hColumns⟩
   have hK : Γ ⊢[PRAAx] le one K := mesh_factor_positive t (coefficientCutoff t) ht
   have hN : Γ ⊢[PRAAx] le one N := GaussianCompactRiemannName.mesh_positive _ _ _
   have hm : Γ ⊢[PRAAx] le one m := by ipra_pos with [ht, hK] using [m]
@@ -267,7 +290,6 @@ theorem literal_scheduled_detector_comparison (d t z h D rowFloor : PTm n) (B : 
     le_trans (le_congr (one_mul V) (.eqRefl _) (mul_le_mul_right V hT₁)) hH
   have hw := phase_shift_real (Γ := Γ) D B
   have hs := phase_source h D E B hD hE₁ hB
-  have gammaPi : Γ ⊢[PRAAx] le (frozenPiClock a h D one E T z B) k := le_refl k
   have gamma := ordinary_compact_factor a h D one C W E T k r r m z B hD hB (le_refl one)
     gammaE gammaT gammaPi gammaPhase gammaPhase hm (right_mesh_euler_multiple t K A N) eulerPaid
   ipra_rcases gamma as ⟨gammaClose, gammaFloor⟩
@@ -285,6 +307,35 @@ theorem literal_scheduled_detector_comparison (d t z h D rowFloor : PTm n) (B : 
   · exact grids.andE₁
   · exact literal_detector_cut H C d t K R V r z D G B hC ht hK hR hD read grids.andE₁ full
   · exact gammaFloor
+
+#print axioms literal_detector_comparison_on_window
+
+/-- The local window can also be computed directly at a single right-edge
+point. Use the window theorem when sharing one mesh across vertices. -/
+theorem literal_scheduled_detector_comparison (d t z h D rowFloor : PTm n) (B : ZT n)
+    (hd : Γ ⊢[PRAAx] Primes.prime d) (odd : Γ ⊢[PRAAx] par d ≐ one)
+    (ht : Γ ⊢[PRAAx] le one t) (hD : Γ ⊢[PRAAx] le one D)
+    (hB : Γ ⊢[PRAAx] le (zabs B) (h*D)) :
+    let J := scheduleForParity one t z h D rowFloor zero B
+    let K := meshFactor t (coefficientCutoff t)
+    let R := J.detectorRefinement
+    let V := J.timeDenominator
+    let S := pred (K*R)
+    let H := J.upperTime*V
+    let r := J.rowClock
+    let y := gridData r (phaseShift D B) D V
+    let F := originGrid plainBody gridPhase (S+H) J.columns d V one r zero z y
+    let M := mollifierGrid mobiusBody gridPhase S H J.columns d V one r zero z y
+    let G := factorObservation J.gammaPrecision h D one B
+    Γ ⊢[PRAAx] (V ≐ t*(K*R)) ⋏ le one R ⋏ le (num 16*V) (S+H) ⋏
+      le rowFloor r ⋏ bounded F (num 4) one ⋏
+      distanceBounded (qmul F M) (qmul G G) (num 21) t ⋏
+      lower G one (pw two (gammaExponent (factorHeight h))) := by
+  let J := scheduleForParity one t z h D rowFloor zero B
+  ipra_rcases (accuracy_and_cutoffs one t z h D rowFloor zero B ht) as
+    ⟨_, _, _, _, hE, hT, head, tail, gammaE, gammaT⟩
+  exact literal_detector_comparison_on_window d t z h D J.lowerTimeDenominator J.upperTime J.frozenPiClock rowFloor
+    B hd odd ht hD hB hE hT head tail gammaE gammaT (le_refl _)
 
 #print axioms literal_scheduled_detector_comparison
 
