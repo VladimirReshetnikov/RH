@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Polynomials.Horner.MonicDivision.GaussianPolynomialMonicHornerReduction
 import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 
 /-!
 # The quotient of the polynomial-valued monic Horner fold
@@ -32,14 +33,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CyclotomicRowsHornerQuotient
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (evaluate horner hornerF qzero qadd qmul)
+open GaussianRationalHorner (evaluate horner hornerF qadd qmul)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
 open GaussianPolynomialMonicCompanion (rowShape row_shape_at companion values values_length
-  values_lookup monicValues evaluation_congr values_congr)
+  values_lookup monicValues)
 open GaussianPolynomialMonicHornerReduction (stage stageF data stage_zero stage_succ stage_shape width)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode
   subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -62,8 +63,7 @@ theorem quotient_lookup (F H m a c x L i : PTm n) (hi : Γ ⊢[PRAAx] lt i L) :
   simp only [quotientBody, inst2, GaussianRationalHorner.subst_evaluate, subst_entry, subst_ap2,
     subst_fstT, subst_sndT, Syn.subst_var, ConciseIPRA.PTm.subst_zero, Matrix.cons_val_zero,
     Matrix.cons_val_one]
-  exact evaluation_congr (entry_congr (congrAp2 stageF (.eqRefl _) (fst_pair _ _)) (.eqRefl _))
-    (snd_pair _ _)
+  ipra_rw [fst_pair, snd_pair]
 
 /-! ### One step of the fold -/
 
@@ -71,14 +71,8 @@ theorem quotient_lookup (F H m a c x L i : PTm n) (hi : Γ ⊢[PRAAx] lt i L) :
 `P·y + h = F·(Q·y + t) + (C + h)`. -/
 theorem step_algebra (P f Q R t C h y : PTm n) (ih : Γ ⊢[PRAAx] P ≐ qadd (qmul f Q) R)
     (comp : Γ ⊢[PRAAx] qmul y R ≐ qadd (qmul f t) C) :
-    Γ ⊢[PRAAx] qadd (qmul P y) h ≐ qadd (qmul f (qadd (qmul Q y) t)) (qadd C h) :=
-  (qadd_congr ((qmul_congr ih (.eqRefl y)).eqTrans ((GaussianRationalPolynomialBuffers.distribute_right _ _ _).eqTrans
-    (qadd_congr (GaussianReciprocalHorner.qmul_associative _ _ _)
-      ((GaussianRationalPowerAlgebra.qmul_commutative R y).eqTrans comp)))) (.eqRefl h)).eqTrans
-    ((GaussianRationalSumAlgebra.qadd_associative _ _ _).eqTrans
-      ((qadd_congr (.eqRefl _) (GaussianRationalSumAlgebra.qadd_associative _ _ _)).eqTrans
-        ((GaussianRationalSumAlgebra.qadd_associative _ _ _).eqSymm.eqTrans
-          (qadd_congr (GaussianRationalCoefficientScaling.qmul_add _ _ _) (.eqRefl _)).eqSymm)))
+    Γ ⊢[PRAAx] qadd (qmul P y) h ≐ qadd (qmul f (qadd (qmul Q y) t)) (qadd C h) := by
+  ipra_gauss_eq with [ih, comp]
 
 /-- The value of the next remainder: the companion step of `R_j` plus the incoming row. -/
 theorem next_value (F H m a c j x y : PTm n) (hm : Γ ⊢[PRAAx] le one m)
@@ -90,10 +84,9 @@ theorem next_value (F H m a c j x y : PTm n) (hm : Γ ⊢[PRAAx] le one m)
       (companion F (stage F H m a c j) m (width a c j) c) m (a+succ j*c) :=
     GaussianPolynomialMultiplicationMatrix.stored_congr (.eqRefl _) (.eqRefl _)
       (by unfold width; ipra_ring) (GaussianPolynomialMultiplicationMatrix.companion_stored _ _ _ _ _)
-  exact (evaluation_congr (values_congr (stage_succ _ _ _ _ _ _) (.eqRefl _) (.eqRefl _))
-    (.eqRefl _)).eqTrans
-      (GaussianPolynomialConstantInjection.inject_evaluation _ _ _ _ _ _ _ hm (.andE₁ (.andE₂ shaped))
-        hIncoming)
+  ipra_rw [stage_succ]
+  exact GaussianPolynomialConstantInjection.inject_evaluation _ _ _ _ _ _ _ hm (.andE₁ (.andE₂ shaped))
+    hIncoming
 
 /-! ### The division identity of the fold -/
 
@@ -111,12 +104,12 @@ theorem stage_decomposition (F H m a c L x y j : PTm n) (hm : Γ ⊢[PRAAx] le o
         (Syn.shift x) (Syn.shift L)) (Syn.shift y) (var 0)))
       (evaluate (values (stage (Syn.shift F) (Syn.shift H) (Syn.shift m) (Syn.shift a) (Syn.shift c)
         (var 0)) (Syn.shift m) (Syn.shift x)) (Syn.shift y)))
-  · exact (GaussianRationalHorner.horner_zero _ _).eqTrans
-      ((GaussianRationalSyntheticDivision.qzero_add _ GaussianRationalSyntheticDivision.qzero_canonical).eqSymm.eqTrans
-        (qadd_congr ((GaussianRationalSyntheticDivision.qmul_zero_right _).eqSymm.eqTrans
-          (qmul_congr (.eqRefl _) (GaussianRationalHorner.horner_zero _ _).eqSymm))
-          ((evaluation_congr (values_congr (stage_zero _ _ _ _ _) (.eqRefl _) (.eqRefl _)) (.eqRefl _)).eqTrans
-            (GaussianPolynomialMonicHornerReduction.zero_rows_evaluation _ _ _ _)).eqSymm))
+  · have hz1 := GaussianRationalHorner.horner_zero (Γ := Γ) (values H L x) y
+    have hz2 := GaussianRationalHorner.horner_zero (Γ := Γ) (quotient F H m a c x L) y
+    have hz3 := (GaussianPolynomialMonicCompanion.evaluation_congr
+      (GaussianPolynomialMonicCompanion.values_congr (stage_zero (Γ := Γ) F H m a c) (.eqRefl _) (.eqRefl _))
+      (.eqRefl _)).eqTrans (GaussianPolynomialMonicHornerReduction.zero_rows_evaluation m a x y)
+    ipra_gauss_eq with [hz1, hz2, hz3]
   · ipra_step [ih, hlt] with [hm, hF, hH, hj]
     have hj' := le_trans hlt hj
     have comp := GaussianPolynomialMonicCompanion.companion_evaluation (Syn.shift F)

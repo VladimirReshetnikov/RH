@@ -45,7 +45,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.Foundations.BackwardDemand (horizon subst_horizon horizon_step horizon_final)
-open ActualScheduleClock (tail subst_tail demand)
+open ActualScheduleClock (tail demand)
 open ActualScheduleFamily (at_stage baseDoublings doublings_stage grid_guards_stage stageGrid)
 open ActualScheduleWindow
   (floorAt subst_floorAt floor_next floor_step gridGuards windowAt window_at window_mono windowProgram)
@@ -66,8 +66,7 @@ ipra_subst scheduleFloor [subst_floorAt, subst_horizon]
 /-- The floor depends on the demand only through its value. -/
 theorem floor_demand_congr (cap : PTm 2) (t x : PTm n) {p p' : PTm n} (h : Γ ⊢[PRAAx] p ≐ p') :
     Γ ⊢[PRAAx] floorAt cap t p x ≐ floorAt cap t p' x := by
-  unfold floorAt
-  ipra_congr (num 32*tail cap (var 0) (var 1) (var 2)+var 1 : PTm 3) with [Prf.eqRefl (pred t), h, Prf.eqRefl x]
+  ipra_rw [h]
 
 /-- The floor of the stage `t+1` is at most the floor of the stage `t < T`. -/
 theorem floor_descends (cap : PTm 2) (extra : PTm 3) (T P t x : PTm n) (ht : Γ ⊢[PRAAx] lt t T) :
@@ -79,14 +78,11 @@ theorem floor_descends (cap : PTm 2) (extra : PTm 3) (T P t x : PTm n) (ht : Γ 
 theorem floor_below (cap : PTm 2) (extra : PTm 3) (T P t x A : PTm n) (ht : Γ ⊢[PRAAx] le t T)
     (first : Γ ⊢[PRAAx] le (scheduleFloor cap extra T P zero x) A) :
     Γ ⊢[PRAAx] le (scheduleFloor cap extra T P t x) A := by
-  let Φ : Fm PTm (n+1) :=
-    le (scheduleFloor cap extra (Syn.shift T) (Syn.shift P) (var 0) (Syn.shift x)) (Syn.shift A)
-  have atIndex : Γ ⊢[PRAAx] Φ.subst (Syn.inst t) := by
-    refine qfIndAtMost ht (le_QF _ _) ?_ ?_
-    · ipra_ind_simp [Φ, subst_le, subst_scheduleFloor, Syn.subst_inst_shift]; exact first
-    · ipra_ind_simp [Φ, subst_le, subst_scheduleFloor, subst_repl_shift]
-      exact .impI (le_trans (floor_descends cap extra (Syn.shift T) (Syn.shift P) (var 0) (Syn.shift x) Prf.hyp0) Prf.hyp1)
-  simpa only [Φ, subst_le, subst_scheduleFloor, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using atIndex
+  ipra_qfind_upto t with
+    (le (scheduleFloor cap extra (Syn.shift T) (Syn.shift P) (var 0) (Syn.shift x)) (Syn.shift A))
+  · exact first
+  · ipra_step [ih, hlt] with [ht]
+    exact le_trans (floor_descends _ _ _ _ (var 0) _ (lt_of_lt_of_le hlt ht)) ih
 
 /-- At the stage `T` the floor is the floor of the final demand `P`. -/
 theorem floor_final (cap : PTm 2) (extra : PTm 3) (T P x : PTm n) :

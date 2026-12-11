@@ -58,7 +58,7 @@ open PrimeRemainderCofinalNearScale (nearExponent)
 open PrimeRemainderCofinalPlaces (cutoffWithPlaces)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid integerCutoff nearRows nodeDen nodeNum)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
-open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
+open SignedGammaWindowSelection.Grid (scalarAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -69,14 +69,12 @@ theorem last_cutoff (g : Grid) (w x : PTm n) :
     Γ ⊢[PRAAx] integerCutoff g (w*nodeDen g x) x ≐ integerCutoff g zero x+w := by
   have hb : Γ ⊢[PRAAx] nodeDen g x ≐ succ (pred (nodeDen g x)) :=
     Common.pos_of_one_le (unit_positive (scalarAt g.gridClock x))
-  have moved : Γ ⊢[PRAAx]
-      quo (nodeNum g zero x+nodeDen g x*w) (nodeDen g x) ≐
-        quo (nodeNum g zero x) (nodeDen g x)+w :=
-    (Division.div_mod_add_mul hb).andE₁
-  have numer : Γ ⊢[PRAAx] nodeNum g (w*nodeDen g x) x ≐
-      nodeNum g zero x+nodeDen g x*w := by unfold nodeNum; ipra_ring
-  exact (congrSucc ((congrAp2 quoF numer (.eqRefl (nodeDen g x))).eqTrans moved)).eqTrans
-    (succ_add _ _).eqSymm
+  have numer : Γ ⊢[PRAAx] nodeNum g (w*nodeDen g x) x ≐ nodeNum g zero x+nodeDen g x*w := by
+    unfold nodeNum
+    ipra_ring
+  unfold integerCutoff PrimeRemainderDyadicCutoffBound.rightCutoff
+  ipra_rw [numer, (Division.div_mod_add_mul hb).andE₁]
+  ipra_ring
 
 /-- A window of `w · b` nodes ends below `H` when twice its first cutoff is below `H` and
 `2 w ≤ H`. -/
@@ -97,9 +95,8 @@ theorem block_high (g₀ : Grid) (s₀ : Inputs) (n₀ : PTm 1) (d x : PTm n)
     Γ ⊢[PRAAx] lt
       (integerCutoff (blockGrid g₀ s₀ n₀) (pw two d*nodeDen (blockGrid g₀ s₀ n₀) x) x)
       (blockHigh g₀ n₀ x) := by
-  have width : Γ ⊢[PRAAx] le (two*pw two d) (blockHigh g₀ n₀ x) :=
-    le_congr (by ipra_pow_eq) (.eqRefl _) (pw_le_pw_exp Common.one_le_two demandRoom)
-  exact last_below (blockGrid g₀ s₀ n₀) (pw two d) x (blockHigh g₀ n₀ x) startRoom width
+  exact last_below (blockGrid g₀ s₀ n₀) (pw two d) x (blockHigh g₀ n₀ x) startRoom
+    (by ipra_pow_le with [demandRoom] using [blockHigh, NearRowsBlockScale.blockEnd])
 
 /-- The exponent of the scale is at least `62501`, so a window with at most `62500` doublings has
 fewer doublings than the exponent of the end of every block. -/
@@ -108,10 +105,9 @@ theorem room_of_small (g₀ : Grid) (n₀ : PTm 1) (d x : PTm n)
     Γ ⊢[PRAAx] le (succ d) (blockExponent g₀ x*succ (blockIndex g₀ n₀ x)) := by
   have read : blockExponent g₀ x = num 62501+num 214*scalarAt (blockOrder g₀) x := by
     simp [blockExponent, scalarAt, nearExponent, PTm.subst_num]
-  have long : Γ ⊢[PRAAx] le (num 62501) (blockExponent g₀ x) := by rw [read]; exact le_add_right _ _
-  have index := le_congr (Common.mul_one_right (Γ := Γ) _) (.eqRefl _)
-    (mul_le_mul_left (Γ := Γ) (blockExponent g₀ x) (Common.one_le_succ (Γ := Γ) (blockIndex g₀ n₀ x)))
-  exact le_trans small (le_trans long index)
+  have hmul := mul_le_mul_left (Γ := Γ) (blockExponent g₀ x) (Common.one_le_succ (Γ := Γ) (blockIndex g₀ n₀ x))
+  rw [read] at hmul ⊢
+  ipra_le! with [small, hmul]
 
 /-- The program of the first node cutoff of the grid. -/
 def firstCutoff (g₀ : Grid) : PTm 1 := integerCutoff g₀ zero (var 0)

@@ -35,8 +35,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CyclotomicRowsEulerRows
 open_ipra
 open LeanProofs.IPRA.Analysis
 open RationalSupMetric (denominatorOf)
-open GaussianRationalHorner (qmul qadd evaluate hornerF canonical)
-open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
+open GaussianRationalHorner (qmul qadd evaluate)
 open GaussianPolynomialMonicCompanion (rowShape row_shape_at)
 open GaussianRationalMonicReduction (reducedQuotient reducedRemainder singleton singleton_lookup
   singleton_length)
@@ -44,7 +43,7 @@ open GaussianRationalMonicRemainderUniqueness (sameDecomposition remainder_coeff
 open GaussianPowerFactorMonicQuotient (cofactor cofactor_length)
 open GaussianRationalEulerDerivative (eulerCoefficients euler_length euler_coefficient)
 open GaussianRationalSyntheticBounds (natCode)
-open RationalGaussianEmbedding (embed scalarZero scalarOne)
+open RationalGaussianEmbedding (embed scalarZero)
 open RationalPolynomialMonicHornerReductionGaussianEmbedding (input remainder)
 open CyclotomicRowsIntegerScalars
 open CyclotomicRowsIntegerCompanion (integerRows integer_row_at)
@@ -53,7 +52,7 @@ open CyclotomicRowsProductDecomposition (remainderQuotient remainder_quotient_le
   remainder_decomposition)
 open CyclotomicRowsConstantBridge (monicList rowList sameEntries derivativeRemainder
   cofactorRemainder monic_list_length monic_list_lead row_list_length row_list_canonical
-  value_of_entries entries_at)
+  value_of_entries)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode
   subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
@@ -73,13 +72,10 @@ theorem single_row_value (P L r z : PTm n) (hr : Γ ⊢[PRAAx] lt r L) :
   have at0 : Γ ⊢[PRAAx] embed (entry (entry P r) zero) ≐ entry D zero :=
     RationalPolynomialMonicCompanionGaussianEmbedding.embedded_at _ _ _ _
       (RationalBivariateGaussianEmbedding.row_embedding P L one r hr) (zero_lt_succ zero)
-  exact (congrAp3 hornerF (RationalBivariateGaussianEmbedding.embedded_row_length P L one r hr)
-    (.eqRefl _) (.eqRefl _)).eqTrans ((GaussianRationalHorner.horner_succ D z zero).eqTrans
-      ((qadd_congr ((qmul_congr (GaussianRationalHorner.horner_zero D z) (.eqRefl _)).eqTrans
-        (GaussianRationalSyntheticDivision.qmul_zero_left z)) (.eqRefl _)).eqTrans
-        ((GaussianRationalSyntheticDivision.qzero_add _
-          (GaussianRationalHorner.canonical_congr at0.eqSymm (RationalGaussianEmbedding.embed_canonical _))).eqTrans
-          at0.eqSymm)))
+  unfold evaluate
+  ipra_rw [RationalBivariateGaussianEmbedding.embedded_row_length P L one r hr,
+    GaussianRationalHorner.horner_succ D z zero, GaussianRationalHorner.horner_zero D z, ← at0]
+  ipra_gauss_eq with [RationalGaussianEmbedding.embed_canonical _]
 
 /-! ### The rows of `X·Φ'` -/
 
@@ -103,9 +99,7 @@ theorem euler_row_lookup (F f r : PTm n) (hr : Γ ⊢[PRAAx] lt r (succ f)) :
     RationalArithmetic.subst_multiply, GaussianRationalSyntheticBounds.subst_natCode, PTm.subst_monus,
     subst_fstT, subst_sndT, subst_entry, RationalBivariateGaussianEmbedding.subst_monicValues,
     RationalGaussianEmbedding.subst_scalarZero, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  ipra_congr (singleton (RationalArithmetic.multiply (natCode (monus (var 1) (var 2)))
-      (entry (monicRational (var 0) (var 1) scalarZero) (var 2))) : PTm 3)
-    with [fst_pair F f, snd_pair F f, Prf.eqRefl r]
+  ipra_rw [fst_pair, snd_pair]
 
 theorem euler_row_entry (F f r s : PTm n) (hr : Γ ⊢[PRAAx] lt r (succ f)) (hs : Γ ⊢[PRAAx] s ≐ zero) :
     Γ ⊢[PRAAx] entry (entry (eulerRows F f) r) s ≐
@@ -121,15 +115,14 @@ theorem euler_rows_shape (F f : PTm n) : Γ ⊢[PRAAx] rowShape (eulerRows F f) 
 theorem monic_rational_integer (F f r : PTm n) (fRows : Γ ⊢[PRAAx] rowShape F f zero)
     (iF : Γ ⊢[PRAAx] integerRows F f zero) (hr : Γ ⊢[PRAAx] lt r (succ f)) :
     Γ ⊢[PRAAx] denominatorOf (entry (monicRational F f scalarZero) r) ≐ one := by
-  refine .orE (zero_or_succ r)
-    ((denominator_congr ((entry_congr (.eqRefl _) Prf.hyp0).eqTrans
-      (RationalBivariateGaussianEmbedding.monic_head _ _ _))).eqTrans integer_one) ?_
-  have earlier : (r ≐ succ (pred r)) :: Γ ⊢[PRAAx] lt (pred r) f :=
-    (succ_monus_succ _ _).eqSymm.eqTrans (lt_congr Prf.hyp0 (.eqRefl _) hr.wk)
-  exact (denominator_congr ((entry_congr (.eqRefl _) Prf.hyp0).eqTrans
-    (RationalBivariateGaussianEmbedding.monic_tail _ _ _ _ earlier))).eqTrans
-    (evaluate_integer _ _ (succ zero) (row_shape_at _ _ _ _ fRows.wk earlier)
-      (integer_row_at _ _ _ _ iF.wk earlier) integer_zero)
+  ipra_rcases zero_or_succ r as h0 | hs
+  · ipra_rw [h0, RationalBivariateGaussianEmbedding.monic_head]
+    exact integer_one
+  · have earlier : (r ≐ succ (pred r)) :: Γ ⊢[PRAAx] lt (pred r) f :=
+      (succ_monus_succ _ _).eqSymm.eqTrans (lt_congr hs (.eqRefl _) hr.wk)
+    ipra_rw [hs, RationalBivariateGaussianEmbedding.monic_tail _ _ _ _ earlier]
+    exact evaluate_integer _ _ (succ zero) (row_shape_at _ _ _ _ fRows.wk earlier)
+      (integer_row_at _ _ _ _ iF.wk earlier) integer_zero
 
 theorem euler_rows_integer (F f : PTm n) (fRows : Γ ⊢[PRAAx] rowShape F f zero)
     (iF : Γ ⊢[PRAAx] integerRows F f zero) : Γ ⊢[PRAAx] integerRows (eulerRows F f) (succ f) zero := by
@@ -147,10 +140,13 @@ theorem euler_rows_match (F f : PTm n) (fRows : Γ ⊢[PRAAx] rowShape F f zero)
   ipra_enter [hr] with [fRows]
   exact (GaussianPolynomialMonicCompanion.values_lookup _ _ _ _ hr).eqTrans
     ((single_row_value _ _ _ _ hr).eqTrans ((RationalGaussianEmbedding.embed_congr
-      (euler_row_entry _ _ _ _ hr (.eqRefl _))).eqTrans ((RationalGaussianEmbedding.embed_multiply _ _).eqTrans
-      ((qmul_congr (GaussianExponentialRealPartMajorant.embed_natural _)
-        (RationalBivariateGaussianEmbedding.monic_value_at _ _ zero _ _ fRows hr)).eqTrans
-        ((GaussianRationalNaturalScale.natScale_as_product _ _).eqSymm.eqTrans (euler_coefficient _ _ _ hr).eqSymm)))))
+      (euler_row_entry _ _ _ _ hr (.eqRefl _))).eqTrans
+      ((RationalGaussianEmbedding.embed_multiply _ _).eqTrans
+        ((GaussianRationalSyntheticDivision.qmul_congr
+          (GaussianExponentialRealPartMajorant.embed_natural _)
+          (RationalBivariateGaussianEmbedding.monic_value_at _ _ zero _ _ fRows hr)).eqTrans
+          ((GaussianRationalNaturalScale.natScale_as_product _ _).eqSymm.eqTrans
+            (euler_coefficient _ _ _ hr).eqSymm)))))
 
 /-! ### Remainders of matching rows -/
 

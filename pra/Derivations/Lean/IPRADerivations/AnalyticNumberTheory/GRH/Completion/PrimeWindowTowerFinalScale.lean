@@ -38,12 +38,11 @@ open LeanProofs.IPRA.Foundations.DemandClosure (maximum_right)
 open GeneratedExponentTables (count)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianExponentialReference (unit_monotone)
-open GaussianRationalHorner (positive_product)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open PrimeRemainderPrincipalRealLogDerivative (collarScale poleDenominator)
 open PrimeWindowNearOneDerivativeBound (inverseRadius)
 open PrimeWindowNonrealNewmanScale (threshold_cofinal)
-open PrimeWindowTowerGuard (floor_le_pred_length guardThreshold)
+open PrimeWindowTowerGuard (floor_le_pred_length)
 open PrimeWindowTowerModelBound (diskCap)
 open PrimeWindowTowerModelDefect (principalRadius scheduledRadius)
 open PrimeWindowTowerScheduleClassSum (towerThreshold)
@@ -139,13 +138,12 @@ theorem scale_eight :
     Γ ⊢[PRAAx] le (pw (scale W) (num 8)) (two*W) := by
   let b := binaryLength W
   have bits : Γ ⊢[PRAAx] le (num 8*scaleLog W) b := Division.mul_quo_le (.eqRefl (succ (num 7)))
-  have hb : Γ ⊢[PRAAx] le one b := by ipra_le! with [bits, four_le_log M A W large]
-  have sb : Γ ⊢[PRAAx] b ≐ succ (pred b) := Common.pos_of_one_le hb
-  have low : Γ ⊢[PRAAx] le (pw two (pred b)) W :=
-    le_of_lt (below_length W (pred b) (le_congr sb (.eqRefl _) (le_refl _)))
-  have top : Γ ⊢[PRAAx] le (pw two b) (two*W) :=
-    le_congr ((congrAp2 powF sb (.eqRefl two)).eqTrans (by ipra_pow_eq)).eqSymm (.eqRefl _)
-      (mul_le_mul_left two low)
+  have sb : Γ ⊢[PRAAx] b ≐ succ (pred b) :=
+    Common.pos_of_one_le (by ipra_le! with [bits, four_le_log M A W large])
+  have low := le_of_lt (below_length W (pred b) (le_congr sb (.eqRefl _) (le_refl _)))
+  have top : Γ ⊢[PRAAx] le (pw two b) (two*W) := by
+    ipra_rw [sb]
+    ipra_le! with [pw_succ two (pred b), mul_le_mul_left two low]
   exact le_trans (by ipra_pow_le with [bits] using [scale, unit]) top
 
 /-- `2·(44·N² + 8)² + 4 ≤ W`. -/
@@ -191,12 +189,8 @@ theorem nonreal_threshold_le (level : Γ ⊢[PRAAx] le (pw M e) (pw N A₀))
 theorem radius_le (level : Γ ⊢[PRAAx] le (pw M e) (pw N A₀))
     (large : Γ ⊢[PRAAx] le (towerThreshold M A₀ J) N) :
     Γ ⊢[PRAAx] le (inverseRadius (pw M e)) N := by
-  have h := nonreal_threshold_le M A₀ e J N level large
-  unfold PrimeWindowNonrealNewmanGuard.threshold at h
-  ipra_le sl h+1+3*𝔞 (inverseRadius (pw M e))+
-    𝔞 (NonrealEulerCenterPayment.requiredDenominator
-      (num 12*PrimeWindowNonrealNewmanGuard.comparisonCap (pw M e))
-      (PrimeWindowNonrealNewmanGuard.squareCap (pw M e)*two))
+  ipra_le! with [nonreal_threshold_le M A₀ e J N level large]
+    using [PrimeWindowNonrealNewmanGuard.threshold]
 
 /-- The derivative bound of the level is at most `N`. -/
 theorem derivative_le (level : Γ ⊢[PRAAx] le (pw M e) (pw N A₀))
@@ -210,21 +204,17 @@ theorem derivative_le (level : Γ ⊢[PRAAx] le (pw M e) (pw N A₀))
     nonreal_threshold_le M A₀ e J N level large
   have base : Γ ⊢[PRAAx] le L (pw L (num 4)) := le_base_pw (Common.one_le_succ (num 3))
   have small : Γ ⊢[PRAAx] le D L := by
-    change Γ ⊢[PRAAx] le D (num 12*(one+num 16*D))
-    ipra_le 191*𝔞 D+12
+    dsimp only [D, L]
+    ipra_le! using [PrimeWindowNonrealNewmanGuard.comparisonCap]
   ipra_le sl h+1+4*𝔞 (inverseRadius (pw M e))+sl small+sl base+
     𝔞 (pw L (num 4))*(255+256*𝔞 S)
 
 /-- `8·M·valueCap M J ≤ N` and `derivativeCap M J·8·M ≤ N`. -/
 theorem principal_le (large : Γ ⊢[PRAAx] le (towerThreshold M A₀ J) N) :
     (Γ ⊢[PRAAx] le (PrincipalRightUniformDerivative.valueCap M J*poleDenominator M) N) ∧
-    (Γ ⊢[PRAAx] le (PrincipalRightUniformDerivative.derivativeCap M J*poleDenominator M) N) := by
-  constructor
-  · have h : Γ ⊢[PRAAx]
-        le (poleDenominator M*succ (PrincipalRightUniformDerivative.valueCap M J)) N :=
-      le_trans (le_trans (le_add_left _ (guardThreshold M A₀)) (le_add_right _ _)) large
-    ipra_le sl h+𝔞 (poleDenominator M)
-  · exact le_trans (le_add_left _ _) large
+    (Γ ⊢[PRAAx] le (PrincipalRightUniformDerivative.derivativeCap M J*poleDenominator M) N) :=
+  ⟨by ipra_le! with [large] using [towerThreshold, collarScale],
+   by ipra_le! with [large] using [towerThreshold]⟩
 
 /-- **The radius of the disk.** -/
 theorem total_radius_le (hN : Γ ⊢[PRAAx] le one N) (level : Γ ⊢[PRAAx] le (pw M e) (pw N A₀))

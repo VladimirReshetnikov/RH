@@ -2,6 +2,7 @@ import IPRADerivations.Analysis.Polynomials.RootFinding.Reconstruction.RootProdu
 import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicConstantNorm
 import IPRADerivations.Analysis.Exponential.Estimates.Magnitude.GaussianExponentialRealPartMajorant
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicRowsProductDecomposition
+import IPRADerivations.Core.LogicTactics
 
 /-!
 # From the Gaussian cyclotomic derivative identity to the rational constant remainder
@@ -51,12 +52,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CyclotomicRowsConstantBridge
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qmul qadd qzero evaluate hornerF canonical)
-open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr canonicalCoefficients)
+open GaussianRationalHorner (qmul qadd evaluate canonical)
+open GaussianRationalSyntheticDivision (qone canonicalCoefficients)
 open GaussianPolynomialMonicCompanion (rowShape values monicValues values_lookup values_length
   monic_length monic_head)
-open GaussianRationalMonicReduction (reducedQuotient reducedRemainder constant singleton
-  singleton_lookup singleton_length)
+open GaussianRationalMonicReduction (reducedQuotient reducedRemainder constant singleton singleton_lookup
+  singleton_length)
 open GaussianRationalMonicProductRemainder (reducedProduct reducedProductRemainder)
 open GaussianRationalMonicRemainderUniqueness (sameDecomposition remainder_coefficients_unique_lengths)
 open GaussianPowerFactorMonicQuotient (cofactor zeroRemainder)
@@ -127,10 +128,10 @@ theorem row_list_canonical (G f : PTm n) : Γ ⊢[PRAAx] canonicalCoefficients (
 /-- Lists that agree on their common length have the same value at every point. -/
 theorem value_of_entries (A B L z : PTm n) (hA : Γ ⊢[PRAAx] length A ≐ L)
     (hB : Γ ⊢[PRAAx] length B ≐ L) (h : Γ ⊢[PRAAx] sameEntries A B L) :
-    Γ ⊢[PRAAx] evaluate A z ≐ evaluate B z :=
-  (congrAp3 hornerF hA (.eqRefl _) (.eqRefl _)).eqTrans
-    ((GaussianRationalLinearProduct.horner_ext A B z L L h (le_refl _)).eqTrans
-      (congrAp3 hornerF hB.eqSymm (.eqRefl _) (.eqRefl _)))
+    Γ ⊢[PRAAx] evaluate A z ≐ evaluate B z := by
+  unfold evaluate
+  ipra_rw [hA, hB]
+  exact GaussianRationalLinearProduct.horner_ext A B z L L h (le_refl _)
 
 /-! ### The two remainders of the same product -/
 
@@ -153,7 +154,7 @@ theorem decomposition_point (F G H f k z : PTm n) (hf : Γ ⊢[PRAAx] le one f)
     (GaussianRationalPolynomialProduct.product Ga Gb (pred f) (pred f)) f (pred f+pred f) z hf
     (monic_list_length F f) (monic_list_lead F f) (GaussianRationalPolynomialProduct.product_length _ _ _ _)
   exact (product_remainder_decomposition F G H f z hf len fRows).eqSymm.eqTrans
-    ((qmul_congr
+    ((GaussianRationalSyntheticDivision.qmul_congr
       (value_of_entries (rowList G f) Ga f z (row_list_length G f)
         (GaussianRationalMonicReduction.remainder_length _ _ _ _) gMatch)
       (value_of_entries (rowList H f) Gb f z (row_list_length H f)
@@ -196,29 +197,26 @@ theorem constant_entry (f K q i : PTm n) (hf : Γ ⊢[PRAAx] le one f) (order : 
     (hi : Γ ⊢[PRAAx] lt i f) :
     Γ ⊢[PRAAx] entry (constant (naturalPoint K) f) i ≐ qmul (basis f zero i) (embed (natCode q)) := by
   have pos := Common.pos_of_one_le hf
-  have value : Γ ⊢[PRAAx] qmul qone (embed (natCode q)) ≐ naturalPoint K :=
-    (qmul_congr (.eqRefl _) ((RationalGaussianEmbedding.embed_congr
-      (GaussianRationalSyntheticBounds.natCode_congr order.eqSymm)).eqTrans
-        (GaussianExponentialRealPartMajorant.embed_natural K))).eqTrans
-      ((GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans
-        (GaussianReciprocalHorner.qmul_one_right _ (natural_canonical K)))
-  refine (GaussianRationalPolynomialBuffers.pad_lookup _ _ _ (lt_congr (.eqRefl _)
-    (pos.eqTrans ((by ipra_ring : Γ ⊢[PRAAx] succ (pred f) ≐ pred f+succ zero).eqTrans
-      (congrAdd (.eqRefl _) (singleton_length _).eqSymm))) hi)).eqTrans (.orE (lt_or_le i (pred f)) ?_ ?_)
-  · have miss : lt i (pred f) :: Γ ⊢[PRAAx] neg (i+succ zero ≐ f) := .impI (lt_irrefl (pred f) _
-      (lt_congr (succ_inj (((by ipra_ring : (i+succ zero ≐ f) :: lt i (pred f) :: Γ ⊢[PRAAx] succ i ≐ i+succ zero).eqTrans
-        Prf.hyp0).eqTrans pos.wk.wk)) (.eqRefl _) Prf.hyp1))
-    exact (GaussianRationalPolynomialBuffers.pad_coefficient_before _ _ _ Prf.hyp0).eqTrans
-      ((GaussianRationalSyntheticDivision.qmul_zero_left _).eqSymm.eqTrans
-        (qmul_congr (GaussianRationalLagrangeCardinals.delta_unequal _ _ miss).eqSymm (.eqRefl _)))
+  have value : Γ ⊢[PRAAx] qmul qone (embed (natCode q)) ≐ naturalPoint K := by
+    ipra_rw [← order, GaussianExponentialRealPartMajorant.embed_natural K]
+    ipra_gauss_eq with [natural_canonical K]
+  have hlen : Γ ⊢[PRAAx] lt i (pred f+length (singleton (naturalPoint K))) :=
+    lt_congr (.eqRefl _) ((pos.eqTrans (by ipra_ring)).eqTrans (congrAdd (.eqRefl _) (singleton_length _).eqSymm)) hi
+  ipra_rw [GaussianRationalPolynomialBuffers.pad_lookup _ _ _ hlen] using [constant]
+  ipra_rcases lt_or_le i (pred f) as hlt | hle
+  · have miss : lt i (pred f) :: Γ ⊢[PRAAx] neg (i+succ zero ≐ f) := .impI (lt_irrefl (pred f) _ (lt_congr
+      (succ_inj ((Prf.hyp0.eqTrans pos.wk.wk).eqSymm.eqTrans (by ipra_ring)).eqSymm) (.eqRefl _) Prf.hyp1))
+    ipra_rw [GaussianRationalPolynomialBuffers.pad_coefficient_before _ _ _ hlt,
+      GaussianRationalLagrangeCardinals.delta_unequal _ _ miss]
+    ipra_gauss_eq
   · have at_p : le (pred f) i :: Γ ⊢[PRAAx] i ≐ pred f :=
-      le_antisymm ((succ_monus_succ _ _).eqSymm.eqTrans (le_congr (.eqRefl _) pos hi)).wk Prf.hyp0
+      le_antisymm ((succ_monus_succ _ _).eqSymm.eqTrans (le_congr (.eqRefl _) pos hi)).wk hle
     have hit : le (pred f) i :: Γ ⊢[PRAAx] i+succ zero ≐ f :=
       ((by ipra_ring : le (pred f) i :: Γ ⊢[PRAAx] i+succ zero ≐ succ i).eqTrans (congrSucc at_p)).eqTrans pos.wk.eqSymm
-    exact (GaussianRationalPolynomialBuffers.pad_coefficient_after _ _ _ Prf.hyp0).eqTrans
-      ((Foundations.SequenceComposition.entry_congr (.eqRefl _) (monus_eq_zero_of_eq at_p.eqSymm)).eqTrans
-        ((singleton_lookup _).eqTrans (value.wk.eqSymm.eqTrans
-          (qmul_congr (GaussianRationalLagrangeCardinals.delta_equal _ _ hit).eqSymm (.eqRefl _)))))
+    ipra_rw [GaussianRationalPolynomialBuffers.pad_coefficient_after _ _ _ hle,
+      monus_eq_zero_of_eq at_p.eqSymm, singleton_lookup _,
+      GaussianRationalLagrangeCardinals.delta_equal _ _ hit]
+    exact value.wk.eqSymm
 
 /-! ### The bridge -/
 
@@ -239,8 +237,8 @@ theorem constant_point (F G H f k q i : PTm n) (hf : Γ ⊢[PRAAx] le one f)
   have gauss : Γ ⊢[PRAAx] sameEntries (gaussianRemainder F f k) (constant (naturalPoint (succ k)) f) f :=
     GaussianPowerFactorDerivativeRemainder.derivative_product_remainder_coefficients
       (monicList F f) f k hf (monic_list_length F f) (monic_list_lead F f) divides
-  exact ((entries_at _ _ _ _ rows hi).eqTrans (entries_at _ _ _ _ gauss hi)).eqTrans
-    (constant_entry f (succ k) q i hf order hi)
+  ipra_rw [entries_at _ _ _ _ rows hi, entries_at _ _ _ _ gauss hi]
+  exact constant_entry f (succ k) q i hf order hi
 
 /-- **The constant remainder of the rational rows.** If the monic polynomial `Φ` of the rows `F`
 divides `X^(k+1) − 1`, and the rows `G`, `H` have the coefficients of `X·Φ'` and of the cofactor,

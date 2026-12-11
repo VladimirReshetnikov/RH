@@ -48,23 +48,21 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedMeshFloorNode
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open LeanProofs.IPRA.Foundations.SequenceComposition (subst_length)
 open CountedDiskPrincipalClearanceGrid (certificate certificateBit certificate_bit certificate_at covered
   mesh mesh_paid subst_certificate subst_mesh)
 open CountedDiskPrincipalTaylorChart (vertexCenter)
 open CountedDiskRetainedTaylorChart (chartPoint)
-open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono subst_unit)
-open GaussianRationalDistanceOrder (distance_radius_mono distance_symmetric)
-open GaussianRationalHorner (canonical)
-open GaussianRationalLowerBounds (lower lower_congr)
+open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
+open GaussianRationalLowerBounds (lower)
 open GaussianRationalLowerWithError (lower_after_error)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalSquareGrid (grid nearestIndex)
 open GeneratedExponentTables (count)
 open GeneratedVertexNormSamples (values)
 open RetainedCountedMarginBoundary (subst_vertexCenter subst_splitSource)
-open RetainedCountedMarginReference (splitSource selectedRoots selected_root_radii)
+open RetainedCountedMarginReference (splitSource selected_root_radii)
 open RetainedMeshFloorLipschitz (stored_value chart_lipschitz)
 open RetainedSourceClearanceGuard (rootFloor subst_selectedRoots)
 open RetainedSourceClearancePoint (floorAt)
@@ -109,18 +107,19 @@ theorem stored_floor_at (q b J t S H j w B r : PTm n)
   let i := nearestIndex one M r
   let u := entry (grid one M) i
   have hD : Γ ⊢[PRAAx] le one D := unit_positive _
-  have hm := mesh_paid q J (succ t) D hD
-  have hM : Γ ⊢[PRAAx] le one M := le_trans (Common.one_le_succ (num 14)) hm.andE₁
-  have hit := covered M B w r hm.andE₁ hB hr hnear
-  have Hr : Γ ⊢[PRAAx] bounded r one one :=
-    bounded_radius_mono r _ _ _ _ (Common.one_le_succ (num 14)) (le_refl one) (by ipra_le 1) hr
-  have diff := chart_lipschitz q b J t S H j u r M hq hb hS hH hj hit.andE₂.andE₁ Hr hM
-    (distance_symmetric _ _ _ _ hM hit.andE₂.andE₂.andE₂)
-  have fit := distance_radius_mono _ _ _ _ _ _ hM hD (le_congr (.eqRefl _) (one_mul _).eqSymm hm.andE₂) diff
-  have start := certificate_at (splitSource q b J t) c w M B D i hfloor hit.andE₁ hit.andE₂.andE₁
-    hit.andE₂.andE₂.andE₁
-  exact lower_after_error _ _ two one D (le_refl one) hD
-    (lower_congr (stored_value q b J t (chartPoint c u) hb) (by ipra_ring) (.eqRefl _) start) fit
+  ipra_rcases mesh_paid q J (succ t) D hD as ⟨hM15, hpay⟩
+  have hM : Γ ⊢[PRAAx] le one M := by
+    dsimp only [M, D]
+    unfold meshSize
+    ipra_le! with [hM15]
+  ipra_rcases covered M B w r hM15 hB hr hnear as ⟨hidx, hu, hnearU, hdist⟩
+  have diff := chart_lipschitz q b J t S H j u r M hq hb hS hH hj hu
+    (by ipra_radius_mono hr) hM (by ipra_metric_chain [hdist])
+  dsimp only [M, D] at diff hpay
+  unfold meshSize at diff
+  refine lower_after_error _ _ two one D (le_refl one) hD ?_ (by ipra_radius_mono diff with [hpay])
+  ipra_rw [← stored_value q b J t (chartPoint c u) hb, (by ipra_ring : Γ ⊢[PRAAx] two+one ≐ num 3)]
+  exact certificate_at (splitSource q b J t) c w M B D i hfloor hidx hu hnearU
 
 /-- **The floor at the selected roots from the mesh floor.** -/
 theorem root_floor_of_mesh (q b J t S H j w B : PTm n)

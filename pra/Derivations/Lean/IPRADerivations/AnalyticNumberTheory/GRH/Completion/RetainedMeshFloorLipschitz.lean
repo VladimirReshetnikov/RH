@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RetainedSourceClearanceGoal
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalClearanceGrid
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 
 /-!
 # A Lipschitz bound for the stored retained Taylor table on a vertex chart
@@ -50,28 +51,21 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedMeshFloorLipschitz
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open CountedDiskPrincipalBoundaryPhase (chart_query_anchor)
 open CountedDiskPrincipalClearanceGrid (lip)
 open CountedDiskPrincipalTaylorChart (vertexCenter)
 open CountedDiskRetainedTaylorChart (chartPoint circleRadius)
-open GaussianCoefficientNameBounds (bounded_radius_mono)
 open GaussianDominantPairAlgebra (radius_bounded)
 open GaussianEuclideanResidualRadius (coefficientBounds)
-open GaussianNameArithmetic (sum_distance)
-open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalHorner (evaluate)
 open GaussianRationalHornerLipschitz (evaluation_bound)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalPowerDifference (distance_refl_zero)
-open GaussianRationalReciprocal (bound_congr)
-open GaussianRationalRoundedPower (distance_mul_left_one)
 open GeneratedExponentTables (block count)
 open GeneratedVertexNormSamples (values values_succ)
 open NonprincipalExponentTaylorSplit (source)
 open NonprincipalExponentTaylorTable (scheduled_length scheduled_lookup)
 open QuadraticTaylorSplit (magnitude)
-open QuarticTaylorBudgets (termCountFor termCountFor_positive coefficientPrecisionFor)
+open QuarticTaylorBudgets (termCountFor_positive)
 open QuarticTaylorCoefficientProgram (anchor)
 open RetainedCountedMarginReference (splitSource)
 open RetainedTaylorSplitValueError (coefficient_bound)
@@ -89,8 +83,8 @@ theorem coefficient_bounds (q b J k : PTm n)
     GeneratedExponentTables.subst_block, GeneratedExponentTables.subst_count,
     QuadraticTaylorSplit.subst_magnitude, subst_fstT, subst_sndT]
   have hi' := lt_congr (.eqRefl _) (scheduled_length _ _ _ _ _) hi
-  exact bound_congr (scheduled_lookup _ _ _ _ _ _ hi').eqSymm (.eqRefl _) (.eqRefl _)
-    (coefficient_bound _ _ _ _ _ (Common.pos_of_one_le hq) hb)
+  ipra_rw [scheduled_lookup _ _ _ _ _ _ hi']
+  exact coefficient_bound _ _ _ _ _ (Common.pos_of_one_le hq) hb
 
 /-- The value stored by the report is the Horner value of the scheduled table. -/
 theorem stored_value (q b J t z : PTm n) (hb : Γ ⊢[PRAAx] lt b (count q)) :
@@ -107,18 +101,21 @@ theorem stored_lipschitz (q b J t x y a d : PTm n)
   let A := entry (block q) b
   have hlen := (scheduled_length (Γ := Γ) (sndT A) q (fstT A) J (succ t)).eqTrans
     (Common.pos_of_one_le (termCountFor_positive q J (succ t)))
-  exact distance_congr (stored_value q b J t x hb) (stored_value q b J t y hb) (.eqRefl _) (.eqRefl _)
-    (evaluation_bound _ x y _ _ _ a d hlen (coefficient_bounds q b J (succ t) hq hb) hx hy hd hxy)
+  ipra_rw [← stored_value q b J t x hb, ← stored_value q b J t y hb]
+  exact evaluation_bound _ x y _ _ _ a d hlen (coefficient_bounds q b J (succ t) hq hb) hx hy hd hxy
 
 /-- The chart `u ↦ c + (15/8) u` at most doubles distances. -/
 theorem chart_close (c u r M : PTm n) (hM : Γ ⊢[PRAAx] le one M)
     (h : Γ ⊢[PRAAx] distanceBounded u r one M) :
     Γ ⊢[PRAAx] distanceBounded (chartPoint c u) (chartPoint c r) two M := by
-  have h8 := Common.one_le_succ (Γ := Γ) (num 7)
-  have cap : Γ ⊢[PRAAx] bounded circleRadius two one :=
-    bounded_radius_mono _ _ _ _ _ h8 (le_refl one) (by ipra_le 1) (radius_bounded (num 15) (num 8) h8)
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-    (sum_distance c c _ _ zero _ M hM (distance_refl_zero c M hM) (distance_mul_left_one hM cap h))
+  have heq : Γ ⊢[PRAAx] GaussianRationalMetric.qsub (chartPoint c u) (chartPoint c r) ≐
+      GaussianRationalHorner.qmul (GaussianDominantPairAlgebra.radiusPoint (num 15) (num 8))
+        (GaussianRationalMetric.qsub u r) := by
+    unfold chartPoint circleRadius
+    ipra_gauss_eq
+  unfold distanceBounded at *
+  ipra_rw [heq]
+  ipra_bound_arith with [radius_bounded (num 15) (num 8) (by ipra_metric_pos), h]
 
 /-- **Lipschitz bound on a vertex chart.** For `|u|, |r| ≤ 1` with `|u − r| ≤ 1/M`, the stored
 values at the chart points differ by at most `2 · lip q J (t+1) / M`. -/

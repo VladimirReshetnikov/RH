@@ -1,6 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RetainedCountedMarginStored
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RetainedCountedMarginBoundary
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalSourceClearance
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
+import IPRADerivations.Core.LogicTactics
 
 /-!
 # Clearance of one selected root of a retained reference from a floor on the stored table
@@ -41,31 +43,30 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedSourceClearancePoint
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open CountedDiskBlaschkeFactorization (linearBody linearProduct linear_at)
+open CountedDiskBlaschkeFactorization (linearBody linear_at)
 open CountedDiskPrincipalBoundaryGeometry (chart_query_in_source)
 open CountedDiskPrincipalSplitChart (reportSplitStage)
 open CountedDiskPrincipalTaylorChart (vertexCenter)
 open CountedDiskRetainedTaylorChart (chartPoint)
 open CountedGridResolutionTerm (resolutionT)
-open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
+open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalDistanceOrder (distance_congr)
-open GaussianRationalHorner (evaluate qzero canonical positive_product)
+open GaussianRationalHorner (evaluate qzero canonical)
 open GaussianRationalLowerBounds (lower lower_congr norm_positive)
 open GaussianRationalLowerWithError (lower_after_error)
 open GaussianRationalMetric (bounded distanceBounded qsub qnormSq squaredTolerance
   squared_tolerance_represents comparison_of_cleared)
 open GaussianRationalProductAlgebra (product_zero_at)
 open GaussianRationalRootLogDerivative (nonzero_of_norm_positive)
-open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_right)
+open GaussianRationalSyntheticDivision (qmul_zero_right)
 open GaussianRationalValueEquality (difference_zero_of_equal_values value_equal_refl)
 open GeneratedExponentTables (block count)
 open GeneratedVertexNormSamples (values values_succ)
 open NonprincipalExponentTaylorSplit (status)
 open PrincipalTaylorActiveAgreement (sampling_denominator)
 open PrincipalTaylorPrescribedBudget (prescribedStage)
-open RationalArgmin (rationalLE)
 open RetainedCountedMarginReference (reference selectedRoots reference_value selected_factorization)
 open RetainedCountedMarginStored (stage_succ)
 
@@ -81,9 +82,9 @@ theorem selected_reference_zero (q b J t c k : PTm n)
   let x := entry R k
   have linearZero : Γ ⊢[PRAAx] inst2 linearBody k (pairT R x) ≐ qzero :=
     (linear_at R x k).eqTrans (difference_zero_of_equal_values x x (value_equal_refl x))
-  exact (selected_factorization q b J t c x hs).eqTrans
-    ((qmul_congr (.eqRefl _) (product_zero_at linearBody (length R) k (pairT R x) hk linearZero)).eqTrans
-      (qmul_zero_right _))
+  ipra_rw [selected_factorization q b J t c x hs,
+    product_zero_at linearBody (length R) k (pairT R x) hk linearZero]
+  exact qmul_zero_right _
 
 /-- **Evaluator gap on the chart.** The stored Taylor value of the packet at the chart point of
 `r`, `|r| ≤ 1`, is within `2^{-(t+1)}` of the reference at `r`. -/
@@ -143,15 +144,13 @@ theorem clear_at (q b J t S H j w B k : PTm n)
     Γ ⊢[PRAAx] lower (qsub w (entry (selectedRoots q b J t (vertexCenter J S H j)) k)) one B := by
   let c := vertexCenter J S H j
   let r := entry (selectedRoots q b J t c) k
-  let near := distanceBounded w r one B
   have hs := RetainedHorizontalNonprincipalCenter.split_success q b J t hq hb ht
-  have hr1 := bounded_radius_mono r (num 14) (num 15) one one (Common.one_le_succ (num 14)) (le_refl one)
-    (by ipra_le 1) hroot.andE₂
-  refine (RationalArgmin.total (squaredTolerance one B) (qnormSq (qsub w r))).orE Prf.hyp0 ?_
-  have hn : (near :: Γ) ⊢[PRAAx] near := Prf.hyp0
-  have pass := reference_nonzero_of_floor q b J t S H j r hq.wk hb.wk hs.wk hS.wk hH.wk hj.wk hr1.wk
-    (hfloor.wk.impE (.andI hroot.andE₁.wk hn))
-  exact .botE _ (pass.impE (selected_reference_zero (Γ := near :: Γ) q b J t c k hs.wk hk.wk))
+  have hr1 : Γ ⊢[PRAAx] bounded r one one := by ipra_radius_mono hroot.andE₂
+  ipra_rcases RationalArgmin.total (squaredTolerance one B) (qnormSq (qsub w r)) as hlo | hn
+  · exact hlo
+  · have pass := reference_nonzero_of_floor q b J t S H j r hq.wk hb.wk hs.wk hS.wk hH.wk hj.wk hr1.wk
+      (hfloor.wk.impE (.andI hroot.andE₁.wk hn))
+    exact .botE _ (pass.impE (selected_reference_zero q b J t c k hs.wk hk.wk))
 
 /-- **The floor in the units of the report.** At the split stage of the report the stored stage is
 `t + 1` and `2^{t+1} = 8D`, so a floor `1/(4D)` on the stored value is the floor
@@ -165,19 +164,17 @@ theorem native_floor_of_stored (q J L z b : PTm n)
   let k := prescribedStage q J L
   let D := resolutionT q L (J+num 8)
   have hStage : Γ ⊢[PRAAx] succ t ≐ k := stage_succ q J L
-  have scale : Γ ⊢[PRAAx] unit (succ t) ≐ num 8*D :=
-    (congrAp2 powF hStage (.eqRefl two)).eqTrans (sampling_denominator q J L)
-  have hD : Γ ⊢[PRAAx] le one D := unit_positive _
-  have h4 : Γ ⊢[PRAAx] le one (num 4*D) := Common.one_le_mul _ _ (Common.one_le_succ (num 3)) hD
-  have h8 : Γ ⊢[PRAAx] le one (num 8*D) := Common.one_le_mul _ _ (Common.one_le_succ (num 7)) hD
-  have enough : Γ ⊢[PRAAx] le (two*(num 4*D)) (one*(num 8*D)) := by ipra_le 0
-  have cmp := comparison_of_cleared _ _ _ _ _ _ (positive_product _ _ h8 h8) (positive_product _ _ h4 h4)
+  have scale : Γ ⊢[PRAAx] unit (succ t) ≐ num 8*D := by
+    ipra_rw [hStage] using [unit]
+    exact sampling_denominator q J L
+  have h4 : Γ ⊢[PRAAx] le one (num 4*D) := by ipra_metric_pos
+  have h8 : Γ ⊢[PRAAx] le one (num 8*D) := by ipra_metric_pos
+  have enough : Γ ⊢[PRAAx] le (two*(num 4*D)) (one*(num 8*D)) := by ipra_le!
+  have cmp := comparison_of_cleared _ _ _ _ _ _ (by ipra_metric_pos) (by ipra_metric_pos)
     (squared_tolerance_represents two (num 8*D) h8) (squared_tolerance_represents one (num 4*D) h4)
     (le_congr (by ipra_ring) (by ipra_ring) (AnalyticNumberTheory.PhiLower.le_mul_mono enough enough))
-  have restage : Γ ⊢[PRAAx] entry (values q J k z) (succ b) ≐ entry (values q J (succ t) z) (succ b) := by
-    ipra_congr (entry (values (var 0) (var 1) (var 2) (var 3)) (succ (var 4)) : PTm 5)
-      with [.eqRefl q, .eqRefl J, hStage.eqSymm, .eqRefl z, .eqRefl b]
-      using [GeneratedVertexNormSamples.subst_values, subst_entry, PTm.subst_succ]
-  exact lower_congr restage (.eqRefl _) scale.eqSymm (RationalArgmin.transitive cmp h)
+  dsimp only [t, k, D] at hStage scale
+  ipra_rw [scale, hStage]
+  exact RationalArgmin.transitive cmp h
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedSourceClearancePoint

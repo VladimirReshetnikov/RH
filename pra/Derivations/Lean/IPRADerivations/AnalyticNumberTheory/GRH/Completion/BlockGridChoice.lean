@@ -57,10 +57,10 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open ActualScheduleFamily (baseDoublings)
 open BlockCoverFloor (subst_baseDoublings)
-open NearRowsBlockGrid (blockExponent blockGrid blockHigh blockIndex blockLow blockOrder)
+open NearRowsBlockGrid (blockExponent blockGrid blockHigh blockIndex blockLow)
 open NearRowsBlockScale (blockEnd blockStart quotient_log_unique)
 open PrimeRemainderCofinalNearScale (atNear nearExponent)
-open PrimeRemainderDyadicLaplaceQuadrature (Grid integerCutoff nodeDen nodeNum)
+open PrimeRemainderDyadicLaplaceQuadrature (Grid integerCutoff)
 open PrimeRemainderPairedSourceConfiguration (Inputs sourceStages)
 open SignedGammaWindowSelection.Grid (scalarAt)
 
@@ -134,9 +134,7 @@ theorem offset_at (g : Grid) (s₀ : Inputs) (F L : PTm 1) (x : PTm n) :
 
 theorem exponent_large (g : Grid) (x : PTm n) :
     Γ ⊢[PRAAx] le (num 62501) (scalarAt (scaleExponent g) x) := by
-  have read : scalarAt (scaleExponent g) x = num 62501+num 214*scalarAt (succ g.nearOrder) x := by
-    simp [scaleExponent, scalarAt, nearExponent, PTm.subst_num]
-  rw [read]
+  simp [scaleExponent, scalarAt, nearExponent, PTm.subst_num]
   exact le_add_right _ _
 
 theorem exponent_two (g : Grid) (x : PTm n) :
@@ -148,10 +146,9 @@ theorem exponent_positive (g : Grid) (x : PTm n) :
 
 /-- The powers of two are strictly increasing. -/
 theorem pow_two_strict {a b : PTm n} (h : Γ ⊢[PRAAx] lt a b) :
-    Γ ⊢[PRAAx] lt (pw two a) (pw two b) :=
-  lt_of_lt_of_le (lt_congr (Common.mul_one_right _) (pw_succ two a).eqSymm
-    (Order.mul_lt_mul_left (pw_one_le Common.one_le_two a) (le_refl two)))
-    (pw_le_pw_exp Common.one_le_two h)
+    Γ ⊢[PRAAx] lt (pw two a) (pw two b) := by
+  have h2 : Γ ⊢[PRAAx] le (two*pw two a) (pw two b) := by ipra_pow_le with [h]
+  ipra_le! with [h2, pw_one_le Common.one_le_two a]
 
 /-- The value of the representative is `2 ^ (e M)`. -/
 theorem representative_eq (g : Grid) (F L : PTm 1) (x : PTm n) :
