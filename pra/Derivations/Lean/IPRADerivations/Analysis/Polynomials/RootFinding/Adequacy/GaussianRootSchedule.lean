@@ -1,5 +1,8 @@
 import IPRADerivations.Analysis.Polynomials.RootFinding.Descent.GaussianDescentClockArithmetic
 import IPRADerivations.Analysis.Polynomials.RootFinding.Deflation.FactorTransport.GaussianFactorBudget
+import IPRADerivations.Core.InductTactics
+import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Core.RewriteTactics
 
 /-!
 # Actual finite precision schedule for collision-tolerant root support
@@ -50,6 +53,20 @@ theorem binary_length_correct (x : PTm n) : Γ ⊢[PRAAx]
 theorem binary_length_minimal (x i : PTm n) (hi : Γ ⊢[PRAAx] lt i (binaryLength x)) :
     Γ ⊢[PRAAx] neg (le x (pw two i)) := by
   simpa only [binary_body_at,le] using Search.search_minimal (f := binaryBody) (N := succ x) hi
+
+/-- The dyadic ceiling of a positive input is bounded by twice that input. -/
+theorem binary_length_double (x : PTm n) (hx : Γ ⊢[PRAAx] le one x) :
+    Γ ⊢[PRAAx] le (pw two (binaryLength x)) (two*x) := by
+  ipra_cases (zero_or_succ (binaryLength x)) as [h0, hs] with [hx]
+  · ipra_rw [h0, pw_zero two]
+    ipra_le! with [hx]
+  · let j := pred (binaryLength x)
+    ipra_cases (lt_or_le (pw two j) x) as [hlt, hle] with [hs]
+    · ipra_rw [hs, pw_succ two j]
+      ipra_le! with [hlt]
+    · have hj : _ ⊢[PRAAx] lt j (binaryLength x) :=
+        le_congr (.eqRefl _) hs.eqSymm (le_refl (succ j))
+      exact .botE _ ((binary_length_minimal x j hj).impE hle)
 
 theorem shift_budget (N R : PTm n) : Γ ⊢[PRAAx] le (four*coefficientConstant N R) (pw two (shiftIndex N R)) :=
   Prf.andE₁ (binary_length_correct _)
