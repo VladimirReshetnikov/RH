@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiCharacter
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiCrtCorrelation
+import IPRADerivations.Foundations.SignedSums
 
 /-!
 # Complete correlations of the literal Jacobi evaluator
@@ -38,6 +39,9 @@ private abbrev posBody : PTm 2 :=
 private abbrev negBody : PTm 2 :=
   rowNegative (fstT (var 1)) (fstT (sndT (var 1)) + var 0) (sndT (sndT (var 1)) + var 0)
 
+/-- The two parts of a signed correlation row, with parameter `⟨m,⟨a,b⟩⟩`. -/
+def signedBody : ZB := ⟨posBody, negBody⟩
+
 private abbrev data (m a b : PTm n) := pairT m (pairT a b)
 
 /-- Sum of the positive correlation parts over a full period. -/
@@ -61,6 +65,12 @@ private theorem neg_body_at (m a b i : PTm n) :
   ipra_congr (rowNegative (var 0) (var 1) (var 2) : PTm 3)
     with [fst_pair _ _, congrAdd ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _)) (.eqRefl i),
       congrAdd ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _)) (.eqRefl i)] using [subst_rowNegative]
+
+/-- Read the positive and negative parts of one correlation row. -/
+theorem signed_body_at (m a b i : PTm n) :
+    let row := signedBody.val i (pairT m (pairT a b))
+    Γ ⊢[PRAAx] (row.pos ≐ rowPositive m (a+i) (b+i)) ⋏ (row.neg ≐ rowNegative m (a+i) (b+i)) :=
+  .andI (pos_body_at m a b i) (neg_body_at m a b i)
 
 private theorem row_product (m N x y : PTm n)
     (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (hN : Γ ⊢[PRAAx] N ≐ succ (pred N)) :
