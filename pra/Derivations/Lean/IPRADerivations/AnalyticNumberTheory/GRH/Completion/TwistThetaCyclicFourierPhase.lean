@@ -47,7 +47,7 @@ private theorem positive_phase_bound (r m : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     Γ ⊢[PRAAx] bounded (point false (two*r) m) two one :=
   point_bound false (two*r) m two one hm (le_refl one) (le_congr (one_mul _).eqSymm (.eqRefl _) (mul_le_mul_left two hr))
 
-private theorem full_turn_at (p x : PTm n) :
+theorem full_turn_at (p x : PTm n) :
     let h := exponent two (exponent two p)
     Γ ⊢[PRAAx] ap2 fullTurnF p (fullTurnData x) ≐ frozen h (point false two one) := by
   intro h
