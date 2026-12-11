@@ -1,5 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Mercator.CountedDiskMercatorSchedule
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Counting.CountedDiskBlaschkeRemainderPolynomial
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 
 /-! # The normalized counted-disk remainder uses the same affine factors -/
 
@@ -11,20 +13,17 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
-open GaussianRationalHorner (qadd qmul qzero canonical evaluate subst_qzero)
-open GaussianRationalSyntheticDivision (qone subst_qone qone_canonical qmul_congr qsub_congr qmul_zero_right
-  qzero_add canonicalCoefficients)
+open GaussianRationalHorner (qadd qmul qzero evaluate subst_qzero)
+open GaussianRationalSyntheticDivision (qone subst_qone qmul_congr qsub_congr qzero_add canonicalCoefficients)
 open GaussianRationalMetric (qsub qnegative subst_qsub qnegative_canonical)
-open GaussianReciprocalHorner (qmul_associative qmul_one_right)
-open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalFiniteProduct (qprod product_split product_congr_bounded offset_at)
-open GaussianRationalProductAlgebra (multiplyBody multiply_body_at product_multiply)
+open GaussianRationalProductAlgebra (multiplyBody product_multiply)
 open CountedDiskBlaschkeFactorization
   (linearBody linear_at linearProduct denominatorBody denominator_at denominatorProduct)
 open CountedDiskBlaschkeRemainderPolynomial (remainderBuffer denominator_buffer)
 open CountedDiskMercatorSchedule (slopes selected_slope_at outside_slope_at outsideRoots subst_slopes)
 open CountedDiskMercatorFactor
-  (chartPoint selectedSlope selected_affine outsideSlope outside_affine outsideCut)
+  (chartPoint selectedSlope selected_affine outsideSlope outside_affine)
 open CountedDiskRationalBlaschke (denominator)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -72,44 +71,28 @@ theorem product_by_root_lists (R U z : PTm n) : Γ ⊢[PRAAx]
   let S := slopes R U
   let x := pairT S z
   have left : Γ ⊢[PRAAx] qprod affineBody (length R) x ≐ denominatorProduct R (length R) (chartPoint z) := by
-    refine product_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    let A := Syn.shift R
-    let B := Syn.shift U
-    let Z := Syn.shift z
-    let i : PTm (n+1) := var 0
-    let Δ := lt i (Syn.shift (length R)) :: Γ.map Fm.shift
-    have hi : Δ ⊢[PRAAx] lt i (length A) := by
-      simpa only [Δ, A, Syn.shift, subst_length] using (Prf.hyp0 : Δ ⊢[PRAAx] _)
-    have read := (affine_at (Γ := Δ) (slopes A B) Z i).eqTrans
-      ((by
-        ipra_congr (affine (var 0) (var 1) : PTm 2)
-          with [selected_slope_at A B i hi, .eqRefl Z] :
-        Δ ⊢[PRAAx] affine (entry (slopes A B) i) Z ≐ affine (selectedSlope (entry A i)) Z).eqTrans
-        ((selected_affine (entry A i) Z).eqTrans (denominator_at A (chartPoint Z) i).eqSymm))
-    simpa only [Δ, x, S, A, B, Z, i, Syn.shift, subst_pairT, subst_slopes, subst_chartPoint'] using read
+    refine product_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [hi] using [x, S, subst_length, subst_pairT, subst_slopes, subst_chartPoint']
+    refine (affine_at _ _ _).eqTrans (Prf.eqTrans
+      (by ipra_congr (affine (var 0) (var 1) : PTm 2) with [selected_slope_at _ _ _ hi, .eqRefl _] :
+        _ ⊢[PRAAx] affine _ _ ≐ affine (selectedSlope _) _)
+      ((selected_affine _ _).eqTrans (denominator_at _ _ _).eqSymm))
   have right : Γ ⊢[PRAAx] qprod (offB affineBody) (length U) (pairT (length R) x) ≐ outsideProduct U z := by
-    refine product_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    let A := Syn.shift R
-    let B := Syn.shift U
-    let Z := Syn.shift z
-    let i : PTm (n+1) := var 0
-    let Δ := lt i (Syn.shift (length U)) :: Γ.map Fm.shift
-    let j := length A+i
-    have hi : Δ ⊢[PRAAx] lt i (length B) := by
-      simpa only [Δ, B, Syn.shift, subst_length] using (Prf.hyp0 : Δ ⊢[PRAAx] _)
-    have slot := outside_slope_at (Γ := Δ) A B j (le_add_right _ _)
-      (LeanProofs.IPRA.Foundations.SequenceComposition.add_lt_left _ hi)
-    have slope : Δ ⊢[PRAAx] entry (slopes A B) j ≐ outsideSlope (entry B i) := by
+    refine product_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [hi] using [x, S, subst_length, subst_pairT, subst_slopes]
+    have slot := outside_slope_at (Syn.shift R) (Syn.shift U) (length (Syn.shift R) + var 0)
+      (le_add_right _ _) (LeanProofs.IPRA.Foundations.SequenceComposition.add_lt_left _ hi)
+    have slope : (lt (var 0) (length (Syn.shift U)) :: Γ.map Fm.shift) ⊢[PRAAx]
+        entry (slopes (Syn.shift R) (Syn.shift U)) (length (Syn.shift R) + var 0) ≐
+        outsideSlope (entry (Syn.shift U) (var 0)) := by
       refine slot.eqTrans ?_
-      ipra_congr (outsideSlope (var 0) : PTm 1)
-        with [entry_congr (.eqRefl B) (add_monus' _ _)]
+      ipra_congr (outsideSlope (var 0) : PTm 1) with [entry_congr (.eqRefl _) (add_monus' _ _)]
         using [outsideSlope, CountedDiskMercatorFactor.circleRadius, GaussianDominantPairAlgebra.radiusPoint,
           GaussianDominantPairAlgebra.radiusNumerator]
-    have lift : Δ ⊢[PRAAx] affine (entry (slopes A B) j) Z ≐ affine (outsideSlope (entry B i)) Z := by
-      ipra_congr (affine (var 0) (var 1) : PTm 2) with [slope, .eqRefl Z]
-    have read := (offset_at affineBody (length A) i (pairT (slopes A B) Z)).eqTrans
-      ((affine_at _ _ _).eqTrans (lift.eqTrans (outside_at B Z i).eqSymm))
-    simpa only [Δ, x, S, A, B, Z, i, Syn.shift, subst_length, subst_pairT, subst_slopes] using read
+    refine (offset_at affineBody (length (Syn.shift R)) (var 0) _).eqTrans
+      ((affine_at _ _ _).eqTrans (Prf.eqTrans ?_ (outside_at _ _ _).eqSymm))
+    dsimp only [Syn.shift] at slope ⊢
+    ipra_congr (affine (var 0) (var 1) : PTm 2) with [slope, .eqRefl _]
   exact (product_split affineBody (length R) (length U) x).eqTrans (qmul_congr left right)
 
 def centerBody : PTm 2 := qsub qzero (entry (fstT (var 1)) (var 0))
@@ -128,48 +111,26 @@ theorem outside_linear_product (U z : PTm n) (hU : Γ ⊢[PRAAx] outsideRoots U)
   let x := pairT U z
   have factored : Γ ⊢[PRAAx] qprod linearBody (length U) (pairT U (chartPoint z)) ≐
       qprod (multiplyBody centerBody outsideBody) (length U) x := by
-    refine product_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    let A := Syn.shift U
-    let Z := Syn.shift z
-    let i : PTm (n+1) := var 0
-    let Δ := lt i (Syn.shift (length U)) :: Γ.map Fm.shift
-    have slot : Δ ⊢[PRAAx] lt i (length A) := by
-      simpa only [Δ, A, Syn.shift, subst_length] using (Prf.hyp0 : Δ ⊢[PRAAx] _)
-    have outside : Δ ⊢[PRAAx] outsideCut (entry A i) := hU.allOpen.wk.impE slot
-    have canon : Δ ⊢[PRAAx] canonical (entry A i) := hc.allOpen.wk.impE slot
-    have center : Δ ⊢[PRAAx] inst2 centerBody i (pairT A Z) ≐ qnegative (entry A i) :=
-      (center_at A Z i).eqTrans (qzero_add _ (qnegative_canonical _))
-    have main : Δ ⊢[PRAAx] inst2 linearBody i (pairT A (chartPoint Z)) ≐
-        inst2 (multiplyBody centerBody outsideBody) i (pairT A Z) := by
-      rw [multiply_body_at]
-      exact (linear_at A (chartPoint Z) i).eqTrans
-        ((outside_affine (entry A i) Z canon outside).eqSymm.eqTrans
-          (qmul_congr center.eqSymm (outside_at A Z i).eqSymm))
-    simpa only [Δ, x, A, Z, i, Syn.shift, subst_pairT, subst_chartPoint'] using main
+    refine product_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [hi] using [x, subst_length, subst_pairT, subst_chartPoint']
+    exact (linear_at _ _ _).eqTrans
+      ((outside_affine _ _ (hc.allOpen.wk.impE hi) (hU.allOpen.wk.impE hi)).eqSymm.eqTrans
+        (qmul_congr ((center_at _ _ _).eqTrans (qzero_add _ (qnegative_canonical _))).eqSymm
+          (outside_at _ _ _).eqSymm))
   have center : Γ ⊢[PRAAx] qprod centerBody (length U) x ≐ linearProduct U (length U) qzero := by
-    refine product_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    let A := Syn.shift U
-    let Z := Syn.shift z
-    let i : PTm (n+1) := var 0
-    let Δ := lt i (Syn.shift (length U)) :: Γ.map Fm.shift
-    simpa only [Δ, x, A, Z, i, Syn.shift, subst_pairT, subst_qzero] using
-      (center_at (Γ := Δ) A Z i).eqTrans (linear_at A qzero i).eqSymm
+    refine product_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [hi] using [x, subst_length, subst_pairT, subst_qzero]
+    exact (center_at _ _ _).eqTrans (linear_at _ _ _).eqSymm
   exact factored.eqTrans ((product_multiply _ _ _ _).eqTrans (qmul_congr center (.eqRefl _)))
 
 private theorem denominator_center (R N : PTm n) :
     Γ ⊢[PRAAx] denominatorProduct R N qzero ≐ qone := by
-  have all : Γ ⊢[PRAAx] .all (denominatorProduct (Syn.shift R) (var 0) qzero ≐ qone) := by
-    ipra_qfind [CountedDiskBlaschkeFactorization.subst_denominatorProduct, subst_qzero, subst_qone]
-    · exact GaussianRationalFiniteProduct.product_zero denominatorBody (pairT R qzero)
-    · have row : ((denominatorProduct (Syn.shift R) (var 0) qzero ≐ qone) :: Γ.map Fm.shift) ⊢[PRAAx]
-          denominator (entry (Syn.shift R) (var 0)) qzero ≐ qone :=
-        (qsub_congr (.eqRefl _) (qmul_zero_right _)).eqTrans
-          (GaussianRationalReconstruction.qsub_zero_right qone qone_canonical)
-      exact (GaussianRationalFiniteProduct.product_succ denominatorBody (var 0) (pairT (Syn.shift R) qzero)).eqTrans
-        ((qmul_congr Prf.hyp0 ((denominator_at (Syn.shift R) qzero (var 0)).eqTrans row)).eqTrans
-          (qmul_one_right qone qone_canonical))
-  simpa only [Fm.subst_eq, CountedDiskBlaschkeFactorization.subst_denominatorProduct, subst_qzero, subst_qone,
-    Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using all.allE N
+  ipra_qfind_at N with (denominatorProduct (Syn.shift R) (var 0) qzero ≐ qone)
+    [CountedDiskBlaschkeFactorization.subst_denominatorProduct, subst_qzero, subst_qone]
+  · exact GaussianRationalFiniteProduct.product_zero denominatorBody (pairT R qzero)
+  · dsimp only [denominatorProduct]
+    ipra_gauss_eq with [GaussianRationalFiniteProduct.product_succ denominatorBody (var 0) (pairT (Syn.shift R) qzero),
+      denominator_at (Syn.shift R) qzero (var 0), Prf.hyp0] using [denominator, selectedSlope]
 
 /-- When the outside polynomial reads as its lead times the actual
 outside root product, the remainder at the radial query is its center
@@ -181,22 +142,12 @@ theorem remainder_normalized (C R U d lead z : PTm n)
     (h0 : Γ ⊢[PRAAx] evaluate C qzero ≐ qmul lead (linearProduct U (length U) qzero)) :
     Γ ⊢[PRAAx] evaluate (remainderBuffer C R d (length R)) (chartPoint z) ≐
       qmul (evaluate (remainderBuffer C R d (length R)) qzero) (affineProduct R U z) := by
-  let Q := remainderBuffer C R d (length R)
-  let P := linearProduct U (length U) qzero
-  let F := outsideProduct U z
-  let G := denominatorProduct R (length R) (chartPoint z)
-  have read (v : PTm n) : Γ ⊢[PRAAx] evaluate Q v ≐ qmul (evaluate C v) (denominatorProduct R (length R) v) := by
+  have read (v : PTm n) : Γ ⊢[PRAAx] evaluate (remainderBuffer C R d (length R)) v ≐
+      qmul (evaluate C v) (denominatorProduct R (length R) v) := by
     have row := denominator_buffer (Γ := Γ) R (length R) v
     exact (GaussianRationalPolynomialProduct.product_evaluation _ _ _ _ _ hc row.andE₁).eqTrans
       (qmul_congr (.eqRefl _) row.andE₂)
-  have origin : Γ ⊢[PRAAx] evaluate Q qzero ≐ qmul lead P :=
-    (read qzero).eqTrans ((qmul_congr h0 (denominator_center R (length R))).eqTrans
-      (qmul_one_right _ (GaussianRationalHorner.qmul_canonical _ _)))
-  have normalized : Γ ⊢[PRAAx] evaluate C (chartPoint z) ≐ qmul (qmul lead P) F :=
-    hz.eqTrans ((qmul_congr (.eqRefl _) (outside_linear_product U z hU hu)).eqTrans
-      (qmul_associative lead P F).eqSymm)
-  exact (read (chartPoint z)).eqTrans ((qmul_congr normalized (.eqRefl G)).eqTrans
-    ((qmul_associative (qmul lead P) F G).eqTrans
-      (qmul_congr origin.eqSymm ((qmul_commutative F G).eqTrans (product_by_root_lists R U z).eqSymm))))
+  ipra_gauss_eq with [read qzero, read (chartPoint z), h0, denominator_center R (length R), hz,
+    outside_linear_product U z hU hu, product_by_root_lists R U z]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskMercatorNormalization

@@ -1,6 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RealCharDivisor
 import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeCriteria.PowerResidue
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.Totatives
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.RewriteTactics
 
 /-!
 # Cancellation and half-modulus prefix bounds for a real character
@@ -60,26 +62,22 @@ private theorem unit_perm_sum (f : PTm 2) {u q : PTm k} (t : PTm k)
     rw [inst_inverse_part]
     exact inv_spec hq' (Euler.shift_cop hu)
   have hr : Γ ⊢[PRAAx] Permutation.rangeAll unitMap q y := by
-    refine .allI ?_
-    simp only [y, shift_pairT]
-    exact lt_congr (unit_map_at _ _ _ _).eqSymm (.eqRefl _) (Euler.rem_lt hq' _)
+    ipra_enter using [y, shift_pairT]
+    ipra_rw [unit_map_at]
+    exact Euler.rem_lt hq' _
   have hi : Γ ⊢[PRAAx] Permutation.invAll unitMap unitInverseMap q y := by
-    refine .allI (.impI (.andI ?_ ?_))
-    · simp only [y, shift_pairT]
-      exact lt_congr (unit_inverse_map_at _ _ _ _).eqSymm (.eqRefl _) (Euler.rem_lt hq'.wk _)
-    · simp only [y, shift_pairT]
-      exact (unit_map_at _ _ _ _).eqTrans ((congrAp2 remF
-        (congrMul (.eqRefl _) (unit_inverse_map_at _ _ _ _)) (.eqRefl _)).eqTrans
-          (Euler.sigma_tau hq'.wk hinv.wk Prf.hyp0))
+    ipra_enter [hx] using [y, shift_pairT]
+    refine .andI ?_ ?_
+    · ipra_rw [unit_inverse_map_at]
+      exact Euler.rem_lt hq'.wk _
+    · ipra_rw [unit_map_at, unit_inverse_map_at]
+      exact Euler.sigma_tau hq'.wk hinv.wk hx
   have hh : Γ ⊢[PRAAx] Permutation.retAll unitMap unitInverseMap q y := by
-    refine .allI (.impI ?_)
-    simp only [y, shift_pairT]
-    exact (unit_inverse_map_at _ _ _ _).eqTrans ((congrAp2 remF
-      (congrMul (.eqRefl _) (unit_map_at _ _ _ _)) (.eqRefl _)).eqTrans
-        (Euler.tau_sigma hq'.wk hinv.wk Prf.hyp0))
-  refine (sum_perm (f := LeanProofs.IPRA.sndB f) hr hi hh).eqTrans
-    (sum_congr_bounded _ _ _ _ q (.allI (.impI ?_)))
-  simp only [y, shift_pairT]
+    ipra_enter [hx] using [y, shift_pairT]
+    ipra_rw [unit_inverse_map_at, unit_map_at]
+    exact Euler.tau_sigma hq'.wk hinv.wk hx
+  refine (sum_perm (f := LeanProofs.IPRA.sndB f) hr hi hh).eqTrans (sum_congr_bounded _ _ _ _ q ?_)
+  ipra_enter [hx] using [y, shift_pairT]
   exact read_parameter f _ _ _
 
 private theorem cancel_subst_val {m : Nat} (σ : Fin k → PTm m) (f : ZB) (i z : PTm k) :
@@ -108,47 +106,43 @@ theorem real_char_period_cancel (χp χm : PTm 2) {u q t : PTm k}
   let y := pairT (pairT u q) t
   let f : ZB := ⟨LeanProofs.IPRA.sndB χp, LeanProofs.IPRA.sndB χm⟩
   let g : ZB := ⟨Permutation.FS f.pos unitMap, Permutation.FS f.neg unitMap⟩
-  have eq := ZB.toZ_sum_congr (Γ := Γ) g (-f) y y q (.allI (.impI (by
-    simp only [y, shift_pairT]
-    let C := lt (var 0) (Syn.shift q) :: Γ.map Fm.shift
-    let u' := Syn.shift u
-    let q' := Syn.shift q
-    let t' := Syn.shift t
-    let y' := pairT (pairT u' q') t'
-    let i : PTm (k + 1) := var 0
-    have hq' := Euler.shift_le_two hq
+  have eq := ZB.toZ_sum_congr (Γ := Γ) g (-f) y y q (by
+    ipra_enter [hi] with [huq, hP, hM] using [y, shift_pairT]
+    let u' := Syn.subst (fun i => var i.succ) u
+    let q' := Syn.subst (fun i => var i.succ) q
+    let t' := Syn.subst (fun i => var i.succ) t
+    let C := lt (var 0) q' :: Γ.map Fm.shift
+    have hq' : Γ.map Fm.shift ⊢[PRAAx] le two q' := Euler.shift_le_two hq
     have hmul' : Γ.map Fm.shift ⊢[PRAAx] realPeriodicMul χp χm q' t' := by
       simpa only [q', t', Fm.shift, Syn.shift, cancel_subst_mul] using hmul.shift
-    have hu' : C ⊢[PRAAx] rem u' q' ≐ u' := Euler.rem_small hq'.wk (Order.shift_lt huq).wk
-    have hi' : C ⊢[PRAAx] rem i q' ≐ i := Euler.rem_small hq'.wk Prf.hyp0
-    have h0 : C ⊢[PRAAx] inst2 χp u' t' ≐ zero := by
-      simpa [C, i, q', u', t', Syn.shift] using (Order.shift_eq hP).wk (ψ := lt i q')
-    have h1 : C ⊢[PRAAx] inst2 χm u' t' ≐ one := by
-      simpa [C, i, q', u', t', Syn.shift] using (Order.shift_eq hM).wk (ψ := lt i q')
-    have a (w : PTm 2) : C ⊢[PRAAx] inst2 (Permutation.FS (LeanProofs.IPRA.sndB w) unitMap) i y' ≐
-        inst2 w (rem (u' * i) q') t' := by
+    have hu' : C ⊢[PRAAx] rem u' q' ≐ u' := Euler.rem_small hq'.wk huq
+    have hi' : C ⊢[PRAAx] rem (var 0) q' ≐ var 0 := Euler.rem_small hq'.wk hi
+    have hP0 : C ⊢[PRAAx] inst2 χp u' t' ≐ zero := hP
+    have hM1 : C ⊢[PRAAx] inst2 χm u' t' ≐ one := hM
+    have a (w : PTm 2) : C ⊢[PRAAx] inst2 (Permutation.FS (LeanProofs.IPRA.sndB w) unitMap) (var 0)
+        (pairT (pairT u' q') t') ≐ inst2 w (rem (u' * var 0) q') t' := by
       rw [Permutation.inst2_FS]
       exact (read_parameter w _ _ _).eqTrans (congrInst2 w (unit_map_at _ _ _ _) (.eqRefl _))
-    have hm := ZT.toZ_eq (real_periodic_mul_at (Γ := C) χp χm hmul'.wk u' i)
-    simp only [ZT.toZ_mul, periodic_residue_toZ, natEq (congrInst2 χp hu' (.eqRefl t')),
-      natEq (congrInst2 χm hu' (.eqRefl t')), natEq (congrInst2 χp hi' (.eqRefl t')),
-      natEq (congrInst2 χm hi' (.eqRefl t')), natEq h0, natEq h1, Q.mk_zero, Q.mk_one, map_zero,
-      map_one] at hm
+    have hm := ZT.toZ_eq (real_periodic_mul_at (Γ := C) χp χm hmul'.wk u' (var 0))
+    simp only [ZT.toZ_mul, periodic_residue_toZ, natEq (congrInst2 χp hu' (.eqRefl _)),
+      natEq (congrInst2 χm hu' (.eqRefl _)), natEq (congrInst2 χp hi' (.eqRefl _)),
+      natEq (congrInst2 χm hi' (.eqRefl _)), natEq hP0, natEq hM1, Q.mk_zero, Q.mk_one,
+      map_zero, map_one] at hm
     apply ZT.derive
-    change ZT.toZ C (g.val i y') = ZT.toZ C ((⟨f.neg, f.pos⟩ : ZB).val i y')
+    change ZT.toZ C (g.val (var 0) (pairT (pairT u' q') t')) =
+      ZT.toZ C ((⟨f.neg, f.pos⟩ : ZB).val (var 0) (pairT (pairT u' q') t'))
     simp only [g, f, ZB.toZ_val, natEq (a χp), natEq (a χm)]
-    rw [natEq (read_parameter (Γ := C) χp i (pairT u' q') t'),
-      natEq (read_parameter (Γ := C) χm i (pairT u' q') t')]
-    linear_combination hm)))
+    have rp (w : PTm 2) := natEq (read_parameter (Γ := C) w (var 0) (pairT u' q') t')
+    linear_combination hm - rp χm + rp χp)
   have hp := natEq (unit_perm_sum (Γ := Γ) χp t hq hu)
   have hm := natEq (unit_perm_sum (Γ := Γ) χm t hq hu)
   have hp' : Γ ⊢[PRAAx] ap2 (sumF f.pos) q y ≐ ap2 (sumF χp) q t := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    simp only [y, shift_pairT]
+    refine sum_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [hi] using [y, shift_pairT]
     exact read_parameter χp _ _ _
   have hm' : Γ ⊢[PRAAx] ap2 (sumF f.neg) q y ≐ ap2 (sumF χm) q t := by
-    refine sum_congr_bounded _ _ _ _ _ (.allI (.impI ?_))
-    simp only [y, shift_pairT]
+    refine sum_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [hi] using [y, shift_pairT]
     exact read_parameter χm _ _ _
   rw [ZB.toZ_sum_neg, ZB.toZ_sum, ZB.toZ_sum] at eq
   refine Common.two_mul_cancel ?_

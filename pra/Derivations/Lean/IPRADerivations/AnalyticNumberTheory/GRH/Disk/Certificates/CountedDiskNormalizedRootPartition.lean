@@ -3,6 +3,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Counting.CountedDiskBlaschk
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Counting.CountedDiskBlaschkeFactorization
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Mercator.CountedDiskMercatorSchedule
 import IPRADerivations.Foundations.BoundedSyntax
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.LogicTactics
 
 /-! The weak counted-circle test partitions an actual normalized root
 packet and its linear product, with each occurrence kept once. -/
@@ -22,10 +24,9 @@ open CountedDiskBlaschkeCount (rootRadii)
 open CountedDiskBlaschkeFactorization (linearBody linearProduct linear_at)
 open CountedDiskMercatorFactor (outsideCut outside_of_not_inside)
 open CountedDiskMercatorSchedule (outsideRoots)
-open GaussianRationalBlockSums (selectedBody filteredData selected_body_at)
+open GaussianRationalBlockSums (selected_body_at)
 open GaussianRationalFilteredProduct (selectedPrefix complement complement_entry partition_product)
 open GaussianRationalFiniteProduct (product_index_congr product_congr_bounded)
-open GaussianRationalFiniteSum (termsEqual)
 open GaussianRationalHorner (canonical canonical_congr qmul)
 open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
 open GaussianRationalMetric (bounded bounded_iff qsub_canonical)
@@ -54,12 +55,11 @@ theorem inside_bit_one (u : PTm n) :
   (bounded_reflection _ _).iffTrans (inside_iff u).iffSymm
 
 theorem inside_bit_zero (u : PTm n) :
-    Γ ⊢[PRAAx] Fm.iff (insideBit u ≐ zero) (neg (bounded u (num 14) (num 15))) :=
-  by
-    have e := bit_zero_iff (Γ := Γ) insideTest ![u]
-    have c := inside_iff (Γ := Γ) u
-    exact Prf.iffI (.impI (.impI (e.wk.wk.iffMp Prf.hyp1 |>.impE (c.wk.wk.iffMp Prf.hyp0))))
-      (.impI (e.wk.iffMpr (.impI (Prf.hyp1.impE (c.wk.wk.iffMpr Prf.hyp0)))))
+    Γ ⊢[PRAAx] Fm.iff (insideBit u ≐ zero) (neg (bounded u (num 14) (num 15))) := by
+  have e := bit_zero_iff (Γ := Γ) insideTest ![u]
+  have c := inside_iff (Γ := Γ) u
+  exact Prf.iffI (.impI (.impI (e.wk.wk.iffMp Prf.hyp1 |>.impE (c.wk.wk.iffMp Prf.hyp0))))
+    (.impI (e.wk.iffMpr (.impI (Prf.hyp1.impE (c.wk.wk.iffMpr Prf.hyp0)))))
 
 def mask : PTm 2 := insideBit (entry (var 1) (var 0))
 
@@ -104,89 +104,59 @@ theorem filtered_entry (K : PTm 2) (R i : PTm n)
 
 private theorem entry_canonical (R i : PTm n) (h : Γ ⊢[PRAAx] canonicalCoefficients R)
     (hi : Γ ⊢[PRAAx] lt i (length R)) : Γ ⊢[PRAAx] canonical (entry R i) := by
-  have h' := h.allE i
-  have read : Γ ⊢[PRAAx] lt i (length R) ⟶ canonical (entry R i) := by
-    simpa only [Fm.subst_imp, subst_lt, LeanProofs.IPRA.Foundations.SequenceComposition.subst_length,
-      Syn.inst_zero, Syn.subst_inst_shift,
-      subst_entry, GaussianRationalHorner.subst_canonical, Syn.subst_var] using h'
-  exact read.impE hi
+  ipra_elim h at i with [hi] using [canonicalCoefficients]
 
 theorem filtered_canonical (K : PTm 2) (R : PTm n) (h : Γ ⊢[PRAAx] canonicalCoefficients R) :
     Γ ⊢[PRAAx] canonicalCoefficients (filtered K R) := by
-  ipra_enter [hi]
-  let S := Syn.shift R
-  let i : PTm (n+1) := var 0
-  let Δ := lt i (length (filtered K S)) :: Γ.map Fm.shift
-  have hs := sel_spec K (lt_congr (.eqRefl _) (filtered_length K S) hi)
-  have hcan : Δ ⊢[PRAAx] canonicalCoefficients S := by simpa only [Δ, S, Fm.shift, Syn.shift, subst_canonicalCoefficients] using (h.shift.wk (ψ := lt i (length (filtered K S))))
-  simpa [Δ, S, i, Syn.shift] using canonical_congr (filtered_entry K S i hi)
-    (entry_canonical _ _ hcan hs.andE₁)
+  ipra_enter [hi] with [h] using [subst_canonicalCoefficients]
+  have hs := sel_spec K (lt_congr (.eqRefl _) (filtered_length K _) hi)
+  exact canonical_congr (filtered_entry K _ _ hi) (entry_canonical _ _ h hs.andE₁)
 
 private theorem selected_inside (R i : PTm n) (hi : Γ ⊢[PRAAx] lt i (length (selected R))) :
     Γ ⊢[PRAAx] bounded (entry (selected R) i) (num 14) (num 15) := by
   let u := entry R (sel mask i (length R) R)
-  have hs := sel_spec mask (lt_congr (.eqRefl _) (filtered_length mask R) hi)
-  have hn := hs.andE₂.andE₁
+  have hn := (sel_spec mask (lt_congr (.eqRefl _) (filtered_length mask R) hi)).andE₂.andE₁
   rw [mask_entry] at hn
-  have h : Γ ⊢[PRAAx] insideBit u ≐ one := by
-    refine .orE (LeanProofs.IPRA.Foundations.BoundedSyntax.bit_cases insideTest ![u]) ?_ Prf.hyp0
-    exact .botE _ (.impE hn.wk Prf.hyp0)
-  exact bound_congr (filtered_entry mask R i hi).eqSymm (.eqRefl _) (.eqRefl _)
-    ((inside_bit_one u).iffMp h)
+  ipra_rcases LeanProofs.IPRA.Foundations.BoundedSyntax.bit_cases insideTest ![u] as hz | h1 with [hn]
+  · exact .botE _ (.impE hn hz)
+  · exact bound_congr (filtered_entry mask R i hi).eqSymm.wk (.eqRefl _) (.eqRefl _) ((inside_bit_one u).iffMp h1)
 
 theorem selected_radii (R : PTm n) (h : Γ ⊢[PRAAx] canonicalCoefficients R) :
     Γ ⊢[PRAAx] rootRadii (selected R) (length (selected R)) := by
-  ipra_enter [hi]
-  let S := Syn.shift R
-  let i : PTm (n+1) := var 0
-  let Δ := lt i (length (selected S)) :: Γ.map Fm.shift
-  have hcan : Δ ⊢[PRAAx] canonicalCoefficients S := by simpa only [Δ, S, Fm.shift, Syn.shift, subst_canonicalCoefficients] using (h.shift.wk (ψ := lt i (length (selected S))))
-  simpa [Δ, S, i, selected, Syn.shift] using Prf.andI (entry_canonical _ _ (filtered_canonical mask S hcan) hi)
-    (selected_inside S i hi)
+  ipra_enter [hi] with [h] using [subst_canonicalCoefficients, selected, rootRadii]
+  exact Prf.andI (entry_canonical _ _ (filtered_canonical mask _ h) hi) (selected_inside _ _ hi)
 
 theorem outward_radii (R : PTm n) : Γ ⊢[PRAAx] outsideRoots (outward R) := by
-  refine .allI (.impI ?_)
+  ipra_enter [hi] using [outsideRoots]
   let S := Syn.shift R
   let i : PTm (n+1) := var 0
-  let Δ := lt i (length (outward S)) :: Γ.map Fm.shift
-  let k := sel (complement mask) i (length S) S
-  let u := entry S k
-  have hi : Δ ⊢[PRAAx] lt i (length (outward S)) := Prf.hyp0
-  have hn := (sel_spec (complement mask)
-    (lt_congr (.eqRefl _) (filtered_length (complement mask) S) hi)).andE₂.andE₁
+  let u := entry S (sel (complement mask) i (length S) S)
+  have hn := (sel_spec (complement mask) (lt_congr (.eqRefl _) (filtered_length (complement mask) S) hi)).andE₂.andE₁
   rw [complement_entry, mask_entry] at hn
-  have hz : Δ ⊢[PRAAx] insideBit u ≐ zero := by
-    refine .orE (LeanProofs.IPRA.Foundations.BoundedSyntax.bit_cases insideTest ![u]) Prf.hyp0 ?_
-    have hne : (insideBit u ≐ one) :: Δ ⊢[PRAAx] neg (insideBit u ≐ zero) := by
-      exact .impI (succ_ne_zero' _ ((Prf.hyp1 (φ := insideBit u ≐ one)).eqSymm.eqTrans Prf.hyp0))
-    exact .botE _ (hn.wk.impE (eqb_of_ne hne))
+  have hz : (lt (var 0) (length (outward S)) :: Γ.map Fm.shift) ⊢[PRAAx] insideBit u ≐ zero := by
+    ipra_rcases LeanProofs.IPRA.Foundations.BoundedSyntax.bit_cases insideTest ![u] as h0 | h1 with [hn]
+    · exact h0
+    · have hne : _ ⊢[PRAAx] neg (insideBit u ≐ zero) := .impI (succ_ne_zero' _ (h1.wk.eqSymm.eqTrans Prf.hyp0))
+      exact .botE _ (hn.impE (eqb_of_ne hne))
   have cut := outside_of_not_inside u ((inside_bit_zero u).iffMp hz)
   have eq := filtered_entry (complement mask) S i hi
-  have cut' : Δ ⊢[PRAAx] outsideCut (entry (outward S) i) := by
-    have h := Prf.eqSubst (outsideCut (var 0) : Fm PTm 1) ![u] ![entry (outward S) i]
-      (fun j => by fin_cases j; exact eq.eqSymm) (by simpa [outsideCut] using cut)
-    simpa [outsideCut] using h
-  simpa [Δ, S, i, Syn.shift] using cut'
+  have h := Prf.eqSubst (outsideCut (var 0) : Fm PTm 1) ![u] ![entry (outward S) i]
+    (fun ⟨0, _⟩ => eq.eqSymm) (by simpa [outsideCut, S, i, Syn.shift] using cut)
+  simpa [outsideCut, S, i, Syn.shift] using h
 
 private theorem selected_linear (K : PTm 2) (R z : PTm n) :
     Γ ⊢[PRAAx] selectedPrefix K linearBody (length R) R (pairT R z) (length R) ≐
       linearProduct (filtered K R) (length (filtered K R)) z := by
   let U := filtered K R
-  have rows : Γ ⊢[PRAAx] termsEqual (selectedBody K linearBody) linearBody
-      (length U) (filteredData (length R) R (pairT R z)) (pairT U z) := by
-    refine .allI (.impI ?_)
-    let S := Syn.shift R
-    let j : PTm (n+1) := var 0
-    let y := Syn.shift z
-    let Δ := lt j (length (filtered K S)) :: Γ.map Fm.shift
-    have hj : Δ ⊢[PRAAx] lt j (length (filtered K S)) := Prf.hyp0
-    have eq := (selected_body_at (Γ := Δ) K linearBody (length S) S (pairT S y) j).eqTrans
-      (linear_at S y (sel K j (length S) S))
-    simpa [Δ, S, j, y, U, Syn.shift] using eq.eqTrans
-      ((linear_at (filtered K S) y j).eqTrans
-        (qsub_congr (.eqRefl _) (filtered_entry K S j hj))).eqSymm
-  exact (product_index_congr _ (filtered_length K R).eqSymm (.eqRefl _)).eqTrans
-    (product_congr_bounded _ _ _ _ _ rows)
+  refine (product_index_congr _ (filtered_length K R).eqSymm (.eqRefl _)).eqTrans
+    (product_congr_bounded _ _ _ _ _ ?_)
+  ipra_enter [hj] using [U, subst_pairT]
+  rw [← GaussianRationalBlockSums.selected_entry]
+  exact ((selected_body_at K linearBody (length (Syn.shift R)) (Syn.shift R)
+      (pairT (Syn.shift R) (Syn.shift z)) (var 0)).eqTrans
+    (linear_at (Syn.shift R) (Syn.shift z) (sel K (var 0) (length (Syn.shift R)) (Syn.shift R)))).eqTrans
+    ((linear_at (filtered K (Syn.shift R)) (Syn.shift z) (var 0)).eqTrans
+      (qsub_congr (.eqRefl _) (filtered_entry K (Syn.shift R) (var 0) hj))).eqSymm
 
 theorem linear_partition (R z : PTm n) :
     Γ ⊢[PRAAx] linearProduct R (length R) z ≐
@@ -194,10 +164,8 @@ theorem linear_partition (R z : PTm n) :
         (linearProduct (outward R) (length (outward R)) z) := by
   have rows : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift (length R)) ⟶
       canonical (inst2 linearBody (var 0) (Syn.shift (pairT R z)))) := by
-    refine .allI (.impI ?_)
-    let Δ := lt (var 0) (Syn.shift (length R)) :: Γ.map Fm.shift
-    simpa [Δ, Syn.shift] using canonical_congr (linear_at (Γ := Δ) (Syn.shift R) (Syn.shift z) (var 0))
-      (qsub_canonical _ _)
+    ipra_enter [hi] using [subst_pairT]
+    exact canonical_congr (linear_at (Syn.shift R) (Syn.shift z) (var 0)) (qsub_canonical _ _)
   exact (partition_product mask linearBody (length R) R (pairT R z) rows).eqTrans
     (qmul_congr (selected_linear mask R z) (selected_linear (complement mask) R z))
 
