@@ -27,6 +27,10 @@ open RationalSupMetric (denominatorOf subst_denominatorOf)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
+private theorem ofNat_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
+    Γ ⊢[PRAAx] ZT.eq (ZT.ofNat a) (ZT.ofNat b) :=
+  ZT.derive (by simpa only [ZT.toZ_ofNat] using natEq h)
+
 private theorem multiply_represents (a b u v D E : PTm n)
     (ha : Γ ⊢[PRAAx] represents a (ZT.ofNat u) D) (hb : Γ ⊢[PRAAx] represents b (ZT.ofNat v) E) :
     Γ ⊢[PRAAx] represents (multiply a b) (ZT.ofNat (u*v)) (D*E) := by
@@ -40,21 +44,13 @@ private theorem sum_represents (r a : PTm 2) (N x y D : PTm n)
       represents (inst2 r (var 0) (Syn.shift x)) (ZT.ofNat (inst2 a (var 0) (Syn.shift y))) (Syn.shift D))) :
     Γ ⊢[PRAAx] represents (sum r N x) (ZT.ofNat (ap2 (sumF a) N y)) D := by
   ipra_induct_upto N (by trivial) using [subst_represents, RationalFiniteSum.subst_sum, ZT.subst_ofNat, subst_ap2]
-  · have zeroRep : Γ ⊢[PRAAx] represents (RationalIntegerNormalization.integerCode (ZT.natLit 0)) (ZT.ofNat zero) D := by
-      have e := RationalIntegerNormalization.normalize_preserves_value (Γ := Γ) (ZT.ofNat zero) D hD
-      have norm := RationalIntegerNormalization.normalize_integer (ZT.ofNat zero) (ZT.natLit 0) D hD (by ipra_lc)
-      exact scalar_congr norm (by ipra_lc) (.eqRefl _) e
-    exact scalar_congr (RationalFiniteSum.sum_zero r x).eqSymm
-      (by
-        apply ZT.derive
-        simpa only [ZT.toZ_ofNat] using natEq (sum_zero a y).eqSymm) (.eqRefl _) zeroRep
-  ·
-    refine scalar_congr (a := ZT.ofNat (ap2 (sumF a) (var 0) (Syn.shift y) + inst2 a (var 0) (Syn.shift y)))
-      (RationalFiniteSum.sum_succ r (var 0) _).eqSymm ?_ (.eqRefl _) ?_
-    · apply ZT.derive
-      simpa only [ZT.toZ_ofNat] using natEq (sum_succ' a (var 0) (Syn.shift y)).eqSymm
-    · exact add_natural_representation _ _ _ _ _ (Order.shift_one_le hD).wk.wk Prf.hyp1
-        (Prf.impE rows.allOpen.wk.wk Prf.hyp0)
+  · exact scalar_congr (RationalFiniteSum.sum_zero r x).eqSymm (ofNat_congr (sum_zero a y).eqSymm) (.eqRefl _)
+      (scalar_congr (RationalIntegerNormalization.normalize_integer (ZT.ofNat zero) (ZT.natLit 0) D hD (by ipra_lc))
+        (by ipra_lc) (.eqRefl _) (RationalIntegerNormalization.normalize_preserves_value (Γ := Γ) (ZT.ofNat zero) D hD))
+  · exact scalar_congr (a := ZT.ofNat (ap2 (sumF a) (var 0) (Syn.shift y) + inst2 a (var 0) (Syn.shift y)))
+      (RationalFiniteSum.sum_succ r (var 0) _).eqSymm (ofNat_congr (sum_succ' a (var 0) (Syn.shift y)).eqSymm) (.eqRefl _)
+      (add_natural_representation _ _ _ _ _ (Order.shift_one_le hD).wk.wk Prf.hyp1
+        (Prf.impE rows.allOpen.wk.wk Prf.hyp0))
 
 private def packedWeight (w : PTm 2) : PTm 2 := inst2 w (var 0) (fstT (var 1))
 
@@ -96,10 +92,8 @@ private theorem scaled_represents (r : PTm 2) (N i x : PTm n)
     simpa only [D, c, denominator, RationalFiniteSum.term, denominatorBody_at,
       DiophantineNumberTheory.MinkowskiContentSum.denominator] using dvd_prod_term (denominatorBody r) positive hi
   have den := eq_of_dvd' (RationalIntegerNormalization.positive_form (RationalArgmin.denominator_positive c)) div
-  refine scalar_congr (.eqRefl _) ?_ (.eqRefl _)
+  exact scalar_congr (.eqRefl _) (ofNat_congr (scaled_at r i x D).eqSymm) (.eqRefl _)
     (rescaled_representation c (quo D (denominatorOf c)) D hr den.eqSymm)
-  apply ZT.derive
-  simpa only [ZT.toZ_ofNat] using natEq (scaled_at r i x D).eqSymm
 
 /-- The weighted first and second finite rational moment bodies. -/
 def weightedBody (w r : PTm 2) : PTm 2 := scale w r
@@ -140,25 +134,16 @@ theorem weighted_cauchy_schwarz (w r : PTm 2) (N x : PTm n)
   have first : Γ ⊢[PRAAx] represents a (ZT.ofNat A) D := by
     refine sum_represents _ _ _ _ _ _ hD (.allI (.impI ?_))
     simp only [weighted_at, inst2_wvB, y, Syn.shift, subst_pairT, D, RationalFiniteSum.subst_denominator]
-    have h := scaled_represents r (Syn.shift N) (var 0) (Syn.shift x) Prf.hyp0
-      (Prf.impE rows.allOpen.wk Prf.hyp0)
-    have rep := multiply_natural_representation (inst2 w (var 0) (Syn.shift x)) _ _ _ h
-    refine scalar_congr (.eqRefl _) ?_ (.eqRefl _) rep
-    apply ZT.derive
-    simp only [ZT.toZ_ofNat]
-    exact natEq (congrMul (packed_weight_at w _ _ _).eqSymm (.eqRefl _))
+    exact scalar_congr (.eqRefl _) (ofNat_congr (congrMul (packed_weight_at w _ _ _).eqSymm (.eqRefl _))) (.eqRefl _)
+      (multiply_natural_representation (inst2 w (var 0) (Syn.shift x)) _ _ _
+        (scaled_represents r (Syn.shift N) (var 0) (Syn.shift x) Prf.hyp0 (Prf.impE rows.allOpen.wk Prf.hyp0)))
   have hDD := Common.one_le_mul _ _ hD hD
   have second : Γ ⊢[PRAAx] represents b (ZT.ofNat B) (D*D) := by
     refine sum_represents _ _ _ _ _ _ hDD (.allI (.impI ?_))
     simp only [weighted_square_at, inst2_wv2B, y, Syn.shift, subst_pairT, D, RationalFiniteSum.subst_denominator, PTm.subst_mul]
-    have h := scaled_represents r (Syn.shift N) (var 0) (Syn.shift x) Prf.hyp0
-      (Prf.impE rows.allOpen.wk Prf.hyp0)
-    have rep := multiply_natural_representation (inst2 w (var 0) (Syn.shift x)) _ _ _
-      (multiply_represents _ _ _ _ _ _ h h)
-    refine scalar_congr (.eqRefl _) ?_ (.eqRefl _) rep
-    apply ZT.derive
-    simp only [ZT.toZ_ofNat]
-    exact natEq (congrMul (packed_weight_at w _ _ _).eqSymm (.eqRefl _))
+    have h := scaled_represents r (Syn.shift N) (var 0) (Syn.shift x) Prf.hyp0 (Prf.impE rows.allOpen.wk Prf.hyp0)
+    exact scalar_congr (.eqRefl _) (ofNat_congr (congrMul (packed_weight_at w _ _ _).eqSymm (.eqRefl _))) (.eqRefl _)
+      (multiply_natural_representation (inst2 w (var 0) (Syn.shift x)) _ _ _ (multiply_represents _ _ _ _ _ _ h h))
   exact compare_same_from_natural _ _ _ _ (D*D) hDD (multiply_represents _ _ _ _ _ _ first first)
     (multiply_natural_representation _ _ _ _ second)
     (le_congr (.eqRefl _) (congrMul count (.eqRefl _)) (cauchy_schwarz w' v N y))

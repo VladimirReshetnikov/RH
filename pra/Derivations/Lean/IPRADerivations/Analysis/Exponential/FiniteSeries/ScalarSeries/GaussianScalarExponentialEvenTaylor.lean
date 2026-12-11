@@ -37,38 +37,30 @@ def evenLaw (q K : PTm n) : Fm PTm n :=
 
 ipra_subst evenLaw
 
-private theorem even_law_zero (q : PTm n) : Γ ⊢[PRAAx] evenLaw q zero := by
-  have idx : Γ ⊢[PRAAx] two*zero ≐ (zero : PTm n) := mul_zero two
-  have e (a : PTm n) : Γ ⊢[PRAAx] scalarSum a (two*zero) ≐ qone :=
-    (sum_index_congr scalarBody (congrSucc idx) (.eqRefl a)).eqTrans (scalar_sum_zero a)
-  have row : Γ ⊢[PRAAx] inst2 evenBody zero q ≐ qone := by
-    rw [even_body_at]
-    have r : Γ ⊢[PRAAx] scalarTerm q (two*zero) ≐ scalarTerm q zero := by
-      simpa only [scalar_body_at, scalarTerm] using congrInst2 scalarBody idx (.eqRefl q)
-    exact r.eqTrans ((qmul_congr inverse_factorial_zero (power_zero q)).eqTrans (qmul_one_right _ qone_canonical))
-  have t := GaussianRationalFiniteSum.sum_singleton evenBody q row qone_canonical
-  exact (qadd_congr (e q) (e (qnegative q))).eqTrans (qadd_congr t.eqSymm t.eqSymm)
+private theorem even_law_zero (q : PTm n) : Γ ⊢[PRAAx] evenLaw q zero :=
+  let e (a : PTm n) : Γ ⊢[PRAAx] scalarSum a (two*zero) ≐ qone :=
+    (sum_index_congr scalarBody (congrSucc (mul_zero two)) (.eqRefl a)).eqTrans (scalar_sum_zero a)
+  let t := GaussianRationalFiniteSum.sum_singleton evenBody q
+    (by
+      rw [even_body_at]
+      exact (by simpa only [scalar_body_at, scalarTerm] using congrInst2 scalarBody (mul_zero two) (.eqRefl q) :
+        Γ ⊢[PRAAx] scalarTerm q (two*zero) ≐ scalarTerm q zero).eqTrans
+        ((qmul_congr inverse_factorial_zero (power_zero q)).eqTrans (qmul_one_right _ qone_canonical)))
+    qone_canonical
+  (qadd_congr (e q) (e (qnegative q))).eqTrans (qadd_congr t.eqSymm t.eqSymm)
 
 private theorem even_law_step (q K : PTm n) (ih : Γ ⊢[PRAAx] evenLaw q K) :
-    Γ ⊢[PRAAx] evenLaw q (succ K) := by
-  let F := scalarSum q (two*K)
-  let G := scalarSum (qnegative q) (two*K)
-  let a := scalarTerm q (succ (two*K))
-  let b := scalarTerm (qnegative q) (succ (two*K))
-  let c := scalarTerm q (two*succ K)
+    Γ ⊢[PRAAx] evenLaw q (succ K) :=
   let s := evenSum q K
-  have hp := scalar_sum_two_terms (Γ := Γ) q K
-  have hn := (scalar_sum_two_terms (Γ := Γ) (qnegative q) K).eqTrans
-    (qadd_congr (.eqRefl _) (even_term q (succ K)))
-  have odd_zero := (qadd_congr (.eqRefl a) (odd_term (Γ := Γ) q K)).eqTrans (GaussianCoefficientNormOrder.qsub_self a)
-  change Γ ⊢[PRAAx] qadd F G ≐ qadd s s at ih
-  have update : Γ ⊢[PRAAx] qadd (qadd F G) (qadd a b) ≐ qadd (qadd s s) qzero := qadd_congr ih odd_zero
-  have base := (add_shuffle F a G b).eqTrans
-    (update.eqTrans (qadd_zero_right (qadd s s) (qadd_canonical s s)))
-  have next := even_sum_succ (Γ := Γ) q K
-  exact (qadd_congr hp hn).eqTrans ((add_shuffle (qadd F a) c (qadd G b) c).eqTrans
-    ((qadd_congr base (.eqRefl _)).eqTrans ((add_shuffle s s c c).eqTrans
-      (qadd_congr next.eqSymm next.eqSymm))))
+  let next := even_sum_succ (Γ := Γ) q K
+  (qadd_congr (scalar_sum_two_terms q K)
+    ((scalar_sum_two_terms (qnegative q) K).eqTrans (qadd_congr (.eqRefl _) (even_term q (succ K))))).eqTrans
+    ((add_shuffle _ _ _ _).eqTrans
+      ((qadd_congr ((add_shuffle _ _ _ _).eqTrans
+        ((qadd_congr ih ((qadd_congr (.eqRefl _) (odd_term q K)).eqTrans
+          (GaussianCoefficientNormOrder.qsub_self _))).eqTrans
+          (qadd_zero_right (qadd s s) (qadd_canonical s s)))) (.eqRefl _)).eqTrans
+        ((add_shuffle _ _ _ _).eqTrans (qadd_congr next.eqSymm next.eqSymm))))
 
 /-- Equal even cutoffs leave exactly twice the finite sum of even Taylor rows. -/
 theorem even_taylor_identity (q K : PTm n) : Γ ⊢[PRAAx] evenLaw q K := by

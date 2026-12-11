@@ -110,18 +110,16 @@ private theorem sine_sample_difference (p d m x : PTm n) (h : Γ ⊢[PRAAx] sour
   have hi := GaussianArctangentDivisionAngles.exponential_input d m x h
   have nf := GaussianRadiusExponentialName.name_regular D two a hi
   have ng := GaussianRadiusExponentialName.name_regular _ _ _ (GaussianExponentialInverse.negative_input _ _ _ hi)
-  have sr := GaussianNamedDifference.name_regular _ _ _ _ nf ng
   have hp := unit_positive (Γ := Γ) p
-  have near := common_late_distance S y p t p sr (le_add_right _ _) (le_refl _)
-  have exactSample : Γ ⊢[PRAAx] sineSample p d m x ≐ qmul multiplier (ap2 S t y) :=
-    (product_at constantF S multiplier y p).eqTrans (qmul_congr (constant_at t _) (.eqRefl _))
-  have first := distance_congr exactSample.eqSymm (.eqRefl _) (one_mul two) (.eqRefl _)
-    (multiply_distance multiplier _ _ one two (unit p) hp multiplier_bound near)
-  have last := distance_congr (.eqRefl _) (.eqRefl _) (one_mul (num 6)) (.eqRefl _)
-    (multiply_distance multiplier _ _ one (num 6) (unit p) hp multiplier_bound
-      (GaussianNamedDifference.sample_error F G b c p nf ng))
   exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-    (distance_triangle_same _ _ _ _ _ _ hp first last)
+    (distance_triangle_same _ _ _ _ _ _ hp
+      (distance_congr ((product_at constantF S multiplier y p).eqTrans (qmul_congr (constant_at t _) (.eqRefl _))).eqSymm
+        (.eqRefl _) (one_mul two) (.eqRefl _)
+        (multiply_distance multiplier _ _ one two (unit p) hp multiplier_bound
+          (common_late_distance S y p t p (GaussianNamedDifference.name_regular _ _ _ _ nf ng) (le_add_right _ _) (le_refl _))))
+      (distance_congr (.eqRefl _) (.eqRefl _) (one_mul (num 6)) (.eqRefl _)
+        (multiply_distance multiplier _ _ one (num 6) (unit p) hp multiplier_bound
+          (GaussianNamedDifference.sample_error F G b c p nf ng))))
 
 theorem chord_error (p d m x : PTm n) (h : Γ ⊢[PRAAx] source d m) :
     Γ ⊢[PRAAx] distanceBounded (qsub (sample p d m x) qone)
@@ -137,23 +135,21 @@ theorem chord_error (p d m x : PTm n) (h : Γ ⊢[PRAAx] source d m) :
   have hp := unit_positive (Γ := Γ) p
   have hi := GaussianArctangentDivisionAngles.exponential_input d m x h
   have hr := GaussianRadiusExponentialName.name_regular _ _ _ hi
-  have product := product_error F F b b p H H hr hr (fun t => exponential_bound _ _ _ t hi) (fun t => exponential_bound _ _ _ t hi)
-  have eq := exponential_square d m x h
-  have head := distance_triangle_same _ _ _ _ _ _ hp
-    (distance_symmetric _ _ _ _ hp (cross_diagonal_at p eq)) product
-  have tail := distance_symmetric _ _ _ _ hp (inverse_error D two a p hi)
   have delta := distance_congr (.eqRefl _) (GaussianRationalRoundedPower.multiplication_difference u u v)
-    (.eqRefl _) (.eqRefl _) (GaussianNamedDifference.difference_distance _ _ _ _ _ _ _ hp head tail)
-  have cancel : Γ ⊢[PRAAx] qmul twiceImaginary (qmul multiplier w) ≐ w :=
-    (qmul_associative _ _ _).eqSymm.eqTrans
-      ((qmul_congr scale_inverse (.eqRefl _)).eqTrans
-        (GaussianPolynomialDeterminantTerms.one_mul_canonical _ (GaussianRationalMetric.qsub_canonical _ _)))
+    (.eqRefl _) (.eqRefl _)
+    (GaussianNamedDifference.difference_distance _ _ _ _ _ _ _ hp
+      (distance_triangle_same _ _ _ _ _ _ hp
+        (distance_symmetric _ _ _ _ hp (cross_diagonal_at p (exponential_square d m x h)))
+        (product_error F F b b p H H hr hr (fun t => exponential_bound _ _ _ t hi) (fun t => exponential_bound _ _ _ t hi)))
+      (distance_symmetric _ _ _ _ hp (inverse_error D two a p hi)))
   have middle := distance_symmetric _ _ _ _ hp
-    (distance_congr (.eqRefl _) cancel (.eqRefl _) (.eqRefl _)
+    (distance_congr (.eqRefl _)
+      ((qmul_associative _ _ _).eqSymm.eqTrans ((qmul_congr scale_inverse (.eqRefl _)).eqTrans
+        (GaussianPolynomialDeterminantTerms.one_mul_canonical _ (GaussianRationalMetric.qsub_canonical _ _))))
+      (.eqRefl _) (.eqRefl _)
       (multiply_distance twiceImaginary s _ two (num 8) (unit p) hp twice_bound (sine_sample_difference p d m x h)))
-  have last := multiply_distance u w _ H _ (unit p) hp (exponential_bound _ _ _ p hi) middle
   exact distance_congr (.eqRefl _) (.eqRefl _) (by unfold budget inverseBudget; dsimp only [H]; ipra_ring) (.eqRefl _)
-    (distance_triangle_same _ _ _ _ _ _ hp delta last)
+    (distance_triangle_same _ _ _ _ _ _ hp delta (multiply_distance u w _ H _ (unit p) hp (exponential_bound _ _ _ p hi) middle))
 
 /-- On the first half of the circle the certified chord margin scales
 with the angular numerator. -/
@@ -161,33 +157,22 @@ theorem root_minus_one_proportional_margin (p d m x : PTm n) (h : Γ ⊢[PRAAx] 
     (hd : Γ ⊢[PRAAx] le one d) (hp : Γ ⊢[PRAAx] le (reserve m) (unit p)) :
     Γ ⊢[PRAAx] lower (qsub (sample p d m x) qone) (two*d) (denominator m) := by
   let a := GaussianArctangentDivisionAngles.data d m x
-  let u := ap2 (E D) p (positiveData d m x)
-  let s := sineSample p d m x
   let b := two*sampleBound (two : PTm n)
-  let t := qmul u (qmul twiceImaginary s)
-  let U := unit p
-  have boundPositive : Γ ⊢[PRAAx] le one (sampleBound (two : PTm n)) :=
-    RationalNonnegativePowers.denominator_positive _ _ (by ipra_le 2)
-  have hb : Γ ⊢[PRAAx] le one b := positive_product _ _ (le_succ_self _) boundPositive
+  have hb : Γ ⊢[PRAAx] le one b :=
+    positive_product _ _ (le_succ_self _) (RationalNonnegativePowers.denominator_positive _ _ (by ipra_le 2))
   have hm := h.andE₁
-  have sinGuard : Γ ⊢[PRAAx] le (two*m) U :=
-    le_trans (le_of_eq_add (d := two*inverseBudget two+denominator m*budget) (by unfold reserve; ipra_ring)) hp
-  have uGuard : Γ ⊢[PRAAx] le (two*inverseBudget two) U :=
-    le_trans (le_of_eq_add (d := two*m+denominator m*budget) (by unfold reserve; ipra_ring)) hp
-  have ls := sine_lower_at p d m x h hd sinGuard
-  have lu : Γ ⊢[PRAAx] lower u one b :=
-    exponential_lower D two a p (GaussianArctangentDivisionAngles.exponential_input d m x h) uGuard
-  have tw : Γ ⊢[PRAAx] lower (qmul twiceImaginary s) (two*d) m :=
-    GaussianRationalLowerBounds.lower_congr (.eqRefl _) (.eqRefl _) (one_mul m)
-      (product_lower _ _ _ _ _ _ (le_refl one) hm twice_lower ls)
-  have low : Γ ⊢[PRAAx] lower t (two*d) (phaseDenominator m) :=
+  have low : Γ ⊢[PRAAx] lower (qmul (ap2 (E D) p (positiveData d m x)) (qmul twiceImaginary (sineSample p d m x)))
+      (two*d) (phaseDenominator m) :=
     GaussianRationalLowerBounds.lower_congr (.eqRefl _) (one_mul _) (.eqRefl _)
-      (product_lower _ _ _ _ _ _ hb hm lu tw)
-  have margin : Γ ⊢[PRAAx] le (denominator m*budget) ((two*d)*U) :=
-    le_trans (le_trans (le_add_left _ _) hp)
-      (le_congr (one_mul U) (.eqRefl _) (le_mul_mono (le_trans hd (le_of_eq_add (d := d) (by ipra_ring))) (le_refl U)))
-  have hD : Γ ⊢[PRAAx] le one (phaseDenominator m) := positive_product _ _ hb hm
-  exact lower_under_half_error _ _ _ _ _ _ hD (unit_positive p) low (chord_error p d m x h) margin
+      (product_lower _ _ _ _ _ _ hb hm
+        (exponential_lower D two a p (GaussianArctangentDivisionAngles.exponential_input d m x h)
+          (by unfold reserve at hp; ipra_le sl hp + 𝔞 (two*m) + 𝔞 (denominator m*budget)))
+        (GaussianRationalLowerBounds.lower_congr (.eqRefl _) (.eqRefl _) (one_mul m)
+          (product_lower _ _ _ _ _ _ (le_refl one) hm twice_lower
+            (sine_lower_at p d m x h hd
+              (by unfold reserve at hp; ipra_le sl hp + 𝔞 (two*inverseBudget two) + 𝔞 (denominator m*budget))))))
+  exact lower_under_half_error _ _ _ _ _ _ (positive_product _ _ hb hm) (unit_positive p) low (chord_error p d m x h)
+    (by unfold reserve denominator at hp; ipra_le sl hp + 𝔞 (two*m) + 𝔞 (two*inverseBudget two) + (2 * sl hd + 1) * 𝔞 (unit p))
 
 theorem denominator_positive (m : PTm n) (hm : Γ ⊢[PRAAx] le one m) : Γ ⊢[PRAAx] le one (denominator m) :=
   positive_product _ _ (le_succ_self _) (positive_product _ _ (positive_product _ _ (le_succ_self _)
@@ -196,7 +181,7 @@ theorem denominator_positive (m : PTm n) (hm : Γ ⊢[PRAAx] le one m) : Γ ⊢[
 theorem root_minus_one_margin (p d m x : PTm n) (h : Γ ⊢[PRAAx] source d m)
     (hd : Γ ⊢[PRAAx] le one d) (hp : Γ ⊢[PRAAx] le (reserve m) (unit p)) :
     Γ ⊢[PRAAx] lower (qsub (sample p d m x) qone) one (denominator m) :=
-  name_lower _ _ _ (le_trans hd (le_of_eq_add (d := d) (by ipra_ring)))
+  name_lower _ _ _ (by ipra_le 2 * sl hd + 1)
     (denominator_positive m h.andE₁) (root_minus_one_proportional_margin p d m x h hd hp)
 
 #print axioms root_minus_one_proportional_margin

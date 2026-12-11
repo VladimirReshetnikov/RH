@@ -41,11 +41,10 @@ theorem binary_body_at (i x : PTm n) : inst2 binaryBody i x = monus x (pw two i)
 /-- The bounded search always succeeds, including x=0. -/
 theorem binary_length_correct (x : PTm n) : Γ ⊢[PRAAx]
     le x (pw two (binaryLength x)) ⋏ le (binaryLength x) x := by
-  have candidate : Γ ⊢[PRAAx] inst2 binaryBody x x ≐ zero := by
-    rw [binary_body_at]
-    exact le_trans (le_succ_self x) (RationalClosure.succ_le_two_pow x)
-  have found := Search.search_found (f := binaryBody) (N := succ x) candidate (le_refl (succ x))
-  exact .andI (by simpa only [binary_body_at,binaryLength,le] using Prf.andE₁ (Prf.andE₂ found)) (Prf.andE₂ (Prf.andE₂ found))
+  have found := Search.search_found (Γ := Γ) (f := binaryBody) (N := succ x)
+    (by rw [binary_body_at]; exact le_trans (le_succ_self x) (RationalClosure.succ_le_two_pow x))
+    (le_refl (succ x))
+  exact .andI (by simpa only [binary_body_at,binaryLength,le] using found.andE₂.andE₁) found.andE₂.andE₂
 
 theorem binary_length_minimal (x i : PTm n) (hi : Γ ⊢[PRAAx] lt i (binaryLength x)) :
     Γ ⊢[PRAAx] neg (le x (pw two i)) := by
@@ -57,20 +56,13 @@ theorem binary_length_double (x : PTm n) (hx : Γ ⊢[PRAAx] le one x) :
   let J := binaryLength x
   let j := pred J
   refine .orE (zero_or_succ J) ?_ ?_
-  · have atZero : (J ≐ zero) :: Γ ⊢[PRAAx] pw two J ≐ one :=
-      (congrAp2 powF Prf.hyp0 (.eqRefl two)).eqTrans (pw_zero two)
-    have twice : (J ≐ zero) :: Γ ⊢[PRAAx] le x (two*x) :=
-      le_congr (.eqRefl _) (by ipra_ring) (le_add_right x x)
-    exact le_congr atZero.eqSymm (.eqRefl _) (le_trans hx.wk twice)
-  · let Δ := (J ≐ succ j) :: Γ
-    have read : Δ ⊢[PRAAx] J ≐ succ j := Prf.hyp0
-    refine .orE (lt_or_le (pw two j) x) ?_ ?_
-    · have step : (lt (pw two j) x) :: Δ ⊢[PRAAx] pw two J ≐ pw two j*two :=
-        (congrAp2 powF read.wk (.eqRefl two)).eqTrans (pw_succ two j)
-      exact le_congr step.eqSymm (mul_comm _ _) (le_mul_mono (le_of_lt Prf.hyp0) (le_refl two))
-    · have smaller : (le x (pw two j)) :: Δ ⊢[PRAAx] lt j J :=
-        le_congr (.eqRefl _) read.wk.eqSymm (le_refl (succ j))
-      exact .botE _ ((binary_length_minimal x j smaller).impE Prf.hyp0)
+  · exact le_congr ((congrAp2 powF Prf.hyp0 (.eqRefl two)).eqTrans (pw_zero two)).eqSymm (.eqRefl _)
+      (by ipra_le sl hx.wk + 𝔞 x)
+  · refine .orE (lt_or_le (pw two j) x) ?_ ?_
+    · exact le_congr ((congrAp2 powF Prf.hyp1 (.eqRefl two)).eqTrans (pw_succ two j)).eqSymm
+        (mul_comm _ _) (le_mul_mono (le_of_lt Prf.hyp0) (le_refl two))
+    · exact .botE _ ((binary_length_minimal x j
+        (le_congr (.eqRefl _) Prf.hyp1.eqSymm (le_refl (succ j)))).impE Prf.hyp0)
 
 theorem shift_budget (N R : PTm n) : Γ ⊢[PRAAx] le (four*coefficientConstant N R) (pw two (shiftIndex N R)) :=
   Prf.andE₁ (binary_length_correct _)
@@ -78,13 +70,12 @@ theorem shift_budget (N R : PTm n) : Γ ⊢[PRAAx] le (four*coefficientConstant 
 theorem precision_lower (N R t : PTm n) : Γ ⊢[PRAAx] le (N*(t+two)) (precision N R t) := le_add_right _ _
 
 theorem precision_monotone (N R t u : PTm n) (htu : Γ ⊢[PRAAx] le t u) :
-    Γ ⊢[PRAAx] le (precision N R t) (precision N R u) :=
-  add_le_add₂ (le_mul_mono (le_refl N) (add_le_add₂ htu (le_refl two))) (le_refl _)
+    Γ ⊢[PRAAx] le (precision N R t) (precision N R u) := by
+  unfold precision; ipra_le 𝔞 N * sl htu
 
 theorem precision_ge_index (N R t : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
-    Γ ⊢[PRAAx] le t (precision N R t) :=
-  le_trans (le_add_right t two) (le_trans
-    (le_congr (one_mul _) (.eqRefl _) (le_mul_mono hN (le_refl (t+two)))) (precision_lower N R t))
+    Γ ⊢[PRAAx] le t (precision N R t) := by
+  unfold precision; ipra_le (𝔞 t + 2) * sl hN + 𝔞 (shiftIndex N R) + 2
 
 theorem precision_succ (N R t : PTm n) : Γ ⊢[PRAAx] precision N R (succ t) ≐ precision N R t+N := by
   unfold precision
@@ -99,10 +90,9 @@ theorem tolerance_monotone (N R t u : PTm n) (htu : Γ ⊢[PRAAx] le t u) :
 
 /-- The exact power identity used by the source Hausdorff budget. -/
 theorem tolerance_split (N R t : PTm n) : Γ ⊢[PRAAx]
-    toleranceDenominator N R t ≐ pw (pw two (t+two)) N*pw two (shiftIndex N R) := by
-  have exponent : Γ ⊢[PRAAx] N*(t+two) ≐ (t+two)*N := mul_comm _ _
-  exact (pw_add two (N*(t+two)) (shiftIndex N R)).eqTrans
-    (congrMul ((congrAp2 powF exponent (.eqRefl two)).eqTrans
+    toleranceDenominator N R t ≐ pw (pw two (t+two)) N*pw two (shiftIndex N R) :=
+  (pw_add two (N*(t+two)) (shiftIndex N R)).eqTrans
+    (congrMul ((congrAp2 powF (mul_comm _ _) (.eqRefl two)).eqTrans
       (GaussianDescentClockArithmetic.power_composition two (t+two) N).eqSymm) (.eqRefl _))
 
 /-- C·4·2^(-E(t))≤(2^(-t-2))^N, after positive denominator

@@ -54,11 +54,9 @@ theorem scalar_sum_two_terms (q K : PTm n) :
     Γ ⊢[PRAAx] scalarSum q (two*succ K) ≐
       qadd (qadd (scalarSum q (two*K)) (scalarTerm q (succ (two*K)))) (scalarTerm q (two*succ K)) := by
   have idx : Γ ⊢[PRAAx] two*succ K ≐ succ (succ (two*K)) := by ipra_ring
-  have e : Γ ⊢[PRAAx] scalarSum q (two*succ K) ≐ scalarSum q (succ (succ (two*K))) :=
-    sum_index_congr scalarBody (congrSucc idx) (.eqRefl _)
-  have t : Γ ⊢[PRAAx] scalarTerm q (succ (succ (two*K))) ≐ scalarTerm q (two*succ K) := by
-    simpa only [scalar_body_at, scalarTerm] using congrInst2 scalarBody idx.eqSymm (.eqRefl q)
-  exact e.eqTrans ((scalar_sum_succ q (succ (two*K))).eqTrans (qadd_congr (scalar_sum_succ q (two*K)) t))
+  exact (sum_index_congr scalarBody (congrSucc idx) (.eqRefl _)).eqTrans
+    ((scalar_sum_succ q (succ (two*K))).eqTrans (qadd_congr (scalar_sum_succ q (two*K))
+      (by simpa only [scalar_body_at, scalarTerm] using congrInst2 scalarBody idx.eqSymm (.eqRefl q))))
 
 private theorem odd_difference (q K : PTm n) :
     Γ ⊢[PRAAx] qsub (scalarTerm q (succ (two*K))) (scalarTerm (qnegative q) (succ (two*K))) ≐
@@ -71,33 +69,23 @@ def oddLaw (q K : PTm n) : Fm PTm n :=
 
 ipra_subst oddLaw
 
-private theorem odd_law_zero (q : PTm n) : Γ ⊢[PRAAx] oddLaw q zero := by
-  have idx : Γ ⊢[PRAAx] two*(zero : PTm n) ≐ zero := by ipra_ring
-  have e (a : PTm n) : Γ ⊢[PRAAx] scalarSum a (two*zero) ≐ GaussianRationalReciprocal.qone :=
-    (sum_index_congr scalarBody (congrSucc idx) (.eqRefl a)).eqTrans (scalar_sum_zero a)
-  have z := GaussianRationalFiniteSum.sum_zero (Γ := Γ) oddBody q
-  exact (qsub_congr (e q) (e (qnegative q))).eqTrans ((qsub_self _).eqTrans
+private theorem odd_law_zero (q : PTm n) : Γ ⊢[PRAAx] oddLaw q zero :=
+  let e (a : PTm n) : Γ ⊢[PRAAx] scalarSum a (two*zero) ≐ GaussianRationalReciprocal.qone :=
+    (sum_index_congr scalarBody (congrSucc (mul_zero two)) (.eqRefl a)).eqTrans (scalar_sum_zero a)
+  let z := GaussianRationalFiniteSum.sum_zero (Γ := Γ) oddBody q
+  (qsub_congr (e q) (e (qnegative q))).eqTrans ((qsub_self _).eqTrans
     ((GaussianRationalSyntheticDivision.qzero_add _ GaussianRationalSyntheticDivision.qzero_canonical).eqSymm.eqTrans
       (qadd_congr z.eqSymm z.eqSymm)))
 
 private theorem odd_law_step (q K : PTm n) (ih : Γ ⊢[PRAAx] oddLaw q K) :
-    Γ ⊢[PRAAx] oddLaw q (succ K) := by
-  let F := scalarSum q (two*K)
-  let G := scalarSum (qnegative q) (two*K)
-  let a := scalarTerm q (succ (two*K))
-  let b := scalarTerm (qnegative q) (succ (two*K))
-  let c := scalarTerm q (two*succ K)
-  let s := oddSum q K
-  have hp := scalar_sum_two_terms (Γ := Γ) q K
-  have hn := (scalar_sum_two_terms (Γ := Γ) (qnegative q) K).eqTrans
-    (qadd_congr (.eqRefl _) (even_term q (succ K)))
-  have common : Γ ⊢[PRAAx] qsub (qadd (qadd F a) c) (qadd (qadd G b) c) ≐ qsub (qadd F a) (qadd G b) :=
-    GaussianNameArithmetic.sum_difference_cancel_right (qadd F a) (qadd G b) c
-  exact (qsub_congr hp hn).eqTrans (common.eqTrans
-    ((GaussianNameArithmetic.sum_difference F G a b).eqTrans
-      ((qadd_congr ih (odd_difference q K)).eqTrans
-        ((add_shuffle s s a a).eqTrans
-          (qadd_congr (odd_sum_succ q K).eqSymm (odd_sum_succ q K).eqSymm)))))
+    Γ ⊢[PRAAx] oddLaw q (succ K) :=
+  (qsub_congr (scalar_sum_two_terms q K)
+    ((scalar_sum_two_terms (qnegative q) K).eqTrans (qadd_congr (.eqRefl _) (even_term q (succ K))))).eqTrans
+    ((GaussianNameArithmetic.sum_difference_cancel_right _ _ _).eqTrans
+      ((GaussianNameArithmetic.sum_difference _ _ _ _).eqTrans
+        ((qadd_congr ih (odd_difference q K)).eqTrans
+          ((add_shuffle _ _ _ _).eqTrans
+            (qadd_congr (odd_sum_succ q K).eqSymm (odd_sum_succ q K).eqSymm)))))
 
 theorem odd_taylor_identity (q K : PTm n) : Γ ⊢[PRAAx] oddLaw q K := by
   have hall : Γ ⊢[PRAAx] .all (oddLaw (Syn.shift q) (var 0)) := by
