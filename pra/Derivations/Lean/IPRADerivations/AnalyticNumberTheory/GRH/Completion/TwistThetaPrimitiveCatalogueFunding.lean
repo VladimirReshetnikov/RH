@@ -31,11 +31,14 @@ open TwistThetaDetectorSamples (gridData samplePanels harmonicWeight)
 open TwistThetaDetectorSchedule (timeCutoff timeRoot subst_timeCutoff subst_timeRoot)
 open TwistThetaTruncationGrid (coefficientCutoff rootScale)
 open TwistThetaMarkedFirstMoment (firstMoment first_moment_congr first_moment_additive)
-open TwistThetaScheduledCharacterScore (scoreTotal)
-open TwistThetaScheduledPrimitiveScores (retained_scores principal_scores)
+open TwistThetaScheduledCharacterScore (scoreTotal scoreTotalAtCutoff)
+open TwistThetaScheduledPrimitiveScores (retained_scores principal_scores
+  retained_scores_at_width principal_scores_at_width)
 open TwistThetaPrimitiveCatalogueEntries (scores catalogueData subst_catalogueData
   pairedScore retainedChart principalChart subst_retainedChart subst_principalChart
-  retained_entry principal_entry)
+  retained_entry principal_entry chartAtTime scoresAtTime catalogueDataAtTime subst_catalogueDataAtTime
+  retainedChartAtTime principalChartAtTime subst_retainedChartAtTime subst_principalChartAtTime
+  retained_entry_at_time principal_entry_at_time)
 open TwistThetaCharacterAmplitudes (characterBody mobiusCharacterBody)
 open TwistThetaOrdinaryAmplitudes (plainBody mobiusBody)
 open TwistThetaRetainedPrimitiveData (thetaParity data)
@@ -69,17 +72,17 @@ private theorem marked_rows_read (detector : PTm 2) (values : PTm 3) (X P Y d : 
 
 /-- The sum of a character's paired score entries is the sum of the two
 literal marked time folds at that same character chart. -/
-private theorem paired_column_eq (detector f g : PTm 2) (o X Y v P d : PTm n)
+private theorem paired_column_eq (detector f g : PTm 2) (values : PTm 3) (o X Y v P d : PTm n)
     (entries : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift X) ⟶
-      (inst3 scores (var 0) (Syn.shift o) (Syn.shift v) ≐
+      (inst3 values (var 0) (Syn.shift o) (Syn.shift v) ≐
         pairedScore f g (var 0) (pairT (Syn.shift P) (Syn.shift d))))) :
-    Γ ⊢[PRAAx] firstMoment detector (GaussianRationalFubini.columnBody scores) X Y (pairT o v) ≐
+    Γ ⊢[PRAAx] firstMoment detector (GaussianRationalFubini.columnBody values) X Y (pairT o v) ≐
       add (rowFirst (markedEntries detector (panels f)) X P (pairT Y d))
         (rowFirst (markedEntries detector (panels g)) X P (pairT Y d)) := by
   let r := rowSumBody (panels f)
   let s := rowSumBody (panels g)
   let x := pairT P d
-  let M := markedEntries detector scores
+  let M := markedEntries detector values
   have exactColumn : Γ ⊢[PRAAx] RationalFiniteFubini.column M o X (pairT Y v) ≐
       firstMoment detector (add r s) X Y x := by
     apply first_moment_congr
@@ -93,7 +96,7 @@ private theorem paired_column_eq (detector f g : PTm 2) (o X Y v P d : PTm n)
     let d' := Syn.shift d
     let x' := pairT P' d'
     have marked := (GaussianRationalFubini.column_entry (Γ := Δ) M i o' (pairT Y' v')).eqTrans
-      (marked_entry_at detector scores i o' Y' v')
+      (marked_entry_at detector values i o' Y' v')
     have score := (Prf.impE entries.allOpen.wk hi).eqTrans (paired_score_at f g i P' d')
     have both := add_congr (row_sum_at (Γ := Δ) (panels f) i P' d').eqSymm
       (row_sum_at (panels g) i P' d').eqSymm
@@ -101,7 +104,7 @@ private theorem paired_column_eq (detector f g : PTm 2) (o X Y v P d : PTm n)
     simp only [GaussianRationalFubini.column_body_at] at read
     simpa only [scale, inst2, RationalArithmetic.subst_add, Syn.shift, Δ, i, o', v', x', Y', P', d', M]
       using read
-  have original := column_first_moment (Γ := Γ) detector scores o X Y v
+  have original := column_first_moment (Γ := Γ) detector values o X Y v
   exact original.eqSymm.eqTrans (exactColumn.eqTrans
     ((first_moment_additive detector r s X Y x).eqTrans
       (add_congr (marked_rows_read detector (panels f) X P Y d).eqSymm
@@ -122,7 +125,7 @@ private theorem retained_column (detector : PTm 2) (q k h o s p z pᵣ a y : PTm
   let P := panelCount K T
   let d := gridData N K T j p x z (rootScale T)
   let v := catalogueData q k h s p z
-  have read := paired_column_eq (Γ := Γ) detector characterBody mobiusCharacterBody
+  have read := paired_column_eq (Γ := Γ) detector characterBody mobiusCharacterBody scores
     o (primeBound q k h) (parameters q a y) v P d (by
     ipra_enter [_hi] with [ho] using [v, subst_catalogueData, subst_count]
     have chartRead : pairT (Syn.shift P) (Syn.shift d) = retainedChart (Syn.shift q)
@@ -151,7 +154,7 @@ private theorem principal_column (detector : PTm 2) (q k h o s p z pᵣ a y : PT
   let P := panelCount K T
   let d := gridData N K T one p zero z (rootScale T)
   let v := catalogueData q k h s p z
-  have read := paired_column_eq (Γ := Γ) detector plainBody mobiusBody
+  have read := paired_column_eq (Γ := Γ) detector plainBody mobiusBody scores
     o (primeBound q k h) (parameters q a y) v P d (by
     ipra_enter [_hi] with [ho] using [v, subst_catalogueData, subst_count]
     have chartRead : pairT (Syn.shift P) (Syn.shift d) = principalChart (Syn.shift q)
@@ -202,6 +205,75 @@ theorem catalogue_paid (detector : PTm 2) (q k h s p z pᵣ a y : PTm n)
   · exact retained_column detector q' k' h' o s' p' z' pᵣ' a' y' hq hk retained
   · exact principal_column detector q' k' h' o s' p' z' pᵣ' a' y' hq hk principal
 
+private theorem paid_time_column (detector f g : PTm 2) (o D T j p x z Y v A : PTm n)
+    (entries : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift D) ⟶
+      (inst3 scoresAtTime (var 0) (Syn.shift o) (Syn.shift v) ≐
+        pairedScore f g (var 0) (Syn.shift (chartAtTime T j p x z)))))
+    (budget : Γ ⊢[PRAAx] rationalLE
+      (add (scoreTotalAtCutoff f detector D T j p x z Y) (scoreTotalAtCutoff g detector D T j p x z Y))
+      (fraction A one)) :
+    Γ ⊢[PRAAx] rationalLE
+      (firstMoment detector (GaussianRationalFubini.columnBody scoresAtTime) D Y (pairT o v))
+      (fraction A one) := by
+  let N := coefficientCutoff T
+  let K := meshFactor T N
+  let P := panelCount K T
+  let d := gridData N K T j p x z (rootScale T)
+  have read := paired_column_eq detector f g scoresAtTime o D Y v P d (by
+    simpa only [chartAtTime, Syn.shift, subst_pairT, P, d, K, N] using entries)
+  exact rationalLE_congr read.eqSymm (.eqRefl _) budget
+
+/-- The exact marked catalogue budget, uniformly over all positive widths. -/
+theorem catalogue_paid_at_width (detector : PTm 2) (q k W s p z pᵣ a y : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hW : Γ ⊢[PRAAx] le one W) (hk : Γ ⊢[PRAAx] le two k) :
+    let T := pw (q*W) k
+    let D := pw q (pred (two*k))*pw W (two*k)
+    Γ ⊢[PRAAx] rationalLE
+      (rowFirst (markedEntries detector scoresAtTime) D (succ (count q))
+        (pairT (parameters q a y) (catalogueDataAtTime q T s p z)))
+      (fraction (q*(meanConst k*(T*T)*(q*W))) one) := by
+  intro T D
+  let Y := parameters q a y
+  let v := catalogueDataAtTime q T s p z
+  let A := meanConst k*(T*T)*(q*W)
+  refine catalogue_total_le detector scoresAtTime D (succ (count q)) q Y v A one
+    (augmented_count_le q hq) (le_refl one) ?_
+  ipra_enter [ho] with [hq, hW, hk] using [D, Y, v, A, T, subst_count, subst_pairT,
+    subst_catalogueDataAtTime, subst_meanConst, subst_fraction]
+  let o : PTm (n+1) := var 0
+  let q' := Syn.shift q
+  let k' := Syn.shift k
+  let W' := Syn.shift W
+  let s' := Syn.shift s
+  let p' := Syn.shift p
+  let z' := Syn.shift z
+  let pᵣ' := Syn.shift pᵣ
+  let a' := Syn.shift a
+  let y' := Syn.shift y
+  let T' := pw (q'*W') k'
+  let D' := pw q' (pred (two*k'))*pw W' (two*k')
+  let Y' := parameters q' a' y'
+  let v' := catalogueDataAtTime q' T' s' p' z'
+  let A' := meanConst k'*(T'*T')*(q'*W')
+  ipra_cases (Order.lt_succ_cases ho) as [retained, principal] with [hq, hW, hk]
+  · let j := thetaParity q' o
+    let x := data q' o s'
+    refine paid_time_column detector characterBody mobiusCharacterBody o D' T' j p' x z' Y' v' A' ?_
+      (retained_scores_at_width detector q' k' W' o s' p' z' pᵣ' a' y' hq hW hk retained)
+    ipra_enter [_hi] with [retained] using [v', T', j, x, subst_catalogueDataAtTime,
+      subst_retainedChartAtTime, TwistThetaPrimitiveCatalogueEntries.subst_chartAtTime,
+      TwistThetaPrimitiveCatalogueEntries.subst_thetaParity,
+      TwistThetaPrimitiveCatalogueEntries.subst_data, subst_count]
+    exact retained_entry_at_time (var 0) (Syn.shift o) (Syn.shift q') (pw (Syn.shift q'*Syn.shift W') (Syn.shift k'))
+      (Syn.shift s') (Syn.shift p') (Syn.shift z') retained
+  · refine paid_time_column detector plainBody mobiusBody o D' T' one p' zero z' Y' v' A' ?_
+      (principal_scores_at_width detector q' k' W' p' z' pᵣ' a' y' hq hW hk)
+    ipra_enter [_hi] with [principal] using [v', T', subst_catalogueDataAtTime,
+      TwistThetaPrimitiveCatalogueEntries.subst_chartAtTime, subst_count]
+    exact principal_entry_at_time (var 0) (Syn.shift o) (Syn.shift q') (pw (Syn.shift q'*Syn.shift W') (Syn.shift k'))
+      (Syn.shift s') (Syn.shift p') (Syn.shift z') principal
+
+#print axioms catalogue_paid_at_width
 #print axioms catalogue_paid
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaPrimitiveCatalogueFunding
