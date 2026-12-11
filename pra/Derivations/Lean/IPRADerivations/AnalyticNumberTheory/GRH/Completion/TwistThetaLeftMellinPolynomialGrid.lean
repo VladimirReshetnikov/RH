@@ -79,7 +79,7 @@ def polynomialBody (f : PTm 2) : PTm 2 :=
 
 ipra_subst polynomialData [subst_refinementData]
 
-private theorem polynomial_row_at (f : PTm 2) (i N prime K T R j p x z M L r : PTm n) :
+theorem polynomial_row_at (f : PTm 2) (i N prime K T R j p x z M L r : PTm n) :
     Γ ⊢[PRAAx] inst2 (polynomialBody f) i (polynomialData N prime K T R j p x z M L r) ≐
       polynomialRow f i N prime K T R j p x z M L r := by
   let packet := polynomialData N prime K T R j p x z M L r
