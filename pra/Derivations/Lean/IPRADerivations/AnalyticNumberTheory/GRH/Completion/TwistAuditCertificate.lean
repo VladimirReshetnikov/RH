@@ -1,6 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistAuditTransfer
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistChoiceSelection
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRationalLowerOrder
 import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.SpecializeTactic
 import IPRADerivations.Core.InductTactics
 import IPRADerivations.Foundations.BoundedSyntax
 import IPRADerivations.Foundations.BoundedReflection
@@ -25,10 +27,11 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open GaussianRationalHorner (evaluate)
 open GaussianRationalMetric (qnormSq squaredTolerance)
-open GeneratedExponentTables (count)
+open GeneratedExponentTables (count subst_count)
 open PrimeRemainderTwistOrdinal (table)
 open FarRightSums (ownTable)
-open TwistAuditTransfer (passRows subst_passRows)
+open TwistAuditTransfer (pass_at passRow passRows subst_passRow subst_passRows)
+open GaussianRationalLowerOrder (lower_mono)
 open TwistChoiceSelection (candidateBit candidateCount markedCount chosen subst_candidateBit
   first_passing_of_count_gap)
 open scoped Fm
@@ -58,6 +61,26 @@ private theorem net_formula (q d J ks points B : PTm n) :
     formula (netSyntax q d J ks points B) = passNet q d J ks points B := by
   simp [netSyntax, pointSyntax, formula, BFm.le, passNet, passRows, TwistAuditTransfer.passRow,
     GaussianRationalLowerBounds.lower, RationalArgmin.rationalLE, Syn.shift, le]
+
+private theorem pass_rows_margin_mono (q d J ks w B C : PTm n)
+    (hB : Γ ⊢[PRAAx] le one B) (hBC : Γ ⊢[PRAAx] le B C)
+    (rows : Γ ⊢[PRAAx] passRows q d J ks w B) : Γ ⊢[PRAAx] passRows q d J ks w C := by
+  unfold passRows
+  ipra_enter [ho] with [hB, hBC, rows] using [subst_passRows]
+  have old := pass_at (Syn.shift q) (Syn.shift d) (Syn.shift J) (Syn.shift ks)
+    (Syn.shift w) (Syn.shift B) (var 0) rows ho
+  unfold passRow at old ⊢
+  exact lower_mono _ _ _ _ _ hB (le_trans hB hBC) (mul_le_mul_left (num 4) hBC) old
+
+/-- An accepted fixed table net stays accepted at a larger margin denominator. -/
+theorem pass_net_margin_mono (q d J ks points B C : PTm n)
+    (hB : Γ ⊢[PRAAx] le one B) (hBC : Γ ⊢[PRAAx] le B C)
+    (rows : Γ ⊢[PRAAx] passNet q d J ks points B) : Γ ⊢[PRAAx] passNet q d J ks points C := by
+  unfold passNet
+  ipra_enter [hi] with [hB, hBC, rows] using [subst_passNet]
+  ipra_specialize rows at (var 0) as point with [hi] using [passNet, subst_length, subst_entry, subst_passRows]
+  exact pass_rows_margin_mono (Syn.shift q) (Syn.shift d) (Syn.shift J) (Syn.shift ks)
+    (entry (Syn.shift points) (var 0)) (Syn.shift B) (Syn.shift C) hB hBC point
 
 /-- The executable test for the entire net. -/
 def passBit (q d J ks points B : PTm n) : PTm n := bit (netSyntax q d J ks points B) var
@@ -134,6 +157,7 @@ theorem first_passing_net (detector : PTm 2) (J ks points B : PTm 1) (D x : PTm 
   exact .andI accepted.andE₁ (.andI accepted.andE₂.andE₁
     ((failure_test_accepts J ks points B (chosen test D x) x).iffMp accepted.andE₂.andE₂))
 
+#print axioms pass_net_margin_mono
 #print axioms pass_bit
 #print axioms pass_rows_at
 #print axioms failure_test_accepts
