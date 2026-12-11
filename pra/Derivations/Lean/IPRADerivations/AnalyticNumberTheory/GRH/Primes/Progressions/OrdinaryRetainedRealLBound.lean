@@ -89,7 +89,7 @@ private theorem real_vertex_near (J B X : PTm n) (hB : Γ ⊢[PRAAx] le one B)
   exact bound_congr read.eqSymm (.eqRefl _) (.eqRefl _)
     (bounded_radius_mono_den hX hXB (radius_bounded one B hB))
 
-private theorem real_raw_source (q o B : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+theorem real_raw_source (q o B : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (ho : Γ ⊢[PRAAx] lt o (count q)) (hB : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] RawCharacterStridedName.source q o (succ B) B zero zero B one (num 16) := by
   have coeff := vertex_ordinate_bound B zero zero hB (zero_le _)
