@@ -30,6 +30,8 @@ def originPolynomialSlice (f : PTm 2) (start count N prime V j p x z M L r : PTm
   polynomialFold (offB (polynomialBody f)) (cutoff M L r) count
     (pairT start (polynomialData N prime one V one j p x z M L r))
 
+ipra_subst originPolynomialSlice [GaussianAffineExponentialFold.subst_polynomialFold, subst_cutoff, subst_polynomialData]
+
 private theorem offset_value_at (f : PTm 2) (D start x z i : PTm n) :
     Γ ⊢[PRAAx] inst2 (valueBody (offB f)) i (valueData D (pairT start x) z) ≐
       inst2 (offB (valueBody f)) i (pairT start (valueData D x z)) := by
@@ -48,6 +50,39 @@ private theorem slice_evaluation (f : PTm 2) (D start count x z : PTm n) :
   apply GaussianRationalFiniteSum.sum_congr_bounded
   ipra_enter [_hi] using [subst_valueData]
   exact offset_value_at f (Syn.shift D) (Syn.shift start) (Syn.shift x) (Syn.shift z) (var 0)
+
+/-- Split an already selected consecutive polynomial slice at a second time
+address while preserving all observation clocks and polynomial coefficients. -/
+theorem origin_polynomial_slice_split (f : PTm 2) (start count tail N prime V j p x z M L r point : PTm n) :
+    Γ ⊢[PRAAx] evaluate (originPolynomialSlice f start (count+tail) N prime V j p x z M L r) point ≐
+      qadd (evaluate (originPolynomialSlice f start count N prime V j p x z M L r) point)
+        (evaluate (originPolynomialSlice f (start+count) tail N prime V j p x z M L r) point) := by
+  let table := polynomialBody f
+  let data := polynomialData N prime one V one j p x z M L r
+  let k := cutoff M L r
+  let t := valueBody table
+  let y := valueData k data point
+  have whole := slice_evaluation (Γ := Γ) table k start (count+tail) data point
+  have cut := GaussianRationalMatrixFiniteSums.sum_split (Γ := Γ) (offB t) count tail (pairT start y)
+  have head := slice_evaluation (Γ := Γ) table k start count data point
+  have last := slice_evaluation (Γ := Γ) table k (start+count) tail data point
+  have tailRead : Γ ⊢[PRAAx] sum (offB (offB t)) tail (pairT count (pairT start y)) ≐
+      sum (offB t) tail (pairT (start+count) y) := by
+    apply GaussianRationalFiniteSum.sum_congr_bounded
+    ipra_enter [_hi] using [y,k,data,subst_polynomialData,subst_cutoff,subst_valueData]
+    let S := Syn.shift start
+    let C := Syn.shift count
+    let sh (u : PTm n) := Syn.shift u
+    let d := polynomialData (sh N) (sh prime) one (sh V) one (sh j) (sh p) (sh x) (sh z) (sh M) (sh L) (sh r)
+    let v := valueData (cutoff (sh M) (sh L) (sh r)) d (sh point)
+    have index : (lt (var 0) (Syn.shift tail) :: Γ.map Fm.shift) ⊢[PRAAx] S+(C+var 0) ≐ (S+C)+var 0 := by ipra_ring
+    have same : (lt (var 0) (Syn.shift tail) :: Γ.map Fm.shift) ⊢[PRAAx]
+        inst2 t (S+(C+var 0)) v ≐ inst2 t ((S+C)+var 0) v := by
+      ipra_congr (inst2 t (var 0) (var 1) : PTm 2) with [index, .eqRefl v]
+    simpa only [S,C,v,d,sh,Syn.shift] using
+      (inst2_offB_pair (offB t) (var 0) C (pairT S v)).eqTrans ((inst2_offB_pair t (C+var 0) S v).eqTrans
+        (same.eqTrans (inst2_offB_pair t (var 0) (S+C) v).eqSymm))
+  exact whole.eqTrans (cut.eqTrans (qadd_congr head.eqSymm (tailRead.eqTrans last.eqSymm)))
 
 theorem origin_polynomial_split (f : PTm 2) (start count N prime V j p x z M L r point : PTm n) :
     Γ ⊢[PRAAx] evaluate (originPolynomial f (start+count) N prime V j p x z M L r) point ≐
@@ -99,17 +134,15 @@ theorem compact_row_matches_origin (f : PTm 2) (i N prime K T R j p x z M L r : 
   exact (origin_polynomial_row_at f (start+i) N prime V j p x z M L r).eqTrans
     (read.eqTrans (polynomial_row_at f i N prime K T R j p x z M L r).eqSymm)
 
-/-- On the shared time mesh the compact polynomial already bounded by
-the detector is exactly the corresponding slice of the full origin
-polynomial, with a common Taylor degree and log observation. -/
-theorem compact_slice_evaluation (f : PTm 2) (N prime K T R j p x z M L r point : PTm n)
+/-- On the shared mesh any initial segment of compact detector rows is the
+same consecutive segment of the stored origin polynomial. -/
+theorem compact_prefix_slice_evaluation (f : PTm 2) (count N prime K T R j p x z M L r point : PTm n)
     (hK : Γ ⊢[PRAAx] le one K) (hR : Γ ⊢[PRAAx] le one R) :
     let V := (T*K)*R
     let start := pred (K*R)
-    let count := R*panelCount K T
     Γ ⊢[PRAAx] evaluate (originPolynomialSlice f start count N prime V j p x z M L r) point ≐
-      evaluate (gridPolynomial f N prime K T R j p x z M L r) point := by
-  intro V start count
+      evaluate (polynomialFold (polynomialBody f) (cutoff M L r) count (polynomialData N prime K T R j p x z M L r)) point := by
+  intro V start
   let table := polynomialBody f
   let d := polynomialData N prime one V one j p x z M L r
   let e := polynomialData N prime K T R j p x z M L r
@@ -119,10 +152,10 @@ theorem compact_slice_evaluation (f : PTm 2) (N prime K T R j p x z M L r point 
   change Γ ⊢[PRAAx] sum (valueBody (offB table)) count (valueData k (pairT start d) point) ≐
     sum (valueBody table) count (valueData k e point)
   apply GaussianRationalFiniteSum.sum_congr_bounded
-  ipra_enter [_hi] with [hK, hR] using [V, start, count, d, e, k, subst_panelCount, subst_polynomialData,
+  ipra_enter [_hi] with [hK, hR] using [V, start, d, e, k, subst_polynomialData,
     subst_cutoff, subst_valueData]
   let sh (a : PTm n) := Syn.shift a
-  let Δ := lt (var 0) (sh R*panelCount (sh K) (sh T)) :: Γ.map Fm.shift
+  let Δ := lt (var 0) (sh count) :: Γ.map Fm.shift
   let V' := (sh T*sh K)*sh R
   let start' := pred (sh K*sh R)
   let d' := polynomialData (sh N) (sh prime) one V' one (sh j) (sh p) (sh x) (sh z) (sh M) (sh L) (sh r)
@@ -138,6 +171,20 @@ theorem compact_slice_evaluation (f : PTm 2) (N prime K T R j p x z M L r point 
     ipra_congr (rowValue (var 0) (var 1) (var 2) : PTm 3) with [.eqRefl D, row, .eqRefl (sh point)]
   exact left.eqTrans (same.eqTrans (value_at table D e' (sh point) (var 0)).eqSymm)
 
+/-- On the shared time mesh the compact polynomial already bounded by
+the detector is exactly the corresponding slice of the full origin
+polynomial, with a common Taylor degree and log observation. -/
+theorem compact_slice_evaluation (f : PTm 2) (N prime K T R j p x z M L r point : PTm n)
+    (hK : Γ ⊢[PRAAx] le one K) (hR : Γ ⊢[PRAAx] le one R) :
+    let V := (T*K)*R
+    let start := pred (K*R)
+    let count := R*panelCount K T
+    Γ ⊢[PRAAx] evaluate (originPolynomialSlice f start count N prime V j p x z M L r) point ≐
+      evaluate (gridPolynomial f N prime K T R j p x z M L r) point :=
+  compact_prefix_slice_evaluation f (R*panelCount K T) N prime K T R j p x z M L r point hK hR
+
+#print axioms origin_polynomial_slice_split
+#print axioms compact_prefix_slice_evaluation
 #print axioms origin_polynomial_decomposition
 #print axioms compact_slice_evaluation
 

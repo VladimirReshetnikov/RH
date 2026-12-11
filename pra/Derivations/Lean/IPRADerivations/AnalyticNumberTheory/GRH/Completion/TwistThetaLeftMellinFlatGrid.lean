@@ -90,23 +90,30 @@ private theorem flat_block_at (f : PTm 2) (N prime K T panel R j p x z H w B : P
   exact (block_body_at (flatBody f) R panel d).eqTrans
     (inner.eqTrans (sum_multiply (panelBody f) step R q))
 
-/-- The flat left-endpoint sequence has exactly the same complex sum as
-the panel-indexed detector quadrature. -/
-theorem flat_integral_readback (f : PTm 2) (N prime K T R j p x z H w B : PTm n) :
-    Γ ⊢[PRAAx] flatIntegral f N prime K T R j p x z H w B ≐ gridIntegral f N prime K T R j p x z H w B := by
+/-- Flatten any initial segment of the complex detector panels at their
+actual left endpoints, keeping the same finite scalar mesh. -/
+theorem flat_prefix_readback (f : PTm 2) (P N prime K T R j p x z H w B : PTm n) :
+    Γ ⊢[PRAAx] sum (flatBody f) (R*P) (flatData N prime K T R j p x z H w B) ≐
+      sum (gridBody f) P (gridData N prime K T R j p x z H w B) := by
   let d := flatData N prime K T R j p x z H w B
-  let P := panelCount K T
   let t := gridData N prime K T R j p x z H w B
   refine (sum_blocks (flatBody f) R P d).eqTrans ?_
   change Γ ⊢[PRAAx] sum (blockBody (flatBody f)) P (pairT R d) ≐ sum (gridBody f) P t
   apply GaussianRationalFiniteSum.sum_congr_bounded
-  ipra_enter [_hi] using [d, P, t, subst_panelCount, subst_flatData, subst_gridData]
+  ipra_enter [_hi] using [d, t, subst_flatData, subst_gridData]
   let sh (a : PTm n) := Syn.shift a
   exact (flat_block_at f (sh N) (sh prime) (sh K) (sh T) (var 0) (sh R) (sh j) (sh p)
     (sh x) (sh z) (sh H) (sh w) (sh B)).eqTrans
     (grid_panel_at f (var 0) (sh N) (sh prime) (sh K) (sh T) (sh R) (sh j) (sh p) (sh x) (sh z)
       (sh H) (sh w) (sh B)).eqSymm
 
+/-- The flat left-endpoint sequence has exactly the same complex sum as
+the panel-indexed detector quadrature. -/
+theorem flat_integral_readback (f : PTm 2) (N prime K T R j p x z H w B : PTm n) :
+    Γ ⊢[PRAAx] flatIntegral f N prime K T R j p x z H w B ≐ gridIntegral f N prime K T R j p x z H w B :=
+  flat_prefix_readback f (panelCount K T) N prime K T R j p x z H w B
+
+#print axioms flat_prefix_readback
 #print axioms flat_integral_readback
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaLeftMellinFlatGrid

@@ -26,7 +26,7 @@ open GaussianRationalMetric (bounded distanceBounded)
 open TwistThetaAmplitudes (unitAmplitudes subst_unitAmplitudes)
 open TwistThetaDetectorGrid (panelCount subst_panelCount)
 open TwistThetaLeftMellinFineCells (thetaRadius powerPrecision subst_thetaRadius subst_powerPrecision)
-open TwistThetaLeftMellinFlatGrid (flatBody flatData subst_flatData flatIntegral flat_cell_at flat_integral_readback)
+open TwistThetaLeftMellinFlatGrid (flatBody flatData subst_flatData flatIntegral flat_cell_at flat_prefix_readback)
 open TwistThetaLeftMellinGrid (gridIntegral)
 open TwistThetaLeftMellinPolynomial (fine_cell_polynomial_distance)
 open TwistThetaMellinAffinePower (affineRow centered subst_centered)
@@ -142,18 +142,21 @@ private theorem flat_theta_radius (f : PTm 2) (i N prime K T R j p x z : PTm n)
   exact bounded_radius_mono _ _ _ _ _ (by ipra_pos with [ha]) (le_refl one) scale
     (theta_bound f N (succ prime) a b j p x z hN ha hb hj coef)
 
-/-- The fixed polynomial on the centered query differs from the actual
-finite complex detector integral by at most 80 times the theta radius
-divided by the Taylor precision unit. -/
-theorem grid_polynomial_distance (f : PTm 2) (N prime K T R j p x z H w B M L r : PTm n)
+/-- The same Taylor rows approximate any initial segment of the actual
+complex detector panels at the global compact clock and log cap. -/
+theorem grid_prefix_polynomial_distance (f : PTm 2) (P N prime K T R j p x z H w B M L r : PTm n)
+    (included : Γ ⊢[PRAAx] le P (panelCount K T))
     (hN : Γ ⊢[PRAAx] le one N) (hK : Γ ⊢[PRAAx] le one K) (hT : Γ ⊢[PRAAx] le one T)
     (hR : Γ ⊢[PRAAx] le one R) (hj : Γ ⊢[PRAAx] le j one) (coef : Γ ⊢[PRAAx] unitAmplitudes f N x)
     (hB : Γ ⊢[PRAAx] le one B) (hM : Γ ⊢[PRAAx] bounded (coefficient w B) M one)
     (hL : Γ ⊢[PRAAx] le (logCap K T R) L) (late : Γ ⊢[PRAAx] le r (powerPrecision T H)) :
-    Γ ⊢[PRAAx] distanceBounded (gridIntegral f N prime K T R j p x z H w B)
-      (evaluate (gridPolynomial f N prime K T R j p x z M L r) (centered w B)) (num 80*thetaRadius T) (unit r) := by
+    Γ ⊢[PRAAx] distanceBounded
+      (GaussianRationalFiniteSum.sum (TwistThetaLeftMellinGrid.gridBody f) P
+        (TwistThetaLeftMellinGrid.gridData N prime K T R j p x z H w B))
+      (evaluate (polynomialFold (polynomialBody f) (cutoff M L r) (R*P) (polynomialData N prime K T R j p x z M L r))
+        (centered w B)) (num 80*thetaRadius T) (unit r) := by
   let C := thetaRadius T
-  let P := R*panelCount K T
+  let count := R*P
   let V := (T*K)*R
   let s := flatData N prime K T R j p x z H w B
   let d := polynomialData N prime K T R j p x z M L r
@@ -163,23 +166,24 @@ theorem grid_polynomial_distance (f : PTm 2) (N prime K T R j p x z H w B M L r 
   have hV : Γ ⊢[PRAAx] le one V := by ipra_pos with [hT, hK, hR] using [V]
   have hu := unit_positive (Γ := Γ) r
   have den := positive_product _ _ hV hu
-  have all : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift P) ⟶ distanceBounded
+  have all : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift count) ⟶ distanceBounded
       (inst2 (flatBody f) (var 0) (Syn.shift s))
       (inst2 (valueBody t) (var 0) (Syn.shift (valueData k d q)))
       (Syn.shift (num 5*C)) (Syn.shift (V*unit r))) := by
-    ipra_enter [hi] with [hN, hK, hT, hR, hj, coef, hB, hM, hL, late, hV]
-      using [P, C, V, s, d, k, q, subst_panelCount, subst_thetaRadius, subst_flatData, subst_polynomialData,
+    ipra_enter [hi] with [hN, hK, hT, hR, hj, coef, hB, hM, hL, late, hV, included]
+      using [count, C, V, s, d, k, q, subst_panelCount, subst_thetaRadius, subst_flatData, subst_polynomialData,
         subst_cutoff, subst_centered, subst_unitAmplitudes, subst_logCap, subst_powerPrecision,
         GaussianAffineExponentialFold.subst_valueData, GaussianEulerIntegrandName.subst_coefficient]
     let sh (a : PTm n) := Syn.shift a
-    let Δ := lt (var 0) (sh R*panelCount (sh K) (sh T)) :: Γ.map Fm.shift
+    let Δ := lt (var 0) (sh R*sh P) :: Γ.map Fm.shift
     let a := sh K*sh R+var 0
     let m := cutoff (sh M) (sh L) (sh r)
     let data' := polynomialData (sh N) (sh prime) (sh K) (sh T) (sh R) (sh j) (sh p) (sh x) (sh z) (sh M) (sh L) (sh r)
     let q' := centered (sh w) (sh B)
     have ha : Δ ⊢[PRAAx] le one a :=
       le_trans (positive_product (sh K) (sh R) hK hR) (le_add_right (sh K*sh R) (var 0))
-    have logs := le_trans (log_at_le_cap (var 0) (sh K) (sh T) (sh R) hi) hL
+    have full := le_trans hi (mul_le_mul_left (sh R) included)
+    have logs := le_trans (log_at_le_cap (var 0) (sh K) (sh T) (sh R) full) hL
     have near := fine_cell_polynomial_distance f (var 0) (sh N) (sh prime) (sh K) (sh T*sh K) (sh R)
       (sh j) (sh p) (sh x) (sh z) (sh H) (sh T) (sh w) (sh B) (sh M) (sh L) (sh r)
       (thetaRadius (sh T)) hB ha hV hM logs late
@@ -190,16 +194,30 @@ theorem grid_polynomial_distance (f : PTm 2) (N prime K T R j p x z H w B M L r 
               (sh j) (sh p) (sh x) (sh z) (sh M) (sh L) (sh r), .eqRefl q'])
     exact distance_congr (flat_cell_at f (var 0) (sh N) (sh prime) (sh K) (sh T) (sh R)
       (sh j) (sh p) (sh x) (sh z) (sh H) (sh w) (sh B)).eqSymm right.eqSymm (.eqRefl _) (.eqRefl _) near
-  have whole := QSumTactics.qsum_distance_bounded (flatBody f) (valueBody t) P s (valueData k d q) (num 5*C) (V*unit r) den all
-  have panels : Γ ⊢[PRAAx] le P (num 16*V) :=
-    le_congr (.eqRefl _) (by dsimp only [V]; ipra_ring)
-      (mul_le_mul_left R (mul_le_mul_right K (Common.monus_le_self _ _)))
-  have pay : Γ ⊢[PRAAx] le ((P*(num 5*C))*unit r) ((num 80*C)*(V*unit r)) :=
+  have whole := QSumTactics.qsum_distance_bounded (flatBody f) (valueBody t) count s (valueData k d q) (num 5*C) (V*unit r) den all
+  have panels : Γ ⊢[PRAAx] le count (num 16*V) :=
+    le_trans (mul_le_mul_left R included) (le_congr (.eqRefl _) (by dsimp only [V]; ipra_ring)
+      (mul_le_mul_left R (mul_le_mul_right K (Common.monus_le_self _ _))))
+  have pay : Γ ⊢[PRAAx] le ((count*(num 5*C))*unit r) ((num 80*C)*(V*unit r)) :=
     le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right (num 5*C*unit r) panels)
-  exact distance_congr (flat_integral_readback f N prime K T R j p x z H w B)
-    (polynomial_fold_evaluation t k P d q).eqSymm (.eqRefl _) (.eqRefl _)
+  exact distance_congr (flat_prefix_readback f P N prime K T R j p x z H w B)
+    (polynomial_fold_evaluation t k count d q).eqSymm (.eqRefl _) (.eqRefl _)
     (distance_radius_mono _ _ _ _ _ _ den hu pay whole)
 
+/-- The fixed polynomial on the centered query differs from the actual
+finite complex detector integral by at most 80 times the theta radius
+divided by the Taylor precision unit. -/
+theorem grid_polynomial_distance (f : PTm 2) (N prime K T R j p x z H w B M L r : PTm n)
+    (hN : Γ ⊢[PRAAx] le one N) (hK : Γ ⊢[PRAAx] le one K) (hT : Γ ⊢[PRAAx] le one T)
+    (hR : Γ ⊢[PRAAx] le one R) (hj : Γ ⊢[PRAAx] le j one) (coef : Γ ⊢[PRAAx] unitAmplitudes f N x)
+    (hB : Γ ⊢[PRAAx] le one B) (hM : Γ ⊢[PRAAx] bounded (coefficient w B) M one)
+    (hL : Γ ⊢[PRAAx] le (logCap K T R) L) (late : Γ ⊢[PRAAx] le r (powerPrecision T H)) :
+    Γ ⊢[PRAAx] distanceBounded (gridIntegral f N prime K T R j p x z H w B)
+      (evaluate (gridPolynomial f N prime K T R j p x z M L r) (centered w B)) (num 80*thetaRadius T) (unit r) :=
+  grid_prefix_polynomial_distance f (panelCount K T) N prime K T R j p x z H w B M L r (le_refl _)
+    hN hK hT hR hj coef hB hM hL late
+
+#print axioms grid_prefix_polynomial_distance
 #print axioms grid_polynomial_distance
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaLeftMellinPolynomialGrid

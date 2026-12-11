@@ -73,13 +73,10 @@ private theorem panel_nonnegative (f : PTm 2) (N prime U V R j p x z H : PTm n)
     b a H' ha hH).andE₁
   exact rationalLE_congr (.eqRefl _) (fine_value_at f i N' prime' U' V' R' j' p' x' z' H').eqSymm lower
 
-private theorem prefix_score_le (f : PTm 2) (N prime K T R j p x z H : PTm n)
+private theorem nonnegative_grid_rows (f : PTm 2) (N prime K T R j p x z H : PTm n)
     (hK : Γ ⊢[PRAAx] le one K) (hT : Γ ⊢[PRAAx] le one T)
     (hR : Γ ⊢[PRAAx] le one R) (hH : Γ ⊢[PRAAx] le one H) :
-    Γ ⊢[PRAAx] rationalLE
-      (RationalFiniteSum.sum (refinedGridBody f) (lowCount K T) (refinementData N prime K T R j p x z H))
-      (refinedGrid f N prime K T R j p x z H) := by
-  apply prefix_le _ _ _ _ (low_count_endpoint K T hT).andE₂
+    Γ ⊢[PRAAx] nonnegativeRows (refinedGridBody f) (panelCount K T) (refinementData N prime K T R j p x z H) := by
   unfold nonnegativeRows
   ipra_enter [_hi] with [hK,hT,hR,hH] using [subst_panelCount, subst_refinementData]
   ipra_scope i sh Δ shifting [N,prime,K,T,R,j,p,x,z,H]
@@ -87,6 +84,22 @@ private theorem prefix_score_le (f : PTm 2) (N prime K T R j p x z H : PTm n)
   have hV := positive_product _ _ hT hK
   exact rationalLE_congr (.eqRefl _) (refined_grid_term f i N' prime' K' T' R' j' p' x' z' H').eqSymm
     (panel_nonnegative f N' prime' (K'+i) (T'*K') R' j' p' x' z' H' hU hV hR hH)
+
+/-- The detector's original refined score consists of nonnegative panels. -/
+theorem refined_grid_nonnegative (f : PTm 2) (N prime K T R j p x z H : PTm n)
+    (hK : Γ ⊢[PRAAx] le one K) (hT : Γ ⊢[PRAAx] le one T)
+    (hR : Γ ⊢[PRAAx] le one R) (hH : Γ ⊢[PRAAx] le one H) :
+    Γ ⊢[PRAAx] nonnegative (refinedGrid f N prime K T R j p x z H) :=
+  sum_nonnegative _ _ _ (nonnegative_grid_rows f N prime K T R j p x z H hK hT hR hH)
+
+private theorem prefix_score_le (f : PTm 2) (N prime K T R j p x z H : PTm n)
+    (hK : Γ ⊢[PRAAx] le one K) (hT : Γ ⊢[PRAAx] le one T)
+    (hR : Γ ⊢[PRAAx] le one R) (hH : Γ ⊢[PRAAx] le one H) :
+    Γ ⊢[PRAAx] rationalLE
+      (RationalFiniteSum.sum (refinedGridBody f) (lowCount K T) (refinementData N prime K T R j p x z H))
+      (refinedGrid f N prime K T R j p x z H) :=
+  prefix_le _ _ _ _ (low_count_endpoint K T hT).andE₂
+    (nonnegative_grid_rows f N prime K T R j p x z H hK hT hR hH)
 
 /-- The literal low-time sum has the same initial prefix of the original
 scalar grid as its majorant, with the exact sum of the panel allowances. -/
