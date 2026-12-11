@@ -21,7 +21,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory
 open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (sq sqB inst2_sq rem_par)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (lpf)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_le' eq_of_dvd' pos_of_eq_mul)
+open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_le' dvd_mul' dvd_trans' eq_of_dvd' pos_of_eq_mul)
 open LeanProofs.IPRA.Signum (sg)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -57,6 +57,33 @@ theorem valuation_one (m p : PTm n) (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
     Foundations.TwoClassObstruction.zero_of_sg (bit.eqSymm.eqTrans termZero)
   have atLeast := Common.one_le_of_pos (Valuation.val_eq_succ_pred_of_dvd hp2 hm divides)
   exact le_antisymm atMost atLeast
+
+/-- Any factorization of a positive squarefree denominator has coprime factors. -/
+theorem coprime_of_product (m A B : PTm n) (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
+    (hA : Γ ⊢[PRAAx] A ≐ succ (pred A)) (hB : Γ ⊢[PRAAx] B ≐ succ (pred B))
+    (factor : Γ ⊢[PRAAx] m ≐ A*B) (free : Γ ⊢[PRAAx] squarefree m) :
+    Γ ⊢[PRAAx] gcd A B ≐ one := by
+  let g := gcd A B
+  have posG := Foundations.ChineseRemainder.gcd_pos (B := B) hA
+  refine .orE (lt_or_eq_of_le (Common.one_le_of_pos posG)) ?_ Prf.hyp0.eqSymm
+  ipra_branch large with [hm, hA, hB, factor, free, posG]
+  let Δ := lt one g :: Γ
+  let p := lpf g
+  have hp := FactorVector.lpf_prime' large
+  have hpg := FactorVector.lpf_dvd' large
+  have hp2 := hp.andE₁
+  have posP : Δ ⊢[PRAAx] p ≐ succ (pred p) := by ipra_pos [hp2]
+  have factors := gcd_dvd_at posG
+  have dvdA := dvd_trans' posP posG hpg factors.andE₁
+  have dvdB := dvd_trans' posP posG hpg factors.andE₂
+  have dvdM := dvd_congr factor.eqSymm (dvd_mul' posP B dvdA)
+  have valA := Common.one_le_of_pos (Valuation.val_eq_succ_pred_of_dvd hp2 hA dvdA)
+  have valB := Common.one_le_of_pos (Valuation.val_eq_succ_pred_of_dvd hp2 hB dvdB)
+  have value := (Mobius.congrVal (.eqRefl p) factor).eqTrans (ValuationMul.val_mul hp hA hB)
+  have oneValue := valuation_one m p hm hp dvdM free
+  have impossible : Δ ⊢[PRAAx] le two one := by
+    ipra_le! with [value, oneValue, valA, valB]
+  exact .botE _ (lt_irrefl one _ impossible)
 
 /-- The least prime and its cofactor satisfy the coprime CRT hypotheses. -/
 theorem peel (m : PTm n) (hm2 : Γ ⊢[PRAAx] le two m) (odd : Γ ⊢[PRAAx] par m ≐ one)
@@ -120,6 +147,7 @@ theorem correlation_peel (m a b : PTm n) (hm2 : Γ ⊢[PRAAx] le two m)
   ipra_lc natEq pe - natEq ne + natEq timesP - natEq timesN
 
 #print axioms valuation_one
+#print axioms coprime_of_product
 #print axioms peel
 #print axioms correlation_peel
 
