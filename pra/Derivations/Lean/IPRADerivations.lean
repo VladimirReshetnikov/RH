@@ -703,6 +703,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.LegendreCor
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiCrtCorrelation
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RealCharClosure
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CrtTwist
+import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.DyadicCharacterIntervals
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CrtProductSum
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.GroupAlgebra
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.GroupAlgebraAssoc
@@ -2934,6 +2935,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.VerticalCapAnchor
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistAuditTransfer
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistAuditApart
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistChoiceCount
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistMomentRectangle
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistMomentLogBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistOddPartSquare
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistSquarePairFactors
