@@ -703,6 +703,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.LegendreCor
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiCrtCorrelation
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiCharacter
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiCorrelationComposition
+import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiGramColumn
+import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiPrimeEnergy
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiSquarefreePeel
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiMeanZero
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RealCharClosure
