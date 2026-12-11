@@ -1,0 +1,127 @@
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Analysis.Euler.Integration.Decay.Increments.GaussianEulerDecayGlobalIncrement
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaSignedPeriodizedRows
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaWrappedFiniteFourierPhase
+
+/-! The literal Fourier coefficients of the finite periodization agree
+quantitatively with a paired quadrature of the frozen rational Gaussian. -/
+
+set_option autoImplicit false
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaFrozenSpatialQuadrature
+
+open_ipra
+open LeanProofs.IPRA.Analysis
+open CharacterRootConjugateComplement (conjugateBudget)
+open CharacterRootPhaseCutoffs (phasePrecisionFloor)
+open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianEulerDecayGlobalIncrement (observation_bound)
+open GaussianFourierMomentCommonGrid (weight subst_weight)
+open GaussianFourierPhaseIncrement (phase)
+open GaussianRadiusExponentialLipschitzRate (factor subst_factor)
+open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
+open GaussianRationalFiniteSum (sum)
+open GaussianRationalFlatMatrixSum (flatBody)
+open GaussianRationalHorner (positive_product qadd qmul)
+open GaussianRationalMetric (distanceBounded)
+open GaussianRationalRiemannRefinement (weight_bound)
+open GaussianRationalRiemannRefinement renaming weight → meshWeight
+open GaussianRationalRoundedPower (distance_mul_left distance_mul_left_one)
+open QSumTactics (qsum_distance_add_same qsum_distance_bounded)
+open TwistThetaGaussianSchedule (piNumerator piDenominator)
+open TwistThetaPeriodizedFourierFold (matrix matrixData subst_matrixData spatialCoefficient)
+open TwistThetaPiFrozenArgument (scaleRadius subst_scaleRadius)
+open TwistThetaSignedPeriodizedRows (reflectedIndex subst_reflectedIndex signed_row)
+open TwistThetaWrappedFiniteFourierPhase (forwardBudget wrapped_forward_at wrapped_backward_at)
+
+variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+def radius (j K x : PTm n) : PTm n := scaleRadius (two*(j*K)) x
+ipra_subst radius [subst_scaleRadius]
+
+def cell (s h c d P j K x t : PTm n) : PTm n :=
+  let R := radius j K x
+  let u := reflectedIndex P t
+  let B := P*piDenominator h
+  qadd (qmul (weight s t P c d) (phase false s R ((two*(j*t))*piNumerator h) B))
+    (qmul (weight s u P c d) (phase true s R ((two*(j*u))*piNumerator h) B))
+ipra_subst cell [subst_reflectedIndex, subst_weight, phase, two, one, TwistThetaGaussianSchedule.piNumerator,
+  TwistThetaGaussianSchedule.piDenominator, GaussianArctangentDivisionAngles.quarterDenominator,
+  GaussianGammaHalfPiName.meshAt, GaussianGammaHalfPiName.meshIndex, GaussianGammaHalfPiName.orderAt,
+  GaussianGammaHalfPiName.orderIndex, GaussianGammaHalfPiName.clearing, WallisFinite.Dm, BaselQuadrature.Q]
+
+private def cellTerm : PTm 9 :=
+  cell (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) (var 8) (var 0)
+
+def body : PTm 2 := Syn.subst (Matrix.vecCons (var 0) (pairVectorField 7 (var 1))) cellTerm
+
+def data (s h c d P j K x : PTm n) : PTm n := pairVector 7 ![s,h,c,d,P,j,K,x]
+ipra_subst data [pairVector, subst_pairT]
+
+theorem cell_at (s h c d P j K x t : PTm n) : Γ ⊢[PRAAx]
+    inst2 body t (data s h c d P j K x) ≐ cell s h c d P j K x t := by
+  simpa [inst2, body, data, cellTerm, subst_cell] using subst_pairVector_eq (Γ := Γ) cellTerm t ![s,h,c,d,P,j,K,x]
+
+def cellBudget : PTm n := two*forwardBudget+two*(conjugateBudget+forwardBudget)
+
+def phasePayment (s h j K x : PTm n) : Fm PTm n :=
+  le ((factor (radius j K x)*(two*(j*K)))*unit s) (unit h)
+ipra_subst phasePayment [subst_radius, subst_factor]
+
+private theorem reflected_bound (P K t : PTm n) (hP : Γ ⊢[PRAAx] le one P)
+    (ht : Γ ⊢[PRAAx] lt t (P*K)) : Γ ⊢[PRAAx] le (reflectedIndex P t) (P*K) := by
+  have step : Γ ⊢[PRAAx] lt (quo t P) K := Division.quo_lt_of_lt_mul (Common.pos_of_one_le hP) ht
+  exact le_trans (GaussianMonicResidualRadius.monus_le_left _ _)
+    (le_congr (mul_comm P (succ (quo t P))) (.eqRefl _) (mul_le_mul_left P step))
+
+theorem frozen_spatial_cell (p s q h c d P j K x y t : PTm n) (hP : Γ ⊢[PRAAx] le one P)
+    (hd : Γ ⊢[PRAAx] le one d) (hq : Γ ⊢[PRAAx] le s q) (ht : Γ ⊢[PRAAx] lt t (P*K))
+    (hp : Γ ⊢[PRAAx] le (phasePrecisionFloor s) p) (funded : Γ ⊢[PRAAx] phasePayment s h j K x) :
+    Γ ⊢[PRAAx] distanceBounded (inst2 (flatBody matrix) t (pairT P (matrixData p q c d P j)))
+      (cell q h c d P j K x t) cellBudget (unit s) := by
+  let u := reflectedIndex P t
+  let T := j*K
+  have hU := unit_positive (Γ := Γ) s
+  have hB := positive_product (Γ := Γ) d (P*P) hd (positive_product _ _ hP hP)
+  have right : Γ ⊢[PRAAx] le (j*t) (T*P) := le_congr (.eqRefl _) (by unfold T; ipra_ring)
+    (mul_le_mul_left j (le_of_lt ht))
+  have left : Γ ⊢[PRAAx] le (j*u) (T*P) := le_congr (.eqRefl _) (by unfold T; ipra_ring)
+    (mul_le_mul_left j (reflected_bound P K t hP ht))
+  have front := distance_mul_left_one hU (observation_bound q (c*(t*t)) (d*(P*P)) hB)
+    (wrapped_forward_at p s q h (j*t) P T x y hP hq right hp funded)
+  have back := distance_mul_left_one hU (observation_bound q (c*(u*u)) (d*(P*P)) hB)
+    (wrapped_backward_at p s q h (j*u) P T x y hP hq left hp funded)
+  exact distance_congr (signed_row p q c d P j t hP).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
+    (qsum_distance_add_same hU front back)
+
+/-- A periodized Fourier coefficient and its paired frozen quadrature
+have the same spatial resolution. Only the phase error accumulates. -/
+theorem frozen_spatial_quadrature (p s q h c d P j K x y : PTm n)
+    (hP : Γ ⊢[PRAAx] le one P) (hd : Γ ⊢[PRAAx] le one d)
+    (hq : Γ ⊢[PRAAx] le s q) (hp : Γ ⊢[PRAAx] le (phasePrecisionFloor s) p)
+    (funded : Γ ⊢[PRAAx] phasePayment s h j K x) :
+    Γ ⊢[PRAAx] distanceBounded (spatialCoefficient p q c d P j K)
+      (qmul (meshWeight one one P) (sum body (P*K) (data q h c d P j K x))) (K*cellBudget) (unit s) := by
+  let w := matrixData p q c d P j
+  let z := data q h c d P j K x
+  have hU := unit_positive (Γ := Γ) s
+  have hW := positive_product (Γ := Γ) one P (le_refl one) hP
+  have error : Γ ⊢[PRAAx] distanceBounded (sum (flatBody matrix) (P*K) (pairT P w)) (sum body (P*K) z)
+      ((P*K)*cellBudget) (unit s) := by
+    apply qsum_distance_bounded (flatBody matrix) body (P*K) (pairT P w) z cellBudget (unit s) hU
+    ipra_enter [ht] with [hP, hd, hq, hp, funded] using [w, z, Syn.shift, subst_pairT, subst_matrixData, subst_data,
+      phasePrecisionFloor, unit, subst_phasePayment, PTm.subst_mul, cellBudget, forwardBudget, conjugateBudget,
+      CharacterRootComplement.complementProductBudget, CharacterRootPhaseCutoffs.productBudget]
+    let sh (u : PTm n) := Syn.shift u
+    let t : PTm (n+1) := var 0
+    exact distance_congr (.eqRefl _) (cell_at (sh q) (sh h) (sh c) (sh d) (sh P) (sh j) (sh K) (sh x) t).eqSymm
+      (.eqRefl _) (.eqRefl _) (frozen_spatial_cell (sh p) (sh s) (sh q) (sh h) (sh c) (sh d) (sh P) (sh j) (sh K)
+        (sh x) (sh y) t hP hd hq ht hp funded)
+  have scaled := distance_mul_left hW hU (weight_bound one one P (le_refl one) hP) error
+  exact distance_radius_mono _ _ _ _ _ _ (positive_product _ _ hW hU) hU
+    (le_of_eq_add (d := zero) (by ipra_ring)) scaled
+
+#print axioms frozen_spatial_cell
+#print axioms frozen_spatial_quadrature
+
+end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaFrozenSpatialQuadrature
