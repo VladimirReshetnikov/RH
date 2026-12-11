@@ -110,7 +110,7 @@ def twistedBound (split w : PTm n) : Fm PTm n :=
   let roots := twistedRoots modulus r.prime r.J split
   bounded (rootSum roots (length roots) w) r.cap one
 
-private theorem positive_cover (hW : Γ ⊢[PRAAx] le (width modulus r.k r.h) r.W) :
+theorem positive_cover (hW : Γ ⊢[PRAAx] le (width modulus r.k r.h) r.W) :
     Γ ⊢[PRAAx] le one r.Q := by
   have hm : Γ ⊢[PRAAx] le one (modulus : PTm n) := by ipra_le! using [modulus]
   have hW₁ := le_trans (by ipra_pos using [width] : Γ ⊢[PRAAx] le one (width modulus r.k r.h)) hW
@@ -162,6 +162,7 @@ theorem bound (split w A E P B : PTm n)
   exact bound_congr (root_sum_congr (.eqRefl _) (.eqRefl _) read.eqSymm) (.eqRefl _) (.eqRefl _) estimate
 
 #print axioms determinant_guards
+#print axioms positive_cover
 #print axioms select
 #print axioms bound
 
