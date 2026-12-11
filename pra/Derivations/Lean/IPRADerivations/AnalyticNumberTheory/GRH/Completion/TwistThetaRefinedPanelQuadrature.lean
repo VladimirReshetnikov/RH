@@ -68,7 +68,7 @@ theorem fine_value_at (f : PTm 2) (a N prime U V R j p x z H : PTm n) :
 def refinedPanel (f : PTm 2) (N prime U V R j p x z H : PTm n) : PTm n :=
   multiply (fraction one (V*R)) (sum (fineBody f) R (refinementData N prime U V R j p x z H))
 
-private theorem fine_panel_geometry (a U V R : PTm n) (hU : Γ ⊢[PRAAx] le one U)
+theorem fine_panel_geometry (a U V R : PTm n) (hU : Γ ⊢[PRAAx] le one U)
     (hV : Γ ⊢[PRAAx] le one V) (hR : Γ ⊢[PRAAx] le one R) (ha : Γ ⊢[PRAAx] lt a R) :
     let A := U*R+a
     let B := V*R
@@ -141,14 +141,15 @@ private theorem cancel_refined_weight (V R c : PTm n) (hV : Γ ⊢[PRAAx] le one
   have cancel := fraction_rescale one V R hV hR
   exact rearrange.eqTrans ((multiply_congr (.eqRefl _) (split.eqTrans cancel)).eqTrans (multiply_commutative _ _))
 
-private theorem refined_panel_from_order (f : PTm 2) (M prime U V R j p x z H detector : PTm n)
+theorem refined_panel_from_order (f : PTm 2) (M prime U V R j p x z H detector E : PTm n)
     (hU : Γ ⊢[PRAAx] le one U) (hV : Γ ⊢[PRAAx] le one V) (hR : Γ ⊢[PRAAx] le one R)
+    (hE : Γ ⊢[PRAAx] le one E)
     (each : Γ ⊢[PRAAx] termwiseLE (fineBody f) constantBody R
       (refinementData M prime U V R j p x z H)
-      (add (multiply detector (fraction V U)) (fraction one (num 2048)))) :
+      (add (multiply detector (fraction V U)) (fraction one E))) :
     Γ ⊢[PRAAx] rationalLE (refinedPanel f M prime U V R j p x z H)
-      (add (multiply (fraction one U) detector) (fraction one (num 2048*V))) := by
-  let e : PTm n := fraction one (num 2048)
+      (add (multiply (fraction one U) detector) (fraction one (E*V))) := by
+  let e : PTm n := fraction one E
   let bound := add (multiply detector (fraction V U)) e
   have hD : Γ ⊢[PRAAx] le one (V*R) := by ipra_pos with [hV, hR]
   have sign := nonnegative_of_representation (fraction one (V*R)) one (V*R) hD (fraction_represents _ _ hD)
@@ -162,9 +163,9 @@ private theorem refined_panel_from_order (f : PTm 2) (M prime U V R j p x z H de
   have detectorRead := (multiply_congr (Γ := Γ) (.eqRefl _) (multiply_commutative detector (fraction V U))).eqTrans
     ((multiply_associative (fraction one V) (fraction V U) detector).eqSymm.eqTrans
       (multiply_congr scaleRead (.eqRefl detector)))
-  have errorRead : Γ ⊢[PRAAx] multiply (fraction one V) e ≐ fraction one (num 2048*V) :=
-    (fraction_multiply one V one (num 2048) hV (by ipra_pos)).eqTrans
-      (fraction_congr (one_mul one) (mul_comm V (num 2048)))
+  have errorRead : Γ ⊢[PRAAx] multiply (fraction one V) e ≐ fraction one (E*V) :=
+    (fraction_multiply one V one E hV hE).eqTrans
+      (fraction_congr (one_mul one) (mul_comm V E))
   exact rationalLE_congr (.eqRefl _) (scaled.eqTrans (add_congr detectorRead errorRead)) weighted
 
 /-- Every uniform refinement of one detector panel, using computed
@@ -202,7 +203,7 @@ theorem refined_panel_upper (f : PTm 2) (N T K panel prime R j p q x z H : PTm n
         hN hT hK hR hH inside ha meshPaid hj clockP clockQ coef)
   have hU : Γ ⊢[PRAAx] le one U := by ipra_pos with [hK] using [U]
   have hV : Γ ⊢[PRAAx] le one V := by ipra_pos with [hT,hK] using [V]
-  exact refined_panel_from_order f _ prime U V R j p x z H detector hU hV hR each
+  exact refined_panel_from_order f _ prime U V R j p x z H detector (num 2048) hU hV hR (by ipra_pos) each
 
 /-- The same weighted panel estimate holds at every longer coefficient cutoff. -/
 theorem longer_refined_panel_upper (f : PTm 2) (L T K panel prime R j p q x z H : PTm n)
@@ -238,7 +239,7 @@ theorem longer_refined_panel_upper (f : PTm 2) (L T K panel prime R j p q x z H 
         hT hK hR hH inside ha meshPaid hj clockP clockQ coef)
   have hU : Γ ⊢[PRAAx] le one U := by ipra_pos with [hK] using [U]
   have hV : Γ ⊢[PRAAx] le one V := by ipra_pos with [hT,hK] using [V]
-  exact refined_panel_from_order f _ prime U V R j p x z H detector hU hV hR each
+  exact refined_panel_from_order f _ prime U V R j p x z H detector (num 2048) hU hV hR (by ipra_pos) each
 
 #print axioms refined_panel_upper
 #print axioms longer_refined_panel_upper

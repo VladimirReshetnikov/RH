@@ -60,7 +60,7 @@ theorem refined_grid_term (f : PTm 2) (a N prime K T R j p x z H : PTm n) :
 def refinedGrid (f : PTm 2) (N prime K T R j p x z H : PTm n) : PTm n :=
   sum (refinedGridBody f) (panelCount K T) (refinementData N prime K T R j p x z H)
 
-private theorem coarse_term (f : PTm 2) (a N prime K T j p x z : PTm n) :
+theorem coarse_term (f : PTm 2) (a N prime K T j p x z : PTm n) :
     let d := gridData N K T j p x z (rootScale T)
     let U := K+a
     let V := T*K
@@ -72,28 +72,32 @@ private theorem coarse_term (f : PTm 2) (a N prime K T j p x z : PTm n) :
   exact multiply_congr (harmonic_weight_at a N K T j p x z (rootScale T))
     (sample_panel_at f prime a N K T j p x z (rootScale T))
 
-private theorem refined_grid_from_order (f : PTm 2) (N M K T prime R j p q x z H : PTm n)
+theorem refined_grid_from_order (f g : PTm 2) (N M K T prime R j p q x y z H E J : PTm n)
     (hK : Γ ⊢[PRAAx] le one K) (hT : Γ ⊢[PRAAx] le one T)
+    (hE : Γ ⊢[PRAAx] le one E) (hJ : Γ ⊢[PRAAx] le one J)
+    (budget : Γ ⊢[PRAAx] le (num 16*J) E)
     (each : Γ ⊢[PRAAx] termwiseLE (refinedGridBody f)
-      (addedBody (rowBody (weightedEntries (samplePanels f) harmonicWeight)) constantBody) (panelCount K T)
+      (addedBody (rowBody (weightedEntries (samplePanels g) harmonicWeight)) constantBody) (panelCount K T)
       (refinementData M prime K T R j p x z H)
-      (pairT (pairT prime (gridData N K T j q x z (rootScale T))) (fraction one (num 2048*(T*K))))) :
+      (pairT (pairT prime (gridData N K T j q y z (rootScale T))) (fraction one (E*(T*K))))) :
     Γ ⊢[PRAAx] rationalLE (refinedGrid f M prime K T R j p x z H)
-      (add (row (weightedEntries (samplePanels f) harmonicWeight) prime (panelCount K T)
-        (gridData N K T j q x z (rootScale T))) (fraction one (num 128))) := by
+      (add (row (weightedEntries (samplePanels g) harmonicWeight) prime (panelCount K T)
+        (gridData N K T j q y z (rootScale T))) (fraction one J)) := by
   let P := panelCount K T
-  let D := num 2048*(T*K)
+  let D := E*(T*K)
   let ε := fraction one D
-  let coarse := pairT prime (gridData N K T j q x z (rootScale T))
-  have hD : Γ ⊢[PRAAx] le one D := by ipra_pos with [hK, hT] using [D]
+  let coarse := pairT prime (gridData N K T j q y z (rootScale T))
+  have hD : Γ ⊢[PRAAx] le one D := by ipra_pos with [hK, hT,hE] using [D]
   have summed := sum_monotone _ _ _ _ _ each
   have count : Γ ⊢[PRAAx] le P (num 16*T*K) := mul_le_mul_right K (Common.monus_le_self _ _)
-  have paid : Γ ⊢[PRAAx] le (num 128*P) (one*D) :=
-    le_congr (.eqRefl _) (by dsimp only [D]; ipra_ring) (mul_le_mul_left (num 128) count)
+  have amount : Γ ⊢[PRAAx] le (J*P) ((num 16*J)*(T*K)) :=
+    le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_left J count)
+  have paid : Γ ⊢[PRAAx] le (J*P) (one*D) := le_trans amount
+    (le_congr (.eqRefl _) (one_mul D).eqSymm (mul_le_mul_right (T*K) budget))
   have errorRead := (sum_constant P ε (normalize_well_formed _ _ hD)).eqTrans
     ((fraction_multiply one D P one hD (le_refl one)).eqTrans (fraction_congr (one_mul P) (Common.mul_one_right D)))
   have error := rationalLE_congr errorRead.eqSymm (.eqRefl _)
-    (fraction_order P D one (num 128) hD (by ipra_pos) paid)
+    (fraction_order P D one J hD hJ paid)
   exact transitive (rationalLE_congr (.eqRefl _) (sum_additive _ _ P coarse ε) summed)
     (add_monotone _ _ _ _ (reflexive _) error)
 
@@ -132,7 +136,8 @@ theorem original_refined_grid_upper (f : PTm 2) (N K T prime R j p q x z H : PTm
     exact rationalLE_congr lhs.eqSymm rhs.eqSymm
       (refined_panel_upper f (sh N) (sh T) (sh K) a (sh prime) (sh R) (sh j) (sh p) (sh q) (sh x) (sh z) (sh H)
         hN hT hK hR hH hi meshPaid hj clockP clockQ coef)
-  exact refined_grid_from_order f N N K T prime R j p q x z H hK hT each
+  exact refined_grid_from_order f f N N K T prime R j p q x x z H (num 2048) (num 128) hK hT
+    (by ipra_pos) (by ipra_pos) (by ipra_le!) each
 
 /-- Uniformly in the refinement factor and the appended theta cutoff. -/
 theorem original_longer_refined_grid_upper (f : PTm 2) (L K T prime R j p q x z H : PTm n)
@@ -168,7 +173,8 @@ theorem original_longer_refined_grid_upper (f : PTm 2) (L K T prime R j p q x z 
     exact rationalLE_congr lhs.eqSymm rhs.eqSymm
       (longer_refined_panel_upper f (sh L) (sh T) (sh K) a (sh prime) (sh R) (sh j) (sh p) (sh q) (sh x) (sh z) (sh H)
         hT hK hR hH hi meshPaid hj clockP clockQ coef)
-  exact refined_grid_from_order f N (N+L) K T prime R j p q x z H hK hT each
+  exact refined_grid_from_order f f N (N+L) K T prime R j p q x x z H (num 2048) (num 128) hK hT
+    (by ipra_pos) (by ipra_pos) (by ipra_le!) each
 
 #print axioms original_refined_grid_upper
 #print axioms original_longer_refined_grid_upper
