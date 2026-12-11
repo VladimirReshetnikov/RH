@@ -27,7 +27,7 @@ open TwistThetaAmplitudes (unitAmplitudes subst_unitAmplitudes)
 open TwistThetaLeftMellinFineCells (powerPrecision thetaRadius fine_power_clock_paid)
 open TwistThetaLeftMellinPowerNorm (halfReal subst_halfReal)
 open TwistThetaOriginalTruncation (thetaSum subst_thetaSum)
-open TwistThetaReciprocalDetectorRowBound (original_row_dominated)
+open TwistThetaReciprocalDetectorRowBound (original_row_dominated strip_original_row_dominated)
 open TwistThetaReciprocalDetectorRows (tagBody tagData subst_tagData)
 open TwistThetaReciprocalErrorSchedule (reflected_error_paid)
 open TwistThetaReciprocalOriginalRows (originalBody originalData reversed_original_at subst_originalData)
@@ -65,10 +65,11 @@ ipra_subst scaledWeightedData [GaussianPositiveRationalLogarithm.subst_fraction,
 set_option maxHeartbeats 650000 in
 /-- The original uniform row fold reads the reflected Poisson premise
 at every right endpoint. Both coefficient cutoffs are independent. -/
-theorem original_rows_dominated (f g : PTm 2) (P V A L N S prime k p q x y z T H Hpow w B : PTm n)
+theorem original_rows_dominated_at_phase (f g : PTm 2) (P V A L N S prime k p q x y z T H Hpow w R B : PTm n)
     (hP : Γ ⊢[PRAAx] le one P) (hV : Γ ⊢[PRAAx] le one V) (hA : Γ ⊢[PRAAx] le one A)
     (hN : Γ ⊢[PRAAx] le one N) (hT : Γ ⊢[PRAAx] le one T) (hH : Γ ⊢[PRAAx] le one H)
-    (hB : Γ ⊢[PRAAx] le one B) (powerLate : Γ ⊢[PRAAx] le (two*H) Hpow) (half : Γ ⊢[PRAAx] halfReal w B)
+    (hB : Γ ⊢[PRAAx] le one B) (powerLate : Γ ⊢[PRAAx] le (two*H) Hpow)
+    (phase : Γ ⊢[PRAAx] halfReal w B ⋎ GaussianEulerLowerPowerCoefficients.source w R B two)
     (below : Γ ⊢[PRAAx] le ((A+L)*T) V) (conductor : Γ ⊢[PRAAx] le P (T*T))
     (hk : Γ ⊢[PRAAx] le k one) (coef : Γ ⊢[PRAAx] unitAmplitudes f N x)
     (poisson : Γ ⊢[PRAAx] poissonRows f g P V A L N S prime k p q x y z T H) :
@@ -76,9 +77,9 @@ theorem original_rows_dominated (f g : PTm 2) (P V A L N S prime k p q x y z T H
       (GaussianRationalFiniteSumReversal.data L (originalData N prime A V k p x z Hpow V w B))
       (scaledWeightedData P V A L (tagData P V A L S prime k q y z H)) := by
   unfold rows
-  ipra_enter [hi] with [hP, hV, hA, hN, hT, hH, hB, powerLate, half, below, conductor, hk, coef, poisson]
+  ipra_enter [hi] with [hP, hV, hA, hN, hT, hH, hB, powerLate, phase, below, conductor, hk, coef, poisson]
     using [subst_data, subst_originalData, subst_scaledWeightedData, subst_tagData, subst_halfReal,
-      subst_unitAmplitudes, subst_poissonRows]
+      subst_unitAmplitudes, subst_poissonRows, Fm.subst_or, GaussianEulerLowerPowerCoefficients.subst_source]
   let sh (v : PTm n) := Syn.shift v
   let i : PTm (n+1) := var 0
   let Δ := lt i (sh L) :: Γ.map Fm.shift
@@ -111,13 +112,34 @@ theorem original_rows_dominated (f g : PTm 2) (P V A L N S prime k p q x y z T H
     le_trans enough (le_congr (.eqRefl _) (by ipra_ring) clock)
   have error := reflected_error_paid (sh P) (sh V) b (sh T) (observationError (sh T) (sh H)) s C one (sh H)
     hV hT (le_refl one) hH time conductor (RationalArgmin.reflexive _) step
-  have major := original_row_dominated g low s (sh w) (sh B) (sh P) (sh V) (sh A) (sh L) i (sh S)
-    (sh prime) (sh k) (sh q) (sh y) (sh z) (sh H) C one (observationError (sh T) (sh H))
-    hP hA hi (le_refl one) hH half cap support actual error
   have read := reversed_original_at f i (sh N) (sh prime) (sh A) (sh V) (sh k) (sh p) (sh x)
     (sh z) (sh Hpow) (sh V) (sh w) (sh B) (sh L) hi
-  exact dominates_congr read.eqSymm (.eqRefl _) major
+  refine dominates_congr read.eqSymm (.eqRefl _) ?_
+  have bV : Δ ⊢[PRAAx] le b (sh V) :=
+    le_trans (le_congr (Common.mul_one_right b) (.eqRefl _) (mul_le_mul_left b hT)) time
+  ipra_cases phase as [left, strip] with [hP, hA, hi, hH, cap, support, actual, error, hb, hV, bV]
+  · exact original_row_dominated g low s (sh w) (sh B) (sh P) (sh V) (sh A) (sh L) i (sh S)
+      (sh prime) (sh k) (sh q) (sh y) (sh z) (sh H) C one (observationError (sh T) (sh H))
+      hP hA hi (le_refl one) hH left cap support actual error
+  · exact strip_original_row_dominated g low s (sh w) (sh R) (sh B) (sh P) (sh V) (sh A) (sh L) i (sh S)
+      (sh prime) (sh k) (sh q) (sh y) (sh z) (sh H) C one (observationError (sh T) (sh H))
+      hP hA hi (le_refl one) hH cap (.andI strip (.andI (.andI hb hV) bV)) actual error
 
+/-- At real part one half the compact bound uses the exact power norm. -/
+theorem original_rows_dominated (f g : PTm 2) (P V A L N S prime k p q x y z T H Hpow w B : PTm n)
+    (hP : Γ ⊢[PRAAx] le one P) (hV : Γ ⊢[PRAAx] le one V) (hA : Γ ⊢[PRAAx] le one A)
+    (hN : Γ ⊢[PRAAx] le one N) (hT : Γ ⊢[PRAAx] le one T) (hH : Γ ⊢[PRAAx] le one H)
+    (hB : Γ ⊢[PRAAx] le one B) (powerLate : Γ ⊢[PRAAx] le (two*H) Hpow) (half : Γ ⊢[PRAAx] halfReal w B)
+    (below : Γ ⊢[PRAAx] le ((A+L)*T) V) (conductor : Γ ⊢[PRAAx] le P (T*T))
+    (hk : Γ ⊢[PRAAx] le k one) (coef : Γ ⊢[PRAAx] unitAmplitudes f N x)
+    (poisson : Γ ⊢[PRAAx] poissonRows f g P V A L N S prime k p q x y z T H) :
+    Γ ⊢[PRAAx] rows (reverseBody (originalBody f)) (scaledWeightedBody (tagBody g)) L
+      (GaussianRationalFiniteSumReversal.data L (originalData N prime A V k p x z Hpow V w B))
+      (scaledWeightedData P V A L (tagData P V A L S prime k q y z H)) :=
+  original_rows_dominated_at_phase f g P V A L N S prime k p q x y z T H Hpow w zero B
+    hP hV hA hN hT hH hB powerLate (.orI₁ half) below conductor hk coef poisson
+
+#print axioms original_rows_dominated_at_phase
 #print axioms original_rows_dominated
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaReciprocalOriginalMajorants
