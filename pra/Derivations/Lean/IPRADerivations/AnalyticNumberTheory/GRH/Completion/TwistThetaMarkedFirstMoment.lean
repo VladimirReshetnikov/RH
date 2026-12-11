@@ -80,6 +80,21 @@ private theorem mask_count (detector : PTm 2) (X q a y z : PTm n) :
   exact shifted.eqTrans ((zero_add _).eqSymm.eqTrans
     ((congrAdd (mark_zero detector q a y).eqSymm (.eqRefl _)).eqTrans h.eqSymm))
 
+/-- The original inclusive count has only the positive candidate slots,
+since the primality condition rules out the index zero. -/
+theorem marked_count_le (detector : PTm 2) (X q a y : PTm n) :
+    Γ ⊢[PRAAx] le (markedCount detector X (parameters q a y)) X := by
+  let x := parameters q a y
+  have bound : Γ ⊢[PRAAx] le (ap2 (sumF (mask detector)) X (pairT x zero)) (X*one) := by
+    apply sum_le_uniform_bound
+    ipra_enter [_hi] using [x, TwistChoiceSelection.parameters, subst_pairT]
+    let shifted := parameters (Syn.shift q) (Syn.shift a) (Syn.shift y)
+    refine le_congr (mask_at detector (var 0) shifted zero).eqSymm (.eqRefl _) ?_
+    ipra_cases (mark_cases detector (succ (var 0)) shifted) as [unmarked, marked]
+    · exact le_congr unmarked.eqSymm (.eqRefl _) (zero_le one)
+    · exact le_congr marked.eqSymm (.eqRefl _) (le_refl one)
+  exact le_congr (mask_count detector X q a y zero) (Common.mul_one_right X) bound
+
 private theorem multiply_nat_zero (r : PTm n) : Γ ⊢[PRAAx] multiply (natCode zero) r ≐ natCode zero := by
   have hd := RationalArgmin.denominator_positive (Γ := Γ) r
   have rep := RationalRepresentations.represents_multiply (Γ := Γ) (natCode zero) r _ _ one _
@@ -176,6 +191,7 @@ theorem marked_first_moment_le (f detector r : PTm 2) (N X U V x q a y z : PTm n
   refine rationalLE_congr (.eqRefl _) (multiply_congr ?_ (.eqRefl _)) (transitive cs thick)
   ipra_congr (natCode (var 0) : PTm 1) with [mask_count detector X q a y z] using [subst_natCode, d, w]
 
+#print axioms marked_count_le
 #print axioms marked_first_moment_le
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaMarkedFirstMoment
