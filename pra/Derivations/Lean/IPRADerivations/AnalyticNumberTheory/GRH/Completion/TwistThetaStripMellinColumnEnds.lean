@@ -73,23 +73,24 @@ theorem ordinary_column_head (L k V p z r w R B : PTm n)
     (.eqRefl _) (.eqRefl _) (head_cell i (sh k) (sh V) (sh p) (sh z) (sh r) (sh w) (sh R) (sh B)
       src hV (le_trans hi small))
 
-private theorem tail_cell (i k V p z r w R B : PTm n)
+private theorem tail_cell (i k V j p z r w R B : PTm n)
+    (hj : Γ ⊢[PRAAx] le j one)
     (hR : Γ ⊢[PRAAx] GaussianEulerUpperPowerCoefficients.source w R B)
     (hV : Γ ⊢[PRAAx] le one V) (right : Γ ⊢[PRAAx] zle (re w) (ZT.ofNat B))
     (above : Γ ⊢[PRAAx] le V (succ i)) :
-    Γ ⊢[PRAAx] bounded (namedCell i k V one p z r w B) (num 13*V) (pw (succ k) (num 3)*(succ i*succ i)) := by
+    Γ ⊢[PRAAx] bounded (namedCell i k V j p z r w B) (num 13*V) (pw (succ k) (num 3)*(succ i*succ i)) := by
   let a := succ i
   let K := succ k
   let m := radiusPoint one V
   let u := rawPhase r (shifted w B) B a V
-  let v := sample (K*a) V one z p
+  let v := sample (K*a) V j z p
   have ha : Γ ⊢[PRAAx] le one a := Common.one_le_succ i
   have hK : Γ ⊢[PRAAx] le one K := Common.one_le_succ k
   have hVV := positive_product V V hV hV
   have hArg := positive_product K a hK ha
   have hCube := pw_one_le hArg (num 3)
   have phase := high_weight_norm r w R B a V hR ha hV right above
-  have theta := (sample_bounds (K*a) V one z p hArg hV (le_refl one)).andE₂
+  have theta := (sample_bounds (K*a) V j z p hArg hV hj).andE₂
   have weighted := bounded_product m u one V (num 13*a) V hV hV (radius_bounded one V hV) phase
   have raw := bounded_product (qmul m u) v (one*(num 13*a)) (V*V) (pw V (num 3))
     (pw (K*a) (num 3)) hVV hCube weighted theta
@@ -99,29 +100,40 @@ private theorem tail_cell (i k V p z r w R B : PTm n)
   exact bounded_radius_mono _ _ _ _ _ (positive_product _ _ hVV hCube) den
     (le_congr cleared.eqSymm (.eqRefl _) (le_refl _)) raw
 
+/-- The tail at either parity is bounded by the reciprocal cutoff and
+inverse cube of the coefficient index. -/
+theorem column_tail (L M k V j p z r w R B : PTm n)
+    (hj : Γ ⊢[PRAAx] le j one)
+    (hR : Γ ⊢[PRAAx] GaussianEulerUpperPowerCoefficients.source w R B)
+    (hV : Γ ⊢[PRAAx] le one V) (right : Γ ⊢[PRAAx] zle (re w) (ZT.ofNat B))
+    (above : Γ ⊢[PRAAx] le V L) :
+    Γ ⊢[PRAAx] bounded (namedSuffix L M k V j p z r w B) (num 13*V) (pw (succ k) (num 3)*L) := by
+  have hL := le_trans hV above
+  have hK : Γ ⊢[PRAAx] le one (pw (succ k) (num 3)) := pw_one_le (Common.one_le_succ k) _
+  apply scaled_tail_bound_on _ _ _ _ _ _ hL hK
+  unfold scaledRowsBoundedOn
+  ipra_enter [hi] with [hj,hR,hV,right,above] using [subst_namedData,
+    GaussianEulerUpperPowerCoefficients.subst_source, ComplexLogarithmRemainder.subst_re]
+  ipra_scope i sh Δ
+  let q := sh L+i
+  let y := namedData (sh k) (sh V) (sh j) (sh p) (sh z) (sh r) (sh w) (sh B)
+  have late : Δ ⊢[PRAAx] le (sh V) (succ q) :=
+    le_trans (le_trans above (le_add_right (sh L) i)) (le_succ_self q)
+  have row := (inst2_offB_pair (Γ := Δ) namedBody i (sh L) y).eqTrans
+    (named_at q (sh k) (sh V) (sh j) (sh p) (sh z) (sh r) (sh w) (sh B))
+  exact bound_congr row.eqSymm (.eqRefl _) (.eqRefl _)
+    (tail_cell q (sh k) (sh V) (sh j) (sh p) (sh z) (sh r) (sh w) (sh R) (sh B) hj hR hV right late)
+
 /-- The ordinary column tail is bounded by the reciprocal cutoff and
 inverse cube of the coefficient index. -/
 theorem ordinary_column_tail (L M k V p z r w R B : PTm n)
     (hR : Γ ⊢[PRAAx] GaussianEulerUpperPowerCoefficients.source w R B)
     (hV : Γ ⊢[PRAAx] le one V) (right : Γ ⊢[PRAAx] zle (re w) (ZT.ofNat B))
     (above : Γ ⊢[PRAAx] le V L) :
-    Γ ⊢[PRAAx] bounded (namedSuffix L M k V one p z r w B) (num 13*V) (pw (succ k) (num 3)*L) := by
-  have hL := le_trans hV above
-  have hK : Γ ⊢[PRAAx] le one (pw (succ k) (num 3)) := pw_one_le (Common.one_le_succ k) _
-  apply scaled_tail_bound_on _ _ _ _ _ _ hL hK
-  unfold scaledRowsBoundedOn
-  ipra_enter [hi] with [hR,hV,right,above] using [subst_namedData,
-    GaussianEulerUpperPowerCoefficients.subst_source, ComplexLogarithmRemainder.subst_re]
-  ipra_scope i sh Δ
-  let q := sh L+i
-  let y := namedData (sh k) (sh V) one (sh p) (sh z) (sh r) (sh w) (sh B)
-  have late : Δ ⊢[PRAAx] le (sh V) (succ q) :=
-    le_trans (le_trans above (le_add_right (sh L) i)) (le_succ_self q)
-  have row := (inst2_offB_pair (Γ := Δ) namedBody i (sh L) y).eqTrans
-    (named_at q (sh k) (sh V) one (sh p) (sh z) (sh r) (sh w) (sh B))
-  exact bound_congr row.eqSymm (.eqRefl _) (.eqRefl _)
-    (tail_cell q (sh k) (sh V) (sh p) (sh z) (sh r) (sh w) (sh R) (sh B) hR hV right late)
+    Γ ⊢[PRAAx] bounded (namedSuffix L M k V one p z r w B) (num 13*V) (pw (succ k) (num 3)*L) :=
+  column_tail L M k V one p z r w R B (le_refl one) hR hV right above
 
+#print axioms column_tail
 #print axioms ordinary_column_head
 #print axioms ordinary_column_tail
 
