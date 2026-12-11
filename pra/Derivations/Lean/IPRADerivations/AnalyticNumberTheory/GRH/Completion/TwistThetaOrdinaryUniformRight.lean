@@ -48,7 +48,18 @@ open TwistThetaTruncationGrid (coefficientCutoff)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 def lowerTime (t h : PTm n) : PTm n :=
-  two+cutoffDemand t+lowerEndpointCap (binaryLength (accuracyDenominator t)) h
+  -- Pay the inverse square root at the even Mellin endpoint on this same mesh.
+  let P := num 120*cutoffDemand t
+  two+(cutoffDemand t+P*P)+lowerEndpointCap (binaryLength (accuracyDenominator t)) h
+
+theorem lower_cutoff_paid (t h : PTm n) : Γ ⊢[PRAAx] le (cutoffDemand t) (lowerTime t h) :=
+  le_trans (le_add_right _ _) (le_trans (le_add_left _ two) (le_add_right _ _))
+
+theorem square_cutoff_paid (t h : PTm n) :
+    let P := num 120*cutoffDemand t
+    Γ ⊢[PRAAx] le (P*P) (lowerTime t h) := by
+  intro P
+  exact le_trans (le_add_left _ _) (le_trans (le_add_left _ two) (le_add_right _ _))
 
 def upperTime (t h : PTm n) : PTm n :=
   num 16+cutoffDemand t+upperEndpointCap (binaryLength (accuracyDenominator t)) h+radius h
@@ -96,6 +107,29 @@ theorem stored_lengths (d t z h C : PTm n) :
 
 /-- The common time window and frozen Pi clock pay the native demands at
 any right point of the strip. -/
+theorem right_window_payments_for_parity (t z Y D j : PTm n) (B : ZT n)
+    (hD : Γ ⊢[PRAAx] le one D) (hB : Γ ⊢[PRAAx] le (zabs B) (Y*D))
+    (hj : Γ ⊢[PRAAx] le j one) :
+    let a := binaryLength (accuracyDenominator t)
+    let E := lowerTime t Y
+    let T := upperTime t Y
+    let k := frozenClockCap a Y E T z
+    let b := compactIndex a Y D j B
+    Γ ⊢[PRAAx] le two E ⋏ le (num 16) T ⋏ le (cutoffDemand t) E ⋏ le (cutoffDemand t) T ⋏
+      le (timeDenominator b (num 4) (radius Y)) E ⋏ le (top b (num 4) (radius Y)) T ⋏
+      le (frozenPiClock a Y D j E T z B) k := by
+  intro a E T k b
+  ipra_rcases (endpoint_caps a Y D j B hD hB hj) as ⟨gammaE, gammaT⟩
+  ipra_split!
+  · exact le_trans (le_add_right _ _) (le_add_right _ _)
+  · ipra_le! using [T, upperTime]
+  · exact lower_cutoff_paid t Y
+  · ipra_le! using [T, upperTime]
+  · exact le_trans gammaE (le_add_left _ _)
+  · have upper : Γ ⊢[PRAAx] le (upperEndpointCap a Y) T := by ipra_le! using [T, a, upperTime]
+    exact le_trans gammaT upper
+  · exact frozen_clock_cap a Y D j E T z B hD hB hj
+
 theorem right_window_payments (t z Y D : PTm n) (B : ZT n)
     (hD : Γ ⊢[PRAAx] le one D) (hB : Γ ⊢[PRAAx] le (zabs B) (Y*D)) :
     let a := binaryLength (accuracyDenominator t)
@@ -105,18 +139,8 @@ theorem right_window_payments (t z Y D : PTm n) (B : ZT n)
     let b := compactIndex a Y D one B
     Γ ⊢[PRAAx] le two E ⋏ le (num 16) T ⋏ le (cutoffDemand t) E ⋏ le (cutoffDemand t) T ⋏
       le (timeDenominator b (num 4) (radius Y)) E ⋏ le (top b (num 4) (radius Y)) T ⋏
-      le (frozenPiClock a Y D one E T z B) k := by
-  intro a E T k b
-  ipra_rcases (endpoint_caps a Y D one B hD hB (le_refl one)) as ⟨gammaE, gammaT⟩
-  ipra_split!
-  · exact le_trans (le_add_right _ _) (le_add_right _ _)
-  · ipra_le! using [T, upperTime]
-  · exact le_trans (le_add_left _ _) (le_add_right _ _)
-  · ipra_le! using [T, upperTime]
-  · exact le_trans gammaE (le_add_left _ _)
-  · have upper : Γ ⊢[PRAAx] le (upperEndpointCap a Y) T := by ipra_le! using [T, a, upperTime]
-    exact le_trans gammaT upper
-  · exact frozen_clock_cap a Y D one E T z B hD hB (le_refl one)
+      le (frozenPiClock a Y D one E T z B) k :=
+  right_window_payments_for_parity t z Y D one B hD hB (le_refl one)
 
 set_option maxHeartbeats 900000 in
 /-- At every indexed right vertex, the same stored product approximates

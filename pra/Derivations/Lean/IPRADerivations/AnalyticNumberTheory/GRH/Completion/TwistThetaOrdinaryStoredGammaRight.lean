@@ -52,13 +52,14 @@ private theorem compact_last_address (E T S : PTm n)
 /-- The stored Gamma polynomial approximates the same original factor
 used by the ordinary right product. The error after squaring fits one
 reciprocal time unit. -/
-theorem stored_gamma_on_window (t z h D E T k C₀ : PTm n) (B : ZT n)
+theorem stored_gamma_on_window_for_parity (t z h D E T k C₀ j : PTm n) (B : ZT n)
     (ht : Γ ⊢[PRAAx] le one t) (hD : Γ ⊢[PRAAx] le one D)
     (hB : Γ ⊢[PRAAx] le (zabs B) (h*D))
     (hE : Γ ⊢[PRAAx] le two E) (hT : Γ ⊢[PRAAx] le (num 16) T)
-    (head : Γ ⊢[PRAAx] le (cutoffDemand t) E) (tail : Γ ⊢[PRAAx] le (cutoffDemand t) T) :
+    (head : Γ ⊢[PRAAx] le (cutoffDemand t) E) (tail : Γ ⊢[PRAAx] le (cutoffDemand t) T)
+    (hj : Γ ⊢[PRAAx] le j one) :
     let a := binaryLength (accuracyDenominator t)
-    let b := compactIndex a h D one B
+    let b := compactIndex a h D j B
     let J := scheduleOnWindow t z h E T k (polynomialRowFloor t z h E T k C₀) zero
     let K := meshFactor t (coefficientCutoff t)
     let W := rightMesh t K J.meshDemand J.eulerPanels
@@ -70,11 +71,11 @@ theorem stored_gamma_on_window (t z h D E T k C₀ : PTm n) (B : ZT n)
     let w := phaseShift D B
     let M := radius h+one
     let L := sharedLogCap S H V K t R
-    let G := factorObservation a h D one B
-    let Gp := evaluate (compactGammaPolynomial J.columns W E T V one r z M L r) (centered (shifted w D) D)
+    let G := factorObservation a h D j B
+    let Gp := evaluate (compactGammaPolynomial J.columns W E T V j r z M L r) (centered (shifted w D) D)
     (Γ ⊢[PRAAx] le (timeDenominator b (num 4) (radius h)) E) →
     (Γ ⊢[PRAAx] le (top b (num 4) (radius h)) T) →
-    (Γ ⊢[PRAAx] le (frozenPiClock a h D one E T z B) k) →
+    (Γ ⊢[PRAAx] le (frozenPiClock a h D j E T z B) k) →
     (Γ ⊢[PRAAx] distanceBounded Gp G one (num 8*t) ⋏ bounded Gp (num 4) one ⋏ bounded G (num 3) one) := by
   intro a b J K W R V S H r w M L G Gp gammaE gammaT gammaPi
   let P := J.accuracyDenominator
@@ -118,14 +119,14 @@ theorem stored_gamma_on_window (t z h D E T k C₀ : PTm n) (B : ZT n)
   have phasePaid : Γ ⊢[PRAAx] le gammaClock r := le_trans (le_add_left gammaClock gridClock) (le_add_right _ _)
   have powPaid : Γ ⊢[PRAAx] le gammaClock (precision M r) :=
     le_trans phasePaid (le_add_right r (binaryLength M))
-  have gamma := ordinary_compact_factor a h D one C W E T k r r m z B hD hB (le_refl one)
+  have gamma := ordinary_compact_factor a h D j C W E T k r r m z B hD hB hj
     gammaE gammaT gammaPi phasePaid phasePaid hm (right_mesh_euler_multiple t K A N) eulerPaid
-  have gammaTaylor := ordinary_compact_factor a h D one C W E T k (precision M r) r m z B hD hB (le_refl one)
+  have gammaTaylor := ordinary_compact_factor a h D j C W E T k (precision M r) r m z B hD hB hj
     gammaE gammaT gammaPi powPaid phasePaid hm (right_mesh_euler_multiple t K A N) eulerPaid
   have accuracy : Γ ⊢[PRAAx] le P (unit a) := (binary_length_correct P).andE₁
   have strip := phase_source h D E B hD hE₁ hB
-  have cap := scheduled_gamma_cap (S+H) C E T t K A N one z r w D (radius h) P G hC hE hT₁ ht hK hN hD
-    (le_refl one) (phase_shift_real D B) strip hP head tail (le_add_left _ _) mesh gridPaid
+  have cap := scheduled_gamma_cap (S+H) C E T t K A N j z r w D (radius h) P G hC hE hT₁ ht hK hN hD
+    hj (phase_shift_real D B) strip hP head tail (le_add_left _ _) mesh gridPaid
     (distance_radius_mono_den (le_trans Common.one_le_two hP) accuracy gamma.andE₁)
   have disk := coefficient_bound (shifted w D) (radius h) D hD strip.andE₂.andE₂
   have logCapPaid : Γ ⊢[PRAAx] le (TwistThetaRightMellinPolynomial.logCap (S+H) V) L :=
@@ -133,8 +134,8 @@ theorem stored_gamma_on_window (t z h D E T k C₀ : PTm n) (B : ZT n)
   have endpoint : Γ ⊢[PRAAx] H₀+J₀ ≐ H := compact_last_address E T H₀ hE₁ hT₁
   have room : Γ ⊢[PRAAx] le (H₀+J₀) (S+H) := le_congr endpoint.eqSymm (.eqRefl _) (le_add_left H S)
   have length : Γ ⊢[PRAAx] le J₀ H := le_congr (.eqRefl _) endpoint (le_add_left J₀ H₀)
-  have approx := compact_gamma_polynomial_distance C W E T V one r z M L r w D (S+H) hD hV
-    (le_refl one) disk room logCapPaid
+  have approx := compact_gamma_polynomial_distance C W E T V j r z M L r w D (S+H) hD hV
+    hj disk room logCapPaid
   have late : Γ ⊢[PRAAx] le (polynomialRowFloor t z h E T k C₀) r := le_add_left _ _
   have budget : Γ ⊢[PRAAx] le ((C₀+num 8)*originPolynomialError T V*t) U :=
     (polynomial_row_payments t z h E T k C₀ r late).andE₂.andE₂.andE₂
@@ -157,6 +158,33 @@ theorem stored_gamma_on_window (t z h D E T k C₀ : PTm n) (B : ZT n)
     bounded_radius_mono _ _ _ _ _ hQ₀ (le_refl one) (by ipra_le! with [hQ₀]) capP
   exact .andI close (.andI final cap)
 
+theorem stored_gamma_on_window (t z h D E T k C₀ : PTm n) (B : ZT n)
+    (ht : Γ ⊢[PRAAx] le one t) (hD : Γ ⊢[PRAAx] le one D)
+    (hB : Γ ⊢[PRAAx] le (zabs B) (h*D))
+    (hE : Γ ⊢[PRAAx] le two E) (hT : Γ ⊢[PRAAx] le (num 16) T)
+    (head : Γ ⊢[PRAAx] le (cutoffDemand t) E) (tail : Γ ⊢[PRAAx] le (cutoffDemand t) T) :
+    let a := binaryLength (accuracyDenominator t)
+    let b := compactIndex a h D one B
+    let J := scheduleOnWindow t z h E T k (polynomialRowFloor t z h E T k C₀) zero
+    let K := meshFactor t (coefficientCutoff t)
+    let W := rightMesh t K J.meshDemand J.eulerPanels
+    let R := J.detectorRefinement
+    let V := J.timeDenominator
+    let S := pred (K*R)
+    let H := T*V
+    let r := J.rowClock
+    let w := phaseShift D B
+    let M := radius h+one
+    let L := sharedLogCap S H V K t R
+    let G := factorObservation a h D one B
+    let Gp := evaluate (compactGammaPolynomial J.columns W E T V one r z M L r) (centered (shifted w D) D)
+    (Γ ⊢[PRAAx] le (timeDenominator b (num 4) (radius h)) E) →
+    (Γ ⊢[PRAAx] le (top b (num 4) (radius h)) T) →
+    (Γ ⊢[PRAAx] le (frozenPiClock a h D one E T z B) k) →
+    (Γ ⊢[PRAAx] distanceBounded Gp G one (num 8*t) ⋏ bounded Gp (num 4) one ⋏ bounded G (num 3) one) :=
+  stored_gamma_on_window_for_parity t z h D E T k C₀ one B ht hD hB hE hT head tail (le_refl one)
+
+#print axioms stored_gamma_on_window_for_parity
 #print axioms stored_gamma_on_window
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaOrdinaryStoredGammaRight

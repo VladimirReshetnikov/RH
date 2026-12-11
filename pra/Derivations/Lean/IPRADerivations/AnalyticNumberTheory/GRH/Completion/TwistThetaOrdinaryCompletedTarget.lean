@@ -111,7 +111,7 @@ theorem stored_completed_prefix (d t z Y C A D : PTm n) (B : ZT n)
     change Γ ⊢[PRAAx] le one (E*fineStart F W)
     ipra_pos with [hE',hFact,hW] using [fineStart]
   have headPay : Γ ⊢[PRAAx] le (num 4*gridDemand F P) E :=
-    le_trans (le_add_left _ two) (le_add_right _ _)
+    TwistThetaOrdinaryUniformRight.lower_cutoff_paid t Y
   have tailPay : Γ ⊢[PRAAx] le (num 4*gridDemand F P) T :=
     le_trans (le_add_left _ (num 16)) (le_trans (le_add_right _ _) (le_add_right _ _))
   have colPay : Γ ⊢[PRAAx] le F (num 4*gridDemand F P) := by
