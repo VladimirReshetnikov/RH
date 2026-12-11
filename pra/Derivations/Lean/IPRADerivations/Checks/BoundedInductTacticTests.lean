@@ -1,0 +1,168 @@
+import IPRADerivations.Foundations.BoundedInductTactic
+
+/-!
+# Regression suite for `Foundations/BoundedInductTactic`
+
+Standalone positive and negative checks covering:
+* `ipra_binduct` with synthesized `BFm` on `.all`, `succ` bounds, nested `.all`, named `Fm`
+  wrappers (`complexLaw`), bounded existentials (`hasWitness`), and `N`-free `Fm.shift`
+  subformulas (`hiddenBounded`);
+* `ipra_binduct_upto` with `ipra_step [ih, hlt]` on a bounded formula;
+* `ipra_binduct N (A)` with an explicit `BFm` argument;
+* `ipra_bdec` (synthesized and explicit `BFm`) for bounded `.all` and `.ex` formulas;
+* negative `fail_if_success` checks for unbounded quantifiers and missing targets.
+-/
+
+set_option autoImplicit false
+set_option linter.unusedSimpArgs true
+set_option linter.unusedVariables true
+
+namespace LeanProofs.IPRA.Checks.BoundedInductTacticTests
+
+open_ipra
+open LeanProofs.ConciseIPRA
+open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
+open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm)
+
+section Helpers
+
+private def nestedBound {n : ℕ} (N M : PTm n) : Fm PTm n :=
+  .all (lt (var 0) (succ (Syn.shift N)) ⟶
+    .all (lt (var 0) (Syn.shift (Syn.shift M)) ⟶ zero * var 0 ≐ zero))
+
+ipra_subst nestedBound [subst_up_shift']
+
+private def complexLaw {n : ℕ} (a N : PTm n) : Fm PTm n :=
+  .all (lt (var 0) (succ (Syn.shift N)) ⟶
+    (le (var 0) (Syn.shift N) ⟶
+      (neg (var 0 ≐ succ (Syn.shift N)) ⋏ le (Syn.shift a) (Syn.shift a + var 0))))
+
+ipra_subst complexLaw [subst_up_shift']
+
+private def hasWitness {n : ℕ} (B : PTm n) : Fm PTm n :=
+  .ex (lt (var 0) (succ (Syn.shift B)) ⋏ (var 0 ≐ Syn.shift B))
+
+ipra_subst hasWitness [subst_up_shift']
+
+private def hiddenBounded {n : ℕ} (a : PTm n) : Fm PTm n :=
+  .all (lt (var 0) (Syn.shift a) ⟶ var 0 + zero ≐ var 0)
+
+end Helpers
+
+/-! ## `ipra_binduct` and `ipra_binduct_upto` positive checks -/
+
+-- 1. Simple bounded `.all` invariant with `ipra_binduct N` and `ipra_step [ih]`
+private example {n : ℕ} {Γ : List (Fm PTm n)} (N : PTm n) :
+    Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶ var 0 + zero ≐ var 0) := by
+  ipra_binduct N
+  · ipra_enter [hi]
+    exact .botE _ (lt_zero_absurd _ hi)
+  · ipra_step [ih]
+    ipra_enter [hi] with [ih]
+    ipra_cases lt_or_eq_of_le (Order.le_of_lt_succ hi) as [hlt, heq] with [ih]
+    · ipra_elim ih at (var 0) with [hlt]
+    · exact add_zero (var 0)
+
+-- 2. Nested `.all` with `succ (Syn.shift N)` bound
+private example {n : ℕ} {Γ : List (Fm PTm n)} (N M : PTm n) :
+    Γ ⊢[PRAAx] nestedBound N M := by
+  ipra_binduct N
+  · unfold nestedBound
+    ipra_enter [hi, hj]
+    exact zero_mul (var 0)
+  · ipra_step [_ih]
+    unfold nestedBound
+    ipra_enter [hi, hj]
+    exact zero_mul (var 0)
+
+-- 3. Named `Fm` wrapper with `.all`, `succ`, `.imp`, `.not`, `.and`, `le`
+private example {n : ℕ} {Γ : List (Fm PTm n)} (a N : PTm n) :
+    Γ ⊢[PRAAx] complexLaw a N := by
+  ipra_binduct N
+  · unfold complexLaw
+    ipra_enter [hi, _hle]
+    exact .andI (.impI (succ_ne_zero' _ (Prf.hyp0.eqSymm.eqTrans
+      (le_antisymm (Order.le_of_lt_succ hi.wk) (zero_le _))))) (le_add_right _ _)
+  · ipra_step [_ih]
+    unfold complexLaw
+    ipra_enter [_hi, hle]
+    refine .andI (.impI (lt_irrefl _ _ (le_congr Prf.hyp0 (.eqRefl _) hle.wk)))
+      (le_add_right _ _)
+
+-- 4. Bounded existential `.ex`
+private example {n : ℕ} {Γ : List (Fm PTm n)} (N : PTm n) :
+    Γ ⊢[PRAAx] hasWitness N := by
+  ipra_binduct N
+  · unfold hasWitness
+    exact Prf.exI zero (by simpa [lt, subst_up_shift'] using Prf.andI (le_refl (succ zero)) (.eqRefl zero))
+  · ipra_step [_ih]
+    unfold hasWitness
+    exact Prf.exI (succ (var 0)) (by
+      simpa [lt, subst_up_shift'] using Prf.andI (le_refl (succ (succ (var 0)))) (.eqRefl (succ (var 0))))
+
+-- 5. `N`-free `Fm.shift` subformula wrapping an unfolded bounded wrapper without `ipra_subst`
+private example {n : ℕ} {Γ : List (Fm PTm n)} (N a : PTm n) :
+    Γ ⊢[PRAAx] (zero * N ≐ zero ⋏ hiddenBounded a) := by
+  ipra_binduct N
+  · refine .andI (zero_mul zero) ?_
+    unfold hiddenBounded
+    ipra_enter [_hi]
+    exact add_zero (var 0)
+  · ipra_step [ih]
+    exact .andI (zero_mul (succ (var 0))) ih.andE₂
+
+-- 6. `ipra_binduct_upto N` + `ipra_step [ih, hlt]`
+private example {n : ℕ} {Γ : List (Fm PTm n)} (N M : PTm n) (hNM : Γ ⊢[PRAAx] le N M) :
+    Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶ lt (var 0) (Syn.shift M)) := by
+  ipra_binduct_upto N
+  · ipra_enter [hi]
+    exact .botE _ (lt_zero_absurd _ hi)
+  · ipra_step [ih, hlt] with [hNM]
+    ipra_enter [hi] with [ih, hlt, hNM]
+    ipra_cases lt_or_eq_of_le (Order.le_of_lt_succ hi) as [hlow, heq] with [ih, hlt, hNM]
+    · ipra_elim ih at (var 0) with [hlow] using [Syn.shift, Syn.subst_subst, Syn.up_succ]
+    · exact lt_congr heq.eqSymm (.eqRefl _) (lt_of_lt_of_le hlt hNM)
+
+-- 7. Explicit `BFm` argument `(A)`
+private example {n : ℕ} {Γ : List (Fm PTm n)} (N : PTm n) :
+    Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶ zero * var 0 ≐ zero) := by
+  ipra_binduct N (.all (var 0) (.eq (zero * var 0) zero))
+  · ipra_enter [_hi]
+    exact zero_mul (var 0)
+  · ipra_step [_ih]
+    ipra_enter [_hi]
+    exact zero_mul (var 0)
+
+/-! ## `ipra_bdec` positive checks -/
+
+-- 8a. Auto-synthesized `BFm` on nested `.all` + `.not` + `.and` + `le`
+private example {n : ℕ} {Γ : List (Fm PTm n)} (a b : PTm n) :
+    Γ ⊢[PRAAx] complexLaw a b ⋎ neg (complexLaw a b) := by
+  ipra_bdec
+
+-- 8b. Auto-synthesized `BFm` on `.ex`
+private example {n : ℕ} {Γ : List (Fm PTm n)} (b : PTm n) :
+    Γ ⊢[PRAAx] hasWitness b ⋎ neg (hasWitness b) := by
+  ipra_bdec
+
+-- 8c. Explicit `BFm` on `.all`
+private example {n : ℕ} {Γ : List (Fm PTm n)} (b : PTm n) :
+    Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift b) ⟶ zero * var 0 ≐ zero) ⋎
+      neg (.all (lt (var 0) (Syn.shift b) ⟶ zero * var 0 ≐ zero)) := by
+  ipra_bdec (.all b (.eq (zero * var 0) zero))
+
+/-! ## Negative `fail_if_success` checks -/
+
+-- 9. Unbounded `.all` fails `ipra_binduct` and `ipra_bdec`, and missing target fails `ipra_binduct`
+private example {n : ℕ} {Γ : List (Fm PTm n)} (N M : PTm n)
+    (hUnb : Γ ⊢[PRAAx] .all (var 0 + zero * Syn.shift N ≐ var 0))
+    (hDec : Γ ⊢[PRAAx] .all (var 0 ≐ var 0) ⋎ neg (.all (var 0 ≐ var 0))) :
+    Γ ⊢[PRAAx] (.all (var 0 + zero * Syn.shift N ≐ var 0) ⋏
+      (.all (var 0 ≐ var 0) ⋎ neg (.all (var 0 ≐ var 0)))) := by
+  let _ := M
+  fail_if_success (have _ : Γ ⊢[PRAAx] .all (var 0 + zero * Syn.shift N ≐ var 0) := by ipra_binduct N)
+  fail_if_success (have _ : Γ ⊢[PRAAx] complexLaw M N := by ipra_binduct M)
+  fail_if_success (have _ : Γ ⊢[PRAAx] .all (var 0 ≐ var 0) ⋎ neg (.all (var 0 ≐ var 0)) := by ipra_bdec)
+  exact .andI hUnb hDec
+
+end LeanProofs.IPRA.Checks.BoundedInductTacticTests
