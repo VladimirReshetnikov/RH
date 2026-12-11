@@ -62,6 +62,40 @@ private theorem score_reserve (X H : PTm n) (hX : Γ ⊢[PRAAx] le (num 4) X)
   exact transitive (rationalLE_congr (.eqRefl _) collapsed near)
     (fraction_order (X+two) two Y one Common.one_le_two (le_refl one) payment)
 
+/-- A single bound for the paired score pays either original component,
+including its root rounding. This uses only nonnegativity of each grid. -/
+theorem scores_of_pair (f g : PTm 2) (i T E R j p x z H X : PTm n)
+    (hT : Γ ⊢[PRAAx] le one T) (hR : Γ ⊢[PRAAx] le one R)
+    (hH : Γ ⊢[PRAAx] le (num 4) H) (hX : Γ ⊢[PRAAx] le (num 4) X)
+    (pairScore : Γ ⊢[PRAAx] rationalLE (pairedLongerRefinementAtTime f g i T E R j p x z H)
+      (add (fraction X two) (fraction one (num 64)))) :
+    let N := coefficientCutoff T
+    let K := meshFactor T N
+    let ceiling := fraction (monus X one) one
+    Γ ⊢[PRAAx] rationalLE (add (refinedGrid f (N+E) i K T R j p x z H) (fraction two H)) ceiling ⋏
+      rationalLE (add (refinedGrid g (N+E) i K T R j p x z H) (fraction two H)) ceiling := by
+  intro N K ceiling
+  let l := refinedGrid f (N+E) i K T R j p x z H
+  let m := refinedGrid g (N+E) i K T R j p x z H
+  have hK := mesh_factor_positive T N hT
+  have hH₁ := le_trans (by ipra_le! : Γ ⊢[PRAAx] le one (num 4)) hH
+  have plainSign := refined_grid_nonnegative f (N+E) i K T R j p x z H hK hT hR hH₁
+  have mobiusSign := refined_grid_nonnegative g (N+E) i K T R j p x z H hK hT hR hH₁
+  have plain : Γ ⊢[PRAAx] RationalNormalForm.wellFormed l := RationalFiniteSum.sum_well_formed _ _ _
+  have mobius : Γ ⊢[PRAAx] RationalNormalForm.wellFormed m := RationalFiniteSum.sum_well_formed _ _ _
+  have plainAlone := rationalLE_congr (RationalReciprocalPowerTail.add_zero_right l plain) (.eqRefl _)
+    (GaussianRationalSyntheticBounds.add_monotone _ _ _ _ (reflexive l) mobiusSign)
+  have zeroOnLeft := (add_commutative (Γ := Γ) (fraction zero one) m).eqTrans
+    (RationalReciprocalPowerTail.add_zero_right m mobius)
+  have mobiusAlone := rationalLE_congr zeroOnLeft (.eqRefl _)
+    (GaussianRationalSyntheticBounds.add_monotone _ _ _ _ plainSign (reflexive m))
+  have reserve := score_reserve X H hX hH
+  ipra_split
+  · exact transitive (GaussianRationalSyntheticBounds.add_monotone _ _ _ _
+      (transitive plainAlone pairScore) (reflexive (fraction two H))) reserve
+  · exact transitive (GaussianRationalSyntheticBounds.add_monotone _ _ _ _
+      (transitive mobiusAlone pairScore) (reflexive (fraction two H))) reserve
+
 /-- The original unmarked selector pays both literal refined scores,
 including the root rounding reserve for each part. -/
 theorem ordinary_unmarked_scores (i q a k width s p₀ p z E R H : PTm n)
@@ -78,10 +112,7 @@ theorem ordinary_unmarked_scores (i q a k width s p₀ p z E R H : PTm n)
     Γ ⊢[PRAAx] rationalLE (add (refinedGrid plainBody (N+E) i K T R one p zero z H) (fraction two H)) ceiling ⋏
       rationalLE (add (refinedGrid mobiusBody (N+E) i K T R one p zero z H) (fraction two H)) ceiling := by
   intro T N K X ceiling
-  let l := refinedGrid plainBody (N+E) i K T R one p zero z H
-  let m := refinedGrid mobiusBody (N+E) i K T R one p zero z H
   have hT : Γ ⊢[PRAAx] le one T := le_trans (by ipra_le!) large
-  have hK := mesh_factor_positive T N hT
   have hH₁ := le_trans (by ipra_le! : Γ ⊢[PRAAx] le one (num 4)) hH
   have selected := unmarked_longer_catalogue_refinement_le i (count q) q a k width s p₀ p z E R H hq hW large
     (le_refl (succ (count q))) hR hH₁ clock₀ clock off
@@ -89,24 +120,9 @@ theorem ordinary_unmarked_scores (i q a k width s p₀ p z E R H : PTm n)
       pairedLongerRefinementAtTime plainBody mobiusBody i T E R one p zero z H :=
     selectAt_of_eq_succ _ _ (eqb_of_eq (.eqRefl _))
   have pairScore := rationalLE_congr read (.eqRefl _) selected
-  have plainSign := refined_grid_nonnegative plainBody (N+E) i K T R one p zero z H hK hT hR hH₁
-  have mobiusSign := refined_grid_nonnegative mobiusBody (N+E) i K T R one p zero z H hK hT hR hH₁
-  have plain : Γ ⊢[PRAAx] RationalNormalForm.wellFormed l := RationalFiniteSum.sum_well_formed _ _ _
-  have mobius : Γ ⊢[PRAAx] RationalNormalForm.wellFormed m := RationalFiniteSum.sum_well_formed _ _ _
-  have plainAlone := rationalLE_congr (RationalReciprocalPowerTail.add_zero_right l plain) (.eqRefl _)
-    (GaussianRationalSyntheticBounds.add_monotone _ _ _ _ (reflexive l) mobiusSign)
-  have zeroOnLeft := (add_commutative (Γ := Γ) (fraction zero one) m).eqTrans
-    (RationalReciprocalPowerTail.add_zero_right m mobius)
-  have mobiusAlone := rationalLE_congr zeroOnLeft (.eqRefl _)
-    (GaussianRationalSyntheticBounds.add_monotone _ _ _ _ plainSign (reflexive m))
   have hX : Γ ⊢[PRAAx] le (num 4) X := le_congr (by ipra_ring) (.eqRefl _)
     (LeanProofs.IPRA.AnalyticNumberTheory.PhiLower.le_mul_mono hsize hsize)
-  have reserve := score_reserve X H hX hH
-  ipra_split
-  · exact transitive (GaussianRationalSyntheticBounds.add_monotone _ _ _ _
-      (transitive plainAlone pairScore) (reflexive (fraction two H))) reserve
-  · exact transitive (GaussianRationalSyntheticBounds.add_monotone _ _ _ _
-      (transitive mobiusAlone pairScore) (reflexive (fraction two H))) reserve
+  exact scores_of_pair plainBody mobiusBody i T E R one p zero z H X hT hR hH hX pairScore
 
 /-- The checked ordinary unmarked selector gives the actual Möbius refined
 score with its strip rounding paid by the original reserve. -/
@@ -124,6 +140,7 @@ theorem ordinary_unmarked_mollifier_score (i q a k width s p₀ p z E R H : PTm 
       (fraction (monus X one) one) :=
   (ordinary_unmarked_scores i q a k width s p₀ p z E R H hq hW hsize large hR hH clock₀ clock off).andE₂
 
+#print axioms scores_of_pair
 #print axioms ordinary_unmarked_scores
 #print axioms ordinary_unmarked_mollifier_score
 
