@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.FinitePolePilotBox
 import IPRADerivations.Analysis.Exponential.Polynomials.GaussianRationalPolynomialExponential
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
+import IPRADerivations.Core.LogicTactics
 
 /-!
 # Rounded unit phases with a proved bound `|c_i| ≤ 1`
@@ -37,12 +38,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ChartDictionaryPhases
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit unit_positive subst_unit bounded_radius_mono)
+open GaussianCoefficientNameBounds (unit subst_unit)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded subst_radiusPoint)
-open GaussianRationalHorner (canonical qadd qmul qzero ofGaussian positive_product subst_qmul subst_qzero
-  subst_ofGaussian)
+open GaussianRationalHorner (qmul qzero ofGaussian subst_qmul subst_qzero subst_ofGaussian)
 open GaussianRationalMetric (bounded distanceBounded qnegative qsub check checker_boolean checker_reflection)
-open GaussianRationalReciprocal (bound_congr bounded_product bounded_negative)
 open GaussianRationalPolynomialExponential (scalarSum subst_scalarSum)
 open FinitePolePilotBox (phaseBounds)
 
@@ -68,18 +67,13 @@ theorem select_zero {b : PTm n} (x y : PTm n) (h : Γ ⊢[PRAAx] b ≐ zero) : �
 def unitPhase (q : PTm n) : PTm n := select (check q one one) q qzero
 ipra_subst unitPhase [subst_select,GaussianRationalMetric.check,subst_qzero]
 
-theorem zero_bounded : Γ ⊢[PRAAx] bounded (qzero : PTm n) one one :=
-  bound_congr (by ipra_gauss_eq with [le_refl (one : PTm n)] using [radiusPoint, GaussianDominantPairAlgebra.radiusNumerator] :
-      Γ ⊢[PRAAx] radiusPoint zero one ≐ qzero)
-    (.eqRefl _) (.eqRefl _)
-    (GaussianCoefficientNameBounds.bounded_radius_mono_one (zero_le one) (radius_bounded zero one (le_refl one)))
+theorem zero_bounded : Γ ⊢[PRAAx] bounded (qzero : PTm n) one one := by ipra_bound_arith
 
 /-- `|unitPhase q| ≤ 1` for every `q`. -/
 theorem unit_phase_bounded (q : PTm n) : Γ ⊢[PRAAx] bounded (unitPhase q) one one := by
-  refine .orE (checker_boolean q one one) ?_ ?_
-  · exact bound_congr (select_zero q qzero Prf.hyp0).eqSymm (.eqRefl _) (.eqRefl _) zero_bounded
-  · exact bound_congr (select_one q qzero Prf.hyp0).eqSymm (.eqRefl _) (.eqRefl _)
-      ((checker_reflection q one one).iffMp Prf.hyp0)
+  ipra_rcases checker_boolean q one one as h0 | h1
+  · ipra_bound_congr zero_bounded with [select_zero q qzero h0] using [unitPhase]
+  · ipra_bound_congr ((checker_reflection q one one).iffMp h1) with [select_one q qzero h1] using [unitPhase]
 
 /-- On the unit disk the projection is the identity. -/
 theorem unit_phase_eq (q : PTm n) (h : Γ ⊢[PRAAx] bounded q one one) : Γ ⊢[PRAAx] unitPhase q ≐ q :=
@@ -101,11 +95,8 @@ theorem rounded_phase_bounded (q k : PTm n) : Γ ⊢[PRAAx] bounded (roundedPhas
 /-- If `|q| ≤ 1 + 2^-k`, the shrunk value is in the unit disk. -/
 theorem shrunk_bounded (q k : PTm n) (h : Γ ⊢[PRAAx] bounded q (succ (unit k)) (unit k)) :
     Γ ⊢[PRAAx] bounded (qmul (shrink k) q) one one := by
-  let U := unit k
-  refine bounded_radius_mono _ _ _ _ _ (positive_product _ _ (Common.one_le_succ U) (unit_positive k)) (le_refl one) ?_
-    (bounded_product (shrink k) q U (succ U) (succ U) U (Common.one_le_succ U) (unit_positive k)
-      (radius_bounded U (succ U) (Common.one_le_succ U)) h)
-  ipra_le!
+  ipra_bound_arith with [radius_bounded (unit k) (succ (unit k)) (Common.one_le_succ (unit k))]
+    using [shrink]
 
 theorem rounded_phase_scaled (q k : PTm n) (h : Γ ⊢[PRAAx] bounded q (succ (unit k)) (unit k)) :
     Γ ⊢[PRAAx] roundedPhase q k ≐ qmul (shrink k) q :=
@@ -114,18 +105,15 @@ theorem rounded_phase_scaled (q k : PTm n) (h : Γ ⊢[PRAAx] bounded q (succ (u
 /-- `q · 2^k/(2^k+1) - q = -(1/(2^k+1)) · q`. -/
 theorem shrink_defect (q k : PTm n) :
     Γ ⊢[PRAAx] qsub (qmul (shrink k) q) q ≐ qmul (qnegative (radiusPoint one (succ (unit k)))) q := by
-  ipra_gauss_eq with [unit_positive k, Common.one_le_succ (unit k)]
+  ipra_gauss_eq with [GaussianCoefficientNameBounds.unit_positive k, Common.one_le_succ (unit k)]
     using [shrink, radiusPoint, GaussianDominantPairAlgebra.radiusNumerator]
 
 /-- **Rounding error.** If `|q| ≤ 1 + 2^-k` then `|roundedPhase q k - q| ≤ 2^-k`. -/
 theorem rounded_phase_close (q k : PTm n) (h : Γ ⊢[PRAAx] bounded q (succ (unit k)) (unit k)) :
     Γ ⊢[PRAAx] distanceBounded (roundedPhase q k) q one (unit k) := by
-  let U := unit k; have hU : Γ ⊢[PRAAx] le one U := unit_positive k
-  have hS : Γ ⊢[PRAAx] le one (succ U) := Common.one_le_succ U
-  refine bound_congr ((GaussianRationalSyntheticDivision.qsub_congr (rounded_phase_scaled q k h) (.eqRefl q)).eqTrans
-    (shrink_defect q k)).eqSymm (.eqRefl _) (.eqRefl _) (bounded_radius_mono _ _ _ _ _ (positive_product _ _ hS hU) hU ?_
-      (bounded_product _ q one (succ U) (succ U) U hS hU (bounded_negative _ _ _ hS (radius_bounded one (succ U) hS)) h))
-  ipra_le!
+  have heq : Γ ⊢[PRAAx] qsub (roundedPhase q k) q ≐ qmul (qnegative (radiusPoint one (succ (unit k)))) q := by
+    ipra_rw [rounded_phase_scaled q k h, shrink_defect q k]
+  ipra_bound_arith with [heq, radius_bounded one (succ (unit k)) (Common.one_le_succ (unit k))]
 
 /-! ### The phases of the pole test -/
 

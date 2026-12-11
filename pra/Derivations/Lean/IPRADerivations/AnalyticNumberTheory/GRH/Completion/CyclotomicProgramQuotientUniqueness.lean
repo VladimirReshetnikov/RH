@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Polynomials.RootFinding.Reconstruction.MonicReduction.GaussianRationalMonicRemainderUniqueness
 import IPRADerivations.Core.InductTactics
+import IPRADerivations.Core.RewriteTactics
 
 /-!
 # Uniqueness of the quotient coefficients of a monic division
@@ -32,7 +33,7 @@ open LeanProofs.IPRA.Analysis
 open GaussianCoefficientL1 (subCoefficients sub_lookup subst_subCoefficients)
 open GaussianRationalFiniteGridIdentity (gridPoint)
 open GaussianRationalGridCoefficientEquality (gridEqual coefficient_recode_equal)
-open GaussianRationalHorner (evaluate horner_canonical qzero qmul qadd canonical)
+open GaussianRationalHorner (evaluate horner_canonical qzero qadd canonical)
 open GaussianRationalMetric (qsub)
 open GaussianRationalMonicCompanion (sub_length difference_evaluation)
 open GaussianRationalPolynomialBuffers (leftPad pad_length pad_lookup pad_coefficient_before
@@ -41,14 +42,12 @@ open GaussianRationalPolynomialDegree (allZero flag_cases all_zero_of_flag_zero 
   first_zero_prefix first_nonzero found_of_flag_one)
 open GaussianRationalPolynomialProduct (product product_length product_evaluation subst_product)
 open GaussianRationalPolynomialProductDegree (product_entry_at)
-open GaussianRationalSyntheticDivision (qone qmul_congr qsub_congr qone_canonical
-  canonicalCoefficients canonical_coefficient_at)
-open GaussianTranslatedNonconstant (recode recode_congr recode_canonical recode_eq zeroPrefix
-  zero_prefix_at)
+open GaussianRationalSyntheticDivision (qone qone_canonical canonicalCoefficients canonical_coefficient_at)
+open GaussianTranslatedNonconstant (recode recode_canonical recode_eq zeroPrefix zero_prefix_at)
 open GaussianRationalMonicReconstruction (recode_zero)
 open GaussianRationalMonicRemainderUniqueness (sameDecomposition decomposition_at
   subst_sameDecomposition)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -57,11 +56,10 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem balanced_difference (a b c d : PTm n)
     (ha : Γ ⊢[PRAAx] canonical a) (hd : Γ ⊢[PRAAx] canonical d)
-    (h : Γ ⊢[PRAAx] qadd a b ≐ qadd c d) : Γ ⊢[PRAAx] qsub a c ≐ qsub d b :=
-  (qsub_congr (GaussianReciprocalHorner.qsub_add_cancel a b ha).eqSymm (.eqRefl _)).eqTrans
-    ((GaussianRationalBalance.lower_rearrangement (qadd a b) c b).eqSymm.eqTrans
-      ((qsub_congr (qsub_congr h (.eqRefl _)) (.eqRefl _)).eqTrans
-        (qsub_congr (GaussianRationalSyntheticDivision.qadd_sub_cancel c d hd) (.eqRefl _))))
+    (h : Γ ⊢[PRAAx] qadd a b ≐ qadd c d) : Γ ⊢[PRAAx] qsub a c ≐ qsub d b := by
+  ipra_rw [← GaussianReciprocalHorner.qsub_add_cancel a b ha,
+    ← GaussianRationalBalance.lower_rearrangement (qadd a b) c b, h,
+    GaussianRationalSyntheticDivision.qadd_sub_cancel c d hd]
 
 theorem difference_value (F Q P R S m d z : PTm n)
     (hF : Γ ⊢[PRAAx] length F ≐ succ m)
@@ -70,14 +68,12 @@ theorem difference_value (F Q P R S m d z : PTm n)
     (h : Γ ⊢[PRAAx] sameDecomposition F Q P R S) :
     Γ ⊢[PRAAx] evaluate (product F (subCoefficients Q P (succ d)) m d) z ≐
       evaluate (leftPad (subCoefficients S R m) (succ d)) z := by
-  let V := subCoefficients Q P (succ d)
-  let W := subCoefficients S R m
-  have eval := product_evaluation F V m d z hF (sub_length Q P (succ d))
-  exact eval.eqTrans ((qmul_congr (.eqRefl _) (difference_evaluation Q P (succ d) z hQ hP)).eqTrans
-    ((GaussianRationalRoundedPower.multiplication_difference _ _ _).eqSymm.eqTrans
-      ((balanced_difference _ _ _ _ (GaussianRationalHorner.qmul_canonical _ _) (horner_canonical _ _ _)
-        (decomposition_at F Q P R S z h)).eqTrans
-          ((pad_evaluation W (succ d) z).eqTrans (difference_evaluation S R m z hS hR)).eqSymm)))
+  ipra_rw [product_evaluation F (subCoefficients Q P (succ d)) m d z hF (sub_length Q P (succ d)),
+    difference_evaluation Q P (succ d) z hQ hP,
+    ← GaussianRationalRoundedPower.multiplication_difference (evaluate F z) (evaluate Q z) (evaluate P z),
+    pad_evaluation (subCoefficients S R m) (succ d) z, difference_evaluation S R m z hS hR]
+  exact balanced_difference _ _ _ _ (GaussianRationalHorner.qmul_canonical _ _) (horner_canonical _ _ _)
+    (decomposition_at F Q P R S z h)
 
 theorem equal_difference_grid (F Q P R S m d : PTm n)
     (hF : Γ ⊢[PRAAx] length F ≐ succ m)
@@ -111,19 +107,16 @@ theorem quotient_difference_zero (F V W m d : PTm n)
     have hJD := (succ_monus_succ _ _).eqSymm.eqTrans hj
     have a := (entry_congr (.eqRefl A) (zero_add j).eqSymm).eqTrans
       (product_entry_at F V m d zero j vacuous (first_zero_prefix V d) (zero_le _) hJD)
-    have front :=
-      a.eqTrans ((qmul_congr ((recode_congr hF).eqTrans (recode_eq _ qone_canonical)) (.eqRefl _)).eqTrans
-        ((GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans
-          (GaussianReciprocalHorner.qmul_one_right _ (recode_canonical _))))
+    ipra_rw [hF, recode_eq _ qone_canonical, GaussianRationalPowerAlgebra.qmul_commutative _ _,
+      GaussianReciprocalHorner.qmul_one_right _ (recode_canonical _)] at a
     have back := (pad_lookup W (succ d) j (le_trans hj (le_add_right _ _))).eqTrans
       (pad_coefficient_before _ _ _ hj)
     have len : _ ⊢[PRAAx] length B ≐ succ (m+d) :=
       (pad_length _ _).eqTrans ((congrAdd (.eqRefl _) hW).eqTrans (by ipra_ring))
     have aligned := coefficient_recode_equal A B (m+d) j (product_length F V m d) len grid
       (le_trans hJD (le_add_left _ _))
-    have bad := (recode_eq _ (recode_canonical _)).eqSymm.eqTrans
-      ((recode_congr front.eqSymm).eqTrans (aligned.eqTrans ((recode_congr back).eqTrans recode_zero)))
-    exact .botE _ ((first_nonzero V d hj).impE bad)
+    exact .botE _ ((first_nonzero V d hj).impE (by
+      ipra_rw [← recode_eq (recode (entry V j)) (recode_canonical _), ← a, aligned, back, recode_zero]))
 
 /-! ### Uniqueness of the quotient -/
 
@@ -142,11 +135,11 @@ theorem quotient_entry_unique (F Q P R S m d i : PTm n)
   have z := zero_prefix_at V (succ d) i
     (quotient_difference_zero F V W m d lead (sub_length S R m)
       (equal_difference_grid F Q P R S m d hF hQ hP hR hS h)) hi
-  have diff : Γ ⊢[PRAAx] qsub (entry Q i) (entry P i) ≐ qzero :=
-    (recode_eq _ (GaussianRationalMetric.qsub_canonical _ _)).eqSymm.eqTrans
-      ((recode_congr (sub_lookup Q P (succ d) i hi).eqSymm).eqTrans z)
+  have diff : Γ ⊢[PRAAx] qsub (entry Q i) (entry P i) ≐ qzero := by
+    ipra_rw [← recode_eq _ (GaussianRationalMetric.qsub_canonical _ _),
+      ← sub_lookup Q P (succ d) i hi, z]
   have same := (GaussianRationalValueEquality.recode_eq_iff_difference_zero _ _).iffMpr diff
-  exact (recode_eq _ (canonical_coefficient_at _ _ cQ (lt_congr (.eqRefl _) hQ.eqSymm hi))).eqSymm.eqTrans
-    (same.eqTrans (recode_eq _ (canonical_coefficient_at _ _ cP (lt_congr (.eqRefl _) hP.eqSymm hi))))
+  ipra_rw [← recode_eq _ (canonical_coefficient_at _ _ cQ (lt_congr (.eqRefl _) hQ.eqSymm hi)),
+    ← recode_eq _ (canonical_coefficient_at _ _ cP (lt_congr (.eqRefl _) hP.eqSymm hi)), same]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CyclotomicProgramQuotientUniqueness

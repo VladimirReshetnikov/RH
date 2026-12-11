@@ -4,6 +4,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawC
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.RetainedPrimePowerConvolution
 import IPRADerivations.Core.OrderTactics
 import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
+import IPRADerivations.Core.LogicTactics
 
 /-!
 # The tail of the progression sum right of one
@@ -36,12 +38,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.MellinBridgeTail
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono bounded_radius_mono_one)
+open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianExponentialReference (unit_monotone)
-open GaussianRationalHorner (qmul positive_product)
+open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalReciprocal (bound_congr bounded_product bounded_product_one_left)
-open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalFiniteSum (sum)
 open GaussianRootSchedule (binaryLength binary_length_correct binary_length_minimal)
 open GaussianDyadicRowTail (rows cutoff subst_cutoff)
@@ -53,7 +53,6 @@ open PrimeWindowTowerOrthogonality (progressionBody progression_body_at)
 open RawCharacterFractionalLogWeight (stride subst_stride)
 open RawCharacterRightStripTail (weighted_phase_of_weight fraction_weight)
 open RetainedCharacterProgressionColumn (progressionValue residueBit)
-open RetainedEulerWeightedProduct (logWeight)
 open RetainedPrimePowerConvolution (log_weight_bound)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -90,9 +89,8 @@ private theorem bit_length_bound (N S : PTm n) (hN : Γ ⊢[PRAAx] le one N)
 theorem progression_value_bound (q t : PTm n) :
     Γ ⊢[PRAAx] bounded (progressionValue q t) (succ (count q)) one := by
   unfold progressionValue residueBit
-  exact bounded_radius_mono_one
-    (le_congr (.eqRefl _) (Common.mul_one_right _) (mul_le_mul_left _ (Common.eqb_le_one _ _)))
-    (CharacterPiRadius.natural_point_bounded _)
+  ipra_radius_mono (CharacterPiRadius.natural_point_bounded _)
+    with [Common.eqb_le_one (Γ := Γ) (rem (monus t one) q) zero]
 
 /-- One term of the class sum at a dyadic level `r' ≥ r`. -/
 theorem entry_at_level (q l K p a b u v den N r r' : PTm n)
@@ -102,23 +100,23 @@ theorem entry_at_level (q l K p a b u v den N r r' : PTm n)
     (width : Γ ⊢[PRAAx] le (binaryLength N) (stride one b*succ r')) :
     Γ ⊢[PRAAx] bounded (qmul (entryWeight l K p a b u v den N) (progressionValue q N)) (rowCap q b) (N*unit r) := by
   have hN : Γ ⊢[PRAAx] le one N := le_trans (unit_positive _) height
-  have hP : Γ ⊢[PRAAx] le one (N*unit (r'+r')) := positive_product _ _ hN (unit_positive _)
-  have hD : Γ ⊢[PRAAx] le one ((N*unit (r'+r'))*num 64) := positive_product _ _ hP (Common.one_le_succ (num 63))
-  refine bounded_radius_mono _ _ _ _ _ ?_ (positive_product _ _ hN (unit_positive r)) ?_
-    (bounded_product _ _ _ _ _ _ hD (le_refl one)
-      (bounded_product_one_left hD
-        (log_weight_bound l N (binaryLength N) (binary_length_correct (Γ := Γ) N).andE₁)
-        (weighted_phase_of_weight (N*unit (r'+r')) K p N a b u v den hp hN hP
-          (fraction_weight (r'+r') K a b N hb ha
-            (le_congr (congrAp2 powF (show Γ ⊢[PRAAx] r'*stride one b ≐ (r'+r')*b by unfold stride; ipra_ring) (.eqRefl _))
-              (.eqRefl _) height)) hd))
-      (progression_value_bound (Γ := Γ) q N))
-  · ipra_pos [hD]
-  · have hstep := AnalyticNumberTheory.PhiLower.le_mul_mono
-      (le_trans width (mul_le_mul_left _ (RationalClosure.succ_le_two_pow r'))) (unit_monotone order)
-    refine le_congr (.eqRefl _)
-      (congrMul (.eqRefl _) (congrMul (congrMul (congrMul (.eqRefl N) (pw_add two r' r').eqSymm) (.eqRefl _)) (.eqRefl _))) ?_
-    unfold rowCap; dsimp only [unit] at *; ipra_le! with [mul_le_mul_left (num 65*succ (count q)*N) hstep]
+  have hP : Γ ⊢[PRAAx] le one (N*unit (r'+r')) := by ipra_metric_pos
+  have hD : Γ ⊢[PRAAx] le one ((N*unit (r'+r'))*num 64) := by ipra_metric_pos
+  have hstep := AnalyticNumberTheory.PhiLower.le_mul_mono
+    (le_trans width (mul_le_mul_left _ (RationalClosure.succ_le_two_pow r'))) (unit_monotone order)
+  have hs : Γ ⊢[PRAAx] r'*stride one b ≐ (r'+r')*b := by
+    unfold stride
+    ipra_ring
+  ipra_radius_mono (GaussianRationalReciprocal.bounded_product _ _ _ _ _ _ hD (le_refl one)
+    (GaussianRationalReciprocal.bounded_product_one_left hD
+      (log_weight_bound l N (binaryLength N) (binary_length_correct (Γ := Γ) N).andE₁)
+      (weighted_phase_of_weight (N*unit (r'+r')) K p N a b u v den hp hN hP
+        (fraction_weight (r'+r') K a b N hb ha (le_congr (congrAp2 powF hs (.eqRefl _)) (.eqRefl _) height)) hd))
+    (progression_value_bound (Γ := Γ) q N))
+  · unfold rowCap
+    dsimp only [unit] at *
+    ipra_rw [pw_add two r' r']
+    ipra_le! with [mul_le_mul_left (num 65*succ (count q)*N) hstep]
 
 /-- One term of the class sum, at any dyadic level. -/
 theorem row_point (q c l K p a b u v den i r : PTm n)
@@ -126,18 +124,15 @@ theorem row_point (q c l K p a b u v den i r : PTm n)
     (hd : Γ ⊢[PRAAx] le one den) (hN : Γ ⊢[PRAAx] le (cutoff (stride one b) r) (succ i)) :
     Γ ⊢[PRAAx] bounded (inst2 (progressionBody weightBody) i (parameters q c (weightData l K p a b u v den)))
       (rowCap q b) (succ i*unit r) := by
-  have read : Γ ⊢[PRAAx] inst2 (progressionBody weightBody) i (parameters q c (weightData l K p a b u v den)) ≐
-      qmul (entryWeight l K p a b u v den (succ i)) (progressionValue q (succ i)) :=
-    (progression_body_at weightBody i q c (weightData l K p a b u v den)).eqTrans
-      (qmul_congr (weight_at l K p a b u v den i) (.eqRefl _))
-  refine bound_congr read.eqSymm (.eqRefl _) (.eqRefl _) ?_
-  have hS : Γ ⊢[PRAAx] le one (stride one b) := positive_product _ _ Common.one_le_two hb
-  have cover := bit_length_bound (succ i) (stride one b) (Common.one_le_succ i) hS
-  refine .orE (le_total (quo (pred (binaryLength (succ i))) (stride one b)) r) ?_ ?_
-  · exact entry_at_level q l K p a b u v den (succ i) r r hb.wk ha.wk hp.wk hd.wk (le_refl _) hN.wk
-      (le_trans cover.andE₂.wk (mul_le_mul_left _ (Order.succ_le_succ Prf.hyp0)))
-  · exact entry_at_level q l K p a b u v den (succ i) r _ hb.wk ha.wk hp.wk hd.wk Prf.hyp0
-      cover.andE₁.wk cover.andE₂.wk
+  ipra_rw [progression_body_at weightBody i q c (weightData l K p a b u v den),
+    weight_at l K p a b u v den i]
+  have cover := bit_length_bound (Γ := Γ) (succ i) (stride one b) (Common.one_le_succ i)
+    (by ipra_metric_pos using [stride])
+  ipra_rcases le_total (quo (pred (binaryLength (succ i))) (stride one b)) r as hle | hge with
+      [hb, ha, hp, hd, hN, cover]
+  · exact entry_at_level q l K p a b u v den (succ i) r r hb ha hp hd (le_refl _) hN
+      (le_trans cover.andE₂ (mul_le_mul_left _ (Order.succ_le_succ hle)))
+  · exact entry_at_level q l K p a b u v den (succ i) r _ hb ha hp hd hge cover.andE₁ cover.andE₂
 
 /-- **Dyadic rows.** The class-sum body decays at rate `2b` with constant `rowCap q b`. -/
 theorem progression_rows (q c l K p a b u v den : PTm n)
@@ -160,7 +155,7 @@ theorem progression_tail (q c l K p a b u v den M N t : PTm n)
     Γ ⊢[PRAAx] distanceBounded (sum (progressionBody weightBody) M (parameters q c (weightData l K p a b u v den)))
       (sum (progressionBody weightBody) N (parameters q c (weightData l K p a b u v den)))
       (num 4*(rowCap q b*stride one b)) (unit t) :=
-  after_cutoff_linear _ _ _ _ M N t (positive_product _ _ Common.one_le_two hb)
+  after_cutoff_linear _ _ _ _ M N t (by ipra_metric_pos using [stride])
     (progression_rows q c l K p a b u v den hb ha hp hd) hM hN
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.MellinBridgeTail

@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.LargeValueStep
+import IPRADerivations.Foundations.PowerTactics
 
 /-!
 # The value along a chain with a tame logarithmic derivative
@@ -34,7 +35,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.LargeValueChain
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianEuclideanResidualRadius (coefficientBounds)
-open GaussianRationalHorner (evaluate positive_product)
+open GaussianRationalHorner (evaluate)
 open GaussianRationalLowerBounds (lower lower_congr)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalQuotientPerturbation (quotient)
@@ -68,15 +69,9 @@ def tameUpTo (C A : PTm n) (point : PTm 2) (K x : PTm n) : Fm PTm n :=
 /-- `c^N c'^k ≤ c^k c'^N` for `k ≤ N` and `c ≤ c'`. -/
 theorem power_ratio (c c' k N : PTm n) (hcc : Γ ⊢[PRAAx] le c c') (hk : Γ ⊢[PRAAx] le k N) :
     Γ ⊢[PRAAx] le (pw c N*pw c' k) (pw c k*pw c' N) := by
-  have eN : Γ ⊢[PRAAx] N ≐ k+monus N k := eq_add_of_le hk
-  have left : Γ ⊢[PRAAx] pw c N*pw c' k ≐ pw c k*(pw c (monus N k)*pw c' k) :=
-    (congrMul ((congrAp2 powF eN (.eqRefl c)).eqTrans (pw_add c k (monus N k))) (.eqRefl _)).eqTrans
-      (mul_assoc _ _ _)
-  have right : Γ ⊢[PRAAx] pw c k*pw c' N ≐ pw c k*(pw c' (monus N k)*pw c' k) :=
-    congrMul (.eqRefl _) ((congrAp2 powF eN (.eqRefl c')).eqTrans
-      ((pw_add c' k (monus N k)).eqTrans (mul_comm _ _)))
-  exact le_congr left.eqSymm right.eqSymm
-    (mul_le_mul_left (pw c k) (mul_le_mul_right (pw c' k) (pw_le_pw (monus N k) hcc)))
+  have eN := eq_add_of_le hk
+  ipra_rw [eN, pw_add c k (monus N k), pw_add c' k (monus N k)]
+  ipra_le! with [mul_le_mul_left (pw c k) (mul_le_mul_right (pw c' k) (pw_le_pw (monus N k) hcc))]
 
 /-- A payment at the last index pays every earlier index: for `k ≤ N`, `c ≤ c'`, `1 ≤ c`,
 `α c'^N ≤ β c^N` implies `α c'^k ≤ β c^k`. -/
@@ -106,12 +101,9 @@ theorem floor_step (C M : PTm n) (point : PTm 2) (p a b A c u v k N x : PTm n)
       (v*pw (succ (succ c)) (succ k)) := by
   have payK := power_pay _ _ c (succ (succ c)) k N (by ipra_le!) hc hk remainderPay
   have next := step_lower C (inst2 point k x) (inst2 point (succ k) x) M p a b A c (u*pw c k)
-    (v*pw (succ (succ c)) k) hC hz hw hb (positive_product _ _ hu (pw_one_le hc k))
-    (positive_product _ _ hv (pw_one_le (Common.one_le_succ (succ c)) k)) step ih tame slopePay (by ipra_le!)
-  exact lower_congr (.eqRefl _)
-    ((mul_assoc u (pw c k) c).eqTrans (congrMul (.eqRefl u) (pw_succ c k).eqSymm))
-    ((mul_assoc v (pw (succ (succ c)) k) _).eqTrans (congrMul (.eqRefl v) (pw_succ (succ (succ c)) k).eqSymm))
-    next
+    (v*pw (succ (succ c)) k) hC hz hw hb (by ipra_pow_le) (by ipra_pow_le) step ih tame slopePay
+    (by ipra_le!)
+  exact lower_congr (.eqRefl _) (by ipra_pow_eq) (by ipra_pow_eq) next
 
 /-! ## The invariant -/
 
@@ -136,9 +128,7 @@ theorem floor_along (C M : PTm n) (point : PTm 2) (p a b A c u v K N x : PTm n)
   ipra_qfind_upto K with Φ (le_QF _ _)
     [Φ, GaussianRationalLowerBounds.subst_lower, GaussianRationalHorner.subst_evaluate,
       subst_inst2, PTm.subst_mul, subst_ap2, ConciseIPRA.PTm.subst_succ, Syn.subst_var]
-  · exact lower_congr (.eqRefl _)
-      ((Common.mul_one_right u).eqSymm.eqTrans (congrMul (.eqRefl u) (pw_zero c).eqSymm))
-      ((Common.mul_one_right v).eqSymm.eqTrans (congrMul (.eqRefl v) (pw_zero _).eqSymm)) start
+  · exact lower_congr (.eqRefl _) (by ipra_pow_eq) (by ipra_pow_eq) start
   · ipra_step [ih, hlt] with [hC, hu, hv, hc, hb, hK, slopePay, remainderPay]
       using [GaussianEuclideanResidualRadius.subst_coefficientBounds]
     have hk := lt_of_lt_of_le hlt hK

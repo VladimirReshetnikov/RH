@@ -29,9 +29,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CyclotomicProgramBinomialRows
 open_ipra
 open LeanProofs.IPRA.Analysis
 open RationalSupMetric (denominatorOf)
-open GaussianRationalHorner (qzero qadd)
-open GaussianRationalSyntheticDivision (qone qone_canonical qzero_canonical)
-open GaussianRationalMetric (qsub qnegative)
+open GaussianRationalHorner (qzero)
+open GaussianRationalSyntheticDivision (qone)
+open GaussianRationalMetric (qsub)
 open GaussianPolynomialMonicCompanion (rowShape)
 open GaussianRationalMonicReduction (singleton singleton_lookup singleton_length)
 open RationalGaussianEmbedding (embed scalarZero scalarOne)
@@ -39,8 +39,7 @@ open RationalPolynomialMonicHornerReductionGaussianEmbedding (input)
 open CyclotomicRowsIntegerScalars
 open CyclotomicRowsIntegerCompanion (integerRows)
 open CyclotomicRowsConstantBridge (rowList sameEntries)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode
-  subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 
 local notation "binomial" => GaussianRationalPowerMinusOne.polynomial
@@ -120,8 +119,7 @@ theorem binomial_rows_integer (k : PTm n) :
   unfold integerRows integerEntries
   ipra_enter [hr, hs]
   have s0 := le_antisymm ((succ_monus_succ _ _).eqSymm.eqTrans hs) (zero_le _)
-  exact (denominator_congr ((entry_congr (binomial_row_lookup _ _ hr) s0).eqTrans
-    (singleton_lookup _))).eqTrans (value_integer _ _)
+  ipra_rw [binomial_row_lookup _ _ hr, s0, singleton_lookup, value_integer]
 
 /-! ### The Gaussian coefficients -/
 
@@ -138,13 +136,12 @@ theorem padded_one_before (k i : PTm n) (hi : Γ ⊢[PRAAx] lt i (succ k)) :
 theorem padded_one_last (k i : PTm n) (hi : Γ ⊢[PRAAx] lt i (succ (succ k)))
     (hk : Γ ⊢[PRAAx] le (succ k) i) :
     Γ ⊢[PRAAx] entry (GaussianRationalPowerMinusOne.paddedOne (succ k)) i ≐ qone := by
-  have range : Γ ⊢[PRAAx] lt i (succ k+length (singleton (qone : PTm n))) :=
-    lt_congr (.eqRefl _) ((by ipra_ring : Γ ⊢[PRAAx] succ (succ k) ≐ succ k+one).eqTrans
-      (congrAdd (.eqRefl _) (singleton_length _).eqSymm)) hi
-  exact (GaussianRationalPolynomialBuffers.pad_lookup _ _ _ range).eqTrans
-    ((GaussianRationalPolynomialBuffers.pad_coefficient_after _ _ _ hk).eqTrans
-      ((entry_congr (.eqRefl _) ((succ_monus_succ _ _).eqSymm.eqTrans hi)).eqTrans
-        (singleton_lookup _)))
+  have range : Γ ⊢[PRAAx] lt i (succ k+length (singleton (qone : PTm n))) := by
+    ipra_rw [singleton_length]
+    ipra_le! with [hi]
+  ipra_rw [GaussianRationalPolynomialBuffers.pad_lookup _ _ _ range,
+    GaussianRationalPolynomialBuffers.pad_coefficient_after _ _ _ hk,
+    (succ_monus_succ _ _).eqSymm.eqTrans hi, singleton_lookup]
 
 theorem qsub_back {a b c d : PTm n} (h₁ : Γ ⊢[PRAAx] a ≐ b) (h₂ : Γ ⊢[PRAAx] c ≐ d) :
     Γ ⊢[PRAAx] qsub b d ≐ qsub a c :=
@@ -152,29 +149,23 @@ theorem qsub_back {a b c d : PTm n} (h₁ : Γ ⊢[PRAAx] a ≐ b) (h₂ : Γ �
 
 theorem binomial_entry_match (k i : PTm n) (hi : Γ ⊢[PRAAx] lt i (succ (succ k))) :
     Γ ⊢[PRAAx] entry (rowList (binomialRows k) (succ (succ k))) i ≐ entry (binomial (succ k)) i := by
-  refine (row_list_entry _ _ _ hi).eqTrans ((RationalGaussianEmbedding.embed_congr
-    (binomial_entry k i hi)).eqTrans ?_)
-  refine .eqTrans ?_ (GaussianCoefficientL1.sub_lookup _ _ _ _ hi).eqSymm
-  have coeff := GaussianRationalPowerMinusOne.coefficient_at (succ k) i hi
-  have neg : Γ ⊢[PRAAx] qnegative (embed scalarOne) ≐ qnegative GaussianRationalReciprocal.qone := by
-    ipra_congr (qnegative (var 0) : PTm 1) with [RationalGaussianEmbedding.embed_one]
-  ipra_cases lt_or_le zero i as [hpos, hle] with [hi, coeff, neg]
-  · have mono := coeff.eqTrans (RationalArithmetic.select_one _ _ _ (sg_positive hpos))
-    ipra_cases lt_or_le i (succ k) as [hlt, hge] with [hi, hpos, mono, neg]
-    · exact (RationalGaussianEmbedding.embed_congr (value_middle k i hpos hlt)).eqTrans
-        (RationalGaussianEmbedding.embed_zero.eqTrans
-          ((GaussianRationalReconstruction.qsub_zero_right _ qzero_canonical).eqSymm.eqTrans
-            (qsub_back mono (padded_one_before k i hlt))))
-    · exact (RationalGaussianEmbedding.embed_congr (value_bottom k i hge)).eqTrans
-        ((RationalGaussianEmbedding.embed_negative _).eqTrans (neg.eqTrans
-          ((GaussianRationalSyntheticDivision.qzero_add _ (GaussianRationalMetric.qnegative_canonical _)).eqSymm.eqTrans
-            (qsub_back mono (padded_one_last k i hi hge)))))
+  ipra_rw [row_list_entry _ _ _ hi, binomial_entry k i hi, GaussianCoefficientL1.sub_lookup _ _ _ _ hi,
+    GaussianRationalPowerMinusOne.coefficient_at (succ k) i hi]
+  ipra_rcases lt_or_le zero i as hpos | hle with [hi]
+  · ipra_rcases lt_or_le i (succ k) as hlt | hge with [hi, hpos]
+    · ipra_rw [value_middle k i hpos hlt, RationalArithmetic.select_one _ _ _ (sg_positive hpos),
+        padded_one_before k i hlt, RationalGaussianEmbedding.embed_zero]
+      ipra_gauss_eq
+    · ipra_rw [value_bottom k i hge, RationalArithmetic.select_one _ _ _ (sg_positive hpos),
+        padded_one_last k i hi hge, RationalGaussianEmbedding.embed_negative,
+        RationalGaussianEmbedding.embed_one]
+      ipra_gauss_eq
   · have i0 := le_antisymm hle (zero_le i)
-    have mono := coeff.eqTrans (RationalArithmetic.select_zero _ _ _ ((Common.congrSg i0).eqTrans Signum.sg_zero))
-    exact (RationalGaussianEmbedding.embed_congr (value_top k i i0)).eqTrans
-      (RationalGaussianEmbedding.embed_one.eqTrans
-        ((GaussianRationalReconstruction.qsub_zero_right _ qone_canonical).eqSymm.eqTrans
-          (qsub_back mono (padded_one_before k i (lt_congr i0.eqSymm (.eqRefl _) (zero_lt_succ k))))))
+    ipra_rw [value_top k i i0,
+      RationalArithmetic.select_zero _ _ _ ((Common.congrSg i0).eqTrans Signum.sg_zero),
+      padded_one_before k i (lt_congr i0.eqSymm (.eqRefl _) (zero_lt_succ k)),
+      RationalGaussianEmbedding.embed_one]
+    ipra_gauss_eq
 
 /-- **The rows of `X^(k+1) − 1`.** Their Gaussian coefficients are those of
 `GaussianRationalPowerMinusOne.polynomial (k+1)`. -/

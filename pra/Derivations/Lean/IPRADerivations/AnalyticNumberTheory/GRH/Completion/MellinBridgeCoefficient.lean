@@ -1,6 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderMellinPrimeWeight
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedCharacterProgressionColumn
 import IPRADerivations.DiophantineNumberTheory.EllipticDenominators
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
+import IPRADerivations.Core.LogicTactics
 
 /-!
 # The prime coefficient of the Mellin quadrature against the progression weight of the class sum
@@ -37,10 +39,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.MellinBridgeCoefficient
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qmul qzero canonical_unique ofGaussian_canonical represents_congr)
-open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left qmul_zero_right)
-open GaussianReciprocalHorner (qmul_associative)
-open GaussianRationalPowerAlgebra (qmul_commutative)
+open GaussianRationalHorner (qmul qzero)
+open GaussianRationalSyntheticDivision (qmul_zero_left)
 open GeneratedExponentTables (count)
 open PrimeRemainderHarmonicBound (SmoothingData twistedResidue)
 open PrimeRemainderMellinPrimeRows (primeRow)
@@ -57,23 +57,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- The natural point of the character code and the scaled natural point are the same number. -/
 theorem standard_natural (t : PTm n) :
     Γ ⊢[PRAAx] StandardGaussianFiniteFolds.naturalPoint t ≐ GaussianRationalNaturalScale.naturalPoint t := by
-  have side : Γ ⊢[PRAAx] GaussianRootAlgebra.equal
-      (ComplexLogarithmRemainder.scale t ComplexLogarithmRemainder.oneCode)
-      (ComplexLogarithmRemainder.code (ZT.ofNat t) (ZT.ofNat zero)) := by
-    apply GaussianRootAlgebra.equal_of_values <;>
-      simp only [GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale,GaussianRootAlgebra.re_one,
-        GaussianRootAlgebra.im_one,ComplexLogarithmRemainder.eval_re_code,ComplexLogarithmRemainder.eval_im_code,
-        ZT.toZ_ofNat]
-    all_goals try ipra_simps
-    all_goals ring
-  exact canonical_unique _ _ _ one (ofGaussian_canonical _ _ (le_refl _)) (ofGaussian_canonical _ _ (le_refl _))
-    (le_refl _) (GaussianRationalHorner.ofGaussian_represents _ one (le_refl _))
-    (represents_congr (.eqRefl _) side (.eqRefl _) (GaussianRationalNaturalScale.natural_point_represents t))
-
-private theorem standard_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
-    Γ ⊢[PRAAx] StandardGaussianFiniteFolds.naturalPoint a ≐ StandardGaussianFiniteFolds.naturalPoint b := by
-  ipra_congr (StandardGaussianFiniteFolds.naturalPoint (var 0) : PTm 1) with [h]
-    using [NonprincipalExponentCoefficient.subst_naturalPoint]
+  ipra_gauss_eq with [GaussianRationalNaturalScale.natural_point_represents t]
+    using [StandardGaussianFiniteFolds.naturalPoint, GaussianRationalNaturalScale.naturalPoint]
 
 /-! ### The twist factor at twist zero -/
 
@@ -106,15 +91,10 @@ theorem log_weight_one (l : PTm n) : Γ ⊢[PRAAx] logWeight l one ≐ qzero := 
         (PowerCleared.pw_le_exp (AnalyticNumberTheory.ValuationMul.p_pos sup.andE₁.andE₁) sup.andE₂.andE₁))))
       (le_refl _)
   unfold logWeight
-  exact (qmul_congr ((standard_congr off).eqTrans
-    ((standard_natural zero).eqTrans GaussianRationalNaturalScale.natural_point_zero)) (.eqRefl _)).eqTrans
-    (qmul_zero_left _)
+  ipra_rw [off, standard_natural zero, GaussianRationalNaturalScale.natural_point_zero, qmul_zero_left]
+    using [NonprincipalExponentCoefficient.subst_naturalPoint]
 
 /-! ### The scaled coefficient -/
-
-private theorem log_weight_congr (l : PTm n) {m m' : PTm n} (h : Γ ⊢[PRAAx] m ≐ m') :
-    Γ ⊢[PRAAx] logWeight l m ≐ logWeight l m' := by
-  ipra_congr (logWeight (var 0) (var 1) : PTm 2) with [.eqRefl l,h] using [RetainedEulerWeightedProduct.subst_logWeight]
 
 private theorem residue_read (s : SmoothingData) (q m x : PTm n)
     (twist : Γ ⊢[PRAAx] scalarAt s.twist x ≐ zero) (modulus : Γ ⊢[PRAAx] scalarAt s.modulus x ≐ q) :
@@ -145,21 +125,22 @@ theorem scaled_prime_row (s : SmoothingData) (q l m x : PTm n)
   let R := twistedResidue (scalarAt s.twist x) (scalarAt s.modulus x) m
   have row := normalized_prime_at_euler_clock s l m x hm hX mesh hL
   -- primeRow s m x ≐ qmul (naturalPoint R) W, with the scaled natural point
-  refine .orE (eq_or_ne m one) ?_ ?_
-  · have zeroW : ((m ≐ one) :: Γ) ⊢[PRAAx] W ≐ qzero :=
-      (log_weight_congr l Prf.hyp0).eqTrans (log_weight_one l)
-    exact ((qmul_congr (.eqRefl _) (row.wk.eqTrans ((qmul_congr (.eqRefl _) zeroW).eqTrans
-      (qmul_zero_right _)))).eqTrans (qmul_zero_right _)).eqTrans
-      ((qmul_congr zeroW (.eqRefl _)).eqTrans (qmul_zero_left _)).eqSymm
-  · let Δ := neg (m ≐ one) :: Γ
-    have scaled : Δ ⊢[PRAAx] GaussianRationalNaturalScale.naturalPoint R ≐
-        StandardGaussianFiniteFolds.naturalPoint (residueBit m q) :=
-      (standard_natural R).eqSymm.eqTrans (standard_congr ((residue_read s q m x twist.wk modulus.wk).eqTrans
-        ((untwisted_residue q m (Order.lt_of_le_of_ne hm.wk (Order.ne_symm Prf.hyp0))).eqTrans
-          (residue_bits q m hm.wk hq.wk))))
-    exact (qmul_congr (.eqRefl _) (row.wk.eqTrans (qmul_congr scaled (.eqRefl _)))).eqTrans
-      ((qmul_associative _ _ _).eqSymm.eqTrans ((qmul_congr ((qmul_congr (standard_natural C)
-        (standard_natural _)).eqTrans ((GaussianRationalNaturalScale.natural_point_mul C (residueBit m q)).eqTrans
-          (standard_natural _).eqSymm)) (.eqRefl _)).eqTrans (qmul_commutative _ _)))
+  ipra_rcases eq_or_ne m one as h1 | hne with [hq, hm, twist, modulus, row]
+  · have zeroW : ((m ≐ one) :: Γ) ⊢[PRAAx] W ≐ qzero := by
+      dsimp only [W]
+      ipra_rw [h1, log_weight_one l] using [RetainedEulerWeightedProduct.subst_logWeight]
+    ipra_gauss_eq with [row, zeroW]
+  · have rEq : (neg (m ≐ one) :: Γ) ⊢[PRAAx] R ≐ residueBit m q :=
+      (residue_read s q m x twist modulus).eqTrans
+        ((untwisted_residue q m (Order.lt_of_le_of_ne hm (Order.ne_symm hne))).eqTrans
+          (residue_bits q m hm hq))
+    have hR : (neg (m ≐ one) :: Γ) ⊢[PRAAx] GaussianRationalNaturalScale.naturalPoint R ≐
+        GaussianRationalNaturalScale.naturalPoint (residueBit m q) := by
+      ipra_rw [← standard_natural R, rEq, standard_natural (residueBit m q)]
+        using [NonprincipalExponentCoefficient.subst_naturalPoint]
+    unfold progressionValue
+    ipra_gauss_eq with [row, hR, standard_natural C,
+      GaussianRationalNaturalScale.natural_point_mul C (residueBit m q),
+      standard_natural (C * residueBit m q)]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.MellinBridgeCoefficient
