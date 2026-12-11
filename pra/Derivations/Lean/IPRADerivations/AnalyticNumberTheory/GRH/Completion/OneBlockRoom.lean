@@ -38,17 +38,16 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.PsiModulus (le_fact)
 open ActualScheduleFamily (baseDoublings)
-open BlockGridChoice
-  (blockNumber block_number_at chosenClock chosenGrid frozenLog representative_eq scaleExponent)
+open BlockGridChoice (block_number_at frozenLog representative_eq scaleExponent)
 open BlockGridRoom (clock_le coarse_floor_ge frozen_scale_eq source_horizon_floor)
 open NearRowsBlockGrid (blockConfig)
-open OneBlockChoice (oneChosen oneClock oneFloor oneFrozen oneGrid oneNumber oneRep oneWindow orderGrid)
+open OneBlockChoice (oneChosen oneClock oneFloor oneFrozen oneNumber oneRep oneWindow orderGrid)
 open GaussianCoefficientNameBounds (unit)
-open PrimeRemainderCofinalNearScale (atNear cofinal_guards cutoffFloor nearExponent)
+open PrimeRemainderCofinalNearScale (cofinal_guards cutoffFloor nearExponent)
 open PrimeRemainderCofinalPlaces (cutoffWithPlaces)
 open PrimeRemainderDyadicCutoffBound (dyadic_mesh_factor meshFactor)
-open PrimeRemainderDyadicLaplaceQuadrature (Grid meshScale nodeDen)
-open PrimeRemainderPairedSourceConfiguration (Inputs commonGrid coarse_grid_paid harmonicHorizon harmonic_horizons_paid)
+open PrimeRemainderDyadicLaplaceQuadrature (Grid meshScale)
+open PrimeRemainderPairedSourceConfiguration (Inputs commonGrid coarse_grid_paid harmonic_horizons_paid)
 open SignedGammaWindowSelection.Grid (scalarAt)
 
 /-! ### The block floor is above the exponent of the scale -/
@@ -108,12 +107,9 @@ theorem one_room (g : Grid) (s₀ : Inputs) (F : PTm 1) (x : PTm n) :
   have hS : Γ ⊢[PRAAx] le (pw Y (num 3)) S :=
     le_congr (congrAp2 powF (.eqRefl _) (frozen_scale_eq (orderGrid g F) s₀ F (oneFloor g s₀ F) x)) (.eqRefl _)
       (le_trans (coarse_floor_ge _ _ _ _ _) (coarse_grid_paid s x).andE₂.andE₂)
-  have cube : Γ ⊢[PRAAx] pw Y (num 3) ≐ (Y*Y)*Y :=
-    (pw_succ Y _).eqTrans (congrMul ((pw_succ Y _).eqTrans (congrMul (pw_one Y) (.eqRefl Y))) (.eqRefl Y))
+  have cube : Γ ⊢[PRAAx] pw Y (num 3) ≐ (Y*Y)*Y := by ipra_pow_eq
   -- `K ≤ S`
-  have hMeq : Γ ⊢[PRAAx] M ≐ succ (D+Lx) := by
-    show Γ ⊢[PRAAx] scalarAt (blockNumber (orderGrid g F) F (oneFloor g s₀ F)) x ≐ _
-    rw [block_number_at]; exact .eqRefl _
+  have hMeq : Γ ⊢[PRAAx] M ≐ succ (D+Lx) := (block_number_at (orderGrid g F) F (oneFloor g s₀ F) x).symm ▸ .eqRefl _
   have heL : Γ ⊢[PRAAx] le e Lx := exponent_le_floor s₀ (NearRowsBlockGrid.blockOrder (orderGrid g F)) x
   have hY : Γ ⊢[PRAAx] le (succ M) Y := by
     dsimp only [Y]; rw [show M = succ (D+Lx) from block_number_at _ F _ x]; exact lt_pw_two_self _
@@ -124,10 +120,10 @@ theorem one_room (g : Grid) (s₀ : Inputs) (F : PTm 1) (x : PTm n) :
   -- `mesh p + K ≤ H`
   have hmK : Γ ⊢[PRAAx] le (mp+K) H := le_trans (add_le_add_left mp hKS) (by ipra_le! with [hH, hm1])
   -- the left side is `mesh p · 2 ^ K`
-  have hmul : Γ ⊢[PRAAx] mp*pw two K ≐ (unit c*meshFactor p c)*((pw two D*scalarAt (oneRep g s₀ F) x)*two) :=
-    congrMul hmesh.andE₂ ((pw_succ two (D+e*M)).eqTrans
-      (congrMul ((pw_add two D (e*M)).eqTrans
-        (congrMul (.eqRefl _) (representative_eq (orderGrid g F) F (oneFloor g s₀ F) x).eqSymm)) (.eqRefl two)))
+  have hmul : Γ ⊢[PRAAx] mp*pw two K ≐ (unit c*meshFactor p c)*((pw two D*scalarAt (oneRep g s₀ F) x)*two) := by
+    dsimp only [K]
+    ipra_rw [hmesh.andE₂, pw_succ two (D+e*M), pw_add two D (e*M),
+      ← representative_eq (orderGrid g F) F (oneFloor g s₀ F) x]
   show Γ ⊢[PRAAx] le (two*((pw two D*(scalarAt (oneRep g s₀ F) x*unit c))*meshFactor p c)) (fact H)
   ipra_le! with [mul_pow_le_fact hm1 hmK, hmul]
 

@@ -41,20 +41,17 @@ open CorrectedCharacterScheduledTail (weight_bounded_three)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
 open GaussianRationalFiniteSum (sum)
-open GaussianRationalFubini (columnFirst)
-open GaussianRationalHorner (qmul)
-open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalReciprocal (bounded_product bound_congr)
+open GaussianRationalMetric (distanceBounded)
+open GaussianRationalReciprocal (bounded_product)
 open GaussianRationalRoundedPower (distance_mul_left_one)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open GeneratedExponentTables (count)
-open MellinBridgeClassSum (triangle)
-open MellinTwistCoefficient (residueValue residueBody residue_at)
+open MellinTwistCoefficient (residueBody residue_at)
 open MellinTwistColumns (twistedModel signed_against_model)
-open PrimeRemainderComplexFiniteEuler (weightBody weightData weight_at entryWeight)
-open PrimeRemainderDirectTwistedColumn (signedColumn twistCost signed_column_comparison)
-open PrimeRemainderDirectTwistedFubini (matrix parameters weightedBody weighted_at character_first_eq)
+open PrimeRemainderComplexFiniteEuler (weightBody weightData weight_at)
+open PrimeRemainderDirectTwistedColumn (twistCost signed_column_comparison)
+open PrimeRemainderDirectTwistedFubini (parameters weightedBody weighted_at character_first_eq)
 open PrimeRemainderLegendreSampleReadback (twistPhaseClock)
 open PrimeWindowTowerCharactersPointwise (counterexample sum_distance_of_counterexample)
 open PrincipalRightVaryingMomentRetiming (eulerPrefix)
@@ -92,19 +89,17 @@ theorem residue_against_signed (q d c l K p a b u v den X s B : PTm n)
   have hS : Γ ⊢[PRAAx] le one (pw two s) := unit_positive s
   refine sum_distance_of_counterexample f g X P P A (pw two s) hS ?_
   let w := counterexample f g X P P A (pw two s)
-  let Δ := lt w X :: Γ
+  ipra_wk *
   exact distance_congr
     ((residue_at weightBody q d c x w).eqTrans (qmul_congr (weight_at l K p a b u v den w) (.eqRefl _))).eqSymm
     ((weighted_at weightBody q d c x w).eqTrans (qmul_congr (weight_at l K p a b u v den w) (.eqRefl _))).eqSymm
     (.eqRefl _) (.eqRefl _)
-    (distance_mul_left_one hS.wk
-      (bound_congr (.eqRefl _) (.eqRefl _) (one_mul one)
-        (bounded_product _ _ _ _ _ _ (le_refl one) (le_refl one)
-          (log_weight_bound l (succ w) B (le_trans Prf.hyp0 hX.wk))
-          (weight_bounded_three (Γ := Δ) K p a b u v den w hden.wk)))
-      (distance_symmetric _ _ _ _ hS.wk
-        (signed_column_comparison (Γ := Δ) q d c (succ w) s (Common.one_le_succ w)
-          hq.wk hd.wk ho.wk hc.wk hp.wk hr.wk)))
+    (distance_mul_left_one hS
+      (by ipra_bound_congr (bounded_product _ _ _ _ _ _ (le_refl one) (le_refl one)
+            (log_weight_bound l (succ w) B (le_trans Prf.hyp0 hX))
+            (weight_bounded_three K p a b u v den w hden)))
+      (distance_symmetric _ _ _ _ hS
+        (signed_column_comparison q d c (succ w) s (Common.one_le_succ w) hq hd ho hc hp hr)))
 
 /-- **The twisted class sum right of one.** -/
 theorem residue_against_model (r q d J k a b H j s : PTm n)
@@ -127,11 +122,12 @@ theorem residue_against_model (r q d J k a b H j s : PTm n)
       (signedError q X*unit r+columnError q*unit s) (unit s*unit r) := by
   intro p K X z
   let c := characterClock p
-  exact MellinBridgeClassSum.triangle (unit_positive s) (unit_positive r)
-    (residue_against_signed q d c p K p a b j (b*H) b X s (binaryLength X) hq hd ho hc hb
-      (binary_length_correct X).andE₁ (le_trans htw (le_trans (le_add_right _ _) (le_add_left _ _)))
-      (le_trans (add_le_add_right _ hrel) (le_add_left _ _)))
-    (distance_congr (character_first_eq weightBody q d c X (weightData p K p a b j (b*H) b)) (.eqRefl _) (.eqRefl _) (.eqRefl _)
-      (signed_against_model r q d J k a b H j hq hd ho hc hb ha h3 hj hH hk hk'))
+  unfold signedError columnError
+  ipra_metric_chain
+    [residue_against_signed q d c p K p a b j (b*H) b X s (binaryLength X) hq hd ho hc hb
+       (binary_length_correct X).andE₁ (le_trans htw (le_trans (le_add_right _ _) (le_add_left _ _)))
+       (le_trans (add_le_add_right _ hrel) (le_add_left _ _)),
+     distance_congr (character_first_eq weightBody q d c X (weightData p K p a b j (b*H) b)) (.eqRefl _)
+       (.eqRefl _) (.eqRefl _) (signed_against_model r q d J k a b H j hq hd ho hc hb ha h3 hj hH hk hk')]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.MellinTwistClassSum

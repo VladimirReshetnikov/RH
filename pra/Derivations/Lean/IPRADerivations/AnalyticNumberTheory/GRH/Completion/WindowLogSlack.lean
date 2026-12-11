@@ -35,18 +35,14 @@ open RationalSupMetric (numeratorOf denominatorOf)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_represents)
 open GaussianPositiveExponentialTermBound (actual_positive_fraction)
-open GaussianPositiveRealArithmetic (positive sign positive_congr sign_congr positive_add positive_multiply
+open GaussianPositiveRealArithmetic (positive positive_congr sign_congr positive_add positive_multiply
   positive_from_representation natural_representation)
-open GaussianRationalHorner (qzero qadd qmul canonical represents qadd_represents qmul_represents qadd_canonical
-  qmul_canonical canonical_unique represents_congr represents_rescale positive_product ofGaussian_canonical
-  zero_represents ofGaussian_represents)
+open GaussianRationalHorner (qzero qadd qmul canonical represents represents_congr represents_rescale)
 open GaussianRationalMetric (qsub qnegative bounded distanceBounded qsub_canonical qsub_represents
   bounded_to_cleared)
-open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
-open GaussianRationalSyntheticDivision (rescale_to qadd_congr qsub_congr qmul_congr qone)
+open GaussianRationalSyntheticDivision (rescale_to qadd_congr qsub_congr qone)
 open GaussianRationalDistanceOrder (reversed_difference distance_symmetric)
-open GaussianRootAlgebra (equal_of_values re_add im_add re_sub im_sub re_mul im_mul re_scale im_scale re_neg
-  im_neg re_one im_one)
+open GaussianRootAlgebra (equal_of_values re_sub im_sub re_scale im_scale)
 open RationalGaussianEmbedding (axis native axis_negative axis_congr)
 open KernelNodesWeighted (relative sign_negative)
 
@@ -71,11 +67,10 @@ theorem slack_radius (T A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hc : Γ ⊢[
     simp only [native, ComplexLogarithmRemainder.normSq_code, ZT.toZ_ofNat]
     ipra_simps
     ring
-  have hle : Γ ⊢[PRAAx] le (B*N) (A*D) := by
-    refine Common.le_of_sq_le (le_congr ?_ ?_ (bounded_to_cleared T _ D A B hD hB rep hb))
-    · exact (congrMul (.eqRefl _) hn).eqTrans (by ipra_ring)
-    · ipra_ring
-  have hE : Γ ⊢[PRAAx] le one (B*D) := positive_product _ _ hB hD
+  have hle : Γ ⊢[PRAAx] le (B*N) (A*D) := Common.le_of_sq_le
+    (le_congr ((congrMul (.eqRefl _) hn).eqTrans (by ipra_ring)) (by ipra_ring)
+      (bounded_to_cleared T _ D A B hD hB rep hb))
+  have hE : Γ ⊢[PRAAx] le one (B*D) := by ipra_pos
   have e := natEq (eq_add_of_le hle)
   refine positive_from_representation _ (monus (A*D) (B*N)) (B*D) (qsub_canonical _ _) hE
     (represents_congr (.eqRefl _) ?_ (.eqRefl _)
@@ -101,16 +96,14 @@ theorem two_sided (a b A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hax : Γ ⊢[
   have hr : Γ ⊢[PRAAx] positive r := actual_positive_fraction A B hB
   have rX : Γ ⊢[PRAAx] qnegative X ≐ Y := reversed_difference a b
   have rY : Γ ⊢[PRAAx] qnegative Y ≐ X := reversed_difference b a
-  refine .orE (le_total (numeratorOf (fstT X)).neg (numeratorOf (fstT X)).pos) ?_ ?_
-  · have hX : (le (numeratorOf (fstT X)).neg (numeratorOf (fstT X)).pos :: Γ) ⊢[PRAAx] positive X :=
-      .andI hax.wk Prf.hyp0
-    exact .andI (slack_radius X A B hB.wk (qsub_canonical _ _) hX hd.wk)
-      (positive_congr (qadd_congr (.eqRefl _) rY.wk.eqSymm) (positive_add _ _ hr.wk hX))
-  · have hY : (le (numeratorOf (fstT X)).pos (numeratorOf (fstT X)).neg :: Γ) ⊢[PRAAx] positive Y :=
-      .andI (axis_congr rX.wk (axis_negative _ hax.wk))
-        (sign_congr ((fst_pair _ _).eqSymm.eqTrans (congrFst rX.wk)) (sign_negative _ Prf.hyp0))
-    exact .andI (positive_congr (qadd_congr (.eqRefl _) rX.wk.eqSymm) (positive_add _ _ hr.wk hY))
-      (slack_radius Y A B hB.wk (qsub_canonical _ _) hY (distance_symmetric a b A B hB hd).wk)
+  ipra_rcases le_total (numeratorOf (fstT X)).neg (numeratorOf (fstT X)).pos as hpos | hneg with *
+  · have hX : _ ⊢[PRAAx] positive X := .andI hax hpos
+    exact .andI (slack_radius X A B hB (qsub_canonical _ _) hX hd)
+      (positive_congr (qadd_congr (.eqRefl _) rY.eqSymm) (positive_add _ _ hr hX))
+  · have hY : _ ⊢[PRAAx] positive Y := .andI (axis_congr rX (axis_negative _ hax))
+      (sign_congr ((fst_pair _ _).eqSymm.eqTrans (congrFst rX)) (sign_negative _ hneg))
+    exact .andI (positive_congr (qadd_congr (.eqRefl _) rX.eqSymm) (positive_add _ _ hr hY))
+      (slack_radius Y A B hB (qsub_canonical _ _) hY (distance_symmetric a b A B hB hd))
 
 /-! ### From an absolute error to a relative one -/
 
@@ -133,7 +126,7 @@ theorem relative_of_absolute (a w Z s Θ : PTm n) (hΘ : Γ ⊢[PRAAx] le one Θ
     (hax : Γ ⊢[PRAAx] axis (qsub a (qmul w Z)))
     (hd : Γ ⊢[PRAAx] distanceBounded a (qmul w Z) one (unit s*Θ)) :
     Γ ⊢[PRAAx] relative a (qmul w Z) w (radiusPoint one (unit s)) := by
-  have slacks := two_sided a (qmul w Z) one (unit s*Θ) (positive_product _ _ (unit_positive (Γ := Γ) s) hΘ) hax hd
+  have slacks := two_sided a (qmul w Z) one (unit s*Θ) (by ipra_pos : Γ ⊢[PRAAx] le one (unit s*Θ)) hax hd
   have tail := positive_multiply _ _ (actual_positive_fraction one (unit s) (unit_positive s)) hlow
   have ids := relative_identities a w Z s Θ hΘ
   exact .andI (positive_congr ids.andE₁.eqSymm (positive_add _ _ slacks.andE₁ tail))

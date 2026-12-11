@@ -32,15 +32,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.WindowLogAntisymmetry
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianRationalHorner (qzero qadd qmul canonical represents qadd_represents qmul_represents qadd_canonical
-  qmul_canonical canonical_unique represents_congr positive_product zero_represents)
-open GaussianRationalMetric (qsub qnegative bounded distanceBounded qsub_canonical qsub_represents
-  qnegative_represents)
-open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
-open GaussianRationalSyntheticDivision (rescale_to qadd_congr qsub_congr qmul_congr)
+open GaussianRationalHorner (qzero qadd qmul)
+open GaussianRationalMetric (qsub qnegative distanceBounded)
+open GaussianRationalSyntheticDivision (qsub_congr)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
-open GaussianRootAlgebra (equal_of_values re_add im_add re_sub im_sub re_mul im_mul re_neg im_neg re_zero im_zero)
 open GaussianExponentialReference (add_sample unit_monotone)
 open GaussianPositiveRationalLogarithm (baseF negativeF sample)
 
@@ -92,7 +88,7 @@ theorem log_antisymmetry (N b P e : PTm n) (hN : Γ ⊢[PRAAx] le one N) (hb : �
   let bP := ap2 baseF kP b
   have hkP := unit_positive (Γ := Γ) kP
   have hke := unit_positive (Γ := Γ) ke
-  have hK : Γ ⊢[PRAAx] le one (unit kP*unit ke) := positive_product _ _ hkP hke
+  have hK : Γ ⊢[PRAAx] le one (unit kP*unit ke) := by ipra_pos
   have eL : Γ ⊢[PRAAx] sample P N b ≐ qadd x1 y1 :=
     add_sample baseF negativeF N (GaussianGammaEulerShift.negativeLogData b) P
   have eL' : Γ ⊢[PRAAx] sample e b N ≐ qadd x2 y2 :=
@@ -110,12 +106,10 @@ theorem log_antisymmetry (N b P e : PTm n) (hN : Γ ⊢[PRAAx] le one N) (hb : �
     (GaussianFastValueCut.distance_difference_same qzero bP qzero x2 zero _ _ hK
       (GaussianRationalPowerDifference.distance_refl_zero qzero _ hK)
       (GaussianNameEquivalence.point_at _ b kP ke (GaussianGammaFiniteApproximantName.log_regular b hb)))
-  refine distance_radius_mono _ _ _ _ _ _ hK (positive_product _ _ (unit_positive P) (unit_positive e)) ?_
-    (distance_congr eL.eqSymm ((qsub_congr (.eqRefl _) eL').eqTrans (neg_sum x2 y2)).eqSymm (.eqRefl _) (.eqRefl _)
-      (GaussianNameArithmetic.sum_distance _ _ _ _ _ _ _ hK d1 d2))
-  exact le_trans (le_of_eq_add (d := zero) (by ipra_ring))
-    (two_clock_mono (unit P) (unit e) (unit kP) (unit ke) (num 7)
-      (unit_monotone (le_add_right _ _)) (unit_monotone (le_add_right _ _)))
+  ipra_radius_mono (distance_congr eL.eqSymm ((qsub_congr (.eqRefl _) eL').eqTrans (neg_sum x2 y2)).eqSymm
+    (.eqRefl _) (.eqRefl _) (GaussianNameArithmetic.sum_distance _ _ _ _ _ _ _ hK d1 d2))
+    with [two_clock_mono (unit P) (unit e) (unit kP) (unit ke) (num 7)
+      (unit_monotone (le_add_right _ _)) (unit_monotone (le_add_right _ _))]
 
 #print axioms log_antisymmetry
 

@@ -43,14 +43,13 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radius_bounded)
-open GaussianRationalHorner (canonical positive_product)
+open GaussianRationalHorner (canonical)
 open GaussianRationalMetric (qsub qnormSq bounded distanceBounded bounded_to_cleared)
 open GaussianRationalReciprocal (power power_canonical bound_congr bounded_product bounded_sum)
-open GaussianRationalLowerBounds (lower lower_to_cleared)
+open GaussianRationalLowerBounds (lower_to_cleared)
 open GaussianRationalL1 (rawGaussian rawDen raw_represents raw_den_positive)
 open RationalGaussianEmbedding (embed)
-open PrimeRemainderPositiveLaplaceRationalExponential (target powerCost sample_power_error)
-open DensityUpperCap (bounded_rescale)
+open PrimeRemainderPositiveLaplaceRationalExponential (powerCost sample_power_error)
 open KernelCapRoot (bounded_or_lower lower_power)
 open KernelCapSample (halfClock halfSample rep_square half_clock_le)
 
@@ -70,11 +69,10 @@ theorem norm_square_bound (s A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) (h : Γ 
 `|z| ≤ 2A/B`. -/
 theorem near_relative (z t ε D A B : PTm n) (hz : Γ ⊢[PRAAx] canonical z) (hD : Γ ⊢[PRAAx] le one D)
     (hB : Γ ⊢[PRAAx] le one B) (ht : Γ ⊢[PRAAx] bounded t A B) (hd : Γ ⊢[PRAAx] distanceBounded z t ε D)
-    (hε : Γ ⊢[PRAAx] le (ε*B) (A*D)) : Γ ⊢[PRAAx] bounded z (two*A) B :=
-  bounded_rescale _ _ _ _ _ (Common.one_le_mul _ _ hB hB) hB
-    (bound_congr (GaussianRationalLinearProduct.add_sub_right t z hz) (.eqRefl _) (.eqRefl _)
-      (bounded_sum t (qsub z t) A B A B hB hB ht (bounded_rescale _ _ _ _ _ hD hB hd hε)))
-    (by ipra_le 0)
+    (hε : Γ ⊢[PRAAx] le (ε*B) (A*D)) : Γ ⊢[PRAAx] bounded z (two*A) B := by
+  have hd' : Γ ⊢[PRAAx] bounded (qsub z t) A B := by ipra_radius_mono hd
+  ipra_radius_mono (bound_congr (GaussianRationalLinearProduct.add_sub_right t z hz) (.eqRefl _) (.eqRefl _)
+    (bounded_sum t (qsub z t) A B A B hB hB ht hd'))
 
 /-! ### The root step -/
 
@@ -100,7 +98,7 @@ theorem root_decay (s k X Y : PTm n) (hk : Γ ⊢[PRAAx] le two k) (hX : Γ ⊢[
       (le_congr (by ipra_ring) (pw_mul_bases two Y k).eqSymm (mul_le_mul_right (pw Y k)
         (le_congr ((pw_succ two one).eqTrans (congrMul (pw_one two) (.eqRefl two))) (.eqRefl _)
           (pw_le_pw_exp Common.one_le_two hk))))
-      (pw_one_le hY k) (positive_product _ _ (raw_den_positive z) (raw_den_positive z))
+      (by ipra_pos) (by ipra_pos [raw_den_positive z])
 
 /-! ### The sample -/
 
@@ -116,16 +114,16 @@ theorem power_ratio (a b J W m : PTm n) (hba : Γ ⊢[PRAAx] le b a) (hm : Γ �
 theorem half_sample_decay (q a b J W m : PTm n) (ha : Γ ⊢[PRAAx] le one a) (hb : Γ ⊢[PRAAx] le one b)
     (hba : Γ ⊢[PRAAx] le b a) (hW : Γ ⊢[PRAAx] le one W) (hm : Γ ⊢[PRAAx] le (m*(two*W)) J)
     (guard : Γ ⊢[PRAAx] le (powerCost a b J (two*W)*pw a J) (unit q*pw b J)) :
-    Γ ⊢[PRAAx] bounded (halfSample q a b J W) (two*pw b m) (pw a m) :=
+    Γ ⊢[PRAAx] bounded (halfSample q a b J W) (two*pw b m) (pw a m) := by
   have haJ : Γ ⊢[PRAAx] le one (pw a J) := pw_one_le ha J
-  root_decay _ (two*W) (pw a m) (pw b m) (by ipra_le 2*sl hW) (pw_one_le ha m) (pw_one_le hb m)
-    (bounded_rescale _ _ _ _ _ haJ (pw_one_le (pw_one_le ha m) _)
-      (near_relative _ _ _ _ _ _ (power_canonical _ _) (unit_positive (halfClock q a b J W)) haJ
-        (radius_bounded (pw b J) (pw a J) haJ)
-        (sample_power_error (halfClock q a b J W) a b J (two*W) ha hb (by ipra_le 2*sl hW+1))
-        (le_trans guard (le_congr (.eqRefl _) (mul_comm _ _)
-          (mul_le_mul_right (pw b J) (GaussianExponentialReference.unit_monotone (half_clock_le q a b J W))))))
-      (power_ratio a b J W m hba hm))
+  refine root_decay _ (two*W) (pw a m) (pw b m) (by ipra_le 2*sl hW) (pw_one_le ha m) (pw_one_le hb m) ?_
+  ipra_radius_mono
+    (near_relative _ _ _ _ _ _ (power_canonical _ _) (unit_positive (halfClock q a b J W)) haJ
+      (radius_bounded (pw b J) (pw a J) haJ)
+      (sample_power_error (halfClock q a b J W) a b J (two*W) ha hb (by ipra_le 2*sl hW+1))
+      (le_trans guard (le_congr (.eqRefl _) (mul_comm _ _)
+        (mul_le_mul_right (pw b J) (GaussianExponentialReference.unit_monotone (half_clock_le q a b J W))))))
+    with [power_ratio a b J W m hba hm]
 
 /-- **The representative kernel sample decays**: `κ ≤ (2 b^m)²/(a^m)²` under the relative guard
 and `m · 2W ≤ J`. -/

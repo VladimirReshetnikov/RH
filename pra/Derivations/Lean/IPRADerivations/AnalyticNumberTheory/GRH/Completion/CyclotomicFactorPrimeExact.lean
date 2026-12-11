@@ -41,7 +41,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CyclotomicFactorPrimeExact
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qzero qadd qmul evaluate horner hornerF horner_zero horner_succ)
+open GaussianRationalHorner (qmul evaluate horner horner_zero horner_succ)
 open GaussianRationalSyntheticDivision (qone qmul_congr qadd_congr qsub_congr)
 open GaussianRationalMetric (qsub qnegative)
 open GaussianRationalReciprocal (power power_zero power_succ)
@@ -56,22 +56,14 @@ open CyclotomicExactDivides (exactAt divisorList divisorMonic cyclotomic_divides
 open CyclotomicExactLevel (exact_at_of_factor one_le_of_phi)
 open CyclotomicFactorPrimeDivisor (noDivisor primeDivisor no_divisor_congr prime_divisor_list
   divisor_degree prime_monic_value subst_primeDivisor)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open FinalLevelCofinalLog (cofinal_weight_guards)
-open FinalLevelCofinalPower (integralDenominator integralNumerator piBracketConclusion piPrecision)
+open FinalLevelCofinalPower (piBracketConclusion piPrecision)
 open FinalLevelDifferentNorm (discriminant)
 open FinalLevelPlaceCount (fullCount)
-open FinalLevelPowerWindow (upper)
-open FinalLevelRationalCutoff (roundUp)
-open FinalLevelTargetPower (levelPower)
 open PrimeRemainderAdmissibleConductor (conductor)
 open PrimeRemainderCenterName (source)
-open PrimeRemainderCofinalPrincipalLevel (cutoffWithPrincipal windowWidth)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
-open PrincipalLevelModulus (progressionModulus)
-open PrincipalLevelPrimeWindowScan (intervalRow selectInterval)
-open PrincipalLevelSplitRoot (betaReal betaImag)
 open PrimeWindowSupplyCofinal (cutoffWithSupply)
 open PrimeWindowTowerFinalSubstitution (supplyThreshold)
 
@@ -152,10 +144,8 @@ theorem exact_at_of_no_divisor (k : PTm n) (hk : Γ ⊢[PRAAx] le (succ zero) k)
 `P_p = ∏_{d ∣ p, d < p} Φ_d` is exact. -/
 theorem exact_at_prime (p : PTm n) (hp : Γ ⊢[PRAAx] AnalyticNumberTheory.Primes.prime p) :
     Γ ⊢[PRAAx] exactAt (pred p) := by
-  have pp : Γ ⊢[PRAAx] p ≐ succ (pred p) := Common.pos_of_one_le (le_trans (le_succ_self one) hp.andE₁)
-  have hk : Γ ⊢[PRAAx] le (succ zero) (pred p) :=
-    (succ_monus_succ _ _).eqSymm.eqTrans (le_congr (.eqRefl _) pp hp.andE₁)
-  exact exact_at_of_no_divisor (pred p) hk (no_divisor_congr pp hp.andE₂)
+  have pp : Γ ⊢[PRAAx] p ≐ succ (pred p) := Common.pos_of_one_le (by ipra_pos [hp.andE₁])
+  exact exact_at_of_no_divisor (pred p) (by ipra_le! with [pp, hp.andE₁]) (no_divisor_congr pp hp.andE₂)
 
 /-! ### Degree and divisibility from exactness at `q` alone -/
 

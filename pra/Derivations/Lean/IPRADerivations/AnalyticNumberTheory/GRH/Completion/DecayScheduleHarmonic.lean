@@ -36,9 +36,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.DecayScheduleHarmonic
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.Products (fact)
-open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S)
-open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt S_mono)
-open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLambda (Sw)
+open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (S_mono)
 open GaussianCoefficientNameBounds (unit)
 open GaussianExponentialReference (unit_monotone)
 open GaussianRootSchedule (binaryLength binary_length_correct)
@@ -55,9 +53,9 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- `a ≤ b + c → a ∸ b ≤ c`. -/
 theorem monus_le_of_le_add {a b c : PTm n} (h : Γ ⊢[PRAAx] le a (b+c)) : Γ ⊢[PRAAx] le (monus a b) c := by
-  refine .orE (le_total a b) ?_ ?_
-  · exact le_congr (Prf.hyp0 : (le a b :: Γ) ⊢[PRAAx] monus a b ≐ zero).eqSymm (.eqRefl _) (zero_le _)
-  · ipra_le! with [h.wk, eq_add_of_le (Prf.hyp0 : (le b a :: Γ) ⊢[PRAAx] le b a)]
+  ipra_rcases le_total a b as hle | hge with [h]
+  · exact le_congr (hle : _ ⊢[PRAAx] monus a b ≐ zero).eqSymm (.eqRefl _) (zero_le _)
+  · ipra_le! with [h, eq_add_of_le hge]
 
 /-- **The log numerator in the cutoff alone.** `N ≤ 2^k → S_harm(M·N, F) − S_harm(M, F) ≤ k·F`. -/
 theorem log_num_le_cutoff (M F N k : PTm n) (hk : Γ ⊢[PRAAx] le N (pw two k)) :
@@ -74,12 +72,10 @@ theorem harmonic_mass_le_cutoff (g : Grid) (k x : PTm n)
       (scalarAt g.source.horizon x))
     (hk : Γ ⊢[PRAAx] le (scalarAt g.source.cutoff x) (pw two k)) :
     Γ ⊢[PRAAx] le (harmonicMass g x) ((two*(k+num 4))*sourceMass g.source x) := by
-  let N := scalarAt g.source.cutoff x
-  let M := scalarAt g.source.mesh x
-  let Hz := scalarAt g.source.horizon x
-  let F := fact Hz
-  refine le_trans (harmonic_le_sw g x) (le_trans (mul_le_mul_left two (harmonic_mangoldt_le N M Hz hN hM hL hCheb)) ?_)
-  dsimp only [N, M, Hz, F]; unfold sourceMass
+  refine le_trans (harmonic_le_sw g x) (le_trans (mul_le_mul_left two
+    (harmonic_mangoldt_le (scalarAt g.source.cutoff x) (scalarAt g.source.mesh x) (scalarAt g.source.horizon x)
+      hN hM hL hCheb)) ?_)
+  unfold sourceMass
   ipra_le! with [mul_le_mul_left (two*fact (scalarAt g.source.cutoff x))
     (log_num_le_cutoff (scalarAt g.source.mesh x) (fact (scalarAt g.source.horizon x)) _ k hk)]
 
@@ -104,13 +100,14 @@ theorem decay_error_small_cutoff (g : Grid) (BM : PTm 1) (k G c e E x : PTm n)
 /-- **The mass is at most the cutoff times the harmonic mass.** Each row weight `m = j + 1` is at most `N`. -/
 theorem mass_le_harmonic (g : Grid) (x : PTm n) :
     Γ ⊢[PRAAx] le (mass g x) (scalarAt g.source.cutoff x*harmonicMass g x) := by
-  let N := scalarAt g.source.cutoff x
   refine le_congr (one_mul _) ?_ (sum_scaled_le_weighted_pair (massBody g) (harmonicBody g) (harmonicBody g)
-    one N zero x x x N ?_)
-  · dsimp only [N]; unfold harmonicMass; ipra_ring
+    one (scalarAt g.source.cutoff x) zero x x x (scalarAt g.source.cutoff x) ?_)
+  · unfold harmonicMass
+    ipra_ring
   · ipra_enter [hj] using [one]
     rw [mass_at, harmonic_at]
-    ipra_le! with [mul_le_mul_right (inst2 (arithmeticCoefficient g.source) (succ (var 0)) (Syn.subst (fun i => var i.succ) x)) hj]
+    ipra_le! with [mul_le_mul_right
+      (inst2 (arithmeticCoefficient g.source) (succ (var 0)) (Syn.subst (fun i => var i.succ) x)) hj]
 
 /-- The grid level: the bit length of `E·(N·2(k+4))·C`, `C` the cost of the quadrature. -/
 def gridLevel (E N k C : PTm n) : PTm n := binaryLength (E*((N*(two*(k+num 4)))*C))

@@ -48,15 +48,15 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.WindowLogProduct
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianDominantPairAlgebra (radiusPoint radius_congr)
+open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaCanonicalExponent (constantF constant_regular constant_at)
-open GaussianNameArithmetic (addF addData multiplyF multiplyData multiplyModulus add_fast multiply_fast)
+open GaussianNameArithmetic (addF addData multiplyData multiplyModulus add_fast multiply_fast)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans cross_at cross_diagonal_at)
 open GaussianNameConjugation (equal_samples_cross pointwiseEqual)
 open GaussianRationalHorner (qzero qadd qmul canonical qmul_canonical)
-open GaussianRationalMetric (qsub bounded distanceBounded)
-open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qone)
+open GaussianRationalMetric (bounded distanceBounded)
+open GaussianRationalSyntheticDivision (qone)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalDistanceOrder (distance_congr distance_triangle_same distance_two_errors)
 open GaussianRationalPolynomialExponential (scalarSum scalarBody)
@@ -103,17 +103,16 @@ theorem radius_input_left (N b r₁ r : PTm n) (hN : Γ ⊢[PRAAx] le one N) (hb
 theorem radius_input_right (N b r₁ r : PTm n) (hN : Γ ⊢[PRAAx] le one N) (hb : Γ ⊢[PRAAx] le one b) :
     Γ ⊢[PRAAx] input exponentF (expRadius N b r₁ r) (expData N b r) :=
   input_widen exponentF _ _ _
-    (GaussianGammaFiniteApproximantName.exponential_input exponentF _ (exp_regular N b r hN hb))
-    (le_congr (.eqRefl _) (add_comm _ _) (le_add_right _ _))
+    (GaussianGammaFiniteApproximantName.exponential_input exponentF _ (exp_regular N b r hN hb)) (le_add_left _ _)
 
 /-- The exponent sample of `x(r)` at the clock `j` is `r λ'` with `λ'` the sample of the named
 logarithm of `b/N` at `logClock N b r j`. -/
 theorem query_at (N b r j : PTm n) :
     Γ ⊢[PRAAx] ap2 exponentF j (expData N b r) ≐
-      qmul r (GaussianPositiveRationalLogarithm.sample (logClock N b r j) b N) :=
-  (GaussianNameArithmetic.multiply_at constantF logF r _ j).eqTrans
-    ((GaussianNameArithmetic.recode_congr (qmul_congr (constant_at _ r) (.eqRefl _))).eqTrans
-      (recode_fixed _ (qmul_canonical _ _)))
+      qmul r (GaussianPositiveRationalLogarithm.sample (logClock N b r j) b N) := by
+  ipra_rw [GaussianNameArithmetic.multiply_at constantF logF r _ j]
+  dsimp only [GaussianNameArithmetic.multiplyRaw]
+  ipra_rw [constant_at _ r, recode_fixed _ (qmul_canonical _ _)]
 
 /-! ### The named exponents add -/
 
@@ -123,8 +122,7 @@ theorem constants_cross (r₁ r r₀ : PTm n) (hr : Γ ⊢[PRAAx] qadd r₁ r �
   apply equal_samples_cross _ _ _ _ (add_fast _ _ r₁ r (constant_regular r₁) (constant_regular r)) (constant_regular r₀)
   unfold pointwiseEqual
   ipra_enter with [hr] using [GaussianRationalHorner.subst_qadd, GaussianNameArithmetic.subst_addData]
-  exact ((add_sample constantF constantF _ _ (var 0)).eqTrans
-    ((qadd_congr (constant_at _ _) (constant_at _ _)).eqTrans hr)).eqTrans (constant_at (var 0) _).eqSymm
+  ipra_rw [add_sample constantF constantF _ _ _, constant_at _ _, constant_at _ _, constant_at _ _, hr]
 
 /-- `r₁ + r = r₀` gives `x(r₀) ~ x(r₁) + x(r)` as names. -/
 theorem exponent_cross (N b r₁ r r₀ : PTm n) (hN : Γ ⊢[PRAAx] le one N) (hb : Γ ⊢[PRAAx] le one b)
@@ -190,9 +188,8 @@ theorem product_law (q N b J₀ J₁ W r B : PTm n) (hN : Γ ⊢[PRAAx] le one N
 
 /-! ### The kernel at the exponent zero -/
 
-theorem zero_radius (W : PTm n) (hW : Γ ⊢[PRAAx] le one W) : Γ ⊢[PRAAx] radiusPoint zero W ≐ qzero :=
-  (radius_congr (zero_mul W).eqSymm (one_mul W).eqSymm).eqTrans
-    (GaussianEulerIncompleteFactorialDenominator.radius_rescale zero one W (le_refl one) hW)
+theorem zero_radius (W : PTm n) (hW : Γ ⊢[PRAAx] le one W) : Γ ⊢[PRAAx] radiusPoint zero W ≐ qzero := by
+  ipra_gauss_eq with [hW] using [radiusPoint, GaussianDominantPairAlgebra.radiusNumerator]
 
 /-- `|κ(0) - 1| ≤ 2/2^q`. -/
 theorem rep_zero (q N b W : PTm n) (hN : Γ ⊢[PRAAx] le one N) (hb : Γ ⊢[PRAAx] le one b)

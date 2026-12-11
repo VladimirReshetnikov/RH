@@ -34,7 +34,6 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianExponentialReference (unit_monotone)
-open GaussianRationalHorner (positive_product)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open GaussianDyadicRowTail (cutoff)
 open RawCharacterFractionalLogWeight (stride)
@@ -48,13 +47,13 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- `2^t ≤ M` gives `t ≤ binaryLength M`. -/
 theorem le_binary_length (t M : PTm n) (h : Γ ⊢[PRAAx] le (unit t) M) :
     Γ ⊢[PRAAx] le t (binaryLength M) := by
-  let m := binaryLength M
-  refine .orE (lt_or_le m t) (le_lt_absurd _ (le_trans (unit_monotone (Prf.hyp0 : lt m t :: Γ ⊢[PRAAx] lt m t))
-      (le_trans h.wk (binary_length_correct M).andE₁))
-    (le_congr (.eqRefl _) (pw_succ two m).eqSymm ?_)) Prf.hyp0
-  have hm := unit_positive (Γ := lt m t :: Γ) m
-  dsimp only [unit] at *
-  ipra_le!
+  ipra_rcases lt_or_le (binaryLength M) t as hlt | hge with [h]
+  · refine le_lt_absurd _ (le_trans (unit_monotone hlt) (le_trans h (binary_length_correct M).andE₁))
+      (le_congr (.eqRefl _) (pw_succ two (binaryLength M)).eqSymm ?_)
+    have hm := unit_positive (Γ := lt (binaryLength M) t :: Γ) (binaryLength M)
+    dsimp only [unit] at hm
+    ipra_le!
+  · exact hge
 
 /-- `e·2^k ≤ 2^{bl(e)+k}`. -/
 theorem pays (e k : PTm n) : Γ ⊢[PRAAx] le (e*unit k) (unit (binaryLength e+k)) :=
@@ -69,9 +68,9 @@ theorem head_precision_later (r b : PTm n) : Γ ⊢[PRAAx] le r (headPrecision r
     PrimeRemainderRetainedDerivativeClock.logPrecision, StageOneOverlapLogDerivative.workingPrecision]
   ipra_le!
 
-theorem lower_den_positive (b : PTm n) : Γ ⊢[PRAAx] le one (RetainedEulerQuotientSchedule.lowerDen b) :=
-  positive_product _ _ Common.one_le_two
-    (positive_product _ _ Common.one_le_two (RetainedFractionalNameInverse.denominator_positive b))
+theorem lower_den_positive (b : PTm n) : Γ ⊢[PRAAx] le one (RetainedEulerQuotientSchedule.lowerDen b) := by
+  unfold RetainedEulerQuotientSchedule.lowerDen
+  ipra_pos [RetainedFractionalNameInverse.denominator_positive b]
 
 /-- **Precision pays the cutoff.** `2^r·(X·bl X) ≤ 2^p` at `X = headCutoff r b`,
 `p = headPrecision r b`. -/
@@ -79,9 +78,8 @@ theorem head_precision_pays (r b : PTm n) :
     Γ ⊢[PRAAx] le (unit r*(headCutoff r b*binaryLength (headCutoff r b))) (unit (headPrecision r b)) := by
   let X := headCutoff r b
   let M := num 4*unit r*RetainedEulerQuotientSchedule.lowerDen b*RetainedEulerQuotientSchedule.coefficientCost X
-  have hsc : Γ ⊢[PRAAx] le one (ChangedLevelPrimeFactor.sampleCost : PTm n) :=
-    le_trans (positive_product _ _ (pw_one_le (Common.one_le_succ (num 2)) (num 8)) (Common.one_le_succ (num 315)))
-      (le_add_left _ _)
+  have hsc : Γ ⊢[PRAAx] le one (ChangedLevelPrimeFactor.sampleCost : PTm n) := by
+    ipra_pos using [ChangedLevelPrimeFactor.sampleCost]
   have hcc : Γ ⊢[PRAAx] le (X*binaryLength X) (RetainedEulerQuotientSchedule.coefficientCost X) := by
     unfold RetainedEulerQuotientSchedule.coefficientCost
     ipra_le! with [mul_le_mul_left (X*binaryLength X) hsc]
@@ -99,7 +97,6 @@ theorem head_cutoff_large (r b t : PTm n) (hb : Γ ⊢[PRAAx] le one b) (ht : Γ
   let A := rate*num 17
   let E := RetainedEulerQuotientSchedule.accuracy b (unit r)
   let S := GaussianDyadicHyperbolaTail.splitAt rate A A E
-  have hrate : Γ ⊢[PRAAx] le one rate := positive_product _ _ (Common.one_le_succ one) hb
   have hS : Γ ⊢[PRAAx] le one S := unit_positive _
   have hrest : Γ ⊢[PRAAx] le one (S*(A*(num 4*(A*unit rate)))) := by
     unfold A; ipra_pos [hS, unit_positive (Γ := Γ) rate]
@@ -124,8 +121,8 @@ theorem column_split (q s : PTm n) :
 
 /-- With `s' = p − columnPrecision q 0`, the column precision fits under `p`. -/
 theorem column_fits (q p : PTm n) (h : Γ ⊢[PRAAx] le (columnPrecision q zero) p) :
-    Γ ⊢[PRAAx] le (columnPrecision q (monus p (columnPrecision q zero))) p :=
-  le_congr ((eq_add_of_le h).eqTrans (column_split q _).eqSymm) (.eqRefl _) (le_refl p)
+    Γ ⊢[PRAAx] le (columnPrecision q (monus p (columnPrecision q zero))) p := by
+  ipra_le! with [eq_add_of_le h, column_split q (monus p (columnPrecision q zero))]
 
 /-- `2^c·2^{p−c} = 2^p` for `c = columnPrecision q 0 ≤ p`. -/
 theorem column_unit (q p : PTm n) (h : Γ ⊢[PRAAx] le (columnPrecision q zero) p) :
