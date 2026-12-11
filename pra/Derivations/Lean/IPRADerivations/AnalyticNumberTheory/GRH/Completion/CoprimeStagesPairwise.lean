@@ -32,18 +32,16 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CoprimeStagesPairwise
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianRationalHorner (qadd qmul evaluate)
-open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr qsub_congr)
+open GaussianRationalSyntheticDivision (qone)
 open GaussianRationalMetric (qsub qnegative)
 open GaussianRationalMonicReduction (evaluate_congr)
-open GaussianReciprocalHorner (qmul_associative)
-open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalReciprocal (power)
 open CyclotomicExactDivides (cyclotomicExact)
 open CyclotomicFactorPrimeExact (monomial_value binomial_value)
-open CoprimeStagesLists (mul plus mul_value plus_value neg_value bezout_transfer subst_mul subst_plus subst_neg)
-open CoprimeStagesSpread (spread spread_factor binomial_case_one binomial_case_two power_exponent subst_spread)
-open CoprimeStagesProducts (phi gauss binomial_split exact_mono subst_phi subst_gauss)
-open CoprimeStagesSeparable (sepPhi coB coprime_binomial subst_sepPhi subst_coB)
+open CoprimeStagesLists (mul plus mul_value plus_value neg_value bezout_transfer)
+open CoprimeStagesSpread (spread spread_factor binomial_case_one binomial_case_two power_exponent)
+open CoprimeStagesProducts (phi gauss binomial_split exact_mono)
+open CoprimeStagesSeparable (sepPhi coB coprime_binomial)
 
 local notation "binomial" => GaussianRationalPowerMinusOne.polynomial
 local notation "monomial" => GaussianRationalPowerMinusOne.monomial
@@ -61,22 +59,15 @@ def coefV (D J : PTm n) : PTm n := Bezout.cur zero one (succ (succ J)) (succ D) 
 
 @[simp] theorem subst_gcdOf {m : ℕ} (σ : Fin n → PTm m) (D J : PTm n) :
     Syn.subst σ (gcdOf D J) = gcdOf (Syn.subst σ D) (Syn.subst σ J) := by
-  show Syn.subst σ (ex (succ (succ J)) ![succ D, succ J]) = _
-  rw [subst_ex2]
-  simp only [ConciseIPRA.PTm.subst_succ]
-  rfl
+  show Syn.subst σ (ex (succ (succ J)) ![succ D, succ J]) = _; rw [subst_ex2]; simp only [ConciseIPRA.PTm.subst_succ]; rfl
 
 @[simp] theorem subst_coefU {m : ℕ} (σ : Fin n → PTm m) (D J : PTm n) :
     Syn.subst σ (coefU D J) = coefU (Syn.subst σ D) (Syn.subst σ J) := by
-  unfold coefU
-  rw [Bezout.subst_cur]
-  simp only [ConciseIPRA.PTm.subst_succ]
+  unfold coefU; rw [Bezout.subst_cur]; simp only [ConciseIPRA.PTm.subst_succ]
 
 @[simp] theorem subst_coefV {m : ℕ} (σ : Fin n → PTm m) (D J : PTm n) :
     Syn.subst σ (coefV D J) = coefV (Syn.subst σ D) (Syn.subst σ J) := by
-  unfold coefV
-  rw [Bezout.subst_cur]
-  simp only [ConciseIPRA.PTm.subst_succ]
+  unfold coefV; rw [Bezout.subst_cur]; simp only [ConciseIPRA.PTm.subst_succ]
 
 /-- `gauss d d · spread d u`, with `Φ_d·X = X^(u·d) − 1`. -/
 def bigX (D J : PTm n) : PTm n := mul (gauss (succ D) (succ D)) (spread (succ D) (coefU D J))
@@ -127,17 +118,9 @@ theorem binomial_coprime (D J z : PTm n) (hExact : Γ ⊢[PRAAx] cyclotomicExact
     (hj : Γ ⊢[PRAAx] lt (succ J) (succ D)) :
     Γ ⊢[PRAAx] qadd (qmul (evaluate (pairA D J) z) (evaluate (phi (succ D)) z))
       (qmul (evaluate (pairBeta D J) z) (evaluate (binomial (succ J)) z)) ≐ qone := by
-  let d := succ D
-  let j := succ J
-  let g := gcdOf D J
-  let u := coefU D J
-  let v := coefV D J
-  let f := evaluate (phi d) z
-  let X := evaluate (bigX D J) z
-  let H := evaluate (binomial j) z
-  let w := evaluate (smallW D J) z
-  let a := evaluate (sepPhi D) z
-  let b := evaluate (coefB D J) z
+  let d := succ D; let j := succ J; let g := gcdOf D J; let u := coefU D J; let v := coefV D J
+  let f := evaluate (phi d) z; let X := evaluate (bigX D J) z; let H := evaluate (binomial j) z
+  let w := evaluate (smallW D J) z; let a := evaluate (sepPhi D) z; let b := evaluate (coefB D J) z
   let pg := power z g
   have hd : Γ ⊢[PRAAx] d ≐ succ (pred d) := congrSucc (pred_succ D).eqSymm
   have hg : Γ ⊢[PRAAx] g ≐ succ (pred g) := Foundations.ChineseRemainder.gcd_pos hd
@@ -148,29 +131,27 @@ theorem binomial_coprime (D J z : PTm n) (hExact : Γ ⊢[PRAAx] cyclotomicExact
     dvd_le ((congrAp2 remF (.eqRefl j) hg.eqSymm).eqTrans hdv.andE₂) (congrSucc (pred_succ J).eqSymm)
   have hlt : Γ ⊢[PRAAx] lt (succ (pred g)) d := le_trans (Common.succ_le_succ hgj) hj
   -- `a·Φ_d + b·(X^g − 1) = 1`
-  have h1 : Γ ⊢[PRAAx] qadd (qmul a f) (qmul b (evaluate (binomial g) z)) ≐ qone :=
-    (qadd_congr (.eqRefl _) (qmul_congr (.eqRefl _)
-      (evaluate_congr (binomial_congr hg) (.eqRefl z)))).eqTrans (coprime_binomial D (pred g) z hExact hlt hgd)
+  have h1 : Γ ⊢[PRAAx] qadd (qmul a f) (qmul b (evaluate (binomial g) z)) ≐ qone := by
+    refine Prf.eqTrans ?_ (coprime_binomial D (pred g) z hExact hlt hgd)
+    dsimp only [a, f, b, d, g] at hg ⊢; unfold coefB
+    ipra_gauss_eq with [evaluate_congr (binomial_congr hg) (.eqRefl z)]
   have hG : Γ ⊢[PRAAx] evaluate (binomial g) z ≐ qsub pg qone := binomial_value g z
   -- `Φ_d·X = z^(u·d) − 1` and `(X^j − 1)·w = z^(v·j) − 1`
   have hFx : Γ ⊢[PRAAx] qmul f X ≐ qsub (power z (u*d)) qone := by
-    have s := spread_factor (Γ := Γ) d u z
-    have bs := binomial_split (Γ := Γ) D z hExact
-    refine (qmul_congr (.eqRefl _) (mul_value _ _ z)).eqTrans ((qmul_associative _ _ _).eqSymm.eqTrans
-      ((qmul_congr bs.eqSymm (.eqRefl _)).eqTrans (s.eqTrans ((binomial_value _ z).eqTrans ?_))))
-    exact qsub_congr (power_exponent z (mul_comm d u)) (.eqRefl _)
+    refine (?_ : Γ ⊢[PRAAx] qmul f X ≐ qmul (evaluate (binomial d) z) (evaluate (spread d u) z)).eqTrans
+      (((spread_factor d u z).eqTrans (binomial_value (d*u) z)).eqTrans ?_)
+    · dsimp only [f, X, d, u]; unfold bigX
+      ipra_gauss_eq with [mul_value (gauss (succ D) (succ D)) (spread (succ D) (coefU D J)) z,
+        binomial_split D z hExact]
+    · ipra_gauss_eq with [power_exponent z (mul_comm d u)]
   have hHw : Γ ⊢[PRAAx] qmul H w ≐ qsub (power z (v*j)) qone :=
-    (spread_factor j v z).eqTrans ((binomial_value _ z).eqTrans
-      (qsub_congr (power_exponent z (mul_comm j v)) (.eqRefl _)))
-  have vMonoW : Γ ⊢[PRAAx] evaluate (CoprimeStagesLists.neg (mul (monomial g) (smallW D J))) z ≐
-      qnegative (qmul pg w) :=
+    ((spread_factor j v z).eqTrans (binomial_value _ z)).eqTrans
+      (GaussianRationalSyntheticDivision.qsub_congr (power_exponent z (mul_comm j v)) (.eqRefl _))
+  have vMono : ∀ {Δ} (p : PTm n), Δ ⊢[PRAAx] evaluate (CoprimeStagesLists.neg (mul (monomial g) p)) z ≐
+      qnegative (qmul (power z g) (evaluate p z)) := fun p =>
     (neg_value _ z).eqTrans (GaussianInverseBinomialRows.negative_congr
-      ((mul_value _ _ z).eqTrans (qmul_congr (monomial_value g z) (.eqRefl _))))
-  have vMonoX : Γ ⊢[PRAAx] evaluate (CoprimeStagesLists.neg (mul (monomial g) (bigX D J))) z ≐
-      qnegative (qmul pg X) :=
-    (neg_value _ z).eqTrans (GaussianInverseBinomialRows.negative_congr
-      ((mul_value _ _ z).eqTrans (qmul_congr (monomial_value g z) (.eqRefl _))))
-  ipra_cases zero_or_succ (caseGap D J) as [h0, hpos] with [h1, hG, hFx, hHw, vMonoW, vMonoX]
+      ((mul_value _ _ z).eqTrans (GaussianRationalSyntheticDivision.qmul_congr (monomial_value g z) (.eqRefl _))))
+  ipra_cases zero_or_succ (caseGap D J) as [h0, hpos] with [h1, hG, hFx, hHw]
   · -- the first Bezout case
     have lxy := (monus_zero _).eqSymm.eqTrans (le_congr (.eqRefl _) h0 (le_add_right (monus (g + v*j) (u*d)) _))
     have lyx := (monus_zero _).eqSymm.eqTrans
@@ -179,17 +160,19 @@ theorem binomial_coprime (D J z : PTm n) (hExact : Γ ⊢[PRAAx] cyclotomicExact
     have bit := (Common.congrSg h0).eqTrans Signum.sg_zero
     have vA : _ ⊢[PRAAx] evaluate (pairA D J) z ≐ qadd a (qmul b X) :=
       (evaluate_congr (RationalArithmetic.select_zero _ _ _ bit) (.eqRefl z)).eqTrans
-        ((plus_value _ _ z).eqTrans (qadd_congr (.eqRefl _) (mul_value _ _ z)))
+        ((plus_value _ _ z).eqTrans (GaussianRationalSyntheticDivision.qadd_congr (.eqRefl _) (mul_value _ _ z)))
     have vB : _ ⊢[PRAAx] evaluate (pairBeta D J) z ≐ qmul b (qnegative (qmul pg w)) :=
       (evaluate_congr (RationalArithmetic.select_zero _ _ _ bit) (.eqRefl z)).eqTrans
-        ((mul_value _ _ z).eqTrans (qmul_congr (.eqRefl _) vMonoW))
-    exact (qadd_congr (qmul_congr vA (.eqRefl _)) (qmul_congr vB (.eqRefl _))).eqTrans (bezout_transfer h1 h2)
+        ((mul_value _ _ z).eqTrans (GaussianRationalSyntheticDivision.qmul_congr (.eqRefl _) (vMono (smallW D J))))
+    refine Prf.eqTrans ?_ (bezout_transfer h1 h2)
+    dsimp only [a, b, X, f, pg, w, H, d, j] at vA vB ⊢
+    ipra_gauss_eq with [vA, vB]
   · -- the second Bezout case
     have bit := (Common.congrSg hpos).eqTrans (Signum.sg_succ _)
     have vA : _ ⊢[PRAAx] evaluate (pairA D J) z ≐ qadd a (qmul b (qnegative (qmul pg X))) :=
       (evaluate_congr (RationalArithmetic.select_one _ _ _ bit) (.eqRefl z)).eqTrans
-        ((plus_value _ _ z).eqTrans (qadd_congr (.eqRefl _) ((mul_value _ _ z).eqTrans
-          (qmul_congr (.eqRefl _) vMonoX))))
+        ((plus_value _ _ z).eqTrans (GaussianRationalSyntheticDivision.qadd_congr (.eqRefl _)
+          ((mul_value _ _ z).eqTrans (GaussianRationalSyntheticDivision.qmul_congr (.eqRefl _) (vMono (bigX D J))))))
     have vB : _ ⊢[PRAAx] evaluate (pairBeta D J) z ≐ qmul b w :=
       (evaluate_congr (RationalArithmetic.select_one _ _ _ bit) (.eqRefl z)).eqTrans (mul_value _ _ z)
     ipra_cases bezout_at d j as [heq1, heq2] with [hpos, h1, hG, hFx, hHw, vA, vB]
@@ -198,7 +181,9 @@ theorem binomial_coprime (D J z : PTm n) (hExact : Γ ⊢[PRAAx] cyclotomicExact
         ((congrMonus (.eqRefl _) heq1).eqTrans (monus_self _))).eqTrans (add_zero _)
       exact lt_zero_absurd (i := pred (caseGap D J)) _ ((monus_zero _).eqTrans (hpos.eqSymm.eqTrans e))
     · have h2 := hG.eqTrans (binomial_case_two g u v d j z f X H w heq2 hFx hHw)
-      exact (qadd_congr (qmul_congr vA (.eqRefl _)) (qmul_congr vB (.eqRefl _))).eqTrans (bezout_transfer h1 h2)
+      refine Prf.eqTrans ?_ (bezout_transfer h1 h2)
+      dsimp only [a, b, X, f, pg, w, H, d, j] at vA vB ⊢
+      ipra_gauss_eq with [vA, vB]
 
 /-- **Pairwise coprimality**: `pairA·Φ_d + pairB·Φ_j = 1` at every point, for `1 ≤ j < d`. -/
 theorem pair_bezout (D J z : PTm n) (hExact : Γ ⊢[PRAAx] cyclotomicExact (succ D))
@@ -206,8 +191,8 @@ theorem pair_bezout (D J z : PTm n) (hExact : Γ ⊢[PRAAx] cyclotomicExact (suc
     Γ ⊢[PRAAx] qadd (qmul (evaluate (pairA D J) z) (evaluate (phi (succ D)) z))
       (qmul (evaluate (pairB D J) z) (evaluate (phi (succ J)) z)) ≐ qone := by
   have bs := binomial_split J z (exact_mono (succ D) (succ J) hExact (le_trans (le_succ_self _) hj))
-  exact (qadd_congr (.eqRefl _) ((qmul_congr (mul_value _ _ z) (.eqRefl _)).eqTrans
-    ((CoprimeStagesLists.mul_assoc_swap _ _ _).eqTrans (qmul_congr (.eqRefl _) bs.eqSymm)))).eqTrans
-    (binomial_coprime D J z hExact hj)
+  unfold pairB
+  refine Prf.eqTrans ?_ (binomial_coprime D J z hExact hj)
+  ipra_gauss_eq with [mul_value (pairBeta D J) (gauss (succ J) (succ J)) z, bs]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CoprimeStagesPairwise

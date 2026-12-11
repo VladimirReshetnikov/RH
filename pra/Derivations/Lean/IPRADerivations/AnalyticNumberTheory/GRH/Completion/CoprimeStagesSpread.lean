@@ -27,13 +27,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CoprimeStagesSpread
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qzero qadd qmul evaluate canonical qadd_canonical qmul_canonical)
-open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr qsub_congr qone_canonical)
+open GaussianRationalHorner (qadd qmul evaluate)
+open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr qsub_congr)
 open GaussianRationalMetric (qsub qnegative)
-open GaussianRationalReciprocal (power power_zero power_succ power_canonical)
+open GaussianRationalReciprocal (power power_zero power_canonical)
 open GaussianRationalPowerAlgebra (qmul_commutative power_add)
-open CoprimeStagesLists (mul plus unit nil mul_value plus_value unit_value nil_value mul_negative
-  geometric_step peel_identity subst_mul subst_plus subst_unit subst_nil)
+open CoprimeStagesLists (mul plus unit nil mul_value plus_value unit_value nil_value geometric_step
+  peel_identity subst_nil)
 open CyclotomicFactorPrimeExact (monomial_value binomial_value)
 
 local notation "binomial" => GaussianRationalPowerMinusOne.polynomial
@@ -62,18 +62,14 @@ def spread (a c : PTm n) : PTm n := ap2 spreadF c a
 ipra_subst spread
 
 theorem spread_zero (a : PTm n) : Γ ⊢[PRAAx] spread a zero ≐ nil := by
-  have e := rec2_zero (Γ := Γ) spreadInitial spreadBody a
-  simp only [spreadInitial, subst_nil] at e
-  exact e
+  simpa only [spread, spreadF, spreadInitial, subst_nil] using rec2_zero (Γ := Γ) spreadInitial spreadBody a
 
 theorem step_program (a S : PTm n) : Γ ⊢[PRAAx] app spreadStepF ![a, S] ≐ spreadStep a S := by
   simpa [spreadStepF] using toPR_eq (Γ := Γ) (spreadStep (var 0) (var 1) : PTm 2) ![a, S]
 
-theorem spread_succ (a c : PTm n) : Γ ⊢[PRAAx] spread a (succ c) ≐ spreadStep a (spread a c) := by
-  have e : Γ ⊢[PRAAx] spread a (succ c) ≐ app spreadStepF ![a, spread a c] :=
-    rec2_succ_app spreadInitial spreadStepF ![var 2, var 1] c a _
-      (by funext i; fin_cases i <;> simp; rfl)
-  exact e.eqTrans (step_program _ _)
+theorem spread_succ (a c : PTm n) : Γ ⊢[PRAAx] spread a (succ c) ≐ spreadStep a (spread a c) :=
+  (rec2_succ_app spreadInitial spreadStepF ![var 2, var 1] c a _
+    (by funext i; fin_cases i <;> simp; rfl)).eqTrans (step_program _ _)
 
 /-- The factorization law at step `c`. -/
 def spreadLaw (a z c : PTm n) : Fm PTm n :=
@@ -85,11 +81,8 @@ ipra_subst spreadLaw [GaussianRationalHorner.subst_qmul, GaussianRationalMetric.
 
 theorem spread_base (a z : PTm n) : Γ ⊢[PRAAx] spreadLaw a z zero := by
   unfold spreadLaw
-  have v : Γ ⊢[PRAAx] evaluate (spread a zero) z ≐ qzero :=
-    (GaussianRationalMonicReduction.evaluate_congr (spread_zero a) (.eqRefl z)).eqTrans (nil_value z)
-  have p0 : Γ ⊢[PRAAx] power z (a*zero) ≐ qone :=
-    (power_exponent z (mul_zero a)).eqTrans (power_zero z)
-  ipra_gauss_eq with [v, p0]
+  ipra_gauss_eq with [GaussianRationalMonicReduction.evaluate_congr (spread_zero a) (.eqRefl z), nil_value z,
+    (power_exponent z (mul_zero a)).eqTrans (power_zero z)]
 
 theorem spread_step (a z c : PTm n) (ih : Γ ⊢[PRAAx] spreadLaw a z c) : Γ ⊢[PRAAx] spreadLaw a z (succ c) := by
   unfold spreadLaw at ih ⊢
@@ -101,9 +94,8 @@ theorem spread_step (a z c : PTm n) (ih : Γ ⊢[PRAAx] spreadLaw a z c) : Γ �
   have e : Γ ⊢[PRAAx] qmul (power z a) (power z (a*c)) ≐ power z (a * succ c) :=
     (qmul_commutative _ _).eqTrans ((power_add z (a*c) a).eqSymm.eqTrans
       (power_exponent z (mul_succ a c).eqSymm))
-  exact (qmul_congr (.eqRefl _) v).eqTrans
-    ((geometric_step (power z a) (power z (a*c)) (evaluate (spread a c) z) (power_canonical _ _) ih).eqTrans
-      (qsub_congr e (.eqRefl _)))
+  exact (qmul_congr (.eqRefl _) v).eqTrans ((geometric_step (power z a) (power z (a*c))
+    (evaluate (spread a c) z) (power_canonical _ _) ih).eqTrans (qsub_congr e (.eqRefl _)))
 
 theorem spread_law (a z c : PTm n) : Γ ⊢[PRAAx] spreadLaw a z c := by
   ipra_induct c (trivial) using [subst_spreadLaw]
@@ -113,8 +105,8 @@ theorem spread_law (a z c : PTm n) : Γ ⊢[PRAAx] spreadLaw a z c := by
 
 /-- **The spread factorization**: `(X^a − 1)·(1 + X^a + … + X^((c−1)a)) = X^(a·c) − 1`. -/
 theorem spread_factor (a c z : PTm n) :
-    Γ ⊢[PRAAx] qmul (evaluate (binomial a) z) (evaluate (spread a c) z) ≐ evaluate (binomial (a*c)) z :=
-  (qmul_congr (binomial_value a z) (.eqRefl _)).eqTrans ((spread_law a z c).eqTrans (binomial_value _ z).eqSymm)
+    Γ ⊢[PRAAx] qmul (evaluate (binomial a) z) (evaluate (spread a c) z) ≐ evaluate (binomial (a*c)) z := by
+  ipra_gauss_eq with [binomial_value a z, spread_law a z c, binomial_value (a*c) z]
 
 /-! ### The two binomial identities -/
 

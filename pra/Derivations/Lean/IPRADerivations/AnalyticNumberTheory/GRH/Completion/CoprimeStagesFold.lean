@@ -27,14 +27,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CoprimeStagesFold
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qzero qadd qmul evaluate)
-open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr qone_canonical qzero_add)
+open GaussianRationalHorner (qadd qmul evaluate)
+open GaussianRationalSyntheticDivision (qone)
 open GaussianRationalMonicReduction (evaluate_congr)
 open CyclotomicExactDivides (cyclotomicExact)
-open CoprimeStagesLists (mul plus nil unit mul_value plus_value nil_value unit_value bezout_product
-  subst_mul subst_plus subst_nil subst_unit)
-open CoprimeStagesProducts (phi gauss gauss_zero gauss_skip gauss_take gauss_keep subst_phi subst_gauss)
-open CoprimeStagesPairwise (pairA pairB pair_bezout subst_pairA subst_pairB)
+open CoprimeStagesLists (mul plus nil unit mul_value plus_value nil_value unit_value subst_nil subst_unit)
+open CoprimeStagesProducts (phi gauss gauss_zero gauss_skip gauss_take gauss_keep)
+open CoprimeStagesPairwise (pairA pairB pair_bezout)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -60,19 +59,16 @@ def bez (k D j : PTm n) : PTm n := ap2 bezF j (pairT k D)
 ipra_subst bez
 
 theorem bez_zero (k D : PTm n) : Γ ⊢[PRAAx] bez k D zero ≐ pairT nil unit := by
-  have e := rec2_zero (Γ := Γ) bezInitial bezBody (pairT k D)
-  simp only [bezInitial, subst_pairT, subst_nil, subst_unit] at e
-  exact e
+  simpa only [bez, bezF, bezInitial, subst_pairT, subst_nil, subst_unit] using
+    rec2_zero (Γ := Γ) bezInitial bezBody (pairT k D)
 
 theorem step_program (k D j S : PTm n) : Γ ⊢[PRAAx] app bezStepF ![k, D, j, S] ≐ bezStep k D j S := by
   simpa [bezStepF] using toPR_eq (Γ := Γ) (bezStep (var 0) (var 1) (var 2) (var 3) : PTm 4) ![k, D, j, S]
 
 theorem bez_succ (k D j : PTm n) : Γ ⊢[PRAAx] bez k D (succ j) ≐ bezStep k D j (bez k D j) := by
-  have e : Γ ⊢[PRAAx] bez k D (succ j) ≐
-      app bezStepF ![fstT (pairT k D), sndT (pairT k D), j, bez k D j] :=
-    rec2_succ_app bezInitial bezStepF ![fstT (var 2), sndT (var 2), var 0, var 1] j (pairT k D) _
-      (by funext i; fin_cases i <;> simp; rfl)
-  refine e.eqTrans ((step_program _ _ _ _).eqTrans ?_)
+  refine (rec2_succ_app bezInitial bezStepF ![fstT (var 2), sndT (var 2), var 0, var 1] j (pairT k D) _
+    (by funext i; fin_cases i <;> simp; rfl)).eqTrans
+      ((step_program (fstT (pairT k D)) (sndT (pairT k D)) j (bez k D j)).eqTrans ?_)
   ipra_congr (bezStep (var 0) (var 1) (var 2) (var 3) : PTm 4)
     with [fst_pair k D, snd_pair k D, Prf.eqRefl j, Prf.eqRefl (bez k D j)]
 
@@ -86,14 +82,10 @@ ipra_subst bezLaw
 
 theorem bez_base (k D z : PTm n) : Γ ⊢[PRAAx] bezLaw k D z zero := by
   refine .impI ?_
-  let Δ := le zero (succ D) :: Γ
-  have vU : Δ ⊢[PRAAx] evaluate (fstT (bez k D zero)) z ≐ qzero :=
-    (evaluate_congr ((congrFst (bez_zero k D)).eqTrans (fst_pair _ _)) (.eqRefl z)).eqTrans (nil_value z)
-  have vV : Δ ⊢[PRAAx] evaluate (sndT (bez k D zero)) z ≐ qone :=
-    (evaluate_congr ((congrSnd (bez_zero k D)).eqTrans (snd_pair _ _)) (.eqRefl z)).eqTrans (unit_value z)
-  have vG : Δ ⊢[PRAAx] evaluate (gauss (succ k) zero) z ≐ qone :=
-    (evaluate_congr (gauss_zero _) (.eqRefl z)).eqTrans (unit_value z)
-  ipra_gauss_eq with [vU, vV, vG]
+  ipra_gauss_eq with [
+    (evaluate_congr ((congrFst (bez_zero k D)).eqTrans (fst_pair _ _)) (.eqRefl z)).eqTrans (nil_value z),
+    (evaluate_congr ((congrSnd (bez_zero k D)).eqTrans (snd_pair _ _)) (.eqRefl z)).eqTrans (unit_value z),
+    (evaluate_congr (gauss_zero (succ k)) (.eqRefl z)).eqTrans (unit_value z)]
 
 private theorem phi_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) : Γ ⊢[PRAAx] phi a ≐ phi b := by
   ipra_congr (phi (var 0) : PTm 1) with [h]
@@ -102,34 +94,36 @@ theorem bez_step (k D z j : PTm n) (hExact : Γ ⊢[PRAAx] cyclotomicExact (succ
     (ih : Γ ⊢[PRAAx] bezLaw k D z j) : Γ ⊢[PRAAx] bezLaw k D z (succ j) := by
   unfold bezLaw
   ipra_enter [hle] with [hExact, ih]
-  let m := succ k; let B := bez k D j
+  let m := succ k
   have prev := Prf.impE ih (le_trans (le_succ_self _) hle)
   ipra_cases zero_or_succ j as [hj, hjs] with [hExact, prev, hle]
   · have keep := (bez_succ k D j).eqTrans (RationalArithmetic.select_zero _ _ _
       ((Common.congrSg hj).eqTrans Signum.sg_zero))
-    exact (qadd_congr (qmul_congr (evaluate_congr (congrFst keep) (.eqRefl z)) (.eqRefl _))
-      (qmul_congr (evaluate_congr (congrSnd keep) (.eqRefl z))
+    exact (GaussianRationalSyntheticDivision.qadd_congr
+      (GaussianRationalSyntheticDivision.qmul_congr (evaluate_congr (congrFst keep) (.eqRefl z)) (.eqRefl _))
+      (GaussianRationalSyntheticDivision.qmul_congr (evaluate_congr (congrSnd keep) (.eqRefl z))
         (evaluate_congr (gauss_skip m j hj) (.eqRefl z)))).eqTrans prev
   · have bit := (Common.congrSg hjs).eqTrans (Signum.sg_succ _)
     ipra_cases zero_or_succ (rem m j) as [hrem, hrem] with [hExact, prev, hle, hjs, bit]
     · -- `j ∣ m`: the Bezout product with the pair `(Φ_d, Φ_j)`
       have take := (bez_succ k D j).eqTrans ((RationalArithmetic.select_one _ _ _ bit).eqTrans
         (RationalArithmetic.select_zero _ _ _ ((Common.congrSg hrem).eqTrans Signum.sg_zero)))
-      have hlt := le_congr (congrSucc hjs) (.eqRefl _) hle
-      have hΦ := evaluate_congr (phi_congr hjs.eqSymm) (.eqRefl z)
-      have pair := pair_bezout D (pred j) z hExact hlt
-      have pair' := (qadd_congr (.eqRefl _) (qmul_congr (.eqRefl _) hΦ.eqSymm)).eqTrans pair
-      have prod := bezout_product prev pair'
+      have pair := pair_bezout D (pred j) z hExact (le_congr (congrSucc hjs) (.eqRefl _) hle)
+      have pair' := (GaussianRationalSyntheticDivision.qadd_congr (.eqRefl _)
+        (GaussianRationalSyntheticDivision.qmul_congr (.eqRefl _)
+          (evaluate_congr (phi_congr hjs.eqSymm) (.eqRefl z)).eqSymm)).eqTrans pair
       have vU := (evaluate_congr ((congrFst take).eqTrans (fst_pair _ _)) (.eqRefl z)).eqTrans
-        ((plus_value _ _ z).eqTrans (qadd_congr (.eqRefl _) ((mul_value _ _ z).eqTrans
-          (qmul_congr (mul_value _ _ z) (.eqRefl _)))))
+        ((plus_value _ _ z).eqTrans (GaussianRationalSyntheticDivision.qadd_congr (.eqRefl _)
+          ((mul_value _ _ z).eqTrans (GaussianRationalSyntheticDivision.qmul_congr (mul_value _ _ z) (.eqRefl _)))))
       have vV := (evaluate_congr ((congrSnd take).eqTrans (snd_pair _ _)) (.eqRefl z)).eqTrans (mul_value _ _ z)
       have vG := (evaluate_congr (gauss_take m j hjs hrem) (.eqRefl z)).eqTrans (mul_value _ _ z)
-      exact (qadd_congr (qmul_congr vU (.eqRefl _)) (qmul_congr vV vG)).eqTrans prod
+      exact (GaussianRationalSyntheticDivision.qadd_congr (GaussianRationalSyntheticDivision.qmul_congr vU (.eqRefl _))
+        (GaussianRationalSyntheticDivision.qmul_congr vV vG)).eqTrans (CoprimeStagesLists.bezout_product prev pair')
     · have keep := (bez_succ k D j).eqTrans ((RationalArithmetic.select_one _ _ _ bit).eqTrans
         (RationalArithmetic.select_one _ _ _ ((Common.congrSg hrem).eqTrans (Signum.sg_succ _))))
-      exact (qadd_congr (qmul_congr (evaluate_congr (congrFst keep) (.eqRefl z)) (.eqRefl _))
-        (qmul_congr (evaluate_congr (congrSnd keep) (.eqRefl z))
+      exact (GaussianRationalSyntheticDivision.qadd_congr
+        (GaussianRationalSyntheticDivision.qmul_congr (evaluate_congr (congrFst keep) (.eqRefl z)) (.eqRefl _))
+        (GaussianRationalSyntheticDivision.qmul_congr (evaluate_congr (congrSnd keep) (.eqRefl z))
           (evaluate_congr (gauss_keep m j hjs hrem) (.eqRefl z)))).eqTrans prev
 
 /-- **The Bezout identity of `Φ_d` and the stages**, at every `j ≤ d`. -/

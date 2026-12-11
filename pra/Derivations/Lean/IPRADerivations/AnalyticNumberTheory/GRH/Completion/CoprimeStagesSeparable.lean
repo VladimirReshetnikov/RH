@@ -32,23 +32,20 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CoprimeStagesSeparable
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianRationalHorner (qadd qmul evaluate)
-open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr)
-open GaussianReciprocalHorner (qmul_associative qadd_commutative)
-open GaussianRationalPowerAlgebra (qmul_commutative)
+open GaussianRationalSyntheticDivision (qone)
 open GaussianExactMonicSampleSeparation (bezoutIdentity)
-open GaussianPowerFactorBezout (leftWitness rightWitness right_witness_evaluation)
+open GaussianPowerFactorBezout (leftWitness right_witness_evaluation)
 open GaussianPowerFactorMonicQuotient (bezout_of_zero_remainder)
 open GaussianRationalEulerDerivative (eulerCoefficients euler_evaluation)
 open GaussianRationalCoefficientScaling (scaled evaluation_linearity)
 open GaussianGammaHarmonicIncrement (reciprocalPoint)
 open CyclotomicRowsConstantBridge (monic_list_length monic_list_lead)
-open CyclotomicProgramTable (cyclotomicDegree)
 open CyclotomicExactDivides (exactAt cyclotomicExact divisorMonic divisorDegree exactQuotient exact_at_of
   positive_value positive_divisor zero_case_degree)
 open CyclotomicCompositeValues (phi_degree_positive)
-open CoprimeStagesLists (mul mul_value mul_left_comm subst_mul)
-open CoprimeStagesProducts (phi exact_mono subst_phi)
-open CoprimeStagesSplit (split divisor_binomial subst_split)
+open CoprimeStagesLists (mul mul_value)
+open CoprimeStagesProducts (phi exact_mono)
+open CoprimeStagesSplit (split divisor_binomial)
 
 local notation "binomial" => GaussianRationalPowerMinusOne.polynomial
 local notation "derivative" => GaussianRationalHornerDerivative.evaluate
@@ -94,36 +91,34 @@ theorem separable (D z : PTm n) (hExact : Γ ⊢[PRAAx] cyclotomicExact (succ D)
     (h2 : Γ ⊢[PRAAx] le two (succ D)) :
     Γ ⊢[PRAAx] qadd (qmul (evaluate (sepPhi D) z) (evaluate (phi (succ D)) z))
       (qmul (evaluate (sepP D) z) (evaluate (divisorMonic D) z)) ≐ qone := by
-  let F := divisorMonic D
   let m := divisorDegree D
-  let H := exactQuotient D
-  let r := reciprocalPoint D
   have hk : Γ ⊢[PRAAx] exactAt D := exact_at_of (succ D) D hExact (le_refl _)
   have hm : Γ ⊢[PRAAx] le one m := divisor_degree_positive D h2
-  have hDs : Γ ⊢[PRAAx] m ≐ succ (pred m) := Common.pos_of_one_le hm
-  have he : Γ ⊢[PRAAx] le one (cyclotomicDegree (succ D)) := phi_degree_positive (succ D) (zero_lt_succ _)
-  have hF : Γ ⊢[PRAAx] Foundations.SequenceComposition.length F ≐ succ m := monic_list_length _ _
-  have bz : Γ ⊢[PRAAx] qadd (qmul (evaluate (sepP D) z) (evaluate F z))
-      (qmul (evaluate (rightWitness H D) z) (derivative F z)) ≐ qone :=
-    bezout_at_point z (bezout_of_zero_remainder F m D hm hF (monic_list_lead _ _) hk)
-  have hv : Γ ⊢[PRAAx] evaluate H z ≐ evaluate (phi (succ D)) z := positive_value D hk he hDs z
-  have sv : Γ ⊢[PRAAx] evaluate (sepPhi D) z ≐ qmul r (qmul z (derivative F z)) :=
-    (evaluation_linearity _ _ z).eqTrans (qmul_congr (.eqRefl _) (euler_evaluation F m z hF))
-  have re : Γ ⊢[PRAAx] qmul (qmul r (qmul (evaluate H z) z)) (derivative F z) ≐
-      qmul (qmul r (qmul z (derivative F z))) (evaluate H z) := by ipra_gauss_eq
-  have x := (qmul_congr sv hv.eqSymm).eqTrans (re.eqSymm.eqTrans
-    (qmul_congr (right_witness_evaluation H D z).eqSymm (.eqRefl _)))
-  exact (qadd_commutative _ _).eqTrans ((qadd_congr (.eqRefl _) x).eqTrans bz)
+  have hF : Γ ⊢[PRAAx] Foundations.SequenceComposition.length (divisorMonic D) ≐ succ m := monic_list_length _ _
+  have bz : Γ ⊢[PRAAx] qadd (qmul (evaluate (sepP D) z) (evaluate (divisorMonic D) z))
+      (qmul (evaluate (GaussianPowerFactorBezout.rightWitness (exactQuotient D) D) z)
+        (derivative (divisorMonic D) z)) ≐ qone :=
+    bezout_at_point z (bezout_of_zero_remainder (divisorMonic D) m D hm hF (monic_list_lead _ _) hk)
+  have hv : Γ ⊢[PRAAx] evaluate (exactQuotient D) z ≐ evaluate (phi (succ D)) z :=
+    positive_value D hk (phi_degree_positive (succ D) (zero_lt_succ _)) (Common.pos_of_one_le hm) z
+  have sv : Γ ⊢[PRAAx] evaluate (sepPhi D) z ≐ qmul (reciprocalPoint D) (qmul z (derivative (divisorMonic D) z)) := by
+    refine (evaluation_linearity _ _ z).eqTrans ?_
+    ipra_gauss_eq with [euler_evaluation (divisorMonic D) m z hF]
+  have rv : Γ ⊢[PRAAx] evaluate (GaussianPowerFactorBezout.rightWitness (exactQuotient D) D) z ≐
+      qmul (reciprocalPoint D) (qmul (evaluate (phi (succ D)) z) z) := by
+    refine (right_witness_evaluation (exactQuotient D) D z).eqTrans ?_
+    ipra_gauss_eq with [hv]
+  refine Prf.eqTrans ?_ bz
+  ipra_gauss_eq with [sv, rv]
 
 /-- **`Φ_d` is coprime to `X^g − 1`** for a proper divisor `g = G+1` of `d = D+1`. -/
 theorem coprime_binomial (D G z : PTm n) (hExact : Γ ⊢[PRAAx] cyclotomicExact (succ D))
     (hlt : Γ ⊢[PRAAx] lt (succ G) (succ D)) (hdiv : Γ ⊢[PRAAx] rem (succ D) (succ G) ≐ zero) :
     Γ ⊢[PRAAx] qadd (qmul (evaluate (sepPhi D) z) (evaluate (phi (succ D)) z))
       (qmul (evaluate (coB D G) z) (evaluate (binomial (succ G)) z)) ≐ qone := by
-  have h2 : Γ ⊢[PRAAx] le two (succ D) := by ipra_le!
-  have pd := divisor_binomial D G z (exact_mono (succ D) D hExact (le_succ_self _)) hlt hdiv
-  exact (qadd_congr (.eqRefl _) ((qmul_congr (mul_value _ _ z) (.eqRefl _)).eqTrans
-    ((CoprimeStagesLists.mul_assoc_swap _ _ _).eqTrans (qmul_congr (.eqRefl _) pd.eqSymm)))).eqTrans
-    (separable D z hExact h2)
+  unfold coB
+  refine Prf.eqTrans ?_ (separable D z hExact (by ipra_le!))
+  ipra_gauss_eq with [mul_value (sepP D) (split (succ D) (succ G) (succ D)) z,
+    divisor_binomial D G z (exact_mono (succ D) D hExact (le_succ_self _)) hlt hdiv]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CoprimeStagesSeparable

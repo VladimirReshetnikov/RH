@@ -34,18 +34,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CoprimeStagesLists
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qzero qadd qmul evaluate canonical qadd_canonical qmul_canonical horner_canonical)
-open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr qsub_congr qone_canonical qzero_add)
-open GaussianRationalMetric (qsub qnegative qnegative_canonical qsub_canonical)
+open GaussianRationalHorner (qzero qadd qmul evaluate canonical horner_canonical)
+open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr qone_canonical)
+open GaussianRationalMetric (qsub qnegative)
 open GaussianRationalPolynomialBuffers (zeros leftPad added pad_length pad_evaluation added_evaluation
   zeros_evaluation)
-open GaussianRationalMonicReduction (singleton singleton_length singleton_evaluation reducedQuotient
+open GaussianRationalMonicReduction (singleton singleton_evaluation reducedQuotient
   reducedRemainder reduction_evaluation)
 open GaussianRationalMonicRemainderUniqueness (sameDecomposition remainder_coefficients_unique_lengths)
-open GaussianReciprocalHorner (qmul_associative qadd_commutative qmul_one_right)
-open GaussianRationalPowerAlgebra (qmul_commutative qmul_shuffle)
-open GaussianRationalSumAlgebra (qadd_associative)
-open GaussianRationalCoefficientScaling (qmul_add)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 
@@ -97,12 +93,12 @@ theorem plus_left_length (A B : PTm n) :
 theorem plus_right_length (A B : PTm n) :
     Γ ⊢[PRAAx] length (leftPad B (monus (length A) (length B))) ≐ plusLength A B := by
   refine (pad_length _ _).eqTrans ?_
+  unfold plusLength
   ipra_cases le_total (length A) (length B) as [h, h]
   · -- `|A| ≤ |B|`: the right summand is not padded
-    exact (congrAdd h (.eqRefl _)).eqTrans ((zero_add _).eqTrans (eq_add_of_le h))
+    ipra_lc natEq h + natEq (eq_add_of_le h)
   · -- `|B| ≤ |A|`: the left summand is not padded
-    exact (add_comm _ _).eqTrans ((eq_add_of_le h).eqSymm.eqTrans
-      ((add_zero _).eqSymm.eqTrans (congrAdd (.eqRefl _) h.eqSymm)))
+    ipra_lc -natEq (eq_add_of_le h) - natEq h
 
 theorem plus_value (A B z : PTm n) :
     Γ ⊢[PRAAx] evaluate (plus A B) z ≐ qadd (evaluate A z) (evaluate B z) :=
@@ -129,8 +125,8 @@ theorem mul_left_comm (a b c : PTm n) : Γ ⊢[PRAAx] qmul a (qmul b c) ≐ qmul
   ipra_gauss_eq
 
 /-- `(a·b)·c = a·(c·b)`. -/
-theorem mul_assoc_swap (a b c : PTm n) : Γ ⊢[PRAAx] qmul (qmul a b) c ≐ qmul a (qmul c b) :=
-  (qmul_associative a b c).eqTrans (qmul_congr (.eqRefl _) (qmul_commutative b c))
+theorem mul_assoc_swap (a b c : PTm n) : Γ ⊢[PRAAx] qmul (qmul a b) c ≐ qmul a (qmul c b) := by
+  ipra_gauss_eq
 
 theorem mul_negative (h w : PTm n) : Γ ⊢[PRAAx] qmul h (qnegative w) ≐ qnegative (qmul h w) := by
   ipra_gauss_eq
@@ -169,20 +165,20 @@ theorem bezout_product {u v f s a b p : PTm n} (h1 : Γ ⊢[PRAAx] qadd (qmul u 
     (h2 : Γ ⊢[PRAAx] qadd (qmul a f) (qmul b p) ≐ qone) :
     Γ ⊢[PRAAx] qadd (qmul (qadd u (qmul (qmul v s) a)) f) (qmul (qmul v b) (qmul s p)) ≐ qone := by
   refine (?_ : Γ ⊢[PRAAx] _ ≐ qadd (qmul u f) (qmul (qmul v s) (qadd (qmul a f) (qmul b p)))).eqTrans
-    ((qadd_congr (.eqRefl _) ((qmul_congr (.eqRefl _) h2).eqTrans (qmul_one_right _ (qmul_canonical _ _)))).eqTrans h1)
+    ((qadd_congr (.eqRefl _) ((qmul_congr (.eqRefl _) h2).eqTrans
+      (GaussianReciprocalHorner.qmul_one_right _ (GaussianRationalHorner.qmul_canonical _ _)))).eqTrans h1)
   ipra_gauss_eq
 
 /-- **Cofactor.** From `u·f + v·s = 1` and `s·c = f·h`: `c = f·(c·u + v·h)`. -/
 theorem bezout_cofactor {u v f s c h : PTm n} (h1 : Γ ⊢[PRAAx] qadd (qmul u f) (qmul v s) ≐ qone)
     (h2 : Γ ⊢[PRAAx] qmul s c ≐ qmul f h) (hc : Γ ⊢[PRAAx] canonical c) :
     Γ ⊢[PRAAx] c ≐ qmul f (qadd (qmul c u) (qmul v h)) := by
-  have a1 : Γ ⊢[PRAAx] qmul c (qmul u f) ≐ qmul f (qmul c u) :=
-    (qmul_associative _ _ _).eqSymm.eqTrans (qmul_commutative _ _)
   have a2 : Γ ⊢[PRAAx] qmul c (qmul v s) ≐ qmul f (qmul v h) :=
-    (mul_left_comm _ _ _).eqTrans ((qmul_congr (.eqRefl _) ((qmul_commutative _ _).eqTrans h2)).eqTrans
-      (mul_left_comm _ _ _))
-  exact (qmul_one_right c hc).eqSymm.eqTrans ((qmul_congr (.eqRefl _) h1.eqSymm).eqTrans
-    ((qmul_add _ _ _).eqTrans ((qadd_congr a1 a2).eqTrans (qmul_add _ _ _).eqSymm)))
+    (mul_left_comm _ _ _).eqTrans ((qmul_congr (.eqRefl _)
+      ((GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans h2)).eqTrans (mul_left_comm _ _ _))
+  refine (GaussianReciprocalHorner.qmul_one_right c hc).eqSymm.eqTrans ((qmul_congr (.eqRefl _) h1.eqSymm).eqTrans
+    ((GaussianRationalCoefficientScaling.qmul_add _ _ _).eqTrans ((qadd_congr (.eqRefl _) a2).eqTrans ?_)))
+  ipra_gauss_eq
 
 /-! ### Zero remainder for a general dividend -/
 
@@ -201,11 +197,9 @@ theorem same_decomposition (W C S e M : PTm n) (he : Γ ⊢[PRAAx] le one e)
     (factor : Γ ⊢[PRAAx] .all (evaluate (Syn.shift S) (var 0) ≐
       qmul (evaluate (Syn.shift W) (var 0)) (evaluate (Syn.shift C) (var 0)))) :
     Γ ⊢[PRAAx] sameDecomposition W (reducedQuotient W S e M) C (reducedRemainder W S e M) (zeros e) := by
-  have point := factor.allOpen
   unfold sameDecomposition
   ipra_enter with [he, hW, lead, hS]
-  exact decomposition_point (Syn.shift W) (Syn.shift C) (Syn.shift S) (Syn.shift e) (Syn.shift M) (var 0)
-    he hW lead hS point
+  exact decomposition_point _ _ _ _ _ (var 0) he hW lead hS factor.allOpen
 
 /-- **Zero remainder from a factorization of a general dividend.** -/
 theorem zero_remainder_of_factor (W C S e c M : PTm n) (he : Γ ⊢[PRAAx] le one e)

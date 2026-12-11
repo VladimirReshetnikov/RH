@@ -41,9 +41,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CoprimeStagesLevel
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianRationalHorner (qadd qmul evaluate)
-open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr)
+open GaussianRationalSyntheticDivision (qone)
 open GaussianRationalMonicReduction (evaluate_congr)
-open GaussianReciprocalHorner (qmul_associative)
 open GaussianPowerFactorMonicQuotient (cofactor cofactor_length power_product_evaluation)
 open CyclotomicRowsConstantBridge (monic_list_length monic_list_lead)
 open CyclotomicProgramTable (cyclotomicList)
@@ -51,12 +50,10 @@ open CyclotomicExactDivides (exactAt cyclotomicExact)
 open CyclotomicCompositeValues (degreeOf monicOf phi_degree_positive)
 open CyclotomicCompositeDivides (dividesBinomial phiDivides)
 open CyclotomicCompositeStage (stage stageCoprime coprimeStages subst_stage)
-open CoprimeStagesLists (mul plus mul_value plus_value value_canonical bezout_cofactor zero_remainder_of_factor
-  subst_mul subst_plus)
-open CoprimeStagesSpread (spread spread_factor subst_spread)
-open CoprimeStagesProducts (phi gauss stage_value binomial_split exact_mono subst_phi subst_gauss)
-open CoprimeStagesPairwise (binomial_congr)
-open CoprimeStagesFold (bez bez_law subst_bez)
+open CoprimeStagesLists (mul plus mul_value plus_value value_canonical zero_remainder_of_factor)
+open CoprimeStagesSpread (spread spread_factor)
+open CoprimeStagesProducts (phi gauss stage_value binomial_split exact_mono subst_phi)
+open CoprimeStagesFold (bez bez_law)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 
 local notation "binomial" => GaussianRationalPowerMinusOne.polynomial
@@ -88,16 +85,9 @@ theorem cofactor_point (k D z : PTm n) (hExact : Γ ⊢[PRAAx] cyclotomicExact k
     (hDS : Γ ⊢[PRAAx] dividesBinomial (stage k (succ D)) k) :
     Γ ⊢[PRAAx] evaluate (cofactorOf k D) z ≐
       qmul (evaluate (phi (succ D)) z) (evaluate (cofactorQuotient k D) z) := by
-  let d := succ D
-  let m := succ k
-  let S := stage k d
-  let Sg := monicOf S
-  let e := degreeOf S
-  let Cof := cofactorOf k D
-  let U := fstT (bez k D d)
-  let V := sndT (bez k D d)
-  let H := binomialQuotient k D
-  let f := evaluate (phi d) z
+  let d := succ D; let m := succ k; let S := stage k d; let Sg := monicOf S
+  let e := degreeOf S; let Cof := cofactorOf k D; let U := fstT (bez k D d)
+  let V := sndT (bez k D d); let H := binomialQuotient k D; let f := evaluate (phi d) z
   have hdk : Γ ⊢[PRAAx] le d k := (succ_monus_succ _ _).eqSymm.eqTrans hlt
   have hdm : Γ ⊢[PRAAx] le d m := le_trans hdk (le_succ_self _)
   have hExactD : Γ ⊢[PRAAx] cyclotomicExact d := exact_mono k d hExact hdk
@@ -109,20 +99,19 @@ theorem cofactor_point (k D z : PTm n) (hExact : Γ ⊢[PRAAx] cyclotomicExact k
   -- `U·Φ_d + V·S_d = 1`
   have bl : Γ ⊢[PRAAx] qadd (qmul (evaluate U z) f) (qmul (evaluate V z) (evaluate (gauss m d) z)) ≐ qone :=
     Prf.impE (bez_law k D z d hExactD) (le_refl _)
-  have sv : Γ ⊢[PRAAx] evaluate Sg z ≐ evaluate (gauss m d) z := stage_value k z d hExact hdm
   have h1 : Γ ⊢[PRAAx] qadd (qmul (evaluate U z) f) (qmul (evaluate V z) (evaluate Sg z)) ≐ qone :=
-    (qadd_congr (.eqRefl _) (qmul_congr (.eqRefl _) sv)).eqTrans bl
+    (GaussianRationalSyntheticDivision.qadd_congr (.eqRefl _)
+      (GaussianRationalSyntheticDivision.qmul_congr (.eqRefl _) (stage_value k z d hExact hdm))).eqTrans bl
   -- `X^m − 1 = Φ_d·H`
-  have hm : Γ ⊢[PRAAx] m ≐ d * quo m d := eq_of_dvd hdiv
-  have bH : Γ ⊢[PRAAx] evaluate (binomial m) z ≐ qmul f (evaluate H z) :=
-    (evaluate_congr (binomial_congr hm) (.eqRefl z)).eqTrans ((spread_factor d (quo m d) z).eqSymm.eqTrans
-      ((qmul_congr (binomial_split D z hExactD) (.eqRefl _)).eqTrans ((qmul_associative _ _ _).eqTrans
-        (qmul_congr (.eqRefl _) (mul_value _ _ z).eqSymm))))
-  have cof := bezout_cofactor h1 (sc.eqTrans bH) (value_canonical Cof z)
-  have vQ : Γ ⊢[PRAAx] evaluate (cofactorQuotient k D) z ≐
-      qadd (qmul (evaluate Cof z) (evaluate U z)) (qmul (evaluate V z) (evaluate H z)) :=
-    (plus_value _ _ z).eqTrans (qadd_congr (mul_value _ _ z) (mul_value _ _ z))
-  exact cof.eqTrans (qmul_congr (.eqRefl _) vQ.eqSymm)
+  have bH : Γ ⊢[PRAAx] evaluate (binomial m) z ≐ qmul f (evaluate H z) := by
+    refine ((evaluate_congr (CoprimeStagesPairwise.binomial_congr (eq_of_dvd hdiv)) (.eqRefl z)).eqTrans
+      (spread_factor d (quo m d) z).eqSymm).eqTrans ?_
+    dsimp only [H, f, d, m]; unfold binomialQuotient
+    ipra_gauss_eq with [binomial_split D z hExactD,
+      mul_value (gauss (succ D) (succ D)) (spread (succ D) (quo (succ k) (succ D))) z]
+  exact (CoprimeStagesLists.bezout_cofactor h1 (sc.eqTrans bH) (value_canonical Cof z)).eqTrans
+    (GaussianRationalSyntheticDivision.qmul_congr (.eqRefl _)
+      ((plus_value _ _ z).eqTrans (GaussianRationalSyntheticDivision.qadd_congr (mul_value _ _ z) (mul_value _ _ z))).eqSymm)
 
 theorem cofactor_factor (k D : PTm n) (hExact : Γ ⊢[PRAAx] cyclotomicExact k)
     (hlt : Γ ⊢[PRAAx] lt (succ D) (succ k)) (hdiv : Γ ⊢[PRAAx] rem (succ k) (succ D) ≐ zero)
@@ -179,7 +168,6 @@ theorem exact_at (k : PTm n) : Γ ⊢[PRAAx] exactAt k :=
 
 section Level
 
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 open CyclotomicRowsEulerRows (differentRows)
 open CyclotomicProgramTable (cyclotomicRow)
 open FinalLevelCofinalPower (integralDenominator integralNumerator piPrecision)
