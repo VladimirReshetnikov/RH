@@ -15,6 +15,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionMellinEndpo
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
+open AgreementChainModel (centreApart)
+open RHContourShiftClearance (right_clearance)
+open RHContourShiftedSeed (rightCentre)
 open CountedDiskPrincipalSplitChart (reportSplitStage)
 open CutTransferCloseEndpoint (gapDenominator)
 open CutTransferCut (HighStageCut)
@@ -65,13 +68,16 @@ def polynomial := table r.g (r.window N y) r.size r.x r.p r.B
 def covers := OrdinaryInvolutionMellinTable.covers r.g (r.window N y) r.size r.x r.p r.B
 def samples := OrdinaryInvolutionMellinTable.samples r.g (r.window N y) r.size r.x r.p r.B
 
-theorem upper (hN : Γ ⊢[PRAAx] le (num 100) N)
-    (h : Γ ⊢[PRAAx] r.covers N y) (s : Γ ⊢[PRAAx] r.samples N y) :
-    let a := r.plan N y
-    Γ ⊢[PRAAx] analytic (a.model (r.polynomial N y)) a.B := by
-  intro a
+/-- The scheduled split supplies both the contour geometry and
+the clearance needed to round points inside the right disk. -/
+theorem geometry (hN : Γ ⊢[PRAAx] le (num 100) N) :
+    let w := r.window N y
+    Γ ⊢[PRAAx] le one w.E ⋏ le w.E w.S ⋏ le w.C w.E ⋏ le (w.S*(w.C+one)) (w.X*w.E) ⋏
+      le w.X (two*w.S) ⋏ le w.U (w.S*w.H) ⋏
+      centreApart w.rb w.Ru w.Rt (rightCentre w.J w.S) one w.S := by
+  intro w
+  let a := r.plan N y
   let c := a.chart
-  let w := r.window N y
   let M := total c (bound modulus c.J)
   have hT : Γ ⊢[PRAAx] le one c.T :=
     Common.one_le_mul _ _ (by ipra_pos) (le_trans (by ipra_pos) (report_length_paid N hN))
@@ -86,16 +92,38 @@ theorem upper (hN : Γ ⊢[PRAAx] le (num 100) N)
     exact le_trans right (by ipra_le!)
   have hC : Γ ⊢[PRAAx] le (C c.T) (E c.T) := by ipra_le! with [hT] using [C,E]
   have hU := (vertical c.J c.T M (list c) hT hW).andE₂
+  ipra_split!
+  · exact hE
+  · exact hES
+  · exact hC
+  · exact left
+  · exact hX
+  · exact hU
+  · exact right_clearance _ _ _ _ _ (le_trans hE hES)
+      (OrdinaryInvolutionBaseClear.clear c r.K r.κ zero hT h8 a.late)
+
+theorem upper (hN : Γ ⊢[PRAAx] le (num 100) N)
+    (h : Γ ⊢[PRAAx] r.covers N y) (s : Γ ⊢[PRAAx] r.samples N y) :
+    let a := r.plan N y
+    Γ ⊢[PRAAx] analytic (a.model (r.polynomial N y)) a.B := by
+  intro a
+  let w := r.window N y
+  ipra_rcases r.geometry N y hN as ⟨hE,hES,hC,left,hX,hU,_⟩
   exact estimates r.g w r.size r.x r.p r.B hE hES hC left hX hU (natural_inverse _) h s
+
+theorem high_cut_of_analytic (hN : Γ ⊢[PRAAx] le (num 100) N) (hy : Γ ⊢[PRAAx] le (num 100) y)
+    (h : Γ ⊢[PRAAx] analytic ((r.plan N y).model (r.polynomial N y)) (r.plan N y).B) :
+    HighStageCut Γ N y one (reportSplitStage one (reportJT one y) (r.plan N y).L)
+      (num 15) (gapDenominator (reportLT N)) := by
+  let a := r.plan N y
+  exact OrdinaryInvolutionUnitEndpoint.high_cut N y a.L a.k r.K r.κ (r.polynomial N y) a.B
+    hN hy a.length_paid a.late (table_length r.g (r.window N y) r.size r.x r.p r.B) h
 
 theorem high_cut (hN : Γ ⊢[PRAAx] le (num 100) N) (hy : Γ ⊢[PRAAx] le (num 100) y)
     (h : Γ ⊢[PRAAx] r.covers N y) (s : Γ ⊢[PRAAx] r.samples N y) :
     HighStageCut Γ N y one (reportSplitStage one (reportJT one y) (r.plan N y).L)
       (num 15) (gapDenominator (reportLT N)) := by
-  let a := r.plan N y
-  exact OrdinaryInvolutionUnitEndpoint.high_cut N y a.L a.k r.K r.κ (r.polynomial N y) a.B
-    hN hy a.length_paid a.late (table_length r.g (r.window N y) r.size r.x r.p r.B)
-    (r.upper N y hN h s)
+  exact r.high_cut_of_analytic N y hN hy (r.upper N y hN h s)
 
 end Rule
 
@@ -104,16 +132,27 @@ structure Inputs (y : PTm 1) where
   covers : unitContext ⊢[PRAAx] rule.covers cutoff y
   samples : unitContext ⊢[PRAAx] rule.samples cutoff y
 
+theorem rh_of_analytic (a b : Rule 1)
+    (ha : unitContext ⊢[PRAAx] analytic ((a.plan cutoff cutoff).model (a.polynomial cutoff cutoff))
+      (a.plan cutoff cutoff).B)
+    (hb : unitContext ⊢[PRAAx] analytic ((b.plan cutoff (two*cutoff)).model (b.polynomial cutoff (two*cutoff)))
+      (b.plan cutoff (two*cutoff)).B) :
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH := by
+  have hn : unitContext ⊢[PRAAx] le (num 100) cutoff := le_add_left (num 100) (var 0)
+  let p := a.plan cutoff cutoff
+  let q := b.plan cutoff (two*cutoff)
+  exact rh_of_high_stage_cut p.L q.L (length_paid cutoff cutoff p.L p.length_paid)
+    (length_paid cutoff (two*cutoff) q.L q.length_paid)
+    (a.high_cut_of_analytic _ _ hn hn ha)
+    (b.high_cut_of_analytic _ _ hn (le_trans hn cutoff_le_double) hb)
+
 theorem rh_of_mellin_estimates (a : Inputs cutoff) (b : Inputs (two*cutoff)) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH := by
   have hn : unitContext ⊢[PRAAx] le (num 100) cutoff := le_add_left (num 100) (var 0)
-  let p := a.rule.plan cutoff cutoff
-  let q := b.rule.plan cutoff (two*cutoff)
-  exact rh_of_high_stage_cut p.L q.L (length_paid cutoff cutoff p.L p.length_paid)
-    (length_paid cutoff (two*cutoff) q.L q.length_paid)
-    (a.rule.high_cut _ _ hn hn a.covers a.samples)
-    (b.rule.high_cut _ _ hn (le_trans hn cutoff_le_double) b.covers b.samples)
+  exact rh_of_analytic a.rule b.rule (a.rule.upper _ _ hn a.covers a.samples)
+    (b.rule.upper _ _ hn b.covers b.samples)
 
+#print axioms Rule.geometry
 #print axioms Rule.upper
 #print axioms Rule.high_cut
 #print axioms rh_of_mellin_estimates

@@ -16,6 +16,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionMellinTable
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
+open ChartDictionaryAffine (centreCap)
+open RHContourSeed (seed)
+open RHContourShiftedSeed (rightCentre)
+open WeightedContourNode (windowTable)
 open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (qsub)
 open GaussianRationalReciprocal (reciprocal qone)
@@ -44,12 +48,14 @@ theorem table_length :
     Γ ⊢[PRAAx] length (table g w N x p B) ≐ succ (order w B) :=
   polynomial_length _ _ _ _ _ _ _ _ _ _ _
 
-theorem estimates
+theorem estimates_of_seed
     (hE : Γ ⊢[PRAAx] le one w.E) (hES : Γ ⊢[PRAAx] le w.E w.S)
     (hC : Γ ⊢[PRAAx] le w.C w.E) (left : Γ ⊢[PRAAx] le (w.S*(w.C+one)) (w.X*w.E))
     (hX : Γ ⊢[PRAAx] le w.X (two*w.S)) (hU : Γ ⊢[PRAAx] le w.U (w.S*w.H))
-    (hf : Γ ⊢[PRAAx] qmul w.f (reciprocal w.f) ≐ qone)
-    (cap : Γ ⊢[PRAAx] covers g w N x p B) (near : Γ ⊢[PRAAx] samples g w N x p B) :
+    (cap : Γ ⊢[PRAAx] covers g w N x p B)
+    (make : (Γ ⊢[PRAAx] centreCap (table g w N x p B) (rightCentre w.J w.S) one (two*w.S) B one) →
+      (Γ ⊢[PRAAx] seed (windowTable (table g w N x p B) (order w B) w.f w.r0)
+        w.K w.rb w.κ w.f w.r0 w.Ru w.Rt (rightCentre w.J w.S) w.S (digits w B))) :
     Γ ⊢[PRAAx] analytic {w with Pw := table g w N x p B} (limit w B) := by
   let Pw := table g w N x p B
   let d := order w B
@@ -60,9 +66,20 @@ theorem estimates
     (by ipra_le! with [hE,hC]) cap
   exact .andI (contour_caps w.J w.S w.X w.U w.H Pw d w.f w.r0 B hS hX hU hP contour)
     (.andI (right_cap w.J w.H w.S Pw d w.f w.r0 B hS hP right)
-      (seed_of_samples (weightBody g) (RHContourMellinWindow.logBody g) w.J w.H w.S N d
-        (data x p w.C w.E w.K w.κ w.f) (qsub w.r0 qone) w.K w.C w.E w.κ w.f w.Ru w.Rt
-        (digits w B) hS hE hC hf near))
+      (make right))
+
+theorem estimates
+    (hE : Γ ⊢[PRAAx] le one w.E) (hES : Γ ⊢[PRAAx] le w.E w.S)
+    (hC : Γ ⊢[PRAAx] le w.C w.E) (left : Γ ⊢[PRAAx] le (w.S*(w.C+one)) (w.X*w.E))
+    (hX : Γ ⊢[PRAAx] le w.X (two*w.S)) (hU : Γ ⊢[PRAAx] le w.U (w.S*w.H))
+    (hf : Γ ⊢[PRAAx] qmul w.f (reciprocal w.f) ≐ qone)
+    (cap : Γ ⊢[PRAAx] covers g w N x p B) (near : Γ ⊢[PRAAx] samples g w N x p B) :
+    Γ ⊢[PRAAx] analytic {w with Pw := table g w N x p B} (limit w B) := by
+  have hS := le_trans hE hES
+  exact estimates_of_seed g w N x p B hE hES hC left hX hU cap fun _ =>
+    seed_of_samples (weightBody g) (RHContourMellinWindow.logBody g) w.J w.H w.S N (order w B)
+      (data x p w.C w.E w.K w.κ w.f) (qsub w.r0 qone) w.K w.C w.E w.κ w.f w.Ru w.Rt
+      (digits w B) hS hE hC hf near
 
 #print axioms table_length
 #print axioms estimates
