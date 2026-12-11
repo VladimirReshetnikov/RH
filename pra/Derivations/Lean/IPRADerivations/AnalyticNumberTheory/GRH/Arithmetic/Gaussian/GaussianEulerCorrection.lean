@@ -65,6 +65,9 @@ def factor (Q p z : PTm n) : PTm n := sel (inst2 eB p Q) (qsub qone z) qone
 private def factorBody : PTm 2 :=
   factor (fstT (var 1)) (var 0) (entry (sndT (var 1)) (var 0))
 
+/-- The exact row program used by the correction product. -/
+abbrev correctionRows : PTm 2 := factorBody
+
 /-- The correction uses the sample at slot p for the local value
 chi(p) times p raised to the negative query. -/
 def correction (Q Z : PTm n) : PTm n := qprod factorBody (succ Q) (pairT Q Z)
