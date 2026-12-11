@@ -4,6 +4,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawC
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.RetainedPhaseOrdinateRecoding
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawCharacterRightStripTail
 import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Core.RewriteTactics
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
 /-! The actual dyadic root weight used by the factorial Euler factors
 at a strict-right real coordinate is bounded above by the reciprocal. -/
@@ -14,7 +16,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryEulerRealWeight
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
+open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalHorner (ofGaussian_canonical qmul)
 open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (qone bound_congr bounded_product)
@@ -33,12 +35,9 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem weight_reciprocal_bound (K a b N : PTm n)
     (hN : Γ ⊢[PRAAx] le one N) (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢[PRAAx] le b a) :
     Γ ⊢[PRAAx] bounded (weight K a b N) one N := by
-  have clear := RawCharacterRightStripTail.power_weight one K a b N hb
-    (le_congr (one_mul b).eqSymm (.eqRefl _) ha) hN
-  have left : Γ ⊢[PRAAx] rootWeight K a b N*N ≐ pw N one*rootWeight K a b N :=
-    (mul_comm _ _).eqTrans (congrMul (pw_one N).eqSymm (.eqRefl _))
-  exact bounded_radius_mono _ _ _ _ _ (unit_positive K) hN
-    (le_congr left.eqSymm (one_mul _).eqSymm clear) (weight_bound K a b N)
+  have clear := RawCharacterRightStripTail.power_weight one K a b N hb (by ipra_le! with [ha]) hN
+  ipra_rw [pw_one] at clear
+  ipra_radius_mono (weight_bound K a b N) with [clear, hN, unit_positive K]
 
 /-- At zero ordinate the existing sample is exactly one for every
 positive denominator of the ordinate. -/
@@ -71,12 +70,10 @@ theorem retained_weight_bound (q o c K p a b den N : PTm n)
     (hden : Γ ⊢[PRAAx] le one den) :
     Γ ⊢[PRAAx] bounded (primeSample q o c K p N a b zero zero den) (num 3) (two*N) := by
   have char := RetainedCharacterDyadicRadius.sample_bound q o c N one (Common.pos_of_one_le hq) ho hc
-  have clock : Γ ⊢[PRAAx] unit one ≐ two := pw_one two
-  have charBound : Γ ⊢[PRAAx] bounded (ChangedLevelCharacterSamples.sample q o c N) (num 3) two :=
-    bound_congr (.eqRefl _) ((congrAdd clock (.eqRefl one)).eqTrans (by ipra_ring)) clock char
-  exact bound_congr (retained_weight_at_real q o c K p a b den N hden).eqSymm (by ipra_ring) (.eqRefl _)
-    (bounded_product _ _ _ _ _ _ Common.one_le_two hN charBound
-      (weight_reciprocal_bound K a b N hN hb ha))
+  ipra_rw [show Γ ⊢[PRAAx] unit (one : PTm n) ≐ two from pw_one two] at char
+  ipra_rw [retained_weight_at_real q o c K p a b den N hden]
+  ipra_radius_mono (bounded_product _ _ _ _ _ _ Common.one_le_two hN char
+    (weight_reciprocal_bound K a b N hN hb ha)) with [hN]
 
 theorem principal_weight_bound (q K p a b den N : PTm n)
     (hN : Γ ⊢[PRAAx] le one N) (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢[PRAAx] le b a)

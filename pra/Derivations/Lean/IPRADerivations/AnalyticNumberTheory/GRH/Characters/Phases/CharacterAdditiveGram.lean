@@ -4,6 +4,7 @@ import IPRADerivations.Core.OrderTactics
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterAdditiveCycleCancellation
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootConjugateComplement
+import IPRADerivations.Core.RewriteTactics
 
 /-! Finite Fourier orthogonality of the actual sampled additive phases. -/
 
@@ -18,13 +19,12 @@ open LeanProofs.IPRA.DiophantineNumberTheory.ModularCertificate (rem_add_congr r
 open LeanProofs.IPRA.AnalyticNumberTheory.CrtBijection (rem_small)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalConjugation (point point_congr subst_point)
-open GaussianRationalDistanceOrder (distance_congr distance_triangle_same)
+open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalFiniteSum (sum)
-open GaussianRationalHorner (qmul subst_qmul qzero)
+open GaussianRationalHorner (qmul subst_qmul)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open MetricTactics (distance_zero_of_bounded bounded_of_distance_zero)
 open QSumTactics (qsum_distance_bounded)
 open CharacterAdditiveCycleCancellation (additiveCycle identity_additive_cycle nonidentity_additive_cycle_bound)
 open CharacterCyclicRootMultiplication (cyclicProductBudget)
@@ -117,25 +117,24 @@ private theorem diagonal_frequency (h a : PTm n) (hh : Γ ⊢[PRAAx] le one h) (
   have zeroClass : Γ ⊢[PRAAx] frequency h a a ≐ h*one+zero := by
     unfold frequency
     ipra_lc -natEq (eq_add_of_le (le_of_lt ha))
-  exact (congrAp2 remF zeroClass (.eqRefl h)).eqTrans
-    ((rem_add_mul (Common.pos_of_one_le hh) one zero).eqTrans (rem_zero h))
+  ipra_rw [zeroClass, rem_add_mul (Common.pos_of_one_le hh) one zero, rem_zero]
 
 private theorem distinct_frequency (h a b : PTm n) (hh : Γ ⊢[PRAAx] le one h)
     (ha : Γ ⊢[PRAAx] lt a h) (hb : Γ ⊢[PRAAx] lt b h) (hne : Γ ⊢[PRAAx] neg (a ≐ b)) :
     Γ ⊢[PRAAx] le one (rem (frequency h a b) h) := by
   apply OrderTactics.one_le_of_ne_zero
   refine .impI ?_
-  let t := frequency h a b
-  let Δ := (rem t h ≐ zero) :: Γ
+  let Δ := (rem (frequency h a b) h ≐ zero) :: Γ
   have pos : Δ ⊢[PRAAx] h ≐ succ (pred h) := Common.pos_of_one_le hh.wk
-  have x : Δ ⊢[PRAAx] t+b ≐ h*one+a := by
-    unfold t frequency
+  have x : Δ ⊢[PRAAx] frequency h a b+b ≐ h*one+a := by
+    unfold frequency
     ipra_lc -natEq (eq_add_of_le (le_of_lt hb.wk))
-  have y : Δ ⊢[PRAAx] rem t h ≐ rem zero h := (show Δ ⊢[PRAAx] rem t h ≐ zero from Prf.hyp0).eqTrans (rem_zero h).eqSymm
-  have left := (congrAp2 remF x (.eqRefl h)).eqTrans ((rem_add_mul pos one a).eqTrans (rem_small pos ha.wk))
-  have right := (rem_add_congr pos y (.eqRefl (rem b h))).eqTrans
-    ((congrAp2 remF (zero_add b) (.eqRefl h)).eqTrans (rem_small pos hb.wk))
-  exact .impE hne.wk (left.eqSymm.eqTrans right)
+  have eqab : Δ ⊢[PRAAx] rem (frequency h a b+b) h ≐ a := by
+    ipra_rw [x, rem_add_mul pos one a, rem_small pos ha.wk]
+  have h0 : Δ ⊢[PRAAx] rem (frequency h a b) h ≐ zero := Prf.hyp0
+  ipra_rw [rem_add_congr pos (h0.eqTrans (rem_zero h).eqSymm) (.eqRefl (rem b h)),
+    zero_add, rem_small pos hb.wk] at eqab
+  exact .impE hne.wk eqab.eqSymm
 
 /-- The diagonal Gram entry is close to the modulus, at the original
 clock and with no replacement of the sampled phase rows. -/
@@ -150,10 +149,8 @@ theorem gram_off_diagonal (p h a b s : PTm n) (hh : Γ ⊢[PRAAx] le one h)
     (ha : Γ ⊢[PRAAx] lt a h) (hb : Γ ⊢[PRAAx] lt b h) (hne : Γ ⊢[PRAAx] neg (a ≐ b))
     (hs : Γ ⊢[PRAAx] le (separationPrecision h) s) (hp : Γ ⊢[PRAAx] le (phasePrecisionFloor s) p) :
     Γ ⊢[PRAAx] bounded (gram p h a b) (h*innerProductBudget+h*cyclicProductBudget*separationDenominator h) (unit s) := by
-  have hU := unit_positive (Γ := Γ) s
-  have close := gram_cycle p h a b s hh hb hp
-  have small := nonidentity_additive_cycle_bound p h (frequency h a b) s hh (distinct_frequency h a b hh ha hb hne) hs hp
-  exact bounded_of_distance_zero hU (distance_triangle_same _ _ qzero _ _ _ hU close (distance_zero_of_bounded hU small))
+  ipra_metric_chain [gram_cycle p h a b s hh hb hp, nonidentity_additive_cycle_bound p h
+    (frequency h a b) s hh (distinct_frequency h a b hh ha hb hne) hs hp] with [unit_positive s]
 
 #print axioms gram_diagonal
 #print axioms gram_off_diagonal

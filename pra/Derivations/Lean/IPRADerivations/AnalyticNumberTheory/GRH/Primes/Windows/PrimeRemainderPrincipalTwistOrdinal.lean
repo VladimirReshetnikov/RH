@@ -4,6 +4,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.RetainedCharac
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderTwistValidity
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.RewriteTactics
 
 /-! The augmented final row is the actual Legendre packet induced to
 the product modulus. At base modulus one it is the literal Legendre
@@ -18,14 +19,14 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (prime_two)
 open LeanProofs.IPRA.AnalyticNumberTheory.Multiplicative (rem_lt')
 open LeanProofs.IPRA.AnalyticNumberTheory.CrtBijection (rem_small)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_mul' dvd_self')
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open ChangedLevelExponentPacket (liftRaw changedRaw changedIndex subst_liftRaw)
+open ChangedLevelExponentPacket (changedRaw changedIndex)
 open ChangedLevelExponentPacketBounds (changedRaw_bounded)
-open ChangedLevelExponentPacketValidity (changedRaw_identity changedRaw_support changedRaw_product digitMul_units subst_changedIndex)
-open ChangedLevelRawProduct (liftCode subst_liftCode)
+open ChangedLevelExponentPacketValidity (changedRaw_identity changedRaw_support changedRaw_product digitMul_units)
+open ChangedLevelRawProduct (liftCode)
 open ChangedLevelReflexivity (changed_index_self)
-open GeneratedExponentTables (block block_entry count indexOfRaw rawAt)
+open GeneratedExponentTables (block_entry count indexOfRaw)
 open PrimeRemainderLegendrePacket (legendreRaw)
 open PrimeRemainderLegendreValidity (legendre_index_live)
 open PrimeRemainderTwistOrdinal (twistIndex twistRaw table table_entry)
@@ -35,8 +36,7 @@ open RetainedCharacterDigitProduct (successor_bit zero_bit zero_of_zero_bit digi
 open RetainedCharacterPrincipalCode (principalRaw principal_digit subst_principalRaw)
 open RetainedCharacterRawExtensionality (raw_ext)
 open RetainedCharacterRawProduct (laws rawProduct raw_product_digit raw_product_bound support_at subst_laws subst_rawProduct)
-open RawCharacterVerifier (digitMulT)
-open RawExponentTableProgram (rawBound rawDigit rawTable totientT subst_totientT subst_rawTable)
+open RawExponentTableProgram (rawBound rawDigit totientT subst_totientT)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -61,12 +61,8 @@ private theorem principal_row (Q A r : PTm n)
       ((add_comm _ _).eqTrans (succ_eq_add_one _).eqSymm)
     have range : Δ ⊢[PRAAx] lt (monus e one) H :=
       le_congr exactDigit (.eqRefl H) (Order.le_of_lt_succ (rem_lt' (Common.succ_pos H) _))
-    have exponent : Δ ⊢[PRAAx] monus a one+monus e one ≐ monus e one :=
-      (congrAdd ((congrMonus oneDigit (.eqRefl one)).eqTrans (monus_self one))
-        (.eqRefl _)).eqTrans (zero_add _)
-    exact read.eqTrans ((digitMul_units H a e (successor_bit oneDigit) vis).eqTrans
-      ((congrSucc ((congrAp2 remF exponent (.eqRefl H)).eqTrans
-        (rem_small (AnalyticNumberTheory.Order.phi_pos hQ) range))).eqTrans exactDigit.eqSymm))
+    ipra_rw [read, digitMul_units H a e (successor_bit oneDigit) vis, oneDigit, monus_self,
+      zero_add, rem_small (AnalyticNumberTheory.Order.phi_pos hQ) range, ← exactDigit]
   · have z := eqb_of_ne nonunit
     exact (read.eqTrans (digit_product_zero_left H a e (zero_bit (pRead.eqTrans z)))).eqTrans
       (zero_of_zero_bit (support.eqTrans z)).eqSymm
@@ -98,29 +94,20 @@ theorem principal_twist_index (q d : PTm n)
   have B : Γ ⊢[PRAAx] laws Q L :=
     .andI (changedRaw_identity dpos Qpos dDiv live.andE₁)
       (.andI (changedRaw_support dpos Qpos dDiv live.andE₁) (changedRaw_product dpos Qpos dDiv live.andE₁))
-  have left : Γ ⊢[PRAAx] liftCode q Q A ≐ liftCode q Q (principalRaw q) := by
-    ipra_congr (liftCode (var 0) (var 1) (var 2) : PTm 3)
-      with [.eqRefl q, .eqRefl Q, augmented_principal q (count q) (.eqRefl _)] using [subst_liftCode]
-  have base := left.eqTrans (principal_lift q Q qpos Qpos qDiv)
-  have blockRead : Γ ⊢[PRAAx] rawTable D d (totientT d) ≐ sndT (entry (block d) j) := by
-    have codeRead : Γ ⊢[PRAAx] rawTable D d (totientT d) ≐ rawTable (rawAt d j) d (totientT d) := by
-      ipra_congr (rawTable (var 0) (var 1) (var 2) : PTm 3)
-        with [live.andE₂.eqSymm, .eqRefl d, .eqRefl _] using [subst_rawTable]
-    exact codeRead.eqTrans (((congrSnd (block_entry d j live.andE₁)).eqTrans (snd_pair _ _)).eqSymm)
+  have base : Γ ⊢[PRAAx] liftCode q Q A ≐ principalRaw Q := by
+    ipra_rw [augmented_principal q (count q) (.eqRefl _)]
+    exact principal_lift q Q qpos Qpos qDiv
   have quadratic : Γ ⊢[PRAAx] liftCode d Q D ≐ L := by
-    change Γ ⊢[PRAAx] liftRaw (rawTable D d (totientT d)) d Q ≐ liftRaw (sndT (entry (block d) j)) d Q
-    ipra_congr (liftRaw (var 0) (var 1) (var 2) : PTm 3)
-      with [blockRead, .eqRefl d, .eqRefl Q] using [subst_liftRaw]
-  have reduced : Γ ⊢[PRAAx] twistRaw q d A ≐ rawProduct Q (principalRaw Q) L := by
-    change Γ ⊢[PRAAx] rawProduct Q (liftCode q Q A) (liftCode d Q D) ≐ _
-    ipra_congr (rawProduct (var 0) (var 1) (var 2) : PTm 3)
-      with [.eqRefl Q, base, quadratic] using [subst_rawProduct]
-  have equal := reduced.eqTrans (principal_product Q L Qpos B (changedRaw_bounded d Q j dpos Qpos dDiv live.andE₁))
-  have rank : Γ ⊢[PRAAx] twistIndex q d (count q) ≐ changedIndex d Q j := by
-    change Γ ⊢[PRAAx] indexOfRaw Q (twistRaw q d A) ≐ indexOfRaw Q L
-    ipra_congr (indexOfRaw (var 0) (var 1) : PTm 2)
-      with [.eqRefl Q, equal] using [indexOfRaw, LeanProofs.IPRA.Foundations.FilteredEnumeration.rank, subst_ap2]
-  exact (table_entry q d (count q) (Order.lt_succ_of_le (le_refl _))).eqTrans rank
+    unfold liftCode L changedRaw
+    ipra_rw [block_entry d j live.andE₁, snd_pair, live.andE₂]
+  ipra_rw [table_entry q d (count q) (Order.lt_succ_of_le (le_refl _))]
+  unfold twistIndex twistRaw changedIndex
+  dsimp only
+  unfold liftCode at base quadratic
+  dsimp only [Q, A, D, L, j] at base quadratic
+  have prod := principal_product Q L Qpos B (changedRaw_bounded d Q j dpos Qpos dDiv live.andE₁)
+  dsimp only [Q, L, j] at prod
+  ipra_rw [base, quadratic, prod]
 
 /-- At base modulus one every row of the original table is the same
 literal Legendre ordinal at d. -/
@@ -135,12 +122,9 @@ theorem ordinary_twist_index (d o : PTm n)
         (RetainedCharacterCycle.modulus_at_least_two one o (Common.pos_of_one_le (le_refl one)) less)
         (le_refl two)
     · exact equal
-  have normalize : Γ ⊢[PRAAx] changedIndex d (one*d) j ≐ changedIndex d d j := by
-    ipra_congr (changedIndex (var 0) (var 1) (var 2) : PTm 3)
-      with [.eqRefl d, one_mul d, .eqRefl j] using [subst_changedIndex]
-  exact (entry_congr (.eqRefl _) endpoint).eqTrans
-    ((principal_twist_index one d (le_refl one) hp hodd).eqTrans (normalize.eqTrans
-      (changed_index_self d j (Common.pos_of_two_le (prime_two hp)) (legendre_index_live d hp hodd).andE₁)))
+  ipra_rw [entry_congr (.eqRefl _) endpoint,
+    principal_twist_index one d (le_refl one) hp hodd, one_mul,
+    changed_index_self d j (Common.pos_of_two_le (prime_two hp)) (legendre_index_live d hp hodd).andE₁]
 
 #print axioms principal_twist_index
 #print axioms ordinary_twist_index

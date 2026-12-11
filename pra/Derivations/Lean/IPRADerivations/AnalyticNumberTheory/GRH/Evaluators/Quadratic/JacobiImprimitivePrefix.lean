@@ -1,6 +1,9 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiCoprimeMobius
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiPositiveMultiplePrefix
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.FactorialLambda
+import IPRADerivations.Core.EvalTactics
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.RewriteTactics
 
 /-! Exact finite signed summation for the coprimality mask of an
 imprimitive Jacobi prefix, before evaluating its individual weights. -/
@@ -15,7 +18,7 @@ open JacobiCoprimeMobius
 open JacobiPositiveMultiplePrefix
   (maskedPositive positiveMultiples masked_positive_at multiple_prefix_sum)
 open LeanProofs.IPRA.AnalyticNumberTheory.FactorialLambda (sum_add2)
-open LeanProofs.IPRA.Signum (sg sg_zero)
+open LeanProofs.IPRA.Signum (sg_zero)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -50,15 +53,8 @@ private def rectangle (s f : PTm 2) : PTm 3 :=
 theorem masked_at (f : PTm 2) (b x i : PTm n) :
     Γ ⊢[PRAAx] inst2 (maskedBody f) i (pairT b x) ≐
       inst2 f (succ i) x*eqb (gcd (succ i) b) one := by
-  have g : Γ ⊢[PRAAx] gcd (succ i) (fstT (pairT b x)) ≐ gcd (succ i) b := by
-    have read := congrInst2 (gcd (var 0) (var 1)) (.eqRefl (succ i)) (fst_pair (Γ := Γ) b x)
-    simpa only [inst2, gcd, subst_ex2, PTm.subst_succ, Syn.subst_var,
-      Matrix.cons_val_zero, Matrix.cons_val_one] using read
-  have read := congrInst2 f (.eqRefl (succ i)) (snd_pair (Γ := Γ) b x)
-  change Γ ⊢[PRAAx] Syn.subst ![i, pairT b x] (maskedBody f) ≐ _
-  simpa only [maskedBody, subst_inst2, subst_fstT, subst_sndT, subst_eqb, gcd,
-    subst_ex2, PTm.subst_succ, PTm.subst_zero, PTm.subst_mul, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one] using congrMul read (Common.congrEqb g (.eqRefl one))
+  ipra_eval [maskedBody]
+  ipra_congr! with [congrInst2 f (.eqRefl (succ i)) (snd_pair (Γ := Γ) b x)]
 
 private theorem rectangle_at (s f : PTm 2) (b x i e : PTm n) :
     Γ ⊢[PRAAx] inst3 (rectangle s f) i e (pairT b x) ≐
@@ -83,49 +79,24 @@ private theorem row_factor (s f : PTm 2) (b x i : PTm n) :
 theorem divisor_column_at (s f : PTm 2) (X b x e : PTm n) :
     Γ ⊢[PRAAx] inst2 (divisorColumn s f) e (pairT X (pairT b x)) ≐
       coefficient s b e*ap2 (sumF (positiveMultiples f)) (quo X e) (pairT e x) := by
-  let p := pairT X (pairT b x)
-  have payload := snd_pair (Γ := Γ) X (pairT b x)
-  have hb := (congrFst payload).eqTrans (fst_pair b x)
-  have hx := (congrSnd payload).eqTrans (snd_pair b x)
-  have hX := fst_pair (Γ := Γ) X (pairT b x)
-  have coeff : Γ ⊢[PRAAx] coefficient s (fstT (sndT p)) e ≐ coefficient s b e := by
-    have read := congrInst2 (coefficient s (var 0) (var 1)) hb (.eqRefl e)
-    simpa only [inst2, subst_coefficient, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] using read
-  have read := congrAp2 (sumF (positiveMultiples f))
-    (congrAp2 quoF hX (.eqRefl e)) (congrPairT (.eqRefl e) hx)
-  change Γ ⊢[PRAAx] Syn.subst ![e, p] (divisorColumn s f) ≐ _
-  simpa only [divisorColumn, subst_coefficient, subst_fstT, subst_sndT, subst_pairT, subst_ap2,
-    PTm.subst_mul, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] using congrMul coeff read
+  ipra_eval [divisorColumn]
 
 private theorem column_factor (s f : PTm 2) (X b x e : PTm n) :
     Γ ⊢[PRAAx] inst2 (pB (rectangle s f)) e (pairT X (pairT b x)) ≐
       inst2 (divisorColumn s f) e (pairT X (pairT b x)) := by
-  have pref := pB_at (Γ := Γ) (rectangle s f) e X (pairT b x)
   have scaled : Γ ⊢[PRAAx] ap2 (sumF (colB (rectangle s f))) X (pairT e (pairT b x)) ≐
       coefficient s b e*ap2 (sumF (maskedPositive f)) X (pairT e x) := by
     refine sum_scale_bounded _ _ X (coefficient s b e) (pairT e x) (pairT e (pairT b x)) ?_
     ipra_enter [inside] using [subst_coefficient]
-    let i : PTm (n+1) := var 0
-    let B := Syn.shift b
-    let E := Syn.shift e
-    let y := Syn.shift x
-    let Δ := lt i (Syn.shift X) :: Γ.map Fm.shift
     rw [inst2_colB]
-    have cell := (congrInst3 (rectangle s f) (.eqRefl i) (fst_pair (Γ := Δ) E (pairT B y)) (snd_pair E (pairT B y))).eqTrans
-      (rectangle_at s f B y i E)
-    have factor := divisor_at (Γ := Δ) s B (succ i) E
-    have read := masked_positive_at (Γ := Δ) f E y i
-    exact cell.eqTrans ((congrMul (.eqRefl _) factor).eqTrans
-      ((by ipra_ring : Δ ⊢[PRAAx] inst2 f (succ i) y*(coefficient s B E*eqb (rem (succ i) E) zero) ≐
-        coefficient s B E*(eqb (rem (succ i) E) zero*inst2 f (succ i) y)).eqTrans
-        (congrMul (.eqRefl _) read.eqSymm)))
-  refine pref.eqTrans (scaled.eqTrans (.eqTrans ?_ (divisor_column_at s f X b x e).eqSymm))
-  ipra_cases (zero_or_succ e) as [zeroIndex, positiveIndex]
-  · have sz := (Common.congrSg zeroIndex).eqTrans sg_zero
-    have vanish : (e ≐ zero) :: Γ ⊢[PRAAx] coefficient s b e ≐ zero :=
-      mul_eq_zero_of_left (mul_eq_zero_of_left sz)
-    exact (mul_eq_zero_of_left vanish).eqTrans (mul_eq_zero_of_left vanish).eqSymm
-  · exact congrMul (.eqRefl _) (multiple_prefix_sum f X e x (Common.one_le_of_pos positiveIndex))
+    ipra_rw [fst_pair, snd_pair, rectangle_at, divisor_at, masked_positive_at]
+    ipra_ring
+  ipra_rw [pB_at, scaled, divisor_column_at]
+  ipra_rcases (zero_or_succ e) as zeroIndex | positiveIndex
+  · unfold coefficient
+    ipra_rw [zeroIndex, sg_zero]
+    ipra_ring
+  · ipra_rw [multiple_prefix_sum f X e x (Common.one_le_of_pos positiveIndex)]
 
 private theorem columns (s f : PTm 2) (X b x : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF (oB (rectangle s f))) X (pairT (succ b) (pairT b x)) ≐
@@ -143,18 +114,12 @@ theorem prefix_expansion (f : PTm 2) (X b x : PTm n) (hb : Γ ⊢[PRAAx] le one 
   have pointwise := sum_add2 (maskedBody f) (oB (rectangle negativeMobius f)) (oB (rectangle positiveMobius f))
     (K := X) (x := pairT b x) (x' := pairT (succ b) (pairT b x)) (z := pairT (succ b) (pairT b x)) (by
       ipra_enter [inside] with [hb]
-      let i : PTm (n+1) := var 0
-      let B := Syn.shift b
-      let y := Syn.shift x
-      let Δ := lt i (Syn.shift X) :: Γ.map Fm.shift
-      have posRow := row_factor (Γ := Δ) positiveMobius f B y i
-      have negRow := row_factor (Γ := Δ) negativeMobius f B y i
-      have read := masked_at (Γ := Δ) f B y i
-      have mask := mask_expansion B (succ i) hb (Common.one_le_succ i)
-      exact posRow.eqTrans ((congrMul (.eqRefl _) mask).eqTrans
-        ((mul_add _ _ _).eqTrans ((add_comm _ _).eqTrans (congrAdd read.eqSymm negRow.eqSymm)))))
-  exact (congrAdd (.eqRefl _) (columns negativeMobius f X b x).eqSymm).eqTrans
-    (pointwise.eqSymm.eqTrans (columns positiveMobius f X b x))
+      ipra_rw [row_factor, row_factor, masked_at,
+        mask_expansion (Syn.shift b) (succ (var 0)) hb (Common.one_le_succ (var 0))]
+      dsimp only [Syn.shift]
+      ipra_ring)
+  ipra_rw [← columns negativeMobius f X b x, ← columns positiveMobius f X b x]
+  exact pointwise.eqSymm
 
 /-- The exact signed identity over the original positive and negative rows. -/
 theorem signed_prefix_expansion (f g : PTm 2) (X b x : PTm n) (hb : Γ ⊢[PRAAx] le one b) :

@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionSemiEuler
 import IPRADerivations.Combinatorics.LegendreDigits
+import IPRADerivations.Core.RewriteTactics
 
 /-!
 # Digits of a number after adding or removing one power of the radix, and after moving one unit
@@ -102,26 +103,19 @@ theorem add_power_carry (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (h : Γ ⊢[PRA
 private theorem quo_split (j w : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (hj : Γ ⊢[PRAAx] lt l j) :
     Γ ⊢[PRAAx] quo w (pw b j) ≐ quo (quo (quo w (pw b l)) b) (pw b (monus j (succ l))) := by
   have factor : Γ ⊢[PRAAx] pw b j ≐ pw b l * pw b (succ (monus j (succ l))) :=
-    (congrPw (.eqRefl b) ((eq_add_of_le hj).eqTrans
-      (by ipra_ring : Γ ⊢[PRAAx] succ l + monus j (succ l) ≐ l + succ (monus j (succ l))))).eqTrans
-      (pw_add b l _)
-  have top : Γ ⊢[PRAAx] pw b (succ (monus j (succ l))) ≐ b * pw b (monus j (succ l)) :=
-    (pw_succ b _).eqTrans (mul_comm _ _)
-  exact (congrAp2 quoF (.eqRefl w) factor).eqTrans
-    ((quo_quo (Common.pos_pw hb l) (Common.pos_pw hb _) w).eqSymm.eqTrans
-      ((congrAp2 quoF (.eqRefl _) top).eqTrans
-        (quo_quo hb (Common.pos_pw hb _) _).eqSymm))
+    (congrPw (.eqRefl b) (show Γ ⊢[PRAAx] j ≐ l + succ (monus j (succ l)) from by
+      ipra_lc natEq (eq_add_of_le hj))).eqTrans (pw_add b l _)
+  ipra_rw [factor, ← quo_quo (Common.pos_pw hb l) (Common.pos_pw hb _) w,
+    pw_succ b _, mul_comm (pw b _) b, ← quo_quo hb (Common.pos_pw hb _) _]
 
 /-- If the digit of `x` at `l` is below `b - 1`, the digits of `x + b ^ l` above `l` are those of
 `x`. -/
 theorem add_power_high (j : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
     (h : Γ ⊢[PRAAx] lt (succ (dg b l x)) b) (hj : Γ ⊢[PRAAx] lt l j) :
     Γ ⊢[PRAAx] dg b j (x + pw b l) ≐ dg b j x := by
-  have inner : Γ ⊢[PRAAx] quo (quo (x + pw b l) (pw b l)) b ≐ quo (quo x (pw b l)) b :=
-    (congrAp2 quoF (quo_add_power b l x hb) (.eqRefl b)).eqTrans (succ_split b l x hb h).andE₁
-  exact congrAp2 remF
-    ((quo_split b l j (x + pw b l) hb hj).eqTrans
-      ((congrAp2 quoF inner (.eqRefl _)).eqTrans (quo_split b l j x hb hj).eqSymm)) (.eqRefl b)
+  unfold dg
+  ipra_rw [quo_split b l j (x + pw b l) hb hj, quo_add_power b l x hb,
+    (succ_split b l x hb h).andE₁, ← quo_split b l j x hb hj]
 
 /-! ## Removing one power -/
 
@@ -143,23 +137,23 @@ private theorem no_carry (z : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
 
 /-- If the digit of `x` at `l` is positive, the digit of `x - b ^ l` at `l` is one less. -/
 theorem sub_power_at (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (h : Γ ⊢[PRAAx] lt zero (dg b l x)) :
-    Γ ⊢[PRAAx] succ (dg b l (monus x (pw b l))) ≐ dg b l x :=
+    Γ ⊢[PRAAx] succ (dg b l (monus x (pw b l))) ≐ dg b l x := by
   have back := restore b l x (power_le_of_digit b l x hb h)
-  (add_power_at b l _ hb (no_carry b l _ hb (lt_congr (.eqRefl _) (digit_congr b l back.eqSymm) h))).eqSymm.eqTrans
-    (digit_congr b l back)
+  have nc := no_carry b l (monus x (pw b l)) hb (lt_congr (.eqRefl _) (digit_congr b l back.eqSymm) h)
+  ipra_rw [← add_power_at b l (monus x (pw b l)) hb nc, back]
 
 /-- If `b ^ l ≤ x`, the digits of `x - b ^ l` below `l` are those of `x`. -/
 theorem sub_power_low (j : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (hle : Γ ⊢[PRAAx] le (pw b l) x)
-    (hj : Γ ⊢[PRAAx] lt j l) : Γ ⊢[PRAAx] dg b j (monus x (pw b l)) ≐ dg b j x :=
-  (add_power_low b l _ j hb hj).eqSymm.eqTrans (digit_congr b j (restore b l x hle))
+    (hj : Γ ⊢[PRAAx] lt j l) : Γ ⊢[PRAAx] dg b j (monus x (pw b l)) ≐ dg b j x := by
+  ipra_rw [← add_power_low b l (monus x (pw b l)) j hb hj, restore b l x hle]
 
 /-- If the digit of `x` at `l` is positive, the digits of `x - b ^ l` above `l` are those of `x`. -/
 theorem sub_power_high (j : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
     (h : Γ ⊢[PRAAx] lt zero (dg b l x)) (hj : Γ ⊢[PRAAx] lt l j) :
-    Γ ⊢[PRAAx] dg b j (monus x (pw b l)) ≐ dg b j x :=
+    Γ ⊢[PRAAx] dg b j (monus x (pw b l)) ≐ dg b j x := by
   have back := restore b l x (power_le_of_digit b l x hb h)
-  (add_power_high b l _ j hb (no_carry b l _ hb (lt_congr (.eqRefl _) (digit_congr b l back.eqSymm) h)) hj).eqSymm.eqTrans
-    (digit_congr b j back)
+  have nc := no_carry b l (monus x (pw b l)) hb (lt_congr (.eqRefl _) (digit_congr b l back.eqSymm) h)
+  ipra_rw [← add_power_high b l (monus x (pw b l)) j hb nc hj, back]
 
 /-- If `b ^ l ≤ x` and the digit of `x` at `l` is zero, the digit of `x - b ^ l` at `l` is
 `b - 1`. -/
@@ -212,19 +206,21 @@ private theorem lifted_le (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (hl : Γ ⊢[
 theorem plus_move_hi (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (hl : Γ ⊢[PRAAx] lt lo hi)
     (hlo : Γ ⊢[PRAAx] lt zero (dg b lo x)) (hhi : Γ ⊢[PRAAx] lt (succ (dg b hi x)) b) :
     Γ ⊢[PRAAx] dg b hi (x + moveShift b lo hi) ≐ succ (dg b hi x) := by
-  have lifted : Γ ⊢[PRAAx] lt zero (dg b lo (x + pw b hi)) :=
-    lt_congr (.eqRefl _) (lifted_lo b lo hi x hb hl).eqSymm hlo
-  exact (digit_congr b hi (plus_move_eq b lo hi x hb hl)).eqTrans
-    ((sub_power_high b lo (x + pw b hi) hi hb lifted hl).eqTrans (add_power_at b hi x hb hhi))
+  have lifted : Γ ⊢[PRAAx] lt zero (dg b lo (x + pw b hi)) := by
+    ipra_rw [lifted_lo b lo hi x hb hl]
+    exact hlo
+  ipra_rw [plus_move_eq b lo hi x hb hl, sub_power_high b lo (x + pw b hi) hi hb lifted hl,
+    add_power_at b hi x hb hhi]
 
 /-- A legitimate move up: the digit at `lo` drops by one. -/
 theorem plus_move_lo (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (hl : Γ ⊢[PRAAx] lt lo hi)
     (hlo : Γ ⊢[PRAAx] lt zero (dg b lo x)) :
     Γ ⊢[PRAAx] succ (dg b lo (x + moveShift b lo hi)) ≐ dg b lo x := by
-  have lifted : Γ ⊢[PRAAx] lt zero (dg b lo (x + pw b hi)) :=
-    lt_congr (.eqRefl _) (lifted_lo b lo hi x hb hl).eqSymm hlo
-  exact (congrSucc (digit_congr b lo (plus_move_eq b lo hi x hb hl))).eqTrans
-    ((sub_power_at b lo (x + pw b hi) hb lifted).eqTrans (lifted_lo b lo hi x hb hl))
+  have lifted : Γ ⊢[PRAAx] lt zero (dg b lo (x + pw b hi)) := by
+    ipra_rw [lifted_lo b lo hi x hb hl]
+    exact hlo
+  ipra_rw [plus_move_eq b lo hi x hb hl, sub_power_at b lo (x + pw b hi) hb lifted,
+    lifted_lo b lo hi x hb hl]
 
 /-- A legitimate move up leaves the digits at the other positions. -/
 theorem plus_move_other (j : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (hl : Γ ⊢[PRAAx] lt lo hi)
@@ -243,19 +239,20 @@ theorem plus_move_other (j : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (hl
 
 /-- A move up from a number without a unit at `lo` leaves the digit `b - 1` at `lo`. -/
 theorem plus_move_borrow (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (hl : Γ ⊢[PRAAx] lt lo hi)
-    (hlo : Γ ⊢[PRAAx] dg b lo x ≐ zero) : Γ ⊢[PRAAx] succ (dg b lo (x + moveShift b lo hi)) ≐ b :=
-  (congrSucc (digit_congr b lo (plus_move_eq b lo hi x hb hl))).eqTrans
-    (sub_power_borrow b lo (x + pw b hi) hb (lifted_le b lo hi x hb hl)
-      ((lifted_lo b lo hi x hb hl).eqTrans hlo))
+    (hlo : Γ ⊢[PRAAx] dg b lo x ≐ zero) : Γ ⊢[PRAAx] succ (dg b lo (x + moveShift b lo hi)) ≐ b := by
+  ipra_rw [plus_move_eq b lo hi x hb hl]
+  exact sub_power_borrow b lo (x + pw b hi) hb (lifted_le b lo hi x hb hl)
+    ((lifted_lo b lo hi x hb hl).eqTrans hlo)
 
 /-- A move up into a full digit at `hi` leaves the digit zero at `hi`. -/
 theorem plus_move_carry (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (hl : Γ ⊢[PRAAx] lt lo hi)
     (hlo : Γ ⊢[PRAAx] lt zero (dg b lo x)) (hhi : Γ ⊢[PRAAx] succ (dg b hi x) ≐ b) :
     Γ ⊢[PRAAx] dg b hi (x + moveShift b lo hi) ≐ zero := by
-  have lifted : Γ ⊢[PRAAx] lt zero (dg b lo (x + pw b hi)) :=
-    lt_congr (.eqRefl _) (lifted_lo b lo hi x hb hl).eqSymm hlo
-  exact (digit_congr b hi (plus_move_eq b lo hi x hb hl)).eqTrans
-    ((sub_power_high b lo (x + pw b hi) hi hb lifted hl).eqTrans (add_power_carry b hi x hb hhi))
+  have lifted : Γ ⊢[PRAAx] lt zero (dg b lo (x + pw b hi)) := by
+    ipra_rw [lifted_lo b lo hi x hb hl]
+    exact hlo
+  ipra_rw [plus_move_eq b lo hi x hb hl, sub_power_high b lo (x + pw b hi) hi hb lifted hl,
+    add_power_carry b hi x hb hhi]
 
 /-- `x - δ = (x - b ^ hi) + b ^ lo` if the digit of `x` at `hi` is positive. -/
 theorem minus_move_eq (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (hl : Γ ⊢[PRAAx] lt lo hi)
@@ -279,18 +276,16 @@ private theorem dropped_room (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (hl : Γ �
 /-- A legitimate move down: the digit at `lo` grows by one. -/
 theorem minus_move_lo (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (hl : Γ ⊢[PRAAx] lt lo hi)
     (hhi : Γ ⊢[PRAAx] lt zero (dg b hi x)) (hlo : Γ ⊢[PRAAx] lt (succ (dg b lo x)) b) :
-    Γ ⊢[PRAAx] dg b lo (monus x (moveShift b lo hi)) ≐ succ (dg b lo x) :=
-  (digit_congr b lo (minus_move_eq b lo hi x hb hl hhi)).eqTrans
-    ((add_power_at b lo _ hb (dropped_room b lo hi x hb hl hhi hlo)).eqTrans
-      (congrSucc (dropped_lo b lo hi x hb hl hhi)))
+    Γ ⊢[PRAAx] dg b lo (monus x (moveShift b lo hi)) ≐ succ (dg b lo x) := by
+  ipra_rw [minus_move_eq b lo hi x hb hl hhi, add_power_at b lo _ hb (dropped_room b lo hi x hb hl hhi hlo),
+    dropped_lo b lo hi x hb hl hhi]
 
 /-- A legitimate move down: the digit at `hi` drops by one. -/
 theorem minus_move_hi (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (hl : Γ ⊢[PRAAx] lt lo hi)
     (hhi : Γ ⊢[PRAAx] lt zero (dg b hi x)) (hlo : Γ ⊢[PRAAx] lt (succ (dg b lo x)) b) :
-    Γ ⊢[PRAAx] succ (dg b hi (monus x (moveShift b lo hi))) ≐ dg b hi x :=
-  (congrSucc ((digit_congr b hi (minus_move_eq b lo hi x hb hl hhi)).eqTrans
-    (add_power_high b lo _ hi hb (dropped_room b lo hi x hb hl hhi hlo) hl))).eqTrans
-    (sub_power_at b hi x hb hhi)
+    Γ ⊢[PRAAx] succ (dg b hi (monus x (moveShift b lo hi))) ≐ dg b hi x := by
+  ipra_rw [minus_move_eq b lo hi x hb hl hhi,
+    add_power_high b lo _ hi hb (dropped_room b lo hi x hb hl hhi hlo) hl, sub_power_at b hi x hb hhi]
 
 /-- A legitimate move down leaves the digits at the other positions. -/
 theorem minus_move_other (j : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (hl : Γ ⊢[PRAAx] lt lo hi)
@@ -309,9 +304,9 @@ theorem minus_move_other (j : PTm n) (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (h
 /-- A move down into a full digit at `lo` leaves the digit zero at `lo`. -/
 theorem minus_move_carry (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (hl : Γ ⊢[PRAAx] lt lo hi)
     (hhi : Γ ⊢[PRAAx] lt zero (dg b hi x)) (hlo : Γ ⊢[PRAAx] succ (dg b lo x) ≐ b) :
-    Γ ⊢[PRAAx] dg b lo (monus x (moveShift b lo hi)) ≐ zero :=
-  (digit_congr b lo (minus_move_eq b lo hi x hb hl hhi)).eqTrans
-    (add_power_carry b lo _ hb ((congrSucc (dropped_lo b lo hi x hb hl hhi)).eqTrans hlo))
+    Γ ⊢[PRAAx] dg b lo (monus x (moveShift b lo hi)) ≐ zero := by
+  ipra_rw [minus_move_eq b lo hi x hb hl hhi]
+  exact add_power_carry b lo _ hb ((congrSucc (dropped_lo b lo hi x hb hl hhi)).eqTrans hlo)
 
 /-- Moving up and then down returns the number. -/
 theorem plus_minus : Γ ⊢[PRAAx] monus (x + moveShift b lo hi) (moveShift b lo hi) ≐ x := add_monus _ _
