@@ -99,6 +99,24 @@ private theorem le_zero_add (v : PTm n) : Γ ⊢[PRAAx] rationalLE v (add (natCo
   have hD := RationalArgmin.denominator_positive (Γ := Γ) v
   exact order_of_representations _ _ a a D D raw added hD hD (le_refl _)
 
+/-- Any contiguous segment of a finite nonnegative fold is bounded
+by the full fold, including a segment that starts beyond index zero. -/
+theorem segment_le (f : PTm 2) (a L N x : PTm n) (inside : Γ ⊢[PRAAx] le (a+L) N)
+    (rows : Γ ⊢[PRAAx] nonnegativeRows f N x) :
+    Γ ⊢[PRAAx] rationalLE (sum (offB f) L (pairT a x)) (sum f N x) := by
+  let part := sum (offB f) L (pairT a x)
+  let before := sum f a x
+  have start := le_trans (le_add_right a L) inside
+  have positive : Γ ⊢[PRAAx] nonnegative before := by
+    apply sum_nonnegative
+    unfold nonnegativeRows
+    ipra_enter [hi] with [start]
+    exact Prf.impE rows.allOpen.wk (lt_of_lt_of_le hi start)
+  have included := RationalArgmin.transitive (le_zero_add part)
+    (add_monotone _ _ _ _ positive (reflexive part))
+  exact RationalArgmin.transitive (rationalLE_congr (.eqRefl _) (split f a L x).eqSymm included)
+    (prefix_le f (a+L) N x inside rows)
+
 /-- Each literal entry is bounded by the finite sum of nonnegative entries. -/
 theorem entry_le_sum (f : PTm 2) (i N x : PTm n) (hi : Γ ⊢[PRAAx] lt i N)
     (rows : Γ ⊢[PRAAx] nonnegativeRows f N x) :
@@ -118,6 +136,7 @@ theorem entry_le_sum (f : PTm 2) (i N x : PTm n) (hi : Γ ⊢[PRAAx] lt i N)
 
 #print axioms sum_nonnegative
 #print axioms prefix_le
+#print axioms segment_le
 #print axioms entry_le_sum
 #print axioms product_nonnegative
 
