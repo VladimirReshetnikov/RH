@@ -1,5 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.OrdinaryFactorialPrimeSupport
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.OrdinaryEulerRealRetiming
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.OrdinaryEulerPrimeProjection
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedInvolutionWeightedSum
 import IPRADerivations.Analysis.Names.Differences.GaussianNamedDifference
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RetainedCharacterColumnReindex
 
@@ -39,6 +41,10 @@ open OrdinaryEulerFactorMargins (factorLinearSum)
 open OrdinaryFactorialPrimeSupport (prefix_mask linear_prefix)
 open CharacterRootPhaseCutoffs (phasePrecisionFloor productBudget)
 open OrdinaryEulerRealRetiming (retained_retiming principal_retiming)
+open OrdinaryEulerPrimeProjection
+  (negativeRealTwice project_congr project_zero projectBody project_at sum_project
+    primeWeightBody primeWeightData subst_primeWeightData prime_weight_at)
+open RetainedInvolutionWeightedSum (eulerBody euler_body_at parameters subst_parameters)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -218,6 +224,47 @@ theorem principal_prime_sum (q M K p c L a b den u : PTm n)
     (local_compare (entry Z' i) w (value (sh q) (count (sh q)) (sh c) (sh L) (sh a) (sh b) i) one _
       read (distance_congr (.eqRefl _) right (.eqRefl _) (.eqRefl _) changeWeight))
 
+/-- The linearized factorial correction is minus twice the real part of the
+same weighted character cutoff used in finite character orthogonality. -/
+theorem prime_sum_project (q o c L a b M residue : PTm n) :
+    Γ ⊢[PRAAx] primeLinearSum q o c L a b M ≐ negativeRealTwice
+      (sum (eulerBody primeWeightBody) M (pairT o (parameters q residue c (primeWeightData L a b)))) := by
+  let x := data q o c L a b
+  let y := pairT o (parameters q residue c (primeWeightData L a b))
+  have first : Γ ⊢[PRAAx] inst2 body zero x ≐ qzero :=
+    (row_at q o c L a b zero).eqTrans (sel_zero LeanProofs.IPRA.AnalyticNumberTheory.EulerProduct.isP_zero)
+  have remove := (GaussianRationalFiniteSum.sum_shift_first body M x).eqTrans
+    ((qadd_congr first (.eqRefl _)).eqTrans
+      (GaussianRationalSyntheticDivision.qzero_add _ (GaussianRationalFiniteSum.sum_canonical _ _ _)))
+  refine remove.eqTrans ((GaussianRationalFiniteSum.sum_congr_bounded (shiftBody body)
+    (projectBody (eulerBody primeWeightBody)) M x y ?_).eqTrans (sum_project _ _ _))
+  unfold GaussianRationalFiniteSum.termsEqual
+  ipra_enter [_hi] using [x, y, subst_data, subst_pairT, subst_parameters, subst_primeWeightData]
+  let i : PTm (n+1) := var 0
+  let sh (v : PTm n) := Syn.shift v
+  let o' := sh o
+  let q' := sh q
+  let c' := sh c
+  let L' := sh L
+  let a' := sh a
+  let b' := sh b
+  let residue' := sh residue
+  let w := primeWeightData L' a' b'
+  let y' := pairT o' (parameters q' residue' c' w)
+  rw [inst2_shiftBody]
+  refine (row_at q' o' c' L' a' b' (succ i)).eqTrans
+    ((?_ : _ ⊢[PRAAx] row q' o' c' L' a' b' (succ i) ≐
+      negativeRealTwice (inst2 (eulerBody primeWeightBody) i y')).eqTrans (project_at _ _ _).eqSymm)
+  have read := euler_body_at (Γ := lt i (sh M) :: Γ.map Fm.shift) primeWeightBody q' residue' c' w i o'
+  have weightRead := prime_weight_at (Γ := lt i (sh M) :: Γ.map Fm.shift) L' a' b' i
+  ipra_rcases (isP_01 (succ i)) as off | on with [read, weightRead]
+  · have inner := read.eqTrans ((qmul_congr (.eqRefl _)
+      (weightRead.eqTrans (sel_zero off))).eqTrans (qmul_zero_right _))
+    exact (sel_zero off).eqTrans ((project_congr inner).eqTrans project_zero).eqSymm
+  · have inner := read.eqTrans (qmul_congr (.eqRefl _) (weightRead.eqTrans (sel_one on)))
+    exact (sel_one on).eqTrans (project_congr inner).eqSymm
+
+#print axioms prime_sum_project
 #print axioms retained_prime_sum
 #print axioms principal_prime_sum
 
