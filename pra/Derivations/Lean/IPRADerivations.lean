@@ -2754,6 +2754,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourSegment
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourSegmentPath
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourThreeSides
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourSweep
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourSweepExit
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourControl
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourLocalRight
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourCharacterMarks
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SplitLogDerivModel
