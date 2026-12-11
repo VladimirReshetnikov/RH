@@ -12,14 +12,17 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaPrimitiveCatalogueW
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianEuclideanDistanceName (fraction)
-open RationalArgmin (rationalLE_congr)
+open RationalArgmin (rationalLE rationalLE_congr)
+open RationalConvexSecants (nonnegative)
 open RationalNonnegativePowers (fraction_congr)
 open GeneratedExponentTables (count)
 open TwistChoiceCount (meanConst)
 open TwistChoiceSelection (parameters markedCount)
+open TwistThetaCatalogueScoreEntry (unmarked_entry_le)
 open TwistThetaDetectorSchedule (paid_marked_at_width)
 open TwistThetaDetectorScoreReadback (matrixScoreRows matrix_marked_total_eq)
 open TwistThetaPrimitiveCatalogueEntries (catalogueDataAtTime scoresAtTime)
+open TwistThetaPrimitiveCataloguePositive (entry_nonnegative_at_time)
 open TwistThetaPrimitiveCatalogueFunding (catalogue_paid_at_width)
 open TwistThetaPrimitiveCatalogueSelector (chart scale)
 open TwistThetaRationalDetectorCount (detector count_bound)
@@ -69,6 +72,28 @@ theorem marked_count_paid (q a k W s p z pᵣ : PTm n)
     ipra_ring
   exact paid_marked_at_width q k W M hq (le_trans Common.one_le_two hk) hW charged
 
+/-- Every primitive score at the same unmarked address is at most half
+the detector threshold, uniformly over positive widths. -/
+theorem unmarked_primitive_entry (i o q a k W s p z : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hW : Γ ⊢[PRAAx] le one W)
+    (ho : Γ ⊢[PRAAx] lt o (succ (count q)))
+    (off : Γ ⊢[PRAAx] inst2 selector (succ i) (parameters q a (selectorData q k W s p z)) ≐ zero) :
+    let T := pw (q*W) k
+    Γ ⊢[PRAAx] rationalLE (inst3 scoresAtTime i o (catalogueDataAtTime q T s p z))
+      (fraction ((q*W)*(q*W)) two) := by
+  intro T
+  let v := catalogueDataAtTime q T s p z
+  have hT : Γ ⊢[PRAAx] le one T := by ipra_pos with [hq, hW] using [T]
+  have positive : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift (succ (count q))) ⟶
+      nonnegative (inst3 scoresAtTime (Syn.shift i) (var 0) (Syn.shift v))) := by
+    ipra_enter [row] with [hT] using [v, TwistThetaPrimitiveCatalogueEntries.subst_catalogueDataAtTime]
+    exact entry_nonnegative_at_time (Syn.shift i) (var 0) (Syn.shift q) (Syn.shift T)
+      (Syn.shift s) (Syn.shift p) (Syn.shift z) hT row
+  have bounded := unmarked_entry_le scoresAtTime chart scale i o (succ (count q))
+    (parameters q a (selectorData q k W s p z)) v (chart_read q a k W s p z) ho positive off
+  exact rationalLE_congr (.eqRefl _) (fraction_congr (scale_read q a k W s p z) (.eqRefl two)) bounded
+
+#print axioms unmarked_primitive_entry
 #print axioms marked_count_paid
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaPrimitiveCatalogueWidth
