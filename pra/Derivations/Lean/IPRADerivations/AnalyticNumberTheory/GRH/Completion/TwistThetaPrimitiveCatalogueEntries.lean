@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaScheduledPrimitiveScores
 import IPRADerivations.Core.CongruenceTactic
+import IPRADerivations.Core.EvalTactics
 
 /-! The actual detector score matrix. Its first index is the zero-based
 prime row and its second index is the augmented character catalogue. -/
@@ -25,11 +26,12 @@ open TwistThetaRetainedPrimitiveData (thetaParity)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def chart (q k h j p x z : PTm n) : PTm n :=
-  let T := timeCutoff q k h
+def chartAtTime (T j p x z : PTm n) : PTm n :=
   let N := coefficientCutoff T
   let K := meshFactor T N
   pairT (panelCount K T) (gridData N K T j p x z (rootScale T))
+
+def chart (q k h j p x z : PTm n) : PTm n := chartAtTime (timeCutoff q k h) j p x z
 
 def scoreAt (f : PTm 2) (i a : PTm n) : PTm n :=
   row (weightedEntries (samplePanels f) harmonicWeight) i (fstT a) (sndT a)
@@ -41,7 +43,8 @@ def retainedChart (q k h o s p z : PTm n) : PTm n :=
 
 def principalChart (q k h p z : PTm n) : PTm n := chart q k h one p zero z
 
-ipra_subst chart [coefficientCutoff, rootScale]
+ipra_subst chartAtTime [coefficientCutoff, rootScale]
+ipra_subst chart
 ipra_subst scoreAt
 ipra_subst pairedScore
 ipra_subst TwistThetaRetainedPrimitiveData.data [RetainedCharacterDyadicRadius.phaseClock,
@@ -108,6 +111,54 @@ theorem score_at_chart (f : PTm 2) (i q k h j p x z : PTm n) :
   let values := weightedEntries (samplePanels f) harmonicWeight
   change Γ ⊢[PRAAx] row values i (fstT (pairT P d)) (sndT (pairT P d)) ≐ row values i P d
   ipra_congr (row values (var 0) (var 1) (var 2) : PTm 3) with [.eqRefl i, fst_pair P d, snd_pair P d]
+
+def retainedChartAtTime (q T o s p z : PTm n) : PTm n :=
+  chartAtTime T (thetaParity q o) p (TwistThetaRetainedPrimitiveData.data q o s) z
+
+def principalChartAtTime (T p z : PTm n) : PTm n := chartAtTime T one p zero z
+
+ipra_subst retainedChartAtTime
+ipra_subst principalChartAtTime
+
+def entryAtTime (i o q T s p z : PTm n) : PTm n :=
+  selectAt (eqb o (count q))
+    (pairedScore characterBody mobiusCharacterBody i (retainedChartAtTime q T o s p z))
+    (pairedScore plainBody mobiusBody i (principalChartAtTime T p z))
+
+ipra_subst entryAtTime
+
+def catalogueDataAtTime (q T s p z : PTm n) : PTm n :=
+  pairT (pairT q T) (pairT s (pairT p z))
+
+ipra_subst catalogueDataAtTime
+
+/-- The same primitive rows, indexed by a supplied time cutoff. -/
+def scoresAtTime : PTm 3 :=
+  let a := fstT (var 2)
+  let b := sndT (var 2)
+  let c := sndT b
+  entryAtTime (var 0) (var 1) (fstT a) (sndT a) (fstT b) (fstT c) (sndT c)
+
+theorem entry_at_time (i o q T s p z : PTm n) :
+    Γ ⊢[PRAAx] inst3 scoresAtTime i o (catalogueDataAtTime q T s p z) ≐
+      entryAtTime i o q T s p z := by
+  change Γ ⊢[PRAAx] Syn.subst ![i, o, catalogueDataAtTime q T s p z] scoresAtTime ≐ _
+  simp only [scoresAtTime, subst_entryAtTime, subst_fstT, subst_sndT, Syn.subst_var,
+    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
+  ipra_pair_simp using [catalogueDataAtTime]
+
+theorem retained_entry_at_time (i o q T s p z : PTm n) (ho : Γ ⊢[PRAAx] lt o (count q)) :
+    Γ ⊢[PRAAx] inst3 scoresAtTime i o (catalogueDataAtTime q T s p z) ≐
+      pairedScore characterBody mobiusCharacterBody i (retainedChartAtTime q T o s p z) :=
+  (entry_at_time i o q T s p z).eqTrans (selectAt_of_eq_zero _ _ (eqb_of_ne (Common.ne_of_lt ho)))
+
+theorem principal_entry_at_time (i o q T s p z : PTm n) (ho : Γ ⊢[PRAAx] o ≐ count q) :
+    Γ ⊢[PRAAx] inst3 scoresAtTime i o (catalogueDataAtTime q T s p z) ≐
+      pairedScore plainBody mobiusBody i (principalChartAtTime T p z) :=
+  (entry_at_time i o q T s p z).eqTrans (selectAt_of_eq_succ _ _ (eqb_of_eq ho))
+
+#print axioms retained_entry_at_time
+#print axioms principal_entry_at_time
 
 #print axioms retained_entry
 #print axioms principal_entry
