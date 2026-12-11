@@ -5,6 +5,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawC
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawCharacterTaylorLinearFactorialBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.RetainedTaylorWidePrunedSampling
 import IPRADerivations.Analysis.Names.Rates.GaussianNamedDiagonalRate
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
+import IPRADerivations.Core.LogicTactics
 
 /-!
 # Local and wide-disk agreement of the original retained Dirichlet names
@@ -22,7 +24,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedLocalEvaluatorAgreeme
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
-open GaussianCoefficientNameBounds (unit unit_positive subst_unit bounded_radius_mono)
+open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open GaussianRationalMetric (bounded distanceBounded subst_bounded qsub_canonical)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
@@ -31,8 +33,7 @@ open GaussianNamedDiagonalRate (diagonalRate cross_of_diagonal_rate)
 open QuarticTaylorCoefficientProgram (anchor subst_anchor)
 open QuarticTaylorBudgets (termCountFor termCountFor_positive)
 open RetainedTaylorDegreeBudget (blockSize innerNumerator)
-open RetainedTaylorWideCutoffTail
-  (wideRadiusNumerator subst_wideRadiusNumerator anchor_decomposition)
+open RetainedTaylorWideCutoffTail (wideRadiusNumerator anchor_decomposition)
 open RetainedTaylorWidePrunedSampling (scheduled_short_cutoff_sampling)
 open RetainedLocalComparisonSchedule (scale degreeStage shell radius precision scale_lower)
 open RetainedExponentialFoldComparison
@@ -89,27 +90,14 @@ ipra_subst comparisonCost [RetainedExponentialFoldComparison.comparisonCost,
 
 private theorem unit_inside_wide (J z : PTm n) (hz : Γ ⊢[PRAAx] bounded z one one) :
     Γ ⊢[PRAAx] bounded z (wideRadiusNumerator J) (num 128) := by
-  let A := anchor J
-  let W := wideRadiusNumerator J
   have h₄ : Γ ⊢[PRAAx] le (num 4) (unit (num 10)) :=
-    le_congr (pw_numeral 2 2) (.eqRefl _) (pw_le_pw_exp Common.one_le_two
-      (le_of_eq_add (d := num 8) (by ipra_ring)))
+    le_congr (pw_numeral 2 2) (.eqRefl _) (pw_le_pw_exp Common.one_le_two (by ipra_le!))
   have pp : Γ ⊢[PRAAx] le one (pw (J+num 12) two) :=
-    GaussianFactorBudget.power_positive _ _
-      (le_trans (le_of_eq_add (d := num 11) (by ipra_ring)) (le_add_left _ _))
-  have hA : Γ ⊢[PRAAx] le (num 4) A :=
+    GaussianFactorBudget.power_positive _ _ (by ipra_le!)
+  have hA : Γ ⊢[PRAAx] le (num 4) (anchor J) :=
     le_congr (Common.mul_one_right (num 4)) (.eqRefl _) (le_mul_mono h₄ pp)
-  have h512 : Γ ⊢[PRAAx] le (num 512) (A*num 128) :=
-    le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_right (num 128) hA)
-  have eqAnchor : Γ ⊢[PRAAx] A*num 128 ≐ W*one+num 257 :=
-    (congrMul (anchor_decomposition J) (.eqRefl _)).eqTrans
-      (by unfold W wideRadiusNumerator NonprincipalTaylorWideWeight.radiusNumerator; ipra_ring)
-  have h385 : Γ ⊢[PRAAx] le (num 385) (A*num 128) :=
-    le_trans (le_of_eq_add (a := num 385) (d := num 127) (by ipra_ring)) h512
-  have h128W : Γ ⊢[PRAAx] le (num 128) (W*one) :=
-    le_of_add_le_add_right (c := num 257) (le_congr (by ipra_ring) eqAnchor h385)
-  exact bounded_radius_mono _ _ _ _ _ (le_refl one) (Common.one_le_succ (num 127))
-    (le_congr (one_mul _).eqSymm (.eqRefl _) h128W) hz
+  ipra_radius_mono hz with [hA, anchor_decomposition (Γ := Γ) J]
+    using [wideRadiusNumerator, NonprincipalTaylorWideWeight.radiusNumerator]
 
 private theorem wide_of_unit (q ordinal J a b tpos tneg den R : PTm n)
     (h : Γ ⊢[PRAAx] source q ordinal J a b tpos tneg den R) :
@@ -126,16 +114,10 @@ private theorem report_and_integral_radius (J z : PTm n)
       (by unfold W wideRadiusNumerator NonprincipalTaylorWideWeight.radiusNumerator; ipra_ring)
   have eqInner : Γ ⊢[PRAAx] innerNumerator J ≐ W+num 255 :=
     (congrMonus e (.eqRefl _)).eqTrans (add_monus' _ _)
-  have hInner : Γ ⊢[PRAAx] le W (innerNumerator J) :=
-    le_congr (.eqRefl _) eqInner.eqSymm (le_add_right W (num 255))
-  have h128 : Γ ⊢[PRAAx] le one (num 128) := Common.one_le_succ (num 127)
-  have anchorPrice : Γ ⊢[PRAAx] le (W*one) (anchor J*num 128) :=
-    le_of_eq_add (d := num 257)
-      ((congrMul (anchor_decomposition J) (.eqRefl _)).eqTrans
-        (by unfold W wideRadiusNumerator NonprincipalTaylorWideWeight.radiusNumerator; ipra_ring))
-  exact .andI
-    (bounded_radius_mono _ _ _ _ _ h128 h128 (mul_le_mul_right (num 128) hInner) h)
-    (bounded_radius_mono _ _ _ _ _ h128 (le_refl one) anchorPrice h)
+  refine .andI ?_ ?_
+  · ipra_radius_mono h with [eqInner]
+  · ipra_radius_mono h with [anchor_decomposition (Γ := Γ) J]
+      using [wideRadiusNumerator, NonprincipalTaylorWideWeight.radiusNumerator]
 
 /-- All guards for the uniform original raw row comparison at the anchor radius. -/
 def wideRowInputs (H B M P K b den j A : PTm n) : Fm PTm n :=
@@ -155,23 +137,19 @@ private theorem one_row (H B M P K j J a b tpos tneg den i : PTm n)
   let A := anchor J
   let N := succ i
   let t := observationClockAtRadius P B A M
-  have hN : Γ ⊢[PRAAx] le one N := Common.one_le_succ i
-  have cap : Γ ⊢[PRAAx] le N (unit B) := le_trans hi h.andE₁
-  have hb := h.andE₂.andE₂.andE₁
-  have hd := h.andE₂.andE₂.andE₂.andE₁
-  have hK := h.andE₂.andE₂.andE₂.andE₂.andE₁
-  have hj := h.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
-  have hlinear := h.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂
-  have hsucc := le_congr (congrAdd (succ_eq_add_one P).eqSymm (.eqRefl _)) (.eqRefl _) hlinear
-  have fact := RawCharacterTaylorLinearFactorialBudget.factorial_guards_of_linear_cutoff P (B*A) M hsucc
-  have logBound (v : PTm n) :=
-    NonprincipalHarmonicLogDyadicBound.negative_log_bounded (Γ := Γ) v N B hN cap
+  have hN : Γ ⊢[PRAAx] le one N := by ipra_pos
+  dsimp only [wideRowInputs] at h
+  ipra_rcases h as ⟨hCap, hM, hb, hd, hK, hj, hlinear⟩
+  have cap : Γ ⊢[PRAAx] le N (unit B) := by ipra_le! with [hi, hCap] using [N]
+  have hsucc : Γ ⊢[PRAAx] le (succ P+num 4*(B*A)) M := by ipra_le! with [hlinear]
+  ipra_rcases RawCharacterTaylorLinearFactorialBudget.factorial_guards_of_linear_cutoff P (B*A) M hsucc
+    as ⟨f1, f2⟩
+  have logBound (v : PTm n) := NonprincipalHarmonicLogDyadicBound.negative_log_bounded (Γ := Γ) v N B hN cap
   have near := weighted_phase_against_common_row_at_radius P j M K N A a b tpos tneg den B A
-    hN hb hd hK hz hj (logBound (actualRowMesh t N A z)) (logBound j) fact.andE₁ fact.andE₂
-  have countEq := Common.pos_of_one_le h.andE₂.andE₁
+    hN hb hd hK hz hj (logBound (actualRowMesh t N A z)) (logBound j) f1 f2
   have exactRow : Γ ⊢[PRAAx] commonRow j M N A z ≐ finiteWeight A j (pred M) z N :=
-    GaussianRationalSyntheticDivision.qmul_congr (.eqRefl _)
-      (GaussianRationalFiniteSum.sum_index_congr GaussianRationalPolynomialExponential.scalarBody countEq (.eqRefl _))
+    GaussianRationalSyntheticDivision.qmul_congr (.eqRefl _) (GaussianRationalFiniteSum.sum_index_congr
+      GaussianRationalPolynomialExponential.scalarBody (Common.pos_of_one_le hM) (.eqRefl _))
   exact distance_congr (.eqRefl _) exactRow (.eqRefl _) (.eqRefl _) near
 
 /-- Lift the original raw row comparison to every row of the supplied prefix. -/
@@ -210,24 +188,23 @@ theorem wide_same_precision (q ordinal J a b tpos tneg den R s : PTm n)
   let C := rawClock (observationClockAtRadius P B A M) b
   let K := P+C
   have hRaw := h.andE₁
-  have hRad := report_and_integral_radius J z h.andE₂
+  ipra_rcases report_and_integral_radius J z h.andE₂ as ⟨hInner, hAnchor⟩
   have hC : Γ ⊢[PRAAx] GaussianRationalHorner.canonical z := qsub_canonical _ _
   have hTaylor : Γ ⊢[PRAAx] RetainedTaylorEvaluationName.source q ordinal J z :=
-    .andI (Common.pos_of_one_le hRaw.andE₁) (.andI hRaw.andE₂.andE₁ (.andI hC hRad.andE₁))
-  have lo := scale_lower (Γ := Γ) q J s R
+    .andI (Common.pos_of_one_le hRaw.andE₁) (.andI hRaw.andE₂.andE₁ (.andI hC hInner))
+  ipra_rcases scale_lower (Γ := Γ) q J s R as ⟨h1024, hq1, hJ12, _, _⟩
   have hDegree : Γ ⊢[PRAAx] le M (unit (num 21*u)) :=
-    RetainedLocalTermCountBound.term_count_upper q J u lo.andE₁ lo.andE₂.andE₁ lo.andE₂.andE₂.andE₁
+    RetainedLocalTermCountBound.term_count_upper q J u h1024 hq1 hJ12
   have clocks := RetainedLocalComparisonSchedule.bounds q J s R hRaw.andE₁ hDegree
-  have expClocks := RetainedLocalComparisonSchedule.wide_row_guards q J s R A (le_refl A : Γ ⊢[PRAAx] le A A)
+  ipra_rcases RetainedLocalComparisonSchedule.wide_row_guards q J s R A (le_refl A) as ⟨hm1, hm2⟩
   have hCap : Γ ⊢[PRAAx] le H (unit B) :=
     le_congr (.eqRefl _) (pw_add two (binaryLength q) (two*t)).eqSymm
       (mul_le_mul_right (unit (two*t)) (binary_length_correct (Γ := Γ) q).andE₁)
   have hInputs : Γ ⊢[PRAAx] wideRowInputs H B M P K b den j A :=
     .andI hCap (.andI (termCountFor_positive q J k)
       (.andI hRaw.andE₂.andE₂.andE₁ (.andI hRaw.andE₂.andE₂.andE₂.andE₂.andE₁
-        (.andI (le_add_left C P) (.andI expClocks.andE₁ expClocks.andE₂)))))
-  have hH : Γ ⊢[PRAAx] le one H :=
-    Common.one_le_mul _ _ hRaw.andE₁ (unit_positive (two*t))
+        (.andI (le_add_left C P) (.andI hm1 hm2)))))
+  have hH : Γ ⊢[PRAAx] le one H := by ipra_pos [hRaw.andE₁, unit_positive (Γ := Γ) (two*t)]
   have hphase : Γ ⊢[PRAAx] le (CharacterRootPhaseCutoffs.phasePrecisionFloor s) (RetainedTaylorEvaluationName.clock s) :=
     le_of_eq_add (d := num 17) (by unfold RetainedTaylorEvaluationName.clock CharacterRootPhaseCutoffs.phasePrecisionFloor; ipra_ring)
   have fold : Γ ⊢[PRAAx] taylorPrefixDistance q ordinal J s k H z :=
@@ -235,7 +212,7 @@ theorem wide_same_precision (q ordinal J a b tpos tneg den R s : PTm n)
       (le_trans hphase clocks.taylorStage) hC h.andE₂ hH clocks.taylorCutoff clocks.degreePayment
   exact names_against_common_rows_of_taylor_prefix q ordinal J s k t z K P a b tpos tneg den R (num 15)
     hRaw hTaylor clocks.taylorStage clocks.rawCutoff clocks.start fold clocks.root (le_add_right P C)
-    (le_refl P) (weight_rows_at_anchor_radius H B M P K j J a b tpos tneg den hInputs hRad.andE₂)
+    (le_refl P) (weight_rows_at_anchor_radius H B M P K j J a b tpos tneg den hInputs hAnchor)
 
 /-- The two original retained evaluator names agree in iPRA at all
 precisions for every admissible rational query in the wider clipped disk. -/

@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.ComplexPhaseVariation
 import IPRADerivations.Analysis.Exponential.Estimates.GaussianExponentialLinearRemainder
 import IPRADerivations.Analysis.Exponential.Names.LocalEstimates.GaussianNamedExponentialLinearRate
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
 /-! # The finite phase variation with its linear and quadratic allowances -/
 
@@ -11,27 +12,24 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ComplexPhaseQuadraticVariatio
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (canonical qadd positive_product)
+open GaussianRationalHorner (canonical qadd)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalSyntheticDivision (qone)
+open GaussianRationalSyntheticDivision (qone qadd_sub_cancel)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_scale distance_triangle_same distance_radius_mono)
 open ComplexPhase (sample source data)
 open ComplexPhaseVariation
   (exponentDifferenceF exponentDifferenceData phase_product_of_difference prefactor_samples
     baseIntervalNumerator base_interval_exponent_envelope)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 
 private theorem last_index_positive (p : PTm n) : Γ ⊢[PRAAx] le one (GaussianUnitDiskExponentialName.index p) := by
   let s := GaussianUnitDiskExponentialName.shifted p
-  let K := GaussianUnitDiskExponentialName.index p
   have floor : Γ ⊢[PRAAx] le two (GaussianRationalExponentialTail.cutoff one s) := by
-    unfold s GaussianUnitDiskExponentialName.shifted GaussianRationalExponentialTail.cutoff ExponentialTail.Nt
-    ipra_le 𝔞(p)+10
-  exact (succ_monus_succ one K).eqSymm.eqTrans
-    (le_congr (.eqRefl _) (GaussianRationalExponentialTail.last_successor one s).eqSymm floor)
+    ipra_le! using [s, GaussianUnitDiskExponentialName.shifted, GaussianRationalExponentialTail.cutoff,
+      ExponentialTail.Nt]
+  ipra_le! with [GaussianRationalExponentialTail.last_successor (Γ := Γ) one s, floor]
+    using [GaussianUnitDiskExponentialName.index, s]
 
 private theorem correction_at (f : PR 2) (p x A B : PTm n)
     (hB : Γ ⊢[PRAAx] le one B) (hAB : Γ ⊢[PRAAx] le A B)
@@ -42,14 +40,9 @@ private theorem correction_at (f : PR 2) (p x A B : PTm n)
   let K := GaussianUnitDiskExponentialName.index p
   have remainder := GaussianExponentialLinearRemainder.original_finite_linear_remainder
     q A B K hB hAB bound can (last_index_positive p)
-  have first : Γ ⊢[PRAAx] distanceBounded (GaussianUnitDiskExponentialName.sample f p x)
-      (qadd qone q) (A*A) (B*B) :=
-    distance_congr (GaussianUnitDiskExponentialName.sample_at f p x).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _) remainder
   have linear : Γ ⊢[PRAAx] distanceBounded (qadd qone q) qone A B :=
-    GaussianRationalReciprocal.bound_congr (GaussianRationalSyntheticDivision.qadd_sub_cancel qone q can).eqSymm
-      (.eqRefl _) (.eqRefl _) bound
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-    (distance_triangle_same _ _ _ _ _ _ (positive_product _ _ hB hB) first (distance_radius_scale hB hB linear))
+    GaussianRationalReciprocal.bound_congr (qadd_sub_cancel qone q can).eqSymm (.eqRefl _) (.eqRefl _) bound
+  ipra_metric_chain [GaussianUnitDiskExponentialName.sample_at f p x, remainder, linear] with [hB]
 
 private theorem correction_samples (f : PR 2) (x A B : PTm n)
     (hB : Γ ⊢[PRAAx] le one B) (hAB : Γ ⊢[PRAAx] le A B)
@@ -64,11 +57,11 @@ private theorem correction_samples (f : PR 2) (x A B : PTm n)
   have input := GaussianNamedExponentialLinearRate.sample_input f (s x) (s A) (s B)
     (GaussianUnitDiskExponentialName.shifted j) hs
   have direct := correction_at f j (s x) (s A) (s B) b ab input.andE₁ input.andE₂
-  have factor : Δ ⊢[PRAAx] le one (num 3) := Common.one_le_succ (num 2)
-  have scaled := distance_radius_scale (positive_product _ _ b b) factor direct
   simpa only [s,j,Δ,Syn.shift,GaussianUnitDiskExponentialName.sample,PTm.subst_mul,PTm.subst_add,
     PTm.subst_num, PTm.subst_succ, PTm.subst_zero] using
-    distance_congr (.eqRefl _) (.eqRefl _) (mul_comm _ _) (mul_comm _ _) scaled
+    (by ipra_radius_mono direct with [b] :
+      Δ ⊢[PRAAx] distanceBounded (GaussianUnitDiskExponentialName.sample f j (s x)) qone
+        (num 3*(s A*(s B+s A))) (num 3*(s B*s B)))
 
 /-- The actual phase samples admit a leading linear term and a
 quadratic remainder at every precision on a contracting exponent interval. -/
@@ -87,8 +80,8 @@ theorem sample_of_difference_envelope (p q N tpos tneg den M spos sneg sden A B 
   let A' := A*(B+A)
   let D := B*B
   let B' := num 3*D
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ hB hB
-  have hB' : Γ ⊢[PRAAx] le one B' := positive_product _ _ (Common.one_le_succ (num 2)) hD
+  have hD : Γ ⊢[PRAAx] le one D := by ipra_pos [hB]
+  have hB' : Γ ⊢[PRAAx] le one B' := by ipra_pos [hD]
   have samples : Γ ⊢[PRAAx] GaussianNamedExponentialLinearRate.smallSamples F u A B := by
     refine .allI ?_
     let s (z : PTm n) := Syn.shift z
@@ -103,13 +96,9 @@ theorem sample_of_difference_envelope (p q N tpos tneg den M spos sneg sden A B 
     u (data N tpos tneg den) A' B' p q hB'
     (ComplexPhase.name_regular M spos sneg sden hM.andE₁) (prefactor_samples M spos sneg sden hM)
     (correction_samples F u A B hB hAB samples) crossed
-  exact distance_radius_mono _ _ _ _ _ _
-    (positive_product _ _ (positive_product _ _ hB' (unit_positive p)) (unit_positive q))
-    (positive_product _ _ (positive_product _ _ hD (unit_positive p)) (unit_positive q))
-    (le_of_eq_add (d := zero) (by
-      dsimp only [A', B', D, GaussianNamedSmallPerturbationTransport.budgetNumerator,
-        GaussianNamedSmallPerturbationTransport.budgetDenominator]
-      ipra_ring)) raw
+  ipra_radius_mono raw with [hB, unit_positive (Γ := Γ) p, unit_positive (Γ := Γ) q]
+    using [A', B', D, GaussianNamedSmallPerturbationTransport.budgetNumerator,
+      GaussianNamedSmallPerturbationTransport.budgetDenominator]
 
 /-- The base interval for the original rational ordinate uses this
 quadratic variation at the literal phase precisions. -/
@@ -121,7 +110,7 @@ theorem sample_base_interval (p q N M tpos tneg den : PTm n)
     Γ ⊢[PRAAx] distanceBounded (sample p M tpos tneg den) (sample q N tpos tneg den)
       (A*(B+A)*unit p*unit q+(B*B)*(unit p+unit q)) ((B*B)*unit p*unit q) :=
   sample_of_difference_envelope p q M tpos tneg den N tpos tneg den _ _ _
-    (le_trans hN hNM) (.andI hN hden) (positive_product _ _ hden hN) room
+    (by ipra_le! with [hN, hNM]) (.andI hN hden) (by ipra_pos [hden, hN]) room
     (base_interval_exponent_envelope N M tpos tneg den hN hNM hden)
 
 def stepBudget (p N tpos tneg den : PTm n) : PTm n :=
@@ -133,9 +122,8 @@ ipra_subst stepBudget [Foundations.GapDecision.subst_zabs, ZT.subst]
 ipra_subst stepDenominator
 
 private theorem step_den_positive (p N den : PTm n) (hN : Γ ⊢[PRAAx] le one N)
-    (hden : Γ ⊢[PRAAx] le one den) : Γ ⊢[PRAAx] le one (stepDenominator p N den) :=
-  positive_product _ _ (positive_product _ _ (Common.one_le_succ (num 7))
-    (positive_product _ _ hden hN)) (unit_positive p)
+    (hden : Γ ⊢[PRAAx] le one den) : Γ ⊢[PRAAx] le one (stepDenominator p N den) := by
+  ipra_pos [hN, hden, unit_positive (Γ := Γ) p] using [stepDenominator]
 
 /-- One original phase step above N uses a fixed budget based on N.
 The interval length is supplied by the eventual finite sum. -/
@@ -150,39 +138,22 @@ theorem one_base_step (p N M tpos tneg den : PTm n)
   let D := den*M
   let U := unit p
   let W := baseIntervalNumerator M (succ M) tpos tneg
-  have hB : Γ ⊢[PRAAx] le one B := positive_product _ _ hden hN
-  have hM : Γ ⊢[PRAAx] le one M := le_trans hN hNM
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ hden hM
+  have hB : Γ ⊢[PRAAx] le one B := by ipra_pos [hden, hN]
+  have hM : Γ ⊢[PRAAx] le one M := by ipra_le! with [hN, hNM]
   have bd : Γ ⊢[PRAAx] le B D := mul_le_mul_left den hNM
   have a : Γ ⊢[PRAAx] le (num 8*A) D := le_trans small bd
   have diff : Γ ⊢[PRAAx] monus (succ M) M ≐ one :=
     (congrMonus (by ipra_ring) (.eqRefl _)).eqTrans (add_monus' _ _)
-  have readA : Γ ⊢[PRAAx] W ≐ A :=
-    (congrMul (.eqRefl A) diff).eqTrans (Common.mul_one_right _)
+  have readA : Γ ⊢[PRAAx] W ≐ A := (congrMul (.eqRefl A) diff).eqTrans (Common.mul_one_right _)
   have room : Γ ⊢[PRAAx] le W D :=
     le_congr readA.eqSymm (.eqRefl _)
       (le_trans (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right A (Common.one_le_succ (num 7)))) a)
   have raw := sample_base_interval p p M (succ M) tpos tneg den hM (le_succ_self M) hden room
-  have raw' : Γ ⊢[PRAAx] distanceBounded (sample p (succ M) tpos tneg den) (sample p M tpos tneg den)
-      (A*(D+A)*U*U+(D*D)*(U+U)) ((D*D)*U*U) :=
-    distance_congr (.eqRefl _) (.eqRefl _)
-      (congrAdd (congrMul (congrMul (congrMul readA (congrAdd (.eqRefl D) readA)) (.eqRefl _)) (.eqRefl _))
-        (.eqRefl _))
-      (.eqRefl _) raw
-  have inner : Γ ⊢[PRAAx] le (num 8*(D+A)) (num 9*D) :=
-    le_congr (by ipra_ring) (by ipra_ring) (add_le_add₂ (le_refl (num 8*D)) a)
-  have coreBound : Γ ⊢[PRAAx] le
-      ((A*(D+A)*U*U)*(num 8*B*U)) ((num 9*A*U)*((D*D)*U*U)) :=
-    le_congr (by ipra_ring) (by ipra_ring)
-      (mul_le_mul_right (A*U*U*U) (Common.mul_le_mul bd inner))
-  let padding := ((D*D)*(U+U))*(num 8*B*U)
-  have total := add_le_add₂ coreBound (le_refl padding)
-  have hU : Γ ⊢[PRAAx] le one U := unit_positive p
-  refine distance_radius_mono _ _ _ _ _ _
-    (positive_product _ _ (positive_product _ _ (positive_product _ _ hD hD) hU) hU)
-    (step_den_positive p N den hN hden) ?_ raw'
-  exact le_congr (by dsimp only [stepDenominator, B, U, padding]; ipra_ring)
-    (by dsimp only [stepBudget, A, B, U, padding]; ipra_ring) total
+  have inner : Γ ⊢[PRAAx] le (num 8*(D+A)) (num 9*D) := by ipra_le! with [a]
+  have coreBound : Γ ⊢[PRAAx] le ((A*(D+A)*U*U)*(num 8*B*U)) ((num 9*A*U)*((D*D)*U*U)) :=
+    le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right (A*U*U*U) (Common.mul_le_mul bd inner))
+  ipra_radius_mono raw with [readA, coreBound, hB, hden, hM, unit_positive (Γ := Γ) p]
+    using [A, B, D, U, W, stepBudget, stepDenominator]
 
 private def intervalLaw (p N tpos tneg den h : PTm n) : Fm PTm n :=
   distanceBounded (sample p (N+h) tpos tneg den) (sample p N tpos tneg den)
@@ -197,8 +168,8 @@ private theorem interval_zero (p N tpos tneg den : PTm n)
     ipra_congr (sample (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
       with [.eqRefl p, (add_zero N).eqSymm, .eqRefl tpos, .eqRefl tneg, .eqRefl den]
       using [ComplexPhase.subst_sample]
-  exact distance_congr e (.eqRefl _) (zero_mul _).eqSymm (.eqRefl _)
-    (GaussianRationalPowerDifference.distance_refl_zero _ _ (step_den_positive p N den hN hden))
+  have d := step_den_positive p N den hN hden
+  ipra_metric_chain [e, GaussianRationalPowerDifference.distance_refl_zero _ _ d] with [d]
 
 private theorem interval_succ (p N tpos tneg den h : PTm n)
     (hN : Γ ⊢[PRAAx] le one N) (hden : Γ ⊢[PRAAx] le one den)
@@ -210,9 +181,7 @@ private theorem interval_succ (p N tpos tneg den h : PTm n)
       with [.eqRefl p, (add_succ N h).eqSymm, .eqRefl tpos, .eqRefl tneg, .eqRefl den]
       using [ComplexPhase.subst_sample]
   have d := step_den_positive p N den hN hden
-  exact distance_congr e (.eqRefl _) (by ipra_ring) (.eqRefl _)
-    (distance_triangle_same _ _ _ _ _ _ d
-      (one_base_step p N (N+h) tpos tneg den hN (le_add_right _ _) hden small) prev)
+  ipra_metric_chain [e, one_base_step p N (N+h) tpos tneg den hN (le_add_right _ _) hden small, prev] with [d]
 
 /-- On the original base interval a small one-step ratio gives a
 nine-eighths bound for the accumulated phase variation, plus the

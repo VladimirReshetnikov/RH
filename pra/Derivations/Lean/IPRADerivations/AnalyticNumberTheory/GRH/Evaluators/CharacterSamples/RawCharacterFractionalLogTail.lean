@@ -1,6 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawCharacterFractionalLogWeight
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.RetainedPrimePowerEulerLine
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRationalMatrixFiniteSums
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
+import IPRADerivations.Core.LogicTactics
 
 /-! Uniform tails of the actual varying-real-part logarithmic coefficients. -/
 
@@ -11,15 +13,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RawCharacterFractionalLogTail
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit unit_positive subst_unit bounded_radius_mono_den)
+open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
 open GaussianRationalFiniteSum (sum sum_canonical sum_index_congr subst_sum)
 open GaussianRationalMetric (distanceBounded)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_radius_mono_same
-  distance_symmetric distance_triangle_same)
+open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalSyntheticDivision (qsub_congr qadd_sub_cancel)
-open GaussianRationalHorner (positive_product)
 open ComplexQuarticDyadicTail (geometricPathRows geometric_path_bound)
 open RawCharacterDyadicRate (gap subst_gap)
 open RawCharacterFractionalLogWeight (body data subst_data stride subst_stride block_bound_at_gap)
@@ -52,10 +52,10 @@ private theorem clipped_done (M r k b : PTm n) (h : Γ ⊢[PRAAx] le M (stage r 
 private theorem clipped_active (M r k b : PTm n) (h : Γ ⊢[PRAAx] le (stage r k b) M) :
     Γ ⊢[PRAAx] clipped M r k b ≐ stage r k b := Common.monus_monus_of_le h
 
-private theorem clipped_upper (M r k b : PTm n) : Γ ⊢[PRAAx] le (clipped M r k b) (stage r k b) :=
-  .orE (le_total M (stage r k b))
-    (le_congr (clipped_done M r k b Prf.hyp0).eqSymm (.eqRefl _) Prf.hyp0)
-    (le_congr (clipped_active M r k b Prf.hyp0).eqSymm (.eqRefl _) (le_refl _))
+private theorem clipped_upper (M r k b : PTm n) : Γ ⊢[PRAAx] le (clipped M r k b) (stage r k b) := by
+  ipra_rcases le_total M (stage r k b) as h1 | h2
+  · ipra_le! with [clipped_done M r k b h1, h1]
+  · ipra_le! with [clipped_active M r k b h2]
 
 /-- The row magnitude accumulated over one stride. -/
 def strideBudget (k b : PTm n) : PTm n := (pw (stride k b) k*num 17)*unit (stride k b)
@@ -63,9 +63,7 @@ def strideBudget (k b : PTm n) : PTm n := (pw (stride k b) k*num 17)*unit (strid
 ipra_subst strideBudget [subst_stride,subst_unit,subst_ap2,PTm.subst_mul,PTm.subst_num]
 
 private theorem denom_gap (a b : PTm n) (ha : Γ ⊢[PRAAx] lt b a) :
-    Γ ⊢[PRAAx] gap b a b :=
-  .andI (le_trans (le_succ_self b) ha)
-    (le_congr (mul_comm b (succ b)) (.eqRefl _) (mul_le_mul_left b ha))
+    Γ ⊢[PRAAx] gap b a b := .andI (by ipra_le! with [ha]) (by ipra_le! with [ha])
 
 private theorem clipped_step (M r q ordinal c K p l a b g u v den k : PTm n)
     (hs : Γ ⊢[PRAAx] source q ordinal c p den)
@@ -79,35 +77,33 @@ private theorem clipped_step (M r q ordinal c K p l a b g u v den k : PTm n)
   let L := monus B A
   have advance := stage_mono (Γ := Γ) k g (le_succ_self r)
   have hu := unit_positive (Γ := Γ) r
-  refine .orE (le_total M A) ?_ ?_
-  · let Δ := le M A :: Γ
-    have done : Δ ⊢[PRAAx] le M A := Prf.hyp0
-    have first := sum_index_congr body (clipped_done M r k g done) (.eqRefl x)
-    have last := sum_index_congr body (clipped_done M (succ r) k g (le_trans done advance.wk)) (.eqRefl x)
-    exact distance_congr last.eqSymm first.eqSymm (.eqRefl _) (.eqRefl _)
-      (distance_radius_mono_same hu.wk (zero_le _) (distance_refl_zero (sum body M x) (unit r) hu.wk))
+  ipra_rcases le_total M A as done | live with [hs, hb, hgap, advance, hu]
+  · have first := sum_index_congr body (clipped_done M r k g done) (.eqRefl x)
+    have last := sum_index_congr body
+      (clipped_done M (succ r) k g (by ipra_le! with [done, advance])) (.eqRefl x)
+    ipra_metric_chain [last, distance_refl_zero (sum body M x) (unit r) hu, first] with [hu]
   · let Δ := le A M :: Γ
-    have live : Δ ⊢[PRAAx] le A M := Prf.hyp0
     have lower : Δ ⊢[PRAAx] le A B := by
-      refine .orE (le_total M (stage (succ r) k g)) ?_ ?_
-      · exact le_congr (.eqRefl _) (clipped_done M (succ r) k g Prf.hyp0).eqSymm live.wk
-      · exact le_congr (.eqRefl _) (clipped_active M (succ r) k g Prf.hyp0).eqSymm advance.wk.wk
+      ipra_rcases le_total M (stage (succ r) k g) as h1 | h2 with [live, advance]
+      · ipra_le! with [live, clipped_done M (succ r) k g h1]
+      · ipra_le! with [advance, clipped_active M (succ r) k g h2]
     have cut := eq_add_of_le lower
-    have cap := le_congr cut (.eqRefl _) (clipped_upper (Γ := Δ) M (succ r) k g)
-    have room := le_trans (le_add_left L A) (le_congr (.eqRefl _) (stage_succ r k g) cap)
+    have cap : Δ ⊢[PRAAx] le (A+L) (stage (succ r) k g) := by
+      ipra_le! with [cut, clipped_upper (Γ := Δ) M (succ r) k g] using [A, B, L]
+    have room : Δ ⊢[PRAAx] le L (stage r k g*unit (stride k g)) := by
+      ipra_le! with [cap, stage_succ (Γ := Δ) r k g] using [A, L]
     have split := (sum_index_congr body cut (.eqRefl x)).eqTrans
       (GaussianRationalMatrixFiniteSums.sum_split body A L x)
     have first := sum_index_congr body (clipped_active M r k g live) (.eqRefl x)
-    have read := (qsub_congr split first).eqTrans
-      (qadd_sub_cancel _ _ (sum_canonical (offB body) L (pairT A x)))
-    have hs' := hs.wk (ψ := le A M)
+    have read := (qsub_congr split first).eqTrans (qadd_sub_cancel _ _ (sum_canonical (offB body) L (pairT A x)))
+    dsimp only [source] at hs
+    ipra_rcases hs as ⟨s1, s2, s3, s4, s5⟩
     have actual := block_bound_at_gap q ordinal c K p l a b g u v den A L (succ r*stride k g) k r
-      (unit (stride k g)) hs'.andE₁ hs'.andE₂.andE₁ hs'.andE₂.andE₂.andE₁ hs'.andE₂.andE₂.andE₂.andE₁
-      hb.wk hgap.wk hs'.andE₂.andE₂.andE₂.andE₂ (le_refl _) room cap
-      (le_congr (mul_comm (succ r) (stride k g)).eqSymm (.eqRefl _) (le_refl _))
-    exact bound_congr read.eqSymm (.eqRefl _) (.eqRefl _)
-      (bounded_radius_mono_den hu.wk
-        (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (unit r) (Common.one_le_succ (num 15)))) actual)
+      (unit (stride k g)) s1 s2 s3 s4 hb hgap s5 (le_refl _) room cap (by ipra_le!)
+    have actual' : Δ ⊢[PRAAx] GaussianRationalMetric.bounded (sum (offB body) L (pairT A x))
+        (strideBudget k g) (unit r) := by
+      ipra_radius_mono actual with [hu] using [strideBudget]
+    exact bound_congr read.eqSymm (.eqRefl _) (.eqRefl _) actual'
 
 private def pathBody : PTm 2 :=
   let x := var 1
@@ -144,12 +140,10 @@ theorem finite_tail_at_gap (M r q ordinal c K p l a b g u v den k : PTm n)
   let x := data q ordinal c K p l a b u v den k
   let L := GaussianRootSchedule.binaryLength M
   let C := strideBudget k g
-  have stridePos := positive_product (succ k) g (Common.one_le_succ k) hg
+  have stridePos : Γ ⊢[PRAAx] le one (stride k g) := by ipra_pos [hg] using [stride]
   have hEnd : Γ ⊢[PRAAx] le M (stage (r+L) k g) :=
     le_trans (GaussianRootSchedule.binary_length_correct M).andE₁
-      (GaussianExponentialReference.unit_monotone
-        (le_trans (le_add_left L r) (le_congr (Common.mul_one_right _)
-          (.eqRefl _) (mul_le_mul_left (r+L) stridePos))))
+      (GaussianExponentialReference.unit_monotone (by ipra_le! with [mul_le_mul_left (r+L) stridePos]))
   have rows : Γ ⊢[PRAAx] geometricPathRows pathBody (pathData M k g x) r L C := by
     refine .allI (.impI ?_)
     simp only [x,C,Syn.shift,subst_pathData,subst_data,subst_strideBudget]
@@ -172,21 +166,16 @@ theorem finite_tail_at_gap (M r q ordinal c K p l a b g u v den k : PTm n)
         with [.eqRefl _,add_succ (sh r) i,.eqRefl _,.eqRefl _]
     have next := (path_at (sh M) (sh r+succ i) (sh k) (sh g) y).eqTrans
       (sum_index_congr body nextIndex (.eqRefl y))
-    exact distance_congr next.eqSymm (path_at (sh M) (sh r+i) (sh k) (sh g) y).eqSymm
-      (.eqRefl _) (.eqRefl _) step
+    exact distance_congr next.eqSymm (path_at (sh M) (sh r+i) (sh k) (sh g) y).eqSymm (.eqRefl _) (.eqRefl _) step
   have total := geometric_path_bound pathBody (pathData M k g x) r L C rows
   have first := (path_at M r k g x).eqTrans (sum_index_congr body (clipped_active M r k g hStart) (.eqRefl x))
   have last := (path_at M (r+L) k g x).eqTrans
     (sum_index_congr body (clipped_done M (r+L) k g hEnd) (.eqRefl x))
-  have full := distance_congr last first (.eqRefl _) (.eqRefl _) total
   have predLe : Γ ⊢[PRAAx] le (pred (unit L)) (unit L) :=
     le_congr (.eqRefl _) (Common.pos_of_one_le (unit_positive L)).eqSymm (le_succ_self _)
-  have pay : Γ ⊢[PRAAx] le (two*C*pred (unit L)*unit r) (two*C*unit (r+L)) :=
-    le_congr (by ipra_ring)
-      ((by ipra_ring : Γ ⊢[PRAAx] two*C*unit r*unit L ≐ two*C*(unit r*unit L)).eqTrans
-        (congrMul (.eqRefl _) (pw_add two r L).eqSymm))
-      (mul_le_mul_left (two*C*unit r) predLe)
-  exact distance_radius_mono _ _ _ _ _ _ (unit_positive (r+L)) (unit_positive r) pay full
+  ipra_metric_chain [last, total, first]
+    with [mul_le_mul_left (two*C*unit r) predLe, pw_add (Γ := Γ) two r L,
+      unit_positive (Γ := Γ) r, unit_positive (Γ := Γ) (r+L)]
 
 /-- For every finite cutoff beyond stage r, the actual order-k
 logarithmic tail is bounded by twice the stride budget divided by 2^r. -/
@@ -209,11 +198,9 @@ theorem two_cutoff_at_gap (M N r q ordinal c K p l a b g u v den k : PTm n)
     let x := data q ordinal c K p l a b u v den k
     Γ ⊢[PRAAx] distanceBounded (sum body M x) (sum body N x)
       (num 4*strideBudget k g) (unit r) := by
-  have hU := unit_positive (Γ := Γ) r
-  have h1 := finite_tail_at_gap M r q ordinal c K p l a b g u v den k hs hb hg hgap hM
-  have h2 := finite_tail_at_gap N r q ordinal c K p l a b g u v den k hs hb hg hgap hN
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-    (distance_triangle_same _ _ _ _ _ _ hU h1 (distance_symmetric _ _ _ _ hU h2))
+  ipra_metric_chain [finite_tail_at_gap M r q ordinal c K p l a b g u v den k hs hb hg hgap hM,
+    finite_tail_at_gap N r q ordinal c K p l a b g u v den k hs hb hg hgap hN]
+    with [unit_positive (Γ := Γ) r]
 
 /-- Cauchy's finite comparison for two arbitrary future cutoffs on
 the same observation clocks. -/

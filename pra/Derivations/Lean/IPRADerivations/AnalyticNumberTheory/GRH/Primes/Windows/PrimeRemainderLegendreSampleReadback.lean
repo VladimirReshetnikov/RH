@@ -3,6 +3,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderTwi
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderEulerWeightReadback
 import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Reports.ChangedLevelSampleProduct
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterHalfTurnReadback
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
+import IPRADerivations.Core.LogicTactics
 
 /-! Compare the original finite Legendre root sample to its literal
 positive and negative quadratic bits. The resulting product keeps the
@@ -23,10 +25,10 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open GaussianRationalHorner (qmul qzero)
 open GaussianRationalSyntheticDivision (qone qone_canonical qmul_congr qsub_congr qzero_add qmul_zero_left qmul_zero_right)
 open GaussianRationalMetric (qsub qnegative qnegative_canonical distanceBounded bounded)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_same distance_triangle_same distance_symmetric)
+open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
 open GaussianRationalRoundedPower (distance_mul_left_one)
 open GaussianRationalPowerDifference (distance_refl_zero)
-open GaussianCoefficientNameBounds (unit_positive bounded_radius_mono_one)
+open GaussianCoefficientNameBounds (unit_positive)
 open CharacterRootObservation (rootSample subst_rootSample)
 open CharacterHalfTurnReadback (halfTurnClock half_turn_near_negative_one)
 open CharacterRootPhaseCutoffs (phasePrecisionFloor)
@@ -66,11 +68,10 @@ private theorem plus_minus_at_residue (d t : PTm n) (hd : Γ ⊢[PRAAx] le one d
 private theorem value_nonunit (d t : PTm n) (hu : Γ ⊢[PRAAx] neg (gcd t d ≐ one)) :
     Γ ⊢[PRAAx] signedQuadraticValue d t ≐ qzero := by
   have sum := (qc_quad_split t d).eqTrans (eqb_of_ne hu)
-  have p := le_congr (.eqRefl _) sum (le_add_right (plus d t) (minus d t))
-  have m := le_congr (.eqRefl _) sum (le_add_left (minus d t) (plus d t))
   have R (x : PTm n) (h : Γ ⊢[PRAAx] le x zero) : Γ ⊢[PRAAx] naturalPoint x ≐ qzero :=
     (natural_congr ((monus_zero x).eqSymm.eqTrans h)).eqTrans natural_zero
-  exact (qsub_congr (R _ p) (R _ m)).eqTrans (GaussianCoefficientNormOrder.qsub_self _)
+  exact (qsub_congr (R _ (by ipra_le! with [sum] using [plus, minus]))
+    (R _ (by ipra_le! with [sum] using [plus, minus]))).eqTrans (GaussianCoefficientNormOrder.qsub_self _)
 
 private theorem unit_bits (d t : PTm n) (hu : Γ ⊢[PRAAx] gcd t d ≐ one) :
     Γ ⊢[PRAAx] ((plus d t ≐ one) ⋏ (minus d t ≐ zero)) ⋎
@@ -78,16 +79,12 @@ private theorem unit_bits (d t : PTm n) (hu : Γ ⊢[PRAAx] gcd t d ≐ one) :
   let P := plus d t
   let M := minus d t
   have sum := (qc_quad_split t d).eqTrans (eqb_of_eq hu)
-  refine (lt_or_le zero P).orE ?_ ?_
-  · let Δ := lt zero P :: Γ
-    have p : Δ ⊢[PRAAx] P ≐ one :=
-      le_antisymm (le_congr (.eqRefl _) sum.wk (le_add_right P M)) Prf.hyp0
-    have m := add_left_cancel ((congrAdd p.eqSymm (.eqRefl M)).eqTrans (sum.wk.eqTrans (add_zero one).eqSymm))
-    exact .orI₁ (.andI p m)
-  · let Δ := le P zero :: Γ
-    have p : Δ ⊢[PRAAx] P ≐ zero := (monus_zero P).eqSymm.eqTrans Prf.hyp0
-    have m := (zero_add M).eqSymm.eqTrans ((congrAdd p.eqSymm (.eqRefl M)).eqTrans sum.wk)
-    exact .orI₂ (.andI p m)
+  ipra_rcases lt_or_le zero P as hpos | hle with [sum]
+  · have p : _ ⊢[PRAAx] P ≐ one := le_antisymm (by ipra_le! with [sum] using [P, M, plus, minus]) hpos
+    have hm : (lt zero P :: Γ) ⊢[PRAAx] le M zero := by ipra_le! with [p, sum] using [P, M, plus, minus]
+    exact .orI₁ (.andI p ((monus_zero M).eqSymm.eqTrans hm))
+  · have p : _ ⊢[PRAAx] P ≐ zero := (monus_zero P).eqSymm.eqTrans hle
+    exact .orI₂ (.andI p ((zero_add M).eqSymm.eqTrans ((congrAdd p.eqSymm (.eqRefl M)).eqTrans sum)))
 
 private theorem read_plus (d t : PTm n)
     (h : Γ ⊢[PRAAx] (plus d t ≐ one) ⋏ (minus d t ≐ zero)) :
@@ -133,45 +130,36 @@ theorem sampled_legendre_sign (d t p s : PTm n) (hd : Γ ⊢[PRAAx] Primes.prime
     refine (Prf.eqTrans ?_ (raw_digit_at d r dPos (rem_lt' dPos t)))
     ipra_congr (rawDigit (var 0) (var 1) (var 2) : PTm 3)
       with [live.andE₂,.eqRefl H,.eqRefl r] using [subst_rawDigit]
-  refine (eq_or_ne (gcd t d) one).orE ?_ ?_
-  · let Δ := (gcd t d ≐ one)::Γ
-    have root : Δ ⊢[PRAAx] sample d j p t ≐ rootSample p H (monus (legendreDigit d r) one) :=
-      (sample_at_raw d j p t dPos.wk live.andE₁.wk Prf.hyp0).eqTrans
-        (exponent_congr p H (congrMonus dig.wk (.eqRefl one)))
-    refine (unit_bits d t (Prf.hyp0 : Δ ⊢[PRAAx] gcd t d ≐ one)).orE ?_ ?_
-    · let Z := ((plus d t ≐ one) ⋏ (minus d t ≐ zero))::Δ
-      have on : Z ⊢[PRAAx] (plus d t ≐ one) ⋏ (minus d t ≐ zero) := Prf.hyp0
-      have p' := bitsRead.andE₁.wk.wk.eqTrans on.andE₁
-      have m' := bitsRead.andE₂.wk.wk.eqTrans on.andE₂
-      have digit : Z ⊢[PRAAx] legendreDigit d r ≐ one :=
+  ipra_rcases eq_or_ne (gcd t d) one as hu | hnu with [hd, ho, hp, bitsRead, live, hH, hE, dPos, dig]
+  · have root : _ ⊢[PRAAx] sample d j p t ≐ rootSample p H (monus (legendreDigit d r) one) :=
+      (sample_at_raw d j p t dPos live.andE₁ hu).eqTrans
+        (exponent_congr p H (congrMonus dig (.eqRefl one)))
+    ipra_rcases unit_bits d t hu as on1 | on2 with [hd, ho, hp, bitsRead, hH, hE, root]
+    · have p' := bitsRead.andE₁.eqTrans on1.andE₁
+      have m' := bitsRead.andE₂.eqTrans on1.andE₂
+      have digit : _ ⊢[PRAAx] legendreDigit d r ≐ one :=
         (congrAdd p' (congrMul (.eqRefl _) m')).eqTrans (by ipra_ring)
-      have read := root.wk.eqTrans ((exponent_congr p H ((congrMonus digit (.eqRefl _)).eqTrans (monus_self one))).eqTrans
-        (root_at_zero p H hH.wk.wk))
-      exact distance_radius_mono_same hE.wk.wk (zero_le _)
-        (distance_congr read.eqSymm (read_plus d t on).eqSymm (.eqRefl _) (.eqRefl _)
-          (distance_refl_zero qone E hE.wk.wk))
-    · let Z := ((plus d t ≐ zero) ⋏ (minus d t ≐ one))::Δ
-      have on : Z ⊢[PRAAx] (plus d t ≐ zero) ⋏ (minus d t ≐ one) := Prf.hyp0
-      have p' := bitsRead.andE₁.wk.wk.eqTrans on.andE₁
-      have m' := bitsRead.andE₂.wk.wk.eqTrans on.andE₂
-      have digit : Z ⊢[PRAAx] legendreDigit d r ≐ succ e :=
+      have read := root.eqTrans ((exponent_congr p H ((congrMonus digit (.eqRefl _)).eqTrans
+        (monus_self one))).eqTrans (root_at_zero p H hH))
+      ipra_metric_chain [read, distance_refl_zero qone E hE, read_plus d t on1] with [hE]
+    · have p' := bitsRead.andE₁.eqTrans on2.andE₁
+      have m' := bitsRead.andE₂.eqTrans on2.andE₂
+      have digit : _ ⊢[PRAAx] legendreDigit d r ≐ succ e :=
         (congrAdd p' (congrMul (.eqRefl _) m')).eqTrans (by ipra_ring)
-      have read := root.wk.eqTrans (exponent_congr p H ((congrMonus digit (.eqRefl _)).eqTrans
+      have read := root.eqTrans (exponent_congr p H ((congrMonus digit (.eqRefl _)).eqTrans
         ((succ_monus_succ _ _).eqTrans (monus_zero _))))
-      have hHalf : Z ⊢[PRAAx] e+e ≐ H := half_totient d hd.wk.wk ho.wk.wk
+      have hHalf : _ ⊢[PRAAx] e+e ≐ H := half_totient d hd ho
+      let Z := ((plus d t ≐ zero) ⋏ (minus d t ≐ one)) :: (gcd t d ≐ one) :: Γ
       have hpos : Z ⊢[PRAAx] le one e := by
-        refine (zero_or_succ e).orE ?_ (Common.one_le_of_pos Prf.hyp0)
-        have hz : (e ≐ zero)::Z ⊢[PRAAx] H ≐ zero :=
-          hHalf.wk.eqSymm.eqTrans ((congrAdd Prf.hyp0 Prf.hyp0).eqTrans (zero_add zero))
-        exact lt_zero_absurd _ (le_congr (.eqRefl _) hz hH.wk.wk.wk)
-      have hlt : Z ⊢[PRAAx] lt e H := le_congr (succ_eq_add_one e).eqSymm hHalf (add_le_add_left e hpos)
-      exact distance_congr read.eqSymm (read_minus d t on).eqSymm (.eqRefl _) (.eqRefl _)
-        (half_turn_near_negative_one p H e s hH.wk.wk hpos hlt hHalf hp.wk.wk)
-  · let Δ := neg (gcd t d ≐ one)::Γ
-    exact distance_radius_mono_same hE.wk (zero_le _)
-      (distance_congr (sample_at_nonunit d j p t dPos.wk live.andE₁.wk Prf.hyp0).eqSymm
-        (value_nonunit d t (Prf.hyp0 : Δ ⊢[PRAAx] neg (gcd t d ≐ one))).eqSymm
-        (.eqRefl _) (.eqRefl _) (distance_refl_zero qzero E hE.wk))
+        ipra_rcases zero_or_succ e as ez | es with [hHalf, hH]
+        · have hz := hHalf.eqSymm.eqTrans ((congrAdd ez ez).eqTrans (zero_add zero))
+          exact lt_zero_absurd _ (le_congr (.eqRefl _) hz hH)
+        · exact Common.one_le_of_pos es
+      have hlt : Z ⊢[PRAAx] lt e H := by ipra_le! with [hpos, hHalf]
+      ipra_dist_congr (half_turn_near_negative_one p H e s hH hpos hlt hHalf hp)
+        with [read, read_minus d t on2]
+  · ipra_metric_chain [sample_at_nonunit d j p t dPos live.andE₁ hnu,
+      distance_refl_zero qzero E hE, value_nonunit d t hnu] with [hE]
 
 private theorem augmented_at_principal (q p t a : PTm n) (ha : Γ ⊢[PRAAx] a ≐ count q) :
     Γ ⊢[PRAAx] augmentedSample q p t a ≐ naturalPoint (eqb (gcd t q) one) := by
@@ -183,23 +171,23 @@ private theorem augmented_at_principal (q p t a : PTm n) (ha : Γ ⊢[PRAAx] a �
 private theorem augmented_bound (q p t a : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (ha : Γ ⊢[PRAAx] lt a (succ (count q))) :
     Γ ⊢[PRAAx] bounded (augmentedSample q p t a) (pw (num 3) (num 8)) one := by
-  refine (LeanProofs.IPRA.Order.lt_succ_cases ha).orE ?_ ?_
-  · exact GaussianRationalReciprocal.bound_congr
-      (augmented_sample_retained q p t a Prf.hyp0).eqSymm (.eqRefl _) (.eqRefl _)
-      (ChangedLevelSampleProduct.sample_radius q a p t (Common.pos_of_one_le hq.wk) Prf.hyp0)
-  · have e := augmented_at_principal q p t a (Prf.hyp0 : (a ≐ count q)::Γ ⊢[PRAAx] a ≐ count q)
-    have b := CharacterPiRadius.natural_point_bounded (Γ := (a ≐ count q)::Γ) (eqb (gcd t q) one)
-    exact GaussianRationalReciprocal.bound_congr e.eqSymm (.eqRefl _) (.eqRefl _)
-      (bounded_radius_mono_one (le_trans (Common.eqb_le_one _ _) (pw_one_le (Common.one_le_succ two) (num 8))) b)
+  ipra_rcases LeanProofs.IPRA.Order.lt_succ_cases ha as hlt | heq with [hq]
+  · ipra_bound_congr (ChangedLevelSampleProduct.sample_radius q a p t (Common.pos_of_one_le hq) hlt)
+      with [augmented_sample_retained q p t a hlt]
+  · exact GaussianRationalReciprocal.bound_congr (augmented_at_principal q p t a heq).eqSymm
+      (.eqRefl _) (.eqRefl _)
+      (GaussianCoefficientNameBounds.bounded_radius_mono_one
+        (le_trans (Common.eqb_le_one _ _) (pw_one_le (Common.one_le_succ two) (num 8)))
+        (CharacterPiRadius.natural_point_bounded _))
 
 private theorem augmented_nonunit (q p t a : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (ha : Γ ⊢[PRAAx] lt a (succ (count q))) (hu : Γ ⊢[PRAAx] neg (gcd t q ≐ one)) :
     Γ ⊢[PRAAx] augmentedSample q p t a ≐ qzero := by
-  refine (LeanProofs.IPRA.Order.lt_succ_cases ha).orE ?_ ?_
-  · exact (augmented_sample_retained q p t a Prf.hyp0).eqTrans
-      (sample_at_nonunit q a p t (Common.pos_of_one_le hq.wk) Prf.hyp0 hu.wk)
-  · exact (augmented_at_principal q p t a Prf.hyp0).eqTrans
-      ((natural_congr (eqb_of_ne hu.wk)).eqTrans natural_zero)
+  ipra_rcases LeanProofs.IPRA.Order.lt_succ_cases ha as hlt | heq with [hq, hu]
+  · exact (augmented_sample_retained q p t a hlt).eqTrans
+      (sample_at_nonunit q a p t (Common.pos_of_one_le hq) hlt hu)
+  · exact (augmented_at_principal q p t a heq).eqTrans
+      ((natural_congr (eqb_of_ne hu)).eqTrans natural_zero)
 
 /-- Pay both the common-order phase product and the actual half turn. -/
 def twistPhaseClock (d s : PTm n) : PTm n :=
@@ -225,32 +213,25 @@ theorem twist_sample_signed (q d a p t s : PTm n)
   let W := signedQuadraticValue d t
   let B := sample d (indexOfRaw d (legendreRaw d)) p t
   have hD : Γ ⊢[PRAAx] le one D := unit_positive s
-  have hbasic : Γ ⊢[PRAAx] le (phasePrecisionFloor s) p := le_trans (le_add_right _ _) hp
-  have hleg : Γ ⊢[PRAAx] le (halfTurnClock (totientT d) s) p := le_trans (le_add_left _ _) hp
-  refine (eq_or_ne (gcd t Q) one).orE ?_ ?_
-  · let Δ := (gcd t Q ≐ one)::Γ
-    have live : Δ ⊢[PRAAx] gcd t Q ≐ one := Prf.hyp0
-    have scalar := sampled_legendre_sign (Γ := Δ) d t p s hd.wk ho.wk hleg.wk
-    have prod := twist_sample_product q d a p t s hq.wk hd.wk ho.wk hc.wk ha.wk live hbasic.wk
-    have close : Δ ⊢[PRAAx] distanceBounded (qmul A W) (qmul A B) C D :=
+  have hbasic : Γ ⊢[PRAAx] le (phasePrecisionFloor s) p := by ipra_le! with [hp] using [twistPhaseClock]
+  have hleg : Γ ⊢[PRAAx] le (halfTurnClock (totientT d) s) p := by ipra_le! with [hp] using [twistPhaseClock]
+  ipra_rcases eq_or_ne (gcd t Q) one as live | dead with [ht, hq, hd, ho, hc, ha, hbasic, hleg, hD]
+  · have scalar := sampled_legendre_sign d t p s hd ho hleg
+    have prod := twist_sample_product q d a p t s hq hd ho hc ha live hbasic
+    have close : _ ⊢[PRAAx] distanceBounded (qmul A W) (qmul A B) C D :=
       distance_congr (.eqRefl _) (.eqRefl _) (Common.mul_one_right C) (.eqRefl _)
-        (distance_mul_left_one hD.wk (augmented_bound q p t a hq.wk ha.wk)
-          (distance_symmetric B W one D hD.wk scalar))
-    exact distance_triangle_same _ _ _ _ _ _ hD.wk close prod
-  · let Δ := neg (gcd t Q ≐ one)::Γ
-    have dead : Δ ⊢[PRAAx] neg (gcd t Q ≐ one) := Prf.hyp0
+        (distance_mul_left_one hD (augmented_bound q p t a hq ha) (distance_symmetric B W one D hD scalar))
+    ipra_metric_chain [close, prod] with [hD]
+  · let Δ := neg (gcd t Q ≐ one) :: Γ
     have left : Δ ⊢[PRAAx] qmul A W ≐ qzero := by
-      refine (eq_or_ne (gcd t q) one).orE ?_ ?_
-      · have v : (gcd t q ≐ one)::Δ ⊢[PRAAx] neg (gcd t d ≐ one) :=
-          .impI (.impE dead.wk.wk (coprime_mul (Common.pos_of_one_le ht.wk.wk.wk) Prf.hyp1 Prf.hyp0))
+      ipra_rcases eq_or_ne (gcd t q) one as gtq | ngtq with [ht, hq, ha, dead]
+      · have v : _ ⊢[PRAAx] neg (gcd t d ≐ one) :=
+          .impI (.impE dead.wk (coprime_mul (Common.pos_of_one_le ht.wk) gtq.wk Prf.hyp0))
         exact (qmul_congr (.eqRefl A) (value_nonunit d t v)).eqTrans (qmul_zero_right _)
-      · exact (qmul_congr (augmented_nonunit q p t a hq.wk.wk ha.wk.wk Prf.hyp0) (.eqRefl W)).eqTrans
-          (qmul_zero_left _)
-    have hQ : Δ ⊢[PRAAx] le one Q := GaussianRationalHorner.positive_product _ _ hq.wk
-      (le_trans Common.one_le_two (prime_two hd.wk))
-    have jLive := (twist_table_live (Γ := Δ) q d a hq.wk hd.wk ho.wk hc.wk ha.wk).andE₁
-    have right := sample_at_nonunit Q j p t (Common.pos_of_one_le hQ) jLive dead
-    exact distance_radius_mono_same hD.wk (zero_le _)
-      (distance_congr left.eqSymm right.eqSymm (.eqRefl _) (.eqRefl _) (distance_refl_zero qzero D hD.wk))
+      · exact (qmul_congr (augmented_nonunit q p t a hq ha ngtq) (.eqRefl W)).eqTrans (qmul_zero_left _)
+    have hQ : Δ ⊢[PRAAx] le one Q := by ipra_pos [hq, le_trans Common.one_le_two (prime_two hd)]
+    have jLive := (twist_table_live q d a hq hd ho hc ha).andE₁
+    ipra_metric_chain [left, distance_refl_zero qzero D hD,
+      sample_at_nonunit Q j p t (Common.pos_of_one_le hQ) jLive dead] with [hD]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderLegendreSampleReadback

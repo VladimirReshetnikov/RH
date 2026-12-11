@@ -3,6 +3,7 @@ import IPRADerivations.Analysis.Polynomials.Coefficients.GaussianRationalCoeffic
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalInverseQuadraticAlgebra
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalQuotientPerturbation
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRationalWeightedApartness
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 
 /-! Cancel the removable factor in the centered prime-remainder transform
 at the level of the actual finite rational polynomials. -/
@@ -15,12 +16,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderCenteredQuotien
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianRationalHorner (qadd qmul canonical evaluate horner_canonical positive_product)
+open GaussianRationalHorner (qadd qmul canonical evaluate horner_canonical)
 open GaussianRationalMetric (qsub bounded distanceBounded)
-open GaussianRationalReciprocal (qone reciprocal bound_congr bounded_product_one bounded_difference_one bounded_sum bounded_product_one_right)
+open GaussianRationalReciprocal (qone reciprocal bound_congr bounded_product_one_right)
 open GaussianRationalLowerBounds (lower reciprocal_identity_of_lower inverse_bound lower_congr product_lower)
 open GaussianRationalWeightedApartness (lower_after_relative_error lower_of_near_unit)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr qadd_sub_cancel)
 open GaussianRationalCoefficientScaling (qmul_add)
 open GaussianRationalPowerAlgebra (qmul_commutative qmul_shuffle)
@@ -70,9 +70,10 @@ theorem centered_factor (t p p₀ p₁ q q₀ q₁ : PTm n)
     (qmul_commutative _ _).eqTrans (((qmul_congr (den_increment t q q₀ q₁ hcanon hq) (.eqRefl _)).eqTrans
       (left_increment q₀ t (qadd q₁ q) p₀)).eqTrans
       (qadd_congr (qmul_commutative _ _) (qmul_congr (.eqRefl _) (qmul_commutative _ _))))
-  exact (qsub_congr left right).eqTrans ((GaussianRationalInverseQuadraticAlgebra.subtract_sum (qadd a b) a c).eqSymm.eqTrans
-    ((qsub_congr (qadd_sub_cancel a b (GaussianRationalHorner.qmul_canonical _ _)) (.eqRefl _)).eqTrans
-    (multiplication_difference t _ _)))
+  exact (qsub_congr left right).eqTrans
+    ((GaussianRationalInverseQuadraticAlgebra.subtract_sum (qadd a b) a c).eqSymm.eqTrans
+      ((qsub_congr (qadd_sub_cancel a b (GaussianRationalHorner.qmul_canonical _ _)) (.eqRefl _)).eqTrans
+        (multiplication_difference t _ _)))
 
 private theorem divide_cross_product (p p₀ Q Q₀ B D : PTm n)
     (hB : Γ ⊢[PRAAx] le one B) (hD : Γ ⊢[PRAAx] le one D)
@@ -117,12 +118,9 @@ theorem germ_bound (t p₀ p₁ q q₀ q₁ M B D : PTm n)
     (hB : Γ ⊢[PRAAx] le one B) (hD : Γ ⊢[PRAAx] le one D)
     (hQ : Γ ⊢[PRAAx] lower (shiftedDenominator t q) one B) (hQ₀ : Γ ⊢[PRAAx] lower q₀ one D) :
     Γ ⊢[PRAAx] bounded (germ t p₀ p₁ q q₀ q₁) (num 3*(M*M)*(B*D)) one := by
-  have sum : Γ ⊢[PRAAx] bounded (qadd q₁ q) (M+M) one :=
-    bound_congr (.eqRefl _) (by ipra_ring) (one_mul one) (bounded_sum _ _ _ _ _ _ (le_refl one) (le_refl one) hq₁ hq)
-  have numBound := bounded_difference_one (bounded_product_one hp₁ hq₀) (bounded_product_one hp₀ sum)
-  have invs := bounded_product_one (inverse_bound _ one B (le_refl _) hB hQ)
-    (inverse_bound _ one D (le_refl _) hD hQ₀)
-  exact bound_congr (.eqRefl _) (by ipra_ring) (.eqRefl _) (bounded_product_one numBound invs)
+  ipra_bound_arith with [hp₀, hp₁, hq, hq₀, hq₁,
+    inverse_bound _ one B (le_refl _) hB hQ, inverse_bound _ one D (le_refl _) hD hQ₀]
+    using [germ, centeredNumerator]
 
 /-- The center bound `1/D` persists at every shift of radius at most
 `1/(2D(M+1))`, where `M` bounds the finite denominator divided difference. -/
@@ -135,30 +133,25 @@ theorem shifted_denominator_lower (t q q₀ q₁ M D : PTm n)
     Γ ⊢[PRAAx] lower (shiftedDenominator t q) one (num 8*D) := by
   let d := two*D
   let E := d*succ M
-  have hd : Γ ⊢[PRAAx] le one d := positive_product _ _ Common.one_le_two hD
-  have hE : Γ ⊢[PRAAx] le one E := positive_product _ _ hd (Common.one_le_succ _)
+  have hd : Γ ⊢[PRAAx] le one d := by ipra_pos [hD]
+  have hE : Γ ⊢[PRAAx] le one E := by ipra_pos [hd]
   have dif : Γ ⊢[PRAAx] qsub q q₀ ≐ qmul t q₁ :=
     (qsub_congr h (.eqRefl _)).eqTrans (qadd_sub_cancel q₀ _ (GaussianRationalHorner.qmul_canonical _ _))
   have dist : Γ ⊢[PRAAx] distanceBounded q q₀ M E :=
     bound_congr dif.eqSymm (one_mul _) (.eqRefl _) (bounded_product_one_right hE ht h₁)
-  have small : Γ ⊢[PRAAx] distanceBounded q q₀ one d :=
-    distance_radius_mono q q₀ M E one d hE hd
-      (le_congr (mul_comm _ _) (one_mul _).eqSymm (mul_le_mul_left d (le_succ_self M))) dist
+  have small : Γ ⊢[PRAAx] distanceBounded q₀ q (one*one) d := by
+    ipra_radius_mono dist with [hE, hd] using [d, E]
   have paid : Γ ⊢[PRAAx] lower q one d :=
-    lower_after_relative_error q₀ q one D one hD (le_refl one) h₀
-      (distance_congr (.eqRefl _) (.eqRefl _) (one_mul one).eqSymm (.eqRefl _)
-        (distance_symmetric q q₀ one d hd small))
-  have unitNear : Γ ⊢[PRAAx] distanceBounded (qadd qone t) qone one E :=
+    lower_after_relative_error q₀ q one D one hD (le_refl one) h₀ small
+  have unitNear₀ : Γ ⊢[PRAAx] distanceBounded (qadd qone t) qone one E :=
     bound_congr (qadd_sub_cancel qone t htc).eqSymm (.eqRefl _) (.eqRefl _) ht
   have h₂ : Γ ⊢[PRAAx] le two E :=
     le_trans (le_congr (Common.mul_one_right two) (.eqRefl _) (mul_le_mul_left two hD))
       (le_congr (Common.mul_one_right d) (.eqRefl _) (mul_le_mul_left d (Common.one_le_succ M)))
-  have reserve : Γ ⊢[PRAAx] le (one*num 4) (num 3*E) :=
-    le_trans (le_of_eq_add (d := two) (by ipra_ring)) (mul_le_mul_left (num 3) h₂)
-  have unitLower := lower_of_near_unit _ (distance_radius_mono _ _ one E (num 3) (num 4) hE
-    (Common.one_le_succ (num 3)) reserve unitNear)
+  have unitNear : Γ ⊢[PRAAx] distanceBounded (qadd qone t) qone (num 3) (num 4) := by
+    ipra_radius_mono unitNear₀ with [hE, h₂]
   exact lower_congr (.eqRefl _) (one_mul one) (by unfold d; ipra_ring)
-    (product_lower _ _ _ _ _ _ (Common.one_le_succ (num 3)) hd unitLower paid)
+    (product_lower _ _ _ _ _ _ (by ipra_pos) hd (lower_of_near_unit _ unitNear) paid)
 
 /-- Use the literal Horner evaluation of the synthetic quotient to form
 an observation of the regularized transform. The center can be any
@@ -210,9 +203,9 @@ theorem polynomial_germ_at_radius (P Q center t dP dQ M D : PTm n)
   intro z p₀ q₀ p₁ q₁ hp₀ hp₁ hq hq₀ hq₁
   have paid := shifted_denominator_lower t (evaluate Q z) q₀ q₁ M D hD htc ht hq₁
     (polynomial_increment Q center t dQ hQ) hcenter
-  have hB := positive_product (num 8) D (Common.one_le_succ (num 7)) hD
+  have hB : Γ ⊢[PRAAx] le one (num 8*D) := by ipra_pos [hD]
   exact .andI (polynomial_germ_factor P Q center t dP dQ (num 8*D) D hP hQ hB hD paid hcenter)
-    (bound_congr (.eqRefl _) (by ipra_ring) (.eqRefl _)
-      (germ_bound t p₀ p₁ (evaluate Q z) q₀ q₁ M (num 8*D) D hp₀ hp₁ hq hq₀ hq₁ hB hD paid hcenter))
+    (by ipra_bound_congr (germ_bound t p₀ p₁ (evaluate Q z) q₀ q₁ M (num 8*D) D
+      hp₀ hp₁ hq hq₀ hq₁ hB hD paid hcenter))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderCenteredQuotient

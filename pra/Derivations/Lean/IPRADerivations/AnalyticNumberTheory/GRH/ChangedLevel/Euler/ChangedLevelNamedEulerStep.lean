@@ -3,6 +3,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Characters.ChangedL
 import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Euler.ChangedLevelEulerFactorName
 import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Euler.ChangedLevelPrimeWeightClock
 import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Reports.ChangedLevelRepeatedPrime
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
+import IPRADerivations.Core.LogicTactics
 
 /-!
 # A named Euler step for the original retained raw evaluators
@@ -23,12 +25,11 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq')
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianRationalHorner (qmul qzero qmul_canonical canonical canonical_congr positive_product)
+open GaussianRationalHorner (qmul qzero qmul_canonical canonical canonical_congr)
 open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalReciprocal (qone)
-open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_triangle_same distance_radius_mono
-  distance_radius_mono_den distance_radius_mono_same)
-open GaussianRationalSyntheticDivision (qsub_congr qmul_congr qmul_zero_left)
+open GaussianRationalDistanceOrder (distance_symmetric distance_radius_mono_den)
+open GaussianRationalSyntheticDivision (qmul_zero_left qmul_congr qsub_congr)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianNameArithmetic (multiplyF multiplyData multiplyModulus multiply_at product_distance)
 open GaussianFastValueCut (exponent distance_difference_same)
@@ -43,7 +44,7 @@ open ChangedLevelPrimePrefix (removedPrefix)
 open ChangedLevelPrimeFactor (primeSample sampleCost removed_prefix_factor)
 open ChangedLevelPrimeWeightClock (weightClockFor reserve_pays_baseline reserve_pays_clocks)
 open ChangedLevelRepeatedPrime (dividing_prime_removed_zero dividing_prime_sample_zero)
-open ChangedLevelEulerFactorName (factor factor_radius factor_against_name)
+open ChangedLevelEulerFactorName (factor_radius factor_against_name)
 open RawCharacterPrunedSampling (shortCutoff shortPrefix inputPrecision stridedComparisonCost)
 open RawCharacterRealWeightAgreement (rawClock)
 
@@ -72,7 +73,7 @@ private theorem target_source (q d ordinal a b tpos tneg den R stride : PTm n)
     (hd : Γ ⊢[PRAAx] le one d) :
     Γ ⊢[PRAAx] RawCharacterStridedName.source (q*d) (changedIndex q (q*d) ordinal) a b tpos tneg den R stride := by
   have hq := Common.pos_of_one_le h.andE₁
-  have hQ := positive_product q d h.andE₁ hd
+  have hQ : Γ ⊢[PRAAx] le one (q*d) := by ipra_pos [h.andE₁, hd]
   have hdiv : Γ ⊢[PRAAx] dvd q (q*d) := dvd_of_eq' hq (.eqRefl _)
   have hi := changedIndex_live hq (Common.pos_of_one_le hQ) hdiv h.andE₂.andE₁
   exact .andI hQ (.andI hi.andE₁ h.andE₂.andE₂)
@@ -92,17 +93,15 @@ private theorem removed_close (L q ordinal c K p d a b tpos tneg den : PTm n)
     Γ ⊢[PRAAx] distanceBounded (removedPrefix L q d ordinal c K p a b tpos tneg den)
       (qmul (primeSample q ordinal c K p d a b tpos tneg den)
         (shortPrefix L q ordinal c K p a b tpos tneg den)) (L*sampleCost) (unit p) := by
-  refine .orE (eq_or_ne (rem q d) zero) ?_ ?_
-  · have e := dividing_prime_removed_zero L q ordinal c K p d a b tpos tneg den hq.wk ho.wk hd.wk Prf.hyp0
-    have m := dividing_prime_sample_zero q ordinal c K p d a b tpos tneg den hq.wk ho.wk hd.wk Prf.hyp0
+  ipra_rcases eq_or_ne (rem q d) zero as hdvd | hndvd with [hq, ho, hd, hb, hden, hc, hK]
+  · have e := dividing_prime_removed_zero L q ordinal c K p d a b tpos tneg den hq ho hd hdvd
+    have m := dividing_prime_sample_zero q ordinal c K p d a b tpos tneg den hq ho hd hdvd
     let C := shortPrefix L q ordinal c K p a b tpos tneg den
     have z := (qmul_congr m (.eqRefl C)).eqTrans (qmul_zero_left C)
-    have hD : (dvd d q :: Γ) ⊢[PRAAx] le one (unit p) := unit_positive p
-    exact distance_radius_mono_same hD (zero_le _)
-      (distance_congr e.eqSymm z.eqSymm (.eqRefl _) (.eqRefl _)
-        (GaussianRationalPowerDifference.distance_refl_zero qzero (unit p) hD))
+    have hD : ((rem q d ≐ zero) :: Γ) ⊢[PRAAx] le one (unit p) := unit_positive p
+    ipra_metric_chain [e, GaussianRationalPowerDifference.distance_refl_zero qzero (unit p) hD, z] with [hD]
   · exact removed_prefix_factor L q ordinal c K p d a b tpos tneg den
-      hq.wk ho.wk (prime_eq_succ_pred hd).wk (gcd_prime hd.wk Prf.hyp0) hb.wk hden.wk hc.wk hK.wk
+      hq ho (prime_eq_succ_pred hd) (gcd_prime hd hndvd) hb hden hc hK
 
 private theorem finite_receiver (v y long short removed multiplier E F A B C H U D : PTm n)
     (hD : Γ ⊢[PRAAx] le one D)
@@ -117,17 +116,16 @@ private theorem finite_receiver (v y long short removed multiplier E F A B C H U
     Γ ⊢[PRAAx] distanceBounded y (qmul v E) (C+(A+B+H)+(B*ChangedLevelEulerFactorName.radius+U*F)) D := by
   let z := qsub long removed
   let w := qsub short (qmul multiplier short)
-  have prefixDistance := distance_triangle_same _ v _ _ _ _ hD (distance_symmetric _ _ _ _ hD hl) hs
+  have prefixDistance : Γ ⊢[PRAAx] distanceBounded long short (A+B) D := by
+    ipra_metric_chain [hl, hs] with [hD]
   have difference : Γ ⊢[PRAAx] distanceBounded z w (A+B+H) D :=
     distance_difference_same _ _ _ _ _ _ _ hD prefixDistance hm
   have e : Γ ⊢[PRAAx] w ≐ qmul short (qsub qone multiplier) :=
-    (qsub_congr (GaussianReciprocalHorner.qmul_one_right short hshort).eqSymm (qmul_commutative multiplier short)).eqTrans
+    (qsub_congr (GaussianReciprocalHorner.qmul_one_right short hshort).eqSymm (qmul_commutative _ _)).eqTrans
       (GaussianRationalRoundedPower.multiplication_difference short qone multiplier)
   have prod := product_distance short v (qsub qone multiplier) E B F D _ U hD
     (distance_symmetric _ _ _ _ hD hs) he hc hv
-  exact distance_triangle_same _ w _ _ _ _ hD
-    (distance_triangle_same _ z _ _ _ _ hD ht difference)
-    (distance_congr e.eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _) prod)
+  ipra_metric_chain [ht, difference, e, prod] with [hD]
 
 def comparisonCost (q d ordinal a b tpos tneg den R stride : PTm n) : PTm n :=
   let B := stridedComparisonCost q R stride
@@ -159,31 +157,34 @@ theorem same_precision (s q d ordinal a b tpos tneg den R stride : PTm n)
   let K := weightClockFor L p d a b tpos tneg den K₀
   let multiplier := primeSample q ordinal c K p d a b tpos tneg den
   let C := shortPrefix L q ordinal c K p a b tpos tneg den
+  dsimp only [RawCharacterStridedName.source] at h
+  ipra_rcases h as ⟨h₁, h₂, h₃, _, h₅, _, h₇⟩
   have hd₁ := Common.one_le_of_pos (prime_eq_succ_pred hd)
-  have hr := cofinal_start u q R stride h.andE₁ h.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂
-  have hc := shared_root_guards (Γ := Γ) u q d t stride
+  have hr := cofinal_start u q R stride h₁ h₇
+  ipra_rcases shared_root_guards (Γ := Γ) u q d t stride as ⟨hc1, hc2⟩
   have hWeight : Γ ⊢[PRAAx] le K₀ K := reserve_pays_baseline L p d a b tpos tneg den K₀
-  have hK := le_trans (le_add_right p (rawClock p b)) hWeight
-  have hKu := le_trans (le_add_left (rawClock p b) p) hWeight
-  have hSrc := source_name_against_aligned_prefix u t q d ordinal c K p a b tpos tneg den R stride
-    h hd₁ (le_add_right u R) hr hc.andE₂ hc.andE₁ hK (le_refl p)
+  have hK : Γ ⊢[PRAAx] le p K := by ipra_le! with [hWeight] using [K₀]
+  have hKu : Γ ⊢[PRAAx] le (rawClock p b) K := by ipra_le! with [hWeight] using [K₀]
+  ipra_rcases source_name_against_aligned_prefix u t q d ordinal c K p a b tpos tneg den R stride
+    h hd₁ (le_add_right u R) hr hc2 hc1 hK (le_refl p) as ⟨hSrc1, hSrc2⟩
   have hInd := induced_name_against_deleted_multiples u t q d ordinal c K p a b tpos tneg den R stride
-    h hd (le_add_right u R) hr hc.andE₁ hK (le_refl p)
+    h hd (le_add_right u R) hr hc1 hK (le_refl p)
   have hFactor := factor_source q d ordinal a b tpos tneg den R stride h hd₁
   have hup : Γ ⊢[PRAAx] le u p := le_add_right u _
   have hFloor : Γ ⊢[PRAAx] le (CharacterRootPhaseCutoffs.phasePrecisionFloor u) c :=
-    le_trans (add_le_add_right (num 526) hup) hc.andE₁
+    le_trans (add_le_add_right (num 526) hup) hc1
   have hFactorClose := factor_against_name u q ordinal d a b tpos tneg den c K p hFactor hFloor hup hKu
   have hFactorRadius := factor_radius q ordinal c K p d a b tpos tneg den hFactor
   have hR := removed_close L q ordinal c K p d a b tpos tneg den
-    (Common.pos_of_one_le h.andE₁) h.andE₂.andE₁ hd h.andE₂.andE₂.andE₁ h.andE₂.andE₂.andE₂.andE₂.andE₁
-    hc.andE₁ (reserve_pays_clocks L p d a b tpos tneg den K₀)
+    (Common.pos_of_one_le h₁) h₂ hd h₃ h₅ hc1 (reserve_pays_clocks L p d a b tpos tneg den K₀)
   have len : Γ ⊢[PRAAx] le L (unit (GaussianRootSchedule.binaryLength N)) :=
     le_trans (cutoffs_ordered q d t stride hd₁) (GaussianRootSchedule.binary_length_correct N).andE₁
-  have pay : Γ ⊢[PRAAx] le ((L*sampleCost)*unit u) (sampleCost*unit p) :=
-    le_congr (by ipra_ring) (congrMul (.eqRefl _) (pw_add two u (GaussianRootSchedule.binaryLength N)).eqSymm)
-      (mul_le_mul_left sampleCost (mul_le_mul_left (unit u) len))
-  have hPaid := distance_radius_mono _ _ _ _ _ _ (unit_positive p) (unit_positive u) pay hR
+  have hPaid : Γ ⊢[PRAAx] distanceBounded (removedPrefix L q d ordinal c K p a b tpos tneg den)
+      (qmul multiplier C) sampleCost (unit u) := by
+    dsimp only [p]
+    ipra_radius_mono hR with [mul_le_mul_left sampleCost (mul_le_mul_left (unit u) len),
+      pw_add (Γ := Γ) two u (GaussianRootSchedule.binaryLength N),
+      unit_positive (Γ := Γ) u, unit_positive (Γ := Γ) p] using [inputPrecision]
   have hSourcePoint := RawCharacterStridedName.name_pointCN q ordinal a b tpos tneg den R stride h
   have hBound : Γ ⊢[PRAAx] bounded (ap2 rawF u x) U one := GaussianNameBounds.sample_bound rawF x u hSourcePoint
   have hCanon : Γ ⊢[PRAAx] canonical C :=
@@ -193,7 +194,7 @@ theorem same_precision (s q d ordinal a b tpos tneg den R stride : PTm n)
     (shortPrefix N q ordinal c K p a b tpos tneg den) C (removedPrefix L q d ordinal c K p a b tpos tneg den)
     multiplier (ap2 factorF u f) ChangedLevelEulerFactorName.cost (sourceCost q d R stride)
     (stridedComparisonCost q R stride) (stridedComparisonCost (q*d) R stride) sampleCost U (unit u)
-    (unit_positive u) hCanon hSrc.andE₁ hSrc.andE₂ hInd hPaid hFactorClose hFactorRadius hBound
+    (unit_positive u) hCanon hSrc1 hSrc2 hInd hPaid hFactorClose hFactorRadius hBound
   have hFar := distance_radius_mono_den (unit_positive s)
     (GaussianExponentialReference.unit_monotone (le_add_right s _)) near
   have targetPoint := RawCharacterStridedName.name_pointCN (q*d) (changedIndex q (q*d) ordinal) a b tpos tneg den R stride
@@ -202,9 +203,7 @@ theorem same_precision (s q d ordinal a b tpos tneg den R stride : PTm n)
   have productAt : Γ ⊢[PRAAx] ap2 productF s (productData q d ordinal a b tpos tneg den R stride) ≐
       qmul (ap2 rawF u x) (ap2 factorF u f) :=
     (multiply_at rawF factorF x f s).eqTrans (GaussianExponentialReference.recode_fixed _ (qmul_canonical _ _))
-  exact distance_congr (.eqRefl _) productAt.eqSymm (.eqRefl _) (.eqRefl _)
-    (distance_triangle_same _ (ap2 rawF u y) _ _ _ _ (unit_positive s)
-      (distance_symmetric _ _ _ _ (unit_positive s) targetNear) hFar)
+  ipra_metric_chain [targetNear, hFar, productAt] with [unit_positive (Γ := Γ) s] using [comparisonCost]
 
 /-- The original retained name at the induced character equals the regular
 product of the source name and the literal Euler factor for every prime. -/
@@ -273,16 +272,14 @@ theorem single_clock_error (s q d ordinal a b tpos tneg den R stride : PTm n)
   have hf := factor_source q d ordinal a b tpos tneg den R stride h (Common.one_le_of_pos (prime_eq_succ_pred hd))
   have cx := RawCharacterStridedName.name_pointCN q ordinal a b tpos tneg den R stride h
   have cf := ChangedLevelEulerFactorName.name_pointCN q ordinal d a b tpos tneg den hf
-  have sourceBound := GaussianNameBounds.sample_bound rawF x s cx
-  have factorBound := ChangedLevelEulerFactorName.name_bound u q ordinal d a b tpos tneg den hf
   have approx := product_distance (ap2 rawF u x) (ap2 rawF s x) (ap2 factorF u f) (ap2 factorF s f)
-    two two (unit s) W U (unit_positive s)
-    (point_at_later rawF x s u cx hs) (point_at_later factorF f s u cf hs) factorBound sourceBound
+    two two (unit s) W U (unit_positive s) (point_at_later rawF x s u cx hs)
+    (point_at_later factorF f s u cf hs)
+    (ChangedLevelEulerFactorName.name_bound u q ordinal d a b tpos tneg den hf)
+    (GaussianNameBounds.sample_bound rawF x s cx)
   have read := (multiply_at (Γ := Γ) rawF factorF x f s).eqTrans
     (GaussianExponentialReference.recode_fixed _ (qmul_canonical _ _))
-  have near := distance_congr read.eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _) approx
-  have primeStep := cross_diagonal_at s (cross_agreement q d ordinal a b tpos tneg den R stride h hd)
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by unfold singleClockCost; ipra_ring) (.eqRefl _)
-    (distance_triangle_same _ (ap2 productF s z) _ _ _ _ (unit_positive s) primeStep near)
+  ipra_metric_chain [cross_diagonal_at s (cross_agreement q d ordinal a b tpos tneg den R stride h hd),
+    read, approx] with [unit_positive (Γ := Γ) s] using [singleClockCost]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.ChangedLevelNamedEulerStep
