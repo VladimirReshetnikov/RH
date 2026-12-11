@@ -79,7 +79,7 @@ open MarginFamilyStep (family_log_against_roots)
 open MarginFamilyPropagation (transferNum transferDen)
 open MarginFamilyCharacters (charTableF charRootsF charData charCap character_nonempty
   character_degree)
-open MarginFamilyCharacterMargin (characterTable characterRoots cap_positive)
+open MarginFamilyCharacterMargin (characterTable cap_positive)
 open RealSegmentRoots (character_root_sum_model)
 open RealSegmentClose (character_close_schema)
 open RealSegmentVertex (real_caps real_anchor)
@@ -87,10 +87,8 @@ open RealSegmentMesh (meshPoint mesh_position)
 open RealSegmentMargin (closeNum close_num_at positivitySchema)
 open RealSegmentChoice (choice_factor_positive choice_mesh_positive)
 open RealSegmentCut (real_segment_margin_explicit)
-open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 
 local notation "deriv" => GaussianRationalHornerDerivative.evaluate
 
@@ -152,11 +150,9 @@ theorem untwisted_bound_of_margin (q J k kp x Dc a D B Ek : PTm n)
   have eq := family_log_of_margin charTableF (ordinals (succ (count q))) (charData q J k kp)
     (succ (count q)) x one Dc (charCap q J) a D (character_nonempty q J k kp) caps hx hDc
     (cap_positive q J) ha hD low
-  have bs := bound_congr eq (.eqRefl _) (.eqRefl _)
-    (product_log_bounded q J k kp x Dc a D hDc ha hD caps low)
   exact bound_congr (character_root_sum_model q J k kp x) (by ipra_ring) (by ipra_ring)
-    (norm_from_distance _ _ _ Ek _ (one*a) hEk (by ipra_pos)
-      (distance_symmetric _ _ _ _ hEk d1) bs)
+    (norm_from_distance _ _ _ Ek _ (one*a) hEk (by ipra_pos) (distance_symmetric _ _ _ _ hEk d1)
+      (bound_congr eq (.eqRefl _) (.eqRefl _) (product_log_bounded q J k kp x Dc a D hDc ha hD caps low)))
 
 /-! ### The real mesh -/
 
@@ -228,18 +224,15 @@ theorem real_segment_untwisted_bound (q J k kp a D Gn B Ek S a0 : PTm 1) (Nm x j
         (inst2 (meshPoint J S a0) j x))
       (untwistedNum (inst1 q x) (inst1 J x) (num 8) (inst1 a x)
         (inst1 D x*(two*pw two (two*succ (inst1 Gn x)))) (inst1 B x) (inst1 Ek x))
-      (untwistedDen (inst1 a x) (inst1 Ek x)) := by
-  have hX : Γ ⊢[PRAAx] le one
-      (pw (charCap (inst1 q x) (inst1 J x)) (succ (count (inst1 q x)))*inst1 D x*
-        pw two (two*succ (inst1 Gn x))) := by
-    ipra_pos [cap_positive (Γ := Γ) (inst1 q x) (inst1 J x)]
-  have hS := choice_mesh_positive (inst1 Gn x) (inst1 S x) t eS (choice_factor_positive _ t hX ht)
-  exact mesh_untwisted_bound J S a0 (inst1 q x) (inst1 k x) (inst1 kp x) (inst1 a x)
+      (untwistedDen (inst1 a x) (inst1 Ek x)) :=
+  mesh_untwisted_bound J S a0 (inst1 q x) (inst1 k x) (inst1 kp x) (inst1 a x)
     (inst1 D x*(two*pw two (two*succ (inst1 Gn x)))) (inst1 B x) (inst1 Ek x) Nm x j hj hq hk hsp
-    hS cut hr ha (by ipra_pos) hB hEk hEk1 hEk2
+    (choice_mesh_positive (inst1 Gn x) (inst1 S x) t eS
+      (choice_factor_positive _ t (by ipra_pos [cap_positive (Γ := Γ) (inst1 q x) (inst1 J x)]) ht))
+    cut hr ha (by ipra_pos) hB hEk hEk1 hEk2
     (real_segment_margin_explicit q J k kp a D Gn B Ek S a0 Nm x j t hj hq hk hsp hD hEk hB ha eS
       ht hNmS cut hr start hEk1 hEk2 hBfloor small hEkN pos)
-    (by ipra_le sl hBfloor + sl ha * 𝔞 (inst1 B x)) small
+    (by ipra_le! with [hBfloor, ha]) small
 
 /-- **The untwisted root sum at every point of the real mesh, with the split error absorbed**:
 `|Σ_u(c(j, x))| ≤ (8·M^N·D·2·4^(Gn+1) + a)/a`. -/
@@ -284,12 +277,8 @@ theorem real_segment_untwisted_explicit (q J k kp a D Gn B Ek S a0 : PTm 1) (Nm 
       (num 8*pw (charCap (inst1 q x) (inst1 J x)) (succ (count (inst1 q x)))*
         (inst1 D x*(two*pw two (two*succ (inst1 Gn x))))+inst1 a x)
       (inst1 a x) := by
-  have e8 : inst1 (num 8 : PTm 1) x = num 8 := by simp [inst1]
-  have hN := hEkN
-  rw [close_num_at, e8] at hN
-  have hEka : Γ ⊢[PRAAx] le one (untwistedDen (inst1 a x) (inst1 Ek x)) := by ipra_pos
-  exact bounded_radius_mono _ _ _ _ _ hEka ha
-    (by ipra_le sl hN * 𝔞 (inst1 a x) * 𝔞 (inst1 a x))
+  have hN := hEkN; rw [close_num_at, show inst1 (num 8 : PTm 1) x = num 8 by simp [inst1]] at hN
+  exact bounded_radius_mono _ _ _ _ _ (by ipra_pos) ha (by ipra_le! with [hN])
     (real_segment_untwisted_bound q J k kp a D Gn B Ek S a0 Nm x j t hj hq hk hsp hD hEk hB ha eS
       ht hNmS cut hr start hEk1 hEk2 hBfloor small hEkN pos)
 

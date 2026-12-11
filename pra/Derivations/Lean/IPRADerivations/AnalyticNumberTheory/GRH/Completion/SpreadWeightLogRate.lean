@@ -35,7 +35,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadWeightLogRate
 open_ipra
 open SpreadDecayLogCount (logEnough selected_family_of_log)
 open SpreadSelectionCount (spreadDecay stepCount)
-open SpreadSelectionDecay (rankSequence spreadGain)
+open SpreadSelectionDecay (rankSequence)
 open SpreadSelectionFamily (selection)
 open TerminalLongFormBudget (rankFactor)
 
@@ -49,44 +49,32 @@ theorem rate_of_first_step (ρ : PTm 2) (K E dim dimR x : PTm n)
     (start : Γ ⊢[PRAAx] lt ((E + one) * inst2 ρ zero x) (E * dim)) :
     Γ ⊢[PRAAx] le (two * dimR) (num 5 * dim) := by
   -- The rank after the first step is at most `dim`.
-  have atOne : Γ ⊢[PRAAx] (le one K ⟶ le (inst2 ρ one x) dim) ⋏
-      (lt one K ⟶ le (inst2 ρ one x) (inst2 ρ (succ one) x)) := by
-    simpa only [Fm.subst_and, Fm.subst_imp, subst_le, subst_lt, subst_inst2, PTm.subst_succ,
-      Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using Prf.allE one seq
-  have bounded : Γ ⊢[PRAAx] le (inst2 ρ one x) dim := atOne.andE₁.impE hK
+  have bounded : Γ ⊢[PRAAx] le (inst2 ρ one x) dim := by
+    have h := Prf.allE one seq
+    simp only [Fm.subst_and, Fm.subst_imp, subst_le, subst_lt, subst_inst2, PTm.subst_succ,
+      Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at h
+    exact h.andE₁.impE hK
   -- The spread inequality of the first step.
-  have gainAll : Γ ⊢[PRAAx] spreadGain ρ (num 5 * dim) (two * dimR) E (E + one) dim K x := spread
-  have atZero : Γ ⊢[PRAAx] lt zero K ⟶
-      (lt ((E + one) * inst2 ρ zero x) (E * dim) ⟶
-        le (num 5 * dim * inst2 ρ zero x + two * dimR * dim)
-          (num 5 * dim * inst2 ρ (succ zero) x + two * dimR * inst2 ρ zero x)) := by
-    simpa only [Fm.subst_imp, subst_le, subst_lt, subst_inst2, PTm.subst_mul, PTm.subst_add,
-      PTm.subst_succ, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using
-      Prf.allE zero gainAll
   have gain : Γ ⊢[PRAAx] le (num 5 * dim * inst2 ρ zero x + two * dimR * dim)
-      (num 5 * dim * inst2 ρ one x + two * dimR * inst2 ρ zero x) :=
-    (atZero.impE hK).impE start
-  refine .orE (lt_or_le (num 5 * dim) (two * dimR)) ?_ Prf.hyp0
-  let Δ : List (Fm PTm n) := lt (num 5 * dim) (two * dimR) :: Γ
-  have big : Δ ⊢[PRAAx] le (succ (num 5 * dim)) (two * dimR) := Prf.hyp0
-  have g : Δ ⊢[PRAAx] le (num 5 * dim * inst2 ρ zero x + two * dimR * dim)
-      (num 5 * dim * inst2 ρ one x + two * dimR * inst2 ρ zero x) := gain.wk
-  have b : Δ ⊢[PRAAx] le (inst2 ρ one x) dim := bounded.wk
-  have st : Δ ⊢[PRAAx] le (succ ((E + one) * inst2 ρ zero x)) (E * dim) := start.wk
-  have absurd : Δ ⊢[PRAAx] le one zero := by
-    ipra_le 𝔞 E * sl g + 5 * 𝔞 E * 𝔞 dim * sl b
-      + sl big * (sl st + 𝔞 (inst2 ρ zero x) + 1) + sl st + 𝔞 (inst2 ρ zero x)
-  exact lt_zero_absurd _ absurd
+      (num 5 * dim * inst2 ρ one x + two * dimR * inst2 ρ zero x) := by
+    have h := Prf.allE zero spread
+    simp only [Fm.subst_imp, subst_le, subst_lt, subst_inst2, PTm.subst_mul, PTm.subst_add,
+      PTm.subst_succ, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at h
+    exact (h.impE hK).impE start
+  refine .orE (lt_or_le (num 5 * dim) (two * dimR)) (lt_zero_absurd (i := zero) _ ?_) Prf.hyp0
+  show _ ⊢[PRAAx] le one zero
+  have big : (lt (num 5 * dim) (two * dimR) :: Γ) ⊢[PRAAx] le (succ (num 5 * dim)) (two * dimR) := Prf.hyp0
+  have st : (lt (num 5 * dim) (two * dimR) :: Γ) ⊢[PRAAx] le (succ ((E + one) * inst2 ρ zero x)) (E * dim) := start.wk
+  ipra_le 𝔞 E * sl gain.wk + 5 * 𝔞 E * 𝔞 dim * sl bounded.wk
+    + sl big * (sl st + 𝔞 (inst2 ρ zero x) + 1) + sl st + 𝔞 (inst2 ρ zero x)
 
 /-- The start condition for a rank sequence that starts at zero. -/
 theorem start_of_zero (ρ : PTm 2) (E dim x : PTm n)
     (hE : Γ ⊢[PRAAx] le one E) (hdim : Γ ⊢[PRAAx] le one dim)
     (empty : Γ ⊢[PRAAx] inst2 ρ zero x ≐ zero) :
     Γ ⊢[PRAAx] lt ((E + one) * inst2 ρ zero x) (E * dim) := by
-  have hED : Γ ⊢[PRAAx] le one (E * dim) := Common.one_le_mul E dim hE hdim
-  have strict : Γ ⊢[PRAAx] le (succ ((E + one) * inst2 ρ zero x)) (E * dim) := by
-    ipra_le sl hED with -(𝔞 E + 1) * natEq empty
-  exact strict
+  show Γ ⊢[PRAAx] le (succ ((E + one) * inst2 ρ zero x)) (E * dim)
+  ipra_le sl (Common.one_le_mul E dim hE hdim) with -(𝔞 E + 1) * natEq empty
 
 /-- **The selected family with the rate guard derived from the first step.** This is
 `SpreadDecayLogCount.selected_family_of_log` with the rate guard replaced by the rank sequence and
@@ -106,8 +94,7 @@ theorem selected_family_of_first_step (ρ : PTm 2) (N level dim dimR logB logDen
     Γ ⊢[PRAAx] selection N level dim dimR logB logDen
       (inst2 ρ (stepCount dim dimR logB logDen) x) (stepCount dim dimR logB logDen) :=
   selected_family_of_log ρ N level dim dimR logB logDen x hN hLevel hdim hR hD
-    (rate_of_first_step ρ one (rankFactor N level) dim dimR x (le_refl one) firstSeq firstSpread
-      start)
+    (rate_of_first_step ρ one (rankFactor N level) dim dimR x (le_refl one) firstSeq firstSpread start)
     seq spread log
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadWeightLogRate

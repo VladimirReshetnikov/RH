@@ -66,13 +66,13 @@ theorem all_available_reading (Q b W h : PTm n) :
 `W` that starts at the lower endpoint. -/
 theorem all_available_at (Q b W h i : PTm n) (supply : Γ ⊢[PRAAx] allAvailable Q b W h)
     (live : Γ ⊢[PRAAx] le i h) :
-    Γ ⊢[PRAAx] intervalAvailable Q (lower b W i) (pw two W*lower b W i) := by
-  have one : Γ ⊢[PRAAx] available Q b W i := by
-    ipra_elim supply at i with [live]
-      using [allAvailable, available, PrimeRemainderPrincipalPrimeWindows.windowRow, subst_ap1,
-        subst_le, subst_lower, subst_upper, rem, subst_ap2, one, subst_up_shift']
-  exact interval_available_mono Q (lower b W i) (upper b W i) (lower b W i) (pw two W*lower b W i)
-    (le_refl _) (le_congr (.eqRefl _) (upper_eq b W i) (le_refl _)) (interval_of_available Q b W i one)
+    Γ ⊢[PRAAx] intervalAvailable Q (lower b W i) (pw two W*lower b W i) :=
+  interval_available_mono Q (lower b W i) (upper b W i) (lower b W i) (pw two W*lower b W i)
+    (le_refl _) (le_congr (.eqRefl _) (upper_eq b W i) (le_refl _))
+    (interval_of_available Q b W i (by
+      ipra_elim supply at i with [live] using [allAvailable, available,
+        PrimeRemainderPrincipalPrimeWindows.windowRow, subst_ap1, subst_le, subst_lower,
+        subst_upper, rem, subst_ap2, one, subst_up_shift']))
 
 end Generic
 
@@ -112,12 +112,10 @@ theorem cofinal_window_data (s : Inputs) (x t i : PTm 1)
       le (pw two W*L) (pw two (pw W (num 13))) ⋏
       le Q (pw W (windowPower s.leftModulus s.twist (nearExponent t))) := by
   intro Q b W L
-  have count := cofinal_window_count (Γ := Γ) s x t srcF sixteen twistDivides
   have range := cofinal_window_range s x t i srcF srcG large sixteen twistDivides
-    (le_congr (.eqRefl i) count.eqSymm hi)
+    (le_congr (.eqRefl i) (cofinal_window_count (Γ := Γ) s x t srcF sixteen twistDivides).eqSymm hi)
   have read := upper_eq (Γ := Γ) b W i
-  have floor := le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)
-  exact .andI read (.andI range.andE₁
-    (.andI (le_congr read (.eqRefl _) range.andE₂) (cofinal_modulus_bound s x t floor)))
+  exact .andI read (.andI range.andE₁ (.andI (le_congr read (.eqRefl _) range.andE₂)
+    (cofinal_modulus_bound s x t (le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)))))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowSupplyReading

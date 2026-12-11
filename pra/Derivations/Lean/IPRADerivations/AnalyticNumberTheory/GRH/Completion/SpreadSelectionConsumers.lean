@@ -114,8 +114,7 @@ theorem scalar_of_selection (s : Inputs)
       (rightAmount s u c n m logDen+num 11*lossUnit s u c n logB) :=
   scalar_of_terminal s u c n m logB logDen r dim level height vp vm gp gm eu el
     sel.andE₂.andE₁ sel.andE₂.andE₂.andE₁ hN hLevel
-    (terminal_of_selection s u c n m logB logDen dimR r t dim level height vp vm gp gm eu el
-      sel reserve upper lower)
+    (terminal_of_selection s u c n m logB logDen dimR r t dim level height vp vm gp gm eu el sel reserve upper lower)
 
 /-- **The terminal comparison at the rank of the greedily selected family.** `ρ` is the rank
 sequence, the number of translates is `stepCount dim dimR logB logDen`, and the selected rank is
@@ -140,12 +139,9 @@ theorem terminal_of_spread (s : Inputs) (ρ : PTm 2)
       (lossUnit s u c n logB) vp vm gp gm el) :
     Γ ⊢[PRAAx] terminalComparisons s u c n m logB logDen
       (inst2 ρ (stepCount dim dimR logB logDen) x) dim level height vp vm gp gm eu el :=
-  terminal_of_selection s u c n m logB logDen dimR (inst2 ρ (stepCount dim dimR logB logDen) x)
-    (stepCount dim dimR logB logDen) dim level height vp vm gp gm eu el
-    (selected_family_at_step_count ρ (selectedCutoff s u c) level dim dimR logB logDen x
-      hN hLevel hdim hR hD seq
-      (spread_decay_of_share ρ (stepCount dim dimR logB logDen)
-        (rankFactor (selectedCutoff s u c) level) dim dimR x share) enough)
-    reserve upper lower
+  let K := stepCount dim dimR logB logDen
+  terminal_of_selection s u c n m logB logDen dimR (inst2 ρ K x) K dim level height vp vm gp gm eu el
+    (selected_family_at_step_count ρ (selectedCutoff s u c) level dim dimR logB logDen x hN hLevel hdim hR hD seq
+      (spread_decay_of_share ρ K (rankFactor (selectedCutoff s u c) level) dim dimR x share) enough) reserve upper lower
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadSelectionConsumers

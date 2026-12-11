@@ -37,8 +37,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.WindowTwoSidedScalar
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open RationalSupMetric (numeratorOf denominatorOf)
+open RationalSupMetric (denominatorOf)
 open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (normNumerator)
 open GaussianRationalLowerBounds (lower)
@@ -46,10 +45,8 @@ open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
 open GaussianPositiveRealArithmetic (positive numerator)
 open RealClusterSign (axis_imaginary)
 open RealClusterCone (norm_numerator_value)
-open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 
 /-- The squared norm of a nonnegative real value at the raw denominator:
 `D²·normNumerator c = N²·(D·D′)²`, `D′` the denominator of the imaginary part. -/
@@ -59,8 +56,7 @@ theorem positive_norm_square (c : PTm n) (hc : Γ ⊢[PRAAx] positive c) :
         ((denominatorOf (fstT c)*denominatorOf (sndT c))*
           (denominatorOf (fstT c)*denominatorOf (sndT c))) := by
   have nv := norm_numerator_value c hc.andE₂
-  have z := natEq (axis_imaginary c hc.andE₁)
-  simp only [Q.mk_zero, map_zero] at z; rw [z] at nv
+  have z := natEq (axis_imaginary c hc.andE₁); simp only [Q.mk_zero, map_zero] at z; rw [z] at nv
   apply deriveNat; simp only [Q.mk_mul, map_mul]
   linear_combination 𝔞 (denominatorOf (fstT c)) * 𝔞 (denominatorOf (fstT c)) * nv
 

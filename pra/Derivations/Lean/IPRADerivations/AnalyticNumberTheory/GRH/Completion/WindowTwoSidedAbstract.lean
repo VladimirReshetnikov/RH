@@ -60,7 +60,6 @@ open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (qsub bounded distanceBounded)
 open GaussianRationalReciprocal (bounded_difference bounded_product)
 open GaussianReconstructionRoots (norm_from_distance)
-open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -162,8 +161,7 @@ theorem cap_den_positive (E1d Λd Bpd Bmd E2d kud Bcd Bud Btd : PTm n)
     (hE1 : Γ ⊢[PRAAx] le one E1d) (hΛ : Γ ⊢[PRAAx] le one Λd) (hBp : Γ ⊢[PRAAx] le one Bpd)
     (hBm : Γ ⊢[PRAAx] le one Bmd) (hE2 : Γ ⊢[PRAAx] le one E2d) (hku : Γ ⊢[PRAAx] le one kud)
     (hBc : Γ ⊢[PRAAx] le one Bcd) (hBu : Γ ⊢[PRAAx] le one Bud) (hBt : Γ ⊢[PRAAx] le one Btd) :
-    Γ ⊢[PRAAx] le one (capDen E1d Λd Bpd Bmd E2d kud Bcd Bud Btd) := by
-  ipra_pos
+    Γ ⊢[PRAAx] le one (capDen E1d Λd Bpd Bmd E2d kud Bcd Bud Btd) := by ipra_pos
 
 /-- **The upper bound of the window from the two root sums.**
 `|W| ≤ E₁ + Λ·(E₂ + Bc + ku·(Bu + Bt) + Bp + Bm)`. -/
@@ -184,9 +182,8 @@ theorem window_upper
       (capNum E1n E1d Λn Λd Bpn Bpd Bmn Bmd E2n E2d kun kud Bcn Bcd Bun Bud Btn Btd)
       (capDen E1d Λd Bpd Bmd E2d kud Bcd Bud Btd) :=
   norm_from_distance W _ E1n E1d _ _ hE1 (by ipra_pos) agree
-    (model_value_bound G Hp Hm lam C k Su St Λn Λd Bpn Bpd Bmn Bmd E2n E2d kun kud Bcn Bcd Bun Bud
-      Btn Btd hΛ hBp hBm hE2 hku hBc hBu hBt lamUpper headPos headNeg model factorUpper regular
-      untwisted twisted)
+    (model_value_bound G Hp Hm lam C k Su St Λn Λd Bpn Bpd Bmn Bmd E2n E2d kun kud Bcn Bcd Bun Bud Btn Btd
+      hΛ hBp hBm hE2 hku hBc hBu hBt lamUpper headPos headNeg model factorUpper regular untwisted twisted)
 
 #print axioms germ_bound
 #print axioms model_value_bound

@@ -45,13 +45,9 @@ theorem gain_of_share (E E1 dim dimR r r' : PTm n)
     (below : Γ ⊢[PRAAx] lt (E1 * r) (E * dim))
     (share : Γ ⊢[PRAAx] le (num 32 * E1 * dim * (r + dimR))
       (num 32 * E1 * dim * r' + (num 16 * E1 * (dim + r) + num 3 * dim) * dimR)) :
-    Γ ⊢[PRAAx] le (num 5 * dim * r + two * dimR * dim) (num 5 * dim * r' + two * dimR * r) := by
-  have positive : Γ ⊢[PRAAx] le one (num 32 * E1) := by
-    ipra_le 31 * 𝔞 E1 + sl hE + 𝔞 E
-  have scaled : Γ ⊢[PRAAx] le ((num 32 * E1) * (num 5 * dim * r + two * dimR * dim))
-      ((num 32 * E1) * (num 5 * dim * r' + two * dimR * r)) := by
-    ipra_le 5 * sl share + 𝔞 dimR * (16 * (sl below + 𝔞 dim * sl hE) + 𝔞 dim + 16)
-  exact Common.mul_cancel_le positive scaled
+    Γ ⊢[PRAAx] le (num 5 * dim * r + two * dimR * dim) (num 5 * dim * r' + two * dimR * r) :=
+  Common.mul_cancel_le (c := num 32 * E1) (by ipra_le! with [hE])
+    (by ipra_le 5 * sl share + 𝔞 dimR * (16 * (sl below + 𝔞 dim * sl hE) + 𝔞 dim + 16))
 
 /-- **The spread property on the rank sequence, in the form of `New.IsSpread`.** For every
 `k < K` with `(E + 1) · ρ(k) < E · dim`:
@@ -73,28 +69,10 @@ step. -/
 theorem spread_decay_of_share (ρ : PTm 2) (K E dim dimR x : PTm n)
     (share : Γ ⊢[PRAAx] spreadShare ρ K E dim dimR x) :
     Γ ⊢[PRAAx] spreadDecay ρ K E dim dimR x := by
-  have e1 : Syn.shift (num 5 * dim) = num 5 * Syn.shift dim := by
-    simp only [Syn.shift, PTm.subst_mul, PTm.subst_num]
-  have e2 : Syn.shift (two * dimR) = two * Syn.shift dimR := by
-    simp only [Syn.shift, PTm.subst_mul, PTm.subst_succ, PTm.subst_zero]
-  have e3 : Syn.shift (E + one) = Syn.shift E + one := by
-    simp only [Syn.shift, PTm.subst_add, PTm.subst_succ, PTm.subst_zero]
   unfold spreadDecay spreadGain
-  rw [e1, e2, e3]
+  simp only [Syn.shift, PTm.subst_mul, PTm.subst_add, PTm.subst_succ, PTm.subst_zero, PTm.subst_num]
   refine .allI (.impI (.impI ?_))
-  let r : PTm (n+1) := inst2 ρ (var 0) (Syn.shift x)
-  let r' : PTm (n+1) := inst2 ρ (succ (var 0)) (Syn.shift x)
-  let Δ : List (Fm PTm (n+1)) :=
-    lt ((Syn.shift E + one) * r) (Syn.shift E * Syn.shift dim) ::
-      lt (var 0) (Syn.shift K) :: Γ.map Fm.shift
-  have below : Δ ⊢[PRAAx] lt ((Syn.shift E + one) * r) (Syn.shift E * Syn.shift dim) := Prf.hyp0
-  have hk : Δ ⊢[PRAAx] lt (var 0) (Syn.shift K) := Prf.hyp1
-  have sh : Δ ⊢[PRAAx] le (num 32 * (Syn.shift E + one) * Syn.shift dim * (r + Syn.shift dimR))
-      (num 32 * (Syn.shift E + one) * Syn.shift dim * r' +
-        (num 16 * (Syn.shift E + one) * (Syn.shift dim + r) + num 3 * Syn.shift dim) *
-          Syn.shift dimR) :=
-    ((show Δ ⊢[PRAAx] _ from share.allOpen.wk.wk).impE hk).impE below
-  exact gain_of_share (Syn.shift E) (Syn.shift E + one) (Syn.shift dim) (Syn.shift dimR) r r'
-    (le_refl (Syn.shift E + one)) below sh
+  exact gain_of_share (Syn.shift E) (Syn.shift E + one) (Syn.shift dim) (Syn.shift dimR) _ _
+    (le_refl _) Prf.hyp0 ((share.allOpen.wk.wk.impE Prf.hyp1).impE Prf.hyp0)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadSelectionShare

@@ -92,21 +92,14 @@ theorem selected_cutoff_guards (s : Inputs) (n t u c a₀ : PTm 1)
     Γ ⊢[PRAAx] le two (selectedCutoff (atNear s n t) u c) ⋏
       le one (conductor s.leftModulus n) ⋏
       le (conductor s.leftModulus n) (selectedCutoff (atNear s n t) u c) := by
-  let config := atNear s n t
-  let a := config.geometry.scale
-  let N := selectedCutoff config u c
+  let config := atNear s n t; let a := config.geometry.scale; let N := selectedCutoff config u c
   have guards := cofinal_guards s n t large
-  have scaleRoom := guards.andE₂.andE₂.andE₂.andE₂.andE₂
-  have ha : Γ ⊢[PRAAx] le one a := le_trans (Common.one_le_succ (num 62500)) scaleRoom.andE₁
-  have place := place_ratio_payment a a₀ u c s.leftModulus smallScale smallPlaces
-    guards.andE₂.andE₂.andE₂.andE₁
-  have window := paired_integer_window config u c srcF srcG guards.andE₂.andE₁ hu place
-  have far : Γ ⊢[PRAAx] le (pw two (pw a two)) N := window.andE₁.andE₁
-  have twoN : Γ ⊢[PRAAx] le two N :=
-    le_trans
-      (le_congr (pw_one two) (.eqRefl _) (pw_le_pw_exp Common.one_le_two (pw_one_le ha two))) far
+  have ha : Γ ⊢[PRAAx] le one a := le_trans (Common.one_le_succ (num 62500)) guards.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
+  have place := place_ratio_payment a a₀ u c s.leftModulus smallScale smallPlaces guards.andE₂.andE₂.andE₂.andE₁
+  have far : Γ ⊢[PRAAx] le (pw two (pw a two)) N :=
+    (paired_integer_window config u c srcF srcG guards.andE₂.andE₁ hu place).andE₁.andE₁
   have hq := selected_conductor s n t u c a₀ srcF srcG large hu smallScale smallPlaces
-  exact .andI twoN (.andI hq.andE₁ hq.andE₂)
+  exact .andI (le_trans (le_base_pw (pw_one_le ha two)) far) (.andI hq.andE₁ hq.andE₂)
 
 /-- The guards at the far cutoff of the terminal comparison, from the public guards. -/
 theorem far_cutoff_guards (s : Inputs) (n t : PTm 1)
@@ -114,11 +107,10 @@ theorem far_cutoff_guards (s : Inputs) (n t : PTm 1)
     (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
     (large : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) n) :
     Γ ⊢[PRAAx] le two (farCutoff s n t) ⋏ le one (conductor s.leftModulus n) ⋏
-      le (conductor s.leftModulus n) (farCutoff s n t) := by
+      le (conductor s.leftModulus n) (farCutoff s n t) :=
   have baseLarge : Γ ⊢[PRAAx] le (cutoffFloor s t) n := le_trans (le_add_right _ _) large
   have ratio := fixed_place_ratio s n t baseLarge (radix_room s n t large)
-  exact selected_cutoff_guards s n t (placeCount s n t) (totalPlaceCount n)
-    (atNear s n t).geometry.scale srcF srcG baseLarge ratio.andE₁ (le_refl _) ratio.andE₂
+  selected_cutoff_guards s n t (placeCount s n t) (totalPlaceCount n) (atNear s n t).geometry.scale srcF srcG baseLarge ratio.andE₁ (le_refl _) ratio.andE₂
 
 /-! ### The logarithm inequality -/
 
@@ -142,10 +134,9 @@ theorem near_log_enough (s : Inputs) (n t M : PTm 1)
     (large : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) n)
     (hM : Γ ⊢[PRAAx] le one M) :
     Γ ⊢[PRAAx] logEnough (rankFactor (farCutoff s n t) (base s n t)) (baseLogNum s n t M)
-      (baseLogDen s n t M) := by
+      (baseLogDen s n t M) :=
   have g := far_cutoff_guards s n t srcF srcG large
-  exact log_enough_at_weight_base M (conductor s.leftModulus n) (farCutoff s n t) hM
-    g.andE₂.andE₁ g.andE₁ g.andE₂.andE₂
+  log_enough_at_weight_base M (conductor s.leftModulus n) (farCutoff s n t) hM g.andE₂.andE₁ g.andE₁ g.andE₂.andE₂
 
 /-- **The power inequality of the greedy selection at the arguments of the terminal comparison.** -/
 theorem near_decay_enough (s : Inputs) (n t M dim dimR : PTm 1)
@@ -207,8 +198,7 @@ theorem near_selection_of_first_step (s : Inputs) (ρ : PTm 2) (n t M dim dimR x
       (inst2 ρ (stepCount dim dimR (baseLogNum s n t M) (baseLogDen s n t M)) x)
       (stepCount dim dimR (baseLogNum s n t M) (baseLogDen s n t M)) :=
   near_selection s ρ n t M dim dimR x srcF srcG large hM hdim hR
-    (rate_of_first_step ρ one (rankFactor (farCutoff s n t) (base s n t)) dim dimR x (le_refl one)
-      firstSeq firstSpread start)
+    (rate_of_first_step ρ one (rankFactor (farCutoff s n t) (base s n t)) dim dimR x (le_refl one) firstSeq firstSpread start)
     seq spread
 
 /-- The rank fraction of a selection, in the shape of `TerminalJoinNearBound.rankFraction`. -/

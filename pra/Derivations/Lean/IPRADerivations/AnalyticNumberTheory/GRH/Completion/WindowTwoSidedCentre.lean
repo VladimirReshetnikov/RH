@@ -60,7 +60,7 @@ open GaussianCoefficientNameBounds (unit)
 open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianRationalCoefficientScaling (scaled)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
-open GaussianRationalHorner (evaluate qmul qzero canonical positive_product)
+open GaussianRationalHorner (evaluate qmul qzero canonical)
 open GaussianRationalMetric (qsub qnegative bounded distanceBounded)
 open GaussianRationalReciprocal (reciprocal bound_congr)
 open GaussianRationalLowerBounds (lower)
@@ -83,7 +83,6 @@ open RealSegmentMargin (closeNum positivitySchema)
 open PositivityBoundCentre (headed_value_form chart_centre_model)
 open WindowTwoSidedAbstract (window_upper capNum capDen)
 open WindowTwoSidedMargin (real_segment_untwisted_explicit)
-open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -139,8 +138,8 @@ theorem centre_window_upper (W K rb q0 κ f r0 Ru Wu Rt Wt c μ d κa lam Hp Hm 
     (ReferenceModelAlgebra.regular K (qsub rb r0) κ f (qsub c r0))
     (ReferenceModelAlgebra.factor f (qsub c r0)) (rootSum Ru (length Ru) c)
     (rootSum Rt (length Rt) c) E1n E1d Λn Λd Bpn Bpd Bmn Bmd (polarRadius Ru Rt F Mw)
-    (e*pw J (succ d)) kun kud Bcn Bcd Bun Bud Btn Btd hE1 hΛ hBp hBm
-    (positive_product _ _ he (pw_one_le (le_trans Common.one_le_two hJ) _)) hku hBc hBu hBt
+    (e*pw J (succ d)) kun kud Bcn Bcd Bun Bud Btn Btd hE1 hΛ hBp hBm (by ipra_pos)
+    hku hBc hBu hBt
     (distance_congr (.eqRefl _) (headed_value_form _ κa d lam Hp Hm) (.eqRefl _) (.eqRefl _) agree)
     lamUpper headPos headNeg
     (chart_centre_model K rb q0 κ f r0 Ru Wu Rt Wt c μ d e F Mw J he hF hJ hc far bnd hq0 hκ hWu
@@ -195,8 +194,6 @@ theorem centre_window_upper_paid (W K rb q0 κ f r0 Ru Wu Rt Wt c μ d κa lam H
     Γ ⊢[PRAAx] bounded W
       (capNum E1n E1d Λn Λd Bpn Bpd Bmn Bmd one one kun kud Bcn Bcd Bun Bud Btn Btd)
       (capDen E1d Λd Bpd Bmd one kud Bcd Bud Btd) :=
-  have hden : Γ ⊢[PRAAx] le one (e*pw J (succ d)) :=
-    positive_product _ _ he (pw_one_le (le_trans Common.one_le_two hJ) _)
   window_upper W (evaluate (polarChart K rb q0 r0 Ru Wu Rt Wt c μ d) qzero) Hp Hm lam
     (ReferenceModelAlgebra.regular K (qsub rb r0) κ f (qsub c r0))
     (ReferenceModelAlgebra.factor f (qsub c r0)) (rootSum Ru (length Ru) c)
@@ -204,8 +201,7 @@ theorem centre_window_upper_paid (W K rb q0 κ f r0 Ru Wu Rt Wt c μ d κa lam H
     Btd hE1 hΛ hBp hBm (le_refl one) hku hBc hBu hBt
     (distance_congr (.eqRefl _) (headed_value_form _ κa d lam Hp Hm) (.eqRefl _) (.eqRefl _) agree)
     lamUpper headPos headNeg
-    (distance_radius_mono _ _ _ _ one one hden (le_refl one)
-      (le_congr (Common.mul_one_right _).eqSymm (one_mul _).eqSymm pay2)
+    (distance_radius_mono _ _ _ _ one one (by ipra_pos) (le_refl one) (by ipra_le! with [pay2])
       (chart_centre_model K rb q0 κ f r0 Ru Wu Rt Wt c μ d e F Mw J he hF hJ hc far bnd hq0 hκ hWu
         hWt farU0 farU1 farT0 farT1 far1))
     weightUpper explicitPart untwisted twisted
