@@ -1,10 +1,12 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaOrdinaryTargetGamma
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaStripTargetAddress
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaRetainedStoredResidual
 
 /-! Read the stored Gamma comparison at the original rational target
 rather than the rescaled encoding used by the maximum-principle grid. -/
 
 set_option autoImplicit false
+set_option maxHeartbeats 450000
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaOrdinaryRationalTargetGamma
 
@@ -43,13 +45,13 @@ theorem gamma_argument_at_node (A D j : PTm n) (B : ZT n) (hD : Γ ⊢[PRAAx] le
 
 /-- The original target parameters give the actual native Gamma
 observation. The comparison is preserved under the exact grid refinement. -/
-theorem stored_gamma_at_rational (t z Y h C A D M : PTm n) (B : ZT n)
+theorem stored_gamma_at_rational_for_parity (t z Y h C A D M j : PTm n) (B : ZT n)
     (ht : Γ ⊢[PRAAx] le one t) (hD : Γ ⊢[PRAAx] le one D) (hM : Γ ⊢[PRAAx] le one M)
     (hA : Γ ⊢[PRAAx] le (two*A) (num 3*D)) (hB : Γ ⊢[PRAAx] le (zabs B) (h*D))
-    (wide : Γ ⊢[PRAAx] le h Y) :
+    (wide : Γ ⊢[PRAAx] le h Y) (hj : Γ ⊢[PRAAx] le j one) :
     let a := binaryLength (accuracyDenominator t)
-    let g := stripFactorObservation a h A D one B
-    Γ ⊢[PRAAx] distanceBounded (evaluate (storedGamma t z Y C) (node A B D)) g one (two*t) ⋏
+    let g := stripFactorObservation a h A D j B
+    Γ ⊢[PRAAx] distanceBounded (evaluate (TwistThetaRetainedStoredResidual.storedGamma j t z Y C) (node A B D)) g one (two*t) ⋏
       lower g one (pw two (gammaExponent (factorHeight h))) := by
   intro a g
   let b := M*D
@@ -57,11 +59,11 @@ theorem stored_gamma_at_rational (t z Y h C A D M : PTm n) (B : ZT n)
   let d := TwistThetaStripGrid.denominator b
   let X := column (TwistThetaStripGrid.width b) i
   let I := TwistThetaStripGrid.imaginaryNumerator Y b (row (TwistThetaStripGrid.width b) i)
-  let g₀ := stripFactorQuery a h X d one I
-  let g₁ := stripFactorQuery a h A D one B
+  let g₀ := stripFactorQuery a h X d j I
+  let g₁ := stripFactorQuery a h A D j B
   let U := radius h
-  let z₀ := numerator X d one I
-  let z₁ := numerator A D one B
+  let z₀ := numerator X d j I
+  let z₁ := numerator A D j B
   have hor := le_trans hB (mul_le_mul_right D wide)
   have hb := Common.one_le_mul _ _ hM hD
   have hd := TwistThetaStripGrid.denominator_positive b hb
@@ -72,32 +74,43 @@ theorem stored_gamma_at_rational (t z Y h C A D M : PTm n) (B : ZT n)
   have grid := TwistThetaStripGrid.indexed_read Y b i hb
   have coord := grid.eqSymm.eqTrans exactPoint
   have region := (TwistThetaStripGrid.indexed_domain Y b i hb hi).andE₂.andE₁
-  have sourceGrid := TwistThetaGammaFrozenKernel.strip_source h X d one I hd region localOrd (le_refl one)
-  have sourceOriginal := TwistThetaGammaFrozenKernel.strip_source h A D one B hD hA hB (le_refl one)
+  have sourceGrid := TwistThetaGammaFrozenKernel.strip_source h X d j I hd region localOrd hj
+  have sourceOriginal := TwistThetaGammaFrozenKernel.strip_source h A D j B hD hA hB hj
   have same : Γ ⊢[PRAAx] ofGaussian z₀ (denominator d) ≐ ofGaussian z₁ (denominator D) := by
-    have affine : Γ ⊢[PRAAx] qmul (radiusPoint one two) (qadd (node X I d) (radiusPoint (one+two*one) two)) ≐
-        qmul (radiusPoint one two) (qadd (node A B D) (radiusPoint (one+two*one) two)) := by
+    have affine : Γ ⊢[PRAAx] qmul (radiusPoint one two) (qadd (node X I d) (radiusPoint (one+two*j) two)) ≐
+        qmul (radiusPoint one two) (qadd (node A B D) (radiusPoint (one+two*j) two)) := by
       ipra_congr (qmul (var 0) (qadd (var 1) (var 2)) : PTm 3) with [.eqRefl _, coord, .eqRefl _]
-    exact (gamma_argument_at_node X d one I hd).eqTrans (affine.eqTrans (gamma_argument_at_node A D one B hD).eqSymm)
+    exact (gamma_argument_at_node X d j I hd).eqTrans (affine.eqTrans (gamma_argument_at_node A D j B hD).eqSymm)
   have p : Γ ⊢[PRAAx] le (factorClock a z₀ U (denominator d) (num 4)) g₀ :=
     le_trans (le_add_right _ _) (le_add_right _ _)
   have q : Γ ⊢[PRAAx] le (factorClock a z₁ U (denominator D) (num 4)) g₁ :=
     le_trans (le_add_right _ _) (le_add_right _ _)
   have native := factor_sample_argument_overlap a g₀ g₁ z₀ z₁ U U (denominator d) (denominator D)
     (num 4) (num 4) sourceGrid sourceOriginal same p q
-  have stored := (stored_gamma_at_target t z Y h C b i ht hb hi localOrd).andE₁
+  have stored := (TwistThetaOrdinaryTargetGamma.stored_gamma_at_target_for_parity t z Y h C b i j ht hb hi localOrd hj).andE₁
   have h4 : Γ ⊢[PRAAx] le one (num 4*t) := by ipra_pos with [ht]
   have budget : Γ ⊢[PRAAx] le (num 4*t) (unit a) :=
     le_trans (by ipra_le! using [accuracyDenominator,productError]) (binary_length_correct (accuracyDenominator t)).andE₁
   have both := distance_triangle_same _ _ _ _ _ _ h4 stored (distance_radius_mono_den h4 budget native)
   have paid := distance_radius_mono _ _ _ _ one (two*t) h4 (by ipra_pos with [ht]) (by ipra_le!) both
-  have gammaClock : Γ ⊢[PRAAx] le (factorGammaClock h A D one B) g₁ :=
+  have gammaClock : Γ ⊢[PRAAx] le (factorGammaClock h A D j B) g₁ :=
     le_trans (le_add_left _ _) (le_add_right _ _)
-  have scaleClock : Γ ⊢[PRAAx] le (factorScaleClock h A D one B) g₁ := le_add_left _ _
+  have scaleClock : Γ ⊢[PRAAx] le (factorScaleClock h A D j B) g₁ := le_add_left _ _
   exact .andI (distance_congr (evaluate_congr (.eqRefl _) exactPoint) (.eqRefl _) (.eqRefl _) (.eqRefl _) paid)
-    (factor_at_strip h A D one B g₁ g₁ hD hA hB (le_refl one) gammaClock scaleClock)
+    (factor_at_strip h A D j B g₁ g₁ hD hA hB hj gammaClock scaleClock)
+
+theorem stored_gamma_at_rational (t z Y h C A D M : PTm n) (B : ZT n)
+    (ht : Γ ⊢[PRAAx] le one t) (hD : Γ ⊢[PRAAx] le one D) (hM : Γ ⊢[PRAAx] le one M)
+    (hA : Γ ⊢[PRAAx] le (two*A) (num 3*D)) (hB : Γ ⊢[PRAAx] le (zabs B) (h*D))
+    (wide : Γ ⊢[PRAAx] le h Y) :
+    let a := binaryLength (accuracyDenominator t)
+    let g := stripFactorObservation a h A D one B
+    Γ ⊢[PRAAx] distanceBounded (evaluate (storedGamma t z Y C) (node A B D)) g one (two*t) ⋏
+      lower g one (pw two (gammaExponent (factorHeight h))) :=
+  stored_gamma_at_rational_for_parity t z Y h C A D M one B ht hD hM hA hB wide (le_refl one)
 
 #print axioms gamma_argument_at_node
+#print axioms stored_gamma_at_rational_for_parity
 #print axioms stored_gamma_at_rational
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaOrdinaryRationalTargetGamma
