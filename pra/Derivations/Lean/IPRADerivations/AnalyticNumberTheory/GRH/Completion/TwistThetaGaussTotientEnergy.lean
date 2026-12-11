@@ -39,14 +39,28 @@ open TwistThetaNativeCharacterNorm (native_nonunit native_unit_square)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private def unitMask (H a : PTm n) : PTm n :=
+def unitMask (H a : PTm n) : PTm n :=
   StandardGaussianFiniteFolds.naturalPoint (eqb (gcd a H) one)
 
-private def unitBody : PTm 2 := unitMask (var 1) (var 0)
+def unitBody : PTm 2 := unitMask (var 1) (var 0)
 
-private theorem unit_at (H a : PTm n) : inst2 unitBody a H = unitMask H a := by
+theorem unit_at (H a : PTm n) : inst2 unitBody a H = unitMask H a := by
   simp only [unitBody, unitMask, inst2, NonprincipalExponentCoefficient.subst_naturalPoint, subst_eqb,
     subst_gcd', Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, one, PTm.subst_succ, PTm.subst_zero]
+
+theorem unit_mask_unit (H a : PTm n) (hu : Γ ⊢[PRAAx] gcd a H ≐ one) :
+    Γ ⊢[PRAAx] unitMask H a ≐ qone := by
+  change Γ ⊢[PRAAx] StandardGaussianFiniteFolds.naturalPoint (eqb (gcd a H) one) ≐
+    StandardGaussianFiniteFolds.naturalPoint one
+  ipra_congr (StandardGaussianFiniteFolds.naturalPoint (var 0) : PTm 1)
+    with [eqb_of_eq hu] using [NonprincipalExponentCoefficient.subst_naturalPoint]
+
+theorem unit_mask_nonunit (H a : PTm n) (hu : Γ ⊢[PRAAx] neg (gcd a H ≐ one)) :
+    Γ ⊢[PRAAx] unitMask H a ≐ qzero := by
+  change Γ ⊢[PRAAx] StandardGaussianFiniteFolds.naturalPoint (eqb (gcd a H) one) ≐
+    StandardGaussianFiniteFolds.naturalPoint zero
+  ipra_congr (StandardGaussianFiniteFolds.naturalPoint (var 0) : PTm 1)
+    with [eqb_of_ne hu] using [NonprincipalExponentCoefficient.subst_naturalPoint]
 
 private theorem coefficient_norm (q o d c a s : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hd : Γ ⊢[PRAAx] d ≐ succ (pred d))
@@ -54,23 +68,13 @@ private theorem coefficient_norm (q o d c a s : PTm n)
     Γ ⊢[PRAAx] distanceBounded (coefficientPair q o d c a a) (unitMask (q*d) a) productBudget (unit s) := by
   refine .orE (eq_or_ne (gcd a (q*d)) one) ?_ ?_
   · ipra_branch hu with [hq, hd, ho, hc]
-    have mask : (gcd a (q*d) ≐ one) :: Γ ⊢[PRAAx] unitMask (q*d) a ≐ qone := by
-      change _ ⊢[PRAAx] StandardGaussianFiniteFolds.naturalPoint (eqb (gcd a (q*d)) one) ≐
-        StandardGaussianFiniteFolds.naturalPoint one
-      ipra_congr (StandardGaussianFiniteFolds.naturalPoint (var 0) : PTm 1)
-        with [eqb_of_eq hu] using [NonprincipalExponentCoefficient.subst_naturalPoint]
-    exact distance_congr (.eqRefl _) mask.eqSymm (.eqRefl _) (.eqRefl _)
+    exact distance_congr (.eqRefl _) (unit_mask_unit (q*d) a hu).eqSymm (.eqRefl _) (.eqRefl _)
       (native_unit_square q o d c a s hq hd ho hu hc)
   · ipra_branch hu with [hq, hd, ho]
-    have mask : neg (gcd a (q*d) ≐ one) :: Γ ⊢[PRAAx] unitMask (q*d) a ≐ qzero := by
-      change _ ⊢[PRAAx] StandardGaussianFiniteFolds.naturalPoint (eqb (gcd a (q*d)) one) ≐
-        StandardGaussianFiniteFolds.naturalPoint zero
-      ipra_congr (StandardGaussianFiniteFolds.naturalPoint (var 0) : PTm 1)
-        with [eqb_of_ne hu] using [NonprincipalExponentCoefficient.subst_naturalPoint]
     have z := native_nonunit q o d c a (Common.pos_of_two_le hq) hd ho hu
     have zero : neg (gcd a (q*d) ≐ one) :: Γ ⊢[PRAAx] coefficientPair q o d c a a ≐ qzero :=
       (qmul_congr z (.eqRefl _)).eqTrans (qmul_zero_left _)
-    exact distance_congr zero.eqSymm mask.eqSymm (.eqRefl _) (.eqRefl _) (distance_refl (unit_positive s))
+    exact distance_congr zero.eqSymm (unit_mask_nonunit (q*d) a hu).eqSymm (.eqRefl _) (.eqRefl _) (distance_refl (unit_positive s))
 
 private def principalMatrix : PTm 3 := augmentedSample (fstT (var 2)) (sndT (var 2)) (var 0) (var 1)
 
@@ -89,6 +93,13 @@ private theorem unit_mass (H p : PTm n) :
   ipra_qsum_congr [_live] using [column, subst_count, shift_pairT]
   rw [unit_at]
   exact (principal_at (Syn.shift H) (Syn.shift p) (var 0)).eqSymm
+
+/-- Repeating a literal Gaussian value on precisely the units multiplies
+it by the exact totient of the full interval. -/
+theorem weighted_unit_mass (H p z : PTm n) :
+    Γ ⊢[PRAAx] sum (multiplyBody unitBody) H (pairT z H) ≐
+      qmul z (StandardGaussianFiniteFolds.naturalPoint (phi H)) :=
+  (sum_multiply unitBody z H H).eqTrans (qmul_congr (.eqRefl _) (unit_mass H p))
 
 def totientEnergy (q d : PTm n) : PTm n :=
   qmul (naturalPoint (q*d)) (StandardGaussianFiniteFolds.naturalPoint (phi (q*d)))
@@ -128,9 +139,7 @@ theorem reference_totient (q o d c p s : PTm n)
         PTm.subst_mul, phasePrecisionFloor, productBudget, unit, pw, subst_ap2]
       let sh (r : PTm n) := Syn.shift r
       exact weighted_unit_at (sh q) (sh o) (sh d) (sh c) (sh p) (var 0) (sh s) hq hd ho hc)
-  have total := (sum_multiply (Γ := Γ) unitBody (naturalPoint H) H H).eqTrans
-    (qmul_congr (.eqRefl _) (unit_mass H p))
-  exact distance_congr (.eqRefl _) total (.eqRefl _) (.eqRefl _) rows
+  exact distance_congr (.eqRefl _) (weighted_unit_mass H p (naturalPoint H)) (.eqRefl _) (.eqRefl _) rows
 
 /-- The actual finite Fourier energy is close to `P * φ(P)`,
 with separate budgets for its phase and character clocks. -/
