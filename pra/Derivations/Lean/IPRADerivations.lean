@@ -702,6 +702,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.QuadraticOr
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.LegendreCorrelation
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RealCharClosure
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CrtTwist
+import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CrtProductSum
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.GroupAlgebra
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.GroupAlgebraAssoc
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.GroupAlgebraSigned
