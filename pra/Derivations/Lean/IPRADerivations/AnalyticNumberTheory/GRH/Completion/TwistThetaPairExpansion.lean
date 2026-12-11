@@ -25,7 +25,7 @@ open RationalGaussianEmbedding (embed subst_embed embed_congr embed_multiply)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private def signedPoint (p q : PTm n) : PTm n := embed (normalize (⟨p, q⟩ : ZT n) one)
+def signedPoint (p q : PTm n) : PTm n := embed (normalize (⟨p, q⟩ : ZT n) one)
 
 ipra_subst signedPoint [ZT.subst]
 
@@ -89,7 +89,7 @@ private theorem theta_body_at (f : PTm 2) (X i x a : PTm n) :
     Matrix.cons_val_zero, Matrix.cons_val_one, rowData]
   ipra_rw [fst_pair, snd_pair, fst_pair, snd_pair]
 
-private theorem pair_body_at (f : PTm 2) (X i x a b : PTm n) :
+theorem pair_body_at (f : PTm 2) (X i x a b : PTm n) :
     Γ ⊢[PRAAx] inst3 (pairBody f) a b (rowData X i x) ≐ pairTerm f X i x a b := by
   simp only [pairBody, inst3, subst_pairTerm, subst_fstT, subst_sndT, Syn.subst_var,
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, rowData]
