@@ -36,7 +36,7 @@ open TwistThetaTruncationGrid (rootScale)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem pi_sample_upper (p : PTm n) :
+theorem pi_sample_upper (p : PTm n) :
     Γ ⊢[PRAAx] le (piNumerator p) (num 4*piDenominator p) := by
   let M := meshAt p
   let L := clearing p
