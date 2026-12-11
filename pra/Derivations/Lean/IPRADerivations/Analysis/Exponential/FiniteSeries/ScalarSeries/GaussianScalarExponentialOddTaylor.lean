@@ -50,7 +50,7 @@ theorem odd_term (q K : PTm n) :
     Γ ⊢[PRAAx] scalarTerm (qnegative q) (succ (two*K)) ≐ qnegative (scalarTerm q (succ (two*K))) :=
   (qmul_congr (.eqRefl _) (negative_odd_power q K)).eqTrans (negative_right_product _ _)
 
-private theorem scalar_sum_two_terms (q K : PTm n) :
+theorem scalar_sum_two_terms (q K : PTm n) :
     Γ ⊢[PRAAx] scalarSum q (two*succ K) ≐
       qadd (qadd (scalarSum q (two*K)) (scalarTerm q (succ (two*K)))) (scalarTerm q (two*succ K)) := by
   have idx : Γ ⊢[PRAAx] two*succ K ≐ succ (succ (two*K)) := by ipra_ring
