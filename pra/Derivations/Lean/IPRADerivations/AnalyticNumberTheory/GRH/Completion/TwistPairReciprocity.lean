@@ -18,7 +18,8 @@ open DyadicCharacterReflection (reflectedBody reflected_at reflected_residue)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem reflected_parts (X m i : PTm n) (hm : Γ ⊢[PRAAx] le one m)
+/-- Read the literal reflected row as a fixed negative residue. -/
+theorem reflected_parts (X m i : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     (hi : Γ ⊢[PRAAx] lt i X) :
     let data := pairT X (pairT m m)
     Γ ⊢[PRAAx] (inst2 (reflectedBody positiveBody) i data ≐ positive m (pred m*succ i)) ⋏
