@@ -703,6 +703,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.LegendreCor
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiCrtCorrelation
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiCharacter
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiCorrelationComposition
+import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiCrtKernel
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiGramColumn
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiPrimeEnergy
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiSquarefreePeel
@@ -714,6 +715,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.DyadicChar
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.DyadicCharacterReflection
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CrtProductSum
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CrtResidueDecode
+import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CrtResidueAssociated
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.SignedGridProduct
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.FiniteGramEnergy
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.GroupAlgebra
