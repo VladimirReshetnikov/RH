@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TubeMarksNodes
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.JoinNoGoOrder
+import IPRADerivations.Core.LogicTactics
 
 /-!
 # `factorsApart` of concatenated lists
@@ -61,12 +62,11 @@ theorem apart_append (A B z e F : PTm n) (hA : Γ ⊢[PRAAx] factorsApart A z e 
     (hB : Γ ⊢[PRAAx] factorsApart B z e F) : Γ ⊢[PRAAx] factorsApart (append A B) z e F := by
   ipra_enter [hi] with [hA, hB] using [subst_append]
   have hi' := lt_congr (.eqRefl _) (append_length _ _) hi
-  refine .orE (lt_or_le (var 0) (length (Syn.shift A))) ?_ ?_
-  · exact lower_congr (qsub_congr (.eqRefl _) (append_left Prf.hyp0).eqSymm) (.eqRefl _)
-      (.eqRefl _) (factor_at _ _ _ _ (var 0) hA.wk Prf.hyp0)
-  · exact lower_congr (qsub_congr (.eqRefl _) (append_right_at Prf.hyp0 hi'.wk).eqSymm)
-      (.eqRefl _) (.eqRefl _)
-      (factor_at _ _ _ _ _ hB.wk (offset_lt Prf.hyp0 hi'.wk))
+  ipra_rcases lt_or_le (var 0) (length (Syn.shift A)) as hlt | hge with [hA, hB, hi']
+  · exact lower_congr (qsub_congr (.eqRefl _) (append_left hlt).eqSymm) (.eqRefl _)
+      (.eqRefl _) (factor_at _ _ _ _ (var 0) hA hlt)
+  · exact lower_congr (qsub_congr (.eqRefl _) (append_right_at hge hi').eqSymm)
+      (.eqRefl _) (.eqRefl _) (factor_at _ _ _ _ _ hB (offset_lt hge hi'))
 
 /-! ### A concatenated family -/
 
@@ -89,27 +89,24 @@ theorem fold_entry_apart (inner : PR 2) (outer x N z e F i : PTm n)
         (entry (fold inner (Syn.shift outer) (Syn.shift x) (var 0)) (Syn.shift i)))
         (Syn.shift e) (Syn.shift F))
     (⟨lt_QF _ _, le_QF _ _⟩)
-  · exact .impI (lt_zero_absurd _
-      (lt_congr (.eqRefl _) ((congrFst (fold_zero inner outer x)).eqTrans empty_length)
-        Prf.hyp0))
+  · ipra_enter [hi0]
+    ipra_rw [fold_zero inner outer x, empty_length] at hi0
+    exact lt_zero_absurd _ hi0
   · ipra_step [ih, hlt]
     ipra_enter [hi1] with [ih, hlt]
     have hi' := lt_congr (.eqRefl _)
       ((congrFst (fold_succ inner (Syn.shift outer) (Syn.shift x) (var 0))).eqTrans
         (append_length _ _)) hi1
-    refine .orE (lt_or_le (Syn.shift i)
-      (length (fold inner (Syn.shift outer) (Syn.shift x) (var 0)))) ?_ ?_
-    · exact lower_congr
-        (qsub_congr (.eqRefl _)
-          ((entry_congr (fold_succ inner (Syn.shift outer) (Syn.shift x) (var 0))
-            (.eqRefl _)).eqTrans (append_left Prf.hyp0)).eqSymm)
-        (.eqRefl _) (.eqRefl _) (ih.wk.impE Prf.hyp0)
-    · exact lower_congr
-        (qsub_congr (.eqRefl _)
-          ((entry_congr (fold_succ inner (Syn.shift outer) (Syn.shift x) (var 0))
-            (.eqRefl _)).eqTrans (append_right_at Prf.hyp0 hi'.wk)).eqSymm)
-        (.eqRefl _) (.eqRefl _)
-        (factor_at _ _ _ _ _ ((blocks.allOpen.wk.wk.wk).impE hlt).wk (offset_lt Prf.hyp0 hi'.wk))
+    have hb := (blocks.allOpen.wk.wk.wk).impE hlt
+    ipra_rcases lt_or_le (Syn.shift i)
+      (length (fold inner (Syn.shift outer) (Syn.shift x) (var 0))) as hleft | hright
+        with [ih, hi', hb]
+    · exact lower_congr (qsub_congr (.eqRefl _) ((entry_congr (fold_succ inner (Syn.shift outer)
+        (Syn.shift x) (var 0)) (.eqRefl _)).eqTrans (append_left hleft)).eqSymm)
+        (.eqRefl _) (.eqRefl _) (ih.impE hleft)
+    · exact lower_congr (qsub_congr (.eqRefl _) ((entry_congr (fold_succ inner (Syn.shift outer)
+        (Syn.shift x) (var 0)) (.eqRefl _)).eqTrans (append_right_at hright hi')).eqSymm)
+        (.eqRefl _) (.eqRefl _) (factor_at _ _ _ _ _ hb (offset_lt hright hi'))
 
 /-- **`factorsApart` of a concatenated family from `factorsApart` of its blocks.** -/
 theorem fold_apart (inner : PR 2) (outer x N z e F : PTm n)

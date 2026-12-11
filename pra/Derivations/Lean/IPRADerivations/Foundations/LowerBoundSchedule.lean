@@ -1,5 +1,8 @@
 import IPRADerivations.Core.Powers
 import IPRADerivations.Core.OrderCertificates
+import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Core.RewriteTactics
+import IPRADerivations.Foundations.PowerTactics
 
 /-!
 # Lower-bound-only scheduling and a finite dyadic tail
@@ -29,8 +32,8 @@ namespace LeanProofs.IPRA.Foundations.LowerBoundSchedule
 open LeanProofs.ConciseIPRA
 open Syn
 open scoped Fm
-open ConciseIPRA.PTm (app zero succ)
-open LeanProofs.IPRA.PTm (num monus pred)
+open ConciseIPRA.PTm (zero succ)
+open LeanProofs.IPRA.PTm (num)
 
 variable {n : Nat} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
@@ -54,18 +57,12 @@ abbrev binarySumIdentity : Fm PTm 1 :=
 theorem binary_sum_identity_open : ([] : List (Fm PTm 1)) ⊢[PRAAx] binarySumIdentity := by
   refine ind _ trivial ?_ ?_
   · pw_subst
-    apply deriveNat
-    have hs := natEq (binary_sum_zero (Γ := []) (n := 0))
-    have hp := natEq (pw_zero (Γ := []) (two : PTm 0))
-    ipra_simps
-    linear_combination hs - hp
+    ipra_rw [binary_sum_zero, pw_zero]
+    ipra_ring
   · pw_subst
-    apply deriveNat
-    have hi := natEq (Γ := [binarySumIdentity]) Prf.hyp0
-    have hs := natEq (binary_sum_succ (Γ := [binarySumIdentity]) (var 0))
-    have hp := natEq (pw_succ (Γ := [binarySumIdentity]) two (var 0))
-    ipra_simps
-    linear_combination hi + hs - hp
+    have hi : [binarySumIdentity] ⊢[PRAAx] binarySum (var 0) + one ≐ pw two (var 0) := Prf.hyp0
+    ipra_rw [binary_sum_succ (var 0 : PTm 1), pw_succ two (var 0 : PTm 1), ← hi]
+    ipra_ring
 
 theorem binary_sum_identity (N : PTm n) :
     Γ ⊢[PRAAx] binarySum N + one ≐ pw two N := by
@@ -92,10 +89,8 @@ abbrev backwardDemand (base floor r : PTm n) : PTm n :=
 
 theorem backward_demand_floor (base floor r : PTm n)
     (hb : Γ ⊢[PRAAx] le one base) :
-    Γ ⊢[PRAAx] le floor (backwardDemand base floor r) :=
-  le_trans (le_succ_self floor)
-    (le_congr (one_mul _) (.eqRefl _)
-      (mul_le_mul_right (succ floor) (pw_one_le hb r)))
+    Γ ⊢[PRAAx] le floor (backwardDemand base floor r) := by
+  ipra_pow_le
 
 /-- Each earlier stage pays a 512-fold later demand plus the same fixed
 overhead. This is an inequality of PRA terms, not a semantic recurrence. -/
@@ -103,16 +98,13 @@ theorem backward_demand_step (base floor r : PTm n)
     (hb : Γ ⊢[PRAAx] le (num 513) base) :
     Γ ⊢[PRAAx] le (num 512 * backwardDemand base floor r + floor)
       (backwardDemand base floor (succ r)) := by
-  refine le_congr (.eqRefl _)
-    ((congrMul (pw_succ base r) (.eqRefl _)).eqTrans
-      (show Γ ⊢[PRAAx] _ ≐ base * backwardDemand base floor r by ipra_ring)).eqSymm ?_
+  unfold backwardDemand
+  ipra_rw [pw_succ base r]
   ipra_le 𝔞 (backwardDemand base floor r) * sl hb +
     sl (backward_demand_floor base floor r (by ipra_le sl hb + 512))
 
 private theorem sixty_four_power (p : PTm n) :
-    Γ ⊢[PRAAx] pw (num 64) p ≐ pw two (num 6*p) :=
-  ((congrAp2 powF (.eqRefl p) (pw_numeral (Γ := Γ) 2 6)).eqSymm).eqTrans
-    (pw_pow two (num 6) p)
+    Γ ⊢[PRAAx] pw (num 64) p ≐ pw two (num 6*p) := by ipra_pow_eq
 
 private theorem geometric_gap_of_exp (A a e p : PTm n)
     (hA : Γ ⊢[PRAAx] le A (pw two a)) (hexp : Γ ⊢[PRAAx] le (a+e) (num 6*p)) :
@@ -143,9 +135,8 @@ theorem geometric_gap_with_positive_factor (A a b k p e : PTm n)
     (hk : Γ ⊢[PRAAx] le k (num 5*p+num 4))
     (reserve : Γ ⊢[PRAAx] le (a+b+num 9) p)
     (he : Γ ⊢[PRAAx] le one e) :
-    Γ ⊢[PRAAx] le (A*pw two (k+b+num 5)) (e*pw (num 64) p) :=
-  le_trans (geometric_gap_remainder A a b k p hA hk reserve)
-    (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (pw (num 64) p) he))
+    Γ ⊢[PRAAx] le (A*pw two (k+b+num 5)) (e*pw (num 64) p) := by
+  ipra_le! with [geometric_gap_remainder A a b k p hA hk reserve, mul_le_mul_right (pw (num 64) p) he]
 
 /-- A strict join requirement and an independent real-precision floor can
 both be met after the stage count T has been fixed. -/
@@ -169,8 +160,7 @@ theorem real_precision_upward (floor base T demand P : PTm n)
 /-- A later principal length can pay two unrelated already-fixed floors. -/
 theorem final_length_two_floors (cover start slack : PTm n) :
     Γ ⊢[PRAAx] le cover (cover+start+slack) ⋏ le start (cover+start+slack) :=
-  .andI (le_trans (le_add_right cover start) (le_add_right (cover+start) slack))
-    (le_trans (le_add_left start cover) (le_add_right (cover+start) slack))
+  .andI (by ipra_le!) (by ipra_le!)
 
 theorem finite_dyadic_tail_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx]
     univ 2 (le (pw two (var 0) * binarySum (var 1)) (pw two (var 0+var 1))) :=

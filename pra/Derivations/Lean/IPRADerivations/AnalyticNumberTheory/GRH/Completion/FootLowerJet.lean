@@ -58,16 +58,16 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.FootLowerJet
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
 open LeanProofs.IPRA.Foundations.SequenceEquality (agree sequence_equal)
 open GaussianPolynomialLowJetProduct (jetEqual subst_jetEqual jet_at product_jet)
-open GaussianRationalLowCoefficientConvolution (exponentCoefficient exponent_inside)
+open GaussianRationalLowCoefficientConvolution (exponent_inside)
 open GaussianRationalCoefficientScaling (scaled subst_scaled scaled_lookup)
 open GaussianRationalPolynomialDilation (dilated subst_dilated dilated_lookup)
 open GaussianRationalPolynomialExponential (inverseFactorial)
 open GaussianRationalReciprocal (powerF)
-open GaussianRationalHorner (qadd qmul)
+open GaussianRationalHorner (qadd)
 open GaussianRationalMetric (qnegative)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qone)
 open PrimeRemainderLaplaceCoefficientBuffer (buffer buffer_length)
@@ -99,9 +99,8 @@ theorem truncated_jet (P D d H : PTm n) (hH : Γ ⊢[PRAAx] le H d) (hd : Γ ⊢
   unfold jetEqual
   ipra_enter [he0] with [hH, hd] using [subst_truncatedTable]
   have he := le_trans (Order.le_of_lt_succ he0) hH
-  exact (exponent_inside _ _ _ he).eqTrans
-    ((GaussianPolynomialLowPrefix.original_reader _ _ _ _ he).eqTrans
-      (exponent_inside _ _ _ (le_trans he hd)).eqSymm)
+  ipra_rw [exponent_inside _ _ _ he, GaussianPolynomialLowPrefix.original_reader _ _ _ _ he,
+    exponent_inside _ _ _ (le_trans he hd)]
 
 /-- A table that is the truncation of `P` to the degree `K ≤ d` has the jet of the order `K` of
 `P`. -/
@@ -119,14 +118,14 @@ lists. -/
 theorem truncated_of_jet (P N Q M K : PTm n) (hN : Γ ⊢[PRAAx] le K N) (hM : Γ ⊢[PRAAx] le K M)
     (h : Γ ⊢[PRAAx] jetEqual P N Q M K) :
     Γ ⊢[PRAAx] truncatedTable P N K ≐ truncatedTable Q M K := by
-  show Γ ⊢[PRAAx] sequence GaussianPolynomialLowPrefix.body (succ K)
-      (GaussianPolynomialLowPrefix.data P N K) ≐
-    sequence GaussianPolynomialLowPrefix.body (succ K) (GaussianPolynomialLowPrefix.data Q M K)
-  refine sequence_equal _ _ _ _ _ ?_; unfold agree
+  unfold truncatedTable
+  refine sequence_equal _ _ _ _ _ ?_
+  unfold agree
   ipra_enter [_hi] with [hN, hM, h] using [GaussianPolynomialLowPrefix.subst_data, subst_jetEqual]
-  exact (GaussianPolynomialLowPrefix.body_at _ _ _ (var 0)).eqTrans
-    ((jet_entry _ _ _ _ _ _ h hN hM (Common.monus_le_self _ (var 0))).eqTrans
-      (GaussianPolynomialLowPrefix.body_at _ _ _ (var 0)).eqSymm)
+  ipra_rw [GaussianPolynomialLowPrefix.body_at _ _ _ (var 0 : PTm (n+1)),
+    GaussianPolynomialLowPrefix.body_at (Syn.shift Q) (Syn.shift M) (Syn.shift K)
+      (var 0 : PTm (n+1))]
+  exact jet_entry _ _ _ _ _ _ h hN hM (Common.monus_le_self _ (var 0 : PTm (n+1)))
 
 /-! ### Jets of the factors -/
 
@@ -161,11 +160,11 @@ theorem sum_jet (G₁ H₁ d₁ G₂ H₂ d₂ K : PTm n) (h₁ : Γ ⊢[PRAAx] 
   unfold jetEqual
   ipra_enter [he0] with [h₁, h₂, hG, hH] using [subst_sumTable, subst_jetEqual]
   have he := Order.le_of_lt_succ he0
-  exact (exponent_inside _ _ _ (le_trans he h₁)).eqTrans
-    (((sum_entry _ _ _ (var 0)).eqTrans
-      ((qadd_congr (jet_entry _ _ _ _ _ _ hG h₁ h₂ he) (jet_entry _ _ _ _ _ _ hH h₁ h₂ he)).eqTrans
-        (sum_entry _ _ _ (var 0)).eqSymm)).eqTrans
-      (exponent_inside _ _ _ (le_trans he h₂)).eqSymm)
+  ipra_rw [exponent_inside _ _ (var 0 : PTm (n+1)) (le_trans he h₁),
+    exponent_inside _ _ (var 0 : PTm (n+1)) (le_trans he h₂),
+    sum_entry _ _ _ (var 0 : PTm (n+1)),
+    sum_entry (Syn.shift G₂) (Syn.shift H₂) (Syn.shift d₂) (var 0 : PTm (n+1))]
+  exact qadd_congr (jet_entry _ _ _ _ _ _ hG h₁ h₂ he) (jet_entry _ _ _ _ _ _ hH h₁ h₂ he)
 
 /-- **A jet passes to the headed tables `G − Hp + Hm`.** -/
 theorem headed_jet (G₁ P₁ M₁ d₁ G₂ P₂ M₂ d₂ K : PTm n)
@@ -187,14 +186,12 @@ theorem dilated_jet (P N Q M t H : PTm n) (hN : Γ ⊢[PRAAx] le H N) (hM : Γ �
   have he := Order.le_of_lt_succ he0
   have eN := le_trans he hN
   have eM := le_trans he hM
-  exact (exponent_inside _ _ _ eN).eqTrans
-    (((dilated_lookup _ _ _ _ (Common.monus_le_self _ (var 0))).eqTrans
-      ((qmul_congr (jet_entry _ _ _ _ _ _ h hN hM he)
-        ((congrAp2 powerF (GaussianRationalMonicReconstruction.complement _ _ eN) (.eqRefl _)).eqTrans
-          (congrAp2 powerF (GaussianRationalMonicReconstruction.complement _ _ eM)
-            (.eqRefl _)).eqSymm)).eqTrans
-        (dilated_lookup _ _ _ _ (Common.monus_le_self _ (var 0))).eqSymm)).eqTrans
-      (exponent_inside _ _ _ eM).eqSymm)
+  ipra_rw [exponent_inside _ _ (var 0 : PTm (n+1)) eN, exponent_inside _ _ (var 0 : PTm (n+1)) eM,
+    dilated_lookup (Syn.shift P) (Syn.shift N) (Syn.shift t) _ (Common.monus_le_self _ (var 0 : PTm (n+1))),
+    dilated_lookup (Syn.shift Q) (Syn.shift M) (Syn.shift t) _ (Common.monus_le_self _ (var 0 : PTm (n+1)))]
+  exact qmul_congr (jet_entry _ _ _ _ _ _ h hN hM he)
+    (congrAp2 powerF ((GaussianRationalMonicReconstruction.complement _ _ eN).eqTrans
+      (GaussianRationalMonicReconstruction.complement _ _ eM).eqSymm) (.eqRefl _))
 
 /-- The quadrature polynomials of the degrees `d` and `K ≤ d` have the same jet of the order
 `K`. -/
@@ -213,9 +210,8 @@ theorem exp_jet (d K : PTm n) (hK : Γ ⊢[PRAAx] le K d) :
   unfold jetEqual
   ipra_enter [he0] with [hK] using [subst_expTable]
   have he := Order.le_of_lt_succ he0
-  exact (exponent_inside _ _ _ (le_trans he hK)).eqTrans
-    (((exp_exponent _ _ (le_trans he hK)).eqTrans (exp_exponent _ _ he).eqSymm).eqTrans
-      (exponent_inside _ _ _ he).eqSymm)
+  ipra_rw [exponent_inside _ _ _ (le_trans he hK), exponent_inside _ _ _ he,
+    exp_exponent _ _ (le_trans he hK), exp_exponent _ _ he]
 
 /-- The anchor germs of the degrees `d` and `K ≤ d` have the same jet of the order `K`. -/
 theorem anchor_jet (κ d K : PTm n) (hK : Γ ⊢[PRAAx] le K d) :

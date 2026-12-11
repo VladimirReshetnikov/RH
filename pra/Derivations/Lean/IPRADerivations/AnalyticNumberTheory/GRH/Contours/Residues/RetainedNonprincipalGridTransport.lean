@@ -2,6 +2,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedMarked
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedNonprincipalMarkedCut
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Poisson.CountedDiskCauchyKernelDistance
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedCrossedRootBinRadius
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
+import IPRADerivations.Core.LogicTactics
 
 /-! The original mesh pays the nonprincipal Horner transport from a
 crossed root to its rounded active vertex. -/
@@ -19,11 +21,10 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open CountedDiskCauchyKernelDistance (evaluation_distance_paid)
 open CountedDiskPrincipalSplitChart (reportSplitStage)
 open CountedGridResolutionTerm (resolutionT)
-open GaussianCoefficientNameBounds (unit_positive bounded_radius_mono)
+open GaussianCoefficientNameBounds (unit_positive)
 open GaussianDominantPairAlgebra (radius_bounded)
 open GaussianNameArithmetic (sum_distance)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric
-  distance_triangle_same)
+open GaussianRationalDistanceOrder (distance_symmetric)
 open GaussianRationalHorner (canonical canonical_pair evaluate)
 open GaussianRationalInvertibleNorm (qmul_roundtrip)
 open GaussianRationalL1 (rawDen)
@@ -32,7 +33,7 @@ open GaussianRationalPolynomialDilation (dilated_length)
 open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalRoundedPower (distance_mul_left_one)
-open GaussianRationalSyntheticDivision (qadd_congr qone)
+open GaussianRationalSyntheticDivision (qone)
 open GaussianRationalTravelScaling (inverse inverse_radius)
 open GaussianReconstructionRoots (norm_from_distance)
 open GaussianTaylorSplitCore (degree returnedPolynomial returned_status)
@@ -71,23 +72,21 @@ private theorem chart_point (J j z : PTm n) (top : Bool)
   let c := binCenter J j top
   let t : PTm n := inverse (num 63) (num 32)
   have h : Γ ⊢[PRAAx] GaussianRationalHorner.qmul diskRadius t ≐ qone :=
-    (qmul_commutative _ _).eqTrans (inverse_radius _ _ (Common.one_le_succ (num 62))
-      (Common.one_le_succ (num 31)))
-  exact (qadd_congr (.eqRefl _) (qmul_roundtrip diskRadius t (qsub z c) h (qsub_canonical z c))).eqTrans
-    (GaussianRationalLinearProduct.add_sub_right c z hz)
+    (qmul_commutative _ _).eqTrans (inverse_radius _ _ (by ipra_pos) (by ipra_pos))
+  unfold binAtPoint normalizedRoot
+  ipra_rw [qmul_roundtrip diskRadius t (qsub z c) h (qsub_canonical z c),
+    GaussianRationalLinearProduct.add_sub_right c z hz]
 
 private theorem chart_distance (z w c A V : PTm n)
     (hV : Γ ⊢[PRAAx] le one V) (hnear : Γ ⊢[PRAAx] distanceBounded z w A V) :
     Γ ⊢[PRAAx] distanceBounded (normalizedRoot c z) (normalizedRoot c w) A V := by
-  let t : PTm n := inverse (num 63) (num 32)
   let d := qnegative c
-  have h63 := Common.one_le_succ (Γ := Γ) (num 62)
-  have ht : Γ ⊢[PRAAx] bounded t one one :=
-    bounded_radius_mono _ _ _ _ _ h63 (le_refl _) (by ipra_le 31) (radius_bounded (num 32) (num 63) h63)
-  have sub : Γ ⊢[PRAAx] distanceBounded (qsub z c) (qsub w c) A V :=
-    distance_congr (.eqRefl _) (.eqRefl _) (add_zero _) (.eqRefl _)
-      (sum_distance z w d d A zero V hV hnear (distance_refl_zero d V hV))
-  exact distance_congr (.eqRefl _) (.eqRefl _) (one_mul _) (.eqRefl _) (distance_mul_left_one hV ht sub)
+  have ht : Γ ⊢[PRAAx] bounded (inverse (num 63) (num 32)) one one := by
+    ipra_radius_mono (radius_bounded (num 32) (num 63) (by ipra_pos))
+  have sub : Γ ⊢[PRAAx] distanceBounded (qsub z c) (qsub w c) A V := by
+    ipra_radius_mono (sum_distance z w d d A zero V hV hnear (distance_refl_zero d V hV))
+  unfold normalizedRoot
+  ipra_dist_congr (distance_mul_left_one hV ht sub)
 
 private theorem cauchy_budget (q J L j : PTm n)
     (hj : Γ ⊢[PRAAx] le j J) (hL : Γ ⊢[PRAAx] le one L) :
@@ -101,18 +100,16 @@ private theorem cauchy_budget (q J L j : PTm n)
   let B := num 8*D*(num 262144*q*pw X two)
   have height : Γ ⊢[PRAAx] le (j+num 8) X :=
     le_trans (add_le_add_right (num 8) hj) (le_add_right H (num 14))
-  have square : Γ ⊢[PRAAx] le ((j+num 8)*(j+num 8)) (pw X two) :=
-    le_congr (.eqRefl _) ((pw_succ X one).eqTrans
-      (congrMul (Common.pw_one X) (.eqRefl X))).eqSymm (sq_le_sq height)
+  have square : Γ ⊢[PRAAx] le ((j+num 8)*(j+num 8)) (pw X two) := by
+    ipra_rw [Common.pw_two X]
+    exact sq_le_sq height
   have localBound : Γ ⊢[PRAAx] le ((M*(num 225*two))*(num 4*(num 4*D))) B := by
     dsimp only [B,M]
-    have step := mul_le_mul_left (num 1440000*D*q) square
-    have scale : Γ ⊢[PRAAx] le (num 1440000*D*q*pw X two) (num 8*D*(num 262144*q*pw X two)) := by
-      ipra_le 657152*sl (zero_le (D*q*pw X two))
-    exact le_trans (le_congr (by ipra_ring) (.eqRefl _) step) scale
-  have large : Γ ⊢[PRAAx] le one (num 16*L) :=
-    Common.one_le_mul _ _ (Common.one_le_succ (num 15)) hL
-  exact le_trans localBound (le_congr (Common.mul_one_right B) (.eqRefl _) (mul_le_mul_left B large))
+    exact le_trans (le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left (num 1440000*D*q) square))
+      (by ipra_le 657152*sl (zero_le (D*q*pw X two)) :
+        Γ ⊢[PRAAx] le (num 1440000*D*q*pw X two) (num 8*D*(num 262144*q*pw X two)))
+  exact le_trans localBound (le_congr (Common.mul_one_right B) (.eqRefl _)
+    (mul_le_mul_left B (by ipra_metric_pos : Γ ⊢[PRAAx] le one (num 16*L))))
 
 /-- The certified floor vertex and its actual crossed root evaluate within
 one half of the margin in the nonprincipal report's scheduled table. -/
@@ -142,15 +139,14 @@ theorem scheduled_floor_transport (q ordinal J L S X U r : PTm n)
   let E := num 4*D
   have hD : Γ ⊢[PRAAx] le one D := unit_positive _
   have hV := denominator_positive q L H D hq hL hD
-  have hE : Γ ⊢[PRAAx] le one E := Common.one_le_mul _ _ (Common.one_le_succ (num 3)) hD
+  have hE : Γ ⊢[PRAAx] le one E := by ipra_metric_pos
   have grid := active_floor_vertex q ordinal J L S X U r hq ho hL hS hX hU hc hit hi bad
   have cw : Γ ⊢[PRAAx] canonical w := canonical_pair _ _
     (normalize_well_formed _ _ hV) (normalize_well_formed _ _ hV)
   have lim := denominator_le_of_active q L H D i grid.andE₁
   have lq : Γ ⊢[PRAAx] le V (num 32*i) := le_trans lim (by ipra_le 30*sl (zero_le i))
   have row' : Γ ⊢[PRAAx] le j (two*H*V) := Order.le_of_lt_succ grid.andE₂.andE₂.andE₁
-  have row : Γ ⊢[PRAAx] le j (two*(V*H)) :=
-    le_congr (.eqRefl _) ((mul_assoc two H V).eqTrans (congrMul (.eqRefl _) (mul_comm H V))) row'
+  have row : Γ ⊢[PRAAx] le j (two*(V*H)) := by ipra_le! with [row']
   have rw' := vertex_radius q ordinal J V H i j hq ho hV lq
     (Order.le_of_lt_succ grid.andE₂.andE₁) row (le_refl H)
   have hk := report_split_stage_paid q J L hq hL
@@ -158,16 +154,12 @@ theorem scheduled_floor_transport (q ordinal J L S X U r : PTm n)
   have tag := (returned_status P B T).eqSymm.eqTrans hs
   have hb := (crossed_bin_bounds J S X U r hU hi).andE₁
   have budget : Γ ⊢[PRAAx] le ((M*(num 225*two))*(num 4*E)) V := cauchy_budget q J L b hb hL
-  have mpos : Γ ⊢[PRAAx] le one M := by
-    dsimp only [M]
-    have ht : Γ ⊢[PRAAx] le one (b+num 8) := le_trans (Common.one_le_succ (num 7)) (le_add_left _ _)
-    exact Common.one_le_mul _ _ (Common.one_le_mul _ _ (Common.one_le_mul _ _ (Common.one_le_succ (num 199)) hq) ht) ht
+  have mpos : Γ ⊢[PRAAx] le one M := by ipra_metric_pos
   have big : Γ ⊢[PRAAx] le (num 420) V := by
-    have e : Γ ⊢[PRAAx] le one (num 4*E) := Common.one_le_mul _ _ (Common.one_le_succ (num 3)) hE
-    have lower : Γ ⊢[PRAAx] le (num 225*two) ((M*(num 225*two))*(num 4*E)) :=
-      le_congr (by ipra_ring) (.eqRefl _) (Common.mul_le_mul (mul_le_mul_right (num 225*two) mpos) e)
-    have small : Γ ⊢[PRAAx] le (num 420) (num 225*two) := by ipra_le 30
-    exact le_trans small (le_trans lower budget)
+    have lower : Γ ⊢[PRAAx] le (num 225*two) ((M*(num 225*two))*(num 4*E)) := by
+      ipra_le! with [Common.mul_le_mul (mul_le_mul_right (num 225*two) mpos)
+        (by ipra_metric_pos : Γ ⊢[PRAAx] le one (num 4*E))]
+    ipra_le! with [lower, budget]
   have split (top : Bool) :
       Γ ⊢[PRAAx] (if top then le (imagNegative r) (imagPositive r) else le (imagPositive r) (imagNegative r)) ⟶
         distanceBounded (evaluate Q w) (evaluate Q r) one E := by
@@ -183,18 +175,16 @@ theorem scheduled_floor_transport (q ordinal J L S X U r : PTm n)
     have near := chart_distance (Γ := Δ) w r c two V hV.wk
       (distance_symmetric _ _ _ _ hV grid.andE₂.andE₂.andE₂.andE₂).wk
     have h14 := Common.one_le_succ (Γ := Δ) (num 13)
-    have h15 := Common.one_le_succ (Γ := Δ) (num 14)
     have uv := norm_from_distance u v two V (num 13) (num 14) hV.wk h14 near dv
-    have boundedU : Δ ⊢[PRAAx] bounded u (num 14) (num 15) :=
-      bounded_radius_mono _ _ _ _ _ (Common.one_le_mul _ _ hV.wk h14) h15 (by ipra_le sl big.wk) uv
-    have boundedV : Δ ⊢[PRAAx] bounded v (num 14) (num 15) :=
-      bounded_radius_mono _ _ _ _ _ h14 h15 (by ipra_le 1) dv
+    have boundedU : Δ ⊢[PRAAx] bounded u (num 14) (num 15) := by
+      ipra_radius_mono uv with [big.wk]
+    have boundedV : Δ ⊢[PRAAx] bounded v (num 14) (num 15) := by ipra_radius_mono dv
     have dist := evaluation_distance_paid C (degree P B) u v M two V E hV.wk hE.wk len cap boundedU boundedV near budget.wk
     have read (z : PTm n) (hz : Δ ⊢[PRAAx] canonical z) :
         Δ ⊢[PRAAx] evaluate C (normalizedRoot c z) ≐ evaluate Q z :=
       (bin_split_chart_value P B T J b (normalizedRoot c z) top tag.wk).eqTrans
         (GaussianRationalTranslation.evaluate_congr (.eqRefl _) (chart_point J b z top hz))
-    exact distance_congr (read w cw.wk) (read r hc.wk) (.eqRefl _) (.eqRefl _) dist
+    ipra_dist_congr dist with [read w cw.wk, read r hc.wk]
   have body : Γ ⊢[PRAAx] distanceBounded (evaluate Q w) (evaluate Q r) one E :=
     (bin_sign r).orE ((split false).wk.impE (le_of_lt Prf.hyp0.andE₂))
       ((split true).wk.impE Prf.hyp0.andE₂)
@@ -202,41 +192,21 @@ theorem scheduled_floor_transport (q ordinal J L S X U r : PTm n)
     (Common.pos_of_one_le (le_trans Common.one_le_two (le_add_right two _))).eqSymm
   have ke := (congrAp2 powF ks (.eqRefl two)).eqTrans (sampling_denominator q J L)
   let F := num 8*D
-  have hF : Γ ⊢[PRAAx] le one F := Common.one_le_mul _ _ (Common.one_le_succ (num 7)) hD
+  have ke' : Γ ⊢[PRAAx] GaussianCoefficientNameBounds.unit (succ k) ≐ F := ke
   have side (z : PTm n) (loc : Γ ⊢[PRAAx] bounded z (succ (anchor J)) one) :
-      Γ ⊢[PRAAx] distanceBounded (evaluate P z) (evaluate Q z) one F :=
-    distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) ke
-      (scheduled_error q ordinal J k z (Common.pos_of_one_le hq) ho hs loc)
-  have eqE : Γ ⊢[PRAAx] F ≐ two*E := by
-    dsimp only [F,E]
-    ipra_ring
-  have midpoint : Γ ⊢[PRAAx] distanceBounded (evaluate Q w) (evaluate Q r) two F :=
-    distance_radius_mono _ _ _ _ _ _ hE hF (le_congr (one_mul F).eqSymm eqE (le_refl F)) body
-  have begin := distance_triangle_same (evaluate P w) (evaluate Q w) (evaluate Q r) one two F hF
-    (side w rw') midpoint
-  have finish := distance_triangle_same (evaluate P w) (evaluate Q r) (evaluate P r) (one+two) one F hF
-    begin (distance_symmetric _ _ _ _ hF (side r grid.andE₂.andE₂.andE₂.andE₁))
-  have eqF : Γ ⊢[PRAAx] F ≐ ((one+two)+one)*(two*D) := by
-    dsimp only [F]
-    ipra_ring
-  exact distance_radius_mono _ _ _ _ _ _ hF (Common.one_le_mul _ _ Common.one_le_two hD)
-    (le_congr eqF (one_mul F).eqSymm (le_refl F)) finish
+      Γ ⊢[PRAAx] distanceBounded (evaluate P z) (evaluate Q z) one F := by
+    ipra_dist_congr (scheduled_error q ordinal J k z (Common.pos_of_one_le hq) ho hs loc) with [ke']
+  have mid : Γ ⊢[PRAAx] distanceBounded (evaluate Q w) (evaluate Q r) two F := by
+    ipra_radius_mono body
+  ipra_metric_chain [side w rw', mid, side r grid.andE₂.andE₂.andE₂.andE₁]
 
 
 open NonprincipalReportGridAcceptance (nonprincipalAt)
 open OneSidedReportScaleTerms (reportHT reportJT reportLT)
 open RetainedCrossedRootBin (realCut)
-open RetainedHorizontalMarkSearch (findMark)
 open RetainedHorizontalSelectedDiskScorerCap (nonprincipalRoots)
-open RetainedLeftBinMask (mask)
-open RetainedLeftCommonCharge (chargeBody chargeDenominator)
-open RetainedLeftExteriorFold850 (computedBinTable)
-open RetainedLeftWeightedScore (reportBudget reportScoreBody reportScoreData)
 open RetainedNonprincipalMarkedCut (marked_cut_of_geometry)
 open RetainedNonprincipalMarkedGeometry (marked_geometry)
-open RetainedRadiusMark (radiusMark)
-open RetainedRectangleRootSelection (heightNumerator leftNumerator meshDenominator)
-open RetainedSelectedMeshSchedule (reportHeightDivisions reportLeftDivisions)
 open QuarticTaylorBudgets (strictBinaryLength_positive)
 
 set_option maxHeartbeats 1400000 in

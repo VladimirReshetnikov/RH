@@ -59,9 +59,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ZeroFreeModelAlgebra
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianRationalHorner (qadd qmul qzero)
+open GaussianRationalHorner (qadd qmul)
 open GaussianRationalMetric (qsub qnegative)
 open GaussianRationalReciprocal (reciprocal qone)
 open GaussianRationalSyntheticDivision (qadd_congr qsub_congr qmul_congr)
@@ -118,9 +118,8 @@ theorem reduced_term (a z p r0 : PTm n)
 /-! ### The pole sum of a root list with the reduced weights -/
 
 private theorem root_sum_succ (R k z : PTm n) :
-    Γ ⊢[PRAAx] rootSum R (succ k) z ≐ qadd (rootSum R k z) (reciprocal (qsub z (entry R k))) :=
-  (GaussianRationalFiniteSum.sum_succ rootBody k (pairT R z)).eqTrans
-    (qadd_congr (.eqRefl _) (term_at R z k))
+    Γ ⊢[PRAAx] rootSum R (succ k) z ≐ qadd (rootSum R k z) (reciprocal (qsub z (entry R k))) := by
+  ipra_rw [GaussianRationalFiniteSum.sum_succ rootBody k (pairT R z), term_at R z k]
 
 theorem reduced_form_congr {a r0 z S S' S1 S1' : PTm n} (h : Γ ⊢[PRAAx] S ≐ S')
     (h1 : Γ ⊢[PRAAx] S1 ≐ S1') :
@@ -203,11 +202,10 @@ theorem reduced_law (R W a r0 z N e F : PTm n) (he : Γ ⊢[PRAAx] le one e) (hF
     Γ ⊢[PRAAx] reducedLaw R W a r0 z N := by
   unfold reducedLaw
   ipra_enter [hi] with [he, hF, hN, hW, farZ, far1, hv]
-  have hl := le_trans hi hN
-  exact (qmul_congr (reduced_at _ _ _ _ _ (var 0) hW hi) (.eqRefl _)).eqTrans
-    (reduced_term _ _ _ _
-      (reciprocal_identity_of_lower _ _ _ he hF (factor_at _ _ _ _ (var 0) farZ hl))
-      (reciprocal_identity_of_lower _ _ _ he hF (factor_at _ _ _ _ (var 0) far1 hl)) hv)
+  ipra_rw [reduced_at _ _ _ _ _ (var 0) hW hi]
+  exact reduced_term _ _ _ _
+    (reciprocal_identity_of_lower _ _ _ he hF (factor_at _ _ _ _ (var 0) farZ (le_trans hi hN)))
+    (reciprocal_identity_of_lower _ _ _ he hF (factor_at _ _ _ _ (var 0) far1 (le_trans hi hN))) hv
 
 /-! ### The reference model -/
 

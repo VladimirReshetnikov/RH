@@ -50,12 +50,8 @@ theorem window_congr_residue (f : PTm 2) (s t L m x : PTm n)
     Γ ⊢[PRAAx] window (perB f) s L (pairT m x) ≐ window (perB f) t L (pairT m x) := by
   refine sum_congr_bounded _ _ _ _ L ?_
   ipra_enter [_hi] with [hm, same] using [subst_pairT, subst_ap2]
-  let i : PTm (n+1) := var 0
-  let M := Syn.shift m
-  let X := Syn.shift x
-  have residue := rem_add_congr hm same (.eqRefl (rem i M))
-  exact (offPer_at f i (Syn.shift s) M X).eqTrans
-    ((congrInst2 f residue (.eqRefl X)).eqTrans (offPer_at f i (Syn.shift t) M X).eqSymm)
+  ipra_rw [offPer_at f (var 0 : PTm (n+1)) _ _ _, offPer_at f (var 0 : PTm (n+1)) _ _ _,
+    rem_add_congr hm same (.eqRefl (rem (var 0) (Syn.shift m)))]
 
 /-- Adding a multiple of the period to the start leaves every window unchanged. -/
 theorem window_shift_period (f : PTm 2) (s N q x k : PTm n)
@@ -63,15 +59,11 @@ theorem window_shift_period (f : PTm 2) (s N q x k : PTm n)
     Γ ⊢[PRAAx] window (perB f) (s+q*k) N (pairT q x) ≐ window (perB f) s N (pairT q x) := by
   refine sum_congr_bounded _ _ _ _ N ?_
   ipra_enter [_hi] with [hq] using [subst_pairT]
-  let i : PTm (n+1) := var 0
-  let S := Syn.shift s
-  let Q := Syn.shift q
-  let X := Syn.shift x
-  let K := Syn.shift k
-  have reorder : (lt i (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] (S+Q*K)+i ≐ (S+i)+Q*K := by ipra_ring
-  have indices := (congrAp2 remF reorder (.eqRefl Q)).eqTrans (rem_add_mul' hq)
-  exact (offPer_at f i (S+Q*K) Q X).eqTrans
-    ((congrInst2 f indices (.eqRefl X)).eqTrans (offPer_at f i S Q X).eqSymm)
+  have reorder : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
+      (Syn.shift s+Syn.shift q*Syn.shift k)+var 0 ≐
+      (Syn.shift s+var 0)+Syn.shift q*Syn.shift k := by ipra_ring
+  ipra_rw [offPer_at f (var 0 : PTm (n+1)) _ _ _, offPer_at f (var 0 : PTm (n+1)) _ _ _,
+    congrAp2 remF reorder (.eqRefl _), rem_add_mul' hq]
 
 /-- Reading one whole period gives the complete sum at any starting point. -/
 theorem whole_period (f : PTm 2) (s q x : PTm n)
@@ -81,13 +73,11 @@ theorem whole_period (f : PTm 2) (s q x : PTm n)
   have left := DyadicCharacterIntervals.window_split (Γ := Γ) (perB f) zero s q w
   have right := DyadicCharacterIntervals.window_split (Γ := Γ) (perB f) zero q s w
   ipra_rw [zero_add s] at left
-  ipra_rw [zero_add q] at right
-  have swap : Γ ⊢[PRAAx] window (perB f) zero (s+q) w ≐ window (perB f) zero (q+s) w :=
-    congrAp2 (sumF (offB (perB f))) (add_comm s q) (.eqRefl _)
+  ipra_rw [zero_add q, add_comm q s] at right
   have rotate := window_shift_period f zero s q x one hq
   ipra_rw [Common.mul_one_right q, zero_add q] at rotate
   have aligned := per_aligned_sum f zero x hq (mul_zero q).eqSymm (le_refl q)
-  ipra_lc natEq (left.eqSymm.eqTrans (swap.eqTrans right)) + natEq rotate + natEq aligned
+  ipra_lc natEq (left.eqSymm.eqTrans right) + natEq rotate + natEq aligned
 
 private theorem periodized_window (f : PTm 2) (s N q x : PTm n)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) :
@@ -95,15 +85,11 @@ private theorem periodized_window (f : PTm 2) (s N q x : PTm n)
       window (perB f) s N (pairT q x) := by
   refine sum_congr_bounded _ _ _ _ N ?_
   ipra_enter [_hi] with [hq] using [subst_pairT]
-  let i : PTm (n+1) := var 0
-  let S := Syn.shift s
-  let Q := Syn.shift q
-  let X := Syn.shift x
-  have same : _ ⊢[PRAAx] rem (S+rem i Q) Q ≐ rem (S+i) Q :=
-    rem_add_congr hq (.eqRefl (rem S Q)) (Division.rem_idempotent hq)
-  exact (perB_at (offB (perB f)) i Q (pairT S (pairT Q X))).eqTrans
-    ((offPer_at f (rem i Q) S Q X).eqTrans
-      ((congrInst2 f same (.eqRefl X)).eqTrans (offPer_at f i S Q X).eqSymm))
+  have same : _ ⊢[PRAAx] rem (Syn.shift s+rem (var 0) (Syn.shift q)) (Syn.shift q) ≐
+      rem (Syn.shift s+var 0) (Syn.shift q) :=
+    rem_add_congr hq (.eqRefl _) (Division.rem_idempotent hq)
+  ipra_rw [perB_at (offB (perB f)) (var 0 : PTm (n+1)) _ _,
+    offPer_at f _ _ _ _, offPer_at f (var 0 : PTm (n+1)) _ _ _, same]
 
 /-- Equal period sums cancel from a signed window at any start. -/
 theorem window_reduce (f g : PTm 2) (s N q x : PTm n)
@@ -115,12 +101,11 @@ theorem window_reduce (f g : PTm 2) (s N q x : PTm n)
   let split (a : PTm 2) : Γ ⊢[PRAAx] window (perB a) s N w ≐
       quo N q*window (perB a) s q w + window (perB a) s (rem N q) w :=
     (periodized_window a s N q x hq).eqSymm.eqTrans (prefix_split (offB (perB a)) N q (pairT s w) hq)
-  have full := (whole_period f s q x hq).eqTrans (mean.eqTrans (whole_period g s q x hq).eqSymm)
   unfold windowAbs
   refine (absd_congr (split f) (split g)).eqTrans ?_
-  ipra_rw [← full]
+  ipra_rw [whole_period f s q x hq, whole_period g s q x hq, ← mean]
   have cancel := absd_shift_eq (Γ := Γ) (window (perB f) s (rem N q) w)
-    (window (perB g) s (rem N q) w) (quo N q*window (perB f) s q w)
+    (window (perB g) s (rem N q) w) (quo N q*ap2 (sumF f) q x)
   ipra_transport cancel with [add_comm _ _, add_comm _ _]
 
 #print axioms prefix_reduce

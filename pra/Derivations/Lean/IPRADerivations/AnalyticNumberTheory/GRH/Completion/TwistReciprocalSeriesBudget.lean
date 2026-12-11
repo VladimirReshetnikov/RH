@@ -14,7 +14,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistReciprocalSeriesBudget
 open_ipra
 open LeanProofs.IPRA.Analysis
 open TwistReciprocalSampleBudget (shell_sample_budget)
-open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
+open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEulerPositiveScalingConstant (inverseF inverseData)
 open GaussianGammaEulerHeadShift (shifted)
 open GaussianGammaZetaDirichletRowDecay (block row_decay)
@@ -23,9 +23,6 @@ open GaussianGammaZetaDirichletTail (clip clip_eq_left clip_eq_right prefix_inde
 open GaussianGammaZetaMellinDampedImproper (dirichletF dirichletBody parameters dirichlet_at)
 open GaussianGammaZetaDirichletFiniteRate (prefixData)
 open GaussianNamedFiniteSumFamily (body term_at)
-open GaussianRationalDistanceOrder
-  (distance_congr distance_radius_mono_same norm_from_distance_same)
-open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalReciprocal (bound_congr)
 
@@ -43,15 +40,12 @@ private theorem clipped_shell (p M z R B A h : PTm n) (hz : Γ ⊢[PRAAx] Source
   let H := block A (succ h)
   have growth : Γ ⊢[PRAAx] le L H :=
     pw_le_pw A (GaussianExponentialReference.unit_monotone (le_succ_self h))
-  have scale := positive_product _ _ (unit_positive (Γ := Γ) h) (unit_positive p)
-  ipra_cases (le_total M L) as [before, after] with [hz, growth, scale]
+  ipra_cases (le_total M L) as [before, after] with [hz, growth]
   · have left := clip_eq_left M L before
     have right := clip_eq_left M H (le_trans before growth)
     refine .andI (le_congr left.eqSymm right.eqSymm (le_refl M)) ?_
-    have near := GaussianRationalPowerDifference.distance_refl_zero (value p M z R B A) _ scale
-    exact distance_radius_mono_same scale (zero_le _)
-      (distance_congr (prefix_index_congr p _ _ z R B A right).eqSymm
-        (prefix_index_congr p _ _ z R B A left).eqSymm (.eqRefl _) (.eqRefl _) near)
+    ipra_metric_chain [] with
+      [prefix_index_congr p K M z R B A right, prefix_index_congr p J M z R B A left]
   · let Δ := le L M :: Γ
     have left := clip_eq_right M L after
     have middle : Δ ⊢[PRAAx] le L K := by
@@ -62,11 +56,9 @@ private theorem clipped_shell (p M z R B A h : PTm n) (hz : Γ ⊢[PRAAx] Source
     have upper := Probability.FiniteLaws.min_le_right (Γ := Δ) M H
     have near := shell_sample_budget p (monus K L) z R B A h hz
       (le_congr forward.eqSymm (.eqRefl _) upper)
-    exact .andI (le_congr left.eqSymm (.eqRefl _) middle)
-      (distance_congr (prefix_index_congr p _ _ z R B A forward)
-        (prefix_index_congr p _ _ z R B A left).eqSymm
-        (congrMul (congrMul (.eqRefl _) (congrMonus (.eqRefl K) left.eqSymm)) (.eqRefl _)
-          |> congrAdd (.eqRefl _)) (.eqRefl _) near)
+    refine .andI (le_congr left.eqSymm (.eqRefl _) middle) ?_
+    ipra_dist_congr near with [prefix_index_congr p K (L+monus K L) z R B A forward.eqSymm,
+      prefix_index_congr p J L z R B A left, left]
 
 private def cost (p A N h : PTm n) : PTm n :=
   (unit h+two*A*pred (unit h))*unit p+num 3*N*unit h
@@ -118,20 +110,14 @@ private theorem prefix_step (p M z R B A h : PTm n)
   let H := unit h
   let V := unit (succ h)
   let P := unit p
-  have hP := unit_positive (Γ := Γ) p
-  have hH := unit_positive (Γ := Γ) h
-  have hV := unit_positive (Γ := Γ) (succ h)
   have shell := clipped_shell p M z R B A h hz
   have total := (eq_add_of_le shell.andE₁).eqSymm
-  have near := norm_from_distance_same (positive_product _ _ hH hP) shell.andE₂ ih
   have twice : Γ ⊢[PRAAx] V ≐ H*two := pw_succ two h
   have predTwice : Γ ⊢[PRAAx] pred V ≐ two*pred H+one := by
     ipra_lc natEq twice - natEq (unit_as_succ (Γ := Γ) (succ h)) + 2*natEq (unit_as_succ (Γ := Γ) h)
-  unfold prefixBound
-  refine bounded_radius_mono _ _ _ _ _ (positive_product _ _ hH hP) (positive_product _ _ hV hP) ?_ near
-  change Γ ⊢[PRAAx] le
-    ((A*P+num 3*monus K J*H + ((H+two*A*pred H)*P+num 3*J*H))*(V*P))
-    (((V+two*A*pred V)*P+num 3*K*V)*(H*P))
+  unfold prefixBound at ih ⊢
+  ipra_metric_chain [shell.andE₂, ih]
+  unfold cost
   have previous := natEq (show Γ ⊢[PRAAx] J+monus K J ≐ K from total)
   ipra_le 0 using
     rw [natEq predTwice, natEq twice]
@@ -154,19 +140,16 @@ theorem reciprocal_prefix_budget (p M z R B A : PTm n)
   let U := unit M
   let P := unit p
   have hU := unit_positive (Γ := Γ) M
-  have hP := unit_positive (Γ := Γ) p
-  have hA := hz.andE₁.andE₁
-  have large : Γ ⊢[PRAAx] le M (block A M) := by
-    exact le_trans (le_trans (le_succ_self M) (RationalClosure.succ_le_two_pow M))
-      (le_congr (pw_one U) (.eqRefl _) (pw_le_pw_exp hU hA))
+  have large : Γ ⊢[PRAAx] le M (block A M) :=
+    le_trans (le_trans (le_succ_self M) (RationalClosure.succ_le_two_pow M))
+      (le_congr (pw_one U) (.eqRefl _) (pw_le_pw_exp hU hz.andE₁.andE₁))
   have endAt := clip_eq_left M (block A M) large
   have whole := accumulated p M z R B A M hz hM
-  have paid : Γ ⊢[PRAAx] bounded (value p M z R B A) (cost p A M M) (U*P) :=
-    bound_congr (prefix_index_congr p _ _ z R B A endAt)
-      (congrAdd (.eqRefl _) (congrMul (congrMul (.eqRefl _) endAt) (.eqRefl _))) (.eqRefl _) whole
-  refine bounded_radius_mono _ _ _ _ _ (positive_product _ _ hU hP) hP ?_ paid
+  unfold prefixBound at whole
+  ipra_radius_mono whole with [prefix_index_congr p M (clip M (block A M)) z R B A endAt.eqSymm]
   have predLe : Γ ⊢[PRAAx] le (pred U) U := le_of_eq_add (d := one) (unit_as_succ M)
   unfold cost
+  ipra_rw [endAt]
   ipra_le 2*𝔞 A*𝔞 P*𝔞 P*sl predLe
 
 /-- The named prefix also has a linear bound on its public clock.
@@ -177,12 +160,10 @@ theorem named_reciprocal_prefix_budget (p M z R B A : PTm n)
       ((one+two*A)*unit p+num 3) (unit p) := by
   let k := GaussianFastValueCut.exponent M p
   let x := parameters (shifted z B) (R+one) B A
-  have rows := reciprocal_prefix_budget k M z R B A hz hM
-  have count := GaussianFastValueCut.query_budget (Γ := Γ) M p
-  have read := GaussianNamedFiniteSumFamily.sample_at (Γ := Γ) inverseF dirichletBody p M x
-  refine bound_congr read.eqSymm (.eqRefl _) (.eqRefl _) ?_
-  refine bounded_radius_mono _ _ _ _ _ (unit_positive k) (unit_positive p) ?_ rows
-  ipra_le 3*sl count
+  have read : Γ ⊢[PRAAx] ap2 dirichletF p (prefixData M z R B A) ≐ value k M z R B A :=
+    GaussianNamedFiniteSumFamily.sample_at (Γ := Γ) inverseF dirichletBody p M x
+  ipra_radius_mono (reciprocal_prefix_budget k M z R B A hz hM) with [read]
+  ipra_le 3*sl (GaussianFastValueCut.query_budget (Γ := Γ) M p)
 
 #print axioms reciprocal_prefix_budget
 #print axioms named_reciprocal_prefix_budget

@@ -50,22 +50,18 @@ theorem bounded_pair_decoder (a b t N : PTm n)
       le one g ⋏ le one u ⋏ le one v ⋏ le g (two*N) ⋏ le u (two*N) ⋏ le v (two*N) := by
   intro s c r d u v g
   have hs := scale_range (Γ := Γ) a b
-  have square : Γ ⊢[PRAAx] c*b ≐ r*r :=
-    (by dsimp only [c]; ipra_ring : Γ ⊢[PRAAx] c*b ≐ s*(a*b)).eqTrans
-      (scaled_odd_part_square (a*b) t hsq)
-  have positive := Common.mul_le_mul hs.andE₁ ha
-  have hc : Γ ⊢[PRAAx] le one c :=
-    le_congr (by ipra_ring) (.eqRefl _) positive
-  have hcN : Γ ⊢[PRAAx] le c (two*N) := Common.mul_le_mul hs.andE₂ haN
-  have hbBound : Γ ⊢[PRAAx] le b (two*N) :=
-    le_trans hbN (le_of_eq_add (d := N) (by ipra_ring))
+  have square : Γ ⊢[PRAAx] c*b ≐ r*r := by
+    dsimp only [c, s, pairScale]
+    ipra_rw [← scaled_odd_part_square (a*b) t hsq]
+    ipra_ring
+  have hc : Γ ⊢[PRAAx] le one c := by
+    dsimp only [c]
+    ipra_le! with [Common.mul_le_mul hs.andE₁ ha]
   have factors := square_pair_factors c b r hc hb square
-  have bounds := square_pair_factor_bounds c b r (two*N) hc hb square hcN hbBound
-  have decode : Γ ⊢[PRAAx] quo (g*(u*u)) s ≐ a :=
-    Division.quo_eq_mul (Common.pos_of_one_le hs.andE₁) factors.andE₁.eqSymm
-  exact .andI (scale_cases a b) (.andI decode.eqSymm (.andI factors.andE₂.andE₁
-    (.andI factors.andE₁ (.andI factors.andE₂.andE₂.andE₁ (.andI factors.andE₂.andE₂.andE₂.andE₁
-      (.andI factors.andE₂.andE₂.andE₂.andE₂ bounds))))))
+  have bounds := square_pair_factor_bounds c b r (two*N) hc hb square
+    (Common.mul_le_mul hs.andE₂ haN) (by ipra_le!)
+  have decode := Division.quo_eq_mul (Common.pos_of_one_le hs.andE₁) factors.andE₁.eqSymm
+  ipra_tauto with [scale_cases a b, decode.eqSymm, factors, bounds]
 
 #print axioms bounded_pair_decoder
 
