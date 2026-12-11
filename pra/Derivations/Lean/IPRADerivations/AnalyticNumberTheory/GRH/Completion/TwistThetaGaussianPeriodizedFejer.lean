@@ -61,7 +61,7 @@ private theorem local_radius (q c d P K H r : PTm n) (u v : PTm n)
   unfold localNumerator localDenominator
   ipra_le (32*𝔞 K*𝔞 c*𝔞 K*𝔞 d*𝔞(unit q)*𝔞(unit q))*sl near
 
-private theorem row_alternative (p q s P M c d K H r : PTm n)
+theorem row_alternative (p q s P M c d K H r : PTm n)
     (hP : Γ ⊢[PRAAx] le one P) (hM : Γ ⊢[PRAAx] le one M) (hd : Γ ⊢[PRAAx] le one d)
     (hH : Γ ⊢[PRAAx] le one H) (hr : Γ ⊢[PRAAx] lt r P)
     (budget : Γ ⊢[PRAAx] phaseBudget p s P M H) :
