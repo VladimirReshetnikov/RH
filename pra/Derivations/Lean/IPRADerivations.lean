@@ -2726,6 +2726,9 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourCount
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourExclusion
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourCut
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContour
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourPrincipalCut
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourTowerCount
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourTowerContext
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourAppend
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourListsAppend
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourListsMarks
