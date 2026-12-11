@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Selberg.AbsDiff
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Core.RewriteTactics
 import IPRADerivations.Core.SumSplit
 
 /-!
@@ -27,6 +28,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 abbrev window (f : PTm 2) (s L x : PTm n) : PTm n :=
   ap2 (sumF (offB f)) L (pairT s x)
 
+ipra_subst window [subst_ap2, subst_pairT]
+
 /-- A row of shifted windows, with packed parameter `⟨L,⟨s,x⟩⟩`. -/
 def shiftedWindow (f : PTm 2) : PTm 2 :=
   window f (fstT (sndT (var 1))+var 0) (fstT (var 1)) (sndT (sndT (var 1)))
@@ -34,6 +37,8 @@ def shiftedWindow (f : PTm 2) : PTm 2 :=
 /-- The sum of the length-`L` windows at the first `h` shifts of `s`. -/
 def rectangle (f : PTm 2) (s h L x : PTm n) : PTm n :=
   ap2 (sumF (shiftedWindow f)) h (pairT L (pairT s x))
+
+ipra_subst rectangle [subst_ap2, subst_pairT]
 
 theorem shifted_window_at (f : PTm 2) (i s L x : PTm n) :
     Γ ⊢[PRAAx] inst2 (shiftedWindow f) i (pairT L (pairT s x)) ≐ window f (s+i) L x := by
@@ -120,6 +125,14 @@ theorem rectangle_one (f : PTm 2) (s L x : PTm n) :
 def rectangleAbs (f g : PTm 2) (s h L x : PTm n) : PTm n :=
   absd (rectangle f s h L x) (rectangle g s h L x)
 
+ipra_subst rectangleAbs [AbsDiff.absd, subst_rectangle]
+
+/-- Absolute value of a signed window. -/
+def windowAbs (f g : PTm 2) (s L x : PTm n) : PTm n :=
+  absd (window f s L x) (window g s L x)
+
+ipra_subst windowAbs [AbsDiff.absd, subst_window]
+
 /-- Doubling the number of shifts costs only the two signed endpoint rectangles. -/
 theorem dyadic_abs_bound (f g : PTm 2) (s h L x : PTm n) :
     Γ ⊢[PRAAx] le (two*rectangleAbs f g s h L x)
@@ -146,8 +159,67 @@ theorem dyadic_abs_bound (f g : PTm 2) (s h L x : PTm n) :
       with natEq fp - natEq gp
   exact le_congr (absd_scale_eq two F G) (.eqRefl _) (absd_le forward backward)
 
+/-- The two endpoint charges for each dyadic step before level `j`. -/
+def endpointBudget (f g : PTm 2) (s L x B j : PTm n) : Fm PTm n :=
+  let s' := Syn.shift s
+  let L' := Syn.shift L
+  let x' := Syn.shift x
+  let B' := Syn.shift B
+  let h : PTm (n+1) := pw two (var 0)
+  .all (lt (var 0) (Syn.shift j) ⟶
+    (le (rectangleAbs f g s' h h x') (B'*h) ⋏
+      le (rectangleAbs f g (s'+L') h h x') (B'*h)))
+
+ipra_subst endpointBudget [Syn.shift_subst, Syn.subst_shift, subst_rectangleAbs]
+
+private theorem budget_at (f g : PTm 2) (s L x B j i : PTm n)
+    (budget : Γ ⊢[PRAAx] endpointBudget f g s L x B j) (hi : Γ ⊢[PRAAx] lt i j) :
+    let h := pw two i
+    Γ ⊢[PRAAx] le (rectangleAbs f g s h h x) (B*h) ⋏
+      le (rectangleAbs f g (s+L) h h x) (B*h) := by
+  ipra_elim budget at i with [hi] using [endpointBudget, subst_rectangleAbs]
+
+/-- The original interval is at most the terminal dyadic average plus `j·B`,
+with the common denominator `2^j` kept explicit. -/
+theorem dyadic_telescope (f g : PTm 2) (s L x B j : PTm n)
+    (budget : Γ ⊢[PRAAx] endpointBudget f g s L x B j) :
+    Γ ⊢[PRAAx] le (pw two j*windowAbs f g s L x)
+      (rectangleAbs f g s (pw two j) L x + j*B*pw two j) := by
+  let S := Syn.shift s
+  let N := Syn.shift L
+  let X := Syn.shift x
+  let K := Syn.shift B
+  let i : PTm (n+1) := var 0
+  let I : Fm PTm (n+1) :=
+    le (pw two i*windowAbs f g S N X)
+      (rectangleAbs f g S (pw two i) N X + i*K*pw two i)
+  ipra_qfind_upto j with I (le_QF _ _) [I, i, S, N, X, K, subst_rectangleAbs, subst_windowAbs]
+  · have base : Γ ⊢[PRAAx] rectangleAbs f g s one L x ≐ windowAbs f g s L x :=
+      absd_congr (rectangle_one f s L x) (rectangle_one g s L x)
+    ipra_rw [pw_zero two]
+    ipra_le 0 with natEq base
+  · ipra_step [old, hi] with [budget] using [I, i, S, N, X, K, subst_rectangleAbs, subst_windowAbs]
+    have charges := budget_at f g S N X K (Syn.shift j) i budget hi
+    ipra_rw [(pw_succ two i).eqTrans (mul_comm _ _), succ_eq_add_one i]
+    let h := pw two i
+    change _ ⊢[PRAAx] le ((two*h)*windowAbs f g S N X)
+      (rectangleAbs f g S (two*h) N X + (i+one)*K*(two*h))
+    change _ ⊢[PRAAx] le (h*windowAbs f g S N X) (rectangleAbs f g S h N X + i*K*h) at old
+    ipra_le 2 * sl old + sl (dyadic_abs_bound f g S h N X) + sl charges.andE₁ + sl charges.andE₂
+
+/-- Combining the terminal and endpoint budgets bounds the initial signed interval. -/
+theorem interval_bound (f g : PTm 2) (s L x B j : PTm n)
+    (budget : Γ ⊢[PRAAx] endpointBudget f g s L x B j)
+    (terminal : Γ ⊢[PRAAx] le (rectangleAbs f g s (pw two j) L x) (two*pw two j*B)) :
+    Γ ⊢[PRAAx] le (windowAbs f g s L x) ((j+two)*B) := by
+  apply Common.mul_cancel_le (pw_one_le Common.one_le_two j)
+  have telescope := dyadic_telescope f g s L x B j budget
+  ipra_le! with [telescope, terminal]
+
 #print axioms window_split
 #print axioms dyadic_balance
 #print axioms dyadic_abs_bound
+#print axioms dyadic_telescope
+#print axioms interval_bound
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.DyadicCharacterIntervals
