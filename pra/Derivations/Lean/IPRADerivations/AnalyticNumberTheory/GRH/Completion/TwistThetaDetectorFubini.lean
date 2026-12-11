@@ -56,12 +56,10 @@ theorem marked_entry_at (detector : PTm 2) (f : PTm 3) (i t y x : PTm n) :
     Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
   simpa only [mark] using multiply_congr first second
 
-/-- The candidate's score is the full time fold, charged once by the
-original mark for that positive candidate slot. -/
-theorem marked_score_at (detector weight : PTm 2) (f : PTm 3) (i P y x : PTm n) :
-    Γ ⊢[PRAAx] row (markedEntries detector (weightedEntries f weight)) i P (pairT y x) ≐
-      scale (inst2 (markedBody detector) (succ i) y) (row (weightedEntries f weight) i P x) := by
-  let g := weightedEntries f weight
+/-- The mark is fixed across all columns of a candidate's row. -/
+theorem marked_row_at (detector : PTm 2) (g : PTm 3) (i P y x : PTm n) :
+    Γ ⊢[PRAAx] row (markedEntries detector g) i P (pairT y x) ≐
+      scale (inst2 (markedBody detector) (succ i) y) (row g i P x) := by
   let c := natCode (mark detector i y)
   refine Prf.eqTrans (t := scaledSum (GaussianRationalFubini.rowBody g) P c (pairT i x)) ?_
     (sum_homogeneous (GaussianRationalFubini.rowBody g) P c (pairT i x))
@@ -76,6 +74,13 @@ theorem marked_score_at (detector weight : PTm 2) (f : PTm 3) (i P y x : PTm n) 
       (multiply_congr (.eqRefl _) (GaussianRationalFubini.row_entry g (Syn.shift i) (var 0) (Syn.shift x)))
   simpa only [RationalFiniteSum.term, GaussianRationalFubini.row_body_at, Syn.shift, Δ, c, subst_natCode, subst_mark]
     using rational_eq_of_code (left.eqTrans right.eqSymm)
+
+/-- The candidate's score is the full time fold, charged once by the
+original mark for that positive candidate slot. -/
+theorem marked_score_at (detector weight : PTm 2) (f : PTm 3) (i P y x : PTm n) :
+    Γ ⊢[PRAAx] row (markedEntries detector (weightedEntries f weight)) i P (pairT y x) ≐
+      scale (inst2 (markedBody detector) (succ i) y) (row (weightedEntries f weight) i P x) :=
+  marked_row_at detector (weightedEntries f weight) i P y x
 
 theorem column_first_moment (detector : PTm 2) (f : PTm 3) (t X y x : PTm n) :
     Γ ⊢[PRAAx] column (markedEntries detector f) t X (pairT y x) ≐
