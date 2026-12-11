@@ -2,6 +2,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Characters.ChangedL
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootPhaseArithmetic
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawCharacterPrunedSampling
 import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.RewriteTactics
 
 /-!
 # Literal character samples under change of level
@@ -99,40 +101,42 @@ theorem induced_sample (q Q ordinal p N : PTm n)
   have srcOrd : Γ ⊢[PRAAx] fstT T ≐ h := (congrFst (block_entry q ordinal hi)).eqTrans (fst_pair _ _)
   have tgtOrd : Γ ⊢[PRAAx] fstT U ≐ H :=
     (congrFst (changedIndex_live hq hQ hd hi).andE₂).eqTrans (fst_pair _ _)
-  refine .orE (eq_or_ne (gcd N Q) one) ?_ ?_
+  ipra_rcases eq_or_ne (gcd N Q) one as hgcd | hngcd
+    with [hq, hQ, hd, hi, hs, atTarget, er, gc, srcOrd, tgtOrd]
   · let Δ := (gcd N Q ≐ one) :: Γ
-    have unitQ : Δ ⊢[PRAAx] gcd r Q ≐ one := gc.wk.eqTrans Prf.hyp0
-    have unitSource : Δ ⊢[PRAAx] gcd s q ≐ one :=
-      ChangedLevelUnitProducts.unit_project hq.wk hd.wk Prf.hyp0
-    have digit : Δ ⊢[PRAAx] entry D r ≐ succ (e*v) :=
-      atTarget.wk.eqTrans ((congrMul (eqb_of_eq unitQ)
-        (congrSucc (congrMul (congrMonus (entry_congr (.eqRefl C) er.wk) (.eqRefl one)) (.eqRefl v)))).eqTrans
-          (one_mul _))
-    have rawBit := (source_support_at q ordinal s hi.wk hs.wk).eqTrans (eqb_of_eq unitSource)
+    have unitQ : Δ ⊢[PRAAx] gcd r Q ≐ one := gc.eqTrans hgcd
+    have unitSource : Δ ⊢[PRAAx] gcd s q ≐ one := ChangedLevelUnitProducts.unit_project hq hd hgcd
+    have digit : Δ ⊢[PRAAx] entry D r ≐ succ (e*v) := by
+      ipra_rw [atTarget]
+      dsimp only [ChangedLevelExponentPacket.liftDigit]
+      ipra_rw [eqb_of_eq unitQ, one_mul, entry_congr (.eqRefl C) er]
+    have rawBit := (source_support_at q ordinal s hi hs).eqTrans (eqb_of_eq unitSource)
     have sourceBit : Δ ⊢[PRAAx] nonzeroT d ≐ one :=
-      (congrMonus (.eqRefl one) (Common.congrEqb (sourceDigit_read q ordinal s hi.wk hs.wk) (.eqRefl zero))).eqTrans rawBit
+      (congrMonus (.eqRefl one) (Common.congrEqb (sourceDigit_read q ordinal s hi hs) (.eqRefl zero))).eqTrans rawBit
     have digitNe : Δ ⊢[PRAAx] neg (entry D r ≐ zero) :=
       .impI (succ_ne_zero' _ (digit.wk.eqSymm.eqTrans Prf.hyp0))
     have targetBit : Δ ⊢[PRAAx] nonzeroT (entry D r) ≐ one :=
       (congrMonus (.eqRefl one) (eqb_of_ne digitNe)).eqTrans (monus_zero one)
-    have hscl := totient_scale (Γ := Δ) q Q hq.wk hQ.wk hd.wk
-    have hpos : Δ ⊢[PRAAx] le one h := Common.one_le_of_pos (Order.phi_pos hq.wk)
-    have ord : Δ ⊢[PRAAx] fstT U ≐ v*h := tgtOrd.wk.eqTrans (hscl.andE₂.eqTrans (mul_comm _ _))
-    have expon : Δ ⊢[PRAAx] monus (entry D r) one ≐ v*e :=
-      (congrMonus digit (.eqRefl _)).eqTrans
-        ((succ_monus_succ _ _).eqTrans ((monus_zero _).eqTrans (mul_comm _ _)))
+    have hscl := totient_scale (Γ := Δ) q Q hq hQ hd
+    have hpos : Δ ⊢[PRAAx] le one h := Common.one_le_of_pos (Order.phi_pos hq)
+    have ord : Δ ⊢[PRAAx] fstT U ≐ v*h := tgtOrd.eqTrans (hscl.andE₂.eqTrans (mul_comm _ _))
+    have expon : Δ ⊢[PRAAx] monus (entry D r) one ≐ v*e := by
+      ipra_rw [digit, succ_monus_succ, monus_zero, mul_comm v e]
     have trg : Δ ⊢[PRAAx] rootSample p (fstT U) (monus (entry D r) one) ≐ rootSample p (v*h) (v*e) := by
       ipra_congr (rootSample (var 0) (var 1) (var 2) : PTm 3) with [.eqRefl p, ord, expon]
     have src : Δ ⊢[PRAAx] rootSample p h e ≐ rootSample p (fstT T) e := by
-      ipra_congr (rootSample (var 0) (var 1) (var 2) : PTm 3) with [.eqRefl p, srcOrd.wk.eqSymm, .eqRefl e]
+      ipra_congr (rootSample (var 0) (var 1) (var 2) : PTm 3) with [.eqRefl p, srcOrd.eqSymm, .eqRefl e]
     exact (row_root D (fstT U) p r targetBit).eqTrans
       (trg.eqTrans ((rootSample_scale_order p h e v hpos hscl.andE₁).eqTrans
         (src.eqTrans ((row_root C (fstT T) p s sourceBit).eqSymm.eqTrans
-          (sel_one (eqb_of_eq Prf.hyp0)).eqSymm))))
-  · have unitQ := eqb_of_ne (show ((neg (gcd N Q ≐ one)) :: Γ) ⊢[PRAAx] neg (gcd r Q ≐ one) from
-      .impI (.impE Prf.hyp1 (gc.wk.wk.eqSymm.eqTrans Prf.hyp0)))
-    have dz := atTarget.wk.eqTrans ((congrMul unitQ (.eqRefl _)).eqTrans (zero_mul _))
-    exact (row_zero D (fstT U) p r dz).eqTrans (sel_zero (eqb_of_ne Prf.hyp0)).eqSymm
+          (sel_one (eqb_of_eq hgcd)).eqSymm))))
+  · have unitQ := eqb_of_ne (show (neg (gcd N Q ≐ one) :: Γ) ⊢[PRAAx] neg (gcd r Q ≐ one) from
+      .impI (.impE hngcd.wk (gc.wk.eqSymm.eqTrans Prf.hyp0)))
+    have dz : (neg (gcd N Q ≐ one) :: Γ) ⊢[PRAAx] entry D r ≐ zero := by
+      ipra_rw [atTarget]
+      dsimp only [ChangedLevelExponentPacket.liftDigit]
+      ipra_rw [unitQ, zero_mul]
+    exact (row_zero D (fstT U) p r dz).eqTrans (sel_zero (eqb_of_ne hngcd)).eqSymm
 
 open LeanProofs.IPRA.AnalyticNumberTheory.SievePairSum (subst_gcd')
 open CorrectedCharacterScheduledTail (tableData body_at)
@@ -180,12 +184,9 @@ private theorem filtered_body_at (Q x i : PTm n) : Γ ⊢[PRAAx]
 private theorem product_filter (N Q u v w : PTm n)
     (h : Γ ⊢[PRAAx] u ≐ sel (eqb (gcd N Q) one) v qzero) :
     Γ ⊢[PRAAx] qmul u w ≐ sel (eqb (gcd N Q) one) (qmul v w) qzero := by
-  refine .orE (eq_or_ne (gcd N Q) one) ?_ ?_
-  · have bit := eqb_of_eq (Prf.hyp0 : ((gcd N Q ≐ one) :: Γ) ⊢[PRAAx] gcd N Q ≐ one)
-    exact (qmul_congr (h.wk.eqTrans (sel_one bit)) (.eqRefl _)).eqTrans (sel_one bit).eqSymm
-  · have bit := eqb_of_ne (Prf.hyp0 : (neg (gcd N Q ≐ one) :: Γ) ⊢[PRAAx] neg (gcd N Q ≐ one))
-    exact (qmul_congr (h.wk.eqTrans (sel_zero bit)) (.eqRefl _)).eqTrans
-      ((qmul_zero_left _).eqTrans (sel_zero bit).eqSymm)
+  ipra_rcases eq_or_ne (gcd N Q) one as h1 | h0 with [h]
+  · ipra_rw [h, sel_one (eqb_of_eq h1), sel_one (eqb_of_eq h1)]
+  · ipra_rw [h, sel_zero (eqb_of_ne h0), qmul_zero_left, sel_zero (eqb_of_ne h0)]
 
 private theorem prefix_row (q Q ordinal c K p a b tpos tneg den i : PTm n)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (hQ : Γ ⊢[PRAAx] Q ≐ succ (pred Q))
@@ -198,21 +199,12 @@ private theorem prefix_row (q Q ordinal c K p a b tpos tneg den i : PTm n)
   let G := valueTable (sndT T) q (fstT T) c
   let H := valueTable (sndT U) Q (fstT U) c
   let N := succ i
-  have sourceRow := body_at (Γ := Γ) G q K p a b tpos tneg den i
-  have targetRow := body_at (Γ := Γ) H Q K p a b tpos tneg den i
-  have asked := induced_sample q Q ordinal c N hq hQ hd hi
-  have left := table_sample_at Q j c N hQ
-  have right := table_sample_at q ordinal c N hq
-  have rightSel : Γ ⊢[PRAAx] sel (eqb (gcd N Q) one) (sample q ordinal c N) qzero ≐
-      sel (eqb (gcd N Q) one) (entry G (rem N q)) qzero := by
-    exact sel_zero_congr (.eqRefl _) right.eqSymm
   have filt := product_filter N Q _ _ (weightedPhase K p a b tpos tneg den N)
-    (left.eqTrans (asked.eqTrans rightSel))
-  have align : Γ ⊢[PRAAx] sel (eqb (gcd N Q) one)
-      (qmul (entry G (rem N q)) (weightedPhase K p a b tpos tneg den N)) qzero ≐
-      sel (eqb (gcd N Q) one) (inst2 body i (prefixData q ordinal c K p a b tpos tneg den)) qzero := by
-    exact sel_zero_congr (.eqRefl _) sourceRow.eqSymm
-  exact targetRow.eqTrans (filt.eqTrans (align.eqTrans (filtered_body_at Q _ i).eqSymm))
+    ((table_sample_at Q j c N hQ).eqTrans ((induced_sample q Q ordinal c N hq hQ hd hi).eqTrans
+      (sel_zero_congr (.eqRefl _) (table_sample_at q ordinal c N hq).eqSymm)))
+  exact (body_at H Q K p a b tpos tneg den i).eqTrans (filt.eqTrans
+    ((sel_zero_congr (.eqRefl _) (body_at G q K p a b tpos tneg den i).eqSymm).eqTrans
+      (filtered_body_at Q _ i).eqSymm))
 
 /-- The literal raw short prefix of the induced character is exactly the
 coprime-filtered prefix of the divisor character at all shared clocks. -/

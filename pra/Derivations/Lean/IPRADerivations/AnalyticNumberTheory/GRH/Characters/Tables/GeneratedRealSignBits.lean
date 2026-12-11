@@ -1,5 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.GeneratedRealCharacterDigits
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.CrtBijection
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.RewriteTactics
 
 /-! Compile the signs of generated real character digits using the
 actual modular multiplication program. -/
@@ -56,16 +58,14 @@ theorem signs_negative {x : PTm n} (h0 : Γ ⊢[PRAAx] neg (x ≐ zero)) (h1 : �
   .andI (eqb_of_ne h1) ((congrMonus (bit_one h0) (eqb_of_ne h1)).eqTrans (monus_zero _))
 
 theorem signs_complement (x : PTm n) : Γ ⊢[PRAAx] positive x+negative x ≐ nonzeroT x := by
-  refine .orE (eq_or_ne x zero) ?_ ?_
-  · have p := signs_zero (Γ := (x ≐ zero) :: Γ) Prf.hyp0
-    exact ((congrAdd p.andE₁ p.andE₂).eqTrans (zero_add _)).eqTrans (bit_zero Prf.hyp0).eqSymm
-  · let Δ := neg (x ≐ zero) :: Γ
-    have n0 : Δ ⊢[PRAAx] neg (x ≐ zero) := Prf.hyp0
-    refine .orE (eq_or_ne x one) ?_ ?_
-    · have p := signs_one (Γ := (x ≐ one) :: Δ) Prf.hyp0
-      exact ((congrAdd p.andE₁ p.andE₂).eqTrans (add_zero _)).eqTrans (bit_one n0.wk).eqSymm
-    · have p := signs_negative n0.wk Prf.hyp0
-      exact ((congrAdd p.andE₁ p.andE₂).eqTrans (zero_add _)).eqTrans (bit_one n0.wk).eqSymm
+  ipra_rcases eq_or_ne x zero as hx0 | hn0
+  · have p := signs_zero hx0
+    ipra_rw [p.andE₁, p.andE₂, zero_add, bit_zero hx0]
+  · ipra_rcases eq_or_ne x one as hx1 | hn1 with [hn0]
+    · have p := signs_one hx1
+      ipra_rw [p.andE₁, p.andE₂, add_zero, bit_one hn0]
+    · have p := signs_negative hn0 hn1
+      ipra_rw [p.andE₁, p.andE₂, zero_add, bit_one hn0]
 
 def signedProduct (H x y : PTm n) : Fm PTm n :=
   (positive (digitMulT H x y) ≐ positive x*positive y+negative x*negative y) ⋏
@@ -84,24 +84,23 @@ private theorem signed_zero (H x y : PTm n) (hx : Γ ⊢[PRAAx] x ≐ zero) :
     Γ ⊢[PRAAx] signedProduct H x y := by
   have sx := signs_zero hx
   have sp := signs_zero ((mul_swap H x y).eqTrans (digitMul_zero_right H y x (bit_zero hx)))
-  refine .andI (sp.andE₁.eqTrans ?_) (sp.andE₂.eqTrans ?_)
-  · exact ((congrAdd (congrMul sx.andE₁ (.eqRefl _)) (congrMul sx.andE₂ (.eqRefl _))).eqTrans (by ipra_ring)).eqSymm
-  · exact ((congrAdd (congrMul sx.andE₁ (.eqRefl _)) (congrMul sx.andE₂ (.eqRefl _))).eqTrans (by ipra_ring)).eqSymm
+  refine .andI ?_ ?_
+  · ipra_rw! [sp.andE₁, sx.andE₁, sx.andE₂, zero_mul, zero_mul, add_zero]
+  · ipra_rw! [sp.andE₂, sx.andE₁, sx.andE₂, zero_mul, zero_mul, add_zero]
 
 private theorem signed_one (H x y : PTm n) (hH : Γ ⊢[PRAAx] H ≐ succ (pred H))
     (hx : Γ ⊢[PRAAx] x ≐ one) (hy : Γ ⊢[PRAAx] neg (y ≐ zero))
     (hyr : Γ ⊢[PRAAx] lt (monus y one) H) :
     Γ ⊢[PRAAx] signedProduct H x y := by
   have nx : Γ ⊢[PRAAx] neg (x ≐ zero) := .impI (succ_ne_zero' _ (hx.wk.eqSymm.eqTrans Prf.hyp0))
-  have ex := (congrMonus hx (.eqRefl one)).eqTrans (monus_self one)
-  have er := (congrAdd ex (.eqRefl _)).eqTrans (zero_add (monus y one))
-  have r := (congrAp2 remF er (.eqRefl _)).eqTrans (rem_small hH hyr)
+  have r : Γ ⊢[PRAAx] rem (monus x one+monus y one) H ≐ monus y one := by
+    ipra_rw [hx, monus_self, zero_add, rem_small hH hyr]
   have xy := (digitMul_units H x y (bit_one nx) (bit_one hy)).eqTrans
     ((congrSucc r).eqTrans ((succ_eq_add_one _).eqTrans (eq_monus_one_add_one hy).eqSymm))
   have tags := signs_one hx
-  refine .andI ((positive_congr xy).eqTrans ?_) ((negative_congr xy).eqTrans ?_)
-  · exact ((congrAdd (congrMul tags.andE₁ (.eqRefl _)) (congrMul tags.andE₂ (.eqRefl _))).eqTrans (by ipra_ring)).eqSymm
-  · exact ((congrAdd (congrMul tags.andE₁ (.eqRefl _)) (congrMul tags.andE₂ (.eqRefl _))).eqTrans (by ipra_ring)).eqSymm
+  refine .andI ?_ ?_
+  · ipra_rw! [positive_congr xy, tags.andE₁, tags.andE₂, one_mul, zero_mul, add_zero]
+  · ipra_rw! [negative_congr xy, tags.andE₁, tags.andE₂, one_mul, zero_mul, add_zero]
 
 private theorem signed_half (H x y : PTm n) (hH : Γ ⊢[PRAAx] H ≐ succ (pred H))
     (hx0 : Γ ⊢[PRAAx] neg (x ≐ zero)) (hx1 : Γ ⊢[PRAAx] neg (x ≐ one))
@@ -114,28 +113,28 @@ private theorem signed_half (H x y : PTm n) (hH : Γ ⊢[PRAAx] H ≐ succ (pred
   have eq : Γ ⊢[PRAAx] a ≐ b := Common.two_mul_cancel
     ((by ipra_ring : Γ ⊢[PRAAx] two*a ≐ a+a).eqTrans
       (hx.eqTrans (hy.eqSymm.eqTrans (by ipra_ring))))
-  have sum : Γ ⊢[PRAAx] a+b ≐ H := (congrAdd (.eqRefl a) eq.eqSymm).eqTrans hx
-  have rem0 : Γ ⊢[PRAAx] rem (a+b) H ≐ zero :=
-    (div_mod_unique_at hH (sum.eqTrans (by ipra_ring : Γ ⊢[PRAAx] H ≐ H*one+zero))
-      (Order.zero_lt_of_eq_succ hH)).andE₂
-  have out : Γ ⊢[PRAAx] digitMulT H x y ≐ one :=
-    (digitMul_units H x y (bit_one hx0) (bit_one hy0)).eqTrans (congrSucc rem0)
+  have sumH : Γ ⊢[PRAAx] a+b ≐ H*one+zero := by
+    ipra_rw [← eq, hx]
+    ipra_ring
+  have rem0 := (div_mod_unique_at hH sumH (Order.zero_lt_of_eq_succ hH)).andE₂
+  have out : Γ ⊢[PRAAx] digitMulT H x y ≐ one := by
+    ipra_rw [digitMul_units H x y (bit_one hx0) (bit_one hy0), rem0]
   have tagsX := signs_negative hx0 hx1
   have tagsY := signs_negative hy0 hy1
   have tagsOut := signs_one out
-  refine .andI (tagsOut.andE₁.eqTrans ?_) (tagsOut.andE₂.eqTrans ?_)
-  · exact ((congrAdd (congrMul tagsX.andE₁ tagsY.andE₁) (congrMul tagsX.andE₂ tagsY.andE₂)).eqTrans
-      (by ipra_ring)).eqSymm
-  · exact ((congrAdd (congrMul tagsX.andE₁ tagsY.andE₂) (congrMul tagsX.andE₂ tagsY.andE₁)).eqTrans
-      (by ipra_ring)).eqSymm
+  refine .andI ?_ ?_
+  · ipra_rw! [tagsOut.andE₁, tagsX.andE₁, tagsX.andE₂, tagsY.andE₁, tagsY.andE₂,
+      zero_mul, one_mul, zero_add]
+  · ipra_rw! [tagsOut.andE₂, tagsX.andE₁, tagsX.andE₂, tagsY.andE₁, tagsY.andE₂,
+      zero_mul, mul_zero, add_zero]
 
 private theorem nonidentity_half (H x : PTm n)
     (h0 : Γ ⊢[PRAAx] neg (x ≐ zero)) (h1 : Γ ⊢[PRAAx] neg (x ≐ one))
     (h : Γ ⊢[PRAAx] monus x one ≐ zero ⋎ monus x one+monus x one ≐ H) :
     Γ ⊢[PRAAx] monus x one+monus x one ≐ H := by
-  refine .orE h ?_ Prf.hyp0
-  exact .botE _ (.impE h1.wk ((eq_monus_one_add_one h0.wk).eqTrans
-    ((congrAdd Prf.hyp0 (.eqRefl one)).eqTrans (zero_add one))))
+  ipra_rcases h as hz | hh with [h0, h1]
+  · exact .botE _ (h1.impE ((eq_monus_one_add_one h0).eqTrans (by ipra_rw [hz, zero_add])))
+  · exact hh
 
 /-- Signed multiplication is valid for every pair of digits whose
 unit exponents have order at most two. -/
@@ -144,21 +143,15 @@ theorem signed_mul (H x y : PTm n) (hH : Γ ⊢[PRAAx] H ≐ succ (pred H))
     (hx : Γ ⊢[PRAAx] monus x one ≐ zero ⋎ monus x one+monus x one ≐ H)
     (hy : Γ ⊢[PRAAx] monus y one ≐ zero ⋎ monus y one+monus y one ≐ H) :
     Γ ⊢[PRAAx] signedProduct H x y := by
-  refine .orE (eq_or_ne x zero) (signed_zero H x y Prf.hyp0) ?_
-  let Δ₁ := neg (x ≐ zero) :: Γ
-  have x0 : Δ₁ ⊢[PRAAx] neg (x ≐ zero) := Prf.hyp0
-  refine .orE (eq_or_ne (Γ := Δ₁) y zero) (signed_swap H y x (signed_zero H y x Prf.hyp0)) ?_
-  let Δ₂ := neg (y ≐ zero) :: Δ₁
-  have y0 : Δ₂ ⊢[PRAAx] neg (y ≐ zero) := Prf.hyp0
-  refine .orE (eq_or_ne (Γ := Δ₂) x one) (signed_one H x y hH.wk.wk.wk Prf.hyp0 y0.wk by'.wk.wk.wk) ?_
-  let Δ₃ := neg (x ≐ one) :: Δ₂
-  have x1 : Δ₃ ⊢[PRAAx] neg (x ≐ one) := Prf.hyp0
-  refine .orE (eq_or_ne (Γ := Δ₃) y one)
-    (signed_swap H y x (signed_one H y x hH.wk.wk.wk.wk Prf.hyp0 x0.wk.wk.wk bx.wk.wk.wk.wk)) ?_
-  let Δ₄ := neg (y ≐ one) :: Δ₃
-  have y1 : Δ₄ ⊢[PRAAx] neg (y ≐ one) := Prf.hyp0
-  exact signed_half H x y hH.wk.wk.wk.wk x0.wk.wk.wk x1.wk y0.wk.wk y1
-    (nonidentity_half H x x0.wk.wk.wk x1.wk hx.wk.wk.wk.wk)
-    (nonidentity_half H y y0.wk.wk y1 hy.wk.wk.wk.wk)
+  ipra_rcases eq_or_ne x zero as hx0 | nx0 with [hH, bx, by', hx, hy]
+  · exact signed_zero H x y hx0
+  · ipra_rcases eq_or_ne y zero as hy0 | ny0 with [hH, bx, by', hx, hy, nx0]
+    · exact signed_swap H y x (signed_zero H y x hy0)
+    · ipra_rcases eq_or_ne x one as hx1 | nx1 with [hH, bx, by', hx, hy, nx0, ny0]
+      · exact signed_one H x y hH hx1 ny0 by'
+      · ipra_rcases eq_or_ne y one as hy1 | ny1 with [hH, bx, by', hx, hy, nx0, ny0, nx1]
+        · exact signed_swap H y x (signed_one H y x hH hy1 nx0 bx)
+        · exact signed_half H x y hH nx0 nx1 ny0 ny1
+            (nonidentity_half H x nx0 nx1 hx) (nonidentity_half H y ny0 ny1 hy)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.GeneratedRealSignBits

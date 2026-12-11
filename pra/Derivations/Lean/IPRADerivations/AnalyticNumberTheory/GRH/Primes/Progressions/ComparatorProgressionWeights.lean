@@ -1,5 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.ComparatorDyadicWeights
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.HarmonicProgression
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.RewriteTactics
 
 /-!
 # Divisor progression sums of the actual comparator weights
@@ -47,41 +50,31 @@ theorem progression_body_at (i D R r : PTm n) :
     Γ ⊢[PRAAx] inst2 progressionBody i (pairT D (pairT R r)) ≐
       blog (pw (fstT (entry R i)) D) * eqb (rem (monus (sndT (entry R i)) one) r) zero := by
   have h := snd_pair (Γ := Γ) D (pairT R r)
-  have T := (congrFst h).eqTrans (fst_pair R r)
-  have rEq := (congrSnd h).eqTrans (snd_pair R r)
-  have DEq := fst_pair (Γ := Γ) D (pairT R r)
   simp only [progressionBody, inst2, blog, pw, rem, subst_ap1, subst_ap2, subst_eqb, subst_entry,
     subst_fstT, subst_sndT, PTm.subst_mul, PTm.subst_monus, ConciseIPRA.PTm.subst_zero,
     ConciseIPRA.PTm.subst_succ, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  have rowEq : Γ ⊢[PRAAx] entry (fstT (sndT (pairT D (pairT R r)))) i ≐ entry R i := by
-    ipra_congr (entry (var 0) (var 1) : PTm 2) with [T, .eqRefl i]
-  have hlog := congrAp1 Riemann.PacketLanguage.logCode (congrAp2 powF DEq (congrFst rowEq))
-  have hbit : Γ ⊢[PRAAx] eqb (rem (monus (sndT (entry (fstT (sndT (pairT D (pairT R r)))) i)) one)
-      (sndT (sndT (pairT D (pairT R r))))) zero ≐ eqb (rem (monus (sndT (entry R i)) one) r) zero := by
-    ipra_congr (eqb (rem (monus (var 0) one) (var 1)) zero : PTm 2) with [congrSnd rowEq, rEq]
-  exact congrMul hlog hbit
+  ipra_congr (blog (pw (fstT (entry (var 1) (var 3))) (var 0)) *
+      eqb (rem (monus (sndT (entry (var 1) (var 3))) one) (var 2)) zero : PTm 4)
+    with [fst_pair D (pairT R r), h.fstE, h.sndE, .eqRefl i]
+    using [blog, pw, rem, subst_ap1, subst_ap2, subst_eqb, subst_entry, subst_fstT, subst_sndT,
+      PTm.subst_mul, PTm.subst_monus, ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ]
 
 private theorem matrix_cell_at (i r D R m : PTm n) :
     Γ ⊢[PRAAx] inst3 matrixBody i r (pairT D (pairT R m)) ≐
       (blog (pw (fstT (entry R i)) D) * eqb (rem (monus (sndT (entry R i)) one) r) zero) *
         divisorWeight m r := by
   have h := snd_pair (Γ := Γ) D (pairT R m)
-  have T := (congrFst h).eqTrans (fst_pair R m)
-  have M := (congrSnd h).eqTrans (snd_pair R m)
-  have DEq := fst_pair (Γ := Γ) D (pairT R m)
   simp only [matrixBody, inst3, blog, pw, rem, subst_ap1, subst_ap2, subst_eqb,
     subst_divisorWeight, subst_entry, subst_fstT, subst_sndT, PTm.subst_mul, PTm.subst_monus,
     ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ, Syn.subst_var,
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-  have rowEq : Γ ⊢[PRAAx] entry (fstT (sndT (pairT D (pairT R m)))) i ≐ entry R i := by
-    ipra_congr (entry (var 0) (var 1) : PTm 2) with [T, .eqRefl i]
-  have hlog := congrAp1 Riemann.PacketLanguage.logCode (congrAp2 powF DEq (congrFst rowEq))
-  have hbit : Γ ⊢[PRAAx] eqb (rem (monus (sndT (entry (fstT (sndT (pairT D (pairT R m)))) i)) one) r) zero ≐
-      eqb (rem (monus (sndT (entry R i)) one) r) zero := by
-    ipra_congr (eqb (rem (monus (var 0) one) (var 1)) zero : PTm 2) with [congrSnd rowEq, .eqRefl r]
-  have hw : Γ ⊢[PRAAx] divisorWeight (sndT (sndT (pairT D (pairT R m)))) r ≐ divisorWeight m r := by
-    ipra_congr (divisorWeight (var 0) (var 1) : PTm 2) with [M, .eqRefl r] using [subst_divisorWeight]
-  exact congrMul (congrMul hlog hbit) hw
+  ipra_congr ((blog (pw (fstT (entry (var 1) (var 3))) (var 0)) *
+      eqb (rem (monus (sndT (entry (var 1) (var 3))) one) (var 4)) zero) *
+      divisorWeight (var 2) (var 4) : PTm 5)
+    with [fst_pair D (pairT R m), h.fstE, h.sndE, .eqRefl i, .eqRefl r]
+    using [blog, pw, rem, subst_ap1, subst_ap2, subst_eqb, subst_divisorWeight, subst_entry,
+      subst_fstT, subst_sndT, PTm.subst_mul, PTm.subst_monus, ConciseIPRA.PTm.subst_zero,
+      ConciseIPRA.PTm.subst_succ]
 
 private theorem matrix_row (i D R m : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
     Γ ⊢[PRAAx] inst2 (oB matrixBody) i (pairT (succ m) (pairT D (pairT R m))) ≐
@@ -130,19 +123,14 @@ private def divisorBody : PTm 2 :=
 private theorem divisor_body_at (N D R m r : PTm n) :
     Γ ⊢[PRAAx] inst2 divisorBody r (pairT N (pairT D (pairT R m))) ≐
       divisorWeight m r * ap2 (sumF progressionBody) N (pairT D (pairT R r)) := by
-  let x := pairT N (pairT D (pairT R m))
   have h := snd_pair (Γ := Γ) N (pairT D (pairT R m))
-  have h' := (congrSnd h).eqTrans (snd_pair D (pairT R m))
-  have mEq := (congrSnd h').eqTrans (snd_pair R m)
-  have REq := (congrFst h').eqTrans (fst_pair R m)
-  have DEq := (congrFst h).eqTrans (fst_pair D (pairT R m))
-  have NEq := fst_pair (Γ := Γ) N (pairT D (pairT R m))
+  have h' := h.sndE
   simp only [divisorBody, inst2, subst_divisorWeight, subst_ap2, subst_pairT, subst_fstT,
     subst_sndT, PTm.subst_mul, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  have c := congrAp2 (sumF progressionBody) NEq (congrPairT DEq (congrPairT REq (.eqRefl r)))
-  have d : Γ ⊢[PRAAx] divisorWeight (sndT (sndT (sndT x))) r ≐ divisorWeight m r := by
-    ipra_congr (divisorWeight (var 0) (var 1) : PTm 2) with [mEq,.eqRefl r] using [subst_divisorWeight]
-  exact congrMul d c
+  ipra_congr (divisorWeight (var 3) (var 4) *
+      ap2 (sumF progressionBody) (var 0) (pairT (var 1) (pairT (var 2) (var 4))) : PTm 5)
+    with [fst_pair N (pairT D (pairT R m)), h.fstE, h'.fstE, h'.sndE, .eqRefl r]
+    using [subst_divisorWeight, subst_ap2, subst_pairT]
 
 private theorem matrix_column (N D R m r : PTm n) :
     Γ ⊢[PRAAx] inst2 (pB matrixBody) r (pairT N (pairT D (pairT R m))) ≐
@@ -178,11 +166,9 @@ theorem comparator_floor_eq_divisor_progressions (D m y : PTm n) (hm : Γ ⊢[PR
   unfold divisorProgressionWeight comparatorWeight
   refine (sum_congr_bounded lowerWeightBody (oB matrixBody) x (pairT (succ m) x) N ?_).eqTrans
     ((fubini matrixBody N (succ m) x).eqTrans (sum_congr_bounded _ _ _ _ _ ?_))
-  · refine .allI (.impI ?_)
-    simp only [x, shift_pairT, shift_succ'']
-    exact (matrix_row _ _ _ _ (Order.shift_one_le hm).wk).eqSymm
-  · refine .allI (.impI ?_)
-    simp only [x, N, R, shift_pairT]
+  · ipra_enter [hi] with [hm] using [x, shift_pairT, shift_succ'']
+    exact (matrix_row _ _ _ _ hm).eqSymm
+  · ipra_enter [hi] using [x, N, R, shift_pairT]
     exact matrix_column _ _ _ _ _
 
 /-- Each term in the divisor sum is the actual progression sum times its
@@ -194,10 +180,11 @@ theorem divisor_progression_term (D m y r : PTm n) :
 private theorem scale_divisor_weight {r m a b : PTm n}
     (h : Γ ⊢[PRAAx] dvd r m ⟶ le a b) :
     Γ ⊢[PRAAx] le (divisorWeight m r*a) (divisorWeight m r*b) := by
-  refine .orE (eq_or_ne (rem m r) zero) (mul_le_mul_left _ (.impE h.wk Prf.hyp0)) ?_
-  let Δ := neg (rem m r ≐ zero) :: Γ
-  have z : Δ ⊢[PRAAx] divisorWeight m r ≐ zero := mul_eq_zero_of_left (eqb_of_ne Prf.hyp0)
-  exact le_congr (mul_eq_zero_of_left z).eqSymm (mul_eq_zero_of_left z).eqSymm (le_refl zero)
+  ipra_rcases eq_or_ne (rem m r) zero as hz | hne with [h]
+  · exact mul_le_mul_left _ (.impE h hz)
+  · dsimp only [divisorWeight]
+    ipra_rw [eqb_of_ne hne, zero_mul]
+    exact le_congr (zero_mul a).eqSymm (zero_mul b).eqSymm (le_refl zero)
 
 private theorem divisor_weight_comparison (D m x y a b C : PTm n)
     (hm : Γ ⊢[PRAAx] le one m)
@@ -244,9 +231,7 @@ theorem comparator_floor_gap_of_divisors (D m y C : PTm n) (hm : Γ ⊢[PRAAx] l
     let b := comparatorWeight false D m (num 2*y)
     Γ ⊢[PRAAx] le b (a+a+C*m) ⋏ le (a+a) (b+C*m) := by
   let X := num 2*y
-  let a := comparatorWeight false D m y
-  have hx : Syn.shift X = num 2*Syn.shift y := by
-    simp only [X,Syn.shift,PTm.subst_mul,PTm.subst_num]
+  have hx : Syn.shift X = num 2*Syn.shift y := by simp only [X,Syn.shift,PTm.subst_mul,PTm.subst_num]
   have h1 : Syn.shift (one : PTm n) = one := by simp [Syn.shift]
   have h2 : Syn.shift (num 2 : PTm n) = num 2 := by simp [Syn.shift]
   have lo := comparator_floor_eq_divisor_progressions (Γ := Γ) D m y hm
@@ -258,10 +243,13 @@ theorem comparator_floor_gap_of_divisors (D m y C : PTm n) (hm : Γ ⊢[PRAAx] l
     rw [hx,h1,h2]
     exact le_congr (.eqRefl _) (congrAdd (one_mul _).eqSymm (.eqRefl _))
       ((Prf.impE h.allOpen.wk Prf.hyp0).andE₂))))
-  have twice : Γ ⊢[PRAAx] num 2*a ≐ a+a := by ipra_ring
-  have low := (congrMul (.eqRefl (num 2)) lo.eqSymm).eqTrans twice
-  have high := (one_mul _).eqTrans hi.eqSymm
-  exact .andI (le_congr high (congrAdd low (.eqRefl _)) fw) (le_congr low (congrAdd high (.eqRefl _)) bw)
+  have high := (one_mul (Γ := Γ) (divisorProgressionWeight D m X)).eqTrans hi.eqSymm
+  have two_eq : Γ ⊢[PRAAx] num 2 * divisorProgressionWeight D m y ≐
+      comparatorWeight false D m y + comparatorWeight false D m y := by
+    ipra_rw [← lo]
+    ipra_ring
+  exact .andI (le_congr high (congrAdd two_eq (.eqRefl _)) fw)
+    (le_congr two_eq (congrAdd high (.eqRefl _)) bw)
 
 /-- The scaled allowance for a single divisor, after reserving the
 two unscaled units for the floor comparison. -/
@@ -291,14 +279,11 @@ theorem grh_of_comparator_progression_gaps
   have sums := comparator_floor_gap_of_divisors D m y C hm (.impE h.wk Prf.hyp0)
   let b := succ (blog (num 2*y))
   let R := num 45501*m*succ (isqrt y)*(b*b)
-  have r0 : Δ ⊢[PRAAx] monus (LiteralRatioBudget.comparatorPrice (var 1) (var 0)) (num 2) ≐ R :=
-    (congrMonus (add_comm R (num 2)) (.eqRefl _)).eqTrans (add_monus' R (num 2))
-  have bound : Δ ⊢[PRAAx] C*m ≐ R*D := by
-    dsimp only [C,R,D,m,b,y,progressionFloorAllowance]
-    ipra_ring
-  have cap : Δ ⊢[PRAAx] le (C*m) B :=
-    le_congr bound.eqSymm (congrMul r0.eqSymm (.eqRefl _)) (le_refl _)
-
+  have cap : Δ ⊢[PRAAx] le (C*m) B := by
+    dsimp only [B]
+    ipra_rw [add_comm R (num 2), add_monus' R (num 2)]
+    dsimp only [C, R, D, m, b, y, progressionFloorAllowance]
+    exact le_congr (by ipra_ring) (.eqRefl _) (le_refl _)
   exact .andI (le_trans sums.andE₁ (add_le_add_left _ cap))
     (le_trans sums.andE₂ (add_le_add_left _ cap))
 

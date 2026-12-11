@@ -1,4 +1,9 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderQuotientJetBound
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Core.RewriteTactics
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
 
 /-! Compile the normalized rational quotient's Taylor table by retaining
 its previous coefficients and calculating the next triangular row. -/
@@ -76,22 +81,22 @@ ipra_subst lengthLaw [subst_length,subst_table]
 
 /-- The compiled table contains exactly the requested number of rows. -/
 theorem table_length (P Q dP dQ V j : PTm n) : Γ ⊢[PRAAx] lengthLaw P Q dP dQ V j := by
-  have all : Γ ⊢[PRAAx] .all (lengthLaw (Syn.shift P) (Syn.shift Q) (Syn.shift dP) (Syn.shift dQ) (Syn.shift V) (var 0)) := by
-    ipra_qfind (trivial) [subst_lengthLaw]
-    · exact (congrFst (table_zero P Q dP dQ V)).eqTrans empty_length
-    · let p := Syn.shift P
-      let q := Syn.shift Q
-      let a := Syn.shift dP
-      let b := Syn.shift dQ
-      let v := Syn.shift V
-      let i : PTm (n+1) := var 0
-      let Δ := lengthLaw p q a b v i :: Γ.map Fm.shift
-      let C := table p q a b v i
-      let u := next p q a b v C i
-      have old : Δ ⊢[PRAAx] length C ≐ i := Prf.hyp0
-      exact (congrFst (table_succ p q a b v i)).eqTrans ((append_length (single u) C).eqTrans
-        ((congrAdd (single_length u) old).eqTrans (by ipra_ring)))
-  ipra_simpa_inst [subst_lengthLaw] using all.allE j
+  ipra_qfind_at j with (lengthLaw (Syn.shift P) (Syn.shift Q) (Syn.shift dP)
+    (Syn.shift dQ) (Syn.shift V) (var 0)) (trivial) [subst_lengthLaw]
+  · unfold lengthLaw
+    exact (congrFst (table_zero P Q dP dQ V)).eqTrans empty_length
+  · ipra_step [old] using [subst_lengthLaw]
+    let p := Syn.shift P
+    let q := Syn.shift Q
+    let a := Syn.shift dP
+    let b := Syn.shift dQ
+    let v := Syn.shift V
+    let i : PTm (n+1) := var 0
+    let C := table p q a b v i
+    let u := next p q a b v C i
+    unfold lengthLaw
+    exact (congrFst (table_succ p q a b v i)).eqTrans ((append_length (single u) C).eqTrans
+      ((congrAdd (single_length u) old).eqTrans (by ipra_ring)))
 
 private theorem earlier_coefficient (C u j i : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ j)
     (hi : Γ ⊢[PRAAx] lt i j) :
@@ -100,11 +105,10 @@ private theorem earlier_coefficient (C u j i : PTm n) (hC : Γ ⊢[PRAAx] length
   let z := monus r i
   have hJ : Γ ⊢[PRAAx] j ≐ succ r := pos_of_lt (le_trans (Common.one_le_succ i) hi)
   have hr : Γ ⊢[PRAAx] le i r := Order.le_of_lt_succ (lt_congr (.eqRefl _) hJ hi)
-  have id : Γ ⊢[PRAAx] monus j i ≐ length (single u)+z :=
-    (congrMonus hJ (.eqRefl _)).eqTrans ((Common.monus_succ_of_le hr).eqTrans
-      ((by ipra_ring : Γ ⊢[PRAAx] succ z ≐ one+z).eqTrans (congrAdd (single_length u).eqSymm (.eqRefl _))))
-  have hz : Γ ⊢[PRAAx] lt z (length C) :=
-    lt_congr (.eqRefl _) (hJ.eqSymm.eqTrans hC.eqSymm) (Common.lt_succ_of_le (Common.monus_le_self _ _))
+  have id : Γ ⊢[PRAAx] monus j i ≐ length (single u)+z := by
+    ipra_rw [hJ, Common.monus_succ_of_le hr, single_length u]
+    ipra_ring
+  have hz : Γ ⊢[PRAAx] lt z (length C) := by ipra_le! with [hJ, hC, Common.monus_le_self r i]
   exact (exponent_inside _ _ _ (le_of_lt hi)).eqTrans
     ((entry_congr (.eqRefl _) id).eqTrans ((append_right hz).eqTrans (exponent_inside _ _ _ hr).eqSymm))
 
@@ -131,18 +135,10 @@ private theorem shift_table (P Q dP dQ V j : PTm n) :
 private theorem prior_unchanged (Q C dQ u j i : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ j)
     (hi : Γ ⊢[PRAAx] le i j) :
     Γ ⊢[PRAAx] priorSum Q dQ (append (single u) C) j i ≐ priorSum Q dQ C (pred j) i := by
-  refine GaussianRationalFiniteSum.sum_congr_bounded priorBody priorBody i
-    (data Q (append (single u) C) dQ j i) (data Q C dQ (pred j) i) ?_
-  ipra_enter [hin] with [hl := hC] using [Fm.subst_eq, subst_length]
-  let sh (t : PTm n) := Syn.shift t
-  let k : PTm (n+1) := var 0
-  let Δ := lt k (sh i) :: Γ.map Fm.shift
-  have before : Δ ⊢[PRAAx] lt k (sh j) := lt_of_lt_of_le Prf.hyp0 (Order.shift_le hi).wk
-  have core := earlier_coefficient (sh C) (sh u) (sh j) k hl before
-  have l := prior_at (Γ := Δ) (sh Q) (sh dQ) (append (single (sh u)) (sh C)) (sh j) (sh i) k
-  have r := prior_at (Γ := Δ) (sh Q) (sh dQ) (sh C) (pred (sh j)) (sh i) k
-  simpa only [Δ,sh,k,Syn.shift,subst_data,subst_append,subst_single,subst_predTerm] using
-    (l.eqTrans ((qmul_congr core (.eqRefl _)).eqTrans r.eqSymm))
+  unfold priorSum
+  ipra_qsum_congr [hk] with [hC, hi] using [subst_data, subst_append, subst_single, subst_predTerm]
+  have core := earlier_coefficient (Syn.shift C) (Syn.shift u) (Syn.shift j) (var 0) hC (lt_of_lt_of_le hk hi)
+  exact (prior_at _ _ _ _ _ _).eqTrans ((qmul_congr core (.eqRefl _)).eqTrans (prior_at _ _ _ _ _ _).eqSymm)
 
 private def rowEquation (P Q C dP dQ dH V i : PTm n) : Fm PTm n :=
   exponentCoefficient C dH i ≐ qmul V (qsub (exponentCoefficient P dP i) (priorSum Q dQ C dH i))
@@ -181,19 +177,16 @@ private theorem prepend_preserves (P Q C dP dQ V j i : PTm n) (hC : Γ ⊢[PRAAx
     Γ ⊢[PRAAx] rowEquation P Q (append (single u) C) dP dQ j V i := by
   intro u
   have prior := prior_unchanged Q C dQ u j i hC hi
-  refine .orE (lt_or_eq_of_le hi) ?_ ?_
-  · have restore := (Prf.impE old.wk Prf.hyp0 : (lt i j :: Γ) ⊢[PRAAx] rowEquation P Q C dP dQ (pred j) V i)
-    exact (earlier_coefficient C u j i hC.wk Prf.hyp0).eqTrans
-      (restore.eqTrans (qmul_congr (.eqRefl _) (qsub_congr (.eqRefl _) prior.wk.eqSymm)))
-  · let Δ := (i ≐ j) :: Γ
-    have e : Δ ⊢[PRAAx] i ≐ j := Prf.hyp0
-    have ec := exponent_congr (.eqRefl (append (single u) C)) (.eqRefl j) e
+  ipra_rcases lt_or_eq_of_le hi as hlt | e with [hC, old, prior]
+  · exact (earlier_coefficient C u j i hC hlt).eqTrans
+      ((Prf.impE old hlt).eqTrans (qmul_congr (.eqRefl _) (qsub_congr (.eqRefl _) prior.eqSymm)))
+  · have ec := exponent_congr (.eqRefl (append (single u) C)) (.eqRefl j) e
     have ep := exponent_congr (.eqRefl P) (.eqRefl dP) e
-    have ei : Δ ⊢[PRAAx] priorSum Q dQ C (pred j) i ≐ priorSum Q dQ C (pred j) j := by
+    have ei : ((i ≐ j) :: Γ) ⊢[PRAAx] priorSum Q dQ C (pred j) i ≐ priorSum Q dQ C (pred j) j := by
       ipra_congr (priorSum (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5) with
-        [.eqRefl Q,.eqRefl dQ,.eqRefl C,.eqRefl (pred j),e] using [subst_priorSum]
+        [.eqRefl Q, .eqRefl dQ, .eqRefl C, .eqRefl (pred j), e] using [subst_priorSum]
     exact ec.eqTrans ((newest_coefficient C u j).eqTrans
-      (qmul_congr (.eqRefl _) (qsub_congr ep.eqSymm (ei.eqSymm.eqTrans prior.wk.eqSymm))))
+      (qmul_congr (.eqRefl _) (qsub_congr ep.eqSymm (ei.eqSymm.eqTrans prior.eqSymm))))
 
 private theorem recursion_step_at (P Q dP dQ V j i : PTm n)
     (hi : Γ ⊢[PRAAx] le i j) (old : Γ ⊢[PRAAx] tableRecursion P Q dP dQ V j) :
@@ -260,47 +253,44 @@ theorem computed_product_jet (P Q dP dQ K D : PTm n)
     Γ ⊢[PRAAx] productJet P Q C dP dQ (pred (succ K)) K := by
   intro V C
   have read := computed_recursion (Γ := Γ) P Q dP dQ V K
-  refine .allI (.impI ?_)
-  let sh (x : PTm n) := Syn.shift x
+  unfold productJet
+  ipra_enter [hi] with [hLen, hCan, hQ, hD, h₀]
+    using [subst_exponentCoefficient, subst_length, subst_canonicalCoefficients,
+      subst_lower, one, PTm.subst_pred, PTm.subst_succ, PTm.subst_zero]
   let i : PTm (n+1) := var 0
-  let Δ := lt i (succ (sh K)) :: Γ.map Fm.shift
-  let d := sh (pred (succ K))
-  let p := exponentCoefficient (sh P) (sh dP) i
-  let q := exponentCoefficient (sh Q) (sh dQ) zero
-  let c := exponentCoefficient (sh C) d i
-  let A := priorSum (sh Q) (sh dQ) (sh C) d i
+  let d := pred (succ (Syn.shift K))
+  let p := exponentCoefficient (Syn.shift P) (Syn.shift dP) i
+  let q := exponentCoefficient (Syn.shift Q) (Syn.shift dQ) zero
+  let c := exponentCoefficient (Syn.shift C) d i
+  let A := priorSum (Syn.shift Q) (Syn.shift dQ) (Syn.shift C) d i
   let W := reciprocal q
-  have gate : Δ ⊢[PRAAx] le i (sh K) := (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
-  have id : Δ ⊢[PRAAx] d ≐ sh K := by
-    simpa only [Δ,d,sh,Fm.shift,Syn.shift,Fm.subst_eq] using (pred_succ K : Γ ⊢[PRAAx] pred (succ K) ≐ K).shift.wk
+  let Δ := lt i (succ (Syn.shift K)) :: Γ.map Fm.shift
+  have gate : Δ ⊢[PRAAx] le i (Syn.shift K) := (succ_monus_succ _ _).eqSymm.eqTrans hi
+  have id : Δ ⊢[PRAAx] d ≐ Syn.shift K := pred_succ _
   have hc : Δ ⊢[PRAAx] le i d := le_congr (.eqRefl _) id.eqSymm gate
-  have hq : Δ ⊢[PRAAx] le i (sh dQ) := le_trans gate (Order.shift_le hQ).wk
-  have margin : Δ ⊢[PRAAx] lower q one (sh D) := by
-    simpa only [Δ,q,sh,Fm.shift,Syn.shift,subst_lower,subst_exponentCoefficient,one,PTm.subst_succ,PTm.subst_zero]
-      using h₀.shift.wk
+  have hq : Δ ⊢[PRAAx] le i (Syn.shift dQ) := le_trans gate hQ
   have inv : Δ ⊢[PRAAx] qmul q W ≐ qone :=
-    reciprocal_identity_of_lower q one (sh D) (le_refl one) (Order.shift_one_le hD).wk margin
+    reciprocal_identity_of_lower q one (Syn.shift D) (le_refl one) hD h₀
   have row : Δ ⊢[PRAAx] c ≐ qmul W (qsub p A) := by
-    have current := Prf.impE read.allOpen.wk (Prf.hyp0 : Δ ⊢[PRAAx] lt i (succ (sh K)))
-    simpa only [Δ,c,W,q,p,A,d,i,sh,V,Syn.shift,subst_reciprocal,subst_exponentCoefficient,PTm.subst_zero] using current
+    have cur := Prf.impE read.allOpen.wk hi
+    simpa only [Δ, c, W, q, p, A, d, i, V, Syn.shift, subst_reciprocal, subst_exponentCoefficient,
+      PTm.subst_pred, PTm.subst_succ, PTm.subst_zero] using cur
   have recover : Δ ⊢[PRAAx] qmul c q ≐ qsub p A :=
     (qmul_congr row (.eqRefl _)).eqTrans ((swap_last W (qsub p A) q).eqTrans
       ((qmul_congr ((qmul_commutative W q).eqTrans inv) (.eqRefl _)).eqTrans
         (GaussianPolynomialDeterminantTerms.one_mul_canonical _ (qsub_canonical _ _))))
-  have hLength : Δ ⊢[PRAAx] length (sh P) ≐ succ (sh dP) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,Fm.subst_eq,subst_length,PTm.subst_succ] using hLen.shift.wk
-  have hCanonical : Δ ⊢[PRAAx] canonicalCoefficients (sh P) := by
-    simpa only [Δ,sh,Fm.shift,Syn.shift,subst_canonicalCoefficients] using hCan.shift.wk
   have cp : Δ ⊢[PRAAx] GaussianRationalHorner.canonical p :=
-    GaussianRationalPolynomialExponentialCoefficients.exponent_canonical _ _ _ hCanonical hLength
-  have e₀ : Δ ⊢[PRAAx] exponentCoefficient (sh Q) (sh dQ) (monus i i) ≐ q :=
+    GaussianRationalPolynomialExponentialCoefficients.exponent_canonical _ _ _ hCan hLen
+  have e₀ : Δ ⊢[PRAAx] exponentCoefficient (Syn.shift Q) (Syn.shift dQ) (monus i i) ≐ q :=
     exponent_congr (.eqRefl _) (.eqRefl _) (monus_self i)
-  have split := (product_exponent (sh C) (sh Q) d (sh dQ) i hc hq).eqTrans
-    ((cauchy_to_prior (sh Q) (sh dQ) (sh C) d i hq hc).eqTrans
-      ((GaussianRationalFiniteSum.sum_succ priorBody i (data (sh Q) (sh C) (sh dQ) d i)).eqTrans
-        (qadd_congr (.eqRefl _) ((prior_at (sh Q) (sh dQ) (sh C) d i i).eqTrans
+  have split := (product_exponent (Syn.shift C) (Syn.shift Q) d (Syn.shift dQ) i hc hq).eqTrans
+    ((cauchy_to_prior (Syn.shift Q) (Syn.shift dQ) (Syn.shift C) d i hq hc).eqTrans
+      ((GaussianRationalFiniteSum.sum_succ priorBody i
+        (data (Syn.shift Q) (Syn.shift C) (Syn.shift dQ) d i)).eqTrans
+        (qadd_congr (.eqRefl _) ((prior_at (Syn.shift Q) (Syn.shift dQ) (Syn.shift C) d i i).eqTrans
           (qmul_congr (.eqRefl _) e₀)))))
-  exact (split.eqTrans ((qadd_congr (.eqRefl _) recover).eqTrans (GaussianRationalLinearProduct.add_sub_right A p cp))).eqSymm
+  exact (split.eqTrans ((qadd_congr (.eqRefl _) recover).eqTrans
+    (GaussianRationalLinearProduct.add_sub_right A p cp))).eqSymm
 
 /-- Arbitrary-order derivative bounds for the actual computed quotient
 coefficients, using the source coefficient caps and the center margin. -/

@@ -1,4 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RealCharDivisorBounds
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Core.RewriteTactics
 
 /-!
 # Square contributions to the smoothed real character divisor sum
@@ -107,36 +110,32 @@ private theorem square_grid_row (w : PTm 2) {d n : PTm k} (x : PTm k)
       inst2 (oB (squareGrid w)) d (pairT n x) := by
   rw [inst_positive_square]
   refine .eqTrans ?_ (oB_at _ _ _ _).eqSymm
-  refine .orE (zero_or_succ d) ?_ ?_
-  · have hd : ((d ≐ zero) :: Γ) ⊢[PRAAx] d ≐ zero := Prf.hyp0
-    have hd' : List.map Fm.shift ((d ≐ zero) :: Γ) ⊢[PRAAx] Syn.shift d ≐ zero := by
+  ipra_rcases zero_or_succ d as hd | hdPos with [h]
+  · have hd' : ((d ≐ zero) :: Γ).map Fm.shift ⊢[PRAAx] Syn.shift d ≐ zero := by
       simpa only [Syn.shift, ConciseIPRA.PTm.subst_zero] using Order.shift_eq hd
-    refine (mul_eq_zero_of_left (mul_eq_zero_of_left ((congrSg hd).eqTrans sg_zero))).eqTrans
-      (square_grid_row_zero w d n x (.impI ?_)).eqSymm
+    have lhs0 : ((d ≐ zero) :: Γ) ⊢[PRAAx]
+        (sg d * eqb d (square (isqrt d))) * inst2 w d x ≐ zero := by
+      ipra_rw [congrSg hd, sg_zero, zero_mul, zero_mul]
+    refine lhs0.eqTrans (square_grid_row_zero w d n x (.impI ?_)).eqSymm
     exact succ_ne_zero (Common.eq_of_sq_eq
       ((Prf.hyp0.eqSymm.eqTrans hd'.wk).eqTrans (zero_mul zero).eqSymm))
-  · let C := (d ≐ succ (pred d)) :: Γ
-    have hd : C ⊢[PRAAx] d ≐ succ (pred d) := Prf.hyp0
-    have hs := (congrSg hd).eqTrans (sg_succ _)
-    refine .orE (eq_or_ne d (square (isqrt d))) ?_ ?_
-    · have hdSq : ((d ≐ square (isqrt d)) :: C) ⊢[PRAAx] d ≐ square (isqrt d) := Prf.hyp0
-      have hr : ((d ≐ square (isqrt d)) :: C) ⊢[PRAAx] isqrt d ≐ succ (pred (isqrt d)) :=
-        Common.pos_of_one_le (Isqrt.le_of_sq_le
-          (le_congr (one_mul one).eqSymm hd.wk.eqSymm (Common.one_le_succ _)))
-      have hrN := Common.le_of_sq_le (le_congr hdSq (.eqRefl _) h.wk.wk)
-      have hrN' := le_congr hr (.eqRefl _) hrN
-      have he := hdSq.eqTrans (congrMul hr hr)
-      exact (congrMul (congrMul hs.wk (eqb_of_eq hdSq)) (.eqRefl _)).eqTrans
-        ((congrMul (one_mul _) (.eqRefl _)).eqTrans ((one_mul _).eqTrans
-          (square_grid_row_single w x he hrN').eqSymm))
-    · have hn : ((neg (d ≐ square (isqrt d))) :: C) ⊢[PRAAx] neg (d ≐ square (isqrt d)) := Prf.hyp0
-      have hn' : List.map Fm.shift ((neg (d ≐ square (isqrt d))) :: C) ⊢[PRAAx]
-          neg (Syn.shift d ≐ square (isqrt (Syn.shift d))) := by
-        simpa [Fm.shift, Syn.shift, square, isqrt] using hn.shift
-      refine (mul_eq_zero_of_left (mul_eq_zero_of_right (eqb_of_ne hn))).eqTrans
-        (square_grid_row_zero w d n x (.impI ?_)).eqSymm
-      have he : ((Syn.shift d ≐ square (succ (var 0))) ::
-          List.map Fm.shift ((neg (d ≐ square (isqrt d))) :: C)) ⊢[PRAAx]
+  · have hs := (congrSg hdPos).eqTrans (sg_succ _)
+    ipra_rcases eq_or_ne d (square (isqrt d)) as hdSq | hn with [h, hdPos, hs]
+    · let Δ := (d ≐ square (isqrt d)) :: (d ≐ succ (pred d)) :: Γ
+      have hr : Δ ⊢[PRAAx] isqrt d ≐ succ (pred (isqrt d)) :=
+        Common.pos_of_one_le (Isqrt.le_of_sq_le (by ipra_le! with [hdPos]))
+      have hrN' : Δ ⊢[PRAAx] lt (pred (isqrt d)) n := by
+        have hrN := Common.le_of_sq_le (le_congr hdSq (.eqRefl _) h)
+        ipra_le! with [hr, hrN]
+      have rhs := square_grid_row_single w x (hdSq.eqTrans (congrMul hr hr)) hrN'
+      ipra_rw [hs, eqb_of_eq hdSq, one_mul, one_mul, rhs]
+    · let Δ := neg (d ≐ square (isqrt d)) :: (d ≐ succ (pred d)) :: Γ
+      have hn' : Δ.map Fm.shift ⊢[PRAAx] neg (Syn.shift d ≐ square (isqrt (Syn.shift d))) := by
+        simpa [Δ, Fm.shift, Syn.shift, square, isqrt] using hn.shift
+      have lhs0 : Δ ⊢[PRAAx] (sg d * eqb d (square (isqrt d))) * inst2 w d x ≐ zero := by
+        ipra_rw [eqb_of_ne hn, mul_zero, zero_mul]
+      refine lhs0.eqTrans (square_grid_row_zero w d n x (.impI ?_)).eqSymm
+      have he : ((Syn.shift d ≐ square (succ (var 0))) :: Δ.map Fm.shift) ⊢[PRAAx]
           isqrt (Syn.shift d) ≐ succ (var 0) :=
         (congrAp1 isqrtF Prf.hyp0).eqTrans (isqrt_square _)
       exact .impE hn'.wk (Prf.hyp0.eqTrans (congrMul he.eqSymm he.eqSymm))
@@ -217,36 +216,32 @@ private theorem guarded_square_cmp (b : ZB) (i X z : PTm k)
     (h₁ : Γ ⊢[PRAAx] le one (isqrt i) ⟶ zle (ZT.natLit 1) (b.val (square (isqrt i)) z)) :
     Γ ⊢[PRAAx] zle ((ZB.ofNat (positiveSquareBody smoothingWeightBody)).val i (pairT X z))
       ((smoothedDivisorBody b).val i (pairT X z)) := by
-  refine .orE (zero_or_succ i) ?_ ?_
-  · have he : ((i ≐ zero) :: Γ) ⊢[PRAAx] sg i ≐ zero := (congrSg Prf.hyp0).eqTrans sg_zero
+  ipra_rcases zero_or_succ i as hi0 | hiPos with [h₀, h₁]
+  · have he : ((i ≐ zero) :: Γ) ⊢[PRAAx] sg i ≐ zero := (congrSg hi0).eqTrans sg_zero
     refine zle_of_toZ zero ?_
     rw [toZ_square_mask, toZ_smoothed_at, natEq he, Q.mk_zero, map_zero]
     ring
-  · let C := (i ≐ succ (pred i)) :: Γ
+  · let Δ := (i ≐ succ (pred i)) :: Γ
     let r := isqrt i
     let l := eqb i (square r)
     let v := b.val i z
     let W := inst2 smoothingWeightBody i (pairT X z)
-    have hi : C ⊢[PRAAx] le one i := Common.one_le_of_pos Prf.hyp0
-    have h : C ⊢[PRAAx] zle (ZT.ofNat l) v := by
-      refine .orE (eq_or_ne i (square r)) ?_ ?_
-      · have he : ((i ≐ square r) :: C) ⊢[PRAAx] i ≐ square r := Prf.hyp0
-        have hr : ((i ≐ square r) :: C) ⊢[PRAAx] le one r :=
-          Isqrt.le_of_sq_le (le_congr (one_mul one).eqSymm (.eqRefl _) hi.wk)
+    have hi : Δ ⊢[PRAAx] le one i := Common.one_le_of_pos hiPos
+    have h : Δ ⊢[PRAAx] zle (ZT.ofNat l) v := by
+      ipra_rcases eq_or_ne i (square r) as he | hne with [hi, h₀, h₁]
+      · have hr : _ ⊢[PRAAx] le one r := Isqrt.le_of_sq_le (by ipra_le! with [hi])
         exact zle_cmp_congr (by simp only [l, ZT.toZ_ofNat, ZT.toZ_natLit, Nat.cast_one,
           natEq (eqb_of_eq he), Q.mk_one, map_one])
           (by simp only [v, ZB.toZ_val, natEq (congrInst2 b.pos he (.eqRefl z)),
-            natEq (congrInst2 b.neg he (.eqRefl z)), r]) (.impE h₁.wk.wk hr)
-      · have he : (neg (i ≐ square r) :: C) ⊢[PRAAx] neg (i ≐ square r) := Prf.hyp0
-        exact zle_cmp_congr (by simp only [l, ZT.toZ_ofNat, ZT.toZ_natLit, Nat.cast_zero,
-          natEq (eqb_of_ne he), Q.mk_zero, map_zero]) rfl (.impE h₀.wk.wk hi.wk)
+            natEq (congrInst2 b.neg he (.eqRefl z)), r]) (.impE h₁ hr)
+      · exact zle_cmp_congr (by simp only [l, ZT.toZ_ofNat, ZT.toZ_natLit, Nat.cast_zero,
+          natEq (eqb_of_ne hne), Q.mk_zero, map_zero]) rfl (.impE h₀ hi)
     let m := monus (v.pos + (ZT.ofNat l).neg) ((ZT.ofNat l).pos + v.neg)
     refine zle_of_toZ (sg i * W * m) ?_
     have e := zle_toZ h
     rw [ZT.toZ_ofNat] at e
     rw [toZ_square_mask, toZ_smoothed_at, Q.mk_mul, Q.mk_mul, map_mul, map_mul]
-    change 𝔞 (sg i) * 𝔞 W * 𝔞 l + 𝔞 (sg i) * 𝔞 W * 𝔞 m =
-      𝔞 (sg i) * 𝔞 W * ZT.toZ C v
+    change 𝔞 (sg i) * 𝔞 W * 𝔞 l + 𝔞 (sg i) * 𝔞 W * 𝔞 m = 𝔞 (sg i) * 𝔞 W * ZT.toZ Δ v
     linear_combination 𝔞 (sg i) * 𝔞 W * e
 
 private theorem shift_smoothed_positive_law {χp χm : PTm 2} {q t : PTm k}
@@ -283,10 +278,9 @@ theorem real_char_smoothed_square_mass (χp χm : PTm 2) {q t : PTm k}
   let z := pairT X (pairT q t)
   let b := realCharDivisorBody χp χm
   let f := ZB.ofNat (positiveSquareBody smoothingWeightBody)
-  have hs := positive_square_sum (Γ := Γ) smoothingWeightBody N z
   have he : ZT.toZ Γ (ZT.ofNat (ap2 (sumF (squareValues smoothingWeightBody)) N z)) =
       ZT.toZ Γ (f.sum (succ X) z) := by
-    rw [ZT.toZ_ofNat, ZB.toZ_sum_ofNat, natEq hs]
+    rw [ZT.toZ_ofNat, ZB.toZ_sum_ofNat, natEq (positive_square_sum (Γ := Γ) smoothingWeightBody N z)]
   refine zle_cmp_congr he rfl (ZB.sum_zle f (smoothedDivisorBody b) z (succ X) (.allI (.impI ?_)))
   simp only [z, shift_pairT]
   have hQ := Order.shift_one_le hq

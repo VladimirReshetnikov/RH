@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Taylor.PrincipalTaylorCommonPoleTable
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalPowerExpansion
+import IPRADerivations.Core.BinderTactics
 
 /-! The shared-clock pole-corrected principal polynomial is the finite
 regularized Dirichlet fold with two adjacent Taylor lengths. -/
@@ -66,47 +67,36 @@ theorem shift_succ (q N p a z i : PTm n) (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)
       (PrincipalTaylorCoefficientProgram.coefficient N p q a (monus (succ i) one))) (power z (succ i)) ≐
       qmul z (inst2 (columnSumBody cell) i (pairT N (sharedData q p a z))) := by
   let C := PrincipalTaylorCoefficientProgram.coefficient N p q a i
-  have e : Γ ⊢[PRAAx] eqb (succ i) zero ≐ zero := eqb_of_ne (.impI (succ_ne_zero' _ Prf.hyp0))
   have idx := (succ_monus_succ (Γ := Γ) i zero).eqTrans (monus_zero i)
   have prev : Γ ⊢[PRAAx] PrincipalTaylorCoefficientProgram.coefficient N p q a (monus (succ i) one) ≐ C := by
     ipra_congr (PrincipalTaylorCoefficientProgram.coefficient (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-      with [.eqRefl N,.eqRefl p,.eqRefl q,.eqRefl a,idx]
-  have cCan : Γ ⊢[PRAAx] GaussianRationalHorner.canonical C := GaussianRationalFiniteSum.sum_canonical _ _ _
+      with [.eqRefl N, .eqRefl p, .eqRefl q, .eqRefl a, idx]
   have guard : Γ ⊢[PRAAx] radiusPoint (monus one (eqb (succ i) zero)) one ≐ qone :=
-    radius_congr ((congrMonus (.eqRefl one) e).eqTrans (monus_zero one)) (.eqRefl _)
+    radius_congr ((congrMonus (.eqRefl one) (eqb_of_ne (.impI (succ_ne_zero' _ Prf.hyp0)))).eqTrans
+      (monus_zero one)) (.eqRefl _)
   exact (qmul_congr ((qmul_congr guard prev).eqTrans
-    ((qmul_commutative _ _).eqTrans (qmul_one_right C cCan))) (power_succ z i)).eqTrans
-      ((qmul_associative _ _ _).eqSymm.eqTrans ((qmul_commutative _ _).eqTrans
-        (qmul_congr (.eqRefl z) (degree_row q N p a z i hq).eqSymm)))
+    ((qmul_commutative _ _).eqTrans (qmul_one_right C (GaussianRationalFiniteSum.sum_canonical _ _ _))))
+    (power_succ z i)).eqTrans ((qmul_associative _ _ _).eqSymm.eqTrans ((qmul_commutative _ _).eqTrans
+      (qmul_congr (.eqRefl z) (degree_row q N p a z i hq).eqSymm)))
 
 private theorem pole_row (q N p a z i : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] qmul (boundaryCoefficient q N p a i) (power z i) ≐
       qmul (boundaryScale q N a) (inst2 scalarBody i (powerInput N p z)) := by
-  let W := NonprincipalTaylorWeightBounds.weight p a i N
-  let B := mean q
-  let C := radiusPoint N one
-  let e := power z i
-  have t := weight_times_power p a N i z hN
-  have row : Γ ⊢[PRAAx] qmul (GaussianRationalPolynomialExponential.inverseFactorial i)
-      (power (powerInput N p z) i) ≐ inst2 scalarBody i (powerInput N p z) := by
-    rw [scalar_body_at]
-    exact .eqRefl _
-  exact (qmul_associative B (qmul C W) e).eqTrans ((qmul_congr (.eqRefl _)
-    ((qmul_associative C W e).eqTrans (qmul_congr (.eqRefl _) t))).eqTrans
-      ((qmul_congr (.eqRefl _) (qmul_associative C (reciprocal a N) _).eqSymm).eqTrans
-        ((qmul_associative _ _ _).eqSymm.eqTrans (qmul_congr (.eqRefl _) row))))
+  rw [scalar_body_at]
+  exact (qmul_associative _ _ _).eqTrans ((qmul_congr (.eqRefl _)
+    ((qmul_associative _ _ _).eqTrans (qmul_congr (.eqRefl _) (weight_times_power p a N i z hN)))).eqTrans
+      ((qmul_congr (.eqRefl _) (qmul_associative _ (reciprocal a N) _).eqSymm).eqTrans
+        (qmul_associative _ _ _).eqSymm))
 
 theorem table_weighted_row (q N p a d z i : PTm n) (hi : Γ ⊢[PRAAx] le i d) :
     Γ ⊢[PRAAx] inst2 entryBody i (terms (table q N p a d) d z) ≐
       qmul (commonCoefficient q N p a i) (power z i) := by
   let T := table q N p a d
-  let r := monus d i
-  have rd : Γ ⊢[PRAAx] le r d := Common.monus_le_self d i
-  have e := GaussianRationalMonicReconstruction.complement d i hi
-  have coeff : Γ ⊢[PRAAx] entry T r ≐ commonCoefficient q N p a i := by
-    refine (lookup q N p a d r rd).eqTrans ?_
+  let e := GaussianRationalMonicReconstruction.complement d i hi
+  have coeff : Γ ⊢[PRAAx] entry T (monus d i) ≐ commonCoefficient q N p a i := by
+    refine (lookup q N p a d (monus d i) (Common.monus_le_self d i)).eqTrans ?_
     ipra_congr (commonCoefficient (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-      with [.eqRefl q,.eqRefl N,.eqRefl p,.eqRefl a,e]
+      with [.eqRefl q, .eqRefl N, .eqRefl p, .eqRefl a, e]
   exact (entry_at _ i).eqTrans ((terms_lookup T d z i hi).eqTrans (qmul_congr coeff (.eqRefl _)))
 
 private theorem row_components (q N p a z i : PTm n)
@@ -136,7 +126,6 @@ private theorem fold_base (q N p a d z : PTm n)
   let x := pairT N (sharedData q p a z)
   let u := powerInput N p z
   let v := inst2 (columnSumBody cell) zero x
-  have t := (table_weighted_row q N p a d z zero (zero_le _)).eqTrans (row_components q N p a z zero hq hN)
   have scalarCanon : Γ ⊢[PRAAx] GaussianRationalHorner.canonical (inst2 scalarBody zero u) := by
     rw [scalar_body_at]
     exact qmul_canonical _ _
@@ -144,19 +133,17 @@ private theorem fold_base (q N p a d z : PTm n)
     (GaussianRationalFiniteSum.sum_singleton scalarBody u (.eqRefl _) scalarCanon).eqSymm
   have hz : Γ ⊢[PRAAx] qmul z (headColumns q N p a z zero) ≐ qzero :=
     (qmul_congr (.eqRefl _) (GaussianRationalFiniteSum.sum_zero _ _)).eqTrans (qmul_zero_right _)
-  have readRight := qadd_congr (qadd_congr (.eqRefl (qmul (linearScale a) v))
-    ((shift_zero N p q a z).eqTrans hz.eqSymm))
-    (qmul_congr (.eqRefl (boundaryScale q N a)) hscalar)
-  have lhs := (GaussianRationalFiniteSum.sum_succ entryBody zero (terms (table q N p a d) d z)).eqTrans
-    ((qadd_congr (GaussianRationalFiniteSum.sum_zero _ _) t).eqTrans
-      (GaussianRationalSyntheticDivision.qzero_add _ (GaussianRationalHorner.qadd_canonical _ _)))
-  have head1 : Γ ⊢[PRAAx] headColumns q N p a z one ≐ qadd qzero v :=
+  have head1 : Γ ⊢[PRAAx] headColumns q N p a z one ≐ v :=
     (GaussianRationalFiniteSum.sum_succ (columnSumBody cell) zero x).eqTrans
-      (qadd_congr (GaussianRationalFiniteSum.sum_zero _ _) (.eqRefl _))
-  have hv := canonical_congr (degree_row q N p a z zero hq) (qmul_canonical _ _)
-  exact lhs.eqTrans (readRight.eqTrans (qadd_congr
-    (qadd_congr (qmul_congr (.eqRefl _) ((head1.eqTrans (GaussianRationalSyntheticDivision.qzero_add _ hv)).eqSymm))
-      (.eqRefl _)) (.eqRefl _)))
+      ((qadd_congr (GaussianRationalFiniteSum.sum_zero _ _) (.eqRefl _)).eqTrans
+        (GaussianRationalSyntheticDivision.qzero_add _
+          (canonical_congr (degree_row q N p a z zero hq) (qmul_canonical _ _))))
+  have lhs := (GaussianRationalFiniteSum.sum_succ entryBody zero (terms (table q N p a d) d z)).eqTrans
+    ((qadd_congr (GaussianRationalFiniteSum.sum_zero _ _)
+      ((table_weighted_row q N p a d z zero (zero_le _)).eqTrans (row_components q N p a z zero hq hN))).eqTrans
+      (GaussianRationalSyntheticDivision.qzero_add _ (GaussianRationalHorner.qadd_canonical _ _)))
+  exact lhs.eqTrans (qadd_congr (qadd_congr (qmul_congr (.eqRefl _) head1.eqSymm)
+    ((shift_zero N p q a z).eqTrans hz.eqSymm)) (qmul_congr (.eqRefl _) hscalar))
 
 private theorem fold_step (q N p a d z i : PTm n)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) (hN : Γ ⊢[PRAAx] le one N)
@@ -164,17 +151,15 @@ private theorem fold_step (q N p a d z i : PTm n)
     Γ ⊢[PRAAx] foldLaw q N p a d z (succ i) := by
   let f := columnSumBody cell
   let x := pairT N (sharedData q p a z)
-  let A := linearScale a
-  let B := boundaryScale q N a
   let u := powerInput N p z
   have row := (table_weighted_row q N p a d z (succ i) hi).eqTrans
     ((row_components q N p a z (succ i) hq hN).eqTrans
       (qadd_congr (qadd_congr (.eqRefl _) (shift_succ q N p a z i hq)) (.eqRefl _)))
-  have first := (qmul_add (Γ := Γ) A _ _).eqSymm.eqTrans
+  have first := (qmul_add (Γ := Γ) (linearScale a) _ _).eqSymm.eqTrans
     (qmul_congr (.eqRefl _) (GaussianRationalFiniteSum.sum_succ f (succ i) x).eqSymm)
   have second := (qmul_add (Γ := Γ) z _ _).eqSymm.eqTrans
     (qmul_congr (.eqRefl _) (GaussianRationalFiniteSum.sum_succ f i x).eqSymm)
-  have third := (qmul_add (Γ := Γ) B _ _).eqSymm.eqTrans
+  have third := (qmul_add (Γ := Γ) (boundaryScale q N a) _ _).eqSymm.eqTrans
     (qmul_congr (.eqRefl _) (GaussianRationalFiniteSum.sum_succ scalarBody (succ i) u).eqSymm)
   exact (GaussianRationalFiniteSum.sum_succ entryBody (succ i) (terms (table q N p a d) d z)).eqTrans
     ((qadd_congr ih row).eqTrans ((add_shuffle _ _ _ _).eqTrans
@@ -187,27 +172,19 @@ theorem evaluate_shared (q N p a d z : PTm n)
       qadd (qadd (qmul (linearScale a) (finiteHead q N p a z d))
         (qmul z (headColumns q N p a z d)))
         (boundaryValue q N (finiteWeight a p d z N)) := by
-  let sh (t : PTm n) := Syn.shift t
-  let P := foldLaw (sh q) (sh N) (sh p) (sh a) (sh d) (sh z) (var 0)
-  have qs : Γ.map Fm.shift ⊢[PRAAx] sh q ≐ succ (pred (sh q)) := by
-    simpa only [sh,Fm.shift,Syn.shift,Fm.subst_eq,PTm.subst_pred,ConciseIPRA.PTm.subst_succ] using hq.shift
-  have result : Γ ⊢[PRAAx] P.subst (Syn.inst d) := by
-    refine qfIndUpTo d trivial ?_ ?_
-    · ipra_ind_simp [P,sh,subst_foldLaw,Syn.subst_inst_shift]
-      exact fold_base q N p a d z hq hN
-    · ipra_ind_simp [P,sh,subst_foldLaw,subst_repl_shift]
-      exact .impI (fold_step _ _ _ _ _ _ _ qs.wk.wk (Order.shift_one_le hN).wk.wk Prf.hyp0 Prf.hyp1)
   have hd : Γ ⊢[PRAAx] foldLaw q N p a d z d := by
-    ipra_simpa_inst [P,sh,subst_foldLaw] using result
+    ipra_qfind_upto d with (foldLaw (Syn.shift q) (Syn.shift N) (Syn.shift p) (Syn.shift a)
+      (Syn.shift d) (Syn.shift z) (var 0)) (trivial) [subst_foldLaw]
+    · exact fold_base q N p a d z hq hN
+    · ipra_step [ih, hi] with [qs := hq, hNs := hN]
+        using [subst_foldLaw, one, PTm.subst_pred, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+      exact fold_step _ _ _ _ _ _ _ qs hNs hi ih
   let T := table q N p a d
-  let E := terms T d z
-  have powerEval : Γ ⊢[PRAAx] evaluate T z ≐ sum entryBody (succ d) E :=
+  have powerEval : Γ ⊢[PRAAx] evaluate T z ≐ sum entryBody (succ d) (terms T d z) :=
     (power_expansion T d z (table_length q N p a d)).eqTrans
       ((congrAp3 hornerF (terms_length T d z) (.eqRefl _) (.eqRefl _)).eqTrans (horner_sum _ _))
-  have b : Γ ⊢[PRAAx] qmul (boundaryScale q N a) (scalarSum (powerInput N p z) d) ≐
-      boundaryValue q N (finiteWeight a p d z N) :=
-    (qmul_associative _ _ _).eqTrans (qmul_congr (.eqRefl _) (qmul_associative _ _ _))
   exact powerEval.eqTrans (hd.eqTrans (qadd_congr (qadd_congr
-    (qmul_congr (.eqRefl _) (finite_head_eq q N p a z d).eqSymm) (.eqRefl _)) b))
+    (qmul_congr (.eqRefl _) (finite_head_eq q N p a z d).eqSymm) (.eqRefl _))
+    ((qmul_associative _ _ _).eqTrans (qmul_congr (.eqRefl _) (qmul_associative _ _ _)))))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalTaylorCommonFold
