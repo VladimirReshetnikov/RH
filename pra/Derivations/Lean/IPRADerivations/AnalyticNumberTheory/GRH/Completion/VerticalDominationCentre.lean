@@ -66,13 +66,12 @@ open GaussianPositiveExponentialTermBound (actual_positive_fraction)
 open GaussianPositiveRadiusFiniteSum (boundBy rowBounds sum_bound multiply_bound from_representation)
 open GaussianPositiveRealArithmetic (positive positiveTerms subst_positiveTerms positive_term
   positive_multiply positive_one natural_representation)
-open GaussianRationalFiniteSum (sum multiplyBody multiply_body_at sum_multiply sum_canonical termsEqual)
+open GaussianRationalFiniteSum (sum multiplyBody multiply_body_at sum_multiply sum_canonical)
 open GaussianRationalHorner (evaluate qmul canonical represents represents_congr qmul_canonical)
 open GaussianRationalMetric (bounded bounded_to_cleared)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalReciprocal (bound_congr bounded_product)
-open GaussianRationalSyntheticDivision (qone qmul_congr)
-open GaussianReciprocalHorner (qmul_one_right)
+open GaussianRationalSyntheticDivision (qone)
 open GaussianUniformFiniteSumBound (summandsBounded subst_summandsBounded summand_bound_at)
 open RationalGaussianEmbedding (axis_roundtrip embed_from_representation)
 open RationalSupMetric (denominatorOf)
@@ -181,14 +180,11 @@ theorem centre_sum_bound (W a : PTm 2) (Kp : PTm 1) (N t x R p Bn Bd : PTm n)
 /-- `Σ_{i<N} w_i(0,x) ≐ Σ_{i<N} W_i(x)`. -/
 theorem stage_zero_sum (W a : PTm 2) (Kp : PTm 1) (N x : PTm n) :
     Γ ⊢[PRAAx] sum (verticalWeight W a Kp) N (pairT zero x) ≐ sum W N x := by
-  have terms : Γ ⊢[PRAAx] termsEqual (verticalWeight W a Kp) (multiplyBody W) N
-      (pairT zero x) (pairT qone x) := by
-    unfold termsEqual; ipra_enter [] using [subst_pairT, GaussianRationalSyntheticDivision.subst_qone]
-    exact .impI ((vertical_weight_at W a Kp (var 0) zero _).eqTrans
-      ((qmul_congr (.eqRefl _) (GaussianRationalReciprocal.power_zero _)).eqTrans
-        ((qmul_commutative _ _).eqTrans (multiply_body_at W qone (var 0) _).eqSymm)))
-  exact (GaussianRationalFiniteSum.sum_congr_bounded _ _ N _ _ terms).eqTrans ((sum_multiply W qone N x).eqTrans
-    ((qmul_commutative _ _).eqTrans (qmul_one_right _ (sum_canonical _ _ _))))
+  refine Prf.eqTrans ?_ ((sum_multiply W qone N x).eqTrans ?_)
+  · ipra_qsum_congr [_hi]
+    ipra_rw [vertical_weight_at, GaussianRationalReciprocal.power_zero]
+    ipra_gauss_eq
+  · ipra_gauss_eq with [sum_canonical W N x]
 
 /-- The value of the chart of the stage `0` at the centre is `Σ_{i<N} W_i(x)`. -/
 theorem stage_zero_centre (W a : PTm 2) (Kp : PTm 1) (d N x : PTm n) :

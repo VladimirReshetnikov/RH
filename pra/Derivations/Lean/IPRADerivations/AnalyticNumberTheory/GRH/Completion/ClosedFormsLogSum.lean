@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ClosedFormsBarrierWindow
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderDyadicLaplaceLogNode
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
 
 /-!
 # The Mellin-weighted logarithm sum of a window, reduced to the power-times-log quadrature
@@ -68,7 +69,6 @@ open GaussianRationalHorner (qadd qmul positive_product)
 open GaussianRationalMetric (qsub distanceBounded bounded)
 open GaussianRationalRoundedPower (distance_mul_left distance_mul_left_one)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open PrimeRemainderDyadicCutoffBound (meshFactor)
 open PrimeRemainderDyadicLaplaceLogNode (logPoint log_against_name)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeDen nodeNum meshScale)
 open PrimeRemainderFractionalHarmonicLog (fractionalLog)
@@ -209,11 +209,10 @@ theorem log_sum_split (g : Grid) (p z B : PTm 1) (N x : PTm n)
     Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum (logTerm g p z B) N x ≐
       qadd (GaussianRationalFiniteSum.sum (logPartBody g p z B) N x)
         (GaussianRationalFiniteSum.sum (centrePartBody g p z B) N x) := by
-  refine (GaussianRationalFiniteSum.sum_congr_bounded _ _ N x x ?_).eqTrans (GaussianRationalFiniteSum.sum_add _ _ N x)
-  unfold GaussianRationalFiniteSum.termsEqual
-  ipra_enter [_hi] with [hq' := hq] using [subst_scalarAt]
+  ipra_rw [(GaussianRationalFiniteSum.sum_add (logPartBody g p z B) (centrePartBody g p z B) N x).eqSymm]
+  ipra_qsum_congr [_hi] with [hq] using [subst_scalarAt]
   rw [log_term_at,log_part_at,centre_part_at]
-  exact node_split g p z B (var 0) (Syn.shift x) hq'
+  exact node_split g p z B (var 0) (Syn.shift x) hq
 
 /-! ### The centre part -/
 
@@ -236,11 +235,9 @@ theorem centre_sum (g : Grid) (p z B : PTm 1) (N x : PTm n) :
     Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum (centrePartBody g p z B) N x ≐
       qmul (radiusPoint (scalarAt g.centerPos x) (horizonFact g x))
         (quadrature (scalarAt p x) (panelZ z B x) (scalarAt B x) (start g x) (nodeDen g x) N) := by
-  refine (GaussianRationalFiniteSum.sum_congr_bounded _ _ N x (centreDatum g p z B x) ?_).eqTrans
-    (GaussianRationalFiniteSum.sum_multiply panelBody _ N _)
-  unfold GaussianRationalFiniteSum.termsEqual
-  ipra_enter [_hi] using [subst_centreDatum]
-  exact centre_term g p z B (var 0) (Syn.shift x)
+  ipra_qsum_congr [_hi] using [quadrature, subst_scalarAt]
+  simpa only [Syn.shift, start, nodeDen, PTm.subst_add, GaussianCoefficientNameBounds.subst_unit, subst_scalarAt] using
+    (centre_term g p z B (var 0) (Syn.shift x)).eqTrans (GaussianRationalFiniteSum.multiply_body_at panelBody _ _ _)
 
 /-! ### The log part -/
 

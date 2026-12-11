@@ -49,14 +49,13 @@ open_ipra exports
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.BackwardDemand (horizon)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
+open GaussianCoefficientNameBounds (unit_positive bounded_radius_mono)
 open GaussianPositiveRealArithmetic (positiveTerms subst_positiveTerms)
 open GaussianRationalDistanceOrder (distance_congr)
-open GaussianRationalFiniteSum (sum sum_index_congr)
-open GaussianRationalHorner (evaluate qmul)
+open GaussianRationalFiniteSum (sum_index_congr)
+open GaussianRationalHorner (evaluate)
 open GaussianRationalLowerBounds (lower)
-open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalPolynomialDilation (dilated dilated_length dilation_evaluation)
+open GaussianRationalPolynomialDilation (dilated_length dilation_evaluation)
 open GaussianRationalPolynomialExponential (scalarBody)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open FinitePolePilotBox (phaseBounds)
@@ -64,13 +63,13 @@ open FinitePolePilotChain (diskCap subst_diskCap)
 open FinitePolePilotTransfer (coefficientRows subst_coefficientRows chartOverlap)
 open OffAxisTest (phasedWeight phased_weight_at germTest testLevel)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients subst_canonicalCoefficients)
-open PrimeRemainderLaplaceCoefficientBuffer (buffer buffer_length)
-open PrimeRemainderPositiveLaplaceMoments (shiftedBody shiftedPrefix shifted_entry)
+open PrimeRemainderLaplaceCoefficientBuffer (buffer_length)
+open PrimeRemainderPositiveLaplaceMoments (shiftedPrefix shifted_entry)
 open WideTransformCap (rotated_value_one subst_phaseBounds)
 open WideTransformPair (stepDemand)
 open WideTransformChain (pairStageBody pairInputs pairObservation chain_exit)
-open WideTransformCharts (chartScale exitTurn exitShift exitPoint exit_point exit_turn_bound exit_shift_bound
-  lift lift_eq onDatum on_datum windowChart window_chart_at rotatedPolynomial window_chart_cap)
+open WideTransformCharts (exitTurn exitShift exitPoint exit_point exit_turn_bound exit_shift_bound
+  lift lift_eq onDatum on_datum windowChart window_chart_at window_chart_cap)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -87,29 +86,26 @@ theorem final_phase_at (phases : PTm 2) (Tp : PTm 1) (i X : PTm n) :
   funext k
   fin_cases k <;> simp
 
-private theorem final_entry (phases w a : PTm 2) (Tp : PTm 1) (i J T X : PTm n)
-    (hT : Γ ⊢[PRAAx] T ≐ inst1 Tp X) :
-    Γ ⊢[PRAAx] inst2 (shiftedBody (phasedWeight phases (lift w)) (lift a)) i (pairT J (pairT T X)) ≐
-      inst2 (shiftedBody (phasedWeight (finalPhase phases Tp) w) a) i (pairT J X) := by
-  have left := shifted_entry (Γ := Γ) (phasedWeight phases (lift w)) (lift a) i J (pairT T X)
-  have right := shifted_entry (Γ := Γ) (phasedWeight (finalPhase phases Tp) w) a i J X
-  rw [phased_weight_at] at left right
-  rw [final_phase_at] at right
-  exact left.eqTrans ((qmul_congr (qmul_congr (congrInst2 phases (.eqRefl _) (congrPairT hT (.eqRefl _)))
-    (lift_eq w i T X)) (sum_index_congr scalarBody (.eqRefl J) (lift_eq a i T X))).eqTrans right.eqSymm)
-
 /-- The rotated window of the last stage, read through the lift, is the rotated window of the
 off-axis test with the phases `finalPhase phases Tp`. -/
 theorem final_window_eq (phases w a : PTm 2) (Tp : PTm 1) (N J X : PTm n) :
     Γ ⊢[PRAAx] shiftedPrefix (phasedWeight phases (lift w)) (lift a) N J (pairT (inst1 Tp X) X) ≐
       shiftedPrefix (phasedWeight (finalPhase phases Tp) w) a N J X := by
+  refine Prf.eqTrans ?_ ((GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans
+    (GaussianReciprocalHorner.qmul_one_right _ (GaussianRationalFiniteSum.sum_canonical _ _ _)))
   unfold shiftedPrefix
-  apply GaussianRationalFiniteSum.sum_congr_bounded
-  unfold GaussianRationalFiniteSum.termsEqual
-  exact .allI (.impI (by
-    simpa only [Syn.shift, subst_pairT, subst_inst1] using
-      final_entry (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) phases w a Tp (var 0) (Syn.shift J)
-        (inst1 Tp (Syn.shift X)) (Syn.shift X) (.eqRefl _)))
+  ipra_qsum_congr [_hi]
+  have left := shifted_entry (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift)
+    (phasedWeight phases (lift w)) (lift a) (var 0) (Syn.shift J) (pairT (inst1 Tp (Syn.shift X)) (Syn.shift X))
+  have right := shifted_entry (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift)
+    (phasedWeight (finalPhase phases Tp) w) a (var 0) (Syn.shift J) (Syn.shift X)
+  rw [phased_weight_at] at left right
+  rw [final_phase_at] at right
+  refine left.eqTrans ((qmul_congr (qmul_congr (.eqRefl _) (lift_eq w (var 0) _ _))
+    (sum_index_congr scalarBody (.eqRefl _) (lift_eq a (var 0) _ _))).eqTrans ?_)
+  exact ((GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans
+    (GaussianReciprocalHorner.qmul_one_right _ (GaussianRationalHorner.qmul_canonical _ _))).eqSymm.eqTrans
+    (qmul_congr (.eqRefl _) right.eqSymm)
 
 /-! ### The stage inputs with the window chart discharged -/
 

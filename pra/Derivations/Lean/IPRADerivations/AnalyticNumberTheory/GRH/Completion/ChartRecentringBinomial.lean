@@ -45,9 +45,8 @@ open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_power subst_ra
 open GaussianRationalHorner (qadd qmul qzero subst_qmul subst_qadd)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalReciprocal (power subst_power)
-open GaussianRationalPowerAlgebra (power_product swap_last)
-open GaussianReciprocalHorner (qmul_associative)
-open GaussianRationalFiniteSum (sum_multiply multiplyBody termsEqual)
+open GaussianRationalPowerAlgebra (power_product)
+open GaussianRationalFiniteSum (multiplyBody)
 open GaussianRationalFubini (row rowBody row_entry)
 open GaussianRationalFiniteProduct (offset_at)
 open GaussianRationalPolynomialExponential (inverseFactorial factorial_positive)
@@ -132,9 +131,7 @@ theorem chart_term (e i v : PTm n) (hi : Γ ⊢[PRAAx] le i e) :
   have pw2 := radius_power (Γ := Γ) one two (monus e i) Common.one_le_two
   unfold GaussianScalarExponentialDiagonal.term coefficient
   ipra_rw [pu, pw2]
-  exact ((qmul_congr (.eqRefl _) ((qmul_congr (qmul_associative _ _ _).eqSymm (.eqRefl _)).eqTrans
-    (swap_last _ _ _))).eqTrans (qmul_associative _ _ _).eqSymm).eqTrans
-    (qmul_congr (chart_scalar e i hi) (.eqRefl _))
+  ipra_gauss_eq with [chart_scalar e i hi]
 
 /-! ### The binomial theorem in the chart coordinate -/
 
@@ -159,14 +156,11 @@ theorem chart_power_exact (e v : PTm n) :
   let u := qmul (radiusPoint one (num 8)) v; let w := radiusPoint (one : PTm n) two; let R := radiusPoint (fact e) one
   have diag : Γ ⊢[PRAAx] diagonal u w e ≐ coefficient (chartPoint v) e :=
     (diagonal_at_sum u w e).eqTrans (coefficient_congr (chart_point_split v).eqSymm (.eqRefl e))
-  have entries : Γ ⊢[PRAAx] termsEqual (multiplyBody termBody) (rowBody chartMatrix) (succ e) (chartData e v)
-      (pairT e v) := by
-    unfold termsEqual
-    ipra_enter [hi] using [subst_chartData,subst_pairT,Syn.subst_shift,Syn.shift_subst]
-    exact chart_entry _ _ (var 0) hi
-  exact (factorial_power (chartPoint v) e).eqSymm.eqTrans ((qmul_congr (.eqRefl R) diag.eqSymm).eqTrans
-    ((sum_multiply termBody R (succ e) (GaussianScalarExponentialDiagonal.data u w e)).eqSymm.eqTrans
-      (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ entries)))
+  ipra_rw [(factorial_power (chartPoint v) e).eqSymm, diag.eqSymm]
+  ipra_qsum_congr [hi] using [diagonal, R, u, w]
+  exact (GaussianRationalFiniteSum.multiply_body_at termBody _ (var 0) _).eqSymm.eqTrans
+    ((chart_entry (Syn.shift e) (Syn.shift v) (var 0) hi).eqTrans
+      (congrInst3 chartMatrix (fst_pair _ _) (.eqRefl _) (snd_pair _ _)))
 
 theorem chart_zero_entry (e v l : PTm n) :
     Γ ⊢[PRAAx] inst2 (offB (rowBody chartMatrix)) l (pairT (succ e) (pairT e v)) ≐ inst2 (qzero : PTm 2) l v := by

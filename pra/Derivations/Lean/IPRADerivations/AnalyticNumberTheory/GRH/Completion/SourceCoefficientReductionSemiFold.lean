@@ -29,7 +29,6 @@ open_ipra
 open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qmul_congr)
-open LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum (termsEqual)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open SourceCoefficientReductionPivotConvolution (filling_coefficient_convolution)
@@ -50,9 +49,7 @@ theorem fold_raising_sum (F b d y K e : PTm n) :
     Γ ⊢[PRAAx] raisingSum cB lB dB (fillingPolynomial F b (succ d)) (fillingHorizon F b (succ d)) b y K e ≐
       productSum cB lB dB (fillingPolynomial F b d) (columnMinor (entry F d) b) (fillingHorizon F b d)
         (columnDegree (entry F d) b) b y K e := by
-  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
-  unfold termsEqual
-  ipra_enter [ha]
+  ipra_qsum_congr [ha] using [raisingSum, productSum]
   exact (raising_body_at cB lB dB _ _ _ _ _ (var 0)).eqTrans
     ((qmul_congr (.eqRefl _) (qmul_congr (.eqRefl _) (filling_coefficient_convolution _ _ _ _))).eqTrans
       (product_body_at cB lB dB _ _ _ _ _ _ _ (var 0)).eqSymm)

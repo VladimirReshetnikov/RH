@@ -35,18 +35,15 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit subst_unit)
 open GaussianDominantPairAlgebra (radiusPoint subst_radiusPoint)
-open GaussianRationalHorner (qadd qmul canonical evaluate represents canonical_unique represents_congr qadd_represents
-  subst_qmul subst_qadd subst_evaluate)
-open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
-open GaussianRationalMetric (bounded distanceBounded qsub qsub_canonical qsub_represents subst_bounded
-  subst_distanceBounded)
-open GaussianRationalSyntheticDivision (qadd_congr qsub_congr rescale_to)
+open GaussianRationalHorner (qadd qmul evaluate)
+open GaussianRationalMetric (bounded distanceBounded qsub)
+open GaussianRationalSyntheticDivision (qsub_congr)
 open GaussianRationalReciprocal (bound_congr)
-open GaussianRationalFiniteSum (sum subst_sum termsEqual subst_termsEqual)
+open GaussianRationalFiniteSum (sum subst_sum)
 open GaussianRationalFiniteProduct (offset_at)
 open PrimeRemainderLaplaceCoefficientBuffer (buffer subst_buffer)
 open WideCapTruncation (tailValue tailBody tailData tail_body_at subst_tailData subst_tailValue)
-open WideCapOverlap (chartRecentring subst_chartRecentring)
+open WideCapOverlap (chartRecentring)
 open ChartRecentringBinomial (chartPoint)
 open ChartRecentringExpansion (chart_expansion tail_term_congr)
 
@@ -70,14 +67,11 @@ theorem tail_shift_entry (weight argument : PTm 2) (M d d' y v j : PTm n) :
 theorem chart_split (weight argument : PTm 2) (M d d' y v : PTm n) (h : Γ ⊢[PRAAx] le d' d) :
     Γ ⊢[PRAAx] tailValue weight argument M d zero y v ≐
       qadd (headValue weight argument M d d' y v) (tailValue weight argument M d (succ d') y v) := by
-  have entries : Γ ⊢[PRAAx] termsEqual (offB (tailBody weight argument)) (tailBody weight argument)
-      (monus (succ d) (succ d')) (pairT (succ d') (tailData zero v d M y)) (tailData (succ d') v d M y) := by
-    unfold termsEqual; ipra_enter [hj] using [subst_pairT,subst_tailData,Syn.subst_shift,Syn.shift_subst]
-    exact tail_shift_entry weight argument _ _ _ _ _ (var 0)
-  exact (GaussianRationalFiniteSum.sum_index_congr _
-    ((monus_zero _).eqTrans (eq_add_of_le (Common.lt_succ_of_le h))) (.eqRefl _)).eqTrans
-    ((GaussianRationalMatrixFiniteSums.sum_split _ (succ d') (monus (succ d) (succ d')) _).eqTrans
-      (qadd_congr (.eqRefl _) (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ entries)))
+  have hSplit := (monus_zero (Γ := Γ) (succ d)).eqTrans (eq_add_of_le (Common.lt_succ_of_le h))
+  ipra_qsum_split with hSplit using [tailValue]
+  refine GaussianRationalSyntheticDivision.qadd_congr (.eqRefl _) ?_
+  ipra_qsum_congr [_hj] using [tailValue]
+  exact (offset_at _ _ _ _).eqSymm.eqTrans (tail_shift_entry weight argument _ _ _ _ _ (var 0))
 
 /-- `F_M((4+v)/8) = H_(d')(v) + T_(d'+1)(v)` for `d' ≤ d`. -/
 theorem chart_head_tail (weight argument : PTm 2) (M d d' y v : PTm n) (h : Γ ⊢[PRAAx] le d' d) :

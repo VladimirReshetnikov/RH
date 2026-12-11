@@ -56,8 +56,8 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianExponentialImaginaryAxis (imaginary absorb_one)
 open GaussianPositiveRealArithmetic (positiveTerms)
-open GaussianRationalFiniteSum (sum_index_congr termsEqual)
-open GaussianRationalHorner (evaluate qmul subst_qmul)
+open GaussianRationalFiniteSum (sum_index_congr)
+open GaussianRationalHorner (evaluate qmul)
 open GaussianRationalMetric (bounded)
 open GaussianRationalPolynomialExponential (scalarBody)
 open GaussianRationalReciprocal (bound_congr)
@@ -65,7 +65,7 @@ open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianReciprocalHorner (qmul_associative)
 open GaussianUniformFiniteSumBound (summandsBounded)
 open PrimeRemainderLaplaceCoefficientBuffer (buffer)
-open FinitePolePilotTail (nodeBody nodeData subst_nodeData node_at buffer_as_nodes)
+open FinitePolePilotTail (nodeBody nodeData node_at buffer_as_nodes)
 open AnchorGermOverlap (anchorDegree)
 open WideTransformCharts (lift lift_eq)
 open AgreementEndpointCentre (centrePoint)
@@ -73,7 +73,7 @@ open AgreementEndpointValue (window_centre_value)
 open VerticalWindowFamily (verticalWeight vertical_weight_at vertWindow vert_window_at)
 open VerticalDominationCentre (stage_zero_centre vert_window_domination
   vert_window_domination_three)
-open VerticalTurnArguments (turnedArgument turnedTerms subst_turnedTerms turned_term_at
+open VerticalTurnArguments (turnedArgument turnedTerms turned_term_at
   turned_argument_terms axisTerms turned_imaginary turned_bounded)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -95,12 +95,13 @@ theorem turned_node (W a b : PTm 2) (i J ζ x v : PTm n)
 theorem turned_evaluation (W a b : PTm 2) (d N x v ζ : PTm n)
     (h : Γ ⊢[PRAAx] turnedTerms a b N x v) :
     Γ ⊢[PRAAx] evaluate (buffer W a d N x) ζ ≐ evaluate (buffer W b d N x) (qmul ζ v) := by
-  have terms : Γ ⊢[PRAAx] termsEqual (nodeBody W a) (nodeBody W b) N
-      (nodeData (succ d) ζ x) (nodeData (succ d) (qmul ζ v) x) := by
-    unfold termsEqual; ipra_enter [hi] with [h] using [subst_turnedTerms, subst_nodeData, subst_qmul, PTm.subst_succ]
-    exact turned_node W a b (var 0) _ _ _ _ (turned_term_at a b _ _ _ (var 0) h hi)
-  exact (buffer_as_nodes W a d N x ζ).eqTrans
-    ((GaussianRationalFiniteSum.sum_congr_bounded _ _ N _ _ terms).eqTrans (buffer_as_nodes W b d N x (qmul ζ v)).eqSymm)
+  refine (buffer_as_nodes W a d N x ζ).eqTrans (Prf.eqTrans ?_
+    ((GaussianRationalSyntheticDivision.qzero_add _ (GaussianRationalFiniteSum.sum_canonical _ _ _)).eqTrans
+      (buffer_as_nodes W b d N x (qmul ζ v)).eqSymm))
+  ipra_qsum_congr [hi] with [h]
+  refine (turned_node W a b (var 0) _ _ _ _ (turned_term_at a b _ _ _ (var 0) h hi)).eqTrans ?_
+  ipra_rw [node_at]
+  ipra_gauss_eq
 
 /-- The same for the program `turnedArgument u b`: no hypothesis. -/
 theorem turned_program_evaluation (W b : PTm 2) (u : PTm 1) (d N x ζ : PTm n) :
@@ -127,12 +128,9 @@ theorem stage_zero_node (W a : PTm 2) (Kp : PTm 1) (i J ζ x : PTm n) :
 theorem stage_zero_chart (W a : PTm 2) (Kp : PTm 1) (d N x ζ : PTm n) :
     Γ ⊢[PRAAx] evaluate (buffer (verticalWeight W a Kp) (lift a) d N (pairT zero x)) ζ ≐
       evaluate (buffer W a d N x) ζ := by
-  have terms : Γ ⊢[PRAAx] termsEqual (nodeBody (verticalWeight W a Kp) (lift a)) (nodeBody W a) N
-      (nodeData (succ d) ζ (pairT zero x)) (nodeData (succ d) ζ x) := by
-    unfold termsEqual; ipra_enter [_hi] using [subst_nodeData, subst_pairT, PTm.subst_succ]
-    exact stage_zero_node W a Kp (var 0) _ _ _
-  exact (buffer_as_nodes _ _ d N _ ζ).eqTrans
-    ((GaussianRationalFiniteSum.sum_congr_bounded _ _ N _ _ terms).eqTrans (buffer_as_nodes W a d N x ζ).eqSymm)
+  refine (buffer_as_nodes _ _ d N _ ζ).eqTrans (Prf.eqTrans ?_ (buffer_as_nodes W a d N x ζ).eqSymm)
+  ipra_qsum_congr [_hi]
+  exact stage_zero_node W a Kp (var 0) _ _ _
 
 /-- **The chart of the stage `0` at `ζ` is the chart of the quadrature `(W, b)` at `ζ·v`.** -/
 theorem stage_zero_turned (W a b : PTm 2) (Kp : PTm 1) (d N x v ζ : PTm n)

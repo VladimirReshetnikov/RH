@@ -1,4 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WideTransformChain
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
 
 /-!
 # Vertical charts of the rotated window
@@ -35,21 +37,17 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.WideTransformCharts
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open ComplexLogarithmRemainder (code eval_re_code eval_im_code normSq)
-open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
-open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_bounded radius_multiply radius_congr)
-open GaussianEulerIncompleteFactorialDenominator (radius_add_same radius_rescale)
-open GaussianPositiveRealArithmetic (positive_congr positiveTerms subst_positiveTerms)
+open ComplexLogarithmRemainder (code)
+open GaussianCoefficientNameBounds (bounded_radius_mono)
+open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_bounded)
+open GaussianPositiveRealArithmetic (positive_congr positiveTerms)
 open GaussianRationalDistanceOrder (distance_congr)
-open GaussianRationalFiniteSum (sum)
-open GaussianRationalFubini (column columnBody column_entry)
-open GaussianRationalHorner (evaluate qadd qmul ofGaussian ofGaussian_represents qmul_canonical qmul_represents
-  represents_congr)
-open GaussianRationalMetric (bounded bounded_of_cleared)
-open GaussianRationalPolynomialDilation (dilated dilated_length dilation_evaluation subst_dilated)
+open GaussianRationalFubini (column)
+open GaussianRationalHorner (evaluate qadd qmul ofGaussian)
+open GaussianRationalMetric (bounded)
+open GaussianRationalPolynomialDilation (dilated dilation_evaluation subst_dilated)
 open GaussianRationalReciprocal (bound_congr bounded_product)
-open GaussianRationalSyntheticDivision (qmul_congr qone)
-open GaussianReciprocalHorner (qmul_associative)
+open GaussianRationalSyntheticDivision (qone)
 open FinitePolePilotBox (phaseBounds)
 open FinitePolePilotChain (diskCap subst_diskCap disk_cap_at)
 open FinitePolePilotTransfer (coefficientRows subst_coefficientRows rows_at)
@@ -73,37 +71,24 @@ def exitTurn : PTm n := ofGaussian (code (ZT.ofNat zero) (ZT.ofNat zero-ZT.ofNat
   simp [chartScale]
 
 theorem chart_scale_bound : Γ ⊢[PRAAx] bounded (chartScale : PTm n) two one := by
-  have hn : Γ ⊢[PRAAx] normSq (code (ZT.ofNat zero) (ZT.ofNat two) : PTm n) ≐ two*two := by
-    apply deriveNat
-    rw [ComplexLogarithmRemainder.normSq_eval]
-    simp only [eval_re_code,eval_im_code,ZT.toZ_ofNat]
-    ipra_simps
-    ring
-  exact bounded_of_cleared _ _ _ _ _ (le_refl one) (le_refl one) (ofGaussian_represents _ _ (le_refl one))
-    (by ipra_rw [hn]; ipra_le 0)
+  ipra_gauss_bound using [chartScale]
 
 theorem exit_turn_bound : Γ ⊢[PRAAx] bounded (exitTurn : PTm n) one one := by
-  have hn : Γ ⊢[PRAAx] normSq (code (ZT.ofNat zero) (ZT.ofNat zero-ZT.ofNat one) : PTm n) ≐ one := by
+  ipra_gauss_bound using [exitTurn]
+  have hn : Γ ⊢[PRAAx] ComplexLogarithmRemainder.normSq
+      (code (ZT.ofNat zero) (ZT.ofNat zero - ZT.ofNat one) : PTm n) ≐ one := by
     apply deriveNat
     rw [ComplexLogarithmRemainder.normSq_eval]
-    simp only [eval_re_code,eval_im_code,ZT.toZ_ofNat,ZT.toZ_sub]
+    simp only [ComplexLogarithmRemainder.eval_re_code, ComplexLogarithmRemainder.eval_im_code,
+      ZT.toZ_ofNat, ZT.toZ_sub]
     ipra_simps
     ring
-  exact bounded_of_cleared _ _ _ _ _ (le_refl one) (le_refl one) (ofGaussian_represents _ _ (le_refl one))
-    (by ipra_rw [hn]; ipra_le 0)
+  ipra_rw [hn]
+  ipra_le 0
 
 /-- `2i · (-i) = 2`. -/
 theorem scale_turn : Γ ⊢[PRAAx] qmul (chartScale : PTm n) exitTurn ≐ radiusPoint two one := by
-  let a : PTm n := code (ZT.ofNat zero) (ZT.ofNat two)
-  let b : PTm n := code (ZT.ofNat zero) (ZT.ofNat zero-ZT.ofNat one)
-  have he : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (ComplexLogarithmRemainder.mul a b) (radiusNumerator two) := by
-    apply GaussianRootAlgebra.equal_of_values <;>
-      simp only [a,b,radiusNumerator,GaussianRootAlgebra.re_mul,GaussianRootAlgebra.im_mul,eval_re_code,eval_im_code,
-        ZT.toZ_sub,ZT.toZ_ofNat] <;> ipra_simps <;> ring
-  exact GaussianRationalHorner.cleared_input_exact _ _ one (qmul_canonical _ _) (le_refl one)
-    (represents_congr (.eqRefl _) he (one_mul one)
-      (qmul_represents _ _ a b one one (le_refl _) (le_refl _)
-        (ofGaussian_represents a one (le_refl one)) (ofGaussian_represents b one (le_refl one))))
+  ipra_gauss_eq using [chartScale, exitTurn, radiusPoint, radiusNumerator]
 
 /-- The point `0/2` used as the displacement `v` at the exit. -/
 def exitShift : PTm n := radiusPoint zero two
@@ -116,19 +101,9 @@ theorem exit_shift_bound : Γ ⊢[PRAAx] bounded (exitShift : PTm n) one one :=
 def exitPoint : PTm n :=
   qmul exitTurn (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) exitShift))
 
-private theorem eight_positive : Γ ⊢[PRAAx] le one (num 8 : PTm n) := by ipra_pos
-
 /-- **The exit identity** `2i · exitPoint = 1`. -/
 theorem exit_point : Γ ⊢[PRAAx] qmul (chartScale : PTm n) exitPoint ≐ qone := by
-  unfold exitPoint
-  exact (qmul_associative _ _ _).eqSymm.eqTrans ((qmul_congr scale_turn
-    ((qmul_congr (.eqRefl _) (radius_add_same (num 8) zero two Common.one_le_two)).eqTrans
-      ((radius_multiply one (num 8) (num 8+zero) two eight_positive Common.one_le_two).eqTrans
-        ((radius_congr (by ipra_ring) (by ipra_ring)).eqTrans
-          (radius_rescale one two (num 8) Common.one_le_two eight_positive))))).eqTrans
-    ((radius_multiply two one one two (le_refl one) Common.one_le_two).eqTrans
-      ((radius_congr (by ipra_ring) (.eqRefl _)).eqTrans
-        (radius_rescale one one two (le_refl one) Common.one_le_two))))
+  ipra_gauss_eq using [exitPoint, exitShift, chartScale, exitTurn, radiusPoint, radiusNumerator]
 
 /-! ### The lifted quadrature -/
 
@@ -155,30 +130,19 @@ theorem lift_matrix (w a : PTm 2) (i j Y : PTm n) :
   rw [matrix_entry,matrix_entry]
   simp only [entry,lift_at]
 
-private theorem lift_entry (w a : PTm 2) (i j t X : PTm n) :
-    Γ ⊢[PRAAx] inst2 (columnBody (matrix (lift w) (lift a))) i (pairT j (pairT t X)) ≐
-      inst2 (columnBody (matrix w a)) i (pairT j X) := by
-  have left := column_entry (Γ := Γ) (matrix (lift w) (lift a)) i j (pairT t X)
-  rw [lift_matrix] at left
-  exact left.eqTrans ((congrInst3 (matrix w a) (.eqRefl _) (.eqRefl _) (snd_pair t X)).eqTrans
-    (column_entry (matrix w a) i j X).eqSymm)
-
 /-- The lifted moments are the moments of the final quadrature. -/
 theorem lift_column (w a : PTm 2) (j N t X : PTm n) :
     Γ ⊢[PRAAx] column (matrix (lift w) (lift a)) j N (pairT t X) ≐ column (matrix w a) j N X := by
-  unfold column
-  apply GaussianRationalFiniteSum.sum_congr_bounded
-  unfold GaussianRationalFiniteSum.termsEqual
-  exact .allI (.impI (by
-    simpa only [Syn.shift, subst_pairT] using
-      lift_entry (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) w a (var 0) (Syn.shift j) (Syn.shift t) (Syn.shift X)))
+  ipra_qsum_congr [_hi]
+  rw [lift_matrix]
+  exact congrInst3 (matrix w a) (.eqRefl _) (.eqRefl _) (snd_pair _ _)
 
 theorem lift_positive (f : PTm 2) (N t X : PTm n) (h : Γ ⊢[PRAAx] positiveTerms f N X) :
-    Γ ⊢[PRAAx] positiveTerms (lift f) N (pairT t X) :=
-  .allI (.impI (by
-    simpa only [Syn.shift, subst_pairT] using
-      positive_congr (lift_eq (Γ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) f (var 0) (Syn.shift t) (Syn.shift X)).eqSymm
-        (h.allOpen.wk.impE Prf.hyp0)))
+    Γ ⊢[PRAAx] positiveTerms (lift f) N (pairT t X) := by
+  unfold positiveTerms
+  ipra_enter [hi]
+  simpa only [Syn.shift] using positive_congr (lift_eq f (var 0) (Syn.shift t) (Syn.shift X)).eqSymm
+    (h.allOpen.wk.impE hi)
 
 theorem lift_rows (w a : PTm 2) (N d t X C P : PTm n) (rows : Γ ⊢[PRAAx] coefficientRows w a N d X C P) :
     Γ ⊢[PRAAx] coefficientRows (lift w) (lift a) N d (pairT t X) C P := by

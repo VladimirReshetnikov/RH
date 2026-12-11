@@ -34,14 +34,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.AgreementEndpointValue
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianDominantPairAlgebra (radiusPoint subst_radiusPoint)
 open GaussianRationalExponentialTail (scalarPrefix)
-open GaussianRationalFiniteSum (termsEqual multiplyBody multiply_body_at)
-open GaussianRationalHorner (evaluate qmul qzero subst_qmul subst_qzero)
+open GaussianRationalFiniteSum (multiplyBody multiply_body_at)
+open GaussianRationalHorner (evaluate qmul qzero)
 open GaussianRationalPolynomialExponential (scalarBody)
 open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianRationalSyntheticDivision (qone subst_qone qmul_congr qmul_zero_left qmul_zero_right)
-open GaussianReciprocalHorner (qmul_one_right)
+open GaussianRationalSyntheticDivision (qone qmul_congr)
 open GaussianGammaCanonicalTailExponential (scalar_zero_point)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
@@ -49,7 +47,7 @@ open PrimeRemainderLaplaceCoefficientBuffer (buffer)
 open SignedGammaWindowSelection.Grid (scalarAt)
 open ActualScheduleWindow (windowProgram)
 open ChartRecentringGuard (constantCap)
-open FinitePolePilotTail (nodeBody nodeData subst_nodeData node_at buffer_as_nodes)
+open FinitePolePilotTail (nodeBody nodeData node_at buffer_as_nodes)
 open NodeJoinMass (nodeJoinStage nodeJoinWeight nodeNorm)
 open AgreementEndpointCentre (centrePoint lastWindow)
 
@@ -59,8 +57,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem node_at_centre (weight argument : PTm 2) (i d y : PTm n) :
     Γ ⊢[PRAAx] inst2 (nodeBody weight argument) i (nodeData (succ d) centrePoint y) ≐
       inst2 (multiplyBody weight) i (pairT qone y) := by
-  have z0 : Γ ⊢[PRAAx] qmul (centrePoint : PTm n) (inst2 argument i y) ≐ qzero :=
-    (qmul_congr (qmul_zero_right (radiusPoint one (num 8))) (.eqRefl _)).eqTrans (qmul_zero_left _)
+  have z0 : Γ ⊢[PRAAx] qmul (centrePoint : PTm n) (inst2 argument i y) ≐ qzero := by
+    ipra_gauss_eq
   have e : Γ ⊢[PRAAx] scalarPrefix (qmul centrePoint (inst2 argument i y)) (succ d) ≐ qone :=
     (GaussianRationalFiniteSum.sum_index_congr scalarBody (.eqRefl (succ d)) z0).eqTrans (scalar_zero_point d)
   exact (node_at weight argument i (succ d) centrePoint y).eqTrans
@@ -71,14 +69,11 @@ theorem node_at_centre (weight argument : PTm 2) (i d y : PTm n) :
 theorem window_centre_value (weight argument : PTm 2) (d N y : PTm n) :
     Γ ⊢[PRAAx] evaluate (buffer weight argument d N y) centrePoint ≐
       GaussianRationalFiniteSum.sum weight N y := by
-  have terms : Γ ⊢[PRAAx] termsEqual (nodeBody weight argument) (multiplyBody weight) N
-      (nodeData (succ d) centrePoint y) (pairT qone y) := by
-    unfold termsEqual; ipra_enter [] using [subst_nodeData, subst_pairT, subst_qmul,
-      subst_radiusPoint, subst_qzero, subst_qone, PTm.subst_num, PTm.subst_succ]
-    exact .impI (node_at_centre weight argument (var 0) _ _)
-  ipra_rw [buffer_as_nodes, GaussianRationalFiniteSum.sum_congr_bounded _ _ N _ _ terms,
-    GaussianRationalFiniteSum.sum_multiply]
-  exact (qmul_commutative _ _).eqTrans (qmul_one_right _ (GaussianRationalFiniteSum.sum_canonical _ _ _))
+  refine Prf.eqTrans ?_ ((GaussianRationalFiniteSum.sum_multiply weight qone N y).eqTrans ?_)
+  · refine (buffer_as_nodes weight argument d N y centrePoint).eqTrans ?_
+    ipra_qsum_congr [_hi]
+    exact (node_at_centre weight argument (var 0) _ _).eqTrans (multiply_body_at weight qone (var 0) _)
+  · ipra_gauss_eq with [GaussianRationalFiniteSum.sum_canonical weight N y]
 
 /-- **The window of the last stage at the centre**: the sum of the normalised node-source weights
 over the window of the stage `T(x)`, at the datum `(T(x), x)`. -/
