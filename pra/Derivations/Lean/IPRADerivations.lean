@@ -8200,6 +8200,7 @@ import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierFrequenc
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierSqrtNormalization
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierPeriodization
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierPeriodizationContinuity
+import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierPeriodizationTail
 import IPRADerivations.Analysis.Euler.Integration.Decay.Increments.GaussianEulerDecaySharedDenominator
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierOddCoefficient
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierEvenCoefficient
