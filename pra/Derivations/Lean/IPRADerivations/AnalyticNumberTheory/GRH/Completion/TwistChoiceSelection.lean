@@ -154,14 +154,16 @@ private theorem unmarked_cases (detector : PTm 2) (d x : PTm n) :
   rw [unmarked_body_at]
   exact band_bit (candidate_cases d x) (eqb_zero_or_one _ _)
 
-private theorem candidate_partition (detector : PTm 2) (d x : PTm n) :
+/-- Each candidate is either marked or unmarked by the same detector. -/
+theorem candidate_partition (detector : PTm 2) (d x : PTm n) :
     Γ ⊢[PRAAx] inst2 (markedBody detector) d x + inst2 (unmarkedBody detector) d x ≐
       inst2 candidateBody d x := by
   rw [marked_body_at, unmarked_body_at, candidate_body_at]
   exact ((mul_add _ _ _).eqSymm.eqTrans
     (congrMul (.eqRefl _) (eqb_compl_add (inst2 detector d x) zero))).eqTrans (by ipra_ring)
 
-private theorem chosen_of_hit (test : PTm 2) (D x : PTm n)
+/-- A positive hit for the unmarked mask certifies the exact bounded selector. -/
+theorem chosen_of_hit (test : PTm 2) (D x : PTm n)
     (hit : Γ ⊢[PRAAx] BoundedReflection.exB (unmarkedBody test) (succ D) x ≐ one) :
     let d := chosen test D x
     Γ ⊢[PRAAx] le d D ⋏ ((candidateBit d x ≐ one) ⋏ (inst2 test d x ≐ zero)) := by
