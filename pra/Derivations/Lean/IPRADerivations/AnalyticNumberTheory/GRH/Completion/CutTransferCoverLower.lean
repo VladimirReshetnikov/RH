@@ -81,7 +81,8 @@ open RetainedInteriorKernelCoordinates (rootAbscissa)
 open RetainedInteriorRootSquare (strictInterior)
 open RetainedRightCrossingSeparation (rightVertexRow)
 open TubeMarksNodes (factorsApart)
-open CutTransferCounted (counted_table_lower)
+open CutTransferCounted (counted_table_lower_at_reserve)
+open CountedDiskPrincipalRemainderUpperTransfer (reserve_at_report)
 open CutTransferCoverGuard (principal_chart_guard)
 open CutTransferCoverRow (coverRow root_cover)
 open CutTransferCut (LowerAwayFromRoots HighStageCut TablesClose SizeRoom cut_transfer context_guards
@@ -93,6 +94,38 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 
 /-! ### One point, one context -/
+
+/-- The chart may come from a different modulus. The row construction
+covers the whole height through J + 8. -/
+theorem covered_table_lower_at_reserve (q J L T S X U r a G g x : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hβ : Γ ⊢[PRAAx] le (num 89) (majorantBits q J)) (hL : Γ ⊢[PRAAx] le (num 8) L)
+    (hT : Γ ⊢[PRAAx] le one T) (hS : Γ ⊢[PRAAx] le one S)
+    (hU : Γ ⊢[PRAAx] le U (S*(J+num 8))) (hG : Γ ⊢[PRAAx] le one G)
+    (hr : Γ ⊢[PRAAx] canonical r) (hi : Γ ⊢[PRAAx] strictInterior J S X U r)
+    (cut : Γ ⊢[PRAAx] lt ((num 8*T+one)*rawDen r) ((num 16*T)*rootAbscissa J r)) :
+    let H := J+num 8
+    let V := denominatorT q L H (resolutionT q L H)
+    let t := reportSplitStage q J L
+    let E := majorantBits q J*(num 13+num 11*succ g)
+    (Γ ⊢[PRAAx] le (num 8*T) (V*V)) →
+    (Γ ⊢[PRAAx] le (num 15*G) (num 8*a*unit g)) →
+    (Γ ⊢[PRAAx] le (x+unit E) (unit (two*succ t))) →
+    (Γ ⊢[PRAAx] factorsApart (PrincipalTaylorSplit.roots q J t) r a G ⟶
+      lower (evaluate (PrincipalTaylorSplit.source q J (succ t)) r) x
+        (unit E*unit (two*succ t))) := by
+  intro H V t E mesh hsep hx
+  let j := coverRow V (rawDen r) (rightVertexRow H r)
+  let c := vertexCenter J V H j
+  let w := normalized r c
+  have hV : Γ ⊢[PRAAx] le one V := denominator_positive q L H (resolutionT q L H) hq
+    (by ipra_le!) (by ipra_pos using [resolutionT])
+  have cov := root_cover J V H T S X U r hV hT hS hU hr hi cut mesh
+  refine .impI ?_
+  exact lower_congr (evaluate_congr (.eqRefl _) cov.andE₁.wk) (.eqRefl _) (.eqRefl _)
+    (counted_table_lower_at_reserve q J L j w g x hq.wk hβ.wk hL.wk cov.andE₂.andE₁.wk
+      cov.andE₂.andE₂.andE₁.wk cov.andE₂.andE₂.andE₂.wk
+      (principal_chart_guard q J t c r a G g (report_split_success q J L hq hL).wk hG.wk
+        hsep.wk Prf.hyp0) hx.wk)
 
 /-- **The lower bound of the table at a point right of the cut, away from the roots of the split.**
 `J = reportJT q y`; the stage is that of the length term `L`; `T` is the length of the cut. -/
@@ -113,21 +146,8 @@ theorem covered_table_lower (q y J L T S X U r a G g x : PTm n) (hJ : J = report
       lower (evaluate (PrincipalTaylorSplit.source q J (succ t)) r) x
         (unit E*unit (two*succ t))) := by
   subst hJ
-  intro H V t E mesh hsep hx
-  let J := reportJT q y
-  let j := coverRow V (rawDen r) (rightVertexRow H r)
-  let c := vertexCenter J V H j
-  let w := normalized r c
-  have hV : Γ ⊢[PRAAx] le one V := denominator_positive q L H (resolutionT q L H) hq
-    (by ipra_le!) (by ipra_pos using [resolutionT])
-  have wide : Γ ⊢[PRAAx] le U (S*H) := le_trans hU (mul_le_mul_left S (by ipra_le! using [H]))
-  have cov := root_cover J V H T S X U r hV hT hS wide hr hi cut mesh
-  refine .impI ?_
-  exact lower_congr (evaluate_congr (.eqRefl _) cov.andE₁.wk) (.eqRefl _) (.eqRefl _)
-    (counted_table_lower q y L j w g x hq.wk hy.wk hL.wk cov.andE₂.andE₁.wk
-      cov.andE₂.andE₂.andE₁.wk cov.andE₂.andE₂.andE₂.wk
-      (principal_chart_guard q J t c r a G g (report_split_success q J L hq hL).wk hG.wk
-        hsep.wk Prf.hyp0) hx.wk)
+  exact covered_table_lower_at_reserve q _ L T S X U r a G g x hq (reserve_at_report q y hq hy)
+    hL hT hS (le_trans hU (mul_le_mul_left S (by ipra_le!))) hG hr hi cut
 
 /-! ### The named hypothesis of the cut transfer -/
 
@@ -226,6 +246,7 @@ theorem counted_cut_transfer (n₀ y q L a G g x e F : PTm n)
     (by ipra_pos) excl close
     (lower_away_from_roots n₀ y q L a G g x hn₀ hq hy hL hG hTL hsep hx) size
 
+#print axioms covered_table_lower_at_reserve
 #print axioms covered_table_lower
 #print axioms lower_away_from_roots_of_mesh
 #print axioms mesh_of_length

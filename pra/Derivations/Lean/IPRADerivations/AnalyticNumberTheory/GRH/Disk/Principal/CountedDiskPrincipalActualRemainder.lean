@@ -29,7 +29,7 @@ open CountedDiskPrincipalSplitCenter (reference_center_lower report_split_succes
 open CountedDiskPrincipalSplitChart (reference reportSplitStage splitDegree)
 open CountedDiskPrincipalTaylorChart (vertexCenter vertexQuery vertex_query_bound)
 open CountedDiskRemainderNormMargin (normalization)
-open CountedDiskPrincipalRemainderUpperTransfer (report_remainder_lower)
+open CountedDiskPrincipalRemainderUpperTransfer (remainder_lower_at_reserve reserve_at_report)
 open CountedDiskMercatorPhysicalQuery (queryInput query_input_bound query_readback)
 open CountedDiskCauchyUnitCircle (unitCircleCap)
 open CountedDiskUnitCenteredMean (center_upper)
@@ -104,6 +104,32 @@ theorem remainder_at_center (q J L j : PTm n)
     (outside_length q J t c) bound root (selected_factorization q J t c qzero split)
   exact remainder_center_lower R (length R) f g (num 16) root read (reference_center_lower q J L j hq hL hj)
 
+/-- Use the same reflected lower margin on any chart with the reserve. -/
+theorem actual_margin_at_reserve (q J L j w : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hβ : Γ ⊢[PRAAx] le (num 89) (majorantBits q J))
+    (hL : Γ ⊢[PRAAx] le (num 8) L)
+    (hw : Γ ⊢[PRAAx] canonical w) (hb : Γ ⊢[PRAAx] bounded w (num 4) (num 5)) :
+    let H := J+num 8
+    let S := denominatorT q L H (resolutionT q L H)
+    let t := reportSplitStage q J L
+    let c := vertexCenter J S H j
+    let G := remainder q J t c
+    (Γ ⊢[PRAAx] le j (two*H*S)) →
+    (Γ ⊢[PRAAx] unitCircleCap G (majorantT q H)) →
+    (Γ ⊢[PRAAx] lower (evaluate G w) one (unit (num 13*majorantBits q J))) := by
+  intro H S t c G hj hcap
+  let R := selectedRoots q J t c
+  let U := outwardRoots q J t c
+  let v := queryInput w
+  have center := remainder_at_center q J L j hq hL hj
+  have out := remainder_lower_at_reserve q J G (length U+length R) R U v hβ
+    (remainder_length q J t c) (selected_root_radii q J t c) (outward_root_radii q J t c)
+    (query_input_bound w hb) (normalized_remainder q J t c) center hcap
+  have ev : Γ ⊢[PRAAx] evaluate G (CountedDiskMercatorFactor.chartPoint (CountedDiskPoissonKernelMean.query v)) ≐
+      evaluate G w := by
+    ipra_congr (evaluate (var 0) (var 1) : PTm 2) with [.eqRefl _,query_readback w hw]
+  exact lower_congr ev (.eqRefl _) (.eqRefl _) out
+
 /-- The original unit-circle cap suffices for the reflected lower margin at
 any canonical active point of radius at most four fifths. -/
 theorem actual_report_margin (q y L j w : PTm n)
@@ -118,19 +144,10 @@ theorem actual_report_margin (q y L j w : PTm n)
     let G := remainder q J t c
     (Γ ⊢[PRAAx] le j (two*H*S)) →
     (Γ ⊢[PRAAx] unitCircleCap G (majorantT q H)) →
-    (Γ ⊢[PRAAx] lower (evaluate G w) one (unit (num 13*majorantBits q J))) := by
-  intro J H S t c G hj hcap
-  let R := selectedRoots q J t c
-  let U := outwardRoots q J t c
-  let v := queryInput w
-  have center := remainder_at_center q J L j hq hL hj
-  have out := report_remainder_lower q y G (length U+length R) R U v hq hy
-    (remainder_length q J t c) (selected_root_radii q J t c) (outward_root_radii q J t c)
-    (query_input_bound w hb) (normalized_remainder q J t c) center hcap
-  have ev : Γ ⊢[PRAAx] evaluate G (CountedDiskMercatorFactor.chartPoint (CountedDiskPoissonKernelMean.query v)) ≐
-      evaluate G w := by
-    ipra_congr (evaluate (var 0) (var 1) : PTm 2) with [.eqRefl _,query_readback w hw]
-  exact lower_congr ev (.eqRefl _) (.eqRefl _) out
+    (Γ ⊢[PRAAx] lower (evaluate G w) one (unit (num 13*majorantBits q J))) :=
+  actual_margin_at_reserve q (reportJT q y) L j w hq (reserve_at_report q y hq hy) hL hw hb
+
+#print axioms actual_margin_at_reserve
 
 /-- Feed the actual active vertex to the original raw margin receiver. -/
 theorem actual_raw_margin (q N y i j : PTm n)

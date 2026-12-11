@@ -70,9 +70,9 @@ open GaussianRationalDistanceOrder (distance_radius_mono distance_symmetric)
 open CountedDiskBlaschkeCount (count_of_center_with_reserve)
 open CountedDiskBlaschkeRemainderPolynomial (remainder_factorization)
 open CountedDiskMarginArithmetic (original_polynomial_margin)
-open CountedDiskPrincipalActualRemainder (remainder remainder_length actual_report_margin)
+open CountedDiskPrincipalActualRemainder (remainder remainder_length actual_margin_at_reserve)
 open CountedDiskPrincipalBoundaryPhase (chart_query_anchor)
-open CountedDiskPrincipalRootCount (report_majorant_bits)
+open CountedDiskPrincipalRemainderUpperTransfer (reserve_at_report)
 open CountedDiskPrincipalSelectedFactors (selectedRoots outwardRoots outsidePolynomial outside_length
   selected_root_radii selected_factorization)
 open CountedDiskPrincipalSplitCenter (reference_center_lower report_split_success)
@@ -90,12 +90,10 @@ open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-- **The counted margin of the returned split at a chart point**, at the stage of the length term
-`L` and with the separation exponent `g`: `|P(w)| ≥ 1/2^(β(13 + 11(g+1)))`. -/
-theorem counted_chart_lower (q y L j w g : PTm n)
-    (hq : Γ ⊢[PRAAx] le one q) (hy : Γ ⊢[PRAAx] le (num 100) y) (hL : Γ ⊢[PRAAx] le (num 8) L)
+/-- The counted chart margin at any chart with at least 89 majorant bits. -/
+theorem counted_chart_lower_at_reserve (q J L j w g : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hβ : Γ ⊢[PRAAx] le (num 89) (majorantBits q J)) (hL : Γ ⊢[PRAAx] le (num 8) L)
     (hw : Γ ⊢[PRAAx] canonical w) (hb : Γ ⊢[PRAAx] bounded w (num 4) (num 5)) :
-    let J := reportJT q y
     let H := J+num 8
     let V := denominatorT q L H (resolutionT q L H)
     let t := reportSplitStage q J L
@@ -105,7 +103,7 @@ theorem counted_chart_lower (q y L j w g : PTm n)
     (Γ ⊢[PRAAx] rootGuard R (length R) w (unit g)) →
     (Γ ⊢[PRAAx] lower (evaluate (reference q J t c) w) one
       (unit (majorantBits q J*(num 13+num 11*succ g)))) := by
-  intro J H V t c R hj guard
+  intro H V t c R hj guard
   let U := outwardRoots q J t c
   let C := outsidePolynomial q J t c
   let G := remainder q J t c
@@ -124,10 +122,63 @@ theorem counted_chart_lower (q y L j w g : PTm n)
       (reference_center_lower q J L j hq hL hj)
       (center_upper G _ M (remainder_length q J t c) hcap)
       (GaussianRootSchedule.binary_length_correct (Γ := Γ) (two*M)).andE₁
-      (report_majorant_bits q y)
+      (le_trans (by ipra_le!) hβ)
   exact original_polynomial_margin (reference q J t c) C R (length U) (length R) w β g
     (outside_length q J t c) hb root guard count
-    (actual_report_margin q y L j w hq hy hL hw hb hj hcap) (selected_factorization q J t c w hs)
+    (actual_margin_at_reserve q J L j w hq hβ hL hw hb hj hcap) (selected_factorization q J t c w hs)
+
+/-- **The counted margin of the returned split at a chart point**, at the stage of the length term
+`L` and with the separation exponent `g`: `|P(w)| ≥ 1/2^(β(13 + 11(g+1)))`. -/
+theorem counted_chart_lower (q y L j w g : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hy : Γ ⊢[PRAAx] le (num 100) y) (hL : Γ ⊢[PRAAx] le (num 8) L)
+    (hw : Γ ⊢[PRAAx] canonical w) (hb : Γ ⊢[PRAAx] bounded w (num 4) (num 5)) :
+    let J := reportJT q y
+    let H := J+num 8
+    let V := denominatorT q L H (resolutionT q L H)
+    let t := reportSplitStage q J L
+    let c := vertexCenter J V H j
+    let R := selectedRoots q J t c
+    (Γ ⊢[PRAAx] le j (two*H*V)) →
+    (Γ ⊢[PRAAx] rootGuard R (length R) w (unit g)) →
+    (Γ ⊢[PRAAx] lower (evaluate (reference q J t c) w) one
+      (unit (majorantBits q J*(num 13+num 11*succ g)))) :=
+  counted_chart_lower_at_reserve q (reportJT q y) L j w g hq (reserve_at_report q y hq hy) hL hw hb
+
+/-- The counted table margin at any chart with at least 89 majorant bits. -/
+theorem counted_table_lower_at_reserve (q J L j w g x : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hβ : Γ ⊢[PRAAx] le (num 89) (majorantBits q J)) (hL : Γ ⊢[PRAAx] le (num 8) L)
+    (hw : Γ ⊢[PRAAx] canonical w) (hb : Γ ⊢[PRAAx] bounded w (num 4) (num 5)) :
+    let H := J+num 8
+    let V := denominatorT q L H (resolutionT q L H)
+    let t := reportSplitStage q J L
+    let c := vertexCenter J V H j
+    let R := selectedRoots q J t c
+    let E := majorantBits q J*(num 13+num 11*succ g)
+    (Γ ⊢[PRAAx] le j (two*H*V)) →
+    (Γ ⊢[PRAAx] rootGuard R (length R) w (unit g)) →
+    (Γ ⊢[PRAAx] le (x+unit E) (unit (two*succ t))) →
+    (Γ ⊢[PRAAx] lower (evaluate (PrincipalTaylorSplit.source q J (succ t)) (chartPoint c w)) x
+      (unit E*unit (two*succ t))) := by
+  intro H V t c R E hj guard hx
+  let z := chartPoint c w
+  have hE : Γ ⊢[PRAAx] le one (unit E) := unit_positive E
+  have hW : Γ ⊢[PRAAx] le one (unit (two*succ t)) := unit_positive _
+  have hD : Γ ⊢[PRAAx] le one (unit E*unit (two*succ t)) := Common.one_le_mul _ _ hE hW
+  have hV : Γ ⊢[PRAAx] le one V := denominator_positive q L H (resolutionT q L H) hq
+    (le_trans (Common.one_le_succ (num 7)) hL) (unit_positive _)
+  have hs := report_split_success q J L hq hL
+  have atSplit : Γ ⊢[PRAAx] lower (evaluate (CountedDiskPrincipalSplitChart.splitBuffer q J t) z)
+      (x+unit E) (unit E*unit (two*succ t)) :=
+    lower_mono _ one (unit E) (x+unit E) (unit E*unit (two*succ t)) hE hD
+      (le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_left (unit E) hx))
+      (lower_congr (reference_value q J t c w hs) (.eqRefl _) (.eqRefl _)
+        (counted_chart_lower_at_reserve q J L j w g hq hβ hL hw hb hj guard))
+  exact lower_after_error _ _ x (unit E) (unit E*unit (two*succ t)) hE hD atSplit
+    (distance_radius_mono _ _ one (unit (two*succ t)) (unit E) (unit E*unit (two*succ t)) hW hD
+      (le_congr (by ipra_ring) (.eqRefl _) (le_refl _))
+      (distance_symmetric _ _ _ _ hW (PrincipalTaylorSplitValueError.scheduled_inner_error q J t z hs
+        (chart_query_anchor J V H j w hV (le_refl _) (le_congr (.eqRefl j) (by ipra_ring) hj)
+          (bounded_radius_mono w _ _ _ _ (Common.one_le_succ (num 4)) (le_refl one) (by ipra_le 1) hb)))))
 
 /-- **The counted margin of the table at the point of the chart.** With `E = β(13 + 11(g+1))`,
 `z = chartPoint c w`: `|source q J (t+1) (z)| ≥ x/(2^E·2^(2(t+1)))` if `x + 2^E ≤ 2^(2(t+1))`. -/
@@ -145,29 +196,12 @@ theorem counted_table_lower (q y L j w g x : PTm n)
     (Γ ⊢[PRAAx] rootGuard R (length R) w (unit g)) →
     (Γ ⊢[PRAAx] le (x+unit E) (unit (two*succ t))) →
     (Γ ⊢[PRAAx] lower (evaluate (PrincipalTaylorSplit.source q J (succ t)) (chartPoint c w)) x
-      (unit E*unit (two*succ t))) := by
-  intro J H V t c R E hj guard hx
-  let z := chartPoint c w
-  have hE : Γ ⊢[PRAAx] le one (unit E) := unit_positive E
-  have hW : Γ ⊢[PRAAx] le one (unit (two*succ t)) := unit_positive _
-  have hD : Γ ⊢[PRAAx] le one (unit E*unit (two*succ t)) := Common.one_le_mul _ _ hE hW
-  have hV : Γ ⊢[PRAAx] le one V := denominator_positive q L H (resolutionT q L H) hq
-    (le_trans (Common.one_le_succ (num 7)) hL) (unit_positive _)
-  have hs := report_split_success q J L hq hL
-  have atSplit : Γ ⊢[PRAAx] lower (evaluate (CountedDiskPrincipalSplitChart.splitBuffer q J t) z)
-      (x+unit E) (unit E*unit (two*succ t)) :=
-    lower_mono _ one (unit E) (x+unit E) (unit E*unit (two*succ t)) hE hD
-      (le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_left (unit E) hx))
-      (lower_congr (reference_value q J t c w hs) (.eqRefl _) (.eqRefl _)
-        (counted_chart_lower q y L j w g hq hy hL hw hb hj guard))
-  exact lower_after_error _ _ x (unit E) (unit E*unit (two*succ t)) hE hD atSplit
-    (distance_radius_mono _ _ one (unit (two*succ t)) (unit E) (unit E*unit (two*succ t)) hW hD
-      (le_congr (by ipra_ring) (.eqRefl _) (le_refl _))
-      (distance_symmetric _ _ _ _ hW (PrincipalTaylorSplitValueError.scheduled_inner_error q J t z hs
-        (chart_query_anchor J V H j w hV (le_refl _) (le_congr (.eqRefl j) (by ipra_ring) hj)
-          (bounded_radius_mono w _ _ _ _ (Common.one_le_succ (num 4)) (le_refl one) (by ipra_le 1) hb)))))
+      (unit E*unit (two*succ t))) :=
+  counted_table_lower_at_reserve q (reportJT q y) L j w g x hq (reserve_at_report q y hq hy) hL hw hb
 
+#print axioms counted_chart_lower_at_reserve
 #print axioms counted_chart_lower
+#print axioms counted_table_lower_at_reserve
 #print axioms counted_table_lower
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CutTransferCounted

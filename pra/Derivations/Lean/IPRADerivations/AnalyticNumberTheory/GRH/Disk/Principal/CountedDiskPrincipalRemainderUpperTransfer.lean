@@ -40,19 +40,23 @@ private theorem lower_denominator_mono (z D E : PTm n) (hD : Γ ⊢[PRAAx] le on
       (le_congr (by ipra_ring) (by ipra_ring) (le_mul_mono hE hE))
   exact RationalArgmin.transitive order hz
 
-/-- Use the literal report majorant on the original unit circle. The
-center bound and exact normalization yield the required original
-(2^{-13β}) margin on the same reflected polynomial at the active query. -/
-theorem report_remainder_lower (q y G d R U v : PTm n)
-    (hq : Γ ⊢[PRAAx] le one q) (hy : Γ ⊢[PRAAx] le (num 100) y)
+/-- The reserve needed by the reflected norm estimate. -/
+theorem reserve_at_report (q y : PTm n) (hq : Γ ⊢[PRAAx] le one q)
+    (hy : Γ ⊢[PRAAx] le (num 100) y) :
+    Γ ⊢[PRAAx] le (num 89) (majorantBits q (reportJT q y)) :=
+  le_trans (le_of_eq_add (d := num 13) (by ipra_ring)) (majorant_reserve q y hq hy)
+
+/-- The estimate needs only the numerical reserve, so the chart may
+be kept fixed when changing the modulus. -/
+theorem remainder_lower_at_reserve (q J G d R U v : PTm n)
+    (hβ : Γ ⊢[PRAAx] le (num 89) (majorantBits q J))
     (hG : Γ ⊢[PRAAx] length G ≐ succ d)
     (hR : Γ ⊢[PRAAx] rootRadii R (length R)) (hU : Γ ⊢[PRAAx] outsideRoots U)
     (hv : Γ ⊢[PRAAx] bounded v (num 12) one) (he : Γ ⊢[PRAAx] normalization G R U)
     (hc : Γ ⊢[PRAAx] lower (evaluate G qzero) one (num 16))
-    (hcap : Γ ⊢[PRAAx] unitCircleCap G (majorantT q (reportJT q y+num 8))) :
+    (hcap : Γ ⊢[PRAAx] unitCircleCap G (majorantT q (J+num 8))) :
     Γ ⊢[PRAAx] lower (evaluate G (chartPoint (query v))) one
-      (unit (num 13*majorantBits q (reportJT q y))) := by
-  let J := reportJT q y
+      (unit (num 13*majorantBits q J)) := by
   let M := majorantT q (J+num 8)
   let β := majorantBits q J
   let B := β+num 7
@@ -65,9 +69,24 @@ theorem report_remainder_lower (q y G d R U v : PTm n)
   have center : Γ ⊢[PRAAx] lower (evaluate G qzero) one (unit (num 4)) :=
     lower_congr (.eqRefl _) (.eqRefl _) (pw_numeral 2 4).eqSymm hc
   have original := remainder_lower G R U B (num 4) (num 15*M) v hR hU hv he center bh budget
-  have βlarge : Γ ⊢[PRAAx] le (num 89) β :=
-    le_trans (le_of_eq_add (d := num 13) (by ipra_ring)) (majorant_reserve q y hq hy)
   exact lower_denominator_mono _ (unit e) _ (unit_positive e)
-    (pw_le_pw_exp (Common.one_le_succ one) (report_exponent β βlarge)) original
+    (pw_le_pw_exp (Common.one_le_succ one) (report_exponent β hβ)) original
+
+/-- Use the literal report majorant on the original unit circle. The
+center bound and exact normalization yield the required original
+(2^{-13β}) margin on the same reflected polynomial at the active query. -/
+theorem report_remainder_lower (q y G d R U v : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hy : Γ ⊢[PRAAx] le (num 100) y)
+    (hG : Γ ⊢[PRAAx] length G ≐ succ d)
+    (hR : Γ ⊢[PRAAx] rootRadii R (length R)) (hU : Γ ⊢[PRAAx] outsideRoots U)
+    (hv : Γ ⊢[PRAAx] bounded v (num 12) one) (he : Γ ⊢[PRAAx] normalization G R U)
+    (hc : Γ ⊢[PRAAx] lower (evaluate G qzero) one (num 16))
+    (hcap : Γ ⊢[PRAAx] unitCircleCap G (majorantT q (reportJT q y+num 8))) :
+    Γ ⊢[PRAAx] lower (evaluate G (chartPoint (query v))) one
+      (unit (num 13*majorantBits q (reportJT q y))) :=
+  remainder_lower_at_reserve q (reportJT q y) G d R U v (reserve_at_report q y hq hy)
+    hG hR hU hv he hc hcap
+
+#print axioms remainder_lower_at_reserve
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskPrincipalRemainderUpperTransfer
