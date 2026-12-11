@@ -727,6 +727,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiImpri
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiImprimitiveColumn
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiImprimitiveBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.TwistPrimeReciprocity
+import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.TwistOddReciprocity
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RealCharClosure
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CrtTwist
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.DyadicCharacterIntervals
@@ -2992,6 +2993,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistOddNumerators
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistImprimitiveJacobiBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistPairCharacterBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaWeightPower
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistReciprocity
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistCharacterPowerBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistDetectorCount
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistChoiceSelection
