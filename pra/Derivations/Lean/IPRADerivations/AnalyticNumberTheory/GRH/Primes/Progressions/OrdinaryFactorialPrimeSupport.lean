@@ -67,7 +67,7 @@ theorem tail_mask (q M i : PTm n) (hq : Γ ⊢[PRAAx] le one q)
         (.impE outsideFact.wk Prf.hyp0)
     exact mul_eq_zero_of_right (eqb_of_ne outsideBoth)
 
-private theorem cutoff_le (q M : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hM : Γ ⊢[PRAAx] le one M) :
+theorem cutoff_le (q M : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hM : Γ ⊢[PRAAx] le one M) :
     Γ ⊢[PRAAx] le M (q*fact M) := by
   have fpos := Primes.fact_pos (Γ := Γ) M
   have hf := dvd_le' (Common.pos_of_one_le hM) (divides_factorial M M (le_refl _) hM) fpos
