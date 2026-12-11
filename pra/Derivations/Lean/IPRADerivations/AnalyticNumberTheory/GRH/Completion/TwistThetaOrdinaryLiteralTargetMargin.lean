@@ -83,20 +83,25 @@ private theorem row_payment (t z Y C L : PTm n)
   have budget := Common.mul_le_mul (mul_le_mul_left N c) (le_trans paid up)
   exact le_trans (le_congr (.eqRefl _) (by unfold gridDemand; ipra_ring) budget) load
 
-private theorem prefix_error (d X k z Y h A D J : PTm n) (B : ZT n)
+/-- The Legendre prefix can be compared at any later Taylor clock,
+including the one used for the Euler correction at a larger level. -/
+theorem prefix_error_at (d X k z Y h A D J r : PTm n) (B : ZT n)
     (prime : Γ ⊢[PRAAx] Primes.prime (succ d)) (odd : Γ ⊢[PRAAx] par (succ d) ≐ one)
     (hX : Γ ⊢[PRAAx] le (num 768) X) (hk : Γ ⊢[PRAAx] le (num 16) k)
     (heightRoom : Γ ⊢[PRAAx] le (two*(k+one)*(num 12+num 9*h)) X)
     (size : Γ ⊢[PRAAx] le (succ d) (pw X (two*k)))
     (threshold : Γ ⊢[PRAAx] le (num 100*pw two (two*gammaExponent (factorHeight h))) (X*X))
     (hD : Γ ⊢[PRAAx] le one D)
+    (late : Γ ⊢[PRAAx] le (tableErrorDen one X (factorHeight h)) (unit r))
     (inputs : Γ ⊢[PRAAx] evaluatorInputs (succ d) J (D+two*A) (phaseDenominator D) B.pos B.neg D h) :
     let t := pw X k
     let C := X*X+num 3
     let U := uniformSchedule t z Y C
     let b := phaseDenominator D
     let p := powerPrefix U.columns (succ d) U.rowClock (phaseNumerator A D B) b
-    let L := primitiveObservation (succ d) J X (factorHeight h) (centeredQuery J (D+two*A) b B.pos B.neg D)
+    let L := ap2 RetainedTaylorEvaluationName.nameF r
+      (RetainedLocalEvaluatorAgreement.taylorData (succ d) (indexOfRaw (succ d) (legendreRaw (succ d)))
+        J (D+two*A) b B.pos B.neg D)
     Γ ⊢[PRAAx] distanceBounded p L one (prefixErrorDen one X (factorHeight h)) := by
   intro t C U b p L
   let H := factorHeight h
@@ -104,7 +109,6 @@ private theorem prefix_error (d X k z Y h A D J : PTm n) (B : ZT n)
   let Q := prefixErrorDen one X H
   let F := prefixRawDen one X H
   let T := tableErrorDen one X H
-  let r := binaryLength T
   let N := U.columns
   let u := quarterIndex N
   have hX₁ : Γ ⊢[PRAAx] le one X := le_trans (by ipra_le!) hX
@@ -146,7 +150,7 @@ private theorem prefix_error (d X k z Y h A D J : PTm n) (B : ZT n)
       exact (by ipra_ring : Γ ⊢[PRAAx] num 4*(num 12*pw two (gammaExponent H)*((one*X)*(one*X)+num 3)) ≐
         num 3*((num 4*pw two (gammaExponent H)*((one*X)*(one*X)+num 3))*num 4)).eqTrans
           (congrMul (.eqRefl _) q.eqSymm)
-    exact le_congr e.eqSymm (.eqRefl _) (mul_le_mul_left (num 3) (binary_length_correct T).andE₁)
+    exact le_congr e.eqSymm (.eqRefl _) (mul_le_mul_left (num 3) late)
   have dcut : Γ ⊢[PRAAx] le (coefficientCutoff t) N := le_add_right _ _
   have hN : Γ ⊢[PRAAx] le one N :=
     le_trans (by ipra_pos with [ht] using [coefficientCutoff]) dcut
@@ -215,7 +219,8 @@ theorem literal_table_at_target_of_inputs (d o J ks X k z Y h A D : PTm n) (B : 
     have e : Γ ⊢[PRAAx] pw X (num 4) ≐ X*X*(X*X) := by ipra_pow_eq
     exact le_congr e (.eqRefl _) (pw_le_pw_exp hX₁ (le_trans (by ipra_le!) hk))
   have product := completed_product_at_target d X t z Y h A D B prime hX₂ t₄ cap hD wideHeight hA hB hm residual
-  have near := prefix_error d X k z Y h A D J B prime odd hX hk heightRoom size threshold hD inputs
+  have near := prefix_error_at d X k z Y h A D J r B prime odd hX hk heightRoom size threshold hD
+    (binary_length_correct F).andE₁ inputs
   have hF : Γ ⊢[PRAAx] le one F := by ipra_pos using [F,tableErrorDen]
   have table := distance_radius_mono_den hF (binary_length_correct F).andE₁
     (ordinary_table_error (succ d) o J ks r w prime odd ho inputs.andE₂.andE₁ stage)
@@ -267,6 +272,7 @@ theorem literal_table_at_target (d o J ks X k z Y h A D : PTm n) (B : ZT n)
     wideHeight threshold hD hA hB stage (evaluator_inputs_of_wide (succ d) J (D+two*A)
       (phaseDenominator D) B.pos B.neg D h wide)
 
+#print axioms prefix_error_at
 #print axioms literal_table_at_target_of_inputs
 #print axioms literal_table_at_target
 
