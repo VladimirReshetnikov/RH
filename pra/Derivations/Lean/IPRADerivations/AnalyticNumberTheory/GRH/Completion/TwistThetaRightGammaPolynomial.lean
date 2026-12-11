@@ -29,7 +29,7 @@ open TwistThetaRightCommonInterval (fineStart)
 open TwistThetaRightCommonQuadrature (compactQuadrature)
 open TwistThetaRightCompactVariation (integrand subst_integrand)
 open TwistThetaRightMellinPolynomial (rowBody rowData polynomial_row_at cell_distance logCap log_at_le_cap)
-open TwistThetaRightNamedKernel (namedCell)
+open TwistThetaRightNamedKernel (namedCell namedBody namedData named_at subst_namedData)
 open TwistThetaRightRefinement (suffix meshBody meshData meshValue mesh_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -66,6 +66,21 @@ private theorem singleton_cell_at (i V j p z r w B : PTm n) :
       with [(one_mul a).eqSymm,.eqRefl V,.eqRefl j,.eqRefl z,.eqRefl p] using [subst_sample]
   exact (qmul_congr (.eqRefl m) (unpack.eqTrans time)).eqTrans
     ((qmul_associative m u g).eqSymm.eqTrans (qmul_congr (.eqRefl _) sampleRead))
+
+/-- The singleton compact quadrature is the sum of the exact weighted
+native rows, with the original offset and observation clocks. -/
+theorem singleton_suffix_read (S H V j p z r w B : PTm n) :
+    Γ ⊢[PRAAx] suffix one S H V j p z r (shifted w B) B ≐
+      sum (offB namedBody) H (pairT S (namedData zero V j p z r w B)) := by
+  let a := radiusPoint one V
+  let x := pairT S (meshData one V j p z r (shifted w B) B)
+  let f := offB meshBody
+  refine (sum_multiply f a H x).eqSymm.eqTrans ?_
+  ipra_qsum_congr [_hi] using [a, x, f, subst_namedData, TwistThetaRightRefinement.subst_meshData,
+    GaussianGammaEulerHeadShift.subst_shifted, GaussianDominantPairAlgebra.subst_radiusPoint]
+  ipra_scope i sh Δ
+  exact (singleton_cell_at (Γ := Δ) (sh S+i) (sh V) (sh j) (sh p) (sh z) (sh r) (sh w) (sh B)).eqTrans
+    (named_at (sh S+i) zero (sh V) (sh j) (sh p) (sh z) (sh r) (sh w) (sh B)).eqSymm
 
 /-- Replace the exact original singleton column on a consecutive part of
 the positive time grid by a stored polynomial at the same centered point.
