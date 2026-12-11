@@ -126,6 +126,26 @@ theorem envelope (A B U V j K : PTm n) (hB : Γ ⊢[PRAAx] le one B)
   change Γ ⊢[PRAAx] le (A*A*(pw A j*d)) (B*B*(pw B j*N))
   exact le_congr (by ipra_pow_eq) (by ipra_pow_eq) square
 
+/-- The same squared-exponential bound pays a cubic multiplier for either
+parity. Multiplying the time weight by time still leaves inverse-square
+decay at the right edge. -/
+theorem cubic_envelope (A B U V j K : PTm n) (hB : Γ ⊢[PRAAx] le one B)
+    (hV : Γ ⊢[PRAAx] le one V) (hc : Γ ⊢[PRAAx] le (two*V) U)
+    (hj : Γ ⊢[PRAAx] le j one) (hK : Γ ⊢[PRAAx] le two K) :
+    Γ ⊢[PRAAx] le (pw A (num 3)*weightNumerator A B U V j K)
+      (pw B (num 3)*weightDenominator A B U V j K) := by
+  let a := U*(A*A)
+  let b := V*(B*B)
+  let N := taylorNum a b K
+  let D := taylorDen a b K
+  have hb : Γ ⊢[PRAAx] le one b := by ipra_pos with [hV, hB] using [b]
+  have zeroth := taylor_constant a b K hb
+  have fourth := quartic_bound A B U V K hV hB hc hK
+  have cubic := compare_power A B N D (num 3+j) hB zeroth fourth (by ipra_le! with [hj])
+  change Γ ⊢[PRAAx] le (pw A (num 3)*(pw A j*D)) (pw B (num 3)*(pw B j*N))
+  exact le_congr (by ipra_pow_eq) (by ipra_pow_eq) cubic
+
 #print axioms envelope
+#print axioms cubic_envelope
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaGaussianEnvelope
