@@ -35,7 +35,7 @@ def PacketMatches (q i : PTm n) (e : Fin n → ℕ)
   let p := entry (block q) i
   TableMatches (sndT p) q (fstT p) e χ
 
-private theorem packet_matches_iff (q i : PTm n) (e : Fin n → ℕ)
+theorem packet_matches_iff (q i : PTm n) (e : Fin n → ℕ)
     (hi : termValue i e < termValue (count q) e) (χ : DirichletCharacter ℂ (termValue q e)) :
     PacketMatches q i e χ ↔
       TableMatches (rawTable (rawAt q i) q (totientT q)) q (totientT q) e χ := by
@@ -162,6 +162,20 @@ private theorem induced_reading (q i Q target : PTm n) (e : Fin n → ℕ)
     (matches_congr _ _ _ _ _ e χ' sameTable rfl hLift')
   exact ⟨hd, ψ, hp, match_unique Q target e ht hm' hm⟩
 
+theorem selected_induces_holds (Q target : PTm n) (e : Fin n → ℕ)
+    [NeZero (termValue Q e)] (ht : termValue target e < termValue (count Q) e) :
+    naturalTerms.Holds (induces (conductor Q target) (primitiveOrdinal Q target) Q target) e := by
+  let pos := le one Q
+  let live := lt target (count Q)
+  have hpos : naturalTerms.Holds pos e := by
+    apply (holds_le _ _ _).2
+    change 1 ≤ termValue Q e
+    exact Nat.succ_le_of_lt (NeZero.pos _)
+  have hlive := (holds_lt _ _ _).2 ht
+  exact naturalTerms_sound
+    (selected_induces (Γ := [live, pos]) Q target (Common.pos_of_one_le Prf.hyp1) Prf.hyp0) e
+    (by simp [hpos, live, hlive])
+
 /-- The computed modulus is the conventional character conductor. Its
 selected packet denotes a primitive character whose change of level
 is exactly the original character. -/
@@ -175,15 +189,11 @@ theorem selected_primitive_reading (Q target : PTm n) (e : Fin n → ℕ)
         PacketMatches q o e ψ ∧ ψ.IsPrimitive ∧ changeLevel hd ψ = χ := by
   intro q o
   let pos := le one Q
-  let live := lt target (count Q)
   have hpos : naturalTerms.Holds pos e := by
     apply (holds_le _ _ _).2
     change 1 ≤ termValue Q e
     exact Nat.succ_le_of_lt (NeZero.pos _)
-  have hlive := (holds_lt _ _ _).2 ht
-  have selected := naturalTerms_sound
-    (selected_induces (Γ := [live, pos]) Q target (Common.pos_of_one_le Prf.hyp1) Prf.hyp0) e
-    (by simp [hpos, live, hlive])
+  have selected := selected_induces_holds Q target e ht
   obtain ⟨hd, ψ, hPacket, hLift⟩ := induced_reading q o Q target e ht χ hm selected
   have hcond : χ.conductor = ψ.conductor := by
     rw [← hLift, DirichletCharacter.conductor_changeLevel]
