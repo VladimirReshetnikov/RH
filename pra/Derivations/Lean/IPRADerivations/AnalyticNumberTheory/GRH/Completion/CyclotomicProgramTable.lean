@@ -44,11 +44,10 @@ open GaussianPolynomialMonicCompanion (rowShape)
 open GaussianRationalMonicReduction (singleton singleton_lookup singleton_length)
 open RationalGaussianEmbedding (scalarOne)
 open CyclotomicRowsIntegerCompanion (integerRows)
-open CyclotomicProgramMonicLists (goodList goodSyntax good_formula good_congr cyclotomicStep
-  cyclotomic_step_good tailRows tail_rows_length tail_rows_shape tail_rows_integer subst_goodList)
-open CyclotomicProgramDivisorProduct (tableGood tableGoodSyntax table_good_formula table_good_at
-  divisorProduct divisor_product_good subst_tableGood unit_good)
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
+open CyclotomicProgramMonicLists (goodList good_congr cyclotomicStep cyclotomic_step_good tailRows
+  tail_rows_length tail_rows_shape tail_rows_integer)
+open CyclotomicProgramDivisorProduct (tableGood table_good_at divisorProduct divisor_product_good
+  unit_good)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr subst_length append
   append_length append_left append_right)
@@ -171,17 +170,10 @@ theorem table_good_step (N : PTm n) (ih : Γ ⊢[PRAAx] tableGood (table N) (suc
 
 /-- **Every list of the table is good.** -/
 theorem table_good (N : PTm n) : Γ ⊢[PRAAx] tableGood (table N) (succ N) := by
-  let S := tableGoodSyntax (table (var 0 : PTm (n+1))) (succ (var 0))
-  have all : Γ ⊢[PRAAx] .all (tableGood (table (var 0 : PTm (n+1))) (succ (var 0))) := by
-    change Γ ⊢[PRAAx] .all (formula S)
-    apply Foundations.BoundedSyntaxInduction.induction S
-    · simp only [S, table_good_formula, subst_tableGood, subst_table, PTm.subst_succ, Syn.subst_var,
-        Syn.inst_zero]
-      exact table_good_base
-    · simp only [S, table_good_formula, subst_tableGood, subst_table, PTm.subst_succ, Syn.subst_var,
-        Syn.repl_zero]
-      exact table_good_step _ Prf.hyp0
-  ipra_elim all at N using [subst_tableGood, subst_table, PTm.subst_succ]
+  ipra_binduct N
+  · exact table_good_base
+  · ipra_step [ih]
+    exact table_good_step _ ih
 
 theorem cyclotomic_list_good (N : PTm n) : Γ ⊢[PRAAx] goodList (cyclotomicList N) :=
   table_good_at _ _ _ (table_good N) (le_refl _)

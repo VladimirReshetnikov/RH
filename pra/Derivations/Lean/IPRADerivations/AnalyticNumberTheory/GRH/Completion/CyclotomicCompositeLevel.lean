@@ -39,21 +39,14 @@ open CyclotomicRowsEulerRows (differentRows)
 open CyclotomicProgramTable (cyclotomicRow)
 open CyclotomicExactDivides (exactAt cyclotomicExact divisorMonic divisorDegree exact_at_of)
 open CyclotomicFactorPrimeExact (selected_level_at_exact_conductor)
-open CyclotomicCompositeStage (coprimeStages exact_step subst_coprimeStages)
+open CyclotomicCompositeStage (coprimeStages exact_step)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
-open FinalLevelCofinalPower (integralDenominator integralNumerator piBracketConclusion piPrecision)
+open FinalLevelCofinalPower (piBracketConclusion piPrecision)
 open FinalLevelDifferentNorm (discriminant)
 open FinalLevelPlaceCount (fullCount)
-open FinalLevelPowerWindow (upper)
-open FinalLevelRationalCutoff (roundUp)
-open FinalLevelTargetPower (levelPower)
 open PrimeRemainderAdmissibleConductor (conductor)
 open PrimeRemainderCenterName (source)
-open PrimeRemainderCofinalPrincipalLevel (windowWidth)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
-open PrincipalLevelModulus (progressionModulus)
-open PrincipalLevelPrimeWindowScan (intervalRow selectInterval)
-open PrincipalLevelSplitRoot (betaReal betaImag)
 open PrimeWindowSupplyCofinal (cutoffWithSupply)
 open PrimeWindowTowerFinalSubstitution (supplyThreshold)
 
@@ -91,17 +84,10 @@ theorem exact_succ (N : PTm n) (hCop : Γ ⊢[PRAAx] coprimeStages) (ih : Γ ⊢
 /-- **Every division up to `N` is exact**, from the coprimality step. -/
 theorem cyclotomic_exact (N : PTm n) (hCop : Γ ⊢[PRAAx] coprimeStages) :
     Γ ⊢[PRAAx] cyclotomicExact N := by
-  have tc : Γ.map Fm.shift ⊢[PRAAx] coprimeStages := by
-    simpa only [Fm.shift, subst_coprimeStages] using hCop.shift
-  let S := exactSyntax (var 0 : PTm (n+1))
-  have all : Γ ⊢[PRAAx] .all (cyclotomicExact (var 0 : PTm (n+1))) := by
-    change Γ ⊢[PRAAx] .all (formula S)
-    apply Foundations.BoundedSyntaxInduction.induction S
-    · simp only [S, exact_formula, CyclotomicExactDivides.subst_cyclotomicExact, Syn.subst_var, Syn.inst_zero]
-      exact exact_base
-    · simp only [S, exact_formula, CyclotomicExactDivides.subst_cyclotomicExact, Syn.subst_var, Syn.repl_zero]
-      exact exact_succ _ tc.wk Prf.hyp0
-  simpa only [CyclotomicExactDivides.subst_cyclotomicExact, Syn.subst_var, Syn.inst_zero] using all.allE N
+  ipra_binduct N
+  · exact exact_base
+  · ipra_step [ih] with [hCop]
+    exact exact_succ _ hCop ih
 
 /-- **Exactness at every `m = k+1`**: `∏_{d ∣ m, d < m} Φ_d` divides `X^m − 1`. -/
 theorem exact_at (k : PTm n) (hCop : Γ ⊢[PRAAx] coprimeStages) : Γ ⊢[PRAAx] exactAt k :=

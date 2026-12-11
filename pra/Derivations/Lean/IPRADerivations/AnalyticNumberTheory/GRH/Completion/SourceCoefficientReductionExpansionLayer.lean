@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionPivotProduct
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRationalMatrixFiniteSums
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
 
 /-!
 # The top layer of a bordered filling polynomial is a combination of bordered rows
@@ -71,12 +72,12 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open SourceCoefficientReductionPivotDigits (projection_congr)
 open SourceCoefficientReductionPivotLayout (borderLayout subst_borderLayout)
 open SourceCoefficientReductionPivotPrefix
-  (topPrefix subst_topPrefix heightPrefix subst_heightPrefix upper_prefix_full)
+  (topPrefix heightPrefix upper_prefix_full)
 open SourceCoefficientReductionPivotProduct
-  (prefixCoefficient subst_prefixCoefficient prefix_coefficient_congr rowProjection subst_rowProjection
+  (prefixCoefficient subst_prefixCoefficient prefix_coefficient_congr rowProjection
     parent_top_coefficient product_top_coefficient product_above_zero)
-open TerminalBorderingColumns (columnCount subst_columnCount exponentRadix)
-open TerminalBorderingProjectedExponent (upperRowCode subst_upperRowCode)
+open TerminalBorderingColumns (columnCount exponentRadix)
+open TerminalBorderingProjectedExponent (upperRowCode)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -155,18 +156,6 @@ theorem top_layer_low (A A' R p w u N T e : PTm n) (layout : Γ ⊢[PRAAx] borde
 
 /-! ## The combination of a list of bordered fillings on and above the top layer -/
 
-private theorem shift_term (a Fs Fs' Rs p w u N T K e' t : PTm n)
-    (layouts : Γ ⊢[PRAAx] borderLayouts Fs Fs' Rs p w u N K)
-    (radix : Γ ⊢[PRAAx] le (heightPrefix p (columnCount p)) T) (ht : Γ ⊢[PRAAx] lt t K)
-    (top : Γ ⊢[PRAAx] rowProjection p u N T (e' + topPrefix (succ T) p w u (columnCount p)) ≐ upperRowCode p w) :
-    Γ ⊢[PRAAx] inst2 combinationBody t
-        (combinationData a Fs (succ T) (columnCount p) (e' + topPrefix (succ T) p w u (columnCount p))) ≐
-      inst2 combinationBody t (combinationData a Fs' (succ T) (columnCount p) e') :=
-  (combination_body_at a Fs _ _ _ t).eqTrans
-    ((qmul_congr (.eqRefl _) (product_top_coefficient (entry Fs t) (entry Fs' t) (entry Rs t) p w u N T e'
-      (border_layouts_at Fs Fs' Rs p w u N K t layouts ht) radix top)).eqTrans
-      (combination_body_at a Fs' _ _ _ t).eqSymm)
-
 /-- At a degree `e' + Top` whose row projection is the upper row code, the combination of the
 bordered rows is the combination of the child rows at `e'`, with the same coefficients. -/
 theorem combination_top_shift (a Fs Fs' Rs p w u N T K e' : PTm n)
@@ -175,12 +164,11 @@ theorem combination_top_shift (a Fs Fs' Rs p w u N T K e' : PTm n)
     (top : Γ ⊢[PRAAx] rowProjection p u N T (e' + topPrefix (succ T) p w u (columnCount p)) ≐ upperRowCode p w) :
     Γ ⊢[PRAAx] combination a Fs (succ T) (columnCount p) (e' + topPrefix (succ T) p w u (columnCount p)) K ≐
       combination a Fs' (succ T) (columnCount p) e' K := by
-  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
-  unfold GaussianRationalFiniteSum.termsEqual
-  ipra_enter [ht] with [layouts, radix, top] using [subst_borderLayouts, subst_le, subst_heightPrefix,
-    subst_columnCount, subst_rowProjection, subst_topPrefix, subst_upperRowCode, subst_combinationData,
-    ConciseIPRA.PTm.subst_succ, PTm.subst_add]
-  exact shift_term _ _ _ _ _ _ _ _ _ _ _ (var 0) layouts radix ht top
+  ipra_qsum_congr [ht] with [layouts, radix, top] using [combination]
+  exact (combination_body_at _ _ _ _ _ (var 0)).eqTrans
+    ((qmul_congr (.eqRefl _) (product_top_coefficient _ _ _ _ _ _ _ _ _
+      (border_layouts_at _ _ _ _ _ _ _ _ (var 0) layouts ht) radix top)).eqTrans
+      (combination_body_at _ _ _ _ _ (var 0)).eqSymm)
 
 /-- The combination of the bordered rows vanishes at every degree whose row projection exceeds the
 upper row code. -/
@@ -189,11 +177,7 @@ theorem combination_above_zero (a Fs Fs' Rs p w u N T K e : PTm n)
     (radix : Γ ⊢[PRAAx] le (heightPrefix p (columnCount p)) T)
     (above : Γ ⊢[PRAAx] lt (upperRowCode p w) (rowProjection p u N T e)) :
     Γ ⊢[PRAAx] combination a Fs (succ T) (columnCount p) e K ≐ qzero := by
-  refine GaussianRationalMatrixFiniteSums.sum_zero_of_terms _ _ _ ?_
-  unfold GaussianRationalMatrixFiniteSums.zeroTerms
-  ipra_enter [ht] with [layouts, radix, above] using [subst_borderLayouts, subst_le, subst_lt, subst_heightPrefix,
-    subst_columnCount, subst_rowProjection, subst_upperRowCode, subst_combinationData,
-    ConciseIPRA.PTm.subst_succ]
+  ipra_qsum_zero [ht] with [layouts, radix, above] using [combination]
   exact zero_term _ _ _ _ _ (var 0) (product_above_zero _ _ _ _ _ _ _ _ _
     (border_layouts_at _ _ _ _ _ _ _ _ (var 0) layouts ht) radix above)
 
@@ -205,11 +189,7 @@ theorem combination_low_zero (a Fs Fs' Rs p w u N T K e : PTm n)
     (top : Γ ⊢[PRAAx] rowProjection p u N T e ≐ upperRowCode p w)
     (low : Γ ⊢[PRAAx] lt e (topPrefix (succ T) p w u (columnCount p))) :
     Γ ⊢[PRAAx] combination a Fs (succ T) (columnCount p) e K ≐ qzero := by
-  refine GaussianRationalMatrixFiniteSums.sum_zero_of_terms _ _ _ ?_
-  unfold GaussianRationalMatrixFiniteSums.zeroTerms
-  ipra_enter [ht] with [layouts, radix, top, low] using [subst_borderLayouts, subst_le, subst_lt,
-    subst_heightPrefix, subst_columnCount, subst_rowProjection, subst_upperRowCode, subst_topPrefix,
-    subst_combinationData, ConciseIPRA.PTm.subst_succ]
+  ipra_qsum_zero [ht] with [layouts, radix, top, low] using [combination]
   exact zero_term _ _ _ _ _ (var 0) (top_layer_low _ _ _ _ _ _ _ _ _
     (border_layouts_at _ _ _ _ _ _ _ _ (var 0) layouts ht) radix top low)
 
@@ -231,21 +211,19 @@ theorem bordered_layer_combination (A A' R a Fs Fs' Rs p w u N T K e : PTm n)
     Γ ⊢[PRAAx] prefixCoefficient A (succ T) (columnCount p) e ≐ combination a Fs (succ T) (columnCount p) e K := by
   let d := columnCount p
   let top := topPrefix (succ T) p w u d
-  refine .orE (lt_or_eq_of_le layer) ?_ ?_
-  · exact (product_above_zero A A' R p w u N T e layout.wk radix.wk Prf.hyp0).eqTrans
-      (combination_above_zero a Fs Fs' Rs p w u N T K e layouts.wk radix.wk Prf.hyp0).eqSymm
-  · have code : (upperRowCode p w ≐ rowProjection p u N T e) :: Γ ⊢[PRAAx] rowProjection p u N T e ≐ upperRowCode p w :=
-      Prf.hyp0.eqSymm
-    refine .orE (lt_or_le e top) ?_ ?_
-    · exact (top_layer_low A A' R p w u N T e layout.wk.wk radix.wk.wk code.wk Prf.hyp0).eqTrans
-        (combination_low_zero a Fs Fs' Rs p w u N T K e layouts.wk.wk radix.wk.wk code.wk Prf.hyp0).eqSymm
-    · have degree : le top e :: (upperRowCode p w ≐ rowProjection p u N T e) :: Γ ⊢[PRAAx] e ≐ monus e top + top :=
-        (eq_add_of_le Prf.hyp0).eqTrans (add_comm _ _)
-      have top' := (projection_congr (succ T) N u (exponentRadix p) degree.eqSymm).eqTrans code.wk
+  ipra_cases lt_or_eq_of_le layer as [habove, heq] with [layout, layouts, radix, child]
+  · exact (product_above_zero A A' R p w u N T e layout radix habove).eqTrans
+      (combination_above_zero a Fs Fs' Rs p w u N T K e layouts radix habove).eqSymm
+  · have code := heq.eqSymm
+    ipra_cases lt_or_le e top as [hlow, hge] with [layout, layouts, radix, child, code]
+    · exact (top_layer_low A A' R p w u N T e layout radix code hlow).eqTrans
+        (combination_low_zero a Fs Fs' Rs p w u N T K e layouts radix code hlow).eqSymm
+    · have degree := (eq_add_of_le hge).eqTrans (add_comm _ _)
+      have top' := (projection_congr (succ T) N u (exponentRadix p) degree.eqSymm).eqTrans code
       exact (prefix_coefficient_congr A (succ T) d degree).eqTrans
-        ((product_top_coefficient A A' R p w u N T (monus e top) layout.wk.wk radix.wk.wk top').eqTrans
-          (child.wk.wk.eqTrans
-            ((combination_top_shift a Fs Fs' Rs p w u N T K (monus e top) layouts.wk.wk radix.wk.wk top').eqSymm.eqTrans
+        ((product_top_coefficient A A' R p w u N T (monus e top) layout radix top').eqTrans
+          (child.eqTrans
+            ((combination_top_shift a Fs Fs' Rs p w u N T K (monus e top) layouts radix top').eqSymm.eqTrans
               (combination_congr a Fs (succ T) d K degree.eqSymm))))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionExpansionLayer

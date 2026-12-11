@@ -44,9 +44,8 @@ open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision
   (qzero_canonical qadd_congr qmul_congr qmul_zero_left qmul_zero_right qzero_add)
 open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution
-  (exponentCoefficient exponent_outside data)
+  (exponentCoefficient exponent_outside)
 open LeanProofs.IPRA.Analysis.GaussianRationalDegreeConvolution (degreeConvolution)
-open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (zeroTerms sum_zero_of_terms)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
@@ -78,9 +77,7 @@ theorem vanishes_at (X N e : PTm n) (h : Γ ⊢[PRAAx] rowVanishes X N) :
 /-- The Cauchy sum of a buffer without coefficients and a second buffer is zero. -/
 theorem convolution_zero_left (Z Q N M d : PTm n) (h : Γ ⊢[PRAAx] rowVanishes Z N) :
     Γ ⊢[PRAAx] degreeConvolution Z Q N M d ≐ qzero := by
-  refine sum_zero_of_terms degreeBody (succ N) (data Z Q N M d) ?_
-  unfold zeroTerms
-  ipra_enter [hi] with [h]
+  ipra_qsum_zero [hi] with [h] using [degreeConvolution]
   exact (degree_body_at _ _ _ _ _ (var 0)).eqTrans
     ((term_right_weight _ _ _ _ _ (var 0) (Order.le_of_lt_succ hi)).eqTrans
       ((qmul_congr (vanishes_at _ _ (var 0) h) (.eqRefl _)).eqTrans (qmul_zero_left _)))
@@ -88,9 +85,7 @@ theorem convolution_zero_left (Z Q N M d : PTm n) (h : Γ ⊢[PRAAx] rowVanishes
 /-- The Cauchy sum of a buffer and a buffer without coefficients is zero. -/
 theorem convolution_zero_right (P Z N M d : PTm n) (h : Γ ⊢[PRAAx] rowVanishes Z M) :
     Γ ⊢[PRAAx] degreeConvolution P Z N M d ≐ qzero := by
-  refine sum_zero_of_terms degreeBody (succ N) (data P Z N M d) ?_
-  unfold zeroTerms
-  ipra_enter [hi] with [h]
+  ipra_qsum_zero [_hi] with [h] using [degreeConvolution]
   exact (degree_body_at _ _ _ _ _ (var 0)).eqTrans
     ((term_left_weight _ _ _ _ _ (var 0)).eqTrans
       ((qmul_congr (.eqRefl _) (vanishes_at _ _ _ h)).eqTrans (qmul_zero_right _)))

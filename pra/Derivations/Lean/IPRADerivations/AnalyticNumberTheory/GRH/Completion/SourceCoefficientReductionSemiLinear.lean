@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionSemiColumn
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 
 /-!
 # A finite sum of derivations is linear in the buffer
@@ -25,19 +26,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionSem
 open_ipra
 open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qadd qmul)
-open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision
-  (qzero_canonical qadd_congr qmul_congr qmul_zero_right qzero_add)
+open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qadd qmul)
+open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
 open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution (exponentCoefficient exponent_outside)
-open LeanProofs.IPRA.Analysis.GaussianReciprocalHorner (qmul_associative)
-open LeanProofs.IPRA.Analysis.GaussianRationalPowerAlgebra (qmul_commutative)
-open LeanProofs.IPRA.Analysis.GaussianRationalCoefficientScaling (qmul_add)
-open LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum (termsEqual multiplyBody multiply_body_at)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
 open SourceCoefficientReductionSemiColumn (rowVanishes vanishes_at)
-open SourceCoefficientReductionSemiDerivation
-  (raisingTerm raisingData raisingBody raising_body_at raisingSum derivedRow derived_row_coefficient)
-open SourceCoefficientReductionSemiEuler (eulerCoefficient left_data_at right_data_at sum_pair_add)
+open SourceCoefficientReductionSemiDerivation (raisingTerm raising_body_at raisingSum derivedRow derived_row_coefficient)
+open SourceCoefficientReductionSemiEuler (eulerCoefficient)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} (cB lB dB : PTm 2)
 
@@ -53,36 +48,23 @@ def combinationRow (C A B N α β : PTm n) : Fm PTm n :=
 
 ipra_subst combinationRow [subst_up_shift']
 
-private theorem zero_sum : Γ ⊢[PRAAx] qadd (qzero : PTm n) qzero ≐ qzero := qzero_add _ qzero_canonical
-
 /-- Read `combinationRow` at a degree; above the horizon both sides are zero. -/
 theorem combination_at (C A B N α β e : PTm n) (h : Γ ⊢[PRAAx] combinationRow C A B N α β) :
     Γ ⊢[PRAAx] exponentCoefficient C N e ≐
       qadd (qmul α (exponentCoefficient A N e)) (qmul β (exponentCoefficient B N e)) := by
-  refine .orE (lt_or_le N e) ?_ ?_
-  · exact (exponent_outside C N e Prf.hyp0).eqTrans
-      ((qadd_congr
-        ((qmul_congr (.eqRefl _) (exponent_outside A N e Prf.hyp0)).eqTrans (qmul_zero_right _))
-        ((qmul_congr (.eqRefl _) (exponent_outside B N e Prf.hyp0)).eqTrans (qmul_zero_right _))).eqTrans
-        zero_sum).eqSymm
-  · have h' : le e N :: Γ ⊢[PRAAx] combinationRow C A B N α β := h.wk
-    ipra_elim h' at e with [Order.lt_succ_of_le Prf.hyp0] using [combinationRow]
+  ipra_cases lt_or_le N e as [hlt, hle] with [h]
+  · exact (exponent_outside C N e hlt).eqTrans
+      ((qadd_congr (qmul_congr (.eqRefl _) (exponent_outside A N e hlt))
+        (qmul_congr (.eqRefl _) (exponent_outside B N e hlt))).eqTrans (by ipra_gauss_eq)).eqSymm
+  · ipra_elim h at e with [Order.lt_succ_of_le hle] using [combinationRow]
 
 /-! ## One summand -/
-
-private theorem scale_left (c u e : PTm n) : Γ ⊢[PRAAx] qmul c (qmul u e) ≐ qmul u (qmul c e) :=
-  (qmul_associative c u e).eqSymm.eqTrans
-    ((qmul_congr (qmul_commutative c u) (.eqRefl e)).eqTrans (qmul_associative u c e))
 
 /-- `c (s (α x + β z)) = α (c (s x)) + β (c (s z))`. -/
 private theorem scalar_combination (c s α β x z : PTm n) :
     Γ ⊢[PRAAx] qmul c (qmul s (qadd (qmul α x) (qmul β z))) ≐
-      qadd (qmul α (qmul c (qmul s x))) (qmul β (qmul c (qmul s z))) :=
-  (qmul_congr (.eqRefl c) (qmul_add s (qmul α x) (qmul β z))).eqTrans
-    ((qmul_add c _ _).eqTrans
-      (qadd_congr
-        ((qmul_congr (.eqRefl c) (scale_left s α x)).eqTrans (scale_left c α (qmul s x)))
-        ((qmul_congr (.eqRefl c) (scale_left s β z)).eqTrans (scale_left c β (qmul s z)))))
+      qadd (qmul α (qmul c (qmul s x))) (qmul β (qmul c (qmul s z))) := by
+  ipra_gauss_eq
 
 /-- The summand of a row for a combination of two buffers. -/
 theorem raising_term_combination (C A B N b y d α β a : PTm n)
@@ -101,22 +83,11 @@ theorem raising_sum_combination (C A B N b y K d α β : PTm n)
     (h : Γ ⊢[PRAAx] combinationRow C A B N α β) :
     Γ ⊢[PRAAx] raisingSum cB lB dB C N b y K d ≐
       qadd (qmul α (raisingSum cB lB dB A N b y K d)) (qmul β (raisingSum cB lB dB B N b y K d)) := by
-  refine (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_).eqTrans
-    ((sum_pair_add (multiplyBody (raisingBody cB lB dB)) (multiplyBody (raisingBody cB lB dB)) K
-      (pairT α (raisingData A N b y d)) (pairT β (raisingData B N b y d))).eqSymm.eqTrans
-      (qadd_congr (GaussianRationalFiniteSum.sum_multiply (raisingBody cB lB dB) α K _)
-        (GaussianRationalFiniteSum.sum_multiply (raisingBody cB lB dB) β K _)))
-  unfold termsEqual
-  ipra_enter [ha] with [h]
+  ipra_qsum_congr [_ha] with [h] using [raisingSum]
   exact (raising_body_at cB lB dB _ _ _ _ _ (var 0)).eqTrans
     ((raising_term_combination cB lB dB _ _ _ _ _ _ _ _ _ (var 0) h).eqTrans
-      (qadd_congr
-        ((left_data_at _ _ _ (var 0)).eqTrans
-          ((multiply_body_at (raisingBody cB lB dB) _ (var 0) _).eqTrans
-            (qmul_congr (.eqRefl _) (raising_body_at cB lB dB _ _ _ _ _ (var 0)))))
-        ((right_data_at _ _ _ (var 0)).eqTrans
-          ((multiply_body_at (raisingBody cB lB dB) _ (var 0) _).eqTrans
-            (qmul_congr (.eqRefl _) (raising_body_at cB lB dB _ _ _ _ _ (var 0)))))).eqSymm)
+      (qadd_congr (qmul_congr (.eqRefl _) (raising_body_at cB lB dB _ _ _ _ _ (var 0)).eqSymm)
+        (qmul_congr (.eqRefl _) (raising_body_at cB lB dB _ _ _ _ _ (var 0)).eqSymm)))
 
 /-! ## Vanishing derivations -/
 
@@ -128,15 +99,11 @@ theorem derived_combination_vanishes (C A B N b y K α β : PTm n)
     (hB : Γ ⊢[PRAAx] rowVanishes (derivedRow cB lB dB B N b y K) N) :
     Γ ⊢[PRAAx] rowVanishes (derivedRow cB lB dB C N b y K) N := by
   unfold rowVanishes
-  ipra_enter [he] with [h, hA, hB]
+  ipra_enter [_he] with [h, hA, hB]
+  have hA0 := (derived_row_coefficient cB lB dB _ _ _ _ _ (var 0)).eqSymm.eqTrans (vanishes_at _ _ (var 0) hA)
+  have hB0 := (derived_row_coefficient cB lB dB _ _ _ _ _ (var 0)).eqSymm.eqTrans (vanishes_at _ _ (var 0) hB)
   exact (derived_row_coefficient cB lB dB _ _ _ _ _ (var 0)).eqTrans
     ((raising_sum_combination cB lB dB _ _ _ _ _ _ _ (var 0) _ _ h).eqTrans
-      ((qadd_congr
-        ((qmul_congr (.eqRefl _)
-          ((derived_row_coefficient cB lB dB _ _ _ _ _ (var 0)).eqSymm.eqTrans (vanishes_at _ _ (var 0) hA))).eqTrans
-          (qmul_zero_right _))
-        ((qmul_congr (.eqRefl _)
-          ((derived_row_coefficient cB lB dB _ _ _ _ _ (var 0)).eqSymm.eqTrans (vanishes_at _ _ (var 0) hB))).eqTrans
-          (qmul_zero_right _))).eqTrans zero_sum))
+      ((qadd_congr (qmul_congr (.eqRefl _) hA0) (qmul_congr (.eqRefl _) hB0)).eqTrans (by ipra_gauss_eq)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionSemiLinear

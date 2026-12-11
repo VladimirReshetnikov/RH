@@ -27,16 +27,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CyclotomicProgramDivisorProdu
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open RationalSupMetric (denominatorOf)
 open GaussianRationalMonicReduction (singleton singleton_lookup singleton_length)
-open RationalGaussianEmbedding (scalarZero scalarOne)
+open RationalGaussianEmbedding (scalarOne)
 open RationalPolynomialProductGaussianEmbedding (product)
 open CyclotomicRowsIntegerScalars
-open CyclotomicProgramMonicLists (goodList goodSyntax good_formula good_congr good_of_entries
-  product_good subst_goodList)
+open CyclotomicProgramMonicLists (goodList goodSyntax good_congr good_of_entries product_good)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr subst_length)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -144,19 +142,12 @@ theorem stage_step (T m d : PTm n) (hT : Γ ⊢[PRAAx] tableGood T m)
 /-- Every stage of the fold of a table of good lists is good. -/
 theorem stage_good (T m d : PTm n) (hT : Γ ⊢[PRAAx] tableGood T m) (hd : Γ ⊢[PRAAx] le d m) :
     Γ ⊢[PRAAx] goodList (divisorStage T m d) := by
-  have ts : Γ.map Fm.shift ⊢[PRAAx] tableGood (Syn.shift T) (Syn.shift m) := by
-    simpa only [Fm.shift, subst_tableGood, Syn.shift] using hT.shift
-  let S := stageGoodSyntax (Syn.shift T) (Syn.shift m) (var 0)
-  have all : Γ ⊢[PRAAx] .all (stageGood (Syn.shift T) (Syn.shift m) (var 0)) := by
-    change Γ ⊢[PRAAx] .all (formula S)
-    apply Foundations.BoundedSyntaxInduction.induction S
-    · simp only [S, stage_good_formula, subst_stageGood, Syn.subst_var, Syn.inst_zero,
-        Syn.subst_inst_shift]
-      exact stage_base T m
-    · simp only [S, stage_good_formula, subst_stageGood, Syn.subst_var, Syn.repl_zero,
-        subst_repl_shift]
-      exact stage_step _ _ _ ts.wk Prf.hyp0
-  exact .impE (by ipra_elim all at d using [subst_stageGood, stageGood]) hd
+  have all : Γ ⊢[PRAAx] stageGood T m d := by
+    ipra_binduct d
+    · exact stage_base T m
+    · ipra_step [ih] with [hT]
+      exact stage_step _ _ _ hT ih
+  exact .impE all hd
 
 /-- **The divisor product of a table of good lists is good.** -/
 theorem divisor_product_good (T m : PTm n) (hT : Γ ⊢[PRAAx] tableGood T m) :

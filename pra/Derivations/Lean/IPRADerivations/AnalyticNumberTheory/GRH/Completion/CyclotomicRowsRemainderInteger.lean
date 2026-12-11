@@ -31,7 +31,6 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open RationalSupMetric (denominatorOf)
 open GaussianPolynomialMonicCompanion (rowShape row_shape_at)
-open RationalPolynomialMonicCompanionGaussianEmbedding (normalizedRow companion)
 open RationalPolynomialConstantInjectionGaussianEmbedding (inject constantRow constant_last
   constant_other coefficient_lookup)
 open RationalPolynomialMonicHornerReductionGaussianEmbedding (stage stage_zero stage_succ
@@ -108,19 +107,12 @@ theorem stage_integer (F E m a c L j : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     (iF : Γ ⊢[PRAAx] integerRows F m c) (iE : Γ ⊢[PRAAx] integerRows E L a)
     (hj : Γ ⊢[PRAAx] le j L) :
     Γ ⊢[PRAAx] integerRows (stage F E m a c j) m (width a c j) := by
-  let S := stageRowsSyntax (Syn.shift F) (Syn.shift E) (Syn.shift m) (Syn.shift a) (Syn.shift c)
-    (Syn.shift L) (var 0)
-  have all : Γ ⊢[PRAAx] .all (stageRows (Syn.shift F) (Syn.shift E) (Syn.shift m) (Syn.shift a)
-      (Syn.shift c) (Syn.shift L) (var 0)) := by
-    change Γ ⊢[PRAAx] .all (formula S)
-    apply Foundations.BoundedSyntaxInduction.induction S
-    · simp only [S,stage_rows_formula,subst_stageRows,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift]
-      exact stage_rows_base F E m a c L
-    · simp only [S,stage_rows_formula,subst_stageRows,Syn.subst_var,Syn.repl_zero,subst_repl_shift]
-      ipra_step [ih] with [hm, hF, hE, iF, iE] using [one]
+  have all : Γ ⊢[PRAAx] stageRows F E m a c L j := by
+    ipra_binduct j
+    · exact stage_rows_base F E m a c L
+    · ipra_step [ih] with [hm, hF, hE, iF, iE] using [one]
       exact stage_rows_step _ _ _ _ _ _ _ hm hF hE iF iE ih
-  suffices Γ ⊢[PRAAx] stageRows F E m a c L j from .impE this hj
-  ipra_elim all at j
+  exact .impE all hj
 
 /-! ### The remainder of rows of `X`-degree zero -/
 

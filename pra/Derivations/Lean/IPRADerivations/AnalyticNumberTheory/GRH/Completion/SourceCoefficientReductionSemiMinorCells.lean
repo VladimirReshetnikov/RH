@@ -34,8 +34,6 @@ open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qmul)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qmul_congr)
 open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution
   (exponentCoefficient exponent_inside exponent_outside)
-open LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum (termsEqual multiplyBody multiply_body_at)
-open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (zeroTerms sum_zero_of_terms)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminant (wordCode)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (count)
@@ -55,9 +53,8 @@ local notation "shiftBody" => SourceCoefficientReductionSemiColumn.shiftBody
 
 private theorem words_outside (E b m e : PTm n) (h : Γ ⊢[PRAAx] lt (m * horizon E b m) e) :
     Γ ⊢[PRAAx] signedWordsAtDegree E b m e ≐ qzero := by
-  refine sum_zero_of_terms signedBody (count m) (pairT E (pairT b (pairT m e))) ?_
-  unfold zeroTerms
-  ipra_enter [ht] with [h]
+  change Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum signedBody (count m) (pairT E (pairT b (pairT m e))) ≐ qzero
+  ipra_qsum_zero [_ht] with [h]
   exact (signed_body_at _ _ _ (var 0) _).eqTrans
     (signed_term_at_other_degree _ _ _ (var 0) _ (Common.ne_of_lt (lt_of_le_of_lt
       (term_address_bound _ _ _ (horizon _ _ _) (wordCode _ (var 0)) _ (horizon_covers _ _ _) (le_refl _)) h)))
@@ -154,19 +151,16 @@ theorem raising_term_row (E R b m Rc τ κ k d a : PTm n) :
     Γ ⊢[PRAAx] raisingTerm colourBody labelBody shiftBody (polynomialMinor E b m (horizon E b m))
         (m * horizon E b m) b (columnData b Rc τ k) d a ≐
       GaussianRationalFubini.row cellBody a (count m) (cellData E R b m Rc τ κ k d) := by
-  refine (term_expand E b m Rc τ k d a).eqTrans
-    (((qmul_congr (.eqRefl _)
-        (GaussianRationalFiniteSum.sum_multiply signedBody _ (count m)
-          (pairT E (pairT b (pairT m (d + shiftAt b a k))))).eqSymm).eqTrans
-      (GaussianRationalFiniteSum.sum_multiply (multiplyBody signedBody) _ (count m) _).eqSymm).eqTrans
-      (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_))
-  unfold termsEqual
-  ipra_enter [ht]
-  rw [← GaussianRationalFubini.row_body_at]
-  exact (multiply_body_at (multiplyBody signedBody) _ (var 0) _).eqTrans
-    ((qmul_congr (.eqRefl _)
-      ((multiply_body_at signedBody _ (var 0) _).eqTrans (qmul_congr (.eqRefl _) (signed_body_at _ _ _ (var 0) _)))).eqTrans
-      ((GaussianRationalFubini.row_entry cellBody _ (var 0) _).eqTrans (cell_body_at _ _ _ _ _ _ _ _ _ _ (var 0))).eqSymm)
+  refine (term_expand E b m Rc τ k d a).eqTrans ?_
+  change Γ ⊢[PRAAx]
+    qmul (signed (eqb (entry Rc a) τ) zero)
+      (qmul (digitScalar b (pairT a (succ k)) (d + shiftAt b a k))
+        (GaussianRationalFiniteSum.sum signedBody (count m)
+          (pairT E (pairT b (pairT m (d + shiftAt b a k)))))) ≐
+    GaussianRationalFubini.row cellBody a (count m) (cellData E R b m Rc τ κ k d)
+  ipra_qsum_congr [_ht]
+  exact (qmul_congr (.eqRefl _) (qmul_congr (.eqRefl _) (signed_body_at _ _ _ (var 0) _))).eqTrans
+    (cell_body_at _ _ _ _ _ _ _ _ _ _ (var 0)).eqSymm
 
 /-! ## The double sum -/
 
@@ -177,12 +171,8 @@ theorem raising_sum_cells (E R b m Rc τ κ k q d : PTm n) :
     Γ ⊢[PRAAx] raisingSum colourBody labelBody shiftBody (polynomialMinor E b m (horizon E b m))
         (m * horizon E b m) b (columnData b Rc τ k) q d ≐
       GaussianRationalFubini.rowFirst cellBody q (count m) (cellData E R b m Rc τ κ k d) := by
-  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
-  unfold termsEqual
-  ipra_enter [ha]
-  rw [← GaussianRationalFubini.row_sum_body_at]
+  ipra_qsum_congr [_ha] using [raisingSum]
   exact (raising_body_at colourBody labelBody shiftBody _ _ _ _ _ (var 0)).eqTrans
-    ((raising_term_row _ _ _ _ _ _ _ _ _ (var 0)).eqTrans
-      (GaussianRationalFubini.row_sum_at cellBody (var 0) _ _).eqSymm)
+    (raising_term_row _ _ _ _ _ _ _ _ _ (var 0))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionSemiMinorCells

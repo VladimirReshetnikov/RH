@@ -38,15 +38,15 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CyclotomicExactDegree
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open RationalPolynomialProductGaussianEmbedding (product product_length)
-open CyclotomicProgramMonicLists (cyclotomicStep binomialFull strip quotientDigits)
+open RationalPolynomialProductGaussianEmbedding (product_length)
+open CyclotomicProgramMonicLists (cyclotomicStep)
 open CyclotomicProgramDivisorProduct (divisorStep divisorStage divisorProduct stage_succ stage_zero)
-open CyclotomicProgramTable (table cyclotomicList cyclotomicDegree table_entry cyclotomic_list_succ)
+open CyclotomicProgramTable (table cyclotomicDegree table_entry cyclotomic_list_succ)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi totBody)
 open LeanProofs.IPRA.AnalyticNumberTheory.SumPhi (dpB inst2_dp sum_phi_at)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence_length)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr subst_length)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -190,15 +190,10 @@ theorem phi_up_to_step (N : PTm n) (ih : Γ ⊢[PRAAx] phiUpTo N) : Γ ⊢[PRAAx
 
 /-- `deg Φ_d = φ(d)` for `1 ≤ d ≤ N`, for every `N`. -/
 theorem phi_up_to (N : PTm n) : Γ ⊢[PRAAx] phiUpTo N := by
-  let S := phiUpToSyntax (var 0 : PTm (n+1))
-  have all : Γ ⊢[PRAAx] .all (phiUpTo (var 0 : PTm (n+1))) := by
-    change Γ ⊢[PRAAx] .all (formula S)
-    apply Foundations.BoundedSyntaxInduction.induction S
-    · simp only [S, phi_formula, subst_phiUpTo, Syn.subst_var, Syn.inst_zero]
-      exact phi_up_to_zero
-    · simp only [S, phi_formula, subst_phiUpTo, Syn.subst_var, Syn.repl_zero]
-      exact phi_up_to_step _ Prf.hyp0
-  simpa only [subst_phiUpTo, Syn.subst_var, Syn.inst_zero] using all.allE N
+  ipra_binduct N
+  · exact phi_up_to_zero
+  · ipra_step [ih]
+    exact phi_up_to_step _ ih
 
 /-! ### Main theorems -/
 

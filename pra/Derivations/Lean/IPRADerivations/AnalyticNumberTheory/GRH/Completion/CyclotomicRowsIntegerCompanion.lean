@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicScalarNorm
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CyclotomicRowsIntegerScalars
 import IPRADerivations.Foundations.BoundedSyntaxInduction
+import IPRADerivations.Foundations.BoundedInductTactic
 
 /-!
 # The multiplication matrix of integer rows modulo a monic integer row is an integer matrix
@@ -34,18 +35,17 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CyclotomicRowsIntegerCompanio
 open_ipra
 open LeanProofs.IPRA.Analysis
 open RationalSupMetric (denominatorOf)
-open RationalGaussianEmbedding (scalarZero scalarOne)
+open RationalGaussianEmbedding (scalarZero)
 open RationalDeterminantPrimeIntegral (integerMatrix integerRow)
 open RationalMonicScalarNorm (multiplicationMatrix multiplication_matrix_entry)
 open RationalPolynomialBuffersGaussianEmbedding (zeros zeros_lookup scaled_lookup leftPad pad_lookup
   pad_coefficient_before pad_coefficient_after pad_tail_range)
-open RationalPolynomialMonicCompanionGaussianEmbedding (normalizedRow nextRow topRow productRow
-  shiftedRow outputRow companion next_inside next_outside next_length difference_lookup
-  companion_lookup)
+open RationalPolynomialMonicCompanionGaussianEmbedding (normalizedRow nextRow outputRow companion
+  next_inside next_outside next_length difference_lookup companion_lookup)
 open RationalPolynomialMultiplicationMatrixGaussianEmbedding (normalizedRows normalized_rows_lookup
   stage stage_zero stage_succ bound)
 open GaussianPolynomialMonicCompanion (rowShape row_shape_at)
-open GaussianPolynomialMultiplicationMatrix (bound_zero bound_succ slot slot_range)
+open GaussianPolynomialMultiplicationMatrix (bound_zero bound_succ slot_range)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
@@ -62,13 +62,12 @@ def integerRows (F m c : PTm n) : Fm PTm n :=
 ipra_subst integerRows [Syn.subst_shift, Syn.shift_subst]
 
 theorem integer_row_at (F m c r : PTm n) (h : Γ ⊢[PRAAx] integerRows F m c)
-    (hr : Γ ⊢[PRAAx] lt r m) : Γ ⊢[PRAAx] integerEntries (entry F r) (succ c) :=
-  .impE (by simpa [integerRows] using h.allE r) hr
+    (hr : Γ ⊢[PRAAx] lt r m) : Γ ⊢[PRAAx] integerEntries (entry F r) (succ c) := by
+  ipra_elim h at r with [hr] using [integerRows]
 
 theorem rows_congr {F F' m b b' : PTm n} (hF : Γ ⊢[PRAAx] F ≐ F') (hb : Γ ⊢[PRAAx] b ≐ b')
     (h : Γ ⊢[PRAAx] integerRows F m b) : Γ ⊢[PRAAx] integerRows F' m b' := by
-  simpa using Prf.eqSubst (Γ := Γ) (integerRows (var 0) (var 1) (var 2) : Fm PTm 3)
-    ![F,m,b] ![F',m,b'] (fun i => by fin_cases i; exact hF; exact .eqRefl _; exact hb) (by simpa using h)
+  ipra_eqSubsts (integerRows (var 0) (var 1) (var 2) : Fm PTm 3) with [hF, .eqRefl m, hb] from h
 
 def integerEntriesSyntax (C L : PTm n) : BFm n :=
   .all L (.eq (denominatorOf (entry (Syn.shift C) (var 0))) one)
@@ -168,18 +167,11 @@ theorem stage_integer (F G m a c j : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     (hF : Γ ⊢[PRAAx] rowShape F m c) (hG : Γ ⊢[PRAAx] rowShape G m a)
     (iF : Γ ⊢[PRAAx] integerRows F m c) (iG : Γ ⊢[PRAAx] integerRows G m a) :
     Γ ⊢[PRAAx] integerRows (stage F G m a c j) m (bound a c j) := by
-  let S := stageRowsSyntax (Syn.shift F) (Syn.shift G) (Syn.shift m) (Syn.shift a) (Syn.shift c) (var 0)
-  have all : Γ ⊢[PRAAx] .all (stageRows (Syn.shift F) (Syn.shift G) (Syn.shift m) (Syn.shift a)
-      (Syn.shift c) (var 0)) := by
-    change Γ ⊢[PRAAx] .all (formula S)
-    apply Foundations.BoundedSyntaxInduction.induction S
-    · simp only [S,stage_rows_formula,subst_stageRows,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift]
-      exact stage_rows_base F G m a c hG iG
-    · simp only [S,stage_rows_formula,subst_stageRows,Syn.subst_var,Syn.repl_zero,subst_repl_shift]
-      ipra_step [ih] with [hm, hF, hG, iF] using [one]
-      exact stage_rows_step _ _ _ _ _ _ hm hF hG iF ih
   change Γ ⊢[PRAAx] stageRows F G m a c j
-  ipra_elim all at j
+  ipra_binduct j
+  · exact stage_rows_base F G m a c hG iG
+  · ipra_step [ih] with [hm, hF, hG, iF] using [one]
+    exact stage_rows_step _ _ _ _ _ _ hm hF hG iF ih
 
 /-! ### The scalar multiplication matrix -/
 
