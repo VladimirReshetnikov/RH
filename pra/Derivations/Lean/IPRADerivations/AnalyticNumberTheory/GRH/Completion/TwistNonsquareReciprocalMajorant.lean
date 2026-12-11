@@ -51,7 +51,7 @@ theorem dominated_row (p k N i : PTm n) (hk : Γ ⊢[PRAAx] le one k) (hi : Γ �
       (inst2 majorantRows i (majorantData p k N)) := by
   have hp := unit_positive (Γ := Γ) p
   have h := product_row_majorized p k N i hk
-  have near := distance_radius_mono_same hp (le_succ_self (discrepancy k N))
+  have near := distance_radius_mono_same hp (le_add_right (discrepancy k N) (num 3))
     (uniform_row_error p k N i hk hi)
   exact dominates_congr (.eqRefl _) (majorant_at p k N i).eqSymm (dominated_with_error _ _ _ _ _ hp near h)
 

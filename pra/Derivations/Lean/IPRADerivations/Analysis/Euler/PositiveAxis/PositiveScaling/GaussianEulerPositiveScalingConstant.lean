@@ -80,6 +80,29 @@ theorem exponent_at (p z B c d : PTm n) : Γ ⊢[PRAAx]
     ((GaussianNameArithmetic.recode_congr (GaussianRationalSyntheticDivision.qmul_congr (constant_at _ _) (.eqRefl _))).eqTrans
       (GaussianExponentialReference.recode_fixed _ (GaussianRationalHorner.qmul_canonical _ _)))
 
+/-- Equal native numerators produce the same actual inverse sample data. -/
+theorem inverse_data_native_congr (z w B a b : PTm n) (hB : Γ ⊢[PRAAx] le one B)
+    (same : Γ ⊢[PRAAx] GaussianRootAlgebra.equal z w) :
+    Γ ⊢[PRAAx] inverseData z B a b ≐ inverseData w B a b := by
+  have coefficient : Γ ⊢[PRAAx] ofGaussian z B ≐ ofGaussian w B :=
+    GaussianRationalHorner.canonical_unique _ _ w B
+      (GaussianRationalHorner.ofGaussian_canonical _ _ hB) (GaussianRationalHorner.ofGaussian_canonical _ _ hB)
+      hB (GaussianRationalHorner.represents_congr (.eqRefl _) same (.eqRefl _)
+        (GaussianRationalHorner.ofGaussian_represents _ _ hB))
+      (GaussianRationalHorner.ofGaussian_represents _ _ hB)
+  have exp : Γ ⊢[PRAAx] exponentData z B a b ≐ exponentData w B a b := by
+    unfold exponentData
+    ipra_congr (multiplyData constantF logarithmF (var 0) (var 1) : PTm 2)
+      with [coefficient, .eqRefl (GaussianPositiveRationalLogarithm.data a b)]
+      using [GaussianNameArithmetic.subst_multiplyData]
+  have rad : Γ ⊢[PRAAx] radius z B a b ≐ radius w B a b := by
+    unfold radius
+    ipra_congr (GaussianNameBounds.U exponentF (var 0) : PTm 1) with [exp]
+      using [GaussianNameBounds.subst_U]
+  unfold inverseData
+  ipra_congr (GaussianRadiusExponentialName.data (var 0) (negativeData (var 1)) : PTm 2)
+    with [rad, exp]
+
 theorem shifted_coefficient (z B : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PRAAx]
     coefficient (GaussianGammaEulerHeadShift.shifted z B) B ≐ ofGaussian z B :=
   (GaussianEulerIntegrationByPartsParameterShift.shifted_coefficient z B hB).eqTrans

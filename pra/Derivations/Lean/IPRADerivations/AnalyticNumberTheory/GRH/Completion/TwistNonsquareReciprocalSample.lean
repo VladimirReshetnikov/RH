@@ -16,7 +16,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistNonsquareReciprocalSampl
 open_ipra
 open LeanProofs.IPRA.Analysis
 open ComplexLogarithmRemainder (oneCode)
-open GaussianEulerPositiveScalingConstant (inverseF inverseData inverse_regular)
+open GaussianDominantPairAlgebra (radiusNumerator)
+open GaussianEulerPositiveScalingConstant (inverseF inverseData inverse_regular inverse_data_native_congr)
 open GaussianEulerInversePowerProduct (original_observations)
 open GaussianGammaEulerHeadShift (shifted)
 open GaussianNameArithmetic (multiplyModulus)
@@ -35,6 +36,20 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 def radialNumerator (k : PTm n) : PTm n := shifted oneCode (two*k)
 def rowParameter (k a : PTm n) : PTm n := inverseData (radialNumerator k) (two*k) a one
+theorem theta_parameter_read (k a : PTm n) (hk : Γ ⊢[PRAAx] le one k) :
+    Γ ⊢[PRAAx] inverseData (radiusNumerator (succ (two*k))) (two*k) a one ≐ rowParameter k a := by
+  apply inverse_data_native_congr _ _ _ a one (Common.one_le_two_mul k hk)
+  apply GaussianRootAlgebra.equal_of_values
+  · simp only [radiusNumerator, radialNumerator, GaussianGammaEulerHeadShift.shifted,
+      GaussianGammaEulerHeadLower.translated, ComplexLogarithmRemainder.eval_re_code, GaussianRootAlgebra.re_add,
+      GaussianRootAlgebra.re_scale, GaussianRootAlgebra.re_one, ZT.toZ_ofNat]
+    ipra_simps
+    ring
+  · simp only [radiusNumerator, radialNumerator, GaussianGammaEulerHeadShift.shifted,
+      GaussianGammaEulerHeadLower.translated, ComplexLogarithmRemainder.eval_im_code, GaussianRootAlgebra.im_add,
+      GaussianRootAlgebra.im_scale, GaussianRootAlgebra.im_one, ZT.toZ_ofNat, Q.mk_zero, map_zero]
+    ring
+
 def originalData (p k N : PTm n) : PTm n := pairT p (pairT k N)
 def originalSample (p k N i : PTm n) : PTm n :=
   ap2 inverseF p (rowParameter k (succ (quo i N)*succ (rem i N)))
@@ -119,12 +134,13 @@ theorem original_row_error (p k N i : PTm n) (hk : Γ ⊢[PRAAx] le one k) :
     (cost_at k N i).eqSymm (.eqRefl _) h
 
 def discrepancy (k N : PTm n) : PTm n := finiteMaximum costRows (N*N) (pairT k N)
-def rowAllowance (k N : PTm n) : PTm n := succ (discrepancy k N)
+def rowAllowance (k N : PTm n) : PTm n := discrepancy k N+num 3
 def errorCost (k N : PTm n) : PTm n := (N*N)*rowAllowance k N
 ipra_subst discrepancy
 ipra_subst rowAllowance
 def clock (k N p : PTm n) : PTm n := GaussianFastValueCut.exponent (num 5*N+errorCost k N) p
 
+#print axioms theta_parameter_read
 #print axioms original_row_error
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistNonsquareReciprocalSample
