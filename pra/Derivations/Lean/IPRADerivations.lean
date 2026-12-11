@@ -8253,6 +8253,7 @@ import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierFundedMe
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierUniformSpatialResidual
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierCofinalTransform
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierCofinalOddTransform
+import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierOddIntegerMesh
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierIntegerMesh
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierAlignedSpatialGrid
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierOmittedSpatialPrefix

@@ -46,7 +46,8 @@ theorem point_cancel (negative : Bool) (A B F : PTm n)
     ((qmul_congr (.eqRefl _) (fraction_one F hF)).eqTrans
       (qmul_one_right _ (ofGaussian_canonical (native negative A) B hB)))
 
-private theorem observation_cancel (negative : Bool) (p R k b A B c d F : PTm n)
+/-- The original phase sample depends only on its rational frequency. -/
+theorem observation_cancel (negative : Bool) (p R k b A B c d F : PTm n)
     (hb : Γ ⊢[PRAAx] le one b) (hB : Γ ⊢[PRAAx] le one B) (hF : Γ ⊢[PRAAx] le one F) :
     Γ ⊢[PRAAx] observation negative p R (k*F) (b*F) A B c d ≐ observation negative p R k b A B c d := by
   have eq : Γ ⊢[PRAAx] point negative ((k*F)*A) ((b*F)*B) ≐ point negative ((k*A)*F) ((b*B)*F) := by
