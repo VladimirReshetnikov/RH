@@ -119,6 +119,25 @@ def envelopeBound (f detector r : PTm 2) (N X U V x y z : PTm n) : Fm PTm n :=
 def firstMoment (detector r : PTm 2) (X y z : PTm n) : PTm n :=
   sum (weightedBody (mask detector) (envelope r)) X (pairT y z)
 
+/-- A rational fold of the same positive candidate slots and the same mask
+is the original marked first moment. -/
+theorem first_moment_congr (f detector r : PTm 2) (X y z x : PTm n)
+    (rows : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift X) ⟶
+      (inst2 f (var 0) (Syn.shift x) ≐
+        scale (inst2 (markedBody detector) (succ (var 0)) (Syn.shift y))
+          (inst2 r (var 0) (Syn.shift z))))) :
+    Γ ⊢[PRAAx] sum f X x ≐ firstMoment detector r X y z := by
+  unfold firstMoment
+  ipra_qsum_congr [hi] using [subst_pairT]
+  let Δ := lt (var 0) (Syn.shift X) :: Γ.map Fm.shift
+  have read := mask_at (Γ := Δ) detector (var 0) (Syn.shift y) (Syn.shift z)
+  have mark := by ipra_congr (natCode (var 0) : PTm 1) with [read] using [subst_natCode]
+  have weighted := multiply_congr mark
+    (envelope_at (Γ := Δ) r (var 0) (Syn.shift y) (Syn.shift z))
+  have actual := (Prf.impE rows.allOpen.wk hi).eqTrans weighted.eqSymm
+  simpa only [RationalFiniteSum.term, RationalFiniteCauchySchwarz.weighted_at, scale, Syn.shift] using
+    GaussianRationalLinearProduct.rational_eq_of_code actual
+
 private theorem square_row_le (f detector r : PTm 2) (N U V i x y z : PTm n)
     (domination : Γ ⊢[PRAAx] (inst2 (markedBody detector) (succ i) y ≐ one) ⟶
       rationalLE (multiply (inst2 r i z) (inst2 r i z)) (multiply (fraction U V) (primeNorm f N i x))) :
@@ -191,6 +210,7 @@ theorem marked_first_moment_le (f detector r : PTm 2) (N X U V x q a y z : PTm n
   refine rationalLE_congr (.eqRefl _) (multiply_congr ?_ (.eqRefl _)) (transitive cs thick)
   ipra_congr (natCode (var 0) : PTm 1) with [mask_count detector X q a y z] using [subst_natCode, d, w]
 
+#print axioms first_moment_congr
 #print axioms marked_count_le
 #print axioms marked_first_moment_le
 
