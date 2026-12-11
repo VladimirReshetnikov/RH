@@ -30,15 +30,15 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- If Gamma is bounded away from zero, cancel it in the product error
 before applying the lower bound for the mollified value. -/
-theorem mollifier_margin (g l m B A E F : PTm n)
+theorem mollifier_margin_ratio (g l m B A E F P : PTm n)
     (hB : Γ ⊢[PRAAx] le one B) (hA : Γ ⊢[PRAAx] le one A) (hF : Γ ⊢[PRAAx] le one F)
     (gamma : Γ ⊢[PRAAx] lower g one B) (mollifier : Γ ⊢[PRAAx] bounded m A one)
     (error : Γ ⊢[PRAAx] distanceBounded (qmul g (qmul l m)) (qmul g g) E F)
-    (paid : Γ ⊢[PRAAx] le (two*(B*B)*E) F) :
-    Γ ⊢[PRAAx] lower l one (two*B*A) := by
+    (paid : Γ ⊢[PRAAx] le ((P+one)*(B*B)*E) F) :
+    Γ ⊢[PRAAx] lower l P ((P+one)*B*A) := by
   let v := qmul l m
   let diff := qsub v g
-  let D := two*B
+  let D := (P+one)*B
   have hD : Γ ⊢[PRAAx] le one D := by ipra_pos with [hB] using [D]
   have write : Γ ⊢[PRAAx] qsub (qmul g v) (qmul g g) ≐ qmul diff g :=
     (multiplication_difference g v g).eqTrans (qmul_commutative g diff)
@@ -47,12 +47,23 @@ theorem mollifier_margin (g l m B A E F : PTm n)
   have close : Γ ⊢[PRAAx] distanceBounded v g one D := by
     apply bounded_radius_mono diff (E*B) F one D hF hD ?_ raw
     exact le_congr (by unfold D; ipra_ring) (one_mul F).eqSymm paid
-  have raised : Γ ⊢[PRAAx] lower g (one+one) D :=
-    lower_mono g one B (one+one) D hB hD (by unfold D; ipra_le!) gamma
-  have product := lower_after_error g v one one D (le_refl one) hD raised
+  have raised : Γ ⊢[PRAAx] lower g (P+one) D :=
+    lower_mono g one B (P+one) D hB hD (le_congr (.eqRefl _) (one_mul D).eqSymm (le_refl D)) gamma
+  have product := lower_after_error g v P one D (le_refl one) hD raised
     (distance_symmetric v g one D hD close)
-  exact lower_congr (.eqRefl _) (Common.mul_one_right one) (.eqRefl _)
-    (fractional_factor_lower l m one D A one hD hA (le_refl one) product mollifier)
+  exact lower_congr (.eqRefl _) (Common.mul_one_right P) (.eqRefl _)
+    (fractional_factor_lower l m P D A one hD hA (le_refl one) product mollifier)
+
+theorem mollifier_margin (g l m B A E F : PTm n)
+    (hB : Γ ⊢[PRAAx] le one B) (hA : Γ ⊢[PRAAx] le one A) (hF : Γ ⊢[PRAAx] le one F)
+    (gamma : Γ ⊢[PRAAx] lower g one B) (mollifier : Γ ⊢[PRAAx] bounded m A one)
+    (error : Γ ⊢[PRAAx] distanceBounded (qmul g (qmul l m)) (qmul g g) E F)
+    (paid : Γ ⊢[PRAAx] le (two*(B*B)*E) F) :
+    Γ ⊢[PRAAx] lower l one (two*B*A) := by
+  have paid' : Γ ⊢[PRAAx] le ((one+one)*(B*B)*E) F :=
+    le_congr (by ipra_ring) (.eqRefl _) paid
+  exact lower_congr (.eqRefl _) (.eqRefl _) (by ipra_ring)
+    (mollifier_margin_ratio g l m B A E F one hB hA hF gamma mollifier error paid')
 
 /-- The numerical report threshold pays the primitive margin at each
 width once the finite product approximation and mollifier estimates hold. -/
@@ -71,6 +82,7 @@ theorem margin_of_threshold (g l m h R : PTm n)
     le_congr ((congrMul (.eqRefl (num 50)) square).eqTrans (by unfold B; ipra_ring)) (.eqRefl _) threshold
   exact mollifier_margin g l m B (R+num 3) (num 25) R hB hA hR gamma mollifier error paid
 
+#print axioms mollifier_margin_ratio
 #print axioms mollifier_margin
 #print axioms margin_of_threshold
 
