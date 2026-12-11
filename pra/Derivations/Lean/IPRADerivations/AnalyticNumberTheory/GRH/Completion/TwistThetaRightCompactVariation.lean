@@ -88,7 +88,7 @@ theorem integrand_variation (r t p q s R B E T A W V j z : PTm n)
   exact distance_congr (.eqRefl _) (.eqRefl _) (by unfold cellError; dsimp only [Dp,Dg]; ipra_ring)
     (.eqRefl _) (product_distance _ _ _ _ _ _ _ _ _ hD e f u b)
 
-private theorem error_mono (r t p q R E T A A' W W' V z : PTm n)
+theorem error_mono (r t p q R E T A A' W W' V z : PTm n)
     (ha : Γ ⊢[PRAAx] le A A') (hw : Γ ⊢[PRAAx] le W W') :
     Γ ⊢[PRAAx] le (cellError r t p q R E T A W V z) (cellError r t p q R E T A' W' V z) := by
   have square := Common.mul_le_mul hw (add_le_add₂ (mul_le_mul_left two ha) hw)
