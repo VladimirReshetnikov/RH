@@ -48,7 +48,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianExponentialImaginaryAxisLower
 open_ipra
 open GaussianExponentialImaginaryAxis (imaginary conjugate_exponential)
 open GaussianRationalConjugation (point point_represents)
-open GaussianRationalHorner (qadd qmul positive_product)
+open GaussianRationalHorner (qmul)
 open GaussianRationalL1 (rawGaussian rawDen raw_represents raw_den_positive)
 open GaussianRationalMetric (bounded distanceBounded qnegative)
 open GaussianRationalReciprocal (power qone conjugate bounded_negative norm_conjugate)
@@ -58,7 +58,7 @@ open GaussianRationalLowerOrder (lower_mono power_lower)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalPolynomialExponential (scalarBody scalarSum)
 open GaussianScalarExponentialProductTail (rectangleCutoff actual_scalar_product_dyadic)
-open ComplexLogarithmRemainder (normSq mul normSq_mul)
+open ComplexLogarithmRemainder (normSq normSq_mul)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -68,24 +68,15 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem conjugate_modulus_lower (w A B C D : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (hD : Γ ⊢[PRAAx] le one D) (hrad : Γ ⊢[PRAAx] le ((C*C)*B) (A*(D*D)))
     (h : Γ ⊢[PRAAx] lower (qmul w (point w)) A B) : Γ ⊢[PRAAx] lower w C D := by
-  let a := rawGaussian w
-  let E := rawDen w
-  have hE : Γ ⊢[PRAAx] le one E := raw_den_positive w
-  have rep := GaussianRationalHorner.qmul_represents w (point w) a (conjugate a) E E hE hE
-    (raw_represents w) (point_represents w a E hE (raw_represents w))
-  have cleared := lower_to_cleared _ _ (E*E) A B (positive_product E E hE hE) hB rep h
-  have norm : Γ ⊢[PRAAx] normSq (mul a (conjugate a)) ≐ normSq a*normSq a :=
-    (normSq_mul a (conjugate a)).eqTrans (congrMul (.eqRefl _) (norm_conjugate a))
+  let a := rawGaussian w; let E := rawDen w; have hE : Γ ⊢[PRAAx] le one E := raw_den_positive w
   have root : Γ ⊢[PRAAx] le (A*(E*E)) (B*normSq a) :=
-    Common.le_of_sq_le (le_congr (by ipra_ring)
-      ((congrMul (.eqRefl _) norm).eqTrans (by ipra_ring)) cleared)
-  refine lower_from_representation w a E C D hE hD (raw_represents w) ?_
-  refine RationalValueBounds.positive_cancel hB ?_
-  have first : Γ ⊢[PRAAx] le (B*(C*C*(E*E))) ((D*D)*(A*(E*E))) :=
-    le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right (E*E) hrad)
-  have second : Γ ⊢[PRAAx] le ((D*D)*(A*(E*E))) (B*(D*D*normSq a)) :=
-    le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_left (D*D) root)
-  exact le_trans first second
+    Common.le_of_sq_le (le_congr (by ipra_ring) ((congrMul (.eqRefl _)
+      ((normSq_mul a (conjugate a)).eqTrans (congrMul (.eqRefl _) (norm_conjugate a)))).eqTrans
+      (by ipra_ring)) (lower_to_cleared _ _ (E*E) A B (by ipra_pos) hB
+        (GaussianRationalHorner.qmul_represents w (point w) a (conjugate a) E E hE hE
+          (raw_represents w) (point_represents w a E hE (raw_represents w))) h))
+  exact lower_from_representation w a E C D hE hD (raw_represents w) (RationalValueBounds.positive_cancel
+    hB (by ipra_le! with [mul_le_mul_right (E*E) hrad, mul_le_mul_left (D*D) root]))
 
 /-! ### The product `E_K(z)·E_K(−z)` is near one -/
 
@@ -93,14 +84,12 @@ theorem conjugate_modulus_lower (w A B C D : PTm n) (hB : Γ ⊢[PRAAx] le one B
 theorem opposite_product_near (z R p : PTm n) (hR : Γ ⊢[PRAAx] le one R)
     (hz : Γ ⊢[PRAAx] bounded z R one) :
     Γ ⊢[PRAAx] distanceBounded (qmul (scalarSum z (rectangleCutoff R p))
-      (scalarSum (qnegative z) (rectangleCutoff R p))) qone one (pw two p) := by
-  have prod := actual_scalar_product_dyadic (Γ := Γ) z (qnegative z) R p hR hz
-    (bounded_negative _ R one (le_refl one) hz)
-  have zero : Γ ⊢[PRAAx] scalarSum (qadd z (qnegative z)) (rectangleCutoff R p) ≐ qone :=
-    (GaussianRationalFiniteSum.sum_index_congr scalarBody (.eqRefl _)
-      (GaussianCoefficientNormOrder.qsub_self z)).eqTrans
-      (GaussianGammaCanonicalTailExponential.scalar_zero_point _)
-  exact distance_congr (.eqRefl _) zero (.eqRefl _) (.eqRefl _) prod
+      (scalarSum (qnegative z) (rectangleCutoff R p))) qone one (pw two p) :=
+  distance_congr (.eqRefl _) ((GaussianRationalFiniteSum.sum_index_congr scalarBody (.eqRefl _)
+    (GaussianCoefficientNormOrder.qsub_self z)).eqTrans
+    (GaussianGammaCanonicalTailExponential.scalar_zero_point _)) (.eqRefl _) (.eqRefl _)
+    (actual_scalar_product_dyadic (Γ := Γ) z (qnegative z) R p hR hz
+      (bounded_negative _ R one (le_refl one) hz))
 
 /-- **`|E_K(z)·conj (E_K(z)) − 1| ≤ 1/2^p` on the imaginary axis**, `K = rectangleCutoff R p`,
 `|z| ≤ R`. -/
@@ -118,44 +107,38 @@ theorem imaginary_axis_square_lower (z R p : PTm n) (hR : Γ ⊢[PRAAx] le one R
     (hz : Γ ⊢[PRAAx] bounded z R one) (himag : Γ ⊢[PRAAx] imaginary z) :
     Γ ⊢[PRAAx] lower (qmul (scalarSum z (rectangleCutoff R p))
       (point (scalarSum z (rectangleCutoff R p)))) (monus (pw two p) one) (pw two p) :=
-  let hP : Γ ⊢[PRAAx] le one (pw two p) := pw_one_le Common.one_le_two p
-  GaussianRationalLowerPerturbation.lower_near_unit _ one (pw two p) hP hP
+  GaussianRationalLowerPerturbation.lower_near_unit _ one (pw two p) (by ipra_pos) (by ipra_pos)
     (imaginary_axis_square_near z R p hR hz himag)
 
 /-- `(M·M)·P ≤ M·(P·P)` for `M = P − 1`, `1 ≤ P`. -/
 theorem root_radius (P : PTm n) (hP : Γ ⊢[PRAAx] le one P) :
-    Γ ⊢[PRAAx] le ((monus P one*monus P one)*P) (monus P one*(P*P)) := by
-  have m : Γ ⊢[PRAAx] le (monus P one) P := by
-    have e := eq_add_of_le hP
-    ipra_le! with [e]
-  exact le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_left (monus P one*P) m)
+    Γ ⊢[PRAAx] le ((monus P one*monus P one)*P) (monus P one*(P*P)) :=
+  le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_left (monus P one*P) (Common.monus_le_self P one))
 
 /-- **`|E_K(z)| ≥ (2^p − 1)/2^p` on the imaginary axis**, `K = rectangleCutoff R p`, `|z| ≤ R`. -/
 theorem imaginary_axis_lower (z R p : PTm n) (hR : Γ ⊢[PRAAx] le one R)
     (hz : Γ ⊢[PRAAx] bounded z R one) (himag : Γ ⊢[PRAAx] imaginary z) :
     Γ ⊢[PRAAx] lower (scalarSum z (rectangleCutoff R p)) (monus (pw two p) one) (pw two p) :=
-  let hP : Γ ⊢[PRAAx] le one (pw two p) := pw_one_le Common.one_le_two p
   conjugate_modulus_lower _ (monus (pw two p) one) (pw two p) (monus (pw two p) one) (pw two p)
-    hP hP (root_radius (pw two p) hP) (imaginary_axis_square_lower z R p hR hz himag)
+    (by ipra_pos) (by ipra_pos) (root_radius (pw two p) (by ipra_pos))
+    (imaginary_axis_square_lower z R p hR hz himag)
 
 /-- `|E_K(z)| ≥ 1/2` on the imaginary axis for `1 ≤ p`. -/
 theorem imaginary_axis_lower_half (z R p : PTm n) (hR : Γ ⊢[PRAAx] le one R)
     (hz : Γ ⊢[PRAAx] bounded z R one) (himag : Γ ⊢[PRAAx] imaginary z)
     (hp : Γ ⊢[PRAAx] le one p) :
     Γ ⊢[PRAAx] lower (scalarSum z (rectangleCutoff R p)) one two := by
-  have hP : Γ ⊢[PRAAx] le one (pw two p) := pw_one_le Common.one_le_two p
-  have h2 : Γ ⊢[PRAAx] le two (pw two p) :=
-    le_congr (pw_one two) (.eqRefl _) (pw_le_pw_exp Common.one_le_two hp)
-  have e := eq_add_of_le hP
-  refine lower_mono _ _ _ _ _ hP Common.one_le_two ?_ (imaginary_axis_lower z R p hR hz himag)
-  ipra_le! with [h2, e]
+  have hP : Γ ⊢[PRAAx] le one (pw two p) := by ipra_pos
+  exact lower_mono _ _ _ _ _ hP Common.one_le_two
+    (by ipra_le! with [le_congr (pw_one two) (.eqRefl _) (pw_le_pw_exp Common.one_le_two hp),
+      eq_add_of_le hP]) (imaginary_axis_lower z R p hR hz himag)
 
 /-- `|E_K(z)^t| ≥ (2^p − 1)^t/(2^p)^t` on the imaginary axis. -/
 theorem imaginary_axis_power_lower (z R p t : PTm n) (hR : Γ ⊢[PRAAx] le one R)
     (hz : Γ ⊢[PRAAx] bounded z R one) (himag : Γ ⊢[PRAAx] imaginary z) :
     Γ ⊢[PRAAx] lower (power (scalarSum z (rectangleCutoff R p)) t)
       (pw (monus (pw two p) one) t) (pw (pw two p) t) :=
-  power_lower _ _ _ t (pw_one_le Common.one_le_two p) (imaginary_axis_lower z R p hR hz himag)
+  power_lower _ _ _ t (by ipra_pos) (imaginary_axis_lower z R p hR hz himag)
 
 #print axioms conjugate_modulus_lower
 #print axioms opposite_product_near

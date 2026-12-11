@@ -66,7 +66,6 @@ open ContourJoinDifference (differenceF)
 open ContourJoinTwoLists (jointMesh leftOn widthOn heightOn datumOn)
 open ContourJoinContradiction (two_list_contradiction)
 open ContourJoinWindow (tableH tableV tableDatum table_rectangle_bounded)
-open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -128,14 +127,13 @@ theorem contour_pole_contradiction (J S L U Rheight Ru Rt F H Q N t z T Pw d Ld 
     (perimeter : Γ ⊢[PRAAx] le
       ((ε*(two*(widthOn (jointMesh F Ru Rt) S L+heightOn (jointMesh F Ru Rt) U)))*T) (δ*D))
     (budget : Γ ⊢[PRAAx] lt (num 5*length Ru+num 5*length Rt+δ+e₂) (num 6*T)) :
-    Γ ⊢[PRAAx] φ := by
-  have hAS : Γ ⊢[PRAAx] le one (jointMesh F Ru Rt*S) :=
-    positive_product _ _ (joint_mesh_positive F Ru Rt hF) hS
-  have window := table_rectangle_bounded Pw d Ld M J (leftOn (jointMesh F Ru Rt) L)
-    (jointMesh F Ru Rt*S) (jointMesh F Ru Rt*U) K (widthOn (jointMesh F Ru Rt) S L)
-    (heightOn (jointMesh F Ru Rt) U) e₂ T hP hLd cap hAS hT hc hhalf room pay
-  exact two_list_contradiction J S L U Rheight Ru Rt F H Q N t z T tableH tableV
+    Γ ⊢[PRAAx] φ :=
+  two_list_contradiction J S L U Rheight Ru Rt F H Q N t z T tableH tableV
     (tableDatum Pw J zero (jointMesh F Ru Rt*S) (jointMesh F Ru Rt*U)) e₂ ε D δ φ hS hL hU hF hT
-    offU offT capsU capsT hN hM hm hp differ hD window bottom top right left perimeter budget
+    offU offT capsU capsT hN hM hm hp differ hD
+    (table_rectangle_bounded Pw d Ld M J (leftOn (jointMesh F Ru Rt) L) (jointMesh F Ru Rt*S)
+      (jointMesh F Ru Rt*U) K (widthOn (jointMesh F Ru Rt) S L) (heightOn (jointMesh F Ru Rt) U) e₂ T
+      hP hLd cap (positive_product _ _ (joint_mesh_positive F Ru Rt hF) hS) hT hc hhalf room pay)
+    bottom top right left perimeter budget
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.ContourJoinPoleTest

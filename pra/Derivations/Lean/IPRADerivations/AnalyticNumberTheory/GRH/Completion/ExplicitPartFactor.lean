@@ -64,7 +64,6 @@ open GaussianPositiveRealArithmetic (positive positive_congr positive_multiply
 open JoinNoGoOrder (native_norm)
 open ReferenceModelAlgebra (factor lower_reflect reciprocal_reflect)
 open ReferenceModelReal (positive_reciprocal unit_interval natural_point_bounded)
-open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -103,20 +102,17 @@ theorem standard_natural_canonical (t : PTm n) :
 
 theorem standard_natural_positive (t : PTm n) :
     Γ ⊢[PRAAx] positive (StandardGaussianFiniteFolds.naturalPoint t) :=
-  positive_of_native _ t one (standard_natural_canonical t) (le_refl one)
-    (standard_natural_represents t)
+  positive_of_native _ t one (standard_natural_canonical t) (le_refl one) (standard_natural_represents t)
 
 /-- `|t| ≥ t/1`. -/
 theorem standard_natural_lower (t : PTm n) :
     Γ ⊢[PRAAx] lower (StandardGaussianFiniteFolds.naturalPoint t) t one :=
-  lower_of_native _ t one t one (le_refl one) (le_refl one) (standard_natural_represents t)
-    (le_of_eq_add (d := zero) (by ipra_ring))
+  lower_of_native _ t one t one (le_refl one) (le_refl one) (standard_natural_represents t) (by ipra_le!)
 
 /-- `|t| ≤ t/1`. -/
 theorem standard_natural_bounded (t : PTm n) :
     Γ ⊢[PRAAx] bounded (StandardGaussianFiniteFolds.naturalPoint t) t one :=
-  bounded_of_native _ t one t one (le_refl one) (le_refl one) (standard_natural_represents t)
-    (le_of_eq_add (d := zero) (by ipra_ring))
+  bounded_of_native _ t one t one (le_refl one) (le_refl one) (standard_natural_represents t) (by ipra_le!)
 
 theorem scaled_natural_canonical (t : PTm n) :
     Γ ⊢[PRAAx] canonical (GaussianRationalNaturalScale.naturalPoint t) :=
@@ -167,15 +163,11 @@ theorem factor_lower_real (f s fl fv e0 F0 e1 F1 fn fd : PTm n)
     (l1 : Γ ⊢[PRAAx] lower (qsub s qone) e1 F1) :
     Γ ⊢[PRAAx] lower (factor f s) fd fn :=
   have ⟨bx, b1⟩ := unit_interval s hsc px p1
-  lower_congr (.eqRefl _) (by ipra_ring) (by ipra_ring)
-    (ExplicitPartRegular.factor_lower f s fl fv e0 F0 e1 F1 fn fd one one one one hfl hfv he0 hF0
-      he1 hF1 hfn hfd (le_refl one) (le_refl one) (le_refl one) (le_refl one) lf l0 l1 uf bx b1)
+  lower_congr (.eqRefl _) (by ipra_ring) (by ipra_ring) (ExplicitPartRegular.factor_lower f s fl fv e0 F0
+    e1 F1 fn fd one one one one hfl hfv he0 hF0 he1 hF1 hfn hfd (le_refl one) (le_refl one) (le_refl one)
+    (le_refl one) lf l0 l1 uf bx b1)
 
 /-! ### The sign to the right of the pole `s = 1` -/
-
-private theorem negative_factor_form (a u v : PTm n) :
-    Γ ⊢[PRAAx] qnegative (qmul a (qmul u (qnegative v))) ≐ qmul a (qmul u v) := by
-  ipra_gauss_eq
 
 /-- **The factor is a nonpositive real at every real point right of `1`**: `−c(s)` is a
 nonnegative real for `s − 1 > 0`. The sign of the factor changes at the pole `s = 1`. -/
@@ -189,12 +181,13 @@ theorem factor_negative_right (f s fl fv e0 F0 e1 F1 : PTm n)
     (l0 : Γ ⊢[PRAAx] lower s e0 F0) (p1 : Γ ⊢[PRAAx] positive (qsub s qone))
     (l1 : Γ ⊢[PRAAx] lower (qsub s qone) e1 F1) :
     Γ ⊢[PRAAx] positive (qnegative (factor f s)) :=
-  have refl := reciprocal_reflect s (reciprocal_identity_of_lower _ e1 F1 he1 hF1 l1)
-    (reciprocal_identity_of_lower _ e1 F1 he1 hF1 (lower_reflect s qone e1 F1 l1))
   positive_congr
-    ((negative_factor_form (reciprocal f) (reciprocal s) (reciprocal (qsub s qone))).eqSymm.eqTrans
-      (RationalGaussianEmbedding.negative_congr
-        (qmul_congr (.eqRefl _) (qmul_congr (.eqRefl _) refl.eqSymm))))
+    ((by ipra_gauss_eq : Γ ⊢[PRAAx]
+        qnegative (qmul (reciprocal f) (qmul (reciprocal s) (qnegative (reciprocal (qsub s qone))))) ≐
+        qmul (reciprocal f) (qmul (reciprocal s) (reciprocal (qsub s qone)))).eqSymm.eqTrans
+      (RationalGaussianEmbedding.negative_congr (qmul_congr (.eqRefl _) (qmul_congr (.eqRefl _)
+        (reciprocal_reflect s (reciprocal_identity_of_lower _ e1 F1 he1 hF1 l1)
+          (reciprocal_identity_of_lower _ e1 F1 he1 hF1 (lower_reflect s qone e1 F1 l1))).eqSymm))))
     (positive_multiply _ _ (positive_reciprocal f fl fv hfc pf hfl hfv lf)
       (positive_multiply _ _ (positive_reciprocal s e0 F0 hsc px he0 hF0 l0)
         (positive_reciprocal (qsub s qone) e1 F1 (qsub_canonical s qone) p1 he1 hF1 l1)))

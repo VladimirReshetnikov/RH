@@ -62,16 +62,10 @@ theorem remainder_density_cap (g : Grid) (S : Inputs) (t : PTm 1) (i x Cm : PTm 
       (fractionalPos (movingSource S t) (nodeNum g i x) (nodeDen g x) (integerCutoff g i x)
         (nodeInput g i x) (scalarAt (movingNeg S t) (nodeInput g i x)))
       (fractionalDen (movingSource S t) (nodeNum g i x) (nodeInput g i x)*Cm)) :
-    Γ ⊢[PRAAx] bounded (remainderDensity g S t i x) (nodeNum g i x*Cm) (nodeDen g x) := by
-  have hb : Γ ⊢[PRAAx] le one (nodeDen g x) := unit_positive _
-  have key : Γ ⊢[PRAAx] le
-      (nodeNum g i x*(unit (scalarAt g.barrierClock x)*
-        fractionalPos (movingSource S t) (nodeNum g i x) (nodeDen g x) (integerCutoff g i x)
-          (nodeInput g i x) (scalarAt (movingNeg S t) (nodeInput g i x)))*nodeDen g x)
-      (nodeNum g i x*Cm*(nodeDen g x*unit (scalarAt g.barrierClock x)*
-        fractionalDen (movingSource S t) (nodeNum g i x) (nodeInput g i x))) := by
-    ipra_le 𝔞 (nodeNum g i x) * 𝔞 (nodeDen g x) * 𝔞 (unit (scalarAt g.barrierClock x)) * sl hP
-  exact radius_cap _ _ (nodeNum g i x*Cm) (nodeDen g x) (density_den_positive g S t i x ready) hb key
+    Γ ⊢[PRAAx] bounded (remainderDensity g S t i x) (nodeNum g i x*Cm) (nodeDen g x) :=
+  radius_cap _ _ (nodeNum g i x*Cm) (nodeDen g x) (density_den_positive g S t i x ready)
+    (unit_positive _)
+    (by ipra_le 𝔞 (nodeNum g i x) * 𝔞 (nodeDen g x) * 𝔞 (unit (scalarAt g.barrierClock x)) * sl hP)
 
 #print axioms remainder_density_cap
 

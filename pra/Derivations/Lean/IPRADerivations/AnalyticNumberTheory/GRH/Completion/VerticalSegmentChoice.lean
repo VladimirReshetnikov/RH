@@ -33,7 +33,6 @@ set_option maxHeartbeats 1000000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.VerticalSegmentChoice
 
 open_ipra
-open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
@@ -46,17 +45,15 @@ theorem tall_factor_positive (U X : PTm n) (hU : Γ ⊢[PRAAx] le one U)
 /-- `Nm ≤ t·jj` for `jj = 2·(U·(G₀+1))` and `Nm ≤ U·S`. -/
 theorem tall_steps (G0 S t Nm U : PTm n) (eS : Γ ⊢[PRAAx] S ≐ two*(t*succ G0))
     (hNm : Γ ⊢[PRAAx] le Nm (U*S)) : Γ ⊢[PRAAx] le Nm (t*(two*(U*succ G0))) := by
-  have eS' := natEq eS
-  ipra_le sl hNm with 𝔞 U * eS'
+  ipra_le sl hNm with 𝔞 U * natEq eS
 
 /-- The second-order losses over `Nm ≤ U·S` steps are at most half of the first-order margin. -/
 theorem tall_loss (G0 S M' D a Nm t T U : PTm n) (eS : Γ ⊢[PRAAx] S ≐ two*(t*succ G0))
     (ha : Γ ⊢[PRAAx] le one a) (hNm : Γ ⊢[PRAAx] le Nm (U*S))
     (ht : Γ ⊢[PRAAx] le (num 512*(U*(M'*D*T))) t) :
     Γ ⊢[PRAAx] le (Nm*(num 8*(num 8*num 8*M')*(one*one))*D*(two*T)) (a*(S*S)) := by
-  have eS' := natEq eS
   ipra_le sl ha * 𝔞 S * 𝔞 S + 𝔞 S * 2 * 𝔞 t * 𝔞 G0 + 2 * 𝔞 S * sl ht +
-    1024 * sl hNm * 𝔞 M' * 𝔞 D * 𝔞 T with 𝔞 S * eS'
+    1024 * sl hNm * 𝔞 M' * 𝔞 D * 𝔞 T with 𝔞 S * natEq eS
 
 #print axioms tall_steps
 #print axioms tall_loss

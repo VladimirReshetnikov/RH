@@ -29,8 +29,8 @@ namespace LeanProofs.IPRA.Analysis.GaussianRationalLowerOrder
 open_ipra
 open ComplexLogarithmRemainder (oneCode)
 open GaussianRationalHorner (qmul ofGaussian_represents positive_product)
-open GaussianRationalMetric (bounded squaredTolerance squared_tolerance_represents
-  comparison_to_cleared comparison_of_cleared)
+open GaussianRationalMetric (bounded squared_tolerance_represents comparison_to_cleared
+  comparison_of_cleared)
 open GaussianRationalLowerBounds (lower lower_congr lower_from_representation product_lower)
 open GaussianRationalReciprocal (power power_zero power_succ)
 open GaussianPositiveRealArithmetic (positive positive_multiply positive_power)
@@ -42,11 +42,9 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- `|q| ≥ A/B` and `C·B ≤ A·D` give `|q| ≥ C/D`. -/
 theorem lower_mono (q A B C D : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hD : Γ ⊢[PRAAx] le one D)
     (hCD : Γ ⊢[PRAAx] le (C*B) (A*D)) (h : Γ ⊢[PRAAx] lower q A B) : Γ ⊢[PRAAx] lower q C D :=
-  RationalArgmin.transitive
-    (comparison_of_cleared _ _ (C*C) (A*A) (D*D) (B*B) (positive_product _ _ hD hD)
-      (positive_product _ _ hB hB) (squared_tolerance_represents C D hD)
-      (squared_tolerance_represents A B hB)
-      (le_congr (by ipra_ring) (by ipra_ring) (sq_le_sq hCD))) h
+  RationalArgmin.transitive (comparison_of_cleared _ _ (C*C) (A*A) (D*D) (B*B)
+    (positive_product _ _ hD hD) (positive_product _ _ hB hB) (squared_tolerance_represents C D hD)
+    (squared_tolerance_represents A B hB) (le_congr (by ipra_ring) (by ipra_ring) (sq_le_sq hCD))) h
 
 /-- `|q| ≥ A/B` and `|q| ≤ C/D` give `A·D ≤ C·B`. -/
 theorem lower_upper_order (q A B C D : PTm n) (hB : Γ ⊢[PRAAx] le one B)
@@ -62,29 +60,21 @@ theorem lower_upper_order (q A B C D : PTm n) (hB : Γ ⊢[PRAAx] le one B)
 theorem power_lower (q A B k : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (hq : Γ ⊢[PRAAx] lower q A B) : Γ ⊢[PRAAx] lower (power q k) (pw A k) (pw B k) := by
   have hs : Γ.map Fm.shift ⊢[PRAAx] lower (Syn.shift q) (Syn.shift A) (Syn.shift B) := by
-    simpa [Fm.shift,Syn.shift] using hq.shift
+    simpa [Fm.shift, Syn.shift] using hq.shift
   have ds : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift B) := by
-    simpa [Fm.shift,Syn.shift,one] using hB.shift
+    simpa [Fm.shift, Syn.shift, one] using hB.shift
   have all : Γ ⊢[PRAAx] .all (lower (power (Syn.shift q) (var 0)) (pw (Syn.shift A) (var 0))
       (pw (Syn.shift B) (var 0))) := by
     ipra_qfind (le_QF _ _) [GaussianRationalLowerBounds.subst_lower,
       GaussianRationalReciprocal.subst_power, subst_ap2, one]
-    · apply lower_congr (power_zero q).eqSymm (pw_zero A).eqSymm (pw_zero B).eqSymm
-      exact lower_from_representation _ oneCode one one one (le_refl _) (le_refl _)
-        (ofGaussian_represents _ _ (le_refl _))
-        (le_congr (by ipra_ring)
-          (congrMul (.eqRefl _) ComplexLogarithmRemainder.normSq_one).eqSymm (le_refl _))
-    · let Q := power (Syn.shift q) (var 0)
-      let A' := pw (Syn.shift A) (var 0)
-      let B' := pw (Syn.shift B) (var 0)
-      let Δ := lower Q A' B' :: Γ.map Fm.shift
-      have hB' : Δ ⊢[PRAAx] le one B' := pw_one_le ds.wk _
-      have product := product_lower Q (Syn.shift q) A' B' (Syn.shift A) (Syn.shift B) hB' ds.wk
-        Prf.hyp0 hs.wk
-      exact lower_congr (power_succ _ _).eqSymm (pw_succ _ _).eqSymm (pw_succ _ _).eqSymm product
-  simpa only [GaussianRationalLowerBounds.subst_lower,GaussianRationalReciprocal.subst_power,
-    subst_ap2,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift,one,
-    ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using all.allE k
+    · exact lower_congr (power_zero q).eqSymm (pw_zero A).eqSymm (pw_zero B).eqSymm
+        (lower_from_representation _ oneCode one one one (le_refl _) (le_refl _)
+          (ofGaussian_represents _ _ (le_refl _)) (le_congr (by ipra_ring)
+            (congrMul (.eqRefl _) ComplexLogarithmRemainder.normSq_one).eqSymm (le_refl _)))
+    · exact lower_congr (power_succ _ _).eqSymm (pw_succ _ _).eqSymm (pw_succ _ _).eqSymm
+        (product_lower _ _ _ _ _ _ (pw_one_le ds.wk _) ds.wk Prf.hyp0 hs.wk)
+  ipra_simpa_inst [GaussianRationalLowerBounds.subst_lower, GaussianRationalReciprocal.subst_power,
+    subst_ap2, one] using all.allE k
 
 /-- `lam0·st^t` is a nonnegative real if `lam0` and `st` are. -/
 theorem scaled_power_positive (lam0 st t : PTm n) (h0 : Γ ⊢[PRAAx] positive lam0)

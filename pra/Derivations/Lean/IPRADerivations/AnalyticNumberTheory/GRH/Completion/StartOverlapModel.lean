@@ -43,9 +43,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.StartOverlapModel
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
+open GaussianCoefficientNameBounds (unit bounded_radius_mono)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
-open GaussianRationalHorner (evaluate positive_product qadd qmul)
+open GaussianRationalHorner (evaluate qadd qmul)
 open GaussianRationalLowerBounds (lower)
 open GaussianRationalMetric (bounded distanceBounded qsub qnegative)
 open GaussianRationalReciprocal (reciprocal bound_congr bounded_product_one_right)
@@ -64,14 +64,11 @@ open PoleSumChart (polarApart polarBounds polarRadius polarChart polar_chart_len
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem eight_positive : Γ ⊢[PRAAx] le one (num 8 : PTm n) :=
-  le_of_eq_add (d := num 7) (by ipra_ring)
-
 /-- `|v| ≤ 1` gives `|v/8| ≤ 1/8`. -/
 theorem inner_point (v : PTm n) (hv : Γ ⊢[PRAAx] bounded v one one) :
     Γ ⊢[PRAAx] bounded (qmul (radiusPoint one (num 8)) v) one (num 8) :=
   bound_congr (.eqRefl _) (Common.mul_one_right one) (.eqRefl _)
-    (bounded_product_one_right eight_positive (radius_bounded one (num 8) eight_positive) hv)
+    (bounded_product_one_right (by ipra_pos) (radius_bounded one (num 8) (by ipra_pos)) hv)
 
 /-- **The model side at one point** `|w| ≤ 1/8`: the pole sum times the factor germ against the
 truncated product of the germs. -/
@@ -91,26 +88,17 @@ theorem model_point (K rb q0 r0 Ru Wu Rt Wt c μ d H e F M J U V R Ag Ah w : PTm
       (Ah*polarRadius Ru Rt F M*((one*one)*unit (succ d))+monus (d+d) d*(Ag*Ah)*(e*pw J (succ d)))
       (e*pw J (succ d)*((one*one)*unit (succ d))) := by
   have hw1 : Γ ⊢[PRAAx] bounded w one one :=
-    bounded_radius_mono w one (num 8) one one eight_positive (le_refl one)
-      (le_of_eq_add (d := num 7) (by ipra_ring)) hw
-  have h12 : Γ ⊢[PRAAx] le (one*one) (two*one : PTm n) := le_of_eq_add (d := one) (by ipra_ring)
-  have hwR : Γ ⊢[PRAAx] bounded w R one :=
-    bounded_radius_mono w one one R one (le_refl one) (le_refl one)
-      (le_congr (.eqRefl _) (Common.mul_one_right R).eqSymm (le_trans h12 hR)) hw1
-  have bH : Γ ⊢[PRAAx] bounded (evaluate H w) Ah one := disk_cap_at H R one Ah one w capH hwR
-  have hB : Γ ⊢[PRAAx] le one (e*pw J (succ d)) :=
-    positive_product _ _ he
-      (GaussianPolynomialPerturbation.power_positive J (succ d) (le_trans Common.one_le_two hJ))
-  have hD : Γ ⊢[PRAAx] le one ((one*one)*unit (succ d)) :=
-    positive_product _ _ (positive_product _ _ (le_refl one) (le_refl one)) (unit_positive (succ d))
-  have chart := polar_chart_error K rb q0 r0 Ru Wu Rt Wt c μ d e F M J U V one (num 8) w he hF hJ hV
-    eight_positive far bnd hμ reachJ hw
-  have left := distance_congr (qmul_commutative _ _) (qmul_commutative _ _) (.eqRefl _) (.eqRefl _)
-    (distance_mul_left_one hB bH chart)
-  have tail := product_tail (polarChart K rb q0 r0 Ru Wu Rt Wt c μ d) H d d d w one R Ag Ah one one
-    (polar_chart_length K rb q0 r0 Ru Wu Rt Wt c μ d) hH (le_add_right d d) (le_refl one) (le_refl one)
-    (le_refl one) hR capG capH hw1
-  exact GaussianReconstructionRoots.distance_triangle _ _ _ _ _ _ _ hB hD left tail
+    bounded_radius_mono w one (num 8) one one (by ipra_pos) (le_refl one) (by ipra_le!) hw
+  have hB : Γ ⊢[PRAAx] le one (e*pw J (succ d)) := by ipra_pos
+  exact GaussianReconstructionRoots.distance_triangle _ _ _ _ _ _ _ hB (by ipra_pos using [unit])
+    (distance_congr (qmul_commutative _ _) (qmul_commutative _ _) (.eqRefl _) (.eqRefl _)
+      (distance_mul_left_one hB (disk_cap_at H R one Ah one w capH
+        (bounded_radius_mono w one one R one (le_refl one) (le_refl one) (by ipra_le! with [hR]) hw1))
+        (polar_chart_error K rb q0 r0 Ru Wu Rt Wt c μ d e F M J U V one (num 8) w he hF hJ hV
+          (by ipra_pos) far bnd hμ reachJ hw)))
+    (product_tail (polarChart K rb q0 r0 Ru Wu Rt Wt c μ d) H d d d w one R Ag Ah one one
+      (polar_chart_length K rb q0 r0 Ru Wu Rt Wt c μ d) hH (le_add_right d d) (le_refl one) (le_refl one)
+      (le_refl one) hR capG capH hw1)
 
 /-- **The model side at the point `v/8` of the stage-one chart**, `|v| ≤ 1`. -/
 theorem model_point_inner (K rb q0 r0 Ru Wu Rt Wt c μ d H e F M J U V R Ag Ah v : PTm n)
@@ -154,14 +142,9 @@ theorem model_point_scaled (K rb q0 r0 Ru Wu Rt Wt c μ d H e F M J U V R Ag Ah 
         (evaluate H (qmul (radiusPoint one (num 8)) v)))
       (evaluate (truncatedProduct (polarChart K rb q0 r0 Ru Wu Rt Wt c μ d) H d d d)
         (qmul (radiusPoint one (num 8)) v)) ε₁ D :=
-  distance_radius_mono _ _ _ _ _ _
-    (positive_product _ _
-      (positive_product _ _ he
-        (GaussianPolynomialPerturbation.power_positive J (succ d) (le_trans Common.one_le_two hJ)))
-      (positive_product _ _ (positive_product _ _ (le_refl one) (le_refl one)) (unit_positive (succ d))))
-    hD payModel
-    (model_point_inner K rb q0 r0 Ru Wu Rt Wt c μ d H e F M J U V R Ag Ah v he hF hJ hV far bnd hμ reachJ
-      hH hR capG capH hv)
+  distance_radius_mono _ _ _ _ _ _ (by ipra_pos using [unit]) hD payModel
+    (model_point_inner K rb q0 r0 Ru Wu Rt Wt c μ d H e F M J U V R Ag Ah v he hF hJ hV far bnd hμ
+      reachJ hH hR capG capH hv)
 
 /-- **The far-right link in the form of the pole sum.** A distance from the reference model
 `chartModel` at `z` is a distance from the weighted pole sum with `q0 = G(r0)`. -/

@@ -62,7 +62,6 @@ open WeightedContourTables (chartOne)
 open ReferenceModelAlgebra (factor regular)
 open PoleSumChart (polarApart polarBounds)
 open ExplicitPartRegular (regularNum regularDen)
-open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -106,9 +105,8 @@ theorem centre_regular_bounded (K rb κ f r0 c Kn Kd kn kd fl fv e0 F0 e1 F1 eb 
     (hK : Γ ⊢[PRAAx] bounded K Kn Kd) (hκ : Γ ⊢[PRAAx] bounded κ kn kd) :
     Γ ⊢[PRAAx] bounded (regular K (qsub rb r0) κ f (qsub c r0))
       (regularNum Kn Kd kn kd fl fv e0 F0 e1 F1 eb Fb) (regularDen Kd kd fl e0 e1 eb) :=
-  ExplicitPartRegular.regular_bounded K (qsub rb r0) κ f (qsub c r0) Kn Kd kn kd fl fv e0 F0 e1 F1
-    eb Fb hKd hkd hfl hfv he0 hF0 he1 hF1 heb hFb lf far0 (centre_one_lower c r0 e1 F1 far1)
-    (centre_barrier_lower c r0 rb eb Fb farb) hK hκ
+  ExplicitPartRegular.regular_bounded K (qsub rb r0) κ f (qsub c r0) Kn Kd kn kd fl fv e0 F0 e1 F1 eb Fb hKd hkd hfl
+    hfv he0 hF0 he1 hF1 heb hFb lf far0 (centre_one_lower c r0 e1 F1 far1) (centre_barrier_lower c r0 rb eb Fb farb) hK hκ
 
 /-- **`explicitPart` from `polarApart` and `far1`**, one separation `e/F`:
 `|C(c − r0)| ≤ (Kn/Kd + kn/kd)·(F/e) + (fv/fl)·(F/e)²`. -/
@@ -122,9 +120,8 @@ theorem centre_regular_far (K rb κ f r0 Ru Rt c Kn Kd kn kd fl fv e F : PTm n)
     (hK : Γ ⊢[PRAAx] bounded K Kn Kd) (hκ : Γ ⊢[PRAAx] bounded κ kn kd) :
     Γ ⊢[PRAAx] bounded (regular K (qsub rb r0) κ f (qsub c r0))
       (F*((Kn*kd+kn*Kd)*fl*e+fv*(Kd*kd)*F)) (Kd*kd*fl*(e*e)) :=
-  ExplicitPartRegular.regular_bounded_uniform K (qsub rb r0) κ f (qsub c r0) Kn Kd kn kd fl fv e F
-    hKd hkd hfl hfv he hF lf far.andE₂.andE₂.andE₂ (centre_one_lower c r0 e F far1)
-    (centre_barrier_lower c r0 rb e F far.andE₂.andE₂.andE₁) hK hκ
+  ExplicitPartRegular.regular_bounded_uniform K (qsub rb r0) κ f (qsub c r0) Kn Kd kn kd fl fv e F hKd hkd hfl hfv
+    he hF lf far.andE₂.andE₂.andE₂ (centre_one_lower c r0 e F far1) (centre_barrier_lower c r0 rb e F far.andE₂.andE₂.andE₁) hK hκ
 
 /-! ### The factor -/
 

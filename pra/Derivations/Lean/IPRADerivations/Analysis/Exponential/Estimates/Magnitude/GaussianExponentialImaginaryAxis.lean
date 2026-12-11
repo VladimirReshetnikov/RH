@@ -60,12 +60,11 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianExponentialImaginaryAxis
 
 open_ipra
-open GaussianCoefficientNameBounds (bounded_radius_mono)
 open GaussianRationalConjugation (point point_congr point_mul point_negative point_scalar_sum
   point_represents)
-open GaussianRationalHorner (qadd qmul canonical positive_product)
+open GaussianRationalHorner (qmul canonical)
 open GaussianRationalL1 (rawGaussian rawDen raw_represents raw_den_positive)
-open GaussianRationalMetric (bounded qnegative qsub bounded_to_cleared bounded_of_cleared)
+open GaussianRationalMetric (bounded qnegative bounded_to_cleared bounded_of_cleared)
 open GaussianRationalReciprocal (power conjugate bound_congr bounded_sum bounded_negative bounded_power
   qone_bounded norm_conjugate)
 open GaussianRationalSyntheticDivision (qmul_congr)
@@ -73,7 +72,7 @@ open GaussianRationalPolynomialExponential (scalarBody scalarSum)
 open GaussianScalarExponentialProductTail (rectangleCutoff actual_scalar_product_dyadic)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
-open ComplexLogarithmRemainder (normSq mul normSq_mul)
+open ComplexLogarithmRemainder (normSq normSq_mul)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -83,23 +82,15 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem conjugate_modulus (w A B C D : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hD : Γ ⊢[PRAAx] le one D)
     (hrad : Γ ⊢[PRAAx] le (A*(D*D)) ((C*C)*B))
     (h : Γ ⊢[PRAAx] bounded (qmul w (point w)) A B) : Γ ⊢[PRAAx] bounded w C D := by
-  let a := rawGaussian w
-  let E := rawDen w
-  have hE : Γ ⊢[PRAAx] le one E := raw_den_positive w
-  have rep := GaussianRationalHorner.qmul_represents w (point w) a (conjugate a) E E hE hE
-    (raw_represents w) (point_represents w a E hE (raw_represents w))
-  have cleared := bounded_to_cleared _ _ (E*E) A B (positive_product E E hE hE) hB rep h
-  have norm : Γ ⊢[PRAAx] normSq (mul a (conjugate a)) ≐ normSq a*normSq a :=
-    (normSq_mul a (conjugate a)).eqTrans (congrMul (.eqRefl _) (norm_conjugate a))
+  let a := rawGaussian w; let E := rawDen w; have hE : Γ ⊢[PRAAx] le one E := raw_den_positive w
   have root : Γ ⊢[PRAAx] le (B*normSq a) (A*(E*E)) :=
-    Common.le_of_sq_le (le_congr ((congrMul (.eqRefl _) norm).eqTrans (by ipra_ring)) (by ipra_ring) cleared)
-  refine bounded_of_cleared w a E C D hE hD (raw_represents w) ?_
-  refine RationalValueBounds.positive_cancel hB ?_
-  have first : Γ ⊢[PRAAx] le (B*((D*D)*normSq a)) ((A*(D*D))*(E*E)) :=
-    le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_left (D*D) root)
-  have second : Γ ⊢[PRAAx] le ((A*(D*D))*(E*E)) (B*((C*C)*(E*E))) :=
-    le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_right (E*E) hrad)
-  exact le_trans first second
+    Common.le_of_sq_le (le_congr ((congrMul (.eqRefl _) ((normSq_mul a (conjugate a)).eqTrans
+      (congrMul (.eqRefl _) (norm_conjugate a)))).eqTrans (by ipra_ring)) (by ipra_ring)
+      (bounded_to_cleared _ _ (E*E) A B (by ipra_pos) hB
+        (GaussianRationalHorner.qmul_represents w (point w) a (conjugate a) E E hE hE
+          (raw_represents w) (point_represents w a E hE (raw_represents w))) h))
+  exact bounded_of_cleared w a E C D hE hD (raw_represents w) (RationalValueBounds.positive_cancel hB
+    (by ipra_le! with [mul_le_mul_left (D*D) root, mul_le_mul_right (E*E) hrad]))
 
 /-! ### The product `E_K(z)·E_K(−z)` -/
 
@@ -107,21 +98,16 @@ theorem conjugate_modulus (w A B C D : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hD 
 theorem opposite_product (z R p : PTm n) (hR : Γ ⊢[PRAAx] le one R)
     (hz : Γ ⊢[PRAAx] bounded z R one) :
     Γ ⊢[PRAAx] bounded (qmul (scalarSum z (rectangleCutoff R p))
-      (scalarSum (qnegative z) (rectangleCutoff R p))) (pw two p+one) (pw two p) := by
-  have prod := actual_scalar_product_dyadic (Γ := Γ) z (qnegative z) R p hR hz
-    (bounded_negative _ R one (le_refl one) hz)
-  have zero : Γ ⊢[PRAAx] scalarSum (qadd z (qnegative z)) (rectangleCutoff R p) ≐
-      GaussianRationalReciprocal.qone :=
-    (GaussianRationalFiniteSum.sum_index_congr scalarBody (.eqRefl _)
-      (GaussianCoefficientNormOrder.qsub_self z)).eqTrans
-      (GaussianGammaCanonicalTailExponential.scalar_zero_point _)
-  have sum := bounded_sum _ _ one one one (pw two p) (le_refl one) (pw_one_le Common.one_le_two p)
-    (qone_bounded (Γ := Γ))
-    (GaussianRationalDistanceOrder.distance_congr (.eqRefl _) zero (.eqRefl _) (.eqRefl _) prod)
-  exact bound_congr
-    (GaussianRationalLinearProduct.add_sub_right _ _ (GaussianRationalHorner.qmul_canonical _ _))
-    (by ipra_ring : Γ ⊢[PRAAx] one*pw two p+one*one ≐ pw two p+one)
-    (by ipra_ring : Γ ⊢[PRAAx] one*pw two p ≐ pw two p) sum
+      (scalarSum (qnegative z) (rectangleCutoff R p))) (pw two p+one) (pw two p) :=
+  bound_congr (GaussianRationalLinearProduct.add_sub_right _ _ (GaussianRationalHorner.qmul_canonical _ _))
+    (by ipra_ring) (by ipra_ring)
+    (bounded_sum _ _ one one one (pw two p) (le_refl one) (by ipra_pos) (qone_bounded (Γ := Γ))
+      (GaussianRationalDistanceOrder.distance_congr (.eqRefl _)
+        ((GaussianRationalFiniteSum.sum_index_congr scalarBody (.eqRefl _)
+          (GaussianCoefficientNormOrder.qsub_self z)).eqTrans
+          (GaussianGammaCanonicalTailExponential.scalar_zero_point _)) (.eqRefl _) (.eqRefl _)
+        (actual_scalar_product_dyadic (Γ := Γ) z (qnegative z) R p hR hz
+          (bounded_negative _ R one (le_refl one) hz))))
 
 /-! ### Purely imaginary points -/
 
@@ -150,24 +136,19 @@ theorem imaginary_real_multiple (z r : PTm n) (hz : Γ ⊢[PRAAx] imaginary z)
 /-- `z·(1·w) ≐ z·w`, for arbitrary codes. -/
 theorem absorb_one (z w : PTm n) :
     Γ ⊢[PRAAx] qmul z (qmul GaussianRationalSyntheticDivision.qone w) ≐ qmul z w :=
-  (qmul_commutative z (qmul GaussianRationalSyntheticDivision.qone w)).eqTrans
-    ((qmul_associative GaussianRationalSyntheticDivision.qone w z).eqTrans
-      ((qmul_commutative GaussianRationalSyntheticDivision.qone (qmul w z)).eqTrans
-        ((qmul_one_right (qmul w z) (GaussianRationalHorner.qmul_canonical w z)).eqTrans
-          (qmul_commutative w z))))
+  (qmul_commutative z _).eqTrans ((qmul_associative GaussianRationalSyntheticDivision.qone w z).eqTrans
+    ((qmul_commutative _ (qmul w z)).eqTrans
+      ((qmul_one_right _ (GaussianRationalHorner.qmul_canonical w z)).eqTrans (qmul_commutative w z))))
 
 /-- A purely imaginary point times a point of the real axis is purely imaginary. -/
 theorem imaginary_axis_multiple (z r : PTm n) (hz : Γ ⊢[PRAAx] imaginary z)
     (hr : Γ ⊢[PRAAx] RationalGaussianEmbedding.axis r) : Γ ⊢[PRAAx] imaginary (qmul z r) :=
   let r' := qmul GaussianRationalSyntheticDivision.qone r
-  let ax : Γ ⊢[PRAAx] RationalGaussianEmbedding.axis r' :=
-    RationalGaussianEmbedding.axis_congr
+  imaginary_congr (absorb_one z r) (imaginary_real_multiple z r' hz
+    (fixed_of_axis r' (GaussianRationalHorner.qmul_canonical _ r) (RationalGaussianEmbedding.axis_congr
       (RationalGaussianEmbedding.axis_multiply_representation _ r
         GaussianPositiveRealArithmetic.positive_one.andE₁ hr).eqSymm
-      (RationalGaussianEmbedding.embed_axis _)
-  imaginary_congr (absorb_one z r)
-    (imaginary_real_multiple z r' hz
-      (fixed_of_axis r' (GaussianRationalHorner.qmul_canonical _ r) ax))
+      (RationalGaussianEmbedding.embed_axis _))))
 
 /-- The point `i·b/E` is purely imaginary. -/
 theorem imaginary_of_code (b : ZT n) (E : PTm n) (hE : Γ ⊢[PRAAx] le one E) :
@@ -175,15 +156,14 @@ theorem imaginary_of_code (b : ZT n) (E : PTm n) (hE : Γ ⊢[PRAAx] le one E) :
       (GaussianRationalHorner.ofGaussian (ComplexLogarithmRemainder.code (ZT.ofNat zero) b) E) := by
   let g : PTm n := ComplexLogarithmRemainder.code (ZT.ofNat zero) b
   have rep := GaussianRationalHorner.ofGaussian_represents (Γ := Γ) g E hE
-  have native : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (conjugate g) (ComplexLogarithmRemainder.neg g) := by
-    apply GaussianRootAlgebra.equal_of_values
-    · rw [GaussianRationalReciprocal.re_conjugate, GaussianRootAlgebra.re_neg,
-        ComplexLogarithmRemainder.eval_re_code, ZT.toZ_ofNat, Q.mk_zero, map_zero, neg_zero]
-    · rw [GaussianRationalReciprocal.im_conjugate, GaussianRootAlgebra.im_neg]
-  exact GaussianRationalHorner.canonical_unique _ _ _ E (GaussianRationalConjugation.point_canonical _)
+  refine GaussianRationalHorner.canonical_unique _ _ _ E (GaussianRationalConjugation.point_canonical _)
     (GaussianRationalMetric.qnegative_canonical _) hE
-    (GaussianRationalHorner.represents_congr (.eqRefl _) native (.eqRefl _) (point_represents _ g E hE rep))
+    (GaussianRationalHorner.represents_congr (.eqRefl _) ?_ (.eqRefl _) (point_represents _ g E hE rep))
     (GaussianRationalMetric.qnegative_represents _ g E rep)
+  apply GaussianRootAlgebra.equal_of_values
+  · rw [GaussianRationalReciprocal.re_conjugate, GaussianRootAlgebra.re_neg,
+      ComplexLogarithmRemainder.eval_re_code, ZT.toZ_ofNat, Q.mk_zero, map_zero, neg_zero]
+  · rw [GaussianRationalReciprocal.im_conjugate, GaussianRootAlgebra.im_neg]
 
 /-- The negative of a purely imaginary point is purely imaginary. -/
 theorem imaginary_negative (z : PTm n) (hz : Γ ⊢[PRAAx] imaginary z) :
@@ -210,8 +190,7 @@ theorem imaginary_axis_square (z R p : PTm n) (hR : Γ ⊢[PRAAx] le one R)
 theorem imaginary_axis_modulus (z R p : PTm n) (hR : Γ ⊢[PRAAx] le one R)
     (hz : Γ ⊢[PRAAx] bounded z R one) (himag : Γ ⊢[PRAAx] imaginary z) :
     Γ ⊢[PRAAx] bounded (scalarSum z (rectangleCutoff R p)) (pw two p+one) (pw two p) :=
-  let hP : Γ ⊢[PRAAx] le one (pw two p) := pw_one_le Common.one_le_two p
-  conjugate_modulus _ (pw two p+one) (pw two p) (pw two p+one) (pw two p) hP hP
+  conjugate_modulus _ (pw two p+one) (pw two p) (pw two p+one) (pw two p) (by ipra_pos) (by ipra_pos)
     (by ipra_le!) (imaginary_axis_square z R p hR hz himag)
 
 /-- `|E_K(z)^t| ≤ (2^p+1)^t/(2^p)^t` on the imaginary axis. -/
@@ -219,7 +198,7 @@ theorem imaginary_axis_power (z R p t : PTm n) (hR : Γ ⊢[PRAAx] le one R)
     (hz : Γ ⊢[PRAAx] bounded z R one) (himag : Γ ⊢[PRAAx] imaginary z) :
     Γ ⊢[PRAAx] bounded (power (scalarSum z (rectangleCutoff R p)) t)
       (pw (pw two p+one) t) (pw (pw two p) t) :=
-  bounded_power _ _ _ t (pw_one_le Common.one_le_two p) (imaginary_axis_modulus z R p hR hz himag)
+  bounded_power _ _ _ t (by ipra_pos) (imaginary_axis_modulus z R p hR hz himag)
 
 #print axioms conjugate_modulus
 #print axioms opposite_product
