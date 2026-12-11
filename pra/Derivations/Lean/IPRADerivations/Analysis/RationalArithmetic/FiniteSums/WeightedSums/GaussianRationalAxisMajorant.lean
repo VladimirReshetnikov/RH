@@ -69,19 +69,16 @@ theorem pad_distance (q A D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
     (GaussianTranslatedNonconstant.recode_eq z (RationalGaussianEmbedding.embed_canonical _))
   exact bound_congr read.eqSymm (.eqRefl _) (.eqRefl _) (radius_point_bounds A D hD)
 
-/-- Paying a sampling error adds its nonnegative radius to the scalar majorant. -/
-theorem dominated_with_error (z w q A D : PTm n) (hD : Γ ⊢[PRAAx] le one D)
-    (near : Γ ⊢[PRAAx] distanceBounded z w A D) (h : Γ ⊢[PRAAx] dominates w q) :
-    Γ ⊢[PRAAx] dominates z (pad q A D) := by
-  let r := fstT q
-  let C := GaussianPositiveRealArithmetic.numerator r
-  let E := RationalSupMetric.denominatorOf r
+theorem pad_representation (q A D : PTm n) (hD : Γ ⊢[PRAAx] le one D)
+    (hC : Γ ⊢[PRAAx] GaussianPositiveRealArithmetic.sign (fstT q)) :
+    let r := fstT q
+    let C := GaussianPositiveRealArithmetic.numerator r
+    let E := RationalSupMetric.denominatorOf r
+    Γ ⊢[PRAAx] RationalArithmetic.represents (fstT (pad q A D)) (ZT.ofNat (C*D+A*E)) (E*D) := by
+  intro r C E
   let f := GaussianEuclideanDistanceName.fraction A D
   let b := RationalGaussianEmbedding.embed f
-  have hE := RationalArgmin.denominator_positive (Γ := Γ) r
-  have hED := positive_product E D hE hD
-  have bound := GaussianReconstructionRoots.norm_from_distance z w A D C E hD hE near h.andE₂.andE₂
-  have a := GaussianPositiveRealArithmetic.natural_representation r h.andE₂.andE₁
+  have a := GaussianPositiveRealArithmetic.natural_representation r hC
   have raw := RationalGaussianEmbedding.scalar_recode_represents f _ D
     (GaussianEuclideanDistanceName.fraction_represents A D hD)
   have t := fst_pair (Γ := Γ) (RationalArithmetic.recode f) RationalGaussianEmbedding.scalarZero
@@ -92,6 +89,20 @@ theorem dominated_with_error (z w q A D : PTm n) (hD : Γ ⊢[PRAAx] le one D)
       ?_ (.eqRefl _) added
     apply ZT.derive
     simp only [ZT.toZ_add, ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_add, Q.mk_mul, map_add, map_mul]
+  exact rep
+
+/-- Paying a sampling error adds its nonnegative radius to the scalar majorant. -/
+theorem dominated_with_error (z w q A D : PTm n) (hD : Γ ⊢[PRAAx] le one D)
+    (near : Γ ⊢[PRAAx] distanceBounded z w A D) (h : Γ ⊢[PRAAx] dominates w q) :
+    Γ ⊢[PRAAx] dominates z (pad q A D) := by
+  let r := fstT q
+  let C := GaussianPositiveRealArithmetic.numerator r
+  let E := RationalSupMetric.denominatorOf r
+  let f := GaussianEuclideanDistanceName.fraction A D
+  have hE := RationalArgmin.denominator_positive (Γ := Γ) r
+  have hED := positive_product E D hE hD
+  have bound := GaussianReconstructionRoots.norm_from_distance z w A D C E hD hE near h.andE₂.andE₂
+  have rep := pad_representation q A D hD h.andE₂.andE₁
   exact .andI (RationalGaussianEmbedding.axis_add _ _ h.andE₁ (RationalGaussianEmbedding.embed_axis f))
     (GaussianRationalSumMajorant.from_representation _ _ _ _ hED
       (GaussianRationalL1.nonnegative_of_representation _ _ _ hED rep) rep

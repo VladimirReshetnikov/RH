@@ -44,7 +44,7 @@ private theorem prefix_real : Γ ⊢[PRAAx] ZT.eq
   apply ZT.derive
   simp [prefixNumerator, GaussianRootAlgebra.im_scale, GaussianRootAlgebra.im_one, ZT.toZ_ofNat, Q.mk_zero, map_zero]
 
-private theorem factor_dominated (p k N : PTm n) (hk : Γ ⊢[PRAAx] le two k) :
+theorem factor_dominated (p k N : PTm n) (hk : Γ ⊢[PRAAx] le two k) :
     Γ ⊢[PRAAx] rows reciprocalRows majorantRows (two*N)
       (factorData p k) (majorantData p prefixNumerator one (two*k) k) := by
   ipra_enter [_hi] with [hk] using [TwistSquareBoxSampleError.subst_factorData, subst_majorantData]

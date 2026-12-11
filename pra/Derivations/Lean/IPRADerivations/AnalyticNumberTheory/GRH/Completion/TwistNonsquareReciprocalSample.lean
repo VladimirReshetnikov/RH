@@ -118,7 +118,11 @@ theorem original_row_error (p k N i : PTm n) (hk : Γ ⊢[PRAAx] le one k) :
   exact distance_congr (original_at p k N i).eqSymm (surrogate_at p k N i).eqSymm
     (cost_at k N i).eqSymm (.eqRefl _) h
 
-def errorCost (k N : PTm n) : PTm n := (N*N)*finiteMaximum costRows (N*N) (pairT k N)
+def discrepancy (k N : PTm n) : PTm n := finiteMaximum costRows (N*N) (pairT k N)
+def rowAllowance (k N : PTm n) : PTm n := succ (discrepancy k N)
+def errorCost (k N : PTm n) : PTm n := (N*N)*rowAllowance k N
+ipra_subst discrepancy
+ipra_subst rowAllowance
 def clock (k N p : PTm n) : PTm n := GaussianFastValueCut.exponent (num 5*N+errorCost k N) p
 
 #print axioms original_row_error
