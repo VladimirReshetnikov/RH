@@ -699,6 +699,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.ModulusEndp
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.RootWeight
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.QuadraticCharacter
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.QuadraticOrthogonality
+import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.LegendreCorrelation
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RealCharClosure
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CrtTwist
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.GroupAlgebra
