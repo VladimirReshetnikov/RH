@@ -5,6 +5,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Samples.Pri
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderEulerWeightReadback
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.EulerProduct
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalFubini
+import IPRADerivations.Core.BinderTactics
 
 /-! Compare the two exact orders of summation of the actual augmented
 character table over all residues. -/
