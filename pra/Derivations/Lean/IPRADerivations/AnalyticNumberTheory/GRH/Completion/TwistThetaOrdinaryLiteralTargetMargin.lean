@@ -24,12 +24,13 @@ open GaussianRationalReciprocal (bound_congr qone)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open GeneratedExponentTables (count indexOfRaw)
 open PrimeRemainderLegendrePacket (legendreRaw)
-open RetainedLocalEvaluatorAgreement (centeredQuery taylor_source_of_wide)
+open RetainedLocalEvaluatorAgreement (centeredQuery)
 open TwistChoiceCount (gammaExponent)
 open TwistThetaFixedMargin (marginAtWidth)
 open TwistThetaGammaStripChart (factorHeight radius)
 open TwistThetaOrdinaryCompletedProduct (completed_product_at_target)
-open TwistThetaOrdinaryDirichletClockTransfer (power_prefix_at_earlier_taylor)
+open TwistThetaOrdinaryDirichletClockTransfer
+  (evaluatorInputs evaluator_inputs_of_wide power_prefix_at_earlier_taylor_of_inputs)
 open TwistThetaOrdinaryDirichletPayment (cubic_cutoff_height cubic_tail_payment square_le_reflect)
 open TwistThetaOrdinaryDirichletPrefix (powerPrefix)
 open TwistThetaOrdinaryDirichletTarget (quarterIndex quarter_band)
@@ -89,8 +90,7 @@ private theorem prefix_error (d X k z Y h A D J : PTm n) (B : ZT n)
     (size : Γ ⊢[PRAAx] le (succ d) (pw X (two*k)))
     (threshold : Γ ⊢[PRAAx] le (num 100*pw two (two*gammaExponent (factorHeight h))) (X*X))
     (hD : Γ ⊢[PRAAx] le one D)
-    (wide : Γ ⊢[PRAAx] RetainedWideEvaluatorAgreement.source (succ d) (indexOfRaw (succ d) (legendreRaw (succ d)))
-      J (D+two*A) (phaseDenominator D) B.pos B.neg D h) :
+    (inputs : Γ ⊢[PRAAx] evaluatorInputs (succ d) J (D+two*A) (phaseDenominator D) B.pos B.neg D h) :
     let t := pw X k
     let C := X*X+num 3
     let U := uniformSchedule t z Y C
@@ -166,15 +166,15 @@ private theorem prefix_error (d X k z Y h A D J : PTm n) (B : ZT n)
       le_of_eq_add (d := num 4095*(t*t*t)) (by ipra_ring)
     exact le_trans hx (le_trans Xle (le_trans cube (le_trans scaled (cubic_cutoff_height N t ht dcut))))
   ipra_rcases quarter_band N hN as ⟨lo,hi⟩
-  exact power_prefix_at_earlier_taylor N (succ d) J r U.rowClock (phaseNumerator A D B) b
+  exact power_prefix_at_earlier_taylor_of_inputs N (succ d) J r U.rowClock (phaseNumerator A D B) b
     (D+two*A) b B.pos B.neg D h F Q u prime odd hb hF hQ (le_refl _) tc
     (target_coordinate A D B hD) lo hi height
     (cubic_tail_payment N (succ d) X k h F (Common.one_le_succ d) hX₁ hk size heightRoom F₆ dcut)
-    (row_payment t z Y C F Ft) wide
+    (row_payment t z Y C F Ft) inputs
 
 /-- The literal modulus-one table receives the completed residual estimate,
 the finite-prefix clock comparison, and the original scheduled table readback. -/
-theorem literal_table_at_target (d o J ks X k z Y h A D : PTm n) (B : ZT n)
+theorem literal_table_at_target_of_inputs (d o J ks X k z Y h A D : PTm n) (B : ZT n)
     (prime : Γ ⊢[PRAAx] Primes.prime (succ d)) (odd : Γ ⊢[PRAAx] par (succ d) ≐ one)
     (ho : Γ ⊢[PRAAx] lt o (succ (count (one : PTm n))))
     (hX : Γ ⊢[PRAAx] le (num 768) X) (hk : Γ ⊢[PRAAx] le (num 16) k)
@@ -187,8 +187,7 @@ theorem literal_table_at_target (d o J ks X k z Y h A D : PTm n) (B : ZT n)
     (hB : Γ ⊢[PRAAx] le (zabs B) (h*D))
     (stage : Γ ⊢[PRAAx] le (RetainedTaylorEvaluationName.clock
       (binaryLength (tableErrorDen one X (factorHeight h)))) (succ ks))
-    (wide : Γ ⊢[PRAAx] RetainedWideEvaluatorAgreement.source (succ d) (indexOfRaw (succ d) (legendreRaw (succ d)))
-      J (D+two*A) (phaseDenominator D) B.pos B.neg D h) :
+    (inputs : Γ ⊢[PRAAx] evaluatorInputs (succ d) J (D+two*A) (phaseDenominator D) B.pos B.neg D h) :
     let t := pw X k
     let C := X*X+num 3
     let x := node A B D
@@ -216,11 +215,10 @@ theorem literal_table_at_target (d o J ks X k z Y h A D : PTm n) (B : ZT n)
     have e : Γ ⊢[PRAAx] pw X (num 4) ≐ X*X*(X*X) := by ipra_pow_eq
     exact le_congr e (.eqRefl _) (pw_le_pw_exp hX₁ (le_trans (by ipra_le!) hk))
   have product := completed_product_at_target d X t z Y h A D B prime hX₂ t₄ cap hD wideHeight hA hB hm residual
-  have near := prefix_error d X k z Y h A D J B prime odd hX hk heightRoom size threshold hD wide
-  have query := taylor_source_of_wide (succ d) o' J (D+two*A) (phaseDenominator D) B.pos B.neg D h wide
+  have near := prefix_error d X k z Y h A D J B prime odd hX hk heightRoom size threshold hD inputs
   have hF : Γ ⊢[PRAAx] le one F := by ipra_pos using [F,tableErrorDen]
   have table := distance_radius_mono_den hF (binary_length_correct F).andE₁
-    (ordinary_table_error (succ d) o J ks r w prime odd ho query stage)
+    (ordinary_table_error (succ d) o J ks r w prime odd ho inputs.andE₂.andE₁ stage)
   have corr : Γ ⊢[PRAAx] lower (qone : PTm n) one (pw two (two*one)) :=
     LargeValueStep.lower_weaken qone one (unit (two*one)) (one+one) two
       (unit_positive (two*one)) Common.one_le_two (by ipra_le 2*sl (unit_positive (Γ := Γ) (two*one)))
@@ -238,6 +236,38 @@ theorem literal_table_at_target (d o J ks X k z Y h A D : PTm n) (B : ZT n)
   exact literal_table_after_prefix g p L m qone value one X H
     threshold' product.andE₁ bound completed near corr tableError
 
+/-- Specialization to the original wide-disk source interface. -/
+theorem literal_table_at_target (d o J ks X k z Y h A D : PTm n) (B : ZT n)
+    (prime : Γ ⊢[PRAAx] Primes.prime (succ d)) (odd : Γ ⊢[PRAAx] par (succ d) ≐ one)
+    (ho : Γ ⊢[PRAAx] lt o (succ (count (one : PTm n))))
+    (hX : Γ ⊢[PRAAx] le (num 768) X) (hk : Γ ⊢[PRAAx] le (num 16) k)
+    (heightRoom : Γ ⊢[PRAAx] le (two*(k+one)*(num 12+num 9*h)) X)
+    (size : Γ ⊢[PRAAx] le (succ d) (pw X (two*k)))
+    (cap : Γ ⊢[PRAAx] le (factorCap h) X)
+    (wideHeight : Γ ⊢[PRAAx] le h Y)
+    (threshold : Γ ⊢[PRAAx] le (num 100*pw two (two*gammaExponent (factorHeight h))) (X*X))
+    (hD : Γ ⊢[PRAAx] le one D) (hA : Γ ⊢[PRAAx] le (two*A) (num 3*D))
+    (hB : Γ ⊢[PRAAx] le (zabs B) (h*D))
+    (stage : Γ ⊢[PRAAx] le (RetainedTaylorEvaluationName.clock
+      (binaryLength (tableErrorDen one X (factorHeight h)))) (succ ks))
+    (wide : Γ ⊢[PRAAx] RetainedWideEvaluatorAgreement.source (succ d) (indexOfRaw (succ d) (legendreRaw (succ d)))
+      J (D+two*A) (phaseDenominator D) B.pos B.neg D h) :
+    let t := pw X k
+    let C := X*X+num 3
+    let x := node A B D
+    let m := evaluate (storedPolynomials d t z Y C).2 x
+    let w := centeredQuery J (D+two*A) (phaseDenominator D) B.pos B.neg D
+    (Γ ⊢[PRAAx] bounded m C one) →
+    (Γ ⊢[PRAAx] bounded (evaluate (storedResidual d t z Y C) x)
+      (num 4*succ (boundaryRadius (num 33) (num 26))) (pw two (num 20)*(X*X))) →
+    (Γ ⊢[PRAAx] lower
+      (evaluate (FarRightSums.ownTable (one*succ d) (entry (PrimeRemainderTwistOrdinal.table one (succ d)) o) J ks) w)
+      (num 4) (marginAtWidth one X (factorHeight h))) :=
+  literal_table_at_target_of_inputs d o J ks X k z Y h A D B prime odd ho hX hk heightRoom size cap
+    wideHeight threshold hD hA hB stage (evaluator_inputs_of_wide (succ d) J (D+two*A)
+      (phaseDenominator D) B.pos B.neg D h wide)
+
+#print axioms literal_table_at_target_of_inputs
 #print axioms literal_table_at_target
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaOrdinaryLiteralTargetMargin
