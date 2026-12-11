@@ -28,6 +28,10 @@ def spatialCost (C R E T z : PTm n) : PTm n := num 15*T*cellSpace C R E T z
 def roundingCost (C R E T V : PTm n) : PTm n :=
   T*(num 34+num 10*T+two*V+two*C*(two+num 11*T))+num 15*T*cellClock R E T
 
+ipra_subst majorant [GaussianEulerCompactPowerMajorant.exponentRadius]
+ipra_subst spatialCost [cellSpace, TwistThetaGaussianShiftIdentity.piBound]
+ipra_subst roundingCost [cellClock]
+
 private theorem common_cell_bound (C R E T V r z : PTm n)
     (hC : Γ ⊢[PRAAx] le C V) :
     let U := unit r
