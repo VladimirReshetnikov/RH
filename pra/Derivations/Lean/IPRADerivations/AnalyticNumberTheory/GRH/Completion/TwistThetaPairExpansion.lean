@@ -29,7 +29,7 @@ def signedPoint (p q : PTm n) : PTm n := embed (normalize (⟨p, q⟩ : ZT n) on
 
 ipra_subst signedPoint [ZT.subst]
 
-private theorem signed_mul (p q u v : PTm n) :
+theorem signed_mul (p q u v : PTm n) :
     Γ ⊢[PRAAx] qmul (signedPoint p q) (signedPoint u v) ≐
       signedPoint (p*u+q*v) (p*v+q*u) := by
   unfold signedPoint
