@@ -77,7 +77,7 @@ theorem marked_score_at (detector weight : PTm 2) (f : PTm 3) (i P y x : PTm n) 
   simpa only [RationalFiniteSum.term, GaussianRationalFubini.row_body_at, Syn.shift, Δ, c, subst_natCode, subst_mark]
     using rational_eq_of_code (left.eqTrans right.eqSymm)
 
-private theorem column_first_moment (detector : PTm 2) (f : PTm 3) (t X y x : PTm n) :
+theorem column_first_moment (detector : PTm 2) (f : PTm 3) (t X y x : PTm n) :
     Γ ⊢[PRAAx] column (markedEntries detector f) t X (pairT y x) ≐
       firstMoment detector (GaussianRationalFubini.columnBody f) X y (pairT t x) := by
   apply first_moment_congr
