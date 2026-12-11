@@ -12,6 +12,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaOrdinaryUniformRigh
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
+open GaussianAffineExponentialFold (polynomial_fold_length)
 open GaussianGammaEulerHeadShift (shifted)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalHorner (qmul evaluate)
@@ -28,6 +30,7 @@ open TwistThetaCommonMellinPolynomialSlices (originPolynomialSlice)
 open TwistThetaDetectorGrid (meshFactor)
 open TwistThetaGammaStripChart (radius factorHeight)
 open TwistThetaMellinAffinePower (centered)
+open TwistThetaMellinFrozenPower (cutoff)
 open TwistThetaOrdinaryAmplitudes (plainBody mobiusBody)
 open TwistThetaOrdinaryRightGammaChart (phaseShift)
 open TwistThetaOrdinaryRightGammaFactor (factorObservation)
@@ -54,6 +57,16 @@ def uniformSchedule (t z h C : PTm n) : Schedule n :=
   let k := frozenClockCap a h E T z
   scheduleOnWindow t z h E T k (polynomialRowFloor t z h E T k C) zero
 
+def storedLogCap (t : PTm n) (J : Schedule n) : PTm n :=
+  let K := meshFactor t (coefficientCutoff t)
+  let R := J.detectorRefinement
+  let V := J.timeDenominator
+  sharedLogCap (pred (K*R)) (J.upperTime*V) V K t R
+
+def storedDegree (t z h C : PTm n) : PTm n :=
+  let J := uniformSchedule t z h C
+  cutoff (radius h+one) (storedLogCap t J) J.rowClock
+
 /-- The polynomial bodies depend on the strip height and the detector,
 with no parameter from the finite vertex grid. -/
 def storedPolynomials (d t z h C : PTm n) : PTm n × PTm n :=
@@ -65,9 +78,18 @@ def storedPolynomials (d t z h C : PTm n) : PTm n × PTm n :=
   let H := J.upperTime*V
   let r := J.rowClock
   let M := radius h+one
-  let L := sharedLogCap S H V K t R
+  let L := storedLogCap t J
   (originPolynomial plainBody (S+H) J.columns d V one r zero z M L r,
     originPolynomialSlice mobiusBody S H J.columns d V one r zero z M L r)
+
+theorem stored_lengths (d t z h C : PTm n) :
+    let P := storedPolynomials d t z h C
+    let L := succ (storedDegree t z h C)
+    Γ ⊢[PRAAx] (length P.1 ≐ L) ⋏ (length P.2 ≐ L) := by
+  intro P L
+  ipra_split
+  · exact polynomial_fold_length _ _ _ _
+  · exact polynomial_fold_length _ _ _ _
 
 set_option maxHeartbeats 900000 in
 /-- At every indexed right vertex, the same stored product approximates
