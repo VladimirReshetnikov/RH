@@ -145,10 +145,8 @@ theorem foot_product_last (K rb q0 r0 Ru Wu Rt Wt μr κr : PTm 1) (ctrr : PTm 2
             (headHalf wp bp Nh) (headHalf wm bm Nh)) (anchorFamily κr lamr))
         (scalarAt T x) (scalarAt P x) x ≐
       footProduct K rb q0 r0 Ru Wu Rt Wt μr κr ctrr lamr wp bp wm bm Nh T P (lastDegree T P x) x := by
-  have h := foot_model (Γ := Γ) T P (polarProgram K rb q0 r0 Ru Wu Rt Wt μr ctrr degreeProgram)
-    wp bp wm bm Nh (anchorFamily κr lamr) x
-  rw [polar_program_at, anchor_family_at] at h
-  exact h
+  have h := foot_model (Γ := Γ) T P (polarProgram K rb q0 r0 Ru Wu Rt Wt μr ctrr degreeProgram) wp bp wm bm Nh (anchorFamily κr lamr) x
+  rwa [polar_program_at, anchor_family_at] at h
 
 /-- **The conclusion of the real continuation in the programs of the foot.** -/
 theorem foot_agreement (g : Grid) (s₀ : Inputs) (c T P : PTm 1)
@@ -166,8 +164,7 @@ theorem foot_agreement (g : Grid) (s₀ : Inputs) (c T P : PTm 1)
       (footProduct K rb q0 r0 Ru Wu Rt Wt μr κr ctrr lamr wp bp wm bm Nh T P (lastDegree T P x) x)
       (lastPrecision T P x) :=
   inner_congr _ _ _ _ _ _ (foot_window g s₀ c T P x).eqSymm
-    (foot_product_last K rb q0 r0 Ru Wu Rt Wt μr κr ctrr lamr wp bp wm bm Nh T P x) (.eqRefl _)
-    realAg
+    (foot_product_last K rb q0 r0 Ru Wu Rt Wt μr κr ctrr lamr wp bp wm bm Nh T P x) (.eqRefl _) realAg
 
 /-! ### The start from an agreement in the degree of the vertical family -/
 
@@ -224,15 +221,11 @@ theorem vertical_start_core (W b : PTm 2) (Nw : PTm 1)
     (restage T wm) (turnedArgument u (restage T bm)) (restage T bm) Nh Kp lam qd x (inst1 u x) p
     (polarChart (inst1 K x) (inst1 rb x) (inst1 q0 x) (inst1 r0 x) (inst1 Ru x) (inst1 Wu x)
       (inst1 Rt x) (inst1 Wt x) (inst2 ctrr (scalarAt T x) x) (inst1 μr x) (inst1 Kp x))
-    (scaled (anchorGerm (inst1 κr x) (inst1 Kp x)) (inst3 lamr (scalarAt T x) (scalarAt P x) x))
-    R Af Ah Af' Ah' hv
-    (turned_argument_terms u b (inst1 Nw x) x)
-    (turned_argument_terms u (restage T bp) (inst1 Nh x) x)
-    (turned_argument_terms u (restage T bm) (inst1 Nh x) x)
-    realK (polar_chart_length _ _ _ _ _ _ _ _ _ _ _) (anchor_scaled_length _ _ _)
-    (polar_foot_turned _ _ _ _ _ _ _ _ _ _ _ _ _ _ foot step)
-    (anchor_foot_turned _ _ _ _ _ _ rate lamFoot)
-    hR wideF' wideH' wideF wideH guard' guard
+    (scaled (anchorGerm (inst1 κr x) (inst1 Kp x)) (inst3 lamr (scalarAt T x) (scalarAt P x) x)) R Af Ah Af' Ah' hv
+    (turned_argument_terms u b (inst1 Nw x) x) (turned_argument_terms u (restage T bp) (inst1 Nh x) x)
+    (turned_argument_terms u (restage T bm) (inst1 Nh x) x) realK (polar_chart_length _ _ _ _ _ _ _ _ _ _ _)
+    (anchor_scaled_length _ _ _) (polar_foot_turned _ _ _ _ _ _ _ _ _ _ _ _ _ _ foot step)
+    (anchor_foot_turned _ _ _ _ _ _ rate lamFoot) hR wideF' wideH' wideF wideH guard' guard
 
 /-! ### The start from the conclusion of the real continuation -/
 
@@ -304,12 +297,9 @@ theorem vertical_start_of_real (g : Grid) (s₀ : Inputs) (c T P : PTm 1)
           (turnedArgument u (restage T bp)) (restage T wm) (turnedArgument u (restage T bm))
           Nh Kp lam) zero qd x) p :=
   vertical_start_core (footWeight g s₀ c T P) (footArgument g s₀ c T P) (footCount g s₀ c T P)
-    K rb q0 r0 Ru Wu Rt Wt μr κr ctrr lamr wp bp wm bm Nh T P μ κ u ctr Kp lam qd x p R Af Ah Af' Ah'
-    hv
-    (inner_bridge _ _ _ _ (succ p) closeW
-      (inner_mono _ _ _ (succ (succ p)) hprec
-        (foot_agreement g s₀ c T P K rb q0 r0 Ru Wu Rt Wt μr κr ctrr lamr wp bp wm bm Nh x realAg))
-      closeQ)
+    K rb q0 r0 Ru Wu Rt Wt μr κr ctrr lamr wp bp wm bm Nh T P μ κ u ctr Kp lam qd x p R Af Ah Af' Ah' hv
+    (inner_bridge _ _ _ _ (succ p) closeW (inner_mono _ _ _ (succ (succ p)) hprec
+      (foot_agreement g s₀ c T P K rb q0 r0 Ru Wu Rt Wt μr κr ctrr lamr wp bp wm bm Nh x realAg)) closeQ)
     foot step rate lamFoot hR wideF' wideH' wideF wideH guard' guard
 
 /-- **The starting agreement when the vertical family has the degree of the last real stage**
@@ -374,10 +364,8 @@ theorem vertical_start_same_degree (g : Grid) (s₀ : Inputs) (c T P : PTm 1)
   vertical_start_core (footWeight g s₀ c T P) (footArgument g s₀ c T P) (footCount g s₀ c T P)
     K rb q0 r0 Ru Wu Rt Wt μr κr ctrr lamr wp bp wm bm Nh T P μ κ u ctr (footDegree T P) lam qd x p
     R Af Ah Af' Ah' hv
-    (by
-      rw [foot_degree_at]
-      exact inner_mono _ _ _ (succ p) hprec
-        (foot_agreement g s₀ c T P K rb q0 r0 Ru Wu Rt Wt μr κr ctrr lamr wp bp wm bm Nh x realAg))
+    (by rw [foot_degree_at]; exact inner_mono _ _ _ (succ p) hprec
+          (foot_agreement g s₀ c T P K rb q0 r0 Ru Wu Rt Wt μr κr ctrr lamr wp bp wm bm Nh x realAg))
     foot step rate lamFoot hR wideF' wideH' wideF wideH guard' guard
 
 /-! ### The stage path of the continuation and the vertical mesh -/
@@ -457,8 +445,7 @@ theorem vertical_start_mesh (g : Grid) (s₀ : Inputs) (c T P : PTm 1)
   vertical_start_of_real g s₀ c T P K rb q0 r0 Ru Wu Rt Wt (joinScale g) κr ctrr lamr wp bp wm bm Nh
     (upVector S) κ (turnProgram g S) ctr Kp lam qd x p R Af Ah Af' Ah'
     (turn_program_bounded g S x hu hS fine) realAg hprec closeW closeQ foot
-    (direction_up_vector g S x hu hv' hS).eqSymm rate lamFoot hR wideF' wideH' wideF wideH guard'
-    guard
+    (direction_up_vector g S x hu hv' hS).eqSymm rate lamFoot hR wideF' wideH' wideF wideH guard' guard
 
 #print axioms foot_agreement
 #print axioms vertical_start_core

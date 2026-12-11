@@ -49,8 +49,7 @@ ipra_subst meshVector [subst_qmul, subst_qnegative, subst_radiusPoint]
 /-- `c + meshVector u·(1/2) ≐ c − u`. -/
 theorem half_mesh_vector (c u : PTm n) :
     Γ ⊢[PRAAx] qadd c (qmul (meshVector u) LogDerivGermOverlap.half) ≐ qsub c u := by
-  unfold meshVector LogDerivGermOverlap.half
-  ipra_gauss_eq
+  unfold meshVector LogDerivGermOverlap.half; ipra_gauss_eq
 
 /-- The step vector of the mesh going up, as a program of the datum. -/
 def upVector (S : PTm 1) : PTm 1 := meshVector (upStep S)
@@ -71,31 +70,27 @@ theorem vert_mesh_step (J S a1 : PTm 1) (i x : PTm n) (hS : Γ ⊢[PRAAx] le one
     Γ ⊢[PRAAx] qadd (inst2 (vertPoint J S a1) i x)
         (qmul (inst1 (upVector S) x) LogDerivGermOverlap.half) ≐
       inst2 (vertPoint J S a1) (succ i) x := by
-  rw [up_vector_at]
-  exact (half_mesh_vector _ _).eqTrans (vert_step J S a1 i x hS)
+  rw [up_vector_at]; exact (half_mesh_vector _ _).eqTrans (vert_step J S a1 i x hS)
 
 /-- One step of the path along the mesh going down. -/
 theorem mirror_mesh_step (J S a1 : PTm 1) (i x : PTm n) (hS : Γ ⊢[PRAAx] le one (inst1 S x)) :
     Γ ⊢[PRAAx] qadd (inst2 (mirrorPoint J S a1) i x)
         (qmul (inst1 (downVector S) x) LogDerivGermOverlap.half) ≐
       inst2 (mirrorPoint J S a1) (succ i) x := by
-  rw [down_vector_at]
-  exact (half_mesh_vector _ _).eqTrans (mirror_step_at J S a1 i x hS)
+  rw [down_vector_at]; exact (half_mesh_vector _ _).eqTrans (mirror_step_at J S a1 i x hS)
 
 /-- **The points of the mesh going up are the centres of one path** with the step vector
 `−2·upStep S`. -/
 theorem vert_path_steps (J S a1 : PTm 1) (T x : PTm n) (hS : Γ ⊢[PRAAx] le one (inst1 S x)) :
     Γ ⊢[PRAAx] pathSteps (upVector S) (vertPoint J S a1) T x := by
-  unfold pathSteps
-  ipra_enter [_hlt] with [hS] using [subst_inst1]
+  unfold pathSteps; ipra_enter [_hlt] with [hS] using [subst_inst1]
   exact vert_mesh_step J S a1 (var 0) (Syn.shift x) hS
 
 /-- **The points of the mesh going down are the centres of one path** with the step vector
 `−2·downStep S`. -/
 theorem mirror_path_steps (J S a1 : PTm 1) (T x : PTm n) (hS : Γ ⊢[PRAAx] le one (inst1 S x)) :
     Γ ⊢[PRAAx] pathSteps (downVector S) (mirrorPoint J S a1) T x := by
-  unfold pathSteps
-  ipra_enter [_hlt] with [hS] using [subst_inst1]
+  unfold pathSteps; ipra_enter [_hlt] with [hS] using [subst_inst1]
   exact mirror_mesh_step J S a1 (var 0) (Syn.shift x) hS
 
 #print axioms half_mesh_vector

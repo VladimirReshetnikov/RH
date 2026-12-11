@@ -58,15 +58,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.FootJoinDirection
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open ComplexLogarithmRemainder (code normSq normSq_code)
 open GaussianCoefficientNameBounds (bounded_radius_mono)
 open GaussianDominantPairAlgebra (radiusPoint radiusNumerator)
 open GaussianExponentialImaginaryAxis (imaginary imaginary_of_code)
 open GaussianRationalCoefficientScaling (scaled subst_scaled)
-open GaussianRationalHorner (evaluate qmul subst_qmul ofGaussian ofGaussian_represents
-  positive_product)
-open GaussianRationalMetric (bounded bounded_of_cleared qnegative)
+open GaussianRationalHorner (qmul subst_qmul ofGaussian ofGaussian_represents)
+open GaussianRationalMetric (bounded bounded_of_cleared)
 open GaussianRationalTranslation (evaluate_congr)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
@@ -80,7 +78,6 @@ open VerticalAgreementTurn (turnedChart subst_turnedChart turned_at polar_turned
   scaled_turned)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 
 /-! ### The direction -/
 
@@ -101,29 +98,25 @@ theorem turn_numerator_norm (v' : PTm n) :
 theorem direction_step (u v' S : PTm n) (hu : Γ ⊢[PRAAx] le one u) (hv : Γ ⊢[PRAAx] le one v')
     (hS : Γ ⊢[PRAAx] le one S) :
     Γ ⊢[PRAAx] qmul (stageScale u v') (turnDirection u v' S) ≐ meshVector (upStep S) := by
-  have hSu : Γ ⊢[PRAAx] le one (S*u) := positive_product S u hS hu
-  ipra_gauss_eq with [hu, hv, hS, hSu] using [stageScale, turnDirection, turnNumerator, meshVector,
-    upStep, upNumerator, radiusPoint, radiusNumerator]
+  have hSu : Γ ⊢[PRAAx] le one (S*u) := by ipra_pos
+  ipra_gauss_eq with [hu, hv, hS, hSu] using [stageScale, turnDirection, turnNumerator, meshVector, upStep, upNumerator, radiusPoint, radiusNumerator]
 
 /-- The direction is purely imaginary. -/
 theorem direction_imaginary (u v' S : PTm n) (hu : Γ ⊢[PRAAx] le one u)
     (hS : Γ ⊢[PRAAx] le one S) : Γ ⊢[PRAAx] imaginary (turnDirection u v' S) :=
-  imaginary_of_code ⟨zero, two*v'⟩ (S*u) (positive_product S u hS hu)
+  imaginary_of_code ⟨zero, two*v'⟩ (S*u) (by ipra_pos)
 
 /-- `|v| ≤ 2v'/(S·u)`. -/
 theorem direction_modulus (u v' S : PTm n) (hu : Γ ⊢[PRAAx] le one u)
     (hS : Γ ⊢[PRAAx] le one S) : Γ ⊢[PRAAx] bounded (turnDirection u v' S) (two*v') (S*u) :=
-  let hSu : Γ ⊢[PRAAx] le one (S*u) := positive_product S u hS hu
+  let hSu : Γ ⊢[PRAAx] le one (S*u) := by ipra_pos
   bounded_of_cleared _ _ _ _ _ hSu hSu (ofGaussian_represents _ _ hSu)
-    (le_congr ((congrMul (.eqRefl _) (turn_numerator_norm v')).eqTrans (by ipra_ring)).eqSymm
-      (.eqRefl _) (le_refl _))
+    (le_congr ((congrMul (.eqRefl _) (turn_numerator_norm v')).eqTrans (by ipra_ring)).eqSymm (.eqRefl _) (le_refl _))
 
 /-- **`|v| ≤ 1` if the vertical mesh is at least as fine as the last real step**: `2·v' ≤ S·u`. -/
 theorem direction_bounded (u v' S : PTm n) (hu : Γ ⊢[PRAAx] le one u) (hS : Γ ⊢[PRAAx] le one S)
     (fine : Γ ⊢[PRAAx] le (two*v') (S*u)) : Γ ⊢[PRAAx] bounded (turnDirection u v' S) one one :=
-  bounded_radius_mono _ (two*v') (S*u) one one (positive_product S u hS hu) (le_refl one)
-    (le_congr (Common.mul_one_right _).eqSymm (one_mul _).eqSymm fine)
-    (direction_modulus u v' S hu hS)
+  bounded_radius_mono _ (two*v') (S*u) one one (by ipra_pos) (le_refl one) (by ipra_le!) (direction_modulus u v' S hu hS)
 
 /-! ### The direction as a program of the datum -/
 
@@ -135,9 +128,7 @@ def turnProgram (g : Grid) (S : PTm 1) : PTm 1 :=
 theorem turn_program_at (g : Grid) (S : PTm 1) (x : PTm n) :
     inst1 (turnProgram g S) x =
       turnDirection (scalarAt g.shiftNumerator x) (scalarAt g.shiftDenominator x) (inst1 S x) := by
-  change Syn.subst ![x] (turnProgram g S) = _
-  simp only [turnProgram, subst_turnDirection, subst_scalarAt, subst_inst1, Syn.subst_var,
-    Matrix.cons_val_zero]
+  change Syn.subst ![x] (turnProgram g S) = _; simp only [turnProgram, subst_turnDirection, subst_scalarAt, subst_inst1, Syn.subst_var, Matrix.cons_val_zero]
 
 /-- **The step of the vertical mesh is the last real step turned by the direction.** -/
 theorem direction_up_vector (g : Grid) (S : PTm 1) (x : PTm n)
@@ -145,8 +136,7 @@ theorem direction_up_vector (g : Grid) (S : PTm 1) (x : PTm n)
     (hv : Γ ⊢[PRAAx] le one (scalarAt g.shiftDenominator x))
     (hS : Γ ⊢[PRAAx] le one (inst1 S x)) :
     Γ ⊢[PRAAx] qmul (inst1 (joinScale g) x) (inst1 (turnProgram g S) x) ≐ inst1 (upVector S) x := by
-  rw [join_scale_at, turn_program_at, up_vector_at]
-  exact direction_step _ _ _ hu hv hS
+  rw [join_scale_at, turn_program_at, up_vector_at]; exact direction_step _ _ _ hu hv hS
 
 theorem turn_program_imaginary (g : Grid) (S : PTm 1) (x : PTm n)
     (hu : Γ ⊢[PRAAx] le one (scalarAt g.shiftNumerator x))
@@ -166,19 +156,15 @@ theorem turn_program_bounded (g : Grid) (S : PTm 1) (x : PTm n)
 /-- The first chart of `turnedChart` may be replaced by an equal coefficient list. -/
 theorem turned_chart_congr (New New' Old v : PTm n) (e : Γ ⊢[PRAAx] New' ≐ New)
     (h : Γ ⊢[PRAAx] turnedChart New Old v) : Γ ⊢[PRAAx] turnedChart New' Old v := by
-  unfold turnedChart
-  ipra_enter with [e, h] using [subst_turnedChart, subst_qmul]
+  unfold turnedChart; ipra_enter with [e, h] using [subst_turnedChart, subst_qmul]
   exact (evaluate_congr e (.eqRefl _)).eqTrans (turned_at _ _ _ (var 0) h)
 
 /-- The centre and the step of a chart of the pole sum may be replaced by equal terms. -/
 theorem polar_chart_congr (K rb q0 r0 Ru Wu Rt Wt c μ d c' μ' : PTm n)
     (hc : Γ ⊢[PRAAx] c' ≐ c) (hμ : Γ ⊢[PRAAx] μ' ≐ μ) :
     Γ ⊢[PRAAx] polarChart K rb q0 r0 Ru Wu Rt Wt c' μ' d ≐ polarChart K rb q0 r0 Ru Wu Rt Wt c μ d := by
-  ipra_congr (polarChart (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) (var 8)
-      (var 9) (var 10) : PTm 11)
-    with [.eqRefl K, .eqRefl rb, .eqRefl q0, .eqRefl r0, .eqRefl Ru, .eqRefl Wu, .eqRefl Rt,
-      .eqRefl Wt, hc, hμ, .eqRefl d]
-    using [subst_polarChart]
+  ipra_congr (polarChart (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) (var 8) (var 9) (var 10) : PTm 11)
+    with [.eqRefl K, .eqRefl rb, .eqRefl q0, .eqRefl r0, .eqRefl Ru, .eqRefl Wu, .eqRefl Rt, .eqRefl Wt, hc, hμ, .eqRefl d] using [subst_polarChart]
 
 /-- **The chart of the pole sum at the first centre of the vertical path is the chart at the last
 real centre read in the direction `v`.** -/
@@ -186,8 +172,7 @@ theorem polar_foot_turned (K rb q0 r0 Ru Wu Rt Wt c μ d c' μ' v : PTm n)
     (hc : Γ ⊢[PRAAx] c' ≐ c) (hμ : Γ ⊢[PRAAx] μ' ≐ qmul μ v) :
     Γ ⊢[PRAAx] turnedChart (polarChart K rb q0 r0 Ru Wu Rt Wt c' μ' d)
       (polarChart K rb q0 r0 Ru Wu Rt Wt c μ d) v :=
-  turned_chart_congr _ _ _ v (polar_chart_congr K rb q0 r0 Ru Wu Rt Wt c (qmul μ v) d c' μ' hc hμ)
-    (polar_turned K rb q0 r0 Ru Wu Rt Wt c μ d v)
+  turned_chart_congr _ _ _ v (polar_chart_congr K rb q0 r0 Ru Wu Rt Wt c (qmul μ v) d c' μ' hc hμ) (polar_turned K rb q0 r0 Ru Wu Rt Wt c μ d v)
 
 /-- **The scaled anchor germ of the vertical path is the scaled anchor germ of the real path read
 in the direction `v`.** -/
@@ -195,8 +180,7 @@ theorem anchor_foot_turned (κ lam K κ' lam' v : PTm n)
     (hκ : Γ ⊢[PRAAx] κ' ≐ qmul κ v) (hlam : Γ ⊢[PRAAx] lam' ≐ lam) :
     Γ ⊢[PRAAx] turnedChart (scaled (anchorGerm κ' K) lam') (scaled (anchorGerm κ K) lam) v := by
   refine turned_chart_congr _ _ _ v ?_ (scaled_turned _ _ lam v (anchor_turned κ K v))
-  ipra_congr (scaled (anchorGerm (var 0) (var 1)) (var 2) : PTm 3) with [hκ, .eqRefl K, hlam]
-    using [subst_scaled, subst_anchorGerm]
+  ipra_congr (scaled (anchorGerm (var 0) (var 1)) (var 2) : PTm 3) with [hκ, .eqRefl K, hlam] using [subst_scaled, subst_anchorGerm]
 
 #print axioms direction_step
 #print axioms direction_imaginary

@@ -113,19 +113,14 @@ theorem mass_centre_agreement (Wv a m : PTm 2) (Nw : PTm 1)
           (evaluate (scaled (anchorGerm (inst1 κ x) (inst1 Kp x)) (inst3 lam T P x))
             (qmul (radiusPoint one (num 8)) qzero))))
       one (unit (monus P (binaryLength (succ (inst1 Kp x))))) :=
-  distance_congr (.eqRefl _)
-    (vert_model_centre K rb q0 r0 Ru Wu Rt Wt μ κ ctr wp ap wm am Nh Kp lam T P x)
-    (.eqRefl _) (.eqRefl _)
+  distance_congr (.eqRefl _) (vert_model_centre K rb q0 r0 Ru Wu Rt Wt μ κ ctr wp ap wm am Nh Kp lam T P x) (.eqRefl _) (.eqRefl _)
     (rows_centre _ _ _ _ (vert_window_length Wv a Nw Kp T P x)
       (vert_model_length K rb q0 r0 Ru Wu Rt Wt μ κ ctr wp ap wm am Nh Kp lam T P x) hP
-      (chain_rows (vertWindow Wv a Nw Kp)
-        (vertModel K rb q0 r0 Ru Wu Rt Wt μ κ ctr wp ap wm am Nh Kp lam) Kp Aw Aq D T P x
+      (chain_rows (vertWindow Wv a Nw Kp) (vertModel K rb q0 r0 Ru Wu Rt Wt μ κ ctr wp ap wm am Nh Kp lam) Kp Aw Aq D T P x
         (mass_side_of_inputs Wv a m Nw Kp Aw D R q Mn Md z T P x hR hMd hK rowsA window)
-        (vert_model_side_of_inputs K rb q0 r0 Ru Wu Rt Wt μ κ ctr wp ap wm am Nh Kp lam Aq D
-          _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ T P x he hF hV bnd hμ reach reach34 hJ reachJ hAg
-          hR hWd hK rowsAp rowsAm hAp hAm hκ hΛ hAh hb model)
-        clocks (vert_window_length Wv a Nw Kp zero _ x)
-        (vert_model_length K rb q0 r0 Ru Wu Rt Wt μ κ ctr wp ap wm am Nh Kp lam zero _ x) start))
+        (vert_model_side_of_inputs K rb q0 r0 Ru Wu Rt Wt μ κ ctr wp ap wm am Nh Kp lam Aq D _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ T P x
+          he hF hV bnd hμ reach reach34 hJ reachJ hAg hR hWd hK rowsAp rowsAm hAp hAm hκ hΛ hAh hb model)
+        clocks (vert_window_length Wv a Nw Kp zero _ x) (vert_model_length K rb q0 r0 Ru Wu Rt Wt μ κ ctr wp ap wm am Nh Kp lam zero _ x) start))
 
 #print axioms mass_centre_agreement
 

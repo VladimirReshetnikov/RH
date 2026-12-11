@@ -51,7 +51,6 @@ open MarginFamilyCharacterMargin (characterTable)
 open RealSegmentMesh (meshPoint mesh_position)
 open RealSegmentApart (point_factor_nonprincipal point_factor_principal point_apart_nonprincipal
   point_apart_principal between_margin)
-open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -66,8 +65,7 @@ theorem mesh_factor_nonprincipal (J S a0 : PTm 1) (q k kp a D Nm x j o : PTm n)
       (evaluate (characterTable q (inst1 J x) k kp) (inst2 (meshPoint J S a0) j x)) a D) :
     Γ ⊢[PRAAx] lower (evaluate (ownTable q o (inst1 J x) k) (inst2 (meshPoint J S a0) j x)) a
       (D * pw (charCap q (inst1 J x)) (count q)) :=
-  have pos := mesh_position J S a0 Nm j x hS cut hr hj
-  point_factor_nonprincipal q (inst1 J x) k kp _ a D o hq ho pos.andE₁ pos.andE₂ hD low
+  have pos := mesh_position J S a0 Nm j x hS cut hr hj; point_factor_nonprincipal q (inst1 J x) k kp _ a D o hq ho pos.andE₁ pos.andE₂ hD low
 
 /-- **The margin of the principal table at a mesh point.** -/
 theorem mesh_factor_principal (J S a0 : PTm 1) (q k kp a D Nm x j : PTm n)
@@ -80,8 +78,7 @@ theorem mesh_factor_principal (J S a0 : PTm 1) (q k kp a D Nm x j : PTm n)
     Γ ⊢[PRAAx] lower
       (evaluate (PrincipalTaylorSplit.source q (inst1 J x) (succ kp))
         (inst2 (meshPoint J S a0) j x)) a (D * pw (charCap q (inst1 J x)) (count q)) :=
-  have pos := mesh_position J S a0 Nm j x hS cut hr hj
-  point_factor_principal q (inst1 J x) k kp _ a D hq pos.andE₁ pos.andE₂ hD low
+  have pos := mesh_position J S a0 Nm j x hS cut hr hj; point_factor_principal q (inst1 J x) k kp _ a D hq pos.andE₁ pos.andE₂ hD low
 
 /-- **The roots of the split of a nonprincipal table are away from every mesh point.** -/
 theorem mesh_apart_nonprincipal (J S a0 : PTm 1) (q k kp a D Nm x j o : PTm n)
@@ -95,8 +92,7 @@ theorem mesh_apart_nonprincipal (J S a0 : PTm 1) (q k kp a D Nm x j o : PTm n)
     (room : Γ ⊢[PRAAx] le (two*(D * pw (charCap q (inst1 J x)) (count q))) (unit (succ k))) :
     Γ ⊢[PRAAx] factorsApart (ownRoots q o (inst1 J x) k) (inst2 (meshPoint J S a0) j x) one
       (num 32*(num 8*charCap q (inst1 J x))*(D * pw (charCap q (inst1 J x)) (count q))) :=
-  have pos := mesh_position J S a0 Nm j x hS cut hr hj
-  point_apart_nonprincipal q (inst1 J x) k kp _ a D o hq ho hk pos.andE₁ pos.andE₂ ha hD low room
+  have pos := mesh_position J S a0 Nm j x hS cut hr hj; point_apart_nonprincipal q (inst1 J x) k kp _ a D o hq ho hk pos.andE₁ pos.andE₂ ha hD low room
 
 /-- **The roots of the split of the principal table are away from every mesh point.** -/
 theorem mesh_apart_principal (J S a0 : PTm 1) (q k kp a D Nm x j : PTm n)
@@ -112,8 +108,7 @@ theorem mesh_apart_principal (J S a0 : PTm 1) (q k kp a D Nm x j : PTm n)
     Γ ⊢[PRAAx] factorsApart (PrincipalTaylorSplit.roots q (inst1 J x) kp)
       (inst2 (meshPoint J S a0) j x) one
       (num 32*(num 8*charCap q (inst1 J x))*(D * pw (charCap q (inst1 J x)) (count q))) :=
-  have pos := mesh_position J S a0 Nm j x hS cut hr hj
-  point_apart_principal q (inst1 J x) k kp _ a D hq hsp pos.andE₁ pos.andE₂ ha hD low room
+  have pos := mesh_position J S a0 Nm j x hS cut hr hj; point_apart_principal q (inst1 J x) k kp _ a D hq hsp pos.andE₁ pos.andE₂ ha hD low room
 
 /-- **The margin of the product between two mesh points.** -/
 theorem mesh_between (J S a0 : PTm 1) (q k kp a D Nm x j y e F : PTm n)
@@ -129,9 +124,7 @@ theorem mesh_between (J S a0 : PTm 1) (q k kp a D Nm x j y e F : PTm n)
     (room : Γ ⊢[PRAAx] le
       (two*(num 8*(num 8*pw (charCap q (inst1 J x)) (succ (count q)))*e*D)) (a*F)) :
     Γ ⊢[PRAAx] lower (evaluate (characterTable q (inst1 J x) k kp) y) a (two*D) :=
-  have pos := mesh_position J S a0 Nm j x hS cut hr hj
-  between_margin q (inst1 J x) k kp _ y a D e F hq pos.andE₁ pos.andE₂ hy he hF hD near hhalf low
-    room
+  have pos := mesh_position J S a0 Nm j x hS cut hr hj; between_margin q (inst1 J x) k kp _ y a D e F hq pos.andE₁ pos.andE₂ hy he hF hD near hhalf low room
 
 #print axioms mesh_factor_nonprincipal
 #print axioms mesh_factor_principal

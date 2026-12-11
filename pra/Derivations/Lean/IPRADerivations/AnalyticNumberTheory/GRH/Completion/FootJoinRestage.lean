@@ -49,9 +49,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.FootJoinRestage
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianPositiveRealArithmetic (positiveTerms subst_positiveTerms positive_term positive_congr)
-open GaussianRationalFiniteSum (termsEqual subst_termsEqual)
-open GaussianRationalReciprocal (bound_congr)
+open GaussianPositiveRealArithmetic (positiveTerms subst_positiveTerms positive_term)
+open GaussianRationalFiniteSum (termsEqual)
 open GaussianUniformFiniteSumBound (summandsBounded subst_summandsBounded summand_bound_at)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
@@ -79,9 +78,7 @@ def restage (T : PTm 1) (w : PTm 2) : PTm 2 :=
 
 theorem restage_at (T : PTm 1) (w : PTm 2) (i x : PTm n) :
     inst2 (restage T w) i x = inst2 w i (pairT (scalarAt T x) x) := by
-  change Syn.subst ![i, x] (restage T w) = _
-  simp only [restage, subst_inst2, subst_pairT, subst_scalarAt, Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one]
+  change Syn.subst ![i, x] (restage T w) = _; simp only [restage, subst_inst2, subst_pairT, subst_scalarAt, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
 
 /-- A program of `(stage, demand, datum)` read at `(T(x), P(x), x)`. -/
 def atLast (T P : PTm 1) (f : PTm 3) : PTm 1 :=
@@ -89,16 +86,13 @@ def atLast (T P : PTm 1) (f : PTm 3) : PTm 1 :=
 
 theorem at_last (T P : PTm 1) (f : PTm 3) (x : PTm n) :
     inst1 (atLast T P f) x = inst3 f (scalarAt T x) (scalarAt P x) x := by
-  change Syn.subst ![x] (atLast T P f) = _
-  simp only [atLast, subst_inst3, subst_scalarAt, Syn.subst_var, Matrix.cons_val_zero]
+  change Syn.subst ![x] (atLast T P f) = _; simp only [atLast, subst_inst3, subst_scalarAt, Syn.subst_var, Matrix.cons_val_zero]
 
 /-! ### A restaged quadrature -/
 
 theorem restage_terms (T : PTm 1) (w : PTm 2) (N x : PTm n) :
     Γ ⊢[PRAAx] termsEqual (restage T w) w N x (pairT (scalarAt T x) x) := by
-  unfold termsEqual
-  ipra_enter [_hi] using [subst_pairT, subst_scalarAt]
-  rw [restage_at]; exact .eqRefl _
+  unfold termsEqual; ipra_enter [_hi] using [subst_pairT, subst_scalarAt]; rw [restage_at]; exact .eqRefl _
 
 /-- **The quadrature of the restaged programs at the datum `x` is the quadrature at the stage datum
 `(T(x), x)`**: the same coefficient list. -/
@@ -112,16 +106,14 @@ restaged program at `x`. -/
 theorem restage_positive (T : PTm 1) (w : PTm 2) (N x : PTm n)
     (h : Γ ⊢[PRAAx] positiveTerms w N (pairT (scalarAt T x) x)) :
     Γ ⊢[PRAAx] positiveTerms (restage T w) N x := by
-  unfold positiveTerms
-  ipra_enter [hi] with [h] using [subst_positiveTerms, subst_pairT, subst_scalarAt]
+  unfold positiveTerms; ipra_enter [hi] with [h] using [subst_positiveTerms, subst_pairT, subst_scalarAt]
   rw [restage_at]; exact positive_term w _ _ (var 0) h hi
 
 /-- A bound on the node range at `(T(x), x)` is a bound of the restaged program at `x`. -/
 theorem restage_bounded (T : PTm 1) (w : PTm 2) (N x A B : PTm n)
     (h : Γ ⊢[PRAAx] summandsBounded w N (pairT (scalarAt T x) x) A B) :
     Γ ⊢[PRAAx] summandsBounded (restage T w) N x A B := by
-  unfold summandsBounded
-  ipra_enter [hi] with [h] using [subst_summandsBounded, subst_pairT, subst_scalarAt]
+  unfold summandsBounded; ipra_enter [hi] with [h] using [subst_summandsBounded, subst_pairT, subst_scalarAt]
   rw [restage_at]; exact summand_bound_at w _ _ _ _ (var 0) h hi
 
 /-! ### The last window -/
@@ -184,11 +176,9 @@ theorem foot_model (T P : PTm 1) (G : PTm 3) (wp bp wm bm : PTm 2) (Nh : PTm 1) 
         (inst3 H (scalarAt T x) (scalarAt P x) x) (lastDegree T P x) (lastDegree T P x)
         (lastDegree T P x) := by
   rw [product_program_at, headed_factor_at]
-  ipra_congr (truncatedProduct (headedTable (var 0) (var 1) (var 2) (var 3)) (var 4) (var 3) (var 3)
-      (var 3) : PTm 5)
+  ipra_congr (truncatedProduct (headedTable (var 0) (var 1) (var 2) (var 3)) (var 4) (var 3) (var 3) (var 3) : PTm 5)
     with [.eqRefl (inst3 G (scalarAt T x) (scalarAt P x) x), foot_half T P wp bp Nh x,
-      foot_half T P wm bm Nh x, .eqRefl (lastDegree T P x),
-      .eqRefl (inst3 H (scalarAt T x) (scalarAt P x) x)]
+      foot_half T P wm bm Nh x, .eqRefl (lastDegree T P x), .eqRefl (inst3 H (scalarAt T x) (scalarAt P x) x)]
     using [subst_truncatedProduct, subst_headedTable]
 
 #print axioms restaged_buffer

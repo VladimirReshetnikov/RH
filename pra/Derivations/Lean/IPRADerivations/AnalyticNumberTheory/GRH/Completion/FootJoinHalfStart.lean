@@ -45,7 +45,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit bounded_radius_mono)
 open GaussianRationalCoefficientScaling (scaled)
-open GaussianRationalHorner (qmul positive_product)
+open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (bounded)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
@@ -127,28 +127,22 @@ theorem vertical_start_half_core (W b : PTm 2) (Nw : PTm 1)
       (inst3 (vertModel K rb q0 r0 Ru Wu Rt Wt μ κ ctr (restage T wp)
           (turnedArgument u (restage T bp)) (restage T wm) (turnedArgument u (restage T bm))
           Nh Kp lam) zero qd x) p := by
-  have hv1 : Γ ⊢[PRAAx] bounded (inst1 u x) one one :=
-    bounded_radius_mono _ one two one one Common.one_le_two (le_refl one) (by ipra_le!) hv
   simp only [headed_model_at, polar_program_at, vert_anchor_at, on_datum]
   exact turned_half_close _ _ _ _ (inst1 u x) p hv
-    (vert_window_turned W (turnedArgument u b) b Nw Kp qd x (inst1 u x)
-      (turned_argument_terms u b (inst1 Nw x) x))
+    (vert_window_turned W (turnedArgument u b) b Nw Kp qd x (inst1 u x) (turned_argument_terms u b (inst1 Nw x) x))
     (product_turned_close _ _ _ _ (inst1 Kp x) (inst1 u x) (succ p) R Af' Ah' Af Ah
-      (headed_length _ _ _ _) (anchor_scaled_length _ _ _) (headed_length _ _ _ _)
-      (anchor_scaled_length _ _ _) hv1
-      (headed_turned _ _ _ _ _ _ (inst1 Kp x) (inst1 u x)
-        (polar_chart_length _ _ _ _ _ _ _ _ _ _ _)
+      (headed_length _ _ _ _) (anchor_scaled_length _ _ _) (headed_length _ _ _ _) (anchor_scaled_length _ _ _)
+      (bounded_radius_mono _ one two one one Common.one_le_two (le_refl one) (by ipra_le!) hv)
+      (headed_turned _ _ _ _ _ _ (inst1 Kp x) (inst1 u x) (polar_chart_length _ _ _ _ _ _ _ _ _ _ _)
         (vert_window_length (restage T wp) (turnedArgument u (restage T bp)) Nh Kp zero qd x)
         (vert_window_length (restage T wm) (turnedArgument u (restage T bm)) Nh Kp zero qd x)
-        (polar_chart_length _ _ _ _ _ _ _ _ _ _ _) (buffer_length _ _ _ _ _)
-        (buffer_length _ _ _ _ _)
+        (polar_chart_length _ _ _ _ _ _ _ _ _ _ _) (buffer_length _ _ _ _ _) (buffer_length _ _ _ _ _)
         (polar_foot_turned _ _ _ _ _ _ _ _ _ _ _ _ _ _ foot step)
-        (vert_window_turned (restage T wp) (turnedArgument u (restage T bp)) (restage T bp) Nh Kp
-          qd x (inst1 u x) (turned_argument_terms u (restage T bp) (inst1 Nh x) x))
-        (vert_window_turned (restage T wm) (turnedArgument u (restage T bm)) (restage T bm) Nh Kp
-          qd x (inst1 u x) (turned_argument_terms u (restage T bm) (inst1 Nh x) x)))
-      (anchor_foot_turned _ _ _ _ _ _ rate lamFoot)
-      hR wideF' wideH' wideF wideH guard' guard)
+        (vert_window_turned (restage T wp) (turnedArgument u (restage T bp)) (restage T bp) Nh Kp qd x (inst1 u x)
+          (turned_argument_terms u (restage T bp) (inst1 Nh x) x))
+        (vert_window_turned (restage T wm) (turnedArgument u (restage T bm)) (restage T bm) Nh Kp qd x (inst1 u x)
+          (turned_argument_terms u (restage T bm) (inst1 Nh x) x)))
+      (anchor_foot_turned _ _ _ _ _ _ rate lamFoot) hR wideF' wideH' wideF wideH guard' guard)
     realK
 
 /-- **The starting agreement of the vertical chain from the conclusion of the real continuation,
@@ -223,14 +217,12 @@ theorem vertical_start_half (g : Grid) (s₀ : Inputs) (c T P : PTm 1)
           Nh Kp lam) zero qd x) p :=
   let fa := foot_agreement g s₀ c T P K rb q0 r0 Ru Wu Rt Wt μr κr ctrr lamr wp bp wm bm Nh x realAg
   vertical_start_half_core (footWeight g s₀ c T P) (footArgument g s₀ c T P)
-    (footCount g s₀ c T P) K rb q0 r0 Ru Wu Rt Wt μr κr ctrr lamr wp bp wm bm Nh T P μ κ u ctr Kp lam
-    qd x p R Af Ah Af' Ah' hv
+    (footCount g s₀ c T P) K rb q0 r0 Ru Wu Rt Wt μr κr ctrr lamr wp bp wm bm Nh T P μ κ u ctr Kp lam qd x p R Af Ah Af' Ah' hv
     (half_bridge _ _ _ _ (succ p)
       (buffer_half_down (footWeight g s₀ c T P) (footArgument g s₀ c T P) (lastDegree T P x)
         (inst1 Kp x) (inst1 (footCount g s₀ c T P) x) x (one+Aq) one (succ (succ (succ p))) hK
         (le_refl one) (cap_of_inner _ _ _ Aq fa capQ) guardW)
-      (half_of_inner _ _ _ (inner_mono _ _ _ (succ (succ p)) hprec fa))
-      closeQ)
+      (half_of_inner _ _ _ (inner_mono _ _ _ (succ (succ p)) hprec fa)) closeQ)
     foot step rate lamFoot hR wideF' wideH' wideF wideH guard' guard
 
 /-- `|turnProgram g S (x)| ≤ 1/2` if the vertical step is at most half the last real step:
@@ -241,9 +233,7 @@ theorem turn_program_half (g : Grid) (S : PTm 1) (x : PTm n)
     (fine : Γ ⊢[PRAAx] le (two*scalarAt g.shiftDenominator x*two)
       (inst1 S x*scalarAt g.shiftNumerator x)) :
     Γ ⊢[PRAAx] bounded (inst1 (turnProgram g S) x) one two := by
-  rw [turn_program_at]
-  exact bounded_radius_mono _ _ _ one two (positive_product _ _ hS hu) Common.one_le_two
-    (le_congr (.eqRefl _) (one_mul _).eqSymm fine) (direction_modulus _ _ _ hu hS)
+  rw [turn_program_at]; exact bounded_radius_mono _ _ _ one two (by ipra_pos) Common.one_le_two (by ipra_le!) (direction_modulus _ _ _ hu hS)
 
 /-- **The same for the stage path of the continuation and the vertical mesh of the denominator
 `S`**, with the direction `turnProgram g S`. -/
@@ -319,8 +309,7 @@ theorem vertical_start_half_mesh (g : Grid) (s₀ : Inputs) (c T P : PTm 1)
   vertical_start_half g s₀ c T P K rb q0 r0 Ru Wu Rt Wt (joinScale g) κr ctrr lamr wp bp wm bm Nh
     (upVector S) κ (turnProgram g S) ctr Kp lam qd x p R Af Ah Af' Ah' Aq
     (turn_program_half g S x hu hS fine) realAg hprec hK capQ guardW closeQ foot
-    (direction_up_vector g S x hu hv' hS).eqSymm rate lamFoot hR wideF' wideH' wideF wideH guard'
-    guard
+    (direction_up_vector g S x hu hv' hS).eqSymm rate lamFoot hR wideF' wideH' wideF wideH guard' guard
 
 #print axioms vertical_start_half_core
 #print axioms vertical_start_half
