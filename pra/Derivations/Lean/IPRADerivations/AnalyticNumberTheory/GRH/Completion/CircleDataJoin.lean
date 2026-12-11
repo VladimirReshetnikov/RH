@@ -92,12 +92,10 @@ the chart. All three are supplied (`CircleDataPoints`):
 For a centre of the REAL mesh the pair `hcp`, `fit` is routine: `RealSegmentMesh.mesh_position`
 gives `|c| ≤ anchor J − 1/2` and `CircleDataUntwisted.real_fit` derives `fit` from `hhalf`.
 
-For a centre of a VERTICAL mesh it is not derivable from the positions stated in the tree: the
-position lemmas of those meshes (`FinePositionVertex.fine_vertex_bound`, `fine_mirror_bound`,
-`FinePositionMesh.fine_vert_position`, `fine_mirror_position`) state `|c| ≤ anchor J − 7/16`
-exactly, with no room for a disk about `c`. A consumer has to supply `|c| ≤ Pn/Pd` with
-`Pn/Pd + U·r/V ≤ anchor J − 7/16` (a position of the vertices with a slack of the radius of the
-circle); it is the hypothesis pair `hcp`, `fit` here.
+For the vertical vertices of the RH strip grid at height at most `J+2`,
+`VerticalCirclePosition.vertex` and `mirror_vertex` give `|c| ≤ anchor J − 15/32`.
+`VerticalCirclePosition.circle_fit` then supplies `fit` from `hhalf`. For a general vertical
+centre, the caller still supplies the pair `hcp`, `fit`.
 
 Not proved here (explicit hypotheses): all rows of the table; in particular the two deep inputs,
 the margin of the product at the centre and the certificate of the twist at the centre.

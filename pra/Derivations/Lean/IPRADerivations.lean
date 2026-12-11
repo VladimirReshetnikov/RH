@@ -2968,6 +2968,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CircleDataPoints
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CircleDataUntwisted
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CircleDataTwisted
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.CircleDataJoin
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.VerticalCirclePosition
 import IPRADerivations.Analysis.Polynomials.Horner.GaussianContractiveHornerRatioTail
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrefixPathOverlap
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrefixPathSide
