@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.EndpointDecayRow
+import IPRADerivations.Core.LogicTactics
 
 /-!
 # The prime Mellin quadrature against its Dirichlet prefix with a harmonic endpoint error
@@ -38,19 +39,16 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.EndpointDecayQuadrature
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
+open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
+open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalFiniteSum (sum)
-open GaussianRationalHorner (qadd qmul qmul_canonical positive_product)
-open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalReciprocal (bound_congr bounded_product)
-open GaussianRationalSyntheticDivision (qsub_congr)
+open GaussianRationalHorner (qmul)
+open GaussianRationalMetric (distanceBounded)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeDen)
 open PrimeRemainderGeometricHinge (arithmeticCoefficient)
 open PrimeRemainderMellinActivePrimitive (primitiveCost)
 open PrimeRemainderMellinCutoffKernel (mask cost)
-open PrimeRemainderMellinDirichletAtom (endpoint atom)
 open PrimeRemainderMellinDirichletPrefix
   (cutoffColumn cutoffBody cutoffSum cutoff_body_at finite_cutoff_dirichlet mesh_ends_at_cutoff mesh_starts_at_one panels)
 open PrimeRemainderMellinFiniteDirichlet (dirichletColumn dirichletBody dirichletSum dirichlet_body_at)
@@ -79,12 +77,11 @@ theorem harmonic_at (g : Grid) (j x : PTm n) :
 dead row has mask zero. -/
 theorem mask_pay (m T D E : PTm n) :
     Γ ⊢[PRAAx] le ((mask m T*(D*((num 4)*T+(num 8)*m)))*(m*E)) (((num 12)*D)*(one*((m*T)*E))) := by
-  refine .orE (Common.eqb_zero_or_one (monus m T) zero) ?_ ?_
-  · exact le_congr ((congrMul (congrMul Prf.hyp0 (.eqRefl _)) (.eqRefl _)).eqTrans
-      ((congrMul (zero_mul _) (.eqRefl _)).eqTrans (zero_mul _))).eqSymm (.eqRefl _) (zero_le _)
-  · refine le_congr (congrMul (congrMul (Prf.hyp0 : (eqb (monus m T) zero ≐ one) :: Γ ⊢[PRAAx] eqb (monus m T) zero ≐ one)
-        (.eqRefl _)) (.eqRefl _)).eqSymm (.eqRefl _) ?_
-    ipra_le! with [mul_le_mul_left (D*m*E) (Common.eq_of_eqb (Prf.hyp0 : (eqb (monus m T) zero ≐ one) :: Γ ⊢[PRAAx] eqb (monus m T) zero ≐ one))]
+  ipra_rcases Common.eqb_zero_or_one (monus m T) zero as h0 | h1
+  · ipra_rw [h0] using [mask]
+    ipra_le!
+  · ipra_rw [h1] using [mask]
+    ipra_le! with [mul_le_mul_left (D*m*E) (Common.eq_of_eqb h1)]
 
 /-- **One row with a harmonic weight.** The row's Dirichlet atom against its cutoff column, within
 `c(m)·12B/(S·E)`. -/
@@ -104,34 +101,21 @@ theorem cutoff_to_atom_decay (g : Grid) (p z B : PTm 1) (R E W N j x : PTm n)
   let S := sourceMass g.source x
   let F := primeRow g.source m x
   let M := radiusPoint (mask m T) one
-  let A := atom P Z D m one
-  let K := endpoint P Z D m (T*b) b
-  let C := (num 12)*D
+  let K := PrimeRemainderMellinDirichletAtom.endpoint P Z D m (T*b) b
   let c := inst2 (arithmeticCoefficient g.source) m x
   have hs : Γ ⊢[PRAAx] le one S := source_mass_positive g.source x
-  have hSE := positive_product (Γ := Γ) _ _ hs hE
-  have hT : Γ ⊢[PRAAx] le one T := pw_one_le hE W
   have hm : Γ ⊢[PRAAx] le one m := Common.one_le_succ _
-  have hmE : Γ ⊢[PRAAx] le one (m*E) := positive_product _ _ hm hE
+  have ep := endpoint_decay_general P Z R D m E W b hE hW hR (unit_positive _) hm paid
+    h.andE₁ h.andE₂.andE₁ h.andE₂.andE₂.andE₂.andE₁ h.andE₂.andE₂.andE₁ hg
   rw [harmonic_at]
-  refine GaussianRationalDistanceOrder.distance_symmetric _ _ _ _ hSE
-    (bound_congr ((qsub_congr
-      ((GaussianRationalSyntheticDivision.qmul_congr (.eqRefl F) (GaussianRationalCoefficientScaling.qmul_add M K A)).eqTrans
-        (GaussianRationalCoefficientScaling.qmul_add F (qmul M K) (qmul M A))) (.eqRefl _)).eqTrans
-      (GaussianReciprocalHorner.qsub_add_cancel (qmul F (qmul M K)) (qmul F (qmul M A)) (qmul_canonical _ _))).eqSymm
-      (.eqRefl _) (.eqRefl _)
-      (GaussianMonicResidualRadius.bounded_cancel _ _ _ m hSE hm
-        (bound_congr (.eqRefl _) ?_ ?_
-          (bounded_product F (qmul M K) (m*c) S C (m*E) hs hmE (radius_bounded _ _ hs)
-            (bounded_radius_mono _ _ _ _ _ ?_ hmE (mask_pay m T D E)
-              (bounded_product M K (mask m T) one (D*((num 4)*T+(num 8)*m)) ((m*T)*E)
-                (le_refl one) ?_ (radius_bounded (mask m T) one (le_refl _))
-                (endpoint_decay_general P Z R D m E W b hE hW hR (unit_positive _) hm
-                  paid h.andE₁ h.andE₂.andE₁ h.andE₂.andE₂.andE₂.andE₁ h.andE₂.andE₂.andE₁ hg)))))))
-  · dsimp only [c, C, D, m]; ipra_ring
-  · dsimp only [S, m]; ipra_ring
-  · ipra_pos [hm, hT, hE]
-  · ipra_pos [hm, hT, hE]
+  refine GaussianRationalDistanceOrder.distance_symmetric _ _ _ _ (by ipra_metric_pos with [hs]) ?_
+  have heq : Γ ⊢[PRAAx] GaussianRationalMetric.qsub (cutoffColumn g p z B T j x)
+      (dirichletColumn g p z B T j x) ≐ qmul F (qmul M K) := by
+    unfold cutoffColumn dirichletColumn
+    ipra_gauss_eq
+  refine GaussianRationalReciprocal.bound_congr heq.eqSymm (.eqRefl _) (.eqRefl _) ?_
+  ipra_bound_arith with [radius_bounded (m*c) S hs, radius_bounded (mask m T) one (le_refl _), ep,
+    mul_le_mul_left (c*S) (mask_pay m T D E)] using [primeRow]
 
 /-- **The cutoff sum against the Dirichlet prefix with the harmonic mass.** -/
 theorem cutoff_without_endpoints_decay (g : Grid) (p z B : PTm 1) (R E W N x : PTm n)
@@ -148,7 +132,7 @@ theorem cutoff_without_endpoints_decay (g : Grid) (p z B : PTm 1) (R E W N x : P
   let C := (num 12)*scalarAt B x
   let D := sourceMass g.source x*E
   refine weighted_sum_distance f e (harmonicBody g) k (pairT T x) (pairT T x) x C D
-    (positive_product _ _ (source_mass_positive g.source x) hE) ?_
+    (by ipra_metric_pos with [source_mass_positive g.source x]) ?_
   unfold weightedTerms
   ipra_enter [live] with [hE,hW,hR,paid,hg,h] using
     [subst_ready,subst_gap,subst_scalarAt,GaussianCoefficientNameBounds.subst_unit,PTm.subst_mul]
@@ -182,14 +166,12 @@ theorem finite_strict_right_dirichlet_decay (g : Grid) (p z B : PTm 1) (R E W G 
   let T := pw E W
   let S := sourceMass g.source x
   have hs : Γ ⊢[PRAAx] le one S := source_mass_positive g.source x
-  have hD : Γ ⊢[PRAAx] le one (S*E) := positive_product _ _ hs hE
-  refine distance_triangle_same _ _ _ _ _ _ hD
-    (cutoff_without_endpoints_decay g p z B R E W (panels g T x) x hE hW hR paid hg h)
-    (distance_radius_mono _ _ _ _ G (S*E)
-      (positive_product _ _ hs (unit_positive _) : Γ ⊢[PRAAx] le one (S*nodeDen g x)) hD ?_
-      (finite_cutoff_dirichlet g p z B R T (panels g T x) x h cover (mesh_starts_at_one g x zeroOffset)
-        (mesh_ends_at_cutoff g T x (pw_one_le hE W))))
-  dsimp only [T, S]
-  ipra_le! with [mul_le_mul_right (sourceMass g.source x) gridPaid]
+  have h1 := cutoff_without_endpoints_decay g p z B R E W (panels g T x) x hE hW hR paid hg h
+  have h2 : Γ ⊢[PRAAx] distanceBounded (cutoffSum g p z B T x) (sum (nodeBody g p z B) (panels g T x) x)
+      G (S*E) := by
+    ipra_radius_mono (finite_cutoff_dirichlet g p z B R T (panels g T x) x h cover
+      (mesh_starts_at_one g x zeroOffset) (mesh_ends_at_cutoff g T x (pw_one_le hE W)))
+      with [hs, mul_le_mul_right S gridPaid]
+  ipra_metric_chain [h1, h2] using [decayError]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.EndpointDecayQuadrature

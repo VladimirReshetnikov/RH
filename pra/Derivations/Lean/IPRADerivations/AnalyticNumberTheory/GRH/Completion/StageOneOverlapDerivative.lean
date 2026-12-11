@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRetainedDerivativeAlignment
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.StageOneOverlapChart
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
 
 /-!
 # The retained Taylor derivative against the first logarithmic moment, off the real axis
@@ -31,11 +32,9 @@ open ChangedLevelPrimePrefix (source_row subst_prefixData)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radius_bounded)
 open GaussianNamedDifference (difference_distance negative_distance)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same)
-open GaussianRationalHorner (positive_product)
+open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianRationalMetric (distanceBounded qnegative)
 open GaussianRationalRoundedPower (distance_mul_left_one)
-open GaussianRationalSyntheticDivision (qmul_congr)
 open GeneratedExponentTables (count)
 open PrimeRemainderRealPrefixStep (retained_prefix_step)
 open PrimeRemainderRealWeightStep (weightFloor)
@@ -61,18 +60,13 @@ theorem prefix_scaled (X q o c K p a b u v den D v' : PTm n)
     (hv : Γ ⊢[PRAAx] v*D ≐ v') :
     Γ ⊢[PRAAx] shortPrefix X q o c K p a b u v den ≐
       shortPrefix X q o c K p a b (u*D) v' (den*D) := by
-  change Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum CorrectedCharacterWeightedTail.body X
-      (ChangedLevelPrimePrefix.prefixData q o c K p a b u v den) ≐
-    GaussianRationalFiniteSum.sum CorrectedCharacterWeightedTail.body X
-      (ChangedLevelPrimePrefix.prefixData q o c K p a b (u*D) v' (den*D))
-  apply GaussianRationalFiniteSum.sum_congr_bounded; unfold GaussianRationalFiniteSum.termsEqual
-  ipra_enter [hi] with [hq, hden, hD, hv] using [subst_prefixData, PTm.subst_mul]
+  unfold shortPrefix CorrectedCharacterScheduledTail.rawFiniteValue
+  ipra_qsum_congr [_hi] with [hq, hden, hD, hv] using [subst_prefixData, PTm.subst_mul]
   refine (source_row _ _ _ _ _ _ _ _ _ _ (var 0) (Common.pos_of_one_le hq)).eqTrans
-    ((qmul_congr (.eqRefl _) ?_).eqTrans (source_row _ _ _ _ _ _ _ _ _ _ (var 0) (Common.pos_of_one_le hq)).eqSymm)
-  exact (RetainedEulerOrdinateRecoding.weighted_phase_scaled _ _ _ _ _ _ _ _ (succ (var 0)) hden hD).eqTrans
-    (by ipra_congr (ComplexQuarticVariation.weightedPhase (var 0) (var 1) (var 2) (var 3)
-      (var 4) (var 5) (var 6) (var 7) : PTm 8)
-      with [.eqRefl _, .eqRefl _, .eqRefl _, .eqRefl _, .eqRefl _, hv, .eqRefl _, .eqRefl _])
+    ((GaussianRationalSyntheticDivision.qmul_congr (.eqRefl _) ?_).eqTrans
+      (source_row _ _ _ _ _ _ _ _ _ _ (var 0) (Common.pos_of_one_le hq)).eqSymm)
+  refine (RetainedEulerOrdinateRecoding.weighted_phase_scaled _ _ _ _ _ _ _ _ (succ (var 0)) hden hD).eqTrans ?_
+  ipra_rw [hv]
 
 private theorem value_against_prefix (q o J k a b H j R X t s c K p M : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (ho : Γ ⊢[PRAAx] lt o (count q))
@@ -89,24 +83,20 @@ private theorem value_against_prefix (q o J k a b H j R X t s c K p M : PTm n)
     Γ ⊢[PRAAx] distanceBounded (scheduled q o J k (vertex J a b H j))
       (shortPrefix X q o c K p a b j (b*H) b) (num 5) (unit s) := by
   let V := unit s
-  have hV := unit_positive (Γ := Γ) s
+  have base := prefix_against_value_name s t M q o c K p a b j (b*H) b R
+    (.andI hq (.andI ho (.andI hb (.andI ha hb)))) hs hg hR (le_congr hX (.eqRefl _) hM) hM' hC hK hP
   have read : Γ ⊢[PRAAx] shortPrefix (GaussianDyadicRowTail.cutoff R t) q o c K p a b j (b*H) b ≐
       shortPrefix X q o c K p a b j (b*H) b := by
     unfold shortPrefix CorrectedCharacterScheduledTail.rawFiniteValue
     exact GaussianRationalFiniteSum.sum_index_congr _ hX.eqSymm (.eqRefl _)
   have near : Γ ⊢[PRAAx] distanceBounded (shortPrefix X q o c K p a b j (b*H) b)
       (ap2 nameF s (data q o a b j (b*H) b zero)) two V := by
-    refine distance_radius_mono _ _ _ _ two V (positive_product _ _ (unit_positive t) hV) hV ?_
-      (distance_congr read (.eqRefl _) (.eqRefl _) (.eqRefl _)
-        (prefix_against_value_name s t M q o c K p a b j (b*H) b R
-          (.andI hq (.andI ho (.andI hb (.andI ha hb)))) hs hg hR (le_congr hX (.eqRefl _) hM) hM' hC hK hP))
-    ipra_le! with [mul_le_mul_right V pay]
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-    (distance_triangle_same _ _ _ _ _ _ hV (value_against_name s k q o J a b H j hq ho hb ha h4 hj hH hk)
-      (distance_symmetric _ _ _ _ hV near))
+    ipra_radius_mono (distance_congr read (.eqRefl _) (.eqRefl _) (.eqRefl _) base) with [mul_le_mul_right V pay]
+  ipra_metric_chain [value_against_name s k q o J a b H j hq ho hb ha h4 hj hH hk, near]
 
 private theorem cut_gap (a b : PTm n) (ha : Γ ⊢[PRAAx] lt b a) : Γ ⊢[PRAAx] gap (rate b) a b := by
-  unfold gap rate; exact .andI (by ipra_le!) (by ipra_le! with [mul_le_mul_left (two*b) ha])
+  unfold gap rate
+  exact .andI (by ipra_le!) (by ipra_le! with [mul_le_mul_left (two*b) ha])
 
 private theorem forward_gap (R a b D : PTm n) (h : Γ ⊢[PRAAx] gap R a b) :
     Γ ⊢[PRAAx] gap R (a*D+b) (b*D) :=
@@ -143,8 +133,8 @@ theorem derivative_against_log_name (r q o J k a b H j : PTm n)
   let M1 := X+stage (tailIndex s zero T) zero T
   have hD : Γ ⊢[PRAAx] le one D := unit_positive _
   have hU : Γ ⊢[PRAAx] le one U := unit_positive l
-  have hT : Γ ⊢[PRAAx] le one T := positive_product _ _ hb hD
-  have hR : Γ ⊢[PRAAx] le one R := positive_product _ _ Common.one_le_two hb
+  have hT : Γ ⊢[PRAAx] le one T := by ipra_metric_pos
+  have hR : Γ ⊢[PRAAx] le one R := by ipra_metric_pos
   have hA := forward_right_guard a b D hb (le_of_lt ha)
   have hA4 := forward_chart_guard a b D h3 hD
   have smallP : Γ ⊢[PRAAx] le (num 7) p := le_trans (le_add_left _ _) (le_add_left _ _)
@@ -169,13 +159,15 @@ theorem derivative_against_log_name (r q o J k a b H j : PTm n)
       ((congrAp2 powF (by unfold l logPrecision; ipra_ring : Γ ⊢[PRAAx] r+num 6 ≐ l+two) (.eqRefl _)).eqTrans
         ((pw_add two l two).eqTrans (congrMul (.eqRefl _) (pw_numeral 2 2)))))
   have valueErr := distance_radius_mono _ _ _ _ (num 3) U (unit_positive s) hU
-    (by ipra_rw [sRead]; ipra_le!) divided
+    (by
+      ipra_rw [sRead]
+      ipra_le!) divided
   have payDelta : Γ ⊢[PRAAx] le ((num 34*(D*D)*X+(two*((B*B)*unit p+num 14*(D*D)))*(one+B))*U)
       (two*(D*unit p)) := by
     ipra_le! with
       [mul_le_mul_left D (clocks_pays_prefix (Γ := Γ) r q J b p (le_trans (le_add_right _ _) (le_add_left _ _))),
        mul_le_mul_right (unit p) (mesh_pays_prefix (Γ := Γ) r q J b)] using [rowCost]
-  have rawErr := distance_radius_mono _ _ _ _ two U (positive_product _ _ hD (unit_positive p)) hU payDelta
+  have rawErr := distance_radius_mono _ _ _ _ two U (by ipra_metric_pos) hU payDelta
     (retained_prefix_step q o c K p a b j (b*H) b D B X hq ho (by ipra_le! using [c])
       smallP hb (le_of_lt ha) hb hD (le_refl _) (cutoff_bits_le_step r q J b) (le_add_left _ _))
   have logErr := negative_distance _ _ _ _ hU
@@ -184,13 +176,14 @@ theorem derivative_against_log_name (r q o J k a b H j : PTm n)
         (.andI hq (.andI ho (.andI hb (.andI ha hb)))) (euler b hb) (cutoff_pays_log r q J b)
         (by ipra_le! using [c]) (by ipra_le! using [K, costs]) (by ipra_le! using [p, costs])
         (by ipra_le! using [p, costs])))
-  have chartErr := distance_symmetric _ _ _ _ hU
-    (distance_radius_mono _ _ _ _ one U hD hU (by ipra_le! with [mesh_pays_chart (Γ := Γ) r q J b])
-      (forward_difference_against_derivative q o J k a b H j D hq ho hb (le_of_lt ha) h3 hj hH hD))
+  have chartErr := distance_radius_mono _ _ _ _ one U hD hU
+    (by ipra_le! with [mesh_pays_chart (Γ := Γ) r q J b])
+    (forward_difference_against_derivative q o J k a b H j D hq ho hb (le_of_lt ha) h3 hj hH hD)
   have hU16 : Γ ⊢[PRAAx] U ≐ unit r * num 16 :=
     (pw_add two r (num 4)).eqTrans (congrMul (.eqRefl _) (pw_numeral 2 4))
-  exact distance_radius_mono _ _ _ _ one (unit r) hU (unit_positive r) (by ipra_rw [hU16]; ipra_le!)
-    (distance_triangle_same _ _ _ _ _ _ hU chartErr
-      (distance_triangle_same _ _ _ _ _ _ hU valueErr (distance_triangle_same _ _ _ _ _ _ hU rawErr logErr)))
+  have htot : Γ ⊢[PRAAx] distanceBounded (derivative q o J k a b H j)
+      (qnegative (ap2 nameF l (data q o a b j (b*H) b one))) (one+num 3+two+one) U := by
+    ipra_metric_chain [chartErr, valueErr, rawErr, logErr]
+  ipra_radius_mono htot with [hU16]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.StageOneOverlapDerivative

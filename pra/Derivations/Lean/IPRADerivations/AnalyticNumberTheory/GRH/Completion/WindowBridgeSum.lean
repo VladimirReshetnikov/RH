@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WindowBridgeNode
 import IPRADerivations.Analysis.Polynomials.Coefficients.GaussianRationalCoefficientScaling
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
 
 /-!
 # The window quadrature against the Mellin prime quadrature, summed over a window
@@ -41,15 +42,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.WindowBridgeSum
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Analysis.Products (fact)
 open GaussianEulerPowerIncrement (point)
 open GaussianGammaEulerHeadShift (shifted)
-open GaussianRationalCoefficientScaling (qmul_add)
 open GaussianRationalHorner (qadd qmul)
-open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeDen nodeNum integerCutoff meshScale density sourceReady
   nearAt nearRows subst_sourceReady)
-open PrimeRemainderMellinPrimeTranspose (nodeBody nodePrime)
+open PrimeRemainderMellinPrimeTranspose (nodeBody)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open WindowBridgeNode (windowShare prefixShare centreShare barrierShare logShare node_bridge)
 
@@ -122,9 +120,7 @@ theorem row_bridge (g : Grid) (μ : PTm 2) (i x : PTm n) (hs : Γ ⊢[PRAAx] sou
     (hn : Γ ⊢[PRAAx] nearAt g i x) :
     Γ ⊢[PRAAx] inst2 (leftBody g μ) i x ≐ inst2 (rightBody g μ) i x := by
   rw [left_body_at,right_body_at]
-  exact (qadd_congr (qmul_add (inst2 μ i x) _ _).eqSymm (.eqRefl _)).eqTrans
-    ((qmul_add (inst2 μ i x) _ _).eqSymm.eqTrans
-      ((qmul_congr (.eqRefl _) (node_bridge g i x hs hn)).eqTrans (qmul_add (inst2 μ i x) _ _)))
+  ipra_gauss_eq with [node_bridge g i x hs hn]
 
 /-- **The window bridge for an arbitrary multiplier.** -/
 theorem sum_bridge (g : Grid) (μ : PTm 2) (N x : PTm n) (hs : Γ ⊢[PRAAx] sourceReady g x)
@@ -135,16 +131,17 @@ theorem sum_bridge (g : Grid) (μ : PTm 2) (N x : PTm n) (hs : Γ ⊢[PRAAx] sou
         (GaussianRationalFiniteSum.sum (times μ (centreBody g)) N x) ≐
       qadd (GaussianRationalFiniteSum.sum (times μ (barrierBody g)) N x)
         (GaussianRationalFiniteSum.sum (times μ (logBody g)) N x) := by
-  refine ((GaussianRationalFiniteSum.sum_add (Γ := Γ)
+  have hmid : Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum (leftBody g μ) N x ≐
+      GaussianRationalFiniteSum.sum (rightBody g μ) N x := by
+    ipra_qsum_congr [hi] with [hs] using [subst_sourceReady]
+    exact row_bridge g μ (var 0) _ hs (hn.allOpen.wk.impE hi)
+  exact ((GaussianRationalFiniteSum.sum_add (Γ := Γ)
       (GaussianRationalFiniteSum.addBody (times μ (windowBody g)) (times μ (prefixBody g)))
       (times μ (centreBody g)) N x).eqTrans
-    (qadd_congr (GaussianRationalFiniteSum.sum_add (times μ (windowBody g)) (times μ (prefixBody g)) N x)
+    (GaussianRationalSyntheticDivision.qadd_congr
+      (GaussianRationalFiniteSum.sum_add (times μ (windowBody g)) (times μ (prefixBody g)) N x)
       (.eqRefl _))).eqSymm.eqTrans
-    ((GaussianRationalFiniteSum.sum_congr_bounded (leftBody g μ) (rightBody g μ) N x x ?_).eqTrans
-      (GaussianRationalFiniteSum.sum_add (Γ := Γ) (times μ (barrierBody g)) (times μ (logBody g)) N x))
-  unfold GaussianRationalFiniteSum.termsEqual
-  ipra_enter [hi] with [hs] using [subst_sourceReady]
-  exact row_bridge g μ (var 0) _ hs (hn.allOpen.wk.impE hi)
+    (hmid.eqTrans (GaussianRationalFiniteSum.sum_add (Γ := Γ) (times μ (barrierBody g)) (times μ (logBody g)) N x))
 
 /-! ### The Mellin multiplier -/
 

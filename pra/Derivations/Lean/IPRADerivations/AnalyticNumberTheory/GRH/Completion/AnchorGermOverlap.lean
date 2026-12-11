@@ -44,22 +44,17 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.AnchorGermOverlap
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open GaussianBalancedRadiusSyntax (coefficient)
-open GaussianCoefficientNameBounds (unit unit_positive subst_unit bounded_radius_mono)
-open GaussianDominantPairAlgebra (radiusPoint radius_bounded subst_radiusPoint)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
+open GaussianCoefficientNameBounds (subst_unit)
+open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
 open GaussianRationalCoefficientScaling (scaled subst_scaled scaled_length scaled_entry_canonical
-  evaluation_linearity qmul_add)
-open GaussianRationalDistanceOrder (distance_congr)
-open GaussianRationalHorner (evaluate qadd qmul positive_product subst_qmul)
-open GaussianRationalMetric (bounded distanceBounded subst_bounded)
-open GaussianRationalPolynomialExponential (scalarBody scalarSum subst_scalarSum)
-open GaussianRationalReciprocal (bound_congr bounded_product)
-open GaussianRationalSyntheticDivision (qmul_congr)
-open FinitePolePilotChain (diskCap disk_cap_at subst_diskCap)
-open FinitePolePilotTransfer (chartOverlap subst_chartOverlap)
-open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients subst_canonicalCoefficients)
+  evaluation_linearity)
+open GaussianRationalHorner (evaluate qadd qmul subst_qmul)
+open GaussianRationalMetric (bounded subst_bounded)
+open GaussianRationalPolynomialExponential (scalarSum subst_scalarSum)
+open FinitePolePilotChain (diskCap disk_cap_at)
+open FinitePolePilotTransfer (chartOverlap)
+open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients)
 open LogDerivGermOverlap (point_identity new_point_bound two_positive)
 open AnchorGermTable (anchorGerm subst_anchorGerm anchor_length anchor_evaluation anchor_disk_cap exponential_cap)
 
@@ -81,8 +76,8 @@ def scaledGerm (κ K : PTm n) : PTm n := scaled (anchorGerm κ K) (stepConstant 
 ipra_subst scaledGerm [subst_scaled,subst_anchorGerm,subst_stepConstant]
 
 theorem scaled_evaluation (κ K z : PTm n) :
-    Γ ⊢[PRAAx] evaluate (scaledGerm κ K) z ≐ qmul (stepConstant κ K) (scalarSum (qmul κ z) K) :=
-  (evaluation_linearity _ _ _).eqTrans (qmul_congr (.eqRefl _) (anchor_evaluation κ K z))
+    Γ ⊢[PRAAx] evaluate (scaledGerm κ K) z ≐ qmul (stepConstant κ K) (scalarSum (qmul κ z) K) := by
+  ipra_rw [evaluation_linearity _ _ _, anchor_evaluation κ K z]
 
 theorem scaled_germ_length (κ K : PTm n) : Γ ⊢[PRAAx] length (scaledGerm κ K) ≐ succ K :=
   (scaled_length _ _).eqTrans (anchor_length κ K)
@@ -100,8 +95,9 @@ theorem scaled_disk_cap (κ K ρ S U V R : PTm n) (hS : Γ ⊢[PRAAx] le one S) 
     Γ ⊢[PRAAx] diskCap (scaledGerm κ K) ρ S (pw (num 3) R*pw (num 3) R) (one*one) := by
   unfold diskCap
   ipra_enter [hz] with [hS,hV,hκ,reach,hhalf] using [subst_scaledGerm,subst_bounded,subst_qmul,LogDerivGermOverlap.subst_half]
-  exact bound_congr (evaluation_linearity _ _ _).eqSymm (.eqRefl _) (.eqRefl _)
-    (bounded_product _ _ _ _ _ _ (le_refl one) (le_refl one) (exponential_cap _ _ _ hhalf)
+  exact GaussianRationalReciprocal.bound_congr (evaluation_linearity _ _ _).eqSymm (.eqRefl _) (.eqRefl _)
+    (GaussianRationalReciprocal.bounded_product _ _ _ _ _ _ (le_refl one) (le_refl one)
+      (exponential_cap _ _ _ hhalf)
       (disk_cap_at _ _ _ _ _ _ (anchor_disk_cap _ _ _ _ _ _ _ hS hV hκ reach) hz))
 
 /-! ### The addition law -/
@@ -109,14 +105,13 @@ theorem scaled_disk_cap (κ K ρ S U V R : PTm n) (hS : Γ ⊢[PRAAx] le one S) 
 /-- `κ·((4+v)/8) = κ/2 + κ·(v/8)`. -/
 theorem rate_point (κ v : PTm n) :
     Γ ⊢[PRAAx] qmul κ (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v)) ≐
-      qadd (qmul κ LogDerivGermOverlap.half) (qmul κ (qmul (radiusPoint one (num 8)) v)) :=
-  (qmul_congr (.eqRefl κ) (point_identity v).eqSymm).eqTrans (qmul_add _ _ _)
+      qadd (qmul κ LogDerivGermOverlap.half) (qmul κ (qmul (radiusPoint one (num 8)) v)) := by
+  ipra_gauss_eq with [point_identity v]
 
 theorem half_rate_bound (κ R : PTm n) (hκ : Γ ⊢[PRAAx] bounded κ R one) :
-    Γ ⊢[PRAAx] bounded (qmul κ LogDerivGermOverlap.half) R one :=
-  bounded_radius_mono _ _ _ _ _ (positive_product _ _ (le_refl one) two_positive) (le_refl one)
-    (le_of_eq_add (d := R) (by ipra_ring))
-    (bounded_product κ LogDerivGermOverlap.half R one one two (le_refl one) two_positive hκ (radius_bounded one two two_positive))
+    Γ ⊢[PRAAx] bounded (qmul κ LogDerivGermOverlap.half) R one := by
+  have hh : Γ ⊢[PRAAx] bounded LogDerivGermOverlap.half one two := radius_bounded one two two_positive
+  ipra_bound_arith with [hκ, hh]
 
 /-- **The addition law with errors.** For `1 ≤ R`, `|κ| ≤ R` and the degree `K = anchorDegree R p`,
 the germ times `λ = E_K(κ/2)` in the next chart and the germ in the current chart satisfy the
@@ -125,14 +120,12 @@ theorem anchor_overlap (κ R p : PTm n) (hR : Γ ⊢[PRAAx] le one R) (hκ : Γ 
     Γ ⊢[PRAAx] chartOverlap (scaledGerm κ (anchorDegree R p)) (anchorGerm κ (anchorDegree R p)) p := by
   unfold chartOverlap
   ipra_enter [hv] with [hR,hκ] using [subst_scaledGerm,subst_anchorGerm,subst_anchorDegree,subst_bounded,subst_unit]
-  have h16 : (bounded (var 0) one one :: Γ.map Fm.shift) ⊢[PRAAx] le one (num 16) := by ipra_le!
-  refine distance_congr (scaled_evaluation _ _ _).eqSymm
-    ((anchor_evaluation _ _ _).eqTrans (GaussianRationalFiniteSum.sum_index_congr scalarBody (.eqRefl _) (rate_point _ (var 0)))).eqSymm
+  refine GaussianRationalDistanceOrder.distance_congr (scaled_evaluation _ _ _).eqSymm
+    ((anchor_evaluation _ _ _).eqTrans
+      (GaussianRationalFiniteSum.sum_index_congr _ (.eqRefl _) (rate_point _ (var 0)))).eqSymm
     (.eqRefl _) (.eqRefl _)
     (GaussianScalarExponentialProductTail.actual_scalar_product_dyadic _ _ _ _ hR (half_rate_bound _ _ hκ)
-      (bounded_radius_mono _ _ _ _ _ (positive_product _ _ (le_refl one) h16) (le_refl one) ?_
-        (bounded_product _ _ _ one (num 10) (num 16) (le_refl one) h16 hκ (new_point_bound (var 0) hv))))
-  ipra_le!
+      (by ipra_bound_arith with [hκ, new_point_bound (var 0) hv]))
 
 #print axioms scaled_evaluation
 #print axioms scaled_canonical

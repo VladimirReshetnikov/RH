@@ -38,23 +38,19 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open GaussianBalancedRadiusSyntax (coefficient)
 open GaussianBivariatePowerExpansion (evaluate_power_sum)
-open GaussianCoefficientNameBounds (unit unit_positive subst_unit bounded_radius_mono bounded_radius_mono_den)
+open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded subst_radiusPoint)
-open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_triangle_same)
-open GaussianRationalHorner (canonical evaluate qadd qmul positive_product)
+open GaussianRationalDistanceOrder (distance_symmetric)
+open GaussianRationalHorner (canonical evaluate qadd)
 open GaussianRationalMetric (bounded distanceBounded qsub subst_bounded)
-open GaussianRationalPowerDifference (bounded_sum_same)
 open GaussianRationalPowerExpansion (terms terms_lookup subst_terms)
-open GaussianRationalReciprocal (bound_congr bounded_product bounded_product_one_right power)
 open GaussianRationalSumSegments (segmentBody segment_body_at prefix_congr prefix_split)
-open GaussianRationalSyntheticDivision (qadd_congr qsub_congr)
-open GaussianScalarExponentialProductTail (termsBounded subst_termsBounded sum_bound)
+open GaussianScalarExponentialProductTail (termsBounded sum_bound)
 open FinitePolePilotChain (diskCap disk_cap_at subst_diskCap)
 open FinitePolePilotTransfer (chartOverlap overlap_at subst_chartOverlap)
 open PrimeRemainderCauchyScaledCircle (evaluatedCircle subst_evaluatedCircle subst_unitCircle coefficient_bound)
-open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients subst_canonicalCoefficients)
+open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients)
 open LogDerivGermOverlap (new_point_bound old_point_bound)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -99,16 +95,17 @@ theorem truncation_split (P D d w : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ
   (evaluate_power_sum P D w hP).eqTrans
     ((prefix_congr (.eqRefl _) ((congrSucc (eq_add_of_le hd)).eqTrans (by ipra_ring))).eqTrans
       ((prefix_split (terms P D w) (succ d) (monus D d) (monus D d) (le_refl _)).eqTrans
-        (qadd_congr (GaussianPolynomialLowPrefix.original_evaluation P D d w hd).eqSymm (.eqRefl _))))
+        (GaussianRationalSyntheticDivision.qadd_congr
+          (GaussianPolynomialLowPrefix.original_evaluation P D d w hd).eqSymm (.eqRefl _))))
 
 theorem discarded_canonical (P D d w : PTm n) : Γ ⊢[PRAAx] canonical (discarded P D d w) :=
   GaussianRationalFiniteSum.sum_canonical _ _ _
 
 /-- `P(w) - T_d(w) = discarded`. -/
 theorem truncation_difference (P D d w : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ D) (hd : Γ ⊢[PRAAx] le d D) :
-    Γ ⊢[PRAAx] qsub (evaluate P w) (evaluate (truncatedTable P D d) w) ≐ discarded P D d w :=
-  (qsub_congr (truncation_split P D d w hP hd) (.eqRefl _)).eqTrans
-    (GaussianRationalSyntheticDivision.qadd_sub_cancel _ _ (discarded_canonical P D d w))
+    Γ ⊢[PRAAx] qsub (evaluate P w) (evaluate (truncatedTable P D d) w) ≐ discarded P D d w := by
+  ipra_rw [truncation_split P D d w hP hd]
+  exact GaussianRationalSyntheticDivision.qadd_sub_cancel _ _ (discarded_canonical P D d w)
 
 /-! ### The discarded part from a wide cap -/
 
@@ -117,10 +114,9 @@ theorem wide_circle (P R A B : PTm n) (cap : Γ ⊢[PRAAx] diskCap P R one A B) 
     Γ ⊢[PRAAx] evaluatedCircle P (radiusPoint R one) A B := by
   unfold evaluatedCircle
   ipra_enter [hz] with [cap] using [subst_diskCap,subst_unitCircle,subst_radiusPoint]
-  exact disk_cap_at _ _ _ _ _ _ cap
-    (bound_congr (.eqRefl _) (Common.mul_one_right _) (.eqRefl _)
-      (bounded_product_one_right (le_refl one) (radius_bounded _ one (le_refl one))
-        (GaussianRationalPowerAlgebra.unit_bounded (var 0) hz)))
+  refine disk_cap_at _ _ _ _ _ _ cap ?_
+  ipra_bound_arith with [radius_bounded (Syn.subst (fun i => var i.succ) R) zero.succ (le_refl _),
+    GaussianRationalPowerAlgebra.unit_bounded (var 0) hz]
 
 /-- `i < D ∸ d` gives `d+1+i ≤ D`. -/
 private theorem offset_le {i D d : PTm n} (hi : Γ ⊢[PRAAx] lt i (monus D d)) : Γ ⊢[PRAAx] le (succ d+i) D := by
@@ -143,20 +139,21 @@ theorem discarded_bound (P D d w A B r R : PTm n) (hP : Γ ⊢[PRAAx] length P �
     (hB : Γ ⊢[PRAAx] le one B) (hr : Γ ⊢[PRAAx] le one r) (hR : Γ ⊢[PRAAx] le (two*r) R)
     (circle : Γ ⊢[PRAAx] evaluatedCircle P (radiusPoint R one) A B) (hw : Γ ⊢[PRAAx] bounded w r one) :
     Γ ⊢[PRAAx] bounded (discarded P D d w) (monus D d*A) (B*unit (succ d)) := by
-  refine sum_bound _ _ _ _ _ (positive_product _ _ hB (unit_positive _)) ?_
+  refine sum_bound _ _ _ _ _ (by ipra_metric_pos) ?_
   unfold termsBounded
   ipra_enter [hi] with [hP,hcan,hB,hr,hR,circle,hw] using [subst_length,subst_terms,
     GaussianRationalSumSegments.subst_data,GaussianRationalSyntheticDivision.subst_canonicalCoefficients,
     subst_evaluatedCircle,subst_radiusPoint,subst_bounded,subst_unit]
-  have hk := offset_le hi; have hR1 := le_trans (Common.one_le_two_mul _ hr) hR
-  refine bound_congr ((segment_body_at _ _ _).eqTrans (terms_lookup _ _ _ _ hk)).eqSymm (.eqRefl _) (.eqRefl _)
-    (bounded_radius_mono _ _ _ _ _ ?_ (positive_product _ _ hB (unit_positive _)) ?_
-      (bounded_product _ _ _ _ _ _ (positive_product _ _ (pw_one_le hR1 _) hB) (pw_one_le (le_refl one) _)
-        (coefficient_bound _ _ _ _ one _ _ hP (Common.lt_succ_of_le hk)
-          (entry_canonical _ _ _ hP hcan (Common.monus_le_self _ _)) hR1 (le_refl one) hB circle)
-        (GaussianRationalReciprocal.bounded_power _ _ one _ (le_refl one) hw)))
-  · exact positive_product _ _ (positive_product _ _ (pw_one_le hR1 _) hB) (pw_one_le (le_refl one) _)
-  · exact term_payment _ _ _ _ _ _ hR (le_add_right _ _)
+  have hk := offset_le hi
+  have hR1 := le_trans (Common.one_le_two_mul _ hr) hR
+  have hc := coefficient_bound _ _ _ _ one _ _ hP (Common.lt_succ_of_le hk)
+    (entry_canonical _ _ _ hP hcan (Common.monus_le_self _ _)) hR1 (le_refl one) hB circle
+  have hp := GaussianRationalReciprocal.bounded_power _ _ one
+    ((Syn.subst (fun i => var i.succ) d).succ + var 0) (le_refl _) hw
+  ipra_rw [segment_body_at, terms_lookup _ _ _ _ hk]
+  unfold GaussianOffDominantTerms.term
+  ipra_bound_arith with [hc, hp]
+  exact term_payment _ _ _ _ _ _ hR (le_add_right _ _)
 
 /-- **Truncation tail.** A cap `|P| ≤ A/B` on `|w| ≤ R`, `2r ≤ R`, gives
 `|P(w) - T_d(w)| ≤ (D-d)·A/(B·2^(d+1))` on `|w| ≤ r`. -/
@@ -164,9 +161,10 @@ theorem truncation_tail (P D d w A B r R : PTm n) (hP : Γ ⊢[PRAAx] length P �
     (hcan : Γ ⊢[PRAAx] GaussianRationalSyntheticDivision.canonicalCoefficients P) (hd : Γ ⊢[PRAAx] le d D)
     (hB : Γ ⊢[PRAAx] le one B) (hr : Γ ⊢[PRAAx] le one r) (hR : Γ ⊢[PRAAx] le (two*r) R)
     (wide : Γ ⊢[PRAAx] diskCap P R one A B) (hw : Γ ⊢[PRAAx] bounded w r one) :
-    Γ ⊢[PRAAx] distanceBounded (evaluate P w) (evaluate (truncatedTable P D d) w) (monus D d*A) (B*unit (succ d)) :=
-  bound_congr (truncation_difference P D d w hP hd).eqSymm (.eqRefl _) (.eqRefl _)
-    (discarded_bound P D d w A B r R hP hcan hB hr hR (wide_circle P R A B wide) hw)
+    Γ ⊢[PRAAx] distanceBounded (evaluate P w) (evaluate (truncatedTable P D d) w) (monus D d*A) (B*unit (succ d)) := by
+  unfold distanceBounded
+  ipra_rw [truncation_difference P D d w hP hd]
+  exact discarded_bound P D d w A B r R hP hcan hB hr hR (wide_circle P R A B wide) hw
 
 /-! ### Cap and closeness of the truncated table -/
 
@@ -179,14 +177,11 @@ theorem truncated_disk_cap (P D d A B r R : PTm n) (hP : Γ ⊢[PRAAx] length P 
   unfold diskCap
   ipra_enter [hw] with [hP,hcan,hd,hB,hr,hR,wide] using [subst_length,subst_truncatedTable,subst_diskCap,
     GaussianRationalSyntheticDivision.subst_canonicalCoefficients]
-  refine bound_congr (GaussianRationalLinearProduct.add_sub_right _ _ (GaussianFieldTactics.evaluate_canonical _ _))
-    (.eqRefl _) (.eqRefl _) (bounded_sum_same _ _ _ _ _ hB
-      (disk_cap_at _ _ _ _ _ _ wide (GaussianCoefficientNameBounds.bounded_radius_mono_one ?_ hw))
-      (bounded_radius_mono_den hB ?_ (distance_symmetric _ _ _ _ ?_
-        (truncation_tail _ _ _ (var 0) _ _ _ _ hP hcan hd hB hr hR wide hw))))
-  · ipra_le! with [hR]
-  · exact le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left _ (unit_positive _))
-  · exact positive_product _ _ hB (unit_positive _)
+  have hP0 := disk_cap_at _ _ _ _ _ _ wide (by ipra_radius_mono hw with [hR])
+  have htail := GaussianRationalDistanceOrder.distance_radius_mono_den hB
+    (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left _ (unit_positive _)))
+    (truncation_tail _ _ _ (var 0) _ _ _ _ hP hcan hd hB hr hR wide hw)
+  ipra_metric_chain [htail, hP0]
 
 /-- **Closeness of the truncation.** With the guard `(D-d)·A·2^e ≤ B·2^(d+1)`, the truncation
 error is at most `2^-e` on `|w| ≤ r`. -/
@@ -195,16 +190,14 @@ theorem truncation_close (P D d w A B r R e : PTm n) (hP : Γ ⊢[PRAAx] length 
     (hB : Γ ⊢[PRAAx] le one B) (hr : Γ ⊢[PRAAx] le one r) (hR : Γ ⊢[PRAAx] le (two*r) R)
     (wide : Γ ⊢[PRAAx] diskCap P R one A B)
     (guard : Γ ⊢[PRAAx] le (monus D d*A*unit e) (B*unit (succ d))) (hw : Γ ⊢[PRAAx] bounded w r one) :
-    Γ ⊢[PRAAx] distanceBounded (evaluate P w) (evaluate (truncatedTable P D d) w) one (unit e) :=
-  bounded_radius_mono _ _ _ _ _ (positive_product _ _ hB (unit_positive _)) (unit_positive _)
-    (le_congr (.eqRefl _) (one_mul _).eqSymm guard)
-    (truncation_tail P D d w A B r R hP hcan hd hB hr hR wide hw)
+    Γ ⊢[PRAAx] distanceBounded (evaluate P w) (evaluate (truncatedTable P D d) w) one (unit e) := by
+  ipra_radius_mono (truncation_tail P D d w A B r R hP hcan hd hB hr hR wide hw) with [guard]
 
 /-! ### The change of centre of truncated tables -/
 
 /-- `|w| ≤ 10/16` gives `|w| ≤ 1`. -/
-theorem chart_point_unit {w : PTm n} (hw : Γ ⊢[PRAAx] bounded w (num 10) (num 16)) : Γ ⊢[PRAAx] bounded w one one :=
-  bounded_radius_mono w (num 10) (num 16) one one (by ipra_le!) (le_refl one) (by ipra_le!) hw
+theorem chart_point_unit {w : PTm n} (hw : Γ ⊢[PRAAx] bounded w (num 10) (num 16)) : Γ ⊢[PRAAx] bounded w one one := by
+  ipra_radius_mono hw
 
 /-- Three distances `2^-(e+2)`, `2^-(e+1)`, `2^-(e+2)` add to `2^-e`. -/
 theorem three_step (a a' b' b e : PTm n)
@@ -212,12 +205,11 @@ theorem three_step (a a' b' b e : PTm n)
     (h2 : Γ ⊢[PRAAx] distanceBounded a' b' one (unit (succ e)))
     (h3 : Γ ⊢[PRAAx] distanceBounded b' b one (unit (succ (succ e)))) :
     Γ ⊢[PRAAx] distanceBounded a b one (unit e) := by
-  have hu := unit_positive (Γ := Γ) (succ (succ e))
-  refine bounded_radius_mono _ _ _ _ _ hu (unit_positive _) ?_
-    (distance_triangle_same _ _ _ _ _ _ hu (distance_triangle_same _ _ _ _ _ _ hu h1
-      (bounded_radius_mono _ _ _ two _ (unit_positive _) hu ?_ h2)) h3)
-  · unfold unit; ipra_le! with [pw_succ two e, pw_succ two (succ e)]
-  · unfold unit; ipra_le! with [pw_succ two (succ e)]
+  have h2' : Γ ⊢[PRAAx] distanceBounded a' b' two (unit (succ (succ e))) := by
+    ipra_radius_mono h2 with [pw_succ two (succ e)] using [unit]
+  have h123 : Γ ⊢[PRAAx] distanceBounded a b (one+two+one) (unit (succ (succ e))) := by
+    ipra_metric_chain [h1, h2', h3]
+  ipra_radius_mono h123 with [pw_succ two e, pw_succ two (succ e)] using [unit]
 
 /-- The truncation of `P` is within `2^-e` of `P` at every point of the unit disk. -/
 def truncationClose (P D d e : PTm n) : Fm PTm n := .all

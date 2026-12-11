@@ -2,6 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.LogDerivGermOverlap
 import IPRADerivations.Analysis.Polynomials.Products.GaussianRationalPolynomialProduct
 import IPRADerivations.Analysis.Integration.Quadrature.GaussianRationalQuadratureDifference
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
 
 /-!
 # Sums and products of germs in the format of the continuation
@@ -42,24 +43,17 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ChartDictionaryGerms
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open GaussianBalancedRadiusSyntax (coefficient)
-open GaussianBivariatePowerExpansion (powerSum evaluate_power_sum)
+open GaussianBivariatePowerExpansion (evaluate_power_sum)
 open GaussianCoefficientL1 (addCoefficients add_lookup zip_length addF subst_addCoefficients)
-open GaussianCoefficientNameBounds (unit unit_positive subst_unit bounded_radius_mono)
-open GaussianDominantPairAlgebra (radiusPoint subst_radiusPoint)
+open GaussianCoefficientNameBounds (unit subst_unit)
 open GaussianOffDominantTerms (term)
-open GaussianRationalCoefficientScaling (qmul_add)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
-open GaussianRationalHorner (canonical evaluate qadd qmul qadd_canonical positive_product)
+open GaussianRationalHorner (evaluate qadd qmul qadd_canonical)
 open GaussianRationalMetric (bounded distanceBounded qsub)
-open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianRationalPowerDifference (bounded_sum_same)
 open GaussianRationalPowerExpansion (termBody term_body_at)
 open GaussianRationalPolynomialProduct (product product_length product_evaluation subst_product)
 open GaussianRationalQuadratureDifference (leftBody rightBody)
-open GaussianRationalReciprocal (bound_congr bounded_product)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
 open FinitePolePilotChain (diskCap disk_cap_at subst_diskCap)
 open FinitePolePilotTransfer (chartOverlap overlap_at subst_chartOverlap)
@@ -121,7 +115,8 @@ private theorem right_sum (g : PTm 2) (N x y : PTm n) :
 theorem sum_evaluation (G H d z : PTm n) (hG : Γ ⊢[PRAAx] length G ≐ succ d)
     (hH : Γ ⊢[PRAAx] length H ≐ succ d) :
     Γ ⊢[PRAAx] evaluate (sumTable G H d) z ≐ qadd (evaluate G z) (evaluate H z) := by
-  let P := GaussianRationalPowerExpansion.data G d z; let Q := GaussianRationalPowerExpansion.data H d z
+  let P := GaussianRationalPowerExpansion.data G d z
+  let Q := GaussianRationalPowerExpansion.data H d z
   refine (evaluate_power_sum (sumTable G H d) d z (sum_length G H d)).eqTrans
     ((GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ (pairT P Q) ?_).eqTrans
       (((GaussianRationalFiniteSum.sum_add _ _ (succ d) (pairT P Q)).eqTrans
@@ -132,7 +127,8 @@ theorem sum_evaluation (G H d z : PTm n) (hG : Γ ⊢[PRAAx] length G ≐ succ d
   let A := Syn.shift G; let B := Syn.shift H; let D := Syn.shift d; let Z := Syn.shift z
   have e : (lt (var 0) (succ D) :: Γ.map Fm.shift) ⊢[PRAAx]
       term (sumTable A B D) D Z (var 0) ≐ qadd (term A D Z (var 0)) (term B D Z (var 0)) := by
-    unfold term; exact (qmul_congr (sum_coefficient _ _ _ _) (.eqRefl _)).eqTrans (by ipra_gauss_eq)
+    unfold term
+    exact (qmul_congr (sum_coefficient _ _ _ _) (.eqRefl _)).eqTrans (by ipra_gauss_eq)
   exact (term_body_at (sumTable A B D) D Z (var 0)).eqTrans (e.eqTrans
     (qadd_congr ((congrInst2 termBody (.eqRefl _) (fst_pair _ _)).eqTrans (term_body_at A D Z (var 0)))
       ((congrInst2 termBody (.eqRefl _) (snd_pair _ _)).eqTrans (term_body_at B D Z (var 0)))).eqSymm)
@@ -144,8 +140,8 @@ theorem sum_disk_cap (G H d R S A A' D : PTm n) (hG : Γ ⊢[PRAAx] length G ≐
     Γ ⊢[PRAAx] diskCap (sumTable G H d) R S (A+A') D := by
   unfold diskCap
   ipra_enter [hw] with [hG,hH,hD,capG,capH] using [subst_length,subst_sumTable,subst_diskCap]
-  exact bound_congr (sum_evaluation _ _ _ (var 0) hG hH).eqSymm (.eqRefl _) (.eqRefl _)
-    (bounded_sum_same _ _ _ _ _ hD (disk_cap_at _ _ _ _ _ _ capG hw) (disk_cap_at _ _ _ _ _ _ capH hw))
+  ipra_rw [sum_evaluation _ _ _ (var 0) hG hH]
+  ipra_bound_arith with [disk_cap_at _ _ _ _ _ _ capG hw, disk_cap_at _ _ _ _ _ _ capH hw]
 
 /-- Halving the error: `(1+1)/2^(e+1) ≤ 1/2^e`. -/
 theorem double_error (e : PTm n) : Γ ⊢[PRAAx] le ((one+one)*unit e) (one*unit (succ e)) := by
@@ -155,10 +151,11 @@ theorem double_error (e : PTm n) : Γ ⊢[PRAAx] le ((one+one)*unit e) (one*unit
 theorem sum_distance (a' b' a b e : PTm n)
     (ha : Γ ⊢[PRAAx] distanceBounded a' a one (unit (succ e)))
     (hb : Γ ⊢[PRAAx] distanceBounded b' b one (unit (succ e))) :
-    Γ ⊢[PRAAx] distanceBounded (qadd a' b') (qadd a b) one (unit e) :=
-  bounded_radius_mono _ _ _ _ _ (unit_positive _) (unit_positive _) (double_error e)
-    (bound_congr (by ipra_gauss_eq : Γ ⊢[PRAAx] qadd (qsub a' a) (qsub b' b) ≐ qsub (qadd a' b') (qadd a b))
-      (.eqRefl _) (.eqRefl _) (bounded_sum_same _ _ one one _ (unit_positive (succ e)) ha hb))
+    Γ ⊢[PRAAx] distanceBounded (qadd a' b') (qadd a b) one (unit e) := by
+  have heq : Γ ⊢[PRAAx] qsub (qadd a' b') (qadd a b) ≐ qadd (qsub a' a) (qsub b' b) := by ipra_gauss_eq
+  unfold distanceBounded at *
+  ipra_rw [heq]
+  ipra_bound_arith with [ha, hb, pw_succ two e] using [unit]
 
 /-- **Overlap of sums.** Overlaps with error `2^-(e+1)` of the summands give the overlap with
 error `2^-e` of the sums. -/
@@ -169,8 +166,8 @@ theorem sum_overlap (G' H' d' G H d e : PTm n)
     Γ ⊢[PRAAx] chartOverlap (sumTable G' H' d') (sumTable G H d) e := by
   unfold chartOverlap
   ipra_enter [hv] with [hG',hH',hG,hH,ovG,ovH] using [subst_length,subst_sumTable,subst_chartOverlap]
-  exact distance_congr (sum_evaluation _ _ _ _ hG' hH').eqSymm (sum_evaluation _ _ _ _ hG hH).eqSymm
-    (.eqRefl _) (.eqRefl _) (sum_distance _ _ _ _ _ (overlap_at _ _ _ (var 0) ovG hv) (overlap_at _ _ _ (var 0) ovH hv))
+  ipra_rw [sum_evaluation _ _ _ _ hG' hH', sum_evaluation _ _ _ _ hG hH]
+  exact sum_distance _ _ _ _ _ (overlap_at _ _ _ (var 0) ovG hv) (overlap_at _ _ _ (var 0) ovH hv)
 
 /-! ### Products -/
 
@@ -197,8 +194,8 @@ theorem product_disk_cap (G H N M R S A A' D D' : PTm n) (hG : Γ ⊢[PRAAx] len
     Γ ⊢[PRAAx] diskCap (productTable G H N M) R S (A*A') (D*D') := by
   unfold diskCap
   ipra_enter [hw] with [hG,hH,hD,hD',capG,capH] using [subst_length,subst_productTable,subst_diskCap]
-  exact bound_congr (product_table_evaluation _ _ _ _ (var 0) hG hH).eqSymm (.eqRefl _) (.eqRefl _)
-    (bounded_product _ _ _ _ _ _ hD hD' (disk_cap_at _ _ _ _ _ _ capG hw) (disk_cap_at _ _ _ _ _ _ capH hw))
+  ipra_rw [product_table_evaluation _ _ _ _ (var 0) hG hH]
+  ipra_bound_arith with [disk_cap_at _ _ _ _ _ _ capG hw, disk_cap_at _ _ _ _ _ _ capH hw]
 
 /-- The distance of two products: with `|a'| ≤ B`, `|b| ≤ B`, `2B ≤ 2^k` and distances
 `2^-(e+k)` of the factors, the products are within `2^-e`. -/
@@ -208,18 +205,15 @@ theorem product_distance (a' b' a b B k e : PTm n)
     (da : Γ ⊢[PRAAx] distanceBounded a' a one (unit (e+k)))
     (db : Γ ⊢[PRAAx] distanceBounded b' b one (unit (e+k))) :
     Γ ⊢[PRAAx] distanceBounded (qmul a' b') (qmul a b) one (unit e) := by
-  have hu := unit_positive (Γ := Γ) (e+k)
-  refine bounded_radius_mono _ _ _ _ _ hu (unit_positive _) ?_
-    (bound_congr (by ipra_gauss_eq : Γ ⊢[PRAAx] qadd (qmul a' (qsub b' b)) (qmul (qsub a' a) b) ≐ qsub (qmul a' b') (qmul a b))
-      (.eqRefl _) (.eqRefl _) (bounded_sum_same _ _ B B _ hu
-        (bound_congr (.eqRefl _) (Common.mul_one_right B) (one_mul _) (bounded_product _ _ B one one _ (le_refl one) hu ha' db))
-        (bound_congr (.eqRefl _) (one_mul B) (Common.mul_one_right _) (bounded_product _ _ one _ B one hu (le_refl one) da hb))))
-  dsimp only [unit] at hB ⊢; ipra_le! with [pw_add two e k, mul_le_mul_right (pw two e) hB]
+  have heq : Γ ⊢[PRAAx] qsub (qmul a' b') (qmul a b) ≐ qadd (qmul a' (qsub b' b)) (qmul (qsub a' a) b) := by
+    ipra_gauss_eq
+  unfold distanceBounded at *
+  ipra_rw [heq]
+  ipra_bound_arith with [ha', hb, da, db, pw_add two e k, mul_le_mul_right (pw two e) hB] using [unit]
 
 private theorem unit_disk (X B p : PTm n) (cap : Γ ⊢[PRAAx] diskCap X one one B one)
     (hp : Γ ⊢[PRAAx] bounded p (num 10) (num 16)) : Γ ⊢[PRAAx] bounded (evaluate X p) B one :=
-  disk_cap_at _ _ _ _ _ _ cap
-    (bounded_radius_mono p (num 10) (num 16) one one (by ipra_le!) (le_refl one) (by ipra_le!) hp)
+  disk_cap_at _ _ _ _ _ _ cap (by ipra_radius_mono hp)
 
 /-- **Overlap of products.** If the new first factor `G'` and the old second factor `H` are at most
 `B` on the unit disk, `2B ≤ 2^k`, and the factors overlap with error `2^-(e+k)`, then the products
@@ -234,11 +228,10 @@ theorem product_overlap (G' H' N' M' G H N M B k e : PTm n)
   unfold chartOverlap
   ipra_enter [hv] with [hG',hH',hG,hH,capG',capH,hB,ovG,ovH] using [subst_length,subst_productTable,
     subst_diskCap,subst_chartOverlap,subst_unit]
-  exact distance_congr (product_table_evaluation _ _ _ _ _ hG' hH').eqSymm
-    (product_table_evaluation _ _ _ _ _ hG hH).eqSymm (.eqRefl _) (.eqRefl _)
-    (product_distance _ _ _ _ _ _ _ (unit_disk _ _ _ capG' (new_point_bound (var 0) hv))
-      (unit_disk _ _ _ capH (old_point_bound (var 0) hv)) hB
-      (overlap_at _ _ _ (var 0) ovG hv) (overlap_at _ _ _ (var 0) ovH hv))
+  ipra_rw [product_table_evaluation _ _ _ _ _ hG' hH', product_table_evaluation _ _ _ _ _ hG hH]
+  exact product_distance _ _ _ _ _ _ _ (unit_disk _ _ _ capG' (new_point_bound (var 0) hv))
+    (unit_disk _ _ _ capH (old_point_bound (var 0) hv)) hB
+    (overlap_at _ _ _ (var 0) ovG hv) (overlap_at _ _ _ (var 0) ovH hv)
 
 #print axioms sum_evaluation
 #print axioms sum_disk_cap

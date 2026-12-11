@@ -2,6 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ChartDictionaryAffine
 import IPRADerivations.Analysis.Polynomials.Elimination.Bivariate.Gaussian.GaussianBivariatePowerExpansion
 import IPRADerivations.Analysis.Exponential.Estimates.Lipschitz.GaussianRationalUniformExponentialLipschitz
 import IPRADerivations.Analysis.Exponential.Estimates.GaussianExponentialRationalRadiusTail
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
 
 /-!
 # The exponential germ of the anchor factor
@@ -48,24 +49,20 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.AnchorGermTable
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode sequence_length)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianBalancedRadiusSyntax (coefficient)
 open GaussianBivariatePowerExpansion (evaluate_power_sum)
-open GaussianCoefficientNameBounds (unit unit_positive subst_unit bounded_radius_mono)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded subst_radiusPoint)
-open GaussianRationalDistanceOrder (distance_congr)
-open GaussianRationalHorner (evaluate qadd qmul qmul_canonical positive_product subst_qmul)
+open GaussianRationalHorner (evaluate qadd qmul qmul_canonical subst_qmul)
 open GaussianRationalMetric (bounded distanceBounded qnegative qsub subst_bounded subst_qnegative)
 open GaussianRationalPolynomialDilation (dilated dilated_length dilated_lookup dilation_evaluation
   subst_dilated)
-open GaussianRationalPolynomialExponential (inverseFactorial subst_inverseFactorial scalarBody scalarSum
+open GaussianRationalPolynomialExponential (inverseFactorial scalarSum
   scalar_body_at factorial_positive)
-open GaussianRationalPowerExpansion (termBody term_body_at)
-open GaussianRationalReciprocal (bound_congr bounded_product bounded_negative)
-open GaussianRationalSyntheticDivision (qmul_congr)
-open FinitePolePilotChain (diskCap subst_diskCap)
+open GaussianRationalPowerExpansion (term_body_at)
+open FinitePolePilotChain (diskCap)
 open FinitePolePilotTransfer (chartOverlap)
-open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients subst_canonicalCoefficients)
+open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients)
 open ChartDictionaryAffine (chartTable chart_length chart_evaluation chart_canonical chart_overlap_self)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -90,17 +87,19 @@ theorem exp_entry (K i : PTm n) (hi : Γ ⊢[PRAAx] le i K) :
 
 /-- The coefficient of degree `j ≤ K` is `1/j!`. -/
 theorem exp_coefficient (K j : PTm n) (hj : Γ ⊢[PRAAx] le j K) :
-    Γ ⊢[PRAAx] coefficient (expTable K) K j ≐ inverseFactorial j :=
-  (exp_entry K (monus K j) (Common.monus_le_self K j)).eqTrans (by
-    ipra_congr (inverseFactorial (var 0) : PTm 1) with [GaussianRationalMonicReconstruction.complement K j hj])
+    Γ ⊢[PRAAx] coefficient (expTable K) K j ≐ inverseFactorial j := by
+  ipra_rw [exp_entry K (monus K j) (Common.monus_le_self K j),
+    GaussianRationalMonicReconstruction.complement K j hj] using [coefficient]
 
 /-- `expTable K (w) = ∑_{j ≤ K} w^j/j!`. -/
 theorem exp_evaluation (K w : PTm n) : Γ ⊢[PRAAx] evaluate (expTable K) w ≐ scalarSum w K := by
-  refine (evaluate_power_sum (expTable K) K w (exp_length K)).eqTrans
-    (GaussianRationalFiniteSum.sum_congr_bounded termBody scalarBody (succ K) _ w ?_)
-  ipra_enter [hi] using [subst_expTable, GaussianRationalPowerExpansion.subst_data]
+  ipra_rw [evaluate_power_sum (expTable K) K w (exp_length K)]
+  ipra_qsum_congr [hi] using [subst_expTable, GaussianRationalPowerExpansion.subst_data,
+    GaussianBivariatePowerExpansion.powerSum, scalarSum]
   rw [scalar_body_at]
-  exact (term_body_at _ _ _ _).eqTrans (qmul_congr (exp_coefficient _ _ ((succ_monus_succ _ _).eqSymm.eqTrans hi)) (.eqRefl _))
+  ipra_rw [term_body_at]
+  unfold GaussianOffDominantTerms.term
+  ipra_rw [exp_coefficient _ _ ((succ_monus_succ _ _).eqSymm.eqTrans hi)]
 
 /-! ### The anchor germ -/
 
@@ -126,11 +125,9 @@ theorem anchor_canonical (κ K J : PTm n) : Γ ⊢[PRAAx] canonicalCoefficients 
 
 /-- `|∑_{j ≤ K} q^j/j!| ≤ 3^R` for `|q| ≤ R`, uniformly in `K`. -/
 theorem exponential_cap (q R K : PTm n) (hq : Γ ⊢[PRAAx] bounded q R one) :
-    Γ ⊢[PRAAx] bounded (scalarSum q K) (pw (num 3) R) one :=
-  bounded_radius_mono _ _ _ _ _ (factorial_positive _) (le_refl one)
-    (le_congr (Common.mul_one_right _).eqSymm (.eqRefl _)
-      (GaussianRationalUniformExponentialLipschitz.numerator_upper R K))
-    (GaussianExponentialDiskMajorant.disk_majorant q R K hq)
+    Γ ⊢[PRAAx] bounded (scalarSum q K) (pw (num 3) R) one := by
+  ipra_radius_mono (GaussianExponentialDiskMajorant.disk_majorant q R K hq)
+    with [factorial_positive K, GaussianRationalUniformExponentialLipschitz.numerator_upper R K]
 
 /-- **Cap.** If `|κ| ≤ U/V` and `U·ρ ≤ R·V·S`, the anchor germ is at most `3^R` on `|z| ≤ ρ/S`. -/
 theorem anchor_disk_cap (κ K ρ S U V R : PTm n) (hS : Γ ⊢[PRAAx] le one S) (hV : Γ ⊢[PRAAx] le one V)
@@ -138,10 +135,8 @@ theorem anchor_disk_cap (κ K ρ S U V R : PTm n) (hS : Γ ⊢[PRAAx] le one S) 
     Γ ⊢[PRAAx] diskCap (anchorGerm κ K) ρ S (pw (num 3) R) one := by
   unfold diskCap
   ipra_enter [hz] with [hS,hV,hκ,reach] using [subst_anchorGerm,subst_bounded]
-  exact bound_congr (anchor_evaluation _ _ (var 0)).eqSymm (.eqRefl _) (.eqRefl _)
-    (exponential_cap _ _ _ (bounded_radius_mono _ _ _ _ _ (positive_product _ _ hV hS) (le_refl one)
-      (le_congr (Common.mul_one_right _).eqSymm (.eqRefl _) reach)
-      (bounded_product _ (var 0) _ _ _ _ hV hS hκ hz)))
+  ipra_rw [anchor_evaluation _ _ (var (0 : Fin (n + 1)))]
+  exact exponential_cap _ _ _ (by ipra_bound_arith with [hκ, hz, reach])
 
 /-! ### The truncation tail -/
 
@@ -150,13 +145,12 @@ the germ of degree `K` at `z` by at most `2·A^{K+1}/(B^{K+1}·(K+1)!)`. -/
 theorem anchor_truncation (κ K k z A B : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (hq : Γ ⊢[PRAAx] bounded (qmul κ z) A B) (h : Γ ⊢[PRAAx] le (two*A) (B*succ (succ K))) :
     Γ ⊢[PRAAx] distanceBounded (evaluate (anchorGerm κ (K+k)) z) (evaluate (anchorGerm κ K) z)
-      (two*pw A (succ K)) (pw B (succ K)*Products.fact (succ K)) :=
-  distance_congr
-    ((GaussianRationalFiniteSum.sum_index_congr scalarBody
-        (by ipra_ring : Γ ⊢[PRAAx] succ K+k ≐ succ (K+k)) (.eqRefl _)).eqTrans
-      (anchor_evaluation κ (K+k) z).eqSymm)
-    (anchor_evaluation κ K z).eqSymm (.eqRefl _) (.eqRefl _)
-    (GaussianExponentialRationalRadiusTail.finite_remainder (qmul κ z) A B (succ K) k hB hq h)
+      (two*pw A (succ K)) (pw B (succ K)*Products.fact (succ K)) := by
+  ipra_rw [anchor_evaluation κ (K+k) z, anchor_evaluation κ K z]
+  have hs : Γ ⊢[PRAAx] succ (K+k) ≐ succ K+k := by ipra_ring
+  unfold scalarSum
+  ipra_rw [hs]
+  exact GaussianExponentialRationalRadiusTail.finite_remainder (qmul κ z) A B (succ K) k hB hq h
 
 /-! ### The error from the rational logarithm -/
 
@@ -171,9 +165,9 @@ theorem germ_lipschitz (κ κ' K z R A B : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (hu : Γ ⊢[PRAAx] bounded (qmul κ z) R one) (hv : Γ ⊢[PRAAx] bounded (qmul κ' z) R one)
     (hd : Γ ⊢[PRAAx] distanceBounded (qmul κ z) (qmul κ' z) A B) :
     Γ ⊢[PRAAx] distanceBounded (evaluate (anchorGerm κ K) z) (evaluate (anchorGerm κ' K) z)
-      (pw (num 3) R*A) B :=
-  distance_congr (anchor_evaluation κ K z).eqSymm (anchor_evaluation κ' K z).eqSymm (.eqRefl _) (.eqRefl _)
-    (GaussianRationalUniformExponentialLipschitz.scalar_sum_lipschitz _ _ R A B K hB hu hv hd)
+      (pw (num 3) R*A) B := by
+  ipra_rw [anchor_evaluation κ K z, anchor_evaluation κ' K z]
+  exact GaussianRationalUniformExponentialLipschitz.scalar_sum_lipschitz _ _ R A B K hB hu hv hd
 
 /-- Two rationals `ℓ`, `ℓ'` with `|ℓ - ℓ'| ≤ δ/δ'` give `|κz - κ'z| ≤ (u r δ ρ)/(v δ' S)` on
 `|z| ≤ ρ/S`. -/
@@ -181,14 +175,14 @@ theorem rate_distance (u v r ℓ ℓ' z δ δ' ρ S : PTm n) (hv : Γ ⊢[PRAAx]
     (hδ : Γ ⊢[PRAAx] le one δ') (hS : Γ ⊢[PRAAx] le one S)
     (hℓ : Γ ⊢[PRAAx] distanceBounded ℓ ℓ' δ δ') (hz : Γ ⊢[PRAAx] bounded z ρ S) :
     Γ ⊢[PRAAx] distanceBounded (qmul (anchorRate u v r ℓ) z) (qmul (anchorRate u v r ℓ') z)
-      ((u*r)*(δ*ρ)) (v*(δ'*S)) :=
-  bound_congr (by unfold anchorRate; ipra_gauss_eq :
-      Γ ⊢[PRAAx] qnegative (qmul (radiusPoint (u*r) v) (qmul (qsub ℓ ℓ') z)) ≐
-        qsub (qmul (anchorRate u v r ℓ) z) (qmul (anchorRate u v r ℓ') z))
-    (.eqRefl _) (.eqRefl _)
-    (bounded_negative _ _ _ (positive_product _ _ hv (positive_product _ _ hδ hS))
-      (bounded_product _ _ _ _ _ _ hv (positive_product _ _ hδ hS) (radius_bounded (u*r) v hv)
-        (bounded_product (qsub ℓ ℓ') z δ δ' ρ S hδ hS hℓ hz)))
+      ((u*r)*(δ*ρ)) (v*(δ'*S)) := by
+  have heq : Γ ⊢[PRAAx] qsub (qmul (anchorRate u v r ℓ) z) (qmul (anchorRate u v r ℓ') z) ≐
+      qnegative (qmul (radiusPoint (u*r) v) (qmul (qsub ℓ ℓ') z)) := by
+    unfold anchorRate
+    ipra_gauss_eq
+  unfold distanceBounded at *
+  ipra_rw [heq]
+  ipra_bound_arith with [radius_bounded (u*r) v hv, hℓ, hz]
 
 /-- **The error from `ℓ`.** For two rational logarithms `ℓ`, `ℓ'` with `|ℓ - ℓ'| ≤ δ/δ'`, on
 `|z| ≤ ρ/S` and with `|κz|, |κ'z| ≤ R`, the anchor germs differ by at most `3^R (u r δ ρ)/(v δ' S)`. -/
@@ -199,8 +193,7 @@ theorem anchor_rate_error (u v r ℓ ℓ' K z δ δ' ρ S R : PTm n) (hv : Γ �
     (hu' : Γ ⊢[PRAAx] bounded (qmul (anchorRate u v r ℓ') z) R one) :
     Γ ⊢[PRAAx] distanceBounded (evaluate (anchorGerm (anchorRate u v r ℓ) K) z)
       (evaluate (anchorGerm (anchorRate u v r ℓ') K) z) (pw (num 3) R*((u*r)*(δ*ρ))) (v*(δ'*S)) :=
-  germ_lipschitz _ _ K z R _ _ (positive_product _ _ hv (positive_product _ _ hδ hS)) hu hu'
-    (rate_distance u v r ℓ ℓ' z δ δ' ρ S hv hδ hS hℓ hz)
+  germ_lipschitz _ _ K z R _ _ (by ipra_metric_pos) hu hu' (rate_distance u v r ℓ ℓ' z δ δ' ρ S hv hδ hS hℓ hz)
 
 /-! ### The centred germ -/
 
