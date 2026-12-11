@@ -83,7 +83,7 @@ private theorem compact_observation (t p w S D A E T k : PTm n)
     have paid := mul_le_mul_right (U*U) late
     exact le_congr (by ipra_ring) (by ipra_ring) (add_le_add_right (num 3*U*U*V) paid)) close
 
-private theorem literal_factor_sample (s p w S D A : PTm n)
+theorem literal_factor_sample (s p w S D A : PTm n)
     (hs : Γ ⊢[PRAAx] GaussianEulerIntegralGammaIdentification.source w S D A)
     (hp : Γ ⊢[PRAAx] le (factorClock s w S D A) p) : Γ ⊢[PRAAx]
     distanceBounded (ap2 factorF p (factorData w S D A))
