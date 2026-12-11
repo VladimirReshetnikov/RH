@@ -1,6 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHorizontalReportCharge
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.DyadicLogBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Certificates.CountedDiskAffineNormMargin
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! Pay the actual finite dyadic logarithm observations by the original
 rounded harmonic report charge on every positive bin. -/
@@ -60,8 +62,7 @@ theorem dyadic_log_le_original_charge (q J p r : PTm n) (hq : Γ ⊢[PRAAx] le o
   have hU := unit_positive (Γ := Γ) p
   have hs : Γ ⊢[PRAAx] source X one :=
     .andI (le_trans (Common.one_le_succ (num 102399)) (charge_argument_at_least q J hq)) (le_refl one)
-  have powFit : Γ ⊢[PRAAx] le (one*pw two r) X := le_congr (one_mul _).eqSymm (.eqRefl _) hr
-  have dyadic := dyadic_lower p X one r hs powFit
+  have dyadic := dyadic_lower p X one r hs (by ipra_le! with [hr])
   have hxy : Γ ⊢[PRAAx] distanceBounded x y two U :=
     distance_radius_mono _ _ _ _ _ _ (positive_product _ _ hU hU) hU
       (le_of_eq_add (d := zero) (by ipra_ring)) (GaussianHarmonicLogarithmName.independent_original p p X one hs)
@@ -78,8 +79,7 @@ theorem dyadic_log_le_original_charge (q J p r : PTm n) (hq : Γ ⊢[PRAAx] le o
       (upper_of_radius _ _ _ _ (radius_congr (.eqRefl _) readY (.eqRefl _) (.eqRefl _) scalar))
   have bound : Γ ⊢[PRAAx] rationalLE I (fraction V P) :=
     refined_harmonic_le_rounded_charge q J M hq (unit_positive (p+num 7))
-  have joined : Γ ⊢[PRAAx] rationalLE (fstT x) (add (fraction V P) (fraction two U)) :=
-    transitive actual (add_monotone _ _ _ _ bound (reflexive _))
+  have joined := transitive actual (add_monotone _ _ _ _ bound (reflexive _))
   have total := add_monotone _ _ _ _ joined (reflexive (fraction (num 4+two*r) U))
   have pack : Γ ⊢[PRAAx] add (add (fraction V P) (fraction two U)) (fraction (num 4+two*r) U) ≐
       add (fraction V P) (fraction (num 6+two*r) U) :=
@@ -110,24 +110,14 @@ theorem source_binary_length_fits (q J : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
 private theorem source_log_error_paid (B p : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (hp : Γ ⊢[PRAAx] le (num 512*succ B) p) :
     Γ ⊢[PRAAx] le ((num 6+two*pred B)*num 4096) (unit p) := by
-  let r := pred B
   let M := num 256*succ B
-  have rLe : Γ ⊢[PRAAx] le r B := le_of_lt (Common.pred_lt (Common.pos_of_one_le hB))
-  have defect : Γ ⊢[PRAAx] le (num 6+two*r) (num 8*succ B) :=
-    le_trans (add_le_add_left (num 6) (mul_le_mul_left two rLe))
-      (le_of_eq_add (d := num 6*B+two) (by ipra_ring))
-  have hM : Γ ⊢[PRAAx] le (num 7) M :=
-    le_trans (le_of_eq_add (d := num 249) (by ipra_ring))
-      (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left (num 256)
-        (Common.one_le_succ B)))
-  have later : Γ ⊢[PRAAx] le (num 7+M) p :=
-    le_trans (le_congr (.eqRefl _) (by dsimp only [M]; ipra_ring) (add_le_add_right M hM)) hp
+  have rLe : Γ ⊢[PRAAx] le (pred B) B := le_of_lt (Common.pred_lt (Common.pos_of_one_le hB))
+  have defect : Γ ⊢[PRAAx] le ((num 6+two*pred B)*num 4096) (num 128*M) := by ipra_le! with [rLe] using [M]
   have scale := le_trans (le_succ_self M) (RationalClosure.succ_le_two_pow (Γ := Γ) M)
   have read : Γ ⊢[PRAAx] unit (num 7+M) ≐ num 128*unit M :=
     (pw_add two (num 7) M).eqTrans (congrMul (pw_numeral 2 7) (.eqRefl _))
-  exact le_trans (mul_le_mul_right (num 4096) defect)
-    (le_trans (le_congr (by dsimp only [M]; ipra_ring) read.eqSymm (mul_le_mul_left (num 128) scale))
-      (pw_le_pw_exp Common.one_le_two later))
+  exact le_trans (le_trans defect (le_congr (.eqRefl _) read.eqSymm (mul_le_mul_left (num 128) scale)))
+    (pw_le_pw_exp Common.one_le_two (by ipra_le! with [hp] using [M]))
 
 /-- At every paid observer clock, the actual predecessor exponent costs
 the native charge plus at most one part in 4096. -/
@@ -211,17 +201,12 @@ theorem source_circular_charge_bound (q J p : PTm n) (hq : Γ ⊢[PRAAx] le one 
   have bound : Γ ⊢[PRAAx] le (num 32768) T :=
     le_congr (by dsimp only [W]; ipra_ring) (Common.mul_one_right _) arith
   have V128 : Γ ⊢[PRAAx] le (num 128) V := by
-    refine .orE (lt_or_le (num 127) V) .hyp0 ?_
-    let Δ := le V (num 127) :: Γ
-    have bad : Δ ⊢[PRAAx] le (num 32768) (num 32513) :=
-      le_trans bound.wk (le_congr (.eqRefl _) (by ipra_ring)
-        (add_le_add_right one (mul_le_mul_left (num 256) (Prf.hyp0 : Δ ⊢[PRAAx] le V (num 127)))))
-    exact .botE _ (le_lt_absurd _ bad (le_of_eq_add (d := num 254) (by ipra_ring)))
-  have ration : Γ ⊢[PRAAx] le (B*P) (num 17*r) := by
-    have left : Γ ⊢[PRAAx] B*P ≐ num 16*r+num 16 :=
-      (congrMul Br (.eqRefl _)).eqTrans (by dsimp only [P]; ipra_ring)
-    have middle := add_le_add_left (num 16*r) r16
-    exact le_congr left.eqSymm (show Γ ⊢[PRAAx] num 16*r+r ≐ num 17*r by ipra_ring) middle
+    ipra_rcases lt_or_le (num 127) V as ok | small with [bound]
+    · exact ok
+    · have bad : (le V (num 127) :: Γ) ⊢[PRAAx] le (num 32768) (num 32513) := by
+        ipra_le! with [bound, small] using [T]
+      exact .botE _ (le_lt_absurd _ bad (by ipra_le 254))
+  have ration : Γ ⊢[PRAAx] le (B*P) (num 17*r) := by ipra_le! with [Br, r16] using [P]
   let d := fraction (num 17) P
   have split : Γ ⊢[PRAAx] multiply d (scaled r L) ≐ multiply (fraction (num 17*r) P) L :=
     (RationalAlgebra.multiply_associative _ _ _).eqSymm.eqTrans

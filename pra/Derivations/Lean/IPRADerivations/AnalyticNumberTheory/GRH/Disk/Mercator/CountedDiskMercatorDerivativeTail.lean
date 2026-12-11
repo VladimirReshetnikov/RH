@@ -4,6 +4,9 @@ import IPRADerivations.Analysis.Series.Poisson.DiskPoissonSeries
 import IPRADerivations.Analysis.Beta.EulerProducts.GaussianEulerBetaProductPascal
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Mercator.CountedDiskMercatorDeficit
 import IPRADerivations.Analysis.Geometry.GeometricBounds.GaussianRationalGeometricPowerTail
+import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Core.RewriteTactics
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
 /-! # Tail of the derivative of the finite Mercator sum -/
 
@@ -15,10 +18,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskMercatorDerivative
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open GaussianRationalHorner (qmul qzero qmul_canonical)
+open GaussianRationalHorner (qmul qmul_canonical)
 open GaussianRationalMetric (bounded distanceBounded qsub qnegative subst_bounded qnegative_canonical)
-open GaussianRationalReciprocal (qone reciprocal reciprocal_canonical bound_congr bounded_negative
-  bounded_product_one_left bounded_power)
+open GaussianRationalReciprocal (qone reciprocal reciprocal_canonical bound_congr bounded_power)
 open GaussianRationalLowerBounds (lower inverse_bound reciprocal_identity_of_lower)
 open GaussianRationalSyntheticDivision (qmul_congr qadd_congr reverse_difference qone_canonical)
 open GaussianRationalPowerAlgebra (qmul_commutative)
@@ -53,8 +55,7 @@ private theorem geometric_affine (slope ξ B : PTm n) (hB : Γ ⊢[PRAAx] le one
   have neg : Γ ⊢[PRAAx] qnegative v ≐ d := (reverse_difference z qone).eqSymm.eqTrans regular
   have square := (GaussianRationalProductWitness.qnormSq_congr neg).eqSymm.eqTrans
     (GaussianRationalRelativeTwoTerm.norm_negative (Γ := Γ) v)
-  have hneg : Γ ⊢[PRAAx] lower v one B :=
-    RationalArgmin.rationalLE_congr (.eqRefl _) square hpos
+  have hneg : Γ ⊢[PRAAx] lower v one B := RationalArgmin.rationalLE_congr (.eqRefl _) square hpos
   have inv := reciprocal_identity_of_lower v one B (le_refl one) hB hneg
   have target := reciprocal_identity_of_lower d one B (le_refl one) hB hpos
   have unneg : Γ ⊢[PRAAx] qmul v (qmul c b) ≐ b :=
@@ -65,10 +66,8 @@ private theorem geometric_affine (slope ξ B : PTm n) (hB : Γ ⊢[PRAAx] le one
       ((GaussianInverseBinomialRows.negative_product v _).eqSymm.eqTrans
         ((GaussianInverseBinomialRows.negative_congr unneg).eqTrans
           (GaussianDeterminantSignTransport.negative_involution qone qone_canonical)))
-  have read : Γ ⊢[PRAAx] qsub qzero qone ≐ b :=
-    GaussianRationalSyntheticDivision.qzero_add b (qnegative_canonical _)
   refine .andI ?_ hneg
-  exact (qmul_congr (.eqRefl c) read).eqTrans
+  exact (qmul_congr (.eqRefl c) (GaussianRationalSyntheticDivision.qzero_add b (qnegative_canonical _))).eqTrans
     (GaussianEulerBetaProductPascal.inverse_unique d _ _ (qmul_canonical _ _)
       (reciprocal_canonical _) left target)
 
@@ -87,18 +86,15 @@ theorem factor_tail (slope d ξ M : PTm n) (hM : Γ ⊢[PRAAx] le two M)
     (CountedDiskMercatorRadialStep.affine_lower ξ slope M hM hξ hs)
   have geometric := geometric_affine slope ξ M hpos lowerAff
   have powerDen := BlockChain.one_le_pw' hpos d
-  have wz : Γ ⊢[PRAAx] bounded z (pred M) M :=
-    bounded_negative w _ _ hpos
-      (bound_congr (.eqRefl _) (one_mul _) (.eqRefl _) (bounded_product_one_left hpos hs hξ))
-  have tail : Γ ⊢[PRAAx] bounded (qsub (powerSum z d) (geometricValue z))
-      (M*pw (pred M) d) (pw M d) :=
-    bound_congr (geometric_error_identity z d M hpos geometric.andE₂).eqSymm (.eqRefl _) (.eqRefl _)
-      (bounded_product_one_left powerDen (inverse_bound v one M (le_refl one) hpos geometric.andE₂)
-        (bounded_power z (pred M) M d hpos wz))
-  have product := bound_congr (.eqRefl _) (one_mul _) (.eqRefl _) (bounded_product_one_left powerDen hs tail)
-  have distribute := GaussianRationalRoundedPower.multiplication_difference (Γ := Γ) slope (powerSum z d) (geometricValue z)
+  have wz : Γ ⊢[PRAAx] bounded z (pred M) M := by ipra_bound_arith
+  have hinv := inverse_bound v one M (le_refl one) hpos geometric.andE₂
+  have hpow := bounded_power z (pred M) M d hpos wz
+  have herr := geometric_error_identity z d M hpos geometric.andE₂
+  have product : Γ ⊢[PRAAx] bounded (qmul slope (qsub (powerSum z d) (geometricValue z)))
+      (M*pw (pred M) d) (pw M d) := by ipra_bound_arith with [herr, hinv, hpow]
   exact distance_congr (.eqRefl _) (qmul_congr (.eqRefl _) geometric.andE₁) (.eqRefl _) (.eqRefl _)
-    (bound_congr distribute.eqSymm (.eqRefl _) (.eqRefl _) product)
+    (bound_congr (GaussianRationalRoundedPower.multiplication_difference slope (powerSum z d)
+      (geometricValue z)).eqSymm (.eqRefl _) (.eqRefl _) product)
 
 def exactBody : PTm 2 := exactFactor (entry (fstT (var 1)) (var 0)) (sndT (var 1))
 
@@ -150,13 +146,10 @@ private theorem degree_covers_count (N D B : PTm n) (hD : Γ ⊢[PRAAx] le one D
   let T := GaussianRootSchedule.binaryLength (num 25+num 10*N)
   let E := D+((C+num 4+R)+T)
   change Γ ⊢[PRAAx] le _ (D*pw two E)
-  have clock : Γ ⊢[PRAAx] le (num 512) C :=
-    le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left (num 512) (Common.one_le_succ B))
-  have enough : Γ ⊢[PRAAx] le (num 9+R) E := by
-    have pad : Γ ⊢[PRAAx] le (num 9) (C+num 4) :=
-      le_trans (le_trans (by ipra_le 503) clock) (le_add_right _ _)
-    exact le_trans (add_le_add₂ pad (le_refl R))
-      (le_trans (le_add_right (C+num 4+R) T) (le_add_left ((C+num 4+R)+T) D))
+  have clock : Γ ⊢[PRAAx] le (num 512) C := by
+    dsimp only [C, CountedDiskAffineNormMargin.observationClock]
+    ipra_le!
+  have enough : Γ ⊢[PRAAx] le (num 9+R) E := by ipra_le! with [clock] using [E]
   have start : Γ ⊢[PRAAx] le (num 380*N) (N*pw two (num 9)) :=
     le_congr (.eqRefl _) ((mul_comm _ _).eqTrans (congrMul (.eqRefl N) (pw_numeral 2 9).eqSymm))
       (mul_le_mul_right N (by ipra_le 132))
@@ -167,26 +160,18 @@ private theorem degree_covers_count (N D B : PTm n) (hD : Γ ⊢[PRAAx] le one D
 
 private theorem paid_radius_twenty (N d : PTm n) (hd : Γ ⊢[PRAAx] le (num 380*N) d) :
     Γ ⊢[PRAAx] le (N*(num 20*pw (pred (num 20)) d)) (pw (num 20) d) := by
-  let A : PTm n := num 19
-  let K := A+d
+  let K := num 19+d
+  let U := pw (num 19) d
   let T := pw (num 20) d
-  let U := pw A d
-  have tail : Γ ⊢[PRAAx] le (U*K) (A*T) := by
-    have geo := GaussianRationalGeometricPowerTail.finite (Γ := Γ) A one d
-    change Γ ⊢[PRAAx] le (U*(A+d*one)) (A*pw (A+one) d) at geo
-    exact le_congr (congrMul (.eqRefl _) (congrAdd (.eqRefl _) (Common.mul_one_right _)))
-      (congrMul (.eqRefl _) (congrAp2 powF (.eqRefl d) (by unfold A; ipra_ring))) geo
-  have cap : Γ ⊢[PRAAx] le ((N*num 20)*A) K :=
-    le_congr (by unfold A; ipra_ring) (.eqRefl _) (le_trans hd (le_add_left d A))
-  have paid : Γ ⊢[PRAAx] le (K*(N*(num 20*U))) (K*T) :=
-    le_congr (by ipra_ring) (.eqRefl _)
-      (le_trans (mul_le_mul_left (N*num 20) tail)
-        (le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_right T cap)))
-  have pos : Γ ⊢[PRAAx] le one K :=
-    le_trans (Common.one_le_succ _) (le_add_right A d)
-  have result := Common.mul_cancel_le pos paid
+  have geo := GaussianRationalGeometricPowerTail.finite (Γ := Γ) (num 19) one d
+  change Γ ⊢[PRAAx] le (U*(num 19+d*one)) (num 19*pw (num 19+one) d) at geo
+  ipra_rw [show Γ ⊢[PRAAx] num 19+one ≐ num 20 by ipra_ring] at geo
+  have tail : Γ ⊢[PRAAx] le (U*K) (num 19*T) := by ipra_le! with [geo] using [K]
+  have cap : Γ ⊢[PRAAx] le ((N*num 20)*num 19) K := by ipra_le! with [hd] using [K]
+  have paid : Γ ⊢[PRAAx] le (K*(N*(num 20*U))) (K*T) := by
+    ipra_le! with [mul_le_mul_left (N*num 20) tail, mul_le_mul_right T cap]
   exact le_congr (congrMul (.eqRefl _) (congrMul (.eqRefl _)
-    (congrAp2 powF (.eqRefl d) (pred_succ (num 19)).eqSymm))) (.eqRefl _) result
+    (congrAp2 powF (.eqRefl d) (pred_succ (num 19)).eqSymm))) (.eqRefl _) (Common.mul_cancel_le (by ipra_le! using [K]) paid)
 
 /-- The existing deficit cutoff pays one unit for the full geometric
 derivative tail throughout either contour's 19/20 query disk. -/
@@ -196,13 +181,10 @@ theorem paid_deficit_degree_tail (S N D B ξ : PTm n) (hD : Γ ⊢[PRAAx] le one
       (CountedDiskMercatorDeficit.degree N D B) ξ) (exactSum S N ξ) one one := by
   let d := CountedDiskMercatorDeficit.degree N D B
   have h20 : Γ ⊢[PRAAx] le two (num 20) := by ipra_le 18
-  have pos := le_trans (Common.one_le_succ _) h20
   have hq : Γ ⊢[PRAAx] bounded ξ (pred (num 20)) (num 20) :=
     bound_congr (.eqRefl _) (pred_succ (num 19)).eqSymm (.eqRefl _) hξ
-  exact GaussianRationalDistanceOrder.distance_radius_mono _ _ _ _ _ _
-    (BlockChain.one_le_pw' pos d) (le_refl one)
-    (le_congr (Common.mul_one_right _).eqSymm (one_mul _).eqSymm
-      (paid_radius_twenty N d (degree_covers_count N D B hD)))
-    (polynomial_tail S N d ξ D (num 20) hD h20 hS hq)
+  ipra_radius_mono (polynomial_tail S N d ξ D (num 20) hD h20 hS hq) with
+    [BlockChain.one_le_pw' (le_trans (Common.one_le_succ _) h20) d,
+      paid_radius_twenty N d (degree_covers_count N D B hD)]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskMercatorDerivativeTail

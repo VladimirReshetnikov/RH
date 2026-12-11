@@ -5,6 +5,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedChar
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderHarmonicBound
 import IPRADerivations.Analysis.Polynomials.Interpolation.GaussianRationalLagrangeCardinals
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalRoundedPower
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.RewriteTactics
 
 /-! Support and inverse-residue facts for the actual quadratic-twist
 character-column projection. -/
@@ -37,22 +39,15 @@ theorem quadratic_parts_nonunit (x q d : PTm n)
     let on := eqb (rem x q) (rem one q)
     Γ ⊢[PRAAx] (on*inst2 quadP x d ≐ zero) ⋏ (on*inst2 quadM x d ≐ zero) := by
   intro on
-  refine (eq_or_ne (rem x q) (rem one q)).orE ?_ ?_
-  · let Δ := (rem x q ≐ rem one q) :: Γ
-    have bad : Δ ⊢[PRAAx] neg (gcd x d ≐ one) := by
-      apply Prf.impI
-      exact .impE h.wk.wk
-        (coprime_mul (Common.pos_of_one_le hx.wk.wk) (identity_unit x q hq.wk.wk Prf.hyp1) Prf.hyp0)
-    have split : Δ ⊢[PRAAx] inst2 quadP x d+inst2 quadM x d ≐ zero :=
-      (qc_quad_split x d).eqTrans (eqb_of_ne bad)
-    have p := le_congr (.eqRefl _) split (le_add_right (inst2 quadP x d) (inst2 quadM x d))
-    have m := le_congr (.eqRefl _) split (le_add_left (inst2 quadM x d) (inst2 quadP x d))
-    exact .andI
-      ((congrMul (.eqRefl on) ((monus_zero _).eqSymm.eqTrans p)).eqTrans (mul_zero _))
-      ((congrMul (.eqRefl on) ((monus_zero _).eqSymm.eqTrans m)).eqTrans (mul_zero _))
-  · have off : neg (rem x q ≐ rem one q) :: Γ ⊢[PRAAx] on ≐ zero := eqb_of_ne Prf.hyp0
-    exact .andI ((congrMul off (.eqRefl _)).eqTrans (zero_mul _))
-      ((congrMul off (.eqRefl _)).eqTrans (zero_mul _))
+  ipra_rcases eq_or_ne (rem x q) (rem one q) as heq | hne with [hx, hq, h]
+  · have split := (qc_quad_split x d).eqTrans (eqb_of_ne (Prf.impI (.impE h.wk
+      (coprime_mul (Common.pos_of_one_le hx.wk) (identity_unit x q hq.wk heq.wk) Prf.hyp0))))
+    refine .andI ?_ ?_
+    · ipra_rw! [(monus_zero _).eqSymm.eqTrans (le_congr (.eqRefl _) split (le_add_right _ _))]
+    · ipra_rw! [(monus_zero _).eqSymm.eqTrans (le_congr (.eqRefl _) split (le_add_left _ _))]
+  · dsimp only [on]
+    ipra_rw [eqb_of_ne hne]
+    exact .andI (zero_mul _) (zero_mul _)
 
 /-- To evaluate a residue column at a guarded unit address, multiply by
 the existing object inverse and use the identity column. -/
@@ -161,11 +156,8 @@ theorem quadratic_columns_at_product_residue (x q d : PTm n)
   have bit : Γ ⊢[PRAAx] rb d g ≐ rb d x :=
     (qc_rb_rem g dpos).eqSymm.eqTrans (remBit.eqTrans (qc_rb_rem x dpos))
   have units := Common.congrEqb deq (.eqRefl one)
-  refine .andI atq (.andI ?_ ?_)
-  · rw [inst2_quadP,inst2_quadP]
-    exact congrMul units bit
-  · rw [inst2_quadM,inst2_quadM]
-    exact congrMul units (congrMonus (.eqRefl _) bit)
+  rw [inst2_quadP, inst2_quadP, inst2_quadM, inst2_quadM]
+  exact .andI atq (.andI (congrMul units bit) (congrMul units (congrMonus (.eqRefl _) bit)))
 
 /-- Recombine the untreated residue indicator with the two actual
 signed quadratic columns, in the original natural arithmetic. -/
@@ -177,17 +169,9 @@ theorem twisted_residue_signed_split (d q x : PTm n) :
   let a := inst2 quadP x d
   let b := inst2 quadM x d
   have cap : Γ ⊢[PRAAx] le a one :=
-    le_trans (le_congr (.eqRefl _) (qc_quad_split x d) (le_add_right a b))
-      (Common.eqb_le_one (gcd x d) one)
-  have exactOne : Γ ⊢[PRAAx] one ≐ a+monus one a := eq_add_of_le cap
-  have core : Γ ⊢[PRAAx] monus one a+b+a ≐ one+b :=
-    (by ipra_ring : Γ ⊢[PRAAx] monus one a+b+a ≐ (a+monus one a)+b).eqTrans
-      (congrAdd exactOne.eqSymm (.eqRefl _))
-  have start : Γ ⊢[PRAAx] PrimeRemainderHarmonicBound.twistedResidue d q x+on*a ≐
-      on*(monus one a+b+a) := by
-    change Γ ⊢[PRAAx] on*(monus one a+b)+on*a ≐ on*(monus one a+b+a)
-    ipra_ring
-  exact start.eqTrans ((congrMul (.eqRefl on) core).eqTrans (by ipra_ring))
+    le_trans (le_congr (.eqRefl _) (qc_quad_split x d) (le_add_right _ _)) (Common.eqb_le_one (gcd x d) one)
+  change Γ ⊢[PRAAx] on*(monus one a+b)+on*a ≐ on+on*b
+  ipra_lc natEq (congrMul (.eqRefl on) (eq_add_of_le cap).eqSymm)
 
 /-- A signed quadratic bit on the residue-one fiber of the product
 modulus. The unit bit guards the finite inverse selector. -/
@@ -202,16 +186,10 @@ theorem signed_fiber_nonunit (positive : Bool) (g q d : PTm n)
 
 theorem signed_fiber_le_one (positive : Bool) (g q d : PTm n) :
     Γ ⊢[PRAAx] le (signedFiberWeight positive g q d) one := by
-  have P : Γ ⊢[PRAAx] le (inst2 quadP g d) one :=
-    le_trans (le_congr (.eqRefl _) (qc_quad_split g d) (le_add_right _ _))
-      (Common.eqb_le_one (gcd g d) one)
-  have M : Γ ⊢[PRAAx] le (inst2 quadM g d) one :=
-    le_trans (le_congr (.eqRefl _) (qc_quad_split g d) (le_add_left _ _))
-      (Common.eqb_le_one (gcd g d) one)
   have picked : Γ ⊢[PRAAx] le (inst2 (if positive then quadP else quadM) g d) one := by
     cases positive
-    · exact M
-    · exact P
+    · exact le_trans (le_congr (.eqRefl _) (qc_quad_split g d) (le_add_left _ _)) (Common.eqb_le_one _ _)
+    · exact le_trans (le_congr (.eqRefl _) (qc_quad_split g d) (le_add_right _ _)) (Common.eqb_le_one _ _)
   exact le_congr (.eqRefl _) (by ipra_ring)
     (Common.mul_le_mul (Common.eqb_le_one (gcd g (q*d)) one)
       (Common.mul_le_mul (Common.eqb_le_one (rem g q) (rem one q)) picked))
@@ -226,26 +204,19 @@ theorem signed_fiber_at_residue (positive : Bool) (x q d : PTm n)
     Γ ⊢[PRAAx] signedFiberWeight positive g q d ≐
       eqb (rem x q) (rem one q)*inst2 (if positive then quadP else quadM) x d := by
   intro Q g
-  have hQ : Γ ⊢[PRAAx] le one Q :=
-    le_congr (one_mul one) (.eqRefl _) (Common.mul_le_mul hq hd)
+  have hQ : Γ ⊢[PRAAx] le one Q := le_congr (one_mul one) (.eqRefl _) (Common.mul_le_mul hq hd)
   have hRem : Γ ⊢[PRAAx] gcd g Q ≐ gcd x Q := gcd_rem (Common.pos_of_one_le hQ) x
-  refine (eq_or_ne (gcd x Q) one).orE ?_ ?_
-  · have fields := quadratic_columns_at_product_residue (Γ := (gcd x Q ≐ one)::Γ) x q d hq.wk hd.wk
-    have e : (gcd x Q ≐ one)::Γ ⊢[PRAAx] inst2 (if positive then quadP else quadM) g d ≐
-        inst2 (if positive then quadP else quadM) x d := by
-      cases positive
-      · exact fields.andE₂.andE₂
-      · exact fields.andE₂.andE₁
-    exact (congrMul (eqb_of_eq (hRem.wk.eqTrans Prf.hyp0))
-      (congrMul (Common.congrEqb fields.andE₁ (.eqRefl _)) e)).eqTrans (one_mul _)
-  · let Δ := neg (gcd x Q ≐ one)::Γ
-    have off : Δ ⊢[PRAAx] neg (gcd g Q ≐ one) := .impI (.impE Prf.hyp1 (hRem.eqSymm.wk.wk.eqTrans Prf.hyp0))
-    have parts := quadratic_parts_nonunit x q d hx.wk hq.wk (Prf.hyp0 : Δ ⊢[PRAAx] neg (gcd x Q ≐ one))
-    have rhs : Δ ⊢[PRAAx] (eqb (rem x q) (rem one q)*inst2 (if positive then quadP else quadM) x d) ≐ zero := by
-      cases positive
-      · exact parts.andE₂
-      · exact parts.andE₁
-    exact (signed_fiber_nonunit positive g q d off).eqTrans rhs.eqSymm
+  ipra_rcases eq_or_ne (gcd x Q) one as hu | hnu with [hx, hq, hd, hRem]
+  · have fields := quadratic_columns_at_product_residue x q d hq hd
+    dsimp only [signedFiberWeight]
+    cases positive
+    · ipra_rw! [eqb_of_eq (hRem.eqTrans hu), fields.andE₁, fields.andE₂.andE₂]
+    · ipra_rw! [eqb_of_eq (hRem.eqTrans hu), fields.andE₁, fields.andE₂.andE₁]
+  · have off : _ ⊢[PRAAx] neg (gcd g Q ≐ one) := .impI (.impE hnu.wk (hRem.eqSymm.wk.eqTrans Prf.hyp0))
+    have parts := quadratic_parts_nonunit x q d hx hq hnu
+    cases positive
+    · ipra_rw [signed_fiber_nonunit false g q d off, parts.andE₂]
+    · ipra_rw [signed_fiber_nonunit true g q d off, parts.andE₁]
 
 open GaussianRationalHorner (qmul qzero ofGaussian_represents)
 open GaussianRationalMetric (bounded bounded_of_same_denominator)

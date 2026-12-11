@@ -49,13 +49,10 @@ private theorem term_cleared (a b K j : PTm n) (hb : Γ ⊢[PRAAx] le one b)
     Γ ⊢[PRAAx] le (pw a j*taylorDen a b K) ((fact j*pw b j)*taylorNum a b K) := by
   let N := taylorNum a b K
   let D := taylorDen a b K
-  let u := pw a j
-  let v := fact j*pw b j
-  have hD := RationalArgmin.denominator_positive (Γ := Γ) (fstT (taylor a b K))
-  have h := GaussianRationalLowerBounds.lower_to_cleared (taylor a b K) (radiusNumerator N) D u v
-    hD (by ipra_pos [GaussianRationalPolynomialExponential.factorial_positive (Γ := Γ) j, hb])
+  have h := GaussianRationalLowerBounds.lower_to_cleared (taylor a b K) (radiusNumerator N) D (pw a j)
+    (fact j*pw b j) (RationalArgmin.denominator_positive (fstT (taylor a b K)))
+    (by ipra_pos [GaussianRationalPolynomialExponential.factorial_positive (Γ := Γ) j, hb])
     (taylor_represents a b K hb) (original_monomial_lower a b j K hb hj)
-  change Γ ⊢[PRAAx] le (u*D) (v*N)
   ipra_rw [radius_numerator_norm N] at h
   exact Common.le_of_sq_le (le_congr (by ipra_ring) (by ipra_ring) h)
 
@@ -114,17 +111,15 @@ theorem envelope (A B U V j K : PTm n) (hB : Γ ⊢[PRAAx] le one B)
   intro C D
   let a := U*(A*A)
   let b := V*(B*B)
-  let N := taylorNum a b K
-  let d := taylorDen a b K
   have hb : Γ ⊢[PRAAx] le one b := by ipra_pos [hV, hB]
   have zeroth := taylor_constant a b K hb
   have fourth := quartic_bound A B U V K hV hB hc hK
   have positive := le_trans (RationalArgmin.denominator_positive (Γ := Γ) (fstT (taylor a b K))) zeroth
-  have unit := compare_power A B N d j hB zeroth fourth (le_trans hj (by ipra_le 3))
-  have square := compare_power A B N d (two+j) hB zeroth fourth (by ipra_le! with [hj])
+  have unit := compare_power A B _ _ j hB zeroth fourth (le_trans hj (by ipra_le 3))
   refine .andI (by ipra_pos [hB, positive]) (.andI unit ?_)
-  change Γ ⊢[PRAAx] le (A*A*(pw A j*d)) (B*B*(pw B j*N))
-  exact le_congr (by ipra_pow_eq) (by ipra_pow_eq) square
+  have square := compare_power A B _ _ (two+j) hB zeroth fourth (by ipra_le! with [hj])
+  dsimp only [C, D, weightNumerator, weightDenominator]
+  exact le_congr (by ipra_pow_eq using [a, b]) (by ipra_pow_eq using [a, b]) square
 
 /-- The same squared-exponential bound pays a cubic multiplier for either
 parity. Multiplying the time weight by time still leaves inverse-square
@@ -136,14 +131,12 @@ theorem cubic_envelope (A B U V j K : PTm n) (hB : Γ ⊢[PRAAx] le one B)
       (pw B (num 3)*weightDenominator A B U V j K) := by
   let a := U*(A*A)
   let b := V*(B*B)
-  let N := taylorNum a b K
-  let D := taylorDen a b K
   have hb : Γ ⊢[PRAAx] le one b := by ipra_pos with [hV, hB] using [b]
   have zeroth := taylor_constant a b K hb
   have fourth := quartic_bound A B U V K hV hB hc hK
-  have cubic := compare_power A B N D (num 3+j) hB zeroth fourth (by ipra_le! with [hj])
-  change Γ ⊢[PRAAx] le (pw A (num 3)*(pw A j*D)) (pw B (num 3)*(pw B j*N))
-  exact le_congr (by ipra_pow_eq) (by ipra_pow_eq) cubic
+  have cubic := compare_power A B _ _ (num 3+j) hB zeroth fourth (by ipra_le! with [hj])
+  dsimp only [weightNumerator, weightDenominator]
+  exact le_congr (by ipra_pow_eq using [a, b]) (by ipra_pow_eq using [a, b]) cubic
 
 /-- The degree-six positive Taylor term pays inverse-eleventh decay
 for the parity-one finite Gaussian weight. -/
@@ -152,24 +145,12 @@ theorem parity_one_eleventh_envelope (A B U V K : PTm n)
     (hPi : Γ ⊢[PRAAx] le V U) (hK : Γ ⊢[PRAAx] le (num 6) K) :
     Γ ⊢[PRAAx] le (pw A (num 11)*weightNumerator A B U V one K)
       ((fact (num 6)*pw B (num 11))*weightDenominator A B U V one K) := by
-  let P : PTm n := num 6
-  let a := U*(A*A)
-  let b := V*(B*B)
-  let N := taylorNum a b K
-  let D := taylorDen a b K
-  have hb : Γ ⊢[PRAAx] le one b := by ipra_pos with [hB, hV] using [b]
-  have polynomial := term_cleared a b K P hb hK
-  have fromPi : Γ ⊢[PRAAx] le (pw V P*pw (A*A) P*D) (pw a P*D) :=
-    le_congr (.eqRefl _) (congrMul (pw_mul_bases U (A*A) P).eqSymm (.eqRefl D))
-      (mul_le_mul_right D (mul_le_mul_right (pw (A*A) P) (pw_le_pw P hPi)))
-  have order : Γ ⊢[PRAAx] le (pw (A*A) P*D) (fact P*pw (B*B) P*N) := by
-    apply Common.mul_cancel_le (pw_one_le hV P)
-    have input : Γ ⊢[PRAAx] pw V P*(pw (A*A) P*D) ≐ pw V P*pw (A*A) P*D := by ipra_ring
-    have output : Γ ⊢[PRAAx] (fact P*pw b P)*N ≐ pw V P*(fact P*pw (B*B) P*N) :=
-      (congrMul (congrMul (.eqRefl (fact P)) (pw_mul_bases V (B*B) P)) (.eqRefl N)).eqTrans (by ipra_ring)
-    exact le_congr input.eqSymm output (le_trans fromPi polynomial)
-  change Γ ⊢[PRAAx] le (pw A (num 11)*(pw A one*D)) ((fact P*pw B (num 11))*(pw B one*N))
-  exact le_congr (by ipra_pow_eq using [P]) (by ipra_pow_eq using [P]) order
+  dsimp only [weightNumerator, weightDenominator]
+  refine Common.mul_cancel_le (pw_one_le hV (num 6)) ?_
+  have h1 := term_cleared (U*(A*A)) (V*(B*B)) K (num 6) (by ipra_pos [hB, hV]) hK
+  refine le_trans ?_ (le_trans h1 ?_)
+  · ipra_pow_le with [hPi]
+  · ipra_pow_le
 
 #print axioms parity_one_eleventh_envelope
 #print axioms envelope

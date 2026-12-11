@@ -3,6 +3,7 @@ import IPRADerivations.Analysis.Exponential.Names.Evaluators.GaussianExponential
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalRoundedPower
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
 /-! Freeze the time logarithm before evaluating the rational Mellin polynomial. -/
 
@@ -19,7 +20,7 @@ open GaussianExponentialRadiusIndependence (same_input_precision)
 open GaussianNameBounds (U)
 open GaussianPositiveRationalLogarithm (logF data sample name_regular)
 open GaussianRadiusExponentialName (input bounded_samples_at inputPrecision precision_budget index)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_radius_mono_den distance_triangle_same)
+open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_den)
 open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalPolynomialExponential (scalarSum)
@@ -52,12 +53,10 @@ private theorem power_input_on_disk (z B a b M L : PTm n) (hs : Γ ⊢[PRAAx] so
   refine .andI (power_exponent_regular z B a b hs) ?_
   ipra_enter with [hs, hM, hL] using [Syn.shift]
   let sh (t : PTm n) := Syn.shift t
-  let t := powerClock (var 0) (sh z) (sh B) (sh a) (sh b)
-  have bound := logarithm_bound (sh a) (sh b) (sh L) t hs.andE₂ hL
-  have prod := bounded_product (coefficient (sh z) (sh B)) (sample t (sh a) (sh b))
-    (sh M) one (sh L) one (le_refl one) (le_refl one) hM bound
-  exact bound_congr (power_exponent_at (var 0) (sh z) (sh B) (sh a) (sh b)).eqSymm
-    (.eqRefl _) (one_mul one) prod
+  have bound := logarithm_bound (sh a) (sh b) (sh L) (powerClock (var 0) (sh z) (sh B) (sh a) (sh b))
+    hs.andE₂ hL
+  exact bound_congr (power_exponent_at (var 0) (sh z) (sh B) (sh a) (sh b)).eqSymm (.eqRefl _) (one_mul one)
+    (bounded_product _ _ _ one _ one (le_refl one) (le_refl one) hM bound)
 
 /-- The genuine named Mellin power agrees with one finite Taylor series on
 any supplied uniform disk. The log sample and cutoff depend on the disk
@@ -70,39 +69,31 @@ theorem original_power_distance (z B a b M L p : PTm n) (hs : Γ ⊢[PRAAx] sour
   let R := M*L
   let P := precision M p
   let t := logClock M L p
-  let K := cutoff M L p
   let f := powerExponentF
   let x := powerExponentData z B a b
-  let c := coefficient z B
   let u := ap2 f t x
-  let v := qmul c (sample t a b)
+  let v := qmul (coefficient z B) (sample t a b)
   let s := powerClock t z B a b
   have hT := unit_positive (Γ := Γ) t
-  have hP := unit_positive (Γ := Γ) p
   have common := power_input_on_disk z B a b M L hs hM hL
-  have qp := GaussianRadiusExponentialName.sample_at (Γ := Γ) f R P x
-  have rebase := same_input_precision f (powerRadius z B a b) R x P (power_input z B a b hs) common
-  have late : Γ ⊢[PRAAx] le p P := le_add_right _ _
-  have path := distance_radius_mono_den hP (pw_le_pw_exp Common.one_le_two late)
-    (distance_congr (.eqRefl _) qp (.eqRefl _) (.eqRefl _) rebase)
-  have hts : Γ ⊢[PRAAx] le t s := le_add_right _ _
-  have logs := GaussianNameEquivalence.point_at_later logF (data a b) t s (name_regular a b hs.andE₂) hts
+  have path := distance_radius_mono_den (unit_positive p) (pw_le_pw_exp Common.one_le_two (le_add_right _ _))
+    (distance_congr (.eqRefl _) (GaussianRadiusExponentialName.sample_at f R P x) (.eqRefl _) (.eqRefl _)
+      (same_input_precision f (powerRadius z B a b) R x P (power_input z B a b hs) common))
+  have logs := GaussianNameEquivalence.point_at_later logF (data a b) t s (name_regular a b hs.andE₂) (le_add_right _ _)
   have exponentNear : Γ ⊢[PRAAx] distanceBounded u v (M*two) (unit t) :=
     distance_congr (power_exponent_at t z B a b).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
       (distance_mul_left_one hT hM logs)
-  have vu : Γ ⊢[PRAAx] bounded v R one := bound_congr (.eqRefl _) (.eqRefl _) (one_mul one)
-    (bounded_product c (sample t a b) M one L one (le_refl one) (le_refl one) hM (logarithm_bound a b L t hs.andE₂ hL))
-  have tail := scalar_sum_lipschitz u v R (M*two) (unit t) K hT (bounded_samples_at f R x t common.andE₂) vu exponentNear
+  have vu : Γ ⊢[PRAAx] bounded v R one := by ipra_bound_arith with [logarithm_bound a b L t hs.andE₂ hL]
+  have tail := scalar_sum_lipschitz u v R (M*two) (unit t) (cutoff M L p) hT
+    (bounded_samples_at f R x t common.andE₂) vu exponentNear
   have size : Γ ⊢[PRAAx] le (M*unit p) (unit P) :=
     le_congr (mul_comm _ _) (pw_add two p (binaryLength M)).eqSymm
       (mul_le_mul_left (unit p) (binary_length_correct M).andE₁)
-  have budget : Γ ⊢[PRAAx] le ((factor R K*(M*two))*unit p) (one*unit t) := by
-    have q := precision_budget (Γ := Γ) R P
-    have bound : Γ ⊢[PRAAx] le (num 4*factor R K*unit P) (unit t) := q
-    ipra_le! with [size, bound]
-  have near := distance_radius_mono _ _ _ _ _ _ hT hP budget tail
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
-    (distance_triangle_same _ _ _ _ _ _ hP path near)
+  have bound : Γ ⊢[PRAAx] le (num 4*factor R (cutoff M L p)*unit P) (unit t) := precision_budget (Γ := Γ) R P
+  have near : Γ ⊢[PRAAx] distanceBounded (scalarSum u (cutoff M L p))
+      (scalarSum v (cutoff M L p)) one (unit p) := by
+    ipra_radius_mono tail with [size, bound]
+  ipra_metric_chain [path, near]
 
 #print axioms original_power_distance
 

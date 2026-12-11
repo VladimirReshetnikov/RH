@@ -1,5 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionUniqueWeight
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionSemiFilling
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.RewriteTactics
 
 /-!
 # The weight condition for the monomials of a coloured filling
@@ -54,7 +56,7 @@ open SourceCoefficientReductionSemiFillingSplits
   (colouredFilling coloured_column_at heightSum column_height_le)
 open SourceCoefficientReductionUniqueDigits (split_digit_at)
 open SourceCoefficientReductionUniqueWeight
-  (colourDigits colour_digits_congr colour_digits_zero colour_digits_add digitsSplit
+  (colourDigits colour_digits_zero colour_digits_add digitsSplit
     minor_weight weightPrefix weight_prefix_zero weight_prefix_succ)
 open TerminalFillingPolynomialProduct
   (fillingPolynomial fillingHorizon empty_filling_supported_degree)
@@ -104,14 +106,12 @@ private theorem split_weight (i : PTm n) (layout : Γ ⊢[PRAAx] colouredFilling
     Γ ⊢[PRAAx] colourDigits (succ T) Rc τ k q x ≐ weightPrefix F κs τ k (succ d) := by
   have col := coloured_column_at F Rw Rc κs q D d layout hd
   have split : Γ ⊢[PRAAx] digitsSplit (succ T) k q x i (monus x i) := by
-    unfold digitsSplit
-    ipra_enter [ha] with [layout, heights, hd, hi, hP, hQ]
+    ipra_enter [ha] with [layout, heights, hd, hi, hP, hQ] using [digitsSplit]
     exact split_digit_at _ _ _ _ _ _ _ _ _ (var 0) _ _ layout heights hd ha hi hP hQ
   have first := weighted_at _ _ _ _ _ _ _ _ i ih hP
   have second := minor_weight (fstT (entry F d)) (entry Rw d) T (sndT (entry F d)) Rc τ (entry κs d) k q
     (monus x i) col.andE₁ (column_height_le F D T d heights hd) col.andE₂ hQ
-  exact (colour_digits_add _ _ _ _ _ _ _ _ split).eqTrans
-    ((congrAdd first second).eqTrans (weight_prefix_succ F κs τ k d).eqSymm)
+  ipra_rw [colour_digits_add _ _ _ _ _ _ _ _ split, first, second, ← weight_prefix_succ F κs τ k d]
 
 /-- A summand of the Cauchy sum at a degree whose multiplicity is not the weight of the longer
 prefix is zero. -/
@@ -125,18 +125,17 @@ private theorem term_zero (i : PTm n) (layout : Γ ⊢[PRAAx] colouredFilling F 
       (fillingHorizon F (succ T) d) (columnDegree (entry F d) (succ T)) x i ≐ qzero := by
   refine .orE (lt_or_le x i) (term_after _ _ _ _ x i Prf.hyp0) ?_
   ipra_branch he with [layout, heights, hd, ih, hne, hi]
-  have factor := (term_inside (fillingPolynomial F (succ T) d) (columnMinor (entry F d) (succ T))
-      (fillingHorizon F (succ T) d) (columnDegree (entry F d) (succ T)) x i he).eqTrans
-    (qmul_congr (exponent_inside (fillingPolynomial F (succ T) d) (fillingHorizon F (succ T) d) i hi).eqSymm
-      (.eqRefl _))
-  refine .orE (eq_or_ne (exponentCoefficient (fillingPolynomial F (succ T) d) (fillingHorizon F (succ T) d) i) qzero)
+  let P := fillingPolynomial F (succ T) d
+  let H := fillingHorizon F (succ T) d
+  let Q := columnMinor (entry F d) (succ T)
+  let DQ := columnDegree (entry F d) (succ T)
+  have factor := (term_inside P Q H DQ x i he).eqTrans (qmul_congr (exponent_inside P H i hi).eqSymm (.eqRefl _))
+  refine .orE (eq_or_ne (exponentCoefficient P H i) qzero)
     (factor.wk.eqTrans ((qmul_congr Prf.hyp0 (.eqRefl _)).eqTrans (qmul_zero_left _))) ?_
   ipra_branch hP with [layout, heights, hd, ih, hne, he, factor]
-  refine .orE (eq_or_ne (exponentCoefficient (columnMinor (entry F d) (succ T))
-      (columnDegree (entry F d) (succ T)) (monus x i)) qzero)
+  refine .orE (eq_or_ne (exponentCoefficient Q DQ (monus x i)) qzero)
     (factor.wk.eqTrans ((qmul_congr (.eqRefl _) Prf.hyp0).eqTrans (qmul_zero_right _))) ?_
-  exact .botE _ (.impE hne.wk (split_weight _ _ _ _ _ _ _ _ _ _ _ i
-    layout.wk heights.wk hd.wk ih.wk he.wk hP.wk Prf.hyp0))
+  exact .botE _ (.impE hne.wk (split_weight _ _ _ _ _ _ _ _ _ _ _ i layout.wk heights.wk hd.wk ih.wk he.wk hP.wk Prf.hyp0))
 
 /-- The coefficient of the longer prefix at a degree whose multiplicity is not its weight is
 zero. -/
@@ -159,10 +158,9 @@ private theorem step_at (layout : Γ ⊢[PRAAx] colouredFilling F Rw Rc κs q D)
       (succ (fillingHorizon F (succ T) d)) (succ T) Rc τ k q (weightPrefix F κs τ k d))
     (hx : Γ ⊢[PRAAx] neg (exponentCoefficient (fillingPolynomial F (succ T) (succ d))
       (fillingHorizon F (succ T) (succ d)) x ≐ qzero)) :
-    Γ ⊢[PRAAx] colourDigits (succ T) Rc τ k q x ≐ weightPrefix F κs τ k (succ d) :=
-  .orE (eq_or_ne (colourDigits (succ T) Rc τ k q x) (weightPrefix F κs τ k (succ d))) Prf.hyp0
-    (.botE _ (.impE hx.wk
-      (coefficient_zero F Rw Rc κs q D T τ k d x layout.wk heights.wk hd.wk ih.wk Prf.hyp0)))
+    Γ ⊢[PRAAx] colourDigits (succ T) Rc τ k q x ≐ weightPrefix F κs τ k (succ d) := by
+  ipra_by_contra h with *
+  exact .impE hx (coefficient_zero F Rw Rc κs q D T τ k d x layout heights hd ih h)
 
 end Step
 
@@ -183,8 +181,8 @@ theorem invariant_holds (F Rw Rc κs q D T τ k d : PTm n)
     Γ ⊢[PRAAx] weightInvariant F T Rc κs τ k q D d := by
   ipra_binduct d
   · ipra_enter [_hd, _he, hx]
-    exact (colour_digits_congr _ _ _ _ _ (empty_filling_supported_degree _ _ (var 0) hx)).eqTrans
-      ((colour_digits_zero _ _ _ _ _).eqTrans (weight_prefix_zero _ _ _ _).eqSymm)
+    ipra_rw [empty_filling_supported_degree _ _ (var 0) hx]
+    exact (colour_digits_zero _ _ _ _ _).eqTrans (weight_prefix_zero _ _ _ _).eqSymm
   · ipra_step [ih] with [layout, heights]
     ipra_enter [hd, _he, hx] with [layout, heights, ih]
     exact step_at _ _ _ _ _ _ _ _ _ _ (var 0) layout heights hd (Prf.impE ih (le_of_lt hd)) hx

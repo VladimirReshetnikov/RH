@@ -3,6 +3,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Taylor.Prin
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Bounds.PrincipalPoleAligned
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianPeriodicSums
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarticShellTail
+import IPRADerivations.Core.RewriteTactics
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
 /-! Subtract the exact coprime density from the original principal
 unit table. Every complete period is then zero in the object theory. -/
@@ -212,18 +214,13 @@ theorem centered_cycle_zero (q : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
 
 theorem centered_rows (q : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] rowRadius rowBody q (centeredTable q) two one := by
-  refine .allI (.impI ?_)
+  ipra_enter [hi] with [hq] using [row_body_at, subst_centeredTable, two, one,
+    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
   let Q := Syn.shift q
-  let i : PTm (n+1) := var 0
-  let Δ := lt i Q :: Γ.map Fm.shift
-  have hqs : Δ ⊢[PRAAx] le one Q := (Order.shift_one_le hq).wk
-  have bit : Δ ⊢[PRAAx] bounded (unitSample Q i) one one :=
+  have bit : (lt (var 0) Q :: Γ.map Fm.shift) ⊢[PRAAx] bounded (unitSample Q (var 0)) one one :=
     bounded_radius_mono_one (Common.eqb_le_one _ _) (radius_bounded _ _ (le_refl one))
-  have b : Δ ⊢[PRAAx] bounded (entry (centeredTable Q) i) two one :=
-    bound_congr (centered_entry Q i (Prf.hyp0 : Δ ⊢[PRAAx] lt i Q)).eqSymm
-      (by ipra_ring) (.eqRefl _) (bounded_difference_one bit (mean_bounded Q hqs))
-  simpa only [Δ,Q,i,Syn.shift,subst_centeredTable,row_body_at,two,one,
-    ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using b
+  exact bound_congr (centered_entry Q (var 0) hi).eqSymm (by ipra_ring) (.eqRefl _)
+    (bounded_difference_one bit (mean_bounded Q hq))
 
 
 private theorem centered_partial_read (q m : PTm n) (hq : Γ ⊢[PRAAx] le one q)
@@ -235,21 +232,18 @@ private theorem centered_partial_read (q m : PTm n) (hq : Γ ⊢[PRAAx] le one q
   have fold : Γ ⊢[PRAAx] sum rowBody m (centeredTable q) ≐ sum f m x := by
     refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
     ipra_enter [hin] with [hs := hmq] using [subst_le]
-    let i : PTm (n+1) := var 0
-    let Δ := lt i (Syn.shift m) :: Γ.map Fm.shift
-    have hi : Δ ⊢[PRAAx] lt i (Syn.shift q) := lt_of_lt_of_le Prf.hyp0 hs
-    simpa [Δ,i,centeredTable,f,x,Syn.shift,subst_sequence,row_body_at] using
-      sequence_decode f (x := Syn.shift x) hi
-  have count := (count_prefix q m hmq).eqTrans
-    ((radius_rescale (bitCount q m) one q (le_refl one) hq).eqSymm.eqTrans
-      (radius_congr (mul_comm _ _) (one_mul _)))
+    let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
+    simpa [Δ, centeredTable, f, x, Syn.shift, subst_sequence, row_body_at] using
+      sequence_decode f (x := Syn.shift x) (lt_of_lt_of_le Prf.hyp0 hs)
+  have c0 : Γ ⊢[PRAAx] sum rowBody m (unitTable q) ≐ radiusPoint (bitCount q m) one := count_prefix q m hmq
+  have count : Γ ⊢[PRAAx] sum rowBody m (unitTable q) ≐ radiusPoint (q*bitCount q m) q := by
+    ipra_rw [c0, ← radius_rescale (bitCount q m) one q (le_refl one) hq, mul_comm (bitCount q m) q, one_mul q]
   have density : Γ ⊢[PRAAx] sum constantBody m (mean q) ≐ radiusPoint (m*totientT q) q :=
     (constant_sum (mean q) m).eqTrans ((natScale_as_product m (mean q)).eqTrans
       ((qmul_congr (natural_radius m) (.eqRefl _)).eqTrans
         ((radius_multiply m one (totientT q) q (le_refl one) hq).eqTrans
           (radius_congr (.eqRefl _) (one_mul _)))))
-  exact fold.eqTrans ((finite_sum_difference rowBody constantBody m (unitTable q) (mean q)).eqTrans
-    (qsub_congr count density))
+  ipra_rw [fold, finite_sum_difference rowBody constantBody m (unitTable q) (mean q), count, density]
 
 private theorem centered_partial_cap (q m : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (hmq : Γ ⊢[PRAAx] le m q) :
@@ -305,13 +299,10 @@ private theorem centered_prefix_cap (q m : PTm n) (hq : Γ ⊢[PRAAx] le one q) 
 each prefix, including windows crossing a period boundary. -/
 theorem centered_window_half (q A N : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] bounded (periodicWindow rowBody A N q (centeredTable q)) q two := by
-  have h4 : Γ ⊢[PRAAx] le one (num 4) := Common.one_le_succ (num 3)
-  have raw := GaussianMonicResidualRadius.bounded_difference_same_den _ _ _ _ _ h4
+  have raw := GaussianMonicResidualRadius.bounded_difference_same_den _ _ _ _ _ (Common.one_le_succ (num 3))
     (centered_prefix_cap q (A+N) hq) (centered_prefix_cap q A hq)
-  exact GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _ h4 Common.one_le_two
-    (le_congr (by ipra_ring) (.eqRefl _) (le_refl _))
-    (bound_congr (GaussianPeriodicSums.window_eq_prefix_difference rowBody A N q (centeredTable q))
-      (.eqRefl _) (.eqRefl _) raw)
+  ipra_radius_mono raw with [GaussianPeriodicSums.window_eq_prefix_difference rowBody A N q (centeredTable q),
+    Common.one_le_succ (num 3)]
 
 /-- Every complete window vanishes, and every finite window has an
 integer radius independent of its starting index and length. -/
@@ -355,16 +346,14 @@ theorem weighted_window (g v : PTm 2) (q start L x y P B E : PTm n)
   have hz := (window_sum q start x N).eqTrans (centered_window_zero q start L hq)
   have hp : Γ ⊢[PRAAx] prefixRadius windowBody N (windowData q start x) cap one := by
     refine .allI (.impI ?_)
-    let sh (t : PTm n) := Syn.shift t
-    let i : PTm (n+1) := var 0
-    let Δ := lt i (sh N) :: Γ.map Fm.shift
-    have r := centered_window_bound (Γ := Δ) (sh q) (sh start) (succ i) (Order.shift_one_le hq).wk
-    have e := window_sum (Γ := Δ) (sh q) (sh start) (sh x) (succ i)
-    simpa only [Δ,sh,i,N,cap,Syn.shift,subst_windowData,PTm.subst_mul,two,one,
-      ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using bound_congr e.eqSymm (.eqRefl _) (.eqRefl _) r
-  exact bound_congr (.eqRefl _) (.eqRefl _) (one_mul E)
-    (zero_boundary_scaled_bound windowBody g v N (windowData q start x) y cap one P B E
-      (le_refl one) hE hz hp hDrops)
+    let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
+    have r := bound_congr (window_sum (Syn.shift q) (Syn.shift start) (Syn.shift x) (succ (var 0))).eqSymm
+      (.eqRefl _) (.eqRefl _) (centered_window_bound (Γ := Δ) (Syn.shift q) (Syn.shift start)
+        (succ (var 0)) (Order.shift_one_le hq).wk)
+    simpa only [Δ, N, cap, Syn.shift, subst_windowData, PTm.subst_mul, two, one,
+      ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using r
+  ipra_bound_congr (zero_boundary_scaled_bound windowBody g v N (windowData q start x) y cap one P B E
+    (le_refl one) hE hz hp hDrops)
 
 /-- The quarter-period prefix discrepancy pays the actual weighted
 full-period window with magnitude q/2. -/
@@ -377,13 +366,12 @@ theorem weighted_window_half (g v : PTm 2) (q start L x y P B E : PTm n)
   have hz := (window_sum q start x N).eqTrans (centered_window_zero q start L hq)
   have hp : Γ ⊢[PRAAx] prefixRadius windowBody N (windowData q start x) q two := by
     refine .allI (.impI ?_)
-    let sh (t : PTm n) := Syn.shift t
-    let i : PTm (n+1) := var 0
-    let Δ := lt i (sh N) :: Γ.map Fm.shift
-    have r := centered_window_half (Γ := Δ) (sh q) (sh start) (succ i) (Order.shift_one_le hq).wk
-    have e := window_sum (Γ := Δ) (sh q) (sh start) (sh x) (succ i)
-    simpa only [Δ,sh,i,N,Syn.shift,subst_windowData,PTm.subst_mul,two,one,
-      ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using bound_congr e.eqSymm (.eqRefl _) (.eqRefl _) r
+    let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
+    have r := bound_congr (window_sum (Syn.shift q) (Syn.shift start) (Syn.shift x) (succ (var 0))).eqSymm
+      (.eqRefl _) (.eqRefl _) (centered_window_half (Γ := Δ) (Syn.shift q) (Syn.shift start)
+        (succ (var 0)) (Order.shift_one_le hq).wk)
+    simpa only [Δ, N, Syn.shift, subst_windowData, PTm.subst_mul, two, one,
+      ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using r
   exact zero_boundary_scaled_bound windowBody g v N (windowData q start x) y q two P B E
     Common.one_le_two hE hz hp hDrops
 

@@ -48,7 +48,7 @@ open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution (exponen
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.RuntimeAdjacentPermutationSwap (pair_first)
 open LeanProofs.IPRA.Probability.ProductPower (dg)
-open SourceCoefficientReductionSemiEuler (digitScalar digit_congr digit_scalar_congr eulerCoefficient)
+open SourceCoefficientReductionSemiEuler (digitScalar eulerCoefficient)
 open SourceCoefficientReductionSignedScalar (signed signed_congr_parts signed_zero)
 open SourceCoefficientReductionUniqueDigitMoves
 open SourceCoefficientReductionUniqueLowering
@@ -120,8 +120,7 @@ theorem label_ne (x y u v : PTm n) (h : Γ ⊢[PRAAx] neg (x ≐ y)) : Γ ⊢[PR
 /-- `(d + s) - s' = (d - s') + s` if `s' ≤ d`. -/
 theorem shift_commute (d s s' : PTm n) (h : Γ ⊢[PRAAx] le s' d) :
     Γ ⊢[PRAAx] monus (d + s) s' ≐ monus d s' + s := by
-  have split := eq_add_of_le h
-  have whole : Γ ⊢[PRAAx] d + s ≐ (monus d s' + s) + s' := by ipra_lc natEq split
+  have whole : Γ ⊢[PRAAx] d + s ≐ (monus d s' + s) + s' := by ipra_lc natEq (eq_add_of_le h)
   exact (congrMonus whole (.eqRefl _)).eqTrans (add_monus _ _)
 
 /-- A lowering summand whose digit scalar is zero is zero. -/
@@ -297,26 +296,24 @@ theorem cells_agree_of_legit (hα : Γ ⊢[PRAAx] lt zero (dg b (pairT a k) d))
     (hβ' : Γ ⊢[PRAAx] lt zero (dg b (pairT a' (succ k)) d))
     (hα' : Γ ⊢[PRAAx] lt (succ (dg b (pairT a' k) d)) b) :
     Γ ⊢[PRAAx] efCell Y N b Rc τ k d a a' ≐ feCell Y N b Rc τ k d a' a := by
+  let s := shiftOf b k a
+  let s' := shiftOf b k a'
   have e1 := raised_hi b k d a a' hb hne hα hβ
   have e2 := raised_lo b k d a a' hb hne hα hβ
   have f1 := lowered_lo b k d a a' hb hne hβ' hα'
   have f2 := lowered_hi b k d a a' hb hne hβ' hα'
-  have fits : Γ ⊢[PRAAx] le (shiftOf b k a') d :=
+  have fits : Γ ⊢[PRAAx] le s' d :=
     le_trans (Common.monus_le_self _ _) (power_le_of_digit b (pairT a' (succ k)) d hb hβ')
-  have degree := shift_commute d (shiftOf b k a) (shiftOf b k a') fits
-  have outer : Γ ⊢[PRAAx] dg b (pairT a (succ k)) (d + shiftOf b k a) ≐
-      dg b (pairT a (succ k)) (monus d (shiftOf b k a') + shiftOf b k a) :=
+  have degree := shift_commute d s s' fits
+  have outer : Γ ⊢[PRAAx] dg b (pairT a (succ k)) (d + s) ≐ dg b (pairT a (succ k)) (monus d s' + s) :=
     (plus_move_hi b (pairT a k) (pairT a (succ k)) d hb (label_lt a k) hα hβ).eqTrans
-      ((congrSucc f2.eqSymm).eqTrans
-        (plus_move_hi b (pairT a k) (pairT a (succ k)) (monus d (shiftOf b k a')) hb (label_lt a k)
-          (lt_congr (.eqRefl _) f1.eqSymm hα) (lt_congr (congrSucc f2.eqSymm) (.eqRefl b) hβ)).eqSymm)
-  have inner : Γ ⊢[PRAAx] dg b (pairT a' k) (monus (d + shiftOf b k a) (shiftOf b k a')) ≐
-      dg b (pairT a' k) (monus d (shiftOf b k a')) :=
-    (minus_move_lo b (pairT a' k) (pairT a' (succ k)) (d + shiftOf b k a) hb (label_lt a' k)
+      ((congrSucc f2.eqSymm).eqTrans (plus_move_hi b (pairT a k) (pairT a (succ k)) (monus d s') hb (label_lt a k)
+        (lt_congr (.eqRefl _) f1.eqSymm hα) (lt_congr (congrSucc f2.eqSymm) (.eqRefl b) hβ)).eqSymm)
+  have inner : Γ ⊢[PRAAx] dg b (pairT a' k) (monus (d + s) s') ≐ dg b (pairT a' k) (monus d s') :=
+    (minus_move_lo b (pairT a' k) (pairT a' (succ k)) (d + s) hb (label_lt a' k)
       (lt_congr (.eqRefl _) e1.eqSymm hβ') (lt_congr (congrSucc e2.eqSymm) (.eqRefl b) hα')).eqTrans
-      ((congrSucc e2).eqTrans
-        (minus_move_lo b (pairT a' k) (pairT a' (succ k)) d hb (label_lt a' k) hβ' hα').eqSymm)
-  have bit : Γ ⊢[PRAAx] loweringBit b Rc τ k (d + shiftOf b k a) a' ≐ loweringBit b Rc τ k d a' :=
+      ((congrSucc e2).eqTrans (minus_move_lo b (pairT a' k) (pairT a' (succ k)) d hb (label_lt a' k) hβ' hα').eqSymm)
+  have bit : Γ ⊢[PRAAx] loweringBit b Rc τ k (d + s) a' ≐ loweringBit b Rc τ k d a' :=
     congrMul (.eqRefl (eqb (entry Rc a') τ)) (Common.congrSg e1)
   exact (qmul_congr (.eqRefl _)
       (qmul_congr (signed_congr_parts outer (.eqRefl zero))
@@ -331,19 +328,17 @@ private theorem ef_live_agree
     (live : Γ ⊢[PRAAx] neg (efCell Y N b Rc τ k d a a' ≐ qzero)) :
     Γ ⊢[PRAAx] efCell Y N b Rc τ k d a a' ≐ feCell Y N b Rc τ k d a' a := by
   have hα : Γ ⊢[PRAAx] lt zero (dg b (pairT a k) d) :=
-    .orE (lt_or_le zero (dg b (pairT a k) d)) Prf.hyp0
-      (.botE _ (.impE live.wk (ef_zero_borrow Y N b Rc τ k d a a' hb.wk hne.wk bound.wk
-        (le_antisymm Prf.hyp0 (zero_le _)))))
+    (lt_or_le zero (dg b (pairT a k) d)).orE Prf.hyp0 (.botE _ (.impE live.wk
+      (ef_zero_borrow Y N b Rc τ k d a a' hb.wk hne.wk bound.wk (le_antisymm Prf.hyp0 (zero_le _)))))
   have hβ : Γ ⊢[PRAAx] lt (succ (dg b (pairT a (succ k)) d)) b :=
-    .orE (lt_or_eq_of_le (digit_lt b (pairT a (succ k)) d hb)) Prf.hyp0
-      (.botE _ (.impE live.wk (ef_zero_carry Y N b Rc τ k d a a' hb.wk hα.wk Prf.hyp0)))
+    (lt_or_eq_of_le (digit_lt b (pairT a (succ k)) d hb)).orE Prf.hyp0 (.botE _ (.impE live.wk
+      (ef_zero_carry Y N b Rc τ k d a a' hb.wk hα.wk Prf.hyp0)))
   have hβ' : Γ ⊢[PRAAx] lt zero (dg b (pairT a' (succ k)) d) :=
-    .orE (lt_or_le zero (dg b (pairT a' (succ k)) d)) Prf.hyp0
-      (.botE _ (.impE live.wk (ef_zero_absent Y N b Rc τ k d a a' hb.wk hne.wk hα.wk hβ.wk
-        (le_antisymm Prf.hyp0 (zero_le _)))))
+    (lt_or_le zero (dg b (pairT a' (succ k)) d)).orE Prf.hyp0 (.botE _ (.impE live.wk
+      (ef_zero_absent Y N b Rc τ k d a a' hb.wk hne.wk hα.wk hβ.wk (le_antisymm Prf.hyp0 (zero_le _)))))
   have hα' : Γ ⊢[PRAAx] lt (succ (dg b (pairT a' k) d)) b :=
-    .orE (lt_or_eq_of_le (digit_lt b (pairT a' k) d hb)) Prf.hyp0
-      (.botE _ (.impE live.wk (ef_zero_full Y N b Rc τ k d a a' hb.wk hne.wk hα.wk hβ.wk hβ'.wk Prf.hyp0)))
+    (lt_or_eq_of_le (digit_lt b (pairT a' k) d hb)).orE Prf.hyp0 (.botE _ (.impE live.wk
+      (ef_zero_full Y N b Rc τ k d a a' hb.wk hne.wk hα.wk hβ.wk hβ'.wk Prf.hyp0)))
   exact cells_agree_of_legit Y N b Rc τ k d a a' hb hne hα hβ hβ' hα'
 
 /-- A nonzero cell of `F (E Y)` is equal to the cell of `E (F Y)`. -/
@@ -353,18 +348,17 @@ private theorem fe_live_agree
     (live : Γ ⊢[PRAAx] neg (feCell Y N b Rc τ k d a' a ≐ qzero)) :
     Γ ⊢[PRAAx] efCell Y N b Rc τ k d a a' ≐ feCell Y N b Rc τ k d a' a := by
   have hβ' : Γ ⊢[PRAAx] lt zero (dg b (pairT a' (succ k)) d) :=
-    .orE (lt_or_le zero (dg b (pairT a' (succ k)) d)) Prf.hyp0
-      (.botE _ (.impE live.wk (fe_zero_absent Y N b Rc τ k d a a' (le_antisymm Prf.hyp0 (zero_le _)))))
+    (lt_or_le zero (dg b (pairT a' (succ k)) d)).orE Prf.hyp0 (.botE _ (.impE live.wk
+      (fe_zero_absent Y N b Rc τ k d a a' (le_antisymm Prf.hyp0 (zero_le _)))))
   have hα' : Γ ⊢[PRAAx] lt (succ (dg b (pairT a' k) d)) b :=
-    .orE (lt_or_eq_of_le (digit_lt b (pairT a' k) d hb)) Prf.hyp0
-      (.botE _ (.impE live.wk (fe_zero_full Y N b Rc τ k d a a' hb.wk hβ'.wk Prf.hyp0)))
+    (lt_or_eq_of_le (digit_lt b (pairT a' k) d hb)).orE Prf.hyp0 (.botE _ (.impE live.wk
+      (fe_zero_full Y N b Rc τ k d a a' hb.wk hβ'.wk Prf.hyp0)))
   have hα : Γ ⊢[PRAAx] lt zero (dg b (pairT a k) d) :=
-    .orE (lt_or_le zero (dg b (pairT a k) d)) Prf.hyp0
-      (.botE _ (.impE live.wk (fe_zero_borrow Y N b Rc τ k d a a' hb.wk hne.wk hβ'.wk hα'.wk bound.wk
-        (le_antisymm Prf.hyp0 (zero_le _)))))
+    (lt_or_le zero (dg b (pairT a k) d)).orE Prf.hyp0 (.botE _ (.impE live.wk
+      (fe_zero_borrow Y N b Rc τ k d a a' hb.wk hne.wk hβ'.wk hα'.wk bound.wk (le_antisymm Prf.hyp0 (zero_le _)))))
   have hβ : Γ ⊢[PRAAx] lt (succ (dg b (pairT a (succ k)) d)) b :=
-    .orE (lt_or_eq_of_le (digit_lt b (pairT a (succ k)) d hb)) Prf.hyp0
-      (.botE _ (.impE live.wk (fe_zero_carry Y N b Rc τ k d a a' hb.wk hne.wk hβ'.wk hα'.wk hα.wk Prf.hyp0)))
+    (lt_or_eq_of_le (digit_lt b (pairT a (succ k)) d hb)).orE Prf.hyp0 (.botE _ (.impE live.wk
+      (fe_zero_carry Y N b Rc τ k d a a' hb.wk hne.wk hβ'.wk hα'.wk hα.wk Prf.hyp0)))
   exact cells_agree_of_legit Y N b Rc τ k d a a' hb hne hα hβ hβ' hα'
 
 /-- For two different rows `a ≠ a'` the cell of `E (F Y)` for the rows `a`, `a'` is the cell of
