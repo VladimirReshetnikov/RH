@@ -38,7 +38,7 @@ open PrincipalRightVaryingConvolution (data subst_data eulerBody dirichletBody d
   euler_body_at dirichlet_body_at weighted_euler_body_at)
 open PrincipalRightVaryingConvolutionEstimate
   (rowBudget logarithmic_prefix_eq hyperbolic_near_logarithmic_prefix)
-open PrincipalRightVaryingLogTail (factors_at_shell)
+open PrincipalRightVaryingLogTail (factors_at_shell_at_gap)
 open PrincipalRightVaryingMomentRetiming (eulerPrefix)
 open PrincipalRightVaryingMomentName (momentCutoff momentClock nameF input prefix_against_name)
 open PrimeRemainderPrincipalPrefixStep (logHead)
@@ -46,34 +46,26 @@ open PrincipalTaylorCommonRowError (rawHead)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem dyadic_rows (euler : Bool) (q K p a b u v den : PTm n)
-    (hb : Γ ⊢[PRAAx] le one b) (ha : Γ ⊢[PRAAx] lt b a) (hden : Γ ⊢[PRAAx] le one den) :
+private theorem dyadic_rows (euler : Bool) (q K p a b g u v den : PTm n)
+    (hb : Γ ⊢[PRAAx] le one b) (hg : Γ ⊢[PRAAx] le one g)
+    (hGap : Γ ⊢[PRAAx] le (succ g*b) (a*g)) (hden : Γ ⊢[PRAAx] le one den) :
     Γ ⊢[PRAAx] rows (shiftBody (if euler then eulerBody else dirichletBody))
-      (data q p K p a b u v den) (rate b zero) (mass b zero) := by
-  refine .allI (.allI (.impI ?_))
-  let sh (z : PTm n) := Syn.shift (Syn.shift z)
-  let r : PTm (n+2) := var (Fin.succ (0 : Fin (n+1)))
-  let i : PTm (n+2) := var 0
+      (data q p K p a b u v den) (rate g zero) (mass g zero) := by
+  unfold rows
+  ipra_enter [hD] with [hb,hg,hGap,hden]
+  ipra_scope [r,i] sh Δ shifting [q,K,p,a,b,g,u,v,den]
   let N := succ i
-  let D := cutoff (rate (sh b) zero) r
-  let Δ := le D N :: (Γ.map Fm.shift).map Fm.shift
-  let x := data (sh q) (sh p) (sh K) (sh p) (sh a) (sh b) (sh u) (sh v) (sh den)
-  have hD : Δ ⊢[PRAAx] le D N := Prf.hyp0
-  have caps := factors_at_shell (sh q) (sh p) (sh K) (sh p) (sh a) (sh b) (sh u) (sh v) (sh den) N
-    zero zero r (Order.shift_one_le (Order.shift_one_le hb)).wk (Order.shift_lt (Order.shift_lt ha)).wk
-    (Order.shift_one_le (Order.shift_one_le hden)).wk (le_refl zero) hD
+  have caps := factors_at_shell_at_gap q' p' K' p' a' b' g' u' v' den' N zero zero r
+    hb hg hGap hden (le_refl zero) hD
   have drop (z w : PTm (n+2)) (canonical : Δ ⊢[PRAAx] GaussianRationalHorner.canonical w) :
       Δ ⊢[PRAAx] qmul (GaussianRationalReciprocal.power z zero) w ≐ w :=
     (qmul_congr (power_zero z) (.eqRefl w)).eqTrans ((qmul_commutative qone w).eqTrans (qmul_one_right w canonical))
-  have result : Δ ⊢[PRAAx] bounded (inst2 (if euler then eulerBody else dirichletBody) N x)
-      (mass (sh b) zero) (N*unit r) := by
-    cases euler
-    · have read := dirichlet_body_at (Γ := Δ) (sh q) (sh p) (sh K) (sh p) (sh a) (sh b) (sh u) (sh v) (sh den) N
-      exact bound_congr ((drop _ _ (qmul_canonical _ _)).eqTrans read.eqSymm) (.eqRefl _) (.eqRefl _) caps.andE₁
-    · have read := euler_body_at (Γ := Δ) (sh q) (sh p) (sh K) (sh p) (sh a) (sh b) (sh u) (sh v) (sh den) N
-      exact bound_congr ((drop _ _ (qmul_canonical _ _)).eqTrans read.eqSymm) (.eqRefl _) (.eqRefl _) caps.andE₂
-  simpa only [x,N,D,i,r,Δ,sh,Syn.shift,inst2_shiftBody,subst_data,subst_cutoff,subst_rate,subst_mass,
-    subst_unit,Syn.subst_var,PTm.subst_zero,PTm.subst_succ,PTm.subst_mul] using result
+  rw [inst2_shiftBody]
+  cases euler
+  · have read := dirichlet_body_at (Γ := Δ) q' p' K' p' a' b' u' v' den' N
+    exact bound_congr ((drop _ _ (qmul_canonical _ _)).eqTrans read.eqSymm) (.eqRefl _) (.eqRefl _) caps.andE₁
+  · have read := euler_body_at (Γ := Δ) q' p' K' p' a' b' u' v' den' N
+    exact bound_congr ((drop _ _ (qmul_canonical _ _)).eqTrans read.eqSymm) (.eqRefl _) (.eqRefl _) caps.andE₂
 
 /-- At order zero, the original weighted Euler prefix has the exact
 unweighted Euler product rows. -/
@@ -96,19 +88,25 @@ theorem euler_prefix_zero (q K p a b u v den X : PTm n) :
 prefix, independent of the terminal cutoff and the two clocks. -/
 def rawCap (b : PTm n) : PTm n := two*capLinear (mass b zero) (rate b zero)
 
-theorem raw_head_bound (q K p a b u v den X : PTm n)
+theorem raw_head_bound_at_gap (q K p a b g u v den X : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hb : Γ ⊢[PRAAx] le one b)
-    (ha : Γ ⊢[PRAAx] lt b a) (hden : Γ ⊢[PRAAx] le one den) :
-    Γ ⊢[PRAAx] bounded (rawHead X q K p a b u v den) (rawCap b) one := by
+    (hg : Γ ⊢[PRAAx] le one g) (hGap : Γ ⊢[PRAAx] le (succ g*b) (a*g)) (hden : Γ ⊢[PRAAx] le one den) :
+    Γ ⊢[PRAAx] bounded (rawHead X q K p a b u v den) (rawCap g) one := by
   let f := shiftBody dirichletBody
   let x := data q p K p a b u v den
-  have ratePos : Γ ⊢[PRAAx] le one (rate b zero) := positive_product _ _ (Common.one_le_succ _) hb
-  have dist := any_pair_linear f x (rate b zero) (mass b zero) X zero ratePos
-    (dyadic_rows false q K p a b u v den hb ha hden)
-  have z : Γ ⊢[PRAAx] distanceBounded (sum f X x) qzero (rawCap b) one :=
+  have ratePos : Γ ⊢[PRAAx] le one (rate g zero) := positive_product _ _ (Common.one_le_succ _) hg
+  have dist := any_pair_linear f x (rate g zero) (mass g zero) X zero ratePos
+    (dyadic_rows false q K p a b g u v den hb hg hGap hden)
+  have z : Γ ⊢[PRAAx] distanceBounded (sum f X x) qzero (rawCap g) one :=
     distance_congr (.eqRefl _) (GaussianRationalFiniteSum.sum_zero f x) (.eqRefl _) (.eqRefl _) dist
   exact bound_congr ((qsub_zero_right _ (sum_canonical f X x)).eqTrans (dirichlet_prefix_eq q p K p a b u v den X hq))
     (.eqRefl _) (.eqRefl _) z
+
+theorem raw_head_bound (q K p a b u v den X : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hb : Γ ⊢[PRAAx] le one b)
+    (ha : Γ ⊢[PRAAx] lt b a) (hden : Γ ⊢[PRAAx] le one den) :
+    Γ ⊢[PRAAx] bounded (rawHead X q K p a b u v den) (rawCap b) one :=
+  raw_head_bound_at_gap q K p a b b u v den X hq hb hb (mul_le_mul_right b ha) hden
 
 private def phaseCost (X : PTm n) : PTm n := X*(succ X*(binaryLength X*num 316)+num 12*succ X)
 
@@ -136,6 +134,31 @@ private theorem pay_phase {z w : PTm n} (r p X : PTm n) (hp : Γ ⊢[PRAAx] le (
   exact distance_radius_mono _ _ _ _ _ _ (positive_product _ _ (unit_positive p) (unit_positive p)) (unit_positive r)
     (le_congr width.eqSymm (one_mul _).eqSymm mul) h
 
+/-- The hyperbola threshold uses the certified margin `1/g`. At
+`a ≥ 2b` we may set `g = 1`, independently of the literal denominator. -/
+theorem prefix_product_against_logHead_at_gap (r q K p a b g u v den X : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hb : Γ ⊢[PRAAx] le one b) (hg : Γ ⊢[PRAAx] le one g)
+    (hGap : Γ ⊢[PRAAx] le (succ g*b) (a*g))
+    (hden : Γ ⊢[PRAAx] le one den)
+    (hX : Γ ⊢[PRAAx] le (thresholdAt (rate g zero) (mass g zero) (mass g zero) (unit r)) X)
+    (hp : Γ ⊢[PRAAx] le (phaseClock r X) p)
+    (hK : Γ ⊢[PRAAx] cutoffClocks X K p a b u v den) :
+    Γ ⊢[PRAAx] distanceBounded (qmul (eulerPrefix q p K p a b u v den X zero) (rawHead X q K p a b u v den))
+      (logHead X q K p a b u v den) (num 3) (unit r) := by
+  let x := data q p K p a b u v den
+  have hR := unit_positive (Γ := Γ) r
+  have ratePos : Γ ⊢[PRAAx] le one (rate g zero) := positive_product _ _ (Common.one_le_succ _) hg
+  have rect := rectangular_at_hyperbola_at eulerBody dirichletBody X x (rate g zero) (mass g zero) (mass g zero)
+    (unit r) ratePos (dyadic_rows true q K p a b g u v den hb hg hGap hden) (dyadic_rows false q K p a b g u v den hb hg hGap hden) hR hX
+  have ha : Γ ⊢[PRAAx] le b a := Common.mul_cancel_le hg (by ipra_le! with [hGap])
+  have hyp := pay_phase r p X hp (hyperbolic_near_logarithmic_prefix q p K p a b u v den X (binaryLength X)
+    hq hb ha hden hK (binary_length_correct X).andE₁)
+  have read : Γ ⊢[PRAAx] rectangularProduct eulerBody dirichletBody X x ≐
+      qmul (eulerPrefix q p K p a b u v den X zero) (rawHead X q K p a b u v den) :=
+    qmul_congr (euler_prefix_zero q K p a b u v den X).eqSymm (dirichlet_prefix_eq q p K p a b u v den X hq)
+  exact distance_congr read (logarithmic_prefix_eq q K p a b u v den X hq) (by ipra_ring) (.eqRefl _)
+    (distance_triangle_same _ _ _ _ _ _ hR rect hyp)
+
 /-- The original raw principal value multiplied by the literal Euler
 prefix approximates the original positive logarithmic prefix. -/
 theorem prefix_product_against_logHead (r q K p a b u v den X : PTm n)
@@ -145,19 +168,13 @@ theorem prefix_product_against_logHead (r q K p a b u v den X : PTm n)
     (hp : Γ ⊢[PRAAx] le (phaseClock r X) p)
     (hK : Γ ⊢[PRAAx] cutoffClocks X K p a b u v den) :
     Γ ⊢[PRAAx] distanceBounded (qmul (eulerPrefix q p K p a b u v den X zero) (rawHead X q K p a b u v den))
-      (logHead X q K p a b u v den) (num 3) (unit r) := by
-  let x := data q p K p a b u v den
-  have hR := unit_positive (Γ := Γ) r
-  have ratePos : Γ ⊢[PRAAx] le one (rate b zero) := positive_product _ _ (Common.one_le_succ _) hb
-  have rect := rectangular_at_hyperbola_at eulerBody dirichletBody X x (rate b zero) (mass b zero) (mass b zero)
-    (unit r) ratePos (dyadic_rows true q K p a b u v den hb ha hden) (dyadic_rows false q K p a b u v den hb ha hden) hR hX
-  have hyp := pay_phase r p X hp (hyperbolic_near_logarithmic_prefix q p K p a b u v den X (binaryLength X)
-    hq hb (le_of_lt ha) hden hK (binary_length_correct X).andE₁)
-  have read : Γ ⊢[PRAAx] rectangularProduct eulerBody dirichletBody X x ≐
-      qmul (eulerPrefix q p K p a b u v den X zero) (rawHead X q K p a b u v den) :=
-    qmul_congr (euler_prefix_zero q K p a b u v den X).eqSymm (dirichlet_prefix_eq q p K p a b u v den X hq)
-  exact distance_congr read (logarithmic_prefix_eq q K p a b u v den X hq) (by ipra_ring) (.eqRefl _)
-    (distance_triangle_same _ _ _ _ _ _ hR rect hyp)
+      (logHead X q K p a b u v den) (num 3) (unit r) :=
+  prefix_product_against_logHead_at_gap r q K p a b b u v den X hq hb hb
+    (mul_le_mul_right b ha) hden hX hp hK
+
+#print axioms raw_head_bound_at_gap
+#print axioms prefix_product_against_logHead_at_gap
+#print axioms prefix_product_against_logHead
 
 /-- Choose the common actual cutoff and clocks independently of the
 original clocks and cutoff used in the name, and take a later sample of the
