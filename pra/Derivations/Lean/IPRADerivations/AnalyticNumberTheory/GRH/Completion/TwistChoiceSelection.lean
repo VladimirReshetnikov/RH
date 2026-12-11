@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistChoiceCount
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.PrimeTest
 import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.InductTactics
 import IPRADerivations.Core.SumOrder
 import IPRADerivations.Foundations.BooleanBits
 
@@ -107,6 +108,15 @@ private theorem candidate_read (d q a data : PTm n) :
       Matrix.cons_val_one] using congrInst2 (gcd (var 0) (var 1)) hq (.eqRefl d)
   exact congrMul (.eqRefl _) (congrMul (Common.congrEqb (congrAp2 remF (.eqRefl d) hq) ha)
     (congrMul (.eqRefl _) (Common.congrEqb readGcd (.eqRefl one))))
+
+/-- The prime count depends only on the modulus and residue, so a supply
+bound can be reused with any detector datum. -/
+theorem candidate_count_data (D q a x y : PTm n) :
+    Γ ⊢[PRAAx] candidateCount D (parameters q a x) ≐ candidateCount D (parameters q a y) := by
+  ipra_sum_congr [_index] using [subst_pairT]
+  rw [candidate_body_at, candidate_body_at]
+  exact (candidate_read (var 0) (Syn.shift q) (Syn.shift a) (Syn.shift x)).eqTrans
+    (candidate_read (var 0) (Syn.shift q) (Syn.shift a) (Syn.shift y)).eqSymm
 
 /-- The selected bit supplies the primality, residue, parity and coprimality
 guards of the quadratic twist. -/
@@ -274,6 +284,7 @@ theorem first_passing_of_count_gap (detector failureTest : PTm 2) (D x : PTm n)
   exact chosen_of_hit failureTest D x
     (ex_intro (unmarkedBody failureTest) nonzero (Order.lt_succ_of_le hw.andE₁))
 
+#print axioms candidate_count_data
 #print axioms candidate_guards
 #print axioms candidate_bit_of_guards
 #print axioms choose_of_count_gap
