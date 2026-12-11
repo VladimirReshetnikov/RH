@@ -1,5 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderPositiveLaplaceBarrierName
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalPowerEnvelope
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
+import IPRADerivations.Core.LogicTactics
 
 /-! The actual barrier observations satisfy the defining rational
 power equation with an explicit dyadic roundoff. -/
@@ -15,8 +17,6 @@ open LeanProofs.IPRA.Algebra.PowerDifference (gd)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_power)
 open GaussianEulerIncompleteFactorialDenominator (radius_rescale)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
-open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalPowerEnvelope (adjacent_power geometric_bound)
 open GaussianRationalReciprocal (power)
@@ -28,19 +28,14 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 private theorem selected_positive (a b j k D : PTm n) (ha : Γ ⊢[PRAAx] le b a)
     (hb : Γ ⊢[PRAAx] le one b) (hD : Γ ⊢[PRAAx] le one D) :
     Γ ⊢[PRAAx] le one (barrier a b j (succ k) D) := by
-  let r := barrier a b j (succ k) D
   let target := pw b j*pw (two*D) (succ k)
-  have htarget : Γ ⊢[PRAAx] le one target := positive_product _ _ (pw_one_le hb j)
-    (pw_one_le (positive_product _ _ Common.one_le_two hD) (succ k))
+  have htarget : Γ ⊢[PRAAx] le one target := by ipra_metric_pos
   have accept := (barrier_bounds a b j (succ k) D ha).andE₂.andE₁
-  refine .orE (zero_or_succ r) ?_ ?_
-  · have zeroPower : Γ ⊢[PRAAx] pw zero (succ k) ≐ zero :=
-      (pw_succ zero k).eqTrans (mul_zero _)
-    have atZero : ((r ≐ zero) :: Γ) ⊢[PRAAx] pw a j*pw r (succ k) ≐ zero :=
-      (congrMul (.eqRefl _) ((congrAp2 powF (.eqRefl _) Prf.hyp0).eqTrans zeroPower.wk)).eqTrans (mul_zero _)
-    exact le_lt_absurd _ (le_trans htarget.wk (le_congr (.eqRefl _) atZero accept.wk)) (le_refl one)
-  · exact le_congr (.eqRefl _) (Prf.hyp0 : ((r ≐ succ (pred r)) :: Γ) ⊢[PRAAx] r ≐ succ (pred r)).eqSymm
-      (Common.one_le_succ (pred r))
+  ipra_rcases zero_or_succ (barrier a b j (succ k) D) as hr0 | hrs with [htarget, accept]
+  · ipra_rw [hr0, pw_succ zero k, mul_zero, mul_zero] at accept
+    exact le_lt_absurd _ (le_trans htarget accept) (le_refl one)
+  · ipra_rw [hrs]
+    ipra_metric_pos
 
 /-- At the prescribed denominator the upper barrier overshoots its
 exact power target by at most one adjacent power increment. -/
@@ -68,15 +63,14 @@ theorem integer_power_residual (a b j k D : PTm n)
   have prevLe : Γ ⊢[PRAAx] le old (two*D) := le_trans (le_of_lt prev) order.andE₁
   have g := geometric_bound (old+one) old (two*D) w
     (le_congr (hr.eqTrans (succ_eq_add_one old)) (.eqRefl _) order.andE₁) prevLe
-  have inc : Γ ⊢[PRAAx] P ≐ H*pw old w+H*gd (old+one) old w :=
-    (congrMul (.eqRefl _) ((congrAp2 powF (.eqRefl _) (hr.eqTrans (succ_eq_add_one old))).eqTrans
-      (adjacent_power old w))).eqTrans (mul_add _ _ _)
-  have upper : Γ ⊢[PRAAx] le P (T+E) :=
-    le_congr inc.eqSymm (.eqRefl _) (add_le_add₂ (le_of_lt strict)
-      (mul_le_mul_left H (le_congr (.eqRefl _) (congrMul (.eqRefl _) (congrAp2 powF (pred_succ k) (.eqRefl _))) g)))
-  have e := eq_add_of_le order.andE₂.andE₁
-  have upperRead := (eq_add_of_le upper).eqTrans ((congrAdd e (.eqRefl _)).eqTrans (add_assoc _ _ _))
-  exact .andI order.andE₂.andE₁ (le_of_eq_add (add_left_cancel upperRead))
+  have inc : Γ ⊢[PRAAx] P ≐ H*pw old w+H*gd (old+one) old w := by
+    dsimp only [P, H]
+    ipra_rw [hr, succ_eq_add_one old, adjacent_power old w]
+    ipra_ring
+  have upper : Γ ⊢[PRAAx] le P (T+E) := by
+    ipra_rw [pred_succ k] at g
+    exact le_congr inc.eqSymm (.eqRefl _) (add_le_add₂ (le_of_lt strict) (mul_le_mul_left H g))
+  exact .andI order.andE₂.andE₁ (Order.monus_le_of_le_add upper)
 
 def target (a b j w : PTm n) : PTm n := radiusPoint (pw b j*pw two w) (pw a j)
 def powerCost (k : PTm n) : PTm n := succ k*pw two k
@@ -98,13 +92,13 @@ theorem sample_power_against_target (a b j k p : PTm n) (ha : Γ ⊢[PRAAx] le b
   have hD := unit_positive (Γ := Γ) p
   have hDw := pw_one_le hD w
   have hA := pw_one_le (le_trans hb ha) j
-  have hH := positive_product _ _ hA hDw
+  have hH : Γ ⊢[PRAAx] le one H := by ipra_metric_pos
   have raw := integer_power_residual a b j k D ha hb hD
-  have pay : Γ ⊢[PRAAx] D*(A*(w*pw (two*D) k)) ≐ powerCost k*H :=
-    (congrMul (.eqRefl _) (congrMul (.eqRefl _) (congrMul (.eqRefl _) (pw_mul_bases two D k)))).eqTrans
-      ((by ipra_ring : Γ ⊢[PRAAx] D*(A*(w*(pw two k*pw D k))) ≐
-        (w*pw two k)*(A*(pw D k*D))).eqTrans
-        (congrMul (.eqRefl _) (congrMul (.eqRefl _) (pw_succ D k).eqSymm)))
+  have pay : Γ ⊢[PRAAx] D*(A*(w*pw (two*D) k)) ≐ powerCost k*H := by
+    unfold powerCost
+    dsimp only [H, w]
+    ipra_rw [pw_mul_bases two D k, pw_succ D k]
+    ipra_ring
   have near := same_denominator_distance P T H (powerCost k) D hH hD raw.andE₁
     (le_congr (.eqRefl _) pay (mul_le_mul_left D raw.andE₂))
   have x : Γ ⊢[PRAAx] radiusPoint P H ≐ power (sample p a b j w) w :=
@@ -113,16 +107,15 @@ theorem sample_power_against_target (a b j k p : PTm n) (ha : Γ ⊢[PRAAx] le b
   have y : Γ ⊢[PRAAx] radiusPoint T H ≐ target a b j w :=
     (radius_congr ((congrMul (.eqRefl _) (pw_mul_bases two D w)).eqTrans (mul_assoc _ _ _).eqSymm)
       (.eqRefl _)).eqTrans (radius_rescale (B*pw two w) A (pw D w) hA hDw)
-  exact distance_congr x y (.eqRefl _) (.eqRefl _) near
+  ipra_dist_congr near with [x, y]
 
 def powerClock (k p : PTm n) : PTm n := GaussianFastValueCut.exponent (powerCost k) p
 
 theorem scheduled_sample_power_against_target (a b j k p : PTm n) (ha : Γ ⊢[PRAAx] le b a)
     (hb : Γ ⊢[PRAAx] le one b) :
     Γ ⊢[PRAAx] distanceBounded (power (sample (powerClock k p) a b j (succ k)) (succ k))
-      (target a b j (succ k)) one (unit p) :=
-  distance_radius_mono _ _ _ _ _ _ (unit_positive _) (unit_positive p)
-    (le_congr (.eqRefl _) (one_mul _).eqSymm (GaussianFastValueCut.query_budget (powerCost k) p))
-    (sample_power_against_target a b j k (powerClock k p) ha hb)
+      (target a b j (succ k)) one (unit p) := by
+  ipra_radius_mono (sample_power_against_target a b j k (powerClock k p) ha hb)
+  exact le_congr (.eqRefl _) (one_mul _).eqSymm (GaussianFastValueCut.query_budget (powerCost k) p)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderPositiveLaplaceBarrierPower

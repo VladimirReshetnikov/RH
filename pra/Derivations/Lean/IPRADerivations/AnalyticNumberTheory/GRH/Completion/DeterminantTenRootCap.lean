@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalCompletionNormHeight
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ScalarElevenProducer
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
 /-!
 # One finite root-product query for the determinant and height consumers
@@ -31,10 +32,8 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_sq)
 open GaussianCharacteristicDeterminantProduct (rootProduct tolerance determinant_product)
-open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (bounded bounded_to_cleared)
-open GaussianRationalDistanceOrder (distance_radius_mono norm_from_distance_same)
-open GaussianRationalReciprocal (bound_congr bounded_power)
+open GaussianRationalReciprocal (bounded_power)
 open GaussianScalarDeterminant (scalarDet)
 open GaussianRationalSlackRemoval (slack precision slack_removal_at)
 open RationalMonicScalarNorm (norm norm_embedding embeddedMatrix multiplicationMatrix norm_nonzero_of_full_rank)
@@ -78,15 +77,12 @@ theorem determinant_with_slack (A m U V K t : PTm n)
   have dt : Γ ⊢[PRAAx] le D T :=
     GaussianFactorBudget.power_monotone_length _ _ _ (le_succ_self one)
       (GaussianRootSchedule.precision_ge_index _ _ _ hm)
-  have dp : Γ ⊢[PRAAx] le one D := GaussianFactorBudget.power_positive _ _ (le_succ_self one)
-  have tp : Γ ⊢[PRAAx] le one T := GaussianRootSchedule.tolerance_positive _ _ _
-  have common := positive_product V D hv dp
-  have closeness := distance_radius_mono X P one T V (V*D) tp common
-    (le_congr (one_mul _).eqSymm (.eqRefl _) (mul_le_mul_left V dt))
-    (determinant_product A m t hm)
-  have joined : Γ ⊢[PRAAx] bounded X (V+(U*D+K*V)) (V*D) :=
-    norm_from_distance_same common closeness hb
-  exact bound_congr (.eqRefl _) (by ipra_ring) (.eqRefl _) joined
+  have _dp : Γ ⊢[PRAAx] le one D := GaussianFactorBudget.power_positive _ _ (le_succ_self one)
+  have _tp : Γ ⊢[PRAAx] le one T := GaussianRootSchedule.tolerance_positive _ _ _
+  have closeness : Γ ⊢[PRAAx] GaussianRationalMetric.distanceBounded X P V (V*D) := by
+    ipra_radius_mono (determinant_product A m t hm) with [mul_le_mul_left V dt]
+  unfold slack at hb ⊢
+  ipra_metric_chain [closeness, hb]
 
 /-- The universal root-product schema is not needed by this consumer. -/
 theorem determinant_bound_of_single_cap (A m U V K : PTm n)
@@ -118,10 +114,9 @@ theorem cleared_bound (q U V : PTm n) (hv : Γ ⊢[PRAAx] le one V)
     ring
   have hs := bounded_to_cleared _ _ _ _ _ (RationalArgmin.denominator_positive q)
     hv (embed_represents q) h
-  have lhs : Γ ⊢[PRAAx] (V*V)*normSq (native (numeratorOf q)) ≐
-      (V*zabs (numeratorOf q))*(V*zabs (numeratorOf q)) :=
-    (congrMul (.eqRefl _) e).eqTrans (by ipra_ring)
-  exact Common.le_of_sq_le (le_congr lhs (by ipra_ring) hs)
+  apply Common.le_of_sq_le
+  ipra_rw [e] at hs
+  ipra_le! with [hs]
 
 /-- The one-query determinant bound supplies the exact norm-power cap. -/
 theorem norm_power_bound_of_single_cap (F G m S U V K : PTm n)
@@ -130,10 +125,11 @@ theorem norm_power_bound_of_single_cap (F G m S U V K : PTm n)
     Γ ⊢[PRAAx] le (pw V S*zabs (numeratorOf (power (norm F G m) S)))
       (pw U S*denominatorOf (power (norm F G m) S)) := by
   have rootBound := determinant_bound_of_single_cap _ _ _ _ _ hm hv h
-  have normBound := bound_congr (norm_embedding F G m).eqSymm (.eqRefl _) (.eqRefl _) rootBound
-  have powerBound := bounded_power _ _ _ S hv normBound
-  exact cleared_bound _ _ _ (GaussianFactorBudget.power_positive _ _ hv)
-    (bound_congr (power_embedding (norm F G m) S).eqSymm (.eqRefl _) (.eqRefl _) powerBound)
+  have normBound : Γ ⊢[PRAAx] bounded (embed (norm F G m)) U V := by
+    ipra_bound_congr rootBound with [(norm_embedding F G m).eqSymm]
+  have powerBound : Γ ⊢[PRAAx] bounded (embed (power (norm F G m) S)) (pw U S) (pw V S) := by
+    ipra_bound_congr (bounded_power _ _ _ S hv normBound) with [(power_embedding (norm F G m) S).eqSymm]
+  exact cleared_bound _ _ _ (by ipra_metric_pos) powerBound
 
 /-- The finite product formula now needs only the one-query root cap. -/
 theorem norm_height_of_single_cap (F G T W C S m U V K : PTm n)
@@ -179,8 +175,8 @@ theorem height_budget_of_single_root_cap
   have mass := RationalDeterminantPrimeProduct.determinant_numerator_positive (multiplicationMatrix F G m) m
     (norm_nonzero_of_full_rank F G m rank)
   have product := norm_height_of_single_cap F G T W C S m U V K hm hv mass coverage places roots
-  have positive : Γ ⊢[PRAAx] le one (normHeightDenominator T C S m V) :=
-    Common.one_le_mul _ _ (pw_one_le hv S) (denominator_product_positive (powerCaps T C m) C)
+  have positive : Γ ⊢[PRAAx] le one (normHeightDenominator T C S m V) := by
+    ipra_metric_pos with [denominator_product_positive (powerCaps T C m) C]
   have sign := paid_log_nonnegative (normHeightNumerator T C S m U) (normHeightDenominator T C S m V)
     p D (m*S) E err _ positive product hD (Common.one_le_mul m S hm hs) pay read
   unfold heightBudget
@@ -209,18 +205,12 @@ theorem cap_of_determinant_bound (A m U V t : PTm n)
   have dt : Γ ⊢[PRAAx] le D T :=
     GaussianFactorBudget.power_monotone_length _ _ _ (le_succ_self one)
       (GaussianRootSchedule.precision_ge_index _ _ _ hm)
-  have dp : Γ ⊢[PRAAx] le one D := GaussianFactorBudget.power_positive _ _ (le_succ_self one)
-  have tp : Γ ⊢[PRAAx] le one T := GaussianRootSchedule.tolerance_positive _ _ _
-  have common := positive_product V D hv dp
-  have closeness := distance_radius_mono X P one T V (V*D) tp common
-    (le_congr (one_mul _).eqSymm (.eqRefl _) (mul_le_mul_left V dt))
-    (determinant_product A m t hm)
-  have reversed := GaussianRationalDistanceOrder.distance_symmetric X P V (V*D) common closeness
-  have scaled : Γ ⊢[PRAAx] bounded X (U*D) (V*D) :=
-    GaussianCoefficientNameBounds.bounded_radius_mono X U V (U*D) (V*D) hv common
-      (le_congr (.eqRefl _) (by ipra_ring) (le_refl (U*(V*D)))) h
-  have joined : Γ ⊢[PRAAx] bounded P (V+U*D) (V*D) := norm_from_distance_same common reversed scaled
-  exact bound_congr (.eqRefl _) (by ipra_ring) (.eqRefl _) joined
+  have _dp : Γ ⊢[PRAAx] le one D := GaussianFactorBudget.power_positive _ _ (le_succ_self one)
+  have _tp : Γ ⊢[PRAAx] le one T := GaussianRootSchedule.tolerance_positive _ _ _
+  have closeness : Γ ⊢[PRAAx] GaussianRationalMetric.distanceBounded P X V (V*D) := by
+    ipra_radius_mono (determinant_product A m t hm) with [mul_le_mul_left V dt]
+  unfold slack
+  ipra_metric_chain [closeness, h]
 
 /-- The norm-power cap from the exact bound on the determinant of the multiplication matrix. -/
 theorem norm_power_bound_of_determinant_bound (F G m S U V : PTm n)
@@ -228,10 +218,11 @@ theorem norm_power_bound_of_determinant_bound (F G m S U V : PTm n)
     (h : Γ ⊢[PRAAx] bounded (scalarDet (embeddedMatrix F G m) m) U V) :
     Γ ⊢[PRAAx] le (pw V S*zabs (numeratorOf (power (norm F G m) S)))
       (pw U S*denominatorOf (power (norm F G m) S)) := by
-  have normBound := bound_congr (norm_embedding F G m).eqSymm (.eqRefl _) (.eqRefl _) h
-  have powerBound := bounded_power _ _ _ S hv normBound
-  exact cleared_bound _ _ _ (GaussianFactorBudget.power_positive _ _ hv)
-    (bound_congr (power_embedding (norm F G m) S).eqSymm (.eqRefl _) (.eqRefl _) powerBound)
+  have normBound : Γ ⊢[PRAAx] bounded (embed (norm F G m)) U V := by
+    ipra_bound_congr h with [(norm_embedding F G m).eqSymm]
+  have powerBound : Γ ⊢[PRAAx] bounded (embed (power (norm F G m) S)) (pw U S) (pw V S) := by
+    ipra_bound_congr (bounded_power _ _ _ S hv normBound) with [(power_embedding (norm F G m) S).eqSymm]
+  exact cleared_bound _ _ _ (by ipra_metric_pos) powerBound
 
 /-- The height row with the archimedean premise stated as one exact inequality on the determinant of
 the multiplication matrix: no root product and no precision occur in the hypotheses. -/

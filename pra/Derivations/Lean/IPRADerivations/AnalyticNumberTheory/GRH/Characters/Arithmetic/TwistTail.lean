@@ -1,6 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.EvaluatorTail
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.MeanZeroBridge
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.TwistVector
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.RewriteTactics
 
 /-!
 # GRH in iPRA, step 71: the tail of the weighted twisted series
@@ -58,16 +60,7 @@ theorem twist_mean {d Q : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime d) (hodd : Γ 
     (hQ : Γ ⊢[PRAAx] le (succ zero) Q) (hc : Γ ⊢[PRAAx] gcd Q d ≐ one) :
     Γ ⊢[PRAAx] ap2 (sumF quadTwistP) (d * Q) (quadTwistPar d Q) ≐
       ap2 (sumF quadTwistM) (d * Q) (quadTwistPar d Q) := by
-  have sP : Γ ⊢[PRAAx] ap2 (sumF quadTwistP) (d * Q) (quadTwistPar d Q) ≐
-      ap2 (sumF quadP) d d * ap2 (sumF prinP) Q Q :=
-    twist_sumP hp hQ hc
-  have sM : Γ ⊢[PRAAx] ap2 (sumF quadTwistM) (d * Q) (quadTwistPar d Q) ≐
-      ap2 (sumF quadM) d d * ap2 (sumF prinP) Q Q :=
-    twist_sumM hp hQ hc
-  have e : Γ ⊢[PRAAx] ap2 (sumF quadP) d d * ap2 (sumF prinP) Q Q ≐
-      ap2 (sumF quadM) d d * ap2 (sumF prinP) Q Q :=
-    congrMul (quad_orth hp hodd) (.eqRefl _)
-  exact sP.eqTrans (e.eqTrans sM.eqSymm)
+  ipra_rw [twist_sumP hp hQ hc, twist_sumM hp hQ hc, quad_orth hp hodd]
 
 /-! ## The twisted character is read modulo `d` and modulo `Q` -/
 
@@ -77,10 +70,7 @@ theorem ttl_twistP_rem {d Q : PTm k} (hd : Γ ⊢[PRAAx] le (succ zero) d) (hQ :
     Γ ⊢[PRAAx] inst2 quadTwistP (rem c (d * Q)) (quadTwistPar d Q) ≐ inst2 quadTwistP c (quadTwistPar d Q) := by
   have rd : Γ ⊢[PRAAx] rem (rem c (d * Q)) d ≐ rem c d := rcc_rem_rem (q := d * Q) hd hQ (.eqRefl _) c
   have rQ : Γ ⊢[PRAAx] rem (rem c (d * Q)) Q ≐ rem c Q := rcc_rem_rem (q := d * Q) hQ hd (mul_comm d Q) c
-  have e : Γ ⊢[PRAAx] inst2 quadP (rem (rem c (d * Q)) d) d * inst2 prinP (rem (rem c (d * Q)) Q) Q ≐
-      inst2 quadP (rem c d) d * inst2 prinP (rem c Q) Q :=
-    congrMul (congrInst2 quadP rd (.eqRefl d)) (congrInst2 prinP rQ (.eqRefl Q))
-  exact (tw_twistP_at (rem c (d * Q)) d Q).eqTrans (e.eqTrans (tw_twistP_at c d Q).eqSymm)
+  ipra_rw [tw_twistP_at (rem c (d * Q)) d Q, tw_twistP_at c d Q, rd, rQ]
 
 /-- `twistM(c mod dQ) = twistM(c)` for `d, Q ≥ 1`. -/
 theorem ttl_twistM_rem {d Q : PTm k} (hd : Γ ⊢[PRAAx] le (succ zero) d) (hQ : Γ ⊢[PRAAx] le (succ zero) Q)
@@ -88,10 +78,7 @@ theorem ttl_twistM_rem {d Q : PTm k} (hd : Γ ⊢[PRAAx] le (succ zero) d) (hQ :
     Γ ⊢[PRAAx] inst2 quadTwistM (rem c (d * Q)) (quadTwistPar d Q) ≐ inst2 quadTwistM c (quadTwistPar d Q) := by
   have rd : Γ ⊢[PRAAx] rem (rem c (d * Q)) d ≐ rem c d := rcc_rem_rem (q := d * Q) hd hQ (.eqRefl _) c
   have rQ : Γ ⊢[PRAAx] rem (rem c (d * Q)) Q ≐ rem c Q := rcc_rem_rem (q := d * Q) hQ hd (mul_comm d Q) c
-  have e : Γ ⊢[PRAAx] inst2 quadM (rem (rem c (d * Q)) d) d * inst2 prinP (rem (rem c (d * Q)) Q) Q ≐
-      inst2 quadM (rem c d) d * inst2 prinP (rem c Q) Q :=
-    congrMul (congrInst2 quadM rd (.eqRefl d)) (congrInst2 prinP rQ (.eqRefl Q))
-  exact (tw_twistM_at (rem c (d * Q)) d Q).eqTrans (e.eqTrans (tw_twistM_at c d Q).eqSymm)
+  ipra_rw [tw_twistM_at (rem c (d * Q)) d Q, tw_twistM_at c d Q, rd, rQ]
 
 /-! ## Target 2: the twisted window tail -/
 
@@ -132,10 +119,10 @@ theorem twist_tail {d Q : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime d) (hodd : Γ 
       (two * (d * Q) * rootWeight K a b s) := by
   have hq : Γ ⊢[PRAAx] d * Q ≐ succ (pred (d * Q)) :=
     Common.pos_mul (prime_eq_succ_pred hp) (Common.pos_of_one_le hQ)
-  have h := window_tail quadTwistP quadTwistM rwG (q := d * Q) (t := quadTwistPar d Q)
+  ipra_rw [← rwG_at K a b s]
+  exact window_tail quadTwistP quadTwistM rwG (q := d * Q) (t := quadTwistPar d Q)
     (z := pairT K (pairT a b)) hq (twist_bound hp hQ) (twist_mean hp hodd hQ hc)
     (rwG_anti (pairT K (pairT a b))) s L
-  exact le_congr (.eqRefl _) (congrMul (.eqRefl _) (rwG_at K a b s)) h
 
 /-! ## Target 3: the weighted twisted series -/
 
@@ -156,16 +143,10 @@ theorem ttl_ser_tail_pt (W κ χ : PTm 2) (i N Q y d : PTm k)
       (congrAdd (LeanProofs.IPRA.fst_pair N (pairT Q (pairT y (pairT d d)))) (.eqRefl i))
       (LeanProofs.IPRA.snd_pair N (pairT Q (pairT y (pairT d d))))
   have es : Γ ⊢[PRAAx] succ N + i ≐ succ (N + i) := by ipra_ring
-  have r1 : Γ ⊢[PRAAx]
-      inst2 (tailB χ W) i (pairT (pairT (succ N) (pairT (d * Q) (quadTwistPar d Q))) (pairT (succ N) y)) ≐
-        inst2 χ (rem (succ N + i) (d * Q)) (quadTwistPar d Q) * inst2 W (succ N + i) y :=
-    tailB_at χ W i (succ N) (d * Q) (quadTwistPar d Q) y
-  have r2 : Γ ⊢[PRAAx] inst2 χ (rem (succ N + i) (d * Q)) (quadTwistPar d Q) * inst2 W (succ N + i) y ≐
-      inst2 χ (rem (succ (N + i)) (d * Q)) (quadTwistPar d Q) * inst2 W (succ (N + i)) y :=
-    congrMul (congrInst2 χ (congrAp2 remF es (.eqRefl (d * Q))) (.eqRefl _)) (congrInst2 W es (.eqRefl y))
-  have r3 : Γ ⊢[PRAAx] inst2 χ (rem (succ (N + i)) (d * Q)) (quadTwistPar d Q) * inst2 W (succ (N + i)) y ≐
-      inst2 W (succ (N + i)) y * inst2 χ (succ (N + i)) (quadTwistPar d Q) :=
-    (congrMul hr (.eqRefl _)).eqTrans (mul_comm _ _)
+  have r1 := tailB_at (Γ := Γ) χ W i (succ N) (d * Q) (quadTwistPar d Q) y
+  have r2 := congrMul (congrInst2 χ (congrAp2 remF es (.eqRefl (d * Q))) (.eqRefl (quadTwistPar d Q)))
+    (congrInst2 W es (.eqRefl y))
+  have r3 := (congrMul hr (.eqRefl (inst2 W (succ (N + i)) y))).eqTrans (mul_comm _ _)
   exact l1.eqTrans (hs.eqTrans (r1.eqTrans (r2.eqTrans r3)).eqSymm)
 
 /-- The series tail `Σ_{i<R} tabMassB (twWB W κ) (N + i)` is the window sum at `s = N + 1`. -/
@@ -180,15 +161,11 @@ theorem ttl_ser_tail_sum (W κ χ : PTm 2) {d Q : PTm k} (hd : Γ ⊢[PRAAx] le 
     (R N y : PTm k) :
     Γ ⊢[PRAAx] ap2 (sumF (offB (tabMassB (twWB W κ)))) R (pairT N (pairT Q (pairT y (pairT d d)))) ≐
       ap2 (sumF (tailB χ W)) R (pairT (pairT (succ N) (pairT (d * Q) (quadTwistPar d Q))) (pairT (succ N) y)) := by
-  have hd' : Γ.map Fm.shift ⊢[PRAAx] le (succ zero) (Syn.shift d) :=
-    Common.one_le_of_pos (Common.pos_shift (Common.pos_of_one_le hd))
-  have hQ' : Γ.map Fm.shift ⊢[PRAAx] le (succ zero) (Syn.shift Q) :=
-    Common.one_le_of_pos (Common.pos_shift (Common.pos_of_one_le hQ))
-  refine sum_congr_bounded _ _ _ _ R (.allI (.impI ?_))
-  simp only [mzb_sh_par, rcc_shift_mul, shift_pairT, shift_succ'']
+  refine sum_congr_bounded _ _ _ _ R ?_
+  ipra_enter [_hi] with [hd, hQ] using [mzb_sh_par, rcc_shift_mul, shift_pairT, shift_succ'', subst_le]
   exact ttl_ser_tail_pt W κ χ (var 0) (Syn.shift N) (Syn.shift Q) (Syn.shift y) (Syn.shift d)
-    (hs (Syn.shift N + var 0) (Syn.shift y) (Syn.shift d) (Syn.shift Q) hQ'.wk)
-    (hr (succ (Syn.shift N + var 0)) (Syn.shift d) (Syn.shift Q) hd'.wk hQ'.wk)
+    (hs (Syn.shift N + var 0) (Syn.shift y) (Syn.shift d) (Syn.shift Q) hQ)
+    (hr (succ (Syn.shift N + var 0)) (Syn.shift d) (Syn.shift Q) hd hQ)
 
 /-- The tail bound of the twisted series: `|Σ_{N≤n<N+R} twistP-terms − Σ_{N≤n<N+R} twistM-terms| ≤
 2 (d Q) · w_{N+1}`. -/
@@ -200,61 +177,24 @@ theorem ttl_twist_tail_le {d Q : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime d) (hod
         (ap2 (sumF (offB (tabMassB (twWB rwG quadM)))) R
           (pairT N (pairT Q (pairT (pairT K (pairT a b)) (pairT d d))))))
       (two * (d * Q) * rootWeight K a b (succ N)) := by
+  let y := pairT K (pairT a b)
+  let z := pairT (pairT (succ N) (pairT (d * Q) (quadTwistPar d Q))) (pairT (succ N) y)
   have hd : Γ ⊢[PRAAx] le (succ zero) d := rcc_prime_one_le hp
-  have cP : Γ ⊢[PRAAx] ap2 (sumF (offB (tabMassB (twWB rwG quadP)))) R
-        (pairT N (pairT Q (pairT (pairT K (pairT a b)) (pairT d d)))) ≐
-      ap2 (sumF (tailB quadTwistP rwG)) R
-        (pairT (pairT (succ N) (pairT (d * Q) (quadTwistPar d Q))) (pairT (succ N) (pairT K (pairT a b)))) :=
-    ttl_ser_tail_sum rwG quadP quadTwistP hd hQ (fun n y' d' Q' h => tw_series_twistP rwG n y' d' h)
-      (fun c d' Q' h1 h2 => ttl_twistP_rem h1 h2 c) R N (pairT K (pairT a b))
-  have cM : Γ ⊢[PRAAx] ap2 (sumF (offB (tabMassB (twWB rwG quadM)))) R
-        (pairT N (pairT Q (pairT (pairT K (pairT a b)) (pairT d d)))) ≐
-      ap2 (sumF (tailB quadTwistM rwG)) R
-        (pairT (pairT (succ N) (pairT (d * Q) (quadTwistPar d Q))) (pairT (succ N) (pairT K (pairT a b)))) :=
-    ttl_ser_tail_sum rwG quadM quadTwistM hd hQ (fun n y' d' Q' h => tw_series_twistM rwG n y' d' h)
-      (fun c d' Q' h1 h2 => ttl_twistM_rem h1 h2 c) R N (pairT K (pairT a b))
-  refine .orE (zero_or_succ R) ?_ ?_
+  have cP := ttl_ser_tail_sum (Γ := Γ) rwG quadP quadTwistP hd hQ (fun n y' d' Q' h => tw_series_twistP rwG n y' d' h)
+    (fun c d' Q' h1 h2 => ttl_twistP_rem h1 h2 c) R N y
+  have cM := ttl_ser_tail_sum (Γ := Γ) rwG quadM quadTwistM hd hQ (fun n y' d' Q' h => tw_series_twistM rwG n y' d' h)
+    (fun c d' Q' h1 h2 => ttl_twistM_rem h1 h2 c) R N y
+  ipra_rcases zero_or_succ R as hR | hR with [hp, hodd, hQ, hc, cP, cM]
   · -- an empty tail
-    let Δ : List (Fm PTm k) := (R ≐ zero) :: Γ
-    have hR : Δ ⊢[PRAAx] R ≐ zero := Prf.hyp0
-    have zP : Δ ⊢[PRAAx] ap2 (sumF (tailB quadTwistP rwG)) R
-        (pairT (pairT (succ N) (pairT (d * Q) (quadTwistPar d Q))) (pairT (succ N) (pairT K (pairT a b)))) ≐
-          zero :=
-      (congrAp2 (sumF (tailB quadTwistP rwG)) hR (.eqRefl _)).eqTrans (sum_zero _ _)
-    have zM : Δ ⊢[PRAAx] ap2 (sumF (tailB quadTwistM rwG)) R
-        (pairT (pairT (succ N) (pairT (d * Q) (quadTwistPar d Q))) (pairT (succ N) (pairT K (pairT a b)))) ≐
-          zero :=
-      (congrAp2 (sumF (tailB quadTwistM rwG)) hR (.eqRefl _)).eqTrans (sum_zero _ _)
-    have e0 : Δ ⊢[PRAAx]
-        absd (ap2 (sumF (offB (tabMassB (twWB rwG quadP)))) R
-            (pairT N (pairT Q (pairT (pairT K (pairT a b)) (pairT d d)))))
-          (ap2 (sumF (offB (tabMassB (twWB rwG quadM)))) R
-            (pairT N (pairT Q (pairT (pairT K (pairT a b)) (pairT d d))))) ≐ zero :=
-      (cps_absd_congr (cP.wk.eqTrans zP) (cM.wk.eqTrans zM)).eqTrans
-        ((congrAdd (zero_monus zero) (zero_monus zero)).eqTrans (add_zero zero))
+    have zP := (congrAp2 (sumF (tailB quadTwistP rwG)) hR (.eqRefl z)).eqTrans (sum_zero _ z)
+    have zM := (congrAp2 (sumF (tailB quadTwistM rwG)) hR (.eqRefl z)).eqTrans (sum_zero _ z)
+    have e0 := (cps_absd_congr (cP.eqTrans zP) (cM.eqTrans zM)).eqTrans
+      ((congrAdd (zero_monus zero) (zero_monus zero)).eqTrans (add_zero zero))
     exact Common.le_of_eq_zero e0
   · -- a nonempty tail: target 2 at `s = N + 1`
-    let Δ : List (Fm PTm k) := (R ≐ succ (pred R)) :: Γ
-    have hR : Δ ⊢[PRAAx] R ≐ succ (pred R) := Prf.hyp0
-    have qt : Δ ⊢[PRAAx] le
-        (absd (ap2 (sumF (tailB quadTwistP rwG)) (succ (pred R))
-            (pairT (pairT (succ N) (pairT (d * Q) (quadTwistPar d Q))) (pairT (succ N) (pairT K (pairT a b)))))
-          (ap2 (sumF (tailB quadTwistM rwG)) (succ (pred R))
-            (pairT (pairT (succ N) (pairT (d * Q) (quadTwistPar d Q))) (pairT (succ N) (pairT K (pairT a b))))))
-        (two * (d * Q) * rootWeight K a b (succ N)) :=
-      twist_tail hp.wk hodd.wk hQ.wk hc.wk K a b (succ N) (pred R)
-    have fP : Δ ⊢[PRAAx]
-        ap2 (sumF (offB (tabMassB (twWB rwG quadP)))) R
-            (pairT N (pairT Q (pairT (pairT K (pairT a b)) (pairT d d)))) ≐
-          ap2 (sumF (tailB quadTwistP rwG)) (succ (pred R))
-            (pairT (pairT (succ N) (pairT (d * Q) (quadTwistPar d Q))) (pairT (succ N) (pairT K (pairT a b)))) :=
-      cP.wk.eqTrans (congrAp2 (sumF (tailB quadTwistP rwG)) hR (.eqRefl _))
-    have fM : Δ ⊢[PRAAx]
-        ap2 (sumF (offB (tabMassB (twWB rwG quadM)))) R
-            (pairT N (pairT Q (pairT (pairT K (pairT a b)) (pairT d d)))) ≐
-          ap2 (sumF (tailB quadTwistM rwG)) (succ (pred R))
-            (pairT (pairT (succ N) (pairT (d * Q) (quadTwistPar d Q))) (pairT (succ N) (pairT K (pairT a b)))) :=
-      cM.wk.eqTrans (congrAp2 (sumF (tailB quadTwistM rwG)) hR (.eqRefl _))
+    have qt := twist_tail hp hodd hQ hc K a b (succ N) (pred R)
+    have fP := cP.eqTrans (congrAp2 (sumF (tailB quadTwistP rwG)) hR (.eqRefl z))
+    have fM := cM.eqTrans (congrAp2 (sumF (tailB quadTwistM rwG)) hR (.eqRefl z))
     exact le_congr (cps_absd_congr fP fM).eqSymm (.eqRefl _) qt
 
 /-- **Target 3**: the truncations of the weighted twisted series at `N ≤ M` differ by at most `2 (d Q) · w_{N+1}`:
@@ -271,39 +211,14 @@ theorem twist_series_cauchy {d Q : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime d) (h
         (ap2 (sumF (tabMassB (twWB rwG quadM))) M (pairT Q (pairT (pairT K (pairT a b)) (pairT d d))) +
           ap2 (sumF (tabMassB (twWB rwG quadP))) N (pairT Q (pairT (pairT K (pairT a b)) (pairT d d)))))
       (two * (d * Q) * rootWeight K a b (succ N)) := by
+  let y := pairT Q (pairT (pairT K (pairT a b)) (pairT d d))
   have eM : Γ ⊢[PRAAx] M ≐ N + monus M N := eq_add_of_le hNM
-  have sP : Γ ⊢[PRAAx]
-      ap2 (sumF (tabMassB (twWB rwG quadP))) M (pairT Q (pairT (pairT K (pairT a b)) (pairT d d))) ≐
-        ap2 (sumF (tabMassB (twWB rwG quadP))) N (pairT Q (pairT (pairT K (pairT a b)) (pairT d d))) +
-          ap2 (sumF (offB (tabMassB (twWB rwG quadP)))) (monus M N)
-            (pairT N (pairT Q (pairT (pairT K (pairT a b)) (pairT d d)))) :=
-    (congrAp2 (sumF (tabMassB (twWB rwG quadP))) eM (.eqRefl _)).eqTrans
-      (sum_split (tabMassB (twWB rwG quadP)) N (monus M N) (pairT Q (pairT (pairT K (pairT a b)) (pairT d d))))
-  have sM : Γ ⊢[PRAAx]
-      ap2 (sumF (tabMassB (twWB rwG quadM))) M (pairT Q (pairT (pairT K (pairT a b)) (pairT d d))) ≐
-        ap2 (sumF (tabMassB (twWB rwG quadM))) N (pairT Q (pairT (pairT K (pairT a b)) (pairT d d))) +
-          ap2 (sumF (offB (tabMassB (twWB rwG quadM)))) (monus M N)
-            (pairT N (pairT Q (pairT (pairT K (pairT a b)) (pairT d d)))) :=
-    (congrAp2 (sumF (tabMassB (twWB rwG quadM))) eM (.eqRefl _)).eqTrans
-      (sum_split (tabMassB (twWB rwG quadM)) N (monus M N) (pairT Q (pairT (pairT K (pairT a b)) (pairT d d))))
-  have hT := ttl_twist_tail_le hp hodd hQ hc K a b N (monus M N)
-  have eU : Γ ⊢[PRAAx]
-      ap2 (sumF (tabMassB (twWB rwG quadP))) M (pairT Q (pairT (pairT K (pairT a b)) (pairT d d))) +
-          ap2 (sumF (tabMassB (twWB rwG quadM))) N (pairT Q (pairT (pairT K (pairT a b)) (pairT d d))) ≐
-        ap2 (sumF (offB (tabMassB (twWB rwG quadP)))) (monus M N)
-            (pairT N (pairT Q (pairT (pairT K (pairT a b)) (pairT d d)))) +
-          (ap2 (sumF (tabMassB (twWB rwG quadP))) N (pairT Q (pairT (pairT K (pairT a b)) (pairT d d))) +
-            ap2 (sumF (tabMassB (twWB rwG quadM))) N (pairT Q (pairT (pairT K (pairT a b)) (pairT d d)))) :=
-    (congrAdd sP (.eqRefl _)).eqTrans (etl_ring_a _ _ _)
-  have eV : Γ ⊢[PRAAx]
-      ap2 (sumF (tabMassB (twWB rwG quadM))) M (pairT Q (pairT (pairT K (pairT a b)) (pairT d d))) +
-          ap2 (sumF (tabMassB (twWB rwG quadP))) N (pairT Q (pairT (pairT K (pairT a b)) (pairT d d))) ≐
-        ap2 (sumF (offB (tabMassB (twWB rwG quadM)))) (monus M N)
-            (pairT N (pairT Q (pairT (pairT K (pairT a b)) (pairT d d)))) +
-          (ap2 (sumF (tabMassB (twWB rwG quadP))) N (pairT Q (pairT (pairT K (pairT a b)) (pairT d d))) +
-            ap2 (sumF (tabMassB (twWB rwG quadM))) N (pairT Q (pairT (pairT K (pairT a b)) (pairT d d)))) :=
-    (congrAdd sM (.eqRefl _)).eqTrans (etl_ring_b _ _ _)
-  exact etl_absd_cancel eU eV hT
+  have sP := (congrAp2 (sumF (tabMassB (twWB rwG quadP))) eM (.eqRefl _)).eqTrans
+    (sum_split (Γ := Γ) (tabMassB (twWB rwG quadP)) N (monus M N) y)
+  have sM := (congrAp2 (sumF (tabMassB (twWB rwG quadM))) eM (.eqRefl _)).eqTrans
+    (sum_split (Γ := Γ) (tabMassB (twWB rwG quadM)) N (monus M N) y)
+  exact etl_absd_cancel ((congrAdd sP (.eqRefl _)).eqTrans (etl_ring_a _ _ _))
+    ((congrAdd sM (.eqRefl _)).eqTrans (etl_ring_b _ _ _)) (ttl_twist_tail_le hp hodd hQ hc K a b N (monus M N))
 
 /-! ## Target 4: the evaluation form -/
 
@@ -319,23 +234,12 @@ theorem twist_eval_cauchy {d Q : PTm k} (hp : Γ ⊢[PRAAx] Primes.prime d) (hod
         (evM (twTabPB rwG) (twTabMB rwG) gaUnitB (zero : PTm 2) Q (twPar M Q (pairT K (pairT a b)) d) Q +
           evP (twTabPB rwG) (twTabMB rwG) gaUnitB (zero : PTm 2) Q (twPar N Q (pairT K (pairT a b)) d) Q))
       (two * (d * Q) * rootWeight K a b (succ N)) := by
-  have pM : Γ ⊢[PRAAx]
-      evP (twTabPB rwG) (twTabMB rwG) gaUnitB (zero : PTm 2) Q (twPar M Q (pairT K (pairT a b)) d) Q ≐
-        ap2 (sumF (tabMassB (twWB rwG quadP))) M (pairT Q (pairT (pairT K (pairT a b)) (pairT d d))) :=
-    tw_eval_principal_pos rwG (N := M) (y := pairT K (pairT a b)) (d := d) hQ
-  have pN : Γ ⊢[PRAAx]
-      evP (twTabPB rwG) (twTabMB rwG) gaUnitB (zero : PTm 2) Q (twPar N Q (pairT K (pairT a b)) d) Q ≐
-        ap2 (sumF (tabMassB (twWB rwG quadP))) N (pairT Q (pairT (pairT K (pairT a b)) (pairT d d))) :=
-    tw_eval_principal_pos rwG (N := N) (y := pairT K (pairT a b)) (d := d) hQ
-  have mM : Γ ⊢[PRAAx]
-      evM (twTabPB rwG) (twTabMB rwG) gaUnitB (zero : PTm 2) Q (twPar M Q (pairT K (pairT a b)) d) Q ≐
-        ap2 (sumF (tabMassB (twWB rwG quadM))) M (pairT Q (pairT (pairT K (pairT a b)) (pairT d d))) :=
-    tw_eval_principal_neg rwG (N := M) (y := pairT K (pairT a b)) (d := d) hQ
-  have mN : Γ ⊢[PRAAx]
-      evM (twTabPB rwG) (twTabMB rwG) gaUnitB (zero : PTm 2) Q (twPar N Q (pairT K (pairT a b)) d) Q ≐
-        ap2 (sumF (tabMassB (twWB rwG quadM))) N (pairT Q (pairT (pairT K (pairT a b)) (pairT d d))) :=
-    tw_eval_principal_neg rwG (N := N) (y := pairT K (pairT a b)) (d := d) hQ
-  exact le_congr (cps_absd_congr (congrAdd pM mN) (congrAdd mM pN)).eqSymm (.eqRefl _)
+  let y := pairT K (pairT a b)
+  exact le_congr (cps_absd_congr
+    (congrAdd (tw_eval_principal_pos rwG (N := M) (y := y) (d := d) hQ)
+      (tw_eval_principal_neg rwG (N := N) (y := y) (d := d) hQ))
+    (congrAdd (tw_eval_principal_neg rwG (N := M) (y := y) (d := d) hQ)
+      (tw_eval_principal_pos rwG (N := N) (y := y) (d := d) hQ))).eqSymm (.eqRefl _)
     (twist_series_cauchy hp hodd hQ hc K a b hNM)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH

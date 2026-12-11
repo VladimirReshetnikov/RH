@@ -1,5 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendOriginalPlaces
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendPlaceCongruence
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.RewriteTactics
 
 /-! Square either sign in the original place ratio and reduce it to
 the generator power comparison on a coprime divisor of the modulus. -/
@@ -15,14 +17,13 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Totient (coprime_pow)
 open LeanProofs.IPRA.AnalyticNumberTheory.RSA (pw_mul)
 open LeanProofs.IPRA.AnalyticNumberTheory.Order (ord)
 open LeanProofs.IPRA.AnalyticNumberTheory.LocalFactor (pw_mul_base)
-open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
 open LeanProofs.IPRA.Foundations.ChineseRemainder (rem_mul_right_congr rem_pow_congr)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (eq_of_dvd' gauss)
 open LeanProofs.IPRA.DiophantineNumberTheory.ThueGrid (same_orient)
 open BehrendPlaceCongruence (squareRatio selected_place_codes_equal self_square_ratio)
 open BehrendShellPlaces (representative representative_balance places)
-open BehrendDigitShell (shellCount embeddedCode)
+open BehrendDigitShell (shellCount)
 open BehrendShellExponents (exponents indices index_at exponent_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -47,34 +48,30 @@ private theorem pw_two (x : PTm n) : Γ ⊢[PRAAx] pw x two ≐ x*x :=
 private theorem zero_sum_square (x y M : PTm n) (mPos : Γ ⊢[PRAAx] M ≐ succ (pred M))
     (sum : Γ ⊢[PRAAx] rem (x+y) M ≐ zero) :
     Γ ⊢[PRAAx] rem (pw x two) M ≐ rem (pw y two) M := by
-  have sq := same_orient (c := zero) mPos
-    ((rem_zero M).eqTrans (sum.eqSymm.eqTrans (rem_of_eq (zero_add (x+y)).eqSymm)))
-  exact (rem_of_eq (pw_two x)).eqTrans (sq.eqTrans (rem_of_eq (pw_two y).eqSymm))
+  ipra_rw [pw_two x, pw_two y]
+  exact same_orient (c := zero) mPos ((rem_zero M).eqTrans (sum.eqSymm.eqTrans (rem_of_eq (zero_add (x+y)).eqSymm)))
 
 /-- Both sign alternatives read back the same squared modular
 identity. -/
 theorem square_signed_ratio (ℓ i x y M : PTm n) (mPos : Γ ⊢[PRAAx] M ≐ succ (pred M))
     (ratio : Γ ⊢[PRAAx] signedRatio ℓ i x y M) :
     Γ ⊢[PRAAx] rem (pw y two) M ≐ rem (pw ℓ (two*i)*pw x two) M := by
-  have h : Γ ⊢[PRAAx] rem (pw y two) M ≐ rem (pw (pw ℓ i*x) two) M := by
-    exact .orE ratio (rem_pow_congr mPos.wk Prf.hyp0 two)
-      (zero_sum_square y (pw ℓ i*x) M mPos.wk Prf.hyp0)
-  have powTwice : Γ ⊢[PRAAx] pw (pw ℓ i) two ≐ pw ℓ (two*i) :=
-    (pw_mul ℓ i two).eqTrans (congrPw (.eqRefl ℓ) (mul_comm i two))
-  exact h.eqTrans (rem_of_eq ((pw_mul_base (pw ℓ i) x two).eqTrans
-    (congrMul powTwice (.eqRefl _))))
+  have h : Γ ⊢[PRAAx] rem (pw y two) M ≐ rem (pw (pw ℓ i*x) two) M :=
+    .orE ratio (rem_pow_congr mPos.wk Prf.hyp0 two) (zero_sum_square y (pw ℓ i*x) M mPos.wk Prf.hyp0)
+  ipra_rw [pw_mul_base (pw ℓ i) x two, pw_mul ℓ i two, mul_comm i two] at h
+  exact h
 
 private theorem square_reduced_place (g e Q M : PTm n)
     (qPos : Γ ⊢[PRAAx] Q ≐ succ (pred Q)) (mPos : Γ ⊢[PRAAx] M ≐ succ (pred M))
     (divides : Γ ⊢[PRAAx] dvd M Q) :
     Γ ⊢[PRAAx] rem (pw (representative g e Q) two) M ≐ rem (pw g (two*e)) M := by
-  let X := pw g e
-  let R := rem X Q
-  have reduced := Division.rem_rem_of_mul (x := X) mPos qPos (eq_of_dvd' mPos divides)
-  have sum := (rem_of_eq (M := M) (representative_balance g e Q qPos)).eqTrans divides
-  have left := zero_sum_square (representative g e Q) R M mPos sum
-  exact left.eqTrans ((rem_pow_congr mPos reduced two).eqTrans
-    (rem_of_eq ((pw_mul g e two).eqTrans (congrPw (.eqRefl g) (mul_comm e two)))))
+  have reduced := Division.rem_rem_of_mul (x := pw g e) mPos qPos (eq_of_dvd' mPos divides)
+  have sum : Γ ⊢[PRAAx] rem (representative g e Q+rem (pw g e) Q) M ≐ zero := by
+    ipra_rw [representative_balance g e Q qPos]
+    exact divides
+  have h := zero_sum_square (representative g e Q) (rem (pw g e) Q) M mPos sum
+  ipra_rw [rem_pow_congr mPos reduced two, pw_mul g e two, mul_comm e two] at h
+  exact h
 
 /-- A coprime divisor of the full modulus remains a divisor of the
 prime-complement modulus. -/
@@ -94,17 +91,17 @@ private theorem reduce_signed_ratio (ℓ i x y D M : PTm n)
     (relation : Γ ⊢[PRAAx] signedRatio ℓ i x y D) : Γ ⊢[PRAAx] signedRatio ℓ i x y M := by
   have move (z : PTm n) : Γ ⊢[PRAAx] rem (rem z D) M ≐ rem z M :=
     Division.rem_rem_of_mul mPos dPos (eq_of_dvd' mPos divides)
-  refine .orE relation (.orI₁ ?_) (.orI₂ ?_)
-  · exact (move y).wk.eqSymm.eqTrans ((rem_of_eq Prf.hyp0).eqTrans (move (pw ℓ i*x)).wk)
-  · exact (move (y+pw ℓ i*x)).wk.eqSymm.eqTrans ((rem_of_eq Prf.hyp0).eqTrans (rem_zero M))
+  unfold signedRatio at relation ⊢
+  ipra_rcases relation as h1 | h2
+  · exact .orI₁ ((move y).wk.eqSymm.eqTrans ((rem_of_eq h1).eqTrans (move (pw ℓ i*x)).wk))
+  · exact .orI₂ ((move (y+pw ℓ i*x)).wk.eqSymm.eqTrans ((rem_of_eq h2).eqTrans (rem_zero M)))
 
 private theorem move_ratio_inputs (ℓ i x x' y y' M : PTm n)
     (hx : Γ ⊢[PRAAx] x ≐ x') (hy : Γ ⊢[PRAAx] y ≐ y')
     (relation : Γ ⊢[PRAAx] signedRatio ℓ i x y M) : Γ ⊢[PRAAx] signedRatio ℓ i x' y' M := by
-  have h := congrMul (.eqRefl (pw ℓ i)) hx
-  refine .orE relation (.orI₁ ?_) (.orI₂ ?_)
-  · exact (rem_of_eq hy).wk.eqSymm.eqTrans (Prf.hyp0.eqTrans (rem_of_eq h).wk)
-  · exact (rem_of_eq (congrAdd hy h)).wk.eqSymm.eqTrans Prf.hyp0
+  unfold signedRatio at relation ⊢
+  ipra_rw [hx, hy] at relation
+  exact relation
 
 /-- The actual signed ratio of two enumerated places gives the
 literal squared ratio of their generator powers at every suitable
@@ -133,18 +130,16 @@ theorem squared_place_ratio (ℓ i N H B g Q M r t : PTm n)
   have left := square_reduced_place g b Q M qPos mPos divides
   have right := square_reduced_place g a Q M qPos mPos divides
   have weight := rem_mul_right_congr (pw ℓ (two*i)) mPos right
-  have swapped := (rem_of_eq (mul_comm (pw ℓ (two*i)) (pw x two))).eqTrans
-    (weight.eqTrans (rem_of_eq (mul_comm (pw g (two*a)) (pw ℓ (two*i)))))
-  exact left.eqSymm.eqTrans (eq.eqTrans swapped)
+  ipra_rw [mul_comm (pw (representative g a Q) two) (pw ℓ (two*i)), mul_comm (pw g (two*a)) (pw ℓ (two*i))] at weight
+  exact left.eqSymm.eqTrans (eq.eqTrans weight)
 
 
 private theorem move_square_inputs (g ℓ i x x' y y' M : PTm n)
     (hx : Γ ⊢[PRAAx] x ≐ x') (hy : Γ ⊢[PRAAx] y ≐ y')
     (ratio : Γ ⊢[PRAAx] squareRatio g ℓ i x y M) : Γ ⊢[PRAAx] squareRatio g ℓ i x' y' M := by
-  have left := rem_of_eq (M := M) (congrPw (.eqRefl g) (congrMul (.eqRefl two) hy))
-  have right := rem_of_eq (M := M) (congrMul (.eqRefl (pw ℓ (two*i)))
-    (congrPw (.eqRefl g) (congrMul (.eqRefl two) hx)))
-  exact left.eqSymm.eqTrans (ratio.eqTrans right)
+  unfold squareRatio at ratio ⊢
+  ipra_rw [hx, hy] at ratio
+  exact ratio
 
 /-- Two original signed place ratios force the exponents of the
 first and second places to agree. -/
@@ -180,9 +175,7 @@ theorem equal_exponents_of_signed_ratios (ℓ a i N H L g Q M order r t v : PTm 
   have eqs := selected_place_codes_equal g ℓ a i M N H L order x y z
     mPos gCop hOrder hH ha hi weights room xMem.andE₁ yMem.andE₁ zMem.andE₁
     xMem.andE₂ yMem.andE₂ zMem.andE₂ rOne rTwo
-  have codeEq : Γ ⊢[PRAAx] embeddedCode N x H B ≐ embeddedCode N y H B :=
-    congrAp2 (sumF _) (.eqRefl N) (congrPairT (.eqRefl B) (congrPairT eqs.andE₁ (.eqRefl H)))
-  exact xAt.eqTrans (codeEq.eqTrans yAt.eqSymm)
+  ipra_rw [xAt, yAt, eqs.andE₁]
 
 /-- Once the two exponents agree, the same signed ratio forces a
 trivial prime power at any coprime divisor of the full modulus. -/

@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.GeneratedVertexNormSamples
 import IPRADerivations.Analysis.Exponential.FiniteSeries.ScalarSeries.ExponentialSeries
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 
 /-! At the exact Taylor center the literal principal sample depends
 only on a finite coprime harmonic head. The stored logarithm
@@ -14,14 +15,13 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianRationalHorner (ofGaussian ofGaussian_canonical qmul qzero evaluate hornerF horner_succ)
-open GaussianRationalSyntheticDivision
-  (canonical_coefficient_at qone qmul_congr qadd_congr qmul_zero_left qmul_zero_right qzero_add)
+open GaussianRationalHorner (ofGaussian ofGaussian_canonical qmul qzero evaluate horner_succ)
+open GaussianRationalSyntheticDivision (canonical_coefficient_at)
 open GaussianRationalReciprocal (power_zero)
-open GaussianReciprocalHorner (qadd_zero_right qmul_one_right)
-open GaussianRationalFiniteSum (sum sum_congr_bounded)
+open GaussianReciprocalHorner (qmul_one_right)
+open GaussianRationalFiniteSum (sum)
 open PrincipalTaylorCoefficientProgram
-  (classCode summand data body coefficient cutoff headApprox scheduledCoefficient body_at subst_classCode subst_naturalPoint)
+  (classCode summand data body coefficient cutoff scheduledCoefficient body_at subst_classCode)
 open QuarticTaylorCoefficientProgram (anchor)
 open QuarticTaylorBudgets (termCountFor termCountFor_positive coefficientPrecisionFor)
 open PrincipalTaylorScheduledTable
@@ -51,44 +51,33 @@ theorem head_body_at (q a i : PTm n) :
 
 theorem summand_zero (p q a m : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
     Γ ⊢[PRAAx] summand p q a zero m ≐ headTerm q a m := by
-  have hd : Γ ⊢[PRAAx] pw m a*Products.fact zero ≐ pw m a :=
-    (congrMul (.eqRefl _) ExponentialSeries.fact_zero').eqTrans (Common.mul_one_right _)
+  have hd : Γ ⊢[PRAAx] pw m a*Products.fact zero ≐ pw m a := by
+    ipra_rw [ExponentialSeries.fact_zero']
+    ipra_ring
   have hw : Γ ⊢[PRAAx] ofGaussian (classCode q m) (pw m a*Products.fact zero) ≐ headTerm q a m := by
-    change Γ ⊢[PRAAx] ofGaussian (classCode q m) (pw m a*Products.fact zero) ≐
-      ofGaussian (classCode q m) (pw m a)
-    ipra_congr (ofGaussian (var 0) (var 1) : PTm 2) with [.eqRefl (classCode q m),hd]
-  exact (qmul_congr hw (power_zero _)).eqTrans (qmul_one_right _ (ofGaussian_canonical _ _ (pw_one_le hm a)))
+    unfold headTerm
+    ipra_rw [hd]
+  exact (GaussianRationalSyntheticDivision.qmul_congr hw (power_zero _)).eqTrans
+    (qmul_one_right _ (ofGaussian_canonical _ _ (pw_one_le hm a)))
 
 /-- This exact identity holds for every finite cutoff and every
 internal logarithm clock. -/
 theorem coefficient_zero (N p q a : PTm n) : Γ ⊢[PRAAx] coefficient N p q a zero ≐ head N q a := by
   refine GaussianRationalFiniteSum.sum_congr_bounded body headBody N (data p q a zero) (pairT q a) ?_
-  refine .allI (.impI ?_)
-  let P := Syn.shift p
-  let Q := Syn.shift q
-  let A := Syn.shift a
-  let i : PTm (n+1) := var 0
-  have h : (lt i (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx]
-      inst2 body i (data P Q A zero) ≐ inst2 headBody i (pairT Q A) :=
-    (body_at i P Q A zero).eqTrans ((summand_zero P Q A (succ i) (Common.one_le_succ i)).eqTrans
-      (head_body_at Q A i).eqSymm)
-  simpa only [P,Q,A,i,Syn.shift,PrincipalTaylorCoefficientProgram.subst_data,subst_pairT,
-    ConciseIPRA.PTm.subst_zero] using h
+  ipra_enter [_hi] using [PrincipalTaylorCoefficientProgram.subst_data, subst_pairT, ConciseIPRA.PTm.subst_zero]
+  exact (body_at (var 0 : PTm (n+1)) _ _ _ zero).eqTrans
+    ((summand_zero _ _ _ (succ (var 0)) (Common.one_le_succ _)).eqTrans (head_body_at _ _ (var 0)).eqSymm)
 
 theorem scheduled_zero (q J s : PTm n) :
     Γ ⊢[PRAAx] scheduledCoefficient q J s zero ≐
       qmul (naturalPoint (monus (anchor J) one)) (head (cutoff J s) q (anchor J)) := by
   let N := cutoff J s
   let p := QuarticTaylorCoefficientProgram.logStage N zero (PrincipalTaylorCoefficientProgram.headStage J s)
-  have h : Γ ⊢[PRAAx] headApprox q J s zero ≐ head N q (anchor J) :=
+  have h : Γ ⊢[PRAAx] PrincipalTaylorCoefficientProgram.headApprox q J s zero ≐ head N q (anchor J) :=
     coefficient_zero N p q (anchor J)
-  have hz : Γ ⊢[PRAAx] monus one (eqb zero zero) ≐ zero :=
-    Common.eqb_compl_zero_of_eq (.eqRefl zero)
-  have hn : Γ ⊢[PRAAx] naturalPoint (monus one (eqb zero zero)) ≐ qzero := by
-    change Γ ⊢[PRAAx] naturalPoint (monus one (eqb zero zero)) ≐ naturalPoint zero
-    ipra_congr (naturalPoint (var 0) : PTm 1) with [hz] using [subst_naturalPoint]
-  exact (qadd_congr (qmul_congr (.eqRefl _) h) ((qmul_congr hn (.eqRefl _)).eqTrans (qmul_zero_left _))).eqTrans
-    (qadd_zero_right _ (GaussianRationalHorner.qmul_canonical _ _))
+  have hz : Γ ⊢[PRAAx] monus one (eqb zero zero) ≐ zero := Common.eqb_compl_zero_of_eq (.eqRefl zero)
+  unfold scheduledCoefficient
+  ipra_gauss_eq with [h, hz]
 
 /-- Centered Horner evaluation reads the actual scheduled constant row. -/
 theorem principal_value_center (q J k : PTm n) :
@@ -98,22 +87,21 @@ theorem principal_value_center (q J k : PTm n) :
   let i := pred N
   let C := scheduledTable q J k
   have hN : Γ ⊢[PRAAx] N ≐ succ i := Common.pos_of_one_le (termCountFor_positive q J k)
-  have hi : Γ ⊢[PRAAx] lt i N := lt_congr (.eqRefl _) hN.eqSymm (Order.lt_succ_of_le (le_refl _))
+  have hi : Γ ⊢[PRAAx] lt i N := by ipra_le! with [hN]
   have hL : Γ ⊢[PRAAx] length C ≐ N := scheduled_length q J k
-  have hc := canonical_coefficient_at C i (scheduled_canonical q J k) (lt_congr (.eqRefl _) hL.eqSymm hi)
-  have eval : Γ ⊢[PRAAx] evaluate C qzero ≐ entry C i :=
-    (congrAp3 hornerF (hL.eqTrans hN) (.eqRefl _) (.eqRefl _)).eqTrans
-      ((horner_succ C qzero i).eqTrans
-        ((qadd_congr (qmul_zero_right _) (.eqRefl _)).eqTrans (qzero_add _ hc)))
-  have index := (congrMonus (.eqRefl N) hN.eqSymm).eqTrans (monus_self N)
+  have hc := canonical_coefficient_at C i (scheduled_canonical q J k) (by
+    ipra_rw [hL]
+    exact hi)
+  have eval : Γ ⊢[PRAAx] evaluate C qzero ≐ entry C i := by
+    unfold evaluate
+    ipra_rw [hL, hN, horner_succ C qzero i]
+    ipra_gauss_eq with [hc]
   have coeff : Γ ⊢[PRAAx] scheduledCoefficient q J (coefficientPrecisionFor q J k) (monus N (succ i)) ≐
       scheduledCoefficient q J (coefficientPrecisionFor q J k) zero := by
-    ipra_congr (scheduledCoefficient (var 0) (var 1) (var 2) (var 3) : PTm 4)
-      with [.eqRefl q,.eqRefl J,.eqRefl (coefficientPrecisionFor q J k),index]
+    ipra_rw [← hN, monus_self N]
   have raw : Γ ⊢[PRAAx] principalValue q J k qzero ≐ evaluate C qzero := by
-    change Γ ⊢[PRAAx] evaluate (PTm.app PrincipalTaylorScheduledTable.scheduledTableF ![q,J,k]) qzero ≐
-      evaluate (scheduledTable q J k) qzero
-    ipra_congr (evaluate (var 0) (var 1) : PTm 2) with [scheduled_table_at q J k,.eqRefl qzero]
+    unfold principalValue
+    ipra_rw [scheduled_table_at q J k]
   exact raw.eqTrans (eval.eqTrans ((scheduled_lookup q J k i hi).eqTrans
     (coeff.eqTrans (scheduled_zero q J (coefficientPrecisionFor q J k)))))
 

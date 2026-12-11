@@ -1,6 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderZerothPrimeMass
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderZerothTerminal
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderZerothMassScale
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
+import IPRADerivations.Core.LogicTactics
 
 /-! Quantitative readback of the original occupied zeroth prime hinge
 against the two observed first-entry weights at the same cutoff. -/
@@ -13,24 +15,18 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderZerothActiveRow
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Totatives (sg_le sg_lt)
-open LeanProofs.IPRA.Signum (sg)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel_one sel_zero)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radius_congr radiusPoint)
-open GaussianEulerIncompleteFactorialDenominator (radius_add_same)
 open GaussianNamedDifference (difference_distance)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_same)
-open GaussianRationalHorner (ofGaussian_canonical qadd qmul qzero)
+open GaussianRationalHorner (qmul qzero)
 open GaussianRationalMetric (distanceBounded qsub qsub_canonical)
 open GaussianRationalPowerDifference (distance_refl_zero)
-open GaussianRationalReconstruction (qsub_zero_right)
 open GaussianRationalRoundedPower (distance_mul_left_one)
-open GaussianRationalSyntheticDivision (qadd_sub_cancel qmul_congr qmul_zero_right qsub_congr)
-open GaussianReconstructionRoots (distance_zero_iff)
 open GeometricMomentBoundary (column primeGeometry)
 open GeometricPrimeNormalizedSuffix (entryWeight negative_entry_weight positive_entry_weight)
 open PrimeRemainderGeometricHinge
-  (crossing crossing_le integer_mass_at packedGrid packedPrimeHinge packed_denominator_at packed_horizon_at
+  (crossing integer_mass_at packedGrid packedPrimeHinge packed_denominator_at packed_horizon_at
     packed_order_at packed_scale_at primeHinge sum_hinge_split)
 open PrimeRemainderObservedEntryFold (Observation geometricBody negativeBody signed_zeroth_entry_at)
 open PrimeRemainderZerothMassScale (massFactor suffix_on_common_mass)
@@ -73,9 +69,8 @@ theorem combined_entry_body_at (data : Observation) (i x : PTm n) :
 private theorem exact_difference (P N W D : PTm n) (hD : Γ ⊢[PRAAx] le one D)
     (e : Γ ⊢[PRAAx] W+N ≐ P) :
     Γ ⊢[PRAAx] radiusPoint W D ≐ qsub (radiusPoint P D) (radiusPoint N D) := by
-  have left : Γ ⊢[PRAAx] radiusPoint P D ≐ qadd (radiusPoint N D) (radiusPoint W D) :=
-    (radius_congr (e.eqSymm.eqTrans (add_comm _ _)) (.eqRefl _)).eqTrans (radius_add_same N W D hD).eqSymm
-  exact ((qsub_congr left (.eqRefl _)).eqTrans (qadd_sub_cancel _ _ (ofGaussian_canonical _ _ hD))).eqSymm
+  have _ := hD
+  ipra_gauss_eq with [e]
 
 private theorem entry_mask (negative : Bool) (data : Observation) (i x : PTm n)
     (hi : Γ ⊢[PRAAx] lt zero i)
@@ -126,16 +121,12 @@ theorem active_hinge_against_entries (data : Observation) (r i x : PTm n)
   have read (f : PTm 1) : Γ ⊢[PRAAx] scalarAt f (sndT y) ≐ scalarAt f x :=
     Prf.eqCongr f (fun _ => snd_pair i x)
   have readS : Γ ⊢[PRAAx] s ≐ S := by
-    change Γ ⊢[PRAAx] scalarAt (packedGrid data.grid).denominator y ≐ S
-    rw [packed_denominator_at]
-    exact read data.grid.denominator
+    simpa only [s, grid, packed_denominator_at] using read data.grid.denominator
   have readA : Γ ⊢[PRAAx] scalarAt grid.scale y ≐ scalarAt data.grid.scale x :=
     packed_scale_at data.grid y ▸ read data.grid.scale
   have readE : Γ ⊢[PRAAx] e ≐ E := congrAp2 powF (.eqRefl _) readA
   have readH : Γ ⊢[PRAAx] l ≐ H := by
-    change Γ ⊢[PRAAx] scalarAt (packedPrimeHinge data.grid data.length).horizon y ≐ H
-    rw [packed_horizon_at]
-    exact read data.length
+    simpa only [l, H₀, h, packed_horizon_at] using read data.length
   have hSS : Γ ⊢[PRAAx] le one s := le_congr (.eqRefl _) readS.eqSymm hS
   have hHH : Γ ⊢[PRAAx] le (s*r) l := le_congr (congrMul readS.eqSymm (.eqRefl _)) readH.eqSymm hH
   have hO : Γ ⊢[PRAAx] scalarAt grid.order y ≐ zero :=
@@ -183,22 +174,19 @@ theorem active_hinge_against_entries (data : Observation) (r i x : PTm n)
     exact (entry_mask true data i x hi active hSampleOrder).eqTrans weight.eqSymm
   have hU : Γ ⊢[PRAAx] le one U := unit_positive r
   have drop (positive : Bool) : Γ ⊢[PRAAx] distanceBounded (qsub (Y positive) (T positive)) (Y positive) one U := by
-    have hT := terminal_weight_bound positive grid H₀ p r y hSS hHH active
-    have near := (distance_zero_iff (T positive) one U hU).iffMpr hT
+    have near := (GaussianReconstructionRoots.distance_zero_iff (T positive) one U hU).iffMpr
+      (terminal_weight_bound positive grid H₀ p r y hSS hHH active)
     have step := difference_distance (Y positive) (Y positive) (T positive) qzero zero one U hU
       (distance_refl_zero (Y positive) U hU) near
-    exact distance_congr (.eqRefl _) (qsub_zero_right (Y positive) (RationalGaussianEmbedding.embed_canonical _))
-      (zero_add _) (.eqRefl _) step
-  have pClose : Γ ⊢[PRAAx] distanceBounded (V true) (inst2 (geometricBody data) i x) one U :=
-    distance_congr ((readV true).eqTrans
-      (GaussianPolynomialDeterminantTerms.one_mul_canonical _ (qsub_canonical _ _))).eqSymm
-      Epos.eqSymm (.eqRefl _) (.eqRefl _) (drop true)
-  have nClose : Γ ⊢[PRAAx] distanceBounded (V false) (qmul C (inst2 (negativeBody data) i x)) one U :=
-    distance_congr ((readV false).eqTrans (qmul_congr readC (.eqRefl _))).eqSymm
-      (qmul_congr (.eqRefl _) Eneg.eqSymm) (one_mul _) (.eqRefl _)
-      (distance_mul_left_one hU (negative_mass_factor_bounded S E) (drop false))
-  exact distance_congr observe.eqSymm (.eqRefl _) (by ipra_ring) (.eqRefl _)
-    (difference_distance _ _ _ _ _ _ _ hU pClose nClose)
+    ipra_dist_congr step with
+      [GaussianRationalReconstruction.qsub_zero_right (Y positive) (RationalGaussianEmbedding.embed_canonical _)]
+  have pClose : Γ ⊢[PRAAx] distanceBounded (V true) (inst2 (geometricBody data) i x) one U := by
+    ipra_dist_congr (drop true)
+      with [(readV true).eqTrans (GaussianPolynomialDeterminantTerms.one_mul_canonical _ (qsub_canonical _ _)), Epos]
+  have nClose : Γ ⊢[PRAAx] distanceBounded (V false) (qmul C (inst2 (negativeBody data) i x)) one U := by
+    ipra_dist_congr (distance_mul_left_one hU (negative_mass_factor_bounded S E) (drop false))
+      with [(readV false).eqTrans (GaussianRationalSyntheticDivision.qmul_congr readC (.eqRefl _)), Eneg]
+  ipra_dist_congr (difference_distance _ _ _ _ _ _ _ hU pClose nClose) with [observe]
 
 
 private theorem unoccupied_hinge_zero (data : Observation) (i x : PTm n)
@@ -223,17 +211,12 @@ private theorem unoccupied_hinge_zero (data : Observation) (i x : PTm n)
     (add_zero _).eqSymm.eqTrans ((congrAdd (.eqRefl _) (empty (PrimeRemainderGeometricHinge.negativeBody h)).eqSymm).eqTrans
       (split.eqTrans (empty (PrimeRemainderGeometricHinge.positiveBody h))))
   have size : Γ ⊢[PRAAx] scalarAt data.length x ≐ H := by
-    change Γ ⊢[PRAAx] scalarAt data.length x ≐ scalarAt (packedPrimeHinge data.grid data.length).horizon y
-    rw [packed_horizon_at]
-    exact (Prf.eqCongr data.length (fun _ => snd_pair i x)).eqSymm
+    simpa only [H, h, packed_horizon_at, scalarAt, y] using (Prf.eqCongr data.length (fun _ => snd_pair i x)).eqSymm
   have atN : Γ ⊢[PRAAx] inst2 (PrimeRemainderGeometricHinge.integerMassBody data.grid data.length) i x ≐ zero := by
     rw [integer_mass_at]
     exact (congrAp2 (sumF (PrimeRemainderGeometricHinge.hingeBody h)) size (.eqRefl y)).eqTrans atH
   have hd := hinge_denominator_positive (Γ := Γ) data.grid data.length x
-  have zeroRad : Γ ⊢[PRAAx] radiusPoint zero d ≐ qzero :=
-    (radius_congr (zero_mul d).eqSymm (one_mul d).eqSymm).eqTrans
-      ((GaussianEulerIncompleteFactorialDenominator.radius_rescale zero one d (le_refl _) hd).eqTrans
-        PrimeRemainderEulerWeightReadback.natural_zero)
+  have zeroRad : Γ ⊢[PRAAx] radiusPoint zero d ≐ qzero := by ipra_gauss_eq
   exact (sel_one (sg_lt hi)).eqTrans ((radius_congr atN (.eqRefl _)).eqTrans zeroRad)
 
 /-- Include the zero integer and the original inactive suffix sentinels
@@ -248,33 +231,30 @@ theorem clipped_hinge_against_entries (data : Observation) (r i x : PTm n)
   let h := packedPrimeHinge data.grid data.length
   let H := scalarAt h.horizon y
   let j := crossing h y
-  let h0 := lt zero i
-  let inactive := le H j
   have vanish {Δ : List (Fm PTm n)} (left : Δ ⊢[PRAAx] clippedHinge data.grid data.length i x ≐ qzero)
       (right : Δ ⊢[PRAAx] combinedEntryAt data i x ≐ qzero) :
-      Δ ⊢[PRAAx] distanceBounded (clippedHinge data.grid data.length i x) (combinedEntryAt data i x) two (unit r) :=
-    distance_congr left.eqSymm right.eqSymm (.eqRefl _) (.eqRefl _)
-      (distance_radius_mono_same (unit_positive r) (zero_le _) (distance_refl_zero qzero (unit r) (unit_positive r)))
+      Δ ⊢[PRAAx] distanceBounded (clippedHinge data.grid data.length i x) (combinedEntryAt data i x) two (unit r) := by
+    have _h := unit_positive (Γ := Δ) r
+    ipra_radius_mono (distance_refl_zero qzero (unit r) _h) with [left, right]
   have both {Δ : List (Fm PTm n)}
       (oneSide : Δ ⊢[PRAAx] inst2 (geometricBody data) i x ≐ qzero)
       (otherSide : Δ ⊢[PRAAx] inst2 (negativeBody data) i x ≐ qzero) :
-      Δ ⊢[PRAAx] combinedEntryAt data i x ≐ qzero :=
-    (qsub_congr oneSide ((qmul_congr (.eqRefl _) otherSide).eqTrans (qmul_zero_right _))).eqTrans
-      GaussianRationalDeflationError.qsub_zero_zero
-  refine (lt_or_le zero i).orE ?_ ?_
-  · refine (lt_or_le (Γ := h0::Γ) j H).orE ?_ ?_
-    · exact active_hinge_against_entries data r i x Prf.hyp1 hS.wk.wk hH.wk.wk hOrder.wk.wk hSampleOrder.wk.wk Prf.hyp0
-    · let Δ := inactive::h0::Γ
-      have live : Δ ⊢[PRAAx] lt zero (fstT y) := le_congr (.eqRefl _) (fst_pair i x).eqSymm Prf.hyp1
-      have stop : Δ ⊢[PRAAx] sg (monus H j) ≐ zero := sg_le Prf.hyp0
-      have row (negative : Bool) : Δ ⊢[PRAAx] inst2 (if negative then negativeBody data else geometricBody data) i x ≐ qzero :=
-        (signed_zeroth_entry_at negative data i x hSampleOrder.wk.wk).eqTrans
-          ((sel_one (sg_lt live)).eqTrans (sel_zero stop))
-      exact vanish (unoccupied_hinge_zero data i x Prf.hyp1 Prf.hyp0) (both (row false) (row true))
-  · let Δ := le i zero::Γ
-    have stopped : Δ ⊢[PRAAx] le (fstT y) zero := le_congr (fst_pair i x).eqSymm (.eqRefl _) Prf.hyp0
-    have row (negative : Bool) : Δ ⊢[PRAAx] inst2 (if negative then negativeBody data else geometricBody data) i x ≐ qzero :=
-      (signed_zeroth_entry_at negative data i x hSampleOrder.wk).eqTrans (sel_zero (sg_le stopped))
-    exact vanish (sel_zero (sg_le Prf.hyp0)) (both (row false) (row true))
+      Δ ⊢[PRAAx] combinedEntryAt data i x ≐ qzero := by
+    unfold combinedEntryAt
+    ipra_gauss_eq with [oneSide, otherSide]
+  ipra_rcases lt_or_le zero i as hi | hi0 with [hS, hH, hOrder, hSampleOrder]
+  · ipra_rcases lt_or_le j H as hact | hmiss with [hi, hS, hH, hOrder, hSampleOrder]
+    · exact active_hinge_against_entries data r i x hi hS hH hOrder hSampleOrder hact
+    · have live : _ ⊢[PRAAx] lt zero (fstT y) := le_congr (.eqRefl _) (fst_pair i x).eqSymm hi
+      have row (negative : Bool) : _ ⊢[PRAAx]
+          inst2 (if negative then negativeBody data else geometricBody data) i x ≐ qzero :=
+        (signed_zeroth_entry_at negative data i x hSampleOrder).eqTrans
+          ((sel_one (sg_lt live)).eqTrans (sel_zero (sg_le hmiss)))
+      exact vanish (unoccupied_hinge_zero data i x hi hmiss) (both (row false) (row true))
+  · have stopped : _ ⊢[PRAAx] le (fstT y) zero := le_congr (fst_pair i x).eqSymm (.eqRefl _) hi0
+    have row (negative : Bool) : _ ⊢[PRAAx]
+        inst2 (if negative then negativeBody data else geometricBody data) i x ≐ qzero :=
+      (signed_zeroth_entry_at negative data i x hSampleOrder).eqTrans (sel_zero (sg_le stopped))
+    exact vanish (sel_zero (sg_le hi0)) (both (row false) (row true))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderZerothActiveRow

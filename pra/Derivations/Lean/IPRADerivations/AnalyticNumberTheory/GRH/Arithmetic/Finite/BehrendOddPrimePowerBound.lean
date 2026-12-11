@@ -1,4 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.BehrendDyadicGenerator
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Core.RewriteTactics
 
 /-! A short even power of an odd base cannot have trivial residue
 at a large dyadic modulus. Apply the exact dyadic order to its square. -/
@@ -15,7 +18,6 @@ open LeanProofs.IPRA.AnalyticNumberTheory.RSA (pw_mul)
 open LeanProofs.IPRA.AnalyticNumberTheory.CrtBijection (rem_small)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (eq_of_dvd' dvd_le')
 open LeanProofs.IPRA.Foundations.ChineseRemainder (rem_mul_congr_both)
-open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
 open BehrendDyadicGenerator (level generator level_power generator_coprime order_at_level)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -43,29 +45,29 @@ private theorem generator_bound (ℓ i s k u : PTm n)
   let j := monus s (succ k)
   let g := generator k u
   let M := level k j
-  refine .orE (lt_or_le (succ k) s) ?_ ?_
+  ipra_rcases lt_or_le (succ k) s as less | hge with [iPos, square, odd, factorSize, residue]
   · let Δ := lt (succ k) s :: Γ
-    have less : Δ ⊢[PRAAx] lt (succ k) s := Prf.hyp0
     have split : Δ ⊢[PRAAx] s ≐ succ k+j := eq_add_of_le (le_of_lt less)
-    have exponent : Δ ⊢[PRAAx] succ s ≐ succ (succ (k+j)) := by
-      ipra_lc natEq split
-    have move : Δ ⊢[PRAAx] pw two (succ s) ≐ M :=
-      (congrPw (.eqRefl two) exponent).eqTrans (level_power k j).eqSymm
-    have power : Δ ⊢[PRAAx] pw g i ≐ pw ℓ (two*i) :=
-      (congrPw square.wk.eqSymm (.eqRefl i)).eqTrans (pw_mul ℓ two i)
-    have h : Δ ⊢[PRAAx] rem (pw g i) M ≐ rem one M :=
-      (congrAp2 remF power move.eqSymm).eqTrans
-        (residue.wk.eqTrans (congrAp2 remF (.eqRefl one) move))
-    have mPos : Δ ⊢[PRAAx] M ≐ succ (pred M) :=
-      Common.pos_of_one_le (le_congr (.eqRefl _) move (pw_one_le Common.one_le_two (succ s)))
+    have move : Δ ⊢[PRAAx] pw two (succ s) ≐ M := by
+      dsimp only [M]
+      ipra_rw [split, succ_add k j, level_power k j]
+    have power : Δ ⊢[PRAAx] pw g i ≐ pw ℓ (two*i) := by
+      dsimp only [g]
+      ipra_rw [← square, pw_mul ℓ two i]
+    have h : Δ ⊢[PRAAx] rem (pw g i) M ≐ rem one M := by
+      ipra_rw [power, ← move]
+      exact residue
+    have mPos : Δ ⊢[PRAAx] M ≐ succ (pred M) := by
+      apply Common.pos_of_one_le
+      ipra_rw [← move]
+      exact pw_one_le Common.one_le_two (succ s)
     have divides := order_dvd_of_pow (generator_coprime k u j) mPos h
-    have size := dvd_le' (pow_pos j) (dvd_congr_left (order_at_level k u j odd.wk) divides)
-      (Common.pos_of_one_le iPos.wk)
-    exact le_congr ((congrPw (.eqRefl two) split).eqTrans (pw_add two (succ k) j)).eqSymm (.eqRefl _)
-      (Common.mul_le_mul factorSize.wk size)
-  · exact le_trans (le_trans (pw_le_pw_exp Common.one_le_two Prf.hyp0) factorSize.wk)
-      (le_congr (Common.mul_one_right (ℓ+one)) (.eqRefl _)
-        (Common.mul_le_mul (le_refl (ℓ+one)) iPos.wk))
+    have size := dvd_le' (pow_pos j) (dvd_congr_left (order_at_level k u j odd) divides)
+      (Common.pos_of_one_le iPos)
+    ipra_rw [split, pw_add two (succ k) j]
+    exact Common.mul_le_mul factorSize size
+  · ipra_le! with [le_trans (pw_le_pw_exp Common.one_le_two hge) factorSize,
+      Common.mul_le_mul (le_refl (ℓ+one)) iPos]
 
 private theorem bound_from_half (ℓ i s a b c : PTm n)
     (half : Γ ⊢[PRAAx] ℓ ≐ two*a+one)
@@ -86,24 +88,17 @@ private theorem bound_from_half (ℓ i s a b c : PTm n)
   have odd : Γ ⊢[PRAAx] rem u two ≐ one :=
     (rem_mul_congr_both two_pos (vOdd.eqTrans oneSmall) (cOdd.eqTrans oneSmall)).eqTrans
       ((congrAp2 remF (one_mul one) (.eqRefl two)).eqTrans oneSmall.eqSymm)
-  have hSquare : Γ ⊢[PRAAx] pw ℓ two ≐ ℓ*ℓ :=
-    (pw_succ ℓ one).eqTrans (congrMul (Common.pw_one ℓ) (.eqRefl ℓ))
   have square : Γ ⊢[PRAAx] pw ℓ two ≐ generator k u := by
-    refine hSquare.eqTrans ((congrMul half half).eqTrans ?_)
+    have h4 : Γ ⊢[PRAAx] (two*a+one)*(two*a+one) ≐ num 4*(a*(a+one))+one := by ipra_ring
     unfold generator level u
-    have placePow : Γ ⊢[PRAAx] pw two (k+zero) ≐ pw two k :=
-      congrPw (.eqRefl two) (add_zero k)
-    ipra_lc 𝔞 ((two : PTm n)*two) * natEq factor +
-      𝔞 ((two : PTm n)*two) * 𝔞 c * natEq parts -
-      𝔞 ((two : PTm n)*two) * 𝔞 v * 𝔞 c * natEq placePow
-  have lower : Γ ⊢[PRAAx] le (pw two k) b :=
-    le_congr (Common.mul_one_right (pw two k)) parts.eqSymm
-      (Common.mul_le_mul (le_refl _) (Common.one_le_of_pos vPos))
+    ipra_rw [pw_succ ℓ one, Common.pw_one ℓ, half, h4, factor, parts, add_zero k]
+    ipra_ring
+  have lower : Γ ⊢[PRAAx] le (pw two k) b := by
+    ipra_rw [parts]
+    exact le_congr (Common.mul_one_right _) (.eqRefl _) (Common.mul_le_mul (le_refl _) (Common.one_le_of_pos vPos))
   have scaleSize : Γ ⊢[PRAAx] le (pw two (succ k)) (ℓ+one) := by
-    have left := (pw_succ (Γ := Γ) two k).eqTrans (mul_comm _ _)
-    have right : Γ ⊢[PRAAx] two*(a+one) ≐ ℓ+one := by
-      ipra_lc -natEq half
-    exact le_congr left.eqSymm right (mul_le_mul_left two (le_trans lower bSmall))
+    ipra_rw [pw_succ two k, half]
+    ipra_le! with [le_trans lower bSmall]
   exact generator_bound ℓ i s k u iPos square odd scaleSize residue
 
 /-- In iPRA, an odd base (ell>1) with
@@ -119,24 +114,19 @@ theorem short_even_power_bound (ℓ i s : PTm n)
   have half : Γ ⊢[PRAAx] ℓ ≐ two*a+one :=
     (div_mod ℓ one).andE₁.eqTrans (congrAdd (.eqRefl _) rOne)
   have positive : Γ ⊢[PRAAx] a ≐ succ (pred a) := by
-    refine .orE (zero_or_succ a) ?_ Prf.hyp0
-    have hz : ((a ≐ zero) :: Γ) ⊢[PRAAx] ℓ ≐ one := by
-      ipra_lc natEq half.wk + 𝔞 (two : PTm n) * natEq (Prf.hyp0 (Γ := Γ) (φ := a ≐ zero))
-    exact not_succ_le_self one _ (le_congr (.eqRefl _) hz ℓLarge.wk)
+    ipra_rcases zero_or_succ a as ha0 | has with [half, ℓLarge]
+    · ipra_rw [ha0] at half
+      exact not_succ_le_self one _ (le_congr (.eqRefl _) (half.eqTrans (by ipra_ring)) ℓLarge)
+    · exact has
   have small := (div_mod (Γ := Γ) a one).andE₂
-  refine .orE (zero_or_succ (rem a two)) ?_ ?_
-  · let Δ := (rem a two ≐ zero) :: Γ
-    have q : Δ ⊢[PRAAx] a ≐ two*quo a two := eq_of_dvd' two_pos Prf.hyp0
-    have next : Δ ⊢[PRAAx] a+one ≐ one+two*quo a two :=
-      (congrAdd q (.eqRefl one)).eqTrans (add_comm _ _)
-    have cOdd : Δ ⊢[PRAAx] rem (a+one) two ≐ one :=
-      (congrAp2 remF next (.eqRefl two)).eqTrans
-        ((LeanProofs.IPRA.Division.div_mod_add_mul (x := one) (k := quo a two) two_pos).andE₂.eqTrans
-          (rem_small two_pos (le_refl two)))
-    exact bound_from_half ℓ i s a a (a+one) half.wk (.eqRefl _) positive.wk (le_add_right _ _) cOdd iPos.wk residue.wk
-  · have cOdd := le_antisymm (Order.le_of_lt_succ small.wk) (Common.one_le_of_pos Prf.hyp0)
-    have nextPos : Γ ⊢[PRAAx] a+one ≐ succ (pred (a+one)) :=
-      Common.pos_of_one_le (le_add_left one a)
-    exact bound_from_half ℓ i s a (a+one) a half.wk (mul_comm _ _) nextPos.wk (le_refl _) cOdd iPos.wk residue.wk
+  ipra_rcases zero_or_succ (rem a two) as h0 | hs with [half, positive, small, iPos, residue]
+  · have cOdd : (rem a two ≐ zero) :: Γ ⊢[PRAAx] rem (a+one) two ≐ one := by
+      ipra_rw [eq_of_dvd' two_pos h0, add_comm (two * quo a two) one]
+      exact (LeanProofs.IPRA.Division.div_mod_add_mul (x := one) (k := quo a two) two_pos).andE₂.eqTrans
+        (rem_small two_pos (le_refl two))
+    exact bound_from_half ℓ i s a a (a+one) half (.eqRefl _) positive (le_add_right _ _) cOdd iPos residue
+  · have cOdd := le_antisymm (Order.le_of_lt_succ small) (Common.one_le_of_pos hs)
+    exact bound_from_half ℓ i s a (a+one) a half (mul_comm _ _)
+      (Common.pos_of_one_le (le_add_left one a)) (le_refl _) cOdd iPos residue
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.BehrendOddPrimePowerBound

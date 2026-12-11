@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalFixedPrimePowerBand
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalFixedRealBand
 import IPRADerivations.Foundations.NumeralPrimes
+import IPRADerivations.Foundations.PowerTactics
 
 /-! Literal arithmetic for the principal height-zero inverse width.
 The exact expression is a quartic polynomial with two nonzero terms. -/
@@ -61,10 +62,8 @@ theorem dyadic (q : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     exact (Nat.cast_add quartic cubic).symm
   have hl := le_congr total.eqSymm (pw_numeral 2 107).eqSymm
     (Foundations.NumeralPrimes.num_le (Γ := Γ) (show quartic+cubic ≤ 2^107 by decide))
-  have oneMore : Γ ⊢[PRAAx] le (num cubic) (num cubic*q) :=
-    le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left (num cubic) hq)
   have a : Γ ⊢[PRAAx] le (num quartic*q+num cubic) (unit (num 107)*q) :=
-    le_trans (add_le_add_left (num quartic*q) oneMore)
+    le_trans (add_le_add_left (num quartic*q) (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left _ hq)))
       (le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_right q hl))
   exact le_congr (width_exact q).eqSymm (by ipra_ring) (mul_le_mul_left (q*q*q) a)
 
@@ -85,27 +84,27 @@ theorem stored (q J L a b u v : PTm n) (hq : Γ ⊢[PRAAx] le one q)
 exactly the coefficients of the corresponding all-moduli polynomial. -/
 theorem prime_power_width_exact (q : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] CountedDiskPrincipalFixedPrimePowerBand.widthDenominator q ≐ num 4*(num quartic*q+num cubic) := by
-  have hc := Common.one_le_mul _ _ (Common.one_le_mul _ _ hq hq) hq
-  apply Common.mul_cancel_eq (Common.pos_of_one_le hc)
+  apply Common.mul_cancel_eq (Common.pos_of_one_le (by ipra_pos [hq] : Γ ⊢[PRAAx] le one (q*q*q)))
   have same : Γ ⊢[PRAAx] (q*q*q)*CountedDiskPrincipalFixedPrimePowerBand.widthDenominator q ≐
       num 4*widthDenominator q zero := by
     unfold CountedDiskPrincipalFixedPrimePowerBand.widthDenominator widthDenominator marginDenominator
     ipra_ring
-  exact same.eqTrans ((congrMul (.eqRefl _) (width_exact q)).eqTrans (by ipra_ring))
+  ipra_rw [same, width_exact q]
+  ipra_ring
 
 /-- Each prime power has a band of half-width at least 1/(2^109 q),
 independent of report height and the exponent in its prime-power form. -/
 theorem prime_power_dyadic (q : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] le (CountedDiskPrincipalFixedPrimePowerBand.widthDenominator q) (unit (num 109)*q) := by
-  have hc := Common.one_le_mul _ _ (Common.one_le_mul _ _ hq hq) hq
-  have scale : Γ ⊢[PRAAx] num 4*unit (num 107) ≐ unit (num 109) :=
-    (mul_comm _ _).eqTrans ((congrMul (.eqRefl _) (pw_numeral 2 2).eqSymm).eqTrans
-     ((pw_add two (num 107) (num 2)).eqSymm.eqTrans (congrAp2 powF (by ipra_ring) (.eqRefl _))))
-  apply Common.mul_cancel_le hc
-  apply le_congr _ _ (mul_le_mul_left (num 4) (dyadic q hq))
-  · unfold CountedDiskPrincipalFixedPrimePowerBand.widthDenominator widthDenominator marginDenominator
+  have scale : Γ ⊢[PRAAx] num 4*unit (num 107) ≐ unit (num 109) := by
+    unfold unit
+    ipra_pow_eq with [(pw_numeral 2 2).eqSymm]
+  have same : Γ ⊢[PRAAx] (q*q*q)*CountedDiskPrincipalFixedPrimePowerBand.widthDenominator q ≐
+      num 4*widthDenominator q zero := by
+    unfold CountedDiskPrincipalFixedPrimePowerBand.widthDenominator widthDenominator marginDenominator
     ipra_ring
-  · refine (by ipra_ring : Γ ⊢[PRAAx] num 4*(unit (num 107)*(q*q*q*q)) ≐ (q*q*q)*((num 4*unit (num 107))*q)).eqTrans ?_
-    exact congrMul (.eqRefl _) (congrMul scale (.eqRefl _))
+  apply Common.mul_cancel_le (by ipra_pos [hq] : Γ ⊢[PRAAx] le one (q*q*q))
+  ipra_rw [same, ← scale]
+  ipra_le! with [mul_le_mul_left (num 4) (dyadic q hq)]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalFixedWidthPolynomial
