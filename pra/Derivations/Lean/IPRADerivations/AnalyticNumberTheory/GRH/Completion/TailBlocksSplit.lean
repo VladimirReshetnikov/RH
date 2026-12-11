@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WideTransformCap
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
 
 /-!
 # A block of nodes of the rotated window, dominated on the real axis
@@ -41,12 +42,11 @@ open GaussianPositiveRadiusFiniteSum (boundBy sum_bound)
 open GaussianPositiveRealArithmetic (positive positive_congr positive_multiply positiveTerms)
 open GaussianRationalDistanceOrder (distance_symmetric)
 open GaussianRationalFiniteProduct (offset_at)
-open GaussianRationalFiniteSum (sum sum_canonical sum_index_congr termsEqual)
+open GaussianRationalFiniteSum (sum_canonical)
 open GaussianRationalHorner (qadd qmul qmul_canonical subst_qmul)
 open GaussianRationalMetric (bounded distanceBounded qsub)
-open GaussianRationalPolynomialExponential (scalarBody)
 open GaussianRationalReciprocal (bounded_product)
-open GaussianRationalSyntheticDivision (qmul_congr qadd_congr qsub_congr qadd_sub_cancel)
+open GaussianRationalSyntheticDivision (qadd_congr qadd_sub_cancel)
 open FinitePolePilotBox (phaseBounds phase_at)
 open FinitePolePilotNode (explicit_radius)
 open FinitePolePilotTail (offset_positive_terms)
@@ -68,12 +68,9 @@ theorem off_phased (phase weight : PTm 2) :
 /-- One node of the block: the node `N + i` of the window. -/
 theorem block_entry (weight argument : PTm 2) (i J N x : PTm n) :
     Γ ⊢[PRAAx] inst2 (offB (shiftedBody weight argument)) i (pairT N (pairT J x)) ≐
-      inst2 (shiftedBody (offB weight) (offB argument)) i (pairT J (pairT N x)) :=
-  (offset_at (shiftedBody weight argument) N i (pairT J x)).eqTrans
-    ((shifted_entry weight argument (N+i) J x).eqTrans
-      ((qmul_congr (offset_at weight N i x).eqSymm
-        (sum_index_congr scalarBody (.eqRefl J) (offset_at argument N i x).eqSymm)).eqTrans
-        (shifted_entry (offB weight) (offB argument) i J (pairT N x)).eqSymm))
+      inst2 (shiftedBody (offB weight) (offB argument)) i (pairT J (pairT N x)) := by
+  ipra_rw [offset_at (shiftedBody weight argument), shifted_entry, shifted_entry,
+    offset_at weight, offset_at argument]
 
 /-- **The split of the window.** `X_{N+K} = X_N + Y`, `Y` the block quadrature of the nodes
 `N ≤ i < N+K`. -/
@@ -81,12 +78,11 @@ theorem prefix_split (weight argument : PTm 2) (N K J x : PTm n) :
     Γ ⊢[PRAAx] shiftedPrefix weight argument (N+K) J x ≐
       qadd (shiftedPrefix weight argument N J x) (shiftedPrefix (offB weight) (offB argument) K J (pairT N x)) := by
   unfold shiftedPrefix
-  refine (GaussianRationalMatrixFiniteSums.sum_split (shiftedBody weight argument) N K (pairT J x)).eqTrans
-    (qadd_congr (.eqRefl _) ?_)
-  apply GaussianRationalFiniteSum.sum_congr_bounded; unfold termsEqual; refine .allI (.impI ?_)
-  simpa only [Syn.shift, subst_pairT] using
-    block_entry (Γ := lt (var 0) (Syn.shift K) :: Γ.map Fm.shift) weight argument (var 0) (Syn.shift J)
-      (Syn.shift N) (Syn.shift x)
+  ipra_qsum_split
+  refine qadd_congr (.eqRefl _) ?_
+  ipra_qsum_congr [_hi]
+  ipra_rw [← offset_at (shiftedBody weight argument)]
+  exact block_entry weight argument (var 0) (Syn.shift J) (Syn.shift N) (Syn.shift x)
 
 /-- **The split of the rotated window.** `X^c_{N+K} = X^c_N + Y^c`. -/
 theorem rotated_split (phase weight argument : PTm 2) (N K J x : PTm n) :
@@ -98,9 +94,9 @@ theorem rotated_split (phase weight argument : PTm 2) (N K J x : PTm n) :
 /-- **The real block value is a difference of real windows.** `X_{N+K} - X_N = Y`. -/
 theorem block_difference (weight argument : PTm 2) (N K J x : PTm n) :
     Γ ⊢[PRAAx] qsub (shiftedPrefix weight argument (N+K) J x) (shiftedPrefix weight argument N J x) ≐
-      shiftedPrefix (offB weight) (offB argument) K J (pairT N x) :=
-  (qsub_congr (prefix_split weight argument N K J x) (.eqRefl _)).eqTrans
-    (qadd_sub_cancel _ _ (sum_canonical (shiftedBody (offB weight) (offB argument)) K (pairT J (pairT N x))))
+      shiftedPrefix (offB weight) (offB argument) K J (pairT N x) := by
+  ipra_rw [prefix_split]
+  exact qadd_sub_cancel _ _ (sum_canonical _ _ _)
 
 /-! ### Phases of the block -/
 
@@ -113,10 +109,10 @@ theorem block_phase_bounds (phase : PTm 2) (N K x : PTm n) (h : Γ ⊢[PRAAx] ph
     Γ ⊢[PRAAx] phaseBounds (offB phase) K (pairT N x) := by
   unfold phaseBounds
   ipra_enter [hi] with [h] using [subst_phaseBounds, subst_pairT, PTm.subst_add]
-  exact GaussianRationalReciprocal.bound_congr
-    (offset_at phase (Syn.shift N) (var 0) (Syn.shift x)).eqSymm (.eqRefl _) (.eqRefl _)
-    (phase_bound_at phase _ (Syn.shift x) (Syn.shift N+var 0) h
-      (by dsimp only [Syn.shift]; ipra_le sl hi))
+  ipra_rw [offset_at]
+  exact phase_bound_at phase _ (Syn.shift x) (Syn.shift N+var 0) h (by
+    dsimp only [Syn.shift]
+    ipra_le!)
 
 /-! ### The rotated block is dominated by the real block -/
 
@@ -160,16 +156,14 @@ theorem short_long_distance (phase weight argument : PTm 2) (N K J x R D : PTm n
     (tail : Γ ⊢[PRAAx] rationalLE (fstT (shiftedPrefix (offB weight) (offB argument) K J (pairT N x)))
       (fstT (radiusPoint R D))) :
     Γ ⊢[PRAAx] distanceBounded (shiftedPrefix (phasedWeight phase weight) argument N J x)
-      (shiftedPrefix (phasedWeight phase weight) argument (N+K) J x) R D :=
-  distance_symmetric _ _ R D hD
-    (GaussianRationalReciprocal.bound_congr
-      ((qsub_congr (rotated_split phase weight argument N K J x) (.eqRefl _)).eqTrans
-        (qadd_sub_cancel _ _ (sum_canonical _ _ _))).eqSymm
-      (.eqRefl _) (.eqRefl _)
-      (explicit_radius _ _ R D
-        (rotated_dominated (offB phase) (offB weight) (offB argument) K J (pairT N x)
-          (offset_positive_terms weight N K x hw) (offset_positive_terms argument N K x ha)
-          (block_phase_bounds phase N K x hc))
-        hD tail))
+      (shiftedPrefix (phasedWeight phase weight) argument (N+K) J x) R D := by
+  refine distance_symmetric _ _ R D hD ?_
+  unfold distanceBounded
+  ipra_rw [rotated_split, qadd_sub_cancel _ _ (sum_canonical _ _ _)]
+  exact explicit_radius _ _ R D
+    (rotated_dominated (offB phase) (offB weight) (offB argument) K J (pairT N x)
+      (offset_positive_terms weight N K x hw) (offset_positive_terms argument N K x ha)
+      (block_phase_bounds phase N K x hc))
+    hD tail
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TailBlocksSplit

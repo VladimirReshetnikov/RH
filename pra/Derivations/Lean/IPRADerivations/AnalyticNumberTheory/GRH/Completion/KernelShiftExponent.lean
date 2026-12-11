@@ -51,11 +51,10 @@ open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
 open GaussianNameArithmetic (addF addData)
 open GaussianNameEquivalence (crossEquivalent point_at)
-open GaussianRationalHorner (qzero qadd qmul positive_product)
+open GaussianRationalHorner (qzero qadd qmul)
 open GaussianRationalMetric (qsub bounded distanceBounded)
 open GaussianRationalSyntheticDivision (qadd_congr qsub_congr qmul_congr)
-open GaussianRationalReciprocal (bound_congr bounded_product)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
+open GaussianRationalReciprocal (bound_congr)
 open GaussianExponentialReference (add_sample unit_monotone)
 open GaussianEulerIntegrandName (coefficient powerExponentData powerClock power_exponent_at)
 open GaussianPositiveRationalLogarithm (logF sample)
@@ -80,16 +79,14 @@ theorem bound_slack (f g : PR 2) (x y K s t m : PTm n)
     (hd : Γ ⊢[PRAAx] diagonalBound f g x y K) : Γ ⊢[PRAAx]
     GaussianRationalSlackRemoval.slack (qsub (ap2 f s x) (ap2 g t y))
       (unit s+unit t) (unit s*unit t) (K+two) m :=
-  distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (.eqRefl _)
-    (GaussianRationalDistanceOrder.distance_through_diagonal s t m K
-      (point_at f x s m hF) (diagonal_bound_at f g x y K m hd) (point_at g y m t hG))
+  GaussianRationalDistanceOrder.distance_through_diagonal s t m K
+    (point_at f x s m hF) (diagonal_bound_at f g x y K m hd) (point_at g y m t hG)
 
 theorem bound_cross_at (f g : PR 2) (x y K s t : PTm n)
     (hF : Γ ⊢[PRAAx] pointCN f x) (hG : Γ ⊢[PRAAx] pointCN g y)
     (hd : Γ ⊢[PRAAx] diagonalBound f g x y K) : Γ ⊢[PRAAx]
     distanceBounded (ap2 f s x) (ap2 g t y) (unit s+unit t) (unit s*unit t) := by
-  apply GaussianRationalSlackRemoval.slack_removal _ _ _ (K+two)
-    (positive_product _ _ (unit_positive s) (unit_positive t))
+  apply GaussianRationalSlackRemoval.slack_removal _ _ _ (K+two) (by ipra_metric_pos)
   ipra_enter with [hf := hF, hg := hG, he := hd]
     using [GaussianEuclideanDistanceName.subst_pointCN, subst_diagonalBound, two, one]
   exact bound_slack f g _ _ _ _ _ (var 0) hf hg he
@@ -140,19 +137,16 @@ theorem exponent_close (a b J W z B Z D Kr Kc m : PTm n) (ha : Γ ⊢[PRAAx] le 
         qadd (qmul r l₁) (qmul (qadd c' r) l₂) :=
     (add_sample exponentF exponentF _ _ m).eqTrans (qadd_congr (WindowLogProduct.query_at a b r e)
       ((power_exponent_at e z B a b).eqTrans (qmul_congr hc.eqSymm (.eqRefl _))))
-  have d1 : Γ ⊢[PRAAx] bounded (qsub l₂ (qsub qzero l₁)) (num 14) M :=
-    distance_radius_mono _ _ _ _ _ _ (positive_product _ _ (unit_positive t₂) (unit_positive t₁)) hM
-      (by dsimp only [M] at m1 m2 ⊢; ipra_le! with [m1, m2])
-      (WindowLogAntisymmetry.log_antisymmetry a b t₂ t₁ ha hb)
+  have d1 : Γ ⊢[PRAAx] bounded (qsub l₂ (qsub qzero l₁)) (num 14) M := by
+    dsimp only [M] at m1 m2 ⊢
+    ipra_radius_mono (WindowLogAntisymmetry.log_antisymmetry a b t₂ t₁ ha hb) with [m1, m2]
   have d2 : Γ ⊢[PRAAx] bounded (qsub l₂ l₃) two M :=
     GaussianRationalDistanceOrder.distance_two_errors _ _ _ _ _ (unit_positive t₂) (unit_positive t₃) hM m2 m3
       (point_at logF (GaussianPositiveRationalLogarithm.data a b) t₂ t₃
         (GaussianPositiveRationalLogarithm.name_regular a b (.andI ha hb)))
-  exact bound_congr ((qsub_congr left (power_exponent_at m Z D a b)).eqTrans (shift_identity r c' l₁ l₂ l₃)).eqSymm
-    (.eqRefl _) (.eqRefl _)
-    (GaussianRationalPowerDifference.bounded_sum_same _ _ _ _ M hM
-      (bound_congr (.eqRefl _) (.eqRefl _) (one_mul M) (bounded_product r _ Kr one (num 14) M (le_refl one) hM hr d1))
-      (bound_congr (.eqRefl _) (.eqRefl _) (one_mul M) (bounded_product c' _ Kc one two M (le_refl one) hM hc' d2)))
+  refine bound_congr ((qsub_congr left (power_exponent_at m Z D a b)).eqTrans (shift_identity r c' l₁ l₂ l₃)).eqSymm
+    (.eqRefl _) (.eqRefl _) ?_
+  ipra_bound_arith with [hr, d1, hc', d2]
 
 /-- **The exponent of the kernel plus the exponent of the Mellin power is the shifted exponent**:
 `x₁ + y_z ~ y_Z` as names, for `c' + J/W = c`. -/

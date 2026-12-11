@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Euler.PositiveAxis.UpperBounds.GaussianEulerUpperPowerBound
 import IPRADerivations.Analysis.Euler.Integration.Parameters.GaussianEulerPowerIncrement
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
 /-!
 # The Euler power above time one, with the real-part bound separated from the modulus bound
@@ -41,7 +42,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PowerCapOrder
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit)
 open GaussianEulerIntegrandName (coefficient powerF powerData powerExponentF powerExponentData powerRadius)
 open GaussianEulerUpperPowerCoefficients (realMultiplier upperMultiplier)
 open GaussianEulerUpperPowerOrder (inputF expF)
@@ -50,8 +51,6 @@ open GaussianEulerUpperPowerBound (query observation numerator denominator denom
 open GaussianNameEquivalence (crossEquivalent cross_trans cross_symm)
 open GaussianNamedPositiveExponentialOrder (sampleOrder realOrder)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalDistanceOrder (distance_radius_mono)
-open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalSyntheticBounds (natCode)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -216,32 +215,22 @@ theorem cofinal_bound (t z M R B a b : PTm n) (h : Γ ⊢[PRAAx] capSource z M R
 
 theorem original_to_cofinal (p t z M R B a b : PTm n) (h : Γ ⊢[PRAAx] capSource z M R B a b) : Γ ⊢[PRAAx]
     distanceBounded (observation p z B a b) (observation (query t z B a b) z B a b)
-      (unit p+unit t) (unit p*unit t) :=
-  let s := query t z B a b
-  distance_radius_mono _ _ _ _ _ _ (GaussianRationalHorner.positive_product _ _ (unit_positive p) (unit_positive s))
-    (GaussianRationalHorner.positive_product _ _ (unit_positive p) (unit_positive t))
-    (le_congr (by ipra_ring) (by ipra_ring)
-      (add_le_add_right (unit p*unit s*unit t)
-        (mul_le_mul_right (unit p*unit p) (GaussianExponentialReference.unit_monotone (query_later (Γ := Γ) t z B a b)))))
-    (GaussianNameEquivalence.point_at powerF (powerData z B a b) p s
-      (GaussianEulerIntegrandName.power_regular z B a b (.andI h.andE₁.andE₁ h.andE₂.andE₂.andE₁)))
+      (unit p+unit t) (unit p*unit t) := by
+  have hq := GaussianExponentialReference.unit_monotone (query_later (Γ := Γ) t z B a b)
+  ipra_radius_mono (GaussianNameEquivalence.point_at powerF (powerData z B a b) p (query t z B a b)
+    (GaussianEulerIntegrandName.power_regular z B a b (.andI h.andE₁.andE₁ h.andE₂.andE₂.andE₁)))
 
 theorem actual_sample_slack (p t z M R B a b : PTm n) (h : Γ ⊢[PRAAx] capSource z M R B a b) : Γ ⊢[PRAAx]
-    GaussianRationalSlackRemoval.slack (observation p z B a b) (numerator p R a b) (denominator p R b) two t :=
+    GaussianRationalSlackRemoval.slack (observation p z B a b) (numerator p R a b) (denominator p R b) two t := by
   have hb := h.andE₂.andE₂.andE₁.andE₂
-  have den := denominator_positive t R b hb
-  have metricden := GaussianRationalHorner.positive_product (Γ := Γ) _ _ (unit_positive p) (unit_positive t)
-  GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _
-    (GaussianRationalHorner.positive_product _ _ den metricden)
-    (GaussianRationalHorner.positive_product _ _ (denominator_positive p R b hb) (unit_positive t))
-    (le_of_eq_add (d := zero) (by unfold numerator denominator unit; ipra_ring))
-    (bound_congr
-      (GaussianRationalLinearProduct.add_sub_right (Γ := Γ) (observation (query t z B a b) z B a b)
-        (observation p z B a b)
-        (GaussianRadiusExponentialName.sample_canonical powerExponentF (powerRadius z B a b) p (powerExponentData z B a b)))
-      (.eqRefl _) (.eqRefl _)
-      (GaussianRationalReciprocal.bounded_sum _ _ _ _ _ _ den metricden
-        (cofinal_bound t z M R B a b h) (original_to_cofinal p t z M R B a b h)))
+  have hsum := GaussianRationalReciprocal.bounded_sum _ _ _ _ _ _
+    (denominator_positive t R b hb) (by ipra_metric_pos)
+    (cofinal_bound t z M R B a b h) (original_to_cofinal p t z M R B a b h)
+  have hobs := GaussianRationalLinearProduct.add_sub_right (Γ := Γ) (observation (query t z B a b) z B a b)
+    (observation p z B a b)
+    (GaussianRadiusExponentialName.sample_canonical powerExponentF (powerRadius z B a b) p (powerExponentData z B a b))
+  have hden := denominator_positive p R b hb
+  ipra_radius_mono hsum with [hobs, hden] using [GaussianRationalSlackRemoval.slack, numerator, denominator, unit]
 
 /-- **The power bound**: `|point(p, z, B, a, b)| ≤ (a^R 2^p + b^R)/(b^R 2^p)` under `capSource`. -/
 theorem power_bound (p z M R B a b : PTm n) (h : Γ ⊢[PRAAx] capSource z M R B a b) : Γ ⊢[PRAAx]

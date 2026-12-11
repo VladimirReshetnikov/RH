@@ -43,7 +43,7 @@ open GaussianGammaEulerHeadShift (shifted)
 open GaussianNamedDifferenceQuotient (separated)
 open GaussianRationalDistanceOrder (distance_symmetric distance_congr)
 open GaussianRationalFiniteSum (sum)
-open GaussianRationalHorner (qmul qadd positive_product)
+open GaussianRationalHorner (qmul qadd)
 open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianRationalRoundedPower (distance_mul_left_one)
@@ -54,18 +54,14 @@ open EndpointDecayQuadrature (decayError finite_strict_right_dirichlet_decay)
 open MellinBridgeClassSum (chainNum chainDen)
 open MellinBridgePower (mellinPoint atomFactor atom_factor_bound raw_clock_paid point_gap)
 open MellinTwistBridge (dirichlet_against_residue)
-open MellinTwistCoefficient (residueBody)
 open MellinTwistPrincipal (principalName principal_prefix_against_name)
 open MellinTwistQuadrature (twistBridgeError twistTailError twistClassError)
 open MellinTwistTail (residue_tail)
-open PrimeRemainderComplexFiniteEuler (weightBody weightData)
-open PrimeRemainderDirectTwistedFubini (parameters)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeDen)
 open PrimeRemainderLegendreSampleReadback (twistPhaseClock)
 open PrimeRemainderMellinActivePrimitive (primitiveCost)
 open PrimeRemainderMellinCutoffKernel (cost)
 open PrimeRemainderMellinDirichletPrefix (panels)
-open PrimeRemainderMellinFiniteDirichlet (dirichletSum)
 open PrimeRemainderMellinPrimePrimitive (ready mass)
 open PrimeRemainderMellinPrimeRows (sourceMass source_mass_positive)
 open PrimeRemainderMellinPrimeTranspose (covers nodeBody)
@@ -76,7 +72,7 @@ open RawCharacterFractionalLogWeight (stride)
 open RetainedCharacterColumnCancellation (relativeColumnPrecision)
 open SignedGammaWindowSelection.Grid (scalarAt)
 open StageOneOverlapClassSum (headCutoff headPrecision headClock nameClock)
-open WideRightNames (characterNames twistedNames twistedNameModel name_model_split residue_against_name_model)
+open WideRightNames (characterNames twistedNames name_model_split residue_against_name_model)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -133,34 +129,29 @@ theorem mellin_against_names_decay (g : Grid) (pM zM BM : PTm 1)
   intro p X s I e D
   let K := headClock r a b j (b*H) b
   let T := pw E W
-  let Cn := StandardGaussianFiniteFolds.naturalPoint (succ (count q))
   let zz := mellinPoint a b j (b*H) b
-  let P := parameters q d (characterClock p) (weightData p K p a b j (b*H) b)
-  have hS1 : Γ ⊢[PRAAx] le one (sourceMass g.source x*E) := positive_product _ _ (source_mass_positive _ x) hE
-  have hSR : Γ ⊢[PRAAx] le one (unit s'*unit r) := positive_product _ _ (unit_positive s') (unit_positive r)
-  have h12 := positive_product _ _ hS1 (unit_positive p)
-  have h123 := positive_product _ _ h12 (unit_positive t)
+  have hS1 : Γ ⊢[PRAAx] le one (sourceMass g.source x*E) := by
+    ipra_metric_pos with [source_mass_positive g.source x]
   have hU : Γ ⊢[PRAAx] le one (unit r₀) := unit_positive r₀
   -- separation of the Mellin point, from the quadrature
   have sep : Γ ⊢[PRAAx] separated zz (b*b) := by
-    ipra_eqSubsts (separated (var 0) (var 1) : Fm PTm 2) with [hZ,hB] from hready.andE₁
-      using [GaussianNamedDifferenceQuotient.subst_separated]
+    ipra_rw [← hZ, ← hB]
+    exact hready.andE₁
   have sep' : Γ ⊢[PRAAx] separated (shifted zz (b*b)) (b*b) := by
-    ipra_eqSubsts (separated (shifted (var 0) (var 1)) (var 1) : Fm PTm 2) with [hZ,hB] from hready.andE₂.andE₁
-      using [GaussianNamedDifferenceQuotient.subst_separated,GaussianGammaEulerHeadShift.subst_shifted]
+    ipra_rw [← hZ, ← hB]
+    exact hready.andE₂.andE₁
   have Ibound : Γ ⊢[PRAAx] bounded I (b*b*(b*b)) one := atom_factor_bound zz (b*b) sep sep'
   -- 1. the quadrature against its Dirichlet prefix, with decaying endpoints
   have gap : Γ ⊢[PRAAx] PrimeRemainderMellinStrictRight.gap (scalarAt zM x) (scalarAt BM x) W := by
-    ipra_eqSubsts (PrimeRemainderMellinStrictRight.gap (var 0) (var 1) (var 2) : Fm PTm 3)
-      with [hZ.eqSymm,hB.eqSymm,.eqRefl W] from point_gap a b j (b*H) b W ha hWb
-      using [PrimeRemainderMellinStrictRight.subst_gap]
-  exact MellinBridgeClassSum.triangle (positive_product _ _ h123 hSR) hU
+    ipra_rw [hZ, hB]
+    exact point_gap a b j (b*H) b W ha hWb
+  exact MellinBridgeClassSum.triangle (by ipra_metric_pos) hU
     -- the name model, split
     (distance_congr (.eqRefl _)
       (qmul_congr (.eqRefl I) (name_model_split q d s a b j (b*H) (eulerPrefix q p K p a b j (b*H) b X zero)))
       (.eqRefl _) (.eqRefl _)
-      (MellinBridgeClassSum.triangle h123 hSR
-        (MellinBridgeClassSum.triangle h12 (unit_positive t)
+      (MellinBridgeClassSum.triangle (by ipra_metric_pos) (by ipra_metric_pos)
+        (MellinBridgeClassSum.triangle (by ipra_metric_pos) (unit_positive t)
           (MellinBridgeClassSum.triangle hS1 (unit_positive p)
             (distance_symmetric _ _ _ _ hS1 (distance_mul_left_one hS1 (CharacterPiRadius.natural_point_bounded _)
               (finite_strict_right_dirichlet_decay g pM zM BM R E W G x hE hW hR paid gap zeroOffset hready cover gridPaid)))
@@ -171,7 +162,8 @@ theorem mellin_against_names_decay (g : Grid) (pM zM BM : PTm 1)
           (distance_mul_left_one (unit_positive t) Ibound
             (residue_tail q d (characterClock p) p K p a b j (b*H) b T X t hb ha (le_add_right _ _) hb hTt hXt)))
         -- 4. the residue sum at X against the name model
-        (distance_mul_left_one hSR Ibound (residue_against_name_model r q d a b H j s' hq hd ho hc hb ha htw hrel))))
+        (distance_mul_left_one (by ipra_metric_pos) Ibound
+          (residue_against_name_model r q d a b H j s' hq hd ho hc hb ha htw hrel))))
     -- the principal prefix against its name
     (distance_mul_left_one hU Ibound (distance_difference_same _ _ _ _ _ _ _ hU
       (GaussianNameArithmetic.sum_distance _ _ _ _ _ _ _ hU

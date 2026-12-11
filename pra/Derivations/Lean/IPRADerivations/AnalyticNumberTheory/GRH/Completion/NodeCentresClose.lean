@@ -60,14 +60,14 @@ open CenteredGeometricPrimeMoment (Data)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianExponentialReference (unit_monotone)
 open GaussianGammaRealValues (projection projection_distance)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric)
+open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
 open GaussianRationalMetric (distanceBounded)
 open GaussianReconstructionRoots (distance_triangle)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid integerCutoff)
 open PrimeRemainderCenterCofinality (centerClock centers_at_precision)
 open PrimeRemainderCenterName (source)
 open PrimeRemainderCenterObservation (center withCenterObservation)
-open PrimeRemainderCenterProgram (original_center_at subst_center subst_twist_table)
+open PrimeRemainderCenterProgram (original_center_at)
 open PrimeRemainderPairedSourceConfiguration (Inputs centerStage configuredSource originalSource
   harmonic_horizons_paid)
 open PrimeRemainderTwistOrdinal (table)
@@ -102,13 +102,13 @@ theorem centre_close (data data' : Data) (z z' : PTm 1) (x y q d J s t r : PTm n
   have hF : Γ ⊢[PRAAx] le one F := GammaEulerMesh.factorial_positive _
   have hF' : Γ ⊢[PRAAx] le one F' := GammaEulerMesh.factorial_positive _
   have hU : Γ ⊢[PRAAx] le one U := unit_positive r
-  have proj : Γ ⊢[PRAAx] projection (scalarAt z x) ≐ projection (center s q d J (table q d)) := by
-    ipra_congr (projection (var 0) : PTm 1) with [hRead]
-  have proj' : Γ ⊢[PRAAx] projection (scalarAt z' y) ≐ projection (center t q d J (table q d)) := by
-    ipra_congr (projection (var 0) : PTm 1) with [hRead']
-  have mid := distance_congr proj.eqSymm proj'.eqSymm (.eqRefl _) (.eqRefl _)
-    (projection_distance _ _ one U hU (centers_at_precision r q d J s t hSrc.andE₁ hSrc.andE₂.andE₁
-      hSrc.andE₂.andE₂.andE₁ hSrc.andE₂.andE₂.andE₂ hs ht))
+  unfold source at hSrc
+  ipra_rcases hSrc as ⟨h1, h2, h3, h4⟩
+  have mid := distance_congr
+    (by ipra_rw [hRead] : Γ ⊢[PRAAx] projection (center s q d J (table q d)) ≐ projection (scalarAt z x))
+    (by ipra_rw [hRead'] : Γ ⊢[PRAAx] projection (center t q d J (table q d)) ≐ projection (scalarAt z' y))
+    (.eqRefl _) (.eqRefl _)
+    (projection_distance _ _ one U hU (centers_at_precision r q d J s t h1 h2 h3 h4 hs ht))
   have left := distance_congr (.eqRefl _) (projection_readback _).eqSymm (.eqRefl _) (.eqRefl _)
     (stored_center_distance (Γ := Γ) data z x)
   have right := distance_symmetric _ _ _ _ hF' (distance_congr (.eqRefl _) (projection_readback _).eqSymm
@@ -122,18 +122,15 @@ theorem centre_small (z w F F' ρ r : PTm n) (hF : Γ ⊢[PRAAx] le (unit ρ) F)
     (hr : Γ ⊢[PRAAx] le ρ r) (hF' : Γ ⊢[PRAAx] le (unit ρ) F')
     (h : Γ ⊢[PRAAx] distanceBounded z w (unit r*F'+F*F'+F*unit r) (F*unit r*F')) :
     Γ ⊢[PRAAx] distanceBounded z w (num 3) (unit ρ) := by
-  refine distance_radius_mono _ _ _ _ _ _ ?_ (unit_positive ρ) ?_ h
-  · ipra_pos [le_trans (unit_positive ρ) hF, unit_positive r, le_trans (unit_positive ρ) hF']
-  · ipra_le! with [hF, unit_monotone hr, hF']
+  ipra_radius_mono h with [hF, unit_monotone hr, hF']
 
 /-! ### The horizon floor at the nodes -/
 
 private theorem le_fact (H : PTm n) : Γ ⊢[PRAAx] le H (fact H) := by
   ipra_cases (zero_or_succ H) as [h0, hs]
-  · exact le_congr h0.eqSymm (.eqRefl _) (zero_le _)
-  · let p := pred H
-    have e := (congrAp2 factF hs (.eqRefl zero)).eqTrans (fact_succ p zero)
-    ipra_le! with [hs, e, GammaEulerMesh.factorial_positive p]
+  · ipra_le! with [h0]
+  · ipra_rw [hs, fact_succ]
+    ipra_le! with [GammaEulerMesh.factorial_positive (pred H)]
 
 /-- **The horizon floor at every node**: `F_i ≥ mesh(logMin(s₀)(x)) = 4·2^{logMin(x)}`. -/
 theorem node_horizon_floor (g : Grid) (s₀ : Inputs) (i x : PTm n) :
@@ -169,15 +166,7 @@ theorem node_centre_close (g : Grid) (s₀ : Inputs) (i x r : PTm n) (data' : Da
       data.arithmetic.twist c.length (table data.arithmetic.modulus data.arithmetic.twist)) X ≐
       center sX q d J (table q d) := by
     rw [original_center_at]
-    show Γ ⊢[PRAAx] center sX (scalarAt (scalarAt s₀.leftModulus (sndT (var 0))) (pairT k x))
-        (scalarAt (scalarAt s₀.twist (sndT (var 0))) (pairT k x))
-        (scalarAt (scalarAt s₀.length (sndT (var 0))) (pairT k x))
-        (table (scalarAt (scalarAt s₀.leftModulus (sndT (var 0))) (pairT k x))
-          (scalarAt (scalarAt s₀.twist (sndT (var 0))) (pairT k x))) ≐ center sX q d J (table q d)
-    ipra_congr (center (var 0) (var 1) (var 2) (var 3) (table (var 1) (var 2)) : PTm 4)
-      with [(Prf.eqRefl sX : Γ ⊢[PRAAx] sX ≐ sX), at_cutoff_field s₀.leftModulus k x,
-        at_cutoff_field s₀.twist k x, at_cutoff_field s₀.length k x]
-      using [subst_center, subst_twist_table]
+    ipra_rw* [at_cutoff_field]
   exact centre_close data data' _ z' X y q d J sX t r srcF
     (node_centre_stage s₀ (lift (blockOrder g)) k x r hExt) ht hRead hRead'
 

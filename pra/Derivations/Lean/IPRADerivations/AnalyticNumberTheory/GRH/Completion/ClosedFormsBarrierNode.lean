@@ -45,8 +45,7 @@ open GaussianEulerIntegrandName (coefficient powerF)
 open GaussianEulerPowerIncrement (point)
 open GaussianGammaEulerHeadShift (shifted)
 open GaussianNameArithmetic (multiplyF multiplyData multiplyModulus)
-open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_triangle_same distance_radius_mono
-  distance_two_errors)
+open GaussianRationalDistanceOrder (distance_congr distance_two_errors)
 open GaussianRationalHorner (qadd qmul)
 open GaussianRationalMetric (qnegative distanceBounded bounded)
 open GaussianRationalPowerAlgebra (qmul_commutative)
@@ -101,10 +100,9 @@ theorem node_value (p z B z' B' t a b j k u r K : PTm n)
     ClosedFormsPowerNames.power_regular (coefficient (shifted z B) B) a b hs
   have hrq : Γ ⊢[PRAAx] le r q := le_trans (le_add_right r _) (le_add_right _ _)
   -- the barrier is at most two
-  have hβ : Γ ⊢[PRAAx] bounded β two one :=
-    GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _ (unit_positive u) (le_refl one)
-      (le_congr (Common.mul_one_right _).eqSymm (.eqRefl _) (barrier_bounds a b j w (unit u) hab).andE₁)
-      (radius_bounded _ _ (unit_positive u))
+  have hβ : Γ ⊢[PRAAx] bounded β two one := by
+    ipra_radius_mono (radius_bounded _ _ (unit_positive u))
+      with [(barrier_bounds a b j w (unit u) hab).andE₁]
   -- E1: the Mellin power from the clock `p` to the clock `q`
   have e1 : Γ ⊢[PRAAx] distanceBounded (qmul β (ap2 powerF p μd)) (qmul β μq) (two*two) (unit r) :=
     distance_mul_left_one hr hβ
@@ -112,26 +110,22 @@ theorem node_value (p z B z' B' t a b j k u r K : PTm n)
         (GaussianExponentialReference.unit_monotone hrp) (GaussianExponentialReference.unit_monotone hrq)
         (GaussianNameEquivalence.point_at powerF μd p q hμ))
   -- E2: the barrier against twice the representative at the clock `q`
+  have hμK : Γ ⊢[PRAAx] bounded μq K one := by
+    ipra_radius_mono (GaussianNameBounds.sample_bound powerF μd q hμ)
   have e2 : Γ ⊢[PRAAx] distanceBounded (qmul β μq) (qmul twoPoint (qmul μq (ap2 RepF q ρd))) (K*one) (unit r) :=
     distance_congr (qmul_commutative _ _)
       (by ipra_gauss_eq using [PrimeRemainderPositiveLaplaceExponentialRepresentative.sample, repData])
       (.eqRefl _) (.eqRefl _)
-      (distance_mul_left_one hr
-        (GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _ (le_refl one) (le_refl one)
-          (mul_le_mul_right one hK) (GaussianNameBounds.sample_bound powerF μd q hμ))
-        (observations_agree a b j k r u q hab hb hu (le_add_left _ _)))
+      (distance_mul_left_one hr hμK (observations_agree a b j k r u q hab hb hu (le_add_left _ _)))
   -- E4: the product of the samples against the named product
+  have hcut : Γ ⊢[PRAAx] le ((productModulus z B a b j w+one)*unit r) (unit q) :=
+    le_trans (GaussianFastValueCut.query_budget (productModulus z B a b j w+one) r)
+      (GaussianExponentialReference.unit_monotone (le_add_right _ _))
   have e4 : Γ ⊢[PRAAx] distanceBounded (qmul twoPoint (qmul μq (ap2 RepF q ρd)))
       (qmul twoPoint (ap2 (multiplyF powerF RepF) q (multiplyData powerF RepF μd ρd))) (two*one) (unit r) :=
-    distance_mul_left_one hr two_bound
-      (distance_radius_mono _ _ _ _ one (unit r) (unit_positive q) hr
-        (le_congr (.eqRefl _) (one_mul (unit q)).eqSymm
-          (le_trans (GaussianFastValueCut.query_budget (productModulus z B a b j w+one) r)
-            (GaussianExponentialReference.unit_monotone
-              (le_add_right (GaussianFastValueCut.exponent (productModulus z B a b j w+one) r) (exponentialClock a b j k r)))))
-        (distance_symmetric _ _ _ _ (unit_positive q)
-          (GaussianNameRingLaws.multiply_sample_error powerF RepF μd ρd q hμ
-            (ClosedFormsPowerNames.representative_regular a b j w hs))))
+    distance_mul_left_one hr two_bound (by
+      ipra_radius_mono (GaussianNameRingLaws.multiply_sample_error powerF RepF μd ρd q hμ
+        (ClosedFormsPowerNames.representative_regular a b j w hs)) with [hcut] using [productModulus])
   -- E5: the named product against the power at `(z', B')`
   have e5 : Γ ⊢[PRAAx] distanceBounded
       (qmul twoPoint (ap2 (multiplyF powerF RepF) q (multiplyData powerF RepF μd ρd)))
@@ -141,9 +135,7 @@ theorem node_value (p z B z' B' t a b j k u r K : PTm n)
         (GaussianExponentialReference.unit_monotone hrq) (GaussianExponentialReference.unit_monotone hrt)
         (GaussianNameEquivalence.cross_at _ _ _ _ q t
           (ClosedFormsPowerNames.mellin_barrier_product z B z' B' a b j w hs (Common.one_le_succ k) hcoef)))
-  exact distance_congr (qmul_commutative _ _) (.eqRefl _) (.eqRefl _) (.eqRefl _)
-    (distance_triangle_same _ _ _ _ _ _ hr
-      (distance_triangle_same _ _ _ _ _ _ hr (distance_triangle_same _ _ _ _ _ _ hr e1 e2) e4) e5)
+  ipra_metric_chain [qmul_commutative (point p (shifted z B) B a b) β, e1, e2, e4, e5] using [valueBudget]
 
 /-- **One node, with the Jacobian `1/b`**: the node comparison of `ClosedFormsBarrierSum`. -/
 theorem node_share (p z B z' B' t a b j k u r K : PTm n)

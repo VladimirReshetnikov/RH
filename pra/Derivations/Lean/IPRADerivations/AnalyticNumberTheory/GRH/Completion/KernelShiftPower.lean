@@ -54,16 +54,13 @@ open GaussianEulerPowerIncrement (point)
 open GaussianGammaEulerHeadShift (shifted)
 open GaussianGammaFiniteApproximantName (exponential_input)
 open GaussianNameArithmetic (addF addData multiplyModulus)
-open GaussianNameEquivalence (crossEquivalent cross_at cross_trans)
+open GaussianNameEquivalence (cross_at cross_trans)
 open GaussianRadiusExponentialName (nameF data)
 open GaussianExponentialRadiusIndependence (input_widen same_input_cross independent_radii_proper)
 open GaussianExponentialReference (add_input recode_fixed unit_monotone)
-open GaussianRationalHorner (qadd qmul ofGaussian qmul_canonical ofGaussian_canonical positive_product)
+open GaussianRationalHorner (qadd qmul ofGaussian qmul_canonical)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalSyntheticDivision (qadd_congr qone)
-open GaussianRationalReciprocal (bound_congr)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same
-  distance_two_errors)
+open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_triangle_same distance_two_errors)
 open PrimeRemainderPositiveLaplaceRationalExponential (exponentF exponentData powerCost)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -94,8 +91,7 @@ theorem kernel_power (q p p' m a b J W z B Z D K K' : PTm n)
   have iy := exponential_input f y (GaussianEulerIntegrandName.power_exponent_regular z B a b (.andI hB (.andI ha hb)))
   have iy' := exponential_input f y' (GaussianEulerIntegrandName.power_exponent_regular Z D a b (.andI hD (.andI ha hb)))
   have iR₁ : Γ ⊢[PRAAx] GaussianRadiusExponentialName.input f R x₁ := input_widen f _ R x₁ i₁ (le_add_right _ _)
-  have iRy : Γ ⊢[PRAAx] GaussianRadiusExponentialName.input f R y :=
-    input_widen f _ R y iy (le_congr (.eqRefl _) (add_comm _ _) (le_add_right _ _))
+  have iRy : Γ ⊢[PRAAx] GaussianRadiusExponentialName.input f R y := input_widen f _ R y iy (by dsimp only [R]; ipra_le!)
   have hR : Γ ⊢[PRAAx] le one R := le_trans (GaussianNameBounds.U_positive f x₁) (le_add_right _ _)
   have mk : Γ ⊢[PRAAx] le M (unit k) := unit_monotone (le_trans hq (le_add_right _ _))
   -- the kernel against the exponential of `x₁` at the common radius
@@ -108,11 +104,7 @@ theorem kernel_power (q p p' m a b J W z B Z D K K' : PTm n)
   have dP : Γ ⊢[PRAAx] distanceBounded P Zs two M :=
     distance_two_errors _ _ _ _ _ (unit_positive p) (unit_positive k) hM (unit_monotone hp) mk
       (cross_at _ _ _ _ p k (same_input_cross f _ R y iy iRy))
-  have hZ : Γ ⊢[PRAAx] bounded Zs (two+K') one :=
-    bound_congr (.eqRefl _) (by ipra_ring) (one_mul one)
-      (GaussianReconstructionRoots.norm_from_distance Zs P two one K' one (le_refl one) (le_refl one)
-        (distance_radius_mono _ _ _ _ _ _ hM (le_refl one)
-          (by dsimp only [M] at hM ⊢; ipra_le! with [hM]) (distance_symmetric _ _ _ _ hM dP)) hP)
+  have hZ : Γ ⊢[PRAAx] bounded Zs (two+K') one := by ipra_metric_chain [dP, hP]
   -- the product of the samples
   have pd : Γ ⊢[PRAAx] distanceBounded (qmul A Zs) (qmul κ P) (two*(two+K')+K*two) M :=
     GaussianNameArithmetic.product_distance A κ Zs P two two M (two+K') K hM
@@ -158,17 +150,16 @@ theorem shift_point (z B J W : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hW : Γ ⊢
 
 /-- The power exponent of `shifted z B` over `B` is `z/B`. -/
 theorem shifted_exponent (z B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
-    Γ ⊢[PRAAx] coefficient (shifted z B) B ≐ ofGaussian z B :=
-  (GaussianEulerIntegrationByPartsParameterShift.shifted_coefficient z B hB).eqTrans
-    ((GaussianReciprocalHorner.qadd_commutative _ _).eqTrans
-      (GaussianRationalLinearProduct.add_sub_right qone (ofGaussian z B) (ofGaussian_canonical _ _ hB)))
+    Γ ⊢[PRAAx] coefficient (shifted z B) B ≐ ofGaussian z B := by
+  ipra_rw [GaussianEulerIntegrationByPartsParameterShift.shifted_coefficient z B hB]
+  ipra_gauss_eq
 
 /-- The exponent identity of `kernel_power` for the shifted Mellin parameter. -/
 theorem shift_coefficient (z B J W : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hW : Γ ⊢[PRAAx] le one W) :
     Γ ⊢[PRAAx] qadd (coefficient (shifted (shiftNumerator z B J W) (B*W)) (B*W)) (radiusPoint J W) ≐
-      coefficient (shifted z B) B :=
-  (qadd_congr (shifted_exponent _ _ (positive_product _ _ hB hW)) (.eqRefl _)).eqTrans
-    ((shift_point z B J W hB hW).eqTrans (shifted_exponent z B hB).eqSymm)
+      coefficient (shifted z B) B := by
+  ipra_gauss_eq with [shifted_exponent (shiftNumerator z B J W) (B*W) (by ipra_metric_pos),
+    shifted_exponent z B hB, shift_point z B J W hB hW]
 
 /-- **The Mellin form**: `κ · y^(-s)` against `y^(-(s+θ))` at one clock `p` of the Mellin power. -/
 theorem kernel_mellin_power (q p m a b J W z B K K' : PTm n)
@@ -179,7 +170,7 @@ theorem kernel_mellin_power (q p m a b J W z B K K' : PTm n)
     Γ ⊢[PRAAx] distanceBounded
       (qmul (PrimeRemainderPositiveLaplaceExponentialRepresentative.sample q a b J W) (point p (shifted z B) B a b))
       (point p (shifted (shiftNumerator z B J W) (B*W)) (B*W) a b) (powerError K K') (unit m) :=
-  kernel_power q p p m a b J W (shifted z B) B _ (B*W) K K' ha hb hW hB (positive_product _ _ hB hW) hq hp hp
+  kernel_power q p p m a b J W (shifted z B) B _ (B*W) K K' ha hb hW hB (by ipra_metric_pos) hq hp hp
     (shift_coefficient z B J W hB hW) hκ hP
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.KernelShiftPower

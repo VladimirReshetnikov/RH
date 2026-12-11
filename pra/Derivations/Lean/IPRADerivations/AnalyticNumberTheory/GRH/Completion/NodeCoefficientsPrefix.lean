@@ -5,6 +5,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderMel
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderPositiveLaplaceBarrierName
 import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianRationalDistanceOrder
 import IPRADerivations.Analysis.Euler.Integration.Incomplete.IntegerValues.GaussianEulerIncompleteFactorialDenominator
+import IPRADerivations.Core.LogicTactics
 
 /-!
 # The Mellin prime prefixes of two smoothing sources with the same twist and modulus
@@ -70,7 +71,6 @@ open PrimeRemainderRationalCutoffMonotonicity (body numerator parameters body_at
 open RetainedPrimePowerCoefficients (base indicator indicator_support)
 open RetainedWeightedMangoldtAgreement (weighted_mangoldt_at)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
-open NodeCoefficientsRounding (weight)
 open NodeCoefficientsMesh (meshError weight_close)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -142,18 +142,18 @@ theorem lam_close (M M' H H' j k : PTm n) (hM : Γ ⊢[PRAAx] le one M) (hM' : �
   have wm' := weighted_mangoldt_at (Γ := Γ) wt j (pairT M' (fact H'))
   have cases : Γ ⊢[PRAAx] (indicator j ≐ zero) ⋎ (indicator j ≐ one) := by
     unfold indicator; exact LeanProofs.IPRA.Foundations.BoundedSyntax.bit_cases _ _
-  refine .orE cases
-    (close_of_zero _ _ _ _ _ _ _ (wm.wk.eqTrans (mul_eq_zero_of_left Prf.hyp0))
-      (wm'.wk.eqTrans (mul_eq_zero_of_left Prf.hyp0))) ?_
-  have sup := indicator_support (Γ := (indicator j ≐ one) :: Γ) j Prf.hyp0
-  have hp1 : (indicator j ≐ one) :: Γ ⊢[PRAAx] le one (base j) := le_trans Common.one_le_two sup.andE₁.andE₁
-  have close := weight_close M M' H H' (base j) k hM.wk hM'.wk hp1
-    (le_trans (le_congr (pw_one _) sup.andE₂.andE₂ (PowerCleared.pw_le_exp (Common.pos_of_one_le hp1) sup.andE₂.andE₁))
-      hj.wk)
-  exact close_of_weight _ _ _ _ _ _ _ _ _
-    (wm.wk.eqTrans ((congrMul Prf.hyp0 (.eqRefl _)).eqTrans ((one_mul _).eqTrans (wt_at _ _ _))))
-    (wm'.wk.eqTrans ((congrMul Prf.hyp0 (.eqRefl _)).eqTrans ((one_mul _).eqTrans (wt_at _ _ _))))
-    close.andE₁ close.andE₂
+  ipra_rcases cases as h0 | h1 with [hM, hM', hj, wm, wm']
+  · ipra_rw [h0, zero_mul] at wm
+    ipra_rw [h0, zero_mul] at wm'
+    exact close_of_zero _ _ _ _ _ _ _ wm wm'
+  · ipra_rcases indicator_support j h1 as ⟨hprime, hexp, hpow⟩
+    have hp1 : _ ⊢[PRAAx] le one (base j) := le_trans Common.one_le_two hprime.andE₁
+    have hp := PowerCleared.pw_le_exp (Common.pos_of_one_le hp1) hexp
+    ipra_rw [pw_one, hpow] at hp
+    ipra_rcases weight_close M M' H H' (base j) k hM hM' hp1 (by ipra_le! with [hp, hj]) as ⟨c1, c2⟩
+    ipra_rw [h1, one_mul, wt_at] at wm
+    ipra_rw [h1, one_mul, wt_at] at wm'
+    exact close_of_weight _ _ _ _ _ _ _ _ _ wm wm' c1 c2
 
 /-! ### One row -/
 
@@ -182,14 +182,13 @@ theorem row_core (r M M' H H' K K' j k a b : PTm n) (hr : Γ ⊢[PRAAx] le r two
           two * fact K' * meshError M M' (fact H) (fact H') k * (quo (fact K) j * monus a (b * j))) ⋏
       le (M * M' * fact H * fact K * (r * Lam wt j (pairT M' (fact H')) * quo (fact K') j * monus a (b * j)))
         (M * M' * fact H' * fact K' * (r * Lam wt j (pairT M (fact H)) * quo (fact K) j * monus a (b * j)) +
-          two * fact K' * meshError M M' (fact H) (fact H') k * (quo (fact K) j * monus a (b * j))) :=
-  .orE (zero_or_succ j)
-    (have lam0 (y : PTm n) : (j ≐ zero) :: Γ ⊢[PRAAx] Lam wt j y ≐ zero :=
-      (congrAp2 (sumF _) (congrSucc Prf.hyp0) (congrPairT Prf.hyp0 (.eqRefl _))).eqTrans
-        (FactorialLambda.lam_zero wt y)
-    row_zero _ _ _ _ _ _ _ _ _ (lam0 _) (lam0 _))
-    (row_pos r M M' H H' K K' j k a b hr.wk hM.wk hM'.wk hK.wk hK'.wk hj.wk
-      (Common.one_le_of_pos Prf.hyp0))
+          two * fact K' * meshError M M' (fact H) (fact H') k * (quo (fact K) j * monus a (b * j))) := by
+  ipra_rcases zero_or_succ j as h0 | hs with [hr, hM, hM', hK, hK', hj]
+  · have lam0 (y : PTm n) : ((j ≐ zero) :: Γ) ⊢[PRAAx] Lam wt j y ≐ zero := by
+      ipra_rw [h0]
+      exact FactorialLambda.lam_zero wt y
+    exact row_zero _ _ _ _ _ _ _ _ _ (lam0 _) (lam0 _)
+  · exact row_pos r M M' H H' K K' j k a b hr hM hM' hK hK' hj (Common.one_le_of_pos hs)
 
 /-- **One row of the two prefixes, read from the sources.** -/
 theorem row_close (s₁ s₂ : SmoothingData) (X Y a b k j : PTm n)
@@ -211,16 +210,11 @@ theorem row_close (s₁ s₂ : SmoothingData) (X Y a b k j : PTm n)
   rw [hinge_weight_at] at eE
   have residue : Γ ⊢[PRAAx] twistedResidue (scalarAt s₂.twist Y) (scalarAt s₂.modulus Y) j ≐
       twistedResidue (scalarAt s₁.twist X) (scalarAt s₁.modulus X) j := by
-    ipra_congr (twistedResidue (var 0) (var 1) (var 2) : PTm 3) with [hd.eqSymm, hq.eqSymm, .eqRefl j]
-      using [twistedResidue, subst_eqb, subst_inst2, subst_ap2, PTm.subst_add, PTm.subst_monus,
-        PTm.subst_succ, PTm.subst_zero]
-  have eR' := eR.eqTrans (congrMul (.eqRefl _) (congrMul (congrMul (congrMul residue (.eqRefl _)) (.eqRefl _))
-    (.eqRefl _)))
-  have core := row_core (twistedResidue (scalarAt s₁.twist X) (scalarAt s₁.modulus X) j)
+    ipra_rw [hd, hq]
+  ipra_rw* [eL, eR, eE, residue]
+  exact row_core (twistedResidue (scalarAt s₁.twist X) (scalarAt s₁.modulus X) j)
     (scalarAt s₁.mesh X) (scalarAt s₂.mesh Y) (scalarAt s₁.horizon X) (scalarAt s₂.horizon Y)
     (scalarAt s₁.cutoff X) (scalarAt s₂.cutoff Y) j k a b (twisted_residue_le_two _ _ _) hM hM' hK hK' hj
-  exact .andI (le_congr eL.eqSymm (congrAdd eR' eE).eqSymm core.andE₁)
-    (le_congr eR'.eqSymm (congrAdd eL eE).eqSymm core.andE₂)
 
 /-! ### The two prefixes -/
 
@@ -279,10 +273,10 @@ theorem cleared_distance (P P' KF F KF' F' a b M M' W : PTm n)
   have hDD : Γ ⊢[PRAAx] le one ((KF * F * a * b) * (KF' * F' * a * b)) := by ipra_pos
   refine distance_congr (radius_rescale _ _ _ hD hD')
     ((radius_congr (.eqRefl _) (mul_comm _ _)).eqTrans (radius_rescale _ _ _ hD' hD)) (.eqRefl _) (.eqRefl _) ?_
-  refine .orE (le_total (P' * (KF * F * a * b)) (P * (KF' * F' * a * b))) ?_ ?_
-  · exact same_denominator_distance _ _ _ _ _ hDD.wk hB.wk Prf.hyp0 (gap_of (by ipra_le! with [dir1.wk]) Prf.hyp0)
-  · exact distance_symmetric _ _ _ _ hB.wk
-      (same_denominator_distance _ _ _ _ _ hDD.wk hB.wk Prf.hyp0 (gap_of (by ipra_le! with [dir2.wk]) Prf.hyp0))
+  ipra_rcases le_total (P' * (KF * F * a * b)) (P * (KF' * F' * a * b)) as hc | hc with [dir1, dir2, hB, hDD]
+  · exact same_denominator_distance _ _ _ _ _ hDD hB hc (gap_of (by ipra_le! with [dir1]) hc)
+  · exact distance_symmetric _ _ _ _ hB
+      (same_denominator_distance _ _ _ _ _ hDD hB hc (gap_of (by ipra_le! with [dir2]) hc))
 
 /-- **The Mellin prime prefixes of two sources.** For equal twist and modulus values, meshes
 `M, M' ≥ 1` and cutoffs `K, K' ≥ k`, at `1 ≤ a, b`:

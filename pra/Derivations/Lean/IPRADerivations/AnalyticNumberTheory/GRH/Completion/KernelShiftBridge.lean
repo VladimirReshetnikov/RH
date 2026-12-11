@@ -59,19 +59,16 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.KernelShiftBridge
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
+open GaussianDominantPairAlgebra (radius_bounded)
 open GaussianEulerPowerIncrement (point)
-open GaussianGammaEulerHeadShift (shifted)
-open GaussianRationalFiniteSum (sum sum_canonical)
-open GaussianRationalHorner (qadd qmul positive_product)
+open GaussianRationalFiniteSum (sum)
+open GaussianRationalHorner (qadd qmul)
 open GaussianRationalMetric (qsub bounded distanceBounded)
-open GaussianRationalSyntheticDivision (qadd_congr qsub_congr qmul_congr qadd_sub_cancel)
-open GaussianRationalReciprocal (bound_congr bounded_product)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalRoundedPower (distance_mul_left)
 open GaussianRationalRiemannRefinement (termsDistance sum_distance)
 open GaussianScalarExponentialProductTail (termsBounded subst_termsBounded term_bound_at)
-open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeNum nodeDen kernel density weight weightBody weight_body_at
+open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeNum nodeDen kernel weight weightBody weight_body_at
   sourceReady nearRows subst_sourceReady)
 open PrimeRemainderMellinPrimeTranspose (nodeBody)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
@@ -80,7 +77,7 @@ open WindowBridgeSum (times times_at windowBody window_body_at barrierBody centr
   window_mellin_bridge)
 open JoinNoGoMass (kernelBody kernel_body_at)
 open DensityUpperMass (kernelCap nodeRange subst_nodeRange)
-open DensityUpperCap (density_cap bounded_rescale)
+open DensityUpperCap (density_cap)
 open KernelShiftPower (powerError shiftNumerator kernel_mellin_power)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -112,12 +109,9 @@ theorem mellin_body_at (g : Grid) (p z B : PTm 1) (i x : PTm n) :
 theorem share_cap (g : Grid) (i x L : PTm n) (hs : Γ ⊢[PRAAx] sourceReady g x)
     (hr : Γ ⊢[PRAAx] le (nodeNum g i x) (pw two L*nodeDen g x)) :
     Γ ⊢[PRAAx] bounded (windowShare g i x) (two+L+scalarAt g.centerPos x) (nodeDen g x) := by
-  have hb : Γ ⊢[PRAAx] le one (nodeDen g x) := unit_positive _
-  have ha : Γ ⊢[PRAAx] le one (nodeNum g i x) := le_trans hb (le_add_right _ _)
-  exact bounded_rescale _ _ _ _ _ (positive_product _ _ hb ha) hb
-    (bounded_product _ _ (nodeNum g i x*(two+L+scalarAt g.centerPos x)) (nodeDen g x) one (nodeNum g i x) hb ha
-      (density_cap g i x L hs hr) (radius_bounded one _ ha))
-    (le_congr (.eqRefl _) (by ipra_ring) (le_refl _))
+  have hd := density_cap g i x L hs hr
+  have ha : Γ ⊢[PRAAx] le one (nodeNum g i x) := by ipra_metric_pos using [nodeNum, nodeDen]
+  ipra_bound_arith with [hd, radius_bounded one (nodeNum g i x) ha] using [windowShare]
 
 theorem regroup (P ρ j κ : PTm n) :
     Γ ⊢[PRAAx] qmul P (qmul ρ (qmul j κ)) ≐ qmul (qmul ρ j) (qmul κ P) := by
@@ -160,12 +154,12 @@ theorem window_shifted_bridge (g : Grid) (p z B : PTm 1) (N x m L K K' : PTm n)
   let Z' := shiftedZ g z B; let B' := shiftedB g B; let M' := mellinBody g p Z' B'
   let SW := sum (times M' (windowBody g)) N x; let SP := sum (nodeBody g p Z' B') N x
   let SC := sum (times M' (centreBody g)) N x
-  refine distance_congr (.eqRefl _)
-    ((qsub_congr (((GaussianRationalSumAlgebra.qadd_associative SW SP SC).eqSymm.eqTrans
-        (window_mellin_bridge g p Z' B' N x hs hn)).eqSymm.eqTrans
-      (GaussianReciprocalHorner.qadd_commutative SW (qadd SP SC))) (.eqRefl _)).eqTrans
-      (qadd_sub_cancel (qadd SP SC) SW (sum_canonical _ _ _))).eqSymm (.eqRefl _) (.eqRefl _)
-    (sum_distance _ _ N x x _ _ (positive_product _ _ (unit_positive _) (unit_positive _)) ?_)
+  have hbridge : Γ ⊢[PRAAx]
+      qsub (qadd (sum (times M' (barrierBody g)) N x) (sum (times M' (WindowBridgeSum.logBody g)) N x))
+        (qadd SP SC) ≐ SW := by
+    ipra_gauss_eq with [window_mellin_bridge g p Z' B' N x hs hn]
+  refine distance_congr (.eqRefl _) hbridge.eqSymm (.eqRefl _) (.eqRefl _)
+    (sum_distance _ _ N x x _ _ (by ipra_metric_pos) ?_)
   unfold termsDistance
   ipra_enter [hi] with [hs, hr, hB, hW, hm, hq, kcap' := (kcap : Γ ⊢[PRAAx] termsBounded (kernelBody g) N x K one), pcap]
     using [subst_sourceReady, subst_nodeRange, subst_scalarAt, subst_termsBounded]
