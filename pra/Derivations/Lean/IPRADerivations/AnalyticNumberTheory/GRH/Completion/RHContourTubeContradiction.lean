@@ -32,6 +32,35 @@ open RHContourWindow (Window)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
+theorem of_uniform (w : Window n)
+    (hS : Γ ⊢[PRAAx] le one w.S) (pos : Γ ⊢[PRAAx] le one w.X)
+    (hX : Γ ⊢[PRAAx] lt w.X w.S)
+    (left : Γ ⊢[PRAAx] le w.S (two*w.X)) (right : Γ ⊢[PRAAx] le (num 4*w.X) (num 3*w.S))
+    (low : Γ ⊢[PRAAx] le w.S w.U) (high : Γ ⊢[PRAAx] le w.U (w.S*w.H))
+    (hE : Γ ⊢[PRAAx] le one w.E) (β : Γ ⊢[PRAAx] lt (w.S*w.C) (w.X*w.E))
+    (offU : Γ ⊢[PRAAx] offSides w.J w.S w.X w.U w.Ru)
+    (offT : Γ ⊢[PRAAx] offSides w.J w.S w.X w.U w.Rt)
+    (gap : Γ ⊢[PRAAx] outside w.J w.S w.X w.U w.rb)
+    (hf : Γ ⊢[PRAAx] qmul w.f (reciprocal w.f) ≐ qone) (fl : Γ ⊢[PRAAx] lower w.f one one)
+    (hP : Γ ⊢[PRAAx] length w.Pw ≐ succ w.d)
+    (uniform : Γ ⊢[PRAAx] RHContourWeightedNodes.uniform w.J w.S w.X w.U w.K w.rb w.κ w.f w.Ru w.Rt w.Pw w.d w.D)
+    (differ : Γ ⊢[PRAAx] neg (crossingCount w.J w.S w.X w.U w.Ru ≐
+      crossingCount w.J w.S w.X w.U w.Rt)) :
+    Γ ⊢[PRAAx] Fm.bot := by
+  have hG : Γ ⊢[PRAAx] le one (w.G zero) := by ipra_pos using [Window.G]
+  have hA : Γ ⊢[PRAAx] le one (w.A zero) :=
+    joint_mesh_positive _ _ _ (Common.one_le_mul _ _ hG (raw_den_positive _))
+  have upper : Γ ⊢[PRAAx] le w.X (two*w.S) := by ipra_le! with [hX]
+  have hU := le_trans hS low
+  have sampled := at_mesh w.J w.S w.X w.U (w.A zero) w.K w.rb w.κ w.f w.Ru w.Rt w.Pw
+    w.d w.D uniform hA
+  have near := sides w.J w.S w.X w.U (w.A zero) w.K w.rb w.κ w.f w.Ru w.Rt w.Pw
+    w.d w.D hS hA pos hX left right low (miss _ _ _ _ _ gap)
+    hf fl hP (le_add_right _ _) sampled
+  have small := w.upper zero hS pos hX hU high hE β hP hf near
+  exact (excludes_five w.J w.S w.X w.U w.H w.Ru w.Rt (w.F zero) hS upper high
+    offU offT differ (w.mesh zero)).impE small
+
 theorem of_separated (w : Window n) (B : PTm n)
     (hS : Γ ⊢[PRAAx] le one w.S) (pos : Γ ⊢[PRAAx] le one w.X)
     (hX : Γ ⊢[PRAAx] lt w.X w.S)
@@ -49,21 +78,9 @@ theorem of_separated (w : Window n) (B : PTm n)
     (differ : Γ ⊢[PRAAx] neg (crossingCount w.J w.S w.X w.U w.Ru ≐
       crossingCount w.J w.S w.X w.U w.Rt)) :
     Γ ⊢[PRAAx] Fm.bot := by
-  let v := sized w B
-  have hG : Γ ⊢[PRAAx] le one (v.G zero) := by ipra_pos using [Window.G]
-  have hA : Γ ⊢[PRAAx] le one (v.A zero) :=
-    joint_mesh_positive _ _ _ (Common.one_le_mul _ _ hG (raw_den_positive _))
   have upper : Γ ⊢[PRAAx] le w.X (two*w.S) := by ipra_le! with [hX]
-  have hU := le_trans hS low
-  have uniform := nodes_of_separated w B hS upper hU high gu gt gap given
-  have sampled := at_mesh w.J w.S w.X w.U (v.A zero) w.K w.rb w.κ w.f w.Ru w.Rt w.Pw
-    (degree w B) w.D uniform hA
-  have near := sides w.J w.S w.X w.U (v.A zero) w.K w.rb w.κ w.f w.Ru w.Rt w.Pw
-    (degree w B) w.D hS hA pos hX left right low (miss _ _ _ _ _ gap)
-    hf fl hP (le_add_right _ _) sampled
-  have small := v.upper zero hS pos hX hU high hE β hP hf near
-  exact (excludes_five w.J w.S w.X w.U w.H w.Ru w.Rt (v.F zero) hS upper high
-    offU offT differ (v.mesh zero)).impE small
+  exact of_uniform (sized w B) hS pos hX left right low high hE β offU offT gap hf fl hP
+    (nodes_of_separated w B hS upper (le_trans hS low) high gu gt gap given) differ
 
 theorem contradiction (w : Window n) (B : PTm n)
     (hS : Γ ⊢[PRAAx] le one w.S) (pos : Γ ⊢[PRAAx] le one w.X)
@@ -87,14 +104,24 @@ theorem contradiction (w : Window n) (B : PTm n)
 def window (J T M W Ru Rt K κ f Pw : PTm n) : Window n :=
   ⟨J,S T M,RHContourTubeMarks.X J T M W,U J T M W,J+num 5,Ru,Rt,K,C T,E T,κ,f,Pw,zero⟩
 
-theorem of_one_cover (J T M W Ru Rt K κ f Pw B : PTm n)
+/-- Continuation on the tube-marked rectangle, leaving the choice of
+degree and starting disk to the caller. -/
+def Continues (Γ : List (Fm PTm n)) (w : Window n) (d : PTm n) : Prop :=
+  (Γ ⊢[PRAAx] le one w.S) → (Γ ⊢[PRAAx] le w.X (two*w.S)) →
+  (Γ ⊢[PRAAx] le one w.U) → (Γ ⊢[PRAAx] le w.U (w.S*w.H)) →
+  (Γ ⊢[PRAAx] separated w.J w.S w.X w.U w.Ru) →
+  (Γ ⊢[PRAAx] separated w.J w.S w.X w.U w.Rt) →
+  (Γ ⊢[PRAAx] outside w.J w.S w.X w.U w.rb) →
+  (Γ ⊢[PRAAx] RHContourWeightedNodes.uniform w.J w.S w.X w.U w.K w.rb w.κ w.f w.Ru w.Rt w.Pw d w.D)
+
+theorem of_continuation (J T M W Ru Rt K κ f Pw d : PTm n)
     (hT : Γ ⊢[PRAAx] le one T) (hW : Γ ⊢[PRAAx] le (length W) M)
     (cu : Γ ⊢[PRAAx] cover J (S T M) W Ru)
     (offT : Γ ⊢[PRAAx] offSides J (S T M) (RHContourTubeMarks.X J T M W) (U J T M W) Rt)
     (gt : Γ ⊢[PRAAx] separated J (S T M) (RHContourTubeMarks.X J T M W) (U J T M W) Rt)
     (hf : Γ ⊢[PRAAx] qmul f (reciprocal f) ≐ qone) (fl : Γ ⊢[PRAAx] lower f one one)
-    (hP : Γ ⊢[PRAAx] length Pw ≐ succ (degree (window J T M W Ru Rt K κ f Pw) B))
-    (given : Γ ⊢[PRAAx] estimates (window J T M W Ru Rt K κ f Pw) B)
+    (hP : Γ ⊢[PRAAx] length Pw ≐ succ d)
+    (given : Continues Γ (window J T M W Ru Rt K κ f Pw) d)
     (pos : Γ ⊢[PRAAx] le one (crossingCount J (S T M) (RHContourTubeMarks.X J T M W) (U J T M W) Ru))
     (none : Γ ⊢[PRAAx] crossingCount J (S T M) (RHContourTubeMarks.X J T M W) (U J T M W) Rt ≐ zero) :
     Γ ⊢[PRAAx] Fm.bot := by
@@ -110,10 +137,28 @@ theorem of_one_cover (J T M W Ru Rt K κ f Pw B : PTm n)
   have hU : Γ ⊢[PRAAx] le (S T M) (U J T M W) := le_trans (by ipra_le!) low
   have β : Γ ⊢[PRAAx] lt (S T M*C T) (RHContourTubeMarks.X J T M W*E T) := by ipra_le! with [gap,hS]
   have gu := of_cover _ _ _ _ _ hT hW cu
-  refine of_separated w B hS hx hX left right hU high hE β (off_sides _ _ _ _ _ gu)
-    offT (of_guarded _ _ _ _ _ hS gu) gt (pole_gap _ _ _ _ hT) hf fl hP given ?_
+  have upper : Γ ⊢[PRAAx] le (RHContourTubeMarks.X J T M W) (two*(S T M)) := by ipra_le! with [hX]
+  have outside := pole_gap J T M W hT
+  have uniform := given hS upper (le_trans hS hU) high (of_guarded _ _ _ _ _ hS gu) gt outside
+  refine of_uniform {w with d := d} hS hx hX left right hU high hE β
+    (off_sides _ _ _ _ _ gu) offT outside hf fl hP uniform ?_
   exact .impI (le_lt_absurd _ (le_congr (.eqRefl _) (Prf.hyp0.eqTrans none.wk) pos.wk)
       (Order.lt_succ_of_le (le_refl zero)))
+
+theorem of_one_cover (J T M W Ru Rt K κ f Pw B : PTm n)
+    (hT : Γ ⊢[PRAAx] le one T) (hW : Γ ⊢[PRAAx] le (length W) M)
+    (cu : Γ ⊢[PRAAx] cover J (S T M) W Ru)
+    (offT : Γ ⊢[PRAAx] offSides J (S T M) (RHContourTubeMarks.X J T M W) (U J T M W) Rt)
+    (gt : Γ ⊢[PRAAx] separated J (S T M) (RHContourTubeMarks.X J T M W) (U J T M W) Rt)
+    (hf : Γ ⊢[PRAAx] qmul f (reciprocal f) ≐ qone) (fl : Γ ⊢[PRAAx] lower f one one)
+    (hP : Γ ⊢[PRAAx] length Pw ≐ succ (degree (window J T M W Ru Rt K κ f Pw) B))
+    (given : Γ ⊢[PRAAx] estimates (window J T M W Ru Rt K κ f Pw) B)
+    (pos : Γ ⊢[PRAAx] le one (crossingCount J (S T M) (RHContourTubeMarks.X J T M W) (U J T M W) Ru))
+    (none : Γ ⊢[PRAAx] crossingCount J (S T M) (RHContourTubeMarks.X J T M W) (U J T M W) Rt ≐ zero) :
+    Γ ⊢[PRAAx] Fm.bot := by
+  let w := window J T M W Ru Rt K κ f Pw
+  exact of_continuation J T M W Ru Rt K κ f Pw (degree w B) hT hW cu offT gt hf fl hP
+    (fun hs hx hu hh iu it gap => nodes_of_separated w B hs hx hu hh iu it gap given) pos none
 
 theorem of_covers (J T M W Ru Rt K κ f Pw B : PTm n)
     (hT : Γ ⊢[PRAAx] le one T) (hW : Γ ⊢[PRAAx] le (length W) M)
@@ -130,6 +175,8 @@ theorem of_covers (J T M W Ru Rt K κ f Pw B : PTm n)
   exact of_one_cover J T M W Ru Rt K κ f Pw B hT hW cu (off_sides _ _ _ _ _ gt)
     (of_guarded _ _ _ _ _ hS gt) hf fl hP given pos none
 
+#print axioms of_uniform
+#print axioms of_continuation
 #print axioms of_separated
 #print axioms of_one_cover
 #print axioms contradiction
