@@ -41,7 +41,7 @@ open TwistThetaWidthRefinedScores (widthPrecision)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem height_fits_strip (X k H : PTm n) (hX : Γ ⊢[PRAAx] le one X) :
+theorem height_fits_strip (X k H : PTm n) (hX : Γ ⊢[PRAAx] le one X) :
     Γ ⊢[PRAAx] le H (stripHeight X k H) := by
   have taller : Γ ⊢[PRAAx] le H (dampingDenominator H) :=
     le_trans (le_succ_self H)
@@ -178,6 +178,7 @@ theorem passing_cofinal_row_at_vertex
     prime odd ho hq hW hX hk scheduled heightRoom conductor cap threshold clock₀ clockP off hp hY stage
     hS left right towardRight hj hH) later restored
 
+#print axioms height_fits_strip
 #print axioms passing_row_at_vertex
 #print axioms passing_cofinal_row_at_vertex
 

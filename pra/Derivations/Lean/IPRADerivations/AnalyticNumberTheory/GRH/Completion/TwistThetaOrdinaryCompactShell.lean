@@ -23,7 +23,7 @@ open TwistThetaWidthAnnulus (widthAt subst_widthAt subst_primeCutoff)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem candidate_witness (q a k V s p₀ z H : PTm n)
+theorem candidate_witness (q a k V s p₀ z H : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hk : Γ ⊢[PRAAx] le one k) (hV : Γ ⊢[PRAAx] le one V) :
     Γ ⊢[PRAAx] candidateCompact q a k V s p₀ z H := by
   unfold candidateCompact
@@ -70,6 +70,7 @@ theorem shell_compact (q a k W N s p₀ z H : PTm n)
     Common.one_le_mul W' (pw two (succ i)) hW (pw_one_le Common.one_le_two (succ i))
   exact candidate_witness q' a' k' V s' p₀' z' H' hq hk hV
 
+#print axioms candidate_witness
 #print axioms shell_compact
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaOrdinaryCompactShell
