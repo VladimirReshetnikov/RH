@@ -85,6 +85,8 @@ private theorem row_at (q o c L a b i : PTm n) :
 
 def primeLinearSum (q o c L a b M : PTm n) : PTm n := sum body (succ M) (data q o c L a b)
 
+ipra_subst primeLinearSum [subst_data, GaussianRationalFiniteSum.subst_sum]
+
 private theorem real_congr {w z : PTm n} (h : Γ ⊢[PRAAx] w ≐ z) :
     Γ ⊢[PRAAx] realTwice w ≐ realTwice z :=
   qmul_congr (.eqRefl _) (RationalGaussianRealPart.embed_congr (congrFst h))
