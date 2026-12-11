@@ -2810,6 +2810,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourQuery
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourQueryRows
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourQueryValue
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourQueryReady
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourQueryMesh
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourQueryCompare
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourQueryPower
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourQuerySample
