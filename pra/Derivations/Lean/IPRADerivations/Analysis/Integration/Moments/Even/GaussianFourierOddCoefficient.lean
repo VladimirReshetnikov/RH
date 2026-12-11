@@ -32,27 +32,23 @@ def half : PTm n := fraction one two
 ipra_subst half [subst_fraction]
 
 private theorem next_moment_multiplier (j : PTm n) :
-    Γ ⊢[PRAAx] factorialValue (succ j) ≐ qmul (factorialValue j) (fraction (succ (two*j)) two) := by
-  exact (factorial_formula (succ j)).eqSymm.eqTrans
+    Γ ⊢[PRAAx] factorialValue (succ j) ≐ qmul (factorialValue j) (fraction (succ (two*j)) two) :=
+  (factorial_formula (succ j)).eqSymm.eqTrans
     ((fraction_congr _ _ _ _ (df_succ j) (pw_succ two j)).eqTrans
       ((fraction_product (df j) (unit j) (succ (two*j)) two (unit_positive j) Common.one_le_two).eqSymm.eqTrans
         (qmul_congr (factorial_formula j) (.eqRefl _))))
 
 private theorem inverse_factorial_step (j : PTm n) :
     Γ ⊢[PRAAx] qmul (inverseFactorial (succ j)) (fraction (succ j) two) ≐ qmul half (inverseFactorial j) := by
-  let F := fact j
   have hF := factorial_positive (Γ := Γ) j
-  have hJ := Common.one_le_succ (Γ := Γ) j
   have h2 := Common.one_le_two (Γ := Γ) (n := n)
-  have first := (qmul_congr (inverse_factorial_fraction (succ j)) (.eqRefl _)).eqTrans
-    (fraction_product one (fact (succ j)) (succ j) two (factorial_positive (succ j)) h2)
-  have fact_next : Γ ⊢[PRAAx] fact (succ j)*two ≐ succ j*(two*F) := by
-    exact (congrMul (fact_succ j zero) (.eqRefl two)).eqTrans (by ipra_ring)
-  have cancel := (fraction_congr _ _ _ _ (mul_comm one (succ j)) fact_next).eqTrans
-    (fraction_cancel (succ j) one (two*F) hJ (positive_product _ _ h2 hF))
-  have second := (qmul_congr (Γ := Γ) (.eqRefl half) (inverse_factorial_fraction j)).eqTrans
-    ((fraction_product one two one F h2 hF).eqTrans (fraction_congr _ _ _ _ (one_mul one) (.eqRefl _)))
-  exact first.eqTrans (cancel.eqTrans second.eqSymm)
+  exact ((qmul_congr (inverse_factorial_fraction (succ j)) (.eqRefl _)).eqTrans
+    ((fraction_product one (fact (succ j)) (succ j) two (factorial_positive (succ j)) h2).eqTrans
+      ((fraction_congr _ _ _ _ (mul_comm one (succ j))
+        ((congrMul (fact_succ j zero) (.eqRefl two)).eqTrans (by ipra_ring))).eqTrans
+        (fraction_cancel (succ j) one (two*fact j) (Common.one_le_succ j) (positive_product _ _ h2 hF))))).eqTrans
+    ((qmul_congr (.eqRefl half) (inverse_factorial_fraction j)).eqTrans
+      ((fraction_product one two one (fact j) h2 hF).eqTrans (fraction_congr _ _ _ _ (one_mul one) (.eqRefl _)))).eqSymm
 
 /-- The integrated odd Taylor row for `x exp(-x²)` is an even Fourier
 row at `z²/4` multiplied by the original linear factor `z/2`. -/
@@ -61,20 +57,17 @@ theorem odd_taylor_coefficient (z j : PTm n) :
       qmul (qmul half z) (inst2 scalarBody j (transformedInput z)) := by
   rw [scalar_body_at]
   let t := two*j
-  let a := inverseFactorial (succ t)
   let b := power z t
   let c := factorialValue j
-  let d := fraction (succ t) two
   let e := inverseFactorial t
-  have rearrange := (qmul_associative (Γ := Γ) b z c).eqTrans
-    ((qmul_congr (.eqRefl b) (qmul_commutative z c)).eqTrans
-      ((qmul_associative b c z).eqSymm.eqTrans (qmul_commutative (qmul b c) z)))
   have even : Γ ⊢[PRAAx] qmul (qmul e b) c ≐ inst2 scalarBody j (transformedInput z) := by
     simpa only [scalar_body_at, e, b, t, c] using even_taylor_coefficient (Γ := Γ) z j
-  exact (qmul_congr (qmul_congr (.eqRefl a) (power_succ z t))
-    ((next_moment_multiplier j).eqTrans (qmul_commutative c d))).eqTrans
-    ((qmul_shuffle a (qmul b z) d c).eqTrans
-      ((qmul_congr (inverse_factorial_step t) rearrange).eqTrans
+  exact (qmul_congr (qmul_congr (.eqRefl _) (power_succ z t))
+    ((next_moment_multiplier j).eqTrans (qmul_commutative c (fraction (succ t) two)))).eqTrans
+    ((qmul_shuffle (inverseFactorial (succ t)) (qmul b z) (fraction (succ t) two) c).eqTrans
+      ((qmul_congr (inverse_factorial_step t) ((qmul_associative b z c).eqTrans
+        ((qmul_congr (.eqRefl b) (qmul_commutative z c)).eqTrans
+          ((qmul_associative b c z).eqSymm.eqTrans (qmul_commutative (qmul b c) z))))).eqTrans
         ((qmul_shuffle half e z (qmul b c)).eqTrans
           (qmul_congr (.eqRefl _) ((qmul_associative e b c).eqSymm.eqTrans even)))))
 
@@ -89,26 +82,17 @@ def momentBody : PTm 2 :=
 private theorem moment_row (z w j : PTm n) :
     Γ ⊢[PRAAx] inst2 momentBody j (pairT w z) ≐
       inst2 (multiplyBody scalarBody) j (pairT (qmul w (qmul half z)) (transformedInput z)) := by
-  let t := pairT w z
-  have read : inst2 momentBody j t =
-      qmul (inst2 scalarBody (succ (two*j)) (sndT t)) (qmul (factorialValue (succ j)) (fstT t)) := by
-    change Syn.subst ![j,t] (qmul (inst2 scalarBody (succ (two*var 0)) (sndT (var 1)))
-      (qmul (factorialValue (succ (var 0))) (fstT (var 1)))) = _
-    simp only [subst_qmul, subst_inst2, subst_factorialValue, subst_fstT, subst_sndT, PTm.subst_mul,
-      ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var,
-      Matrix.cons_val_zero, Matrix.cons_val_one, two, one]
-  change Γ ⊢[PRAAx] inst2 momentBody j t ≐ _
-  rw [read]
-  have a := congrInst2 (Γ := Γ) scalarBody (.eqRefl (succ (two*j))) (snd_pair w z)
-  have b := qmul_congr (.eqRefl (factorialValue (succ j))) (fst_pair (Γ := Γ) w z)
-  let T := inst2 scalarBody (succ (two*j)) z
-  let M := factorialValue (succ j)
-  let L := qmul half z
-  let R := inst2 scalarBody j (transformedInput z)
-  exact (qmul_congr a b).eqTrans ((qmul_associative T M w).eqSymm.eqTrans
-    ((qmul_commutative (qmul T M) w).eqTrans
-      ((qmul_congr (.eqRefl w) (odd_taylor_coefficient z j)).eqTrans
-        ((qmul_associative w L R).eqSymm.eqTrans (multiply_body_at scalarBody (qmul w L) j (transformedInput z)).eqSymm))))
+  change Γ ⊢[PRAAx] Syn.subst ![j, pairT w z] momentBody ≐ _
+  simp only [momentBody, subst_qmul, subst_inst2, subst_factorialValue, subst_fstT, subst_sndT,
+    PTm.subst_mul, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var,
+    Matrix.cons_val_zero, Matrix.cons_val_one, two, one]
+  exact (qmul_congr (congrInst2 scalarBody (.eqRefl (succ (two*j))) (snd_pair w z))
+    (qmul_congr (.eqRefl (factorialValue (succ j))) (fst_pair w z))).eqTrans
+    ((qmul_associative (inst2 scalarBody (succ (two*j)) z) (factorialValue (succ j)) w).eqSymm.eqTrans
+      ((qmul_commutative _ w).eqTrans
+        ((qmul_congr (.eqRefl w) (odd_taylor_coefficient z j)).eqTrans
+          ((qmul_associative w (qmul half z) _).eqSymm.eqTrans
+            (multiply_body_at scalarBody (qmul w (qmul half z)) j (transformedInput z)).eqSymm))))
 
 /-- Factor the common Gaussian moment and the linear Fourier multiplier
 out of the finite integrated parity-one Taylor series. -/

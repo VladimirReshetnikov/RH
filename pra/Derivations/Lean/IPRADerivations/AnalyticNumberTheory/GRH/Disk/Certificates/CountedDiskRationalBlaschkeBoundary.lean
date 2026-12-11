@@ -36,15 +36,12 @@ theorem denominator_lower (a z : PTm n)
     (ha : Γ ⊢[PRAAx] bounded a (num 14) (num 15)) (hz : Γ ⊢[PRAAx] bounded z one one) :
     Γ ⊢[PRAAx] lower (denominator a z) one (num 15) := by
   have h15 : Γ ⊢[PRAAx] le one (num 15) := Common.one_le_succ (num 14)
-  have prod := bounded_product (point a) z (num 14) (num 15) one one
-    h15 (le_refl one) (point_bound _ _ _ h15 ha) hz
-  have cap := GaussianRationalReciprocal.bound_congr (.eqRefl _) (Common.mul_one_right _) (Common.mul_one_right _) prod
-  have near := denominator_distance a z (num 14) (num 15) h15 cap
-  have gap : Γ ⊢[PRAAx] monus (num 15) (num 14) ≐ one := by
-    exact (congrMonus (show Γ ⊢[PRAAx] num 15 ≐ one+num 14 by ipra_ring) (.eqRefl _)).eqTrans (add_monus one (num 14))
-  exact lower_congr (.eqRefl _) gap (.eqRefl _)
-    (GaussianRationalLowerPerturbation.lower_near_unit _ _ _ h15
-      (by ipra_le 1) near)
+  exact lower_congr (.eqRefl _)
+    ((congrMonus (show Γ ⊢[PRAAx] num 15 ≐ one+num 14 by ipra_ring) (.eqRefl _)).eqTrans (add_monus one (num 14)))
+    (.eqRefl _) (GaussianRationalLowerPerturbation.lower_near_unit _ _ _ h15 (by ipra_le 1)
+      (denominator_distance a z (num 14) (num 15) h15
+        (GaussianRationalReciprocal.bound_congr (.eqRefl _) (Common.mul_one_right _) (Common.mul_one_right _)
+          (bounded_product (point a) z (num 14) (num 15) one one h15 (le_refl one) (point_bound _ _ _ h15 ha) hz))))
 
 theorem factor_mul_denominator (a z : PTm n)
     (ha : Γ ⊢[PRAAx] bounded a (num 14) (num 15)) (hz : Γ ⊢[PRAAx] bounded z one one) :
@@ -55,36 +52,29 @@ theorem factor_mul_denominator (a z : PTm n)
 
 theorem factor_center (a : PTm n) (ha : Γ ⊢[PRAAx] bounded a (num 14) (num 15)) :
     Γ ⊢[PRAAx] factor a qzero ≐ qnegative a := by
-  have denom : Γ ⊢[PRAAx] denominator a qzero ≐ qone := by
-    ipra_gauss_eq using [denominator]
-  have hz := GaussianMonicResidualRadius.zero_bounded (Γ := Γ) one one (le_refl one)
-  have step1 : Γ ⊢[PRAAx] factor a qzero ≐ qmul (factor a qzero) qone :=
-    (qmul_one_right (factor a qzero) (GaussianRationalHorner.qmul_canonical _ _)).eqSymm
-  have step2 := step1.eqTrans (qmul_congr (.eqRefl (factor a qzero)) denom.eqSymm)
-  exact (step2.eqTrans (factor_mul_denominator a qzero ha hz)).eqTrans
+  have denom : Γ ⊢[PRAAx] denominator a qzero ≐ qone := by ipra_gauss_eq using [denominator]
+  exact (((qmul_one_right (factor a qzero) (GaussianRationalHorner.qmul_canonical _ _)).eqSymm.eqTrans
+    (qmul_congr (.eqRefl _) denom.eqSymm)).eqTrans
+    (factor_mul_denominator a qzero ha (GaussianMonicResidualRadius.zero_bounded one one (le_refl one)))).eqTrans
     (qzero_add _ (GaussianRationalMetric.qnegative_canonical _))
 
 private theorem conjugate_norm (q : PTm n) : Γ ⊢[PRAAx] qnormSq (point q) ≐ qnormSq q := by
-  let x := rawGaussian q
-  let D := rawDen q
   have hD := raw_den_positive (Γ := Γ) q
-  have hQ := raw_represents (Γ := Γ) q
   have hD2 := GaussianRationalHorner.positive_product _ _ hD hD
-  apply RationalFiniteSum.canonical_equal _ _ _ _ (D*D) (D*D)
+  apply RationalFiniteSum.canonical_equal _ _ _ _ (rawDen q*rawDen q) (rawDen q*rawDen q)
     (qnormSq_canonical _) (qnormSq_canonical _)
-    (qnormSq_represents _ _ _ hD (point_represents _ _ _ hD hQ))
-    (qnormSq_represents _ _ _ hD hQ) hD2 hD2
+    (qnormSq_represents _ _ _ hD (point_represents _ _ _ hD (raw_represents q)))
+    (qnormSq_represents _ _ _ hD (raw_represents q)) hD2 hD2
   apply ZT.derive
   simp only [ZT.toZ_mul, ZT.toZ_ofNat]
-  rw [natEq (GaussianRationalReciprocal.norm_conjugate (Γ := Γ) x)]
+  rw [natEq (GaussianRationalReciprocal.norm_conjugate (Γ := Γ) (rawGaussian q))]
 
 /-- Reflection preserves the linear factor norm on the exact unit
 circle for every canonical root, independently of its radius. -/
 theorem unit_boundary_norm (a z : PTm n) (hca : Γ ⊢[PRAAx] canonical a)
     (hcz : Γ ⊢[PRAAx] canonical z) (hz : Γ ⊢[PRAAx] qnormSq z ≐ fraction one one) :
     Γ ⊢[PRAAx] qnormSq (qsub z a) ≐ qnormSq (denominator a z) := by
-  let _ := hca
-  let _ := hcz
+  let _ := And.intro hca hcz
   let d := denominator a z
   have circle : Γ ⊢[PRAAx] qmul z (point z) ≐ qone :=
     (GaussianRationalNormSquareTransport.actual_squared_norm z).eqTrans ((embed_congr hz).eqTrans embed_one)
@@ -100,15 +90,12 @@ squared norm one. -/
 theorem factor_boundary (a z : PTm n) (hca : Γ ⊢[PRAAx] canonical a) (hcz : Γ ⊢[PRAAx] canonical z)
     (ha : Γ ⊢[PRAAx] bounded a (num 14) (num 15))
     (hz : Γ ⊢[PRAAx] qnormSq z ≐ fraction one one) :
-    Γ ⊢[PRAAx] qnormSq (factor a z) ≐ fraction one one := by
-  let d := denominator a z
-  have inverse := reciprocal_identity d
-    (norm_positive d one (num 15) (le_refl one) (Common.one_le_succ (num 14))
-      (denominator_lower a z ha (unit_bounded z hz)))
-  dsimp only [factor, d] at inverse ⊢
-  exact (norm_multiply (qsub z a) (reciprocal (denominator a z))).eqTrans
+    Γ ⊢[PRAAx] qnormSq (factor a z) ≐ fraction one one :=
+  (norm_multiply (qsub z a) (reciprocal (denominator a z))).eqTrans
     ((RationalAlgebra.multiply_congr (unit_boundary_norm a z hca hcz hz) (.eqRefl _)).eqTrans
       ((norm_multiply (denominator a z) (reciprocal (denominator a z))).eqSymm.eqTrans
-        ((qnormSq_congr inverse).eqTrans norm_one)))
+        ((qnormSq_congr (reciprocal_identity (denominator a z)
+          (norm_positive _ one (num 15) (le_refl one) (Common.one_le_succ (num 14))
+            (denominator_lower a z ha (unit_bounded z hz))))).eqTrans norm_one)))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskRationalBlaschkeBoundary
