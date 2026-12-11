@@ -145,6 +145,33 @@ theorem cubic_envelope (A B U V j K : PTm n) (hB : Γ ⊢[PRAAx] le one B)
   change Γ ⊢[PRAAx] le (pw A (num 3)*(pw A j*D)) (pw B (num 3)*(pw B j*N))
   exact le_congr (by ipra_pow_eq) (by ipra_pow_eq) cubic
 
+/-- The degree-six positive Taylor term pays inverse-eleventh decay
+for the parity-one finite Gaussian weight. -/
+theorem parity_one_eleventh_envelope (A B U V K : PTm n)
+    (hB : Γ ⊢[PRAAx] le one B) (hV : Γ ⊢[PRAAx] le one V)
+    (hPi : Γ ⊢[PRAAx] le V U) (hK : Γ ⊢[PRAAx] le (num 6) K) :
+    Γ ⊢[PRAAx] le (pw A (num 11)*weightNumerator A B U V one K)
+      ((fact (num 6)*pw B (num 11))*weightDenominator A B U V one K) := by
+  let P : PTm n := num 6
+  let a := U*(A*A)
+  let b := V*(B*B)
+  let N := taylorNum a b K
+  let D := taylorDen a b K
+  have hb : Γ ⊢[PRAAx] le one b := by ipra_pos with [hB, hV] using [b]
+  have polynomial := term_cleared a b K P hb hK
+  have fromPi : Γ ⊢[PRAAx] le (pw V P*pw (A*A) P*D) (pw a P*D) :=
+    le_congr (.eqRefl _) (congrMul (pw_mul_bases U (A*A) P).eqSymm (.eqRefl D))
+      (mul_le_mul_right D (mul_le_mul_right (pw (A*A) P) (pw_le_pw P hPi)))
+  have order : Γ ⊢[PRAAx] le (pw (A*A) P*D) (fact P*pw (B*B) P*N) := by
+    apply Common.mul_cancel_le (pw_one_le hV P)
+    have input : Γ ⊢[PRAAx] pw V P*(pw (A*A) P*D) ≐ pw V P*pw (A*A) P*D := by ipra_ring
+    have output : Γ ⊢[PRAAx] (fact P*pw b P)*N ≐ pw V P*(fact P*pw (B*B) P*N) :=
+      (congrMul (congrMul (.eqRefl (fact P)) (pw_mul_bases V (B*B) P)) (.eqRefl N)).eqTrans (by ipra_ring)
+    exact le_congr input.eqSymm output (le_trans fromPi polynomial)
+  change Γ ⊢[PRAAx] le (pw A (num 11)*(pw A one*D)) ((fact P*pw B (num 11))*(pw B one*N))
+  exact le_congr (by ipra_pow_eq using [P]) (by ipra_pow_eq using [P]) order
+
+#print axioms parity_one_eleventh_envelope
 #print axioms envelope
 #print axioms cubic_envelope
 

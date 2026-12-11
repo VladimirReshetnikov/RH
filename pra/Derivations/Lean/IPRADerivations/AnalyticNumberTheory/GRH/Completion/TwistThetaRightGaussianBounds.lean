@@ -47,6 +47,43 @@ theorem sample_bounds (A V j z p : PTm n)
     (bounded_radius_mono _ _ _ _ _ envelope.andE₁ (pw_one_le hA (num 3))
       (le_congr (mul_comm _ _) (.eqRefl _) cube) cap)
 
+/-- A positive address at least two admits the degree-six Taylor
+estimate at its own original sampling clock. -/
+theorem parity_one_inverse_eleventh (A V z p : PTm n)
+    (hA : Γ ⊢[PRAAx] le two A) (hV : Γ ⊢[PRAAx] le one V) :
+    Γ ⊢[PRAAx] bounded (sample A V one z p) (Products.fact (num 6)*pw V (num 11)) (pw A (num 11)) := by
+  let t := piClock A z p
+  let K := weightCutoff A z p
+  let U := piNumerator t
+  let W := piDenominator t
+  let M := GaussianNameBounds.U GaussianGammaHalfPiName.nameF z
+  let R := (A*A)*M
+  have hM : Γ ⊢[PRAAx] le two M := GaussianNameBounds.U_lower_two _ _
+  have large : Γ ⊢[PRAAx] le (num 6) R := by
+    have p8 : Γ ⊢[PRAAx] le (two*two*two) R := Common.mul_le_mul (sq_le_sq hA) hM
+    exact le_trans (by ipra_le!) p8
+  have enough : Γ ⊢[PRAAx] le (num 6) K := by
+    let q := GaussianPositiveRationalExponentialDecay.inverseQuery p
+    have degree := GaussianPositiveRationalExponentialDecay.degree_in_cutoff (Γ := Γ) two R q
+    have reorder : Γ ⊢[PRAAx] GaussianRadiusExponentialName.index (two+R) q ≐ K := by
+      change Γ ⊢[PRAAx] GaussianRadiusExponentialName.index (two+R) q ≐
+        GaussianRadiusExponentialName.index (R+two) q
+      ipra_congr (GaussianRadiusExponentialName.index (var 0) (var 1) : PTm 2)
+        with [add_comm two R, .eqRefl q]
+    exact le_trans large (le_congr (.eqRefl R) reorder degree)
+  ipra_rcases pi_guard (Γ := Γ) t as ⟨hW, hPi⟩
+  have h2 := weight_cutoff_guard (Γ := Γ) A z p
+  have hU : Γ ⊢[PRAAx] le W U := by
+    ipra_le! with [hPi]
+  have hD := (envelope A V U W one K hV hW hPi (le_refl one) h2).andE₁
+  have read := (weight_at A V one z p hV).eqTrans (weight_readback A V U W one K hV hW hPi h2)
+  have cap := radius_bounded (weightNumerator A V U W one K) (weightDenominator A V U W one K) hD
+  have cost := TwistThetaGaussianEnvelope.parity_one_eleventh_envelope A V U W K hV hW hU enough
+  exact bound_congr read.eqSymm (.eqRefl _) (.eqRefl _)
+    (bounded_radius_mono _ _ _ _ _ hD (pw_one_le (le_trans Common.one_le_two hA) (num 11))
+      (le_congr (mul_comm _ _) (.eqRefl _) cost) cap)
+
+#print axioms parity_one_inverse_eleventh
 #print axioms sample_bounds
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaRightGaussianBounds
