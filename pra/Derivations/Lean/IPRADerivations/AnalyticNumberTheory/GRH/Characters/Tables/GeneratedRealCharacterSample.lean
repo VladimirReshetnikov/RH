@@ -100,10 +100,18 @@ private theorem point_negative (q o r : PTm n) (h0 : Γ ⊢[PRAAx] neg (digit q 
   exact (qsub_congr ((nat_congr tags.andE₁).eqTrans nat_zero) (nat_congr tags.andE₂)).eqTrans
     (qzero_add _ (qnegative_canonical _))
 
-/-- Every original generated sample agrees with its real sign up to the
-chosen dyadic error. The two exact digits use no analytic approximation. -/
-theorem sample_near_signed (q o c N s : PTm n) (hq : Γ ⊢[PRAAx] q ≐ succ (pred q))
-    (ho : Γ ⊢[PRAAx] lt o (count q)) (hh : Γ ⊢[PRAAx] squarePrincipal q o)
+/-- The compiled sign at a visible digit is exactly one or minus one. -/
+theorem visible_sign (q o r : PTm n) (h : Γ ⊢[PRAAx] neg (digit q o r ≐ zero)) :
+    Γ ⊢[PRAAx] signedPoint q o r ≐ qone ⋎ signedPoint q o r ≐ qnegative qone :=
+  .orE (eq_or_ne (digit q o r) one) (.orI₁ (point_one q o r Prf.hyp0))
+    (.orI₂ (point_negative q o r h.wk Prf.hyp0))
+
+/-- A zero or half-turn exponent at the queried residue suffices for
+the original sample to agree with the compiled real sign. -/
+theorem sample_near_signed_of_exponent (q o c N s : PTm n) (hq : Γ ⊢[PRAAx] q ≐ succ (pred q))
+    (ho : Γ ⊢[PRAAx] lt o (count q))
+    (phase : let e := monus (digit q o (rem N q)) one
+      Γ ⊢[PRAAx] e ≐ zero ⋎ e+e ≐ totientT q)
     (hc : Γ ⊢[PRAAx] le (halfTurnClock (totientT q) s) c) :
     Γ ⊢[PRAAx] distanceBounded (sample q o c N) (signedPoint q o (rem N q)) one (unit s) := by
   let r := rem N q
@@ -141,7 +149,7 @@ theorem sample_near_signed (q o c N s : PTm n) (hq : Γ ⊢[PRAAx] q ≐ succ (p
         exact .impI (.impE n1.wk ((eq_monus_one_add_one n0.wk.wk).eqTrans
           ((congrAdd Prf.hyp0 (.eqRefl one)).eqTrans (zero_add one))))
       have half : Δ' ⊢[PRAAx] e+e ≐ H :=
-        .orE (digit_exponent q o r hq.wk.wk ho.wk.wk hr.wk.wk hh.wk.wk)
+        .orE phase.wk.wk
           (.botE _ (.impE imposs.wk Prf.hyp0)) Prf.hyp0
       have he : Δ' ⊢[PRAAx] le one e :=
         .orE (zero_or_succ e) (.botE _ (.impE imposs.wk Prf.hyp0))
@@ -149,5 +157,14 @@ theorem sample_near_signed (q o c N s : PTm n) (hq : Γ ⊢[PRAAx] q ≐ succ (p
       exact distance_congr root.wk.eqSymm (point_negative q o r n0.wk n1).eqSymm (.eqRefl _) (.eqRefl _)
         (half_turn_near_negative_one c H e s hH.wk.wk he
           (exponent_bound q o r hq.wk.wk ho.wk.wk hr.wk.wk) half hc.wk.wk)
+
+/-- Every original generated real sample agrees with its real sign up
+to the chosen dyadic error. -/
+theorem sample_near_signed (q o c N s : PTm n) (hq : Γ ⊢[PRAAx] q ≐ succ (pred q))
+    (ho : Γ ⊢[PRAAx] lt o (count q)) (hh : Γ ⊢[PRAAx] squarePrincipal q o)
+    (hc : Γ ⊢[PRAAx] le (halfTurnClock (totientT q) s) c) :
+    Γ ⊢[PRAAx] distanceBounded (sample q o c N) (signedPoint q o (rem N q)) one (unit s) :=
+  sample_near_signed_of_exponent q o c N s hq ho
+    (digit_exponent q o (rem N q) hq ho (rem_lt' hq N) hh) hc
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.GeneratedRealCharacterSample
