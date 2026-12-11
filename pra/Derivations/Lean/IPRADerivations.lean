@@ -709,6 +709,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RealCharClosur
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CrtTwist
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.DyadicCharacterIntervals
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.DyadicCharacterPrefix
+import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.DyadicCharacterReflection
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CrtProductSum
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CrtResidueDecode
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.SignedGridProduct
