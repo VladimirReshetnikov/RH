@@ -93,7 +93,6 @@ open VerticalAgreementCentre (two_sided_at_vertical_stage)
 open VerticalCentreStep (mesh_bound_weaken)
 open VerticalSegmentSchema (twoSidedStage)
 open VerticalSchemaApart (pathApart path_apart_at path_apart_mono)
-open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -152,14 +151,9 @@ theorem model_body_of_rest (rb r0 Ru Rt μ κ : PTm 1) (c : PTm 2) (wp ap wm am 
       Λ Ag Ap Am Ah b t k x) :
     Γ ⊢[PRAAx] vertModelStageBody rb r0 Ru Rt μ κ c wp ap wm am Nh Kp lam Aq D e F M J q Wp Wm Wd
       Λ Ag Ap Am Ah b t k x := by
-  unfold vertRestBody at rest
-  unfold vertModelStageBody
-  have pol := rest.andE₁
-  exact .andI
-    (.andI (polar_of_rest _ _ _ _ _ _ _ pol.andE₁ un)
-      (.andI (polar_of_rest _ _ _ _ _ _ _ pol.andE₂.andE₁ un')
-        (.andI hstep pol.andE₂.andE₂)))
-    rest.andE₂
+  unfold vertRestBody at rest; unfold vertModelStageBody
+  exact .andI (.andI (polar_of_rest _ _ _ _ _ _ _ rest.andE₁.andE₁ un)
+    (.andI (polar_of_rest _ _ _ _ _ _ _ rest.andE₁.andE₂.andE₁ un') (.andI hstep rest.andE₁.andE₂.andE₂))) rest.andE₂
 
 /-- `vertRestBody` at every stage `t < T` of the backward schedule. -/
 def vertRestInputs (rb r0 Ru Rt κ : PTm 1) (c : PTm 2) (wp ap wm am : PTm 2)
@@ -183,14 +177,11 @@ theorem vert_model_inputs_of_rest (rb r0 Ru Rt μ κ : PTm 1) (c : PTm 2) (wp ap
       Wd Λ Ag Ap Am Ah b T P x) :
     Γ ⊢[PRAAx] vertModelInputs rb r0 Ru Rt μ κ c wp ap wm am Nh Kp lam Aq D e F M J q Wp Wm Wd Λ
       Ag Ap Am Ah b T P x := by
-  unfold vertModelInputs
-  ipra_enter [hlt] with [apart]
-  exact model_body_of_rest rb r0 Ru Rt μ κ c wp ap wm am Nh Kp lam Aq D (Syn.shift e)
-    (Syn.shift F) (Syn.shift M) (Syn.shift J) (Syn.shift q) (Syn.shift Wp) (Syn.shift Wm)
-    (Syn.shift Wd) (Syn.shift Λ) (Syn.shift Ag) (Syn.shift Ap) (Syn.shift Am) (Syn.shift Ah)
-    (Syn.shift b) (var 0) _ (Syn.shift x)
-    (path_apart_at Ru c _ _ _ _ (var 0) apart (le_of_lt hlt))
-    (path_apart_at Ru c _ _ _ _ (succ (var 0)) apart hlt)
+  unfold vertModelInputs; ipra_enter [hlt] with [apart]
+  exact model_body_of_rest rb r0 Ru Rt μ κ c wp ap wm am Nh Kp lam Aq D (Syn.shift e) (Syn.shift F) (Syn.shift M)
+    (Syn.shift J) (Syn.shift q) (Syn.shift Wp) (Syn.shift Wm) (Syn.shift Wd) (Syn.shift Λ) (Syn.shift Ag) (Syn.shift Ap)
+    (Syn.shift Am) (Syn.shift Ah) (Syn.shift b) (var 0) _ (Syn.shift x)
+    (path_apart_at Ru c _ _ _ _ (var 0) apart (le_of_lt hlt)) (path_apart_at Ru c _ _ _ _ (succ (var 0)) apart hlt)
     (steps.allOpen.wk.impE hlt) (rest.allOpen.wk.impE hlt)
 
 /-! ### The hypotheses of the path that ends at the mesh point `i` -/
@@ -326,27 +317,19 @@ theorem two_sided_stage_of_vertical (Wv a : PTm 2) (Nw : PTm 1)
   ipra_rcases rest1 as ⟨rowsAp, rowsAm, hAp, hAm, hκ, hΛ, hAh, hb, hWdw, rowsA, window, rest2⟩
   ipra_rcases rest2 as ⟨restIn, clocks, start, hP, hBd, hT, posW, imagA, h0, hBp, hBm, rest3⟩
   ipra_rcases rest3 as ⟨headPos, headNeg, hll, hld, lamLower, farRest, hq0, hκr, hWu, hWt, rest4⟩
-  ipra_rcases rest4 as ⟨farU0, farU1, farT0, farT1, far1, hkl, hkv, hBc, explicitPart,
-    weightLower, rest5⟩
+  ipra_rcases rest4 as ⟨farU0, farU1, farT0, farT1, far1, hkl, hkv, hBc, explicitPart, weightLower, rest5⟩
   ipra_rcases rest5 as ⟨hBt, twisted, hN⟩
   have apart' := path_apart_mono Ru c one F0 e F i x hF0 hF sep apart
-  have model := vert_model_inputs_of_rest rb r0 Ru Rt μ κ c wp ap wm am Nh Kp lam Aq D e F M Jg qd
-    Wp Wm Wd Λ Ag Ap Am Ah b i P x steps apart' restIn
-  have far := polar_of_rest _ _ _ _ _ _ _ farRest
-    (path_apart_at Ru c e F i x i apart' (le_refl i))
   have hE1 := unit_positive (Γ := Γ) (monus P (binaryLength (succ (inst1 Kp x))))
-  have hden : Γ ⊢[PRAAx] le one
-      (twoSidedDen Bd (unit (monus P (binaryLength (succ (inst1 Kp x))))) ll Bpd Bmd
-        (e*pw Jg (succ (inst1 Kp x))) kl Bcd Btd) := by ipra_pos
-  unfold twoSidedStage
-  exact mesh_bound_weaken c qm Jm km kpm (inst1 Ru x) (inst2 c i x) _ _ N Dn i x hden hDn hN eRu
-    (.eqRefl _)
-    (two_sided_at_vertical_stage Wv a Nw K rb q0 r0 Ru Wu Rt Wt μ κ c wp ap wm am Nh Kp lam Aw Aq
-      D e F M U V Jg R qd Wnw Wdw Wp Wm Wd Λ Ag Ap Am Ah b i P x q0v Bn Bd κr f ll ld Bpn Bpd Bmn
-      Bmd kl kv Bcn Bcd Btn Btd he hF hV bnd hμ reach reach34 hJ reachJ hAg hR hWd hK rowsAp
-      rowsAm hAp hAm hκ hΛ hAh hb hWdw rowsA window model clocks start hP hBd hT posW imagA h0
-      hBp hBm headPos headNeg hll hld lamLower hc far hq0 hκr hWu hWt farU0 farU1 farT0 farT1
-      far1 hkl hkv hBc explicitPart weightLower hBt twisted)
+  unfold twoSidedStage; exact mesh_bound_weaken c qm Jm km kpm (inst1 Ru x) (inst2 c i x) _ _ N Dn i x
+    (by ipra_pos) hDn hN eRu (.eqRefl _) (two_sided_at_vertical_stage Wv a Nw K rb q0 r0 Ru Wu Rt Wt μ κ c wp
+    ap wm am Nh Kp lam Aw Aq D e F M U V Jg R qd Wnw Wdw Wp Wm Wd Λ Ag Ap Am Ah b i P x q0v Bn Bd κr f
+    ll ld Bpn Bpd Bmn Bmd kl kv Bcn Bcd Btn Btd he hF hV bnd hμ reach reach34 hJ reachJ hAg hR hWd hK
+    rowsAp rowsAm hAp hAm hκ hΛ hAh hb hWdw rowsA window (vert_model_inputs_of_rest rb r0 Ru Rt μ κ c
+    wp ap wm am Nh Kp lam Aq D e F M Jg qd Wp Wm Wd Λ Ag Ap Am Ah b i P x steps apart' restIn) clocks
+    start hP hBd hT posW imagA h0 hBp hBm headPos headNeg hll hld lamLower hc (polar_of_rest _ _ _ _ _ _
+    _ farRest (path_apart_at Ru c e F i x i apart' (le_refl i))) hq0 hκr hWu hWt farU0 farU1 farT0
+    farT1 far1 hkl hkv hBc explicitPart weightLower hBt twisted)
 
 #print axioms polar_of_rest
 #print axioms model_body_of_rest

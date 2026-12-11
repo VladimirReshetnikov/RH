@@ -38,7 +38,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.VerticalSchemaColumn
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.SequenceComposition (length append)
+open LeanProofs.IPRA.Foundations.SequenceComposition (append)
 open GaussianCoefficientNameBounds (unit)
 open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianRationalHorner (evaluate)
@@ -59,7 +59,6 @@ open GridCoverSchema (columnLower columnLowerMirror)
 open StripGridColumns (fine_real_vertical_column fine_real_mirror_column)
 open VerticalSchemaApart (sepDen)
 open VerticalSchemaLift (verticalSchema two_sided_schema_of_vertical two_sided_schema_of_mirror)
-open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -119,11 +118,10 @@ theorem foot_schema_of_vertical
         (transferDen S Ek S) (num 16) one S (pw (charCap q J) (succ (count q))))
       (closedDen (footDen D0 Gr) (transferDen S Ek S) S) q J k kp N Dn Nm x := by
   have efoot := foot_den_at (n := n) D0 Gr x
-  exact two_sided_schema_of_vertical Wv a Nw K rb q0 r0 Ru Wu Rt Wt κ wp ap wm am Nh Kp lam Aw Aq D
-    q J k kp ma (footDen D0 Gr) Gn B Ek S a1 e F M Jg R qd Wnw Wdw Wp Wm Wd Λ Ag Ap Am Ah b P q0v Bn
-    Bd κr f ll ld Bpn Bpd Bmn Bmd kl kv Bcn Bcd Btn Btd N Dn Nm x t Uh d hq hk hsp
-    (foot_den_positive D0 Gr x hD) hEk ha hU eS (by rw [efoot]; exact ht) hNmS ed hr hUJ hEk1 hEk2
-    (by rw [efoot]; exact hBfloor) small hEkN hDn eRu (by rw [efoot]; exact H)
+  exact two_sided_schema_of_vertical Wv a Nw K rb q0 r0 Ru Wu Rt Wt κ wp ap wm am Nh Kp lam Aw Aq D q J k kp ma
+    (footDen D0 Gr) Gn B Ek S a1 e F M Jg R qd Wnw Wdw Wp Wm Wd Λ Ag Ap Am Ah b P q0v Bn Bd κr f ll ld Bpn Bpd Bmn
+    Bmd kl kv Bcn Bcd Btn Btd N Dn Nm x t Uh d hq hk hsp (foot_den_positive D0 Gr x hD) hEk ha hU eS
+    (by rw [efoot]; exact ht) hNmS ed hr hUJ hEk1 hEk2 (by rw [efoot]; exact hBfloor) small hEkN hDn eRu (by rw [efoot]; exact H)
 
 /-- **`twoSidedSchema` on the mesh going down from a foot on the real mesh** (the field
 `boundsMirror` of `StripGridFeet.FineColumns`), from `verticalSchema`. -/
@@ -179,11 +177,10 @@ theorem foot_schema_of_mirror
         (transferDen S Ek S) (num 16) one S (pw (charCap q J) (succ (count q))))
       (closedDen (footDen D0 Gr) (transferDen S Ek S) S) q J k kp N Dn Nm x := by
   have efoot := foot_den_at (n := n) D0 Gr x
-  exact two_sided_schema_of_mirror Wv a Nw K rb q0 r0 Ru Wu Rt Wt κ wp ap wm am Nh Kp lam Aw Aq D q
-    J k kp ma (footDen D0 Gr) Gn B Ek S a1 e F M Jg R qd Wnw Wdw Wp Wm Wd Λ Ag Ap Am Ah b P q0v Bn
-    Bd κr f ll ld Bpn Bpd Bmn Bmd kl kv Bcn Bcd Btn Btd N Dn Nm x t Uh d hq hk hsp
-    (foot_den_positive D0 Gr x hD) hEk ha hU eS (by rw [efoot]; exact ht) hNmS ed hr hUJ hEk1 hEk2
-    (by rw [efoot]; exact hBfloor) small hEkN hDn eRu (by rw [efoot]; exact H)
+  exact two_sided_schema_of_mirror Wv a Nw K rb q0 r0 Ru Wu Rt Wt κ wp ap wm am Nh Kp lam Aw Aq D q J k kp ma
+    (footDen D0 Gr) Gn B Ek S a1 e F M Jg R qd Wnw Wdw Wp Wm Wd Λ Ag Ap Am Ah b P q0v Bn Bd κr f ll ld Bpn Bpd Bmn
+    Bmd kl kv Bcn Bcd Btn Btd N Dn Nm x t Uh d hq hk hsp (foot_den_positive D0 Gr x hD) hEk ha hU eS
+    (by rw [efoot]; exact ht) hNmS ed hr hUJ hEk1 hEk2 (by rw [efoot]; exact hBfloor) small hEkN hDn eRu (by rw [efoot]; exact H)
 
 /-! ### The columns -/
 
@@ -274,13 +271,12 @@ theorem fine_real_vertical_column_of_schema
       (inst1 D0 x*(two*pw two (two*succ (inst1 Gr x)))*
         (two*pw two (two*(Uh*succ (inst1 Gn x)))))
       (inst1 a1 x) :=
-  fine_real_vertical_column q J k kp ma D0 Gr Br Ekr S0 a0 Gn B Ek S a1 Nm0 x j0 t0 Nm t Uh d N Dn m
-    hq hk hsp hD ha hj0 hEkr hBr eS0 ht0 hNmS0 cut hr0 start hEkr1 hEkr2 hBfloor0 small0 hEkN0 pos0
-    hEk hB hU eS ht hNmS ed hr hUJ hm eSm ea hEk1 hEk2 hBfloor small hEkN hDn hN
-    (foot_schema_of_vertical Wv a Nw K rb q0 r0 Ru Wu Rt Wt κ wp ap wm am Nh Kp lam Aw Aq D q J k kp
-      ma D0 Gr Gn B Ek S a1 e F M Jg R qd Wnw Wdw Wp Wm Wd Λ Ag Ap Am Ah b P q0v Bn Bd κr f ll ld
-      Bpn Bpd Bmn Bmd kl kv Bcn Bcd Btn Btd N Dn Nm x t Uh d hq hk hsp hD hEk ha hU eS ht hNmS ed hr
-      hUJ hEk1 hEk2 hBfloor small hEkN hDn eRu H)
+  fine_real_vertical_column q J k kp ma D0 Gr Br Ekr S0 a0 Gn B Ek S a1 Nm0 x j0 t0 Nm t Uh d N Dn m hq
+    hk hsp hD ha hj0 hEkr hBr eS0 ht0 hNmS0 cut hr0 start hEkr1 hEkr2 hBfloor0 small0 hEkN0 pos0 hEk hB
+    hU eS ht hNmS ed hr hUJ hm eSm ea hEk1 hEk2 hBfloor small hEkN hDn hN (foot_schema_of_vertical Wv a Nw
+    K rb q0 r0 Ru Wu Rt Wt κ wp ap wm am Nh Kp lam Aw Aq D q J k kp ma D0 Gr Gn B Ek S a1 e F M Jg R qd
+    Wnw Wdw Wp Wm Wd Λ Ag Ap Am Ah b P q0v Bn Bd κr f ll ld Bpn Bpd Bmn Bmd kl kv Bcn Bcd Btn Btd N Dn
+    Nm x t Uh d hq hk hsp hD hEk ha hU eS ht hNmS ed hr hUJ hEk1 hEk2 hBfloor small hEkN hDn eRu H)
 
 /-- **The margin on the whole column below one point of the real segment**, from the hypotheses
 of the paths that end at the points of the mirror mesh. -/
@@ -369,13 +365,12 @@ theorem fine_real_mirror_column_of_schema
       (inst1 D0 x*(two*pw two (two*succ (inst1 Gr x)))*
         (two*pw two (two*(Uh*succ (inst1 Gn x)))))
       (inst1 a1 x) :=
-  fine_real_mirror_column q J k kp ma D0 Gr Br Ekr S0 a0 Gn B Ek S a1 Nm0 x j0 t0 Nm t Uh d N Dn m
-    hq hk hsp hD ha hj0 hEkr hBr eS0 ht0 hNmS0 cut hr0 start hEkr1 hEkr2 hBfloor0 small0 hEkN0 pos0
-    hEk hB hU eS ht hNmS ed hr hUJ hm eSm ea hEk1 hEk2 hBfloor small hEkN hDn hN
-    (foot_schema_of_mirror Wv a Nw K rb q0 r0 Ru Wu Rt Wt κ wp ap wm am Nh Kp lam Aw Aq D q J k kp
-      ma D0 Gr Gn B Ek S a1 e F M Jg R qd Wnw Wdw Wp Wm Wd Λ Ag Ap Am Ah b P q0v Bn Bd κr f ll ld
-      Bpn Bpd Bmn Bmd kl kv Bcn Bcd Btn Btd N Dn Nm x t Uh d hq hk hsp hD hEk ha hU eS ht hNmS ed hr
-      hUJ hEk1 hEk2 hBfloor small hEkN hDn eRu H)
+  fine_real_mirror_column q J k kp ma D0 Gr Br Ekr S0 a0 Gn B Ek S a1 Nm0 x j0 t0 Nm t Uh d N Dn m hq
+    hk hsp hD ha hj0 hEkr hBr eS0 ht0 hNmS0 cut hr0 start hEkr1 hEkr2 hBfloor0 small0 hEkN0 pos0 hEk hB
+    hU eS ht hNmS ed hr hUJ hm eSm ea hEk1 hEk2 hBfloor small hEkN hDn hN (foot_schema_of_mirror Wv a Nw K
+    rb q0 r0 Ru Wu Rt Wt κ wp ap wm am Nh Kp lam Aw Aq D q J k kp ma D0 Gr Gn B Ek S a1 e F M Jg R qd
+    Wnw Wdw Wp Wm Wd Λ Ag Ap Am Ah b P q0v Bn Bd κr f ll ld Bpn Bpd Bmn Bmd kl kv Bcn Bcd Btn Btd N Dn
+    Nm x t Uh d hq hk hsp hD hEk ha hU eS ht hNmS ed hr hUJ hEk1 hEk2 hBfloor small hEkN hDn eRu H)
 
 #print axioms foot_schema_of_vertical
 #print axioms foot_schema_of_mirror

@@ -77,13 +77,12 @@ open VerticalSegmentMargin (footDen)
 open RHEndpointUnit (cutoff unitContext)
 open RHLevelTowerChain (towerLevel)
 open CutTransferCloseEndpoint (gapDenominator)
-open GridCoverSchema (gridLower gridLowerMirror gridMargin gridMarginMirror)
+open GridCoverSchema (gridLower gridLowerMirror)
 open GridCoverVertical (grid_of_vertical_columns grid_mirror_of_vertical_columns)
 open RightHalfFloorLine (stripWidth)
 open StripGridColumns (fine_real_vertical_column fine_real_mirror_column)
 open StripGridFinal (rh_of_strip_grid_eventually)
 open StripGridChoice (choiceMesh choiceDen choiceBound rh_of_strip_grid_choice)
-open scoped Fm
 
 /-- The context of a column index `i = var 0` with `lo ≤ i ≤ hi`, over `Γ`. -/
 abbrev columnContext {n : ℕ} (Γ : List (Fm PTm n)) (lo hi : PTm n) : List (Fm PTm (n+1)) :=
@@ -200,19 +199,16 @@ theorem grid_of_fine_columns (c : FineColumns Γ P Jo So lo hi Nj mo Do) :
     Γ ⊢[PRAAx] gridLower P Jo So lo hi Nj mo Do ⋏ gridLowerMirror P Jo So lo hi Nj mo Do :=
   .andI
     (grid_of_vertical_columns c.q c.J c.k c.kp c.a c.S c.a1 P Jo So lo hi Nj mo Do c.x c.Nm _
-      (fine_real_vertical_column c.q c.J c.k c.kp c.a c.D0 c.Gr c.Br c.Ekr c.S0 c.a0 c.Gn c.B
-        c.Ek c.S c.a1 c.Nm0 c.x c.j0 c.t0 c.Nm c.t c.U c.d c.N c.Dn c.m c.hq c.hk c.hsp c.hD
-        c.ha c.hj0 c.hEkr c.hBr c.eS0 c.ht0 c.hNmS0 c.cut c.hr0 c.start c.hEkr1 c.hEkr2
-        c.hBfloor0 c.small0 c.hEkN0 c.pos0 c.hEk c.hB c.hU c.eS c.ht c.hNmS c.ed c.hr c.hUJ
-        c.hm c.eSm c.ea c.hEk1 c.hEk2 c.hBfloor c.small c.hEkN c.hDn c.hN c.bounds)
+      (fine_real_vertical_column c.q c.J c.k c.kp c.a c.D0 c.Gr c.Br c.Ekr c.S0 c.a0 c.Gn c.B c.Ek c.S c.a1 c.Nm0
+        c.x c.j0 c.t0 c.Nm c.t c.U c.d c.N c.Dn c.m c.hq c.hk c.hsp c.hD c.ha c.hj0 c.hEkr c.hBr c.eS0 c.ht0 c.hNmS0
+        c.cut c.hr0 c.start c.hEkr1 c.hEkr2 c.hBfloor0 c.small0 c.hEkN0 c.pos0 c.hEk c.hB c.hU c.eS c.ht c.hNmS c.ed
+        c.hr c.hUJ c.hm c.eSm c.ea c.hEk1 c.hEk2 c.hBfloor c.small c.hEkN c.hDn c.hN c.bounds)
       c.idP c.idJ c.idS c.idN c.idm c.idD c.idi)
-    (grid_mirror_of_vertical_columns c.q c.J c.k c.kp c.a c.S c.a1 P Jo So lo hi Nj mo Do c.x
-      c.Nm _
-      (fine_real_mirror_column c.q c.J c.k c.kp c.a c.D0 c.Gr c.Br c.Ekr c.S0 c.a0 c.Gn c.B
-        c.Ek c.S c.a1 c.Nm0 c.x c.j0 c.t0 c.Nm c.t c.U c.d c.N' c.Dn' c.m c.hq c.hk c.hsp c.hD
-        c.ha c.hj0 c.hEkr c.hBr c.eS0 c.ht0 c.hNmS0 c.cut c.hr0 c.start c.hEkr1 c.hEkr2
-        c.hBfloor0 c.small0 c.hEkN0 c.pos0 c.hEk c.hB c.hU c.eS c.ht c.hNmS c.ed c.hr c.hUJ
-        c.hm c.eSm c.ea c.hEk1 c.hEk2 c.hBfloor c.small c.hEkN c.hDn' c.hN' c.boundsMirror)
+    (grid_mirror_of_vertical_columns c.q c.J c.k c.kp c.a c.S c.a1 P Jo So lo hi Nj mo Do c.x c.Nm _
+      (fine_real_mirror_column c.q c.J c.k c.kp c.a c.D0 c.Gr c.Br c.Ekr c.S0 c.a0 c.Gn c.B c.Ek c.S c.a1 c.Nm0
+        c.x c.j0 c.t0 c.Nm c.t c.U c.d c.N' c.Dn' c.m c.hq c.hk c.hsp c.hD c.ha c.hj0 c.hEkr c.hBr c.eS0 c.ht0 c.hNmS0
+        c.cut c.hr0 c.start c.hEkr1 c.hEkr2 c.hBfloor0 c.small0 c.hEkN0 c.pos0 c.hEk c.hB c.hU c.eS c.ht c.hNmS c.ed
+        c.hr c.hUJ c.hm c.eSm c.ea c.hEk1 c.hEk2 c.hBfloor c.small c.hEkN c.hDn' c.hN' c.boundsMirror)
       c.idP c.idJ c.idS c.idN c.idm c.idD c.idi)
 
 end Columns
@@ -260,9 +256,8 @@ theorem rh_of_strip_columns (L0N κN SgN loN hiN mN DN L02 κ2 Sg2 lo2 hi2 m2 D2
       (m2*Sg2)) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH :=
   rh_of_strip_grid_eventually L0N κN SgN loN hiN mN DN L02 κ2 Sg2 lo2 hi2 m2 D2
-    (fun L h => (grid_of_fine_columns (columnsN L h)).andE₁)
-    (fun L h => (grid_of_fine_columns (columnsN L h)).andE₂) hSgN hDN hloN hhiN roomN
-    (fun L h => (grid_of_fine_columns (columns2 L h)).andE₁)
+    (fun L h => (grid_of_fine_columns (columnsN L h)).andE₁) (fun L h => (grid_of_fine_columns (columnsN L h)).andE₂)
+    hSgN hDN hloN hhiN roomN (fun L h => (grid_of_fine_columns (columns2 L h)).andE₁)
     (fun L h => (grid_of_fine_columns (columns2 L h)).andE₂) hSg2 hD2 hlo2 hhi2 room2
 
 /-- **The same for the grid that is the mesh of the fine vertical margins**: the outer constants
@@ -311,11 +306,9 @@ theorem rh_of_strip_columns_choice
       (stripWidth one (reportJT one (two*cutoff)) (reportJT one (two*cutoff)+num 8)*hi2+
         choiceMesh t2 Gn2)) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH :=
-  rh_of_strip_grid_choice L0N κN loN hiN aN D0N GrN GnN tN UN L02 κ2 lo2 hi2 a2 D02 Gr2 Gn2
-    t2 U2
-    (fun L h => (grid_of_fine_columns (columnsN L h)).andE₁)
-    (fun L h => (grid_of_fine_columns (columnsN L h)).andE₂) haN hD0N hUN htN hloN hhiN
-    (fun L h => (grid_of_fine_columns (columns2 L h)).andE₁)
+  rh_of_strip_grid_choice L0N κN loN hiN aN D0N GrN GnN tN UN L02 κ2 lo2 hi2 a2 D02 Gr2 Gn2 t2 U2
+    (fun L h => (grid_of_fine_columns (columnsN L h)).andE₁) (fun L h => (grid_of_fine_columns (columnsN L h)).andE₂)
+    haN hD0N hUN htN hloN hhiN (fun L h => (grid_of_fine_columns (columns2 L h)).andE₁)
     (fun L h => (grid_of_fine_columns (columns2 L h)).andE₂) ha2 hD02 hU2 ht2 hlo2 hhi2
 
 #print axioms grid_of_fine_columns

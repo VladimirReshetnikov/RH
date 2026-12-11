@@ -60,7 +60,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.VerticalSchemaLift
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.SequenceComposition (length append subst_append)
+open LeanProofs.IPRA.Foundations.SequenceComposition (append subst_append)
 open GaussianCoefficientNameBounds (unit subst_unit)
 open GaussianDominantPairAlgebra (radius_bounded)
 open GaussianRationalHorner (evaluate)
@@ -68,7 +68,7 @@ open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (bounded_product_one_right bounded_negative)
 open GaussianRationalLowerBounds (lower)
 open GeneratedExponentTables (count)
-open QuarticTaylorCoefficientProgram (anchor subst_anchor)
+open QuarticTaylorCoefficientProgram (subst_anchor)
 open FarRightSums (ordinals untwistedRoots)
 open MarginStepInduction (allBelow)
 open MarginStepPropagation (tableValue)
@@ -79,14 +79,13 @@ open MarginFamilyCharacterMargin (characterTable)
 open RealSegmentMargin (closeNum)
 open VerticalSegmentVertex (up_step_bounded down_step_bounded)
 open VerticalSegmentMesh (vertPoint mirrorPoint)
-open VerticalSegmentSchema (twoSidedStage twoSidedSchema)
+open VerticalSegmentSchema (twoSidedSchema)
 open VerticalAgreementMesh (meshVector upVector downVector up_vector_at down_vector_at
   vert_path_steps mirror_path_steps)
 open FinePositionMesh (fine_vert_position fine_mirror_position)
 open FinePositionVertical (fine_mesh_positive fine_vertical_margin fine_mirror_margin)
 open VerticalSchemaApart (sepDen subst_sepDen sep_den_positive vert_path_apart mirror_path_apart)
 open VerticalSchemaStage (verticalStage two_sided_stage_of_vertical)
-open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -96,15 +95,13 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem up_vector_bounded (S : PTm 1) (x : PTm n) (hS : Γ ⊢[PRAAx] le one (inst1 S x)) :
     Γ ⊢[PRAAx] bounded (inst1 (upVector S) x) (one*two) (inst1 S x) := by
   rw [up_vector_at]; unfold meshVector
-  exact bounded_product_one_right hS (bounded_negative _ _ _ hS (up_step_bounded _ hS))
-    (radius_bounded two one (le_refl one))
+  exact bounded_product_one_right hS (bounded_negative _ _ _ hS (up_step_bounded _ hS)) (radius_bounded two one (le_refl one))
 
 /-- `|downVector S(x)| ≤ 2/S(x)`. -/
 theorem down_vector_bounded (S : PTm 1) (x : PTm n) (hS : Γ ⊢[PRAAx] le one (inst1 S x)) :
     Γ ⊢[PRAAx] bounded (inst1 (downVector S) x) (one*two) (inst1 S x) := by
   rw [down_vector_at]; unfold meshVector
-  exact bounded_product_one_right hS (bounded_negative _ _ _ hS (down_step_bounded _ hS))
-    (radius_bounded two one (le_refl one))
+  exact bounded_product_one_right hS (bounded_negative _ _ _ hS (down_step_bounded _ hS)) (radius_bounded two one (le_refl one))
 
 /-! ### Schemas -/
 
@@ -184,31 +181,24 @@ theorem two_sided_schema_of_vertical
         (transferDen S Ek S) (num 16) one S (pw (charCap q J) (succ (count q))))
       (closedDen Dm (transferDen S Ek S) S) q J k kp N Dn Nm x := by
   have hS := fine_mesh_positive q J Dm Gn S x t Uh hD hU eS ht
-  unfold verticalSchema at H
-  unfold twoSidedSchema
-  refine schema_apply H ?_
+  unfold verticalSchema at H; unfold twoSidedSchema; refine schema_apply H ?_
   ipra_enter [hlt, below, st] with [hq, hk, hsp, hD, hEk, ha, hU, eS, ht, hNmS, hS, ed, hr, hUJ,
-    hEk1, hEk2, hBfloor, small, hEkN, hDn, eRu]
-    using [subst_unit, subst_anchor, PrincipalTaylorSplit.subst_status, subst_charCap,
-      GeneratedExponentTables.subst_count, PrincipalTaylorSplit.subst_roots,
-      RealSegmentMargin.subst_untwistedRoots, subst_append, subst_sepDen]
+    hEk1, hEk2, hBfloor, small, hEkN, hDn, eRu] using
+    [subst_unit, subst_anchor, PrincipalTaylorSplit.subst_status, subst_charCap,
+      GeneratedExponentTables.subst_count, PrincipalTaylorSplit.subst_roots, RealSegmentMargin.subst_untwistedRoots, subst_append, subst_sepDen]
   have hi := le_of_lt hlt
-  have pos := fine_vert_position J S a1 (Syn.shift Nm) (var 0) (Syn.shift x) (Syn.shift d)
-    (Syn.shift Uh) hS ed hr hNmS hUJ hi
-  have hμ := up_vector_bounded S (Syn.shift x) hS
-  have steps := vert_path_steps J S a1 (var 0) (Syn.shift x) hS
-  have far := vert_path_apart Ru q J k kp ma Dm Gn B Ek S a1 (Syn.shift Nm) (Syn.shift x) (var 0)
-    (Syn.shift t) (Syn.shift Uh) (Syn.shift d) hi hq hk hsp hD hEk ha hU eS ht hNmS hS ed hr hUJ
-    hEk1 hEk2 hBfloor small hEkN eRu below
-  have hF0 := sep_den_positive (inst1 q (Syn.shift x)) (inst1 J (Syn.shift x))
-    (inst1 Dm (Syn.shift x)) (inst1 Gn (Syn.shift x)) (Syn.shift Uh) hD
   exact two_sided_stage_of_vertical Wv a Nw K rb q0 r0 Ru Wu Rt Wt (upVector S) κ (vertPoint J S a1)
     wp ap wm am Nh Kp lam Aw Aq D e F M (one*two) (inst1 S (Syn.shift x)) Jg R qd Wnw Wdw Wp Wm Wd Λ
     Ag Ap Am Ah b P q0v Bn Bd κr f ll ld Bpn Bpd Bmn Bmd kl kv Bcn Bcd Btn Btd
-    (sepDen (inst1 q (Syn.shift x)) (inst1 J (Syn.shift x)) (inst1 Dm (Syn.shift x))
-      (inst1 Gn (Syn.shift x)) (Syn.shift Uh)) (inst1 q (Syn.shift x)) (inst1 J (Syn.shift x))
-    (inst1 k (Syn.shift x)) (inst1 kp (Syn.shift x)) (Syn.shift N) (Syn.shift Dn) (var 0)
-    (Syn.shift x) hS hμ steps pos.andE₁ hF0 far hDn eRu st
+    (sepDen (inst1 q (Syn.shift x)) (inst1 J (Syn.shift x)) (inst1 Dm (Syn.shift x)) (inst1 Gn (Syn.shift x)) (Syn.shift Uh))
+    (inst1 q (Syn.shift x)) (inst1 J (Syn.shift x)) (inst1 k (Syn.shift x)) (inst1 kp (Syn.shift x))
+    (Syn.shift N) (Syn.shift Dn) (var 0) (Syn.shift x) hS (up_vector_bounded S (Syn.shift x) hS)
+    (vert_path_steps J S a1 (var 0) (Syn.shift x) hS)
+    (fine_vert_position J S a1 (Syn.shift Nm) (var 0) (Syn.shift x) (Syn.shift d) (Syn.shift Uh) hS ed hr hNmS hUJ hi).andE₁
+    (sep_den_positive (inst1 q (Syn.shift x)) (inst1 J (Syn.shift x)) (inst1 Dm (Syn.shift x)) (inst1 Gn (Syn.shift x)) (Syn.shift Uh) hD)
+    (vert_path_apart Ru q J k kp ma Dm Gn B Ek S a1 (Syn.shift Nm) (Syn.shift x) (var 0) (Syn.shift t) (Syn.shift Uh) (Syn.shift d)
+      hi hq hk hsp hD hEk ha hU eS ht hNmS hS ed hr hUJ hEk1 hEk2 hBfloor small hEkN eRu below)
+    hDn eRu st
 
 /-- **`twoSidedSchema` on the mesh going down from the hypotheses of the paths that end at its
 points.** -/
@@ -259,31 +249,24 @@ theorem two_sided_schema_of_mirror
         (transferDen S Ek S) (num 16) one S (pw (charCap q J) (succ (count q))))
       (closedDen Dm (transferDen S Ek S) S) q J k kp N Dn Nm x := by
   have hS := fine_mesh_positive q J Dm Gn S x t Uh hD hU eS ht
-  unfold verticalSchema at H
-  unfold twoSidedSchema
-  refine schema_apply H ?_
+  unfold verticalSchema at H; unfold twoSidedSchema; refine schema_apply H ?_
   ipra_enter [hlt, below, st] with [hq, hk, hsp, hD, hEk, ha, hU, eS, ht, hNmS, hS, ed, hr, hUJ,
-    hEk1, hEk2, hBfloor, small, hEkN, hDn, eRu]
-    using [subst_unit, subst_anchor, PrincipalTaylorSplit.subst_status, subst_charCap,
-      GeneratedExponentTables.subst_count, PrincipalTaylorSplit.subst_roots,
-      RealSegmentMargin.subst_untwistedRoots, subst_append, subst_sepDen]
+    hEk1, hEk2, hBfloor, small, hEkN, hDn, eRu] using
+    [subst_unit, subst_anchor, PrincipalTaylorSplit.subst_status, subst_charCap,
+      GeneratedExponentTables.subst_count, PrincipalTaylorSplit.subst_roots, RealSegmentMargin.subst_untwistedRoots, subst_append, subst_sepDen]
   have hi := le_of_lt hlt
-  have pos := fine_mirror_position J S a1 (Syn.shift Nm) (var 0) (Syn.shift x) (Syn.shift d)
-    (Syn.shift Uh) hS ed hr hNmS hUJ hi
-  have hμ := down_vector_bounded S (Syn.shift x) hS
-  have steps := mirror_path_steps J S a1 (var 0) (Syn.shift x) hS
-  have far := mirror_path_apart Ru q J k kp ma Dm Gn B Ek S a1 (Syn.shift Nm) (Syn.shift x) (var 0)
-    (Syn.shift t) (Syn.shift Uh) (Syn.shift d) hi hq hk hsp hD hEk ha hU eS ht hNmS hS ed hr hUJ
-    hEk1 hEk2 hBfloor small hEkN eRu below
-  have hF0 := sep_den_positive (inst1 q (Syn.shift x)) (inst1 J (Syn.shift x))
-    (inst1 Dm (Syn.shift x)) (inst1 Gn (Syn.shift x)) (Syn.shift Uh) hD
-  exact two_sided_stage_of_vertical Wv a Nw K rb q0 r0 Ru Wu Rt Wt (downVector S) κ
-    (mirrorPoint J S a1) wp ap wm am Nh Kp lam Aw Aq D e F M (one*two) (inst1 S (Syn.shift x)) Jg R
-    qd Wnw Wdw Wp Wm Wd Λ Ag Ap Am Ah b P q0v Bn Bd κr f ll ld Bpn Bpd Bmn Bmd kl kv Bcn Bcd Btn Btd
-    (sepDen (inst1 q (Syn.shift x)) (inst1 J (Syn.shift x)) (inst1 Dm (Syn.shift x))
-      (inst1 Gn (Syn.shift x)) (Syn.shift Uh)) (inst1 q (Syn.shift x)) (inst1 J (Syn.shift x))
-    (inst1 k (Syn.shift x)) (inst1 kp (Syn.shift x)) (Syn.shift N) (Syn.shift Dn) (var 0)
-    (Syn.shift x) hS hμ steps pos.andE₁ hF0 far hDn eRu st
+  exact two_sided_stage_of_vertical Wv a Nw K rb q0 r0 Ru Wu Rt Wt (downVector S) κ (mirrorPoint J S a1)
+    wp ap wm am Nh Kp lam Aw Aq D e F M (one*two) (inst1 S (Syn.shift x)) Jg R qd Wnw Wdw Wp Wm Wd Λ
+    Ag Ap Am Ah b P q0v Bn Bd κr f ll ld Bpn Bpd Bmn Bmd kl kv Bcn Bcd Btn Btd
+    (sepDen (inst1 q (Syn.shift x)) (inst1 J (Syn.shift x)) (inst1 Dm (Syn.shift x)) (inst1 Gn (Syn.shift x)) (Syn.shift Uh))
+    (inst1 q (Syn.shift x)) (inst1 J (Syn.shift x)) (inst1 k (Syn.shift x)) (inst1 kp (Syn.shift x))
+    (Syn.shift N) (Syn.shift Dn) (var 0) (Syn.shift x) hS (down_vector_bounded S (Syn.shift x) hS)
+    (mirror_path_steps J S a1 (var 0) (Syn.shift x) hS)
+    (fine_mirror_position J S a1 (Syn.shift Nm) (var 0) (Syn.shift x) (Syn.shift d) (Syn.shift Uh) hS ed hr hNmS hUJ hi).andE₁
+    (sep_den_positive (inst1 q (Syn.shift x)) (inst1 J (Syn.shift x)) (inst1 Dm (Syn.shift x)) (inst1 Gn (Syn.shift x)) (Syn.shift Uh) hD)
+    (mirror_path_apart Ru q J k kp ma Dm Gn B Ek S a1 (Syn.shift Nm) (Syn.shift x) (var 0) (Syn.shift t) (Syn.shift Uh) (Syn.shift d)
+      hi hq hk hsp hD hEk ha hU eS ht hNmS hS ed hr hUJ hEk1 hEk2 hBfloor small hEkN eRu below)
+    hDn eRu st
 
 /-! ### The margin on the two vertical meshes -/
 
@@ -342,12 +325,11 @@ theorem fine_vertical_margin_of_schema
       (evaluate (characterTable (inst1 q x) (inst1 J x) (inst1 k x) (inst1 kp x))
         (inst2 (vertPoint J S a1) j x)) (inst1 ma x)
       (inst1 Dm x*(two*pw two (two*(Uh*succ (inst1 Gn x))))) :=
-  fine_vertical_margin q J k kp ma Dm Gn B Ek S a1 Nm x j t Uh d N Dn hj hq hk hsp hD hEk hB ha hU
-    eS ht hNmS ed hr hUJ start hEk1 hEk2 hBfloor small hEkN hDn hN
-    (two_sided_schema_of_vertical Wv a Nw K rb q0 r0 Ru Wu Rt Wt κ wp ap wm am Nh Kp lam Aw Aq D q J
-      k kp ma Dm Gn B Ek S a1 e F M Jg R qd Wnw Wdw Wp Wm Wd Λ Ag Ap Am Ah b P q0v Bn Bd κr f ll ld
-      Bpn Bpd Bmn Bmd kl kv Bcn Bcd Btn Btd N Dn Nm x t Uh d hq hk hsp hD hEk ha hU eS ht hNmS ed hr
-      hUJ hEk1 hEk2 hBfloor small hEkN hDn eRu H)
+  fine_vertical_margin q J k kp ma Dm Gn B Ek S a1 Nm x j t Uh d N Dn hj hq hk hsp hD hEk hB ha hU eS
+    ht hNmS ed hr hUJ start hEk1 hEk2 hBfloor small hEkN hDn hN (two_sided_schema_of_vertical Wv a Nw K
+    rb q0 r0 Ru Wu Rt Wt κ wp ap wm am Nh Kp lam Aw Aq D q J k kp ma Dm Gn B Ek S a1 e F M Jg R qd Wnw
+    Wdw Wp Wm Wd Λ Ag Ap Am Ah b P q0v Bn Bd κr f ll ld Bpn Bpd Bmn Bmd kl kv Bcn Bcd Btn Btd N Dn Nm
+    x t Uh d hq hk hsp hD hEk ha hU eS ht hNmS ed hr hUJ hEk1 hEk2 hBfloor small hEkN hDn eRu H)
 
 /-- **The margin on the vertical mesh going down, from the margin at its foot and the hypotheses
 of the paths that end at the mesh points.** -/
@@ -404,11 +386,10 @@ theorem fine_mirror_margin_of_schema
         (inst2 (mirrorPoint J S a1) j x)) (inst1 ma x)
       (inst1 Dm x*(two*pw two (two*(Uh*succ (inst1 Gn x))))) :=
   fine_mirror_margin q J k kp ma Dm Gn B Ek S a1 Nm x j t Uh d N Dn hj hq hk hsp hD hEk hB ha hU eS
-    ht hNmS ed hr hUJ start hEk1 hEk2 hBfloor small hEkN hDn hN
-    (two_sided_schema_of_mirror Wv a Nw K rb q0 r0 Ru Wu Rt Wt κ wp ap wm am Nh Kp lam Aw Aq D q J k
-      kp ma Dm Gn B Ek S a1 e F M Jg R qd Wnw Wdw Wp Wm Wd Λ Ag Ap Am Ah b P q0v Bn Bd κr f ll ld
-      Bpn Bpd Bmn Bmd kl kv Bcn Bcd Btn Btd N Dn Nm x t Uh d hq hk hsp hD hEk ha hU eS ht hNmS ed hr
-      hUJ hEk1 hEk2 hBfloor small hEkN hDn eRu H)
+    ht hNmS ed hr hUJ start hEk1 hEk2 hBfloor small hEkN hDn hN (two_sided_schema_of_mirror Wv a Nw K
+    rb q0 r0 Ru Wu Rt Wt κ wp ap wm am Nh Kp lam Aw Aq D q J k kp ma Dm Gn B Ek S a1 e F M Jg R qd Wnw
+    Wdw Wp Wm Wd Λ Ag Ap Am Ah b P q0v Bn Bd κr f ll ld Bpn Bpd Bmn Bmd kl kv Bcn Bcd Btn Btd N Dn Nm
+    x t Uh d hq hk hsp hD hEk ha hU eS ht hNmS ed hr hUJ hEk1 hEk2 hBfloor small hEkN hDn eRu H)
 
 #print axioms up_vector_bounded
 #print axioms down_vector_bounded

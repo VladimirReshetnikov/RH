@@ -49,7 +49,6 @@ open GridCoverSchema (gridMargin gridMarginMirror)
 open RightHalfFloorLine (stripWidth)
 open StripGridColumns (fine_room_of_choice choice_denominator_positive)
 open StripGridFinal (rh_of_strip_grid_eventually)
-open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -75,8 +74,8 @@ theorem choice_conditions (J a D0 Gr Gn t U : PTm n)
       le (two*((num 8*(num 10*charCap towerLevel J)*two)*
           (choiceDen D0 Gr Gn U * pw (charCap towerLevel J) (count towerLevel))))
         (a*choiceMesh t Gn) :=
-  have r := fine_room_of_choice (charCap towerLevel J) (count towerLevel) D0 Gr Gn a
-    (choiceMesh t Gn) t U (cap_positive towerLevel J) hD0 ha hU (.eqRefl _) ht
+  have r := fine_room_of_choice (charCap towerLevel J) (count towerLevel) D0 Gr Gn a (choiceMesh t Gn) t U
+    (cap_positive towerLevel J) hD0 ha hU (.eqRefl _) ht
   .andI (.andI r.andE₂ (choice_denominator_positive D0 Gr Gn U hD0)) r.andE₁
 
 /-- **`RiemannIPRA.RH` from margins on the strip grid that is the mesh of the fine vertical
@@ -136,9 +135,8 @@ theorem rh_of_strip_grid_choice
   have cN := choice_conditions (reportJT one cutoff) aN D0N GrN GnN tN UN haN hD0N hUN htN
   have c2 := choice_conditions (reportJT one (two*cutoff)) a2 D02 Gr2 Gn2 t2 U2 ha2 hD02 hU2 ht2
   rh_of_strip_grid_eventually L0N κN (choiceMesh tN GnN) loN hiN aN (choiceDen D0N GrN GnN UN)
-    L02 κ2 (choiceMesh t2 Gn2) lo2 hi2 a2 (choiceDen D02 Gr2 Gn2 U2)
-    upperN mirrorN cN.andE₁.andE₁ cN.andE₁.andE₂ hloN hhiN cN.andE₂
-    upper2 mirror2 c2.andE₁.andE₁ c2.andE₁.andE₂ hlo2 hhi2 c2.andE₂
+    L02 κ2 (choiceMesh t2 Gn2) lo2 hi2 a2 (choiceDen D02 Gr2 Gn2 U2) upperN mirrorN
+    cN.andE₁.andE₁ cN.andE₁.andE₂ hloN hhiN cN.andE₂ upper2 mirror2 c2.andE₁.andE₁ c2.andE₁.andE₂ hlo2 hhi2 c2.andE₂
 
 #print axioms choice_conditions
 #print axioms rh_of_strip_grid_choice
