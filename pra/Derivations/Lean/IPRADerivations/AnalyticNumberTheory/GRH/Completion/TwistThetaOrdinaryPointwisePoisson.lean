@@ -37,7 +37,7 @@ def reserve (T H : PTm n) : PTm n := (T*T)*(two*((two*H)*(two*H)))
 
 ipra_subst reserve [two, one]
 
-private theorem chain (x y z A B D : PTm n) (hD : Γ ⊢[PRAAx] le one D)
+theorem chain (x y z A B D : PTm n) (hD : Γ ⊢[PRAAx] le one D)
     (first : Γ ⊢[PRAAx] rationalLE x (add y (fraction A D)))
     (second : Γ ⊢[PRAAx] rationalLE y (add z (fraction B D))) :
     Γ ⊢[PRAAx] rationalLE x (add z (fraction (B+A) D)) := by
