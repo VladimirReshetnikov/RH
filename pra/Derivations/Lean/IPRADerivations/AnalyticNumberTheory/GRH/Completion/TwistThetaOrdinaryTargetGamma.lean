@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaRetainedStoredResidual
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaOrdinaryStoredResidual
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaStripGammaRadiusTransfer
 
@@ -50,16 +51,17 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- The stored Gamma polynomial retains a quantitative comparison to the
 original Mellin factor at the target height. Neither the source Gamma
 floor nor the observation error carries the full strip height. -/
-theorem stored_gamma_at_target (t z Y h C b i : PTm n)
+theorem stored_gamma_at_target_for_parity (t z Y h C b i j : PTm n)
     (ht : Γ ⊢[PRAAx] le one t) (hb : Γ ⊢[PRAAx] le one b)
     (hi : Γ ⊢[PRAAx] le i (last (width b) (height Y b)))
-    (targetOrd : Γ ⊢[PRAAx] le (zabs (imaginaryNumerator Y b (row (width b) i))) (h*denominator b)) :
+    (targetOrd : Γ ⊢[PRAAx] le (zabs (imaginaryNumerator Y b (row (width b) i))) (h*denominator b))
+    (hj : Γ ⊢[PRAAx] le j one) :
     let D := denominator b
     let A := column (width b) i
     let B := imaginaryNumerator Y b (row (width b) i)
-    let G := stripFactorObservation (binaryLength (accuracyDenominator t)) h A D one B
+    let G := stripFactorObservation (binaryLength (accuracyDenominator t)) h A D j B
     let u := GaussianSquareGrid.node (origin Y) D (width b) i
-    Γ ⊢[PRAAx] distanceBounded (evaluate (storedGamma t z Y C) u) G one (num 4*t) ⋏
+    Γ ⊢[PRAAx] distanceBounded (evaluate (TwistThetaRetainedStoredResidual.storedGamma j t z Y C) u) G one (num 4*t) ⋏
       lower G one (pw two (gammaExponent (factorHeight h))) := by
   intro D A B G u
   let a := binaryLength (accuracyDenominator t)
@@ -100,23 +102,23 @@ theorem stored_gamma_at_target (t z Y h C b i : PTm n)
     apply le_trans (b := P) _ (binary_length_correct P).andE₁
     change Γ ⊢[PRAAx] le Q (succ (productError (num 8) (num 3)*t))
     ipra_le! using [Q, productError]
-  ipra_rcases (strip_endpoint_caps a Y A D one B hD hA hB (le_refl one)) as ⟨lowerCap, upperCap⟩
+  ipra_rcases (strip_endpoint_caps a Y A D j B hD hA hB hj) as ⟨lowerCap, upperCap⟩
   have lowerDemand : Γ ⊢[PRAAx] le (lowerEndpointCap a Y) E := le_add_left _ _
   have upperDemand : Γ ⊢[PRAAx] le (upperEndpointCap a Y) T := by
     change Γ ⊢[PRAAx] le (upperEndpointCap a Y) (upperTime t Y)
     ipra_le! using [a,upperTime]
-  have piPaid : Γ ⊢[PRAAx] le (TwistThetaStripGammaWindow.stripPiClock a Y A D one E T z B) k :=
-    strip_frozen_clock_cap a Y A D one E T z B hD hA hB (le_refl one)
+  have piPaid : Γ ⊢[PRAAx] le (TwistThetaStripGammaWindow.stripPiClock a Y A D j E T z B) k :=
+    strip_frozen_clock_cap a Y A D j E T z B hD hA hB hj
   let F₀ := (T*eulerLipschitz Y E T k)*unit (TwistThetaFineGammaFactor.referencePrecision a)
   have meshPaid : Γ ⊢[PRAAx] le F₀ W := le_trans (le_add_left _ _) meshSize
   let baseClock := TwistThetaFineGammaFactor.rowClock a (radius Y) E T
   have phasePaid : Γ ⊢[PRAAx] le baseClock r :=
     le_trans (le_add_left _ _) (le_add_right _ _)
   have powPaid : Γ ⊢[PRAAx] le baseClock (precision M r) := le_trans phasePaid (le_add_right _ _)
-  have chart := strip_compact_factor a Y A D one F W E T k (precision M r) r m z B hD hA hB (le_refl one)
+  have chart := strip_compact_factor a Y A D j F W E T k (precision M r) r m z B hD hA hB hj
     (le_trans lowerCap lowerDemand) (le_trans upperCap upperDemand) piPaid powPaid phasePaid hm
     (right_mesh_euler_multiple t K J.meshDemand J.eulerPanels) meshPaid
-  have localChart := strip_factor_at_local_height a Y h A D one B hD hA hB targetOrd (le_refl one)
+  have localChart := strip_factor_at_local_height a Y h A D j B hD hA hB targetOrd hj
   let start := fineStart F W
   let H := monus (E*T) one*start
   let stop := T*V
@@ -133,8 +135,7 @@ theorem stored_gamma_at_target (t z Y h C b i : PTm n)
   have diskM : Γ ⊢[PRAAx] bounded (GaussianEulerIntegrandName.coefficient (shifted w d) d) M one :=
     bounded_radius_mono_one (le_add_right (radius Y) one) disk
   have hd : Γ ⊢[PRAAx] le one d := by ipra_pos with [hD] using [d, phaseDenominator]
-  have polynomial := compact_gamma_polynomial_distance F W E T V one r z M L r w d (S+stop) hd hV
-    (le_refl one) diskM room logPaid
+  have polynomial := compact_gamma_polynomial_distance F W E T V j r z M L r w d (S+stop) hd hV hj diskM room logPaid
   have late : Γ ⊢[PRAAx] le (polynomialRowFloor t z Y E T k C) r := le_add_left _ _
   have budget : Γ ⊢[PRAAx] le ((C+num 8)*originPolynomialError T V*t) (unit r) :=
     (polynomial_row_payments t z Y E T k C r late).andE₂.andE₂.andE₂
@@ -151,8 +152,23 @@ theorem stored_gamma_at_target (t z Y h C b i : PTm n)
     (distance_triangle_same _ _ _ _ _ _ hQ second third)
   have reduced := distance_radius_mono _ _ _ _ one (num 4*t) hQ (by ipra_pos with [ht])
     (by unfold Q; ipra_le!) near
-  exact .andI (distance_congr (evaluate_congr (.eqRefl (storedGamma t z Y C)) point) (.eqRefl _) (.eqRefl _)
-    (.eqRefl _) reduced) localChart.andE₂
+  have read := evaluate_congr (.eqRefl (TwistThetaRetainedStoredResidual.storedGamma j t z Y C)) point
+  exact .andI (distance_congr read (.eqRefl _) (.eqRefl _) (.eqRefl _) reduced) localChart.andE₂
+
+#print axioms stored_gamma_at_target_for_parity
+
+theorem stored_gamma_at_target (t z Y h C b i : PTm n)
+    (ht : Γ ⊢[PRAAx] le one t) (hb : Γ ⊢[PRAAx] le one b)
+    (hi : Γ ⊢[PRAAx] le i (last (width b) (height Y b)))
+    (targetOrd : Γ ⊢[PRAAx] le (zabs (imaginaryNumerator Y b (row (width b) i))) (h*denominator b)) :
+    let D := denominator b
+    let A := column (width b) i
+    let B := imaginaryNumerator Y b (row (width b) i)
+    let G := stripFactorObservation (binaryLength (accuracyDenominator t)) h A D one B
+    let u := GaussianSquareGrid.node (origin Y) D (width b) i
+    Γ ⊢[PRAAx] distanceBounded (evaluate (storedGamma t z Y C) u) G one (num 4*t) ⋏
+      lower G one (pw two (gammaExponent (factorHeight h))) := by
+  exact stored_gamma_at_target_for_parity t z Y h C b i one ht hb hi targetOrd (le_refl one)
 
 #print axioms stored_gamma_at_target
 
