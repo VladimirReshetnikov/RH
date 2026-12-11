@@ -8169,6 +8169,7 @@ import IPRADerivations.Analysis.Names.Arithmetic.GaussianNameEquivalence
 import IPRADerivations.Analysis.Names.Approximation.GaussianNameBounds
 import IPRADerivations.Analysis.Names.Arithmetic.GaussianNameArithmetic
 import IPRADerivations.Analysis.Names.Arithmetic.GaussianNameRingLaws
+import IPRADerivations.Analysis.Names.Arithmetic.GaussianNamedQuadProductApproximation
 import IPRADerivations.Analysis.Names.Arithmetic.GaussianNameReciprocal
 import IPRADerivations.Analysis.Polynomials.Horner.GaussianPolynomialNameHorner
 import IPRADerivations.Analysis.Polynomials.RootFinding.FundamentalTheorem.RootNames.GaussianRepresentedFTA
