@@ -105,7 +105,7 @@ private theorem positive_observations (a b : PTm n) :
   rw [ed]
   exact .andI hc (GaussianRationalNonnegativeFractions.nonnegative_of_positive _ hc hp)
 
-private theorem fraction_observations (a b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
+theorem fraction_observations (a b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
     Γ ⊢[PRAAx] observations constantF (fraction a b) := by
   have hb' : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift b) := by
     simpa [Fm.shift,Syn.shift,one] using hb.shift

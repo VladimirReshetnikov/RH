@@ -104,7 +104,7 @@ theorem q_square_value (N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
   exact cross_trans _ _ _ _ _ _ ex (cross_trans _ _ _ _ _ _ combined
     (cross_trans _ _ _ _ _ _ (constant_product_cross C t) (constant_data_cross _ _ eq)))
 
-private theorem cancel_inverse_constant (F : PR 2) (x a b : PTm n)
+theorem cancel_inverse_constant (F : PR 2) (x a b : PTm n)
     (hx : Γ ⊢[PRAAx] pointCN F x) (hab : Γ ⊢[PRAAx] qmul a b ≐ qone)
     (h : Γ ⊢[PRAAx] crossEquivalent (multiplyF constantF F) oneF
       (multiplyData constantF F b x) a) :
