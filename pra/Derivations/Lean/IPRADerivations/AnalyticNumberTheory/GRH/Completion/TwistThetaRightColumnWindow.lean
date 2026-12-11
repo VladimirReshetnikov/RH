@@ -30,6 +30,21 @@ open TwistThetaRightTimeKernel (quadrature kernel_at kernelBody kernelData subst
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
+/-- A unit phase and Gaussian give the linear bound from the time weight. -/
+theorem head_cell_bound (i k V j p z y : PTm n)
+    (hV : Γ ⊢[PRAAx] le one V) (hj : Γ ⊢[PRAAx] le j one)
+    (phase : Γ ⊢[PRAAx] bounded (inst2 gridPhase i y) one one) :
+    Γ ⊢[PRAAx] bounded (inst2 (kernelBody gridPhase) i (kernelData k V j p z y))
+      (succ i) (V*V) := by
+  have hVV := positive_product V V hV hV
+  have time := bounded_product _ _ one V (succ i) V hV hV
+    (radius_bounded one V hV) (radius_bounded (succ i) V hV)
+  have product := bounded_product_one_right hVV time phase
+  have arg : Γ ⊢[PRAAx] le one (succ k * succ i) := by ipra_pos
+  have gaussian := (sample_bounds _ V j z p arg hV hj).andE₁
+  exact bound_congr (kernel_at gridPhase i k V j p z y).eqSymm (by ipra_ring) (.eqRefl _)
+    (bounded_product_one_right hVV product gaussian)
+
 /-- The literal initial column costs at most the square of its cutoff time. -/
 theorem head_bound (L k V j p z r w B : PTm n)
     (hB : Γ ⊢[PRAAx] le one B) (hV : Γ ⊢[PRAAx] le one V)
@@ -44,15 +59,9 @@ theorem head_bound (L k V j p z r w B : PTm n)
   let a := succ i
   let x := gridData (sh r) (sh w) (sh B) v
   have phase := amplitude_at gridPhase (sh L) x i phases hi
-  have time := bounded_product _ _ one v a v hV hV (radius_bounded one v hV) (radius_bounded a v hV)
-  have product := bounded_product_one_right hVV time phase
-  have arg : Δ ⊢[PRAAx] le one (succ (sh k) * a) := by ipra_pos using [a]
-  have gaussian := (sample_bounds _ v (sh j) (sh z) (sh p) arg hV hj).andE₁
-  have pay : Δ ⊢[PRAAx] le ((one*a)*one*one) (sh L) := by
+  have pay : Δ ⊢[PRAAx] le a (sh L) := by
     ipra_le! with [hi] using [a, sh, Syn.shift]
-  exact bound_congr (kernel_at gridPhase i (sh k) v (sh j) (sh p) (sh z) x).eqSymm (.eqRefl _) (.eqRefl _)
-    (bounded_radius_mono_same hVV pay
-      (bounded_product_one_right hVV product gaussian))
+  exact bounded_radius_mono_same hVV pay (head_cell_bound i (sh k) v (sh j) (sh p) (sh z) x hV hj phase)
 
 /-- The compact suffix approximates the entire native column. The two discarded
 parts cost the square of the starting time and the inverse-cube tail bound. -/
