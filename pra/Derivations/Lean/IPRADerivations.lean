@@ -2761,6 +2761,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourControl
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourSweepDegree
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourSweepBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourSweepOrder
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourTube
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourTubeZone
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourSeed
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourContinuation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourLocalRight
