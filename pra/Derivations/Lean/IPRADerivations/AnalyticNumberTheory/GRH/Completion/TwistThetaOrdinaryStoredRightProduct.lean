@@ -1,5 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaOrdinaryRightMeshPolynomial
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaOrdinaryRightMeshSchedule
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaStripMollifierPolynomialCap
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaPanelIntegralBound
 
 /-! The right-edge product of the two stored ordinary Mellin polynomials. -/
 
@@ -30,6 +32,8 @@ open TwistThetaOrdinaryRightGammaChart (phaseShift)
 open TwistThetaOrdinaryRightGammaFactor (compactIndex frozenPiClock factorObservation)
 open TwistThetaOrdinaryRightMeshPolynomial (sharedLogCap originPolynomialError literal_polynomial_distance stored_product_estimate)
 open TwistThetaOrdinaryRightMeshSchedule (scheduleOnWindow accuracyDenominator cutoffDemand literal_detector_comparison_on_window)
+open TwistThetaPanelIntegralBound (panelPrecision)
+open TwistThetaStripMollifierPolynomialCap (approximationCost)
 open TwistThetaTruncationGrid (coefficientCutoff)
 open TwistThetaCommonChartSchedule (reciprocal_columns_paid)
 open TwistThetaNativeReciprocalSchedule (tailScale)
@@ -42,7 +46,30 @@ both right-edge factors at the supplied strip mollifier bound. -/
 def polynomialRowFloor (t z h E T k C : PTm n) : PTm n :=
   let J := scheduleOnWindow t z h E T k zero zero
   let A := originPolynomialError T J.timeDenominator
-  taylorPrecision t+binaryLength ((C+num 8)*A*t)
+  panelPrecision (coefficientCutoff t) t+
+    taylorPrecision t+binaryLength ((C+num 8)*A*t+approximationCost t (T+one))
+
+/-- One row clock pays the original detector, both stored-polynomial
+comparisons and the upper/lower strip norm comparison. -/
+theorem polynomial_row_payments (t z h E T k C r : PTm n)
+    (late : Γ ⊢[PRAAx] le (polynomialRowFloor t z h E T k C) r) :
+    let J := scheduleOnWindow t z h E T k zero zero
+    let A := originPolynomialError T J.timeDenominator
+    Γ ⊢[PRAAx] le (panelPrecision (coefficientCutoff t) t) r ⋏ le (taylorPrecision t) r ⋏
+      le (approximationCost t (T+one)) (unit r) ⋏ le ((C+num 8)*A*t) (unit r) := by
+  intro J A
+  let X := (C+num 8)*A*t
+  let Y := approximationCost t (T+one)
+  have clock : Γ ⊢[PRAAx] le (binaryLength (X+Y)) r := le_trans (le_add_left _ _) late
+  have budget := le_trans (binary_length_correct (X+Y)).andE₁
+    (GaussianExponentialReference.unit_monotone clock)
+  ipra_split!
+  · exact le_trans (le_trans (le_add_right _ _) (le_add_right _ _)) late
+  · exact le_trans (le_trans (le_add_left _ _) (le_add_right _ _)) late
+  · exact le_trans (le_add_left Y X) budget
+  · exact le_trans (le_add_right X Y) budget
+
+#print axioms polynomial_row_payments
 
 set_option maxHeartbeats 650000 in
 /-- Transfer the sharp literal comparison to the stored polynomials. -/
@@ -100,9 +127,8 @@ theorem stored_right_product (d t z h D E T k C : PTm n) (B : ZT n)
   have approx := literal_polynomial_distance d t z h D V K R S H T J.columns r B hD hV hB hC room
   ipra_rcases approx as ⟨_, first, second⟩
   let cost := (C+num 8)*e*t
-  have time : Γ ⊢[PRAAx] le (binaryLength cost) r := le_trans (le_add_left _ _) late
   have budget : Γ ⊢[PRAAx] le cost (unit r) :=
-    le_trans (binary_length_correct cost).andE₁ (GaussianExponentialReference.unit_monotone time)
+    (polynomial_row_payments t z h E T k C r late).andE₂.andE₂.andE₂
   have funded : Γ ⊢[PRAAx] le ((e*C+num 4*(e+e))*t) (num 4*unit r) := by
     have charge : Γ ⊢[PRAAx] (e*C+num 4*(e+e))*t ≐ cost := by
       dsimp only [cost]
