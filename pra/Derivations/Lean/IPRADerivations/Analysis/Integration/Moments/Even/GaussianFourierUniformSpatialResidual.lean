@@ -39,10 +39,12 @@ theorem curvature_mono (R k K b a C E c d : PTm n) (hk : Γ ⊢[PRAAx] le k K) :
     (G*(H*H)*S+num 6*(S*((K*C)*(K*C))*(D*D))+((two+one)*S)*((c*M*C)*(K*C))*(D*H))
   ipra_le 6*(𝔞 S)*(𝔞 D)^2*sl square + 3*(𝔞 S)*(𝔞 c)*(𝔞 M)*(𝔞 C)*(𝔞 D)*(𝔞 H)*sl linear
 
-private theorem spatial_row (s p R F i e b₀ C E N c d T : PTm n)
+/-- The funded spatial grid gives the same moment residual at every
+frequency node, including the final endpoint. -/
+theorem funded_spatial_residual_at_ratio (s p R F i e b₀ C E N c d T : PTm n)
     (hR : Γ ⊢[PRAAx] le one R) (hb₀ : Γ ⊢[PRAAx] le one b₀) (hF : Γ ⊢[PRAAx] le one F)
     (hC : Γ ⊢[PRAAx] le one C) (hE : Γ ⊢[PRAAx] le one E) (hN : Γ ⊢[PRAAx] le one N)
-    (hc : Γ ⊢[PRAAx] le one c) (hd : Γ ⊢[PRAAx] le one d) (hi : Γ ⊢[PRAAx] lt i F)
+    (hc : Γ ⊢[PRAAx] le one c) (hd : Γ ⊢[PRAAx] le one d) (hi : Γ ⊢[PRAAx] le i F)
     (endpoint : Γ ⊢[PRAAx] one+C ≐ E*T) (phaseCap : Γ ⊢[PRAAx] le (e*T) (R*b₀))
     (left : Γ ⊢[PRAAx] le (num 18*e*unit (s+num 3)) (b₀*E))
     (right : Γ ⊢[PRAAx] le (num 6*d*unit (s+num 3)) T)
@@ -66,7 +68,7 @@ private theorem spatial_row (s p R F i e b₀ C E N c d T : PTm n)
   let V := curvature R K b one C E c d
   have hb := positive_product (Γ := Γ) b₀ F hb₀ hF
   have hU := unit_positive (Γ := Γ) t
-  have hk : Γ ⊢[PRAAx] le k K := mul_le_mul_left e (le_of_lt hi)
+  have hk : Γ ⊢[PRAAx] le k K := mul_le_mul_left e hi
   have radius : Γ ⊢[PRAAx] le (k*(one+C)) (R*(b*E)) := by
     have high := mul_le_mul_right (F*E) phaseCap
     have eq : Γ ⊢[PRAAx] (e*T)*(F*E) ≐ K*(one+C) :=
@@ -147,8 +149,8 @@ theorem funded_spatial_residuals_ratio (s p R F e b₀ C E N c d T : PTm n)
   ipra_enter [hi] with [hR, hb₀, hF, hC, hE, hN, hc, hd, endpoint, phaseCap, left, right, mesh, clock, outerClock]
     using [spatialResiduals, subst_panels, subst_rounding, unit, pw, subst_ap2, one, two]
   let sh (u : PTm n) := Syn.shift u
-  exact spatial_row (sh s) (sh p) (sh R) (sh F) (var 0) (sh e) (sh b₀) (sh C) (sh E) (sh N) (sh c) (sh d)
-    (sh T) hR hb₀ hF hC hE hN hc hd hi endpoint phaseCap left right mesh clock outerClock
+  exact funded_spatial_residual_at_ratio (sh s) (sh p) (sh R) (sh F) (var 0) (sh e) (sh b₀) (sh C) (sh E) (sh N) (sh c) (sh d)
+    (sh T) hR hb₀ hF hC hE hN hc hd (le_of_lt hi) endpoint phaseCap left right mesh clock outerClock
 
 theorem funded_spatial_residuals (s p R F e b₀ C E N c d T : PTm n)
     (hR : Γ ⊢[PRAAx] le one R) (hb₀ : Γ ⊢[PRAAx] le one b₀) (hF : Γ ⊢[PRAAx] le one F)

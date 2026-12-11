@@ -18,18 +18,20 @@ open GaussianEvenMomentWholeLine (count endpoints_cofinal lowerDenominator query
 open GaussianFastValueCut (exponent query_budget)
 open GaussianFourierCandidateErrorBudget (candidateCost candidateClockCost stepSizeCost)
 open GaussianFourierFrequencyErrorBudget (frequencyCost frequencyClockCost residualCost)
-open GaussianFourierFrequencyRecurrence (mass)
+open GaussianFourierFrequencyRecurrence (mass moment)
+open GaussianFourierPhasePoint (point)
+open GaussianEulerIntegrandName (decayPoint)
 open GaussianFourierFundedMesh (funded_fourier_prefix_zero_anchor)
 open GaussianFourierGaussianRecurrence (gaussian)
 open GaussianFourierGridRate (panels rounding)
 open GaussianFourierInitialMass (original_whole_grid_initial_mass)
 open GaussianFourierMomentCommonGrid (weight)
-open GaussianFourierUniformSpatialResidual (funded_spatial_residuals_ratio)
+open GaussianFourierUniformSpatialResidual (funded_spatial_residuals_ratio funded_spatial_residual_at_ratio)
 open GaussianGammaHalfIntegerDomain (radius)
 open GaussianNameRingLaws (three)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
 open GaussianRationalHorner (positive_product qadd qmul)
-open GaussianRationalMetric (distanceBounded)
+open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalRoundedPower (distance_mul_left_one)
 
@@ -76,7 +78,7 @@ set_option maxHeartbeats 1000000 in
 /-- The observation cutoff and phase radius depend only on a bound
 for the rational frequency. The numerator and denominator can be
 chosen afterwards, and all prefixes still share one spatial grid. -/
-theorem cofinal_fourier_transform_ratio (adjust : PTm n → PTm n) (ratioCap t e b₀ c d i : PTm n)
+theorem cofinal_fourier_transform_with_residual (adjust : PTm n → PTm n) (ratioCap t e b₀ c d i : PTm n)
     (hGrow : Γ ⊢[PRAAx] le (gridWithRatioPanels id ratioCap t e b₀ c d).frequencyPanels
       (gridWithRatioPanels adjust ratioCap t e b₀ c d).frequencyPanels)
     (hi : Γ ⊢[PRAAx] le i (gridWithRatioPanels adjust ratioCap t e b₀ c d).frequencyPanels)
@@ -85,10 +87,12 @@ theorem cofinal_fourier_transform_ratio (adjust : PTm n → PTm n) (ratioCap t e
     let g := gridWithRatioPanels adjust ratioCap t e b₀ c d
     let k := e*i
     let b := b₀*g.frequencyPanels
-    Γ ⊢[PRAAx] distanceBounded
-      (mass g.clock g.phaseRadius k b one g.width g.spatialDenominator g.spatialPanels c d)
-      (gaussian g.clock k b c d (initialReference g.cutoff c d)) (num 3) (unit t) := by
-  intro g k b
+    let z := mass g.clock g.phaseRadius k b one g.width g.spatialDenominator g.spatialPanels c d
+    let x := moment g.clock g.phaseRadius k b one g.width g.spatialDenominator g.spatialPanels c d
+    Γ ⊢[PRAAx]
+      distanceBounded z (gaussian g.clock k b c d (initialReference g.cutoff c d)) (num 3) (unit t) ⋏
+      bounded (qadd (qmul (point false k b) z) (qmul (decayPoint (two*c) d) x)) one (unit g.residual) := by
+  intro g k b z₀ x₀
   let s := g.residual
   let r := g.cutoff
   let T := g.height
@@ -212,8 +216,26 @@ theorem cofinal_fourier_transform_ratio (adjust : PTm n → PTm n) (ratioCap t e
     le_trans (query_budget (num 24) t) (dyadic_monotone _ _ normalizer)
   have bridge : Γ ⊢[PRAAx] distanceBounded (gaussian p k b c d z) (gaussian p k b c d reference) one U :=
     distance_radius_mono _ _ _ _ _ _ hrUnit hU (le_congr (by unfold three; ipra_ring) (one_mul _).eqSymm fundInitial) second
-  exact distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _)
+  have even := distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring : Γ ⊢[PRAAx] two+one ≐ num 3) (.eqRefl _)
     (distance_triangle_same _ _ _ two one U hU first bridge)
+  have atNode := funded_spatial_residual_at_ratio s p R F i e b₀ C E N c d T hR hb₀ hF hC hE hN hc hd hi
+    exactEndpoint phaseCap left right meshPay hour outerClock
+  exact .andI even atNode
+
+/-- The original even transform at every prefix of the cofinal grid. -/
+theorem cofinal_fourier_transform_ratio (adjust : PTm n → PTm n) (ratioCap t e b₀ c d i : PTm n)
+    (hGrow : Γ ⊢[PRAAx] le (gridWithRatioPanels id ratioCap t e b₀ c d).frequencyPanels
+      (gridWithRatioPanels adjust ratioCap t e b₀ c d).frequencyPanels)
+    (hi : Γ ⊢[PRAAx] le i (gridWithRatioPanels adjust ratioCap t e b₀ c d).frequencyPanels)
+    (cap : Γ ⊢[PRAAx] le e (ratioCap*b₀)) (he : Γ ⊢[PRAAx] le one e) (hb₀ : Γ ⊢[PRAAx] le one b₀)
+    (hc : Γ ⊢[PRAAx] le one c) (hd : Γ ⊢[PRAAx] le one d) :
+    let g := gridWithRatioPanels adjust ratioCap t e b₀ c d
+    let k := e*i
+    let b := b₀*g.frequencyPanels
+    Γ ⊢[PRAAx] distanceBounded
+      (mass g.clock g.phaseRadius k b one g.width g.spatialDenominator g.spatialPanels c d)
+      (gaussian g.clock k b c d (initialReference g.cutoff c d)) (num 3) (unit t) :=
+  (cofinal_fourier_transform_with_residual adjust ratioCap t e b₀ c d i hGrow hi cap he hb₀ hc hd).andE₁
 
 theorem cofinal_fourier_transform_prefix (adjust : PTm n → PTm n) (t e b₀ c d i : PTm n)
     (hGrow : Γ ⊢[PRAAx] le (grid t e b₀ c d).frequencyPanels (gridWithPanels adjust t e b₀ c d).frequencyPanels)
@@ -229,6 +251,7 @@ theorem cofinal_fourier_transform_prefix (adjust : PTm n → PTm n) (t e b₀ c 
   cofinal_fourier_transform_ratio adjust e t e b₀ c d i hGrow hi
     (le_congr (Common.mul_one_right e) (.eqRefl _) (mul_le_mul_left e hb₀)) he hb₀ hc hd
 
+#print axioms cofinal_fourier_transform_with_residual
 #print axioms cofinal_fourier_transform_ratio
 
 /-- The endpoint form uses the original grid schedule. -/
