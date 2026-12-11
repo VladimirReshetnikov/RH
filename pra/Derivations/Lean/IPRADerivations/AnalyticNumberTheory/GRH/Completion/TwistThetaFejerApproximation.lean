@@ -57,7 +57,7 @@ ipra_subst data
 
 def convolution (f : PTm 2) (p P M x : PTm n) : PTm n := average (weightedBody f) P (data p P M x)
 
-private theorem weighted_at (f : PTm 2) (p P M x i : PTm n) : Γ ⊢[PRAAx]
+theorem weighted_at (f : PTm 2) (p P M x i : PTm n) : Γ ⊢[PRAAx]
     inst2 (weightedBody f) i (data p P M x) ≐ qmul (embed (nativeKernel p P M i)) (inst2 f i x) := by
   change Γ ⊢[PRAAx] Syn.subst ![i,data p P M x] (weightedBody f) ≐ _
   simp only [weightedBody, subst_inst2, subst_qmul, subst_fstT, subst_sndT, Syn.subst_var,

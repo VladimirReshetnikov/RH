@@ -66,16 +66,20 @@ private theorem flat_energy_row (f : PTm 2) (H k x : PTm n) :
   exact (matrix_at f (sh H) (sh k) (var 0) (sh x)).eqTrans
     (flat_body_at (entry f (pointBody f)) (sh H) (var 0) (pairT z z)).eqSymm
 
+/-- Each finite quadratic energy value is the sum over its mode pairs. -/
+theorem energy_row (f : PTm 2) (H k x : PTm n) (hH : Γ ⊢[PRAAx] le one H) :
+    Γ ⊢[PRAAx] inst2 (energyBody f) k (pairT H x) ≐ row (energyMatrix f) k (H*H) (pairT H x) := by
+  let z := pairT (pairT k H) x
+  have folded := (flat_energy_row f H k x).eqTrans
+    ((flat_eq_row_first (entry f (pointBody f)) H H (pairT z z) hH).eqTrans (conjugate_square f H z))
+  exact (energy_at f H k x).eqTrans folded.eqSymm
+
 theorem energy_as_row_first (f : PTm 2) (N H x : PTm n) (hH : Γ ⊢[PRAAx] le one H) :
     Γ ⊢[PRAAx] energy f N H x ≐ rowFirst (energyMatrix f) N (H*H) (pairT H x) := by
   ipra_qsum_congr [_live] with [hH] using [energy, rowFirst, Syn.shift, subst_pairT, PTm.subst_mul]
   let sh (t : PTm n) := Syn.shift t
   let k : PTm (n+1) := var 0
-  let z := pairT (pairT k (sh H)) (sh x)
-  have h := (flat_energy_row f (sh H) k (sh x)).eqTrans
-    ((flat_eq_row_first (entry f (pointBody f)) (sh H) (sh H) (pairT z z) hH).eqTrans
-      (conjugate_square f (sh H) z))
-  exact (energy_at f (sh H) k (sh x)).eqTrans h.eqSymm
+  exact energy_row f (sh H) k (sh x) hH
 
 /-- The exact finite energy as the sum over the same coefficient pairs,
 with each pair summed over the original frequency interval. -/
