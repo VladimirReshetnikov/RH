@@ -2744,6 +2744,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourChartPoles
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourWindow
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourWeightLower
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourWeightedNodes
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourUniformApart
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourLocalRight
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourCharacterMarks
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SplitLogDerivModel
