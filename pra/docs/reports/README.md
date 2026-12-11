@@ -12,6 +12,7 @@ The reports are architectural guides, surveys, and plans. None of them is a proo
 | what the whole `IPRADerivations` library contains, area by area | [`ipra_source_guide`](ipra_source_guide/README.md) |
 | what the GRH part of the library proves, how it works, and what remains open | [`grh_ipra_proof`](grh_ipra_proof/README.md) |
 | how to shorten existing proofs without changing their statements | [`ipra_derivations_simplification_2026-12-05`](ipra_derivations_simplification_2026-12-05/README.md) |
+| what three external research reports say about the remaining inputs of the RH derivation (unverified proposals) | [`external_research_2026-12-10`](external_research_2026-12-10/README.md) |
 
 A reasonable order for a new reader is the first three rows from top to bottom.
 
