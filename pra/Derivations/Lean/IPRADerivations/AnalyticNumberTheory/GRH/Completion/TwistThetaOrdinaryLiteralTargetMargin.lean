@@ -51,11 +51,11 @@ open TwistThetaTruncationGrid (coefficientCutoff)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem row_payment (t z Y C L : PTm n)
-    (paid : Γ ⊢[PRAAx] le L t) :
+theorem row_payment (t z Y C L M : PTm n)
+    (paid : Γ ⊢[PRAAx] le L t) (small : Γ ⊢[PRAAx] le M (num 40000)) :
     let U := uniformSchedule t z Y C
-    Γ ⊢[PRAAx] le ((U.columns*num 18)*L) (unit U.rowClock) := by
-  intro U
+    (Γ ⊢[PRAAx] le one U.columns) → (Γ ⊢[PRAAx] le ((U.columns*M)*L) (unit U.rowClock)) := by
+  intro U hN
   let N := U.columns
   let P := U.accuracyDenominator
   let E := U.lowerTimeDenominator
@@ -75,48 +75,40 @@ private theorem row_payment (t z Y C L : PTm n)
       TwistThetaRightProductAssembly.productError]
   have hT : Γ ⊢[PRAAx] le (num 16) T :=
     le_trans (le_add_right _ _) (le_trans (le_add_right _ _) (le_add_right _ _))
-  have cost : Γ ⊢[PRAAx] le (num 3) F := by
-    have reserve : Γ ⊢[PRAAx] le (two*T) F := by unfold F roundingCost; ipra_le!
-    exact le_trans (by ipra_le! with [hT]) reserve
-  have c : Γ ⊢[PRAAx] le (num 18) (num 8*F) :=
-    le_trans (by ipra_le!) (mul_le_mul_left (num 8) cost)
+  have lower : Γ ⊢[PRAAx] le (num 16*(two*one*(num 11*num 16)+num 10*num 16)) F := by
+    have first := Common.mul_le_mul (mul_le_mul_left two hN) (mul_le_mul_left (num 11) hT)
+    have step := Common.mul_le_mul hT (add_le_add₂ first (mul_le_mul_left (num 10) hT))
+    exact le_trans step (by unfold F roundingCost; ipra_le!)
+  have c : Γ ⊢[PRAAx] le M (num 8*F) :=
+    le_trans small (le_trans (by ipra_le!) (mul_le_mul_left (num 8) lower))
   have budget := Common.mul_le_mul (mul_le_mul_left N c) (le_trans paid up)
   exact le_trans (le_congr (.eqRefl _) (by unfold gridDemand; ipra_ring) budget) load
 
-/-- The Legendre prefix can be compared at any later Taylor clock,
-including the one used for the Euler correction at a larger level. -/
-theorem prefix_error_at (d X k z Y h A D J r : PTm n) (B : ZT n)
-    (prime : Γ ⊢[PRAAx] Primes.prime (succ d)) (odd : Γ ⊢[PRAAx] par (succ d) ≐ one)
+/-- Common budgets for ordinary and retained Dirichlet prefixes at
+the original report clock. The extra factor between the fourth and
+sixth powers is available for the inducing conductor. -/
+theorem prefix_funding (X k z Y h r : PTm n)
     (hX : Γ ⊢[PRAAx] le (num 768) X) (hk : Γ ⊢[PRAAx] le (num 16) k)
     (heightRoom : Γ ⊢[PRAAx] le (two*(k+one)*(num 12+num 9*h)) X)
-    (size : Γ ⊢[PRAAx] le (succ d) (pw X (two*k)))
     (threshold : Γ ⊢[PRAAx] le (num 100*pw two (two*gammaExponent (factorHeight h))) (X*X))
-    (hD : Γ ⊢[PRAAx] le one D)
-    (late : Γ ⊢[PRAAx] le (tableErrorDen one X (factorHeight h)) (unit r))
-    (inputs : Γ ⊢[PRAAx] evaluatorInputs (succ d) J (D+two*A) (phaseDenominator D) B.pos B.neg D h) :
+    (late : Γ ⊢[PRAAx] le (tableErrorDen one X (factorHeight h)) (unit r)) :
     let t := pw X k
     let C := X*X+num 3
-    let U := uniformSchedule t z Y C
-    let b := phaseDenominator D
-    let p := powerPrefix U.columns (succ d) U.rowClock (phaseNumerator A D B) b
-    let L := ap2 RetainedTaylorEvaluationName.nameF r
-      (RetainedLocalEvaluatorAgreement.taylorData (succ d) (indexOfRaw (succ d) (legendreRaw (succ d)))
-        J (D+two*A) b B.pos B.neg D)
-    Γ ⊢[PRAAx] distanceBounded p L one (prefixErrorDen one X (factorHeight h)) := by
-  intro t C U b p L
-  let H := factorHeight h
+    let H := factorHeight h
+    let Q := prefixErrorDen one X H
+    let F := prefixRawDen one X H
+    let N := (uniformSchedule t z Y C).columns
+    Γ ⊢[PRAAx] le one Q ⋏ le one F ⋏ le F (pw X (num 4)) ⋏ le F t ⋏
+      le (num 4*Q) (num 3*unit r) ⋏ le (coefficientCutoff t) N ⋏ le one N ⋏ le h (unit (two*quarterIndex N)) := by
+  intro t C H Q F N
   let G := unit (gammaExponent H)
-  let Q := prefixErrorDen one X H
-  let F := prefixRawDen one X H
   let T := tableErrorDen one X H
-  let N := U.columns
   let u := quarterIndex N
   have hX₁ : Γ ⊢[PRAAx] le one X := le_trans (by ipra_le!) hX
   have hS := positive_product X X hX₁ hX₁
   have ht : Γ ⊢[PRAAx] le one t := pw_one_le hX₁ k
   have hQ : Γ ⊢[PRAAx] le one Q := by ipra_pos using [Q,prefixErrorDen]
   have hF : Γ ⊢[PRAAx] le one F := by ipra_pos with [hQ] using [F,prefixRawDen]
-  have hb : Γ ⊢[PRAAx] le one b := by ipra_pos with [hD] using [b,phaseDenominator]
   have gwidth : Γ ⊢[PRAAx] le G X := by
     have h := Common.pw_double (Γ := Γ) two (gammaExponent H)
     apply square_le_reflect G X
@@ -169,12 +161,45 @@ theorem prefix_error_at (d X k z Y h A D J r : PTm n) (B : ZT n)
     have scaled : Γ ⊢[PRAAx] le (t*t*t) (num 4096*(t*t*t)) :=
       le_of_eq_add (d := num 4095*(t*t*t)) (by ipra_ring)
     exact le_trans hx (le_trans Xle (le_trans cube (le_trans scaled (cubic_cutoff_height N t ht dcut))))
+  exact .andI hQ (.andI hF (.andI F₄ (.andI Ft (.andI tc (.andI dcut (.andI hN height))))))
+
+/-- The Legendre prefix can be compared at any later Taylor clock,
+including the one used for the Euler correction at a larger level. -/
+theorem prefix_error_at (d X k z Y h A D J r : PTm n) (B : ZT n)
+    (prime : Γ ⊢[PRAAx] Primes.prime (succ d)) (odd : Γ ⊢[PRAAx] par (succ d) ≐ one)
+    (hX : Γ ⊢[PRAAx] le (num 768) X) (hk : Γ ⊢[PRAAx] le (num 16) k)
+    (heightRoom : Γ ⊢[PRAAx] le (two*(k+one)*(num 12+num 9*h)) X)
+    (size : Γ ⊢[PRAAx] le (succ d) (pw X (two*k)))
+    (threshold : Γ ⊢[PRAAx] le (num 100*pw two (two*gammaExponent (factorHeight h))) (X*X))
+    (hD : Γ ⊢[PRAAx] le one D)
+    (late : Γ ⊢[PRAAx] le (tableErrorDen one X (factorHeight h)) (unit r))
+    (inputs : Γ ⊢[PRAAx] evaluatorInputs (succ d) J (D+two*A) (phaseDenominator D) B.pos B.neg D h) :
+    let t := pw X k
+    let C := X*X+num 3
+    let U := uniformSchedule t z Y C
+    let b := phaseDenominator D
+    let p := powerPrefix U.columns (succ d) U.rowClock (phaseNumerator A D B) b
+    let L := ap2 RetainedTaylorEvaluationName.nameF r
+      (RetainedLocalEvaluatorAgreement.taylorData (succ d) (indexOfRaw (succ d) (legendreRaw (succ d)))
+        J (D+two*A) b B.pos B.neg D)
+    Γ ⊢[PRAAx] distanceBounded p L one (prefixErrorDen one X (factorHeight h)) := by
+  intro t C U b p L
+  let H := factorHeight h
+  let Q := prefixErrorDen one X H
+  let F := prefixRawDen one X H
+  let N := U.columns
+  let u := quarterIndex N
+  have hX₁ : Γ ⊢[PRAAx] le one X := le_trans (by ipra_le!) hX
+  have hb : Γ ⊢[PRAAx] le one b := by ipra_pos with [hD] using [b,phaseDenominator]
+  ipra_rcases prefix_funding X k z Y h r hX hk heightRoom threshold late as
+    ⟨hQ, hF, F₄, Ft, tc, dcut, hN, height⟩
+  have F₆ := le_trans F₄ (pw_le_pw_exp hX₁ (show Γ ⊢[PRAAx] le (num 4 : PTm n) (num 6) by ipra_le!))
   ipra_rcases quarter_band N hN as ⟨lo,hi⟩
   exact power_prefix_at_earlier_taylor_of_inputs N (succ d) J r U.rowClock (phaseNumerator A D B) b
     (D+two*A) b B.pos B.neg D h F Q u prime odd hb hF hQ (le_refl _) tc
     (target_coordinate A D B hD) lo hi height
     (cubic_tail_payment N (succ d) X k h F (Common.one_le_succ d) hX₁ hk size heightRoom F₆ dcut)
-    (row_payment t z Y C F Ft) inputs
+    (row_payment t z Y C F (num 18) Ft (by ipra_le!) hN) inputs
 
 /-- The literal modulus-one table receives the completed residual estimate,
 the finite-prefix clock comparison, and the original scheduled table readback. -/
@@ -272,6 +297,8 @@ theorem literal_table_at_target (d o J ks X k z Y h A D : PTm n) (B : ZT n)
     wideHeight threshold hD hA hB stage (evaluator_inputs_of_wide (succ d) J (D+two*A)
       (phaseDenominator D) B.pos B.neg D h wide)
 
+#print axioms row_payment
+#print axioms prefix_funding
 #print axioms prefix_error_at
 #print axioms literal_table_at_target_of_inputs
 #print axioms literal_table_at_target
