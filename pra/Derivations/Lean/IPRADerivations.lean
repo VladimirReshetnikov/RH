@@ -2784,6 +2784,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourDiskSum
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourCompactCount
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaReportSeparation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourSeed
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourShiftedSeed
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourContinuation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourLocalRight
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourCharacterMarks
