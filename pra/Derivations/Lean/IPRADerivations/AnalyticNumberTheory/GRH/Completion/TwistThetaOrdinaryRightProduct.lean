@@ -42,8 +42,9 @@ open TwistThetaRightScheduledProduct (scheduled_right_product)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- The ordinary right-edge product compares to the square of the native
-Gamma factor with radius 9/U. The same factor satisfies the strip norm floor. -/
-theorem ordinary_right_product (Q o c s H C W E T d z r a h D m M P U : PTm n) (B : ZT n)
+Gamma factor with radius 9/U. The same factor satisfies the strip norm floor.
+The frozen Pi clock can be fixed before selecting the mesh and row clock. -/
+theorem ordinary_right_product (Q o c s H C W E T d z r a h D m M P U : PTm n) (B : ZT n) {k : PTm n}
     (hQ : Γ ⊢[PRAAx] Q ≐ succ (pred Q)) (ho : Γ ⊢[PRAAx] lt o (count Q))
     (hd : Γ ⊢[PRAAx] Primes.prime d) (odd : Γ ⊢[PRAAx] par d ≐ one)
     (late : Γ ⊢[PRAAx] le (RetainedCharacterDyadicRadius.phaseClock (succ s)) c)
@@ -59,10 +60,10 @@ theorem ordinary_right_product (Q o c s H C W E T d z r a h D m M P U : PTm n) (
     (hC : Γ ⊢[PRAAx] le (tailScale P*tailScale P) C)
     (gammaE : Γ ⊢[PRAAx] le (timeDenominator (compactIndex a h D (thetaParity Q o) B) (num 4) (radius h)) E)
     (gammaT : Γ ⊢[PRAAx] le (top (compactIndex a h D (thetaParity Q o) B) (num 4) (radius h)) T)
-    (gammaPi : Γ ⊢[PRAAx] le (frozenPiClock a h D (thetaParity Q o) E T z B) r)
+    (gammaPi : Γ ⊢[PRAAx] le (frozenPiClock a h D (thetaParity Q o) E T z B) k)
     (gammaPhase : Γ ⊢[PRAAx] le (TwistThetaOrdinaryRightGammaFactor.phaseClock a h E T) r)
-    (hm : Γ ⊢[PRAAx] le one m) (gammaMesh : Γ ⊢[PRAAx] W ≐ m*eulerMesh a h E T r)
-    (gammaMeshPay : Γ ⊢[PRAAx] le ((T*eulerLipschitz h E T r)*unit
+    (hm : Γ ⊢[PRAAx] le one m) (gammaMesh : Γ ⊢[PRAAx] W ≐ m*eulerMesh a h E T k)
+    (gammaMeshPay : Γ ⊢[PRAAx] le ((T*eulerLipschitz h E T k)*unit
       (TwistThetaFineGammaFactor.referencePrecision a)) W)
     (gammaAccuracy : Γ ⊢[PRAAx] le P (unit a))
     (gammaCap : Γ ⊢[PRAAx] bounded (factorObservation a h D (thetaParity Q o) B) M one)
@@ -81,7 +82,7 @@ theorem ordinary_right_product (Q o c s H C W E T d z r a h D m M P U : PTm n) (
     have hCpos : Γ ⊢[PRAAx] le one C :=
       le_trans (by ipra_pos using [tailScale]) hC
     exact le_trans (by ipra_le! with [hCpos] using [meshDemand]) mesh
-  have gamma := ordinary_compact_factor a h D (thetaParity Q o) C W E T r r r m z B
+  have gamma := ordinary_compact_factor a h D (thetaParity Q o) C W E T k r r m z B
     hD hB (theta_parity_le_one Q o) gammaE gammaT gammaPi gammaPhase gammaPhase hm gammaMesh gammaMeshPay
   ipra_rcases gamma as ⟨gammaClose, gammaFloor⟩
   ipra_split

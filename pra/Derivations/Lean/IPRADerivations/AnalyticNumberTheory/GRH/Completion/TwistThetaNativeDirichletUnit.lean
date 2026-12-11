@@ -44,6 +44,10 @@ private theorem original_power_at_one (z B r : PTm n) :
   exact (sample_at powerExponentF R r x).eqTrans
     ((sum_index_congr scalarBody (.eqRefl (succ (index R r))) zeroArg).eqTrans (scalar_zero_point _))
 
+/-- The first reciprocal-power coefficient is exactly one at every clock. -/
+theorem coefficient_at_zero (r w B : PTm n) : Γ ⊢[PRAAx] coefficient zero r w B ≐ qone :=
+  original_power_at_one (shifted (shifted w B) B) B r
+
 private theorem native_prime_at_one (d : PTm n) (hd : Γ ⊢[PRAAx] Primes.prime d) :
     Γ ⊢[PRAAx] primeCharacter d one ≐ qone := by
   have residue := JacobiCharacter.remainder_parts d one (Common.pos_of_two_le hd.andE₁)
@@ -65,20 +69,18 @@ theorem native_unit_row (q o d c r s w B : PTm n)
   have part : Γ ⊢[PRAAx] nativeTwist q o d c one ≐ qone :=
     (qmul_congr (native_prime_at_one d hd)
       (ChangedLevelPrimeIdentity.character_sample_one q o c hq ho)).eqTrans (qmul_one_right _ qone_canonical)
-  let z := shifted (shifted w B) B
   have time : Γ ⊢[PRAAx] coefficient (pred one) r w B ≐ qone := by
-    unfold coefficient TwistThetaRightPhase.rawPhase
-    have read : Γ ⊢[PRAAx] ap2 powerF r (powerData z B one (succ (pred one))) ≐
-        ap2 powerF r (powerData z B one one) := by
-      ipra_congr (ap2 powerF (var 0) (powerData (var 1) (var 2) (var 3) (var 4)))
-        with [Prf.eqRefl r, Prf.eqRefl z, Prf.eqRefl B, Prf.eqRefl one, (congrSucc (pred_succ zero))]
-        using [GaussianEulerIntegrandName.subst_powerData]
-    exact read.eqTrans (original_power_at_one z B r)
+    have index : Γ ⊢[PRAAx] coefficient (pred one) r w B ≐ coefficient zero r w B := by
+      ipra_congr (coefficient (var 0) (var 1) (var 2) (var 3))
+        with [pred_succ zero, Prf.eqRefl r, Prf.eqRefl w, Prf.eqRefl B]
+        using [TwistThetaRightDirichletPrefix.subst_coefficient]
+    exact index.eqTrans (coefficient_at_zero r w B)
   have read := positive_at (Γ := Γ) q o d c one r s w B (Common.succ_pos zero)
   have v : Γ ⊢[PRAAx] value q o d c one r w B ≐ qone :=
     (qmul_congr part time).eqTrans (qmul_one_right _ qone_canonical)
   exact (qmul_congr (read.eqTrans v) (.eqRefl qone)).eqTrans (qmul_one_right _ qone_canonical)
 
+#print axioms coefficient_at_zero
 #print axioms native_unit_row
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaNativeDirichletUnit
