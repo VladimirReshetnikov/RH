@@ -36,13 +36,13 @@ theorem model_at (q e b c d Z j : PTm n) :
     Γ ⊢[PRAAx] inst2 body j (data q e b c d Z) ≐ gaussian q (e*j) b c d Z := by
   simpa [inst2, body, data, modelTerm, subst_gaussian] using subst_pairVector_eq (Γ := Γ) modelTerm j ![q,e,b,c,d,Z]
 
-private def evaluationClock (t J c d x : PTm n) : PTm n := (grid t J c d x).clock
+def evaluationClock (t J c d x : PTm n) : PTm n := (grid t J c d x).clock
 
-private def sampleCount (t J c d x : PTm n) : PTm n :=
+def sampleCount (t J c d x : PTm n) : PTm n :=
   let g := grid t J c d x
   (g.spatialDenominator*g.spatialPanels)*J
 
-private def endpoint (t J c d x : PTm n) : PTm n := (grid t J c d x).height
+def endpoint (t J c d x : PTm n) : PTm n := (grid t J c d x).height
 
 def scheduledData (t J c d x : PTm n) : PTm n :=
   let g := grid t J c d x
