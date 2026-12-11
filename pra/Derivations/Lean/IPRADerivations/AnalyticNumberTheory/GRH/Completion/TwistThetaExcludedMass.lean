@@ -29,7 +29,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 def reciprocalBody (marks : PTm 2) : PTm 2 :=
   multiply (natCode marks) (fraction one (var 0))
 
-private theorem row_fraction (marks : PTm 2) (i x : PTm n)
+/-- At a positive address the weighted row is exactly the mark divided by the address. -/
+theorem row_fraction (marks : PTm 2) (i x : PTm n)
     (hi : Γ ⊢[PRAAx] le one i) :
     Γ ⊢[PRAAx] term (reciprocalBody marks) i x ≐ fraction (inst2 marks i x) i := by
   simp only [term, reciprocalBody, inst2, subst_multiply, subst_natCode, subst_fraction,
