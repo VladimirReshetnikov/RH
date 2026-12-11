@@ -26,18 +26,17 @@ local notation "𝔞" t:max => Groth.ι (Q.mk _ t)
 /-- The mesh can be chosen with any positive frequency cap, including a
 multiple of a prescribed conductor. Extra panels and a later accuracy
 clock can pay independent errors without losing the head estimates. -/
-theorem grid_funded_at (t a J N c d x M : PTm n)
+theorem grid_funded_at (t a J N c d h M : PTm n)
     (hJ : Γ ⊢[PRAAx] le one J) (hN : Γ ⊢[PRAAx] le one N) (hd : Γ ⊢[PRAAx] le one d)
     (fund : Γ ⊢[PRAAx] le (N+num 28*N*unit t) a)
     (cover : Γ ⊢[PRAAx] le (panelMultiplier a J c d) M) :
-    let h := piClock a J c d x
     let g := enlargedGrid M (ratioCap J) a J (two*piNumerator h) (piDenominator h) c d
     let K := g.height
     let P := (g.spatialDenominator*g.spatialPanels)*J
     Γ ⊢[PRAAx] ((le J P ⋏ le N K) ⋏
       le (two*c*(K*K)) (unit g.clock) ⋏ le (num 28*N*unit t) (unit g.clock)) ⋏
       le one (g.spatialDenominator*g.spatialPanels) ⋏ le M (unit g.clock) := by
-  intro h g K P
+  intro g K P
   let b := ratioCap J
   let e := two*piNumerator h
   let B := piDenominator h
@@ -116,7 +115,8 @@ theorem grid_funded (t c d x : PTm n)
     let N := head t d
     Γ ⊢[PRAAx] (le J P ⋏ le N K) ⋏
       le (two*c*(K*K)) (unit g.clock) ⋏ le (num 28*N*unit t) (unit g.clock) := by
-  exact (grid_funded_at t (accuracy t c d) (modes t c d) (head t d) c d x _
+  exact (grid_funded_at t (accuracy t c d) (modes t c d) (head t d) c d
+    (piClock (accuracy t c d) (modes t c d) c d x) _
     (Common.one_le_succ _) (Common.one_le_succ _) hd (length_funded t c d) (le_refl _)).andE₁
 
 /-- A cap `F*j` locates every conductor residue exactly on the finite grid.
