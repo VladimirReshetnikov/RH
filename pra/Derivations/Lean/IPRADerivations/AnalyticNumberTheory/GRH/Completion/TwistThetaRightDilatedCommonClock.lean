@@ -29,7 +29,7 @@ open TwistThetaRightPower (right_weight_comparison)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem power_bound (r w B A V : PTm n)
+theorem power_bound (r w B A V : PTm n)
     (src : Γ ⊢[PRAAx] GaussianEulerIntegrandName.source w B A V)
     (hw : Γ ⊢[PRAAx] ZT.eq (re w) (ZT.ofNat B)) :
     Γ ⊢[PRAAx] bounded (rawPhase r (shifted w B) B A V) (two*V+num 11*A) V := by
