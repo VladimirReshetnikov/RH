@@ -2,6 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.QuadraticOr
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.Totatives
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Core.SumSplit
 
 /-!
 # Complete Legendre correlation at an odd prime
@@ -129,13 +130,22 @@ private theorem character_square (p x : PTm n) (hp : Γ ⊢[PRAAx] le two p)
   exact .andI ((congrMul u b).eqTrans (one_mul one))
     (mul_eq_zero_of_right ((congrMonus (.eqRefl _) b).eqTrans (monus_self one)))
 
+/-- The positive part of the product of two Legendre values. -/
+def productPositive (p x y : PTm n) : PTm n :=
+  inst2 quadP x p*inst2 quadP y p+inst2 quadM x p*inst2 quadM y p
+
+/-- The negative part of the product of two Legendre values. -/
+def productNegative (p x y : PTm n) : PTm n :=
+  inst2 quadP x p*inst2 quadM y p+inst2 quadM x p*inst2 quadP y p
+
+ipra_subst productPositive
+ipra_subst productNegative
+
 /-- The positive part of the product of two shifted Legendre values. -/
-def correlationPos (p h x : PTm n) : PTm n :=
-  inst2 quadP x p*inst2 quadP (x+h) p+inst2 quadM x p*inst2 quadM (x+h) p
+def correlationPos (p h x : PTm n) : PTm n := productPositive p x (x+h)
 
 /-- The negative part of the product of two shifted Legendre values. -/
-def correlationNeg (p h x : PTm n) : PTm n :=
-  inst2 quadP x p*inst2 quadM (x+h) p+inst2 quadM x p*inst2 quadP (x+h) p
+def correlationNeg (p h x : PTm n) : PTm n := productNegative p x (x+h)
 
 ipra_subst correlationPos
 ipra_subst correlationNeg
@@ -393,6 +403,177 @@ theorem complete_correlation (p h : PTm n) (hp : Γ ⊢[PRAAx] Primes.prime p)
     exact (correlation_unit_shift p h hp odd unit).eqTrans
       (((congrAdd (.eqRefl _) (mul_eq_zero_of_right (eqb_of_ne nonzero))).eqTrans (add_zero _)).eqSymm)
 
+private theorem remainder_period (p x : PTm n) (pos : Γ ⊢[PRAAx] p ≐ succ (pred p)) :
+    Γ ⊢[PRAAx] rem (p+x) p ≐ rem x p :=
+  (congrAp2 remF (by ipra_ring : Γ ⊢[PRAAx] p+x ≐ x+p*one) (.eqRefl p)).eqTrans
+    (rem_add_mul' pos)
+
+private theorem character_period (p x : PTm n) (pos : Γ ⊢[PRAAx] p ≐ succ (pred p)) :
+    Γ ⊢[PRAAx] (inst2 quadP (p+x) p ≐ inst2 quadP x p) ⋏
+      (inst2 quadM (p+x) p ≐ inst2 quadM x p) := by
+  have before := character_remainder p (p+x) pos
+  have after := character_remainder p x pos
+  have period := remainder_period p x pos
+  exact .andI (before.andE₁.eqSymm.eqTrans ((congrInst2 quadP period (.eqRefl p)).eqTrans after.andE₁))
+    (before.andE₂.eqSymm.eqTrans ((congrInst2 quadM period (.eqRefl p)).eqTrans after.andE₂))
+
+private theorem correlation_period (p h x : PTm n) (pos : Γ ⊢[PRAAx] p ≐ succ (pred p)) :
+    Γ ⊢[PRAAx] (correlationPos p h (p+x) ≐ correlationPos p h x) ⋏
+      (correlationNeg p h (p+x) ≐ correlationNeg p h x) := by
+  have first := character_period p x pos
+  have second := character_period p (x+h) pos
+  have ep := (congrInst2 quadP (add_assoc p x h) (.eqRefl p)).eqTrans second.andE₁
+  have em := (congrInst2 quadM (add_assoc p x h) (.eqRefl p)).eqTrans second.andE₂
+  exact .andI (congrAdd (congrMul first.andE₁ ep) (congrMul first.andE₂ em))
+    (congrAdd (congrMul first.andE₁ em) (congrMul first.andE₂ ep))
+
+private theorem sum_full_period (f : PTm 2) (p a data : PTm n)
+    (periodic : Γ ⊢[PRAAx] Fm.all
+      (inst2 f (Syn.shift p + var 0) (Syn.shift data) ≐ inst2 f (var 0) (Syn.shift data))) :
+    Γ ⊢[PRAAx] ap2 (sumF (offB f)) p (pairT a data) ≐ ap2 (sumF f) p data := by
+  have discardPeriod : Γ ⊢[PRAAx] ap2 (sumF (offB f)) a (pairT p data) ≐ ap2 (sumF f) a data := by
+    refine sum_congr_bounded _ _ _ _ _ ?_
+    ipra_enter [_hi]
+    exact (inst2_offB_pair f (var 0) (Syn.shift p) (Syn.shift data)).eqTrans periodic.allOpen.wk
+  have startAtOffset := sum_split (Γ := Γ) f a p data
+  have startAtPeriod := (congrAp2 (Γ := Γ) (sumF f) (add_comm a p) (.eqRefl data)).eqTrans
+    (sum_split f p a data)
+  ipra_lc natEq startAtPeriod - natEq startAtOffset + natEq discardPeriod
+
+/-- Sum of the positive parts over a period starting at a specified offset. -/
+def offsetPositive (p h a : PTm n) : PTm n :=
+  ap2 (sumF (offB posBody)) p (pairT a (pairT p h))
+
+/-- Sum of the negative parts over a period starting at a specified offset. -/
+def offsetNegative (p h a : PTm n) : PTm n :=
+  ap2 (sumF (offB negBody)) p (pairT a (pairT p h))
+
+/-- The complete correlation identity is unchanged by translating the summation interval. -/
+theorem offset_correlation (p h a : PTm n) (hp : Γ ⊢[PRAAx] Primes.prime p)
+    (odd : Γ ⊢[PRAAx] par p ≐ one) :
+    Γ ⊢[PRAAx] offsetPositive p h a+one ≐ offsetNegative p h a+p*eqb (rem h p) zero := by
+  let data := pairT p h
+  have pos := Common.pos_of_two_le hp.andE₁
+  have positive : Γ ⊢[PRAAx] offsetPositive p h a ≐ correlationPositive p h := by
+    refine sum_full_period posBody p a data ?_
+    ipra_enter with [pos] using [data]
+    let i : PTm (n+1) := var 0
+    let P := Syn.shift p
+    let H := Syn.shift h
+    exact (pos_body_at P H (P+i)).eqTrans
+      ((correlation_period P H i pos).andE₁.eqTrans (pos_body_at P H i).eqSymm)
+  have negative : Γ ⊢[PRAAx] offsetNegative p h a ≐ correlationNegative p h := by
+    refine sum_full_period negBody p a data ?_
+    ipra_enter with [pos] using [data]
+    let i : PTm (n+1) := var 0
+    let P := Syn.shift p
+    let H := Syn.shift h
+    exact (neg_body_at P H (P+i)).eqTrans
+      ((correlation_period P H i pos).andE₂.eqTrans (neg_body_at P H i).eqSymm)
+  exact (congrAdd positive (.eqRefl one)).eqTrans ((complete_correlation p h hp odd).eqTrans
+    (congrAdd negative.eqSymm (.eqRefl _)))
+
+/-- Positive correlation summand at index `i` and parameter `⟨p,⟨a,b⟩⟩`. -/
+abbrev pairPosBody : PTm 2 :=
+  productPositive (fstT (var 1)) (fstT (sndT (var 1))+var 0) (sndT (sndT (var 1))+var 0)
+
+/-- Negative correlation summand at index `i` and parameter `⟨p,⟨a,b⟩⟩`. -/
+abbrev pairNegBody : PTm 2 :=
+  productNegative (fstT (var 1)) (fstT (sndT (var 1))+var 0) (sndT (sndT (var 1))+var 0)
+
+/-- The sum of the positive parts of the products at the two independently shifted residues. -/
+def pairPositive (p a b : PTm n) : PTm n :=
+  ap2 (sumF pairPosBody) p (pairT p (pairT a b))
+
+/-- The sum of the negative parts of the products at the two independently shifted residues. -/
+def pairNegative (p a b : PTm n) : PTm n :=
+  ap2 (sumF pairNegBody) p (pairT p (pairT a b))
+
+theorem pair_pos_body_at (p a b x : PTm n) :
+    Γ ⊢[PRAAx] inst2 pairPosBody x (pairT p (pairT a b)) ≐
+      productPositive p (a+x) (b+x) := by
+  simp only [inst2, subst_productPositive, subst_fstT, subst_sndT, PTm.subst_add,
+    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
+  ipra_congr (productPositive (var 0) (var 1) (var 2) : PTm 3)
+    with [fst_pair _ _,
+      congrAdd ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _)) (.eqRefl x),
+      congrAdd ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _)) (.eqRefl x)]
+    using [subst_productPositive]
+
+theorem pair_neg_body_at (p a b x : PTm n) :
+    Γ ⊢[PRAAx] inst2 pairNegBody x (pairT p (pairT a b)) ≐
+      productNegative p (a+x) (b+x) := by
+  simp only [inst2, subst_productNegative, subst_fstT, subst_sndT, PTm.subst_add,
+    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
+  ipra_congr (productNegative (var 0) (var 1) (var 2) : PTm 3)
+    with [fst_pair _ _,
+      congrAdd ((congrFst (snd_pair _ _)).eqTrans (fst_pair _ _)) (.eqRefl x),
+      congrAdd ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _)) (.eqRefl x)]
+    using [subst_productNegative]
+
+private theorem pair_product (p h a b x : PTm n) (pos : Γ ⊢[PRAAx] p ≐ succ (pred p))
+    (align : Γ ⊢[PRAAx] a+h ≐ p+b) :
+    Γ ⊢[PRAAx] (correlationPos p h (a+x) ≐ productPositive p (a+x) (b+x)) ⋏
+      (correlationNeg p h (a+x) ≐ productNegative p (a+x) (b+x)) := by
+  have second : Γ ⊢[PRAAx] a+x+h ≐ p+(b+x) := by ipra_lc natEq align
+  have period := character_period p (b+x) pos
+  have ep := (congrInst2 quadP second (.eqRefl p)).eqTrans period.andE₁
+  have em := (congrInst2 quadM second (.eqRefl p)).eqTrans period.andE₂
+  exact .andI (congrAdd (congrMul (.eqRefl _) ep) (congrMul (.eqRefl _) em))
+    (congrAdd (congrMul (.eqRefl _) em) (congrMul (.eqRefl _) ep))
+
+private theorem pair_indicator (p h a b : PTm n) (pos : Γ ⊢[PRAAx] p ≐ succ (pred p))
+    (ha : Γ ⊢[PRAAx] lt a p) (hb : Γ ⊢[PRAAx] lt b p) (align : Γ ⊢[PRAAx] a+h ≐ p+b) :
+    Γ ⊢[PRAAx] eqb (rem h p) zero ≐ eqb a b := by
+  have remA := (Division.div_mod_of_lt pos ha).andE₂
+  have remB := (Division.div_mod_of_lt pos hb).andE₂
+  have reread := (congrAp2 remF align (.eqRefl p)).eqTrans ((remainder_period p b pos).eqTrans remB)
+  refine eqb_iff (.impI ?_) (.impI ?_)
+  · have shift : (rem h p ≐ zero) :: Γ ⊢[PRAAx] rem h p ≐ rem zero p :=
+      Prf.hyp0.eqTrans (rem_zero p).wk.eqSymm
+    have dropShift := (rem_add_congr pos.wk (.eqRefl (rem a p)) shift).eqTrans
+      ((congrAp2 remF (add_zero a) (.eqRefl p)).eqTrans remA.wk)
+    exact dropShift.eqSymm.eqTrans reread.wk
+  · have equal : (a ≐ b) :: Γ ⊢[PRAAx] a ≐ b := .hyp0
+    have congruent : (a ≐ b) :: Γ ⊢[PRAAx] h ≐ p := by
+      ipra_lc natEq (align.wk (ψ := a ≐ b)) - natEq equal
+    exact (congrAp2 remF congruent (.eqRefl p)).eqTrans (dvd_self' pos.wk)
+
+/-- The complete two-offset correlation is `p * [a = b] − 1` on the residue interval. -/
+theorem pair_correlation (p a b : PTm n) (hp : Γ ⊢[PRAAx] Primes.prime p)
+    (odd : Γ ⊢[PRAAx] par p ≐ one) (ha : Γ ⊢[PRAAx] lt a p) (hb : Γ ⊢[PRAAx] lt b p) :
+    Γ ⊢[PRAAx] pairPositive p a b+one ≐ pairNegative p a b+p*eqb a b := by
+  let h := monus (p+b) a
+  let data := pairT a (pairT p h)
+  let pairData := pairT p (pairT a b)
+  have pos := Common.pos_of_two_le hp.andE₁
+  have align : Γ ⊢[PRAAx] a+h ≐ p+b :=
+    (eq_add_of_le (le_trans (le_of_lt ha) (le_add_right p b))).eqSymm
+  have positive : Γ ⊢[PRAAx] offsetPositive p h a ≐ pairPositive p a b := by
+    refine sum_congr_bounded (offB posBody) pairPosBody data pairData p ?_
+    ipra_enter [_hi] with [pos, align] using [data, pairData]
+    let P := Syn.shift p
+    let H := Syn.shift h
+    let A := Syn.shift a
+    let B := Syn.shift b
+    let i : PTm (n+1) := var 0
+    exact (inst2_offB_pair posBody i A (pairT P H)).eqTrans ((pos_body_at P H (A+i)).eqTrans
+      ((pair_product P H A B i pos align).andE₁.eqTrans (pair_pos_body_at P A B i).eqSymm))
+  have negative : Γ ⊢[PRAAx] offsetNegative p h a ≐ pairNegative p a b := by
+    refine sum_congr_bounded (offB negBody) pairNegBody data pairData p ?_
+    ipra_enter [_hi] with [pos, align] using [data, pairData]
+    let P := Syn.shift p
+    let H := Syn.shift h
+    let A := Syn.shift a
+    let B := Syn.shift b
+    let i : PTm (n+1) := var 0
+    exact (inst2_offB_pair negBody i A (pairT P H)).eqTrans ((neg_body_at P H (A+i)).eqTrans
+      ((pair_product P H A B i pos align).andE₂.eqTrans (pair_neg_body_at P A B i).eqSymm))
+  exact (congrAdd positive.eqSymm (.eqRefl one)).eqTrans ((offset_correlation p h a hp odd).eqTrans
+    (congrAdd negative (congrMul (.eqRefl p) (pair_indicator p h a b pos ha hb align))))
+
+#print axioms pair_correlation
+#print axioms offset_correlation
 #print axioms complete_correlation
 #print axioms correlation_unit_shift
 #print axioms scaled_inverse_twice
