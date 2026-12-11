@@ -31,14 +31,14 @@ def affine (a b : PTm n) : PTm n := added (appendZero (singleton b)) (leftPad (s
 
 theorem affine_length (a b : PTm n) : Γ ⊢[PRAAx] length (affine a b) ≐ succ one := added_length _ _ _
 
-theorem affine_evaluation (a b z : PTm n) : Γ ⊢[PRAAx] evaluate (affine a b) z ≐ qadd (qmul b z) a := by
-  have hb := (append_length (Γ := Γ) (singleton b)).eqTrans (congrSucc (singleton_length b))
-  have ha : Γ ⊢[PRAAx] length (leftPad (singleton a) one) ≐ two := (pad_length (Γ := Γ) (singleton a) one).eqTrans
-    ((congrAdd (.eqRefl _) (singleton_length a)).eqTrans (by ipra_ring))
-  have left := (append_evaluation (Γ := Γ) (singleton b) z).eqTrans
-    ((qmul_congr (singleton_evaluation b z) (.eqRefl z)).eqTrans (qmul_recode_left b z))
-  have right := (pad_evaluation (Γ := Γ) (singleton a) one z).eqTrans (singleton_evaluation a z)
-  exact (added_evaluation _ _ _ _ hb ha).eqTrans ((qadd_congr left right).eqTrans (qadd_recode_right _ _))
+theorem affine_evaluation (a b z : PTm n) : Γ ⊢[PRAAx] evaluate (affine a b) z ≐ qadd (qmul b z) a :=
+  (added_evaluation _ _ _ _
+    ((append_length (singleton b)).eqTrans (congrSucc (singleton_length b)))
+    ((pad_length (singleton a) one).eqTrans ((congrAdd (.eqRefl _) (singleton_length a)).eqTrans
+      (show Γ ⊢[PRAAx] one+one ≐ two by ipra_ring)))).eqTrans
+    ((qadd_congr
+      ((append_evaluation (singleton b) z).eqTrans ((qmul_congr (singleton_evaluation b z) (.eqRefl z)).eqTrans (qmul_recode_left b z)))
+      ((pad_evaluation (singleton a) one z).eqTrans (singleton_evaluation a z))).eqTrans (qadd_recode_right _ _))
 
 /-- A row holds its weight, constant exponent, and linear exponent coefficient. -/
 def rowPolynomial (K u : PTm n) : PTm n :=
@@ -53,13 +53,10 @@ ipra_subst rowValue
 theorem row_length (K u : PTm n) : Γ ⊢[PRAAx] length (rowPolynomial K u) ≐ succ K :=
   (scaled_length _ _).eqTrans ((polynomial_length _ _ _).eqTrans (congrSucc (Common.mul_one_right K)))
 
-theorem row_evaluation (K u z : PTm n) : Γ ⊢[PRAAx] evaluate (rowPolynomial K u) z ≐ rowValue K u z := by
-  let a := fstT (sndT u)
-  let b := sndT (sndT u)
-  have actual := polynomial_evaluation (affine a b) one K z (affine_length (Γ := Γ) a b)
-  have read : Γ ⊢[PRAAx] scalarSum (evaluate (affine a b) z) K ≐ scalarSum (qadd (qmul b z) a) K := by
-    ipra_congr (scalarSum (var 0) (var 1) : PTm 2) with [affine_evaluation a b z, .eqRefl K]
-  exact (evaluation_linearity _ _ z).eqTrans (qmul_congr (.eqRefl _) (actual.eqTrans read))
+theorem row_evaluation (K u z : PTm n) : Γ ⊢[PRAAx] evaluate (rowPolynomial K u) z ≐ rowValue K u z :=
+  (evaluation_linearity _ _ z).eqTrans (qmul_congr (.eqRefl _)
+    ((polynomial_evaluation _ one K z (affine_length _ _)).eqTrans (by
+      ipra_congr (scalarSum (var 0) (var 1) : PTm 2) with [affine_evaluation _ _ z, .eqRefl K])))
 
 private def polynomialBody (t : PTm 2) : PTm 2 :=
   rowPolynomial (fstT (var 1)) (inst2 t (var 0) (sndT (var 1)))
@@ -89,13 +86,12 @@ theorem row_at (t : PTm 2) (K N x i : PTm n) (hi : Γ ⊢[PRAAx] lt i N) :
 theorem value_at (t : PTm 2) (K x z i : PTm n) :
     Γ ⊢[PRAAx] inst2 (valueBody t) i (valueData K x z) ≐ rowValue K (inst2 t i x) z := by
   change Γ ⊢[PRAAx] Syn.subst ![i, valueData K x z] (valueBody t) ≐ _
-  simp only [valueBody, subst_inst2, subst_rowValue, subst_fstT, subst_sndT, Syn.subst_var,
+  simp only [valueBody, valueData, subst_inst2, subst_rowValue, subst_fstT, subst_sndT, Syn.subst_var,
     Matrix.cons_val_zero, Matrix.cons_val_one]
-  have fields : Γ ⊢[PRAAx] fstT (valueData K x z) ≐ pairT K x := fst_pair _ _
+  have fields : Γ ⊢[PRAAx] fstT (pairT (pairT K x) z) ≐ pairT K x := fst_pair _ _
   ipra_congr (rowValue (var 0) (inst2 t (var 1) (var 2)) (var 3) : PTm 4)
     with [(congrFst fields).eqTrans (fst_pair K x), .eqRefl i,
-      (congrSnd fields).eqTrans (snd_pair K x),
-      (show Γ ⊢[PRAAx] sndT (valueData K x z) ≐ z from snd_pair (pairT K x) z)]
+      (congrSnd fields).eqTrans (snd_pair K x), snd_pair (pairT K x) z]
 
 theorem polynomial_fold_length (t : PTm 2) (K N x : PTm n) :
     Γ ⊢[PRAAx] length (polynomialFold t K N x) ≐ succ K := fold_length _ _ _
@@ -104,17 +100,14 @@ theorem polynomial_fold_length (t : PTm 2) (K N x : PTm n) :
 have equal evaluations, including the empty quadrature. -/
 theorem polynomial_fold_evaluation (t : PTm 2) (K N x z : PTm n) :
     Γ ⊢[PRAAx] evaluate (polynomialFold t K N x) z ≐ valueFold t K N x z := by
-  let T := polynomialRows t K N x
-  have shapes : Γ ⊢[PRAAx] lengthRows T (succ K) N := by
-    ipra_enter [hi] using [T, Syn.shift]
-    let sh (a : PTm n) := Syn.shift a
-    exact (congrFst (row_at t (sh K) (sh N) (sh x) (var 0) hi)).eqTrans (row_length _ _)
-  refine (fold_evaluation T (succ K) N z shapes).eqTrans ?_
-  ipra_qsum_congr [hi] using [sumValues, valueFold, T, Syn.shift]
+  refine (fold_evaluation (polynomialRows t K N x) (succ K) N z (by
+    ipra_enter [hi] using [Syn.shift]
+    exact (congrFst (row_at t _ _ _ (var 0) hi)).eqTrans (row_length _ _))).eqTrans ?_
+  ipra_qsum_congr [hi] using [sumValues, valueFold, Syn.shift]
   ipra_scope i sh Δ
-  exact (value_row_at (polynomialRows t (sh K) (sh N) (sh x)) (sh z) i).eqTrans
+  exact (value_row_at _ (sh z) i).eqTrans
     ((GaussianRationalTranslation.evaluate_congr (row_at t (sh K) (sh N) (sh x) i hi) (.eqRefl _)).eqTrans
-      ((row_evaluation (sh K) (inst2 t i (sh x)) (sh z)).eqTrans (value_at t (sh K) (sh x) (sh z) i).eqSymm))
+      ((row_evaluation _ _ (sh z)).eqTrans (value_at t (sh K) (sh x) (sh z) i).eqSymm))
 
 #print axioms polynomial_fold_evaluation
 

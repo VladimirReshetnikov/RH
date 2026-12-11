@@ -35,14 +35,10 @@ private theorem next_error (f g : PR 2) (x y p a C : PTm n)
     (hf : Γ ⊢[PRAAx] pointCN f x) (hg : Γ ⊢[PRAAx] pointCN g y)
     (h : Γ ⊢[PRAAx] distanceBounded (ap2 f p x) a C (unit p)) :
     Γ ⊢[PRAAx] distanceBounded (ap2 (multiplyF f g) p (multiplyData f g x y))
-      (qmul a (ap2 g p y)) (nextCost f g x y C) (unit p) := by
-  let u := ap2 f p x
-  let v := ap2 g p y
-  have hp := unit_positive (Γ := Γ) p
-  have namedError := multiply_sample_error f g x y p hf hg
-  have factorError := distance_congr (qmul_commutative v u) (qmul_commutative v a)
-    (.eqRefl _) (.eqRefl _) (distance_mul_left_one hp (sample_bound g y p hg) h)
-  exact distance_triangle_same _ (qmul u v) _ _ _ _ hp namedError factorError
+      (qmul a (ap2 g p y)) (nextCost f g x y C) (unit p) :=
+  distance_triangle_same _ _ _ _ _ _ (unit_positive p) (multiply_sample_error f g x y p hf hg)
+    (distance_congr (qmul_commutative _ _) (qmul_commutative _ _) (.eqRefl _) (.eqRefl _)
+      (distance_mul_left_one (unit_positive p) (sample_bound g y p hg) h))
 
 def nameF (f₁ f₂ f₃ f₄ : PR 2) : PR 2 := multiplyF (multiplyF (multiplyF f₁ f₂) f₃) f₄
 
@@ -64,16 +60,13 @@ theorem sample_error (f₁ f₂ f₃ f₄ : PR 2) (x₁ x₂ x₃ x₄ p : PTm n
     (h₃ : Γ ⊢[PRAAx] pointCN f₃ x₃) (h₄ : Γ ⊢[PRAAx] pointCN f₄ x₄) :
     Γ ⊢[PRAAx] distanceBounded (ap2 (nameF f₁ f₂ f₃ f₄) p (data f₁ f₂ f₃ f₄ x₁ x₂ x₃ x₄))
       (qmul (qmul (qmul (ap2 f₁ p x₁) (ap2 f₂ p x₂)) (ap2 f₃ p x₃)) (ap2 f₄ p x₄))
-      (cost f₁ f₂ f₃ f₄ x₁ x₂ x₃ x₄) (unit p) := by
+      (cost f₁ f₂ f₃ f₄ x₁ x₂ x₃ x₄) (unit p) :=
   let f₁₂ := multiplyF f₁ f₂
   let x₁₂ := multiplyData f₁ f₂ x₁ x₂
-  let f₁₂₃ := multiplyF f₁₂ f₃
-  let x₁₂₃ := multiplyData f₁₂ f₃ x₁₂ x₃
   have hp₁₂ := multiply_fast f₁ f₂ x₁ x₂ h₁ h₂
-  have hp₁₂₃ := multiply_fast f₁₂ f₃ x₁₂ x₃ hp₁₂ h₃
-  have h₁₂ := multiply_sample_error f₁ f₂ x₁ x₂ p h₁ h₂
-  have h₁₂₃ := next_error f₁₂ f₃ x₁₂ x₃ p _ _ hp₁₂ h₃ h₁₂
-  exact next_error f₁₂₃ f₄ x₁₂₃ x₄ p _ _ hp₁₂₃ h₄ h₁₂₃
+  next_error (multiplyF f₁₂ f₃) f₄ (multiplyData f₁₂ f₃ x₁₂ x₃) x₄ p _ _
+    (multiply_fast f₁₂ f₃ x₁₂ x₃ hp₁₂ h₃) h₄
+    (next_error f₁₂ f₃ x₁₂ x₃ p _ _ hp₁₂ h₃ (multiply_sample_error f₁ f₂ x₁ x₂ p h₁ h₂))
 
 def rightF (f₁ f₂ f₃ f₄ : PR 2) : PR 2 := multiplyF f₁ (multiplyF f₂ (multiplyF f₃ f₄))
 
@@ -98,16 +91,13 @@ theorem sample_error_of_cross (f f₁ f₂ f₃ f₄ : PR 2) (x x₁ x₂ x₃ x
     Γ ⊢[PRAAx] distanceBounded (ap2 f p x)
       (qmul (qmul (qmul (ap2 f₁ p x₁) (ap2 f₂ p x₂)) (ap2 f₃ p x₃)) (ap2 f₄ p x₄))
       (two+cost f₁ f₂ f₃ f₄ x₁ x₂ x₃ x₄) (unit p) := by
-  let F := nameF f₁ f₂ f₃ f₄
-  let X := data f₁ f₂ f₃ f₄ x₁ x₂ x₃ x₄
-  let U := unit p
-  have hp : Γ ⊢[PRAAx] le one U := unit_positive p
-  have left := cross_trans f _ F x _ X h
-    (cross_symm F _ X _ (associate f₁ f₂ f₃ f₄ x₁ x₂ x₃ x₄ h₁ h₂ h₃ h₄))
-  have read : Γ ⊢[PRAAx] distanceBounded (ap2 f p x) (ap2 F p X) (U+U) (U*U) := cross_at f F x X p p left
-  have first := distance_radius_mono _ _ _ _ two U (positive_product U U hp hp) hp
-    (le_congr (by ipra_ring) (.eqRefl _) (le_refl _)) read
-  exact distance_triangle_same _ _ _ _ _ _ hp first (sample_error f₁ f₂ f₃ f₄ x₁ x₂ x₃ x₄ p h₁ h₂ h₃ h₄)
+  have hp := unit_positive (Γ := Γ) p
+  exact distance_triangle_same _ _ _ _ _ _ hp
+    (distance_radius_mono _ _ _ _ two (unit p) (positive_product _ _ hp hp) hp
+      (le_congr (by ipra_ring) (.eqRefl _) (le_refl _))
+      (cross_at f (nameF f₁ f₂ f₃ f₄) x (data f₁ f₂ f₃ f₄ x₁ x₂ x₃ x₄) p p
+        (cross_trans f _ _ x _ _ h (cross_symm _ _ _ _ (associate f₁ f₂ f₃ f₄ x₁ x₂ x₃ x₄ h₁ h₂ h₃ h₄)))))
+    (sample_error f₁ f₂ f₃ f₄ x₁ x₂ x₃ x₄ p h₁ h₂ h₃ h₄)
 
 #print axioms sample_error_of_cross
 

@@ -33,15 +33,14 @@ ipra_subst productData
 private theorem positive_product (z B a b c d : PTm n) (hs : Γ ⊢[PRAAx] source B a b c d) :
     Γ ⊢[PRAAx] crossEquivalent nameF (multiplyF nameF nameF)
       (data z B (a*c) (b*d)) (multiplyData nameF nameF (data z B a b) (data z B c d)) := by
-  have hx := shifted_power_data z B a b hs.andE₁
-  have hy := shifted_power_data z B c d hs.andE₁
-  have hxy := shifted_power_data z B (a*c) (b*d) hs.andE₁
-  refine cross_data_congr _ _ _ _ _ _ hxy ?_ (original_power_product (shifted z B) B a b c d hs)
+  refine cross_data_congr _ _ _ _ _ _ (shifted_power_data z B (a*c) (b*d) hs.andE₁) ?_
+    (original_power_product (shifted z B) B a b c d hs)
   change Γ ⊢[PRAAx] multiplyData nameF nameF
     (GaussianEulerIntegrandName.powerData (shifted z B) B a b)
     (GaussianEulerIntegrandName.powerData (shifted z B) B c d) ≐
       multiplyData nameF nameF (data z B a b) (data z B c d)
-  ipra_congr (multiplyData nameF nameF (var 0) (var 1) : PTm 2) with [hx, hy] using [subst_multiplyData]
+  ipra_congr (multiplyData nameF nameF (var 0) (var 1) : PTm 2)
+    with [shifted_power_data z B a b hs.andE₁, shifted_power_data z B c d hs.andE₁] using [subst_multiplyData]
 
 /-- On the original names the inverse power of a product equals the product
 of its inverse powers, with the clocks of all three programs intact. -/
@@ -58,17 +57,17 @@ theorem original_inverse_product (z B a b c d : PTm n) (hs : Γ ⊢[PRAAx] sourc
   have hi := inverse_regular z B a b left
   have hj := inverse_regular z B c d right
   have invReg := multiply_fast inverseF inverseF _ _ hi hj
-  have posReg := multiply_fast nameF nameF _ _ hx hy
-  have invPair := inverse_pairs nameF nameF inverseF inverseF _ _ _ _ xy hx hy hi hj
-    (cross_trans _ _ _ _ _ _ (inverse_product z B a b left) (ones_equivalent _ _))
-    (cross_trans _ _ _ _ _ _ (inverse_product z B c d right) (ones_equivalent _ _))
-  have move := multiply_cross nameF (multiplyF nameF nameF) productF productF xy _ inv inv
-    hxy posReg invReg invReg (positive_product z B a b c d hs) (cross_refl productF inv invReg)
-  have inverseIdentity := cross_trans _ _ _ _ _ _ move invPair
-  have native := reciprocal_matches_inverse nameF productF (anchor z B (a*c) (b*d)) xy inv
-    hxy invReg (original_reciprocal_input z B (a*c) (b*d) both).andE₂ inverseIdentity
   exact cross_trans _ _ _ _ _ _
-    (cross_symm _ _ _ _ (original_reciprocal_is_inverse z B (a*c) (b*d) both)) native
+    (cross_symm _ _ _ _ (original_reciprocal_is_inverse z B (a*c) (b*d) both))
+    (reciprocal_matches_inverse nameF productF (anchor z B (a*c) (b*d)) xy inv
+      hxy invReg (original_reciprocal_input z B (a*c) (b*d) both).andE₂
+      (cross_trans _ _ _ _ _ _
+        (multiply_cross nameF (multiplyF nameF nameF) productF productF xy _ inv inv
+          hxy (multiply_fast nameF nameF _ _ hx hy) invReg invReg
+          (positive_product z B a b c d hs) (cross_refl productF inv invReg))
+        (inverse_pairs nameF nameF inverseF inverseF _ _ _ _ xy hx hy hi hj
+          (cross_trans _ _ _ _ _ _ (inverse_product z B a b left) (ones_equivalent _ _))
+          (cross_trans _ _ _ _ _ _ (inverse_product z B c d right) (ones_equivalent _ _)))))
 
 theorem original_observations (p q z B a b c d : PTm n) (hs : Γ ⊢[PRAAx] source B a b c d) :
     Γ ⊢[PRAAx] distanceBounded (ap2 inverseF p (inverseData z B (a*c) (b*d)))

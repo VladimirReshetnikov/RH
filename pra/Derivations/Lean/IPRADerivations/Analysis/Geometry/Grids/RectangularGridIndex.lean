@@ -10,7 +10,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.RectangularGridIndex
 
 open_ipra
-open LeanProofs.IPRA.Foundations.BooleanBits (bor bor_left bor_right)
+open LeanProofs.IPRA.Foundations.BooleanBits (Bit bor bor_left bor_right bor_bit cases_of_bor)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -43,67 +43,51 @@ private theorem last_succ (W H : PTm n) : Γ ⊢[PRAAx] succ (last W H) ≐ succ
 
 /-- Every encoded rectangle index has the stated coordinate bounds. -/
 theorem coordinate_bounds (W H i : PTm n) (hi : Γ ⊢[PRAAx] le i (last W H)) :
-    Γ ⊢[PRAAx] le (column W i) W ⋏ le (row W i) H := by
-  have upper := lt_congr (.eqRefl i) (last_succ W H) (Order.lt_succ_of_le hi)
-  exact .andI (Order.le_of_lt_succ (div_mod_at (x := i) (.eqRefl (succ W))).andE₂)
-    (Order.le_of_lt_succ (Division.quo_lt_of_lt_mul (.eqRefl (succ W)) upper))
+    Γ ⊢[PRAAx] le (column W i) W ⋏ le (row W i) H :=
+  .andI (Order.le_of_lt_succ (div_mod_at (x := i) (.eqRefl (succ W))).andE₂)
+    (Order.le_of_lt_succ (Division.quo_lt_of_lt_mul (.eqRefl (succ W))
+      (lt_congr (.eqRefl i) (last_succ W H) (Order.lt_succ_of_le hi))))
 
 /-- Encoding a rectangular coordinate gives an in-range index, and
 decoding that exact index recovers both given coordinates. -/
 theorem at_index (W H x y : PTm n)
     (hx : Γ ⊢[PRAAx] le x W) (hy : Γ ⊢[PRAAx] le y H) :
     Γ ⊢[PRAAx] le (index W x y) (last W H) ⋏
-      ((column W (index W x y) ≐ x) ⋏ (row W (index W x y) ≐ y)) := by
-  have read := div_mod_unique (.eqRefl (index W x y)) (Order.lt_succ_of_le hx)
-  have hi := Order.mul_add_lt_mul (Order.lt_succ_of_le hy) (Order.lt_succ_of_le hx)
-  have placed : Γ ⊢[PRAAx] lt (index W x y) (succ (last W H)) :=
-    lt_congr (congrAdd (mul_comm _ _) (.eqRefl _)) ((mul_comm _ _).eqTrans (last_succ W H).eqSymm) hi
-  exact .andI (Order.le_of_lt_succ placed) (.andI read.andE₂ read.andE₁)
+      ((column W (index W x y) ≐ x) ⋏ (row W (index W x y) ≐ y)) :=
+  let read := div_mod_unique (Γ := Γ) (.eqRefl (index W x y)) (Order.lt_succ_of_le hx)
+  .andI (Order.le_of_lt_succ (lt_congr (congrAdd (mul_comm _ _) (.eqRefl _))
+    ((mul_comm _ _).eqTrans (last_succ W H).eqSymm)
+    (Order.mul_add_lt_mul (Order.lt_succ_of_le hy) (Order.lt_succ_of_le hx))))
+    (.andI read.andE₂ read.andE₁)
 
 private theorem face_off (m x : PTm n) (hx : Γ ⊢[PRAAx] le x m)
-    (off : Γ ⊢[PRAAx] neg (face m x ≐ one)) :
-    Γ ⊢[PRAAx] lt zero x ⋏ lt x m := by
-  have low : Γ ⊢[PRAAx] neg (zero ≐ x) := by
-    ipra_enter [equal] with [off]
-    exact off.impE (bor_left (eqb_of_eq equal.eqSymm))
-  have top : Γ ⊢[PRAAx] neg (x ≐ m) := by
-    ipra_enter [equal] with [off]
-    exact off.impE (bor_right (eqb_of_eq equal))
-  exact .andI (Order.lt_of_le_of_ne (zero_le x) low) (Order.lt_of_le_of_ne hx top)
+    (off : Γ ⊢[PRAAx] neg (face m x ≐ one)) : Γ ⊢[PRAAx] lt zero x ⋏ lt x m :=
+  .andI (Order.lt_of_le_of_ne (zero_le x) (.impI (off.wk.impE (bor_left (eqb_of_eq Prf.hyp0.eqSymm)))))
+    (Order.lt_of_le_of_ne hx (.impI (off.wk.impE (bor_right (eqb_of_eq Prf.hyp0)))))
 
 /-- An unmarked boundary test exposes exactly the strict coordinate
 inequalities used to place all four neighbors. -/
 theorem interior (W H i : PTm n) (hi : Γ ⊢[PRAAx] le i (last W H))
     (off : Γ ⊢[PRAAx] neg (edge W H i ≐ one)) :
     Γ ⊢[PRAAx] lt zero (column W i) ⋏ (lt (column W i) W ⋏
-      (lt zero (row W i) ⋏ lt (row W i) H)) := by
-  have xOff : Γ ⊢[PRAAx] neg (face W (column W i) ≐ one) := by
-    ipra_enter [hit] with [off]
-    exact off.impE (bor_left hit)
-  have yOff : Γ ⊢[PRAAx] neg (face H (row W i) ≐ one) := by
-    ipra_enter [hit] with [off]
-    exact off.impE (bor_right hit)
+      (lt zero (row W i) ⋏ lt (row W i) H)) :=
   have bounds := coordinate_bounds W H i hi
-  have x := face_off W (column W i) bounds.andE₁ xOff
-  exact .andI x.andE₁ (.andI x.andE₂ (face_off H (row W i) bounds.andE₂ yOff))
+  have x := face_off W (column W i) bounds.andE₁ (.impI (off.wk.impE (bor_left Prf.hyp0)))
+  .andI x.andE₁ (.andI x.andE₂ (face_off H (row W i) bounds.andE₂ (.impI (off.wk.impE (bor_right Prf.hyp0)))))
 
 private theorem face_cases (m x : PTm n) (hit : Γ ⊢[PRAAx] face m x ≐ one) :
-    Γ ⊢[PRAAx] (x ≐ zero) ⋎ (x ≐ m) := by
-  have bit := LeanProofs.IPRA.Foundations.BooleanBits.cases_of_bor
-    (Common.eqb_zero_or_one x zero) (Common.eqb_zero_or_one x m) hit
-  exact .orE bit (.orI₁ (Common.eq_of_eqb Prf.hyp0)) (.orI₂ (Common.eq_of_eqb Prf.hyp0))
+    Γ ⊢[PRAAx] (x ≐ zero) ⋎ (x ≐ m) :=
+  .orE (cases_of_bor (Common.eqb_zero_or_one x zero) (Common.eqb_zero_or_one x m) hit)
+    (.orI₁ (Common.eq_of_eqb Prf.hyp0)) (.orI₂ (Common.eq_of_eqb Prf.hyp0))
 
 /-- A marked boundary index lies on one of the four explicitly named faces. -/
 theorem edge_cases (W H i : PTm n) (hit : Γ ⊢[PRAAx] edge W H i ≐ one) :
     Γ ⊢[PRAAx] ((column W i ≐ zero) ⋎ (column W i ≐ W)) ⋎
-      ((row W i ≐ zero) ⋎ (row W i ≐ H)) := by
-  let x := column W i
-  let y := row W i
-  have b (m z : PTm n) : Γ ⊢[PRAAx] LeanProofs.IPRA.Foundations.BooleanBits.Bit (face m z) :=
-    LeanProofs.IPRA.Foundations.BooleanBits.bor_bit
-      (Common.eqb_zero_or_one z zero) (Common.eqb_zero_or_one z m)
-  have hits := LeanProofs.IPRA.Foundations.BooleanBits.cases_of_bor (b W x) (b H y) hit
-  exact .orE hits (.orI₁ (face_cases W x Prf.hyp0)) (.orI₂ (face_cases H y Prf.hyp0))
+      ((row W i ≐ zero) ⋎ (row W i ≐ H)) :=
+  have b (m z : PTm n) : Γ ⊢[PRAAx] Bit (face m z) :=
+    bor_bit (Common.eqb_zero_or_one z zero) (Common.eqb_zero_or_one z m)
+  .orE (cases_of_bor (b W (column W i)) (b H (row W i)) hit)
+    (.orI₁ (face_cases W _ Prf.hyp0)) (.orI₂ (face_cases H _ Prf.hyp0))
 
 #print axioms at_index
 #print axioms interior
