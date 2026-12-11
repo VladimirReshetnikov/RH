@@ -98,9 +98,8 @@ private theorem contraction_radius (U : PTm n) :
 
 /-- The normalized finite phase stays in the unit disk and differs from
 the existing complex-power observation by at most `8/2^p`. -/
-theorem phase_bounds (p z B a b : PTm n)
-    (hs : Γ ⊢[PRAAx] GaussianEulerIntegrandName.source z B a b)
-    (hz : Γ ⊢[PRAAx] ZT.eq (re z) (ZT.ofNat B)) :
+theorem phase_bounds_of_raw_bound (p z B a b : PTm n)
+    (h : Γ ⊢[PRAAx] bounded (rawPhase p z B a b) (unit p+num 8) (unit p)) :
     Γ ⊢[PRAAx] bounded (phase p z B a b) one one ⋏
       distanceBounded (rawPhase p z B a b) (phase p z B a b) (num 8) (unit p) := by
   let U := unit p
@@ -110,7 +109,6 @@ theorem phase_bounds (p z B a b : PTm n)
   have hU : Γ ⊢[PRAAx] le one U := unit_positive p
   have hD : Γ ⊢[PRAAx] le one D := by ipra_pos using [D]
   have hUD : Γ ⊢[PRAAx] le one (U*D) := positive_product _ _ hU hD
-  have h := raw_phase_bound p z B a b hs hz
   have prod := bounded_product v w D U U D hU hD h (radius_bounded U D hD)
   have pay : Γ ⊢[PRAAx] le ((D*U)*one) (one*(U*D)) := by ipra_le!
   have cap := bounded_radius_mono _ _ _ _ _ hUD (le_refl one) pay prod
@@ -121,6 +119,13 @@ theorem phase_bounds (p z B a b : PTm n)
   have fit : Γ ⊢[PRAAx] le ((D*num 8)*U) (num 8*(U*D)) := by ipra_le!
   have near := distance_radius_mono _ _ _ _ _ _ hUD hU fit moved
   exact .andI cap (distance_congr (qmul_one_right v rawCanonical) (.eqRefl _) (.eqRefl _) (.eqRefl _) near)
+
+theorem phase_bounds (p z B a b : PTm n)
+    (hs : Γ ⊢[PRAAx] GaussianEulerIntegrandName.source z B a b)
+    (hz : Γ ⊢[PRAAx] ZT.eq (re z) (ZT.ofNat B)) :
+    Γ ⊢[PRAAx] bounded (phase p z B a b) one one ⋏
+      distanceBounded (rawPhase p z B a b) (phase p z B a b) (num 8) (unit p) :=
+  phase_bounds_of_raw_bound p z B a b (raw_phase_bound p z B a b hs hz)
 
 def gridData (p z B V : PTm n) : PTm n := pairT (pairT p z) (pairT B V)
 
