@@ -35,11 +35,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionUni
 open_ipra
 open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qadd canonical qmul_canonical canonical_congr)
+open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qadd canonical canonical_congr)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qzero_canonical qadd_congr qmul_congr qmul_zero_left qmul_zero_right)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticCoefficientValues (qmul_recode_right)
-open LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum (termsEqual)
-open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (zeroTerms sum_zero_of_terms)
 open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution
   (exponentCoefficient exponent_outside exponent_inside)
 open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode recode_congr recode_eq recode_canonical)
@@ -61,7 +59,7 @@ open SourceCoefficientReductionUniqueIterate (digit_le_colour_digits)
 open SourceCoefficientReductionUniqueLoweredWeight (leveled)
 open SourceCoefficientReductionUniqueMoveCells (shiftOf raiseTerm label_ne)
 open SourceCoefficientReductionUniqueRowCode
-open SourceCoefficientReductionUniqueWeight (digitBody digitData digit_body_at colourDigits)
+open SourceCoefficientReductionUniqueWeight (digitBody digit_body_at colourDigits)
 open SourceCoefficientReductionUniqueWeightClass (weightAt weight_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -109,8 +107,7 @@ theorem above_bit_zero (b L Q u d e : PTm n) :
 
 theorem same_above_or (b L Q u d e : PTm n) :
     Γ ⊢[PRAAx] sameAbove b L Q u d e ⋎ neg (sameAbove b L Q u d e) := by
-  have h := Foundations.BoundedSyntax.bounded_decidable (Γ := Γ) aboveChecker ![b, L, Q, u, d, e]
-  rwa [above_instance] at h
+  ipra_bdec
 
 /-! ## The layer -/
 
@@ -404,12 +401,10 @@ private theorem low_sum (d : PTm n) (hb : Γ ⊢[PRAAx] le two b) (law : Γ ⊢[
     (derived_row_coefficient colourBody labelBody shiftBody X H b (columnData b Rc τ k) Q d).eqSymm.eqTrans
       (vanishes_at _ H d killed)
   have tail : Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum (offB f) (monus Q (succ u)) (pairT (succ u) x) ≐ qzero := by
-    refine sum_zero_of_terms _ _ _ ?_
-    unfold zeroTerms
-    ipra_enter [hi] with [hb, law, top, hu, h] using [x]
-    exact (inst2_offB_pair f (var 0) _ _).eqTrans ((read_term _ _ _ _ _ _ _ _).eqTrans
+    ipra_qsum_zero [hi] with [hb, law, top, hu, h] using [x]
+    exact (read_term _ _ _ _ _ _ _ _).eqTrans
       (high_term _ _ _ _ _ _ _ _ _ _ _ _ hb law top
-        (le_congr (add_succ _ _) (eq_add_of_le hu).eqSymm (add_le_add_left _ hi)) (le_add_right _ _) h))
+        (le_congr (add_succ _ _) (eq_add_of_le hu).eqSymm (add_le_add_left _ hi)) (le_add_right _ _) h)
   have split : Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum f Q x ≐
       qadd (GaussianRationalFiniteSum.sum f (succ u) x)
         (GaussianRationalFiniteSum.sum (offB f) (monus Q (succ u)) (pairT (succ u) x)) := by
@@ -426,14 +421,10 @@ private theorem layer_killed_at (d : PTm n) (hb : Γ ⊢[PRAAx] le two b) (law :
   have hb1 := Common.pos_of_two_le hb
   ipra_cases same_above_or b L Q u d e as h with [hb, hb1, law, top, hu, killed]
   · refine Prf.eqTrans ?_ (low_sum X H b Rc τ k L Q u e d hb law top hu killed h)
-    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
-    unfold termsEqual
-    ipra_enter [ha] with [hb1, law, hu, h]
+    ipra_qsum_congr [ha] with [hb1, law, hu, h] using [raisingSum]
     exact (read_term _ _ _ _ _ _ _ (var 0)).eqTrans
       ((low_term _ _ _ _ _ _ _ _ _ _ _ (var 0) hb1 law hu ha h).eqTrans (read_term _ _ _ _ _ _ _ (var 0)).eqSymm)
-  · refine sum_zero_of_terms _ _ _ ?_
-    unfold zeroTerms
-    ipra_enter [ha] with [hb1, law, hu, h]
+  · ipra_qsum_zero [ha] with [hb1, law, hu, h] using [raisingSum]
     exact (read_term _ _ _ _ _ _ _ (var 0)).eqTrans
       (outside_term _ _ _ _ _ _ _ _ _ _ _ (var 0) hb1 law hu ha h)
 
@@ -574,8 +565,8 @@ theorem leading_interlacing (X H b Rc k L Q u e w w' : PTm n) (hb : Γ ⊢[PRAAx
     with [hb, law, raised, room', top, hu, he, inside, digit, live, leveled, bounded]
   · ipra_cases lt_or_le H k as [far, near] with [hb, law, raised, room', top, hu, hk, inside, digit, live, leveled, bounded]
     · refine le_congr ((congrAdd (.eqRefl _) ?_).eqTrans (add_zero _)).eqSymm (.eqRefl _) digit
-      refine sum_zero_of_bounded _ _ _ ?_
-      ipra_enter [ha] with [hb, inside, far]
+      unfold colourDigits
+      ipra_sum_zero [ha] with [hb, inside, far]
       exact (digit_body_at _ _ _ _ _ (var 0)).eqTrans
         ((congrMul (.eqRefl _) (digit_beyond _ _ _ (var 0) _ hb inside (le_trans far (le_succ_self _)))).eqTrans
           (mul_zero _))
@@ -585,8 +576,8 @@ theorem leading_interlacing (X H b Rc k L Q u e w w' : PTm n) (hb : Γ ⊢[PRAAx
         (layer_killed X H b Rc τ k L Q u e hb law top hu killed) hk (le_refl (succ u))
         (.eqRefl _) bounded live
   · refine le_congr ((congrAdd (.eqRefl _) ?_).eqTrans (add_zero _)).eqSymm (.eqRefl _) digit
-    refine sum_zero_of_bounded _ _ _ ?_
-    ipra_enter [ha] with [law, he, hu, wide]
+    unfold colourDigits
+    ipra_sum_zero [ha] with [law, he, hu, wide]
     exact (digit_body_at _ _ _ _ _ (var 0)).eqTrans
       ((congrMul (.eqRefl _) (Prf.impE (digit_law_at _ _ _ _ _ _ (var 0) _ law he
         (lt_of_le_of_lt (Order.le_of_lt_succ ha) hu)).andE₂ wide)).eqTrans (mul_zero _))

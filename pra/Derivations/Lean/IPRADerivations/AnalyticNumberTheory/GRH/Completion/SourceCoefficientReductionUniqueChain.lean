@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionUniqueColumnSums
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionUniqueWeight
 import IPRADerivations.Core.InductTactics
+import IPRADerivations.Foundations.BoundedInductTactic
 
 /-!
 # The chain of cells of a monomial
@@ -35,8 +36,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionUni
 open_ipra
 open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm)
-open LeanProofs.IPRA.Foundations.BoundedSyntaxInduction (induction_of_formula)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit)
 open LeanProofs.IPRA.Probability.ProductPower (dg)
@@ -44,7 +43,7 @@ open SourceCoefficientReductionPivotBranchOrder (digitsCapped)
 open SourceCoefficientReductionUniqueColumnSums
 open SourceCoefficientReductionUniqueWeight (digitBody digitData digit_body_at colourDigits)
 open TerminalBorderingColumns
-  (columnCount heightBound exponentRadix exponentDigit heightCount height_count_zero height_count_succ
+  (columnCount exponentRadix exponentDigit heightCount height_count_zero height_count_succ
     input_column_count input_height_bound)
 open TerminalInterlacingWords (interlacingFormula wordBound)
 open TerminalSourceFamilyTable (tableSize profile columns columnColours rowColours childAddress horizon)
@@ -336,50 +335,26 @@ def chainLaw (S b Q e c M v : PTm n) : Fm PTm n :=
 
 ipra_subst chainLaw
 
-private def chainSyntax (S b Q e c M v : PTm n) : BFm n :=
-  .imp (.le v Q) (.and (.lt (cellChain S b Q e c v) (tableSize S))
-    (.all M (.all (Syn.shift (succ (horizon S)))
-      (.eq (tableWeight (Syn.shift (Syn.shift S)) (Syn.shift (Syn.shift (cellChain S b Q e c v))) (Syn.shift (var 0))
-          (var 0))
-        (colourDigits (Syn.shift (Syn.shift b)) (Syn.shift (Syn.shift (rowColours S))) (Syn.shift (var 0)) (var 0)
-          (Syn.shift (Syn.shift (monus Q v))) (Syn.shift (Syn.shift e)))))))
-
 private theorem weights_congr (S b e M : PTm n) {c c' u u' : PTm n} (hc : Γ ⊢[PRAAx] c ≐ c') (hu : Γ ⊢[PRAAx] u ≐ u')
     (h : Γ ⊢[PRAAx] weightsMatch S c b u e M) : Γ ⊢[PRAAx] weightsMatch S c' b u' e M := by
   ipra_eqSubsts (weightsMatch (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : Fm PTm 6)
     with [.eqRefl S, hc, .eqRefl b, hu, .eqRefl e, .eqRefl M] from h
 
-private theorem chain_zero (S b Q e c M : PTm n) (hc : Γ ⊢[PRAAx] lt c (tableSize S))
-    (weights : Γ ⊢[PRAAx] weightsMatch S c b Q e M) : Γ ⊢[PRAAx] chainLaw S b Q e c M zero :=
-  .impI (Prf.wk (.andI (lt_congr (cell_chain_zero S b Q e c).eqSymm (.eqRefl _) hc)
-    (weights_congr S b e M (cell_chain_zero S b Q e c).eqSymm (monus_zero Q).eqSymm weights)))
-
-private theorem chain_succ (S b Q e c M v : PTm n)
-    (inter : Γ ⊢[PRAAx] interlaced b (rowColours S) Q (horizon S) e) (colours : Γ ⊢[PRAAx] coloursBelow (rowColours S) Q M)
-    (ih : Γ ⊢[PRAAx] chainLaw S b Q e c M v) : Γ ⊢[PRAAx] chainLaw S b Q e c M (succ v) := by
-  ipra_enter [hv] with [inter, colours, ih]
-  have prev := Prf.impE ih (le_of_lt hv)
-  have weights := next_weights S b Q e M (monus Q (succ v)) (cellChain S b Q e c v)
-    (weights_congr S b e M (.eqRefl _) (Common.monus_succ_of_lt hv) prev.andE₂) inter colours (Common.monus_succ_lt Q v hv)
-  exact .andI (lt_congr (cell_chain_succ S b Q e c v).eqSymm (.eqRefl _) (child_address_bounded S _ _ _))
-    (weights_congr S b e M (cell_chain_succ S b Q e c v).eqSymm (.eqRefl _) weights)
-
 private theorem chain_all (S b Q e c M v : PTm n) (hc : Γ ⊢[PRAAx] lt c (tableSize S))
     (weights : Γ ⊢[PRAAx] weightsMatch S c b Q e M)
     (inter : Γ ⊢[PRAAx] interlaced b (rowColours S) Q (horizon S) e)
     (colours : Γ ⊢[PRAAx] coloursBelow (rowColours S) Q M) : Γ ⊢[PRAAx] chainLaw S b Q e c M v := by
-  let P : Fm PTm (n + 1) := chainLaw (Syn.shift S) (Syn.shift b) (Syn.shift Q) (Syn.shift e) (Syn.shift c)
-    (Syn.shift M) (var 0)
-  have h0 : Γ ⊢[PRAAx] P.subst (Syn.inst zero) := by
-    simpa [P, Syn.inst_zero, Syn.subst_inst_shift] using chain_zero S b Q e c M hc weights
-  have step : Γ ⊢[PRAAx] .all (P ⟶ P.subst (repl (succ (var 0)))) := by
-    simp [P, Syn.repl_zero, subst_repl_shift]
-    ipra_enter [ih] with [inter, colours]
-    exact chain_succ _ _ _ _ _ _ (var 0) inter colours ih
-  have all : Γ ⊢[PRAAx] .all P :=
-    induction_of_formula (chainSyntax (Syn.shift S) (Syn.shift b) (Syn.shift Q) (Syn.shift e) (Syn.shift c)
-      (Syn.shift M) (var 0)) (P := P) rfl h0 (step1_of_all step)
-  simpa [P, Syn.inst_zero, Syn.subst_inst_shift] using all.allE v
+  ipra_binduct v
+  · exact .impI (Prf.wk (.andI (lt_congr (cell_chain_zero S b Q e c).eqSymm (.eqRefl _) hc)
+      (weights_congr S b e M (cell_chain_zero S b Q e c).eqSymm (monus_zero Q).eqSymm weights)))
+  · ipra_step [ih] with [inter, colours]
+    ipra_enter [hv] with [inter, colours, ih]
+    have prev := Prf.impE ih (le_of_lt hv)
+    have weights' := next_weights _ _ _ _ _ (monus _ (succ (var 0))) (cellChain _ _ _ _ _ (var 0))
+      (weights_congr _ _ _ _ (.eqRefl _) (Common.monus_succ_of_lt hv) prev.andE₂) inter colours
+      (Common.monus_succ_lt _ (var 0) hv)
+    exact .andI (lt_congr (cell_chain_succ _ _ _ _ _ _).eqSymm (.eqRefl _) (child_address_bounded _ _ _ _))
+      (weights_congr _ _ _ _ (cell_chain_succ _ _ _ _ _ _).eqSymm (.eqRefl _) weights')
 
 section Chain
 

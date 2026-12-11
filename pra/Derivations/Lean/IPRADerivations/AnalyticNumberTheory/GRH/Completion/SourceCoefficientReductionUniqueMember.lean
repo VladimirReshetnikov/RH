@@ -31,19 +31,17 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionUni
 open_ipra
 open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm)
-open LeanProofs.IPRA.Foundations.BoundedSyntaxInduction (induction_of_formula)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr flattenedPrefix)
 open LeanProofs.IPRA.Foundations.SequenceFlattenInverse (flatten_address_iff)
 open LeanProofs.IPRA.Probability.ProductPower (dg)
 open SourceCoefficientReductionPivotMember
-  (pivotDegree branchIndex childIndex childCell memberWord childWord pivot_degree_border)
+  (pivotDegree childIndex childCell childWord pivot_degree_border)
 open SourceCoefficientReductionPivotBranchOrder (digitsCapped)
-open SourceCoefficientReductionPivotPrefix (topPrefix topBody top_body_at)
+open SourceCoefficientReductionPivotPrefix (topPrefix top_body_at)
 open SourceCoefficientReductionUniqueChain
 open SourceCoefficientReductionUniqueColumnSums
-open TerminalBorderingColumns (columnCount heightBound input_column_count input_height_bound)
+open TerminalBorderingColumns (columnCount input_height_bound)
 open TerminalInterlacingWords
   (interlacingFormula interlacingWords interlacingPosition listed_interlacing wordBound)
 open TerminalSourceFamilyRowBounds (subst_familyAt)
@@ -220,12 +218,6 @@ def memberLaw (u : PTm n) : Fm PTm n :=
 
 ipra_subst memberLaw
 
-private def memberSyntax (u : PTm n) : BFm n :=
-  .imp (.le u Q) (.ex (length (familyAt S u (chainCell S b Q e c u)))
-    (.eq (pivotDegree (Syn.shift S) (Syn.shift b) (Syn.shift (chainCell S b Q e c u))
-        (entry (familyAt (Syn.shift S) (Syn.shift u) (Syn.shift (chainCell S b Q e c u))) (var 0)))
-      (Syn.shift (lowDegree b (horizon S) u e))))
-
 /-- Every monomial that is interlaced and has the weight of the cell `c` is, in the rows below `Q`, the pivot degree of a
 member of the family of the cell `(Q, c)`. -/
 theorem interlaced_member (M : PTm n) (hc : Γ ⊢[PRAAx] lt c (tableSize S))
@@ -233,33 +225,25 @@ theorem interlaced_member (M : PTm n) (hc : Γ ⊢[PRAAx] lt c (tableSize S))
     (colours : Γ ⊢[PRAAx] coloursBelow (rowColours S) Q M)
     (columnBound : Γ ⊢[PRAAx] coloursBelow (columnColours S) (columns S) M) :
     Γ ⊢[PRAAx] memberAt S b c Q (lowDegree b (horizon S) Q e) := by
-  let P : Fm PTm (n + 1) := memberLaw (Syn.shift S) (Syn.shift b) (Syn.shift Q) (Syn.shift e) (Syn.shift c) (var 0)
-  have h0 : Γ ⊢[PRAAx] P.subst (Syn.inst zero) := by
-    have bottom := chain_bottom S b Q e c M hc weights inter colours columnBound
-    have hc0 := (chain_weights S b Q e c M zero hc weights inter colours (zero_le Q)).andE₁
-    simpa [P, Syn.inst_zero, Syn.subst_inst_shift] using .impI (Prf.wk (member_intro S b _ zero _ zero
-      (lt_congr (.eqRefl _) ((congrFst (family_at_zero S _ hc0)).eqTrans
-        ((seed_cell_length S _).eqTrans (eqb_of_eq bottom))).eqSymm (le_refl one))
-      ((flat_pivot S b _ _ bottom).eqTrans (low_degree_zero b (horizon S) e).eqSymm)))
-  have step : Γ ⊢[PRAAx] .all (P ⟶ P.subst (repl (succ (var 0)))) := by
-    simp only [P, subst_memberLaw, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-    ipra_enter [ih] with [hc, weights, inter, colours]
-    unfold memberLaw
-    ipra_enter [hu] with [hc, weights, inter, colours, ih]
-    have cw := chain_word _ _ _ _ _ _ (var 0) hc weights inter colours hu
-    have prev := member_congr _ _ (var 0) (chain_cell_step _ _ _ _ _ (var 0) hu) (.eqRefl _)
-      (Prf.impE ih (le_of_lt hu))
-    exact member_congr _ _ (succ (var 0)) (.eqRefl _)
-      ((congrAdd (.eqRefl _) (top_prefix_row _ _ _ _ _ cw.andE₁ cw.andE₂.andE₁ cw.andE₂.andE₂)).eqTrans
-        (low_degree_succ _ (horizon _) (var 0) _).eqSymm)
-      (bordered_member_of _ _ (var 0) _ _ _ (chain_weights _ _ _ _ _ _ (succ (var 0)) hc weights inter colours hu).andE₁
-        cw.andE₂.andE₁ cw.andE₂.andE₂ prev)
-  have all : Γ ⊢[PRAAx] .all P :=
-    induction_of_formula (memberSyntax (Syn.shift S) (Syn.shift b) (Syn.shift Q) (Syn.shift e) (Syn.shift c) (var 0))
-      (P := P) rfl h0 (step1_of_all step)
-  have top : Γ ⊢[PRAAx] memberLaw S b Q e c Q := by
-    simpa [P, Syn.inst_zero, Syn.subst_inst_shift] using all.allE Q
-  exact member_congr S b Q (chain_cell_top S b Q e c) (.eqRefl _) (Prf.impE top (le_refl Q))
+  have all (u : PTm n) : Γ ⊢[PRAAx] memberLaw S b Q e c u := by
+    ipra_binduct u using [subst_familyAt]
+    · have bottom := chain_bottom S b Q e c M hc weights inter colours columnBound
+      have hc0 := (chain_weights S b Q e c M zero hc weights inter colours (zero_le Q)).andE₁
+      exact .impI (Prf.wk (member_intro S b _ zero _ zero
+        (lt_congr (.eqRefl _) ((congrFst (family_at_zero S _ hc0)).eqTrans
+          ((seed_cell_length S _).eqTrans (eqb_of_eq bottom))).eqSymm (le_refl one))
+        ((flat_pivot S b _ _ bottom).eqTrans (low_degree_zero b (horizon S) e).eqSymm)))
+    · ipra_step [ih] with [hc, weights, inter, colours] using [subst_familyAt]
+      ipra_enter [hu] with [hc, weights, inter, colours, ih]
+      have cw := chain_word _ _ _ _ _ _ (var 0) hc weights inter colours hu
+      have prev := member_congr _ _ (var 0) (chain_cell_step _ _ _ _ _ (var 0) hu) (.eqRefl _)
+        (Prf.impE ih (le_of_lt hu))
+      exact member_congr _ _ (succ (var 0)) (.eqRefl _)
+        ((congrAdd (.eqRefl _) (top_prefix_row _ _ _ _ _ cw.andE₁ cw.andE₂.andE₁ cw.andE₂.andE₂)).eqTrans
+          (low_degree_succ _ (horizon _) (var 0) _).eqSymm)
+        (bordered_member_of _ _ (var 0) _ _ _ (chain_weights _ _ _ _ _ _ (succ (var 0)) hc weights inter colours hu).andE₁
+          cw.andE₂.andE₁ cw.andE₂.andE₂ prev)
+  exact member_congr S b Q (chain_cell_top S b Q e c) (.eqRefl _) (Prf.impE (all Q) (le_refl Q))
 
 end Induction
 

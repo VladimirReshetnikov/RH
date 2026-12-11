@@ -49,11 +49,9 @@ open SourceCoefficientReductionExpansionRows (expansionRows)
 open SourceCoefficientReductionInvariant (sourceInputsValid)
 open SourceCoefficientReductionInverseCap (markedHorizon markedTable)
 open SourceCoefficientReductionPivotDiagram (valid_fibre_coverage)
-open SourceCoefficientReductionPivotIdentity (pivotColumns)
 open SourceCoefficientReductionSearch (searchResult)
-open SourceCoefficientReductionSemiClass (nonzeroBody nonzero_body_at rowCount supportWithin support_within_at)
+open SourceCoefficientReductionSemiClass (nonzero_body_at rowCount supportWithin support_within_at)
 open SourceCoefficientReductionSemiDiagram (diagram_row_coloured diagram_row_heights increasing_rows_valid)
-open SourceCoefficientReductionSemiPivotNull (pivotNull)
 open SourceCoefficientReductionSemiPivotReduction (sourcePivotUniqueness expansion_rows_of_pivot_uniqueness)
 open SourceCoefficientReductionUniqueClass
 open SourceCoefficientReductionUniqueColumnSums (tableWeight weight_body_at table_height_le)
@@ -162,23 +160,17 @@ ipra_subst tableMonomial [subst_up_shift']
 theorem table_monomial_at (A R H b L q i e : PTm n) (h : Γ ⊢[PRAAx] tableMonomial A R H b L q)
     (hi : Γ ⊢[PRAAx] lt i R) (he : Γ ⊢[PRAAx] lt e (succ H)) (hx : Γ ⊢[PRAAx] neg (recode (cell A i e) ≐ qzero)) :
     Γ ⊢[PRAAx] lowDegree b L q e ≐ e := by
-  have row : Γ ⊢[PRAAx] rowMonomial A H b L q i := by
-    ipra_elim h at i with [hi] using [tableMonomial]
+  ipra_specialize h at i as row with [hi] using [tableMonomial]
   ipra_elim row at e with [he, hx] using [rowMonomial]
-
-private theorem count_term_zero (A R H b L q e i : PTm n) (h : Γ ⊢[PRAAx] tableMonomial A R H b L q)
-    (he : Γ ⊢[PRAAx] lt e (succ H)) (hne : Γ ⊢[PRAAx] neg (lowDegree b L q e ≐ e)) (hi : Γ ⊢[PRAAx] lt i R) :
-    Γ ⊢[PRAAx] inst2 nonzeroBody i (pairT A e) ≐ zero := by
-  have null : Γ ⊢[PRAAx] recode (cell A i e) ≐ qzero :=
-    .orE (eq_or_ne (recode (cell A i e)) qzero) Prf.hyp0
-      (.botE _ (.impE hne.wk (table_monomial_at A R H b L q i e h.wk hi.wk he.wk Prf.hyp0)))
-  exact (nonzero_body_at A e i).eqTrans ((congrMonus (.eqRefl one) (eqb_of_eq null)).eqTrans (monus_self one))
 
 private theorem count_zero (A R H b L q e : PTm n) (h : Γ ⊢[PRAAx] tableMonomial A R H b L q)
     (he : Γ ⊢[PRAAx] lt e (succ H)) (hne : Γ ⊢[PRAAx] neg (lowDegree b L q e ≐ e)) :
     Γ ⊢[PRAAx] rowCount A R e ≐ zero := by
   ipra_sum_zero [hi] with [h, he, hne]
-  exact count_term_zero _ _ _ _ _ _ _ (var 0) h he hne hi
+  have null : _ ⊢[PRAAx] recode (cell _ (var 0) _) ≐ qzero :=
+    .orE (eq_or_ne (recode (cell _ (var 0) _)) qzero) Prf.hyp0
+      (.botE _ (.impE hne.wk (table_monomial_at _ _ _ _ _ _ (var 0) _ h.wk hi.wk he.wk Prf.hyp0)))
+  exact (nonzero_body_at _ _ (var 0)).eqTrans ((congrMonus (.eqRefl one) (eqb_of_eq null)).eqTrans (monus_self one))
 
 private theorem monomial_of_support_at (X H M B R N b L q e : PTm n) (support : Γ ⊢[PRAAx] supportWithin X H M B R N)
     (left : Γ ⊢[PRAAx] tableMonomial M R H b L q) (right : Γ ⊢[PRAAx] tableMonomial B N H b L q)

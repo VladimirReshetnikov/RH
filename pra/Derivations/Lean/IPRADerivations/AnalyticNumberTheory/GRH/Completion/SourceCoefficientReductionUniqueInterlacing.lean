@@ -37,17 +37,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionUni
 open_ipra
 open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qmul canonical qmul_canonical canonical_congr)
-open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qone qmul_congr qmul_zero_left)
-open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (delta)
+open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero canonical qmul_canonical canonical_congr)
+open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left)
 open LeanProofs.IPRA.Analysis.GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
-open LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum (termsEqual)
-open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (zeroTerms sum_zero_of_terms sum_delta_canonical)
+open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (sum_delta_canonical)
 open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution
   (exponentCoefficient exponent_outside)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm)
-open LeanProofs.IPRA.Foundations.BoundedSyntaxInduction (induction_of_formula)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Probability.ProductPower (dg)
 open SourceCoefficientReductionSemiColumn (rowVanishes columnDerived)
@@ -58,7 +54,7 @@ open SourceCoefficientReductionUniqueDigitMoves
 open SourceCoefficientReductionUniqueIterate
 open SourceCoefficientReductionUniqueLoweredWeight (leveled)
 open SourceCoefficientReductionUniqueLowering
-open SourceCoefficientReductionUniqueMoveCells (shiftOf label_ne lowering_term_digit_zero)
+open SourceCoefficientReductionUniqueMoveCells (shiftOf lowering_term_digit_zero)
 open SourceCoefficientReductionUniqueRowCode
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -77,19 +73,13 @@ theorem others_zero_at (f : PTm 2) (q u x i : PTm n) (h : Γ ⊢[PRAAx] othersZe
     (hne : Γ ⊢[PRAAx] neg (i ≐ u)) : Γ ⊢[PRAAx] inst2 f i x ≐ qzero := by
   ipra_elim h at i with [hi, hne] using [othersZero]
 
-private theorem one_left (V : PTm n) (hV : Γ ⊢[PRAAx] canonical V) : Γ ⊢[PRAAx] qmul qone V ≐ V :=
-  (GaussianRationalFiniteProduct.raw_one_left V).eqTrans (GaussianTranslatedNonconstant.recode_eq V hV)
-
-private theorem inst_congr (f : PTm 2) (x : PTm n) {i j : PTm n} (h : Γ ⊢[PRAAx] i ≐ j) :
-    Γ ⊢[PRAAx] inst2 f i x ≐ inst2 f j x := congrInst2 f h (.eqRefl x)
-
 private theorem single_term (f : PTm 2) (q u x i : PTm n) (h : Γ ⊢[PRAAx] othersZero f q u x)
     (hi : Γ ⊢[PRAAx] lt i q) (canon : Γ ⊢[PRAAx] canonical (inst2 f u x)) :
-    Γ ⊢[PRAAx] inst2 f i x ≐ inst2 (deltaBody f) i (pairT u x) := by
-  refine Prf.eqTrans ?_ (GaussianRationalMatrixFiniteSums.delta_body_at f u i x).eqSymm
+    Γ ⊢[PRAAx] inst2 f i x ≐ GaussianRationalHorner.qmul (GaussianRationalFiberVandermonde.delta u i) (inst2 f i x) := by
   ipra_cases eq_or_ne i u as [same, other] with [h, hi, canon]
   · exact ((qmul_congr (delta_equal u i same.eqSymm) (.eqRefl _)).eqTrans
-      (one_left _ (canonical_congr (inst_congr f x same) canon))).eqSymm
+      ((GaussianRationalFiniteProduct.raw_one_left _).eqTrans
+        (GaussianTranslatedNonconstant.recode_eq _ (canonical_congr (congrInst2 f same (.eqRefl x)) canon)))).eqSymm
   · exact (others_zero_at f q u x i h hi other).eqTrans
       ((qmul_congr (delta_unequal u i (Order.ne_symm other)) (.eqRefl _)).eqTrans (qmul_zero_left _)).eqSymm
 
@@ -97,11 +87,11 @@ private theorem single_term (f : PTm 2) (q u x i : PTm n) (h : Γ ⊢[PRAAx] oth
 theorem sum_single (f : PTm 2) (q u x : PTm n) (hu : Γ ⊢[PRAAx] lt u q) (h : Γ ⊢[PRAAx] othersZero f q u x)
     (canon : Γ ⊢[PRAAx] canonical (inst2 f u x)) :
     Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum f q x ≐ inst2 f u x := by
-  have terms : Γ ⊢[PRAAx] termsEqual f (deltaBody f) q x (pairT u x) := by
-    unfold termsEqual
-    ipra_enter [hi] with [h, canon]
+  have terms : Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum f q x ≐
+      GaussianRationalFiniteSum.sum (deltaBody f) q (pairT u x) := by
+    ipra_qsum_congr [hi] with [h, canon]
     exact single_term f _ _ _ (var 0) h hi canon
-  exact (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ terms).eqTrans (sum_delta_canonical f q u x hu canon)
+  exact terms.eqTrans (sum_delta_canonical f q u x hu canon)
 
 /-! ## Nonzero terms of the lowering sum -/
 
@@ -189,10 +179,6 @@ def iterateBounded (m : PTm n) : Fm PTm n :=
 
 ipra_subst iterateBounded
 
-private def boundedSyntax (Y N b' L' u' p r : PTm n) : BFm n :=
-  .all (succ N) (.imp (.not (.eq (exponentCoefficient (Syn.shift Y) (Syn.shift N) (var 0)) qzero))
-    (.le (rowCode (Syn.shift b') (Syn.shift L') (Syn.shift u') (var 0) + Syn.shift p) (Syn.shift r)))
-
 private theorem bounded_term (m d a : PTm n) (hb : Γ ⊢[PRAAx] le two b) (hk : Γ ⊢[PRAAx] lt (succ k) L)
     (ih : Γ ⊢[PRAAx] iterateBounded X H s b Rc τ k q L u R m)
     (above : Γ ⊢[PRAAx] lt (R + succ m * pw b (succ k)) (rowCode b L u d + succ m * pw b k)) :
@@ -228,49 +214,28 @@ private theorem bounded_step_at (m d : PTm n) (hb : Γ ⊢[PRAAx] le two b) (shi
     Γ ⊢[PRAAx] le (rowCode b L u d + succ m * pw b k) (R + succ m * pw b (succ k)) := by
   ipra_cases lt_or_le (R + succ m * pw b (succ k)) (rowCode b L u d + succ m * pw b k)
       as [above, hle] with [hb, shifts, hk, ih, hx]
-  · refine .botE _ (.impE hx ((iterate_coefficient_succ X H s b Rc τ k q m d shifts).eqTrans
-      (sum_zero_of_terms loweringBody q _ ?_)))
-    unfold zeroTerms
-    ipra_enter [ha] with [hb, hk, ih, above]
+  · refine .botE _ (.impE hx ((iterate_coefficient_succ X H s b Rc τ k q m d shifts).eqTrans ?_))
+    ipra_qsum_zero [ha] with [hb, hk, ih, above] using [loweringSum]
     exact (lowering_body_at _ _ _ _ _ _ _ (var 0)).eqTrans
       (bounded_term _ _ _ _ _ _ _ _ _ _ _ _ _ (var 0) hb hk ih above)
   · exact hle
-
-private theorem bounded_step (m : PTm n) (hb : Γ ⊢[PRAAx] le two b) (shifts : Γ ⊢[PRAAx] shiftsBounded s b k q)
-    (hk : Γ ⊢[PRAAx] lt (succ k) L) (ih : Γ ⊢[PRAAx] iterateBounded X H s b Rc τ k q L u R m) :
-    Γ ⊢[PRAAx] iterateBounded X H s b Rc τ k q L u R (succ m) := by
-  unfold iterateBounded rowBounded
-  ipra_enter [hd, hx] with [hb, shifts, hk, ih]
-  exact bounded_step_at _ _ _ _ _ _ _ _ _ _ _ _ (var 0) hb shifts hk ih hx
-
-private theorem bounded_zero (top : Γ ⊢[PRAAx] rowBounded X H b L u zero R) :
-    Γ ⊢[PRAAx] iterateBounded X H s b Rc τ k q L u R zero := by
-  have hN : Γ ⊢[PRAAx] H ≐ iterateHorizon H s zero := by unfold iterateHorizon; ipra_ring
-  unfold iterateBounded
-  ipra_eqSubsts (rowBounded (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) : Fm PTm 7)
-    with [(iterate_zero X H s b Rc τ k q).eqSymm, hN, .eqRefl b, .eqRefl L, .eqRefl u,
-      (zero_mul (pw b k)).eqSymm,
-      ((congrAdd (.eqRefl R) (zero_mul (pw b (succ k)))).eqTrans (add_zero R)).eqSymm]
-    from top
 
 /-- If the codes of the row `u` at the degrees with a nonzero coefficient of `X` are at most `R`, those of
 the iterate `m` satisfy `rowCode u d + m · b ^ k ≤ R + m · b ^ (k + 1)`. -/
 theorem iterate_row_bounded (m : PTm n) (hb : Γ ⊢[PRAAx] le two b) (shifts : Γ ⊢[PRAAx] shiftsBounded s b k q)
     (hk : Γ ⊢[PRAAx] lt (succ k) L) (top : Γ ⊢[PRAAx] rowBounded X H b L u zero R) :
     Γ ⊢[PRAAx] iterateBounded X H s b Rc τ k q L u R m := by
-  let P : Fm PTm (n + 1) := iterateBounded (Syn.shift X) (Syn.shift H) (Syn.shift s) (Syn.shift b) (Syn.shift Rc)
-    (Syn.shift τ) (Syn.shift k) (Syn.shift q) (Syn.shift L) (Syn.shift u) (Syn.shift R) (var 0)
-  have h0 : Γ ⊢[PRAAx] P.subst (Syn.inst zero) := by
-    simpa [P, Syn.inst_zero, Syn.subst_inst_shift] using bounded_zero X H s b Rc τ k q L u R top
-  have step : Γ ⊢[PRAAx] .all (P ⟶ P.subst (repl (succ (var 0)))) := by
-    simp [P, Syn.repl_zero, subst_repl_shift]
-    ipra_enter [ih] with [hb, shifts, hk]
-    exact bounded_step _ _ _ _ _ _ _ _ _ _ _ (var 0) hb shifts hk ih
-  have hf : Foundations.BoundedSyntax.formula (boundedSyntax (iterate (Syn.shift X) (Syn.shift H) (Syn.shift s)
-      (Syn.shift b) (Syn.shift Rc) (Syn.shift τ) (Syn.shift k) (Syn.shift q) (var 0))
-      (iterateHorizon (Syn.shift H) (Syn.shift s) (var 0)) (Syn.shift b) (Syn.shift L) (Syn.shift u)
-      (var 0 * pw (Syn.shift b) (Syn.shift k)) (Syn.shift R + var 0 * pw (Syn.shift b) (succ (Syn.shift k)))) = P := rfl
-  simpa [hf, P, Syn.inst_zero, Syn.subst_inst_shift] using (induction_of_formula _ hf h0 (step1_of_all step)).allE m
+  ipra_binduct m
+  · have hN : Γ ⊢[PRAAx] H ≐ iterateHorizon H s zero := by unfold iterateHorizon; ipra_ring
+    unfold iterateBounded
+    ipra_eqSubsts (rowBounded (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) : Fm PTm 7)
+      with [(iterate_zero X H s b Rc τ k q).eqSymm, hN, .eqRefl b, .eqRefl L, .eqRefl u,
+        (zero_mul (pw b k)).eqSymm,
+        ((congrAdd (.eqRefl R) (zero_mul (pw b (succ k)))).eqTrans (add_zero R)).eqSymm]
+      from top
+  · ipra_step [ih] with [hb, shifts, hk]
+    ipra_enter [hd, hx] with [hb, shifts, hk, ih]
+    exact bounded_step_at _ _ _ _ _ _ _ _ _ _ _ _ (var 0) hb shifts hk ih hx
 
 end Bound
 
@@ -295,12 +260,6 @@ def topLaw (m : PTm n) : Fm PTm n :=
         (rowCode b L u (topDegree b k u e m) + m * pw b k ≐ rowCode b L u e + m * pw b (succ k))))
 
 ipra_subst topLaw
-
-private def topSyntax (m : PTm n) : BFm n :=
-  .imp (.le m (dg b (pairT u k) e))
-    (.and (.not (.eq (iterateCoefficient X H s b Rc τ k q m (topDegree b k u e m)) qzero))
-      (.and (.eq (dg b (pairT u k) (topDegree b k u e m) + m) (dg b (pairT u k) e))
-        (.eq (rowCode b L u (topDegree b k u e m) + m * pw b k) (rowCode b L u e + m * pw b (succ k)))))
 
 private theorem top_zero (live : Γ ⊢[PRAAx] neg (exponentCoefficient X H e ≐ qzero)) :
     Γ ⊢[PRAAx] topLaw X H s b Rc τ k q L u e zero := by
@@ -388,17 +347,6 @@ private theorem top_succ (m : PTm n) (hb : Γ ⊢[PRAAx] le two b) (shifts : Γ 
     ipra_lc natEq moved + natEq digit' + natEq digit₀
   · exact (congrAdd (row_code_congr b L u next) (.eqRefl _)).eqTrans codeNext
 
-private theorem top_step (m : PTm n) (hb : Γ ⊢[PRAAx] le two b) (shifts : Γ ⊢[PRAAx] shiftsBounded s b k q)
-    (room : Γ ⊢[PRAAx] lt (succ (lam + mu)) b) (canon : Γ ⊢[PRAAx] canonicalRow X H)
-    (level : Γ ⊢[PRAAx] leveled X H b Rc τ k q zero lam mu) (hk : Γ ⊢[PRAAx] lt (succ k) L)
-    (hu : Γ ⊢[PRAAx] lt u q) (hc : Γ ⊢[PRAAx] entry Rc u ≐ τ)
-    (top : Γ ⊢[PRAAx] rowBounded X H b L u zero (rowCode b L u e))
-    (ih : Γ ⊢[PRAAx] topLaw X H s b Rc τ k q L u e m) : Γ ⊢[PRAAx] topLaw X H s b Rc τ k q L u e (succ m) := by
-  ipra_enter [hm] with [hb, shifts, room, canon, level, hk, hu, hc, top, ih]
-  have prev := Prf.impE ih (le_of_lt hm)
-  exact top_succ X H s b Rc τ k q L u e lam mu m hb shifts room canon level hk hu hc top
-    hm prev.andE₁ prev.andE₂.andE₁ prev.andE₂.andE₂
-
 /-- The law `topLaw` for every `m`. -/
 theorem top_coefficient (m : PTm n) (hb : Γ ⊢[PRAAx] le two b) (shifts : Γ ⊢[PRAAx] shiftsBounded s b k q)
     (room : Γ ⊢[PRAAx] lt (succ (lam + mu)) b) (canon : Γ ⊢[PRAAx] canonicalRow X H)
@@ -407,19 +355,13 @@ theorem top_coefficient (m : PTm n) (hb : Γ ⊢[PRAAx] le two b) (shifts : Γ �
     (top : Γ ⊢[PRAAx] rowBounded X H b L u zero (rowCode b L u e))
     (live : Γ ⊢[PRAAx] neg (exponentCoefficient X H e ≐ qzero)) :
     Γ ⊢[PRAAx] topLaw X H s b Rc τ k q L u e m := by
-  let P : Fm PTm (n + 1) := topLaw (Syn.shift X) (Syn.shift H) (Syn.shift s) (Syn.shift b) (Syn.shift Rc)
-    (Syn.shift τ) (Syn.shift k) (Syn.shift q) (Syn.shift L) (Syn.shift u) (Syn.shift e) (var 0)
-  have h0 : Γ ⊢[PRAAx] P.subst (Syn.inst zero) := by
-    simpa [P, Syn.inst_zero, Syn.subst_inst_shift] using top_zero X H s b Rc τ k q L u e live
-  have step : Γ ⊢[PRAAx] .all (P ⟶ P.subst (repl (succ (var 0)))) := by
-    simp [P, Syn.repl_zero, subst_repl_shift]
-    ipra_enter [ih] with [hb, shifts, room, canon, level, hk, hu, hc, top]
-    exact top_step _ _ _ _ _ _ _ _ _ _ _ _ _ (var 0) hb shifts room canon level hk hu hc top ih
-  have all : Γ ⊢[PRAAx] .all P :=
-    induction_of_formula (topSyntax (Syn.shift X) (Syn.shift H) (Syn.shift s) (Syn.shift b) (Syn.shift Rc)
-      (Syn.shift τ) (Syn.shift k) (Syn.shift q) (Syn.shift L) (Syn.shift u) (Syn.shift e) (var 0)) (P := P) rfl h0
-      (step1_of_all step)
-  simpa [P, Syn.inst_zero, Syn.subst_inst_shift] using all.allE m
+  ipra_binduct m
+  · exact top_zero X H s b Rc τ k q L u e live
+  · ipra_step [ih] with [hb, shifts, room, canon, level, hk, hu, hc, top]
+    ipra_enter [hm] with [hb, shifts, room, canon, level, hk, hu, hc, top, ih]
+    have prev := Prf.impE ih (le_of_lt hm)
+    exact top_succ _ _ _ _ _ _ _ _ _ _ _ _ _ (var 0) hb shifts room canon level hk hu hc top
+      hm prev.andE₁ prev.andE₂.andE₁ prev.andE₂.andE₂
 
 end Top
 

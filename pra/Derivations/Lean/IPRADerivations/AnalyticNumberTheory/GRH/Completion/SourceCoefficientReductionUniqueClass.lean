@@ -40,11 +40,8 @@ open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qzero_canonical
 open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution (exponentCoefficient exponent_outside)
 open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode recode_congr recode_eq)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm)
-open LeanProofs.IPRA.Foundations.BoundedSyntaxInduction (induction_of_formula)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open LeanProofs.IPRA.Probability.ProductPower (dg)
 open SourceCoefficientReductionPivotIdentity (pivotColumns pivot_columns_at)
 open SourceCoefficientReductionSemiClass (raisedClass rowNull)
 open SourceCoefficientReductionSemiPivotNull (pivotNull)
@@ -208,11 +205,6 @@ theorem keys_null_at (X H b L q B j e : PTm n) (h : Γ ⊢[PRAAx] keysNull X H b
     (hk : Γ ⊢[PRAAx] le B (orderKey b L q e + j)) : Γ ⊢[PRAAx] recode (exponentCoefficient X H e) ≐ qzero := by
   ipra_elim h at e with [he, hk] using [keysNull]
 
-private def keysSyntax (X H b L q B j : PTm n) : BFm n :=
-  .all (succ H) (.imp
-    (.le (Syn.shift B) (orderKey (Syn.shift b) (Syn.shift L) (Syn.shift q) (var 0) + Syn.shift j))
-    (.eq (recode (exponentCoefficient (Syn.shift X) (Syn.shift H) (var 0))) qzero))
-
 private theorem later_key (X H b L q B j e d : PTm n) (ih : Γ ⊢[PRAAx] keysNull X H b L q B j)
     (hk : Γ ⊢[PRAAx] le B (orderKey b L q e + succ j))
     (hd : Γ ⊢[PRAAx] neg (recode (exponentCoefficient X H d) ≐ qzero)) :
@@ -244,37 +236,18 @@ private theorem keys_step_at (B j e : PTm n) (hb : Γ ⊢[PRAAx] le two b) (hc :
   · exact null_at_member X H b S c q e null
       (leading_pivot X H b S c q e hb hc cells room raised mono (top_of_keys X H b (horizon S) q B j e ih hk) live)
 
-private theorem keys_step (B j : PTm n) (hb : Γ ⊢[PRAAx] le two b) (hc : Γ ⊢[PRAAx] lt c (tableSize S))
-    (cells : Γ ⊢[PRAAx] cellLaw X H b S c q) (room : Γ ⊢[PRAAx] roomLaw b S c)
-    (raised : Γ ⊢[PRAAx] raisedClass X H b (rowColours S) q) (mono : Γ ⊢[PRAAx] monomialLaw X H b (horizon S) q)
-    (null : Γ ⊢[PRAAx] pivotNull X H (pivotColumns S b q c) (length (familyAt S q c)))
-    (ih : Γ ⊢[PRAAx] keysNull X H b (horizon S) q B j) : Γ ⊢[PRAAx] keysNull X H b (horizon S) q B (succ j) := by
-  unfold keysNull
-  ipra_enter [he, hk] with [hb, hc, cells, room, raised, mono, null, ih] using [subst_familyAt]
-  exact keys_step_at _ _ _ _ _ _ _ _ (var 0) hb hc cells room raised mono null ih hk
-
 private theorem keys_all (j : PTm n) (hb : Γ ⊢[PRAAx] le two b) (hc : Γ ⊢[PRAAx] lt c (tableSize S))
     (cells : Γ ⊢[PRAAx] cellLaw X H b S c q) (room : Γ ⊢[PRAAx] roomLaw b S c)
     (raised : Γ ⊢[PRAAx] raisedClass X H b (rowColours S) q) (mono : Γ ⊢[PRAAx] monomialLaw X H b (horizon S) q)
     (null : Γ ⊢[PRAAx] pivotNull X H (pivotColumns S b q c) (length (familyAt S q c))) :
     Γ ⊢[PRAAx] keysNull X H b (horizon S) q (pw (pw b (horizon S)) q) j := by
-  let P : Fm PTm (n + 1) := keysNull (Syn.shift X) (Syn.shift H) (Syn.shift b) (horizon (Syn.shift S)) (Syn.shift q)
-    (pw (pw (Syn.shift b) (horizon (Syn.shift S))) (Syn.shift q)) (var 0)
-  have h0 : Γ ⊢[PRAAx] P.subst (Syn.inst zero) := by
-    have hbPos := Common.pos_of_two_le hb
-    have z0 : Γ ⊢[PRAAx] keysNull X H b (horizon S) q (pw (pw b (horizon S)) q) zero := by
-      unfold keysNull
-      ipra_enter [he, hk] with [hbPos]
-      exact le_lt_absurd _ (le_congr (.eqRefl _) (add_zero _) hk) (order_key_lt _ _ _ (var 0) hbPos)
-    simpa [P, Syn.inst_zero, Syn.subst_inst_shift] using z0
-  have step : Γ ⊢[PRAAx] .all (P ⟶ P.subst (repl (succ (var 0)))) := by
-    simp [P, Syn.repl_zero, subst_repl_shift]
-    ipra_enter [ih] with [hb, hc, cells, room, raised, mono, null] using [subst_familyAt]
-    exact keys_step _ _ _ _ _ _ _ (var 0) hb hc cells room raised mono null ih
-  have all : Γ ⊢[PRAAx] .all P :=
-    induction_of_formula (keysSyntax (Syn.shift X) (Syn.shift H) (Syn.shift b) (horizon (Syn.shift S)) (Syn.shift q)
-      (pw (pw (Syn.shift b) (horizon (Syn.shift S))) (Syn.shift q)) (var 0)) (P := P) rfl h0 (step1_of_all step)
-  simpa [P, Syn.inst_zero, Syn.subst_inst_shift] using all.allE j
+  ipra_binduct j
+  · have hbPos := Common.pos_of_two_le hb
+    ipra_enter [he, hk] with [hbPos]
+    exact le_lt_absurd _ (le_congr (.eqRefl _) (add_zero _) hk) (order_key_lt _ _ _ (var 0) hbPos)
+  · ipra_step [ih] with [hb, hc, cells, room, raised, mono, null] using [subst_familyAt]
+    ipra_enter [he, hk] with [hb, hc, cells, room, raised, mono, null, ih] using [subst_familyAt]
+    exact keys_step_at _ _ _ _ _ _ _ _ (var 0) hb hc cells room raised mono null ih hk
 
 /-- A row of the intrinsic class of the cell `(q, c)` whose coefficients at the pivot degrees of the family are zero has
 only zero coefficients. -/
