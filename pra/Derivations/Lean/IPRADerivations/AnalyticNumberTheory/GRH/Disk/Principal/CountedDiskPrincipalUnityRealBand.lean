@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalRealCoordinates
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Samples.PrincipalRealLeftMargin
+import IPRADerivations.Core.OrderTactics
 
 /-! A positive-width neighborhood of the real interval from one half to
 one, at the original principal comparator for the trivial modulus. -/
@@ -24,7 +25,7 @@ open CountedDiskRetainedTaylorChart (chartPoint)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianExponentialReference (unit_monotone)
 open GaussianRationalDistanceOrder (distance_radius_mono distance_radius_mono_den norm_from_distance_same distance_symmetric)
-open GaussianRationalHorner (canonical canonical_pair evaluate positive_product qadd_canonical)
+open GaussianRationalHorner (canonical canonical_pair evaluate qadd_canonical)
 open GaussianRationalL1 (rawDen raw_den_positive)
 open GaussianRationalLowerBounds (lower lower_congr)
 open GaussianRationalLowerWithError (lower_after_error)
@@ -52,13 +53,10 @@ def widthAt (q J : PTm n) := num 128*succ (valueCap q J)
 def widthDenominator (J : PTm n) := widthAt one J
 
 private theorem reserve (q J L : PTm n) (hq : Γ ⊢[PRAAx] le one q) : Γ ⊢[PRAAx] le (num 256) (unit (meshExponent q J L+two)) := by
-  let v := num 13+num 11*(GaussianRootSchedule.binaryLength (num 128*L)+num 5)
-  have hv : Γ ⊢[PRAAx] le one v := le_trans (Common.one_le_succ (num 12)) (le_add_right _ _)
-  have h := (majorant_caps (Γ := Γ) q J hq).andE₁
-  have hm : Γ ⊢[PRAAx] le (num 8) (meshExponent q J L) := le_trans
-    (le_trans (le_of_eq_add (d := num 10) (by ipra_ring)) h)
-    (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left (majorantBits q J) hv))
-  exact le_congr (pw_numeral 2 8) (.eqRefl _) (unit_monotone (le_trans hm (le_add_right _ _)))
+  have hv : Γ ⊢[PRAAx] le one (num 13+num 11*(GaussianRootSchedule.binaryLength (num 128*L)+num 5)) := by ipra_le!
+  have hm : Γ ⊢[PRAAx] le (num 8) (meshExponent q J L+two) := by
+    ipra_le! with [(majorant_caps (Γ := Γ) q J hq).andE₁, mul_le_mul_left (majorantBits q J) hv] using [meshExponent]
+  exact le_congr (pw_numeral 2 8) (.eqRefl _) (unit_monotone hm)
 
 /-- Transfer a raw 1/R floor to three units on the denominator C when
 the original report pays its center approximation at that denominator. -/
@@ -71,19 +69,18 @@ theorem center_with_budget (q J L a b R C : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     Γ ⊢[PRAAx] lower (evaluate (source q J (succ (reportSplitStage q J L))) (centeredVertex J b zero a zero))
       (num 3) C := by
   let P := source q J (succ (reportSplitStage q J L))
-  let r := rawSample q J L a b zero (b*zero) b
   let U := unit (precision q J L)
-  have h4 : Γ ⊢[PRAAx] le a (num 4*b) := le_trans (le_of_lt right) (le_of_eq_add (d := num 3*b) (by ipra_ring))
+  have h4 : Γ ⊢[PRAAx] le a (num 4*b) := by ipra_le! with [right]
   have qv := query_eq_vertex J b zero a zero hb
   have quarter := bound_congr qv.eqSymm (quarter_numerator J) (.eqRefl _)
     (centered_vertex_quarter_gap J b zero a zero hb left h4 (zero_le _) (zero_le _))
-  have dist := against_source q J L a b zero (b*zero) b hq hL hb hb quarter
   have hU : Γ ⊢[PRAAx] le (two*C) (one*U) := le_congr (.eqRefl _) (one_mul U).eqSymm
-    (le_trans paid (unit_monotone (add_le_add_right two (le_succ_self (meshExponent q J L)))))
-  have floor := lower_weaken r (num 3+one) C one R hC hR ratio start
+    (le_trans paid (unit_monotone (by ipra_le! using [precision])))
   exact lower_congr (evaluate_congr (.eqRefl P) qv) (.eqRefl _) (.eqRefl _)
-    (lower_after_error _ _ (num 3) one C (le_refl one) hC floor
-      (distance_radius_mono _ _ two U one C (unit_positive _) hC hU dist))
+    (lower_after_error _ _ (num 3) one C (le_refl one) hC
+      (lower_weaken (rawSample q J L a b zero (b*zero) b) (num 3+one) C one R hC hR ratio start)
+      (distance_radius_mono _ _ two U one C (unit_positive _) hC hU
+        (against_source q J L a b zero (b*zero) b hq hL hb hb quarter)))
 
 /-- Transport a three-unit real center margin to two units at every
 sample within the explicit inverse derivative width. -/
@@ -97,15 +94,11 @@ theorem stored_with_budget (q J L a b z C : PTm n) (hq : Γ ⊢[PRAAx] le one q)
   let V := valueCap q J
   let D := C*succ (valueCap q J)
   let w := centeredVertex J b zero a zero
-  let k := succ (reportSplitStage q J L)
-  have h8 : Γ ⊢[PRAAx] le one (num 8 : PTm n) := Common.one_le_succ _
-  have positive := le_trans h8 hC
-  have hd : Γ ⊢[PRAAx] le (num 8) D := le_trans hC (le_congr (Common.mul_one_right _) (.eqRefl _)
-    (mul_le_mul_left C (Common.one_le_succ V)))
-  have hD := le_trans h8 hd
-  have wr := CountedDiskPrincipalRealCoordinates.half_gap J a b hb left (le_of_lt right)
-  have h4 : Γ ⊢[PRAAx] le (num 4) (num 8*A) := le_trans (le_of_eq_add (d := num 4) (by ipra_ring))
-    (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left (num 8) (anchor_positive J)))
+  have h8 : Γ ⊢[PRAAx] le one (num 8 : PTm n) := by ipra_pos
+  have positive : Γ ⊢[PRAAx] le one C := by ipra_le! with [hC]
+  have hd : Γ ⊢[PRAAx] le (num 8) D := by ipra_le! with [hC] using [D]
+  have hD : Γ ⊢[PRAAx] le one D := by ipra_le! with [hd]
+  have h4 : Γ ⊢[PRAAx] le (num 4) (num 8*A) := by ipra_le! with [anchor_positive J]
   have room : Γ ⊢[PRAAx] one+monus (num 8*A) (num 4) ≐ innerNumerator J := by
     have e4 := natEq (eq_add_of_le h4)
     have e3 := natEq (eq_add_of_le (PrincipalTaylorActiveRadius.three_le_eight_anchor (Γ := Γ) J))
@@ -113,15 +106,18 @@ theorem stored_with_budget (q J L a b z C : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     dsimp only [A,innerNumerator] at e4 ⊢
     ipra_simps
     linear_combination e3-e4
-  have inside := bound_congr (.eqRefl z) room (.eqRefl _) (norm_from_distance_same h8 (distance_radius_mono_den h8 hd near) wr)
-  have hR : Γ ⊢[PRAAx] le a (num 4*b) := le_trans (le_of_lt right) (le_of_eq_add (d := num 3*b) (by ipra_ring))
-  have inW := centered_vertex_three_eighths_gap J b zero a zero hb left hR (zero_le _) (zero_le _)
-  have cw : Γ ⊢[PRAAx] canonical w := canonical_pair _ _ (normalize_well_formed _ _ hb) (normalize_well_formed _ _ hb)
-  have dist := scheduled_distance q J k z w D hq inside inW cz cw hD (distance_symmetric _ _ _ _ hD near)
-  have pay : Γ ⊢[PRAAx] le (V*C) (one*D) := by dsimp only [D,V]; ipra_le sl (zero_le C)
+  have inside := bound_congr (.eqRefl z) room (.eqRefl _)
+    (norm_from_distance_same h8 (distance_radius_mono_den h8 hd near)
+      (CountedDiskPrincipalRealCoordinates.half_gap J a b hb left (le_of_lt right)))
+  have hR : Γ ⊢[PRAAx] le a (num 4*b) := by ipra_le! with [right]
+  have pay : Γ ⊢[PRAAx] le (V*C) (one*D) := by ipra_le! using [D, V]
   exact lower_after_error _ _ two one C (le_refl one) positive
     (lower_congr (.eqRefl _) (by ipra_ring) (.eqRefl _) ref)
-    (distance_radius_mono _ _ V D one C hD positive pay dist)
+    (distance_radius_mono _ _ V D one C hD positive pay
+      (scheduled_distance q J (succ (reportSplitStage q J L)) z w D hq inside
+        (centered_vertex_three_eighths_gap J b zero a zero hb left hR (zero_le _) (zero_le _)) cz
+        (canonical_pair _ _ (normalize_well_formed _ _ hb) (normalize_well_formed _ _ hb))
+        hD (distance_symmetric _ _ _ _ hD near)))
 
 /-- The signed raw node comparison holds wherever its real projected
 floor, derivative width and report denominator meet the stated bounds. -/
@@ -147,16 +143,15 @@ theorem node_with_budget (q J L S H i j u R C : PTm n) (hq : Γ ⊢[PRAAx] le on
   let D := C*succ (valueCap q J)
   let W := unit (meshExponent q J L+two)
   have hb := raw_den_positive (Γ := Γ) z
-  have hC1 := le_trans (Common.one_le_succ (num 7)) hC
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ hC1 (Common.one_le_succ _)
+  have hC1 : Γ ⊢[PRAAx] le one C := by ipra_le! with [hC]
+  have hD : Γ ⊢[PRAAx] le one D := by ipra_le! with [hC] using [D]
   have near := distance_radius_mono z (centeredVertex J b zero a zero) Y b one D hb hD
     (le_congr (mul_comm _ _) (one_mul b).eqSymm band)
     (CountedDiskPrincipalRealCoordinates.vertical_distance J z (chart_query_radius J S H j u hS hH hj hu))
   have floor := stored_with_budget q J L a b z C hq hb left right (qadd_canonical _ _) hC near
     (center_with_budget q J L a b R C hq hL hb left right hR hC1 ratio paid start)
-  have fit : Γ ⊢[PRAAx] le (num 3*C) (two*W) := by ipra_le 2*sl paid+sl (zero_le C)
   exact raw_floor_from_source q J L _ _ (lower_weaken _ (num 3) W two C (unit_positive _)
-    hC1 fit floor) (eligible_node_comparison q J L S H i j u hq hL hS hH hl hr hj hu meshNear)
+    hC1 (by ipra_le! with [paid]) floor) (eligible_node_comparison q J L S H i j u hq hL hS hH hl hr hj hu meshNear)
 
 /-- A 1/32 raw floor at a real vertex transfers to a 3/128 floor for the
 scheduled polynomial at the same vertex and any positive modulus. -/
@@ -166,7 +161,7 @@ theorem center_lower_of_raw (q J L a b : PTm n) (hq : Γ ⊢[PRAAx] le one q) (h
     Γ ⊢[PRAAx] lower (evaluate (source q J (succ (reportSplitStage q J L))) (centeredVertex J b zero a zero))
       (num 3) (num 128) := by
   exact center_with_budget q J L a b (num 32) (num 128) hq hL hb left right
-    (Common.one_le_succ _) (Common.one_le_succ _) (le_of_eq_add (d := zero) (by ipra_ring))
+    (by ipra_pos) (by ipra_pos) (by ipra_le!)
     (le_congr (by ipra_ring) (.eqRefl _) (reserve q J L hq)) start
 
 /-- The same prescribed polynomial has margin 2/128 in the full band,
@@ -176,8 +171,7 @@ theorem stored_lower_of_center (q J L a b z : PTm n) (hq : Γ ⊢[PRAAx] le one 
     (near : Γ ⊢[PRAAx] distanceBounded z (centeredVertex J b zero a zero) one (widthAt q J))
     (ref : Γ ⊢[PRAAx] lower (evaluate (source q J (succ (reportSplitStage q J L))) (centeredVertex J b zero a zero)) (num 3) (num 128)) :
     Γ ⊢[PRAAx] lower (evaluate (source q J (succ (reportSplitStage q J L))) z) two (num 128) := by
-  exact stored_with_budget q J L a b z (num 128) hq hb left right cz
-    (le_of_eq_add (d := num 120) (by ipra_ring)) near ref
+  exact stored_with_budget q J L a b z (num 128) hq hb left right cz (by ipra_le!) near ref
 
 /-- The signed raw node test holds throughout the near-real band in the
 critical strip. All evaluation and comparison stages are the original ones. -/
@@ -196,8 +190,7 @@ theorem node_floor_of_raw (q J L S H i j u : PTm n) (hq : Γ ⊢[PRAAx] le one q
     (Γ ⊢[PRAAx] lower (rawSample q J L a b zero (b*zero) b) one (num 32)) →
     (Γ ⊢[PRAAx] nodeFloor q J L S H j u) := by
   exact node_with_budget q J L S H i j u (num 32) (num 128) hq hL hS hH hl hr hj hu
-    (Common.one_le_succ _) (le_of_eq_add (d := num 120) (by ipra_ring))
-    (le_of_eq_add (d := zero) (by ipra_ring)) (le_congr (by ipra_ring) (.eqRefl _) (reserve q J L hq))
+    (by ipra_pos) (by ipra_le!) (by ipra_le!) (le_congr (by ipra_ring) (.eqRefl _) (reserve q J L hq))
 
 /-- The real center floor for the trivial modulus. -/
 theorem center_lower (J L a b : PTm n) (hL : Γ ⊢[PRAAx] le (num 8) L) (hb : Γ ⊢[PRAAx] le one b)
@@ -207,8 +200,7 @@ theorem center_lower (J L a b : PTm n) (hL : Γ ⊢[PRAAx] le (num 8) L) (hb : �
   have ha := Common.one_le_of_pos (LeanProofs.IPRA.DiophantineNumberTheory.Coprime.pos_of_eq_mul
     (Common.pos_of_one_le (le_trans hb left)) (.eqRefl (two*a)))
   exact center_lower_of_raw one J L a b (le_refl one) hL hb left right
-    (PrincipalRealLeftMargin.scheduled_lower J L a b zero (b*zero) ha right
-      (le_trans left (le_of_eq_add (d := num 14*a) (by ipra_ring))) (mul_zero b).eqSymm)
+    (PrincipalRealLeftMargin.scheduled_lower J L a b zero (b*zero) ha right (by ipra_le! with [left]) (mul_zero b).eqSymm)
 
 /-- The stored neighborhood floor for the trivial modulus. -/
 theorem stored_lower (J L a b z : PTm n) (hL : Γ ⊢[PRAAx] le (num 8) L) (hb : Γ ⊢[PRAAx] le one b)
@@ -235,7 +227,6 @@ theorem node_floor (J L S H i j u : PTm n) (hL : Γ ⊢[PRAAx] le (num 8) L)
   have ha := Common.one_le_of_pos (LeanProofs.IPRA.DiophantineNumberTheory.Coprime.pos_of_eq_mul
     (Common.pos_of_one_le (le_trans (raw_den_positive z) left)) (.eqRefl (two*a)))
   exact node_floor_of_raw one J L S H i j u (le_refl one) hL hS hH hl hr hj hu meshNear left right band
-    (PrincipalRealLeftMargin.scheduled_lower J L a b zero (b*zero) ha right
-      (le_trans left (le_of_eq_add (d := num 14*a) (by ipra_ring))) (mul_zero b).eqSymm)
+    (PrincipalRealLeftMargin.scheduled_lower J L a b zero (b*zero) ha right (by ipra_le! with [left]) (mul_zero b).eqSymm)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskPrincipalUnityRealBand

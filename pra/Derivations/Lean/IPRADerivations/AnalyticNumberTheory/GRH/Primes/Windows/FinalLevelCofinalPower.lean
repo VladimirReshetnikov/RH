@@ -3,6 +3,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.FinalLevelCofinal
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.FinalLevelPiBracket
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.FinalLevelPowerWindow
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.FinalLevelScaledArgument
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.OrderTactics
 
 /-! Use the same computed cofinal data to form the powered target,
 round its integer window, and select the final prime. -/
@@ -23,10 +25,9 @@ open FinalLevelScaledArgument (cofinal_argument_bounds)
 open FinalLevelTargetPower (levelPower scaledExponent targetPowerNumerator targetPowerDenominator
   target_power_bounds weightedDenominator weightedNumerator weighted_power_bounds)
 open PrimeRemainderAdmissibleConductor (conductor)
-open PrimeRemainderAdmissibleMultiple (baseExponent cutoffExponent weightBase weight_base_window)
+open PrimeRemainderAdmissibleMultiple (weightBase weight_base_window)
 open PrimeRemainderAdmissibleRanks (nearRank)
 open PrimeRemainderCenterName (source)
-open PrimeRemainderCofinalNearScale (atNear)
 open PrimeRemainderCofinalPlaces (cutoffWithPlaces fixedPlaces)
 open PrimeRemainderCofinalPrincipalLevel (cofinalBase cofinal_cutoff_bounds cutoffWithPrincipal farCutoff windowWidth)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
@@ -42,10 +43,10 @@ private theorem width_reserve {n : ℕ} {Θ : List (Fm PTm n)} (W q N : PTm n)
     Θ ⊢[PRAAx] le (pw two (pw (W+two) two)) (weightBase q N) :=
   le_trans (pw_le_pw_exp Common.one_le_two
     (le_trans (le_congr (.eqRefl _) ((pw_mul_bases _ _ _).eqTrans (congrMul (pw_numeral 2 2) (.eqRefl _)))
-      (pw_le_pw two (le_congr (.eqRefl _) (by ipra_ring) (add_le_add_left W hW))))
+      (pw_le_pw two (by ipra_le! with [hW] : Θ ⊢[PRAAx] le (W+two) (two*W))))
       (mul_le_mul_left (num 4) (le_trans (pw_le_pw two
         (le_trans (le_of_pw_two_lt_succ (lt_of_le_of_lt far (lt_blog_all N))) (le_succ_self (blog N))))
-        (pw_le_pw_exp (Common.one_le_succ (blog N)) (le_of_eq_add (d := num 4) (by ipra_ring)))))))
+        (pw_le_pw_exp (by ipra_pos) (by ipra_le!))))))
     (weight_base_window q N hq (le_trans hq qLe) qLe).andE₂.andE₁
 
 variable {Γ : List (Fm PTm 1)}
@@ -57,10 +58,9 @@ theorem cofinal_width_reserve (s : Inputs) (x t : PTm 1)
     (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
     (large : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x) :
     Γ ⊢[PRAAx] le (pw two (pw (windowWidth s x t+two) two)) (cofinalBase s x t) := by
-  have cuts := cofinal_cutoff_bounds s x t srcF srcG large
+  ipra_rcases cofinal_cutoff_bounds s x t srcF srcG large as ⟨c1, c2, c3, c4, _⟩
   exact width_reserve (windowWidth s x t) (conductor s.leftModulus x) (farCutoff s x t)
-    (le_trans (le_trans (le_of_eq_add (d := num 62499) (by ipra_ring)) cuts.andE₁) (le_base_pw Common.one_le_two))
-    cuts.andE₂.andE₁ cuts.andE₂.andE₂.andE₁ cuts.andE₂.andE₂.andE₂.andE₁
+    (le_trans (by ipra_le! with [c1]) (le_base_pw Common.one_le_two)) c2 c3 c4
 
 def numerator (s : Inputs) (x t R T : PTm 1) : PTm 1 :=
   let b := cofinalBase s x t
@@ -106,20 +106,16 @@ theorem final_level_at_cofinal_power (s : Inputs) (x t R S P T : PTm 1)
   let f := fullCount s.leftModulus x
   let M := principalProduct s.twist Q b W
   let w := offWeight x (farCutoff s x t) b
-  have guards := cofinal_weight_guards s x t one srcF srcG large orig
-  have weights := guards.andE₂.andE₂.andE₂.andE₂
-  have hB := le_trans weights.andE₂.andE₁ weights.andE₂.andE₂
+  ipra_rcases cofinal_weight_guards s x t one srcF srcG large orig as ⟨g1, g2, _, _, w1, w2, w3⟩
+  have hB := le_trans w2 w3
   have hV : Γ ⊢[PRAAx] le one V :=
-    Common.one_le_mul _ _ (pw_one_le hB (num 15*f))
-      (pw_one_le (Common.one_le_mul S P hS (le_trans hT Plo)) (scaledExponent m f))
-  have args := cofinal_argument_bounds s x t R S P T pair Rlo Rhi Plo Phi
+    Common.one_le_mul _ _ (pw_one_le hB _) (pw_one_le (by ipra_pos with [hS, le_trans hT Plo]) _)
+  ipra_rcases cofinal_argument_bounds s x t R S P T pair Rlo Rhi Plo Phi as ⟨a1, a2⟩
   have hU : Γ ⊢[PRAAx] le V U := le_trans (le_congr (Common.mul_one_right V) (.eqRefl _)
     (mul_le_mul_left V (pw_one_le (pw_one_le hB m) E)))
-    (target_power_bounds m f (length (fixedPlaces s x t)) b w (M*R*T) (S*P)
-      guards.andE₁ hB weights.andE₂.andE₁ weights.andE₂.andE₂ weights.andE₁ args.andE₁ args.andE₂).andE₁
+    (target_power_bounds m f (length (fixedPlaces s x t)) b w (M*R*T) (S*P) g1 hB w2 w3 w1 a1 a2).andE₁
   exact final_level_for_power s.leftModulus s.twist x U V E W srcF.andE₁
-    (le_trans Common.one_le_two srcF.andE₂.andE₁.andE₁) orig hV hU
-    (Common.one_le_mul two f Common.one_le_two guards.andE₂.andE₁) supply
+    (le_trans Common.one_le_two srcF.andE₂.andE₁.andE₁) orig hV hU (Common.one_le_mul two f Common.one_le_two g2) supply
 
 /-- Powered final-level numerator using the absolute field discriminant
 `D` and `P/T` as the rational observation of twice pi. -/
@@ -214,23 +210,18 @@ theorem final_level_at_integral_discriminant (s : Inputs) (x t D P T : PTm 1)
   let b := cofinalBase s x t
   let m := nearRank x
   let f := fullCount s.leftModulus x
-  have guards := cofinal_weight_guards s x t one srcF srcG large orig
-  have weights := guards.andE₂.andE₂.andE₂.andE₂
-  have hB := le_trans weights.andE₂.andE₁ weights.andE₂.andE₂
-  have hV : Γ ⊢[PRAAx] le one V :=
-    Common.one_le_mul _ _ (pw_one_le hB (num 15*f)) (pw_one_le (le_trans hT Plo) (scaledExponent m f))
-  have hE := Common.one_le_mul two f Common.one_le_two guards.andE₂.andE₁
-  have product := principal_product_bounds _ _ _ _ pair
-  have args := FinalLevelScaledArgument.discriminant_argument_bounds m f b
-    (principalProduct s.twist Q b W) D P T product.andE₁ product.andE₂ Dlo
-    (le_trans Dhi (pw_le_pw E guards.andE₂.andE₂.andE₁)) Plo Phi
+  ipra_rcases cofinal_weight_guards s x t one srcF srcG large orig as ⟨g1, g2, g3, _, w1, w2, w3⟩
+  have hB := le_trans w2 w3
+  have hV : Γ ⊢[PRAAx] le one V := Common.one_le_mul _ _ (pw_one_le hB _) (pw_one_le (le_trans hT Plo) _)
+  ipra_rcases principal_product_bounds _ _ _ _ pair as ⟨p1, p2⟩
+  ipra_rcases FinalLevelScaledArgument.discriminant_argument_bounds m f b (principalProduct s.twist Q b W) D P T p1 p2 Dlo
+    (le_trans Dhi (pw_le_pw E g3)) Plo Phi as ⟨a1, a2⟩
   have hU : Γ ⊢[PRAAx] le V U := le_trans (le_congr (one_mul V) (.eqRefl _)
     (mul_le_mul_right V (pw_one_le (pw_one_le hB m) E)))
-    (le_congr (mul_comm _ _) (.eqRefl _) (weighted_power_bounds m f (length (fixedPlaces s x t))
-      b (offWeight x (farCutoff s x t) b) _ _ guards.andE₁ hB weights.andE₂.andE₁ weights.andE₂.andE₂
-      weights.andE₁ args.andE₁ args.andE₂).andE₁)
+    (le_congr (mul_comm _ _) (.eqRefl _) (weighted_power_bounds m f (length (fixedPlaces s x t)) b
+      (offWeight x (farCutoff s x t) b) _ _ g1 hB w2 w3 w1 a1 a2).andE₁)
   exact final_level_for_power s.leftModulus s.twist x U V E W srcF.andE₁
-    (le_trans Common.one_le_two srcF.andE₂.andE₁.andE₁) orig hV hU hE supply
+    (le_trans Common.one_le_two srcF.andE₂.andE₁.andE₁) orig hV hU (Common.one_le_mul two f Common.one_le_two g2) supply
 
 def piPrecision (s : Inputs) (x : PTm 1) : PTm 1 :=
   FinalLevelPiBracket.precision (scaledExponent (nearRank x) (fullCount s.leftModulus x))
@@ -281,22 +272,19 @@ theorem final_level_at_pi_bracket (s : Inputs) (x t D j : PTm 1)
   let K := scaledExponent (nearRank x) f
   let P := FinalLevelPiBracket.numerator k
   let T := FinalLevelPiBracket.denominator k
-  have sizes := FinalLevelPiBracket.size_bounds k (FinalLevelPiBracket.precision_positive (Γ := Γ) K)
+  ipra_rcases FinalLevelPiBracket.size_bounds k (FinalLevelPiBracket.precision_positive (Γ := Γ) K) as ⟨s1, s2, s3⟩
   have bEight : Γ ⊢[PRAAx] le (num 8) (cofinalBase s x t) :=
     le_trans (le_congr (pw_numeral 2 3) (.eqRefl _) (pw_le_pw_exp Common.one_le_two
       (le_trans (le_congr (.eqRefl _) (pw_numeral 2 2).eqSymm (le_succ_self (num 3))) (pw_le_pw two (le_add_left two W)))))
       (cofinal_width_reserve s x t srcF srcG (le_trans (le_add_right _ _) large))
-  have Plo : Γ ⊢[PRAAx] le T P := le_trans
-    (le_congr (one_mul T) (.eqRefl _) (mul_le_mul_right T Common.one_le_two)) sizes.andE₂.andE₁
-  have chosen := final_level_at_integral_discriminant s x t D P T srcF srcG large orig
-    sizes.andE₁ Dlo Dhi Plo (le_trans sizes.andE₂.andE₂ (mul_le_mul_right T bEight)) pair supply
-  have hV : Γ ⊢[PRAAx] le one V := Common.one_le_mul _ _
-    (pw_one_le (le_trans (Common.one_le_succ (num 7)) bEight) (num 15*f)) (pw_one_le (le_trans sizes.andE₁ Plo) K)
-  have hE : Γ ⊢[PRAAx] le one E := Common.one_le_mul _ _ Common.one_le_two
-    (cofinal_weight_guards s x t one srcF srcG large orig).andE₂.andE₁
-  exact .andI chosen.andE₁ (.andI chosen.andE₂.andE₁
-    (integral_level_bounds_of_observation s x t D P T (two*FinalLevelPiBracket.piNum j)
-      (FinalLevelPiBracket.piDen j) p hV hE (FinalLevelPiBracket.later_power_bounds K j later)
-      chosen.andE₂.andE₂))
+  have Plo : Γ ⊢[PRAAx] le T P := by ipra_le! with [s2]
+  ipra_rcases final_level_at_integral_discriminant s x t D P T srcF srcG large orig
+    s1 Dlo Dhi Plo (le_trans s3 (mul_le_mul_right T bEight)) pair supply as ⟨ch1, ch2, ch3⟩
+  have hV : Γ ⊢[PRAAx] le one V := Common.one_le_mul _ _ (pw_one_le (by ipra_le! with [bEight]) _)
+    (pw_one_le (le_trans s1 Plo) _)
+  exact .andI ch1 (.andI ch2 (integral_level_bounds_of_observation s x t D P T (two*FinalLevelPiBracket.piNum j)
+    (FinalLevelPiBracket.piDen j) p hV
+    (Common.one_le_mul _ _ Common.one_le_two (cofinal_weight_guards s x t one srcF srcG large orig).andE₂.andE₁)
+    (FinalLevelPiBracket.later_power_bounds K j later) ch3))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.FinalLevelCofinalPower

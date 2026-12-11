@@ -56,7 +56,7 @@ theorem unit_le_head_precision (r b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
     Γ ⊢[PRAAx] le (unit r) (headPrecision r b) := by
   let s := nameClock r b; let ρ := tailIndex s zero b
   let X := stage ρ zero b*RawCharacterFractionalLogRetiming.rowBudget (ρ*stride zero b) zero
-  have hρ : Γ ⊢[PRAAx] le ρ (ρ*stride zero b) := by unfold stride; ipra_le! with [mul_le_mul_left ρ hb]
+  have hρ : Γ ⊢[PRAAx] le ρ (ρ*stride zero b) := by ipra_le! with [mul_le_mul_left ρ hb] using [stride]
   exact le_trans (unit_monotone (le_trans (TwistScheduleCutoff.name_clock_later r b)
       (le_trans (le_trans (le_succ_self s) (le_add_right _ _)) hρ)))
     (le_trans (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left _ (row_budget_positive _)))
@@ -73,15 +73,13 @@ theorem mesh_route_circular (r b E N k c e B : PTm n) (φ : Fm PTm n)
   let p := headPrecision r b
   have hEp : Γ ⊢[PRAAx] le E p :=
     le_trans (binary_length_correct E).andE₁ (le_trans (unit_monotone hEr) (unit_le_head_precision r b hb))
-  have hpM : Γ ⊢[PRAAx] le (unit p) (GammaEulerConstantName.mesh p*N) :=
-    le_trans (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left (unit p) hN))
-      (mul_le_mul_right N (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (unit p) (Common.one_le_succ (num 3)))))
+  have hpM : Γ ⊢[PRAAx] le (unit p) (GammaEulerConstantName.mesh p*N) := by
+    ipra_le! with [mul_le_mul_left (pw two p) hN] using [GammaEulerConstantName.mesh, GammaEulerConstantName.unit, unit]
   have hpk : Γ ⊢[PRAAx] le p k :=
     .orE (lt_or_le k p) (le_lt_absurd _ (le_trans hpM.wk hk.wk) (GaussianBalancedRadiusArithmetic.unit_strict k p Prf.hyp0)) Prf.hyp0
-  exact not_succ_le_self k φ (le_trans (by ipra_le! with [mul_le_mul_left (two*(succ k+num 4)) hB] :
-      Γ ⊢[PRAAx] le (succ k) ((two*(succ k+num 4))*((num 12)*B)+one))
-    (le_trans (le_trans (le_congr (by ipra_ring) (.eqRefl _)
-      (Common.mul_le_mul (Common.mul_le_mul hc (le_refl _)) (unit_positive e))) hE) (le_trans hEp hpk)))
+  exact not_succ_le_self k φ (by
+    ipra_le! with [mul_le_mul_left (two*(succ k+num 4)) hB,
+      mul_le_mul_right ((two*(succ k+num 4))*((num 12)*B)+one) (Common.mul_le_mul hc (unit_positive e)), hE, hEp, hpk])
 
 /-- **`decay_error_small` is vacuous on a schedule whose mesh is `mesh(headPrecision r b)` with `bl E ≤ r`.**
 Its hypotheses `hN`, `hk`, `hE` (with `B = b²`, `c = count q + 1`) derive every formula. -/

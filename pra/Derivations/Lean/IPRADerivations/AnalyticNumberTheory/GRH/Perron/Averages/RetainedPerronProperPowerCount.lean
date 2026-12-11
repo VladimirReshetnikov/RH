@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Averages.RetainedPerronPrimeCutoff
 import IPRADerivations.Foundations.SeparatedCount
 import IPRADerivations.Foundations.FilteredEnumeration
+import IPRADerivations.Core.OrderTactics
 
 /-! The original proper prime powers inject into the rectangle of
 possible prime bases and exponents below the finite cutoff. -/
@@ -23,8 +24,7 @@ local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
 
 def supportBody : PTm 2 := properPowerBit (var 0)
 
-theorem support_body_at (j L : PTm n) : inst2 supportBody j L = properPowerBit j := by
-  simp [inst2,supportBody]
+theorem support_body_at (j L : PTm n) : inst2 supportBody j L = properPowerBit j := by simp [inst2,supportBody]
 
 def address (j L : PTm n) : PTm n := succ L*base j+exponent j
 
@@ -32,8 +32,7 @@ ipra_subst address
 
 private def addressBody : PTm 2 := address (var 0) (var 1)
 
-private theorem address_body_at (j L : PTm n) : inst2 addressBody j L = address j L := by
-  simp [inst2,addressBody]
+private theorem address_body_at (j L : PTm n) : inst2 addressBody j L = address j L := by simp [inst2,addressBody]
 
 /-- The proper power at an actual retained index has bounded base and
 exponent, without any dependence on the character or coefficient clock. -/
@@ -43,18 +42,18 @@ theorem proper_power_rectangular_bounds (j Y r L : PTm n)
     (hk : Γ ⊢[PRAAx] neg (properPowerBit j ≐ zero)) :
     Γ ⊢[PRAAx] le (base j) r ⋏ le (exponent j) L ⋏ (pw (base j) (exponent j) ≐ j) := by
   have support := proper_power_support j hk
-  have b := support.andE₁.andE₁; have b1 := le_trans Common.one_le_two b
-  have p := support.andE₂.andE₂; have pY := le_congr p.eqSymm (.eqRefl _) hY
-  refine .andI (.orE (lt_or_le r (base j)) ?_ Prf.hyp0) (.andI (.orE (lt_or_le L (exponent j)) ?_ Prf.hyp0) p)
-  · have sq : (lt r (base j) :: Γ) ⊢[PRAAx] le (base j*base j) (pw (base j) (exponent j)) :=
-      le_congr (Common.pw_two (base j)) (.eqRefl _) (pw_le_pw_exp b1.wk support.andE₂.andE₁.wk)
-    exact le_lt_absurd _ (le_trans (Common.mul_le_mul Prf.hyp0 Prf.hyp0) (le_trans sq pY.wk)) hr.wk
-  · exact le_lt_absurd _ (le_trans (pw_le_pw (succ L) b.wk) (le_trans (pw_le_pw_exp b1.wk Prf.hyp0) pY.wk)) hL.wk
+  have b1 : Γ ⊢[PRAAx] le one (base j) := by ipra_le! with [support.andE₁.andE₁]
+  have pY := le_congr support.andE₂.andE₂.eqSymm (.eqRefl _) hY
+  refine .andI (.orE (lt_or_le r (base j)) ?_ Prf.hyp0)
+    (.andI (.orE (lt_or_le L (exponent j)) ?_ Prf.hyp0) support.andE₂.andE₂)
+  · exact le_lt_absurd _ (le_trans (Common.mul_le_mul Prf.hyp0 Prf.hyp0)
+      (le_trans (le_congr (Common.pw_two (base j)) (.eqRefl _) (pw_le_pw_exp b1.wk support.andE₂.andE₁.wk)) pY.wk)) hr.wk
+  · exact le_lt_absurd _ (le_trans (pw_le_pw (succ L) support.andE₁.andE₁.wk)
+      (le_trans (pw_le_pw_exp b1.wk Prf.hyp0) pY.wk)) hL.wk
 
 private theorem address_bounded (j r L : PTm n)
     (hb : Γ ⊢[PRAAx] le (base j) r) (he : Γ ⊢[PRAAx] le (exponent j) L) :
-    Γ ⊢[PRAAx] le (address j L) (succ r*succ L) := by
-  dsimp only [address]; ipra_le (𝔞 L + 1) * sl hb + sl he + 1
+    Γ ⊢[PRAAx] le (address j L) (succ r*succ L) := by ipra_le! with [mul_le_mul_left (succ L) hb, he] using [address]
 
 private theorem address_injective (i j L : PTm n)
     (hi : Γ ⊢[PRAAx] le (exponent i) L ⋏ (pw (base i) (exponent i) ≐ i))
