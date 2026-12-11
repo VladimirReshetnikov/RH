@@ -65,12 +65,12 @@ private theorem inverse_square_decay (p a b : PTm n)
       ((qmul_congr (radius_reciprocal _ _ hA hB) (.eqRefl y)).eqTrans (one_mul_canonical y yCan))
   exact bound_congr cancel (mul_comm _ _) (Common.mul_one_right _) raw
 
-theorem node_decay (p a P c d k K : PTm n)
+theorem weight_decay (p a P c d k K : PTm n)
     (hP : Γ ⊢[PRAAx] le one P) (hc : Γ ⊢[PRAAx] le one c) (hd : Γ ⊢[PRAAx] le one d)
     (hk : Γ ⊢[PRAAx] le one k) (space : Γ ⊢[PRAAx] le (k*P) a)
-    (cap : Γ ⊢[PRAAx] le a (succ k*P)) (range : Γ ⊢[PRAAx] le k K)
+    (range : Γ ⊢[PRAAx] le k K)
     (hour : Γ ⊢[PRAAx] le (clockCost c K) (unit p)) :
-    Γ ⊢[PRAAx] bounded (firstWeight p a P c d) (num 6*(d*d)) ((c*c)*(k*k)) := by
+    Γ ⊢[PRAAx] bounded (weight p a P c d) (num 3*(d*d)) ((c*(k*k))*(c*(k*k))) := by
   let A := c*(a*a)
   let B := d*(P*P)
   let E := c*(k*k)
@@ -98,8 +98,18 @@ theorem node_decay (p a P c d k K : PTm n)
       (le_trans doubled (le_congr (one_mul U) (.eqRefl _) (mul_le_mul_right U (positive_product _ _ hd hd)))) near
   have recovered := GaussianRationalLinearProduct.add_sub_right (Γ := Γ) y x
     (GaussianRadiusExponentialName.sample_canonical _ _ _ (decayPoint A B))
-  have small : Γ ⊢[PRAAx] bounded x (num 3*(d*d)) (E*E) :=
-    bound_congr recovered (by ipra_ring) (.eqRefl _) (bounded_sum_same hEE upper oneRow)
+  exact bound_congr recovered (by ipra_ring) (.eqRefl _) (bounded_sum_same hEE upper oneRow)
+
+theorem node_decay (p a P c d k K : PTm n)
+    (hP : Γ ⊢[PRAAx] le one P) (hc : Γ ⊢[PRAAx] le one c) (hd : Γ ⊢[PRAAx] le one d)
+    (hk : Γ ⊢[PRAAx] le one k) (space : Γ ⊢[PRAAx] le (k*P) a)
+    (cap : Γ ⊢[PRAAx] le a (succ k*P)) (range : Γ ⊢[PRAAx] le k K)
+    (hour : Γ ⊢[PRAAx] le (clockCost c K) (unit p)) :
+    Γ ⊢[PRAAx] bounded (firstWeight p a P c d) (num 6*(d*d)) ((c*c)*(k*k)) := by
+  let E := c*(k*k)
+  let x := weight p a P c d
+  have hEE : Γ ⊢[PRAAx] le one (E*E) := by ipra_pos with [hc, hk] using [E]
+  have small := weight_decay p a P c d k K hP hc hd hk space range hour
   have coordinate := fraction_bound a P (two*k) hP (le_trans cap (mul_le_mul_right P (by ipra_le sl hk)))
   have raw := bounded_product (fraction a P) x _ _ _ _ (le_refl one) hEE coordinate small
   refine bounded_radius_mono _ _ _ _ _ (positive_product _ _ (le_refl _) hEE)
@@ -165,6 +175,7 @@ theorem periodization_tail (p c d P r N L : PTm n)
     (qadd_sub_cancel (sum f N x) (sum (offB f) L (pairT N x)) suffixCanon)
   exact bound_congr read.eqSymm (.eqRefl _) (.eqRefl _) tail
 
+#print axioms weight_decay
 #print axioms node_decay
 #print axioms periodization_tail
 
