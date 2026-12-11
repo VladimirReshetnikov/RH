@@ -1,6 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaOrdinaryRightDetectorCut
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaOrdinaryScheduledRight
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaCommonChartSchedule
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaOrdinaryLiteralRightGrid
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaOrdinaryLiteralRightProduct
 
 /-! Choose the ordinary right-edge parameters on the same finite mesh as
 the literal detector. The frozen Pi clock precedes the mesh, and the
@@ -16,6 +18,7 @@ open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open GaussianCoefficientNameBounds (unit)
 open GaussianGammaIntegralCutoffs (top)
 open GaussianRationalHorner (qmul)
+open GaussianRationalDistanceOrder (distance_radius_mono_den)
 open GaussianRationalLowerBounds (lower)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRootSchedule (binaryLength binary_length_correct)
@@ -31,8 +34,13 @@ open TwistThetaGammaFrozenCompact (timeDenominator)
 open TwistThetaGammaStripChart (radius factorHeight)
 open TwistThetaNativeReciprocalSchedule (tailScale)
 open TwistThetaOrdinaryRightDetectorCut (detector_cut)
-open TwistThetaOrdinaryRightGammaChart (phaseShift)
-open TwistThetaOrdinaryRightGammaFactor (compactIndex eulerLipschitz eulerMesh factorObservation frozenPiClock)
+open TwistThetaOrdinaryRightDetectorCut (literal_detector_cut)
+open TwistThetaOrdinaryAmplitudes (plainBody mobiusBody)
+open TwistThetaOrdinaryLiteralRightGrid (literal_grid_caps)
+open TwistThetaOrdinaryLiteralRightProduct (literal_scheduled_product)
+open TwistThetaOrdinaryRightGammaChart (phaseShift phase_shift_real phase_source)
+open TwistThetaOrdinaryRightGammaFactor (compactIndex eulerLipschitz eulerMesh factorObservation frozenPiClock
+  ordinary_compact_factor)
 open TwistThetaOrdinaryScheduledRight (ordinary_scheduled_right)
 open TwistThetaRetainedPrimitiveData (thetaParity)
 open TwistThetaRightCommonInterval (fineStart)
@@ -42,6 +50,8 @@ open TwistThetaRightMollifierCut (mollifierGrid)
 open TwistThetaRightOriginGrid (originGrid)
 open TwistThetaRightPhase (gridPhase gridData)
 open TwistThetaRightProductAssembly (productError)
+open TwistThetaRightScheduledGammaCap (scheduled_gamma_cap)
+open TwistThetaCommonChartMesh (right_mesh_paid right_mesh_euler_multiple)
 open TwistThetaTruncationGrid (coefficientCutoff)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -61,13 +71,12 @@ structure Schedule (n : ℕ) where
   characterPrecision : PTm n
   characterClock : PTm n
 
-def schedule (Q o t z h D rowFloor phaseFloor : PTm n) (B : ZT n) : Schedule n :=
+def scheduleForParity (j t z h D rowFloor phaseFloor : PTm n) (B : ZT n) : Schedule n :=
   let P := succ (productError (num 8) (num 3)*t)
   let a := binaryLength P
   let C := columns t P
   let K := meshFactor t (coefficientCutoff t)
   let R := radius h
-  let j := thetaParity Q o
   let b := compactIndex a h D j B
   let cutDemand := num 4*gridDemand C P
   let E := two+cutDemand+timeDenominator b (num 4) R
@@ -81,6 +90,39 @@ def schedule (Q o t z h D rowFloor phaseFloor : PTm n) (B : ZT n) : Schedule n :
   let s := binaryLength (two*V*rowError+num 7)
   let c := phaseClock (succ s)+phaseClock r+phaseFloor
   ⟨P, a, C, E, T, k, N, A, detectorRefinement C E A N, V, r, s, c⟩
+
+def schedule (Q o t z h D rowFloor phaseFloor : PTm n) (B : ZT n) : Schedule n :=
+  scheduleForParity (thetaParity Q o) t z h D rowFloor phaseFloor B
+
+private theorem accuracy_and_cutoffs (j t z h D rowFloor phaseFloor : PTm n) (B : ZT n)
+    (ht : Γ ⊢[PRAAx] le one t) :
+    let J := scheduleForParity j t z h D rowFloor phaseFloor B
+    let P := J.accuracyDenominator
+    let E := J.lowerTimeDenominator
+    let T := J.upperTime
+    let b := compactIndex J.gammaPrecision h D j B
+    let X := num 4*gridDemand J.columns P
+    Γ ⊢[PRAAx] le two P ⋏ le (productError (num 8) (num 3)*t) (num 9*P) ⋏
+      le P (unit J.gammaPrecision) ⋏ le (tailScale P*tailScale P) J.columns ⋏
+      le two E ⋏ le (num 16) T ⋏ le X E ⋏ le X T ⋏
+      le (timeDenominator b (num 4) (radius h)) E ⋏ le (top b (num 4) (radius h)) T := by
+  intro J P E T b X
+  let cost := productError (num 8) (num 3)*t
+  have positive : Γ ⊢[PRAAx] le one cost := by ipra_pos with [ht] using [cost, productError]
+  have pay : Γ ⊢[PRAAx] le cost (num 9*P) := by
+    have step : Γ ⊢[PRAAx] le cost P := le_succ_self cost
+    exact le_trans step (by ipra_le!)
+  ipra_split!
+  · exact Common.succ_le_succ positive
+  · exact pay
+  · exact (binary_length_correct P).andE₁
+  · exact reciprocal_columns_paid t P
+  · exact le_trans (le_add_right two X) (le_add_right _ _)
+  · exact le_trans (le_add_right (num 16) X) (le_add_right _ _)
+  · exact le_trans (le_add_left X two) (le_add_right _ _)
+  · exact le_trans (le_add_left X (num 16)) (le_add_right _ _)
+  · exact le_add_left _ _
+  · exact le_add_left _ _
 
 /-- The original ordinary right product uses the detector's exact refinement
 and retains its first sample. Both floors allow independent later clients. -/
@@ -117,32 +159,14 @@ theorem scheduled_detector_comparison (Q o d t z h D rowFloor phaseFloor : PTm n
   let A := J.meshDemand
   let s := J.characterPrecision
   let c := J.characterClock
-  let b := compactIndex a h D j B
-  let cutDemand := num 4*gridDemand C P
   let F := (T*eulerLipschitz h E T k)*unit (TwistThetaFineGammaFactor.referencePrecision a)
-  let productCost := productError (num 8) (num 3)*t
   have hK : Γ ⊢[PRAAx] le one K := mesh_factor_positive t (coefficientCutoff t) ht
-  have demandPositive : Γ ⊢[PRAAx] le one productCost := by
-    ipra_pos with [ht] using [productCost, productError]
-  have hP : Γ ⊢[PRAAx] le two P := Common.succ_le_succ demandPositive
-  have productPay : Γ ⊢[PRAAx] le productCost (num 9*P) := by
-    have step : Γ ⊢[PRAAx] le productCost P := le_succ_self productCost
-    exact le_trans step (by ipra_le!)
-  have gammaAccuracy : Γ ⊢[PRAAx] le P (unit a) := (binary_length_correct P).andE₁
-  have hColumns : Γ ⊢[PRAAx] le (tailScale P*tailScale P) C := reciprocal_columns_paid t P
+  have paid := accuracy_and_cutoffs j t z h D rowFloor phaseFloor B ht
+  ipra_rcases paid as ⟨hP, productPay, gammaAccuracy, hColumns, hE, hT, head, tail, gammaE, gammaT⟩
   have hC : Γ ⊢[PRAAx] le one C :=
     le_trans (by ipra_pos using [tailScale]) hColumns
-  have hE : Γ ⊢[PRAAx] le two E := le_trans (le_add_right two cutDemand) (le_add_right _ _)
   have hE₁ := le_trans (le_succ_self (Γ := Γ) one) hE
-  have hT : Γ ⊢[PRAAx] le (num 16) T :=
-    le_trans (le_add_right (num 16) cutDemand) (le_add_right _ _)
   have hT₁ := le_trans (by ipra_pos : Γ ⊢[PRAAx] le one (num 16)) hT
-  have head : Γ ⊢[PRAAx] le cutDemand E :=
-    le_trans (le_add_left cutDemand two) (le_add_right _ _)
-  have tail : Γ ⊢[PRAAx] le cutDemand T :=
-    le_trans (le_add_left cutDemand (num 16)) (le_add_right _ _)
-  have gammaE : Γ ⊢[PRAAx] le (timeDenominator b (num 4) (radius h)) E := le_add_left _ _
-  have gammaT : Γ ⊢[PRAAx] le (top b (num 4) (radius h)) T := le_add_left _ _
   have gammaPi : Γ ⊢[PRAAx] le (frozenPiClock a h D j E T z B) k := le_refl k
   have hN : Γ ⊢[PRAAx] le one N := GaussianCompactRiemannName.mesh_positive _ _ _
   have hR : Γ ⊢[PRAAx] le one R := detector_refinement_positive C E A N hE₁ hN
@@ -181,5 +205,87 @@ theorem scheduled_detector_comparison (Q o d t z h D rowFloor phaseFloor : PTm n
   · exact floor
 
 #print axioms scheduled_detector_comparison
+
+/-- On the computed ordinary detector mesh, the principal and Möbius
+programs give the sharp right suffix comparison at the same Gamma sample. -/
+theorem literal_scheduled_detector_comparison (d t z h D rowFloor : PTm n) (B : ZT n)
+    (hd : Γ ⊢[PRAAx] Primes.prime d) (odd : Γ ⊢[PRAAx] par d ≐ one)
+    (ht : Γ ⊢[PRAAx] le one t) (hD : Γ ⊢[PRAAx] le one D)
+    (hB : Γ ⊢[PRAAx] le (zabs B) (h*D)) :
+    let J := scheduleForParity one t z h D rowFloor zero B
+    let K := meshFactor t (coefficientCutoff t)
+    let R := J.detectorRefinement
+    let V := J.timeDenominator
+    let S := pred (K*R)
+    let H := J.upperTime*V
+    let r := J.rowClock
+    let y := gridData r (phaseShift D B) D V
+    let F := originGrid plainBody gridPhase (S+H) J.columns d V one r zero z y
+    let M := mollifierGrid mobiusBody gridPhase S H J.columns d V one r zero z y
+    let G := factorObservation J.gammaPrecision h D one B
+    Γ ⊢[PRAAx] (V ≐ t*(K*R)) ⋏ le one R ⋏ le (num 16*V) (S+H) ⋏
+      le rowFloor r ⋏ bounded F (num 4) one ⋏
+      distanceBounded (qmul F M) (qmul G G) (num 21) t ⋏
+      lower G one (pw two (gammaExponent (factorHeight h))) := by
+  intro J K R V S H r y F M G
+  let P := J.accuracyDenominator
+  let a := J.gammaPrecision
+  let C := J.columns
+  let E := J.lowerTimeDenominator
+  let T := J.upperTime
+  let k := J.frozenPiClock
+  let N := J.eulerPanels
+  let A := J.meshDemand
+  let W := rightMesh t K A N
+  let m := two*(t*K)*succ A
+  let w := phaseShift D B
+  let demand := meshDemand C P (radius h) E T z
+  let correction := (T*eulerLipschitz h E T k)*unit (TwistThetaFineGammaFactor.referencePrecision a)
+  have paid := accuracy_and_cutoffs one t z h D rowFloor zero B ht
+  ipra_rcases paid as ⟨hP, productPay, gammaAccuracy, hColumns, hE, hT, head, tail, gammaE, gammaT⟩
+  have hK : Γ ⊢[PRAAx] le one K := mesh_factor_positive t (coefficientCutoff t) ht
+  have hN : Γ ⊢[PRAAx] le one N := GaussianCompactRiemannName.mesh_positive _ _ _
+  have hm : Γ ⊢[PRAAx] le one m := by ipra_pos with [ht, hK] using [m]
+  ipra_rcases (right_mesh_paid t K A N ht hK hN) as ⟨meshSize, hW⟩
+  have hC : Γ ⊢[PRAAx] le one C := le_trans (by ipra_pos using [tailScale]) hColumns
+  have hE₁ := le_trans (le_succ_self (Γ := Γ) one) hE
+  have hP₁ := le_trans (le_succ_self (Γ := Γ) one) hP
+  have hT₁ := le_trans (by ipra_pos : Γ ⊢[PRAAx] le one (num 16)) hT
+  have read : Γ ⊢[PRAAx] V ≐ t*(K*R) :=
+    (common_denominator C E t K A N).eqTrans (mul_assoc t K R)
+  have hR : Γ ⊢[PRAAx] le one R := detector_refinement_positive C E A N hE₁ hN
+  have mesh : Γ ⊢[PRAAx] le demand W := le_trans (le_add_right demand correction) meshSize
+  have eulerPaid : Γ ⊢[PRAAx] le correction W := le_trans (le_add_left correction demand) meshSize
+  let gridClock := commonClock C P (radius h) E T V
+  let gammaClock := TwistThetaOrdinaryRightGammaFactor.phaseClock a h E T
+  have clock : Γ ⊢[PRAAx] le gridClock r :=
+    le_trans (le_add_right gridClock gammaClock) (le_add_right _ rowFloor)
+  have gammaPhase : Γ ⊢[PRAAx] le gammaClock r :=
+    le_trans (le_add_left gammaClock gridClock) (le_add_right _ rowFloor)
+  have hH : Γ ⊢[PRAAx] le (T*V) (S+H) := le_add_left _ _
+  have hHV : Γ ⊢[PRAAx] le V (S+H) :=
+    le_trans (le_congr (one_mul V) (.eqRefl _) (mul_le_mul_right V hT₁)) hH
+  have hw := phase_shift_real (Γ := Γ) D B
+  have hs := phase_source h D E B hD hE₁ hB
+  have gammaPi : Γ ⊢[PRAAx] le (frozenPiClock a h D one E T z B) k := le_refl k
+  have gamma := ordinary_compact_factor a h D one C W E T k r r m z B hD hB (le_refl one)
+    gammaE gammaT gammaPi gammaPhase gammaPhase hm (right_mesh_euler_multiple t K A N) eulerPaid
+  ipra_rcases gamma as ⟨gammaClose, gammaFloor⟩
+  have closeP := distance_radius_mono_den hP₁ gammaAccuracy gammaClose
+  have cap := scheduled_gamma_cap (S+H) C E T t K A N one z r w D (radius h) P G hC hE hT₁ ht hK hN
+    hD (le_refl one) hw hs hP head tail hH mesh clock closeP
+  have grids := literal_grid_caps (S+H) C E t K A N d r z r w D hC hE₁ ht hK hN hD hw hHV
+  have full := literal_scheduled_product (S+H) C W E T d z r w D (radius h) G (num 3) P t
+    hd odd hW hE hT₁ hH hs hw head tail mesh clock hP₁ ht hColumns closeP cap productPay
+  ipra_split!
+  · exact read
+  · exact hR
+  · exact le_trans (mul_le_mul_right V hT) hH
+  · exact le_add_left rowFloor _
+  · exact grids.andE₁
+  · exact literal_detector_cut H C d t K R V r z D G B hC ht hK hR hD read grids.andE₁ full
+  · exact gammaFloor
+
+#print axioms literal_scheduled_detector_comparison
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaOrdinaryRightMeshSchedule
