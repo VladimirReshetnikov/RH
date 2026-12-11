@@ -53,14 +53,13 @@ theorem product_row_at (scaleWeight factor : PTm 2) (B s x j : PTm n) :
   have third := product_at (Γ := Γ) (productBody (productBody scaleWeight factor) factor) factor B next x j
   exact third.eqTrans (qmul_congr (second.eqTrans (qmul_congr first (.eqRefl u))) (.eqRefl v))
 
-private theorem product_positive (scaleWeight factor : PTm 2) (N s x j : PTm n)
-    (hN : Γ ⊢[PRAAx] le one N) (hj : Γ ⊢[PRAAx] lt j (boxSize N))
-    (scale : Γ ⊢[PRAAx] positiveTerms scaleWeight two s)
-    (factorRows : Γ ⊢[PRAAx] positiveTerms factor (two*N) x) :
-    Γ ⊢[PRAAx] positive (inst2 (productRows scaleWeight factor) j (boxData (two*N) s x)) := by
-  let B := two*N
-  let q := quo j B
-  let r := quo q B
+theorem product_row_indices (N j : PTm n)
+    (hN : Γ ⊢[PRAAx] le one N) (hj : Γ ⊢[PRAAx] lt j (boxSize N)) :
+    let B := two*N
+    let q := quo j B
+    let r := quo q B
+    Γ ⊢[PRAAx] lt (quo r B) two ⋏ (lt (rem r B) B ⋏ (lt (rem q B) B ⋏ lt (rem j B) B)) := by
+  intro B q r
   have hB := Common.pos_of_one_le (Common.one_le_two_mul N hN)
   have ltq : Γ ⊢[PRAAx] lt q ((two*B)*B) :=
     Division.quo_lt_of_lt_mul hB (lt_congr (.eqRefl _) (mul_comm ((two*B)*B) B) hj)
@@ -68,10 +67,20 @@ private theorem product_positive (scaleWeight factor : PTm 2) (N s x j : PTm n)
     Division.quo_lt_of_lt_mul hB (lt_congr (.eqRefl _) (mul_comm (two*B) B) ltq)
   have lts : Γ ⊢[PRAAx] lt (quo r B) two :=
     Division.quo_lt_of_lt_mul hB (lt_congr (.eqRefl _) (mul_comm two B) ltr)
-  have hS := positive_term scaleWeight two s _ scale lts
-  have hg := positive_term factor B x _ factorRows (div_mod_at (x := r) hB).andE₂
-  have hu := positive_term factor B x _ factorRows (div_mod_at (x := q) hB).andE₂
-  have hv := positive_term factor B x _ factorRows (div_mod_at (x := j) hB).andE₂
+  exact .andI lts (.andI (div_mod_at (x := r) hB).andE₂
+    (.andI (div_mod_at (x := q) hB).andE₂ (div_mod_at (x := j) hB).andE₂))
+
+private theorem product_positive (scaleWeight factor : PTm 2) (N s x j : PTm n)
+    (hN : Γ ⊢[PRAAx] le one N) (hj : Γ ⊢[PRAAx] lt j (boxSize N))
+    (scale : Γ ⊢[PRAAx] positiveTerms scaleWeight two s)
+    (factorRows : Γ ⊢[PRAAx] positiveTerms factor (two*N) x) :
+    Γ ⊢[PRAAx] positive (inst2 (productRows scaleWeight factor) j (boxData (two*N) s x)) := by
+  let B := two*N
+  have h := product_row_indices N j hN hj
+  have hS := positive_term scaleWeight two s _ scale h.andE₁
+  have hg := positive_term factor B x _ factorRows h.andE₂.andE₁
+  have hu := positive_term factor B x _ factorRows h.andE₂.andE₂.andE₁
+  have hv := positive_term factor B x _ factorRows h.andE₂.andE₂.andE₂
   exact positive_congr (product_row_at scaleWeight factor B s x j).eqSymm
     (positive_multiply _ _ (positive_multiply _ _ (positive_multiply _ _ hS hg) hu) hv)
 
