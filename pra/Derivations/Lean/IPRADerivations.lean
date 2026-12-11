@@ -7835,6 +7835,7 @@ import IPRADerivations.Analysis.Optimization.RationalBoundaryMaximum
 import IPRADerivations.Analysis.Polynomials.Evaluation.GaussianPolynomialAxialGrowth
 import IPRADerivations.Analysis.Geometry.Grids.RectangularGridIndex
 import IPRADerivations.Analysis.Geometry.Grids.GaussianSquareGrid
+import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierEvenCoefficient
 import IPRADerivations.Analysis.Polynomials.Evaluation.GaussianPolynomialRectangleMaximum
 import IPRADerivations.Analysis.Polynomials.Evaluation.GaussianPolynomialAxialDefect
 import IPRADerivations.Analysis.Polynomials.Horner.GaussianRationalHornerPrefixTaylor
