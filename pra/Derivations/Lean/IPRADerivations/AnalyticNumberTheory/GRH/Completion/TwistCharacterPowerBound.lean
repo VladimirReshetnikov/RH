@@ -16,6 +16,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistCharacterPowerBound
 
 open_ipra
 open AbsDiff (absd)
+open DyadicCharacterIntervals (windowAbs)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -72,7 +73,26 @@ theorem prefix_power_of_energy (f g : PTm 2) (N m x d : PTm n)
   exact clear_exponent _ (blog m) (isqrt m+one) m d bound scale.andE₁
     (upper_root_square m hm) hd
 
+/-- The power-cleared bound also holds for a window of arbitrary length and start. -/
+theorem window_power_of_energy (f g : PTm 2) (s N m x d : PTm n)
+    (hm : Γ ⊢[PRAAx] le one m) (hd : Γ ⊢[PRAAx] le one d)
+    (mean : Γ ⊢[PRAAx] ap2 (sumF f) m x ≐ ap2 (sumF g) m x)
+    (energy : Γ ⊢[PRAAx] TwistDyadicIntervalBound.energyBudget
+      (perB f) (perB g) m (pairT m x)) :
+    let A := windowAbs (perB f) (perB g) s N (pairT m x)
+    Γ ⊢[PRAAx] le (pw A (two*d)) (pw (two*succ (two*d)) (two*d)*pw m (succ d)) := by
+  have pos := Common.pos_of_one_le hm
+  have scale := dyadic_guards m pos
+  have small := le_of_lt (Multiplicative.rem_lt' pos N)
+  have bound := TwistDyadicIntervalBound.window_bound_of_energy (perB f) (perB g)
+    s (rem N m) m (pairT m x) (isqrt m+one) (blog m) energy scale.andE₁ scale.andE₂ small
+    (le_of_lt (lt_isqrt_succ_sq m))
+  have reduction := DyadicCharacterPrefix.window_reduce f g s N m x pos mean
+  exact clear_exponent _ (blog m) (isqrt m+one) m d
+    (le_congr reduction.eqSymm (.eqRefl _) bound) scale.andE₁ (upper_root_square m hm) hd
+
 #print axioms clear_exponent
 #print axioms prefix_power_of_energy
+#print axioms window_power_of_energy
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistCharacterPowerBound
