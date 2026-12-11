@@ -11,6 +11,7 @@ import IPRADerivations.Core.RewriteTactics
 right-edge grid. A unit modifier is allowed at every time address. -/
 
 set_option autoImplicit false
+set_option maxHeartbeats 650000
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaMollifierHighPart
 
@@ -111,12 +112,12 @@ private theorem theta_high_bound (f : PTm 2) (N d U V j p x z C : PTm n)
     congrMul (.eqRefl _) (congrMul (congrSucc (zero_add i)).eqSymm (congrSucc (zero_add i)).eqSymm)
   exact bound_congr (.eqRefl _) (.eqRefl _) den bound
 
-/-- The original suffix of the right-edge grid above one is bounded
-by twice the coefficient amplitude cap, at every finite upper endpoint. -/
-theorem mollifier_high_bound (f phase : PTm 2) (L N d V j p x z y C : PTm n)
+/-- The original suffix above time one needs unit phase observations only
+at the addresses of that suffix. -/
+theorem mollifier_high_bound_on (f phase : PTm 2) (L N d V j p x z y C : PTm n)
     (hN : Γ ⊢[PRAAx] le one N) (hV : Γ ⊢[PRAAx] le one V) (hj : Γ ⊢[PRAAx] le j one)
     (amp : Γ ⊢[PRAAx] TwistThetaRightDirichletPrefix.amplitudeCap f N x C)
-    (phases : Γ ⊢[PRAAx] unitAmplitudes phase (V+L) y) :
+    (phases : Γ ⊢[PRAAx] unitAmplitudes (offB phase) L (pairT V y)) :
     Γ ⊢[PRAAx] bounded (mollifierGrid f phase V L N d V j p x z y) (C+C) one := by
   let body := gridBody f phase
   let data := gridData N d V j p x z y
@@ -132,9 +133,9 @@ theorem mollifier_high_bound (f phase : PTm 2) (L N d V j p x z y C : PTm n)
     let A := C'*pw V' (num 3)
     have hU : Δ ⊢[PRAAx] le one U := Common.one_le_succ k
     have hD : Δ ⊢[PRAAx] le one D := pw_one_le hU _
-    have hj' : Δ ⊢[PRAAx] lt k (V'+L') :=
-      le_congr (add_succ V' i) (.eqRefl _) (add_le_add_left V' hi)
-    have unit := amplitude_at phase (V'+L') y' k phases hj'
+    have unit : Δ ⊢[PRAAx] bounded (inst2 phase k y') one one :=
+      bound_congr (inst2_offB_pair phase i V' y') (.eqRefl _) (.eqRefl _)
+        (amplitude_at (offB phase) L' (pairT V' y') i phases hi)
     have theta := theta_high_bound f N' d' U V' j' p' x' z' C' hN hU hV hj amp
     have time := bounded_product _ _ (A+A) D U V' hD hV theta (radius_bounded U V' hV)
     have hDV : Δ ⊢[PRAAx] le one (D*V') := positive_product _ _ hD hV
@@ -161,6 +162,23 @@ theorem mollifier_high_bound (f phase : PTm 2) (L N d V j p x z y C : PTm n)
     le_congr (Common.mul_one_right s).eqSymm (congrMul (.eqRefl _) (one_mul V).eqSymm) (le_refl s)
   exact bounded_radius_mono _ _ _ _ _ (positive_product _ _ (le_refl one) hV) (le_refl one) pay high
 
+/-- The original suffix of the right-edge grid above one is bounded
+by twice the coefficient amplitude cap, at every finite upper endpoint. -/
+theorem mollifier_high_bound (f phase : PTm 2) (L N d V j p x z y C : PTm n)
+    (hN : Γ ⊢[PRAAx] le one N) (hV : Γ ⊢[PRAAx] le one V) (hj : Γ ⊢[PRAAx] le j one)
+    (amp : Γ ⊢[PRAAx] TwistThetaRightDirichletPrefix.amplitudeCap f N x C)
+    (phases : Γ ⊢[PRAAx] unitAmplitudes phase (V+L) y) :
+    Γ ⊢[PRAAx] bounded (mollifierGrid f phase V L N d V j p x z y) (C+C) one := by
+  apply mollifier_high_bound_on f phase L N d V j p x z y C hN hV hj amp
+  unfold unitAmplitudes
+  ipra_enter [hi] with [phases] using [subst_unitAmplitudes, subst_inst2]
+  ipra_scope i sh Δ shifting [V,L,y]
+  have inside : Δ ⊢[PRAAx] lt (V'+i) (V'+L') :=
+    le_congr (add_succ V' i) (.eqRefl _) (add_le_add_left V' hi)
+  exact bound_congr (inst2_offB_pair phase i V' y').eqSymm (.eqRefl _) (.eqRefl _)
+    (amplitude_at phase (V'+L') y' (V'+i) phases inside)
+
+#print axioms mollifier_high_bound_on
 #print axioms mollifier_high_bound
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaMollifierHighPart
