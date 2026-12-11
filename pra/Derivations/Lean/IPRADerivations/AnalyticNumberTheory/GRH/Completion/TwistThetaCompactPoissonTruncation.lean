@@ -23,7 +23,7 @@ open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (bounded distanceBounded qnormSq)
 open GaussianRationalReciprocalLattice (timeIndex)
 open GaussianRationalReciprocal (bound_congr)
-open GaussianRationalRoundedPower (multiply_distance_bound)
+open GaussianRationalRoundedPower (distance_mul_left_one)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open RationalArgmin (rationalLE rationalLE_congr transitive reflexive)
 open RationalArithmetic (add multiply multiply_guard)
@@ -41,25 +41,25 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 ipra_subst coefficientCutoff
 
-private theorem weighted_square_distance (z w U V A B C D : PTm n)
-    (hV : Γ ⊢[PRAAx] le one V) (hD : Γ ⊢[PRAAx] le one D) (time : Γ ⊢[PRAAx] le U V)
+/-- Multiplying the squared-norm comparison by U/V costs at most M
+times its unweighted radius whenever U/V≤M. -/
+theorem weighted_square_distance (z w U V M A B C D : PTm n)
+    (hV : Γ ⊢[PRAAx] le one V) (hD : Γ ⊢[PRAAx] le one D) (time : Γ ⊢[PRAAx] le U (M*V))
     (hz : Γ ⊢[PRAAx] bounded z A one) (hw : Γ ⊢[PRAAx] bounded w B one)
     (near : Γ ⊢[PRAAx] distanceBounded z w C D) :
-    Γ ⊢[PRAAx] distanceBounded (embed (weightedNorm z U V)) (embed (weightedNorm w U V)) ((A+B)*C) D := by
+    Γ ⊢[PRAAx] distanceBounded (embed (weightedNorm z U V)) (embed (weightedNorm w U V)) (M*((A+B)*C)) D := by
   let weight := embed (fraction U V)
-  have unitCap : Γ ⊢[PRAAx] bounded weight one one := by
-    have paid := le_congr (.eqRefl U) (one_mul V).eqSymm time
-    exact bound_congr (GaussianEulerDecayOrder.fraction_embedding U V hV).eqSymm (.eqRefl _) (.eqRefl _)
-      (GaussianEulerExponentCompactBounds.fraction_bound U V one hV paid)
+  have weightCap := bound_congr (GaussianEulerDecayOrder.fraction_embedding U V hV).eqSymm (.eqRefl M) (.eqRefl one)
+    (GaussianEulerExponentCompactBounds.fraction_bound U V M hV time)
   have read (v : PTm n) :
       Γ ⊢[PRAAx] GaussianRationalHorner.qmul weight (GaussianRationalNormSquareTransport.value v) ≐
         embed (weightedNorm v U V) :=
     (qmul_congr (.eqRefl weight) (GaussianRationalNormSquareTransport.actual_squared_norm v)).eqTrans
       (embed_multiply (fraction U V) (qnormSq v)).eqSymm
   exact distance_congr (read z) (read w) (.eqRefl _) (.eqRefl _)
-    (multiply_distance_bound _ _ _ _ _ hD unitCap (GaussianRationalNormSquareTransport.distance z w A B C D hD hz hw near))
+    (distance_mul_left_one hD weightCap (GaussianRationalNormSquareTransport.distance z w A B C D hD hz hw near))
 
-private theorem squared_order_of_distance (z w U V E F : PTm n)
+theorem squared_order_of_distance (z w U V E F : PTm n)
     (hF : Γ ⊢[PRAAx] le one F)
     (near : Γ ⊢[PRAAx] distanceBounded (embed (weightedNorm z U V)) (embed (weightedNorm w U V)) E F) :
     Γ ⊢[PRAAx] rationalLE (weightedNorm z U V) (add (weightedNorm w U V) (fraction E F)) := by
@@ -102,9 +102,10 @@ theorem stored_plain_comparison (N L d U V P T H p z W : PTm n)
     exact bounded_radius_mono _ _ _ _ _ hU (le_refl one)
       (le_congr (Common.mul_one_right _).eqSymm (.eqRefl _) scaled)
       (theta_origin_bound plainBody A d U V one p zero z hA hU hV (le_refl one) (plain_unit_amplitudes A zero))
-  have near := weighted_square_distance short full U V M M one D hV hD time (cap N hN)
-    (cap (N+L) (le_trans hN (le_add_right N L)))
+  have close := weighted_square_distance short full U V one M M one D hV hD
+    (le_congr (.eqRefl _) (one_mul V).eqSymm time) (cap N hN) (cap (N+L) (le_trans hN (le_add_right N L)))
     (GaussianRationalDistanceOrder.distance_symmetric _ _ _ _ hD cutoff)
+  have near := distance_congr (.eqRefl _) (.eqRefl _) (one_mul _) (.eqRefl _) close
   have paid : Γ ⊢[PRAAx] le (((M+M)*one)*C) (one*D) := by
     have grow : Γ ⊢[PRAAx] le (num 384) (T*T) :=
       le_trans (by ipra_le! : Γ ⊢[PRAAx] le (num 384) (num 48*num 48)) (sq_le_sq large)
