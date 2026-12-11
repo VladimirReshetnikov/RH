@@ -64,7 +64,7 @@ private theorem candidate_pass (re im g m : PTm 2) (q a D y W h J K S T ks point
   exact passing_net re im g m q' a' d y' W' h' J' K' S' T' ks' points' (pairT d x')
     hq candidate hS hJ hK stage threshold input
 
-private theorem stage_width_mono (q V W h : PTm n) (hVW : Γ ⊢[PRAAx] le V W) :
+theorem stage_width_mono (q V W h : PTm n) (hVW : Γ ⊢[PRAAx] le V W) :
     Γ ⊢[PRAAx] le (RetainedTaylorEvaluationName.clock (clock q V h))
       (RetainedTaylorEvaluationName.clock (clock q W h)) := by
   have linear := mul_le_mul_left q hVW
@@ -100,6 +100,7 @@ theorem local_nets_from_reports (re im g m : PTm 2)
   exact candidate_pass re im g m q' a' (primeCutoff q' k' V) y V h' J' K' S' T' ks' points' (pairT V x')
     hq hS hJ hK stageAt (shell_threshold_with_reserve q' k' h' W' i hq hW) data
 
+#print axioms stage_width_mono
 #print axioms local_nets_from_reports
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaLocalPrimitiveReports
