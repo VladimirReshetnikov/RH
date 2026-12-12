@@ -50,7 +50,7 @@ def extent (d : PTm n) := two*d+two
 
 def observationBudget (R S : PTm n) := phaseCap*(num 4*R+num 20*S)+two*R*budgetAt zero
 
-private theorem radial_rate (negative : Bool) (q t N c H f u D G R S : PTm n) (b i : ZT n)
+theorem radial_rate (negative : Bool) (q t N c H f u D G R S : PTm n) (b i : ZT n)
     (hN : Γ ⊢[PRAAx] le one N) (hD : Γ ⊢[PRAAx] le one D) (hS : Γ ⊢[PRAAx] le one S)
     (small : Γ ⊢[PRAAx] le (TerminalVacuumJacobiVerticalRadial.step N c f u) D)
     (rate : Γ ⊢[PRAAx] le (TerminalVacuumJacobiVerticalRadial.step N c f u*N) (G*D))
@@ -78,6 +78,28 @@ private theorem radial_rate (negative : Bool) (q t N c H f u D G R S : PTm n) (b
       (4*𝔞 R+20*𝔞 S)*𝔞 S*(𝔞 N)^2*(𝔞 D)^2*sl (unit_monotone clock)
   exact distance_radius_mono _ _ _ _ _ _ hV hU paid raw
 
+/-- Put the phase error at the common physical-step denominator. -/
+theorem phase_rebase (P P' v h N g G t : PTm n)
+    (hN : Γ ⊢[PRAAx] le one N)
+    (rate : Γ ⊢[PRAAx] le (angleNumerator h g*N) (G*angleDenominator h (phaseOrder N)))
+    (raw : let A := angleNumerator h g
+           let B := angleDenominator h (phaseOrder N)
+           Γ ⊢[PRAAx] distanceBounded P' (qmul P (qadd qone v))
+             (phaseCap*(A*A)*unit t+budgetAt zero*(B*B)) ((B*B)*unit t)) :
+    Γ ⊢[PRAAx] distanceBounded P' (qmul P (qadd qone v))
+      (phaseCap*(G*G)*unit t+budgetAt zero*(N*N)) ((N*N)*unit t) := by
+  let A := angleNumerator h g
+  let B := angleDenominator h (phaseOrder N)
+  let U := unit t
+  have hB : Γ ⊢[PRAAx] le one B := Common.one_le_mul _ _ (order_positive N hN) (pi_guard h).andE₁
+  have hBU := Common.one_le_mul _ _ (Common.one_le_mul _ _ hB hB) (unit_positive t)
+  have hNU := Common.one_le_mul _ _ (Common.one_le_mul _ _ hN hN) (unit_positive t)
+  have sq := Common.mul_le_mul rate rate
+  have paid : Γ ⊢[PRAAx] le ((phaseCap*(A*A)*U+budgetAt zero*(B*B))*((N*N)*U))
+      ((phaseCap*(G*G)*U+budgetAt zero*(N*N))*((B*B)*U)) := by
+    ipra_le 𝔞(phaseCap : PTm n)*(𝔞 U)^2*sl sq
+  exact distance_radius_mono _ _ _ _ _ _ hBU hNU paid raw
+
 private theorem phase_rate (negative : Bool) (p t h N f u G : PTm n) (a b i : ZT n)
     (hN : Γ ⊢[PRAAx] le one N) (small : Γ ⊢[PRAAx] le (num 4*f*u) N)
     (hp : Γ ⊢[PRAAx] le (phasePrecisionFloor t) p) (hh : Γ ⊢[PRAAx] le t h)
@@ -89,20 +111,10 @@ private theorem phase_rate (negative : Bool) (p t h N f u G : PTm n) (a b i : ZT
     Γ ⊢[PRAAx] distanceBounded P' (qmul P (qadd qone (linear negative h N f u)))
       (phaseCap*(G*G)*unit t+budgetAt zero*(N*N)) ((N*N)*unit t) := by
   intro P P'
-  let A := angleNumerator h (TerminalVacuumJacobiVerticalPhase.step N f u)
-  let B := angleDenominator h (phaseOrder N)
-  let U := unit t
-  have raw := phase_step negative p t h N f u zero a b i hN small hp hh index
-  have hB : Γ ⊢[PRAAx] le one B := Common.one_le_mul _ _ (order_positive N hN) (pi_guard h).andE₁
-  have hBU := Common.one_le_mul _ _ (Common.one_le_mul _ _ hB hB) (unit_positive t)
-  have hNU := Common.one_le_mul _ _ (Common.one_le_mul _ _ hN hN) (unit_positive t)
-  have sq := Common.mul_le_mul rate rate
-  have paid : Γ ⊢[PRAAx] le ((phaseCap*(A*A)*U+budgetAt zero*(B*B))*((N*N)*U))
-      ((phaseCap*(G*G)*U+budgetAt zero*(N*N))*((B*B)*U)) := by
-    ipra_le 𝔞(phaseCap : PTm n)*(𝔞 U)^2*sl sq
-  exact distance_radius_mono _ _ _ _ _ _ hBU hNU paid raw
+  exact phase_rebase P P' (linear negative h N f u) h N (TerminalVacuumJacobiVerticalPhase.step N f u) G t hN rate
+    (phase_step negative p t h N f u zero a b i hN small hp hh index)
 
-private theorem radial_norm (negative : Bool) (N c f u D G : PTm n)
+theorem radial_norm (negative : Bool) (N c f u D G : PTm n)
     (hN : Γ ⊢[PRAAx] le one N) (hD : Γ ⊢[PRAAx] le one D)
     (rate : Γ ⊢[PRAAx] le (TerminalVacuumJacobiVerticalRadial.step N c f u*N) (G*D)) :
     Γ ⊢[PRAAx] bounded (radialLinear negative N c f u D) G N := by

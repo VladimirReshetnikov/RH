@@ -12,28 +12,29 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalVacuumJacobiVerticalA
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open ComplexLogarithmRemainder (oneCode scale eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (code oneCode scale eval_re_code eval_im_code)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radiusPoint radiusNumerator)
 open GaussianEulerIntegrandName (decayPoint)
 open GaussianFourierPhasePoint (point native)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalHorner
-  (qadd qmul represents qmul_represents ofGaussian_represents qadd_canonical qmul_canonical)
+  (qadd qmul ofGaussian represents qmul_represents ofGaussian_represents qadd_canonical qmul_canonical)
 open GaussianRationalMetric (qnegative qnegative_represents)
 open GaussianRootAlgebra (equal_of_values re_zero im_zero re_one im_one re_add im_add
   re_mul im_mul re_scale im_scale re_neg im_neg)
 open GaussianRationalSyntheticDivision (qone)
 open GaussianSineProductImaginaryLogDerivative (axisNumerator)
-open TerminalVacuumJacobiCoefficient (numerator denominator)
+open TerminalVacuumJacobiCoefficient (root numerator denominator)
 open TerminalVacuumJacobiComplexSlope (verticalSlope verticalNumerator)
 open TerminalVacuumJacobiGaugeSamples (denominator_positive)
+open TerminalVacuumJacobiNativeSlope (signedSlope)
 open TerminalVacuumJacobiPhaseLinear (angleNumerator angleDenominator)
 open TerminalVacuumJacobiSignedPhaseLinear (signed)
 open TerminalVacuumJacobiSummand (phaseOrder order_positive)
 open TerminalVacuumJacobiVerticalPhase (linear)
 open TerminalVacuumJacobiVerticalRadial (linearFactor)
-open TwistThetaGaussianSchedule (pi_guard)
+open TwistThetaGaussianSchedule (piNumerator piDenominator pi_guard)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -44,6 +45,30 @@ def radialLinear (negative : Bool) (N c f u D : PTm n) :=
 theorem radial_factor (negative : Bool) (N c f u D : PTm n) :
     qadd qone (radialLinear negative N c f u D) = linearFactor negative N c f u D := by
   cases negative <;> rfl
+
+private def radialNumerator (negative : Bool) (s : PTm n) :=
+  let r := ComplexLogarithmRemainder.neg (scale s oneCode)
+  if negative then ComplexLogarithmRemainder.neg r else r
+
+private theorem argument_represents (negative : Bool) (h N c f u v D : PTm n)
+    (hD : Γ ⊢[PRAAx] le one D) (hN : Γ ⊢[PRAAx] le one N) :
+    let A := angleNumerator h (TerminalVacuumJacobiVerticalPhase.step N f u)
+    let B := angleDenominator h (phaseOrder N)
+    let s := TerminalVacuumJacobiVerticalRadial.step N c f v
+    Γ ⊢[PRAAx] represents (qadd (radialLinear negative N c f v D) (linear negative h N f u))
+      (ComplexLogarithmRemainder.add (scale B (radialNumerator negative s)) (scale D (native negative A)))
+      (D*B) := by
+  intro A B s
+  have hB : Γ ⊢[PRAAx] le one B :=
+    Common.one_le_mul _ _ (order_positive N hN) (pi_guard h).andE₁
+  let w := scale s oneCode
+  have realBase : Γ ⊢[PRAAx] represents (decayPoint s D) (ComplexLogarithmRemainder.neg w) D :=
+    qnegative_represents _ _ _ (ofGaussian_represents w D hD)
+  have real : Γ ⊢[PRAAx] represents (radialLinear negative N c f v D) (radialNumerator negative s) D := by
+    cases negative
+    · exact realBase
+    · exact qnegative_represents _ _ _ realBase
+  exact GaussianFieldTactics.qadd_represents_cross hD hB real (ofGaussian_represents (native negative A) B hB)
 
 /-- At the actual Gaussian and pi sample, the joint linear argument
 is the vertical physical step times its Fourier derivative. -/
@@ -58,22 +83,9 @@ theorem argument_eq (negative : Bool) (d h N f u : PTm n) (hN : Γ ⊢[PRAAx] le
   have he : Γ ⊢[PRAAx] le one e :=
     Common.one_le_mul _ _ hp (Common.one_le_mul _ _ Common.one_le_two (unit_positive h))
   have hD : Γ ⊢[PRAAx] le one D := denominator_positive N e hN he
-  let A := angleNumerator h (TerminalVacuumJacobiVerticalPhase.step N f u)
   let B := angleDenominator h (phaseOrder N)
-  let v := TerminalVacuumJacobiVerticalRadial.step N c f u
-  let w := scale v oneCode
-  let r := ComplexLogarithmRemainder.neg w
-  let rn := if negative then ComplexLogarithmRemainder.neg r else r
-  have hB : Γ ⊢[PRAAx] le one B :=
-    Common.one_le_mul _ _ (order_positive N hN) hp
-  have realBase : Γ ⊢[PRAAx] represents (decayPoint v D) r D :=
-    qnegative_represents _ _ _ (ofGaussian_represents w D hD)
-  have real : Γ ⊢[PRAAx] represents (radialLinear negative N c f u D) rn D := by
-    cases negative
-    · exact realBase
-    · exact qnegative_represents _ _ _ realBase
-  have imag := ofGaussian_represents (native negative A) B hB
-  have left := GaussianFieldTactics.qadd_represents_cross hD hB real imag
+  have hB : Γ ⊢[PRAAx] le one B := Common.one_le_mul _ _ (order_positive N hN) hp
+  have left := argument_represents negative h N c f u u D hD hN
   have right := qmul_represents (radiusPoint u N) (verticalSlope d h (signed negative f)) _ _ N e hN he
     (ofGaussian_represents (radiusNumerator u) N hN)
     (ofGaussian_represents (verticalNumerator d h (signed negative f)) e he)
@@ -82,7 +94,7 @@ theorem argument_eq (negative : Bool) (d h N f u : PTm n) (hN : Γ ⊢[PRAAx] le
   apply equal_of_values
   all_goals
     cases negative <;>
-      simp only [rn,r,w,v,c,e,D,A,B,native,axisNumerator,signed,verticalNumerator,
+      simp only [radialNumerator,c,e,D,B,native,axisNumerator,signed,verticalNumerator,
         radiusNumerator,oneCode,numerator,denominator,TerminalVacuumJacobiGaugeSamples.denominator,
         TerminalVacuumJacobiVerticalRadial.step,TerminalVacuumJacobiVerticalPhase.step,
         angleNumerator,angleDenominator,phaseOrder,Bool.false_eq_true,if_false,if_true,
@@ -90,6 +102,49 @@ theorem argument_eq (negative : Bool) (d h N f u : PTm n) (hN : Γ ⊢[PRAAx] le
         eval_re_code,eval_im_code,ZT.toZ_mul,ZT.toZ_neg,ZT.toZ_ofNat] <;>
       ipra_simps <;> ring
 
+def displacementNumerator (d h u v : PTm n) :=
+  code (ZT.ofNat (unit h*(two*u+v))) (ZT.ofNat (root d h*v))
+
+def displacement (d h N u v : PTm n) :=
+  ofGaussian (displacementNumerator d h u v) (N*(two*unit h))
+
+/-- The native radial and wrapped phase linear terms sum to the
+actual complex displacement times the signed Fourier slope. -/
+theorem argument_eq_at (negative : Bool) (d h N f u v : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
+    let c := numerator d h
+    let e := denominator h
+    let D := TerminalVacuumJacobiGaugeSamples.denominator N e
+    Γ ⊢[PRAAx] qadd (radialLinear negative N c f v D) (linear negative h N f (two*u+v)) ≐
+      qmul (displacement d h N u v) (signedSlope h (signed negative f)) := by
+  intro c e D
+  let B := angleDenominator h (phaseOrder N)
+  let K := N*(two*unit h)
+  let F := piDenominator h
+  let z := displacementNumerator d h u v
+  let l := code (ZT.ofNat zero) (ZT.ofNat (piNumerator h)*signed negative f)
+  have hF : Γ ⊢[PRAAx] le one F := (pi_guard h).andE₁
+  have hI := Common.one_le_mul _ _ Common.one_le_two (unit_positive (Γ := Γ) h)
+  have hK : Γ ⊢[PRAAx] le one K := Common.one_le_mul _ _ hN hI
+  have he : Γ ⊢[PRAAx] le one e := Common.one_le_mul _ _ hF hI
+  have hD := denominator_positive N e hN he
+  have hB : Γ ⊢[PRAAx] le one B := Common.one_le_mul _ _ (order_positive N hN) hF
+  have left := argument_represents negative h N c f (two*u+v) v D hD hN
+  have right := qmul_represents (displacement d h N u v) (signedSlope h (signed negative f)) z l K F hK hF
+    (ofGaussian_represents z K hK) (ofGaussian_represents l F hF)
+  apply GaussianFieldTactics.eq_of_reps (qadd_canonical _ _) (qmul_canonical _ _)
+    (Common.one_le_mul _ _ hD hB) (Common.one_le_mul _ _ hK hF) left right
+  apply equal_of_values
+  all_goals
+    cases negative <;>
+      simp only [radialNumerator,c,e,D,B,K,F,z,l,native,axisNumerator,signed,displacementNumerator,
+        oneCode,numerator,denominator,TerminalVacuumJacobiGaugeSamples.denominator,
+        TerminalVacuumJacobiVerticalRadial.step,TerminalVacuumJacobiVerticalPhase.step,
+        angleNumerator,angleDenominator,phaseOrder,Bool.false_eq_true,if_false,if_true,
+        re_add,im_add,re_scale,im_scale,re_neg,im_neg,re_mul,im_mul,
+        eval_re_code,eval_im_code,ZT.toZ_mul,ZT.toZ_neg,ZT.toZ_ofNat] <;>
+      ipra_simps <;> ring
+
 #print axioms argument_eq
+#print axioms argument_eq_at
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalVacuumJacobiVerticalArguments
