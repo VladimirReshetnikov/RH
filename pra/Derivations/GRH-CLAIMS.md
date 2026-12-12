@@ -6684,10 +6684,13 @@ The four tasks below describe what is needed for a determinant proof.
    with total zero and value one at zero. The [squared criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPrimeSquare.lean)
    allows total squared error up to `1/2` on the means. It also
    gives a direct test on the original traces at square-root
-   precision in the group size. Establish the
-   comparison on the actual amplitudes, verify the local
-   isometries and the class permutation, and prove the raw
-   moment bound. Check the scaling of the identity translate
+   comparison on the actual amplitudes. One option is to prove
+   the class laws, local isometries and raw moment bound. The
+   [scalar correction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselProbePrime.lean)
+   instead requires two norm bounds and a scalar comparison,
+   with no selected rows or local isometries. For row actions
+   [two sampled diagonals](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselProbeEntries.lean)
+   suffice. Check the scaling of the identity translate
    and commutation with its translations. The [retained operator](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselKeptAction.lean)
    then gives the actual removed columns, their energy bound
    and stability at one prime. To [combine the levels](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRetainedAction.lean),
@@ -6747,10 +6750,12 @@ The four tasks below describe what is needed for a determinant proof.
    [ordinary conductor](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborOrdinaryConductor.lean)
    lists the maximal prime powers of `18480 · 3^t · 2^s` and shows
    that the [product degree](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassPeriodDegree.lean)
-   of that list is its totient. Run the scan on this list with
-   the exponents of the actual stage,
-   identify the trace in the integral basis and prove the
-   weighted comparison with the series.
+   of that list is its totient. The [general scan](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassConductor.lean)
+   also gives the degree for the actual stage and computes the
+   [tensor entries](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassConductorLattice.lean)
+   by the Möbius formula. Identify this arithmetic matrix with
+   the trace over the embeddings in the chosen integral basis
+   and prove the weighted comparison with the series.
    The metric bounds use a [computed schedule](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborMetricSchedule.lean).
 2. **Realize all the readings in one number field.** Give separated
    labels for one generator and prove accurate power and mixed
@@ -6802,8 +6807,11 @@ The four tasks below describe what is needed for a determinant proof.
    one period, with cutoff depending on the physical step.
    The [signed estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSignedOriginalWindow.lean)
    now controls the finite sums in both directions, including
-   either change of center. Apply the [quotient cancellation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSignedQuotient.lean)
-   with the origin normalization and pass to the full series.
+   either change of center. The [normalized quotient](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiNamedSignedQuotient.lean)
+   is compared to a point name for the derivative. Normalize
+   the [values on the same chart](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiGaugeCofinal.lean),
+   prove independence of the chosen rational denominator and
+   pass the quotient estimate to the full series.
    Identify the resulting section algebraically
    and recover its values and conjugates at the period addresses.
    For each selected column and embedding, prove the
@@ -6867,7 +6875,14 @@ The four tasks below describe what is needed for a determinant proof.
    the [three integral inclusions](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexImages.lean)
    on a common local lattice with a nonsingular basis. Both
    approaches accept [cofactor identities](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexCofactorPair.lean)
-   in the defining polynomial quotient.
+   in the defining polynomial quotient. The [pre-inversion test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticePrimeOriginal.lean)
+   derives both inverse recurrences from the original changes
+   of frame. Prove the [largest valuation bounds](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeNormalize.lean)
+   for their factor tables. This route uses one pair of changes
+   per prime. The reference construction allows a different
+   pair at each embedding. Justify simultaneous choices or
+   bound the fixed corrected determinant by combining the
+   gains and losses separately at every embedding.
 4. **Check the dimensions and allowances together.** Of the
    [five inequalities](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateProjectedColumn.lean),
    the [lift estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLiftSettled.lean)
@@ -7105,6 +7120,15 @@ determinant argument.
   `d/(4G+1)`. The [squared estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPrimeSquare.lean)
   allows a total squared error of `1/2` on the means, or a
   tolerance of `d/(isqrt(8G)+1)` on the original traces.
+  An [alternative scalar comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselProbePrime.lean)
+  uses two rectangular tables `V,F` with squared norms bounded by
+  `L J d` and `J d/(L K²)`, respectively. Use the regular block
+  action `E` to subtract `tr(V* E_g F)/J` from the amplitude
+  trace before dividing by `d`. The same squared or pointwise
+  comparison suffices. For a permutation action the
+  [entry test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselProbeEntries.lean)
+  only reads two fixed products and checks simultaneous invariance
+  of the translation entries.
   The [complement](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselKeptProjection.lean)
   of the transported ideal retains the desired columns.
   For a scaled identity translate, [the removed table](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselKeptColumns.lean)
@@ -7114,9 +7138,9 @@ determinant argument.
   commuting levels, [successive compressions](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselKeptCompose.lean)
   give the required product of projectors. The [direct test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLevelAction.lean)
   needs only a bound on the sum of the two removed energies.
-  Construct the representation, frames and selected rows,
-  verify the commutation and scaling, and prove the class,
-  moment and trace tests.
+  Construct the representation and frames, and prove the scaling
+  and commutation. Supply either the class and moment tests on
+  selected rows or the two norm bounds and the scalar comparison.
 * **Second moment.** [The finite atlas test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborFiniteAtlas.lean)
   reduces the integral chart comparison to bounded class, chart and
   record checks given positive trace frames and local basis data.
@@ -7297,9 +7321,14 @@ determinant argument.
   gives `pI−J`. For a prime power `pt`, the [periodic table](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassPeriodic.lean)
   gives `pt[i≡j mod pt]−t[i≡j mod t]`. The [product calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassPeriodLattice.lean)
   evaluates the tensor entries at consecutive powers for any
-  supplied list of such factors. Identify the list for the
-  conductor, prove the totient formula for the degree and
-  verify the trace identification.
+  supplied list of such factors. The [conductor scan](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassConductor.lean)
+  computes the factors for any positive `q` and proves the degree
+  is `φ(q)`. The [entry formula](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassRamanujanCells.lean)
+  is `φ(d) Cᵢⱼ = φ(q) μ(d)` with `d=q/gcd(|i−j|,q)`.
+  The [dimension calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadNeighborTraceClassConductorDimension.lean)
+  uses the resulting integral tensor metric. Its identification
+  with the trace in the chosen number field and the estimates on
+  the weighted rows remain open.
   For matrices of a fixed size over the order `ω² − ω + D = 0`,
   [pairs of integer terms](Lean/IPRADerivations/Algebra/QuadraticOrder.lean)
   give Hermitian matrices with conjugate transpose, determinant and
@@ -7464,8 +7493,14 @@ determinant argument.
   `s = |2u+v|+|v|`. With `|v|<N`, `N² ≤ s²·2^(6M)` and the
   stated frequency and precision conditions, the [original windows](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiSignedOriginalWindow.lean)
   have Taylor error bounded by a constant times `(s/N)²`.
-  This covers both directions of center change. Normalize the
-  signed quotient and pass to the full series.
+  This covers both directions of center change. The
+  [normalized first moment](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiDerivativeName.lean)
+  gives a complex point name on the rational band. The
+  [signed finite quotient](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiNamedSignedQuotient.lean)
+  agrees with a later reading of this name up to the step error
+  and `1/E`. The [damped values](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalVacuumJacobiGaugeCofinal.lean)
+  agree to `3/E` before dividing by the origin. Normalize the
+  values on this chart and pass to the quotient of the point names.
   The Galois action on these addresses, embedding bounds and a
   common generator remain open.
 * **Complex embeddings.** [The signed quadrature](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalSchurGaussianSignedJetCofinal.lean)
@@ -7629,7 +7664,12 @@ determinant argument.
   minimum](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSlope.lean) of `v_p(c_j)/(m−j)`
   with fallback `b−a`. Establish these [bounds at the exceptional primes](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticePrimeValues.lean),
   construct the frames and verify the polynomial identities and
-  loss estimates.
+  loss estimates. The [original-operator criterion](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticePrimeOriginal.lean)
+  uses a reversed relation on each of the two changes of frame
+  to prove both rank and the inverse price. The
+  [factor test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeNormalize.lean)
+  supplies the latter from the coefficient normalization, the
+  aligned factor data and one bound on the largest valuation.
 
 These are steps toward the comparison below. The direct scalar
 criterion does not require a particular choice of determinant.
