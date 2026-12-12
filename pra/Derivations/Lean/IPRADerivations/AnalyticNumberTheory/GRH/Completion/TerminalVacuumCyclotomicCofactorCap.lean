@@ -16,8 +16,8 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open CyclotomicExactDivides (divisorMonic subst_divisorMonic)
 open GaussianCoefficientL1 (coefficientNorm)
 open GaussianCoefficientNameBounds (bounded_radius_mono_one)
-open GaussianRationalHorner (positive_product)
-open GaussianRationalHornerGeometricBound (growth evaluation_bound)
+open GaussianRationalHorner (evaluate positive_product)
+open GaussianRationalHornerGeometricBound (growth)
 open GaussianRationalMetric (bounded)
 open GaussianRationalSyntheticBounds (natCode natCode_represents)
 open RationalArgmin (rationalLE)
@@ -45,9 +45,9 @@ private theorem rational_cap (r : PTm n) : Γ ⊢[PRAAx] rationalLE r (natCode (
 
 def coefficientCap (C : PTm n) := numeratorCap (coefficientNorm C)
 
-def rowCap (j : PTm n) :=
-  let C := divisorMonic j
-  coefficientCap C*growth (two*cap) (length C)
+def evaluationCap (C : PTm n) := coefficientCap C*growth (two*cap) (length C)
+
+def rowCap (j : PTm n) := evaluationCap (divisorMonic j)
 
 def body : PTm 2 := rowCap (var 0)
 
@@ -55,19 +55,22 @@ def uniformCap (P : PTm n) := succ (ap2 (sumF body) P zero)
 
 ipra_subst numeratorCap [numeratorOf]
 ipra_subst coefficientCap [subst_numeratorCap,GaussianCoefficientL1.subst_coefficientNorm]
-ipra_subst rowCap [subst_coefficientCap,subst_divisorMonic,GaussianRationalHornerGeometricBound.subst_growth,
+ipra_subst evaluationCap [subst_coefficientCap,GaussianRationalHornerGeometricBound.subst_growth,
   TerminalVacuumCyclotomicPowers.cap,pw,PTm.subst_num,two,subst_length]
+ipra_subst rowCap [subst_evaluationCap,subst_divisorMonic]
 ipra_subst uniformCap [subst_ap2]
 
 theorem cap_positive (P : PTm n) : Γ ⊢[PRAAx] le one (uniformCap P) := Common.one_le_succ _
 
-private theorem row_bound (p P a j : PTm n) (hP : Γ ⊢[PRAAx] le one P) :
-    Γ ⊢[PRAAx] bounded (cofactor j (generator p P a)) (rowCap j) one := by
+/-- A polynomial's stored coefficient list alone computes a uniform
+upper bound for its Horner values at all generator observations. -/
+theorem evaluation_bound (C p P a : PTm n) (hP : Γ ⊢[PRAAx] le one P) :
+    Γ ⊢[PRAAx] bounded (evaluate C (generator p P a)) (evaluationCap C) one := by
   let z := generator p P a
   have hr := le_of_lt (div_mod_at (x := a) (Common.pos_of_one_le hP)).andE₂
   have hz : Γ ⊢[PRAAx] bounded z cap one := CharacterRootWrappedProduct.root_sample_bounded p P (rem a P) hP hr
-  exact evaluation_bound (divisorMonic j) z (coefficientCap (divisorMonic j)) (two*cap)
-    (rational_cap (coefficientNorm (divisorMonic j))) (GaussianRationalL1Algebra.qL1_of_bounded z cap one (le_refl _) hz)
+  exact GaussianRationalHornerGeometricBound.evaluation_bound C z (coefficientCap C) (two*cap)
+    (rational_cap (coefficientNorm C)) (GaussianRationalL1Algebra.qL1_of_bounded z cap one (le_refl _) hz)
 
 /-- The upper bound covers every smaller computed cofactor, at all
 observation clocks and for all residue labels of the same conductor. -/
@@ -77,7 +80,7 @@ theorem cofactor_bound (p P a j : PTm n) (hP : Γ ⊢[PRAAx] le one P) (hj : Γ 
     simp only [body,inst2,subst_rowCap,Syn.subst_var,Matrix.cons_val_zero]
   have below := term_le_sum body (x := zero) hj
   rw [read] at below
-  exact bounded_radius_mono_one (le_trans below (le_succ_self _)) (row_bound p P a j hP)
+  exact bounded_radius_mono_one (le_trans below (le_succ_self _)) (evaluation_bound (divisorMonic j) p P a hP)
 
 /-- Each proper factor is separated at a denominator computed from
 the conductor alone. -/
@@ -90,6 +93,7 @@ theorem proper_factor (p P a j t : PTm n) (hP : Γ ⊢[PRAAx] le one P)
   TerminalVacuumCyclotomicFactor.proper_factor p P a j t (uniformCap P) hP unitAct hj hp hexact
     (cap_positive P) (cofactor_bound p P a j hP (lt_of_lt_of_le (le_refl (succ j)) (le_of_lt hj)))
 
+#print axioms evaluation_bound
 #print axioms cofactor_bound
 #print axioms proper_factor
 
